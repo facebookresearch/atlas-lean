@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/coloring.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/coloring.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -42,14 +41,22 @@ namespace MetaMathlibExt.FourColor
 namespace Hypermap
 
 /-- An invariant of a permutation is constant on its cycles. -/
-theorem _root_.Equiv.Perm.SameCycle.eq_of_invariant {α β : Type*} [Finite α]
+theorem _root_.Equiv.Perm.SameCycle.eq_of_invariant {α β : Type*}
     {σ : Equiv.Perm α} (φ : α → β) (hφ : ∀ a, φ (σ a) = φ a) {a b : α}
     (h : σ.SameCycle a b) : φ a = φ b := by
-  obtain ⟨i, rfl⟩ := h.exists_nat_pow_eq
-  clear h
-  induction i with
+  have hinv : ∀ a, φ (σ⁻¹ a) = φ a := fun a => by
+    have := hφ (σ.symm a)
+    rw [Equiv.apply_symm_apply] at this
+    exact this.symm
+  obtain ⟨i, rfl⟩ := h
+  induction i using Int.induction_on with
   | zero => rfl
-  | succ i ih => rw [pow_succ', Equiv.Perm.mul_apply, hφ]; exact ih
+  | succ i ih =>
+    rw [add_comm, zpow_add, zpow_one, Equiv.Perm.mul_apply, hφ]
+    exact ih
+  | pred i ih =>
+    rw [sub_eq_add_neg, add_comm, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply, hinv]
+    exact ih
 
 theorem sameCycle_of_pow_eq {α : Type*} {σ : Equiv.Perm α} {a b : α} (n : ℕ)
     (h : (σ ^ n) a = b) : σ.SameCycle a b :=

@@ -12,6 +12,11 @@ Portions of this file are adapted from:
 Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
+
+`boot/path.v` (math-comp/math-comp):
+Copyright (c) 2006-2016 Microsoft Corporation and Inria.
+Distributed under the terms of the CeCILL-B license.
+Authors: Georges Gonthier and the Mathematical Components team
 -/
 
 module
@@ -182,12 +187,6 @@ lemma getLast_cons_append {a b : α} {l₁ l₂ : List α}
     rw [List.getLast_congr _ (by simp) e, List.getLast_append_of_ne_nil _ (by simp),
       List.getLast_cons_cons]
 
-lemma ite_mem_pos' {β : Type*} [DecidableEq α] {l : List α} {x : α} {a b : β} (h : x ∈ l) :
-    (if x ∈ l then a else b) = a := by simp [h]
-
-lemma ite_mem_neg' {β : Type*} [DecidableEq α] {l : List α} {x : α} {a b : β} (h : x ∉ l) :
-    (if x ∈ l then a else b) = b := by simp [h]
-
 end ListPaths
 
 namespace Hypermap
@@ -252,15 +251,6 @@ lemma face_path_cover {u : G.Dart} {q : List G.Dart}
     rw [pow_succ', Equiv.Perm.mul_apply]
     exact hcl _ (ih ((Equiv.Perm.SameCycle.refl _ _).pow_right))
 
-lemma Simple.nodup' {p : List G.Dart} (h : G.Simple p) : p.Nodup :=
-  h.imp fun {a b} h' e => h' (by subst e; exact Equiv.Perm.SameCycle.refl _ _)
-
-lemma Simple.eq_of_cface' {p : List G.Dart} (h : G.Simple p) {a b : G.Dart} (ha : a ∈ p)
-    (hb : b ∈ p) (hab : G.cface a b) : a = b := by
-  by_contra hne
-  have : Std.Symm (fun x y => ¬ G.cface x y) := ⟨fun _ _ hxy h' => hxy h'.symm⟩
-  exact List.Pairwise.forall h ha hb hne hab
-
 end FacePaths
 
 /-- `dlink r x y`: a contour link out of a dart off `r`, `x ∉ r ∧ clink x y`. -/
@@ -288,17 +278,8 @@ def rclink (x y : G.Dart) : Prop := G.face (if x ∈ r then G.edge x else x) = y
 
 variable {G r}
 
-private lemma fband_face_iff' (x : G.Dart) : G.fband r (G.face x) ↔ G.fband r x := by
-  unfold fband cface
-  constructor
-  · rintro ⟨y, hy, h⟩
-    exact ⟨y, hy, Equiv.Perm.sameCycle_apply_left.mp h⟩
-  · rintro ⟨y, hy, h⟩
-    exact ⟨y, hy, Equiv.Perm.sameCycle_apply_left.mpr h⟩
-
-private lemma fband_of_mem' {x : G.Dart} (hx : x ∈ r) : G.fband r x :=
-  ⟨x, hx, Equiv.Perm.SameCycle.refl _ _⟩
-
+/-- The disk of `r` is closed under inverse node steps: it contains `node⁻¹ x` whenever it contains
+`x`. -/
 lemma diskN_node_symm {x : G.Dart} (hx : G.diskN r x) : G.diskN r (G.nodePerm.symm x) := by
   by_cases hrx : x ∈ r
   · exact ⟨x, hrx, Relation.ReflTransGen.refl⟩
@@ -336,7 +317,7 @@ lemma rclink_of_face_path : ∀ (a : G.Dart) (l : List G.Dart),
         rw [← this] at hm
         exact hnd'.1 hm
       unfold rclink
-      rw [ite_mem_neg' har]
+      rw [ite_eq_right har]
       exact h.1
     · have := hw w (List.mem_cons_of_mem _ hw') hwr
       rwa [List.getLast_cons_cons] at this
@@ -367,7 +348,7 @@ lemma ring_arcs (hsc : ∀ a ∈ r, ∀ b ∈ r, G.cface a b → a = b) :
       (face_path_cface _ _ hc1 t ht).symm.trans hf
     refine ⟨(G.face (G.edge y) :: c1) ++ c2', ?_, ?_, ?_, ?_, ?_⟩
     · rw [List.cons_append, List.isChain_cons_cons]
-      refine ⟨by unfold rclink; rw [ite_mem_pos' hyr], chain_glue ?_ hl1 hc2⟩
+      refine ⟨by unfold rclink; rw [ite_eq_left hyr], chain_glue ?_ hl1 hc2⟩
       refine rclink_of_face_path _ _ hc1 hn1 fun w hw hwr => ?_
       rw [hl1]
       exact hsc w hwr z1 hz1r (hin1 w hw)
@@ -395,11 +376,13 @@ lemma diskN_node (x : G.Dart) : G.diskN r (G.node x) ↔ G.diskN r x := by
     (fun x hx => diskN_node_symm hx) (G.node x)
   rw [← h, nodePerm_symm_apply, face_edge_node]
 
+/-- The darts of `r` lie in its disk. -/
 lemma mem_diskN_of_mem {x : G.Dart} (hx : x ∈ r) : G.diskN r x := by
   have h := (diskN_node (G.nodePerm.symm x)).mpr ⟨x, hx, Relation.ReflTransGen.refl⟩
   rwa [nodePerm_symm_apply, node_face_edge] at h
 
-/-- Gonthier's `diskN_E`. -/
+/-- Gonthier's `diskN_E`: the disk of `r` consists of the darts of `r` and the edge interior of the
+disk. -/
 lemma diskN_iff (x : G.Dart) : G.diskN r x ↔ x ∈ r ∨ G.diskE r x := by
   constructor
   · intro h
@@ -410,24 +393,26 @@ lemma diskN_iff (x : G.Dart) : G.diskN r x ↔ x ∈ r ∨ G.diskE r x := by
     · exact mem_diskN_of_mem h
     · exact h.1
 
+/-- The face interior of the disk of `r` is closed under `face`. -/
 lemma diskF_face_of {x : G.Dart} (hx : G.diskF r x) : G.diskF r (G.face x) := by
   obtain ⟨⟨y, hy, h⟩, hF⟩ := hx
-  refine ⟨⟨y, hy, h.tail ⟨fun hr => hF (fband_of_mem' hr), Or.inr rfl⟩⟩, ?_⟩
-  rwa [fband_face_iff']
+  refine ⟨⟨y, hy, h.tail ⟨fun hr => hF (fband_of_mem hr), Or.inr rfl⟩⟩, ?_⟩
+  rwa [fband_face]
 
 /-- Gonthier's `diskF_face`: the face interior of the disk is closed under `face`. -/
 lemma diskF_face (x : G.Dart) : G.diskF r (G.face x) ↔ G.diskF r x :=
   apply_mem_iff_of_closed G.facePerm (P := G.diskF r) (fun _ hx => diskF_face_of hx) x
 
-/-- Gonthier's `diskFC_face`. -/
+/-- Gonthier's `diskFC_face`: the set of darts strictly outside the face closure of the disk of `r`
+is closed under `face` and its inverse. -/
 lemma diskFC_face (x : G.Dart) : G.diskFC r (G.face x) ↔ G.diskFC r x := by
   unfold diskFC
-  rw [fband_face_iff']
+  rw [fband_face]
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun h => h1 ((diskF_face x).mpr ⟨h, h2⟩).1, h2⟩
   · rintro ⟨h1, h2⟩
-    refine ⟨fun h => h1 ((diskF_face x).mp ⟨h, by rwa [fband_face_iff']⟩).1, h2⟩
+    refine ⟨fun h => h1 ((diskF_face x).mp ⟨h, by rwa [fband_face]⟩).1, h2⟩
 
 /-- The key step of Gonthier's `diskE_edge`: for a dart `x` of the disk off the ring, some dart
 `x'` of the disk reaches `edge x` by a face path avoiding the ring. -/
@@ -437,7 +422,7 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
       (x' :: p).getLast (List.cons_ne_nil _ _) = G.edge x ∧ ∀ w ∈ x' :: p, w ∉ r := by
   classical
   have hsc : ∀ a ∈ r, ∀ b ∈ r, G.cface a b → a = b := fun a ha b hb h =>
-    hr.2.eq_of_cface' ha hb h
+    hr.2.eq_of_cface ha hb h
   set x' := G.face (G.edge x) with hx'_def
   have hx'x : G.node x' = x := G.node_face_edge x
   have hdx' : G.diskN r x' := (diskN_node x').mp (hx'x ▸ hx)
@@ -510,8 +495,8 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
       exact (List.nodup_append.mp hndq2).1
     -- the arcs along the ring from `y` to `z`
     have hRsub : ∀ t ∈ y :: r1, t ∈ r := fun t ht => (hRmem t).mp ht
-    obtain ⟨c2, hc2, hn2, hl2, hs2, hf2⟩ := ring_arcs hsc r1 y hRch hRsub hRsimp.nodup'
-    have hyr1 : y ∉ r1 := (List.nodup_cons.mp hRsimp.nodup').1
+    obtain ⟨c2, hc2, hn2, hl2, hs2, hf2⟩ := ring_arcs hsc r1 y hRch hRsub hRsimp.nodup
+    have hyr1 : y ∉ r1 := (List.nodup_cons.mp hRsimp.nodup).1
     -- darts of `c2` lie off the face of `y`
     have hc2F : ∀ t ∈ c2, ¬ G.cface x' t := fun t ht hFt => by
       obtain ⟨s', hs', hcs⟩ := hf2 t ht
@@ -544,7 +529,7 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
       · rw [hlastc] at h
         subst h
         unfold rclink at hww'
-        rw [ite_mem_pos' hzr] at hww'
+        rw [ite_eq_left hzr] at hww'
         rw [← hww']
         exact List.mem_cons_self
       · unfold rclink at h hww'
@@ -564,7 +549,7 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
     have hstart : G.nodePerm.symm x0 ∈ z' :: c := by
       refine hclosed x0 (hringc x0 hx0r) _ ?_
       unfold rclink
-      rw [ite_mem_pos' hx0r, nodePerm_symm_apply]
+      rw [ite_eq_left hx0r, nodePerm_symm_apply]
     have hendlast : (G.nodePerm.symm x0 :: (l ++ [x'])).getLast (List.cons_ne_nil _ _) = x' := by
       rw [getLast_cons_append hll]
       simp
@@ -577,7 +562,7 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
       · rw [← h]; exact hw
       · refine absurd (hclosed w hw x1 ?_) (hpav x1 List.mem_cons_self)
         unfold rclink
-        rw [ite_mem_neg' hwr]
+        rw [ite_eq_right hwr]
         exact h
     -- the contour `x1 :: p ++ q1` reaching `z'`
     have hq1ch : List.IsChain (fun a b => G.face a = b) (x' :: q1) :=
@@ -622,10 +607,10 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
         refine List.IsChain.append hch1' (hchc.imp fun u v huv => ?_) ?_
         · unfold rclink at huv
           by_cases hu : u ∈ r
-          · rw [ite_mem_pos' hu] at huv
+          · rw [ite_eq_left hu] at huv
             left
             rw [← huv, G.node_face_edge]
-          · rw [ite_mem_neg' hu] at huv
+          · rw [ite_eq_right hu] at huv
             exact Or.inr huv
         · intro u hu v hv
           rw [List.getLast?_eq_some_getLast (List.cons_ne_nil _ _), Option.mem_def,
@@ -641,6 +626,7 @@ lemma diskE_edge_aux (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
         exact ⟨c1', c, rfl, hnx1⟩
     exact planar_Jordan G hpl _ hM
 
+/-- A face path that starts in the disk of `r` and has no dart in `r` ends in the disk of `r`. -/
 lemma diskN_of_face_path : ∀ (p : List G.Dart) (x : G.Dart), G.diskN r x →
     List.IsChain (fun a b => G.face a = b) (x :: p) → (∀ w ∈ x :: p, w ∉ r) →
     G.diskN r ((x :: p).getLast (List.cons_ne_nil _ _))
@@ -652,6 +638,8 @@ lemma diskN_of_face_path : ∀ (p : List G.Dart) (x : G.Dart), G.diskN r x →
     obtain ⟨y, hy, h⟩ := hx
     exact ⟨y, hy, h.tail ⟨hav x List.mem_cons_self, Or.inr hch.1⟩⟩
 
+/-- In a planar hypermap, the edge interior of the disk of a face-simple `rlink` cycle `r` is closed
+under `edge`. -/
 lemma diskE_edge_of (hpl : G.Planar) (hr : G.SCycle G.rlink r) {x : G.Dart}
     (hx : G.diskE r x) : G.diskE r (G.edge x) := by
   obtain ⟨x', hx', p, hch, hlast, hav⟩ := diskE_edge_aux hpl hr hx.2 hx.1
@@ -689,19 +677,6 @@ lemma cyclePath_next {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodup) 
       simp only [this, Nat.mod_self]
       simp
 
-lemma cyclePath_imp {α : Type*} {R S : α → α → Prop} (h : ∀ a b, R a b → S a b) :
-    ∀ {l : List α}, CyclePath R l → CyclePath S l
-  | [], _ => trivial
-  | _ :: _, hl => List.IsChain.imp (fun a b => h a b) hl
-
-lemma cyclePath_map_iff {α β : Type*} (f : β → α) {R : α → α → Prop} :
-    ∀ {l : List β}, CyclePath R (l.map f) ↔ CyclePath (fun a b => R (f a) (f b)) l
-  | [] => Iff.rfl
-  | a :: l => by
-    change List.IsChain R ((f a :: l.map f) ++ [f a]) ↔ List.IsChain _ ((a :: l) ++ [a])
-    rw [← List.isChain_map f]
-    simp
-
 /-- In a cycle without repetitions every element is related to its successor. -/
 lemma cyclePath_rel_next {α : Type*} [DecidableEq α] {R : α → α → Prop} {l : List α}
     (hl : l.Nodup) (hc : CyclePath R l) (a : α) (ha : a ∈ l) : R a (l.next a ha) := by
@@ -722,6 +697,7 @@ lemma cyclePath_rel_next {α : Type*} [DecidableEq α] {R : α → α → Prop} 
       simp only [h', Nat.mod_self]
       simpa [List.getElem_append_right (le_of_eq h'.symm), h'] using this
 
+/-- The disk of a list depends only on its set of entries. -/
 lemma diskN_congr {r' : List G.Dart} (h : ∀ t, t ∈ r ↔ t ∈ r') (x : G.Dart) :
     G.diskN r x ↔ G.diskN r' x := by
   have hd : G.dlink r = G.dlink r' := by
@@ -730,6 +706,7 @@ lemma diskN_congr {r' : List G.Dart} (h : ∀ t, t ∈ r ↔ t ∈ r') (x : G.Da
   unfold diskN dconnect
   simp only [h, hd]
 
+/-- The face band of a list depends only on its set of entries. -/
 lemma fband_congr {r' : List G.Dart} (h : ∀ t, t ∈ r ↔ t ∈ r') (x : G.Dart) :
     G.fband r x ↔ G.fband r' x := by
   simp only [fband, h]
@@ -738,15 +715,16 @@ lemma fband_congr {r' : List G.Dart} (h : ∀ t, t ∈ r ↔ t ∈ r') (x : G.Da
 lemma diskN_rotate (n : ℕ) (x : G.Dart) : G.diskN (r.rotate n) x ↔ G.diskN r x :=
   diskN_congr (fun _ => List.mem_rotate) x
 
-/-- Gonthier's `diskE_rot`. -/
+/-- Gonthier's `diskE_rot`: rotating `r` does not change the edge interior of its disk. -/
 lemma diskE_rotate (n : ℕ) (x : G.Dart) : G.diskE (r.rotate n) x ↔ G.diskE r x := by
   simp only [diskE, diskN_rotate, List.mem_rotate]
 
-/-- Gonthier's `diskF_rot`. -/
+/-- Gonthier's `diskF_rot`: rotating `r` does not change the face interior of its disk. -/
 lemma diskF_rotate (n : ℕ) (x : G.Dart) : G.diskF (r.rotate n) x ↔ G.diskF r x := by
   simp only [diskF, diskN_rotate, fband_congr (fun _ => List.mem_rotate (n := n)) x]
 
-/-- Gonthier's `diskFC_rot`. -/
+/-- Gonthier's `diskFC_rot`: rotating `r` does not change the set of darts strictly outside the face
+closure of its disk. -/
 lemma diskFC_rotate (n : ℕ) (x : G.Dart) : G.diskFC (r.rotate n) x ↔ G.diskFC r x := by
   simp only [diskFC, diskN_rotate, fband_congr (fun _ => List.mem_rotate (n := n)) x]
 
@@ -758,6 +736,9 @@ variable (G)
 variable (hpl : G.Planar) (hr : G.SCycle G.rlink r)
 
 include hpl hr in
+/-- In a planar hypermap with a face-simple `rlink` cycle `r`, the edge function of the disk map
+stays in the disk: the disk contains `r.next u` for a dart `u ∈ r` of the disk, and `edge u` for any
+other dart `u` of the disk. -/
 lemma snipd_edge_mem (u : {x // G.diskN r x}) :
     G.diskN r (if h : (u : G.Dart) ∈ r then r.next u h else G.edge u) := by
   by_cases h : (u : G.Dart) ∈ r
@@ -767,6 +748,9 @@ lemma snipd_edge_mem (u : {x // G.diskN r x}) :
     exact ((diskE_edge hpl hr u).mpr ⟨u.2, h⟩).1
 
 include hpl hr in
+/-- In a planar hypermap with a face-simple `rlink` cycle `r`, the face function of the disk map
+stays in the disk: the disk contains `face (edge (r.prev u))` for a dart `u ∈ r` of the disk, and
+`face u` for any other dart `u` of the disk. -/
 lemma snipd_face_mem (u : {x // G.diskN r x}) :
     G.diskN r (if h : (u : G.Dart) ∈ r then G.face (G.edge (r.prev u h)) else G.face u) := by
   by_cases h : (u : G.Dart) ∈ r
@@ -792,7 +776,7 @@ noncomputable abbrev snipDisk : Hypermap where
     snipd_face_mem G hpl hr u⟩
   node_face_edge u := by
     refine Subtype.ext ?_
-    have hnd : r.Nodup := hr.2.nodup'
+    have hnd : r.Nodup := hr.2.nodup
     by_cases h : (u : G.Dart) ∈ r
     · have hn : r.next u h ∈ r := List.next_mem _ _ _
       simp only [h, hn, ↓reduceDIte, List.prev_next _ hnd, G.node_face_edge]
@@ -802,12 +786,14 @@ noncomputable abbrev snipDisk : Hypermap where
 /-- Gonthier's `snipd`: the injection of the disk map into `G`. -/
 def snipd : (G.snipDisk hpl hr).Dart → G.Dart := Subtype.val
 
+/-- The injection `snipd` of the darts of the disk map into `G` is injective. -/
 lemma snipd_injective : Function.Injective (G.snipd hpl hr) := Subtype.val_injective
 
 /-- Gonthier's `snipd_ring`: the ring `r` in the disk map. -/
 noncomputable def snipdRing : List (G.snipDisk hpl hr).Dart :=
   r.pmap (fun x hx => (⟨x, mem_diskN_of_mem hx⟩ : {x // G.diskN r x})) fun _ h => h
 
+/-- The border `snipdRing` of the disk map is mapped onto `r` by `snipd`. -/
 lemma map_snipdRing : (G.snipdRing hpl hr).map (G.snipd hpl hr) = r := by
   rw [snipdRing, List.map_pmap]
   simp [snipd]
@@ -837,7 +823,7 @@ noncomputable abbrev snipRem : Hypermap where
       rwa [G.edge_node_face] at this⟩
   node_face_edge u := by
     apply Subtype.ext
-    have hnd : r.Nodup := hr.2.nodup'
+    have hnd : r.Nodup := hr.2.nodup
     by_cases h : (u : G.Dart) ∈ r
     · have h1 : G.node (G.face (G.edge u)) ∈ r := by rwa [G.node_face_edge]
       have hn : r.next u h ∈ r := List.next_mem _ _ _
@@ -853,6 +839,7 @@ noncomputable abbrev snipRem : Hypermap where
 /-- Gonthier's `snipr`: the injection of the remainder map into `G`. -/
 def snipr : (G.snipRem hpl hr).Dart → G.Dart := Subtype.val
 
+/-- The injection `snipr` of the darts of the remainder map into `G` is injective. -/
 lemma snipr_injective : Function.Injective (G.snipr hpl hr) := Subtype.val_injective
 
 /-- Gonthier's `snipr_ring`: the reversed ring `r` in the remainder map. -/
@@ -860,13 +847,15 @@ noncomputable def sniprRing : List (G.snipRem hpl hr).Dart :=
   r.reverse.pmap (fun x hx => (⟨x, fun h => h.2 (List.mem_reverse.mp hx)⟩ :
     {x // ¬ G.diskE r x})) fun _ h => h
 
+/-- The border `sniprRing` of the remainder map is mapped onto the reverse of `r` by `snipr`. -/
 lemma map_sniprRing : (G.sniprRing hpl hr).map (G.snipr hpl hr) = r.reverse := by
   rw [sniprRing, List.map_pmap]
   simp [snipr]
 
 include hr in
+/-- Each dart of the face-simple `rlink` cycle `r` is `rlink`-related to its successor in `r`. -/
 lemma rlink_next (z : G.Dart) (hz : z ∈ r) : G.rlink z (r.next z hz) :=
-  cyclePath_rel_next hr.2.nodup' hr.1 z hz
+  cyclePath_rel_next hr.2.nodup hr.1 z hz
 
 include hpl in
 /-- Faces of the disk map are faces of `G`. -/
@@ -878,7 +867,7 @@ lemma cface_of_cface_snipd {u v : (G.snipDisk hpl hr).Dart}
     by_cases hw : (w : G.Dart) ∈ r
     · simp only [hw, ↓reduceDIte]
       have hl := G.rlink_next hr (r.prev w hw) (List.prev_mem _ _ _)
-      rw [List.next_prev _ hr.2.nodup'] at hl
+      rw [List.next_prev _ hr.2.nodup] at hl
       unfold rlink at hl
       unfold cface at hl ⊢
       exact (Equiv.Perm.sameCycle_apply_left.mpr hl).symm
@@ -894,6 +883,8 @@ lemma cface_of_cface_snipd {u v : (G.snipDisk hpl hr).Dart}
   | symm a b _ ih => exact ih.symm
   | trans a b c _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
+/-- A dart of the disk map lies on its border `snipdRing` exactly when its image in `G` lies in `r`.
+-/
 lemma mem_snipdRing_iff (u : (G.snipDisk hpl hr).Dart) :
     u ∈ G.snipdRing hpl hr ↔ (u : G.Dart) ∈ r := by
   have h := List.mem_map_of_injective (snipd_injective G hpl hr) (a := u)
@@ -901,6 +892,8 @@ lemma mem_snipdRing_iff (u : (G.snipDisk hpl hr).Dart) :
   rw [map_snipdRing] at h
   exact h.symm
 
+/-- A dart of the remainder map lies on its border `sniprRing` exactly when its image in `G` lies in
+`r`. -/
 lemma mem_sniprRing_iff (u : (G.snipRem hpl hr).Dart) :
     u ∈ G.sniprRing hpl hr ↔ (u : G.Dart) ∈ r := by
   have h := List.mem_map_of_injective (snipr_injective G hpl hr) (a := u)
@@ -908,11 +901,12 @@ lemma mem_sniprRing_iff (u : (G.snipRem hpl hr).Dart) :
   rw [map_sniprRing, List.mem_reverse] at h
   exact h.symm
 
-/-- Gonthier's `codom_snipd`. -/
+/-- Gonthier's `codom_snipd`: the image of `snipd` is the disk of `r`. -/
 lemma range_snipd (x : G.Dart) : x ∈ Set.range (G.snipd hpl hr) ↔ G.diskN r x :=
   ⟨fun ⟨u, hu⟩ => hu ▸ u.2, fun h => ⟨⟨x, h⟩, rfl⟩⟩
 
-/-- Gonthier's `codom_snipr`. -/
+/-- Gonthier's `codom_snipr`: the image of `snipr` is the complement of the edge interior of the
+disk of `r`. -/
 lemma range_snipr (x : G.Dart) : x ∈ Set.range (G.snipr hpl hr) ↔ ¬ G.diskE r x :=
   ⟨fun ⟨u, hu⟩ => hu ▸ u.2, fun h => ⟨⟨x, h⟩, rfl⟩⟩
 
@@ -935,7 +929,7 @@ theorem cface_snipd (u v : (G.snipDisk hpl hr).Dart) :
         obtain ⟨hD, hc, hb⟩ := ih
         set w : (G.snipDisk hpl hr).Dart := ⟨_, hD⟩
         have hwr : (w : G.Dart) ∉ r := fun hw =>
-          hb (fband_of_mem' ((mem_snipdRing_iff G hpl hr w).mpr hw))
+          hb (fband_of_mem ((mem_snipdRing_iff G hpl hr w).mpr hw))
         have hfw : (((G.snipDisk hpl hr).face w : (G.snipDisk hpl hr).Dart) : G.Dart) =
             (G.facePerm ^ (n + 1)) u := by
           change (if h : (w : G.Dart) ∈ r then G.face (G.edge (r.prev w h)) else G.face w) = _
@@ -949,7 +943,7 @@ theorem cface_snipd (u v : (G.snipDisk hpl hr).Dart) :
           exact hc.trans ((Equiv.Perm.SameCycle.refl _ _).apply_right)
         · have : (⟨_, hfw ▸ ((G.snipDisk hpl hr).face w).2⟩ : (G.snipDisk hpl hr).Dart) =
               (G.snipDisk hpl hr).face w := Subtype.ext hfw.symm
-          rw [this, fband_face_iff']
+          rw [this, fband_face]
           exact hb
     obtain ⟨n, hn⟩ := Equiv.Perm.SameCycle.exists_nat_pow_eq huv
     obtain ⟨hD, hc, -⟩ := key n
@@ -962,17 +956,18 @@ theorem cface_snipd (u v : (G.snipDisk hpl hr).Dart) :
       have h1 : G.cface u1 v1 :=
         (cface_of_cface_snipd G hpl hr huu1).symm.trans (h.trans
           (cface_of_cface_snipd G hpl hr hvv1))
-      have he : u1 = v1 := Subtype.ext (hr.2.eq_of_cface'
+      have he : u1 = v1 := Subtype.ext (hr.2.eq_of_cface
         ((mem_snipdRing_iff G hpl hr u1).mp hu1) ((mem_snipdRing_iff G hpl hr v1).mp hv1) h1)
       rw [he] at huu1
       exact huu1.trans hvv1.symm
     · exact (off v u hv h.symm).symm
   · exact off u v hu h
 
-/-- Gonthier's `scycle_snipd_ring`. -/
+/-- Gonthier's `scycle_snipd_ring`: the border `snipdRing` is a face-simple cycle of the edge
+function of the disk map. -/
 lemma scycle_snipdRing : (G.snipDisk hpl hr).SCycle (fun x y => (G.snipDisk hpl hr).edge x = y)
     (G.snipdRing hpl hr) := by
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   refine ⟨?_, ?_⟩
   · have h1 : CyclePath (fun a b => ∃ h : a ∈ r, r.next a h = b)
         ((G.snipdRing hpl hr).map (G.snipd hpl hr)) := by
@@ -990,10 +985,11 @@ lemma scycle_snipdRing : (G.snipDisk hpl hr).SCycle (fun x y => (G.snipDisk hpl 
     rw [Simple, List.pairwise_map] at h2
     exact h2.imp fun {a b} hab h' => hab (cface_of_cface_snipd G hpl hr h')
 
-/-- Gonthier's `ucycle_snipr_ring`. -/
+/-- Gonthier's `ucycle_snipr_ring`: the border `sniprRing` is a duplicate-free cycle of the node
+function of the remainder map. -/
 lemma ucycle_sniprRing :
     UCycle (fun x y => (G.snipRem hpl hr).node x = y) (G.sniprRing hpl hr) := by
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   refine ⟨?_, ?_⟩
   · have h1 : CyclePath (fun a b => ∃ h : a ∈ r.reverse, r.reverse.next a h = b)
         ((G.sniprRing hpl hr).map (G.snipr hpl hr)) := by
@@ -1045,11 +1041,13 @@ theorem snip_patch : Patch (G.snipd hpl hr) (G.snipr hpl hr) (G.snipdRing hpl hr
     change (if h : (u : G.Dart) ∈ r then r.prev u h else G.node u) = G.node u
     simp only [hu, ↓reduceDIte]
 
-/-- Gonthier's `planar_snipd`. -/
+/-- Gonthier's `planar_snipd`: the disk map of a face-simple `rlink` cycle of a planar hypermap is
+planar. -/
 theorem planar_snipd : (G.snipDisk hpl hr).Planar :=
   ((planar_patch (snip_patch G hpl hr)).mp hpl).1
 
-/-- Gonthier's `planar_snipr`. -/
+/-- Gonthier's `planar_snipr`: the remainder map of a face-simple `rlink` cycle of a planar hypermap
+is planar. -/
 theorem planar_snipr : (G.snipRem hpl hr).Planar :=
   ((planar_patch (snip_patch G hpl hr)).mp hpl).2
 

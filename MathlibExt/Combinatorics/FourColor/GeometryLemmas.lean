@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/geometry.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/geometry.v` and `theories/proof/coloring.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -28,8 +27,10 @@ Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fou
 
 ## Main statements
 
-* `CyclePath.eq_map_iterate`, `Hypermap.sameCycle_iff_mem_of_cyclePath`: a cycle of a function
-  lists the iterates of its first entry, and for a permutation it is exactly an orbit.
+* `CyclePath.getElem`, `Hypermap.sameCycle_iff_mem_of_cyclePath`: a cycle of a function lists
+  the iterates of its first entry, and for a permutation it is exactly an orbit.
+* `cyclePath_imp`, `cyclePath_map_iff`, `cyclePath_rotate_iff`: cyclic paths under a weaker
+  relation, a map and a rotation.
 * `Hypermap.arity_of_cface`, `Hypermap.arity_face`: arity is constant on faces.
 * `Hypermap.fband_face`, `Hypermap.kernel_face`: face bands and kernels are face-closed.
 * `Hypermap.Simple.nodup`, `Hypermap.Simple.eq_of_cface`: face-simple lists.
@@ -93,11 +94,33 @@ theorem CyclePath.apply_mem {α : Type*} {f : α → α} {p : List α}
   refine (h.mem_iff _).2 ⟨(i + 1) % (q.length + 1), Nat.mod_lt _ (by omega), ?_⟩
   rw [Function.IsPeriodicPt.iterate_mod_apply h.iterate_length, Function.iterate_succ_apply']
 
+/-- A cyclic `R`-path is a cyclic `S`-path when `R` implies `S`. -/
+lemma cyclePath_imp {α : Type*} {R S : α → α → Prop} (h : ∀ a b, R a b → S a b) :
+    ∀ {l : List α}, CyclePath R l → CyclePath S l
+  | [], _ => trivial
+  | _ :: _, hl => List.IsChain.imp (fun a b => h a b) hl
+
+/-- The image of `l` under `f` is a cyclic `R`-path exactly when `l` is a cyclic path for the
+pullback of `R` along `f`. -/
+lemma cyclePath_map_iff {α β : Type*} (f : β → α) {R : α → α → Prop} :
+    ∀ {l : List β}, CyclePath R (l.map f) ↔ CyclePath (fun a b => R (f a) (f b)) l
+  | [] => Iff.rfl
+  | a :: l => by
+    change List.IsChain R ((f a :: l.map f) ++ [f a]) ↔ List.IsChain _ ((a :: l) ++ [a])
+    rw [← List.isChain_map f]
+    simp
+
+/-- `CyclePath` is invariant under rotation. -/
+lemma cyclePath_rotate_iff {α : Type*} (R : α → α → Prop) (l : List α) (n : ℕ) :
+    CyclePath R (l.rotate n) ↔ CyclePath R l := by
+  rw [cyclePath_iff_cycle_chain, cyclePath_iff_cycle_chain,
+    Cycle.coe_eq_coe.mpr (List.IsRotated.forall l n)]
+
 namespace Hypermap
 
 /-- For a permutation, a cycle through `x` is exactly the cycle of `x`
 (Gonthier's `fconnect_cycle`). -/
-theorem sameCycle_iff_mem_of_cyclePath {α : Type*} [Finite α] {σ : Equiv.Perm α}
+theorem sameCycle_iff_mem_of_cyclePath {α : Type*} {σ : Equiv.Perm α}
     {p : List α} (h : CyclePath (fun a b => σ a = b) p) {x : α} (hx : x ∈ p) (y : α) :
     σ.SameCycle x y ↔ y ∈ p := by
   constructor
@@ -499,7 +522,10 @@ theorem card_eq_of_quasicubic {α : Type*} [Finite α] (σ : Equiv.Perm α) (r :
 
 /-! ### The Euler formula for plain (quasi)cubic maps -/
 
-/-- The Euler formula for plain quasicubic connected maps (Gonthier's `quasicubic_Euler`). -/
+/-- The Euler formula for plain quasicubic connected maps (Gonthier's `quasicubic_Euler`): if `G`
+is plain and connected, `r` is a duplicate-free node cycle, and every node off `r` has exactly
+three darts, then `G` is planar if and only if
+`6 * ((if r = [] then 0 else 1) + #faces) = #darts + 2 * r.length + 12`. -/
 theorem quasicubic_Euler {r : List G.Dart} (hG : G.UcyclePlainQuasicubicConnected r) :
     G.Planar ↔ 6 * ((if r = [] then 0 else 1) + numOrbits G.facePerm) =
       Fintype.card G.Dart + (2 * r.length + 12) := by
@@ -510,7 +536,8 @@ theorem quasicubic_Euler {r : List G.Dart} (hG : G.UcyclePlainQuasicubicConnecte
   rw [planar_iff_eulerLhs_eq, eulerLhs, eulerRhs, hc]
   split_ifs at hN ⊢ <;> omega
 
-/-- The Euler formula for plain cubic connected maps (Gonthier's `cubic_Euler`). -/
+/-- The Euler formula for plain cubic connected maps (Gonthier's `cubic_Euler`): a plain, cubic,
+connected map is planar if and only if `6 * #faces = #darts + 12`. -/
 theorem cubic_Euler (hG : G.PlainCubicConnected) :
     G.Planar ↔ 6 * numOrbits G.facePerm = Fintype.card G.Dart + 12 := by
   have := quasicubic_Euler (G := G) (r := [])
@@ -520,8 +547,9 @@ theorem cubic_Euler (hG : G.PlainCubicConnected) :
       connected := hG.connected }
   simpa using this
 
-/-- Any `rlink` path can be shortened to a face-simple one with the same endpoints, using only
-darts of the original path (Gonthier's `simplify_rlink`). -/
+/-- Any `rlink` path `x :: p` can be shortened to an `rlink` path `x :: p'` with `p'` face-simple,
+the same last dart, `p' = []` exactly when `p = []`, and only darts of `p` (Gonthier's
+`simplify_rlink`). -/
 theorem simplify_rlink (x : G.Dart) (p : List G.Dart) (hp : List.IsChain G.rlink (x :: p)) :
     ∃ p' : List G.Dart, List.IsChain G.rlink (x :: p') ∧ G.Simple p' ∧
       (x :: p).getLast (List.cons_ne_nil _ _) = (x :: p').getLast (List.cons_ne_nil _ _) ∧
@@ -702,7 +730,6 @@ theorem insertE_rotate (p : List G.Dart) (n : ℕ) :
   rcases eq_or_ne p [] with rfl | hp
   · simp [insertE]
   have hlen : (G.insertE p).length = 2 * p.length := G.length_insertE p
-  have hpos : 0 < p.length := List.length_pos_of_ne_nil hp
   rw [List.rotate_eq_drop_append_take_mod, List.rotate_eq_drop_append_take_mod, insertE_append,
     insertE_drop, insertE_take, hlen, Nat.mul_mod_mul_left]
 

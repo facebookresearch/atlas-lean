@@ -5,15 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
 `theories/proof/chromogram.v` (math-comp/fourcolor):
 Copyright (c) 2006-2018 Microsoft Corporation and Inria.
-Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
+Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.Color

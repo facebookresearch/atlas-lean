@@ -5,14 +5,18 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/patch.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/patch.v` and `theories/proof/geometry.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
+
+`boot/fingraph.v` (math-comp/math-comp):
+Copyright (c) 2006-2016 Microsoft Corporation and Inria.
+Distributed under the terms of the CeCILL-B license.
+Authors: Georges Gonthier and the Mathematical Components team
 -/
 
 module
@@ -120,10 +124,6 @@ theorem reflTransGen_perm_symm [Finite α] {r : α → α → Prop} (σ : Equiv.
   have h := hpow (orderOf σ - 1)
   rwa [← Equiv.Perm.mul_apply, ← pow_succ, Nat.sub_add_cancel (orderOf_pos σ),
     pow_orderOf_eq_one, Equiv.Perm.one_apply] at h
-
-theorem eqvGen_perm_iff [Finite α] (σ : Equiv.Perm α) {x y : α} :
-    EqvGen (fun u v => σ u = v) x y ↔ ReflTransGen (fun u v => σ u = v) x y :=
-  eqvGen_iff_reflTransGen fun _ _ h => h ▸ reflTransGen_perm_symm σ (fun _ => rfl)
 
 theorem setoid_sameCycle_eq (σ : Equiv.Perm α) :
     Equiv.Perm.SameCycle.setoid σ = EqvGen.setoid fun u v => σ u = v := by
@@ -248,37 +248,12 @@ theorem nComp_eq_of_strict (hr : ∀ x y, r x y → ReflTransGen r y x)
   obtain ⟨y, rfl⟩ := hrange x hx
   exact ⟨y, EqvGen.refl _⟩
 
-/-- A set closed under the forward steps of a permutation of a finite type is closed under its
-inverse steps. -/
-theorem perm_apply_mem_iff [Finite α] (σ : Equiv.Perm α) {S : α → Prop}
-    (h : ∀ x, S x → S (σ x)) (x : α) : S (σ x) ↔ S x :=
-  ((relClosed_of_forward (r := fun u v => σ u = v)
-    (fun _ _ hxy => hxy ▸ reflTransGen_perm_symm σ fun _ => rfl)
-    fun x _ hxy hx => hxy ▸ h x hx) x (σ x) rfl).symm
-
 end Counting
 
 theorem succ_mod_eq {i n : ℕ} (hi : i < n) : (i + 1) % n = if i + 1 < n then i + 1 else 0 := by
   split_ifs with h
   · exact Nat.mod_eq_of_lt h
   · rw [show i + 1 = n by omega, Nat.mod_self]
-
-theorem List.getElem_idx_congr {α : Type*} {l : List α} {i j : ℕ} (h : i = j) (hi : i < l.length) :
-    l[i] = l[j]'(h ▸ hi) := by
-  subst h
-  rfl
-
-/-- Two colourings with the same trace differ by a constant colour. -/
-theorem exists_map_add_of_trace_eq {l₁ l₂ : Colseq} (h : trace l₁ = trace l₂) :
-    ∃ c : Color, l₁.map (c + ·) = l₂ := by
-  rcases l₁ with _ | ⟨a, l₁⟩ <;> rcases l₂ with _ | ⟨b, l₂⟩
-  · exact ⟨0, rfl⟩
-  · simpa using congrArg List.length h
-  · simpa using congrArg List.length h
-  · refine ⟨b + a, ?_⟩
-    have hm : (a :: l₁).map (b + a + ·) = b :: l₁.map (b + a + ·) := by
-      simp [Color.add_add_cancel_right]
-    rw [hm, ← untrace_trace b, ← hm, trace_addc, h, untrace_trace]
 
 /-! ### Cycles of functions -/
 

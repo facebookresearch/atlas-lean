@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/cube.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/cube.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -20,8 +19,6 @@ module
 public import MathlibExt.Combinatorics.FourColor.GeometryLemmas
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Reduction of the colouring problem to cubic maps
@@ -74,6 +71,7 @@ instance : Fintype CubeTag where
   elems := {.n, .en, .f, .nf, .e, .fe}
   complete x := by cases x <;> simp
 
+/-- There are six cube tags. -/
 theorem card_cubeTag : Fintype.card CubeTag = 6 := rfl
 
 namespace Hypermap
@@ -125,12 +123,14 @@ abbrev cube : Hypermap where
 
 @[simp] theorem cube_face (u : G.cube.Dart) : G.cube.face u = G.cubeFace u := rfl
 
+/-- The cubic map `G.cube` is plain. -/
 theorem plain_cube : G.cube.Plain := by
   intro u
   change G.cubeEdge (G.cubeEdge u) = u ∧ G.cubeEdge u ≠ u
   rcases u with ⟨o, x⟩
   cases o <;> simp [cubeEdge, edge_node_face, G.node_face_edge]
 
+/-- The cubic map `G.cube` is cubic. -/
 theorem cubic_cube : G.cube.Cubic := by
   intro u
   change G.cubeNode (G.cubeNode (G.cubeNode u)) = u ∧ G.cubeNode u ≠ u
@@ -165,6 +165,7 @@ noncomputable def cubeOrbit : CubeTag × G.Dart → G.CubeOrbit
   | (.fe, x) => .inr (.inl ⟦x⟧)
   | (_, x) => .inr (.inr ⟦x⟧)
 
+/-- `cubeOrbit` is invariant under the face permutation of `G.cube`. -/
 theorem cubeOrbit_face (u : G.cube.Dart) : G.cubeOrbit (G.cube.facePerm u) = G.cubeOrbit u := by
   rcases u with ⟨o, x⟩
   cases o
@@ -178,6 +179,8 @@ theorem cubeOrbit_face (u : G.cube.Dart) : G.cubeOrbit (G.cube.facePerm u) = G.c
   · exact congrArg (fun q => Sum.inr (Sum.inl q))
       (Quotient.sound (Equiv.Perm.sameCycle_apply_left.2 (Equiv.Perm.SameCycle.refl _ _)))
 
+/-- On darts tagged `e`, the `k`-th power of the face permutation of `G.cube` is the `k`-th power of
+the edge permutation of `G`. -/
 theorem cubeFace_pow_e (k : ℕ) (y : G.Dart) :
     (G.cube.facePerm ^ k) (.e, y) = (.e, (G.edgePerm ^ k) y) := by
   induction k generalizing y with
@@ -186,6 +189,8 @@ theorem cubeFace_pow_e (k : ℕ) (y : G.Dart) :
     rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, Equiv.Perm.mul_apply]
     exact ih _
 
+/-- On darts tagged `fe`, the `k`-th power of the face permutation of `G.cube` is the `k`-th power
+of the node permutation of `G`. -/
 theorem cubeFace_pow_fe (k : ℕ) (y : G.Dart) :
     (G.cube.facePerm ^ k) (.fe, y) = (.fe, (G.nodePerm ^ k) y) := by
   induction k generalizing y with
@@ -194,6 +199,8 @@ theorem cubeFace_pow_fe (k : ℕ) (y : G.Dart) :
     rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, Equiv.Perm.mul_apply]
     exact ih _
 
+/-- On darts tagged `nf`, the `4k`-th power of the face permutation of `G.cube` is the `k`-th power
+of the face permutation of `G`. -/
 theorem cubeFace_pow_nf (k : ℕ) (y : G.Dart) :
     (G.cube.facePerm ^ (4 * k)) (.nf, y) = (.nf, (G.facePerm ^ k) y) := by
   induction k generalizing y with
@@ -202,6 +209,8 @@ theorem cubeFace_pow_nf (k : ℕ) (y : G.Dart) :
     rw [Nat.mul_succ, pow_add, Equiv.Perm.mul_apply, pow_succ, Equiv.Perm.mul_apply]
     exact ih _
 
+/-- For a tag `o` other than `e` and `fe`, the dart `(o, x)` of `G.cube` lies in the face of `(nf,
+x)`. -/
 theorem cube_cface_nf (o : CubeTag) (ho : o ≠ .e ∧ o ≠ .fe) (x : G.Dart) :
     G.cube.cface (o, x) (.nf, x) := by
   cases o
@@ -234,6 +243,7 @@ theorem cube_cface_iff (u v : G.cube.Dart) :
     | (obtain ⟨i, rfl⟩ := (Quotient.exact h : G.nodePerm.SameCycle x y).exists_nat_pow_eq
        exact sameCycle_of_pow_eq i (G.cubeFace_pow_fe i x))
 
+/-- `G.cube` is bridgeless exactly when `G` is. -/
 theorem bridgeless_cube : G.cube.Bridgeless ↔ G.Bridgeless := by
   constructor
   · intro h x hx
@@ -250,15 +260,18 @@ theorem bridgeless_cube : G.cube.Bridgeless ↔ G.Bridgeless := by
 
 /-! ### Counting orbits and components -/
 
+/-- `G.cube` has six times as many darts as `G`. -/
 theorem card_cube : Nat.card G.cube.Dart = 6 * Nat.card G.Dart := by
   change Nat.card (CubeTag × G.Dart) = _
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := CubeTag), card_cubeTag]
 
+/-- `G.cube` has three edges for each dart of `G`. -/
 theorem numOrbits_cube_edge : numOrbits G.cube.edgePerm = 3 * Nat.card G.Dart := by
   have := card_eq_two_mul_numOrbits G.cube.edgePerm (fun x => G.plain_cube x)
   rw [card_cube] at this
   omega
 
+/-- `G.cube` has two nodes for each dart of `G`. -/
 theorem numOrbits_cube_node : numOrbits G.cube.nodePerm = 2 * Nat.card G.Dart := by
   have := card_eq_three_mul_numOrbits G.cube.nodePerm (fun x => G.cubic_cube x)
   rw [card_cube] at this
@@ -279,6 +292,8 @@ noncomputable def cubeFaceOrbitEquiv :
       · exact ⟨⟦(.fe, _)⟧, rfl⟩
       · exact ⟨⟦(.n, _)⟧, rfl⟩⟩
 
+/-- The faces of `G.cube` correspond to the edges, nodes and faces of `G`: their number is the sum
+of those three numbers. -/
 theorem numOrbits_cube_face :
     numOrbits G.cube.facePerm = numOrbits G.edgePerm + numOrbits G.nodePerm +
       numOrbits G.facePerm := by
@@ -369,9 +384,11 @@ noncomputable def cubeComponentEquiv :
       induction q using Quotient.inductionOn with
       | h x => exact ⟨⟦(.n, x)⟧, rfl⟩⟩
 
+/-- `G.cube` has as many connected components as `G`. -/
 theorem numComponents_cube : G.cube.numComponents = G.numComponents :=
   Nat.card_congr G.cubeComponentEquiv
 
+/-- `G.cube` has the genus of `G`. -/
 theorem genus_cube : G.cube.genus = G.genus := by
   have hc := G.numComponents_cube
   have hE := G.numOrbits_cube_edge
@@ -383,6 +400,7 @@ theorem genus_cube : G.cube.genus = G.genus := by
   simp only [genus, eulerLhs, eulerRhs, hc, hE, hN, hF, hcard]
   omega
 
+/-- `G.cube` is planar exactly when `G` is. -/
 theorem planar_cube : G.cube.Planar ↔ G.Planar := by
   rw [Planar, Planar, genus_cube]
 

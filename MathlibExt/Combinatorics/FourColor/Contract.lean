@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/contract.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/contract.v` (math-comp/fourcolor):
+Copyright (c) 2006-2015 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -42,11 +41,16 @@ transforms (`contractEdgeMap`) then yields a contract colouring by induction.
 
 ## Main statements
 
-* `Hypermap.contractRing_length_le`: Gonthier's `contract_ring_max`.
-* `Hypermap.MinimalCounterExample.sparse_contractRing`: Gonthier's `sparse_contract_ring`.
-* `Hypermap.MinimalCounterExample.contract3_valid`, `Hypermap.MinimalCounterExample.triad_valid`.
+* `Hypermap.contractRing_length_le`: Gonthier's `contract_ring_max`: in a planar, bridgeless,
+  plain, connected map, a contract ring has at most one more dart than its contract.
+* `Hypermap.MinimalCounterExample.sparse_contractRing`: Gonthier's `sparse_contract_ring`: in a
+  minimal counterexample, a contract ring of a sparse contract has faces on both sides.
+* `Hypermap.MinimalCounterExample.contract3_valid`, `Hypermap.MinimalCounterExample.triad_valid`:
+  in a minimal counterexample satisfying `BirkhoffProperty`, a sparse contract of at most three
+  edges, or of four edges with a triad, has no contract ring.
 * `Hypermap.MinimalCounterExample.contract_coloring_of_birkhoff`: a valid contract of a minimal
-  counterexample has a contract colouring (Gonthier's `contract_coloring`).
+  counterexample satisfying `BirkhoffProperty` has a contract colouring (Gonthier's
+  `contract_coloring`).
 
 Birkhoff's theorem enters as the hypothesis `Hypermap.BirkhoffProperty`.
 
@@ -111,7 +115,7 @@ lemma exists_rotate_of_not_cyclePath {α : Type*} {R S : α → α → Prop} {l 
         rw [e1, show u ++ a :: b :: v' = (u ++ [a]) ++ (b :: v') by simp,
           List.rotate_append_length_eq]
         simp
-  have hc := MetaMathlibExt.FourColor.cyclePath_rotate hR n
+  have hc := (cyclePath_rotate_iff _ _ n).2 hR
   rw [e] at hc
   change List.IsChain R (b :: (m ++ [a]) ++ [b]) at hc
   rw [List.isChain_append] at hc
@@ -129,20 +133,6 @@ lemma isChain_map_of_mem {α β : Type*} {R : α → α → Prop} {S : β → β
     rw [List.map_cons, List.map_cons, List.isChain_cons_cons]
     exact ⟨hRS b c h.1 (hP c List.mem_cons_self),
       isChain_map_of_mem f hRS l c h.2 fun d hd => hP d (List.mem_cons_of_mem _ hd)⟩
-
-/-- Two distinct entries of a pairwise-related list are related one way or the other. -/
-lemma pairwise_rel_or {α : Type*} {R : α → α → Prop} :
-    ∀ {l : List α}, l.Pairwise R → ∀ {a b : α}, a ∈ l → b ∈ l → a ≠ b → R a b ∨ R b a
-  | [], _, _, _, ha, _, _ => absurd ha List.not_mem_nil
-  | c :: l, h, a, b, ha, hb, hab => by
-    rw [List.pairwise_cons] at h
-    rcases List.mem_cons.1 ha with ha' | ha' <;> rcases List.mem_cons.1 hb with hb' | hb'
-    · exact absurd (ha'.trans hb'.symm) hab
-    · subst ha'
-      exact Or.inl (h.1 b hb')
-    · subst hb'
-      exact Or.inr (h.1 a ha')
-    · exact pairwise_rel_or h.2 ha' hb' hab
 
 /-! ### Skipping a dart in `edge` and `node` -/
 
@@ -274,11 +264,6 @@ lemma contractEdgeVal_injective : Function.Injective (contractEdgeVal x hx) :=
 lemma exists_contractEdgeVal {y : G.Dart} (h₁ : y ≠ x) (h₂ : y ≠ G.edge x) :
     ∃ w, contractEdgeVal x hx w = y :=
   ⟨⟨⟨y, h₁⟩, fun e => h₂ (congrArg Subtype.val e)⟩, rfl⟩
-
-lemma contractEdgeVal_mem_range (y : G.Dart) :
-    (∃ w, contractEdgeVal x hx w = y) ↔ y ≠ x ∧ y ≠ G.edge x :=
-  ⟨fun ⟨w, hw⟩ => hw ▸ ⟨contractEdgeVal_ne w, contractEdgeVal_ne_edge w⟩,
-    fun h => exists_contractEdgeVal h.1 h.2⟩
 
 lemma card_contractEdgeMap :
     Fintype.card (contractEdgeMap x hx).Dart + 2 = Fintype.card G.Dart := by
@@ -473,7 +458,8 @@ theorem contractEdge_not_contractRing (hp : G.Plain) (hb : G.Bridgeless) {cc : L
   have hsimR₂ : G.Simple (contractEdgeVal x hx w₀ :: q₂) := by
     rw [← hq₂, simple_rotate]
     exact hsimq
-  refine hring _ ⟨⟨hq₂ ▸ (cyclePath_rotate _ _ i₂).2 hcycq, hsimR₂⟩, properRing_of_three_le ?_, ?_⟩
+  refine hring _
+    ⟨⟨hq₂ ▸ (cyclePath_rotate_iff _ _ i₂).2 hcycq, hsimR₂⟩, properRing_of_three_le ?_, ?_⟩
   · have h1 := congrArg List.length hq₂
     have h2 := congrArg List.length e
     rw [List.length_rotate] at h1 h2
@@ -693,8 +679,8 @@ end ContractEdge
 
 /-! ### Contract rings -/
 
-/-- Gonthier's `contract_ring_max`: a contract ring has at most one more dart than the
-contract. -/
+/-- Gonthier's `contract_ring_max`: in a planar, bridgeless, plain, connected map, a contract
+ring has at most one more dart than the contract. -/
 theorem contractRing_length_le (geo : G.PlanarBridgelessPlainConnected) {cc p : List G.Dart}
     (h : G.contractRing cc p) : p.length ≤ cc.length + 1 := by
   obtain ⟨hr, hpr, hcon⟩ := h
@@ -749,7 +735,7 @@ private lemma contractRing_chord_step (geo : G.PlanarBridgelessPlainConnected)
   rw [hez] at h1
   have huniq : ∀ t ∈ p, G.rlink u t → t = w := fun t ht hut =>
     hr.2.eq_of_cface ht hw (cface_trans (cface_symm hut) huw)
-  have hcyc := (cyclePath_rotate G.rlink p i).2 hr.1
+  have hcyc := (cyclePath_rotate_iff G.rlink p i).2 hr.1
   rw [hrot] at hcyc
   have hfp : G.fproj p (G.node u) ∈ p := (fproj_spec hfv).1
   obtain ⟨p1', rfl⟩ : ∃ p1', p1 = w :: p1' := by
@@ -847,9 +833,8 @@ theorem MinimalCounterExample.contractRing_exists_diskF (hG : G.MinimalCounterEx
     have := hcub.node_node_node x
     rwa [e] at this)
   have hne' : G.node x ≠ G.node (G.node x) := fun e => hnx_ne (G.node_injective e.symm)
-  rcases pairwise_rel_or hsp (hcc _ hnx hnx_ne) (hcc _ hnnx hnnx_ne) hne' with h | h
-  · exact h (G.cnode_node _)
-  · exact h (cnode_symm (G.cnode_node _))
+  have : Std.Symm (fun x y => ¬ G.cnode x y) := ⟨fun _ _ hxy h' => hxy (cnode_symm h')⟩
+  exact List.Pairwise.forall hsp (hcc _ hnx hnx_ne) (hcc _ hnnx hnnx_ne) hne' (G.cnode_node _)
 
 /-- Gonthier's `sparse_contract_ring`: a contract ring of a sparse contract in a minimal
 counterexample has faces strictly on both sides. -/
@@ -862,7 +847,7 @@ theorem MinimalCounterExample.sparse_contractRing (hG : G.MinimalCounterExample)
   refine ⟨hG.contractRing_exists_diskF hsp _ p rfl h, ?_⟩
   obtain ⟨hr, hpr, hcon⟩ := h
   have hr1 : G.SCycle G.rlink (p.rotate 1) :=
-    ⟨(cyclePath_rotate _ _ _).2 hr.1, (simple_rotate p 1).2 hr.2⟩
+    ⟨(cyclePath_rotate_iff _ _ _).2 hr.1, (simple_rotate p 1).2 hr.2⟩
   have hpr1 : G.properRing (p.rotate 1) := (properRing_rotate hpl 1 p).2 hpr
   have hq : G.contractRing cc (G.revRing (p.rotate 1)) := by
     refine ⟨scycle_revRing hpl hr1, (properRing_revRing hpl _).2 hpr1, fun t ht => ?_⟩
@@ -883,8 +868,8 @@ theorem MinimalCounterExample.sparse_contractRing (hG : G.MinimalCounterExample)
 
 /-! ### Valid contracts have no contract rings -/
 
-/-- Gonthier's `contract3_valid`: a sparse contract of at most three edges has no contract
-ring, by Birkhoff's theorem. -/
+/-- Gonthier's `contract3_valid`: in a minimal counterexample satisfying `BirkhoffProperty`, a
+sparse contract of at most three edges has no contract ring. -/
 theorem MinimalCounterExample.contract3_valid (hG : G.MinimalCounterExample)
     (hB : G.BirkhoffProperty) {cc : List G.Dart} (hsp : Sparse (G.insertE cc))
     (hlen : cc.length ≤ 3) (p : List G.Dart) : ¬ G.contractRing cc p := by
@@ -893,14 +878,6 @@ theorem MinimalCounterExample.contract3_valid (hG : G.MinimalCounterExample)
   exact hB.not_nontrivialRing_zero (by omega) h.1 (hG.sparse_contractRing hsp h)
 
 /-! ### Counting faces -/
-
-lemma fcard_mono {A B : G.Dart → Prop} (h : ∀ x, A x → B x) : G.fcard A ≤ G.fcard B := by
-  unfold fcard nComp
-  exact Nat.card_le_card_of_injective
-    (fun q => ⟨q.1, q.2.elim fun x hx => ⟨x, h x hx.1, hx.2⟩⟩)
-    (fun a b e => by
-      have := congrArg Subtype.val e
-      exact Subtype.ext this)
 
 lemma fcard_lt {A B : G.Dart → Prop} (h : ∀ x, A x → B x)
     (hA : ∀ x y, G.cface x y → A x → A y) {x : G.Dart} (hx : B x) (hnx : ¬ A x) :
@@ -929,7 +906,7 @@ lemma fcard_lt {A B : G.Dart → Prop} (h : ∀ x, A x → B x)
   rw [Finite.card_option] at this
   omega
 
-lemma card_le_fcard {α : Type*} [Finite α] (g : α → G.Dart) {A : G.Dart → Prop}
+lemma card_le_fcard {α : Type*} (g : α → G.Dart) {A : G.Dart → Prop}
     (hA : ∀ a, A (g a)) (hinj : ∀ a b, G.cface (g a) (g b) → a = b) :
     Nat.card α ≤ G.fcard A := by
   unfold fcard nComp
@@ -949,14 +926,15 @@ lemma MinimalCounterExample.arity_le_fcard_adj (hG : G.MinimalCounterExample)
         (G.cface_face_iterate y j)) hij)))
   rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
 
-/-- Gonthier's `triad_valid`, with the pentagonality of `G` and Gonthier's `fcard_adj_max`
-(two distinct faces have at most two common neighbours) as hypotheses: a sparse contract of
-four edges with a triad has no contract ring. -/
-theorem MinimalCounterExample.triad_valid_of (hG : G.MinimalCounterExample)
-    (hB : G.BirkhoffProperty) (hpenta : G.Pentagonal)
-    (hadj : ∀ x y, ¬ G.cface x y → G.fcard (fun z => G.adj y z ∧ G.adj x z) ≤ 2)
-    {cc : List G.Dart} {x₀ : G.Dart} (hsp : Sparse (G.insertE cc)) (h4 : cc.length = 4)
-    (htr : Triad (G.insertE cc) x₀) (p : List G.Dart) : ¬ G.contractRing cc p := by
+/-- Gonthier's `triad_valid`: in a minimal counterexample satisfying `BirkhoffProperty`, a
+sparse contract of four edges with a triad has no contract ring. -/
+theorem MinimalCounterExample.triad_valid (hG : G.MinimalCounterExample)
+    (hB : G.BirkhoffProperty) {cc : List G.Dart} {x₀ : G.Dart} (hsp : Sparse (G.insertE cc))
+    (h4 : cc.length = 4) (htr : Triad (G.insertE cc) x₀) (p : List G.Dart) :
+    ¬ G.contractRing cc p := by
+  have hpenta : G.Pentagonal := min_arity hG hB
+  have hadj : ∀ x y, ¬ G.cface x y → G.fcard (fun z => G.adj y z ∧ G.adj x z) ≤ 2 :=
+    fun x _ hxy => fcard_adj_max hG hB x hxy
   intro hcr
   have geo := hG.toPlanarBridgelessPlainConnected
   have hpl := geo.plain
@@ -1098,33 +1076,16 @@ theorem MinimalCounterExample.ccColorable_of_forall_not_contractRing
   Hypermap.ccColorable_of_forall_not_contractRing hG.minimal cc.length G cc le_rfl
     hG.toPlanarBridgelessPlainPrecubic le_rfl (fun h => absurd h hcc) hring
 
-/-- Gonthier's `contract_coloring`, with Gonthier's `triad_valid` as a hypothesis: a valid
-contract of a minimal counterexample has a contract colouring. -/
-theorem MinimalCounterExample.contract_coloring_of (hG : G.MinimalCounterExample)
-    (hB : G.BirkhoffProperty)
-    (htriad : ∀ {cc : List G.Dart} {x₀ : G.Dart}, Sparse (G.insertE cc) → cc.length = 4 →
-      Triad (G.insertE cc) x₀ → ∀ p, ¬ G.contractRing cc p)
-    {r cc : List G.Dart} (hv : G.ValidContract r cc) : G.CcColorable cc := by
+/-- Gonthier's `contract_coloring`: a valid contract of a minimal counterexample satisfying
+`BirkhoffProperty` has a contract colouring. -/
+theorem MinimalCounterExample.contract_coloring_of_birkhoff (hG : G.MinimalCounterExample)
+    (hB : G.BirkhoffProperty) {r cc : List G.Dart} (hv : G.ValidContract r cc) :
+    G.CcColorable cc := by
   refine hG.ccColorable_of_forall_not_contractRing (List.ne_nil_of_length_pos hv.size_pos) ?_
   by_cases h4 : cc.length = 4
   · obtain ⟨x, -, hx⟩ := hv.triad h4
-    exact htriad hv.sparse h4 hx
+    exact hG.triad_valid hB hv.sparse h4 hx
   · exact hG.contract3_valid hB hv.sparse (by have := hv.size_le; omega)
-
-/-- Gonthier's `triad_valid`: a sparse contract of four edges with a triad has no contract
-ring. -/
-theorem MinimalCounterExample.triad_valid (hG : G.MinimalCounterExample)
-    (hB : G.BirkhoffProperty) {cc : List G.Dart} {x₀ : G.Dart} (hsp : Sparse (G.insertE cc))
-    (h4 : cc.length = 4) (htr : Triad (G.insertE cc) x₀) (p : List G.Dart) :
-    ¬ G.contractRing cc p :=
-  hG.triad_valid_of hB (min_arity hG hB) (fun x _ hxy => fcard_adj_max hG hB x hxy) hsp h4 htr p
-
-/-- Gonthier's `contract_coloring`: a valid contract of a minimal counterexample has a contract
-colouring. -/
-theorem MinimalCounterExample.contract_coloring_of_birkhoff (hG : G.MinimalCounterExample)
-    (hB : G.BirkhoffProperty) {r cc : List G.Dart} (hv : G.ValidContract r cc) :
-    G.CcColorable cc :=
-  hG.contract_coloring_of hB (fun hsp h4 htr => hG.triad_valid hB hsp h4 htr) hv
 
 end Hypermap
 

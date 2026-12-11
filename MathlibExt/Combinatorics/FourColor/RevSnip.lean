@@ -12,6 +12,11 @@ Portions of this file are adapted from:
 Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
+
+`boot/path.v` (math-comp/math-comp):
+Copyright (c) 2006-2016 Microsoft Corporation and Inria.
+Distributed under the terms of the CeCILL-B license.
+Authors: Georges Gonthier and the Mathematical Components team
 -/
 
 module
@@ -26,8 +31,9 @@ Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fou
 `revsnip.v`).
 
 In a planar, bridgeless, plain, connected hypermap, the reverse edge-conjugate `revRing r` of a
-ring `r` is again a ring, whose disk is the exact complement of the disk of `r`. Cutting along
-`revRing r` gives a cover of the map symmetric to the one of `snip.v`.
+ring `r` is again a ring; when `r` is a proper ring (`properRing r`), the disk of `revRing r` is
+the exact complement of the disk of `r`. Cutting along `revRing r` gives a cover of the map
+symmetric to the one of `snip.v`.
 
 ## Main definitions
 
@@ -86,6 +92,7 @@ lemma rotate_eq_of_getElem?_zero {s : List α} (hs : s.Nodup) {a b : ℕ}
     Option.some_inj, hs.getElem_inj_iff] at h
   rw [← List.rotate_mod s a, ← List.rotate_mod s b, h]
 
+/-- Rotating a list by the index of one of its entries `x` brings `x` to the front. -/
 lemma rotate_idxOf_getElem?_zero {s : List α} {x : α} (hx : x ∈ s) :
     (s.rotate (s.idxOf x))[0]? = some x := by
   have hpos : 0 < s.length := List.length_pos_of_mem hx
@@ -167,6 +174,7 @@ noncomputable def chordRing (r : List G.Dart) (x : G.Dart) : List G.Dart :=
 
 variable {G}
 
+/-- In a plain map, `x` lies in `revRing r` exactly when `edge x` lies in `r`. -/
 lemma mem_revRing (hpl : G.Plain) (r : List G.Dart) (x : G.Dart) :
     x ∈ G.revRing r ↔ G.edge x ∈ r := by
   unfold revRing
@@ -177,13 +185,14 @@ lemma mem_revRing (hpl : G.Plain) (r : List G.Dart) (x : G.Dart) :
   · intro h
     exact ⟨G.edge x, h, (hpl x).1⟩
 
+/-- In a plain map, `revRing` is an involution. -/
 lemma revRing_revRing (hpl : G.Plain) (r : List G.Dart) : G.revRing (G.revRing r) = r := by
   unfold revRing
   rw [List.map_reverse, List.reverse_reverse, List.map_map]
   conv_rhs => rw [← List.map_id r]
   exact List.map_congr_left fun x _ => (hpl x).1
 
-/-- Gonthier's `cycle_rev_ring`. -/
+/-- Gonthier's `cycle_rev_ring`: in a plain map, `revRing r` is an `rlink` cycle when `r` is. -/
 lemma cyclePath_revRing (hpl : G.Plain) {r : List G.Dart} (hr : CyclePath G.rlink r) :
     CyclePath G.rlink (G.revRing r) := by
   unfold revRing
@@ -193,10 +202,11 @@ lemma cyclePath_revRing (hpl : G.Plain) {r : List G.Dart} (hr : CyclePath G.rlin
   rw [(hpl b).1]
   exact hab.symm
 
-/-- Gonthier's `simple_rev_ring`. -/
+/-- Gonthier's `simple_rev_ring`: if `r` is a face-simple `rlink` cycle, then `revRing r` is
+face-simple. -/
 lemma simple_revRing {r : List G.Dart} (hr : G.SCycle G.rlink r) :
     G.Simple (G.revRing r) := by
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   unfold revRing Simple
   rw [List.pairwise_reverse, List.pairwise_map]
   have hnext : ∀ x (hx : x ∈ r), G.cface (G.edge x) (r.next x hx) := fun x hx =>
@@ -211,12 +221,13 @@ lemma simple_revRing {r : List G.Dart} (hr : G.SCycle G.rlink r) :
     exact List.nodup_iff_sublist.mp hnd a hab
   have h1 : G.cface (r.next b hb) (r.next a ha) :=
     (hnext b hb).symm.trans (hface.trans (hnext a ha))
-  have := hr.2.eq_of_cface' (List.next_mem _ _ _) (List.next_mem _ _ _) h1
+  have := hr.2.eq_of_cface (List.next_mem _ _ _) (List.next_mem _ _ _) h1
   have h2 := congrArg (fun y => if h : y ∈ r then r.prev y h else y) this
   simp only [List.next_mem, ↓reduceDIte, List.prev_next _ hnd] at h2
   exact hne h2.symm
 
-/-- Gonthier's `scycle_rev_ring`. -/
+/-- Gonthier's `scycle_rev_ring`: in a plain map, `revRing r` is a face-simple `rlink` cycle when
+`r` is. -/
 lemma scycle_revRing (hpl : G.Plain) {r : List G.Dart} (hr : G.SCycle G.rlink r) :
     G.SCycle G.rlink (G.revRing r) :=
   ⟨cyclePath_revRing hpl hr.1, simple_revRing hr⟩
@@ -230,10 +241,11 @@ lemma connected_clink (hc : G.Connected) (x y : G.Dart) : Relation.ReflTransGen 
     (Subsingleton.elim (Quotient.mk (Relation.EqvGen.setoid G.glink) x) (Quotient.mk _ y))
   exact eqvGen_glink_iff_clink.mp h
 
-/-- Gonthier's `fband_rev_ring`. -/
+/-- Gonthier's `fband_rev_ring`: in a plain map, a face-simple `rlink` cycle `r` and `revRing r`
+have the same face band. -/
 lemma fband_revRing (hpl : G.Plain) {r : List G.Dart} (hr : G.SCycle G.rlink r) (x : G.Dart) :
     G.fband (G.revRing r) x ↔ G.fband r x := by
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   constructor
   · rintro ⟨y, hy, hxy⟩
     rw [mem_revRing hpl] at hy
@@ -281,14 +293,14 @@ include geo hr in
 /-- Gonthier's `diskN_edge_ring`: the edge of a dart of a proper ring lies outside its disk. -/
 lemma diskN_edge_ring (hp : G.properRing r) {x : G.Dart} (hx : x ∈ r) :
     ¬ G.diskN r (G.edge x) := by
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   have hpl := geo.plain
   rw [diskN_iff, diskE_edge geo.planar hr]
   rintro (hex | hdx)
   · have hlen : r.length ≤ 2 := by
-      have h1 : G.edge x = r.next x hx := hr.2.eq_of_cface' hex (List.next_mem _ _ _)
+      have h1 : G.edge x = r.next x hx := hr.2.eq_of_cface hex (List.next_mem _ _ _)
         (cyclePath_rel_next hnd hr.1 x hx)
-      have h2 : x = r.next (G.edge x) hex := hr.2.eq_of_cface' hx (List.next_mem _ _ _) (by
+      have h2 : x = r.next (G.edge x) hex := hr.2.eq_of_cface hx (List.next_mem _ _ _) (by
         have := cyclePath_rel_next hnd hr.1 _ hex
         unfold rlink at this
         rwa [(hpl x).1] at this)
@@ -348,14 +360,17 @@ theorem diskN_revRing (hp : G.properRing r) (x : G.Dart) :
         tauto
 
 include geo hr in
-/-- Gonthier's `diskF_rev_ring`. -/
+/-- Gonthier's `diskF_rev_ring`: in a planar, bridgeless, plain, connected map, the face interior of
+the disk of `revRing r` for a proper face-simple `rlink` cycle `r` is the set of darts strictly
+outside the face closure of the disk of `r`. -/
 lemma diskF_revRing (hp : G.properRing r) (x : G.Dart) :
     G.diskF (G.revRing r) x ↔ ¬ G.diskN r x ∧ ¬ G.fband r x := by
   unfold diskF
   rw [diskN_revRing geo hr hp, fband_revRing geo.plain hr]
 
 include geo hr in
-/-- Gonthier's `nontrivial_ring_proper`. -/
+/-- Gonthier's `nontrivial_ring_proper`: in a planar, bridgeless, plain, connected map, a
+face-simple `rlink` cycle with more than `m` faces strictly on each side is a proper ring. -/
 lemma nontrivialRing_proper {m : ℕ} (hnt : G.nontrivialRing m r) : G.properRing r := by
   have hpl := geo.plain
   match r, hr, hnt with
@@ -399,7 +414,8 @@ lemma nontrivialRing_proper {m : ℕ} (hnt : G.nontrivialRing m r) : G.properRin
   | _ :: _ :: _ :: _, _, _ => trivial
 
 include geo hr in
-/-- Gonthier's `nontrivial_rev_ring`. -/
+/-- Gonthier's `nontrivial_rev_ring`: in a planar, bridgeless, plain, connected map, if a
+face-simple `rlink` cycle `r` has more than `m` faces strictly on each side, so does `revRing r`. -/
 lemma nontrivial_revRing {m : ℕ} (hnt : G.nontrivialRing m r) :
     G.nontrivialRing m (G.revRing r) := by
   have hp := nontrivialRing_proper geo hr hnt
@@ -443,24 +459,29 @@ lemma one_lt_fcard_iff (A : G.Dart → Prop) :
       Quotient.exact (congrArg Subtype.val h)
     exact cface_iff_eqvGen.mpr h'
 
-/-- Gonthier's `nontrivial0P`. -/
+/-- Gonthier's `nontrivial0P`: `r` has a face strictly on each side exactly when some dart lies in
+the face interior of its disk and some dart lies strictly outside the face closure of its disk. -/
 lemma nontrivialRing_zero_iff (r : List G.Dart) :
     G.nontrivialRing 0 r ↔ (∃ x, G.diskF r x) ∧ ∃ x, G.diskFC r x := by
   unfold nontrivialRing
   rw [fcard_pos_iff, fcard_pos_iff]
 
-/-- Gonthier's `nontrivial1P`. -/
+/-- Gonthier's `nontrivial1P`: `r` has more than one face strictly on each side exactly when the
+face interior of its disk, and the set of darts strictly outside its face closure, each contain two
+darts of different faces. -/
 lemma nontrivialRing_one_iff (r : List G.Dart) :
     G.nontrivialRing 1 r ↔ (∃ x, G.diskF r x ∧ ∃ y, G.diskF r y ∧ ¬ G.cface x y) ∧
       ∃ x, G.diskFC r x ∧ ∃ y, G.diskFC r y ∧ ¬ G.cface x y := by
   unfold nontrivialRing
   rw [one_lt_fcard_iff, one_lt_fcard_iff]
 
+/-- A list of at least three darts is a proper ring. -/
 lemma properRing_of_three_le {r : List G.Dart} (h : 3 ≤ r.length) : G.properRing r := by
   match r, h with
   | _ :: _ :: _ :: _, _ => trivial
 
-/-- Gonthier's `proper_ring_rot`. -/
+/-- Gonthier's `proper_ring_rot`: in a plain map, rotating `r` does not change whether it is a
+proper ring. -/
 lemma properRing_rotate (hpl : G.Plain) (n : ℕ) (r : List G.Dart) :
     G.properRing (r.rotate n) ↔ G.properRing r := by
   match r with
@@ -504,7 +525,8 @@ lemma fproj_cface (p : List G.Dart) {x y : G.Dart} (hxy : G.cface x y) :
     Quotient.sound hxy
   rw [e, e']
 
-/-- Gonthier's `proper_rev_ring`. -/
+/-- Gonthier's `proper_rev_ring`: in a plain map, `revRing r` is a proper ring exactly when `r` is.
+-/
 lemma properRing_revRing (hpl : G.Plain) (r : List G.Dart) :
     G.properRing (G.revRing r) ↔ G.properRing r := by
   unfold revRing
@@ -518,12 +540,6 @@ lemma properRing_revRing (hpl : G.Plain) (r : List G.Dart) :
   | a :: b :: c :: l =>
     exact iff_of_true (properRing_of_three_le (by simp)) trivial
 
-/-- `CyclePath` is invariant under rotation. -/
-lemma cyclePath_rotate (R : G.Dart → G.Dart → Prop) (l : List G.Dart) (n : ℕ) :
-    CyclePath R (l.rotate n) ↔ CyclePath R l := by
-  rw [cyclePath_iff_cycle_chain, cyclePath_iff_cycle_chain,
-    Cycle.coe_eq_coe.mpr (List.IsRotated.forall l n)]
-
 /-- Gonthier's `scycle_chord_ring`: a chord with both ends in the face band of a ring closes a
 ring with one of its arcs. -/
 lemma scycle_chordRing (hbr : G.Bridgeless) {r : List G.Dart} (hr : G.SCycle G.rlink r)
@@ -534,14 +550,14 @@ lemma scycle_chordRing (hbr : G.Bridgeless) {r : List G.Dart} (hr : G.SCycle G.r
   set y1 := G.fproj r x
   set y2 := G.fproj r (G.edge x)
   have hne : y2 ≠ y1 := fun e => hbr x (by rw [← e] at hxy1; exact hxy1.trans hexy2.symm)
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   obtain ⟨i, p1, p2, hp1, -, hrot⟩ := rot_to_arc hnd hy2 hy1 hne
   have hcr : G.chordRing r x = x :: y2 :: p1 := by
     unfold chordRing
     rw [← hp1]
   rw [hcr]
   have hcyc : CyclePath G.rlink (y2 :: p1 ++ y1 :: p2) := by
-    rw [← hrot, cyclePath_rotate]; exact hr.1
+    rw [← hrot, cyclePath_rotate_iff]; exact hr.1
   have hsimp : G.Simple (y2 :: p1 ++ y1 :: p2) := by
     rw [← hrot]; exact hr.2.perm (List.rotate_perm r i).symm fun {a b} h h' => h h'.symm
   change List.IsChain G.rlink ((y2 :: p1 ++ y1 :: p2) ++ [y2]) at hcyc
@@ -568,7 +584,7 @@ lemma scycle_chordRing (hbr : G.Bridgeless) {r : List G.Dart} (hr : G.SCycle G.r
     have hy1z : G.cface y1 z := hxy1.symm.trans hxz
     have hzr : z ∈ r := by
       rw [← List.mem_rotate (n := i), hrot]; exact List.mem_append_left _ hz
-    have := hr.2.eq_of_cface' hy1 hzr hy1z
+    have := hr.2.eq_of_cface hy1 hzr hy1z
     subst this
     have hnd' : (y2 :: p1 ++ y1 :: p2).Nodup := by rw [← hrot]; exact List.nodup_rotate.mpr hnd
     exact (List.nodup_append.mp hnd').2.2 _ hz _ List.mem_cons_self rfl
@@ -592,7 +608,7 @@ lemma chord_split (hpl : G.Plain) (hbr : G.Bridgeless) (hr : G.SCycle G.rlink r)
   obtain ⟨hy2, hexy2⟩ := fproj_spec rFex
   have hne : G.fproj r x ≠ G.fproj r (G.edge x) := fun e =>
     hbr x (hxy1.trans (e ▸ hexy2.symm))
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   obtain ⟨i, p1, p2, h1, h2, hrot⟩ := rot_to_arc hnd hy1 hy2 hne
   refine ⟨p1, p2, ?_, ?_, ?_, ?_, i, hrot⟩
   · unfold chordRing; rw [h2]
@@ -607,7 +623,9 @@ lemma chord_split (hpl : G.Plain) (hbr : G.Bridgeless) (hr : G.SCycle G.rlink r)
 variable (geo : G.PlanarBridgelessPlainConnected) (hr : G.SCycle G.rlink r)
 
 include geo hr in
-/-- Gonthier's `proper_chord_ring`. -/
+/-- Gonthier's `proper_chord_ring`: in a planar, bridgeless, plain, connected map, if `x` lies in
+the edge interior of the disk of a face-simple `rlink` cycle `r` and the faces of `x` and of `edge
+x` meet `r`, then `chordRing r x` is a proper ring. -/
 lemma properRing_chordRing (dEx : G.diskE r x) (rFx : G.fband r x)
     (rFex : G.fband r (G.edge x)) : G.properRing (G.chordRing r x) := by
   obtain ⟨p1, p2, h1, -, hmem, -, -⟩ := chord_split geo.plain geo.bridgeless hr rFx rFex
@@ -772,7 +790,9 @@ theorem diskN_chordRing (hp : G.properRing r) (dEx : G.diskE r x) (rFx : G.fband
     exact (h1.mp h).resolve_right h'
 
 include geo hr in
-/-- Gonthier's `fband_chord_ring`. -/
+/-- Gonthier's `fband_chord_ring`: in a planar, bridgeless, plain, connected map, if the faces of
+`x` and of `edge x` meet the face-simple `rlink` cycle `r`, the face bands of the two chord rings
+`chordRing r x` and `chordRing r (edge x)` together make up the face band of `r`. -/
 lemma fband_chordRing (rFx : G.fband r x) (rFex : G.fband r (G.edge x)) (y : G.Dart) :
     G.fband (G.chordRing r x) y ∨ G.fband (G.chordRing r (G.edge x)) y ↔ G.fband r y := by
   obtain ⟨p1, p2, h1, h2, hmem, -, -⟩ := chord_split geo.plain geo.bridgeless hr rFx rFex
@@ -793,7 +813,10 @@ lemma fband_chordRing (rFx : G.fband r x) (rFex : G.fband r (G.edge x)) (y : G.D
     · exact Or.inl ⟨z, List.mem_cons_of_mem _ hz2, hyz⟩
 
 include geo hr in
-/-- Gonthier's `diskF_chord_ring`. -/
+/-- Gonthier's `diskF_chord_ring`: in a planar, bridgeless, plain, connected map, let `x` lie in the
+edge interior of the disk of a proper face-simple `rlink` cycle `r`, with the faces of `x` and of
+`edge x` meeting `r`. Then the face interior of the disk of `chordRing r x` is the part of the face
+interior of the disk of `r` outside the face interior of the disk of `chordRing r (edge x)`. -/
 theorem diskF_chordRing (hp : G.properRing r) (dEx : G.diskE r x) (rFx : G.fband r x)
     (rFex : G.fband r (G.edge x)) (y : G.Dart) :
     G.diskF (G.chordRing r x) y ↔ G.diskF r y ∧ ¬ G.diskF (G.chordRing r (G.edge x)) y := by
@@ -823,14 +846,17 @@ theorem diskF_chordRing (hp : G.properRing r) (dEx : G.diskE r x) (rFx : G.fband
     · rintro ⟨⟨hN, hF⟩, hn⟩
       exact ⟨⟨hN, fun h => hn ⟨h, hy2⟩⟩, fun h => hF (hfb.mp (Or.inl h))⟩
 
-/-- Gonthier's `scycle_fproj`: the darts of a simple ring are their own projections. -/
+/-- Gonthier's `simple_fproj`: the darts of a simple ring are their own projections. -/
 lemma fproj_of_mem (hs : G.Simple r) {y : G.Dart} (hy : y ∈ r) : G.fproj r y = y := by
   obtain ⟨h1, h2⟩ := fproj_spec (⟨y, hy, Equiv.Perm.SameCycle.refl _ _⟩ : G.fband r y)
-  exact (hs.eq_of_cface' hy h1 h2).symm
+  exact (hs.eq_of_cface hy h1 h2).symm
 
 include geo hr in
-/-- Gonthier's `nontrivial_chord_ring`: a chord that does not join consecutive faces of the ring
-and has a face strictly inside its first ring gives a smaller nontrivial ring. -/
+/-- Gonthier's `nontrivial_chord_ring`: in a planar, bridgeless, plain, connected map, let `r`
+be a proper face-simple `rlink` cycle and `x` a dart of its disk off `r` (`diskE r x`) such that
+the faces of `x` and of `edge x` meet `r`, and the projection of `edge x` on `r` is not the
+successor in `r` of the projection of `x`. If the chord ring `chordRing r x` has a face strictly
+inside it, it has a face strictly on each side (`nontrivialRing 0`) and fewer darts than `r`. -/
 theorem nontrivial_chordRing (hp : G.properRing r) (dEx : G.diskE r x) (rFx : G.fband r x)
     (rFex : G.fband r (G.edge x))
     (hnext : G.fproj r (G.edge x) ≠ r.next (G.fproj r x) (fproj_spec rFx).1)
@@ -838,7 +864,7 @@ theorem nontrivial_chordRing (hp : G.properRing r) (dEx : G.diskE r x) (rFx : G.
     G.nontrivialRing 0 (G.chordRing r x) ∧ (G.chordRing r x).length < r.length := by
   obtain ⟨p1, p2, h1, h2, hmem, hdisj, i, hrot⟩ :=
     chord_split geo.plain geo.bridgeless hr rFx rFex
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   obtain ⟨hy1, hxy1⟩ := fproj_spec rFx
   match p1, h2, hmem, hdisj, hrot with
   | [], _, _, _, hrot' =>
@@ -862,18 +888,20 @@ theorem nontrivial_chordRing (hp : G.properRing r) (dEx : G.diskE r x) (rFx : G.
       have hx3r : x3 ∈ r := (hmem' x3).mpr (Or.inl (by simp))
       rw [h1] at hz
       rcases List.mem_cons.mp hz with rfl | hz'
-      · have := hr.2.eq_of_cface' hx3r hy1 (hxz.trans hxy1)
+      · have := hr.2.eq_of_cface hx3r hy1 (hxz.trans hxy1)
         have hnd' : (G.fproj r z :: x3 :: p1' ++ G.fproj r (G.edge z) :: p2).Nodup := by
           rw [← hrot']; exact List.nodup_rotate.mpr hnd
         rw [List.cons_append, List.nodup_cons] at hnd'
         exact hnd'.1 (by rw [← this]; simp)
       · have hzr : z ∈ r := (hmem' z).mpr (Or.inr hz')
-        have := hr.2.eq_of_cface' hx3r hzr hxz
+        have := hr.2.eq_of_cface hx3r hzr hxz
         subst this
         exact hdisj' x3 (by simp) hz'
 
 end Chords
 
+/-- An injective map sends the successor of `x` in a duplicate-free list `l` to the successor of its
+image in `l.map f`. -/
 lemma next_map_of_injective {α β : Type*} [DecidableEq α] [DecidableEq β] {f : α → β}
     (hf : Function.Injective f) {l : List α} (hl : l.Nodup) {x : α} (hx : x ∈ l) :
     (l.map f).next (f x) (List.mem_map_of_mem hx) = f (l.next x hx) := by
@@ -890,14 +918,16 @@ variable (geo : G.PlanarBridgelessPlainConnected) (hpl : G.Planar) {r : List G.D
   (hr : G.SCycle G.rlink r)
 
 include geo in
-/-- Gonthier's `ring_disk_chord`: a chord of the border of the disk map of a nontrivial ring
-gives a smaller nontrivial ring. -/
+/-- Gonthier's `ring_disk_chord`: in a planar, bridgeless, plain, connected map, if `r` is a
+face-simple `rlink` cycle with more than `m` faces strictly on each side and the border of its
+disk map `snipDisk` has a chord, then some face-simple `rlink` cycle with fewer darts than `r` has
+a face strictly on each side (`nontrivialRing 0`). -/
 theorem ring_disk_chord {m : ℕ} (hnt : G.nontrivialRing m r)
     (hc : ¬ (G.snipDisk hpl hr).Chordless (G.snipdRing hpl hr)) :
     ∃ r', G.SCycle G.rlink r' ∧ G.nontrivialRing 0 r' ∧ r'.length < r.length := by
   have hplain := geo.plain
   have hp := nontrivialRing_proper geo hr hnt
-  have hnd := hr.2.nodup'
+  have hnd := hr.2.nodup
   have hndd : (G.snipdRing hpl hr).Nodup :=
     List.Nodup.of_map _ (by rw [map_snipdRing]; exact hnd)
   unfold Chordless at hc
@@ -953,9 +983,9 @@ theorem ring_disk_chord {m : ℕ} (hnt : G.nontrivialRing m r)
     cyclePath_rel_next hnd hr.1 t ht
   have dEz : G.diskE r z := by
     refine ⟨zd.2, fun hzr => ?_⟩
-    have hzx : x = z := hr.2.eq_of_cface' hxr hzr hxzG
+    have hzx : x = z := hr.2.eq_of_cface hxr hzr hxzG
     rw [← hzx] at hzyG
-    exact hyx (hr.2.eq_of_cface' hyr (List.next_mem _ _ _) (hzyG.symm.trans (hring x hxr)))
+    exact hyx (hr.2.eq_of_cface hyr (List.next_mem _ _ _) (hzyG.symm.trans (hring x hxr)))
   have dEez : G.diskE r (G.edge z) := (diskE_edge geo.planar hr z).mpr dEz
   have hfz : G.fproj r z = x := by rw [← fproj_cface r hxzG, fproj_of_mem hr.2 hxr]
   have hfez : G.fproj r (G.edge z) = y := by rw [fproj_cface r hzyG, fproj_of_mem hr.2 hyr]
@@ -976,7 +1006,6 @@ theorem ring_disk_chord {m : ℕ} (hnt : G.nontrivialRing m r)
 
 end ChordOfDisk
 
-
 /-! ### The reversed snip maps -/
 
 section RevSnipMaps
@@ -985,8 +1014,8 @@ variable (G)
 variable (geo : G.PlanarBridgelessPlainConnected) (hpl : G.Planar) {r : List G.Dart}
   (hr : G.SCycle G.rlink r)
 
-/-- Gonthier's `rev_snipd_disk`: the disk map cut along `revRing r`, whose darts are those
-outside the disk of `r`. -/
+/-- Gonthier's `rev_snipd_disk`: the disk map cut along `revRing r`. When `r` is a proper ring,
+its darts are those outside the disk of `r` (`diskN_revRing`). -/
 noncomputable abbrev revSnipDisk : Hypermap :=
   G.snipDisk hpl (scycle_revRing geo.plain hr)
 
@@ -1002,7 +1031,8 @@ noncomputable abbrev revSnipdRing : List (G.revSnipDisk geo hpl hr).Dart :=
 noncomputable abbrev revSniprRing : List (G.revSnipRem geo hpl hr).Dart :=
   G.sniprRing hpl (scycle_revRing geo.plain hr)
 
-/-- Gonthier's `rev_snipr_ring_eq`. -/
+/-- Gonthier's `rev_snipr_ring_eq`: the border of `revSnipRem` is mapped by `snipr` onto `r.map
+edge`. -/
 lemma revSniprRing_eq :
     (G.revSniprRing geo hpl hr).map (G.snipr hpl (scycle_revRing geo.plain hr)) =
       r.map G.edge := by
@@ -1022,6 +1052,8 @@ noncomputable def pickColor {H : Hypermap} (f : H.Dart → G.Dart) (k : H.Dart �
     (x : G.Dart) : Color :=
   if h : ∃ y, G.cface x (f y) then k (Classical.choose h) else Color.c0
 
+/-- If `k` is constant on darts of `H` whose images under `f` share a face, then `pickColor f k x`
+is the colour `k y` of any dart `y` whose image lies in the face of `x`. -/
 lemma pickColor_eq {H : Hypermap} {f : H.Dart → G.Dart} {k : H.Dart → Color}
     (hk : ∀ a b, G.cface (f a) (f b) → k a = k b) {x : G.Dart} {y : H.Dart}
     (hxy : G.cface x (f y)) : pickColor f k x = k y := by
@@ -1030,6 +1062,8 @@ lemma pickColor_eq {H : Hypermap} {f : H.Dart → G.Dart} {k : H.Dart → Color}
   simp only [h, ↓reduceDIte]
   exact hk _ _ ((Classical.choose_spec h).symm.trans hxy)
 
+/-- If `k` is constant on darts of `H` whose images under `f` share a face, then `pickColor f k` is
+constant on faces. -/
 lemma pickColor_congr {H : Hypermap} {f : H.Dart → G.Dart} {k : H.Dart → Color}
     (hk : ∀ a b, G.cface (f a) (f b) → k a = k b) {x x' : G.Dart} (hxx : G.cface x x') :
     pickColor f k x = pickColor f k x' := by
@@ -1040,12 +1074,14 @@ lemma pickColor_congr {H : Hypermap} {f : H.Dart → G.Dart} {k : H.Dart → Col
     unfold pickColor
     simp only [h, h', ↓reduceDIte]
 
+/-- In a face-simple `rlink` cycle `r`, the edge of the predecessor of the `i`-th dart lies in the
+face of the `i`-th dart. -/
 lemma ring_face_shift {r : List G.Dart} (hr : G.SCycle G.rlink r) (i : ℕ) (hi : i < r.length) :
     G.cface (G.edge (r[(i + (r.length - 1)) % r.length]'(Nat.mod_lt _ (by omega)))) r[i] := by
   have hn : 0 < r.length := by omega
-  have h := cyclePath_rel_next hr.2.nodup' hr.1 _
+  have h := cyclePath_rel_next hr.2.nodup hr.1 _
     (List.getElem_mem (Nat.mod_lt (i + (r.length - 1)) hn))
-  simp only [List.next_getElem _ hr.2.nodup'] at h
+  simp only [List.next_getElem _ hr.2.nodup] at h
   have e : ((i + (r.length - 1)) % r.length + 1) % r.length = i := by
     rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, show i + (r.length - 1) + 1 = i + r.length by
       omega, Nat.add_mod_right, Nat.mod_eq_of_lt hi]
@@ -1184,6 +1220,7 @@ theorem revRing_cotrace (hp : G.properRing r) (et : Colseq) :
       have hi : i < r.length := by simpa [hlenr] using h1
       exact (pickColor_eq (hkr hkrc) (hpar i hi).symm).symm
 
+/-- `UCycle` is invariant under rotation. -/
 lemma uCycle_rotate {α : Type*} (R : α → α → Prop) (l : List α) (n : ℕ) :
     UCycle R (l.rotate n) ↔ UCycle R l := by
   have e : ((l.rotate n : List α) : Cycle α) = (l : Cycle α) :=

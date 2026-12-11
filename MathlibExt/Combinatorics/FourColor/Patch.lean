@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/patch.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/patch.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -49,7 +48,8 @@ to deduce properties of the two pieces obtained by cutting a map along a ring.
 * `Hypermap.patch_bridgeless`, `Hypermap.bridgeless_patch`, `Hypermap.patch_connected_r`.
 * `Hypermap.colorable_patch`: a patch is four-colourable exactly when its pieces have colourings
   with matching border traces.
-* `Hypermap.minimal_counter_example_is_connected`: a minimal counterexample is connected.
+* `Hypermap.MinimalCounterExample.connected`: a minimal counterexample is connected (Gonthier's
+  `minimal_counter_example_is_connected`).
 -/
 
 @[expose] public section
@@ -89,7 +89,6 @@ structure Patch {G Gd Gr : Hypermap} (hd : Gd.Dart → G.Dart) (hr : Gr.Dart →
   /-- `hr` commutes with `node` off the border. -/
   node_r : ∀ x, x ∉ bGr → hr (Gr.node x) = G.node (hr x)
 
-
 section PatchLemmas
 
 variable {G Gd Gr : Hypermap} {hd : Gd.Dart → G.Dart} {hr : Gr.Dart → G.Dart}
@@ -122,8 +121,6 @@ variable (P : Patch hd hr bGd bGr)
 include P
 
 theorem nodup_d : bGd.Nodup := P.cycle_d.2.nodup
-
-theorem nodup_r : bGr.Nodup := P.cycle_r.2
 
 theorem length_r : bGr.length = bGd.length := by
   simpa using congrArg List.length P.map_ring_r
@@ -203,7 +200,7 @@ theorem edge_hd_eq_iff (xd : Gd.Dart) (xr : Gr.Dart) :
     rw [P.hr_getElem] at e
     have e' := P.hd_getElem_inj e
     rw [P.cycle_r.1.apply_getElem j hj, P.hr_getElem]
-    refine congrArg hd (List.getElem_idx_congr ?_ _)
+    refine congrArg hd (getElem_congr_idx ?_)
     rw [succ_mod_eq hi] at e'
     rw [succ_mod_eq hj]
     split_ifs at * <;> omega
@@ -213,7 +210,7 @@ theorem edge_hd_eq_iff (xd : Gd.Dart) (xr : Gr.Dart) :
     rw [P.cycle_r.1.apply_getElem j hj, P.hr_getElem] at e
     have e' := P.hd_getElem_inj e
     rw [P.hr_getElem]
-    refine congrArg hd (List.getElem_idx_congr ?_ _)
+    refine congrArg hd (getElem_congr_idx ?_)
     rw [succ_mod_eq hj] at e'
     rw [succ_mod_eq hi]
     split_ifs at * <;> omega
@@ -254,11 +251,11 @@ theorem face_hd_eq_iff (xd : Gd.Dart) (xr : Gr.Dart) :
 
 /-- The range of `hr` is edge-closed (Gonthier's `closed_Gr`). -/
 theorem closed_Gr (x : G.Dart) : G.edge x ∈ Set.range hr ↔ x ∈ Set.range hr :=
-  perm_apply_mem_iff G.edgePerm (fun _ ⟨y, hy⟩ => ⟨Gr.edge y, by rw [P.edge_r, hy]; rfl⟩) x
+  apply_mem_iff_of_closed G.edgePerm (fun _ ⟨y, hy⟩ => ⟨Gr.edge y, by rw [P.edge_r, hy]; rfl⟩) x
 
 /-- The range of `hd` is node-closed (Gonthier's `closed_Gd`). -/
 theorem closed_Gd (x : G.Dart) : G.node x ∈ Set.range hd ↔ x ∈ Set.range hd :=
-  perm_apply_mem_iff G.nodePerm (fun _ ⟨y, hy⟩ => ⟨Gd.node y, by rw [P.node_d, hy]; rfl⟩) x
+  apply_mem_iff_of_closed G.nodePerm (fun _ ⟨y, hy⟩ => ⟨Gd.node y, by rw [P.node_d, hy]; rfl⟩) x
 
 theorem eq_hd_of_not_mem_range_r {x : G.Dart} (hx : x ∉ Set.range hr) :
     ∃ xd, xd ∉ bGd ∧ hd xd = x := by
@@ -345,7 +342,8 @@ theorem cubic_patch :
       rw [← P.node_r _ hb, ← P.node_r _ hb', ← P.node_r _ hb'', (hGr xr hb).1]
       exact ⟨rfl, fun e => (hGr xr hb).2 (P.injective_r e)⟩
 
-/-- The disk border meets `size bGd` face orbits of the disk (Gonthier's
+/-- The disk has `bGd.length` more face orbits than its kernel: each dart of the face-simple border
+`bGd` lies in its own face orbit, and the other face orbits avoid the border (Gonthier's
 `patch_fcard_face_d`). -/
 theorem patch_fcard_face_d :
     Gd.fcard (fun _ => True) = bGd.length + Gd.fcard (Gd.kernel bGd) := by
@@ -836,7 +834,7 @@ theorem colorable_patch :
       rw [List.map_reverse, trace_rev, hrt]
     obtain ⟨c, hc⟩ := exists_map_add_of_trace_eq ht
     set kd' : Gd.Dart → Color := fun x => c + kd x with hkd'_def
-    have hkd' : Coloring kd' := hkd.comp (Color.add_left_injective c)
+    have hkd' : Coloring kd' := hkd.comp (add_right_injective c)
     have hmap : bGd.reverse.map kd' = bGr.map kr := by
       rw [← hc, List.map_map]
       rfl
@@ -1007,7 +1005,7 @@ theorem patch_gcomp : Patch (G.gcompd z) (G.gcompr z) [] [] where
 end PatchGcomp
 
 /-- A minimal counterexample is connected (Gonthier's `minimal_counter_example_is_connected`). -/
-theorem minimal_counter_example_is_connected {G : Hypermap} (h : G.MinimalCounterExample) :
+theorem MinimalCounterExample.connected {G : Hypermap} (h : G.MinimalCounterExample) :
     G.Connected := by
   by_contra hcc
   apply h.noncolorable
@@ -1053,17 +1051,7 @@ theorem MinimalCounterExample.toPlanarBridgelessPlainConnected {G : Hypermap}
   planar := h.planar
   bridgeless := h.bridgeless
   plain := h.plain
-  connected := minimal_counter_example_is_connected h
-
-/-- A cubic minimal counterexample is planar, plain, cubic and connected (Gonthier's
-`minimal_counter_example_is_planar_plain_cubic_connected`; cubicity of minimal counterexamples is
-proved separately). -/
-theorem minimal_counter_example_is_planar_plain_cubic_connected {G : Hypermap}
-    (h : G.MinimalCounterExample) (hc : G.Cubic) : G.PlanarPlainCubicConnected where
-  plain := h.plain
-  cubic := hc
-  connected := minimal_counter_example_is_connected h
-  planar := h.planar
+  connected := h.connected
 
 end Hypermap
 

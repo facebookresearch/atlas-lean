@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/color.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/color.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -113,9 +112,6 @@ instance : AddCommGroup Color where
 @[simp] theorem add_add_cancel_left (a b : Color) : a + (a + b) = b := by revert a b; decide
 
 @[simp] theorem add_add_cancel_right (a b : Color) : a + b + b = a := by revert a b; decide
-
-theorem add_left_injective (c : Color) : Function.Injective (c + ·) := by
-  intro a b h; simpa using congrArg (c + ·) h
 
 theorem add_eq_zero_iff_eq (a b : Color) : a + b = 0 ↔ a = b := by revert a b; decide
 
@@ -548,7 +544,7 @@ theorem eptrace_inj (l : Colseq) (f : Color → Color) (hf : Function.Injective 
     eptrace (l.map f) = eptrace l := by
   unfold eptrace
   rw [← ptrace_addc (f c0), List.map_map]
-  obtain ⟨g, hg⟩ := exists_eq_permc ((f c0 + ·) ∘ f) ((add_left_injective _).comp hf)
+  obtain ⟨g, hg⟩ := exists_eq_permc ((f c0 + ·) ∘ f) ((add_right_injective _).comp hf)
     (by simp)
   rw [show l.map ((f c0 + ·) ∘ f) = permt g l from List.map_congr_left (fun c _ => hg c),
     ptrace_permt, etail_permt]
@@ -689,6 +685,18 @@ theorem trace_addc (c : Color) (l : Colseq) : trace (l.map (c + ·)) = trace l :
     have h := ptrace_addc c (d :: l)
     simp only [List.map_cons] at h ⊢
     rw [trace, h, trace]
+
+/-- Two colourings with the same trace differ by a constant colour. -/
+theorem exists_map_add_of_trace_eq {l₁ l₂ : Colseq} (h : trace l₁ = trace l₂) :
+    ∃ c : Color, l₁.map (c + ·) = l₂ := by
+  rcases l₁ with _ | ⟨a, l₁⟩ <;> rcases l₂ with _ | ⟨b, l₂⟩
+  · exact ⟨0, rfl⟩
+  · simpa using congrArg List.length h
+  · simpa using congrArg List.length h
+  · refine ⟨b + a, ?_⟩
+    have hm : (a :: l₁).map (b + a + ·) = b :: l₁.map (b + a + ·) := by
+      simp [Color.add_add_cancel_right]
+    rw [hm, ← untrace_trace b, ← hm, trace_addc, h, untrace_trace]
 
 private theorem pairmap_append_eq_zipWith (x c : Color) (l : Colseq) :
     pairmap (· + ·) x (l ++ [c]) = List.zipWith (· + ·) (x :: l) (l ++ [c]) := by

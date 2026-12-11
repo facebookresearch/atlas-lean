@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/coloring.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/coloring.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -35,7 +34,7 @@ four-colouring, which extends to `G`.
 
 * `Hypermap.MinimalCounterExample.cubic`: a minimal counterexample is cubic.
 * `Hypermap.MinimalCounterExample.toPlanarPlainCubicConnected`: with connectivity
-  (`minimal_counter_example_is_connected`), a minimal counterexample is planar, plain, cubic and
+  (`MinimalCounterExample.connected`), a minimal counterexample is planar, plain, cubic and
   connected.
 -/
 
@@ -277,7 +276,8 @@ theorem card_walkup₂ :
     Fintype.card ((G.WalkupE x).WalkupE ⟨G.node x, h1⟩).Dart + 2 = Fintype.card G.Dart := by
   rw [G.card_S_Walkup x, (G.WalkupE x).card_S_Walkup ⟨G.node x, h1⟩]
 
-/-- A colouring of the Walkup transform erasing a node `{x, node x}` extends to `G`. -/
+/-- In a plain map, if `node x ≠ x` and `node (node x) = x`, a colouring of the double Walkup
+transform erasing the node `{x, node x}` extends to `G`. -/
 theorem fourColorable_of_walkup₂ (hp : G.Plain) (h2 : G.node (G.node x) = x)
     (h : ((G.WalkupE x).WalkupE ⟨G.node x, h1⟩).FourColorable) : G.FourColorable := by
   obtain ⟨k₂, hk⟩ := (fourColorable_iff_exists_coloring _).1 h
@@ -442,8 +442,11 @@ theorem MinimalCounterExample.cubic (hG : G.MinimalCounterExample) : G.Cubic := 
 /-- A minimal counterexample is planar, plain, cubic and connected (Gonthier's coercion
 `minimal_counter_example_is_planar_plain_cubic_connected`). -/
 theorem MinimalCounterExample.toPlanarPlainCubicConnected (hG : G.MinimalCounterExample) :
-    G.PlanarPlainCubicConnected :=
-  minimal_counter_example_is_planar_plain_cubic_connected hG hG.cubic
+    G.PlanarPlainCubicConnected where
+  plain := hG.plain
+  cubic := hG.cubic
+  connected := hG.connected
+  planar := hG.planar
 
 end Hypermap
 

@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/kempe.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/kempe.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -332,31 +331,6 @@ theorem matchg_kempeGramB {e₁ e₂ : Color} {et : Colseq} {s₁ s₂ : GramSym
 
 /-! ### Rotations -/
 
-theorem cyclePath_rotate_one {α : Type*} {e : α → α → Prop} {l : List α}
-    (h : CyclePath e l) : CyclePath e (l.rotate 1) := by
-  rcases l with _ | ⟨x, _ | ⟨y, q⟩⟩
-  · exact h
-  · simpa using h
-  · simp only [CyclePath, List.cons_append, List.isChain_cons_cons] at h
-    obtain ⟨hxy, h⟩ := h
-    rw [List.rotate_cons_succ, List.rotate_zero]
-    change List.IsChain e ((y :: (q ++ [x])) ++ [y])
-    rw [List.isChain_append]
-    refine ⟨h, List.isChain_singleton _, ?_⟩
-    intro a ha b hb
-    have hb' : y = b := by simpa using hb
-    rw [← List.cons_append, List.getLast?_concat] at ha
-    rw [← Option.some.inj ha, ← hb']
-    exact hxy
-
-theorem cyclePath_rotate {α : Type*} {e : α → α → Prop} {l : List α}
-    (h : CyclePath e l) (n : ℕ) : CyclePath e (l.rotate n) := by
-  induction n with
-  | zero => simpa using h
-  | succ n ih =>
-    rw [← List.rotate_rotate]
-    exact cyclePath_rotate_one ih
-
 theorem exists_rotate_eq_cons {α : Type*} {l : List α} {z : α} (hz : z ∈ l) :
     ∃ i p, l.rotate i = z :: p := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hz
@@ -371,7 +345,7 @@ theorem UcyclePlanarPlainQuasicubic.rotate {r : List G.Dart}
     (h : G.UcyclePlanarPlainQuasicubic r) (n : ℕ) : G.UcyclePlanarPlainQuasicubic (r.rotate n) :=
   { plain := h.plain
     quasicubic := fun x hx => h.quasicubic x (by rwa [List.mem_rotate] at hx)
-    ucycle := ⟨cyclePath_rotate h.ucycle.1 n, List.nodup_rotate.2 h.ucycle.2⟩
+    ucycle := ⟨(cyclePath_rotate_iff _ _ n).2 h.ucycle.1, List.nodup_rotate.2 h.ucycle.2⟩
     planar := h.planar }
 
 /-- The Kempe witness property of a node cycle `r`: every colouring trace of `r` is matched by a
@@ -442,19 +416,6 @@ theorem kempeWit_nil : KempeWit ([] : List G.Dart) := by
   rw [List.eq_nil_of_length_eq_zero this.symm]
   rfl
 
-theorem cyclePath_map {α β : Type*} (R : α → α → Prop) (f : β → α) (l : List β) :
-    CyclePath R (l.map f) ↔ CyclePath (fun a b => R (f a) (f b)) l := by
-  rcases l with _ | ⟨x, l⟩
-  · simp [CyclePath]
-  · simp only [CyclePath, List.map_cons]
-    rw [show f x :: l.map f ++ [f x] = (x :: l ++ [x]).map f by simp, List.isChain_map]
-
-theorem cyclePath_congr {α : Type*} {R S : α → α → Prop} (H : ∀ a b, R a b ↔ S a b)
-    (l : List α) : CyclePath R l ↔ CyclePath S l := by
-  rcases l with _ | ⟨x, l⟩
-  · simp [CyclePath]
-  · exact List.IsChain.iff H
-
 theorem Coloring.edge_node {k : G.Dart → Color} (hk : Coloring k) (x : G.Dart) :
     k (G.edge (G.node x)) = k x := by
   have := hk.2 (G.edge (G.node x))
@@ -499,17 +460,17 @@ theorem contrExt_val (k₁ : (contrMap z hez).Dart → Color) (u : (contrMap z h
   rw [contrExt, dite_eq_left ⟨contr_ne_z u, contr_ne_ez u⟩]
   rfl
 
-theorem WalkupN_edge_val' (u : (G.WalkupN z).Dart) :
+theorem WalkupN_edge_val (u : (G.WalkupN z).Dart) :
     ((G.WalkupN z).edge u : G.Dart) = if G.edge u = z then G.edge z else G.edge u :=
   skipPerm_apply G.permN.facePerm z u
 
 theorem contr_edge_val (hp : G.Plain) (u : (contrMap z hez).Dart) :
     ((contrMap z hez).edge u).1.1 = G.edge u.1.1 := by
   have hfix : (G.WalkupN z).glink ⟨G.edge z, hez⟩ ⟨G.edge z, hez⟩ :=
-    Or.inl (Subtype.ext (by rw [WalkupN_edge_val']; simp [hp.edge_edge]))
+    Or.inl (Subtype.ext (by rw [WalkupN_edge_val]; simp [hp.edge_edge]))
   rw [glink_fp_skip_edge _ _ hfix u, skipPerm_apply]
   have h1 : ((G.WalkupN z).edgePerm u.1 : G.Dart) = G.edge u.1.1 := by
-    rw [edgePerm_apply, WalkupN_edge_val']
+    rw [edgePerm_apply, WalkupN_edge_val]
     have : G.edge u.1.1 ≠ z := fun e => contr_ne_ez u (by
       have := congrArg G.edge e
       rwa [hp.edge_edge] at this)
@@ -713,8 +674,8 @@ theorem contr_geo (hpl : G.Planar) (hp : G.Plain) (hn : ∀ x, G.node x ≠ x) (
         u.1.1 := by
       rw [hNv, e2, contrNode, n3, ite_eq_right (contr_ne_z u), ite_eq_right (contr_ne_ez u)]
     exact ⟨contr_val_injective e3, fun e => n1 (by rw [← e1, e])⟩
-  · rw [← hs, cyclePath_map] at h₃
-    refine (cyclePath_congr (fun a b => ?_) s).2 h₃
+  · rw [← hs, cyclePath_map_iff] at h₃
+    refine cyclePath_imp (fun a b => (?_ : _ ↔ _).2) h₃
     constructor
     · rintro rfl
       exact (hNv a).symm

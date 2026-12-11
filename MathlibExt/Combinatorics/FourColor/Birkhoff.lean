@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/birkhoff.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/birkhoff.v` (math-comp/fourcolor):
+Copyright (c) 2006-2015 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -28,11 +27,12 @@ Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fou
 `birkhoff.v`).
 
 Birkhoff's theorem says that in a minimal counterexample `G` every face-simple `rlink` cycle of
-at most five darts is trivial: it has no face strictly inside or no face strictly outside, and
-for five darts it has at most one face on one side. Its proof is a computation on colour trees,
-supplied by another file; here it is the hypothesis `G.BirkhoffProperty`. From it this file
-derives the geometry of the spoke ring around a face (the ring of the faces adjacent to it), and
-that a minimal counterexample is pentagonal: every face has at least five darts.
+at most five darts is trivial: for at most four darts, one side of it has no face; for five
+darts, one side has at most one face. Its proof is a computation on colour trees, ported in
+`BirkhoffValid.lean` (a later file); here it is the hypothesis `G.BirkhoffProperty`. From it
+this file derives the geometry of the spoke ring around a face (the ring of the faces adjacent
+to it), and that a minimal counterexample satisfying it is pentagonal: every face has at least
+five darts.
 
 ## Main definitions
 
@@ -42,10 +42,12 @@ that a minimal counterexample is pentagonal: every face has at least five darts.
 
 ## Main statements
 
+All of these assume that `G` is a minimal counterexample satisfying `BirkhoffProperty`.
+
 * `Hypermap.double_dart`: two darts of one face whose edges share a face are equal.
 * `Hypermap.scycle_spokeRing`, `Hypermap.diskF_spokeRing`, `Hypermap.chordless_spokeRing`: the
   spoke ring of a face is a chordless ring whose face interior is that face.
-* `Hypermap.min_arity`: every face of a minimal counterexample has at least five darts.
+* `Hypermap.min_arity`: every face has at least five darts.
 * `Hypermap.fcard_adj_adj`, `Hypermap.fcard_adj_max`: two distinct faces have at most two common
   neighbours, exactly two when they are adjacent.
 * `Hypermap.MinimalCounterExample.toPlainCubicPentagonal_of_birkhoff`: a minimal
@@ -61,9 +63,10 @@ namespace Hypermap
 
 variable {G : Hypermap}
 
-/-- The conclusion of Birkhoff's theorem for `G` (Gonthier's `Birkhoff`): every face-simple
-`rlink` cycle of at most five darts is trivial, and for five darts it bounds at most one face
-on one side. -/
+/-- The conclusion of Birkhoff's theorem for `G` (Gonthier's `Birkhoff`): for every face-simple
+`rlink` cycle `r` of at most five darts, one side of `r` has no face strictly inside it when `r`
+has at most four darts, and at most one face when `r` has five darts (`r` is not
+`nontrivialRing 0`, resp. `nontrivialRing 1`). -/
 def BirkhoffProperty (G : Hypermap) : Prop :=
   ∀ r : List G.Dart, r.length ≤ 5 → G.SCycle G.rlink r →
     ¬ G.nontrivialRing (if r.length = 5 then 1 else 0) r
@@ -147,8 +150,8 @@ section Birkhoff
 variable (hG : G.MinimalCounterExample) (hB : G.BirkhoffProperty)
 
 include hG in
-/-- Gonthier's `nontrivial_cycle2`: a two-dart ring `[x, y]` with `edge x ≠ y` has faces on
-both sides. -/
+/-- Gonthier's `nontrivial_cycle2`: in a minimal counterexample, a two-dart ring `[x, y]` with
+`edge x ≠ y` has faces on both sides. -/
 lemma nontrivial_cycle2 {x y : G.Dart} (hr : G.SCycle G.rlink [x, y]) (hxy : G.edge x ≠ y) :
     G.nontrivialRing 0 [x, y] := by
   have hb := hG.bridgeless
@@ -187,7 +190,8 @@ lemma nontrivial_cycle2 {x y : G.Dart} (hr : G.SCycle G.rlink [x, y]) (hxy : G.e
       exact hb _ (cface_symm (cface_trans h3 (cface_trans h1 (cface_symm hxw))))
 
 include hG hB in
-/-- Gonthier's `double_dart`: two darts of one face whose edges lie in one face are equal. -/
+/-- Gonthier's `double_dart`: in a minimal counterexample satisfying `BirkhoffProperty`, two darts
+of one face whose edges lie in one face are equal. -/
 lemma double_dart {x y : G.Dart} (hxy : G.cface x y) (hexy : G.cface (G.edge x) (G.edge y)) :
     x = y := by
   by_contra hne
@@ -289,7 +293,7 @@ lemma length_spokeRing (x : G.Dart) : (G.spokeRing x).length = G.arity x := by
 lemma cyclePath_spokeRing (hG : G.PlainCubic) (x : G.Dart) :
     CyclePath (fun a b => G.face (G.spoke a) = b) (G.spokeRing x) := by
   unfold spokeRing
-  rw [cyclePath_map, cyclePath_reverse]
+  rw [cyclePath_map_iff, cyclePath_reverse]
   refine cyclePath_imp ?_ (cyclePath_faceOrbit x)
   rintro a b rfl
   rw [spoke_spoke hG.cubic, hG.plain.node_face]
@@ -322,7 +326,8 @@ include hG in
 private lemma plainCubic : G.PlainCubic := ⟨hG.plain, hG.cubic⟩
 
 include hG hB in
-/-- Gonthier's `scycle_spoke_ring`. -/
+/-- Gonthier's `scycle_spoke_ring`: in a minimal counterexample satisfying `BirkhoffProperty`, the
+spoke ring of `x` is a face-simple `rlink` cycle. -/
 lemma scycle_spokeRing : G.SCycle G.rlink (G.spokeRing x) := by
   refine ⟨cyclePath_imp ?_ (cyclePath_spokeRing (plainCubic hG) x), ?_⟩
   · rintro a b rfl
@@ -337,8 +342,8 @@ lemma scycle_spokeRing : G.SCycle G.rlink (G.spokeRing x) := by
     exact cface_face_right.1 (cface_face_left.1 hF)
 
 include hG in
-/-- Gonthier's `diskF_spoke_ring`: the face interior of the spoke ring of `x` is the face
-of `x`. -/
+/-- Gonthier's `diskF_spoke_ring`: in a minimal counterexample, the face interior of the spoke
+ring of `x` is the face of `x`. -/
 lemma diskF_spokeRing (y : G.Dart) : G.diskF (G.spokeRing x) y ↔ G.cface x y := by
   have hb := hG.bridgeless
   have hpc := plainCubic hG
@@ -383,8 +388,8 @@ lemma diskF_spokeRing (y : G.Dart) : G.diskF (G.spokeRing x) y ↔ G.cface x y :
         (cface_trans hyz (cface_symm (cface_edge_node z))))
 
 include hG hB in
-/-- Gonthier's `chordless_spoke_ring`: two faces of the spoke ring are adjacent only when they
-are neighbours in the ring. -/
+/-- Gonthier's `chordless_spoke_ring`: in a minimal counterexample satisfying `BirkhoffProperty`,
+two faces of the spoke ring of `x` are adjacent only when they are neighbours in the ring. -/
 lemma chordless_spokeRing : G.Chordless (G.spokeRing x) := by
   have hb := hG.bridgeless
   have hp := hG.plain
@@ -429,7 +434,7 @@ lemma chordless_spokeRing : G.Chordless (G.spokeRing x) := by
       have htnt : G.cface t (G.node t) :=
         cface_trans htw (cface_trans (cface_symm hx2) (mem_spokeRing.1 htr))
       exact hb (G.node t) (cface_trans (cface_symm htnt) (cface_symm (cface_edge_node t)))
-    · exact hne.1 ((hsr.2.eq_of_cface' htr hy2 (cface_trans htw hezy2)).symm.trans hDt)
+    · exact hne.1 ((hsr.2.eq_of_cface htr hy2 (cface_trans htw hezy2)).symm.trans hDt)
     · exact hb _ (cface_trans htw (cface_symm (cface_edge_node _)))
   · rw [diskN_node]
     have := diskN_edge_ring hG.toPlanarBridgelessPlainConnected hqs
@@ -440,16 +445,16 @@ lemma chordless_spokeRing : G.Chordless (G.spokeRing x) := by
     rcases hw with rfl | rfl | rfl
     · exact hb _ (cface_trans (cface_trans htw (cface_symm hn12))
         (cface_symm (cface_edge_node (G.node y1))))
-    · refine hne.2 (hsr.2.eq_of_cface' (List.next_mem _ _ _) hy2 ?_).symm
+    · refine hne.2 (hsr.2.eq_of_cface (List.next_mem _ _ _) hy2 ?_).symm
       rw [next_spokeRing hpc, spoke, face_edge_eq_node_node hpc.cubic]
       exact cface_face_left.2 (cface_trans htw hezy2)
     · rw [← face_edge_eq_node_node hpc.cubic] at htw
       exact hb y1 (cface_symm (cface_trans (cface_face_left.1 htw) (cface_edge_node y1)))
 
 include hG hB in
-/-- Gonthier's `min_arity`: every face of a minimal counterexample has at least five darts.
-The spoke ring of a smaller face would have an empty exterior by Birkhoff's theorem, and the map
-could then be coloured. -/
+/-- Gonthier's `min_arity`: every face of a minimal counterexample satisfying
+`BirkhoffProperty` has at least five darts. The spoke ring of a smaller face would have an empty
+exterior by `BirkhoffProperty`, and the map could then be coloured. -/
 theorem min_arity : 4 < G.arity x := by
   have hb := hG.bridgeless
   by_contra hle
@@ -505,8 +510,8 @@ theorem min_arity : 4 < G.arity x := by
     simp only [cface_face_right, cface_face_left, idx]
 
 include hG hB in
-/-- Gonthier's `adj11_edge`: if the faces of both ends of an edge are adjacent to the face of
-`x`, the edge is a spoke of `x`. -/
+/-- Gonthier's `adj11_edge`: in a minimal counterexample satisfying `BirkhoffProperty`, if the faces
+of both ends of an edge are adjacent to the face of `x`, the edge is a spoke of `x`. -/
 lemma adj11_edge {y : G.Dart} (h1 : G.adj x y) (h2 : G.adj x (G.edge y)) :
     y ∈ G.spokeRing x ∨ G.edge y ∈ G.spokeRing x := by
   have hp := hG.plain
@@ -534,7 +539,8 @@ lemma adj11_edge {y : G.Dart} (h1 : G.adj x y) (h2 : G.adj x (G.edge y)) :
     exact hn.1 (by rw [e]; exact hz)
 
 include hG hB in
-/-- Gonthier's `fcard_adj_adj`: two adjacent faces have exactly two common neighbours. -/
+/-- Gonthier's `fcard_adj_adj`: in a minimal counterexample satisfying `BirkhoffProperty`, two
+adjacent faces have exactly two common neighbours. -/
 lemma fcard_adj_adj {y : G.Dart} (hxy : G.adj x y) :
     G.fcard (fun z => G.adj y z ∧ G.adj x z) = 2 := by
   have hp := hG.plain
@@ -554,7 +560,7 @@ lemma fcard_adj_adj {y : G.Dart} (hxy : G.adj x y) :
     exact (adj_of_cface_left hyy1 _).2 (adj_symm hp (G.adj_of_rlink h))
   have hz12 : ¬ G.cface (r.prev y1 hy1) (r.next y1 hy1) := by
     intro h
-    refine prev_ne_next hnd ?_ hy1 (hsr.2.eq_of_cface' hz1 hz2 h)
+    refine prev_ne_next hnd ?_ hy1 (hsr.2.eq_of_cface hz1 hz2 h)
     rw [hr, length_spokeRing]
     have := min_arity hG hB x
     omega
@@ -580,9 +586,9 @@ lemma fcard_adj_adj {y : G.Dart} (hxy : G.adj x y) :
   simpa using h
 
 include hG hB in
-/-- Gonthier's `adj12_edge`: if the faces of `y` and `z` are adjacent to the face of `x` and
-the face of `z` to that of `edge y`, then the face of `z` is equal or adjacent to that of `y`,
-or the face of `x` to that of `edge y`. -/
+/-- Gonthier's `adj12_edge`: in a minimal counterexample satisfying `BirkhoffProperty`, if the faces
+of `y` and `z` are adjacent to the face of `x` and the face of `z` to that of `edge y`, then the
+face of `z` is equal or adjacent to that of `y`, or the face of `x` to that of `edge y`. -/
 lemma adj12_edge {y z : G.Dart} (hxy : G.adj x y) (hxz : G.adj x z)
     (hzey : G.adj z (G.edge y)) : G.adj01 z y ∨ G.adj01 x (G.edge y) := by
   have hb := hG.bridgeless
@@ -653,7 +659,8 @@ lemma adj12_edge {y z : G.Dart} (hxy : G.adj x y) (hxz : G.adj x z)
         (cface_trans h (cface_trans (cface_symm hx1) hx2))
 
 include hG hB in
-/-- Gonthier's `fcard_adj_max`: two distinct faces have at most two common neighbours. -/
+/-- Gonthier's `fcard_adj_max`: in a minimal counterexample satisfying `BirkhoffProperty`, two
+distinct faces have at most two common neighbours. -/
 lemma fcard_adj_max {y : G.Dart} (hxy : ¬ G.cface x y) :
     G.fcard (fun z => G.adj y z ∧ G.adj x z) ≤ 2 := by
   have hp := hG.plain

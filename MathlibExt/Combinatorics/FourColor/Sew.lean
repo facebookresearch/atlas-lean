@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/sew.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/sew.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -52,31 +51,8 @@ namespace Hypermap
 
 /-! ### Auxiliary facts on cycles -/
 
-private theorem getElem_idx_eq {α : Type*} (l : List α) {i j : ℕ} (hij : i = j)
-    (hi : i < l.length) : l[i] = l[j]'(hij ▸ hi) := by
-  subst hij
-  rfl
-
-/-- In a cycle of a function `f`, `f` maps the `i`-th entry to the next one, cyclically. -/
-private theorem cyclePath_apply_getElem {α : Type*} {f : α → α} {p : List α}
-    (h : CyclePath (fun a b => f a = b) p) (i : ℕ) (hi : i < p.length) :
-    f p[i] = p[(i + 1) % p.length]'(Nat.mod_lt _ (by omega)) := by
-  rcases p with _ | ⟨x, q⟩
-  · simp at hi
-  have hi' : i < q.length + 1 := by simpa using hi
-  rw [h.getElem i hi', ← Function.iterate_succ_apply' f i x]
-  rcases Nat.lt_or_ge (i + 1) (q.length + 1) with hlt | hge
-  · have e : (i + 1) % (x :: q).length = i + 1 := Nat.mod_eq_of_lt (by simpa using hlt)
-    rw [getElem_idx_eq _ e]
-    exact (h.getElem (i + 1) hlt).symm
-  · have e1 : i + 1 = q.length + 1 := by omega
-    have e : (i + 1) % (x :: q).length = 0 := by simp [e1]
-    rw [getElem_idx_eq _ e]
-    have hx : f^[i + 1] x = x := by rw [e1]; exact h.iterate_length
-    exact hx
-
 /-- A cycle of a permutation is closed under preimages. -/
-private theorem mem_of_apply_mem {α : Type*} [Finite α] {σ : Equiv.Perm α} {p : List α}
+private theorem mem_of_apply_mem {α : Type*} {σ : Equiv.Perm α} {p : List α}
     (h : CyclePath (fun a b => σ a = b) p) {y : α} (hy : σ y ∈ p) : y ∈ p :=
   (sameCycle_iff_mem_of_cyclePath h hy y).1
     (Equiv.Perm.sameCycle_apply_left.2 (Equiv.Perm.SameCycle.refl σ y))
@@ -177,13 +153,13 @@ private theorem sewToDisk_getElem (hr : UCycle (fun x y => Gr.node x = y) bGr)
     (hsz : bGd.length = bGr.length) {j : ℕ} {hj : j < bGr.length} {h : bGr[j] ∈ bGr} :
     sewToDisk hsz bGr[j] h = bGd[bGd.length - 1 - j]'(by omega) := by
   unfold sewToDisk
-  exact getElem_idx_eq _ (by rw [hr.2.idxOf_getElem]) _
+  exact getElem_congr_idx (by rw [hr.2.idxOf_getElem])
 
 private theorem sewToRest_getElem (hd : Gd.SCycle (fun x y => Gd.edge x = y) bGd)
     (hsz : bGd.length = bGr.length) {i : ℕ} {hi : i < bGd.length} {h : bGd[i] ∈ bGd} :
     sewToRest hsz bGd[i] h = bGr[bGr.length - 1 - i]'(by omega) := by
   unfold sewToRest
-  exact getElem_idx_eq _ (by rw [hd.2.nodup.idxOf_getElem]) _
+  exact getElem_congr_idx (by rw [hd.2.nodup.idxOf_getElem])
 
 private theorem sewToDisk_sewToRest (hd : Gd.SCycle (fun x y => Gd.edge x = y) bGd)
     (hr : UCycle (fun x y => Gr.node x = y) bGr) (hsz : bGd.length = bGr.length)
@@ -192,7 +168,7 @@ private theorem sewToDisk_sewToRest (hd : Gd.SCycle (fun x y => Gd.edge x = y) b
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h
   rw [sewToDisk_congr hsz (sewToRest_getElem hd hsz) h' (List.getElem_mem _),
     sewToDisk_getElem hr hsz]
-  exact getElem_idx_eq _ (by omega) _
+  exact getElem_congr_idx (by omega)
 
 private theorem sewToRest_sewToDisk (hd : Gd.SCycle (fun x y => Gd.edge x = y) bGd)
     (hr : UCycle (fun x y => Gr.node x = y) bGr) (hsz : bGd.length = bGr.length)
@@ -201,7 +177,7 @@ private theorem sewToRest_sewToDisk (hd : Gd.SCycle (fun x y => Gd.edge x = y) b
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h
   rw [sewToRest_congr hsz (sewToDisk_getElem hr hsz) h' (List.getElem_mem _),
     sewToRest_getElem hd hsz]
-  exact getElem_idx_eq _ (by omega) _
+  exact getElem_congr_idx (by omega)
 
 /-- Gonthier's `edge_hrd`, in the form `edge (hrd (node zr)) = hrd zr` for `zr ∈ bGr`. -/
 private theorem edge_sewToDisk_node (hd : Gd.SCycle (fun x y => Gd.edge x = y) bGd)
@@ -210,9 +186,9 @@ private theorem edge_sewToDisk_node (hd : Gd.SCycle (fun x y => Gd.edge x = y) b
     Gd.edge (sewToDisk hsz (Gr.node zr) h1) = sewToDisk hsz zr h2 := by
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h2
   have hn : Gr.node bGr[j] = bGr[(j + 1) % bGr.length]'(Nat.mod_lt _ (by omega)) :=
-    cyclePath_apply_getElem hr.1 j hj
+    CyclePath.apply_getElem hr.1 j hj
   rw [sewToDisk_congr hsz hn h1 (List.getElem_mem _), sewToDisk_getElem hr hsz,
-    sewToDisk_getElem hr hsz, cyclePath_apply_getElem hd.1]
+    sewToDisk_getElem hr hsz, CyclePath.apply_getElem hd.1]
   have key : (bGd.length - 1 - (j + 1) % bGr.length + 1) % bGd.length =
       bGd.length - 1 - j := by
     rw [hsz]
@@ -222,7 +198,7 @@ private theorem edge_sewToDisk_node (hd : Gd.SCycle (fun x y => Gd.edge x = y) b
     · have e : j + 1 = bGr.length := by omega
       rw [e, Nat.mod_self, Nat.sub_zero, Nat.sub_add_cancel (by omega), Nat.mod_self]
       omega
-  exact getElem_idx_eq _ key _
+  exact getElem_congr_idx key
 
 private theorem sewr_of_mem (hsz : bGd.length = bGr.length) {xr : Gr.Dart} (h : xr ∈ bGr) :
     sewr hsz xr = Sum.inl (sewToDisk hsz xr h) := by

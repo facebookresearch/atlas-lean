@@ -5,12 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 /-
 Portions of this file are adapted from:
 
-`theories/proof/coloring.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
+`theories/proof/coloring.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Distributed under the terms of the CeCILL-B license.
 Authors: Georges Gonthier
 -/
@@ -180,9 +179,9 @@ structure ValidContract (r cc : List G.Dart) : Prop where
   off_ring : ∀ x ∈ r, x ∉ G.insertE cc
   /-- The edges of the contract are sparse. -/
   sparse : Sparse (G.insertE cc)
-  /-- The contract has between one and four edges. -/
+  /-- The contract has at least one edge. -/
   size_pos : 0 < cc.length
-  /-- The contract has between one and four edges. -/
+  /-- The contract has at most four edges. -/
   size_le : cc.length ≤ 4
   /-- A contract of size four has a triad in the kernel. -/
   triad : cc.length = 4 → ∃ x, G.kernel r x ∧ Triad (G.insertE cc) x
