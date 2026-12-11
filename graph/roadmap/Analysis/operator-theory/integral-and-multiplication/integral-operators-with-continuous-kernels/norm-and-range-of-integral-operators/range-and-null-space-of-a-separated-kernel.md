@@ -21,7 +21,7 @@ Both subspaces are closed for the supremum norm.
 
 - [Separable kernels give finite-rank integral operators](../finite-dimensional-range-kernel-operator.md): the declaration gives finite-dimensional range without independence; its proof expands $Kf=\sum_j a_j\int_0^1 b_j f$ and obtains containment in the output span.
 - [Finite-dimensional subspaces are complete](../../../../../Topology/topological-modules/complete-of-finite-dimensional.md): the finite-dimensional range is complete and hence closed in the ambient normed space.
-- [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md): the null space is the preimage of the closed singleton zero under the continuous operator, as in Theorem 5.25, p. 102.
+- [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md): The preimage-of-zero argument is equivalent to the sequence argument in Theorem 5.25, p. 102, which uses continuity to pass to the limit of kernel vectors.
 
 ## Expansion
 
