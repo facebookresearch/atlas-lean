@@ -36,6 +36,16 @@ namespace MathlibExt.Probability.Finance.BlackScholesZeroVolatility
 open MeasureTheory ProbabilityTheory Real MathlibExt.Probability.Finance.BlackScholes
 open Filter Topology
 
+/-- If `Φ(d₁)` and `Φ(d₂)` both tend to `a` along a filter `l` of volatilities, then the
+Black-Scholes call price tends to `(S0 - K e^{-rT}) * a` along `l`. -/
+private lemma tendsto_blackScholesCall_of_tendsto_cdf {l : Filter ℝ} {S0 K r T a : ℝ}
+    (h1 : Tendsto (fun σ => cdf (gaussianReal 0 1) (d1 S0 K r σ T)) l (𝓝 a))
+    (h2 : Tendsto (fun σ => cdf (gaussianReal 0 1) (d2 S0 K r σ T)) l (𝓝 a)) :
+    Tendsto (fun σ => blackScholesCall S0 K r σ T) l
+      (𝓝 ((S0 - K * exp (-(r * T))) * a)) := by
+  rw [sub_mul]
+  exact (tendsto_const_nhds.mul h1).sub (tendsto_const_nhds.mul h2)
+
 /-- Zero-volatility limit (FI17.T04): for `S0, K, T > 0`, as `σ → 0+`, the Black-Scholes call
 price approaches the discounted deterministic-payoff limit `max (S0 - K e^{-rT}) 0`.
 Case on the sign of `A = log (S0 / K) + r T`: if `A > 0`, both `d₁, d₂ → +∞`
@@ -51,7 +61,10 @@ theorem tendsto_blackScholesCall_zeroVol {S0 K r T : ℝ} (hS0 : 0 < S0) (hK : 0
   set A : ℝ := log (S0 / K) + r * T with hA
   have hsqrt : 0 < √T := Real.sqrt_pos.mpr hT
   have hsqrt_ne : √T ≠ 0 := ne_of_gt hsqrt
-  have hS0K : 0 < S0 / K := div_pos hS0 hK
+  have hKe : 0 < K * exp (-(r * T)) := mul_pos hK (exp_pos _)
+  have hAlog : A = log S0 - log (K * exp (-(r * T))) := by
+    rw [hA, log_div hS0.ne' hK.ne', log_mul hK.ne' (exp_pos _).ne', log_exp]
+    ring
   have hsmall : Tendsto (fun σ : ℝ => σ * √T / 2) (𝓝[>] 0) (𝓝 0) := by
     have h := (by continuity : Continuous (fun σ : ℝ => σ * √T / 2)).tendsto 0
     have hm := h.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)) (a := (0 : ℝ)))
@@ -86,141 +99,44 @@ theorem tendsto_blackScholesCall_zeroVol {S0 K r T : ℝ} (hS0 : 0 < S0) (hK : 0
       (fun σ : ℝ => d2 S0 K r σ T) :=
     eventually_of_mem self_mem_nhdsWithin
       (fun σ hσ => (hd2eq σ (ne_of_gt (Set.mem_Ioi.mp hσ))).symm)
-  have hApos : 0 < A → 0 < S0 - K * exp (-(r * T)) := by
-    intro hA0
-    rw [hA] at hA0
-    have hlog : -(r * T) < log (S0 / K) := by linarith
-    have hexp : exp (-(r * T)) < S0 / K := (lt_log_iff_exp_lt hS0K).mp hlog
-    have hlt : exp (-(r * T)) * K < S0 := (lt_div_iff₀ hK).mp hexp
-    linarith
-  have hAneg : A < 0 → S0 - K * exp (-(r * T)) < 0 := by
-    intro hA0
-    rw [hA] at hA0
-    have hlog : log (S0 / K) < -(r * T) := by linarith
-    have hexp : exp (log (S0 / K)) < exp (-(r * T)) := Real.exp_lt_exp.mpr hlog
-    rw [Real.exp_log hS0K] at hexp
-    have hlt : S0 < exp (-(r * T)) * K := (div_lt_iff₀ hK).mp hexp
-    linarith
-  have hAeq : A = 0 → S0 = K * exp (-(r * T)) := by
-    intro hA0
-    rw [hA] at hA0
-    have hlog : log (S0 / K) = -(r * T) := by linarith
-    have hexp : exp (log (S0 / K)) = exp (-(r * T)) := by rw [hlog]
-    rw [Real.exp_log hS0K] at hexp
-    have hmul : S0 = exp (-(r * T)) * K := (div_eq_iff hK.ne').mp hexp
-    linear_combination hmul
   have heqA : (fun σ : ℝ => (A / √T) * σ⁻¹) =ᶠ[𝓝[>] 0]
       (fun σ : ℝ => A / (σ * √T)) :=
     Eventually.of_forall (fun σ => by
       simp only [div_eq_mul_inv, mul_inv]
       ring)
-  rcases lt_trichotomy A 0 with hAlt | hAeq0 | hAgt
-  · have hC : A / √T < 0 := div_neg_of_neg_of_pos hAlt hsqrt
+  have hlimit : ∀ {L : Filter ℝ} {a : ℝ},
+      (∀ s : ℝ → ℝ, Tendsto s (𝓝[>] 0) (𝓝 0) →
+        Tendsto (fun σ => A / (σ * √T) + s σ) (𝓝[>] 0) L) →
+      Tendsto (cdf (gaussianReal 0 1)) L (𝓝 a) →
+      Tendsto (fun σ => blackScholesCall S0 K r σ T) (𝓝[>] 0)
+        (𝓝 ((S0 - K * exp (-(r * T))) * a)) := fun hAL hΦ =>
+    tendsto_blackScholesCall_of_tendsto_cdf (hΦ.comp ((hAL _ hsmall).congr' heq1))
+      (hΦ.comp ((hAL _ hsmall_neg).congr' heq2))
+  rcases lt_trichotomy S0 (K * exp (-(r * T))) with hlt | hSeq | hgt
+  · have hAlt : A < 0 := by rw [hAlog]; exact sub_neg.mpr (log_lt_log hS0 hlt)
+    have hC : A / √T < 0 := div_neg_of_neg_of_pos hAlt hsqrt
     have hmain : Tendsto (fun σ : ℝ => (A / √T) * σ⁻¹) (𝓝[>] 0) atBot :=
       Filter.Tendsto.neg_mul_atTop hC tendsto_const_nhds tendsto_inv_nhdsGT_zero
     have hA_bot : Tendsto (fun σ : ℝ => A / (σ * √T)) (𝓝[>] 0) atBot :=
       Filter.Tendsto.congr' heqA hmain
-    have hd1_bot : Tendsto (fun σ : ℝ => d1 S0 K r σ T) (𝓝[>] 0) atBot :=
-      Filter.Tendsto.congr' heq1 (hA_bot.atBot_add hsmall)
-    have hd2_bot : Tendsto (fun σ : ℝ => d2 S0 K r σ T) (𝓝[>] 0) atBot :=
-      Filter.Tendsto.congr' heq2 (hA_bot.atBot_add hsmall_neg)
-    have hphi1 : Tendsto (fun σ : ℝ => cdf (gaussianReal 0 1) (d1 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 0) := by
-      simpa [Function.comp_def] using (tendsto_cdf_atBot _).comp hd1_bot
-    have hphi2 : Tendsto (fun σ : ℝ => cdf (gaussianReal 0 1) (d2 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 0) := by
-      simpa [Function.comp_def] using (tendsto_cdf_atBot _).comp hd2_bot
-    have hneg : S0 - K * exp (-(r * T)) < 0 := hAneg hAlt
-    have hlim : S0 * 0 - (K * exp (-(r * T))) * 0
-        = max (S0 - K * exp (-(r * T))) 0 := by
-      rw [max_eq_right (le_of_lt hneg)]
-      ring
-    have hprice : Tendsto
-        (fun σ : ℝ => S0 * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
-          - K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 (S0 * 0 - (K * exp (-(r * T))) * 0)) :=
-      (tendsto_const_nhds.mul hphi1).sub
-        ((tendsto_const_nhds (x := K * exp (-(r * T)))).mul hphi2)
-    rw [hlim] at hprice
-    exact hprice
-  · have hSeq : S0 = K * exp (-(r * T)) := hAeq hAeq0
-    have hA0div : ∀ σ : ℝ, A / (σ * √T) = 0 := fun σ => by
-      rw [hAeq0]; exact zero_div _
-    have hd1_zero : Tendsto (fun σ : ℝ => d1 S0 K r σ T) (𝓝[>] 0) (𝓝 0) := by
-      have hdecomp0 : Tendsto (fun σ : ℝ => A / (σ * √T) + σ * √T / 2) (𝓝[>] 0)
-          (𝓝 0) := by
-        have heq0 : (fun σ : ℝ => σ * √T / 2) =ᶠ[𝓝[>] 0]
-            (fun σ : ℝ => A / (σ * √T) + σ * √T / 2) :=
-          Eventually.of_forall (fun σ => by
-            change σ * √T / 2 = A / (σ * √T) + σ * √T / 2
-            rw [hA0div σ]; ring)
-        exact Filter.Tendsto.congr' heq0 hsmall
-      exact Filter.Tendsto.congr' heq1 hdecomp0
-    have hd2_zero : Tendsto (fun σ : ℝ => d2 S0 K r σ T) (𝓝[>] 0) (𝓝 0) := by
-      have hdecomp0 : Tendsto (fun σ : ℝ => A / (σ * √T) + -(σ * √T / 2))
-          (𝓝[>] 0) (𝓝 0) := by
-        have heq0 : (fun σ : ℝ => -(σ * √T / 2)) =ᶠ[𝓝[>] 0]
-            (fun σ : ℝ => A / (σ * √T) + -(σ * √T / 2)) :=
-          Eventually.of_forall (fun σ => by
-            change -(σ * √T / 2) = A / (σ * √T) + -(σ * √T / 2)
-            rw [hA0div σ]; ring)
-        exact Filter.Tendsto.congr' heq0 hsmall_neg
-      exact Filter.Tendsto.congr' heq2 hdecomp0
-    have hphi1 : Tendsto (fun σ : ℝ => cdf (gaussianReal 0 1) (d1 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 (cdf (gaussianReal 0 1) 0)) := by
-      simpa [Function.comp_def] using
-        (ProbabilityTheory.continuous_cdf_gaussianReal (μ := (0 : ℝ)) (v := (1 : NNReal))
-          (show (1 : NNReal) ≠ 0 from one_ne_zero)).continuousAt.tendsto.comp hd1_zero
-    have hphi2 : Tendsto (fun σ : ℝ => cdf (gaussianReal 0 1) (d2 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 (cdf (gaussianReal 0 1) 0)) := by
-      simpa [Function.comp_def] using
-        (ProbabilityTheory.continuous_cdf_gaussianReal (μ := (0 : ℝ)) (v := (1 : NNReal))
-          (show (1 : NNReal) ≠ 0 from one_ne_zero)).continuousAt.tendsto.comp hd2_zero
-    have hmax : max (S0 - K * exp (-(r * T))) 0 = 0 := by
-      have hsub : S0 - K * exp (-(r * T)) = 0 := sub_eq_zero.mpr hSeq
-      rw [hsub]
-      exact max_eq_right le_rfl
-    have hlim : S0 * cdf (gaussianReal 0 1) 0
-        - (K * exp (-(r * T))) * cdf (gaussianReal 0 1) 0
-        = max (S0 - K * exp (-(r * T))) 0 := by
-      rw [hmax]
-      linear_combination cdf (gaussianReal 0 1) 0 * hSeq
-    have hprice : Tendsto
-        (fun σ : ℝ => S0 * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
-          - K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 (S0 * cdf (gaussianReal 0 1) 0
-          - (K * exp (-(r * T))) * cdf (gaussianReal 0 1) 0)) :=
-      (tendsto_const_nhds.mul hphi1).sub
-        ((tendsto_const_nhds (x := K * exp (-(r * T)))).mul hphi2)
-    rw [hlim] at hprice
-    exact hprice
-  · have hC : 0 < A / √T := div_pos hAgt hsqrt
+    have hprice := hlimit (fun s hs => hA_bot.atBot_add hs) (tendsto_cdf_atBot _)
+    rw [max_eq_right (sub_neg.mpr hlt).le]
+    rwa [mul_zero] at hprice
+  · have hA0 : A = 0 := by rw [hAlog, hSeq, sub_self]
+    have hprice := hlimit (fun s hs => by simpa [hA0] using hs)
+      ((ProbabilityTheory.continuous_cdf_gaussianReal (μ := (0 : ℝ)) (v := (1 : NNReal))
+        (show (1 : NNReal) ≠ 0 from one_ne_zero)).tendsto 0)
+    have hsub : S0 - K * exp (-(r * T)) = 0 := sub_eq_zero.mpr hSeq
+    rw [hsub, max_self]
+    rwa [hsub, zero_mul] at hprice
+  · have hAgt : 0 < A := by rw [hAlog]; exact sub_pos.mpr (log_lt_log hKe hgt)
+    have hC : 0 < A / √T := div_pos hAgt hsqrt
     have hmain : Tendsto (fun σ : ℝ => (A / √T) * σ⁻¹) (𝓝[>] 0) atTop :=
       Filter.Tendsto.const_mul_atTop hC tendsto_inv_nhdsGT_zero
     have hA_top : Tendsto (fun σ : ℝ => A / (σ * √T)) (𝓝[>] 0) atTop :=
       Filter.Tendsto.congr' heqA hmain
-    have hd1_top : Tendsto (fun σ : ℝ => d1 S0 K r σ T) (𝓝[>] 0) atTop :=
-      Filter.Tendsto.congr' heq1 (hA_top.atTop_add hsmall)
-    have hd2_top : Tendsto (fun σ : ℝ => d2 S0 K r σ T) (𝓝[>] 0) atTop :=
-      Filter.Tendsto.congr' heq2 (hA_top.atTop_add hsmall_neg)
-    have hphi1 : Tendsto (fun σ : ℝ => cdf (gaussianReal 0 1) (d1 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 1) := by
-      simpa [Function.comp_def] using (tendsto_cdf_atTop _).comp hd1_top
-    have hphi2 : Tendsto (fun σ : ℝ => cdf (gaussianReal 0 1) (d2 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 1) := by
-      simpa [Function.comp_def] using (tendsto_cdf_atTop _).comp hd2_top
-    have hpos : 0 < S0 - K * exp (-(r * T)) := hApos hAgt
-    have hlim : S0 * 1 - (K * exp (-(r * T))) * 1
-        = max (S0 - K * exp (-(r * T))) 0 := by
-      rw [max_eq_left (le_of_lt hpos)]
-      ring
-    have hprice : Tendsto
-        (fun σ : ℝ => S0 * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
-          - K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S0 K r σ T))
-        (𝓝[>] 0) (𝓝 (S0 * 1 - (K * exp (-(r * T))) * 1)) :=
-      (tendsto_const_nhds.mul hphi1).sub
-        ((tendsto_const_nhds (x := K * exp (-(r * T)))).mul hphi2)
-    rw [hlim] at hprice
-    exact hprice
+    have hprice := hlimit (fun s hs => hA_top.atTop_add hs) (tendsto_cdf_atTop _)
+    rw [max_eq_left (sub_pos.mpr hgt).le]
+    rwa [mul_one] at hprice
 
 end MathlibExt.Probability.Finance.BlackScholesZeroVolatility

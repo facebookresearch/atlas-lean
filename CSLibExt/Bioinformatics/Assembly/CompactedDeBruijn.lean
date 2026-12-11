@@ -536,24 +536,22 @@ private theorem forced_of_append {u : List α} {p : List (List α)}
   rw [List.nodup_append] at this
   exact this.2.2 u hu u (List.mem_singleton_self u) rfl
 
+/-- A circular non-branching path is a unitig: no element of `K` extends it at either end. -/
+private theorem IsNonBranching.isUnitig_of_isCircular {p : List (List α)} (hp : IsNonBranching K p)
+    (hc : IsCircular K p) : IsUnitig K p := by
+  have hL : 0 < p.length := List.length_pos_iff.2 hp.ne_nil
+  have hclose := (isCircular_iff hL).1 hc
+  refine ⟨hp, fun u _ => ⟨fun h => ?_, fun h => ?_⟩⟩
+  · obtain ⟨hf, hu⟩ := forced_of_cons h hL
+    exact hu (eq_of_forced_of_adj' hclose hf.1 ▸ List.getElem_mem _)
+  · obtain ⟨hf, hu⟩ := forced_of_append h hL
+    exact hu (eq_of_forced_of_adj hclose hf.1 ▸ List.getElem_mem _)
+
 -- Every rotation of a circular unitig is a unitig.
 theorem IsUnitig.rotate {p : List (List α)} (hp : IsUnitig K p) (hc : IsCircular K p) (n : ℕ) :
     IsUnitig K (p.rotate n) := by
-  have hL : 0 < p.length := List.length_pos_iff.2 hp.1.ne_nil
-  obtain ⟨hr, -⟩ := hp.1.rotate hc n
-  have hrL : 0 < (p.rotate n).length := by rw [List.length_rotate]; exact hL
-  refine ⟨hr, fun u _ => ⟨fun h => ?_, fun h => ?_⟩⟩
-  · obtain ⟨hf, hu⟩ := forced_of_cons h hrL
-    rw [List.getElem_rotate] at hf
-    have hpred := hp.1.forced_pred hc ((0 + n) % p.length) (Nat.mod_lt _ hL)
-    have := eq_of_forced_of_adj' hpred hf.1
-    exact hu (List.mem_rotate.2 (this ▸ List.getElem_mem _))
-  · obtain ⟨hf, hu⟩ := forced_of_append h hrL
-    rw [List.getElem_rotate] at hf
-    have hsucc := hp.1.forced_mod hc ((((p.rotate n).length - 1) + n) % p.length)
-      (Nat.mod_lt _ hL)
-    have := eq_of_forced_of_adj hsucc hf.1
-    exact hu (List.mem_rotate.2 (this ▸ List.getElem_mem _))
+  obtain ⟨hr, hrc⟩ := hp.1.rotate hc n
+  exact hr.isUnitig_of_isCircular hrc
 
 -- A unitig that meets a circular unitig `p` is a rotation of `p`.
 theorem IsUnitig.eq_rotate {p q : List (List α)} (hp : IsUnitig K p) (hc : IsCircular K p)
@@ -653,11 +651,8 @@ theorem isUnitig_of_cycle {c : List (List α)} (hne : c ≠ []) (hnd : c.Nodup)
     exact ⟨h, (hdeg _ (List.getElem_mem _)).2.1, (hdeg _ (List.getElem_mem _)).2.2⟩
   have hnb : IsNonBranching K c :=
     ⟨hne, fun v hv => (hdeg v hv).1, hnd, List.isChain_iff_getElem.2 hstep⟩
-  refine ⟨⟨hnb, fun u _ => ⟨fun h => ?_, fun h => ?_⟩⟩, (isCircular_iff hL).2 hclose⟩
-  · obtain ⟨hf, hu⟩ := forced_of_cons h hL
-    exact hu (eq_of_forced_of_adj' hclose hf.1 ▸ List.getElem_mem _)
-  · obtain ⟨hf, hu⟩ := forced_of_append h hL
-    exact hu (eq_of_forced_of_adj hclose hf.1 ▸ List.getElem_mem _)
+  have hcirc : IsCircular K c := (isCircular_iff hL).2 hclose
+  exact ⟨hnb.isUnitig_of_isCircular hcirc, hcirc⟩
 
 end Graph
 
@@ -804,6 +799,20 @@ private theorem flatten_getElem_of_lt {P : List (List α)} {Ps : List (List (Lis
   simp only [List.flatten_cons]
   rw [List.getElem_append_left h]
 
+omit [LinearOrder α] in
+/-- For a nonempty `Rs`, if `e` is less than the length of the last list of `P :: Rs`, then
+`P.length + e` is less than the length of the flattening of `P :: Rs`. -/
+private theorem length_add_lt_length_flatten {P : List (List α)} {Rs : List (List (List α))}
+    {e : ℕ} (hne : Rs ≠ []) (hb : ∀ R ∈ (P :: Rs).getLast?, e < R.length) :
+    P.length + e < (P :: Rs).flatten.length := by
+  have hl := hb (Rs.getLast hne) (by
+    obtain ⟨y, ys, rfl⟩ := List.exists_cons_of_ne_nil hne
+    rw [List.getLast?_cons_cons, List.getLast?_eq_some_getLast (List.cons_ne_nil y ys)]
+    exact rfl)
+  have h2 := (List.sublist_flatten_of_mem (List.getLast_mem hne)).length_le
+  rw [List.flatten_cons, List.length_append]
+  omega
+
 private theorem IsOffsetWalk.lt_length {Ps : List (List (List α))} {a b : ℕ}
     (h : IsOffsetWalk K Ps a b) : a + b < Ps.flatten.length := by
   obtain ⟨hne, -, -, ha, hb, h1⟩ := h
@@ -813,12 +822,7 @@ private theorem IsOffsetWalk.lt_length {Ps : List (List (List α))} {a b : ℕ}
   · subst hPs'
     have := h1 rfl P rfl
     simpa using this
-  · obtain ⟨y, ys, rfl⟩ := List.exists_cons_of_ne_nil hPs'
-    have hl := hb ((y :: ys).getLast (List.cons_ne_nil _ _)) (by
-      rw [List.getLast?_cons_cons, List.getLast?_eq_some_getLast (List.cons_ne_nil y ys)]
-      exact rfl)
-    have h2 := (List.sublist_flatten_of_mem (List.getLast_mem (List.cons_ne_nil y ys))).length_le
-    rw [List.flatten_cons, List.length_append]
+  · have := length_add_lt_length_flatten hPs' hb
     omega
 
 private theorem flatten_isChain {Ps : List (List (List α))}
@@ -969,16 +973,6 @@ theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List �
       (List.Nodup.getElem_inj_iff (isUnitig_of_mem hPv).1.nodup).1 (hwa.trans hwc.symm)
     subst hac
     -- the tail of a walk with valid offsets is again one, or empty
-    have last_ge : ∀ (Rs : List (List (List α))) (e : ℕ), IsOffsetWalk K (P :: Rs) a e →
-        Rs ≠ [] → P.length + e < (P :: Rs).flatten.length := by
-      intro Rs e hR hne
-      have hl := hR.2.2.2.2.1 (Rs.getLast hne) (by
-        obtain ⟨y, ys, rfl⟩ := List.exists_cons_of_ne_nil hne
-        rw [List.getLast?_cons_cons, List.getLast?_eq_some_getLast (List.cons_ne_nil y ys)]
-        exact rfl)
-      have h2 := (List.sublist_flatten_of_mem (List.getLast_mem hne)).length_le
-      rw [List.flatten_cons, List.length_append]
-      omega
     by_cases hTne : T = []
     · subst hTne
       have l1 := congrArg List.length hT1
@@ -986,11 +980,11 @@ theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List �
       rw [length_reading, List.length_nil] at l1 l2
       have hPs' : Ps' = [] := by
         by_contra hne
-        have := last_ge Ps' b hX hne
+        have := length_add_lt_length_flatten hne hX.2.2.2.2.1
         omega
       have hQs' : Qs' = [] := by
         by_contra hne
-        have := last_ge Qs' d hY hne
+        have := length_add_lt_length_flatten hne hY.2.2.2.2.1
         omega
       subst hPs' hQs'
       exact ⟨rfl, rfl, by omega⟩
