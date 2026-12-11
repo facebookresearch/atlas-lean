@@ -49,7 +49,7 @@ open scoped Classical in
 /-- On rounds sharing forecast `v`, any remapped action gains at most twice the calibration error
 at `v`: the gain splits into a best-response gap, which is nonpositive, and a miscalibration term
 bounded by the utility range. -/
-private theorem fiber_gain_le_two_mul_abs_calibrationError {A : Type*} [Nonempty A] {T : ℕ}
+private theorem fiber_gain_le_two_mul_abs_calibrationError {A : Type*} {T : ℕ}
     (y : Fin T → Bool) (p : Fin T → ℝ)
     (u : A → Bool → ℝ) (best : ℝ → A)
     (hu : ∀ a b, u a b ∈ Set.Icc 0 1)
@@ -248,7 +248,8 @@ open scoped Classical in
 has total swap regret at most twice the unnormalized ℓ₁ calibration error. The sum runs over
 distinct observed forecast values; its two counts are the number of positive outcomes and the
 number of rounds at that value. Deterministic play is represented by `Pi.single`, and utilities
-are converted to losses by `1 - u`.
+are converted to losses by `1 - u`. The hypothesis `hp` that the forecasts lie in `[0, 1]` is
+the source's; the proof does not use it.
 
 Source: R. Kleinberg, R. Paes Leme, J. Schneider, and Y. Teng, *U-Calibration: Forecasting for an
 Unknown Agent*, COLT (2023), arXiv:2307.00168, Theorem 12. Rescaling its utilities from `[-1, 1]`
@@ -266,8 +267,6 @@ public theorem swapRegret_bestResponse_le_two_mul_calibrationError
       2 * ∑ v ∈ Finset.univ.image p,
         |((Finset.univ.filter fun t => p t = v ∧ y t = true).card : ℝ) -
           v * ((Finset.univ.filter fun t => p t = v).card : ℝ)| := by
-  -- The estimate uses only `hu` and `hbest`; keep `hp` for the pinned interface.
-  have := hp
   have hEL : expectedLoss (fun t => Pi.single (best (p t)) 1) (fun t a => 1 - u a (y t))
       = ∑ t, (1 - u (best (p t)) (y t)) := by
     unfold expectedLoss
