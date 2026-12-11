@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Union
 public import Mathlib.Logic.Relation
+public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.SplitIfs
 import Mathlib.Tactic.Tauto
 
@@ -36,26 +37,27 @@ namespace Phylogenetics.InducedSubnetwork
 
 /-- A root-to-leaf path in topological coordinates has a positive terminal taxon `tip` and
 an ordered set of internal vertices, all strictly between the root `0` and `tip`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 @[ext] structure Route where
-  /-- The leaf at the end of the path. -/
+  /-- The leaf at the end of the path.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   tip : ℕ
-  /-- Internal vertices, in increasing topological order. -/
+  /-- Internal vertices, in increasing topological order.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   inside : Finset ℕ
-  /-- The root is not a leaf. -/
+  /-- The root is not a leaf.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   positive : 0 < tip
-  /-- Internal vertices lie strictly between the endpoints. -/
+  /-- Internal vertices lie strictly between the endpoints.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   bounds : ∀ v ∈ inside, 0 < v ∧ v < tip
   deriving DecidableEq
 
 /-- The vertices of a path include both its root and its terminal taxon.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 def Route.vertices (p : Route) : Finset ℕ := insert 0 (insert p.tip p.inside)
 
 /-- On a path `p`, `a → b` is an arc exactly when `a < b` are consecutive vertices of `p`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 def Route.Arc (p : Route) (a b : ℕ) : Prop :=
   a ∈ p.vertices ∧ b ∈ p.vertices ∧ a < b ∧ ∀ t ∈ p.vertices, a < t → t < b → False
@@ -356,7 +358,6 @@ private theorem nf_unique {F G : Family} (h : Steps F G) (hg : Normal G) : nf F 
   exact (stopped h₁ (nf_spec F).2).trans (stopped h₂ hg).symm
 
 /-- Selecting a taxon set `Y` keeps exactly the root-to-leaf paths ending in `Y`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 def select (F : Finset Route) (Y : Finset ℕ) : Finset Route := F.filter (fun p => p.tip ∈ Y)
 
@@ -400,7 +401,6 @@ root-to-leaf paths `F`, and a nonempty subset `Y` of its taxa, keep the paths en
 reroot at their lowest common **non-leaf** vertex, and suppress vertices with one incoming
 and one outgoing arc, coalescing parallel arcs. The root has coordinate `0` also after
 rerooting. The empty selection is totalized to the empty path family.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
 Trees and Networks, doi:10.1093/sysbio/syu076. -/
 @[no_expose] noncomputable def restrict (F : Finset Route) (Y : Finset ℕ) : Finset Route :=
@@ -409,7 +409,6 @@ Trees and Networks, doi:10.1093/sysbio/syu076. -/
 /-- **Transitivity of restriction.** For a finite family of ordered root-to-leaf paths `F`
 and taxon sets `Z ⊆ Y`, restricting first to `Y` and then to `Z` gives the same paths as
 restricting directly to `Z`, with the same root coordinate and unchanged taxon labels.
-
 Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem restrict_restrict (F : Finset Route) {Y Z : Finset ℕ} (hZY : Z ⊆ Y) :
     restrict (restrict F Y) Z = restrict F Z := by
@@ -421,7 +420,6 @@ theorem restrict_restrict (F : Finset Route) {Y Z : Finset ℕ} (hZY : Z ⊆ Y) 
   exact (nf_unique (h.trans (nf_spec _).1) (nf_spec _).2).symm
 
 /-- The taxon set of a finite path family consists of its terminal vertices.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 def taxa (F : Finset Route) : Finset ℕ := F.image Route.tip
 
@@ -440,7 +438,6 @@ private theorem taxa_select (F : Family) (Y : Finset ℕ) : taxa (select F Y) = 
 
 /-- The taxa surviving restriction of any finite path family `F` to `Y` are exactly the
 original taxa lying in `Y`, including when the selection is empty.
-
 Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem taxa_restrict (F : Finset Route) (Y : Finset ℕ) : taxa (restrict F Y) = taxa F ∩ Y :=
   (taxa_steps (nf_spec (select F Y)).1).trans (taxa_select F Y)
@@ -456,7 +453,6 @@ private theorem stable_mem {F : Family} {v : ℕ} :
 network represented by `F` is the last **non-leaf** vertex common to every selected path.
 In topological coordinates this is the largest such coordinate, counting the root `0`.
 A selected leaf is never a candidate, even for a singleton. Empty selections return `0`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
 Trees and Networks. -/
 @[no_expose] noncomputable def lowestStableAncestor (F : Finset Route) (Y : Finset ℕ) : ℕ :=
@@ -465,7 +461,6 @@ Trees and Networks. -/
 /-- For a finite nonempty family of selected paths, a vertex is the lowest stable ancestor
 if and only if it is the root or internal to every path, and every common internal vertex
 lies at or above it in topological order.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem lowestStableAncestor_eq_iff (F : Finset Route) (Y : Finset ℕ) (v : ℕ)
     (hne : (select F Y).Nonempty) : lowestStableAncestor F Y = v ↔
@@ -486,7 +481,6 @@ theorem lowestStableAncestor_eq_iff (F : Finset Route) (Y : Finset ℕ) (v : ℕ
 /-- A finite network is **recoverable** when its root is the lowest stable ancestor of its
 whole taxon set: no internal (non-root, non-leaf) vertex lies on all its root-to-leaf paths.
 The empty family satisfies this convention vacuously.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 def Recoverable (F : Finset Route) : Prop :=
   ∀ p ∈ F, ∀ v ∈ p.inside, ¬ ∀ q ∈ F, v ∈ q.inside
@@ -496,7 +490,6 @@ private theorem normal_recoverable {F : Family} (h : Normal F) : Recoverable F :
 
 /-- The restriction of any finite path family to any taxon set is recoverable, even for a
 single selected taxon; the terminal vertex itself does not count as a stable ancestor.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem recoverable_restrict (F : Finset Route) (Y : Finset ℕ) : Recoverable (restrict F Y) :=
   normal_recoverable (nf_spec _).2
@@ -504,18 +497,34 @@ theorem recoverable_restrict (F : Finset Route) (Y : Finset ℕ) : Recoverable (
 private theorem select_taxa (F : Family) : select F (taxa F) = F :=
   Finset.filter_eq_self.mpr fun _ hp => Finset.mem_image_of_mem _ hp
 
+/-- A finite path family is recoverable if and only if the lowest stable ancestor of its
+full set of terminal taxa is the root, including the empty-family convention.
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem recoverable_iff_lsa_eq_root (F : Finset Route) :
+    Recoverable F ↔ lowestStableAncestor F (taxa F) = 0 := by
+  apply Iff.trans _ (Finset.max'_eq_iff (stableSet (select F (taxa F))) _ 0).symm
+  rw [select_taxa]
+  constructor
+  · refine fun h => ⟨stable_mem.mpr (Or.inl rfl), fun w hw => ?_⟩
+    rcases stable_mem.mp hw with rfl | ⟨⟨p, hp, hw⟩, hc⟩
+    · exact le_rfl
+    · exact (h p hp w hw hc).elim
+  · intro ⟨_, hm⟩ p hp w hw hc
+    exact (p.bounds w hw).1.not_ge (hm w (stable_mem.mpr (Or.inr ⟨⟨p, hp, hw⟩, hc⟩)))
+
 /-- A finite path family describes a rooted DAG if its taxa never occur internally and it is
 closed under joining the prefix of one path to the suffix of any other path at a shared
 internal vertex. Arcs join consecutive coordinates on the paths; the root and endpoints
 are already part of every `Route`. The splice condition prevents a family from omitting a
 path created by recombining arcs at a reticulation.
-
 Sources: path representation of directed acyclic graphs, derived here from Huber, van Iersel,
 Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 structure PathClosed (F : Finset Route) : Prop where
-  /-- A taxon labels only terminal vertices. -/
+  /-- A taxon labels only terminal vertices.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   terminal : ∀ p ∈ F, ∀ q ∈ F, p.tip ∉ q.inside
-  /-- All recombinations of a prefix and a suffix at a shared internal vertex are present. -/
+  /-- All recombinations of a prefix and a suffix at a shared internal vertex are present.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   splice : ∀ p ∈ F, ∀ q ∈ F, ∀ v ∈ p.inside, v ∈ q.inside →
     ∃ r ∈ F, r.tip = q.tip ∧ ∀ t, t ∈ r.inside ↔
       (t ∈ p.inside ∧ t ≤ v) ∨ (t ∈ q.inside ∧ v < t)
@@ -555,17 +564,20 @@ has a unique parent and a unique child, and the root has no unique internal chil
 condition allows the two-vertex network consisting of the root and its one leaf. Leaves
 may have more than one parent. Acyclicity follows from increasing coordinates, and each
 vertex belongs to a root-to-leaf path by construction.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
 Trees and Networks. -/
 structure NetworkOn (F : Finset Route) (X : Finset ℕ) : Prop extends PathClosed F where
-  /-- At least one taxon occurs. -/
+  /-- At least one taxon occurs.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   nonempty : X.Nonempty
-  /-- Exactly the terminal labels form the given taxon set. -/
+  /-- Exactly the terminal labels form the given taxon set.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   labels : taxa F = X
-  /-- An occurring internal vertex cannot have just one predecessor and one successor. -/
+  /-- An occurring internal vertex cannot have just one predecessor and one successor.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   branching : ∀ p ∈ F, ∀ v ∈ p.inside, ¬ ∃ a b, ∀ q ∈ F, v ∈ q.inside → q.Arc a v ∧ q.Arc v b
-  /-- A sole child of the root cannot be an internal vertex. -/
+  /-- A sole child of the root cannot be an internal vertex.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   root : ¬ ∃ v, (∃ p ∈ F, v ∈ p.inside) ∧ ∀ q ∈ F, q.Arc 0 v
 
 private theorem reduced_of_normal {F : Family} (h : Normal F) (hc : PathClosed F)
@@ -584,7 +596,6 @@ private theorem reduced_of_normal {F : Family} (h : Normal F) (hc : PathClosed F
 
 /-- If `F` represents a finite phylogenetic network on `X` and `Y` is a nonempty subset of
 `X`, its restriction represents a phylogenetic network on exactly `Y`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem NetworkOn.of_restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
     (hY : Y.Nonempty) (hYX : Y ⊆ X) : NetworkOn (restrict F Y) Y := by
@@ -594,7 +605,6 @@ theorem NetworkOn.of_restrict {F : Finset Route} {X Y : Finset ℕ} (h : Network
 
 /-- For a finite phylogenetic network `F` on `X`, restricting to all of `X` gives back `F`
 if and only if `F` is recoverable. Equality uses topological coordinates with root `0`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem NetworkOn.restrict_self_iff {F : Finset Route} {X : Finset ℕ} (h : NetworkOn F X) :
     restrict F X = F ↔ Recoverable F := by
@@ -612,13 +622,11 @@ theorem NetworkOn.restrict_self_iff {F : Finset Route} {X : Finset ℕ} (h : Net
 
 /-- A **trinet** is a finite phylogenetic network whose set of terminal taxa has cardinality
 three. The root is not one of those taxa.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions and Introduction. -/
 def IsTrinet (F : Finset Route) : Prop := NetworkOn F (taxa F) ∧ (taxa F).card = 3
 
 /-- Restricting a phylogenetic network on `X` to any three-element subset `Y ⊆ X` produces
 a trinet on those taxa, including when `Y = X`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Introduction and Mathematical Definitions. -/
 theorem NetworkOn.isTrinet_restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
     (hYX : Y ⊆ X) (h3 : Y.card = 3) : IsTrinet (restrict F Y) := by
@@ -631,7 +639,6 @@ theorem NetworkOn.isTrinet_restrict {F : Finset Route} {X Y : Finset ℕ} (h : N
 prefixes through the lowest stable ancestor, and give that ancestor the new root coordinate
 `0`. The terminal taxon remains even for a singleton selection. This is the first stage of
 restriction, before suppressing vertices or identifying parallel arcs.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 @[no_expose] noncomputable def belowLSA (F : Finset Route) (Y : Finset ℕ) : Finset Route :=
   cut (select F Y) (lowestStableAncestor F Y)
@@ -639,7 +646,6 @@ Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 /-- For a finite path family `F`, `q` is a retained path below the lowest stable ancestor of
 `Y` exactly when its terminal taxon is that of an original selected path and its internal
 vertices are precisely that path's vertices strictly below the ancestor.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 theorem mem_belowLSA {F : Finset Route} {Y : Finset ℕ} {q : Route} : q ∈ belowLSA F Y ↔
     ∃ p ∈ F, p.tip ∈ Y ∧ q.tip = p.tip ∧
@@ -659,7 +665,6 @@ theorem mem_belowLSA {F : Finset Route} {Y : Finset ℕ} {q : Route} : q ∈ bel
 `v` that is not a taxon and has the same predecessor `a` and successor `b` on every path
 through it. Erasing `v` joins `a` to `b`; taking a set of the resulting routes identifies
 coincident paths and hence parallel arcs. The root and terminal taxa never disappear.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 def Suppresses (F G : Finset Route) : Prop :=
   ∃ v, (∃ p ∈ F, v ∈ p.inside) ∧ (∀ p ∈ F, v ≠ p.tip) ∧
@@ -724,7 +729,6 @@ private theorem suppressions_of_steps {F G : Family} (h : Steps F G) (hr : Recov
 /-- **Two-stage specification and order independence.** For any finite path family and taxon
 selection, restriction is the unique terminal result of repeated single-vertex suppressions
 after deleting everything outside the selected paths below their lowest stable ancestor.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions; uniqueness
 of the result is derived here. -/
 theorem restrict_eq_iff {F G : Finset Route} {Y : Finset ℕ} : restrict F Y = G ↔
@@ -751,15 +755,17 @@ theorem restrict_eq_iff {F G : Finset Route} {Y : Finset ℕ} : restrict F Y = G
 /-- A vertex bijection `e` matches two root-to-leaf paths when it sends the tip and interior
 of the first onto those of the second and preserves the order **on this path**. No ordering
 of vertices on different branches is part of a network isomorphism.
-
 Sources: path formulation of digraph isomorphism in Huber, van Iersel, Moulton and Wu
 (2015), Mathematical Definitions. -/
 structure Route.Matches (e : ℕ ≃ ℕ) (p q : Route) : Prop where
-  /-- The terminal coordinate is carried to the terminal coordinate. -/
+  /-- The terminal coordinate is carried to the terminal coordinate.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   tip : q.tip = e p.tip
-  /-- Precisely corresponding vertices occur internally. -/
+  /-- Precisely corresponding vertices occur internally.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   inside : ∀ v, e v ∈ q.inside ↔ v ∈ p.inside
-  /-- The orientation of the path is preserved. -/
+  /-- The orientation of the path is preserved.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   order : ∀ a ∈ p.vertices, ∀ b ∈ p.vertices, e a < e b ↔ a < b
 
 private theorem matches_vertices {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) (h0 : e 0 = 0)
@@ -794,18 +800,22 @@ private theorem matches_keep {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q)
 /-- A **leaf-fixing isomorphism** of path presentations is a bijection of coordinates fixing
 the root and each terminal taxon, carrying the full families of ordered root-to-leaf paths
 onto one another in both directions. Coordinates not used by the networks are immaterial.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 structure LeafIsomorphism (F G : Finset Route) where
-  /-- The bijection of vertex coordinates. -/
+  /-- The bijection of vertex coordinates.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   vertex : ℕ ≃ ℕ
-  /-- Roots correspond. -/
+  /-- Roots correspond.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   root : vertex 0 = 0
-  /-- Each source taxon retains its label. -/
+  /-- Each source taxon retains its label.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   leaves : ∀ v ∈ taxa F, vertex v = v
-  /-- Every source path has an image. -/
+  /-- Every source path has an image.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   forth : ∀ p ∈ F, ∃ q ∈ G, p.Matches vertex q
-  /-- No target path is missing from the image. -/
+  /-- No target path is missing from the image.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   back : ∀ q ∈ G, ∃ p ∈ F, p.Matches vertex q
 
 private structure Tracks (e : ℕ ≃ ℕ) (F G : Family) : Prop where
@@ -872,7 +882,6 @@ private theorem Tracks.steps {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F
 `F` and `G` and any taxon set `Y`, the same vertex bijection, with the new roots represented
 by `0`, matches the two restricted families. It need not respect an ordering of incomparable
 vertices. The empty selection is allowed by the totalization of restriction.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lemma 1;
 the restriction-wise form is derived here. -/
 @[no_expose] noncomputable def LeafIsomorphism.restrictTo {F G : Finset Route}
@@ -901,7 +910,6 @@ the restriction-wise form is derived here. -/
 
 /-- Two finite networks are **network-equivalent** on `X` when their restrictions to every
 nonempty proper subset of `X` are isomorphic by a map fixing every leaf.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 def NetworkEquivalent (F G : Finset Route) (X : Finset ℕ) : Prop :=
   ∀ Y, Y.Nonempty → Y ⊂ X → Nonempty (LeafIsomorphism (restrict F Y) (restrict G Y))
@@ -909,7 +917,6 @@ def NetworkEquivalent (F G : Finset Route) (X : Finset ℕ) : Prop :=
 /-- Leaf-fixing isomorphic finite networks are network-equivalent on their taxon set. In
 particular this applies to the recoverable networks of Lemma 1; recoverability is not needed
 for the path transport.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lemma 1. -/
 theorem LeafIsomorphism.networkEquivalent {F G : Finset Route} (i : LeafIsomorphism F G) :
     NetworkEquivalent F G (taxa F) := fun Y _ _ => ⟨i.restrictTo Y⟩
@@ -917,14 +924,12 @@ theorem LeafIsomorphism.networkEquivalent {F G : Finset Route} (i : LeafIsomorph
 /-- The directed graph of a finite path presentation has as vertices exactly the coordinates
 occurring on a path (including root and tips), and as arcs the consecutive pairs on paths.
 Adjacency is a relation, so repeated occurrences of an arc give a single arc.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 def digraph (F : Finset Route) : Digraph ↥(F.biUnion Route.vertices) where
   Adj u v := ∃ p ∈ F, p.Arc u.val v.val
 
 /-- For every finite path presentation `F`, the resulting digraph is acyclic: each arc
 strictly increases the topological coordinate.
-
 Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Digraphs. -/
 theorem digraph_isAcyclic (F : Finset Route) : (digraph F).IsAcyclic := by
   have inc {u v} (h : Relation.TransGen (digraph F).Adj u v) : u.val < v.val := by
@@ -935,13 +940,11 @@ theorem digraph_isAcyclic (F : Finset Route) : (digraph F).IsAcyclic := by
 
 /-- A vertex of a finite path presentation is a **reticulation** if two distinct parents
 have arcs into it. This does not exclude leaves.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 def IsReticulation (F : Finset Route) (v : ↥(F.biUnion Route.vertices)) : Prop :=
   ∃ a b, a ≠ b ∧ (digraph F).Adj a v ∧ (digraph F).Adj b v
 
 /-- A **phylogenetic tree** on `X` is a phylogenetic network on `X` with no reticulations.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 def IsPhylogeneticTree (F : Finset Route) (X : Finset ℕ) : Prop :=
   NetworkOn F X ∧ ∀ v, ¬ IsReticulation F v
@@ -949,7 +952,6 @@ def IsPhylogeneticTree (F : Finset Route) (X : Finset ℕ) : Prop :=
 /-- A phylogenetic network on `X` is **binary** if its root has outdegree two and at each
 interior vertex the sum of indegree and outdegree is three. No degree condition is imposed
 on leaves by this binary convention.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
 def IsBinary (F : Finset Route) (X : Finset ℕ) : Prop :=
   NetworkOn F X ∧ ∀ v : ↥(F.biUnion Route.vertices),
@@ -960,19 +962,20 @@ def IsBinary (F : Finset Route) (X : Finset ℕ) : Prop :=
 /-- A phylogenetic network on an arbitrary taxon type `X` consists of a finite network in
 topological coordinates and a bijection from `X` to its terminal coordinates. In particular
 taxa need not be natural numbers or carry an order.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 structure LabelledNetwork (X : Type*) where
-  /-- All root-to-leaf paths in topological coordinates. -/
+  /-- All root-to-leaf paths in topological coordinates.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   paths : Finset Route
-  /-- The path presentation satisfies the phylogenetic network conditions. -/
+  /-- The path presentation satisfies the phylogenetic network conditions.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   network : NetworkOn paths (taxa paths)
-  /-- Each taxon names exactly one leaf and every leaf has a name. -/
+  /-- Each taxon names exactly one leaf and every leaf has a name.
+Sources: Huber et al. (2015), Mathematical Definitions (path coordinates as above). -/
   label : X ≃ ↥(taxa paths)
 
 /-- On arbitrary taxon names, an induced subnetwork on a nonempty selection `Y` is the
 restriction to the corresponding terminal coordinates, with the inherited labels on `Y`.
-
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
 noncomputable def LabelledNetwork.induce {X : Type*} (N : LabelledNetwork X) (Y : Finset X)
     (hne : Y.Nonempty) : LabelledNetwork ↥Y := by
@@ -981,11 +984,15 @@ noncomputable def LabelledNetwork.induce {X : Type*} (N : LabelledNetwork X) (Y 
   have hS : S ⊆ taxa N.paths := by
     intro t ht; obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp ht; exact (N.label x).property
   have hn := N.network.of_restrict (hne.image f) hS
-  refine ⟨restrict N.paths S, hn.labels.symm ▸ hn, Equiv.ofBijective
-    (fun x => ⟨f x.val, hn.labels.symm ▸ Finset.mem_image_of_mem f x.property⟩) ⟨?_, ?_⟩⟩
-  · intro x y h; exact Subtype.ext (N.label.injective (Subtype.ext (congrArg Subtype.val h)))
+  let g (x : ↥Y) : ↥(taxa (restrict N.paths S)) :=
+    ⟨f x.val, by rw [hn.labels]; exact Finset.mem_image_of_mem f x.property⟩
+  refine ⟨restrict N.paths S, hn.labels.symm ▸ hn, Equiv.ofBijective g ⟨?_, ?_⟩⟩
+  · intro x y h
+    have he : f x.val = f y.val := congrArg (fun z : ↥(taxa (restrict N.paths S)) => z.val) h
+    exact Subtype.ext (N.label.injective (Subtype.ext he))
   · intro t
-    obtain ⟨x, hx, heq⟩ := Finset.mem_image.mp (hn.labels ▸ t.property)
+    have ht : t.val ∈ S := (congrArg (fun A : Finset ℕ => t.val ∈ A) hn.labels).mp t.property
+    obtain ⟨x, hx, heq⟩ := Finset.mem_image.mp ht
     exact ⟨⟨x, hx⟩, Subtype.ext heq⟩
 
 end Phylogenetics.InducedSubnetwork

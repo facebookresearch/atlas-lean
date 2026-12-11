@@ -72,7 +72,8 @@ private theorem singleton_lsa : lowestStableAncestor sample {4} = 1 := by
 private theorem selected_paths : belowLSA sample {4} = {viaTwo, oneEdge} := by
   ext q
   rw [mem_belowLSA, singleton_lsa]
-  simp only [sample, Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or, exists_eq_left]
+  simp only [sample, Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or,
+    exists_eq_left]
   simp [viaMiddle, shortcut, toFive, toSix, viaTwo, oneEdge, Route.ext_iff]
 
 -- The longest path reduces to the direct arc already present. The result has one arc,
