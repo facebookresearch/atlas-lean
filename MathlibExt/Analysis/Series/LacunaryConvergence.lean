@@ -28,8 +28,9 @@ and $u_k>0$, all indexed by $k\ge 0$. There exist strictly increasing positive i
 $n_k$ with $2n_k\le n_{k+1}$ and $|c_k|r_k^{n_k}\le u_k$ for each $k$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.14, p. 111, asks for strictly increasing exponents giving absolute convergence at a
-fixed radius below one. The variable radii, prescribed bounds and doubling gaps are derived here. -/
+Exercise 2.6.14 (posed as an exercise), p. 111, asks for strictly increasing exponents giving
+absolute convergence at a fixed radius below one. The variable radii, prescribed bounds and
+doubling gaps are derived here. -/
 theorem exists_doubling_exponents_le (c r u : ℕ → ℝ) (hr : ∀ k, r k ∈ Ico 0 1)
     (hu : ∀ k, 0 < u k) : ∃ n : ℕ → ℕ, 0 < n 0 ∧ StrictMono n ∧ (∀ k, 2 * n k ≤ n (k+1)) ∧
       ∀ k, |c k| * r k ^ n k ≤ u k := by
@@ -52,8 +53,9 @@ $0\le r<1$ the series $\sum_k c_k x^{n_k}$ is absolutely convergent at each $x\i
 its ordered partial sums converge uniformly there to its sum. Indices start at zero.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.14, p. 111, asks for absolute convergence on $[-r,r]$ for fixed $0<r<1$; the
-simultaneous choice of doubling exponents and uniform convergence are derived here. -/
+Exercise 2.6.14 (posed as an exercise), p. 111, asks for absolute convergence on $[-r,r]$ for
+fixed $0<r<1$; the simultaneous choice of doubling exponents and uniform convergence are derived
+here. -/
 theorem exists_doubling_exponents_uniformly_convergent (c : ℕ → ℝ) :
     ∃ n : ℕ → ℕ, 0 < n 0 ∧ StrictMono n ∧ (∀ k, 2 * n k ≤ n (k+1)) ∧
       ∀ r ∈ Ico (0 : ℝ) 1,
@@ -83,8 +85,9 @@ theorem exists_doubling_exponents_uniformly_convergent (c : ℕ → ℝ) :
 $c_k$ and a radius $0<r<1$, there is a strictly increasing sequence of positive integer exponents
 $n_k$ such that $\sum_{k\ge 0}c_k x^{n_k}$ converges absolutely for every $x\in[-r,r]$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.14, p. 111 (coefficient indices shifted to start at zero). -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.14, p. 111 (coefficient
+indices shifted to start at zero). -/
 theorem exists_strictMono_exponents_summable_abs_on_Icc (c : ℕ → ℝ) {r : ℝ} (hr : r ∈ Ioo 0 1) :
     ∃ n : ℕ → ℕ, 0 < n 0 ∧ StrictMono n ∧
       ∀ x ∈ Icc (-r) r, Summable (fun k => |c k * x ^ n k|) := by
@@ -97,8 +100,8 @@ for every $x\in[-1,1]$ if and only if $\sum_k |c_k|$ converges. Indices begin at
 $x^0=1$ also when $x=0$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.14, p. 111, uses a radius strictly less than one; this boundary criterion is
-derived here. -/
+Exercise 2.6.14 (posed as an exercise), p. 111, uses a radius strictly less than one; this
+boundary criterion is derived here. -/
 theorem summable_on_closed_unit_interval_iff (c : ℕ → ℝ) (n : ℕ → ℕ) :
     (∀ x ∈ Icc (-1 : ℝ) 1, Summable (fun k => |c k * x ^ n k|)) ↔
       Summable (fun k => |c k|) := by
