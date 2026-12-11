@@ -137,7 +137,10 @@ private theorem interior_of_between {p : Route} {v t : ℕ} (ht : t ∈ p.vertic
     (hv : v ∈ p.inside) (hpos : 0 < t) (hle : t ≤ v) : t ∈ p.inside := by
   have := p.bounds v hv
   simp only [Route.vertices, Finset.mem_insert] at ht
-  rcases ht with rfl | rfl | ht <;> omega
+  rcases ht with h | h | h
+  · omega
+  · omega
+  · exact h
 
 private theorem tips_project {F : Family} {v : ℕ} (h : ∀ p ∈ F, v ≠ p.tip) (s : ℕ → Bool) :
     ∀ q ∈ project F s, v ≠ q.tip := by
@@ -293,9 +296,9 @@ private theorem diamond {F A B : Family} (hA : Step F A) (hB : Step F B) :
       rw [show cut (omitVertex G u) c = omitVertex (cut G c) u from projects_commute ..]
       exact .single (.suppress (present_project.mpr ⟨pu, by simpa⟩) (unary_cut hu hc h))
   cases hA with
-  | @suppress _ u pu hu =>
+  | @suppress u pu hu =>
     cases hB with
-    | @suppress _ v pv hv =>
+    | @suppress v pv hv =>
       by_cases h : u = v
       · subst v; exact ⟨_, .refl, .refl⟩
       · refine ⟨omitVertex (omitVertex F u) v,
@@ -305,10 +308,10 @@ private theorem diamond {F A B : Family} (hA : Step F A) (hB : Step F B) :
           projects_commute ..]
         exact .single (.suppress (present_project.mpr ⟨pu, by simp [h]⟩) (unary_omit hu hv h))
     | reroot pc hc => exact cross pu hu pc hc
-  | @reroot _ u pu hu =>
+  | @reroot u pu hu =>
     cases hB with
     | suppress pv hv => obtain ⟨C, h₁, h₂⟩ := cross pv hv pu hu; exact ⟨C, h₂, h₁⟩
-    | @reroot _ v pv hv =>
+    | @reroot v pv hv =>
       have go {a b : ℕ} (h : a < b) (pb : Present F b) (hb : Common F b) :
           Relation.ReflGen Step (cut F a) (cut F b) := by
         rw [← cut_absorb F h.le]
@@ -362,7 +365,7 @@ private theorem select_project (F : Family) (Y : Finset ℕ) (s : ℕ → Bool) 
 private theorem select_step {F G : Family} (Y : Finset ℕ) (h : Step F G) :
     Steps (select F Y) (select G Y) := by
   cases h with
-  | @suppress _ v _ hu =>
+  | @suppress v _ hu =>
     change Steps _ (select (project F _) Y)
     rw [select_project]
     by_cases hp : Present (select F Y) v
@@ -371,8 +374,7 @@ private theorem select_step {F G : Family} (Y : Finset ℕ) (h : Step F G) :
         a, b, fun p h => hab p (Finset.mem_filter.mp h).1⟩)
     · rw [project_eq_self _ _ (fun p h v' hv' => by
         simp only [decide_eq_true_eq]; rintro rfl; exact hp ⟨p, h, hv'⟩)]
-      exact .refl
-  | @reroot _ c _ hc =>
+  | @reroot c _ hc =>
     change Steps _ (select (project F _) Y)
     rw [select_project]
     by_cases hs : (select F Y).Nonempty
@@ -395,7 +397,8 @@ rerooting. The empty selection is totalized to the empty path family.
 
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
 Trees and Networks, doi:10.1093/sysbio/syu076. -/
-noncomputable def restrict (F : Finset Route) (Y : Finset ℕ) : Finset Route := nf (select F Y)
+@[no_expose] noncomputable def restrict (F : Finset Route) (Y : Finset ℕ) : Finset Route :=
+  nf (select F Y)
 
 /-- **Transitivity of restriction.** For a finite family of ordered root-to-leaf paths `F`
 and taxon sets `Z ⊆ Y`, restricting first to `Y` and then to `Z` gives the same paths as
