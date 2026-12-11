@@ -122,7 +122,6 @@ theorem localOrder_poissonDensity {z : ℂ} (hz : ‖z‖ < 1) :
     (Domains.Biology.Neuroscience.OttAntonsenDensity.poissonDensity_moments
       ((starRingEnd ℂ) z) (by simpa using hz)).2.2
 
--- The real part of this polynomial extends (1 − cos θ)ⁿ cos(kθ) harmonically.
 /-- For natural `n` and integer `k`, the holomorphic polynomial extending the cosine mode of the
 pulse has base `z^|k|`; each step subtracts half the sum of the two adjacent modes. Its real
 part at `exp(iθ)` is `(1−cos θ)ⁿ cos(kθ)`.
@@ -150,8 +149,8 @@ private theorem mode_circle (n : ℕ) (k : ℤ) (θ : ℝ) :
       simp only [Int.natAbs_negSucc, Nat.cast_succ, Int.cast_negSucc]
       rw [show (-1 + -(m : ℝ)) * θ = -(((m : ℝ) + 1) * θ) by ring, Real.cos_neg]
   | succ n ih =>
-    simp only [pulseMode, sub_re, div_ofNat_re, add_re, ih, Int.cast_add, Int.cast_one, Int.cast_sub,
-      add_mul, sub_mul, one_mul, Real.cos_add, Real.cos_sub, pow_succ]
+    simp only [pulseMode, sub_re, div_ofNat_re, add_re, ih, Int.cast_add, Int.cast_one,
+      Int.cast_sub, add_mul, sub_mul, one_mul, Real.cos_add, Real.cos_sub, pow_succ]
     ring
 
 /-- For natural `n`, `Hₙ(z)` is the real polynomial obtained by extending the normalized pulse
@@ -235,13 +234,14 @@ def field (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η�
     I * κ / 2 * (1 + z x) ^ 2 * ringConvolution K (fun y ↦ meanPulse n (z y)) x
 
 /-- For periodic `K`, natural `n`, real `η₀, κ`, positive `γ`, the order field `z(t,x)` is a
-physical solution when each spatial profile is `2π`-periodic and disk-valued, and the time
-derivative at every `t,x` is the nonlocal right-hand side of Eq. (4).
+physical solution when each spatial profile is `2π`-periodic and disk-valued, each convolution
+integrand is integrable over one turn, and the time derivative at every `t,x` is the nonlocal right-hand side of Eq. (4).
 
 Sources: Laing and Omel'chenko (2023), Eqs. (4)–(5) and the closed-disk condition following them. -/
 def IsFieldSolution (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η₀ κ : ℝ)
     (γ : {r : ℝ // 0 < r}) (z : ℝ → ℝ → ℂ) : Prop :=
   ∀ t, Function.Periodic (z t) (2 * π) ∧ ∀ x, ‖z t x‖ ≤ 1 ∧
+    IntervalIntegrable (fun y ↦ K.val (x - y) * meanPulse n (z t y)) volume 0 (2 * π) ∧
     HasDerivAt (fun s ↦ z s x) (field K n η₀ κ γ (z t) x) t
 
 -- The holomorphic polynomial interpolating d(exp(iθ))/dt on the phase circle.
@@ -252,7 +252,8 @@ private theorem lifted_circle (η : ℂ) (θ : ℝ) : lifted η (exp (θ * I)) =
   let e := exp (θ * I)
   have he : (starRingEnd ℂ) e * e = 1 := by simp [conj_mul', e, norm_exp_ofReal_mul_I]
   have hc : e + (starRingEnd ℂ) e = 2 * (Real.cos θ : ℂ) := by
-    rw [Complex.add_conj, show e.re = Real.cos θ from exp_ofReal_mul_I_re θ, ofReal_mul, ofReal_ofNat]
+    rw [Complex.add_conj, show e.re = Real.cos θ from exp_ofReal_mul_I_re θ,
+      ofReal_mul, ofReal_ofNat]
   have h : e ^ 2 + 1 = 2 * (Real.cos θ : ℂ) * e := by
     rw [← hc, add_mul, he, pow_two]
   change I / 2 * (η * (1 + e) ^ 2 - (1 - e) ^ 2) =
@@ -422,7 +423,8 @@ private theorem cauchy_pv (b : ℝ) (a : ℝ≥0) (ha : 0 < a) :
   have hL (v : ℝ) : HasDerivAt L ((v - b) * cauchyPDFReal b a v) v := by
     have hd := ((((hasDerivAt_id' v).sub_const b).pow 2).add_const ((a : ℝ) ^ 2)).log (hD v).ne'
     convert hd.const_mul ((a : ℝ) / (2 * π)) using 1
-    simp only [cauchyPDFReal_def, D, pow_one]
+    simp only [cauchyPDFReal_def, Pi.pow_apply]
+    norm_num
     ring
   have hcont : Continuous (cauchyPDFReal b a) := by
     unfold cauchyPDFReal
@@ -431,20 +433,23 @@ private theorem cauchy_pv (b : ℝ) (a : ℝ≥0) (ha : 0 < a) :
       b * (∫ v in -R..R, cauchyPDFReal b a v) + (a : ℝ) / (2 * π) * Real.log (D R / D (-R)) := by
     have heq (v : ℝ) : v * cauchyPDFReal b a v =
         b * cauchyPDFReal b a v + (v - b) * cauchyPDFReal b a v := by ring
+    have hi₁ : IntervalIntegrable (fun v ↦ b * cauchyPDFReal b a v) volume (-R) R :=
+      (continuous_const.mul hcont).intervalIntegrable ..
+    have hi₂ : IntervalIntegrable (fun v ↦ (v - b) * cauchyPDFReal b a v) volume (-R) R :=
+      ((continuous_id.sub continuous_const).mul hcont).intervalIntegrable ..
     simp_rw [heq]
-    rw [intervalIntegral.integral_add ((continuous_const.mul hcont).intervalIntegrable ..)
-      (((continuous_id.sub continuous_const).mul hcont).intervalIntegrable ..),
+    rw [intervalIntegral.integral_add hi₁ hi₂,
       intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ ↦ hL v)
-        (((continuous_id.sub continuous_const).mul hcont).intervalIntegrable ..),
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ ↦ hL v) hi₂,
       Real.log_div (hD R).ne' (hD (-R)).ne']
     dsimp [L]
     ring
   have hmass := intervalIntegral_tendsto_integral (integrable_cauchyPDFReal (γ := a) b)
     (Filter.tendsto_neg_atTop_atBot : Filter.Tendsto (fun R : ℝ ↦ -R) _ _) Filter.tendsto_id
   rw [integral_cauchyPDFReal_eq_one b ha.ne'] at hmass
-  have ha0 := (Filter.tendsto_id : Filter.Tendsto (fun R : ℝ ↦ R) Filter.atTop Filter.atTop).const_div_atTop (a : ℝ)
-  have hb0 := (Filter.tendsto_id : Filter.Tendsto (fun R : ℝ ↦ R) Filter.atTop Filter.atTop).const_div_atTop b
+  have hid : Filter.Tendsto (fun R : ℝ ↦ R) Filter.atTop Filter.atTop := Filter.tendsto_id
+  have ha0 := hid.const_div_atTop (a : ℝ)
+  have hb0 := hid.const_div_atTop b
   have hrat : Filter.Tendsto (fun R : ℝ ↦ D R / D (-R)) Filter.atTop (nhds 1) := by
     have H := (((hb0.const_sub 1).pow 2).add (ha0.pow 2)).div
       (((hb0.const_sub (-1)).pow 2).add (ha0.pow 2)) (by norm_num)
@@ -459,7 +464,7 @@ private theorem cauchy_pv (b : ℝ) (a : ℝ≥0) (ha : 0 < a) :
 `∫₋ᴿᴿ v p(v) dv → Im W` as `R → ∞`, with `p` the transformed angular density. No ordinary
 expectation of a Cauchy random variable is asserted.
 
-Sources: Laing and Omel'chenko (2023), §1 after Eq. (5), mean voltage; principal value derived here. -/
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5), mean voltage; limit derived here. -/
 theorem mean_voltage {z : ℂ} (hz : ‖z‖ < 1) :
     Filter.Tendsto (fun R : ℝ ↦ ∫ v in -R..R, v * voltageDensity z v)
       Filter.atTop (nhds (rateVoltage z).im) := by
