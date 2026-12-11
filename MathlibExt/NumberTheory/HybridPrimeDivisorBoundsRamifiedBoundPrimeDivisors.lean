@@ -89,6 +89,34 @@ private theorem dvd_prod_prefix_of_not_dvd (m t d : ℕ) (p a : ℕ → ℕ)
     · have hteq : t = m + 1 := by omega
       simpa only [hteq] using hd
 
+private theorem prime_dvd_prefix_sub_one (m t : ℕ) (p a : ℕ → ℕ)
+    (hp : ∀ i ∈ Icc 1 m, (p i).Prime) (ht : t ≤ m) {x ρ : ℕ}
+    (hx : 1 < x) (hρ : ρ.Prime)
+    (hdiv : ρ ∣ x ^ (∏ i ∈ Icc 1 m, p i ^ a i) - 1)
+    (hc : ∀ s ∈ Ioc t m, ¬ Nat.ModEq (p s) ρ 1) :
+    ρ ∣ x ^ (∏ i ∈ Icc 1 t, p i ^ a i) - 1 := by
+  have : Fact ρ.Prime := ⟨hρ⟩
+  have hN : (∏ i ∈ Icc 1 m, p i ^ a i) ≠ 0 :=
+    prod_ne_zero_iff.mpr fun i hi => pow_ne_zero _ (hp i hi).ne_zero
+  have hpow : 1 < x ^ (∏ i ∈ Icc 1 m, p i ^ a i) := one_lt_pow₀ hx hN
+  have hz : (x : ZMod ρ) ^ (∏ i ∈ Icc 1 m, p i ^ a i) = 1 := by
+    simpa only [Nat.cast_pow, Nat.cast_one] using
+      (ZMod.natCast_eq_natCast_iff _ _ ρ).mpr
+        ((Nat.modEq_iff_dvd' hpow.le).mpr hdiv).symm
+  have hxz : (x : ZMod ρ) ≠ 0 := by
+    intro hzero
+    rw [hzero, zero_pow hN] at hz
+    exact zero_ne_one hz
+  have hd := orderOf_dvd_of_pow_eq_one hz
+  have hord := ZMod.orderOf_dvd_card_sub_one hxz
+  have hdt := dvd_prod_prefix_of_not_dvd m t (orderOf (x : ZMod ρ)) p a hp ht hd
+    (fun s hs hsd => hc s hs
+      ((Nat.modEq_iff_dvd' hρ.one_le).mpr (hsd.trans hord)).symm)
+  have hzt := orderOf_dvd_iff_pow_eq_one.mp hdt
+  apply (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by omega))).mp
+  exact ((ZMod.natCast_eq_natCast_iff _ _ ρ).mp
+    (by simpa only [Nat.cast_pow, Nat.cast_one] using hzt)).symm
+
 private theorem mem_of_nth_eq {P : ℕ → Prop} {b v : ℕ}
     (h : Nat.nth P b = v) (hv : v ≠ 0) : P v := by
   have hmem : Nat.nth P b ∈ insert (0 : ℕ) (Set.ofPred P) :=
@@ -178,26 +206,24 @@ private theorem prime_pow_succ_dvd_prefix_sub_one (m : ℕ) (p a : ℕ → ℕ)
   classical
   have hpα : (p α).Prime := hp α hα
   have hfact : Fact (p α).Prime := ⟨hpα⟩
-  have hn : (∏ i ∈ Finset.Icc 1 m, p i ^ a i) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr fun i hi => pow_ne_zero _ (hp i hi).ne_zero
-  have hpow : 1 < x ^ (∏ i ∈ Finset.Icc 1 m, p i ^ a i) := one_lt_pow₀ hx hn
-  have hz : (x : ZMod (p α)) ^ (∏ i ∈ Finset.Icc 1 m, p i ^ a i) = 1 := by
+  have hdivt := prime_dvd_prefix_sub_one m t p a hp htm hx hpα hdiv (fun s hs =>
+    hfresh s (Finset.mem_Ioc.mpr ⟨(hτα.trans_le hαt).trans (Finset.mem_Ioc.mp hs).1,
+      (Finset.mem_Ioc.mp hs).2⟩))
+  have hn : (∏ i ∈ Finset.Icc 1 t, p i ^ a i) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i hi => pow_ne_zero _
+      (hp i (Finset.Icc_subset_Icc_right htm hi)).ne_zero
+  have hz : (x : ZMod (p α)) ^ (∏ i ∈ Finset.Icc 1 t, p i ^ a i) = 1 := by
     simpa only [Nat.cast_pow, Nat.cast_one] using
       (ZMod.natCast_eq_natCast_iff _ _ (p α)).mpr
-        ((Nat.modEq_iff_dvd' hpow.le).mpr hdiv).symm
+        ((Nat.modEq_iff_dvd' (one_le_pow₀ (le_of_lt hx))).mpr hdivt).symm
   have hxz : (x : ZMod (p α)) ≠ 0 := by
     intro hzero
     rw [hzero, zero_pow hn] at hz
     exact zero_ne_one hz
-  have hdvd_n : orderOf (x : ZMod (p α)) ∣ ∏ i ∈ Finset.Icc 1 m, p i ^ a i :=
-    orderOf_dvd_of_pow_eq_one hz
   have hord : orderOf (x : ZMod (p α)) ∣ p α - 1 :=
     ZMod.orderOf_dvd_card_sub_one hxz
   have hdt : orderOf (x : ZMod (p α)) ∣ ∏ i ∈ Finset.Icc 1 t, p i ^ a i :=
-    dvd_prod_prefix_of_not_dvd m t _ p a hp htm hdvd_n (fun s hs hsd =>
-      hfresh s (Finset.mem_Ioc.mpr ⟨(hτα.trans_le hαt).trans (Finset.mem_Ioc.mp hs).1,
-        (Finset.mem_Ioc.mp hs).2⟩)
-        (((Nat.modEq_iff_dvd' hpα.one_le).mpr (hsd.trans hord)).symm))
+    orderOf_dvd_of_pow_eq_one hz
   have hαtmem : α ∈ Finset.Icc 1 t :=
     Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hα).1, hαt⟩
   have hpadvd : p α ^ a α ∣ ∏ s ∈ Finset.Icc 1 t, p s ^ a s :=
@@ -329,7 +355,6 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
               x ^ ∏ s ∈ Finset.Icc 1 t, p s ^ a s
     := by
   classical
-  -- The docstring explains why the source's positive-exponent hypothesis is retained.
   have _ := ha
   intro n r R τ hτm b hr
   have hn : n = ∏ i ∈ Finset.Icc 1 m, p i ^ a i := rfl
@@ -365,34 +390,6 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
     apply Nat.nth_mem
     intro hf
     exact hi.trans_le (card_le_card fun q hq => hf.mem_toFinset.mpr (hs q hq))
-  have hprime_prefix : ∀ (m t : ℕ) (p a : ℕ → ℕ),
-      (∀ i ∈ Icc 1 m, (p i).Prime) → t ≤ m → ∀ {x ρ : ℕ},
-      1 < x → ρ.Prime →
-      ρ ∣ x ^ (∏ i ∈ Icc 1 m, p i ^ a i) - 1 →
-      (∀ s ∈ Ioc t m, ¬ Nat.ModEq (p s) ρ 1) →
-      ρ ∣ x ^ (∏ i ∈ Icc 1 t, p i ^ a i) - 1 := by
-    intro m t p a hp ht x ρ hx hρ hdiv hc
-    have : Fact ρ.Prime := ⟨hρ⟩
-    have hN : (∏ i ∈ Icc 1 m, p i ^ a i) ≠ 0 :=
-      prod_ne_zero_iff.mpr fun i hi => pow_ne_zero _ (hp i hi).ne_zero
-    have hpow : 1 < x ^ (∏ i ∈ Icc 1 m, p i ^ a i) := one_lt_pow₀ hx hN
-    have hz : (x : ZMod ρ) ^ (∏ i ∈ Icc 1 m, p i ^ a i) = 1 := by
-      simpa only [Nat.cast_pow, Nat.cast_one] using
-        (ZMod.natCast_eq_natCast_iff _ _ ρ).mpr
-          ((Nat.modEq_iff_dvd' hpow.le).mpr hdiv).symm
-    have hxz : (x : ZMod ρ) ≠ 0 := by
-      intro hzero
-      rw [hzero, zero_pow hN] at hz
-      exact zero_ne_one hz
-    have hd := orderOf_dvd_of_pow_eq_one hz
-    have hord := ZMod.orderOf_dvd_card_sub_one hxz
-    have hdt := dvd_prod_prefix_of_not_dvd m t (orderOf (x : ZMod ρ)) p a hp ht hd
-      (fun s hs hsd => hc s hs
-        ((Nat.modEq_iff_dvd' hρ.one_le).mpr (hsd.trans hord)).symm)
-    have hzt := orderOf_dvd_iff_pow_eq_one.mp hdt
-    apply (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by omega))).mp
-    exact ((ZMod.natCast_eq_natCast_iff _ _ ρ).mp
-      (by simpa only [Nat.cast_pow, Nat.cast_one] using hzt)).symm
   have hlast_le : ∀ ρ, ((Icc 1 m).filter (fun s => Nat.ModEq (p s) ρ 1)).sup id ≤ m :=
     fun ρ => Finset.sup_le fun s hs => (mem_Icc.mp (mem_filter.mp hs).1).2
   have hlast_class : ∀ ρ, ((((Icc 1 m).filter (fun s => Nat.ModEq (p s) ρ 1)).sup id) = 0 ∨
@@ -433,7 +430,7 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
     refine Nat.mem_primeFactors.mpr ⟨hρp, ?_, ne_of_gt (Nat.sub_pos_of_lt hpowt)⟩
     have hdivS : ρ ∣ x ^ n - 1 := Nat.dvd_of_mem_primeFactors hρS
     have hdivm : ρ ∣ x ^ (∏ i ∈ Finset.Icc 1 m, p i ^ a i) - 1 := hdivS
-    apply hprime_prefix m t p a hp ht hx hρp hdivm
+    apply prime_dvd_prefix_sub_one m t p a hp ht hx hρp hdivm
     intro s hs
     exact (hlast_class ρ).2 s (Finset.mem_Ioc.mpr
       ⟨(Nat.le_of_lt_succ (Finset.mem_range.mp hρt)).trans_lt (Finset.mem_Ioc.mp hs).1,

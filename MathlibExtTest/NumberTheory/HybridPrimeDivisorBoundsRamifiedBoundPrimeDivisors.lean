@@ -21,7 +21,8 @@ import Mathlib.Order.Interval.Finset.Nat
 
 We instantiate `MetaMathlibExt.ramified_bound_prime_divisors` at `n = 3` (a single prime
 factor `p_1 = 3` with `a_1 = 1`), where `3` is the second prime outside the class `1 mod 3`, on a divisible
-instance (`x = 4`, where `3 ∣ 4 ^ 3 - 1`) and two non-divisible instances: `x = 2`, where
+instance (`x = 4`, where `3 ∣ 4 ^ 3 - 1`), deriving `K 0 = K 1 = 1` and the sharp
+bound `1 + 3 * (3 ^ 1 * 7) ≤ 4 ^ 3`, and two non-divisible instances: `x = 2`, where
 `2 ^ 3 - 1 = 7`, and `x = 11`, where `11 ^ 3 - 1 = 2 * 5 * 7 * 19`. The `x = 11` example
 derives `K 0 = 2`, `K 1 = 2` from the theorem's sum and bounds at `t = 0` and `t = 1`,
 resolves the skipped block to `2 * 5`, and derives `1 + (2 * 5) * (7 * 13) ≤ 1331`. A further
@@ -135,10 +136,8 @@ private theorem hnth_P1_1 : Nat.nth P1 1 = 13 := by
   rw [hcount] at hnth
   exact hnth
 
-example : ∃ K : ℕ → ℕ, K 0 + K 1 = (4 ^ 3 - 1).primeFactors.card ∧ 0 < K 0 ∧
-    1 + (if K 0 ≤ 1 then 3 * ∏ i ∈ Finset.range (K 0 - 1), Nat.nth P0 i
-      else ∏ i ∈ Finset.range (K 0), Nat.nth P0 i) *
-    (3 ^ 1 * ∏ i ∈ Finset.range (K 1), Nat.nth P1 i) ≤ 4 ^ 3 := by
+example : ∃ K : ℕ → ℕ, K 0 + K 1 = 2 ∧ K 0 = 1 ∧ K 1 = 1 ∧ K 0 ≤ 1 ∧
+    1 + 3 * (3 ^ 1 * 7) ≤ 4 ^ 3 := by
   have hmain := ramified_bound_prime_divisors 1 (fun _ => 3) (fun _ => 1)
     hp_test hmono_test ha_test (x := 4) (by decide) (α := 1) hα_test
   obtain ⟨K, hsum, _, hcase⟩ := hmain 0 (Nat.zero_le 1) 1 hr_test
@@ -147,17 +146,42 @@ example : ∃ K : ℕ → ℕ, K 0 + K 1 = (4 ^ 3 - 1).primeFactors.card ∧ 0 <
     decide
   rw [ite_eq_left hdiv4] at hcase
   obtain ⟨hk0, hbound⟩ := hcase
-  refine ⟨K, ?_, hk0, ?_⟩
-  · have h := hsum
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-    rw [hexp_test] at h
+  have hcard : (4 ^ 3 - 1).primeFactors.card = 2 := by
+    have hfactor : 4 ^ 3 - 1 = 3 * 3 * 7 := by decide
+    rw [hfactor, Nat.primeFactors_mul (by decide) (by decide),
+      Nat.primeFactors_mul (by decide) (by decide)]
+    simp only [Nat.Prime.primeFactors Nat.prime_three,
+      Nat.Prime.primeFactors (by decide : Nat.Prime 7)]
+    decide
+  have hsum2 : K 0 + K 1 = 2 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hsum
+    rw [hexp_test, hcard] at hsum
     omega
-  · have hb1 := hbound 1 le_rfl
-    rw [hexp_test] at hb1
-    simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
-      ite_true] at hb1
-    rw [ite_eq_right (by decide : ¬ (1 : ℕ) = 0)] at hb1
-    exact hb1
+  have hb0 := hbound 0 (Nat.zero_le 1)
+  have hb1 := hbound 1 le_rfl
+  have hexp0 : (∏ s ∈ Finset.Icc 1 0, (fun _ => 3) s ^ (fun _ => 1) s) = 1 := by
+    decide
+  rw [hexp0] at hb0
+  rw [hexp_test] at hb1
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
+    ite_true, pow_one] at hb0 hb1
+  rw [ite_eq_right (by decide : ¬ (1 : ℕ) = 0)] at hb1
+  have hnth_P0_1 : Nat.nth P0 1 = 3 := by
+    simpa only [eq_self_iff_true] using hr_test
+  have hK0 : K 0 = 1 := by
+    have hcases : K 0 = 1 ∨ K 0 = 2 := by omega
+    rcases hcases with hk | hk
+    · exact hk
+    · rw [hk, ite_eq_right (by decide : ¬ (2 : ℕ) ≤ 1)] at hb0
+      simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
+        hnth_P0_0, hnth_P0_1] at hb0
+      omega
+  have hK1 : K 1 = 1 := by omega
+  have hK0le : K 0 ≤ 1 := by omega
+  rw [ite_eq_left hK0le, hK0, hK1] at hb1
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
+    hnth_P1_0] at hb1
+  exact ⟨K, hsum2, hK0, hK1, hK0le, hb1⟩
 
 example : ∃ K : ℕ → ℕ, K 0 + K 1 = (2 ^ 3 - 1).primeFactors.card ∧
     0 < Nat.nth (fun ρ => ρ.Prime ∧
@@ -324,8 +348,7 @@ private theorem hr2_test : Nat.nth (fun ρ => ρ.Prime ∧
 example : ∃ K : ℕ → ℕ, K 0 + K 1 + K 2 = (2 ^ 18 - 1).primeFactors.card ∧ 0 < K 1 ∧
     (1 + ∏ i ∈ Finset.range (K 0), Nat.nth Q0 i ≤ 2) ∧
     1 + (∏ i ∈ Finset.range (K 0), Nat.nth Q0 i) *
-      (if K 1 ≤ 0 then 3 * ∏ i ∈ Finset.range (K 1 - 1), Nat.nth Q1 i
-        else ∏ i ∈ Finset.range (K 1), Nat.nth Q1 i) *
+      (∏ i ∈ Finset.range (K 1), Nat.nth Q1 i) *
       (3 ^ 2 * ∏ i ∈ Finset.range (K 2), Nat.nth Q2 i) ≤ 2 ^ 18 := by
   have hmain := ramified_bound_prime_divisors 2 p2 a2
     hp2_test hmono2_test ha2_test (x := 2) (by decide) (α := 2) hα2_test
@@ -355,7 +378,7 @@ example : ∃ K : ℕ → ℕ, K 0 + K 1 + K 2 = (2 ^ 18 - 1).primeFactors.card 
     rw [ite_eq_right (by decide : ¬ (2 : ℕ) = 1)] at hb2
     have hp2 : p2 2 = 3 := by decide
     have ha2 : a2 2 = 2 := by decide
-    rw [hp2, ha2] at hb2
+    rw [hp2, ha2, ite_eq_right (by omega : ¬ K 1 ≤ 0)] at hb2
     exact hb2
 
 end MathlibExtTest.NumberTheory.HybridPrimeDivisorBoundsRamifiedBoundPrimeDivisors
