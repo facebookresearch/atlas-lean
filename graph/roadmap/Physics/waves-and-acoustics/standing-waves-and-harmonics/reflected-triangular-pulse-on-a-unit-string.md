@@ -11,6 +11,10 @@ At position $0.1$ and time $0.6$ the two arguments are $-0.5$ and $0.7$. The ref
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Odd periodic extension of fixed-end string data](odd-periodic-extension-of-fixed-end-data.md)
 
+## Expansion
+
+Attach the use of the reflected d’Alembert profile for the continuous piecewise linear initial displacement and zero initial velocity in Lebl, §4.8.2, Example 4.8.1, p. 254, with the limitation at corners noted in §4.8.4, p. 256.
+
 ## Related topics
 
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md): the general reflected formula there gives a classical solution for smooth compatible data; the triangular profile here has corners.

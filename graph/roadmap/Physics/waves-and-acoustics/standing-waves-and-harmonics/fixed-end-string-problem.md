@@ -8,7 +8,7 @@ with stationary endpoints $u(0,t)=u(L,t)=0$ for $t>0$. In the interior the initi
 
 ## Depends on
 
-- [Partial derivative on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md): $x$ denotes position along the string and $t$ denotes time.
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): take the indicated derivatives with the other coordinate fixed, where those derivatives exist; the initial velocity is the time derivative from the right at $t=0$.
 
 ## Sources
 
