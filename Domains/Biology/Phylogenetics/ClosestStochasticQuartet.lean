@@ -385,6 +385,24 @@ theorem closest_stochastic_point (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k
   have := hbound z (tensor_simplex hz)
   nlinarith [dist_nonneg (x := p) (y := q), dist_nonneg (x := p) (y := z), sq_nonneg (dist q z)]
 
+/-- For four identity pendant transitions and any mass-one (possibly signed) K81 interior row,
+a probability tensor attains the distance to the given tree's stochastic region if and only
+if it is the tensor obtained by projecting the interior row. The competitor need not belong
+to any tree model.
+Sources:
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(a). -/
+theorem eq_projected_iff_attains (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k = 1)
+    (z : Tensor) (hz : (∀ i, 0 ≤ z i) ∧ ∑ i, z i = 1) :
+    z = interior t (projectedRow m hm).weights ↔
+      dist (interior t m) z = infDist (interior t m) (region t) := by
+  obtain ⟨_, he, hb⟩ := closest_stochastic_point t m hm
+  rw [he]
+  refine ⟨fun h => congrArg (dist (interior t m)) h, fun h => ?_⟩
+  have hsq := hb z hz
+  rw [h] at hsq
+  exact (dist_eq_zero.mp (show dist (interior t (projectedRow m hm).weights) z = 0 by
+    nlinarith [sq_nonneg (dist (interior t (projectedRow m hm).weights) z)])).symm
+
 /-- The K81 matrix of a row `m` is a permutation matrix when some nucleotide permutation `σ`
 has matrix entries `m (j-i) = 1` for `j = σ i` and zero otherwise.
 Sources:

@@ -70,7 +70,7 @@ theorem simplexThreshold_spec {ι : Type*} [Fintype ι] (x : ι → ℝ) (hx : �
     _ = 1 := hsum
   have hane : a.Nonempty := by
     by_contra hn
-    simp [not_nonempty_iff_eq_empty.mp hn] at ha
+    simp [Finset.not_nonempty_iff_eq_empty.mp hn] at ha
   apply le_antisymm
   · apply sup'_le
     intro s _
