@@ -1,6 +1,6 @@
 # Classification of 2-adic and l-adic Galois images of elliptic curves over Q
 
-Rouse and Zureick-Brown completely classified all possible $2$-adic Galois images $\rho_{E, 2^\infty}(G_{\mathbb{Q}}) \subseteq \mathrm{GL}_2(\mathbb{Z}_2)$ for non-CM elliptic curves over $\mathbb{Q}$ into exactly $1208$ conjugacy classes of open subgroups, and Rouse–Sutherland–Zureick-Brown (2022) addressed almost all of the remaining open subgroups of prime-power level; their Theorem 1.6 lists the cases left open.
+Rouse and Zureick-Brown classified all $2$-adic Galois images $\rho_{E, 2^\infty}(G_{\mathbb{Q}}) \subseteq \mathrm{GL}_2(\mathbb{Z}_2)$ of non-CM elliptic curves over $\mathbb{Q}$ into $1208$ conjugacy classes, and Rouse–Sutherland–Zureick-Brown (2022) addressed almost all remaining prime-power subgroups; their Theorem 1.6 lists the cases left open.
 
 **Theorem (Rouse–Zureick-Brown, 2015, Corollary 1.3 — Complete $2$-adic image classification).** Let $E$ be an elliptic curve without complex multiplication over $\mathbb{Q}$, and let $H = \rho_{E, 2^\infty}(G_{\mathbb{Q}}) \subseteq \mathrm{GL}_2(\mathbb{Z}_2)$ be the image of its $2$-adic Galois representation. Then:
 
