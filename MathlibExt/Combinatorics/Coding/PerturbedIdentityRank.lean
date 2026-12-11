@@ -106,9 +106,13 @@ rank of $B$, the rank of $P$ is at most the number of multisets of size $t$ on $
 and at least $m/(1+(m-1)(\varepsilon^t)^2)$. This is a finite estimate; no asymptotic choice
 of $t$ is part of the statement.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §8.4, Exercise 8.1(2)–(3), p. 169 (entrywise power step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §8.4, Exercise 8.1(2)–(3), pp. 168–169, asks for a half-rank
+estimate and then an asymptotic rank bound; the hint suggests entrywise powers and
+$\binom{r+t}{t}$. Here the upper bound counts multisets of size $t$ on $r$ symbols, and the
+lower bound retains the finite trace denominator at $\varepsilon^t$; the asymptotic conclusion
+is not asserted. -/
 theorem perturbedIdentity_power_rank (B : Matrix (Fin m) (Fin m) ℝ) (hm : 0 < m) (hs : B.IsSymm)
     (hdiag : ∀ i, B i i = 1) {ε : ℝ} (hε : 0 ≤ ε) (hoff : ∀ i j, i ≠ j → |B i j| ≤ ε)
     (t : ℕ) :
