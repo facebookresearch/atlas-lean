@@ -470,6 +470,102 @@ theorem exists_iso_hypercube_of_atMostOne (hk : Nat.card N.Reticulation ≤ 1) :
     rw [Subsingleton.elim x y]
     simp
 
+/-- For any switching of a finite rooted binary network, the cluster at the leaf labelled `x`
+is the singleton `{x}`: a retained path starting at a leaf has length zero.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (leaf clusters). -/
+theorem switchedCluster_leaf (s : N.Switching) (x : X) :
+    N.switchedCluster s (N.leaf x) = {x} := by
+  ext y
+  constructor
+  · intro h
+    rcases Relation.ReflTransGen.cases_head h with he | ⟨_, ⟨e, he, _⟩, _⟩
+    · exact (N.leaf_injective he).symm
+    · exact (N.src_ne_leaf x e he).elim
+  · rintro rfl
+    exact .refl
+
+private theorem split_cluster (s : N.Switching) (u : V) {x y : X} (hxy : x ≠ y) :
+    x ∈ N.switchedCluster s u → y ∈ N.switchedCluster s u →
+    ∃ A ∈ N.displayedClusters s, ∃ B ∈ N.displayedClusters s,
+      Disjoint A B ∧ A ∪ B = N.switchedCluster s u := by
+  induction u using N.wellFounded_flip_adj.induction with
+  | h u ih =>
+    intro hx hy
+    by_cases hun : ∃ a, (N.switchedDigraph s).Adj u a ∧
+        N.switchedCluster s u = N.switchedCluster s a
+    · obtain ⟨a, ha, he⟩ := hun
+      rw [he] at hx hy ⊢
+      exact ih a (N.switched_le s ha) hx hy
+    have first {z : X} (hz : z ∈ N.switchedCluster s u) :
+        ∃ a, (N.switchedDigraph s).Adj u a ∧ z ∈ N.switchedCluster s a := by
+      rcases Relation.ReflTransGen.cases_head hz with rfl | h
+      · rw [N.switchedCluster_leaf] at hx hy
+        exact (hxy (hx.trans hy.symm)).elim
+      · exact h
+    obtain ⟨a, ha, hax⟩ := first hx
+    have hac : N.switchedCluster s a ⊆ N.switchedCluster s u := fun _ h => h.head ha
+    have hns : ¬ N.switchedCluster s u ⊆ N.switchedCluster s a :=
+      fun h => hun ⟨a, ha, Set.Subset.antisymm h hac⟩
+    obtain ⟨w, hw, haw⟩ := Set.not_subset.mp hns
+    obtain ⟨b, hb, hbw⟩ := first hw
+    have hab : a ≠ b := fun he => haw (he ▸ hbw)
+    have separate {v v' : V} (h₁ : (N.switchedDigraph s).Adj u v)
+        (h₂ : (N.switchedDigraph s).Adj u v') (hne : v ≠ v') (h : N.Reach s v v') : False := by
+      rcases h.cases_tail with he | ⟨t, hvt, ht⟩
+      · exact hne he.symm
+      · have he := N.unique_entering ht h₂
+        subst t
+        exact N.isAcyclic u (Relation.TransGen.mono (fun _ _ e => N.switched_le s e) _ _
+          ((Relation.TransGen.single h₁).trans_left hvt))
+    refine ⟨_, ⟨⟨x, hax⟩, a, rfl⟩, _, ⟨⟨w, hbw⟩, b, rfl⟩, ?_, ?_⟩
+    · exact Set.disjoint_left.mpr fun _ h₁ h₂ => (N.ancestors_comparable s h₁ h₂).elim
+        (separate ha hb hab) (separate hb ha hab.symm)
+    · apply Set.Subset.antisymm (Set.union_subset hac (fun _ h => h.head hb))
+      intro z hz
+      obtain ⟨c, hc, hcz⟩ := first hz
+      rcases N.child_cases (N.switched_le s ha) (N.switched_le s hb) (N.switched_le s hc) hab with
+        rfl | rfl
+      · exact Or.inl hcz
+      · exact Or.inr hcz
+
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
+
+open Classical in
+/-- For a switching of a finite rooted binary network on a finite nonempty taxon set, the
+nonempty leaf clusters form a binary hierarchy: they contain the full set and all singletons,
+are pairwise nested or disjoint, and each nonsingleton is the disjoint union of two clusters.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 (displayed tree after suppression);
+C. Semple and M. Steel, *Phylogenetics* (2003), §3.1 (hierarchies and rooted trees). -/
+theorem isBinaryHierarchy_displayedClusters [Fintype X] [DecidableEq X] [Nonempty X]
+    (s : N.Switching) : IsBinaryHierarchy Finset.univ
+      (Finset.univ.filter fun C : Finset X => (C : Set X) ∈ N.displayedClusters s) := by
+  classical
+  simp only [IsBinaryHierarchy, Finset.mem_filter, Finset.mem_univ, true_and]
+  refine ⟨?_, fun C hC => ⟨hC.1, Finset.subset_univ C⟩, ?_, ?_, ?_⟩
+  · rw [Finset.coe_univ]
+    exact ⟨Set.univ_nonempty, N.root, N.switchedCluster_root s⟩
+  · intro x
+    simpa using (show ({x} : Set X) ∈ N.displayedClusters s from
+      ⟨Set.singleton_nonempty x, N.leaf x, N.switchedCluster_leaf s x⟩)
+  · rintro C ⟨_, u, hu⟩ D ⟨_, v, hv⟩
+    by_cases hcd : Disjoint C D
+    · exact Or.inr (Or.inr hcd)
+    obtain ⟨x, hx, hy⟩ := Finset.not_disjoint_iff.mp hcd
+    have hux : x ∈ N.switchedCluster s u := hu.symm ▸ hx
+    have hvx : x ∈ N.switchedCluster s v := hv.symm ▸ hy
+    rcases N.ancestors_comparable s hux hvx with h | h
+    · exact Or.inr (Or.inl (show (D : Set X) ⊆ C by rw [← hu, ← hv]; exact fun _ p => h.trans p))
+    · exact Or.inl (show (C : Set X) ⊆ D by rw [← hu, ← hv]; exact fun _ p => h.trans p)
+  · rintro C ⟨_, u, hu⟩ hc
+    obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp hc
+    obtain ⟨A, hA, B, hB, hd, he⟩ := N.split_cluster s u hxy (hu.symm ▸ hx) (hu.symm ▸ hy)
+    refine ⟨A.toFinset, by simpa using hA, B.toFinset, by simpa using hB, ?_, ?_⟩
+    · simpa using hd
+    · apply Finset.coe_injective
+      simpa using he.trans hu
+
 section RootedDistance
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
@@ -567,12 +663,14 @@ theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTre
       exact ⟨inside_triplet ⟨A', hA₀, rfl⟩ (fun D hD => (hsub D hD).mp) ha hc,
         inside_triplet ⟨A', hA₁, rfl⟩ (fun D hD => (hsub D hD).mpr) ha hc⟩
   have h1 : RSPRReachIn ρ 1 T U := by
-    refine ⟨fun i : Fin 2 => if i = 0 then T else U, rfl,
-      ⟨SimpleGraph.Iso.refl _, fun _ => rfl⟩, ?_⟩
-    intro i
-    have hi : i = 0 := Subsingleton.elim _ _
-    subst i
-    exact step
+    refine ⟨fun i : Fin 2 => if i = 0 then T else U, rfl, ?_, ?_⟩
+    · change (if Fin.last 1 = 0 then T else U).Iso U
+      rw [if_neg (by decide : Fin.last 1 ≠ 0)]
+      exact ⟨SimpleGraph.Iso.refl U.G, fun _ => rfl⟩
+    · intro i
+      have hi : i = 0 := Subsingleton.elim _ _
+      subst i
+      exact step
   have h0 : ¬ RSPRReachIn ρ 0 T U := by
     rintro ⟨f, rfl, hi, _⟩
     exact hnot hi
