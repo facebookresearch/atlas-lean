@@ -48,8 +48,9 @@ assignments with `∑ₑ sₑ(uₑ) = x`. For independent probability kernels th
 
 Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §2.1, independent edge substitutions.
 -/
-noncomputable def patternWeight (s : E → G →+ X) (w : E → G → ℂ) (x : X) : ℂ :=
-  ∑ u : E → G, if (∑ e, s e (u e)) = x then ∏ e, w e (u e) else 0
+noncomputable def patternWeight (s : E → G →+ X) (w : E → G → ℂ) (x : X) : ℂ := by
+  classical
+  exact ∑ u : E → G, if (∑ e, s e (u e)) = x then ∏ e, w e (u e) else 0
 
 private theorem dft_fiber {A : Type*} [Fintype A] (f : A → X) (w : A → ℂ) (χ : AddChar X ℂ) :
     dftFun (fun x => ∑ a, if f a = x then w a else 0) χ = ∑ a, χ (f a) * w a := by
@@ -58,6 +59,7 @@ private theorem dft_fiber {A : Type*} [Fintype A] (f : A → X) (w : A → ℂ) 
   rw [Finset.sum_comm]
   simp
 
+omit [Fintype E] [Fintype X] [DecidableEq X] in
 private theorem char_sum (χ : AddChar X ℂ) (v : E → X) (S : Finset E) :
     χ (∑ e ∈ S, v e) = ∏ e ∈ S, χ (v e) := by
   classical
@@ -178,7 +180,7 @@ theorem pattern_hadamard_conjugation [DecidableEq G] (htwo : ∀ x : X, x + x = 
   rw [hc]
   exact hadamard_conjugation htwo (patternGenerator s q)
 
-/-- A nonzero substitution has an individually identifiable rate when its pattern increment is
+/-- A substitution has an individually identifiable rate when its pattern increment is
 attained by exactly one edge and increment. For finite abelian groups and arbitrary signed edge
 kernels, the aggregate generator at that increment equals the original edge kernel entry.
 
@@ -193,7 +195,7 @@ theorem patternGenerator_at_unique {R : Type*} [AddCommMonoid R] (s : E → G �
   rw [Finset.sum_eq_single (e, g)]
   · simp
   · intro a _ ha
-    exact if_neg (fun heq => ha (h a heq))
+    exact ite_eq_right (fun heq => ha (h a heq))
   · simp
 
 /-- For distinct descendant splits indexed by edges, a nonzero state change `g` on an edge `e`
@@ -218,7 +220,8 @@ theorem split_rate_recovery [Fintype L] [DecidableEq L] [DecidableEq G]
   subst z
   have haf : A f = A e := by
     ext j
-    by_cases hf : j ∈ A f <;> by_cases he : j ∈ A e <;> simp_all [hv j]
+    have hj := hv j
+    by_cases hf : j ∈ A f <;> by_cases he : j ∈ A e <;> simp_all
   exact Prod.ext (A.injective haf) rfl
 
 /-- For a finite leaf set and a tuple of group characters, the tensor character at a pattern `x`
@@ -232,6 +235,7 @@ def leafCharacter [Fintype L] (χ : L → AddChar G ℂ) : AddChar (L → G) ℂ
   map_zero_eq_one' := by simp
   map_add_eq_mul' x y := by simp [Pi.add_apply, AddChar.map_add_eq_mul, Finset.prod_mul_distrib]
 
+omit [Fintype G] in
 /-- For a finite leaf set, a tuple of characters, and any subset `A`, restricting the tensor
 character along the split increment gives `∏ i ∈ A, χᵢ`, written as a sum of additive characters.
 
@@ -256,7 +260,9 @@ private theorem dft_ternaryKernel (a b : ℝ) (χ : AddChar (ZMod 3) ℂ) :
     dftFun (ternaryKernel a b) χ = -((a : ℂ) + b) + χ 1 * a + χ 1 ^ 2 * b := by
   have hu : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
   have hχ : χ 2 = χ 1 * χ 1 := χ.map_add_eq_mul 1 1
-  simp [dftFun, ternaryKernel, hu, hχ, pow_two, show (1 : ZMod 3) ≠ 2 by decide,
+  rw [dftFun, hu, Finset.sum_insert (by decide : (0 : ZMod 3) ∉ {1, 2}),
+    Finset.sum_pair (by decide : (1 : ZMod 3) ≠ 2)]
+  simp [ternaryKernel, hχ, pow_two, show (2 : ZMod 3) ≠ 0 by decide,
     show (2 : ZMod 3) ≠ 1 by decide, add_assoc]
 
 /-- For `t = 2π/√3`, the three-state rate pairs `(3t,t)` and `(2t,2t)` are strictly positive
@@ -297,7 +303,7 @@ theorem ternary_rate_collision :
     simp only [q, q', dft_ternaryKernel, Complex.ofReal_mul, Complex.ofReal_ofNat]
     by_cases h : c = 1
     · change χ 1 = 1 at h
-      simp [h] <;> ring_nf <;> simp
+      simp [h]
     · have hlin : c ^ 2 + c + 1 = 0 := by
         have hf : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc
         exact (mul_eq_zero.mp hf).resolve_left (sub_ne_zero.mpr h)
@@ -317,7 +323,7 @@ theorem ternary_rate_collision :
         · have hm' : c - c ^ 2 = -(s * Complex.I) := eq_neg_of_add_eq_zero_left hm
           rw [hm', mul_neg, ← mul_assoc, htπ, Complex.exp_neg, Complex.exp_two_pi_mul_I, inv_one]
       change χ 1 ≠ 1 at h
-      rw [if_neg h, ha, hb, Complex.exp_add, hperiod, mul_one, Complex.ofReal_exp]
+      rw [ite_eq_right h, ha, hb, Complex.exp_add, hperiod, mul_one, Complex.ofReal_exp]
       push_cast
       exact ⟨rfl, rfl⟩
   refine ⟨ht, hn, ?_, fun χ => (modes χ).1⟩
