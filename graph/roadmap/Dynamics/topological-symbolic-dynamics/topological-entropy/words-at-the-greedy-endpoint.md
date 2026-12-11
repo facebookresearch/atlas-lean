@@ -1,4 +1,4 @@
-# Which words does the endpoint add to a real-base shift?
+# The compact real-base shift: prefix counts and entropy $\log\beta$
 
 Fix $\beta>1$. On $[0,1)$, write $T(x)=\beta x-\lfloor\beta x\rfloor$ and let $D(x)$ be the greedy digit sequence, with $j$th digit $\lfloor\beta T^{j-1}(x)\rfloor$ for $j\ge1$. Starting separately at $y_0=1$, set $q_j=\lfloor\beta y_{j-1}\rfloor$ and $y_j=\beta y_{j-1}-q_j$. This gives the [endpoint word](../../low-dimensional-dynamics/interval-maps-and-digit-laws/endpoint-orbit-and-real-base-dilation.md) $q$, with any trailing zeroes included.
 
@@ -16,7 +16,14 @@ For the golden base $\beta=(1+\sqrt5)/2$, the word $q$ starts with two ones and 
 
 ## Expansion
 
-A good expansion would compare $D([0,1))$, its closure and $X_\beta$. How does the left limit of $D(x)$ at $1$ compare with $q$? When do the three sets have the same finite prefixes, and when do their infinite sequences differ? Which of the differences can carry invariant mass?
+The problem is posed as an exercise in Benoist and Paulin (E.11.63). Split the expansion into six steps:
+
+- Construct the endpoint word $q$ (II.1, p. 115) and show that $X_\beta$ is compact and preserved by the shift (II.2, p. 115).
+- Show that the greedy coding $D$ maps $[0,1)$ injectively into $X_\beta$ (IV.1(a), p. 116).
+- Compute the initial prefix count $p_1$ and the recursion for $p_n$ (II.3(a), p. 115).
+- Prove the bound $p_n\le p_1 n\beta^n$ and the limit $p_n^{1/n}\to\beta$ (II.3(b,c), p. 115).
+- Use prefix growth to compute the topological entropy $\log\beta$ of the shift on $X_\beta$ (II.3(d), p. 116; indication, p. 121).
+- At the golden base, compute $q$, show why two successive ones in $X_\beta$ force all later digits to be zero, and identify the support of the image law as the no-$11$ shift and the law itself as that shift’s Parry measure (IV.3(a,c), p. 116; indications, p. 123).
 
 ## Depends on
 
