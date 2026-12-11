@@ -34,8 +34,8 @@ its values at real arguments are real; the statement takes their real parts.
 Source: Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed.,
 Cambridge University Press, 2009, §VIII.5.1, p. 566, the size law before Proposition VIII.5;
 §IV.7.1, Note IV.46, Eq. (55), p. 280, for the PGF in the case of a nonconstant series with
-zero constant term. The extension of the PGF formula to all the coefficients allowed here,
-and its expression using the Wiman tilt, are derived here.
+zero constant term. The source does not prove the PGF identity for the broader coefficient class
+used here, including nonzero constant series, or state the law in terms of the Wiman tilt.
 <https://ac.cs.princeton.edu/home/AC.pdf> -/
 public theorem_wanted boltzmann_size_law (g : ℕ → ℝ) (hg : ∀ k, 0 ≤ g k)
     (hne : ∃ k, g k ≠ 0) (r : ℝ) (hr : 0 < r)
