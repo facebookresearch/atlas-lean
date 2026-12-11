@@ -138,7 +138,7 @@ theorem finite_lifespan_extinction {ι : Type*} [Fintype ι]
     refine ⟨(k : ℝ) * B + B, fun t ht => ?_⟩
     have htB : B ≤ t := by linarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hB.le]
     have hn' := hn t (hB.le.trans htB)
-    have hnt := setIntegral_nonneg measurableSet_Ioo (fun a ha => hn' a ha i)
+    have hnt := setIntegral_nonneg (μ := volume) measurableSet_Ioo (fun a ha => hn' a ha i)
     rw [Real.dist_0_eq_abs, abs_of_nonneg hnt]
     apply lt_of_le_of_lt _ hk
     have H' := integrate_linear_bound (Y := Y) (m := fun _ _ => 1) (B := B)
@@ -169,7 +169,8 @@ private theorem perron_radius {ι : Type*} [Fintype ι] [Nonempty ι]
     change (↑‖z‖₊ : ℝ≥0∞) ≤ ↑r.toNNReal
     apply ENNReal.coe_le_coe.mpr
     apply NNReal.coe_le_coe.mp
-    simpa only [Real.coe_toNNReal r hr.le] using hb
+    rw [Real.coe_toNNReal _ hr.le, coe_nnnorm]
+    exact hb
   · apply Matrix.le_spectralRadius_of_smul_le_mulVec (fun i j => (hA i j).le)
       (fun i => (hw i).le) _ hr.le he.ge
     intro h; obtain ⟨i⟩ := ‹Nonempty ι›
@@ -206,9 +207,11 @@ theorem stationary_newborn_threshold {ι : Type*} [Fintype ι] [Nonempty ι]
       1 < spectralRadius ℂ ((nextGeneration B m Y).map Complex.ofReal)) ∧
     (∀ x, 0 ≤ x → x ≠ 0 → newbornReturn B m Φ x = x → ∀ i, 0 < x i) := by
   obtain ⟨r, w, _, hw, he, hrad⟩ := perron_radius hpos
+  have ht (i : ι) : Tendsto (fun t : ℝ => newbornReturn B m Φ (t • w) i / t) (𝓝[>] 0)
+      (𝓝 (r * w i)) := by
+    simpa only [he, Pi.smul_apply, smul_eq_mul] using (hlinear w hw i)
   have h := StrictlySubhomogeneous.exists_pos_fixed_iff (newbornReturn B m Φ)
-    hmono hcap hscale w hw r (fun i => by simpa only [he, Pi.smul_apply, smul_eq_mul] using
-      hlinear w hw i)
+    hmono hcap hscale w hw r ht
   have pos_of_fix (x : ι → ℝ) (hx : 0 ≤ x) (hne : x ≠ 0) (hF : newbornReturn B m Φ x = x) :
       ∀ i, 0 < x i := hF ▸ hstrong x hx hne
   have hiff (x : ι → ℝ) : (0 ≤ x ∧ x ≠ 0 ∧ newbornReturn B m Φ x = x) ↔
