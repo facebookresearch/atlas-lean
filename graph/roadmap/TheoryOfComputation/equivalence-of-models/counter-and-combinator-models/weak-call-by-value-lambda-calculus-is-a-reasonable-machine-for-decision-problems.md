@@ -9,11 +9,12 @@ The proof of the reverse simulation uses the single-tape model. Extending its hy
 
 ## Depends on
 
+- [Input, output and resources of the single-tape simulation](input-output-and-resources-of-the-single-tape-simulation.md)
 - [The weak call-by-value λ-calculus and its time and space measures](weak-call-by-value-lambda-calculus-and-its-cost-measures.md)
 
 ## Proof depends on
 
-- [Turing machines are simulated by weak call-by-value terms with linear overhead](turing-machines-are-simulated-by-weak-call-by-value-terms-with-linear-overhead.md)
+- [Single-tape simulation in weak call-by-value time and space](single-tape-simulation-in-weak-call-by-value-time-and-space.md)
 - [Weak call-by-value normal forms are computed in polynomial time as shared representations](shared-normal-forms-of-weak-call-by-value-terms-in-polynomial-time.md)
 
 ## Expansion
