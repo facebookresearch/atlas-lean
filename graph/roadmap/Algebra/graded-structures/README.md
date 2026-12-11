@@ -2,6 +2,7 @@
 
 Direct sums of groups and modules, internal direct sum decompositions, and graded monoids, rings, algebras and modules, including gradings of monoid algebras. Homogeneous ideals and projective spectra are under ring theory; tensor products are under linear algebra.
 
+- [Filtered rings and additive groups](filtered-rings-and-additive-groups/README.md)
 - [Associated graded module pieces and first-order maps](associated-graded-module-pieces-and-first-order/README.md)
 - [Associated-graded pieces of an ideal](associated-graded-pieces-of-an-ideal/README.md)
 - [Degree-one presentations from generators of an ideal](degree-one-presentations-from-generators-of-an-i/README.md)
