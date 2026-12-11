@@ -175,7 +175,7 @@ public def lunarLevelDecomposableSet (b n : ℕ) : Set (Fin (n + 1) → Fin b) :
   {h | ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount (b / 2) f ∧
     2 ≤ lunarLevelCount (b / 2) g ∧ maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}
 
-private theorem digitSeq_one_one_zero_mul :
+public theorem digitSeq_one_one_zero_mul :
     maxMinMul (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) =
       digitSeq (![1, 1, 1] : Fin 3 → Fin 2) := by
   funext k
@@ -183,21 +183,32 @@ private theorem digitSeq_one_one_zero_mul :
   · decide
   · decide
   · decide
-  · have h1 : digitSeq (![1, 1, 1] : Fin 3 → Fin 2) (k + 3) = 0 := digitSeq_of_le _ (by omega)
+  · have h1 : digitSeq (![1, 1, 1] : Fin 3 → Fin 2) (k + 3) = 0 :=
+      digitSeq_of_le _ (Nat.le_add_left 3 k)
     rw [h1, maxMinMul]
     refine le_antisymm (Finset.sup_le fun p hp => ?_) (Nat.zero_le _)
     rw [Finset.mem_antidiagonal] at hp
-    have : 2 ≤ p.1 ∨ 2 ≤ p.2 := by omega
-    rcases this with h | h
+    have hor : 2 ≤ p.1 ∨ 2 ≤ p.2 := by
+      by_contra hcon
+      obtain ⟨h1, h2⟩ := not_or.mp hcon
+      have g1 : p.1 ≤ 1 := Nat.le_of_lt_succ (lt_of_not_ge h1)
+      have g2 : p.2 ≤ 1 := Nat.le_of_lt_succ (lt_of_not_ge h2)
+      have hle : p.1 + p.2 ≤ 2 := Nat.add_le_add g1 g2
+      have hge : 3 ≤ p.1 + p.2 := by
+        rw [hp]
+        exact Nat.le_add_left 3 k
+      have hcon' : (3 : ℕ) ≤ 2 := le_trans hge hle
+      exact absurd hcon' (by decide)
+    rcases hor with h | h
     · have : digitSeq (![1, 1, 0] : Fin 3 → Fin 2) p.1 = 0 := by
         rcases Nat.lt_or_ge p.1 3 with h3 | h3
-        · rw [show p.1 = 2 by omega]
+        · rw [show p.1 = 2 from le_antisymm (Nat.le_of_lt_succ h3) h]
           decide
         · exact digitSeq_of_le _ h3
       simp [this]
     · have : digitSeq (![1, 1, 0] : Fin 3 → Fin 2) p.2 = 0 := by
         rcases Nat.lt_or_ge p.2 3 with h3 | h3
-        · rw [show p.2 = 2 by omega]
+        · rw [show p.2 = 2 from le_antisymm (Nat.le_of_lt_succ h3) h]
           decide
         · exact digitSeq_of_le _ h3
       simp [this]
