@@ -1,10 +1,10 @@
 # Modified Prüfer coordinates for a positive scale function
 
-For a nonzero real solution of $-(pu^{\prime})^{\prime}+qu=\lambda ru$ on a regular finite interval $[a,b]$, let $h$ be a positive $C^1$ function there. The modified Prüfer radius and angle are polar coordinates of the scaled state $(\sqrt h\,u,\,pu^{\prime}/\sqrt h)$ in the sine-first convention:
+Let $a<b$, let $\lambda$ be real, and let $u$ be a nontrivial real solution of $-(pu^{\prime})^{\prime}+qu=\lambda ru$ on the regular interval $[a,b]$. Let $h$ be a positive differentiable function on this interval. The modified Prüfer radius and angle are polar coordinates of the scaled state $(\sqrt h\,u,\,pu^{\prime}/\sqrt h)$ in the sine-first convention:
 
 $$\sqrt h\,u=\widetilde\rho\sin\widetilde\theta,\qquad pu^{\prime}/\sqrt h=\widetilde\rho\cos\widetilde\theta,\qquad \widetilde\rho=\sqrt{hu^2+(pu^{\prime})^2/h}.$$
 
-Use a continuous real lift of the angle, fixing its branch by one compatible starting value. The ordinary coordinates use $h=1$. Here $p\in C^1[a,b]$ and $q,r$ are continuous and real, with $p,r>0$; because a nontrivial solution never has zero state, its radius is nonzero.
+Use a continuous real lift of the angle, fixing its branch by one compatible starting value. The ordinary coordinates use $h=1$. Here $p\in C^1[a,b]$ and $q,r$ are continuous and real, with $p,r>0$; the radius is taken positive.
 
 ## Depends on
 

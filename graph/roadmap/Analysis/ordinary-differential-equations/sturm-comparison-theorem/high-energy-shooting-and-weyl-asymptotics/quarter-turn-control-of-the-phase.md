@@ -4,7 +4,7 @@ Let $\theta$ and $\widetilde\theta$ be the ordinary and modified Prüfer phases 
 
 $$\left\lfloor 2\theta(x)/\pi\right\rfloor=\left\lfloor 2\widetilde\theta(x)/\pi\right\rfloor.$$
 
-In particular the difference of these compatible real phases is bounded by $\pi/2$, regardless of the magnitude of $h$. This is not a claim for two independently chosen lifts differing by full turns.
+In particular the difference of these compatible real phases is bounded by $\pi/2$, regardless of the magnitude of $h$. This is not a claim for two independently chosen lifts differing by full turns. Here $\lfloor t\rfloor$ is the greatest integer at most $t$.
 
 ## Depends on
 
@@ -14,7 +14,8 @@ In particular the difference of these compatible real phases is bounded by $\pi/
 
 ## Proof depends on
 
-- [Modified Prüfer coordinates for a positive scale function](modified-prufer-coordinates.md): each coordinate of the nonzero state is multiplied by a positive factor. Both signs are therefore preserved, including the two cases where a coordinate is zero. The phases occupy the same quadrant modulo a full turn and coincide on each axis modulo a full turn. Continuity and the initial choice align the quadrant labels along the interval.
+- [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): uniqueness for the state $(u,pu')$ rules out a zero state at even one point of a nontrivial solution. Positive scaling preserves both coordinate signs and fixes the axis rays.
+- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): the dot product of the ordinary and scaled states is $\sqrt h\,u^2+(pu')^2/\sqrt h>0$. Thus their continuous angle difference has positive cosine and cannot leave the interval $(-\pi/2,\pi/2)$ selected initially. Together with the coordinate signs this fixes the same lifted quadrant label, even at an axis.
 
 ## Sources
 
