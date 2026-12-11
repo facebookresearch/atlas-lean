@@ -4,7 +4,7 @@
 - [Smoothed and exact Gaussian density bounds with actual rows](actual-row-smoothed-and-exact-bounds.md)
 - [Greedy-order inverse Gram-volume moment under all-scale ball control](greedy-order-inverse-gram-volume-moment.md)
 - [Inverse Gram-volume moments without a support bound](inverse-gram-volume-moments-without-a-support-bound.md)
-- [Ambient Gram and ellipsoid estimates for finite-memory Gaussian regression](ambient-gram-ellipsoid-and-memory-precision.md)
+- [Ambient Gram bounds and finite-memory Gaussian precision](ambient-gram-and-streaming-precision/README.md)
 - [Conditional row information under deterministic message refinement](conditional-row-information-refinement.md)
 - [Gaussian row replacement at the critical block width](critical-row-replacement.md)
 - [Posterior replica identities and Gaussian streaming information bounds](equal-label-replicas-and-memory-bound.md)

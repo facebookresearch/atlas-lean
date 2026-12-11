@@ -1,0 +1,23 @@
+# One Gaussian block propagates ambient growth on the sphere
+
+Let $d\ge16$, $p=\lfloor d/8\rfloor$, $1\le m\le p$ and $N\ge1$. For $(d-1)/2\le\alpha\le d/2$ and $H>0$, take measurable $0\le h_w\le1$ on the unit sphere for $w<N$. Write $\sigma_d$ for normalized sphere measure. Assume each $h_w$ has weighted measure $h_w\sigma_d$ satisfying $(h_w\sigma_d)(\overline B(z,r))\le H r^\alpha$ for all ambient $z$ and $r>0$. Let $g_w(A,y)$ be measurable and nonnegative with $\sum_w g_w(A,y)\le1$ pointwise. Define the new weight by the nonnegative integral $h(s)=\mathbb E_A\sum_w h_w(s)g_w(A,As)$ over $m$ independent standard Gaussian rows.
+
+There is one universal $C\ge1$ such that $h\sigma_d$ has the same ambient closed-ball growth exponent $\alpha$ and coefficient at most $C^d N^{1/p}H$. The measures $h_w\sigma_d$ and $h\sigma_d$ are not renormalized.
+
+## Depends on
+
+- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Sphere Law](../sphere-law.md)
+
+## Proof depends on
+
+- [Local selection bound for weighted Gaussian projections](localized-gaussian-weighted-selection.md)
+- [Dimension-scale bounds for the inverse Gram coefficients](dimension-scale-gram-coefficients.md)
+
+## Sources
+
+- [Definition of the new weight](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MemoryPrecision/WeightedImage.lean#L25-L41)
+- [Weighted-image mass identity](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MemoryPrecision/WeightedImage.lean#L89-L126)
+- [Sphere ball condition and `coefficient_step`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MemoryPrecision/CoefficientStep.lean#L20-L74)
+- [Proposition B.6, pp. 34–35; the exact routing interface is in the Lean source](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Memory-and-precision-in-noiseless-Gaussian-regression-September-27-2026/paper.pdf#page=34) (accompanying preprint, 27 September 2026).
