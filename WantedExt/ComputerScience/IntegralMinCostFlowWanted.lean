@@ -18,9 +18,6 @@ public import MathlibExt.ComputerScience.IntegralMinCostFlow
 
 @[expose] public section
 
-open scoped BigOperators
-open Matrix
-
 namespace MathlibExt.Combinatorics.Graph.IntegralMinCostFlow
 
 /-- Real vectors with zero net inflow at every vertex. -/
