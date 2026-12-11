@@ -53,7 +53,7 @@ theorem allocation_mul_totals {A C : Type*} [Fintype C] [DecidableEq C] (v : C �
     patchAllocation v * classTotals A C = blockDiagonal (fun i => vecMulVec (v i) (1 : A → ℝ)) := by
   ext ⟨a, i⟩ ⟨b, j⟩
   by_cases h : i = j <;>
-    simp [Matrix.mul_apply, patchAllocation, classTotals, blockDiagonal_apply, vecMulVec_apply, h]
+    simp [Matrix.mul_apply, patchAllocation, classTotals, blockDiagonal_apply, h]
 
 /-- On a nonempty finite patch space, a primitive column-stochastic migration matrix has a
 strictly positive, normalized stationary profile `v`, and its powers tend to `v 1ᵀ`.
@@ -67,7 +67,7 @@ theorem exists_migration_profile {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
   have ht : Pᵀ.IsPrimitive := ⟨fun a b => hp.nonneg b a, n, hn, fun a b => by
     simpa only [← transpose_pow, transpose_apply] using hpos b a⟩
   obtain ⟨v, hv, hsum, hstat⟩ := exists_stationary hr
-  refine ⟨v, stationary_pos ht hv hsum hstat, hsum, by simpa using hstat, ?_⟩
+  refine ⟨v, stationary_pos ht hv hsum hstat, hsum, by simpa only [vecMul_transpose] using hstat, ?_⟩
   apply tendsto_pi_nhds.mpr
   intro a
   apply tendsto_pi_nhds.mpr
@@ -103,7 +103,8 @@ theorem classical_projection_limit {A C : Type*} [Fintype A] [DecidableEq A] [No
 
 /-- For any finite full and reduced state spaces, real factors `D` and `G`, and initial state
 `x`, aggregating one auxiliary step `DGx` gives the reduced demographic step `(GD)(Gx)`.
-Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, App. B, (24)–(27). -/
+Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829,
+App. B, (24)–(27). -/
 theorem aggregate_step {N Q : Type*} [Fintype N] [Fintype Q] (D : Matrix N Q ℝ)
     (G : Matrix Q N ℝ) (x : N → ℝ) : G *ᵥ ((D * G) *ᵥ x) = (G * D) *ᵥ (G *ᵥ x) := by
   simp only [mulVec_mulVec, Matrix.mul_assoc]
@@ -113,8 +114,9 @@ private theorem intertwine {E N Q : Type*} [Fintype N] [Fintype Q] [DecidableEq 
     G * (w.map fun e => D e * G).prod = (w.map fun e => G * D e).prod * G := by
   induction w with
   | nil => simp
-  | cons e w ih => simp only [List.map_cons, List.prod_cons, ← Matrix.mul_assoc G (D e),
-      Matrix.mul_assoc (G * D e), ih]
+  | cons e w ih =>
+    simp only [List.map_cons, List.prod_cons, Matrix.mul_assoc]
+    rw [ih]
 
 private theorem product_limit {E N : Type*} [Fintype N] [DecidableEq N]
     (H : ℕ → E → Matrix N N ℝ) (B : E → Matrix N N ℝ)
@@ -182,6 +184,7 @@ theorem eventually_positive_products {E N Q : Type*} [Finite E] [Fintype N] [Fin
   simp only [Filter.eventually_all]
   intro w i j
   have hl := product_limit H _ h (List.ofFn w)
-  exact (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hl i) j).eventually_gt_const (aux w i j)
+  exact tendsto_const_nhds.eventually_lt (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hl i) j)
+    (aux w i j)
 
 end Domains.Biology.FastMigration
