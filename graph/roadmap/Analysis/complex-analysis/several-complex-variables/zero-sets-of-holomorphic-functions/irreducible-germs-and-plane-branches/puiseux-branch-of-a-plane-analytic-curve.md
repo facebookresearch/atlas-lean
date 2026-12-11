@@ -1,6 +1,6 @@
 # A plane analytic curve admits a holomorphic branch after a power substitution
 
-In coordinates $(z,w)\in\mathbb C^2$, let a holomorphic map $f$ near $(0,0)$ cut out an analytic curve germ of dimension one there. Assume $w\mapsto f(0,w)$ has an isolated zero at $w=0$. Then for some positive integer $k$ and some holomorphic $g$ near $0\in\mathbb C$, with $g(0)=0$,
+In coordinates $(z,w)\in\mathbb C^2$, let a holomorphic map $f$ near $(0,0)$ cut out an analytic curve germ of dimension one there. Dimension one means that, near the origin, the largest complex dimension of a regular point of the set is one; a regular point of dimension $k$ is one near which, after permuting coordinates, the set is the graph of a holomorphic map of $k$ complex variables. Assume $w\mapsto f(0,w)$ has an isolated zero at $w=0$. Then for some positive integer $k$ and some holomorphic $g$ near $0\in\mathbb C$, with $g(0)=0$,
 
 $$f(\xi^k,g(\xi))=0\quad\text{for all sufficiently small }\xi.$$
 
