@@ -18,4 +18,4 @@ example (B : ℝ) (Y : ℝ → Matrix (Fin 2) (Fin 2) ℝ) :
 
 example (B : ℝ) (m : ℝ → Fin 2 → ℝ) (i j : Fin 2) (hij : i ≠ j) :
     nextGeneration B m (fun _ => 1) i j = 0 := by
-  simp [nextGeneration, Matrix.one_apply, hij]
+  simp [nextGeneration, hij]
