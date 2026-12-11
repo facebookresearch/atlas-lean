@@ -87,8 +87,8 @@ theorem RegularKernel.hasDerivWithinAt_integral {K D : ℝ × ℝ → ℝ} (h : 
   intro u hu
   have hs : ContinuousOn (fun s => g s * K (s, u)) (Icc 0 u) :=
     hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ hs => ⟨hs.1, hs.2⟩
-  have h₁ := (hs.mono (Icc_subset_Icc_right hu.1)).intervalIntegrable_of_Icc ht
-  have h₂ := (hs.mono (Icc_subset_Icc_left ht)).intervalIntegrable_of_Icc hu.1
+  have h₁ := (hs.mono (Icc_subset_Icc_right hu.1)).intervalIntegrable_of_Icc (μ := volume) ht
+  have h₂ := (hs.mono (Icc_subset_Icc_left ht)).intervalIntegrable_of_Icc (μ := volume) hu.1
   change _ = (∫ s in t..u, g s * K (s, u)) + ∫ s in (0 : ℝ)..t, g s * K (s, u)
   rw [add_comm, intervalIntegral.integral_add_adjacent_intervals h₁ h₂]
 
@@ -110,12 +110,11 @@ theorem RegularKernel.eqOn_of_integral_eq {K D : ℝ × ℝ → ℝ} (reg : Regu
     hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ hs => ⟨hs.1, hs.2⟩
   have hzero (t : ℝ) (ht : 0 ≤ t) : (∫ s in (0 : ℝ)..t, v s * K (s, t)) = 0 := by
     simp only [v, sub_mul]
+    have cg := (hg.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t)
+    have ch := (hh.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t)
     rw [intervalIntegral.integral_sub (f := fun s => g s * K (s, t))
       (g := fun s => h s * K (s, t))
-      (((hg.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t))
-        .intervalIntegrable_of_Icc ht)
-      (((hh.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t))
-        .intervalIntegrable_of_Icc ht),
+      (cg.intervalIntegrable_of_Icc ht) (ch.intervalIntegrable_of_Icc ht),
       heq t ht, sub_self]
   have repr (t : ℝ) (ht : 0 ≤ t) : v t = -(∫ s in (0 : ℝ)..t, v s * (D (s, t) / K (t, t))) := by
     have hd := reg.hasDerivWithinAt_integral hv ht
@@ -147,6 +146,7 @@ theorem RegularKernel.eqOn_of_integral_eq {K D : ℝ × ℝ → ℝ} (reg : Regu
       ((hvc.mul ((slice reg.continuous_partial t).div_const _)).abs.intervalIntegrable_of_Icc ht.1)
       ((continuousOn_const.mul hvc.abs).intervalIntegrable_of_Icc ht.1)
     intro s hs
+    change |v s * (D (s, t) / K (t, t))| ≤ max B 0 * |v s|
     rw [abs_mul, mul_comm (max B 0)]
     exact mul_le_mul_of_nonneg_left ((hB ⟨(s, t), ⟨⟨⟨hs.1, hs.2.trans ht.2⟩, ht⟩, hs.2⟩, rfl⟩).trans
       (le_max_left _ _)) (abs_nonneg _)

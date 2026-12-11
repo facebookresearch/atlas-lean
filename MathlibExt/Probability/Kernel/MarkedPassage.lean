@@ -40,8 +40,8 @@ theorem measure_preimage_eq_setLIntegral_marked {Ω ι M E : Type*}
     {κ : Kernel (ι × M) E} {w : Set ι} {a : Set E}
     (hT : Measurable T) (hZ : Measurable Z) (hY : AEMeasurable Y μ)
     (hw : MeasurableSet w) (ha : MeasurableSet a) (hit : Y ⁻¹' a ⊆ T ⁻¹' w)
-    (restart : condDistrib Y (fun ω => (T ω, Z ω)) μ =ᵐ[
-      (μ.map fun ω => (T ω, Z ω)).restrict (w ×ˢ univ)] κ) :
+    (restart : condDistrib Y (fun ω => (T ω, Z ω)) μ
+      =ᵐ[(μ.map fun ω => (T ω, Z ω)).restrict (w ×ˢ univ)] κ) :
     μ (Y ⁻¹' a) = ∫⁻ s in w, ∫⁻ z, κ (s, z) a ∂condDistrib Z T μ s ∂μ.map T := by
   let J (ω : Ω) := (T ω, Z ω)
   have hJ : Measurable J := hT.prodMk hZ

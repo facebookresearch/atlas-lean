@@ -61,8 +61,8 @@ structure PassageLaw {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProb
   restart : ℝ → Kernel (ℝ × ℝ) (ℝ × ℝ)
   markov : ∀ t, IsMarkovKernel (restart t)
   stopped : ∀ t, 0 ≤ t →
-    condDistrib (X t) (fun ω => (passageTime X S ω, (X (passageTime X S ω) ω).2)) μ =ᵐ[
-      (μ.map fun ω => (passageTime X S ω, (X (passageTime X S ω) ω).2)).restrict
+    condDistrib (X t) (fun ω => (passageTime X S ω, (X (passageTime X S ω) ω).2)) μ
+      =ᵐ[(μ.map fun ω => (passageTime X S ω, (X (passageTime X S ω) ω).2)).restrict
         (Icc 0 t ×ˢ univ)] restart t
 
 namespace PassageLaw
@@ -94,6 +94,47 @@ private theorem reached {t : ℝ} (ht : 0 ≤ t) {ω : Ω} (hx : S ≤ (X t ω).
   rw [he]
   exact ⟨le_csInf ha (fun _ hs => hs.1), csInf_le hb ⟨ht, hx⟩⟩
 
+/-- **Renewal measure on the far side of the boundary.**
+Assume passage data `L` with density `g` and its stopped strong Markov kernel.
+Assume `t ≥ 0`.
+Assume `A` is measurable and every `(x₁,x₂)` in `A` satisfies `x₁ ≥ S`.
+Then the endpoint probability of `A` is the integral over `0 ≤ s ≤ t` of `g(s)` times
+its restart probability averaged over the conditional law of the mark given `T=s`.
+Strict upper rectangles give the bivariate tail identity; no joint density is needed.
+
+Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
+Theorem 1, equations (5) and (7), and the mark disintegration (18). The measurable-set
+formulation is derived here. -/
+theorem renewalMeasure (L : PassageLaw μ X S) {t : ℝ} (ht : 0 ≤ t) {A : Set (ℝ × ℝ)}
+    (hA : MeasurableSet A) (beyond : A ⊆ Prod.fst ⁻¹' Ici S) :
+    μ.real (X t ⁻¹' A) = ∫ s in (0 : ℝ)..t, (L.density s : ℝ) *
+      ∫ z, (L.restart t (s, z)).real A
+        ∂condDistrib (fun ω => (X (passageTime X S ω) ω).2) (passageTime X S) μ s := by
+  let Z ω := (X (passageTime X S ω) ω).2
+  let η := condDistrib Z (passageTime X S) μ
+  letI := L.markov t
+  let f (s : ℝ) := ∫⁻ z, L.restart t (s, z) A ∂η s
+  have hf : Measurable f := (Kernel.measurable_coe (L.restart t) hA).lintegral_kernel_prod_right'
+  have hf' (s : ℝ) : f s < ∞ := by
+    have hle : f s ≤ ∫⁻ _ : ℝ, (1 : ℝ≥0∞) ∂η s :=
+      lintegral_mono fun z => prob_le_one
+    simpa using hle.trans_lt (by simp)
+  have hr (s : ℝ) : (f s).toReal = ∫ z, (L.restart t (s, z)).real A ∂η s := by
+    symm
+    apply integral_toReal
+    · exact ((Kernel.measurable_coe _ hA).comp (measurable_const.prodMk measurable_id)).aemeasurable
+    · exact .of_forall fun _ => measure_lt_top _ _
+  have he := measure_preimage_eq_setLIntegral_marked L.timeMeas L.markMeas
+    (L.endpoint t ht).aemeasurable measurableSet_Icc hA
+    (fun _ hx => reached ht (beyond hx)) (L.stopped t ht)
+  change μ (X t ⁻¹' A) = ∫⁻ s in Icc 0 t, f s ∂μ.map (passageTime X S) at he
+  rw [L.timeLaw t ht,
+    lintegral_withDensity_eq_lintegral_mul _ L.densityMeas.coe_nnreal_ennreal hf] at he
+  rw [Measure.real, he, ← integral_toReal ((L.densityMeas.coe_nnreal_ennreal.mul hf).aemeasurable)
+    (.of_forall fun s => ENNReal.mul_lt_top ENNReal.coe_lt_top (hf' s)),
+    intervalIntegral.integral_of_le ht, ← integral_Icc_eq_integral_Ioc]
+  exact integral_congr_ae (.of_forall fun s => by simp [Pi.mul_apply, ENNReal.toReal_mul, hr])
+
 /-- **First-kind boundary renewal equation.** For passage data `L` and any `t ≥ 0`, the probability
 that `X₁(t) ≥ S` is the integral from zero to `t` of the passage density times the boundary tail
 averaged against the conditional mark law. This uses the density and the strong Markov restart
@@ -102,37 +143,15 @@ law in `L`, but does not need continuity of that tail or its derivative.
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 Theorem 2, equation (16), using Theorem 1 and the disintegration in equation (18). -/
 theorem firstKind (L : PassageLaw μ X S) {t : ℝ} (ht : 0 ≤ t) :
-    μ.real {ω | S ≤ (X t ω).1} = ∫ s in (0 : ℝ)..t, (L.density s : ℝ) * L.averagedTail (s, t) := by
-  let Z ω := (X (passageTime X S ω) ω).2
-  let η := condDistrib Z (passageTime X S) μ
-  let A : Set (ℝ × ℝ) := Prod.fst ⁻¹' Ici S
-  have hA : MeasurableSet A := measurable_fst measurableSet_Ici
-  letI := L.markov t
-  let f (s : ℝ) := ∫⁻ z, L.restart t (s, z) A ∂η s
-  have hf : Measurable f := (Kernel.measurable_coe (L.restart t) hA).lintegral_kernel_prod_right'
-  have hf' (s : ℝ) : f s < ∞ := by
-    have hle : f s ≤ ∫⁻ _ : ℝ, (1 : ℝ≥0∞) ∂η s :=
-      lintegral_mono fun z => prob_le_one
-    simpa using hle.trans_lt (by simp)
-  have hr (s : ℝ) : (f s).toReal = L.averagedTail (s, t) := by
-    symm
-    apply integral_toReal
-    · exact ((Kernel.measurable_coe _ hA).comp (measurable_const.prodMk measurable_id)).aemeasurable
-    · exact .of_forall fun _ => measure_lt_top _ _
-  have he := measure_preimage_eq_setLIntegral_marked L.timeMeas L.markMeas
-    (L.endpoint t ht).aemeasurable measurableSet_Icc hA (fun _ hx => reached ht hx) (L.stopped t ht)
-  change μ {ω | S ≤ (X t ω).1} = ∫⁻ s in Icc 0 t, f s ∂μ.map (passageTime X S) at he
-  rw [L.timeLaw t ht, lintegral_withDensity_eq_lintegral_mul _ L.densityMeas.coe_nnreal_ennreal hf] at he
-  rw [Measure.real, he, ← integral_toReal ((L.densityMeas.coe_nnreal_ennreal.mul hf).aemeasurable)
-    (.of_forall fun s => ENNReal.mul_lt_top ENNReal.coe_lt_top (hf' s)),
-    intervalIntegral.integral_of_le ht, ← integral_Icc_eq_integral_Ioc]
-  exact integral_congr_ae (.of_forall fun s => by simp [Pi.mul_apply, ENNReal.toReal_mul, hr])
+    μ.real {ω | S ≤ (X t ω).1} = ∫ s in (0 : ℝ)..t, (L.density s : ℝ) * L.averagedTail (s, t) :=
+  L.renewalMeasure ht (measurable_fst measurableSet_Ici) Subset.rfl
 
 private theorem regular_eq (L : PassageLaw μ X S) {K : ℝ × ℝ → ℝ}
     (agree : ∀ s t, 0 < s → s < t → K (s, t) = L.averagedTail (s, t)) (t : ℝ) (ht : 0 ≤ t) :
     (∫ s in (0 : ℝ)..t, (L.density s : ℝ) * K (s, t)) = μ.real {ω | S ≤ (X t ω).1} := by
   rw [L.firstKind ht]
-  exact intervalIntegral.integral_congr_Ioo_of_le ht fun s hs => congrArg (_ * ·) (agree s t hs.1 hs.2)
+  exact intervalIntegral.integral_congr_Ioo_of_le ht fun s hs =>
+    congrArg (_ * ·) (agree s t hs.1 hs.2)
 
 /-- **Second-kind equation for the passage density.** For passage data `L`, suppose its density
 `g` is continuous on `[0,∞)` and its averaged tail on `0<s<t` has a regular representative
@@ -166,7 +185,8 @@ theorem uniqueFirstKind (L : PassageLaw μ X S) {K D : ℝ × ℝ → ℝ} (reg 
     {v : ℝ → ℝ} (hv : ContinuousOn v (Ici 0))
     (sol : ∀ t, 0 ≤ t → μ.real {ω | S ≤ (X t ω).1} = ∫ s in (0 : ℝ)..t, v s * K (s, t)) :
     EqOn v (fun s => (L.density s : ℝ)) (Ici 0) :=
-  reg.eqOn_of_integral_eq diag hv hg fun t ht => (sol t ht).symm.trans (L.regular_eq agree t ht).symm
+  reg.eqOn_of_integral_eq diag hv hg fun t ht =>
+    (sol t ht).symm.trans (L.regular_eq agree t ht).symm
 
 private theorem twice_tail {E : Type*} [MeasurableSpace E] (ν : Measure E) {Y : E → ℝ}
     (hY : Measurable Y) {m S : ℝ} {v : ℝ≥0} (hv : v ≠ 0) (h : ν.map Y = gaussianReal m v) :
