@@ -228,7 +228,9 @@ the mean support size over all distinct $r$-dimensional subcodes of $C$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(2), pp. 156–157 (minimum-to-mean step). -/
+version of August 26, 2025, §7.6, Exercise 7.16(2), p. 156, poses the generalized Plotkin bound as
+an exercise ("from previous part or otherwise"); this minimum-to-mean step is not written there and
+is proved here. -/
 theorem weight_le_mean (C : LinearCode F I) {r : ℕ} (hk : r ≤ finrank F C) :
     (weight C r hk : ℝ) ≤ ((∑ D ∈ family C r, supportSize C D : ℕ) : ℝ) / (family C r).card := by
   have hmin : (family C r).card * weight C r hk ≤ ∑ D ∈ family C r, supportSize C D := by
