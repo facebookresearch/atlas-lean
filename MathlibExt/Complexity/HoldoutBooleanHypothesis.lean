@@ -32,8 +32,9 @@ error in the list, where $N$ is the number of hypotheses. All hypotheses use the
 validation examples; ties in empirical error may be resolved by any fixed minimizer.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.4, Theorem 3.29, pp. 79–81; §3.6, Exercise 3.40(a–b), pp. 89–90.
-This is the independent validation step for a supplied list, not a running-time claim. -/
+May 2021 edition, Exercise 3.40(a–b), pp. 89–90, asks about checking a hypothesis and
+improving confidence in the learning setting of §3.4. The explicit shared-validation estimate
+for a supplied list and arbitrary finite example law is proved here. -/
 theorem holdout_boolean_hypothesis {X I : Type*} [Finite X] [MeasurableSpace X]
     [MeasurableSingletonClass X] [Fintype I] [Nonempty I] (μ : Measure X) [IsProbabilityMeasure μ]
     (label : X → Bool) (h : I → X → Bool) (m : ℕ) (hm : 0 < m) (t : ℝ) (ht : 0 < t) :
