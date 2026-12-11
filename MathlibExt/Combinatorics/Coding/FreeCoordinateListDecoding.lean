@@ -30,9 +30,11 @@ variable {A : Type*} [Fintype A] [DecidableEq A] {n : ℕ}
 Prefix each codeword with every alphabet symbol. The result consists of words of length
 $n+1$ whose tail belongs to $C$; no constraint is imposed on the new coordinate.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151 (free symbol). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. The exercise asks for the existence
+of a longer code with the stated parameters. Prefixing every word by every letter is the
+construction used here. -/
 def extend (C : Finset (Fin n → A)) : Finset (Fin (n+1) → A) :=
   (univ ×ˢ C).map (Fin.consEquiv (fun _ ↦ A)).toEmbedding
 
@@ -48,9 +50,11 @@ of $q\ge2$ symbols with decidable equality. Its free-coordinate extension contai
 words. All distinct extended words are separated by at least one position and two of them
 differ in exactly one, so the minimum distance is one regardless of the original distance.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151, asks for a length-n+1 code with
+dimension parameter k+1 and distance one. Here the exact size and unit distance are proved for
+the free-coordinate construction on any nonempty code with at least two letters. -/
 theorem size_and_distance (C : Finset (Fin n → A)) (hC : C.Nonempty) (hq : 2 ≤ Fintype.card A) :
     (extend C).card = Fintype.card A * C.card ∧
       (∀ x ∈ extend C, ∀ y ∈ extend C, x ≠ y → 1 ≤ hammingDist x y) ∧
@@ -69,9 +73,11 @@ theorem size_and_distance (C : Finset (Fin n → A)) (hC : C.Nonempty) (hq : 2 �
  $(b,y)$, the free extension has exactly $B_{e+1}+\max\{q-1,0\}B_e$ candidates. This counts
  all possible prefix symbols, not just the prefix of the center.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151 (exact count behind the budget). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. The exercise asks for a qL list
+bound, not an exact count. Here splitting on agreement in the added coordinate gives
+B_{e+1}+(q−1)B_e. -/
 theorem list_count (C : Finset (Fin n → A)) (b : A) (y : Fin n → A) (e : ℕ) :
     let count j := (C.filter fun w ↦ hammingDist y w ≤ j).card
     ((extend C).filter fun w ↦ hammingDist (Fin.cons (α := fun _ ↦ A) b y) w ≤ e+1).card =
@@ -94,9 +100,11 @@ radius $e$ contains at most $L$ codewords. At the same integer radius the free e
 has list size at most $qL$. In particular, when $0\le\rho<1$ and $\rho n=e$ is integral,
 this retains the relative decoding radius $\rho$ at length $n+1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. It asks for a relative-radius
+extension when ρn is integral. The qL bound at every fixed nonnegative integer radius is proved
+here for the explicit extension. -/
 theorem list_bound {C : Finset (Fin n → A)} {e L : ℕ} (hC : IsListDecodable C e L) :
     IsListDecodable (extend C) e (Fintype.card A * L) := by
   intro z
@@ -116,9 +124,11 @@ field $F$, prefix its members with arbitrary elements of $F$. This is a linear c
 coordinates: membership means exactly that the remaining $n$ symbols form a word in $C$.
 Its dimension exceeds that of $C$ by one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.3(2), p. 151. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.3(2), p. 151. The exercise asks to preserve
+linearity; here the free-coordinate code is constructed over any field and its one-dimensional
+increase is proved. -/
 theorem linear_free_parameters {F : Type*} [Field F]
     (C : Cslib.CodingTheory.LinearCode F (Fin n)) :
     ∃ E : Cslib.CodingTheory.LinearCode F (Fin (n + 1)),
@@ -138,9 +148,11 @@ at the nonnegative integer radius $e=\rho n$, with $0\le\rho<1$. Its free extens
 $n+1$ has list size at most $qL$ at the same relative radius $\rho$, using the floor to count
 whole symbol errors.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151 (relative radius). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. The exercise asks for the extension
+at 0<ρ<1 with ρn integral. Here the closed-ball floor at length n+1 is checked and the result
+includes ρ=0. -/
 theorem relative_list_bound {C : Finset (Fin n → A)} {e L : ℕ} {ρ : ℝ}
     (hρ : 0 ≤ ρ) (hρ' : ρ < 1) (he : ρ * n = e) (h : IsListDecodable C e L) :
     IsListDecodable (extend C) ⌊ρ * (n + 1 : ℝ)⌋₊ (Fintype.card A * L) := by
