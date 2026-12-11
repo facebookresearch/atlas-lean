@@ -21,4 +21,5 @@ example (a b : ℝ) (hab : a ≤ b) : ∫ _ in a..b, (1 : ℝ) = b - a := by
     (p := fun _ => 0) (q := fun _ => 1) continuousOn_id continuousOn_const
     (fun t _ => by simpa using hasDerivAt_id t)
     (fun t _ => by simpa using hasDerivAt_const t (1 : ℝ)) (by simp)
-  simpa using h
+  simp only [id_eq, mul_one] at h
+  exact h
