@@ -49,7 +49,7 @@ def sigmoid (u : ℝ) : ℝ := (1 + Real.tanh u) / 2
 
 private theorem tanh_derivative (u : ℝ) : HasDerivAt Real.tanh (1 / Real.cosh u ^ 2) u := by
   have heq : Real.tanh = fun t => Real.sinh t / Real.cosh t :=
-    funext fun _ => Real.tanh_eq_sinh_div_cosh
+    funext Real.tanh_eq_sinh_div_cosh
   rw [heq]
   simpa only [← sq, Real.cosh_sq_sub_sinh_sq] using
     (Real.hasDerivAt_sinh u).fun_div (Real.hasDerivAt_cosh u) (Real.cosh_pos u).ne'
@@ -154,7 +154,13 @@ private theorem exists_trajectory (k : ℝ≥0) (a : ℝ) :
     have hc : 1 ≤ Real.cosh (k * u) ^ 2 := by nlinarith [Real.one_le_cosh (k * u)]
     have hle := (div_le_one (by positivity : 0 < Real.cosh (k * u) ^ 2)).2 hc
     change -(-1 - 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2) ≤ 1 + (k : ℝ)
-    linarith only [mul_le_mul_of_nonneg_right hle k.2, k.2]
+    have hp : 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) ≤ (k : ℝ) :=
+      (mul_le_mul_of_nonneg_right hle k.2).trans_eq (one_mul _)
+    have hhalf := (div_le_div_of_nonneg_right hp (by norm_num : (0 : ℝ) ≤ 2)).trans
+      (half_le_self k.2)
+    calc
+      _ = 1 + 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2 := by ring
+      _ ≤ _ := add_le_add_left hhalf 1
   exact (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
     (fun _ => velocity k) 0 a (1 + k) (hl.continuous.comp continuous_snd) (fun _ => hl)).exists
 
@@ -180,7 +186,8 @@ theorem exists_saturation_witness (k : ℝ≥0) :
   · intro i r _ t
     fin_cases i
     · convert (hder t).add_const (1 / 2) using 1 <;>
-        simp [fieldRhs, z, sigmoid, velocity, Real.tanh_neg] <;> ring
+        simp [fieldRhs, z, sigmoid, velocity, Real.tanh_neg]
+      ring
     · simpa [z, fieldRhs, sigmoid] using (hasDerivAt_const t (1 / 2 : ℝ))
   · intro i r _
     rw [hi i r]
@@ -194,9 +201,11 @@ theorem exists_saturation_witness (k : ℝ≥0) :
     rw [hE]
     apply (((hder 0).pow 2).div_const 2).congr_deriv
     rw [hx]
-    simp [velocity, div_eq_mul_inv] <;> ring
+    simp [velocity, div_eq_mul_inv]
+    ring
   · intro γ
-    norm_num [estimateRhs, Fin.sum_univ_two, z, hx, intervalIntegral.integral_const] <;> ring
+    norm_num [estimateRhs, Fin.sum_univ_two, z, hx, intervalIntegral.integral_const]
+    ring
 
 /-- For every nonnegative feedback gain `k` and real damping `γ`, if the unit-weight estimate
 holds for the admissible zero-kernel field, then `γ ≤ 2 + 2 tanh(k/4) < 4`.
@@ -235,7 +244,7 @@ theorem homogeneous_sq_le_exp (k : ℝ≥0) {x : ℝ → ℝ}
     x t ^ 2 ≤ x 0 ^ 2 * Real.exp (-(2 * t)) := by
   have hd (s : ℝ) : HasDerivAt (fun u => (x u) ^ 2 * Real.exp (2 * u))
       (-(x s * Real.tanh (k * x s)) * Real.exp (2 * s)) s := by
-    apply (((hx s).pow 2).mul ((hasDerivAt_const_mul (2 : ℝ)).exp)).congr_deriv
+    apply (((hx s).fun_pow 2).mul ((hasDerivAt_const_mul (2 : ℝ)).exp)).congr_deriv
     ring
   have hs (s : ℝ) : 0 ≤ x s * Real.tanh (k * x s) := by
     rw [Real.tanh_eq_sinh_div_cosh]
