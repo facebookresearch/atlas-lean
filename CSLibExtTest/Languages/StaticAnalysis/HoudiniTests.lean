@@ -25,7 +25,8 @@ private def entry : Set Store := {(true, true)}
 private def swap (s t : Store) : Prop := t = s.swap
 private def secondTrue : Set Store := {s | s.2 = true}
 
-private theorem mem_both (s : Store) : s ∈ candidateConjunction p both ↔ s.1 = true ∧ s.2 = true := by
+private theorem mem_both (s : Store) :
+    s ∈ candidateConjunction p both ↔ s.1 = true ∧ s.2 = true := by
   simp [candidateConjunction, both, first, second, p]
 
 private theorem mem_first (s : Store) : s ∈ candidateConjunction p {first} ↔ s.1 = true := by
