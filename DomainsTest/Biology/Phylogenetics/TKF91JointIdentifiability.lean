@@ -23,11 +23,13 @@ example (b d ν p t : ℝ) (s : Bool) : wordProb b d ν p t [] [s] = 0 := by
 example : decodeLength (lengthMoments (fun n => sumWords n
     (wordProb 3 1 2 (1 / 4) 2 [false, true]))) = (2, 2, 6) := by
   convert decodeLength_wordProb (b := 3) (d := 1) (t := 2) (by norm_num) (by norm_num)
-    (by norm_num) 2 (1 / 4) (x := [false, true]) (by decide) using 1 <;> norm_num
+    (by norm_num) 2 (1 / 4) (x := [false, true]) (by decide) using 1
+  norm_num
 
 example : decodeLength (lengthMoments (transitionProb 1 3 2 4)) = (4, 6, 2) := by
   convert decodeLength_lengthMoments (b := 1) (d := 3) (t := 2) (by norm_num) (by norm_num)
-    (by norm_num) (M := 4) (by decide) using 1 <;> norm_num
+    (by norm_num) (M := 4) (by decide) using 1
+  norm_num
 
 -- The critical process started at length 3 has second moment 9 + 2·3·2·4 = 57.
 example : (lengthMoments (transitionProb 2 2 4 3)).2.1 = 57 := by
@@ -50,7 +52,9 @@ example (b d ν p t : ℝ) : founderWordProb b d ν p t false [false] -
 -- A nonultrametric cherry with pendant lengths 2 and 3 and no stem above the root.
 private def cherry : MetricPhylogeny 2 where
   clades := {{0}, {1}, Finset.univ}
-  binary := by unfold MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy; decide
+  binary := by
+    unfold MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy
+    simp [Finset.forall_mem_insert, Finset.exists_mem_insert, Fin.forall_fin_succ] <;> decide
   edge C := if C = {0} then 2 else if C = {1} then 3 else 0
   edge_pos C hC hroot := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hC

@@ -43,6 +43,8 @@ noncomputable section
 three, each computed as `∑ nᵏ p(n)`. The sums are totalized; all three converge for the
 nonnegative rates and times of the linear birth–death transition law.
 
+Domain: any real-valued mass function on the natural numbers.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorem 2. -/
 def lengthMoments (p : ℕ → ℝ) : ℝ × ℝ × ℝ :=
   (∑' n : ℕ, (n : ℝ) * p n, ∑' n : ℕ, (n : ℝ) ^ 2 * p n, ∑' n : ℕ, (n : ℝ) ^ 3 * p n)
@@ -52,6 +54,8 @@ factorial cumulants are `u = (s-a-a²)/a` and `v = (c-3s+2a-3a(s-a)+2a³)/a`. Pu
 `B = √(2v-3u²)` and `H = (u+B)/2`. Return `M = a/B`, `λt = H log(B)/(B-1)` and
 `μt = λt-log(B)`, using `λt = H` when `B = 1`. This total function is an inverse on the
 moment triples of nonempty initial sequences, not on arbitrary triples of reals.
+
+Domain: any real triple; the inverse theorem assumes a nonempty root and nonnegative rates and time.
 
 Sources: derived here from Xue, Legried and Fan, arXiv:2410.09620v2, §4.1, equations (5),
 (6), (11); the square-root form eliminates the rate ratio. -/
@@ -213,6 +217,8 @@ first three raw length moments returns exactly `(M,d*t,b*t)`. This gives a left 
 the scaled parameters, not on the unscaled triple `(b,d,t)`. The proof also covers balanced
 rates and time zero; at initial length zero every length law is the point mass at zero.
 
+Hypotheses: `0 ≤ b`, `0 ≤ d`, `0 ≤ t` and `M ≠ 0`.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorem 2 and Proposition 1 (unequal
 positive rates); the endpoint and balanced extensions are derived here from Kendall's law. -/
 theorem decodeLength_lengthMoments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t)
@@ -237,6 +243,8 @@ theorem decodeLength_lengthMoments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
 /-- **Critical length law.** For common insertion and deletion rate `d ≥ 0`, time `t ≥ 0`
 and `M > 0` ordinary initial sites, the first two raw moments `a,s` obey `a=M`,
 `s=M²+2Mdt`, and hence `(s-a²)/(2a)=dt`. No immortal site contributes immigration.
+
+Hypotheses: `0 ≤ d`, `0 ≤ t`, `M ≠ 0`, and the two rates both equal `d`.
 
 Sources: derived here from Xue, Legried and Fan, arXiv:2410.09620v2, Definition 1 and the
 second-moment differential equation in §4.4; this is the critical linear birth–death case. -/
@@ -297,6 +305,8 @@ private lemma mixedMoment {b d w u v : ℝ} {M : ℕ} {f g A C : ℕ → ℝ} {m
 /-- For `b,d,w,u,v ≥ 0` and any initial length `M`, mixing over the common ancestor gives
 nonnegative pair masses whose sum over all pairs of leaf lengths is one.
 
+Hypotheses: `b,d,w,u,v ≥ 0`; `M` is any natural number.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, equation (25); normalization derived here. -/
 theorem pairLengthProb_probability {b d w u v : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hw : 0 ≤ w)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (M : ℕ) :
@@ -350,6 +360,8 @@ deletion rates `b,d`, nonnegative shared and pendant durations `w,u,v` and `M �
 `exp(-(d-b)D/2) = (d-b)/(M(b+d)) exp((d-b)S/2) Cov + exp(-(d-b)S/2)`, and the fork
 is at depth `(S-D)/2`. The covariance uses the joint law, not an independent product of
 leaf marginals. No ultrametric or stationarity assumption is made.
+
+Hypotheses: `0 < b`, `0 < d`, `b ≠ d`, `0 ≤ w`, `0 ≤ u`, `0 ≤ v`, `M ≠ 0`.
 
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorem 5, equations (9), (10), (25). -/
 theorem pairwise_distance {b d w u v : ℝ} (hb : 0 < b) (hd : 0 < d) (hne : b ≠ d)
@@ -499,6 +511,8 @@ holds for all real arguments; the probability interpretation has `b,d,ν,t ≥ 0
 `0 ≤ p ≤ 1`. In particular the length marginal does not depend on the digits, the letter
 frequencies, or the substitution rate.
 
+Hypotheses: none beyond real parameters, a binary word and a natural length.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 following Definition 2 and §4.1. -/
 theorem wordProb_length (b d ν p t : ℝ) (x : List Bool) (n : ℕ) :
     sumWords n (wordProb b d ν p t x) = transitionProb b d t x.length n := by
@@ -548,6 +562,8 @@ private lemma founder_memory_le {b d ν t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
 frequency `p ∈ [0,1]`, the masses from each initial word are nonnegative and normalized:
 summing over all words grouped by length gives one, including from the empty word.
 
+Hypotheses: `b,d,ν,t ≥ 0`, `0 ≤ p ≤ 1`; the initial binary word may be empty.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Definition 1 and §7.3. -/
 theorem wordProb_probability {b d ν p t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hν : 0 ≤ ν)
     (hp : p ∈ Set.Icc 0 1) (ht : 0 ≤ t) (x : List Bool) :
@@ -584,6 +600,8 @@ its moments. Neither the substitution rate nor the letter frequencies are inputs
 inverse; the identity in those two arguments is algebraic and in particular holds throughout
 the probability domain `ν ≥ 0`, `0 ≤ p ≤ 1`.
 
+Hypotheses: `b,d,t ≥ 0` and `x` nonempty; `ν,p` are arbitrary reals in the identity.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorems 1–2. -/
 theorem decodeLength_wordProb {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t)
     (ν p : ℝ) {x : List Bool} (hx : x ≠ []) :
@@ -600,15 +618,20 @@ order enter the representation, and there are no unobservable unary vertices or 
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 and Theorem 5; Semple and Steel,
 *Phylogenetics* (2003), rooted hierarchies. -/
 structure MetricPhylogeny (n : ℕ) where
-  /-- The clades, including the root and the singletons. -/
+  /-- The clades, including the root and the singletons.
+  Sources: Semple and Steel, *Phylogenetics* (2003), rooted hierarchies. -/
   clades : Finset (Finset (Fin n))
-  /-- The clades form a binary hierarchy on all labels. -/
+  /-- The clades form a binary hierarchy on all labels.
+  Sources: Semple and Steel, *Phylogenetics* (2003), rooted hierarchies. -/
   binary : MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy Finset.univ clades
-  /-- Length of the edge entering a clade, zero for the root and nonclades. -/
+  /-- Length of the edge entering a clade, zero for the root and nonclades.
+  Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 (metric tree). -/
   edge : Finset (Fin n) → ℝ
-  /-- Every nonroot clade has a strictly positive incoming edge length. -/
+  /-- Every nonroot clade has a strictly positive incoming edge length.
+  Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 (metric tree). -/
   edge_pos : ∀ C ∈ clades, C ≠ Finset.univ → 0 < edge C
-  /-- The root and nonclades have no incoming edge. -/
+  /-- The root and nonclades have no incoming edge.
+  Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 (rooted tree); zero convention here. -/
   edge_zero : ∀ C, C ∉ clades ∨ C = Finset.univ → edge C = 0
 
 /-- The depth shared by `u,v` is the sum of the lengths of the edges whose clades contain

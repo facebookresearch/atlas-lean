@@ -24,6 +24,9 @@ within each model. Equality of the length-pair laws for every ordered pair of le
 edge lengths in units of the respective deletion rate. Neither an ultrametric tree nor
 known base frequencies, indel rates, or root length are required.
 
+Hypotheses: `n ≥ 2`, both initial lengths nonzero, both trees binary with positive edge lengths,
+both rate pairs positive and off the diagonal, and all ordered leaf-pair laws equal.
+
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorems 1 and 5 and equation (25);
 Journal of Computational Biology (2026), https://doi.org/10.1177/15578666261504447. -/
 theorem_wanted phylogeny_identifiable {n : ℕ} (hn : 2 ≤ n) (T T' : MetricPhylogeny n)
@@ -38,6 +41,9 @@ rates and unequal insertion/deletion rates in each model. If the zero frequency 
 same known `p ∈ (0,1)` and the entire single-leaf word laws coincide, then the ordered root
 words coincide and so do the substitution rates times the respective leaf depths.
 `decodeLength_wordProb` gives both scaled indel rates without knowing `p`.
+
+Hypotheses: both root words nonempty, all six rates and both leaf times positive, each birth
+rate distinct from its deletion rate, common `0 < p < 1`, and identical single-leaf laws.
 
 Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorems 1, 3 and 4;
 Journal of Computational Biology (2026), https://doi.org/10.1177/15578666261504447. -/
