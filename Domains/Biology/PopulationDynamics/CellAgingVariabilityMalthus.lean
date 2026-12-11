@@ -209,9 +209,10 @@ private theorem uniform_prob : IsProbabilityMeasure uniformSpeed := by
   constructor
   norm_num [uniformSpeed, smul_apply, Measure.restrict_apply, Real.volume_Ioc,
     ENNReal.ofReal_div_of_pos]
+  exact ENNReal.mul_inv_cancel (by norm_num) (by finiteness)
 
 private theorem speed_mem : ∀ᵐ v ∂uniformSpeed, v ∈ Icc (3 / 4 : ℝ) (5 / 4) :=
-  ae_smul_measure ((ae_restrict_mem (μ := volume) measurableSet_Ioc).mono
+  Measure.ae_smul_measure ((ae_restrict_mem (μ := volume) measurableSet_Ioc).mono
     fun _ h => Ioc_subset_Icc_self h) (2 : ℝ≥0∞)
 
 /-- The mean of the uniform speed law on `[3/4, 5/4]` equals one.
@@ -239,10 +240,11 @@ private theorem exp_recip_concave {c : ℝ} (hc : 0 < c) (hc' : c < 3 / 2) :
   have d' : HasDerivAt D (exp (-c / x) * c * (c - 2 * x) / x ^ 4) x := by
     convert (d hx').mul ((hasDerivAt_const x c).div ((hasDerivAt_id x).pow 2)
       (pow_ne_zero _ hx'.ne')) using 1
-    dsimp [D]
-    field_simp
-    <;> ring
-  change deriv (deriv _) x < 0
+    · rfl
+    · dsimp [D]
+      field_simp
+      ring
+  change deriv (deriv (fun y : ℝ => exp (-c / y))) x < 0
   rw [eq.deriv_eq, d'.deriv]
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (mul_pos (exp_pos _) hc)
     (by linarith [hx.1])) (pow_pos hx' _)
@@ -268,8 +270,9 @@ private theorem reference_test :
   rw [intervalIntegral.integral_sub (hg.intervalIntegrable _ _) (hf.intervalIntegrable _ _)] at gap
   have val : (∫ a in (0 : ℝ)..1, g a) = 1 / 2 := by
     dsimp [g]
-    rw [intervalIntegral.integral_sub ((continuous_const.mul continuous_id).intervalIntegrable _ _)
-      ((continuous_const.mul (continuous_id.pow 2)).intervalIntegrable _ _),
+    have c₁ : Continuous (fun a : ℝ => 2 * a) := by fun_prop
+    have c₂ : Continuous (fun a : ℝ => 3 / 2 * a ^ 2) := by fun_prop
+    rw [intervalIntegral.integral_sub (c₁.intervalIntegrable _ _) (c₂.intervalIntegrable _ _),
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_id,
       integral_pow]
     norm_num
@@ -292,7 +295,7 @@ theorem finiteAge_counterexample :
       (∀ s > 0, renewal μ ψ (Measure.dirac 1) s = 1 / 2 ↔ s = r) := by
   let μ := volume.restrict (Ioc (0 : ℝ) 1)
   let w := fun a : ℝ => 2 * a
-  haveI := uniform_prob
+  have := uniform_prob
   have ha : ∀ᵐ a ∂μ, a ∈ Ioc (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioc
   have ha₀ := ha.mono fun a h => h.1
   have wi : Integrable w μ := (continuous_const.mul continuous_id).integrableOn_Ioc
@@ -302,7 +305,7 @@ theorem finiteAge_counterexample :
     rw [← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_const_mul,
       integral_id]
     norm_num
-  haveI : NeZero μ := ⟨fun h => by simp [h] at wm⟩
+  have : NeZero μ := ⟨fun h => by simp [h] at wm⟩
   have hp : ∀ᵐ v ∂uniformSpeed, 0 < v := speed_mem.mono fun v h => by linarith [h.1]
   have hv1 : ∀ᵐ v ∂Measure.dirac (1 : ℝ), 0 < v := by simp
   have ref := renewal_roots wi wn wm ha₀ hv1
@@ -322,13 +325,15 @@ theorem finiteAge_counterexample :
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]; norm_num
     linarith [Real.log_two_lt_d9]
   have vi : Integrable id uniformSpeed := (integrable_const (2 : ℝ)).mono' (by fun_prop)
-    (speed_mem.mono fun v h => by change ‖v‖ ≤ 2; rw [Real.norm_of_nonneg (by linarith [h.1])];
-                                 linarith [h.2])
+    (speed_mem.mono fun v h => by
+      change ‖v‖ ≤ 2
+      rw [Real.norm_of_nonneg (by linarith [h.1])]
+      linarith [h.2])
   have nc : ¬id =ᵐ[uniformSpeed] fun _ => ∫ v, v ∂uniformSpeed := by
     rw [uniformSpeed_mean]
     intro he
     have hn : ∀ᵐ v ∂uniformSpeed, v ≠ 1 :=
-      ae_smul_measure (ae_restrict_of_ae (volume.ae_ne (1 : ℝ))) (2 : ℝ≥0∞)
+      Measure.ae_smul_measure (ae_restrict_of_ae (volume.ae_ne (1 : ℝ))) (2 : ℝ≥0∞)
     obtain ⟨v, heq, hne⟩ := (he.and hn).exists
     exact hne heq
   have atR : renewal μ w uniformSpeed r < renewal μ w (Measure.dirac 1) r := by
