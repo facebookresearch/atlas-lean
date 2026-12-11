@@ -9,7 +9,7 @@
 - [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md)
 - [Additivity of character Fourier integrals on the integrable domain](fourier-integral-add.md)
 
-## Derivatives and decay for Euclidean Fourier integrals
+## Derivatives and decay for Schwartz functions
 
-- [Fourier transform of integrable mixed partial derivatives](fourier-transform-of-integrable-mixed-partials.md)
-- [Weighted decay of the Fourier transform from integrable derivatives](weighted-fourier-decay-from-integrable-derivatives.md)
+- [Fourier transform of mixed partial derivatives of a Schwartz function](fourier-transform-of-schwartz-mixed-partials.md)
+- [Monomial bounds for the Fourier transform of a Schwartz function](monomial-bounds-for-fourier-transforms-of-schwartz-functions.md)
