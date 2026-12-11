@@ -36,8 +36,8 @@ example : (fullyBalancedDrawing () 3).subtreeProfile = (8, 12, 12) := rfl
 example : (plugSubtree [(false, cherry), (true, tip)] three).subtreeProfile = (6, 12, 6) := rfl
 -- The explicit echelon construction chooses 4:1 at five leaves, not 3:2.
 example : echelonTree ⟨5, by decide⟩ = node four tip := by
-  have one : echelonTree ⟨1, by decide⟩ = tip := by rw [echelonTree]
+  have one : echelonTree ⟨1, by decide⟩ = tip := (echelonTree_unfold _).trans rfl
   calc
-    echelonTree ⟨5, by decide⟩ = node four (echelonTree ⟨1, by decide⟩) := by
-      rw [echelonTree]
+    echelonTree ⟨5, by decide⟩ = node four (echelonTree ⟨1, by decide⟩) :=
+      (echelonTree_unfold _).trans rfl
     _ = node four tip := congrArg (node four) one

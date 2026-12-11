@@ -847,6 +847,18 @@ termination_by n.val
 decreasing_by
   apply Nat.sub_lt n.property (Nat.two_pow_pos _)
 
+/-- The computation rule for the echelon tree at a positive size `n`: the singleton case
+returns a leaf; above one, split off the fully balanced drawing of height `⌈log₂ n⌉−1`.
+
+Sources: Knüver and Fischer, §2.1, doi:10.1007/s00026-026-00860-8. -/
+theorem echelonTree_unfold (n : {m : ℕ // 0 < m}) :
+    echelonTree n = if h : 1 < n.val then
+      let k := Nat.clog 2 n.val - 1
+      node (fullyBalancedDrawing () k)
+        (echelonTree ⟨n.val - 2 ^ k, Nat.sub_pos_of_lt (Nat.pow_pred_clog_lt_self 2 h)⟩)
+    else leaf () := by
+  rw [echelonTree]
+
 private theorem echelon_spec (n : {m : ℕ // 0 < m}) :
     (echelonTree n).leaves.card = n.val ∧ (echelonTree n).minorSum = bitsBelow n.val := by
   rw [echelonTree]
