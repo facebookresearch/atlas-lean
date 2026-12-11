@@ -56,8 +56,8 @@ $i$ facing $j$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.5.2, Definition 11.5.9 and Lemma 11.5.10, pp. 222–224 (routing
-identity). -/
+version of August 26, 2025, §11.5.2, Definition 11.5.8, p. 221 (the routing identity is the defining
+clause of $G$-mixing) and Definition 11.5.9, p. 222. -/
 theorem encode_at_edge (L R : (v : V) → Fin B ≃ G.neighborSet v) (outer : M → V → A)
     (inner : A → Fin B → Γ) (x : M) {i j : V} (hij : G.Adj i j) :
     encode G L R outer inner x j ((R j).symm ⟨i, G.adj_symm hij⟩) =
@@ -132,8 +132,9 @@ any of its ports differs; the letter and symbol alphabets have decidable equalit
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.5.2, Lemma 11.5.10, pp. 222–224 (distance claim; the pairwise
-proof also covers nonlinear encoders). -/
+version of August 26, 2025, §11.5.2, Lemma 11.5.10, pp. 222–224, which states this distance bound
+for $\mathbb F_2$-linear codes over $\mathbb F_{2^s}$; the version for arbitrary encoders and
+alphabets is proved here. -/
 theorem relativeDistance_le_encode [Nonempty V] (L R : (v : V) → Fin B ≃ G.neighborSet v)
     (outer : M → V → A) (inner : A → Fin B → Γ) {ρ ε δo δi : ℝ}
     (hG : IsSpectralExpander G B ρ) (hB : 0 < B) (hδo : 0 < δo) (hε : 0 ≤ ε)
