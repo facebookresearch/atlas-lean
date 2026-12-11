@@ -1205,4 +1205,87 @@ theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
     obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
     exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h, (obs c b).mpr ha⟩
 
+/-- State-module interface: Boolean presynaptic activation, analog postsynaptic activation,
+and the rational plastic weight between them.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Eq. (2);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+structure StateCells where
+  pre : ℚ
+  post : ℚ
+  weight : ℚ
+
+/-- One synchronous state-cell tick with external synaptic sums `p,q`: update the Boolean
+pre cell by the threshold, the analog post cell by the sigmoid of `q + w pre`, and the weight
+by the floored old and new activations in Rule 1.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 8–10, Eqs. (1)–(2);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def stateTick (lo hi η p q : ℚ) (s : StateCells) : StateCells :=
+  let x := spike p
+  let y := sigmoid (q + s.weight * s.pre)
+  ⟨x,y,statePlasticity lo hi η s.weight s.pre s.post x y⟩
+
+/-- Evaluate the Fig. 9 pulse chain from the entry cell to its end. Each triple contributes
+external signals `(2,-2),(-2,2),(-2,-2)` on the increasing chain, and the first two signals
+in reverse order on the decreasing chain. All three ticks use the synapse recurrence.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Algorithm 1, lines 27–31;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def chainTicks (lo hi η : ℚ) (up : Bool) : ℕ → StateCells → StateCells
+  | 0,s => s
+  | d+1,s =>
+      let a := if up then stateTick lo hi η 2 (-2) s else stateTick lo hi η (-2) 2 s
+      let b := if up then stateTick lo hi η (-2) 2 a else stateTick lo hi η 2 (-2) a
+      chainTicks lo hi η up d (stateTick lo hi η (-2) (-2) b)
+
+private theorem clip_bounds {lo hi w : ℚ} (h : lo ≤ hi) :
+    lo ≤ max lo (min hi w) ∧ max lo (min hi w) ≤ hi :=
+  ⟨le_max_left _ _, max_le h (min_le_left _ _)⟩
+
+private theorem chain_eval {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1)
+    (up : Bool) (d : ℕ) (w : ℚ) (hl : lo ≤ w) (ht : w ≤ hi) :
+    chainTicks lo hi η up d ⟨0,0,w⟩ = ⟨0,0,stateTrain lo hi η up d w⟩ := by
+  induction d generalizing w with
+  | zero => rfl
+  | succ d ih =>
+    let v := if up then statePlasticity lo hi η w 1 0 0 1 else statePlasticity lo hi η w 0 1 1 0
+    have hv : lo ≤ v ∧ v ≤ hi := by cases up <;> exact clip_bounds (hl.trans ht)
+    suffices triple : (let a := if up then stateTick lo hi η 2 (-2) ⟨0,0,w⟩
+          else stateTick lo hi η (-2) 2 ⟨0,0,w⟩
+        let b := if up then stateTick lo hi η (-2) 2 a else stateTick lo hi η 2 (-2) a
+        stateTick lo hi η (-2) (-2) b) = ⟨0,0,v⟩ by
+      change chainTicks lo hi η up d _ = ⟨0,0,stateTrain lo hi η up d v⟩
+      rw [triple, ih v hv.1 hv.2]
+    have hw : max lo (min hi w) = w := by rw [min_eq_right ht, max_eq_right hl]
+    have hkeep : max lo (min hi v) = v := by rw [min_eq_right hv.2, max_eq_right hv.1]
+    have plus : sigmoid (2 + w) = 1 := by
+      rw [sigmoid, min_eq_left (by linarith), max_eq_right (by norm_num)]
+    have minus : sigmoid (-2 + v) = 0 := clip_below (by linarith [hv.2])
+    have firstUp : stateTick lo hi η 2 (-2) ⟨0,0,w⟩ = ⟨1,0,w⟩ := by
+      norm_num [stateTick, spike, sigmoid, statePlasticity, hw]
+    have firstDown : stateTick lo hi η (-2) 2 ⟨0,0,w⟩ = ⟨0,1,w⟩ := by
+      norm_num [stateTick, spike, sigmoid, statePlasticity, hw]
+    cases up with
+    | true =>
+      have h₂ : stateTick lo hi η (-2) 2 ⟨1,0,w⟩ = ⟨0,1,v⟩ := by
+        norm_num [stateTick, spike, plus, v]
+      simp only [↓reduceIte, firstUp, h₂]
+      norm_num [stateTick, spike, sigmoid, statePlasticity, hkeep]
+    | false =>
+      have h₂ : stateTick lo hi η 2 (-2) ⟨0,1,w⟩ = ⟨1,0,v⟩ := by
+        norm_num [stateTick, sigmoid, spike, v]
+      simp only [Bool.false_eq_true, ↓reduceIte, firstDown, h₂]
+      norm_num [stateTick, spike, minus, statePlasticity, hkeep]
+
+/-- With `0 < lo ≤ w ≤ hi < 1`, a read pulse into the state module exposes exactly `w`
+at the analog post cell after two ticks; because its floor is zero, reading does not change
+the weight. A third quiet tick returns both cells to silence.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 8–9, Eqs. (1)–(2);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+theorem stateRead {lo hi η w : ℚ} (h₀ : 0 < lo) (hl : lo ≤ w) (ht : w ≤ hi) (h₁ : hi < 1) :
+    let s := stateTick lo hi η 0 0 (stateTick lo hi η 1 0 ⟨0,0,w⟩)
+    s.post = w ∧ stateTick lo hi η 0 0 s = ⟨0,0,w⟩ := by
+  have h : max lo (min hi w) = w := by rw [min_eq_right ht, max_eq_right hl]
+  have hw : sigmoid w = w := clip_mid (by linarith) (by linarith)
+  have hf : ⌊w⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
+  norm_num [stateTick, spike, statePlasticity, hw, hf, h]
+
 end STDPCounterMachine
