@@ -26,11 +26,10 @@ The shared affine changes at the outside and at the input are part of the statem
 ## Proof depends on
 
 - [Natural degree is multiplicative under polynomial composition](degree.md)
-- [Trace formula for the monic Chebyshev polynomials](../../../orthogonal-polynomials/kassel-reutenauer-polynomials/chebyshev-c-eq-trace-pow.md)
 
 ## Expansion
 
-The proof still needs the genus-zero calculation for the curve defined by the two outer polynomials and its ramification constraints (Zieve–Müller, appendix). The positive-characteristic extension is cited in §5.2, not proved by the complex appendix.
+For the complex proof, the missing steps are the genus-zero ramification count and the passage from the resulting branch data to the power or Chebyshev factors (Zieve–Müller, appendix, pp. 32–34; Lemmas 3.2 and 3.8). For the Chebyshev case the proof recognizes the composite from its branch data and then identifies its two components up to affine changes. Section 5.2, p. 31, attributes the tame positive-characteristic form of Theorem 2.17 to Zannier; it does not transfer Lemma 3.2 to that setting.
 
 ## Sources
 
