@@ -254,64 +254,54 @@ theorem litB_run (i a o : List Bool) (n m : ℕ) : ∀ (t k : ℕ) (v : Option B
       exact Run.head (by simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) h
 
 
+/-- **Unary drain loops.** Let $c(j, o, v)$ be configurations indexed by a counter value $j$, a bit
+string $o$ and an optional bit $v$, and $d(o)$ configurations indexed by a bit string $o$. If, for
+all $j$, $o$ and $v$, $c(0, o, v)$ leads to $d(o)$ in exactly one step and one step takes
+$c(j + 1, o, v)$ to $c(j, 1o, 1)$, then $c(n, o, v)$ leads to $d(1^n o)$ in exactly $n + 1$ steps,
+where $1^n$ is $n$ copies of $1$. Both one-step facts default to unfolding the program. -/
+private theorem drain_run (c : ℕ → List Bool → Option Bool → TM2.Cfg (fun _ : Stk => Bool) Lab
+      (Option Bool)) (d : List Bool → TM2.Cfg (fun _ : Stk => Bool) Lab (Option Bool))
+    (n : ℕ) (o : List Bool) (v : Option Bool)
+    (h0 : ∀ o v, Run 1 (c 0 o v) (d o) := by
+      intro o v; exact Run.single (by simp [prog, TM2.stepAux, List.replicate_succ]))
+    (hs : ∀ j o v, TM2.step prog (c (j + 1) o v) = some (c j (true :: o) (some true)) := by
+      intro j o v; simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) :
+    Run (n + 1) (c n o v) (d (List.replicate n true ++ o)) := by
+  induction n generalizing o v with
+  | zero => exact h0 o v
+  | succ n ih =>
+      rw [List.replicate_succ', List.append_assoc]
+      exact Run.head (hs n o v) (ih (true :: o) (some true))
+
 theorem eN_run (i a : List Bool) (k m t : ℕ) : ∀ (n : ℕ) (o : List Bool) (v : Option Bool),
     Run (n + 1) ⟨some .eN, v, stk i a o n k m t⟩
-      ⟨some .eK, none, stk i a (List.replicate n true ++ o) 0 k m t⟩ := by
-  intro n
-  induction n with
-  | zero => intro o v; exact Run.single (by simp [prog, TM2.stepAux])
-  | succ n ih =>
-      intro o v
-      have h := ih (true :: o) (some true)
-      rw [show List.replicate n true ++ true :: o = List.replicate (n + 1) true ++ o by
-        simp [List.replicate_succ']] at h
-      exact Run.head (by simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) h
+      ⟨some .eK, none, stk i a (List.replicate n true ++ o) 0 k m t⟩ := fun n o v =>
+  drain_run (fun n o v => ⟨some .eN, v, stk i a o n k m t⟩)
+    (fun o => ⟨some .eK, none, stk i a o 0 k m t⟩) n o v
 
 theorem eK_run (i a o : List Bool) (n m t : ℕ) : ∀ (k : ℕ) (v : Option Bool),
     Run (k + 1) ⟨some .eK, v, stk i a o n k m t⟩
-      ⟨some (.rd true), none, stk i a o n 0 (m + 1) t⟩ := by
-  intro k
-  induction k with
-  | zero => intro v; exact Run.single (by simp [prog, TM2.stepAux, ← List.replicate_succ])
-  | succ k ih =>
-      intro v
-      exact Run.head (by simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) (ih (some true))
+      ⟨some (.rd true), none, stk i a o n 0 (m + 1) t⟩ := fun k v =>
+  drain_run (fun k _ v => ⟨some .eK, v, stk i a o n k m t⟩)
+    (fun _ => ⟨some (.rd true), none, stk i a o n 0 (m + 1) t⟩) k [] v
 
 theorem fK_run (i a o : List Bool) (n m t : ℕ) (ins : Bool) : ∀ (k : ℕ) (v : Option Bool),
     Run (k + 1) ⟨some (.fK ins), v, stk i a o n k m t⟩
-      ⟨some (if ins then .fN else .fM), none, stk i a (false :: o) n 0 m t⟩ := by
-  intro k
-  induction k with
-  | zero => intro v; exact Run.single (by simp [prog, TM2.stepAux])
-  | succ k ih =>
-      intro v
-      exact Run.head (by simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) (ih (some true))
+      ⟨some (if ins then .fN else .fM), none, stk i a (false :: o) n 0 m t⟩ := fun k v =>
+  drain_run (fun k _ v => ⟨some (.fK ins), v, stk i a o n k m t⟩)
+    (fun _ => ⟨some (if ins then .fN else .fM), none, stk i a (false :: o) n 0 m t⟩) k [] v
 
 theorem fN_run (i a : List Bool) (k m t : ℕ) : ∀ (n : ℕ) (o : List Bool) (v : Option Bool),
     Run (n + 1) ⟨some .fN, v, stk i a o n k m t⟩
-      ⟨some .fM, none, stk i a (false :: (List.replicate n true ++ o)) 0 k m t⟩ := by
-  intro n
-  induction n with
-  | zero => intro o v; exact Run.single (by simp [prog, TM2.stepAux])
-  | succ n ih =>
-      intro o v
-      have h := ih (true :: o) (some true)
-      rw [show List.replicate n true ++ true :: o = List.replicate (n + 1) true ++ o by
-        simp [List.replicate_succ']] at h
-      exact Run.head (by simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) h
+      ⟨some .fM, none, stk i a (false :: (List.replicate n true ++ o)) 0 k m t⟩ := fun n o v =>
+  drain_run (fun n o v => ⟨some .fN, v, stk i a o n k m t⟩)
+    (fun o => ⟨some .fM, none, stk i a (false :: o) 0 k m t⟩) n o v
 
 theorem fM_run (i a : List Bool) (n k t : ℕ) : ∀ (m : ℕ) (o : List Bool) (v : Option Bool),
     Run (m + 1) ⟨some .fM, v, stk i a o n k m t⟩
-      ⟨none, none, stk i a (List.replicate m true ++ o) n k 0 t⟩ := by
-  intro m
-  induction m with
-  | zero => intro o v; exact Run.single (by simp [prog, TM2.stepAux])
-  | succ m ih =>
-      intro o v
-      have h := ih (true :: o) (some true)
-      rw [show List.replicate m true ++ true :: o = List.replicate (m + 1) true ++ o by
-        simp [List.replicate_succ']] at h
-      exact Run.head (by simp [TM2.step, prog, TM2.stepAux, List.replicate_succ]) h
+      ⟨none, none, stk i a (List.replicate m true ++ o) n k 0 t⟩ := fun m o v =>
+  drain_run (fun m o v => ⟨some .fM, v, stk i a o n k m t⟩)
+    (fun o => ⟨none, none, stk i a o n k 0 t⟩) m o v
 
 /-- **The converter's final phase.** Write $0$ for false, $1$ for true and $1^j$ for $j$ copies
 of $1$. Let $o$ be a bit string, $\iota$ a flag saying whether a clause is open, and $n, k, m$
