@@ -83,7 +83,7 @@ is the normalized Gram–Schmidt list of $v$ if and only if it is orthonormal, e
 spans the same subspace as the corresponding prefix of $v$, and the coefficient of $w_i$ in
 $v_i$ is a positive real number for every $i$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercises 9–10, p. 208](https://linear.axler.net/LADR4e.pdf#page=222), for the process in
 [6.32, p. 201](https://linear.axler.net/LADR4e.pdf#page=215). -/
 theorem eq_gramSchmidtNormed_iff (v w : Fin m → E) (hv : LinearIndependent K v) :
