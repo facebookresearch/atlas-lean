@@ -1,6 +1,6 @@
 # From a fenced input slice to a grammar
 
-The transfer problem is to represent the halting inputs in one slice of a fixed linear bounded machine by a finite context-sensitive grammar. Use the machine $F$ and word encoding $e$ of the input-slice emptiness result. For each code $c$, the target is an effective construction of a grammar $G_c$ generating **exactly** the fenced words consisting of a wall, $i$ left padding cells, the encoded word $e(c)$, $j$ right padding cells and a wall, on which $F$ halts, with $i,j\ge 0$.
+Fix the linear bounded machine $F$ and the primitive recursive word encoding $e$ of the input-slice emptiness result, taking halting as acceptance. There is an effective map from codes $c$ to finite context-sensitive grammars $G_c$. The language of $G_c$ consists **exactly** of the inputs on which $F$ halts that have the form: a wall, $i$ left padding cells, the letters of $e(c)$, $j$ right padding cells, and a wall, with $i,j\ge 0$.
 
 A breakdown must specify how to recognize the slice uniformly in $c$, how halting is represented by acceptance, and how to convert the resulting finite machine description to grammar productions. Correctness needs both inclusions: each halting input in the slice is generated, and every generated word is such an input. The end walls make each input nonempty.
 
@@ -20,5 +20,5 @@ A breakdown must specify how to recognize the slice uniformly in $c$, how haltin
 
 ## Sources
 
-- J. E. Hopcroft and J. D. Ullman, *Introduction to Automata Theory, Languages, and Computation* (1979), Theorem 9.6, pp. 226–227 (from a linear bounded automaton to a grammar for its nonempty accepted words); solution to Exercise 9.13, p. 231 (grammar emptiness).
+- J. E. Hopcroft and J. D. Ullman, *Introduction to Automata Theory, Languages, and Computation* (1979), Theorem 9.6, pp. 226–227 (constructing a grammar for the nonempty words accepted by a linear bounded automaton), and the solutions to Exercises 9.10 and 9.13, pp. 230–231 (the two-track intersection construction and grammar emptiness). Here the second language in the intersection is the regular language of fenced inputs with the prescribed middle word $e(c)$.
 - M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., §5.1, Theorem 5.10 (emptiness for linear bounded automata). The fenced slices specify the version of the transfer asked for here.

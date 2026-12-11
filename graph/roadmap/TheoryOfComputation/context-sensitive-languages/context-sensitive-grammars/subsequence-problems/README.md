@@ -19,12 +19,12 @@ A grammar describes an entire language by finitely many productions. A subsequen
 
 ## The reductions from emptiness
 
-The proof of Theorem 16 of Fazekas and coauthors uses four test languages. Write $L$ for the given language over $\Sigma=\{1,\ldots,\sigma\}$, where $\sigma\ge 1$. Let $A=12\cdots\sigma$ list the letters in order, let $0$ be fresh, and put $B=0A$. In the following list, juxtaposition denotes concatenation and $B^+$ denotes one or more copies of $B$.
+The proof of [Theorem 16 of Fazekas and coauthors](https://doi.org/10.4230/LIPIcs.ISAAC.2024.28) gives four grammar constructions. Let $S$ be the start symbol of the grammar for $L$ over $\Sigma=\{1,\ldots,\sigma\}$, where $\sigma\ge 1$. Write $A=12\cdots\sigma$, let $0$ be a fresh terminal, and put $B=0A$. In each construction $S'$ is a fresh start symbol. For constructions that prefix an old derivation, use the [normal form with only nonterminals on old left sides](nonterminal-left-sides.md).
 
-- **Some or every word contains a pattern.** In $\{0\}\cup\sigma L$, some word contains the one-letter pattern $\sigma$ exactly when $L$ is nonempty. Every word contains $0$ exactly when $L$ is empty.
-- **Some word is universal.** The language $AL$ contains a $1$-universal word over $\Sigma$ exactly when $L$ is nonempty.
-- **Every word is universal.** Every word of $\{B\}\cup L$ is $1$-universal over $\Sigma\cup\{0\}$ exactly when $L$ is empty. The word $B$ contains every letter, whereas a word of $L$ cannot contain $0$.
-- **Unbounded universality.** The language $\{B\}\cup B^+L$, over $\Sigma\cup\{0\}$, contains an $m$-universal word for every positive $m$ exactly when $L$ is nonempty. The repeated block supplies the successive letters of any length-$m$ pattern; the singleton branch alone cannot supply such words for all $m$.
+- **Some or every word contains a pattern.** Add $S'\to\sigma S\mid 0$. In $\{0\}\cup\sigma L$, some word contains the one-letter pattern $\sigma$ exactly when $L$ is nonempty. Every word contains $0$ exactly when $L$ is empty.
+- **Some word is universal.** Add $S'\to AS$. The language $AL$ contains a $1$-universal word over $\Sigma$ exactly when $L$ is nonempty.
+- **Every word is universal.** Add $S'\to B\mid S$. Every word of $\{B\}\cup L$ is $1$-universal over $\Sigma\cup\{0\}$ exactly when $L$ is empty. The word $B$ contains every letter, whereas a word of $L$ cannot contain $0$.
+- **Unbounded universality.** Add $S'\to B\mid RS$ and $R\to BR\mid B$, where $R$ is a fresh nonterminal. The language $\{B\}\cup B^+L$, over $\Sigma\cup\{0\}$, contains an $m$-universal word for every positive $m$ exactly when $L$ is nonempty. Here $B^+$ denotes one or more copies of $B$: these copies supply the successive letters of any length-$m$ pattern, whereas the singleton branch cannot supply such words for all $m$.
 
 The grammar convention excludes the empty word from $L$, not from the set of patterns. The contrast is with regular languages and with context-free languages given by grammars in [Chomsky normal form](../../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md): for those classes the five questions are decidable.
 
