@@ -1,6 +1,6 @@
 # Relative operator bound from unit-cell square masses
 
-On $L^2(\mathbb R,dx)$ let $H_0=-d^2/dx^2$ with domain $H^2(\mathbb R)$. Suppose a measurable potential $q\in L^2_{\rm loc}(\mathbb R)$ has uniformly bounded square integrals over the unit cells:
+On $L^2(\mathbb R,dx)$ let $H_0=-d^2/dx^2$ with domain $H^2(\mathbb R)$. Suppose a real-valued measurable potential $q\in L^2_{\rm loc}(\mathbb R)$ has uniformly bounded square integrals over the unit cells:
 
 $$M=\sup_{j\in\mathbb Z}\int_j^{j+1}|q(x)|^2\,dx<\infty.$$
 
