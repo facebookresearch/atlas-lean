@@ -15,12 +15,12 @@ Locally each fiber is a graph over a neighborhood of zero in its tangent space, 
 
 ## Proof depends on
 
-- [Differentiability in the initial point](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions-initial.md): the first variational equation along $q$ is the derivative of the flow in its initial value. Subtracting $q(t)$ from the state leaves a periodic nonlinear remainder that vanishes to first order at zero.
+- [Differentiability in the initial point](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions-initial.md): the derivative in the initial state solves the variational equation along $q$. Translation by $q(t)$ gives $f(q(t)+y)-f(q(t))$; subtracting $Df(q(t))y$ from this translated field gives the periodic remainder whose value and derivative in $y$ vanish at zero.
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the linear solution operator transports the stable and unstable directions from one phase to the next. After the Floquet change of variables, the fixed-point graph construction is applied to a periodic nonlinear term, whose time estimates need only be uniform over one period.
 
 ## Expansion
 
-Attach the Floquet reduction of Corollary 3.18 and the periodic-time version of the stable graph construction from §9.2 used in Theorem 12.8.
+Attach the Floquet reduction stated in Corollary 3.18, §3.6, p. 93 (its proof is posed as an exercise in Problem 3.42, p. 97), and the periodic modification of the stable graph construction from §9.2 described in the proof of Theorem 12.8, p. 320.
 
 ## Related topics
 
@@ -28,4 +28,4 @@ Attach the Floquet reduction of Corollary 3.18 and the periodic-time version of 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=331), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.3, Theorem 12.8, pp. 319–320, (12.13)–(12.20); §12.1, pp. 316–317, (12.5)–(12.8) for the time-period map and its flow direction.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=331), AMS GSM 140, §12.3, (12.13)–(12.20) and Theorem 12.8, pp. 319–320, for the translated equation, local fixed-phase manifolds and their tangent spaces. The ambient graph description here leaves the complementary space unspecified; it does not identify the opposite transverse space alone with a complement. See §12.1, Lemma 12.1 and (12.8), p. 316, for the neutral velocity direction.
