@@ -90,4 +90,40 @@ theorem exists_tendsto_of_deriv_le_integrable {u d k : ℝ → ℝ} {c : ℝ}
   exact ⟨_, h, ge_of_tendsto h ((eventually_ge_atTop c).mono fun x hx ↦ hm le_rfl hx hx),
     le_of_tendsto h ((eventually_ge_atTop c).mono fun x hx ↦ hb x hx)⟩
 
+/-- On `[s,t]`, suppose `s ≤ t`, a differentiable path `v` never falls below `v s`, and its
+velocity is at least `q(v)` there. Suppose `q` is continuous, is positive at every `x ≥ v s`,
+and `1/q` is integrable on `(v s,∞)`. Then `t - s ≤ ∫ x in (v s,∞), 1/q(x)`. In particular a
+path satisfying these assumptions cannot persist for arbitrarily long times from the same start.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, Appendix A, proof of Theorem 5(ii); integral comparison derived here. -/
+theorem elapsed_le_integral_inv_speed {v d q : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t) (hq : Continuous q)
+    (hp : ∀ x, v s ≤ x → 0 < q x) (hi : IntegrableOn (fun x ↦ (q x)⁻¹) (Ioi (v s)))
+    (hmin : ∀ x ∈ Icc s t, v s ≤ v x) (hv : ∀ x ∈ Icc s t, HasDerivAt v (d x) x)
+    (hspeed : ∀ x ∈ Icc s t, q (v x) ≤ d x) : t - s ≤ ∫ z in Ioi (v s), (q z)⁻¹ := by
+  let k (z : ℝ) := (q (max (v s) z))⁻¹
+  have hk : Continuous k := (hq.comp (continuous_const.max continuous_id)).inv₀
+    fun z ↦ (hp _ (le_max_left (v s) z)).ne'
+  let H (u : ℝ) := ∫ z in v s..v u, k z
+  have hD (x : ℝ) (hx : x ∈ Icc s t) : HasDerivAt H (k (v x) * d x) x :=
+    (intervalIntegral.integral_hasDerivAt_right (hk.intervalIntegrable _ _)
+      hk.aestronglyMeasurable.stronglyMeasurableAtFilter hk.continuousAt).comp x (hv x hx)
+  have h := (convex_Icc s t).mul_sub_le_image_sub_of_le_deriv
+    (fun x hx ↦ (hD x hx).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (hD x (interior_subset hx)).differentiableAt.differentiableWithinAt) (C := 1)
+    (fun x hx ↦ by
+      have hm := hmin x (interior_subset hx)
+      rw [(hD x (interior_subset hx)).deriv]
+      simp only [k, max_eq_right hm, inv_mul_eq_div]
+      exact (one_le_div (hp _ hm)).mpr (hspeed x (interior_subset hx)))
+    s (left_mem_Icc.mpr hst) t (right_mem_Icc.mpr hst) hst
+  have hst' := hmin t (right_mem_Icc.mpr hst)
+  simp only [one_mul, H, intervalIntegral.integral_same, sub_zero,
+    intervalIntegral.integral_of_le hst'] at h
+  have heq : (∫ z in Ioc (v s) (v t), k z) = ∫ z in Ioc (v s) (v t), (q z)⁻¹ :=
+    setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ by simp only [k, max_eq_right hz.1.le]
+  rw [heq] at h
+  exact h.trans (setIntegral_mono_set hi (ae_restrict_of_forall_mem measurableSet_Ioi
+    fun z hz ↦ inv_nonneg.mpr (hp z hz.le).le) (Filter.Eventually.of_forall fun _ hz ↦ hz.1))
+
 end MathlibExt.Analysis.ODE

@@ -102,7 +102,7 @@ theorem spikingZone_invariant {v w F I : ℝ → ℝ} {a b I₀ s t : ℝ} (hb :
       (fun z hz ↦ hw z (hs hz))
     linarith [h0.2 (v z) (hall hz), hI z (hs hz)]
   have hS : Icc s t ⊆ S := by
-    apply hclosed.Icc_subset_of_forall_mem_nhdsGT_of_Icc_subset (show s ∈ S from le_rfl)
+    apply hclosed.Icc_subset_of_forall_mem_nhdsGT_of_Icc_subset (show s ∈ S by simp [S])
     intro x hx hall
     have hstart : v s ≤ v x := hall (right_mem_Icc.mpr hx.1)
     have hx' := Ico_subset_Icc_self hx
@@ -137,6 +137,26 @@ theorem voltage_derivatives {v w F I : ℝ → ℝ} {a b I₀ s t x : ℝ} (hb :
   exact MathlibExt.Analysis.ODE.hasDerivWithinAt_reparametrize hx
     (fun u hu ↦ (hv u hu).continuousAt.continuousWithinAt) h.2
     (hv x hx).hasDerivWithinAt (hw x hx).hasDerivWithinAt (h.1 x hx).2.ne'
+
+/-- Suppose `F` is continuous, `b ≥ 0`, `s ≤ t` and the initial state is in the strict spiking
+zone at input `I₀`. On `[s,t]`, let the current stay above `I₀` and let `v,w` solve the voltage
+and adaptation ODEs. If the reciprocal of `F(x) - b x + I₀` is integrable above `v s`, elapsed
+time is bounded by its tail integral. This is a uniform bound on every such interval, not a
+prediction of a spike after the lower bound on the current ceases to hold.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, Appendix A, Theorem 5(ii); the explicit integral bound is derived here. -/
+theorem spikingZone_elapsed_le {v w F I : ℝ → ℝ} {a b I₀ s t : ℝ} (hst : s ≤ t)
+    (hF : Continuous F) (hb : 0 ≤ b) (h0 : InSpikingZone F b I₀ (v s) (w s))
+    (hI : ∀ x ∈ Icc s t, I₀ ≤ I x)
+    (hv : ∀ x ∈ Icc s t, HasDerivAt v (F (v x) - w x + I x) x)
+    (hw : ∀ x ∈ Icc s t, HasDerivAt w (a * (b * v x - w x)) x)
+    (hi : MeasureTheory.IntegrableOn (fun z ↦ (F z - b * z + I₀)⁻¹) (Ioi (v s))) :
+    t - s ≤ ∫ z in Ioi (v s), (F z - b * z + I₀)⁻¹ := by
+  obtain ⟨hz, hm⟩ := spikingZone_invariant hb h0 hI hv hw
+  exact MathlibExt.Analysis.ODE.elapsed_le_integral_inv_speed hst (by fun_prop) h0.2 hi
+    (fun x hx ↦ hm.monotoneOn (left_mem_Icc.mpr hst) hx hx.1) hv
+    (fun x hx ↦ by linarith [(hz x hx).1.1, hI x hx])
 
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :
