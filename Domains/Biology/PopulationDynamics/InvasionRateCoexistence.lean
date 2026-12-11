@@ -81,10 +81,10 @@ theorem exists_absent_species_of_boundary_mass {n m : ℕ} (μ : Measure (State 
     · exact Or.inl hz
     · push Not at hz
       obtain ⟨i, hi⟩ := hz
-      exact Or.inr (mem_iUnion.mpr ⟨i, le_antisymm hi (zero_le _)⟩)
+      exact Or.inr (mem_iUnion.mpr ⟨i, le_antisymm hi bot_le⟩)
   have hall := measure_mono_null hcover
-    (measure_union_null hzero (measure_iUnion_null fun i => le_antisymm (h i) (zero_le _)))
-  simpa using hall
+    (measure_union_null hzero (measure_iUnion_null fun i => le_antisymm (h i) bot_le))
+  simp at hall
 
 /-- For per-capita drift `f`, noise amplitude `g`, and environmental covariance `σ`, the
 logarithmic drift of species `i` at state `z` is `fᵢ(z) − σᵢᵢ gᵢ(z)² / 2`. A PDMP has `g = 0`.
