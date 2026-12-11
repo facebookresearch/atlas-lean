@@ -53,8 +53,8 @@ $\{w \mid w^{|w|} \in L\}$ is regular.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, “Nondeterministic
 Automata”, printed p. 21 (PDF p. 80),
-Exercise 12(a) (finite-alphabet statement),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Exercise 12(a), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
+which asks to prove this for a finite alphabet; the version over any alphabet is proved here. -/
 theorem IsRegular.pow_length (hL : L.IsRegular) :
     _root_.Language.IsRegular {w : List α | ((ofList w) ^ w.length).toList ∈ L} := by
   let := finite_syntacticMonoid_of_isRegular hL
@@ -66,8 +66,8 @@ then $\{w \mid w^{2^{|w|}} \in L\}$ is regular.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, “Nondeterministic
 Automata”, printed p. 21 (PDF p. 80),
-Exercise 12(b) (finite-alphabet statement),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Exercise 12(b), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
+which asks to prove this for a finite alphabet; the version over any alphabet is proved here. -/
 theorem IsRegular.pow_two_pow_length (hL : L.IsRegular) :
     _root_.Language.IsRegular {w : List α | ((ofList w) ^ (2 ^ w.length)).toList ∈ L} := by
   let := finite_syntacticMonoid_of_isRegular hL
@@ -80,8 +80,8 @@ $F_{n+2}=F_n+F_{n+1}$.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, “Nondeterministic
 Automata”, printed p. 21 (PDF p. 80),
-Exercise 12(c) (finite-alphabet statement),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Exercise 12(c), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
+which asks to prove this for a finite alphabet; the version over any alphabet is proved here. -/
 theorem IsRegular.pow_fib_length (hL : L.IsRegular) :
     _root_.Language.IsRegular {w : List α | ((ofList w) ^ Nat.fib w.length).toList ∈ L} := by
   let := finite_syntacticMonoid_of_isRegular hL
