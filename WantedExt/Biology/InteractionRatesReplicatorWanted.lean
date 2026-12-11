@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Mathlib.LinearAlgebra.Matrix.RowCol
+public import Domains.Biology.Ecology.InteractionRatesReplicator
 
 /-!
 # Replicator dynamics with density-dependent recruitment
@@ -25,21 +26,17 @@ namespace WantedExt.Biology.InteractionRatesReplicatorWanted
 open Filter Topology
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (simplex replicatorField)
 
-/-- Expected focal-game offspring, weighted by survival against each pure opponent.
-Here `W i j` denotes `W_i(e_j)` and `Pi.single j 1` is the pure strategy `e_j`. -/
-def focalFertility {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (s : (ι → ℝ) → ι → ℝ) (W : Matrix ι ι ℝ) (q : ι → ℝ) : ι → ℝ :=
-  fun i => ∑ j, q j * s (Pi.single j 1) i * W i j
-
 /-- **Replicator dynamics from interaction rates with density-dependent recruitment.**
 For a finite nonempty strategy set, independent Poisson events with rate `τ`, expected
 newborn production `W`, and death probability `d` contribute per-capita rates `τ * W`
 and `τ * d` to the deterministic mean-field count equation. The hypothesis `hcounts`
 is that equation for a focal game and an aggregated background class with rate `τB`,
 mean fertility `WB`, and mean death probability `dB`. Focal offspring `V` already
-include participant survival; all newborns have recruitment factor `1 - n / K`.
+include participant survival; all newborns have recruitment factor `1 - n / K`, with carrying
+capacity `K > 0`.
 
-Time is rescaled from the original count trajectory `N` by evaluating it at `t / τF`.
+Time is rescaled from the original count trajectory `N` by evaluating it at `t / τF`, where the
+focal rate is `τF > 0`.
 With `θ = τB / τF`, `Φ = θ * WB`, and `Ψ = θ * dB`, wherever total size is nonzero,
 frequencies lie in the simplex and satisfy the displayed frequency equation through
 the existing `replicatorField`; total size satisfies the density equation `G`.

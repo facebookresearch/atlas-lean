@@ -28,7 +28,8 @@ namespace MathlibExt.GraphTheory.CriticalGraphBipartiteDistanceErdosProblem744Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #744, https://www.erdosproblems.com/744 (status
-DISPROVED). UnsolvedMath record UM-30007006 (`EP-744`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007006 (`EP-744`), dataset ulamai/UnsolvedMath v1.8.0, CC BY
+4.0.
 
 `k`-critical: chromatic number `k` and every proper subgraph (`G.Subgraph` other than `⊤`) has
 smaller chromatic number. "Deleting `m` edges makes `G` bipartite" is: some `2`-colouring has at
