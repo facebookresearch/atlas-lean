@@ -54,6 +54,12 @@ example : (tripod.expand 3 center_internal).reticulation = 1 := by
   simp only [Nat.card_fin] at h
   omega
 
+example : ¬ Relation.ReflTransGen NNI tripod.shape (tripod.expand 3 center_internal).shape := by
+  intro h
+  have he := reticulation_eq_of_nni_path h
+  rw [reticulation_expand] at he
+  omega
+
 example : Triangle tripod.shape (tripod.expand 3 center_internal).shape :=
   ⟨tripod, 3, center_internal, rfl, rfl⟩
 

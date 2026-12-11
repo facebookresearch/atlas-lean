@@ -50,13 +50,11 @@ attribute [instance] UnrootedNetwork.finite
 
 namespace UnrootedNetwork
 
-variable {X : Type u}
-
 /-- The reticulation number of a finite connected unrooted network is its cycle rank,
 `|E| + 1 - |V|`.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 (tier index, expressed as cycle rank). -/
-noncomputable def reticulation (N : UnrootedNetwork X) : ℕ :=
+noncomputable def reticulation {X : Type u} (N : UnrootedNetwork X) : ℕ :=
   Nat.card N.graph.edgeSet + 1 - Nat.card N.Vertex
 
 /-- Every finite connected unrooted binary network on `X` satisfies
@@ -64,7 +62,7 @@ noncomputable def reticulation (N : UnrootedNetwork X) : ℕ :=
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5, `2(|X| - 1 + i)` vertices in tier `i`;
 the cycle-rank form follows from the degree sum. -/
-theorem card_vertex_add_two (N : UnrootedNetwork X) :
+theorem card_vertex_add_two {X : Type u} (N : UnrootedNetwork X) :
     Nat.card N.Vertex + 2 = 2 * (Nat.card X + N.reticulation) := by
   classical
   let := Fintype.ofFinite N.Vertex
@@ -95,13 +93,13 @@ theorem card_vertex_add_two (N : UnrootedNetwork X) :
  their reticulation numbers agree.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 (tiers). -/
-theorem card_vertex_eq_iff (N M : UnrootedNetwork X) :
+theorem card_vertex_eq_iff {X : Type u} (N M : UnrootedNetwork X) :
     Nat.card N.Vertex = Nat.card M.Vertex ↔ N.reticulation = M.reticulation := by
   have := N.card_vertex_add_two
   have := M.card_vertex_add_two
   omega
 
-private theorem exists_internal (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) :
+private theorem exists_internal {X : Type u} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) :
     ∃ v : N.Vertex, v ∉ Set.range N.leaf := by
   by_contra! h
   have eq := Nat.card_congr (Equiv.ofBijective N.leaf ⟨N.leaf.injective, h⟩)
@@ -113,9 +111,13 @@ three pairwise adjacent tips, attaching each old neighbor to its own tip. Every 
 on its old vertex. Distinct external neighbors make the inserted triangle isolated.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 3 (`Δ⁺`). -/
-def expand (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
+def expand {X : Type u} (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
     UnrootedNetwork X where
   Vertex := {w : N.Vertex // w ≠ v} ⊕ N.graph.neighborSet v
+  finite := by
+    classical
+    let := Fintype.ofFinite N.Vertex
+    exact Finite.of_fintype _
   graph := N.graph.expandToClique v
   connected := N.connected.expandToClique v <| by
     obtain ⟨⟨w⟩, _⟩ := (Nat.card_pos_iff (α := N.graph.neighborSet v)).mp
@@ -133,7 +135,8 @@ def expand (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) 
 one to its reticulation number.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 and Figure 3. -/
-theorem reticulation_expand (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
+theorem reticulation_expand {X : Type u}
+    (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
     (N.expand v hv).reticulation = N.reticulation + 1 := by
   classical
   let := Fintype.ofFinite N.Vertex
@@ -157,23 +160,53 @@ def Shape (X : Type u) := Quot (fun N M : UnrootedNetwork X =>
 /-- The point of network space represented by the finite leaf-labelled network `N`.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5. -/
-def shape (N : UnrootedNetwork X) : Shape X := Quot.mk _ N
+def shape {X : Type u} (N : UnrootedNetwork X) : Shape X := Quot.mk _ N
 
-/-- Two points of network space differ by one NNI when they have representatives `N,M` and a
-bijection of their vertices preserving each leaf label, under which the two graphs differ only
-by an interchange `a-b-c-d ↦ a-c-b-d` with the two inserted edges previously absent.
+/-- Two shapes differ by one NNI when they have representatives with the same vertices and
+leaf embedding whose graphs differ by a single path interchange. Choosing representatives
+allows internal vertices to be renamed, not leaf labels.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
-def NNI (s t : Shape X) : Prop :=
-  ∃ N M : UnrootedNetwork X, s = N.shape ∧ t = M.shape ∧
-    ∃ e : N.Vertex ≃ M.Vertex, (∀ x, e (N.leaf x) = M.leaf x) ∧
-      N.graph.IsNNI (M.graph.comap e)
+def NNI {X : Type u} (s t : Shape X) : Prop :=
+  ∃ (N : UnrootedNetwork X) (H : SimpleGraph N.Vertex) (hc : H.Connected)
+    (hl : ∀ x, Nat.card (H.neighborSet (N.leaf x)) = 1)
+    (hi : ∀ w, w ∉ Set.range N.leaf → Nat.card (H.neighborSet w) = 3),
+    s = N.shape ∧ t = ({ N with graph := H, connected := hc, leaf_degree := hl,
+      internal_degree := hi } : UnrootedNetwork X).shape ∧ N.graph.IsNNI H
+
+/-- A single NNI on leaf-labelled network shapes is reversible.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
+theorem NNI.symm {X : Type u} {s t : Shape X} (h : NNI s t) : NNI t s := by
+  obtain ⟨N, H, hc, hl, hi, rfl, rfl, h⟩ := h
+  let M : UnrootedNetwork X := { N with graph := H, connected := hc, leaf_degree := hl,
+    internal_degree := hi }
+  exact ⟨M, N.graph, N.connected, N.leaf_degree, N.internal_degree, rfl, rfl, h.symm⟩
+
+private noncomputable def order {X : Type u} (s : Shape X) : ℕ :=
+  Quot.lift (fun N : UnrootedNetwork X => Nat.card N.Vertex)
+    (fun _ _ ⟨e, _⟩ => Nat.card_congr e.toEquiv) s
+
+/-- A finite NNI path between two networks with the same leaf set preserves reticulation number.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1, 5. -/
+theorem reticulation_eq_of_nni_path {X : Type u} {A B : UnrootedNetwork X}
+    (p : Relation.ReflTransGen NNI A.shape B.shape) : A.reticulation = B.reticulation := by
+  apply (A.card_vertex_eq_iff B).mp
+  change order A.shape = order B.shape
+  have inv {s t : Shape X} (q : Relation.ReflTransGen NNI s t) : order s = order t := by
+    induction q with
+    | refl => rfl
+    | tail _ h ih =>
+      obtain ⟨N, H, hc, hl, hi, rfl, rfl, _⟩ := h
+      exact ih
+  exact inv p
 
 /-- A positive triangle step between two network shapes expands one unlabelled vertex of a
 representative of the first into a triangle, producing a representative of the second.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 3. -/
-def Triangle (s t : Shape X) : Prop :=
+def Triangle {X : Type u} (s t : Shape X) : Prop :=
   ∃ (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf),
     s = N.shape ∧ t = (N.expand v hv).shape
 
@@ -181,9 +214,60 @@ def Triangle (s t : Shape X) : Prop :=
 (the contraction of an isolated triangle).
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2 and Figure 3. -/
-def Move (s t : Shape X) : Prop := NNI s t ∨ Triangle s t ∨ Triangle t s
+def Move {X : Type u} (s t : Shape X) : Prop := NNI s t ∨ Triangle s t ∨ Triangle t s
 
-private theorem pad (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) (k : ℕ) :
+private theorem reverseNNI {X : Type u} {s t : Shape X} (p : Relation.ReflTransGen NNI s t) :
+    Relation.ReflTransGen NNI t s := by
+  induction p with
+  | refl => exact .refl
+  | tail _ h ih => exact (Relation.ReflTransGen.single (r := @NNI X) h.symm).trans ih
+
+/-- On the unrooted networks with a fixed leaf set, assume NNI connects all rank-zero networks;
+that a positive-rank network can reach a triangle expansion by NNI; that two triangle expansions
+of the same shape are NNI-connected; and that a single NNI on the unexpanded shape lifts to an
+NNI path between expansions, starting at any prescribed expansion. Then NNI connects any two
+networks with equal vertex count. The proof inducts on their common reticulation number.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorem 3, Observations 1–3 and the induction
+on pp. 15–16. -/
+theorem nni_connected_of_triangle_reductions {X : Type u}
+    (trees : ∀ A B : UnrootedNetwork X, A.reticulation = 0 → B.reticulation = 0 →
+      Relation.ReflTransGen NNI A.shape B.shape)
+    (expose : ∀ A : UnrootedNetwork X, 0 < A.reticulation →
+      ∃ (P : UnrootedNetwork X) (v : P.Vertex) (hv : v ∉ Set.range P.leaf),
+        Relation.ReflTransGen NNI A.shape (P.expand v hv).shape)
+    (slide : ∀ a u v : Shape X, Triangle a u → Triangle a v → Relation.ReflTransGen NNI u v)
+    (lift : ∀ a b u : Shape X, Triangle a u → NNI a b →
+      ∃ v, Triangle b v ∧ Relation.ReflTransGen NNI u v)
+    (N M : UnrootedNetwork X) (h : Nat.card N.Vertex = Nat.card M.Vertex) :
+    Relation.ReflTransGen NNI N.shape M.shape := by
+  have liftPath {a b : Shape X} (p : Relation.ReflTransGen NNI a b) {u : Shape X}
+      (hu : Triangle a u) : ∃ v, Triangle b v ∧ Relation.ReflTransGen NNI u v := by
+    induction p with
+    | refl => exact ⟨u, hu, .refl⟩
+    | tail _ step ih =>
+      obtain ⟨z, hz, path⟩ := ih
+      obtain ⟨w, hw, hop⟩ := lift _ _ z hz step
+      exact ⟨w, hw, path.trans hop⟩
+  have aux (i : ℕ) (A B : UnrootedNetwork X) (hA : A.reticulation = i)
+      (hB : B.reticulation = i) : Relation.ReflTransGen NNI A.shape B.shape := by
+    induction i generalizing A B with
+    | zero => exact trees A B hA hB
+    | succ i ih =>
+      obtain ⟨P, v, hv, pv⟩ := expose A (by omega)
+      obtain ⟨Q, w, hw, qw⟩ := expose B (by omega)
+      have hr := reticulation_eq_of_nni_path pv
+      have hs := reticulation_eq_of_nni_path qw
+      rw [reticulation_expand] at hr hs
+      have base := ih P Q (by omega) (by omega)
+      obtain ⟨z, hz, lifted⟩ := liftPath base
+        (show Triangle P.shape (P.expand v hv).shape from ⟨P, v, hv, rfl, rfl⟩)
+      have last := slide _ _ _ hz (show Triangle Q.shape (Q.expand w hw).shape from
+        ⟨Q, w, hw, rfl, rfl⟩)
+      exact pv.trans (lifted.trans (last.trans (reverseNNI qw)))
+  exact aux N.reticulation N M rfl ((N.card_vertex_eq_iff M).mp h).symm
+
+private theorem pad {X : Type u} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) (k : ℕ) :
     ∃ M : UnrootedNetwork X, M.reticulation = N.reticulation + k ∧
       Relation.ReflTransGen Triangle N.shape M.shape := by
   induction k with
@@ -202,7 +286,7 @@ common tier and reverses the expansions at the other end.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorems 3–4 and §5; the implication via
 upward triangle expansions is derived here. -/
-theorem moves_connected_of_nni_connected (hX : 3 ≤ Nat.card X)
+theorem moves_connected_of_nni_connected {X : Type u} (hX : 3 ≤ Nat.card X)
     (htier : ∀ A B : UnrootedNetwork X, Nat.card A.Vertex = Nat.card B.Vertex →
       Relation.ReflTransGen NNI A.shape B.shape) (N M : UnrootedNetwork X) :
     Relation.ReflTransGen Move N.shape M.shape := by
@@ -215,7 +299,8 @@ theorem moves_connected_of_nni_connected (hX : 3 ≤ Nat.card X)
       Relation.ReflTransGen Move b a := by
     induction r with
     | refl => exact .refl
-    | tail _ h ih => exact (Relation.ReflTransGen.single (r := @Move X) (Or.inr (Or.inr h))).trans ih
+    | tail _ h ih =>
+      exact (Relation.ReflTransGen.single (r := @Move X) (Or.inr (Or.inr h))).trans ih
   exact left.trans (mid.trans (rev q))
 
 end UnrootedNetwork

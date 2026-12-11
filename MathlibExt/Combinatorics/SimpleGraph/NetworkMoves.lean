@@ -24,15 +24,13 @@ makes the construction independent of any ordering of the three incident edges.
 
 namespace SimpleGraph
 
-variable {V : Type*}
-
 /-- Simple graphs `G` and `H` on the same vertices differ by a nearest-neighbor interchange
 if a path `a-b-c-d` of four distinct vertices in `G` becomes `a-c-b-d` in `H`. The two
 inserted edges must be absent in `G`, the two deleted edges absent in `H`, and the remaining
 edge sets must agree. The edge `a-d`, if present, need not be absent.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
-def IsNNI (G H : SimpleGraph V) : Prop :=
+def IsNNI {V : Type*} (G H : SimpleGraph V) : Prop :=
   ∃ a b c d : V, a ≠ d ∧ G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧
     ¬ G.Adj a c ∧ ¬ G.Adj b d ∧ H.Adj a c ∧ H.Adj c b ∧ H.Adj b d ∧
     ¬ H.Adj a b ∧ ¬ H.Adj c d ∧ G.edgeSet \ {s(a, b), s(c, d)} = H.edgeSet \ {s(a, c), s(b, d)}
@@ -40,7 +38,7 @@ def IsNNI (G H : SimpleGraph V) : Prop :=
 /-- If a nearest-neighbor interchange takes `G` to `H`, another takes `H` back to `G`.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1. -/
-theorem IsNNI.symm {G H : SimpleGraph V} (h : G.IsNNI H) : H.IsNNI G := by
+theorem IsNNI.symm {V : Type*} {G H : SimpleGraph V} (h : G.IsNNI H) : H.IsNNI G := by
   obtain ⟨a, b, c, d, had, hab, hbc, hcd, hac, hbd, kac, kcb, kbd, kab, kcd, he⟩ := h
   exact ⟨a, c, b, d, had, kac, kcb, kbd, kab, kcd, hab, hbc, hcd, hac, hbd, he.symm⟩
 
@@ -50,7 +48,7 @@ For three neighbors the clique is a triangle.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3 (three neighbors); the clique
 version is the same construction for arbitrary degree. -/
-def expandToClique (G : SimpleGraph V) (v : V) :
+def expandToClique {V : Type*} (G : SimpleGraph V) (v : V) :
     SimpleGraph ({x : V // x ≠ v} ⊕ G.neighborSet v) where
   Adj
     | .inl x, .inl y => G.Adj x.val y.val
@@ -64,7 +62,8 @@ def expandToClique (G : SimpleGraph V) (v : V) :
 old vertex `x ≠ v`. Its edge to `v`, if any, now ends at the tip indexed by `x`.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
-theorem card_neighborSet_expandToClique_inl (G : SimpleGraph V) (v : V) (x : {z // z ≠ v}) :
+theorem card_neighborSet_expandToClique_inl {V : Type*}
+    (G : SimpleGraph V) (v : V) (x : {z // z ≠ v}) :
     Nat.card ((G.expandToClique v).neighborSet (.inl x)) = Nat.card (G.neighborSet x.val) := by
   let f : ((G.expandToClique v).neighborSet (.inl x)) → G.neighborSet x.val := fun w =>
     match w with
@@ -89,7 +88,8 @@ theorem card_neighborSet_expandToClique_inl (G : SimpleGraph V) (v : V) (x : {z 
 all tips except itself.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
-theorem card_neighborSet_expandToClique_inr (G : SimpleGraph V) (v : V) (i : G.neighborSet v) :
+theorem card_neighborSet_expandToClique_inr {V : Type*}
+    (G : SimpleGraph V) (v : V) (i : G.neighborSet v) :
     Nat.card ((G.expandToClique v).neighborSet (.inr i)) = Nat.card (G.neighborSet v) := by
   let f : ((G.expandToClique v).neighborSet (.inr i)) → G.neighborSet v := fun w =>
     match w.val with
@@ -112,7 +112,7 @@ theorem card_neighborSet_expandToClique_inr (G : SimpleGraph V) (v : V) (i : G.n
 connected simple graph.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any positive degree. -/
-theorem Connected.expandToClique {G : SimpleGraph V} (hG : G.Connected) (v : V)
+theorem Connected.expandToClique {V : Type*} {G : SimpleGraph V} (hG : G.Connected) (v : V)
     (hne : (G.neighborSet v).Nonempty) : (G.expandToClique v).Connected := by
   classical
   obtain ⟨i, hi⟩ := hne
