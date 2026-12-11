@@ -33,8 +33,11 @@ namespace Language
 /-- **Repeated binary border with a gap.** The prefix `w` occurs again, in the same order, at
 the end. Both `w` and the intervening word `x` must contain at least one letter.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(i),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(i), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question specifies identical ends with a nonempty gap over two letters. This definition
+encodes that language. -/
 def gappedBorder : Language Bool :=
   {s | ∃ w x : List Bool, w ≠ [] ∧ x ≠ [] ∧ s = w ++ x ++ w}
 
@@ -94,8 +97,11 @@ theorem two_marked_runs_mem_gappedBorder_iff (i j : ℕ) :
 /-- **Separated equal borders are not regular.** No finite-state DFA recognizes exactly the
 binary words `w ++ x ++ w` with `w` and `x` both nonempty.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(i),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(i), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks whether the binary language with repeated ends and a nonempty gap is regular.
+Nonregularity is proved here. -/
 theorem not_isRegular_gappedBorder : ¬ gappedBorder.IsRegular := by
   intro h
   let p (n : ℕ) := List.replicate n false ++ [true]
@@ -110,8 +116,11 @@ theorem not_isRegular_gappedBorder : ¬ gappedBorder.IsRegular := by
 /-- **Reversed binary border with a gap.** A word starts with a nonempty `w`, continues with
 a nonempty `x`, and finishes with the letters of `w` in reverse order.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(j),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(j), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question specifies reversed ends with a nonempty gap over two letters. This definition
+encodes that language. -/
 def gappedReverseBorder : Language Bool :=
   {s | ∃ w x : List Bool, w ≠ [] ∧ x ≠ [] ∧ s = w ++ x ++ w.reverse}
 
@@ -119,8 +128,11 @@ def gappedReverseBorder : Language Bool :=
 nonempty reversed border and a nonempty gap exactly when it consists of a bit `b`, a nonempty
 interior and another `b`: its endpoints agree and its length is at least three.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(j),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(j), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a regularity classification of the binary reversed-border language. The
+endpoint-and-length characterization is proved here. -/
 theorem mem_gappedReverseBorder_iff {s : List Bool} :
     s ∈ gappedReverseBorder ↔ ∃ b y, y ≠ [] ∧ s = b :: (y ++ [b]) := by
   constructor
@@ -133,8 +145,11 @@ theorem mem_gappedReverseBorder_iff {s : List Bool} :
 /-- **Separated reversed borders are regular.** Some finite-state DFA recognizes the binary
 words `w ++ x ++ w.reverse` with neither `w` nor `x` empty.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(j),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(j), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks whether this binary reversed-border language is regular. The regularity proof
+is given here. -/
 theorem isRegular_gappedReverseBorder : gappedReverseBorder.IsRegular := by
   let piece (b : Bool) : Language Bool := {[b]} * (1 : Language Bool)ᶜ * {[b]}
   have hp (b : Bool) (s : List Bool) : s ∈ piece b ↔ ∃ y, y ≠ [] ∧ s = b :: (y ++ [b]) := by
