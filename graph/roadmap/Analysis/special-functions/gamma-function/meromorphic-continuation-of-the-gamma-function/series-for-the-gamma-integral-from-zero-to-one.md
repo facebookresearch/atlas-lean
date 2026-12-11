@@ -26,7 +26,7 @@ Attach the evaluation $\int_0^1 x^{s+n-1}\,dx=1/(s+n)$ for $\operatorname{Re}s>0
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=45), MAT 205A, revision of May 14, 2020, §14, proof of Theorem 31(5), calculation of the integral over $[0,1]$, printed p. 42.
+- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=45), MAT 205A, 14 May 2020, §14, proof of Theorem 31(5), printed p. 42. The termwise calculation and the resulting series for the lower integral are displayed; justification of the sum–integral interchange is posed as an exercise in the sentence immediately following the calculation.
 
 ## Related topics
 
