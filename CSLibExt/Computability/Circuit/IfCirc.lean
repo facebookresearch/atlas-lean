@@ -25,9 +25,9 @@ literal access to the first input wire therefore suffices without changing the i
 Size here counts operation gates, including literals; inputs, fan-out and output selection are
 free. The gate bounds below describe these translations, not optimal costs.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.11, printed p. 183, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(IF-CIRC basis and equivalence question).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Equivalence for positive input arity of
+the conditional-and-literals basis and the constant-free binary NAND basis is proved here.
 -/
 
 @[expose] public section
@@ -37,9 +37,9 @@ namespace Cslib.Circuits.IfCirc
 /-- **IF-CIRC operations.** The operation symbols are a conditional and a literal for each of
 the two bits $0$ and $1$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.11, printed p. 183, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(choice of operations). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The gate vocabulary of a conditional and
+literal bits is defined here. -/
 inductive Op where
   /-- **Conditional.** The symbol for $\mathrm{IF}(c,y,z)$. -/
   | select
@@ -48,9 +48,9 @@ inductive Op where
 
 /-- **IF-CIRC signature.** The conditional has arity $3$ and the two literals have arity $0$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.11, printed p. 183, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(conditional and allowed literal bits; nullary gates are the encoding here). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ternary conditional and nullary
+literal signature is defined here. -/
 abbrev signature : Signature where
   Op := Op
   Arity
@@ -60,9 +60,9 @@ abbrev signature : Signature where
 /-- **IF-CIRC evaluation.** The literal $b$ returns $b$, and $\mathrm{IF}(c,y,z)$ returns $y$
 when $c=1$ and $z$ when $c=0$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.11, printed p. 183, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(meaning of the gates). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The Boolean interpretation of the
+conditional and literal gates is defined here. -/
 def interpretation : Interpretation signature Bool
   | .select, x => bif x 0 then x 1 else x 2
   | .literal b, _ => b
@@ -200,11 +200,9 @@ theorem size_toNand_le (hn : 0 < n) (c : Circuit signature n m) :
 input bits to $m$ output bits is computed by an IF-CIRC circuit if and only if it is computed by
 a circuit over binary NAND alone.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 4.11, printed p. 183, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(defines IF-CIRC and asks how its computational power compares with NAND-CIRC; the equivalence
-for positive input arity is proved here; the positive-input restriction reflects the absence of
-primitive NAND constants). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Equivalence of the two bases on positive
+input arities, with the displayed input and output conventions, is proved here. -/
 theorem computes_iff_nand (hn : 0 < n) (f : (Fin n → Bool) → Fin m → Bool) :
     (∃ c : Circuit signature n m, c.Computes interpretation f) ↔
       ∃ d : Circuit Nand n m, d.Computes evalNand f := by
