@@ -3,8 +3,9 @@
 The space $S_2(\Gamma_0(24))$ of [cusp forms](../../modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $2$
 for the [congruence subgroup $\Gamma_0(24)$](../../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md) has
 dimension $1$ over $\mathbb{C}$. Every nonzero $f \in S_2(\Gamma_0(24))$ is an eigenvector of the
-[Hecke operator $T(n)$](../../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
-for every integer $n \ge 1$, and lies in the [new subspace](../../oldforms-and-level-raising/new-submodule-gamma0.md) of
+[Hecke operator $T_\ell$](../../../../not-yet-classified/hecke-operator/hecke-tlin-2.md) for every prime $\ell$ not dividing $24$
+and of the [Hecke operator $U_p$](../../../../not-yet-classified/hecke-operator/hecke-ulin-2.md) for $p = 2, 3$, the primes
+dividing $24$, and lies in the [new subspace](../../oldforms-and-level-raising/new-submodule-gamma0.md) of
 $S_2(\Gamma_0(24))$. Hence an $f \in S_2(\Gamma_0(24))$ whose first Fourier coefficient is $a_1(f) = 1$ is a
 [normalized newform](../../oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $24$.
 
@@ -12,29 +13,28 @@ $S_2(\Gamma_0(24))$. Hence an $f \in S_2(\Gamma_0(24))$ whose first Fourier coef
 
 - [Congruence subgroup $\Gamma_0(N)$](../../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for $\Gamma_0(24)$
 - [Cusp form](../../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(24))$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for $T(n)$
+- [Hecke TLin](../../../../not-yet-classified/hecke-operator/hecke-tlin-2.md), for $T_\ell$
+- [Hecke ULin](../../../../not-yet-classified/hecke-operator/hecke-ulin-2.md), for $U_p$
 - [New Submodule Gamma0](../../oldforms-and-level-raising/new-submodule-gamma0.md), for the new subspace
 - [Is Gamma0 Newform](../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
 
 ## Proof depends on
 
-Its proof uses the inputs listed in the expansion note.
+- [Dimension of the weight-two cusp forms on $\Gamma_0(N)$](../../spaces-of-modular-forms-on-arithmetic-subgroups/dimension-of-weight-two-cusp-forms-on-gamma0-n.md), for $\dim S_2(\Gamma_0(M))$, the genus of $X_0(M)$, at $M = 24$ and at the proper divisors $M$ of $24$
+- [Is Normalized Eigenform iff hecke TLin](../../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-tlin.md), for the normalized eigenforms
+- [Hecke T eq smul iff](../../normalized-hecke-eigenforms-of-weight-two-on-n/hecke-t-eq-smul-iff.md), for the eigenvalue of $T_\ell$ read off the coefficients
+- [Hecke U eq smul iff](../../normalized-hecke-eigenforms-of-weight-two-on-n/hecke-u-eq-smul-iff.md), for the eigenvalue of $U_p$ read off the coefficients
 
-## Expansion
+The rest of its proof is that of the source below: the genus $1$ of $X_0(24)$ ($24 \in \mathfrak{M}_1$) and the genus $0$ of
+$X_0(M)$ for the proper divisors $M = 1, 2, 3, 4, 6, 8, 12$ of $24$ (all in $\mathfrak{M}_0$), from Ligozat's lists (p. 13).
 
-This node is still to be broken down. A good expansion states and links:
+## Remarks
 
-- the genus formula for $X_0(N)$, with which Ligozat's §1.3 (p. 12) computes the genus $p_0(N)$ of $X_N$, and his lists
-  $\mathfrak{M}_0$ and $\mathfrak{M}_1$ of the levels of genus $0$ and $1$ (p. 13), with $24 \in \mathfrak{M}_1$ and the
-  proper divisors $1, 2, 3, 4, 6, 8, 12$ of $24$ in $\mathfrak{M}_0$;
-- the isomorphism $f \mapsto f(z)\,dz$ of the weight-two cusp forms onto the differentials of the first kind on the
-  Riemann surface of the group (Ligozat, p. 15), as in
-  [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md);
-- the vanishing of $S_2(\Gamma_0(M))$ for the proper divisors $M$ of $24$, which empties the old subspace of
-  $S_2(\Gamma_0(24))$, as [No nonzero weight-two cusp forms of level one](../../weight-two-cusp-forms-on-2/s2-gamma0-one-eq-zero.md)
-  and [No nonzero weight-two cusp forms on Γ₀(2)](../../weight-two-cusp-forms-on-2/s2-gamma0-2-eq-zero.md) state it for $M = 1, 2$;
-- the stability of a line under the Hecke operators, and the identification of the eigenvalue of $T(\ell)$ on $f$ with
-  $a_\ell(f)$ when $a_1(f) = 1$.
+The source's claims beyond the statement above. Ligozat's Hecke operators $T(n)$, pp. 15–16: « On suppose maintenant que $G = \Gamma_0(N)$. On renvoie à Ogg [27] pour la définition des opérateurs de
+Hecke $T(n)$ ($n \geqslant 1$) et leurs propriétés. $T(n)$ est un opérateur sur l'espace vectoriel
+$\langle\Gamma_0(N),2\rangle$. On utilisera la PROPOSITION 2.1.2 : Les opérateurs de Hecke vérifient l'identité
+formelle : $\sum_{n=1}^{\infty} T(n).n^{-s} = \prod_{p \text{ premier}} (1-T(p).p^{-s}+\varepsilon'(p).p^{1-2s})^{-1}$
+où $\varepsilon'(p) = 0$ si $p$ divise $N$, $\varepsilon'(p) = 1$ sinon. »
 
 ## Sources
 
@@ -43,4 +43,4 @@ This node is still to be broken down. A good expansion states and links:
   p. 16 (« Lorsque $N \in \mathfrak{M}_1$, l'espace vectoriel $\langle\Gamma_0(N),2\rangle_0$ est de dimension 1 sur $\mathbb{C}$, et toute forme parabolique $f$ non nulle est vecteur propre de $T(n)$ pour tout $n$. »);
   p. 12, §1.3 (« Désignons par $p_0(N)$ le genre de $X_N$. ») and « On désigne par $\mathfrak{M}_k$ l'ensemble des entiers $N$ tels que $p_0(N) = k$. »;
   p. 13 (« $\mathfrak{M}_0 = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 18, 25\}$ », « $\mathfrak{M}_1 = \{11, 14, 15, 17, 19, 20, 21, 24, 27, 32, 36, 49\}$ »);
-  p. 15 (« On rappelle que l'application $f \mapsto f(z)dz$ est un isomorphisme de $\mathbb{C}$-espaces vectoriels de $\langle G,2\rangle_0$ avec l'espace des formes différentielles de première espèce sur la surface de Riemann associée à $G$. »).
+  pp. 15–16 (the Hecke operators $T(n)$ and Proposition 2.1.2, quoted under Remarks).
