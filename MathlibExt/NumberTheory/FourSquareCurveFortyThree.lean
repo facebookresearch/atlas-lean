@@ -53,7 +53,7 @@ with first coordinate one. On this chart Conrad's projection is a bijection to t
 cubic $y^2=x^3-x^2-4x+4$. Among the forty
 classes, eight have constant squares. The marked example maps to $(3,15)$.
 
-Source: Keith Conrad, [*Arithmetic progressions of four squares*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/4squarearithprog.pdf), Theorem 2.3 (2.10), p. 6 and Example 3.7, p. 9. The counts are derived here. -/
+Source: Keith Conrad, [*Arithmetic progressions of four squares*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/4squarearithprog.pdf), Theorem 2.3 (2.10), p. 6 and Example 3.7, p. 9. The first-coordinate chart and the counts are derived here. -/
 public theorem four_square_progression_curve_mod_forty_three :
     letI : Fact (Nat.Prime 43) := ⟨by decide⟩
     let good := fun q : ZMod 43 × ZMod 43 × ZMod 43 => 1+q.2.1^2=2*q.1^2 ∧ q.1^2+q.2.2^2=2*q.2.1^2
