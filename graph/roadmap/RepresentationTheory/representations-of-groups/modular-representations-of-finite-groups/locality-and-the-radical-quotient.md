@@ -6,11 +6,11 @@ Let $A$ be a ring with identity, not necessarily commutative. It is local, in th
 
 - [Ring with identity](../../../Algebra/rings-and-fields/ring-with-identity.md)
 - [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md)
-- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md), for left ideals of a noncommutative ring
+- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
 
 ## Proof depends on
 
-- [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md), for the intersection of the maximal left ideals
+- [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md)
 
 ## Expansion
 

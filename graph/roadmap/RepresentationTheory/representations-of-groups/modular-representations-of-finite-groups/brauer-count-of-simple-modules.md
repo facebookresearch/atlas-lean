@@ -8,7 +8,7 @@ Let $G$ be a finite group and let $k$ be a splitting field for $G$ of characteri
 - [Splitting field for representations of a finite group](splitting-field-of-a-finite-group.md)
 - [Simple module over a ring](../../../Algebra/modules/simple-module.md)
 - [Conjugacy class](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
-- [P Regular Class Count](../../../GroupTheory/not-yet-classified/brauer-character-class-bound/p-regular-class-count.md), for the count of $p$-regular classes
+- [P Regular Class Count](../../../GroupTheory/not-yet-classified/brauer-character-class-bound/p-regular-class-count.md)
 - [Order of an element of a group](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 
 ## Proof depends on
