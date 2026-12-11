@@ -10,11 +10,13 @@ $$
 
 where the noise $\varepsilon_i$ is mean-zero with finite variance $\sigma^2 \ge 0$ and independent of $x_i$. Given a candidate unit direction $\theta \in \mathbb{S}^{d-1}$, the alignment is measured by the **correlation (overlap)** $m(\theta) = \langle \theta, \theta^* \rangle \in [-1, 1]$, and the population squared loss is $L(\theta) = \frac{1}{2} \mathbb{E}[(\phi(\langle x, \theta \rangle) - y)^2]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 
