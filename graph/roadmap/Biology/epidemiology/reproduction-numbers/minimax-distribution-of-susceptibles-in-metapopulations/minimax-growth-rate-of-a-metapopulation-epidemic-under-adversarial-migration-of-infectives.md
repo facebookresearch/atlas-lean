@@ -27,13 +27,17 @@ $$
 $$
 
 So $(\pi^*, Q^*)$ is a saddle point, and distributing susceptibles by $\pi^*$ caps the growth rate at $\chi(\beta,\gamma)$ whatever the infectives do. One choice is $Q^*_{ij} = \beta_j^{-1}$ for $i \neq j$.
-2. If $\chi(\beta,\gamma) < 0$, then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$: some distribution of susceptibles makes the expected epidemic decline under every migration pattern of the infectives.
+2. If $\chi(\beta,\gamma) < 0$ and every recovery rate is positive, $\gamma_i > 0$ for all $i$, then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$: some distribution of susceptibles makes the expected epidemic decline under every migration pattern of the infectives.
 
 The condition in item 1 holds automatically when recovery rates are equal across groups, in which case $\chi = (\sum_j\beta_j^{-1})^{-1} - \gamma$. The optimal $\pi^*$ can be imposed by admission controls at group borders that satisfy detailed balance, without identifying who is infected.
 
+## Remarks
+
+**The source's version.** McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2 (its mathematics typeset here): "Suppose $\chi(\beta,\gamma) < 0$. Then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$." As printed, the source's statement omits the hypothesis that every recovery rate is positive, without which it does not hold; the statement above includes it. The source states that "the recovery rates are all nonnegative" (Section 2.1, just before Corollary 2.2).
+
 ## Expansion
 
-With $\pi = \pi^*$, every row of $\mathrm{diag}(\beta)\mathrm{diag}(\pi^*) - \mathrm{diag}(\gamma)$ equals $\chi$. Hence $A(\pi^*, Q)\mathbf{1} = \chi\mathbf{1}$ for every $Q$, and since $\mathbf{1}$ is a positive eigenvector, $\tau(\pi^*, Q) = \chi$. For fixed $Q$, $\tau(\cdot, Q)$ is strictly convex on $\mathcal{S}$ (Friedland's convexity theorem for the dominant eigenvalue in the diagonal), with partial derivatives $\partial\tau/\partial\pi_i = \beta_iw_iv_i/(w^{T}v)$, where $w$ and $v$ are the left and right Perron vectors. At $\pi^*$ the right vector is $\mathbf{1}$. Choosing $Q^*$ with left Perron vector $w_i \propto \beta_i^{-1}$ makes the directional derivative $\sum_i\beta_iw_i(\pi_i - \pi_i^*) \propto \sum_i(\pi_i - \pi_i^*) = 0$, so $\pi^*$ minimises $\tau(\cdot, Q^*)$. For item 2 use $\tilde\pi_i \propto \gamma_i/\beta_i$: each row of $A(\tilde\pi, Q)\mathbf{1}$ is $\gamma_i\big((\sum_j\gamma_j/\beta_j)^{-1} - 1\big) < 0$, so the Perron eigenvalue is negative.
+The source's proof of Theorem 2.1 (arXiv:1508.00293v2, Section 2.1) gives item 1. For every $Q \in \mathcal{Q}$, $A(\pi^*, Q)\mathbf{1} = \chi(\beta,\gamma)\mathbf{1}$, so $\tau(\pi^*, Q) = \chi(\beta,\gamma)$ (by Seneta, Corollary 3, p. 52). For fixed $Q$, $\tau(\cdot, Q)$ is a strictly convex functional on $\mathcal{S}$ (by Friedland, Theorem 4.1), and $\mathbf{1}$ is a right eigenvector of $A(\pi^*, Q)$; so $\pi^*$ minimises $\tau(\cdot, Q)$ for a $Q$ whose left eigenvector satisfies the source's inequality (2.5), which the source checks for the choice of $Q^*$ in item 1 from that matrix's left eigenvector.
 
 ## Sources
 

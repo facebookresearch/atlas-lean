@@ -1,6 +1,6 @@
 # V-trace operator
 
-Let $M$ be a [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md) with a finite set of states $X$, a finite set of actions $A$, real rewards $r(x, a)$ and transition probabilities $p(y \mid x, a)$ that are nonnegative and sum to $1$ over $y$, let $0 \le \gamma < 1$, let $\pi$ (the target policy) and $\mu$ (the behaviour policy) be [stochastic policies](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) and let $\bar\rho \ge \bar c \ge 0$ be real truncation levels. The V-trace operator $\mathcal{R}$ maps $V : X \to \mathbb{R}$ to
+Let $M$ be a [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md) with a finite set of states $X$, a finite set of actions $A$, real rewards $r(x, a)$ and transition probabilities $p(y \mid x, a)$ that are nonnegative and sum to $1$ over $y$, let $0 \le \gamma < 1$, let $\pi$ (the target policy) and $\mu$ (the behaviour policy) be [stochastic policies](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) and let $\bar\rho \ge \bar c \ge 0$ be [real truncation levels](parameters.md). The V-trace operator $\mathcal{R}$ maps $V : X \to \mathbb{R}$ to
 
 $$\mathcal{R}V(x) = V(x) + \mathbb{E}_\mu\Bigl[\sum_{t \ge 0} \gamma^t (c_0 \cdots c_{t-1}) \rho_t \bigl(r_t + \gamma V(x_{t+1}) - V(x_t)\bigr) \Bigm| x_0 = x, \mu\Bigr],$$
 
@@ -15,6 +15,7 @@ where the expectation $\mathbb{E}_\mu$ is over the [trajectory](../../../../heur
 - [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [Parameters of V-trace](parameters.md)
 
 ## Proof depends on
 

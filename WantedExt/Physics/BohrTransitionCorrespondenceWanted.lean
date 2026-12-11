@@ -43,10 +43,10 @@ The circular-orbit conventions are those of `PhyslibExt.Physics.bohr_circular_or
 Emission is modeled as the energy difference divided by `h`.
 
 Source: N. Bohr, "On the constitution of atoms and molecules", Philosophical Magazine,
-Series 6, 26 (1913), Part I, §3, pp. 12–14, https://doi.org/10.1080/14786441308634955,
-for large-index correspondence and the choice of the factor one half. The strict finite-index
-bounds and the explicit first-order remainder are algebraic refinements of the model;
-they are not attributed here to that passage.
+Series 6, 26 (1913), 1–25, Part I, Section 3, pp. 12–14,
+https://doi.org/10.1080/14786441308634955.
+The strict finite-index bounds and the explicit first-order remainder are algebraic refinements of
+the model; they are not attributed here to that passage.
 
 Source: `QuantumMechanics.HydrogenAtom.transitionFrequency_eq`,
 https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Hydrogen/Rydberg.lean#L274,
@@ -70,7 +70,8 @@ public theorem_wanted bohr_transition_correspondence {R h : ℝ} (hR : 0 < R) (h
         ((fun n : ℕ+ => ν n k / ((k : ℝ) * f n) - 1 - 3 * k / (2 * N n))
           =O[atTop] fun n : ℕ+ => 1 / N n ^ 2)) ∧
     (∀ (n : ℕ+) (hn : 2 ≤ (n : ℕ)),
-      f n < ν n 1 ∧ ν n 1 < f ⟨(n : ℕ) - 1, Nat.sub_pos_of_lt (by omega)⟩) ∧
+      f n < ν n 1 ∧
+        ν n 1 < f ⟨(n : ℕ) - 1, Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le Nat.one_lt_two hn)⟩) ∧
     (∀ (c m q : ℝ) (hc : 0 < c) (hm : 0 < m) (hq : 0 < q)
       (hmodel : R = m * q ^ 2 / (2 * (h / (2 * Real.pi)) ^ 2))
       (r v : ℕ+ → ℝ)

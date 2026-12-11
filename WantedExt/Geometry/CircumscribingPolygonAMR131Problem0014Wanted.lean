@@ -51,14 +51,23 @@ a single segment would refute the claim trivially.
 
 open MathlibExt.Geometry.SegmentVisibilityShared
 
+-- The index `2 * k + 1` of the second endpoint of the `k`-th segment lies below `2 * m`.
+theorem two_mul_val_add_one_lt {m : ℕ} (k : Fin m) : 2 * k.val + 1 < 2 * m :=
+  Nat.lt_of_lt_of_le (Nat.lt_succ_self (2 * k.val + 1)) (Nat.mul_le_mul_left 2 k.isLt)
+
+-- The index `2 * k` of the first endpoint of the `k`-th segment lies below `2 * m`.
+theorem two_mul_val_lt {m : ℕ} (k : Fin m) : 2 * k.val < 2 * m :=
+  Nat.lt_trans (Nat.lt_succ_self (2 * k.val)) (two_mul_val_add_one_lt k)
+
 /-- The polygon `e ∘ π` through all endpoints is circumscribing: no segment lies outside it, i.e.
 every segment `k` is either an edge of the polygon or an internal chord (its relative interior lies
 in the interior of the polygon's region `K`). -/
 def IsCircumscribing {m : ℕ} (e : Fin (2 * m) → ℝ × ℝ) (π : Equiv.Perm (Fin (2 * m))) : Prop :=
   ∃ K : Set (ℝ × ℝ), IsRegion (e ∘ π) K ∧ ∀ k : Fin m,
     (∃ t, ({π t, π (finRotate (2 * m) t)} : Set (Fin (2 * m))) =
-        {⟨2 * k.val, by omega⟩, ⟨2 * k.val + 1, by omega⟩}) ∨
-      openSegment ℝ (e ⟨2 * k.val, by omega⟩) (e ⟨2 * k.val + 1, by omega⟩) ⊆ interior K
+        {⟨2 * k.val, two_mul_val_lt k⟩, ⟨2 * k.val + 1, two_mul_val_add_one_lt k⟩}) ∨
+      openSegment ℝ (e ⟨2 * k.val, two_mul_val_lt k⟩)
+          (e ⟨2 * k.val + 1, two_mul_val_add_one_lt k⟩) ⊆ interior K
 
 /-- Mirzaian's conjecture (Ghosh–Goswami, arXiv:1012.5187v4, Conjecture 9) for segments that are
 not all collinear: the segment visibility graph of `m` pairwise disjoint nondegenerate segments,

@@ -160,17 +160,23 @@ theorem commutator_inner {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSe
     inner_centered hB hA hx, inner_centered hA hB hx]
   ring
 
+/-- On a complex Hilbert space, the commutator expectation of two bounded
+self-adjoint operators at a unit vector is `-2 i` times the imaginary part of
+the centered inner product. -/
+private theorem commutator_inner_eq_im {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A)
+    (hB : IsSelfAdjoint B) {x : E} (hx : ‖x‖ = 1) :
+    ⟪(A ∘L B - B ∘L A) x, x⟫_ℂ
+      = -(((2 * (⟪centered A x, centered B x⟫_ℂ).im : ℝ) : ℂ) * Complex.I) := by
+  rw [commutator_inner hA hB hx, ← inner_conj_symm (centered B x) (centered A x),
+    ← neg_sub, Complex.sub_conj]
+
 /-- The commutator expectation of two self-adjoint operators is purely
 imaginary: its real part vanishes. -/
 theorem commutator_inner_re {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     {x : E} (hx : ‖x‖ = 1) :
     (⟪(A ∘L B - B ∘L A) x, x⟫_ℂ).re = 0 := by
-  rw [commutator_inner hA hB hx, Complex.sub_re]
-  have h := congrArg Complex.re
-    (inner_conj_symm (𝕜 := ℂ) (centered A x) (centered B x))
-  rw [Complex.conj_re] at h
-  rw [h]
-  exact sub_self _
+  rw [commutator_inner_eq_im hA hB hx]
+  simp
 
 /-- The squared norm of the commutator expectation is four times the
 squared imaginary part of the centered inner product. -/
@@ -178,13 +184,8 @@ theorem norm_sq_commutator_inner {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A)
     (hB : IsSelfAdjoint B) {x : E} (hx : ‖x‖ = 1) :
     ‖⟪(A ∘L B - B ∘L A) x, x⟫_ℂ‖ ^ 2
       = 4 * (⟪centered A x, centered B x⟫_ℂ).im ^ 2 := by
-  have hconj : ⟪centered B x, centered A x⟫_ℂ
-      = starRingEnd ℂ ⟪centered A x, centered B x⟫_ℂ :=
-    (inner_conj_symm (𝕜 := ℂ) (centered B x) (centered A x)).symm
-  rw [commutator_inner hA hB hx, hconj, ← Complex.normSq_eq_norm_sq,
-    Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.conj_re,
-    Complex.conj_im]
-  ring
+  rw [commutator_inner_eq_im hA hB hx]
+  norm_num [mul_pow]
 
 /-- The commutator expectation has norm twice the absolute imaginary
 part of the centered inner product. -/
@@ -192,12 +193,8 @@ theorem norm_commutator_inner_eq {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A)
     (hB : IsSelfAdjoint B) {x : E} (hx : ‖x‖ = 1) :
     ‖⟪(A ∘L B - B ∘L A) x, x⟫_ℂ‖
       = 2 * |(⟪centered A x, centered B x⟫_ℂ).im| := by
-  have hsq := norm_sq_commutator_inner hA hB hx
-  have h2 : (2 * |(⟪centered A x, centered B x⟫_ℂ).im|) ^ 2
-      = 4 * (⟪centered A x, centered B x⟫_ℂ).im ^ 2 := by
-    rw [mul_pow, sq_abs]
-    norm_num
-  exact (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp (hsq.trans h2.symm)
+  rw [commutator_inner_eq_im hA hB hx]
+  simp
 
 /-- The **Robertson–Schrödinger uncertainty principle**: the product of
 the variances is at least the squared covariance plus a quarter of the
@@ -252,12 +249,7 @@ theorem variance_eq {A : E →L[ℂ] E} (hA : IsSelfAdjoint A) {x : E} (hx : ‖
       ContinuousLinearMap.isSelfAdjoint_iff'.mp hA]
   have hinner : ⟪centered A x, centered A x⟫_ℂ
       = ⟪(A * A) x, x⟫_ℂ - (meanValue A x : ℂ) ^ 2 := by
-    rw [centered, inner_sub_left, inner_sub_right, inner_sub_right,
-      inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
-      inner_self_of_isSelfAdjoint hA x, inner_right_of_isSelfAdjoint hA x,
-      hAA, inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x, hx]
-    simp [Complex.conj_ofReal]
-    ring
+    rw [inner_centered hA hA hx, hAA, sq]
   rw [variance, hx, one_pow, div_one, ← inner_self_eq_norm_sq (𝕜 := ℂ), hinner]
   show (⟪(A * A) x, x⟫_ℂ - (meanValue A x : ℂ) ^ 2).re
       = (⟪(A * A) x, x⟫_ℂ).re - (meanValue A x) ^ 2

@@ -3,7 +3,7 @@
 If every return distribution of a policy lives in $[z_1, z_K]$, the squared supremum Cramér distance between the categorical fixed point and the true return distribution is at most the largest grid gap divided by $1 - \gamma$.
 
 Fix a grid $z_1 < z_2 < \dots < z_K$ with $K \ge 2$.
-Let $\mathsf{p}$ be a reward–transition kernel with $M_1 < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Let $\eta_\pi$ be its [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) and $\eta_{\mathcal{C}}$ the [fixed point of the projected categorical operator](../categorical-distributional-reinforcement-learning/projected-categorical-operator-fixed-point.md), with $\bar \ell_2$ the [supremum Cramér metric](../categorical-distributional-reinforcement-learning/cramer-distance.md). If $\eta_\pi^{(x,a)}$ is supported in $[z_1, z_K]$ for every $(x,a)$, then
+Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and whose [reward moment](../reward-moment.md) of order $1$ satisfies $M_1 < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Let $\eta_\pi$ be its [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) and $\eta_{\mathcal{C}}$ the [fixed point of the projected categorical operator](../categorical-distributional-reinforcement-learning/projected-categorical-operator-fixed-point.md), with $\bar \ell_2$ the [supremum Cramér metric](../categorical-distributional-reinforcement-learning/cramer-distance.md). If $\eta_\pi^{(x,a)}$ is supported in $[z_1, z_K]$ for every $(x,a)$, then
 
 $$\bar \ell_2^2(\eta_{\mathcal{C}}, \eta_\pi) \le \frac{1}{1 - \gamma} \max_{1 \le i < K} (z_{i+1} - z_i).$$
 
@@ -14,7 +14,9 @@ The bound is on the square of $\bar \ell_2$.
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
 - [The projected categorical operator is a √γ-contraction with a unique fixed point](../categorical-distributional-reinforcement-learning/projected-categorical-operator-fixed-point.md)
 - [Cramér distance](../categorical-distributional-reinforcement-learning/cramer-distance.md)
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 ## Proof depends on
 
