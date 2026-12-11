@@ -9,10 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsUnitEquivProfileOfEExtremal
-public import Mathlib.Data.ZMod.Basic
-import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePowerParity
-import Mathlib.Data.Rat.Floor
-import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Tests for extremal unit-weighted profiles
@@ -76,13 +73,14 @@ private theorem char_eight (t : ZMod 8) (h : t = 0 ∨ ∃ i < 3, t = 2 ^ i) :
   · have hib : i = 0 ∨ i = 1 ∨ i = 2 := by omega
     rcases hib with rfl | rfl | rfl <;> decide
 
+open scoped Classical in
 public theorem exactly_one_unit_mod_two (x : Fin 2 → ZMod 2)
     (hx : ¬ ∃ I : Finset (Fin 2), I.card = 2 ∧ ∃ a : Fin 2 → ZMod 2,
       (∀ i ∈ I, IsUnit (a i)) ∧ ∑ i ∈ I, a i * x i = 0) :
     (Finset.univ.filter fun j => IsUnit (x j)).card = 1 := by
   have hresult := MetaMathlibExt.unitEquiv_profile_of_eExtremal (r := 1)
     (by decide) x hx
-  norm_num only at hresult
+  simp only [Nat.reducePow, Nat.reduceAdd, Nat.reduceSub] at hresult
   obtain ⟨y, ⟨_, htop, _⟩, c, hc, σ, b, hb, he⟩ := hresult
   change Fin 2 → ZMod 2 at y
   change Equiv.Perm (Fin 2) at σ
@@ -98,12 +96,15 @@ public theorem exactly_one_unit_mod_two (x : Fin 2 → ZMod 2)
   have hun : ∀ j, IsUnit (y j) ↔ y j = 1 := fun j => char_two _
   have hunit : ∀ i, IsUnit (x i) ↔ IsUnit (y (σ i)) :=
     fun i => (unit_preserved_of_equiv c (b i) _ _ hc (hb i) (he i)).symm
-  calc (Finset.univ.filter fun j => IsUnit (x j)).card
-      = (Finset.univ.filter fun j => IsUnit (y (σ j))).card := by simp only [hunit]
-    _ = (Finset.univ.filter fun j => IsUnit (y j)).card :=
-        card_filter_perm σ (fun j => IsUnit (y j))
-    _ = 1 := by simpa only [hun] using hy1
+  have hcard : (Finset.univ.filter fun j => IsUnit (x j)).card = 1 := by
+    calc (Finset.univ.filter fun j => IsUnit (x j)).card
+        = (Finset.univ.filter fun j => IsUnit (y (σ j))).card := by simp only [hunit]
+      _ = (Finset.univ.filter fun j => IsUnit (y j)).card :=
+          card_filter_perm σ (fun j => IsUnit (y j))
+      _ = 1 := by simpa only [hun] using hy1
+  exact (congrArg Finset.card (Finset.filter_congr_decidable _ _ _)).trans hcard
 
+open scoped Classical in
 public theorem exactly_one_unit_and_odd_twos_mod_four (x : Fin 5 → ZMod 4)
     (hx : ¬ ∃ I : Finset (Fin 5), I.card = 4 ∧ ∃ a : Fin 5 → ZMod 4,
       (∀ i ∈ I, IsUnit (a i)) ∧ ∑ i ∈ I, a i * x i = 0) :
@@ -111,7 +112,7 @@ public theorem exactly_one_unit_and_odd_twos_mod_four (x : Fin 5 → ZMod 4)
       Odd (Finset.univ.filter fun j => x j = 2).card := by
   have hresult := MetaMathlibExt.unitEquiv_profile_of_eExtremal (r := 2)
     (by decide) x hx
-  norm_num only at hresult
+  simp only [Nat.reducePow, Nat.reduceAdd, Nat.reduceSub] at hresult
   obtain ⟨y, ⟨hlow, htop, hmem⟩, c, hc, σ, b, hb, he⟩ := hresult
   change Fin 5 → ZMod 4 at y
   change Equiv.Perm (Fin 5) at σ
@@ -141,8 +142,9 @@ public theorem exactly_one_unit_and_odd_twos_mod_four (x : Fin 5 → ZMod 4)
             card_filter_perm σ (fun j => y j = 2)
     rw [h2card]
     exact htop'
-  exact ⟨hcard, hodd⟩
+  exact ⟨(congrArg Finset.card (Finset.filter_congr_decidable _ _ _)).trans hcard, hodd⟩
 
+open scoped Classical in
 public theorem exactly_one_unit_and_odd_fours_mod_eight (x : Fin 10 → ZMod 8)
     (hx : ¬ ∃ I : Finset (Fin 10), I.card = 8 ∧ ∃ a : Fin 10 → ZMod 8,
       (∀ i ∈ I, IsUnit (a i)) ∧ ∑ i ∈ I, a i * x i = 0) :
@@ -150,7 +152,7 @@ public theorem exactly_one_unit_and_odd_fours_mod_eight (x : Fin 10 → ZMod 8)
       Odd (Finset.univ.filter fun j => x j = 4).card := by
   have hresult := MetaMathlibExt.unitEquiv_profile_of_eExtremal (r := 3)
     (by decide) x hx
-  norm_num only at hresult
+  simp only [Nat.reducePow, Nat.reduceAdd, Nat.reduceSub] at hresult
   obtain ⟨y, ⟨hlow, htop, hmem⟩, c, hc, σ, b, hb, he⟩ := hresult
   change Fin 10 → ZMod 8 at y
   change Equiv.Perm (Fin 10) at σ
@@ -159,7 +161,8 @@ public theorem exactly_one_unit_and_odd_fours_mod_eight (x : Fin 10 → ZMod 8)
   have h1 : (Finset.univ.filter fun j => y j = 1).card = 1 := by
     simpa using hlow 0 (by decide)
   have htop' : Odd (Finset.univ.filter fun j => y j = 4).card := by
-    simpa using htop
+    have hpow : (2 ^ 2 : ZMod 8) = 4 := by decide
+    simpa only [hpow] using htop
   have hun : ∀ j, IsUnit (y j) ↔ y j = 1 := fun j => char_eight _ (hmem j)
   have hunit : ∀ i, IsUnit (x i) ↔ IsUnit (y (σ i)) :=
     fun i => (unit_preserved_of_equiv c (b i) _ _ hc (hb i) (he i)).symm
@@ -180,6 +183,6 @@ public theorem exactly_one_unit_and_odd_fours_mod_eight (x : Fin 10 → ZMod 8)
             card_filter_perm σ (fun j => y j = 4)
     rw [h4card]
     exact htop'
-  exact ⟨hcard, hodd⟩
+  exact ⟨(congrArg Finset.card (Finset.filter_congr_decidable _ _ _)).trans hcard, hodd⟩
 
 end MathlibExtTest.NumberTheory.UnitWeightedZeroSumConstantsUnitEquivProfileOfEExtremal
