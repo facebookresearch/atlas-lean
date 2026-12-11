@@ -12,6 +12,16 @@ The question concerns deciding whether a drawing exists, not verifying a given p
 
 The question does not assume an answer.
 
+## Expansion
+
+For an upper bound, express existence of a valid placement as an existential sentence over the reals. Use two real variables per vertex and the [three conditions on a placement](README.md#what-a-feasibility-test-has-to-check): impose distinctness even for nonadjacent vertices, and keep one disjunction per bounded face rather than choosing an equal-side pair in advance. Verify both directions of the encoding and bound its length in the input size. Schaefer, Cardinal and Miltzow's membership criterion explains what such a reduction would establish; it does not give a hardness result for this question.
+
+## Remarks
+
+To prove hardness by reduction, reduce a known hard problem to this crossing-allowed recognition problem. Frati's [crossing-free obstruction](triangulations-with-no-crossing-free-isosceles-drawing.md) does not provide one.
+
 ## Sources
 
 - [The Open Problems Project, problem 69](https://topp.openproblem.net/p69), Statement, recognition question.
+- M. Schaefer, J. Cardinal and T. Miltzow, [*The Existential Theory of the Reals as a Complexity Class: A Compendium*](https://doi.org/10.1007/978-3-032-10503-5_5), *Courses in Discrete and Computational Geometry* (2026), pp. 167–313; [authors' version](https://arxiv.org/abs/2407.18006v1), §1.1, for the existential formula model and membership criterion, not for a classification of isosceles-face recognition.
+- J. R. Shewchuk, [*Robust Adaptive Floating-Point Geometric Predicates*](https://people.eecs.berkeley.edu/~jrs/papers/robust-predicates.pdf), Proceedings of the 12th Annual Symposium on Computational Geometry (1996), §5.1, for the determinant test of collinearity in the second condition.
