@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Order.Lattice.Nat
 import Mathlib.Data.Finset.Card
 
 /-!
@@ -201,10 +203,10 @@ theorem length_eq_card_add_weight {S : Finset α} {F G : Drawing α} {xs : List 
   | last => simp
   | delete hx _ _ ih =>
     have hc := Finset.card_erase_add_one hx
-    simp [List.countP_cons]
+    simp
     omega
   | cut _ _ _ ih =>
-    simp [List.countP_cons]
+    simp
     omega
 
 omit [DecidableEq α] in
@@ -216,7 +218,8 @@ omit [DecidableEq α] in
 private theorem labels_keep (P : α → Prop) [DecidablePred P] (t : PlaneTree α) :
     labels (asForest (keep P t)) = t.leaves.filter P := by
   induction t with
-  | leaf x => by_cases hx : P x <;> simp [keep, hx, labels, asForest, PlaneTree.leaves]
+  | leaf x =>
+    by_cases hx : P x <;> simp [keep, hx, labels, asForest, PlaneTree.leaves, Multiset.filter_singleton]
   | node l r hl hr => simp [keep, labels_glue, hl, hr, PlaneTree.leaves, Multiset.filter_add]
 
 private theorem labels_erase {F : Drawing α} {S : Finset α} (h : labels F = S.val) (x : α) :
@@ -364,5 +367,106 @@ theorem exists_picking (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
   exact doCut x y hxy (.inr ⟨fun hx => hi ⟨x, .inr hx⟩, fun hy => hi ⟨y, .inr hy⟩, hcx, hcy⟩)
 termination_by S.card
 decreasing_by exact Finset.card_erase_lt_of_mem hx
+
+
+/-- An unrooted binary phylogenetic network on the taxa `X`: a finite connected simple graph,
+with the taxa bijective to its vertices of degree at most one, all other degrees equal to three.
+In particular the one-vertex graph on one taxon is included. The intended taxon set is nonempty.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
+structure Network (X : Type*) where
+  /-- The vertices of the network. -/
+  V : Type
+  /-- The vertex set is finite. -/
+  [finite : Finite V]
+  /-- The underlying simple undirected graph. -/
+  graph : SimpleGraph V
+  /-- The network is connected. -/
+  connected : graph.Connected
+  /-- The taxa label precisely the leaves, including a vertex of degree zero. -/
+  label : X ≃ {v : V // (graph.neighborSet v).ncard ≤ 1}
+  /-- Every nonleaf has degree three. -/
+  binary : ∀ v, 1 < (graph.neighborSet v).ncard → (graph.neighborSet v).ncard = 3
+
+attribute [instance] Network.finite
+
+/-- For a finite connected unrooted binary network the reticulation number is its edge count
+minus its vertex count less one. This counts zero for a single vertex.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2. -/
+noncomputable def Network.reticulation {X : Type*} (N : Network X) : ℕ :=
+  N.graph.edgeSet.ncard - (Nat.card N.V - 1)
+
+/-- In an unrooted binary network a branch reached from `v` occupies precisely the vertices
+in its last argument, excluding `v`. The stem can end at a labeled leaf, continue by a new
+degree-two vertex of the image, or enter two vertex-disjoint daughter branches. Unused ambient
+edges do not belong to the image.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (subdivision and image). -/
+inductive Network.Branch {X : Type*} (N : Network X) : N.V → PlaneTree X → Set N.V → Prop where
+  | leaf {v x} (edge : N.graph.Adj v (N.label x)) : Branch N v (.leaf x) {(N.label x).val}
+  | extend {v w t A} (edge : N.graph.Adj v w) (tail : Branch N w t A) (fresh : v ∉ A) :
+      Branch N v t (insert w A)
+  | fork {v w l r A B} (edge : N.graph.Adj v w) (left : Branch N w l A)
+      (right : Branch N w r B) (separate : Disjoint A B) (fresh : v ∉ A ∪ B) :
+      Branch N v (.node l r) (insert w (A ∪ B))
+
+/-- A rooted part of an unrooted component drawing is embedded at `v` either as its labeled
+leaf, or as two disjoint branches leaving `v`. The occupied vertices include `v` in both cases.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (image of a tree). -/
+def Network.AtVertex {X : Type*} (N : Network X) (v : N.V) : PlaneTree X → Set N.V → Prop
+  | .leaf x, U => v = (N.label x).val ∧ U = {v}
+  | .node l r, U => ∃ A B, N.Branch v l A ∧ N.Branch v r B ∧ Disjoint A B ∧ U = insert v (A ∪ B)
+
+/-- The vertices `U` carry an image of the component: a singleton maps to its label; for an
+edge-rooted drawing one endpoint of the marked edge carries the left side and a path out of
+that endpoint leads to the right side. The two sides are vertex-disjoint. No vertex for the
+artificial root is imposed on the network.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (displaying a tree). -/
+def Network.ComponentImage {X : Type*} (N : Network X) : PlaneTree X → Set N.V → Prop
+  | .leaf x, U => U = {(N.label x).val}
+  | .node l r, U => ∃ v A B, N.AtVertex v l A ∧ N.Branch v r B ∧ Disjoint A B ∧ U = A ∪ B
+
+/-- A forest image chooses one component image at a time, each vertex-disjoint from every
+previously chosen image. The accumulated vertex set is empty for the empty forest.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (displaying a forest). -/
+inductive Network.ForestImage {X : Type*} (N : Network X) : Drawing X → Set N.V → Prop where
+  | empty : ForestImage N 0 ∅
+  | cons {t F A B} (component : N.ComponentImage t A) (rest : ForestImage N F B)
+      (separate : Disjoint A B) : ForestImage N (t ::ₘ F) (A ∪ B)
+
+/-- The unrooted hybrid number of forests on the same nonempty taxon set `X` is the infimum
+of reticulation numbers of networks on `X` admitting an image of each forest. The two images
+may overlap one another; only different components within one forest must be disjoint. As a
+natural-number infimum this is zero if used on data for which no common network exists.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §4. -/
+noncomputable def hybridNumber {X : Type*} (F G : Drawing X) : ℕ :=
+  sInf {k | ∃ (N : Network X) A B, N.ForestImage F A ∧ N.ForestImage G B ∧ N.reticulation = k}
+
+/-- If one unrooted binary network displays each forest, its reticulation number bounds their
+hybrid number from above. The forest images need not have disjoint vertex sets from one another.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §4 (definition of hybrid number). -/
+theorem hybridNumber_le_reticulation {X : Type*} {F G : Drawing X} (N : Network X)
+    {A B : Set N.V} (hF : N.ForestImage F A) (hG : N.ForestImage G B) :
+    hybridNumber F G ≤ N.reticulation :=
+  csInf_le' (s := {k | ∃ (M : Network X) A B, M.ForestImage F A ∧ M.ForestImage G B ∧
+    M.reticulation = k}) ⟨N, A, B, hF, hG, rfl⟩
+
+/-- If a single phylogenetic tree on `X` displays both forests, their unrooted hybrid number
+is zero. The exhibiting network must be a tree, not merely connected.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §4 (hybrid number). -/
+theorem hybridNumber_eq_zero_of_tree_display {X : Type*} {F G : Drawing X} (N : Network X)
+    (ht : N.graph.IsTree) {A B : Set N.V} (hF : N.ForestImage F A) (hG : N.ForestImage G B) :
+    hybridNumber F G = 0 := by
+  have h := hybridNumber_le_reticulation N hF hG
+  have hc := ht.ncard_edgeSet_add_one
+  unfold Network.reticulation at h
+  omega
 
 end Phylogenetics.CherryPicking
