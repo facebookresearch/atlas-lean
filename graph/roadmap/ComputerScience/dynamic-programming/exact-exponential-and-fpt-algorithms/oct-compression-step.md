@@ -6,7 +6,9 @@ Let $Z$ be an odd cycle transversal of a graph $G$ with $|Z| = k + 1$, and fix a
 
 A proper $2$-colouring of $G - Z - X$ that agrees with $B_1$ and $B_2$ extends to $G - X'$ by colouring $Z_c$ with $c$, since $Z_1, Z_2$ are independent and every neighbour outside $Z$ of $Z_1$ (of $Z_2$) has colour $2$ (colour $1$); conversely, a colouring of $G - X'$ as required restricts to one of $G - Z - X$ with $X = X' \setminus Z_0$. Comparing such a colouring with $f^*$, adjacent vertices outside $X$ either both keep or both change their colour, so each component of $G - Z - X$ keeps or flips $f^*$ as a whole; the vertices of $C$ must flip and those of $R$ must keep, which is possible exactly when no component meets both.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Iterative compression](iterative-compression.md)
 - [Vertex cuts separating two vertices](../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stvertex-cut.md)
