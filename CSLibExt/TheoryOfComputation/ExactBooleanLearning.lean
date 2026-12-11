@@ -579,8 +579,8 @@ private theorem learns_of_exact_probability (n m : ℕ) (δ : ℝ≥0) (hδ1 : �
     _ = (δ : ℝ≥0∞) := by simp
 
 /-- **Exact learning of Boolean functions of Fourier degree at most `k`.** For `k ≥ 1`
-and `0 < δ < 1`, let `N` count the Fourier indices of size at most `k`. With at least
-`2 * 4^k * log (2N/δ)` independent uniform examples labeled by any target whose sign
+and `0 < δ < 1`, let `N` count the Fourier indices of size at most `k`. First, `N ≤ (n+1)^k`.
+With at least `2 * 4^k * log (2N/δ)` independent uniform examples labeled by any target whose sign
 representation has Fourier degree at most `k`, all empirical low-degree coefficients
 are strictly within `2^(-k)` of their true values with probability at least `1 - δ`.
 On the same event, lattice rounding recovers every Fourier coefficient, reconstruction
