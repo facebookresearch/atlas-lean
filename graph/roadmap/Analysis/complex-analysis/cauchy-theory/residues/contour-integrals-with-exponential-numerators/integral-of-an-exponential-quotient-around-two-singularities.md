@@ -1,0 +1,32 @@
+# Integral of an exponential quotient around two singularities
+
+Let $C$ be the simple closed, piecewise smooth contour of the worked example: it is traversed once with its bounded interior on the left, encloses $i$ and $-i$, and leaves $0$ in the unbounded component of its complement. None of these three points lies on $C$. For this contour,
+
+$$
+\oint_C \frac{e^z}{z^2(z^2+1)}\,dz=-2\pi i\sin(1).
+$$
+
+For the meaning of $e^w$, see [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+
+## Depends on
+
+- [Jordan curves in the plane](../../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md): the trace is a simple closed curve.
+- [The inside of a set](../../../../../Topology/general-topology/bounded-components-of-the-complement/inside.md): the specified bounded component fixes which singularities are enclosed.
+- [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): direction of traversal.
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): regularity on the smooth pieces.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): on each smooth piece, integrate the integrand times the velocity over the oriented parameter interval.
+
+## Proof depends on
+
+- [Residues of an exponential quotient at the two roots of $z^2+1$](residues-at-the-imaginary-units-of-an-exponential-quotient.md): the two enclosed residues.
+- [Residue theorem for a simple closed curve](../../residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): the integral is determined by the sum over the enclosed singularities.
+
+## Expansion
+
+Attach the exponential expression for the real sine used in the final simplification in §10.2 (p. 10.6), as given in §3.3 (pp. 3.4–3.5).
+
+## Sources
+
+- George Cain, [*Complex Analysis*](https://cain.math.gatech.edu/winter99/complex.html), online text (copyright 1999, 2001), [chapter 10, §10.2](https://cain.math.gatech.edu/winter99/ch10.pdf#page=5), contour pictured on printed p. 10.5, orientation, enclosed points and evaluation on p. 10.6; residue theorem in §10.1, p. 10.3.
+- The same author, [chapter 4, §§4.1–4.2](https://cain.math.gatech.edu/winter99/ch4.pdf#page=2), printed pp. 4.2–4.3, for the oriented contour integral.
+- The same author, [chapter 3, §3.3](https://cain.math.gatech.edu/winter99/ch3.pdf#page=4), printed pp. 3.4–3.5, for sine at a real argument in terms of complex exponential values.
