@@ -168,16 +168,21 @@ private theorem ancestor_cycle {V : Type*} [Fintype V] (T : RootedBinTree V)
   | zero => rfl
   | succ k => rw [ancestor_root_succ] at he; cases he
 
+/-- If the `m`-th ancestor of `v` is `x`, the `n`-th ancestor of `v` is `y` and `m ≤ n`, then the
+`(n - m)`-th ancestor of `x` is `y`. -/
+private theorem ancestor_sub {V : Type*} [Fintype V] (T : RootedBinTree V)
+    {v x y : V} {m n : ℕ} (h : m ≤ n) (hm : T.ancestor m v = some x)
+    (hn : T.ancestor n v = some y) : T.ancestor (n - m) x = some y := by
+  have he := ancestor_add T (n - m) m v
+  rw [Nat.sub_add_cancel h, hm, hn] at he
+  exact he.symm
+
 private theorem ancestor_unique {V : Type*} [Fintype V] (T : RootedBinTree V)
     (v u : V) (m n : ℕ) (hm : T.ancestor m v = some u)
     (hn : T.ancestor n v = some u) : m = n := by
   have aux (a b : ℕ) (ha : T.ancestor a v = some u)
       (hb : T.ancestor b v = some u) (hab : a ≤ b) : a = b := by
-    have hc : T.ancestor (b - a) u = some u := by
-      have he := ancestor_add T (b - a) a v
-      rw [Nat.sub_add_cancel hab, ha, hb] at he
-      exact he.symm
-    have hz := ancestor_cycle T u (b - a) hc
+    have hz := ancestor_cycle T u (b - a) (ancestor_sub T hab ha hb)
     omega
   rcases le_total m n with h | h
   · exact aux m n hm hn h
@@ -210,16 +215,8 @@ private theorem le_comparable {V : Type*} [Fintype V] (T : RootedBinTree V)
   obtain ⟨m, hm⟩ := hab
   obtain ⟨n, hn⟩ := hac
   rcases le_total m n with h | h
-  · left
-    refine ⟨n - m, ?_⟩
-    have he := ancestor_add T (n - m) m a
-    rw [Nat.sub_add_cancel h, hm, hn] at he
-    exact he.symm
-  · right
-    refine ⟨m - n, ?_⟩
-    have he := ancestor_add T (m - n) n a
-    rw [Nat.sub_add_cancel h, hn, hm] at he
-    exact he.symm
+  · exact Or.inl ⟨n - m, ancestor_sub T h hm hn⟩
+  · exact Or.inr ⟨m - n, ancestor_sub T h hn hm⟩
 
 private theorem dist_eq {V : Type*} [Fintype V] (T : RootedBinTree V)
     {u v : V} {k : ℕ} (h : T.ancestor k v = some u) : T.dist u v = k := by

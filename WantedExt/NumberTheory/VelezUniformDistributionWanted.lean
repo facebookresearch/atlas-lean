@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
 public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
 public import MathlibExt.NumberTheory.Recurrences.UniformDistributionMod
 public import MathlibExt.NumberTheory.VelezUniformDistributionUniformlyDistributedModTwoPowIff
+public import MathlibExt.NumberTheory.VelezUniformDistributionUniformlyDistributedModPrimeIff
 
 namespace MetaMathlibExt
 
@@ -76,25 +77,6 @@ public theorem_wanted velez_uniformlyDistributed_subsequence
     (∀ x : ℤ, residueCount (fun n => w (s + n * E)) (p ^ e) (p ^ e) x = 1) ∧
       (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
       (p = 2 → E = 1)
-
-/-- **Theorem 2.3 (i).** For a prime `p` with `p ∤ b` and `D = a² + 4b`: `w(a, b)` is uniformly
-distributed modulo `p` iff `p ∣ D` and `w` is `p`-regular. In this case `h(p) = p`; if `p ≥ 3` then
-`a ≢ 0 (mod p)` and `E(p) = λ(p)/p = ord_p(a/2)`; if `p = 2` then `E(p) = 1`; and `E(p) ∣ p - 1`.
-(The equalities `E(p) = ord_p(M_w(p)) = ord_p(α)` and `α ≡ β ≡ a/2` are not formalized.) Here
-`w_{n+2} = a w_{n+1} + b w_n`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.3 (i) (`integers-2025-A1-thm-2-3`). -/
-public theorem_wanted uniformlyDistributedMod_prime_iff
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hb : ¬ (p : ℤ) ∣ b) :
-    let E := recurrencePeriodMod w p / p
-    (IsUniformlyDistributedMod w p ↔ (p : ℤ) ∣ a ^ 2 + 4 * b ∧ IsRegularMod w p) ∧
-      (IsUniformlyDistributedMod w p →
-        recurrenceRestrictedPeriodMod w p = p ∧
-          (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
-          (p = 2 → E = 1) ∧ E ∣ p - 1)
 
 /-- **Theorem 2.3 (ii).** For a prime `p ≥ 5`, `e ≥ 2`, `p ∤ b`: `w(a, b)` is uniformly distributed
 modulo `pᵉ` iff `p ∣ D` and `w` is `p`-regular. In this case `a ≢ 0 (mod p)`, `h(pᵉ) = pᵉ`,
