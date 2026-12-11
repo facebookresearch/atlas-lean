@@ -75,11 +75,13 @@ example : hybridNumber edge isolates = 0 := by
   have ht : edgeNetwork.graph.IsTree := ⟨edgeNetwork.connected,
     .of_card_le_two (by change ENat.card Bool ≤ 2; simp)⟩
   have hc : edgeNetwork.ComponentImage (.node (.leaf true) (.leaf false)) ({true} ∪ {false}) :=
-    ⟨true, {true}, {false}, ⟨rfl, rfl⟩, .leaf (by decide), by decide, rfl⟩
+    ⟨true, {true}, {false}, ⟨rfl, rfl⟩, .leaf (show true ≠ false by decide), by simp, rfl⟩
   have he : edgeNetwork.ForestImage edge (({true} ∪ {false}) ∪ ∅) :=
     .cons hc .empty (by simp)
   have hi : edgeNetwork.ForestImage isolates ({false} ∪ ({true} ∪ ∅)) :=
-    .cons (t := .leaf false) rfl (.cons (t := .leaf true) rfl .empty (by simp)) (by simp)
+    .cons (t := .leaf false) rfl (.cons (t := .leaf true) rfl .empty (by simp)) (by
+      change Disjoint ({false} : Set Bool) ({true} ∪ ∅)
+      simp)
   exact hybridNumber_eq_zero_of_tree_display edgeNetwork ht he hi
 
 end
