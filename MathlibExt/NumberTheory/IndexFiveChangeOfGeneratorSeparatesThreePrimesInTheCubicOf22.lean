@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open Polynomial Ideal Finset
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance ifcogstpitco2Inst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private noncomputable abbrev f : ℤ[X] := X^3+2*X^2+4*X-2
 private abbrev R := AdjoinRoot f
 private noncomputable abbrev b : R := AdjoinRoot.root f
