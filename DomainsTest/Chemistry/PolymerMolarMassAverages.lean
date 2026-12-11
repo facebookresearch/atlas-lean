@@ -53,17 +53,27 @@ example : (molarMassAverages ![1, 1, 0] ![(1 : ℝ), 3, 7] (by decide)
 example : (molarMassAverages ![3, 0, 4] ![(2 : ℝ), 5, 2] (by decide)
     (fun i => by fin_cases i <;> norm_num)).1.2.2 = 1 := by
   refine ((molarMassAverages_one_le_dispersity_and_eq_one_iff ![3, 0, 4] ![(2 : ℝ), 5, 2]
-    (by decide) (fun i => by fin_cases i <;> norm_num)).2.2).2 ?_
+    (by decide) (fun i => by fin_cases i <;> norm_num)).2.2.1).2 ?_
   intro i j hi hj
   fin_cases i <;> fin_cases j <;> simp_all
 
 -- Two occupied classes of different molar masses: the dispersity exceeds one.
 example : 1 < (molarMassAverages ![1, 1] ![(1 : ℝ), 3] (by decide)
     (fun i => by fin_cases i <;> norm_num)).1.2.2 := by
-  obtain ⟨-, hle, hiff⟩ := molarMassAverages_one_le_dispersity_and_eq_one_iff ![1, 1]
+  obtain ⟨-, hle, hiff, -, -⟩ := molarMassAverages_one_le_dispersity_and_eq_one_iff ![1, 1]
     ![(1 : ℝ), 3] (by decide) (fun i => by fin_cases i <;> norm_num)
   refine lt_of_le_of_ne hle fun h => ?_
   have := hiff.1 h.symm 0 1 (by decide) (by decide)
+  norm_num at this
+
+-- The form in terms of the sums: `(1 + 3)² = 16 < 2 · 10`.
+example : (∑ i, ((![1, 1] : Fin 2 → ℕ) i : ℝ) * (![(1 : ℝ), 3] : Fin 2 → ℝ) i) ^ 2 <
+    (∑ i, ((![1, 1] : Fin 2 → ℕ) i : ℝ)) *
+      ∑ i, ((![1, 1] : Fin 2 → ℕ) i : ℝ) * (![(1 : ℝ), 3] : Fin 2 → ℝ) i ^ 2 := by
+  obtain ⟨-, -, -, hle, hiff⟩ := molarMassAverages_one_le_dispersity_and_eq_one_iff ![1, 1]
+    ![(1 : ℝ), 3] (by decide) (fun i => by fin_cases i <;> norm_num)
+  refine lt_of_le_of_ne hle fun h => ?_
+  have := hiff.1 h 0 1 (by decide) (by decide)
   norm_num at this
 
 end DomainsTest.Chemistry.PolymerMolarMassAverages
