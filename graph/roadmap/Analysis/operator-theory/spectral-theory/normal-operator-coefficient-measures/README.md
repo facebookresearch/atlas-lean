@@ -4,3 +4,4 @@
 - [Value of a continuous CFC coefficient](normal-cfccoefficient-functional-apply.md)
 - [Regular complex Riesz measure of a CFC coefficient](normal-cfccoefficient-measure.md)
 - [Continuous integral representation of CFC coefficients](normal-cfccoefficient-measure-represents.md)
+- [Spectral transforms on a scalar interval](spectral-transforms-on-a-scalar-interval/README.md)
