@@ -17,6 +17,10 @@ import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -75,7 +79,7 @@ theorem integral_pulse (n : ℕ) : (∫ θ in (0 : ℝ)..2 * π, pulse n θ) = 2
 
 Sources: Laing and Omel'chenko (2023), Eq. (3). -/
 def cosineKernel (A : ℝ) : {K : ℝ → ℝ // Function.Periodic K (2 * π)} :=
-  ⟨fun x ↦ (1 + A * Real.cos x) / (2 * π), fun x ↦ by rw [Real.cos_add_two_pi]⟩
+  ⟨fun x ↦ (1 + A * Real.cos x) / (2 * π), fun x ↦ by simp only [Real.cos_add_two_pi]⟩
 
 /-- For a ring of `N` cells, real location `η₀` and positive half-width `γ`, the law of the
 excitability vector is the product of `N` Cauchy laws with location `η₀` and scale `γ`.
@@ -119,25 +123,34 @@ theorem localOrder_poissonDensity {z : ℂ} (hz : ‖z‖ < 1) :
       ((starRingEnd ℂ) z) (by simpa using hz)).2.2
 
 -- The real part of this polynomial extends (1 − cos θ)ⁿ cos(kθ) harmonically.
-private def mode : ℕ → ℤ → ℂ → ℂ
-  | 0, k, z => z ^ k.natAbs
-  | n + 1, k, z => mode n k z - (mode n (k + 1) z + mode n (k - 1) z) / 2
+/-- For natural `n` and integer `k`, the holomorphic polynomial extending the cosine mode of the
+pulse has base `z^|k|`; each step subtracts half the sum of the two adjacent modes. Its real
+part at `exp(iθ)` is `(1−cos θ)ⁿ cos(kθ)`.
 
-private theorem mode_diff (n : ℕ) (k : ℤ) : Differentiable ℂ (mode n k) := by
+Sources: Laing and Omel'chenko (2023), Fourier expansion after Eq. (5); recurrence derived here. -/
+def pulseMode : ℕ → ℤ → ℂ → ℂ
+  | 0, k, z => z ^ k.natAbs
+  | n + 1, k, z => pulseMode n k z - (pulseMode n (k + 1) z + pulseMode n (k - 1) z) / 2
+
+private theorem mode_diff (n : ℕ) (k : ℤ) : Differentiable ℂ (pulseMode n k) := by
   induction n generalizing k with
   | zero => exact differentiable_id.pow _
   | succ n ih => exact (ih k).sub (((ih (k + 1)).add (ih (k - 1))).div_const 2)
 
 private theorem mode_circle (n : ℕ) (k : ℤ) (θ : ℝ) :
-    (mode n k (exp (θ * I))).re = (1 - Real.cos θ) ^ n * Real.cos (k * θ) := by
+    (pulseMode n k (exp (θ * I))).re = (1 - Real.cos θ) ^ n * Real.cos (k * θ) := by
   induction n generalizing k with
   | zero =>
     have h (m : ℕ) : (exp (θ * I) ^ m).re = Real.cos ((m : ℝ) * θ) := by
       rw [← exp_nat_mul, ← mul_assoc, ← ofReal_natCast, ← ofReal_mul, exp_ofReal_mul_I_re]
-    simp only [mode, h, pow_zero, one_mul]
-    cases k <;> simp [Int.natAbs, Int.cast_negSucc, neg_mul]
+    simp only [pulseMode, h, pow_zero, one_mul]
+    cases k with
+    | ofNat m => simp [Int.natAbs]
+    | negSucc m =>
+      simp only [Int.natAbs_negSucc, Nat.cast_succ, Int.cast_negSucc]
+      rw [show (-1 + -(m : ℝ)) * θ = -(((m : ℝ) + 1) * θ) by ring, Real.cos_neg]
   | succ n ih =>
-    simp only [mode, sub_re, div_ofNat_re, add_re, ih, Int.cast_add, Int.cast_one, Int.cast_sub,
+    simp only [pulseMode, sub_re, div_ofNat_re, add_re, ih, Int.cast_add, Int.cast_one, Int.cast_sub,
       add_mul, sub_mul, one_mul, Real.cos_add, Real.cos_sub, pow_succ]
     ring
 
@@ -146,7 +159,7 @@ from the circle: replace each Fourier cosine `cos(kθ)` by `Re(z^|k|)`. The form
 fully synchronized boundary states, not just points admitting a Poisson density.
 
 Sources: Laing and Omel'chenko (2023), §1, finite Fourier expansion following Eq. (5). -/
-def meanPulse (n : ℕ) (z : ℂ) : ℝ := pulseScale n * (mode n 0 z).re
+def meanPulse (n : ℕ) (z : ℂ) : ℝ := pulseScale n * (pulseMode n 0 z).re
 
 /-- For every exponent and real angle, the pulse polynomial at `z = exp(iθ)` is the pulse at
 that phase, including at the firing phase `π`.
@@ -157,8 +170,8 @@ theorem meanPulse_on_circle (n : ℕ) (θ : ℝ) : meanPulse n (exp (θ * I)) = 
 
 private theorem raw_poisson_average (n : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
     (∫ θ in (0 : ℝ)..2 * π,
-      poissonDensity ((starRingEnd ℂ) z) θ * (1 - Real.cos θ) ^ n) = (mode n 0 z).re := by
-  have hh : InnerProductSpace.HarmonicOnNhd (fun w ↦ (mode n 0 w).re)
+      poissonDensity ((starRingEnd ℂ) z) θ * (1 - Real.cos θ) ^ n) = (pulseMode n 0 z).re := by
+  have hh : InnerProductSpace.HarmonicOnNhd (fun w ↦ (pulseMode n 0 w).re)
       (closedBall (0 : ℂ) 1) := fun w _ ↦ ((mode_diff n 0).analyticAt w).harmonicAt_re
   have h := hh.circleAverage_poissonKernel_smul (mem_ball_zero_iff.mpr hz)
   have hc (θ : ℝ) : circleMap (0 : ℂ) 1 θ = exp (θ * I) := by simp [circleMap]
@@ -181,17 +194,18 @@ private theorem scale_two : pulseScale 2 = 2 / 3 := by
   have hd (θ : ℝ) : poissonDensity 0 θ = (2 * π)⁻¹ := by
     simp [poissonDensity_eq_div_norm_sq, one_div]
   simp only [map_zero, hd, intervalIntegral.integral_const_mul] at h
-  norm_num [mode, div_ofNat_re, sub_re, add_re] at h
+  have hm : (pulseMode 2 0 0).re = 3 / 2 := by
+    norm_num [pulseMode, div_ofNat_re, sub_re, add_re]
+  rw [hm] at h
   unfold pulseScale
   have hp : 2 * π ≠ 0 := by positivity
   have h' : (∫ θ in (0 : ℝ)..2 * π, (1 - Real.cos θ) ^ 2) = 2 * π * (3 / 2) := by
     calc
       _ = (2 * π) * ((2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, (1 - Real.cos θ) ^ 2) := by
         rw [← mul_assoc, mul_inv_cancel₀ hp, one_mul]
-      _ = _ := by rw [h]; ring
+      _ = _ := by rw [h]
   rw [h']
-  field_simp
-  <;> ring
+  field_simp <;> ring
 
 /-- For every complex `z`, the quadratic pulse polynomial, viewed as a complex number, is
 `(2/3)[3/2 − (z + conj z) + (z² + conj(z)²)/4]`.
@@ -200,7 +214,7 @@ Sources: Laing and Omel'chenko (2023), §1, explicit `n = 2` formula after Eq. (
 theorem meanPulse_two (z : ℂ) : (meanPulse 2 z : ℂ) =
     (2 / 3 : ℂ) * (3 / 2 - (z + (starRingEnd ℂ) z) + (z ^ 2 + (starRingEnd ℂ) z ^ 2) / 4) := by
   apply Complex.ext <;>
-    norm_num [meanPulse, scale_two, mode, sub_re, add_re, sub_im, add_im, div_ofNat_re,
+    norm_num [meanPulse, scale_two, pulseMode, sub_re, add_re, sub_im, add_im, div_ofNat_re,
       div_ofNat_im, mul_re, mul_im, pow_two] <;> ring
 
 /-- For a periodic coupling kernel `K` and real spatial activity `u`, the ring convolution at
@@ -238,13 +252,11 @@ private theorem lifted_circle (η : ℂ) (θ : ℝ) : lifted η (exp (θ * I)) =
   let e := exp (θ * I)
   have he : (starRingEnd ℂ) e * e = 1 := by simp [conj_mul', e, norm_exp_ofReal_mul_I]
   have hc : e + (starRingEnd ℂ) e = 2 * (Real.cos θ : ℂ) := by
-    apply Complex.ext <;> simp [e, exp_ofReal_mul_I_re, two_mul]
+    rw [Complex.add_conj, show e.re = Real.cos θ from exp_ofReal_mul_I_re θ, ofReal_mul, ofReal_ofNat]
   have h : e ^ 2 + 1 = 2 * (Real.cos θ : ℂ) * e := by
     rw [← hc, add_mul, he, pow_two]
-  change lifted η e = _
-  dsimp only [lifted]
-  change I / 2 * (η * (1 + e) ^ 2 - (1 - e) ^ 2) = _
-  fold e
+  change I / 2 * (η * (1 + e) ^ 2 - (1 - e) ^ 2) =
+    I * e * (1 - (Real.cos θ : ℂ) + (1 + (Real.cos θ : ℂ)) * η)
   linear_combination (I * η / 2 - I / 2) * h
 
 /-- On a nonempty finite ring solution, each phasor `exp(iθⱼ)` has the quadratic lifted
@@ -322,6 +334,137 @@ theorem firing_flux {z : ℂ} (hz : ‖z‖ < 1) :
   constructor
   · field_simp
   · exact div_pos (by nlinarith [norm_nonneg z]) (sq_pos_of_pos (norm_pos_iff.mpr hn))
+
+private theorem phasor_voltage (v : ℝ) :
+    exp (((2 * Real.arctan v : ℝ) : ℂ) * I) * (1 - v * I) = 1 + v * I := by
+  have hs : Real.sin (Real.arctan v) = v * Real.cos (Real.arctan v) := by
+    apply (div_eq_iff (Real.cos_arctan_pos v).ne').mp
+    exact Real.tan_arctan v
+  have hu := Real.sin_sq_add_cos_sq (Real.arctan v)
+  rw [hs] at hu
+  apply Complex.ext <;>
+    simp only [mul_re, mul_im, sub_re, sub_im, add_re, add_im, one_re, one_im, I_re, I_im,
+      ofReal_re, ofReal_im, zero_mul, mul_zero, zero_add, add_zero, sub_zero, zero_sub,
+      mul_one, one_mul, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im, Real.cos_two_mul,
+      Real.sin_two_mul, hs] <;> nlinarith
+
+/-- For the QIF coordinate `v = tan(θ/2)`, the angular density at `θ = 2 arctan v` times the
+Jacobian `2/(1+v²)` gives the voltage density when `‖z‖ < 1`.
+
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); change of coordinates derived here. -/
+def voltageDensity (z : ℂ) (v : ℝ) : ℝ :=
+  poissonDensity ((starRingEnd ℂ) z) (2 * Real.arctan v) * (2 / (1 + v ^ 2))
+
+/-- For `‖z‖ < 1`, the voltage density is Lorentzian with location `Im W` and positive width
+`Re W`, where `W = (1−conj z)/(1+conj z)`. This is a density identity for every real voltage.
+
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); density identity derived here. -/
+theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
+    voltageDensity z v = cauchyPDFReal (rateVoltage z).im
+      ⟨(rateVoltage z).re, (firing_flux hz).2.le⟩ v := by
+  let W := rateVoltage z
+  let U := (starRingEnd ℂ) W
+  let q : ℂ := v * I
+  let e := exp (((2 * Real.arctan v : ℝ) : ℂ) * I)
+  have he : e * (1 - q) = 1 + q := phasor_voltage v
+  have hq : 1 - q ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simpa [q] using this
+  have hz' : 1 + z ≠ 0 := by
+    intro h
+    have : z = -1 := by linear_combination h
+    simp [this] at hz
+  have hU : U * (1 + z) = 1 - z := by
+    simp only [U, W, rateVoltage, map_div₀, map_sub, map_add, map_one, conj_conj,
+      div_mul_cancel₀ _ hz']
+  have hUq : U + q ≠ 0 := by
+    intro h
+    have h' := congrArg Complex.re h
+    simp [U, q] at h'
+    exact (firing_flux hz).2.ne' h'
+  have hnum : (e + z) * (1 - q) = (1 + q * U) * (1 + z) := by
+    linear_combination he - q * hU
+  have hden : (e - z) * (1 - q) = (U + q) * (1 + z) := by
+    linear_combination he - hU
+  have hfrac : (e + z) / (e - z) = q + ((1 + v ^ 2 : ℝ) : ℂ) / (U + q) := by
+    calc
+      _ = ((e + z) * (1 - q)) / ((e - z) * (1 - q)) := (mul_div_mul_right _ _ hq).symm
+      _ = (1 + q * U) / (U + q) := by rw [hnum, hden, mul_div_mul_right _ _ hz']
+      _ = _ := by
+        field_simp [hUq]
+        dsimp [q]
+        push_cast
+        linear_combination -(v : ℂ) ^ 2 * I_sq
+  have hr : ((e + z) / (e - z)).re =
+      (1 + v ^ 2) * W.re / ((v - W.im) ^ 2 + W.re ^ 2) := by
+    rw [hfrac]
+    simp only [q, U, add_re, mul_I_re, ofReal_im, neg_zero, zero_add, Complex.div_re,
+      ofReal_re, conj_re, mul_I_im, add_im, conj_im, normSq_apply, zero_mul, zero_div, add_zero]
+    ring
+  unfold voltageDensity poissonDensity
+  simp only [conj_conj, poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply,
+    herglotzRieszKernel_def, sub_zero]
+  change ((e + z) / (e - z)).re / (2 * π) * (2 / (1 + v ^ 2)) = _
+  rw [hr, cauchyPDFReal_def]
+  change _ = π⁻¹ * W.re * ((v - W.im) ^ 2 + W.re ^ 2)⁻¹
+  field_simp [show 1 + v ^ 2 ≠ 0 by positivity] <;> ring
+
+-- The centered part of v times a Cauchy density has a logarithmic primitive. At symmetric
+-- endpoints the difference of logarithms tends to zero, even for a nonzero location.
+private theorem cauchy_pv (b : ℝ) (a : ℝ≥0) (ha : 0 < a) :
+    Filter.Tendsto (fun R : ℝ ↦ ∫ v in -R..R, v * cauchyPDFReal b a v)
+      Filter.atTop (nhds b) := by
+  let D := fun v : ℝ ↦ (v - b) ^ 2 + (a : ℝ) ^ 2
+  have ha' : 0 < (a : ℝ) := ha
+  have hD (v : ℝ) : 0 < D v := by dsimp [D]; positivity
+  let L := fun v : ℝ ↦ (a : ℝ) / (2 * π) * Real.log (D v)
+  have hL (v : ℝ) : HasDerivAt L ((v - b) * cauchyPDFReal b a v) v := by
+    have hd := ((((hasDerivAt_id' v).sub_const b).pow 2).add_const ((a : ℝ) ^ 2)).log (hD v).ne'
+    convert hd.const_mul ((a : ℝ) / (2 * π)) using 1
+    simp only [cauchyPDFReal_def, D, pow_one]
+    ring
+  have hcont : Continuous (cauchyPDFReal b a) := by
+    unfold cauchyPDFReal
+    exact continuous_const.mul (by exact (by fun_prop : Continuous D).inv₀ fun v ↦ (hD v).ne')
+  have hint (R : ℝ) : (∫ v in -R..R, v * cauchyPDFReal b a v) =
+      b * (∫ v in -R..R, cauchyPDFReal b a v) + (a : ℝ) / (2 * π) * Real.log (D R / D (-R)) := by
+    have heq (v : ℝ) : v * cauchyPDFReal b a v =
+        b * cauchyPDFReal b a v + (v - b) * cauchyPDFReal b a v := by ring
+    simp_rw [heq]
+    rw [intervalIntegral.integral_add ((continuous_const.mul hcont).intervalIntegrable ..)
+      (((continuous_id.sub continuous_const).mul hcont).intervalIntegrable ..),
+      intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ ↦ hL v)
+        (((continuous_id.sub continuous_const).mul hcont).intervalIntegrable ..),
+      Real.log_div (hD R).ne' (hD (-R)).ne']
+    dsimp [L]
+    ring
+  have hmass := intervalIntegral_tendsto_integral (integrable_cauchyPDFReal (γ := a) b)
+    (Filter.tendsto_neg_atTop_atBot : Filter.Tendsto (fun R : ℝ ↦ -R) _ _) Filter.tendsto_id
+  rw [integral_cauchyPDFReal_eq_one b ha.ne'] at hmass
+  have ha0 := (Filter.tendsto_id : Filter.Tendsto (fun R : ℝ ↦ R) Filter.atTop Filter.atTop).const_div_atTop (a : ℝ)
+  have hb0 := (Filter.tendsto_id : Filter.Tendsto (fun R : ℝ ↦ R) Filter.atTop Filter.atTop).const_div_atTop b
+  have hrat : Filter.Tendsto (fun R : ℝ ↦ D R / D (-R)) Filter.atTop (nhds 1) := by
+    have H := (((hb0.const_sub 1).pow 2).add (ha0.pow 2)).div
+      (((hb0.const_sub (-1)).pow 2).add (ha0.pow 2)) (by norm_num)
+    apply Filter.Tendsto.congr' _ (by simpa using H)
+    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
+    dsimp [D]
+    field_simp [hR.ne'] <;> ring
+  simp_rw [hint]
+  simpa using (hmass.const_mul b).add ((hrat.log one_ne_zero).const_mul ((a : ℝ) / (2 * π)))
+
+/-- For `‖z‖ < 1`, the mean voltage equals `Im W` in the symmetric principal-value sense:
+`∫₋ᴿᴿ v p(v) dv → Im W` as `R → ∞`, with `p` the transformed angular density. No ordinary
+expectation of a Cauchy random variable is asserted.
+
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5), mean voltage; principal value derived here. -/
+theorem mean_voltage {z : ℂ} (hz : ‖z‖ < 1) :
+    Filter.Tendsto (fun R : ℝ ↦ ∫ v in -R..R, v * voltageDensity z v)
+      Filter.atTop (nhds (rateVoltage z).im) := by
+  simp_rw [voltageDensity_eq_cauchy hz]
+  exact cauchy_pv _ _ ((firing_flux hz).2 : 0 < (rateVoltage z).re)
 
 end
 
