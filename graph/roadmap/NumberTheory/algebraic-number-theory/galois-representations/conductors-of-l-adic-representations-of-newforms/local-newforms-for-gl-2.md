@@ -25,14 +25,6 @@ $$\varepsilon(\varrho, \psi, s) = \varepsilon(\varrho, \psi, 0)\, q^{-s(\delta(\
 
 so that $\delta(\varrho)$ is the exponent of the $\varepsilon$-factor of $\varrho$.
 
-At level $\mathcal{O}$ the group $\Gamma_0(\mathcal{O})$ is all of $\mathrm{GL}_2(\mathcal{O})$, whose entry $a$ need not be a unit,
-and Casselman's condition (1.1) is read there as invariance under $\mathrm{GL}_2(\mathcal{O})$, as his proof and his
-application to modular forms read it and as Wedhorn's $K_2(0) = \mathrm{GL}_2(\mathcal{O})$ gives it. With the
-transformation law at level $\mathcal{O}$ the statement would fail: for the spherical vector of
-$\mathrm{Ind}(\lvert \cdot \rvert, \lvert \cdot \rvert)$, whose central character is $\lvert \cdot \rvert^2$, the matrix
-$\left(\begin{smallmatrix} \varpi & 1 \\ 1 & 0 \end{smallmatrix}\right) \in \mathrm{GL}_2(\mathcal{O})$, for a uniformizer $\varpi$, fixes
-the vector instead of multiplying it by $\lvert \varpi \rvert^2$.
-
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:

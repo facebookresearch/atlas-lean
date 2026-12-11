@@ -48,30 +48,10 @@ whose isomorphism class does not depend on $\Phi$ and $t_\ell$.
 
 This node is still to be broken down. A good expansion states and links:
 
-1. the existence of $\sigma(\pi)$: the representation $(\mathrm{rec}_2(\pi) \otimes \omega^{1/2})^\vee$ satisfies the
-   two identities, by the preservation of the factors of pairs with characters of $F^\times$ and the compatibility
-   with twists and contragredients of $\mathrm{rec}_2$, together with $L(\chi \times \pi, s) = L(\chi.\pi, s)$ and
-   $\varepsilon(\chi \times \pi, s, \psi) = \varepsilon(\chi.\pi, s, \psi)$ for a character $\chi$ (Bushnell–Henniart–Kutzko,
-   §1.3, p. 538); its uniqueness: if $\sigma'$ also satisfies the two identities, the preimage $\Pi'$ of $\check\sigma'$ under
-   $\mathrm{rec}_2$ has the $L$- and $\varepsilon$-factors of the twists of $\omega^{1/2}.\pi$, so that $\Pi' \cong \omega^{1/2}.\pi$, hence
-   $\sigma' \cong \sigma(\pi)$, by the bijectivity of $\mathrm{rec}_2$ and the
-   [local converse theorem for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md)
-   with $n = 2$, once $\Pi'$ is known to be generic, the converse theorem comparing generic representations. A
-   non-generic irreducible $\Pi'$ is a character $\chi \circ \det$; its twist by $\chi^{-1}$, the trivial representation, has
-   the $L$-factor $L(\lvert\cdot\rvert^{1/2}, s)\,L(\lvert\cdot\rvert^{-1/2}, s)$ of $\lvert\cdot\rvert^{1/2} \oplus \lvert\cdot\rvert^{-1/2}$, which no twist of
-   an infinite-dimensional irreducible representation has (an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ with this $L$-factor
-   would have $\xi_1\xi_2^{-1} = \lvert\cdot\rvert^{\pm 1}$), so that case does not occur;
-2. the agreement of the correspondence of Kutzko, through which Carayol defines $\sigma(\pi)$, with
+1. the agreement of the correspondence of Kutzko, through which Carayol defines $\sigma(\pi)$, with
    $\mathrm{rec}_2$, both being normalized by class field theory with geometric Frobenius elements corresponding to
    uniformizers;
-3. the value of $\mathrm{rec}_2$ on an irreducible principal series, $\mathrm{rec}_2(\mathrm{Ind}(\xi_1, \xi_2)) = \xi_1
-   \oplus \xi_2$ for unitary induction: in the
-   [Langlands classification for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md)
-   an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ is $L(\{\xi_1\}, \{\xi_2\})$, for two segments of length one, and the
-   [construction of the correspondence](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md)
-   gives $\mathrm{rec}(L(\Delta_1, \dots, \Delta_r)) = \bigoplus_i \mathrm{rec}(\pi_i) \otimes \mathrm{Sp}(m_i)$ for
-   $\Delta_i = [\pi_i, \nu^{m_i - 1}\pi_i]$, here with $m_1 = m_2 = 1$; this gives item 1, and the determinant and twist identities 2 and 3, from those of $\mathrm{rec}_2$;
-4. the rationality of $\sigma(\pi)$ when $\pi$ is defined over a number field, which Carayol takes from Waldspurger
+2. the rationality of $\sigma(\pi)$ when $\pi$ is defined over a number field, which Carayol takes from Waldspurger
    and Deligne (§0.5–§0.6, p. 410, citing [W] and [D.1]; not read here), and the realization of a Weil–Deligne
    representation over $E_\lambda$ as a continuous $\lambda$-adic representation of $W_F$ (Ulmer, §8, p. 2296: "given a
    Weil-Deligne representation $(\rho, N)$ on $V$, the displayed formula defines an $\ell$-adic representation. This
@@ -89,9 +69,9 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [Local Langlands correspondence for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for the properties of $\mathrm{rec}_2$: preservation of the factors of pairs, bijectivity, and compatibility with twists, determinants and contragredients
-- [Local converse theorem for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md), for $n = 2$, which with the bijectivity of $\mathrm{rec}_2$ gives the uniqueness of $\sigma(\pi)$ (expansion item 1)
-- [Langlands classification for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md), for an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ being $L(\{\xi_1\}, \{\xi_2\})$ (expansion item 3)
-- [Construction of the local Langlands correspondence for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md), for $\mathrm{rec}(L(\Delta_1, \dots, \Delta_r)) = \bigoplus_i \mathrm{rec}(\pi_i) \otimes \mathrm{Sp}(m_i)$, which gives $\mathrm{rec}_2(\mathrm{Ind}(\xi_1, \xi_2)) = \xi_1 \oplus \xi_2$ (expansion item 3)
+- [Local converse theorem for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-converse-theorem-for-gl-n.md), for $n = 2$, which with the bijectivity of $\mathrm{rec}_2$ gives the uniqueness of $\sigma(\pi)$
+- [Langlands classification for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md), for an irreducible $\mathrm{Ind}(\xi_1, \xi_2)$ being $L(\{\xi_1\}, \{\xi_2\})$
+- [Construction of the local Langlands correspondence for GLₙ](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md), for $\mathrm{rec}(L(\Delta_1, \dots, \Delta_r)) = \bigoplus_i \mathrm{rec}(\pi_i) \otimes \mathrm{Sp}(m_i)$, which gives $\mathrm{rec}_2(\mathrm{Ind}(\xi_1, \xi_2)) = \xi_1 \oplus \xi_2$
 
 ## Sources
 

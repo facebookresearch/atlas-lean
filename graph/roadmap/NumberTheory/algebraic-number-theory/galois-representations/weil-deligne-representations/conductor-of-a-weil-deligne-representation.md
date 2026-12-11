@@ -13,8 +13,7 @@ $$a(r) = \int_{-1}^{\infty} \operatorname{codim} V^{G_K^u} \, du
 \operatorname{sw}(r) = \int_{0}^{\infty} \operatorname{codim} V^{G_K^u} \, du,$$
 
 the integrand being read for $u > -1$, where $G_K^u \subseteq I_K \subseteq W_K$; $\operatorname{sw}(r)$ is the
-**Swan conductor** of $r$. The integrals are finite: $\ker r \cap I_K$ is open in $I_K$, and the closed
-subgroups $G_K^u$, $u > 0$, decrease with trivial intersection, so $r$ is trivial on $G_K^u$ for all large $u$.
+**Swan conductor** of $r$.
 For a representation that factors through the group of a finite Galois extension $L/K$, $a(r)$ is Artin's sum
 $\sum_{i \ge 0} \operatorname{codim} V^{G_i} / (G_0 : G_i)$ over the lower-numbering ramification groups $G_i$ of
 $L/K$, the [Artin conductor](../../../not-yet-classified/finite-ramification-conductors/artin-conductor.md) of a
