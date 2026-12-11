@@ -97,16 +97,14 @@ theorem norm_chopped_lt_one_iff (ε : {r : ℝ // 0 < r}) (μ : ℂ) :
 
 namespace Mesh
 
-variable {V T : Type*}
-
 /-- On a positively oriented source face, the edge frame gives a real-linear equivalence
 from the reference plane to the cortical parameter plane: `x + iy ↦ x (u₁-u₀) + y (u₂-u₀)`.
 
 Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text. -/
-def sourceFrame (M : Mesh V T) (t : T) : ℂ ≃L[ℝ] ℂ :=
+def sourceFrame {V T : Type*} (M : Mesh V T) (t : T) : ℂ ≃L[ℝ] ℂ :=
   (LinearMap.equivOfIsUnitDet (isUnit_iff_ne_zero.mpr (M.positive t).ne')).toContinuousLinearEquiv
 
-private theorem sourceFrame_apply (M : Mesh V T) (t : T) (z : ℂ) :
+private theorem sourceFrame_apply {V T : Type*} (M : Mesh V T) (t : T) (z : ℂ) :
     M.sourceFrame t z = edgeFrame (M.u ∘ M.corner t) z :=
   LinearMap.equivOfIsUnitDet_apply (isUnit_iff_ne_zero.mpr (M.positive t).ne') z
 
@@ -115,10 +113,10 @@ private theorem sourceFrame_apply (M : Mesh V T) (t : T) (z : ℂ) :
 mesh's strictly positive source orientation; the target face may be flipped or collapsed.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text, Eqs. (S1)–(S2). -/
-def faceDifferential (M : Mesh V T) (v : V → ℂ) (t : T) : ℂ →L[ℝ] ℂ :=
+def faceDifferential {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) : ℂ →L[ℝ] ℂ :=
   (edgeFrame (v ∘ M.corner t)).comp (M.sourceFrame t).symm.toContinuousLinearMap
 
-private theorem map_frame (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) :
+private theorem map_frame {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) :
     M.faceDifferential v t (edgeFrame (M.u ∘ M.corner t) z) = edgeFrame (v ∘ M.corner t) z := by
   rw [← M.sourceFrame_apply]
   simp [faceDifferential]
@@ -128,14 +126,14 @@ private theorem map_frame (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) :
 of this affine map to the convex hull of the three source vertices.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text, Eq. (S1). -/
-def faceMap (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) : ℂ :=
+def faceMap {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) : ℂ :=
   v (M.corner t 0) + M.faceDifferential v t (z - M.u (M.corner t 0))
 
 /-- On every corner of a source mesh face, its affine extension returns the proposed
 visual coordinate at that shared vertex, including for degenerate target triangles.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text, Eq. (S1). -/
-theorem faceMap_corner (M : Mesh V T) (v : V → ℂ) (t : T) (i : Fin 3) :
+theorem faceMap_corner {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (i : Fin 3) :
     M.faceMap v t (M.u (M.corner t i)) = v (M.corner t i) := by
   have h₁ := M.map_frame v t 1
   have h₂ := M.map_frame v t I
@@ -147,7 +145,7 @@ matrix. In particular its Beltrami coefficient, wherever defined, is constant on
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Discrete Beltrami coefficient
 computation and S3 Text, Eq. (S2). -/
-theorem fderiv_faceMap (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) :
+theorem fderiv_faceMap {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) :
     fderiv ℝ (M.faceMap v t) z = M.faceDifferential v t := by
   have h := (M.faceDifferential v t).hasFDerivAt.comp z
     ((hasFDerivAt_id z).sub_const (M.u (M.corner t 0)))
@@ -158,7 +156,7 @@ the differential's determinant times the source signed double area, even for a c
 
 Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216,
 Fig. 2 and S3 Text, Eq. (S1). -/
-theorem det_target (M : Mesh V T) (v : V → ℂ) (t : T) :
+theorem det_target {V T : Type*} (M : Mesh V T) (v : V → ℂ) (t : T) :
     (edgeFrame (v ∘ M.corner t)).toLinearMap.det =
       (M.faceDifferential v t).toLinearMap.det *
         (edgeFrame (M.u ∘ M.corner t)).toLinearMap.det := by
@@ -173,7 +171,8 @@ its image is flipped (negative signed area) exactly when its coefficient has nor
 Hypotheses: the source face has positive signed area and its differential has `dz ≠ 0`.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2. -/
-theorem flipped_iff (M : Mesh V T) (v : V → ℂ) (t : T) (ha : dz (M.faceDifferential v t) ≠ 0) :
+theorem flipped_iff {V T : Type*}
+    (M : Mesh V T) (v : V → ℂ) (t : T) (ha : dz (M.faceDifferential v t) ≠ 0) :
     (edgeFrame (v ∘ M.corner t)).toLinearMap.det < 0 ↔
       1 < ‖coefficient (M.faceDifferential v t)‖ := by
   rw [M.det_target, ← det_neg_iff ha]
@@ -189,7 +188,7 @@ The maximum is taken as zero if there are no faces.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eqs. (4)–(5); the explicit
 denominator condition excludes the zero-denominator convention of complex division. -/
-def Admissible [Fintype T] (M : Mesh V T) (v : V → ℂ) : Prop :=
+def Admissible {V T : Type*} [Fintype T] (M : Mesh V T) (v : V → ℂ) : Prop :=
   (∀ t, dz (M.faceDifferential v t) ≠ 0) ∧
     Finset.univ.sup (fun t => ‖coefficient (M.faceDifferential v t)‖₊) < 1
 
@@ -200,7 +199,7 @@ This is a facewise statement, not global injectivity of the mesh map.
 Hypotheses: the set of faces is finite and all source faces have positive signed area.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eqs. (4)–(5) and Fig. 2. -/
-theorem admissible_iff [Fintype T] (M : Mesh V T) (v : V → ℂ) :
+theorem admissible_iff {V T : Type*} [Fintype T] (M : Mesh V T) (v : V → ℂ) :
     M.Admissible v ↔ ∀ t, 0 < (edgeFrame (v ∘ M.corner t)).toLinearMap.det := by
   simp only [Admissible, Finset.sup_lt_iff (show (⊥ : ℝ≥0) < 1 from zero_lt_one),
     Finset.mem_univ, forall_const]
@@ -222,7 +221,8 @@ weight, and `s` is strictly positive. For measurable data and weights this is th
 area integral; it may be infinite. For other inputs `∫⁻` denotes the lower integral.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4) and S3 Text. -/
-def energy [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ≥0) (s : {r : ℝ // 0 < r})
+def energy {V T : Type*}
+    [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ≥0) (s : {r : ℝ // 0 < r})
     (v : V → ℂ) : ℝ≥0∞ :=
   ∑ t : T, ∫⁻ z in convexHull ℝ (Set.range (M.u ∘ M.corner t)),
     ENNReal.ofReal (w z * ‖M.faceMap v t z - data z‖ ^ 2 +
@@ -234,7 +234,7 @@ visual data, nonnegative confidence and strictly positive smoothing weight. This
 the constrained argmin without asserting that the strict feasible set attains a minimum.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4). -/
-def IsSmoothing [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ≥0)
+def IsSmoothing {V T : Type*} [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ≥0)
     (s : {r : ℝ // 0 < r}) (v : V → ℂ) : Prop :=
   M.Admissible v ∧ M.energy data w s v ≠ ⊤ ∧
     ∀ v', M.Admissible v' → M.energy data w s v ≤ M.energy data w s v'
@@ -246,7 +246,7 @@ positive signed image area on every triangle.
 Hypotheses: `M` has finitely many positively oriented faces and `v` is a constrained minimizer.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4) and Fig. 2. -/
-theorem IsSmoothing.no_flip [Fintype T] {M : Mesh V T} {data : ℂ → ℂ} {w : ℂ → ℝ≥0}
+theorem IsSmoothing.no_flip {V T : Type*} [Fintype T] {M : Mesh V T} {data : ℂ → ℂ} {w : ℂ → ℝ≥0}
     {s : {r : ℝ // 0 < r}} {v : V → ℂ} (h : M.IsSmoothing data w s v) (t : T) :
     0 < (edgeFrame (v ∘ M.corner t)).toLinearMap.det := (M.admissible_iff v).1 h.1 t
 
