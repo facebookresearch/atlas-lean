@@ -53,7 +53,8 @@ def continuousSobolev (lam : ℕ → ℝ) (s T : ℝ) (y : ℕ → ℝ → ℝ) 
 /-- A spectral experiment on a probability space, in dimension `d > 0`, with `K` nuisance
 parameters: a positive box spectrum in nondecreasing order, counted with multiplicity and obeying
 Weyl's law with `Λ > 0`; `θ, σ, T > 0`, `γ > d/4`; and a nonempty Sobolev range from `s₀ > 0`
-to `2γ+1−d/2` with gain `η > 0`. The adapted coordinates solve (5) under independent standard
+to `2γ+1−d/2` with gain `η > 0`. The reaction depends only on the history up to the current
+time. The adapted coordinates solve (5) under independent standard
 Brownian modes with future increments independent of the past. Their initial Sobolev norms of
 every nonnegative order have all moments, and the continuous solution has all supremum-norm
 moments at order zero and throughout the range. At each order there are `b, ε > 0` and a
@@ -73,6 +74,8 @@ def regularExperiment {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
     ∃ freq : ℕ ≃ {v : Fin d → ℤ // v ≠ 0},
       ∀ k, lam k = ∑ i, (2 * Real.pi * ((freq k).val i : ℝ) / L i) ^ 2) ∧
   Tendsto (fun k : ℕ ↦ lam k / (k : ℝ) ^ (2 / (d : ℝ))) atTop (𝓝 Λ) ∧
+  (∀ a t, t ∈ Set.Icc (0 : ℝ) T → ∀ y z : ℕ → ℝ → ℝ,
+    (∀ k u, u ∈ Set.Icc (0 : ℝ) t → y k u = z k u) → ∀ k, F a y k t = F a z k t) ∧
   (∃ (fil : Filtration ℝ≥0 m) (W : ℕ → ℝ≥0 → Ω → ℝ),
     (∀ k, IsBrownianReal (W k) P ∧ Adapted fil (W k) ∧
       Adapted fil (fun t ω ↦ x ω k t)) ∧
@@ -99,6 +102,24 @@ def regularExperiment {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
   (∃ N₀ : ℕ, ∀ ε : ℝ≥0∞, 0 < ε → ∃ R : ℝ, ∀ N ≥ N₀, P {ω | R < ‖fit N ω‖} ≤ ε) ∧
   (∀ N, AEMeasurable (fun ω ↦ estimate lam (fun k ↦ σ * lam k ^ (-γ)) α T N (x ω)
     (F (fit N ω) (x ω))) P) ∧ ∀ᶠ N in atTop, ∀ᵐ ω ∂P, energy lam α T N (x ω) ≠ 0
+
+/-- Under `regularExperiment` (positive dimension, diffusivity, horizon, noise intensity and Weyl
+constant; `γ > d/4`; an adapted solution of the causal modal equation with independent Brownian
+noise, smooth initial condition, all indicated Sobolev moments, positive reaction smoothing and
+tight measurable fits), suppose `α > γ−d/4−1/2`. Put `a = 2α−2γ+1`. The observed contrast
+energy divided by `σ² N^(1+2a/d)` tends in probability to `T Λᵃ d/(2θ(2a+d))`. At `α = γ`
+the contrast is matched to the likelihood; for general `α` this is a weighted energy.
+Sources: Pasemann et al., arXiv:2005.09421, Lemma 4, (23)–(25), with the intensity in (5)
+normalized out (the zero-start linear reference solution is proportional to `σ`). -/
+theorem_wanted energy_growth_in_probability {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (d K : ℕ) (θ σ γ α η s₀ T Λ : ℝ)
+    (lam : ℕ → ℝ) (x : Ω → ℕ → ℝ → ℝ)
+    (F : (Fin K → ℝ) → (ℕ → ℝ → ℝ) → ℕ → ℝ → ℝ) (q : Fin K → ℝ)
+    (fit : ℕ → Ω → Fin K → ℝ) (h : regularExperiment P d K θ σ γ α η s₀ T Λ lam x F q fit)
+    (hα : γ - (d : ℝ) / 4 - 1 / 2 < α) :
+    let a := 2 * α - 2 * γ + 1
+    TendstoInMeasure P (fun N ω ↦ energy lam α T N (x ω) / (σ ^ 2 * (N : ℝ) ^ (1 + 2 * a / d)))
+      atTop (fun _ ↦ T * Λ ^ a * d / (2 * θ * (2 * a + d)))
 
 /-- For the periodic-box experiment `regularExperiment` (positive dimension, horizon,
 noise amplitude and diffusivity, trace-class noise `γ > d/4`, Weyl spectrum, adapted solution
