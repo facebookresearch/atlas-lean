@@ -7,4 +7,4 @@ Both conclusions are proved here.
 
 ## Sources
 
-- D. Kuperberg, *Positive First-order Logic on Words and Graphs*, Logical Methods in Computer Science 19(3) (2023), paper 7, [doi:10.46298/lmcs-19(3:7)2023](https://doi.org/10.46298/lmcs-19(3:7)2023); [arXiv:2201.11619v5](https://arxiv.org/abs/2201.11619v5), §§1, 2, 3.1, 3.2, Lemma 3.5.
+- D. Kuperberg, *Positive First-order Logic on Words and Graphs*, Logical Methods in Computer Science 19(3) (2023), paper 7, doi:10.46298/lmcs-19(3:7)2023; arXiv:2201.11619v5, §§1, 2, 3.1, 3.2, Lemma 3.5.
