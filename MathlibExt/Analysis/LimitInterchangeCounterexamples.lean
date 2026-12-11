@@ -43,9 +43,10 @@ namespace Real
 $f_n:\mathbb R\to\mathbb R$, each differentiable everywhere, and $f:\mathbb R\to\mathbb R$
 such that $f_n\to f$ uniformly on $[-1,1]$ while $f$ is not differentiable at $0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.1, p. 243,
-https://www.jirka.org/ra/. The exercise asks for differentiability on the interval. The
-square-root family in the hint, indexed here by $n+1$, is differentiable on the whole real line. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.1, p. 243, https://www.jirka.org/ra/. The exercise asks for differentiability on the interval.
+The square-root family in the hint, indexed here by $n+1$, is differentiable on the whole real
+line. -/
 theorem exists_differentiable_tendstoUniformlyOn_not_differentiableAt :
     ∃ (f : ℕ → ℝ → ℝ) (g : ℝ → ℝ), (∀ n, Differentiable ℝ (f n)) ∧
       TendstoUniformlyOn f g atTop (Icc (-1) 1) ∧ ¬ DifferentiableAt ℝ g 0 := by
@@ -74,8 +75,9 @@ theorem exists_differentiable_tendstoUniformlyOn_not_differentiableAt :
 $f_n(x)=x^n/n$, and put $f_0=0$. The functions $f_n$ converge uniformly to $0$ on $[0,1]$, the
 derivatives $f_n'(1)$ converge to $1$, and the derivative of the limit function $0$ at $1$ is $0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.2, p. 243,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.2, p. 243, https://www.jirka.org/ra/. The exercise asks to find the limit and to show the
+derivative limits differ. Their numerical values, and the extra initial term, are derived here. -/
 theorem tendstoUniformlyOn_pow_div_and_tendsto_deriv :
     TendstoUniformlyOn (fun (n : ℕ) (x : ℝ) ↦ x ^ n / n) 0 atTop (Icc 0 1) ∧
       Tendsto (fun n : ℕ ↦ deriv (fun x : ℝ ↦ x ^ n / n) 1) atTop (𝓝 1) ∧
@@ -104,8 +106,9 @@ point of $[0,1]$, together with a function $f$ continuous on $[0,1]$ such that $
 uniformly on $[0,1]$. So the statement that a uniform limit of everywhere discontinuous
 functions on $[0,1]$ is everywhere discontinuous is false.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.6, p. 243,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.6, p. 243, https://www.jirka.org/ra/. The everywhere-continuous limit is a stronger
+counterexample derived here. -/
 theorem exists_nowhere_continuous_tendstoUniformlyOn_continuous :
     ∃ (f : ℕ → ℝ → ℝ) (g : ℝ → ℝ),
       (∀ n, ∀ x ∈ Icc (0 : ℝ) 1, ¬ ContinuousWithinAt (f n) (Icc 0 1) x) ∧
@@ -219,9 +222,9 @@ private theorem tendsto_coeff_mul_bump {c : ℕ → ℝ}
 /-- **Pointwise convergence to zero with unbounded $L^1$ norms.** There are continuous functions
 $f_n$ on $[0,1]$ with $f_n(x)\to0$ for every $x\in[0,1]$ but $\int_0^1|f_n|\to\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.9, p. 244,
-https://www.jirka.org/ra/; the exercise asks for Riemann integrable functions, and continuous
-ones are chosen here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.9, p. 244, https://www.jirka.org/ra/; the exercise asks for Riemann integrable functions, and
+continuous ones are chosen here. -/
 theorem exists_tendsto_zero_integral_abs_tendsto_atTop :
     ∃ f : ℕ → ℝ → ℝ, (∀ n, ContinuousOn (f n) (Icc 0 1)) ∧
       (∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) ∧
@@ -249,9 +252,9 @@ whose integrals $\int_0^1 f_n$ form a strictly increasing sequence tending to $\
 whose integrals form the sequence $-1,1,-1,1,\ldots$, that is, $\int_0^1f_n=(-1)^{n+1}$ for
 $n\ge0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.12, p. 244,
-https://www.jirka.org/ra/; the exercise asks for Riemann integrable functions, and continuous
-ones are chosen here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.12, p. 244, https://www.jirka.org/ra/; the exercise asks for Riemann integrable functions, and
+continuous ones are chosen here. -/
 theorem exists_tendsto_zero_integrals_unbounded_and_alternating :
     (∃ f : ℕ → ℝ → ℝ, (∀ n, ContinuousOn (f n) (Icc 0 1)) ∧
       (∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) ∧
@@ -290,9 +293,9 @@ functions $f_n:\mathbb R\to\mathbb R$ converging uniformly to $0$ on $\mathbb R$
 for every $n$ the improper integral $\int_{-\infty}^{\infty}f_n$ exists and equals $1$: the
 integrals $\int_a^b f_n$ tend to $1$ as $a\to-\infty$ and $b\to\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.22, p. 245,
-https://www.jirka.org/ra/; the exercise asks for functions Riemann integrable on bounded
-intervals, and continuous ones are chosen here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.22, p. 245, https://www.jirka.org/ra/; the exercise asks for functions Riemann integrable on
+bounded intervals, and continuous ones are chosen here. -/
 theorem exists_tendstoUniformly_zero_improper_integral_one :
     ∃ f : ℕ → ℝ → ℝ, (∀ n, Continuous (f n)) ∧ TendstoUniformly f 0 atTop ∧
       ∀ n, Tendsto (fun p : ℝ × ℝ ↦ ∫ x in p.1..p.2, f n x) (atBot ×ˢ atTop) (𝓝 1) := by
