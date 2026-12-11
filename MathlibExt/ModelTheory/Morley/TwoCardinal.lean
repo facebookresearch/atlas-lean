@@ -14,38 +14,42 @@ public import MathlibExt.ModelTheory.Morley.UltraproductEmbedding
 /-!
 # Vaught's two-cardinal theorem
 
-For a theory `T` in a countable language, a `(κ, λ)`-model of `T` with `κ > λ ≥ ℵ₀` gives an
-`(ℵ₁, ℵ₀)`-model: a model of cardinality `ℵ₁` with a countably infinite definable set (Vaught's
-two-cardinal theorem: N. Ramsey, *Morley's Categoricity Theorem*, UChicago VIGRE REU 2010,
-Theorem 4.9; D. Marker, *Model Theory: An Introduction*, 2002, §4.3).
+For a theory `T` in a countable language, a $(\kappa, \lambda)$-model of `T` with
+$\kappa > \lambda \ge \aleph_0$ gives an $(\aleph_1, \aleph_0)$-model: a model of cardinality
+$\aleph_1$ with a countably infinite definable set (Vaught's two-cardinal theorem: N. Ramsey,
+*Morley's Categoricity Theorem*, UChicago VIGRE REU 2010, Theorem 4.9; D. Marker, *Model Theory:
+An Introduction*, 2002, §4.3).
 
-A `(κ, λ)`-model gives a Vaughtian pair by one application of the downward Löwenheim–Skolem
-theorem (Ramsey, Lemma 4.3). The rest of the proof starts from the Vaughtian pair and works in
-the language of pairs `L(U)`. A Vaughtian pair `(N, M)` for `φ(x, a)` is first turned into a
-model of the `L(U)`-theory `vaughtianPairTheory` of a parameter-free formula by naming the
-parameters `a` with new constants. Such a pair is elementarily equivalent to a countable pair
-`(N, M)` with `N` and `M` `ℵ₀`-homogeneous and realizing the same types (Ramsey,
-Lemmas 4.6–4.8). Instead of Ramsey's `ω`-chain of countable elementary extensions, we use that a
-countable ultrapower is `ℵ₁`-saturated and take a countable elementary substructure of it, in
-the language of pairs, closed under witnesses for homogeneity and for realizing types. Then
-`M ≅ N` by the back-and-forth method, and an elementary chain `(N_α)_{α < ω₁}` with
-`(N_{α+1}, N_α) ≅ (N, M)` and homogeneous limits has union of cardinality `ℵ₁` in which `φ`
-has only the countably many solutions of `N₀`.
+A $(\kappa, \lambda)$-model gives a Vaughtian pair by one application of the downward
+Löwenheim–Skolem theorem (Ramsey, Lemma 4.3). The rest of the proof starts from the Vaughtian
+pair and works in the language of pairs $L(U)$: the language $L$ with one new unary relation
+symbol $U$, which names the smaller model. A Vaughtian pair $(N, M)$ for $\varphi(x, a)$ is first
+turned into a model of the $L(U)$-theory `vaughtianPairTheory` of a parameter-free formula by
+naming the parameters $a$ with new constants. Such a pair is elementarily equivalent to a
+countable pair $(N, M)$ with $N$ and $M$ $\aleph_0$-homogeneous and realizing the same types
+(Ramsey, Lemmas 4.6–4.8). Instead of Ramsey's $\omega$-chain of countable elementary extensions,
+we use that a countably indexed ultrapower is $\aleph_1$-saturated and take a countable elementary
+substructure of it, in the language of pairs, closed under witnesses for homogeneity and for
+realizing types. Then $M \cong N$ by the back-and-forth method, and an elementary chain
+$(N_\alpha)_{\alpha < \omega_1}$ with $(N_{\alpha+1}, N_\alpha) \cong (N, M)$ and homogeneous
+limits has union of cardinality $\aleph_1$ in which $\varphi$ has only the countably many
+solutions of $N_0$.
 
 ## Main results
 
-* `FirstOrder.Language.Theory.HasTwoCardinalModel.hasVaughtianPair`: a `(κ, λ)`-model with
-  `κ > λ ≥ ℵ₀` gives a Vaughtian pair (Ramsey, Lemma 4.3).
+* `FirstOrder.Language.Theory.HasTwoCardinalModel.hasVaughtianPair`: a
+  $(\kappa, \lambda)$-model with $\kappa > \lambda \ge \aleph_0$ gives a Vaughtian pair
+  (Ramsey, Lemma 4.3).
 * `FirstOrder.Language.Theory.hasTwoCardinalModel_of_hasVaughtianPair`: a Vaughtian pair gives an
-  `(ℵ₁, ℵ₀)`-model (Ramsey, proof of Theorem 4.9).
+  $(\aleph_1, \aleph_0)$-model (Ramsey, proof of Theorem 4.9).
 * `FirstOrder.Language.Theory.HasTwoCardinalModel.hasTwoCardinalModel_aleph_one`: **Vaught's
   two-cardinal theorem** (Ramsey, Theorem 4.9).
 * `FirstOrder.Language.Theory.exists_countable_vaughtianPair`: a Vaughtian pair gives a countable
   Vaughtian pair (Ramsey, Lemma 4.5).
-* `FirstOrder.Language.exists_countable_homogeneous_pair`: every model of the theory of pairs is
-  elementarily equivalent to a countable pair of `ℵ₀`-homogeneous models realizing the same
-  types (Ramsey, Lemma 4.8).
-* `FirstOrder.Language.exists_card_eq_aleph_one_of_vaughtianPairTheory`: the `ω₁`-chain
+* `FirstOrder.Language.exists_countable_homogeneous_pair`: every nonempty model of the theory of
+  pairs is elementarily equivalent to a countable pair of $\aleph_0$-homogeneous models realizing
+  the same types (after Ramsey, Lemmas 4.6–4.8).
+* `FirstOrder.Language.exists_card_eq_aleph_one_of_vaughtianPairTheory`: the $\omega_1$-chain
   construction.
 
 ## References
@@ -124,7 +128,7 @@ section HomogeneousPair
 
 variable {K : Language.{u, v}} {P₀ : Type w} [K.withPred.Structure P₀] [Nonempty P₀]
 
-/-- The ultrapower of `P` by the hyperfilter on `ℕ`. -/
+/-- The ultrapower of `P` by the hyperfilter on $\mathbb{N}$. -/
 local notation "Ult(" P ")" => Filter.Product ((hyperfilter ℕ : Ultrafilter ℕ) : Filter ℕ)
   fun _ : ℕ => P
 
@@ -132,8 +136,8 @@ local notation "Ult(" P ")" => Filter.Product ((hyperfilter ℕ : Ultrafilter �
 private theorem model_pairTheory_ultrapower [P₀ ⊨ pairTheory K] : Ult(P₀) ⊨ pairTheory K :=
   (Ultraproduct.diagonalEmbedding K.withPred (hyperfilter ℕ) P₀).elementarilyEquivalent.theory_model
 
-/-- A structure embedded elementarily in `Y` is `ℵ₀`-homogeneous if the homogeneity witnesses for
-its tuples can be found inside it. -/
+/-- A structure embedded elementarily in `Y` is $\aleph_0$-homogeneous if the homogeneity
+witnesses for its tuples can be found inside it. -/
 private theorem isAleph0Homogeneous_of_forall_exists {X Y : Type*} [K.Structure X]
     [K.Structure Y] (E : X ↪ₑ[K] Y)
     (h : ∀ (m : ℕ) (a b : Fin m → X) (c : X), K.SameType (E ∘ a) (E ∘ b) → ∃ d : X,
@@ -161,7 +165,7 @@ private theorem exists_sameType_elim_ultrapower {m : ℕ} {a b : Fin m → Ult(P
     have := hd ψ
     rwa [LHom.realize_onFormula, LHom.realize_onFormula] at this⟩
 
-/-- In an ultrapower of a pair `(N, M)`, if the tuples `a` and `b` from `M` have the same
+/-- In an ultrapower of a pair $(N, M)$, if the tuples `a` and `b` from `M` have the same
 `L`-type, every `c ∈ M` has a partner `d ∈ M` such that `(a, c)` and `(b, d)` have the same
 `L`-type (Ramsey, REU 2010, Lemma 4.6). -/
 private theorem exists_sameType_elim_mem_predSet_ultrapower [P₀ ⊨ pairTheory K] {m : ℕ}
@@ -198,7 +202,7 @@ private theorem exists_sameType_elim_mem_predSet_ultrapower [P₀ ⊨ pairTheory
   · have := hd ψ
     rwa [LHom.realize_onFormula, LHom.realize_onFormula] at this
 
-/-- In an ultrapower of a pair `(N, M)`, every type realized in `N` is realized in `M` (Ramsey,
+/-- In an ultrapower of a pair $(N, M)$, every type realized in `N` is realized in `M` (Ramsey,
 REU 2010, Lemma 4.6). -/
 private theorem exists_sameType_mem_predSet_ultrapower [P₀ ⊨ pairTheory K] {m : ℕ}
     (a : Fin m → Ult(P₀)) :
@@ -236,13 +240,10 @@ private theorem exists_sameType_mem_predSet_ultrapower [P₀ ⊨ pairTheory K] {
 
 omit [Countable K.Symbols] [K.Structure Ult(P₀)] [K.lhomWithPred.IsExpansionOn Ult(P₀)] in
 /-- **Countable homogeneous pairs** (Ramsey, REU 2010, Lemmas 4.6–4.8): for a countable
-language `L`, every model `P₀` of the theory of pairs is elementarily equivalent, in the
-language of pairs, to a countable pair `(N, M)` in which `N` and `M` are `ℵ₀`-homogeneous and
-realize the same types.
-
-We take for `(N, M)` a countable elementary substructure of the `ℵ₁`-saturated ultrapower
-`P₀^𝒰` closed under witnesses for homogeneity and for the realization of types in `M`; this
-replaces the `ω`-chain of countable extensions in Ramsey's proof. -/
+language, every nonempty model `P₀` of the theory of pairs is elementarily equivalent, in the
+language of pairs, to a countable pair $(N, M)$ in which `N` and `M` are $\aleph_0$-homogeneous
+and realize the same types. Ramsey states this for a countable pair $(N_0, M_0)$, with an
+elementary extension of it; the source does not state it for an arbitrary model `P₀`. -/
 theorem exists_countable_homogeneous_pair (hK : K.card ≤ ℵ₀) (P₀ : Type w)
     [K.withPred.Structure P₀] [Nonempty P₀] [P₀ ⊨ pairTheory K] :
     ∃ (N : Type w) (_ : K.Structure N) (_ : K.withPred.Structure N)
@@ -328,14 +329,19 @@ section VaughtianPairTheory
 variable {K : Language.{u, v}}
 
 variable (K) in
-/-- The theory of Vaughtian pairs for the formula `φ(x)` (Ramsey, REU 2010, proof of Lemma 4.5):
-`U` carries an elementary substructure, `U` is proper, `φ` has no solutions outside `U`, and `φ`
-has infinitely many solutions in `U`. -/
+/-- The theory of Vaughtian pairs for the formula $\varphi(x)$ (Ramsey, REU 2010, proof of
+Lemma 4.5), in the language of pairs `K.withPred`: the language `K` with one new unary relation
+symbol $U$. Its models are the structures in which $U$ carries an elementary substructure, $U$ is
+proper, $\varphi$ has no solutions outside $U$, and $\varphi$ has infinitely many solutions in
+$U$. -/
 noncomputable def vaughtianPairTheory (φ : K.Formula Unit) : K.withPred.Theory :=
   pairTheory K ∪
     {notAllPredSentence K, subsetPredFormula (φ.relabel Sum.inl : K.Formula (Unit ⊕ Empty))} ∪
     Set.range fun k : ℕ => atLeastInPredFormula (φ.relabel Sum.inl : K.Formula (Unit ⊕ Empty)) k
 
+/-- A structure in the language of pairs is a model of `vaughtianPairTheory K φ` iff it is a
+model of the theory of pairs, the predicate $U$ is proper, every solution of $\varphi$ lies in $U$,
+and $\varphi$ has infinitely many solutions in $U$. -/
 theorem model_vaughtianPairTheory_iff {N : Type w} [K.Structure N] [K.withPred.Structure N]
     [K.lhomWithPred.IsExpansionOn N] {φ : K.Formula Unit} :
     N ⊨ K.vaughtianPairTheory φ ↔ N ⊨ pairTheory K ∧ (∃ x : N, x ∉ predSet K N) ∧
@@ -360,14 +366,14 @@ theorem model_vaughtianPairTheory_iff {N : Type w} [K.Structure N] [K.withPred.S
 
 end VaughtianPairTheory
 
-/-! ### The `ω₁`-chain -/
+/-! ### The $\omega_1$-chain -/
 
 section Vaught
 
 variable {K : Language.{0, 0}}
 
-/-- The invariant of the `ω₁`-chain in the proof of Vaught's two-cardinal theorem: a countable
-nonempty `ℵ₀`-homogeneous structure realizing the same types as `M`. -/
+/-- The invariant of the $\omega_1$-chain in the proof of Vaught's two-cardinal theorem: a countable
+nonempty $\aleph_0$-homogeneous structure realizing the same types as `M`. -/
 private def VaughtInv (K : Language.{0, 0}) (M : Type) [K.Structure M] (X : Type)
     [K.Structure X] : Prop :=
   Countable X ∧ Nonempty X ∧ K.IsAleph0Homogeneous X ∧
@@ -401,7 +407,7 @@ private noncomputable def VaughtInv.equiv {M X : Type} [K.Structure M] [K.Struct
   haveI := hM.2.1
   (h.2.2.1.nonempty_equiv hM.2.2.1 h.2.2.2).some
 
-/-- Every proper initial segment of `ω₁` is countable. -/
+/-- Every proper initial segment of $\omega_1$ is countable. -/
 private theorem countable_Iio_omega_one (i : (Ordinal.omega.{0} 1).ToType) :
     Countable (Set.Iio i) := by
   have h := mk_Iio_lt i (by rw [mk_toType, Ordinal.card_omega, ord_aleph, Ordinal.type_toType])
@@ -414,9 +420,10 @@ private instance : Nonempty (Ordinal.omega.{0} 1).ToType :=
 variable {N : Type} [K.Structure N] [K.withPred.Structure N] [K.lhomWithPred.IsExpansionOn N]
   [N ⊨ pairTheory K]
 
-/-- The `ω₁`-chain in the proof of Vaught's two-cardinal theorem, for a countable pair `(N, M)`
-of `ℵ₀`-homogeneous models realizing the same types: it starts at `M`, and its successor step
-identifies the current stage with `M` (Ramsey, Theorem 3.7) and extends it to `N`. -/
+/-- The $\omega_1$-chain in the proof of Vaught's two-cardinal theorem, for a countable pair
+$(N, M)$ of $\aleph_0$-homogeneous models realizing the same types: it starts at `M`, and its
+successor step identifies the current stage with `M` (Ramsey, Theorem 3.7) and extends it to
+`N`. -/
 private noncomputable def vaughtSpec
     (HM : VaughtInv K (predElementarySubstructure K N) (predElementarySubstructure K N))
     (HN : VaughtInv K (predElementarySubstructure K N) N) :
@@ -433,8 +440,8 @@ private noncomputable def vaughtSpec
   card_start_le := (mk_le_aleph0_iff.2 HM.1).trans aleph0_lt_aleph_one.le
   card_step_le _ _ _ _ := (mk_le_aleph0_iff.2 HN.1).trans aleph0_lt_aleph_one.le
 
-/-- Every stage of the `ω₁`-chain satisfies the invariant: limits of `ℵ₀`-homogeneous models
-realizing the same types as `M` are again such models. -/
+/-- Every stage of the $\omega_1$-chain satisfies the invariant: limits of $\aleph_0$-homogeneous
+models realizing the same types as `M` are again such models. -/
 private theorem vaughtSpec_inv
     (HM : VaughtInv K (predElementarySubstructure K N) (predElementarySubstructure K N))
     (HN : VaughtInv K (predElementarySubstructure K N) N) (i : (Ordinal.omega.{0} 1).ToType) :
@@ -448,7 +455,7 @@ private theorem vaughtSpec_inv
       ((vaughtSpec (K := K) (N := N) HM HN).toTransfiniteSpec.build_isContinuous.isUnion hi)
       fun j => ih j.1 j.2) i
 
-/-- The successor steps of the `ω₁`-chain are proper, as `M ≠ N`. -/
+/-- The successor steps of the $\omega_1$-chain are proper, as $M \neq N$. -/
 private theorem vaughtSpec_not_surjective
     (HM : VaughtInv K (predElementarySubstructure K N) (predElementarySubstructure K N))
     (HN : VaughtInv K (predElementarySubstructure K N) N) (hx₀ : ∃ x : N, x ∉ predSet K N)
@@ -465,7 +472,7 @@ private theorem vaughtSpec_not_surjective
   rw [← hy]
   exact ((vaughtSpec_inv HM HN i).equiv HM y).2
 
-/-- If `φ` has no solutions in `N` outside `M`, then the union of the `ω₁`-chain has no
+/-- If `φ` has no solutions in `N` outside `M`, then the union of the $\omega_1$-chain has no
 solutions of `φ` outside the first stage. -/
 private theorem vaughtSpec_mem_range
     (HM : VaughtInv K (predElementarySubstructure K N) (predElementarySubstructure K N))
@@ -500,14 +507,9 @@ section Vaught
 variable {K : Language.{0, 0}}
 
 /-- **Vaught's two-cardinal theorem**, the construction (Ramsey, REU 2010, proof of Theorem 4.9;
-Marker, §4.3): if a model `P₀` of the theory of Vaughtian pairs for `φ(x)` satisfies the
-`L(U)`-translation of an `L`-theory `T`, then `T` has a model of cardinality `ℵ₁` in which `φ`
-has exactly `ℵ₀` solutions.
-
-Starting from a countable pair `(N, M)` of `ℵ₀`-homogeneous models realizing the same types, we
-build an elementary chain `(N_α)_{α < ω₁}` with `N₀ = M`, each `N_α` `ℵ₀`-homogeneous and
-realizing the same types as `M` (hence isomorphic to `M`), `(N_{α+1}, N_α) ≅ (N, M)`, and no new
-solutions of `φ` at successor steps. -/
+Marker, §4.3): for a countable language `K`, if a model `P₀` of the theory of Vaughtian pairs for
+$\varphi(x)$ satisfies the translation of a `K`-theory `T` into the language of pairs, then `T`
+has a model of cardinality $\aleph_1$ in which `φ` has exactly $\aleph_0$ solutions. -/
 theorem exists_card_eq_aleph_one_of_vaughtianPairTheory (hK : K.card ≤ ℵ₀) {φ : K.Formula Unit}
     (T : K.Theory) (P₀ : Type) [K.withPred.Structure P₀]
     [h₀ : P₀ ⊨ K.vaughtianPairTheory φ ∪ K.lhomWithPred.onTheory T] :
@@ -571,8 +573,8 @@ section Constants
 
 variable {L : Language.{u, v}} {γ : Type*}
 
-/-- An elementary embedding mapping the interpretations `a` of new constants to their
-interpretations `j ∘ a` is elementary for the language with the constants. -/
+/-- An elementary embedding `j`, with the new constants interpreted by `a` in the domain and by
+$j \circ a$ in the codomain, is elementary for the language with the constants. -/
 def ElementaryEmbedding.withParamConstants {M N : Type*} [L.Structure M] [L.Structure N]
     (j : M ↪ₑ[L] N) (a : γ → M) :
     letI := constantsOn.structure a
@@ -590,6 +592,7 @@ def ElementaryEmbedding.withParamConstants {M N : Type*} [L.Structure M] [L.Stru
       rw [e, show (default : Fin 0 → N) = j ∘ default from Subsingleton.elim _ _,
         j.map_boundedFormula] }
 
+/-- The underlying map of `j.withParamConstants a` is `j`. -/
 @[simp]
 theorem ElementaryEmbedding.coe_withParamConstants {M N : Type*} [L.Structure M]
     [L.Structure N] (j : M ↪ₑ[L] N) (a : γ → M) : ⇑(j.withParamConstants a) = j :=
@@ -605,7 +608,8 @@ variable {L : Language.{0, 0}} {T : L.Theory}
 
 /-- **Vaught's two-cardinal theorem, from a Vaughtian pair** (Ramsey, REU 2010, proof of
 Theorem 4.9; Marker, §4.3): for a theory `T` in a countable language, a Vaughtian pair gives an
-`(ℵ₁, ℵ₀)`-model: a model of cardinality `ℵ₁` with a definable set of cardinality `ℵ₀`. -/
+$(\aleph_1, \aleph_0)$-model: a model of cardinality $\aleph_1$ with a definable set of
+cardinality $\aleph_0$. -/
 theorem hasTwoCardinalModel_of_hasVaughtianPair (hL : L.card ≤ ℵ₀) (h : T.HasVaughtianPair) :
     T.HasTwoCardinalModel (Cardinal.aleph 1) ℵ₀ := by
   obtain ⟨M, N, _, _, _, hNT, j, n, φ, a, hj, hinf, hsub⟩ := h
@@ -644,10 +648,8 @@ theorem hasTwoCardinalModel_of_hasVaughtianPair (hL : L.card ≤ ℵ₀) (h : T.
   ext x
   exact (realize_paramFormula' φ id _).symm
 
-/-- **Ramsey, Lemma 4.3**: for a theory in a countable language, a `(κ, λ)`-model with
-`κ > λ ≥ ℵ₀` gives a Vaughtian pair. By the downward Löwenheim–Skolem theorem, the model has an
-elementary substructure of cardinality at most `λ` containing the definable set and its
-parameters; it is proper, and the definable set does not grow. -/
+/-- **Ramsey, Lemma 4.3**: for a theory in a countable language, a $(\kappa, \lambda)$-model with
+$\kappa > \lambda \ge \aleph_0$ gives a Vaughtian pair. -/
 theorem HasTwoCardinalModel.hasVaughtianPair (hL : L.card ≤ ℵ₀) {κ μ : Cardinal.{0}}
     (h : T.HasTwoCardinalModel κ μ) (hμ : ℵ₀ ≤ μ) (hμκ : μ < κ) : T.HasVaughtianPair := by
   obtain ⟨M, _, _, n, φ, a, hM, hφ⟩ := h
@@ -663,17 +665,15 @@ theorem HasTwoCardinalModel.hasVaughtianPair (hL : L.card ≤ ℵ₀) {κ μ : C
     exact (mem_defSet_comp_iff S.subtype (φ := φ) (a := a')).1 hx
 
 /-- **Vaught's two-cardinal theorem** (Ramsey, REU 2010, Theorem 4.9; Marker, §4.3): for a
-theory in a countable language, a `(κ, λ)`-model with `κ > λ ≥ ℵ₀` gives an
-`(ℵ₁, ℵ₀)`-model. -/
+theory in a countable language, a $(\kappa, \lambda)$-model with $\kappa > \lambda \ge \aleph_0$
+gives an $(\aleph_1, \aleph_0)$-model. -/
 theorem HasTwoCardinalModel.hasTwoCardinalModel_aleph_one (hL : L.card ≤ ℵ₀)
     {κ μ : Cardinal.{0}} (h : T.HasTwoCardinalModel κ μ) (hμ : ℵ₀ ≤ μ) (hμκ : μ < κ) :
     T.HasTwoCardinalModel (Cardinal.aleph 1) ℵ₀ :=
   hasTwoCardinalModel_of_hasVaughtianPair hL (h.hasVaughtianPair hL hμ hμκ)
 
 /-- **Countable Vaughtian pairs** (Ramsey, REU 2010, Lemma 4.5; Marker, §4.3): for a
-theory in a countable language, a Vaughtian pair gives a Vaughtian pair of countable models.
-The countable pair is a countable elementary substructure, in the language of pairs, of the pair
-structure of the given pair, containing the parameters. -/
+theory in a countable language, a Vaughtian pair gives a Vaughtian pair of countable models. -/
 theorem exists_countable_vaughtianPair (hL : L.card ≤ ℵ₀) (h : T.HasVaughtianPair) :
     ∃ (M N : Type) (_ : L.Structure M) (_ : L.Structure N) (_ : M ⊨ T) (_ : N ⊨ T)
       (j : M ↪ₑ[L] N) (n : ℕ) (φ : L.Formula (Unit ⊕ Fin n)) (a : Fin n → M),

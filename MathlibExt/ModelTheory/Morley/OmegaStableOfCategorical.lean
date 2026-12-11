@@ -12,28 +12,33 @@ import MathlibExt.ModelTheory.Morley.Indiscernibles
 import Mathlib.SetTheory.Cardinal.Aleph
 
 /-!
-# Theories categorical in an uncountable cardinal are `ω`-stable
+# Theories categorical in an uncountable cardinal are $\omega$-stable
 
 We prove that a theory in a countable language, all of whose models are infinite, that is
-categorical in some uncountable cardinal `κ` is `ω`-stable: in every model there are only countably
-many complete types over each countable set of parameters.
+categorical in some uncountable cardinal $\kappa$ is $\omega$-stable: in every model there are
+only countably many complete types over each countable set of parameters.
 
 This is the first half of N. Ramsey, *Morley's Categoricity Theorem* (UChicago VIGRE REU 2010),
-Thm. 5.4; see also D. Marker, *Model Theory: An Introduction* (2002), §6.1.
+Thm. 5.4, which states it for complete theories with infinite models; see also D. Marker,
+*Model Theory: An Introduction* (2002), §6.1.
 
 ## Main results
 
-* `FirstOrder.Language.Theory.omegaStable_of_categorical`: a theory categorical in an uncountable
-  cardinal is `ω`-stable.
+* `FirstOrder.Language.Theory.omegaStable_of_categorical`: a theory in a countable language with
+  only infinite models that is categorical in an uncountable cardinal is $\omega$-stable.
 
 ## Implementation notes
 
-If some model of `T` had uncountably many `n`-types over a countable set `A`, we realize `ℵ₁` of
-them by constants in a model of cardinality `κ` (compactness for the theory of `A` together with
-the types, then the Löwenheim–Skolem theorem); the realizations have pairwise distinct types over
-the countable set interpreting `A`. The Ehrenfeucht–Mostowski model of cardinality `κ` from
+If `T` had uncountably many types over a countable set in some model, then some model of
+cardinality $\kappa$ would realize uncountably many types over a countable set, whereas the
+Ehrenfeucht–Mostowski model of cardinality $\kappa$ realizes only countably many types over each
+countable set. In detail: if some model of `T` had uncountably many $n$-types over a countable
+set $A$, we realize $\aleph_1$ of them by constants in a model of cardinality $\kappa$
+(compactness for the theory of $A$ together with the types, then the Löwenheim–Skolem theorem);
+the realizations have pairwise distinct types over the countable set interpreting $A$. The
+Ehrenfeucht–Mostowski model of cardinality $\kappa$ from
 `FirstOrder.Language.Theory.exists_model_mk_range_tpOver_le` realizes only countably many
-`n`-types over each countable set, so the two models are not isomorphic. We work with `n`-types
+$n$-types over each countable set, so the two models are not isomorphic. We work with $n$-types
 directly: the counting in the Ehrenfeucht–Mostowski model is done for tuples of any length.
 -/
 
@@ -219,13 +224,12 @@ private theorem tpOver_eq_of_equiv {M N : Type} [L.Structure M] [L.Structure N] 
     ← StrongHomClass.realize_formula f φ (v := Sum.elim w (Subtype.val ∘ a)), Sum.comp_elim,
     Sum.comp_elim]
 
-/-- **A theory categorical in an uncountable cardinal is `ω`-stable** (Ramsey, Thm. 5.4, first
-half; Marker, §6.1): a theory `T` in a countable language (`hL`) all of whose models are infinite
-(`hInf`) that is `κ`-categorical for some `κ > ℵ₀` is `ω`-stable. The hypothesis `hInf` replaces
-Ramsey's "complete theory with infinite models"; completeness of `T` is not needed. If `T` had
-uncountably many types over a countable set in some model, then some model of cardinality `κ`
-would realize uncountably many types over a countable set, whereas the Ehrenfeucht–Mostowski model
-of cardinality `κ` realizes only countably many types over each countable set. -/
+/-- **A theory in a countable language with only infinite models that is categorical in an
+uncountable cardinal is $\omega$-stable** (Ramsey, Thm. 5.4, first half; Marker, §6.1): a theory
+`T` in a countable language (`hL`) all of whose models are infinite (`hInf`) that is
+$\kappa$-categorical for some $\kappa > \aleph_0$ is $\omega$-stable. The source states it for
+complete theories with infinite models; here `hInf` replaces that hypothesis and completeness is
+not assumed. -/
 theorem Theory.omegaStable_of_categorical (hL : L.card ≤ ℵ₀) (T : L.Theory)
     (hInf : ∀ M : Theory.ModelType.{0, 0, 0} T, Infinite M) {κ : Cardinal.{0}} (hκ : ℵ₀ < κ)
     (hcat : κ.Categorical T) : T.OmegaStable := by

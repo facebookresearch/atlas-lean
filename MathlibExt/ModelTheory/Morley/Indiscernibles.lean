@@ -18,9 +18,9 @@ import Mathlib.ModelTheory.Encoding
 # Order indiscernibles and Ehrenfeucht–Mostowski models
 
 This file constructs, for a theory `T` with infinite models in a countable language, models of
-every infinite cardinality `κ` that realize few types: at most `#A + ℵ₀` types over every set of
-parameters `A`. These are the Ehrenfeucht–Mostowski models used to show that a theory categorical
-in an uncountable cardinal is `ω`-stable.
+every infinite cardinality $\kappa$ that realize few types: at most $|A| + \aleph_0$ types over
+every set of parameters `A`. These are the Ehrenfeucht–Mostowski models used to show that a theory
+categorical in an uncountable cardinal is $\omega$-stable.
 
 We follow N. Ramsey, *Morley's Categoricity Theorem* (UChicago VIGRE REU 2010), §5 (Def. 5.1,
 Def. 5.2, Thm. 5.3), and D. Marker, *Model Theory: An Introduction* (2002), §5.2.
@@ -32,7 +32,7 @@ Def. 5.2, Thm. 5.3), and D. Marker, *Model Theory: An Introduction* (2002), §5.
 * `FirstOrder.Language.skolem₁Axioms L`, `FirstOrder.Language.Theory.withSkolem₁`: the Skolem
   axioms for the Skolem functions of `L.skolem₁`, and the one-step Skolemization of a theory.
 * `FirstOrder.Language.skolem₁Hull L x`: the Skolem hull of the range of `x`, as an elementary
-  `L`-substructure (Ramsey, Def. 5.2).
+  `L`-substructure (after Ramsey, Def. 5.2, which takes the hull in a full Skolem expansion).
 
 ## Main results
 
@@ -43,7 +43,8 @@ Def. 5.2, Thm. 5.3), and D. Marker, *Model Theory: An Introduction* (2002), §5.
 * `FirstOrder.Language.Theory.exists_isOrderIndiscernible`: existence of order indiscernibles of
   any order type, by compactness and the infinite Ramsey theorem.
 * `FirstOrder.Language.IsOrderIndiscernible.mk_range_tpOver_skolem₁Hull_le`: the Skolem hull of
-  well-ordered indiscernibles realizes at most `#A + ℵ₀` types over every `A` (Ramsey, Thm. 5.3).
+  well-ordered indiscernibles realizes at most $|A| + \aleph_0$ types over every `A` (Ramsey, proof
+  of Thm. 5.3).
 * `FirstOrder.Language.Theory.exists_model_mk_range_tpOver_le`: Ehrenfeucht–Mostowski models of
   every infinite cardinality with few types (Ramsey, Thm. 5.3; Marker, §5.2).
 -/
@@ -122,9 +123,9 @@ section SkolemAxioms
 variable {L : Language.{u, v}}
 
 variable (L) in
-/-- The `Skolem axiom` of `L.skolem₁` for a formula `φ(x̄, y)`: the sentence
-`∀ x̄, (∃ y, φ(x̄, y)) → φ(x̄, f_φ(x̄))` of `L.sum L.skolem₁`, where `f_φ` is the Skolem function
-symbol of `φ`. -/
+/-- The Skolem axiom of `L.skolem₁` for a formula $\varphi(\bar x, y)$: the sentence
+$\forall \bar x\, ((\exists y\, \varphi(\bar x, y)) \to \varphi(\bar x, f_\varphi(\bar x)))$ of
+`L.sum L.skolem₁`, where $f_\varphi$ is the Skolem function symbol of $\varphi$. -/
 noncomputable def skolem₁Axiom {n : ℕ} (φ : L.BoundedFormula Empty (n + 1)) :
     (L.sum L.skolem₁).Sentence :=
   let ψ : (L.sum L.skolem₁).BoundedFormula Empty (n + 1) := LHom.sumInl.onBoundedFormula φ
@@ -147,7 +148,7 @@ variable {M : Type w} [L.Structure M] [(L.sum L.skolem₁).Structure M]
   [(LHom.sumInl : L →ᴸ L.sum L.skolem₁).IsExpansionOn M]
 
 /-- A structure satisfies the Skolem axiom of `φ` iff the Skolem function of `φ` picks a witness
-for `∃ y, φ(x̄, y)` whenever there is one. -/
+for $\exists y\, \varphi(\bar x, y)$ whenever there is one. -/
 theorem realize_skolem₁Axiom {n : ℕ} (φ : L.BoundedFormula Empty (n + 1)) :
     M ⊨ skolem₁Axiom L φ ↔ ∀ xs : Fin n → M, (∃ a, φ.Realize default (Fin.snoc xs a)) →
       φ.Realize default
@@ -177,8 +178,8 @@ section
 
 variable {M : Type w} [L.Structure M]
 
-/-- Every model of `T`, with the Skolem functions chosen by `Classical.epsilon`, is a model of the
-one-step Skolemization `T.withSkolem₁`. -/
+/-- Every nonempty model of `T`, with the Skolem functions chosen by `Classical.epsilon`, is a model
+of the one-step Skolemization `T.withSkolem₁`. -/
 instance Theory.withSkolem₁_model [Nonempty M] (T : L.Theory) [M ⊨ T] : M ⊨ T.withSkolem₁ := by
   refine Theory.model_iff _ |>.2 fun ψ hψ => ?_
   rcases hψ with hψ | ⟨⟨n, φ⟩, rfl⟩
@@ -207,7 +208,8 @@ theorem Model.skolem₁Axioms_of_withSkolem₁ [h : M ⊨ T.withSkolem₁] : M �
 end Theory
 
 /-- **Tarski–Vaught for Skolem hulls.** In a model of the Skolem axioms, every substructure in the
-Skolem expansion `L.sum L.skolem₁` is an elementary `L`-substructure (Ramsey, Def. 5.2). Mathlib's
+Skolem expansion `L.sum L.skolem₁` is an elementary `L`-substructure (Ramsey, Def. 5.2, defines
+the Skolem hull; Ramsey, Thm. 1.3, is the Tarski–Vaught test). Mathlib's
 `FirstOrder.Language.Substructure.skolem₁_reduct_isElementary` is the special case of the Skolem
 functions chosen by `Classical.epsilon`; here they are any interpretation satisfying the Skolem
 axioms. -/
@@ -328,7 +330,8 @@ section Existence
 
 variable {L : Language.{u, v}}
 
-/-- **Existence of order indiscernibles** (Ramsey, §5; Marker, §5.2): if `T` has an
+/-- **Existence of order indiscernibles** (Ramsey, §5, states the existence of indiscernibles in
+some model of a given theory, with no index order; Marker, §5.2): if `T` has an
 infinite model, then for every linear order `I` some model of `T` carries an order-indiscernible
 sequence indexed by `I`. The proof combines the compactness theorem with the infinite Ramsey
 theorem. -/
@@ -417,7 +420,7 @@ variable {L : Language.{0, 0}} {M : Type} [L.Structure M] [(L.sum L.skolem₁).S
 variable (L) in
 /-- The Skolem hull of a family `x` in a model of the Skolem axioms: the substructure in the
 Skolem expansion `L.sum L.skolem₁` generated by the range of `x`, as an elementary
-`L`-substructure (Ramsey, Def. 5.2). -/
+`L`-substructure (after Ramsey, Def. 5.2, which takes the hull in a full Skolem expansion). -/
 noncomputable def skolem₁Hull (x : I → M) : L.ElementarySubstructure M :=
   (Substructure.closure (L.sum L.skolem₁) (range x)).elementaryReductOfSkolem₁Axioms
 
@@ -505,9 +508,10 @@ private theorem tpOver_eq_of_cutKey (hx : (L.sum L.skolem₁).IsOrderIndiscernib
     simpa only [Sum.elim_inl, Sum.elim_inr] using this
   · exact Iff.rfl
 
-/-- **Few types over Skolem hulls of well-ordered indiscernibles** (Ramsey, Thm. 5.3): if `x` is a
-well-ordered sequence of order indiscernibles for the Skolem expansion of a countable language,
-then its Skolem hull realizes at most `#A + ℵ₀` types of `n`-tuples over every set `A`. -/
+/-- **Few types over Skolem hulls of well-ordered indiscernibles** (Ramsey, proof of Thm. 5.3): if
+`x` is a well-ordered sequence of order indiscernibles for the Skolem expansion of a countable
+language, then its Skolem hull realizes at most $|A| + \aleph_0$ types of $n$-tuples over every set
+`A`. -/
 theorem IsOrderIndiscernible.mk_range_tpOver_skolem₁Hull_le
     (hx : (L.sum L.skolem₁).IsOrderIndiscernible x) (hL : L.card ≤ ℵ₀)
     [Nonempty (skolem₁Hull L x)] (A : Set (skolem₁Hull L x)) (n : ℕ) :
@@ -580,9 +584,10 @@ end SkolemHull
 section EhrenfeuchtMostowski
 
 /-- **Ehrenfeucht–Mostowski models with few types** (Ramsey, Thm. 5.3; Marker, §5.2): a
-theory in a countable language with an infinite model has, in every infinite cardinality `κ`, a
-model realizing at most `#A + ℵ₀` types of `n`-tuples over every set of parameters `A`. It is the
-Skolem hull of a sequence of order indiscernibles indexed by the initial ordinal of `κ`. -/
+theory in a countable language with an infinite model has, in every infinite cardinality $\kappa$,
+a model realizing at most $|A| + \aleph_0$ types of $n$-tuples over every set of parameters `A`. It
+is the Skolem hull of a sequence of order indiscernibles indexed by the initial ordinal of
+$\kappa$. -/
 theorem Theory.exists_model_mk_range_tpOver_le {L : Language.{0, 0}} (hL : L.card ≤ ℵ₀)
     (T : L.Theory) (M : Type w) [L.Structure M] [M ⊨ T] [Infinite M] {κ : Cardinal.{0}}
     (hκ : ℵ₀ ≤ κ) :

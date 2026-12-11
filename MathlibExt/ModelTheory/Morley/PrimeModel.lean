@@ -14,13 +14,13 @@ import Mathlib.Order.Zorn
 import Mathlib.SetTheory.Ordinal.Basic
 
 /-!
-# Constructible prime models in `ω`-stable theories
+# Constructible prime models in $\omega$-stable theories
 
-If `T` is `ω`-stable, `M ⊨ T` and `A ⊆ M`, then a maximal *construction* over `A` (a well-ordered
-sequence of elements, each realizing an isolated type over `A` and the earlier elements) is the
-universe of an elementary substructure of `M`, by the Tarski–Vaught test and the density of
-isolated types; this substructure is prime over `A`, and each of its finite tuples realizes an
-isolated type over `A`.
+If `T` is $\omega$-stable, $M \models T$ and $A \subseteq M$, then a maximal *construction* over `A`
+(a well-ordered sequence of elements, each realizing an isolated type over `A` and the earlier
+elements) is the universe of an elementary substructure of `M`, by the Tarski–Vaught test and the
+density of isolated types; this substructure is prime over `A`, and each of its finite tuples
+realizes an isolated type over `A`.
 
 ## Main definitions
 
@@ -32,16 +32,17 @@ isolated type over `A`.
 * `FirstOrder.Language.isIsolated_tpOver_of_insert`: transitivity of isolation, the one-element
   form of Ramsey, Lemma 2.8.
 * `FirstOrder.Language.IsConstruction.exists_isElementaryRel`,
-  `FirstOrder.Language.IsConstruction.isIsolated_tpOver`: constructions give prime extensions and
-  atomic sets.
+  `FirstOrder.Language.IsConstruction.isIsolated_tpOver`: constructions indexed by well-orders give
+  prime extensions and atomic sets.
 * `FirstOrder.Language.exists_isConstruction_maximal`: maximal constructions exist.
 * `FirstOrder.Language.Theory.OmegaStable.exists_elementarySubstructure_isPrimeOver`,
   `FirstOrder.Language.Theory.OmegaStable.exists_isPrimeOver`: constructible prime models over
-  arbitrary sets (Ramsey, Theorem 3.5).
+  arbitrary sets (Ramsey, Theorem 3.5, stated there for a complete theory in a countable
+  language).
 * `FirstOrder.Language.Theory.OmegaStable.exists_prime_model`: prime models of complete
-  `ω`-stable theories.
+  $\omega$-stable theories.
 * `FirstOrder.Language.Theory.OmegaStable.exists_isPrimeOver_insert_range`: prime models over
-  `M ∪ {c}` inside an elementary extension of `M` (Ramsey, proof of Lemma 4.11).
+  $M \cup \{c\}$ inside an elementary extension of `M` (Ramsey, proof of Lemma 4.11).
 
 ## References
 
@@ -188,9 +189,10 @@ private theorem isIsolated_tpOver_sumElim {P : Set M} (hAP : A ⊆ P) {β : Type
   by_contra h'
   exact (Formula.realize_not.1 (key _ _ hx hq' l χ.not b (Formula.realize_not.2 h'))) h
 
-/-- **Transitivity of isolation**, the one-element form of Ramsey, Lemma 2.8: if `A ⊆ P`, every
-finite tuple from `P` realizes an isolated type over `A`, and `m` realizes an isolated type over
-`P`, then every finite tuple from `insert m P` realizes an isolated type over `A`. -/
+/-- **Transitivity of isolation**, the one-element form of Ramsey, Lemma 2.8 (the conclusion for
+tuples follows the proof of Lemma 2.8 together with Lemma 2.7): if $A \subseteq P$, every finite
+tuple from `P` realizes an isolated type over `A`, and `m` realizes an isolated type over `P`, then
+every finite tuple from $P \cup \{m\}$ realizes an isolated type over `A`. -/
 theorem isIsolated_tpOver_of_insert {P : Set M} (hAP : A ⊆ P)
     (hP : ∀ (n : ℕ) (d : Fin n → M), (∀ i, d i ∈ P) → (L.tpOver A d).IsIsolated) {m : M}
     (hm : (L.tpOver P (fun _ : Unit => m)).IsIsolated) [Finite α] {d : α → M}
@@ -253,14 +255,16 @@ variable [Nonempty M]
 variable (L) in
 /-- A *construction* over `A`: a sequence `c` in `M`, indexed by a linear order, each term of which
 realizes an isolated type over `A` together with the earlier terms (Ramsey, proof of
-Theorem 3.5). The constructions used below are indexed by well-orders. -/
+Theorem 3.5, where the sequence is indexed by ordinals). The constructions used below are indexed
+by well-orders. -/
 def IsConstruction (A : Set M) {ι : Type*} [LinearOrder ι] (c : ι → M) : Prop :=
   ∀ i, (L.tpOver (A ∪ c '' Iio i) (fun _ : Unit => c i)).IsIsolated
 
 variable {ι : Type*} [LinearOrder ι] [WellFoundedLT ι] {c : ι → M}
 
-/-- Along a construction over `A`, every finite tuple from `A ∪ range c` realizes an isolated type
-over `A` (Ramsey, Lemma 2.8 and the end of the proof of Theorem 3.5). -/
+/-- Along a construction over `A` indexed by a well-order, every finite tuple from
+$A \cup \operatorname{range} c$ realizes an isolated type over `A` (Ramsey, Lemma 2.8 and the end
+of the proof of Theorem 3.5). -/
 theorem IsConstruction.isIsolated_tpOver (hc : L.IsConstruction A c) [Finite α] {d : α → M}
     (hd : ∀ k, d k ∈ A ∪ range c) : (L.tpOver A d).IsIsolated := by
   classical
@@ -292,8 +296,9 @@ theorem IsConstruction.isIsolated_tpOver (hc : L.IsConstruction A c) [Finite α]
 
 variable {N : Type w'} [L.Structure N]
 
-/-- Along a construction over `A`, an elementary relation with domain `A` extends to an elementary
-relation with domain `A ∪ range c` (Ramsey, proof of Theorem 3.5). -/
+/-- Along a construction over `A` indexed by a well-order, an elementary relation with domain `A`
+extends to an elementary relation with domain $A \cup \operatorname{range} c$ (Ramsey, proof of
+Theorem 3.5). -/
 theorem IsConstruction.exists_isElementaryRel (hc : L.IsConstruction A c) {G₀ : Set (M × N)}
     (hG₀ : L.IsElementaryRel G₀) (hdom : Prod.fst '' G₀ = A) :
     ∃ G, G₀ ⊆ G ∧ L.IsElementaryRel G ∧ Prod.fst '' G = A ∪ range c := by
@@ -425,9 +430,9 @@ private theorem exists_constructionSeq_eq_none (A : Set M) :
   rw [Cardinal.mk_ord_toType] at this
   exact (Order.lt_succ (#M)).not_ge this
 
-/-- There is a construction over `A` that cannot be prolonged: every element realizing an isolated
-type over `A ∪ range c` already lies in `A ∪ range c` (Ramsey, proof of Theorem 3.5). It is built
-by transfinite recursion along a well-order longer than `M`. -/
+/-- There is a construction over `A`, indexed by a well-order, that cannot be prolonged: every
+element realizing an isolated type over $A \cup \operatorname{range} c$ already lies in
+$A \cup \operatorname{range} c$ (Ramsey, proof of Theorem 3.5). -/
 theorem exists_isConstruction_maximal (A : Set M) :
     ∃ (ι : Type) (_ : LinearOrder ι) (_ : WellFoundedLT ι) (c : ι → M), L.IsConstruction A c ∧
       ∀ m : M, (L.tpOver (A ∪ range c) (fun _ : Unit => m)).IsIsolated → m ∈ A ∪ range c := by
@@ -478,8 +483,9 @@ section
 
 variable {L : Language.{u, v}}
 
-/-- An elementary relation whose domain contains the range of an elementary embedding
-`e : P ↪ₑ[L] M` yields an elementary embedding `g : P ↪ₑ[L] N` with graph inside it. -/
+/-- An elementary relation `G` whose domain contains the range of an elementary embedding
+`e : P ↪ₑ[L] M` yields an elementary embedding `g : P ↪ₑ[L] N` with $(e(x), g(x)) \in G$ for
+every $x \in P$. -/
 theorem IsElementaryRel.exists_elementaryEmbedding {M : Type w} [L.Structure M] {N : Type w'}
     [L.Structure N] {G : Set (M × N)} (hG : L.IsElementaryRel G) {P : Type*} [L.Structure P]
     (e : P ↪ₑ[L] M) (h : range e ⊆ Prod.fst '' G) : ∃ g : P ↪ₑ[L] N, ∀ x, (e x, g x) ∈ G := by
@@ -502,9 +508,10 @@ end
 
 variable {L : Language.{0, 0}} {M : Type} [L.Structure M]
 
-/-- **Constructible prime models over arbitrary sets** (Ramsey, Theorem 3.5): if `T` is
-`ω`-stable, `M ⊨ T` and `A ⊆ M`, there is an elementary substructure `S` of `M` containing `A`
-which is prime over `A` and every finite tuple of which realizes an isolated type over `A`. -/
+/-- **Constructible prime models over arbitrary sets** (Ramsey, Theorem 3.5) (the source states it
+for a complete theory in a countable language): if `T` is $\omega$-stable, $M \models T$ and
+$A \subseteq M$, there is an elementary substructure `S` of `M` containing `A` which is prime over
+`A` and every finite tuple of which realizes an isolated type over `A`. -/
 theorem Theory.OmegaStable.exists_elementarySubstructure_isPrimeOver [Nonempty M] {T : L.Theory}
     (hT : T.OmegaStable) [M ⊨ T] (A : Set M) :
     ∃ S : L.ElementarySubstructure M, A ⊆ S ∧
@@ -554,10 +561,11 @@ theorem Theory.OmegaStable.exists_elementarySubstructure_isPrimeOver [Nonempty M
     rw [← hCdef]
     exact hS ▸ this
 
-/-- **Constructible prime models over arbitrary sets** (Ramsey, Theorem 3.5), as an elementary
-embedding: for `ω`-stable `T`, `M ⊨ T` and `A ⊆ M` there is `e : M₀ ↪ₑ[L] M` whose range
-contains `A`, with `M₀` prime over `e⁻¹' A` and every finite tuple of `M₀` realizing (through `e`)
-an isolated type over `A`. -/
+/-- **Constructible prime models over arbitrary sets, as elementary embeddings** (Ramsey,
+Theorem 3.5) (the source states it for a complete theory in a countable language): for
+$\omega$-stable `T`, $M \models T$ and $A \subseteq M$ there is `e : M₀ ↪ₑ[L] M` whose range
+contains `A`, with `M₀` prime over $e^{-1}(A)$ and every finite tuple of `M₀` realizing (through
+`e`) an isolated type over `A`. -/
 theorem Theory.OmegaStable.exists_isPrimeOver [Nonempty M] {T : L.Theory} (hT : T.OmegaStable)
     [M ⊨ T] (A : Set M) :
     ∃ (M₀ : Type) (_ : L.Structure M₀) (e : M₀ ↪ₑ[L] M), A ⊆ range e ∧
@@ -572,9 +580,9 @@ theorem Theory.OmegaStable.exists_isPrimeOver [Nonempty M] {T : L.Theory} (hT : 
   · rw [ElementarySubstructure.coe_subtype]
     exact hiso α d
 
-/-- **Existence of prime models** (Ramsey, Theorem 3.5 with `A = ∅`): a
-complete `ω`-stable theory with a model has a prime model, which is prime over `∅` and elementarily
-embeds into every model of the theory. -/
+/-- **Existence of prime models** (Ramsey, Theorem 3.5 with $A = \emptyset$): a complete
+$\omega$-stable theory with a model has a prime model, which is prime over $\emptyset$ and
+elementarily embeds into every model of the theory. -/
 theorem Theory.OmegaStable.exists_prime_model [Nonempty M] {T : L.Theory} (hT : T.OmegaStable)
     (hcomp : T.IsComplete) [M ⊨ T] :
     ∃ (M₀ : Type) (_ : L.Structure M₀) (_ : M₀ ⊨ T) (_ : Nonempty M₀),
@@ -585,10 +593,10 @@ theorem Theory.OmegaStable.exists_prime_model [Nonempty M] {T : L.Theory} (hT : 
   exact ⟨S, inferInstance, inferInstance, inferInstance, hprime,
     fun N _ _ _ => hprime.nonempty_elementaryEmbedding hcomp N⟩
 
-/-- **Prime models over `M ∪ {c}`** (Ramsey, proof of Lemma 4.11): if `T` is
-`ω`-stable, `M ⊨ T`, `j : M ↪ₑ[L] M'` and `c ∈ M'`, there is an elementary substructure `S` of
-`M'` containing `j(M)` and `c`, prime over `j(M) ∪ {c}`, every finite tuple of which realizes an
-isolated type over `j(M) ∪ {c}`; `j` corestricts to an elementary embedding `M ↪ₑ[L] S`. -/
+/-- **Prime models over $M \cup \{c\}$** (Ramsey, proof of Lemma 4.11): if `T` is $\omega$-stable,
+$M \models T$, `j : M ↪ₑ[L] M'` and $c \in M'$, there is an elementary substructure `S` of `M'`
+containing $j(M)$ and `c`, prime over $j(M) \cup \{c\}$, every finite tuple of which realizes an
+isolated type over $j(M) \cup \{c\}$; `j` corestricts to an elementary embedding `M ↪ₑ[L] S`. -/
 theorem Theory.OmegaStable.exists_isPrimeOver_insert_range {T : L.Theory} (hT : T.OmegaStable)
     [M ⊨ T] {M' : Type} [L.Structure M'] [Nonempty M'] (j : M ↪ₑ[L] M') (c : M') :
     ∃ S : L.ElementarySubstructure M', ∃ j' : M ↪ₑ[L] S, (∀ x, (j' x : M') = j x) ∧ c ∈ S ∧

@@ -15,35 +15,38 @@ public import Mathlib.ModelTheory.Satisfiability
 import Mathlib.ModelTheory.Skolem
 
 /-!
-# The Baldwin–Lachlan theorem: `ω`-stability without Vaughtian pairs gives categoricity
+# The Baldwin–Lachlan theorem: $\omega$-stability without Vaughtian pairs gives categoricity
 
 Following N. Ramsey, *Morley's Categoricity Theorem* (UChicago VIGRE REU 2010), §7, and
 D. Marker, *Model Theory: An Introduction* (2002), §6.1.
 
 Let `T` be a complete theory in a countable language, all of whose models are infinite, which is
-`ω`-stable and has no Vaughtian pairs. If `φ(x, a)` defines an infinite set `D` in a model `M`,
-then no proper elementary substructure of `M` contains `D` and the parameters (otherwise the two
-models would form a Vaughtian pair), so `M` is prime over `D ∪ a` (a prime elementary substructure
-over that set exists by `ω`-stability) and, by the downward Löwenheim–Skolem theorem,
-`#M = #D`. Taking a strongly minimal formula over a prime model `M₀`, two models of the same
-uncountable cardinality carry strongly minimal sets of that cardinality, which are related by a
-partial elementary bijection; primality extends it to an elementary embedding, which is
-surjective by the absence of Vaughtian pairs.
+$\omega$-stable and has no Vaughtian pairs. If $\varphi(x, a)$ defines an infinite set $D$ in a
+model $M$, then no proper elementary substructure of $M$ contains $D$ and the parameters
+(otherwise the two models would form a Vaughtian pair), so $M$ is prime over $D \cup a$ (a prime
+elementary substructure over that set exists by $\omega$-stability) and, by the downward
+Löwenheim–Skolem theorem, $|M| = |D|$. Taking a strongly minimal formula over a prime model
+$M_0$, two models of the same uncountable cardinality carry strongly minimal sets of that
+cardinality, which are related by a partial elementary bijection; primality extends it to an
+elementary embedding, which is surjective by the absence of Vaughtian pairs.
 
 ## Main results
 
 * `FirstOrder.Language.Theory.surjective_of_defSet_subset_range`,
-  `FirstOrder.Language.Theory.eq_top_of_defSet_union_range_subset`: no proper elementary
-  submodel contains an infinite definable set and its parameters (the second part of Ramsey,
-  Lemma 7.1, for a set `φ(M, a)` in one variable, with the parameters `a` added).
-* `FirstOrder.Language.Theory.OmegaStable.isPrimeOver_defSet_union_range`: every model is prime
-  over an infinite definable set and its parameters (the first part of Ramsey, Lemma 7.1, in the
-  same form).
+  `FirstOrder.Language.Theory.eq_top_of_defSet_union_range_subset`: if `T` has no Vaughtian
+  pairs, no proper elementary submodel of a model $M$ of `T` contains an infinite set
+  $\varphi(M, a)$ defined by a formula in one free variable together with its parameters $a$
+  (the second part of Ramsey, Lemma 7.1, in this form; the source assumes $\omega$-stability).
+* `FirstOrder.Language.Theory.OmegaStable.isPrimeOver_defSet_union_range`: if `T` is
+  $\omega$-stable without Vaughtian pairs, every model $M$ of `T` is prime over such an infinite
+  set $\varphi(M, a)$ together with $a$ (the first part of Ramsey, Lemma 7.1, in the same form).
 * `FirstOrder.Language.Theory.mk_le_mk_defSet_add_aleph0`,
-  `FirstOrder.Language.Theory.mk_defSet_eq`: an infinite definable set has the cardinality of the
-  model.
+  `FirstOrder.Language.Theory.mk_defSet_eq`: for a countable language and `T` without Vaughtian
+  pairs, such an infinite set $\varphi(M, a)$ has the cardinality of $M$.
 * `FirstOrder.Language.Theory.categorical_of_omegaStable_of_not_hasVaughtianPair`: the
-  Baldwin–Lachlan theorem, converse direction (Ramsey, Theorem 7.2; Marker, §6.1).
+  Baldwin–Lachlan theorem, converse direction (Ramsey, Theorem 7.2; Marker, §6.1): a complete
+  theory in a countable language with only infinite models that is $\omega$-stable and has no
+  Vaughtian pairs is $\mu$-categorical for every uncountable $\mu$.
 -/
 
 @[expose] public section
@@ -60,7 +63,7 @@ section PrimeOver
 
 variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 
-/-- If `e : P ↪ₑ[L] M` is surjective and `P` is prime over `e⁻¹' A`, then `M` is prime over
+/-- If `e : P ↪ₑ[L] M` is surjective and `P` is prime over $e^{-1}(A)$, then `M` is prime over
 `A`. -/
 theorem IsPrimeOver.of_surjective {P : Type w} [L.Structure P] {A : Set M} (e : P ↪ₑ[L] M)
     (he : Function.Surjective e) (h : L.IsPrimeOver (e ⁻¹' A)) : L.IsPrimeOver A := by
@@ -86,10 +89,11 @@ variable {L : Language.{0, 0}} {T : L.Theory} {M : Type} [L.Structure M] {n : �
 
 /-! ### No proper elementary submodel contains an infinite definable set -/
 
-/-- **Ramsey, Lemma 7.1** (second part), for elementary embeddings and a set `φ(P, a)` in one
-variable: if `T` has no Vaughtian pairs, `j : P ↪ₑ[L] M` is an elementary embedding of a model of
-`T`, and the infinite set `φ(P, a)` has its counterpart `φ(M, j a)` inside the range of `j`, then
-`j` is surjective. -/
+/-- **Ramsey, Lemma 7.1** (second part) (the source states it for $\omega$-stable $T$; its proof
+of this part uses only the absence of Vaughtian pairs), for elementary embeddings and a set
+$\varphi(P, a)$ in one variable: if `T` has no Vaughtian pairs, `j : P ↪ₑ[L] M` is an elementary
+embedding of a model of `T`, and the infinite set $\varphi(P, a)$ has its counterpart
+$\varphi(M, j a)$ inside the range of `j`, then `j` is surjective. -/
 theorem Theory.surjective_of_defSet_subset_range (hVP : ¬ T.HasVaughtianPair) {P : Type}
     [L.Structure P] [P ⊨ T] (j : P ↪ₑ[L] M) {a : Fin n → P} (ha : (defSet φ a).Infinite)
     (hsub : defSet φ (j ∘ a) ⊆ range j) : Function.Surjective j := by
@@ -97,9 +101,11 @@ theorem Theory.surjective_of_defSet_subset_range (hVP : ¬ T.HasVaughtianPair) {
   by_contra h
   exact hVP ⟨P, M, _, _, inferInstance, inferInstance, j, n, φ, a, h, ha, hsub⟩
 
-/-- **Ramsey, Lemma 7.1** (second part), for a set `φ(M, a)` in one variable together with its
-parameters: if `T` has no Vaughtian pairs and `φ(M, a)` is infinite, then no proper elementary
-substructure of `M ⊨ T` contains `φ(M, a)` and the parameters `a`. -/
+/-- **Ramsey, Lemma 7.1** (second part) (the source states it for $\omega$-stable $T$; its proof
+of this part uses only the absence of Vaughtian pairs), for a set $\varphi(M, a)$ in one variable
+together with its parameters: if `T` has no Vaughtian pairs and $\varphi(M, a)$ is infinite, then
+no proper elementary substructure of $M \models T$ contains $\varphi(M, a)$ and the parameters
+$a$. -/
 theorem Theory.eq_top_of_defSet_union_range_subset (hVP : ¬ T.HasVaughtianPair) [M ⊨ T]
     {a : Fin n → M} (ha : (defSet φ a).Infinite) {S : L.ElementarySubstructure M}
     (hS : defSet φ a ∪ range a ⊆ S) : S = ⊤ := by
@@ -117,9 +123,9 @@ theorem Theory.eq_top_of_defSet_union_range_subset (hVP : ¬ T.HasVaughtianPair)
 
 /-! ### Primality over an infinite definable set -/
 
-/-- **Ramsey, Lemma 7.1** (first part), for a set `φ(M, a)` in one variable together with its
-parameters: if `T` is `ω`-stable without Vaughtian pairs and `φ(M, a)` is infinite in `M ⊨ T`,
-then `M` is prime over `φ(M, a) ∪ a`. -/
+/-- **Ramsey, Lemma 7.1** (first part), for a set $\varphi(M, a)$ in one variable together with
+its parameters: if `T` is $\omega$-stable without Vaughtian pairs and $\varphi(M, a)$ is infinite
+in $M \models T$, then `M` is prime over $\varphi(M, a) \cup a$. -/
 theorem Theory.OmegaStable.isPrimeOver_defSet_union_range (hω : T.OmegaStable)
     (hVP : ¬ T.HasVaughtianPair) [M ⊨ T] {a : Fin n → M} (ha : (defSet φ a).Infinite) :
     L.IsPrimeOver (defSet φ a ∪ range a) := by
@@ -133,9 +139,10 @@ theorem Theory.OmegaStable.isPrimeOver_defSet_union_range (hω : T.OmegaStable)
 
 /-! ### Cardinality of an infinite definable set -/
 
-/-- **Ramsey, proof of Theorem 7.2**: if the language is countable (`hL`), `T` has no Vaughtian
-pairs and `φ(M, a)` is infinite in `M ⊨ T`, then `#M ≤ #φ(M, a) + ℵ₀`, by the downward
-Löwenheim–Skolem theorem and Lemma 7.1. -/
+/-- Used in **Ramsey, proof of Theorem 7.2**, which takes $\dim \varphi(M) = \kappa$ without this
+step: if the language is countable (`hL`), `T` has no Vaughtian pairs and $\varphi(M, a)$ is
+infinite in a model $M$ of `T`, then $|M| \le |\varphi(M, a)| + \aleph_0$; derived here by the
+downward Löwenheim–Skolem theorem and Lemma 7.1. -/
 theorem Theory.mk_le_mk_defSet_add_aleph0 (hL : L.card ≤ ℵ₀) (hVP : ¬ T.HasVaughtianPair)
     [M ⊨ T] {a : Fin n → M} (ha : (defSet φ a).Infinite) : #M ≤ #(defSet φ a) + ℵ₀ := by
   by_contra! h
@@ -151,8 +158,9 @@ theorem Theory.mk_le_mk_defSet_add_aleph0 (hL : L.card ≤ ℵ₀) (hVP : ¬ T.H
   rw [← hcard]
   exact mk_congr (Equiv.subtypeUnivEquiv (ElementarySubstructure.mem_top (L := L) (M := M)))
 
-/-- If the language is countable (`hL`) and `T` has no Vaughtian pairs, every infinite definable
-set in a model of `T` has the cardinality of the model. -/
+/-- If the language is countable (`hL`) and `T` has no Vaughtian pairs, every infinite set
+$\varphi(M, a) \subseteq M$ defined in a model $M$ of `T` by a formula in one free variable with
+parameters $a$ has the cardinality of $M$. -/
 theorem Theory.mk_defSet_eq (hL : L.card ≤ ℵ₀) (hVP : ¬ T.HasVaughtianPair) [M ⊨ T]
     {a : Fin n → M} (ha : (defSet φ a).Infinite) : #(defSet φ a) = #M := by
   have h₀ : ℵ₀ ≤ #(defSet φ a) := by
@@ -165,8 +173,8 @@ theorem Theory.mk_defSet_eq (hL : L.card ≤ ℵ₀) (hVP : ¬ T.HasVaughtianPai
 /-! ### The Baldwin–Lachlan theorem -/
 
 /-- **The Baldwin–Lachlan theorem**, converse direction (Ramsey, Theorem 7.2; Marker, §6.1): a
-complete theory in a countable language with only infinite models that is
-`ω`-stable and has no Vaughtian pairs is `μ`-categorical for every uncountable `μ`. -/
+complete theory in a countable language with only infinite models that is $\omega$-stable and has
+no Vaughtian pairs is $\mu$-categorical for every uncountable $\mu$. -/
 theorem Theory.categorical_of_omegaStable_of_not_hasVaughtianPair (hL : L.card ≤ ℵ₀)
     (T : L.Theory) (hT : T.IsComplete) (hInf : ∀ M : Theory.ModelType.{0, 0, 0} T, Infinite M)
     (hω : T.OmegaStable) (hVP : ¬ T.HasVaughtianPair) {μ : Cardinal.{0}} (hμ : ℵ₀ < μ) :
