@@ -20,9 +20,11 @@ import Mathlib.Tactic
 /-!
 # Random-check linear codes for the binary symmetric channel
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.4, p. 129.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.4, p. 129, asks for linear codes achieving BSC
+capacity. Here rates strictly below capacity are achieved by a random-check existence proof
+with explicit finite error bounds; no efficient decoder is claimed.
 -/
 
 public section
@@ -40,9 +42,11 @@ finite set $T$ of allowed error words and received word $y$, retain those $e\in 
 $He=Hy$. Return $y-e$ if exactly one candidate remains, and report failure otherwise. The sum
 used in the successful branch simply extracts the sole element; no tie is broken arbitrarily.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.4, p. 129 (syndrome implementation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.4, p. 129, asks for linear-code achievability
+without prescribing a decoder. The unique-candidate syndrome search with failure on a tie is
+defined here. -/
 def decode (H : Matrix (Fin h) (Fin n) (ZMod 2)) (T : Finset (Fin n → ZMod 2))
     (y : Fin n → ZMod 2) : Option (Fin n → ZMod 2) :=
   let S := T.filter fun e ↦ syndrome H e = syndrome H y
@@ -56,9 +60,11 @@ private theorem translate (H : Mat h n) (T : Finset (W n)) {c : W n} (hc : c ∈
 length-$n$ binary errors. For a uniformly sampled $h\times n$ binary matrix, the fraction of
 matrices giving the same syndrome to $e,f$ is $2^{-h}$; no full-rank condition is imposed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.4, p. 129 (collision calculation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.4, p. 129, asks for capacity achievability. The
+exact pair-collision fraction $2^{-h}$ for uniform binary check matrices is an auxiliary
+calculation here. -/
 theorem collision_fraction (h : ℕ) {e f : Fin n → ZMod 2} (hne : e ≠ f) :
     ((univ.filter (fun H : Matrix (Fin h) (Fin n) (ZMod 2) ↦ syndrome H e = syndrome H f)).card :
       ℝ) / Fintype.card (Matrix (Fin h) (Fin n) (ZMod 2)) = 1 / (2 : ℝ) ^ h := by
@@ -126,9 +132,11 @@ single matrix with kernel dimension at least $\max\{n-h,0\}$ whose decoder has m
 at most $\nu(T^c)+\max\{|T|-1,0\}/2^h$. Returning `none` counts as an error. The same independent
 noise law is used for every codeword; within a noise word no independence is required.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.4, p. 129 (finite random-check bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.4, p. 129, asks about the BSC. The finite bound
+for arbitrary additive noise, using one matrix for every transmitted kernel word and allowing
+dependencies within the noise, is proved here. -/
 theorem exists_check (ν : Measure (Fin n → ZMod 2)) [IsProbabilityMeasure ν]
     (T : Finset (Fin n → ZMod 2)) (h : ℕ) : ∃ H : Matrix (Fin h) (Fin n) (ZMod 2),
     n - h ≤ finrank (ZMod 2) (ofParityCheck H) ∧ ∀ c ∈ ofParityCheck H,
@@ -202,9 +210,11 @@ some binary check matrix has kernel dimension at least $\max\{n-h,0\}$. Its deco
 the ball of radius $\lfloor rn\rfloor$ for a unique error with the received syndrome. For
 every transmitted kernel word the failure probability is at most $\exp(-2n(r-p)^2)+\exp(-gn)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.4, p. 129 (finite BSC achievability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.4, p. 129, asks for linear-code capacity
+achievability. The ball-radius decoder and its explicit finite sum of two exponential error
+terms are proved here. -/
 theorem exists_bsc_check (n h : ℕ) (hn : 0 < n) (p : unitInterval) {r g : ℝ}
     (hpr : (p : ℝ) < r) (hr : r ≤ 1 / 2) (hs : n * (binEntropy r + g) ≤ h * log 2) :
     let T := Hamming.ball (0 : Fin n → ZMod 2) ⌊r * n⌋₊
@@ -236,9 +246,12 @@ $N$ work for every length $n\ge N$: a check matrix has kernel dimension at least
 the syndrome decoder using the ball of radius $\lfloor rn\rfloor$ has error at most
 $2\exp(-an)$ for every word of that kernel. No message expurgation or efficient search is assumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.4, p. 129 (linear-code BSC achievability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.4, p. 129, asks for existence of
+capacity-achieving linear codes. Here every strictly subcapacity rate is obtained at all
+sufficiently large lengths with a uniform messagewise exponential error bound; no efficient
+search is established. -/
 theorem linear_bsc_capacity (p : unitInterval) (hp : (p : ℝ) < 1 / 2) {R : ℝ} (hR₀ : 0 ≤ R)
     (hR : R < 1 - binEntropy p / log 2) :
     ∃ r ∈ Set.Ioo (p : ℝ) (1 / 2), ∃ a : ℝ, 0 < a ∧ ∃ N : ℕ, ∀ n ≥ N, ∃ h : ℕ,
