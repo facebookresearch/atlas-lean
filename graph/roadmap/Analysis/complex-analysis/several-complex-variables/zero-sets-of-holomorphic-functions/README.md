@@ -12,3 +12,7 @@
 - [Zeros are not isolated in dimension `≥ 2`](frequently-eq-zero-nhds-ne.md)
 - [Fibres of entire functions are unbounded in dimension `≥ 2`](exists-eq-and-lt-norm.md)
 - [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md)
+
+## Local holomorphic graphs
+
+- [A holomorphic zero set as a graph in prescribed coordinates](a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md)
