@@ -12,7 +12,7 @@ There are only finitely many configuration words of any bounded length. Thus the
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md) (the fixed-machine, variable-input form; for empty-tape halting, incorporate the input into the machine's initialization)
+- [Empty-tape halting for machines that write a nonblank at every step is undecidable](empty-tape-halting-with-nonblank-writes.md)
 
 ## Sources
 
