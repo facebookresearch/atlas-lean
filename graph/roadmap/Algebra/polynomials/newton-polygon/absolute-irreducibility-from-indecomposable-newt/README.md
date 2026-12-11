@@ -1,0 +1,30 @@
+# Absolute irreducibility from indecomposable Newton polygons
+
+The Newton polygon of a product is the sum of the factors’ Newton polygons. If the polygon has no proper lattice decomposition, every factorization has a monomial factor. Ruling out nonconstant monomial factors gives a certificate over the algebraic closure. The edge tests below apply to lattice shapes, not to the existence of polynomial factors for a decomposable shape.
+
+## The polynomial criterion
+
+- [Integral Minkowski decompositions](integral-decomposition.md)
+- [An indecomposable Newton polygon certifies absolute irreducibility](irreducibility-certificate.md)
+
+## Testing a lattice shape
+
+- [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
+- [How edges are inherited in a polygonal Minkowski sum](adding-exposed-edges.md)
+- [Integral summands from closed selections of edge vectors](closed-edge-selections.md)
+- [Gcd tests for lattice segments and triangles](segments-and-triangles.md)
+
+## Related results
+
+- [Newton support](../newton-support.md)
+- [Membership in the Newton support](../mem-newton-support.md)
+- [Newton polygon](../newton-polygon.md)
+- [The Newton support lies in the Newton polygon](../newton-support-subset-newton-polygon.md)
+- [Newton support of a product](../newton-support-mul-subset.md)
+- [Vertices of a Minkowski sum of Newton polygons are exponents of the product](../add-mem-support-of-extreme.md)
+- [Ostrowski's theorem in the plane](../newton-polygon-mul.md)
+- [Irreducibility over the algebraic closure persists under generic specialization](../../multivariate-polynomials-and-their-coefficients/exists-ne-zero-and-forall-irreducible-ma.md), for specialization of a polynomial already known to be absolutely irreducible.
+
+## Sources
+
+- S. Gao and A. G. B. Lauder, [*Decomposition of Polytopes and Polynomials*](https://arxiv.org/pdf/math/0012099v1), arXiv:math/0012099v1 (12 December 2000), §2.1, pp. 4–5, for Gao’s criterion recalled in Corollary 2; §2.3, p. 7, for the edge comparisons; §3, p. 8, for Gao’s gcd construction recalled in Theorem 7; §4.1, pp. 12–13, for Gao and Lauder’s Lemma 13. Published in *Discrete & Computational Geometry* 26 (2001), 89–104.

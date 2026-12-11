@@ -16,3 +16,4 @@
 - [Newton support of a product](newton-support-mul-subset.md)
 - [Vertices of a Minkowski sum of Newton polygons are exponents of the product](add-mem-support-of-extreme.md)
 - [Ostrowski's theorem in the plane](newton-polygon-mul.md)
+- [Absolute irreducibility from indecomposable Newton polygons](absolute-irreducibility-from-indecomposable-newt/README.md)
