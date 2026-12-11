@@ -65,7 +65,7 @@ standard convergent coordinates of $[a_0;a_1,\ldots,a_{n+1}]$, with positive rea
 Then $[a_{n+1};\ldots,a_0]=p_{n+1}/p_n$ and $[a_{n+1};\ldots,a_1]=q_{n+1}/q_n$.
 Only the indicated finite prefix matters; `b i` is $a_{i+1}$ and `g.h` is $a_0$.
 
-Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=128),
+Source: posed as an exercise in W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=128),
 January 23, 2017, Exercise 5.1, p. 121, using the coordinates of Definition 5.2.4, p. 97. -/
 public theorem convergent_mirror_formulas (g : GenContFract ℝ) (b : ℕ → ℝ) (hg : 0 < g.h)
     (n : ℕ) (h : ∀ i ≤ n, g.s.get? i = some ⟨1, b i⟩ ∧ 0 < b i) :
