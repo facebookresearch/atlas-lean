@@ -13,14 +13,13 @@ public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.GroupTheory.Index
 import Mathlib.NumberTheory.ArithmeticFunction.Carmichael
 import Mathlib.Data.Nat.Squarefree
-import Mathlib.Tactic.Linarith
 
 /-!
 # The Euler–Jacobi subgroup in the Solovay–Strassen test
 
 If all units passed, squaring their tests would make the exponent of the unit group divide
 $n-1$. This excludes repeated prime factors. At a squarefree composite, choose a nonsquare at
-one prime factor and one at the complementary factor. Its Jacobi sign is negative, but the
+one prime factor and $1$ at the complementary factor. Its Jacobi sign is negative, but the
 half-power is one at the complement, a contradiction.
 
 ## References
@@ -44,19 +43,16 @@ private noncomputable def jacMap (n : ℕ) [NeZero n] : (ZMod n)ˣ →* ZMod n w
       jac_congr (by simp)
     simp only [Units.val_mul, H, jacobiSym.mul_left, Int.cast_mul]
 
-/-- **Euler–Jacobi passing units.** For odd $n>1$, the units satisfying
-$u^{(n-1)/2}=(u\mid n)\pmod n$ form a subgroup of the units modulo $n$.
+/-- **Euler–Jacobi passing units.** For odd $n>1$, the units $u$ modulo $n$ satisfying
+$u^{(n-1)/2}=(u\mid n)\pmod n$, where $(u\mid n)$ is the Jacobi symbol of any integer
+representing $u$, form a subgroup of the units modulo $n$.
 
 Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
 §12.3, Exercise 12.6(a), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>. -/
 public noncomputable def eulerJacobiSubgroup (n : ℕ) [NeZero n] : Subgroup (ZMod n)ˣ :=
   ((powMonoidHom ((n - 1) / 2)).comp (Units.coeHom (ZMod n))).eqLocus (jacMap n)
 
-/-- **Euler–Jacobi membership test.** A unit lies in the passing subgroup precisely when its
-half-power agrees with the Jacobi symbol of its representative.
-
-Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
-§12.3, Exercise 12.6(a), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>. -/
+-- Membership in `eulerJacobiSubgroup n` unfolds to its defining condition.
 public theorem mem_eulerJacobiSubgroup {n : ℕ} [NeZero n] (u : (ZMod n)ˣ) :
     u ∈ eulerJacobiSubgroup n ↔
       (u : ZMod n) ^ ((n - 1) / 2) = (jacobiSym u.val.val n : ℤ) := Iff.rfl
@@ -138,7 +134,7 @@ private lemma not_all {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n) (hcomp : ¬
 
 /-- **Solovay–Strassen criterion and error bound.** All units pass the Euler–Jacobi test for an
 odd prime. At an odd composite the passing subgroup is proper and contains at most half of the
-units, so at least half the units witness compositeness.
+units.
 
 Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
 §12.3, Exercise 12.6(a)–(d), p. 349, <https://shoup.net/ntb/ntb-v2.pdf>. The explicit
