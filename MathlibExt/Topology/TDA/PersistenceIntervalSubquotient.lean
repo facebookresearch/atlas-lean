@@ -23,9 +23,9 @@ on incoming images at the source fibre is needed for the transport results.
 
 ## References
 
-* W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-  Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's version, arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §3, Lemma 3.1, p. 3.
+* J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+  [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §4, equation (8) and Lemma 4.1,
+  pp. 11–12 (rectangle subspaces of a pointwise finite-dimensional bimodule satisfying (2)).
 -/
 
 public section
@@ -47,9 +47,10 @@ let $I=\ell^+\cap u^-$ be the interval specified by two cuts $\ell,u$. At $t\in 
 subspace $V^+_{It}$ is $\operatorname{Im}^+_{\ell t}\cap\operatorname{Ker}^+_{ut}$, the
 intersection of the upper image for the left cut and the upper kernel for the right cut.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, p. 3 (definition).
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, equation (8), p. 11](https://arxiv.org/pdf/1605.09726v4#page=11),
+for the upper space of a rectangle. The one-parameter definition uses the left image cut
+and right kernel cut of an interval. -/
 @[expose] def plus (t : {r : T // r ∉ l ∧ r ∈ u}) : Submodule k (V.obj t.val) :=
   imagePlus V l ⟨t.val, t.2.1⟩ ⊓ kernelPlus V u ⟨t.val, t.2.2⟩
 
@@ -62,9 +63,10 @@ V^-_{It}=(\operatorname{Im}^-_{\ell t}\cap\operatorname{Ker}^+_{ut})
        +(\operatorname{Im}^+_{\ell t}\cap\operatorname{Ker}^-_{ut}).
 $$
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, p. 3 (definition).
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, equation (8), p. 11](https://arxiv.org/pdf/1605.09726v4#page=11),
+for the lower space of a rectangle. The one-parameter definition uses two cuts of a
+linearly ordered set. -/
 @[expose] def minus (t : {r : T // r ∉ l ∧ r ∈ u}) : Submodule k (V.obj t.val) :=
   (imageMinus V l ⟨t.val, t.2.1⟩ ⊓ kernelPlus V u ⟨t.val, t.2.2⟩) ⊔
     (imagePlus V l ⟨t.val, t.2.1⟩ ⊓ kernelMinus V u ⟨t.val, t.2.2⟩)
@@ -74,8 +76,10 @@ set, and let $I=\ell^+\cap u^-$ be the interval specified by two cuts $\ell,u$. 
 I$, the lower interval subspace $V^-_{It}$ is contained in the upper interval subspace
 $V^+_{It}$ in the fibre $V_t$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, p. 3. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, equation (8), p. 11](https://arxiv.org/pdf/1605.09726v4#page=11),
+and the inclusion following it, for the lower and upper rectangle spaces. The interval
+version for two cuts in an arbitrary linear order is derived here. -/
 theorem minus_le_plus (t : {r : T // r ∉ l ∧ r ∈ u}) : minus V l u t ≤ plus V l u t :=
   sup_le (inf_le_inf_right _ (imageMinus_le_imagePlus ..))
     (inf_le_inf_left _ (kernelMinus_le_kernelPlus ..))
@@ -94,11 +98,12 @@ indices $s\le t$ in $I$, suppose there is no infinite strictly descending chain 
 $V_s$ of structure maps from indices at most $s$. The structure map $\rho_{ts}:V_s\to V_t$ sends
 $V^+_{Is}$ onto $V^+_{It}$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
-3, under the paper’s standing countable-density and image and kernel chain conditions. The
-version using only the incoming-image condition at the source index is proved here.
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, Lemma 4.1, pp. 11–12](https://arxiv.org/pdf/1605.09726v4#page=11),
+for transport of the upper rectangle spaces
+for pointwise finite-dimensional bimodules satisfying the image and kernel identities (2).
+Transport on an arbitrary linear order with only the source image-chain hypothesis is
+derived here. -/
 theorem map_plus
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
     (plus V l u s).map (V.map (homOfLE hst)).hom = plus V l u t :=
@@ -112,11 +117,12 @@ indices $s\le t$ in $I$, suppose there is no infinite strictly descending chain 
 $V_s$ of structure maps from indices at most $s$. The structure map $\rho_{ts}:V_s\to V_t$ sends
 $V^-_{Is}$ onto $V^-_{It}$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
-3, under the paper’s standing countable-density and image and kernel chain conditions. The
-version using only the incoming-image condition at the source index is proved here.
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, Lemma 4.1, pp. 11–12](https://arxiv.org/pdf/1605.09726v4#page=11),
+for transport of the lower rectangle spaces
+for pointwise finite-dimensional bimodules satisfying the image and kernel identities (2).
+Transport on an arbitrary linear order with only the source image-chain hypothesis is
+derived here. -/
 theorem map_minus
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
     (minus V l u s).map (V.map (homOfLE hst)).hom = minus V l u t := by
@@ -133,9 +139,10 @@ $I=\ell^+\cap u^-$ be the interval specified by two cuts $\ell,u$. At an index $
 interval subquotient is $V^+_{It}/V^-_{It}$, the quotient of the upper interval subspace by the
 lower interval subspace. Both subspaces are taken in the same fibre $V_t$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, p. 3, Lemma 3.1.
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, Lemma 4.1, p. 11](https://arxiv.org/pdf/1605.09726v4#page=11),
+for the quotient of the two rectangle spaces at a point. Here the construction uses the
+two cut subspaces of a one-parameter interval. -/
 abbrev Graded (t : {r : T // r ∉ l ∧ r ∈ u}) :=
   (plus V l u t) ⧸ (minus V l u t).comap (plus V l u t).subtype
 
@@ -189,11 +196,11 @@ indices $s\le t$ in $I$, suppose there is no infinite strictly descending chain 
 $V_s$ of structure maps from indices at most $s$. The structure map induces a linear isomorphism
 $V^+_{Is}/V^-_{Is}\cong V^+_{It}/V^-_{It}$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
-3, under the paper’s standing countable-density and image and kernel chain conditions. The
-version using only the incoming-image condition at the source index is proved here.
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, Lemma 4.1, pp. 11–12](https://arxiv.org/pdf/1605.09726v4#page=11),
+for the isomorphism of rectangle subquotients
+for pointwise finite-dimensional bimodules satisfying the image and kernel identities (2).
+The interval isomorphism using only the source image-chain hypothesis is derived here. -/
 def gradedEquiv
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
     Graded V l u s ≃ₗ[k] Graded V l u t :=
@@ -207,11 +214,12 @@ $V_s$ of structure maps from indices at most $s$. If $a\in V^+_{Is}$ and $b\in V
 $\rho_{ts}(a)=b$, then the isomorphism of interval subquotients sends the class of $a$ to the
 class of $b$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
-3, under the paper’s standing countable-density and image and kernel chain conditions. The
-version using only the incoming-image condition at the source index is proved here.
--/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§4, Lemma 4.1, pp. 11–12](https://arxiv.org/pdf/1605.09726v4#page=11),
+for the induced map of quotients in the rectangle setting
+for pointwise finite-dimensional bimodules satisfying the image and kernel identities (2).
+The representative formula under the one-parameter source image-chain hypothesis is
+derived here. -/
 theorem gradedEquiv_mk
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF)
     (a : plus V l u s) (b : plus V l u t) (h : (V.map (homOfLE hst)).hom a = (b : V.obj t.val)) :

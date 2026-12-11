@@ -34,10 +34,10 @@ then assemble to the categorical coproduct, indexed by intervals and their basis
 
 ## References
 
-* W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-  Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's version, arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), Theorem 1.1, p. 1;
-  §§2–7, pp. 2–7 (proof via the chain-condition version, Theorem 1.2).
+* M. B. Botnan and W. Crawley-Boevey, *Decomposition of persistence modules*,
+  [arXiv:1811.08946v3](https://arxiv.org/pdf/1811.08946v3), Theorem 1.2, p. 2, for totally
+  ordered index sets, and §2.1, p. 4, for interval modules. The theorem below is the real-line
+  case. The cut-and-limit proof used here is not attributed to that paper.
 -/
 
 public section
@@ -72,7 +72,7 @@ private lemma ker_le {s r t : ℝ} (h : s ≤ r) (h' : r ≤ t) :
   rw [← tr_comp V h h']
   exact LinearMap.ker_le_ker_comp ..
 
-/-! ### The image and kernel cuts cover the fibre (Lemma 7.1) -/
+/-! ### The image and kernel cuts cover the fibre -/
 
 private abbrev imS (t : ℝ) (c : {c : LowerSet ℝ // t ∉ c}) : Submodule.Section k (V.obj t) :=
   ⟨(imageMinus V c.val ⟨t, c.2⟩, imagePlus V c.val ⟨t, c.2⟩), imageMinus_le_imagePlus ..⟩
@@ -159,7 +159,7 @@ private lemma ker_strong (t : ℝ) : StronglyCovers (kerS V t) := by
     apply hZY
     simpa [kerS, ct, kernelPlus] using hh
 
-/-! ### Splitting an interval subquotient (Lemmas 5.1 and 5.2) -/
+/-! ### Splitting an interval subquotient -/
 
 section Pieces
 
@@ -249,7 +249,7 @@ private lemma piece_complement (t : {r : ℝ // r ∉ l ∧ r ∈ u}) :
 
 end Pieces
 
-/-! ### The direct sum in each fibre (proof of Theorem 1.2) -/
+/-! ### The direct sum in each fibre -/
 
 -- Pass from the complement in the interval subquotient to the refined section.
 private lemma refine_complement {M : Type*} [AddCommGroup M] [Module k M]
@@ -420,10 +420,10 @@ it may be open, closed, half-open or unbounded. The module $k_I$ has fibre $k$ o
 off $I$, with identity maps within $I$ and zero maps otherwise. The index family permits repeated
 intervals and is not required to be finite or countable.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3#page=1), J. Algebra Appl. 14 (2015), Theorem 1.1,
-p. 1, for totally ordered index sets with a countable dense subset in the order topology;
-here the index set is $\mathbb R$. -/
+Source: M. B. Botnan and W. Crawley-Boevey, *Decomposition of persistence modules*,
+[Theorem 1.2, p. 2; §2.1, p. 4](https://arxiv.org/pdf/1811.08946v3#page=2),
+for decomposition over a totally ordered set and the definition of an interval module.
+Here the index set is the real line. -/
 theorem exists_iso_sigma_intervalModule (k : Type u) [Field k] (V : ℝ ⥤ ModuleCat.{u} k)
     (hV : ∀ t, FiniteDimensional k (V.obj t)) :
     ∃ (ι : Type u) (I : ι → Set ℝ) (hI : ∀ i, (I i).Nonempty ∧ (I i).OrdConnected),

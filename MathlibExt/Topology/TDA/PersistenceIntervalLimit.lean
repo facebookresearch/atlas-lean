@@ -28,10 +28,11 @@ spaces.
 
 ## References
 
-* W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-  Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §§3–4,
-  Lemmas 3.2 and 4.1, p. 4. Page numbers refer to that copy.
+* J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+  [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §5, pp. 13–14, including Lemmas 5.1
+  and 5.2, for limits and evaluation on a block of a pointwise finite-dimensional bimodule.
+* F. Chazal, W. Crawley-Boevey and V. de Silva, *The observable structure of persistence
+  modules*, [arXiv:1405.5644v1](https://arxiv.org/pdf/1405.5644v1), §3, pp. 8–9 (left separability).
 -/
 
 public section
@@ -75,8 +76,10 @@ $V_I^+$ consists of families $(a_s)_{s\in I}$ with $a_s\in V^+_{Is}$ and
 $\rho_{ts}(a_s)=a_t$ whenever $s\le t$ in $I$, where $\rho_{ts}$ is the structure map.
 It is a vector subspace of the space of compatible families of vectors in the fibres.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §4, p. 4. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§5, p. 13, before Lemma 5.1](https://arxiv.org/pdf/1605.09726v4#page=13),
+for the inverse limit of the upper subspaces over a block. Here the indexing set is an
+interval in an arbitrary linear order. -/
 @[expose] def upperLimit : Submodule k (∀ t : {r : T // r ∉ l ∧ r ∈ u}, V.obj t.val) :=
   ModuleCat.sectionsSubmodule ((Subtype.mono_coe (p := fun r ↦ r ∉ l ∧ r ∈ u)).functor ⋙ V) ⊓
     ⨅ t, (plus V l u t).comap (LinearMap.proj t)
@@ -86,8 +89,10 @@ ordered set and $I=\ell^+\cap u^-$ the part between two cuts. Inside the upper i
 $V_I^+$, the subspace $V_I^-$ consists of the compatible families whose entry at every $s\in I$
 lies in the lower interval subspace $V^-_{Is}$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §4, p. 4. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§5, pp. 13–14, before Lemmas 5.1 and 5.2](https://arxiv.org/pdf/1605.09726v4#page=13),
+for the lower inverse limit over a block and its description inside the upper inverse limit.
+Here the compatible families are indexed by a one-parameter interval. -/
 @[expose] def lowerLimit : Submodule k (upperLimit V l u) :=
   ⨅ t, (minus V l u t).comap ((LinearMap.proj t).comp (upperLimit V l u).subtype)
 
@@ -95,8 +100,10 @@ modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §4, p
 ordered set, take $I=\ell^+\cap u^-$ between two cuts and $t\in I$. The linear projection
 $\pi_t:V_I^+\to V^+_{It}$ sends the compatible family $(a_s)_{s\in I}$ to $a_t$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §4, p. 4. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§5, p. 14, before Lemma 5.2](https://arxiv.org/pdf/1605.09726v4#page=14),
+for the component projection from the upper limit over a block. Here it is evaluated
+on compatible families over an interval. -/
 @[expose] def upperEval (t : {r : T // r ∉ l ∧ r ∈ u}) :
     upperLimit V l u →ₗ[k] plus V l u t :=
   ((LinearMap.proj t).comp (upperLimit V l u).subtype).codRestrict _ fun a ↦
@@ -172,9 +179,12 @@ variable [TopologicalSpace T] [OrderTopology T] [SeparableSpace T]
 dense subset in its order topology. For cuts $\ell,u$, the set $I=\ell^+\cap u^-$ contains a
 countable subset $A$ such that every $t\in I$ is at least one element of $A$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), Lemma 3.2, p. 4, for
-nonempty intervals; the condition is vacuous for the empty set. -/
+Source: F. Chazal, W. Crawley-Boevey and V. de Silva, *The observable structure of
+persistence modules*,
+[§3, p. 8 and discussion after Theorem 3.2, p. 9](https://arxiv.org/pdf/1405.5644v1#page=8),
+for left separability of intervals, the real-line case, and its relationship to a
+countable order-topology dense set. The explicit subset for an interval specified by
+two cuts, including the empty case, is derived here. -/
 theorem exists_countable_coinitial :
     ∃ A : Set {r : T // r ∉ l ∧ r ∈ u}, A.Countable ∧ ∀ t, ∃ s ∈ A, s ≤ t := by
   by_cases hm : ∃ x : {r : T // r ∉ l ∧ r ∈ u}, IsBot x
@@ -205,9 +215,11 @@ infinite strictly descending chain. For each $t\in I$, evaluation induces a line
 $V_I^+/V_I^-\cong V_{It}^+/V_{It}^-$ from the quotient of the two inverse limits to the
 interval subquotient at $t$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), Lemma 4.1, p. 4, under
-the paper’s standing descending chain conditions on images and kernels. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§5, Lemma 5.2, p. 14](https://arxiv.org/pdf/1605.09726v4#page=14),
+for the evaluation isomorphism on a block of a pointwise finite-dimensional bimodule
+satisfying the image and kernel identities (2). The interval result for an arbitrary
+separable linear order with the stated incoming-image chain conditions is derived here. -/
 def limitGradedEquiv (hw : ∀ t : {r : T // r ∉ l ∧ r ∈ u},
     (range fun r : Iic t.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF)
     (t : {r : T // r ∉ l ∧ r ∈ u}) :
@@ -225,9 +237,11 @@ $I$ have no infinite strictly descending chain. If $a$ is a compatible family in
 inverse limit and $t\in I$, evaluation sends its class modulo $V_I^-$ to the class of $a_t$
 modulo $V^-_{It}$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §4, Lemma 4.1, p. 4
-(the map induced by evaluation, under the paper’s standing chain conditions). -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§5, Lemma 5.2, p. 14](https://arxiv.org/pdf/1605.09726v4#page=14),
+for the map induced by the limit projection on a block under pointwise finite
+dimensionality and the image and kernel identities (2). The representative formula
+under the stated one-parameter hypotheses is derived here. -/
 theorem limitGradedEquiv_mk (t : {r : T // r ∉ l ∧ r ∈ u}) (a : upperLimit V l u) :
     limitGradedEquiv V l u hw t (Submodule.Quotient.mk a) =
       Submodule.Quotient.mk (upperEval V l u t a) := by

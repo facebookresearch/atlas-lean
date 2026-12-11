@@ -15,17 +15,17 @@ import Mathlib.Order.Preorder.Finite
 /-!
 # Disjoint covering families of sections of a vector space
 
-A section is a pair of nested subspaces. This file gives Crawley-Boevey's two criteria used in
-constructing a direct-sum decomposition of a persistence module: the complements of a disjoint
+A section is a pair of nested subspaces. Two linear-algebra criteria enter a persistence-module
+decomposition: the complements of a disjoint
 covering family give an internal direct sum, and refining such a family with a disjoint strongly
 covering family produces another disjoint covering family. Both results concern a single vector
 space and require neither a persistence module nor a finite-dimensionality hypothesis.
 
 ## References
 
-* W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-  Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's version, arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §6, pp. 5–6.
+* J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+  [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §§6–7, pp. 16–17 and 21–22.
+  Definitions preceding Lemmas 6.1 and 7.1; Lemmas 6.1, 6.3, 7.1 and 7.2.
 -/
 
 @[expose] public section
@@ -39,8 +39,9 @@ variable {k M ι κ : Type*} [Field k] [AddCommGroup M] [Module k M]
 /-- **Section of a vector space.** A section of a vector space $M$ over a field $k$ is a pair
 of subspaces $F^-\subseteq F^+\subseteq M$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, p. 5. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4, p. 16](https://arxiv.org/pdf/1605.09726v4#page=16),
+§6, definition before Lemma 6.1. -/
 abbrev Section (k M : Type*) [Field k] [AddCommGroup M] [Module k M] :=
   NonemptyInterval (Submodule k M)
 
@@ -52,8 +53,9 @@ variable (F : ι → Section k M) (G : κ → Section k M)
 called disjoint if, whenever $i\ne j$, one upper subspace lies in the other lower subspace:
 either $F_i^+\subseteq F_j^-$ or $F_j^+\subseteq F_i^-$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, p. 5. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4, p. 16](https://arxiv.org/pdf/1605.09726v4#page=16),
+§6, definition before Lemma 6.1. -/
 def Separated : Prop :=
   Pairwise fun i j ↦ (F i).snd ≤ (F j).fst ∨ (F j).snd ≤ (F i).fst
 
@@ -61,8 +63,9 @@ def Separated : Prop :=
 if for each proper subspace $X$ of $M$ there is an index $i$ such that
 $X+F_i^-\ne X+F_i^+$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, p. 5. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4, p. 21](https://arxiv.org/pdf/1605.09726v4#page=21),
+§7, definition before Lemma 7.1. -/
 def Covers : Prop :=
   ∀ X : Submodule k M, X ≠ ⊤ → ∃ i, X ⊔ (F i).fst ≠ X ⊔ (F i).snd
 
@@ -70,8 +73,9 @@ def Covers : Prop :=
 vector space $M$ if, for any subspaces $Y,Z$ of $M$ with $Z\not\subseteq Y$, some index $i$
 satisfies $Y+(F_i^-\cap Z)\ne Y+(F_i^+\cap Z)$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, p. 5. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4, p. 21](https://arxiv.org/pdf/1605.09726v4#page=21),
+§7, definition before Lemma 7.1. -/
 def StronglyCovers : Prop := ∀ Y Z : Submodule k M, ¬ Z ≤ Y →
   ∃ i, Y ⊔ ((F i).fst ⊓ Z) ≠ Y ⊔ ((F i).snd ⊓ Z)
 
@@ -108,8 +112,9 @@ of sections covering a vector space $M$. For each $i$, let $W_i$ be a subspace w
 $W_i\cap F_i^-=0$ and $W_i+F_i^-=F_i^+$. Then $M$ is the internal direct sum of the $W_i$:
 the map adding the entries of a finitely supported family $w_i\in W_i$ is bijective.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, Lemma 6.1, p. 5. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), Lemma 6.1, p. 17
+(directness), and Lemma 7.1, p. 21 (spanning). The internal direct-sum statement combines them. -/
 theorem isInternal_of_separated_covers [DecidableEq ι] (hsep : Separated F) (hc : Covers F)
     (W : ι → Submodule k M) (hd : ∀ i, Disjoint (W i) (F i).fst)
     (hs : ∀ i, W i ⊔ (F i).fst = (F i).snd) : DirectSum.IsInternal W := by
@@ -124,8 +129,9 @@ theorem isInternal_of_separated_covers [DecidableEq ι] (hsep : Separated F) (hc
 $G^-\subseteq G^+$ of the same vector space, the section obtained by refining $F$ by $G$ has
 lower subspace $F^-+(G^-\cap F^+)$ and upper subspace $F^-+(G^+\cap F^+)$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, Lemma 6.2, p. 6. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4, p. 22](https://arxiv.org/pdf/1605.09726v4#page=22),
+§7, displayed family in Lemma 7.2. -/
 def refineBy (f g : Section k M) : Section k M where
   fst := f.fst ⊔ (g.fst ⊓ f.snd)
   snd := f.fst ⊔ (g.snd ⊓ f.snd)
@@ -137,8 +143,10 @@ covering $M$. Then the sections indexed by all pairs $(i,j)$ with lower subspace
 $F_i^-+(G_j^-\cap F_i^+)$ and upper subspace $F_i^-+(G_j^+\cap F_i^+)$ are disjoint
 and cover $M$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §6, Lemma 6.2, p. 6. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), Lemma 6.3, p. 17,
+for the disjointness conclusion, and Lemma 7.2, p. 22, for covering. Both families here are
+assumed disjoint; no disjointness conclusion for an arbitrary second family is used. -/
 theorem separated_covers_refinement (hF : Separated F) (hcF : Covers F)
     (hG : Separated G) (hcG : StronglyCovers G) :
     let H := fun (ij : ι × κ) ↦ refineBy (F ij.1) (G ij.2)

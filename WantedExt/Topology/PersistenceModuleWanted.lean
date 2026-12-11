@@ -26,7 +26,7 @@ The central theorems of the algebraic theory of persistence, stated with the def
 from `MathlibExt.Topology.TDA.PersistenceRealDecomposition`; the remaining statements are wanted.
 
 * Interval decomposition of pointwise finite-dimensional modules over `ℝ`
-  (Crawley-Boevey 2015, Thm. 1.1) and of tame modules over `ℕ` into finitely many bars
+  (Botnan–Crawley-Boevey, Thm. 1.2) and of tame modules over `ℕ` into finitely many bars
   (Carlsson, *Topology and data*, Prop. 2.12; Zomorodian–Carlsson 2005).
 * Algebraic stability (`d_b ≤ d_i`, Chazal–de Silva–Glisse–Oudot, Thm. 4.11).
 -/
