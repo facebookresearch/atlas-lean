@@ -1,0 +1,25 @@
+# Iteration with a convergent parameter sequence
+
+Suppose the family $K_\lambda$ has a uniform one-step contraction bound $\theta$ and depends continuously on the parameter at each fixed state. If $\lambda_n\to\lambda$ in $\Lambda$, then from every $x_0\in C$ the iteration
+
+$$x_{n+1}=K_{\lambda_n}(x_n)$$
+
+converges to the fixed point $x(\lambda)$ of the limiting map. No summability or rate of convergence of $\lambda_n-\lambda$ is required. In the proof, with $d_n=\|x_n-x(\lambda)\|$ and $e_n=\|x(\lambda_n)-x(\lambda)\|$, the error bound is $d_{n+1}\le\theta d_n+(1+\theta)e_n$.
+
+## Depends on
+
+- [One-step and mixed composition bounds](one-step-and-mixed-composition-bounds.md)
+- [The fixed point of a contracting map](../fixed-point.md)
+
+## Proof depends on
+
+- [Continuity from comparison at one fixed point](continuity-from-comparison-at-one-fixed-point.md)
+- [Partial sums of the discounted geometric sum converge](../../../sequences-and-series/convergence/discounted-geometric-sums/tendsto-sum-range-discounted-geometric-s.md)
+
+## Expansion
+
+Attach the convergence of the geometric error sum in the proof of Theorem 9.11, p. 269: the finitely many early errors decay, and the tail is controlled by its supremum times the geometric sum.
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, §9.4, Theorem 9.11, (9.41), p. 268, and the two error inequalities in its proof, p. 269.

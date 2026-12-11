@@ -20,3 +20,7 @@ so they form a Cauchy sequence, which converges by completeness; continuity of $
 - [Blackwell's sufficient conditions for a contraction](blackwell-sufficient-conditions.md): an operator on bounded functions that is monotone and discounts is a contracting map
 - [Contracting map](contracting-with.md): the definition
 - [The fixed point of a contracting map](fixed-point.md): the point the statements are about
+
+## Parameter dependence
+
+- [Contractions with moving parameters](contractions-with-moving-parameters/README.md)
