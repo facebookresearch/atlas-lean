@@ -41,8 +41,7 @@ On $[0,t]$ with its Borel sets and restricted Lebesgue measure $\lambda$, define
 $\nu_t(A)=\int_A e^{ix}\,d\lambda(x)$ for Borel $A$. Its density is
 $e^{ix}=\cos x+i\sin x$. The interval is empty for $t<0$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 8,
-p. 266, https://measure.axler.net/; the book uses $t>0$. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 @[expose] noncomputable def rotatingPhaseMeasure (t : ℝ) : ComplexMeasure (Icc 0 t) :=
   volume.withDensityᵥ (fun x : Icc 0 t ↦ circleMap 0 1 x.val)
 
@@ -54,9 +53,7 @@ For $t>0$ let $\nu_t$ be the complex measure with density $e^{ix}$ relative to l
 $[0,t]$. Its variation equals length on that interval, and its total variation norm
 $|\nu_t|([0,t])$ equals $t$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 8(a),
-p. 266, and 9.15, p. 263, https://measure.axler.net/; the identity on every measurable set
-is derived here using the unit modulus of the density. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem rotatingPhaseMeasure_variation {t : ℝ} (ht : 0 < t) :
     (rotatingPhaseMeasure t).variation = volume ∧
       (rotatingPhaseMeasure t).variation.real univ = t := by
@@ -79,9 +76,7 @@ private lemma phase_fiber_null (t : ℝ) (c : ℂ) :
 On $[0,t]$ let $\nu_t=e^{ix}\,d\lambda(x)$ with $\lambda$ restricted Lebesgue measure. For
 every Borel set $S$ of positive length in that interval, $|\nu_t(S)|<\lambda(S)$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 8(b),
-p. 266, https://measure.axler.net/; the strict local bound is derived here from strict
-convexity and the null level sets of the phase. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem norm_rotatingPhaseMeasure_lt_length {t : ℝ} {S : Set (Icc 0 t)}
     (hS : MeasurableSet S) (hp : volume S ≠ 0) : ‖rotatingPhaseMeasure t S‖ < volume.real S := by
   rw [rotatingPhaseMeasure, withDensityᵥ_apply (phase_integrable t) hS]
@@ -101,8 +96,7 @@ If the Borel sets $E_0,E_1,\ldots$ in the interval are pairwise disjoint, then
 $\sum_n|\nu_t(E_n)|$ converges and is strictly smaller than $t$. The sets need not cover
 the interval.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 8(b),
-p. 266, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem rotatingPhaseMeasure_tsum_lt {t : ℝ} (ht : 0 < t) (E : ℕ → Set (Icc 0 t))
     (hm : ∀ n, MeasurableSet (E n)) (hd : Pairwise (Disjoint on E)) :
     Summable (fun n ↦ ‖rotatingPhaseMeasure t (E n)‖) ∧
