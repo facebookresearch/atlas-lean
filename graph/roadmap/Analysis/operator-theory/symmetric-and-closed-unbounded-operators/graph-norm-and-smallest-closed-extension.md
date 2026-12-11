@@ -19,4 +19,4 @@ For operators $A$ and $B$, write $A\subseteq B$ when $D(A)\subseteq D(B)$ and $B
 
 ## Sources
 
-- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, second edition, Graduate Studies in Mathematics 157, American Mathematical Society (2014), §2.2, p. 72 (the graph-norm characterization of closed operators, and the closure as the smallest closed extension), in the [online edition the author posts with the AMS's permission](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf).
+- G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§2.2, paragraph defining operator extensions, p. 67](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=79), and [graph-norm criterion and minimality of the graph closure, p. 72](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=84).

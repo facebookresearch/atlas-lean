@@ -1,6 +1,6 @@
 # Symmetric and closed unbounded operators
 
-Operators defined on a subspace of a complex Hilbert space: symmetric operators and their quadratic forms, closable operators, closures and graph norms, essentially self-adjoint operators and cores, and the basic calculus of adjoints (closedness, double adjoints, inverses and boundedness), following §2.2 of Teschl's *Mathematical Methods in Quantum Mechanics*.
+Operators defined on a subspace of a complex Hilbert space: symmetric operators and their quadratic forms, closable operators, closures and graph norms, essentially self-adjoint operators and cores, and the basic calculus of adjoints (closedness, double adjoints, inverses and boundedness).
 
 - [Symmetric operator](symmetric-operator.md)
 - [Kernel of the adjoint of a densely defined operator](kernel-of-the-adjoint.md)
