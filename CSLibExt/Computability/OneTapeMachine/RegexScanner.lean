@@ -31,8 +31,8 @@ first blank past the word and accepts precisely when the whole input belongs to 
 indicated configuration has the initial tape contents, including cells outside the input.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 6.12 and §6.4.1, pp. 234–237, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This is our step-count convention for the single-tape implementation. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The read-only scan convention and the exact
+halting time it requires are defined here. -/
 def ExactScan (M : Machine) (L : Language Bool) : Prop :=
   ∀ w, (∀ t ≤ w.length, let c := run M w t
     ¬Halted c ∧ c.head = t ∧ c.tape = (initial M w).tape) ∧
@@ -47,8 +47,8 @@ stored as $i + 3$ after a bit is read. Each bit moves the head right; a blank se
 accepting or rejecting halt without moving. All transitions preserve the scanned cell.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 6.12 and §6.4.1, pp. 234–237, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-Our finite table uses blank symbol `0` and tape symbols `1,2` for the two bits. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The transition-table compiler from a
+numbered binary automaton is defined here. -/
 abbrev dfaScanner {k : ℕ} (A : DFA Bool (Fin k)) [DecidablePred (· ∈ A.accept)] : Machine :=
   let rows := Vector.ofFn fun i : Fin k =>
     (decide (i ∈ A.accept), (A.step i false).succ.succ.succ, (A.step i true).succ.succ.succ)
@@ -114,8 +114,8 @@ exactly the words accepted by $A$. The count concerns the fixed finite table, no
 construction of that table.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 6.12 and §6.4.1, pp. 234–237, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The additional transition tests the end of the word, including on empty input. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact running time and unchanged-tape
+property for the compiled scanner are proved here. -/
 theorem dfaScanner_exact : ExactScan (dfaScanner A) A.accepts := by
   intro w
   constructor
@@ -223,8 +223,11 @@ decide membership of the entire word in the language denoted by $r$. Compilation
 input word as an argument.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 6.12, pp. 234–237, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-We implement the fixed automaton using partial derivatives rather than suffix restrictions. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction to
+Theory of Computation*, 29 August 2024, Theorem 2.8.1, p. 57,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors characterize
+regular languages by regular expressions. The particular finite-state compilation and one-tape
+implementation are defined here. -/
 @[no_expose] def regexScanner (r : RegularExpression Bool) : Machine := dfaScanner (numbered r)
 
 /-- **Fixed binary regular expressions take exactly one scan.** For each regular expression over
@@ -236,8 +239,11 @@ for executing the resulting machine, not for compilation; the table size may dep
 expression.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 6.12, pp. 234–237, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The end test counts as a step even for an empty word; matching here is not substring search. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction to
+Theory of Computation*, 29 August 2024, Theorem 2.8.1, p. 57,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors characterize
+regular languages by regular expressions. The read-only one-tape execution and exact $n+1$ clock
+after compilation are proved here. -/
 theorem regexScanner_exact (r : RegularExpression Bool) :
     ExactScan (regexScanner r) r.matches' := by
   rw [← numbered_correct r]
