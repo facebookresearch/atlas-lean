@@ -76,12 +76,12 @@ law `U` on perfect matchings (`Matching`): every matching has mass
 
 Sources:
 - R. van der Hofstad, *Random Graphs and Complex Networks, Volume 1*, Cambridge University
-  Press, 2017, [§7.2](https://doi.org/10.1017/9781316779422), for the uniform pairing of
-  labelled half-edges and the multigraph it defines. Vertices of degree zero, set aside there,
-  are allowed here.
+  Press, 2017, §7.2.
 - S. Janson, *The probability that a random multigraph is simple*,
   [§§1–2, pp. 1 and 5](https://arxiv.org/pdf/math/0609802v1#page=5), for the uniform partition
-  of labelled half-edges into pairs. -/
+  of labelled half-edges into pairs and the multigraph it defines, with a loop when both
+  half-edges lie at one vertex. Vertices of degree zero, which §2 there sets aside, are allowed
+  here. -/
 @[nolint unusedArguments]
 noncomputable def undirectedConfigurationModel {n : ℕ} [NeZero n] (d : Fin n → ℕ) (m : ℕ)
     (h_sum : ∑ i, d i = 2 * m) :
