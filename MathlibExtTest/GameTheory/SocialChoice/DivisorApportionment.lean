@@ -208,7 +208,8 @@ example : sSup ((fun j => webster (![1, 0] j) / (![1, 1] : Fin 2 → ℝ) j) ''
     sInf ((fun j => webster (![1, 0] j + 1) / (![1, 1] : Fin 2 → ℝ) j) ''
       {j | 0 < (![1, 1] : Fin 2 → ℝ) j}) := by
   refine (exists_ne_mem_apportionmentSet_iff webster_isSignpostSeq (fun j => ?_) (fun h => ?_)
-    (tie_mem _ (Or.inl rfl))).1 ⟨![0, 1], tie_mem _ (Or.inr rfl), by decide⟩
+    (fun h1 => absurd h1 webster_one_ne_zero) (tie_mem _ (Or.inl rfl))).1
+    ⟨![0, 1], tie_mem _ (Or.inr rfl), by decide⟩
   · fin_cases j <;> norm_num
   · have := congrFun h 0
     norm_num at this
