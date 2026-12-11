@@ -41,8 +41,8 @@ theorem markedUpdate_apply {X U Y : Type*} [MeasurableSpace X] [MeasurableSpace 
     (hS : Measurable S) (x : X) : markedUpdate κ S hS x = (κ x).map (fun u => S (x, u)) := by
   ext B hB
   change ((Kernel.id ×ₖ κ) x).map S B = _
-  rw [Measure.map_apply hS hB, id_prod_apply' κ x (hS hB),
-    Measure.map_apply (hS.comp (measurable_const.prodMk measurable_id)) hB]
+  have hm : Measurable (fun u => S (x, u)) := hS.comp (measurable_const.prodMk measurable_id)
+  rw [Measure.map_apply hS hB, id_prod_apply' κ x (hS hB), Measure.map_apply hm hB]
   rfl
 
 /-- A jointly measurable update of a probability kernel is a probability kernel.
@@ -52,9 +52,10 @@ derived here by pushforward. -/
 instance {X U Y : Type*} [MeasurableSpace X] [MeasurableSpace U] [MeasurableSpace Y]
     (κ : Kernel X U) [IsMarkovKernel κ] (S : X × U → Y) (hS : Measurable S) :
     IsMarkovKernel (markedUpdate κ S hS) :=
-  ⟨fun x => ⟨by rw [markedUpdate_apply κ hS, Measure.map_apply
-    (hS.comp (measurable_const.prodMk measurable_id)) MeasurableSet.univ, preimage_univ,
-    measure_univ]⟩⟩
+  ⟨fun x => ⟨by
+    have hm : Measurable (fun u => S (x, u)) := hS.comp (measurable_const.prodMk measurable_id)
+    rw [markedUpdate_apply κ hS, Measure.map_apply hm MeasurableSet.univ, preimage_univ,
+      measure_univ]⟩⟩
 
 /-- For a fixed finite mark measure `μ`, a jointly measurable update continuous in its state
 coordinate for `μ`-almost every mark sends bounded continuous real observables to continuous
@@ -68,10 +69,13 @@ theorem continuous_integral_markedUpdate_const {X U Y : Type*} [TopologicalSpace
     {S : X × U → Y} (hS : Measurable S) (hc : ∀ᵐ u ∂μ, Continuous fun x => S (x, u))
     {f : Y → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
     Continuous fun x => ∫ y, f y ∂markedUpdate (Kernel.const X μ) S hS x := by
-  simp only [markedUpdate_apply, const_apply, integral_map
-    (hS.comp (measurable_const.prodMk measurable_id)).aemeasurable hf.aestronglyMeasurable]
+  have hm (x : X) : Measurable (fun u => S (x, u)) := hS.comp (measurable_const.prodMk measurable_id)
+  have hI (x : X) : (∫ y, f y ∂markedUpdate (Kernel.const X μ) S hS x) =
+      ∫ u, f (S (x, u)) ∂μ := by
+    rw [markedUpdate_apply, const_apply, integral_map (hm x).aemeasurable hf.aestronglyMeasurable]
+  simp_rw [hI]
   exact continuous_of_dominated
-    (fun x => (hf.measurable.comp (hS.comp (measurable_const.prodMk measurable_id))).aestronglyMeasurable)
+    (fun x => (hf.measurable.comp (hm x)).aestronglyMeasurable)
     (fun x => ae_of_all _ fun u => hC (S (x, u))) (integrable_const C)
     (hc.mono fun _ hu => hf.comp hu)
 

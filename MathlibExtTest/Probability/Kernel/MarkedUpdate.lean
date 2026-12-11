@@ -27,4 +27,4 @@ example (μ : Measure ℝ) [IsProbabilityMeasure μ] :
       (fun p : ℝ × ℝ => p.1 + p.2) (by fun_prop) x :=
   Kernel.continuous_integral_markedUpdate_const μ (by fun_prop)
     (ae_of_all _ fun _ => continuous_id.add continuous_const) Real.continuous_sin
-    (fun y => by simpa [Real.norm_eq_abs] using Real.abs_sin_le_one y)
+    (fun y => by rw [Real.norm_eq_abs, abs_le]; exact ⟨Real.neg_one_le_sin y, Real.sin_le_one y⟩)
