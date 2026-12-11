@@ -46,16 +46,16 @@ theorem integrableOn_smul_fd_iff (g : SL(2, ℤ)) (φ : ℍ → E) :
   exact (measurePreserving_smul g volume).integrableOn_image
     (Homeomorph.smul g (α := ℍ)).measurableEmbedding
 
--- The fundamental set of a finite-index subgroup has finite measure. Kept private: the public form
--- of this fact is `CuspForm.volume_gammaFundamentalSet_ne_top`, made public in a separate change.
-private theorem volume_gammaFundamentalSet_lt_top (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] :
+-- The fundamental set of a finite-index subgroup has finite measure.
+theorem volume_gammaFundamentalSet_lt_top (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] :
     volume (gammaFundamentalSet Γ) < ⊤ := by
   have : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
   refine (measure_iUnion_fintype_le _ _).trans_lt ?_
   simp only [measure_smul]
   exact ENNReal.sum_lt_top.mpr fun _ _ => ModularGroup.volume_fd_lt_top
 
--- The integral of `1` over the fundamental set of `Γ` is the index times the integral over `𝒟`.
+-- For `-1 ∈ Γ`, the integral of `1` over the fundamental set of `Γ` is the index times the
+-- integral over `𝒟`.
 theorem integral_one_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) :
     ∫ _ in gammaFundamentalSet Γ, (1 : ℝ) = Γ.index • ∫ _ in ModularGroup.fd, (1 : ℝ) := by
