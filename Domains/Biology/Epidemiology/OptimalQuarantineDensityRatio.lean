@@ -80,8 +80,9 @@ theorem SupportedCrossing.duration_eq {X : Type*} {p : X → ℝ} {g : X → ℝ
   intro y hy
   exact le_of_not_gt fun hys => (h.after y hys).not_ge ((le_div_iff₀ hp).1 hy.2)
 
-/-- Infected joint density integrated over the quarantine prefix `(0,t]` at one feature.
-This is a density *in the feature*, not in general a probability by itself. -/
+/-- The oriented integral of `g` from zero to `t`. When `0 ≤ t` and `g` is interval
+integrable from zero to `t`, integrating the infected joint density at a fixed feature
+gives the mass on `(0,t]` per unit of feature measure, not a probability by itself. -/
 noncomputable def detectionWeight (g : ℝ → ℝ) (t : ℝ) : ℝ := ∫ y in 0..t, g y
 
 /-- One minus the integral over features of the infected mass accumulated before release.
@@ -90,9 +91,9 @@ probability of Wang and Wang, §2. -/
 noncomputable def escape {X : Type*} [MeasurableSpace X] (μ : Measure X) (g : X → ℝ → ℝ)
     (t : X → ℝ) : ℝ := 1 - ∫ x, detectionWeight (g x) (t x) ∂μ
 
-/-- A duration is positive almost everywhere; its weighted cost and detection weight are
-integrable over features, and the incubation density is interval integrable up to release
-for almost every feature. Thus none of the corresponding integrals uses a default value. -/
+/-- For `μ`-almost every feature `x`, the duration `t x` is positive and `g x` is interval
+integrable from zero to `t x`. The weighted cost and detection weight are both `μ`-integrable.
+No condition on the inner integral is imposed at exceptional features in a `μ`-null set. -/
 structure Admissible {X : Type*} [MeasurableSpace X] (μ : Measure X) (p : X → ℝ)
     (g : X → ℝ → ℝ) (t : X → ℝ) : Prop where
   positive : ∀ᵐ x ∂μ, 0 < t x
@@ -177,10 +178,11 @@ theorem optimal_of_supportedCrossing {X : Type*} [MeasurableSpace X] {μ : Measu
 measure is nonzero, `p > 0` almost everywhere, and every level on `[lo,hi]` has an almost
 sure supported right crossing and an admissible density-ratio rule. If its escape is
 continuous on the bracket and the endpoint escapes bracket `ε`, there is exactly one level
-there with escape `ε`. Its rule minimizes mean quarantine time against every admissible
-rule with escape at most `ε`; equal-cost competitors agree almost everywhere. This is a
-sufficient version of Wang and Wang, §2, Theorem 1, derived with the additional boundary
-comparison in `SupportedCrossing`. -/
+there with escape `ε`. Its rule minimizes the weighted quarantine cost `∫ x, p x * t x ∂μ`
+among admissible rules with escape at most `ε`; equal-cost competitors agree almost everywhere.
+When `p` is a normalized uninfected feature density, this cost is the mean quarantine time
+of uninfected individuals. This sufficient version of Wang and Wang, §2, Theorem 1, uses
+the additional boundary comparison in `SupportedCrossing`. -/
 theorem exists_unique_optimal_densityRatioDuration {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [NeZero μ] {p : X → ℝ} {g : X → ℝ → ℝ} {lo hi ε : ℝ}
     (hlo : 0 < lo) (hb : lo ≤ hi) (hp : ∀ᵐ x ∂μ, 0 < p x)
