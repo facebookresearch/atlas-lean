@@ -21,10 +21,12 @@ private def diamond : Network (Fin 4) where
   parent := ![none, none, some 0, some 2]
   retic := {2}
   other := fun _ => some 1
-  different := by rintro ⟨r, hr⟩; simp at hr; subst r; decide
+  different := by rintro ⟨r, hr⟩; simp at hr; subst r; decide +revert
   rank := fun v => v.elim 0 (fun w => w.succ)
   parent_lt := by intro w; fin_cases w <;> decide
-  other_lt := by rintro ⟨r, hr⟩; simp at hr; subst r; decide
+  other_lt := by rintro ⟨r, hr⟩; simp at hr; subst r; decide +revert
+
+private theorem other_diamond (r : diamond.retic) : diamond.other r = some 1 := rfl
 
 private def labeling (v : Option (Fin 4)) : Bool := v == some 1
 private def character (l : {v // diamond.IsLeaf v}) : Bool := labeling l.val
@@ -41,11 +43,13 @@ private lemma sum_retic (f : diamond.retic → ℝ) : (∑ r, f r) = f ⟨2, by 
 example : diamond.hardwiredCost character cost extension = 9 := by
   classical
   rw [Network.hardwiredCost, Network.splitCost, sum_retic, Fin.sum_univ_four]
+  simp only [other_diamond]
   norm_num [diamond, cost, extension, labeling]
 
 example : diamond.splitCost character cost extension (fun _ => true) = 2 := by
   classical
   rw [Network.splitCost, sum_retic, Fin.sum_univ_four]
+  simp only [other_diamond]
   norm_num [diamond, cost, extension, labeling]
 
 -- Selecting the second incoming edge changes the parent in the spanning tree.

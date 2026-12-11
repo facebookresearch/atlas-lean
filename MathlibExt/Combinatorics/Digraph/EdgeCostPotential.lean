@@ -40,4 +40,28 @@ theorem sum_outgoing_sub_potential {V E A : Type*} [Fintype V] [Fintype E] [Deci
   rw [show ∑ v, f v = f none + ∑ w, f (some w) from Finset.sum_insertNone f Finset.univ]
   abel
 
+private lemma sum_on_set {V A : Type*} [Fintype V] [DecidableEq V] [AddCommMonoid A]
+    (R : Finset V) (f : R → A) : (∑ w, if h : w ∈ R then f ⟨w, h⟩ else 0) = ∑ r, f r :=
+  Finset.sum_congr_set (R : Set V) _ _ (by intro w hw; simp [hw])
+    (by intro w hw; simp [hw])
+
+/-- Suppose each vertex in a finite set `V` indexes an edge of cost `a w`, and vertices in
+`R` also index a second edge of cost `b r`. Select either incident edge at each `r` by a bit.
+The sum over the selected edges plus the sum over their complements is the original total,
+for costs in any additive commutative monoid.
+
+Sources: Derived here from the switching construction in Kannan and Wheeler (2012),
+“Definition of phylogenetic networks”. -/
+theorem sum_selected_add_unselected {V A : Type*} [Fintype V] [DecidableEq V] [AddCommMonoid A]
+    (R : Finset V) (s : R → Bool) (a : V → A) (b : R → A) :
+    (∑ w, if h : w ∈ R then if s ⟨w, h⟩ then b ⟨w, h⟩ else a w else a w) +
+      (∑ r : R, if s r then a r else b r) = (∑ w, a w) + ∑ r, b r := by
+  rw [← sum_on_set R (fun r => if s r then a r else b r), ← sum_on_set R b,
+    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro w _
+  by_cases h : w ∈ R
+  · cases hs : s ⟨w, h⟩ <;> simp [h, hs, add_comm]
+  · simp [h]
+
 end Digraph

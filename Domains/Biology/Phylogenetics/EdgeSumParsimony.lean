@@ -47,19 +47,26 @@ time restriction; the binary networks of the source are included.
 Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks” and “Traversing a
 phylogenetic network”; parent-indexed representation here. -/
 structure Network (V : Type*) [Fintype V] where
-  /-- Tail of the designated incoming edge. -/
+  /-- Tail of the designated incoming edge.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   parent : V → Option V
-  /-- Non-root vertices with two incoming edges. -/
+  /-- Non-root vertices with two incoming edges.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   retic : Finset V
-  /-- Tail of the other incoming edge. -/
+  /-- Tail of the other incoming edge.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   other : retic → Option V
-  /-- A second parent is different from the designated parent. -/
+  /-- A second parent is different from the designated parent.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   different : ∀ r, other r ≠ parent r
-  /-- A bounded topological rank; unrelated vertices can have equal ranks. -/
+  /-- A bounded topological rank; unrelated vertices can have equal ranks.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   rank : Option V → Fin (Fintype.card V + 1)
-  /-- Designated edges point forward. -/
+  /-- Designated edges point forward.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   parent_lt : ∀ w, rank (parent w) < rank (some w)
-  /-- Other incoming edges also point forward. -/
+  /-- Other incoming edges also point forward.
+  Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
   other_lt : ∀ r, rank (other r) < rank (some r.val)
 
 namespace Network
@@ -226,7 +233,7 @@ Sources: Kannan and Wheeler (2012), “Maximum Parsimony”, optimization of P�
 noncomputable def hardwiredScore (C : S → S → ℝ) : ℝ := ⨅ x, N.hardwiredCost χ C x
 
 private lemma min_le {I : Type*} [Finite I] (f : I → ℝ) (i : I) : (⨅ j, f j) ≤ f i := by
-  letI : Nonempty I := ⟨i⟩
+  let : Nonempty I := ⟨i⟩
   obtain ⟨a, ha⟩ := Finite.exists_min f
   exact ciInf_le ⟨f a, by rintro _ ⟨j, rfl⟩; exact ha j⟩ i
 
@@ -293,6 +300,7 @@ private lemma gap (x : ∀ v, N.State χ v) (d : N.retic → S) :
   Digraph.sum_outgoing_sub_potential N.parent N.other
     (fun w => C (x (N.parent w)).val (x (some w)).val) (fun r => C (x (N.other r)).val (d r)) _
 
+omit [Nonempty S] in
 private lemma local_le (x : ∀ v, N.State χ v) (d : N.retic → S) (v : Option V) :
     N.potential χ C x v ≤ N.outgoing χ C x d v := by
   unfold potential outgoing
@@ -305,6 +313,7 @@ private lemma local_le (x : ∀ v, N.State χ v) (d : N.retic → S) (v : Option
     subst v
     exact min_le _ (d r)
 
+omit [Nonempty S] in
 /-- For every extension `x` and independent second states `d` at the reticulations, the
 minimum root table is at most their split cost, for any real cost matrix on a finite nonempty
 alphabet. In particular the same holds for a single state at each reticulation.
@@ -388,6 +397,66 @@ theorem optimal_of_no_conflict
   obtain ⟨hl, hu⟩ := N.sankoff_bounds χ C (N.traceback χ C)
   rw [hc] at hu ⊢
   exact ⟨le_antisymm hl hu, le_antisymm hl hu⟩
+
+/-- For one choice of incoming edges `s`, sum the costs from each selected parent to its
+child in extension `x`. This is the spanning tree before unary vertices are suppressed;
+it is not `P₁(x)` on the contracted edges.
+
+Sources: Kannan and Wheeler (2012), “Minimizing the number of mutations on a phylogenetic
+network”. -/
+noncomputable def switchingCost (s : N.retic → Bool) (x : ∀ v, N.State χ v) : ℝ :=
+  ∑ w, C (x (N.switchedParent s w)).val (x (some w)).val
+
+omit [Finite S] [Nonempty S] in
+/-- For a choice `s` of one incoming edge at each reticulation and an extension `x`, the
+network cost is its switching-tree cost plus the cost of the omitted edge at each reticulation.
+This identity uses the unsubdivided network edges, with no triangle inequality on `C`.
+
+Sources: Kannan and Wheeler (2012), paragraph after Algorithm 3; real-cost identity derived here. -/
+theorem hardwiredCost_eq_switching_add (s : N.retic → Bool) (x : ∀ v, N.State χ v) :
+    N.hardwiredCost χ C x = N.switchingCost χ C s x +
+      ∑ r : N.retic, C (x (if s r then N.parent r else N.other r)).val (x (some r.val)).val := by
+  let a (w : V) := C (x (N.parent w)).val (x (some w)).val
+  let b (r : N.retic) := C (x (N.other r)).val (x (some r.val)).val
+  change (∑ w, a w) + (∑ r, b r) = _
+  rw [← Digraph.sum_selected_add_unselected N.retic s a b, switchingCost]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro w _
+    by_cases hw : w ∈ N.retic
+    · cases hs : s ⟨w, hw⟩ <;> simp [hw, hs, switchedParent, a, b]
+    · simp [hw, switchedParent, a]
+  · apply Finset.sum_congr rfl
+    intro r _
+    cases hs : s r <;> rfl
+
+/-- Under unit costs (zero for equal states and one otherwise), the minimum number of changes
+on any chosen spanning switching is a lower bound for the hardwired optimum. A minimizing tree
+extension exists, and adding its changes on the omitted edges gives an upper bound. In the
+no-sister case the switching already has the full leaf set: the tree minimum is the Fitch
+objective, with unary vertices retained. This proves the tree-based variant, not an identity
+between a Fitch set and the network's set of optimal states. The alphabet is finite nonempty.
+
+Sources: Kannan and Wheeler (2012), “Minimizing the number of mutations on a phylogenetic
+network”, paragraph after Algorithm 3. -/
+theorem unit_switching_bounds [DecidableEq S] (s : N.retic → Bool) :
+    let c := fun a b : S => if a = b then (0 : ℝ) else 1
+    let m := ⨅ y, N.switchingCost χ c s y
+    ∃ x, N.switchingCost χ c s x = m ∧ m ≤ N.hardwiredScore χ c ∧
+      N.hardwiredScore χ c ≤ m +
+        ∑ r : N.retic, c (x (if s r then N.parent r else N.other r)).val (x (some r.val)).val := by
+  intro c m
+  obtain ⟨x, hx⟩ := Finite.exists_min (N.switchingCost χ c s)
+  have hm : m = N.switchingCost χ c s x := le_antisymm (min_le _ x) (le_ciInf hx)
+  refine ⟨x, hm.symm, le_ciInf (fun y => (min_le _ y).trans ?_), ?_⟩
+  · rw [N.hardwiredCost_eq_switching_add χ c s]
+    apply le_add_of_nonneg_right
+    apply Finset.sum_nonneg
+    intro r _
+    dsimp [c]
+    split <;> norm_num
+  · rw [hm, ← N.hardwiredCost_eq_switching_add]
+    exact min_le _ x
 
 end Network
 end Phylogenetics.EdgeSumParsimony
