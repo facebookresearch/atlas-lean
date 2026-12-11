@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.GaussianDensity
-import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RiemannThetaBound
+public import MathlibExt.LinearAlgebra.Matrix.PosDef.PeriodizedGaussian
 
 /-!
 # Gaussian winding probabilities
@@ -53,32 +53,53 @@ noncomputable def wrappedNormalDensity (μ : Fin p → ℝ) (C : Matrix (Fin p) 
     (x : Fin p → ℝ) : ℝ :=
   ∑' k, MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C (toLp 2 (liftAngle x k))
 
+private theorem liftDensity_eq_periodizedTerm (μ x : Fin p → ℝ) (C : Matrix (Fin p) (Fin p) ℝ)
+    (k : Fin p → ℤ) :
+    let r := 2 * Real.pi
+    let z : Fin p → ℝ := fun i => (μ i - x i) / r
+    let v := z - Int.cast ∘ k
+    MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C (toLp 2 (liftAngle x k)) =
+      ((Real.sqrt r) ^ p)⁻¹ * (Real.sqrt C.det)⁻¹ * Real.exp (-Real.pi * r * (v ⬝ᵥ C⁻¹ *ᵥ v)) := by
+  intro r z v
+  have hr : r ≠ 0 := (mul_pos two_pos Real.pi_pos).ne'
+  have hv : liftAngle x k - μ = (-r) • v := by
+    ext i
+    change x i + r * (k i : ℝ) - μ i = -r * ((μ i - x i) / r - (k i : ℝ))
+    field_simp [hr]
+    ring
+  change ((Real.sqrt r) ^ Fintype.card (Fin p))⁻¹ * (Real.sqrt C.det)⁻¹ *
+    Real.exp (-((liftAngle x k - μ) ⬝ᵥ C⁻¹ *ᵥ (liftAngle x k - μ)) / 2) = _
+  simp only [Fintype.card_fin, hv, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, r]
+  ring_nf
+
 /-- For positive definite covariance `C`, any real mean `μ` and angle representative `x`,
 the sum of the Euclidean Gaussian densities at `x+2πk`, `k ∈ ℤᵖ`, converges.
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, wrapped normal sum before (8);
-convergence derived here from the positive-definite lattice Gaussian bound. -/
+convergence follows by rescaling the unit-lattice periodized Gaussian. -/
 theorem summable_liftDensity (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosDef) :
     Summable fun k : Fin p → ℤ =>
       MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C (toLp 2 (liftAngle x k)) := by
   let r := 2 * Real.pi
-  have hr : 0 < r := mul_pos two_pos Real.pi_pos
-  let b : Fin p → ℝ := fun i => (x i - μ i) / r
-  have hs := Javanpeykar.summable_exp_neg_pi_quadForm (hC.inv.smul hr) b
-  refine (hs.mul_left (((Real.sqrt r) ^ Fintype.card (Fin p))⁻¹ * (Real.sqrt C.det)⁻¹)).congr ?_
-  intro k
-  let u : Fin p → ℝ := fun i => (k i : ℝ) + b i
-  have he : liftAngle x k - μ = r • u := by
-    ext i
-    simp only [liftAngle, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-      Function.comp_apply, u, b]
-    change x i + r * (k i : ℝ) - μ i = r * ((k i : ℝ) + (x i - μ i) / r)
-    field_simp [hr.ne']
-    ring
-  change _ * Real.exp (-Real.pi * (u ⬝ᵥ (r • C⁻¹) *ᵥ u)) =
-    _ * Real.exp (-((liftAngle x k - μ) ⬝ᵥ C⁻¹ *ᵥ (liftAngle x k - μ)) / 2)
-  simp only [he, smul_mulVec, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, r]
-  ring_nf
+  let z := fun i => (μ i - x i) / r
+  have hs := hC.inv.summable_periodizedGaussian (mul_pos two_pos Real.pi_pos) z
+  exact (hs.mul_left (((Real.sqrt r) ^ p)⁻¹ * (Real.sqrt C.det)⁻¹)).congr fun k =>
+    (liftDensity_eq_periodizedTerm μ x C k).symm
+
+/-- For positive definite covariance `C`, arbitrary mean `μ` and lift `x ∈ ℝᵖ`, the wrapped
+Gaussian in radians is `(√(2π))⁻ᵖ` times the unit-lattice periodized Gaussian with precision
+`C⁻¹`, parameter `2π` and argument `(μ-x)/(2π)`. The reversed difference accounts for the
+minus sign in the lattice shifts of `Matrix.PosDef.periodizedGaussian`.
+
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, definition before (8); Autissier,
+*Un lemme matriciel effectif*, arXiv:1104.5644v1, §2. The rescaling is derived here. -/
+theorem wrappedNormalDensity_eq_periodizedGaussian (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
+    (hC : C.PosDef) : wrappedNormalDensity μ C x =
+      ((Real.sqrt (2 * Real.pi)) ^ p)⁻¹ * hC.inv.periodizedGaussian (2 * Real.pi)
+        (fun i => (μ i - x i) / (2 * Real.pi)) := by
+  rw [wrappedNormalDensity, Matrix.PosDef.periodizedGaussian, Matrix.det_nonsing_inv,
+    Ring.inverse_eq_inv, Real.sqrt_inv, ← mul_assoc, ← tsum_mul_left]
+  exact tsum_congr (liftDensity_eq_periodizedTerm μ x C)
 
 private theorem liftDensity_pos (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
     (hC : C.PosDef) (k : Fin p → ℤ) :
@@ -91,9 +112,9 @@ private theorem liftDensity_pos (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin 
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, denominator of (8). -/
 theorem wrappedNormalDensity_pos (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
-    (hC : C.PosDef) : 0 < wrappedNormalDensity μ C x :=
-  (summable_liftDensity μ x hC).tsum_pos (fun k => (liftDensity_pos μ x hC k).le) 0
-    (liftDensity_pos μ x hC 0)
+    (hC : C.PosDef) : 0 < wrappedNormalDensity μ C x := by
+  rw [wrappedNormalDensity_eq_periodizedGaussian μ x hC]
+  exact mul_pos (by positivity) (hC.inv.periodizedGaussian_pos (mul_pos two_pos Real.pi_pos) _)
 
 /-- For every `μ,C,x`, shifting `x` by `2πk` leaves its Gaussian lattice sum unchanged, also
 for the totalized series when `C` is not positive definite.

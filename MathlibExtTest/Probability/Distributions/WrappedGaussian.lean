@@ -12,6 +12,12 @@ import MathlibExt.Probability.Distributions.WrappedGaussianScore
 open MeasureTheory Matrix ProbabilityTheory ProbabilityTheory.AngularGaussian WithLp
 open scoped ENNReal
 
+-- At the centre the angular-to-unit-lattice bridge has zero argument, even for correlated C.
+example {p : ℕ} (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosDef) :
+    wrappedNormalDensity μ C μ = ((Real.sqrt (2 * Real.pi)) ^ p)⁻¹ *
+      hC.inv.periodizedGaussian (2 * Real.pi) 0 := by
+  simpa only [sub_self, zero_div] using wrappedNormalDensity_eq_periodizedGaussian μ μ hC
+
 -- The periodic representation must have total mass one on the half-open cell.
 example {p : ℕ} (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosDef) :
     ∫⁻ x in angleCell p, ENNReal.ofReal (wrappedNormalDensity μ C (ofLp x)) = 1 := by

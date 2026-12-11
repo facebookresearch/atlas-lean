@@ -10,24 +10,22 @@ module
 
 public import MathlibExt.Probability.Distributions.WrappedGaussianScore
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import CSLibExt.Crypto.CircularRegression
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Wrapped Gaussian and von Mises models for angular diffusion
+# Wrapped Gaussian drift and the wrapped Ornstein–Uhlenbeck winding mixture
 
 Equation (12) of García-Portugués et al. describes the two-time law of **wrapped Euclidean OU**
 with stationary initial winding. It is an approximation, not a transition semigroup for the
-wrapped-normal Langevin diffusion (8). The von Mises model (1) has its own sinusoidal drift.
+wrapped-normal Langevin diffusion (8).
 -/
 
 @[expose] public section
 
-open MeasureTheory Matrix WithLp ProbabilityTheory ProbabilityTheory.AngularGaussian
-open Cslib.Crypto.CircularRegression (vonMisesDensity besselI0)
+open MeasureTheory Matrix WithLp
 open scoped ENNReal
 
-namespace Biology.ToroidalLangevin
+namespace ProbabilityTheory.AngularGaussian
 
 variable {p : ℕ}
 
@@ -52,8 +50,9 @@ noncomputable def ouNoiseCovariance (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ)
 /-- For `A,S,μ`, real time `t`, initial representative `x` and final representative `y`, this
 is `∑ₘ wₘ(x) fWN(y; μₜᵐ, Γₜ)` in nonnegative extended reals. The weights use
 `C = ½ A⁻¹S`. As a conditional density the formula applies to stationary wrapped OU, for
-positive definite `C` and `Γₜ` at positive time, not to the Langevin diffusion itself. Outside
-this domain it denotes only the totalized series (`ofReal` clips negative summands to zero).
+positive definite noise covariance `S`, positive definite `C` and `Γₜ`, and positive time.
+It is not the transition density of the Langevin diffusion itself. Outside this domain it denotes
+only the totalized series (`ofReal` clips negative summands to zero).
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.2.2, equation (12). -/
 noncomputable def wrappedOUConditional (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ)
@@ -66,7 +65,7 @@ is positive definite, integrating the wrapped OU series over the angular cell ag
 measurable nonnegative extended-real test `g` invariant under all windings is the weighted sum
 of the ordinary Gaussian expectations with means `μₜᵐ` and covariance `Γₜ`. This identity does
 not need positivity of `½A⁻¹S`; those coefficients are probability weights when it is positive
-definite. It proves the integration formula for the winding sampling procedure in (12).
+definite. In (12), `S` is a positive definite noise covariance and time is positive.
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.2.2, equation (12) and sampling steps. -/
 theorem wrappedOUConditional_lintegral (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ)
@@ -97,33 +96,12 @@ theorem wrappedOUConditional_lintegral (t : ℝ) (A S : Matrix (Fin p) (Fin p) �
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact congrArg (w m * ·) (lintegral_wrappedNormalDensity _ hΓ hg hper)
 
-/-- At every real angle `θ`, the stationary flux of the sinusoidal drift `α sin(μ-θ)` with
-constant noise `σ ≠ 0` vanishes for the von Mises density of mean `μ` and concentration
-`2α/σ²`. This differential identity, in particular for `α,σ > 0` as in the model, is separate
-from the wrapped normal law.
-
-Sources: García-Portugués et al., arXiv:1804.00285v2, §2, equations (1) and (4). -/
-theorem vonMises_zeroFlux (α σ μ θ : ℝ) (hσ : σ ≠ 0) :
-    α * Real.sin (μ - θ) * vonMisesDensity μ (2 * α / σ ^ 2) θ -
-      σ ^ 2 / 2 * deriv (vonMisesDensity μ (2 * α / σ ^ 2)) θ = 0 := by
-  let κ := 2 * α / σ ^ 2
-  have hd := (((((hasDerivAt_id θ).sub_const μ).cos).const_mul κ).exp).div_const
-    (2 * Real.pi * besselI0 κ)
-  change _ - _ * deriv (fun u => Real.exp (κ * Real.cos (u - μ)) /
-    (2 * Real.pi * besselI0 κ)) θ = 0
-  simp only [id_eq] at hd
-  rw [hd.deriv]
-  unfold vonMisesDensity
-  rw [show μ - θ = -(θ - μ) by ring, Real.sin_neg]
-  dsimp [κ]
-  field_simp [hσ]
-  ring
-
 /-- Suppose `A` has invertible determinant and `C = ½A⁻¹S` is positive definite. For every
 centre `μ`, angle representative `x` and coordinate `i`, half the directional log-density
-derivative along row `i` of `S` is the winding-weighted mean of `[A(μ-x-2πk)]ᵢ`. This is the
-`i`th component of the constant-diffusivity Langevin drift of the wrapped normal. The statement
-is a density derivative and does not assert existence of sample paths.
+derivative along row `i` of `S` is the winding-weighted mean of `[A(μ-x-2πk)]ᵢ`. This identity
+does not require `S` to be symmetric or positive. When `S` is a positive definite noise
+covariance, it gives the `i`th component of the wrapped-normal Langevin drift. The theorem
+does not assert existence of sample paths.
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, equations (6)–(8). -/
 theorem wrappedNormal_langevinDrift (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A.det)
@@ -149,10 +127,12 @@ theorem wrappedNormal_langevinDrift (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsU
   rw [show μ - liftAngle x k = -(liftAngle x k - μ) by abel, mulVec_neg, Pi.neg_apply, ← hrow]
   ring
 
-/-- For real `A,S` with invertible `A` and positive definite `C=½A⁻¹S`, all coordinates of the
-constant-covariance Fokker–Planck flux vanish for the wrapped Gaussian of centre `μ`. At angle
-`x`, the winding-averaged OU drift times the density equals half the derivative of that density
-along row `i` of `S`. This is the zero-current stationary equation, not an ergodic limit.
+/-- For real `A,S` with invertible `A` and positive definite `C=½A⁻¹S`, at angle `x` the
+winding-averaged OU drift in coordinate `i` times the wrapped Gaussian density of centre `μ`
+equals half its
+derivative along row `i` of `S`. Only when interpreting `S` as the noise covariance of the
+nondegenerate diffusion do we also require `S` positive definite. In that case the identity
+is the zero-current stationary Fokker–Planck equation, not an ergodic limit.
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2, equations (4), (6), and (8). -/
 theorem wrappedNormal_zeroFlux (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A.det)
@@ -177,45 +157,4 @@ theorem wrappedNormal_zeroFlux (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A
   rw [hd.deriv]
   ring
 
-/-- For a differentiable real profile `f`, any centre `μ`, real strength `α`, and nonzero noise
-`σ`, the current for the drift `α sin(μ-θ)` is zero everywhere if and only if
-`f(θ) = c exp((2α/σ²) cos(θ-μ))` for one constant `c`. No normalization is assumed;
-normalization of a positive profile gives the von Mises density rather than the wrapped normal.
-
-Sources: García-Portugués et al., arXiv:1804.00285v2, §2, equations (1) and (4);
-the unnormalized zero-current equivalence is derived here by an integrating factor. -/
-theorem vonMisesDrift_zeroFlux_iff (f : ℝ → ℝ) (hf : Differentiable ℝ f)
-    (α σ μ : ℝ) (hσ : σ ≠ 0) :
-    (∀ θ, α * Real.sin (μ - θ) * f θ - σ ^ 2 / 2 * deriv f θ = 0) ↔
-      ∃ c : ℝ, ∀ θ, f θ = c * Real.exp ((2 * α / σ ^ 2) * Real.cos (θ - μ)) := by
-  let κ := 2 * α / σ ^ 2
-  let q := fun θ => Real.exp (κ * Real.cos (θ - μ))
-  have hq (θ : ℝ) : 0 < q θ := Real.exp_pos _
-  have hqd (θ : ℝ) : HasDerivAt q (κ * Real.sin (μ - θ) * q θ) θ := by
-    have h := ((((hasDerivAt_id θ).sub_const μ).cos).const_mul κ).exp
-    simp only [id_eq, mul_one] at h
-    apply h.congr_deriv
-    rw [show μ - θ = -(θ - μ) by ring, Real.sin_neg]
-    dsimp [q]
-    ring
-  constructor
-  · intro h
-    have hd (θ) : deriv f θ = κ * Real.sin (μ - θ) * f θ := by
-      dsimp [κ]
-      field_simp [hσ]
-      linarith [h θ]
-    have hc : ∀ θ, deriv (fun t => f t / q t) θ = 0 := by
-      intro θ
-      have hh := (hf θ).hasDerivAt.div (hqd θ) (hq θ).ne'
-      simpa only [Pi.div_def, hd, mul_assoc, mul_left_comm, sub_self, zero_div] using hh.deriv
-    refine ⟨f 0 / q 0, fun θ => (div_eq_iff (hq θ).ne').mp ?_⟩
-    exact is_const_of_deriv_eq_zero (fun θ => (hf θ).div (hqd θ).differentiableAt (hq θ).ne')
-      hc θ 0
-  · rintro ⟨c, h⟩ θ
-    have he : f = fun t => c * q t := funext h
-    rw [he, deriv_const_mul c (hqd θ).differentiableAt, (hqd θ).deriv]
-    dsimp [κ]
-    field_simp [hσ]
-    ring
-
-end Biology.ToroidalLangevin
+end ProbabilityTheory.AngularGaussian

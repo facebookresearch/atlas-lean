@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MolecularEvolution.ToroidalOULangevin
+import MathlibExt.Probability.Diffusion.WrappedOrnsteinUhlenbeck
 
-open MeasureTheory Matrix ProbabilityTheory.AngularGaussian Biology.ToroidalLangevin WithLp
+open MeasureTheory Matrix ProbabilityTheory.AngularGaussian WithLp
 open scoped ENNReal
 
 -- At zero lag the unwrapped mean is the chosen lift, not just the principal angle.
