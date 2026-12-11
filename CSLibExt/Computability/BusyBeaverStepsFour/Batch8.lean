@@ -9,24 +9,32 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.BusyBeaverStepsFour.Checker
-import all CSLibExt.Computability.BusyBeaverStepsFour.Checker
-meta import all CSLibExt.Computability.BusyBeaverStepsFour.Checker
+import CSLibExt.Computability.BusyBeaverStepsFour.Batch8.OneHigh
+import CSLibExt.Computability.BusyBeaverStepsFour.Batch8.OneLow
+import CSLibExt.Computability.BusyBeaverStepsFour.Batch8.ZeroHigh
+import CSLibExt.Computability.BusyBeaverStepsFour.Batch8.ZeroLow
 
 /-!
 # Four-state Busy Beaver search, branch 8
 
-This module verifies the certificate batches for the second transition choice numbered 8.
+The certificate batches for the second transition choice numbered 8 are checked in four parts.
 -/
 
 namespace Cslib.BusyBeaverWanted.busyBeaverSteps_four_wanted
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Kernel reduction checks the full certificate for each finite subtree.
 public theorem checkedRow8 (w : Fin 2) (k : Fin 16) : BatchCertified w 8 k := by
-  unfold BatchCertified isBatchCertified
-  fin_cases w
-  · checkFourStateBatches 0 8 k
-  · checkFourStateBatches 1 8 k
+  by_cases h : k.val < 8
+  · let j : Fin 8 := ⟨k.val, h⟩
+    have he : j.castAdd 8 = k := Fin.ext rfl
+    rw [← he]
+    fin_cases w
+    · exact checkedRow8ZeroLow j
+    · exact checkedRow8OneLow j
+  · let j : Fin 8 := ⟨k.val - 8, by have := k.isLt; omega⟩
+    have he : j.addNat 8 = k := Fin.ext (Nat.sub_add_cancel (Nat.le_of_not_lt h))
+    rw [← he]
+    fin_cases w
+    · exact checkedRow8ZeroHigh j
+    · exact checkedRow8OneHigh j
 
 end Cslib.BusyBeaverWanted.busyBeaverSteps_four_wanted

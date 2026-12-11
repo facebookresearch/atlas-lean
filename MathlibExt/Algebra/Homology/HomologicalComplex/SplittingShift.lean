@@ -33,6 +33,33 @@ namespace HomologicalComplex.Splitting
 universe u v w
 
 
+section Sign
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+  {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c}
+
+/--
+In a preadditive category, for a unit u∈ℤˣ and morphisms f:X⟶Y and g:Y⟶X, scaling every factor
+of f≫g≫f by u scales the composite by u, since u³=u: (u•f)≫(u•g)≫(u•f)=u•(f≫g≫f).
+-/
+private lemma units_smul_comp_comp_units_smul {X Y : C} (u : ℤˣ) (f : X ⟶ Y) (g : Y ⟶ X) :
+    (u • f) ≫ (u • g) ≫ (u • f) = u • (f ≫ g ≫ f) := by
+  simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul, Int.units_mul_self,
+    one_mul]
+
+/--
+Let K be a complex of shape c in a preadditive category C, s a splitting of K and u∈ℤˣ. For
+index equalities i=i' and j=j' with induced isomorphisms αᵢ:Kᵢ≅Kᵢ' and αⱼ:Kⱼ≅Kⱼ', the scaled
+component satisfies u•s.hom i j=αᵢ.hom≫(u•s.hom i' j')≫αⱼ.inv.
+-/
+private lemma units_smul_hom_XIsoOfEq (s : Splitting K) (u : ℤˣ) {i i' j j' : ι}
+    (hi : i = i') (hj : j = j') :
+    u • s.hom i j = (K.XIsoOfEq hi).hom ≫ (u • s.hom i' j') ≫ (K.XIsoOfEq hj).inv := by
+  subst i' j'
+  simp
+
+end Sign
+
 section Cochain
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
@@ -51,14 +78,7 @@ noncomputable def cochainShift (s : Splitting K) (a : ℤ) : Splitting (K⟦a⟧
       change ¬ (j + a) + 1 = i + a
       omega), smul_zero]
   d_h_d i j := by
-    change (a.negOnePow • K.d (i + a) (j + a)) ≫
-        (a.negOnePow • s.hom (j + a) (i + a)) ≫
-          (a.negOnePow • K.d (i + a) (j + a)) =
-      a.negOnePow • K.d (i + a) (j + a)
-    simpa only [Linear.units_smul_comp, Linear.comp_units_smul,
-      smul_smul, Int.units_mul_self, one_smul, mul_one, one_mul] using
-      congrArg (fun f : K.X (i + a) ⟶ K.X (j + a) => a.negOnePow • f)
-        (s.d_h_d (i + a) (j + a))
+    simp only [CochainComplex.shiftFunctor_obj_d', units_smul_comp_comp_units_smul, s.d_h_d]
 
 /--
 Let K be an integer cochain complex in a preadditive category C, s a splitting and a∈ℤ. The
@@ -78,9 +98,7 @@ lemma cochainShift_reflexive (s : Splitting K) (a : ℤ) :
     (s.cochainShift a).reflexive = s.reflexive.cochainShift a := by
   ext i j
   simp only [reflexive_hom, cochainShift_hom,
-    CochainComplex.shiftFunctor_obj_d', Linear.units_smul_comp,
-    Linear.comp_units_smul, smul_smul, Int.units_mul_self,
-    one_smul]
+    CochainComplex.shiftFunctor_obj_d', units_smul_comp_comp_units_smul]
 
 /--
 Let K be an integer cochain complex in a preadditive category C, s a splitting and a∈ℤ. The
@@ -147,14 +165,8 @@ lemma cochainShift_add (s : Splitting K) (a b : ℤ) :
   simp only [ofIso_hom, cochainShift_hom]
   have hi : i + b + a = i + (a + b) := by omega
   have hj : j + b + a = j + (a + b) := by omega
-  change (K.XIsoOfEq hi).hom ≫
-        ((a + b).negOnePow • s.hom (i + (a + b)) (j + (a + b))) ≫
-          (K.XIsoOfEq hj).inv =
-      b.negOnePow • (a.negOnePow • s.hom (i + b + a) (j + b + a))
-  have hh := congrArg (fun f : K.X (i + b + a) ⟶ K.X (j + b + a) => (a + b).negOnePow • f)
-    (hom_XIsoOfEq s hi hj)
-  simpa only [Linear.comp_units_smul, Linear.units_smul_comp, smul_smul,
-    Int.negOnePow_add, mul_comm] using hh.symm
+  rw [smul_smul, mul_comm b.negOnePow a.negOnePow, ← Int.negOnePow_add]
+  exact (units_smul_hom_XIsoOfEq s (a + b).negOnePow hi hj).symm
 
 universe uD vD
 
@@ -200,10 +212,7 @@ noncomputable def chainShift (s : Splitting K) (a : ℤ) :
         (a.negOnePow • s.hom (-(-j + a)) (-(-i + a))) ≫
           (a.negOnePow • K.d (-(-i + a)) (-(-j + a))) =
       a.negOnePow • K.d (-(-i + a)) (-(-j + a))
-    simpa only [Linear.units_smul_comp, Linear.comp_units_smul,
-      smul_smul, Int.units_mul_self, one_smul, mul_one, one_mul] using
-      congrArg (fun f : K.X (-(-i + a)) ⟶ K.X (-(-j + a)) => a.negOnePow • f)
-        (s.d_h_d (-(-i + a)) (-(-j + a)))
+    rw [units_smul_comp_comp_units_smul, s.d_h_d]
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a∈ℤ. Write
@@ -227,15 +236,8 @@ lemma chainShift_hom_via_termIso (s : Splitting K) (a i j : ℤ) :
       (ChainComplex.nativeShiftObjXIso K a i).hom ≫
         (a.negOnePow • s.hom (i - a) (j - a)) ≫
           (ChainComplex.nativeShiftObjXIso K a j).inv := by
-  change a.negOnePow • s.hom (-(-i + a)) (-(-j + a)) =
-    (K.XIsoOfEq (show -(-i + a) = i - a by omega)).hom ≫
-      (a.negOnePow • s.hom (i - a) (j - a)) ≫
-        (K.XIsoOfEq (show -(-j + a) = j - a by omega)).inv
-  simpa only [chainShift_hom, ChainComplex.nativeShiftObjXIso,
-    Linear.comp_units_smul, Linear.units_smul_comp] using
-    congrArg (fun f : K.X (-(-i + a)) ⟶ K.X (-(-j + a)) => a.negOnePow • f)
-      (hom_XIsoOfEq s (show -(-i + a) = i - a by omega)
-        (show -(-j + a) = j - a by omega))
+  exact units_smul_hom_XIsoOfEq s a.negOnePow (show -(-i + a) = i - a by omega)
+    (show -(-j + a) = j - a by omega)
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a∈ℤ. Write
@@ -247,13 +249,8 @@ lemma chainShift_reflexive (s : Splitting K) (a : ℤ) :
     (s.chainShift a).reflexive = s.reflexive.chainShift a := by
   ext i j
   simp only [reflexive_hom, chainShift_hom, ChainComplex.nativeShift_obj_d]
-  change (a.negOnePow • s.hom (-(-i + a)) (-(-j + a))) ≫
-      (a.negOnePow • K.d (-(-j + a)) (-(-i + a))) ≫
-        (a.negOnePow • s.hom (-(-i + a)) (-(-j + a))) =
-    a.negOnePow • (s.hom (-(-i + a)) (-(-j + a)) ≫
-      K.d (-(-j + a)) (-(-i + a)) ≫ s.hom (-(-i + a)) (-(-j + a)))
-  simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul]
+  exact units_smul_comp_comp_units_smul a.negOnePow
+    (s.hom (-(-i + a)) (-(-j + a))) (K.d (-(-j + a)) (-(-i + a)))
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a∈ℤ. Write
@@ -333,11 +330,8 @@ lemma chainShift_add (s : Splitting K) (a b : ℤ) :
           (K.XIsoOfEq hj).inv =
       b.negOnePow • (a.negOnePow •
         s.hom (-(-(-(-i + b)) + a)) (-(-(-(-j + b)) + a)))
-  have hh := congrArg
-    (fun f : K.X (-(-(-(-i + b)) + a)) ⟶ K.X (-(-(-(-j + b)) + a)) => (a + b).negOnePow • f)
-    (hom_XIsoOfEq s hi hj)
-  simpa only [Linear.comp_units_smul, Linear.units_smul_comp, smul_smul,
-    Int.negOnePow_add, mul_comm] using hh.symm
+  rw [← units_smul_hom_XIsoOfEq s (a + b).negOnePow hi hj, smul_smul, Int.negOnePow_add,
+    mul_comm a.negOnePow b.negOnePow]
 
 end Chain
 

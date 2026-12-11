@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.FreeGroupEquationsDecidableKourovka1Problem18Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.18 (A.
-Tarski; Yu. L. Ershov). UnsolvedMath record UM-00700014 (`KOU-1.18`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Tarski; Yu. L. Ershov). UnsolvedMath record UM-00700014 (`KOU-1.18`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Only part (a) is formalized; part (b) asks for a description, not a proposition. An equation over
 `Fₖ` with unknowns `x₀, x₁, …` is a word in the generators of `Fₖ` (constants) and the unknowns,

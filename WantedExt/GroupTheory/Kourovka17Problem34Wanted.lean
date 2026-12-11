@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-17.34`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-17.34`), CC BY 4.0.
 # Dominions of divisible subgroups in torsion-free nilpotent quasivarieties
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 17.34 (A. I. Budkin).

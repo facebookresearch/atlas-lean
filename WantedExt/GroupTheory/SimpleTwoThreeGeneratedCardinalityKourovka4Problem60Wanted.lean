@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SimpleTwoThreeGeneratedCardinalityKourovka4Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.60 (D. M.
-Smirnov). UnsolvedMath record UM-00700267 (`KOU-4.60`), dataset ulamai/UnsolvedMath v1.8.0.
+Smirnov). UnsolvedMath record UM-00700267 (`KOU-4.60`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Groups are counted up to isomorphism. "Cardinality of the continuum" is stated as a bijection
 between the subsets of `ℕ` and the isomorphism classes: a family `(S_t)_{t ⊆ ℕ}` of simple groups

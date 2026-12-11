@@ -484,6 +484,12 @@ private theorem trans_word5 (i : Fin 5) : tr5 i = wp (pw5 i) := Subtype.ext (pk_
 private theorem trans_word4 (i : Fin 4) : tr4 i = wp (pw4 i) := Subtype.ext (pk_word4 i)
 private theorem trans_word3 (i : Fin 3) : tr3 i = wp (pw3 i) := Subtype.ext (pk_word3 i)
 
+private theorem exists_word (a : H) : ∃ w : List Bool, wp w = a := by
+  let r := rowOf a
+  refine ⟨pw6 r.1 ++ pw5 r.2.1 ++ pw4 r.2.2.1 ++ pw3 r.2.2.2, ?_⟩
+  simpa only [wp_append, ← trans_word6, ← trans_word5, ← trans_word4, ← trans_word3, mul_assoc,
+    r, permOf] using perm_row a
+
 private theorem mat_mul_word (a : H) (w : List Bool) :
     mat (a * wp w) = mulM (mat a) (mat (wp w)) := by
   induction w generalizing a with
@@ -492,12 +498,8 @@ private theorem mat_mul_word (a : H) (w : List Bool) :
     rw [wp_cons, ← mul_assoc, ih, ih, mat_edge, mat_gen, mulM_assoc]
 
 private theorem mat_mul (a b : H) : mat (a * b) = mulM (mat a) (mat b) := by
-  let r := rowOf b
-  let w := pw6 r.1 ++ pw5 r.2.1 ++ pw4 r.2.2.1 ++ pw3 r.2.2.2
-  have h : wp w = b := by
-    simpa only [w, wp_append, ← trans_word6, ← trans_word5, ← trans_word4, ← trans_word3, mul_assoc,
-      r, permOf] using perm_row b
-  simpa only [h] using mat_mul_word a w
+  obtain ⟨w, rfl⟩ := exists_word b
+  exact mat_mul_word a w
 
 /-- Coordinates 1–5 and 6–10 of a binary column vector. -/
 private structure Vec where
@@ -605,17 +607,25 @@ private theorem mem_span_iff (m n : Block) (u : Bits) :
     iterate 9 apply mem_span_pick
     exact h
 
+private def unionMasks {α : Type} (xs : List α) (mask : α → Nat) : Nat :=
+  xs.foldr (fun a m ↦ mask a ||| m) 0
+
+private theorem bit_unionMasks {α : Type} (xs : List α) (mask : α → Nat) (i : Nat) :
+    (unionMasks xs mask).testBit i = true ↔ ∃ a ∈ xs, (mask a).testBit i = true := by
+  induction xs with
+  | nil => simp [unionMasks]
+  | cons a as ih =>
+    change (mask a ||| unionMasks as mask).testBit i = true ↔ _
+    rw [Nat.testBit_or, Bool.or_eq_true, ih]
+    simp [List.mem_cons, or_and_right, exists_or]
+
 private def bitsOf {α : Type} (xs : List α) (f : α → Nat) : Nat :=
   xs.foldr (fun x m ↦ 2 ^ f x ||| m) 0
 
 private theorem testBit_bitsOf {α : Type} (xs : List α) (f : α → Nat) (i : Nat) :
     (bitsOf xs f).testBit i = true ↔ ∃ x ∈ xs, f x = i := by
-  induction xs with
-  | nil => simp [bitsOf]
-  | cons x xs ih =>
-    change ((2 ^ f x) ||| bitsOf xs f).testBit i = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, Nat.testBit_two_pow, decide_eq_true_eq, ih]
-    simp [List.mem_cons, or_and_right, exists_or]
+  change (unionMasks xs fun x ↦ 2 ^ f x).testBit i = true ↔ _
+  simp only [bit_unionMasks, Nat.testBit_two_pow, decide_eq_true_eq]
 
 private def vectorIndex (x y : Bits) : Nat := x.toNat + 32 * y.toNat
 
@@ -643,37 +653,22 @@ private def planeMask (lo hi : List Bits) : Nat :=
 
 private theorem bit_planeMask (lo hi : List Bits) (x y : Bits) :
     (planeMask lo hi).testBit (vectorIndex x y) = true ↔ x ∈ lo ∧ y ∈ hi := by
-  induction hi with
-  | nil => simp [planeMask]
-  | cons b bs ih =>
-    change (((bitsOf lo BitVec.toNat <<< (32 * b.toNat)) ||| planeMask lo bs).testBit
-      (vectorIndex x y) = true) ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, ih, Nat.testBit_shiftLeft, Bool.and_eq_true,
-      decide_eq_true_eq, testBit_bitsOf]
-    have key : (32 * b.toNat ≤ vectorIndex x y ∧
-        ∃ a ∈ lo, a.toNat = vectorIndex x y - 32 * b.toNat) ↔ x ∈ lo ∧ y = b := by
-      constructor
-      · rintro ⟨hle, a, ha, e⟩
-        have ee : vectorIndex x y = vectorIndex a b := by unfold vectorIndex at *; omega
-        obtain ⟨rfl, rfl⟩ := vectorIndex_eq.mp ee
-        exact ⟨ha, rfl⟩
-      · rintro ⟨hx, rfl⟩
-        refine ⟨by unfold vectorIndex; omega, x, hx, ?_⟩
-        unfold vectorIndex
-        omega
-    simp only [key, List.mem_cons, and_or_left]
-
-private def unionMasks {α : Type} (xs : List α) (mask : α → Nat) : Nat :=
-  xs.foldr (fun a m ↦ mask a ||| m) 0
-
-private theorem bit_unionMasks {α : Type} (xs : List α) (mask : α → Nat) (i : Nat) :
-    (unionMasks xs mask).testBit i = true ↔ ∃ a ∈ xs, (mask a).testBit i = true := by
-  induction xs with
-  | nil => simp [unionMasks]
-  | cons a as ih =>
-    change (mask a ||| unionMasks as mask).testBit i = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, ih]
-    simp [List.mem_cons, or_and_right, exists_or]
+  change (unionMasks hi fun b ↦ bitsOf lo BitVec.toNat <<< (32 * b.toNat)).testBit
+    (vectorIndex x y) = true ↔ _
+  have key (b : Bits) : (32 * b.toNat ≤ vectorIndex x y ∧
+      ∃ a ∈ lo, a.toNat = vectorIndex x y - 32 * b.toNat) ↔ x ∈ lo ∧ y = b := by
+    constructor
+    · rintro ⟨hle, a, ha, e⟩
+      have ee : vectorIndex x y = vectorIndex a b := by unfold vectorIndex at *; omega
+      obtain ⟨rfl, rfl⟩ := vectorIndex_eq.mp ee
+      exact ⟨ha, rfl⟩
+    · rintro ⟨hx, rfl⟩
+      refine ⟨by unfold vectorIndex; omega, x, hx, ?_⟩
+      unfold vectorIndex
+      omega
+  simp only [bit_unionMasks, Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq,
+    testBit_bitsOf, key]
+  simp [and_comm]
 
 
 /-- Commutator in the convention of Hatem–Siniora, equation (1). -/
@@ -747,12 +742,6 @@ private theorem bit_pairMask (a b : H) (v : Vec) :
     exact ⟨⟨s₁, s₂⟩, ⟨t₁, t₂⟩, vec_ext h₁ h₂⟩
   · rintro ⟨s, t, h⟩
     exact ⟨⟨s.low, t.low, congrArg Vec.low h⟩, s.high, t.high, congrArg Vec.high h⟩
-
-private theorem exists_word (a : H) : ∃ w : List Bool, wp w = a := by
-  let r := rowOf a
-  refine ⟨pw6 r.1 ++ pw5 r.2.1 ++ pw4 r.2.2.1 ++ pw3 r.2.2.2, ?_⟩
-  simpa only [wp_append, ← trans_word6, ← trans_word5, ← trans_word4, ← trans_word3, mul_assoc,
-    r, permOf] using perm_row a
 
 private theorem q_gen (b : Bool) : action (genH b) q = q := by
   change act (mat (genH b)) q = q
@@ -1164,7 +1153,7 @@ namespace MathlibExt.GroupTheory.ExactlyOneNoncommutatorKourovka17Problem76Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.76 (D. MacHale). UnsolvedMath record
-UM-00701378 (`KOU-17.76`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701378 (`KOU-17.76`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A commutator is an element `x⁻¹ y⁻¹ x y`; the target asks for a finite group of order greater than
 `2` whose set of non-commutators has exactly one element (`Set.ncard`).

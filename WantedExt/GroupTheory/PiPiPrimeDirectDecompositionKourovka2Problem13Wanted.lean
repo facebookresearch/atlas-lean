@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.PiPiPrimeDirectDecompositionKourovka2Problem13W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.13 (S. G.
-Ivanov). UnsolvedMath record UM-00700090 (`KOU-2.13`), dataset ulamai/UnsolvedMath v1.8.0.
+Ivanov). UnsolvedMath record UM-00700090 (`KOU-2.13`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `π` is any set of primes (a `Set ℕ`; its non-primes play no role) and `π'` the primes outside `π`; a
 `π`-element is an element of finite order whose prime divisors lie in `π`. The direct decomposition
