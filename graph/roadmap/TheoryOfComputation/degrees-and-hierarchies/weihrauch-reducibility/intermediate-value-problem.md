@@ -14,7 +14,7 @@ Its domain consists of exactly those functions with opposite signs at the endpoi
 
 ## Proof depends on
 
-None.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Sources
 

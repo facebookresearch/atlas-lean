@@ -13,4 +13,4 @@ None.
 
 ## Sources
 
-- V. Brattka and G. Gherardi, [*Weihrauch degrees, omniscience principles and weak computability*](https://doi.org/10.2178/jsl/1294170993). [arXiv:0905.4679v2](https://arxiv.org/abs/0905.4679v2): Definition 6.1 (p. 19) and the remark before Theorem 7.10 recording the discontinuity of LLPO (p. 26).
+- V. Brattka and G. Gherardi, [*Effective choice and boundedness principles in computable analysis*](https://doi.org/10.2178/bsl/1294186663), *Bulletin of Symbolic Logic* 17 (2011), 73–117. [arXiv:0905.4685v4](https://arxiv.org/abs/0905.4685v4): §1.2, the paragraph immediately after the ordinary LPO and LLPO principles (p. 4); Definition 2.6 gives the multivalued formulation (p. 10).
