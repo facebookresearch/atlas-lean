@@ -28,24 +28,26 @@ open scoped NNReal
 -- just the internal edge, within-cherry paths share nothing, and a diagonal shares every edge.
 private def tree : Quartet := (![1, 2, 3, 4], 0, 5)
 
-example : tree.path (0, 2) = 9 := by
-  change (0 + 5 + 3 + 1 : ℝ≥0) = 9
+private lemma cross_length : tree.path (0, 2) = 9 := by
+  change (0 + 0 + 5 + 3 + 1 : ℝ≥0) = 9
   norm_num
 
-example : tree.shared (0, 2) (1, 3) = 5 := by
-  change (0 + 5 : ℝ≥0) = 5
+private lemma cross_shared : tree.shared (0, 2) (1, 3) = 5 := by
+  change (0 + 0 + 5 : ℝ≥0) = 5
   norm_num
 
-example : tree.shared (0, 1) (2, 3) = 0 := rfl
+example : tree.shared (0, 1) (2, 3) = 0 := by
+  change (0 + 0 + 0 : ℝ≥0) = 0
+  norm_num
 
 example (r : ℝ≥0) : (∫ χ, agreement (0, 2) χ * agreement (1, 3) χ
     ∂(quartetColumnLaw r tree).toMeasure) = ∑ k : Fin 4,
       jcProb r 5 0 k * jcProb r 4 0 k * jcProb r 6 0 k := by
+  have hq : tree.path (1, 3) = 11 := by
+    change (0 + 0 + 5 + 4 + 2 : ℝ≥0) = 11
+    norm_num
   rw [quartet_jointAgreement]
-  have hs : tree.shared (0, 2) (1, 3) = 5 := by change (0 + 5 : ℝ≥0) = 5; norm_num
-  have hp : tree.path (0, 2) = 9 := by change (0 + 5 + 3 + 1 : ℝ≥0) = 9; norm_num
-  have hq : tree.path (1, 3) = 11 := by change (0 + 5 + 4 + 2 : ℝ≥0) = 11; norm_num
-  norm_num [hs, hp, hq]
+  norm_num [cross_shared, cross_length, hq]
 
 example (t : Quartet) (p : Fin 4 × Fin 4) :
     (∫ χ, agreement p χ ∂(quartetColumnLaw 0 t).toMeasure) = 1 := by

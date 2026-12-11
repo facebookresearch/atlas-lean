@@ -765,4 +765,23 @@ theorem quartetSiteModel_law (r : ℝ≥0) (t : Quartet) :
     volume.map (fun u ↦ (quartetSiteModel r).base (t, u)) = (quartetColumnLaw r t).toMeasure :=
   (draw_spec r).2 t
 
+/-- **Sampling covariance for the quartet Markov experiment.** Let `P` be any probability
+law on quartet genealogies, `r ≥ 0` the conventional JC rate, and `m,K > 0` the numbers of
+independent loci and conditionally independent sites per locus. With `λ = 4r/3`, the covariance
+of the two observed METAL distances is the tree covariance of their exponential path lengths
+scaled by `9/(16m)`, plus the expected substitution term scaled by `3/(16mK)`. No hypothesis
+on the marginal or joint agreement probabilities is required.
+Sources: Aliatimis et al. (2026), Propositions 3 and 5, equations (4) and (8)–(11). -/
+theorem quartet_covariance_distance (P : Measure Quartet) [IsProbabilityMeasure P] (r : ℝ≥0)
+    {m K : ℕ} (hm : 0 < m) (hK : 0 < K) (p q : Fin 4 × Fin 4) :
+    let rate : ℝ := 4 * r / 3
+    let M := quartetSiteModel r
+    cov[fun z ↦ distance p (fun (i : Fin m) (j : Fin K) ↦ M.base ((z i).1, (z i).2 j)),
+        fun z ↦ distance q (fun i j ↦ M.base ((z i).1, (z i).2 j));
+        Measure.pi (fun _ ↦ P.prod (Measure.pi (fun _ ↦ (volume : Measure I))))] =
+      1 / m * (9 / 16 * cov[fun t ↦ exp (-rate * t.path p), fun t ↦ exp (-rate * t.path q); P]) +
+      1 / ((m : ℝ) * K) * (3 / 16 * ∫ t, exp (-rate * ((t.path p : ℝ) + t.path q)) *
+        (exp (2 * rate * t.shared p q) + 2 * exp (rate * t.shared p q) - 3) ∂P) :=
+  covariance_distance P (quartetSiteModel r) hm hK p q
+
 end Phylogenetics.Metal
