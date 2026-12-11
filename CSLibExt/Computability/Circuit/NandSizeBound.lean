@@ -70,9 +70,12 @@ with $m>0$ output bits is computed by a single
 circuit with at most $4m2^n$ binary NAND gates. The circuit has no primitive constant gates;
 fan-out and the designation of output wires do not count as gates.
 
-Source: Boaz Barak, [*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Theorem 4.12 (§4.4, pp. 171–173) and Exercise 4.9 (p. 182).
-This is the circuit form of the NAND-CIRC size bound, with $4$ in place of the exercise's $10$. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+Complexity: A Modern Approach*, 8 January 2007 web draft, §6.1, p. 102, paragraph following
+Definition 6.1, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors state
+universality of AND, OR and NOT for Boolean maps. The multioutput bound $4m2^n$ for
+constant-free NAND gates on nonempty input tuples is proved here. -/
 theorem exists_nand_circuit_size_le {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
     (f : (Fin n → Bool) → Fin m → Bool) :
     ∃ c : Circuit Nand n m, c.Computes evalNand f ∧ c.size ≤ 4 * m * 2 ^ n := by
