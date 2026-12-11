@@ -16,5 +16,5 @@ Let $1\to A\to E\xrightarrow{p}Q\to1$ be an extension with abelian kernel and us
 
 ## Sources
 
-- C. Löh, [*Group Cohomology*](https://loeh.app.uni-regensburg.de/teaching/grouphom_ss19/lecture_notes.pdf), summer semester 2019, §1.5.2, Remark 1.5.11, pp. 37–38 (zero class and the semidirect product).
+- C. Löh, [*Group Cohomology*](https://loeh.app.uni-regensburg.de/teaching/grouphom_ss19/lecture_notes.pdf), summer semester 2019, §1.5.2, Remark 1.5.11, pp. 37–38 (zero class and the semidirect product), and the proof of Corollary 1.5.12, p. 38 (a homomorphic section gives the zero cocycle).
 - J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 3, “Extensions of groups”, p. 51 (equivalent splitting conditions).
