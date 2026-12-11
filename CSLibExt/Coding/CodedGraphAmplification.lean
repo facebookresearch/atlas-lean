@@ -47,7 +47,7 @@ on the double cover). -/
   let i := R j b
   inner (outer x i.val) ((L i.val).symm ⟨j, G.adj_symm i.property⟩)
 
-/-- **Port routing on an edge.** In a finite simple graph of degree $B$ with left and right
+/-- **Port routing on an edge.** In a simple graph of degree $B$ with left and right
 bijections
 between ports and neighbors at each vertex, choose any outer message encoder and any
 length-$B$ inner letter encoder. For any message and adjacent vertices $i,j$, the output
