@@ -96,7 +96,7 @@ power, $2,2$ for a square that is not a fourth power, and $4$ for a nonsquare. F
 $p\equiv3\pmod4$ they are $1,1,2$ for a square and $2,2$ for a nonsquare. In all cases
 the polynomial is separable, so the displayed degrees count distinct factors.
 
-Source: K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 4, p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 4, p. 1,
 <https://kskedlaya.org/math204a-fall22/ps6.pdf>. This residue-polynomial formulation
 and its explicit table are derived here from the fourth-root splitting exercise. -/
 public theorem quartic_binomial_factor_degrees {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
