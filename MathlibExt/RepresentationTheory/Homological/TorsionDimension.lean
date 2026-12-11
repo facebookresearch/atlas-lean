@@ -56,11 +56,9 @@ private def rowIso : (Row s).homology ≅ ModuleCat.of ℤ (ZMod (Fintype.card S
   refine (Row s).asIsoHomologyι (row_g s) ≪≫ (Row s).moduleCatOpcyclesIso ≪≫
     (Submodule.quotEquivOfEq _ (Ideal.span {(Fintype.card S : ℤ)}) ?_).toModuleIso ≪≫
       (Int.quotientSpanNatEquivZMod (Fintype.card S)).toAddEquiv.toIntLinearEquiv.toModuleIso
-  ext x
-  change (∃ y : ℤ, (Row s).f y = x) ↔ _
-  rw [Ideal.mem_span_singleton]
-  exact ⟨fun ⟨y, hy⟩ => ⟨y, hy.symm.trans (row_f s y)⟩,
-    fun ⟨y, hy⟩ => ⟨y, (row_f s y).trans hy.symm⟩⟩
+  have h : (Row s).f.hom = LinearMap.mul ℤ ℤ (Fintype.card S : ℤ) :=
+    LinearMap.ext (row_f s)
+  rw [h, Ideal.range_mul']
 
 private lemma swapZero : IsZero (Swapped s).homology := by
   have : Mono (Swapped s).g := (ModuleCat.mono_iff_injective _).mpr (fun x y h => by
