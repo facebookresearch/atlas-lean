@@ -893,7 +893,7 @@ theorem exists_solution (p : Parameters) {B₀ H₀ : ℝ → ℝ} (h : p.Compat
   · apply intervalIntegral.integral_congr
     intro s hs
     rw [uIcc_of_le hzero.1] at hs
-    rw [faithful hs.1]
+    exact congrArg (Real.exp (p.db * s) * ·) (faithful hs.1)
   · intro t ht
     have hb := dB t ht
     have hh := dH t ht
