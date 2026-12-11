@@ -25,6 +25,14 @@ example : iteratedDeriv 3 (reduced criticalVoltage 0 0) 0 < 0 ∧
   rw [h₃, hm]
   constructor <;> linarith [Real.sqrt_nonneg 15]
 
+-- An offset perturbation already contributes a constant to the transformed slow component.
+example (b ε : ℝ) :
+    let k := deriv activation (-1 - b)
+    let W := field b (1 - activation (-1 - b)) (2 / 3) ε (-1) 1
+    W.1 - W.2 / k = -1 := by
+  dsimp only [field]
+  ring
+
 -- On the tangent line the critical polynomial has a mixed term, even at critical slope.
 example (z l : ℝ) : z ^ 2 - z ^ 3 / 3 - (z + l) ^ 2 = -(z ^ 3) / 3 - l ^ 2 - 2 * z * l := by
   simpa using tangent_polynomial_translation 1 0 z l

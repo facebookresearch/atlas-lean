@@ -268,7 +268,7 @@ theorem affine_quadratic_remainder (b ε : ℝ) :
   have hD : HasFDerivAt R (0 : ℝ × ℝ →L[ℝ] ℝ) 0 := by
     have h := ((((X.mul X).mul ((X.const_sub 3).mul_const (3 : ℝ)⁻¹)).sub (Z.mul Z)).sub
       ((D.hasFDerivAt.comp (0 : ℝ × ℝ) X).const_mul (ε / k)))
-    simpa [R, Function.comp_def] using h
+    simpa [R, Function.comp_def, Pi.mul_def, Pi.sub_def] using! h
   obtain ⟨p, hp⟩ := ha
   have h₁ (z : ℝ × ℝ) : p 1 (fun _ => z) = 0 :=
     DFunLike.congr_fun (hp.hasFDerivAt.unique hD) z
@@ -372,15 +372,18 @@ theorem local_equilibrium_count (ε : ℝ) (hε : ε ≠ 0) :
   refine ⟨r, hr, h.mono fun d he => ?_⟩
   convert he using 2
   ext x
-  simp only [mem_setOf_eq]
+  simp only [mem_ofPred_eq]
   by_cases hx : x ∈ Ioo (-r) r
   · simp only [hx, true_and]
     have hE (n : ℝ) := equilibrium_iff criticalVoltage d 0 ε x n hε
     simp only [zero_add] at hE
-    simp_rw [hE]
-    simp only [exists_eq_left']
-    rw [reduced_zero_iff_branches _ _ _ (hx.2.trans hr.2).le]
-    exact or_congr eq_comm eq_comm
+    have hV := reduced_zero_iff_branches criticalVoltage d x (hx.2.trans hr.2).le
+    constructor
+    · rintro ⟨n, hn⟩
+      exact (hV.mp ((hE n).mp hn).2).elim (fun e => Or.inl e.symm) (fun e => Or.inr e.symm)
+    · intro e
+      exact ⟨_, (hE _).mpr ⟨rfl, hV.mpr (e.elim (fun t => Or.inl t.symm)
+        (fun t => Or.inr t.symm))⟩⟩
   · simp [hx]
 
 /-- For real slope `k`, shift `d` and excess current `i`, put `a=1-k²`. In the polynomial

@@ -105,7 +105,7 @@ private theorem count_crossing_branches {p q : ℝ → ℝ} {r : ℝ} (hr : 0 < 
       (hpb.trans (he ▸ hqc.symm)))
     refine ncard_eq_three.mpr ⟨a, b, c, (ha.2.trans hb.1).ne, hac, hbc, ?_⟩
     ext x
-    simp only [mem_setOf_eq, mem_insert_iff, mem_singleton_iff]
+    simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
     constructor
     · rintro ⟨hx, he | he⟩
       · rcases le_total x 0 with h | h
@@ -118,7 +118,7 @@ private theorem count_crossing_branches {p q : ℝ → ℝ} {r : ℝ} (hr : 0 < 
       · exact ⟨hc, Or.inr hqc⟩
   · refine ncard_eq_one.mpr ⟨c, ?_⟩
     ext x
-    simp only [mem_setOf_eq, mem_singleton_iff]
+    simp only [mem_ofPred_eq, mem_singleton_iff]
     refine ⟨?_, fun h => h ▸ ⟨hc, Or.inr hqc⟩⟩
     rintro ⟨hx, he | he⟩
     · rcases lt_trichotomy x 0 with h | rfl | h
