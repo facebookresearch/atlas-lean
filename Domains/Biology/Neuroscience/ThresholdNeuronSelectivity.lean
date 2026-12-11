@@ -63,7 +63,7 @@ private theorem silent_probability {n : ℕ} (M : ℕ) (w : V n) {θ h : ℝ} (h
     intro x hx
     change θ < ⟪w, x⟫_ℝ at hx
     change h < ⟪normalize w, x⟫_ℝ
-    rw [normalize, real_inner_smul_left, ← div_eq_inv_mul]
+    rw [NormedSpace.normalize, real_inner_smul_left, ← div_eq_inv_mul]
     exact (lt_div_iff₀ (norm_pos_iff.mpr hw)).2 (hcut.trans_lt hx)
   have hcap := InnerProductSpace.unitBall_cap_volume_ratio_le volume (normalize w)
     (norm_normalize hw) h₀ h₁
@@ -117,7 +117,7 @@ theorem detects_of_mem_parameterCylinder {n : ℕ} {x w : V n} {D θ : ℝ}
   have hw : ‖w - normalize x‖ < D := by simpa [Metric.mem_ball, dist_eq_norm] using hball
   have hx' := hD.trans hr
   have hi : ⟪normalize x, x⟫_ℝ = ‖x‖ := by
-    rw [normalize, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    rw [NormedSpace.normalize, real_inner_smul_left, real_inner_self_eq_norm_sq]
     field_simp
   have he := (abs_le.mp (abs_real_inner_le_norm (w - normalize x) x)).1
   rw [inner_sub_left, hi] at he
@@ -163,10 +163,15 @@ theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 
   let ν := Measure.pi fun _ : Fin M => stimulusLaw n
   let A : Set (V n × (Fin M → V n)) :=
     {p | θ p.1 < ⟪w p.1, p.1⟫_ℝ ∧ ∀ i, ⟪w p.1, p.2 i⟫_ℝ ≤ θ p.1}
-  have hm : MeasurableSet A := (measurableSet_lt (hθ.comp measurable_fst)
-    ((hw.comp measurable_fst).inner measurable_fst)).inter (measurableSet_all fun i =>
-      measurableSet_le ((hw.comp measurable_fst).inner ((measurable_pi_apply i).comp measurable_snd))
-        (hθ.comp measurable_fst))
+  have hbg (i : Fin M) : MeasurableSet
+      {p : V n × (Fin M → V n) | ⟪w p.1, p.2 i⟫_ℝ ≤ θ p.1} :=
+    measurableSet_le ((hw.comp measurable_fst).inner ((measurable_pi_apply i).comp measurable_snd))
+      (hθ.comp measurable_fst)
+  have hm : MeasurableSet A := by
+    refine (measurableSet_lt (hθ.comp measurable_fst)
+      ((hw.comp measurable_fst).inner measurable_fst)).inter ?_
+    rw [Set.ofPred_forall]
+    exact MeasurableSet.iInter hbg
   apply csSup_le ((Set.nonempty_Ioo.mpr (by linarith : 0 < 1 - 2 * D)).image _)
   rintro _ ⟨ε, ⟨hε, hε'⟩, rfl⟩
   let h := (1 - ε - 2 * D) / (1 + D)
