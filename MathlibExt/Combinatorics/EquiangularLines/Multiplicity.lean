@@ -50,44 +50,8 @@ variable {V : Type*} [Fintype V]
 
 /-! ### Symmetric matrices -/
 
-private lemma dot_mulVec_comm_of_symm {M : Matrix V V ℝ} (hM : Mᵀ = M) (x y : V → ℝ) :
-    x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
-  rw [dotProduct_mulVec, ← mulVec_transpose, hM, dotProduct_comm]
-
-/-- A symmetric matrix whose quadratic form is bounded in absolute value by `Λ` has operator
-norm at most `Λ`. -/
-private lemma mulVec_dot_le {M : Matrix V V ℝ} (hM : Mᵀ = M) {Λ : ℝ} (hΛ : 0 ≤ Λ)
-    (h : ∀ z, |z ⬝ᵥ (M *ᵥ z)| ≤ Λ * (z ⬝ᵥ z)) (x : V → ℝ) :
-    (M *ᵥ x) ⬝ᵥ (M *ᵥ x) ≤ Λ ^ 2 * (x ⬝ᵥ x) := by
-  set y := M *ᵥ x with hy
-  have hxy : x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ y := by rw [dot_mulVec_comm_of_symm hM]
-  have key : ∀ s t : ℝ, (s • x + t • y) ⬝ᵥ (M *ᵥ (s • x + t • y)) =
-      s ^ 2 * (x ⬝ᵥ (M *ᵥ x)) + 2 * s * t * (y ⬝ᵥ y) + t ^ 2 * (y ⬝ᵥ (M *ᵥ y)) := by
-    intro s t
-    simp only [mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, smul_dotProduct,
-      dotProduct_smul, smul_eq_mul, hxy, ← hy]
-    ring
-  have nrm : ∀ s t : ℝ, (s • x + t • y) ⬝ᵥ (s • x + t • y) =
-      s ^ 2 * (x ⬝ᵥ x) + 2 * s * t * (x ⬝ᵥ y) + t ^ 2 * (y ⬝ᵥ y) := by
-    intro s t
-    simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-      dotProduct_comm y x]
-    ring
-  have hb : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun a _ => mul_self_nonneg (x a)
-  rcases hΛ.lt_or_eq with hΛ | hΛ
-  · have h1 := (abs_le.mp (h (Λ • x + (1 : ℝ) • y))).2
-    have h2 := (abs_le.mp (h (Λ • x + (-1 : ℝ) • y))).1
-    rw [key, nrm] at h1 h2
-    have : 2 * Λ * (y ⬝ᵥ y) ≤ 2 * Λ * (Λ ^ 2 * (x ⬝ᵥ x)) := by nlinarith
-    nlinarith
-  · subst hΛ
-    have h1 := (abs_le.mp (h ((1 : ℝ) • x + (1 : ℝ) • y))).2
-    have h2 := (abs_le.mp (h ((1 : ℝ) • x + (-1 : ℝ) • y))).1
-    rw [key] at h1 h2
-    nlinarith
-
-/-- Iterating `mulVec_dot_le`: $x^\top M^{2k} x \le \Lambda^{2k} x^\top x$. -/
-private lemma dot_pow_mulVec_le [DecidableEq V] {M : Matrix V V ℝ} (hM : Mᵀ = M) {Λ : ℝ}
+/-- Iterating `mulVec_dotProduct_le`: $x^\top M^{2k} x \le \Lambda^{2k} x^\top x$. -/
+private lemma dot_pow_mulVec_le [DecidableEq V] {M : Matrix V V ℝ} (hM : M.IsSymm) {Λ : ℝ}
     (hΛ : 0 ≤ Λ) (h : ∀ z, |z ⬝ᵥ (M *ᵥ z)| ≤ Λ * (z ⬝ᵥ z)) (k : ℕ) (x : V → ℝ) :
     x ⬝ᵥ ((M ^ (2 * k)) *ᵥ x) ≤ Λ ^ (2 * k) * (x ⬝ᵥ x) := by
   have h1 : ∀ k : ℕ, ((M ^ k) *ᵥ x) ⬝ᵥ ((M ^ k) *ᵥ x) ≤ Λ ^ (2 * k) * (x ⬝ᵥ x) := by
@@ -96,11 +60,10 @@ private lemma dot_pow_mulVec_le [DecidableEq V] {M : Matrix V V ℝ} (hM : Mᵀ 
     | zero => simp
     | succ k ih =>
       rw [pow_succ', ← mulVec_mulVec]
-      calc _ ≤ Λ ^ 2 * ((M ^ k *ᵥ x) ⬝ᵥ (M ^ k *ᵥ x)) := mulVec_dot_le hM hΛ h _
+      calc _ ≤ Λ ^ 2 * ((M ^ k *ᵥ x) ⬝ᵥ (M ^ k *ᵥ x)) := mulVec_dotProduct_le hM hΛ h _
         _ ≤ Λ ^ 2 * (Λ ^ (2 * k) * (x ⬝ᵥ x)) := by gcongr
         _ = _ := by ring
-  have hs : (M ^ k)ᵀ = M ^ k := by rw [transpose_pow, hM]
-  rw [two_mul, pow_add, ← mulVec_mulVec, dot_mulVec_comm_of_symm hs, ← two_mul]
+  rw [two_mul, pow_add, ← mulVec_mulVec, (hM.pow k).dotProduct_mulVec_comm, ← two_mul]
   exact h1 k
 
 private lemma pow_mulVec_of_mulVec_eq [DecidableEq V] {M : Matrix V V ℝ} {y : V → ℝ} {c : ℝ}
@@ -319,7 +282,7 @@ private lemma topEig_pow_add_one_le (G : SimpleGraph V) [DecidableRel G.Adj]
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun b _ => hent a b
   have hspec : y ⬝ᵥ ((L.adjMatrix ℝ ^ (2 * r₁)) *ᵥ y) ≤ topEig G T ^ (2 * r₁) * (y ⬝ᵥ y) :=
-    dot_pow_mulVec_le (SimpleGraph.transpose_adjMatrix L) (topEig_nonneg G T)
+    dot_pow_mulVec_le L.isSymm_adjMatrix (topEig_nonneg G T)
       (fun z => abs_adjQuad_restr_le G T z) r₁ y
   rw [hpowK, hy1] at hsum
   rw [hy1, mul_one] at hspec

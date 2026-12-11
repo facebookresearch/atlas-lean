@@ -8,23 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
-# Equiangular lines: basic definitions
+# Equiangular lines: spectral definitions
 
-Definitions shared by the proof of the theorem of Jiang, Tidor, Yao, Zhang and Zhao on
-equiangular lines with a fixed angle.
+Spectral definitions for finite simple graphs, shared by the proof of the theorem of Jiang,
+Tidor, Yao, Zhang and Zhao on equiangular lines with a fixed angle.
 
 * `adjQuad G x` is the adjacency quadratic form `xᵀ A_G x`.
 * `SupportedOn S x` says that `x` vanishes outside `S`.
 * `topEig G S` is the largest eigenvalue of the adjacency matrix of the subgraph of `G` induced
   on `S`, written as the supremum of the Rayleigh quotient over unit vectors supported on `S`
   (it is `0` when `S` is empty).
-* `gramForm G μ` is the matrix `μ I - A_G + J / 2`.
-* `negGraph w α` is the graph on the index set of a family of vectors `w` whose edges join the
-  pairs with inner product `-α`.
 
 Source: Z. Jiang, J. Tidor, Y. Yao, S. Zhang, and Y. Zhao, *Equiangular lines with a fixed
 angle*, Ann. of Math. (2) 194 (2021), 729–743, Section 3.
@@ -54,24 +51,5 @@ with $x^\top x = 1$, i.e. the largest eigenvalue of the adjacency matrix of the 
 induced on $S$; it is $0$ when $S$ is empty (the supremum of the empty set of reals). -/
 noncomputable def topEig (G : SimpleGraph V) [DecidableRel G.Adj] (S : Set V) : ℝ :=
   sSup (adjQuad G '' {x | SupportedOn S x ∧ x ⬝ᵥ x = 1})
-
-/-- **Gram form of a graph.** For a finite simple graph $G$ and a real number $\mu$,
-`gramForm G μ` is the matrix $\mu I - A_G + \frac12 J$, where $J$ is the all-ones matrix. -/
-noncomputable def gramForm [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
-    Matrix V V ℝ :=
-  μ • (1 : Matrix V V ℝ) - G.adjMatrix ℝ + (1 / 2 : ℝ) • Matrix.of fun _ _ => 1
-
-/-- **Graph of negative inner products.** For a family $(w_i)_{i \in \iota}$ of vectors in a real
-inner product space and a real number $\alpha$, `negGraph w α` joins distinct indices $i \ne j$
-exactly when $\langle w_i, w_j \rangle = -\alpha$. -/
-def negGraph {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (w : ι → E)
-    (α : ℝ) : SimpleGraph ι where
-  Adj i j := i ≠ j ∧ inner ℝ (w i) (w j) = -α
-  symm := ⟨fun i j h => ⟨h.1.symm, by rw [real_inner_comm]; exact h.2⟩⟩
-  loopless := ⟨fun i h => h.1 rfl⟩
-
-noncomputable instance {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (w : ι → E)
-    (α : ℝ) : DecidableRel (negGraph w α).Adj :=
-  Classical.decRel _
 
 end MathlibExt.Combinatorics.EquiangularLines

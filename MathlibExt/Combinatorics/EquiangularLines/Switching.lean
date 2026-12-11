@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.EquiangularLines.Basic
+public import MathlibExt.Combinatorics.EquiangularLines.Gram
 import MathlibExt.Combinatorics.SimpleGraph.RamseyErdosLowerBound
 import Mathlib.Combinatorics.SimpleGraph.Clique
 

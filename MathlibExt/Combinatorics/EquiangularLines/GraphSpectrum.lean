@@ -12,6 +12,8 @@ public import MathlibExt.Combinatorics.EquiangularLines.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Top eigenvalues of adjacency matrices
@@ -29,6 +31,11 @@ subgraph of a finite simple graph `G` induced on a vertex set `S`.
 * `finrank_ker_mul_pow_le_trace`: $\dim\ker(\mu I - A_G)\,\mu^{2s} \le \operatorname{tr} A_G^{2s}$.
 * `spectralRadius_adjMatrix`: the spectral radius of $A_G$ is `topEig G univ`.
 * `topEig_induce`: `topEig` of an induced subgraph is `topEig` of its vertex set.
+
+Auxiliary facts shared with later files: `dotProduct_abs_abs` ($|x|^\top |x| = x^\top x$),
+`mulVec_dotProduct_le` (a bound on the quadratic form of a symmetric matrix bounds its operator
+norm), and `extend_val_restrict`, `dotProduct_extend_val`, `adjMatrix_mulVec_extend_val`,
+`adjQuad_extend_val` (extension by zero from a vertex set to all vertices).
 -/
 
 @[expose] public section
@@ -46,12 +53,12 @@ private lemma adjMatrix_nonneg (u w : V) : 0 ≤ G.adjMatrix ℝ u w := by
   rw [SimpleGraph.adjMatrix_apply]
   split_ifs <;> norm_num
 
-private lemma dotProduct_adjMatrix_mulVec_comm (y z : V → ℝ) :
-    y ⬝ᵥ (G.adjMatrix ℝ *ᵥ z) = z ⬝ᵥ (G.adjMatrix ℝ *ᵥ y) := by
-  rw [dotProduct_mulVec, ← mulVec_transpose, SimpleGraph.transpose_adjMatrix, dotProduct_comm]
-
-private lemma dotProduct_self_nonneg' (x : V → ℝ) : 0 ≤ x ⬝ᵥ x :=
-  Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
+/-- **Absolute values preserve length.** For a real vector $x$ indexed by a finite type, the
+entrywise absolute value $|x| = (|x_v|)_v$ satisfies $|x|^\top |x| = x^\top x$. Standard fact,
+derived here. -/
+theorem dotProduct_abs_abs (x : V → ℝ) :
+    (fun v => |x v|) ⬝ᵥ (fun v => |x v|) = x ⬝ᵥ x := by
+  simp [dotProduct, abs_mul_abs_self]
 
 private lemma continuous_adjQuad : Continuous (adjQuad G) :=
   Continuous.dotProduct continuous_id (Continuous.matrix_mulVec continuous_const continuous_id)
@@ -95,7 +102,7 @@ private lemma adjQuad_smul (c : ℝ) (x : V → ℝ) : adjQuad G (c • x) = c ^
 private lemma adjQuad_add_single [DecidableEq V] (x : V → ℝ) (v : V) (t : ℝ) :
     adjQuad G (x + Pi.single v t) = adjQuad G x + 2 * t * (G.adjMatrix ℝ *ᵥ x) v := by
   have h := adjQuad_single G v t
-  have hc := dotProduct_adjMatrix_mulVec_comm G x (Pi.single v t)
+  have hc := (G.isSymm_adjMatrix (α := ℝ)).dotProduct_mulVec_comm (x := x) (y := Pi.single v t)
   simp only [adjQuad] at h ⊢
   simp only [mulVec_add, dotProduct_add, add_dotProduct, h, hc, single_dotProduct]
   ring
@@ -121,15 +128,15 @@ private lemma edist_le_of_adjMatrix_pow_apply_ne_zero [DecidableEq V] {s : ℕ}
   have hp' : p.length = s := hp
   exact (G.edist_le p.reverse).trans (by simp [hp'])
 
-/-- A symmetric matrix whose quadratic form is bounded by `l` in absolute value has operator
-norm at most `l`. -/
-private lemma mulVec_dotProduct_le {M : Matrix V V ℝ} (hM : Mᵀ = M) {l : ℝ} (hl : 0 ≤ l)
+/-- **Operator norm from the quadratic form.** Let $M$ be a real symmetric $V \times V$ matrix,
+$V$ finite, and let $l \ge 0$ satisfy $|y^\top M y| \le l\, y^\top y$ for every real vector $y$
+indexed by $V$. Then $(My)^\top (My) \le l^2\, y^\top y$ for every such $y$. Standard fact,
+derived here. -/
+theorem mulVec_dotProduct_le {M : Matrix V V ℝ} (hM : M.IsSymm) {l : ℝ} (hl : 0 ≤ l)
     (hq : ∀ y, |y ⬝ᵥ (M *ᵥ y)| ≤ l * (y ⬝ᵥ y)) (y : V → ℝ) :
     (M *ᵥ y) ⬝ᵥ (M *ᵥ y) ≤ l ^ 2 * (y ⬝ᵥ y) := by
   set z := M *ᵥ y with hz
-  have hsym : ∀ a b : V → ℝ, a ⬝ᵥ (M *ᵥ b) = b ⬝ᵥ (M *ᵥ a) := fun a b => by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hM, dotProduct_comm]
-  have hyz : y ⬝ᵥ (M *ᵥ z) = z ⬝ᵥ z := by rw [hsym, ← hz]
+  have hyz : y ⬝ᵥ (M *ᵥ z) = z ⬝ᵥ z := by rw [hM.dotProduct_mulVec_comm, ← hz]
   have hzy : z ⬝ᵥ y = y ⬝ᵥ z := dotProduct_comm _ _
   have key : ∀ t : ℝ, 4 * t * (z ⬝ᵥ z) ≤ 2 * l * (y ⬝ᵥ y + t ^ 2 * (z ⬝ᵥ z)) := by
     intro t
@@ -139,7 +146,7 @@ private lemma mulVec_dotProduct_le {M : Matrix V V ℝ} (hM : Mᵀ = M) {l : ℝ
       sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul,
       ← hz, hyz, hzy] at h1 h2
     linear_combination h1 + h2
-  have hzz := dotProduct_self_nonneg' z
+  have hzz : 0 ≤ z ⬝ᵥ z := by simpa using dotProduct_star_self_nonneg z
   rcases hl.eq_or_lt with rfl | hlpos
   · nlinarith [key 1]
   · have h := mul_le_mul_of_nonneg_left (key l⁻¹) hl
@@ -161,7 +168,7 @@ private lemma topEig_empty : topEig G ∅ = 0 := by
 where $\lambda_1(G[S])$ is `topEig G S`. -/
 theorem adjQuad_le_topEig {S : Set V} {x : V → ℝ} (hx : SupportedOn S x) :
     adjQuad G x ≤ topEig G S * (x ⬝ᵥ x) := by
-  rcases (dotProduct_self_nonneg' x).eq_or_lt with h0 | hpos
+  rcases (show 0 ≤ x ⬝ᵥ x by simpa using dotProduct_star_self_nonneg x).eq_or_lt with h0 | hpos
   · have : x = 0 := dotProduct_self_eq_zero.mp h0.symm
     simp [this, adjQuad]
   set c := Real.sqrt (x ⬝ᵥ x) with hc_def
@@ -210,10 +217,8 @@ theorem exists_nonneg_eq_topEig {S : Set V} (hS : S.Nonempty) :
   obtain ⟨v, hv⟩ := hS
   obtain ⟨x, hxK, hx⟩ := ((isCompact_unitSet S).image (continuous_adjQuad G)).sSup_mem
     ⟨_, _, single_mem_unitSet hv, rfl⟩
-  have habs : (fun v => |x v|) ⬝ᵥ (fun v => |x v|) = x ⬝ᵥ x := by
-    simp [dotProduct, abs_mul_abs_self]
   have hmem : (fun v => |x v|) ∈ {x : V → ℝ | SupportedOn S x ∧ x ⬝ᵥ x = 1} :=
-    ⟨fun v hv => by simp [hxK.1 v hv], habs.trans hxK.2⟩
+    ⟨fun v hv => by simp [hxK.1 v hv], (dotProduct_abs_abs x).trans hxK.2⟩
   refine ⟨_, hmem.1, fun v => abs_nonneg _, hmem.2, le_antisymm
     (le_csSup (bddAbove_image G S) ⟨_, hmem, rfl⟩) ?_⟩
   calc topEig G S = adjQuad G x := hx.symm
@@ -273,8 +278,6 @@ theorem adjMatrix_pow_apply_self_le [DecidableEq V] (v : V) (r : ℕ) :
     have hyB : y ⬝ᵥ (B *ᵥ y) = adjQuad G w := by rw [hBmul, hDdot]; rfl
     have hsupp : SupportedOn T (fun u => |w u|) := fun u hu => by
       simp [hw, mulVec_diagonal, d, hu]
-    have habs : (fun u => |w u|) ⬝ᵥ (fun u => |w u|) = w ⬝ᵥ w := by
-      simp [dotProduct, abs_mul_abs_self]
     have hww : w ⬝ᵥ w ≤ y ⬝ᵥ y := by
       refine Finset.sum_le_sum fun u _ => ?_
       by_cases hu : u ∈ T
@@ -283,7 +286,7 @@ theorem adjMatrix_pow_apply_self_le [DecidableEq V] (v : V) (r : ℕ) :
     calc |y ⬝ᵥ (B *ᵥ y)| = |adjQuad G w| := by rw [hyB]
       _ ≤ adjQuad G (fun u => |w u|) := abs_adjQuad_le G w
       _ ≤ l * ((fun u => |w u|) ⬝ᵥ (fun u => |w u|)) := adjQuad_le_topEig G hsupp
-      _ ≤ l * (y ⬝ᵥ y) := by rw [habs]; exact mul_le_mul_of_nonneg_left hww hl
+      _ ≤ l * (y ⬝ᵥ y) := by rw [dotProduct_abs_abs]; exact mul_le_mul_of_nonneg_left hww hl
   let w : ℕ → V → ℝ := fun s u => (A ^ s) u v
   have hAw : ∀ s, A *ᵥ w s = w (s + 1) := fun s => by
     funext u
@@ -371,8 +374,9 @@ theorem finrank_ker_mul_pow_le_trace [DecidableEq V] (μ : ℝ) (s : ℕ) :
     _ ≤ ∑ v, ∑ u, (A ^ s) u v ^ 2 := Finset.sum_le_sum fun v _ => hbessel v
     _ = ∑ v, (A ^ (2 * s)) v v := by simp [hA, adjMatrix_pow_two_mul_apply_self]
 
-/-- **Spectral radius.** The spectral radius of the adjacency matrix of $G$ over $\mathbb{R}$ is
-`topEig G univ`, the largest adjacency eigenvalue. -/
+/-- **Spectral radius.** For a finite simple graph $G$ on $V$, the spectral radius of its real
+adjacency matrix $A_G$ is `ENNReal.ofReal (topEig G univ)`. Here `topEig G univ` is the largest
+eigenvalue of $A_G$ when $V$ is nonempty, and $0$ when $V$ is empty. -/
 theorem spectralRadius_adjMatrix :
     spectralRadius ℝ (G.adjMatrix ℝ) = ENNReal.ofReal (topEig G Set.univ) := by
   classical
@@ -385,15 +389,12 @@ theorem spectralRadius_adjMatrix :
   have hbound : ∀ (k : ℝ) (x : V → ℝ), x ≠ 0 → G.adjMatrix ℝ *ᵥ x = k • x →
       |k| ≤ topEig G Set.univ := by
     intro k x hx0 hx
-    have hpos : 0 < x ⬝ᵥ x :=
-      (dotProduct_self_nonneg' x).lt_of_ne (Ne.symm (mt dotProduct_self_eq_zero.mp hx0))
+    have hpos : 0 < x ⬝ᵥ x := by simpa using dotProduct_star_self_pos_iff.2 hx0
     have hq : adjQuad G x = k * (x ⬝ᵥ x) := by
       rw [adjQuad, hx, dotProduct_smul, smul_eq_mul]
-    have habs : (fun v => |x v|) ⬝ᵥ (fun v => |x v|) = x ⬝ᵥ x := by
-      simp [dotProduct, abs_mul_abs_self]
     have h1 := (abs_adjQuad_le G x).trans
       (adjQuad_le_topEig G (S := Set.univ) (fun v hv => absurd (Set.mem_univ v) hv))
-    rw [habs, hq, abs_mul, abs_of_pos hpos] at h1
+    rw [dotProduct_abs_abs, hq, abs_mul, abs_of_pos hpos] at h1
     exact le_of_mul_le_mul_right h1 hpos
   simp only [spectralRadius]
   apply le_antisymm
@@ -417,49 +418,91 @@ theorem spectralRadius_adjMatrix :
       refine le_iSup₂_of_le (topEig G Set.univ) ((hmem _).mpr (Or.inr ⟨x, hx0, hev⟩)) ?_
       rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Real.norm_of_nonneg (topEig_nonneg G _)]
 
-/-- **Induced subgraphs.** The largest adjacency eigenvalue of the subgraph induced on a finite
-vertex set $S$ is `topEig G S`. -/
+/-! ### Extension by zero -/
+
+section ExtendByZero
+
+variable {s : Set V}
+
+omit [Fintype V] in
+private lemma extend_val_apply_coe (y : s → ℝ) (t : s) :
+    Function.extend Subtype.val y 0 (t : V) = y t :=
+  Subtype.val_injective.extend_apply y 0 t
+
+omit [Fintype V] in
+private lemma extend_val_apply_of_notMem (y : s → ℝ) {v : V} (hv : v ∉ s) :
+    Function.extend Subtype.val y 0 v = 0 :=
+  Function.extend_apply' _ _ _ fun ⟨t, ht⟩ => hv (ht ▸ t.2)
+
+private lemma sum_eq_sum_subtype [Fintype s] (f : V → ℝ) (hf : ∀ v ∉ s, f v = 0) :
+    ∑ v, f v = ∑ t : s, f t := by
+  rw [← Finset.sum_subtype s.toFinset (by simp) f]
+  exact (Finset.sum_subset (Finset.subset_univ _)
+    (fun v _ hv => hf v (by simpa using hv))).symm
+
+omit [Fintype V] in
+/-- **Restricting and extending by zero.** Let $s \subseteq V$ and let $x$ be a real vector
+indexed by $V$ that is supported on $s$. Extending the restriction $x|_s : s \to \mathbb{R}$ by
+zero, i.e. forming `Function.extend Subtype.val (fun t : s => x t) 0`, gives back $x$. -/
+theorem extend_val_restrict {x : V → ℝ} (hx : SupportedOn s x) :
+    Function.extend Subtype.val (fun t : s => x t) 0 = x := by
+  funext v
+  by_cases hv : v ∈ s
+  · exact extend_val_apply_coe (fun t : s => x t) ⟨v, hv⟩
+  · rw [extend_val_apply_of_notMem _ hv, hx v hv]
+
+/-- **Length of an extension by zero.** Let $V$ be finite, $s \subseteq V$ and
+$y : s \to \mathbb{R}$, and let $\tilde y$ be the extension of $y$ by zero,
+`Function.extend Subtype.val y 0`, so $\tilde y_v = y_v$ for $v \in s$ and $\tilde y_v = 0$
+for $v \notin s$. Then $\tilde y^\top \tilde y = y^\top y$. -/
+theorem dotProduct_extend_val [Fintype s] (y : s → ℝ) :
+    Function.extend Subtype.val y 0 ⬝ᵥ Function.extend Subtype.val y 0 = y ⬝ᵥ y := by
+  simp only [dotProduct]
+  rw [sum_eq_sum_subtype (s := s) _ fun v hv => by simp [extend_val_apply_of_notMem y hv]]
+  simp
+
+/-- **Adjacency matrix on an extension by zero.** Let $G$ be a finite simple graph on $V$, let
+$s \subseteq V$, let $y : s \to \mathbb{R}$ and let $\tilde y$ be its extension by zero,
+`Function.extend Subtype.val y 0`. Then for every $t \in s$,
+$(A_G \tilde y)_t = (A_{G[s]}\, y)_t$, where $G[s]$ is the subgraph of $G$ induced on $s$. -/
+theorem adjMatrix_mulVec_extend_val [Fintype s] [DecidableRel (G.induce s).Adj] (y : s → ℝ)
+    (t : s) :
+    (G.adjMatrix ℝ *ᵥ Function.extend Subtype.val y 0) t = ((G.induce s).adjMatrix ℝ *ᵥ y) t := by
+  simp only [mulVec, dotProduct]
+  rw [sum_eq_sum_subtype (s := s) _ fun v hv => by simp [extend_val_apply_of_notMem y hv]]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [extend_val_apply_coe]
+  simp [SimpleGraph.adjMatrix_apply]
+
+/-- **Adjacency form on an extension by zero.** Let $G$ be a finite simple graph on $V$, let
+$s \subseteq V$, let $y : s \to \mathbb{R}$ and let $\tilde y$ be its extension by zero,
+`Function.extend Subtype.val y 0`. Then $\tilde y^\top A_G \tilde y = y^\top A_{G[s]}\, y$,
+where $G[s]$ is the subgraph of $G$ induced on $s$. -/
+theorem adjQuad_extend_val [Fintype s] [DecidableRel (G.induce s).Adj] (y : s → ℝ) :
+    adjQuad G (Function.extend Subtype.val y 0) = adjQuad (G.induce s) y := by
+  unfold adjQuad
+  simp only [dotProduct]
+  rw [sum_eq_sum_subtype (s := s) _ fun v hv => by simp [extend_val_apply_of_notMem y hv]]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rw [extend_val_apply_coe, adjMatrix_mulVec_extend_val]
+
+end ExtendByZero
+
+/-- **Induced subgraphs.** For a finite simple graph $G$ on $V$ and a finite vertex set $S$,
+`topEig` of the induced subgraph $G[S]$ over all of its vertices equals `topEig G S`. Both are
+the largest adjacency eigenvalue of $G[S]$ when $S$ is nonempty, and $0$ when $S$ is empty. -/
 theorem topEig_induce (S : Finset V) [DecidableRel (G.induce (S : Set V)).Adj] :
     topEig (G.induce (S : Set V)) Set.univ = topEig G S := by
-  classical
-  let ext : (↥(S : Set V) → ℝ) → V → ℝ := fun y v => if h : v ∈ S then y ⟨v, h⟩ else 0
-  have hsum : ∀ f : V → ℝ, (∀ v, v ∉ S → f v = 0) → ∑ v, f v = ∑ v : ↥(S : Set V), f v := by
-    intro f hf
-    rw [← Finset.sum_subset (Finset.subset_univ S) (fun v _ hv => hf v hv)]
-    exact Finset.sum_subtype S (fun _ => Iff.rfl) f
-  have hext : ∀ (y : ↥(S : Set V) → ℝ) (u : ↥(S : Set V)), ext y u = y u := fun y u => by
-    simp [ext]
-  have hextS : ∀ y v, v ∉ S → ext y v = 0 := fun y v hv => by simp [ext, hv]
-  have hdot : ∀ y, ext y ⬝ᵥ ext y = y ⬝ᵥ y := by
-    intro y
-    simp only [dotProduct]
-    rw [hsum _ fun v hv => by simp [hextS y v hv]]
-    simp [hext]
-  have hq : ∀ y, adjQuad G (ext y) = adjQuad (G.induce (S : Set V)) y := by
-    intro y
-    simp only [adjQuad, dotProduct, mulVec]
-    rw [hsum _ fun v hv => by simp [hextS y v hv]]
-    refine Finset.sum_congr rfl fun u _ => ?_
-    rw [hext, hsum _ fun v hv => by simp [hextS y v hv]]
-    congr 1
-    refine Finset.sum_congr rfl fun w _ => ?_
-    rw [hext]
-    simp [SimpleGraph.adjMatrix_apply]
-  have hrestr : ∀ x : V → ℝ, SupportedOn S x → ext (fun u => x u) = x := by
-    intro x hx
-    funext v
-    by_cases hv : v ∈ S
-    · simp [ext, hv]
-    · rw [hextS (fun u => x u) v hv, hx v hv]
   unfold topEig
   congr 1
   ext r
   constructor
   · rintro ⟨y, ⟨-, hy⟩, rfl⟩
-    exact ⟨ext y, ⟨hextS y, (hdot y).trans hy⟩, hq y⟩
+    exact ⟨Function.extend Subtype.val y 0, ⟨fun v hv => extend_val_apply_of_notMem y hv,
+      (dotProduct_extend_val y).trans hy⟩, adjQuad_extend_val G y⟩
   · rintro ⟨x, ⟨hxS, hx1⟩, rfl⟩
     refine ⟨fun u => x u, ⟨fun _ h => absurd (Set.mem_univ _) h, ?_⟩, ?_⟩
-    · rw [← hdot, hrestr x hxS, hx1]
-    · rw [← hq, hrestr x hxS]
+    · rw [← dotProduct_extend_val, extend_val_restrict hxS, hx1]
+    · rw [← adjQuad_extend_val, extend_val_restrict hxS]
 
 end MathlibExt.Combinatorics.EquiangularLines

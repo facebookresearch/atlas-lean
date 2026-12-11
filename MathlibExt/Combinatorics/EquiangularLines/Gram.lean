@@ -8,14 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.EquiangularLines.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Equiangular families and Gram forms of graphs
+
+* `gramForm G μ` is the matrix $\mu I - A_G + J/2$, where $J$ is the all-ones matrix.
+* `negGraph w α` is the graph on the index set of a family of vectors `w` whose edges join the
+  pairs with inner product $-\alpha$.
+* `posSemidef_allOnes`: the all-ones matrix $J$ is positive semidefinite.
 
 Let $0 < \alpha < 1$ and $\mu = (1 - \alpha)/(2\alpha)$. The Gram matrix of unit vectors with
 pairwise inner products $\pm\alpha$ is $2\alpha(\mu I - A_G + J/2)$, where $G$ joins the pairs
@@ -31,6 +37,43 @@ angle*, Ann. of Math. (2) 194 (2021), 729–743, Lemma 3.1.
 namespace MathlibExt.Combinatorics.EquiangularLines
 
 open Matrix
+
+section Defs
+
+variable {V : Type*}
+
+/-- **Gram form of a graph.** For a finite simple graph $G$ and a real number $\mu$,
+`gramForm G μ` is the matrix $\mu I - A_G + \frac12 J$, where $J$ is the all-ones matrix. -/
+noncomputable def gramForm [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
+    Matrix V V ℝ :=
+  μ • (1 : Matrix V V ℝ) - G.adjMatrix ℝ + (1 / 2 : ℝ) • Matrix.of fun _ _ => 1
+
+/-- **Graph of negative inner products.** For a family $(w_i)_{i \in \iota}$ of vectors in a real
+inner product space and a real number $\alpha$, `negGraph w α` joins distinct indices $i \ne j$
+exactly when $\langle w_i, w_j \rangle = -\alpha$. -/
+def negGraph {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (w : ι → E)
+    (α : ℝ) : SimpleGraph ι where
+  Adj i j := i ≠ j ∧ inner ℝ (w i) (w j) = -α
+  symm := ⟨fun i j h => ⟨h.1.symm, by rw [real_inner_comm]; exact h.2⟩⟩
+  loopless := ⟨fun i h => h.1 rfl⟩
+
+noncomputable instance {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (w : ι → E)
+    (α : ℝ) : DecidableRel (negGraph w α).Adj :=
+  Classical.decRel _
+
+end Defs
+
+/-- **The all-ones matrix is positive semidefinite.** For any type $V$, the real
+$V \times V$ matrix $J$ all of whose entries are $1$ is positive semidefinite. Standard fact,
+derived here. -/
+theorem posSemidef_allOnes {V : Type*} :
+    (Matrix.of fun _ _ => (1 : ℝ) : Matrix V V ℝ).PosSemidef := by
+  have hJ : (Matrix.of fun _ _ => (1 : ℝ) : Matrix V V ℝ) =
+      vecMulVec (fun _ => (1 : ℝ)) (star fun _ => (1 : ℝ)) := by
+    ext i j
+    simp [vecMulVec_apply]
+  rw [hJ]
+  exact posSemidef_vecMulVec_self_star _
 
 /-- Entries of `gramForm G μ`. -/
 private lemma gramForm_apply {V : Type*} [DecidableEq V] (G : SimpleGraph V)

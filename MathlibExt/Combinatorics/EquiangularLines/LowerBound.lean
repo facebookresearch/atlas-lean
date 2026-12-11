@@ -9,9 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.EquiangularLines.GraphSpectrum
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.Algebra.Order.Star.Real
+public import MathlibExt.Combinatorics.EquiangularLines.Gram
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The lower-bound construction
@@ -22,7 +21,8 @@ to reach $(d - 1) + \lfloor (d-1)/(k-1) \rfloor$ vertices has a positive semidef
 $\mu I - A_G + J/2$ of rank at most $d$.
 
 Source: Z. Jiang, J. Tidor, Y. Yao, S. Zhang, and Y. Zhao, *Equiangular lines with a fixed
-angle*, Ann. of Math. (2) 194 (2021), 729–743, Proposition 3.2.
+angle*, Ann. of Math. (2) 194 (2021), 729–743, the construction in the proof of
+Proposition 3.2.
 -/
 
 @[expose] public section
@@ -110,7 +110,7 @@ on $(d - 1) + \lfloor (d-1)/(k-1) \rfloor$ vertices whose matrix $\mu I - A_G + 
 semidefinite of rank at most $d$.
 
 Source: Z. Jiang, J. Tidor, Y. Yao, S. Zhang, and Y. Zhao, *Equiangular lines with a fixed
-angle*, Ann. of Math. (2) 194 (2021), Proposition 3.2. -/
+angle*, Ann. of Math. (2) 194 (2021), the construction in the proof of Proposition 3.2. -/
 theorem exists_graph_gramForm_of_spectralRadius {μ : ℝ} (hμ : 0 < μ) {k : ℕ}
     (H : SimpleGraph (Fin k)) [DecidableRel H.Adj]
     (hH : spectralRadius ℝ (H.adjMatrix ℝ) = ENNReal.ofReal μ) {d : ℕ} (hd : 1 ≤ d) :
@@ -147,13 +147,6 @@ theorem exists_graph_gramForm_of_spectralRadius {μ : ℝ} (hμ : 0 < μ) {k : �
       Matrix ((Fin q × Fin k) ⊕ Fin m) ((Fin q × Fin k) ⊕ Fin m) ℝ) =
       vecMulVec (fun _ => 1 / 2) 1 := by
     ext; simp [vecMulVec]
-  have hJpsd : (Matrix.of fun _ _ => (1 : ℝ) :
-      Matrix ((Fin q × Fin k) ⊕ Fin m) ((Fin q × Fin k) ⊕ Fin m) ℝ).PosSemidef := by
-    have : (Matrix.of fun _ _ => (1 : ℝ) :
-        Matrix ((Fin q × Fin k) ⊕ Fin m) ((Fin q × Fin k) ⊕ Fin m) ℝ) = vecMulVec 1 (star 1) := by
-      ext; simp [vecMulVec]
-    rw [this]
-    exact posSemidef_vecMulVec_self_star 1
   have hMrank : M.rank ≤ d - 1 := by
     rcases Nat.eq_zero_or_pos q with h0 | hqpos
     · have := M.rank_le_card_width
@@ -196,7 +189,7 @@ theorem exists_graph_gramForm_of_spectralRadius {μ : ℝ} (hμ : 0 < μ) {k : �
     have := rank_add_rank_le_card_of_mul_eq_zero hMB
     omega
   refine ⟨(Fin q × Fin k) ⊕ Fin m, inferInstance, inferInstance, G, inferInstance, hcard, ?_, ?_⟩
-  · exact hMpsd.add (hJpsd.smul (by norm_num))
+  · exact hMpsd.add (posSemidef_allOnes.smul (by norm_num))
   · calc (gramForm G μ).rank ≤ M.rank + ((1 / 2 : ℝ) • (Matrix.of fun _ _ => (1 : ℝ) :
           Matrix ((Fin q × Fin k) ⊕ Fin m) ((Fin q × Fin k) ⊕ Fin m) ℝ)).rank :=
           rank_add_le' _ _

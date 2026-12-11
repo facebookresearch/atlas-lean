@@ -8,19 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.EquiangularLines.Gram
 public import MathlibExt.Combinatorics.EquiangularLines.Multiplicity
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The upper bound for graphs with a positive semidefinite Gram form
 
-Let $\mu > 0$ and let $G$ be a graph of maximum degree at most $\Delta$ whose matrix
-$\mu I - A_G + J/2$ is positive semidefinite of rank at most $d$. Either $|V(G)|$ exceeds
-$d + 1$ by at most $\varepsilon |V(G)|$ plus a constant, or the largest adjacency eigenvalue of
-$G$ is at most $\mu$, some graph has spectral radius exactly $\mu$, and
-$|V(G)|(k - 1) \le k(d - 1)$ for every lower bound $k$ on the number of vertices of such graphs.
+Let $\mu > 0$, $\varepsilon > 0$, let $k$ be a lower bound on the number of vertices of the
+graphs with spectral radius exactly $\mu$, and let $G$ be a graph of maximum degree at most
+$\Delta$ whose matrix $\mu I - A_G + J/2$ is positive semidefinite of rank at most $d$. Either
+$|V(G)|$ exceeds $d + 1$ by at most $\varepsilon |V(G)|$ plus a constant depending only on
+$\mu$, $\Delta$, $\varepsilon$ and $k$, or some graph has spectral radius exactly $\mu$ and
+$|V(G)|(k - 1) \le k(d - 1)$.
 
 Source: Z. Jiang, J. Tidor, Y. Yao, S. Zhang, and Y. Zhao, *Equiangular lines with a fixed
 angle*, Ann. of Math. (2) 194 (2021), 729–743, proof of Theorem 1.2 in Section 3.
@@ -53,18 +53,6 @@ private lemma finrank_le_finrank_inf_add_one (W : Submodule ℝ (V → ℝ)) :
     simpa using Submodule.finrank_le (LinearMap.range (sumL (V := V)))
   have h4 := Submodule.finrank_le (W ⊔ LinearMap.ker (sumL (V := V)))
   omega
-
-private lemma dot_self_nonneg (x : V → ℝ) : 0 ≤ x ⬝ᵥ x :=
-  Finset.sum_nonneg fun v _ => mul_self_nonneg (x v)
-
-private lemma dot_self_pos {x : V → ℝ} (hx : x ≠ 0) : 0 < x ⬝ᵥ x := by
-  obtain ⟨v, hv⟩ := Function.ne_iff.mp hx
-  exact Finset.sum_pos' (fun v _ => mul_self_nonneg (x v))
-    ⟨v, Finset.mem_univ _, mul_self_pos.mpr (by simpa using hv)⟩
-
-private lemma dot_abs (x : V → ℝ) :
-    (fun v => |x v|) ⬝ᵥ (fun v => |x v|) = x ⬝ᵥ x := by
-  simp [dotProduct, abs_mul_abs_self]
 
 variable [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
@@ -159,9 +147,9 @@ private lemma key_false {μ : ℝ}
   set x' : V → ℝ := fun v => |x v|
   set y' : V → ℝ := fun v => |y v|
   have hx'q : μ * (x' ⬝ᵥ x') < adjQuad G x' := by
-    rw [dot_abs]; linarith [abs_adjQuad_le G x, le_abs_self (adjQuad G x)]
+    rw [dotProduct_abs_abs]; linarith [abs_adjQuad_le G x, le_abs_self (adjQuad G x)]
   have hy'q : μ * (y' ⬝ᵥ y') ≤ adjQuad G y' := by
-    rw [dot_abs]; linarith [abs_adjQuad_le G y, le_abs_self (adjQuad G y)]
+    rw [dotProduct_abs_abs]; linarith [abs_adjQuad_le G y, le_abs_self (adjQuad G y)]
   have hb : 0 < ∑ v, y' v := by
     obtain ⟨v, hv⟩ := Function.ne_iff.mp hy0
     exact Finset.sum_pos' (fun v _ => abs_nonneg (y v))
@@ -228,8 +216,8 @@ private lemma abs_mem_kerB {μ : ℝ} (hq : ∀ y : V → ℝ, adjQuad G y ≤ �
   rw [hx, dotProduct_zero] at h0
   apply (posSemidef_B G hq).dotProduct_mulVec_zero_iff.mp
   have h1 := hq (fun v => |x v|)
-  rw [dot_abs] at h1
-  rw [star_trivial, dot_B, dot_abs]
+  rw [dotProduct_abs_abs] at h1
+  rw [star_trivial, dot_B, dotProduct_abs_abs]
   linarith [abs_adjQuad_le G x, le_abs_self (adjQuad G x)]
 
 /-- The support of a vector. -/
@@ -254,8 +242,9 @@ private lemma exists_graph {μ : ℝ} (htop : topEig G Set.univ ≤ μ) {x : V �
   have h0 := dot_B G μ x
   rw [(mem_kerB G μ x).mp hxK, dotProduct_zero] at h0
   have hle := adjQuad_le_topEig G hxS
+  have hxpos : 0 < x ⬝ᵥ x := by simpa using dotProduct_star_self_pos_iff.2 hx0
   have h1 : topEig G S = μ := le_antisymm ((topEig_mono G (Set.subset_univ _)).trans htop)
-    (le_of_mul_le_mul_right (by linarith) (dot_self_pos hx0))
+    (le_of_mul_le_mul_right (by linarith) hxpos)
   have h2 : spectralRadius ℝ ((G.induce (S : Set V)).adjMatrix ℝ) = ENNReal.ofReal μ := by
     rw [spectralRadius_adjMatrix, topEig_induce, h1]
   let e := (Fintype.equivFin (S : Set V)).symm
@@ -412,67 +401,9 @@ end Aux
 
 section Induce
 
-variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (s : Set V)
-  [DecidablePred (· ∈ s)]
-
-/-- Extension by zero from `s` to `V`. -/
-private def extZ : (s → ℝ) →ₗ[ℝ] (V → ℝ) where
-  toFun y v := if h : v ∈ s then y ⟨v, h⟩ else 0
-  map_add' y z := by
-    ext v
-    by_cases h : v ∈ s <;> simp [h]
-  map_smul' a y := by
-    ext v
-    by_cases h : v ∈ s <;> simp [h]
-
-omit [Fintype V] in
-private lemma extZ_apply_coe (y : s → ℝ) (t : s) : extZ s y t = y t := by
-  simp [extZ]
-
-omit [Fintype V] in
-private lemma extZ_apply_of_notMem (y : s → ℝ) {v : V} (hv : v ∉ s) : extZ s y v = 0 := by
-  simp [extZ, hv]
-
-omit [Fintype V] in
-private lemma extZ_injective : Function.Injective (extZ s) := by
-  intro y z h
-  funext t
-  simpa [extZ_apply_coe] using congrFun h t
-
-variable [Fintype s]
-
-omit [DecidablePred (· ∈ s)] in
-private lemma sum_eq_sum_subtype (f : V → ℝ) (hf : ∀ v ∉ s, f v = 0) :
-    ∑ v, f v = ∑ t : s, f t := by
-  rw [← Finset.sum_subtype s.toFinset (by simp) f]
-  exact (Finset.sum_subset (Finset.subset_univ _)
-    (fun v _ hv => hf v (by simpa using hv))).symm
-
-variable [DecidableRel (G.induce s).Adj]
-
-private lemma adjMatrix_mulVec_extZ (y : s → ℝ) (t : s) :
-    (G.adjMatrix ℝ *ᵥ extZ s y) t = ((G.induce s).adjMatrix ℝ *ᵥ y) t := by
-  simp only [mulVec, dotProduct]
-  rw [sum_eq_sum_subtype s _ (fun v hv => by simp [extZ_apply_of_notMem s y hv])]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  rw [extZ_apply_coe]
-  simp [SimpleGraph.adjMatrix_apply]
-
-private lemma adjQuad_extZ (y : s → ℝ) : adjQuad G (extZ s y) = adjQuad (G.induce s) y := by
-  unfold adjQuad
-  simp only [dotProduct]
-  rw [sum_eq_sum_subtype s _ (fun v hv => by simp [extZ_apply_of_notMem s y hv])]
-  refine Finset.sum_congr rfl fun t _ => ?_
-  rw [extZ_apply_coe, adjMatrix_mulVec_extZ]
-
-omit [DecidableRel G.Adj] [DecidableRel (G.induce s).Adj] in
-private lemma dot_extZ (y : s → ℝ) : extZ s y ⬝ᵥ extZ s y = y ⬝ᵥ y := by
-  simp only [dotProduct]
-  rw [sum_eq_sum_subtype s _ (fun v hv => by simp [extZ_apply_of_notMem s y hv])]
-  simp [extZ_apply_coe]
-
-omit [DecidablePred (· ∈ s)] in
-private lemma degree_induce_le (t : s) : (G.induce s).degree t ≤ G.degree t := by
+private lemma degree_induce_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (s : Set V) [Fintype s] [DecidableRel (G.induce s).Adj] (t : s) :
+    (G.induce s).degree t ≤ G.degree t := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
   refine Finset.card_le_card_of_injOn Subtype.val (fun u hu => ?_)
     (fun a _ b _ h => Subtype.ext h)
@@ -525,10 +456,11 @@ private lemma finrank_kerB_le_of_lt {μ : ℝ} {Δ : ℕ} {ε : ℝ} (hε : 0 < 
     · exact heig v (Set.mem_univ v)
     · simp
   have hv0C : v0 ∈ Cf := by simp [Cf, c]
-  have hx1pos : 0 < x1 ⬝ᵥ x1 := dot_self_pos fun h => hv0 (by
+  have hx10 : x1 ≠ 0 := fun h => hv0 (by
     have := congrFun h v0
     simp only [x1, restr, hv0C, ↓reduceIte] at this
     simpa using this)
+  have hx1pos : 0 < x1 ⬝ᵥ x1 := by simpa using dotProduct_star_self_pos_iff.2 hx10
   have hx1q : μ * (x1 ⬝ᵥ x1) < adjQuad G x1 := by
     rw [adjQuad, hAx1, dotProduct_smul, smul_eq_mul]
     exact mul_lt_mul_of_pos_right htop hx1pos
@@ -554,32 +486,35 @@ private lemma finrank_kerB_le_of_lt {μ : ℝ} {Δ : ℕ} {ε : ℝ} (hε : 0 < 
     (SimpleGraph.ConnectedComponent.maximal_connected_induce_supp c).1
   have hdeg' : ∀ t, (G.induce s).degree t ≤ Δ := fun t =>
     (degree_induce_le G s t).trans (hdeg t)
+  have he : ∀ y : s → ℝ,
+      Function.ExtendByZero.linearMap ℝ ℝ (Subtype.val : s → V) y =
+        Function.extend Subtype.val y 0 := fun _ => rfl
+  have hinj : Function.Injective (Function.ExtendByZero.linearMap ℝ ℝ (Subtype.val : s → V)) :=
+    fun a b h => Function.extend_injective Subtype.val_injective (0 : V → ℝ)
+      (by simpa only [he] using h)
   have hW' : ∀ W : Submodule ℝ (s → ℝ),
       (∀ y ∈ W, y ≠ 0 → μ * (y ⬝ᵥ y) < adjQuad (G.induce s) y) → finrank ℝ W ≤ 1 := by
     intro W hW
-    rw [(Submodule.equivMapOfInjective _ (extZ_injective s) W).finrank_eq]
+    rw [(Submodule.equivMapOfInjective _ hinj W).finrank_eq]
     refine finrank_le_one_of_pos G hM _ ?_
     rintro z ⟨y, hy, rfl⟩ hz0
     have hy0 : y ≠ 0 := by
       rintro rfl
       simp at hz0
-    rw [dot_extZ, adjQuad_extZ]
+    rw [he, dotProduct_extend_val, adjQuad_extend_val]
     exact hW y hy hy0
   have hRK : ∀ x ∈ kerB G μ,
       LinearMap.funLeft ℝ ℝ (Subtype.val : s → V) x ∈ kerB (G.induce s) μ := by
     intro x hx
-    have hxE : extZ s (fun t => x t) = x := by
-      funext v
-      by_cases hv : v ∈ s
-      · simp [extZ, hv]
-      · simp [extZ, hv, hKsupp x hx v fun h => hv ((hCs v).1 h)]
+    have hxE : Function.extend Subtype.val (fun t : s => x t) 0 = x :=
+      extend_val_restrict fun v hv => hKsupp x hx v fun h => hv ((hCs v).1 h)
     rw [mem_kerB] at hx ⊢
     funext t
     have := congrFun hx t
     rw [mulVec_B] at this ⊢
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
       LinearMap.funLeft_apply] at this ⊢
-    rw [← adjMatrix_mulVec_extZ G s]
+    rw [← adjMatrix_mulVec_extend_val G (s := s)]
     convert this using 3
     exact hxE
   let f : kerB G μ →ₗ[ℝ] kerB (G.induce s) μ :=
@@ -672,7 +607,7 @@ theorem exists_card_le_of_gramForm {μ : ℝ} (hμ : 0 < μ) (Δ : ℕ) {ε : �
     have hq : ∀ y : V → ℝ, adjQuad G y ≤ μ * (y ⬝ᵥ y) := fun y => by
       have := adjQuad_le_topEig G (S := Set.univ) (x := y)
         (fun v hv => absurd (Set.mem_univ v) hv)
-      nlinarith [dot_self_nonneg y]
+      nlinarith [show 0 ≤ y ⬝ᵥ y by simpa using dotProduct_star_self_nonneg y]
     have hsub : LinearMap.ker (toLin' (gramForm G μ)) ≤
         kerB G μ ⊓ LinearMap.ker (sumL (V := V)) := by
       intro x hx

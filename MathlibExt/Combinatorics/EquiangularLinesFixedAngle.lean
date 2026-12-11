@@ -67,9 +67,9 @@ The proof follows the source: a family of equiangular unit vectors is switched t
 of negative inner products has bounded degree (Theorem 2.1, `exists_signs_degree_le`); its Gram
 matrix is $2\alpha(\lambda I - A_G + J/2)$ (Lemma 3.1, `gramForm_negGraph`); the spectral argument
 of Section 3 (`exists_card_le_of_gramForm`), which uses the sublinear eigenvalue multiplicity of
-Theorem 2.2 (`exists_finrank_ker_le`), bounds the number of vectors; and the construction of
-Proposition 3.2 (`exists_graph_gramForm_of_spectralRadius`, `exists_finset_of_gramForm`) gives
-the matching lower bound.
+Theorem 2.2 (`exists_finrank_ker_le`), bounds the number of vectors; and the construction in
+the proof of Proposition 3.2 (`exists_graph_gramForm_of_spectralRadius`,
+`exists_finset_of_gramForm`) gives the matching lower bound.
 -/
 
 set_option autoImplicit false
@@ -247,16 +247,11 @@ private lemma exists_lines_of_gramForm {α : ℝ} (hα : α ∈ Set.Ioo 0 1) {d 
 /-- The Gram form of the empty graph is positive semidefinite for `μ ≥ 0`. -/
 private lemma posSemidef_gramForm_bot {d : ℕ} {μ : ℝ} (hμ : 0 ≤ μ) :
     (gramForm (⊥ : SimpleGraph (Fin d)) μ).PosSemidef := by
-  have hJ : (Matrix.of fun _ _ => (1 : ℝ) : Matrix (Fin d) (Fin d) ℝ) =
-      Matrix.vecMulVec (fun _ => (1 : ℝ)) (star fun _ => (1 : ℝ)) := by
-    ext i j
-    simp [Matrix.vecMulVec_apply]
   have h1 : (μ • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef :=
     Matrix.PosSemidef.one.smul hμ
   have h2 : ((1 / 2 : ℝ) •
-      (Matrix.of fun _ _ => (1 : ℝ) : Matrix (Fin d) (Fin d) ℝ)).PosSemidef := by
-    rw [hJ]
-    exact (Matrix.posSemidef_vecMulVec_self_star _).smul (by norm_num)
+      (Matrix.of fun _ _ => (1 : ℝ) : Matrix (Fin d) (Fin d) ℝ)).PosSemidef :=
+    posSemidef_allOnes.smul (by norm_num)
   have : gramForm (⊥ : SimpleGraph (Fin d)) μ =
       μ • (1 : Matrix (Fin d) (Fin d) ℝ) + (1 / 2 : ℝ) • Matrix.of fun _ _ => (1 : ℝ) := by
     simp [gramForm]
