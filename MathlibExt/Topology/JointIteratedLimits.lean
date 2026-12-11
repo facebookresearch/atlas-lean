@@ -95,9 +95,9 @@ private theorem not_tendsto_osc_row (n : ℕ) (L : ℝ) :
   linarith
 
 /-- **A double sequence without iterated limits.** Let $x_{n,m}=(-1)^{n+m}/\min\{n,m\}$ for
-$n,m\ge1$. For no $n$ does $\lim_{m\to\infty}x_{n,m}$ exist, and for no $m$ does
-$\lim_{n\to\infty}x_{n,m}$ exist. The indices are shifted to start at $0$ here, so the entry with
-indices $n,m$ is $(-1)^{n+m}/\min\{n+1,m+1\}$.
+$n,m\ge1$. Every fixed row diverges as its column index grows, and every fixed column diverges
+as its row index grows. The indices are shifted to start at $0$ here, so the entry with indices
+$n,m$ is $(-1)^{n+m}/\min\{n+1,m+1\}$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.14(a), p. 244,
 https://www.jirka.org/ra/. -/
