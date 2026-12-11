@@ -31,16 +31,23 @@ ranges, and recurses on the parts obtained by popping one of the matched ranges.
 in a plain cubic pentagonal map where no quiz of `qt` fits, no dart fits a part accepted by
 `redpart qt`.
 
+The search is written over a tree interface (`RedTree`), so that it also runs on bucketed quiz
+trees (`toB`), whose leaf lists are sorted by the first test of each stored question; this
+variant (`redpartB`) is not in Gonthier's development, and only speeds up the kernel checks.
+
 ## Main definitions
 
 * `ZpartLoc`, `Zpart`: zipper locations and zipper parts.
+* `RedTree`, `redpartWith`: the tree interface and the search over it.
 * `redZpart`: one step of the search.
 * `redpart`: the reducibility check for parts.
+* `BTree`, `toB`, `redpartB`: bucketed quiz trees and the search on them.
 
 ## Main results
 
 * `no_fit_redpart`: in a plain cubic pentagonal map in which no quiz of `qt` fits, no dart fits
   exactly a part accepted by `redpart qt`.
+* `no_fit_redpartB`: the same for `redpartB (toB qt)`.
 
 ## References
 
@@ -179,9 +186,27 @@ def qztGetr (r : Prange) : QuizTree → QuizTree
     | _ => .nil
   | _ => .nil
 
+/-- **Quiz tree interface of the search**: a type `T` of trees with the lookups `getr r t`
+(the subtree for the top value of the range `r`), `get1 qa t` (the subtree for the arity `qa`),
+`truncate t` (the branch of arities below `9`), the nonemptiness test `proper t`, and the leaf
+test `leaf ahub redRec p0l p0r zp1 zp2 zp3 t` (a quiz triple stored at `t` fits the three zipper
+parts and its ranges pop with `redRec`). The quiz trees themselves are `quizRedTree`. -/
+structure RedTree (T : Type) where
+  /-- The subtree for the top value of a range. -/
+  getr : Prange → T → T
+  /-- The subtree for an arity. -/
+  get1 : Qarity → T → T
+  /-- The branch of arities below `9`. -/
+  truncate : T → T
+  /-- The tree is not empty. -/
+  proper : T → Bool
+  /-- The leaf test at three zipper parts. -/
+  leaf : Qarity → (Part → Bool) → Part → Part → Zpart → Zpart → Zpart → T → Bool
+
 section RedpartRec
 
-variable (qt : QuizTree) (ahub : Qarity) (redRec : Part → Bool) (p0l p0r : Part)
+variable {T : Type} (R : RedTree T) (qt : T) (ahub : Qarity) (redRec : Part → Bool)
+  (p0l p0r : Part)
 
 /-- **Left shift** (Gonthier's `zshiftl`): the zipper part at location `zi` in the subpart to the
 left: the first subpart of `pl` moves onto `pr`; a one-subpart `pl` restarts at `(p0l, p0r)` and
@@ -451,25 +476,26 @@ def redQztLeaf (zp1 zp2 zp3 : Zpart) : QuizTree → Bool
 
 /-- **One search step** (the body of Gonthier's `red_zpart_rec`): with `zp = mk _ pl pr` and
 `zp' = zshiftr zhub zp`, look up the quizzes indexed by the top values of the spoke, hat and fan
-ranges of the triangles around the first subpart of `pr`, and when `redQztLeaf` finds one that
-fits, require `redPcons` to succeed on each range it tested. -/
+ranges of the triangles around the first subpart of `pr` in the tree `qt` of the interface `R`,
+and when the leaf test `R.leaf` finds one that fits, require `redPcons` to succeed on each range
+it tested. -/
 def redZpartStep (zp : Zpart) : Bool :=
   let zp' := zshiftr p0l p0r zhub zp
   match zp, zp' with
   | .mk _ pl pr, .mk _ pl' pr' =>
-  let leaf := redQztLeaf ahub redRec p0l p0r
+  let leaf := R.leaf ahub redRec p0l p0r
   let poprS := redPoprSpoke ahub redRec p0r
   let poprH := redPoprHat ahub redRec p0r
   let poplS := redPoplSpoke ahub redRec p0r
   let s := getSpoke pr
-  let sqt := qztGetr s qt.truncate
-  if sqt.proper then
+  let sqt := R.getr s (R.truncate qt)
+  if R.proper sqt then
     let sl := getSpoke pl
     if leaf (.mk zhubr pl' pr') (zshiftl p0l p0r zhubl zp) (.mk zhat pl pr)
-        (qztGetr s (qztGetr sl (qt.get1 ahub))) then
+        (R.getr s (R.getr sl (R.get1 ahub qt))) then
       poprS pr && poplS pl pr
     else if leaf (.mk (zfanLt pr) pl' pr') zp (.mk (zfanRt pl) pl pr)
-        (qztGetr (getHat pr) (qztGetr sl sqt)) then
+        (R.getr (getHat pr) (R.getr sl sqt)) then
       poprH pr && poplS pl pr && poprS pr
     else
     let zpnil := Zpart.mk znil pl' pr'
@@ -478,31 +504,31 @@ def redZpartStep (zp : Zpart) : Bool :=
     let f3r := redPoplFan3r ahub redRec p0r
     match pr with
     | cons pr55 h _ =>
-      if leaf (.mk zhatr pl' pr') (.mk zhatl pl pr) zpnil (qztGetr (getHat pr') (qztGetr h sqt))
+      if leaf (.mk zhatr pl' pr') (.mk zhatl pl pr) zpnil (R.getr (getHat pr') (R.getr h sqt))
       then poprH pr' && poprH pr else false
     | cons6 h f1 _ =>
-      if leaf (.mk zfan0l pl' pr') (.mk zhatl pl pr) zpnil (qztGetr f1 (qztGetr h sqt))
+      if leaf (.mk zfan0l pl' pr') (.mk zhatl pl pr) zpnil (R.getr f1 (R.getr h sqt))
       then f1r pl' pr' && poprH pr else
       if leaf (.mk zhatr pl' pr') (.mk zfan0r pl' pr') zpnil
-          (qztGetr (getHat pr') (qztGetr f1 sqt))
+          (R.getr (getHat pr') (R.getr f1 sqt))
       then poprH pr' && f1r pl' pr' else false
     | cons7 h f1 f2 _ =>
-      if leaf (.mk zfan1l pl' pr') (.mk zhatl pl pr) zpnil (qztGetr f1 (qztGetr h sqt))
+      if leaf (.mk zfan1l pl' pr') (.mk zhatl pl pr) zpnil (R.getr f1 (R.getr h sqt))
       then f1r pl' pr' && poprH pr else
-      if leaf (.mk zfan0l pl' pr') (.mk zfan0r pl' pr') zpnil (qztGetr f2 (qztGetr f1 sqt))
+      if leaf (.mk zfan0l pl' pr') (.mk zfan0r pl' pr') zpnil (R.getr f2 (R.getr f1 sqt))
       then f2r pl' pr' && f1r pl' pr' else
       if leaf (.mk zhatr pl' pr') (.mk zfan1r pl' pr') zpnil
-          (qztGetr (getHat pr') (qztGetr f2 sqt))
+          (R.getr (getHat pr') (R.getr f2 sqt))
       then poprH pr' && f2r pl' pr' else false
     | cons8 h f1 f2 f3 _ =>
-      if leaf (.mk zfan2l pl' pr') (.mk zhatl pl pr) zpnil (qztGetr f1 (qztGetr h sqt))
+      if leaf (.mk zfan2l pl' pr') (.mk zhatl pl pr) zpnil (R.getr f1 (R.getr h sqt))
       then f1r pl' pr' && poprH pr else
-      if leaf (.mk zfan1l pl' pr') (.mk zfan0r pl' pr') zpnil (qztGetr f2 (qztGetr f1 sqt))
+      if leaf (.mk zfan1l pl' pr') (.mk zfan0r pl' pr') zpnil (R.getr f2 (R.getr f1 sqt))
       then f2r pl' pr' && f1r pl' pr' else
-      if leaf (.mk zfan0l pl' pr') (.mk zfan1r pl' pr') zpnil (qztGetr f3 (qztGetr f2 sqt))
+      if leaf (.mk zfan0l pl' pr') (.mk zfan1r pl' pr') zpnil (R.getr f3 (R.getr f2 sqt))
       then f3r pl' pr' && f2r pl' pr' else
       if leaf (.mk zhatr pl' pr') (.mk zfan2r pl' pr') zpnil
-          (qztGetr (getHat pr') (qztGetr f3 sqt))
+          (R.getr (getHat pr') (R.getr f3 sqt))
       then poprH pr' && f3r pl' pr' else false
     | _ => false
   else false
@@ -512,28 +538,206 @@ first `d` right shifts `zshiftr zhub` of `zp`. -/
 def redZpartRec : Zpart → Nat → Bool
   | _, 0 => false
   | zp, d + 1 =>
-    if redZpartStep qt ahub redRec p0l p0r zp then true
+    if redZpartStep R qt ahub redRec p0l p0r zp then true
     else redZpartRec (zshiftr p0l p0r zhub zp) d
 
 /-- **Search step** (Gonthier's `red_zpart`):
 `redZpartRec (mk zhub (drop 1 p0l) (shiftPart p0l p0r)) ahub`. -/
 def redZpart : Bool :=
-  redZpartRec qt ahub redRec p0l p0r (.mk zhub (drop 1 p0l) (shiftPart p0l p0r)) ahub.toNat
+  redZpartRec R qt ahub redRec p0l p0r (.mk zhub (drop 1 p0l) (shiftPart p0l p0r)) ahub.toNat
 
 end RedpartRec
 
-/-- The recursion of `redpart` (Gonthier's local `loop`): `false` at depth `0`, and
-`redZpart qt ahub (redpartLoop qt ahub d) (rev p) p` at depth `d + 1`. -/
-def redpartLoop (qt : QuizTree) (ahub : Qarity) : Nat → Part → Bool
+/-- The recursion of `redpartWith` (Gonthier's local `loop`): `false` at depth `0`, and
+`redZpart R qt ahub (redpartLoop R qt ahub d) (rev p) p` at depth `d + 1`. -/
+def redpartLoop {T : Type} (R : RedTree T) (qt : T) (ahub : Qarity) : Nat → Part → Bool
   | 0, _ => false
-  | d + 1, p' => redZpart qt ahub (redpartLoop qt ahub d) (rev p') p'
+  | d + 1, p' => redZpart R qt ahub (redpartLoop R qt ahub d) (rev p') p'
 
-/-- **Part reducibility check** (Gonthier's `redpart`): the size `n` of `p` is a `Qarity` and
-`redpartLoop qt (qarityOfNat n) (12 * n) p` holds. -/
-def redpart (qt : QuizTree) (p : Part) : Bool :=
+/-- **Part reducibility check over a tree interface**: the size `n` of `p` is a `Qarity` and
+`redpartLoop R qt (qarityOfNat n) (12 * n) p` holds. -/
+def redpartWith {T : Type} (R : RedTree T) (qt : T) (p : Part) : Bool :=
   let nhub := p.size
   let ahub := qarityOfNat nhub
-  Nat.beq nhub ahub.toNat && redpartLoop qt ahub (nhub * 12) p
+  Nat.beq nhub ahub.toNat && redpartLoop R qt ahub (nhub * 12) p
+
+/-- The quiz trees as a `RedTree`: `getr = qztGetr`, `get1 qa t = t.get1 qa`,
+`truncate = QuizTree.truncate`, `proper = QuizTree.proper` and `leaf = redQztLeaf`. -/
+def quizRedTree : RedTree QuizTree where
+  getr := qztGetr
+  get1 qa t := t.get1 qa
+  truncate := QuizTree.truncate
+  proper := QuizTree.proper
+  leaf := redQztLeaf
+
+/-- **Part reducibility check** (Gonthier's `redpart`): `redpartWith quizRedTree qt p`, that is,
+the size `n` of `p` is a `Qarity` and the search succeeds at depth `12 * n` on the quiz tree
+`qt`. -/
+def redpart (qt : QuizTree) (p : Part) : Bool := redpartWith quizRedTree qt p
+
+/-! ### The bucketed search
+
+The leaf lists of a quiz tree are scanned at every triangle of the search, and most of their
+triples fail on the first range they test. `toB` sorts each leaf list into buckets by the first
+test of its three questions (`questionKey`), keeping the order of the list in each bucket, and
+`redQztLeafB` visits only the buckets whose keys match the zipper parts. `redpartB` is the
+search on these bucketed trees; any stored triple that fits and pops makes the leaf test succeed.
+-/
+
+/-- **Question keys**: the first test of a question as a number: `0` for `ask0`, `N` when it
+tests the arity `N ≤ 8` at the current dart (`ask1`, `askL`, `askR`, `askLR`), `10 + N` and
+`20 + N` when it tests `N ≤ 8` after a left or right step (`askLL`, `askRR`), and `none` when the
+tested arity exceeds `8` (the test always fails). -/
+def questionKey : Question → Option ℕ
+  | .ask0 => some 0
+  | .ask1 qa | .askL qa _ | .askR qa _ | .askLR qa _ _ =>
+    if qa.toNat ≤ 8 then some qa.toNat else none
+  | .askLL qa _ => if qa.toNat ≤ 8 then some (10 + qa.toNat) else none
+  | .askRR qa _ => if qa.toNat ≤ 8 then some (20 + qa.toNat) else none
+
+/-- The possible question keys: `[0, 5, 6, 7, 8, 15, 16, 17, 18, 25, 26, 27, 28]`. -/
+def allQuestionKeys : List ℕ := [0, 5, 6, 7, 8, 15, 16, 17, 18, 25, 26, 27, 28]
+
+/-- `groupByKey f g l`: for each key `k` of `allQuestionKeys` such that the sublist `c` of the
+elements `a` of `l` with `f a = some k` is not empty, the pair `(k, g c)`. -/
+def groupByKey {α β : Type} (f : α → Option ℕ) (g : List α → β) (l : List α) : List (ℕ × β) :=
+  allQuestionKeys.filterMap fun k =>
+    let c := l.filter fun a => f a == some k
+    if c.isEmpty then none else some (k, g c)
+
+/-- A stored quiz triple `(q1, q2, q3)`. -/
+abbrev QuizTriple := Question × Question × Question
+
+/-- Buckets of triples by the key of `q1`. -/
+abbrev QuizBuckets1 := List (ℕ × List QuizTriple)
+
+instance : DecidableEq QuizBuckets1 := inferInstanceAs (DecidableEq (List (ℕ × List QuizTriple)))
+
+/-- Buckets of triples by the key of `q2`, then of `q1`. -/
+abbrev QuizBuckets2 := List (ℕ × QuizBuckets1)
+
+instance : DecidableEq QuizBuckets2 := inferInstanceAs (DecidableEq (List (ℕ × QuizBuckets1)))
+
+/-- **Buckets of a leaf list**: triples grouped by the key of `q3`, then of `q2`, then of `q1`. -/
+abbrev QuizBuckets := List (ℕ × QuizBuckets2)
+
+instance : DecidableEq QuizBuckets := inferInstanceAs (DecidableEq (List (ℕ × QuizBuckets2)))
+
+/-- The triples of a leaf list, in order: `(q1, q2, q3) :: chainList t` for `leaf q1 q2 q3 t`,
+and `[]` for any other tree. -/
+def chainList : QuizTree → List QuizTriple
+  | .leaf q1 q2 q3 t => (q1, q2, q3) :: chainList t
+  | _ => []
+
+/-- **Bucketing** a list of triples:
+`groupByKey (key q3) (groupByKey (key q2) (groupByKey (key q1) id))`. -/
+def bucketize (l : List QuizTriple) : QuizBuckets :=
+  groupByKey (fun t => questionKey t.2.2)
+    (groupByKey (fun t => questionKey t.2.1) (groupByKey (fun t => questionKey t.1) id)) l
+
+/-- **Bucketed quiz trees**: the shape of a `QuizTree`, with each leaf list replaced by its
+buckets (`chain`). -/
+inductive BTree
+  /-- The empty tree. -/
+  | nil
+  /-- The buckets of a leaf list. -/
+  | chain (b : QuizBuckets)
+  /-- A node branching on the arities `5`, `6`, `7` and `8`. -/
+  | node (t5 t6 t7 t8 : BTree)
+  /-- The top node: arities below `9`, then `9`, `10` and `11`. -/
+  | hubNode (t58 t9 t10 t11 : BTree)
+  deriving DecidableEq, Repr
+
+
+/-- The bucketed tree of a quiz tree: `toB` maps `nil`, `node` and `hubNode` to themselves and a
+leaf list `t` to `chain (bucketize (chainList t))`. -/
+def toB : QuizTree → BTree
+  | .nil => .nil
+  | .leaf q1 q2 q3 t => .chain (bucketize (chainList (.leaf q1 q2 q3 t)))
+  | .node a b c d => .node (toB a) (toB b) (toB c) (toB d)
+  | .hubNode a b c d => .hubNode (toB a) (toB b) (toB c) (toB d)
+
+namespace BTree
+
+/-- `proper t` holds when `t ≠ nil`. -/
+def proper : BTree → Bool
+  | nil => false
+  | _ => true
+
+/-- `get1 qa t`: the subtree of `t` for the arity `qa`, as `QuizTree.get1`. -/
+def get1 (qa : Qarity) : BTree → BTree
+  | node t5 t6 t7 t8 =>
+    match qa with
+    | .qa5 => t5 | .qa6 => t6 | .qa7 => t7 | .qa8 => t8 | _ => nil
+  | hubNode t58 t9 t10 t11 =>
+    match qa with
+    | .qa9 => t9 | .qa10 => t10 | .qa11 => t11 | _ => get1 qa t58
+  | _ => nil
+
+/-- `truncate t`: the `t58` branch of a top `hubNode` whose `t58` is a `node`; `t` otherwise. -/
+def truncate : BTree → BTree
+  | hubNode (node t5 t6 t7 t8) _ _ _ => node t5 t6 t7 t8
+  | t => t
+
+/-- `getr r t`: the subtree of a `node` for the top value of the bounded range `r`, as
+`qztGetr`; `nil` otherwise. -/
+def getr (r : Prange) : BTree → BTree
+  | node t5 t6 t7 t8 =>
+    match r with
+    | pr55 => t5
+    | pr56 | pr66 => t6
+    | pr57 | pr67 | pr77 => t7
+    | pr58 | pr68 | pr78 | pr88 => t8
+    | _ => nil
+  | _ => nil
+
+end BTree
+
+section RedpartB
+
+variable (ahub : Qarity) (redRec : Part → Bool) (p0l p0r : Part)
+
+/-- The keys a zipper part admits: `(top₀, top_L, top_R)`, the top values (as numbers) of the
+ranges of `zp`, of `zstepL zp` and of `zstepR zp`. -/
+def zpartTops (zp : Zpart) : ℕ × ℕ × ℕ :=
+  ((topqa (zrange ahub zp)).toNat, (topqa (zrange ahub (zstepL p0l p0r zp))).toNat,
+    (topqa (zrange ahub (zstepR p0l p0r zp))).toNat)
+
+/-- A key `k` matches the tops `t` of a zipper part when `k = 0`, `k = t.1`, `k = 10 + t.2.1` or
+`k = 20 + t.2.2`. -/
+def keyMatches (t : ℕ × ℕ × ℕ) (k : ℕ) : Bool :=
+  k == 0 || k == t.1 || k == 10 + t.2.1 || k == 20 + t.2.2
+
+/-- The test of one stored triple: the three questions fit the top values of the zipper ranges
+(`fitqzp`) and all their tested ranges pop (`redPopqzp`). -/
+def testTriple (zp1 zp2 zp3 : Zpart) (t : QuizTriple) : Bool :=
+  fitqzp ahub p0l p0r zp3 t.2.2 && fitqzp ahub p0l p0r zp2 t.2.1 && fitqzp ahub p0l p0r zp1 t.1 &&
+    (redPopqzp ahub redRec p0l p0r zp1 t.1 && redPopqzp ahub redRec p0l p0r zp2 t.2.1 &&
+      redPopqzp ahub redRec p0l p0r zp3 t.2.2)
+
+/-- **Bucketed leaf test**: some triple of a bucket whose three keys match the tops of `zp3`,
+`zp2` and `zp1` passes `testTriple`; `false` for a tree that is not a `chain`. -/
+def redQztLeafB (zp1 zp2 zp3 : Zpart) : BTree → Bool
+  | .chain b =>
+    let t3 := zpartTops ahub p0l p0r zp3
+    let t2 := zpartTops ahub p0l p0r zp2
+    let t1 := zpartTops ahub p0l p0r zp1
+    b.any fun e3 => keyMatches t3 e3.1 && e3.2.any fun e2 => keyMatches t2 e2.1 &&
+      e2.2.any fun e1 => keyMatches t1 e1.1 && e1.2.any (testTriple ahub redRec p0l p0r zp1 zp2 zp3)
+  | _ => false
+
+end RedpartB
+
+/-- The bucketed trees as a `RedTree`: the `BTree` lookups and `leaf = redQztLeafB`. -/
+def bRedTree : RedTree BTree where
+  getr := BTree.getr
+  get1 := BTree.get1
+  truncate := BTree.truncate
+  proper := BTree.proper
+  leaf := redQztLeafB
+
+/-- **Bucketed part reducibility check**: `redpartWith bRedTree bt p`. -/
+def redpartB (bt : BTree) (p : Part) : Bool := redpartWith bRedTree bt p
 
 /-! ### Soundness -/
 
@@ -1522,6 +1726,34 @@ end Zipper
 
 end Hypermap
 
+/-- **Embeddings of quiz trees** into a tree interface `R`: `embed` commutes with the lookups
+(`getr`, `get1`, `truncate`, `proper`), and the leaf test of `R` at `embed q` is sound for `q`:
+if it succeeds on three valid zipper parts, then `q` is not empty and fits (`QztFitl`) at every
+dart whose node cycle the three zipper parts follow. -/
+structure RedTree.Embeds {T : Type} (R : RedTree T) (embed : QuizTree → T) : Prop where
+  getr (r : Prange) (q : QuizTree) : R.getr r (embed q) = embed (qztGetr r q)
+  get1 (qa : Qarity) (q : QuizTree) : R.get1 qa (embed q) = embed (q.get1 qa)
+  truncate (q : QuizTree) : R.truncate (embed q) = embed q.truncate
+  proper (q : QuizTree) : R.proper (embed q) = q.proper
+  leaf {G : Hypermap} (hG : G.PlainCubicPentagonal) {p0l p0r : Part} {x0 : G.Dart}
+    {ahub : Qarity} {redRec : Part → Bool} (hl : p0l = rev p0r)
+    (hrec : Hypermap.RecSound G ahub redRec) (hx0 : G.arity x0 = ahub.toNat)
+    (hfit : G.ExactFitp x0 p0r) {zp1 zp2 zp3 : Zpart} {q : QuizTree}
+    (h : R.leaf ahub redRec p0l p0r zp1 zp2 zp3 (embed q) = true) :
+    q.proper = true ∧ ∀ x : G.Dart,
+      G.ZPfit x0 (G.qstepR x) zp1 → zp1.Valid p0r →
+      G.ZPfit x0 (G.qstepR (G.node x)) zp2 → zp2.Valid p0r →
+      G.ZPfit x0 (G.qstepR (G.node (G.node x))) zp3 → zp3.Valid p0r → G.QztFitl x q
+
+/-- The quiz trees embed into `quizRedTree` by the identity. -/
+lemma quizRedTree_embeds : quizRedTree.Embeds id where
+  getr _ _ := rfl
+  get1 _ _ := rfl
+  truncate _ := rfl
+  proper _ := rfl
+  leaf := fun hG _ _ _ _ _ hl hrec hx0 hfit _ _ _ _ h =>
+    Hypermap.redQztLeaf_fit hG hl hrec hx0 hfit h
+
 /-- Gonthier's `qzt_getr_fit`. -/
 lemma qztGetr_fit {r : Prange} {qt1 : QuizTree} (h : (qztGetr r qt1).proper = true) :
     fitqa r (topqa r) = true ∧ qt1.get1 (topqa r) = qztGetr r qt1 ∧ qt1.proper = true := by
@@ -1540,12 +1772,14 @@ lemma not_qztFitl_get3 {qt : QuizTree} (hqt : ∀ y, ¬ G.QztFit y qt) {y : G.Da
   simpa [QztFit, h1, h2, h3, qarityOfNat_toNat] using h
 
 /-- One leaf test of the search cannot succeed: the quiz it finds would fit the map. -/
-lemma false_of_redQztLeaf (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
-    (hqt : ∀ y, ¬ G.QztFit y qt) {ahub : Qarity} {redRec : Part → Bool}
-    (hrec : RecSound G ahub redRec) (hx0 : G.arity x0 = ahub.toNat) (hfit : G.ExactFitp x0 p0r)
-    {zp1 zp2 zp3 : Zpart} {qa1 : Qarity} {r2 r3 : Prange} {T : QuizTree}
+lemma false_of_redQztLeaf {qt : QuizTree} (hqt : ∀ y, ¬ G.QztFit y qt) {zp1 zp2 zp3 : Zpart}
+    {qa1 : Qarity} {r2 r3 : Prange} {T : QuizTree}
     (hT : qt.get1 qa1 = T)
-    (hleaf : redQztLeaf ahub redRec p0l p0r zp1 zp2 zp3 (qztGetr r3 (qztGetr r2 T)) = true)
+    (hleaf : (qztGetr r3 (qztGetr r2 T)).proper = true ∧ ∀ x : G.Dart,
+      G.ZPfit x0 (G.qstepR x) zp1 → zp1.Valid p0r →
+      G.ZPfit x0 (G.qstepR (G.node x)) zp2 → zp2.Valid p0r →
+      G.ZPfit x0 (G.qstepR (G.node (G.node x))) zp3 → zp3.Valid p0r →
+        G.QztFitl x (qztGetr r3 (qztGetr r2 T)))
     (y : G.Dart) (h1 : G.ZPfit x0 (G.qstepR y) zp1) (v1 : zp1.Valid p0r)
     (h2 : G.ZPfit x0 (G.qstepR (G.node y)) zp2) (v2 : zp2.Valid p0r)
     (h3 : G.ZPfit x0 (G.qstepR (G.node (G.node y))) zp3) (v3 : zp3.Valid p0r)
@@ -1553,7 +1787,7 @@ lemma false_of_redQztLeaf (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt
     (a2 : fitqa r2 (topqa r2) = true → G.arity (G.node y) = (topqa r2).toNat)
     (a3 : fitqa r3 (topqa r3) = true → G.arity (G.node (G.node y)) = (topqa r3).toNat) :
     False := by
-  obtain ⟨hp, hfitl⟩ := redQztLeaf_fit hG hl hrec hx0 hfit hleaf
+  obtain ⟨hp, hfitl⟩ := hleaf
   obtain ⟨hf3, e3, hp2⟩ := qztGetr_fit hp
   obtain ⟨hf2, e2, -⟩ := qztGetr_fit hp2
   apply not_qztFitl_get3 hqt a1 (a2 hf2) (a3 hf3)
@@ -1596,11 +1830,12 @@ local macro "zclose" A:num : tactic => `(tactic| first
 
 /-- One step of the search fails at a valid zipper part (the core of Gonthier's
 `not_red_zpart`). -/
-lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
+lemma redZpartStep_eq_false {T : Type} {R : RedTree T} {embed : QuizTree → T}
+    (hE : R.Embeds embed) (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
     (hqt : ∀ y, ¬ G.QztFit y qt) {ahub : Qarity} {redRec : Part → Bool}
     (hrec : RecSound G ahub redRec) (hx0 : G.arity x0 = ahub.toNat) (hfit : G.ExactFitp x0 p0r)
     {pl pr : Part} (hv : ZValid p0r pl pr) (hpr : 1 < pr.size) :
-    redZpartStep qt ahub redRec p0l p0r (.mk zhub pl pr) = false := by
+    redZpartStep R (embed qt) ahub redRec p0l p0r (.mk zhub pl pr) = false := by
   rw [Bool.eq_false_iff]
   intro hstep
   have hpos : 0 < p0r.size := by rw [← hfit.1]; exact arity_pos x0
@@ -1614,6 +1849,7 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
   have hax : G.arity (G.zorg x0 pl) = ahub.toNat := by
     rw [zorg, arity_face_iterate, hx0]
   simp only [redZpartStep, zshiftr_eq zhub zhub hpr] at hstep
+  simp only [hE.getr, hE.get1, hE.truncate, hE.proper] at hstep
   split at hstep
   case isFalse => simp at hstep
   rename_i hsqt
@@ -1623,7 +1859,7 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
   split at hstep
   · rename_i hleaf
     simp only [Bool.and_eq_true] at hstep
-    refine false_of_redQztLeaf hG hl hqt hrec hx0 hfit rfl hleaf (G.zorg x0 pl)
+    refine false_of_redQztLeaf hqt rfl (hE.leaf hG hl hrec hx0 hfit hleaf) (G.zorg x0 pl)
       (fun _ => by rw [Ezp1]; simp only [zmove]; zgeo_goal) hv1
       (fun _ => by rw [zdart_zshiftl hl hfit]; rfl) (valid_zshiftl hl _ hv)
       (fun _ => rfl) hv hax
@@ -1634,7 +1870,7 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
   · rename_i hleaf
     simp only [Bool.and_eq_true] at hstep
     obtain ⟨⟨hpH, hlS⟩, hpS⟩ := hstep
-    obtain ⟨hp, -⟩ := redQztLeaf_fit hG hl hrec hx0 hfit hleaf
+    obtain ⟨hp, -⟩ := hE.leaf hG hl hrec hx0 hfit hleaf
     obtain ⟨-, -, hp2⟩ := qztGetr_fit hp
     obtain ⟨hfsl, -, -⟩ := qztGetr_fit hp2
     have htopR : G.arity (G.zdart x0 (.mk zhatr pl pr)) =
@@ -1654,7 +1890,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     rw [show G.qstepL (G.zdart x0 (.mk zhatl pl pr)) =
         G.qstepR (G.node (G.node (G.face^[2] (G.edge (G.zorg x0 pl))))) by
       simp only [zdart, zmove]; zgeo_goal] at hL
-    refine false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf (G.face^[2] (G.edge (G.zorg x0 pl)))
+    refine false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf) (G.face^[2] (G.edge (G.zorg x0 pl)))
       hR hv1 (fun _ => by simp only [zdart, zmove]; zgeo_goal) hv hL hv
       (by rw [arity_face_iterate]; exact redPoprSpoke_fit hrec hx0 hfit hv hfs hpS)
       (fun hf => by rw [← redPoplSpoke_fit hG hrec hx0 hfit hv hf hlS]; zgeo_goal)
@@ -1665,7 +1902,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
   · cases s <;> dsimp only at hstep <;> simp at hstep
     have ha : G.arity (G.edge (G.zorg x0 pl)) = _ := mem_pr55_eq hr.1
     obtain ⟨hleaf, hstep⟩ := hstep
-    exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+    exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[3] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 5) hv1
         (fun _ => by simp only [zdart, zmove]; zclose 5) hv
@@ -1678,7 +1916,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[3] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 6) hv1
         (fun _ => by simp only [zdart, zmove]; zclose 6) hv
@@ -1691,7 +1930,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[4] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 6) hv1
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 6) hv1
@@ -1707,7 +1947,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[3] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 7) hv1
         (fun _ => by simp only [zdart, zmove]; zclose 7) hv
@@ -1720,7 +1961,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[4] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 7) hv1
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 7) hv1
@@ -1735,7 +1977,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[5] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 7) hv1
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 7) hv1
@@ -1751,7 +1994,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[3] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
         (fun _ => by simp only [zdart, zmove]; zclose 8) hv
@@ -1764,7 +2008,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[4] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
@@ -1779,7 +2024,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[5] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
@@ -1794,7 +2040,8 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
     split at hstep
     · rename_i hleaf
       simp only [Bool.and_eq_true] at hstep
-      exact false_of_redQztLeaf hG hl hqt hrec hx0 hfit hT hleaf
+      exact false_of_redQztLeaf hqt hT
+        (hE.leaf hG hl hrec hx0 hfit hleaf)
         (G.face^[6] (G.edge (G.zorg x0 pl)))
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
         (fun _ => by rw [Ezp1]; simp only [zmove]; zclose 8) hv1
@@ -1806,11 +2053,12 @@ lemma redZpartStep_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {
         (fun hf => by rw [← redPoprHat_fit hrec hx0 hfit hv1 hf hstep.1, Dx1]; zclose 8)
     simp at hstep
 
-lemma redZpartRec_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
+lemma redZpartRec_eq_false {T : Type} {R : RedTree T} {embed : QuizTree → T}
+    (hE : R.Embeds embed) (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
     (hqt : ∀ y, ¬ G.QztFit y qt) {ahub : Qarity} {redRec : Part → Bool}
     (hrec : RecSound G ahub redRec) (hx0 : G.arity x0 = ahub.toNat) (hfit : G.ExactFitp x0 p0r)
     (d : ℕ) {pl pr : Part} (hv : ZValid p0r pl pr) (hd : d < pr.size) :
-    redZpartRec qt ahub redRec p0l p0r (.mk zhub pl pr) d = false := by
+    redZpartRec R (embed qt) ahub redRec p0l p0r (.mk zhub pl pr) d = false := by
   induction d generalizing pl pr with
   | zero => rfl
   | succ d ih =>
@@ -1818,19 +2066,20 @@ lemma redZpartRec_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {q
     have hv1 : ZValid p0r (shiftPart pr pl) (drop 1 pr) := by
       have := valid_zshiftr hl hpos zhub (zp := .mk zhub pl pr) hv
       rwa [zshiftr_eq zhub zhub (by omega)] at this
-    simp only [redZpartRec, redZpartStep_eq_false hG hl hqt hrec hx0 hfit hv (by omega),
+    simp only [redZpartRec, redZpartStep_eq_false hE hG hl hqt hrec hx0 hfit hv (by omega),
       Bool.false_eq_true, ↓reduceIte, zshiftr_eq zhub zhub (show 1 < pr.size by omega)]
     exact ih hv1 (by rw [Part.size_drop]; omega)
 
 /-- Gonthier's `not_red_zpart`: the search step `redZpart` fails on a part that fits exactly at
 a dart of arity `ahub`, when the recursive check is sound and no quiz of `qt` fits. -/
-lemma redZpart_eq_false (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
+lemma redZpart_eq_false {T : Type} {R : RedTree T} {embed : QuizTree → T}
+    (hE : R.Embeds embed) (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {qt : QuizTree}
     (hqt : ∀ y, ¬ G.QztFit y qt) {ahub : Qarity} {redRec : Part → Bool}
     (hrec : RecSound G ahub redRec) (hx0 : G.arity x0 = ahub.toNat) (hfit : G.ExactFitp x0 p0r) :
-    redZpart qt ahub redRec p0l p0r = false := by
+    redZpart R (embed qt) ahub redRec p0l p0r = false := by
   have hsz : p0r.size = ahub.toNat := by rw [← hfit.1, hx0]
   have hpos : 0 < p0l.size := by rw [hl, Part.size_rev, hsz, ← hx0]; exact arity_pos x0
-  apply redZpartRec_eq_false hG hl hqt hrec hx0 hfit _ (zValid_initl hl)
+  apply redZpartRec_eq_false hE hG hl hqt hrec hx0 hfit _ (zValid_initl hl)
   rcases p0l with _ | ⟨s, h, q⟩ | ⟨h, f1, q⟩ | ⟨h, f1, f2, q⟩ | ⟨h, f1, f2, f3, q⟩
   · simp [Part.size] at hpos
   all_goals simp only [shiftPart, Part.take, Part.cat, Part.size]; omega
@@ -1839,25 +2088,129 @@ end Zipper
 
 end Hypermap
 
-/-- **Soundness of the part reducibility check** (Gonthier's `no_fit_redpart`): in a plain cubic
-pentagonal map in which no quiz of `qt` fits, no dart fits exactly a part accepted by
-`redpart qt`. -/
-theorem no_fit_redpart {qt : QuizTree} {G : Hypermap} (hG : G.PlainCubicPentagonal)
-    (hqt : ∀ y, ¬ G.QztFit y qt) {p : Part} (hp : redpart qt p = true) (x : G.Dart) :
-    ¬ G.ExactFitp x p := by
+/-- **Soundness of the search over a tree interface**: if the quiz trees embed into `R` by
+`embed`, then in a plain cubic pentagonal map in which no quiz of `qt` fits, no dart fits exactly a
+part accepted by `redpartWith R (embed qt)`. -/
+theorem no_fit_redpartWith {T : Type} {R : RedTree T} {embed : QuizTree → T}
+    (hE : R.Embeds embed) {qt : QuizTree} {G : Hypermap} (hG : G.PlainCubicPentagonal)
+    (hqt : ∀ y, ¬ G.QztFit y qt) {p : Part} (hp : redpartWith R (embed qt) p = true)
+    (x : G.Dart) : ¬ G.ExactFitp x p := by
   intro hx
-  simp only [redpart, Bool.and_eq_true] at hp
+  simp only [redpartWith, Bool.and_eq_true] at hp
   obtain ⟨hsz, hloop⟩ := hp
   have hsz' : p.size = (qarityOfNat p.size).toNat := Nat.eq_of_beq_eq_true hsz
-  have key : ∀ d,
-      Hypermap.RecSound G (qarityOfNat p.size) (redpartLoop qt (qarityOfNat p.size) d) := by
+  have key : ∀ d, Hypermap.RecSound G (qarityOfNat p.size)
+      (redpartLoop R (embed qt) (qarityOfNat p.size) d) := by
     intro d
     induction d with
     | zero => intro _ _ _ _; rfl
     | succ d ih =>
       intro y p' hy hfit'
-      exact Hypermap.redZpart_eq_false hG rfl hqt ih hy hfit'
+      exact Hypermap.redZpart_eq_false hE hG rfl hqt ih hy hfit'
   rw [key _ x p (by rw [hx.1, ← hsz']) hx] at hloop
   exact Bool.false_ne_true hloop
+
+/-- **Soundness of the part reducibility check** (Gonthier's `no_fit_redpart`): in a plain cubic
+pentagonal map in which no quiz of `qt` fits, no dart fits exactly a part accepted by
+`redpart qt`. -/
+theorem no_fit_redpart {qt : QuizTree} {G : Hypermap} (hG : G.PlainCubicPentagonal)
+    (hqt : ∀ y, ¬ G.QztFit y qt) {p : Part} (hp : redpart qt p = true) (x : G.Dart) :
+    ¬ G.ExactFitp x p :=
+  no_fit_redpartWith quizRedTree_embeds hG hqt hp x
+
+/-! ### Soundness of the bucketed search -/
+
+lemma mem_groupByKey {α β : Type} {f : α → Option ℕ} {g : List α → β} {l : List α} {k : ℕ}
+    {v : β} (h : (k, v) ∈ groupByKey f g l) : ∃ c : List α, (∀ a ∈ c, a ∈ l) ∧ v = g c := by
+  simp only [groupByKey, List.mem_filterMap] at h
+  obtain ⟨k', -, hk'⟩ := h
+  split_ifs at hk' with hc
+  cases hk'
+  exact ⟨_, fun a ha => (List.mem_filter.1 ha).1, rfl⟩
+
+lemma mem_bucketize {l : List QuizTriple} {e3 : ℕ × QuizBuckets2} (h3 : e3 ∈ bucketize l)
+    {e2 : ℕ × QuizBuckets1} (h2 : e2 ∈ e3.2) {e1 : ℕ × List QuizTriple} (h1 : e1 ∈ e2.2)
+    {t : QuizTriple} (ht : t ∈ e1.2) : t ∈ l := by
+  obtain ⟨c3, hc3, e3eq⟩ := mem_groupByKey (k := e3.1) (v := e3.2) h3
+  rw [e3eq] at h2
+  obtain ⟨c2, hc2, e2eq⟩ := mem_groupByKey (k := e2.1) (v := e2.2) h2
+  rw [e2eq] at h1
+  obtain ⟨c1, hc1, e1eq⟩ := mem_groupByKey (k := e1.1) (v := e1.2) h1
+  rw [e1eq] at ht
+  exact hc3 _ (hc2 _ (hc1 _ ht))
+
+namespace Hypermap
+
+variable {G : Hypermap}
+
+lemma qztFitl_of_mem_chainList {x : G.Dart} {q : QuizTree} {t : QuizTriple}
+    (ht : t ∈ chainList q) (h1 : G.Fitq (G.qstepR x) t.1)
+    (h2 : G.Fitq (G.qstepR (G.node x)) t.2.1) (h3 : G.Fitq (G.qstepR (G.node (G.node x))) t.2.2) :
+    G.QztFitl x q := by
+  induction q with
+  | leaf q1 q2 q3 r ih =>
+    simp only [chainList, List.mem_cons] at ht
+    rcases ht with rfl | ht
+    · exact .inl ⟨h1, h2, h3⟩
+    · exact .inr (ih ht)
+  | _ => simp [chainList] at ht
+
+section Zipper
+
+variable {p0l p0r : Part} {x0 : G.Dart}
+
+/-- Soundness of the bucketed leaf test: if `redQztLeafB` succeeds on the bucketed tree of `q`,
+then `q` is a leaf list that fits at every dart whose node cycle the three zipper parts follow. -/
+lemma redQztLeafB_fit (hG : G.PlainCubicPentagonal) (hl : p0l = rev p0r) {ahub : Qarity}
+    {redRec : Part → Bool} (hrec : RecSound G ahub redRec) (hx0 : G.arity x0 = ahub.toNat)
+    (hfit : G.ExactFitp x0 p0r) {zp1 zp2 zp3 : Zpart} {q : QuizTree}
+    (h : redQztLeafB ahub redRec p0l p0r zp1 zp2 zp3 (toB q) = true) :
+    q.proper = true ∧ ∀ x : G.Dart,
+      G.ZPfit x0 (G.qstepR x) zp1 → zp1.Valid p0r →
+      G.ZPfit x0 (G.qstepR (G.node x)) zp2 → zp2.Valid p0r →
+      G.ZPfit x0 (G.qstepR (G.node (G.node x))) zp3 → zp3.Valid p0r → G.QztFitl x q := by
+  cases q with
+  | leaf q1 q2 q3 r =>
+    refine ⟨rfl, fun x h1 v1 h2 v2 h3 v3 => ?_⟩
+    simp only [toB, redQztLeafB, List.any_eq_true, Bool.and_eq_true] at h
+    obtain ⟨e3, he3, -, e2, he2, -, e1, he1, -, t, ht, htest⟩ := h
+    have hmem := mem_bucketize he3 he2 he1 ht
+    simp only [testTriple, Bool.and_eq_true] at htest
+    obtain ⟨⟨⟨f3, f2⟩, f1⟩, ⟨p1, p2⟩, p3⟩ := htest
+    exact qztFitl_of_mem_chainList hmem
+      (fitq_of_zPfit h1 f1 (fitqzp_fit hG hl hrec hx0 hfit _ f1 p1 v1))
+      (fitq_of_zPfit h2 f2 (fitqzp_fit hG hl hrec hx0 hfit _ f2 p2 v2))
+      (fitq_of_zPfit h3 f3 (fitqzp_fit hG hl hrec hx0 hfit _ f3 p3 v3))
+  | _ => simp [toB, redQztLeafB] at h
+
+end Zipper
+
+end Hypermap
+
+lemma BTree.get1_toB (qa : Qarity) (q : QuizTree) : (toB q).get1 qa = toB (q.get1 qa) := by
+  induction q with
+  | hubNode t58 t9 t10 t11 ih58 =>
+    cases qa <;> simp only [toB, BTree.get1, QuizTree.get1, ih58]
+  | node t5 t6 t7 t8 => cases qa <;> rfl
+  | _ => rfl
+
+/-- The quiz trees embed into the bucketed trees `bRedTree` by `toB`. -/
+lemma bRedTree_embeds : bRedTree.Embeds toB where
+  getr r q := by cases q <;> cases r <;> rfl
+  get1 qa q := BTree.get1_toB qa q
+  truncate q := by
+    cases q with
+    | hubNode a b c d => cases a <;> rfl
+    | _ => rfl
+  proper q := by cases q <;> rfl
+  leaf := fun hG _ _ _ _ _ hl hrec hx0 hfit _ _ _ _ h =>
+    Hypermap.redQztLeafB_fit hG hl hrec hx0 hfit h
+
+/-- **Soundness of the bucketed part reducibility check**: in a plain cubic pentagonal map in
+which no quiz of `qt` fits, no dart fits exactly a part accepted by `redpartB (toB qt)`. -/
+theorem no_fit_redpartB {qt : QuizTree} {G : Hypermap} (hG : G.PlainCubicPentagonal)
+    (hqt : ∀ y, ¬ G.QztFit y qt) {p : Part} (hp : redpartB (toB qt) p = true) (x : G.Dart) :
+    ¬ G.ExactFitp x p :=
+  no_fit_redpartWith bRedTree_embeds hG hqt hp x
 
 end MetaMathlibExt.FourColor

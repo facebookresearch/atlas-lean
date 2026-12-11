@@ -29,14 +29,17 @@ Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fou
 
 Here they are given as data, generated mechanically, and proved equal to their definitions:
 `theQuizTree = cfquizTree theConfigs` (the quizzes are checked in chunks of 32 configurations)
-and `theDruleFork n = druleFork n`. The presentation checks evaluate `theRedpart` and
-`theDruleFork`, so that the kernel computes the data only once.
+and `theDruleFork n = druleFork n`. The leaf lists of the quiz tree are also given in buckets
+(`theBTree = toB theQuizTree`), which the search `redpartB` scans faster than the leaf lists. The
+presentation checks evaluate `theRedpart` and `theDruleFork`, so that the kernel computes the data
+only once.
 
 ## Main definitions
 
 * `theQuizTree`: the quiz tree of the 633 configurations.
 * `theDruleFork`: the rule forks for hub sizes `5, …, 11`.
-* `theRedpart`: `redpart theQuizTree`.
+* `theBTree`: the bucketed quiz tree, `toB theQuizTree`.
+* `theRedpart`: `redpartB theBTree`, sound by `no_fit_theRedpart`.
 -/
 
 @[expose] public section
@@ -3637,6 +3640,3382 @@ def tree : QuizTree :=
     (.node leaves126 .nil .nil .nil) (.node .nil .nil .nil .nil) (.node .nil .nil .nil .nil) (.node
     .nil .nil .nil .nil)))
 
+/-- The buckets of leaf list 0 of the quiz tree: `bucketize (chainList leaves0)`. -/
+def bleaves0 : QuizBuckets :=
+  [(0, [(0, [(5, [((.ask1 .qa5), .ask0, .ask0)])]), (5, [(0, [(.ask0, (.ask1 .qa5), .ask0)])])]),
+    (5, [(0, [(0, [(.ask0, .ask0, (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 1 of the quiz tree: `bucketize (chainList leaves1)`. -/
+def bleaves1 : QuizBuckets :=
+  [(0, [(0, [(5, [((.ask1 .qa5), .ask0, .ask0)])]), (5, [(25, [((.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5), .ask0)])])])]
+
+/-- The buckets of leaf list 2 of the quiz tree: `bucketize (chainList leaves2)`. -/
+def bleaves2 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askR .qa5 (.ask1 .qa5)), .ask0, .ask0)])])]), (15, [(5, [(0, [(.ask0, (.ask1
+    .qa5), (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 3 of the quiz tree: `bucketize (chainList leaves3)`. -/
+def bleaves3 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa5
+    (.askR .qa5 (.ask1 .qa5))), .ask0, .ask0)])])]), (15, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL
+    .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))])])])]
+
+/-- The buckets of leaf list 4 of the quiz tree: `bucketize (chainList leaves4)`. -/
+def bleaves4 : QuizBuckets :=
+  [(5, [(0, [(0, [(.ask0, .ask0, (.ask1 .qa5))])])]), (25, [(0, [(5, [((.ask1 .qa5), .ask0, (.askRR
+    .qa5 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 5 of the quiz tree: `bucketize (chainList leaves5)`. -/
+def bleaves5 : QuizBuckets :=
+  [(0, [(5, [(5, [((.ask1 .qa5), (.ask1 .qa5), .ask0)]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5), .ask0)]), (26, [((.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5),
+    .ask0)])]), (6, [(5, [((.ask1 .qa5), (.askR .qa6 (.ask1 .qa6)), .ask0), ((.ask1 .qa5), (.askR
+    .qa6 (.ask1 .qa5)), .ask0)])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5 (.askR .qa5 (.ask1
+    .qa5))), .ask0)])]), (16, [(5, [((.ask1 .qa5), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))),
+    .ask0)])])]), (5, [(0, [(0, [(.ask0, .ask0, (.ask1 .qa5))])])]), (6, [(0, [(0, [(.ask0, .ask0,
+    (.askL .qa6 (.askR .qa6 (.askLL .qa6 (.askR .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askR .qa6
+    (.askL .qa6 (.askRR .qa6 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askL .qa6 (.askR .qa6
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0,
+    (.askL .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askL .qa6 (.askR .qa6
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askRR .qa5
+    (.askL .qa5 (.ask1 .qa5)))))), (.ask0, .ask0, (.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, .ask0, (.askR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask0, .ask0,
+    (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    (.ask0, .ask0, (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.ask1 .qa5),
+    .ask0, (.askR .qa6 (.askLL .qa6 (.askR .qa6 (.ask1 .qa5)))))])]), (5, [(0, [(.ask0, (.ask1
+    .qa5), (.askL .qa6 (.askRR .qa6 (.askL .qa6 (.ask1 .qa5)))))])])]), (26, [(0, [(5, [((.ask1
+    .qa5), .ask0, (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 7 of the quiz tree: `bucketize (chainList leaves7)`. -/
+def bleaves7 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))),
+    .ask0, .ask0), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))),
+    .ask0, .ask0)])]), (5, [(5, [((.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5), .ask0)]), (6, [((.askR .qa6 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askRR .qa6
+    (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), .ask0)]), (26, [((.askRR .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5), .ask0)])]), (6, [(5,
+    [((.askR .qa5 (.askL .qa6 (.ask1 .qa6))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askR .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5))), (.ask1 .qa6), .ask0)]), (25, [((.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6
+    (.ask1 .qa5)), .ask0)]), (26, [((.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0)])]), (15, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askLL
+    .qa5 (.askR .qa5 (.ask1 .qa5))), .ask0)])]), (16, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askLL .qa6
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR
+    .qa5 (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(0, [(.ask0, .ask0, (.askL .qa5 (.askL .qa6 (.askL
+    .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))))))), (.ask0, .ask0, (.askLR .qa5
+    (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5))), (.ask0, .ask0, (.askL .qa5 (.askR .qa6 (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5)))))), (.ask0, .ask0, (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0,
+    .ask0, (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask0, .ask0, (.askL .qa5 (.ask1
+    .qa5)))]), (5, [((.ask1 .qa5), .ask0, (.ask1 .qa5))]), (6, [((.askR .qa6 (.askR .qa6 (.askR .qa6
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askRR .qa5
+    (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(6, [((.askL .qa6 (.ask1 .qa6)),
+    (.ask1 .qa5), (.ask1 .qa5))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa6))))), (.ask0, .ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askL .qa6 (.askR .qa6 (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5)))))), (.ask0, .ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), (.ask0,
+    .ask0, (.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askL .qa6 (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, .ask0,
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))]), (5, [((.ask1 .qa5), .ask0, (.askL .qa6 (.askR .qa6
+    (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askL .qa6 (.askR .qa6 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5)))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))))])]), (5, [(0,
+    [(.ask0, (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.ask1 .qa5)))])])]), (15, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa5 (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1
+    .qa5), (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askLL .qa6 (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))))])])]), (26, [(0, [(5,
+    [((.askR .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa6 (.askL .qa6 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 9 of the quiz tree: `bucketize (chainList leaves9)`. -/
+def bleaves9 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5) (.askRR .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa6
+    (.ask1 .qa5) (.askRR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askR .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5),
+    .ask0)]), (25, [((.askRR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0)]),
+    (26, [((.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0), ((.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0), ((.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0)])]), (6, [(5, [((.askR .qa5 (.askLR .qa6 (.ask1 .qa6) (.askRR .qa6 (.askL .qa5
+    (.ask1 .qa5))))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askRR .qa6 (.askLR .qa5
+    (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.askLR .qa6 (.ask1 .qa6) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.askR .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.askRR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askRR
+    .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5) (.askR .qa5
+    (.ask1 .qa5))), (.ask1 .qa6), .ask0)]), (25, [((.askRR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(0, [(.ask0, .ask0, (.askL .qa5
+    (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5)))), (.ask0, .ask0, (.askL .qa5
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askL .qa5 (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))))),
+    (.ask0, .ask0, (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask0, .ask0, (.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))))]), (5, [((.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0, (.ask1 .qa5)), ((.ask1 .qa5), .ask0, (.askL .qa5 (.ask1 .qa5))), ((.askR .qa5 (.ask1
+    .qa5)), .ask0, (.ask1 .qa5))]), (6, [((.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1
+    .qa6)))), .ask0, (.ask1 .qa5))]), (25, [((.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR
+    .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa5 (.askLL .qa5 (.askL .qa6
+    (.ask1 .qa5)))))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askL .qa6 (.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))),
+    (.ask0, .ask0, (.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askL .qa6
+    (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa5 (.ask1 .qa5))
+    (.ask1 .qa5)))]), (5, [((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6
+    (.ask1 .qa6))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6 (.ask1 .qa5)))])]), (5, [(0,
+    [(.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5))))]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5)))])])]), (15, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa5
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL
+    .qa5 (.ask1 .qa5)))))]), (5, [((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))))]), (6, [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))))])]), (6, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)), (.askLL
+    .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa6
+    (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5),
+    (.askLL .qa6 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.ask0, (.ask1 .qa5),
+    (.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))))])]), (6, [(5, [((.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))))))])])])]
+
+/-- The buckets of leaf list 10 of the quiz tree: `bucketize (chainList leaves10)`. -/
+def bleaves10 : QuizBuckets :=
+  [(0, [(15, [(5, [((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)])])]), (5, [(0,
+    [(0, [(.ask0, .ask0, (.askR .qa5 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 12 of the quiz tree: `bucketize (chainList leaves12)`. -/
+def bleaves12 : QuizBuckets :=
+  [(0, [(5, [(5, [((.ask1 .qa5), (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0),
+    ((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)), .ask0)]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)),
+    .ask0)]), (26, [((.askRR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)])]),
+    (6, [(0, [(.ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.askR .qa6 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.askR .qa5 (.ask1
+    .qa5))), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))),
+    .ask0), ((.ask1 .qa5), (.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)),
+    .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL
+    .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.ask1 .qa6), (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), .ask0)])]), (15, [(6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1
+    .qa5))), .ask0)])]), (16, [(5, [((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL
+    .qa6 (.ask1 .qa5)))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askLR .qa5
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), .ask0)])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askR
+    .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR .qa6 (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))),
+    (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askR .qa6
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask0,
+    .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, .ask0,
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))]), (5, [((.ask1 .qa5), .ask0, (.askR .qa6 (.ask1
+    .qa5)))]), (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1
+    .qa5), (.askR .qa6 (.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5),
+    (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askR .qa6 (.askL
+    .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askRR .qa6
+    (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5)))))])])]), (16, [(5, [(0, [(.ask0, (.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6
+    (.ask1 .qa5))))])])]), (25, [(0, [(5, [((.ask1 .qa5), .ask0, (.askRR .qa5 (.askR .qa6 (.askL
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askRR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1
+    .qa5), .ask0, (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.ask1 .qa5),
+    .ask0, (.askRR .qa6 (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))))])])])]
+
+/-- The buckets of leaf list 18 of the quiz tree: `bucketize (chainList leaves18)`. -/
+def bleaves18 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askR
+    .qa7 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa5
+    (.ask1 .qa6) (.askL .qa5 (.ask1 .qa6))), .ask0), ((.askR .qa6 (.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askRR
+    .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL
+    .qa5 (.ask1 .qa5)), .ask0)]), (7, [((.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL
+    .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa7 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)),
+    .ask0), ((.askLR .qa7 (.ask1 .qa6) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR
+    .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (25, [((.askRR .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askRR .qa5 (.askR .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (26, [((.askRR .qa6 (.askLR .qa5 (.askR .qa5
+    (.ask1 .qa5)) (.ask1 .qa6))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (27, [((.askRR .qa7 (.askLR
+    .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(5,
+    [((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))),
+    .ask0), ((.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6)), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askLL .qa5 (.askR .qa6 (.ask1
+    .qa5))) (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5))), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askL
+    .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.ask1 .qa5)), .ask0)]), (7, [((.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)), .ask0)]), (25, [((.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0)]), (27, [((.askRR .qa7 (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1
+    .qa5))))), (.askL .qa6 (.ask1 .qa5)), .ask0)])]), (7, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL
+    .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa7
+    (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa6)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6
+    (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), .ask0)])]), (15, [(5, [((.askR .qa5
+    (.ask1 .qa5)), (.askLL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0), ((.askR .qa5
+    (.ask1 .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1
+    .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0)])]), (16, [(5, [((.askR .qa5 (.ask1
+    .qa5)), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa5)))), .ask0)])]), (17,
+    [(5, [((.askR .qa5 (.ask1 .qa5)), (.askLL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5)))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askLL .qa7 (.askR .qa5 (.askLR .qa6
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)))), .ask0)])])]), (5, [(0, [(0, [(.ask0, .ask0, (.askLR
+    .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR
+    .qa5 (.ask1 .qa6) (.askLR .qa7 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR
+    .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR
+    .qa5 (.ask1 .qa6) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, .ask0, (.askR .qa5 (.askL
+    .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.ask1 .qa5) (.askR
+    .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.ask1
+    .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.ask1 .qa5)
+    (.askRR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR .qa5 (.ask1 .qa5)
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.ask1 .qa6) (.askL .qa6 (.ask1 .qa5)))), (.ask0, .ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askR .qa5 (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))]), (5,
+    [((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5),
+    .ask0, (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa5
+    (.askL .qa6 (.ask1 .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0,
+    (.askR .qa5 (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))))), ((.ask1 .qa5), .ask0, (.askR
+    .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0,
+    (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.ask1
+    .qa5)))]), (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5)))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa7 (.askL .qa6
+    (.ask1 .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL
+    .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)))])]),
+    (6, [(0, [(.ask0, (.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5))), (.ask0, (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0,
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askL .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5)), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (5, [((.ask1 .qa5), (.askL .qa6 (.askR .qa6
+    (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5))), (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    ((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5))])]), (7, [(0, [(.ask0, (.askL .qa7
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa7 (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)),
+    (.askL .qa5 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askL .qa7 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5))]), (6, [((.ask1 .qa6), (.askLR .qa7 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)),
+    (.ask1 .qa5)), ((.ask1 .qa6), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.ask1 .qa5))])]), (15,
+    [(0, [(.ask0, (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))]), (5,
+    [((.ask1 .qa5), (.askLL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5))])]), (16,
+    [(0, [(.ask0, (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))]), (5,
+    [((.ask1 .qa5), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), ((.askR
+    .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5))]), (6, [((.askR .qa6
+    (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))])])]), (6,
+    [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))
+    (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa7 (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))) (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.askL
+    .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1
+    .qa5))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1 .qa6))))),
+    (.ask0, .ask0, (.askLR .qa6 (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR .qa5 (.ask1 .qa5)))),
+    (.ask0, .ask0, (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1 .qa5))))),
+    (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0,
+    .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), (.ask0, .ask0,
+    (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6
+    (.askR .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5))) (.ask1
+    .qa5))), (.ask0, .ask0, (.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, .ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6
+    (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))]), (5, [((.ask1 .qa5), .ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askRR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))), ((.ask1 .qa5),
+    .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))))), ((.ask1 .qa5), .ask0,
+    (.askR .qa6 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR
+    .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5),
+    .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5))))), ((.askR .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL
+    .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR
+    .qa6 (.ask1 .qa5))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))),
+    ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.askL
+    .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.askR .qa6
+    (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))]), (7, [((.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR .qa7 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1
+    .qa5)))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askLR .qa6 (.askLL .qa7 (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5)))) (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0,
+    (.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL
+    .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5))) (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))), (.ask0,
+    (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL
+    .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL
+    .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5))), ((.ask1 .qa5),
+    (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))]), (7, [((.askR .qa7 (.askL .qa6 (.ask1 .qa5))), (.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa5)))]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR
+    .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))])]), (7, [(0,
+    [(.ask0, (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askL .qa7 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])])]), (7, [(0, [(0, [(.ask0, .ask0,
+    (.askLR .qa7 (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, .ask0,
+    (.askLR .qa7 (.ask1 .qa5) (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))))), (.ask0, .ask0,
+    (.askLR .qa7 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR .qa5 (.ask1 .qa5)))), (.ask0, .ask0,
+    (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0,
+    (.askLR .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa7
+    (.ask1 .qa5) (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa7 (.askR .qa5
+    (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa7 (.askR .qa6 (.ask1 .qa5))
+    (.askL .qa5 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askR .qa6
+    (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa7 (.askL .qa6 (.ask1 .qa5)) (.askL .qa5 (.ask1
+    .qa5))))]), (5, [((.ask1 .qa5), .ask0, (.askR .qa7 (.askL .qa5 (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5)))))), ((.ask1 .qa5), .ask0, (.askR .qa7 (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))))), ((.ask1 .qa5), .ask0, (.askR .qa7 (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.ask1
+    .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa7 (.askLR .qa5 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5)))
+    (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa7 (.askL .qa5 (.askR .qa5 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5),
+    .ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa5)))]), (6, [((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))])]), (5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askL .qa7 (.askR .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL
+    .qa7 (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa7
+    (.askLR .qa7 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa7
+    (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5),
+    (.askL .qa7 (.askR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa7 (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa7 (.ask1 .qa5) (.askL .qa5
+    (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))))])])]), (15, [(5, [(0, [(.ask0, (.askL .qa5 (.ask1 .qa5)), (.askLL .qa5
+    (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))))]), (5, [((.ask1 .qa5), (.askL .qa5 (.ask1
+    .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1
+    .qa5)), (.askLL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1
+    .qa5)), (.askLL .qa5 (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))))]), (5, [((.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5),
+    (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(0,
+    [(.ask0, (.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))))])]), (6, [(5, [((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6
+    (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5))))])])]), (17, [(5, [(0, [(.ask0, (.askL .qa5 (.ask1 .qa5)), (.askLL .qa7 (.askLR .qa5
+    (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))))])])]), (25, [(0, [(5, [((.askR .qa5 (.ask1 .qa5)),
+    .ask0, (.askRR .qa5 (.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))))]), (6, [((.askR .qa6
+    (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.askR .qa6
+    (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))))])]),
+    (5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))]),
+    (6, [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26,
+    [(0, [(5, [((.askR .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))))])]), (5, [(6, [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa6
+    (.askL .qa6 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa6 (.askL .qa5
+    (.ask1 .qa5))))])])]), (27, [(0, [(5, [((.askR .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa7 (.askLR
+    .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 23 of the quiz tree: `bucketize (chainList leaves23)`. -/
+def bleaves23 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6))), (.askL .qa5
+    (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (25, [((.askRR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askRR .qa5 (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(5, [((.askR .qa5 (.askLR .qa7
+    (.ask1 .qa6) (.ask1 .qa5))), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.askLR .qa6 (.ask1 .qa6) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (7, [((.askLR
+    .qa7 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0)])]), (8, [(5,
+    [((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askLR .qa8 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa5)),
+    .ask0)])])]), (5, [(0, [(0, [(.ask0, .ask0, (.askLR .qa5 (.askL .qa7 (.askL .qa6 (.ask1 .qa5)))
+    (.askL .qa5 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askR .qa7
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa5 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5
+    (.ask1 .qa6))) (.ask1 .qa6))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa6 (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5)))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))
+    (.askL .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askL .qa5 (.askLR .qa6 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))) (.askR .qa5 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6
+    (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, .ask0,
+    (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)))]), (5, [((.ask1 .qa5), .ask0, (.askLR .qa5
+    (.askR .qa6 (.ask1 .qa5)) (.askR .qa7 (.askL .qa6 (.ask1 .qa5))))), ((.askR .qa5 (.askR .qa7
+    (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askR .qa5 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))))), ((.ask1 .qa5),
+    .ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.askR .qa7 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa6) (.ask1 .qa5)))), ((.ask1 .qa5), .ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa6 (.ask1 .qa5))))), ((.askR .qa5 (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.askR .qa7 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askLR .qa5
+    (.ask1 .qa6) (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR
+    .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askR
+    .qa7 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5))))), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6))), .ask0,
+    (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0,
+    (.askR .qa5 (.ask1 .qa5))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.askL
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa6))), ((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6)))), ((.ask1
+    .qa5), .ask0, (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0,
+    (.askLR .qa5 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), ((.askR .qa5 (.askR .qa6
+    (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1
+    .qa5) (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa6
+    (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))),
+    ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askR .qa5 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa5
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5))), ((.ask1 .qa5), .ask0, (.askLR .qa5
+    (.ask1 .qa5) (.ask1 .qa5))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]),
+    (6, [((.askR .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5)
+    (.askL .qa6 (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa6))), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))))), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askR
+    .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0,
+    (.askL .qa5 (.ask1 .qa5))), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5 (.ask1
+    .qa5) (.ask1 .qa5))), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1
+    .qa5))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (7, [((.askR .qa7
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1
+    .qa5), (.askL .qa5 (.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))))), (.ask0, (.ask1 .qa5),
+    (.askL .qa5 (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL
+    .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa5
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.askR .qa6 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))),
+    (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))))]), (5, [((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5),
+    (.ask1 .qa5)), ((.ask1 .qa5), (.ask1 .qa5), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1
+    .qa5), (.ask1 .qa5), (.askL .qa5 (.ask1 .qa5))), ((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5),
+    (.ask1 .qa5))]), (6, [((.askR .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1
+    .qa5)), ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.ask1 .qa5)), ((.askR .qa6
+    (.ask1 .qa5)), (.ask1 .qa5), (.ask1 .qa5))]), (7, [((.askR .qa7 (.askR .qa6 (.ask1 .qa5))),
+    (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))]), (25, [((.askRR .qa5 (.askL .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5), (.askL .qa5 (.ask1 .qa5))), ((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1
+    .qa5), (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))))), (.ask0, (.askL .qa6 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5)))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.askLR .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5)))), (.ask0, (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))]), (5,
+    [((.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6)), (.ask1 .qa6), (.ask1 .qa5)), ((.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa6)), (.askL .qa5 (.ask1 .qa5))), ((.askR .qa5 (.askRR .qa5 (.askL
+    .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5)), ((.askR .qa5 (.ask1 .qa5)),
+    (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.ask1 .qa5))), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), ((.askR
+    .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5))]), (6, [((.askL .qa6 (.ask1 .qa5)),
+    (.ask1 .qa6), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), (.askR .qa6
+    (.ask1 .qa5)), (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa6), (.askL .qa5 (.ask1
+    .qa5)))])]), (7, [(0, [(.ask0, (.askL .qa7 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5
+    (.ask1 .qa5)))), (.ask0, (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.ask0, (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))))]), (5, [((.ask1 .qa5), (.askLR .qa7 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.askL
+    .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa6)), (.askL
+    .qa5 (.ask1 .qa5))), ((.ask1 .qa5), (.askL .qa7 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5))), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.ask1 .qa5)), ((.ask1
+    .qa5), (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), ((.ask1 .qa5), (.askR
+    .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.ask1 .qa5)),
+    (.askL .qa7 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)),
+    (.askL .qa7 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), ((.ask1 .qa6), (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5))) (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa5
+    (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa5 (.askR .qa5
+    (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))) (.ask1 .qa5)))]), (5, [((.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6
+    (.ask1 .qa5)))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))))), ((.ask1 .qa5), .ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5)))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR
+    .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.askR .qa5
+    (.ask1 .qa5)) (.ask1 .qa5))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))]),
+    (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), ((.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), ((.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1
+    .qa5), (.askL .qa6 (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))))), (.ask0, (.ask1 .qa5),
+    (.askL .qa6 (.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL
+    .qa6 (.askL .qa5 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa6
+    (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1
+    .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))), (.ask0,
+    (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL
+    .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askL .qa6
+    (.askR .qa5 (.ask1 .qa5))))]), (6, [((.ask1 .qa6), (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR
+    .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.askR
+    .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))]),
+    (26, [((.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.ask1
+    .qa5))))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))]), (5, [((.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askL
+    .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))))])])]), (7, [(0, [(0, [(.ask0, .ask0,
+    (.askLR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))) (.askL .qa6
+    (.ask1 .qa6)))), (.ask0, .ask0, (.askLR .qa7 (.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))
+    (.ask1 .qa5))), (.ask0, .ask0, (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.askL .qa5 (.ask1
+    .qa5))))]), (5, [((.ask1 .qa5), .ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askL .qa5 (.ask1
+    .qa5))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa7 (.askLR .qa5 (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5)) (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa7 (.askLR .qa5
+    (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa7
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5),
+    (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))])])]), (15, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)),
+    (.askL .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (6, [(5, [((.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askLR .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1
+    .qa5)))), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1
+    .qa5))))])])]), (16, [(6, [(5, [((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askLR
+    .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 24 of the quiz tree: `bucketize (chainList leaves24)`. -/
+def bleaves24 : QuizBuckets :=
+  [(0, [(15, [(5, [((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0)])])]), (5, [(0, [(0, [(.ask0, .ask0, (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1
+    .qa5))))), (.ask0, .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 25 of the quiz tree: `bucketize (chainList leaves25)`. -/
+def bleaves25 : QuizBuckets :=
+  [(0, [(5, [(5, [((.ask1 .qa5), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5),
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa6))), .ask0), ((.askL .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), .ask0),
+    ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.askL
+    .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.askL .qa6
+    (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (6, [(5, [((.ask1 .qa5), (.askLR .qa6 (.askLL .qa6
+    (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))) (.ask1 .qa5)), .ask0), ((.ask1 .qa5),
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0)]), (6, [((.ask1 .qa6), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)),
+    .ask0)])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0)])]), (16, [(5, [((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL
+    .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5))
+    (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5))
+    (.ask1 .qa5))), .ask0)])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), (.ask0, .ask0,
+    (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5)
+    (.askR .qa5 (.ask1 .qa5))))]), (5, [((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0,
+    (.ask1 .qa5), (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5))), (.ask0, (.askR
+    .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))])])]), (25, [(0, [(5, [((.ask1 .qa5),
+    .ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askRR .qa5
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))))])]), (5, [(5, [((.ask1 .qa5), (.askL .qa5 (.ask1
+    .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(5, [((.ask1 .qa5), (.askL
+    .qa6 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.ask1
+    .qa5), .ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))))])])])]
+
+/-- The buckets of leaf list 27 of the quiz tree: `bucketize (chainList leaves27)`. -/
+def bleaves27 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5
+    (.ask1 .qa6)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (6,
+    [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa6))),
+    .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.askLR .qa6 (.askLL .qa5 (.askR
+    .qa5 (.ask1 .qa5))) (.ask1 .qa6))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]),
+    (8, [((.askLR .qa8 (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0)])]), (6, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0)]),
+    (6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (7, [(6,
+    [((.askR .qa6 (.ask1 .qa5)), (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0)])]),
+    (15, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0)])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askL .qa6
+    (.ask1 .qa5))))), (.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1
+    .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askL .qa5 (.ask1 .qa5))))),
+    (.ask0, .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))))]), (5,
+    [((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))))), ((.ask1
+    .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR
+    .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5
+    (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1
+    .qa5)))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.ask1
+    .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))))]), (6, [((.askR .qa6 (.ask1
+    .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askL .qa5 (.askL .qa7 (.askR .qa5
+    (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askL .qa6 (.ask1
+    .qa5)) (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5)))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askL .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.askR .qa6
+    (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5
+    (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askLR .qa6
+    (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1
+    .qa5)))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))]), (6,
+    [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askR .qa6
+    (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5)))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa6), (.askR .qa6 (.askL
+    .qa6 (.askR .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.ask1 .qa5))), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))])]),
+    (15, [(0, [(.ask0, (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askLR .qa6 (.askL .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))), (.ask0, (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5)))])]), (16, [(5, [((.ask1 .qa5), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))])])]), (7, [(0, [(0, [(.ask0, .ask0, (.askLR .qa7 (.askR
+    .qa6 (.ask1 .qa6)) (.askLR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5)))), (.ask0,
+    .ask0, (.askLR .qa7 (.ask1 .qa5) (.askR .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))))), (.ask0,
+    .ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))))]), (5, [((.ask1 .qa5),
+    .ask0, (.askR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))))), ((.askR
+    .qa5 (.ask1 .qa5)), .ask0, (.askR .qa7 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)))),
+    ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))))])]),
+    (5, [(0, [(.ask0, (.ask1 .qa5), (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askL .qa5 (.ask1
+    .qa5))))])]), (6, [(5, [((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5))))])])]), (25, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), (.askRR
+    .qa5 (.askL .qa5 (.ask1 .qa5))))]), (6, [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa5
+    (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6))))), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(5, [(6, [((.askR .qa6
+    (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))))])])])]
+
+/-- The buckets of leaf list 28 of the quiz tree: `bucketize (chainList leaves28)`. -/
+def bleaves28 : QuizBuckets :=
+  [(5, [(0, [(0, [(.ask0, .ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5)))),
+    (.ask0, .ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))))]), (5,
+    [((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), ((.askR .qa5 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askLR .qa6 (.askL .qa5 (.ask1
+    .qa5)) (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa5 (.askLR
+    .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa5 (.askL .qa5
+    (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))))]), (5, [((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa6)))), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)))]), (5, [((.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa6)), (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), ((.ask1
+    .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), ((.askR .qa5 (.ask1
+    .qa5)), (.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 29 of the quiz tree: `bucketize (chainList leaves29)`. -/
+def bleaves29 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.ask1 .qa5), .ask0)])])]), (5, [(25, [(0, [(.ask0, (.askRR .qa5 (.askL
+    .qa5 (.ask1 .qa5))), (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 30 of the quiz tree: `bucketize (chainList leaves30)`. -/
+def bleaves30 : QuizBuckets :=
+  [(0, [(0, [(5, [((.ask1 .qa5), .ask0, .ask0)]), (6, [((.askL .qa6 (.askR .qa6 (.askLL .qa6 (.askR
+    .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askR .qa6 (.askL .qa6 (.askRR .qa6 (.askL .qa6 (.ask1
+    .qa5))))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))),
+    .ask0, .ask0), ((.askR .qa6 (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa6 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))),
+    .ask0, .ask0), ((.askR .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), .ask0,
+    .ask0), ((.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa6
+    (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6 (.ask1
+    .qa5))), .ask0, .ask0), ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askL .qa6
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0)])]), (5, [(6, [((.askR .qa6 (.askLL .qa6
+    (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0)]), (26, [((.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5), .ask0)])])]), (5, [(0, [(6, [((.askL .qa6 (.askRR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.ask1 .qa5))])]), (25, [(0,
+    [(.ask0, (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (26, [(0, [(.ask0, (.askRR
+    .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])])]), (6, [(5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askR .qa6 (.ask1 .qa6))), (.ask0, (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))])])]), (15, [(5,
+    [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(0,
+    [(.ask0, (.ask1 .qa5), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 32 of the quiz tree: `bucketize (chainList leaves32)`. -/
+def bleaves32 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askR .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5)), .ask0, .ask0), ((.askR .qa6
+    (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askR .qa6 (.askL .qa6
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0,
+    .ask0), ((.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa6 (.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), .ask0, .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0, .ask0)])]), (5, [(6,
+    [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), .ask0)]), (25, [((.askRR .qa5 (.askR .qa6 (.askL .qa6
+    (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5),
+    .ask0), ((.askRR .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0)]), (26, [((.askRR .qa6
+    (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5), .ask0)])]), (6, [(6,
+    [((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(6, [((.askR .qa6 (.askL .qa6 (.askRR
+    .qa6 (.askL .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askR .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0,
+    (.ask1 .qa5)), ((.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]),
+    (16, [((.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1 .qa5)))])]), (5, [(0,
+    [(.ask0, (.ask1 .qa5), (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1
+    .qa5), (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askL
+    .qa5 (.ask1 .qa5))), (.ask0, (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6)))
+    (.askR .qa6 (.ask1 .qa5)))), (.ask0, .ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6)))
+    (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5))) (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0,
+    (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.ask1 .qa6), (.askLR .qa6
+    (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))])])]), (15, [(6, [(0, [(.ask0, (.askL .qa6 (.ask1
+    .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))))])])]), (16, [(5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))))])]), (6, [(0, [(.ask0,
+    (.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))))])])])]
+
+/-- The buckets of leaf list 33 of the quiz tree: `bucketize (chainList leaves33)`. -/
+def bleaves33 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askR .qa6 (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askR .qa6 (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), .ask0,
+    .ask0)])]), (5, [(6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0)]), (25, [((.askRR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askRR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0)]), (26, [((.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askRR .qa6 (.askLR .qa5 (.ask1 .qa5)
+    (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askRR .qa6 (.askLR .qa5 (.ask1 .qa5)
+    (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0)])])]), (5, [(0, [(6, [((.askLR .qa6 (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))]), (25, [((.askRR
+    .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0,
+    (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))
+    (.ask1 .qa6)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa6 (.askLR .qa5 (.ask1
+    .qa5) (.askL .qa6 (.ask1 .qa5)))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6
+    (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL
+    .qa6 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))]), (25,
+    [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)))])])]), (6, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLR .qa6 (.askLL .qa6 (.askLR .qa5
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))) (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))]),
+    (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))])]),
+    (6, [(0, [(.ask0, (.ask1 .qa6), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)))])])]),
+    (15, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))))]),
+    (6, [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (6,
+    [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))))])])]), (16, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa5
+    (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLL .qa6 (.askLR .qa5
+    (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askLL .qa6 (.askLR .qa5
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 34 of the quiz tree: `bucketize (chainList leaves34)`. -/
+def bleaves34 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.ask1 .qa5), .ask0)])]), (6, [(0, [(.ask0, (.askL .qa6 (.askR .qa6
+    (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.askRR .qa6
+    (.askL .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6 (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))))), .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6
+    (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))))), .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))), .ask0), (.ask0, (.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))), .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askL
+    .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa6 (.askRR
+    .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0)])])]), (5, [(0, [(5, [((.ask1 .qa5), .ask0, (.ask1
+    .qa5))]), (6, [((.askR .qa6 (.ask1 .qa6)), .ask0, (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]),
+    (16, [((.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.askLL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5))])]), (26, [(0, [(.ask0,
+    (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])])]), (25, [(0, [(5, [((.ask1 .qa5),
+    .ask0, (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.ask1 .qa5), .ask0,
+    (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 35 of the quiz tree: `bucketize (chainList leaves35)`. -/
+def bleaves35 : QuizBuckets :=
+  [(0, [(5, [(5, [((.ask1 .qa5), (.ask1 .qa5), .ask0)])]), (6, [(5, [((.ask1 .qa5), (.askR .qa6
+    (.askR .qa6 (.ask1 .qa6))), .ask0), ((.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    .ask0), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(5, [((.ask1 .qa5),
+    .ask0, (.ask1 .qa5))]), (6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa6))), .ask0, (.ask1 .qa5)),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.ask1 .qa5))])])]), (6, [(5, [(0,
+    [(.ask0, (.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa6)))), (.ask0, (.ask1 .qa5), (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 37 of the quiz tree: `bucketize (chainList leaves37)`. -/
+def bleaves37 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askLR .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))) (.askRR .qa6 (.askL .qa5
+    (.ask1 .qa5)))), .ask0, .ask0)])]), (5, [(5, [((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1
+    .qa5), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa5
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.ask1 .qa5)),
+    (.ask1 .qa5), .ask0)]), (6, [((.askR .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5),
+    .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0),
+    ((.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5),
+    .ask0)]), (25, [((.askRR .qa5 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0)]),
+    (26, [((.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5), .ask0)])]),
+    (6, [(5, [((.askR .qa5 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.askR .qa6 (.ask1 .qa6))), .ask0),
+    ((.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.ask1 .qa5)), (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)),
+    .ask0)]), (6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askLR .qa6 (.ask1 .qa5)
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (25, [((.askRR .qa5 (.askR .qa6 (.ask1 .qa5))),
+    (.askL .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0,
+    (.ask1 .qa5), (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5),
+    (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL
+    .qa5 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa6))), (.askL
+    .qa5 (.ask1 .qa5))), (.ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL
+    .qa5 (.ask1 .qa5)))]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askLL .qa6 (.askR .qa5
+    (.ask1 .qa5))) (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))))])]), (5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))),
+    (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa6
+    (.askR .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.askLL .qa5 (.askR
+    .qa5 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1
+    .qa5)))])])]), (15, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askLL .qa5 (.askL .qa6 (.askR .qa5 (.ask1
+    .qa5))))), (.ask0, (.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))))]), (5, [((.ask1 .qa5),
+    (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(0,
+    [(.ask0, (.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))))])])])]
+
+/-- The buckets of leaf list 39 of the quiz tree: `bucketize (chainList leaves39)`. -/
+def bleaves39 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa5
+    (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa5), .ask0)]), (6, [((.askR .qa6 (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))) (.ask1
+    .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5))))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask1
+    .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa6
+    (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(5, [((.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), (.askR .qa6 (.askR .qa6 (.ask1 .qa6))), .ask0), ((.askR .qa5 (.askR .qa5 (.askR .qa6
+    (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))),
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6
+    (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0),
+    ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5
+    (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa5 (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa5 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))),
+    (.ask0, (.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1
+    .qa5), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askL .qa6 (.askL .qa6
+    (.ask1 .qa6))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (6,
+    [(5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa6 (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))))), (.ask0, (.ask1 .qa5), (.askL .qa6 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0,
+    (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askL
+    .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askL .qa5
+    (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))])])]), (15, [(5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))])])])]
+
+/-- The buckets of leaf list 41 of the quiz tree: `bucketize (chainList leaves41)`. -/
+def bleaves41 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askL .qa5 (.askL .qa6 (.askL .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5))))))), .ask0), (.ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5)),
+    .ask0), (.ask0, (.askL .qa5 (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), .ask0),
+    (.ask0, (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askL .qa5 (.askLL .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(0, [(.ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), .ask0), (.ask0, (.askL .qa6
+    (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5)))), .ask0), (.ask0, (.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0),
+    (.ask0, (.askL .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6 (.ask1
+    .qa5) (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), .ask0), (.ask0, (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (5, [((.ask1 .qa5),
+    (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)])]), (15,
+    [(5, [((.ask1 .qa5), (.askLL .qa5 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.ask1
+    .qa5), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askLL .qa5 (.askL .qa5
+    (.ask1 .qa5))), .ask0)])]), (16, [(5, [((.ask1 .qa5), (.askLL .qa6 (.askR .qa5 (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))))), .ask0)])])]), (5, [(0, [(5, [((.ask1 .qa5), .ask0, (.askR .qa5
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.ask1 .qa5)))]),
+    (6, [((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa6)))), ((.askR .qa6
+    (.ask1 .qa5)), .ask0, (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.askR .qa6 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))),
+    .ask0, (.askR .qa5 (.ask1 .qa5)))]), (16, [((.askLL .qa6 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.ask1 .qa5))])]), (6, [(0,
+    [(.ask0, (.askL .qa6 (.askR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askL .qa6
+    (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askLL .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), (.ask1 .qa5))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askR .qa5 (.ask1 .qa5)))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askL
+    .qa6 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa6))))), (.ask0, .ask0, (.askLR .qa6 (.askL
+    .qa5 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))))]), (5, [((.ask1 .qa5), .ask0, (.askR
+    .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5)
+    (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.ask1 .qa5)))]), (6, [((.ask1 .qa6), .ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.ask1 .qa5),
+    (.askR .qa6 (.askR .qa6 (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))))), (.ask0, (.ask1
+    .qa5), (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.ask1 .qa5), (.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa6)))])])]), (25, [(0, [(6, [((.askR .qa6 (.ask1 .qa5)), .ask0,
+    (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.ask1 .qa5), .ask0, (.askRR
+    .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))))]), (6, [((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 43 of the quiz tree: `bucketize (chainList leaves43)`. -/
+def bleaves43 : QuizBuckets :=
+  [(0, [(5, [(5, [((.ask1 .qa5), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5),
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askLL .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL
+    .qa6 (.askL .qa6 (.ask1 .qa6))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa6
+    (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(0,
+    [(.ask0, (.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))) (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5)))), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), ((.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa5
+    (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0)]), (6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0),
+    ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1
+    .qa5)), (.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), ((.askR .qa6
+    (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5
+    (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0)])]), (16, [(5, [((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), .ask0)])])]), (5, [(0, [(5, [((.ask1 .qa5), .ask0, (.askR .qa5 (.askL .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0,
+    (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.ask1
+    .qa5)))]), (6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askRR .qa6 (.askL
+    .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askL .qa6
+    (.ask1 .qa5)))), ((.askR .qa6 (.askR .qa6 (.ask1 .qa6))), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1
+    .qa5)))])]), (15, [(6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5))])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))) (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.ask1 .qa5), .ask0, (.askR .qa6
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.ask1
+    .qa5), .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5
+    (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.ask1 .qa5), .ask0, (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askR
+    .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))])])]), (25, [(0, [(5, [((.ask1
+    .qa5), .ask0, (.askRR .qa5 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))))]), (6, [((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))))])]), (5, [(6, [((.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.ask1
+    .qa5), .ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), ((.ask1
+    .qa5), .ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 47 of the quiz tree: `bucketize (chainList leaves47)`. -/
+def bleaves47 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa5
+    (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5
+    (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))), .ask0), ((.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askL
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5
+    (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askR
+    .qa6 (.askR .qa7 (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))
+    (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0),
+    ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa5
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), ((.askLR .qa6 (.ask1 .qa5)
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (7, [((.askR .qa7 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5
+    (.ask1 .qa5)), .ask0), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)),
+    .ask0)]), (25, [((.askRR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)), .ask0), ((.askRR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)])]),
+    (6, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa7 (.askR .qa5 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5)))))), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa7 (.askR .qa6 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa7
+    (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa6
+    (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askLL .qa5 (.askR .qa6 (.ask1
+    .qa5))) (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.ask1
+    .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.ask1 .qa5)), (.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askLR .qa6 (.askL .qa5
+    (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), .ask0),
+    ((.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askLR .qa6 (.ask1 .qa5) (.askR .qa5
+    (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.askR .qa5 (.ask1
+    .qa5)))), .ask0), ((.askR .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0),
+    ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askL
+    .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)), .ask0)]), (7, [((.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]),
+    (26, [((.askRR .qa6 (.askLR .qa5 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa6))), (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5))), .ask0)])]), (7, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0)]),
+    (6, [((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), .ask0),
+    ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0)])]), (15, [(5,
+    [((.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (16, [(6,
+    [((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5
+    (.ask1 .qa5)))), .ask0)])])]), (6, [(0, [(0, [(.ask0, .ask0, (.askLR .qa6 (.askL .qa6 (.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5)))) (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.ask1
+    .qa5), .ask0, (.askR .qa6 (.askR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))))),
+    ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa7 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))))), ((.askR .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.askL
+    .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5),
+    .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6
+    (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.ask1
+    .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa6
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL
+    .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.askR .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5)))),
+    ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5))))), ((.askR
+    .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.askR .qa6
+    (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.askR .qa6 (.ask1
+    .qa5)), .ask0, (.askR .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askLR .qa6
+    (.askR .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0,
+    (.ask1 .qa5), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askL .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.askR
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), (.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))),
+    ((.ask1 .qa5), (.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa6 (.ask1 .qa6))), (.askL .qa5
+    (.ask1 .qa5)), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), (.ask1
+    .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askR
+    .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa6))) (.askR .qa5 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)),
+    (.askL .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))))), (.ask0, (.askR .qa6 (.askL
+    .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR
+    .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askLR .qa6
+    (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.askL .qa5
+    (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa6
+    (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), (.askL .qa6 (.ask1 .qa5)))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)),
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)),
+    (.askR .qa6 (.ask1 .qa5)))])]), (7, [(0, [(.ask0, (.askL .qa7 (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa7 (.askLR .qa5 (.ask1 .qa5)
+    (.askL .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa7 (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))))])]), (16, [(6, [((.askR
+    .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa6))])])]), (7, [(0, [(5, [((.ask1 .qa5), .ask0, (.askLR .qa7 (.askLR .qa5 (.ask1 .qa5)
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))) (.askL .qa6 (.ask1 .qa6)))), ((.ask1 .qa5), .ask0,
+    (.askR .qa7 (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))))), ((.askR .qa5 (.ask1 .qa5)),
+    .ask0, (.askR .qa7 (.askL .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa7
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))]), (6, [((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa7
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askLR .qa7
+    (.askR .qa6 (.ask1 .qa6)) (.askLR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5)))),
+    (.ask0, (.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))))),
+    (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask0,
+    (.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))))]), (5, [((.ask1 .qa5), (.ask1
+    .qa5), (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), (.ask1 .qa5), (.askR
+    .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), (.ask1 .qa5), (.askL .qa7 (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), (.ask1 .qa5), (.askR .qa7 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5)))))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5
+    (.askR .qa5 (.ask1 .qa5)))))])])]), (15, [(5, [(5, [((.ask1 .qa5), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5))), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa5 (.ask1
+    .qa5)), (.askLL .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)),
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    (.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa5
+    (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))])])]), (25, [(5, [(5, [((.askR .qa5
+    (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), ((.askR .qa5
+    (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askR .qa5 (.ask1
+    .qa5)), (.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(5, [(5, [((.askR
+    .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), (.askRR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askR
+    .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 49 of the quiz tree: `bucketize (chainList leaves49)`. -/
+def bleaves49 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askRR
+    .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6 (.askR .qa5 (.askL .qa6
+    (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(5, [((.askLR .qa5 (.ask1 .qa5) (.askLR
+    .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1
+    .qa5))), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askRR .qa5
+    (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0)])])]), (6, [(0, [(5, [((.askLR .qa5 (.askR .qa5
+    (.ask1 .qa5)) (.ask1 .qa6)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR
+    .qa5 (.ask1 .qa5))), .ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), ((.askR .qa5
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askR .qa5 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), ((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0, (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5))), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0, (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5)))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5))
+    (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askR .qa5
+    (.ask1 .qa5))))), (.ask0, (.ask1 .qa5), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))),
+    (.ask0, (.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.ask1
+    .qa5), (.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), (.ask1
+    .qa5), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), ((.askR .qa5 (.ask1 .qa5)), (.ask1
+    .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.ask1 .qa5), (.askL .qa6 (.askR
+    .qa5 (.ask1 .qa5)))), ((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))]),
+    (6, [((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.askL .qa5 (.ask1
+    .qa5)))))])]), (6, [(0, [(.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askLR .qa5 (.ask1
+    .qa6) (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.askL .qa5 (.ask1
+    .qa5)) (.ask1 .qa5)))]), (5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), (.askR .qa6
+    (.ask1 .qa5)))])])]), (7, [(5, [(0, [(.ask0, (.ask1 .qa5), (.askL .qa7 (.askLR .qa5 (.ask1 .qa5)
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))))])])]), (15, [(6, [(5, [((.askR .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (16, [(5, [(5,
+    [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5))))])])])]
+
+/-- The buckets of leaf list 51 of the quiz tree: `bucketize (chainList leaves51)`. -/
+def bleaves51 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askL .qa5 (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1
+    .qa5))), .ask0), (.ask0, (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askL .qa5 (.askL .qa5 (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))))), .ask0), (.ask0, (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), .ask0), (.ask0, (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (5, [((.ask1 .qa5),
+    (.askL .qa5 (.askLL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0)])]), (6, [(0, [(.ask0, (.askL .qa6
+    (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa6
+    (.ask1 .qa5)) (.ask1 .qa5)), .ask0), (.ask0, (.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), .ask0), (.ask0, (.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), .ask0), (.ask0,
+    (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))),
+    .ask0)])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), ((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0)])]), (16,
+    [(5, [((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1
+    .qa5)))), .ask0), ((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), .ask0), ((.ask1 .qa5), (.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1
+    .qa5))), .ask0)])])]), (5, [(0, [(5, [((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askR .qa6
+    (.ask1 .qa5)), .ask0, (.askR .qa5 (.askLR .qa6 (.ask1 .qa6) (.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5)))))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askRR .qa6 (.askLR .qa5 (.askR .qa6
+    (.ask1 .qa5)) (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askLR .qa6
+    (.ask1 .qa6) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))))), ((.askR .qa6 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR
+    .qa5 (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askRR .qa5 (.askR
+    .qa5 (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5)), (.ask0, (.ask1 .qa5), (.askR .qa5
+    (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1
+    .qa6)))), (.ask1 .qa5)), (.ask0, (.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))])]), (15,
+    [(5, [((.ask1 .qa5), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))]), (6,
+    [((.askR .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)))])]), (16, [(6, [((.askR .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5))))), (.ask1 .qa5))])])]), (6, [(0, [(5, [((.ask1 .qa5), .ask0, (.askLR .qa6
+    (.ask1 .qa5) (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))))), ((.ask1
+    .qa5), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.ask1
+    .qa5), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa6 (.ask1
+    .qa5) (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5
+    (.ask1 .qa5))))]), (6, [((.ask1 .qa6), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1
+    .qa5))))])]), (5, [(0, [(.ask0, (.ask1 .qa5), (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6
+    (.ask1 .qa6)))))])]), (15, [(5, [((.ask1 .qa5), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR
+    .qa6 (.ask1 .qa5)))])])]), (25, [(0, [(5, [((.ask1 .qa5), .ask0, (.askRR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))))]), (6, [((.askR .qa6 (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askR .qa6
+    (.ask1 .qa5))))])]), (6, [(5, [((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askRR .qa5 (.askL
+    .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.ask1 .qa5), .ask0, (.askRR .qa6 (.askLR .qa5
+    (.askR .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askRR .qa6
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askRR .qa6
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))))])])])]
+
+/-- The buckets of leaf list 53 of the quiz tree: `bucketize (chainList leaves53)`. -/
+def bleaves53 : QuizBuckets :=
+  [(0, [(5, [(5, [((.ask1 .qa5), (.askL .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0),
+    ((.ask1 .qa5), (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0), ((.ask1 .qa5),
+    (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL
+    .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))),
+    .ask0)]), (6, [((.askL .qa6 (.askL .qa6 (.ask1 .qa6))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))),
+    .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6
+    (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL
+    .qa5 (.ask1 .qa5))), .ask0)])]), (6, [(5, [((.ask1 .qa5), (.askL .qa6 (.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askLR .qa5 (.askR
+    .qa6 (.ask1 .qa5)) (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askLR .qa5 (.ask1 .qa5)
+    (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0),
+    ((.ask1 .qa5), (.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), .ask0), ((.ask1 .qa5),
+    (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL
+    .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0),
+    ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (15, [(5,
+    [((.ask1 .qa5), (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0)])])]), (5, [(0,
+    [(5, [((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.ask1 .qa5),
+    .ask0, (.askR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askLR .qa5
+    (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))]), (6,
+    [((.askR .qa6 (.askR .qa6 (.ask1 .qa6))), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), ((.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), ((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5))))])])]), (6, [(0, [(5, [((.ask1 .qa5), .ask0, (.askR .qa6 (.askLR .qa6 (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askLR .qa5
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askLR .qa5 (.askR
+    .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))),
+    ((.ask1 .qa5), .ask0, (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))), ((.ask1 .qa5),
+    .ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), ((.askR .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))),
+    ((.askR .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 54 of the quiz tree: `bucketize (chainList leaves54)`. -/
+def bleaves54 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)),
+    (.askLR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa6 (.askR .qa5
+    (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)),
+    (.askLR .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (6, [(5, [((.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL
+    .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), .ask0)])])]), (7, [(0, [(5, [((.ask1 .qa5),
+    .ask0, (.askR .qa7 (.askLR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))))])])]),
+    (25, [(5, [(6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5))))])])]), (26, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)),
+    (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 55 of the quiz tree: `bucketize (chainList leaves55)`. -/
+def bleaves55 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(15, [((.askLL .qa5
+    (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 57 of the quiz tree: `bucketize (chainList leaves57)`. -/
+def bleaves57 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askL .qa5 (.askL .qa6 (.askL .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))))), .ask0, .ask0), ((.askLR .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5)), .ask0,
+    .ask0), ((.askL .qa5 (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askL .qa5 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5)))), .ask0, .ask0), ((.askL .qa5 (.ask1 .qa5)), .ask0, .ask0)]), (6, [((.askLR .qa6
+    (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), .ask0, .ask0), ((.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0),
+    ((.askL .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), .ask0, .ask0), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, .ask0)])]), (5, [(5,
+    [((.ask1 .qa5), (.ask1 .qa5), .ask0)]), (6, [((.askL .qa6 (.askR .qa6 (.askLL .qa6 (.askR .qa5
+    (.ask1 .qa5))))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5), .ask0), ((.askL .qa6 (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask1
+    .qa5), .ask0), ((.askR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0)]), (26, [((.askRR
+    .qa6 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(0, [(.ask0,
+    (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), .ask0), (.ask0,
+    (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), .ask0)]), (5,
+    [((.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.askR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))))),
+    .ask0), ((.ask1 .qa5), (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0)])])]), (5,
+    [(0, [(6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askL .qa6
+    (.askR .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5)), ((.askLL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]), (16,
+    [((.askLL .qa6 (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5))])]),
+    (5, [(0, [(.ask0, (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0,
+    (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa6 (.askL .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))]), (5, [((.ask1 .qa5), (.askL .qa6 (.ask1
+    .qa6)), (.ask1 .qa5))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))), (.ask1 .qa5))])])]), (6, [(0, [(6, [((.askL .qa6 (.askR .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa6))), (.askR .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa6))])]), (25, [(0, [(.ask0,
+    (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))])]), (26, [(0, [(.ask0,
+    (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)))])])]), (15, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))))])])]), (16, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR
+    .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5
+    (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 63 of the quiz tree: `bucketize (chainList leaves63)`. -/
+def bleaves63 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))),
+    .ask0, .ask0), ((.askLR .qa5 (.ask1 .qa6) (.askLR .qa7 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))),
+    .ask0, .ask0), ((.askLR .qa5 (.ask1 .qa6) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0,
+    .ask0), ((.askR .qa5 (.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0, .ask0),
+    ((.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0),
+    ((.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa5
+    (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askR .qa5 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa5 (.ask1 .qa6) (.askL .qa6 (.ask1
+    .qa5))), .ask0, .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa5 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0, .ask0)]), (6, [((.askLR .qa6 (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5)))) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa7 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askLR .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))
+    (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))
+    (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6
+    (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6)))
+    (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1
+    .qa6)))), .ask0, .ask0), ((.askLR .qa6 (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR .qa5
+    (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askRR .qa6 (.askL .qa6
+    (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))) (.ask1
+    .qa5)), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))),
+    .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))), .ask0,
+    .ask0), ((.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6
+    (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.askR .qa6 (.askL .qa6
+    (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1
+    .qa5))) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5))
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5))
+    (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0,
+    .ask0), ((.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), .ask0, .ask0)]), (7, [((.askLR .qa7 (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))
+    (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa7 (.ask1 .qa5) (.askL .qa5 (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa7 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR .qa5
+    (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1
+    .qa5)), .ask0, .ask0), ((.askLR .qa7 (.ask1 .qa5) (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, .ask0), ((.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))), .ask0,
+    .ask0), ((.askLR .qa7 (.askR .qa6 (.ask1 .qa5)) (.askL .qa5 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa7
+    (.askL .qa6 (.ask1 .qa5)) (.askL .qa5 (.ask1 .qa5))), .ask0, .ask0)])]), (5, [(5, [((.askR .qa5
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askRR .qa6
+    (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa6 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0), ((.askR .qa5 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askRR .qa5 (.askL
+    .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5), .ask0)]),
+    (6, [((.askLR .qa6 (.ask1 .qa5) (.askRR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask1
+    .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5),
+    .ask0), ((.askR .qa6 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR
+    .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askL .qa6
+    (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0), ((.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR
+    .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0)]), (7, [((.askR .qa7 (.askL .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))),
+    (.ask1 .qa5), .ask0), ((.askR .qa7 (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), (.ask1
+    .qa5), .ask0), ((.askR .qa7 (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5),
+    .ask0), ((.askR .qa7 (.askLR .qa5 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask1
+    .qa5), .ask0), ((.askR .qa7 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa7 (.askR
+    .qa5 (.ask1 .qa5)) (.ask1 .qa5)), (.ask1 .qa5), .ask0)]), (25, [((.askRR .qa5 (.askR .qa5 (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))))), (.askR .qa5 (.ask1 .qa5)), .ask0)]), (26, [((.askRR .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0)]), (27,
+    [((.askRR .qa7 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)),
+    .ask0)])]), (6, [(5, [((.askR .qa5 (.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), (.askL
+    .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa6
+    (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1
+    .qa5)), .ask0), ((.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6 (.askL .qa7 (.askR .qa5
+    (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askR .qa6 (.askL .qa6
+    (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)),
+    (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)),
+    .ask0)]), (7, [((.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)),
+    .ask0)]), (25, [((.askRR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)), .ask0), ((.askRR .qa5 (.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.askR .qa6
+    (.ask1 .qa5)), .ask0)])]), (7, [(6, [((.askR .qa6 (.ask1 .qa5)), (.askR .qa7 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)),
+    .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.ask1 .qa5))]), (6, [((.askLR .qa6 (.askLL .qa7 (.askR .qa5
+    (.askR .qa5 (.ask1 .qa5)))) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.askL
+    .qa7 (.askR .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa7 (.askR .qa5
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.ask1
+    .qa5)), ((.askL .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLR .qa6 (.askLL .qa6 (.askR
+    .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1
+    .qa5))), ((.askL .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR
+    .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa5 (.ask1 .qa5))), ((.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]), (7, [((.askL .qa7 (.askR .qa5 (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askR .qa5 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askLR .qa7 (.ask1 .qa5) (.askR .qa5
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5
+    (.askL .qa6 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askR .qa5 (.askL .qa5 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0,
+    (.ask1 .qa5)), ((.askLR .qa7 (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]),
+    (15, [((.askLL .qa5 (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, (.askL .qa5
+    (.ask1 .qa5)))]), (16, [((.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, (.askL .qa5 (.ask1 .qa5)))]), (17, [((.askLL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6
+    (.ask1 .qa5)))), .ask0, (.askL .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))),
+    (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)), (.ask1
+    .qa5), (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL
+    .qa5 (.ask1 .qa5)))]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askR .qa7
+    (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.ask1
+    .qa6) (.askL .qa5 (.ask1 .qa6)))), (.ask0, (.askR .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL
+    .qa5 (.ask1 .qa5)))]), (25, [((.askRR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6
+    (.ask1 .qa5)), (.ask1 .qa5)), ((.askRR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5)), ((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)),
+    (.ask1 .qa5))]), (26, [((.askRR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)),
+    (.ask1 .qa5)), ((.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), (.ask1
+    .qa5))])]), (7, [(0, [(.ask0, (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa5
+    (.ask1 .qa5))), (.ask0, (.askR .qa7 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))),
+    (.ask0, (.askLR .qa7 (.ask1 .qa6) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa7
+    (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5)), (.askL .qa5 (.ask1 .qa5)))]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askR .qa7 (.askL .qa6
+    (.ask1 .qa5))), (.ask1 .qa5))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))),
+    (.askL .qa5 (.ask1 .qa5)))]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa5 (.ask1
+    .qa5)) (.ask1 .qa6))), (.askL .qa5 (.ask1 .qa5)))])]), (27, [(0, [(.ask0, (.askRR .qa7 (.askLR
+    .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))])])]), (6, [(0, [(5,
+    [((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5))))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL
+    .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.ask1 .qa5), .ask0, (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.ask1 .qa5),
+    .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa6
+    (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1
+    .qa5))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)),
+    .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1
+    .qa5)))]), (7, [((.askL .qa7 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1
+    .qa5)))]), (15, [((.askLL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.askL .qa6
+    (.ask1 .qa5))), ((.askLL .qa5 (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0,
+    (.askL .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR
+    .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))))), (.ask0, (.askLR .qa5 (.askR .qa5 (.ask1 .qa6))
+    (.ask1 .qa6)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)),
+    (.askL .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)),
+    (.askLR .qa6 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.ask1
+    .qa5)), (.askL .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askL .qa6 (.askR .qa6
+    (.askL .qa6 (.ask1 .qa5))))), ((.ask1 .qa5), (.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), (.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.ask1 .qa5),
+    (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5))), ((.askLL .qa5 (.askR .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5))), ((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5)))]), (16, [((.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1
+    .qa5), (.askL .qa6 (.ask1 .qa5))), ((.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5),
+    (.askL .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))])]), (7, [(0, [(.ask0,
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])]), (25, [(0, [(.ask0,
+    (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])]), (27, [(0, [(.ask0,
+    (.askRR .qa7 (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))))), (.askL .qa6
+    (.ask1 .qa5)))])])]), (7, [(0, [(5, [((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa7
+    (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5)))), ((.ask1 .qa5), .ask0, (.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), ((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5
+    (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa7 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa6))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))]), (5,
+    [((.ask1 .qa5), (.ask1 .qa5), (.askL .qa7 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), ((.ask1
+    .qa5), (.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))))]), (6, [((.askL .qa6
+    (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa7 (.askR .qa6 (.ask1 .qa5))))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))]), (5, [((.ask1 .qa5), (.ask1
+    .qa6), (.askLR .qa7 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), ((.ask1 .qa5), (.ask1 .qa6),
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))])])]), (15, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askLL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askLL
+    .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5),
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)),
+    (.askLL .qa5 (.askL .qa6 (.ask1 .qa5))))])])]), (16, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa5)))))]), (5, [((.askL .qa5
+    (.ask1 .qa5)), (.ask1 .qa5), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askR
+    .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))))])]), (6, [(5, [((.askL .qa5 (.ask1
+    .qa5)), (.askR .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))))])])]), (17, [(5,
+    [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6
+    (.ask1 .qa5)))))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLL .qa7 (.askR .qa5
+    (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)))))])])])]
+
+/-- The buckets of leaf list 65 of the quiz tree: `bucketize (chainList leaves65)`. -/
+def bleaves65 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0,
+    .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa6
+    (.ask1 .qa5) (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0, .ask0)]), (7, [((.askLR .qa7 (.askR
+    .qa6 (.ask1 .qa6)) (.askLR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))), .ask0,
+    .ask0), ((.askLR .qa7 (.ask1 .qa5) (.askR .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), .ask0,
+    .ask0), ((.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))), .ask0, .ask0)])]),
+    (5, [(6, [((.askR .qa6 (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask1 .qa5),
+    .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR
+    .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.askL .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)),
+    .ask0), ((.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0)]), (7,
+    [((.askR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask1 .qa5),
+    .ask0), ((.askR .qa7 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)), .ask0), ((.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)), .ask0)])]), (6, [(6, [((.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6
+    (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))),
+    .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5,
+    [(0, [(6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5))))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0, (.ask1
+    .qa5)), ((.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa5 (.ask1 .qa5))),
+    ((.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)),
+    ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1 .qa5))), ((.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askLR .qa6 (.ask1 .qa5) (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa5 (.ask1 .qa5)))]),
+    (7, [((.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1
+    .qa5))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askLR .qa5 (.ask1 .qa6)
+    (.askL .qa5 (.ask1 .qa6))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))]), (6,
+    [((.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.ask1 .qa5))]), (25, [((.askRR .qa5
+    (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0,
+    [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa6)))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.askLR .qa6 (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa6)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5
+    (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL
+    .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))))]), (6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), (.ask1
+    .qa5)), ((.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))]),
+    (25, [((.askRR .qa5 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6)))), (.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5)), ((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.ask1 .qa5)))]), (26, [((.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))])]), (8, [(0, [(.ask0, (.askLR .qa8 (.ask1
+    .qa5) (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (6, [(0, [(6,
+    [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6
+    (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), ((.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0, (.askL .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))))]), (6, [((.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askL
+    .qa5 (.ask1 .qa5)), (.ask1 .qa6)), ((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))]),
+    (7, [((.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))])]), (6,
+    [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))])])]), (7, [(6,
+    [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.ask1
+    .qa5)))])])]), (15, [(0, [(6, [((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0,
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0,
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)),
+    (.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)),
+    (.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))))])])]), (16, [(5, [(6, [((.askR .qa6 (.askL
+    .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 67 of the quiz tree: `bucketize (chainList leaves67)`. -/
+def bleaves67 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.askR .qa6 (.ask1 .qa5))),
+    .ask0, .ask0), ((.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.askR .qa5 (.ask1 .qa5))),
+    .ask0, .ask0)])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))))), .ask0), (.ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5)),
+    .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), .ask0),
+    (.ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askR
+    .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))),
+    .ask0), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR
+    .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askL
+    .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    .ask0)]), (5, [((.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))),
+    .ask0), ((.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.ask1
+    .qa5), (.askR .qa6 (.askL .qa6 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), .ask0), ((.ask1 .qa5),
+    (.askL .qa6 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askRR
+    .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0)])]), (16, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askLL
+    .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askLL .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.ask1 .qa5))]),
+    (6, [((.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLR .qa6
+    (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.ask1 .qa5))]),
+    (16, [((.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1
+    .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))])]), (25, [(0, [(.ask0,
+    (.askRR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askRR .qa5 (.askR
+    .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa5))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))))), (.ask1 .qa5))])])]), (6, [(0, [(5, [((.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1
+    .qa5)))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6
+    (.ask1 .qa5)))]), (6, [((.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.ask1
+    .qa6))]), (15, [((.askLL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5)))]),
+    (16, [((.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa6
+    (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))])])]), (25, [(0, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(0,
+    [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 69 of the quiz tree: `bucketize (chainList leaves69)`. -/
+def bleaves69 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askLR .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))) (.askR .qa6 (.askR .qa5
+    (.ask1 .qa5)))), .ask0, .ask0)])]), (6, [(0, [(.ask0, (.askLR .qa6 (.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))) (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0)])])]), (5, [(0, [(5, [((.askL
+    .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.ask1
+    .qa5)), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.ask1 .qa5))]), (6, [((.askL .qa6 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5
+    (.ask1 .qa5))), ((.askL .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)),
+    ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askR .qa5 (.ask1
+    .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askL .qa6
+    (.askR .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLL .qa5 (.askL .qa5 (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5))]), (16, [((.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR
+    .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.ask1 .qa5)),
+    (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1
+    .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0,
+    (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askL
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa5))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), (.ask1 .qa5))])])]), (6, [(0, [(5, [((.askL .qa5 (.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5)))), .ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), ((.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))),
+    .ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1
+    .qa5)), .ask0, (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1
+    .qa5))), ((.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.askL .qa6
+    (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))]), (15, [((.askLL
+    .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR
+    .qa5 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0,
+    (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR
+    .qa5 (.ask1 .qa5)), (.askR .qa6 (.askR .qa6 (.ask1 .qa6)))), (.ask0, (.askR .qa5 (.askRR .qa5
+    (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askL
+    .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1
+    .qa5)))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)))]), (5, [((.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)))])])])]
+
+/-- The buckets of leaf list 73 of the quiz tree: `bucketize (chainList leaves73)`. -/
+def bleaves73 : QuizBuckets :=
+  [(0, [(0, [(6, [((.askLR .qa6 (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))) (.askRR .qa6
+    (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0)])]), (5, [(6, [((.askR .qa6 (.askR .qa7 (.askLR .qa5
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa7
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6
+    (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR
+    .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa6
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askL
+    .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0)]), (7, [((.askLR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5))) (.askL .qa6 (.ask1 .qa6))), (.ask1 .qa5), .ask0), ((.askR .qa7 (.askL .qa5
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa7 (.askL .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa7 (.askL .qa5 (.askL .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5), .ask0)])]), (6, [(6, [((.askLR .qa6 (.ask1 .qa5) (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askLR .qa6
+    (.askR .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR
+    .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6
+    (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR
+    .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa5
+    (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0)]), (7, [((.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(6, [((.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))), .ask0, (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askLR .qa6 (.askR .qa6 (.ask1
+    .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0,
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)),
+    .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1
+    .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), ((.askLR
+    .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL
+    .qa5 (.ask1 .qa5)))]), (7, [((.askLR .qa7 (.askR .qa6 (.ask1 .qa6)) (.askLR .qa5 (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askR .qa5
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa7 (.askR .qa5 (.askL
+    .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa5 (.ask1 .qa5))), ((.askL .qa7 (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5))), (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)),
+    (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5
+    (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0,
+    (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5
+    (.ask1 .qa5)))]), (6, [((.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5),
+    (.ask1 .qa5)), ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.askR .qa5 (.ask1
+    .qa5))), ((.askR .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1 .qa5)),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.ask1 .qa5)), ((.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5), (.ask1 .qa5))]), (7, [((.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5), (.ask1 .qa5)), ((.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5), (.ask1 .qa5)), ((.askL .qa7 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5),
+    (.ask1 .qa5)), ((.askR .qa7 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1
+    .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5)))), ((.askLL .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa5 (.ask1
+    .qa5))), ((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)))]),
+    (16, [((.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5))), ((.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)))]),
+    (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1
+    .qa5)), ((.askRR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5)),
+    ((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))]), (26,
+    [((.askRR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1
+    .qa5))), ((.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))])]),
+    (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa7 (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))))),
+    (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.askR .qa7 (.askL
+    .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))),
+    (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa5
+    (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL
+    .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))),
+    (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)),
+    (.askLR .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.ask1
+    .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6
+    (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))]), (6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))),
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa6))), (.askL .qa5 (.ask1 .qa5))), ((.askR .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)), (.askL
+    .qa6 (.ask1 .qa5)), (.ask1 .qa5))])]), (7, [(0, [(.ask0, (.askR .qa7 (.askL .qa6 (.askL .qa5
+    (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa7 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5))),
+    (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.askL
+    .qa5 (.ask1 .qa5))), (.ask0, (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)))])])]), (6, [(0, [(6, [((.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.askR .qa5
+    (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askR .qa6 (.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5))))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), ((.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa6
+    (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askLR .qa6 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa5)), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), ((.askLR .qa6 (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6
+    (.ask1 .qa5))), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), ((.askL
+    .qa6 (.ask1 .qa5)), .ask0, (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5))))]), (7, [((.askL .qa7 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0,
+    (.askL .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL
+    .qa7 (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))))), (.ask0, (.askLR .qa5 (.ask1 .qa5)
+    (.askL .qa7 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askLL .qa5
+    (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), ((.askR .qa6
+    (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askR .qa5
+    (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askLR .qa6
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))),
+    (.ask0, (.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askLR .qa6 (.ask1 .qa5) (.askR
+    .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.askR .qa5
+    (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa6
+    (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask0,
+    (.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), (.askL
+    .qa6 (.ask1 .qa5)))])]), (7, [(0, [(.ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1
+    .qa5)))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa5 (.ask1 .qa5)) (.ask1
+    .qa6))), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))])])]), (7, [(0, [(6, [((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askL .qa7 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), ((.askL .qa6
+    (.ask1 .qa5)), .ask0, (.askL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askL .qa7 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))))])]), (5,
+    [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))),
+    (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))),
+    (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa5
+    (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5)))), (.ask1 .qa5), (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(0,
+    [(.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))),
+    (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))])])]), (15, [(5,
+    [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))),
+    (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))))])])]), (16, [(6,
+    [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa6)
+    (.askL .qa5 (.ask1 .qa5)))))]), (6, [((.ask1 .qa6), (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 74 of the quiz tree: `bucketize (chainList leaves74)`. -/
+def bleaves74 : QuizBuckets :=
+  [(0, [(5, [(7, [((.askR .qa7 (.askLR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0)])])]), (5, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL
+    .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5
+    (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))]), (26,
+    [((.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5)) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5))) (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))))]), (25, [((.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), (.askL
+    .qa5 (.ask1 .qa5)))])])]), (6, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL
+    .qa5 (.askR .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5
+    (.askR .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askLR .qa5 (.ask1
+    .qa5) (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 80 of the quiz tree: `bucketize (chainList leaves80)`. -/
+def bleaves80 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa6) (.askLR .qa7 (.ask1 .qa5) (.askL .qa6
+    (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5))))), .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa6) (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0), (.ask0, (.askR .qa5 (.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))),
+    .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))))),
+    .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))),
+    .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0),
+    (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa6)
+    (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5))), .ask0), (.ask0, (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askL .qa6
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL
+    .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askL .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askL .qa6
+    (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5), .ask0)]), (7, [((.askL .qa7 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))), .ask0), ((.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5), .ask0),
+    ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (15, [((.askLL
+    .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (16, [((.askLL .qa6 (.askR
+    .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(0, [(.ask0, (.askLR .qa6
+    (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6
+    (.ask1 .qa5) (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askLR .qa6
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5))) (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6
+    (.askL .qa6 (.ask1 .qa5)) (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6
+    (.askL .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6
+    (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), .ask0), (.ask0, (.askLR .qa6 (.askLL .qa6 (.askR .qa6
+    (.ask1 .qa5))) (.askR .qa5 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa5 (.ask1
+    .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))),
+    .ask0), (.ask0, (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))) (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa6
+    (.ask1 .qa5)) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa6
+    (.ask1 .qa5)) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), (.ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0)]), (5, [((.ask1 .qa5), (.askLR .qa6 (.askLL .qa7 (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5)))) (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0),
+    ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5),
+    (.askL .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askLR .qa6 (.askLL .qa6 (.askR .qa5
+    (.ask1 .qa5))) (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0),
+    ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5),
+    (.askL .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0),
+    ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.askL .qa6
+    (.ask1 .qa5)))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5)))), .ask0), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0),
+    ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (7, [((.askL .qa7
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)])]), (7, [(0, [(.ask0, (.askLR .qa7 (.askR .qa5
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa7 (.ask1
+    .qa5) (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa7 (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))) (.askR .qa5 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa7 (.askL
+    .qa5 (.ask1 .qa5)) (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa7 (.askR
+    .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa7 (.ask1 .qa5) (.askL
+    .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askL
+    .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa7 (.askR .qa6 (.ask1 .qa5)) (.askL .qa5 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))),
+    .ask0), (.ask0, (.askLR .qa7 (.askL .qa6 (.ask1 .qa5)) (.askL .qa5 (.ask1 .qa5))), .ask0)]), (5,
+    [((.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), .ask0),
+    ((.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), .ask0), ((.ask1
+    .qa5), (.askL .qa7 (.askLR .qa7 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5),
+    (.askL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.ask1 .qa5))))), .ask0), ((.ask1
+    .qa5), (.askL .qa7 (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa7
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askLR .qa7 (.ask1 .qa5) (.askL
+    .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa7 (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), .ask0)])]), (15, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askL
+    .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)),
+    (.askLL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)),
+    (.askLL .qa5 (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0)])]), (16, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))),
+    .ask0)])]), (17, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askLL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askR
+    .qa6 (.ask1 .qa5)))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askR .qa6 (.ask1 .qa5))),
+    .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6
+    (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (6, [((.askL
+    .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6))),
+    ((.askL .qa6 (.askLL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.askLR .qa5 (.ask1 .qa5) (.ask1
+    .qa5))), ((.askLR .qa6 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.askR .qa5
+    (.ask1 .qa5))), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askL .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.askLR .qa5 (.ask1 .qa5) (.ask1
+    .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (7, [((.askL .qa7
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa7 (.askR
+    .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa6)), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa7 (.askR .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa5 (.ask1 .qa5))), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1
+    .qa5)))]), (15, [((.askLL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.askR .qa5
+    (.ask1 .qa5))), ((.askLL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5)))]),
+    (16, [((.askLL .qa6 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5
+    (.ask1 .qa5)))]), (17, [((.askLL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))),
+    .ask0, (.askR .qa5 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))),
+    (.ask1 .qa5)), (.ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askRR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1
+    .qa5)), (.ask0, (.askR .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0,
+    (.askR .qa5 (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))]), (6, [((.askL .qa6
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1 .qa5)), ((.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.ask1 .qa5), (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1
+    .qa5), (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.ask1 .qa5))]), (7, [((.askL
+    .qa7 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1 .qa5)), ((.askL .qa7 (.askR
+    .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1 .qa5))]), (16, [((.askLL .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5)), ((.askLL .qa6 (.askR .qa6 (.ask1
+    .qa5))), (.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1
+    .qa5) (.askRR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askLR
+    .qa7 (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askL .qa6
+    (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askR
+    .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (5,
+    [((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5))]), (7, [((.askL .qa7 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)), (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)), (.ask1 .qa5))])]), (7, [(0, [(.ask0, (.askR .qa7 (.askL .qa5 (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.ask1
+    .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askLR .qa5 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5)))
+    (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa5)), (.ask1 .qa5))])]), (15, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1
+    .qa5)), ((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    ((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (16,
+    [(6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    ((.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (25,
+    [(0, [(.ask0, (.askRR .qa5 (.askR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.askR .qa5
+    (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5
+    (.ask1 .qa5)))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))])]), (27, [(0, [(.ask0, (.askRR .qa7 (.askLR .qa5
+    (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))])])]), (6, [(0, [(5,
+    [((.askL .qa5 (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5)))))), ((.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa6))), .ask0, (.askR .qa6 (.ask1
+    .qa5))), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6 (.askRR .qa6 (.askL .qa5
+    (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5
+    (.askL .qa6 (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6 (.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))]), (6, [((.askL
+    .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)),
+    .ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.ask1 .qa5)))]), (7, [((.askL .qa7 (.askR .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1
+    .qa5)))]), (15, [((.askLL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5)))]),
+    (17, [((.askLL .qa7 (.askR .qa5 (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)))), .ask0,
+    (.askR .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa6 (.askL .qa7 (.askR
+    .qa5 (.ask1 .qa5))))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa7 (.askL .qa6
+    (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (7,
+    [((.askLR .qa7 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.ask1 .qa5), (.ask1 .qa6)), ((.askLR
+    .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.ask1 .qa5), (.ask1 .qa6))]), (16, [((.askLL .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR
+    .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askL .qa6 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))), (.ask0,
+    (.askR .qa6 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL
+    .qa6 (.ask1 .qa5)))])]), (7, [(0, [(.ask0, (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    (.askR .qa6 (.ask1 .qa5)))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askRR .qa5 (.askR .qa5 (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))))), (.askR .qa6 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askRR .qa5 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), ((.ask1 .qa5), (.askRR .qa5 (.askL .qa6
+    (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))), ((.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.askR .qa6 (.ask1 .qa5)))])]), (26, [(5, [((.ask1 .qa5), (.askRR .qa6 (.askL .qa6
+    (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))), ((.ask1 .qa5), (.askRR .qa6 (.askL .qa5 (.ask1
+    .qa5))), (.askR .qa6 (.ask1 .qa5)))])])]), (7, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR
+    .qa7 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa7 (.ask1 .qa6)
+    (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))]), (6, [((.askL .qa6
+    (.ask1 .qa5)), .ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askR .qa6
+    (.ask1 .qa5)), (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askR .qa7 (.askL
+    .qa6 (.ask1 .qa5))))])])]), (25, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa5
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa5
+    (.askR .qa6 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askR .qa6
+    (.ask1 .qa5))))])]), (6, [(5, [((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askRR .qa5 (.askL
+    .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa6
+    (.askLR .qa5 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa6))))])])]), (27, [(0, [(5, [((.askL .qa5
+    (.ask1 .qa5)), .ask0, (.askRR .qa7 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askRR .qa7 (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.askR
+    .qa5 (.ask1 .qa5))))))])])])]
+
+/-- The buckets of leaf list 84 of the quiz tree: `bucketize (chainList leaves84)`. -/
+def bleaves84 : QuizBuckets :=
+  [(0, [(6, [(0, [(.ask0, (.askLR .qa6 (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))) (.askRR
+    .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0)]), (5, [((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askLR .qa6 (.askR .qa6 (.ask1 .qa5))
+    (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.ask1 .qa5), (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.askL
+    .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askL .qa5
+    (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.askR .qa5
+    (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5))))), .ask0), ((.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6
+    (.ask1 .qa5))), .ask0), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0), ((.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), .ask0), ((.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa6
+    (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5))), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0), ((.askR .qa6 (.askL .qa5
+    (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askL .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), .ask0), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0)]),
+    (7, [((.askL .qa7 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)), .ask0), ((.askL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), (.askL .qa6
+    (.ask1 .qa5)), .ask0), ((.askL .qa7 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1
+    .qa5)), .ask0)])]), (7, [(5, [((.ask1 .qa5), (.askLR .qa7 (.askR .qa6 (.ask1 .qa6)) (.askLR .qa5
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa7
+    (.askR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0), ((.askL .qa5 (.ask1 .qa5)),
+    (.askL .qa7 (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa7 (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa7 (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5))), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askL .qa6
+    (.ask1 .qa5))), .ask0, (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.askL .qa5
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa5 (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), ((.askL .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))),
+    .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0,
+    (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR
+    .qa5 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa7 (.askR .qa5 (.askL .qa6 (.askL .qa5
+    (.ask1 .qa5)))))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR
+    .qa5 (.ask1 .qa5) (.askL .qa7 (.askR .qa6 (.ask1 .qa5))))), ((.askL .qa6 (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.askL .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))),
+    .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))), ((.askLR .qa6 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0,
+    (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1
+    .qa5)))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL
+    .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))),
+    ((.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1
+    .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (7, [((.askL .qa7
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa7 (.askLR
+    .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa7 (.askR .qa5
+    (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askLL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa7 (.askLR .qa5 (.ask1
+    .qa5) (.askL .qa6 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa7 (.askLR .qa5
+    (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa7 (.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askL .qa6
+    (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa6 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.askL
+    .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askL .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (5,
+    [((.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), ((.askR .qa5
+    (.ask1 .qa5)), (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))),
+    ((.askL .qa6 (.ask1 .qa5)), (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askL .qa6
+    (.ask1 .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (7, [((.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5))])]), (7,
+    [(0, [(.ask0, (.askLR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))
+    (.askL .qa6 (.ask1 .qa6))), (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askL .qa5 (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa7 (.askL .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa7 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5))]), (5, [((.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa7 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa7 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5)), ((.ask1 .qa5), (.askR .qa7 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5))])]),
+    (15, [(5, [((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5)), ((.askL .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1
+    .qa5)), ((.askL .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]),
+    (16, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5
+    (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa5))])]), (25, [(5, [((.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.askRR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5
+    (.ask1 .qa5))), ((.ask1 .qa5), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)))])]), (26, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askRR .qa6 (.askL .qa6 (.ask1 .qa5))),
+    (.askR .qa5 (.ask1 .qa5))), ((.ask1 .qa5), (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5
+    (.ask1 .qa5)))])])]), (6, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa7
+    (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))))), ((.askLR .qa5 (.askR .qa7 (.askL .qa6
+    (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askR .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), ((.askL .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa6
+    (.ask1 .qa5) (.askRR .qa5 (.askL .qa6 (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR
+    .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))),
+    ((.askLR .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1
+    .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5)))]), (6, [((.askL
+    .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askLR .qa6 (.askL .qa5 (.ask1 .qa5))
+    (.ask1 .qa5))), ((.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6 (.askL
+    .qa7 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.askL
+    .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa6
+    (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))))), ((.askL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL
+    .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), ((.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5))))]), (7, [((.askL .qa7 (.askR .qa5 (.ask1 .qa5))), .ask0, (.askR
+    .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.ask1 .qa5)))]), (16, [((.askLL .qa6 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa5)))),
+    .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask0, (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), (.ask0,
+    (.askLR .qa6 (.askR .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))),
+    (.ask0, (.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0,
+    (.askR .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR
+    .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6
+    (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), ((.ask1 .qa5), (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), ((.ask1 .qa5), (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askR .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (16, [((.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa6), (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))))])]), (7, [(0, [(.ask0, (.askR .qa7
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)))])])]), (7, [(0, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa7 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), ((.askL .qa5 (.ask1
+    .qa5)), .ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0,
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))])])]), (25, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askRR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))])])]), (26, [(0, [(6, [((.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa5 (.ask1 .qa5)) (.ask1
+    .qa6))))])])])]
+
+/-- The buckets of leaf list 86 of the quiz tree: `bucketize (chainList leaves86)`. -/
+def bleaves86 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)),
+    (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))), (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0),
+    ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0),
+    ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (7, [((.askLR
+    .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))),
+    .ask0)])]), (6, [(5, [((.askLR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))),
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.askLR .qa5
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.askLR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0)])]), (7, [(5, [((.askR
+    .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)),
+    .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askR .qa6
+    (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6
+    (.ask1 .qa5)), .ask0, (.askLR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))),
+    ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa6
+    (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5))
+    (.ask1 .qa5))), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa5 (.ask1 .qa5)))]),
+    (7, [((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0,
+    (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askR
+    .qa6 (.ask1 .qa5)), (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0,
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))),
+    (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5)))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))])]), (7,
+    [(0, [(.ask0, (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.askR .qa6 (.askR .qa5
+    (.ask1 .qa5)))))])])]), (6, [(0, [(5, [((.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askLR .qa5 (.ask1 .qa5) (.askR
+    .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))]), (6, [((.askLR .qa6 (.ask1 .qa5) (.askLR .qa5 (.ask1
+    .qa5) (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askLR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)) (.ask1
+    .qa5)))])]), (5, [(0, [(.ask0, (.askLR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)) (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa6
+    (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askLR .qa5 (.askL .qa6 (.ask1
+    .qa5)) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR
+    .qa6 (.ask1 .qa5) (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa6
+    (.ask1 .qa5) (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askLR .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa6 (.ask1
+    .qa5)))])])]), (7, [(0, [(5, [((.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0,
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5)))), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 87 of the quiz tree: `bucketize (chainList leaves87)`. -/
+def bleaves87 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5)), .ask0)])])]),
+    (5, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))])])]),
+    (6, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))))])])])]
+
+/-- The buckets of leaf list 92 of the quiz tree: `bucketize (chainList leaves92)`. -/
+def bleaves92 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askLR .qa5 (.askL .qa7 (.askL .qa6 (.ask1 .qa5))) (.askL .qa5 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askR .qa7 (.askL .qa6 (.ask1
+    .qa5)))), .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askLR .qa7 (.ask1 .qa5)
+    (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa5 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1
+    .qa6))) (.ask1 .qa6)), .ask0), (.ask0, (.askLR .qa5 (.askL .qa6 (.askL .qa6 (.askR .qa6 (.ask1
+    .qa5)))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa5 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))
+    (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))))
+    (.askL .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askL .qa5 (.askLR .qa6 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))) (.askR .qa5 (.ask1 .qa5)))), .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6
+    (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), (.ask0,
+    (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa5
+    (.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL
+    .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.askR .qa6
+    (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.ask1
+    .qa5), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa5 (.askL .qa5
+    (.ask1 .qa5))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5))))), .ask0), ((.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))),
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askLR
+    .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa6 (.askR .qa6 (.ask1 .qa5))), (.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6
+    (.ask1 .qa5))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL .qa6
+    (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (7, [((.askL .qa7 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL .qa7 (.askR .qa5 (.ask1
+    .qa5))), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa7 (.askL .qa5 (.ask1
+    .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL .qa7 (.askR .qa5 (.ask1
+    .qa5))), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (6, [(0, [(.ask0, (.askLR .qa6
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5))) (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6
+    (.askL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.askL .qa5
+    (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa6 (.askL .qa5 (.askR .qa5
+    (.ask1 .qa5))) (.ask1 .qa5)), .ask0), (.ask0, (.askLR .qa6 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))) (.ask1 .qa5)), .ask0)]), (5, [((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askLR .qa7 (.ask1
+    .qa5) (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.askR .qa5
+    (.ask1 .qa5))))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))),
+    .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1
+    .qa5), (.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askLR .qa6
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))),
+    .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askL .qa6
+    (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0)])]), (7, [(0, [(.ask0, (.askLR
+    .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))) (.askL .qa6 (.ask1
+    .qa6))), .ask0), (.ask0, (.askLR .qa7 (.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))) (.ask1
+    .qa5)), .ask0), (.ask0, (.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.askL .qa5 (.ask1 .qa5))),
+    .ask0)]), (5, [((.ask1 .qa5), (.askL .qa7 (.askLR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))
+    (.ask1 .qa5))), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL .qa7 (.askLR .qa5 (.ask1 .qa5) (.askR
+    .qa6 (.ask1 .qa5)))), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL .qa7 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5
+    (.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6)))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askRR
+    .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))))]), (6, [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa5 (.askLR
+    .qa7 (.ask1 .qa6) (.ask1 .qa5)))), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0, (.askR .qa5
+    (.askLR .qa6 (.ask1 .qa6) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))))), ((.askL .qa6 (.ask1
+    .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5))))]), (8, [((.askLR .qa8 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askLR .qa5 (.askR .qa6
+    (.ask1 .qa5)) (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5))), (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa5
+    (.askR .qa6 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), (.askR .qa5 (.ask1 .qa5))), (.ask0,
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.askR .qa7 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa6) (.ask1 .qa5))), (.ask1 .qa5)), (.ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR
+    .qa5 (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa5
+    (.ask1 .qa6) (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askL
+    .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa7
+    (.askL .qa5 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa5 (.ask1 .qa5)
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askL
+    .qa7 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))),
+    (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR
+    .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa5
+    (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), (.ask0, (.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa6)), (.ask1 .qa5)), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6))), (.ask1
+    .qa5)), (.ask0, (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0,
+    (.askLR .qa5 (.askLL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5)), (.ask0,
+    (.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askLR .qa5 (.ask1
+    .qa5) (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askL .qa6
+    (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5))),
+    (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa5
+    (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5)), (.ask0, (.askLR .qa5
+    (.ask1 .qa5) (.ask1 .qa5)), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1
+    .qa5)))]), (5, [((.ask1 .qa5), (.ask1 .qa5), (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), ((.ask1
+    .qa5), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa5 (.ask1
+    .qa5)), (.ask1 .qa5)), ((.ask1 .qa5), (.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)))]), (6, [((.ask1
+    .qa6), (.ask1 .qa5), (.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6))), ((.askR .qa6 (.ask1
+    .qa6)), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5),
+    (.askR .qa5 (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5),
+    (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), (.ask1
+    .qa5)), ((.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5)), ((.askL .qa6
+    (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)))]), (7, [((.askLR .qa7 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askLR .qa7
+    (.ask1 .qa5) (.ask1 .qa6)), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5)), ((.askL .qa7 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5)), ((.askL .qa7 (.askR .qa6 (.ask1
+    .qa5))), (.ask1 .qa5), (.askR .qa5 (.ask1 .qa5))), ((.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)),
+    (.ask1 .qa5), (.askR .qa5 (.ask1 .qa5))), ((.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5
+    (.ask1 .qa5)), (.ask1 .qa5)), ((.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.askR .qa7
+    (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa5 (.ask1
+    .qa5))), (.ask0, (.askL .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask1
+    .qa5)), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5))), (.ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0,
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.askR .qa5 (.ask1 .qa5))
+    (.ask1 .qa5)), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)))]),
+    (5, [((.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (6, [((.askL .qa6
+    (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askL .qa6 (.ask1
+    .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (7, [(0, [(.ask0, (.askLR
+    .qa7 (.askR .qa5 (.ask1 .qa5)) (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (15, [(5, [((.askL
+    .qa5 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askLR .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5))),
+    (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5
+    (.ask1 .qa5)))])]), (16, [(6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa6 (.askLR .qa5 (.askR .qa6
+    (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5))])])]), (6, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5
+    (.ask1 .qa5))))])]), (5, [(0, [(.ask0, (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5)
+    (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa7 (.askL
+    .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa6)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa5 (.askR .qa6 (.ask1 .qa5))),
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))),
+    (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa5
+    (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.ask1 .qa5), (.askLR .qa6
+    (.askL .qa5 (.ask1 .qa5)) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask0, (.askLR .qa5 (.ask1
+    .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askL .qa5 (.ask1 .qa5)), (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))]),
+    (5, [((.ask1 .qa5), (.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.askL .qa6 (.ask1 .qa5))))), ((.ask1
+    .qa5), (.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.ask1 .qa5), (.ask1 .qa5),
+    (.askR .qa6 (.ask1 .qa5)))]), (6, [((.ask1 .qa6), (.askL .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5))),
+    ((.ask1 .qa6), (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (7, [((.askL .qa7 (.askR
+    .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), ((.askL .qa7 (.ask1
+    .qa5)), (.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), ((.askR .qa7 (.askL .qa5 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)), (.ask1 .qa6))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askR .qa6 (.ask1
+    .qa5)))]), (5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa6)), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))])]), (7, [(5,
+    [((.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])])]), (7,
+    [(0, [(6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa7 (.ask1 .qa5) (.askR .qa5 (.ask1
+    .qa5))))])]), (5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askR .qa7 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))]),
+    (5, [((.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa7 (.askR .qa6 (.ask1 .qa5))))])])]),
+    (25, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))))])]), (5, [(5, [((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa6
+    (.ask1 .qa5)))), ((.ask1 .qa5), (.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.askRR
+    .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askRR .qa5
+    (.askL .qa5 (.ask1 .qa5))))])])]), (26, [(6, [(5, [((.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 94 of the quiz tree: `bucketize (chainList leaves94)`. -/
+def bleaves94 : QuizBuckets :=
+  [(0, [(6, [(5, [((.ask1 .qa5), (.askL .qa6 (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))),
+    .ask0), ((.ask1 .qa5), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))),
+    .ask0), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0),
+    ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.ask1
+    .qa5), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askL .qa6
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0)]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa6 (.ask1 .qa5)),
+    (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askLR
+    .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0)])]), (7, [(5, [((.ask1 .qa5), (.askL .qa7
+    (.askLR .qa5 (.ask1 .qa5) (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0)])])]), (5, [(0, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))),
+    ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), ((.askL
+    .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)),
+    .ask0, (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa5 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))]), (6, [((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5
+    (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))),
+    .ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askLR .qa5
+    (.ask1 .qa5) (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))), ((.askL .qa6 (.ask1 .qa5)), .ask0,
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))), (.askLR .qa5 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa6))), (.ask0, (.askLR .qa6 (.askL .qa6
+    (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.ask1
+    .qa5)), (.askR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5)), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))))]), (5, [((.ask1 .qa5), (.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5)), ((.ask1 .qa5), (.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1
+    .qa5)), ((.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5))),
+    ((.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6
+    (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askR .qa6 (.ask1
+    .qa5)), (.askR .qa5 (.ask1 .qa5)))])]), (15, [(6, [((.askL .qa6 (.ask1 .qa5)), (.askLL .qa5
+    (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))])]), (16, [(5, [((.askL .qa5 (.ask1
+    .qa5)), (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))])])]), (6, [(0, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))),
+    ((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.askL .qa5 (.ask1 .qa5))))), ((.askL
+    .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))))])]), (6, [(0,
+    [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))),
+    (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)))]), (5,
+    [((.ask1 .qa5), (.askL .qa6 (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1
+    .qa5)))])])])]
+
+/-- The buckets of leaf list 95 of the quiz tree: `bucketize (chainList leaves95)`. -/
+def bleaves95 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)])]),
+    (6, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))))])])]), (6, [(0, [(5, [((.askL .qa5 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))))])])])]
+
+/-- The buckets of leaf list 96 of the quiz tree: `bucketize (chainList leaves96)`. -/
+def bleaves96 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(15, [((.askLL .qa5 (.askL .qa5
+    (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 98 of the quiz tree: `bucketize (chainList leaves98)`. -/
+def bleaves98 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askL .qa5 (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5))),
+    .ask0, .ask0), ((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askL .qa5
+    (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askL .qa5 (.askL .qa5 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))))), .ask0, .ask0), ((.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0,
+    .ask0), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, .ask0)]), (6, [((.askL .qa6 (.askL .qa5
+    (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5))
+    (.ask1 .qa5)), .ask0, .ask0), ((.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0,
+    .ask0), ((.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, .ask0)])]), (5, [(5, [((.ask1 .qa5), (.askR .qa5
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5),
+    .ask0), ((.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5)
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), (.ask1 .qa5), .ask0), ((.askL .qa6 (.ask1 .qa5)),
+    (.askL .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(5, [((.ask1 .qa5), (.askLR .qa6 (.ask1 .qa5) (.askL
+    .qa6 (.askL .qa6 (.ask1 .qa6)))), .ask0)])]), (25, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askRR
+    .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askLL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (6, [((.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]), (15,
+    [((.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLL .qa5
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (16, [((.askLL .qa6 (.askLR
+    .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLL .qa6
+    (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askLL .qa6
+    (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))), .ask0, (.ask1 .qa5))])]), (5, [(0,
+    [(.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5
+    (.ask1 .qa5)), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askLR .qa6
+    (.ask1 .qa5) (.askRR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askRR .qa5 (.askR .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]),
+    (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))])]),
+    (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5))]), (6,
+    [((.askL .qa6 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (26,
+    [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5))])])]), (6, [(5, [(0, [(.ask0, (.askR .qa5 (.askLR .qa6 (.ask1 .qa6) (.askRR .qa6
+    (.askL .qa5 (.ask1 .qa5))))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askRR .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0,
+    (.askR .qa5 (.askLR .qa6 (.ask1 .qa6) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.askR .qa6
+    (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.askRR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))), (.ask0,
+    (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)))]), (16, [((.askLL .qa6
+    (.askR .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5), (.askR .qa6 (.ask1
+    .qa5)))])]), (6, [(0, [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.ask1
+    .qa6))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6
+    (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 103 of the quiz tree: `bucketize (chainList leaves103)`. -/
+def bleaves103 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askLR .qa5 (.askL .qa7 (.askL .qa6 (.ask1 .qa5))) (.askL .qa5 (.ask1 .qa5))),
+    .ask0, .ask0), ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, .ask0), ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))),
+    .ask0, .ask0), ((.askLR .qa5 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa6))) (.ask1 .qa6)),
+    .ask0, .ask0), ((.askLR .qa5 (.askL .qa6 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))) (.ask1 .qa5)),
+    .ask0, .ask0), ((.askLR .qa5 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0,
+    .ask0), ((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askLR .qa5 (.askL .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5)))) (.askL .qa6 (.ask1 .qa5))),
+    .ask0, .ask0), ((.askL .qa5 (.askLR .qa6 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.askR .qa5
+    (.ask1 .qa5)))), .ask0, .ask0), ((.askLR .qa5 (.askL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1
+    .qa5)), .ask0, .ask0), ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))),
+    .ask0, .ask0), ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0,
+    .ask0), ((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa5
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, .ask0)]), (6, [((.askLR .qa6 (.askL .qa5 (.askR
+    .qa6 (.ask1 .qa5))) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa5 (.askR
+    .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askR
+    .qa6 (.ask1 .qa5))), .ask0, .ask0), ((.askLR .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1
+    .qa5)), .ask0, .ask0), ((.askLR .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)),
+    .ask0, .ask0)]), (7, [((.askLR .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa6 (.ask1 .qa5) (.ask1
+    .qa5))) (.askL .qa6 (.ask1 .qa6))), .ask0, .ask0), ((.askLR .qa7 (.askL .qa5 (.askL .qa6 (.askL
+    .qa5 (.ask1 .qa5)))) (.ask1 .qa5)), .ask0, .ask0), ((.askLR .qa7 (.askL .qa5 (.ask1 .qa5))
+    (.askL .qa5 (.ask1 .qa5))), .ask0, .ask0)])]), (5, [(5, [((.askLR .qa5 (.askR .qa6 (.ask1 .qa5))
+    (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1
+    .qa5))), (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.askR .qa6
+    (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa5
+    (.askR .qa6 (.ask1 .qa5)) (.askR .qa7 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.ask1
+    .qa5) (.askLR .qa7 (.ask1 .qa6) (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.ask1 .qa5)
+    (.askR .qa7 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR .qa7 (.askL
+    .qa6 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa5 (.ask1 .qa6) (.askL .qa7
+    (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1
+    .qa5)))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askR .qa7 (.askL .qa5
+    (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa7 (.askR .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askLR .qa5 (.ask1
+    .qa5) (.askL .qa6 (.ask1 .qa6))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa6 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0), ((.askR .qa5 (.askR .qa6 (.askL .qa6 (.ask1 .qa5)))), (.askR .qa5
+    (.ask1 .qa5)), .ask0), ((.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa6)), (.ask1 .qa5),
+    .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6))), (.ask1 .qa5), .ask0), ((.askL
+    .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.askLL .qa5
+    (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5), .ask0), ((.askR .qa5 (.ask1 .qa5)),
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1
+    .qa5))), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), (.ask1
+    .qa5), .ask0), ((.askL .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa5 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5), .ask0), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)),
+    (.ask1 .qa5), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), .ask0)]), (6,
+    [((.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), .ask0),
+    ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0),
+    ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0),
+    ((.askR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa5 (.ask1 .qa5)), .ask0), ((.askL
+    .qa6 (.askR .qa6 (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5), .ask0), ((.askLR .qa6
+    (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa6 (.askL
+    .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)),
+    (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR
+    .qa5 (.ask1 .qa5)), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)),
+    .ask0), ((.askLR .qa6 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa5)), (.ask1 .qa5), .ask0), ((.askR
+    .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), .ask0)]), (7, [((.askLR .qa7 (.askR .qa5 (.ask1
+    .qa5)) (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0)])]), (6, [(5, [((.askLR .qa5 (.ask1
+    .qa5) (.askLR .qa7 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0),
+    ((.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa6)), (.askL .qa6 (.ask1 .qa5)), .ask0),
+    ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL
+    .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1
+    .qa5)), (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0),
+    ((.ask1 .qa5), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    .ask0), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askL
+    .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa5 (.ask1 .qa5)),
+    (.askR .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6
+    (.ask1 .qa5)), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)),
+    .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)), .ask0)])]), (7,
+    [(5, [((.askR .qa5 (.ask1 .qa5)), (.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)), .ask0)])]), (25, [(6,
+    [((.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))),
+    .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))),
+    .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))), .ask0,
+    (.ask1 .qa5)), ((.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.ask1 .qa5)),
+    ((.askL .qa5 (.askL .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL
+    .qa5 (.askL .qa5 (.askL .qa6 (.askR .qa6 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa5
+    (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0,
+    (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]), (6, [((.askL
+    .qa6 (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6
+    (.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL
+    .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.askR .qa5
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))),
+    .ask0, (.ask1 .qa5)), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.ask1
+    .qa5)), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1 .qa5))), ((.askL .qa6
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (7, [((.askL .qa7 (.askLR .qa5
+    (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa7
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa5 (.ask1 .qa5))),
+    ((.askL .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.askL .qa5 (.ask1 .qa5)))])]),
+    (5, [(0, [(.ask0, (.askR .qa5 (.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6))), (.askL .qa5
+    (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))),
+    (.ask0, (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))),
+    (.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))]), (5, [((.ask1
+    .qa5), (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askL .qa5 (.askR .qa6 (.ask1
+    .qa5))), (.ask1 .qa5), (.ask1 .qa5)), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.ask1 .qa5)),
+    ((.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))]), (6, [((.askL .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.ask1 .qa5), (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR
+    .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa6
+    (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askL .qa5 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5)),
+    ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))]), (6, [((.askL .qa6 (.askR .qa6 (.askL
+    .qa5 (.ask1 .qa5)))), (.ask1 .qa6), (.askR .qa5 (.ask1 .qa5))), ((.askR .qa6 (.ask1 .qa5)),
+    (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askL .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.ask1 .qa5)), (.ask1 .qa5))]), (7, [((.askL .qa7 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)), (.ask1 .qa5))])]), (7, [(5, [((.ask1 .qa5), (.askR .qa7 (.askR .qa6 (.ask1 .qa5))),
+    (.askR .qa5 (.ask1 .qa5)))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.askL .qa5 (.ask1 .qa5)))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL
+    .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5))])]), (26, [(6, [((.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.askRR .qa6
+    (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])])]), (6, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL
+    .qa7 (.askR .qa5 (.ask1 .qa5))))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askL .qa6 (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))), ((.askL .qa5
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa6)) (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))),
+    ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5
+    (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1
+    .qa5)))]), (6, [((.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1
+    .qa5))), ((.askL .qa6 (.ask1 .qa5)), .ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), ((.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR
+    .qa5 (.askLR .qa7 (.ask1 .qa6) (.ask1 .qa5))), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask0,
+    (.askR .qa5 (.askLR .qa6 (.ask1 .qa6) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))]), (5,
+    [((.ask1 .qa5), (.askLR .qa5 (.askR .qa5 (.ask1 .qa6)) (.ask1 .qa6)), (.ask1 .qa6)), ((.askL
+    .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa6))), ((.ask1 .qa5), (.askR .qa5 (.askRR
+    .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), ((.ask1 .qa5), (.askR .qa5 (.ask1
+    .qa5)), (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa6 (.ask1
+    .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5))), ((.ask1 .qa5),
+    (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa6)) (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1 .qa5))), ((.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)))]), (16, [((.askLL .qa6
+    (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1
+    .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1
+    .qa5)))]), (5, [((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), (.ask1
+    .qa6)), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5
+    (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)), (.ask1 .qa6))])]), (7, [(0, [(.ask0, (.askLR .qa7
+    (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])])]), (7, [(0, [(5,
+    [((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa7 (.askR .qa6 (.ask1 .qa5)))),
+    ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), ((.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa7 (.askL .qa5 (.ask1 .qa5)))), ((.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa7 (.askR .qa5 (.ask1 .qa5))))])]), (5, [(5,
+    [((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5), (.askLR .qa7 (.askR .qa6 (.ask1 .qa5))
+    (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa6))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa7 (.askR .qa6 (.ask1 .qa5)))),
+    ((.ask1 .qa5), (.askR .qa5 (.ask1 .qa5)), (.askL .qa7 (.askR .qa6 (.ask1 .qa5)))), ((.ask1
+    .qa5), (.askR .qa5 (.ask1 .qa5)), (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))), ((.askL .qa5 (.ask1
+    .qa5)), (.ask1 .qa5), (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)),
+    (.ask1 .qa5), (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))])]), (6, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)), (.askL .qa7 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)), (.askL .qa7 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa6),
+    (.askR .qa7 (.askL .qa5 (.ask1 .qa5))))])])]), (8, [(5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askLR .qa8 (.askR .qa5 (.ask1 .qa5)) (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 104 of the quiz tree: `bucketize (chainList leaves104)`. -/
+def bleaves104 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0, .ask0),
+    ((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))), .ask0, .ask0)])]), (5, [(5,
+    [((.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0)])]), (6, [(5, [((.askR .qa5 (.ask1
+    .qa5)), (.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askLR
+    .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askLR .qa5 (.askL .qa5
+    (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askL .qa5 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askL .qa5 (.ask1 .qa5)))])]), (5, [(5, [((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa5
+    (.ask1 .qa5)))])]), (6, [(5, [((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6))), (.askL .qa6
+    (.ask1 .qa5)), (.ask1 .qa5)), ((.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)), (.askL .qa5 (.ask1
+    .qa5)))])])]), (6, [(0, [(5, [((.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0,
+    (.askR .qa6 (.ask1 .qa5)))])]), (5, [(5, [((.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1 .qa5)),
+    (.ask1 .qa5), (.askR .qa6 (.ask1 .qa6))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askL .qa6
+    (.askL .qa6 (.ask1 .qa5)))), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), (.askR .qa6
+    (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 105 of the quiz tree: `bucketize (chainList leaves105)`. -/
+def bleaves105 : QuizBuckets :=
+  [(0, [(6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), .ask0),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0), (.ask0, (.askR .qa6 (.askR
+    .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0), (.ask0, (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1
+    .qa5))), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), .ask0)]), (5,
+    [((.ask1 .qa5), (.askLR .qa6 (.askR .qa6 (.askR .qa6 (.ask1 .qa6))) (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5
+    (.askL .qa6 (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5))]), (6, [((.askLR .qa6 (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6
+    (.ask1 .qa5)))) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.ask1 .qa5))]), (15,
+    [((.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (16, [((.askLL
+    .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)),
+    ((.askLL .qa6 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), .ask0, (.ask1 .qa5)),
+    ((.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5))), .ask0, (.ask1 .qa5))])]),
+    (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5))]), (6, [((.askL .qa6 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1
+    .qa5))), (.ask1 .qa5))])]), (26, [(0, [(.ask0, (.askRR .qa6 (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa5)) (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askRR .qa6 (.askLR .qa5 (.ask1
+    .qa5) (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5)
+    (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5))])])]), (6, [(0, [(5, [((.askL .qa5 (.askLR .qa6
+    (.askLL .qa6 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa6))), .ask0, (.askL .qa6 (.ask1 .qa5))),
+    ((.askL .qa5 (.askLL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))))), .ask0, (.askL
+    .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa6
+    (.ask1 .qa5))), ((.askL .qa5 (.askLL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1
+    .qa5))), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL
+    .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askLR .qa6 (.askL .qa5
+    (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.ask1 .qa6))]), (15, [((.askLL .qa5 (.askL .qa5 (.askL .qa5
+    (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1 .qa5)))])]), (25, [(5, [((.askL .qa5 (.ask1 .qa5)),
+    (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 107 of the quiz tree: `bucketize (chainList leaves107)`. -/
+def bleaves107 : QuizBuckets :=
+  [(5, [(0, [(5, [((.askL .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)),
+    ((.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askLR .qa5
+    (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.ask1 .qa5))]), (6, [((.askL .qa6 (.askLR .qa6 (.ask1 .qa5) (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.ask1
+    .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), .ask0,
+    (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)),
+    ((.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askLR .qa6
+    (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askL .qa5 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.ask1
+    .qa5)), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0,
+    (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askLR .qa6 (.askR .qa6
+    (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askLR .qa5
+    (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askLR .qa5 (.askR
+    .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5))))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), (.ask1 .qa5)),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))])])]), (6, [(0, [(5, [((.askL .qa5 (.askL
+    .qa5 (.ask1 .qa5))), .ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa6)))), ((.askL .qa5 (.askL .qa5
+    (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), ((.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1
+    .qa5)))]), (6, [((.askL .qa6 (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa6 (.ask1
+    .qa5))), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5)))), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5))), ((.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa5
+    (.ask1 .qa5))), .ask0, (.askL .qa6 (.ask1 .qa5)))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5
+    (.ask1 .qa5))), (.askR .qa6 (.askR .qa6 (.ask1 .qa6)))), (.ask0, (.askR .qa5 (.askR .qa5 (.askR
+    .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6
+    (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))])]),
+    (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa6 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1
+    .qa5)))), (.ask0, (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5))), (.ask0,
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.askR
+    .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 109 of the quiz tree: `bucketize (chainList leaves109)`. -/
+def bleaves109 : QuizBuckets :=
+  [(0, [(5, [(6, [((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askLR .qa5 (.askR .qa5 (.ask1 .qa5))
+    (.ask1 .qa6)), .ask0), ((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa5 (.askR
+    .qa5 (.ask1 .qa5))), .ask0), ((.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5))), .ask0), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), .ask0), ((.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)), .ask0),
+    ((.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), .ask0)])]), (6, [(6,
+    [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0),
+    ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), .ask0),
+    ((.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), .ask0)])])]),
+    (5, [(0, [(6, [((.askL .qa6 (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0, (.ask1
+    .qa5)), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0, (.ask1
+    .qa5)), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))),
+    ((.askL .qa6 (.askL .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa5 (.ask1 .qa5))),
+    ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.ask1 .qa5)), ((.askL .qa6 (.askL
+    .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (7, [((.askL .qa7 (.askLR .qa5 (.ask1
+    .qa5) (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0,
+    (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask0, (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askRR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), (.askL .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askR .qa6 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5), (.ask1 .qa5)), ((.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)),
+    (.ask1 .qa5)), ((.askL .qa6 (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.ask1 .qa5)), ((.askR
+    .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5))]), (16, [((.askLL .qa6 (.askR .qa5
+    (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)))])]), (6, [(0, [(.ask0,
+    (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR
+    .qa6 (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), (.ask0, (.askR .qa6
+    (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askR
+    .qa5 (.askL .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))])])]), (6, [(0, [(6,
+    [((.askL .qa6 (.askLR .qa5 (.ask1 .qa6) (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1
+    .qa5))), ((.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1
+    .qa5))), ((.askLR .qa6 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), .ask0, (.askL .qa6 (.ask1
+    .qa5)))])]), (5, [(0, [(.ask0, (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1
+    .qa5))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1
+    .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askR .qa5
+    (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))),
+    (.askL .qa6 (.ask1 .qa5)))]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), (.askL
+    .qa6 (.ask1 .qa5)))]), (15, [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)), (.askL .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 111 of the quiz tree: `bucketize (chainList leaves111)`. -/
+def bleaves111 : QuizBuckets :=
+  [(0, [(6, [(0, [(.ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.askL .qa6 (.ask1
+    .qa5)))), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0), (.ask0, (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))), .ask0),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), (.ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0)]), (5, [((.askL .qa5
+    (.askL .qa7 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa6 (.ask1 .qa5)), .ask0), ((.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5))), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.ask1 .qa5), (.askLR .qa6
+    (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL
+    .qa6 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0), ((.ask1 .qa5), (.askR .qa6 (.askL .qa6
+    (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6
+    (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1
+    .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.askL .qa6
+    (.ask1 .qa5)), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askL .qa6 (.askL .qa6 (.ask1 .qa5))),
+    .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0), ((.ask1
+    .qa5), (.askLR .qa6 (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5))), .ask0), ((.askL .qa5 (.ask1 .qa5)),
+    (.askL .qa6 (.ask1 .qa5)), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5)
+    (.ask1 .qa5)), .ask0), ((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askL .qa6 (.ask1 .qa5)),
+    .ask0), ((.askL .qa6 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0)]), (15,
+    [((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)),
+    .ask0), ((.askLL .qa5 (.askR .qa5 (.ask1 .qa5))), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)),
+    .ask0)])]), (7, [(0, [(.ask0, (.askLR .qa7 (.askR .qa6 (.ask1 .qa6)) (.askLR .qa5 (.askLR .qa6
+    (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))), .ask0), (.ask0, (.askLR .qa7 (.ask1 .qa5) (.askR .qa5
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5))))), .ask0), (.ask0, (.askLR .qa7 (.askR .qa5 (.ask1 .qa5))
+    (.askR .qa5 (.ask1 .qa5))), .ask0)]), (5, [((.ask1 .qa5), (.askLR .qa7 (.askR .qa5 (.ask1 .qa5))
+    (.askL .qa5 (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askLR .qa5 (.ask1 .qa6)
+    (.askL .qa5 (.ask1 .qa6)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.askLL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5
+    (.ask1 .qa5))), ((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5)))]),
+    (15, [((.askLL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))),
+    ((.askLL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5)))])]),
+    (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask1
+    .qa5)), (.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.askL .qa5 (.ask1 .qa5))))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askR .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.askL
+    .qa5 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1
+    .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5))), (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5))]), (5,
+    [((.ask1 .qa5), (.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))]), (6, [((.ask1 .qa6),
+    (.askR .qa6 (.askL .qa6 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1 .qa5))), ((.askL .qa6
+    (.askL .qa6 (.ask1 .qa5))), (.askL .qa6 (.ask1 .qa5)), (.ask1 .qa5)), ((.askR .qa6 (.ask1
+    .qa5)), (.askR .qa6 (.ask1 .qa5)), (.ask1 .qa5))]), (16, [((.askLL .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (7, [(0, [(.ask0, (.askR
+    .qa7 (.askLR .qa5 (.ask1 .qa5) (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0,
+    (.askR .qa7 (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5))),
+    (.ask0, (.askR .qa7 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))]), (6,
+    [((.askR .qa6 (.ask1 .qa5)), (.askR .qa7 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5))])]), (25,
+    [(5, [((.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)))])])]), (6, [(0, [(5, [((.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa6))), .ask0,
+    (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), ((.askL .qa5 (.askLR .qa6 (.askLL .qa5 (.askR .qa5
+    (.ask1 .qa5))) (.ask1 .qa6))), .ask0, (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5))), ((.askL .qa5
+    (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askLL .qa5 (.askL
+    .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1
+    .qa5))), .ask0, (.askR .qa6 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa5 (.ask1 .qa5))),
+    .ask0, (.askR .qa6 (.ask1 .qa5)))]), (7, [((.askLR .qa7 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)),
+    .ask0, (.askR .qa6 (.ask1 .qa5)))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askL .qa6
+    (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa6 (.ask1 .qa5)), (.askL .qa6
+    (.askL .qa5 (.ask1 .qa5)))), (.ask0, (.askR .qa6 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)))]), (5, [((.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5))), ((.ask1 .qa5), (.askR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))])]),
+    (25, [(5, [((.ask1 .qa5), (.askRR .qa5 (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6)))),
+    (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5)))])]), (26, [(5, [((.ask1 .qa5), (.askRR .qa6 (.askLR .qa5 (.ask1 .qa5)
+    (.askL .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)))])])]), (8, [(0, [(5, [((.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))), .ask0, (.askLR .qa8 (.ask1 .qa5) (.askL .qa5 (.ask1 .qa5))))])])])]
+
+/-- The buckets of leaf list 112 of the quiz tree: `bucketize (chainList leaves112)`. -/
+def bleaves112 : QuizBuckets :=
+  [(5, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1
+    .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa5 (.askL .qa6 (.ask1
+    .qa5)))), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL
+    .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa5
+    (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (6, [((.askL .qa6 (.askL .qa5
+    (.askR .qa6 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.askL .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5))), ((.askL .qa6 (.askLR .qa5 (.ask1 .qa5)
+    (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5)))])]), (7, [(0, [(.ask0, (.askR .qa7 (.askLR
+    .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa5))), (.ask1 .qa5))])]), (26, [(5,
+    [((.askL .qa5 (.ask1 .qa5)), (.askRR .qa6 (.askL .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1
+    .qa5)))])])]), (6, [(0, [(5, [((.askLR .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5)) (.ask1
+    .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0, (.askR .qa6
+    (.askR .qa5 (.ask1 .qa5)))), ((.askLR .qa5 (.askLL .qa5 (.askL .qa5 (.ask1 .qa5))) (.ask1
+    .qa5)), .ask0, (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0,
+    (.askR .qa6 (.ask1 .qa5)))])]), (25, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askRR .qa5 (.askL .qa5
+    (.ask1 .qa5))), (.askR .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 113 of the quiz tree: `bucketize (chainList leaves113)`. -/
+def bleaves113 : QuizBuckets :=
+  [(5, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0, (.askR .qa5 (.ask1 .qa5)))]), (6,
+    [((.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR .qa5 (.ask1 .qa5)))])]),
+    (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askL .qa5 (.ask1 .qa5)))])]), (6,
+    [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.askL .qa5 (.ask1
+    .qa5)))])])])]
+
+/-- The buckets of leaf list 114 of the quiz tree: `bucketize (chainList leaves114)`. -/
+def bleaves114 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askR .qa6 (.ask1 .qa5))), .ask0),
+    (.ask0, (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.askR .qa5 (.ask1 .qa5))), .ask0)]), (5,
+    [((.ask1 .qa5), (.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), .ask0),
+    ((.ask1 .qa5), (.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))), .ask0),
+    ((.askL .qa5 (.ask1 .qa5)), (.askL .qa5 (.askL .qa6 (.ask1 .qa5))), .ask0), ((.askL .qa5 (.ask1
+    .qa5)), (.askL .qa5 (.askL .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askR .qa6 (.ask1 .qa5)),
+    (.askLR .qa5 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), .ask0)])])]), (5, [(5, [(0, [(.ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0,
+    (.askLR .qa5 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askL .qa5
+    (.ask1 .qa5)), (.ask1 .qa5))]), (6, [((.askR .qa6 (.ask1 .qa6)), (.askLR .qa5 (.askR .qa6 (.ask1
+    .qa5)) (.ask1 .qa5)), (.ask1 .qa5)), ((.askL .qa6 (.askL .qa6 (.ask1 .qa5))), (.askL .qa5 (.ask1
+    .qa5)), (.ask1 .qa5)), ((.askR .qa6 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1
+    .qa5)))])])]), (6, [(5, [(0, [(.ask0, (.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askL .qa5 (.ask1
+    .qa5)) (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5)))]), (5, [((.ask1 .qa5), (.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa6))), (.askL .qa6
+    (.ask1 .qa5))), ((.ask1 .qa5), (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.askR .qa6 (.ask1
+    .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.ask1 .qa5), (.askR .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 115 of the quiz tree: `bucketize (chainList leaves115)`. -/
+def bleaves115 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5 (.askRR .qa5 (.askR .qa5 (.ask1 .qa5))))), .ask0),
+    (.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0)])])]), (5, [(25, [(0,
+    [(.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 116 of the quiz tree: `bucketize (chainList leaves116)`. -/
+def bleaves116 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askLR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0),
+    ((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, .ask0), ((.askL .qa5 (.askL .qa5
+    (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0)]), (6, [((.askL .qa6 (.askLR .qa5 (.askL .qa6 (.ask1
+    .qa5)) (.ask1 .qa5))), .ask0, .ask0), ((.askL .qa6 (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1
+    .qa5))))), .ask0, .ask0), ((.askL .qa6 (.askL .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))),
+    .ask0, .ask0), ((.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, .ask0)])]), (5, [(5,
+    [((.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0), ((.askL .qa5 (.ask1
+    .qa5)), (.askLR .qa5 (.ask1 .qa5) (.askRR .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa5
+    (.askLR .qa5 (.askLL .qa5 (.askR .qa5 (.ask1 .qa5))) (.ask1 .qa5))), (.ask1 .qa5), .ask0),
+    ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), .ask0), ((.askL .qa5 (.ask1 .qa5)),
+    (.askR .qa5 (.ask1 .qa5)), .ask0), ((.ask1 .qa5), (.askR .qa5 (.askR .qa5 (.ask1 .qa5))),
+    .ask0)]), (6, [((.askLR .qa6 (.askL .qa6 (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa5 (.ask1 .qa5)),
+    .ask0)])]), (6, [(5, [((.askR .qa5 (.ask1 .qa5)), (.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1
+    .qa5))]), (16, [((.askLL .qa6 (.askLR .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))) (.askL .qa6
+    (.ask1 .qa5)))), .ask0, (.ask1 .qa5))])]), (5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa6
+    (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))),
+    (.ask1 .qa5)), (.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5))])]),
+    (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa6 (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask1
+    .qa5)), (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.askL .qa6 (.ask1 .qa5))))), (.ask1 .qa5)),
+    (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5)),
+    (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa6
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5))]), (5, [((.ask1 .qa5), (.askR .qa6 (.askR
+    .qa6 (.ask1 .qa5))), (.ask1 .qa5))])]), (25, [(0, [(.ask0, (.askRR .qa5 (.askR .qa5 (.askR .qa5
+    (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5))])])]), (6, [(5, [(0, [(.ask0, (.askR .qa5 (.askR
+    .qa6 (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5
+    (.askR .qa6 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5))), (.ask0, (.askR .qa5 (.askR .qa5 (.askR
+    .qa5 (.ask1 .qa5)))), (.askR .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 117 of the quiz tree: `bucketize (chainList leaves117)`. -/
+def bleaves117 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askLR .qa5 (.askL .qa5 (.askLR .qa7 (.ask1 .qa5) (.ask1 .qa5))) (.ask1 .qa5)),
+    .ask0, .ask0), ((.askLR .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0,
+    .ask0), ((.askLR .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0),
+    ((.askLR .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0)]), (6,
+    [((.askLR .qa6 (.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5)))) (.ask1 .qa5)), .ask0, .ask0),
+    ((.askLR .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, .ask0)])]), (5, [(5,
+    [((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa6 (.askR .qa6 (.ask1 .qa5)))), .ask0),
+    ((.askLR .qa5 (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)) (.ask1 .qa6)), (.ask1 .qa5), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0),
+    ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.askL .qa6 (.ask1 .qa5))), (.ask1 .qa5), .ask0),
+    ((.askL .qa5 (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5), .ask0),
+    ((.askLR .qa5 (.askL .qa5 (.askR .qa6 (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5), .ask0),
+    ((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), .ask0),
+    ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.askL
+    .qa5 (.ask1 .qa5)) (.ask1 .qa5)), (.ask1 .qa5), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askR .qa5
+    (.askR .qa5 (.ask1 .qa5))), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askR .qa5
+    (.ask1 .qa5)), .ask0)])]), (6, [(5, [((.askLR .qa5 (.ask1 .qa5) (.askL .qa6 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5)), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askLR .qa6 (.askL .qa5 (.ask1
+    .qa5)) (.ask1 .qa5)), .ask0), ((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.askR .qa5
+    (.ask1 .qa5))), .ask0), ((.askLR .qa5 (.askL .qa5 (.ask1 .qa5)) (.ask1 .qa5)), (.askL .qa6
+    (.ask1 .qa5)), .ask0)]), (6, [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askLR .qa6 (.ask1
+    .qa5) (.ask1 .qa5)), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL .qa6 (.askL
+    .qa6 (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.askR .qa6
+    (.ask1 .qa5))))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askLR .qa6 (.askL .qa5 (.ask1 .qa5))
+    (.ask1 .qa5))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))),
+    .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1
+    .qa5))])]), (5, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askR .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1
+    .qa5)), ((.askL .qa5 (.askR .qa6 (.ask1 .qa5))), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5)),
+    ((.ask1 .qa5), (.askR .qa5 (.askR .qa6 (.ask1 .qa5))), (.ask1 .qa5)), ((.askL .qa5 (.ask1
+    .qa5)), (.askR .qa5 (.ask1 .qa5)), (.ask1 .qa5)), ((.ask1 .qa5), (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))), (.askL .qa5 (.ask1 .qa5)))]), (5, [((.ask1 .qa5), (.askR .qa6 (.askR .qa6 (.ask1
+    .qa5))), (.ask1 .qa5))])])]), (6, [(5, [(5, [((.askL .qa5 (.askL .qa6 (.ask1 .qa5))), (.ask1
+    .qa5), (.askR .qa6 (.ask1 .qa5))), ((.askL .qa5 (.ask1 .qa5)), (.askR .qa5 (.ask1 .qa5)), (.askR
+    .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askR .qa6 (.ask1
+    .qa5)))]), (6, [((.askL .qa6 (.askL .qa5 (.ask1 .qa5))), (.ask1 .qa5), (.askL .qa6 (.ask1
+    .qa5)))])]), (6, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)),
+    (.ask1 .qa6))])])])]
+
+/-- The buckets of leaf list 118 of the quiz tree: `bucketize (chainList leaves118)`. -/
+def bleaves118 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askR .qa5 (.askR .qa5 (.ask1 .qa5))), (.askR .qa5 (.askR .qa6 (.ask1 .qa5))),
+    .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askL
+    .qa5 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 119 of the quiz tree: `bucketize (chainList leaves119)`. -/
+def bleaves119 : QuizBuckets :=
+  [(0, [(6, [(0, [(.ask0, (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.ask1 .qa5)))), .ask0),
+    (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5))))), .ask0), (.ask0, (.askR
+    .qa6 (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)))), .ask0), (.ask0, (.askR .qa6 (.askR
+    .qa5 (.askR .qa5 (.ask1 .qa5)))), .ask0)]), (5, [((.askR .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1
+    .qa5) (.askR .qa6 (.ask1 .qa5))), .ask0)])])]), (5, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL
+    .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1
+    .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0,
+    (.ask1 .qa5))]), (6, [((.askL .qa6 (.askL .qa5 (.askL .qa5 (.askR .qa6 (.ask1 .qa5))))), .ask0,
+    (.ask1 .qa5)), ((.askLR .qa6 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)), .ask0, (.ask1
+    .qa5)), ((.askL .qa6 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)), ((.askL .qa6
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (15, [((.askLL .qa5 (.askL .qa5
+    (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5))])]), (26, [(0, [(.ask0, (.askRR
+    .qa6 (.askLR .qa5 (.askR .qa6 (.ask1 .qa5)) (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask1
+    .qa5))])])]), (6, [(0, [(5, [((.askL .qa5 (.askL .qa6 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askL
+    .qa6 (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.askL .qa6
+    (.ask1 .qa5))), ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askL .qa6 (.ask1
+    .qa5)))])])])]
+
+/-- The buckets of leaf list 120 of the quiz tree: `bucketize (chainList leaves120)`. -/
+def bleaves120 : QuizBuckets :=
+  [(5, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5)))), .ask0, (.ask1 .qa5)),
+    ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.ask1 .qa5))]), (6, [((.askL .qa6
+    (.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), .ask0, (.ask1 .qa5))])]), (5, [(0,
+    [(.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa6 (.ask1 .qa5)))), (.ask1 .qa5)), (.ask0, (.askR .qa5
+    (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))), (.ask1 .qa5))])]), (6, [(0, [(.ask0, (.askR .qa6 (.askR
+    .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))), (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 121 of the quiz tree: `bucketize (chainList leaves121)`. -/
+def bleaves121 : QuizBuckets :=
+  [(0, [(6, [(0, [(.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))))), .ask0), (.ask0, (.askLR .qa6 (.ask1 .qa5) (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))),
+    .ask0)]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), .ask0)]),
+    (6, [((.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)), (.askLR .qa6 (.ask1 .qa5) (.ask1 .qa5)),
+    .ask0)])])]), (5, [(0, [(6, [((.askL .qa6 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), .ask0, (.askR
+    .qa5 (.ask1 .qa5)))])])]), (6, [(6, [(5, [((.ask1 .qa5), (.askR .qa6 (.askR .qa5 (.ask1 .qa5))),
+    (.askR .qa6 (.ask1 .qa5)))])])])]
+
+/-- The buckets of leaf list 122 of the quiz tree: `bucketize (chainList leaves122)`. -/
+def bleaves122 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))),
+    .ask0)])])])]
+
+/-- The buckets of leaf list 123 of the quiz tree: `bucketize (chainList leaves123)`. -/
+def bleaves123 : QuizBuckets :=
+  [(0, [(0, [(5, [((.askL .qa5 (.askL .qa5 (.askL .qa5 (.askL .qa6 (.ask1 .qa5))))), .ask0, .ask0),
+    ((.askL .qa5 (.askL .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))))), .ask0, .ask0), ((.askL .qa5
+    (.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), .ask0, .ask0)]), (6, [((.askL .qa6 (.askLR
+    .qa5 (.askL .qa6 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5))), .ask0, .ask0), ((.askL .qa6 (.askL
+    .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))), .ask0, .ask0)])]), (5, [(5, [((.askLR .qa5 (.askL
+    .qa6 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5), .ask0), ((.ask1 .qa5), (.askR .qa5
+    (.askR .qa6 (.askR .qa5 (.ask1 .qa5)))), .ask0), ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1
+    .qa5)))), (.ask1 .qa5), .ask0), ((.askL .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))), .ask0), ((.ask1 .qa5), (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5)))),
+    .ask0)])])]), (5, [(6, [(0, [(.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5))))), (.ask1 .qa5))]), (5, [((.askL .qa5 (.ask1 .qa5)), (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))), (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 124 of the quiz tree: `bucketize (chainList leaves124)`. -/
+def bleaves124 : QuizBuckets :=
+  [(0, [(5, [(5, [((.askLR .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))) (.ask1 .qa5)), (.ask1 .qa5),
+    .ask0), ((.askLR .qa5 (.ask1 .qa5) (.ask1 .qa5)), (.askR .qa5 (.askR .qa5 (.ask1 .qa5))),
+    .ask0)])])]), (5, [(5, [(5, [((.askL .qa5 (.ask1 .qa5)), (.askR .qa5 (.askR .qa5 (.ask1 .qa5))),
+    (.ask1 .qa5)), ((.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5)))), (.ask1 .qa5), (.ask1
+    .qa5))])])])]
+
+/-- The buckets of leaf list 125 of the quiz tree: `bucketize (chainList leaves125)`. -/
+def bleaves125 : QuizBuckets :=
+  [(0, [(6, [(0, [(.ask0, (.askR .qa6 (.askLR .qa5 (.ask1 .qa5) (.askR .qa6 (.askR .qa5 (.ask1
+    .qa5))))), .ask0), (.ask0, (.askR .qa6 (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1 .qa5))))),
+    .ask0)])])]), (5, [(0, [(6, [((.askL .qa6 (.askL .qa5 (.askL .qa5 (.askL .qa5 (.ask1 .qa5))))),
+    .ask0, (.ask1 .qa5))])])])]
+
+/-- The buckets of leaf list 126 of the quiz tree: `bucketize (chainList leaves126)`. -/
+def bleaves126 : QuizBuckets :=
+  [(0, [(5, [(0, [(.ask0, (.askR .qa5 (.askR .qa5 (.askR .qa5 (.askR .qa5 (.askR .qa5 (.ask1
+    .qa5)))))), .ask0)])])])]
+
+/-- The bucketed quiz tree: `tree` with each leaf list `leavesN` replaced by
+`chain bleavesN`; it equals `toB tree` (`btree_eq`). -/
+def btree : BTree :=
+  (.hubNode (.node (.node (.node (.chain bleaves0) (.chain bleaves1) (.chain bleaves2) (.chain
+    bleaves3)) (.node (.chain bleaves4) (.chain bleaves5) (.chain bleaves7) (.chain bleaves9))
+    (.node (.chain bleaves10) (.chain bleaves12) (.chain bleaves18) (.chain bleaves23)) (.node
+    (.chain bleaves24) (.chain bleaves25) (.chain bleaves27) (.chain bleaves28))) (.node (.node
+    (.chain bleaves29) (.chain bleaves30) (.chain bleaves32) (.chain bleaves33)) (.node (.chain
+    bleaves34) (.chain bleaves35) (.chain bleaves37) (.chain bleaves39)) (.node (.chain bleaves41)
+    (.chain bleaves43) (.chain bleaves47) (.chain bleaves49)) (.node (.chain bleaves51) (.chain
+    bleaves53) (.chain bleaves54) .nil)) (.node (.node (.chain bleaves55) (.chain bleaves57) (.chain
+    bleaves63) (.chain bleaves65)) (.node (.chain bleaves67) (.chain bleaves69) (.chain bleaves73)
+    (.chain bleaves74)) (.node (.chain bleaves80) (.chain bleaves84) (.chain bleaves86) (.chain
+    bleaves87)) (.node (.chain bleaves92) (.chain bleaves94) (.chain bleaves95) .nil)) (.node (.node
+    (.chain bleaves96) (.chain bleaves98) (.chain bleaves103) (.chain bleaves104)) (.node (.chain
+    bleaves105) (.chain bleaves107) (.chain bleaves109) .nil) (.node (.chain bleaves111) (.chain
+    bleaves112) (.chain bleaves113) .nil) (.node (.chain bleaves114) .nil .nil .nil))) (.node (.node
+    (.chain bleaves115) (.chain bleaves116) (.chain bleaves117) (.chain bleaves118)) (.node (.chain
+    bleaves119) (.chain bleaves120) .nil .nil) (.node (.chain bleaves121) .nil .nil .nil) (.node
+    .nil .nil .nil .nil)) (.node (.node (.chain bleaves122) (.chain bleaves123) (.chain bleaves124)
+    .nil) (.node (.chain bleaves125) .nil .nil .nil) (.node .nil .nil .nil .nil) (.node .nil .nil
+    .nil .nil)) (.node (.node (.chain bleaves126) .nil .nil .nil) (.node .nil .nil .nil .nil) (.node
+    .nil .nil .nil .nil) (.node .nil .nil .nil .nil)))
+
 /-- Chunk `k` of the configurations: `(theConfigs.drop (32 * k)).take 32`. -/
 def configChunk (k : ℕ) : List Config := (theConfigs.drop (32 * k)).take 32
 
@@ -5141,8 +8520,23 @@ namespace MetaMathlibExt.FourColor
 `cfquizTree theConfigs` (`cfquizTree_theConfigs`). -/
 def theQuizTree : QuizTree := QuizTreeData.tree
 
-/-- **Part reducibility** (Gonthier's `the_redpart`): `redpart theQuizTree`. -/
-def theRedpart (p : Part) : Bool := redpart theQuizTree p
+/-- **The bucketed quiz tree**: `QuizTreeData.btree`, which equals `toB theQuizTree`
+(`theBTree_eq`). -/
+def theBTree : BTree := QuizTreeData.btree
+
+theorem theBTree_eq : theBTree = toB theQuizTree := by
+  decide +kernel
+
+/-- **Part reducibility** (Gonthier's `the_redpart`): `redpartB theBTree`, the bucketed search on
+the quiz tree `theQuizTree`. -/
+def theRedpart (p : Part) : Bool := redpartB theBTree p
+
+/-- Gonthier's `no_fit_redpart` for `theRedpart`: in a plain cubic pentagonal map in which no
+quiz of `theQuizTree` fits, no dart fits exactly a part accepted by `theRedpart`. -/
+theorem no_fit_theRedpart {G : Hypermap} (hG : G.PlainCubicPentagonal)
+    (hqt : ∀ y, ¬ G.QztFit y theQuizTree) {p : Part} (hp : theRedpart p = true) (x : G.Dart) :
+    ¬ G.ExactFitp x p :=
+  no_fit_redpartB hG hqt (by rw [← theBTree_eq]; exact hp) x
 
 /-- **The rule forks** (Gonthier's `the_drule_fork`): precomputed `druleFork n` for
 `5 ≤ n ≤ 11`, and `druleFork n` otherwise (`theDruleFork_eq`). -/

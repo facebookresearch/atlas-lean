@@ -64,7 +64,7 @@ minimal counterexample fits the quiz tree `theQuizTree`, then `CheckHyps theRedp
 holds. -/
 theorem checkHyps_the (hqt : ∀ G : Hypermap, G.MinimalCounterExample → ∀ y : G.Dart, ¬ G.QztFit y theQuizTree) :
     CheckHyps theRedpart theDruleFork where
-  red G hG x q hq := no_fit_redpart hG.toPlainCubicPentagonal (hqt G hG) hq x
+  red G hG x q hq := no_fit_theRedpart hG.toPlainCubicPentagonal (hqt G hG) hq x
   fork_eq := theDruleFork_eq
   geo G hG := hG.toPlainCubicPentagonal
   mirror G x hx := by
