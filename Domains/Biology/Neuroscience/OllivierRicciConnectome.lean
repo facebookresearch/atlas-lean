@@ -180,6 +180,25 @@ private theorem compact_plans {V : Type*} [Fintype V]
       _ ≤ ∑ i, p.val i := Finset.single_le_sum (fun i _ => p.property.1 i) (Finset.mem_univ u)
       _ = 1 := p.property.2
 
+/-- For any two probability vectors `p,q` (nonnegative entries summing to one) on the same
+finite type and any real cost matrix `d`, there is a nonnegative plan with row sums `p` and
+column sums `q` whose cost `∑ u, ∑ v, π u v * d u v` equals the infimum over all such plans.
+For a metric cost this is the minimum defining the 1-Wasserstein distance. Neither symmetry
+nor nonnegativity of the cost matrix is needed for attainment itself.
+
+Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3),
+<https://doi.org/10.1038/s41467-019-12915-x>; attainment for arbitrary real costs is
+proved here by compactness of the finite coupling polytope. -/
+theorem exists_optimalPlan_general {V : Type*} [Fintype V] (d : V → V → ℝ)
+    (p q : {r : V → ℝ // IsDist r}) :
+    ∃ π, IsCoupling p.val q.val π ∧ transportCost d π = earthmover d p q := by
+  have hc : Continuous (transportCost d) := by
+    change Continuous (fun π : V → V → ℝ => ∑ u, ∑ v, π u v * d u v)
+    fun_prop
+  obtain ⟨π, hπ, hmin⟩ := (compact_plans p q).exists_isMinOn
+    ⟨_, isCoupling_mul p.property q.property⟩ hc.continuousOn
+  exact ⟨π, hπ, le_antisymm (le_earthmover (isMinOn_iff.mp hmin)) (earthmover_le_transportCost hπ)⟩
+
 /-- In a finite symmetric nonnegative loopless connectome, with `0 ≤ α ≤ 1` and positive
 strength at `x` and `y`, a nonnegative matrix with the prescribed α-lazy marginals attains
 the hop transport value. The hop cost is totalized to zero for unreachable pairs.
@@ -191,16 +210,8 @@ theorem exists_optimalPlan {V : Type*} [Fintype V] [DecidableEq V] (C : Weights 
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     ∃ π, IsCoupling (C.stepLaw α x hx).val (C.stepLaw α y hy).val π ∧
       transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π =
-        C.stepDistance α x y hx hy := by
-  let p := C.stepLaw α x hx
-  let q := C.stepLaw α y hy
-  let cost := transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ))
-  have hc : Continuous cost := by
-    change Continuous (fun π : V → V → ℝ => ∑ u, ∑ v, π u v * (posWeightGraph C.weight).dist u v)
-    fun_prop
-  obtain ⟨π, hπ, hmin⟩ := (compact_plans p q).exists_isMinOn
-    ⟨_, isCoupling_mul p.property q.property⟩ hc.continuousOn
-  exact ⟨π, hπ, le_antisymm (le_earthmover (isMinOn_iff.mp hmin)) (earthmover_le_transportCost hπ)⟩
+        C.stepDistance α x y hx hy :=
+  exists_optimalPlan_general _ (C.stepLaw α x hx) (C.stepLaw α y hy)
 
 /-- For a finite symmetric nonnegative loopless connectome, `0 ≤ α ≤ 1` and regions `x,y` of
 positive strength, the α-lazy hop transport value is nonnegative, even with the zero-cost

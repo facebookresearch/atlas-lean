@@ -26,6 +26,23 @@ namespace DomainsTest.Biology.Neuroscience.OllivierRicciConnectome
 open Connectome WeightedGraphSignal MathlibExt.Probability.FiniteTransport
 open scoped Matrix BigOperators
 
+-- No graph or walk kernel: these two sites are at distance two, not one hop.
+private def atom (i : Fin 2) : {p : Fin 2 → ℝ // IsDist p} :=
+  ⟨fun j => if j = i then 1 else 0, fun j => by by_cases h : j = i <;> simp [h], by simp⟩
+
+private def twoPointCost (i j : Fin 2) : ℝ := if i = j then 0 else 2
+
+example : ∃ π, IsCoupling (atom 0).val (atom 1).val π ∧
+    transportCost twoPointCost π = 2 ∧ earthmover twoPointCost (atom 0) (atom 1) = 2 := by
+  obtain ⟨π, hπ, hmin⟩ := Weights.exists_optimalPlan_general twoPointCost (atom 0) (atom 1)
+  have hr := hπ.2.1 0
+  have hc := hπ.2.2 0
+  norm_num [atom, Fin.sum_univ_two] at hr hc
+  have hcost : transportCost twoPointCost π = 2 := by
+    norm_num [transportCost, twoPointCost, Fin.sum_univ_two]
+    linarith [hπ.1 0 0, hπ.1 1 0]
+  exact ⟨π, hπ, hcost, hmin.symm.trans hcost⟩
+
 private def weights : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 3, 0, 0; 3, 0, 1, 0; 0, 1, 0, 3; 0, 0, 3, 0]
 
