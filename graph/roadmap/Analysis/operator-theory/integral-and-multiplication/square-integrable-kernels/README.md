@@ -4,3 +4,4 @@ A measurable kernel on a product of two σ-finite measure spaces need not have a
 
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md): construction on classes, compactness, and the two operator norms.
 - [Composition through the shared measure space](composition-through-the-shared-space.md): the product kernel, its norm estimate, and its action on an input function.
+- [Eigenfunction expansions of integral kernels](eigenfunction-expansions-of-integral-kernels/README.md)
