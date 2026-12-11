@@ -982,7 +982,12 @@ private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ�
     simp only [↓reduceIte]
     rw [hD]; simp [y, smul_eq_mul]; field_simp; ring
 
-private lemma modifiedLog_atom (x : Plane) (hx : ∀ i, 0 < x i) (k : Fin 3) :
+/-- For any interior base in the original orthant, the intrinsic modified log of each of the
+three actual support trees equals the same-orthant or cone-path formula used in the covariance.
+Hypothesis: both base coordinates are strictly positive.
+Inputs: `k` selects one of the three trees.
+Sources: Barden, Le and Owen, arXiv:1409.7602, Theorem 1 and equation (9). -/
+theorem modifiedLog_atom (x : Plane) (hx : ∀ i, 0 < x i) (k : Fin 3) :
     modifiedLog x (tree k) = projected x k := by
   fin_cases k <;> simp [tree, log_chart _ hx, projected, coords_chart]
 

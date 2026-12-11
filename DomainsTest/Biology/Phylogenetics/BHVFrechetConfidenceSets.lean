@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.BHVFrechetConfidenceSets
+import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic
 
 open BHVFrechetConfidence
@@ -26,3 +27,13 @@ example : fitted ![0, 1, 0] = coords false (tree 1) := by
 example : coords false (tree 2) = 0 := by
   ext i
   fin_cases i <;> norm_num [coords, tree, onOrthant, edge]
+
+-- A concrete independent sequence on the product space discharges *both* stochastic hypotheses.
+open MeasureTheory ProbabilityTheory Filter Topology in
+example : ∃ γ : ℝ, γ < 63 / 100 ∧
+    Tendsto (fun n => (Measure.infinitePi fun _ : ℕ => atomLaw).real
+      {ω | baseTree ∈ fittedSet n (frequencies ω n) (5 / 100)}) atTop (𝓝 γ) := by
+  have h := limiting_undercoverage (X := fun i (ω : ℕ → Fin 3) => ω i)
+    (iIndepFun_infinitePi (P := fun _ : ℕ => atomLaw) (X := fun _ x => x) (fun _ => measurable_id))
+    (fun i => (measurePreserving_eval_infinitePi (fun _ : ℕ => atomLaw) i).hasLaw)
+  exact ⟨_, h.2, h.1⟩

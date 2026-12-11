@@ -248,11 +248,14 @@ private theorem prob_open_cut_tendsto {Ω Ω' : Type*} [MeasurableSpace Ω] [Mea
     exact lt_top_iff_ne_top.mp ((measure_mono (subset_univ _)).trans_lt (by
       rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit MeasurableSet.univ]; simp))
   change Tendsto (fun n => (P.map (X n)) (Iio 0)) atTop (𝓝 ((P'.map Z) (Iio 0))) at hprob
-  have hr := (ENNReal.continuousAt_toReal hfin).tendsto.comp hprob
-  have hpre {A : Type*} (g : A → ℝ) : g ⁻¹' Iio 0 = {ω | g ω < 0} := rfl
-  simpa only [hpre, Function.comp_def,
-    Measure.map_apply_of_aemeasurable (h.forall_aemeasurable _) measurableSet_Iio,
-    Measure.map_apply_of_aemeasurable h.aemeasurable_limit measurableSet_Iio, Measure.real] using hr
+  have hr : Tendsto (fun n => ((P.map (X n)) (Iio 0)).toReal) atTop
+      (𝓝 (((P'.map Z) (Iio 0)).toReal)) := (ENNReal.continuousAt_toReal hfin).tendsto.comp hprob
+  have hn (n : ℕ) : ((P.map (X n)) (Iio 0)).toReal = P.real {ω | X n ω < 0} := by
+    rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) measurableSet_Iio]; rfl
+  have hz : ((P'.map Z) (Iio 0)).toReal = P'.real {ω | Z ω < 0} := by
+    rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit measurableSet_Iio]; rfl
+  rw [hz] at hr
+  exact hr.congr hn
 
 /-- Asymptotic coverage of a studentized bivariate Gaussian limit with a possibly mismatched
 covariance: the probability tends to the Gaussian mass of the *specified* ellipsoid.
