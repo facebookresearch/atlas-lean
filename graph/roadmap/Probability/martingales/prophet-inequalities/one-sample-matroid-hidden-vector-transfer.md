@@ -26,6 +26,7 @@ The minimum in the hypothesis is inside the seed expectation; an expected bound 
 - [Offline Optimum](offline-optimum.md)
 - [Simulation of a hidden-vector matroid rule from one sample per label](one-sample-matroid-simulation.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
@@ -45,4 +46,4 @@ Link the measurability of the minimum over the finite permutation set (`measurab
 ## Sources
 
 - [Pinned `OAI.MatroidProphet.oneSample_of_hidden`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Gluing.lean#L63-L104). The integrable product and its lower bound are in [lines 15–46](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Gluing.lean#L15-L46); the prefix feasibility of the simulation is [lines 196–209](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Simulation.lean#L196-L209). [Kernel-check record, `MatroidProphet`](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json).
-- OpenAI, *One Sample Suffices for Matroid Prophet Inequalities against an Almighty Adversary*, [September 23, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/One-Sample-Suffices-for-Matroid-Prophet-Inqualities-against-an-Almighty-Adversary-September-23-2026/final.pdf), §2, Lemma 2.2, pp. 4–5.
+- OpenAI, *One Sample Suffices for Matroid Prophet Inequalities against an Almighty Adversary*, [September 23, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/One-Sample-Suffices-for-Matroid-Prophet-Inequalities-against-an-Almighty-Adversary-September-23-2026/final.pdf), §2, Lemma 2.2, pp. 4–5.

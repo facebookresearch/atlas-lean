@@ -21,6 +21,7 @@ The input distributions need not be known to the rule. No coordinatewise integra
 - [Offline Optimum](offline-optimum.md)
 - [Reward](reward.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 

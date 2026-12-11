@@ -11,10 +11,15 @@ Fix a matroid $M$ on the full set $[n]$ and a measurable one-sample rule that is
 - [Reward](reward.md)
 - [Arrival Order](arrival-order.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
 
 ## Proof depends on
 
 - [Reward le offline Optimum](reward-le-offline-optimum.md)
+
+## Expansion
+
+Link the measurability of the reward as a function of the arrival order, the seed and the two vectors ([`measurable_reward`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Information.lean#L116-L119), from [`measurable_reward_fixed_order`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Information.lean#L101-L114)), and the integrability of a measurable function bounded almost everywhere by an integrable one; [`integrable_feasible_reward`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Gluing.lean#L56-L61) uses both with the bound by the offline optimum.
 
 ## Sources
 
