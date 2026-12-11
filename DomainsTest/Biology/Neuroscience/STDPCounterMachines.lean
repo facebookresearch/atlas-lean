@@ -27,3 +27,22 @@ example : counterPlasticity 0 0 1 1 0 = 0 := by norm_num [counterPlasticity, max
 example : counterPlasticity (7/8) 1 0 0 1 = 15/16 := by norm_num [counterPlasticity]
 example : counterPlasticity (7/8) 0 1 1 0 = 3/4 := by norm_num [counterPlasticity, max_def]
 example : counterPlasticity (7/8) 1 1 1 1 = 7/8 := by norm_num [counterPlasticity]
+
+-- A nonempty accepting word with no epsilon transition anywhere. The two machine states are
+-- false (initial) and true (final); the only transition consumes 0 and leaves counters alone.
+private def nextState (q : Bool) (label : Option Bool) : Option Bool :=
+  if !q && label == some false then some true else none
+
+example : nextState false (some false) = some true ∧ (∀ a, nextState true a = none) ∧
+    (∀ q, nextState q none = none) := by decide
+
+-- A detector reports its label exactly when it is the unique active detector. The outer none
+-- is no detection (∅); some none is detection of a genuine epsilon transition (ε).
+private def detectedLabel : List (Option Bool) → Option (Option Bool)
+  | [a] => some a
+  | _ => none
+
+-- Algorithm 1 builds just the detector for the regular 0 transition in this machine. Whether
+-- it fires or not, the network cannot produce the terminal ε demanded by the printed criterion.
+example (fires : Bool) :
+    detectedLabel (if fires then [some false] else []) ≠ some none := by cases fires <;> decide

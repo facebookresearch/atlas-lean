@@ -149,7 +149,7 @@ private theorem train_up (lo hi η : ℚ) (hη : 0 < η) (r i : ℕ)
   induction r generalizing i with
   | zero => simp [stateTrain]
   | succ r ih =>
-    have h : lo + (i + 1 : ℕ) * η ≤ hi := le_trans (by gcongr <;> omega) hhi
+    have h : lo + (i + 1 : ℕ) * η ≤ hi := le_trans (by gcongr; omega) hhi
     have h' : lo ≤ lo + i * η + η := by nlinarith [Nat.cast_nonneg (α := ℚ) i]
     have he : lo + i * η + η = lo + (i + 1 : ℕ) * η := by push_cast; ring
     simp only [stateTrain, ↓reduceIte]
@@ -166,7 +166,7 @@ private theorem train_down (lo hi η : ℚ) (hη : 0 < η) (r j : ℕ)
   induction r with
   | zero => simp [stateTrain]
   | succ r ih =>
-    have h : lo + (j + r : ℕ) * η ≤ hi := le_trans (by gcongr <;> omega) hhi
+    have h : lo + (j + r : ℕ) * η ≤ hi := le_trans (by gcongr; omega) hhi
     have h' : lo ≤ lo + (j + r : ℕ) * η := le_add_of_nonneg_right (by positivity)
     have he : lo + (j + (r + 1) : ℕ) * η + η * (-1) = lo + (j + r : ℕ) * η := by
       push_cast
