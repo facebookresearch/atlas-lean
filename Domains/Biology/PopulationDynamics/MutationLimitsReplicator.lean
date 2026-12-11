@@ -192,14 +192,15 @@ private abbrev Profile (S : ι → Type*) := ∀ i, StdSimplex ℝ (S i)
 private abbrev Target (S : ι → Type*) :=
   {d : C(Profile S, Profile S) // ∀ x i h, 0 < (d x i).weights h}
 
-private def limits (f : Profile S → ∀ i, S i → ℝ) (d : Target S) : Set (Profile S) :=
+private noncomputable def limits (f : Profile S → ∀ i, S i → ℝ) (d : Target S) : Set (Profile S) :=
   (fun x => ((0 : ℝ), x)) ⁻¹' closure {p : ℝ × Profile S |
     0 < p.1 ∧ ∀ i h, field f (d.1 p.2) p.1 p.2 i h = 0}
 
 private theorem limits_closed (d : Target S) : IsClosed (limits f d) :=
   isClosed_closure.preimage (continuous_const.prodMk continuous_id)
 
-private theorem patch_target {s t : Set (Profile S)} (hs : IsClosed s) (ht : IsClosed t)
+omit [∀ i, Fintype (S i)] in
+private theorem patch_target [∀ i, Finite (S i)] {s t : Set (Profile S)} (hs : IsClosed s) (ht : IsClosed t)
     (hd : Disjoint s t) (a b : Target S) [NormalSpace (Profile S)] :
     ∃ d : Target S, (∀ x ∈ s, d.1 =ᶠ[𝓝 x] a.1) ∧ ∀ x ∈ t, d.1 =ᶠ[𝓝 x] b.1 := by
   obtain ⟨U, V, hoU, hoV, hU, hV, hUV⟩ := normal_separation hs ht hd
@@ -213,8 +214,10 @@ private theorem patch_target {s t : Set (Profile S)} (hs : IsClosed s) (ht : IsC
       (1 - g x) * (a.1 x i).weights h + g x * (b.1 x i).weights h := by
     simp [blend, StdSimplex.weights_convexCombPair]
   have hcont : Continuous blend := by
-    refine continuous_pi fun i => MathlibExt.Topology.BrouwerFixedPoint.continuous_of_continuous_weights
-      fun h => ?_
+    apply continuous_pi
+    intro i
+    apply MathlibExt.Topology.BrouwerFixedPoint.continuous_of_continuous_weights
+    intro h
     simp only [hweight]
     exact ((continuous_const.sub g.continuous).mul (((StdSimplex.continuous_weights_apply ℝ h).comp
       (continuous_apply i)).comp a.1.continuous)).add (g.continuous.mul
@@ -251,7 +254,8 @@ private theorem limits_iff (d : Target S) (x : Profile S) : x ∈ limits f d ↔
   rw [limits, mem_preimage, mem_closure_iff_seq_limit]
   constructor
   · rintro ⟨z, hz, hzx⟩
-    exact ⟨_, _, fun n => (hz n).1, hzx.fst, fun n => (hz n).2, hzx.snd⟩
+    exact ⟨_, _, fun n => (hz n).1, continuous_fst.continuousAt.tendsto.comp hzx,
+      fun n => (hz n).2, continuous_snd.continuousAt.tendsto.comp hzx⟩
   · rintro ⟨r, u, hr, h0, he, hu⟩
     exact ⟨fun n => (r n, u n), fun n => ⟨hr n, he n⟩, h0.prodMk_nhds hu⟩
 
@@ -277,13 +281,17 @@ theorem exists_mutationLimit [∀ i, Nonempty (S i)] (hf : ∀ i h, Continuous f
   have : ∀ i, FirstCountableTopology (StdSimplex ℝ (S i)) := fun i =>
     (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).firstCountableTopology
   let E : Set (Profile S) := {y | ∀ i h, f y i h ≤ meanPayoff f y i}
-  have hE : IsClosed E := isClosed_setOf_forall fun i => isClosed_setOf_forall fun h =>
-    isClosed_le (hf i h) (continuous_meanPayoff hf i)
+  have hE : IsClosed E := by
+    simp only [E, setOf_forall]
+    exact isClosed_iInter fun i => isClosed_iInter fun h =>
+      isClosed_le (hf i h) (continuous_meanPayoff hf i)
   let S₀ := {c : Profile S // ∀ i h, 0 < (c i).weights h}
   let constTarget (c : S₀) : Target S := ⟨ContinuousMap.const _ c.1, fun _ => c.2⟩
   let unif (i : ι) : StdSimplex ℝ (S i) := MathlibExt.Topology.BrouwerFixedPoint.ofFun
     (fun _ => (Fintype.card (S i) : ℝ)⁻¹) (fun _ => by positivity) (by simp [Fintype.card_ne_zero])
-  have : Nonempty (Target S) := ⟨constTarget ⟨unif, fun i h => by simp [unif]; positivity⟩⟩
+  have : Nonempty (Target S) := ⟨constTarget ⟨unif, fun i h => by
+    simpa only [unif, MathlibExt.Topology.BrouwerFixedPoint.ofFun_weights, inv_pos] using
+      (Nat.cast_pos.mpr (Fintype.card_pos (α := S i)) : 0 < (Fintype.card (S i) : ℝ))⟩⟩
   have hit (d : Target S) : (E ∩ limits f d).Nonempty := by
     let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
     have hr (n) : 0 < r n := by dsimp [r]; positivity
@@ -319,7 +327,8 @@ if the componentwise Nash set is finite, at least one singleton is a mutation li
 Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Corollary 4.4
 (existence assertion), DOI 10.1098/rspa.2019.0355. -/
 theorem exists_mutationLimit_singleton_of_finite_nash [∀ i, Nonempty (S i)]
-    (hf : ∀ i h, Continuous fun y => f y i h) (hE : {y | ∀ i h, f y i h ≤ meanPayoff f y i}.Finite) :
+    (hf : ∀ i h, Continuous fun y => f y i h)
+    (hE : {y | ∀ i h, f y i h ≤ meanPayoff f y i}.Finite) :
     ∃ x, IsMutationLimit f {x} := by
   obtain ⟨X, hX⟩ := exists_mutationLimit hf
   obtain ⟨x, rfl⟩ := eq_singleton_of_finite_nash hE hX
