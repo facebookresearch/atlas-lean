@@ -31,7 +31,7 @@ open MathlibExt.Analysis.PDE.CylinderSobolev (MemSobolevOn IsWeakDerivOn IsWeakL
 
 namespace FokkerPlanck
 
-/-- **$L^\infty$ bound for Fokker–Planck equations with a semiconvex drift potential.**
+/-- **Formalize Fokker-Planck smoothing under a lower bound on the potential's Laplacian**
 In each dimension $d\ge1$ there is a finite constant $C(d)>0$ with the following property.
 The initial density $\rho(0)$ on $\mathbb R^d$ belongs to $L^1\cap L^\infty$ and may change sign.
 The absorption $h$ is nonnegative almost everywhere and essentially bounded on space-time
