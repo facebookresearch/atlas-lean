@@ -246,7 +246,9 @@ The statement applies in particular to every subspace of the general rate-matrix
 Sources:
 Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
-§2, Theorem 2.2 and Remark 1. -/
+§2, Theorem 2.2 assumes `L` is contained in the complex space of zero-column-sum rate matrices;
+Remark 1 identifies stochastic generation with the existence of a stochastic basis. The extension
+to arbitrary complex matrix subspaces is derived here. -/
 theorem stochasticCone_theorem (L : Submodule ℂ (Matrix ι ι ℂ)) :
     (stochasticCone L).toConvexCone.Salient ∧ (stochasticCone L).DualFG .id ∧
     finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) ≤ finrank ℂ L ∧
@@ -270,7 +272,10 @@ not Lie span.
 
 Sources:
 Fernández-Sánchez, Sumner, Jarvis & Woodhams,
-[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, Remark 2 (linear-span clauses). -/
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, Remark 2 states the linear-span
+conclusions for a complex Lie algebra of zero-column-sum rate matrices without a stochastic basis.
+The same-cone identity and the strictness criterion for arbitrary complex matrix subspaces are
+derived here. -/
 theorem stochasticCone_span (L : Submodule ℂ (Matrix ι ι ℂ)) :
     let S := span ℂ ((fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) ''
       (stochasticCone L : Set (Matrix ι ι ℝ)))
