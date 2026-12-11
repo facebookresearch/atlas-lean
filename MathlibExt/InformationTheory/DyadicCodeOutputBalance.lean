@@ -23,10 +23,13 @@ tree, the expected number of ones per source symbol divided by expected codeword
 one half. It is this ratio, not the unweighted average of within-word bit fractions, that
 counts emitted bits according to their frequency.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §5.9, solution to Exercise 5.31,
-(5.36)–(5.38), pp. 106–107, for the output-bit weighting and the fair-bit conclusion.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, Theorem 10.9, (10.11), and its prefix-code
+proof, p. 208, uses independent fair bits to assign mass $2^{-d}$ to a prefix word of depth
+$d$. Normalization on a full finite tree and the ratio of expected ones to expected length are
+proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement
+and proof here are this formalization’s own. -/
 public theorem dyadic_code_output_balance (tree : BinaryTree Unit) :
     let words := BinaryTree.rec (motive := fun _ : BinaryTree Unit => List (List Bool)) [[]]
       (fun _ _ _ l r => l.map (false :: ·) ++ r.map (true :: ·)) tree
