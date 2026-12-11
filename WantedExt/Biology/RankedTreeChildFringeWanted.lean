@@ -31,7 +31,10 @@ namespace RankedTreeChild
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology BigOperators
 
-private noncomputable abbrev law (k : ℕ) := uniformOn (Set.univ : Set (History k))
+/-- Uniform probability on the complete finite space of `k`-event forward histories.
+Each coordinate is an independent, uniformly chosen ordered pair of the slots at its rank.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, §2, forward construction. -/
+noncomputable abbrev law (k : ℕ) := uniformOn (Set.univ : Set (History k))
 
 /-- Under uniform forward growth, with `n = k+1` leaves, cherries converge in law to
 Poisson(1/4), and the trident count centered at `n/7` and divided by `√(24n/637)` converges

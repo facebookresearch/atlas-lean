@@ -12,7 +12,7 @@ public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -42,13 +42,23 @@ slots at each rank `i < k`. Equal slots branch; distinct slots reticulate. Slot 
 Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Definition 2 and §2, forward construction. -/
 abbrev History (k : ℕ) := (i : Fin k) → Fin (i.val + 1) × Fin (i.val + 1)
 
-private def nextTips {n : ℕ} (p : Fin n × Fin n) : Finset (Fin (n + 1)) :=
+/-- For a choice from `n` slots, the new event outputs both selected slots and the fresh slot
+`n`; a repeated input contributes just once, so a split has two outputs, a reticulation three.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Figure 2 and §2. -/
+def nextTips {n : ℕ} (p : Fin n × Fin n) : Finset (Fin (n + 1)) :=
   {p.1.castSucc, p.2.castSucc, Fin.last n}
 
-private def survivors {n : ℕ} (p : Fin n × Fin n) (xs : List (Finset (Fin n))) :=
+/-- Given a choice `p` among `n` slots and a list of tip sets, retain exactly the sets avoiding
+both inputs of `p` and embed their slots in the enlarged set of `n + 1` slots.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, §2, forward construction. -/
+def survivors {n : ℕ} (p : Fin n × Fin n) (xs : List (Finset (Fin n))) :=
   (xs.filter fun s => decide (p.1 ∉ s ∧ p.2 ∉ s)).map (fun s => s.map Fin.castSuccEmb)
 
-private def active (retic : Bool) : (k : ℕ) → History k → List (Finset (Fin (k + 1)))
+/-- The live output sets of the reticulations (`true`) or splits (`false`) after `k` events.
+Begin with no events; retain untouched sets and prepend the outputs when the new event is of
+the selected kind. Thus a later event never revives an occurrence it has destroyed.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, §1, Figure 2 and §2. -/
+def active (retic : Bool) : (k : ℕ) → History k → List (Finset (Fin (k + 1)))
   | 0, _ => []
   | k + 1, h =>
     let p := h (Fin.last k)
@@ -70,13 +80,23 @@ inductive TwoEventShape where
   | aI | aII | bI | bII | bIII | bIV | bV | cI | cII
   deriving DecidableEq, Repr
 
-private def inputs {k : ℕ} (h : History k) (i : Fin k) : Finset ℕ :=
+/-- At rank `i < k` of `h`, the input slots are the set of the two chosen indices;
+it is a singleton for a split. Slot numbers are retained across later ranks.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, §2, forward construction. -/
+def inputs {k : ℕ} (h : History k) (i : Fin k) : Finset ℕ :=
   {((h i).1 : ℕ), ((h i).2 : ℕ)}
 
-private def outputs {k : ℕ} (h : History k) (i : Fin k) : Finset ℕ :=
+/-- At rank `i < k` of `h`, the output slots are its inputs together with the fresh slot `i+1`.
+For a reticulation the fresh slot denotes its hybrid child, not a parental continuation.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Figure 2 and §2. -/
+def outputs {k : ℕ} (h : History k) (i : Fin k) : Finset ℕ :=
   insert (i.val + 1) (inputs h i)
 
-private def classify {k : ℕ} (h : History k) (i j : Fin k) : Option TwoEventShape :=
+/-- Classify the attachment at slots of ranks `i,j < k` by event kinds, number of shared slots,
+and use of the first event's hybrid output. No common slot gives `none`. This local test does
+not require `i < j` or check survival; `twoEventCount` separately imposes those conditions.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Figure 3. -/
+def classify {k : ℕ} (h : History k) (i j : Fin k) : Option TwoEventShape :=
   let used := outputs h i ∩ inputs h j
   if used = ∅ then none
   else if (h i).1 = (h i).2 then
@@ -111,10 +131,9 @@ private theorem active_card {k : ℕ} (h : History k) {s : Finset (Fin (k + 1))}
     split at hs
     · rename_i hp
       rcases List.mem_cons.mp hs with rfl | hs
-      · have hab : p.1.castSucc ≠ p.2.castSucc := fun e =>
-          of_decide_eq_true hp (Fin.ext (congrArg Fin.val e))
-        have ha := (Fin.castSucc_lt_last p.1).ne
-        simp [nextTips, hab, ha]
+      · change (nextTips p).card = 3
+        have hab : p.1 ≠ p.2 := of_decide_eq_true hp
+        simp [nextTips, hab, Fin.castSucc_ne_last, Fin.last_ne_castSucc]
       · exact hold _ hs
     · exact hold _ hs
 
@@ -190,6 +209,7 @@ theorem tridentMean_succ (k : ℕ) : tridentMean (k + 1) =
     expect_comm]
   simp_rw [step_average]
   rw [expect_add_distrib, ← mul_expect, Fintype.expect_const]
+  simp only [Fin.val_last]
   ring
 
 /-- For every `n ≥ 4`, the uniform trident mean with `n` leaves is
@@ -331,9 +351,11 @@ private theorem up_average {k : ℕ} (h : History k) :
   simp only [up_iff]
   rw [Fintype.expect_eq_sum_div_card, ← sum_filter]
   change (∑ _p ∈ univ.filter (· ∈ s.offDiag), (1 : ℝ)) / _ = _
-  simp [Finset.filter_mem_eq_inter, Finset.offDiag_card, Nat.cast_sub hd, hn, Nat.cast_sub hb,
-    Fintype.card_prod, pow_two]
-  <;> ring
+  rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
+  simp only [sum_const, nsmul_eq_mul, mul_one, offDiag_card, Nat.cast_sub hd, Nat.cast_mul,
+    hn, Nat.cast_sub hb, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, Fintype.card_prod,
+    Fintype.card_fin]
+  ring
 
 /-- For a fixed history with `n = k+1` leaves and `j` tridents, one uniform ordered choice
 changes the count by at most one. The probabilities of increments `+1`, `-1`, and `0` are
@@ -364,26 +386,26 @@ theorem trident_transition {k : ℕ} (h : History k) :
   have drift (p) : (v p : ℝ) = j + U p - D p := by
     rcases cases' p with e | e | e
     · have ed : v p + 1 ≠ j := by omega
-      simp only [U, D, if_pos e, if_neg ed, sub_zero]
+      simp only [U, D, ite_eq_left e, ite_eq_right ed, sub_zero]
       exact_mod_cast e
     · have eu : v p ≠ j + 1 := by omega
-      simp only [U, D, if_neg eu, if_pos e, add_zero]
+      simp only [U, D, ite_eq_right eu, ite_eq_left e, add_zero]
       have he : (v p : ℝ) + 1 = j := by exact_mod_cast e
       linarith
     · have eu : v p ≠ j + 1 := by omega
       have ed : v p + 1 ≠ j := by omega
-      simp only [U, D, if_neg eu, if_neg ed, add_zero, sub_zero, e]
+      simp only [U, D, ite_eq_right eu, ite_eq_right ed, add_zero, sub_zero, e]
   have total (p) : S p = 1 - U p - D p := by
     rcases cases' p with e | e | e
     · have es : v p ≠ j := by omega
       have ed : v p + 1 ≠ j := by omega
-      simp only [S, U, D, if_neg es, if_pos e, if_neg ed, sub_self, sub_zero]
+      simp only [S, U, D, ite_eq_right es, ite_eq_left e, ite_eq_right ed, sub_self]
     · have es : v p ≠ j := by omega
       have eu : v p ≠ j + 1 := by omega
-      simp only [S, U, D, if_neg es, if_neg eu, if_pos e, sub_self, sub_zero]
+      simp only [S, U, D, ite_eq_right es, ite_eq_right eu, ite_eq_left e, sub_self, sub_zero]
     · have eu : v p ≠ j + 1 := by omega
       have ed : v p + 1 ≠ j := by omega
-      simp only [S, U, D, if_pos e, if_neg eu, if_neg ed, sub_zero]
+      simp only [S, U, D, ite_eq_left e, ite_eq_right eu, ite_eq_right ed, sub_zero]
   have hm := step_average h
   change (𝔼 p, (v p : ℝ)) = (1 - 3 / n) ^ 2 * j + (1 - 1 / n) at hm
   simp_rw [drift] at hm
