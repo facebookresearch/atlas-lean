@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
@@ -32,7 +33,7 @@ open scoped RealInnerProductSpace
 
 namespace ScreenedNeumann
 
-local notation "Space" n => EuclideanSpace ℝ (Fin n)
+local notation:max "Space" n:arg => EuclideanSpace ℝ (Fin n)
 
 /-- **Screened Neumann pairing.** For a set `Ω ⊆ ℝⁿ`, real `b` and real-valued fields `v,φ`,
 this is `∫_Ω (⟪∇v,∇φ⟫ + b v φ) dx`, with gradients taken in the ambient Euclidean space.
