@@ -31,9 +31,11 @@ The first player maximizes and the second minimizes the first player's final pay
 The value at a nonterminal position is half the sum of the greatest first-player successor value
 and the least second-player successor value; at a terminal position it is $f(H)$.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, §9.2, equation (9.1). -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §9.2, pp. 172–173, gives the terminal payoff and
+equation (9.1) for legal positions under fair turns. This recursion records just
+first-player holdings and remaining items; its definition on all pairs of finite sets, even
+overlapping ones, is used here. -/
 noncomputable def value (f : Finset α → ℝ) (H U : Finset α) : ℝ :=
   if h : U.Nonempty then
     (U.attach.sup' (by simpa using h) (fun s => value f (insert s.val H) (U.erase s.val)) +
