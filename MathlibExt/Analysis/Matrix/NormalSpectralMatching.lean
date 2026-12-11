@@ -96,11 +96,10 @@ private lemma roots_of_unitary_diagonal (A U : Matrix n n ℂ) (d : n → ℂ)
 spectra of two complex normal matrices $A$ and $B$, counting algebraic multiplicity, some
 permutation $\sigma$ satisfies $\sum_i |a_i-b_{\sigma(i)}|^2\le\|A-B\|_F^2$.
 
-Source: D. Chafaï, *The Hoffman-Wielandt inequality* (3 December 2011), the displayed
-inequality following the definition of the Frobenius norm and the proof immediately after it
-(https://djalil.chafai.net/blog/2011/12/03/the-hoffman-wielandt-inequality/). This is the
-normal-matrix theorem of A. J. Hoffman and H. W. Wielandt, *The variation of the spectrum of a
-normal matrix*, Duke Math. J. 20 (1953), 37–39 (https://doi.org/10.1215/S0012-7094-53-02004-3).
+Source: X. Xu and C.-S. Zhang, *New perturbation bounds for the spectrum of a normal matrix*,
+J. Math. Anal. Appl. 455 (2017), 1937–1955 (https://doi.org/10.1016/j.jmaa.2017.06.051), read in
+arXiv:1612.05759v2, §1, p. 2, equation (1.3) and the Hoffman–Wielandt bound immediately below it
+(https://arxiv.org/pdf/1612.05759v2#page=2). Squaring that bound gives the displayed inequality.
 The formulation with arbitrary finite labels, including an empty index set, is derived here. -/
 theorem hoffman_wielandt_normal (A B : Matrix n n ℂ) (hA : IsStarNormal A) (hB : IsStarNormal B)
     (a b : n → ℂ) (ha : univ.val.map a = A.charpoly.roots)
