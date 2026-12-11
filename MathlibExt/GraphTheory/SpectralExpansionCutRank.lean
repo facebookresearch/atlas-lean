@@ -161,10 +161,11 @@ denominator is zero. Over any field, the rank $r$ of the adjacency submatrix wit
 and columns outside $S$ satisfies $(1-\mu^2)s(n-s)\le dr(s+\mu^2(n-s))$.
 If $d=7$, $\mu\le 7/10$ and $n/3\le s\le 2n/3$, then $r\ge n/41$.
 
-Source: S. Hoory, N. Linial and A. Wigderson, *Expander Graphs and Their Applications*,
-[§4.6.1, Theorem 4.15, pp. 477–478](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=39),
-for Tanner's neighbourhood estimate with normalized adjacency and positive set density.
-The empty-set case and the cut-rank bounds over arbitrary fields are proved here. -/
+Source: D. A. Spielman, *Properties of Expanders*,
+[§10.3, Theorem 10.3.1, p. 10-4](https://www.cs.yale.edu/homes/spielman/561/2009/lect10-09.pdf#page=4),
+states Tanner's neighbourhood bound for a regular graph that spectrally approximates the scaled
+complete graph. The case of a zero denominator and the two cut-rank bounds over arbitrary fields
+are not stated there and are proved here. -/
 theorem spectral_expansion_cut_rank (K : Type*) [Field K] {d : ℕ} {μ : ℝ}
     (h : IsSpectralExpander G d μ) (hd : 0 < d) (S : Finset V) :
     let n := (Fintype.card V : ℝ)
