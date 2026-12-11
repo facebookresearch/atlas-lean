@@ -28,7 +28,7 @@ Thus the basis energies range over $(2N+3)\omega$ for $N=0,1,2,\ldots$.
 
 ## Expansion
 
-Attach the coordinate dilation from unit-width polynomial Gaussians to frequency $\omega$ in (8.43) and the identification of product Hilbert spaces with $L^2(\mathbb R^3)$ used for (8.45), §1.4, p. 53, and §§8.1–8.3, pp. 207, 210–213.
+Attach the unitary dilation $U(s)$ of §10.2, (10.8), p. 259, specialized in one dimension to $s=-\tfrac12\log\omega$, to pass from the unit-width factors to the factors displayed in (8.43). For the product basis use §1.4, Lemma 1.10 and the product-measure example, p. 53; §8.3, Theorem 8.5, (8.45)–(8.46), p. 213, states the Cartesian eigenbasis and its spectrum. The dilation step is a way to justify the change of width, not a proof written out in §8.3.
 
 ## Sources
 
