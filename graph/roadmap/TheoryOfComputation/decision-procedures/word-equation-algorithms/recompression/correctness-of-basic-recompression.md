@@ -4,7 +4,7 @@ The basic `WordEqSat` algorithm nondeterministically verifies satisfiability of 
 
 Let $n=|U|+|V|$. If a length-minimal nonerasing solution has length $N$ (the common length of its evaluated sides), existence can be verified in time $O(\operatorname{poly}(n)\log N)$ and space $O(n^2)$, storing an equation of length $O(n)$. This is the version of block compression that records the lengths of the popped blocks.
 
-A phase takes polynomial time in the length of the current equation. Pair and block compression supply the sound and complete steps; the logarithmic phase bound gives an accepting run. The proof permits rejection after an exponential number of steps, counted explicitly: an accepting computation within the polynomial space bound need not repeat a configuration.
+A phase takes polynomial time in the length of the current equation. Pair and block compression supply the sound and complete steps. When a nonerasing solution exists, a length-minimal one exists, and the logarithmic phase bound supplies an accepting run. The proof permits rejection after an exponential number of steps, counted explicitly: an accepting computation within the polynomial space bound need not repeat a configuration.
 
 ## Depends on
 
@@ -16,6 +16,7 @@ A phase takes polynomial time in the length of the current equation. Pair and bl
 
 - [Pair compression for an alphabet partition](partition-pair-compression.md)
 - [Block compression after cutting variable boundaries](block-compression-after-cutting.md)
+- [Existence of a length-minimal nonerasing solution](../exists-is-length-minimal-iff.md)
 - [A logarithmic phase bound in the solution length](phase-bound-by-solution-length.md)
 - [Space used by basic recompression](space-used-by-basic-recompression.md)
 - [Reduction to nonerasing satisfiability](../exists-satisfies-iff-erase-vars.md)

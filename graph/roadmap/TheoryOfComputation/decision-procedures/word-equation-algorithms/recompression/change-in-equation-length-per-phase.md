@@ -1,6 +1,6 @@
 # Change in equation length during one phase
 
-Consider one phase of basic `WordEqSat` on a satisfiable word equation. Write $m=|U|+|V|$ for the length at the beginning of the phase, $m'$ for the length at its end, and $n_v$ for the number of variable occurrences in the input equation. For guesses implementing the compressions and partitions of the one-phase compression estimate,
+Consider one phase of basic `WordEqSat` on a satisfiable word equation. Write $m=|U|+|V|$ for the length at the beginning of the phase, $m'$ for the length at its end, and $n_v$ for the number of variable occurrences in the input equation. For choices implementing the compressions and attaining the estimate for the explicit letters of the equation,
 
 $$
 m' \le m-\frac{m-3n_v-4}{12}+6n_v.
@@ -15,7 +15,7 @@ Cutting introduces at most two symbols per variable occurrence, counting a poppe
 
 ## Proof depends on
 
-- [Letters compressed in one recompression phase](letters-compressed-in-one-phase.md)
+- [Compression of explicit equation letters in one phase](explicit-equation-letters-compressed-in-one-phase.md)
 - [Cutting prefixes and suffixes makes blocks noncrossing](cutting-uncrosses-blocks.md)
 - [Popping makes the selected pairs noncrossing](popping-uncrosses-pairs.md)
 

@@ -2,7 +2,7 @@
 
 Let $S$ be a length-minimal solution of a word equation $U=V$: among solutions nonempty on the occurring variables it minimizes $N=|S(U)|$. For appropriate nondeterministic choices, `WordEqSat` accepts after $O(\log N)$ phases. This is an asymptotic bound on an accepting run, not on every sequence of guesses. Algorithm 7 tests the remaining equation directly when both sides have length at most one.
 
-It is the compression estimate for the **solution word** in a phase that gives this bound.
+Jeż invokes the progress of the tracked solution word. This accepting-run bound does not assert a phase estimate for every nonerasing solution.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ It is the compression estimate for the **solution word** in a phase that gives t
 
 ## Proof depends on
 
-- [Letters compressed in one recompression phase](letters-compressed-in-one-phase.md)
+- [Proof obligation: progress along an accepting recompression run](solution-progress-in-basic-recompression.md)
 
 ## Sources
 

@@ -16,6 +16,8 @@ phases, for a constant $c$. This bound counts the short equations that can occur
 ## Proof depends on
 
 - [Change in equation length during one phase](change-in-equation-length-per-phase.md)
+- [Existence of a length-minimal nonerasing solution](../exists-is-length-minimal-iff.md)
+- [A logarithmic phase bound in the solution length](phase-bound-by-solution-length.md)
 
 ## Sources
 
