@@ -25,8 +25,9 @@ cannot increase it. Zero transition probabilities are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.1, Proposition 7.2(5), (7.10), p. 118; §7.2, Theorem 7.4, (7.15),
-p. 120. The book uses $f(1)=0$ and $f(0)=\lim_{t\downarrow0}f(t)$; neither is required for
-these finite-sum comparisons. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+p. 120, which state these comparisons for convex $f$ with $f(1)=0$ and
+$f(0)=\lim_{t\downarrow0}f(t)$. The finite-sum version without these two conventions is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fDiv_channel_processing {A B : Type*} [Fintype A] [Fintype B] (P Q : PMF A)
     (K : A → PMF B) {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ici 0) f)
     (hac : ∀ x, Q x = 0 → P x = 0) :
