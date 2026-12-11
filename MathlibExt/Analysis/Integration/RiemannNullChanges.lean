@@ -32,8 +32,8 @@ tags in the closed cells. If $f\le g$ Lebesgue-almost everywhere on the half-ope
 $\prod_i(a_i,b_i]$, then the Riemann integral of $f$ is at most that of $g$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Proposition
-10.5.6(v), p. 125. The source uses Darboux integration over bounded Jordan measurable sets by
-zero extension. The fixed-box tagged-sum comparison is proved here. -/
+10.5.6(v), p. 125. The source uses Darboux integration over bounded Jordan measurable sets by zero
+extension. The fixed-box tagged-sum comparison is derived here. -/
 theorem riemann_integral_mono_of_ae_le
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume)
@@ -82,8 +82,8 @@ sense with closed-cell tags and Lebesgue volume weights. If $f$ is zero on $s$ e
 Lebesgue-null set, the Riemann integral of its zero extension on $I$ is zero.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Proposition
-10.5.6(i), p. 125. The source uses Darboux integration on a bounded Jordan measurable set by
-zero extension; the stated tagged-sum version allows any $s$ with integrable extension. -/
+10.5.6(i), p. 125. The source uses Darboux integration on a bounded Jordan measurable set by zero
+extension; the tagged-sum version for any $s$ with integrable extension is derived here. -/
 theorem riemann_integral_indicator_eq_zero_of_ae {s : Set (Fin n → ℝ)}
     (hf : Integrable I IntegrationParams.Riemann (s.indicator f) BoxAdditiveMap.volume)
     (hz : ∀ᵐ x ∂volume, x ∈ s → f x = 0) :
@@ -101,8 +101,9 @@ $I$. Here the integrals are limits of volume-weighted tagged sums with uniformly
 and tags in the closed cells.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Proposition
-10.5.7, p. 125. The source assumes bounded Jordan measurable sets and Darboux integrability on
-a containing rectangle. This fixed-box version only requires integrability of both extensions. -/
+10.5.7, p. 125. The source assumes bounded Jordan measurable sets and Darboux integrability on a
+containing rectangle. This fixed-box version, requiring only integrability of both extensions, is
+derived here. -/
 theorem hasIntegral_riemann_indicator_union_of_disjoint {s t : Set (Fin n → ℝ)} (hst : Disjoint s t)
     (hs : Integrable I IntegrationParams.Riemann (s.indicator f) BoxAdditiveMap.volume)
     (ht : Integrable I IntegrationParams.Riemann (t.indicator f) BoxAdditiveMap.volume) :
