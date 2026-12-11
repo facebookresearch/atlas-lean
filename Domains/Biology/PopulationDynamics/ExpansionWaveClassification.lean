@@ -233,7 +233,10 @@ theorem cubicProfile_velocity {D g : ℝ} (hD : 0 < D) (hg : 0 < g) (θ z : ℝ)
     rw [hrel]; ring
   have hd (x : ℝ) := profile_deriv k x
   have hd' : deriv u = fun x => -k * u x * (1 - u x) := funext fun x => (hd x).deriv
-  have hdd := (((hd z).const_mul (-k)).mul ((hd z).const_sub 1)).deriv
+  have hdd : deriv (fun x => -k * u x * (1 - u x)) z =
+      -k * (-k * u z * (1 - u z)) * (1 - u z) +
+        (-k * u z) * -(-k * u z * (1 - u z)) :=
+    (((hd z).const_mul (-k)).mul ((hd z).const_sub 1)).deriv
   change D * deriv (deriv u) z + √(g * D / 2) * (1 - 2 * θ) * deriv u z +
     g * u z * (1 - u z) * (u z - θ) = 0
   rw [hd', hdd, hs, hrel]
@@ -254,8 +257,9 @@ https://doi.org/10.1073/pnas.1715737115. -/
 noncomputable def cubicFluctuations (D g N γn γf θ : ℝ) : ℝ × ℝ :=
   let k := √(g / (2 * D))
   let x := -2 * θ
-  (γn / (2 * N * k) * betaMoment (1 - 2 * x) (2 * x + 4) / betaMoment (1 - x) (x + 3) ^ 2,
-   γf * k / N * betaMoment (1 - 2 * x) (2 * x + 2) / betaMoment (1 - x) (x + 1) ^ 2)
+  let moment (a b : ℝ) := (Complex.betaIntegral a b).re
+  (γn / (2 * N * k) * moment (1 - 2 * x) (2 * x + 4) / moment (1 - x) (x + 3) ^ 2,
+   γf * k / N * moment (1 - 2 * x) (2 * x + 2) / moment (1 - x) (x + 1) ^ 2)
 
 private lemma beta_gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     betaMoment a b = Gamma a * Gamma b / Gamma (a + b) := by
@@ -276,22 +280,28 @@ private lemma beta_values {x : ℝ} (hl : -2 < x) (hu : x < 1) (hx : x ≠ 0) (h
     rw [Gamma_add_one hx, mul_left_comm, mul_comm (Gamma (1 - x)), Gamma_mul_Gamma_one_sub]
     ring
   have g2 : Gamma (x + 2) = (x + 1) * Gamma (x + 1) := by
-    convert Gamma_add_one h1 using 1 <;> ring_nf
+    convert Gamma_add_one h1 using 1
+    ring_nf
   have g3 : Gamma (x + 3) = (x + 2) * Gamma (x + 2) := by
-    convert Gamma_add_one (by linarith : x + 2 ≠ 0) using 1 <;> ring_nf
+    convert Gamma_add_one (by linarith : x + 2 ≠ 0) using 1
+    ring_nf
   have g4 : Gamma (x + 4) = (x + 3) * Gamma (x + 3) := by
-    convert Gamma_add_one (by linarith : x + 3 ≠ 0) using 1 <;> ring_nf
+    convert Gamma_add_one (by linarith : x + 3 ≠ 0) using 1
+    ring_nf
   have hp0 : 0 < 1 - x := by linarith
   refine ⟨fun hp => ?_, ?_, ?_, ?_⟩
   · rw [beta_gamma hp0 hp, show 1 - x + (x + 1) = 2 by ring]
     norm_num [Real.Gamma_ofNat_eq_factorial, hm]
   · rw [beta_gamma hp0 (by linarith : 0 < x + 2), show 1 - x + (x + 2) = 3 by ring, g2, ← hm]
-    norm_num [Real.Gamma_ofNat_eq_factorial] <;> ring
+    norm_num [Real.Gamma_ofNat_eq_factorial]
+    ring
   · rw [beta_gamma hp0 (by linarith : 0 < x + 3), show 1 - x + (x + 3) = 4 by ring, g3, g2, ← hm]
-    norm_num [Real.Gamma_ofNat_eq_factorial] <;> ring
+    norm_num [Real.Gamma_ofNat_eq_factorial]
+    ring
   · rw [beta_gamma hp0 (by linarith : 0 < x + 4), show 1 - x + (x + 4) = 5 by ring,
       g4, g3, g2, ← hm]
-    norm_num [Real.Gamma_ofNat_eq_factorial] <;> ring
+    norm_num [Real.Gamma_ofNat_eq_factorial]
+    ring
 
 private lemma trig_regular {x : ℝ} (hl : -1 < x) (hu : x < 1 / 2) (hx : x ≠ 0)
     (hm : x ≠ -(1 / 2)) : sin (π * x) ≠ 0 ∧ cos (π * x) ≠ 0 := by
