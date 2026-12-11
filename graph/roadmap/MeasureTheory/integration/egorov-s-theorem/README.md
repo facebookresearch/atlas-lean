@@ -21,3 +21,14 @@ $\varepsilon 2^{-k}$, gives the result.
 ## Statements
 
 - [Egorov's theorem on the real line under integrable domination](exists-measure-lt-tendsto-uniformly-on-c.md)
+- [Egorov convergence on a finite measure space](finite-measure-almost-uniform.md): gives almost uniform convergence when the whole space has finite measure.
+- [Egorov convergence on a finite-measure region](finite-region-measurable-errors.md): localizes the theorem to a finite-measure set without requiring finite total measure.
+- [Large-error tail at a fixed tolerance](large-error-tail.md): records where at least one later error exceeds a specified tolerance.
+- [Measurability of a large-error tail](measurable-large-error-tail.md): makes the exceptional sets measurable from measurability of the errors.
+- [Persistent large errors form a null set](persistent-large-errors.md): identifies the negligible set on which a fixed error persists arbitrarily late.
+- [Decay of the measure of large-error tails](large-error-tail-measure-limit.md): shows that delaying the cutoff makes the exceptional mass tend to zero.
+- [A cutoff for a geometric exceptional-set budget](geometric-tail-budget.md): chooses how late each tail must start for a prescribed error budget.
+
+## Sources
+
+- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, 2.85 and its proof, pp. 63–64 (open-access PDF dated 12 June 2026), for the finite-measure part of the argument.
