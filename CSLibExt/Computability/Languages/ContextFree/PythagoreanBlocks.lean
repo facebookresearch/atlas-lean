@@ -30,9 +30,10 @@ Use the alphabet $\{0,1,2\}$, representing $a,b,c$ in that order. If $m,n,k$ cou
 letters of a word, it belongs exactly when it consists of $m$ zeros, then $n$ ones, then $k$
 twos, and $m^2+n^2=k^2$. All three lengths are nonnegative integers, so blocks may be empty.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.20(5), p. 87,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.20(5), p. 87, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise asks for a pumping-lemma proof of nonregularity for ordered blocks with nonnegative
+Pythagorean lengths. The stated alphabet encoding of that language is defined here. -/
 @[expose] public def pythagoreanBlocks : Language (Fin 3) :=
   {w | w = List.replicate (w.count 0) 0 ++ List.replicate (w.count 1) 1 ++
       List.replicate (w.count 2) 2 ∧ (w.count 0)^2 + (w.count 1)^2 = (w.count 2)^2}
@@ -85,10 +86,11 @@ Over the three symbols $a,b,c$ (encoded by $0,1,2$), take the ordered words $a^m
 $m,n,k$ nonnegative integers satisfying $m^2+n^2=k^2$. No context-free grammar generates exactly
 these words, including those with empty blocks.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.20(5), p. 87,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-Nonregularity is the exercise's claim; failure of context-freeness is derived here. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.20(5), p. 87, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise asks for a pumping-lemma proof of nonregularity for ordered blocks with nonnegative
+Pythagorean lengths. Non-context-freeness, including the zero-length cases, is stronger and is
+proved here. -/
 public theorem pythagoreanBlocks_not_isContextFree : ¬ pythagoreanBlocks.IsContextFree := by
   intro h
   obtain ⟨p, hp, pump⟩ := IsContextFree.pumping h
@@ -134,9 +136,10 @@ There is no finite automaton recognizing just the strings $a^m b^n c^k$ over $\{
 for nonnegative integers $m,n,k$ with $m^2+n^2=k^2$. The letters are represented by $0,1,2$,
 respectively, and the exponents specify consecutive block lengths.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.20(5), p. 87,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.20(5), p. 87, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise asks for a pumping-lemma proof of nonregularity for ordered blocks with nonnegative
+Pythagorean lengths. Here nonregularity is deduced from the stronger context-free impossibility. -/
 public theorem pythagoreanBlocks_not_isRegular : ¬ pythagoreanBlocks.IsRegular :=
   fun h => pythagoreanBlocks_not_isContextFree (IsRegular.isContextFree h)
 
