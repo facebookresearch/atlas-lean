@@ -1,0 +1,26 @@
+# Hinged beam released from a parabolic deflection
+
+Let a hinged beam of length $1$ have initial displacement $f(x)=x(x-1)/10$ and zero initial velocity. For the equation $y_{tt}+a^4y_{xxxx}=0$ with $a>0$, the displacement has the series
+
+$$y(x,t)=-\frac{4}{5\pi^3}\sum_{\substack{n\ge1\\ n\ \mathrm{odd}}}\frac{\sin(n\pi x)\cos(a^2n^2\pi^2 t)}{n^3}.$$
+
+Thus the even modes are absent; each odd mode has a negative initial coefficient.
+
+## Depends on
+
+- [Hinged unit beam released from rest](hinged-unit-beam-released-from-rest.md)
+- [Simply supported beam mode](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode.md)
+- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+
+## Proof depends on
+
+- [Sine-series displacement of a hinged beam released from rest](released-beam-displacement-series.md): use the sine coefficients of the parabolic profile as the modal amplitudes.
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the odd periodic extension of the initial profile is continuous and of bounded variation over a period, so the sine series recovers it in the interior.
+
+## Expansion
+
+Attach the evaluation of the sine coefficients of $x(x-1)/10$ stated in Lebl, §5.2, Example 5.2.1, p. 284.
+
+## Sources
+
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.2, Example 5.2.1, p. 284, following (5.5) on p. 282; §4.3, Theorem 4.3.1, p. 211, and §4.4.2, Theorem 4.4.1, p. 220, for recovery from the sine series.
