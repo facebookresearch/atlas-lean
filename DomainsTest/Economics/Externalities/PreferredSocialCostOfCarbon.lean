@@ -18,15 +18,17 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
-/-! Countries with the benefit `10 x - x² / 2` on all real emissions, whose emissions demand
-`10 - s` is linear with slope `-1`. With two countries of marginal damages `2` and `3`, the first
-country's preferred social cost of carbon is `4`: above its domestic social cost of carbon `2`
-and below the global one `5`, as its damage is the smaller. With two identical countries of
-marginal damage `2`, it is the global social cost of carbon `4`. -/
+/-! Countries with the benefit $10x - x^2/2$ on all real emissions, whose emissions demand
+$10 - s$ is linear with slope $-1$. With two countries of marginal damages $2$ and $5/2$, the first
+country's preferred social cost of carbon is $4$, the unique maximizer of its net benefit: above
+its domestic social cost of carbon $2$ and below the global one $9/2$, as its damage is the
+smaller. With two identical countries of
+marginal damage $2$, it is the global social cost of carbon $4$. -/
 
 open Set Filter Topology MathlibExt.Economics.SocialCostOfCarbon
+  Domains.Economics.Externalities.PreferredSocialCostOfCarbon
 
-namespace PreferredSocialCostOfCarbonTest
+namespace DomainsTest.Economics.Externalities.PreferredSocialCostOfCarbon
 
 /-- The benefit `10 x - x² / 2`. -/
 private noncomputable def quad (x : ℝ) : ℝ := 10 * x - x ^ 2 / 2
@@ -65,30 +67,70 @@ private theorem strictAntiOn_deriv_quad : StrictAntiOn (deriv quad) univ := by
   simp only [deriv_quad]
   linarith
 
-/-- The marginal damages `2` and `3`. -/
-private def damage : Fin 2 → ℝ := ![2, 3]
+/-- The marginal damages `2` and `5 / 2`. -/
+private noncomputable def damage : Fin 2 → ℝ := ![2, 5 / 2]
 
-/-- The first country's net benefit under the minimum `t`, near `t = 4`. -/
-private theorem netBenefit_near (t : ℝ) (ht : 3 < t) :
+/-- The first country's net benefit under the minimum `t`. -/
+private theorem netBenefit_eq (t : ℝ) :
     quad (emissionsAtMinimum quad univ (damage 0) t) -
-        damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t = 10 + 4 * t - t ^ 2 / 2 := by
-  simp only [Fin.sum_univ_two, emissionsAtMinimum_quad, damage]
-  norm_num
-  rw [max_eq_left (by linarith), max_eq_left (by linarith)]
-  simp only [quad]
-  ring
+        damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t =
+      quad (10 - max t 2) - 2 * ((10 - max t 2) + (10 - max t (5 / 2))) := by
+  simp [Fin.sum_univ_two, emissionsAtMinimum_quad, damage]
+  linarith
 
--- The first country's preferred social cost of carbon `4` exceeds its domestic social cost of
--- carbon `2` and is below the global social cost of carbon `5`.
-example : (2 : ℝ) < 4 ∧ (4 : ℝ) < globalSocialCostOfCarbon damage ∧
+/-- The first country's net benefit is at most `18`, and `18` only at `t = 4`: it is `17` for
+`t ≤ 2`, `17 - (t - 2)² / 2` for `2 ≤ t ≤ 5 / 2` and `18 - (t - 4)² / 2` for `t ≥ 5 / 2`. -/
+private theorem netBenefit_le (t : ℝ) :
+    quad (10 - max t 2) - 2 * ((10 - max t 2) + (10 - max t (5 / 2))) ≤ 18 ∧
+      (quad (10 - max t 2) - 2 * ((10 - max t 2) + (10 - max t (5 / 2))) = 18 → t = 4) := by
+  simp only [quad]
+  rcases le_total t 2 with h | h
+  · rw [max_eq_right h, max_eq_right (by linarith : t ≤ 5 / 2)]
+    norm_num
+  · rcases le_total t (5 / 2) with h' | h'
+    · rw [max_eq_left h, max_eq_right h']
+      refine ⟨by nlinarith [sq_nonneg (t - 2)], fun heq => ?_⟩
+      exfalso
+      nlinarith [sq_nonneg (t - 2)]
+    · rw [max_eq_left h, max_eq_left h']
+      refine ⟨by nlinarith [sq_nonneg (t - 4)], fun heq => ?_⟩
+      have h0 : (t - 4) ^ 2 = 0 := by nlinarith
+      have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h0
+      linarith
+
+-- The first country's preferred social cost of carbon is `4`, the unique maximizer of its net
+-- benefit; it exceeds its domestic social cost of carbon `2` and is below the global social cost
+-- of carbon `9 / 2`.
+example : (∀ t, quad (emissionsAtMinimum quad univ (damage 0) t) -
+        damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t ≤
+      quad (emissionsAtMinimum quad univ (damage 0) 4) -
+        damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) 4 ∧
+      (quad (emissionsAtMinimum quad univ (damage 0) t) -
+          damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t =
+        quad (emissionsAtMinimum quad univ (damage 0) 4) -
+          damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) 4 → t = 4)) ∧
+    (2 : ℝ) < 4 ∧ (4 : ℝ) < globalSocialCostOfCarbon damage ∧
     (4 : ℝ) = 2 + 2 / (-1) * (-1) := by
+  have h4 : quad (emissionsAtMinimum quad univ (damage 0) 4) -
+      damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) 4 = 18 := by
+    rw [netBenefit_eq]
+    norm_num [quad]
+  have hglobal : ∀ t, quad (emissionsAtMinimum quad univ (damage 0) t) -
+        damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t ≤
+      quad (emissionsAtMinimum quad univ (damage 0) 4) -
+        damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) 4 ∧
+      (quad (emissionsAtMinimum quad univ (damage 0) t) -
+          damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t =
+        quad (emissionsAtMinimum quad univ (damage 0) 4) -
+          damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) 4 → t = 4) := fun t => by
+    rw [h4, netBenefit_eq]
+    exact netBenefit_le t
   have hmax : IsLocalMax (fun t => quad (emissionsAtMinimum quad univ (damage 0) t) -
-      damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t) 4 := by
-    filter_upwards [Ioi_mem_nhds (show (3 : ℝ) < 4 by norm_num)] with t ht
-    rw [netBenefit_near t ht, netBenefit_near 4 (by norm_num)]
-    nlinarith [sq_nonneg (t - 4)]
+      damage 0 * ∑ j, emissionsAtMinimum quad univ (damage j) t) 4 :=
+    Filter.Eventually.of_forall fun t => (hglobal t).1
   have hd : ∀ j : Fin 2, damage j < 4 := fun j => by fin_cases j <;> norm_num [damage]
-  have hpscc := preferredSocialCostOfCarbon (B := fun _ => quad) (α := damage) (U := fun _ => univ)
+  have hpscc := preferred_social_cost_of_carbon (B := fun _ => quad) (α := damage)
+    (U := fun _ => univ)
     (fun _ => isOpen_univ)
     (fun _ x _ => (hasDerivAt_quad x).differentiableAt.differentiableWithinAt)
     (fun _ => strictAntiOn_deriv_quad) (fun j => by fin_cases j <;> norm_num [damage]) (i := 0)
@@ -97,10 +139,10 @@ example : (2 : ℝ) < 4 ∧ (4 : ℝ) < globalSocialCostOfCarbon damage ∧
   have hsum : ∑ j ∈ Finset.univ.erase (0 : Fin 2), (fun _ : Fin 2 => (-1 : ℝ)) j = -1 := by
     rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _)]
     simp
-  refine ⟨hpscc.2.1 (by rw [hsum]; norm_num), ?_, ?_⟩
-  · have h4 := hpscc.2.2.2 (fun _ => -1) (fun _ => by norm_num)
+  refine ⟨hglobal, hpscc.2.1 (by rw [hsum]; norm_num), ?_, ?_⟩
+  · have h4' := hpscc.2.2.2 (fun _ => -1) (fun _ => by norm_num)
       (fun j t ht => hasDerivAt_emissionsAtMinimum_quad ht) hd
-    exact ((h4.2.1 1 (by decide) (fun k => by fin_cases k <;> simp)).1 rfl).1.2
+    exact ((h4'.2.1 1 (by decide) (fun k => by fin_cases k <;> simp)).1 rfl).1.2
       (by norm_num [damage])
   · norm_num
 
@@ -122,7 +164,7 @@ example : (4 : ℝ) = globalSocialCostOfCarbon damage₀ := by
     filter_upwards [Ioi_mem_nhds (show (3 : ℝ) < 4 by norm_num)] with t ht
     rw [hnear t ht, hnear 4 (by norm_num)]
     nlinarith [sq_nonneg (t - 4)]
-  have hpscc := preferredSocialCostOfCarbon (B := fun _ => quad) (α := damage₀)
+  have hpscc := preferred_social_cost_of_carbon (B := fun _ => quad) (α := damage₀)
     (U := fun _ => univ) (fun _ => isOpen_univ)
     (fun _ x _ => (hasDerivAt_quad x).differentiableAt.differentiableWithinAt)
     (fun _ => strictAntiOn_deriv_quad) (fun _ => by norm_num [damage₀]) (i := 0) (s := 4)
@@ -130,4 +172,4 @@ example : (4 : ℝ) = globalSocialCostOfCarbon damage₀ := by
     (fun _ => hasDerivAt_emissionsAtMinimum_quad (by norm_num [damage₀])) (by norm_num)
   exact hpscc.2.2.1 (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
 
-end PreferredSocialCostOfCarbonTest
+end DomainsTest.Economics.Externalities.PreferredSocialCostOfCarbon

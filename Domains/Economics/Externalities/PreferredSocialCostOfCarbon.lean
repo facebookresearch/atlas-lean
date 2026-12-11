@@ -23,22 +23,24 @@ import Mathlib.Tactic.Positivity
 # The preferred social cost of carbon
 
 In Kotchen's model of global and domestic social costs of carbon, suppose that all countries
-internalize a uniform minimum shadow value `s` on emissions, so that country `j` emits its
-emissions demand at `max s αⱼ`. Country `i`'s preferred social cost of carbon maximizes its net
-benefit `Bᵢ(xᵢ(s)) - αᵢ ∑ⱼ xⱼ(s)` over `s`. At an interior maximizer it exceeds the domestic social
-cost of carbon `αᵢ` when another country's emissions respond, it equals the global social cost of
-carbon for identical countries, and with linear demands it has an explicit formula.
+internalize a uniform minimum shadow value $s$ on emissions; country $j$ then emits its emissions
+demand at $\max(s, \alpha_j)$. Country $i$'s preferred social cost of carbon maximizes its net
+benefit $B_i(x_i(s)) - \alpha_i \sum_j x_j(s)$ over $s$. At an interior maximizer $\tilde s$ it
+exceeds the domestic social cost of carbon $\alpha_i$ when the other countries' emissions respond,
+$\sum_{j \ne i} x_j'(\tilde s) < 0$, it equals the global social cost of carbon for identical
+countries, and with linear demands it has an explicit formula.
 
 ## Main results
 
-* `preferredSocialCostOfCarbon`: the first-order condition, the comparison with the domestic and
+* `preferred_social_cost_of_carbon`: the first-order condition, the comparison with the domestic and
   the global social costs of carbon, and linear demands.
 
 ## Implementation notes
 
-`emissionsAtMinimum` gives a country's emissions under a minimum shadow value, from `main`'s
-`emissionsDemand`. The maximizer is taken to be a local maximizer of the net benefit, at which
-every country's emissions are differentiable in `s`.
+`emissionsAtMinimum` gives a country's emissions under a minimum shadow value, from the
+emissions demand `emissionsDemand` of `Domains.Economics.Externalities.SocialCostOfCarbon`. The
+maximizer is taken to be a local maximizer of the net benefit, at which every country's emissions
+are differentiable in the shadow value.
 
 ## References
 
@@ -49,9 +51,9 @@ every country's emissions are differentiable in `s`.
 
 @[expose] public section
 
-open Set Filter Topology
+open Set Filter Topology MathlibExt.Economics.SocialCostOfCarbon
 
-namespace MathlibExt.Economics.SocialCostOfCarbon
+namespace Domains.Economics.Externalities.PreferredSocialCostOfCarbon
 
 variable {ι : Type*} [Fintype ι]
 
@@ -65,12 +67,15 @@ noncomputable def emissionsAtMinimum (B : ℝ → ℝ) (U : Set ℝ) (α s : ℝ
 /-- **The preferred social cost of carbon exceeds the domestic one and equals the global one for
 identical countries.** Let countries $j$ choose emissions in open sets $U_j$, let each benefit
 $B_j$ be differentiable on $U_j$ with a strictly decreasing derivative $B_j'$ there, and let the
-marginal damages be $\alpha_j > 0$, with global social cost of carbon $A = \sum_j \alpha_j$. Under
-a minimum shadow value $s$ on emissions that all countries internalize, country $j$ emits
-$x_j(s)$, its emissions demand at $s$ if $s \ge \alpha_j$ and at $\alpha_j$ otherwise. Let
-$\tilde s$ be a local maximizer of country $i$'s net benefit $B_i(x_i(s)) - \alpha_i\sum_j x_j(s)$
-at which country $i$'s demand at $\max(\tilde s, \alpha_i)$ exists and every $x_j$ is
-differentiable, with $x_i'(\tilde s) < 0$. Then:
+marginal damages of global emissions be $\alpha_j > 0$: country $j$'s domestic social cost of
+carbon is $\alpha_j$, and the global social cost of carbon is $A = \sum_j \alpha_j$. Country $j$'s
+emissions demand at a shadow value $p$ is a point $x \in U_j$ with $B_j'(x) = p$. Under a minimum
+shadow value $s$ on emissions that all countries internalize, country $j$ emits $x_j(s)$, its
+emissions demand at $s$ if $s \ge \alpha_j$ and at $\alpha_j$ otherwise. A preferred social cost of
+carbon of country $i$ is a shadow value $\tilde s$ that maximizes country $i$'s net benefit
+$B_i(x_i(s)) - \alpha_i\sum_j x_j(s)$. Let $\tilde s$ be a local maximizer of that net benefit at
+which country $i$'s demand at $\max(\tilde s, \alpha_i)$ exists and every $x_j$ is differentiable,
+with $x_i'(\tilde s) < 0$. Then:
 1. $B_i'(x_i(\tilde s))\,x_i'(\tilde s) = \alpha_i\sum_j x_j'(\tilde s)$, and
    $B_i'(x_i(\tilde s)) = \alpha_i + \frac{\alpha_i}{x_i'(\tilde s)}\sum_{j \ne i} x_j'(\tilde s)$;
 2. if $\sum_{j \ne i} x_j'(\tilde s) < 0$, then $\tilde s > \alpha_i$;
@@ -90,9 +95,11 @@ Source: derived here, for Definition 3, equations (13)–(15) and footnote 21 of
 "Which social cost of carbon? A theoretical perspective", *Journal of the Association of
 Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the published
 article, on the author's page): Section 5 and Section 5.1 (pp. 687–689), which are stated there for
-benefits with $B_j' > 0$ and $B_j'' < 0$, for the maximizer of the net benefit, with the
-second-order condition of footnote 19 assumed, and for demands $x_j$ with $x_j' < 0$. -/
-theorem preferredSocialCostOfCarbon [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι → ℝ}
+$n \ge 2$ countries (p. 676), benefits with $B_j' > 0$ and $B_j'' < 0$, the maximizer of the net
+benefit, with the second-order condition of footnote 19 assumed, and demands $x_j$ with
+$x_j' < 0$, with (14) printed with $x_i'(\tilde s_i)$ under its sum (p. 687) and its rearrangement
+on p. 688 with $x_j'(\tilde s_i)$. -/
+theorem preferred_social_cost_of_carbon [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι → ℝ}
     {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
     (_hB' : ∀ i, StrictAntiOn (deriv (B i)) (U i)) (hα : ∀ i, 0 < α i) {i : ι} {s : ℝ}
     (hs : max s (α i) ∈ deriv (B i) '' U i)
@@ -215,4 +222,4 @@ theorem preferredSocialCostOfCarbon [DecidableEq ι] {B : ι → ℝ → ℝ} {�
       have hai : α i ≠ 0 := (hα i).ne'
       field_simp
 
-end MathlibExt.Economics.SocialCostOfCarbon
+end Domains.Economics.Externalities.PreferredSocialCostOfCarbon
