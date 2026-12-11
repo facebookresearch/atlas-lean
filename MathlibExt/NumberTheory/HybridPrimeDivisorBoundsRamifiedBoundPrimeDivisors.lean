@@ -37,8 +37,8 @@ bounds. If `p_α ∣ x ^ n - 1` and `k_τ ≤ b`, block `τ` has its largest fac
 
 ## Main results
 
-* `ramified_bound_prime_divisors`: the ramified bound stated as the existence of a composition
-  meeting every bound.
+* `MetaMathlibExt.ramified_bound_prime_divisors`: the ramified bound stated as the existence
+  of a composition meeting every bound.
 
 ## References
 
@@ -49,6 +49,45 @@ bounds. If `p_α ∣ x ^ n - 1` and `k_τ ≤ b`, block `τ` has its largest fac
 namespace MetaMathlibExt
 
 open Finset
+
+private theorem prod_nth_le_prod (P : ℕ → Prop) (s : Finset ℕ)
+    (hs : ∀ q ∈ s, P q) : ∏ i ∈ range s.card, Nat.nth P i ≤ ∏ q ∈ s, q := by
+  classical
+  induction s using Finset.induction_on_max with
+  | empty => simp
+  | insert q s hlt ih =>
+    have hq := hs q (mem_insert_self q s)
+    have hs' : ∀ r ∈ s, P r := forall_of_forall_insert hs
+    have hcount : s.card ≤ Nat.count P q := by
+      rw [Nat.count_eq_card_filter_range]
+      exact card_le_card fun r hr => mem_filter.mpr ⟨mem_range.mpr (hlt r hr), hs' r hr⟩
+    have hnth := Nat.nth_le_nth' hcount (fun hf => Nat.count_lt_card hf hq)
+    rw [Nat.nth_count hq] at hnth
+    have hqs : q ∉ s := fun h => (hlt q h).false
+    rw [card_insert_of_notMem hqs, prod_range_succ, prod_insert hqs, mul_comm q]
+    exact Nat.mul_le_mul (ih hs') hnth
+
+private theorem dvd_prod_prefix_of_not_dvd (m t d : ℕ) (p a : ℕ → ℕ)
+    (hp : ∀ i ∈ Icc 1 m, (p i).Prime) (ht : t ≤ m)
+    (hd : d ∣ ∏ i ∈ Icc 1 m, p i ^ a i)
+    (hc : ∀ s ∈ Ioc t m, ¬ p s ∣ d) : d ∣ ∏ i ∈ Icc 1 t, p i ^ a i := by
+  classical
+  induction m with
+  | zero =>
+    have htz : t = 0 := Nat.eq_zero_of_le_zero ht
+    simpa only [htz] using hd
+  | succ m ih =>
+    by_cases htm : t ≤ m
+    · have hlast : m + 1 ∈ Icc 1 (m + 1) := mem_Icc.mpr ⟨Nat.succ_pos m, le_rfl⟩
+      have hcop := (hp _ hlast).coprime_pow_of_not_dvd (m := a (m + 1))
+        (hc _ (mem_Ioc.mpr ⟨by omega, le_rfl⟩))
+      rw [prod_Icc_succ_top (Nat.succ_pos m)] at hd
+      exact ih (fun i hi => hp i (Icc_subset_Icc_right (Nat.le_succ m) hi)) htm
+        (hcop.dvd_of_dvd_mul_right hd)
+        (fun s hs => hc s (mem_Ioc.mpr ⟨(mem_Ioc.mp hs).1,
+          (mem_Ioc.mp hs).2.trans (Nat.le_succ m)⟩))
+    · have hteq : t = m + 1 := by omega
+      simpa only [hteq] using hd
 
 private theorem mem_of_nth_eq {P : ℕ → Prop} {b v : ℕ}
     (h : Nat.nth P b = v) (hv : v ≠ 0) : P v := by
@@ -154,29 +193,8 @@ private theorem prime_pow_succ_dvd_prefix_sub_one (m : ℕ) (p a : ℕ → ℕ)
     orderOf_dvd_of_pow_eq_one hz
   have hord : orderOf (x : ZMod (p α)) ∣ p α - 1 :=
     ZMod.orderOf_dvd_card_sub_one hxz
-  have hdvd_prefix : ∀ (m t d : ℕ) (p a : ℕ → ℕ),
-      (∀ i ∈ Icc 1 m, (p i).Prime) → t ≤ m →
-      d ∣ ∏ i ∈ Icc 1 m, p i ^ a i →
-      (∀ s ∈ Ioc t m, ¬ p s ∣ d) → d ∣ ∏ i ∈ Icc 1 t, p i ^ a i := by
-    intro m t d p a hp ht hd hc
-    induction m with
-    | zero =>
-      have htz : t = 0 := Nat.eq_zero_of_le_zero ht
-      simpa only [htz] using hd
-    | succ m ih =>
-      by_cases htm : t ≤ m
-      · have hlast : m + 1 ∈ Icc 1 (m + 1) := mem_Icc.mpr ⟨Nat.succ_pos m, le_rfl⟩
-        have hcop := (hp _ hlast).coprime_pow_of_not_dvd (m := a (m + 1))
-          (hc _ (mem_Ioc.mpr ⟨by omega, le_rfl⟩))
-        rw [prod_Icc_succ_top (Nat.succ_pos m)] at hd
-        exact ih (fun i hi => hp i (Icc_subset_Icc_right (Nat.le_succ m) hi)) htm
-          (hcop.dvd_of_dvd_mul_right hd)
-          (fun s hs => hc s (mem_Ioc.mpr ⟨(mem_Ioc.mp hs).1,
-            (mem_Ioc.mp hs).2.trans (Nat.le_succ m)⟩))
-      · have hteq : t = m + 1 := by omega
-        simpa only [hteq] using hd
   have hdt : orderOf (x : ZMod (p α)) ∣ ∏ i ∈ Finset.Icc 1 t, p i ^ a i :=
-    hdvd_prefix m t _ p a hp htm hdvd_n (fun s hs hsd =>
+    dvd_prod_prefix_of_not_dvd m t _ p a hp htm hdvd_n (fun s hs hsd =>
       hfresh s (Finset.mem_Ioc.mpr ⟨(hτα.trans_le hαt).trans (Finset.mem_Ioc.mp hs).1,
         (Finset.mem_Ioc.mp hs).2⟩)
         (((Nat.modEq_iff_dvd' hpα.one_le).mpr (hsd.trans hord)).symm))
@@ -232,26 +250,10 @@ private theorem block_le_of_mem_le {P : ℕ → Prop} {s : Finset ℕ} {q : ℕ}
     (hs : ∀ ρ ∈ s, P ρ) (hmem : q ∈ s) :
     q * ∏ i ∈ Finset.range (s.card - 1), Nat.nth P i ≤ ∏ ρ ∈ s, ρ := by
   classical
-  have hprod_nth : ∀ (P : ℕ → Prop) (s : Finset ℕ),
-      (∀ q ∈ s, P q) → ∏ i ∈ range s.card, Nat.nth P i ≤ ∏ q ∈ s, q := by
-    intro P s hs
-    induction s using Finset.induction_on_max with
-    | empty => simp
-    | insert q s hlt ih =>
-      have hq := hs q (mem_insert_self q s)
-      have hs' : ∀ r ∈ s, P r := forall_of_forall_insert hs
-      have hcount : s.card ≤ Nat.count P q := by
-        rw [Nat.count_eq_card_filter_range]
-        exact card_le_card fun r hr => mem_filter.mpr ⟨mem_range.mpr (hlt r hr), hs' r hr⟩
-      have hnth := Nat.nth_le_nth' hcount (fun hf => Nat.count_lt_card hf hq)
-      rw [Nat.nth_count hq] at hnth
-      have hqs : q ∉ s := fun h => (hlt q h).false
-      rw [card_insert_of_notMem hqs, prod_range_succ, prod_insert hqs, mul_comm q]
-      exact Nat.mul_le_mul (ih hs') hnth
   have hcard : (s.erase q).card = s.card - 1 := Finset.card_erase_of_mem hmem
   have hle : ∏ i ∈ Finset.range (s.card - 1), Nat.nth P i ≤ ∏ ρ ∈ s.erase q, ρ := by
     rw [← hcard]
-    exact hprod_nth P (s.erase q) (fun ρ hρ => hs ρ (Finset.mem_erase.mp hρ).2)
+    exact prod_nth_le_prod P (s.erase q) (fun ρ hρ => hs ρ (Finset.mem_erase.mp hρ).2)
   have hsplit : ∏ ρ ∈ s, ρ = q * ∏ ρ ∈ s.erase q, ρ :=
     (Finset.mul_prod_erase s (fun ρ => ρ) hmem).symm
   rw [hsplit]
@@ -262,27 +264,11 @@ private theorem block_le_of_not_mem {P : ℕ → Prop} {s : Finset ℕ} {q b : �
     (hlt : b < s.card) (hr : Nat.nth P b = q) (hqpos : 0 < q) :
     ∏ i ∈ (Finset.range (s.card + 1)).erase b, Nat.nth P i ≤ ∏ ρ ∈ s, ρ := by
   classical
-  have hprod_nth : ∀ (P : ℕ → Prop) (s : Finset ℕ),
-      (∀ q ∈ s, P q) → ∏ i ∈ range s.card, Nat.nth P i ≤ ∏ q ∈ s, q := by
-    intro P s hs
-    induction s using Finset.induction_on_max with
-    | empty => simp
-    | insert q s hlt ih =>
-      have hq := hs q (mem_insert_self q s)
-      have hs' : ∀ r ∈ s, P r := forall_of_forall_insert hs
-      have hcount : s.card ≤ Nat.count P q := by
-        rw [Nat.count_eq_card_filter_range]
-        exact card_le_card fun r hr => mem_filter.mpr ⟨mem_range.mpr (hlt r hr), hs' r hr⟩
-      have hnth := Nat.nth_le_nth' hcount (fun hf => Nat.count_lt_card hf hq)
-      rw [Nat.nth_count hq] at hnth
-      have hqs : q ∉ s := fun h => (hlt q h).false
-      rw [card_insert_of_notMem hqs, prod_range_succ, prod_insert hqs, mul_comm q]
-      exact Nat.mul_le_mul (ih hs') hnth
   have hcard : (insert q s).card = s.card + 1 :=
     Finset.card_insert_of_notMem hnmem
   have hle : ∏ i ∈ Finset.range (s.card + 1), Nat.nth P i ≤ ∏ ρ ∈ insert q s, ρ := by
     rw [← hcard]
-    exact hprod_nth P (insert q s) (by
+    exact prod_nth_le_prod P (insert q s) (by
       intro ρ hρ
       rcases Finset.mem_insert.mp hρ with rfl | hmem
       · exact hq
@@ -343,7 +329,7 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
               x ^ ∏ s ∈ Finset.Icc 1 t, p s ^ a s
     := by
   classical
-  -- `ha` is unused (see the docstring note on `0 < a_i`); keep it to silence the linter.
+  -- The docstring explains why the source's positive-exponent hypothesis is retained.
   have _ := ha
   intro n r R τ hτm b hr
   have hn : n = ∏ i ∈ Finset.Icc 1 m, p i ^ a i := rfl
@@ -373,49 +359,12 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
   let B := fun j => S.filter (fun ρ => f ρ = j)
   let P := fun j ρ => ρ.Prime ∧ (j = 0 ∨ Nat.ModEq (p j) ρ 1) ∧
     ∀ s ∈ Finset.Ioc j m, ¬ Nat.ModEq (p s) ρ 1
-  have hprod_nth : ∀ (P : ℕ → Prop) (s : Finset ℕ),
-      (∀ q ∈ s, P q) → ∏ i ∈ range s.card, Nat.nth P i ≤ ∏ q ∈ s, q := by
-    intro P s hs
-    induction s using Finset.induction_on_max with
-    | empty => simp
-    | insert q s hlt ih =>
-      have hq := hs q (mem_insert_self q s)
-      have hs' : ∀ r ∈ s, P r := forall_of_forall_insert hs
-      have hcount : s.card ≤ Nat.count P q := by
-        rw [Nat.count_eq_card_filter_range]
-        exact card_le_card fun r hr => mem_filter.mpr ⟨mem_range.mpr (hlt r hr), hs' r hr⟩
-      have hnth := Nat.nth_le_nth' hcount (fun hf => Nat.count_lt_card hf hq)
-      rw [Nat.nth_count hq] at hnth
-      have hqs : q ∉ s := fun h => (hlt q h).false
-      rw [card_insert_of_notMem hqs, prod_range_succ, prod_insert hqs, mul_comm q]
-      exact Nat.mul_le_mul (ih hs') hnth
   have hnth_mem : ∀ (P : ℕ → Prop) (s : Finset ℕ),
       (∀ q ∈ s, P q) → ∀ {i : ℕ}, i < s.card → P (Nat.nth P i) := by
     intro P s hs i hi
     apply Nat.nth_mem
     intro hf
     exact hi.trans_le (card_le_card fun q hq => hf.mem_toFinset.mpr (hs q hq))
-  have hdvd_prefix : ∀ (m t d : ℕ) (p a : ℕ → ℕ),
-      (∀ i ∈ Icc 1 m, (p i).Prime) → t ≤ m →
-      d ∣ ∏ i ∈ Icc 1 m, p i ^ a i →
-      (∀ s ∈ Ioc t m, ¬ p s ∣ d) → d ∣ ∏ i ∈ Icc 1 t, p i ^ a i := by
-    intro m t d p a hp ht hd hc
-    induction m with
-    | zero =>
-      have htz : t = 0 := Nat.eq_zero_of_le_zero ht
-      simpa only [htz] using hd
-    | succ m ih =>
-      by_cases htm : t ≤ m
-      · have hlast : m + 1 ∈ Icc 1 (m + 1) := mem_Icc.mpr ⟨Nat.succ_pos m, le_rfl⟩
-        have hcop := (hp _ hlast).coprime_pow_of_not_dvd (m := a (m + 1))
-          (hc _ (mem_Ioc.mpr ⟨by omega, le_rfl⟩))
-        rw [prod_Icc_succ_top (Nat.succ_pos m)] at hd
-        exact ih (fun i hi => hp i (Icc_subset_Icc_right (Nat.le_succ m) hi)) htm
-          (hcop.dvd_of_dvd_mul_right hd)
-          (fun s hs => hc s (mem_Ioc.mpr ⟨(mem_Ioc.mp hs).1,
-            (mem_Ioc.mp hs).2.trans (Nat.le_succ m)⟩))
-      · have hteq : t = m + 1 := by omega
-        simpa only [hteq] using hd
   have hprime_prefix : ∀ (m t : ℕ) (p a : ℕ → ℕ),
       (∀ i ∈ Icc 1 m, (p i).Prime) → t ≤ m → ∀ {x ρ : ℕ},
       1 < x → ρ.Prime →
@@ -437,7 +386,7 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
       exact zero_ne_one hz
     have hd := orderOf_dvd_of_pow_eq_one hz
     have hord := ZMod.orderOf_dvd_card_sub_one hxz
-    have hdt := hdvd_prefix m t (orderOf (x : ZMod ρ)) p a hp ht hd
+    have hdt := dvd_prod_prefix_of_not_dvd m t (orderOf (x : ZMod ρ)) p a hp ht hd
       (fun s hs hsd => hc s hs
         ((Nat.modEq_iff_dvd' hρ.one_le).mpr (hsd.trans hord)).symm)
     have hzt := orderOf_dvd_iff_pow_eq_one.mp hdt
@@ -543,14 +492,14 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
               · rw [ite_eq_left hkb, hR]
                 exact block_le_of_mem_le (hB τ) hmemB
               · rw [ite_eq_right hkb, hR]
-                exact hprod_nth (P τ) (B τ) (hB τ)
+                exact prod_nth_le_prod (P τ) (B τ) (hB τ)
             · rw [ite_eq_right hjτ]
               by_cases hjα : j = α
               · rw [hjα]
                 rw [ite_eq_left rfl, ite_eq_left rfl, hR]
-                exact Nat.mul_le_mul_left _ (hprod_nth (P α) (B α) (hB α))
+                exact Nat.mul_le_mul_left _ (prod_nth_le_prod (P α) (B α) (hB α))
               · rw [ite_eq_right hjα, ite_eq_right hjα, hR, one_mul]
-                exact hprod_nth (P j) (B j) (hB j)
+                exact prod_nth_le_prod (P j) (B j) (hB j)
           have hle2 := Finset.prod_le_prod hper
           rw [Finset.prod_mul_distrib] at hle2
           have hcprod : ∏ j ∈ Finset.range (t + 1),
@@ -613,12 +562,12 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
             · rw [ite_eq_left hkb, hR]
               exact block_le_of_mem_le (hB τ) hmemB
             · rw [ite_eq_right hkb, hR]
-              exact hprod_nth (P τ) (B τ) (hB τ)
+              exact prod_nth_le_prod (P τ) (B τ) (hB τ)
           · rw [ite_eq_right hjτ]
             have hjle : j ≤ t := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
             have hjα : j ≠ α := by omega
             rw [ite_eq_right hjα, hR]
-            exact hprod_nth (P j) (B j) (hB j)
+            exact prod_nth_le_prod (P j) (B j) (hB j)
         have hleU' := hleU t ht
         omega
     · rw [ite_eq_right hdiv]
@@ -654,7 +603,7 @@ public theorem ramified_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
           simp only [hrw]
           exact block_le_of_not_mem (hB τ) hpαB hPα hbk hr hpα.pos
         · rw [ite_eq_right hj, hR]
-          exact hprod_nth (P j) (B j) (hB j)
+          exact prod_nth_le_prod (P j) (B j) (hB j)
       have hleU' := hleU t ht
       omega
 

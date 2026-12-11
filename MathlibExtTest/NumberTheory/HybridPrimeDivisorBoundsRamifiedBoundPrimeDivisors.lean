@@ -19,13 +19,13 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Tests for the ramified bound for prime divisors of `x ^ n - 1`
 
-We instantiate `ramified_bound_prime_divisors` at `n = 3` (a single prime factor `p_1 = 3`
-with `a_1 = 1`), where `3` is the second prime outside the class `1 mod 3`, on a divisible
+We instantiate `MetaMathlibExt.ramified_bound_prime_divisors` at `n = 3` (a single prime
+factor `p_1 = 3` with `a_1 = 1`), where `3` is the second prime outside the class `1 mod 3`, on a divisible
 instance (`x = 4`, where `3 ∣ 4 ^ 3 - 1`) and two non-divisible instances: `x = 2`, where
 `2 ^ 3 - 1 = 7`, and `x = 11`, where `11 ^ 3 - 1 = 2 * 5 * 7 * 19`. The `x = 11` example
-leaves the `if` on `K 0` unresolved; the closing arithmetic examples assume the proof's
-witness `K 0 = 2`, `K 1 = 2` and check `1 + (2 * 5) * (7 * 13) ≤ 1331` directly, rather than
-deriving it from the theorem. A further instance at `n = 2 * 3 ^ 2` with `α = 2` exercises
+derives `K 0 = 2`, `K 1 = 2` from the theorem's sum and bounds at `t = 0` and `t = 1`,
+resolves the skipped block to `2 * 5`, and derives `1 + (2 * 5) * (7 * 13) ≤ 1331`. A further
+instance at `n = 2 * 3 ^ 2` with `α = 2` exercises
 `τ = 1` (so `3 ≡ 1 (mod 2)` puts `3` in `Π^1` at position `b = 0`) and `a_α = 2`, using the
 conclusion at both `t = 0` and `t = m`.
 -/
@@ -90,6 +90,34 @@ private theorem hnth_P0_2 : Nat.nth P0 2 = 5 := by
   have hcount : Nat.count P0 5 = 2 := by decide
   have hm : P0 5 := by decide
   have hnth := Nat.nth_count (p := P0) hm
+  rw [hcount] at hnth
+  exact hnth
+
+private theorem hnth_P0_3 : Nat.nth P0 3 = 11 := by
+  have hcount : Nat.count P0 11 = 3 := by decide
+  have hm : P0 11 := by decide
+  have hnth := Nat.nth_count (p := P0) hm
+  rw [hcount] at hnth
+  exact hnth
+
+private theorem hnth_P0_4 : Nat.nth P0 4 = 17 := by
+  have hcount : Nat.count P0 17 = 4 := by decide
+  have hm : P0 17 := by decide
+  have hnth := Nat.nth_count (p := P0) hm
+  rw [hcount] at hnth
+  exact hnth
+
+private theorem hnth_P1_2 : Nat.nth P1 2 = 19 := by
+  have hcount : Nat.count P1 19 = 2 := by decide
+  have hm : P1 19 := by decide
+  have hnth := Nat.nth_count (p := P1) hm
+  rw [hcount] at hnth
+  exact hnth
+
+private theorem hnth_P1_3 : Nat.nth P1 3 = 31 := by
+  have hcount : Nat.count P1 31 = 3 := by decide
+  have hm : P1 31 := by decide
+  have hnth := Nat.nth_count (p := P1) hm
   rw [hcount] at hnth
   exact hnth
 
@@ -158,13 +186,10 @@ example : ∃ K : ℕ → ℕ, K 0 + K 1 = (2 ^ 3 - 1).primeFactors.card ∧
     rw [ite_eq_right h10] at hb1
     exact hb1
 
-example : ∃ K : ℕ → ℕ, K 0 + K 1 = (11 ^ 3 - 1).primeFactors.card ∧
-    0 < Nat.nth (fun ρ => ρ.Prime ∧
-      (0 = 0 ∨ Nat.ModEq 3 ρ 1) ∧ ∀ s ∈ Finset.Ioc 0 1, ¬ Nat.ModEq 3 ρ 1) (K 0) ∧
-    1 + (if True ∧ 1 < K 0
-      then ∏ i ∈ (Finset.range (K 0 + 1)).erase 1, Nat.nth P0 i
-      else ∏ i ∈ Finset.range (K 0), Nat.nth P0 i) *
-    (∏ i ∈ Finset.range (K 1), Nat.nth P1 i) ≤ 11 ^ 3 := by
+example : ∃ K : ℕ → ℕ, K 0 = 2 ∧ K 1 = 2 ∧
+    0 < Nat.nth P0 (K 0) ∧
+    (∏ i ∈ (Finset.range (K 0 + 1)).erase 1, Nat.nth P0 i) = 2 * 5 ∧
+    1 + (2 * 5) * (7 * 13) ≤ 11 ^ 3 := by
   have hmain := ramified_bound_prime_divisors 1 (fun _ => 3) (fun _ => 1)
     hp_test hmono_test ha_test (x := 11) (by decide) (α := 1) hα_test
   obtain ⟨K, hsum, _, hcase⟩ := hmain 0 (Nat.zero_le 1) 1 hr_test
@@ -173,41 +198,73 @@ example : ∃ K : ℕ → ℕ, K 0 + K 1 = (11 ^ 3 - 1).primeFactors.card ∧
     decide
   rw [ite_eq_right hndiv11] at hcase
   obtain ⟨hrpos, hbound⟩ := hcase
-  refine ⟨K, ?_, hrpos, ?_⟩
-  · have h := hsum
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-    rw [hexp_test] at h
+  have hcard : (11 ^ 3 - 1).primeFactors.card = 4 := by
+    have hfactor : 11 ^ 3 - 1 = 2 * 5 * 7 * 19 := by decide
+    rw [hfactor, Nat.primeFactors_mul (by decide) (by decide),
+      Nat.primeFactors_mul (by decide) (by decide),
+      Nat.primeFactors_mul (by decide) (by decide),
+      Nat.Prime.primeFactors (by decide : Nat.Prime 2),
+      Nat.Prime.primeFactors (by decide : Nat.Prime 5),
+      Nat.Prime.primeFactors (by decide : Nat.Prime 7),
+      Nat.Prime.primeFactors (by decide : Nat.Prime 19)]
+    decide
+  have hsum4 : K 0 + K 1 = 4 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hsum
+    rw [hexp_test, hcard] at hsum
     omega
-  · have hb1 := hbound 1 le_rfl
-    rw [hexp_test] at hb1
-    simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul] at hb1
-    have h10 : ¬ ((1 : ℕ) = 0 ∧ 1 < K 0) := fun h => (by decide : ¬ (1 : ℕ) = 0) h.1
-    rw [ite_eq_right h10] at hb1
-    exact hb1
-
--- At the proof's composition `K 0 = 2`, `K 1 = 2` for `x = 11`, block `0` skips `p_α`.
-example (K : ℕ → ℕ) (hK0 : K 0 = 2) (hK1 : K 1 = 2) :
-    (if True ∧ 1 < K 0
-      then ∏ i ∈ (Finset.range (K 0 + 1)).erase 1, Nat.nth P0 i
-      else ∏ i ∈ Finset.range (K 0), Nat.nth P0 i) = 2 * 5 ∧
-    (∏ i ∈ Finset.range (K 1), Nat.nth P1 i) = 7 * 13 := by
-  rw [hK0, hK1]
-  constructor
-  · rw [ite_eq_left ⟨trivial, by decide⟩]
+  have hb0 := hbound 0 (Nat.zero_le 1)
+  have hb1 := hbound 1 le_rfl
+  rw [hexp_test] at hb1
+  have hexp0 : (∏ s ∈ Finset.Icc 1 0, (fun _ => 3) s ^ (fun _ => 1) s) = 1 := by
+    decide
+  rw [hexp0] at hb0
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul, pow_one] at hb0 hb1
+  have h10 : ¬ ((1 : ℕ) = 0 ∧ 1 < K 0) := fun h => (by decide : ¬ (1 : ℕ) = 0) h.1
+  rw [ite_eq_right h10] at hb1
+  have hK0le : K 0 ≤ 4 := by omega
+  have hK0 : K 0 = 2 := by
+    have hcases : K 0 = 0 ∨ K 0 = 1 ∨ K 0 = 2 ∨ K 0 = 3 ∨ K 0 = 4 := by omega
+    rcases hcases with hk | hk | hk | hk | hk
+    · have hk1 : K 1 = 4 := by omega
+      rw [hk, hk1, ite_eq_right (by decide : ¬ (True ∧ 1 < (0 : ℕ)))] at hb1
+      simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
+        hnth_P1_0, hnth_P1_1, hnth_P1_2, hnth_P1_3] at hb1
+      omega
+    · have hk1 : K 1 = 3 := by omega
+      rw [hk, hk1, ite_eq_right (by decide : ¬ (True ∧ 1 < (1 : ℕ)))] at hb1
+      simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul,
+        hnth_P0_0, hnth_P1_0, hnth_P1_1, hnth_P1_2] at hb1
+      omega
+    · exact hk
+    · rw [hk, ite_eq_left (by decide : True ∧ 1 < (3 : ℕ))] at hb0
+      have herase : (Finset.range (3 + 1)).erase 1 = {0, 2, 3} := by decide
+      rw [herase, Finset.prod_insert (by decide : (0 : ℕ) ∉ ({2, 3} : Finset ℕ)),
+        Finset.prod_insert (by decide : (2 : ℕ) ∉ ({3} : Finset ℕ)),
+        Finset.prod_singleton, hnth_P0_0, hnth_P0_2, hnth_P0_3] at hb0
+      omega
+    · rw [hk, ite_eq_left (by decide : True ∧ 1 < (4 : ℕ))] at hb0
+      have herase : (Finset.range (4 + 1)).erase 1 = {0, 2, 3, 4} := by decide
+      rw [herase, Finset.prod_insert (by decide : (0 : ℕ) ∉ ({2, 3, 4} : Finset ℕ)),
+        Finset.prod_insert (by decide : (2 : ℕ) ∉ ({3, 4} : Finset ℕ)),
+        Finset.prod_insert (by decide : (3 : ℕ) ∉ ({4} : Finset ℕ)),
+        Finset.prod_singleton, hnth_P0_0, hnth_P0_2, hnth_P0_3, hnth_P0_4] at hb0
+      omega
+  have hK1 : K 1 = 2 := by omega
+  have hskip : 1 < K 0 := by omega
+  have hblock0 : (∏ i ∈ (Finset.range (K 0 + 1)).erase 1, Nat.nth P0 i) = 2 * 5 := by
+    rw [hK0]
     have herase : (Finset.range (2 + 1)).erase 1 = {0, 2} := by decide
-    rw [herase]
-    rw [Finset.prod_insert (by decide : (0 : ℕ) ∉ ({2} : Finset ℕ)),
-      Finset.prod_singleton]
-    rw [hnth_P0_0, hnth_P0_2]
-  · have hrange : Finset.range 2 = {0, 1} := by decide
-    rw [hrange]
-    rw [Finset.prod_insert (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)),
-      Finset.prod_singleton]
-    rw [hnth_P1_0, hnth_P1_1]
-
-example : 11 ^ 3 - 1 = 2 * 5 * 7 * 19 := by decide
-
-example : 1 + (2 * 5) * (7 * 13) ≤ 11 ^ 3 := by decide
+    rw [herase, Finset.prod_insert (by decide : (0 : ℕ) ∉ ({2} : Finset ℕ)),
+      Finset.prod_singleton, hnth_P0_0, hnth_P0_2]
+  have hblock1 : (∏ i ∈ Finset.range (K 1), Nat.nth P1 i) = 7 * 13 := by
+    rw [hK1]
+    have hrange : Finset.range 2 = {0, 1} := by decide
+    rw [hrange, Finset.prod_insert (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)),
+      Finset.prod_singleton, hnth_P1_0, hnth_P1_1]
+  rw [ite_eq_left ⟨trivial, hskip⟩, hblock0, hblock1] at hb1
+  have hrpos0 : 0 < Nat.nth P0 (K 0) := by
+    simpa only [eq_self_iff_true] using hrpos
+  exact ⟨K, hK0, hK1, hrpos0, hblock0, hb1⟩
 
 private abbrev p2 : ℕ → ℕ := fun i => if i = 1 then 2 else 3
 
