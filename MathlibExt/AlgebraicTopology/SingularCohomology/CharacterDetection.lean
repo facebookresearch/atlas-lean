@@ -47,8 +47,8 @@ rational numbers modulo integer translation. Characters here are homomorphisms o
 abelian groups into this group, with no continuity requirement.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.F, Exercise 5, p. 320, for the coefficient group $\mathbb Q/\mathbb Z$
-and the quotient map from $\mathbb Q$. -/
+online edition, §3.F, p. 320, where $\mathbb Q/\mathbb Z$ and the quotient map from $\mathbb Q$
+appear in a question posed as an exercise in Exercise 5. -/
 abbrev rationalCircleCoefficients : AddCommGrpCat.{u} :=
   AddCommGrpCat.of (ULift.{u} (AddCircle (1 : ℚ)))
 
