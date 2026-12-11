@@ -14,5 +14,5 @@ State the construction and its witness checks separately, retaining the per-prim
 
 ## Sources
 
-- [Comparator statement: `OAI.RyserOdd.eventualOddFailures_and_infinite`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RyserOddExtensions.lean#L61-L69)
+- [Claimed statement: `OAI.RyserOdd.eventualOddFailures_and_infinite`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RyserOddExtensions.lean#L61-L69)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/162.md)

@@ -14,5 +14,5 @@ Separate the finite-field construction and its threshold choices from the extrem
 
 ## Sources
 
-- [Comparator statement: `OAI.RyserCoveringCounterexample.exists_prime_eventually_counterexampleRank`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RyserCovering.lean#L49-L54)
+- [Claimed statement: `OAI.RyserCoveringCounterexample.exists_prime_eventually_counterexampleRank`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RyserCovering.lean#L49-L54)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/162.md)

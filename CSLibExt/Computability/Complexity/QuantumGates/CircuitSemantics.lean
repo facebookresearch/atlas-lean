@@ -345,6 +345,25 @@ private theorem gm_gateMatrix_apply {N : ℕ} {g : QGate} (s t : Fin (2 ^ N)) :
           (qBit g.1 t.val, qBit g.2.1 t.val)
         else 0 := rfl
 
+/-- For `i < j < N`, if `f` vanishes at every basis index `t` that differs from
+`s` at some qubit `k < N` other than `i` and `j`, then the sum of `f` over all
+basis indices is its sum over the four indices `setBits N s i j b`. -/
+private theorem gm_sum_eq_sum_setBits {N i j : ℕ} (hi : i < N) (hj : j < N)
+    (hij : i < j) (s : Fin (2 ^ N)) (f : Fin (2 ^ N) → ℂ)
+    (hf : ∀ t : Fin (2 ^ N), ¬ (∀ k : Fin N, k.val ≠ i → k.val ≠ j →
+      qBit k.val s.val = qBit k.val t.val) → f t = 0) :
+    ∑ t, f t = ∑ b : Fin 2 × Fin 2, f (setBits N s.val i j b) := by
+  symm
+  refine Finset.sum_of_injOn (setBits N s.val i j)
+    (gm_setBits_injective hi hj hij).injOn
+    (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) ?_ (fun _ _ => rfl)
+  intro t _ ht
+  apply hf t
+  intro hst
+  rw [gm_agree_iff] at hst
+  exact ht ⟨(qBit i t.val, qBit j t.val), Finset.mem_coe.mpr (Finset.mem_univ _),
+    Fin.ext (gm_eq_setBits_of_agree t.isLt hi hj hij hst).symm⟩
+
 /-- Applying a well-formed gate is multiplication by its gate matrix. -/
 theorem applyGate_eq_gateMatrix_mulVec {N : ℕ} {g : QGate}
     (hg : QGateWellFormed N g) (ψ : Fin (2 ^ N) → ℂ) :
@@ -356,50 +375,15 @@ theorem applyGate_eq_gateMatrix_mulVec {N : ℕ} {g : QGate}
         (qBit g.1 s.val, qBit g.2.1 s.val) b *
         ψ (setBits N s.val g.1 g.2.1 b))
       = ∑ t : Fin (2 ^ N), (gateMatrix N g) s t * ψ t
-  trans ∑ t ∈ Finset.univ.filter
-      (fun t => ∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-        qBit k.val s.val = qBit k.val t.val),
-    (gateMatrix N g) s t * ψ t
-  · refine Finset.sum_bij (fun b _ => setBits N s.val g.1 g.2.1 b) ?_ ?_ ?_ ?_
-    · intro b hb
-      show setBits N s.val g.1 g.2.1 b ∈ Finset.univ.filter _
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [gm_agree_iff]
-      intro k hk hki hkj
-      exact (gm_qBit_setBits_other hk hki hkj hij).symm
-    · intro b1 _ b2 _ h12
-      exact gm_setBits_injective hiN hjN hij h12
-    · intro t ht
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
-      rw [gm_agree_iff] at ht
-      refine ⟨(qBit g.1 t.val, qBit g.2.1 t.val), Finset.mem_univ _, ?_⟩
-      show setBits N s.val g.1 g.2.1 (qBit g.1 t.val, qBit g.2.1 t.val) = t
-      have htw := gm_eq_setBits_of_agree t.isLt hiN hjN hij ht
-      exact Fin.ext htw.symm
-    · intro b hb
-      obtain ⟨b1, b2⟩ := b
-      show (matrixOfEntries g.2.2) (qBit g.1 s.val, qBit g.2.1 s.val) (b1, b2) *
-          ψ (setBits N s.val g.1 g.2.1 (b1, b2))
-        = (gateMatrix N g) s (setBits N s.val g.1 g.2.1 (b1, b2)) *
-          ψ (setBits N s.val g.1 g.2.1 (b1, b2))
-      rw [gm_gateMatrix_apply]
-      have hag : ∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-          qBit k.val s.val
-            = qBit k.val (setBits N s.val g.1 g.2.1 (b1, b2)).val := by
-        rw [gm_agree_iff]
-        intro k hk hki hkj
-        exact (gm_qBit_setBits_other hk hki hkj hij).symm
-      rw [ite_eq_left hag]
-      have hA : qBit g.1 (setBits N s.val g.1 g.2.1 (b1, b2)).val = b1 :=
-        gm_qBit_setBits_fst hiN hij
-      have hB : qBit g.2.1 (setBits N s.val g.1 g.2.1 (b1, b2)).val = b2 :=
-        gm_qBit_setBits_snd hjN hij
-      rw [hA, hB]
-  · apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro t _ ht
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
-    show (gateMatrix N g) s t * ψ t = 0
-    rw [gm_gateMatrix_apply, ite_eq_right ht, zero_mul]
+  rw [gm_sum_eq_sum_setBits hiN hjN hij s (fun t => (gateMatrix N g) s t * ψ t)
+    (fun t ht => by rw [gm_gateMatrix_apply, ite_eq_right ht, zero_mul])]
+  apply Finset.sum_congr rfl
+  intro b _
+  have hag : ∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
+      qBit k.val s.val = qBit k.val (setBits N s.val g.1 g.2.1 b).val :=
+    fun k hki hkj => (gm_qBit_setBits_other k.isLt hki hkj hij).symm
+  rw [gm_gateMatrix_apply, ite_eq_left hag, gm_qBit_setBits_fst hiN hij,
+    gm_qBit_setBits_snd hjN hij]
 
 /-- The gate matrix of a well-formed gate is unitary. -/
 theorem gateMatrix_mem_unitaryGroup {N : ℕ} {g : QGate}
@@ -418,143 +402,80 @@ theorem gateMatrix_mem_unitaryGroup {N : ℕ} {g : QGate}
     exact Matrix.conjTranspose_apply _ _ _
   simp only [hstar]
   rw [Matrix.one_apply]
+  rw [gm_sum_eq_sum_setBits hiN hjN hij t
+    (fun s => star ((gateMatrix N g) s t) * (gateMatrix N g) s t')
+    (fun s hs => by
+      have hst : ¬ (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
+          qBit k.val s.val = qBit k.val t.val) :=
+        fun h => hs (fun k hki hkj => (h k hki hkj).symm)
+      rw [gm_gateMatrix_apply s t, ite_eq_right hst, star_zero, zero_mul])]
+  have hag : ∀ (p : Fin 2 × Fin 2) (k : Fin N), k.val ≠ g.1 → k.val ≠ g.2.1 →
+      qBit k.val (setBits N t.val g.1 g.2.1 p).val = qBit k.val t.val :=
+    fun p k hki hkj => gm_qBit_setBits_other k.isLt hki hkj hij
   by_cases hoff : ∀ k : ℕ, k < N → k ≠ g.1 → k ≠ g.2.1 →
     qBit k t.val = qBit k t'.val
-  · have hvanish : ∀ s ∈ (Finset.univ : Finset (Fin (2 ^ N))),
-        s ∉ Finset.univ.filter (fun s =>
-          (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-            qBit k.val s.val = qBit k.val t.val) ∧
-          (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-            qBit k.val s.val = qBit k.val t'.val)) →
-        star ((gateMatrix N g) s t) * (gateMatrix N g) s t' = 0 := by
-      intro s _ hs
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs
-      rw [gm_gateMatrix_apply s t, gm_gateMatrix_apply s t']
-      by_cases h1 : (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-        qBit k.val s.val = qBit k.val t.val)
-      · by_cases h2 : (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-          qBit k.val s.val = qBit k.val t'.val)
-        · exact absurd ⟨h1, h2⟩ hs
-        · rw [ite_eq_left h1, ite_eq_right h2, mul_zero]
-      · rw [ite_eq_right h1, star_zero, zero_mul]
-    rw [(Finset.sum_subset (Finset.filter_subset _ _) hvanish).symm]
-    trans ∑ p : Fin 2 × Fin 2,
-      star ((matrixOfEntries g.2.2) p (qBit g.1 t.val, qBit g.2.1 t.val)) *
-        (matrixOfEntries g.2.2) p (qBit g.1 t'.val, qBit g.2.1 t'.val)
-    · symm
-      refine Finset.sum_bij (fun p _ => setBits N t.val g.1 g.2.1 p) ?_ ?_ ?_ ?_
-      · intro p hp
-        show setBits N t.val g.1 g.2.1 p ∈ Finset.univ.filter _
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        constructor
-        · rw [gm_agree_iff]
-          intro k hk hki hkj
-          exact gm_qBit_setBits_other hk hki hkj hij
-        · rw [gm_agree_iff]
-          intro k hk hki hkj
-          exact (gm_qBit_setBits_other hk hki hkj hij).trans (hoff k hk hki hkj)
-      · intro b1 _ b2 _ h12
-        exact gm_setBits_injective hiN hjN hij h12
-      · intro s hs
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs
-        have h1 := hs.1
-        rw [gm_agree_iff] at h1
-        refine ⟨(qBit g.1 s.val, qBit g.2.1 s.val), Finset.mem_univ _, ?_⟩
-        show setBits N t.val g.1 g.2.1 (qBit g.1 s.val, qBit g.2.1 s.val) = s
-        have hsw := gm_eq_setBits_of_agree s.isLt hiN hjN hij
-          (fun k hk hki hkj => (h1 k hk hki hkj).symm)
-        exact Fin.ext hsw.symm
-      · intro p hp
-        obtain ⟨p1, p2⟩ := p
-        show star ((matrixOfEntries g.2.2) (p1, p2)
-              (qBit g.1 t.val, qBit g.2.1 t.val)) *
-            (matrixOfEntries g.2.2) (p1, p2)
-              (qBit g.1 t'.val, qBit g.2.1 t'.val)
-          = star ((gateMatrix N g)
-              (setBits N t.val g.1 g.2.1 (p1, p2)) t) *
-            (gateMatrix N g) (setBits N t.val g.1 g.2.1 (p1, p2)) t'
-        rw [gm_gateMatrix_apply _ t, gm_gateMatrix_apply _ t']
-        have hag1 : (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-            qBit k.val (setBits N t.val g.1 g.2.1 (p1, p2)).val
-              = qBit k.val t.val) := by
-          rw [gm_agree_iff]
-          intro k hk hki hkj
-          exact gm_qBit_setBits_other hk hki hkj hij
-        have hag2 : (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-            qBit k.val (setBits N t.val g.1 g.2.1 (p1, p2)).val
-              = qBit k.val t'.val) := by
-          rw [gm_agree_iff]
-          intro k hk hki hkj
-          exact (gm_qBit_setBits_other hk hki hkj hij).trans (hoff k hk hki hkj)
-        rw [ite_eq_left hag1, ite_eq_left hag2]
-        have hA : qBit g.1 (setBits N t.val g.1 g.2.1 (p1, p2)).val = p1 :=
-          gm_qBit_setBits_fst hiN hij
-        have hB : qBit g.2.1 (setBits N t.val g.1 g.2.1 (p1, p2)).val = p2 :=
-          gm_qBit_setBits_snd hjN hij
-        rw [hA, hB]
-    · have hgram : (∑ p : Fin 2 × Fin 2,
-          star ((matrixOfEntries g.2.2) p (qBit g.1 t.val, qBit g.2.1 t.val)) *
-            (matrixOfEntries g.2.2) p (qBit g.1 t'.val, qBit g.2.1 t'.val))
-          = (star (matrixOfEntries g.2.2) * (matrixOfEntries g.2.2))
-            (qBit g.1 t.val, qBit g.2.1 t.val)
-            (qBit g.1 t'.val, qBit g.2.1 t'.val) := by
-        rw [Matrix.mul_apply]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hsp : (star (matrixOfEntries g.2.2))
-            (qBit g.1 t.val, qBit g.2.1 t.val) p
-            = star ((matrixOfEntries g.2.2) p
-              (qBit g.1 t.val, qBit g.2.1 t.val)) := by
-          rw [Matrix.star_eq_conjTranspose]
-          exact Matrix.conjTranspose_apply _ _ _
-        rw [hsp]
-      rw [hgram, hU, Matrix.one_apply]
-      by_cases htt : t = t'
-      · rw [ite_eq_left htt]
-        have hat : (qBit g.1 t.val, qBit g.2.1 t.val)
-            = (qBit g.1 t'.val, qBit g.2.1 t'.val) := by rw [htt]
-        rw [ite_eq_left hat]
-      · rw [ite_eq_right htt]
-        have hat : (qBit g.1 t.val, qBit g.2.1 t.val)
-            ≠ (qBit g.1 t'.val, qBit g.2.1 t'.val) := by
-          intro hcon
-          apply htt
-          apply Fin.ext
-          apply gm_eq_of_qBit_eq t.isLt t'.isLt
-          intro k hk
-          by_cases hki : k = g.1
-          · rw [hki]
+  · have hG : ∀ (p : Fin 2 × Fin 2) (u : Fin (2 ^ N)),
+        (∀ k : ℕ, k < N → k ≠ g.1 → k ≠ g.2.1 → qBit k t.val = qBit k u.val) →
+        (gateMatrix N g) (setBits N t.val g.1 g.2.1 p) u
+          = (matrixOfEntries g.2.2) p (qBit g.1 u.val, qBit g.2.1 u.val) := by
+      intro p u htu
+      rw [gm_gateMatrix_apply, ite_eq_left (fun k hki hkj =>
+          (hag p k hki hkj).trans (htu k k.isLt hki hkj)),
+        gm_qBit_setBits_fst hiN hij, gm_qBit_setBits_snd hjN hij]
+    simp only [hG _ t (fun _ _ _ _ => rfl), hG _ t' hoff]
+    have hgram : (∑ p : Fin 2 × Fin 2,
+        star ((matrixOfEntries g.2.2) p (qBit g.1 t.val, qBit g.2.1 t.val)) *
+          (matrixOfEntries g.2.2) p (qBit g.1 t'.val, qBit g.2.1 t'.val))
+        = (star (matrixOfEntries g.2.2) * (matrixOfEntries g.2.2))
+          (qBit g.1 t.val, qBit g.2.1 t.val)
+          (qBit g.1 t'.val, qBit g.2.1 t'.val) := by
+      rw [Matrix.mul_apply]
+      apply Finset.sum_congr rfl
+      intro p hp
+      have hsp : (star (matrixOfEntries g.2.2))
+          (qBit g.1 t.val, qBit g.2.1 t.val) p
+          = star ((matrixOfEntries g.2.2) p
+            (qBit g.1 t.val, qBit g.2.1 t.val)) := by
+        rw [Matrix.star_eq_conjTranspose]
+        exact Matrix.conjTranspose_apply _ _ _
+      rw [hsp]
+    rw [hgram, hU, Matrix.one_apply]
+    by_cases htt : t = t'
+    · rw [ite_eq_left htt]
+      have hat : (qBit g.1 t.val, qBit g.2.1 t.val)
+          = (qBit g.1 t'.val, qBit g.2.1 t'.val) := by rw [htt]
+      rw [ite_eq_left hat]
+    · rw [ite_eq_right htt]
+      have hat : (qBit g.1 t.val, qBit g.2.1 t.val)
+          ≠ (qBit g.1 t'.val, qBit g.2.1 t'.val) := by
+        intro hcon
+        apply htt
+        apply Fin.ext
+        apply gm_eq_of_qBit_eq t.isLt t'.isLt
+        intro k hk
+        by_cases hki : k = g.1
+        · rw [hki]
+          simp only [Prod.mk.injEq] at hcon
+          exact congrArg Fin.val hcon.1
+        · by_cases hkj : k = g.2.1
+          · rw [hkj]
             simp only [Prod.mk.injEq] at hcon
-            exact congrArg Fin.val hcon.1
-          · by_cases hkj : k = g.2.1
-            · rw [hkj]
-              simp only [Prod.mk.injEq] at hcon
-              exact congrArg Fin.val hcon.2
-            · exact congrArg Fin.val (hoff k hk hki hkj)
-        rw [ite_eq_right hat]
+            exact congrArg Fin.val hcon.2
+          · exact congrArg Fin.val (hoff k hk hki hkj)
+      rw [ite_eq_right hat]
   · push Not at hoff
     obtain ⟨k, hkN, hki, hkj, hkk⟩ := hoff
-    have hsum0 : ∑ s : Fin (2 ^ N),
-        star ((gateMatrix N g) s t) * (gateMatrix N g) s t' = 0 := by
-      apply Finset.sum_eq_zero
-      intro s hs
-      show star ((gateMatrix N g) s t) * (gateMatrix N g) s t' = 0
-      rw [gm_gateMatrix_apply s t, gm_gateMatrix_apply s t']
-      by_cases h1 : (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-        qBit k.val s.val = qBit k.val t.val)
-      · by_cases h2 : (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
-          qBit k.val s.val = qBit k.val t'.val)
-        · exfalso
-          apply hkk
-          exact (h1 ⟨k, hkN⟩ hki hkj).symm.trans (h2 ⟨k, hkN⟩ hki hkj)
-        · rw [ite_eq_left h1, ite_eq_right h2, mul_zero]
-      · rw [ite_eq_right h1, star_zero, zero_mul]
-    rw [hsum0]
     have htt : t ≠ t' := by
       intro hcon
       apply hkk
       rw [hcon]
     rw [ite_eq_right htt]
+    apply Finset.sum_eq_zero
+    intro p _
+    have hnot : ¬ (∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 →
+        qBit k.val (setBits N t.val g.1 g.2.1 p).val = qBit k.val t'.val) :=
+      fun h => hkk ((hag p ⟨k, hkN⟩ hki hkj).symm.trans (h ⟨k, hkN⟩ hki hkj))
+    rw [gm_gateMatrix_apply _ t', ite_eq_right hnot, mul_zero]
 
 private theorem sqNorm_mulVec_unitary {N : ℕ}
     {U : Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ}
@@ -712,43 +633,33 @@ theorem sqNorm_tensorProd {a b : ℕ} (φ : Fin (2 ^ a) → ℂ)
   rw [Fintype.sum_prod_type]
   rw [Finset.sum_mul_sum]
 
-/-- A computational-basis state is a unit vector. -/
-theorem sqNorm_basisState (x : List Bool) : sqNorm (basisState x) = 1 := by
-  have hq : qNumOf x < 2 ^ x.length := qNumOf_lt_pow x
-  unfold sqNorm basisState
-  have hterm : ∀ s : Fin (2 ^ x.length),
-      (starRingEnd ℂ (if s.val = qNumOf x then (1 : ℂ) else 0) *
-        (if s.val = qNumOf x then (1 : ℂ) else 0)).re =
-      if s = ⟨qNumOf x, hq⟩ then (1 : ℝ) else 0 := by
+/-- For `m < 2 ^ n`, the vector on `Fin (2 ^ n)` with entry `1` at index `m` and
+`0` at every other index is a unit vector. -/
+private theorem sqNorm_indicator {n m : ℕ} (hm : m < 2 ^ n) :
+    sqNorm (fun s : Fin (2 ^ n) => if s.val = m then (1 : ℂ) else 0) = 1 := by
+  unfold sqNorm
+  have hterm : ∀ s : Fin (2 ^ n),
+      (starRingEnd ℂ (if s.val = m then (1 : ℂ) else 0) *
+        (if s.val = m then (1 : ℂ) else 0)).re =
+      if s = ⟨m, hm⟩ then (1 : ℝ) else 0 := by
     intro s
-    by_cases h : s.val = qNumOf x
-    · have hs : s = ⟨qNumOf x, hq⟩ := Fin.ext h
+    by_cases h : s.val = m
+    · have hs : s = ⟨m, hm⟩ := Fin.ext h
       simp only [ite_eq_left h, ite_eq_left hs]
       rw [conj_mul_self_re_eq_normSq, Complex.normSq_one]
-    · have hs : s ≠ ⟨qNumOf x, hq⟩ := fun contra => h (congrArg Fin.val contra)
+    · have hs : s ≠ ⟨m, hm⟩ := fun contra => h (congrArg Fin.val contra)
       simp only [ite_eq_right h, ite_eq_right hs]
       rw [conj_mul_self_re_eq_normSq, Complex.normSq_zero]
   simp only [hterm]
   exact Fintype.sum_ite_eq' _ _
 
+/-- A computational-basis state is a unit vector. -/
+theorem sqNorm_basisState (x : List Bool) : sqNorm (basisState x) = 1 :=
+  sqNorm_indicator (qNumOf_lt_pow x)
+
 /-- The all-zero state is a unit vector. -/
-theorem sqNorm_zeroState (a : ℕ) : sqNorm (zeroState a) = 1 := by
-  have h0 : 0 < 2 ^ a := by positivity
-  unfold sqNorm zeroState
-  have hterm : ∀ s : Fin (2 ^ a),
-      (starRingEnd ℂ (if s.val = 0 then (1 : ℂ) else 0) *
-        (if s.val = 0 then (1 : ℂ) else 0)).re =
-      if s = ⟨0, h0⟩ then (1 : ℝ) else 0 := by
-    intro s
-    by_cases h : s.val = 0
-    · have hs : s = ⟨0, h0⟩ := Fin.ext h
-      simp only [ite_eq_left h, ite_eq_left hs]
-      rw [conj_mul_self_re_eq_normSq, Complex.normSq_one]
-    · have hs : s ≠ ⟨0, h0⟩ := fun contra => h (congrArg Fin.val contra)
-      simp only [ite_eq_right h, ite_eq_right hs]
-      rw [conj_mul_self_re_eq_normSq, Complex.normSq_zero]
-  simp only [hterm]
-  exact Fintype.sum_ite_eq' _ _
+theorem sqNorm_zeroState (a : ℕ) : sqNorm (zeroState a) = 1 :=
+  sqNorm_indicator (Nat.two_pow_pos a)
 
 /-- The BQP initial state is a unit vector. -/
 theorem sqNorm_bqpInitState (x : List Bool) (a : ℕ) :
