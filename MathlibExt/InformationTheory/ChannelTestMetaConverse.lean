@@ -22,7 +22,9 @@ acceptance exactly $1/M$. Thus the least reference acceptance among tests attain
 the channel success is at most $1/M$. Encoder rows need not have disjoint supports.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §22.3, (22.12) and preceding construction, pp. 428–429.
+of August 16, 2024, §22.3, pp. 428–429. The code-induced test gives (22.12) for channels,
+with success probability $1/M$ under an independent output law. The finite-sum identity and
+the resulting infimum bound for arbitrary real arrays $W$ are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem channel_test_meta_converse {X Y : Type*} [Fintype X] [Fintype Y] {M : ℕ}
     (hm : 0 < M) (E : Fin M → X → ℝ) (D : Y → Fin M → ℝ)
