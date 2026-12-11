@@ -2,8 +2,17 @@
 
 Finite automata with registers storing data values from an infinite domain, compared for equality, and the decidability of determinizing them.
 
+For each fixed $k\ge 0$, the membership problem for a one-register nondeterministic input and a deterministic automaton with $k$ registers is decidable, but not primitive recursive. With the same fixed bound on the deterministic automaton, membership is undecidable for two-register inputs and for one-register inputs with guessing ([Clemente, Lasota and Piórkowski, Theorems 1.2 and 1.6](https://arxiv.org/pdf/2104.03690v4#page=4)).
+
 - [Register automata on data words](register-automata-on-data-words.md)
-- [Deterministic membership of one-register automata is undecidable](deterministic-membership-for-one-register-automata.md)
+- [Reachability from zero with four lossy counters](four-counter-reachability-from-zero.md)
+- [Finiteness from zero is undecidable for four lossy counters](four-counter-finiteness-is-undecidable.md)
+- [Reversal-encodings of four-counter runs](reversal-encodings-of-lossy-counter-runs.md)
+- [One register recognizes the complement of the run encodings](one-register-recognition-of-bad-run-encodings.md)
+- [Bounded counter sums give deterministic recognition of run encodings](bounded-counter-sums-and-deterministic-run-encodings.md)
+- [Infinite reachability precludes deterministic recognition of run encodings](infinite-reachability-precludes-deterministic-run-recognition.md)
+- [Finiteness of the counter machine characterizes determinisability](lossy-counter-finiteness-and-dra-membership.md)
+- [Unrestricted DRA membership is undecidable for one-register inputs](unrestricted-dra-membership-for-one-register-inputs.md)
 - [Alternating register automata on data trees become undecidable with upward moves or two registers](alternating-register-automata-on-data-trees.md)
 - [Visibly pushdown register automata](visibly-pushdown-register-automata.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](bisimilarity-of-visibly-pushdown-register.md)
