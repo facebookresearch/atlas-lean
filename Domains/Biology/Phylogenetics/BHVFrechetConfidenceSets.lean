@@ -344,12 +344,12 @@ private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
     have hv : coords false U = 0 := by
       ext i; exact le_antisymm (le_of_not_gt fun h' => hp ⟨i, Or.inr h'⟩) (U.property.1 _)
     calc dist (fold u T) (fold u U) = |‖coords true T‖ - ‖coords true U‖| := by
-           simp only [fold, ht, hv, zero_sub, dist_neg_neg, dist_eq_norm, ← sub_smul,
-             norm_smul, Real.norm_eq_abs, hu, mul_one]
+           simp only [fold, ht, hv, zero_sub]
+           rw [dist_neg_neg, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs, hu, mul_one]
          _ ≤ dist (coords true T) (coords true U) := abs_norm_sub_norm_le_dist _ _
          _ ≤ _ := proj_le true T U
 
-private lemma chain_lower {E : Type*} [PseudoMetricSpace E] (k : ℕ) (p : Fin (k+1) → E) :
+private lemma chain_lower {E : Type*} [PseudoMetricSpace E] (k : ℕ) (p : Fin (k + 1) → E) :
     dist (p 0) (p (Fin.last k)) ≤ ∑ i : Fin k, dist (p i.castSucc) (p i.succ) := by
   induction k with
   | zero => simp
@@ -390,7 +390,7 @@ private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : B
   · simpa [fold_chart, segment_chart] using dist_le_seg (same_chart false x y a b)
   · have h := csInf_le (lowerBound_paths _ _) (via_star (onOrthant false x y) (onOrthant true a b))
     change bhvDist _ _ ≤ _ at h
-    rw [fold_chart, if_pos rfl, dist_radial hx _ (norm_nonneg _)]
+    simp only [fold_chart, ↓reduceIte, dist_radial hx _ (norm_nonneg _)]
     convert h using 1
     rw [show segmentLength (onOrthant false x y) starTree = ‖plane x y‖ by
       rw [star_eq false, segment_chart, NNReal.coe_zero, norm_plane_zero, dist_zero_right], star_eq true,
