@@ -10,7 +10,7 @@ Shifting the clock changes when the curve visits a point, but not its velocity t
 
 - [Rescaling time multiplies the vector field](rescaling-time.md) — includes a clock stopped at time zero.
 - [A nonzero time rescaling is reversible](reversible-rescaling.md) — the integral-curve conditions are equivalent when the scale factor is nonzero.
-- [Shifting the time origin preserves the vector field](shifting-time.md) — a translation changes only the set of times.
+- [Shifting the time origin preserves the vector field](shifting-time.md)
 
 ## Background
 

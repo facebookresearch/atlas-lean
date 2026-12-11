@@ -20,8 +20,8 @@ Imagine an arrow at each point. The equation prescribes the velocity of the curv
 
 ## In Mathlib
 
-- [Uniqueness near a time when two integral curves meet at an interior point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IntegralCurve/ExistUnique.lean#L133 "isMIntegralCurveAt_eventuallyEq_of_contMDiffAt")
-- [Uniqueness on an open interval when the first curve stays in the interior](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IntegralCurve/ExistUnique.lean#L190 "isMIntegralCurveOn_Ioo_eqOn_of_contMDiff")
+- [Local uniqueness of integral curves](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IntegralCurve/ExistUnique.lean#L133 "isMIntegralCurveAt_eventuallyEq_of_contMDiffAt")
+- [Uniqueness of integral curves on an open interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IntegralCurve/ExistUnique.lean#L190 "isMIntegralCurveOn_Ioo_eqOn_of_contMDiff")
 
 ## Sources
 
