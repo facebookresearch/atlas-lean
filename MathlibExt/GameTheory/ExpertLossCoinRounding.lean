@@ -39,14 +39,18 @@ variable {T n : ℕ}
 strictly earlier than $t$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.1, p. 323. -/
+authors' version of December 13, 2016, §18.5.1, p. 323.
+The book uses the losses observed in preceding rounds; their finite coordinate index is
+defined here. -/
 abbrev Past (n : ℕ) (t : Fin T) := {k : Fin T × Fin n // k.1 < t}
 
 /-- **Causal expert policy.** For $T$ rounds, $n$ experts and loss alphabet $L$, a decision in
 round $t$ maps the observed loss history to a mixed strategy over the experts.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.1, p. 323. -/
+authors' version of December 13, 2016, §18.5.1, p. 323.
+The book gives the policy domains for binary and unit-interval losses. The arbitrary-alphabet
+version is defined here. -/
 abbrev Policy (T n : ℕ) (L : Type) := (t : Fin T) → (Past n t → L) → StdSimplex ℝ (Fin n)
 
 /-- **Averaged policy.** Given past losses in $[0,1]$, each expert's weight is its expected
@@ -70,7 +74,9 @@ noncomputable def averagePolicy (D : Policy T n Bool) : Policy T n I := fun t p 
 average of that round's losses; $c$ reads a loss symbol as a real number.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.1, Theorem 18.5.1, pp. 323–324. -/
+authors' version of December 13, 2016, §18.5.1, Theorem 18.5.1, pp. 323–324.
+For binary or unit-interval losses the book sums weighted one-step losses. The arbitrary
+loss-symbol conversion is defined here. -/
 noncomputable def decisionLoss {L : Type} (c : L → ℝ) (D : Policy T n L)
     (z : Fin T × Fin n → L) : ℝ :=
   ∑ t, ∑ i, (D t (fun k => z k.val)).weights i * c (z (t, i))
@@ -88,7 +94,9 @@ noncomputable def bestLoss (z : Fin T × Fin n → ℝ) : ℝ := ⨅ i, ∑ t, z
 regret is the decider's cumulative mixed loss minus the best single expert's cumulative loss.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.1, Theorem 18.5.1, pp. 323–324. -/
+authors' version of December 13, 2016, §18.5.1, Theorem 18.5.1, pp. 323–324.
+The book compares decision loss to the best fixed expert in its two numerical alphabets.
+Real-valued scoring of an arbitrary alphabet is defined here. -/
 noncomputable def regret {L : Type} (c : L → ℝ) (D : Policy T n L) (z : Fin T × Fin n → L) : ℝ :=
   decisionLoss c D z - bestLoss (fun k => c (z k))
 
