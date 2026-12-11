@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`ComparatorChallenges/I_MulticolorTriangleRamsey.lean`, lines 8–16 (OpenAI, `openai/ten-proofs` at
+`ComparatorChallenges/I_MulticolorTriangleRamsey.lean` (OpenAI, `openai/ten-proofs` at
 `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
