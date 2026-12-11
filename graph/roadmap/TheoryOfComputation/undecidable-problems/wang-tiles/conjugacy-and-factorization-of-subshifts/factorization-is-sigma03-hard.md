@@ -15,11 +15,14 @@ Fix $d\ge 2$. Given finite forbidden-pattern presentations of two subshifts of f
 - [Completeness of the cofiniteness index set](../../../degrees-and-hierarchies/arithmetical-hierarchy/cofiniteness-index-set-is-sigma03-complete.md)
 - [A factor map moves the distinguished grid by at most its radius](factor-preimages-of-the-distinguished-grid.md)
 - [Subshifts of finite type with T-structure](sfts-with-t-structure.md)
+- [Lifting planar factorization instances to higher dimensions](lifting-planar-factorization-instances.md)
 
 ## Proof idea
 
-From a Turing machine $M$, the reduction constructs SFTs $X_M$ and $Y_M$ such that $X_M$ factors onto $Y_M$ exactly when $M$ runs forever on only finitely many inputs. The construction decorates the blue computation cells in $X_M$ but the horizontal corner tile in $Y_M$. The bound on the displacement of the grid constrains what the factor map can see at that corner.
+For $d=2$, the reduction constructs planar SFTs $X_M$ and $Y_M$ from a Turing machine $M$. The source $X_M$ decorates the blue computation cells; the target $Y_M$ decorates its horizontal corner tile with $0$ or $1$. If $M$ fails to halt on only finitely many inputs, a sufficiently large window at the corner reads the decoration whenever a computation is present. The all-white source grid gives corner label $0$. The all-white target grid with corner label $1$ has a different preimage: the all-red grid in $X_M$. This works even when $M$ halts on every input and no computation occurs on a distinguished grid. If $M$ fails to halt on infinitely many inputs, the bound on grid displacement rules out a factor map.
+
+The sparse-grid argument is planar. For $d>2$, the transfer of these factorization instances is a separate proof obligation.
 
 ## Sources
 
-- Emmanuel Jeandel and Pascal Vanier, [Hardness of Conjugacy, Embedding and Factorization of multidimensional Subshifts of Finite Type](https://doi.org/10.4230/LIPIcs.STACS.2013.490), *STACS 2013*, LIPIcs 20, §3.2, Theorem 15, pp. 497–499.
+- Emmanuel Jeandel and Pascal Vanier, [Hardness of Conjugacy, Embedding and Factorization of multidimensional Subshifts of Finite Type](https://doi.org/10.4230/LIPIcs.STACS.2013.490), *STACS 2013*, LIPIcs 20, abstract and Theorem 2, pp. 490–491 (scope in dimension $d>1$); §3.2, Theorem 15 and the planar construction, pp. 497–499 (in particular the all-red preimage on p. 499).

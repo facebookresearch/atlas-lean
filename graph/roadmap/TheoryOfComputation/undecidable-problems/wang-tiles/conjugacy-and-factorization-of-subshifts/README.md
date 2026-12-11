@@ -27,6 +27,7 @@ For subshifts of finite type on $\mathbb Z^d$ with $d\ge 2$, deciding conjugacy 
 - [Subshifts of finite type with T-structure](sfts-with-t-structure.md)
 - [A factor map moves the distinguished grid by at most its radius](factor-preimages-of-the-distinguished-grid.md)
 - [Factorization of two input SFTs is in Σ⁰₃](factorization-is-in-sigma03.md)
+- [Lifting planar factorization instances to higher dimensions](lifting-planar-factorization-instances.md)
 - [Factorization of two input SFTs is Σ⁰₃-hard](factorization-is-sigma03-hard.md)
 - [Factorization of two input SFTs is Σ⁰₃-complete](factorization-is-sigma03-complete.md)
 
