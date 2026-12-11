@@ -303,6 +303,11 @@ private theorem unary_cluster {s : N.Switching} {u v : V} (h : (N.switchedDigrap
     · exact hu w hw ▸ hwx
   · exact fun hx => Relation.ReflTransGen.head h hx
 
+private theorem switched_ne {s : N.Switching} {a b : V} (h : (N.switchedDigraph s).Adj a b) :
+    a ≠ b := by
+  rintro rfl
+  exact N.isAcyclic a (.single (N.switched_le s h))
+
 /-- **Switching across a triangle does not change the displayed tree.** Let `s` and `t` be
 switchings of a finite rooted binary network agreeing at every reticulation except possibly `r`.
 Let `p` and `q` be distinct vertices. Suppose `s` retains `p → q` and `p → r`, and `t` retains
@@ -310,10 +315,11 @@ Let `p` and `q` be distinct vertices. Suppose `s` retains `p → q` and `p → r
 
 Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, triangle removal before Observation 5.2. -/
 theorem displayedClusters_eq_of_triangle {s t : N.Switching} (r : N.Reticulation) {p q : V}
-    (hpq : p ≠ q) (hoff : ∀ j, j ≠ r → s j = t j) (hp : (N.switchedDigraph s).Adj p q)
+    (hoff : ∀ j, j ≠ r → s j = t j) (hp : (N.switchedDigraph s).Adj p q)
     (hs : (N.switchedDigraph s).Adj p r.1) (ht : (N.switchedDigraph t).Adj q r.1) :
     N.displayedClusters s = N.displayedClusters t := by
-  have hqr : q ≠ r.1 := fun e => N.isAcyclic q (e ▸ .single (N.switched_le t ht))
+  have hpq := N.switched_ne hp
+  have hqr := N.switched_ne ht
   have hoff' := N.switch_agreeOff r hoff
   have hp' := (hoff' p q hqr).mp hp
   have srcNe (v : V) (h : (N.switchedDigraph t).Adj q v) (x : X) : q ≠ N.leaf x := by
@@ -327,11 +333,8 @@ theorem displayedClusters_eq_of_triangle {s t : N.Switching} (r : N.Reticulation
       rw [N.unique_entering huv hs]
       exact (Relation.ReflTransGen.single hp').tail ht
     · exact .single ((hoff' u v hv).mp huv)
-  have agree {a : V} (ha : a ≠ q) : N.switchedCluster s a = N.switchedCluster t a := by
-    ext x
-    refine ⟨inc, fun hx => ?_⟩
-    change N.Reach s a (N.leaf x)
-    induction (show N.Reach t a (N.leaf x) from hx) with
+  have back {a b : V} (ha : a ≠ q) (h : N.Reach t a b) : N.Reach s a b := by
+    induction h with
     | refl => exact .refl
     | @tail u v _ huv ih =>
       by_cases hv : v = r.1
@@ -342,6 +345,8 @@ theorem displayedClusters_eq_of_triangle {s t : N.Switching} (r : N.Reticulation
         · exact (ha he.symm).elim
         · exact (N.unique_entering hw hp ▸ haw).tail hs
       · exact ih.tail ((hoff' u v hv).mpr huv)
+  have agree {a : V} (ha : a ≠ q) : N.switchedCluster s a = N.switchedCluster t a :=
+    Set.ext fun _ => ⟨inc, back ha⟩
   have tpq : N.switchedCluster t p = N.switchedCluster t q := by
     apply N.unary_cluster hp'
     intro w hw
@@ -365,8 +370,7 @@ theorem displayedClusters_eq_of_triangle {s t : N.Switching} (r : N.Reticulation
           intro z hz
           exact (N.child_cases (N.switched_le s hw) (N.switched_le t ht) (N.switched_le s hz)
             hwr).resolve_right (fun e => hno (e ▸ hz))
-        have hwq : w ≠ q := fun e => N.isAcyclic q (e ▸ .single (N.switched_le s hw))
-        exact ⟨w, (hqw.trans (agree hwq)).symm⟩
+        exact ⟨w, (hqw.trans (agree (Ne.symm (N.switched_ne hw)))).symm⟩
     · exact ⟨u, (agree hu).symm⟩
   · rintro ⟨hne, u, rfl⟩
     refine ⟨hne, ?_⟩
