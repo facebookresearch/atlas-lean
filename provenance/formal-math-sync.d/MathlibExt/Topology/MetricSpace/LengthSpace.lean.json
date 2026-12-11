@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/MetricSpace/LengthSpace.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17dd2319a9668812382e8014c0b123d4e191575d64784fb559af150f122e9731", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki re-check of the length-space results)", "upstream_sha256": "33b100574c8d8f55428478742bfe2de074017c58c7ebf86acf1a33f2384fa079"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/ScottishBook144.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a45714a80a71885475ae41b2faac11c3564cbc3c350ed96958718e68a0e40fbb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: moved from WantedExt/Analysis/ScottishBook144Wanted.lean when the refutation was proved, preserving the declaration names, statements and docstrings. Also: the docstring of `mazurUlam144_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict.", "upstream_sha256": "5f1cce56712826663f3263464bd43e7826c4750ccb7706117f9abc022bec6cfe"}
-  ]
-}

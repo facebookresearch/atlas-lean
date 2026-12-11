@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/OffDiagonalRamseyLowerBoundErdosProblem986Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2038b17ffbdb8b567a6e2e2731801a08acacc41451ea63b8f7cd3a82cafc22a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d0f1454b97ceae2a58581434a8524e4ca84d5324b8735a09bd7b1c4739b187b6"}
-  ]
-}

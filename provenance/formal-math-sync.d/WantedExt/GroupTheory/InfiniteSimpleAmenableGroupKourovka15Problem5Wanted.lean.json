@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InfiniteSimpleAmenableGroupKourovka15Problem5Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a41b98534ac184b8506b8339e12de6a2a80329cb6cfde81c48dd8c223369e13", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "233e71959e51b25823b64f6469afd45f4b6d971df4e8d800585f6352588d73d9"}
-  ]
-}

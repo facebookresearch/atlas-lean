@@ -89,4 +89,37 @@ theorem selfNegation_no_stableModel (p : ℕ) :
   · rw [h1]
     simpa using close_facts []
 
+/-- **Two stable models for mutual default negation.** The program `p ← not q`, `q ← not p`,
+encoded with `p = 0` and `q = 1` as `[(0, [], [1]), (1, [], [0])]`, has exactly the stable models
+`{p}` and `{q}`. Each singleton's reduct consists only of its own positive fact and has that
+singleton as its least model. The empty candidate's reduct consists of both facts and has least
+model `{p, q}`; the full candidate's reduct has no rules and has the empty least model.
+
+Source: M. Gelfond and V. Lifschitz, *The Stable Model Semantics for Logic Programming*,
+ICLP/SLP 1988, §3 (the two singleton models); the four reducts follow from the definition in
+§2. -/
+theorem stableModels_mutual_negation_zero_one :
+    (∀ M : Finset ℕ, IsStableModel [(0, [], [1]), (1, [], [0])] M ↔ M = {0} ∨ M = {1}) ∧
+    reduct [(0, [], [1]), (1, [], [0])] {0} = [[(0, true)]] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] {0}) ∅ = {0} ∧
+    reduct [(0, [], [1]), (1, [], [0])] {1} = [[(1, true)]] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] {1}) ∅ = {1} ∧
+    reduct [(0, [], [1]), (1, [], [0])] ∅ = [[(0, true)], [(1, true)]] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] ∅) ∅ = {0, 1} ∧
+    reduct [(0, [], [1]), (1, [], [0])] {0, 1} = [] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] {0, 1}) ∅ = ∅ := by
+  have h0 : reduct [(0, [], [1]), (1, [], [0])] {0} = [[(0, true)]] := by decide
+  have h1 : reduct [(0, [], [1]), (1, [], [0])] {1} = [[(1, true)]] := by decide
+  have he : reduct [(0, [], [1]), (1, [], [0])] ∅ = [[(0, true)], [(1, true)]] := by decide
+  have hf : reduct [(0, [], [1]), (1, [], [0])] {0, 1} = [] := by decide
+  refine ⟨mutual_negation 0 1 (by decide), h0, ?_, h1, ?_, he, ?_, hf, ?_⟩
+  · rw [h0]
+    exact (close_facts [0]).trans (by decide)
+  · rw [h1]
+    exact (close_facts [1]).trans (by decide)
+  · rw [he]
+    exact (close_facts [0, 1]).trans (by decide)
+  · rw [hf]
+    exact (close_facts []).trans (by decide)
+
 end MetaMathlibExt.Complexity.NPComplete.StableModelExistence

@@ -320,6 +320,11 @@ private theorem brunTitchmarsh_fiber_le (X k ell R l : ℕ) (hk : 0 < k)
       rw [hsel, hkprod]
       ring
 
+/-- The part of the radical of `n` built from primes not dividing `k` divides `n`. -/
+private theorem brunTitchmarshRadAway_dvd (k n : ℕ) : brunTitchmarshRadAway k n ∣ n :=
+  dvd_trans (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
+    (Nat.prod_primeFactors_dvd n)
+
 private theorem brunTitchmarsh_harmonic_le_mul_levelSum
     (X k ell R : ℕ) (hk : 0 < k) :
     (harmonic R : ℝ) ≤ (k : ℝ) / Nat.totient k *
@@ -332,11 +337,7 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
     intro n hn
     have hn' := Finset.mem_Icc.mp hn
     have hnpos : 0 < n := lt_of_lt_of_le zero_lt_one hn'.1
-    have hfilter : n.primeFactors.filter (fun p ↦ ¬p ∣ k) ⊆ n.primeFactors :=
-      Finset.filter_subset _ _
-    have hradDvd : brunTitchmarshRadAway k n ∣ n := by
-      apply dvd_trans (Finset.prod_dvd_prod_of_subset _ _ _ hfilter)
-      exact Nat.prod_primeFactors_dvd n
+    have hradDvd := brunTitchmarshRadAway_dvd k n
     have hradLe : brunTitchmarshRadAway k n ≤ R :=
       (Nat.le_of_dvd hnpos hradDvd).trans hn'.2
     have hsub : n.primeFactors.filter (fun p ↦ ¬p ∣ k) ⊆
@@ -371,12 +372,7 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
       simp only [F, Finset.mem_filter] at hnF
       have hnB := Finset.mem_Icc.mp hnF.1
       have hn0 : n ≠ 0 := (lt_of_lt_of_le zero_lt_one hnB.1).ne'
-      have hln : l ∣ n := by
-        rw [← hnF.2]
-        unfold brunTitchmarshRadAway
-        exact dvd_trans
-          (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
-          (Nat.prod_primeFactors_dvd n)
+      have hln : l ∣ n := hnF.2 ▸ brunTitchmarshRadAway_dvd k n
       have hpf : l.primeFactors =
           n.primeFactors.filter (fun p ↦ ¬p ∣ k) := by
         have hprod := Nat.primeFactors_prod
@@ -406,18 +402,8 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
       have hinj : Set.InjOn (fun n ↦ n / l) (F : Set ℕ) := by
         intro n1 hn1 n2 hn2 heq
         simp only [F, Finset.mem_coe, Finset.mem_filter] at hn1 hn2
-        have hln1 : l ∣ n1 := by
-          rw [← hn1.2]
-          unfold brunTitchmarshRadAway
-          exact dvd_trans
-            (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
-            (Nat.prod_primeFactors_dvd n1)
-        have hln2 : l ∣ n2 := by
-          rw [← hn2.2]
-          unfold brunTitchmarshRadAway
-          exact dvd_trans
-            (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
-            (Nat.prod_primeFactors_dvd n2)
+        have hln1 : l ∣ n1 := hn1.2 ▸ brunTitchmarshRadAway_dvd k n1
+        have hln2 : l ∣ n2 := hn2.2 ▸ brunTitchmarshRadAway_dvd k n2
         change n1 / l = n2 / l at heq
         rw [← Nat.mul_div_cancel' hln1, ← Nat.mul_div_cancel' hln2]
         exact congrArg (fun q ↦ l * q) heq
@@ -429,12 +415,7 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
       apply Finset.sum_congr rfl
       intro n hn
       simp only [F, Finset.mem_filter] at hn
-      have hln : l ∣ n := by
-        rw [← hn.2]
-        unfold brunTitchmarshRadAway
-        exact dvd_trans
-          (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
-          (Nat.prod_primeFactors_dvd n)
+      have hln : l ∣ n := hn.2 ▸ brunTitchmarshRadAway_dvd k n
       rw [Nat.mul_div_cancel' hln]
     rw [show B.filter (fun n ↦ brunTitchmarshRadAway k n = l) = F from rfl, hsumEq]
     exact brunTitchmarsh_fiber_le X k ell R l hk hl.1.1 T hmemT

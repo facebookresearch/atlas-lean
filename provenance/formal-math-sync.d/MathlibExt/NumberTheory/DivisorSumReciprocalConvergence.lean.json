@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/DivisorSumReciprocalConvergence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e71ed6c96299a63eb5a1d06116704f1954ed2664789f8886006080c5d9780cf2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: moved from WantedExt/NumberTheory/DivisorSumReciprocalConvergenceWanted.lean when the reciprocal summability theorem was proved, preserving the names and statements. Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
-  ]
-}
