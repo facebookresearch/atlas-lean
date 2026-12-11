@@ -22,14 +22,13 @@ By linearity it suffices to check three cases for $D$: (1) $D = F_\sigma$ is an 
 
 - [Arakelov intersection pairing on an arithmetic surface](arakelov-intersection-pairing.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
-- [Principal Arakelov divisors have degree zero](../../../arakelov-geometry/arakelov-divisors/principal-subgroup-le-degree-zero.md)
 
 ## Proof depends on
 
 - [Arakelov intersection pairing on an arithmetic surface](arakelov-intersection-pairing.md)
-- [Principal Arakelov divisors have degree zero](../../../arakelov-geometry/arakelov-divisors/principal-subgroup-le-degree-zero.md)
+- [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
 
 ## Sources
 
 - Suren Ju. Arakelov, *Intersection theory of divisors on an arithmetic surface*, Math. USSR Izvestiya 8 (1974), no. 6, 1167–1180, Proposition 3.1, <https://doi.org/10.1070/IM1974v008n06ABEH002141>.
-- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter IV, §2, Theorem 2.1, <https://doi.org/10.1007/978-1-4612-1031-3>.
+- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter III, §2, <https://doi.org/10.1007/978-1-4612-1031-3>.
