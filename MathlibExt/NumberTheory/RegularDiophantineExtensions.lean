@@ -92,7 +92,9 @@ $bc+1=t^2$ in the integers. The integer solutions of $(X+c-a-b)^2=4(ab+1)(cX+1)$
 precisely $X=a+b+c+2abc\pm2rst$.
 
 Source: M. Cipu, A. Dujella and Y. Fujita, [*Extensions of a Diophantine triple by adjoining
-smaller elements*](https://web.math.pmf.unizg.hr/~duje/pdf/CDF_MJM.pdf), §1, (1.1), pp. 1–2. -/
+smaller elements*](https://web.math.pmf.unizg.hr/~duje/pdf/CDF_MJM.pdf), §1, (1.1), pp. 1–2. The
+source treats positive triples with positive $r,s,t$; the root formula for arbitrary integers is
+derived here. -/
 public theorem diophantine_regularity_roots {a b c r s t : ℤ} (hr : r ^ 2 = a * b + 1)
     (hs : s ^ 2 = a * c + 1) (ht : t ^ 2 = b * c + 1) (X : ℤ) :
     (X + c - a - b) ^ 2 = 4 * (a * b + 1) * (c * X + 1) ↔
@@ -115,7 +117,8 @@ otherwise $e$ is positive and distinct from $a,b,c$.
 
 Source: M. Cipu, A. Dujella and Y. Fujita, [*Extensions of a Diophantine triple by adjoining
 smaller elements*](https://web.math.pmf.unizg.hr/~duje/pdf/CDF_MJM.pdf), §1, p. 2,
-paragraph describing the other root of (1.1). -/
+paragraph describing the other root of (1.1). The inequality $c\ge a+b+2r$ and the distinctness
+of $e$ from $a,b,c$ are derived here. -/
 public theorem diophantine_lower_regular_descent {a b c r s t : ℤ} (ha : 0 < a) (hab : a < b)
     (hbc : b < c) (hr₀ : 0 < r) (hs₀ : 0 < s) (ht₀ : 0 < t) (hr : r ^ 2 = a * b + 1)
     (hs : s ^ 2 = a * c + 1)
