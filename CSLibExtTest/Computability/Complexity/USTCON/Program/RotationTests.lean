@@ -50,9 +50,20 @@ def testBase (j : Fin 2) : Tm 2 :=
   Tm.eval (hTable testH) [] ![k.val * 2 + i.val] =
     (testH.rot (k, i)).1.val * 2 + (testH.rot (k, i)).2.val
 
--- The numeric recursion agrees with `reingoldFamily` up to level `2`.
+-- The label numbers of the numeric recursion stay below `4` at levels `0`, `1` and `2`.
 #guard ∀ t ∈ [0, 1, 2], ∀ V < 3 * 16 ^ t, ∀ L < 4,
   (rotN 2 (baseFun testBase []) (tabFun (hTable testH) []) t V L).2 < 4
+
+-- The numeric recursion agrees with `reingoldFamily` at levels `0`, `1` and `2`.
+#guard ∀ v : ReingoldVertex (Fin 3) (Fin (2 ^ 4)) 0, ∀ l : Fin 2 × Fin 2,
+  rotN 2 (baseFun testBase []) (tabFun (hTable testH) []) 0 (vtxNum 0 v) (labNum 2 l) =
+    (vtxNum 0 ((reingoldFamily testG testH (labelEquiv 2) 0).rot (v, l)).1,
+      labNum 2 ((reingoldFamily testG testH (labelEquiv 2) 0).rot (v, l)).2)
+
+#guard ∀ v : ReingoldVertex (Fin 3) (Fin (2 ^ 4)) 1, ∀ l : Fin 2 × Fin 2,
+  rotN 2 (baseFun testBase []) (tabFun (hTable testH) []) 1 (vtxNum 1 v) (labNum 2 l) =
+    (vtxNum 1 ((reingoldFamily testG testH (labelEquiv 2) 1).rot (v, l)).1,
+      labNum 2 ((reingoldFamily testG testH (labelEquiv 2) 1).rot (v, l)).2)
 
 #guard ∀ v : ReingoldVertex (Fin 3) (Fin (2 ^ 4)) 2, ∀ l : Fin 2 × Fin 2,
   rotN 2 (baseFun testBase []) (tabFun (hTable testH) []) 2 (vtxNum 2 v) (labNum 2 l) =
