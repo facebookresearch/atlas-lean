@@ -8,7 +8,7 @@ $$
 f(x)\sim\frac{a^\mu\Gamma(1+\mu)\sin(\pi\mu/2)}{\pi|x|^{1+\mu}}\qquad(|x|\to\infty).
 $$
 
-Let $D$ denote the [stationary first gap](stationary-first-gap-via-ladder-heights.md).
+Here $\Gamma$ denotes Euler's gamma function. Let $D$ denote the [stationary first gap](stationary-first-gap-via-ladder-heights.md). Expectations of the nonnegative variables in the conclusions below are lower Lebesgue integrals, with finite values identified with real numbers.
 
 If $1<\mu<2$, then
 
@@ -22,20 +22,24 @@ The first statement concerns convergence of expectations as well as convergence 
 
 ## Expansion
 
-State the finite first-moment convergence theorem for random-walk gaps in the exact order-statistic conventions. The transition at $\mu=1$ uses the large-gap power tail, not convergence in distribution alone.
+State the finite first-moment convergence theorem for random-walk gaps in the exact order-statistic conventions. The divergent-mean branch uses the large-gap survival tail and the layer-cake formula at power one, not convergence in distribution alone.
 
 ## Depends on
 
 - [Order statistics and gaps of a one-dimensional random walk](order-statistics-and-gaps-of-random-walks.md)
 - [Characteristic function of a finite measure](../../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
+- [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 
 ## Sources
 
 - J. Pitman and W. Tang, *Extreme order statistics of random walks*, Ann. Inst. H. Poincaré Probab. Statist. 59 (2023), 97–116, [arXiv:2007.13991v2](https://arxiv.org/abs/2007.13991v2), Proposition 1.2(i) and Corollary 1.5(ii), Eq. (1.14) for $k=1$ and mean-zero increments, pp. 3–4 of the authors' version. Their common law of the bottom and top gaps is the one in Corollary 1.4.
 - S. N. Majumdar, P. Mounaix, and G. Schehr, *On the gap and time interval between the first two maxima of long random walks*, J. Stat. Mech. (2014), no. 9, [arXiv:1405.1222v2](https://arxiv.org/abs/1405.1222v2), §I, Eqs. (1)–(2), p. 4 of the authors' version, for the model, §III.B, Eq. (46), p. 16, for the matching density tail, and the text after Eq. (50), p. 17, for the stationary mean transition, including $\mu=1$.
 - C. Godrèche and J.-M. Luck, *New insights into the distribution of the topmost gap in random walks and Lévy flights*, J. Stat. Mech. (2025), 073207, [arXiv:2502.18391v2](https://arxiv.org/abs/2502.18391v2), §3, discussion after Eq. (39), p. 8, for the finite stationary first moment when $\theta>1$.
+- F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, version 1.2.8, [§5.2(i), Eq. (5.2.1)](https://dlmf.nist.gov/5.2.E1), for Euler's gamma function on positive arguments.
