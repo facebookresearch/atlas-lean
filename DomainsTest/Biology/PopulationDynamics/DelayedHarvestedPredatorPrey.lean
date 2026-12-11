@@ -29,4 +29,5 @@ example : ∀ ω > (0 : ℝ), ∀ τ ≥ (0 : ℝ),
   have h := criticalDelays 6 3 2 2 1 1 1 1 1 (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num [field, Prod.ext_iff])
     (by norm_num [coefficients]) (by norm_num [coefficients])
-  convert h.2.2 using 1 <;> norm_num [coefficients]
+  convert h.2.2 using 1
+  norm_num [coefficients]
