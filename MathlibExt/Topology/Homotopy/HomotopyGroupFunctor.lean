@@ -91,7 +91,7 @@ end PointedTopCat
 
 namespace HomotopyGroup
 
-/-- Postcomposition on one-dimensional cubes agrees with postcomposition on ordinary loops. -/
+-- On representatives, the cubical-to-loop comparison commutes with postcomposition.
 theorem pi1MulEquivFundamentalGroup_mapOfEq {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (f : C(X, Y)) {x : X} {y : Y} (h : f x = y) (a : π_ 1 X x) :
     pi1MulEquivFundamentalGroup (mapOfEq f h a) =
