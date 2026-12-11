@@ -28,6 +28,8 @@ $$
 
 (with $\mathrm{im}\,\delta^{-1} = \{0\}$), equipped with the quotient $\ell^\infty$-seminorm.
 
+For a coefficient $G$-module $V$, Burger and Monod (2002) define $H^n_{\mathrm{cb}}(G; V)$ by the weak-$*$ measurable bounded cochains $L^\infty_{\mathrm{w}^*}(G^{n+1}, V)^G$ instead. When $V$ is separable, the inclusions $C_{\mathrm{b}}(G^{n+1}, V) \subseteq L^\infty(G^{n+1}, V)$ induce isometric isomorphisms between the two.
+
 ## Depends on
 
 - [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
@@ -40,5 +42,6 @@ None.
 ## Sources
 
 - Nicolas Monod, *Continuous Bounded Cohomology of Locally Compact Groups*, Lecture Notes in Mathematics, vol. 1758, Springer (2001), [DOI 10.1007/b80626](https://doi.org/10.1007/b80626).
-- Roberto Frigerio, *Bounded Cohomology of Discrete Groups*, Mathematical Surveys and Monographs, vol. 227, American Mathematical Society (2017), [DOI 10.1090/surv/227](https://doi.org/10.1090/surv/227); [arXiv:1610.08339v2](https://arxiv.org/abs/1610.08339v2), Chapter 4, Section 4.7.
-- Marc Burger and Nicolas Monod, *Continuous bounded cohomology and applications to rigidity theory*, Geom. Funct. Anal. 12 (2002), 219–280, [DOI 10.1007/s00039-002-8245-9](https://doi.org/10.1007/s00039-002-8245-9).
+- Roberto Frigerio, *Bounded Cohomology of Discrete Groups*, Mathematical Surveys and Monographs, vol. 227, American Mathematical Society (2017), [DOI 10.1090/surv/227](https://doi.org/10.1090/surv/227); [arXiv:1610.08339v2](https://arxiv.org/abs/1610.08339v2), Chapter 1, Definition 1.2 (discrete case), and Chapter 4, Section 4.7.
+- Marc Burger and Nicolas Monod, *Bounded cohomology of lattices in higher rank Lie groups*, J. Eur. Math. Soc. 1 (1999), 199–235, [DOI 10.1007/s100970050007](https://doi.org/10.1007/s100970050007); [author PDF](https://people.math.ethz.ch/~burger/pub/1999_Bounded_cohomology_of_lattices.pdf), Section 2, Proposition 2.4, p. 207 (separable coefficients).
+- Marc Burger and Nicolas Monod, *Continuous bounded cohomology and applications to rigidity theory*, Geom. Funct. Anal. 12 (2002), 219–280, [DOI 10.1007/s00039-002-8245-9](https://doi.org/10.1007/s00039-002-8245-9); [author PDF](https://www.epfl.ch/labs/egg/wp-content/uploads/2020/06/gafa.pdf), Introduction, pp. 219–220 (definition), and Section 1.7, p. 243 (separable coefficients).
