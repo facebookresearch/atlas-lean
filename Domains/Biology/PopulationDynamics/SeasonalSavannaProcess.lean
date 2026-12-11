@@ -11,6 +11,11 @@ public import Domains.Biology.PopulationDynamics.SeasonalSavannaErgodicity
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.Process.LocalProperty
+public import Mathlib.Topology.Order.Cadlag
+public import Mathlib.Topology.Semicontinuity.Defs
 
 /-!
 # The seasonal savanna jump process
@@ -259,5 +264,48 @@ def Model.persistent (m : Model) : Prop :=
       ag * m.grassRate k.val.2 * (1-w) ≤ -eg) ∧
     Integrable (fun θ : Loss => (1 - θ.1.val) ^ (-aw) + (1 - θ.2.val) ^ (-ag) -
       Real.log (1 - (1 - θ.1.val) * w)) ν
+
+/-- The recurrence hypotheses for a seasonal trajectory with jump kernel `Q` and transition
+kernels `K t`, in a metric Borel realization `e` of its state space. The first condition is the
+T-process property: for some probability law of observation times, the mixture of `K t` dominates
+a kernel of positive mass at every state, lower semicontinuous on every Borel event.
+
+Under each actual jump-sequence law, the realized path is càdlàg and satisfies the strong Markov
+identity at finite stopping times for its natural filtration. Condition (V) requires measurable
+`V ≥ 0`, `W`, `f ≥ 1`, a compact `C` and `c,d > 0`. High sublevel sets of `V` have compact closure
+and `W ≤ -c*f + d*1_C`. Here `W` is the extended-generator drift of **this** `V`: along each
+initial law its time integral exists on bounded intervals almost surely and the compensated `V`
+is a local martingale. The Borel isomorphism keeps the measurable states and laws fixed but lets
+the clock carry its periodic topology at season switches.
+
+Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, arXiv:2211.05859v1,
+§5, definition of the extended generator, (5.3), condition (V) and (5.4), Theorem 5.1. -/
+def HasRecurrenceCriterion {m : Model} {b : Bool} (F : SeasonFlow m b)
+    (Q : Kernel (State m b) (ℝ≥0 × State m b)) [IsMarkovKernel Q]
+    (K : ℝ≥0 → Kernel (State m b) (State m b)) {Y : Type*} [MetricSpace Y]
+    [MeasurableSpace Y] [BorelSpace Y] (e : State m b ≃ᵐ Y) : Prop :=
+  let Ω := ℕ → ℝ≥0 × State m b
+  let P := jumpSequenceLaw Q
+  let φ := trajectory F
+  let X := fun (t : ℝ≥0) (ω : Ω) => e (φ ω t)
+  (∃ a : ProbabilityMeasure ℝ≥0, ∃ T : Kernel (State m b) (State m b),
+    (∀ x, 0 < T x univ) ∧
+    ∀ B, MeasurableSet B → LowerSemicontinuous (fun y : Y => T (e.symm y) B) ∧
+      ∀ x, T x B ≤ ∫⁻ t, K t x B ∂(a : Measure ℝ≥0)) ∧
+  (∀ x, ∀ᵐ ω ∂P x, IsCadlag (fun t => X t ω)) ∧
+  ∃ hX : ∀ t, StronglyMeasurable (X t),
+    let ℱ := Filtration.natural X hX
+    (∀ x (σ : Ω → ℝ≥0) (hσ : IsStoppingTime ℱ (fun ω => (σ ω : WithTop ℝ≥0)))
+      (A : Set Ω), MeasurableSet[hσ.measurableSpace] A →
+      ∀ t B, MeasurableSet B → P x (A ∩ {ω | φ ω (σ ω + t) ∈ B}) =
+        ∫⁻ ω in A, K t (φ ω (σ ω)) B ∂P x) ∧
+    ∃ V W f : State m b → ℝ, ∃ C : Set (State m b), ∃ c > (0 : ℝ), ∃ d > (0 : ℝ),
+      Measurable V ∧ Measurable W ∧ Measurable f ∧ (∀ x, 0 ≤ V x) ∧ (∀ x, 1 ≤ f x) ∧
+      (∀ᶠ r : ℝ in atTop, IsCompact (closure (e '' {x | V x ≤ r}))) ∧ IsCompact (e '' C) ∧
+      (∀ x, W x ≤ -c * f x + C.indicator (fun _ => d) x) ∧
+      (∀ x, ∀ᵐ ω ∂P x, ∀ t : ℝ≥0,
+        IntervalIntegrable (fun s : ℝ => W (φ ω s.toNNReal)) volume 0 (t : ℝ)) ∧
+      ∀ x, Locally (fun M => Martingale M ℱ (P x)) ℱ
+        (fun t ω => V (φ ω t) - V x - ∫ s in 0..(t : ℝ), W (φ ω s.toNNReal)) (P x)
 
 end SeasonalSavanna

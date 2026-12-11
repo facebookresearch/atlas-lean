@@ -83,3 +83,14 @@ example : ¬ constantLossModel.persistent := by
   rw [hμ, MeasureTheory.integral_dirac] at hb
   simpa only [constantLossModel, v, halfLoss, grassDrift, one_mul, mul_one, one_div,
     Real.rpow_neg (show (0 : ℝ) ≤ 1 - (2 : ℝ)⁻¹ by norm_num) ag] using hb
+
+-- A zero transition family cannot be substituted for the process transitions in (5.3):
+-- it cannot dominate a component of positive mass at even one starting point.
+example {m : Model} {b : Bool} (F : SeasonFlow m b)
+    (Q : ProbabilityTheory.Kernel (State m b) (ℝ≥0 × State m b))
+    [ProbabilityTheory.IsMarkovKernel Q] (x : State m b) {Y : Type*} [MetricSpace Y]
+    [MeasurableSpace Y] [BorelSpace Y] (e : State m b ≃ᵐ Y) :
+    ¬ HasRecurrenceCriterion F Q (fun _ => 0) e := by
+  rintro ⟨⟨a, T, hpos, hdom⟩, _⟩
+  have hle := (hdom univ MeasurableSet.univ).2 x
+  simpa using (lt_of_lt_of_le (hpos x) hle)
