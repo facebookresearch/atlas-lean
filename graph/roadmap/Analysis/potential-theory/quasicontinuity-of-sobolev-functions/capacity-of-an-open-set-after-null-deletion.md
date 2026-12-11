@@ -14,7 +14,7 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): the admissible functions are real first-order Sobolev functions on all of Euclidean space.
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): nullity of the removed set refers to ordinary Euclidean Lebesgue measure.
-- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the neighborhood condition on a test holds up to a Lebesgue-null set.
+- [Topological space](../../../Topology/topological-spaces/topological-space.md): $G$ and the admissible neighborhoods are open in the usual topology on $\mathbb R^n$.
 
 ## Proof depends on
 

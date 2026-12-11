@@ -13,12 +13,16 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 ## Proof depends on
 
 - [Meyers–Serrin theorem (H = W)](../../function-spaces/sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): choose smooth Sobolev functions converging to the given class in the Sobolev norm.
-- [First Borel–Cantelli lemma for outer measures](../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md): first take a subsequence converging to $u$ Lebesgue-almost everywhere: from the $L^p$ convergence choose errors whose $p$th powers have integral at most $2^{-k(p+1)}$, so the sets where the error exceeds $2^{-k}$ have summable measures.
 - [Quasiuniformly convergent Sobolev subsequence](quasiuniformly-convergent-sobolev-subsequence.md): extract a further subsequence converging pointwise outside a capacity-zero set and uniformly outside open sets of arbitrarily small capacity. Define the limit arbitrarily on the exceptional set.
 - [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md): on each complement the restricted approximants are real and continuous, so the uniform limit there is continuous.
 - [Monotonicity of the integral almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): for any admissible $w$ and its open neighborhood $O\supseteq A$, $\mathbf1_O\le|w|^p$ almost everywhere.
 - [Integral of a constant on a set](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the integral of $\mathbf1_O$ is $|O|$, which bounds the outer measure of $A$ from above. Taking the infimum of the admissible energies gives $|A|^*\le\operatorname{cap}_p(A)$, so the two pointwise limits agree almost everywhere.
 
+## Expansion
+
+Attach the almost-everywhere subsequence extraction from $L^p$ norm convergence used in Corollary 4.25, p. 107, before applying Theorem 4.22 to that subsequence.
+
 ## Sources
 
 - Juha Kinnunen, [*Sobolev Spaces*, §4.3, “Quasicontinuity”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=110), Department of Mathematics, Aalto University, 2026, Corollary 4.25 and proof, printed p. 107; measure domination is Lemma 4.9, p. 98. The capacity convention is [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95).
+- Pinned Mathlib gives [convergence in measure from convergence in the $L^p$ seminorm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean#L449-L451) for $p\ne0$, and [an almost-everywhere convergent subsequence from convergence in measure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean#L268-L271). These justify the Lebesgue-a.e. extraction, not the Sobolev-capacity conclusion.
