@@ -101,7 +101,7 @@ example : (diagonalLaw.flashlight {true}).law.real (mixedOrthant {true} (fun _ =
       (mixedOrthant {true} (fun _ => half)) = 1 / 4 := by
   constructor
   · rw [flashlight_mixedOrthant]
-    simpa only [countPMF_cdf] using joint_zero
+    simpa only [countPMF_cdf, show twoCounts.value 0 = half from rfl] using joint_zero
   · rw [measureReal_def, mixedOrthant, Measure.pi_pi, Fintype.prod_bool]
-    simp [unitInterval.volume_Ici, unitInterval.volume_Iic, unitInterval.coe_symm_eq,
-      ENNReal.toReal_ofReal, half] <;> norm_num
+    simp [unitInterval.volume_Ici, unitInterval.volume_Iic, unitInterval.coe_symm_eq, half] <;>
+      norm_num

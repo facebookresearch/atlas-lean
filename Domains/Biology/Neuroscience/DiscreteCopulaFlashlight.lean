@@ -135,7 +135,8 @@ private theorem measurable_rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasur
   unfold rank
   apply Measurable.subtype_mk
   have h : Measurable (fun q : (ι → ℝ) × I => (q.1 i, (q.2 : ℝ))) :=
-    ((measurable_pi_apply i).comp measurable_fst).prodMk (measurable_subtype_coe.comp measurable_snd)
+    ((measurable_pi_apply i).comp measurable_fst).prodMk
+      (measurable_subtype_coe.comp measurable_snd)
   exact (MathlibExt.Probability.measurable_distribTransform (μ.map (fun z => z i))).comp h
 
 private theorem uniform_rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (i : ι) :
@@ -184,6 +185,39 @@ theorem sklar_exists [Finite ι] (μ : Measure (ι → ℝ)) [IsProbabilityMeasu
            exact (measureReal_mono (Iic_subset_Iio.2 hlt)).trans
              (le_add_of_nonneg_right (mul_nonneg q.2.2.1 measureReal_nonneg))
        _ = C.cdf v := (map_measureReal_apply hm (measurable_lower v)).symm
+
+/-- **Sklar converse.** Given any finite-dimensional copula `C` and any collection of real
+probability margins `mᵢ`, there is a joint probability law with exactly those margins whose
+joint CDF is `C(F₁(x₁), …, Fd(xd))` at every threshold. The construction uses generalized
+inverses and does not require the margins to be continuous or strictly increasing.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1, converse and the
+inversion method immediately following it, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem sklar_converse [Finite ι] (C : CopulaLaw ι) (m : ι → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (m i)] : ∃ μ : ProbabilityMeasure (ι → ℝ),
+    (∀ i, (μ : Measure (ι → ℝ)).map (fun z => z i) = m i) ∧ C.Represents μ := by
+  let Q (z : ι → I) (i : ι) := ProbabilityTheory.cdfQuantile (m i) (z i)
+  have hm : Measurable Q := Measurable.of_eval fun i =>
+    (ProbabilityTheory.measurable_cdfQuantile (m i)).comp
+      (measurable_subtype_coe.comp (measurable_pi_apply i))
+  have hmap (i : ι) : (C.law.map Q).map (fun z => z i) = m i := by
+    rw [Measure.map_map (measurable_pi_apply i) hm]
+    change C.law.map (ProbabilityTheory.cdfQuantile (m i) ∘ (Subtype.val ∘ Function.eval i)) = _
+    rw [← Measure.map_map (ProbabilityTheory.measurable_cdfQuantile (m i))
+      (measurable_subtype_coe.comp (measurable_pi_apply i)),
+      ← Measure.map_map measurable_subtype_coe (measurable_pi_apply i), (C.uniform i).map_eq,
+      unitInterval.measurePreserving_coe.map_eq, ProbabilityTheory.map_cdfQuantile_restrict_Icc]
+  refine ⟨⟨C.law.map Q, inferInstance⟩, hmap, fun x => ?_⟩
+  change (C.law.map Q).real (Iic x) = _
+  rw [map_measureReal_apply hm measurableSet_Iic, cdf]
+  apply measureReal_congr
+  filter_upwards [avoid_faces C (fun _ => 0), avoid_faces C (fun _ => 1)] with z h₀ h₁
+  apply forall_congr' fun i => ?_
+  have hI : (z i : ℝ) ∈ Ioo (0 : ℝ) 1 :=
+    ⟨unitInterval.pos_iff_ne_zero.2 (h₀ i), lt_of_le_of_ne unitInterval.le_one' (h₁ i)⟩
+  change ProbabilityTheory.cdfQuantile (m i) (z i) ≤ x i ↔
+    (z i : ℝ) ≤ ((C.law.map Q).map (fun z => z i)).real (Iic (x i))
+  rw [ProbabilityTheory.cdfQuantile_le_iff _ hI, hmap, ProbabilityTheory.cdf_eq_real]
 
 /-- Two copulas representing the same real joint probability law agree on the Cartesian
 product of the marginal CDF ranges. No continuity or strict monotonicity of a margin is needed.
