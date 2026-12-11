@@ -2,6 +2,7 @@
 
 ## Density and connectedness of the complement of the zero set
 
+- [Regular points and dimension of complex analytic sets](regular-points-and-dimension/README.md)
 - [The complement of the zero set is dense](subset-closure-set-of-ne-zero.md)
 - [The complement of the zero set is connected](is-path-connected-set-of-ne-zero.md)
 - [Is Connected set Of ne zero](is-connected-set-of-ne-zero.md)
