@@ -10,6 +10,10 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
+import Domains.Biology.Dynamics.Logistic
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Analysis.ODE.BandBarrier
@@ -147,8 +151,10 @@ Sources: Oladepo and Peace (2025), Systems (1), (9) and (13). -/
 def biomassRates (p : Parameters) (x y z : ℝ) : ℝ × ℝ :=
   (x * p.producerFactor x y z, y * p.fitness x y z)
 
-private theorem den_pos (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) : 0 < p.saturationDenominator x z :=
-  add_pos_of_pos_of_nonneg one_pos (mul_nonneg (mul_nonneg (mul_nonneg p.μ_pos.le hz) p.τ_pos.le) hx)
+private theorem den_pos (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) :
+      0 < p.saturationDenominator x z :=
+  add_pos_of_pos_of_nonneg one_pos
+    (mul_nonneg (mul_nonneg (mul_nonneg p.μ_pos.le hz) p.τ_pos.le) hx)
 
 /-- For nonnegative producer biomass `x` and `y < P/θ`, at any effort `z`, the producer
 rate is `b x min(1-x/K, 1-x/((P-θy)/q)) - f(x)y`, where `f` is ingestion at effort `z`.
@@ -179,10 +185,12 @@ def gradient (p : Parameters) (x y z : ℝ) : ℝ :=
 
 Sources: Oladepo and Peace (2025), Eqs. (3) and (13); differentiated here from (9b). -/
 theorem hasDerivAt_fitness (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) (y : ℝ) :
-    HasDerivAt (p.fitness x y) (p.e * (p.μ * p.food x y / (p.saturationDenominator x z) ^ 2) - 1) z := by
+    HasDerivAt (p.fitness x y)
+      (p.e * (p.μ * p.food x y / (p.saturationDenominator x z) ^ 2) - 1) z := by
   have hn := (((hasDerivAt_id z).const_mul p.μ).mul_const (p.food x y))
   have hd := ((((hasDerivAt_id z).const_mul p.μ).mul_const p.τ).mul_const x).const_add 1
-  have h := ((((hn.div hd (p.den_pos hx hz).ne').const_mul p.e).sub (hasDerivAt_id z)).sub_const p.d)
+  have h := ((((hn.div hd (p.den_pos hx hz).ne').const_mul p.e).sub (hasDerivAt_id z))
+      .sub_const p.d)
   convert h using 1 <;> first | rfl | (dsimp [saturationDenominator]; ring)
 
 /-- At variance `v`, effort bounds `l,u`, biomasses `x,y`, and effort `z`, the adaptive rate is
@@ -213,7 +221,8 @@ Sources: derived here from Oladepo and Peace (2025), System (9) and Theorem 2. -
 theorem producerFree_equilibrium_iff (p : Parameters) {y z : ℝ} (hy : y ≤ p.P / p.θ)
     (hz : 0 < z) : p.biomassRates 0 y z = 0 ↔ y = 0 := by
   have hy' := (le_div_iff₀ p.θ_pos).mp hy
-  have ha : 0 ≤ (p.P - p.θ * y) / p.θ := div_nonneg (by linarith only [hy', mul_comm y p.θ]) p.θ_pos.le
+  have ha : 0 ≤ (p.P - p.θ * y) / p.θ :=
+      div_nonneg (by linarith only [hy', mul_comm y p.θ]) p.θ_pos.le
   have hcost : -z - p.d ≠ 0 := ne_of_lt (by linarith only [hz, p.d_pos])
   simp [biomassRates, fitness, food, min_eq_left ha, hcost, Prod.ext_iff]
 
@@ -262,7 +271,8 @@ private theorem effort_bounds {p : Parameters} {x y z : ℝ → ℝ} {v l u T : 
     (hx : ∀ s ∈ Icc 0 T, 0 ≤ x s) (hz : ∀ s ∈ Icc 0 T, 0 ≤ z s)
     (dz : ∀ s ∈ Icc 0 T, HasDerivAt z (p.effortRate v l u (x s) (y s) (z s)) s)
     (h0 : z 0 ∈ Icc l u) : z T ∈ Icc l u := by
-  have cn : ∀ s ∈ Icc 0 T, p.saturationDenominator (x s) (z s) ≠ 0 := fun s hs => (p.den_pos (hx s hs) (hz s hs)).ne'
+  have cn : ∀ s ∈ Icc 0 T, p.saturationDenominator (x s) (z s) ≠ 0 :=
+      fun s hs => (p.den_pos (hx s hs) (hz s hs)).ne'
   have cg : ContinuousOn (fun s => p.gradient (x s) (y s) (z s)) (Icc 0 T) := by
     have cd : ContinuousOn (fun s => p.saturationDenominator (x s) (z s)) (Icc 0 T) := by
       unfold saturationDenominator
@@ -272,13 +282,15 @@ private theorem effort_bounds {p : Parameters} {x y z : ℝ → ℝ} {v l u T : 
       (fun s hs => pow_ne_zero _ (cn s hs)))).sub continuousOn_const
   constructor
   · apply sub_nonneg.mp
-    apply linear_nonneg (a := fun s => z s - l) (g := fun s => v * (u - z s) * p.gradient (x s) (y s) (z s)) hT
+    apply linear_nonneg (a := fun s => z s - l)
+      (g := fun s => v * (u - z s) * p.gradient (x s) (y s) (z s)) hT
     · fun_prop
     · intro s hs
       exact ((dz s hs).sub_const l).congr_deriv (by unfold effortRate; ring)
     · exact sub_nonneg.mpr h0.1
   · apply sub_nonneg.mp
-    apply linear_nonneg (a := fun s => u - z s) (g := fun s => -(v * (z s - l) * p.gradient (x s) (y s) (z s))) hT
+    apply linear_nonneg (a := fun s => u - z s)
+      (g := fun s => -(v * (z s - l) * p.gradient (x s) (y s) (z s))) hT
     · fun_prop
     · intro s hs
       exact ((dz s hs).const_sub u).congr_deriv (by unfold effortRate; ring)
@@ -332,7 +344,7 @@ theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ
       refine yt.2.lt_of_ne fun he => ?_
       have hb := MathlibExt.Analysis.ODE.BandBarrier.deriv_nonneg_of_first_hit ht.1
         (dy t tr) (fun s hs => (before s hs).2.1.2) he
-      have hph : p.P - p.θ * y t = 0 := by rw [he]; field_simp [p.θ_pos.ne']
+      have hph : p.P - p.θ * y t = 0 := by rw [he]; field_simp [p.θ_pos.ne']; ring
       have hypos := div_pos p.P_pos p.θ_pos
       have hneg : p.fitness (x t) (y t) (z t) < 0 := by
         simp [fitness, food, hph, min_eq_right xt.1]
@@ -345,7 +357,8 @@ theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ
           unfold saturationDenominator
           fun_prop
         have cf : ContinuousOn (fun s => p.food (x s) (y s)) (Icc 0 t) := by unfold food; fun_prop
-        exact ((continuousOn_const.mul (((continuousOn_const.mul zs).mul cf).div cd hden)).sub zs).sub
+        have hf := continuousOn_const.mul (((continuousOn_const.mul zs).mul cf).div cd hden)
+        exact (hf.sub zs).sub
           continuousOn_const
       have yzero := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc cf
         (fun s hs => (dy s (sub hs)).congr_deriv (mul_comm _ _))
@@ -402,6 +415,89 @@ theorem fixed_invariant (p : Parameters) {x y : ℝ → ℝ} {z T : ℝ} (hz : 0
   have h := p.adaptive_invariant (z := fun _ => z) (v := 0) (l := z) (u := z) hT hz x0 y0
     ⟨le_rfl, le_rfl⟩ dx dy (fun t _ => by simpa [effortRate] using hasDerivAt_const t z)
   exact ⟨h.1, h.2.1⟩
+
+open MathlibExt.Biology.Dynamics.Logistic MathlibExt.Analysis.ODE
+
+private theorem logistic_escape (p : Parameters) {r : ℝ} (hr : 0 < r) :
+    ∃ a : ℝ → ℝ, 0 < a 0 ∧ a 0 < r ∧
+      (∀ t, 0 ≤ t → HasDerivAt a (p.b * a t * (1 - a t / p.capacity 0)) t) ∧
+      ∃ t, 0 ≤ t ∧ p.capacity 0 / 2 < a t := by
+  let a₀ := min (r / 2) (p.capacity 0 / 2)
+  have hk := p.capacity_zero_pos
+  have ha : 0 < a₀ := lt_min (half_pos hr) (half_pos hk)
+  have hinit := logistic_zero (r := p.b) a₀ hk.ne'
+  refine ⟨logistic p.b (p.capacity 0) a₀, hinit ▸ ha, hinit ▸ ?_, ?_, ?_⟩
+  · exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hr)
+  · intro t ht
+    exact hasDerivAt_logistic hk.ne'
+      (logistic_denom_pos hk ha (Or.inl (mul_nonneg p.b_pos.le ht))).ne'
+  · have h := (tendsto_logistic_atTop p.b_pos ha (K := p.capacity 0)).eventually
+      (lt_mem_nhds (half_lt_self hk))
+    exact (h.and (eventually_ge_atTop (0 : ℝ))).exists.imp fun t ht => ⟨ht.2, ht.1⟩
+
+/-- Total extinction is Lyapunov unstable at each fixed effort `z`: grazer-free solutions with
+arbitrarily small positive initial producer biomass eventually exceed half its carrying capacity.
+The instability holds even without a sign restriction on `z` because the grazer is absent.
+
+Sources: Oladepo and Peace (2025), Theorem 2; proved here along the invariant grazer-free axis. -/
+theorem extinction_unstable (p : Parameters) (z : ℝ) :
+    ¬ IsLyapunovStable (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z) 0 := by
+  apply not_isLyapunovStable_of_escape (half_pos p.capacity_zero_pos)
+  intro r hr
+  obtain ⟨a, ha, har, da, t, ht, hesc⟩ := p.logistic_escape hr
+  refine ⟨fun s => (a s, 0), ?_, ?_, t, ht, ?_⟩
+  · intro s hs
+    exact ((da s hs).prodMk (hasDerivAt_const s (0 : ℝ))).congr_deriv (by
+      simp [biomassRates, producerFactor, mul_comm p.b])
+  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ha] using har
+  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ((half_pos p.capacity_zero_pos).trans hesc)]
+      using hesc.le
+
+/-- Write the adaptive vector field at `(x,y,z)` as the two biomass rates followed by
+`v(u-z)(z-l)∂G/∂z`, where `G` is grazer fitness and `v,l,u` are the variance and bounds.
+
+Sources: Oladepo and Peace (2025), Systems (4) and (13). -/
+def adaptiveRates (p : Parameters) (v l u : ℝ) (w : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  ((p.biomassRates w.1 w.2.1 w.2.2).1, (p.biomassRates w.1 w.2.1 w.2.2).2,
+    p.effortRate v l u w.1 w.2.1 w.2.2)
+
+/-- Every adaptive total-extinction equilibrium `(0,0,z)` is Lyapunov unstable. Assume nonzero
+variance `v` and zero effort rate there, with effort bounds `l,u`. At extinction these hypotheses
+force `z` to be an endpoint, so the positive producer-only logistic orbit has constant effort.
+
+Sources: Oladepo and Peace (2025), Theorem 5; proved here by an explicit escaping trajectory. -/
+theorem adaptiveExtinction_unstable (p : Parameters) {v l u z : ℝ} (hv : v ≠ 0)
+    (heq : p.effortRate v l u 0 0 z = 0) :
+    ¬ IsLyapunovStable (p.adaptiveRates v l u) (0, 0, z) := by
+  have hm : 0 ≤ p.P / p.θ := (div_pos p.P_pos p.θ_pos).le
+  have hz : u = z ∨ z = l := by
+    simpa [effortRate, gradient, food, min_eq_left hm, hv, mul_eq_zero] using heq
+  apply not_isLyapunovStable_of_escape (half_pos p.capacity_zero_pos)
+  intro r hr
+  obtain ⟨a, ha, har, da, t, ht, hesc⟩ := p.logistic_escape hr
+  refine ⟨fun s => (a s, 0, z), ?_, ?_, t, ht, ?_⟩
+  · intro s hs
+    apply ((da s hs).prodMk ((hasDerivAt_const s (0 : ℝ)).prodMk
+      (hasDerivAt_const s z))).congr_deriv
+    rcases hz with rfl | rfl <;> simp [adaptiveRates, biomassRates, producerFactor, effortRate,
+      mul_comm p.b]
+  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ha] using har
+  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ((half_pos p.capacity_zero_pos).trans hesc)]
+      using hesc.le
+
+/-- At the lower endpoint `l ≥ 0` and nonnegative producer biomass `x`, the effort derivative
+of the adaptive rate is `v (u-l) (∂G/∂z)(x,y,l)`. No derivative of the food-quality minimum
+with respect to the biomasses is needed.
+
+Sources: derived here by differentiating the product in Oladepo and Peace (2025), Eq. (13c). -/
+theorem hasDerivAt_effortRate_lower (p : Parameters) {x l : ℝ} (hx : 0 ≤ x) (hl : 0 ≤ l)
+    (v u y : ℝ) : HasDerivAt (p.effortRate v l u x y) (v * (u - l) * p.gradient x y l) l := by
+  have hne := (p.den_pos hx hl).ne'
+  have hd : DifferentiableAt ℝ (p.gradient x y) l := by
+    unfold gradient saturationDenominator at *
+    fun_prop (disch := first | exact hne | exact pow_ne_zero _ hne)
+  have hf := (((hasDerivAt_id l).const_sub u).const_mul v).mul ((hasDerivAt_id l).sub_const l)
+  exact (hf.mul hd.hasDerivAt).congr_deriv (by simp)
 
 end Parameters
 end ProducerGrazer

@@ -56,15 +56,24 @@ example : (model.biomassRates 4 7 1).1 < 0 := by
 example : model.fitness 4 0 1 = -(2 / 5) ∧ HasDerivAt (model.fitness 4 0) (7 / 25) 1 := by
   constructor
   · rw [model.fitness_eq (by norm_num)]
-    change (1 / 2) * min 1 (((8 - 1 * 0) / 4) / 1) * (1 * 1 * 4 / (1 + 1 * 1 * (1 / 16) * 4)) - 1 - 1 = _
+    change (1 / 2) * min 1 (((8 - 1 * 0) / 4) / 1) *
+      (1 * 1 * 4 / (1 + 1 * 1 * (1 / 16) * 4)) - 1 - 1 = _
     norm_num [min_def]
   · convert model.hasDerivAt_fitness (x := 4) (z := 1) (by norm_num) (by norm_num) 0 using 1
-    change (7 / 25 : ℝ) = (1 / 2) * (1 * min 4 ((8 - 1 * 0) / 1) / (1 + 1 * 1 * (1 / 16) * 4) ^ 2) - 1
+    change (7 / 25 : ℝ) =
+      (1 / 2) * (1 * min 4 ((8 - 1 * 0) / 1) / (1 + 1 * 1 * (1 / 16) * 4) ^ 2) - 1
     norm_num [min_def]
+
+-- Differentiating the entire effort rate at its lower endpoint retains the positive gradient.
+example : HasDerivAt (model.effortRate 1 1 2 4 0) (7 / 25) 1 := by
+  convert model.hasDerivAt_effortRate_lower (x := 4) (l := 1) (by norm_num) (by norm_num)
+    1 2 0 using 1
+  norm_num [Parameters.gradient, Parameters.food, Parameters.saturationDenominator, model, min_def]
 
 -- Both endpoints are stationary for the effort equation, unlike an interior effort at extinction.
 example : model.effortRate 1 1 2 0 0 1 = 0 ∧ model.effortRate 1 1 2 0 0 2 = 0 ∧
     model.effortRate 1 1 2 0 0 (3 / 2) = -(1 / 4) := by
   change _ ∧ _ ∧ 1 * (2 - 3 / 2) * (3 / 2 - 1) *
-    ((1 / 2) * (1 * min 0 ((8 - 1 * 0) / 1) / (1 + 1 * (3 / 2) * (1 / 16) * 0) ^ 2) - 1) = -(1 / 4 : ℝ)
+    ((1 / 2) * (1 * min 0 ((8 - 1 * 0) / 1) /
+      (1 + 1 * (3 / 2) * (1 / 16) * 0) ^ 2) - 1) = -(1 / 4 : ℝ)
   norm_num [Parameters.effortRate, min_def]
