@@ -87195,6 +87195,7 @@
 "InformationTheory.bsc_finiteMutualInformation_max": "034b99d6f28be6cc",
 "InformationTheory.bsc_finiteMutualInformation_uniform": "e65ddd1a5e6cc9ab",
 "InformationTheory.channelSimulationConstant": "c43f9040c2ac29ea",
+"InformationTheory.channel_expurgation": "59e6be47ed9c0221",
 "InformationTheory.collision_le_max'": "a51e171965e83713",
 "InformationTheory.collision_le_of_le": "6fcbf1fa250cd667",
 "InformationTheory.compProd_prod_congr": "96a29bd3d5987a4d",
