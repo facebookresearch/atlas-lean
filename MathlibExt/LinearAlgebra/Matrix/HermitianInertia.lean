@@ -28,10 +28,11 @@ variable {n : Type*} [Fintype n] {A : Matrix n n ℂ}
 /-- **Dimensions of positive subspaces.** For a complex Hermitian matrix $A$, take the set of
 complex dimensions of subspaces on which $x^*Ax$ is positive for every nonzero $x$.
 
-Source: See Treil, *Linear Algebra Done Wrong* (2017), Ch. 7, §3, definition before Theorem 3.1,
-p. 207 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The extension to
-arbitrary complex square matrices using the real part of $x^*Ax$, and the empty index set, are
-derived here. -/
+For an arbitrary complex square matrix we use the real part of $x^*Ax$. The definition also
+allows an empty index set.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
+-/
 def positiveSubspaceDims (A : Matrix n n ℂ) : Set ℕ :=
   {k | ∃ V : Submodule ℂ (n → ℂ), Module.finrank ℂ V = k ∧
     ∀ x ∈ V, x ≠ 0 → 0 < (star x ⬝ᵥ A *ᵥ x).re}
@@ -111,9 +112,12 @@ $P$ is invertible and $P^* A P$ is diagonal with real entries $d_i$. The numbers
 and negative $d_i$ are the largest complex dimensions of subspaces on which $x^*Ax$ is,
 respectively, strictly positive or strictly negative away from zero.
 
-Source: Treil, *Linear Algebra Done Wrong* (2017), Ch. 7, Theorem 3.1, p. 207
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), gives this for Hermitian
-$A$; the diagonalization already implies that hypothesis. The empty matrix case is derived here. -/
+Proved here by projecting a positive subspace onto the positive diagonal coordinates and
+transporting subspaces through $P$. Applying the same argument to $-A$ gives the negative index.
+The argument includes the empty matrix.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
+-/
 theorem isGreatest_positiveSubspaceDims_of_diagonalization (P : Matrix n n ℂ) (hP : IsUnit P.det)
     (d : n → ℝ) (h : Pᴴ * A * P = diagonal (fun i ↦ (d i : ℂ))) :
     IsGreatest A.positiveSubspaceDims {i | 0 < d i}.ncard ∧
@@ -128,10 +132,14 @@ the largest dimensions of complex subspaces on which $x^*Ax$ is positive or nega
 every nonzero $x$ are the counts, with multiplicity, of its positive or negative eigenvalues,
 respectively.
 
-Source: The eigenvalue count is derived here from Treil, *Linear Algebra Done Wrong* (2017),
-Ch. 7, §3, Theorem 3.1, p. 207, using the unitary diagonalization in §2.1, p. 200
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The empty matrix case is
-also derived here. -/
+Nakatsukasa and Noferini, *Inertia laws and localization of real eigenvalues for generalized
+indefinite eigenvalue problems*, §1, proof of Theorem 1, identify the positive eigenvalue count
+with the maximal dimension of a positive subspace. The negative count follows by applying this
+to $-A$. Here both counts follow from the diagonal case using unitary diagonalization (Axler,
+*Linear Algebra Done Right*, 4th ed., §7B, Theorem 7.31, p. 246).
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
+-/
 theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
     IsGreatest A.positiveSubspaceDims {i | 0 < hA.eigenvalues i}.ncard ∧
       IsGreatest (-A).positiveSubspaceDims {i | hA.eigenvalues i < 0}.ncard := by
@@ -144,11 +152,13 @@ theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
 invertible, the counts of positive, negative and zero eigenvalues agree for $P^* A P$ and $A$,
 with multiplicity in each count.
 
-Source: Derived here from the diagonal-entry law in Treil, *Linear Algebra Done Wrong* (2017),
-Ch. 7, §3, p. 206 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), using
-spectral diagonalization. Theorem 3.1 on p. 207 characterizes the positive and negative indices;
-the zero eigenvalue count here follows from rank invariance. The empty matrix case is also derived
-here. -/
+Source: Nakatsukasa and Noferini, *Inertia laws and localization of real eigenvalues for
+generalized indefinite eigenvalue problems*, §1, equation (1) and Theorem 1, forward direction.
+Here the positive and negative counts follow from the extremal dimensions, and the zero count
+follows from rank invariance. The proof includes the empty matrix.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
+-/
 theorem IsHermitian.card_eigenvalues_sign_congr (hA : A.IsHermitian) (P : Matrix n n ℂ)
     (hP : IsUnit P.det) :
     let hB := isHermitian_conjTranspose_mul_mul P hA
