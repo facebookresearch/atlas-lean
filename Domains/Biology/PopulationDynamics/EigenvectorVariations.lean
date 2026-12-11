@@ -71,7 +71,7 @@ theorem normalized_eigenvector_variations
     have er : (fun s => A s *ᵥ W s) =ᶠ[𝓝 t] fun s => l s • W s := her
     exact ((er.hasDerivAt_iff.mp R).unique (hl.hasDerivAt.smul hw.hasDerivAt)).trans (add_comm _ _)
   have hel' : (fun s => (A s)ᵀ *ᵥ V s) =ᶠ[𝓝 t] fun s => l s • V s := by
-    simpa [Matrix.mulVec_transpose] using hel
+    filter_upwards [hel] with s h using (Matrix.mulVec_transpose _ _).trans h
   have dl : (deriv A t)ᵀ *ᵥ V t + (A t)ᵀ *ᵥ deriv V t = deriv l t • V t + l t • deriv V t := by
     exact ((hel'.hasDerivAt_iff.mp L).unique (hl.hasDerivAt.smul hv.hasDerivAt)).trans
       (add_comm _ _)
@@ -80,10 +80,9 @@ theorem normalized_eigenvector_variations
       (f₁ := fun _ => 1) hn).mp P).unique (hasDerivAt_const t 1)
   have de : e ⬝ᵥ deriv W t = 0 := ((Filter.EventuallyEq.hasDerivAt_iff
     (f₀ := fun s => e ⬝ᵥ W s) (f₁ := fun _ => 1) he).mp M).unique (hasDerivAt_const t 1)
-  have nv := Filter.EventuallyEq.self_of_nhds (f := fun s => V s ⬝ᵥ W s) (g := fun _ => 1) hn
-  have ne := Filter.EventuallyEq.self_of_nhds (f := fun s => e ⬝ᵥ W s) (g := fun _ => 1) he
-  have el := Filter.EventuallyEq.self_of_nhds
-    (f := fun s => V s ᵥ* A s) (g := fun s => l s • V s) hel
+  have nv : V t ⬝ᵥ W t = 1 := mem_of_mem_nhds hn
+  have ne : e ⬝ᵥ W t = 1 := mem_of_mem_nhds he
+  have el : V t ᵥ* A t = l t • V t := mem_of_mem_nhds hel
   have dlam : deriv l t = V t ⬝ᵥ (deriv A t *ᵥ W t) := by
     have hh := congrArg (fun u => V t ⬝ᵥ u) dr
     simp only [dotProduct_add, dotProduct_smul, smul_eq_mul, nv, mul_one] at hh
