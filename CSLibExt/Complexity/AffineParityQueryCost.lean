@@ -49,10 +49,9 @@ using at most $d$ distinct parities on every run if and only if $k\le d$. Repeat
 count once; the result includes $k=0$ and arbitrary right-hand sides.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.2, Propositions 3.11–3.12, pp. 72–73; §3.6, Exercises 3.26–3.27, pp.
-87–88.
-The exact codimension bound generalizes the parity decision example using the affine-fiber
-interpretation. -/
+May 2021 edition, Propositions 3.11–3.12, pp. 72–73, give Fourier formulas for subspaces and
+cosets; Exercises 3.26–3.27, pp. 87–88, concern parity decision trees. The exact adaptive
+parity-query cost for membership in the given affine fiber is proved here. -/
 theorem affine_parity_query_cost {n k : ℕ}
     (H : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin k → ZMod 2)) (onto : Function.Surjective H)
     (b : Fin k → ZMod 2) (d : ℕ) :
