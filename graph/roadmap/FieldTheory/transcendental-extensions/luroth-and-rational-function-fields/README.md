@@ -24,5 +24,5 @@ it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every interm
 
 ## Sources
 
-- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Theorem 9.19, Lemma 9.24 and the coefficient argument on pp. 119–120.
-- George M. Bergman, [*Lüroth’s Theorem, and some related results, developed as a series of exercises*](https://math.berkeley.edu/~gbergman/grad.hndts/Luroth.pdf), Math 250A, PDF of September 24, 2025, exercises (9)–(11), p. 2.
+- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Theorem 9.19, p. 117, Lemma 9.24, p. 118, and the coefficient argument in the proof of Theorem 9.19, pp. 119–120.
+- George M. Bergman, [*Lüroth’s Theorem, and some related results, developed as a series of exercises*](https://math.berkeley.edu/~gbergman/grad.hndts/Luroth.pdf), Math 250A, exercises (9)–(11), p. 2: (9) states the minimum-height form of Lüroth’s theorem as a result to deduce; (10)–(11) ask for irreducibility and the degree formula.
