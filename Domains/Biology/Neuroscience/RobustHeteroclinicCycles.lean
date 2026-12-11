@@ -84,8 +84,12 @@ Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eq. (6) and the sentence fol
 theorem AffineConstraints.isLeast_carrier (I : AffineConstraints n) {s : Set E(n)}
     (hs : s.Nonempty) : IsLeast {P ∈ I.spaces | s ⊆ (P : Set E(n))} (I.carrier s) := by
   classical
+  let F := I.spaces.filter fun P ↦ s ⊆ (P : Set E(n))
+  change IsLeast _ (F.inf id)
   constructor
-  · apply Finset.inf_induction (p := fun P : AffineSubspace ℝ E(n) ↦ P ∈ I.spaces ∧ s ⊆ P)
+  · change F.inf id ∈ I.spaces ∧ s ⊆ ↑(F.inf id)
+    apply Finset.inf_induction (s := F) (f := id)
+      (p := fun P : AffineSubspace ℝ E(n) ↦ P ∈ I.spaces ∧ s ⊆ P)
     · exact ⟨I.top_mem, Set.subset_univ _⟩
     · intro P hP Q hQ
       have hsub : s ⊆ (↑(P ⊓ Q) : Set E(n)) := fun x hx ↦ ⟨hP.2 hx, hQ.2 hx⟩
@@ -93,12 +97,14 @@ theorem AffineConstraints.isLeast_carrier (I : AffineConstraints n) {s : Set E(n
     · intro P hP
       exact Finset.mem_filter.mp hP
   · intro P hP
-    exact Finset.inf_le (f := id) (Finset.mem_filter.mpr hP)
+    have hmem : P ∈ F := Finset.mem_filter.mpr ⟨hP.1, hP.2⟩
+    exact Finset.inf_le (f := id) hmem
 
 /-- With only the ambient constraint, every set has the whole space as its carrier.
 Sources: Ashwin, Karabacak & Nowotny (2011), §§2–2.1, Eqs. (2), (6). -/
 @[simp] theorem unconstrained_carrier (s : Set E(n)) : (unconstrained n).carrier s = ⊤ := by
   classical
+  unfold AffineConstraints.carrier
   apply top_unique
   apply Finset.le_inf
   intro P hP
@@ -236,9 +242,11 @@ theorem CycleData.not_meetsIndexBound_of_common_carrier (C : CycleData n p)
         (f := algebraMap ℝ ℂ)
   have hsign := sign_count_le (roots (i + 1))
   intro h
-  have hedge := h i
-  dsimp only at hedge
-  rw [hP i] at hedge
+  let test (Q : AffineSubspace ℝ E(n)) := Module.finrank ℝ Q.direction + 1 ≤
+    ((restrictedJacobian Q f (C.vertex i)).charpoly.aroots ℂ).countP (fun z ↦ 0 < z.re) +
+    ((restrictedJacobian Q f (C.vertex (i + 1))).charpoly.aroots ℂ).countP (fun z ↦ z.re < 0)
+  have he : test (I.carrier (C.edge i)) := h i
+  have hedge : test P := (hP i) ▸ he
   change Module.finrank ℝ P.direction + 1 ≤ u i +
     (roots (i + 1)).countP (fun z ↦ z.re < 0) at hedge
   change u (i + 1) + _ ≤ _ at hsign
