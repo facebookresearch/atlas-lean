@@ -22,7 +22,8 @@ import Mathlib.Tactic.Ring
 Bruen, Philippe and Bryant test an alignment for recombination with the refined incompatibility of
 two sites, the least number of mutations that one tree needs for both sites minus, for each site,
 one less than its number of observed states, and with the pairwise homoplasy index $\Phi_w$, the
-mean refined incompatibility of the pairs of informative sites at most $k$ informative sites apart.
+mean refined incompatibility of the pairs of distinct informative sites at most $k$ informative
+sites apart.
 This module defines both, for an alignment `χ : Fin N → Fin m → S` of $N$ sequences and $m$ sites,
 with the joint maximum-parsimony score taken over rooted binary trees whose leaves are the $N$
 sequences, each once, with unit costs, and proves their properties.
@@ -38,8 +39,8 @@ distribution, significance threshold or test.
   histories of two sites, their compatibility and the homoplasy counts of their histories.
 * `refinedIncompatibility`, `incompatibilityMatrix`: the refined incompatibility of two sites for
   a score matrix, and its matrix on the informative sites in alignment order.
-* `integerWindow`, `windowPairs`, `pairwiseHomoplasyIndex`: the integer window $k$, the pairs at
-  most $k$ apart and the mean $\Phi_w$ over them.
+* `integerWindow`, `windowPairs`, `pairwiseHomoplasyIndex`: the integer window $k$, the pairs of
+  distinct sites at most $k$ apart and the mean $\Phi_w$ over them.
 * `refinedIncompatibilityAndPhi`: the joint maximum-parsimony scores of an alignment, with their
   properties.
 
@@ -51,7 +52,7 @@ distribution, significance threshold or test.
   exactly when the sites are compatible, and is the least number of homoplasies of a joint history;
   for two sites whose states lie in one set of two states, it vanishes exactly when the sites do
   not show all four gametes; and $\Phi_w$ is the mean of the refined incompatibility matrix over the
-  $k(2n - k - 1)/2$ pairs of informative sites at most $k$ apart, with $1 \le k < n$.
+  $k(2n - k - 1)/2$ pairs of distinct informative sites at most $k$ apart, with $1 \le k < n$.
 
 ## Implementation notes
 
@@ -706,8 +707,8 @@ is also equivalent to the two characters not showing all four gametes.
 Retain exactly the informative sites in alignment order. For a window width $w$ in bases and the
 informative proportion $q = n / m$, use the integer window
 $k = \min\{\max\{\lfloor wq \rfloor, 1\}, n - 1\}$. Then $1 \le k < n$, and the PHI formula is the
-mean of the refined incompatibility matrix over the pairs at distance at most $k$. Their count is
-$\sum_{d=1}^{k} (n - d) = k(2n - k - 1)/2$.
+mean of the refined incompatibility matrix over the pairs $i < j$ of informative sites with
+$j - i \le k$. Their count is $\sum_{d=1}^{k} (n - d) = k(2n - k - 1)/2$.
 
 Source: T. C. Bruen, H. Philippe and D. Bryant, "A Simple and Robust Statistical Test for
 Detecting the Presence of Recombination", Genetics 172 (2006), 2665–2681,
