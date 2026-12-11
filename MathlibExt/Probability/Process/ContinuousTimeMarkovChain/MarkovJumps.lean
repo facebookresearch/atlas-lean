@@ -10,29 +10,33 @@ module
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Data.Matrix.Basis
+import all MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import MathlibExt.Probability.Distributions.CompetingExponentialClocks
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.JumpChainLaw
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.JumpHold
 
 /-!
 # Markov jump counts and Markov rewards
 
 Let $Q$ be a rate matrix on a finite type and let $X$ be the chain with generator $Q$ started at a
 state $i$, built from i.i.d. steps in
-`MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path` (`ctmcPath Q i` under
-`ctmcInputMeasure hQ`). For states $a \ne b$, the *Markov jump count*
-$N_{ab}(t)$ is the number of jumps of $X$ from $a$ to $b$ during $[0, t]$, and the *Markov reward*
-$R_a(t) = \int_0^t \mathbf 1[X_s = a]\,ds$ is the time that $X$ spends in $a$. With
-$P(s) = e^{sQ}$, their expectations jointly with the end state $X_t = j$ are
+`MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path` (`ctmcPath` under
+`ctmcInputMeasure`), with jump chain $Y$ and jump times $T$ (`ctmcJumpChain`, `ctmcJumpTime`).
+For states $a \ne b$, the *Markov jump count* $N_{ab}(t)$ is the number of indices $n \ge 0$ with
+$Y_n = a$, $Y_{n+1} = b$ and $T_{n+1} \le t$: the number of jumps of the jump chain from $a$ to
+$b$ by time $t$. The *Markov reward* $R_a(t) = \int_0^t \mathbf 1[X_s = a]\,ds$ is the time that
+$X$ spends in $a$. With $P(s) = e^{sQ}$, their expectations jointly with the end state $X_t = j$
+are
 
 $$\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big] = q_{ab} \int_0^t P_{ia}(s)\, P_{bj}(t-s)\, ds,
 \qquad \mathbb E\big[R_a(t)\,\mathbf 1[X_t = j]\big] = \int_0^t P_{ia}(s)\, P_{aj}(t-s)\, ds.$$
 
 ## Main definitions
 
-* `ctmcJumpCount Q i a b t ω`: the jump count $N_{ab}(t)$, valued in $[0, \infty]$.
-* `ctmcOccupationTime Q i a t ω`: the reward $R_a(t)$.
+* `ctmcJumpCount`: the jump count $N_{ab}(t)$, valued in $[0, \infty]$.
+* `ctmcOccupationTime`: the reward $R_a(t)$.
 
 ## Main results
 
@@ -43,10 +47,16 @@ $$\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big] = q_{ab} \int_0^t P_{ia}(s)\,
 
 ## Implementation notes
 
-* The expectations are taken under `ctmcInputMeasure hQ` for the chain started at $i$, which is
-  the conditioning on $X_0 = i$. The jump count takes values in $[0, \infty]$, so its expectation
-  is a lower Lebesgue integral; the reward lies in $[0, t]$ and its expectation is a Bochner
+* The expectations are taken under `ctmcInputMeasure` for the chain started at $i$, which is the
+  conditioning on $X_0 = i$. The jump count takes values in $[0, \infty]$, so its expectation is
+  a lower Lebesgue integral; the reward lies in $[0, t]$ and its expectation is a Bochner
   integral. The expectations given $X_t = j$ are taken under `ProbabilityTheory.cond`.
+* For $a \ne b$, $N_{ab}(t)$ is almost surely the number of jumps of the path $X$ from $a$ to $b$
+  during $[0, t]$. Almost surely every exponential clock of the steps is positive, so every
+  holding time at a state with a positive exit rate is positive. Such a state never jumps to
+  itself, a state with exit rate $0$ holds forever, and almost surely the jump times tend to
+  infinity (`ae_tendsto_ctmcJumpTime`). On a null event the two counts can differ, for example
+  when a clock is not positive. This almost-sure identity is not proved here.
 * The reward formula follows from Fubini's theorem in $(s, \omega)$ and the two-time law of the
   chain (`ctmcInputMeasure_real_ctmcPath_fdd`).
 * For the jump formula, a first-step decomposition (`ctmc_map_first`, `ctmcPath_eq_ite`) writes the
@@ -58,7 +68,8 @@ $$\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big] = q_{ab} \int_0^t P_{ia}(s)\,
   $P_{bj}$ (`integral_expMeasure_renewal`), the renewal operator commutes with this convolution,
   and the occupation probabilities sum to $P_{ia}(s)$ by non-explosion (`ae_tendsto_ctmcJumpTime`)
   and Kolmogorov's identity (`ctmcInputMeasure_real_ctmcPath_eq`). The proof uses no Markov
-  property at fixed times.
+  property at fixed times. It uses the private holding time `firstHold` of `Path` and two private
+  lemmas of that module through `import all`.
 
 ## References
 
@@ -76,6 +87,7 @@ $$\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big] = q_{ab} \int_0^t P_{ia}(s)\,
 
 open Finset MeasureTheory Filter Topology
 open scoped ENNReal NNReal
+open MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion.JumpHold (ctmcJumpChain_succ_eq)
 
 namespace ProbabilityTheory
 
@@ -83,12 +95,12 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [Discre
   {Q : Matrix ι ι ℝ}
 
 /-- **Time spent in a state.** For a matrix $Q$, states $i$ and $a$, a time $t \ge 0$ and a step
-sequence $\omega$, the time that the path $s \mapsto$ `ctmcPath Q i ω s` of the chain started at $i$
-spends in $a$ during $[0, t]$:
+sequence $\omega$, let $X$ be the path of the chain started at $i$ driven by $\omega$
+(`ctmcPath`). The time that $X$ spends in $a$ during $[0, t]$ is
 
 $$R_a(t) = \int_0^t \mathbf 1[X_s = a]\, ds,$$
 
-an interval integral over real $s$, with the path evaluated at `Real.toNNReal s`.
+an integral over real $s \in [0, t]$.
 
 Source: introduced here, for the Markov reward $R_w(t)$ of V. N. Minin and M. A. Suchard,
 *Philosophical Transactions of the Royal Society B* 363 (2008), 3985–3995, §1, equation (1.4),
@@ -97,17 +109,17 @@ noncomputable def ctmcOccupationTime (Q : Matrix ι ι ℝ) (i a : ι) (t : ℝ�
     (ω : ℕ → (ι → ι) × ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, if ctmcPath Q i ω s.toNNReal = a then 1 else 0
 
-/-- **Number of jumps from one state to another.** For a matrix $Q$, states $i$, $a$ and $b$, a time
-$t \ge 0$ and a step sequence $\omega$, the number, in $[0, \infty]$, of indices $n \ge 0$ such that
-the jump chain $Y$ of the chain started at $i$ (`ctmcJumpChain`) has $Y_n = a$ and $Y_{n+1} = b$
-and its $(n+1)$-st jump time $T_{n+1}$ (`ctmcJumpTime`) is at most $t$. For $a \ne b$ it is the
-number of jumps of the path `ctmcPath Q i ω` from $a$ to $b$ during $[0, t]$. It is $\infty$ when
-infinitely many indices qualify.
+/-- **Number of jumps from one state to another.** For a matrix $Q$, states $i$, $a$ and $b$, a
+time $t \ge 0$ and a step sequence $\omega$, let $Y$ be the jump chain (`ctmcJumpChain`) and $T$
+the jump times, in $[0, \infty]$ (`ctmcJumpTime`), of the chain started at $i$ driven by
+$\omega$, with $T_0 = 0$. The count is the number, in $[0, \infty]$, of indices $n \ge 0$ with
+$Y_n = a$, $Y_{n+1} = b$ and $T_{n+1} \le t$. It is $\infty$ when infinitely many indices
+qualify.
 
 Source: introduced here, for the number $N_L(t)$ of labelled transitions of V. N. Minin and
 M. A. Suchard, *Philosophical Transactions of the Royal Society B* 363 (2008), 3985–3995, §1,
-equation (1.3), with the single label $L = \{(a, b)\}$; the source counts transitions during
-$[0, t)$. -/
+equation (1.3), with the single label $L = \{(a, b)\}$; the source counts the transitions of the
+path during $[0, t)$. -/
 noncomputable def ctmcJumpCount (Q : Matrix ι ι ℝ) (i a b : ι) (t : ℝ≥0)
     (ω : ℕ → (ι → ι) × ℝ) : ℝ≥0∞ :=
   ∑' n, if ctmcJumpChain i ω n = a ∧ ctmcJumpChain i ω (n + 1) = b ∧
@@ -192,36 +204,18 @@ private theorem integral_ctmcOccupationTime_mul (hQ : IsRateMatrix Q) (i a j : �
 
 /-! ### First-step decomposition of the jump events -/
 
-variable (Q) in
-/- holding time of the start state `i` as a function of one step. -/
-private noncomputable def hold (i : ι) (x : (ι → ι) × ℝ) : ℝ≥0∞ :=
-  if Q i i = 0 then ∞ else ENNReal.ofReal (x.2 / -Q i i)
-
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem ctmcJumpTime_one' (i : ι) (ω : ℕ → (ι → ι) × ℝ) :
-    ctmcJumpTime Q i ω 1 = hold Q i (ω 0) := by
+    ctmcJumpTime Q i ω 1 = firstHold Q i (ω 0) := by
   simp only [ctmcJumpTime, Finset.sum_range_one]
-  rfl
-
-omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
-private theorem ctmcJumpChain_succ' (i : ι) (ω : ℕ → (ι → ι) × ℝ) (n : ℕ) :
-    ctmcJumpChain i ω (n + 1) = ctmcJumpChain ((ω 0).1 i) (ctmcShift 1 ω) n := by
-  rw [show n + 1 = 1 + n by omega, ← ctmcJumpChain_shift]
   rfl
 
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem ctmcJumpTime_succ' (i : ι) (ω : ℕ → (ι → ι) × ℝ) (n : ℕ) :
     ctmcJumpTime Q i ω (n + 1) =
-      hold Q i (ω 0) + ctmcJumpTime Q ((ω 0).1 i) (ctmcShift 1 ω) n := by
+      firstHold Q i (ω 0) + ctmcJumpTime Q ((ω 0).1 i) (ctmcShift 1 ω) n := by
   rw [show n + 1 = 1 + n by omega, ctmcJumpTime_add, ctmcJumpTime_one']
   rfl
-
-omit [Fintype ι] [DecidableEq ι] [DiscreteMeasurableSpace ι] in
-private theorem measurable_hold (i : ι) : Measurable (hold Q i) := by
-  unfold hold
-  split_ifs
-  · exact measurable_const
-  · exact ENNReal.measurable_ofReal.comp (measurable_snd.div_const _)
 
 omit [DiscreteMeasurableSpace ι] in
 private theorem lintegral_first_step (hQ : IsRateMatrix Q)
@@ -333,10 +327,10 @@ private theorem measurableSet_jumpSet_uncurry [Finite ι] (a b j : ι) (n : ℕ)
 
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem mem_occSet_succ_iff (a i : ι) (s : ℝ) (n : ℕ) (ω : ℕ → (ι → ι) × ℝ) :
-    ω ∈ occSet Q a i s (n + 1) ↔ hold Q i (ω 0) ≤ ENNReal.ofReal s ∧
-      ctmcShift 1 ω ∈ occSet Q a ((ω 0).1 i) (s - (hold Q i (ω 0)).toReal) n := by
+    ω ∈ occSet Q a i s (n + 1) ↔ firstHold Q i (ω 0) ≤ ENNReal.ofReal s ∧
+      ctmcShift 1 ω ∈ occSet Q a ((ω 0).1 i) (s - (firstHold Q i (ω 0)).toReal) n := by
   simp only [occSet, Set.mem_ofPred_eq]
-  rw [ctmcJumpChain_succ', ctmcJumpTime_succ', ctmcJumpTime_succ' i ω (n + 1), add_le_ofReal_iff]
+  rw [ctmcJumpChain_succ_eq, ctmcJumpTime_succ', ctmcJumpTime_succ' i ω (n + 1), add_le_ofReal_iff]
   constructor
   · rintro ⟨hY, ⟨hh, hT⟩, hlt⟩
     exact ⟨hh, hY, hT, (ofReal_lt_add_iff hh).1 hlt⟩
@@ -344,18 +338,18 @@ private theorem mem_occSet_succ_iff (a i : ι) (s : ℝ) (n : ℕ) (ω : ℕ →
     exact ⟨hY, ⟨hh, hT⟩, (ofReal_lt_add_iff hh).2 hlt⟩
 
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
-private theorem ctmcPath_of_hold_le (i : ι) (ω : ℕ → (ι → ι) × ℝ) {t : ℝ}
-    (hh : hold Q i (ω 0) ≤ ENNReal.ofReal t) :
+private theorem ctmcPath_of_firstHold_le (i : ι) (ω : ℕ → (ι → ι) × ℝ) {t : ℝ}
+    (hh : firstHold Q i (ω 0) ≤ ENNReal.ofReal t) :
     ctmcPath Q i ω t.toNNReal =
-      ctmcPath Q ((ω 0).1 i) (ctmcShift 1 ω) (t - (hold Q i (ω 0)).toReal).toNNReal := by
-  have hfin : hold Q i (ω 0) ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hh
-  have hH : ctmcHoldingTime Q i ω 0 = hold Q i (ω 0) := by
+      ctmcPath Q ((ω 0).1 i) (ctmcShift 1 ω) (t - (firstHold Q i (ω 0)).toReal).toNNReal := by
+  have hfin : firstHold Q i (ω 0) ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hh
+  have hH : ctmcHoldingTime Q i ω 0 = firstHold Q i (ω 0) := by
     rw [← ctmcJumpTime_one']; simp [ctmcJumpTime]
   rw [ctmcPath_eq_ite, ite_eq_right (by rw [hH, not_lt]; exact hh)]
   congr 1
   rw [hH]
   rcases le_or_gt 0 t with ht | ht
-  · have hle : (hold Q i (ω 0)).toReal ≤ t := by
+  · have hle : (firstHold Q i (ω 0)).toReal ≤ t := by
       have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hh
       rwa [ENNReal.toReal_ofReal ht] at this
     apply NNReal.eq
@@ -363,7 +357,7 @@ private theorem ctmcPath_of_hold_le (i : ι) (ω : ℕ → (ι → ι) × ℝ) {
       ENNReal.coe_toNNReal_eq_toReal]
     rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ ht, ENNReal.coe_toNNReal_eq_toReal]
     exact hle
-  · have h0 : hold Q i (ω 0) = 0 := by
+  · have h0 : firstHold Q i (ω 0) = 0 := by
       rw [ENNReal.ofReal_of_nonpos ht.le] at hh
       exact nonpos_iff_eq_zero.mp hh
     rw [h0]
@@ -371,27 +365,27 @@ private theorem ctmcPath_of_hold_le (i : ι) (ω : ℕ → (ι → ι) × ℝ) {
 
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem mem_jumpSet_succ_iff (a b j i : ι) (t : ℝ) (n : ℕ) (ω : ℕ → (ι → ι) × ℝ) :
-    ω ∈ jumpSet Q a b j i t (n + 1) ↔ hold Q i (ω 0) ≤ ENNReal.ofReal t ∧
-      ctmcShift 1 ω ∈ jumpSet Q a b j ((ω 0).1 i) (t - (hold Q i (ω 0)).toReal) n := by
+    ω ∈ jumpSet Q a b j i t (n + 1) ↔ firstHold Q i (ω 0) ≤ ENNReal.ofReal t ∧
+      ctmcShift 1 ω ∈ jumpSet Q a b j ((ω 0).1 i) (t - (firstHold Q i (ω 0)).toReal) n := by
   simp only [jumpSet, Set.mem_ofPred_eq]
-  rw [ctmcJumpChain_succ', ctmcJumpChain_succ' i ω (n + 1), ctmcJumpTime_succ' i ω (n + 1),
+  rw [ctmcJumpChain_succ_eq, ctmcJumpChain_succ_eq i ω (n + 1), ctmcJumpTime_succ' i ω (n + 1),
     add_le_ofReal_iff]
   constructor
   · rintro ⟨hY, hY', ⟨hh, hT⟩, hX⟩
-    exact ⟨hh, hY, hY', hT, by rwa [ctmcPath_of_hold_le i ω hh] at hX⟩
+    exact ⟨hh, hY, hY', hT, by rwa [ctmcPath_of_firstHold_le i ω hh] at hX⟩
   · rintro ⟨hh, hY, hY', hT, hX⟩
-    exact ⟨hY, hY', ⟨hh, hT⟩, by rwa [ctmcPath_of_hold_le i ω hh]⟩
+    exact ⟨hY, hY', ⟨hh, hT⟩, by rwa [ctmcPath_of_firstHold_le i ω hh]⟩
 
 omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem mem_jumpSet_zero_iff (a b j i : ι) (t : ℝ) (ω : ℕ → (ι → ι) × ℝ) :
-    ω ∈ jumpSet Q a b j i t 0 ↔ (i = a ∧ (ω 0).1 i = b ∧ hold Q i (ω 0) ≤ ENNReal.ofReal t) ∧
-      ctmcPath Q ((ω 0).1 i) (ctmcShift 1 ω) (t - (hold Q i (ω 0)).toReal).toNNReal = j := by
+    ω ∈ jumpSet Q a b j i t 0 ↔ (i = a ∧ (ω 0).1 i = b ∧ firstHold Q i (ω 0) ≤ ENNReal.ofReal t) ∧
+      ctmcPath Q ((ω 0).1 i) (ctmcShift 1 ω) (t - (firstHold Q i (ω 0)).toReal).toNNReal = j := by
   simp only [jumpSet, Set.mem_ofPred_eq, zero_add, ctmcJumpTime_one']
   constructor
   · rintro ⟨hY, hY', hh, hX⟩
-    exact ⟨⟨hY, hY', hh⟩, by rwa [ctmcPath_of_hold_le i ω hh] at hX⟩
+    exact ⟨⟨hY, hY', hh⟩, by rwa [ctmcPath_of_firstHold_le i ω hh] at hX⟩
   · rintro ⟨⟨hY, hY', hh⟩, hX⟩
-    exact ⟨hY, hY', hh, by rwa [ctmcPath_of_hold_le i ω hh]⟩
+    exact ⟨hY, hY', hh, by rwa [ctmcPath_of_firstHold_le i ω hh]⟩
 
 /- First-step decomposition of the measure of an event that splits off the first step. -/
 omit [DiscreteMeasurableSpace ι] in
@@ -442,18 +436,18 @@ private theorem measure_eq_lintegral_first_step (hQ : IsRateMatrix Q) {S : Set (
 
 /- The renewal operator: one holding time and one jump of the chain. -/
 private noncomputable def Kop (hQ : IsRateMatrix Q) (g : ι → ℝ → ℝ≥0∞) (i : ι) (t : ℝ) : ℝ≥0∞ :=
-  ∫⁻ x, (if hold Q i x ≤ ENNReal.ofReal t then g (x.1 i) (t - (hold Q i x).toReal) else 0)
+  ∫⁻ x, (if firstHold Q i x ≤ ENNReal.ofReal t then g (x.1 i) (t - (firstHold Q i x).toReal) else 0)
     ∂ctmcStepMeasure hQ
 
 /- The probability of holding `a` beyond time `s` from the start. -/
 private noncomputable def Dfun (hQ : IsRateMatrix Q) (a i : ι) (s : ℝ) : ℝ≥0∞ :=
-  if i = a then ctmcStepMeasure hQ {x | ENNReal.ofReal s < hold Q a x} else 0
+  if i = a then ctmcStepMeasure hQ {x | ENNReal.ofReal s < firstHold Q a x} else 0
 
 /- The source term: the first jump goes from `a` to `b` by time `t`, then the chain moves to
 `j` in the remaining time. -/
 private noncomputable def hsrc (hQ : IsRateMatrix Q) (a b j i : ι) (t : ℝ) : ℝ≥0∞ :=
-  ∫⁻ x, (if i = a ∧ x.1 i = b ∧ hold Q i x ≤ ENNReal.ofReal t then
-    ENNReal.ofReal (ctmcTransition Q (t - (hold Q i x).toReal) b j) else 0) ∂ctmcStepMeasure hQ
+  ∫⁻ x, (if i = a ∧ x.1 i = b ∧ firstHold Q i x ≤ ENNReal.ofReal t then
+    ENNReal.ofReal (ctmcTransition Q (t - (firstHold Q i x).toReal) b j) else 0) ∂ctmcStepMeasure hQ
 
 omit [Fintype ι] [DecidableEq ι] [DiscreteMeasurableSpace ι] in
 private theorem measurable_eval_fst (i : ι) :
@@ -461,54 +455,55 @@ private theorem measurable_eval_fst (i : ι) :
   (measurable_pi_apply i).comp (measurable_fst.comp measurable_fst)
 
 omit [Fintype ι] [DecidableEq ι] [DiscreteMeasurableSpace ι] in
-private theorem measurable_hold_fst (i : ι) :
-    Measurable fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) => hold Q i p.1 :=
-  (measurable_hold i).comp measurable_fst
+private theorem measurable_firstHold_fst (i : ι) :
+    Measurable fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) => firstHold Q i p.1 :=
+  (measurable_firstHold i).comp measurable_fst
 
 private theorem measure_occSet_succ (hQ : IsRateMatrix Q) (a i : ι) (s : ℝ) (n : ℕ) :
     ctmcInputMeasure hQ (occSet Q a i s (n + 1)) =
       Kop hQ (fun k u => ctmcInputMeasure hQ (occSet Q a k u n)) i s := by
-  rw [measure_eq_lintegral_first_step hQ (c := fun x => hold Q i x ≤ ENNReal.ofReal s)
-    (T := fun x => occSet Q a (x.1 i) (s - (hold Q i x).toReal) n)
+  rw [measure_eq_lintegral_first_step hQ (c := fun x => firstHold Q i x ≤ ENNReal.ofReal s)
+    (T := fun x => occSet Q a (x.1 i) (s - (firstHold Q i x).toReal) n)
     (fun ω => mem_occSet_succ_iff a i s n ω)]
   · rfl
   · have hmap : Measurable fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) =>
-        (p.1.1 i, s - (hold Q i p.1).toReal, p.2) :=
+        (p.1.1 i, s - (firstHold Q i p.1).toReal, p.2) :=
       (measurable_eval_fst i).prodMk
-        ((measurable_const.sub (ENNReal.measurable_toReal.comp (measurable_hold_fst i))).prodMk
+        ((measurable_const.sub (ENNReal.measurable_toReal.comp (measurable_firstHold_fst i))).prodMk
           measurable_snd)
     rw [Set.ofPred_and]
-    exact (measurableSet_le (measurable_hold_fst i) measurable_const).inter
+    exact (measurableSet_le (measurable_firstHold_fst i) measurable_const).inter
       (hmap (measurableSet_occSet_uncurry a n))
 
 private theorem measure_jumpSet_succ (hQ : IsRateMatrix Q) (a b j i : ι) (t : ℝ) (n : ℕ) :
     ctmcInputMeasure hQ (jumpSet Q a b j i t (n + 1)) =
       Kop hQ (fun k u => ctmcInputMeasure hQ (jumpSet Q a b j k u n)) i t := by
-  rw [measure_eq_lintegral_first_step hQ (c := fun x => hold Q i x ≤ ENNReal.ofReal t)
-    (T := fun x => jumpSet Q a b j (x.1 i) (t - (hold Q i x).toReal) n)
+  rw [measure_eq_lintegral_first_step hQ (c := fun x => firstHold Q i x ≤ ENNReal.ofReal t)
+    (T := fun x => jumpSet Q a b j (x.1 i) (t - (firstHold Q i x).toReal) n)
     (fun ω => mem_jumpSet_succ_iff a b j i t n ω)]
   · rfl
   · have hmap : Measurable fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) =>
-        (p.1.1 i, t - (hold Q i p.1).toReal, p.2) :=
+        (p.1.1 i, t - (firstHold Q i p.1).toReal, p.2) :=
       (measurable_eval_fst i).prodMk
-        ((measurable_const.sub (ENNReal.measurable_toReal.comp (measurable_hold_fst i))).prodMk
+        ((measurable_const.sub (ENNReal.measurable_toReal.comp (measurable_firstHold_fst i))).prodMk
           measurable_snd)
     rw [Set.ofPred_and]
-    exact (measurableSet_le (measurable_hold_fst i) measurable_const).inter
+    exact (measurableSet_le (measurable_firstHold_fst i) measurable_const).inter
       (hmap (measurableSet_jumpSet_uncurry a b j n))
 
 omit [DiscreteMeasurableSpace ι] in
 private theorem measure_occSet_zero (hQ : IsRateMatrix Q) (a i : ι) (s : ℝ) :
     ctmcInputMeasure hQ (occSet Q a i s 0) = Dfun hQ a i s := by
   classical
-  rw [measure_eq_lintegral_first_step hQ (c := fun x => i = a ∧ ENNReal.ofReal s < hold Q i x)
+  rw [measure_eq_lintegral_first_step hQ (c := fun x => i = a ∧ ENNReal.ofReal s < firstHold Q i x)
     (T := fun _ => Set.univ)]
   · simp only [measure_univ]
-    have hm : MeasurableSet {x : (ι → ι) × ℝ | i = a ∧ ENNReal.ofReal s < hold Q i x} :=
-      (MeasurableSet.const (i = a)).inter (measurableSet_lt measurable_const (measurable_hold i))
+    have hm : MeasurableSet {x : (ι → ι) × ℝ | i = a ∧ ENNReal.ofReal s < firstHold Q i x} :=
+      (MeasurableSet.const (i = a)).inter
+        (measurableSet_lt measurable_const (measurable_firstHold i))
     have hfun : (fun x : (ι → ι) × ℝ =>
-        if i = a ∧ ENNReal.ofReal s < hold Q i x then (1 : ℝ≥0∞) else 0) =
-        {x | i = a ∧ ENNReal.ofReal s < hold Q i x}.indicator 1 := by
+        if i = a ∧ ENNReal.ofReal s < firstHold Q i x then (1 : ℝ≥0∞) else 0) =
+        {x | i = a ∧ ENNReal.ofReal s < firstHold Q i x}.indicator 1 := by
       funext x; simp [Set.indicator]
     rw [hfun, lintegral_indicator_one hm, Dfun]
     by_cases hia : i = a
@@ -519,12 +514,12 @@ private theorem measure_occSet_zero (hQ : IsRateMatrix Q) (a i : ι) (s : ℝ) :
     simp only [occSet, Set.mem_ofPred_eq, ctmcJumpChain, h0, zero_add, ctmcJumpTime_one',
       zero_le, true_and, Set.mem_univ, and_true]
   · have : {p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) |
-        (i = a ∧ ENNReal.ofReal s < hold Q i p.1) ∧ p.2 ∈ (Set.univ : Set (ℕ → (ι → ι) × ℝ))} =
-        {p | i = a} ∩ {p | ENNReal.ofReal s < hold Q i p.1} := by
+        (i = a ∧ ENNReal.ofReal s < firstHold Q i p.1) ∧ p.2 ∈ (Set.univ : Set (ℕ → (ι → ι) × ℝ))} =
+        {p | i = a} ∩ {p | ENNReal.ofReal s < firstHold Q i p.1} := by
       ext p; simp
     rw [this]
     exact (MeasurableSet.const (i = a)).inter
-      (measurableSet_lt measurable_const (measurable_hold_fst i))
+      (measurableSet_lt measurable_const (measurable_firstHold_fst i))
 
 private theorem measure_ctmcPath_eq (hQ : IsRateMatrix Q) (k j : ι) (u : ℝ≥0) :
     ctmcInputMeasure hQ {ω | ctmcPath Q k ω u = j} = ENNReal.ofReal (ctmcTransition Q u k j) := by
@@ -535,36 +530,36 @@ private theorem measure_jumpSet_zero (hQ : IsRateMatrix Q) (a b j i : ι) {t : �
     ctmcInputMeasure hQ (jumpSet Q a b j i t 0) = hsrc hQ a b j i t := by
   classical
   rw [measure_eq_lintegral_first_step hQ
-    (c := fun x => i = a ∧ x.1 i = b ∧ hold Q i x ≤ ENNReal.ofReal t)
-    (T := fun x => {ω' | ctmcPath Q (x.1 i) ω' (t - (hold Q i x).toReal).toNNReal = j})
+    (c := fun x => i = a ∧ x.1 i = b ∧ firstHold Q i x ≤ ENNReal.ofReal t)
+    (T := fun x => {ω' | ctmcPath Q (x.1 i) ω' (t - (firstHold Q i x).toReal).toNNReal = j})
     (fun ω => mem_jumpSet_zero_iff a b j i t ω)]
   · refine lintegral_congr fun x => ?_
     split_ifs with hc
     · rw [measure_ctmcPath_eq, hc.2.1]
-      have hle : (hold Q i x).toReal ≤ t := by
+      have hle : (firstHold Q i x).toReal ≤ t := by
         have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hc.2.2
         rwa [ENNReal.toReal_ofReal ht] at this
       rw [Real.coe_toNNReal _ (sub_nonneg.2 hle)]
     · rfl
   · have hmap : Measurable fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) =>
-        (p.1.1 i, t - (hold Q i p.1).toReal, p.2) :=
+        (p.1.1 i, t - (firstHold Q i p.1).toReal, p.2) :=
       (measurable_eval_fst i).prodMk
-        ((measurable_const.sub (ENNReal.measurable_toReal.comp (measurable_hold_fst i))).prodMk
+        ((measurable_const.sub (ENNReal.measurable_toReal.comp (measurable_firstHold_fst i))).prodMk
           measurable_snd)
     have hP := hmap ((measurable_ctmcPath_uncurry₂ (Q := Q)) (measurableSet_singleton j))
     have : {p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) |
-        (i = a ∧ p.1.1 i = b ∧ hold Q i p.1 ≤ ENNReal.ofReal t) ∧
-          p.2 ∈ {ω' | ctmcPath Q (p.1.1 i) ω' (t - (hold Q i p.1).toReal).toNNReal = j}} =
-        ({p | i = a} ∩ ({p | p.1.1 i = b} ∩ {p | hold Q i p.1 ≤ ENNReal.ofReal t})) ∩
+        (i = a ∧ p.1.1 i = b ∧ firstHold Q i p.1 ≤ ENNReal.ofReal t) ∧
+          p.2 ∈ {ω' | ctmcPath Q (p.1.1 i) ω' (t - (firstHold Q i p.1).toReal).toNNReal = j}} =
+        ({p | i = a} ∩ ({p | p.1.1 i = b} ∩ {p | firstHold Q i p.1 ≤ ENNReal.ofReal t})) ∩
           ((fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) =>
-            (p.1.1 i, t - (hold Q i p.1).toReal, p.2)) ⁻¹'
+            (p.1.1 i, t - (firstHold Q i p.1).toReal, p.2)) ⁻¹'
             ((fun q : ι × ℝ × (ℕ → (ι → ι) × ℝ) => ctmcPath Q q.1 q.2.2 q.2.1.toNNReal) ⁻¹'
               {j})) := by
       ext p; simp
     rw [this]
     exact ((MeasurableSet.const (i = a)).inter (((measurable_eval_fst i)
       (measurableSet_singleton b)).inter
-        (measurableSet_le (measurable_hold_fst i) measurable_const))).inter hP
+        (measurableSet_le (measurable_firstHold_fst i) measurable_const))).inter hP
 
 /-! ### The renewal operator and convolutions in time -/
 
@@ -624,21 +619,21 @@ private theorem Kop_conv (hQ : IsRateMatrix Q) {φ : ℝ → ℝ} (hφ : Measura
     Kop hQ (conv φ g) i t = conv φ (Kop hQ g) i t := by
   have hgu : Measurable fun p : ι × ℝ => g p.1 p.2 := measurable_from_prod_countable_right hg
   set F : (ι → ι) × ℝ → ℝ → ℝ≥0∞ := fun x s =>
-    (if hold Q i x ≤ ENNReal.ofReal s then g (x.1 i) (s - (hold Q i x).toReal) else 0) *
+    (if firstHold Q i x ≤ ENNReal.ofReal s then g (x.1 i) (s - (firstHold Q i x).toReal) else 0) *
       ENNReal.ofReal (φ (t - s)) with hFdef
   have hF : Measurable (Function.uncurry F) := by
     refine Measurable.mul ?_ ?_
     · refine Measurable.ite ?_ ?_ measurable_const
-      · exact measurableSet_le ((measurable_hold i).comp measurable_fst)
+      · exact measurableSet_le ((measurable_firstHold i).comp measurable_fst)
           (ENNReal.measurable_ofReal.comp measurable_snd)
       · exact hgu.comp (((measurable_pi_apply i).comp (measurable_fst.comp measurable_fst)).prodMk
           (measurable_snd.sub (ENNReal.measurable_toReal.comp
-            ((measurable_hold i).comp measurable_fst))))
+            ((measurable_firstHold i).comp measurable_fst))))
     · exact ENNReal.measurable_ofReal.comp (hφ.comp (measurable_const.sub measurable_snd))
   calc Kop hQ (conv φ g) i t
       = ∫⁻ x, (∫⁻ s in Set.Ioc 0 t, F x s) ∂ctmcStepMeasure hQ := by
         refine lintegral_congr fun x => ?_
-        rw [hFdef, lintegral_shift_aux (hold Q i x)]
+        rw [hFdef, lintegral_shift_aux (firstHold Q i x)]
         rfl
     _ = ∫⁻ s in Set.Ioc 0 t, ∫⁻ x, F x s ∂ctmcStepMeasure hQ :=
         lintegral_lintegral_swap hF.aemeasurable
@@ -659,35 +654,30 @@ private theorem measurable_Kop (hQ : IsRateMatrix Q) {g : ι → ℝ → ℝ≥0
     (i : ι) : Measurable (Kop hQ g i) := by
   have hgu : Measurable fun p : ι × ℝ => g p.1 p.2 := measurable_from_prod_countable_right hg
   refine Measurable.lintegral_prod_right' (f := fun p : ℝ × ((ι → ι) × ℝ) =>
-    if hold Q i p.2 ≤ ENNReal.ofReal p.1 then g (p.2.1 i) (p.1 - (hold Q i p.2).toReal) else 0) ?_
+    if firstHold Q i p.2 ≤ ENNReal.ofReal p.1 then g (p.2.1 i) (p.1 - (firstHold Q i p.2).toReal)
+    else 0) ?_
   refine Measurable.ite ?_ ?_ measurable_const
-  · exact measurableSet_le ((measurable_hold i).comp measurable_snd)
+  · exact measurableSet_le ((measurable_firstHold i).comp measurable_snd)
       (ENNReal.measurable_ofReal.comp measurable_fst)
   · exact hgu.comp (((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd)).prodMk
       (measurable_fst.sub (ENNReal.measurable_toReal.comp
-        ((measurable_hold i).comp measurable_snd))))
+        ((measurable_firstHold i).comp measurable_snd))))
 
 omit [DiscreteMeasurableSpace ι] in
 private theorem measurable_Dfun (hQ : IsRateMatrix Q) (a i : ι) : Measurable (Dfun hQ a i) := by
   unfold Dfun
   split_ifs
-  · have : (fun s : ℝ => ctmcStepMeasure hQ {x | ENNReal.ofReal s < hold Q a x}) =
-        fun s => ∫⁻ x, {p : ℝ × ((ι → ι) × ℝ) | ENNReal.ofReal p.1 < hold Q a p.2}.indicator 1
+  · have : (fun s : ℝ => ctmcStepMeasure hQ {x | ENNReal.ofReal s < firstHold Q a x}) =
+        fun s => ∫⁻ x, {p : ℝ × ((ι → ι) × ℝ) | ENNReal.ofReal p.1 < firstHold Q a p.2}.indicator 1
           (s, x) ∂ctmcStepMeasure hQ := by
       funext s
-      rw [← lintegral_indicator_one (measurableSet_lt measurable_const (measurable_hold a))]
+      rw [← lintegral_indicator_one (measurableSet_lt measurable_const (measurable_firstHold a))]
       rfl
     rw [this]
     exact Measurable.lintegral_prod_right' (measurable_one.indicator
       (measurableSet_lt (ENNReal.measurable_ofReal.comp measurable_fst)
-        ((measurable_hold a).comp measurable_snd)))
+        ((measurable_firstHold a).comp measurable_snd)))
   · exact measurable_const
-
-omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
-private theorem continuous_ctmcTransition_apply' (Q : Matrix ι ι ℝ) (i j : ι) :
-    Continuous fun s => ctmcTransition Q s i j :=
-  continuous_iff_continuousAt.2 fun t =>
-    (hasDerivAt_pi.1 (hasDerivAt_pi.1 (hasDerivAt_ctmcTransition_backward Q t) i) j).continuousAt
 
 omit [DecidableEq ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
 private theorem offDiag_eq_zero_of_diag_eq_zero (hQ : IsRateMatrix Q) {a b : ι} (hab : a ≠ b)
@@ -697,14 +687,6 @@ private theorem offDiag_eq_zero_of_diag_eq_zero (hQ : IsRateMatrix Q) {a b : ι}
   rw [h0, eq_comm, neg_eq_zero, Finset.sum_eq_zero_iff_of_nonneg] at hd
   · exact hd b (Finset.mem_erase.2 ⟨hab.symm, Finset.mem_univ b⟩)
   · exact fun j hj => hQ.nonneg_of_ne (Finset.ne_of_mem_erase hj).symm
-
-private theorem stepMeasure_jump_eq (hQ : IsRateMatrix Q) (a b : ι) :
-    (Measure.pi fun k => (hQ.ctmcJumpPMF k).toMeasure) {ξ : ι → ι | ξ a = b} =
-      ENNReal.ofReal (ctmcJumpMatrix Q a b) := by
-  have hpre : {ξ : ι → ι | ξ a = b} = (Function.eval a : (ι → ι) → ι) ⁻¹' ({b} : Set ι) := rfl
-  rw [hpre, ← Measure.map_apply (measurable_pi_apply a) (measurableSet_singleton b),
-    Measure.pi_map_eval]
-  simp [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton b), IsRateMatrix.ctmcJumpPMF]
 
 private theorem hsrc_eq (hQ : IsRateMatrix Q) {a b : ι} (hab : a ≠ b) (j i : ι) {t : ℝ}
     (ht : 0 ≤ t) :
@@ -720,15 +702,15 @@ private theorem hsrc_eq (hQ : IsRateMatrix Q) {a b : ι} (hab : a ≠ b) (j i : 
   subst hia
   by_cases h0 : Q i i = 0
   · have hb : Q i b = 0 := hQ.offDiag_eq_zero_of_diag_eq_zero hab h0
-    have : hsrc hQ i b j i t = 0 := by simp [hsrc, hold, h0]
+    have : hsrc hQ i b j i t = 0 := by simp [hsrc, firstHold, h0]
     rw [this, hb]
     simp
   set q := -Q i i with hqdef
   have hq : 0 < q := lt_of_le_of_ne (neg_nonneg.2 (hQ.diag_nonpos i)) (fun h => h0 (by linarith))
-  have hhold : ∀ x : (ι → ι) × ℝ, hold Q i x = ENNReal.ofReal (x.2 / q) := fun x => by
-    simp [hold, h0, hqdef]
+  have hhold : ∀ x : (ι → ι) × ℝ, firstHold Q i x = ENNReal.ofReal (x.2 / q) := fun x => by
+    simp [firstHold, h0, hqdef]
   set φ : ℝ → ℝ := fun s => ctmcTransition Q s b j with hφ
-  have hφc : Continuous φ := continuous_ctmcTransition_apply' Q b j
+  have hφc : Continuous φ := continuous_ctmcTransition_apply Q b j
   have hφn : ∀ s, 0 ≤ s → 0 ≤ φ s := fun s hs => hQ.ctmcTransition_nonneg hs b j
   set I := ∫ s in (0 : ℝ)..t, Real.exp (-(q * s)) * φ (t - s) with hI
   -- the convolution side
@@ -736,7 +718,7 @@ private theorem hsrc_eq (hQ : IsRateMatrix Q) {a b : ι} (hab : a ≠ b) (j i : 
     have hD : ∀ s ∈ Set.Ioc (0 : ℝ) t, Dfun hQ i i s * ENNReal.ofReal (φ (t - s)) =
         ENNReal.ofReal (Real.exp (-(q * s)) * φ (t - s)) := by
       intro s hs
-      have hset : {x : (ι → ι) × ℝ | ENNReal.ofReal s < hold Q i x} =
+      have hset : {x : (ι → ι) × ℝ | ENNReal.ofReal s < firstHold Q i x} =
           Set.univ ×ˢ Set.Ioi (q * s) := by
         ext x
         simp only [Set.mem_ofPred_eq, hhold, Set.mem_prod, Set.mem_univ, true_and, Set.mem_Ioi]
@@ -815,9 +797,13 @@ private theorem hsrc_eq (hQ : IsRateMatrix Q) {a b : ι} (hab : a ≠ b) (j i : 
       have : (fun ξ : ι → ι => if ξ i = b then (1 : ℝ≥0∞) else 0) =
           {ξ : ι → ι | ξ i = b}.indicator 1 := by
         funext ξ; simp [Set.indicator]
+      have hpi : (Measure.pi fun k => (hQ.ctmcJumpPMF k).toMeasure) {ξ : ι → ι | ξ i = b} =
+          ctmcStepMeasure hQ {s | s.1 i = b} := by
+        rw [show {s : (ι → ι) × ℝ | s.1 i = b} = {ξ : ι → ι | ξ i = b} ×ˢ Set.univ by
+          ext s; simp, ctmcStepMeasure, Measure.prod_prod, measure_univ, mul_one]
       rw [this, lintegral_indicator_one (measurableSet_eq_fun (measurable_pi_apply i)
-        measurable_const), stepMeasure_jump_eq]
-      simp [ctmcJumpMatrix, h0, hab, hqdef]
+        measurable_const), hpi, ctmcStepMeasure_apply_eq hQ i b]
+      simp [IsRateMatrix.ctmcJumpPMF, ctmcJumpMatrix, h0, hab, hqdef]
     have h2 : ∫⁻ e, ENNReal.ofReal (g e) ∂expMeasure 1 = ENNReal.ofReal (q * I) := by
       rw [← ofReal_integral_eq_lintegral_ofReal hgi (ae_of_all _ hgn), hren, zero_mul, zero_add]
     rw [h1, h2]
@@ -858,7 +844,7 @@ private theorem iterate_Kop_hsrc (hQ : IsRateMatrix Q) {a b : ι} (hab : a ≠ b
         conv (fun s => ctmcTransition Q s b j) ((Kop hQ)^[n] (Dfun hQ a)) k u)
         (fun k u hu => ih k hu) i ht,
       Kop_const_mul hQ ENNReal.ofReal_ne_top,
-      Kop_conv hQ (continuous_ctmcTransition_apply' Q b j).measurable
+      Kop_conv hQ (continuous_ctmcTransition_apply Q b j).measurable
         (measurable_iterate_Kop_Dfun hQ a n)]
 
 private theorem measure_occSet_eq_iterate (hQ : IsRateMatrix Q) (a : ι) (n : ℕ) (i : ι) (s : ℝ) :
@@ -951,8 +937,8 @@ private theorem lintegral_ctmcJumpCount_mul (hQ : IsRateMatrix Q) {a b : ι} (ha
   simp_rw [lintegral_indicator_one (measurableSet_jumpSet _ _ _ _ _ _),
     measure_jumpSet_eq_iterate hQ a b j _ i ht, iterate_Kop_hsrc hQ hab j _ i ht]
   rw [ENNReal.tsum_mul_left]
-  have hφc : Continuous fun s => ctmcTransition Q s b j := continuous_ctmcTransition_apply' Q b j
-  have hPc : Continuous fun s => ctmcTransition Q s i a := continuous_ctmcTransition_apply' Q i a
+  have hφc : Continuous fun s => ctmcTransition Q s b j := continuous_ctmcTransition_apply Q b j
+  have hPc : Continuous fun s => ctmcTransition Q s i a := continuous_ctmcTransition_apply Q i a
   have hsum : ∑' n, conv (fun s => ctmcTransition Q s b j) ((Kop hQ)^[n] (Dfun hQ a)) i t =
       ENNReal.ofReal (∫ s in (0 : ℝ)..t,
         ctmcTransition Q s i a * ctmcTransition Q (t - s) b j) := by
@@ -996,8 +982,8 @@ private theorem intervalIntegral_matrix_apply (Q : Matrix ι ι ℝ) (a b i j : 
       funext s
       exact mul_single_mul_apply _ _ a b k l
     rw [this]
-    exact (continuous_ctmcTransition_apply' Q k a).mul
-      ((continuous_ctmcTransition_apply' Q b l).comp (continuous_const.sub continuous_id))
+    exact (continuous_ctmcTransition_apply Q k a).mul
+      ((continuous_ctmcTransition_apply Q b l).comp (continuous_const.sub continuous_id))
   have h := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) j).comp
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ι → ℝ) i)).intervalIntegral_comp_comm
     (hc.intervalIntegrable (μ := volume) 0 t)
@@ -1056,30 +1042,34 @@ private theorem integral_cond_ctmcOccupationTime (hQ : IsRateMatrix Q) (i a j : 
     ENNReal.toReal_inv, h1, mul_comm, div_eq_mul_inv]
 
 /-- **Expected jumps and time in a state of a finite chain, given its end state.** Let $Q$ be a
-rate matrix on a finite type, let $(X_s)_{s \ge 0}$ be the chain with generator $Q$ started at a
-state $i$ (`ctmcPath Q i` under `ctmcInputMeasure hQ`), and let $P(s) = e^{sQ}$
-(`ctmcTransition`). Let $j$ be a state and $t \ge 0$. For states $a \ne b$, let $N_{ab}(t)$ be
-the number of jumps of $X$ from $a$ to $b$ during $[0, t]$ (`ctmcJumpCount`, valued in
-$[0, \infty]$). For a state $a$, let $R_a(t) = \int_0^t \mathbf 1[X_s = a]\,ds$
-(`ctmcOccupationTime`). Then:
+rate matrix on a finite type and $i$ a state. Let $X$ be the chain with generator $Q$ started at
+$i$, with jump chain $Y$ and jump times $T$, built from i.i.d. steps (`ctmcPath`, `ctmcJumpChain`
+and `ctmcJumpTime` under `ctmcInputMeasure`), and let $P(s) = e^{sQ}$ (`ctmcTransition`). Let $j$
+be a state and $t \ge 0$. For states $a \ne b$, let $N_{ab}(t)$ be the number, in $[0, \infty]$,
+of indices $n \ge 0$ with $Y_n = a$, $Y_{n+1} = b$ and $T_{n+1} \le t$ (`ctmcJumpCount`). For a
+state $a$, let $R_a(t) = \int_0^t \mathbf 1[X_s = a]\,ds$ (`ctmcOccupationTime`). Then:
 
 1. for all states $a \ne b$, $\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big]
    = q_{ab} \int_0^t P_{ia}(s)\, P_{bj}(t-s)\, ds$, with a lower Lebesgue integral on the left;
    if $P_{ij}(t) > 0$, then under the law of the chain conditioned on $X_t = j$
    (`ProbabilityTheory.cond`), $\mathbb E[N_{ab}(t)] = q_{ab} \int_0^t P_{ia}(s)\, P_{bj}(t-s)\, ds
    / P_{ij}(t)$; and $\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big]$ is the $(i, j)$ entry of
-   $q_{ab} \int_0^t e^{sQ} E_{ab}\, e^{(t-s)Q}\, ds$, where $E_{ab}$ is the matrix unit
-   (`Matrix.single a b 1`) and the integral is taken entrywise;
+   $q_{ab} \int_0^t e^{sQ} E_{ab}\, e^{(t-s)Q}\, ds$, where $E_{ab}$ is the matrix whose only
+   nonzero entry is a $1$ at $(a, b)$ (`Matrix.single`) and the integral is taken entrywise;
 2. for every state $a$, $\mathbb E\big[R_a(t)\,\mathbf 1[X_t = j]\big]
    = \int_0^t P_{ia}(s)\, P_{aj}(t-s)\, ds$, and if $P_{ij}(t) > 0$, then under the law of the
    chain conditioned on $X_t = j$, $\mathbb E[R_a(t)] = \int_0^t P_{ia}(s)\, P_{aj}(t-s)\, ds
    / P_{ij}(t)$.
 
-Source: derived here, for the $(i, j)$ entries of equations (2.3) and (2.11) of V. N. Minin and
-M. A. Suchard, "Fast, accurate and simulation-free stochastic mapping", *Philosophical
-Transactions of the Royal Society B* 363 (2008), 3985–3995, §2, with the labelled transition
-$a \to b$ and the reward vector of the state $a$, and of its local expectations (2.2). That source
-counts transitions during $[0, t)$ and credits (2.3) to Ball and Milne (2005). -/
+Source: V. N. Minin and M. A. Suchard, "Fast, accurate and simulation-free stochastic mapping",
+*Philosophical Transactions of the Royal Society B* 363 (2008), 3985–3995, §2: the formulas for
+$\mathbb E\big[N_{ab}(t)\,\mathbf 1[X_t = j]\big]$ and
+$\mathbb E\big[R_a(t)\,\mathbf 1[X_t = j]\big]$ and the matrix form are the $(i, j)$ entries of
+its equations (2.3) and (2.11) for its local expectations (2.2), with the label set
+$L = \{(a, b)\}$ and the reward vector of the state $a$; the source credits (2.3) to Ball and
+Milne (2005). Derived here: the conditional forms given $X_t = j$, and the jump formulas for the
+count above, of the jumps of the jump chain by time $t$; the source counts the transitions of the
+path during $[0, t)$. -/
 theorem expectation_ctmcJumpCount_ctmcOccupationTime (hQ : IsRateMatrix Q) (i j : ι)
     (t : ℝ≥0) :
     (∀ a b, a ≠ b →
