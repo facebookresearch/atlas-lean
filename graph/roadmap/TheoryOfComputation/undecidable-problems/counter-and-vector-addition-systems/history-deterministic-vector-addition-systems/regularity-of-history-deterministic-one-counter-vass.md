@@ -7,7 +7,8 @@ counter by $-1$, $0$, or $+1$, rather than carrying a binary-coded increment.
 Regular means recognized by a finite automaton.
 
 The bound also holds for inputs with silent transitions, with the resolver
-convention of [Eliminating silent transitions from history-deterministic one-counter VASS](eliminating-silent-transitions-from-one-counter-hd-vass.md). In that case the first construction removes silent
+convention described in [Silent-response resolvers for one-counter VASS](silent-response-resolvers-for-one-counter-vass.md).
+In that case the first construction removes silent
 transitions while preserving the language and history-determinism. The
 compilation into a deterministic one-counter automaton takes the resulting
 $\varepsilon$-free system as input.
@@ -15,6 +16,7 @@ $\varepsilon$-free system as input.
 ## Depends on
 
 - [History-deterministic VASS and their acceptance semantics](history-deterministic-vector-addition-systems.md)
+- [Silent-response resolvers for one-counter VASS](silent-response-resolvers-for-one-counter-vass.md)
 - [Regular languages and recognition by finite automata](../../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
 - [The class EXPSPACE](../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
 

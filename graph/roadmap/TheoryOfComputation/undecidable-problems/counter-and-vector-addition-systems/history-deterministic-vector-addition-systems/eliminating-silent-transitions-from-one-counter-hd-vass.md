@@ -4,16 +4,10 @@ Under coverability acceptance, history-deterministic one-counter VASS with
 silent transitions and those without silent transitions recognize exactly the
 same languages of finite words.
 
-In the silent-step convention used in the proof, the resolver responding to
-an input letter $a$ may choose an enabled $a$-transition followed by a finite
-sequence of enabled $\varepsilon$-transitions. These silent moves read no new
-letter: the choice uses the run so far and $a$, not the next input letter.
-The resolved run must accept every word in the language. In the
-$\varepsilon$-free system a response is just the single letter transition.
-
 ## Depends on
 
 - [History-deterministic VASS and their acceptance semantics](history-deterministic-vector-addition-systems.md)
+- [Silent-response resolvers for one-counter VASS](silent-response-resolvers-for-one-counter-vass.md)
 
 ## Proof depends on
 

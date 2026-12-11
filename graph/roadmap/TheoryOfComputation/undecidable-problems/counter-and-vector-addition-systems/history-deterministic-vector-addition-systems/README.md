@@ -26,6 +26,7 @@ The undecidability reductions already use inputs without silent transitions.
 
 ## Reductions and proof ingredients
 
+- [Silent-response resolvers for one-counter VASS](silent-response-resolvers-for-one-counter-vass.md)
 - [Eliminating silent transitions from history-deterministic one-counter VASS](eliminating-silent-transitions-from-one-counter-hd-vass.md)
 - [Final-state deterministic one-counter automata](final-state-deterministic-one-counter-automata.md)
 - [Two-counter nontermination as language inclusion](two-counter-nontermination-as-language-inclusion.md)
@@ -35,6 +36,7 @@ The undecidability reductions already use inputs without silent transitions.
 - [Union of history-deterministic coverability languages](union-of-history-deterministic-coverability-languages.md)
 - [A bounded tail separates nondeterministic and history-deterministic reachability languages](bounded-tail-separates-reachability-languages.md)
 - [The universality input for the reachability reduction](universality-input-for-the-reachability-reduction.md)
+- [Converting a succinct one-counter net to unary updates](succinct-to-unary-conversion-for-one-counter-nets.md)
 - [Compiling a one-counter resolver into a deterministic automaton](one-counter-resolver-compilation.md)
 - [The one-zero-test product for the inclusion algorithm](one-zero-test-product-for-inclusion.md)
 - [The regularity test on the compiled one-counter automaton](one-counter-regularity-algorithm-obligations.md)
