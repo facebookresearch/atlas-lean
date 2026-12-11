@@ -98,8 +98,8 @@ polynomial with positive leading coefficient and $f(0)<0$. For each $m\ge3$, inf
 primes not congruent to one modulo $m$ divide a nonzero value of $f$ at a natural argument.
 
 Source: P. Pollack, [*Not Always Buried Deep*](https://www.pollack-math.net/NABDofficial.pdf),
-Chapter 1, Exercise 14(b), p. 37, the negative-constant-term case of Bauer's theorem; the proof of
-this exercise case is derived here. -/
+Chapter 1, Exercise 14(b), p. 37, where the negative-constant-term case of Bauer's theorem is posed
+as an exercise; the proof is derived here. -/
 public theorem bauer_prime_divisors_of_negative_constant (f : ℤ[X]) (hl : 0 < f.leadingCoeff)
     (hzero : f.eval 0 < 0) {m : ℕ} (hm : 3 ≤ m) :
     {p : ℕ | p.Prime ∧ ¬ p ≡ 1 [MOD m] ∧ ∃ n : ℕ, f.eval (n : ℤ) ≠ 0 ∧
