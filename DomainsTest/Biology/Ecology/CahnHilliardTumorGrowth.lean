@@ -7,8 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.CahnHilliardTumorGrowth
+public import Domains.Biology.Ecology.CahnHilliardTumorGrowth
 
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.Pi
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -40,7 +45,178 @@ open Set MeasureTheory
 open MathlibExt.Probability.FokkerPlanck (grad divergence)
 open WantedExt.Biology.CahnHilliardTumorGrowthWanted
 
-namespace DomainsTest.Biology.CahnHilliardTumorGrowth
+namespace DomainsTest.Biology.Ecology.CahnHilliardTumorGrowth
+
+private lemma unit_domain_frontier :
+    frontier {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} =
+      {x | x 0 = 0 ∨ x 0 = 1} := by
+  have h := (Homeomorph.piUnique (fun _ : Fin 1 => ℝ)).preimage_frontier (Ioo (0 : ℝ) 1)
+  rw [frontier_Ioo (by norm_num : (0 : ℝ) < 1)] at h
+  change (Homeomorph.piUnique (fun _ : Fin 1 => ℝ)) ⁻¹' {0, 1} =
+    frontier {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} at h
+  rw [← h]
+  ext x
+  simp
+
+private lemma unit_domain_smooth :
+    SmoothDomain {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1}
+      (fun x _ => if x 0 = 0 then -1 else 1) := by
+  refine ⟨isOpen_Ioo.preimage (continuous_apply 0), ?_, ?_, ?_, ?_⟩
+  · have hb : Bornology.IsBounded (univ.pi (fun _ : Fin 1 => Icc (0 : ℝ) 1)) :=
+      (isCompact_univ_pi (fun _ : Fin 1 => isCompact_Icc)).isBounded
+    apply hb.subset
+    intro x hx
+    simp only [mem_pi, mem_univ, forall_const]
+    intro i
+    have hi : i = 0 := Subsingleton.elim _ _
+    simpa only [hi] using ⟨hx.1.le, hx.2.le⟩
+  · change IsConnected ((Homeomorph.piUnique (fun _ : Fin 1 => ℝ)) ⁻¹' Ioo (0 : ℝ) 1)
+    exact (Homeomorph.isConnected_preimage _).2 (isConnected_Ioo (by norm_num))
+  · rw [unit_domain_frontier]
+    have heq : {x : Fin 1 → ℝ | x 0 = 0 ∨ x 0 = 1} =
+        {(fun _ => (0 : ℝ)), (fun _ => (1 : ℝ))} := by
+      ext x
+      simp [funext_iff, Fin.forall_fin_one]
+    rw [heq]
+    exact ((finite_singleton (fun _ : Fin 1 => (1 : ℝ))).insert
+      (fun _ => (0 : ℝ))).measure_zero volume
+  · intro x hx
+    rw [unit_domain_frontier] at hx
+    rcases hx with hx | hx
+    · refine ⟨{y : Fin 1 → ℝ | y 0 < 1}, (fun y => -y 0),
+        isOpen_Iio.preimage (continuous_apply 0), ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · change x 0 < 1
+        rw [hx]
+        norm_num
+      · exact (contDiff_apply ℝ (fun _ : Fin 1 => ℝ) 0).neg.contDiffOn
+      · simp [hx]
+      · intro y hy
+        change (0 < y 0 ∧ y 0 < 1) ↔ -y 0 < 0
+        constructor
+        · intro h
+          linarith [h.1]
+        · intro h
+          exact ⟨by linarith, hy⟩
+      · have hg : grad (fun y : Fin 1 → ℝ => -y 0) x = fun _ => -1 := by
+          ext i
+          have hi : i = 0 := Subsingleton.elim _ _
+          simp [grad, MathlibExt.Probability.FokkerPlanck.pderiv, hi,
+            fderiv_fun_neg, fderiv_apply (𝕜 := ℝ) (Φ := fun y : Fin 1 → ℝ => y)
+              (x := x) differentiableAt_id (0 : Fin 1)]
+        rw [hg]
+        intro h
+        have := congrFun h 0
+        norm_num at this
+      · have hg : grad (fun y : Fin 1 → ℝ => -y 0) x = fun _ => -1 := by
+          ext i
+          have hi : i = 0 := Subsingleton.elim _ _
+          simp [grad, MathlibExt.Probability.FokkerPlanck.pderiv, hi,
+            fderiv_fun_neg, fderiv_apply (𝕜 := ℝ) (Φ := fun y : Fin 1 → ℝ => y)
+              (x := x) differentiableAt_id (0 : Fin 1)]
+        rw [hg]
+        ext i
+        simp [hx]
+    · refine ⟨{y : Fin 1 → ℝ | 0 < y 0}, (fun y => y 0 - 1),
+        isOpen_Ioi.preimage (continuous_apply 0), ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · change 0 < x 0
+        rw [hx]
+        norm_num
+      · exact ((contDiff_apply ℝ (fun _ : Fin 1 => ℝ) 0).sub contDiff_const).contDiffOn
+      · simp [hx]
+      · intro y hy
+        change (0 < y 0 ∧ y 0 < 1) ↔ y 0 - 1 < 0
+        constructor
+        · intro h
+          linarith [h.2]
+        · intro h
+          exact ⟨hy, by linarith⟩
+      · have hg : grad (fun y : Fin 1 → ℝ => y 0 - 1) x = fun _ => 1 := by
+          ext i
+          have hi : i = 0 := Subsingleton.elim _ _
+          simp [grad, MathlibExt.Probability.FokkerPlanck.pderiv, hi,
+            fderiv_fun_sub (𝕜 := ℝ) (f := fun y : Fin 1 → ℝ => y 0)
+              (g := fun _ => (1 : ℝ)) (differentiableAt_apply 0 x) (differentiableAt_const (1 : ℝ)),
+            fderiv_apply (𝕜 := ℝ) (Φ := fun y : Fin 1 → ℝ => y)
+              (x := x) differentiableAt_id (0 : Fin 1)]
+        rw [hg]
+        intro h
+        have := congrFun h 0
+        norm_num at this
+      · have hg : grad (fun y : Fin 1 → ℝ => y 0 - 1) x = fun _ => 1 := by
+          ext i
+          have hi : i = 0 := Subsingleton.elim _ _
+          simp [grad, MathlibExt.Probability.FokkerPlanck.pderiv, hi,
+            fderiv_fun_sub (𝕜 := ℝ) (f := fun y : Fin 1 → ℝ => y 0)
+              (g := fun _ => (1 : ℝ)) (differentiableAt_apply 0 x) (differentiableAt_const (1 : ℝ)),
+            fderiv_apply (𝕜 := ℝ) (Φ := fun y : Fin 1 → ℝ => y)
+              (x := x) differentiableAt_id (0 : Fin 1)]
+        rw [hg]
+        ext i
+        simp [hx]
+
+private lemma unit_domain_closure :
+    closure {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} =
+      {x | x 0 ∈ Icc (0 : ℝ) 1} := by
+  have h := (Homeomorph.piUnique (fun _ : Fin 1 => ℝ)).preimage_closure (Ioo (0 : ℝ) 1)
+  rw [closure_Ioo (by norm_num : (0 : ℝ) ≠ 1)] at h
+  change {x : Fin 1 → ℝ | x 0 ∈ Icc (0 : ℝ) 1} =
+    closure {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} at h
+  exact h.symm
+
+private lemma unit_domain_divergence :
+    NoFluxDivergenceTheorem {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1}
+      (fun x _ => if x 0 = 0 then -1 else 1) := by
+  intro F hF _hint hnormal
+  have hclose (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) :
+      (fun _ : Fin 1 => r) ∈ closure {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} := by
+    rwa [unit_domain_closure]
+  have hd (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) :
+      HasDerivAt (fun r => F (fun _ : Fin 1 => r) 0)
+        (divergence F (fun _ : Fin 1 => r)) r := by
+    have hc := (contDiffAt_pi.1 (hF _ (hclose r hr))) (0 : Fin 1)
+    have hline : HasDerivAt (fun r : ℝ => fun _ : Fin 1 => r) (Pi.single 0 1) r := by
+      convert hasDerivAt_single (0 : Fin 1) r using 1
+      ext s i
+      have hi : i = 0 := Subsingleton.elim _ _
+      simp [hi]
+    simpa only [divergence, MathlibExt.Probability.FokkerPlanck.pderiv,
+      Fin.sum_univ_one, Function.comp_def] using
+      (hc.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt r hline
+  have hcont : ContinuousOn (fun r => divergence F (fun _ : Fin 1 => r)) (Icc (0 : ℝ) 1) := by
+    intro r hr
+    have hc := (contDiffAt_pi.1 (hF _ (hclose r hr))) (0 : Fin 1)
+    have hcl := (hc.continuousAt_fderiv (by norm_num)).clm_apply
+      (continuousAt_const (y := (Pi.single (0 : Fin 1) (1 : ℝ))))
+    simpa only [divergence, MathlibExt.Probability.FokkerPlanck.pderiv,
+      Fin.sum_univ_one, Function.comp_def, id_eq] using
+      (hcl.comp ((continuous_pi (fun _ : Fin 1 => continuous_id)).continuousAt))
+        |>.continuousWithinAt
+  have hi : IntervalIntegrable (fun r => divergence F (fun _ : Fin 1 => r)) volume 0 1 :=
+    (hcont.mono (by rw [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)])).intervalIntegrable
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun r hr => hd r (by simpa only [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using hr)) hi
+  have hleft : F (fun _ : Fin 1 => (0 : ℝ)) 0 = 0 := by
+    have h := hnormal (fun _ => 0) (by rw [unit_domain_frontier]; exact Or.inl rfl)
+    simpa using h
+  have hright : F (fun _ : Fin 1 => (1 : ℝ)) 0 = 0 := by
+    have h := hnormal (fun _ => 1) (by rw [unit_domain_frontier]; exact Or.inr rfl)
+    simpa using h
+  let e := MeasurableEquiv.piUnique (fun _ : Fin 1 => ℝ)
+  have hpres : MeasurePreserving e.symm volume volume :=
+    MeasurePreserving.symm e (volume_preserving_piUnique (fun _ : Fin 1 => ℝ))
+  have he (r : ℝ) : e.symm r = fun _ => r := by
+    ext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have hchange := hpres.setIntegral_preimage_emb e.symm.measurableEmbedding
+    (divergence F) {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1}
+  have heq : (∫ r in Ioo (0 : ℝ) 1, divergence F (fun _ : Fin 1 => r)) =
+      ∫ x in {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1}, divergence F x := by
+    simpa only [he, preimage_ofPred_eq, Ioo, mem_ofPred_eq] using hchange
+  rw [← heq, ← integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1), hftc, hleft, hright]
+  simp
 
 private noncomputable def quartic : ℝ → ℝ := fun r => r ^ 2 * (1 - r) ^ 2 / 4
 
@@ -349,15 +525,7 @@ private lemma decaying_solution
     · simpa using (continuous_const : Continuous (fun _ : Fin 1 → ℝ => (0 : ℝ)))
     · simpa using (continuous_const : Continuous (fun _ : Fin 1 → ℝ => (0 : ℝ)))
 
-private theorem forced_concrete
-    (d : ℕ) (hd : 0 < d) (Ω : Set (Fin d → ℝ))
-    (ν : (Fin d → ℝ) → Fin d → ℝ) (hΩ : SmoothDomain Ω ν)
-    (hdiv : NoFluxDivergenceTheorem Ω ν) (T ε : ℝ) (hT : 0 < T) (hε : 0 < ε)
-    (Ψ m : ℝ → ℝ)
-    (hΨ : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 Ψ r)
-    (hwells : IsMinOn Ψ univ 0 ∧ IsMinOn Ψ univ 1)
-    (hm : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 m r ∧ 0 ≤ m r)
-    :
+private theorem forced_concrete :
     (let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
      let φ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun t _ => (1 + t) / 4
      HasDerivAt (fun t => ∫ x in Ω₁, φ₁ t x) (1 / 4) (1 / 2) ∧
@@ -367,7 +535,10 @@ private theorem forced_concrete
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
   let φ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun t _ => (1 + t) / 4
   let μ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun t x => deriv quartic (φ₁ t x)
-  have hdata := (mass_energy_balances d hd Ω ν hΩ hdiv T ε hT hε Ψ m hΨ hwells hm).2
+  have hdata := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth
+    unit_domain_divergence 1 1 (by norm_num) (by norm_num) quartic (fun _ => 1)
+    quartic_conditions.1 quartic_conditions.2
+    (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).2
   have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ hdata.1 hdata.2.1
     1 1 (by norm_num) (by norm_num) quartic (fun _ => 1) quartic_conditions.1
     quartic_conditions.2 (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
@@ -380,15 +551,7 @@ private theorem forced_concrete
     simp [integral_const, Measure.real, volume_pi, Measure.pi_pi]
   exact ⟨by simpa only [hsource] using hb.1, hdata.2.2.2.1.deriv, hdata.2.2.2.2⟩
 
-private theorem unforced_concrete_with_vanishing_mobility
-    (d : ℕ) (hd : 0 < d) (Ω : Set (Fin d → ℝ))
-    (ν : (Fin d → ℝ) → Fin d → ℝ) (hΩ : SmoothDomain Ω ν)
-    (hdiv : NoFluxDivergenceTheorem Ω ν) (T ε : ℝ) (hT : 0 < T) (hε : 0 < ε)
-    (Ψ m : ℝ → ℝ)
-    (hΨ : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 Ψ r)
-    (hwells : IsMinOn Ψ univ 0 ∧ IsMinOn Ψ univ 1)
-    (hm : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 m r ∧ 0 ≤ m r)
-    :
+private theorem unforced_concrete_with_vanishing_mobility :
     (let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
      let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
      let φ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun _ _ => 1 / 2
@@ -399,9 +562,8 @@ private theorem unforced_concrete_with_vanishing_mobility
   let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
   let φ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun _ _ => 1 / 2
-  have hdata := (mass_energy_balances d hd Ω ν hΩ hdiv T ε hT hε Ψ m hΨ hwells hm).2
-  have hsol := stationary_half_solution hdata.1
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ hdata.1 hdata.2.1
+  have hsol := stationary_half_solution unit_domain_smooth
+  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
     1 1 (by norm_num) (by norm_num) quartic (fun _ => 0) quartic_conditions.1
     quartic_conditions.2 (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
     φ₁ 0 0 0 hsol (1 / 2) (by norm_num)
@@ -411,14 +573,7 @@ private theorem unforced_concrete_with_vanishing_mobility
     simpa only [dissipationDensity, zero_mul, integral_zero, neg_zero] using hu.2.1
   · norm_num [energyDensity, quartic, φ₁, grad, MathlibExt.Probability.FokkerPlanck.pderiv]
 
-private theorem unforced_concrete_with_positive_dissipation
-    (d : ℕ) (hd : 0 < d) (Ω : Set (Fin d → ℝ))
-    (ν : (Fin d → ℝ) → Fin d → ℝ) (hΩ : SmoothDomain Ω ν)
-    (hdiv : NoFluxDivergenceTheorem Ω ν) (T ε : ℝ) (hT : 0 < T) (hε : 0 < ε)
-    (Ψ m : ℝ → ℝ)
-    (hΨ : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 Ψ r)
-    (hwells : IsMinOn Ψ univ 0 ∧ IsMinOn Ψ univ 1)
-    (hm : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 m r ∧ 0 ≤ m r) :
+private theorem unforced_concrete_with_positive_dissipation :
     (let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
      let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
      IsNoFluxSolutionOn Ω₁ ν₁ (Ioo 0 1) (fun _ => 0) (fun _ => 1) 1
@@ -432,9 +587,8 @@ private theorem unforced_concrete_with_positive_dissipation
        deriv (energy Ω₁ (fun _ => 0) 1 decayingPhase) (1 / 2) < 0) := by
   let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
-  have hdata := (mass_energy_balances d hd Ω ν hΩ hdiv T ε hT hε Ψ m hΨ hwells hm).2
-  have hsol := decaying_solution hdata.1
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ hdata.1 hdata.2.1
+  have hsol := decaying_solution unit_domain_smooth
+  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
     1 1 (by norm_num) (by norm_num) (fun _ => 0) (fun _ => 1)
     (fun r hr => contDiffAt_const) (by constructor <;> intro r hr <;> exact le_rfl)
     (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
@@ -460,21 +614,13 @@ private theorem unforced_concrete_with_positive_dissipation
     apply (integral_pos_iff_support_of_nonneg hn
       ((hsol.2.2.2.2.2 (1 / 2) (by norm_num)).2.2.2.1)).2
     rw [Measure.restrict_apply hf.isOpen_support.measurableSet]
-    exact (hf.isOpen_support.inter hdata.1.1).measure_pos volume
+    exact (hf.isOpen_support.inter unit_domain_smooth.1).measure_pos volume
       ⟨(fun _ => 1 / 2), hx, by norm_num [Ω₁]⟩
   refine ⟨hsol, hu.1, hu.2.1, hdiss, ?_⟩
   rw [hu.2.1.deriv]
   exact neg_neg_of_pos hdiss
 
-private theorem advective_concrete
-    (d : ℕ) (hd : 0 < d) (Ω : Set (Fin d → ℝ))
-    (ν : (Fin d → ℝ) → Fin d → ℝ) (hΩ : SmoothDomain Ω ν)
-    (hdiv : NoFluxDivergenceTheorem Ω ν) (T ε : ℝ) (hT : 0 < T) (hε : 0 < ε)
-    (Ψ m : ℝ → ℝ)
-    (hΨ : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 Ψ r)
-    (hwells : IsMinOn Ψ univ 0 ∧ IsMinOn Ψ univ 1)
-    (hm : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 m r ∧ 0 ≤ m r)
-    :
+private theorem advective_concrete :
     (let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
      let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
      let S₁ := divergence (fun x => cosinePhase x • sineVelocity x)
@@ -486,9 +632,8 @@ private theorem advective_concrete
          (∫ x in Ω₁, cosinePhase x * ∑ i, sineVelocity x i * grad cosineChemical x i) = 0) := by
   let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
-  have hdata := (mass_energy_balances d hd Ω ν hΩ hdiv T ε hT hε Ψ m hΨ hwells hm).2
-  have hsol := advective_solution hdata.1
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ hdata.1 hdata.2.1
+  have hsol := advective_solution unit_domain_smooth
+  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
     1 1 (by norm_num) (by norm_num) (fun _ => 0) (fun _ => 0)
     (fun r hr => contDiffAt_const) (by constructor <;> intro r hr <;> exact le_rfl)
     (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
@@ -512,4 +657,4 @@ private theorem advective_concrete
     rw [he, deriv_const] at he'
     simpa only [dissipationDensity, zero_mul, integral_zero, neg_zero, zero_add] using he'.symm
 
-end DomainsTest.Biology.CahnHilliardTumorGrowth
+end DomainsTest.Biology.Ecology.CahnHilliardTumorGrowth
