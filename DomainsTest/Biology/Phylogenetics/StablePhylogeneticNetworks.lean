@@ -28,7 +28,9 @@ private def twinForks : Network (Fin 5) Bool :=
     wf := by
       apply Subrelation.wf _ (measure (fun i : Fin 5 => 5 - i.val)).wf
       intro a b
-      fin_cases a <;> fin_cases b <;> decide } 0
+      exact (by decide : ∀ a b : Fin 5,
+        a ∈ (![{1, 2}, {3, 4}, {3, 4}, 0, 0] b : Multiset (Fin 5)) →
+        5 - a.val < 5 - b.val) a b } 0
 
 example : twinForks.Compressed ∧ ¬twinForks.Stable := by
   refine ⟨fun _ => ⟨PEmpty.elim⟩, ?_⟩

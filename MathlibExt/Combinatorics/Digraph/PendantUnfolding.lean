@@ -260,7 +260,7 @@ private theorem normalize_eq_iff {L : Type*} (s t : Shape L) : s.normalize = t.n
   rfl
 
 /-- Two finite labelled trees are unordered-isomorphic if their roots can be related so that
-related vertices have equal labels and their child multisets admit a bijective matching by the
+related vertices have equal labels and their child multisets have a bijective matching by the
 same relation. `Multiset.Rel` pairs off individual occurrences, not merely distinct child types.
 For finite trees recursive child matchings give an isomorphism of the rooted, labelled trees.
 Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5;
@@ -269,7 +269,7 @@ def Shape.Isomorphic {L : Type*} (s t : Shape L) : Prop :=
   ∃ R : Shape L → Shape L → Prop, R s t ∧ ∀ a b, R a b → a.rootLabel = b.rootLabel ∧
     Multiset.Rel R a.children b.children
 
-/-- Two finite labelled trees, with arbitrary list orders on their children, admit a label- and
+/-- Two finite labelled trees, with arbitrary list orders on their children, have a label- and
 multiplicity-preserving match at every vertex if and only if their unordered normalizations are
 equal. This identifies the equivalence relation used in the pendant-type quotient.
 Sources: Derived here from Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
