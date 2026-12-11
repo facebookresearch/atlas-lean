@@ -161712,7 +161712,7 @@
 "MetaMathlibExt.isDumontThomasRep_zero": "c57e7888d0ad75c1",
 "MetaMathlibExt.isDyckHeightAtMostThree_iff_prefix_balance": "bbeffc683a8edcf4",
 "MetaMathlibExt.isETiling_iff_exists_mul": "6f23f5972de2821d",
-"MetaMathlibExt.isEquilibriousWord_iff_deletion_iterate_prepend": "b4b88b4ac5f9b86d",
+"MetaMathlibExt.isEquilibriousWord_iff_deletion_iterate_prepend": "f90699a98cb0b3b6",
 "MetaMathlibExt.isEquilibriousWord_reverse": "4098faaf12271d0f",
 "MetaMathlibExt.isEquivalent_add_choose": "af4695f31e9be28b",
 "MetaMathlibExt.isEquivalent_card_primeFactors_three_mod_four": "9c65c2aa46922067",
