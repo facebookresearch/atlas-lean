@@ -198,7 +198,8 @@ of the vertex interval. The endpoints `e` increase from zero to the last vertex.
 edge `p → i + 1` enters its child's block `(e i, e (i+1)]` from the image of `p`, then traverses
 consecutive vertices of that block. Different tree edges have different child blocks, so their
 paths share neither an internal vertex nor an edge. The blocks exhaust all non-root vertices.
-Deleting unused edges therefore gives a support tree whose base tree is `T`.
+When `T` is a phylogenetic tree on these taxa, deleting unused edges gives a support tree whose
+base tree is `T`.
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 def HasSpanningSubdivision {n : ℕ} (T N : Diagram n) : Prop :=
