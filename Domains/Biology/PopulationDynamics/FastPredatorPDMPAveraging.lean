@@ -140,7 +140,8 @@ theorem Parameters.flow_contraction (p : Parameters) (hp : p.D < p.r * p.B) (k :
   have hd := (Real.exp_pos _).trans_le hden
   have heq : p.equilibrium k = a / p.C := max_eq_left (div_nonneg ha.le p.hC.le)
   have hflow : p.predator ε k h t = h * e / den := by
-    simp only [Parameters.predator, if_neg hε.ne', if_neg ha.ne']
+    have ha' : p.growth k ≠ 0 := ha.ne'
+    simp only [Parameters.predator, ite_eq_right hε.ne', ite_eq_right ha']
     rw [show p.growth k * t / ε = a * x by dsimp [a, x]; ring]
   have herr : p.predator ε k h t - p.equilibrium k = (h - p.equilibrium k) / den := by
     rw [hflow, heq, eq_div_iff hd.ne', sub_mul, div_mul_cancel₀ _ hd.ne']
