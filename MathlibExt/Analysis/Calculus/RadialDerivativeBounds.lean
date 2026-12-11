@@ -72,16 +72,17 @@ $y$ otherwise. Set $F=0$ at all remaining points. In particular its value at the
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6(b),
 p. 50. This explicit construction is given here for the requested example. -/
-noncomputable def exampleFun (p : ℝ × ℝ) : ℝ := by
+noncomputable def rationalSlopeDominantCoord (p : ℝ × ℝ) : ℝ := by
   classical
   exact if p.1 ≠ 0 ∧ ¬Irrational (p.2 / p.1) then (if |p.2| ≤ |p.1| then p.1 else p.2) else 0
 
 open Classical in
-private lemma example_eq (p : ℝ × ℝ) : exampleFun p =
+private lemma example_eq (p : ℝ × ℝ) : rationalSlopeDominantCoord p =
     if active p then (if |p.2| ≤ |p.1| then p.1 else p.2) else 0 := rfl
 
 open Classical in
-private theorem abs_example (p : ℝ × ℝ) : |exampleFun p| = if active p then ‖p‖ else 0 := by
+private theorem abs_example (p : ℝ × ℝ) :
+    |rationalSlopeDominantCoord p| = if active p then ‖p‖ else 0 := by
   classical
   by_cases h : active p
   · simp only [example_eq, ite_eq_left h, Prod.norm_def, Real.norm_eq_abs]
@@ -90,10 +91,11 @@ private theorem abs_example (p : ℝ × ℝ) : |exampleFun p| = if active p then
     · rw [max_eq_right (le_of_not_ge hy)]
   · simp [example_eq, h]
 
-private theorem homogeneous (t : ℝ) (p : ℝ × ℝ) : exampleFun (t • p) = t * exampleFun p := by
+private theorem homogeneous (t : ℝ) (p : ℝ × ℝ) :
+    rationalSlopeDominantCoord (t • p) = t * rationalSlopeDominantCoord p := by
   classical
   by_cases ht : t = 0
-  · simp [ht, exampleFun]
+  · simp [ht, rationalSlopeDominantCoord]
   have ha : active (t • p) ↔ active p := by
     change (t * p.1 ≠ 0 ∧ ¬Irrational (t * p.2 / (t * p.1))) ↔ _
     rw [mul_div_mul_left _ _ ht]
@@ -113,10 +115,10 @@ value at most one. Ties between coordinates are resolved by choosing $x$.
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6(b),
 p. 50. The linear restrictions and uniform bound are verified here for the explicit example. -/
 theorem example_radial_deriv (u : ℝ × ℝ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => exampleFun (s • u)) (exampleFun u) t ∧
-      (u.1 ^ 2 + u.2 ^ 2 = 1 → |exampleFun u| ≤ 1) := by
+    HasDerivAt (fun s : ℝ => rationalSlopeDominantCoord (s • u)) (rationalSlopeDominantCoord u) t ∧
+      (u.1 ^ 2 + u.2 ^ 2 = 1 → |rationalSlopeDominantCoord u| ≤ 1) := by
   constructor
-  · simp only [homogeneous]; simpa using (hasDerivAt_id t).mul_const (exampleFun u)
+  · simp only [homogeneous]; simpa using (hasDerivAt_id t).mul_const (rationalSlopeDominantCoord u)
   · intro h
     rw [abs_example]; split_ifs
     · rw [Prod.norm_def, max_le_iff]; simp only [Real.norm_eq_abs, abs_le]
@@ -155,7 +157,8 @@ only if $p=(0,0)$. Thus no other point of the plane is a continuity point.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise 8.4.6,
 p. 50. The continuity classification is proved here for the explicit example solving part (b). -/
-theorem example_continuousAt_iff (p : ℝ × ℝ) : ContinuousAt exampleFun p ↔ p = 0 := by
+theorem example_continuousAt_iff (p : ℝ × ℝ) :
+    ContinuousAt rationalSlopeDominantCoord p ↔ p = 0 := by
   classical
   constructor
   · intro hc
@@ -164,15 +167,38 @@ theorem example_continuousAt_iff (p : ℝ × ℝ) : ContinuousAt exampleFun p �
       simpa [active, Irrational] using dense_slopes (range ((↑) : ℚ → ℝ)) Rat.denseRange_cast
     have hB := dense_slopes _ dense_irrational
     have h₁ := agree_at _ hA hf continuous_norm.continuousAt (fun z hz => by
-      change |exampleFun z| = ‖z‖; rw [abs_example, ite_eq_left (show active z from hz)])
+      change |rationalSlopeDominantCoord z| = ‖z‖
+      rw [abs_example, ite_eq_left (show active z from hz)])
     have h₂ := agree_at _ hB hf (continuousAt_const (y := (0 : ℝ))) (fun z hz => by
-      change |exampleFun z| = 0; rw [abs_example, ite_eq_right (fun ha => ha.2 hz.2)])
+      change |rationalSlopeDominantCoord z| = 0
+      rw [abs_example, ite_eq_right (fun ha => ha.2 hz.2)])
     exact norm_eq_zero.mp (h₁.symm.trans h₂)
   · rintro rfl
-    have h₀ : exampleFun (0 : ℝ × ℝ) = 0 := by simp [exampleFun]
+    have h₀ : rationalSlopeDominantCoord (0 : ℝ × ℝ) = 0 := by simp [rationalSlopeDominantCoord]
     rw [ContinuousAt, h₀, tendsto_zero_iff_abs_tendsto_zero]
     apply squeeze_zero (fun _ => abs_nonneg _) (g := fun z : ℝ × ℝ => ‖z‖)
     · intro z; rw [abs_example]; split_ifs <;> simp
     · simpa using (continuous_norm.continuousAt (x := (0 : ℝ × ℝ))).tendsto
+
+/-- **Bounded radial derivatives with discontinuity at every nonzero point.**
+There exist a function $f:\mathbb R^2\to\mathbb R$ and a real constant $M$ such that for every
+$(x,y)$ with $x^2+y^2=1$ the function $t\mapsto f(xt,yt)$ is differentiable on $\mathbb R$ and
+its derivative has absolute value at most $M$ everywhere, yet $f$ is discontinuous at every
+point of the plane other than the origin.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise
+8.4.6(b), p. 50. -/
+theorem exists_bounded_radial_derivatives_discontinuous_off_zero :
+    ∃ (f : ℝ × ℝ → ℝ) (M : ℝ), (∀ x y : ℝ, x ^ 2 + y ^ 2 = 1 →
+      Differentiable ℝ (fun t : ℝ => f (x * t, y * t)) ∧
+        ∀ t : ℝ, |deriv (fun s : ℝ => f (x * s, y * s)) t| ≤ M) ∧
+      ∀ p ≠ (0 : ℝ × ℝ), ¬ContinuousAt f p := by
+  refine ⟨rationalSlopeDominantCoord, 1, ?_, fun p hp hc => hp ((example_continuousAt_iff p).mp hc)⟩
+  intro x y hu
+  have he (t : ℝ) : (x * t, y * t) = t • (x, y) := Prod.ext (mul_comm ..) (mul_comm ..)
+  simp only [he]
+  exact ⟨fun t => (example_radial_deriv (x, y) t).1.differentiableAt, fun t => by
+    rw [(example_radial_deriv (x, y) t).1.deriv]
+    exact (example_radial_deriv (x, y) t).2 hu⟩
 
 end RadialDerivative
