@@ -13,8 +13,13 @@ Derivatives at the ends are taken from inside the interval. For either choice, $
 ## Depends on
 
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): here the order is two on a closed interval.
-- [Derivative within a set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L123 "HasDerivWithinAt"): primes are ordinary derivatives in the interior and one-sided derivatives at the endpoints of $[a,b]$.
+
+## Expansion
+
+Attach the one-sided derivative facts at interval endpoints expressed by `HasDerivWithinAt` for Lebl’s boundary conditions in §4.1.2, p. 190.
 
 ## Sources
+
+- Mathlib, [derivative within a set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L123 "HasDerivWithinAt").
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §4.1.2, equations (4.2)–(4.3) and the definition of eigenvalues and eigenfunctions just below them, p. 190.
