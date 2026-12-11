@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
+public import MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
 public import Mathlib.Data.Multiset.Bind
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Order.Lattice.Nat
@@ -414,6 +415,31 @@ structure Network (X : Type*) where
   binary : ∀ v, 1 < (graph.neighborSet v).ncard → (graph.neighborSet v).ncard = 3
 
 attribute [instance] Network.finite
+
+/-- Regard a finite unrooted binary tree with distinctly labeled degree-one leaves and all
+other vertices of degree three as an unrooted binary network, keeping its graph and labeling.
+There are no degree-zero vertices in this tree representation; the separate singleton network
+convention does not require representing a degree-zero vertex as a degree-one leaf.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (phylogenetic trees). -/
+noncomputable def Network.ofTree {X : Type}
+    (T : MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.UnrootedBinaryTree X) : Network X where
+  V := T.V
+  graph := T.G
+  connected := T.isTree.connected
+  label := T.label.trans (Equiv.subtypeEquivRight fun v => by
+    rw [SimpleGraph.ncard_neighborSet]
+    constructor
+    · exact fun h => h.le
+    · intro h
+      by_contra hn
+      have := T.degree_eq_three v hn
+      omega)
+  binary := by
+    intro v hv
+    rw [SimpleGraph.ncard_neighborSet] at hv ⊢
+    exact T.degree_eq_three v (Nat.ne_of_gt hv)
+
 
 /-- For a finite connected unrooted binary network the reticulation number is its edge count
 minus its vertex count less one. This counts zero for a single vertex.
