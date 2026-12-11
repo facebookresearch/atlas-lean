@@ -26,4 +26,4 @@ Record the two-root conditional second-moment comparison in Proposition 18 and t
 
 ## Sources
 
-- B. Duplantier, R. Rhodes, S. Sheffield, and V. Vargas, *Renormalization of critical Gaussian multiplicative chaos and KPZ relation*, Comm. Math. Phys. 330 (2014), 283–330, <https://doi.org/10.1007/s00220-014-2000-6>; locators in [arXiv:1212.0529v3](https://arxiv.org/abs/1212.0529v3), Appendix B, p. 15, the definition of $R_t^eta(A)$; §§B.1–B.2, pp. 15–17, Proposition 18, (30)–(32), and its first proof paragraph.
+- B. Duplantier, R. Rhodes, S. Sheffield, and V. Vargas, *Renormalization of critical Gaussian multiplicative chaos and KPZ relation*, Comm. Math. Phys. 330 (2014), 283–330, <https://doi.org/10.1007/s00220-014-2000-6>; locators in [arXiv:1212.0529v3](https://arxiv.org/abs/1212.0529v3), Appendix B, p. 15, the definition of $R_t^\beta(A)$; §§B.1–B.2, pp. 15–17, Proposition 18, (30)–(32), and its first proof paragraph.

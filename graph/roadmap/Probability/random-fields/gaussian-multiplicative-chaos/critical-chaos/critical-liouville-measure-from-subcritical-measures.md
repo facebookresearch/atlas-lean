@@ -9,12 +9,16 @@ in the locally weak topology of measures on $D$.
 ## Depends on
 
 - [Continuum zero-boundary Gaussian free field](../../gaussian-free-field/continuum-gaussian-free-field.md)
-- [Kahane's theorem on subcritical Gaussian multiplicative chaos](../kahane-gaussian-multiplicative-chaos-existence.md)
+- [The subcritical Liouville area measure in the power-of-cutoff normalization](../liouville-quantum-gravity-coordinate-change.md)
+
+## Proof depends on
+
+- [Conformal invariance of the continuum GFF](../../gaussian-free-field/continuum-gff-conformal-invariance.md)
 
 ## Expansion
 
-Record the first-passage set approximations and the near-critical uniform estimates used to compare their masses with the continuum limits.
+Record the first-passage sets in Proposition 2.2 and the measure approximations from (2.3), (2.6), and Theorems 2.5–2.7 of Aru–Powell–Sepúlveda. In particular, link the critical first-passage-set derivative limit and the corresponding Seneta–Heyde limit of Theorem 2.7. Record the near-critical first-passage-set scaling and the error estimate comparing those masses with $\mu^\gamma$ in Lemmas 4.1–4.2, §4.
 
 ## Sources
 
-- J. Aru, E. Powell, and A. Sepúlveda, *Critical Liouville measure as a limit of subcritical measures*, Electron. Commun. Probab. 24 (2019), <https://doi.org/10.1214/19-ECP209>; locators in [arXiv:1802.08433v2](https://arxiv.org/abs/1802.08433v2), Theorem 1.1, p. 1; §§2.1–2.2, (2.1)–(2.2), Theorem 2.4, (2.6), and Theorem 2.6, pp. 2–4, and proof in §4.
+- J. Aru, E. Powell, and A. Sepúlveda, *Critical Liouville measure as a limit of subcritical measures*, Electron. Commun. Probab. 24 (2019), <https://doi.org/10.1214/19-ECP209>; locators in [arXiv:1802.08433v2](https://arxiv.org/abs/1802.08433v2), Theorem 1.1, p. 1; §§2.1–2.2, (2.1)–(2.2), Theorem 2.4 (subcritical mollifier limit), (2.6) and Theorem 2.6 (critical derivative mollifier limit), pp. 2–4; Proposition 2.2 and Theorems 2.5–2.7 for the first-passage-set constructions; §4, Lemmas 4.1–4.2 and (4.1), p. 8.

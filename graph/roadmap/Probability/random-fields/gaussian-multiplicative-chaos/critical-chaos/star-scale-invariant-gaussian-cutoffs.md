@@ -4,12 +4,16 @@ Let $d\ge 1$ and let $k:\mathbb R^d\to\mathbb R$ be a positive-definite covarian
 
 $$\mathbb E[X_s(x)X_t(y)]=\int_1^{e^{s\wedge t}}k(u(x-y))\,\frac{du}{u}.$$
 
-It has independent increments in $t$ as a spatial field, is taken in its continuous version on finite time intervals, and has $\mathbb E[X_t(x)^2]=t$. The scale parameter is $\varepsilon=e^{-t}$, with $h_\varepsilon(x)=X_t(x)$. At criticality write $\gamma_c=\sqrt{2d}$ and use the [critical chaos approximations](../critical-gmc-derivative-martingale.md) with this cutoff, so $M_t^{\gamma_c}(dx)=e^{\gamma_c X_t(x)-dt}\,dx$ and $M'_t(dx)=(\gamma_c t-X_t(x))M_t^{\gamma_c}(dx)$.
+Require that the sample paths $(t,x)\mapsto X_t(x)$ be jointly continuous on compact time–space sets. The covariance fixes $\mathbb E[X_t(x)^2]=t$, and the increments in $t$ are independent as spatial fields. The scale parameter is $\varepsilon=e^{-t}$, with $h_\varepsilon(x)=X_t(x)$. At criticality write $\gamma_c=\sqrt{2d}$ and use the [critical chaos approximations](../critical-gmc-derivative-martingale.md) with this cutoff, so $M_t^{\gamma_c}(dx)=e^{\gamma_c X_t(x)-dt}\,dx$ and $M'_t(dx)=(\gamma_c t-X_t(x))M_t^{\gamma_c}(dx)$.
 
 ## Depends on
 
 - [Log-correlated Gaussian field](../log-correlated-gaussian-field.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](../critical-gmc-derivative-martingale.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
