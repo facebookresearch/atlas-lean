@@ -30,6 +30,10 @@ The source leaves $K > 0$, $\tau_F > 0$ and $n \ne 0$ implicit. It calls $K$ "th
 
 - [Poisson process](../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
+## Related topics
+
+- [Event-based focal-game model with background events and density-dependent recruitment](../model.md): the same source's model, in a separate formal development.
+
 ## Sources
 
 - K. Argasinski, M. Broom, "Interaction rates, vital rates, background fitness and replicator dynamics: how to embed evolutionary game structure into realistic population dynamics", Theory in Biosciences 137(1) (2018) 33–50, The general model, Eqs (1)–(8), <https://doi.org/10.1007/s12064-017-0257-y>, PMCID PMC5893772.
