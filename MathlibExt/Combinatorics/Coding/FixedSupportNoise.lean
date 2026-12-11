@@ -16,9 +16,11 @@ import Mathlib.Data.Nat.Choose.Bounds
 /-!
 # Random substitutions on fixed coordinates of an arbitrary code
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.5, Theorem 7.5.1, pp. 147–151.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.5, Theorem 7.5.1, pp. 147–151. The book gives an asymptotic
+fixed-support isolation bound with distance slack and a sufficiently large alphabet. Here the
+error fraction is bounded by a finite count using size-$r$ witnesses.
 -/
 
 @[expose] public section
@@ -117,10 +119,12 @@ and a set $S$ of $r<d$ positions. There are $T=\max\{q-1,0\}^r$ words differing 
 precisely $S$. Let $B$ count those within Hamming distance $r$ of a second codeword. Then
 $B\max\{q-1,0\}^{\max\{d-r-1,0\}}\le\binom{n}{r}T$. If $2r<d$ then $B=0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.5, Theorem 7.5.1, pp. 147–151 (finite counting bound using a
-witness set of exactly $r$ possible disagreements). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.5, Theorem 7.5.1, pp. 147–151. The proof counts agreement masks
+to bound the large-alphabet exceptional fraction. Here masks of exactly $r$ possible
+disagreements yield the binomial factor and the finite exponent $d-r-1$; when $2r<d$ no rival
+exists. -/
 theorem fixed_support_bound (C : Finset (Fin n → α)) (c : Fin n → α) (S : Finset (Fin n))
     {d : ℕ} (hc : c ∈ C) (hd : S.card < d)
     (hC : (C : Set (Fin n → α)).Pairwise (fun u v ↦ d ≤ hammingDist u v)) :
@@ -156,10 +160,11 @@ integers $b,s\ge0$ satisfying $2^b\le q-1$, $n\le bs$, and $r+1+2s\le d$, at mos
 fraction $(q-1)^{-s}$ of the independent uniform substitutions on that support have a
 competing codeword within distance $r$. The inequality is stated without division.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.5, Theorem 7.5.1, pp. 147–151 (integer-parameter sufficient
-conditions for exponential decay). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.5, Theorem 7.5.1, pp. 147–151, states asymptotic decay with
+relative-distance slack. Here $2^b\le q-1$, $n\le bs$ and $r+1+2s\le d$ give the explicit
+finite fraction $(q-1)^{-s}$. -/
 theorem exponential_bound (C : Finset (Fin n → α)) (c : Fin n → α) (S : Finset (Fin n))
     {d b s : ℕ} (hc : c ∈ C) (hC : (C : Set (Fin n → α)).Pairwise (fun u v ↦ d ≤ hammingDist u v))
     (hq : 2 ^ b ≤ Fintype.card α - 1) (hn : n ≤ b * s) (hg : S.card + 1 + 2 * s ≤ d) :
