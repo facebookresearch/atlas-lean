@@ -3,7 +3,7 @@
 Let $a,b\in\mathbb C$ and $r,s>0$. Suppose $f$ is scalar-valued, holomorphic and bounded on the bidisc $B=\{(z,w): |z-a|<r,\ |w-b|<s\}$, and put $M=\sup_{B}|f|$. On the disc
 
 $$
-|z-a|<\min\{r,s/M\}
+|z-a|<r,\qquad M|z-a|<s
 $$
 
 there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$.
