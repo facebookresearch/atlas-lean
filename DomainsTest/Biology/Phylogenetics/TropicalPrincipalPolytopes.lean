@@ -43,7 +43,7 @@ private theorem cherries_minimum (a : Bool × Bool) : leafMinimum cherries a = 1
   · have h := (le_leafMinimum_iff cherries a _).mp le_rfl _ hne
     simpa [cherries, Ne.symm hne] using h
   · refine (le_leafMinimum_iff ..).mpr fun b hb => ?_
-    simp only [cherries, if_neg hb.symm]
+    simp only [cherries, ite_eq_right hb.symm]
     split <;> norm_num
 
 -- The clade formula is constant on *all* off-diagonal entries of this ultrametric.
@@ -99,5 +99,37 @@ example (α : ℝ) : fittingLoss [datum] (family datum) < fittingLoss [datum]
   have bad : datum crossEdge = datum cherryEdge :=
     (hc crossEdge).trans ((congrArg (· + c) hproj).trans (hc cherryEdge).symm)
   norm_num [datum, cherries, crossEdge, cherryEdge] at bad
+
+private def firstCherry : Edge := ⟨((false, false), (false, true)), by decide⟩
+
+-- Every polytope whose vertices have been clade-projected stays a positive distance from this
+-- sample, regardless of the number of vertices, directions, or step sizes that produced them.
+example {K : Type*} [Fintype K] [Nonempty K] (V : K → Leaf → Leaf → ℝ) :
+    1 ≤ fittingLoss [datum] (fun k => coordinates (cladeProjection (V k))) := by
+  let W : K → Edge → ℝ := fun k => coordinates (cladeProjection (V k))
+  let w := project W datum
+  have hW (k : K) : W k crossEdge ≤ max (W k firstCherry) (W k cherryEdge) :=
+    max_le ((le_max_left ..).trans (le_max_left ..)) ((le_max_right ..).trans (le_max_right ..))
+  have term (k : K) (p : Edge) : weight datum (W k) + W k p ≤ w p :=
+    Finset.le_sup' (fun l => weight datum (W l) + W l p) (Finset.mem_univ k)
+  have hw : w crossEdge ≤ max (w firstCherry) (w cherryEdge) := by
+    apply (Finset.sup'_le_iff ..).mpr
+    intro k _
+    rcases le_max_iff.mp (hW k) with h | h
+    · apply le_trans _ (le_max_left ..)
+      linarith [term k firstCherry]
+    · apply le_trans _ (le_max_right ..)
+      linarith [term k cherryEdge]
+  change 1 ≤ fittingLoss [datum] W
+  simp only [fittingLoss, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+  change 1 ≤ distance datum w
+  have hdist := (distance_le_iff datum w _).mp le_rfl crossEdge
+  rcases le_max_iff.mp hw with h | h
+  · have hs := hdist firstCherry
+    change 2 - w crossEdge - (1 - w firstCherry) ≤ distance datum w at hs
+    linarith
+  · have hs := hdist cherryEdge
+    change 2 - w crossEdge - (1 - w cherryEdge) ≤ distance datum w at hs
+    linarith
 
 end Phylogenetics.TropicalPCA
