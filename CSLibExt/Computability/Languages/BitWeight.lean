@@ -15,9 +15,9 @@ public import CSLibExt.Computability.Languages.PumpingLemma
 **Divisibility of the number of ones by a fixed modulus is regular; a minimum proportion of ones
 strictly between zero and one is not regular.** Here `false` is zero and `true` is one.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
-[Exercise 6.2, p. 249](https://files.boazbarak.org/introtcs/lnotes_book.pdf), for modulus four
-and threshold one quarter.
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The modular-weight characterization and
+the nonregularity of proper proportional thresholds are proved here.
 -/
 
 @[expose] public section
@@ -30,9 +30,12 @@ open scoped Computability
 /-- **Expression for a multiple of $m$ ones.** The expression $((0^*1)^m)^*0^*$ uses $m$-fold
 concatenation of the block $0^*1$. Here $0$ and $1$ are literal bits.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
-[Exercise 6.2, p. 249, first bullet](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-which asks for the expression at $m=4$. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation*, 29 August 2024, Definition 2.7.2, p. 55,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors give the
+language semantics of concatenation and star over a nonempty alphabet. The expression grouping
+ones in blocks of $m$ is defined here. -/
 def onesMultipleRegex (m : ℕ) : RegularExpression Bool :=
   (((char false).star * char true) ^ m).star * (char false).star
 
@@ -70,9 +73,9 @@ private theorem mem_exactOnes_iff (n : ℕ) (w : List Bool) :
 /-- **Modular Hamming weight.** A word matches $((0^*1)^m)^*0^*$ exactly when $m$ divides its
 number of ones. At $m=0$ only words of zeros match. The empty word matches for every $m$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
-[Exercise 6.2, p. 249, first bullet](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-for the divisibility predicate with modulus four; the arbitrary modulus is a generalization. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The equivalence with divisibility of
+Hamming weight, including $m=0$, is proved here. -/
 theorem mem_onesMultipleRegex_iff (m : ℕ) (w : List Bool) :
     w ∈ (onesMultipleRegex m).matches' ↔ m ∣ w.count true := by
   rw [onesMultipleRegex, matches'_mul, matches'_star, matches'_pow, matches'_mul,
@@ -83,9 +86,9 @@ theorem mem_onesMultipleRegex_iff (m : ℕ) (w : List Bool) :
 /-- **Divisibility by four.** The expression $((0^*1)^4)^*0^*$ matches exactly the finite
 bitstrings whose number of ones is divisible by four, including the empty word.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
-[Exercise 6.2, p. 249, first bullet](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-for the predicate and the request for an explicit expression. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The characterization for four ones per
+group is proved here. -/
 theorem mem_fourOnesRegex_iff (w : List Bool) :
     w ∈ ((((char false).star * char true) ^ 4).star * (char false).star).matches' ↔
       4 ∣ w.count true :=
@@ -95,9 +98,9 @@ theorem mem_fourOnesRegex_iff (w : List Bool) :
 $a|w|\le q\,\#_1(w)$ do not form a regular language. Here $\#_1(w)$ counts ones.
 The inequality includes the empty word and does not round the threshold.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
-[Exercise 6.2, p. 249, second bullet](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-for the threshold $1/4$ and the request for a pumping proof; $a/q$ is a generalization. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The nonregularity assertion for every
+rational threshold strictly between zero and one is proved here. -/
 theorem not_isRegular_onesDensity {a q : ℕ} (ha : 0 < a) (haq : a < q) :
     ¬Language.IsRegular {w : List Bool | a * w.length ≤ q * w.count true} := by
   apply not_isRegular_of_fixed_pump
@@ -136,9 +139,9 @@ theorem not_isRegular_onesDensity {a q : ℕ} (ha : 0 < a) (haq : a < q) :
 one quarter as many ones as bits is not regular. Equality qualifies, in particular for the empty
 word.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
-[Exercise 6.2, p. 249, second bullet](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-for this threshold and the pumping-lemma task. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quarter-density nonregularity
+assertion, with equality included, is proved here. -/
 theorem not_isRegular_quarterOnes :
     ¬Language.IsRegular {w : List Bool | w.length ≤ 4 * w.count true} := by
   simpa using not_isRegular_onesDensity (a := 1) (q := 4) (by decide) (by decide)
