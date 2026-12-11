@@ -18,7 +18,7 @@ example {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ) (μ x : Fin p → ℝ) (m : F
     ouWindingMean 0 A μ x m = liftAngle x m := by
   simp [ouWindingMean]
 
--- A zero-lag Dirac transition must not be interpreted as a Gaussian Lebesgue density.
+-- In positive dimension, a zero-lag Dirac transition has no Lebesgue density.
 example {p : ℕ} (A S : Matrix (Fin p) (Fin p) ℝ) : ouNoiseCovariance 0 A S = 0 := by
   ext i j
   simp [ouNoiseCovariance]
