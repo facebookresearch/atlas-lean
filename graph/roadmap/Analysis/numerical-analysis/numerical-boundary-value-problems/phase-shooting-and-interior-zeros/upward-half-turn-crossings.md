@@ -6,7 +6,7 @@ $$
 \theta'(x_0)=\frac{1}{p(x_0)}>0.
 $$
 
-Consequently the phase crosses a multiple of $\pi$ only from below and increases by exactly $\pi$ between consecutive zeros.
+At each interior zero the crossing is from below. If $x_1<x_2$ are consecutive zeros, then $\theta(x_2)-\theta(x_1)=\pi$.
 
 ## Depends on
 

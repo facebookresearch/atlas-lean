@@ -19,10 +19,11 @@ $$
 ## Proof depends on
 
 - [The left shooting phase increases with the parameter](order-of-the-shooting-phase-in-the-parameter.md)
+- [Joint continuity of the solution operator](../../../ordinary-differential-equations/dependence-on-initial-data/continuous-on-linear-solution-operator.md): the linear system (5.44) with fixed left state depends continuously on the parameter over the compact spatial interval.
 
 ## Expansion
 
-Attach the low-parameter limit in Lemma 5.15 and the existence of the infinite regular eigenvalue sequence in Theorem 5.11 used to enumerate the terminal phase crossings, §5.4, p. 160, and §5.5, pp. 168–169.
+Attach continuity of the normalized lifted terminal phase in the parameter, the low-parameter limit of Lemma 5.15, and the infinite regular spectrum of Theorem 5.11 used in the crossing argument preceding (5.92) (§§5.4–5.5, pp. 160, 168–169).
 
 ## Sources
 

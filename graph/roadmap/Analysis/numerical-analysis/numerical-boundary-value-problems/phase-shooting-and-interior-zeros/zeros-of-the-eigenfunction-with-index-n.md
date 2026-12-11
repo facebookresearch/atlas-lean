@@ -11,7 +11,6 @@ where $0\le\alpha<\pi$ and $0<\beta\le\pi$. Order the parameter values admitting
 
 ## Depends on
 
-- [Left-normalized Prüfer shooting phase](left-normalized-shooting-phase.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
