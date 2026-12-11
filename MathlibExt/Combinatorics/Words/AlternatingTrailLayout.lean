@@ -153,15 +153,19 @@ theorem Layout.accepts_map_iff (o : Layout E) (f : E → Bool) :
     simp only [List.any_nil, List.any_cons, Bool.or_false] at hj
     simp only [shape, Shape.Accepts, arcs, List.map_append, List.map_cons, List.map_nil,
       heads, tails, List.forall_mem_append, List.forall_mem_singleton, single]
-    cases hz : f z <;> simp [hz, sz, oneEach, someEach] at hj ⊢
-    exact hj
+    cases hz : f z
+    · simp
+    · simpa [hz, sz, oneEach, someEach] using hj
   | mFence z p t =>
     have hj := join_fit f [z] [t] p
     simp only [List.any_cons, List.any_nil, Bool.or_false] at hj
     simp only [shape, Shape.Accepts, arcs, List.map_cons, List.map_append, List.map_nil,
       heads, tails, List.forall_mem_cons, List.forall_mem_append, single]
-    cases hz : f z <;> cases ht : f t <;> simp [hz, ht, sz, oneEach, someEach] at hj ⊢
-    exact hj
+    cases hz : f z <;> cases ht : f t
+    · simp
+    · simp
+    · simp
+    · simpa [hz, ht, sz, oneEach, someEach] using hj
   | wFence a b p =>
     have hj := join_fit f [] [] ((a, b) :: p)
     simp only [List.any_nil] at hj
@@ -195,13 +199,19 @@ implications for tree-based networks*, equation (1), https://doi.org/10.1137/19M
 theorem Layout.length_of_accepts (o : Layout E) {w : List Bool} (h : o.shape.Accepts w) :
     w.length = o.arcs.length := by
   cases o with
-  | crown a b c d p => simpa [arcs, len_flat, Nat.mul_add] using h.1
+  | crown a b c d p =>
+    have hl : w.length = 2 * (p.length + 2) := h.1
+    simp only [arcs, List.length_cons, len_flat]
+    omega
   | nFence p z =>
     obtain ⟨u, rfl, hl, _⟩ := h
-    simp [arcs, hl, len_flat]
+    simp only [arcs, List.length_append, List.length_cons, hl, len_flat]
   | mFence z p t =>
     obtain ⟨u, rfl, hl, _⟩ := h
-    simp [arcs, hl, len_flat]
-  | wFence a b p => simpa [arcs, len_flat, Nat.mul_add] using h.1
+    simp only [arcs, List.length_append, List.length_cons, hl, len_flat]
+  | wFence a b p =>
+    have hl : w.length = 2 * (p.length + 1) := h.1
+    simp only [arcs, List.length_cons, len_flat]
+    omega
 
 end AlternatingSelections
