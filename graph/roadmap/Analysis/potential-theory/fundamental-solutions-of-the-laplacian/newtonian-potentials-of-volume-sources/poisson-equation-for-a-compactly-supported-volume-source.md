@@ -1,53 +1,47 @@
 # Poisson equation for a compactly supported volume source
 
-For $n\ge1$, write $s_{n-1}$ for the surface area of the unit sphere in $\mathbb R^n$. For $z\ne0$ put
+Let $n\ge 2$, let $v_n$ denote the volume of the unit ball in $\mathbb R^n$, and let $f:\mathbb R^n\to\mathbb R$ be smooth with compact support. Use the kernel
 
 $$
-\Phi_n(z)=\begin{cases}
-|z|^{2-n}/((n-2)s_{n-1}), &n\ne2,\\
--\log|z|/(2\pi), &n=2.
+\Phi(z)=\begin{cases}
+-\log |z|/(2\pi), & n=2,\\
+|z|^{2-n}/[n(n-2)v_n], & n\ge 3
 \end{cases}
+\qquad (z\ne 0).
 $$
 
-Let $\rho:\mathbb R^n\to\mathbb R$ be twice continuously differentiable and zero outside a compact set. Define the volume potential
+The function $u(x)=\int_{\mathbb R^n}\Phi(x-y)f(y)\,dy$ is twice continuously differentiable on $\mathbb R^n$. With $\Delta$ the sum of the second coordinate derivatives, one has, for every $x\in\mathbb R^n$,
 
 $$
-U(x)=\int_{\mathbb R^n}\Phi_n(x-y)\rho(y)\,dy.
-$$
-
-Then $U$ is $C^2$ and its classical Laplacian satisfies
-
-$$
-\Delta U(x)=\int_{\mathbb R^n}\Phi_n(y)(\Delta\rho)(x-y)\,dy=-\rho(x).
+\Delta u(x)=\int_{\mathbb R^n}\Phi(y)\,(\Delta f)(x-y)\,dy=-f(x).
 $$
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Unit sphere](../../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/s.md)
-- [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): take the boundary of the unit ball.
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
-- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): in the Euclidean metric, $\Delta$ is the sum of the coordinate second derivatives.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): here with the Euclidean metric.
 
 ## Proof depends on
 
-- [Local integrability of the Newtonian and logarithmic kernels](local-integrability-of-the-newtonian-and-logarithmic-kernels.md)
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): use $y\mapsto x-y$.
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the difference quotients of the source.
+- [Local integrability of the Newtonian and logarithmic kernels](local-integrability-of-the-newtonian-and-logarithmic-kernels.md): for the integral over the small ball.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for the normal derivative estimate.
+- [The logarithm of the norm is harmonic on the punctured plane](../harmonic-on-nhd-log-norm-euclidean-space.md)
+- [The Newtonian kernel is harmonic away from the origin](../harmonic-on-nhd-one-div-norm-pow-sub-two.md)
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): for the volume integral with $y\mapsto x-y$.
 
 ## Expansion
 
-Attach the identity testing the normalized kernel against the Laplacian of a compactly supported $C^2$ function, Driver’s Corollary 43.7, (43.13), p. 902, used in the compact-source proof of Theorem 43.9, p. 903.
+Attach Green’s first identity on the punctured integration region and the shrinking-sphere boundary calculations, including the convergence of the spherical average of $f$, from Steps 4–6 of Kinnunen’s proof of Theorem 4.19 (pp. 113–115).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part II](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=125), UC San Diego lecture notes, June 9, 2003, Chapter 43, Notation 43.3, (43.4)–(43.5), p. 898; Corollary 43.7, (43.13), p. 902; Theorem 43.9 and the first, compactly supported case of its proof, p. 903.
-
-## Related topics
-
-- [Newton Potential](../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/newton-potential.md): the corresponding volume integral in dimension two.
+- Juha Kinnunen, *Partial Differential Equations* (Aalto University, 2025), [§4.4, Definition 4.16](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=111), p. 108 (normalization); [§4.5, Theorem 4.19](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=112), pp. 109–110 (source, regularity and equation), and proof, Steps 1–7, pp. 110–116 (the integral for $\Delta u$ is in Step 2, p. 111).
