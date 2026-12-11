@@ -19,7 +19,8 @@ import Mathlib.Tactic.FinCases
 The elemental Rescorla–Wagner model updates the associative strength $V_i$ of each cue $i$ on a
 trial by $\alpha_i \beta x_i \delta$, where $x_i$ is the cue's presence, $\alpha_i$ its salience,
 $\beta$ the learning rate of the outcome, and $\delta = \lambda - \sum_j x_j V_j$ the prediction
-error that all cues share (`predictionError`, `simultaneousUpdate`).
+error that all cues share, for an outcome of magnitude $\lambda$ (`predictionError`,
+`simultaneousUpdate`).
 `rescorlaWagner_update_properties` shows that an absent cue keeps its strength, that a zero
 prediction error changes no strength, and that two present cues of strengths $(0, 0)$ and an
 outcome of magnitude $1$ with $\alpha_i \beta = 1/4$ give $(1/4, 1/4)$, while strengths $(1, 0)$
@@ -65,28 +66,32 @@ noncomputable def simultaneousUpdate {ι : Type*} [Fintype ι]
     (x V α : ι → ℝ) (β lam : ℝ) : ι → ℝ :=
   fun i => V i + α i * β * x i * predictionError x V lam
 
-/-- **Learning the value of a compound cue.** For finitely many cues with binary presence
-and salience and outcome learning-rate parameters in `[0, 1]`, the simultaneous elemental
-Rescorla–Wagner update leaves absent cues unchanged and leaves every strength unchanged at
-zero prediction error. Pretrial strengths and outcome magnitude are arbitrary real numbers.
+/-- **Learning the value of a compound cue.** For finitely many cues $i$, let $x_i \in \{0, 1\}$
+indicate the presence of cue $i$, $V_i$ be its pretrial associative strength and
+$\alpha_i \in [0, 1]$ its salience, and let $\lambda$ be the outcome magnitude and
+$\beta \in [0, 1]$ the outcome learning rate. The simultaneous elemental Rescorla–Wagner update
+$V_i + \alpha_i \beta x_i \delta$, with the shared prediction error
+$\delta = \lambda - \sum_j x_j V_j$, leaves the strength of every absent cue unchanged and leaves
+every strength unchanged when $\delta = 0$. The strengths $V_i$ and the magnitude $\lambda$ are
+arbitrary real numbers.
 
-For two present cues (indexed by `0` and `1`), outcome magnitude `1` and effective rates
-`αᵢ β = 1/4`, initial strengths `(0, 0)` become `(1/4, 1/4)`, whereas `(1, 0)` remain
+For two present cues (indexed by $0$ and $1$), outcome magnitude $1$ and effective rates
+$\alpha_i \beta = 1/4$, initial strengths $(0, 0)$ become $(1/4, 1/4)$, whereas $(1, 0)$ remain
 unchanged. This blocking statement assumes zero error; it asserts no finite-pretraining
 convergence.
 
-The hypotheses that the presences are `0` or `1` and that the rates lie in `[0, 1]`, those
-of the two-cue example included, are kept as the setting of the rule; the conclusions hold
-without them.
+The hypotheses that each $x_i$ is $0$ or $1$ and that the saliences and the learning rate lie in
+$[0, 1]$, those of the two-cue example included, are kept as the setting of the rule; the
+conclusions hold without them.
 
 Source: derived here, from the Rescorla–Wagner learning rule as D. S. Touretzky states it in
 "The Rescorla-Wagner Learning Model", lecture 5.1: slide 9 (the rule), slides 8 and 10 (the
 model and its assumptions) and slide 14 (blocking, described there in words),
 https://www.cs.cmu.edu/afs/cs/academic/class/15883-f23/slides/conditioning-rw.pdf.
 
-Source: R. A. Rescorla and A. R. Wagner, "A theory of Pavlovian conditioning: variations in
-the effectiveness of reinforcement and nonreinforcement", in Classical Conditioning II: Current
-Research and Theory (1972), pp. 64–99 (not read). -/
+Source: for the learning rule, introduced in R. A. Rescorla and A. R. Wagner, "A theory of
+Pavlovian conditioning: variations in the effectiveness of reinforcement and nonreinforcement",
+in Classical Conditioning II: Current Research and Theory (1972), pp. 64–99 (not read). -/
 theorem rescorlaWagner_update_properties {ι : Type*} [Fintype ι]
     (x V α : ι → ℝ) (β lam : ℝ)
     (_hx : ∀ i, x i = 0 ∨ x i = 1)
