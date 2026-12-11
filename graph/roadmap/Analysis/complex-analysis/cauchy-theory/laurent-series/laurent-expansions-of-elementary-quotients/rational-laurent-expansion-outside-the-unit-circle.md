@@ -15,6 +15,7 @@ This series has only negative powers, beginning with $z^{-3}-z^{-5}+z^{-7}$. Its
 ## Proof depends on
 
 - [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): with tail index zero and ratio $-1/z^2$, sum the geometric factor after extracting $1/z^3$.
+- [Laurent coefficients from a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): on a circle $|z|=\rho>1$ the geometric series converges absolutely; the one-variable coefficient formula identifies its coefficients uniquely from its sum there.
 
 ## Sources
 
