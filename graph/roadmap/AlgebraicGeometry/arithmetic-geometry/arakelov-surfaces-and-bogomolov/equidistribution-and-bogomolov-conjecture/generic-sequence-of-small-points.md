@@ -2,7 +2,7 @@
 
 A sequence $(x_n)_{n \ge 1}$ of algebraic points on an irreducible projective variety $X/K$ is generic if no proper closed subvariety contains infinitely many terms, and small with respect to $\overline{L}$ if $h_{\overline{L}}(x_n)$ converges to the normalized height $h_{\overline{L}}(X)/((d+1)\deg_L(X))$.
 
-**Definition (Generic sequence and small sequence of points).** Let $K$ be a number field, let $X$ be an irreducible projective variety over $K$ of dimension $d \ge 1$ with a proper flat integral model $\mathcal{X}/\mathcal{O}_K$, and let $\overline{L}$ be an integrable semipositive adelic (or Hermitian) line bundle on $X$ with ample generic fiber $L_K$ (so $\deg_L(X) > 0$). Let $(x_n)_{n \ge 1}$ be a sequence of closed points in $X(\overline{K})$.
+**Definition (Generic sequence and small sequence of points).** Let $K$ be a number field, let $X$ be an irreducible projective variety over $K$ of dimension $d \ge 1$ with a proper flat integral model $\mathcal{X}/\mathcal{O}_K$, and let $\overline{L}$ be an integrable semipositive adelic line bundle on $X$ (or a relatively semipositive Hermitian line bundle on $\mathcal{X}$) with ample generic fiber $L_K$ (so $\deg_L(X) > 0$). Let $(x_n)_{n \ge 1}$ be a sequence of closed points in $X(\overline{K})$.
 
 1. The sequence $(x_n)$ is **generic** if for every proper closed $K$-subvariety $Z \subsetneq X$, the set $\{n \ge 1 : x_n \in Z(\overline{K})\}$ is finite.
 2. Following Yuan (2008, §1.2), the sequence $(x_n)$ is **small** with respect to $\overline{L}$ if
@@ -14,12 +14,10 @@ $$
 ## Depends on
 
 - [Essential minimum and absolute minimum of a subvariety](../neron-tate-heights-and-faltings-theory/essential-minimum-of-a-subvariety.md)
-- [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
 
 ## Proof depends on
 
 - [Essential minimum and absolute minimum of a subvariety](../neron-tate-heights-and-faltings-theory/essential-minimum-of-a-subvariety.md)
-- [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
 
 ## Sources
 
