@@ -1,6 +1,6 @@
 # Two-label Gaussian row replacement bound
 
-There are absolute constants $C>0$ and $d_0$ such that the following holds for every integer $d\ge d_0$. Put $n=\lfloor d/8\rfloor$ and $l=\lfloor d/2\rfloor-\lfloor d/8\rfloor$, so that $n+l=\lfloor d/2\rfloor$. Let $V$ be a finite measurable space whose singletons are measurable (so every subset is measurable), and let $P$ be a probability law of $(S,V,A)$, where $S$ lies in the unit sphere of $\mathbb R^d$ and $A$ is an array of $n$ rows in $\mathbb R^d$. Write $\sigma_d$ for the uniform probability measure on the sphere and $\gamma_k$ for the law of $k$ independent standard Gaussian vectors in $\mathbb R^d$. Assume that $(S,A)$ has law $\sigma_d\otimes\gamma_n$; the joint law may still couple the rows $A$ with $V$. Assume also $H(V)\le d^2$, where $H(V)=\sum_{v:\,p_v>0}-p_v\log p_v$ in nats for $p_v=P(V=v)$.
+There exist absolute constants $C>0$ and $d_0\in\mathbb N$ such that the following holds for every $d\in\mathbb N$ with $d\ge d_0$. Put $n=\lfloor d/8\rfloor$ and $l=\lfloor d/2\rfloor-\lfloor d/8\rfloor$, so that $n+l=\lfloor d/2\rfloor$. Let $\mathcal V$ be a finite measurable space whose singletons are measurable (so every subset is measurable), and let $P$ be a probability law of $(S,V,A)$, where $V\in\mathcal V$, $S$ lies in the unit sphere of $\mathbb R^d$, and $A$ is an array of $n$ rows in $\mathbb R^d$. Write $\sigma_d$ for the uniform probability measure on the sphere and $\gamma_k$ for the law of $k$ independent standard Gaussian vectors in $\mathbb R^d$. Assume that $(S,A)$ has law $\sigma_d\otimes\gamma_n$; the joint law may still couple the rows $A$ with $V$. Assume also $H(V)\le d^2$, where $H(V)=\sum_{v\in\mathcal V:\,p_v>0}-p_v\log p_v$ in nats for $p_v=P(V=v)$. Here $\log$ is the natural logarithm; this is the Shannon entropy in bits multiplied by $\log 2$.
 
 Form two laws of a signal, a message and an array of $n+l$ [rows](../gaussian-projection-density-model.md):
 
@@ -13,12 +13,18 @@ $$
 J_{\rm fresh}\le J_{\rm actual}+Cd
 $$
 
-in $[0,\infty]$. The constants $C$ and $d_0$ depend on neither $V$ nor $P$.
+in $[0,\infty]$. The constants $C$ and $d_0$ depend on neither $\mathcal V$ nor $P$.
 
 ## Depends on
 
 - [Conditional information from marginal kernels](../conditional-information-from-marginal-kernels.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
+- [Shannon entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
+- [Shannon entropy as a p log p sum](../../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/shannon-entropy-mul-log-two.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
