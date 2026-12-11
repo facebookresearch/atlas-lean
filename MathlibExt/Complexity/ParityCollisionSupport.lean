@@ -47,10 +47,10 @@ count according to their actual frequencies. In particular an exactly orthogonal
 needs at least $L$ distinct outputs, even if many seeds give identical words.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 1.5 and Proposition 1.8, pp. 24–25; Theorem 6.30 and the
-support-size discussion, pp. 153–154.
-The quantitative support obstruction uses orthogonality and the book's parity-bias criterion;
-it is not an explicit generator construction. -/
+May 2021 edition, Theorem 1.5 and Proposition 1.8, pp. 24–25, give uniform parity
+orthogonality and coefficients; Theorem 6.30, pp. 153–154, constructs small-bias multisets.
+The quantitative collision and distinct-support bounds for the specified nearly orthogonal
+parity family are proved here. -/
 theorem parity_collision_support {n : ℕ} {I : Type*} [Fintype I] [Nonempty I]
     (G : I → BoolCube n) (F : Finset (Finset (Fin n))) (non : F.Nonempty) (ε : ℝ) (ep : 0 ≤ ε)
     (bias : ∀ S ∈ F, ∀ T ∈ F, S ≠ T → |𝔼 i, cubeChi n S (G i) * cubeChi n T (G i)| ≤ ε) :
