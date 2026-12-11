@@ -50,9 +50,11 @@ version of August 26, 2025, §13.4, Exercise 13.9, p. 287 (face parity). -/
 chosen set $S$ of free coordinates, compute one parity per assignment outside $S$. Return
 one exactly when strictly more than half the votes are one; a tie returns zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.9, p. 287 (majority step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.2, pp. 279–280, and §13.4, Exercise 13.9, p. 287. The exercise
+asks for recovery by majority for two choices of coordinates. This rule is defined for every
+subset and returns zero on a tie. -/
 @[expose] public def faceMajority (S : Finset (Fin m)) (y : (Fin m → B) → B) : B :=
   if Fintype.card ({i // i ∉ S} → B) < 2 * (univ.filter (fun b ↦ faceParity S y b = 1)).card
   then 1 else 0
@@ -101,9 +103,11 @@ variables with total degree at most $|S|$, let $S$ be any coordinate subset. Fix
 assignment $b$. Summing $P$ on the corresponding face returns the coefficient of the squarefree
 monomial $\prod_{i∈S} X_i$, independently of $b$. This includes multilinear Reed–Muller messages.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.9, p. 287 (arbitrary coordinate subset). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.2, Proposition 13.2.1, pp. 278–279; §13.4, Exercise 13.9, p.
+287. The proposition states the clean parity formula for the first r coordinates. Here the
+identity is proved for every subset S and total degree at most |S|. -/
 public theorem faceParity_eval (P : MvPolynomial (Fin m) B) (S : Finset (Fin m))
     (hP : P.totalDegree ≤ S.card) (b : {i // i ∉ S} → B) :
     faceParity S (fun x ↦ eval x P) b = P.coeff (Finsupp.indicator S fun _ _ ↦ 1) := by
@@ -128,9 +132,11 @@ public theorem faceParity_eval (P : MvPolynomial (Fin m) B) (S : Finset (Fin m))
 $m$ variables and any set $S$ of free coordinates, the number of faces on which their parity
 votes disagree is no greater than their Hamming distance as full evaluation tables.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercises 13.9 and 13.11, p. 287 (error counting). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.4, Exercise 13.11, p. 287, asks to bound the number of faces
+containing a disagreement by the number of differing points. Here that bound is proved for
+faces whose binary parity changes. -/
 public theorem faceParity_distance (S : Finset (Fin m)) (u v : (Fin m → B) → B) :
     hammingDist (faceParity S u) (faceParity S v) ≤ hammingDist u v := by
   let E := univ.filter fun x ↦ u x ≠ v x
@@ -152,10 +158,11 @@ differs from its evaluation table at $e$ points with $2e<2^{m-|S|}$, the face-ma
 decoder outputs the coefficient of $\prod_{i∈S}X_i$. Since $S$ is a coordinate subset,
 $m-|S|$ is nonnegative. The decoder uses only the received table and $S$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.9, p. 287, and §13.2.2, Lemma 13.2.5
-(top-degree step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.2, Lemma 13.2.5 and its proof, pp. 279–280; §13.4, Exercise
+13.9, p. 287. The exercise asks for the first and last degree-r monomials. Here the top
+coefficient for any subset S is recovered when 2e<2^(m−|S|). -/
 public theorem faceMajority_correct (P : MvPolynomial (Fin m) B) (S : Finset (Fin m))
     (hP : P.totalDegree ≤ S.card) (y : (Fin m → B) → B)
     (herr : 2 * hammingDist y (fun x ↦ eval x P) < 2 ^ (m - S.card)) :
