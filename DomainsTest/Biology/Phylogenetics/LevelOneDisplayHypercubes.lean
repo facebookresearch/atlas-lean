@@ -56,3 +56,60 @@ example : tri.displayedClusters direct = tri.displayedClusters indirect := by
     exact ((by decide : Fintype.card {e // tri.tgt e = 1} ≠ 2) h).elim
   · exact ⟨1, rfl, rfl, fun _ => rfl⟩
   · exact ⟨2, rfl, rfl, fun _ => rfl⟩
+
+private abbrev square := fourBlobNetwork
+private abbrev node4 (i : Fin 9) : square.toGraph.vertexSet := ⟨i, trivial⟩
+
+private def hybrid4 : square.Reticulation :=
+  ⟨4, by rw [Nat.card_eq_fintype_card]; decide⟩
+
+private def squareCycle : square.toGraph.toSimpleGraph.Walk (node4 1) (node4 1) := by
+  have a : square.toGraph.toSimpleGraph.Adj (node4 1) (node4 2) :=
+    ⟨by decide, ⟨2, Or.inl ⟨rfl, rfl⟩⟩⟩
+  have b : square.toGraph.toSimpleGraph.Adj (node4 2) (node4 4) :=
+    ⟨by decide, ⟨5, Or.inl ⟨rfl, rfl⟩⟩⟩
+  have c : square.toGraph.toSimpleGraph.Adj (node4 3) (node4 4) :=
+    ⟨by decide, ⟨6, Or.inl ⟨rfl, rfl⟩⟩⟩
+  have d : square.toGraph.toSimpleGraph.Adj (node4 1) (node4 3) :=
+    ⟨by decide, ⟨3, Or.inl ⟨rfl, rfl⟩⟩⟩
+  exact .cons a (.cons b (.cons c.symm (.cons d.symm .nil)))
+
+-- The cut-off is four, not five: the diamond reticulation has a four-edge underlying cycle.
+example : square.IsNontrivialReticulation hybrid4 :=
+  ⟨_, squareCycle, by decide, by decide, by decide⟩
+
+private lemma onlyHybrid4 (j : square.Reticulation) : j = hybrid4 := by
+  have h : ∀ v : Fin 9, Fintype.card {e // square.tgt e = v} = 2 → v = 4 := by decide
+  have hj := j.2
+  rw [Nat.card_eq_fintype_card] at hj
+  exact Subtype.ext (h j.1 hj)
+
+private def leftSide (j : square.Reticulation) : {e // square.tgt e = j.1} :=
+  ⟨5, by rw [onlyHybrid4 j]; rfl⟩
+
+private def rightSide (j : square.Reticulation) : {e // square.tgt e = j.1} :=
+  ⟨6, by rw [onlyHybrid4 j]; rfl⟩
+
+-- Changing the incoming arc really changes the displayed hierarchy, unlike the triangle test.
+example : square.displayedClusters leftSide ≠ square.displayedClusters rightSide := by
+  have tc : square.IsTreeChild := by
+    unfold RootedBinaryNetwork.IsTreeChild
+    simp only [Set.mem_range, RootedBinaryNetwork.toDigraph, Nat.card_eq_fintype_card]
+    decide
+  have ordered : ∀ e : Fin 9, square.src e < square.tgt e := by decide
+  have mono {a b : Fin 9} (h : Relation.ReflTransGen square.toDigraph.Adj a b) : a ≤ b := by
+    induction h with
+    | refl => exact le_rfl
+    | tail _ h ih =>
+      obtain ⟨e, rfl, rfl⟩ := h
+      exact ih.trans (ordered e).le
+  apply square.displayedClusters_ne_of_incomparable_parents tc leftSide rightSide hybrid4
+  · change ¬ Relation.ReflTransGen square.toDigraph.Adj 2 3
+    intro h
+    rcases h.cases_tail with he | ⟨w, hw, ⟨e, he, ht⟩⟩
+    · exact (by decide : (3 : Fin 9) ≠ 2) he
+    · have parent : ∀ e : Fin 9, square.tgt e = 3 → square.src e = 1 := by decide
+      have hle := mono hw
+      rw [← he, parent e ht] at hle
+      exact (by decide : ¬ (2 : Fin 9) ≤ 1) hle
+  · exact fun h => (by decide : ¬ (3 : Fin 9) ≤ 2) (mono h)

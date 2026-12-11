@@ -741,7 +741,7 @@ theorem IsLevelOne.displayGraph_iso_hypercube {N : RootedBinaryNetwork X V E} (h
   let f (w : Fin (Nat.card I) → Bool) := Set.rangeFactorization N.displayedClusters (ext w)
   have get (w : Fin (Nat.card I) → Bool) (i : I) : ext w i.1 = arc i (w (idx i)) := by
     obtain ⟨r, hr⟩ := i
-    simp only [ext, dif_pos hr]
+    simp [ext, hr]
   have eqbit (x y : Fin (Nat.card I) → Bool) (i : I) :
       ext x i.1 = ext y i.1 ↔ x (idx i) = y (idx i) := by rw [get, get, Equiv.apply_eq_iff_eq]
   have inj : Function.Injective f := by
@@ -802,6 +802,22 @@ theorem IsLevelOne.exists_displayHamiltonCycle {N : RootedBinaryNetwork X V E} (
   have hsize : 4 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide : 0 < 2) hk
   obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega : 2 ^ k ≠ 1))
   exact ⟨e a, p.map e.toHom, hp.map e.bijective⟩
+
+/-- In the exceptional one-vertex network on the lone taxon `x`, the only displayed tree has the
+single cluster `{x}`. The rSPR graph on this singleton display set is the zero-dimensional cube.
+This is the degenerate case outside the network model in which the root must bifurcate.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2 and 5, single-vertex convention. -/
+theorem oneVertexDisplay_iso_hypercube_zero {X : Type*} (x : X) :
+    Nonempty (hypercubeGraph 0 ≃g clusterSPRGraph ({{{x}}} : Set (Set (Set X)))) := by
+  let H : Set (Set X) := {{x}}
+  let P : Set (Set (Set X)) := {H}
+  let e : (Fin 0 → Bool) ≃ P := ⟨fun _ => ⟨H, rfl⟩, fun _ => Fin.elim0,
+    fun _ => Subsingleton.elim _ _, fun p => Subtype.ext (Set.mem_singleton_iff.mp p.2).symm⟩
+  refine ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩
+  intro a b
+  rw [Subsingleton.elim a b]
+  simp
 
 open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted in
 /-- **Ambient rSPR distance for two changed non-trivial reticulations.** Let `N` be a finite
