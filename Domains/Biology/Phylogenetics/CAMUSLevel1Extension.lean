@@ -106,9 +106,9 @@ def separates {α : Type*} [DecidableEq α] (q : α × α × α × α) (xs : Lis
   (xs.contains a && xs.contains b && !xs.contains c && !xs.contains d) ||
     (xs.contains c && xs.contains d && !xs.contains a && !xs.contains b)
 
-/-- Test for a clade containing both of the first two labels and neither of the last two, or
-vice versa. For four distinct taxa of a distinctly leaf-labelled binary tree, this is the
-unrooted resolution `ab|cd`.
+/-- Test for a separating clade: it contains both of one pair of labels and neither of the
+other. On a distinctly leaf-labelled binary tree containing all four distinct taxa, this tests
+whether the tree displays the unrooted quartet `ab|cd`.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1. -/
 def shows {α : Type*} [DecidableEq α] (q : α × α × α × α) (t : FreeMagma α) : Bool :=
   (clades t).any (separates q)
@@ -141,9 +141,9 @@ private theorem displayed_pair {α : Type*} [DecidableEq α] {a b c d : α} {t :
   · exact Or.inr ⟨subclade t hs hc, subclade t hs hd⟩
 
 /-- Suppose two sibling subtrees of a binary constraint tree have disjoint leaf sets. Replace
-each by a tree using only that child’s labels. If the left child does not originally display
-`ab|cd`, the two replacements cannot both display it. In particular two separate child
-subproblems cannot both earn new credit for the same quartet.
+each by a tree using only that child’s labels. If the original left subtree has no separating
+clade for `ab|cd`, the two replacements cannot both have separating clades for those pairs.
+This assertion does not require all four labels to occur in either subtree.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 1 and Theorem 1;
 disjoint-sibling case derived here. -/
 theorem not_both_sibling_displays {α : Type*} [DecidableEq α] (a b c d : α)
@@ -167,9 +167,8 @@ theorem not_both_sibling_displays {α : Type*} [DecidableEq α] (a b c d : α)
   · exact hd (hl c hc) (hr c hc')
 
 /-- Let `p` be the leaf set of a subtree attached to a cycle. Suppose the side `s` of a cut
-contains all of `p` or is disjoint from `p`, and separates `ab|cd`, but `p` itself does not.
-No tree whose leaves all lie in `p` can display that quartet. Thus a separating cut of a cycle
-cannot earn a second credit inside one of its hanging subtrees.
+contains all of `p` or is disjoint from `p`, and separates the pairs `ab|cd`, but `p` itself
+does not. No tree whose leaves all lie in `p` can have a separating clade for those pairs.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 1;
 separation argument for nested cycles derived here. -/
 theorem not_displays_inside_uncut_component {α : Type*} [DecidableEq α] (a b c d : α)
@@ -257,8 +256,9 @@ theorem targets_nodup_of_disjoint_cycles (es : Plan)
     exact hd d hm here there
 
 /-- Starting at tree vertex `v`, follow the branch directions to an attachment. Return one child
-address at each fork, then the endpoint: the opposite child if `offCycle` is true, the
-traversed child otherwise. The last traversed edge leads to the subdivision above the endpoint.
+address at each fork, then the endpoint. The published off-cycle rule takes the opposite child.
+Reversing the test may select the subdivision vertex above the endpoint, for which the paper
+defines no `M` entry. With `offCycle = false`, use the original child below it instead.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
 equations (4)–(5) for the opposite-child choice; path traversal derived here. -/
 def arm (offCycle : Bool) (v : Path) : Path → List Path
@@ -269,7 +269,8 @@ def arm (offCycle : Bool) (v : Path) : Path → List Path
 /-- For a valid ordered arc above `(u,w)` with target `v`, list the endpoint and side-subtree
 addresses. The ordinary case follows both arms below `v`; a ghost donor at `v` follows only
 the recipient arm, beginning at `v`. For `offCycle = true`, take the sibling of each traversed
-edge; for `false`, take that edge’s underlying tree child instead.
+edge. Reversing `l(x) ∉ γ` to `l(x) ∈ γ` can select a subdivision vertex with no `M` entry;
+`false` uses the original child below that vertex, as in `arm`.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
 equations (4)–(5) for the off-cycle choice. -/
 def hanging (offCycle : Bool) (v u w : Path) : List Path :=
@@ -518,8 +519,8 @@ theorem displayedScore_singleton {α : Type*} [DecidableEq α] (t : FreeMagma α
     simp only [List.countP_cons, ih]
     cases hs : switchTree t e <;> cases hq : shows q t <;> simp [displayedTrees, hs, hq]
 
-/-- For any constraint tree, input list and arc list, the number of input occurrences satisfied
-by a displayed tree is bounded by the length of the input, regardless of their multiplicities.
+/-- For any constraint tree, input list and arc list, the number of input occurrences newly
+displayed relative to the base tree is bounded by the length of the input, counting repeats.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1;
 counting bound derived here. -/
 theorem displayedScore_le_length {α : Type*} [DecidableEq α] (t : FreeMagma α)

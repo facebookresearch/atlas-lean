@@ -33,7 +33,8 @@ set_option maxRecDepth 16384 in
 set_option maxHeartbeats 2000000 in
 example : ((optimize constraint [ac_bd]).map (arcScore constraint [ac_bd])).sum = 1 := by decide
 
--- Mutate only the sign in the child selector; keep the taxa, switches, targets, and scores.
+-- Reversing ∉ to ∈ can select a subdivision vertex, which has no entry in the paper's table M.
+-- Looking up the original child below that vertex gives 2; the published off-cycle rule gives 1.
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 2000000 in
 example : (let vs := nodes constraint []
