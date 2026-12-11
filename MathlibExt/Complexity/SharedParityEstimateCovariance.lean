@@ -42,9 +42,9 @@ of the two estimation errors is $(\mathbf1_{S=T}-\hat f(S)\hat f(T))/m$. In part
 sharing examples does not make distinct estimates independent in general.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.4, Proposition 3.30 and Theorem 3.29, pp. 79–81; §3.6, Exercise
-3.41(a), p. 90.
-The identity refines the shared-batch coefficient estimation step, not its running time. -/
+May 2021 edition, Proposition 3.30, p. 80, analyzes estimation of a single parity coefficient.
+Exercise 3.41(a), p. 90, asks for reuse of one sample in the learner of Theorem 3.29. The
+joint covariance identity for estimates from that sample is proved here. -/
 theorem shared_parity_estimate_covariance {n m : ℕ} (hm : 0 < m) (f : BoolCube n → ℝ)
     (sign : ∀ x, f x = 1 ∨ f x = -1) (S T : Finset (Fin n)) :
     let est := fun (s : Fin m → BoolCube n) U => 𝔼 i, f (s i)*cubeChi n U (s i)
