@@ -35,7 +35,7 @@ lattice of $T$-invariant subspaces is order-isomorphic to the product, over its 
 eigenvalues $\mu$, of the subspace lattices of $E_\mu$. The forward map sends $U$ to the family
 of intersections $U\cap E_\mu$. The inverse takes the internal direct sum of the chosen subspaces.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 16, p. 173](https://linear.axler.net/LADR4e.pdf#page=187), for the description by
 direct sums in the real or complex case. The order isomorphism over any field is derived here.
 
