@@ -26,7 +26,7 @@ The zero-order conditions specify this realization, not every self-adjoint exten
 
 ## Expansion
 
-Attach the square-integrability version of the Weyl alternative at each endpoint and the theorem making the selected separated Wronskian conditions self-adjoint (Teschl, §9.2, Theorems 9.9 and 9.6, pp. 227 and 223).
+Attach the square-integrability version of the Weyl alternative at each endpoint and the theorem making the selected separated Wronskian conditions self-adjoint (Teschl, §9.2, Theorems 9.9 and 9.6, pp. 227 and 223), and, for the limit-point case $m\ge1$, the zero-energy solutions $\bigl((1+x)/(1-x)\bigr)^{\pm m/2}$ with the non-integrability of $(1\mp x)^{-m}$ near $\pm1$ (endpoint discussion after (10.34), p. 262).
 
 ## Sources
 
