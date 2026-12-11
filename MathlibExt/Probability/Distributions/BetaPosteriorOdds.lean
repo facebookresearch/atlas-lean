@@ -66,9 +66,10 @@ $p_n(s) = \mathbb{P}(\mathrm{Bin}(n + 1, y) \le s)$.
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
 64(5), 2017, DOI 10.1145/3088510; corrected author copy
 http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Fact 3
-(p. A:23) (the Beta and binomial distribution functions), used in the proof of Lemma 2.9 in
-Appendix B (pp. A:23–A:27); the source states the identity as the relation between the two
-distribution functions, not in this form. -/
+(p. A:23) (the Beta distribution function at positive integer shapes as one minus a binomial
+distribution function) and the start of the proof of Lemma 2.9 in Appendix B (p. A:23), which
+states this identity: after $n$ trials with $s$ successes, the posterior probability of
+exceeding $y$ is $\mathbb{P}(\mathrm{Bin}(n + 1, y) \le s)$. -/
 theorem betaPosteriorExceedance_eq_binomial_Iic {n s : ℕ} (hs : s ≤ n) (y : unitInterval) :
     betaPosteriorExceedance n s y = (binomial (n + 1) y).real (Set.Iic s) := by
   let := isProbabilityMeasureBeta (α := (s : ℝ) + 1) (β := ((n - s : ℕ) : ℝ) + 1)
@@ -199,7 +200,9 @@ Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampli
 64(5), 2017, DOI 10.1145/3088510; corrected author copy
 http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Lemma 2.9
 (p. A:9) and its proof in Appendix B (pp. A:23–A:27) (explicit gap-dependent bounds on each
-expectation); the source does not state this summability, and no constants are given here. -/
+expectation, written as the sum over $s$ at a fixed number of plays), and inequality (4) and
+Lemma 2.10 (p. A:9) (the sum of these bounds up to the horizon, bounded independently of the
+horizon); here only the convergence is stated, with no constants. -/
 theorem summable_integral_betaPosteriorExceedance_inv_sub_one {μ y : unitInterval}
     (hy : 0 < (y : ℝ)) (hyμ : (y : ℝ) < μ) (hμ : (μ : ℝ) < 1) :
     Summable fun n : ℕ ↦ ∫ s, (betaPosteriorExceedance n s y)⁻¹ - 1 ∂binomial n μ := by
