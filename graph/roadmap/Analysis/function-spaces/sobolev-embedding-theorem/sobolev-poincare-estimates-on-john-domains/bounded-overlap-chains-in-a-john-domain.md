@@ -12,7 +12,7 @@ Here $|A|$ is Lebesgue measure and $\operatorname{dist}(x,B)=\inf_{z\in B}|x-z|$
 
 - [Bounded John domain](bounded-john-domain.md): the center lies inside the domain and the paths obey the displacement condition.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the initial ball and every successor lie in the domain.
-- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): overlap compares Lebesgue measures of unions and intersections.
+- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): the overlap condition compares the Lebesgue volumes of the union and intersection in $\mathbb R^n$.
 
 ## Proof depends on
 

@@ -12,6 +12,7 @@ The nonnegative integral is the order-one Riesz potential of the gradient length
 
 - [Bounded John domain](bounded-john-domain.md): the center lies inside the domain and the paths obey the displacement condition.
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the function and its weak first derivatives lie in $L^p$ on the domain.
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the hypothesis $u\in C^\infty(\Omega)$ means smoothness to every finite order on the open domain, not smooth extension to its boundary.
 - [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md): subtract the Lebesgue mean on the entire domain.
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): integrate the nonnegative scalar kernel against the length of the gradient.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the assertion permits a Lebesgue-null exceptional set.
