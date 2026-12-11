@@ -7,6 +7,7 @@ The pages here define function elements, direct continuation, continuation along
 - [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
 - [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
 - [Uniqueness of analytic continuation along a fixed curve](uniqueness-along-a-fixed-curve.md)
+- [Stability of the terminal value under a small path perturbation](stability-of-the-terminal-value-under-a-small-path-perturbation.md)
 - [Generalized analytic function on a plane region](generalized-analytic-function.md)
 - [Homotopy of plane curves with fixed endpoints](homotopy-of-plane-curves-with-fixed-endpoints.md)
 - [Analytic continuation along homotopic curves](continuation-along-homotopic-curves.md)
