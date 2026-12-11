@@ -1,0 +1,356 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+/-!
+# Discrete copula models of spike counts and coordinate reflections
+
+A copula is represented by its probability law, not a density: singular dependence and count
+margins with gaps are allowed. The same rectangle calculation gives both the mass of an exact
+count vector and the CDF after reflecting any subset of the coordinates. In particular, changing
+a weak inequality to a strict one in the latter calculation uses atomlessness of each margin,
+not atomlessness of a conditional distribution.
+
+Sources: A. Onken, S. Grünewälder, M. H. J. Munk and K. Obermayer, *Analyzing short-term noise
+dependencies of spike-counts in macaque prefrontal cortex using copulas and the flashlight
+transformation*, PLoS Comput. Biol. 5 (2009), e1000577, Methods and Text S1,
+<https://doi.org/10.1371/journal.pcbi.1000577>.
+-/
+
+@[expose] public section
+
+namespace SpikeCount
+
+open MeasureTheory Set Filter
+open scoped unitInterval Topology ENNReal
+
+/-- A copula law on a cube with coordinate index `ι` is a probability measure on `ι → [0,1]`
+whose image under each coordinate projection is uniform (Lebesgue measure on `[0,1]`). For
+finite `ι` its lower-orthant probabilities form the usual multivariate copula CDF.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Definition 1 and Text S1, Theorem 2,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+structure CopulaLaw (ι : Type*) where
+  law : Measure (ι → I)
+  probability : IsProbabilityMeasure law
+  uniform (i : ι) : MeasurePreserving (fun z : ι → I => z i) law volume
+
+attribute [instance] CopulaLaw.probability
+
+namespace CopulaLaw
+
+variable {ι : Type*}
+
+/-- For a copula law `C` and thresholds `u : ι → [0,1]`, its CDF is the probability that every
+coordinate is at most its threshold (the order on vectors is pointwise).
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Definition 1,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+noncomputable def cdf (C : CopulaLaw ι) (u : ι → I) : ℝ := C.law.real (Iic u)
+
+private theorem measurable_lower [Countable ι] (u : ι → I) : MeasurableSet (Iic u) := by
+  have h : Iic u = ⋂ i, (fun z : ι → I => z i) ⁻¹' Iic (u i) := by ext z; simp [Pi.le_def]
+  rw [h]
+  exact MeasurableSet.iInter fun i => measurable_pi_apply i measurableSet_Iic
+
+private theorem avoid_faces [Countable ι] (C : CopulaLaw ι) (a : ι → I) :
+    ∀ᵐ z ∂C.law, ∀ i, z i ≠ a i :=
+  ae_all_iff.2 fun i => (C.uniform i).quasiMeasurePreserving.ae (volume.ae_ne (a i))
+
+-- Inclusion–exclusion under the restriction of the law to the upper orthant bounds.
+private theorem slice_formula [Countable ι] [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι)
+    (lo hi : ι → I) (hle : ∀ i ∈ S, lo i ≤ hi i) :
+    C.law.real {z | z ≤ hi ∧ ∀ i ∈ S, lo i < z i} =
+      ∑ T ∈ S.powerset, (-1 : ℝ) ^ T.card * C.cdf (fun i => if i ∈ T then lo i else hi i) := by
+  classical
+  let ν := C.law.restrict (Iic hi)
+  let A (i : ι) := (fun z : ι → I => z i) ⁻¹' Iic (lo i)
+  have hm (i : ι) : MeasurableSet (A i) := measurable_pi_apply i measurableSet_Iic
+  have hU := MeasurableSet.biUnion S.countable_toSet (fun i _ => hm i)
+  have hcut : C.law.real {z | z ≤ hi ∧ ∀ i ∈ S, lo i < z i} = ν.real (⋃ i ∈ S, A i)ᶜ := by
+    rw [show ν = C.law.restrict (Iic hi) from rfl, measureReal_restrict_apply hU.compl]
+    congr 1
+    ext z
+    simp [A, and_comm]
+  have hterm (T : Finset ι) (hT : T ∈ S.powerset) :
+      ν.real (⋂ i ∈ T, A i) = C.cdf (fun i => if i ∈ T then lo i else hi i) := by
+    rw [show ν = C.law.restrict (Iic hi) from rfl, measureReal_restrict_apply' (measurable_lower hi), cdf]
+    congr 1
+    ext z
+    simp only [mem_inter_iff, mem_iInter, mem_preimage, mem_Iic, A, Pi.le_def]
+    constructor
+    · rintro ⟨h₁, h₂⟩ i
+      split_ifs with h
+      · exact h₁ i h
+      · exact h₂ i
+    · intro h
+      constructor
+      · intro i hiT
+        simpa [hiT] using h i
+      · intro i
+        by_cases hiT : i ∈ T
+        · exact (show z i ≤ lo i by simpa [hiT] using h i).trans (hle i (Finset.mem_powerset.1 hT hiT))
+        · simpa [hiT] using h i
+  rw [hcut, measureReal_compl hU, measureReal_biUnion_eq_sum_powerset (fun i _ => hm i)]
+  conv_rhs => rw [← Finset.sum_filter_not_add_sum_filter (s := S.powerset) (p := Finset.Nonempty)]
+  have hem : S.powerset.filter (fun T => ¬ T.Nonempty) = {∅} := by ext T; simp
+  rw [hem]
+  simp only [Finset.sum_singleton, Finset.card_empty, pow_zero, one_mul, Finset.notMem_empty,
+    ↓reduceIte, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  congr 1
+  · simp [ν, cdf]
+  · refine Finset.sum_congr rfl fun T hT => ?_
+    rw [hterm T (Finset.mem_filter.1 hT).1, pow_succ]
+    ring
+
+/-- A count margin is given by its inclusive CDF values `F(n)` in `[0,1]`, nondecreasing in the
+natural count `n` and approaching one: every `u < 1` is below some `F(n)`. Neither strictly
+positive point masses nor bounded support are required.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, “Multivariate Spike-Count
+Distributions Based on Copulas”, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+structure CountMargin where
+  value : ℕ → I
+  mono : Monotone value
+  cofinal : ∀ u : I, u < 1 → ∃ n, u ≤ value n
+
+private theorem reaches (F : CountMargin) (u : I) : ∃ n, u = 1 ∨ u ≤ F.value n := by
+  by_cases h : u = 1
+  · exact ⟨0, Or.inl h⟩
+  · obtain ⟨n, hn⟩ := F.cofinal u (lt_of_le_of_ne unitInterval.le_one' h)
+    exact ⟨n, Or.inr hn⟩
+
+/-- The count produced from a uniform input `u` by a count margin `F` is the least `n` with
+`u ≤ F(n)` when `u < 1`. The null endpoint `u = 1` is sent to zero, including when `F` never
+attains one. The margin is nondecreasing and cofinal below one.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, inversion following Theorem 1;
+endpoint convention chosen here, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+noncomputable def CountMargin.quantile (F : CountMargin) (u : I) : ℕ := Nat.find (reaches F u)
+
+private theorem quantile_measurable (F : CountMargin) : Measurable F.quantile :=
+  measurable_find (reaches F) fun n => (measurableSet_singleton (1 : I)).union measurableSet_Iic
+
+private theorem quantile_le (F : CountMargin) {u : I} (hu : u ≠ 1) (n : ℕ) :
+    F.quantile u ≤ n ↔ u ≤ F.value n := by
+  constructor
+  · intro h
+    exact ((Nat.find_spec (reaches F u)).resolve_left hu).trans (F.mono h)
+  · exact fun h => Nat.find_min' (reaches F u) (Or.inr h)
+
+/-- The lower face for observing exactly `n` spikes is `F(n-1)` for positive counts and zero
+for `n = 0`; in particular it is not `F(0)` at zero. Here `F` is a nondecreasing count CDF
+cofinal below one.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, “Model Fitting”, discrete PMF formula,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+def CountMargin.lower (F : CountMargin) : ℕ → I
+  | 0 => 0
+  | n + 1 => F.value n
+
+private theorem quantile_eq (F : CountMargin) {u : I} (h₀ : u ≠ 0) (h₁ : u ≠ 1) (n : ℕ) :
+    F.quantile u = n ↔ F.lower n < u ∧ u ≤ F.value n := by
+  cases n with
+  | zero => simp [CountMargin.lower, unitInterval.pos_iff_ne_zero.2 h₀, ← quantile_le F h₁]
+  | succ n =>
+    rw [CountMargin.lower, ← not_le, ← quantile_le F h₁, ← quantile_le F h₁]
+    omega
+
+private theorem measurable_counts (F : ι → CountMargin) :
+    Measurable (fun z : ι → I => fun i => (F i).quantile (z i)) :=
+  measurable_pi_lambda _ fun i => (quantile_measurable _).comp (measurable_pi_apply i)
+
+/-- For finitely many neurons with nondecreasing, cofinal count CDFs `F i`, draw a uniform-margin
+vector from `C` and apply each margin's generalized inverse to its own coordinate. The law of
+the resulting natural count vector is the discrete copula model. Inputs equal to one have zero
+marginal probability and are assigned count zero.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1 and “Multivariate
+Spike-Count Distributions Based on Copulas”, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+noncomputable def countPMF [Fintype ι] (C : CopulaLaw ι) (F : ι → CountMargin) : PMF (ι → ℕ) :=
+  let μ := C.law.map (fun z : ι → I => fun i => (F i).quantile (z i))
+  haveI : IsProbabilityMeasure μ := Measure.isProbabilityMeasure_map_iff
+    (measurable_counts F).aemeasurable |>.2 C.probability
+  μ.toPMF
+
+private theorem prob_counts [Fintype ι] (C : CopulaLaw ι) (F : ι → CountMargin)
+    {s : Set (ι → ℕ)} (hs : MeasurableSet s) :
+    (C.countPMF F).toMeasure s = C.law {z | (fun i => (F i).quantile (z i)) ∈ s} := by
+  simp only [countPMF, Measure.toPMF_toMeasure, Measure.map_apply (measurable_counts F) hs]
+  rfl
+
+/-- For finitely many neurons, a copula law `C` and count CDFs `F i`, the probability of
+simultaneously observing counts at most `n i` is `C(F₁(n₁), …, Fd(nd))`. Each margin is
+nondecreasing and cofinal below one. No continuity of a count CDF or independence is assumed.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1 (converse),
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem countPMF_cdf [Fintype ι] (C : CopulaLaw ι) (F : ι → CountMargin) (n : ι → ℕ) :
+    (C.countPMF F).toMeasure.real (Iic n) = C.cdf (fun i => (F i).value (n i)) := by
+  rw [measureReal_def, prob_counts C F (Set.to_countable _).measurableSet, cdf, measureReal_def]
+  congr 1
+  apply measure_congr
+  filter_upwards [avoid_faces C (fun _ => 1)] with z hz
+  exact propext (forall_congr' fun i => quantile_le _ (hz i) _)
+
+/-- For a finite family of nondecreasing count CDFs cofinal below one and a copula law `C`, the
+one-neuron marginal CDF at each natural `n` equals its supplied `F i n`, even for dependent or
+singular `C`.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1 (converse),
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem countPMF_marginal [Fintype ι] (C : CopulaLaw ι) (F : ι → CountMargin) (i : ι) (n : ℕ) :
+    (C.countPMF F).toMeasure.real {x | x i ≤ n} = ((F i).value n : ℝ) := by
+  rw [measureReal_def, prob_counts C F (measurable_pi_apply i measurableSet_Iic)]
+  have he : C.law {z | (F i).quantile (z i) ≤ n} = C.law ((fun z => z i) ⁻¹' Iic ((F i).value n)) := by
+    apply measure_congr
+    filter_upwards [avoid_faces C (fun _ => 1)] with z hz
+    exact propext (quantile_le _ (hz i) _)
+  rw [he, (C.uniform i).measure_preimage measurableSet_Iic.nullMeasurableSet, unitInterval.volume_Iic,
+    ENNReal.toReal_ofReal ((F i).value n).2.1]
+
+/-- For a copula law and finitely many nondecreasing, cofinal count CDFs, the mass at every
+natural count vector `n` is the alternating sum over subsets of neurons. Coordinates in the
+subset use the CDF one count earlier (zero before count zero), all others the CDF at `n`.
+The sign is `(-1)` to the number of lower faces. This is a probability, not a density.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, “Model Fitting”, inclusion–exclusion
+for the spike-count PMF, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem countPMF_eq_sum [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (F : ι → CountMargin)
+    (n : ι → ℕ) :
+    ((C.countPMF F) n).toReal = ∑ T ∈ (Finset.univ : Finset ι).powerset,
+      (-1 : ℝ) ^ T.card * C.cdf (fun i => if i ∈ T then (F i).lower (n i) else (F i).value (n i)) := by
+  let lo := fun i => (F i).lower (n i)
+  let hi := fun i => (F i).value (n i)
+  have hle (i : ι) : lo i ≤ hi i := by
+    dsimp [lo, hi]; cases n i with
+    | zero => exact bot_le
+    | succ k => exact (F i).mono (Nat.le_succ k)
+  rw [← slice_formula C Finset.univ lo hi (fun i _ => hle i),
+    ← PMF.toMeasure_apply_singleton _ n (measurableSet_singleton _),
+    prob_counts C F (measurableSet_singleton _), measureReal_def]
+  congr 1
+  apply measure_congr
+  filter_upwards [avoid_faces C (fun _ => 0), avoid_faces C (fun _ => 1)] with z h₀ h₁
+  change ((fun i => (F i).quantile (z i)) = n) = _
+  apply propext
+  simp only [mem_setOf_eq, Finset.mem_univ, forall_true_left, Pi.le_def]
+  rw [funext_iff]
+  constructor
+  · intro h
+    exact ⟨fun i => ((quantile_eq _ (h₀ i) (h₁ i) _).1 (h i)).2,
+      fun i => ((quantile_eq _ (h₀ i) (h₁ i) _).1 (h i)).1⟩
+  · rintro ⟨h, h'⟩ i
+    exact (quantile_eq _ (h₀ i) (h₁ i) _).2 ⟨h' i, h i⟩
+
+/-- For finitely many neurons, any copula law and any nondecreasing count CDFs cofinal below
+one, the exact count masses sum to one over all natural vectors, including unbounded supports.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, “Model Fitting”; normalization
+derived here for the discrete model, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem countPMF_normalized [Fintype ι] (C : CopulaLaw ι) (F : ι → CountMargin) :
+    ∑' n, C.countPMF F n = 1 := (C.countPMF F).tsum_coe
+
+/-- For a set `S` of coordinates, reflect the selected entries of a unit-cube vector as `1 - zᵢ`
+and leave all the others fixed. This acts on the uniform inputs, not on observed counts.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2 and Text S1,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+def reflect [DecidableEq ι] (S : Finset ι) (z : ι → I) (i : ι) : I :=
+  if i ∈ S then unitInterval.symm (z i) else z i
+
+private theorem measurable_reflect [DecidableEq ι] (S : Finset ι) : Measurable (reflect S) := by
+  apply measurable_pi_lambda
+  intro i
+  by_cases h : i ∈ S <;> simp only [reflect, h, ↓reduceIte]
+  · exact unitInterval.measurable_symm.comp (measurable_pi_apply i)
+  · exact measurable_pi_apply i
+
+/-- The flashlight transform of a copula law and a finite set `S` is the pushforward under
+coordinate reflection on `S`. It is again a copula law: on each selected coordinate `1-Uᵢ` is
+uniform when `Uᵢ` is uniform. No assumption of independence is made.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2, Eq. (1) and Text S1,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+noncomputable def flashlight [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι) : CopulaLaw ι where
+  law := C.law.map (reflect S)
+  probability := (Measure.isProbabilityMeasure_map_iff (measurable_reflect S).aemeasurable).2 C.probability
+  uniform i := by
+    apply MeasurePreserving.map_of_comp _ (measurable_pi_apply i) (measurable_reflect S)
+    by_cases h : i ∈ S
+    · simpa only [Function.comp_def, reflect, h, ↓reduceIte] using
+        unitInterval.measurePreserving_symm.comp (C.uniform i)
+    · simpa only [Function.comp_def, reflect, h, ↓reduceIte] using C.uniform i
+
+/-- For a copula with finitely many coordinates, subset `S` and point `u` in the cube, the
+reflected CDF equals the sum over `T ⊆ S` with sign `(-1)^|T|`: evaluate the original CDF at
+`1-uᵢ` on `T`, at one on `S` outside `T`, and at `uᵢ` off `S`. The uniform margins have no
+atoms, so strict and weak reflected thresholds give the same probability.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2, Eq. (1), Text S1,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem flashlight_cdf [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι) (u : ι → I) :
+    (C.flashlight S).cdf u = ∑ T ∈ S.powerset, (-1 : ℝ) ^ T.card *
+      C.cdf (fun i => if i ∈ T then unitInterval.symm (u i) else if i ∈ S then 1 else u i) := by
+  let hi := fun i => if i ∈ S then (1 : I) else u i
+  have hle : ∀ i ∈ S, unitInterval.symm (u i) ≤ hi i := by
+    intro i h; simpa only [hi, h, ↓reduceIte] using (unitInterval.le_one' (t := unitInterval.symm (u i)))
+  rw [← slice_formula C S (fun i => unitInterval.symm (u i)) hi hle]
+  change (C.law.map (reflect S)).real (Iic u) = _
+  rw [map_measureReal_apply (measurable_reflect S) (measurable_lower u)]
+  apply measureReal_congr
+  filter_upwards [avoid_faces C (fun i => unitInterval.symm (u i))] with z hz
+  change (reflect S z ≤ u) = (z ≤ hi ∧ ∀ i ∈ S, unitInterval.symm (u i) < z i)
+  apply propext
+  constructor
+  · intro h
+    constructor
+    · intro i
+      by_cases hiS : i ∈ S
+      · simpa [hi, hiS] using (unitInterval.le_one' (t := z i))
+      · simpa [hi, reflect, hiS] using h i
+    · intro i hiS
+      exact lt_of_le_of_ne (unitInterval.symm_le_comm.1 (by simpa [reflect, hiS] using h i)) (hz i).symm
+  · rintro ⟨h, h'⟩ i
+    by_cases hiS : i ∈ S
+    · simpa [reflect, hiS, unitInterval.symm_le_comm] using (h' i hiS).le
+    · simpa [reflect, hi, hiS] using h i
+
+/-- Reflecting no coordinates leaves any copula law unchanged.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Fig. 3A and Theorem 2,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem flashlight_empty [DecidableEq ι] (C : CopulaLaw ι) : C.flashlight ∅ = C := by
+  cases C
+  congr 1
+  exact Measure.map_id
+
+/-- For any copula law and any finite set of coordinates `S`, reflecting `S` twice recovers the
+entire original law, not just its marginal CDFs.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Text S1, coordinate reflection; the
+involution of laws is derived here, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem flashlight_involution [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι) :
+    (C.flashlight S).flashlight S = C := by
+  have hf : reflect S ∘ reflect S = id := by
+    funext z i
+    by_cases h : i ∈ S <;> simp [Function.comp_def, reflect, h]
+  cases C with
+  | mk μ p h =>
+    congr 1
+    change (μ.map (reflect S)).map (reflect S) = μ
+    rw [Measure.map_map (measurable_reflect S) (measurable_reflect S), hf, Measure.map_id]
+
+end CopulaLaw
+
+end SpikeCount
