@@ -737,7 +737,8 @@ private def switchedUndirected (s : N.Switching) : SimpleGraph N.toGraph.vertexS
 private theorem switchedUndirected_le (s : N.Switching) :
     N.switchedUndirected s ≤ N.toGraph.toSimpleGraph := by
   rintro a b h
-  rcases (SimpleGraph.fromRel_adj.mp h).2 with h | h
+  rw [switchedUndirected, SimpleGraph.fromRel_adj] at h
+  rcases h.2 with h | h
   · exact N.undirected_adj (N.switched_le s h)
   · exact (N.undirected_adj (N.switched_le s h)).symm
 
@@ -749,7 +750,8 @@ private theorem switchedUndirected_reachable (s : N.Switching) (a b : V) :
     | @tail i j _ hij ih =>
       apply ih.trans
       apply SimpleGraph.Adj.reachable
-      exact SimpleGraph.fromRel_adj.mpr ⟨fun e => N.switched_ne hij (congrArg Subtype.val e), .inl hij⟩
+      rw [switchedUndirected, SimpleGraph.fromRel_adj]
+      exact ⟨fun e => N.switched_ne hij (congrArg Subtype.val e), .inl hij⟩
   exact (fromRoot a).symm.trans (fromRoot b)
 
 private theorem missing_edge {s : N.Switching} {r : N.Reticulation}
@@ -757,7 +759,8 @@ private theorem missing_edge {s : N.Switching} {r : N.Reticulation}
     (he : e ≠ s r) : N.underlyingEdge e.1 ∉ (N.switchedUndirected s).edgeSet := by
   intro h
   have hadj := ((N.switchedUndirected s).mem_edgeSet.mp h)
-  obtain h | h := (SimpleGraph.fromRel_adj.mp hadj).2
+  rw [switchedUndirected, SimpleGraph.fromRel_adj] at hadj
+  obtain h | h := hadj.2
   · obtain ⟨f, hs, ht, hchosen⟩ := h
     have hfe : f = e.1 := hn (Prod.ext hs ht)
     have chosen : e.1 = (s r).1 := by
@@ -812,8 +815,10 @@ theorem IsLevelOne.eq_reticulation_of_mem_cycle {N : RootedBinaryNetwork X V E} 
   obtain ⟨f, hf⟩ := N.other_arc t (s t)
   obtain ⟨c, hc, hec, hrest⟩ := N.cycle_of_missing hN.1 e he
   obtain ⟨d, hd, hfd, _⟩ := N.cycle_of_missing hN.1 f hf
-  have hrc : N.vertex r.1 ∈ c.support := e.2 ▸ c.snd_mem_support_of_mem_edges hec
-  have htd : N.vertex t.1 ∈ d.support := f.2 ▸ d.snd_mem_support_of_mem_edges hfd
+  have hrc : N.vertex r.1 ∈ c.support :=
+    (congrArg (fun v => N.vertex v ∈ c.support) e.2).mp (c.snd_mem_support_of_mem_edges hec)
+  have htd : N.vertex t.1 ∈ d.support :=
+    (congrArg (fun v => N.vertex v ∈ d.support) f.2).mp (d.snd_mem_support_of_mem_edges hfd)
   have hfp := (hN.2 d p hd hp ⟨_, htd, ht⟩ _).mp hfd
   rcases hrest _ ((hN.2 p c hp hc ⟨_, hr, hrc⟩ _).mp hfp) with eq | h
   · have hfe := N.underlyingEdge_injective hN.1 eq
@@ -871,7 +876,8 @@ theorem IsLevelOne.isTreeChild {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOn
     let r : N.Reticulation := ⟨N.tgt e, target e he⟩
     obtain ⟨p, hp, hpe⟩ := N.cycle_of_incoming hN (r := r) ⟨e, rfl⟩
     have eq := hN.eq_reticulation_of_mem_cycle hp (⟨u, retic.1⟩ : N.Reticulation) r
-      (he ▸ p.fst_mem_support_of_mem_edges hpe) (p.snd_mem_support_of_mem_edges hpe)
+      ((congrArg (fun v => N.vertex v ∈ p.support) he).mp (p.fst_mem_support_of_mem_edges hpe))
+      (p.snd_mem_support_of_mem_edges hpe)
     exact N.isAcyclic u (.single ⟨e, he, (congrArg Subtype.val eq).symm⟩)
 
 section RootedDistance
