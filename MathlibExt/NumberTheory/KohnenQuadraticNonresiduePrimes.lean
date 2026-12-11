@@ -43,7 +43,7 @@ Let $d$ be a natural number congruent to three modulo four. Given a natural boun
 let $T$ be the product of primes at most $X$ that do not divide $d$. Then $T^2+d$ has a prime
 divisor $p>X$ congruent to three modulo four such that $d$ is not a square modulo $p$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 7, Exercise 7(a–c) (Kohnen), p. 67. Dropping squarefreeness from
 the residue statement is derived here; no identification of the integer ring is needed. -/
 public theorem kohnen_large_prime_nonresidue {d X : ℕ} (hd : d % 4 = 3) (hX : 2 ≤ X) :
@@ -76,7 +76,7 @@ public theorem kohnen_large_prime_nonresidue {d X : ℕ} (hd : d % 4 = 3) (hX : 
 For each natural number $d\equiv3\pmod4$, infinitely many rational primes $p\equiv3\pmod4$
 have the property that $d$ is not a square in the field with $p$ elements.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 7, Exercise 7, p. 67; the nonsquarefree case is derived here. -/
 public theorem kohnen_infinite_nonresidue_primes {d : ℕ} (hd : d % 4 = 3) :
     {p : ℕ | p.Prime ∧ p % 4 = 3 ∧ ¬ IsSquare (d : ZMod p)}.Infinite := by
