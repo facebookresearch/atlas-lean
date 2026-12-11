@@ -57,9 +57,13 @@ private theorem posteriorAge_eq (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
   have he : J E = ENNReal.ofReal (1 / 2) := by
     calc
       J E = J.restrict E univ := by simp
-      _ = _ := by rw [hr]; simp [S, hmass]
-  change (cond J E).map Prod.fst = twoAges p
-  rw [cond, he, hr, smul_smul, ENNReal.inv_mul_cancel (by norm_num) ENNReal.ofReal_ne_top,
+      _ = _ := by
+        rw [hr]
+        simp [S]
+        rw [← mul_add, hmass, mul_one]
+  change (ProbabilityTheory.cond J E).map Prod.fst = twoAges p
+  rw [ProbabilityTheory.cond, he, hr, smul_smul,
+    ENNReal.inv_mul_cancel (by norm_num : ENNReal.ofReal (1 / 2) ≠ 0) ENNReal.ofReal_ne_top,
     one_smul]
   simp only [S, twoAges, Measure.map_add _ _ measurable_fst,
     Measure.map_smul _ measurable_fst.aemeasurable, Measure.map_dirac' measurable_fst]
