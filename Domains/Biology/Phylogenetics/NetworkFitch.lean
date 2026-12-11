@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.Phylogenetics.EdgeSumParsimony
 import Mathlib.Data.Fin.Rev
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Fitch's two network passes
@@ -228,7 +229,9 @@ theorem fitch_cost_eq_UB :
       miss (A (some r.val)) (x (N.other r)) +
       (if x (N.other r) ∈ A (some r.val) ∧ x (N.other r) ≠ x (some r.val) then 1 else 0) := by
     by_cases h : x (N.other r) ∈ A (some r.val)
-    · by_cases he : x (N.other r) = x (some r.val) <;> simp [delta, miss, h, he]
+    · by_cases he : x (N.other r) = x (some r.val)
+      · simp [delta, miss, he, show x (some r.val) ∈ A (some r.val) from (N.fitchAssign χ _).property]
+      · simp [delta, miss, h, he]
     · have ne : x (N.other r) ≠ x (some r.val) := fun he => h (he ▸ (N.fitchAssign χ _).property)
       simp [delta, miss, h, ne]
   have total : (∑ w, delta (x (N.parent w)) (x (some w))) +
