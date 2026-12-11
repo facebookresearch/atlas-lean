@@ -20,10 +20,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Two-velocity kinetic alignment
 
-The collision operator exchanges mass between two unit velocities. On a line of fixed
-mass its derivative at an aligned state is `-1` in the minority coordinate, whereas its
-derivative at an isotropic state is `γ - 1` in the antisymmetric mode. These give the two
-different first-order Chapman–Enskog balances. Spatial profiles below live on the unit torus.
+The collision operator exchanges mass between two unit velocities. For `γ > 1` and fixed
+positive total mass `ρ`, the derivative of `w ↦ Q(w,ρ-w)` at the aligned state `w = 0` is `-1`.
+At an isotropic state `(m,m)` with `m > 0`, the derivative of the first collision component
+in direction `(1,-1)` is `γ - 1`. These give the two different first-order Chapman–Enskog
+balances. Spatial profiles below live on the unit torus.
 -/
 
 @[expose] public section

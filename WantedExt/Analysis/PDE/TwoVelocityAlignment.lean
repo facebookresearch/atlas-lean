@@ -31,11 +31,13 @@ local notation "𝕋" => AddCircle (1 : ℝ)
 /-- **Aligned hyperbolic limit with an initial layer.** Fix the following parameters:
 * `γ > 1` is the sensitivity.
 * `T > 0` is the time horizon.
+* `M > 0` is an a priori bound on the `C¹` norm of each initial component.
 
-There is a dominance threshold `c > 1` such that the conclusion holds under these hypotheses:
+Choose a dominance threshold `c > 1` for these parameters, before the profiles. Assume:
 * `k` is either of the two unit velocities (`true` is rightward).
 * Both initial density profiles `F` are nonnegative continuous functions on the unit torus.
 * Both periodic lifts are twice continuously differentiable.
+* For every component `j` and lift coordinate `x`, `‖F_j‖∞ + |F'_j(x)| ≤ M`.
 * The minority `F(-k)` is bounded below everywhere by a constant `μ > 0`.
 * The minimum of `F(k)` is at least `c` times the maximum of `F(-k)`.
 
@@ -51,10 +53,11 @@ arXiv:1207.2643, Lemma 5.1 and Theorem 5.2; published in Math. Models Methods Ap
 and (46) rather than the single initial component printed in (41), after (47), and in Theorem
 5.2. The scaled equation (16), the fast time, and the proof of Theorem 5.2 use `ε > 0`, not
 the singular endpoint in the printed interval. -/
-theorem_wanted alignedHyperbolicLimit : ∀ γ : ℝ, 1 < γ → ∀ T : ℝ, 0 < T →
+theorem_wanted alignedHyperbolicLimit : ∀ γ : ℝ, 1 < γ → ∀ T : ℝ, 0 < T → ∀ M : ℝ, 0 < M →
     ∃ c : ℝ, 1 < c ∧ ∀ (k : Bool) (F : Bool → C(𝕋, ℝ)),
       (∀ j x, 0 ≤ F j x) →
       (∀ j, ContDiff ℝ 2 (fun x : ℝ => F j (x : 𝕋))) →
+      (∀ j (x : ℝ), ‖F j‖ + |deriv (fun y : ℝ => F j (y : 𝕋)) x| ≤ M) →
       (∃ μ : ℝ, 0 < μ ∧ ∀ x, μ ≤ F (!k) x) →
       (∀ x y, c * F (!k) y ≤ F k x) →
       ∃ h : ℝ → C(𝕋, ℝ), IsInitialLayer γ F k h ∧
