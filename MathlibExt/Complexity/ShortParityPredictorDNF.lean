@@ -46,7 +46,9 @@ $1/2+1/(8s)$, including the possibility of a constant predictor. This is an exis
 statement, not a search-time bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.6, Exercise 4.4(a)–(b), pp. 107–108. -/
+May 2021 edition, Exercise 4.4(a–b), pp. 107–108, asks for a parity of degree at most $\log_2
+s+O(1)$ and correlation magnitude $\Omega(1/s)$ and a weak-learning algorithm. The finite
+cutoff, correlation constant and accuracy bound for the predictor are proved here. -/
 theorem short_dnf_parity_predictor {n s : ℕ} (hs : 0 < s) (K : Fin s → Finset (Fin n))
     (a : Fin s → BoolCube n) :
     let f := fun x : BoolCube n => if ∃ j, ∀ i ∈ K j, x i = a j i then (1:ℝ) else -1
