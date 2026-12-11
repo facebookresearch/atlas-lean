@@ -1,6 +1,6 @@
 # Initial-label map for the inviscid Burgers equation
 
-For the inviscid Burgers equation $u_t+u\,u_x=0$ on the line, let $g:\mathbb R\to\mathbb R$ be the velocity prescribed at time zero. Its characteristic map at time $t\in\mathbb R$ sends the initial position $a$ to
+For the inviscid Burgers equation $u_t+u\,u_x=0$ on the line, let $g:\mathbb R\to\mathbb R$ be the velocity prescribed at time zero. Its characteristic map at forward time $t\ge0$ sends the initial position $a$ to
 
 $$
 \Psi_t(a)=a+t\,g(a).
@@ -16,4 +16,4 @@ The line labelled by $a$ in time-space coordinates is $t\mapsto (t,\Psi_t(a))$.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §37.3, Example 37.21, equation (37.49), printed p. 806, and the definition of the map between (37.51) and (37.52), printed p. 807.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=41), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.6, Example 2.1.7, p. 31, the straight characteristic through the initial point immediately before (2.1.8).
