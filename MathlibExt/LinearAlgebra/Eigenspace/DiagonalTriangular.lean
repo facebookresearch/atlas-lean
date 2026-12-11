@@ -41,7 +41,7 @@ on a finite-dimensional vector space over an algebraically closed field. If some
 matrix of $S$ diagonal, then there is an ordered basis in which $S$ has a diagonal matrix and
 $T$ has an upper-triangular matrix.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5E, Exercise 7, p. 180](https://linear.axler.net/LADR4e.pdf#page=194), for a complex space
 with a diagonalizing basis for $S$. The extension to other algebraically closed fields is
 derived here. -/
