@@ -101,7 +101,8 @@ theorem lazyPowerLaw_tail_bounds (a : ℝ) (ha : 1 < a) (m : ℕ) (hm : 0 < m) :
       lazyPowerLaw a ha 1 * ENNReal.ofReal (∑' j : ℕ, f (j + m + 1 : ℕ)) := by
     rw [tsum_congr (fun j : ℕ => mass (j + m)), ENNReal.tsum_mul_left]
     congr 1
-    refine (ENNReal.ofReal_tsum_of_nonneg (fun j : ℕ => Real.rpow_nonneg (Nat.cast_nonneg _) _) ?_).symm
+    refine (ENNReal.ofReal_tsum_of_nonneg
+      (fun j : ℕ => Real.rpow_nonneg (Nat.cast_nonneg _) _) ?_).symm
     simpa only [Nat.add_assoc] using (summable_nat_add_iff (m + 1)).2 hs
   rw [eq]
   exact ⟨mul_le_mul_right (ENNReal.ofReal_le_ofReal (by simpa only [Nat.add_assoc] using lo)) _,
