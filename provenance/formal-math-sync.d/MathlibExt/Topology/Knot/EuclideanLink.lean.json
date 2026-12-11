@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/Knot/EuclideanLink.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5dcb31822b81a6a70bb04cbbb1545bc73d9baad1c4d4708c58f3dc63a82c253c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: Update the module documentation to point to the shared Conway definitions in MathlibExt. Identify the API for new work and point to the relocated Conway knot bridge. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b1344e33b02224d858cbe3440b8f90503a7ab6af828575a51f91f3b9fc5e510e"}
-  ]
-}

@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
+public import MathlibExt.Combinatorics.Words.DumontThomasLeftNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationOrder
 public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
@@ -23,45 +24,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Dumont–Thomas numeration for left-infinite periodic points.** Let $\eta$ be a
-substitution on an alphabet $A$, let $b \in A$ be a growing letter, i.e.
-$|\eta^k(b)| \to \infty$, and let $\cdots u_{-2} u_{-1}$ be a left-infinite word over $A$ with
-$u_{-1} = b$. Let $p \ge 1$ be such that for every $m$ the word $\eta^p(u_{-m} \cdots u_{-1})$
-is a suffix of $\cdots u_{-2} u_{-1}$. Then for every integer $N \ge 2$ there are a natural
-number $k$ and a $b$-admissible sequence $(m_i, a_i)_{0 \le i \le k-1}$ of pairs of a finite
-word and a letter such that $p$ divides $k$, $N \le |\eta^k(b)|$,
-$\eta^{p-1}(m_{k-1}) \cdots \eta^0(m_{k-p})\, a_{k-p} \ne \eta^p(b)$ and
-$u_{-|\eta^k(b)|} \cdots u_{-N-1} = \eta^{k-1}(m_{k-1}) \cdots \eta^0(m_0)$. Moreover, if $k'$
-and a $b$-admissible sequence $(m'_i, a'_i)_{0 \le i \le k'-1}$ have the same properties, then
-$k' = k$ and $(m'_i, a'_i) = (m_i, a_i)$ for every $i < k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 4.2. -/
-public theorem_wanted dumontThomas_numeration_leftPeriodic {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (b : A)
-    (hgrow : Filter.Tendsto (fun k => (morphIterate η k [b]).length) Filter.atTop
-      Filter.atTop)
-    (v : ℕ → A) (hv₀ : v 0 = b) (p : ℕ) (hp : 1 ≤ p)
-    (hper : ∀ m i (hi : i < (morphIterate η p ((List.range m).reverse.map v)).length),
-      (morphIterate η p ((List.range m).reverse.map v))[
-        (morphIterate η p ((List.range m).reverse.map v)).length - 1 - i]'(by omega) = v i)
-    (N : ℕ) (hN : 2 ≤ N) :
-    ∃ k s, (p ∣ k ∧ N ≤ (morphIterate η k [b]).length ∧
-        IsLetterAdmissibleSequence η b s (k - 1) ∧
-        ((List.range p).map fun t => morphIterate η (p - 1 - t) (s (k - 1 - t)).1).flatten ++
-          [(s (k - p)).2] ≠ morphIterate η p [b] ∧
-        (List.range ((morphIterate η k [b]).length - N)).map
-            (fun t => v ((morphIterate η k [b]).length - 1 - t)) =
-          ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten) ∧
-      ∀ k' s', (p ∣ k' ∧ N ≤ (morphIterate η k' [b]).length ∧
-        IsLetterAdmissibleSequence η b s' (k' - 1) ∧
-        ((List.range p).map fun t => morphIterate η (p - 1 - t) (s' (k' - 1 - t)).1).flatten ++
-          [(s' (k' - p)).2] ≠ morphIterate η p [b] ∧
-        (List.range ((morphIterate η k' [b]).length - N)).map
-            (fun t => v ((morphIterate η k' [b]).length - 1 - t)) =
-          ((List.range k').reverse.map fun j => morphIterate η j (s' j).1).flatten) →
-        k' = k ∧ ∀ i < k, s' i = s i
 
 /-- **Quotient and remainder for negative positions.** Let $\eta$ be a substitution on an
 alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of $\eta$ with least

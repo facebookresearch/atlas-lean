@@ -45,10 +45,10 @@ noncomputable def baseMeasure {n D : ℕ} (N : Fin D → ℕ)
     ((dirichletMeasure lam).prod (Measure.pi fun _ : Fin D ↦ dirichletMeasure lam))
 
 /-- For a full state `((γ, E, Z), α, β)`, the product
-`∏_d γ^{E_d} (1 − γ)^{1 − E_d} · ∏_d P(Z^{(d)} | τ^{(d)}) · ∏_r L r (Z r)`, where `τ^{(d)} = α` if
-`E d` and `β d` otherwise, and `P(Z^{(d)} | τ^{(d)})` is `categoricalSeqKernel` evaluated at the
-origins of sample `d`; `L r j` is the generative likelihood of the observed read `r` under isoform
-`j`. -/
+`∏_d ENNReal.ofReal (if E d then γ else 1 − γ) · ∏_d P(Z^{(d)} | τ^{(d)}) · ∏_r L r (Z r)`,
+where `τ^{(d)} = α` if `E d` and `β d` otherwise, and `P(Z^{(d)} | τ^{(d)})` is
+`categoricalSeqKernel` evaluated at the origins of sample `d`; `L r j` is the generative
+likelihood of the observed read `r` under isoform `j`. -/
 noncomputable def jointWeight {n D : ℕ} {N : Fin D → ℕ}
     (L : ReadIndex N → Fin (n + 1) → ℝ≥0∞) (x : FullState n D N) : ℝ≥0∞ :=
   (∏ d, ENNReal.ofReal (if x.1.2.1 d then x.1.1 else 1 - x.1.1)) *

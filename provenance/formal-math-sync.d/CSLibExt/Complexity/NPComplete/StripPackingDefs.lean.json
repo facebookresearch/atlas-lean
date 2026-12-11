@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/StripPackingDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dc55041b9047257cd379ba27141e71928cef44ae098e0921d01e74aa8625c30", "rationale": "Moved `StripPackingInstance`, `WellFormed`, `StripPackingFeasible`, `stripPackingDec` from WantedExt/Complexity/NPComplete/StripPackingWanted.lean, preserving their names and definitions."}
-  ]
-}
