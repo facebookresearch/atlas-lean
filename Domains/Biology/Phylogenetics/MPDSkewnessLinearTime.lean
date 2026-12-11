@@ -251,7 +251,7 @@ theorem triangle_sum_eq_one_third_cut_sum {V I : Type*} [DecidableEq V] (S : Fin
     simp only [Finset.mul_sum, Finset.sum_filter]
     refine Finset.sum_congr rfl fun u _ => ?_
     by_cases hu : u ∈ C e
-    · simp only [hu, ite_true]
+    · simp only [hu, ite_true, Finset.mul_sum]
       refine Finset.sum_congr rfl fun v _ => ?_
       by_cases hv : v ∈ C e <;> simp [a, hu, hv]
     · simp [a, hu]

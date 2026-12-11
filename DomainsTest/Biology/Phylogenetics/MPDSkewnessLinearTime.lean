@@ -36,6 +36,15 @@ example :
     (∑ e : Fin 3, length e * ∑ v ∈ Finset.univ.erase e,
       ∑ x ∈ (Finset.univ.erase e).erase v, dist e x * dist x v) = 180 := by decide
 
+-- Four tips allow a triangle to be sampled with positive probability while the variance
+-- of MPD is nonzero. A triangle still has three choices of distinguished pair.
+example :
+    let w := fun i : Fin 4 => i.val + 1
+    let d := fun i j : Fin 4 => if i = j then 0 else w i + w j
+    (∑ u : Fin 4, ∑ v : Fin 4, ∑ x : Fin 4, d u v * d u x * d x v) / 6 = 500 ∧
+    (∑ e : Fin 4, w e * ∑ v ∈ Finset.univ.erase e,
+      ∑ x ∈ (Finset.univ.erase e).erase v, d e x * d x v) = 1500 := by decide
+
 -- Check the sample statistic itself, not just the combinatorial coefficient.
 example : meanPairwiseDistance
     (Sym2.lift ⟨fun i j : Fin 3 => ((length i + length j : ℕ) : ℝ),
