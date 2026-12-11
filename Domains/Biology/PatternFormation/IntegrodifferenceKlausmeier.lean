@@ -352,15 +352,17 @@ private theorem component_limit (μ : Measure ℝ) [IsProbabilityMeasure μ]
 /-- Equation-level consistency: at a site `x` and time `t`, the PDE residual minus the
 seasonal residual tends to zero as `T → 0⁺` (not a convergence theorem for solutions).
 
-The plant and water profiles `μ,κ` are fixed probability laws, rescaled by `√T`, with all
-polynomial moments finite. Their second raw moments are `2,2d`, the plant mean is zero,
-and the rescaled water mean is `−ν(T) T` for all sufficiently small positive `T`.
-These moment identities suffice without symmetry or exponential tails; in particular they
-imply `ν(T) T → 0`. Allowing `ν` to vary retains the signed drift in the residual comparison.
-Both spatial slices at `t` are smooth with all derivatives polynomially bounded. Both time
-traces at `x` are differentiable from the right at `t`. No positivity of the test fields is
-needed. The polynomial growth and fixed-profile assumptions control the integrated Taylor
-remainder; finite moments separately at each step would not give that control.
+The jump laws `μ` (plants) and `κ` (water) are fixed probabilities, rescaled by `√T`.
+Every polynomial absolute moment of each law is finite.
+The unscaled plant mean is zero and its second raw moment is `2`.
+The unscaled water second raw moment is `2d`.
+The rescaled water mean is `−ν(T) T` for all sufficiently small positive `T`.
+The spatial slices of both fields at `t` are smooth with polynomially bounded derivatives.
+The time traces of both fields at `x` are differentiable from the right at `t`.
+
+Only these moments, not symmetry or exponential tails, are needed. Allowing the slope to
+vary retains the signed drift in the residual comparison; the test fields need not be positive.
+Fixed profiles and polynomial growth control the integrated Taylor remainder.
 
 Sources:
 - L. Eigentler and J. A. Sherratt, DOI: 10.1007/s00285-020-01530-w, Proposition 1 and
