@@ -23,4 +23,4 @@ In particular a zero endpoint derivative gives $G(s)=F(-s)$. With zero initial d
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, §2.6.1, Example 2.6.2, (2.6.13), the integrated boundary relation preceding (2.6.14), and (2.6.16), p. 69; Remark 2.6.1, p. 70, fixes the integration constant.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.2, (2.6.13), the integrated boundary relation preceding (2.6.14), and (2.6.16), p. 69; Remark 2.6.1, p. 70, fixes the integration constant.

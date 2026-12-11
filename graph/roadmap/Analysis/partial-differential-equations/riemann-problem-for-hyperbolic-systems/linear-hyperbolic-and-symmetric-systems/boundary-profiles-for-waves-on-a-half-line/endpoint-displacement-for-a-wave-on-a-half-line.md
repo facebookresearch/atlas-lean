@@ -19,4 +19,4 @@ In particular zero endpoint displacement gives $G(s)=-F(-s)$. If the initial dis
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, §2.6.1, Example 2.6.1, (2.6.8)–(2.6.11), p. 68; incident wave at a fixed endpoint, (2.6.12), p. 69.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.1, (2.6.8)–(2.6.11), p. 68; incident wave at a fixed endpoint, (2.6.12), p. 69.

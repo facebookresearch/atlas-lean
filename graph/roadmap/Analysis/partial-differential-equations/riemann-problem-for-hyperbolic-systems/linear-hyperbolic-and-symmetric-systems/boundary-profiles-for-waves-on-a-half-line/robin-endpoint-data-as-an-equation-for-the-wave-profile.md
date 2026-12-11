@@ -22,4 +22,4 @@ Thus the first-order linear equation for $G$ on negative arguments has known for
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, §2.6.1, Example 2.6.4, (2.6.19), the profile identity immediately before (2.6.20), and the initial value following (2.6.20), p. 70; (2.6.6)–(2.6.7), p. 68.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.4, (2.6.19), the profile identity immediately before (2.6.20), and the initial value following (2.6.20), p. 70; (2.6.6)–(2.6.7), p. 68.
