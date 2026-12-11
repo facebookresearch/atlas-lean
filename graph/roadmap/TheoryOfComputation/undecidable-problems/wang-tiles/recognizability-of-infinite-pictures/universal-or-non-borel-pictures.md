@@ -15,12 +15,19 @@ Fix $\Sigma=\{a,b\}$. Give $\widehat\Sigma=\Sigma\cup\{\#\}$ the discrete topolo
 
 ## Proof depends on
 
+- [An analytic-complete one-counter language of infinite words](analytic-complete-one-counter-word-language.md)
 - [The first-row simulation accepting all other pictures](first-row-simulation-with-all-other-pictures.md)
 - [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
 
 ## Expansion
 
-Separate the word transformation $\theta$ from the picture transformation $H$, and the full-space case from the non-Borel case. The latter uses a continuous preimage at a fixed missing word.
+Fix a $\boldsymbol{\Sigma}^1_1$-complete one-counter language $L\subseteq\Sigma^\omega$. Write $W_z=L(\mathcal M_z)$, and let $u\otimes v$ interleave the letters of $u$ in odd positions with those of $v$ in even positions (starting at position one). Finkel chooses $\theta$ so that
+
+$$
+W_{\theta(z)}=(L\otimes\Sigma^\omega)\cup(\Sigma^\omega\otimes W_z),
+$$
+
+where the shuffle of languages consists of the shuffles of their words. If $x\notin W_z$, the continuous map $u\mapsto u\otimes x$ has $L$ as the preimage of $W_{\theta(z)}$. Since $L$ is not Borel and continuous preimages preserve Borel sets, $W_{\theta(z)}$ is not Borel. Finkel then uses the first-row simulation accepting all other pictures to obtain the stated picture-language alternative.
 
 ## Sources
 

@@ -18,6 +18,7 @@ is $\Pi^1_2$-complete in the analytical hierarchy under total computable injecti
 
 ## Proof depends on
 
+- [The indices of deterministic Büchi tiling systems are recursive](recursive-deterministic-tiling-indices.md)
 - [Equivalence of Büchi picture languages](equivalence-of-buchi-picture-languages.md)
 - [The universal or non-Borel picture language reduction](universal-or-non-borel-pictures.md)
 - [Topological bounds for deterministic tiling systems](borel-bounds-for-deterministic-recognition.md)
@@ -25,7 +26,7 @@ is $\Pi^1_2$-complete in the analytical hierarchy under total computable injecti
 
 ## Proof idea
 
-The upper bound quantifies over indices of deterministic systems and compares their recognized languages. The reduction from word-machine universality yields either the full picture space, recognized by a deterministic Büchi tiling system, or a non-Borel language, which no such system recognizes.
+For the upper bound, let $D$ be the recursive set of indices of deterministic Büchi tiling systems. The comparison $L^B(T_z)=L^B(T_y)$ is $\Pi^1_2$, and the restricted quantifier $\exists y\in D$ is over natural numbers. The reduction from word-machine universality yields either the full picture space, recognized by a deterministic Büchi tiling system, or a non-Borel language, which no such system recognizes.
 
 ## Sources
 

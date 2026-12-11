@@ -18,15 +18,14 @@ is $\Pi^1_2$-complete in the analytical hierarchy under total computable injecti
 
 ## Proof depends on
 
-- [Coding infinite pictures and tiling runs by words](arithmetical-coding-of-picture-runs.md)
-- [Equivalence of Büchi picture languages](equivalence-of-buchi-picture-languages.md)
+- [Comparing Büchi and somewhere acceptance](comparing-buchi-and-somewhere-acceptance.md)
 - [The universal or non-Borel picture language reduction](universal-or-non-borel-pictures.md)
 - [Topological bounds for somewhere and everywhere acceptance](borel-bounds-for-somewhere-and-everywhere-recognition.md)
 - [Index problems for Turing machines on infinite words](index-problems-for-infinite-word-machines.md)
 
 ## Proof idea
 
-The upper bound compares the two languages by their accepting runs and quantifies over the integer $y$. For hardness the reduction from word-machine universality gives either the full picture space, which is E-recognizable, or a non-Borel language. Every E-recognized language is a countable union of closed sets.
+For fixed $z,y$, the mixed comparison $L^B(T_z)=L^E(T_y)$ is $\Pi^1_2$; the extra quantifier over $y$ is a number quantifier. For hardness the reduction from word-machine universality gives either the full picture space, which is E-recognizable, or a non-Borel language. Every E-recognized language is a countable union of closed sets.
 
 ## Sources
 

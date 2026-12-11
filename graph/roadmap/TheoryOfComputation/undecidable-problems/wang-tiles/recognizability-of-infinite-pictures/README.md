@@ -27,13 +27,20 @@ A tiling system reads a picture by assigning a state to each position of the qua
 ## Proof prerequisites
 
 - [One-prime acceptance of infinite words by Turing machines](one-prime-acceptance.md)
+- [Equivalence of one-prime and Büchi acceptance for word machines](one-prime-and-buchi-word-machines.md)
+- [Normalization of runs of infinite-word Turing machines](normalization-of-infinite-word-machine-runs.md)
 - [Index problems for Turing machines on infinite words](index-problems-for-infinite-word-machines.md)
 - [Coding infinite pictures and tiling runs by words](arithmetical-coding-of-picture-runs.md)
 - [Simulating infinite words in the first row](first-row-simulation.md)
 - [The first-row simulation accepting all other pictures](first-row-simulation-with-all-other-pictures.md)
+- [An analytic-complete one-counter language of infinite words](analytic-complete-one-counter-word-language.md)
 - [The universal or non-Borel picture language reduction](universal-or-non-borel-pictures.md)
 - [Topological bounds for somewhere and everywhere acceptance](borel-bounds-for-somewhere-and-everywhere-recognition.md)
 - [Topological bounds for deterministic tiling systems](borel-bounds-for-deterministic-recognition.md)
+- [The indices of deterministic Büchi tiling systems are recursive](recursive-deterministic-tiling-indices.md)
+- [Comparing Büchi and somewhere acceptance](comparing-buchi-and-somewhere-acceptance.md)
+- [Comparing Büchi and everywhere acceptance](comparing-buchi-and-everywhere-acceptance.md)
+- [Comparing Büchi and deterministic Muller acceptance](comparing-buchi-and-deterministic-muller-acceptance.md)
 
 ## Sources
 

@@ -18,11 +18,12 @@ $$
 
 ## Proof depends on
 
-None.
+- [Equivalence of one-prime and Büchi acceptance for word machines](one-prime-and-buchi-word-machines.md)
+- [Normalization of runs of infinite-word Turing machines](normalization-of-infinite-word-machine-runs.md)
 
 ## Expansion
 
-Separate the machine-acceptance conversions after Definition 5.3, the row-by-row construction in Lemma 5.4, and its injective index form in Lemma 5.5.
+Lemma 5.4 simulates a Büchi machine for which every run is complete and nonoscillating. For the indexed $1'$-machines of Lemma 5.5, Finkel uses Cohen and Gold’s acceptance conversion and their effective normalization of runs before applying the row-by-row simulation. Separate that simulation from the injective index construction.
 
 ## Sources
 

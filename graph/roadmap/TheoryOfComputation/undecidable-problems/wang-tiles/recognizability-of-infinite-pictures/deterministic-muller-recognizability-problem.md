@@ -19,14 +19,15 @@ is $\Pi^1_2$-complete in the analytical hierarchy under total computable injecti
 
 ## Proof depends on
 
-- [Equivalence of Büchi picture languages](equivalence-of-buchi-picture-languages.md)
+- [The indices of deterministic Büchi tiling systems are recursive](recursive-deterministic-tiling-indices.md)
+- [Comparing Büchi and deterministic Muller acceptance](comparing-buchi-and-deterministic-muller-acceptance.md)
 - [The universal or non-Borel picture language reduction](universal-or-non-borel-pictures.md)
 - [Topological bounds for deterministic tiling systems](borel-bounds-for-deterministic-recognition.md)
 - [Index problems for Turing machines on infinite words](index-problems-for-infinite-word-machines.md)
 
 ## Proof idea
 
-The upper bound quantifies over indices of deterministic systems and compares their recognized languages. The reduction from word-machine universality yields either the full picture space, recognized by a deterministic Muller tiling system, or a non-Borel language, which no such system recognizes.
+For the upper bound, Finkel gives the Büchi case using the recursive test for deterministic indices and equality of the recognized languages. In the analogous Muller case the candidate has Muller acceptance: the comparison is with $L^M(S)$, not the Büchi language of $S$. Finkel leaves this comparison’s details to the reader. The reduction from word-machine universality yields either the full picture space, recognized by a deterministic Muller tiling system, or a non-Borel language, which no such system recognizes.
 
 ## Sources
 
