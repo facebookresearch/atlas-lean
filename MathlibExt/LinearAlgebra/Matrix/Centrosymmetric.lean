@@ -407,10 +407,11 @@ private theorem odd_inverse [Field K] [CharZero K] (a b : K) (h : 2 * a * b = 1)
     oddParityMatrix (n := n) a * oddParityMatrix b = 1 := by
   ext i j
   rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
-    simp [odd_left, oddParityMatrix, Matrix.one_apply, Fin.rev_eq_iff] <;>
-    split_ifs <;> first | ring | linear_combination h
+    simp only [odd_left] <;> simp [oddParityMatrix, Matrix.one_apply, Fin.rev_eq_iff] <;>
+    split_ifs <;> first | linear_combination h | ring
 
-private def oddUnit (K : Type*) [Field K] [CharZero K] (n : ℕ) : (Matrix OddIdx OddIdx K)ˣ where
+private def oddUnit (K : Type*) [Field K] [CharZero K] (m : ℕ) :
+    (Matrix ((Fin m ⊕ Unit) ⊕ Fin m) ((Fin m ⊕ Unit) ⊕ Fin m) K)ˣ where
   val := oddParityMatrix 1
   inv := oddParityMatrix (1 / 2)
   val_inv := odd_inverse _ _ (by norm_num)
@@ -462,7 +463,7 @@ def ofOddBlocks [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin 
 private theorem odd_symmetric [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin n) K)
     (i j : OddIdx) : ofOddBlocks U V (oddReflect i) (oddReflect j) = ofOddBlocks U V i j := by
   rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
-    simp [ofOddBlocks, odd_right, odd_left, oddReflect] <;> ring
+    simp only [ofOddBlocks, oddReflect, odd_right, odd_left] <;> simp <;> ring
 
 private theorem odd_reconstruct [Field K] [CharZero K] (M : Matrix OddIdx OddIdx K)
     (h : ∀ i j, M (oddReflect i) (oddReflect j) = M i j) :
