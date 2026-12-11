@@ -11,17 +11,19 @@ On the locus of maximal count one can take $\Delta=\prod_{j\ne k}(\alpha_j-\alph
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): boundary accumulation is tested with both the parameter and the fiber point varying.
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on
 
-- [Parameters with the maximal number of geometrically distinct zeros form an open set](maximal-distinct-count-is-open.md): on the open maximal-count locus the local holomorphic labels from Proposition 6.3.2 give a product invariant under relabeling.
-- [Rouché's theorem on a disc](../../../cauchy-theory/rouch-s-theorem/rouche-closed-ball.md): about an exceptional fiber, surround its distinct roots by arbitrarily small disjoint circles. Every nearby maximal fiber has two roots in at least one cluster. Those differences can be made arbitrarily small while all other differences are bounded by the diameter of the fiber domain.
+- [Parameters with the maximal number of geometrically distinct zeros form an open set](maximal-distinct-count-is-open.md): isolate each root on a small disc. On a neighborhood in the maximal-count locus there is just one distinct root in each disc and its multiplicity is constant.
+- [Weierstrass preparation theorem](../../weierstrass-preparation.md): translate an isolated root to zero. On a smaller cylinder its monic factor of degree $d$ has one distinct root $\beta$ of multiplicity $d$ in the translated fiber; the coefficient of degree $d-1$ is $-d\beta$. This gives a holomorphic local label even when $d>1$. Permuting the labels does not change the ordered-pair product.
+- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the counts persist on disjoint small circles about the roots of the exceptional fiber. At any nearby maximal fiber, all $m$ distinct roots are in those discs, so at least two lie in the same disc. Taking arbitrarily small discs makes one difference arbitrarily small, while all differences are bounded by the diameter of $D$.
 - [Constancy of the total zero count when zeros cannot escape the bounded fiber](total-number-of-zeros-in-the-fiber.md): all multiplicities are accounted for on the small circles, so roots cannot disappear through the boundary and no exterior cluster is missed.
 
 ## Expansion
 
-Attach the local-label result (Proposition 6.3.2, pp. 176–177) and the several-variable zero-set form of Radó’s theorem (Theorem 2.4.12, pp. 88–89), which makes the continuous zero extension holomorphic on p. 180.
+Attach the several-variable zero-set form of Radó’s theorem (Theorem 2.4.12, pp. 88–89), used on p. 180 to make the continuous extension holomorphic, including across its exceptional set.
 
 ## Related topics
 
@@ -30,4 +32,4 @@ Attach the local-label result (Proposition 6.3.2, pp. 176–177) and the several
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.3, Theorem 6.3.3 and proof, pp. 178–180; comparison with the discriminant counting repeated roots on p. 180. Proposition 6.3.2 on pp. 176–177 and Theorem 2.4.12 on pp. 88–89 are used in the proof.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.3, Theorem 6.3.3 and proof, pp. 178–180; comparison with the discriminant counting repeated roots on p. 180. The proof uses Propositions 6.3.1–2, pp. 176–177 (Proposition 6.3.2 is on p. 177), and Theorem 2.4.12, pp. 88–89.

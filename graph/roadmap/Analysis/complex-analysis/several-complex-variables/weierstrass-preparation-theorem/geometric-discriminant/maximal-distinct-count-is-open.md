@@ -7,12 +7,13 @@ Let $U'\subseteq\mathbb C^{n-1}$ be a domain, $D\subseteq\mathbb C$ a bounded do
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): boundary accumulation is tested with both the parameter and the fiber point varying.
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on
 
 - [Constancy of the total zero count when zeros cannot escape the bounded fiber](total-number-of-zeros-in-the-fiber.md): the finite positive total count bounds the geometric count, so its maximum is attained.
-- [Rouché's theorem on a disc](../../../cauchy-theory/rouch-s-theorem/rouche-closed-ball.md): near a maximizing parameter, keep disjoint small discs about its distinct roots. Each disc still contains at least one root; maximality rules out any increase in the number of distinct roots.
+- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): on disjoint small circles about the $m$ roots at the maximizing parameter, the normalized integrals remain positive integers with their original values. Each circle therefore retains at least one distinct root; maximality gives exactly $m$ in total.
 
 ## Sources
 
