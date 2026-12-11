@@ -10,10 +10,6 @@ Statement prerequisites:
 - [Normal ultrafilter](normal-ultrafilter.md).
 - [Club subset of an ordinal](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-club.md).
 
-Proof prerequisites:
-
-- [Normal ultrafilter](normal-ultrafilter.md). Normality makes a regressive function constant on a measure-one subset. Bounded subsets of $\kappa$ are null for a nonprincipal $\kappa$-complete measure; this allows the argument to discard the initial segment below the first point of the club.
-
 ## Sources
 
 - P. Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>: Section 21, Lemma 177 with its proof.
