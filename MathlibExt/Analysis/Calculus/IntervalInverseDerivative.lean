@@ -104,8 +104,10 @@ Let $I,J$ be real intervals, with $I$ nondegenerate, and let $f:I\to J$ be a mon
 with inverse $g$. Suppose $g$ has relative derivative $d$ at $f(x)$ for $x\in I$. Then $f$ is
 differentiable at $x$ relative to $I$ if and only if $d\ne 0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.4,
-Exercise 4.4.8(a,b), p. 179. -/
+Source: posed as an exercise in Jiří Lebl,
+[*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.4, Exercise 4.4.8(a,b),
+p. 179, for a monotone map of an interval onto an interval whose inverse is differentiable at the
+image point. -/
 theorem differentiableWithinAt_iff_inverse_deriv_ne_zero {x d : ℝ} (hx : x ∈ I) (hI : I.Nontrivial)
     (hm : MonotoneOn f I ∨ AntitoneOn f I) (hf : MapsTo f I J) (hg : MapsTo g J I)
     (hi : InvOn g f I J) (hd : HasDerivWithinAt g d J (f x)) :
