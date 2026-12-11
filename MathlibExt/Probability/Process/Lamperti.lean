@@ -195,7 +195,7 @@ public theorem continuous_iff_and_sign (H : ℝ) (Y : Ioi (0 : ℝ) → Ω → �
 
 /-- **Lamperti persistence correspondence.**
 Let $H>0$ and let $Y$ be a real-valued $H$-self-similar process with almost surely continuous
-paths. Write $X_T=e^{-HT}Y_{e^T}$ for its stationary log-time transform. For $0<t_0\le t$,
+paths. Write $X_T=e^{-HT}Y_{e^T}$ for its log-time transform. For $0<t_0\le t$,
 the probability that $Y$ stays nonnegative throughout $[t_0,t]$ equals the probability that $X$
 stays nonnegative throughout $[0,\log(t/t_0)]$.
 
@@ -243,8 +243,9 @@ $Q(r)=r^{-\theta+o(1)}$ as $r\to\infty$.
 Source: Kilian, *Persistence problems for fractional processes*,
 [§2.2, (2.2)–(2.3), p. 23](https://tuprints.ulb.tu-darmstadt.de/server/api/core/bitstreams/2d23720a-9850-4dbc-b58f-038e13b57022/content#page=33).
 Kilian uses nonpositive paths starting at time $1$ in the original clock and considers a positive
-finite exponent. Here the sign convention is reversed by negating the process, and stationarity
-allows any $t_0>0$. The equivalence keeps the barrier zero and does not assert that a rate exists.
+finite exponent; (2.2)–(2.3) do not state this equivalence. Here the sign convention is reversed
+by negating the process, and stationarity allows any $t_0>0$. The equivalence keeps the barrier
+zero and does not assert that a rate exists.
 -/
 public theorem persistence_rate [IsProbabilityMeasure P] (H : Ioi (0 : ℝ))
     {Y : Ioi (0 : ℝ) → Ω → ℝ} (hY : SelfSimilar H Y P) (hc : ∀ᵐ ω ∂P, Continuous fun s ↦ Y s ω)
