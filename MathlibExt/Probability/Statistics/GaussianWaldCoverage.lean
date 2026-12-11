@@ -46,7 +46,10 @@ theorem snd_sq_div_le {a b d : ℝ} (hd : 0 < d) (hdet : 0 < a * d - b ^ 2)
   rw [statistic, Matrix.inv_def, Matrix.adjugate_fin_two_of, Matrix.det_fin_two_of,
     Ring.inverse_eq_inv]
   simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, ← sq, smul_eq_mul]
-  field_simp [hd.ne', hne] <;> nlinarith [sq_nonneg (d * z 0 - b * z 1)]
+  have hdet' : 0 < d * a - b ^ 2 := by simpa only [mul_comm d a] using hdet
+  field_simp [hd, hdet, hdet', hne] <;>
+    first | nlinarith [sq_nonneg (d * z 0 - b * z 1)]
+          | apply (le_div_iff₀ hdet').2; nlinarith [sq_nonneg (d * z 0 - b * z 1)]
 
 private theorem exp_neg_quadratic_bound (u : ℝ) (hu : 0 ≤ u) :
     exp (-u) ≤ 1 - u + u ^ 2 / 2 := by
@@ -81,7 +84,8 @@ theorem std_normal_interval_upper {r : ℝ} (hr : 0 ≤ r) :
     have hd (x : ℝ) : HasDerivAt F (1 - x ^ 2 / 2 + x ^ 4 / 8) x := by
       dsimp [F]
       convert (((hasDerivAt_id x).sub (((hasDerivAt_id x).pow 3).div_const 6)).add
-        (((hasDerivAt_id x).pow 5).div_const 40)) using 1 <;> norm_num <;> ring
+        (((hasDerivAt_id x).pow 5).div_const 40)) using 1 <;>
+        first | (funext y; rfl) | (norm_num; ring)
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
       (Continuous.intervalIntegrable (by fun_prop) _ _)]
     dsimp [F]
