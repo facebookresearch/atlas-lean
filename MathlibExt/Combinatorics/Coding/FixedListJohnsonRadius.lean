@@ -14,10 +14,11 @@ import Mathlib.Tactic
 /-!
 # A Johnson radius for a prescribed output list size
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.3, Theorem 7.3.1, pp. 140–143, and §7.6, Exercises 7.6–7.8, pp.
-152–153.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.3, Theorem 7.3.1, pp. 140–143; §7.6, Exercises 7.6–7.8, pp.
+152–153. Exercise 7.8 asks for list size at most $L$ with factor $(L-1)/L$ in the Johnson
+radius. Here excluding $L+1$ words gives the factor $L/(L+1)$ for that budget.
 -/
 
 public section
