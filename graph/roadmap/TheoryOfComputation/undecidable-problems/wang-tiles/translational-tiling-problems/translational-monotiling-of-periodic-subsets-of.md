@@ -23,7 +23,7 @@ dimension $d + 2$; neither variant is stated here.
 
 ## Proof depends on
 
-- [Translational monotiling of virtually ℤ² spaces is undecidable](translational-monotiling-of-virtually-z2-spaces.md)
+- [Undecidability of monotiling with a variable finite abelian factor](monotiling-undecidability-with-a-variable-finite-factor.md)
 
 ## Expansion
 
