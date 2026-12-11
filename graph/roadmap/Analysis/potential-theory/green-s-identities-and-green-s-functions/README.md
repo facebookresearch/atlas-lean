@@ -9,6 +9,8 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
 - [Gradient of the free-space fundamental solution](gradient-of-the-free-space-kernel.md)
 - [Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)
+- [Single and double layers of harmonic boundary data](single-and-double-layers-of-harmonic-data.md)
+- [Harmonicity of the two boundary layers off the boundary](harmonicity-of-the-two-boundary-layers.md)
 - [Testing the free-space fundamental solution against a Laplacian](fundamental-solution-tested-against-a-laplacian.md)
 - [Representation formula with a harmonic correction](representation-with-a-harmonic-correction.md)
 - [Dirichlet Green's function from a harmonic correction](dirichlet-green-function.md)
