@@ -11,11 +11,11 @@ On an open interval $I=(a,b)$ take real coefficients with $p^{-1},q,r\in L^1_{\r
 ## Proof depends on
 
 - [Defect indices count limit-circle ends](defect-indices-count-limit-circle-ends.md): the common index is finite even when one or both endpoints are singular.
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md): a finite-rank resolvent difference is compact; the separate extension argument supplies finite rank.
+- [Finite-rank operators are compact](../../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): at $z=i$ write $R_A=(A-iI)^{-1}$ and $R_B=(B-iI)^{-1}$. As $A,B\subseteq A_0^*$, both $(A_0^*-iI)R_A$ and $(A_0^*-iI)R_B$ are the identity. The bounded difference $R_A-R_B$ therefore has range in the finite-dimensional defect space $\ker(A_0^*-iI)$, so it is compact.
 
 ## Expansion
 
-Attach the finite-rank resolvent comparison for extensions with equal finite defect indices (Lemma 2.30 and Theorem 6.20, pp. 94, 172) and Weyl’s implication from compact resolvent difference to equality of essential spectra (Theorem 6.19, pp. 171–172).
+Attach Weyl’s implication from compact resolvent difference at a common resolvent point to equality of the essential spectra of two possibly unbounded self-adjoint operators (Theorem 6.19, pp. 171–172, as used in Theorem 6.20).
 
 ## Sources
 

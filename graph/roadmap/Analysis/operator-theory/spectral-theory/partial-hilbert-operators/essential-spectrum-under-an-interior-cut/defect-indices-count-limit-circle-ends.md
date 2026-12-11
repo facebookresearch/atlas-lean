@@ -11,8 +11,8 @@ On an open interval $I=(a,b)$ take real coefficients with $p^{-1},q,r\in L^1_{\r
 
 ## Expansion
 
-Attach the maximal-adjoint identification (9.13), the two-dimensional initial-value space of Theorem 9.1, and the endpoint alternative and endpoint solutions in Lemma 9.7 and Theorem 9.9 (pp. 218, 220, 224–225, 227–229). For two limit-point ends the vanishing of the global nonreal defect space uses self-adjointness with no endpoint condition, Theorem 9.6 (p. 223).
+Attach maximal-adjoint identification (9.13), initial-data uniqueness and existence (Theorem 9.1), and the endpoint results (Theorem 9.6, Lemma 9.7 and Theorem 9.9) used to count the globally square-integrable solutions at $i$; complex conjugation exchanges the two defect spaces for these real coefficients (Theorem 2.29, p. 93).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=241), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.2, proof of Theorem 9.11, first paragraph, p. 229, with Theorem 9.9, pp. 227–228; §9.1, (9.1)–(9.3), Theorem 9.1, (9.11) and Lemma 9.4, pp. 217–220; §2.6, (2.104), p. 91, and §2.7, (2.117), p. 95.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=241), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.2, proof of Theorem 9.11, first paragraph, p. 229, with Theorem 9.9, pp. 227–228; §9.1, (9.1)–(9.3), Theorem 9.1, (9.11) and Lemma 9.4, pp. 217–220; §2.6, (2.104), p. 91, and §2.7, (2.117), p. 95. See also Theorem 9.6, p. 223, and Lemma 9.7, pp. 224–225, for the no-boundary-condition realization at two limit-point ends and the endpoint solutions, respectively; §2.6, Theorem 2.29, p. 93, for equality of the two indices under conjugation.
