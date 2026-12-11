@@ -8,15 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.MeasureTheory.Integral.Layercake
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Portmanteau
 
 /-!
 # Setwise limits of measures and integrals
 
 Testing the measures on measurable sets suffices to pass to a lower limit in nonnegative
-integrals. For probability measures, the integrals of bounded measurable real tests converge:
-they can be calculated by integrating the masses of their level sets.
+integrals. For probability measures, give the domain the topology induced by a bounded real
+test. Its continuity in that topology lets the Portmanteau theorem give convergence of its
+integrals; measurability of the test ensures every open set is measurable.
 -/
 
 public section
@@ -58,30 +59,6 @@ private lemma probability_limit [∀ n, IsProbabilityMeasure (ν n)]
   exact tendsto_nhds_unique (by simpa only [measure_univ] using h univ MeasurableSet.univ :
     Tendsto (fun _ : ℕ ↦ (1 : ℝ≥0∞)) atTop (𝓝 (μ univ))) tendsto_const_nhds
 
-private lemma bounded_nonneg_test [∀ n, IsProbabilityMeasure (ν n)] [IsProbabilityMeasure μ]
-    (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A)))
-    {f : X → ℝ} (hf : Measurable f) {M : ℝ} (hb : ∀ x, 0 ≤ f x ∧ f x ≤ M) :
-    Tendsto (fun n ↦ ∫ x, f x ∂ν n) atTop (𝓝 (∫ x, f x ∂μ)) := by
-  let A (t : ℝ) := {x | t ≤ f x}
-  have he (ρ : Measure X) [IsProbabilityMeasure ρ] : (∫ x, f x ∂ρ) =
-      ∫ t in Ioc 0 M, ρ.real (A t) := by
-    have hi : Integrable f ρ := (integrable_const M).mono' hf.aestronglyMeasurable
-      (Eventually.of_forall fun x ↦ by simpa [Real.norm_of_nonneg (hb x).1] using (hb x).2)
-    exact hi.integral_eq_integral_Ioc_meas_le (Eventually.of_forall fun x ↦ (hb x).1)
-      (Eventually.of_forall fun x ↦ (hb x).2)
-  simp_rw [he]
-  apply tendsto_integral_of_dominated_convergence (fun _ ↦ (1 : ℝ))
-  · intro n
-    apply Measurable.aestronglyMeasurable
-    apply Antitone.measurable
-    exact fun t u htu ↦ measureReal_mono (fun _ hx ↦ htu.trans hx)
-  · exact integrableOn_const measure_Ioc_lt_top.ne
-  · exact fun n ↦ Eventually.of_forall fun t ↦ by
-      rw [Real.norm_of_nonneg measureReal_nonneg]
-      exact measureReal_le_one
-  · exact Eventually.of_forall fun t ↦ (ENNReal.tendsto_toReal (measure_ne_top μ _)).comp
-      (h _ (measurableSet_le measurable_const hf))
-
 /-- **Bounded measurable real tests converge under a setwise limit of probability measures.**
 Let $\nu_n$ be probability measures and $\mu$ a measure on the same measurable space.
 If $\nu_n(A)\to\mu(A)$ for every measurable $A$, then for each bounded measurable real $f$,
@@ -94,19 +71,17 @@ theorem tendsto_integral_bounded_of_setwise [∀ n, IsProbabilityMeasure (ν n)]
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A)))
     {f : X → ℝ} (hf : Measurable f) (hb : ∃ M, ∀ x, |f x| ≤ M) :
     Tendsto (fun n ↦ ∫ x, f x ∂ν n) atTop (𝓝 (∫ x, f x ∂μ)) := by
-  have := probability_limit h
+  let _ : TopologicalSpace X := TopologicalSpace.induced f inferInstance
+  have : OpensMeasurableSpace X := opensMeasurableSpace_iff_forall_measurableSet.mpr fun s hs ↦ by
+    obtain ⟨t, ht, rfl⟩ := isOpen_induced_iff.mp hs
+    exact hf ht.measurableSet
+  let ρ (n : ℕ) : ProbabilityMeasure X := ⟨ν n, inferInstance⟩
+  let τ : ProbabilityMeasure X := ⟨μ, probability_limit h⟩
+  have hw : Tendsto ρ atTop (𝓝 τ) := tendsto_of_forall_isOpen_le_liminf' fun s hs ↦
+    (h s hs.measurableSet).liminf_eq.ge
   obtain ⟨M, hM⟩ := hb
-  have hi (ρ : Measure X) [IsProbabilityMeasure ρ] : Integrable f ρ :=
-    (integrable_const M).mono' hf.aestronglyMeasurable (Eventually.of_forall hM)
-  have hb' (x : X) : 0 ≤ f x + M ∧ f x + M ≤ 2 * M := by
-    have hx := abs_le.mp (hM x)
-    constructor <;> linarith
-  have ht := bounded_nonneg_test h (hf.add_const M) hb'
-  have he (ρ : Measure X) [IsProbabilityMeasure ρ] : (∫ x, f x + M ∂ρ) = (∫ x, f x ∂ρ) + M := by
-    rw [integral_add (hi ρ) (integrable_const M)]
-    simp
-  simp_rw [he] at ht
-  simpa using ht.sub_const M
+  exact (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp hw)
+    (BoundedContinuousFunction.ofNormedAddCommGroup f continuous_induced_dom M hM)
 
 /-- **The integral of a nonnegative measurable function is bounded by the lower limit.**
 Let $\nu_n$ be probability measures converging on each measurable set to a measure $\mu$.
