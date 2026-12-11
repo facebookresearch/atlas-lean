@@ -1,6 +1,6 @@
 # Emergence probability on a configuration-model network
 
-Let a large configuration-model contact network have degree distribution $p(k)$ with mean $\langle k\rangle$ and no degree correlations, and classify individuals by degree. A pathogen with per-contact transmission rate $\beta$ and recovery rate $\gamma$ is introduced; $\nu_j \in [0,1]$ is the susceptibility of degree-$j$ individuals. In the [continuous offspring-production model](offspring-generating-function-of-continuous-offspring-production.md) set
+Let a large configuration-model contact network have degree distribution $p(k)$ with mean $\langle k\rangle$ and no degree correlations, and classify individuals by degree. A pathogen with per-contact transmission rate $\beta$ and recovery rate $\gamma$ is introduced; $\nu_j \in [0,1]$ is the susceptibility of degree-$j$ individuals. In the [continuous offspring-production model](offspring-pgf-of-continuous-offspring-production.md) set
 
 $$R_{ij} = \frac{\beta}{\gamma}\,\pi_{ij}\,\nu_j, \qquad \pi_{ij} = \frac{k_i\,k_j\,p(k_j)}{\langle k\rangle}$$
 
@@ -21,7 +21,8 @@ so $P_{\mathrm{emerge}} \le \max(0, 1 - 1/R_0)$, and $P_{\mathrm{emerge}} = 0$ w
 
 ## Depends on
 
-- [Offspring generating function of the continuous offspring-production model](offspring-generating-function-of-continuous-offspring-production.md)
+- [Offspring PGF of continuous offspring production](offspring-pgf-of-continuous-offspring-production.md)
+- [Extinction in continuous offspring production](extinction-in-continuous-offspring-production.md)
 
 ## Expansion
 
