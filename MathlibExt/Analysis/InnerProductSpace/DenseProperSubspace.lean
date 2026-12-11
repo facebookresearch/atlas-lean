@@ -33,16 +33,12 @@ private noncomputable def finSpan : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)
   span 𝕜 (Set.range fun k : ℕ ↦ lp.single 2 k (1 : 𝕜))
 
 private theorem orthogonal_finSpan : (finSpan 𝕜)ᗮ = ⊥ := by
-  classical
-  rw [eq_bot_iff]
-  intro x hx
-  rw [mem_orthogonal'] at hx
-  have h0 : ∀ k, x k = 0 := fun k ↦ by
-    have := hx (lp.single 2 k (1 : 𝕜)) (subset_span (Set.mem_range_self k))
-    rw [lp.inner_single_right] at this
-    simpa [RCLike.inner_apply] using this
-  rw [mem_bot]
-  exact lp.ext (funext h0)
+  change (span 𝕜 (Set.range fun k : ℕ ↦ lp.single (E := fun _ : ℕ ↦ 𝕜) 2 k (1 : 𝕜)))ᗮ = ⊥
+  let B : HilbertBasis ℕ 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) :=
+    HilbertBasis.ofRepr (LinearIsometryEquiv.refl 𝕜 _)
+  have he (i : ℕ) : B i = lp.single 2 i (1 : 𝕜) := (B.repr_symm_single i).symm
+  simp only [← funext he, ← Submodule.orthogonal_closure (span 𝕜 (Set.range B)), B.dense_span,
+    top_orthogonal_eq_bot]
 
 /-- Every element of the span of the unit vectors has finite support. -/
 private theorem finite_support_of_mem {x : lp (fun _ : ℕ ↦ 𝕜) 2} (hx : x ∈ finSpan 𝕜) :
