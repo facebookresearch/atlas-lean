@@ -1,6 +1,6 @@
 # General beta-ensembles and Coulomb/log-gases
 
-General one-dimensional $\beta$-ensembles with confining potentials, Dumitriu–Edelman tridiagonal Hermite and Laguerre matrix models, Frostman variational characterization of equilibrium measures, loop equations and Johansson's linear-statistics CLT, Sandier–Serfaty electric energy, and Leblé–Serfaty large deviations and next-order free energy for Coulomb and Riesz gases. For every $\beta > 0$, the bulk local statistics of general one-dimensional $\beta$-ensembles agree with those of the Gaussian $\beta$-ensemble: by optimal rigidity and the uniqueness of local Gibbs measures, by approximate transport maps, and, at a fixed energy, by Dyson Brownian motion. For $d \ge 2$, $d$-dimensional Coulomb gases satisfy local laws for the electric energy and the number of points down to the microscopic scale, at all temperatures.
+General one-dimensional $\beta$-ensembles with confining potentials, Dumitriu–Edelman tridiagonal Hermite and Laguerre matrix models, Frostman variational characterization of equilibrium measures, loop equations and Johansson's linear-statistics CLT, Sandier–Serfaty electric energy, and Leblé–Serfaty large deviations and next-order free energy for Coulomb and Riesz gases. Under the hypotheses of the statements below, there are bulk gap and energy-averaged comparisons for $\beta>0$, and a fixed-energy comparison for $\beta\ge1$. In dimensions $d\ge2$, the Coulomb local laws control the energy and the number of points down to a temperature-dependent length in microscopic coordinates.
 
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [Dumitriu–Edelman tridiagonal matrix model for Gaussian beta-ensembles](dumitriu-edelman-hermite-beta-tridiagonal-model.md)
@@ -14,7 +14,7 @@ General one-dimensional $\beta$-ensembles with confining potentials, Dumitriu–
 - [Correlation functions of a one-dimensional beta-ensemble](beta-ensemble-correlation-functions.md)
 - [Optimal bulk rigidity for beta-ensembles with uniformly convex analytic potential](optimal-bulk-rigidity-for-convex-analytic-beta-ensembles.md)
 - [Optimal bulk rigidity for one-cut regular analytic beta-ensembles](optimal-bulk-rigidity-for-regular-analytic-beta-ensembles.md)
-- [Local equilibrium of log-gases: optimal rigidity implies bulk gap universality](local-equilibrium-and-bulk-gap-universality-from-rigidity.md)
+- [Local relaxation comparison with a Gaussian reference](local-equilibrium-and-bulk-gap-universality-from-rigidity.md)
 - [Bulk gap universality for beta-ensembles with uniformly convex analytic potential](bulk-gap-universality-for-convex-analytic-beta-ensembles.md)
 - [Averaged bulk universality for one-cut regular analytic beta-ensembles](averaged-bulk-universality-for-regular-analytic-beta-ensembles.md)
 - [Bulk gap universality for beta-ensembles via approximate transport maps](transport-map-bulk-gap-universality-for-beta-ensembles.md)

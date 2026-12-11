@@ -1,38 +1,43 @@
-# Local equilibrium of log-gases: optimal rigidity implies bulk gap universality
+# Local relaxation comparison with a Gaussian reference
 
-For a one-dimensional $\beta$-ensemble whose points obey the optimal bulk rigidity estimate, the local gap statistics in the bulk are those of the Gaussian $\beta$-ensemble once rescaled by the equilibrium density: the uniqueness of local Gibbs measures of the log-gas.
+The mean local gap observable of the quadratically confined conditional Gibbs law of a uniformly convex analytic beta-ensemble is asymptotically that of a Gaussian reference local relaxation law at the matched scale.
 
-This node covers the second step of the Bourgade–Erdős–Yau proof of bulk universality. Let $\beta > 0$ and let $V$ be a potential for which the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$ has an equilibrium density $\rho_V$ ([equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)) supported on a single interval $[A, B]$, and whose increasingly ordered points satisfy, for $\gamma_k$ the classical locations $\int_{-\infty}^{\gamma_k}\rho_V = k/N$,
+Let $\beta>0$ and let $V:\mathbb R\to\mathbb R$ be real analytic with $\inf V''>0$. Let $\mu$ be the ordered [one-dimensional beta-ensemble](general-one-dimensional-beta-ensemble.md) with potential $V$ and equilibrium density $\rho_V$ on $[A,B]$, obtained from the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md). The classical locations $\gamma_j$ are the quantiles of $\rho_V$ at $j/N$, using the least point of $[A,B]$ with cumulative mass at least $j/N$. Use a fixed bulk quantile $q\in[\kappa,1-\kappa]$ with $0<\kappa<1/2$, and let $L=\lfloor Nq\rfloor$. Fix $0<\phi\le 1/38$; put $k=39\phi/2$, $K=\lfloor N^k\rfloor$, $\delta=N^{-(1-\phi)}$, $\widehat\tau=N^{-(1-3\phi)}$, and $I=\{L+1,\dots,L+K\}$.
 
-- the macroscopic rigidity estimate: for every $\varepsilon > 0$ there are $c_1, c_2 > 0$ with $\mathbb{P}_{N,\beta,V}(\exists k : |\lambda_k - \gamma_k| \ge \varepsilon) \le c_1 e^{-c_2 N}$ for all $N$; and
-- the optimal bulk rigidity estimate: for all $a, \varepsilon > 0$ there are $\delta, c_1, c_2 > 0$ with $\mathbb{P}_{N,\beta,V}(|\lambda_k - \gamma_k| > N^{-1+\varepsilon}) \le c_1 e^{-c_2 N^\delta}$ for all $N$ and $aN \le k \le (1 - a)N$.
+Write $y=(\lambda_j)_{j\notin I}$ for the external points of a draw from $\mu$, and $x=(\lambda_j)_{j\in I}$ for the internal points. The local relaxation law $\mu_y^{\widehat\tau}$ is the conditional law of $x$ given $y$ under the law obtained by weighting $\mu$ by
 
-The node's result is that the averaged bulk gap statistics of $\mathbb{P}_{N,\beta,V}$ at an energy $E \in (A, B)$ then agree in the limit with those of the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md) at any $E' \in (-2, 2)$, in the form stated on [Bulk gap universality for beta-ensembles with uniformly convex analytic potential](bulk-gap-universality-for-convex-analytic-beta-ensembles.md), with $\rho_{\mathrm{sc}}$ the [semicircle density](../semicircle-pdfreal.md). The source states the scope of this step in Bourgade, Erdős and Yau (2012), p. 4: "Theorem 1.2 follows immediately from the rigidity estimates, (1.7), (1.8), and the uniqueness of local Gibbs measure, i.e., Theorem 2.1 and Corollary 2.2 in [6]. We note that the proof of the latter results in Section 4 of [6] uses only the rigidity estimate, given in Theorem 3.1 of [6], as an input."
+$$
+\exp\!\left(-\frac{N}{2\widehat\tau}\sum_{j\in I}(\lambda_j-\gamma_j)^2\right)
+$$
+
+and renormalizing. Its internal points lie between $y_L$ and $y_{L+K+1}$.
+
+For the reference, take a central block of $K$ internal points of the [Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), with left index $L'$ given by the integer part of $(N-K-1)/2$. Use the reference coordinates of §§4.2–4.3: translate the two classical boundary intervals to center them and scale the Gaussian law so that its classical reference interval $[\theta_{L'},\theta_{L'+K+1}]$ has the same length as $[\gamma_L,\gamma_{L+K+1}]$. Here $\theta_j$ are the Gaussian classical locations in those reference coordinates. Let $\sigma_{\theta}^{\widehat\tau}$ be the local Gaussian relaxation law with its external coordinates fixed to those $\theta_j$ and with the quadratic weight centered at the internal $\theta_j$, as in (4.31)–(4.32). Denote its internal points by $z$ and its block by $I'=\{L'+1,\dots,L'+K\}$.
+
+For every smooth compactly supported $G:\mathbb R\to\mathbb R$, the local comparison of Theorem 4.4 is
+
+$$
+\lim_{N\to\infty}\left(\mathbb E_{y\sim\mu}\mathbb E_{\mu_y^{\widehat\tau}}\!\left[\frac1K\sum_{i\in I}G\bigl(N(x_i-x_{i+1})\bigr)\right]-\mathbb E_{\sigma_\theta^{\widehat\tau}}\!\left[\frac1K\sum_{i\in I'}G\bigl(N(z_i-z_{i+1})\bigr)\right]\right)=0.
+$$
+
+The outer expectation is over the marginal law of the original external points, not the relaxed law. A last gap uses the prescribed right boundary point. The reference block may be relabeled by $I$, as in the source. This is a comparison of local relaxed laws, not a conclusion about global gap universality for arbitrary rigid point processes.
 
 ## Depends on
 
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
-- [The Gaussian β-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
+- [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
 
 ## Proof depends on
 
-None.
+- [Optimal bulk rigidity for beta-ensembles with uniformly convex analytic potential](optimal-bulk-rigidity-for-convex-analytic-beta-ensembles.md)
 
 ## Expansion
 
-A good expansion states this step as a theorem with exactly the hypotheses the source's §§4–5 use, and links pages for:
-
-1. **Local equilibrium measures** (§4.1, equations (4.1)–(4.6)): for $K = N^k$ consecutive internal points $x$ with the external points $y$ frozen as boundary conditions, the conditional measure $\mu_y$ and the relaxation measure $\mu_y^\tau$, which adds a quadratic confinement of strength $\tau^{-1}$ around the classical locations.
-2. **Good boundary conditions** (equation (4.7), Lemma 4.1): boundary configurations close to the classical locations have overwhelming probability, by the rigidity estimates.
-3. **Local relaxation** (Proposition 4.2, estimate (4.16)): the gap statistics of $\mu_y$ and $\mu_y^\tau$ agree, by a Dirichlet form bound from the local relaxation flow argument of Erdős, Schlein, Yau and Yin (Ann. Inst. H. Poincaré Probab. Stat. 48 (2012), Theorem 4.3), as the source cites it.
-4. **Comparison with a reference measure** (§4, Theorem 4.4; §5, Proposition 4.5): after rescaling, the gap statistics of $\mu_y^{\hat\tau}$ agree with those of a reference measure $\sigma_\theta^{\hat\tau}$ that depends on $V$ only through the local density.
-
-Combining Theorem 4.4 with Proposition 4.2 gives the gap universality for $K = N^k$, $0 < k \le \frac12$ (proof of Theorem 2.1, p. 31). The source's Corollary 2.2 then gives the energy-averaged correlation functions. Transport maps (Bekerman–Figalli–Guionnet) give another route to local universality, see [Bulk gap universality for beta-ensembles via approximate transport maps](transport-map-bulk-gap-universality-for-beta-ensembles.md).
+State the conditional and relaxed laws of (4.1)–(4.6), the good-boundary event (4.7) and its estimate in Lemma 4.1, the local relaxation estimate in Proposition 4.2, the reference law in (4.31)–(4.34), and the reference comparison of Proposition 4.5. Keep the required scale conditions (4.15) and (4.20), and distinguish the fixed reference interval from the random interval given the external points.
 
 ## Sources
 
-- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), no. 6, 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5): §4, equations (4.1)–(4.7), Lemma 4.1, Proposition 4.2, Theorem 4.4, Proposition 4.5 and the proof of Theorem 2.1, pp. 23–31; §5, pp. 31–47.
-- P. Bourgade, L. Erdős and H.-T. Yau, *Bulk universality of general $\beta$-ensembles with non-convex potential*, J. Math. Phys. 53 (2012), no. 9, 095221, [DOI](https://doi.org/10.1063/1.4751478); read in [arXiv:1201.2283v2](https://arxiv.org/abs/1201.2283v2): the rigidity estimates (1.7)–(1.8) and the paragraph after Theorem 1.2, pp. 3–4.
+- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), §2 (2.1)–(2.2), p. 4, and §§4.1–4.3, pp. 24–31. The local and relaxation laws are (4.2)–(4.6); the location matching is (4.20)–(4.24); the reference law and relabeling are (4.31)–(4.34) and their intervening text; the test-function limit is Theorem 4.4, (4.37). Proposition 4.5 and §5 give the remaining reference comparison.

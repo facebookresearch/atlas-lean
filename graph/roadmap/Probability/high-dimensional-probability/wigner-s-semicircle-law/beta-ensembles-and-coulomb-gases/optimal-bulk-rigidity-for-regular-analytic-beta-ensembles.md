@@ -1,11 +1,11 @@
 # Optimal bulk rigidity for one-cut regular analytic beta-ensembles
 
-For a real-analytic potential with one-cut regular equilibrium density, second derivative bounded below and growth faster than $(2 + \alpha)\log|x|$, and every $\beta > 0$, each point of a one-dimensional $\beta$-ensemble in the bulk lies within $N^{-1+\varepsilon}$ of its classical location, except on an event of probability at most $c_1 e^{-c_2 N^\delta}$.
+For a real-analytic potential with one-cut regular equilibrium density, second derivative bounded below, and the growth condition of the linked confining beta-ensemble, each bulk point lies within $N^{-1+\varepsilon}$ of its classical location except on an event of probability at most $c_1 e^{-c_2 N^\delta}$.
 
-Let $\beta > 0$ and let $V : \mathbb{R} \to \mathbb{R}$ be real analytic such that, for some $W \ge 0$ and some $\alpha > 0$,
+Let $\beta > 0$ and let $V : \mathbb{R} \to \mathbb{R}$ be real analytic with $\inf_{x\in\mathbb R}V''(x)\ge-2W$ for some $W\ge0$. Restrict the source's logarithmic growth regime to the growth condition of the [general one-dimensional beta-ensemble](general-one-dimensional-beta-ensemble.md):
 
 $$
-\inf_{x \in \mathbb{R}} V''(x) \ge -2W, \qquad V(x) > (2 + \alpha)\log(1 + |x|) \quad \text{for all sufficiently large } |x|.
+\liminf_{|x|\to\infty}\frac{V(x)}{\log|x|}>\max(2,2/\beta).
 $$
 
 Assume that the [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, has a density $\rho_V$ supported on a single interval $[A, B]$, and that $V$ is **regular** in the sense of Kuijlaars and McLaughlin, which the source recalls as follows: $\rho_V$ is positive on $(A, B)$, and there are constants $s_A, s_B > 0$ with
@@ -14,9 +14,9 @@ $$
 \rho_V(t) = s_A \sqrt{t - A}\,\bigl(1 + O(t - A)\bigr) \ \text{ as } t \to A^+, \qquad \rho_V(t) = s_B \sqrt{B - t}\,\bigl(1 + O(B - t)\bigr) \ \text{ as } t \to B^-.
 $$
 
-For $N \ge 1$, let $\lambda_1 \le \dots \le \lambda_N$ be the points of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$, listed in increasing order, for every $N$ for which its density is integrable. For $1 \le k \le N$, let the **classical location** $\gamma_k$ be defined by $\int_{-\infty}^{\gamma_k} \rho_V(s)\, ds = k/N$.
+For each integer $N\ge1$, let $\lambda_1\le\cdots\le\lambda_N$ be the ordered points of the linked model $\mathbb P_{N,\beta,V}$. For $1\le k\le N$, let $\gamma_k$ be the least point of $[A,B]$ whose cumulative equilibrium mass is at least $k/N$, with $\gamma_N=B$.
 
-Then for every $a > 0$ and $\varepsilon > 0$ there are constants $\delta, c_1, c_2 > 0$ such that for every such $N$ and every integer $k$ with $aN \le k \le (1 - a)N$,
+Then for every $a > 0$ and $\varepsilon > 0$ there are constants $\delta, c_1, c_2 > 0$ such that for every integer $N\ge1$ and every integer $k$ with $aN \le k \le (1 - a)N$,
 
 $$
 \mathbb{P}_{N,\beta,V}\bigl(|\lambda_k - \gamma_k| > N^{-1+\varepsilon}\bigr) \le c_1 e^{-c_2 N^\delta}.

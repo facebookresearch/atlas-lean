@@ -1,25 +1,30 @@
 # Averaged bulk universality for one-cut regular analytic beta-ensembles
 
-For a real-analytic potential with one-cut regular equilibrium density, second derivative bounded below and growth faster than $(2 + \alpha)\log|x|$, and every $\beta > 0$, the $n$-point correlation functions of a one-dimensional $\beta$-ensemble, averaged over energy windows of length $2N^{-1+k}$ around a bulk energy and rescaled by the equilibrium density, agree in the limit with those of the Gaussian $\beta$-ensemble at any bulk energy.
+For every $\beta>0$, the bulk correlation functions of a one-cut regular analytic beta-ensemble in the confining class below, averaged over shrinking energy windows, agree after rescaling with those of the Gaussian beta-ensemble.
 
-Let $\beta > 0$ and let $V : \mathbb{R} \to \mathbb{R}$ be real analytic such that, for some $W \ge 0$ and some $\alpha > 0$,
-
-$$
-\inf_{x \in \mathbb{R}} V''(x) \ge -2W, \qquad V(x) > (2 + \alpha)\log(1 + |x|) \quad \text{for all sufficiently large } |x|.
-$$
-
-Assume that the [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, has a density $\rho_V$ supported on a single interval $[A, B]$, and that $V$ is **regular** in the sense of Kuijlaars and McLaughlin, which the source recalls as follows: $\rho_V$ is positive on $(A, B)$, and there are constants $s_A, s_B > 0$ with
+Let $\beta>0$ and let $V:\mathbb R\to\mathbb R$ be real analytic. Assume $\inf_{x\in\mathbb R} V''(x)\ge -2W$ for some $W\ge0$ and impose the growth condition of the [general one-dimensional beta-ensemble](general-one-dimensional-beta-ensemble.md):
 
 $$
-\rho_V(t) = s_A \sqrt{t - A}\,\bigl(1 + O(t - A)\bigr) \ \text{ as } t \to A^+, \qquad \rho_V(t) = s_B \sqrt{B - t}\,\bigl(1 + O(B - t)\bigr) \ \text{ as } t \to B^-.
+\liminf_{|x|\to\infty}\frac{V(x)}{\log|x|}>\max(2,2/\beta).
 $$
 
-For every $N$ for which the density of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$ is integrable, let $\rho_n^{(N)}$ be its $n$-point [correlation functions](beta-ensemble-correlation-functions.md), and let $\rho_{\mathrm{Gauss},n}^{(N)}$ be those of the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), whose equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}(x) = \frac{1}{2\pi}\sqrt{(4 - x^2)_+}$.
-
-Then for every $E \in (A, B)$, every $E'$ with $|E'| < 2$, every $n \ge 1$, every smooth compactly supported $O : \mathbb{R}^n \to \mathbb{R}$ and every $0 < k \le \frac12$, with $s := N^{-1+k}$,
+This is the subcase of the source's logarithmic growth regime in which the linked model supplies a probability law for every $N\ge1$. Assume that the [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) minimizing the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$ has density $\rho_V$ supported on a single interval $[A,B]$, positive on $(A,B)$. Require square-root edges in the sense of (1.4) of the source: for some $s_A,s_B>0$,
 
 $$
-\lim_{N \to \infty} \int_{\mathbb{R}^n} O(\alpha_1, \dots, \alpha_n) \Biggl[ \int_{E-s}^{E+s} \frac{dx}{2s}\, \frac{1}{\rho_V(E)^n}\, \rho_n^{(N)}\Bigl(x + \frac{\alpha_1}{N \rho_V(E)}, \dots, x + \frac{\alpha_n}{N \rho_V(E)}\Bigr) - \int_{E'-s}^{E'+s} \frac{dx}{2s}\, \frac{1}{\rho_{\mathrm{sc}}(E')^n}\, \rho_{\mathrm{Gauss},n}^{(N)}\Bigl(x + \frac{\alpha_1}{N \rho_{\mathrm{sc}}(E')}, \dots, x + \frac{\alpha_n}{N \rho_{\mathrm{sc}}(E')}\Bigr) \Biggr] d\alpha_1 \cdots d\alpha_n = 0.
+\rho_V(t)=s_A\sqrt{t-A}\bigl(1+O(t-A)\bigr)\quad(t\to A^+),\qquad
+\rho_V(t)=s_B\sqrt{B-t}\bigl(1+O(B-t)\bigr)\quad(t\to B^-).
+$$
+
+Let $\rho_n^{(N)}$ and $\rho_{\mathrm{Gauss},n}^{(N)}$ be the $n$-point [correlation functions](beta-ensemble-correlation-functions.md) of the ensemble with potential $V$ and of the [Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), respectively. The Gaussian equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}$.
+
+For every $E\in(A,B)$, $E'\in(-2,2)$, integer $n\ge1$, smooth compactly supported $O:\mathbb R^n\to\mathbb R$, and fixed $0<k\le1/2$, put $s=N^{-1+k}$ and write $d\boldsymbol\alpha=d\alpha_1\cdots d\alpha_n$. Then
+
+$$
+\lim_{N\to\infty}\int_{\mathbb R^n} O(\boldsymbol\alpha)\left[
+\int_{E-s}^{E+s}\frac{\rho_n^{(N)}\bigl(x+\alpha_1/(N\rho_V(E)),\ldots,x+\alpha_n/(N\rho_V(E))\bigr)}{2s\,\rho_V(E)^n}\,dx
+-
+\int_{E'-s}^{E'+s}\frac{\rho_{\mathrm{Gauss},n}^{(N)}\bigl(x+\alpha_1/(N\rho_{\mathrm{sc}}(E')),\ldots,x+\alpha_n/(N\rho_{\mathrm{sc}}(E'))\bigr)}{2s\,\rho_{\mathrm{sc}}(E')^n}\,dx
+\right]d\boldsymbol\alpha=0.
 $$
 
 ## Depends on
@@ -28,15 +33,20 @@ $$
 - [Correlation functions of a one-dimensional beta-ensemble](beta-ensemble-correlation-functions.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
-- [The Gaussian β-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
+- [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
 
 ## Proof depends on
 
 - [Optimal bulk rigidity for one-cut regular analytic beta-ensembles](optimal-bulk-rigidity-for-regular-analytic-beta-ensembles.md)
-- [Local equilibrium of log-gases: optimal rigidity implies bulk gap universality](local-equilibrium-and-bulk-gap-universality-from-rigidity.md)
+
+The proof also uses the local Gibbs comparison in the regular analytic setting and the passage from joint gap averages to energy-averaged marginal correlations.
+
+## Expansion
+
+Link the local Gibbs comparison with the regular, possibly nonconvex potential and with the macroscopic and optimal rigidity hypotheses of (1.7)–(1.8). The [local relaxation comparison with a Gaussian reference](local-equilibrium-and-bulk-gap-universality-from-rigidity.md) records its uniformly convex precursor, not the whole regular-analytic implication. Separately state the passage from the joint gap statistics in (2.4)–(2.5) to the energy-averaged marginal formulation, using the proof route cited after (2.6) in the convex-case source.
 
 ## Sources
 
-- P. Bourgade, L. Erdős and H.-T. Yau, *Bulk universality of general $\beta$-ensembles with non-convex potential*, J. Math. Phys. 53 (2012), no. 9, 095221, [DOI](https://doi.org/10.1063/1.4751478); read in [arXiv:1201.2283v2](https://arxiv.org/abs/1201.2283v2): §1, equations (1.1)–(1.5), pp. 2–3; Theorem 1.2 and the paragraph after it, p. 4.
-- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), no. 6, 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), Theorem 2.1 and Corollary 2.2, pp. 5–6, on which the proof relies.
+- P. Bourgade, L. Erdős and H.-T. Yau, *Bulk universality of general $\beta$-ensembles with non-convex potential*, J. Math. Phys. 53 (2012), 095221, [DOI](https://doi.org/10.1063/1.4751478); read in [arXiv:1201.2283v2](https://arxiv.org/abs/1201.2283v2), (1.1)–(1.5), pp. 2–3, and Theorem 1.2 and its proof reference, p. 4. The page specializes its growth hypothesis to the linked confining class.
+- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), (2.4)–(2.6) and the proof reference preceding Corollary 2.2, pp. 5–6, for the separate correlation-function step.

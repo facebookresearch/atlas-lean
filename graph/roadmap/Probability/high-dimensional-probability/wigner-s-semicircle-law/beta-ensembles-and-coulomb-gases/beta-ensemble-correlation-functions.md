@@ -2,11 +2,7 @@
 
 The $n$-point correlation function of a one-dimensional $\beta$-ensemble is the density of the joint law of $n$ of its $N$ exchangeable points.
 
-Let $N \ge 1$, $\beta > 0$, and let $V$ be a potential for which the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$ is defined. Write $p_{N,\beta,V}$ for its density on $\mathbb{R}^N$:
-
-$$
-p_{N,\beta,V}(\lambda_1, \dots, \lambda_N) = \frac{1}{Z_{N,\beta,V}} \prod_{1 \le i < j \le N} |\lambda_i - \lambda_j|^\beta \exp\!\left(-\frac{\beta N}{2} \sum_{i=1}^N V(\lambda_i)\right).
-$$
+Let $N \ge 1$, $\beta > 0$, and let $V$ satisfy the growth and continuity hypotheses of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$. Write $p_{N,\beta,V}$ for the normalized, exchangeable density on $\mathbb R^N$ from that definition.
 
 For $1 \le n \le N$, the **$n$-point correlation function** of $\mathbb{P}_{N,\beta,V}$ is the function $\rho_n^{(N)} : \mathbb{R}^n \to [0, \infty]$ given by
 

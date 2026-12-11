@@ -1,44 +1,45 @@
 # Bulk gap universality for beta-ensembles with uniformly convex analytic potential
 
-For a real-analytic potential with $\inf V'' > 0$ and every $\beta > 0$, the distribution of the gaps of a one-dimensional $\beta$-ensemble at a bulk energy, averaged over $N^k$ consecutive gaps ($0 < k \le \frac12$) and rescaled by the equilibrium density, agrees in the limit with that of the Gaussian $\beta$-ensemble at any bulk energy.
+For every $\beta>0$, a uniformly convex analytic beta-ensemble and the Gaussian beta-ensemble have the same asymptotic bulk gap averages at energies with the same positive equilibrium density.
 
-Let $\beta > 0$ and let $V : \mathbb{R} \to \mathbb{R}$ be real analytic with $\inf_{x \in \mathbb{R}} V''(x) > 0$. For $N \ge 1$, let $\lambda_1 \le \dots \le \lambda_N$ be the points of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$, listed in increasing order, and write $\mathbb{E}_V$ for the expectation. The [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, is supported on a single interval $[A, B]$ and has a density $\rho_V$. Write $\mathbb{E}_{\mathrm{Gauss}}$ for the expectation with respect to the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), whose points $\lambda_1 \le \dots \le \lambda_N$ are also listed in increasing order and whose equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}(x) = \frac{1}{2\pi}\sqrt{(4 - x^2)_+}$.
+Let $\beta>0$ and let $V:\mathbb R\to\mathbb R$ be real analytic with $\inf_{x\in\mathbb R}V''(x)>0$. Write $\lambda_1\le\cdots\le\lambda_N$ for the ordered points of the [one-dimensional beta-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb P_{N,\beta,V}$, and $\lambda_1^{\mathrm G}\le\cdots\le\lambda_N^{\mathrm G}$ for the ordered points of the [Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md). Write $\mathbb E_V$ and $\mathbb E_{\mathrm G}$ for their expectations. The [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) minimizing the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$ has density $\rho_V$ on a single interval $[A,B]$. The Gaussian equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}$ on $[-2,2]$.
 
-Let $G : \mathbb{R} \to \mathbb{R}$ be smooth and compactly supported, let $E \in (A, B)$ and $E' \in (-2, 2)$, and define $L$ and $L'$ by
-
-$$
-\frac{L}{N} = \int_A^E \rho_V(x)\, dx, \qquad \frac{L'}{N} = \int_{-2}^{E'} \rho_{\mathrm{sc}}(x)\, dx.
-$$
-
-Fix $0 < k \le \frac12$, put $K = N^k$, and let $I = \mathbb{N} \cap [L + 1, L + K]$ and $I' = \mathbb{N} \cap [L' + 1, L' + K]$. Then
+Choose $E\in(A,B)$ and $E'\in(-2,2)$ with $\rho_V(E)=\rho_{\mathrm{sc}}(E')>0$. For a fixed $0<k\le 1/2$ and each $N$, use the integer block size $K=\lfloor N^k\rfloor$ and the labels
 
 $$
-\lim_{N \to \infty} \left| \mathbb{E}_V \frac{1}{K \rho_V(E)} \sum_{i \in I} G\!\left(\frac{N(\lambda_i - \lambda_{i+1})}{\rho_V(E)}\right) - \mathbb{E}_{\mathrm{Gauss}} \frac{1}{K \rho_{\mathrm{sc}}(E')} \sum_{i \in I'} G\!\left(\frac{N(\lambda_i - \lambda_{i+1})}{\rho_{\mathrm{sc}}(E')}\right) \right| = 0.
+L=\left\lfloor N\int_A^E\rho_V(x)\,dx\right\rfloor,
+\qquad L'=\left\lfloor N\int_{-2}^{E'}\rho_{\mathrm{sc}}(x)\,dx\right\rfloor.
+$$
+
+Put $I=\{L+1,\ldots,L+K\}$ and $I'=\{L'+1,\ldots,L'+K\}$. For every smooth compactly supported $G:\mathbb R\to\mathbb R$,
+
+$$
+\lim_{N\to\infty}\left|\mathbb E_V\!\left[\frac1K\sum_{i\in I}G\bigl(N(\lambda_i-\lambda_{i+1})\bigr)\right]-\mathbb E_{\mathrm G}\!\left[\frac1K\sum_{i\in I'}G\bigl(N(\lambda_i^{\mathrm G}-\lambda_{i+1}^{\mathrm G})\bigr)\right]\right|=0.
 $$
 
 ## Remarks
 
-The source's claims beyond the statement above. With $\rho_n^{(N)}$ and $\rho_{\mathrm{Gauss},n}^{(N)}$ the [correlation functions](beta-ensemble-correlation-functions.md) of $\mathbb{P}_{N,\beta,V}$ and of the Gaussian $\beta$-ensemble, and $\varrho$ the equilibrium density, Bourgade, Erdős and Yau (2014), Corollary 2.2, p. 6: "Under the assumption of Theorem 2.1 and with the same notations, for any smooth test functions $O$ with compact support and for any $0 < k \le \frac12$, we have, with $s := N^{-1+k}$, that
-
-$$
-\lim_{N\to\infty} \int d\alpha_1 \cdots d\alpha_n\, O(\alpha_1, \dots, \alpha_n) \left[ \int_{E-s}^{E+s} \frac{dx}{2s} \frac{1}{\varrho(E)^n} \rho_n^{(N)}\Bigl(x + \frac{\alpha_1}{N\varrho(E)}, \dots, x + \frac{\alpha_n}{N\varrho(E)}\Bigr) - \int_{E'-s}^{E'+s} \frac{dx}{2s} \frac{1}{\varrho_{sc}(E)^n} \rho_{\mathrm{Gauss},n}^{(N)}\Bigl(x + \frac{\alpha_1}{N\varrho_{sc}(E)}, \dots, x + \frac{\alpha_n}{N\varrho_{sc}(E)}\Bigr) \right] = 0."
-$$
-
-The source omits the proof of this corollary as "a standard argument".
+For the distinct energy-averaged marginal statement, see [Averaged bulk universality for one-cut regular analytic beta-ensembles](averaged-bulk-universality-for-regular-analytic-beta-ensembles.md).
 
 ## Depends on
 
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
-- [The Gaussian β-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
+- [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
 
 ## Proof depends on
 
 - [Optimal bulk rigidity for beta-ensembles with uniformly convex analytic potential](optimal-bulk-rigidity-for-convex-analytic-beta-ensembles.md)
-- [Local equilibrium of log-gases: optimal rigidity implies bulk gap universality](local-equilibrium-and-bulk-gap-universality-from-rigidity.md)
+- [Local relaxation comparison with a Gaussian reference](local-equilibrium-and-bulk-gap-universality-from-rigidity.md)
+
+The removal of the quadratic confinement uses the local relaxation estimate, Proposition 4.2 of the source.
+
+## Expansion
+
+State the local relaxation estimate (4.16) for the conditional Gibbs law and its quadratically confined version, and link its use in the matched-density comparison.
 
 ## Sources
 
-- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), no. 6, 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5): §2, equations (2.1)–(2.2), Theorem 2.1 and equation (2.3), pp. 4–5; Corollary 2.2, p. 6; §3, properties (a)–(c) of the equilibrium measure, p. 7; proof of Theorem 2.1 from Theorem 3.1, Proposition 4.2 and Theorem 4.4, p. 31.
+- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), (2.1)–(2.2) and Theorem 2.1 for the ensemble, potential and bulk window, pp. 4–5; §4.1 for integer labels, p. 24; Proposition 4.2 for local relaxation and (4.41) and the two sentences following it for the matched-density conclusion, pp. 26–27 and 31.

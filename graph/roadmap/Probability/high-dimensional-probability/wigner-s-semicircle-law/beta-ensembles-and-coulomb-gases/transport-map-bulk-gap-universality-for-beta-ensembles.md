@@ -1,6 +1,6 @@
 # Bulk gap universality for beta-ensembles via approximate transport maps
 
-For every $\beta > 0$ and two potentials $V$ and $V + W$ with $V', W \in C^{30}$ whose equilibrium measures have connected, non-critical supports, the joint law of $m$ consecutive rescaled gaps of the $\beta$-ensemble with potential $V + W$ is that of the $\beta$-ensemble with potential $V$, after a local change of scale given by an explicit transport map, up to an error $O(N^{-1/2}(\log N)^2)$.
+For every $\beta > 0$ and two potentials $V$ and $V+W$ with $V',W\in C^{30}$ satisfying the support and exterior-minimum conditions below, the approximate transport map compares the expectations of compactly supported Lipschitz tests of the $m$ rescaled spacings measured from one common particle. The comparison includes the transport derivative and the quantitative error displayed below.
 
 The source's normalization of the β-ensemble differs from that of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md). Given $\beta > 0$ and a potential $V : \mathbb{R} \to \mathbb{R}$ with $V(x)/(\beta \log|x|) \to +\infty$ as $|x| \to \infty$, its β-matrix model is the probability measure
 
@@ -13,7 +13,7 @@ on $\mathbb{R}^N$, and $\tilde{\mathbb{P}}^N_V$ is the law of its points listed 
 This node covers Theorem 1.5(1) of the source. Let $V, W : \mathbb{R} \to \mathbb{R}$ with $V', W \in C^{30}$, with $V$ and $V + W$ both going to infinity faster than $\beta \log|x|$, and put $V_t := V + tW$. Assume, for $t = 0$ and $t = 1$:
 
 - (Hypothesis 1.1) $\mu_{V_t}$ has a connected support $[a_t, b_t]$ and is non-critical: there is $\bar c > 0$ with $\frac{d\mu_{V_t}}{dx} = S_t(x)\sqrt{(x - a_t)(b_t - x)}$ and $S_t \ge \bar c$ almost everywhere on $[a_t, b_t]$;
-- (Hypothesis 1.3) the function $U_{V_t}(x) := V_t(x) - \beta \int \log|x - y|\, d\mu_{V_t}(y)$ achieves its minimal value on $[a_t, b_t]^c$ at the boundary points $a_t, b_t$.
+- (Hypothesis 1.3) put $U_{V_t}(x):=V_t(x)-\beta\int\log|x-y|\,d\mu_{V_t}(y)$ and $c_t=\inf_{x\in\mathbb R}U_{V_t}(x)$. On the closed exterior $\mathbb R\setminus(a_t,b_t)$, require $U_{V_t}(a_t)=U_{V_t}(b_t)=c_t$ and $U_{V_t}(x)>c_t$ for every $x\notin[a_t,b_t]$.
 
 Let $T_0 : \mathbb{R} \to \mathbb{R}$ be the smooth transport map of $\mu_V$ onto $\mu_{V+W}$ constructed in the source: $T_0 = X_{0,1}$, the time-one map of the flow (4.1) of the vector field $y_{0,t}$ that enters the ansatz (3.3). Then there is a constant $\hat C > 0$, independent of $N$, such that for every $M \in (0, \infty)$, every $m \in \mathbb{N}$, every Lipschitz function $f : \mathbb{R}^m \to \mathbb{R}$ supported in $[-M, M]^m$, and every index $i$ with $i + m \le N$,
 
