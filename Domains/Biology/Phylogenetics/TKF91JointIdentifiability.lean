@@ -513,7 +513,9 @@ frequencies, or the substitution rate.
 
 Hypotheses: none beyond real parameters, a binary word and a natural length.
 
-Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 following Definition 2 and §4.1. -/
+Sources: Xue, Legried and Fan, arXiv:2410.09620v2, §2 following Definition 2 and §4.1; the
+algebraic extension to arbitrary real parameters, including negative substitution rates, is
+derived here. -/
 theorem wordProb_length (b d ν p t : ℝ) (x : List Bool) (n : ℕ) :
     sumWords n (wordProb b d ν p t x) = transitionProb b d t x.length n := by
   induction x generalizing n with
@@ -564,7 +566,8 @@ summing over all words grouped by length gives one, including from the empty wor
 
 Hypotheses: `b,d,ν,t ≥ 0`, `0 ≤ p ≤ 1`; the initial binary word may be empty.
 
-Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Definition 1 and §7.3. -/
+Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Definition 1 and §7.3; the cases of
+zero rates or equal insertion and deletion rates are derived here. -/
 theorem wordProb_probability {b d ν p t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hν : 0 ≤ ν)
     (hp : p ∈ Set.Icc 0 1) (ht : 0 ≤ t) (x : List Bool) :
     (∀ y, 0 ≤ wordProb b d ν p t x y) ∧ HasSum (fun n => sumWords n (wordProb b d ν p t x)) 1 := by
@@ -602,7 +605,9 @@ the probability domain `ν ≥ 0`, `0 ≤ p ≤ 1`.
 
 Hypotheses: `b,d,t ≥ 0` and `x` nonempty; `ν,p` are arbitrary reals in the identity.
 
-Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorems 1–2. -/
+Sources: Xue, Legried and Fan, arXiv:2410.09620v2, Theorems 1–2; the zero and equal indel
+rate cases and the algebraic extension to arbitrary real `ν,p`, including negative substitution
+rates, are derived here. -/
 theorem decodeLength_wordProb {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t)
     (ν p : ℝ) {x : List Bool} (hx : x ≠ []) :
     decodeLength (lengthMoments (fun n => sumWords n (wordProb b d ν p t x))) =
