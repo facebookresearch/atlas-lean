@@ -6,6 +6,7 @@ Let $A$ be self-adjoint and $B$ bounded on a separable complex Hilbert space. If
 
 - [Commutation with a conjugate resolvent pair](commutation-with-a-conjugate-resolvent-pair.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
