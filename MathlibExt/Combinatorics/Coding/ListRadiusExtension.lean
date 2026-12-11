@@ -14,9 +14,12 @@ import Mathlib.Tactic
 /-!
 # Increasing the radius of a list decoder
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §7.6, Exercise 7.2, p. 151; see also §2.7, Exercise 2.27, p. 50.
+Exercise 7.2 asks for the list-size cost of adding errors beyond unique decoding, while
+Exercise 2.27 asks about decoding time. Here the finite radius-extension argument establishes a
+set identity and cardinality bounds only.
 -/
 
 @[expose] public section
@@ -55,10 +58,12 @@ within $e$ Hamming errors, where Hamming distance counts disagreeing coordinates
 $s$, take the union of its lists over all centers within $s$ errors of $y$. This union is exactly
 the list of codewords within $e+s$ errors of $y$, including when either radius is zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.2, p. 151, and §2.7, Exercise 2.27, p. 50
-(nearby-center search; no time bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.2, p. 151; see also §2.7, Exercise 2.27, p. 50.
+The exercises concern enlarging a decoding radius. Here for an exact list oracle the union over
+all centers within s positions gives exactly the radius-(e+s) list, including zero radii,
+without a cost claim. -/
 theorem union_nearby_lists (C : Finset (Fin n → A)) (e s : ℕ)
     (D : (Fin n → A) → Finset (Fin n → A))
     (hD : ∀ z w, w ∈ D z ↔ w ∈ C ∧ hammingDist z w ≤ e) (y : Fin n → A) :
@@ -78,9 +83,11 @@ at most $L$ words, then every radius-$(e+s)$ ball meets it in at most $L V_q(n,s
 where $V_q(n,s)=\sum_{j=0}^s\binom nj\max\{q-1,0\}^j$. All radii and budgets are natural
 numbers; no minimum distance or linearity hypothesis is needed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.2, p. 151 (ball-volume refinement). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.2, p. 151. The exercise asks for a polynomial list
+budget starting from unique decoding. Here any starting cap L gives the sharper finite bound L
+times the entire radius-s Hamming-ball volume. -/
 theorem IsListDecodable.add_radius {C : Finset (Fin n → A)} {e L : ℕ}
     (h : IsListDecodable C e L) (s : ℕ) : IsListDecodable C (e + s)
       (L * ∑ j ∈ range (s + 1), n.choose j * (Fintype.card A - 1) ^ j) := by
@@ -98,9 +105,11 @@ of radius $e$ contains at most one codeword. Increasing the radius by any natura
 at most $(nq)^s$ codewords per ball. The statement concerns numbers of candidates, not the
 running time of an algorithm.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.2, p. 151. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.2, p. 151. The exercise asks for cap (qn)^c after
+c≥1 extra errors beyond unique decoding. Here it is proved with integer radii and also includes
+zero extra errors; the budget counts words, not operations. -/
 theorem list_bound_beyond_unique [Nonempty A] {C : Finset (Fin n → A)} {e : ℕ}
     (hn : 0 < n) (h : IsListDecodable C e 1) (s : ℕ) :
     IsListDecodable C (e + s) ((n * Fintype.card A) ^ s) := by
