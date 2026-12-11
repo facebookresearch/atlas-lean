@@ -2,11 +2,11 @@
 
 A simple undirected graph $G=(V,E)$ is *recursive* if its vertex set $V\subseteq\mathbb{N}$ and its edge set $E\subseteq[\mathbb{N}]^2$ are both decidable. Here $[\mathbb{N}]^2$ denotes the unordered pairs of distinct natural numbers; an edge must have both endpoints in $V$. The two tests answer different questions: whether a number names a vertex, and whether two vertices form an edge.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
 
 ## Sources
 
