@@ -108,9 +108,9 @@ which every diagonal entry of $U^{\mathsf T}AU$ is $\operatorname{tr}(A)/n$. No 
 $A$ is required.
 
 Source: T. Damm and H. Faßbender, *Simultaneous Hollowization, Joint Numerical Range, and
-Stabilization by Noise*, SIAM Journal on Matrix Analysis and Applications 41 (2020), 637–656,
-§2, Lemma 2(b) and Corollary 3, p. 3 of arXiv:1910.08813v2
-(https://arxiv.org/pdf/1910.08813v2). -/
+Stabilization by Noise*, SIAM Journal on Matrix Analysis and Applications 41 (2020), 637–656
+(https://doi.org/10.1137/19M1294265), read in arXiv:1910.08813v2
+(https://arxiv.org/pdf/1910.08813v2), §2, Lemma 2(b) and Corollary 3, p. 3. -/
 theorem exists_orthogonal_conj_const_diagonal [Nonempty ι] (A : Matrix ι ι ℝ) :
     ∃ U : Matrix ι ι ℝ, U ∈ orthogonalGroup ι ℝ ∧
       ∀ i, (Uᵀ * A * U) i i = A.trace / Fintype.card ι := by
