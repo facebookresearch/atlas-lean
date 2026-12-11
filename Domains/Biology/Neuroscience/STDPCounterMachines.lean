@@ -89,7 +89,8 @@ theorem counterPlasticity_spec (c : ℕ) :
       counterPlasticity (counterWeight c) 0 1 1 0 = counterWeight (c - 1) := by
   constructor
   · rw [counterWeight_succ]
-    norm_num [counterPlasticity] <;> ring
+    norm_num [counterPlasticity]
+    ring
   · cases c with
     | zero => norm_num [counterPlasticity, counterWeight_zero]
     | succ c =>
@@ -155,9 +156,9 @@ private theorem train_up (lo hi η : ℚ) (hη : 0 < η) (r i : ℕ)
     unfold statePlasticity
     norm_num only [Int.floor_one, Int.floor_zero, one_mul, zero_mul, sub_zero, Int.cast_one,
       mul_one]
-    rw [he, min_eq_right h, max_eq_right (he ▸ h'), ih]
-    · congr 2 <;> omega
-    · convert hhi using 3 <;> omega
+    rw [he, min_eq_right h, max_eq_right (he ▸ h')]
+    have idx : i + 1 + r = i + (r + 1) := by omega
+    simpa only [idx] using ih (i + 1) (idx.symm ▸ hhi)
 
 private theorem train_down (lo hi η : ℚ) (hη : 0 < η) (r j : ℕ)
     (hhi : lo + (j + r : ℕ) * η ≤ hi) :
@@ -166,7 +167,7 @@ private theorem train_down (lo hi η : ℚ) (hη : 0 < η) (r j : ℕ)
   | zero => simp [stateTrain]
   | succ r ih =>
     have h : lo + (j + r : ℕ) * η ≤ hi := le_trans (by gcongr <;> omega) hhi
-    have h' : lo ≤ lo + (j + r : ℕ) * η := by positivity
+    have h' : lo ≤ lo + (j + r : ℕ) * η := le_add_of_nonneg_right (by positivity)
     have he : lo + (j + (r + 1) : ℕ) * η + η * (-1) = lo + (j + r : ℕ) * η := by
       push_cast
       ring
@@ -176,7 +177,11 @@ private theorem train_down (lo hi η : ℚ) (hη : 0 < η) (r j : ℕ)
       Int.cast_one]
     rw [he, min_eq_right h, max_eq_right h', ih h]
 
-private def trainLength (m i j : ℕ) := (3 * m + 1 - triggerIndex m i j) / 3
+/-- The number of full neuron triples at and after the selected one-based entry cell in a chain
+of length `3m` is `(3m+1-triggerIndex m i j)/3`, with natural subtraction and division.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `trigger_pattern_module`. -/
+def trainLength (m i j : ℕ) := (3 * m + 1 - triggerIndex m i j) / 3
 
 /-- For any `i, j ≤ m`, positive step `η` and upper bound `lo + m * η ≤ hi`, triggering the
 corrected chain at its entry cell changes the encoded weight `lo + i * η` to `lo + j * η`.
@@ -188,16 +193,23 @@ theorem stateTrain_spec {m i j : ℕ} (hi : i ≤ m) (hj : j ≤ m) {lo top η :
     stateTrain lo top η (decide (i < j)) (trainLength m i j) (lo + i * η) = lo + j * η := by
   rcases lt_trichotomy i j with h | rfl | h
   · have hd := (triggerIndex_spec hi hj h.ne).2.2
-    rw [trainLength, hd, Nat.dist_eq_sub_of_le h.le, Nat.mul_div_cancel_left _ (by decide : 0 < 3),
-      decide_eq_true h, train_up lo top η hη, Nat.add_sub_of_le h.le]
-    rw [Nat.add_sub_of_le h.le]
-    exact le_trans (by gcongr) hhi
+    have e : i + (j - i) = j := by omega
+    have count : trainLength m i j = j - i := by
+      unfold trainLength
+      rw [hd, Nat.dist_eq_sub_of_le h.le]
+      omega
+    rw [count, decide_eq_true h]
+    have hh : lo + (i + (j - i) : ℕ) * η ≤ top := by rw [e]; exact le_trans (by gcongr) hhi
+    simpa only [e] using train_up lo top η hη (j - i) i hh
   · simp [trainLength, triggerIndex, stateTrain]
   · have hd := (triggerIndex_spec hi hj h.ne').2.2
-    rw [trainLength, hd, Nat.dist_eq_sub_of_le_right h.le,
-      Nat.mul_div_cancel_left _ (by decide : 0 < 3), decide_eq_false (by omega : ¬ i < j)]
+    have count : trainLength m i j = i - j := by
+      unfold trainLength
+      rw [hd, Nat.dist_eq_sub_of_le_right h.le]
+      omega
+    rw [count, decide_eq_false (by omega : ¬ i < j)]
     have e : j + (i - j) = i := by omega
-    have hh : lo + (j + (i - j) : ℕ) * η ≤ top := e ▸ le_trans (by gcongr) hhi
+    have hh : lo + (j + (i - j) : ℕ) * η ≤ top := by rw [e]; exact le_trans (by gcongr) hhi
     simpa only [e] using train_down lo top η hη (i - j) j hh
 
 end STDPCounterMachine
