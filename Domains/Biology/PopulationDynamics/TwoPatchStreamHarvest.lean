@@ -359,8 +359,8 @@ theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
     · subst k
       have hpos : 0 < p.r₁ := by
         by_contra! hnon
-        linarith [mul_pos p.H_pos p.m_pos,
-          mul_nonpos_of_nonneg_of_nonpos (add_pos (mul_pos (by norm_num) p.d_pos) p.q_pos).le hnon]
+        have hm : 0 < 2 * p.d + p.q := by linarith [p.d_pos, p.q_pos]
+        linarith [mul_pos p.H_pos p.m_pos, mul_nonpos_of_nonneg_of_nonpos hm.le hnon]
       right; dsimp only [a, b, m]; rw [hr]; constructor <;> linarith
     · left; dsimp only [a, b, m]; rw [hr]
       linarith [mul_pos (mul_pos he p.H_pos) p.q_pos]
@@ -695,15 +695,21 @@ private theorem yield_negative {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 
   linarith [mul_nonneg hn (div_pos (mul_pos hc hD) hh).le]
 
 /-- With positive dispersal, drift, common competition and budget, equal intrinsic growth rates
-strictly above the upper biomass threshold, and weighted persistence, every yield maximizer has
+strictly above the upper biomass threshold, every yield maximizer has
 upstream share below one half, and such a maximizer exists. If drift is at least twice the
 budget, the downstream-only allocation maximizes both yield and biomass on `[0,1]`.
 Sources: Nguyen et al. (2026), §3.3, Theorem 3.12 and Corollary 3.13(a). -/
 theorem yield_maximizing_allocation (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁)
-    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
-    (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
+    : (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
     (∀ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k → k < 1 / 2) ∧
     (2 * p.H ≤ p.q → IsMaxOn p.harvestYield (Icc 0 1) 0 ∧ IsMaxOn p.biomass (Icc 0 1) 0) := by
+  have hgt : p.H < p.r₁ := by
+    have hh : 1 < Real.sqrt p.m / (Real.sqrt p.m - Real.sqrt p.d) :=
+      (one_lt_div p.sqrt_diff_pos).2 (by linarith [Real.sqrt_pos.2 p.d_pos])
+    unfold upperGrowth at hg
+    linarith [mul_lt_mul_of_pos_right hh p.H_pos, p.d_pos, p.q_pos]
+  have hp : p.H * p.m < p.d * p.r₁ + p.m * p.r₂ := by
+    rw [hr]; linarith [mul_pos p.d_pos (p.H_pos.trans hgt), mul_lt_mul_of_pos_left hgt p.m_pos]
   have roots {k : ℝ} (hk : k ∈ Icc 0 1) := p.ratio_spec (p.feasible hk hp)
   have cont : ContinuousOn p.harvestYield (Icc 0 1) :=
     fun _ hk => (p.yield_deriv (roots hk)).continuousAt.continuousWithinAt

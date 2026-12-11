@@ -22,3 +22,21 @@ example : exampleStream.IsEquilibrium 0 (4, 4) := by
 
 example : ¬ exampleStream.IsEquilibrium 1 (4, 4) := by
   norm_num [Stream.IsEquilibrium, exampleStream]
+
+-- Recover the selected equilibrium from the equations rather than a closed-form definition.
+example : exampleStream.equilibrium 0 = (4, 4) := by
+  have ha := (exampleStream.equilibria (θ := 0) (by constructor <;> norm_num)
+    (by norm_num [exampleStream])).2.2 (4, 4) (by norm_num) (by norm_num)
+  exact ((ha.mp (by norm_num [Stream.IsEquilibrium, exampleStream])).resolve_left
+    (by intro h; have := congrArg Prod.fst h; norm_num at this)).symm
+
+private def tieStream : Stream := ⟨1, 3, 1, 2, 6, 6, by norm_num, by norm_num,
+  by norm_num, by norm_num⟩
+
+-- At the switching growth rate the two endpoint biomasses agree, despite downstream drift.
+example : tieStream.biomass 0 = tieStream.biomass 1 := by
+  exact ((tieStream.biomass_maximizing_allocation (by rfl) (by norm_num [tieStream])
+    (θ := 0) (by constructor <;> norm_num)).2.2 (by norm_num [tieStream])).2
+
+example : tieStream.lowerGrowth = 3 ∧ tieStream.upperGrowth = 9 := by
+  norm_num [Stream.lowerGrowth, Stream.upperGrowth, tieStream]
