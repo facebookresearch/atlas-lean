@@ -31,8 +31,10 @@ $T_j=\varnothing$ and zero otherwise. Its Fourier coefficient is
 $2\prod_j(e_j-(-1)^{|T_j|}/2^w)-\prod_j e_j$, including the constant coefficient.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.2, Fact 4.10 and Proposition 4.14, pp. 96–97.
-The product is the blockwise form of the stated formula. -/
+May 2021 edition, Fact 4.10 and Proposition 4.14, pp. 96–97, give the tribes acceptance
+probability and Fourier coefficients, separating the empty frequency from frequencies meeting
+a positive number of blocks. The single block-product formulation with its endpoint
+conventions is proved here. -/
 theorem tribes_fourier_coefficient (s w : ℕ) (T : Fin s → Finset (Fin w)) :
     let tribes := fun x : Fin s → BoolCube w =>
       if ∃ j, x j = (fun _ => false) then (-1 : ℝ) else 1
