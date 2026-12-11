@@ -33,11 +33,14 @@ open Set
 `A` is present exactly when its complement is, and neither side may be empty.
 Sources: Balvočiūtė, Bryant and Spillner, *When can splits be drawn in the plane?*, §2. -/
 structure SplitSystem (X : Type*) where
-  /-- The family of sides of the splits. -/
+  /-- The family of sides of the splits.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2. -/
   sides : Set (Set X)
-  /-- The same split is present in both orientations. -/
+  /-- The same split is present in both orientations.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2. -/
   compl_mem : ∀ {A}, A ∈ sides → Aᶜ ∈ sides
-  /-- Every represented side is nonempty. -/
+  /-- Every represented side is nonempty.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2. -/
   proper : ∀ {A}, A ∈ sides → A.Nonempty
 
 private abbrev Plane := ℝ × ℝ
@@ -60,15 +63,20 @@ def SplitSystem.IsFlat {X : Type*} (S : SplitSystem X) : Prop :=
 Changing a bit along an edge specifies its parallel class.
 Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
 structure SplitNetwork (X : Type*) (V : Type*) where
-  /-- The undirected graph. -/
+  /-- The undirected graph.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   graph : SimpleGraph V
-  /-- The vertex bearing each taxon's label; not every vertex needs a label. -/
+  /-- The vertex bearing each taxon's label; not every vertex needs a label.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   label : X → V
-  /-- The number of cube coordinates. -/
+  /-- The number of cube coordinates.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   dim : ℕ
-  /-- The bit vector of each vertex. -/
+  /-- The bit vector of each vertex.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   code : V → Fin dim → Bool
-  /-- The graph embeds isometrically in the cube. -/
+  /-- The graph embeds isometrically in the cube.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   isometry : ∀ u v, graph.edist u v = (hammingDist (code u) (code v) : ℕ∞)
 
 /-- The trace of a network drawn at vertex positions `p` is the union of its vertices and
@@ -85,22 +93,28 @@ the boundary of the unbounded complementary component.
 Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
 structure SplitNetwork.IsPlanarDrawing {X V : Type*} (N : SplitNetwork X V)
     (p : V → ℝ × ℝ) : Prop where
-  /-- Distinct vertices have distinct positions. -/
+  /-- Distinct vertices have distinct positions.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   injective : Function.Injective p
-  /-- A closed edge segment contains no vertex other than its endpoints. -/
+  /-- A closed edge segment contains no vertex other than its endpoints.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   vertices_on_edges : ∀ u v w, N.graph.Adj u v → p w ∈ segment ℝ (p u) (p v) → w = u ∨ w = v
-  /-- Edges that meet in their interiors are the same unoriented edge. -/
+  /-- Edges that meet in their interiors are the same unoriented edge.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   disjoint_interiors : ∀ u v w t, N.graph.Adj u v → N.graph.Adj w t →
     (openSegment ℝ (p u) (p v) ∩ openSegment ℝ (p w) (p t)).Nonempty →
       (u = w ∧ v = t) ∨ (u = t ∧ v = w)
-  /-- Parallel edges in one class have equal length. -/
+  /-- Parallel edges in one class have equal length.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   parallel : ∀ i, ∃ d, ∀ u v, N.graph.Adj u v → N.code u i ≠ N.code v i →
     p v - p u = d ∨ p v - p u = -d
-  /-- Each bounded face is a strictly convex polygon, with its angles tested at vertices. -/
+  /-- Each bounded face is a strictly convex polygon, with its angles tested at vertices.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   internal : ∀ z ∉ N.trace p, let F := connectedComponentIn (N.trace p)ᶜ z
     Bornology.IsBounded F → Convex ℝ F ∧
       ∀ v, p v ∈ frontier F → p v ∈ (closure F).extremePoints ℝ
-  /-- Each active edge class has an entire edge incident with an unbounded face. -/
+  /-- Each active edge class has an entire edge incident with an unbounded face.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.2. -/
   external : ∀ i, (∃ u v, N.graph.Adj u v ∧ N.code u i ≠ N.code v i) →
     ∃ u v, N.graph.Adj u v ∧ N.code u i ≠ N.code v i ∧ ∃ z ∉ N.trace p,
       let F := connectedComponentIn (N.trace p)ᶜ z
@@ -122,13 +136,17 @@ tope by the restriction either separates some pair of opposite topes, with just 
 completion in the family, or yields a tope for every tope. Acyclicity implies (T0).
 Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.3, axioms (T0)–(T2). -/
 structure AcyclicTopes (X : Type*) where
-  /-- The full-support signs, with no coordinates for loops. -/
+  /-- The full-support signs, with no coordinates for loops.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.3. -/
   topes : Set (X → Bool)
-  /-- The all-positive sign vector is a tope. -/
+  /-- The all-positive sign vector is a tope.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.3. -/
   positive : (fun _ => true) ∈ topes
-  /-- Every tope has an opposite. -/
+  /-- Every tope has an opposite.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.3. -/
   opposite : ∀ t ∈ topes, (fun x => !(t x)) ∈ topes
-  /-- Handa's third tope axiom for restrictions of topes. -/
+  /-- Handa's third tope axiom for restrictions of topes.
+  Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.3. -/
   composition : ∀ v : X → Option Bool,
     (∃ t ∈ topes, ∀ x b, v x = some b → t x = b) →
     (∃ t ∈ topes, (fun x => (v x).getD (t x)) ∈ topes ∧
@@ -221,7 +239,9 @@ private def oneEdge : SplitNetwork Bool Bool where
     by_cases h : a = b
     · subst b; simp
     · have he : (⊤ : SimpleGraph Bool).edist a b = 1 := SimpleGraph.edist_eq_one_iff_adj.mpr h
-      simpa [hammingDist, h] using he
+      simp [he, hammingDist, h]
+
+private theorem base_edge : oneEdge.graph.Adj false true := Bool.false_ne_true
 
 private theorem trace_horizontal {q : Plane} (hq : q ∈ oneEdge.trace pos) : q.2 = 0 := by
   rcases hq with ⟨b, rfl⟩ | ⟨u, v, _, a, b, _, _, _, rfl⟩
@@ -234,7 +254,8 @@ private theorem face_unbounded {K : Set Plane} (hK : ∀ q ∈ K, (q : Plane).2 
   have hf : Continuous f := by dsimp [f]; split <;> fun_prop
   have hzero : f 0 = p := by simp [f]
   have hsub : f '' Ici 0 ⊆ connectedComponentIn Kᶜ p := by
-    apply (isPreconnected_Ici.image f hf.continuousOn).subset_connectedComponentIn ⟨0, le_rfl, hzero⟩
+    apply (isPreconnected_Ici.image f hf.continuousOn).subset_connectedComponentIn
+      ⟨0, le_rfl, hzero⟩
     rintro _ ⟨t, ht, rfl⟩
     change f t ∉ K
     intro h
@@ -242,7 +263,7 @@ private theorem face_unbounded {K : Set Plane} (hK : ∀ q ∈ K, (q : Plane).2 
     · exact hp (hzero ▸ (ht0 ▸ h))
     · have hy := hK _ h
       change (if 0 ≤ p.2 then p.2 + t else p.2 - t) = 0 at hy
-      change 0 ≤ t at ht
+      have ht' : 0 < t := lt_of_le_of_ne ht (Ne.symm ht0)
       split at hy <;> linarith
   intro hb
   obtain ⟨C, hC, hbound⟩ := (Metric.isBounded_iff_exists_ge 0).mp hb
@@ -266,7 +287,7 @@ private theorem oneEdge_planar : oneEdge.IsPlanarDrawing pos := by
     intro u v huv _
     change u ≠ v at huv
     cases u <;> cases v <;> norm_num [pos] at *
-  · intro z hz hb
+  · intro z hz _ hb
     exact (face_unbounded (fun _ h => trace_horizontal h) hz hb).elim
   · intro i _
     let z : Plane := (0, 1)
@@ -274,7 +295,7 @@ private theorem oneEdge_planar : oneEdge.IsPlanarDrawing pos := by
       intro h
       have hy := trace_horizontal h
       norm_num [z] at hy
-    refine ⟨false, true, by decide, by decide, z, hz,
+    refine ⟨false, true, base_edge, Bool.false_ne_true, z, hz,
       face_unbounded (fun _ h => trace_horizontal h) hz, ?_⟩
     let H : Set Plane := univ ×ˢ Ioi 0
     have hH : H ⊆ connectedComponentIn (oneEdge.trace pos)ᶜ z := by
@@ -284,7 +305,7 @@ private theorem oneEdge_planar : oneEdge.IsPlanarDrawing pos := by
         exact (ne_of_gt hq.2) (trace_horizontal ht)
     intro q hq
     have hq0 := trace_horizontal (show q ∈ oneEdge.trace pos from
-      Or.inr ⟨false, true, by decide, hq⟩)
+      Or.inr ⟨false, true, base_edge, hq⟩)
     apply closure_mono hH
     rw [show H = univ ×ˢ Ioi (0 : ℝ) from rfl, closure_prod_eq, closure_univ, closure_Ioi]
     exact ⟨mem_univ _, hq0.ge⟩
@@ -295,7 +316,7 @@ Sources: Explicit two-label example derived here from Balvočiūtė, Bryant and 
 theorem twoLabelSplit_hasPlanarRepresentation : twoLabelSplit.HasPlanarRepresentation := by
   refine ⟨Bool, inferInstance, inferInstance, oneEdge, pos, oneEdge_planar, ?_⟩
   rintro A ⟨b, rfl⟩
-  exact ⟨0, b, ⟨false, true, by decide, by decide⟩, rfl⟩
+  exact ⟨(0 : Fin 1), b, ⟨false, true, base_edge, Bool.false_ne_true⟩, rfl⟩
 
 /-- No loop-free acyclic oriented matroid on two labels has rank three; in particular
 this holds independently of which splits one asks its topes to encode.
@@ -309,8 +330,9 @@ theorem not_hasRank_three_of_card_two {X : Type*} [Fintype X] (hX : Fintype.card
 /-- The split into the two singleton Boolean labels is flat and has a planar split network,
 but is not encoded by any loop-free acyclic rank-three oriented matroid on those same labels.
 Sources: Counterexample derived here from Balvočiūtė, Bryant and Spillner, §§2.1–2.4. -/
-theorem twoLabelSplit_counterexample : twoLabelSplit.IsFlat ∧ twoLabelSplit.HasPlanarRepresentation ∧
-    ¬ twoLabelSplit.RankThreeEncoded := by
+theorem twoLabelSplit_counterexample :
+    twoLabelSplit.IsFlat ∧ twoLabelSplit.HasPlanarRepresentation ∧
+      ¬ twoLabelSplit.RankThreeEncoded := by
   refine ⟨twoLabelSplit_isFlat, twoLabelSplit_hasPlanarRepresentation, ?_⟩
   rintro ⟨M, hr, _⟩
   exact not_hasRank_three_of_card_two (X := Bool) (by decide) M hr

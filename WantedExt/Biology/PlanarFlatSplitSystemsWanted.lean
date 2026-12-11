@@ -32,7 +32,7 @@ acyclic oriented matroid of rank exactly three on `X` displays all the splits by
 Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §§2.3–3 (the two oriented-matroid
 representation lemmas). The cardinality restriction is explicit here: that rank is impossible
 on fewer than three labels. -/
-theorem_wanted isFlat_iff_rankThreeEncoded {X : Type*} [Fintype X] (hX : 3 ≤ Fintype.card X)
-    (S : SplitSystem X) : S.IsFlat ↔ S.RankThreeEncoded
+theorem_wanted isFlat_iff_rankThreeEncoded {X : Type*} [Fintype X] (S : SplitSystem X) :
+    3 ≤ Fintype.card X → (S.IsFlat ↔ S.RankThreeEncoded)
 
 end Phylogenetics.PlanarSplits
