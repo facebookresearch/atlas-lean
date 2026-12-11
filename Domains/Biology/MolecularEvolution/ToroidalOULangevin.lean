@@ -172,8 +172,50 @@ theorem wrappedNormal_zeroFlux (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A
     change HasDerivAt (fun s : ℝ => Real.exp (2 * (Real.log
       (wrappedNormalDensity μ C (x + s • S i)) / 2)))
       (Real.exp (2 * (Real.log (wrappedNormalDensity μ C (x + 0 • S i)) / 2)) * (2 * b)) 0 at h
-    simpa only [he, zero_smul, add_zero] using h
+    simp only [he] at h
+    simpa only [zero_smul, add_zero] using h
   rw [hd.deriv]
   ring
+
+/-- For a differentiable real profile `f`, any centre `μ`, real strength `α`, and nonzero noise
+`σ`, the current for the drift `α sin(μ-θ)` is zero everywhere if and only if
+`f(θ) = c exp((2α/σ²) cos(θ-μ))` for one constant `c`. No normalization is assumed;
+normalization of a positive profile gives the von Mises density rather than the wrapped normal.
+
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2, equations (1) and (4);
+the unnormalized zero-current equivalence is derived here by an integrating factor. -/
+theorem vonMisesDrift_zeroFlux_iff (f : ℝ → ℝ) (hf : Differentiable ℝ f)
+    (α σ μ : ℝ) (hσ : σ ≠ 0) :
+    (∀ θ, α * Real.sin (μ - θ) * f θ - σ ^ 2 / 2 * deriv f θ = 0) ↔
+      ∃ c : ℝ, ∀ θ, f θ = c * Real.exp ((2 * α / σ ^ 2) * Real.cos (θ - μ)) := by
+  let κ := 2 * α / σ ^ 2
+  let q := fun θ => Real.exp (κ * Real.cos (θ - μ))
+  have hq (θ : ℝ) : 0 < q θ := Real.exp_pos _
+  have hqd (θ : ℝ) : HasDerivAt q (κ * Real.sin (μ - θ) * q θ) θ := by
+    have h := ((((hasDerivAt_id θ).sub_const μ).cos).const_mul κ).exp
+    simp only [id_eq, mul_one] at h
+    apply h.congr_deriv
+    rw [show μ - θ = -(θ - μ) by ring, Real.sin_neg]
+    dsimp [q]
+    ring
+  constructor
+  · intro h
+    have hd (θ) : deriv f θ = κ * Real.sin (μ - θ) * f θ := by
+      dsimp [κ]
+      field_simp [hσ]
+      linarith [h θ]
+    have hc : ∀ θ, deriv (fun t => f t / q t) θ = 0 := by
+      intro θ
+      have hh := (hf θ).hasDerivAt.div (hqd θ) (hq θ).ne'
+      simpa only [Pi.div_def, hd, mul_assoc, mul_left_comm, sub_self, zero_div] using hh.deriv
+    refine ⟨f 0 / q 0, fun θ => (div_eq_iff (hq θ).ne').mp ?_⟩
+    exact is_const_of_deriv_eq_zero (fun θ => (hf θ).div (hqd θ).differentiableAt (hq θ).ne')
+      hc θ 0
+  · rintro ⟨c, h⟩ θ
+    have he : f = fun t => c * q t := funext h
+    rw [he, deriv_const_mul c (hqd θ).differentiableAt, (hqd θ).deriv]
+    dsimp [κ]
+    field_simp [hσ]
+    ring
 
 end Biology.ToroidalLangevin

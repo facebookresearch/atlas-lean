@@ -19,6 +19,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 @[expose] public section
 
+open scoped Matrix
+
 namespace MathlibExt.Probability.FokkerPlanck
 
 variable {p : ℕ}
