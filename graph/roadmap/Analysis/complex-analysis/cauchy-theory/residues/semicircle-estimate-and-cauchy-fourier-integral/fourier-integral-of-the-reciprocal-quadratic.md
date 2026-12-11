@@ -18,10 +18,11 @@ The integral is the ordinary improper integral (the sum of the two half-line int
 - [Exponential damping on an upper semicircle](exponential-damping-on-an-upper-semicircle.md): for $s>0$ and $R>a$ the amplitude is bounded by $1/(R^2-a^2)$, so the upper arc integral tends to zero.
 - [Residue theorem for a simple closed curve](../../residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): the positively oriented upper half-disc encloses only $ia$, where the residue is $e^{-as}/(2ia)$.
 - [Arctangent integral](../../contour-integrals-over-rectangles/integral-div-add-sq.md): at zero frequency, the arctangent evaluation on finite intervals gives the whole-line value.
+- [Conjugate symmetry of the Fourier transform of a real signal](../../../../control-theory/signals-and-linear-systems/fourier-neg-eq-conj-of-real.md): for the real integrable amplitude, changing $s$ to $-s$ conjugates the integral; the linked convention has $\xi=-s/(2\pi)$.
 
 ## Expansion
 
-Attach the simple-pole limit calculation and the passage to negative frequencies by complex conjugation in the first example of §8, printed pp. 82–83.
+Attach the simple-pole limit at $ia$ in Wilkins’s first example (p. 82); the amplitude is absolutely integrable, so the symmetric truncations there converge to the ordinary two-sided improper integral.
 
 ## Sources
 
@@ -29,6 +30,8 @@ Attach the simple-pole limit calculation and the passage to negative frequencies
 
 ## Related topics
 
+- [Lorentzian evaluation](../../../../../Biology/mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/integral-mul-lorentzian.md): the general lower-half-plane evaluation specializes to the normalized Fourier integral; the proof here uses Wilkins’s upper semicircle.
+- [Cauchy sample-mean invariance and absence of finite moments](../../../../../ComputerScience/machine-learning/distribution-shift-and-robustness/heavy-tailed-robust-estimation/cauchy-block-mean-invariance-and-mom-failure.md): that page uses the standard Cauchy characteristic function $e^{-|s|}$ as input to sample-mean invariance. Scaling $x=ay$ gives the same transform as this contour calculation.
 - [Fourier integral at an inverse continuous character](../../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md): the positive-sign convention here corresponds to the conjugate character for $x\mapsto e^{-isx}$.
 - [Sokhotski–Plemelj identity and Fourier transforms of $(x \pm i0)^{-1}$](../../../../distributions/wavefront-sets-worked-capstone/sokhotski-plemelj-identity-and-fourier-transform.md): the shifted linear Cauchy kernels have one-sided distributional Fourier transforms, a different result.
 - [Lorentzian red-noise power spectrum of the Hasselmann model](../../../../../EarthScience/atmosphere-and-climate/stochastic-climate-models/hasselmann-red-noise-power-spectrum.md): the Fourier transform in the other direction appears as a Lorentzian spectrum.
