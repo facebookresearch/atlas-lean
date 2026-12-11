@@ -229,4 +229,15 @@ example (out : List Bool) :
     (runRegister_ne_zero_of_isBitBurstLE 16 xmodemTaps (by decide) xmodemCheckPayload burst16
       length_burst16 16 isBitBurstLE_burst16 le_rfl) out
 
+/-- The bundled statement for CRC-16/XMODEM: the codeword of `"123456789"` is accepted and the
+length-16 burst is rejected. -/
+example :
+    runRegister 16 xmodemTaps (encodedBody 16 xmodemTaps xmodemCheckPayload) = 0#16 ∧
+      runRegister 16 xmodemTaps
+        (List.zipWith Bool.xor (encodedBody 16 xmodemTaps xmodemCheckPayload) burst16) ≠ 0#16 := by
+  have h := serialCRC_accepts_codeword_and_rejects_burst xmodemGenerator 16
+    monic_xmodemGenerator natDegree_xmodemGenerator eval_zero_xmodemGenerator xmodemCheckPayload
+  rw [toBitVec_xmodemGenerator] at h
+  exact ⟨h.1, h.2 burst16 length_burst16 16 isBitBurstLE_burst16 le_rfl⟩
+
 end CSLibExtTest.Coding.SerialCRCBurstDetection

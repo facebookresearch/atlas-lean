@@ -94,6 +94,24 @@ private theorem edge_self {n : ℕ} (i : Fin n) (t : ℝ) : edge i i t = vertex 
   rw [edge, ← add_smul]
   simp
 
+/-- A point of the skeleton is either a vertex, or the point `edge i j t` of an edge
+between distinct vertices `i ≠ j` with parameter `0 < t < 1`. -/
+private theorem skeleton_cases {n : ℕ} {z : Fin n → ℝ} (hz : z ∈ skeleton n) :
+    (∃ i, z = vertex i) ∨ ∃ i j t, i ≠ j ∧ 0 < t ∧ t < 1 ∧ z = edge i j t := by
+  obtain ⟨i, hi⟩ := mem_iUnion.1 hz
+  obtain ⟨j, t, ht, hzt⟩ := mem_iUnion.1 hi
+  by_cases hij : i = j
+  · subst j
+    exact Or.inl ⟨i, hzt.symm.trans (edge_self i t)⟩
+  by_cases h0 : t = 0
+  · subst t
+    exact Or.inl ⟨i, hzt.symm.trans (edge_zero i j)⟩
+  by_cases h1 : t = 1
+  · subst t
+    exact Or.inl ⟨j, hzt.symm.trans (edge_one i j)⟩
+  exact Or.inr ⟨i, j, t, hij, lt_of_le_of_ne ht.1 (Ne.symm h0), lt_of_le_of_ne ht.2 h1,
+    hzt.symm⟩
+
 -- On each edge the height is strictly convex. At a threshold vertex an edge
 -- toward a vertex of weight at least four gives nearby strict points.
 private theorem mem_closure_strict {n : ℕ} {w z : Fin n → ℝ}
@@ -122,30 +140,17 @@ private theorem mem_closure_strict {n : ℕ} {w z : Fin n → ℝ}
       exact (min_le_left ..).trans_lt (by linarith)
     · rw [height_edge w i j hij, hwi]
       nlinarith [mul_nonneg ht₀.le (sub_nonneg.mpr hj)]
-  obtain ⟨i, hi⟩ := mem_iUnion.1 hz
-  obtain ⟨j, t, htI, hzt⟩ := mem_iUnion.1 hi
-  have ht₀ : (0 : ℝ) ≤ t := htI.1
-  have ht₁ : t ≤ 1 := htI.2
-  by_cases hij : i = j
-  · subst j
-    exact vertex_case i (hzt.symm.trans (edge_self i t))
-  by_cases h0 : t = 0
-  · subst t
-    exact vertex_case i (hzt.symm.trans (edge_zero i j))
-  by_cases h1 : t = 1
-  · subst t
-    exact vertex_case j (hzt.symm.trans (edge_one i j))
-  have hN : edge i j ⁻¹' U ∈ 𝓝 t :=
-    (continuous_edge i j).continuousAt (hzt.symm ▸ hU)
+  rcases skeleton_cases hz with ⟨i, hi⟩ | ⟨i, j, t, hij, ht₀, ht₁, rfl⟩
+  · exact vertex_case i hi
+  have hN : edge i j ⁻¹' U ∈ 𝓝 t := (continuous_edge i j).continuousAt hU
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 hN
   let d := min (r / 2) (min t (1 - t))
-  have hd : 0 < d := lt_min (by positivity)
-    (lt_min (lt_of_le_of_ne ht₀ (Ne.symm h0)) (by linarith [lt_of_le_of_ne ht₁ h1]))
+  have hd : 0 < d := lt_min (by positivity) (lt_min ht₀ (by linarith))
   have hdt : d ≤ t := (min_le_right ..).trans (min_le_left ..)
   have hd1 : d ≤ 1 - t := (min_le_right ..).trans (min_le_right ..)
   have hdr : d < r := (min_le_left ..).trans_lt (by linarith)
   have hsum : 4 < height w (edge i j (t - d)) + height w (edge i j (t + d)) := by
-    rw [← hzt, height_edge w i j hij] at heq
+    rw [height_edge w i j hij] at heq
     rw [height_edge w i j hij, height_edge w i j hij]
     nlinarith [sq_pos_of_pos hd]
   have finish (u : ℝ) (hu : u ∈ Icc 0 1) (hNear : u ∈ ball t r)
@@ -206,31 +211,20 @@ private theorem resolutionProj_isOpenMap {A : Type} [TopologicalSpace A] {n : �
 
 private theorem resolution_cover {A : Type} {n : ℕ} (w : Fin n → A → ℝ)
     (p : resolution w) : ∃ i, 0 < p.val.2 i ∧ 0 < w i p.val.1 := by
-  obtain ⟨i, hi⟩ := mem_iUnion.1 p.property.1
-  obtain ⟨j, t, ht, he⟩ := mem_iUnion.1 hi
   have hp := p.property.2
   change 2 ≤ height (fun i => w i p.val.1) p.val.2 at hp
   have vertex_case (i : Fin n) (h : p.val.2 = vertex i) :
       ∃ k, 0 < p.val.2 k ∧ 0 < w k p.val.1 := by
     rw [h, height_vertex] at hp
     exact ⟨i, by simp [h], by linarith⟩
-  by_cases hij : i = j
-  · subst j
-    exact vertex_case i (he.symm.trans (edge_self i t))
-  by_cases h0 : t = 0
-  · subst t
-    exact vertex_case i (he.symm.trans (edge_zero i j))
-  by_cases h1 : t = 1
-  · subst t
-    exact vertex_case j (he.symm.trans (edge_one i j))
-  have ht₀ : 0 < t := lt_of_le_of_ne ht.1 (Ne.symm h0)
-  have ht₁ : t < 1 := lt_of_le_of_ne ht.2 h1
-  have hi' : p.val.2 i = 1 - t := by simp [← he, edge, Pi.single_eq_of_ne hij]
-  have hj' : p.val.2 j = t := by simp [← he, edge, Pi.single_eq_of_ne (Ne.symm hij)]
+  rcases skeleton_cases p.property.1 with ⟨i, hi⟩ | ⟨i, j, t, hij, ht₀, ht₁, he⟩
+  · exact vertex_case i hi
+  have hi' : p.val.2 i = 1 - t := by simp [he, edge, Pi.single_eq_of_ne hij]
+  have hj' : p.val.2 j = t := by simp [he, edge, Pi.single_eq_of_ne (Ne.symm hij)]
   by_contra! h
   have hwi := h i (by rw [hi']; linarith)
   have hwj := h j (hj' ▸ ht₀)
-  rw [← he, height_edge _ i j hij] at hp
+  rw [he, height_edge _ i j hij] at hp
   nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht₁.le) hwi,
     mul_nonpos_of_nonneg_of_nonpos ht₀.le hwj,
     mul_nonneg ht₀.le (sub_nonneg.mpr ht₁.le)]

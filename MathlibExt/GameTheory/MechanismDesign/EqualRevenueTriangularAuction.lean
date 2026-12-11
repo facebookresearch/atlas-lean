@@ -190,7 +190,8 @@ theorem revenueCurve_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
   rw [revenueCurve, h.quantilePrice_eq hu0 hu1]
   field_simp
 
-/-- The shifted equal-revenue law is regular: `IsRegular μ`. -/
+/-- **Shifted equal-revenue laws are regular.** If `μ` is the shifted equal-revenue law of scale `c`
+(`IsEqualRevenueLaw μ c`), then `IsRegular μ`. -/
 theorem isRegular : IsRegular μ := by
   have := h.isProbabilityMeasure
   have hlin : ConcaveOn ℝ (Ioc (0 : ℝ) 1) fun u : ℝ => c * (1 - u) := by

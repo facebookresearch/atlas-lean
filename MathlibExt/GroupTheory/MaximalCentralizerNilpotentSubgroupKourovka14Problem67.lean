@@ -639,11 +639,11 @@ private theorem card_centralizer_le (g : Grp) (hg : g ≠ 1) :
   · exact card_centralizer_swap q c y hc
 
 /--
-**Centralizers of maximal order need not contain normalized nilpotent subgroups.** For an element
-$x$ of a group $G$ write $C_G(x)$ for its centralizer. There exist a finite group $G$, an element
-$a \ne 1$ of $G$ with $|C_G(x)| \le |C_G(a)|$ for every $x \ne 1$ in $G$, and a nilpotent subgroup
-$H$ of $G$ normalized by $C_G(a)$ (that is, $C_G(a)$ is contained in the normalizer of $H$) such
-that $H$ is not contained in $C_G(a)$.
+**Negation of the Mukhamet'yanov–Fomin problem on centralizers of maximal order, as a statement.**
+For an element $x$ of a group $G$ write $C_G(x)$ for its centralizer. There exist a finite group
+$G$, an element $a \ne 1$ of $G$ with $|C_G(x)| \le |C_G(a)|$ for every $x \ne 1$ in $G$, and a
+nilpotent subgroup $H$ of $G$ normalized by $C_G(a)$ (that is, $C_G(a)$ is contained in the
+normalizer of $H$) such that $H$ is not contained in $C_G(a)$.
 
 Jayadevan constructs a group $G$ of order $660602880$, an involution $a$ with
 $|C_G(a)| = 41287680 \ge |C_G(g)|$ for every $g \ne 1$, and a nilpotent normal subgroup $H$ of

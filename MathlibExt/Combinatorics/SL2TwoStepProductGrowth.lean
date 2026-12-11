@@ -39,6 +39,7 @@ Workshop: Recent trends in additive combinatorics.
 Source URL: https://aimath.org/WWN/additivecomb/additivecomb.pdf (no longer online; archived copy:
 https://web.archive.org/web/20101213114923/http://aimath.org/WWN/additivecomb/additivecomb.pdf).
 Canonical location: aim-combinatorics-notes.json notes[240]; Canonical tag: problem.
+UnsolvedMath record `AIM-COMBINATORICS-0241`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Source statement: Let A ⊆ SL₂(Fₚ) satisfy |A| ∼ p^{5/2}. Does it follow that |A·A| > p^{5/2+δ}?
 
@@ -792,11 +793,11 @@ private lemma rpow_lt_of_cube_le {P X K : ℝ} (hP : 0 < P) (hK : 0 < K) (hK4 : 
 end Growth
 
 /--
-**Sets of size about $p^{5/2}$ in $\mathrm{SL}_2(\mathbb{F}_p)$ grow under multiplication.** For
-every real $C \ge 1$ there are a real $\delta > 0$ and a natural number $P_0$ such that for every
-prime $p \ge P_0$ and every finite subset $A$ of $\mathrm{SL}_2(\mathbb{F}_p)$, where
-$\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$, with $C^{-1} p^{5/2} \le |A| \le C p^{5/2}$, the product
-set $A \cdot A = \{ab : a, b \in A\}$ satisfies $|A \cdot A| > p^{5/2 + \delta}$.
+**Two-step product growth in SL₂(𝔽ₚ) for large p, as a statement.** For every real $C \ge 1$ there
+are a real $\delta > 0$ and a natural number $P_0$ such that for every prime $p \ge P_0$ and every
+finite subset $A$ of $\mathrm{SL}_2(\mathbb{F}_p)$, where $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$,
+with $C^{-1} p^{5/2} \le |A| \le C p^{5/2}$, the product set $A \cdot A = \{ab : a, b \in A\}$
+satisfies $|A \cdot A| > p^{5/2 + \delta}$.
 
 Every nontrivial representation of $\mathrm{SL}_2(\mathbb{F}_p)$ has dimension at least
 $(p-1)/2$, and the product-mixing bound of Gowers and Babai–Nikolov–Pyber then gives

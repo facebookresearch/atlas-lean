@@ -58,11 +58,11 @@ def cyclicAutomorphismFixesNontrivial : Prop :=
       ((FreeGroup.map (finRotate q) w : FreeGroup (Fin q)) : FreeBurnsideGroup q p) = w
 
 /--
-**Mazurov's fixed-point question for free Burnside groups has a negative answer.** There exist
-primes $q$ and $p$ such that the free Burnside group $B(q, p)$ of rank $q$ and exponent $p$ is
-infinite and the automorphism of $B(q, p)$ induced by the cyclic permutation $x_i \mapsto x_{i+1}$
-(indices mod $q$) of its free generators $x_0, \dots, x_{q-1}$ fixes no nontrivial element of
-$B(q, p)$.
+**Negation of Kourovka Problem 17.70, as a statement to prove.**
+The statement that it is not the case that for all primes $q$ and $p$ such that the free Burnside
+group $B(q, p)$ of rank $q$ and exponent $p$ is infinite, the automorphism of $B(q, p)$ induced by
+the cyclic permutation $x_i \mapsto x_{i+1}$ (indices mod $q$) of its free generators
+$x_0, \dots, x_{q-1}$ fixes some nontrivial element of $B(q, p)$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
 Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.70 (V. D. Mazurov);

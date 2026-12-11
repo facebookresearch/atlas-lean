@@ -11,7 +11,8 @@ Portions of this file are adapted from:
 
 `ComparatorChallenges/B_SphericalCodes.lean` (OpenAI, `openai/ten-proofs` at
 `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
-Copyright (c) OpenAI. Licensed under the Apache License, Version 2.0
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
 Adapted portions: the interlacing predicate, objective formulas, and feasible objective sets.
 -/

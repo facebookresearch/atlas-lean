@@ -178,12 +178,17 @@ private theorem realRoots_witness : 23 ≤ Set.ncard {x : ℝ | witness.eval x =
   rwa [Set.ncard_range_of_injective splitRoot_injective, Nat.card_fin] at h
 
 /--
-**The parity-change bound on real zeros is false.** For a real polynomial
+**Negation of the parity-change bound on real zeros, as a statement.** For a real polynomial
 $f = a_0 + a_1 x + \dots + a_n x^n$ of degree $n$, set $a_{n+1} = 0$, $\tilde c_0(f) = a_0^2$ and
 $\tilde c_k(f) = (k+1)\,a_k^2 - k\,a_{k-1}a_{k+1}$ for $1 \le k \le n$, and let $v(f)$ be the
 number of parity changes between consecutive terms of the increasing list of indices $k \le n$
 with $\tilde c_k(f) > 0$. There is such an $f$ with $a_k > 0$ for all $0 \le k \le n$ whose number
 of distinct real zeros exceeds $v(f)$.
+
+As of 7 December 2026, the parity-change bound is refuted in that form only: the Lean statement
+`conjecture_refuted`, the distinct-zero form stated above, is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Katkova, Shapiro and Vishnyakova (Sec. 5) disprove Conjecture 9 via iterated primitives $Q_n$ of
 an explicit $Q_{15}$. Splitting the repeated root also refutes the distinct-zero reading used
@@ -191,7 +196,8 @@ here: $\prod_{j<23}(x+1+j/10^4)\,(38x^2-199x+363)$ has positive coefficients, 23
 zeros and $v = 21$.
 
 Source: Olga Katkova, Boris Shapiro and Anna Vishnyakova, In search of Newton-type
-inequalities, arXiv:2403.12200 (2024), https://arxiv.org/abs/2403.12200. Moved from
+inequalities, J. Math. Anal. Appl. 538 (2024), 128349, https://doi.org/10.1016/j.jmaa.2024.128349;
+arXiv:2403.12200 (2024), https://arxiv.org/abs/2403.12200. Moved from
 `OpenConjectures/Algebra/RealZerosParityChangeBound`.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by

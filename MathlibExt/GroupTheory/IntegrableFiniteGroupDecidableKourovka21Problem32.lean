@@ -710,13 +710,13 @@ private lemma pp_dec : PrimrecPred Dec := by
     (snd.comp (fst.comp (fst.comp ha))) hi)) (snd.comp (fst.comp (fst.comp ha)))
 
 /--
-**Integrability of finite groups is decidable.** Integrable group tables form a decidable set: some
-computable function decides, for every finite list $t = (t_0, \dots, t_{n-1})$ of finite lists of
-natural numbers, whether there is a group structure on $\{0, \dots, n-1\}$ in which, for all
-$i, j < n$, the product of $i$ and $j$ is the entry of $t_i$ at index $j$, counting from $0$ (an
-entry missing from a short row is read as $0$ and entries beyond index $n - 1$ are ignored), and
-which is isomorphic to the derived subgroup of some finite group. That is, the decidability part of
-Kourovka Problem 21.32 has a positive answer.
+**Decidability of the integrability of group tables (Kourovka 21.32), as a statement.** Integrable
+group tables form a decidable set: some computable function decides, for every finite list
+$t = (t_0, \dots, t_{n-1})$ of finite lists of natural numbers, whether there is a group structure
+on $\{0, \dots, n-1\}$ in which, for all $i, j < n$, the product of $i$ and $j$ is the entry of
+$t_i$ at index $j$, counting from $0$ (an entry missing from a short row is read as $0$ and entries
+beyond index $n - 1$ are ignored), and which is isomorphic to the derived subgroup of some finite
+group. That is, the decidability part of Kourovka Problem 21.32 has a positive answer.
 
 Kalithasan and Thomas bound the order of some integral of an integrable finite group $G$ (their
 Theorem 3.3 and its Corollary), which makes the problem decidable; the 21st issue of the Kourovka

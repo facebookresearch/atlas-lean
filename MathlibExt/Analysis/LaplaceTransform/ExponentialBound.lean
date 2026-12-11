@@ -114,6 +114,17 @@ private lemma integrableOn_mul_exp_neg_Ioi' {r : ℝ} (hr : 0 < r) :
           simp only [neg_mul, add_neg_cancel, Real.exp_zero]
           ring
 
+/-- For real $x, a, C, t, y$: if $y \le C e^{a t}$, then $e^{-x t} y \le C e^{-(x - a) t}$. -/
+private lemma exp_neg_mul_mul_le {x a C t y : ℝ} (h : y ≤ C * Real.exp (a * t)) :
+    Real.exp (-x * t) * y ≤ C * Real.exp (-(x - a) * t) :=
+  calc Real.exp (-x * t) * y
+      ≤ Real.exp (-x * t) * (C * Real.exp (a * t)) :=
+        mul_le_mul_of_nonneg_left h (Real.exp_nonneg _)
+    _ = C * Real.exp (-(x - a) * t) := by
+        rw [show -(x - a) * t = -x * t + a * t from by ring]
+        rw [Real.exp_add]
+        ring
+
 /-- **Convergence of the Laplace transform under an exponential bound.** Let $E$ be a complex
 normed space, $f : \mathbb{R} \to E$ almost everywhere strongly measurable on $(0, \infty)$, and
 $a, C \in \mathbb{R}$ with $C \ge 0$ such that $\|f(t)\| \le C e^{a t}$ for all $t \ge 0$. Then for
@@ -146,22 +157,9 @@ theorem laplaceConvergent_of_norm_le_exp
   apply ae_of_all
   intro t ht
   simp only [Set.mem_Ioi] at ht
-  rw [norm_smul, Complex.norm_exp]
-  have hre : (-s * (t : ℂ)).re = -s.re * t := by
-    simp [Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im]
-  rw [hre]
-  calc Real.exp (-s.re * t) * ‖f t‖
-      ≤ Real.exp (-s.re * t) * (C * Real.exp (a * t)) :=
-        mul_le_mul_of_nonneg_left (hbound t (le_of_lt ht))
-          (Real.exp_nonneg _)
-    _ = C * Real.exp (-(s.re - a) * t) := by
-        rw [show -(s.re - a) * t = -s.re * t + a * t from by ring]
-        rw [Real.exp_add]
-        ring
-    _ ≤ ‖C * Real.exp (-(s.re - a) * t)‖ := by
-        rw [Real.norm_of_nonneg
-          (mul_nonneg hC (Real.exp_nonneg _))]
+  rw [norm_smul, Complex.norm_exp, Complex.re_mul_ofReal, Complex.neg_re,
+    Real.norm_of_nonneg (mul_nonneg hC (Real.exp_nonneg _))]
+  exact exp_neg_mul_mul_le (hbound t (le_of_lt ht))
 
 /-- **Convergence of the Laplace transform under exponential growth.** Let $E$ be a complex
 normed space, $a \in \mathbb{R}$, and $f : \mathbb{R} \to E$ locally integrable on $[0, \infty)$
@@ -183,67 +181,32 @@ theorem laplaceConvergent_of_isBigO_exp
     {s : ℂ} (hs : a < s.re) :
     LaplaceConvergent f s := by
   unfold LaplaceConvergent
-  set r : ℝ := s.re - a with hr_def
-  have hr : 0 < r := sub_pos.mpr hs
   have hcont_exp : Continuous (fun t : ℝ => Complex.exp (-s * (t : ℂ))) :=
     Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)
-  have hF_loc : LocallyIntegrableOn
-      (fun t : ℝ => Complex.exp (-s * (t : ℂ)) • f t) (Set.Ici 0) :=
-    hloc.continuousOn_smul isClosed_Ici.isLocallyClosed hcont_exp.continuousOn
-  have hg_ioi : IntegrableOn (fun t : ℝ => Real.exp (-r * t))
+  have hnorm : IntegrableOn (fun t : ℝ => Real.exp (-s.re * t) * ‖f t‖)
       (Set.Ioi (0 : ℝ)) :=
-    exp_neg_integrableOn_Ioi 0 hr
-  have htail : IntegrableAtFilter (fun t : ℝ => Real.exp (-r * t))
-      Filter.atTop volume :=
-    (integrableOn_Ioi_iff_integrableAtFilter_atTop_nhdsWithin.mp hg_ioi).1
-  have hbig : (fun t : ℝ => Complex.exp (-s * (t : ℂ)) • f t)
-      =O[Filter.atTop] (fun t : ℝ => Real.exp (-r * t)) := by
-    rw [Asymptotics.isBigO_iff] at ho ⊢
-    obtain ⟨C, hC⟩ := ho
-    refine ⟨C, ?_⟩
-    filter_upwards [hC] with t ht
-    rw [norm_smul, Complex.norm_exp]
-    have hre : (-s * (t : ℂ)).re = -s.re * t := by
-      simp [Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im]
-    rw [hre]
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at ht
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    calc Real.exp (-s.re * t) * ‖f t‖
-        ≤ Real.exp (-s.re * t) * (C * Real.exp (a * t)) :=
-          mul_le_mul_of_nonneg_left ht (Real.exp_nonneg _)
-      _ = C * Real.exp (-r * t) := by
-          rw [hr_def, show -((s.re - a)) * t = -s.re * t + a * t from by ring]
-          rw [Real.exp_add]
-          ring
-  have hIci : IntegrableOn (fun t : ℝ => Complex.exp (-s * (t : ℂ)) • f t)
-      (Set.Ici (0 : ℝ)) :=
-    hF_loc.integrableOn_of_isBigO_atTop hbig htail
-  exact hIci.mono_set Set.Ioi_subset_Ici_self
+    (integrableOn_exp_neg_mul_of_isBigO_exp hloc.norm ho.norm_left hs).mono_set
+      Set.Ioi_subset_Ici_self
+  refine (integrable_norm_iff (hcont_exp.aestronglyMeasurable.smul
+    (hloc.mono_set Set.Ioi_subset_Ici_self).aestronglyMeasurable)).mp ?_
+  refine hnorm.congr_fun (fun t _ => ?_) measurableSet_Ioi
+  show Real.exp (-s.re * t) * ‖f t‖ = ‖Complex.exp (-s * (t : ℂ)) • f t‖
+  rw [norm_smul, Complex.norm_exp, Complex.re_mul_ofReal, Complex.neg_re]
 
-/-- **Holomorphy of the Laplace transform under an exponential bound.** Let $E$ be a complex
-Banach space, $f : \mathbb{R} \to E$ almost everywhere strongly measurable on $(0, \infty)$, and
-$a, C \in \mathbb{R}$ with $C \ge 0$ such that $\|f(t)\| \le C e^{a t}$ for all $t \ge 0$. Then the
-Laplace transform $s \mapsto \int_{(0, \infty)} e^{-st} f(t)\,dt$ is complex differentiable at
-every point of the half-plane $\{s \in \mathbb{C} : \operatorname{Re} s > a\}$. -/
-theorem differentiableOn_laplace_of_norm_le_exp
-    (f : ℝ → E) (a C : ℝ)
-    (hf : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
-    (hC : 0 ≤ C)
-    (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ C * Real.exp (a * t))
-    [CompleteSpace E] :
-    DifferentiableOn ℂ (laplace f) {s | a < s.re} := by
-  intro s₀ hs₀
-  simp only [Set.mem_ofPred_eq] at hs₀
+/-- Let $E$ be a complex Banach space, $f : \mathbb{R} \to E$ almost everywhere strongly
+measurable on $(0, \infty)$, $s_0 \in \mathbb{C}$ and $b \in \mathbb{R}$ with
+$b < \operatorname{Re} s_0$. If the Laplace transform of $f$ converges at $s_0$ and
+$t \mapsto |t| e^{-b t} \|f(t)\|$ is integrable on $(0, \infty)$, then the Laplace transform of
+$f$ is complex differentiable at $s_0$ (by dominated differentiation on the ball of radius
+$\operatorname{Re} s_0 - b$ around $s_0$). -/
+private lemma differentiableAt_laplace_of_integrableOn_dominating [CompleteSpace E]
+    {f : ℝ → E} (hf : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
+    {s₀ : ℂ} {b : ℝ} (hbs : b < s₀.re) (hconv : LaplaceConvergent f s₀)
+    (hB : IntegrableOn (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) (Set.Ioi 0)) :
+    DifferentiableAt ℂ (laplace f) s₀ := by
   set μ := volume.restrict (Set.Ioi (0 : ℝ)) with hμ_def
-  set δ := (s₀.re - a) / 2 with hδ_def
-  set b := (s₀.re + a) / 2 with hb_def
-  have hδ : 0 < δ := by
-    simp only [hδ_def]
-    linarith
-  have hba : 0 < b - a := by
-    simp only [hb_def]
-    linarith
+  set δ := s₀.re - b with hδ_def
+  have hδ : 0 < δ := sub_pos.mpr hbs
   have hball_re : ∀ z ∈ Metric.ball s₀ δ, b ≤ z.re := by
     intro z hz
     rw [Metric.mem_ball, Complex.dist_eq] at hz
@@ -252,8 +215,8 @@ theorem differentiableOn_laplace_of_norm_le_exp
       exact Complex.abs_re_le_norm _
     have hlt : |z.re - s₀.re| < δ := lt_of_le_of_lt habs_re hz
     have hmem := abs_lt.mp hlt
-    simp only [hb_def, hδ_def] at hmem ⊢
-    linarith [hmem.1, hmem.2]
+    simp only [hδ_def] at hmem
+    linarith [hmem.1]
   have hmeas_F : ∀ z : ℂ, AEStronglyMeasurable
       (fun t : ℝ => Complex.exp (-z * (t : ℂ)) • f t) μ := by
     intro z
@@ -265,13 +228,6 @@ theorem differentiableOn_laplace_of_norm_le_exp
         (continuous_const.mul Complex.continuous_ofReal)
     rw [hμ_def]
     exact hexp.smul hf
-  have hF_int : Integrable
-      (fun t : ℝ => Complex.exp (-s₀ * (t : ℂ)) • f t) μ := by
-    have hconv := laplaceConvergent_of_norm_le_exp f a C hf hC hbound
-      (show a < s₀.re from hs₀)
-    unfold LaplaceConvergent at hconv
-    rw [hμ_def]
-    exact hconv
   have hmeas_deriv : AEStronglyMeasurable
       (fun t : ℝ => (-(t : ℂ) * Complex.exp (-s₀ * (t : ℂ))) • f t)
       μ := by
@@ -289,57 +245,28 @@ theorem differentiableOn_laplace_of_norm_le_exp
     (F := fun (s : ℂ) (t : ℝ) => Complex.exp (-s * (t : ℂ)) • f t)
     (F' := fun (s : ℂ) (t : ℝ) =>
       (-(t : ℂ) * Complex.exp (-s * (t : ℂ))) • f t)
-    (bound := fun t : ℝ => C * |t| * Real.exp (-(b - a) * t))
+    (bound := fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
     (s := Metric.ball s₀ δ)
     (x₀ := s₀)
     (Metric.ball_mem_nhds s₀ hδ)
     (Filter.Eventually.of_forall (fun z => hmeas_F z))
-    hF_int
+    hconv
     hmeas_deriv
-    ?_ ?_ ?_
-  · exact key.2.differentiableAt.differentiableWithinAt
+    ?_ hB ?_
+  · exact key.2.differentiableAt
   · rw [ae_restrict_iff' measurableSet_Ioi]
     apply ae_of_all
     intro t ht z hz
     simp only [Set.mem_Ioi] at ht
     rw [norm_smul, norm_mul, norm_neg, Complex.norm_real,
-      Real.norm_eq_abs, Complex.norm_exp]
-    have hre : (-z * (t : ℂ)).re = -z.re * t := by
-      simp [Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im]
-    rw [hre]
-    have hht : ‖f t‖ ≤ C * Real.exp (a * t) := hbound t (le_of_lt ht)
+      Real.norm_eq_abs, Complex.norm_exp, Complex.re_mul_ofReal, Complex.neg_re]
     have hb : b ≤ z.re := hball_re z hz
-    calc |t| * Real.exp (-z.re * t) * ‖f t‖
-        ≤ |t| * Real.exp (-b * t) * ‖f t‖ := by
-          apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-          exact mul_le_mul_of_nonneg_left
-            (Real.exp_le_exp_of_le
-              (mul_le_mul_of_nonneg_right (neg_le_neg hb)
-                (le_of_lt ht)))
-            (abs_nonneg t)
-      _ ≤ |t| * Real.exp (-b * t) * (C * Real.exp (a * t)) := by
-          apply mul_le_mul_of_nonneg_left hht
-          exact mul_nonneg (abs_nonneg t) (Real.exp_nonneg _)
-      _ = C * |t| * Real.exp (-(b - a) * t) := by
-          rw [show -(b - a) * t = -b * t + a * t from by ring]
-          rw [Real.exp_add]
-          ring
-  · rw [hμ_def]
-    change IntegrableOn
-      (fun t : ℝ => C * |t| * Real.exp (-(b - a) * t))
-      (Set.Ioi (0 : ℝ))
-    have h1 : IntegrableOn
-        (fun t : ℝ => C * (t * Real.exp (-(b - a) * t)))
-        (Set.Ioi (0 : ℝ)) :=
-      (integrableOn_mul_exp_neg_Ioi' hba).const_mul C
-    apply h1.congr_fun _ measurableSet_Ioi
-    intro t ht
-    simp only [Set.mem_Ioi] at ht
-    change C * (t * Real.exp (-(b - a) * t)) =
-      C * |t| * Real.exp (-(b - a) * t)
-    rw [abs_of_pos ht]
-    ring
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left
+        (Real.exp_le_exp_of_le
+          (mul_le_mul_of_nonneg_right (neg_le_neg hb) (le_of_lt ht)))
+        (abs_nonneg t))
+      (norm_nonneg _)
   · apply ae_of_all
     intro t z _
     have h1 : HasDerivAt (fun s : ℂ => -s * (t : ℂ)) (-(t : ℂ)) z := by
@@ -351,6 +278,49 @@ theorem differentiableOn_laplace_of_norm_le_exp
         -(t : ℂ) * Complex.exp (-z * (t : ℂ)) := mul_comm _ _
     rw [heq] at h2
     exact h2
+
+/-- **Holomorphy of the Laplace transform under an exponential bound.** Let $E$ be a complex
+Banach space, $f : \mathbb{R} \to E$ almost everywhere strongly measurable on $(0, \infty)$, and
+$a, C \in \mathbb{R}$ with $C \ge 0$ such that $\|f(t)\| \le C e^{a t}$ for all $t \ge 0$. Then the
+Laplace transform $s \mapsto \int_{(0, \infty)} e^{-st} f(t)\,dt$ is complex differentiable at
+every point of the half-plane $\{s \in \mathbb{C} : \operatorname{Re} s > a\}$. -/
+theorem differentiableOn_laplace_of_norm_le_exp
+    (f : ℝ → E) (a C : ℝ)
+    (hf : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
+    (hC : 0 ≤ C)
+    (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ C * Real.exp (a * t))
+    [CompleteSpace E] :
+    DifferentiableOn ℂ (laplace f) {s | a < s.re} := by
+  intro s₀ hs₀
+  simp only [Set.mem_ofPred_eq] at hs₀
+  set b := (s₀.re + a) / 2 with hb_def
+  have hbs : b < s₀.re := by
+    simp only [hb_def]
+    linarith
+  have hba : 0 < b - a := by
+    simp only [hb_def]
+    linarith
+  have h1 : IntegrableOn
+      (fun t : ℝ => C * (t * Real.exp (-(b - a) * t)))
+      (Set.Ioi (0 : ℝ)) :=
+    (integrableOn_mul_exp_neg_Ioi' hba).const_mul C
+  have hcont : Continuous (fun t : ℝ => |t| * Real.exp (-b * t)) := by fun_prop
+  have hB : IntegrableOn (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
+      (Set.Ioi (0 : ℝ)) := by
+    refine Integrable.mono' h1 (hcont.aestronglyMeasurable.mul hf.norm) ?_
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    apply ae_of_all
+    intro t ht
+    simp only [Set.mem_Ioi] at ht
+    rw [Real.norm_of_nonneg (by positivity), abs_of_pos ht]
+    calc t * Real.exp (-b * t) * ‖f t‖
+        = t * (Real.exp (-b * t) * ‖f t‖) := mul_assoc _ _ _
+      _ ≤ t * (C * Real.exp (-(b - a) * t)) :=
+          mul_le_mul_of_nonneg_left
+            (exp_neg_mul_mul_le (hbound t (le_of_lt ht))) (le_of_lt ht)
+      _ = C * (t * Real.exp (-(b - a) * t)) := by ring
+  exact (differentiableAt_laplace_of_integrableOn_dominating hf hbs
+    (laplaceConvergent_of_norm_le_exp f a C hf hC hbound hs₀) hB).differentiableWithinAt
 
 /-- **Holomorphy of the Laplace transform under exponential growth.** Let $E$ be a complex
 Banach space, $a \in \mathbb{R}$, and $f : \mathbb{R} \to E$ locally integrable on $[0, \infty)$
@@ -374,139 +344,31 @@ theorem differentiableOn_laplace_of_isBigO_exp
     DifferentiableOn ℂ (laplace f) {s | a < s.re} := by
   intro s₀ hs₀
   simp only [Set.mem_ofPred_eq] at hs₀
-  set μ := volume.restrict (Set.Ioi (0 : ℝ)) with hμ_def
-  set δ := (s₀.re - a) / 2 with hδ_def
   set b := (s₀.re + a) / 2 with hb_def
-  have hδ : 0 < δ := by
-    simp only [hδ_def]
-    linarith
-  have hab : a < b := by
+  have hbs : b < s₀.re := by
     simp only [hb_def]
     linarith
-  have hba : 0 < b - a := sub_pos.mpr hab
-  have hball_re : ∀ z ∈ Metric.ball s₀ δ, b ≤ z.re := by
-    intro z hz
-    rw [Metric.mem_ball, Complex.dist_eq] at hz
-    have habs_re : |z.re - s₀.re| ≤ ‖z - s₀‖ := by
-      rw [← Complex.sub_re]
-      exact Complex.abs_re_le_norm _
-    have hlt : |z.re - s₀.re| < δ := lt_of_le_of_lt habs_re hz
-    have hmem := abs_lt.mp hlt
-    simp only [hb_def, hδ_def] at hmem ⊢
-    linarith [hmem.1, hmem.2]
-  have hfIoi : LocallyIntegrableOn f (Set.Ioi (0 : ℝ)) :=
-    hf.mono_set Set.Ioi_subset_Ici_self
-  have hmeas_F : ∀ z : ℂ, AEStronglyMeasurable
-      (fun t : ℝ => Complex.exp (-z * (t : ℂ)) • f t) μ := by
-    intro z
-    have hexp : AEStronglyMeasurable
-        (fun t : ℝ => Complex.exp (-z * (t : ℂ)))
-        (volume.restrict (Set.Ioi (0 : ℝ))) := by
-      apply Continuous.aestronglyMeasurable
-      exact Complex.continuous_exp.comp
-        (continuous_const.mul Complex.continuous_ofReal)
-    rw [hμ_def]
-    exact hexp.smul hfIoi.aestronglyMeasurable
-  have hF_int : Integrable
-      (fun t : ℝ => Complex.exp (-s₀ * (t : ℂ)) • f t) μ := by
-    have hconv := laplaceConvergent_of_isBigO_exp f a hf hO
-      (show a < s₀.re from hs₀)
-    unfold LaplaceConvergent at hconv
-    rw [hμ_def]
-    exact hconv
-  have hmeas_deriv : AEStronglyMeasurable
-      (fun t : ℝ => (-(t : ℂ) * Complex.exp (-s₀ * (t : ℂ))) • f t)
-      μ := by
-    have hcont : Continuous
-        (fun t : ℝ => (-(t : ℂ) * Complex.exp (-s₀ * (t : ℂ))) :
-          ℝ → ℂ) := by
-      apply Continuous.mul
-      · exact Complex.continuous_ofReal.neg
-      · exact Complex.continuous_exp.comp
-          (continuous_const.mul Complex.continuous_ofReal)
-    rw [hμ_def]
-    exact hcont.aestronglyMeasurable.smul hfIoi.aestronglyMeasurable
-  have hB_loc : LocallyIntegrableOn
-      (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) (Set.Ici 0) := by
-    have hcont : ContinuousOn (fun t : ℝ => |t| * Real.exp (-b * t))
-        (Set.Ici (0 : ℝ)) :=
-      (continuous_abs.mul (Real.continuous_exp.comp
-        (continuous_const.mul continuous_id'))).continuousOn
-    exact hf.norm.continuousOn_mul hcont isClosed_Ici.isLocallyClosed
-  have hcomp_int : IntegrableAtFilter
-      (fun t : ℝ => t * Real.exp (-(b - a) * t)) Filter.atTop volume :=
-    (integrableOn_Ioi_iff_integrableAtFilter_atTop_nhdsWithin.mp
-      (integrableOn_mul_exp_neg_Ioi' hba)).1
-  have hbig : (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
-      =O[Filter.atTop]
-      (fun t : ℝ => t * Real.exp (-(b - a) * t)) := by
-    rw [Asymptotics.isBigO_iff] at hO ⊢
-    obtain ⟨C, hC⟩ := hO
-    refine ⟨C, ?_⟩
-    filter_upwards [hC, Filter.eventually_ge_atTop (0 : ℝ)] with t ht ht0
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at ht
-    show ‖|t| * Real.exp (-b * t) * ‖f t‖‖ ≤
-      C * ‖t * Real.exp (-(b - a) * t)‖
-    have hnn : 0 ≤ |t| * Real.exp (-b * t) * ‖f t‖ :=
-      mul_nonneg (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _))
-        (norm_nonneg _)
-    have hnn2 : 0 ≤ t * Real.exp (-(b - a) * t) :=
-      mul_nonneg ht0 (Real.exp_nonneg _)
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn,
-      Real.norm_eq_abs, abs_of_nonneg hnn2, abs_of_nonneg ht0]
-    calc t * Real.exp (-b * t) * ‖f t‖
-        ≤ t * Real.exp (-b * t) * (C * Real.exp (a * t)) :=
-          mul_le_mul_of_nonneg_left ht
-            (mul_nonneg ht0 (Real.exp_nonneg _))
-      _ = C * (t * Real.exp (-(b - a) * t)) := by
-          rw [show -(b - a) * t = -b * t + a * t from by ring]
-          rw [Real.exp_add]
-          ring
-  have hbound_int : Integrable
-      (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) μ := by
-    rw [hμ_def]
-    exact (hB_loc.integrableOn_of_isBigO_atTop hbig hcomp_int).mono_set
-      Set.Ioi_subset_Ici_self
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (μ := μ)
-    (F := fun (s : ℂ) (t : ℝ) => Complex.exp (-s * (t : ℂ)) • f t)
-    (F' := fun (s : ℂ) (t : ℝ) =>
-      (-(t : ℂ) * Complex.exp (-s * (t : ℂ))) • f t)
-    (bound := fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖)
-    (s := Metric.ball s₀ δ)
-    (x₀ := s₀)
-    (Metric.ball_mem_nhds s₀ hδ)
-    (Filter.Eventually.of_forall (fun z => hmeas_F z))
-    hF_int
-    hmeas_deriv
-    ?_ ?_ ?_
-  · exact key.2.differentiableAt.differentiableWithinAt
-  · rw [ae_restrict_iff' measurableSet_Ioi]
-    apply ae_of_all
-    intro t ht z hz
-    simp only [Set.mem_Ioi] at ht
-    rw [norm_smul, norm_mul, norm_neg, Complex.norm_real,
-      Real.norm_eq_abs, Complex.norm_exp]
-    have hre : (-z * (t : ℂ)).re = -z.re * t := by
-      simp [Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im]
-    rw [hre]
-    have hb : b ≤ z.re := hball_re z hz
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left
-        (Real.exp_le_exp_of_le
-          (mul_le_mul_of_nonneg_right (neg_le_neg hb) (le_of_lt ht)))
-        (abs_nonneg t))
-      (norm_nonneg _)
-  · exact hbound_int
-  · apply ae_of_all
-    intro t z _
-    have h1 : HasDerivAt (fun s : ℂ => -s * (t : ℂ)) (-(t : ℂ)) z := by
-      have hder := (hasDerivAt_neg (𝕜 := ℂ) z).mul_const (t : ℂ)
-      simp only [neg_one_mul] at hder
-      exact hder
-    have h2 := h1.cexp.smul_const (f t)
-    have heq : Complex.exp (-z * (t : ℂ)) * (-(t : ℂ)) =
-        -(t : ℂ) * Complex.exp (-z * (t : ℂ)) := mul_comm _ _
-    rw [heq] at h2
-    exact h2
+  have hδ : 0 < (b - a) / 2 := by
+    simp only [hb_def]
+    linarith
+  have habs : (fun t : ℝ => |t|) =O[Filter.atTop]
+      (fun t : ℝ => Real.exp ((b - a) / 2 * t)) := by
+    refine Asymptotics.IsBigO.of_bound ((b - a) / 2)⁻¹ ?_
+    filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht0
+    rw [Real.norm_of_nonneg (abs_nonneg t), abs_of_nonneg ht0,
+      Real.norm_of_nonneg (Real.exp_nonneg _)]
+    exact Real.le_inv_mul_exp t hδ
+  have hgrowth : (fun t : ℝ => |t| * ‖f t‖) =O[Filter.atTop]
+      (fun t : ℝ => Real.exp ((a + (b - a) / 2) * t)) := by
+    refine (habs.mul hO.norm_left).congr_right (fun t => ?_)
+    rw [← Real.exp_add, show (b - a) / 2 * t + a * t = (a + (b - a) / 2) * t by ring]
+  have hbound_int : IntegrableOn
+      (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) (Set.Ioi (0 : ℝ)) := by
+    have hloc : LocallyIntegrableOn (fun t : ℝ => |t| * ‖f t‖) (Set.Ici 0) :=
+      hf.norm.continuousOn_mul continuous_abs.continuousOn isClosed_Ici.isLocallyClosed
+    refine ((integrableOn_exp_neg_mul_of_isBigO_exp hloc hgrowth
+      (show a + (b - a) / 2 < b by linarith)).mono_set Set.Ioi_subset_Ici_self).congr_fun
+      (fun t _ => by ring) measurableSet_Ioi
+  exact (differentiableAt_laplace_of_integrableOn_dominating
+    (hf.mono_set Set.Ioi_subset_Ici_self).aestronglyMeasurable hbs
+    (laplaceConvergent_of_isBigO_exp f a hf hO hs₀) hbound_int).differentiableWithinAt

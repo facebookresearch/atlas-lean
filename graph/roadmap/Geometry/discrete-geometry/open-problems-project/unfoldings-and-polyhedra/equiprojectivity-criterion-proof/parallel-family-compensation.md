@@ -1,0 +1,21 @@
+# Balancing oriented incidences within parallel families
+
+For a full-dimensional convex polytope in $\mathbb R^3$, group edge–face incidences by the parallel class of their facet planes and the unoriented parallel class of their edges. In each family, orient each edge by the clockwise traversal of its own facet from outside. A partition of all the incidences into compensating pairs exists exactly when, in every family, the two opposite orientations occur equally often.
+
+## Depends on
+
+- [Compensating edge–face pairs of a convex polyhedron](../compensating-edge-face-pairs.md), including the oriented unit tangent attached to each incidence.
+- A family fixes an unoriented line direction for the edge and a plane direction for the facet. Distinct facets with opposite outward normals are allowed in the same family.
+
+## Proof depends on
+
+- Compensation is possible only within a family. Within that family it holds for every pair of incidences with opposite directed tangents, and for no pair with the same directed tangent.
+- A complete bipartite graph on two finite sets has a perfect matching exactly when its two sides have equal size.
+
+## Expansion
+
+A good expansion lists the parallel-family configurations in Hasan and Lubiw, §3, Figure 4, identifying which admit disjoint compensating pairs and recording both orientation counts in each case.
+
+## Sources
+
+- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; the authors' CCCG 2003 version, §2 (parallelism and compensation) and §3, Figure 4 and the proof sketch of Theorem 2.1 (compensation graphs in each family).

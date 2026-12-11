@@ -992,6 +992,25 @@ private theorem insList_spec [LinearOrder α] {t height : Nat} {x : α} :
                   exact List.mem_append_right _ List.mem_cons_self
                 exact (orderedInsert_eq_of_mem hpair hmem).symm
 
+/-- **Positional split of a list of even length.** If $t \ge 1$ and a list $L$ has length $2t$,
+then dropping its first $t - 1$ elements leaves the element $m$ at zero-based index $t - 1$ of $L$,
+followed by a list $R$ of length $t$. The prefix of length $t - 1$, then $m$, then $R$ reconstruct
+$L$. -/
+private theorem exists_split_of_length_eq_two_mul {t : Nat} (ht : 1 ≤ t) {L : List α}
+    (hL : L.length = 2 * t) :
+    ∃ median rest, L.drop (t - 1) = median :: rest ∧ L.take (t - 1) ++ median :: rest = L ∧
+      (L.take (t - 1)).length = t - 1 ∧ rest.length = t := by
+  have hdroplen : (L.drop (t - 1)).length = t + 1 := by
+    rw [List.length_drop]
+    omega
+  obtain ⟨median, rest, hdrop⟩ := List.exists_cons_of_length_eq_add_one hdroplen
+  refine ⟨median, rest, hdrop, ?_, ?_, ?_⟩
+  · rw [← hdrop, List.take_append_drop]
+  · rw [List.length_take]
+    omega
+  · rw [hdrop, List.length_cons] at hdroplen
+    omega
+
 private theorem ins_spec [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α} :
     ∀ {height mink : Nat} {tree : BTree α}, Valid t mink height tree → Ordered tree →
       InsSpec t mink height x tree := by
@@ -1023,44 +1042,26 @@ private theorem ins_spec [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α} :
               · have hlen2t : (orderedInsert x keys).length = 2 * t := by
                   have hle1 := orderedInsert_length_le (x := x) (keys := keys)
                   omega
-                cases hdrop : (orderedInsert x keys).drop (t - 1) with
-                | nil =>
-                    exfalso
-                    have h := congrArg List.length hdrop
-                    rw [List.length_drop] at h
-                    simp only [List.length_nil] at h
-                    omega
-                | cons median rest =>
-                    have e : ins t x (leaf keys : BTree α) =
-                        Sum.inr (leaf ((orderedInsert x keys).take (t - 1)), median,
-                          leaf rest) := by
-                      simp [ins, insLeaf, hle, hdrop]; rfl
-                    have htake : ((orderedInsert x keys).take (t - 1)).length = t - 1 := by
-                      rw [List.length_take]
-                      omega
-                    have hrest : rest.length = t := by
-                      have h := congrArg List.length hdrop
-                      rw [List.length_drop] at h
-                      simp only [List.length_cons] at h
-                      omega
-                    refine ⟨?_, ?_, ?_⟩
-                    · intro tree' heq
-                      rw [e] at heq
-                      cases heq
-                    · intro left med right heq
-                      rw [e] at heq
-                      have h := Sum.inr.inj heq
-                      simp only [Prod.mk.injEq] at h
-                      obtain ⟨rfl, rfl, rfl⟩ := h
-                      exact ⟨Valid.leaf (by omega) (by omega),
-                        Valid.leaf (by omega) (by omega)⟩
-                    · rw [e]
-                      have hdecomp : (orderedInsert x keys).take (t - 1) ++ median :: rest =
-                          orderedInsert x keys := by
-                        conv_rhs => rw [← List.take_append_drop (t - 1) (orderedInsert x keys)]
-                        rw [hdrop]
-                      simp only [grownFlatten, flatten_leaf]
-                      exact hdecomp
+                obtain ⟨median, rest, hdrop, hdecomp, htake, hrest⟩ :=
+                  exists_split_of_length_eq_two_mul (by omega) hlen2t
+                have e : ins t x (leaf keys : BTree α) =
+                    Sum.inr (leaf ((orderedInsert x keys).take (t - 1)), median,
+                      leaf rest) := by
+                  simp [ins, insLeaf, hle, hdrop]; rfl
+                refine ⟨?_, ?_, ?_⟩
+                · intro tree' heq
+                  rw [e] at heq
+                  cases heq
+                · intro left med right heq
+                  rw [e] at heq
+                  have h := Sum.inr.inj heq
+                  simp only [Prod.mk.injEq] at h
+                  obtain ⟨rfl, rfl, rfl⟩ := h
+                  exact ⟨Valid.leaf (by omega) (by omega),
+                    Valid.leaf (by omega) (by omega)⟩
+                · rw [e]
+                  simp only [grownFlatten, flatten_leaf]
+                  exact hdecomp
   | succ height ih =>
       intro mink tree hvalid hordered
       cases tree with
@@ -1108,65 +1109,47 @@ private theorem ins_spec [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α} :
                       exact ihflat
                   · have hlen2t : keys'.length = 2 * t := by omega
                     have hclen : children'.length = 2 * t + 1 := by omega
-                    cases hdrop : keys'.drop (t - 1) with
-                    | nil =>
-                        exfalso
-                        have h := congrArg List.length hdrop
-                        rw [List.length_drop] at h
-                        simp only [List.length_nil] at h
-                        omega
-                    | cons median rightKeys =>
-                        have e : ins t x (node keys children : BTree α) =
-                            Sum.inr (node (keys'.take (t - 1)) (children'.take t), median,
-                              node rightKeys (children'.drop t)) := by
-                          rw [hins_eq]
-                          simp [mkNode, splitNode, hsplit, hdrop]; rfl
-                        have htakeK : (keys'.take (t - 1)).length = t - 1 := by
-                          rw [List.length_take]
-                          omega
-                        have htakeC : (children'.take t).length = t := by
-                          rw [List.length_take]
-                          omega
-                        have hrightK : rightKeys.length = t := by
-                          have h := congrArg List.length hdrop
-                          rw [List.length_drop] at h
-                          simp only [List.length_cons] at h
-                          omega
-                        have hdropC : (children'.drop t).length = t + 1 := by
-                          rw [List.length_drop]
-                          omega
-                        have hleft : Valid t (t - 1) (height + 1)
-                            (node (keys'.take (t - 1)) (children'.take t) : BTree α) :=
-                          Valid.node (by omega) (by omega) (by omega)
-                            (fun c hc => ihvalid c (List.take_subset t children' hc))
-                        have hright : Valid t (t - 1) (height + 1)
-                            (node rightKeys (children'.drop t) : BTree α) :=
-                          Valid.node (by omega) (by omega) (by omega)
-                            (fun c hc => ihvalid c (List.drop_subset t children' hc))
-                        have hks : keys' =
-                            keys'.take (t - 1) ++ median :: rightKeys := by
-                          conv_lhs => rw [← List.take_append_drop (t - 1) keys']
-                          rw [hdrop]
-                        have happ := flatten_node_append_cons (median := median)
-                          (keys₁ := keys'.take (t - 1))
-                          (children₁ := children'.take t)
-                          (keys₂ := rightKeys) (children₂ := children'.drop t)
-                          (by omega)
-                        rw [← hks, List.take_append_drop t children'] at happ
-                        refine ⟨?_, ?_, ?_⟩
-                        · intro tree' heq
-                          rw [e] at heq
-                          cases heq
-                        · intro left med right heq
-                          rw [e] at heq
-                          have h := Sum.inr.inj heq
-                          simp only [Prod.mk.injEq] at h
-                          obtain ⟨rfl, rfl, rfl⟩ := h
-                          exact ⟨hleft, hright⟩
-                        · rw [e]
-                          simp only [grownFlatten]
-                          rw [← happ]
-                          exact ihflat
+                    obtain ⟨median, rightKeys, hdrop, hks, htakeK, hrightK⟩ :=
+                      exists_split_of_length_eq_two_mul (by omega) hlen2t
+                    have e : ins t x (node keys children : BTree α) =
+                        Sum.inr (node (keys'.take (t - 1)) (children'.take t), median,
+                          node rightKeys (children'.drop t)) := by
+                      rw [hins_eq]
+                      simp [mkNode, splitNode, hsplit, hdrop]; rfl
+                    have htakeC : (children'.take t).length = t := by
+                      rw [List.length_take]
+                      omega
+                    have hdropC : (children'.drop t).length = t + 1 := by
+                      rw [List.length_drop]
+                      omega
+                    have hleft : Valid t (t - 1) (height + 1)
+                        (node (keys'.take (t - 1)) (children'.take t) : BTree α) :=
+                      Valid.node (by omega) (by omega) (by omega)
+                        (fun c hc => ihvalid c (List.take_subset t children' hc))
+                    have hright : Valid t (t - 1) (height + 1)
+                        (node rightKeys (children'.drop t) : BTree α) :=
+                      Valid.node (by omega) (by omega) (by omega)
+                        (fun c hc => ihvalid c (List.drop_subset t children' hc))
+                    have happ := flatten_node_append_cons (median := median)
+                      (keys₁ := keys'.take (t - 1))
+                      (children₁ := children'.take t)
+                      (keys₂ := rightKeys) (children₂ := children'.drop t)
+                      (by omega)
+                    rw [hks, List.take_append_drop t children'] at happ
+                    refine ⟨?_, ?_, ?_⟩
+                    · intro tree' heq
+                      rw [e] at heq
+                      cases heq
+                    · intro left med right heq
+                      rw [e] at heq
+                      have h := Sum.inr.inj heq
+                      simp only [Prod.mk.injEq] at h
+                      obtain ⟨rfl, rfl, rfl⟩ := h
+                      exact ⟨hleft, hright⟩
+                    · rw [e]
+                      simp only [grownFlatten]
+                      rw [← happ]
+                      exact ihflat
 
 /-- **B-tree insertion.** For minimum degree $t$, the tree obtained by inserting a key $x$ into a
 tree $T$ is computed from the split-returning insertion of $x$ into $T$: if that returns a single
@@ -1251,6 +1234,22 @@ public theorem mem_insert [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x y : α}
   show y ∈ flatten (insert t x tree) ↔ y = x ∨ y ∈ flatten tree
   rw [flatten_insert ht h, mem_orderedInsert]
 
+/-- **A root with one key and two children.** If $t \ge 1$ and $\ell$ and $r$ both satisfy the
+structural invariant for minimum degree $t$, minimum top-node key count $t - 1$ and height $h$,
+then for every key $m$ the node with the single key $m$ and the children $\ell$ and $r$
+satisfies the root invariant for minimum degree $t$ at height $h + 1$. -/
+private theorem ValidRoot.node_pair {t h : Nat} {median : α} {left right : BTree α}
+    (ht : 1 ≤ t) (hl : Valid t (t - 1) h left) (hr : Valid t (t - 1) h right) :
+    ValidRoot t (h + 1) (BTree.node [median] [left, right]) := by
+  refine ValidRoot.node (Nat.le_refl 1) ?_ rfl ?_
+  · simp only [List.length_cons, List.length_nil]
+    omega
+  · intro c hc
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl
+    · exact hl
+    · exact hr
+
 /-- **Insertion preserves the B-tree invariant.** Let $t \ge 2$ and let the keys come from a
 linearly ordered type. If $T$ is a B-tree of minimum degree $t$, then for every key $x$ the tree
 obtained by inserting $x$ into $T$ is again a B-tree of minimum degree $t$: it is ordered and
@@ -1283,14 +1282,7 @@ public theorem IsBTree.insert [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α}
             simp [BTree.insert, hins]
           rw [e]
           have hboth := hinr left median right hins
-          refine ⟨1, ValidRoot.node (Nat.le_refl 1) ?_ rfl ?_⟩
-          · simp only [List.length_cons, List.length_nil]
-            omega
-          · intro c hc
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-            rcases hc with rfl | rfl
-            · exact hboth.1
-            · exact hboth.2
+          exact ⟨1, ValidRoot.node_pair (by omega) hboth.1 hboth.2⟩
   | @node height keys children hlo hhi hlen hchildren =>
       obtain ⟨hinl, hinr, -⟩ :=
         ins_spec ht (Valid.node hlo hhi hlen hchildren) hordered
@@ -1310,14 +1302,7 @@ public theorem IsBTree.insert [LinearOrder α] {t : Nat} (ht : 2 ≤ t) {x : α}
             simp [BTree.insert, hins]
           rw [e]
           have hboth := hinr left median right hins
-          refine ⟨height + 2, ValidRoot.node (height := height + 1) (Nat.le_refl 1) ?_ rfl ?_⟩
-          · simp only [List.length_cons, List.length_nil]
-            omega
-          · intro c hc
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-            rcases hc with rfl | rfl
-            · exact hboth.1
-            · exact hboth.2
+          exact ⟨height + 2, ValidRoot.node_pair (by omega) hboth.1 hboth.2⟩
 
 /-- **Correctness of B-tree search.** Let $\alpha$ be linearly ordered and let $T$ be a B-tree
 of minimum degree $t$ with keys in $\alpha$. For every key $x \in \alpha$, the search procedure

@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.LogarithmicCompletion
 public import MathlibExt.NumberTheory.ReciprocalSineSum
 public import MathlibExt.NumberTheory.WeightedSineSum
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt
+public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt
 
 /-!
 # Explicit estimates for incomplete exponential sums (statements)
@@ -38,6 +39,8 @@ proved in `MathlibExt.NumberTheory.ReciprocalSineSum`, together with the bound
 Lemmas 3.4 and 3.5 are proved in `MathlibExt.NumberTheory.WeightedSineSum`.
 `norm_incomplete_monic_cubic_sum_lt` is proved in
 `MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt`.
+`norm_incomplete_quadratic_sum_lt` is proved in
+`MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt`.
 -/
 
 namespace MetaMathlibExt
@@ -68,18 +71,6 @@ public theorem_wanted exists_trigPoly_minorant_majorant (a b : ℝ) (hab : a ≤
         let Sp := ∑ k ∈ Icc (-(K : ℤ)) K, αp k * exp (2 * Real.pi * I * k * x)
         let ind : ℝ := Set.indicator {y : ℝ | ∃ n : ℤ, a ≤ y - n ∧ y - n ≤ b} 1 x
         Sm.im = 0 ∧ Sp.im = 0 ∧ Sm.re ≤ ind ∧ ind ≤ Sp.re
-
-/-- **Incomplete quadratic exponential sums of medium length.** Let $p$ be a prime, write
-$e_p(t) = e^{2\pi i t/p}$, let $a, b, c$ be integers with $p \nmid a$, and let $B$ be an integer
-with $\sqrt{p} < B < p/2$. Then $\left|\sum_{x=1}^{B} e_p(a x^2 + b x + c)\right| <
-\sqrt{\frac{2}{\pi} \, p \log \frac{16.6 B^2}{p}}$.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Theorem 1.2 (`integers-2025-A48-thm-1-2`). -/
-public theorem_wanted norm_incomplete_quadratic_sum_lt (p : ℕ) (hp : p.Prime) (a b c : ℤ)
-    (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB₁ : Real.sqrt p < B) (hB₂ : (B : ℝ) < p / 2) :
-    ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ <
-      Real.sqrt ((2 / Real.pi) * p * Real.log (16.6 * B ^ 2 / p))
 
 /-- **Explicit completion bound for incomplete exponential sums.** Let $p$ be a prime, write
 $e_p(t) = e^{2\pi i t/p}$, let $f$ be a polynomial with integer coefficients whose reduction

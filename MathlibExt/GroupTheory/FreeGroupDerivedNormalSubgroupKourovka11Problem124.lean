@@ -745,9 +745,9 @@ private theorem eq_of_common_normal_derived {D H K : Subgroup G} [D.Normal]
 end Uniqueness
 
 /--
-**A non-cyclic subgroup of a free group with normal derived subgroup is normal.** Let $F$ be a
-free group on an arbitrary set of generators, and suppose that $F$ is not cyclic. Then every
-subgroup $R$ of $F$ that is not cyclic and whose derived subgroup $[R, R]$ is normal in $F$ is
+**Kourovka Problem 11.124 on free-group subgroups with normal derived subgroup, as a statement.**
+Let $F$ be a free group on an arbitrary set of generators, and suppose that $F$ is not cyclic. Then
+every subgroup $R$ of $F$ that is not cyclic and whose derived subgroup $[R, R]$ is normal in $F$ is
 itself normal in $F$.
 
 Resolved true: Tursunbaev proves that subgroups $H$, $K$ of a free group of arbitrary rank whose

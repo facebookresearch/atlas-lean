@@ -245,75 +245,55 @@ theorem Step.preservation [HasFresh Var] {Γ : Context Var (Ty Base)} {t t' : Te
     obtain ⟨Γ₁, Δ, hsp, h₁⟩ := Typing.caseZero_iff.1 ht
     exact Typing.caseZero hsp (ih h₁)
 
+/-- **Canonical forms.** A value `t` with `Γ ⊢ t ∶ A` has the shape that its type forces: a locally
+closed abstraction at a type `A₁ ⊸ B₁`; a tensor pair of values at `A₁ ⊗ B₁`; the unit at `one`; an
+additive pair at `A₁ & B₁`; a left or right injection of a value at `A₁ ⊕ B₁`; or the additive unit
+at `top`. -/
+private theorem Value.canonical {Γ : Context Var (Ty Base)} {t : Term Var} {A : Ty Base}
+    (hv : Value t) (ht : Γ ⊢ t ∶ A) :
+    (∃ t₀ A₁ B₁, t = .abs t₀ ∧ (Term.abs t₀).LC ∧ A = lolli A₁ B₁) ∨
+    (∃ v w A₁ B₁, t = .pair v w ∧ Value v ∧ Value w ∧ A = tensor A₁ B₁) ∨
+    (t = .unit ∧ A = one) ∨
+    (∃ t₁ t₂ A₁ B₁, t = .lpair t₁ t₂ ∧ A = .with A₁ B₁) ∨
+    (∃ v A₁ B₁, t = .inl v ∧ Value v ∧ A = oplus A₁ B₁) ∨
+    (∃ v A₁ B₁, t = .inr v ∧ Value v ∧ A = oplus A₁ B₁) ∨
+    (t = .lunit ∧ A = top) := by
+  cases hv with
+  | abs hlc => obtain ⟨_, _, rfl, -⟩ := Typing.abs_iff.1 ht; simpa using hlc
+  | pair hv hw => obtain ⟨_, _, _, _, rfl, -⟩ := Typing.pair_iff.1 ht; simpa using ⟨hv, hw⟩
+  | unit => obtain ⟨-, rfl⟩ := Typing.unit_iff.1 ht; simp
+  | lpair _ => obtain ⟨_, _, rfl, -⟩ := Typing.lpair_iff.1 ht; simp
+  | inl hv => obtain ⟨_, _, rfl, -⟩ := Typing.inl_iff.1 ht; simpa using hv
+  | inr hv => obtain ⟨_, _, rfl, -⟩ := Typing.inr_iff.1 ht; simpa using hv
+  | lunit => obtain ⟨rfl, -⟩ := Typing.lunit_iff.1 ht; simp
+
 private theorem canon_lolli {Γ : Context Var (Ty Base)} {t : Term Var} {A B : Ty Base}
     (hv : Value t) (ht : Γ ⊢ t ∶ (lolli A B)) :
     ∃ t₀, t = .abs t₀ ∧ (Term.abs t₀).LC := by
-  cases hv with
-  | abs hlc => exact ⟨_, rfl, hlc⟩
-  | pair _ _ => obtain ⟨_, _, _, _, h, -⟩ := Typing.pair_iff.1 ht; cases h
-  | unit => obtain ⟨-, h⟩ := Typing.unit_iff.1 ht; cases h
-  | lpair _ => obtain ⟨_, _, h, -⟩ := Typing.lpair_iff.1 ht; cases h
-  | inl _ => obtain ⟨_, _, h, -⟩ := Typing.inl_iff.1 ht; cases h
-  | inr _ => obtain ⟨_, _, h, -⟩ := Typing.inr_iff.1 ht; cases h
-  | lunit => obtain ⟨h, -⟩ := Typing.lunit_iff.1 ht; cases h
+  simpa using Value.canonical hv ht
 
 private theorem canon_tensor {Γ : Context Var (Ty Base)} {t : Term Var} {A B : Ty Base}
     (hv : Value t) (ht : Γ ⊢ t ∶ (tensor A B)) :
     ∃ v w, t = .pair v w ∧ Value v ∧ Value w := by
-  cases hv with
-  | abs _ => obtain ⟨_, _, h, -⟩ := Typing.abs_iff.1 ht; cases h
-  | pair hv hw => exact ⟨_, _, rfl, hv, hw⟩
-  | unit => obtain ⟨-, h⟩ := Typing.unit_iff.1 ht; cases h
-  | lpair _ => obtain ⟨_, _, h, -⟩ := Typing.lpair_iff.1 ht; cases h
-  | inl _ => obtain ⟨_, _, h, -⟩ := Typing.inl_iff.1 ht; cases h
-  | inr _ => obtain ⟨_, _, h, -⟩ := Typing.inr_iff.1 ht; cases h
-  | lunit => obtain ⟨h, -⟩ := Typing.lunit_iff.1 ht; cases h
+  simpa using Value.canonical hv ht
 
 private theorem canon_one {Γ : Context Var (Ty Base)} {t : Term Var}
     (hv : Value t) (ht : Γ ⊢ t ∶ one) : t = .unit := by
-  cases hv with
-  | abs _ => obtain ⟨_, _, h, -⟩ := Typing.abs_iff.1 ht; cases h
-  | pair _ _ => obtain ⟨_, _, _, _, h, -⟩ := Typing.pair_iff.1 ht; cases h
-  | unit => rfl
-  | lpair _ => obtain ⟨_, _, h, -⟩ := Typing.lpair_iff.1 ht; cases h
-  | inl _ => obtain ⟨_, _, h, -⟩ := Typing.inl_iff.1 ht; cases h
-  | inr _ => obtain ⟨_, _, h, -⟩ := Typing.inr_iff.1 ht; cases h
-  | lunit => obtain ⟨h, -⟩ := Typing.lunit_iff.1 ht; cases h
+  simpa using Value.canonical hv ht
 
 private theorem canon_with {Γ : Context Var (Ty Base)} {t : Term Var} {A B : Ty Base}
     (hv : Value t) (ht : Γ ⊢ t ∶ (.with A B)) :
     ∃ t₁ t₂, t = .lpair t₁ t₂ := by
-  cases hv with
-  | abs _ => obtain ⟨_, _, h, -⟩ := Typing.abs_iff.1 ht; cases h
-  | pair _ _ => obtain ⟨_, _, _, _, h, -⟩ := Typing.pair_iff.1 ht; cases h
-  | unit => obtain ⟨-, h⟩ := Typing.unit_iff.1 ht; cases h
-  | lpair _ => exact ⟨_, _, rfl⟩
-  | inl _ => obtain ⟨_, _, h, -⟩ := Typing.inl_iff.1 ht; cases h
-  | inr _ => obtain ⟨_, _, h, -⟩ := Typing.inr_iff.1 ht; cases h
-  | lunit => obtain ⟨h, -⟩ := Typing.lunit_iff.1 ht; cases h
+  simpa using Value.canonical hv ht
 
 private theorem canon_oplus {Γ : Context Var (Ty Base)} {t : Term Var} {A B : Ty Base}
     (hv : Value t) (ht : Γ ⊢ t ∶ (oplus A B)) :
     (∃ v, t = .inl v ∧ Value v) ∨ (∃ v, t = .inr v ∧ Value v) := by
-  cases hv with
-  | abs _ => obtain ⟨_, _, h, -⟩ := Typing.abs_iff.1 ht; cases h
-  | pair _ _ => obtain ⟨_, _, _, _, h, -⟩ := Typing.pair_iff.1 ht; cases h
-  | unit => obtain ⟨-, h⟩ := Typing.unit_iff.1 ht; cases h
-  | lpair _ => obtain ⟨_, _, h, -⟩ := Typing.lpair_iff.1 ht; cases h
-  | inl hv => exact Or.inl ⟨_, rfl, hv⟩
-  | inr hv => exact Or.inr ⟨_, rfl, hv⟩
-  | lunit => obtain ⟨h, -⟩ := Typing.lunit_iff.1 ht; cases h
+  simpa using Value.canonical hv ht
 
 private theorem canon_zero {Γ : Context Var (Ty Base)} {t : Term Var}
     (hv : Value t) (ht : Γ ⊢ t ∶ zero) : False := by
-  cases hv with
-  | abs _ => obtain ⟨_, _, h, -⟩ := Typing.abs_iff.1 ht; cases h
-  | pair _ _ => obtain ⟨_, _, _, _, h, -⟩ := Typing.pair_iff.1 ht; cases h
-  | unit => obtain ⟨-, h⟩ := Typing.unit_iff.1 ht; cases h
-  | lpair _ => obtain ⟨_, _, h, -⟩ := Typing.lpair_iff.1 ht; cases h
-  | inl _ => obtain ⟨_, _, h, -⟩ := Typing.inl_iff.1 ht; cases h
-  | inr _ => obtain ⟨_, _, h, -⟩ := Typing.inr_iff.1 ht; cases h
-  | lunit => obtain ⟨h, -⟩ := Typing.lunit_iff.1 ht; cases h
+  simpa using Value.canonical hv ht
 
 private theorem split_nil {Γ₁ Γ₂ : Context Var (Ty Base)} (h : Context.Split [] Γ₁ Γ₂) :
     Γ₁ = [] ∧ Γ₂ = [] := by

@@ -305,6 +305,11 @@ $y : \mathbb{R} \to \mathbb{R}$ that is Lebesgue integrable on $[0, 1]$, if
 $\int_0^x y(t) f(x - t)\,dt = 0$ for every $x \in [0, 1]$, then $y = 0$ almost everywhere on
 $[0, 1]$.
 
+As of 7 December 2026, Problem 124 of the Scottish Book is solved in that form only: the Lean
+statement `marcinkiewicz124_holds`, the Volterra form stated above, is proved in this library (Lean
+4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Kuznetsov (arXiv:1910.03480v2, p. 2) reports the problem as posed, citing Mauldin's edition of the
 Scottish Book (pp. 211–212): Marcinkiewicz "posed his own problem; it concerns the uniqueness of
 solution for the integral equation $\int_{0}^{1} y(t)f(x-t)dt = 0$, $x \in [0, 1]$; he conjectured
@@ -312,10 +317,9 @@ that if $f(0) \neq 0$ and $f$ is continuous, then this equation has only the tri
 $y \equiv 0$".
 
 The upper limit $x$ in place of the posed upper limit $1$, and the integrability of $y$ on $[0, 1]$
-(the posed text names no class for $y$), are our reading. Lean checks, in
-`MathlibExtTest/Analysis/ScottishBook124.lean`, that $\int_0^1 (t - 1/2) \cdot 1\,dt = 0$, so that
+(the posed text names no class for $y$), are our reading. Since $\int_0^1 (t - 1/2)\,dt = 0$,
 $f \equiv 1$ and the nonzero function $y(t) = t - 1/2$ satisfy the equation with the posed upper
-limit $1$, and that they do not satisfy it with upper limit $x$ for every $x \in [0, 1]$.
+limit $1$; they do not satisfy it with upper limit $x$ for every $x \in [0, 1]$.
 
 Source: J. Marcinkiewicz, Problem 124 of the Scottish Book, typescript PDF p. 58, printed p. 55; R.
 D. Mauldin (ed.), The Scottish Book. Mathematics from the Scottish Café, Birkhäuser, Boston, 1981,

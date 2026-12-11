@@ -92,4 +92,66 @@ theorem crash_sync_iff (disk result : Disk size Value) :
   exact ⟨fun h => funext fun i => (hs i).mp (h i),
     fun h i => (hs i).mpr (congrFun h i)⟩
 
+/-- **Laws of the asynchronous disk model.** For a disk of size `size` with values of type
+`Value`, a read returns the latest value. A write of `w` changes only the addressed block, from
+latest value `v` and history `S` to latest value `w` and history `S ∪ {v}`. Both operations fail
+at missing or out-of-range addresses. A completed sync keeps every allocated block's latest
+value and empties its history, leaving missing blocks missing. A post-crash disk is possible
+exactly when each missing block stays missing and each allocated block with latest value `v` and
+history `S` independently becomes a block with latest value `u` and empty history for some
+`u ∈ {v} ∪ S`. For any recovery relation `R`, crash followed by recovery relates `d` to `d'`
+exactly when some crash outcome `c` of `d` satisfies `R c d'`. -/
+structure Model (size : ℕ) (Value : Type*) where
+  read : Disk size Value → ℕ → Option Value
+  write : Disk size Value → ℕ → Value → Option (Disk size Value)
+  sync : Disk size Value → Disk size Value
+  crash : Disk size Value → Disk size Value → Prop
+  crashThenRecover :
+    (Disk size Value → Disk size Value → Prop) → Disk size Value → Disk size Value → Prop
+  read_spec : ∀ (disk : Disk size Value) (address : ℕ),
+    read disk address =
+      if h : address < size then (disk ⟨address, h⟩).map Block.latest else none
+  write_spec : ∀ (disk : Disk size Value) (address : ℕ) (value : Value),
+    letI : DecidableEq Value := Classical.decEq Value
+    write disk address value =
+      if h : address < size then
+        match disk ⟨address, h⟩ with
+        | none => none
+        | some b => some (Function.update disk ⟨address, h⟩
+            (some ⟨value, insert b.latest b.previous⟩))
+      else none
+  sync_spec : ∀ (disk : Disk size Value) (i : Fin size),
+    sync disk i = (disk i).map fun b => ⟨b.latest, ∅⟩
+  crash_spec : ∀ before after : Disk size Value,
+    crash before after ↔
+      ∀ i : Fin size,
+        match before i with
+        | none => after i = none
+        | some b => ∃ v, (v = b.latest ∨ v ∈ b.previous) ∧ after i = some ⟨v, ∅⟩
+  crashThenRecover_spec :
+    ∀ (recovery : Disk size Value → Disk size Value → Prop) (before after : Disk size Value),
+      crashThenRecover recovery before after ↔
+        ∃ crashed, crash before crashed ∧ recovery crashed after
+
+/-- The asynchronous disk model of Crash Hoare logic, assembled from `read`, `write` (with
+classical decidable equality on values), `sync`, `Crash` and `CrashThenRecover`.
+
+Source: H. Chen, D. Ziegler, T. Chajed, A. Chlipala, M. F. Kaashoek, and N. Zeldovich,
+*Using Crash Hoare logic for certifying the FSCQ file system*, SOSP 2015, Section 3 and
+Figure 3. -/
+noncomputable def model (size : ℕ) (Value : Type*) : Model size Value where
+  read := AsyncDisk.read
+  write := @AsyncDisk.write size Value (Classical.decEq Value)
+  sync := AsyncDisk.sync
+  crash := Crash
+  crashThenRecover := CrashThenRecover
+  read_spec _ _ := rfl
+  write_spec _ _ _ := rfl
+  sync_spec _ _ := rfl
+  crash_spec before after := by
+    change (∀ i, CrashCell (before i) (after i)) ↔ _
+    refine forall_congr' fun i => ?_
+    cases before i <;> rfl
+  crashThenRecover_spec _ _ _ := Iff.rfl
+
 end Cslib.Hoare.AsyncDisk

@@ -138,6 +138,26 @@ noncomputable def ivd_wiredOpenCountGeProb (d n : ℕ) (p : ℝ) (s : ℝ) : ℝ
 
 /-! ## B. Deviation bounds under a common edge density -/
 
+/-- Under the free `q = 2` box measure on `Λₙ` with `0 < p < 1`, if `Λₙ` has an edge and the mean
+open-edge count is at most `μ |E|` with `0 ≤ μ`, then for `0 < ε ≤ 1 - μ` the open-edge count is
+at most `(μ + ε) |E|` with probability at least `ε`. -/
+private lemma ivd_free_prob_ge_of_mean_le (n : ℕ) {p μ ε : ℝ} (hp : 0 < p) (hp1 : p < 1)
+    (hμ : 0 ≤ μ) (hε : 0 < ε) (hμε : μ + ε ≤ 1)
+    (hEpos : 0 < ((boxGraph d n).edgeFinset.card : ℝ))
+    (hmean : fkMeanOpenCount (boxGraph d n) p 2 ≤ μ * ((boxGraph d n).edgeFinset.card : ℝ)) :
+    ε ≤ fkOpenCountLeProb (boxGraph d n) p 2 ((μ + ε) * ((boxGraph d n).edgeFinset.card : ℝ)) := by
+  have hrm := reverse_markov_upper
+      (fun ω : ConfigSpace (Sym2 (boxVerts d n)) => fkProb (boxGraph d n) p 2 ω)
+      (fun ω => (chOpenCount (boxGraph d n) ω : ℝ))
+      (fun ω => fkProb_nonneg (boxGraph d n) hp hp1 (by norm_num) ω)
+      (fkProb_sum_eq_one (boxGraph d n) hp hp1 (by norm_num))
+      (fun ω => by positivity)
+      (M := ((boxGraph d n).edgeFinset.card : ℝ)) (μ := μ) (ε := ε) hmean hμ hε hEpos
+  have hε_le : ε ≤ ε / (μ + ε) := by
+    rw [le_div_iff₀ (by linarith : (0:ℝ) < μ + ε)]
+    nlinarith
+  exact le_trans hε_le hrm
+
 /-- For the `q = 2` random-cluster model on `Λₙ` with `0 < p < 1`: if every edge of `Λₙ` has
 infinite-volume free edge density `a ≥ 0` on `ℤᵈ`, then under the free box measure the number of
 open edges is at most `(a + ε) |E|` with probability at least `ε`, for `0 < ε ≤ 1 - a`, provided
@@ -147,18 +167,32 @@ lemma den_openCount_upper_deviation_iv (n : ℕ) {p a : ℝ} (hp : 0 < p) (hp1 :
     (hhom : ∀ e ∈ (boxGraph d n).edgeFinset, freeEdgeDensity d 2 (edgeIncl d n e) p = a)
     {ε : ℝ} (hε : 0 < ε) (hεa : ε ≤ 1 - a)
     (hEpos : 0 < ((boxGraph d n).edgeFinset.card : ℝ)) :
-    ε ≤ fkOpenCountLeProb (boxGraph d n) p 2 ((a + ε) * ((boxGraph d n).edgeFinset.card : ℝ)) := by
-  have hae1 : a + ε ≤ 1 := by linarith
-  have hrm := reverse_markov_upper
-      (fun ω : ConfigSpace (Sym2 (boxVerts d n)) => fkProb (boxGraph d n) p 2 ω)
+    ε ≤ fkOpenCountLeProb (boxGraph d n) p 2 ((a + ε) * ((boxGraph d n).edgeFinset.card : ℝ)) :=
+  ivd_free_prob_ge_of_mean_le n hp hp1 ha0 hε (by linarith) hEpos
+    (ivd_freeMeanOpenCount_le n hp hp1 hhom)
+
+/-- Under the wired `q = 2` box measure on `Λₙ` with `0 < p < 1`, if `Λₙ` has an edge and the mean
+open-edge count is at least `ν |E|` with `ν ≤ 1`, then for `0 < ε ≤ ν` the open-edge count is at
+least `(ν - ε) |E|` with probability at least `ε`. -/
+private lemma ivd_wired_prob_ge_of_mean_ge (n : ℕ) {p ν ε : ℝ} (hp : 0 < p) (hp1 : p < 1)
+    (hν1 : ν ≤ 1) (hε : 0 < ε) (hεν : ε ≤ ν)
+    (hEpos : 0 < ((boxGraph d n).edgeFinset.card : ℝ))
+    (hmean : ν * ((boxGraph d n).edgeFinset.card : ℝ)
+      ≤ ∑ ω : ConfigSpace (Sym2 (boxVerts d n)),
+          (chOpenCount (boxGraph d n) ω : ℝ)
+            * wiredFkProb (boxGraph d n) (boxBoundary d n) p 2 ω) :
+    ε ≤ ivd_wiredOpenCountGeProb d n p ((ν - ε) * ((boxGraph d n).edgeFinset.card : ℝ)) := by
+  have hrm := reverse_markov_lower
+      (fun ω : ConfigSpace (Sym2 (boxVerts d n)) =>
+        wiredFkProb (boxGraph d n) (boxBoundary d n) p 2 ω)
       (fun ω => (chOpenCount (boxGraph d n) ω : ℝ))
-      (fun ω => fkProb_nonneg (boxGraph d n) hp hp1 (by norm_num) ω)
-      (fkProb_sum_eq_one (boxGraph d n) hp hp1 (by norm_num))
-      (fun ω => by positivity)
-      (M := ((boxGraph d n).edgeFinset.card : ℝ)) (μ := a) (ε := ε)
-      (ivd_freeMeanOpenCount_le n hp hp1 hhom) ha0 hε hEpos
-  have hε_le : ε ≤ ε / (a + ε) := by
-    rw [le_div_iff₀ (by linarith : (0:ℝ) < a + ε)]
+      (M := ((boxGraph d n).edgeFinset.card : ℝ))
+      (fun ω => wiredFkProb_nonneg (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num) ω)
+      (wiredFkProb_sum_eq_one (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num))
+      (fun ω => by unfold chOpenCount; exact_mod_cast Finset.card_filter_le _ _)
+      (ν := ν) (ε := ε) hmean hν1 hε hEpos
+  have hε_le : ε ≤ ε / (1 - ν + ε) := by
+    rw [le_div_iff₀ (by linarith : (0:ℝ) < 1 - ν + ε)]
     nlinarith
   exact le_trans hε_le hrm
 
@@ -171,22 +205,9 @@ lemma den_openCount_lower_deviation_iv (n : ℕ) {p b : ℝ} (hp : 0 < p) (hp1 :
     (hhom : ∀ e ∈ (boxGraph d n).edgeFinset, wiredEdgeDensity d 2 (edgeIncl d n e) p = b)
     {ε : ℝ} (hε : 0 < ε) (hεb : ε ≤ b)
     (hEpos : 0 < ((boxGraph d n).edgeFinset.card : ℝ)) :
-    ε ≤ ivd_wiredOpenCountGeProb d n p ((b - ε) * ((boxGraph d n).edgeFinset.card : ℝ)) := by
-  have hrm := reverse_markov_lower
-      (fun ω : ConfigSpace (Sym2 (boxVerts d n)) =>
-        wiredFkProb (boxGraph d n) (boxBoundary d n) p 2 ω)
-      (fun ω => (chOpenCount (boxGraph d n) ω : ℝ))
-      (M := ((boxGraph d n).edgeFinset.card : ℝ))
-      (fun ω => wiredFkProb_nonneg (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num) ω)
-      (wiredFkProb_sum_eq_one (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num))
-      (fun ω => by
-        unfold chOpenCount; exact_mod_cast Finset.card_filter_le _ _)
-      (ν := b) (ε := ε)
-      (ivd_wiredMeanOpenCount_ge n hp hp1 hhom) hb1 hε hEpos
-  have hε_le : ε ≤ ε / (1 - b + ε) := by
-    rw [le_div_iff₀ (by linarith : (0:ℝ) < 1 - b + ε)]
-    nlinarith
-  exact le_trans hε_le hrm
+    ε ≤ ivd_wiredOpenCountGeProb d n p ((b - ε) * ((boxGraph d n).edgeFinset.card : ℝ)) :=
+  ivd_wired_prob_ge_of_mean_ge n hp hp1 hb1 hε hεb hEpos
+    (ivd_wiredMeanOpenCount_ge n hp hp1 hhom)
 
 /-! ## C. Average edge densities -/
 
@@ -281,21 +302,9 @@ lemma free_openCount_le_avgDensity_add_prob_ge (n : ℕ) {p : ℝ} (hp : 0 < p) 
     {ε : ℝ} (hε : 0 < ε) (hεa : ε ≤ 1 - ivd_freeAvgDensity d n p)
     (hEpos : 0 < ((boxGraph d n).edgeFinset.card : ℝ)) :
     ε ≤ fkOpenCountLeProb (boxGraph d n) p 2
-        ((ivd_freeAvgDensity d n p + ε) * ((boxGraph d n).edgeFinset.card : ℝ)) := by
-  set a := ivd_freeAvgDensity d n p with ha
-  have ha0 : 0 ≤ a := ivd_freeAvgDensity_nonneg n hp hp1
-  have hae1 : a + ε ≤ 1 := by linarith
-  have hrm := reverse_markov_upper
-      (fun ω : ConfigSpace (Sym2 (boxVerts d n)) => fkProb (boxGraph d n) p 2 ω)
-      (fun ω => (chOpenCount (boxGraph d n) ω : ℝ))
-      (fun ω => fkProb_nonneg (boxGraph d n) hp hp1 (by norm_num) ω)
-      (fkProb_sum_eq_one (boxGraph d n) hp hp1 (by norm_num))
-      (fun ω => by positivity)
-      (M := ((boxGraph d n).edgeFinset.card : ℝ)) (μ := a) (ε := ε)
-      (ivd_freeMeanOpenCount_le_avg n hp hp1 hEpos) ha0 hε hEpos
-  have hε_le : ε ≤ ε / (a + ε) := by
-    rw [le_div_iff₀ (by linarith : (0:ℝ) < a + ε)]; nlinarith
-  exact le_trans hε_le hrm
+        ((ivd_freeAvgDensity d n p + ε) * ((boxGraph d n).edgeFinset.card : ℝ)) :=
+  ivd_free_prob_ge_of_mean_le n hp hp1 (ivd_freeAvgDensity_nonneg n hp hp1) hε (by linarith)
+    hEpos (ivd_freeMeanOpenCount_le_avg n hp hp1 hEpos)
 
 /-- Under the wired `q = 2` box measure on `Λₙ` with `0 < p < 1`, the open-edge count is at least
 `(b - ε) |E|` with probability at least `ε`, for `0 < ε ≤ b`, where `b` is the average wired edge
@@ -304,23 +313,9 @@ lemma wired_openCount_ge_avgDensity_sub_prob_ge (n : ℕ) {p : ℝ} (hp : 0 < p)
     {ε : ℝ} (hε : 0 < ε) (hεb : ε ≤ ivd_wiredAvgDensity d n p)
     (hEpos : 0 < ((boxGraph d n).edgeFinset.card : ℝ)) :
     ε ≤ ivd_wiredOpenCountGeProb d n p
-        ((ivd_wiredAvgDensity d n p - ε) * ((boxGraph d n).edgeFinset.card : ℝ)) := by
-  set b := ivd_wiredAvgDensity d n p with hb
-  have hb1 : b ≤ 1 := ivd_wiredAvgDensity_le_one n hp hp1 hEpos
-  have hrm := reverse_markov_lower
-      (fun ω : ConfigSpace (Sym2 (boxVerts d n)) =>
-        wiredFkProb (boxGraph d n) (boxBoundary d n) p 2 ω)
-      (fun ω => (chOpenCount (boxGraph d n) ω : ℝ))
-      (M := ((boxGraph d n).edgeFinset.card : ℝ))
-      (fun ω => wiredFkProb_nonneg (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num) ω)
-      (wiredFkProb_sum_eq_one (boxGraph d n) (boxBoundary d n) hp hp1 (by norm_num))
-      (fun ω => by
-        unfold chOpenCount; exact_mod_cast Finset.card_filter_le _ _)
-      (ν := b) (ε := ε)
-      (ivd_wiredMeanOpenCount_ge_avg n hp hp1 hEpos) hb1 hε hEpos
-  have hε_le : ε ≤ ε / (1 - b + ε) := by
-    rw [le_div_iff₀ (by linarith : (0:ℝ) < 1 - b + ε)]; nlinarith
-  exact le_trans hε_le hrm
+        ((ivd_wiredAvgDensity d n p - ε) * ((boxGraph d n).edgeFinset.card : ℝ)) :=
+  ivd_wired_prob_ge_of_mean_ge n hp hp1 (ivd_wiredAvgDensity_le_one n hp hp1 hEpos) hε hεb
+    hEpos (ivd_wiredMeanOpenCount_ge_avg n hp hp1 hEpos)
 
 end FK
 

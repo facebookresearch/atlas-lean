@@ -606,6 +606,11 @@ erdosproblems.com/154 states: "Lindström [Li98] has shown this is true for $A$ 
 strengthened by Kolountzakis [Ko99]. It follows immediately using the Sidon property that $A+A$ is
 similarly well-distributed."
 
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The problem is solved in the form of this Lean statement only.
+
 Source: T. F. Bloom, Erdős Problems, Problem #154, https://www.erdosproblems.com/154 (status record:
 teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines
 2845–2849, informal status "proved", last update 2026-02-06); B. Lindström, Well distribution of

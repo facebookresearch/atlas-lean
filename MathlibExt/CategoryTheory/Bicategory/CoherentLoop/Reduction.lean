@@ -37,7 +37,9 @@ def pushLetter : Bool → List Bool → List Bool
 /-- The signed word in the standard one-generator free-group source. -/
 def encodeWord (xs : List Bool) : List (Unit × Bool) := xs.map fun s => ((), s)
 
-/-- The canonical free-group reduction, retaining the complete chronological signed word. -/
+/-- The free reduction of a signed word in one generator (each letter `true` or `false` stands for
+the generator or its inverse): adjacent opposite letters are cancelled until none remain, as
+computed by `FreeGroup.reduce`. -/
 def reduceWord (xs : List Bool) : List Bool := (FreeGroup.reduce (encodeWord xs)).map Prod.snd
 
 @[simp] theorem reduceWord_nil : reduceWord [] = [] := rfl

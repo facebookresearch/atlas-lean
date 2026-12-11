@@ -169,4 +169,53 @@ example :
     (Matrix.vecMul_one pi0) hsupp hoff
   exact ⟨hstoch, hclosed⟩
 
+/-! ### Matrix form, adjoint and conditional law -/
+
+example : Matrix.of (fun i j => pi2 j * P2 j i / pi2 i) = (diagonal pi2)⁻¹ * P2ᵀ * diagonal pi2 :=
+  timeReversal_eq_inv_diagonal_mul (fun i => (pi2_pos_sum.1 i).ne') P2
+
+/-- The reversible chain `P2` is its own adjoint for the inner product weighted by `pi2`. -/
+example (x y : Fin 2 → ℝ) :
+    (P2 *ᵥ x) ⬝ᵥ (diagonal pi2 *ᵥ y) = x ⬝ᵥ (diagonal pi2 *ᵥ (P2 *ᵥ y)) :=
+  (adjoint_iff_eq_timeReversal (fun i => (pi2_pos_sum.1 i).ne') P2 P2).2
+    ((timeReversal_of_vecMul_eq_self_of_pos P2_rowStochastic pi2_pos_sum
+      pi2_stationary).2.2 pi2_detailedBalance).symm x y
+
+/-- The cycle `0 → 1 → 2 → 0`. -/
+def C3 : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j => if j = i + 1 then 1 else 0
+
+/-- The uniform vector on three states. -/
+noncomputable def u3 : Fin 3 → ℝ := fun _ => 1 / 3
+
+/-- The uniform vector is fixed by the reversal of the cycle. -/
+example : u3 ᵥ* Matrix.of (fun i j => u3 j * C3 j i / u3 i) = u3 :=
+  vecMul_timeReversal (fun _ => by norm_num [u3]) fun i => by
+    fin_cases i <;> simp [C3]
+
+/-- Negative witness: the cycle is not self-adjoint for the uniform weights, as
+`u3 0 * C3 0 1 = 1 / 3` and `u3 1 * C3 1 0 = 0`. -/
+example : ¬ ∀ x y : Fin 3 → ℝ,
+    (C3 *ᵥ x) ⬝ᵥ (diagonal u3 *ᵥ y) = x ⬝ᵥ (diagonal u3 *ᵥ (C3 *ᵥ y)) := by
+  rw [selfAdjoint_iff_detailedBalance fun _ => by norm_num [u3]]
+  intro h
+  have h01 := h 0 1
+  norm_num [u3, C3] at h01
+
+/-- The measure on pairs of states with mass `pi2 a * P2 a b` at `(a, b)`. -/
+noncomputable def law2 : MeasureTheory.Measure (Fin 2 × Fin 2) :=
+  .sum fun ab => ENNReal.ofReal (pi2 ab.1 * P2 ab.1 ab.2) • MeasureTheory.Measure.dirac ab
+
+/-- Under `law2`, the first state is `1` given that the second is `0` with probability
+`pi2 1 * P2 1 0 / pi2 0`. -/
+example : (law2[Prod.fst ⁻¹' {1} | Prod.snd ⁻¹' {0}]).toReal = pi2 1 * P2 1 0 / pi2 0 := by
+  refine cond_preimage_eq_timeReversal pi2_pos_sum.1
+    (fun i j => (mem_rowStochastic_iff_sum.1 P2_rowStochastic).1 i j) pi2_stationary
+    (fun a => (measurableSet_singleton a).preimage measurable_fst)
+    (fun b => (measurableSet_singleton b).preimage measurable_snd) (fun a b => ?_) 1 0
+  rw [show Prod.fst ⁻¹' {a} ∩ Prod.snd ⁻¹' {b} = {(a, b)} by ext ⟨c, d⟩; simp, law2,
+    MeasureTheory.Measure.sum_apply _ (measurableSet_singleton _), tsum_fintype,
+    Finset.sum_eq_single (a, b) (fun ab _ hab => ?_) (by simp)]
+  · simp
+  · simp [MeasureTheory.Measure.dirac_apply' _ (measurableSet_singleton _), hab]
+
 end MathlibExtTest.Probability.MarkovChainTimeReversal

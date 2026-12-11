@@ -108,8 +108,7 @@ theorem consecutivePairs_ordered {Point : Type u} {rel : Point → Point → Pro
 
 /-- If the list is pairwise ordered by an asymmetric relation `rel` (the relation used for
 betweenness), no listed point `w` lies strictly between the endpoints of a consecutive pair
-`(p, q)`, that is, `rel p w` and `rel w q` do not both hold. (In `[0, 2, 1]` for the usual order,
-`0` and `2` are consecutive although `1` lies between them; this list is not ordered by `<`.) -/
+`(p, q)`, that is, `rel p w` and `rel w q` do not both hold. -/
 theorem consecutivePairs_no_between {Point : Type u} {rel : Point → Point → Prop}
     (hasymm : ∀ {a b}, rel a b → ¬ rel b a)
     {points : List Point} {p q w : Point} (hpoints : points.Pairwise rel)
@@ -328,9 +327,7 @@ private theorem incidenceGraph_edgeSet :
 
 /-- If distinct lines of `L` share at most one point of the ambient point type (`hmeets`), the
 number of incidences between `P` and `L` is at most the number of edges of the incidence graph
-(consecutive points of `P` on each line) plus the number of lines. Without `hmeets` the bound
-fails: for the ordered points `0 < 1 < 2` and two lines incident to `{0, 1}` and to `{0, 1, 2}`
-there are five incidences but only two edges and two lines. -/
+(consecutive points of `P` on each line) plus the number of lines. -/
 theorem incidence_card_le_edge_card_add [Fintype Point]
     (hmeets : ∀ ℓ ∈ L, ∀ m ∈ L, ℓ ≠ m →
       ∀ p q, onLine p ℓ → onLine q ℓ → onLine p m → onLine q m → p = q)

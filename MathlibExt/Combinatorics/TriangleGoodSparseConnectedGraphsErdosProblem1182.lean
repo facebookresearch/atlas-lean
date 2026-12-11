@@ -301,14 +301,13 @@ private theorem exists_counterexample (k : ℕ) (hk : 1 ≤ k) :
             (fun x hx y hy hxy => e.injective (Prod.ext ((hT x hx).trans (hT y hy).symm) hxy))
       _ = 4 * k + 1 := by simp
 
-/-- **No superlinear threshold for triangle-good graphs (Erdős Problem 1182).** It is not true
-that for every real number $C$, for all sufficiently large natural numbers $n$, every connected
-graph $G$ on the vertex set $\{0, \dots, n - 1\}$ with at most $Cn$ edges has
-$R(K_3, G) = 2n - 1$. Equivalently, there is a real number $C$ such that for infinitely many $n$
-some connected graph $G$ on $\{0, \dots, n - 1\}$ with at most $Cn$ edges has
-$R(K_3, G) \ne 2n - 1$. Here $R(K_3, G)$ is the Ramsey number of the pair: the least $N$ such
-that every graph on $N$ vertices contains a triangle or has a complement containing a copy of
-$G$, and $0$ if there is no such $N$.
+/-- **Negation of the last question of Erdős Problem 1182, as a statement.** It is not true that for
+every real number $C$, for all sufficiently large natural numbers $n$, every connected graph $G$ on
+the vertex set $\{0, \dots, n - 1\}$ with at most $Cn$ edges has $R(K_3, G) = 2n - 1$. Equivalently,
+there is a real number $C$ such that for infinitely many $n$ some connected graph $G$ on
+$\{0, \dots, n - 1\}$ with at most $Cn$ edges has $R(K_3, G) \ne 2n - 1$. Here $R(K_3, G)$ is the
+Ramsey number of the pair: the least $N$ such that every graph on $N$ vertices contains a triangle
+or has a complement containing a copy of $G$, and $0$ if there is no such $N$.
 
 Brandt proved $F(n) \le 84n$, where $F(n)$ is the largest $m$ such that every connected graph on
 $n$ vertices with at most $m$ edges has $R(K_3, G) = 2n - 1$. So for all large $n$ some connected
