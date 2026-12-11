@@ -57,9 +57,9 @@ Each multi-index in the sum ranges independently over the old basis labels in it
 
 Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 8, Proposition 6.2, p. 249
 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). Treil presents the formula
-for finite-dimensional vector spaces and notes in the preface, p. vi, that Chapter 8 applies over
-arbitrary fields. The extension to finite free modules over commutative rings, including the
-empty-basis and zero-slot conventions, is derived here. -/
+for finite-dimensional vector spaces over arbitrary fields (preface, p. vi). Its proof on p. 250
+includes tensors with only vector slots or only covector slots. The commutative-ring version,
+empty bases, and the case with no slots of either kind are derived here. -/
 theorem mixedTensor_changeOfBasis {R I J : Type*} [CommRing R]
     [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
     {V : I → Type*} {W : J → Type*}
