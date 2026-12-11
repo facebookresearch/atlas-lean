@@ -20,4 +20,4 @@ The pages describe rooted-tree automorphisms and their sections, finite-state ac
 - [Finite-state actions of free products](free-products/README.md)
 - [Irreducible generating sets of finite-state automorphism groups (Kourovka 16.86)](finite-state-automorphisms-irreducible-g.md)
 - [Lavrenyuk's theorem on irreducible generators of finite-state automorphism groups](finite-state-automorphisms-irreducible-g-2.md)
-- [Decision problems for automaton groups](algorithmic-questions/README.md)
+- [Decision problems for rooted-tree actions](algorithmic-questions/README.md)
