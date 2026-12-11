@@ -114130,6 +114130,7 @@
 "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.cutWeight": "9681494803a7f868",
 "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.cutWeight_le_relaxationValue": "615bb9078643fdb0",
 "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.exists_gram_eq_of_sdpFeasible": "1871d2824b4f828f",
+"MathlibExt.Combinatorics.Optimization.GoemansWilliamson.five_cycle_max_cut_gap": "cdad5739ffec2e68",
 "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.gwConstant": "3fd2457c45d9aed2",
 "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.gwConstant_le": "fe26b868c1c06ffc",
 "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.gwConstant_le_one": "c61acc240c66993b",
