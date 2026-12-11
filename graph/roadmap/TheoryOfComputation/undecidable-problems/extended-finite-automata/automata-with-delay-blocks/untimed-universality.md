@@ -14,7 +14,7 @@ Chatterjee, Henzinger and Prabhu reduce Turing-machine language emptiness to uni
 ## Proof depends on
 
 - [Generating invalid computation histories with delay blocks](invalid-computation-histories.md)
-- [Undecidability of emptiness, in the program-code model](../../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-decidable-empty.md)
+- [Emptiness of the language accepted by a Turing machine is undecidable](turing-machine-language-emptiness.md)
 
 ## Sources
 

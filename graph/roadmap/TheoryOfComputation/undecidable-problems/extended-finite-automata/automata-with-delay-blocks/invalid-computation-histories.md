@@ -10,6 +10,8 @@ For that fourth branch, the authors describe outputting a prefix at time $0$, a 
 
 ## Depends on
 
+- [The single-tape Turing machine for computation histories](computation-history-machine.md)
+- [Accepting computation histories and legal steps](accepting-computation-history.md)
 - [Untimed output language of a delay-block automaton](untimed-output-language.md)
 
 ## Proof depends on
