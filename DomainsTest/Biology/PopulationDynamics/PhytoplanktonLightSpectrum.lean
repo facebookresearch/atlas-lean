@@ -68,7 +68,7 @@ example (m : Column) : (darkOverlap m).OpticallySeparated := by
   apply Filter.Eventually.of_forall
   intro l
   by_cases h : l ∈ Icc (500 : ℝ) 600
-  · exact Or.inl (by simp [darkOverlap, h])
+  · exact Or.inl (by simp only [darkOverlap, h, ↓reduceIte])
   · right
     by_cases h₁ : l ∈ Icc (400 : ℝ) 600
     · right
@@ -86,7 +86,7 @@ example (m : Column) :
     by norm_num [darkOverlap, Set.indicator, Set.mem_Icc]⟩
   let a := (darkOverlap m).absorb false
   let b := (darkOverlap m).absorb true
-  haveI : IsFiniteMeasure visible := by unfold visible; infer_instance
+  have : IsFiniteMeasure visible := by unfold visible; infer_instance
   have ha : Integrable a visible := (integrable_const (1 : ℝ)).indicator measurableSet_Icc
   have hb : Integrable b visible := (integrable_const (1 : ℝ)).indicator measurableSet_Icc
   apply lt_of_le_of_ne (nicheIndex_mem_unit ha hb).2
@@ -106,8 +106,9 @@ example (m : Column) :
     filter_upwards [hdis] with l hl hmid
     have hleft : l ∈ Icc (400 : ℝ) 600 := ⟨by linarith [hmid.1], hmid.2⟩
     have hright : l ∈ Icc (500 : ℝ) 700 := ⟨hmid.1, by linarith [hmid.2]⟩
-    simpa [a, b, darkOverlap, hleft, hright] using hl
-  have hz : visible (Icc (500 : ℝ) 600) = 0 := by simpa using ae_iff.mp hn
+    simp [a, b, darkOverlap, hleft, hright] at hl
+  have hz : visible (Icc (500 : ℝ) 600) = 0 := by
+    simpa only [not_not, setOf_mem_eq] using ae_iff.mp hn
   have hsub : Icc (500 : ℝ) 600 ⊆ Icc 400 700 :=
     Icc_subset_Icc (by norm_num) (by norm_num)
   norm_num [visible, Measure.restrict_apply measurableSet_Icc, inter_eq_left.mpr hsub,
