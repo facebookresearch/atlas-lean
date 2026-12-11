@@ -35,6 +35,6 @@ example : ∃ T ∈ Ioc (0 : ℝ) 1, (1 - T) ^ 2 = 0 ∧ ∀ s ∈ Ico 0 T, 0 < 
         norm_num at hbad
       refine ⟨_, ((hasDerivAt_id t).const_sub 1).pow 2, ?_⟩
       rw [← Real.sqrt_eq_rpow, Real.sqrt_sq (sub_nonneg.mpr ht.le)]
-      exact le_of_eq (by ring))
+      exact le_of_eq (by simp only [id_eq]; ring))
   norm_num at h ⊢
   exact h
