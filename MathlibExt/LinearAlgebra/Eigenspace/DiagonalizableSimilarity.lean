@@ -34,7 +34,7 @@ $T$ on $W$, finite-dimensional vector spaces over the same field. Suppose in eac
 eigenspaces span. A linear isomorphism $e:V\to W$ with $e S e^{-1}=T$ exists if and only if the
 $\lambda$-eigenspaces of $S$ and $T$ have equal dimensions for every scalar $\lambda$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 9, p. 172](https://linear.axler.net/LADR4e.pdf#page=186), for two operators on
 the same real or complex space of dimension three with the three specified distinct eigenvalues.
 The criterion for possibly different spaces, repeated eigenvalues, and any field is derived here.
