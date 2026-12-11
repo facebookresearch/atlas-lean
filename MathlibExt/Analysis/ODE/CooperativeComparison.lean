@@ -93,6 +93,7 @@ theorem nonneg_of_mulVec_le_deriv {ι : Type*} [Fintype ι] {b C : ℝ}
     unfold E
     convert (((hasDerivAt_id t).const_mul (C+1)).exp) using 1 <;> dsimp <;> ring
   intro t ht i
+  change 0 ≤ u t i
   by_contra! hn
   let ε := -(u t i) / (2 * E t)
   have he : 0 < ε := div_pos (neg_pos.mpr hn) (mul_pos (by norm_num) (exp_pos _))
@@ -111,7 +112,8 @@ theorem nonneg_of_mulVec_le_deriv {ι : Type*} [Fintype ι] {b C : ℝ}
         · exact mul_nonneg (hA s hs j k (Ne.symm h)) (hg k)
       have heq : (A s).mulVec (g s) j = (A s).mulVec (u s) j + (∑ k, A s j k) * (ε * E s) := by
         simp only [Matrix.mulVec, dotProduct, g, mul_add, Finset.sum_add_distrib, Finset.sum_mul]
-      have hrow := mul_le_mul_of_nonneg_right (hC s hs j) (mul_pos he (exp_pos _)).le
+      have hδ : 0 < ε * E s := mul_pos he (exp_pos _)
+      have hrow := mul_le_mul_of_nonneg_right (hC s hs j) hδ.le
       have hc := hcmp s hs j
       change 0 < du s j + ε * ((C + 1) * E s)
       rw [heq] at hn'
@@ -119,7 +121,9 @@ theorem nonneg_of_mulVec_le_deriv {ι : Type*} [Fintype ι] {b C : ℝ}
         show ε * ((C+1)*E s) = C*(ε*E s) + ε*E s by ring])
   have hp := hg t ht i
   change 0 < u t i + (-(u t i) / (2 * E t)) * E t at hp
-  have hc : (-(u t i) / (2 * E t)) * E t = -(u t i) / 2 := by field_simp [(exp_pos _ : 0 < E t).ne']
+  have hEt : E t ≠ 0 := (exp_pos _).ne'
+  have hc : (-(u t i) / (2 * E t)) * E t = -(u t i) / 2 := by
+    rw [← div_div, div_mul_cancel₀ _ hEt]
   rw [hc] at hp; linarith
 
 end CooperativeComparison
