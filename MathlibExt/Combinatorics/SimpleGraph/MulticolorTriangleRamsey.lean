@@ -46,7 +46,7 @@ Taking each target clique size to be three specializes their threshold;
 the bounds in §2 give finiteness for two or more colors.
 
 Source: OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 9](https://cdn.openai.com/pdf/ten-proofs-oai.pdf),
-[pinned definition](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean#L8-L16).
+[pinned definition](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean).
 -/
 noncomputable def multicolorTriangleRamseyNumber (k : ℕ) : ℕ :=
   sInf {n : ℕ | ∀ C : TopEdgeLabeling (Fin n) (Fin k),

@@ -186475,7 +186475,7 @@
 "SimpleGraph.mem_vertexCoverFinsets": "cc81ee813f750905",
 "SimpleGraph.minIncidentWeight": "aa91390947f4b72c",
 "SimpleGraph.minVertexCoverWeight": "9d34aa91ebf01302",
-"SimpleGraph.multicolorTriangleRamseyNumber": "4ce55084c6790fb2",
+"SimpleGraph.multicolorTriangleRamseyNumber": "4bf0f6ac50366c7f",
 "SimpleGraph.natCard_hom_exists_eq_sum_contractOutside": "6141baa809627e59",
 "SimpleGraph.natDegree_matchingPolynomial": "3ff136e6033d567f",
 "SimpleGraph.nonempty_iso_pairLayerGraph": "d8767fe98c164cd9",
