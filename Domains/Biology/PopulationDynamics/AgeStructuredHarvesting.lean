@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
@@ -110,7 +111,7 @@ theorem rateState_of_boundary_reached {t a : ℝ} (hat : a ≤ t) (μ u x₀ : �
     rateState (fun z => μ z.2) x₀ (fun z => u z.2) (fun _ => p) (t, a) =
       p * Real.exp (-(∫ q in (0 : ℝ)..a, μ q)) -
         ∫ s in (0 : ℝ)..a, Real.exp (-(∫ q in s..a, μ q)) * u s := by
-  simp [rateState, hat, max_eq_left (sub_nonpos.mpr hat)]
+  simp [rateState, hat]
 
 /-- Total stock of the age profile `x` at a given time is `E = ∫₀ᴬ x(s) ds` for maximal age
 `A > 0`. The expression uses an oriented integral, zero on a nonintegrable profile.
@@ -173,7 +174,9 @@ private theorem affine_max_iff {H : ℝ → ℝ} {M u g d : ℝ} (hu : u ∈ Icc
     (hΔ : ∀ v, H v - H u = d * (g * (v - u))) :
     IsMaxOn H (Icc 0 M) u ↔ (g < 0 → u = 0) ∧ (0 < g → u = M) := by
   have hdiff (v : ℝ) : H v ≤ H u ↔ g * (v - u) ≤ 0 := by
-    rw [← sub_nonpos, hΔ, mul_nonpos_iff_of_pos_left hd]
+    rw [← sub_nonpos, hΔ]
+    exact ⟨fun h => le_of_not_gt fun hx => (not_lt_of_ge h) (mul_pos hd hx),
+      fun h => mul_nonpos_of_nonneg_of_nonpos hd.le h⟩
   rw [isMaxOn_iff]
   constructor
   · intro h
@@ -232,6 +235,30 @@ theorem effortHamiltonian_isMaxOn_iff {M w : ℝ} (hw : w ∈ Icc 0 M) (r t c �
       (x * (c - ℓ) < 0 → w = 0) ∧ (0 < x * (c - ℓ) → w = M) :=
   affine_max_iff hw (Real.exp_pos (-r * t)) (effortHamiltonian_change r t c ℓ μ x w)
 
+/-- Suppose the age profile `x` and direction `h` are integrable from zero to `A`, and at age `a`
+mortality has stock derivative `m'` at `E=∫₀ᴬ x`. The derivative at zero of the mortality loss
+for `x+εh` is `m' (∫₀ᴬ h) x(a) + μ(E,a) h(a)`. The first term depends on the change at every
+age, not merely on `h(a)`. This is a directional derivative with the stock recomputed for each
+perturbed profile, not a derivative with stock held constant.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, §5.1, calculation preceding (33). -/
+theorem hasDerivAt_effortMortality {A a m' : ℝ} {μ : ℝ → ℝ → ℝ} {x h : ℝ → ℝ}
+    (hx : IntervalIntegrable x volume 0 A) (hh : IntervalIntegrable h volume 0 A)
+    (hμ : HasDerivAt (fun E => μ E a) m' (totalStock A x)) :
+    HasDerivAt (fun ε => μ (totalStock A (fun s => x s + ε * h s)) a * (x a + ε * h a))
+      (m' * totalStock A h * x a + μ (totalStock A x) a * h a) 0 := by
+  have hstock (ε : ℝ) : totalStock A (fun s => x s + ε * h s) =
+      totalStock A x + ε * totalStock A h := by
+    unfold totalStock
+    rw [intervalIntegral.integral_add hx (hh.const_mul ε), intervalIntegral.integral_const_mul]
+  have hline (b d : ℝ) : HasDerivAt (fun ε : ℝ => b + ε * d) d 0 := by
+    simpa using (((hasDerivAt_id (0 : ℝ)).mul_const d).const_add b)
+  have hμ' : HasDerivAt (fun E => μ E a) m' (totalStock A x + 0 * totalStock A h) := by
+    simpa only [zero_mul, add_zero] using hμ
+  simp_rw [hstock]
+  simpa [Function.comp_def] using ((hμ'.comp 0 (hline (totalStock A x) (totalStock A h))).mul
+    (hline (x a) (h a)))
+
 /-- At fixed time, the nonlocal part of the mortality variation can be paired in either order:
 `∫₀ᴬ h(a)(∫₀ᴬ δx)da = ∫₀ᴬ (∫₀ᴬ h)δx(a)da`, where `h(a)=∂₁μ(E,a)x(a)ℓ(a)` and `E = ∫₀ᴬ x`.
 For the biological interpretation mortality is differentiable in stock. The integral identity
@@ -245,18 +272,20 @@ theorem effort_nonlocal_pairing (A : ℝ) (μ : ℝ → ℝ → ℝ) (x ℓ δx 
   dsimp only
   rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
 
-/-- For real local data and a profile `x` with price profile `ℓ`, write `E=∫₀ᴬ x`.
-Given `D` (the transport derivative of the adjoint in the formal calculation), the discounted
-coefficient vanishes iff `D = (r+μ(E,a)+w)ℓ(a) - cw + ∫₀ᴬ ∂₁μ(E,s)x(s)ℓ(s)ds`.
-Only the algebraic equivalence is asserted: interpreting it as the PDE requires differentiable
-mortality and justified integration by parts. Lean's derivative is zero where it does not exist.
+/-- At `(t,a)` let `D=∂tℓ+∂aℓ` be the transport derivative, `E=∫₀ᴬ x(t,s)ds` the stock, and
+`N=∫₀ᴬ ∂₁μ(E,s)x(t,s)ℓ(t,s)ds` the nonlocal feedback. The discounted state-variation coefficient
+vanishes iff `D = (r+μ(E,a)+w)ℓ - cw + N`. Interpreting the equivalence as the formal adjoint
+on `t>0, 0<a<A` requires differentiable data and justified integration by parts. The algebraic
+identity itself holds everywhere for Lean's total derivatives and integrals.
 
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Proposition 5.1, (33)–(35). -/
-theorem effort_adjoint_residual_iff (A r t a D c w : ℝ) (μ : ℝ → ℝ → ℝ) (x ℓ : ℝ → ℝ) :
-    let E := totalStock A x
-    let N := ∫ s in (0 : ℝ)..A, deriv (fun e => μ e s) E * x s * ℓ s
-    Real.exp (-r * t) * (D - r * ℓ a + c * w - (μ E a + w) * ℓ a - N) = 0 ↔
-      D = (r + μ E a + w) * ℓ a - c * w + N := by
+theorem effort_adjoint_residual_iff (A r t a : ℝ) (μ : ℝ → ℝ → ℝ) (c w x ℓ : ℝ × ℝ → ℝ) :
+    let z := (t, a)
+    let D := deriv (fun τ => ℓ (τ, a)) t + deriv (fun s => ℓ (t, s)) a
+    let E := totalStock A (fun s => x (t, s))
+    let N := ∫ s in (0 : ℝ)..A, deriv (fun e => μ e s) E * x (t, s) * ℓ (t, s)
+    Real.exp (-r * t) * (D - r * ℓ z + c z * w z - (μ E a + w z) * ℓ z - N) = 0 ↔
+      D = (r + μ E a + w z) * ℓ z - c z * w z + N := by
   dsimp only
   rw [mul_eq_zero, or_iff_right (Real.exp_ne_zero _)]
   constructor <;> intro h <;> linarith only [h]

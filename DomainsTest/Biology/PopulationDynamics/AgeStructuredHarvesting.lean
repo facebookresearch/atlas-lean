@@ -50,7 +50,17 @@ example (A : ℝ) (μ : ℝ → ℝ → ℝ) (w : ℝ × ℝ → ℝ) :
   simp [rateState]
 
 -- Under constant mortality the stock derivative vanishes: there is no nonlocal price correction.
-example (A r t a D c w m : ℝ) (x ℓ : ℝ → ℝ) :
-    Real.exp (-r * t) * (D - r * ℓ a + c * w - (m + w) * ℓ a) = 0 ↔
-      D = (r + m + w) * ℓ a - c * w := by
-  simpa using effort_adjoint_residual_iff A r t a D c w (fun _ _ => m) x ℓ
+example (A r t a m : ℝ) (c w x ℓ : ℝ × ℝ → ℝ) :
+    let D := deriv (fun τ => ℓ (τ, a)) t + deriv (fun s => ℓ (t, s)) a
+    Real.exp (-r * t) * (D - r * ℓ (t, a) + c (t, a) * w (t, a) - (m + w (t, a)) * ℓ (t, a))
+        = 0 ↔ D = (r + m + w (t, a)) * ℓ (t, a) - c (t, a) * w (t, a) := by
+  simpa using effort_adjoint_residual_iff A r t a (fun _ _ => m) c w x ℓ
+
+-- A unit stock perturbation over two age units has aggregate derivative two; the local and
+-- nonlocal terms both contribute for mortality equal to aggregate stock.
+example : HasDerivAt (fun ε : ℝ => totalStock 2 (fun _ => 1 + ε * 1) * (1 + ε * 1)) 4 0 := by
+  have h := hasDerivAt_effortMortality (A := 2) (a := 1) (μ := fun E _ => E)
+    (x := fun _ => 1) (h := fun _ => 1) intervalIntegrable_const intervalIntegrable_const
+    (hasDerivAt_id _)
+  norm_num [totalStock, intervalIntegral.integral_const] at h ⊢
+  exact h
