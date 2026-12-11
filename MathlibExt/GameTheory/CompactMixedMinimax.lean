@@ -21,7 +21,11 @@ import Mathlib.Tactic
 Both players choose Borel probability laws on $[0,1]$. The row player maximizes the expected
 gain and the column player minimizes it.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), author copy dated 13 December 2016, §2.7, Theorem 2.7.1, p. 48.
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§2.7, Theorem 2.7.1 and (2.18), p. 48, equate the attained maximin and minimax of the double
+integral of a continuous gain for laws on $[0,1]$. The explicit saddle witnesses and best replies
+against each fixed law are established here.
 -/
 
 @[expose] public section
@@ -117,7 +121,12 @@ the expected gain and no column deviation lowers it. Their expected gain equals 
 supremum of the guaranteed row gains and the infimum of the gains conceded by the column player.
 Against every fixed law, the other player's inner minimum or maximum is attained.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), author copy dated 13 December 2016, §2.7, Theorem 2.7.1, p. 48. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§2.7, Theorem 2.7.1 and (2.18), p. 48. For continuous gain on the unit square the book equates the
+mixed maximin and minimax and explains attainment by compactness. The paired saddle inequalities,
+their identification with the sup/inf expressions, and best-reply witnesses for each fixed law are
+proved here in that setting. -/
 theorem exists_mixed_minimax (A : C(I × I, ℝ)) : ∃ F G : ProbabilityMeasure I,
     (∀ F', expectedGain A F' G ≤ expectedGain A F G) ∧
     (∀ G', expectedGain A F G ≤ expectedGain A F G') ∧
