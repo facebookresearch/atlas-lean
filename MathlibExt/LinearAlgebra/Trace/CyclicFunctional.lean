@@ -49,9 +49,9 @@ Let $V$ be a finite-dimensional real or complex vector space. A linear functiona
 $\operatorname{End}(V)$ is the trace if and only if $\tau(ST)=\tau(TS)$ for every pair of
 endomorphisms and $\tau(I)=\dim V$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8D, exercise 10, p. 331](https://linear.axler.net/LADR4e.pdf#page=345), for nonzero spaces
-(chapter assumptions, p. 297). The zero-dimensional case is included here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8D, Exercise 10, p. 331](https://linear.axler.net/LADR4e.pdf#page=345), for nonzero real or
+complex spaces. The zero-dimensional case is derived here. -/
 public theorem cyclic_and_apply_one_iff_eq_trace {K V : Type*} [RCLike K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (τ : Module.End K V →ₗ[K] K) :
     ((∀ S T : Module.End K V, τ (S * T) = τ (T * S)) ∧ τ 1 = (finrank K V : K)) ↔
