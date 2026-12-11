@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Convex.SimplexInwardField
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Topology.Connected.TotallyDisconnected
 import Mathlib.Topology.UrysohnsLemma
 import MathlibExt.Topology.Continuum.MinimalTransversal
@@ -200,7 +203,8 @@ private theorem limits_closed (d : Target S) : IsClosed (limits f d) :=
   isClosed_closure.preimage (continuous_const.prodMk continuous_id)
 
 omit [∀ i, Fintype (S i)] in
-private theorem patch_target [∀ i, Finite (S i)] {s t : Set (Profile S)} (hs : IsClosed s) (ht : IsClosed t)
+private theorem patch_target [∀ i, Finite (S i)] {s t : Set (Profile S)}
+    (hs : IsClosed s) (ht : IsClosed t)
     (hd : Disjoint s t) (a b : Target S) [NormalSpace (Profile S)] :
     ∃ d : Target S, (∀ x ∈ s, d.1 =ᶠ[𝓝 x] a.1) ∧ ∀ x ∈ t, d.1 =ᶠ[𝓝 x] b.1 := by
   obtain ⟨U, V, hoU, hoV, hU, hV, hUV⟩ := normal_separation hs ht hd
@@ -282,7 +286,7 @@ theorem exists_mutationLimit [∀ i, Nonempty (S i)] (hf : ∀ i h, Continuous f
     (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).firstCountableTopology
   let E : Set (Profile S) := {y | ∀ i h, f y i h ≤ meanPayoff f y i}
   have hE : IsClosed E := by
-    simp only [E, setOf_forall]
+    simp only [E, ofPred_forall]
     exact isClosed_iInter fun i => isClosed_iInter fun h =>
       isClosed_le (hf i h) (continuous_meanPayoff hf i)
   let S₀ := {c : Profile S // ∀ i h, 0 < (c i).weights h}
@@ -295,19 +299,22 @@ theorem exists_mutationLimit [∀ i, Nonempty (S i)] (hf : ∀ i h, Continuous f
   have hit (d : Target S) : (E ∩ limits f d).Nonempty := by
     let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
     have hr (n) : 0 < r n := by dsimp [r]; positivity
-    choose u _ he using fun n => exists_interior_equilibrium_variable hf d.1 d.1.continuous d.2 (hr n)
+    choose u _ he using fun n =>
+      exists_interior_equilibrium_variable hf d.1 d.1.continuous d.2 (hr n)
     obtain ⟨x, k, hk, hu⟩ := CompactSpace.tendsto_subseq u
     have h0 : Tendsto (r ∘ k) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.comp
       hk.tendsto_atTop
     refine ⟨x, fun i h => sub_nonpos.mp ?_, (limits_iff d x).2
       ⟨r ∘ k, u ∘ k, fun n => hr (k n), h0, fun n => he (k n), hu⟩⟩
-    exact le_of_tendsto_of_tendsto' (((hf i h).sub (continuous_meanPayoff hf i)).continuousAt.tendsto.comp
-      hu) h0 fun n => (interior_and_advantage_lt (d.2 _) (hr (k n)) (he (k n)) i h).2.le
+    have hg := ((hf i h).sub (continuous_meanPayoff hf i)).continuousAt.tendsto.comp hu
+    exact le_of_tendsto_of_tendsto' hg h0 fun n =>
+      (interior_and_advantage_lt (d.2 _) (hr (k n)) (he (k n)) i h).2.le
   obtain ⟨K, hKE, hmin⟩ := hE.isCompact.exists_minimal_meeting_closed (limits f) limits_closed hit
   have hc : IsConnected K := IsCompact.connected_of_minimal_meeting_of_patch (limits f)
     (fun s t hs ht hd a b => by
       obtain ⟨d, ha, hb⟩ := patch_target hs.isClosed ht.isClosed hd a b
-      exact ⟨d, fun x hx => limits_local (ha x hx.1) hx.2, fun x hx => limits_local (hb x hx.1) hx.2⟩)
+      exact ⟨d, fun x hx => limits_local (ha x hx.1) hx.2,
+        fun x hx => limits_local (hb x hx.1) hx.2⟩)
     hmin
   obtain ⟨X, hXK, hX⟩ := hmin.1.1.exists_minimal_connected_meeting_closed
     (fun c : S₀ => limits f (constTarget c)) (fun c => limits_closed _) hc
@@ -335,5 +342,110 @@ theorem exists_mutationLimit_singleton_of_finite_nash [∀ i, Nonempty (S i)]
   exact ⟨x, hX⟩
 
 end Existence
+
+/-- For finite strategy sets, continuous payoff coordinates and a fixed reference profile, any
+selection of mutation equilibria for all sufficiently large rates tends to the reference as
+the rate tends to infinity. Uniqueness and differentiability of the selection are not needed.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Lemma 3.9 and
+Appendix A, equation (A.1); the bound by the unmutated field is derived here. -/
+theorem tendsto_reference_atTop (hf : ∀ i h, Continuous fun y => f y i h)
+    {u : ℝ → ∀ i, StdSimplex ℝ (S i)} (he : ∀ᶠ m in atTop, ∀ i h, field f c m (u m) i h = 0) :
+    Tendsto u atTop (𝓝 c) := by
+  apply tendsto_pi_nhds.mpr
+  intro i
+  apply (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).tendsto_nhds_iff.mpr
+  apply tendsto_pi_nhds.mpr
+  intro h
+  let G (y : ∀ i, StdSimplex ℝ (S i)) := (y i).weights h * (f y i h - meanPayoff f y i)
+  have hG : Continuous G :=
+    ((StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)).mul
+      ((hf i h).sub (continuous_meanPayoff hf i))
+  obtain ⟨b, _, hb⟩ := isCompact_univ.exists_isMaxOn ⟨c, mem_univ _⟩ hG.abs.continuousOn
+  have h0 : Tendsto (fun m : ℝ => |G b| / m) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
+  have hlo := (tendsto_const_nhds (x := (c i).weights h)).sub h0
+  have hhi := (tendsto_const_nhds (x := (c i).weights h)).add h0
+  rw [sub_zero] at hlo
+  rw [add_zero] at hhi
+  have H : ∀ᶠ m in atTop, |(u m i).weights h - (c i).weights h| ≤ |G b| / m := by
+    filter_upwards [he, eventually_gt_atTop (0 : ℝ)] with m hm hpos
+    have hE : (u m i).weights h - (c i).weights h = G (u m) / m := by
+      apply (eq_div_iff hpos.ne').2
+      have hzero := hm i h
+      unfold field at hzero
+      dsimp [G]
+      nlinarith only [hzero]
+    rw [hE, abs_div, abs_of_pos hpos]
+    exact div_le_div_of_nonneg_right (hb (mem_univ (u m))) hpos.le
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi
+  · filter_upwards [H] with m hm
+    have := (abs_le.mp hm).1
+    change _ ≤ (u m i).weights h
+    linarith
+  · filter_upwards [H] with m hm
+    have := (abs_le.mp hm).2
+    change (u m i).weights h ≤ _
+    linarith
+
+/-- For finite strategy sets, a forward profile curve for payoffs `f`, reference `c` and rate
+`M` has, in every coordinate and at every nonnegative time, right-hand-side derivative given by
+the replicator–mutator field. At time zero the derivative is relative to the forward time ray.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, equations (RD) and (RMD). -/
+def IsForwardOrbit (f : (∀ i, StdSimplex ℝ (S i)) → ∀ i, S i → ℝ)
+    (c : ∀ i, StdSimplex ℝ (S i)) (M : ℝ) (γ : ℝ → ∀ i, StdSimplex ℝ (S i)) : Prop :=
+  ∀ t ∈ Ici (0 : ℝ), ∀ i h, HasDerivWithinAt (fun s => (γ s i).weights h)
+    (field f c M (γ t) i h) (Ici 0) t
+
+/-- For finite strategy sets, `x` is an asymptotically stable rest point of the field with
+payoffs `f`, target `c`, rate `M` if the field vanishes there, every neighborhood contains all
+future values of forward orbits starting sufficiently near `x`, and sufficiently near `x`
+every initial profile has a forward orbit and every such orbit converges to `x`.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Definition 2.4 and §3. -/
+def IsStableAttractor (f : (∀ i, StdSimplex ℝ (S i)) → ∀ i, S i → ℝ)
+    (c : ∀ i, StdSimplex ℝ (S i)) (M : ℝ) (x : ∀ i, StdSimplex ℝ (S i)) : Prop :=
+  (∀ i h, field f c M x i h = 0) ∧
+    (∀ U ∈ 𝓝 x, ∀ᶠ y in 𝓝 x, ∀ γ, γ 0 = y → IsForwardOrbit f c M γ → ∀ t ≥ 0, γ t ∈ U) ∧
+    ∀ᶠ y in 𝓝 x, (∃ γ, γ 0 = y ∧ IsForwardOrbit f c M γ) ∧
+      ∀ γ, γ 0 = y → IsForwardOrbit f c M γ → Tendsto γ atTop (𝓝 x)
+
+/-- For finite strategy sets, a mutation limit `X` is attracting if for each strictly positive
+reference and **each** sequence of equilibria at positive rates tending to zero and converging
+to a member of `X`, there is a positive threshold below which its equilibria are asymptotically
+stable. The threshold may depend on both the reference and the sequence.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Definition 4.7. -/
+def IsAttractingMutationLimit (f : (∀ i, StdSimplex ℝ (S i)) → ∀ i, S i → ℝ)
+    (X : Set (∀ i, StdSimplex ℝ (S i))) : Prop :=
+  IsMutationLimit f X ∧ ∀ c : ∀ i, StdSimplex ℝ (S i), (∀ i h, 0 < (c i).weights h) →
+    ∀ (r : ℕ → ℝ) (u : ℕ → ∀ i, StdSimplex ℝ (S i)), (∀ n, 0 < r n) → Tendsto r atTop (𝓝 0) →
+    (∀ n i h, field f c (r n) (u n) i h = 0) → ∀ x ∈ X, Tendsto u atTop (𝓝 x) →
+    ∃ ε > 0, ∀ n, r n < ε → IsStableAttractor f c (r n) (u n)
+
+/-- For finitely many populations with `n i + 1` strategies in population `i`, take an ambient
+payoff function `F` on real profiles. Complete reduced coordinates `v` by setting each last
+coordinate to one minus the sum of the others, evaluate the unmutated replicator field there,
+and retain only the non-last coordinates. No positivity is required to evaluate the extension.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, §3.3, definition of the
+reduced field immediately before Remark 3.7. -/
+noncomputable def reducedField (n : ι → ℕ)
+    (F : (∀ i, Fin (n i + 1) → ℝ) → ∀ i, Fin (n i + 1) → ℝ)
+    (v : (Σ i, Fin (n i)) → ℝ) (p : Σ i, Fin (n i)) : ℝ :=
+  let x (i : ι) : Fin (n i + 1) → ℝ := Fin.snoc (fun k => v ⟨i, k⟩) (1 - ∑ k, v ⟨i, k⟩)
+  x p.1 p.2.castSucc * (F x p.1 p.2.castSucc - ∑ k, x p.1 k * F x p.1 k)
+
+/-- For finite populations with `n i + 1` strategies, the reduced Jacobian of the unmutated
+field for ambient payoffs `F` at a profile `x` is the coordinate matrix of the Fréchet derivative
+after eliminating each last coordinate. As with `fderiv`, its value is zero where the derivative
+does not exist; the regularity and spectral results require continuously differentiable payoffs.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, §3.3 and Definition 4.5. -/
+noncomputable def reducedJacobian [Fintype ι] [DecidableEq ι] (n : ι → ℕ)
+    (F : (∀ i, Fin (n i + 1) → ℝ) → ∀ i, Fin (n i + 1) → ℝ)
+    (x : ∀ i, StdSimplex ℝ (Fin (n i + 1))) : Matrix (Σ i, Fin (n i)) (Σ i, Fin (n i)) ℝ :=
+  LinearMap.toMatrix'
+    (fderiv ℝ (reducedField n F) (fun p => (x p.1).weights p.2.castSucc)).toLinearMap
 
 end PopulationDynamics.ReplicatorMutator
