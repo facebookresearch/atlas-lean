@@ -323,7 +323,10 @@ theorem velocity_adjoint {n : ℕ} {p₀ dg : ℝ} {ω p q u dA : J[n]}
   have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun j _ => (hA j).const_mul (q j)
   have hb := (hasDerivAt_const_mul (x := ω i) (p i)).const_add B
   have hc := (((hasDerivAt_abs hw).const_mul p₀).mul_const |u i|).const_add C
-  have h := (((hb.add hsum).sub (hg.const_mul p₀)).sub hc).deriv
+  have h : deriv (fun s => B + p i * s + (∑ j, q j * A s u j) - p₀ * g s u -
+      (C + p₀ * |s| * |u i|)) (ω i) =
+      p i + (∑ j, q j * dA j) - p₀ * dg - p₀ * (SignType.sign (ω i) : ℝ) * |u i| :=
+    (((hb.add hsum).sub (hg.const_mul p₀)).sub hc).deriv
   simp_rw [hform]
   rw [h]; ring
 

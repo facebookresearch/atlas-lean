@@ -27,6 +27,13 @@ example : IsMaxOn (fun v : ℝ => 2 * v - 2 * |v|) (Icc (-1) 1) 0 ∧
     IsMaxOn (fun v : ℝ => 2 * v - 2 * |v|) (Icc (-1) 1) 1 := by
   constructor <;> apply isMaxOn_iff.mpr <;> intro v _ <;> norm_num <;> linarith [le_abs_self v]
 
+-- Above the threshold, the upper torque bound is attained even on an asymmetric box.
+example : IsMaxOn (fun v : ℝ => v - (1 / 2) * |(-1 : ℝ)| * |v|) (Icc (-3) 2) 2 := by
+  apply (isMaxOn_iff_three_scores (S := id) (ψ := 1) (p₀ := 1 / 2) (ω := -1)
+    (lo := -3) (hi := 2) (u := 2) (by norm_num) (by norm_num) (by norm_num)
+    (concaveOn_id (convex_Icc _ _)) (hasDerivAt_id _)).2
+  norm_num
+
 -- With the shifted acceleration cost (u - 1)², the switching signal is not just q.
 -- At q = -2 and speed -3 the smooth control payoff is -u²-1, maximized at zero.
 example : IsMaxOn (fun v : ℝ => -(v - 1) ^ 2 - 2 * v - |(-3 : ℝ) * v|) (Icc (-2) 2) 0 := by
