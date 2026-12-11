@@ -15,21 +15,21 @@ import Mathlib.Tactic.Positivity
 /-!
 # The Hardy–Littlewood maximal function on the real line
 
-Following S. Axler, *Measure, Integration & Real Analysis* (Graduate Texts in Mathematics 282,
-Springer, 2020), §4A:
-
 * `exists_subset_pairwiseDisjoint_ball_subset_ball_three_mul`: the finite Vitali covering lemma
-  with constant 3, for balls in a pseudometric space;
-* `exists_pairwiseDisjoint_Ioo_subset_iUnion_Ioo`: its case of bounded open intervals of ℝ
-  (Axler, result 4.4);
-* `hlMaximal`: the Hardy–Littlewood maximal function (Axler, definition 4.6);
+  with constant 3; the extension to balls in a pseudometric space is derived here;
+* `exists_pairwiseDisjoint_Ioo_subset_iUnion_Ioo`: the covering of bounded open intervals of ℝ;
+* `hlMaximal`: the centered Hardy–Littlewood maximal function on the real line;
 * `isOpen_setOf_lt_hlMaximal`: its strict superlevel sets are open;
-* `mul_volume_setOf_lt_hlMaximal_le` and `volume_setOf_lt_hlMaximal_le`: the Hardy–Littlewood
-  maximal inequality with constant 3 (Axler, result 4.8).
+* `volume_setOf_lt_hlMaximal_le`: the maximal inequality for integrable functions and positive
+  real thresholds, with constant 3;
+* `mul_volume_setOf_lt_hlMaximal_le`: the unrestricted multiplicative maximal inequality for
+  arbitrary functions and extended nonnegative thresholds is derived here.
 
 Mathlib's `Vitali.exists_disjoint_subfamily_covering_enlargement_ball` applies to possibly infinite
 families of open balls with uniformly bounded radii, for every enlargement factor greater than 3.
 For a finite family of balls with positive radii, the factor 3 itself suffices.
+
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 -/
 
 @[expose] public section
@@ -45,10 +45,7 @@ of center $x_i \in X$ and radius $r_i > 0$. Then there is a subset $u \subseteq 
 balls $B(x_j, r_j)$, $j \in u$, are pairwise disjoint and every ball $B(x_i, r_i)$, $i \in s$, is
 contained in $B(x_j, 3 r_j)$ for some $j \in u$.
 
-Derived here; S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, result
-4.4 (§4A, p. 103), states the case of bounded nonempty open intervals of $\mathbb{R}$, with the
-conclusion that the union of all the intervals is contained in the union of the tripled chosen
-ones; the proof is Axler's greedy choice of a largest remaining ball. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_subset_pairwiseDisjoint_ball_subset_ball_three_mul {α ι : Type*}
     [PseudoMetricSpace α] (s : Finset ι) (x : ι → α) (r : ι → ℝ) (hr : ∀ i ∈ s, 0 < r i) :
     ∃ u ⊆ s, (u : Set ι).PairwiseDisjoint (fun i => ball (x i) (r i)) ∧
@@ -91,8 +88,7 @@ There is a set $u$ of indices such that the intervals $I_k$, $k \in u$, are pair
 
 $$I_1 \cup \cdots \cup I_n \subseteq \bigcup_{k \in u} 3 * I_k.$$
 
-S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, result 4.4 (§4A,
-p. 103), with $3 * I$ as in Axler's definition 4.2 (p. 103). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_pairwiseDisjoint_Ioo_subset_iUnion_Ioo {n : ℕ} (a b : Fin n → ℝ)
     (hab : ∀ i, a i < b i) :
     ∃ u : Finset (Fin n), (u : Set (Fin n)).PairwiseDisjoint (fun i => Ioo (a i) (b i)) ∧
@@ -119,11 +115,10 @@ Hardy–Littlewood maximal function $h^* : \mathbb{R} \to [0, \infty]$ is
 
 $$h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|.$$
 
-Here the integral is taken over the open interval $(b-t,b+t)$. Axler's Definition 4.6
-(§4A, p. 104) treats Lebesgue measurable $h$; the extension to arbitrary $h$ via the lower
-integral is derived here.
+Here the integral is taken over the open interval $(b-t,b+t)$. For arbitrary $h$ this is the lower
+Lebesgue integral.
 
-S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 noncomputable def hlMaximal (h : ℝ → ℝ) (b : ℝ) : ℝ≥0∞ :=
   ⨆ (t : ℝ) (_ : 0 < t), ENNReal.ofReal (2 * t)⁻¹ * ∫⁻ y in Ioo (b - t) (b + t), ‖h y‖ₑ
 
@@ -138,11 +133,10 @@ $\{b \in \mathbb{R} : h^*(b) > c\}$ is open, where $h^*$ is the Hardy–Littlewo
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$.
 In the formula for $h^*(b)$, the integral is the lower Lebesgue integral over $(b-t,b+t)$.
 
-The form for arbitrary $h$ and $c \in [0,\infty]$ is derived here. The remark after Example 4.7
-(§4A, p. 104) of S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020,
-concerns Lebesgue measurable $h$ and real $c$; this is the result asked in Exercise 9
-(§4A, p. 106). Negative real thresholds, for which the superlevel set is all of $\mathbb R$,
-are not parameters here; the threshold $c=\infty$ is new. -/
+Negative real thresholds, for which the superlevel set is all of $\mathbb R$, are not
+parameters here; the threshold $c=\infty$ is included.
+
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem isOpen_setOf_lt_hlMaximal (h : ℝ → ℝ) (c : ℝ≥0∞) : IsOpen {b | c < hlMaximal h b} := by
   rw [isOpen_iff_mem_nhds]
   intro b hb
@@ -178,11 +172,7 @@ $[0, \infty]$ with $0 \cdot \infty = 0$, and $\int_{\mathbb{R}} |h|$ is the (low
 integral, possibly $\infty$.
 In the formula for $h^*(b)$, the integral is the lower Lebesgue integral over $(b-t,b+t)$.
 
-Derived here; S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, result
-4.8 (§4A, p. 105), states the bound
-$\lvert \{h^* > c\} \rvert \le \frac{3}{c} \lVert h \rVert_1$ for $h \in L^1(\mathbb{R})$ and real
-$c > 0$; the proof is Axler's, through compact subsets, the Heine–Borel theorem and the Vitali
-covering lemma. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem mul_volume_setOf_lt_hlMaximal_le (h : ℝ → ℝ) (c : ℝ≥0∞) :
     c * volume {b | c < hlMaximal h b} ≤ 3 * ∫⁻ y, ‖h y‖ₑ := by
   set U := {b | c < hlMaximal h b}
@@ -248,8 +238,7 @@ where $\lvert \cdot \rvert$ is Lebesgue measure, $\lVert h \rVert_1 = \int_{\mat
 $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$, with values in $[0, \infty]$.
 
-S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, result 4.8 (§4A,
-p. 105). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem volume_setOf_lt_hlMaximal_le {h : ℝ → ℝ} (hh : Integrable h) {c : ℝ} (hc : 0 < c) :
     volume {b | ENNReal.ofReal c < hlMaximal h b} ≤ ENNReal.ofReal (3 / c * ∫ y, |h y|) := by
   have hmain := mul_volume_setOf_lt_hlMaximal_le h (ENNReal.ofReal c)
