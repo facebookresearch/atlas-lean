@@ -10,6 +10,8 @@ $$
 \end{aligned}
 $$
 
+Each occurrence of $*$ is replaced by a fresh variable (§2.1), and free variables are implicitly existentially quantified (§2.2; [author version, p. 6](https://arxiv.org/pdf/1603.06850v3#page=6)). On this literal reading, the single $*$ in the display denotes one integer chosen before $j$: every in-bounds start $j$ must give that same final index.
+
 In the second fold the initial index is $j$ and the initial counter is zero. With $i$ the current index, $e$ the current element and $c_1$ the counter, the two branches of $G_{j,y}$ are
 
 $$
@@ -19,7 +21,7 @@ i\le j+y\;\land\;e=1 &\;\Rightarrow\;c_1\mathrel{+}=1.
 \end{aligned}
 $$
 
-The star is the source's notation for an unconstrained component. The counter component must equal $1$. As in every AFL fold, an out-of-bounds index or an enabled break stops the fold and returns the current vector.
+The counter component must equal $1$. As in every AFL fold, an out-of-bounds index or an enabled break stops the fold and returns the current vector.
 
 ## Depends on
 
