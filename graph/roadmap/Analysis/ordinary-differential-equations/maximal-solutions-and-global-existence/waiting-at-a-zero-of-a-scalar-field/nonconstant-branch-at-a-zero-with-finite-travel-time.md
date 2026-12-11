@@ -10,12 +10,12 @@ Let $f:\mathbb R\to\mathbb R$ be continuous, $f(c)=0$, and suppose $f$ has no ze
 
 - [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the primitive only at interior states where $f$ is nonzero. Locally split off the finite improper part at an interior state $u_0$ and differentiate the ordinary integral from $u_0$ to $u$.
 - [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): at the zero endpoint the interior derivative of the inverse tends to $f(c)=0$.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): one way to justify the endpoint derivative is to apply the mean value theorem to the inverse on the interval between $0$ and an interior time; its interior derivative tends to $f(c)=0$.
 
 ## Expansion
 
-Attach the extension of the strictly monotone reciprocal primitive and its inverse to the zero endpoint in (1.31)–(1.32), including the limiting derivative there, p. 10.
+Supply the one-sided derivative check at the zero endpoint for the inverse solution stated in (1.31)–(1.32), p. 10, and attach the constant continuation at a finite zero endpoint described after (1.25), pp. 9–10.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=21), AMS Graduate Studies in Mathematics 140, §1.3, (1.20)–(1.25), p. 9, and (1.30)–(1.32), p. 10 (constant solution and inverse on the adjacent interval).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=20), AMS Graduate Studies in Mathematics 140, §1.3, (1.20)–(1.25) and the finite-endpoint continuation discussion, pp. 9–10; (1.30)–(1.32), p. 10, for the constant and inverse solutions through a zero. The mean-value check at the join is not worked out there.
