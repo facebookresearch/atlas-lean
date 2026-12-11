@@ -9,7 +9,7 @@ $$
 Here $\delta_0$ is evaluation at the origin, and $p(i\partial)=\sum_\alpha c_\alpha i^{|\alpha|}\partial^\alpha$, where $|\alpha|$ is the sum of the entries of $\alpha$. In terms of a Schwartz test $\varphi$, the equality says precisely
 
 $$
- \langle\mathcal F T_p,\varphi\rangle=\bigl[p(-i\partial)\varphi\bigr](0).
+ \langle\mathcal F T_p,\varphi\rangle=\bigl(p(-i\partial)\varphi\bigr)(0).
 $$
 
 ## Depends on
