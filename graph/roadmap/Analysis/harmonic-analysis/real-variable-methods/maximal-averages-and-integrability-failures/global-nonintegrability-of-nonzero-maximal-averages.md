@@ -13,6 +13,8 @@ Let $n\ge1$ and let $f$ be Lebesgue measurable and locally integrable on $\mathb
 
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): if $f$ is not zero almost everywhere, some ball $B(0,r)$ has positive absolute input mass.
 - [Monotonicity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): for $|x|\ge r$ the triangle inequality gives $B(0,r)\subseteq B(x,2|x|)$. The average on the larger ball bounds $Mf(x)$ from below by a positive constant times $|x|^{-n}$, which is not integrable on the exterior.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation and dilation of the unit ball give $|B(x,2|x|)|=(2|x|)^n |B(0,1)|$ for $x\ne0$, producing the power in the lower bound.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): the absolute masses of the increasing balls $B(0,k)$ exhaust the total absolute mass, so a nonzero input has positive mass on at least one such ball.
 
 ## Expansion
 
