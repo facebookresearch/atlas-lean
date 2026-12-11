@@ -10,18 +10,16 @@ using the standard expansion, so $F(0)=I$. Suppose a scalar algorithm takes **ev
 
 Here $k$-regularity uses Krenn and Shallit’s convention (§1): the $k$-kernel is **contained in** a finitely generated $S$-module of sequences. The algorithm must not require the kernel span itself to be finitely generated. Over $\mathbb Q$ the two conditions agree, since every subspace of a finite-dimensional vector space is finite-dimensional.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The digit-matrix product of zero is the identity](k-digit-matrix-prod-zero.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A linear representation bounds the span of the $k$-kernel](exists-fg-ge-span-k-kernel.md)
-
-## Proof outline
-
-For each row $i$ and column $j$, the scalar sequence $n\mapsto e_i^{\mathsf T}F(n)e_j$ is given by the original digit matrices with the two coordinate vectors as endpoints. This is a finite scalar representation, so the algorithm applies without a separate test on the kernel span. Apply it to each of the finitely many pairs $(i,j)$ and take the conjunction or disjunction of its answers, respectively. The pair stays fixed as $n$ varies.
 
 ## Sources
 
