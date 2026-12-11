@@ -1,4 +1,4 @@
-# Characteristics for variable-speed linear transport
+# Variable-speed transport characteristics
 
 These pages give solutions on parabolic and exponential characteristic curves, the effect of prescribing data on the vertical line in the parabolic example, and the forced and linear-growth equations along dilations.
 
