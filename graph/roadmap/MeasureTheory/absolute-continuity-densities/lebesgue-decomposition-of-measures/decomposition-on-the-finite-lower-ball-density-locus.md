@@ -37,7 +37,7 @@ In the integral one may take the density to be zero on the $\mu$-null set where 
 
 ## Expansion
 
-Supply the lower- and upper-density comparison bounds of Theorem 4.17, Borel measurability from Lemma 4.16, and the almost-everywhere finite ratio limit of Theorem 4.19 used for these specific restrictions.
+Supply the lower- and upper-density comparison bounds of Theorem 4.17, Borel measurability from Lemma 4.16, the almost-everywhere finite ratio limit of Theorem 4.19, and the representation $\nu_a(A)=\int_AD_\mu\nu_a\,d\mu$ of an absolutely continuous Radon measure by its ball derivative (Theorem 4.23, p. 103), all used for these specific restrictions.
 
 ## Sources
 
