@@ -29,4 +29,4 @@ Attach the distributional derivative and shifted cubic transform steps in Exampl
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §6.4.4, Example 6.4.3, pp. 317–318, especially the spatial Laplace calculation and boundary equations on p. 318; second shifting property (6.1), p. 302, and Table 6.1, p. 295.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §6.4.4, Example 6.4.3, pp. 317–318, especially the spatial Laplace calculation and boundary equations on p. 318, which give $y(x)=-\tfrac{(x-1)^3}{6}u(x-1)-\tfrac x4+\tfrac{x^3}{12}$ by a formal transform calculation; second shifting property (6.1), p. 302, and Table 6.1, p. 295. The distributional reading of the fourth derivative is this page's.

@@ -14,4 +14,4 @@ The point load is a distribution: on a smooth test function $\phi$ its right-han
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §6.4.4, equation, sign convention, Figure 6.4 and endpoint conditions on p. 317; §6.4.2, point-mass sampling on p. 314.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §6.4.4, equation, sign convention, Figure 6.4 and endpoint conditions on p. 317; §6.4.2, point-mass sampling on p. 314, where the delta function is treated informally as a generalized function used under an integral. The test-function reading of the point load is this page's.
