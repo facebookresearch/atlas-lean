@@ -220,6 +220,7 @@ private lemma chord_le_bhv {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTr
     intro i
     fin_cases i <;> simp [O, Matrix.cons_val_zero, Matrix.cons_val_one]
   · rintro r ⟨k, p, h₁, h₂, _, rfl⟩
+    change chord S T ≤ ∑ i : Fin k, chord (p i.castSucc) (p i.succ)
     simpa only [h₁, h₂] using polygon_bound p
 
 /-- A leaf-to-leaf path length changes by at most `2^|X| √2` times the BHV displacement,
