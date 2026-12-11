@@ -82,8 +82,8 @@ noncomputable def quartet (t : Fin 3) (w : Fin 5 → Base → ℝ) : Tensor :=
 /-- The stochastic region of topology `t` is the image of all five independently varying
 nonnegative, mass-one K81 rows under the uniform-root quartet parametrization.
 Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §§2.1–2.2. -/
-noncomputable def region (t : Fin 3) : Set Tensor := range fun w : Fin 5 → Convexity.StdSimplex ℝ Base =>
-  quartet t (fun e => (w e).weights)
+noncomputable def region (t : Fin 3) : Set Tensor :=
+  range fun w : Fin 5 → Convexity.StdSimplex ℝ Base => quartet t (fun e => (w e).weights)
 
 private def atom (a : Base) : Base → ℝ := fun b => if a = b then 1 else 0
 
@@ -98,8 +98,6 @@ the definition also accepts arbitrary signed weights.
 Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1. -/
 noncomputable def interior (t : Fin 3) (m : Base → ℝ) : Tensor :=
   quartet t (Fin.cons m fun _ b => if 0 = b then 1 else 0)
-
-private lemma coord_ne (t : Fin 3) : t + 1 ≠ t := by fin_cases t <;> decide
 
 private lemma read_line (t : Fin 3) (x : Base) : line t x (t+1) = x := by
   simp [line]
@@ -122,11 +120,11 @@ private lemma fixed_pendants (t : Fin 3) (m : Base → ℝ) (d : Fin 4 → Base)
   apply sum_congr rfl
   intro s _
   rw [sum_eq_single d]
-  · simp [weight, Fin.consEquiv_apply, Fin.prod_univ_succ, atom]
+  · simp [Fin.consEquiv_apply, Fin.prod_univ_succ, atom]
   · intro p _ hpd
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hpd
     have hzero : (∏ j, atom (d j) (p j)) = 0 := prod_eq_zero (mem_univ i) (by simp [atom, hi.symm])
-    simp only [Fin.consEquiv_apply, weight, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+    simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
       hzero, mul_zero, ite_self]
   · simp
 
@@ -134,7 +132,7 @@ private lemma position_zero_pendants (t : Fin 3) (s : Base) :
     position t (Fin.cons s (fun _ => 0)) = line t s := by
   rw [position_cons]
   funext i
-  simp [direction, Finset.sum_apply]
+  simp [direction]
 
 private lemma interior_apply (t : Fin 3) (m : Base → ℝ) (z : Base × Contrast) :
     interior t m z = if line t (z.2 (t+1)) = z.2 then m (z.2 (t+1)) / 4 else 0 := by
@@ -142,14 +140,14 @@ private lemma interior_apply (t : Fin 3) (m : Base → ℝ) (z : Base × Contras
   rw [fixed_pendants]
   simp only [position_zero_pendants]
   by_cases h : line t (z.2 (t+1)) = z.2
-  · rw [if_pos h, sum_eq_single (z.2 (t+1))]
+  · rw [ite_eq_left h, sum_eq_single (z.2 (t+1))]
     · simp [h]
     · intro a _ ha
-      exact if_neg fun he => ha ((line_inj t) (he.trans h.symm))
+      exact ite_eq_right fun he => ha ((line_inj t) (he.trans h.symm))
     · simp
-  · rw [if_neg h, sum_eq_zero, zero_div]
+  · rw [ite_eq_right h, sum_eq_zero, zero_div]
     intro a _
-    apply if_neg
+    apply ite_eq_right
     intro he
     exact h (by rw [← he, read_line])
 
@@ -174,13 +172,12 @@ private lemma tensor_simplex {t : Fin 3} {q : Tensor} (hq : q ∈ region t) :
   · intro z
     change 0 ≤ (∑ c : Config, if position t c = z.2 then
       weight (fun e => (w e).weights) c else 0) / 4
-    exact div_nonneg (sum_nonneg fun c _ => ite_nonneg (prod_nonneg fun e _ => (w e).weights_nonneg _)
-      le_rfl) (by norm_num)
+    exact div_nonneg (sum_nonneg fun c _ =>
+      ite_nonneg (prod_nonneg fun e _ => (w e).weights_nonneg _) le_rfl) (by norm_num)
   · change ∑ z : Base × Contrast, ((∑ c : Config, if position t c = z.2 then
       weight (fun e => (w e).weights) c else 0) / 4) = 1
     rw [Fintype.sum_prod_type]
     simp [← sum_div, htotal, Fintype.card_prod, Fintype.card_fin]
-    <;> norm_num
 
 private lemma compact_region (t : Fin 3) : IsCompact (region t) := by
   apply isCompact_range
@@ -188,11 +185,10 @@ private lemma compact_region (t : Fin 3) : IsCompact (region t) := by
   apply continuous_pi
   intro z
   apply Continuous.div_const
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro c _
   split_ifs
-  · unfold weight
-    apply continuous_finset_prod
+  · apply continuous_finsetProd
     intro e _
     exact (Convexity.StdSimplex.continuous_weights_apply ℝ (c e)).comp (continuous_apply e)
   · exact continuous_const
@@ -211,17 +207,18 @@ private lemma row_atom_of_support (m : Row) (k : Base)
   funext j
   by_cases hj : j = k
   · simp [hj, atom, hs]
-  · simp [atom, hj.symm, hz j hj]
+  · simp [atom, Ne.symm hj, hz j hj]
 
 private lemma pure_quartet (t : Fin 3) (c : Config) (z : Base × Contrast) :
     quartet t (fun e => atom (c e)) z = if position t c = z.2 then 1/4 else 0 := by
   change (∑ d : Config, _) / 4 = _
   rw [sum_eq_single c]
-  · simp [weight, atom, ite_div]
+  · simp [atom, ite_div]
   · intro d _ hd
     obtain ⟨e, he⟩ := Function.ne_iff.mp hd
     have hw : weight (fun i => atom (c i)) d = 0 :=
       prod_eq_zero (mem_univ e) (by simp [atom, he.symm])
+    change (if position t d = z.2 then weight (fun i => atom (c i)) d else 0) = 0
     simp [hw]
   · simp
 
@@ -258,12 +255,13 @@ private lemma coordinate_pos (t : Fin 3) (w : Fin 5 → Row) (c : Config)
   have hb (d : Config) : 0 ≤ (if position t d = position t c then
       weight (fun e => (w e).weights) d else 0) :=
     ite_nonneg (prod_nonneg fun e _ => (w e).weights_nonneg _) le_rfl
-  simpa only [if_pos rfl] using single_le_sum (fun d _ => hb d) (mem_univ c)
+  simpa only [ite_true, eq_self] using single_le_sum (fun d _ => hb d) (mem_univ c)
 
 private lemma cross_mem_iff {t u : Fin 3} (htu : t ≠ u) (m : Row) :
     interior t m.weights ∈ region u ↔ ∃ k, (m.weights : Base → ℝ) = atom k := by
   constructor
   · rintro ⟨w, hw⟩
+    change quartet u (fun e => (w e).weights) = interior t m.weights at hw
     have onLine (c : Config) (hc : ∀ e, 0 < (w e).weights (c e)) :
         ∃ k, position u c = line t k := by
       have hp := coordinate_pos u w c hc
@@ -290,7 +288,7 @@ private lemma cross_mem_iff {t u : Fin 3} (htu : t ≠ u) (m : Row) :
     change quartet u (fun e => (w e).weights) (0, line t j) = interior t m.weights _ at h
     simp only [hdet, pure_quartet, hk, interior_line] at h
     by_contra hne
-    rw [if_neg (fun he => hne ((line_inj t) he).symm)] at h
+    rw [ite_eq_right (fun he => hne ((line_inj t) he).symm)] at h
     linarith
   · rintro ⟨k, hk⟩
     obtain ⟨c, hc⟩ := position_surjective u (line t k)
@@ -299,9 +297,10 @@ private lemma cross_mem_iff {t u : Fin 3} (htu : t ≠ u) (m : Row) :
     simp only [atom_weights, pure_quartet, hc, hk, interior_apply, atom]
     by_cases hz : line t k = z.2
     · rw [← hz]; simp [read_line]
-    · rw [if_neg hz]
+    · rw [ite_eq_right hz]
       by_cases hr : line t (z.2 (t+1)) = z.2
-      · simp [hr, fun h : k = z.2 (t+1) => hz (h ▸ hr)]
+      · have hne : k ≠ z.2 (t+1) := fun h => hz ((congrArg (line t) h).trans hr)
+        simp [hr, hne]
       · simp [hr]
 
 /-- A nonnegative clipping threshold for a signed mass-one K81 row, chosen so that the
@@ -375,5 +374,86 @@ theorem closest_stochastic_point (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k
   intro z hz
   have := hbound z (tensor_simplex hz)
   nlinarith [dist_nonneg (x := p) (y := q), dist_nonneg (x := p) (y := z), sq_nonneg (dist q z)]
+
+/-- The K81 matrix of a row `m` is a permutation matrix when some nucleotide permutation `σ`
+has matrix entries `m (j-i) = 1` for `j = σ i` and zero otherwise.
+Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Lemma 3.6. -/
+def IsPermutationRow (m : Base → ℝ) : Prop :=
+  ∃ σ : Equiv.Perm Base, ∀ i j, m (j-i) = if σ i = j then 1 else 0
+
+private lemma atom_iff_permutation (m : Base → ℝ) :
+    (∃ k, m = atom k) ↔ IsPermutationRow m := by
+  constructor
+  · rintro ⟨k, rfl⟩
+    refine ⟨Equiv.addRight k, fun i j => ?_⟩
+    change (if k = j-i then (1:ℝ) else 0) = if i+k = j then 1 else 0
+    have h : k = j-i ↔ i+k = j := by rw [eq_sub_iff_add_eq, add_comm k i]
+    simp only [h]
+  · rintro ⟨σ, h⟩
+    exact ⟨σ 0, funext fun j => by simpa [atom] using h 0 j⟩
+
+/-- For distinct quartet topologies `t,u`, let `p` have four identity pendant matrices and a
+non-stochastic K81 interior row `m` (mass one, some negative entry), and let `q` replace `m`
+by its projected row. The distance to `t` is positive and no greater than that to `u`.
+Equality holds exactly when `q` lies in both stochastic regions, equivalently when the
+projected matrix is a permutation matrix.
+Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(b,c). -/
+theorem compare_stochastic_regions {t u : Fin 3} (htu : t ≠ u) (m : Base → ℝ)
+    (hm : ∑ k, m k = 1) (hneg : ∃ k, m k < 0) :
+    let p := interior t m
+    let q := interior t (projectedRow m hm).weights
+    0 < infDist p (region t) ∧ infDist p (region t) ≤ infDist p (region u) ∧
+      (infDist p (region t) = infDist p (region u) ↔ q ∈ region t ∩ region u) ∧
+      (q ∈ region t ∩ region u ↔ IsPermutationRow (projectedRow m hm).weights) := by
+  let p := interior t m
+  let q := interior t (projectedRow m hm).weights
+  obtain ⟨hqt, he, hb⟩ := closest_stochastic_point t m hm
+  obtain ⟨r, hr, he'⟩ := (compact_region u).exists_infDist_eq_dist
+    ⟨_, interior_mem u (projectedRow m hm)⟩ p
+  have hh := hb r (tensor_simplex hr)
+  have hle : infDist p (region t) ≤ infDist p (region u) := by
+    rw [he, he']
+    change dist p q ≤ dist p r
+    change dist p q ^ 2 + dist q r ^ 2 ≤ dist p r ^ 2 at hh
+    nlinarith [dist_nonneg (x := p) (y := r), sq_nonneg (dist q r)]
+  refine ⟨?_, hle, ⟨?_, ?_⟩, ?_⟩
+  · rw [he, dist_pos]
+    intro hpq
+    obtain ⟨k, hk⟩ := hneg
+    have h := congrArg (fun z : Tensor => z (0, line t k)) hpq
+    change interior t m _ = interior t (projectedRow m hm).weights _ at h
+    rw [interior_line, interior_line] at h
+    linarith [(projectedRow m hm).weights_nonneg k]
+  · intro h
+    have hd : dist p q = dist p r := he.symm.trans (h.trans he')
+    change dist p q ^ 2 + dist q r ^ 2 ≤ dist p r ^ 2 at hh
+    rw [hd] at hh
+    have hqr : q = r := dist_eq_zero.mp (by nlinarith [sq_nonneg (dist q r)])
+    exact ⟨hqt, hqr ▸ hr⟩
+  · intro h
+    exact le_antisymm hle (he ▸ infDist_le_dist_of_mem h.2)
+  · exact (and_iff_right hqt).trans ((cross_mem_iff htu _).trans (atom_iff_permutation _))
+
+/-- Let `t` and `u` be distinct topologies, and `p₀` the identity-pendant tensor on `t` of a
+non-stochastic K81 row `m` of mass one whose projected matrix is not a permutation. The gap
+between the wrong-tree and own-tree distances is positive. Every real tensor `p` at Euclidean
+distance strictly less than half this gap from `p₀` is strictly closer to `t` than to `u`.
+Sources: Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Theorem 4.3. -/
+theorem robust_tree_preference {t u : Fin 3} (htu : t ≠ u) (m : Base → ℝ)
+    (hm : ∑ k, m k = 1) (hneg : ∃ k, m k < 0)
+    (hn : ¬ IsPermutationRow (projectedRow m hm).weights) :
+    let p₀ := interior t m
+    0 < infDist p₀ (region u) - infDist p₀ (region t) ∧
+      ∀ p : Tensor, dist p p₀ < (infDist p₀ (region u) - infDist p₀ (region t)) / 2 →
+        infDist p (region t) < infDist p (region u) := by
+  let p₀ := interior t m
+  obtain ⟨_, hle, h₁, h₂⟩ := compare_stochastic_regions htu m hm hneg
+  refine ⟨sub_pos.mpr (lt_of_le_of_ne hle (fun he => hn (h₂.mp (h₁.mp he)))), ?_⟩
+  intro p hp
+  have hA := infDist_le_infDist_add_dist (x := p) (y := p₀) (s := region t)
+  have hB := infDist_le_infDist_add_dist (x := p₀) (y := p) (s := region u)
+  rw [dist_comm p₀ p] at hB
+  change dist p p₀ < (infDist p₀ (region u) - infDist p₀ (region t)) / 2 at hp
+  linarith
 
 end Phylogenetics.KimuraQuartet
