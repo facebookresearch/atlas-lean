@@ -9,13 +9,14 @@ Then for a sufficiently large constant $A>0$, the function $-\log(-r(z))+A\|z\|^
 ## Depends on
 
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md)
-- [Complex Hessian](../../complex-hessian/complex-hessian.md)
+- [Complex Hessian](../../complex-hessian/complex-hessian.md): the linked matrix places the holomorphic derivative in the row; its transpose has the barred-row convention used here.
 - [Is Semipositive Hessian](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-semipositive-hessian.md)
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): the smooth barrier is tested by the submean inequality on affine complex lines.
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
-- [Complex Hessian](../../complex-hessian/complex-hessian.md): the derivatives of this $r$ are unchanged by translation in $\operatorname{Im}z_n$, so boundary tangential semipositivity carries to the kernel of $\partial r$ at nearby interior points. For a vector $c$, the Hessian of the proposed barrier applied to $c$ is $|\partial r(c)|^2/r^2+H_r(c,c)/|r|+A\|c\|^2$.
+- [Leibniz rule for Wirtinger derivatives](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): differentiate the logarithm in the displayed graph coordinates. The barrier Hessian on $c$ is $|\partial r(c)|^2/r^2+H_r(c,c)/|r|+A\|c\|^2$, with $H_r(c,c)=\sum_{j,k}\overline{c_j}r_{\bar z_j z_k}c_k$. The first and second derivatives of $r$ are independent of $\operatorname{Im}z_n$, so tangential semipositivity transfers from the nearby boundary point with the same graph coordinates.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): decompose $c$ orthogonally into its component in $\ker\partial r$ and its complex normal component $b$. Nonvanishing of $\partial r$ near zero bounds $\|b\|$ by a constant times $|\partial r(c)|$.
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/bounded-linear-operator.md): the Hessian of $r$ is bounded near zero. Expanding in the tangential and normal parts as in (2.7) bounds $H_r(c,c)$ below by a negative constant times $\|c\|\,|\partial r(c)|$. A sufficiently large $A$ makes the resulting quadratic nonnegative, so the smooth Hessian criterion applies.
 

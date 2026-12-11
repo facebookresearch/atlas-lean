@@ -13,14 +13,15 @@ Here Hartogs pseudoconvexity means admitting a continuous real-valued plurisubha
 
 ## Proof depends on
 
-- [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md): after localizing in $B(p,r)$, a point $z\in U\cap B(p,r/2)$ is nearer $p\in\partial U$ than it is to the outer sphere. The local and original boundary distances agree there. The negative logarithm of that distance is therefore plurisubharmonic in a collar of the boundary.
-- [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md): for bounded $U$ its boundary is compact, so one may take a uniform collar width.
+- [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md): the boundary distance is continuous; in the inner half-ball it agrees with the distance to the local boundary, since the outer sphere is farther away. Plurisubharmonicity of its negative logarithm comes from Theorem 2.5.6 applied locally, not from the Lipschitz estimate.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): for bounded $U$ the boundary is closed and bounded, hence compact.
+- [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md): a finite collection of the smaller boundary neighborhoods then gives a uniform collar width.
 - [Max](../../../../potential-theory/subharmonic-functions/max.md): in the bounded case take the maximum of $-\log\operatorname{dist}(z,\partial U)$ and a constant chosen so the function is constant off the collar. The maximum preserves subharmonicity on complex lines; blow-up at the boundary gives an exhaustion.
 
 ## Expansion
 
-Attach the boundary-distance characterization of Theorem 2.5.6, the intersection step referred to Exercise 2.5.6, and the unbounded case whose proof is posed as an exercise in Exercise 2.5.15.
+Attach Theorem 2.5.6 for proper domains, the localization by ball intersection used on p. 95 (componentwise intersection is posed as an exercise in Exercise 2.5.6), and the unbounded-case proof posed as an exercise in Exercise 2.5.15; for the empty-boundary case use Example 2.5.5.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=94), version 4.5 (December 9, 2026), §2.5, Lemma 2.5.7 and proof, pp. 94–95; Definition 2.5.3 and the boundary-distance characterization in Theorem 2.5.6, p. 92. The intersection step is referred to Exercise 2.5.6, p. 94, and the unbounded-domain step is posed as an exercise in Exercise 2.5.15, p. 95.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=94), version 4.5 (December 9, 2026), §2.5, Lemma 2.5.7 and proof, pp. 94–95; Definition 2.5.3 and the boundary-distance characterization in Theorem 2.5.6, p. 92. Example 2.5.5, p. 92, treats the whole space. The componentwise intersection step is posed as an exercise in Exercise 2.5.6, p. 94, and the unbounded-domain proof is posed as an exercise in Exercise 2.5.15, p. 95.
