@@ -54,10 +54,7 @@ def representedMap {U V : SmoothScheme k} (f : U ⟶ V) :
 /-- The actual constant basepoint morphism of pointed presheaves. -/
 def zeroMap (X Y : PointedSpaces (k := k)) : X ⟶ Y :=
   Under.homMk (isTerminalTensorUnit.from X.right ≫ Y.hom) (by
-    rw [← Category.assoc]
-    have h : X.hom ≫ isTerminalTensorUnit.from X.right = 𝟙 _ :=
-      isTerminalTensorUnit.hom_ext _ _
-    rw [h, Category.id_comp])
+    rw [← toUnit, comp_toUnit_assoc, toUnit_unit, Category.id_comp])
 
 /-- The actual pointed presheaf cofiber, with its collapsed-point map. -/
 def cofiber {X Y : PointedSpaces (k := k)} (a : X ⟶ Y) :
@@ -68,10 +65,8 @@ def cofiber {X Y : PointedSpaces (k := k)} (a : X ⟶ Y) :
 def cofiberQuotient {X Y : PointedSpaces (k := k)} (a : X ⟶ Y) :
     Y ⟶ cofiber a :=
   Under.homMk (pushout.inl a.right (isTerminalTensorUnit.from X.right)) (by
-    rw [← Under.w a, Category.assoc, pushout.condition, ← Category.assoc]
-    have h : X.hom ≫ isTerminalTensorUnit.from X.right = 𝟙 _ :=
-      isTerminalTensorUnit.hom_ext _ _
-    rw [h, Category.id_comp]
+    rw [← Under.w a, Category.assoc, pushout.condition, ← toUnit, comp_toUnit_assoc,
+      toUnit_unit, Category.id_comp]
     rfl)
 
 /-- The literal cofiber quotient kills the original pointed morphism. -/
@@ -100,15 +95,8 @@ def wedgeToProduct (X Y : PointedSpaces (k := k)) :
   pushout.desc
     (prod.lift (𝟙 X.right) (isTerminalTensorUnit.from X.right ≫ Y.hom))
     (prod.lift (isTerminalTensorUnit.from Y.right ≫ X.hom) (𝟙 Y.right)) (by
-      apply prod.hom_ext
-      · simp only [Category.assoc, prod.lift_fst, Category.comp_id]
-        have h : Y.hom ≫ isTerminalTensorUnit.from Y.right = 𝟙 _ :=
-          isTerminalTensorUnit.hom_ext _ _
-        rw [← Category.assoc, h, Category.id_comp]
-      · simp only [Category.assoc, prod.lift_snd, Category.comp_id]
-        have h : X.hom ≫ isTerminalTensorUnit.from X.right = 𝟙 _ :=
-          isTerminalTensorUnit.hom_ext _ _
-        rw [← Category.assoc, h, Category.id_comp])
+      rw [← toUnit, ← toUnit]
+      apply prod.hom_ext <;> simp)
 
 /-- The actual wedge map is the native pushout map of both pointed maps. -/
 def wedgeMap {X Y X' Y' : PointedSpaces (k := k)} (a : X ⟶ X') (b : Y ⟶ Y') :
@@ -152,22 +140,12 @@ def smashDiagonal (X : PointedSpaces (k := k)) : X ⟶ smash X X :=
   Under.homMk (prod.lift (𝟙 X.right) (𝟙 X.right) ≫ smashQuotient X X) (by
     have h : X.hom ≫ prod.lift (𝟙 X.right) (𝟙 X.right) =
         X.hom ≫ pushout.inl X.hom X.hom ≫ wedgeToProduct X X := by
-      apply prod.hom_ext
-      · simp [wedgeToProduct]
-      · simp only [Category.assoc, prod.lift_snd, Category.comp_id,
-          wedgeToProduct, pushout.inl_desc_assoc]
-        have h0 : X.hom ≫ isTerminalTensorUnit.from X.right = 𝟙 _ :=
-          isTerminalTensorUnit.hom_ext _ _
-        rw [← Category.assoc, h0, Category.id_comp]
+      rw [wedgeToProduct, ← toUnit]
+      apply prod.hom_ext <;> simp
     rw [← Category.assoc, h]
     change (X.hom ≫ pushout.inl X.hom X.hom ≫ wedgeToProduct X X) ≫
       pushout.inl _ _ = pushout.inr _ _
-    rw [Category.assoc, Category.assoc, pushout.condition,
-      ← Category.assoc, ← Category.assoc]
-    have h0 : (X.hom ≫ pushout.inl X.hom X.hom) ≫
-        isTerminalTensorUnit.from (wedge X X) = 𝟙 _ :=
-      isTerminalTensorUnit.hom_ext _ _
-    dsimp only [wedge] at h0 ⊢
-    rw [h0, Category.id_comp])
+    rw [Category.assoc, Category.assoc, pushout.condition, ← toUnit]
+    simp [wedge])
 
 end MathlibExt.AlgebraicGeometry.PointedMotivicQuotients
