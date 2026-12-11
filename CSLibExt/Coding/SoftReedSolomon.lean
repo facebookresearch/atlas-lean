@@ -15,9 +15,12 @@ import Mathlib.Data.Nat.Sqrt
 /-!
 # Interpolation with soft symbol weights for Reed–Solomon words
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.3, (12.18) and Theorem 12.3.1, p. 260.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.3, Eq. (12.18) and Theorem 12.3.1, p. 260. The theorem states
+an algorithm for positive integer symbol weights, with runtime polynomial in length and total
+weight. Here interpolation and an exact finite list are proved for nonnegative weights at
+distinct nodes, without a time bound.
 -/
 
 public section
@@ -141,10 +144,12 @@ degree below $k$ with $S(P)^2>wV$. For $k=1$ its size is at most $|F|$. Otherwis
 most $\lfloor D/w\rfloor$, with $D=\max\{(wU+2)(\lfloor\sqrt{wV}\rfloor+1)-1,0\}$.
 The parameter restrictions ensure neither subtraction changes under truncation.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.3, Theorem 12.3.1, p. 260. The statement concerns the
-algebraic list and its size, not the cost of computing it. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.3, Theorem 12.3.1, p. 260, states polynomial-time listing above
+the strict score threshold for positive integer weights. Here the exact positive-score list is
+proved to exist for nonnegative weights, with an explicit cardinality bound (including $k=1$),
+not a runtime estimate. -/
 theorem exists_soft_decision_list [Fintype F] {α : Fin n → F} (hα : Function.Injective α)
     (M : Fin n → F → ℕ) (hk : 1 ≤ k) :
     let w := k-1
