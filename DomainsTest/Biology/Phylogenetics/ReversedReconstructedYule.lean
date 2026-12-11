@@ -13,7 +13,8 @@ import Domains.Biology.Phylogenetics.ReversedReconstructedYule
 
 open Phylogenetics.Reconstructed Real
 
-private noncomputable def halfSample : Parameters := ⟨2, 1, ⟨1/2, by norm_num⟩, by norm_num, by norm_num⟩
+private noncomputable def halfSample : Parameters :=
+  ⟨2, 1, ⟨1 / 2, by norm_num⟩, by norm_num, by norm_num⟩
 
 -- Incomplete sampling can yield an exactly linear clock: ψλ = λ − μ, even though μ ≠ 0.
 example (t : ℝ) : halfSample.clock t = t := by
@@ -28,7 +29,8 @@ example (z : Fin 1 → ℝ) (h : z 0 = 1) : reconstructed halfSample z 1 = 0 := 
   simp only [hz]
   norm_num
 
-private noncomputable def quarterSample : Parameters := ⟨2, 1, ⟨1/4, by norm_num⟩, by norm_num, by norm_num⟩
+private noncomputable def quarterSample : Parameters :=
+  ⟨2, 1, ⟨1 / 4, by norm_num⟩, by norm_num, by norm_num⟩
 
 -- For a genuinely nonlinear clock, two Yule waits of log 2 give event times log 3 and log 7,
 -- not log 3 and log 9: the second calendar wait depends on the first event time.
@@ -42,3 +44,25 @@ example : nextEvent quarterSample 0 (log 2) = log 3 ∧
 -- The conditional survival factors use two distinct merger partners; the stem is not a merger.
 example : pendantUnmerged 2 4 = 1 / 6 ∧ pendantUnmerged 1 4 = 0 := by
   norm_num [pendantUnmerged, Nat.choose]
+
+-- The same calendar waiting interval (log 2) has different conditional survival at two epochs.
+example : (ProbabilityTheory.expMeasure 1).real {e | log 2 < nextEvent quarterSample 0 e} = 2/3 ∧
+    (ProbabilityTheory.expMeasure 1).real
+      {e | log 4 < nextEvent quarterSample (log 2) e} = 3/5 := by
+  have h₂ : 0 ≤ log 2 := log_nonneg (by norm_num)
+  have h₄ : log 2 ≤ log 4 := log_le_log (by norm_num) (by norm_num)
+  have tail {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
+      (ProbabilityTheory.expMeasure 1).real {e | t < nextEvent quarterSample s e} =
+        quarterSample.survivalDenominator s / quarterSample.survivalDenominator t := by
+    have h := nextEvent_survival quarterSample (j := 1) (by decide) hs hst
+    rw [quarterSample.integral_rate hs hst] at h
+    simp only [Nat.cast_one, one_mul, neg_sub, exp_sub] at h
+    have hd (x : ℝ) (hx : 0 ≤ x) : 0 < quarterSample.survivalDenominator x := by
+      have h := one_le_exp hx
+      norm_num [Parameters.survivalDenominator, Parameters.growth, Parameters.sampledBirth,
+        quarterSample]
+      linarith
+    simpa only [Parameters.clock, exp_log (hd s hs), exp_log (hd t (hs.trans hst))] using h
+  rw [tail le_rfl h₂, tail h₂ h₄]
+  norm_num [Parameters.survivalDenominator, Parameters.growth, Parameters.sampledBirth,
+    quarterSample, exp_log (by norm_num : (0 : ℝ) < 2), exp_log (by norm_num : (0 : ℝ) < 4)]

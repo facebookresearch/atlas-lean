@@ -564,8 +564,8 @@ private theorem pairFactor_prod (j n : ℕ) :
       change pairFactor j (m + 2) * (∏ i : Fin m, pairFactor j (m + 1 - (i : ℕ))) = _
       rw [show (∏ i : Fin m, pairFactor j (m + 1 - (i : ℕ))) = pendantUnmerged j (m + 1) from ih]
       by_cases h : j < m + 2
-      · rw [pairFactor, ite_eq_left h, pendantUnmerged j (m + 2), ite_eq_right (by omega)]
-        rfl
+      · conv_rhs => rw [pendantUnmerged, ite_eq_right (by omega)]
+        rw [pairFactor, ite_eq_left h]
       · simp [pairFactor, h, pendantUnmerged, show m + 2 ≤ max 1 j by omega,
           show m + 1 ≤ max 1 j by omega]
 
