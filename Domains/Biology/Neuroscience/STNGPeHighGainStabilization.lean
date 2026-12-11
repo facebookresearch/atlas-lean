@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import MathlibExt.Analysis.ODE.MaximalSolution
+import MathlibExt.Analysis.SpecialFunctions.ArtanhBounds
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -47,13 +48,6 @@ Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, §3.1 (acti
 this particular activation is chosen here. -/
 def sigmoid (u : ℝ) : ℝ := (1 + Real.tanh u) / 2
 
-private theorem tanh_derivative (u : ℝ) : HasDerivAt Real.tanh (1 / Real.cosh u ^ 2) u := by
-  have heq : Real.tanh = fun t => Real.sinh t / Real.cosh t :=
-    funext Real.tanh_eq_sinh_div_cosh
-  rw [heq]
-  simpa only [← sq, Real.cosh_sq_sub_sinh_sq] using
-    (Real.hasDerivAt_sinh u).fun_div (Real.hasDerivAt_cosh u) (Real.cosh_pos u).ne'
-
 /-- The activation on the whole real line takes values strictly between zero and one, is strictly
 increasing, and has derivative in `(0,1/2]` everywhere, attaining `1/2` at zero.
 
@@ -61,12 +55,11 @@ Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, §3.1 and A
 (activation hypotheses); the bounds for this concrete choice are derived here. -/
 theorem sigmoid_properties : (∀ u, sigmoid u ∈ Ioo 0 1) ∧ StrictMono sigmoid ∧
     (∀ u, deriv sigmoid u ∈ Ioc 0 (1 / 2)) ∧ deriv sigmoid 0 = 1 / 2 := by
-  have hd (u : ℝ) : deriv sigmoid u = 1 / Real.cosh u ^ 2 / 2 :=
-    (((tanh_derivative u).const_add 1).div_const 2).deriv
+  have hd (u : ℝ) : deriv sigmoid u = (1 - Real.tanh u ^ 2) / 2 :=
+    (((Real.hasDerivAt_tanh u).const_add 1).div_const 2).deriv
   have hb (u : ℝ) : deriv sigmoid u ∈ Ioc 0 (1 / 2) := by
     rw [hd]
-    have hc : 1 ≤ Real.cosh u ^ 2 := by nlinarith [Real.one_le_cosh u]
-    exact ⟨by positivity, by linarith [(div_le_one (by positivity : 0 < Real.cosh u ^ 2)).2 hc]⟩
+    exact ⟨by linarith [Real.tanh_sq_lt_one u], by linarith [sq_nonneg (Real.tanh u)]⟩
   refine ⟨fun u => ⟨?_, ?_⟩, strictMono_of_deriv_pos (fun u => (hb u).1), hb, ?_⟩
   · unfold sigmoid
     linarith [Real.neg_one_lt_tanh u]
@@ -125,15 +118,17 @@ def estimateRhs (d : Fin 2 → ℝ → ℝ → ℝ) (β : Fin 2 → ℝ → ℝ)
     (∫ s in (0 : ℝ)..1, (x i s (t - d i r s)) ^ 2)
 
 /-- At gain `k` and proposed damping `γ`, this is the Appendix estimate restricted to zero
-kernels and delays, all auxiliary weights one, and equilibrium `(1/2,1/2)`. Every global field
-solution with initial rates in the sigmoid range on `[0,1]` must satisfy `V′(t) ≤ estimateRhs`
-at every `t ≥ 0` where `V` has the given derivative. The unit majorants satisfy (A5) for zero
-kernels. This is an assertion to be tested, not an assumption that it holds.
+kernels and delays, all auxiliary weights one, and equilibrium `(1/2,1/2)`. Consider only global
+field solutions whose two spatial profiles are constant on `[0,1]` at every time and whose
+initial rates lie in the sigmoid range. Each must satisfy `V′(t) ≤ estimateRhs` at every `t ≥ 0`
+where `V` has the given derivative. The unit majorants satisfy (A5) for zero kernels.
 
 Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, Appendix Lemma 1,
 (A4)–(A5) and footnote 4. -/
 def UnitWeightEstimate (k γ : ℝ) : Prop :=
-  ∀ z, IsFieldSolution 0 0 k z → (∀ i r, r ∈ Icc 0 1 → z i r 0 ∈ range sigmoid) →
+  ∀ z, IsFieldSolution 0 0 k z →
+    (∀ i t, EqOn (fun r => z i r t) (fun _ => z i 0 t) (Icc 0 1)) →
+    (∀ i r, r ∈ Icc 0 1 → z i r 0 ∈ range sigmoid) →
     ∀ t ≥ 0, ∀ v, HasDerivAt (energy 0 1 (fun i r s => z i r s - 1 / 2)) v t →
       v ≤ estimateRhs 0 1 1 1 γ (fun i r s => z i r s - 1 / 2) t
 
@@ -141,31 +136,31 @@ private def velocity (k u : ℝ) : ℝ := -u - Real.tanh (k * u) / 2
 
 private theorem exists_trajectory (k : ℝ≥0) (a : ℝ) :
     ∃ x : ℝ → ℝ, x 0 = a ∧ ∀ t, HasDerivAt x (velocity k (x t)) t := by
-  have hd (u : ℝ) : HasDerivAt (velocity k)
-      (-1 - (1 / Real.cosh (k * u) ^ 2 * k) / 2) u := by
-    exact (hasDerivAt_id u).neg.sub
-      (((tanh_derivative (k * u)).comp u (hasDerivAt_const_mul (k : ℝ))).div_const 2)
+  let slope (u : ℝ) := 1 - Real.tanh (k * u) ^ 2
+  have hd (u : ℝ) : HasDerivAt (velocity k) (-1 - slope u * k / 2) u :=
+    (hasDerivAt_id u).neg.sub
+      (((Real.hasDerivAt_tanh (k * u)).comp u (hasDerivAt_const_mul (k : ℝ))).div_const 2)
   have hl : LipschitzWith (1 + k) (velocity k) := by
     apply lipschitzWith_of_nnNorm_deriv_le (fun u => (hd u).differentiableAt)
     intro u
     change ‖deriv (velocity k) u‖ ≤ (↑(1 + k : ℝ≥0) : ℝ)
-    have hq : 0 ≤ 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2 := by positivity
+    have hs : 0 ≤ slope u := sub_nonneg.mpr (Real.tanh_sq_lt_one _).le
+    have hq : 0 ≤ slope u * (k : ℝ) / 2 := by positivity
     rw [(hd u).deriv, Real.norm_eq_abs, abs_of_nonpos (by linarith only [hq])]
-    have hc : 1 ≤ Real.cosh (k * u) ^ 2 := by nlinarith [Real.one_le_cosh (k * u)]
-    have hle := (div_le_one (by positivity : 0 < Real.cosh (k * u) ^ 2)).2 hc
-    change -(-1 - 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2) ≤ 1 + (k : ℝ)
-    have hp : 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) ≤ (k : ℝ) :=
+    have hle : slope u ≤ 1 := sub_le_self _ (sq_nonneg _)
+    have hp : slope u * (k : ℝ) ≤ (k : ℝ) :=
       (mul_le_mul_of_nonneg_right hle k.2).trans_eq (one_mul _)
     have hhalf := (div_le_div_of_nonneg_right hp (by norm_num : (0 : ℝ) ≤ 2)).trans
       (half_le_self k.2)
     calc
-      _ = 1 + 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2 := by ring
+      _ = 1 + slope u * (k : ℝ) / 2 := by ring
       _ ≤ _ := add_le_add le_rfl hhalf
   exact (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
     (fun _ => velocity k) 0 a (1 + k) (hl.continuous.comp continuous_snd) (fun _ => hl)).exists
 
 /-- For every nonnegative gain there is a global solution of the zero-kernel, zero-delay field
-on `[0,1]`, initially `(3/4,1/2)` everywhere, with both initial rates in the sigmoid range.
+on `[0,1]`, spatially constant for each population at every time. Its initial rates are
+`(3/4,1/2)` everywhere, both in the sigmoid range.
 About `(1/2,1/2)` its unit-weight energy has derivative `−1/16 − tanh(k/4)/8` at zero, while
 the proposed right-hand side at zero is `(1−γ)/16` for every real `γ`.
 
@@ -173,6 +168,7 @@ Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, Eq. (3) and
 Lemma 1; the solution specialization and both evaluations are derived here. -/
 theorem exists_saturation_witness (k : ℝ≥0) :
     ∃ z, IsFieldSolution 0 0 k z ∧
+      (∀ i t, EqOn (fun r => z i r t) (fun _ => z i 0 t) (Icc 0 1)) ∧
       (∀ i r, z i r 0 = if i = 0 then 3 / 4 else 1 / 2) ∧
       (∀ i r, r ∈ Icc 0 1 → z i r 0 ∈ range sigmoid) ∧
       HasDerivAt (energy 0 1 (fun i r s => z i r s - 1 / 2))
@@ -182,7 +178,7 @@ theorem exists_saturation_witness (k : ℝ≥0) :
   let z (i : Fin 2) (_r t : ℝ) : ℝ := if i = 0 then x t + 1 / 2 else 1 / 2
   have hi (i : Fin 2) (r : ℝ) : z i r 0 = if i = 0 then 3 / 4 else 1 / 2 := by
     fin_cases i <;> norm_num [z, hx]
-  refine ⟨z, ?_, hi, ?_, ?_, ?_⟩
+  refine ⟨z, ?_, fun _ _ _ _ => rfl, hi, ?_, ?_, ?_⟩
   · intro i r _ t
     fin_cases i
     · convert (hder t).add_const (1 / 2) using 1 <;>
@@ -208,20 +204,21 @@ theorem exists_saturation_witness (k : ℝ≥0) :
     ring
 
 /-- For every nonnegative feedback gain `k` and real damping `γ`, if the unit-weight estimate
-holds for the admissible zero-kernel field, then `γ ≤ 2 + 2 tanh(k/4) < 4`.
+holds for spatially homogeneous, admissible zero-kernel solutions, then `γ ≤ 2 + 2 tanh(k/4) < 4`.
 
 Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, Appendix Lemma 1;
 this necessary bound on its damping coefficient is derived here. -/
 theorem damping_le_of_unitWeightEstimate (k : ℝ≥0) {γ : ℝ} (h : UnitWeightEstimate k γ) :
     γ ≤ 2 + 2 * Real.tanh (k / 4) ∧ 2 + 2 * Real.tanh (k / 4) < 4 := by
-  obtain ⟨z, hz, -, ha, hd, hr⟩ := exists_saturation_witness k
-  have hle := h z hz ha 0 le_rfl _ hd
+  obtain ⟨z, hz, hspace, -, ha, hd, hr⟩ := exists_saturation_witness k
+  have hle := h z hz hspace ha 0 le_rfl _ hd
   rw [hr] at hle
   constructor <;> linarith [Real.tanh_lt_one (k / 4)]
 
 /-- No real-valued damping coefficient on nonnegative gains tends to positive infinity and
-satisfies the Appendix derivative estimate even just on the zero-kernel, zero-delay, unit-weight
-field for every gain. This refutes the gain estimate, not stabilization of the neural field.
+satisfies the Appendix derivative estimate for every gain even when tested only on spatially
+homogeneous, admissible solutions with zero kernels, zero delays and unit weights. This refutes
+the gain estimate, not stabilization of the neural field.
 
 Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, Appendix Lemma 1;
 the counterexample to the claimed divergence is derived here. -/
