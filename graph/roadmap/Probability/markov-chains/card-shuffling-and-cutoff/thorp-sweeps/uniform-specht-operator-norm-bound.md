@@ -1,6 +1,6 @@
 # Uniform Specht operator-norm bound for Thorp sweeps
 
-One may choose the witnesses of the [uniform weighted Schatten moment bound](uniform-weighted-schatten-moment-bound.md) so that, for every integer $d\ge1$ and every Young diagram $\mu$ of size $2^d$,
+One may choose the witnesses of the [uniform weighted Schatten moment bound](weighted-sweep-moments/weighted-schatten-bound-for-physical-thorp-sweeps.md) so that, for every integer $d\ge1$ and every Young diagram $\mu$ of size $2^d$,
 
 $$
 \|Q_{d,\mu}\|_{\mathrm{op}}\le D_\mu^{-3/(4p_*)}.
@@ -10,13 +10,16 @@ Here $D_\mu$ is the dimension of the tabloid Hilbert Specht space and $Q_{d,\mu}
 
 ## Depends on
 
-- [Uniform weighted Schatten moment bound for Thorp sweeps](uniform-weighted-schatten-moment-bound.md)
+- [Weighted Schatten moment bound for the physical Thorp sweep](weighted-sweep-moments/weighted-schatten-bound-for-physical-thorp-sweeps.md)
 - [Physical Thorp pair steps and Specht Fourier averages](physical-thorp-step-and-specht-averages.md)
 - [Tabloid Specht modules and all-copy subgroups on occupied boards](occupied-board-specht-model.md)
 
 ## Proof depends on
 
-The uniform dimension-decay estimate in the named solution and the comparison of real powers for $D_\mu\ge1$.
+- [Uniform dimension decay of the physical Thorp sweep](weighted-sweep-moments/physical-thorp-sweep-dimension-decay.md)
+- [Schatten moment bound by the operator norm](weighted-sweep-moments/schatten-moment-by-operator-norm.md), for the moment inequality with the shared witnesses.
+
+The named solution also uses the comparison of real powers for $D_\mu\ge1$.
 
 ## Expansion
 
