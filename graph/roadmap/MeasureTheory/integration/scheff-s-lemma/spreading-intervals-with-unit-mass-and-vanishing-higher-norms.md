@@ -6,7 +6,7 @@ $$
  \|f_i\|_{L^p(\mathbb R)}=i^{1/p-1}.
 $$
 
-Consequently $f_i$ converges to zero in every $L^p(\mathbb R)$ with $1<p<\infty$, while $\|f_i\|_{L^1(\mathbb R)}=1$ for every $i$ and there is no convergence to zero in $L^1$. At each fixed point the sequence is eventually zero: the difference between the exponents is not a failure of pointwise convergence.
+Consequently $f_i\to0$ in $L^p(\mathbb R)$ for every $1<p<\infty$. At $p=1$ the norm is always one, and the sequence has no $L^1(\mathbb R)$ limit.
 
 ## Depends on
 
@@ -17,6 +17,7 @@ Consequently $f_i$ converges to zero in every $L^p(\mathbb R)$ with $1<p<\infty$
 ## Proof depends on
 
 - [Lebesgue measure of a half-open interval](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md): the interval has length $i$; including its right endpoint does not affect its Lebesgue measure. Integrating the constant height $i^{-p}$ on this interval gives $i^{1-p}$.
+- [Integral of a constant on a set](../nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): integrating $i^{-p}$ on an interval of length $i$ gives $i^{1-p}$. At $p=1$, the sets where $f_i$ and $f_{2i}$ are nonzero are disjoint, so $\|f_i-f_{2i}\|_1=1+1=2$. This rules out an $L^1$ limit, not just the zero limit.
 
 ## Sources
 
