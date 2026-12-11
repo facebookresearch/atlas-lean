@@ -513,6 +513,205 @@ private theorem endpoint_eq (p : Model) (q : ℝ × p.Hist) (hn : ∀ u, 0 ≤ q
   simp only [zero_sub, hs, extended, max_eq_right (hn _), clip, min_eq_right h1, max_eq_right h0]
   ring
 
+private abbrev HistPos (p : Model) := {h : p.Hist // ∀ u, 0 ≤ h u}
+
+private noncomputable def boundary (p : Model) (q : UnitAddCircle × p.HistPos) : ℝ :=
+  p.renewal q.1 (fun x => q.2.1 (projIcc _ _ (neg_nonpos.mpr p.maxAge_pos.le) x)) 0
+
+private theorem boundary_continuous (p : Model) : Continuous p.boundary := by
+  have hπ : Topology.IsOpenQuotientMap ((↑) : ℝ → UnitAddCircle) :=
+    QuotientAddGroup.isOpenQuotientMap_mk
+  have h := hπ.prodMap (Topology.IsOpenQuotientMap.id (X := p.HistPos))
+  apply h.isQuotientMap.continuous_iff.mpr
+  have hc : Continuous fun q : ℝ × p.HistPos => p.endpoint (q.1, q.2.1) :=
+    p.endpoint_continuous.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
+  exact hc.congr (fun q => p.endpoint_eq (q.1, q.2.1) q.2.2)
+
+private theorem renewal_congr (p : Model) {θ : UnitAddCircle} {F G : ℝ → ℝ} {t : ℝ}
+    (H : ∀ a ∈ Icc p.A₀ p.A₁, F (t - a) = G (t - a)) : p.renewal θ F t = p.renewal θ G t := by
+  apply intervalIntegral.integral_congr
+  intro a ha
+  rw [uIcc_of_le p.ages.le] at ha
+  simp only [H a ha]
+
+private theorem renewal_shift (p : Model) (θ : UnitAddCircle) (N : ℝ → ℝ) (s t : ℝ) :
+    p.renewal (θ + ↑s) (fun x => N (s + x)) t = p.renewal θ N (s + t) := by
+  apply intervalIntegral.integral_congr
+  intro a _
+  rw [add_assoc θ, ← AddCircle.coe_add, ← add_sub_assoc]
+
+private theorem renewal_continuous {X : Type*} [TopologicalSpace X] (p : Model)
+    {F : X × ℝ → ℝ} (hF : Continuous F) (hn : ∀ q, 0 ≤ F q) {phase : X → UnitAddCircle}
+    (hphase : Continuous phase) : Continuous fun q : X × ℝ =>
+      p.renewal (phase q.1) (fun u => F (q.1, u)) q.2 := by
+  let H (q : X × ℝ) : p.HistPos := ⟨⟨fun u => F (q.1, q.2 + u),
+    hF.comp (continuous_const.prodMk (continuous_const.add continuous_subtype_val))⟩,
+    fun _ => hn _⟩
+  have hH : Continuous H := by
+    apply Continuous.subtype_mk
+    apply ContinuousMap.continuous_of_continuous_uncurry
+    exact hF.comp ((continuous_fst.comp continuous_fst).prodMk
+      ((continuous_snd.comp continuous_fst).add (continuous_subtype_val.comp continuous_snd)))
+  have hc := p.boundary_continuous.comp (((hphase.comp continuous_fst).add
+    ((AddCircle.continuous_mk' (1 : ℝ)).comp continuous_snd)).prodMk hH)
+  apply hc.congr
+  intro q
+  rw [← zero_add q.2, add_comm 0 q.2, ← p.renewal_shift (phase q.1) (fun u => F (q.1, u)) q.2 0]
+  apply p.renewal_congr
+  intro a ha
+  have h : 0 - a ∈ Icc (-p.A₁) 0 := ⟨by linarith [ha.2], by linarith [ha.1, p.age_pos]⟩
+  change F (q.1, _ + (projIcc _ _ _ _ : ℝ)) = _
+  rw [projIcc_of_mem h]; simp
+
+private noncomputable def start (p : Model) (z : p.State) (t : ℝ) : ℝ :=
+  z.1.2 (projIcc _ _ (neg_nonpos.mpr p.maxAge_pos.le) t)
+
+private noncomputable def slab (p : Model) : ℕ → p.State → ℝ → ℝ
+  | 0, z, t => p.start z t
+  | n + 1, z, t => if t ≤ 0 then p.start z t else p.renewal z.1.1 (p.slab n z) t
+
+private theorem slab_past (p : Model) (n : ℕ) (z : p.State) {t : ℝ} (ht : t ≤ 0) :
+    p.slab n z t = p.start z t := by cases n <;> simp [slab, ht]
+
+private theorem slab_nonneg (p : Model) (n : ℕ) (z : p.State) (t : ℝ) : 0 ≤ p.slab n z t := by
+  induction n generalizing t with
+  | zero => exact z.2.1 _
+  | succ n ih =>
+    simp only [slab]; split
+    · exact z.2.1 _
+    · exact (p.renewal_mem_bounds _ _ _ (fun a _ => ih _)).1
+
+private theorem slab_continuous (p : Model) (n : ℕ) :
+    Continuous fun q : p.State × ℝ => p.slab n q.1 q.2 := by
+  have H : Continuous fun q : p.State × ℝ => p.start q.1 q.2 := by dsimp [start]; fun_prop
+  induction n with
+  | zero => exact H
+  | succ n ih =>
+    apply H.if_le (p.renewal_continuous ih (fun q => p.slab_nonneg n q.1 q.2)
+      (continuous_fst.comp continuous_subtype_val)) continuous_snd continuous_const
+    rintro ⟨z, t⟩ (rfl : t = 0)
+    calc p.start z 0 = p.renewal z.1.1 (p.start z) 0 := by
+          simpa only [start, projIcc_right] using z.2.2
+         _ = _ := p.renewal_congr fun a ha => (p.slab_past n z (by linarith [p.age_pos, ha.1])).symm
+
+private theorem slab_stable (p : Model) (n : ℕ) (z : p.State) {t : ℝ} (ht : t ≤ n * p.A₀) :
+    p.slab (n + 1) z t = p.slab n z t := by
+  induction n generalizing t with
+  | zero => rw [p.slab_past _ z (by simpa using ht)]; rfl
+  | succ n ih =>
+    by_cases h0 : t ≤ 0
+    · rw [p.slab_past _ z h0, p.slab_past _ z h0]
+    · simp only [slab, if_neg h0]
+      apply p.renewal_congr
+      intro a ha
+      apply ih
+      rw [Nat.cast_succ, add_mul, one_mul] at ht
+      linarith [ha.1]
+
+private noncomputable def trajectory (p : Model) (z : p.State) (t : ℝ) : ℝ :=
+  p.slab ⌈t / p.A₀⌉₊ z t
+
+private theorem trajectory_eq_slab (p : Model) (z : p.State) {t : ℝ} (n : ℕ)
+    (ht : t ≤ n * p.A₀) : p.trajectory z t = p.slab n z t := by
+  let k := ⌈t / p.A₀⌉₊
+  have hk : k ≤ n := Nat.ceil_le.mpr ((div_le_iff₀ p.age_pos).mpr ht)
+  have H : t ≤ k * p.A₀ := (div_le_iff₀ p.age_pos).mp (Nat.le_ceil _)
+  change p.slab k z t = p.slab n z t
+  induction n, hk using Nat.le_induction with
+  | base => rfl
+  | succ n hn ih =>
+    apply ih.trans (p.slab_stable n z ?_).symm
+    exact H.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) p.age_pos.le)
+
+private theorem trajectory_continuous (p : Model) :
+    Continuous fun q : p.State × ℝ => p.trajectory q.1 q.2 := by
+  apply continuous_iff_continuousAt.mpr
+  intro q
+  obtain ⟨n, hn⟩ := exists_nat_gt (q.2 / p.A₀)
+  have ht := (div_lt_iff₀ p.age_pos).mp hn
+  apply (p.slab_continuous n).continuousAt.congr_of_eventuallyEq
+  filter_upwards [((isOpen_lt continuous_snd continuous_const).mem_nhds ht)] with x hx
+  exact p.trajectory_eq_slab x.1 n (le_of_lt hx)
+
+private theorem trajectory_past (p : Model) (z : p.State) {t : ℝ} (ht : t ≤ 0) :
+    p.trajectory z t = p.start z t := p.slab_past _ _ ht
+
+private theorem trajectory_solves (p : Model) (z : p.State) {t : ℝ} (ht : 0 ≤ t) :
+    p.trajectory z t = p.renewal z.1.1 (p.trajectory z) t := by
+  rcases ht.eq_or_lt with rfl | ht
+  · rw [p.trajectory_past z le_rfl]
+    calc p.start z 0 = p.renewal z.1.1 (p.start z) 0 := by
+          simpa only [start, projIcc_right] using z.2.2
+         _ = _ := p.renewal_congr fun a ha => (p.trajectory_past z (by linarith [p.age_pos, ha.1])).symm
+  · obtain ⟨n, hn⟩ := exists_nat_ge (t / p.A₀)
+    have htn := (div_le_iff₀ p.age_pos).mp hn
+    rw [p.trajectory_eq_slab z (n + 1) (by push_cast; nlinarith [p.age_pos]), slab, if_neg ht.not_ge]
+    exact p.renewal_congr fun a ha => (p.trajectory_eq_slab z n (by linarith [ha.1, p.age_pos])).symm
+
+private noncomputable def evolve (p : Model) (s : ℝ≥0) (z : p.State) : p.State := by
+  let h : p.Hist := ⟨fun u => p.trajectory z (s + u), p.trajectory_continuous.comp
+    (continuous_const.prodMk (continuous_const.add continuous_subtype_val))⟩
+  refine ⟨(z.1.1 + ↑(s : ℝ), h), (fun u => p.slab_nonneg _ _ _), ?_⟩
+  change p.trajectory z ((s : ℝ) + 0) = _
+  rw [add_zero, p.trajectory_solves z s.2, ← add_zero (s : ℝ), ← p.renewal_shift]
+  apply p.renewal_congr
+  intro a ha
+  have hmem : 0 - a ∈ Icc (-p.A₁) 0 := ⟨by linarith [ha.2], by linarith [p.age_pos, ha.1]⟩
+  change p.trajectory z _ = p.trajectory z (_ + (projIcc _ _ _ _ : ℝ))
+  rw [projIcc_of_mem hmem]; simp
+
+private theorem trajectory_shift (p : Model) (z : p.State) (s : ℝ≥0) {x : ℝ} (hx : -p.A₁ ≤ x) :
+    p.trajectory (p.evolve s z) x = p.trajectory z (s + x) := by
+  apply p.methodSteps (P := fun t => p.trajectory (p.evolve s z) t = p.trajectory z (s + t)) _ _ x hx
+  · intro t ht
+    rw [p.trajectory_past _ ht.2]
+    change p.trajectory z (_ + (projIcc _ _ _ t : ℝ)) = _
+    rw [projIcc_of_mem ht]
+  · intro t ht ih
+    rw [p.trajectory_solves _ ht, p.trajectory_solves z (add_nonneg s.2 ht), ← p.renewal_shift]
+    exact p.renewal_congr ih
+
+/-- The continuous semiflow on endpoint-compatible nonnegative histories of a renewal model:
+time `s` adds `s` to the year phase and shifts the unique population trajectory, obtained by
+successive renewal on intervals of length `A₀`, by `s` along the history window `[-A₁,0]`.
+
+Sources: Arlot, Marmi and Papini, §2, equation (2.1) and the construction of `Tˢ` after (2.3). -/
+noncomputable def semiflow (p : Model) : Flow ℝ≥0 p.State where
+  toFun := p.evolve
+  cont' := by
+    apply Continuous.subtype_mk
+    apply Continuous.prodMk
+    · exact (continuous_fst.comp (continuous_subtype_val.comp continuous_snd)).add
+        ((AddCircle.continuous_mk' (1 : ℝ)).comp (continuous_subtype_val.comp continuous_fst))
+    · apply ContinuousMap.continuous_of_continuous_uncurry
+      apply p.trajectory_continuous.comp
+      exact (continuous_snd.comp continuous_fst).prodMk
+        ((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).add
+          (continuous_subtype_val.comp continuous_snd))
+  map_add' s t z := by
+    apply Subtype.ext; apply Prod.ext
+    · change z.1.1 + ↑((s : ℝ) + t) = z.1.1 + ↑(t : ℝ) + ↑(s : ℝ)
+      rw [AddCircle.coe_add]; abel
+    · ext u
+      change p.trajectory z (((s : ℝ) + t) + u) = p.trajectory (p.evolve t z) (s + u)
+      rw [p.trajectory_shift z t (u.2.1.trans (le_add_of_nonneg_left s.2))]
+      congr 1; ring
+  map_zero' z := by
+    apply Subtype.ext; apply Prod.ext
+    · change z.1.1 + ↑(0 : ℝ) = _; simp
+    · ext u
+      change p.trajectory z (0 + u) = _
+      rw [zero_add, p.trajectory_past z u.2.2]; simp [start]
+
+/-- The semiflow constructed from each model realizes the shifted phase and entire history
+of a continuous nonnegative trajectory solving the renewal integral for every `t ≥ 0`.
+
+Sources: Arlot, Marmi and Papini, §2, (2.1) and the definition of `Tˢ` after (2.3). -/
+theorem generates_semiflow (p : Model) : p.Generates p.semiflow := by
+  intro z
+  exact ⟨⟨p.trajectory z, p.trajectory_continuous.comp (continuous_const.prodMk continuous_id)⟩,
+    fun _ => p.slab_nonneg _ _ _, fun _ ht => p.trajectory_solves z ht, fun _ => ⟨rfl, fun _ => rfl⟩⟩
+
 /-- For every renewal model with `c₀ m₀ > 2`, its set of compatible, phase-labelled histories
 with values in `[floor,ceiling]` and Lipschitz bound `slope` is compact in the phase and
 uniform-history topology. The seasonal coefficient need not be continuous.
@@ -547,23 +746,30 @@ theorem trappingSet_compact (p : Model) (hg : 2 < p.c₀ * p.m₀) : IsCompact p
     have hn : ∀ u, 0 ≤ q.2 u := fun u => (p.floor_pos hg).le.trans (he.1 u).1
     exact ⟨⟨π q, hn, hq.2.trans (p.endpoint_eq q hn)⟩, he, rfl⟩
 
-/-- In the continuous semiflow generated by an uncoupled renewal model, assume
-`A₁ ≥ max(2A₀,A₀+1)` and `c₀ m₀ > 2`. Its positive bounded Lipschitz region `K` is compact
-and forward invariant. The intersection of its integer-time images is compact and maps onto
+/-- For positive ages `A₀ < A₁`, fertility scale `m₀ > 0`, exponent `γ ≥ 1` and winter length
+`0 < winter < 1`, suppose `N m(N)` is uniformly continuous on `[0,∞)`. Assume
+`m₀/2 ≤ m(N) ≤ m₀` on `[0,1]` and `min(1/2,N^(-γ)) m₀ ≤ m(N) ≤ m₀ N^(-γ)` for `N ≥ 1`.
+The locally integrable, annually periodic season takes values in `[0,1]` and equals one on
+an interval of length `1-winter` each year. Assume `A₁ ≥ max(2A₀,A₀+1)` and `c₀ m₀ > 2`,
+where `c₀` integrates linear survival `1-a/A₁` from `A₀+winter` to `A₀+1`. With
+`Nmax = m₀(A₁/2)(1-A₀/A₁)`, let `K` be the compatible phase-labelled histories on `[-A₁,0]`
+between `(c₀ m₀/2) Nmax^(1-γ)` and `Nmax`, with Lipschitz bound `m₀(3-A₀/A₁)`.
+Then `K` is compact and forward invariant for the constructed renewal semiflow. The intersection of its integer-time images is compact and maps onto
 itself at every nonnegative real time. Every neighborhood of this intersection contains
 all sufficiently late images of `K`. The attraction statement concerns `K`, not all histories.
 
 Sources: Arlot, Marmi and Papini, *Coupling the Yoccoz–Birkeland population model with price
 dynamics*, §2, Theorem 2.1(1),(3); uniform attraction on `K` is derived here. -/
-theorem trappingSet_and_attractor (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates φ)
+theorem trappingSet_and_attractor (p : Model)
     (hage : max (2 * p.A₀) (p.A₀ + 1) ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
+    let φ := p.semiflow
     let K := p.trappingSet
     let Λ := ⋂ n : ℕ, φ (n : ℝ≥0) '' K
     IsCompact K ∧ IsInvariant φ K ∧ IsCompact Λ ∧ (∀ s, φ s '' Λ = Λ) ∧
       ∀ U ∈ 𝓝ˢ Λ, ∀ᶠ s in atTop, φ s '' K ⊆ U :=
-  ⟨p.trappingSet_compact hg, p.trappingSet_forward hφ hage hg,
-    φ.compact_invariant_attracting_iInter_nat_image (p.trappingSet_compact hg)
-      (p.trappingSet_forward hφ hage hg)⟩
+  ⟨p.trappingSet_compact hg, p.trappingSet_forward p.generates_semiflow hage hg,
+    p.semiflow.compact_invariant_attracting_iInter_nat_image (p.trappingSet_compact hg)
+      (p.trappingSet_forward p.generates_semiflow hage hg)⟩
 
 /-- For a generated renewal semiflow, the trajectory from zero at any phase has zero history
 at every nonnegative time; only its year phase advances.
