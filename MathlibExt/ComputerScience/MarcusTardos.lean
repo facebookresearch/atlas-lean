@@ -55,6 +55,7 @@ def ContainsPermutationMatrix {n k : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
 /-- The number of one entries in a square binary matrix. -/
 def binaryMatrixOneCount {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : ℕ :=
   ((Finset.univ : Finset (Fin n × Fin n)).filter fun ij => A ij.1 ij.2 = true).card
+
 private theorem ofFn_getD_eq {k : ℕ} (f : Fin k → ℕ) (i : ℕ) (h : i < k) :
     (List.ofFn f).getD i 0 = f ⟨i, h⟩ := by
   have hlen : i < (List.ofFn f).length := by simp [List.length_ofFn, h]
@@ -195,10 +196,11 @@ private theorem avoids_one_eq_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
     (π : Equiv.Perm (Fin 1)) (h : ¬ ContainsPermutationMatrix A π) :
     binaryMatrixOneCount A = 0 := by
   unfold binaryMatrixOneCount
-  have hempty : ((Finset.univ : Finset (Fin n × Fin n)).filter fun ij => A ij.1 ij.2 = true) = ∅ := by
+  have hempty :
+      ((Finset.univ : Finset (Fin n × Fin n)).filter fun ij => A ij.1 ij.2 = true) = ∅ := by
     apply Finset.eq_empty_of_forall_notMem
     intro ij hij
-    simp at hij
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hij
     exact h (contains_of_one A π ij.1 ij.2 hij)
   rw [hempty]
   rfl
@@ -212,11 +214,9 @@ private theorem fiber_card_le {n m I : ℕ} (hm : 0 < m) :
     · intro x _
       simp
     · intro x hx y hy hxy
-      simp at hx hy
-      simp at hxy
-      have hxdiv : x.val / m = I := hx
-      have hydiv : y.val / m = I := hy
-      have hxmod : x.val % m = y.val % m := hxy
+      have hxdiv : x.val / m = I := by simpa using hx
+      have hydiv : y.val / m = I := by simpa using hy
+      have hxmod : x.val % m = y.val % m := by simpa using hxy
       have hxeq : m * (x.val / m) + x.val % m = x.val := Nat.div_add_mod _ _
       have hyeq : m * (y.val / m) + y.val % m = y.val := Nat.div_add_mod _ _
       rw [hxdiv] at hxeq
@@ -270,8 +270,7 @@ private theorem linear_bound_aux {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin 
         have hle : i.val / m ≤ n / m := by
           apply Nat.div_le_div_right
           exact Nat.le_of_lt i.isLt
-        simp [q]
-        exact Nat.lt_succ_of_le hle
+        simpa [q] using Nat.lt_succ_of_le hle
       -- block ones as a finset
       let blockOnes : Fin q → Fin q → Finset (Fin n × Fin n) :=
         fun I J => Finset.univ.filter
@@ -428,7 +427,8 @@ private theorem linear_bound_aux {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin 
         -- pigeonhole on row-sets
         let s := (Finset.univ : Finset (Fin q)).filter fun J => k ≤ (rowsOf I J).card
         let t := (fiberR I).powerset
-        have hmap : Set.MapsTo (fun J => rowsOf I J) (↑s : Set (Fin q)) (↑t : Set (Finset (Fin n))) := by
+        have hmap :
+            Set.MapsTo (fun J => rowsOf I J) (↑s : Set (Fin q)) (↑t : Set (Finset (Fin n))) := by
           intro J hJ
           simp only [s, Finset.mem_coe, Finset.mem_filter] at hJ
           simp only [t, Finset.mem_coe, Finset.mem_powerset]
@@ -512,7 +512,8 @@ private theorem linear_bound_aux {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin 
         push Not at hgt
         let s := (Finset.univ : Finset (Fin q)).filter fun I => k ≤ (colsOf I J).card
         let t := (fiberC J).powerset
-        have hmap : Set.MapsTo (fun I => colsOf I J) (↑s : Set (Fin q)) (↑t : Set (Finset (Fin n))) := by
+        have hmap :
+            Set.MapsTo (fun I => colsOf I J) (↑s : Set (Fin q)) (↑t : Set (Finset (Fin n))) := by
           intro I hI
           simp only [s, Finset.mem_coe, Finset.mem_filter] at hI
           simp only [t, Finset.mem_coe, Finset.mem_powerset]
@@ -656,8 +657,10 @@ private theorem linear_bound_aux {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin 
       have hblock_le_m2 : ∀ I J, (blockOnes I J).card ≤ m ^ 2 := by
         intro I J
         have h1 := hblock_le I J
-        have hr : (rowsOf I J).card ≤ m := le_trans (Finset.card_le_card (hrows_sub I J)) (hfibR_le I)
-        have hc : (colsOf I J).card ≤ m := le_trans (Finset.card_le_card (hcols_sub I J)) (hfibC_le J)
+        have hr : (rowsOf I J).card ≤ m :=
+          le_trans (Finset.card_le_card (hrows_sub I J)) (hfibR_le I)
+        have hc : (colsOf I J).card ≤ m :=
+          le_trans (Finset.card_le_card (hcols_sub I J)) (hfibC_le J)
         have h2 : (rowsOf I J).card * (colsOf I J).card ≤ m * m :=
           Nat.mul_le_mul hr hc
         have h3 : m ^ 2 = m * m := pow_two _
@@ -737,7 +740,8 @@ private theorem linear_bound_aux {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin 
       let TallP : Fin q × Fin q → Prop := fun IJ => k ≤ (rowsOf IJ.1 IJ.2).card
       let WideP : Fin q × Fin q → Prop := fun IJ => k ≤ (colsOf IJ.1 IJ.2).card
       let NonemptyP : Fin q × Fin q → Prop := fun IJ => 0 < (blockOnes IJ.1 IJ.2).card
-      have hsum_split1 : (∑ IJ ∈ (Finset.univ : Finset (Fin q × Fin q)), (blockOnes IJ.1 IJ.2).card) =
+      have hsum_split1 :
+          (∑ IJ ∈ (Finset.univ : Finset (Fin q × Fin q)), (blockOnes IJ.1 IJ.2).card) =
           (∑ IJ ∈ (Finset.univ : Finset (Fin q × Fin q)).filter TallP, (blockOnes IJ.1 IJ.2).card) +
           (∑ IJ ∈ (Finset.univ : Finset (Fin q × Fin q)).filter (fun IJ => ¬ TallP IJ),
             (blockOnes IJ.1 IJ.2).card) :=
@@ -841,7 +845,8 @@ private theorem linear_bound_aux {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin 
           q * ((k - 1) * 2 ^ m) := htall_total
       have hWideCard : ((Finset.univ : Finset (Fin q × Fin q)).filter WideP).card ≤
           q * ((k - 1) * 2 ^ m) := hwide_total
-      have hNonemptyCard : ((Finset.univ : Finset (Fin q × Fin q)).filter NonemptyP).card ≤ C * q := by
+      have hNonemptyCard :
+          ((Finset.univ : Finset (Fin q × Fin q)).filter NonemptyP).card ≤ C * q := by
         have hEq : ((Finset.univ : Finset (Fin q × Fin q)).filter NonemptyP).card =
             ((Finset.univ : Finset (Fin q × Fin q)).filter
               fun IJ => 0 < (blockOnes IJ.1 IJ.2).card).card := rfl
