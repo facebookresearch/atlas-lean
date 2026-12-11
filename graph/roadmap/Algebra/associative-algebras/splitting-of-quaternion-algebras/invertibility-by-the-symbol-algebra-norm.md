@@ -6,6 +6,7 @@ Let $F$ be a field of characteristic different from two and $a,b\in F^\times$. L
 
 - [Field](../../rings-and-fields/field.md)
 - [Ring with identity](../../rings-and-fields/ring-with-identity.md)
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Reduced norm](../../not-yet-classified/class-set-hecke/nrd.md)
 - [Quaternion conjugation in coordinates](conjugation-in-coordinates.md)
 
@@ -13,7 +14,6 @@ Let $F$ be a field of characteristic different from two and $a,b\in F^\times$. L
 
 - [Multiplicativity of the two-parameter quaternion norm](multiplicativity-of-the-symbol-algebra-norm.md)
 - [A quaternion times its conjugate has no imaginary component](product-with-conjugate-is-scalar.md)
-- [The scalar obtained by adding a quaternion to its conjugate](sum-with-conjugate.md)
 
 ## Expansion
 
