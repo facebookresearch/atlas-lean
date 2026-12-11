@@ -86,9 +86,10 @@ private theorem unequalCounts_isContextFree :
 exactly $k$ zeros per one form a context-free language, without restrictions on letter order.
 Here `false` denotes zero and `true` denotes one.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(c), p. 19
-(PDF p. 100; December 28, 2018 compilation), for $k=2$; the general case is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 1(c), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar when the zero count is twice the one count. Existence for every
+natural multiplier, including zero, is proved here using an inverse homomorphism. -/
 theorem isContextFree_count_false_eq_mul_count_true (k : ℕ) :
     Language.IsContextFree {w : List Bool | w.count false = k * w.count true} := by
   refine (congrArg Language.IsContextFree ?_).mpr
@@ -102,9 +103,11 @@ theorem isContextFree_count_false_eq_mul_count_true (k : ℕ) :
 of zeros differs from $k$ times their number of ones form a context-free language, in arbitrary
 letter order. Here `false` denotes zero and `true` denotes one.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(d), p. 19
-(PDF p. 100; December 28, 2018 compilation), for $k=2$; the general case is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 1(d), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar when the zero count differs from twice the one count. Existence
+for arbitrary natural multipliers is proved here without assuming closure of context-free
+languages under complement. -/
 theorem isContextFree_count_false_ne_mul_count_true (k : ℕ) :
     Language.IsContextFree {w : List Bool | w.count false ≠ k * w.count true} := by
   refine (congrArg Language.IsContextFree ?_).mpr
