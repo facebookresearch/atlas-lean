@@ -49,7 +49,8 @@ part need not have mass one.
 Assume the time-state transition kernels `Pₜ(s,x)` are probability kernels and give the
 conditional endpoint law given `X(s)=x` for every deterministic `0≤s≤t`.
 For every `t≥0`, assume `Pₜ(s,(S,z))` is the conditional law of `X(t)` given `(T,Z)=(s,z)`,
-almost everywhere on `0≤s≤t` for the joint time-mark law. This last hypothesis is the stopped strong Markov property used here.
+almost everywhere on `0≤s≤t` for the joint time-mark law. This is the stopped strong Markov
+property used here.
 
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 §§2–3, equations (2)–(4), (7) and (16). -/
@@ -101,7 +102,7 @@ private theorem reached {t : ℝ} (ht : 0 ≤ t) {ω : Ω} (hx : S ≤ (X t ω).
     have hex : ∃ j : ℝ, 0 ≤ j ∧ (X j ω).1 ∈ Ici S := ⟨t, ht, hx⟩
     change (if ∃ j : ℝ, 0 ≤ j ∧ (X j ω).1 ∈ Ici S then ↑(sInf a : ℝ)
       else (⊤ : WithTop ℝ)).untopD (-1) = _
-    rw [ite_eq_left hex]
+    rw [ite_eq_left hex, WithTop.untopD_coe]
   rw [he]
   exact ⟨le_csInf ha (fun _ hs => hs.1), csInf_le hb ⟨ht, hx⟩⟩
 
@@ -216,7 +217,8 @@ private theorem fromOrigin (L : PassageLaw μ X S) {t : ℝ} (ht : 0 ≤ t) :
       _ = _ := by simp [Measure.map_const]
   have hc := L.deterministic 0 t le_rfl ht
   rw [h₀, Filter.EventuallyEq, ae_dirac_eq] at hc
-  have h := condDistrib_comp_map (L.endpoint 0 le_rfl).aemeasurable (L.endpoint t ht).aemeasurable
+  have h := condDistrib_comp_map (μ := μ) (L.endpoint 0 le_rfl).aemeasurable
+    (L.endpoint t ht).aemeasurable
   change (μ.map (X 0)).bind (condDistrib (X t) (X 0) μ) = μ.map (X t) at h
   rw [h₀, Measure.dirac_bind (Kernel.measurable _) _] at h
   exact h.symm.trans hc
