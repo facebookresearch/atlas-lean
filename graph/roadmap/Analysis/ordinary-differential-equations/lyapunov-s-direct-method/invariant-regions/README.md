@@ -4,6 +4,8 @@
 
 - [Linear invariants](linear-invariant-of-has-deriv-at.md)
 
+- [Planar first integrals by integrating factors](planar-first-integrals-by-integrating-factors/README.md)
+
 ## B. Mass-action kinetics and the boundary sign
 
 - [Mass-action vector field](mass-action-field.md)
