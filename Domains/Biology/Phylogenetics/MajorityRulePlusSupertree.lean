@@ -96,26 +96,27 @@ private theorem represents_exists (a : X) (t : InputTree X) : ∃ F, Represents 
     have h₃ := h₂.trans (card_le_card sub)
     by_cases ha : a ∈ D <;> simp [norm, ha, ← compl_eq_univ_sdiff, h₁, h₃]
   · intro C hC D hD
-    obtain ⟨C, hC, rfl⟩ := mem_image.mp hC
-    obtain ⟨D, hD, rfl⟩ := mem_image.mp hD
-    have h := t.valid.2.2 _ hC _ hD
-    by_cases hc : a ∈ C <;> by_cases hd : a ∈ D <;>
+    obtain ⟨E, hE, rfl⟩ := mem_image.mp hC
+    obtain ⟨G, hG, rfl⟩ := mem_image.mp hD
+    have h := t.valid.2.2 _ hE _ hG
+    by_cases hc : a ∈ E <;> by_cases hd : a ∈ G <;>
       simpa [norm, hc, hd, compatible_compl_left, compatible_compl_right] using h
   · intro C hC
     refine ⟨norm C, mem_image_of_mem _ hC, ?_⟩
-    have sub : t.leaves \ C ⊆ Cᶜ := fun _ hx => mem_compl.mpr (mem_sdiff.mp hx).2
     by_cases ha : a ∈ C
     · right
-      simpa [norm, ha, ← compl_eq_univ_sdiff] using sub
+      simp [norm, ha, ← compl_eq_univ_sdiff]
     · left
-      simpa [norm, ha, ← compl_eq_univ_sdiff] using sub
+      simp [norm, ha, ← compl_eq_univ_sdiff]
 
+omit [Fintype X] in
 private theorem displays_mono {A B C D : Finset X} {U : Finset X} {F : Finset (Finset X)}
     (h : Displays U F C D) (hA : A ⊆ C) (hB : B ⊆ D) : Displays U F A B := by
   obtain ⟨E, hE, h | h⟩ := h
   · exact ⟨E, hE, Or.inl ⟨hA.trans h.1, hB.trans h.2⟩⟩
   · exact ⟨E, hE, Or.inr ⟨hB.trans h.1, hA.trans h.2⟩⟩
 
+omit [Fintype X] in
 private theorem displays_swap {A B U : Finset X} {F : Finset (Finset X)} :
     Displays U F A B ↔ Displays U F B A := by simp only [Displays, or_comm]
 
@@ -178,7 +179,8 @@ theorem majority_eq_strictConsensus_medians {a : X} {R : ι → Finset (Finset X
   constructor
   · intro hC F _ hmin
     have h := hmin _ (majority_isTreeOn hR)
-    exact ((symmDiffScore_minimal_iff R F).mp (fun T => h.trans (strictMajority_minimizes R T))).1 hC
+    have hm := (symmDiffScore_minimal_iff R F).mp (fun T => h.trans (strictMajority_minimizes R T))
+    exact hm.1 hC
   · exact fun h => h _ (majority_isTreeOn hR) fun T _ => strictMajority_minimizes R T
 
 /-- An optimal representative selection for a finite input profile consists of one plenary tree
@@ -197,7 +199,8 @@ Preliminaries, optimal representative selections; existence derived here. -/
 theorem exists_optimal (a : X) (P : Profile ι X) : ∃ R, Optimal a P R := by
   classical
   choose S hS using fun i => represents_exists a (P.tree i)
-  let good (n : ℕ) := ∃ R, (∀ i, Represents a (R i) (P.tree i)) ∧ symmDiffScore R (strictMajority R) = n
+  let good (n : ℕ) := ∃ R, (∀ i, Represents a (R i) (P.tree i)) ∧
+    symmDiffScore R (strictMajority R) = n
   have ex : ∃ n, good n := ⟨_, S, hS, rfl⟩
   obtain ⟨R, hR, he⟩ := Nat.find_spec ex
   refine ⟨R, hR, fun T hT => ?_⟩
@@ -268,5 +271,73 @@ theorem majority_pareto (R : ι → Finset (Finset X)) (S : Finset (Finset X))
   have he := le_antisymm (Finset.sum_le_sum (fun i _ => h i) (s := univ))
     (strictMajority_minimizes R S)
   exact fun i => (sum_eq_sum_iff_of_le (fun j _ => h j)).mp he i (mem_univ i)
+
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount in
+/-- For a finite family of unrooted binary trees with common reference taxon `a`, the existing
+majority-split consensus has total distance no greater than the summed Robinson–Foulds distance
+to any binary competitor `T`. The common trivial clusters cancel in each distance.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+Preliminaries, equation (1) and median trees. -/
+theorem majoritySplits_le_sum_rfDist (a : X) (R : ι → UnrootedBinaryTree X)
+    (T : UnrootedBinaryTree X) :
+    symmDiffScore (fun i => clusterSet (R i) a) (majoritySplits R a) ≤ ∑ i, rfDist a T (R i) :=
+  strictMajority_minimizes (fun i => clusterSet (R i) a) (clusterSet T a)
+
+/-- An input profile admits a common plenary tree displaying every input iff some optimal
+representative selection has median score zero. No input is required to be binary or plenary.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+proof of Theorem 2 (zero score for compatible quartets), generalized here to arbitrary inputs. -/
+theorem compatible_iff_zero_score (P : Profile ι X) (a : X) :
+    (∃ T, ∀ i, Represents a T (P.tree i)) ↔
+      ∃ R, Optimal a P R ∧ symmDiffScore R (strictMajority R) = 0 := by
+  constructor
+  · rintro ⟨T, hT⟩
+    let R : ι → Finset (Finset X) := fun _ => T
+    have hz : symmDiffScore R (strictMajority R) = 0 := by
+      apply Nat.eq_zero_of_le_zero
+      exact (strictMajority_minimizes R T).trans (by simp [symmDiffScore, R])
+    exact ⟨R, ⟨hT, fun _ _ => hz ▸ Nat.zero_le _⟩, hz⟩
+  · rintro ⟨R, hR, hz⟩
+    refine ⟨strictMajority R, fun i => ?_⟩
+    have h := single_le_sum (s := univ) (f := fun j => (strictMajority R ∆ R j).card)
+      (fun _ _ => Nat.zero_le _) (mem_univ i)
+    have eq : strictMajority R = R i := symmDiff_eq_empty.mp
+      (card_eq_zero.mp (Nat.eq_zero_of_le_zero (h.trans hz.le)))
+    exact eq ▸ hR.1 i
+
+/-- Every nontrivial split retained by the majority-rule (+) supertree of a finite profile
+extends at least one nontrivial full split of an input tree, in one of its two orientations.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+Preliminaries, property (CW4). -/
+theorem extends_input_of_mem {P : Profile ι X} {a : X} {A : Finset X} (h : A ∈ majorityPlus a P) :
+    ∃ i, ∃ C ∈ (P.tree i).splits, Displays univ {A} C ((P.tree i).leaves \ C) := by
+  classical
+  by_contra hn
+  obtain ⟨R, hR⟩ := exists_optimal a P
+  let S (i : ι) := (R i).erase A
+  have hs (i : ι) : Represents a (S i) (P.tree i) := by
+    obtain ⟨ht, hd⟩ := hR.1 i
+    refine ⟨⟨ht.1, fun _ hx => ht.2.1 _ (mem_of_mem_erase hx),
+      fun _ hx _ hy => ht.2.2 _ (mem_of_mem_erase hx) _ (mem_of_mem_erase hy)⟩, ?_⟩
+    intro C hC
+    obtain ⟨D, hD, he⟩ := hd C hC
+    refine ⟨D, mem_erase.mpr ⟨?_, hD⟩, he⟩
+    rintro rfl
+    exact hn ⟨i, C, hC, D, mem_singleton_self _, he⟩
+  let M := strictMajority R
+  have hle : symmDiffScore S (M.erase A) ≤ symmDiffScore R M := by
+    apply sum_le_sum
+    intro i _
+    apply card_le_card
+    intro C hC
+    rcases mem_symmDiff.mp hC with hC | hC
+    · exact mem_symmDiff.mpr (Or.inl ⟨mem_of_mem_erase hC.1,
+        fun hc => hC.2 (mem_erase.mpr ⟨(mem_erase.mp hC.1).1, hc⟩)⟩)
+    · exact mem_symmDiff.mpr (Or.inr ⟨mem_of_mem_erase hC.1,
+        fun hc => hC.2 (mem_erase.mpr ⟨(mem_erase.mp hC.1).1, hc⟩)⟩)
+  have ho : Optimal a P S := ⟨hs, fun T hT =>
+    (strictMajority_minimizes S _).trans (hle.trans (hR.2 T hT))⟩
+  have hv := majority_vote.mp (mem_plus.mp h S ho)
+  simpa [S] using hv
 
 end Phylogenetics.MajorityRulePlus
