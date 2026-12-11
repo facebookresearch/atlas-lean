@@ -45,7 +45,8 @@ private noncomputable def exampleModel : Model where
       · rw [min_eq_left hx, max_eq_left hx]; ring
       · rw [min_eq_right hx, max_eq_right hx]; field_simp [(zero_lt_one.trans_le hx).ne']
     rw [h]
-    exact ((LipschitzWith.id.min_const (1 : ℝ)).uniformContinuous.const_smul (8 : ℝ)).uniformContinuousOn
+    exact ((LipschitzWith.id.min_const (1 : ℝ)).uniformContinuous.const_smul
+      (8 : ℝ)).uniformContinuousOn
   season_mem _ := ⟨zero_le_one, le_rfl⟩
   season_integrable _ _ _ := intervalIntegrable_const
   summer _ := ⟨0, fun _ _ => rfl⟩

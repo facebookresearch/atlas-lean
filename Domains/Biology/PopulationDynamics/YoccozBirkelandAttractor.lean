@@ -509,7 +509,7 @@ private theorem endpoint_eq (p : Model) (q : ℝ × p.Hist) (hn : ∀ u, 0 ≤ q
       clip (1 - (q.1 - (q.1 - a)) / p.A₁)) = _
   rw [sub_sub_cancel, show q.1 - a - q.1 = -a by ring]
   have hs : (↑(q.1 - a) : UnitAddCircle) = ↑q.1 + ↑(-a) := by
-    rw [← AddCircle.coe_add]; congr 1; ring
+    rw [← AddCircle.coe_add]; congr 1
   simp only [zero_sub, hs, extended, max_eq_right (hn _), clip, min_eq_right h1, max_eq_right h0]
   ring
 
