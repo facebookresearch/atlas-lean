@@ -4,7 +4,9 @@ Let $K$ and $G$ be finite undirected graphs without parallel edges; a vertex may
 
 For example, if $K$ is a single vertex without a loop, its image can be any vertex of $G$, so $\hom(K,G)=|V(G)|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite simple graph](../../planar-graphs-and-minors/graph-minors/fin-graph.md)
 
