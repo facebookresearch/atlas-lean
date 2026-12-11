@@ -16,6 +16,7 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - [Nyquist-mode instability counterexample for periodic 1D FTCS at r = 3/4](ftcs-heat-nyquist-instability-counterexample.md)
 - [Unconditional L² stability and second-order convergence of Crank–Nicolson](crank-nicolson-periodic-1d-heat-stability.md)
 - [Modified equation analysis of numerical diffusion and dispersion](modified-equation-diffusion-and-dispersion.md)
+- [Drift and diffusion in a lattice walk](drift-and-diffusion-in-a-lattice-walk/README.md)
 
 ## Related topics
 
