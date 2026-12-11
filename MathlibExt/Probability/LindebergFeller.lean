@@ -341,6 +341,31 @@ theorem lindeberg_charFun_product_tendsto
       rw [integral_const_mul, integral_complex_ofReal]
     rw [h1, h2, h3]
     simp
+  -- The truncation sets `{|X| > ε}` are measurable.
+  have htrunc_meas : ∀ n, ∀ k ∈ Finset.range n, ∀ ε : ℝ,
+      MeasurableSet {ω | ε < |X n k ω|} := by
+    intro n k hk ε
+    have hm : Measurable (X n k) := hmeas n k hk
+    exact measurableSet_lt measurable_const (by fun_prop)
+  -- The Lindeberg term equals the set integral over `{|X| > ε}`.
+  have hLterm_eq : ∀ n, ∀ k ∈ Finset.range n, ∀ (ε : ℝ), 0 < ε →
+      ∫ ω in {ω | ε < |X n k ω|}, (X n k ω) ^ 2 ∂μ =
+        ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε < |X n k ω'|} 1 ω ∂μ := by
+    intro n k hk ε hε
+    have hInd : (fun ω => (X n k ω) ^ 2 * Set.indicator {ω' | ε < |X n k ω'|} 1 ω) =
+        Set.indicator {ω | ε < |X n k ω|} (fun ω => (X n k ω) ^ 2) := by
+      funext ω
+      simpa only [Pi.one_apply, mul_one] using (Set.indicator_mul_right {ω' | ε < |X n k ω'|}
+        (fun ω' => (X n k ω') ^ 2) (1 : Ω → ℝ) (i := ω)).symm
+    rw [hInd, integral_indicator (htrunc_meas n k hk ε)]
+  -- The norm of `itx`, and its smallness when `|x| ≤ ε` and `|t| ε ≤ 1`.
+  have hnormI : ∀ x : ℝ, ‖(↑t * ↑x * Complex.I : ℂ)‖ = |t| * |x| := fun x => by simp
+  have hz : ∀ ε : ℝ, |t| * ε ≤ 1 → ∀ x : ℝ, |x| ≤ ε →
+      ‖(↑t * ↑x * Complex.I : ℂ)‖ ≤ 1 := by
+    intro ε hεt x hx
+    rw [hnormI]
+    calc |t| * |x| ≤ |t| * ε := mul_le_mul_of_nonneg_left hx (abs_nonneg _)
+      _ ≤ 1 := hεt
   -- Truncation bound for the expansion error.
   have hC : ∀ (ε : ℝ), 0 < ε → |t| * ε ≤ 1 → ∀ n, ∀ k ∈ Finset.range n,
       ‖charFun (μ.map (X n k)) t - 1 +
@@ -351,11 +376,7 @@ theorem lindeberg_charFun_product_tendsto
     intro ε hε hεt n k hk
     rw [hRep n k hk]
     set A : Set Ω := {ω | ε < |X n k ω|} with hA
-    have hAmeas : MeasurableSet A := by
-      have h := measurableSet_lt (f := fun _ : Ω => ε) (g := fun ω => ‖X n k ω‖)
-        measurable_const (hmeas n k hk).norm
-      rw [hA]
-      simpa [Real.norm_eq_abs] using h
+    have hAmeas : MeasurableSet A := htrunc_meas n k hk ε
     rw [← integral_add_compl hAmeas (hF_int n k hk)]
     -- Small part: `|X| ≤ ε`, third-order Taylor bound.
     have hsmall : ‖∫ ω in Aᶜ, lindebergExpansionTerm t (X n k ω) ∂μ‖ ≤
@@ -363,17 +384,7 @@ theorem lindeberg_charFun_product_tendsto
       have hpoint : ∀ ω ∈ Aᶜ, ‖lindebergExpansionTerm t (X n k ω)‖ ≤
           |t| ^ 3 * ε * Real.exp 1 * (X n k ω) ^ 2 := by
         intro ω hω
-        have hXω : |X n k ω| ≤ ε := by
-          simp only [Set.mem_compl_iff, hA, Set.mem_ofPred_eq, not_lt] at hω
-          exact hω
-        have hz : ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ ≤ 1 := by
-          have hzn : ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ = |t| * |X n k ω| := by
-            rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real, Complex.norm_real,
-              Complex.norm_I, mul_one, Real.norm_eq_abs, Real.norm_eq_abs]
-          rw [hzn]
-          calc |t| * |X n k ω| ≤ |t| * ε :=
-                mul_le_mul_of_nonneg_left hXω (abs_nonneg _)
-            _ ≤ 1 := hεt
+        have hXω : |X n k ω| ≤ ε := not_lt.mp hω
         have h3 := Complex.norm_exp_sub_sum_le_norm_mul_exp
           (↑t * ↑(X n k ω) * Complex.I) 3
         rw [← lindebergExpansionTerm_eq] at h3
@@ -387,12 +398,8 @@ theorem lindeberg_charFun_product_tendsto
                 ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ ^ 3 *
                   Real.exp ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ := h3
           _ ≤ (|t| * |X n k ω|) ^ 3 * Real.exp 1 := by
-              have hzn : ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ = |t| * |X n k ω| := by
-                rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real,
-                  Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs,
-                  Real.norm_eq_abs]
-              have hzn_le : |t| * |X n k ω| ≤ 1 := hzn ▸ hz
-              rw [hzn]
+              have hzn_le := hz ε hεt (X n k ω) hXω
+              rw [hnormI] at hzn_le ⊢
               exact mul_le_mul (le_refl _) (Real.exp_le_exp.mpr hzn_le) (Real.exp_nonneg _)
                 (by positivity)
           _ = |t| ^ 3 * |X n k ω| ^ 3 * Real.exp 1 := by rw [mul_pow]
@@ -419,9 +426,6 @@ theorem lindeberg_charFun_product_tendsto
         intro ω hω
         have hexp1 : ‖Complex.exp (↑t * ↑(X n k ω) * Complex.I)‖ = 1 := by
           rw [← Complex.ofReal_mul, Complex.norm_exp_ofReal_mul_I]
-        have hlin1 : ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ = |t| * |X n k ω| := by
-          rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real, Complex.norm_real,
-            Complex.norm_I, mul_one, Real.norm_eq_abs, Real.norm_eq_abs]
         have hsq1 : ‖((↑t * ↑(X n k ω) : ℂ)) ^ 2 / 2‖ = (t ^ 2 / 2) * (X n k ω) ^ 2 := by
           rw [norm_div, norm_pow]
           have hnn : ‖(↑t * ↑(X n k ω) : ℂ)‖ = |t| * |X n k ω| := by
@@ -471,7 +475,7 @@ theorem lindeberg_charFun_product_tendsto
                 ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ +
                   ‖((↑t * ↑(X n k ω) : ℂ)) ^ 2 / 2‖ := h4
           _ = 2 + |t| * |X n k ω| + (t ^ 2 / 2) * (X n k ω) ^ 2 := by
-              rw [hexp1, hlin1, hsq1]
+              rw [hexp1, hnormI, hsq1]
               ring
       have hbound_int : IntegrableOn
           (fun ω => 2 + |t| * |X n k ω| + (t ^ 2 / 2) * (X n k ω) ^ 2) A μ := by
@@ -484,10 +488,8 @@ theorem lindeberg_charFun_product_tendsto
           (2 / ε ^ 2 + |t| / ε + t ^ 2 / 2) * (X n k ω) ^ 2 := by
         intro ω hω
         have hω' : ε < |X n k ω| := hω
-        have hε2 : ε ^ 2 ≤ (X n k ω) ^ 2 := by
-          have h := sq_le_sq' (a := ε) (b := |X n k ω|)
-            (by linarith [abs_nonneg (X n k ω)]) (le_of_lt hω')
-          rwa [sq_abs] at h
+        have hε2 : ε ^ 2 ≤ (X n k ω) ^ 2 :=
+          (pow_le_pow_left₀ hε.le hω'.le 2).trans_eq (sq_abs _)
         have h1 : (2 : ℝ) ≤ (2 / ε ^ 2) * (X n k ω) ^ 2 := by
           rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0 : ℝ) < ε ^ 2)]
           nlinarith [hε2]
@@ -503,16 +505,9 @@ theorem lindeberg_charFun_product_tendsto
         _ ≤ ∫ ω in A, (2 / ε ^ 2 + |t| / ε + t ^ 2 / 2) * (X n k ω) ^ 2 ∂μ :=
             setIntegral_mono_on hbound_int
               ((hint2 n k hk).const_mul _).integrableOn hAmeas hCpoint
-        _ = (2 / ε ^ 2 + |t| / ε + t ^ 2 / 2) * ∫ ω in A, (X n k ω) ^ 2 ∂μ := by
-            rw [integral_const_mul]
         _ = (2 / ε ^ 2 + |t| / ε + t ^ 2 / 2) *
               ∫ ω, (X n k ω) ^ 2 * Set.indicator A 1 ω ∂μ := by
-            congr 1
-            have hInd : (fun ω => (X n k ω) ^ 2 * Set.indicator A 1 ω) =
-                Set.indicator A (fun ω => (X n k ω) ^ 2) := by
-              funext ω
-              by_cases hω : ω ∈ A <;> simp [hω]
-            rw [hInd, integral_indicator hAmeas]
+            rw [integral_const_mul, hA, hLterm_eq n k hk ε hε]
     calc ‖∫ ω in A, lindebergExpansionTerm t (X n k ω) ∂μ +
             ∫ ω in Aᶜ, lindebergExpansionTerm t (X n k ω) ∂μ‖
         ≤ ‖∫ ω in A, lindebergExpansionTerm t (X n k ω) ∂μ‖ +
@@ -524,20 +519,6 @@ theorem lindeberg_charFun_product_tendsto
       _ = |t| ^ 3 * ε * Real.exp 1 * (∫ ω, (X n k ω) ^ 2 ∂μ) +
             (2 / ε ^ 2 + |t| / ε + t ^ 2 / 2) *
               ∫ ω, (X n k ω) ^ 2 * Set.indicator A 1 ω ∂μ := by ring
-  -- The Lindeberg term equals the set integral over `{|X| > ε}`.
-  have hLterm_eq : ∀ n, ∀ k ∈ Finset.range n, ∀ (ε : ℝ), 0 < ε →
-      ∫ ω in {ω | ε < |X n k ω|}, (X n k ω) ^ 2 ∂μ =
-        ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε < |X n k ω'|} 1 ω ∂μ := by
-    intro n k hk ε hε
-    have hAmeas : MeasurableSet {ω | ε < |X n k ω|} := by
-      have h := measurableSet_lt (f := fun _ : Ω => ε) (g := fun ω => ‖X n k ω‖)
-        measurable_const (hmeas n k hk).norm
-      simpa [Real.norm_eq_abs] using h
-    have hInd : (fun ω => (X n k ω) ^ 2 * Set.indicator {ω' | ε < |X n k ω'|} 1 ω) =
-        Set.indicator {ω | ε < |X n k ω|} (fun ω => (X n k ω) ^ 2) := by
-      funext ω
-      by_cases hω : ω ∈ {ω | ε < |X n k ω|} <;> simp [hω]
-    rw [hInd, integral_indicator hAmeas]
   -- The Lindeberg terms are nonnegative.
   have hLterm_nonneg : ∀ n k (ε : ℝ),
       0 ≤ ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε < |X n k ω'|} 1 ω ∂μ := by
@@ -553,43 +534,24 @@ theorem lindeberg_charFun_product_tendsto
     have hε₁sq : ε₁ ^ 2 = η / 2 := by
       rw [hε₁, Real.sq_sqrt (by positivity)]
     have hev : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n,
-        ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε₁ < |X n k ω'|} 1 ω ∂μ) < η / 2 := by
-      have h := (hL ε₁ hε₁pos).eventually
-        (Metric.ball_mem_nhds (0 : ℝ) (by positivity : (0 : ℝ) < η / 2))
-      filter_upwards [h] with n hn
-      rw [dist_zero_right, Real.norm_eq_abs,
-        abs_of_nonneg (Finset.sum_nonneg fun k _ => hLterm_nonneg n k ε₁)] at hn
-      exact hn
+        ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε₁ < |X n k ω'|} 1 ω ∂μ) < η / 2 :=
+      (hL ε₁ hε₁pos).eventually_lt_const (by positivity)
     filter_upwards [hev] with n hn k hk
-    have hAmeas : MeasurableSet {ω | ε₁ < |X n k ω|} := by
-      have h := measurableSet_lt (f := fun _ : Ω => ε₁) (g := fun ω => ‖X n k ω‖)
-        measurable_const (hmeas n k hk).norm
-      simpa [Real.norm_eq_abs] using h
     have hsplit : ∫ ω, (X n k ω) ^ 2 ∂μ =
         ∫ ω in {ω | ε₁ < |X n k ω|}, (X n k ω) ^ 2 ∂μ +
         ∫ ω in {ω | ε₁ < |X n k ω|}ᶜ, (X n k ω) ^ 2 ∂μ :=
-      (integral_add_compl hAmeas (hint2 n k hk)).symm
+      (integral_add_compl (htrunc_meas n k hk ε₁) (hint2 n k hk)).symm
     have hsmall : ∫ ω in {ω | ε₁ < |X n k ω|}ᶜ, (X n k ω) ^ 2 ∂μ ≤ η / 2 := by
+      have hpoint : ∀ ω ∈ {ω | ε₁ < |X n k ω|}ᶜ, ‖(X n k ω) ^ 2‖ ≤ ε₁ ^ 2 := by
+        intro ω hω
+        rw [Real.norm_eq_abs, abs_pow]
+        exact pow_le_pow_left₀ (abs_nonneg _) (not_lt.mp hω) 2
       calc ∫ ω in {ω | ε₁ < |X n k ω|}ᶜ, (X n k ω) ^ 2 ∂μ
-          ≤ ∫ ω in {ω | ε₁ < |X n k ω|}ᶜ, ε₁ ^ 2 ∂μ :=
-            setIntegral_mono_on (hint2 n k hk).integrableOn (integrableOn_const)
-              hAmeas.compl (fun ω hω => by
-                simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω
-                rw [← sq_abs]
-                exact sq_le_sq' (by linarith [abs_nonneg (X n k ω), hε₁pos.le]) hω)
-        _ = ε₁ ^ 2 * μ.real {ω | ε₁ < |X n k ω|}ᶜ := by
-            rw [setIntegral_const, smul_eq_mul, mul_comm]
-        _ ≤ (η / 2) * 1 := by
-            rw [← hε₁sq]
-            exact mul_le_mul_of_nonneg_left
-              (by
-                have h2 : μ {ω | ε₁ < |X n k ω|}ᶜ ≤ 1 :=
-                  (measure_mono (Set.subset_univ _)).trans_eq measure_univ
-                calc μ.real {ω | ε₁ < |X n k ω|}ᶜ = (μ {ω | ε₁ < |X n k ω|}ᶜ).toReal := rfl
-                  _ ≤ (1 : ℝ≥0∞).toReal := ENNReal.toReal_mono (by simp) h2
-                  _ = 1 := ENNReal.toReal_one)
-              (by positivity)
-        _ = η / 2 := by ring
+          ≤ ‖∫ ω in {ω | ε₁ < |X n k ω|}ᶜ, (X n k ω) ^ 2 ∂μ‖ := Real.le_norm_self _
+        _ ≤ ε₁ ^ 2 * μ.real {ω | ε₁ < |X n k ω|}ᶜ :=
+            norm_setIntegral_le_of_norm_le_const (measure_lt_top μ _) hpoint
+        _ ≤ ε₁ ^ 2 := mul_le_of_le_one_right (sq_nonneg _) measureReal_le_one
+        _ = η / 2 := hε₁sq
     have hterm_le : ∫ ω in {ω | ε₁ < |X n k ω|}, (X n k ω) ^ 2 ∂μ < η / 2 := by
       calc ∫ ω in {ω | ε₁ < |X n k ω|}, (X n k ω) ^ 2 ∂μ
           = ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε₁ < |X n k ω'|} 1 ω ∂μ :=
@@ -599,6 +561,15 @@ theorem lindeberg_charFun_product_tendsto
             Finset.single_le_sum (fun j _ => hLterm_nonneg n j ε₁) hk
         _ < η / 2 := hn
     linarith [hsplit, hsmall, hterm_le]
+  -- Eventually the row variances are below `σ² + 1`.
+  have hev_var : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n, ∫ ω, (X n k ω) ^ 2 ∂μ) < σ ^ 2 + 1 :=
+    hvar.eventually_lt_const (lt_add_one _)
+  -- A truncation level below `1 / |t|` makes `|t| ε ≤ 1`.
+  have hεt_min : ∀ a : ℝ, |t| * min (1 / |t|) a ≤ 1 := by
+    intro a
+    calc |t| * min (1 / |t|) a ≤ |t| * (1 / |t|) :=
+          mul_le_mul_of_nonneg_left (min_le_left _ _) (abs_nonneg _)
+      _ = 1 := mul_one_div_cancel (ne_of_gt (abs_pos.mpr ht))
   -- The expansion errors are summable to `0`.
   have hSumE : Tendsto (fun n => ∑ k ∈ Finset.range n,
       ‖charFun (μ.map (X n k)) t - 1 +
@@ -613,11 +584,7 @@ theorem lindeberg_charFun_product_tendsto
     have hBnn : 0 ≤ B := by positivity
     set ε := min (1 / |t|) (η / (2 * (B + 1))) with hεdef
     have hεpos : 0 < ε := lt_min (by positivity) (by positivity)
-    have hεt : |t| * ε ≤ 1 := by
-      have hle : ε ≤ 1 / |t| := min_le_left _ _
-      calc |t| * ε ≤ |t| * (1 / |t|) :=
-            mul_le_mul_of_nonneg_left hle (abs_nonneg _)
-        _ = 1 := mul_one_div_cancel (ne_of_gt (abs_pos.mpr ht))
+    have hεt : |t| * ε ≤ 1 := hεt_min _
     have hA1 : |t| ^ 3 * ε * Real.exp 1 * (σ ^ 2 + 1) < η / 2 := by
       have hεle : ε ≤ η / (2 * (B + 1)) := min_le_right _ _
       calc |t| ^ 3 * ε * Real.exp 1 * (σ ^ 2 + 1)
@@ -632,22 +599,10 @@ theorem lindeberg_charFun_product_tendsto
     have hCpos : (0 : ℝ) < C := by
       have : (0 : ℝ) < 2 / ε ^ 2 := by positivity
       positivity
-    have hev_var : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n, ∫ ω, (X n k ω) ^ 2 ∂μ) < σ ^ 2 + 1 := by
-      have h : ∀ᶠ n in atTop, dist (∑ k ∈ Finset.range n, ∫ ω, (X n k ω) ^ 2 ∂μ)
-          (σ ^ 2) < 1 :=
-        Filter.eventually_atTop.2 ((Metric.tendsto_atTop.mp hvar) 1 one_pos)
-      filter_upwards [h] with n hn
-      rw [dist_eq_norm, Real.norm_eq_abs, abs_lt] at hn
-      linarith [hn.2]
     have hev_L : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n,
         ∫ ω, (X n k ω) ^ 2 * Set.indicator {ω' | ε < |X n k ω'|} 1 ω ∂μ) <
-          η / (2 * (C + 1)) := by
-      have h := (hL ε hεpos).eventually
-        (Metric.ball_mem_nhds (0 : ℝ) (by positivity : (0 : ℝ) < η / (2 * (C + 1))))
-      filter_upwards [h] with n hn
-      rw [dist_zero_right, Real.norm_eq_abs,
-        abs_of_nonneg (Finset.sum_nonneg fun k _ => hLterm_nonneg n k ε)] at hn
-      exact hn
+          η / (2 * (C + 1)) :=
+      (hL ε hεpos).eventually_lt_const (by positivity)
     obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.1 hev_var
     obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.1 hev_L
     refine ⟨max N₁ N₂, fun n hn => ?_⟩
@@ -682,11 +637,7 @@ theorem lindeberg_charFun_product_tendsto
     intro η hη
     set ε₂ := min (1 / |t|) (η / (4 * |t| + 1)) with hε₂
     have hε₂pos : 0 < ε₂ := lt_min (by positivity) (by positivity)
-    have hε₂t : |t| * ε₂ ≤ 1 := by
-      have hle : ε₂ ≤ 1 / |t| := min_le_left _ _
-      calc |t| * ε₂ ≤ |t| * (1 / |t|) :=
-            mul_le_mul_of_nonneg_left hle (abs_nonneg _)
-        _ = 1 := mul_one_div_cancel (ne_of_gt (abs_pos.mpr ht))
+    have hε₂t : |t| * ε₂ ≤ 1 := hεt_min _
     have h2t : 2 * |t| * ε₂ < η / 2 := by
       have h1 : ε₂ ≤ η / (4 * |t| + 1) := min_le_right _ _
       calc 2 * |t| * ε₂ ≤ 2 * |t| * (η / (4 * |t| + 1)) := by
@@ -696,10 +647,7 @@ theorem lindeberg_charFun_product_tendsto
               nlinarith [hη, abs_nonneg t, mul_pos hη (show (0 : ℝ) < 2 by norm_num)]
     have hevE := hE2_unif (η * ε₂ ^ 2 / 4) (by positivity)
     filter_upwards [hevE] with n hn k hk
-    have hAmeas : MeasurableSet {ω | ε₂ < |X n k ω|} := by
-      have h := measurableSet_lt (f := fun _ : Ω => ε₂) (g := fun ω => ‖X n k ω‖)
-        measurable_const (hmeas n k hk).norm
-      simpa [Real.norm_eq_abs] using h
+    have hAmeas : MeasurableSet {ω | ε₂ < |X n k ω|} := htrunc_meas n k hk ε₂
     -- `charFun - 1` as an integral.
     have hv : charFun (μ.map (X n k)) t - 1 =
         ∫ ω, (Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1) ∂μ := by
@@ -715,52 +663,21 @@ theorem lindeberg_charFun_product_tendsto
     rw [hv, ← integral_add_compl hAmeas hfi]
     have hsmall_part : ‖∫ ω in {ω | ε₂ < |X n k ω|}ᶜ,
         (Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1) ∂μ‖ ≤ 2 * |t| * ε₂ := by
+      have hpoint : ∀ ω ∈ {ω | ε₂ < |X n k ω|}ᶜ,
+          ‖Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1‖ ≤ 2 * |t| * ε₂ := by
+        intro ω hω
+        have hXω : |X n k ω| ≤ ε₂ := not_lt.mp hω
+        calc ‖Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1‖
+            ≤ 2 * ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ :=
+              Complex.norm_exp_sub_one_le (hz ε₂ hε₂t (X n k ω) hXω)
+          _ = 2 * (|t| * |X n k ω|) := by rw [hnormI]
+          _ ≤ 2 * (|t| * ε₂) := by gcongr
+          _ = 2 * |t| * ε₂ := by ring
       calc ‖∫ ω in {ω | ε₂ < |X n k ω|}ᶜ,
               (Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1) ∂μ‖
-          ≤ ∫ ω in {ω | ε₂ < |X n k ω|}ᶜ, 2 * |t| * |X n k ω| ∂μ :=
-            norm_integral_le_of_norm_le
-              (((hX_int n k hk).abs.const_mul (2 * |t|)).integrableOn)
-              (ae_restrict_of_forall_mem hAmeas.compl (fun ω hω => by
-                have hXω : |X n k ω| ≤ ε₂ := by
-                  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω
-                  exact hω
-                have hz : ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ ≤ 1 := by
-                  have hzn : ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ = |t| * |X n k ω| := by
-                    rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real,
-                      Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs,
-                      Real.norm_eq_abs]
-                  rw [hzn]
-                  calc |t| * |X n k ω| ≤ |t| * ε₂ :=
-                        mul_le_mul_of_nonneg_left hXω (abs_nonneg _)
-                    _ ≤ 1 := hε₂t
-                calc ‖Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1‖
-                    ≤ 2 * ‖(↑t * ↑(X n k ω) * Complex.I : ℂ)‖ :=
-                      Complex.norm_exp_sub_one_le hz
-                  _ = 2 * |t| * |X n k ω| := by
-                      rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real,
-                        Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs,
-                        Real.norm_eq_abs]
-                      ring))
-        _ ≤ ∫ ω in {ω | ε₂ < |X n k ω|}ᶜ, 2 * |t| * ε₂ ∂μ :=
-            setIntegral_mono_on (((hX_int n k hk).abs.const_mul (2 * |t|)).integrableOn)
-              (integrableOn_const) hAmeas.compl (fun ω hω => by
-                have hXω : |X n k ω| ≤ ε₂ := by
-                  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω
-                  exact hω
-                exact mul_le_mul_of_nonneg_left hXω (by positivity))
-        _ = 2 * |t| * ε₂ * μ.real {ω | ε₂ < |X n k ω|}ᶜ := by
-            rw [setIntegral_const, smul_eq_mul, mul_comm]
-        _ ≤ 2 * |t| * ε₂ := by
-            have h1 : μ.real {ω | ε₂ < |X n k ω|}ᶜ ≤ 1 := by
-              have h2 : μ {ω | ε₂ < |X n k ω|}ᶜ ≤ 1 :=
-                (measure_mono (Set.subset_univ _)).trans_eq measure_univ
-              calc μ.real _ = (μ _).toReal := rfl
-                _ ≤ (1 : ℝ≥0∞).toReal := ENNReal.toReal_mono (by simp) h2
-                _ = 1 := ENNReal.toReal_one
-            calc 2 * |t| * ε₂ * μ.real {ω | ε₂ < |X n k ω|}ᶜ
-                ≤ 2 * |t| * ε₂ * 1 := by
-                  apply mul_le_mul_of_nonneg_left h1 (by positivity)
-              _ = 2 * |t| * ε₂ := by ring
+          ≤ 2 * |t| * ε₂ * μ.real {ω | ε₂ < |X n k ω|}ᶜ :=
+            norm_setIntegral_le_of_norm_le_const (measure_lt_top μ _) hpoint
+        _ ≤ 2 * |t| * ε₂ := mul_le_of_le_one_right (by positivity) measureReal_le_one
     have hlarge_part : ‖∫ ω in {ω | ε₂ < |X n k ω|},
         (Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1) ∂μ‖ ≤
           2 / ε₂ ^ 2 * (∫ ω, (X n k ω) ^ 2 ∂μ) := by
@@ -769,11 +686,8 @@ theorem lindeberg_charFun_product_tendsto
         have h1 : ε₂ ^ 2 * μ.real {ω | ε₂ < |X n k ω|} ≤
             ∫ ω in {ω | ε₂ < |X n k ω|}, (X n k ω) ^ 2 ∂μ :=
           setIntegral_ge_of_const_le_real hAmeas (measure_ne_top μ _)
-            (fun ω hω => by
-              have hω' : ε₂ < |X n k ω| := hω
-              have h := sq_le_sq' (a := ε₂) (b := |X n k ω|)
-                (by linarith [abs_nonneg (X n k ω), hε₂pos.le]) (le_of_lt hω')
-              rwa [sq_abs] at h)
+            (fun ω (hω : ε₂ < |X n k ω|) =>
+              (pow_le_pow_left₀ hε₂pos.le hω.le 2).trans_eq (sq_abs _))
             (hint2 n k hk).integrableOn
         have h2 : ∫ ω in {ω | ε₂ < |X n k ω|}, (X n k ω) ^ 2 ∂μ ≤
             ∫ ω, (X n k ω) ^ 2 ∂μ :=
@@ -790,9 +704,8 @@ theorem lindeberg_charFun_product_tendsto
               exact mul_le_mul_of_nonneg_left h2 (by positivity)
       calc ‖∫ ω in {ω | ε₂ < |X n k ω|},
               (Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1) ∂μ‖
-          ≤ ∫ ω in {ω | ε₂ < |X n k ω|}, 2 ∂μ := by
-            apply norm_integral_le_of_norm_le integrableOn_const
-            apply ae_restrict_of_forall_mem hAmeas
+          ≤ 2 * μ.real {ω | ε₂ < |X n k ω|} := by
+            apply norm_setIntegral_le_of_norm_le_const (measure_lt_top μ _)
             intro ω _
             calc ‖Complex.exp (↑t * ↑(X n k ω) * Complex.I) - 1‖
                 ≤ ‖Complex.exp (↑t * ↑(X n k ω) * Complex.I)‖ + 1 := by
@@ -801,8 +714,6 @@ theorem lindeberg_charFun_product_tendsto
               _ = 2 := by
                   rw [← Complex.ofReal_mul, Complex.norm_exp_ofReal_mul_I]
                   norm_num
-        _ = 2 * μ.real {ω | ε₂ < |X n k ω|} := by
-            rw [setIntegral_const, smul_eq_mul, mul_comm]
         _ ≤ 2 * ((1 / ε₂ ^ 2) * ∫ ω, (X n k ω) ^ 2 ∂μ) := by
             exact mul_le_mul_of_nonneg_left hμ (by norm_num)
         _ = 2 / ε₂ ^ 2 * (∫ ω, (X n k ω) ^ 2 ∂μ) := by ring
@@ -828,23 +739,10 @@ theorem lindeberg_charFun_product_tendsto
   -- sum to `0`.
   have hVB : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n,
       ‖charFun (μ.map (X n k)) t - 1‖) ≤ (t ^ 2 / 2) * (σ ^ 2 + 1) + 1 := by
-    have hev_var : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n, ∫ ω, (X n k ω) ^ 2 ∂μ) <
-        σ ^ 2 + 1 := by
-      have h : ∀ᶠ n in atTop, dist (∑ k ∈ Finset.range n, ∫ ω, (X n k ω) ^ 2 ∂μ)
-          (σ ^ 2) < 1 :=
-        Filter.eventually_atTop.2 ((Metric.tendsto_atTop.mp hvar) 1 one_pos)
-      filter_upwards [h] with n hn
-      rw [dist_eq_norm, Real.norm_eq_abs, abs_lt] at hn
-      linarith [hn.2]
     have hev_e : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n,
         ‖charFun (μ.map (X n k)) t - 1 +
-          (↑(t ^ 2 / 2 : ℝ) : ℂ) * ↑(∫ ω, (X n k ω) ^ 2 ∂μ)‖) < 1 := by
-      have h := (hSumE.eventually
-        (Metric.ball_mem_nhds (0 : ℝ) (by norm_num : (0 : ℝ) < 1)))
-      filter_upwards [h] with n hn
-      rw [dist_zero_right, Real.norm_eq_abs,
-        abs_of_nonneg (Finset.sum_nonneg fun k _ => norm_nonneg _)] at hn
-      exact hn
+          (↑(t ^ 2 / 2 : ℝ) : ℂ) * ↑(∫ ω, (X n k ω) ^ 2 ∂μ)‖) < 1 :=
+      hSumE.eventually_lt_const one_pos
     filter_upwards [hev_var, hev_e] with n hn_var hn_e
     calc ∑ k ∈ Finset.range n, ‖charFun (μ.map (X n k)) t - 1‖
         ≤ ∑ k ∈ Finset.range n, (‖charFun (μ.map (X n k)) t - 1 +
@@ -918,14 +816,8 @@ theorem lindeberg_charFun_product_tendsto
     intro δ hδ
     set B := (t ^ 2 / 2) * (σ ^ 2 + 1) + 1 with hBdef
     have hev2 : ∀ᶠ n in atTop, (∑ k ∈ Finset.range n,
-        ‖charFun (μ.map (X n k)) t - 1‖ ^ 2) * Real.exp B < δ := by
-      have h := (Filter.Tendsto.mul_const (Real.exp B) hV2).eventually
-        (Metric.ball_mem_nhds (0 * Real.exp B) hδ)
-      filter_upwards [h] with n hn
-      rw [zero_mul, dist_zero_right, Real.norm_eq_abs,
-        abs_of_nonneg (by positivity : (0 : ℝ) ≤
-          (∑ k ∈ Finset.range n, ‖charFun (μ.map (X n k)) t - 1‖ ^ 2) * Real.exp B)] at hn
-      exact hn
+        ‖charFun (μ.map (X n k)) t - 1‖ ^ 2) * Real.exp B < δ :=
+      (hV2.mul_const (Real.exp B)).eventually_lt_const (by rwa [zero_mul])
     obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.1 (hv_unif (1 / 2) (by norm_num))
     obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.1 hVB
     obtain ⟨N₃, hN₃⟩ := Filter.eventually_atTop.1 hev2
