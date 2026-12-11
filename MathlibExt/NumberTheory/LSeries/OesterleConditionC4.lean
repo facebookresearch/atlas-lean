@@ -97,19 +97,23 @@ private theorem eventually_rpow_mul_exp_le_one (B : ℝ) {δ : ℝ} (hδ : 0 < �
   obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h
   exact ⟨T₀, fun x hx => (hT₀ x hx).le⟩
 
-/-- **Oesterlé's condition (C4) from a symmetric-square continuation.** Let `N` be a natural
-number, `M > 0`, `ψ : ℕ → ℂ` with `Ψ(s) = Σ ψ_n n^{-s}` absolutely convergent for `Re s > 1`,
-and `L : ℂ → ℂ` with `L(s) = Ψ(s)` for `Re s > 2`. Let `S` be holomorphic on an open set
-containing `Re w ≥ 2`, with `S(2) ≠ 0`, of exponential type less than `π/2` in the strips
-`2 ≤ Re w ≤ σ₁`, `|Im w| ≥ 2`, and with `S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for
-`Re w > 4`, the product over the prime factors of `N` (empty for `N = 0`). Then `Ψ` satisfies
-Oesterlé's condition (C4) with `γ(s) = M^s Γ(s)²`: it extends to a function `Ψ'` holomorphic on
-an open set containing `Re s ≥ 1`, with a simple zero at `s = 1` (`Ψ'(1) = 0` and
-`deriv Ψ' 1 ≠ 0`), and `γΨ'` is of rapid decay in the vertical strips of `Re s ≥ 1`.
+/-- **Oesterlé's condition (C4) from a symmetric-square continuation.** Let $N$ be a natural
+number, $M > 0$, $\psi : \mathbb{N} \to \mathbb{C}$ with $\Psi(s) = \sum_{n \ge 1} \psi_n n^{-s}$
+absolutely convergent for $\operatorname{Re} s > 1$, and $L : \mathbb{C} \to \mathbb{C}$ with
+$L(s) = \Psi(s)$ for $\operatorname{Re} s > 2$. Let $S$ be holomorphic on an open set
+containing $\operatorname{Re} w \ge 2$, with $S(2) \ne 0$, of exponential type less than $\pi/2$
+in the strips $2 \le \operatorname{Re} w \le \sigma_1$, $|\operatorname{Im} w| \ge 2$, and with
+$S(w) = L(w/2) \zeta(w - 1) \prod_{p \mid N} (1 - p^{1-w})$ for $\operatorname{Re} w > 4$, the
+product over the prime factors of $N$ (empty for $N = 0$). Then $\Psi$ satisfies Oesterlé's
+condition (C4) with $\gamma(s) = M^s \Gamma(s)^2$: it extends to a function $\tilde\Psi$ (the
+`Ψ'` of the statement) holomorphic on an open set containing $\operatorname{Re} s \ge 1$, with a
+simple zero at $s = 1$ ($\tilde\Psi(1) = 0$ and the derivative of $\tilde\Psi$ at $1$ is
+nonzero), and $\gamma \tilde\Psi$ is of rapid decay in the vertical strips of
+$\operatorname{Re} s \ge 1$.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C4) of §3 (p. 314) and §4.1, with
-`L(Sym² f, 2s) = Ψ(s) ζ(2s - 1) ∏_{p ∣ N} (1 - p^{1-2s})` from §2.3. -/
+$L(\mathrm{Sym}^2 f, 2s) = \Psi(s) \zeta(2s - 1) \prod_{p \mid N} (1 - p^{1-2s})$ from §2.3. -/
 theorem oesterle_conditionC4_of_symSq (N : ℕ) {M : ℝ} (hM : 0 < M) {ψ : ℕ → ℂ} {L : ℂ → ℂ}
     (hψsum : ∀ s : ℂ, 1 < s.re → LSeriesSummable ψ s)
     (hL : ∀ s : ℂ, 2 < s.re → L s = LSeries ψ s)
