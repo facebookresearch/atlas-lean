@@ -26,4 +26,4 @@ or the fundamental theorem of linear maps.
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., 3.21, with 3.22, 3.24, 3.26 and 3.65 (version read: the open-access PDF dated 4 November 2026).
+- S. Axler, *Linear Algebra Done Right*, 4th ed., 3.21, p. 62, with 3.22, 3.24, 3.26 and 3.65, for vector spaces over $\mathbb R$ or $\mathbb C$ (chapter assumptions, p. 51; [open-access edition](https://linear.axler.net/LADR4e.pdf)). The extension of rank–nullity to division rings is derived here. The differentiation example is over $\mathbb R$.
