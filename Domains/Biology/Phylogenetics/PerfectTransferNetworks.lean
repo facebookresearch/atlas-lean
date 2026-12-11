@@ -164,7 +164,8 @@ private theorem path_in_cone {W : Type*} {H : Digraph W} {o x : W}
 if and only if for every character `c` some admissible vertex reaches every leaf carrying `c`
 inside the admissible induced subgraph. Admissible vertices have no noncarrier leaf below them
 in the support tree. The leaf data may repeat. Reachability includes a length-zero path.
-This is a decision criterion, not a bound on the time taken to evaluate it.
+This is a logical characterization. An algorithmic reading requires finite, effectively
+represented inputs; the theorem gives no runtime bound.
 
 Sources: López Sánchez and Lafond (2024), Lemma 5 (Lemma 2 of arXiv:2312.02962v1),
 doi:10.1186/s13015-023-00242-2. -/
@@ -295,6 +296,95 @@ theorem firstAppearances_sub_one_le_transfers {V C : Type*} (N : Network V)
       Nat.card {e : V × V // N.graph.Adj e.1 e.2 ∧ ¬ N.support.Adj e.1 e.2} + 1 :=
     hA.trans (bound.trans (Nat.add_le_add_right hE 1))
   omega
+
+private def cherry : Digraph (Fin 3) := ⟨fun x y ↦ x = 0 ∧ y ≠ 0⟩
+
+private instance (x y : Fin 3) : Decidable (cherry.Adj x y) :=
+  inferInstanceAs (Decidable (x = 0 ∧ y ≠ 0))
+
+private theorem cherry_tree : cherry.IsRootedTree 0 := by
+  apply Digraph.isRootedTree_iff.2
+  refine ⟨fun _ h ↦ h.2 rfl, fun v hv ↦ ⟨0, ⟨rfl, hv⟩, fun _ h ↦ h.1⟩, fun v ↦ ?_⟩
+  by_cases hv : v = 0
+  · subst v
+    exact .refl
+  · exact .single ⟨rfl, hv⟩
+
+private def cherryNetwork : Network (Fin 3) where
+  finite := inferInstance
+  graph := cherry
+  support := cherry
+  root := 0
+  support_le := le_rfl
+  acyclic := cherry_tree.1
+  tree := cherry_tree
+  sameLeaves _ := Iff.rfl
+  binary := by
+    right
+    simp only [Nat.card_eq_fintype_card]
+    decide
+  timeConsistent := by
+    refine ⟨fun v ↦ if v = 0 then 1 else 0, fun x y h ↦ ?_, fun _ _ h hn ↦ (hn h).elim⟩
+    simp [h.1, h.2]
+
+private def cherryLabels (v : Fin 3) : Set Bool := {c | c = false ∨ v = 2}
+
+private def cherryData (w : cherryNetwork.leaves) : Set Bool := cherryLabels w.val
+
+private theorem explains_cherry : cherryNetwork.Explains cherryData cherryLabels := by
+  refine ⟨fun _ ↦ rfl, fun _ _ h _ hc ↦ ?_, ?_⟩
+  · rcases hc with h₁ | h₂
+    · exact Or.inl h₁
+    · have hf : (0 : Fin 3) = 2 := h.1.symm.trans h₂
+      exact (by decide : (0 : Fin 3) ≠ 2) hf |>.elim
+  · intro c
+    cases c with
+    | false =>
+      let a : {v | false ∈ cherryLabels v} := ⟨0, Or.inl rfl⟩
+      refine ⟨a, fun v ↦ ?_, fun b hb ↦ ?_⟩
+      · by_cases hv : v.val = 0
+        · exact (Subtype.ext hv : v = a) ▸ ReflTransGen.refl
+        · exact .single ⟨rfl, hv⟩
+      · rcases (hb a).cases_tail with he | ⟨_, -, e⟩
+        · exact he.symm
+        · exact (e.2 rfl).elim
+    | true =>
+      let a : {v | true ∈ cherryLabels v} := ⟨2, Or.inr rfl⟩
+      have only (v : {v | true ∈ cherryLabels v}) : v = a :=
+        Subtype.ext (v.property.resolve_left (by decide))
+      exact ⟨a, fun v ↦ only v ▸ ReflTransGen.refl, fun b _ ↦ only b⟩
+
+/-- On the tree with edges `0 → 1` and `0 → 2`, leaf `1` carries only the character `false`
+while leaf `2` carries both Boolean characters. A perfect transfer network labeling explains
+these observations. No labeling of the same tree can match them, have an empty root label,
+and gain each character on at most one tree edge: `false` must be gained on both.
+This contradicts universal inclusion in ancestral recombination graphs under the stated
+all-zero-root and single-gain rules, regardless of the crossover bound.
+
+Sources: López Sánchez and Lafond (2024), Definition 1 and Proposition 3(3),
+doi:10.1186/s13015-023-00242-2. The counterexample is derived here using the ARG labeling
+rules preceding Proposition 3. -/
+theorem exists_twoLeafTree_explains_not_zeroRoot_singleGain :
+    ∃ (N : Network (Fin 3)) (σ : N.leaves → Set Bool),
+      N.root = 0 ∧ (∀ u v, N.graph.Adj u v ↔ u = 0 ∧ v ≠ 0) ∧ N.support = N.graph ∧
+      (∀ w : N.leaves, σ w = {c | c = false ∨ w.val = 2}) ∧ (∃ l, N.Explains σ l) ∧
+      ¬ ∃ f : Fin 3 → Set Bool, f N.root = ∅ ∧ (∀ w : N.leaves, f w.val = σ w) ∧
+        ∀ c : Bool, ({e : Fin 3 × Fin 3 | N.support.Adj e.1 e.2 ∧ c ∉ f e.1 ∧ c ∈ f e.2} :
+          Set (Fin 3 × Fin 3)).Subsingleton := by
+  refine ⟨cherryNetwork, cherryData, rfl, fun _ _ ↦ Iff.rfl, rfl, fun _ ↦ rfl,
+    ⟨cherryLabels, explains_cherry⟩, ?_⟩
+  rintro ⟨f, zero, observed, single⟩
+  change f 0 = ∅ at zero
+  have gain (v : Fin 3) (hv : v ≠ 0) : false ∈ f v := by
+    let w : cherryNetwork.leaves := ⟨v, fun _ e ↦ hv e.1⟩
+    change false ∈ f w.val
+    rw [observed w]
+    exact Or.inl rfl
+  have h0 : false ∉ f 0 := by simp [zero]
+  have h : ((0, 1) : Fin 3 × Fin 3) = (0, 2) :=
+    single false ⟨⟨rfl, by decide⟩, h0, gain 1 (by decide)⟩
+      ⟨⟨rfl, by decide⟩, h0, gain 2 (by decide)⟩
+  exact (by decide : (1 : Fin 3) ≠ 2) (congrArg Prod.snd h)
 
 end Network
 
