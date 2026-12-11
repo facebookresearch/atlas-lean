@@ -168,6 +168,25 @@ lemma PeriodicPlaneEmbedding.openWalk_start_reachable_of_walkArc_intersection
 
 /-! ## C. Gluing crossings -/
 
+/-- A point on the path `α.symm.trans (γ.trans β)` lies on `α`, on `γ` or on `β`. -/
+private lemma mem_range_symm_trans_trans {X : Type*} [TopologicalSpace X] {s u v t : X}
+    (α : Path u s) (γ : Path u v) (β : Path v t) {z : X}
+    (hz : z ∈ Set.range (α.symm.trans (γ.trans β))) :
+    z ∈ Set.range α ∨ z ∈ Set.range γ ∨ z ∈ Set.range β := by
+  simpa only [Path.trans_range, Path.symm_range, Set.mem_union] using hz
+
+/-- A vertex visited by an open walk of the rectangle `E.rectVertices a b c d`, viewed as a walk
+in the open subgraph of the whole graph, lies in that rectangle. -/
+private lemma PeriodicPlaneEmbedding.mem_rectVertices_of_mem_support_map_openRect
+    (E : PeriodicPlaneEmbedding P) {a b c d : ℝ} {omega : ConfigSpace (Sym2 V)}
+    {x y : E.RectVertex a b c d}
+    (p : (FK.openSub (E.rectGraph a b c d) (E.rectRestrict a b c d omega)).Walk x y) {w : V}
+    (hw : w ∈ (p.map (E.openRectToOpenSubgraphHom a b c d omega)).support) :
+    w ∈ E.rectVertices a b c d := by
+  rw [SimpleGraph.Walk.support_map] at hw
+  obtain ⟨u, -, rfl⟩ := List.mem_map.mp hw
+  exact u.2
+
 /-- An open horizontal crossing of a slightly shorter rectangle and an open vertical crossing of a
 slightly narrower one have starting points joined by an open walk inside the full rectangle. -/
 lemma PeriodicPlaneEmbedding.bufferedOpenRectWalks_start_reachable
@@ -230,31 +249,19 @@ lemma PeriodicPlaneEmbedding.bufferedOpenRectWalks_start_reachable
       E.planeRect (a - B) (b + B)
         ((c + 4 * B) - B) ((d - 4 * B) + B) := by
     intro z hz
-    dsimp only [gamma] at hz
-    rw [Path.trans_range] at hz
-    rcases hz with hleft | hrest
-    · rw [Path.symm_range] at hleft
-      obtain ⟨t, rfl⟩ := hleft
-      exact E.edgeArc_mem_expanded_planeRect hB hxl xp.2 t
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | hright
-      · exact E.openRectWalkArc_range_subset hBpos.le hB p hcore
-      · obtain ⟨t, rfl⟩ := hright
-        exact E.edgeArc_mem_expanded_planeRect hB hxr yp.2 t
+    rcases mem_range_symm_trans_trans (E.edgeArc hxl) gamma0 (E.edgeArc hxr) hz with
+      ⟨t, rfl⟩ | hcore | ⟨t, rfl⟩
+    · exact E.edgeArc_mem_expanded_planeRect hB hxl xp.2 t
+    · exact E.openRectWalkArc_range_subset hBpos.le hB p hcore
+    · exact E.edgeArc_mem_expanded_planeRect hB hxr yp.2 t
   have hetaRect : Set.range eta ⊆
       E.planeRect (av - B) (bv + B) (c - B) (d + B) := by
     intro z hz
-    dsimp only [eta] at hz
-    rw [Path.trans_range] at hz
-    rcases hz with hbottom | hrest
-    · rw [Path.symm_range] at hbottom
-      obtain ⟨t, rfl⟩ := hbottom
-      exact E.edgeArc_mem_expanded_planeRect hB hxb xd.2 t
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | htop
-      · exact E.openRectWalkArc_range_subset hBpos.le hB q hcore
-      · obtain ⟨t, rfl⟩ := htop
-        exact E.edgeArc_mem_expanded_planeRect hB hxt yd.2 t
+    rcases mem_range_symm_trans_trans (E.edgeArc hxb) eta0 (E.edgeArc hxt) hz with
+      ⟨t, rfl⟩ | hcore | ⟨t, rfl⟩
+    · exact E.edgeArc_mem_expanded_planeRect hB hxb xd.2 t
+    · exact E.openRectWalkArc_range_subset hBpos.le hB q hcore
+    · exact E.edgeArc_mem_expanded_planeRect hB hxt yd.2 t
   let gammaC := gamma.map E.coordinates.continuous
   let etaC := eta.map E.coordinates.continuous
   have hgammaY : ∀ t : unitInterval,
@@ -296,39 +303,25 @@ lemma PeriodicPlaneEmbedding.bufferedOpenRectWalks_start_reachable
     c - B ≤ E.coordinates (eta s) 1 ∧
     E.coordinates (eta s) 1 ≤ d + B at hsRect
   have htCore : gamma t ∈ Set.range gamma0 := by
-    have ht : gamma t ∈ Set.range gamma := ⟨t, rfl⟩
-    dsimp only [gamma] at ht
-    rw [Path.trans_range] at ht
-    rcases ht with hleft | hrest
-    · rw [Path.symm_range] at hleft
-      obtain ⟨r, hr⟩ := hleft
-      have hu := E.edgeArc_coord_le_vertex_add hB hxl r 0
+    rcases mem_range_symm_trans_trans (E.edgeArc hxl) gamma0 (E.edgeArc hxr)
+        ⟨t, rfl⟩ with ⟨r, hr⟩ | hcore | ⟨r, hr⟩
+    · have hu := E.edgeArc_coord_le_vertex_add hB hxl r 0
       rw [hr, hcross] at hu
       linarith
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | hright
-      · exact hcore
-      · obtain ⟨r, hr⟩ := hright
-        have hu := E.vertex_sub_le_edgeArc_coord hB hxr r 0
-        rw [hr, hcross] at hu
-        linarith
+    · exact hcore
+    · have hu := E.vertex_sub_le_edgeArc_coord hB hxr r 0
+      rw [hr, hcross] at hu
+      linarith
   have hsCore : eta s ∈ Set.range eta0 := by
-    have hs : eta s ∈ Set.range eta := ⟨s, rfl⟩
-    dsimp only [eta] at hs
-    rw [Path.trans_range] at hs
-    rcases hs with hbottom | hrest
-    · rw [Path.symm_range] at hbottom
-      obtain ⟨r, hr⟩ := hbottom
-      have hu := E.edgeArc_coord_le_vertex_add hB hxb r 1
+    rcases mem_range_symm_trans_trans (E.edgeArc hxb) eta0 (E.edgeArc hxt)
+        ⟨s, rfl⟩ with ⟨r, hr⟩ | hcore | ⟨r, hr⟩
+    · have hu := E.edgeArc_coord_le_vertex_add hB hxb r 1
       rw [hr, ← hcross] at hu
       linarith
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | htop
-      · exact hcore
-      · obtain ⟨r, hr⟩ := htop
-        have hu := E.vertex_sub_le_edgeArc_coord hB hxt r 1
-        rw [hr, ← hcross] at hu
-        linarith
+    · exact hcore
+    · have hu := E.vertex_sub_le_edgeArc_coord hB hxt r 1
+      rw [hr, ← hcross] at hu
+      linarith
   have hpfull : ¬ pfull.Nil := SimpleGraph.Walk.not_nil_of_ne hxpyp
   have hqfull : ¬ qfull.Nil := SimpleGraph.Walk.not_nil_of_ne hxdyd
   have hsCore' : gamma t ∈ Set.range eta0 := by
@@ -355,22 +348,16 @@ lemma PeriodicPlaneEmbedding.bufferedOpenRectWalks_start_reachable
   rcases hw' with hwp | hwq
   · have hwp' : w ∈ pOpen.support :=
       pOpen.support_takeUntil_subset_support hvpOpen hwp
-    have hwpMap : w ∈ p.support.map Subtype.val := by
-      simpa [pOpen, SimpleGraph.Walk.support_map,
-        PeriodicPlaneEmbedding.openRectToOpenSubgraphHom] using hwp'
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hwpMap
-    exact ⟨u.2.1, u.2.2.1, by linarith [u.2.2.2.1],
-      by linarith [u.2.2.2.2]⟩
+    have hwRect := E.mem_rectVertices_of_mem_support_map_openRect p hwp'
+    exact ⟨hwRect.1, hwRect.2.1, by linarith [hwRect.2.2.1],
+      by linarith [hwRect.2.2.2]⟩
   · have hwq' : w ∈ (qOpen.takeUntil v hvqOpen).support := by
       simpa only [SimpleGraph.Walk.support_reverse, List.mem_reverse] using hwq
     have hwq'' : w ∈ qOpen.support :=
       qOpen.support_takeUntil_subset_support hvqOpen hwq'
-    have hwqMap : w ∈ q.support.map Subtype.val := by
-      simpa [qOpen, SimpleGraph.Walk.support_map,
-        PeriodicPlaneEmbedding.openRectToOpenSubgraphHom] using hwq''
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hwqMap
-    exact ⟨by linarith [u.2.1], by linarith [u.2.2.1],
-      u.2.2.2.1, u.2.2.2.2⟩
+    have hwRect := E.mem_rectVertices_of_mem_support_map_openRect q hwq''
+    exact ⟨by linarith [hwRect.1], by linarith [hwRect.2.1],
+      hwRect.2.2.1, hwRect.2.2.2⟩
 
 /-- If a configuration crosses a rectangle horizontally (with vertical margin `4 B`) and vertically
 (with horizontal margin `4 B`), then the two crossings lie in one open cluster. -/
@@ -469,12 +456,9 @@ lemma PeriodicPlaneEmbedding.overlapCrossings_glue_horizontal
         have hwRect := hrightJoin w hwr'
         exact ⟨hal.trans hwRect.1, hwRect.2.1,
           hwRect.2.2.1, hwRect.2.2.2⟩
-    · have hwq' : w ∈ q.support.map Subtype.val := by
-        simpa [qOpen, SimpleGraph.Walk.support_map,
-          PeriodicPlaneEmbedding.openRectToOpenSubgraphHom] using hwq
-      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hwq'
-      exact ⟨hal.trans u.2.1, u.2.2.1,
-        by linarith [u.2.2.2.1], by linarith [u.2.2.2.2]⟩
+    · have hwRect := E.mem_rectVertices_of_mem_support_map_openRect q hwq
+      exact ⟨hal.trans hwRect.1, hwRect.2.1,
+        by linarith [hwRect.2.2.1], by linarith [hwRect.2.2.2]⟩
   have hxpTarget : xp.1 ∈ E.rectVertices a b c d :=
     ⟨xp.2.1, xp.2.2.1.trans hmb,
       by linarith [xp.2.2.2.1], by linarith [xp.2.2.2.2]⟩
