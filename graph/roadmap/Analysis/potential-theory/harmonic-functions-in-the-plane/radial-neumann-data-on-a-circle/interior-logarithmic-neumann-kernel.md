@@ -18,6 +18,7 @@ The measure of integration here is the angular differential $d\phi$, not the arc
 - [Closed form of $\sum u^n/(n+1)$ for complex $u$ in the unit disc](../../../complex-analysis/analytic-function-spaces/dirichlet-space/has-sum-div-succ-pow-complex.md): multiply the series by its argument $z=(r/a)e^{i(\theta-\phi)}$; at $r=0$ every nonconstant term vanishes.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the real part of the principal logarithm of $1-z$ is $\log|1-z|$.
 - [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the real part of the circular mode is its cosine.
+- [Boundary continuity of the Poisson extension](../../poisson-integral-formula-on-a-disc/tendsto-poisson-extension-nhds-within-cl.md): at $0<r<a$, termwise radial differentiation gives $a/r$ times the Poisson extension of the mean-zero datum at radius ratio $r/a$; it recovers $h$ continuously as $r\uparrow a$.
 
 ## Sources
 

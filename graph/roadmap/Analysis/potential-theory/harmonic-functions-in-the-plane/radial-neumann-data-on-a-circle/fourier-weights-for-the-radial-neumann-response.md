@@ -18,7 +18,7 @@ In the harmonic solution with zero disk integral, the coefficient pair multiplyi
 
 ## Expansion
 
-Attach radial coefficient extraction from the two periodic harmonic expansions (6.4.10)–(6.4.11), by differentiating the growing and decaying powers at the boundary in §6.5.1, pp. 230–232.
+Attach extraction of each angular coefficient from (6.4.10)–(6.4.11): differentiate the separated radial powers away from the boundary and take the one-sided limit of the projected derivative using its continuous trace in §6.5.1, pp. 230–232.
 
 ## Sources
 
