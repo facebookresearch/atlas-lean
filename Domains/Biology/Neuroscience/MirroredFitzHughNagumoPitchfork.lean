@@ -214,6 +214,19 @@ private theorem slope_one : deriv activation (-1 - criticalVoltage) = 1 := by
   rw [(hasDerivAt_activation _).deriv, critical_value]
   nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (15 : ℝ))]
 
+private theorem analyticAt_increment (b x : ℝ) : AnalyticAt ℝ (increment b) x := by
+  change AnalyticAt ℝ (fun t : ℝ => 2 * Real.sigmoid (5 * (t - 1 - b)) - activation (-1 - b)) x
+  fun_prop
+
+private theorem critical_slope_derivative :
+    HasDerivAt (deriv activation) (Real.sqrt 15) (-1 - criticalVoltage) := by
+  have hd := (hasDerivAt_activation (-1 - criticalVoltage)).congr_deriv
+    ((hasDerivAt_activation _).deriv.symm.trans slope_one)
+  rw [show deriv activation = fun s => 5 * activation s * (1 - activation s / 2) from
+    funext fun s => (hasDerivAt_activation s).deriv]
+  exact ((hd.const_mul 5).mul ((hd.div_const 2).const_sub 1)).congr_deriv
+    (by rw [critical_value]; ring)
+
 private theorem inc_hasDerivAt (b x : ℝ) :
     HasDerivAt (increment b) (deriv activation (x - 1 - b)) x := by
   have h := (((hasDerivAt_activation (x - 1 - b)).comp x
@@ -221,14 +234,13 @@ private theorem inc_hasDerivAt (b x : ℝ) :
   exact h.congr_deriv (by rw [(hasDerivAt_activation _).deriv]; simp)
 
 private theorem inc_second : iteratedDeriv 2 (increment criticalVoltage) 0 = Real.sqrt 15 := by
-  have h₀ := (inc_hasDerivAt criticalVoltage 0).add_const (activation (-1 - criticalVoltage))
-  simp only [increment, sub_add_cancel, zero_sub, slope_one] at h₀
-  have h' : deriv (increment criticalVoltage) = fun x =>
-      5 * activation (x - 1 - criticalVoltage) * (1 - activation (x - 1 - criticalVoltage) / 2) :=
-    funext fun x => (inc_hasDerivAt _ x).deriv.trans (hasDerivAt_activation _).deriv
-  rw [show 2 = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one, h']
-  have h := ((h₀.const_mul 5).mul ((h₀.div_const 2).const_sub 1)).deriv
-  exact h.trans (by simp only [zero_sub, critical_value]; ring)
+  have hs : HasDerivAt (deriv activation) (Real.sqrt 15) ((0 : ℝ) - 1 - criticalVoltage) := by
+    simpa only [zero_sub] using critical_slope_derivative
+  have h := hs.comp 0 (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)
+  rw [show 2 = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one,
+    show deriv (increment criticalVoltage) = (fun x => deriv activation (x - 1 - criticalVoltage))
+      from funext fun x => (inc_hasDerivAt _ x).deriv]
+  simpa only [Function.comp_def, id_eq, mul_one] using! h.deriv
 
 /-- At critical current and tuned recovery offset, the transformed slow component is `-εu`
 up to a remainder bounded by a constant times `‖(v,u)‖²` near the origin. This holds for
@@ -275,6 +287,14 @@ theorem affine_quadratic_remainder (b ε : ℝ) :
   simpa [FormalMultilinearSeries.partialSum, Finset.sum_range_succ, hp.coeff_zero,
     h₀, h₁] using hp.isBigO_sub_partialSum_pow 2
 
+private theorem fast_jet (m : ℕ) : iteratedDeriv m (fun x : ℝ => x ^ 2 - x ^ 3 / 3) 0 =
+      (if m = 2 then (2 : ℕ).factorial else 0 : ℝ) -
+        (if m = 3 then (3 : ℕ).factorial else 0 : ℝ) * (3 : ℝ)⁻¹ := by
+    simp only [div_eq_mul_inv]
+    rw [iteratedDeriv_fun_sub (by fun_prop) (by fun_prop), iteratedDeriv_mul_const_field,
+      iteratedDeriv_fun_pow_zero, iteratedDeriv_fun_pow_zero]
+    norm_cast
+
 /-- At the selected half-activation voltage, the slope of `N` at `-1-b` is one. At critical
 current and offset the exact reduced equation `G(d,x)=reduced b d 0 x` satisfies
 `G=G_x=G_xx=G_d=0`, `G_xxx = -2-6√15` and `G_xd = -2` at `(d,x)=(0,0)`.
@@ -290,21 +310,11 @@ theorem pitchfork_derivatives :
       deriv (fun d => G d 0) 0 = 0 ∧ deriv (fun x => deriv (fun d => G d x) 0) 0 = -2 := by
   let f := fun x : ℝ => x ^ 2 - x ^ 3 / 3
   let g := increment criticalVoltage
-  have hg : ContDiffAt ℝ 3 g 0 := by
-    change ContDiffAt ℝ 3 (fun x : ℝ => 2 * Real.sigmoid (5 * (x - 1 - criticalVoltage)) -
-      activation (-1 - criticalVoltage)) 0
-    exact (show AnalyticAt ℝ _ _ by fun_prop).contDiffAt
+  have hg : ContDiffAt ℝ 3 g 0 := (analyticAt_increment criticalVoltage 0).contDiffAt
   have hi : g 0 = 0 := by simp [g, increment]
   have hk : deriv g 0 = 1 := by simpa [g, slope_one] using (inc_hasDerivAt criticalVoltage 0).deriv
   have h := SquaredOffset.derivatives_at_zero (f := f) (by dsimp [f]; fun_prop) hg hi
-  have hf (m : ℕ) : iteratedDeriv m f 0 =
-      (if m = 2 then (2 : ℕ).factorial else 0 : ℝ) -
-        (if m = 3 then (3 : ℕ).factorial else 0 : ℝ) * (3 : ℝ)⁻¹ := by
-    simp only [f, div_eq_mul_inv]
-    rw [iteratedDeriv_fun_sub (by fun_prop) (by fun_prop), iteratedDeriv_mul_const_field,
-      iteratedDeriv_fun_pow_zero, iteratedDeriv_fun_pow_zero]
-    norm_cast
-  have hf₁ := hf 1
+  have hf₁ := fast_jet 1
   norm_num at hf₁
   have hr (d : ℝ) : reduced criticalVoltage d 0 = fun x => f x - (g x + d) ^ 2 := by
     funext x
@@ -313,12 +323,35 @@ theorem pitchfork_derivatives :
   simp_rw [hr]
   obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := h
   refine ⟨slope_one, by norm_num [f, hi], h₁.trans hf₁, ?_, ?_, h₄, ?_⟩
-  · rw [h₂, show iteratedDeriv 2 f 0 = 2 by norm_num [hf, Nat.factorial], hk]
+  · rw [h₂, show iteratedDeriv 2 f 0 = 2 by norm_num [f, fast_jet, Nat.factorial], hk]
     norm_num
-  · rw [h₃, show iteratedDeriv 3 f 0 = -2 by norm_num [hf, Nat.factorial], hk, inc_second]
+  · rw [h₃, show iteratedDeriv 3 f 0 = -2 by norm_num [f, fast_jet, Nat.factorial], hk, inc_second]
     ring
   · rw [h₅, hk]
     norm_num
+
+/-- On the zero-recovery-offset slice, at all real half-activation voltages `b` and excess
+currents `i`, the crossing residual is `i`. At critical current, the second state derivative
+at the crossing is `2 - 2 N′(-1-b)²`; its derivative with respect to `b` at the selected
+pitchfork voltage is `4√15`. Thus varying `b` changes the quadratic coefficient to first order.
+
+Sources: Franci, Drion and Sepulchre, §3, Eqs. (7)–(8b), https://doi.org/10.1137/120875016.
+The parameter derivative is derived from the exact activation in Eq. (2). -/
+theorem unfolding_directions :
+    (∀ b i, reduced b 0 i 0 = i) ∧
+    (∀ b, iteratedDeriv 2 (reduced b 0 0) 0 = 2 - 2 * deriv activation (-1 - b) ^ 2) ∧
+    HasDerivAt (fun b => iteratedDeriv 2 (reduced b 0 0) 0) (4 * Real.sqrt 15) criticalVoltage := by
+  have hQ (b : ℝ) : iteratedDeriv 2 (reduced b 0 0) 0 = 2 - 2 * deriv activation (-1 - b) ^ 2 := by
+    have h := (SquaredOffset.derivatives_at_zero (f := fun x : ℝ => x ^ 2 - x ^ 3 / 3)
+      (by fun_prop) (analyticAt_increment b 0).contDiffAt (by simp [increment])).2.1
+    rw [show reduced b 0 0 = (fun x => x ^ 2 - x ^ 3 / 3 - (increment b x + 0) ^ 2) from
+      funext fun _ => add_zero _, h, fast_jet, (inc_hasDerivAt b 0).deriv]
+    norm_num [Nat.factorial]
+  refine ⟨fun b i => by simp [reduced, increment], hQ, ?_⟩
+  simp_rw [hQ]
+  have h := critical_slope_derivative.comp criticalVoltage ((hasDerivAt_id _).const_sub (-1))
+  exact (((h.pow 2).const_mul 2).const_sub 2).congr_deriv (by
+    simp [Function.comp_def, slope_one]; ring)
 
 open Set Filter Topology in
 /-- At critical half-activation voltage and current `2/3`, fix any nonzero rate `ε`.
@@ -341,10 +374,7 @@ theorem local_equilibrium_count (ε : ℝ) (hε : ε ≠ 0) :
   let q := -A - g
   have hS : ContDiffAt ℝ 2 S 0 := by dsimp [S]; fun_prop (disch := norm_num)
   have hA : ContDiffAt ℝ 2 A 0 := contDiffAt_id.mul hS
-  have hg : ContDiffAt ℝ 2 g 0 := by
-    change ContDiffAt ℝ 2 (fun x : ℝ => 2 * Real.sigmoid (5 * (x - 1 - criticalVoltage)) -
-      activation (-1 - criticalVoltage)) 0
-    exact (show AnalyticAt ℝ _ _ by fun_prop).contDiffAt
+  have hg : ContDiffAt ℝ 2 g 0 := (analyticAt_increment criticalVoltage 0).contDiffAt
   have hS' : HasDerivAt S (-(1 / 6)) 0 := by
     have h := (((hasDerivAt_id (0 : ℝ)).div_const 3).const_sub 1).sqrt (by norm_num)
     exact h.congr_deriv (by norm_num)

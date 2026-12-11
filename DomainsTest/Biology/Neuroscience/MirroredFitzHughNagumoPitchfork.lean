@@ -12,6 +12,8 @@ import Domains.Biology.Neuroscience.MirroredFitzHughNagumoPitchfork
 
 /-! # Frozen recovery and the signs of the organizing derivatives -/
 
+@[expose] public section
+
 open MirroredFitzHughNagumo
 
 -- At zero rate the slow equation vanishes independently of recovery. At this state the

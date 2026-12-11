@@ -11,9 +11,11 @@ module
 import MathlibExt.Dynamics.SquaredOffset
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
-open Set Filter Topology
+/-! # Cubic contact and the local equilibrium count -/
 
-/-! # The cubic contribution of a curved graph with unit tangent -/
+@[expose] public section
+
+open Set Filter Topology
 
 example : iteratedDeriv 3 (fun x : ℝ => x ^ 2 - (x + x ^ 2 + 0) ^ 2) 0 = -12 := by
   have H := (SquaredOffset.derivatives_at_zero (f := fun x : ℝ => x ^ 2)
