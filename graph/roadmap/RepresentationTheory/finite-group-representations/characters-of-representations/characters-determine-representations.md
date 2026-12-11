@@ -11,7 +11,7 @@ For irreducible complex representations this is [Characters determine irreducibl
 ## Proof depends on
 
 - [Multiplicity equals the dimension of the intertwining space](../schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md), for reading the multiplicity of each irreducible representation $\rho_i$ in $V$ (a direct sum of irreducible representations by Maschke's theorem over $k$, Etingof et al., Theorem 3.1) as $\dim_k \operatorname{Hom}_G(\rho_i, V)$, and likewise for $W$
-- [The inner product of two characters is the dimension of the intertwiners](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-inner-product-is-the-dimension-of-intertwiners.md), so that this dimension is computed from $\chi_V$; since $k$ has characteristic $0$, the dimension read in $k$ determines it as an integer
+- [The inner product of two characters is the dimension of the intertwiners](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-inner-product-is-the-dimension-of-intertwiners.md)
 
 ## Sources
 
