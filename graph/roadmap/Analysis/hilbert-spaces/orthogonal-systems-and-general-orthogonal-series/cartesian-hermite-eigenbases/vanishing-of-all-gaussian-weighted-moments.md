@@ -22,7 +22,7 @@ then $u=0$ almost everywhere. The integrals here are with respect to Lebesgue me
 
 ## Expansion
 
-Attach the integrable Gaussian majorant for the exponential Taylor sums at each fixed frequency and the resulting vanishing of the Fourier integral of the Gaussian-weighted function at every real frequency in the proof of Lemma 8.3, §8.2, p. 211.
+Attach an integrable bound for the exponential Taylor sums at each fixed frequency to justify the dominated-convergence step. Teschl invokes dominated convergence and concludes that the Fourier transform of the Gaussian-weighted function vanishes in the one-dimensional proof of Lemma 8.3 (§8.2, p. 211); he does not give a majorant there.
 
 ## Sources
 
