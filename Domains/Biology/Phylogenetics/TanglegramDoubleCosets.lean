@@ -7,64 +7,78 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import MathlibExt.GroupTheory.DoubleCosetCard
 public import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Algebra.Group.Pointwise.Set.Card
 import Mathlib.Tactic.Group
 
 /-!
-# Tanglegrams on two fixed binary trees
+# Tanglegrams on two fixed trees
 
 The markings identify the two leaf sets with `Fin n`; a matching from the first tree to the
 second is thus a permutation. Its isomorphism class depends on the symmetries of the actual
 trees, not on arbitrary permutations of their vertices. For unordered tanglegrams a matching
 can also be read backwards. If the trees have different shapes, reversing the matching exchanges
 the two *different* presentations; it does not further identify matchings in one presentation.
+
+The paper takes the root to have degree two and allows no other degree-two vertices. Neither
+restriction is needed for the classification: we use the action on leaves of graph isomorphisms
+preserving the distinguished vertex when one is present.
 -/
 
 @[expose] public section
 
 namespace Phylogenetics.Tanglegram
 
-open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open DoubleCoset
 
-/-- A binary tree with its `n` ordinary leaves marked by `Fin n`. For `rooted = false` this is
-an unrooted finite tree with degree-three internal vertices. For `rooted = true`, one additional
-marked leaf is attached to a degree-three vertex of the augmented tree: deleting this leaf and
-its pendant edge recovers the degree-two root. In both cases `label` bijects the marks with
-the degree-one vertices.
+/-- A finite tree, with its degree-one vertices marked bijectively by `Fin n`. If `rooted` is
+true a vertex is distinguished as the root; if false no vertex is distinguished. There is no
+restriction on internal degrees or on the root's degree.
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
-phylogenetics*, arXiv:1507.04784, §2. The pendant-root encoding follows Bordewich and Semple,
-*On the computational complexity of the rooted subtree prune and regraft distance*, §2. -/
-abbrev MarkedTree (n : ℕ) (rooted : Bool) :=
-  {T : UnrootedBinaryTree (Fin n ⊕ Fin rooted.toNat) //
-    ∀ j : Fin rooted.toNat, ∀ v, T.G.Adj (T.label (.inr j)) v → T.G.degree v = 3}
+phylogenetics*, arXiv:1507.04784, §2, with the degree restrictions dropped here. -/
+structure MarkedTree (n : ℕ) (rooted : Bool) where
+  /-- The vertices of the marked tree. Sources: Matsen et al., arXiv:1507.04784, §2. -/
+  V : Type
+  /-- The vertex set is finite. Sources: Matsen et al., arXiv:1507.04784, §2. -/
+  [finite : Finite V]
+  /-- The undirected simple graph on the vertices. Sources: Matsen et al., arXiv:1507.04784, §2. -/
+  G : SimpleGraph V
+  /-- The graph is connected and acyclic. Sources: Matsen et al., arXiv:1507.04784, §2. -/
+  isTree : G.IsTree
+  /-- The `n` marks biject with the vertices having exactly one neighbor.
+  Sources: Matsen et al., arXiv:1507.04784, §§2, 2.3. -/
+  label : Fin n ≃ {v : V // (G.neighborSet v).ncard = 1}
+  /-- One distinguished vertex in the rooted case, none in the unrooted case.
+  Sources: Matsen et al., arXiv:1507.04784, §2. -/
+  root : Fin rooted.toNat → V
+
+attribute [instance] MarkedTree.finite
 
 variable {n : ℕ} {r : Bool}
 
-/-- For binary trees `T, S` both rooted or both unrooted and each marked on `n` ordinary
-leaves, `Induces T S p` means a graph isomorphism carries leaf `i` to leaf `p i` and carries
-the extra root mark to the root mark if present. The marks are coordinates, not fixed labels.
+/-- For finite trees `T, S` both rooted or both unrooted, each marked on `n` leaves,
+`Induces T S p` means a graph isomorphism carries leaf `i` to leaf `p i` and the root to the
+root if present. The marks are coordinates, not fixed labels.
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
 phylogenetics*, arXiv:1507.04784, §2.1, Lemma 3 and Definition 4. -/
 def Induces (T S : MarkedTree n r) (p : Equiv.Perm (Fin n)) : Prop :=
-  ∃ e : T.val.G ≃g S.val.G,
-    (∀ i, e (T.val.label (.inl i)) = (S.val.label (.inl (p i)) : S.val.V)) ∧
-    ∀ j, e (T.val.label (.inr j)) = (S.val.label (.inr j) : S.val.V)
+  ∃ e : T.G ≃g S.G, (∀ i, e (T.label i) = (S.label (p i) : S.V)) ∧
+    ∀ j, e (T.root j) = S.root j
 
-/-- The identity permutation of the `n` marked ordinary leaves of a rooted or unrooted binary
-tree `T` is induced by its identity graph automorphism, preserving the root when present.
+/-- The identity permutation of the `n` marked leaves of a rooted or unrooted finite tree `T`
+is induced by its identity graph automorphism, preserving the root when present.
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
 phylogenetics*, arXiv:1507.04784, §§2.1–2.2. -/
 theorem induces_one (T : MarkedTree n r) : Induces T T 1 :=
   ⟨SimpleGraph.Iso.refl, fun _ => rfl, fun _ => rfl⟩
 
-/-- If isomorphisms `T → S → U` of binary trees with the same rootedness and `n` marked leaves
+/-- If isomorphisms `T → S → U` of finite trees with the same rootedness and `n` marked leaves
 induce `p` and `q`, respectively, their composite induces `q * p` (apply `p` first).
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
@@ -76,7 +90,7 @@ theorem induces_mul {T S U : MarkedTree n r} {p q : Equiv.Perm (Fin n)}
   exact ⟨f.trans g, fun i => (congrArg g (hf i)).trans (hg (p i)),
     fun j => (congrArg g (hfroot j)).trans (hgroot j)⟩
 
-/-- If an isomorphism `T → S` of binary trees with the same rootedness and `n` marked leaves
+/-- If an isomorphism `T → S` of finite trees with the same rootedness and `n` marked leaves
 induces `p`, the inverse isomorphism `S → T` induces the inverse permutation.
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
@@ -91,7 +105,7 @@ theorem induces_inv {T S : MarkedTree n r} {p : Equiv.Perm (Fin n)}
   · apply e.injective
     rw [RelIso.apply_symm_apply, hroot]
 
-/-- For a rooted or unrooted binary tree with `n` marked leaves, its leaf automorphism group
+/-- For a rooted or unrooted finite tree with `n` marked leaves, its leaf automorphism group
 is the subgroup of `Sₙ` consisting of permutations induced by graph automorphisms, fixing the
 root in the rooted case.
 
@@ -103,7 +117,7 @@ def leafAut (T : MarkedTree n r) : Subgroup (Equiv.Perm (Fin n)) where
   mul_mem' := induces_mul
   inv_mem' := induces_inv
 
-/-- For fixed binary trees `T, S`, both rooted or both unrooted, with their `n` leaves marked,
+/-- For fixed finite trees `T, S`, both rooted or both unrooted, with their `n` leaves marked,
 the ordered tanglegrams with matching permutations `w, v` are isomorphic if automorphisms of
 `T, S` induce permutations `g, h` of the leaves satisfying `h ∘ w = v ∘ g`.
 
@@ -112,7 +126,7 @@ phylogenetics*, arXiv:1507.04784, Definitions 1 and 4. -/
 def Isomorphic (T S : MarkedTree n r) (w v : Equiv.Perm (Fin n)) : Prop :=
   ∃ g ∈ leafAut T, ∃ h ∈ leafAut S, h * w = v * g
 
-/-- For two fixed binary trees with the same rootedness and `n` marked leaves, the matchings
+/-- For two fixed finite trees with the same rootedness and `n` marked leaves, the matchings
 isomorphic to the ordered matching `w` form exactly the double coset `Aut(S) w Aut(T)` in `Sₙ`.
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
@@ -126,7 +140,7 @@ theorem isomorphic_iff_mem_doubleCoset (T S : MarkedTree n r) (w v : Equiv.Perm 
   · rintro ⟨h, hh, k, hk, rfl⟩
     exact ⟨k⁻¹, (leafAut T).inv_mem hk, h, hh, by simp⟩
 
-/-- For two fixed binary trees with the same rootedness and `n` marked leaves, sending an
+/-- For two fixed finite trees with the same rootedness and `n` marked leaves, sending an
 ordered matching to its double coset gives a bijection from ordered tanglegrams modulo
 isomorphism to `Aut(S) ∖ Sₙ / Aut(T)`.
 
@@ -138,17 +152,36 @@ def orderedClassesEquivDoubleCosets (T S : MarkedTree n r) :
   Quot.congrRight fun w v =>
     (isomorphic_iff_mem_doubleCoset T S w v).trans (mem_doubleCoset.trans rel_iff.symm)
 
-/-- Two matchings on the same two binary trees, both rooted or both unrooted, each with `n`
-marked leaves, are isomorphic after forgetting the order if they are isomorphic in order or if
-tree isomorphisms `g : S → T` and `h : T → S` intertwine the reversed first matching with the
-second: `h ∘ w⁻¹ = v ∘ g`. The isomorphisms respect roots when present.
+/-- For finite trees `T, S, U, V` with the same rootedness and `n` marked leaves apiece, the
+presentations `(T, w, S)` and `(U, v, V)` are unordered-isomorphic if a pair of tree
+isomorphisms intertwines `w` with `v` preserving the sides, or intertwines `w⁻¹` with `v`
+exchanging the sides. Both isomorphisms preserve the roots when present.
+
+Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
+phylogenetics*, arXiv:1507.04784, Definitions 2 and 4 and Proposition 14. -/
+def UnorderedIsoBetween (T S U V : MarkedTree n r) (w v : Equiv.Perm (Fin n)) : Prop :=
+  (∃ g, Induces T U g ∧ ∃ h, Induces S V h ∧ h * w = v * g) ∨
+    ∃ g, Induces S U g ∧ ∃ h, Induces T V h ∧ h * w⁻¹ = v * g
+
+/-- For finite trees `T, S` with the same rootedness and `n` marked leaves, `(T, w, S)` and
+`(S, w⁻¹, T)` present the same unordered tanglegram: exchange the sides and use the identity
+on each tree. No isomorphism between `T` and `S` is assumed.
 
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
 phylogenetics*, arXiv:1507.04784, Definition 2 and Proposition 14, second part. -/
-def UnorderedIsomorphic (T S : MarkedTree n r) (w v : Equiv.Perm (Fin n)) : Prop :=
-  Isomorphic T S w v ∨ ∃ g, Induces S T g ∧ ∃ h, Induces T S h ∧ h * w⁻¹ = v * g
+theorem unorderedIsoBetween_swap (T S : MarkedTree n r) (w : Equiv.Perm (Fin n)) :
+    UnorderedIsoBetween T S S T w w⁻¹ :=
+  Or.inr ⟨1, induces_one S, 1, induces_one T, by simp⟩
 
-/-- For binary trees `T, S` with the same rootedness and `n` marked leaves, let `H = Aut(S)`
+/-- Two matchings on the same pair `(T, S)` of finite trees, both rooted or both unrooted,
+with `n` marked leaves apiece, are unordered-isomorphic if they are isomorphic in order or if
+tree isomorphisms `g : S → T` and `h : T → S` satisfy `h ∘ w⁻¹ = v ∘ g`.
+
+Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
+phylogenetics*, arXiv:1507.04784, Definition 2 and Proposition 14, second part. -/
+abbrev UnorderedIsomorphic (T S : MarkedTree n r) := UnorderedIsoBetween T S T S
+
+/-- For finite trees `T, S` with the same rootedness and `n` marked leaves, let `H = Aut(S)`
 and `K = Aut(T)`. Two matchings `w, v` represent isomorphic unordered tanglegrams precisely
 when `v ∈ H w K` or, in the opposite orientation, `p⁻¹ v p⁻¹ ∈ K w⁻¹ H` for a leaf map `p` of
 an isomorphism `T → S`. The transports compare the two orientations in the *same* fixed pair;
@@ -172,7 +205,7 @@ theorem unorderedIsomorphic_iff (T S : MarkedTree n r) (w v : Equiv.Perm (Fin n)
     calc (p * a) * w⁻¹ = (p * (a * w⁻¹ * b) * p) * (b * p)⁻¹ := by group
          _ = v * (b * p)⁻¹ := by rw [← e]; group
 
-/-- On two copies of the same binary tree with the same marking of its `n` leaves, rooted or
+/-- On two copies of the same finite tree with the same marking of its `n` leaves, rooted or
 unrooted, two unordered matchings are isomorphic exactly when `v` lies in `H w H` or `H w⁻¹ H`,
 where `H` is the leaf automorphism group. No choice of isomorphism between copies is needed.
 
@@ -183,7 +216,7 @@ theorem unorderedIsomorphic_self_iff (T : MarkedTree n r) (w v : Equiv.Perm (Fin
       v ∈ doubleCoset w⁻¹ (leafAut T) (leafAut T) :=
   or_congr (isomorphic_iff_mem_doubleCoset T T w v) (isomorphic_iff_mem_doubleCoset T T w⁻¹ v)
 
-/-- For fixed binary trees `T, S` with the same rootedness and `n` marked leaves, and matching
+/-- For fixed finite trees `T, S` with the same rootedness and `n` marked leaves, and matching
 `w`, the number of matching bijections isomorphic to `w` in order is both
 `|H| [K : K ∩ w⁻¹ H w]` and `|K| [H : H ∩ w K w⁻¹]`, where `H = Aut(S)` and `K = Aut(T)`.
 
