@@ -29,39 +29,26 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G] {H K : Subgroup G}
 
-private theorem left_normal (e : H × K ≃* G)
-    (he : ∀ a : H, ∀ b : K, e (a, b) = (a : G) * (b : G)) : H.Normal := by
-  let f := (MonoidHom.snd H K).comp e.symm.toMonoidHom
-  have hf : f.ker = H := by
-    ext g
-    obtain ⟨⟨a, b⟩, rfl⟩ := e.surjective g
-    change (e.symm (e (a, b))).2 = 1 ↔ e (a, b) ∈ H
-    rw [e.symm_apply_apply]
-    constructor
-    · rintro rfl
-      simp [he]
-    · intro hg
-      have h : e ((⟨e (a, b), hg⟩ : H), 1) = e (a, b) := by simp [he]
-      exact (congrArg Prod.snd (e.injective h)).symm
+/-- If an isomorphism `e : H × B ≃* G` sends each `(a, 1)` to `a`, then `H` is normal in `G`:
+it is the kernel of the second coordinate of `e.symm`. -/
+private theorem normal_of_mulEquiv_prod {B : Type*} [Group B] (e : H × B ≃* G)
+    (he : ∀ a : H, e (a, 1) = a) : H.Normal := by
+  have hker : (MonoidHom.snd H B).ker = (MonoidHom.inl H B).range :=
+    Subgroup.toSubmonoid_injective (Submonoid.mrange_inl' (M := H) (N := B)).symm
+  have hinl : (e : H × B →* G).comp (MonoidHom.inl H B) = H.subtype := MonoidHom.ext he
+  have hf : ((MonoidHom.snd H B).comp (e.symm : G ≃* H × B)).ker = H := by
+    rw [MonoidHom.ker_comp_mulEquiv, MulEquiv.symm_symm, hker, MonoidHom.map_range, hinl,
+      Subgroup.range_subtype]
   rw [← hf]
   infer_instance
 
+private theorem left_normal (e : H × K ≃* G)
+    (he : ∀ a : H, ∀ b : K, e (a, b) = (a : G) * (b : G)) : H.Normal :=
+  normal_of_mulEquiv_prod e fun a => by simpa using he a 1
+
 private theorem right_normal (e : H × K ≃* G)
-    (he : ∀ a : H, ∀ b : K, e (a, b) = (a : G) * (b : G)) : K.Normal := by
-  let f := (MonoidHom.fst H K).comp e.symm.toMonoidHom
-  have hf : f.ker = K := by
-    ext g
-    obtain ⟨⟨a, b⟩, rfl⟩ := e.surjective g
-    change (e.symm (e (a, b))).1 = 1 ↔ e (a, b) ∈ K
-    rw [e.symm_apply_apply]
-    constructor
-    · rintro rfl
-      simp [he]
-    · intro hg
-      have h : e (1, (⟨e (a, b), hg⟩ : K)) = e (a, b) := by simp [he]
-      exact (congrArg Prod.fst (e.injective h)).symm
-  rw [← hf]
-  infer_instance
+    (he : ∀ a : H, ∀ b : K, e (a, b) = (a : G) * (b : G)) : K.Normal :=
+  normal_of_mulEquiv_prod (MulEquiv.prodComm.trans e) fun b => by simpa using he 1 b
 
 /-- Multiplication identifies `H × K` with `G` as a group if and only if the setwise product
 covers `G`, the subgroups are disjoint (their intersection is trivial), and each is normal. -/
