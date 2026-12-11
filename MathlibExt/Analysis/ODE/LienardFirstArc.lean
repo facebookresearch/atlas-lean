@@ -33,15 +33,20 @@ horizontal speed at `U > 0`. The graph is continuous up to `U` and satisfies
 `q'(u) = -u / (q(u) + f(u))` up to, but not at, `U` (a right derivative at zero).
 Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14)–(17). -/
 structure IsFirstArc (f q : ℝ → ℝ) (U : ℝ) : Prop where
-  /-- The turning abscissa is positive. -/
+  /-- A first rightward arc has positive turning abscissa `U`.
+  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
   turn_pos : 0 < U
-  /-- The graph extends continuously to the turning point. -/
+  /-- A first-arc graph is continuous on `[0,U]`, including the turning point.
+  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
   continuousOn : ContinuousOn q (Icc 0 U)
-  /-- The horizontal speed is strictly positive before the first turn. -/
+  /-- Before the first turn, `q(u) + f(u) > 0` for every `0 ≤ u < U`.
+  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (16). -/
   speed_pos : ∀ u ∈ Ico 0 U, 0 < q u + f u
-  /-- The horizontal speed at the first turn is zero. -/
+  /-- The horizontal speed `q(U) + f(U)` at the first turn is zero.
+  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
   speed_turn : q U + f U = 0
-  /-- The derivative along the graph, from the right at its starting point. -/
+  /-- For `0 ≤ u < U`, the graph derivative is `-u/(q(u)+f(u))`, from the right at zero.
+  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (17). -/
   slope : ∀ u ∈ Ico 0 U, HasDerivWithinAt q (-u / (q u + f u)) (Ici 0) u
 
 /-- On a first rightward arc of a differentiable drift `f`, at each interior `0 < x < U`,
@@ -59,6 +64,7 @@ theorem IsFirstArc.secondDeriv {f q : ℝ → ℝ} {U x : ℝ}
   have he : deriv q =ᶠ[𝓝 x] fun z => -z / (q z + f z) := by
     filter_upwards [Ioo_mem_nhds hx.1 hx.2] with z hz using (slope hz).deriv
   rw [(hd.congr_of_eventuallyEq he).deriv]
+  simp only [Pi.neg_apply, Pi.add_apply, id_eq]
   field_simp [hs] <;> ring
 
 /-- If `f` is differentiable, `f'` is continuous, with `f'(u) < 2` beyond some real `R`,
