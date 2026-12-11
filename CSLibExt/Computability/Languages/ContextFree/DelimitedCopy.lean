@@ -22,18 +22,18 @@ namespace Cslib.Language
 $u$, including the one-letter word $\mathtt{;}$ when $u$ is empty. The letters $0$ and $1$ are
 represented by `some false` and `some true`; the separator is `none`.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-[Solved Exercise 10.3, p. 368](https://files.boazbarak.org/introtcs/lnotes_book.pdf)
-(the language accepted by $\mathrm{EQ}$). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The marked binary copy language and the
+representation of its separator are defined here. -/
 def delimitedCopy : Language (Option Bool) :=
   {w | ∃ u : List Bool, w = u.map some ++ none :: u.map some}
 
 /-- **Equality on separated binary inputs.** For binary words $u$ and $v$, the word
 $u\mathbin{;}v$ belongs to the delimited copy language if and only if $u=v$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-[Solved Exercise 10.3, p. 368](https://files.boazbarak.org/introtcs/lnotes_book.pdf)
-(the defining condition for $\mathrm{EQ}$). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The membership criterion for two fields
+separated by one marker is proved here. -/
 @[simp] theorem mem_delimitedCopy_iff {u v : List Bool} :
     u.map some ++ none :: v.map some ∈ delimitedCopy ↔ u = v := by
   constructor
@@ -85,9 +85,12 @@ private theorem runs_fit {b : List (Option Bool)} {n : ℕ}
 /-- **The delimited binary copy language is not context-free.** No context-free grammar over
 $\{0,1,\mathtt{;}\}$ generates exactly the words $u\mathbin{;}u$ with $u\in\{0,1\}^*$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-[Solved Exercise 10.3, p. 368](https://files.boazbarak.org/introtcs/lnotes_book.pdf)
-(non-context-freeness of $\mathrm{EQ}$). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation* (29 August 2024), §3.8.2, second example, pp. 129–131,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The example proves
+non-context-freeness for two equal binary fields placed directly next to each other. The
+non-context-freeness of the version with a mandatory separator is proved here. -/
 theorem delimitedCopy_not_isContextFree : ¬ delimitedCopy.IsContextFree := by
   intro hCF
   obtain ⟨n, -, pump⟩ := IsContextFree.pumping hCF
