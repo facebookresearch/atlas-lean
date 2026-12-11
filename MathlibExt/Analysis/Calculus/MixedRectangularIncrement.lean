@@ -43,9 +43,11 @@ $x+shu+tkv$, $0\le s,t\le1$, is contained in that set, its alternating corner in
 $hk$ times the derivative in direction $v$ of the $u$-directional derivative, evaluated at a
 point $x+shu+tkv$ with $0<s,t<1$. Directions may coincide and steps may have either sign.
 
-Source: The problem of recovering a mixed coordinate derivative from values is posed as an
-exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Exercise
-8.6.1, p. 62. The exact mean value identity with arbitrary directions and steps is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Proposition
+8.6.2 (p. 60), proof on p. 61: two mean value arguments give the intermediate-point identity for
+the four-corner quotient with positive coordinate steps. Exercise 8.6.1, p. 62, asks for the
+value-only formula. The extension to signed steps and arbitrary directions in a real normed space
+is derived here. -/
 theorem exists_mixed_increment_point (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) (u v : E)
     (h k : ℝ) (hr : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, x + s • (h • u) + t • (k • v) ∈ U) :
     ∃ s ∈ Ioo (0 : ℝ) 1, ∃ t ∈ Ioo (0 : ℝ) 1,
@@ -101,9 +103,10 @@ $u,v$. The alternating sum at $x,x+hu,x+kv,x+hu+kv$, divided by $hk$, tends to t
 in direction $v$ of $Df(\cdot)u$ at $x$ as $(h,k)\to(0,0)$ through pairs with $hk\ne0$.
 There is no bound on the ratio of the two step sizes.
 
-Source: The coordinate problem is posed as an exercise in Jiří Lebl,
-[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Exercise 8.6.1, p. 62. The
-explicit two-parameter quotient and the normed-space directional version are derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, proof of
+Proposition 8.6.2, p. 61, takes the joint limit of the four-corner quotient for independently
+varying positive coordinate steps; Exercise 8.6.1, p. 62, asks for the value-only formula.
+Signed steps and arbitrary directions in a real normed space are derived here. -/
 theorem tendsto_mixed_increment (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) (hx : x ∈ U) (u v : E) :
     Tendsto (fun d : ℝ × ℝ => (f (x + d.1 • u + d.2 • v) - f (x + d.1 • u) - f (x + d.2 • v) +
       f x) / (d.1 * d.2)) (𝓝[{d : ℝ × ℝ | d.1 * d.2 ≠ 0}] 0)
@@ -130,9 +133,10 @@ coordinate indices, possibly equal. Subtract the two single-coordinate increment
 increment using both steps, then divide by their product. As the two nonzero steps vanish,
 this quotient tends to $\partial_j(\partial_i f)(x)$.
 
-Source: Finding a value-only formula is posed as an exercise in Jiří Lebl,
-[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Exercise 8.6.1, p. 62. The
-particular independent-step formula and its limit are derived here. -/
+Source: Finding this value-only formula is posed as an exercise in Jiří Lebl,
+[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Exercise 8.6.1, p. 62. The proof
+of Proposition 8.6.2, p. 61, gives the four-corner quotient and its limit for independent positive
+coordinate steps. The extension to signed steps is derived here. -/
 theorem tendsto_coordinate_quotient {n : ℕ} {f : (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)}
     {x : Fin n → ℝ} (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) (hx : x ∈ U) (i j : Fin n) :
     let u : Fin n → ℝ := Pi.single i (1 : ℝ)
