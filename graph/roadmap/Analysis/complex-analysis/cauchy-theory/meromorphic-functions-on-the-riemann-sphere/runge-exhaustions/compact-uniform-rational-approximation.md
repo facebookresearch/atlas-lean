@@ -1,0 +1,27 @@
+# A single sequence of rational functions with prescribed poles approximates on every compact subset
+
+Let $U\subseteq\mathbb C$ be open. Choose $S\subseteq\widehat{\mathbb C}\setminus U$ meeting each connected component of $\widehat{\mathbb C}\setminus U$. For every holomorphic $f:U\to\mathbb C$ there is a sequence of rational functions $R_n$, each having all its poles on the sphere in $S$, such that $R_n\to f$ uniformly on every compact subset of $U$. The same sequence works for all those subsets. A pole at infinity is permitted only when $\infty\in S$.
+
+## Depends on
+
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Rational Functions](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Chordal distance on the Riemann sphere](../../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md)
+
+## Proof depends on
+
+- [Compact exhaustion with every complementary component meeting the original complement](exhaustion-preserving-complement-components.md): each component of the complement of $K_n$ contains a point of the original complement and hence the entire connected component of that point in the original complement. It therefore meets $S$. Approximate with error $1/n$ on $K_n$; any fixed compact of $U$ lies in every sufficiently late $K_n$.
+
+## Expansion
+
+Attach the prescribed-pole fixed-compact version of Runge’s theorem (Theorem 9.2.3, p. 212), applied successively in Corollary 9.2.6, p. 213.
+
+## Related topics
+
+- [Runge's theorem](../../../../approximation-theory/runge.md): main permits a denominator that is merely nonzero on one compact set; it does not restrict poles to a preselected set in the complement of the open domain.
+
+## Sources
+
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §9.2, Corollary 9.2.6 with proof, p. 213; the fixed-compact input is Theorem 9.2.3, p. 212.
