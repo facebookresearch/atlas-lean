@@ -191,7 +191,7 @@ theorem integrable_edgeWeight_iff {D f v : ℝ} (hD : 0 < D) (hf : 0 < f) (hv : 
       filter_upwards [MeasureTheory.ae_restrict_mem (μ := MeasureTheory.volume)
         (measurableSet_Ioi (a := (0 : ℝ)))] with z hz
       simpa using one_le_exp (mul_nonneg ha (show 0 < z from hz).le)
-    simpa [MeasureTheory.integrableOn_const_iff, Real.volume_Ioi] using h1
+    simp [MeasureTheory.integrableOn_const_iff, Real.volume_Ioi] at h1
   apply hi.trans
   have hex : a = v / (2 * D) * (1 - 3 * s) := by unfold a edgeRate s; ring
   have hpos : 0 < v / (2 * D) := by positivity
@@ -276,7 +276,7 @@ private lemma profile_deriv (k z : ℝ) : HasDerivAt (cubicProfile k)
     field_simp
     ring
 
-/-- With `D,g > 0` and any relative Allee threshold `θ = n*/N`, the cubic profile
+/-- With `D,g > 0` and any relative Allee threshold `θ = n∗/N`, the cubic profile
 `u = 1/(1+exp(kz))`, `k = √(g/(2D))`, solves `D u'' + v u' + g u(1−u)(u−θ) = 0` at
 `v = √(gD/2)(1−2θ)`. Positive speed requires `θ < 1/2`; this is a profile equation,
 not a claim that every algebraic front is the selected front.
@@ -310,7 +310,7 @@ private noncomputable abbrev betaMoment (a b : ℝ) : ℝ := (Complex.betaIntegr
 
 /-- The cubic front diffusion and rate of heterozygosity loss, in that order, in the
 first-order perturbation formula with constant noise amplitudes `γn, γf` and no migration
-noise. Set `θ = n*/N`, `x = −2θ`, `k = √(g/(2D))`. With `M(a,b)` the Euler beta integral,
+noise. Set `θ = n∗/N`, `x = −2θ`, `k = √(g/(2D))`. With `M(a,b)` the Euler beta integral,
 the diffusion is `γn M(1−2x,4+2x)/(2Nk M(1−x,3+x)²)`, and the diversity loss is
 `γf k M(1−2x,2+2x)/(N M(1−x,1+x)²)`. These are the density-coordinate integrals for
 `D,g,N > 0` and `−1/4 < θ < 1/2`; outside that range the total expressions do not assert
@@ -335,10 +335,10 @@ private lemma beta_gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 -- used only for x > −1; its doubled argument may lie below −1 in the strong Allee case.
 private lemma beta_values {x : ℝ} (hl : -2 < x) (hu : x < 1) (hx : x ≠ 0) (h1 : x + 1 ≠ 0) :
     let m := x * π / sin (π * x)
-    (0 < x + 1 → betaMoment (1-x) (x+1) = m) ∧
-    betaMoment (1-x) (x+2) = (x + 1) / 2 * m ∧
-    betaMoment (1-x) (x+3) = (x + 2) * (x + 1) / 6 * m ∧
-    betaMoment (1-x) (x+4) = (x + 3) * (x + 2) * (x + 1) / 24 * m := by
+    (0 < x + 1 → betaMoment (1 - x) (x + 1) = m) ∧
+    betaMoment (1 - x) (x + 2) = (x + 1) / 2 * m ∧
+    betaMoment (1 - x) (x + 3) = (x + 2) * (x + 1) / 6 * m ∧
+    betaMoment (1 - x) (x + 4) = (x + 3) * (x + 2) * (x + 1) / 24 * m := by
   dsimp only
   have hm : Gamma (1 - x) * Gamma (x + 1) = x * π / sin (π * x) := by
     rw [Gamma_add_one hx, mul_left_comm, mul_comm (Gamma (1 - x)), Gamma_mul_Gamma_one_sub]
@@ -420,8 +420,8 @@ theorem cubicFluctuations_eq {D g N θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hN : 0 
   have hb : x + 2 ≠ 0 := by linarith
   have ha' : 1 - θ ≠ 0 := by linarith
   have hb' : 1 - 2 * θ ≠ 0 := by linarith
-  change (_ * betaMoment (1 - 2*x) (2*x + 4) / betaMoment (1-x) (x+3) ^ 2,
-    _ * betaMoment (1 - 2*x) (2*x + 2) / betaMoment (1-x) (x+1) ^ 2) = _
+  change (_ * betaMoment (1 - 2 * x) (2 * x + 4) / betaMoment (1 - x) (x + 3) ^ 2,
+    _ * betaMoment (1 - 2 * x) (2 * x + 2) / betaMoment (1 - x) (x + 1) ^ 2) = _
   rw [h1 (by linarith), h3, h2, h4, hs2, ht, hinv]
   apply Prod.ext <;> dsimp only <;>
     field_simp [hs, hc, hx, ha, hb, ha', hb', hz, hk.ne', pi_pos.ne', hN.ne'] <;>
