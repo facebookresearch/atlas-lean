@@ -24,4 +24,4 @@ Both arguments of the profiles are positive for $x>ct$. In the region $0<x<ct$, 
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, §2.6.1, (2.6.1)–(2.6.7) and the discussion after (2.6.7), pp. 67–68; §2.4.1, Proposition 2.4.1, (2.4.1)–(2.4.4), pp. 53–54.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=77), University of Toronto APM346 textbook, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, (2.6.1)–(2.6.7) and the discussion after (2.6.7), pp. 67–68; §2.4.1, Proposition 2.4.1, (2.4.1)–(2.4.4), pp. 53–54.
