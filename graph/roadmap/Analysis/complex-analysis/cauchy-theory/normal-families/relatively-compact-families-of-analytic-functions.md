@@ -14,14 +14,14 @@ Let $U$ be a nonempty open subset of $\mathbb C$. Let $A(U)$ be the space of com
 
 ## Proof depends on
 
-- [Montel's theorem](montel.md)
+- [Montel's theorem](montel.md): for a sequence from the family, a closed disc about each point contained in $U$ supplies a local uniform bound.
 - [In a pseudometrizable space, compact sets are exactly the sequentially compact sets](../../../../Topology/topological-spaces/compact-iff-sequentially-compact.md): the sequential characterization in a metric space.
 - [Compactness criterion for families of analytic functions](compact-families-of-analytic-functions.md)
 - [Locally uniform limits of holomorphic functions are holomorphic](../locally-uniform-limit-of-holomorphic.md)
 
 ## Expansion
 
-Attach the sequential criterion for relative compactness invoked in the remark after Montel’s theorem (p. 5) and in §5.1, Problem 3(a)–(b) (p. 7), to which Theorem 5.1.11 refers.
+Attach the metric convergence characterization (Theorem 5.1.2, p. 2) and the criterion for compact closure using subsequences with limits in the ambient space (remark after Theorem 5.1.10, p. 5; §5.1, Problem 3, p. 7).
 
 ## Sources
 

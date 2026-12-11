@@ -17,13 +17,13 @@ Let $U$ be a nonempty open subset of $\mathbb C$. Let $A(U)$ be the space of com
 - [A compact subset of a Hausdorff space is closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md): compact sets are closed in the metric topology.
 - [The image of a compact subset under a map continuous on it](../../../../Topology/compactness/compact-subsets/image-of-compact-subset.md): the image under the compact-set supremum norm.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): compact sets of real norm values are bounded.
-- [Montel's theorem](montel.md)
+- [Montel's theorem](montel.md): for a sequence from the family, a closed disc about each point contained in $U$ supplies a local uniform bound.
 - [In a pseudometrizable space, compact sets are exactly the sequentially compact sets](../../../../Topology/topological-spaces/compact-iff-sequentially-compact.md): the sequential characterization in a metric space.
 - [A closed subset of a compact space is compact](../../../../Topology/compactness/closed-subset-compact.md)
 
 ## Expansion
 
-Attach continuity of the map $f\mapsto\sup_{z\in K}|f(z)|$ for fixed nonempty compact $K\subseteq U$ in the compact-convergence metric, as used in Theorem 5.1.11 (p. 5).
+Attach the characterization of convergence in the displayed metric by uniform convergence on compact sets (Theorem 5.1.2, p. 2) and continuity of the supremum norm on each fixed nonempty compact set used in Theorem 5.1.11 (p. 5).
 
 ## Sources
 
