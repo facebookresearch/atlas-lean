@@ -317,7 +317,11 @@ def fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) : ℚ :=
 
 private theorem cast_siteWeight (r : ℕ) (p q : ℚ) (s : Fin 8 → Fin r) :
     ((fiveSiteWeight r p q s : ℚ) : ℝ) = fiveSiteWeight r (p : ℝ) (q : ℝ) s := by
-  simp [fiveSiteWeight, apply_ite]
+  have hedge (t : ℚ) (i j : Fin 8) :
+      ((if s i = s j then 1 - ((r : ℚ) - 1) * t else t : ℚ) : ℝ) =
+        (if s i = s j then 1 - ((r : ℝ) - 1) * (t : ℝ) else t) := by
+    by_cases h : s i = s j <;> simp [h]
+  simp only [fiveSiteWeight, Rat.cast_mul, Rat.cast_inv, Rat.cast_natCast, hedge]
 
 /-- On `12|3|45` with binary states, uniform root, change probability `91/256` on the long
 branches to leaves 1 and 4, and `1/10` on the five other edges, the real expected score equals
@@ -337,9 +341,9 @@ theorem fiveExpected_eq_fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) :
   change (∑ x : Fin k → Fin 5 → Fin 2, ∑ h : Fin k → Fin 3 → Fin 2,
     (∏ i, fiveSiteWeight 2 (91 / 256 : ℝ) (1 / 10) (Fin.append (x i) (h i))) *
     fiveLeafCost a b c d e (fun j i => Fin.append (x i) (h i) (Fin.castAdd 3 j))) = _
-  simp only [Fin.append_left, ← Finset.sum_mul, ← Fintype.prod_sum, fiveTaxonBlockScore,
-    Rat.cast_sum, Rat.cast_mul, Rat.cast_prod, Rat.cast_natCast, cast_siteWeight, Rat.cast_div,
-    Rat.cast_ofNat]
+  simp only [Fin.append_left, ← Finset.sum_mul, fiveTaxonBlockScore, Rat.cast_sum, Rat.cast_mul,
+    Rat.cast_prod, Rat.cast_natCast, cast_siteWeight, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one,
+    Fintype.prod_sum]
 
 -- Keep the arithmetic in the finite witness integral until the final division. Reindexing a
 -- block by its base-32 digits also avoids enumerating a function-valued finite type in the kernel.
@@ -354,7 +358,8 @@ private theorem weight_eq_num (s : Fin 8 → Fin 2) :
   dsimp only
   split_ifs <;> norm_num
 
-private def hiddenCodes : Fin 8 ≃ (Fin 3 → Fin 2) := finFunctionFinEquiv.symm
+private def hiddenCodes : Fin 8 ≃ (Fin 3 → Fin 2) :=
+  (finFunctionFinEquiv (m := 2) (n := 3)).symm
 
 private def leafNumerator (s : Fin 5 → Fin 2) : ℕ :=
   ∑ n : Fin 8, completeNumerator (Fin.append s (hiddenCodes n))
@@ -365,21 +370,39 @@ private theorem marginal_eq_num (s : Fin 5 → Fin 2) :
   rw [← hiddenCodes.sum_comp]
   simp only [weight_eq_num, leafNumerator, Nat.cast_sum, sum_div]
 
-private def blockCodes (k : ℕ) : Fin (32 ^ k) ≃ (Fin k → Fin 5 → Fin 2) :=
-  finFunctionFinEquiv.symm.trans (Equiv.piCongrRight fun _ => finFunctionFinEquiv.symm)
+private def siteCodes : Fin 32 ≃ (Fin 5 → Fin 2) :=
+  (finFunctionFinEquiv (m := 2) (n := 5)).symm
+
+private def sumBlocks : (k : ℕ) → ((Fin k → Fin 5 → Fin 2) → ℕ) → ℕ
+  | 0, f => f Fin.elim0
+  | k + 1, f => (List.ofFn fun n : Fin 32 => leafNumerator (siteCodes n) *
+      sumBlocks k (fun x => f (Fin.cons (siteCodes n) x))).sum
+
+private theorem sumBlocks_eq (k : ℕ) (f : (Fin k → Fin 5 → Fin 2) → ℕ) :
+    sumBlocks k f = ∑ x, (∏ i, leafNumerator (x i)) * f x := by
+  induction k with
+  | zero =>
+    simp only [sumBlocks, Fintype.sum_unique, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
+    exact congrArg f (Subsingleton.elim _ _)
+  | succ k ih =>
+    calc
+      _ = ∑ s : Fin 5 → Fin 2, leafNumerator s * sumBlocks k (fun x => f (Fin.cons s x)) := by
+        rw [sumBlocks, Fin.sum_ofFn]
+        exact siteCodes.sum_comp _
+      _ = _ := by
+        rw [← (Fin.consEquiv (fun _ : Fin (k + 1) => Fin 5 → Fin 2)).sum_comp,
+          Fintype.sum_prod_type]
+        simp only [ih, Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+          mul_sum, mul_assoc]
 
 private def blockNumerator (k : ℕ) (a b c d e : Fin 5) : ℕ :=
-  (List.ofFn fun n : Fin (32 ^ k) =>
-    (∏ i, leafNumerator (blockCodes k n i)) * fiveLeafCost a b c d e (fun j i => blockCodes k n i j)
-    ).sum
+  sumBlocks k (fun x => fiveLeafCost a b c d e fun j i => x i j)
 
 private theorem score_eq_num (k : ℕ) (a b c d e : Fin 5) :
     fiveTaxonBlockScore k a b c d e = (blockNumerator k a b c d e : ℚ) / 13107200000 ^ k := by
-  unfold fiveTaxonBlockScore
-  rw [← (blockCodes k).sum_comp]
-  simp only [marginal_eq_num, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin, div_mul_eq_mul_div, blockNumerator, Fin.sum_ofFn, Nat.cast_sum, Nat.cast_mul,
-    Nat.cast_prod, sum_div]
+  simp only [fiveTaxonBlockScore, marginal_eq_num, Finset.prod_div_distrib, Finset.prod_const,
+    Finset.card_univ, Fintype.card_fin, div_mul_eq_mul_div, blockNumerator, sumBlocks_eq,
+    Nat.cast_sum, Nat.cast_mul, Nat.cast_prod, sum_div]
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1600000 in
