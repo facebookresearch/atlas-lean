@@ -86,16 +86,17 @@ theorem tendstoInMeasure_score_decoder {S Ω : Type*} [MetricSpace S] [Measurabl
   obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.mp hU
   have hl := hX (r / 4) (by positivity)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hl
-  · exact Eventually.of_forall fun _ ↦ zero_le _
+  · exact Eventually.of_forall fun _ ↦ zero_le
   filter_upwards [he.eventually (gt_mem_nhds (show 0 < r / 2 by positivity))] with n hn
   apply measure_mono
   intro ω hω
+  change ε ≤ dist (d n (X n ω)) ρ at hω
+  change r / 4 ≤ dist (X n ω) (φ ρ)
   by_contra! h
   have hlt : dist (φ (d n (X n ω))) (φ ρ) < r := by
-    change dist (X n ω) (φ ρ) < r / 4 at h
     change e n < r / 2 at hn
     linarith [hd n (X n ω)]
-  exact (not_lt_of_ge hω) (hsub (hrU hlt))
+  exact hω.not_gt (Metric.mem_ball.mp (hsub (hrU hlt)))
 
 /-- For unit-variance Brownian motion reflected at `0` and `1`, the cosine-score multiplier
 `exp(-π²t/2)` is `1/2` at branch length `t = 2 log(2)/π²`.
@@ -104,7 +105,7 @@ Sources: Vu et al., Theorem 4.3, doi:10.1007/s00285-023-01922-8; substitution de
 theorem boundedBrownian_multiplier_half :
     Real.exp (-(Real.pi ^ 2 * (2 * Real.log 2 / Real.pi ^ 2)) / 2) = 1 / 2 := by
   rw [show -(Real.pi ^ 2 * (2 * Real.log 2 / Real.pi ^ 2)) / 2 = -Real.log 2 by
-    field_simp [Real.pi_ne_zero]; ring, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+    field_simp [Real.pi_ne_zero], Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
   norm_num
 
 /-- For a nonempty sample of `k+1` leaf states in `[0,1/3)`, the arithmetic mean of their
@@ -152,7 +153,8 @@ theorem boundedBrownian_positiveProbability_outside (k : ℕ) :
     have hpos : 0 < (volume : Measure ℝ) U := isOpen_Ioo.measure_pos _ ⟨1/6, by norm_num [U]⟩
     exact hpos.ne' hvU
   have hc : 0 < Measure.pi (fun _ : Fin (k+1) ↦ law) (univ.pi (fun _ ↦ U)) := by
-    rw [Measure.pi_pi]; exact Finset.prod_pos (fun _ _ ↦ pos_iff_ne_zero.mpr hu)
+    rw [Measure.pi_pi]
+    exact pos_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun _ _ ↦ hu)
   refine hc.trans_le (measure_mono ?_)
   intro x hx hmem
   have hxi (i) : x i ∈ U := hx i (mem_univ _)
