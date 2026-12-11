@@ -5,6 +5,8 @@ First-order logic extended by branching (Henkin) quantifier prefixes, and the un
 - [Henkin quantifiers](henkin-quantifiers.md)
 - [Tseitin's semigroup](tseitin-s-semigroup.md)
 - [The word problem of Tseitin's semigroup is undecidable](word-problem-of-tseitin-s-semigroup-is-undecidable.md)
+- [Every semigroup is isomorphic to a semigroup of transformations](every-semigroup-is-isomorphic-to-a-semigroup-of-transformations.md)
+- [The problem $C \not\models v = w$ for Tseitin's semigroup reduces to satisfiability in $L_\emptyset(\mathsf{H}_{12})$ and $L_\emptyset(\mathsf{E}_{10})$](tseitin-semigroup-reduces-to-h12-and-e10-satisfiability.md)
 - [For some $n$, the logics $L_\emptyset(\mathsf{H}_n)$ and $L_\emptyset(\mathsf{E}_n)$ are undecidable](for-some-n-hn-and-en-give-undecidable-logics.md)
 - [The logics $L_\emptyset(\mathsf{H}_{12})$ and $L_\emptyset(\mathsf{E}_{10})$ are undecidable](h12-and-e10-give-undecidable-logics.md)
 - [Henkin prefix](prefix.md)
