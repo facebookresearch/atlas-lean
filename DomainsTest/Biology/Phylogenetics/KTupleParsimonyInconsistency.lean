@@ -34,6 +34,14 @@ example : 1 < fiveTaxonBlockScore 1 0 1 2 3 4 ∧ 3 / 2 < fiveTaxonBlockScore 2 
   rw [h₁, h₂]
   norm_num
 
+-- Transfer the four exact rational witnesses to the real scores used in the model theorem.
+example : fiveExpected 2 1 (91/256) (1/10) 0 1 2 3 4 = 5124899 / 5120000 ∧
+    fiveExpected 2 2 (91/256) (1/10) 0 1 2 3 4 = 46085816200981 / 26214400000000 ∧
+    fiveExpected 2 2 (91/256) (1/10) 4 2 1 3 0 = 11446769392093 / 6553600000000 ∧
+    fiveExpected 2 2 (91/256) (1/10) 0 3 4 1 2 = 11446769392093 / 6553600000000 := by
+  simp only [fiveExpected_eq_fiveTaxonBlockScore]
+  exact_mod_cast fiveTaxonPairScore_witness
+
 -- All four alphabet-size/block-length combinations from Theorems 2 and 3 are interior cases.
 example (r k : ℕ) (hr : r = 2 ∨ r = 4) (hk : k = 2 ∨ k = 3) :
     ∃ p q : ℝ, 0 < q ∧ q < p ∧ p < 1 / (r : ℝ) ∧

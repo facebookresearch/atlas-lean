@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.FelsensteinZone
-public import MathlibExt.Probability.FiniteProductEvent
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.BigOperators
 
 /-!
 # Maximum parsimony on nonoverlapping blocks of quartet sites
@@ -80,8 +82,7 @@ private theorem wordPairMass (w : (Fin 4 → S) → ℝ) (k : ℕ) (a b c d : Fi
     (∑ x : Fin k → Fin 4 → S,
       if (fun i => x i a) = (fun i => x i b) ∧ (fun i => x i c) = (fun i => x i d)
       then ∏ i, w (x i) else 0) = (pairMass w a b c d) ^ k := by
-  simpa only [funext_iff, forall_and, pairMass] using
-    Fintype.sum_prod_ite_forall w (fun s => s a = s b ∧ s c = s d) k
+  simp only [pairMass, Fintype.sum_pow, Fintype.prod_ite_zero, funext_iff, forall_and]
 
 /-- For any natural `k`, any real weights on the quartet patterns of a finite decidable
 alphabet and labels `a,b,c,d`, the `k`-site Fitch score on `ab|cd` minus that on `ac|bd` is
@@ -185,12 +186,13 @@ def fiveLeafCost {A : Type*} [DecidableEq A] (a b c d e : Fin 5) (s : Fin 5 → 
 root weight `1/r` by the seven edge transition weights. A change to any specified other state
 has weight `p` on edges to leaves 1 and 4 and `q` elsewhere, with diagonal weight `1−(r−1)t` at
 rate `t`. Internal vertices 5, 6 and 7 (zero-based) are the left, central and right vertices.
-These are probabilities for `r > 0` and `p,q ∈ [0,1/r]`; the expression also accepts real weights.
+The weights may be in any division ring. Over the rationals or reals, for `r > 0` and
+`p,q ∈ [0,1/r]`, these weights are probabilities.
 
 Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, §1.1.1 and Figure 6. -/
-noncomputable def fiveSiteWeight (r : ℕ) (p q : ℝ) (s : Fin 8 → Fin r) : ℝ :=
-  let edge (t : ℝ) (u v : Fin 8) := if s u = s v then 1 - (r - 1 : ℝ) * t else t
-  (r : ℝ)⁻¹ * edge p 5 0 * edge q 5 1 * edge q 5 6 * edge q 6 2 * edge q 6 7 *
+def fiveSiteWeight {K : Type*} [DivisionRing K] (r : ℕ) (p q : K) (s : Fin 8 → Fin r) : K :=
+  let edge (t : K) (u v : Fin 8) := if s u = s v then 1 - (r - 1 : K) * t else t
+  (r : K)⁻¹ * edge p 5 0 * edge q 5 1 * edge q 5 6 * edge q 6 2 * edge q 6 7 *
     edge p 7 3 * edge q 7 4
 
 /-- For `r` states, length `k`, parameters `p,q`, and five leaf indices `a,b,c,d,e`, sum the
@@ -304,39 +306,48 @@ theorem fiveTaxon_inconsistent {r k : ℕ} (hr : 2 ≤ r) (hk : 0 < k) :
 probability `91/256` on pendant edges 1 and 4, and `1/10` on the other five edges. For any
 zero-based leaf labels `a,b,c,d,e` and natural `k`, sum the unit-cost Fitch score on `ab|c|de`
 over all ordered blocks of `k` sites, using the product of the individual pattern probabilities.
-The per-site common denominator is `2 * 256² * 10⁵`, including the uniform root.
+Each leaf-pattern probability sums the joint site weight over the three unobserved vertices.
 
 Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, equation (2), Figure 6 and the witness
 in the proof of Theorem 2. -/
 def fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) : ℚ :=
-  let edge (same change : ℕ) (u v : Bool) := if u = v then same else change
-  let sumBit (f : Bool → ℕ) := f false + f true
-  let weight (s : Fin 5 → Bool) := sumBit fun u => sumBit fun v => sumBit fun z =>
-    edge 165 91 u (s 0) * edge 9 1 u (s 1) * edge 9 1 u v * edge 9 1 v (s 2) *
-      edge 9 1 v z * edge 165 91 z (s 3) * edge 9 1 z (s 4)
-  let bits := [false, true]
-  let sites : List ((Fin 5 → Bool) × ℕ) := do
-    let x₁ ← bits
-    let x₂ ← bits
-    let x₃ ← bits
-    let x₄ ← bits
-    let x₅ ← bits
-    let s := ![x₁, x₂, x₃, x₄, x₅]
-    return (s, weight s)
-  let blocks := Nat.rec (motive := fun _ => List ((Fin 5 → List Bool) × ℕ))
-    [(fun _ => [], 1)] (fun _ bs => do
-      let (s, u) ← sites
-      let (t, v) ← bs
-      return (fun i => s i :: t i, u * v)) k
-  let num := (blocks.map fun (s, n) => n * fiveLeafCost a b c d e s).sum
-  (num : ℚ) / (2 * 256 ^ 2 * 10 ^ 5) ^ k
+  ∑ x : Fin k → Fin 5 → Fin 2,
+    (∏ i, ∑ h : Fin 3 → Fin 2, fiveSiteWeight 2 (91 / 256 : ℚ) (1 / 10) (Fin.append (x i) h)) *
+      fiveLeafCost a b c d e (fun j i => x i j)
+
+private theorem cast_siteWeight (r : ℕ) (p q : ℚ) (s : Fin 8 → Fin r) :
+    ((fiveSiteWeight r p q s : ℚ) : ℝ) = fiveSiteWeight r (p : ℝ) (q : ℝ) s := by
+  simp [fiveSiteWeight, apply_ite]
+
+/-- On `12|3|45` with binary states, uniform root, change probability `91/256` on the long
+branches to leaves 1 and 4, and `1/10` on the five other edges, the real expected score equals
+the rational score after casting to the reals, for every natural block length (including zero)
+and any zero-based leaf indices `a,b,c,d,e`. Summing first over the three internal states of
+each independent site leaves the same Fitch count on the observed words.
+
+Sources: derived here from Galla, Wicke and Fischer, arXiv:1706.05568v3, §1.1.1, equation (2),
+Figure 6 and the witness in the proof of Theorem 2. -/
+theorem fiveExpected_eq_fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) :
+    fiveExpected 2 k (91 / 256) (1 / 10) a b c d e = (fiveTaxonBlockScore k a b c d e : ℝ) := by
+  let E : ((Fin k → Fin 5 → Fin 2) × (Fin k → Fin 3 → Fin 2)) ≃ (Fin k → Fin 8 → Fin 2) :=
+    (Equiv.arrowProdEquivProdArrow (Fin k) (fun _ => Fin 5 → Fin 2)
+      (fun _ => Fin 3 → Fin 2)).symm.trans (Equiv.piCongrRight fun _ => Fin.appendEquiv 5 3)
+  unfold fiveExpected
+  rw [← E.sum_comp, Fintype.sum_prod_type]
+  change (∑ x : Fin k → Fin 5 → Fin 2, ∑ h : Fin k → Fin 3 → Fin 2,
+    (∏ i, fiveSiteWeight 2 (91 / 256 : ℝ) (1 / 10) (Fin.append (x i) (h i))) *
+    fiveLeafCost a b c d e (fun j i => Fin.append (x i) (h i) (Fin.castAdd 3 j))) = _
+  simp only [Fin.append_left, ← Finset.sum_mul, ← Fintype.prod_sum, fiveTaxonBlockScore,
+    Rat.cast_sum, Rat.cast_mul, Rat.cast_prod, Rat.cast_natCast, cast_siteWeight, Rat.cast_div,
+    Rat.cast_ofNat]
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1600000 in
--- Kernel evaluation adds the weights of every one of the 1024 ordered site pairs on each tree.
-/-- At the five-taxon binary witness (`p = 91/256`, `q = 1/10`, generating topology `12|3|45`),
-the expected one-site score on the generating tree and two-site scores on the generating tree,
-`53|2|41`, and `14|5|23` are the rational numbers shown, respectively.
+-- Kernel evaluation adds the weights of all 1024 ordered pairs of leaf patterns on each tree.
+/-- In the binary model on `12|3|45`, leaves 1 and 4 have long pendant branches (`p = 91/256`);
+all other edges have `q = 1/10`. The generating tree's expected score is `5124899/5120000` for
+one site and `46085816200981/26214400000000` for two-site blocks. For two-site blocks on each
+of `53|2|41` and `14|5|23`, the expected score is `11446769392093/6553600000000`.
 
 Sources: tree labels, parameters and score definition from Galla, Wicke and Fischer,
 arXiv:1706.05568v3, equation (2), Table 1 and the proof of Theorem 2; exact values derived here. -/
