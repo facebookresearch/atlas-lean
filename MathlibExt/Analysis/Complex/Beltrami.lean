@@ -62,7 +62,7 @@ theorem apply_eq (L : ℂ →L[ℝ] ℂ) (z : ℂ) : L z = dz L * z + dbar L * c
     _ = z.re • L 1 + z.im • L I := by rw [map_add, map_smul, map_smul]
     _ = _ := by
       apply Complex.ext <;>
-        simp [dz, dbar, mul_re, mul_im, smul_re, smul_im, smul_eq_mul] <;> ring
+        simp [dz, dbar, mul_re, mul_im] <;> ring
 
 /-- A defined coefficient is zero precisely when the differential is multiplication by
 its nonzero complex-linear coefficient, an orientation-preserving similarity.
@@ -170,7 +170,7 @@ theorem coefficient_comp {G F : ℂ →L[ℝ] ℂ} (hF : dz F ≠ 0) (hG : dz G 
   obtain ⟨ha, hb⟩ := comp_parts G F
   rw [coefficient, ha, hb, ← div_div_div_cancel_right₀ (mul_ne_zero hG hF)]
   congr 1 <;> simp only [coefficient, map_div₀] <;>
-    field_simp [hF, hG, (map_ne_zero conj).2 hF] <;> ring
+    field_simp [hF, hG, (map_ne_zero conj).2 hF]
 
 /-- The dilatation of an orientation-preserving differential is `(1+|μ|)/(1-|μ|)`;
 outside that domain the displayed real quotient is just a totalized expression.
@@ -209,5 +209,30 @@ theorem dilatation_comp_le {G F : ℂ →L[ℝ] ℂ} (hG : 0 < G.toLinearMap.det
   calc
     _ ≤ _ := add_le_add (norm_add_le _ _) (norm_add_le _ _)
     _ = _ := by simp only [norm_mul, norm_conj]; ring
+
+/-- On any two orientation-preserving planar differentials, the composite obeys the sharp
+coefficient bound `|μ(G∘F)| ≤ (|μG|+|μF|)/(1+|μG| |μF|)`.
+
+Sources: Derived here from the dilatation formula in Tu et al. (2021),
+doi:10.1371/journal.pcbi.1009216, S2 Text, Eq. (S2) and Fig. A. -/
+theorem norm_coefficient_comp_le {G F : ℂ →L[ℝ] ℂ} (hG : 0 < G.toLinearMap.det)
+    (hF : 0 < F.toLinearMap.det) :
+    ‖coefficient (G.comp F)‖ ≤ (‖coefficient G‖ + ‖coefficient F‖) /
+      (1 + ‖coefficient G‖ * ‖coefficient F‖) := by
+  obtain ⟨⟨_, hc⟩, h⟩ := dilatation_comp_le hG hF
+  have hg := ((det_pos_iff G).1 hG).2
+  have hf := ((det_pos_iff F).1 hF).2
+  simp only [dilatation, div_mul_div_comm] at h
+  have bound := (div_le_div_iff₀ (sub_pos.mpr hc) (mul_pos (sub_pos.mpr hg) (sub_pos.mpr hf))).1 h
+  apply (le_div_iff₀ (by positivity)).2
+  linarith only [bound]
+
+/-- In the Cartesian partial derivatives `L(1), L(i)`, the coefficient is
+`(L(1)+i L(i))/(L(1)-i L(i))`, using the same total-division convention on both sides.
+
+Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (5). -/
+theorem coefficient_eq_partials (L : ℂ →L[ℝ] ℂ) :
+    coefficient L = (L 1 + I * L I) / (L 1 - I * L I) :=
+  div_div_div_cancel_right₀ (by norm_num : (2 : ℂ) ≠ 0) _ _
 
 end Complex.Beltrami

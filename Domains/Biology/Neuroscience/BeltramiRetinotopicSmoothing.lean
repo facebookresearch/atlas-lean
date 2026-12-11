@@ -71,16 +71,43 @@ structure Mesh (V T : Type*) where
   Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2. -/
   positive : ∀ t, 0 < (edgeFrame (u ∘ corner t)).toLinearMap.det
 
+/-- The coefficient update in the topological projection step shrinks a coefficient of norm
+above one to `μ/(|μ|+ε)` with `ε > 0`, leaving all other coefficients, including norm one, fixed.
+
+Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, “Solving the second subproblem:
+Topological projection,” p. 10. -/
+def chopped (ε : {r : ℝ // 0 < r}) (μ : ℂ) : ℂ :=
+  if 1 < ‖μ‖ then μ / ((‖μ‖ + ε.val : ℝ) : ℂ) else μ
+
+/-- With `ε > 0`, the updated coefficient has norm below one exactly when its original
+norm was not one; the strict trigger does not repair the equality case.
+
+Sources: Derived here from the topological projection in Tu et al. (2021),
+doi:10.1371/journal.pcbi.1009216, p. 10. -/
+theorem norm_chopped_lt_one_iff (ε : {r : ℝ // 0 < r}) (μ : ℂ) :
+    ‖chopped ε μ‖ < 1 ↔ ‖μ‖ ≠ 1 := by
+  by_cases h : 1 < ‖μ‖
+  · have hd := add_pos_of_nonneg_of_pos (norm_nonneg μ) ε.property
+    rw [chopped, if_pos h, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hd,
+      div_lt_one hd]
+    exact iff_of_true (lt_add_of_pos_right _ ε.property) h.ne'
+  · rw [chopped, if_neg h]
+    exact ⟨ne_of_lt, lt_of_le_of_ne (le_of_not_gt h)⟩
+
 namespace Mesh
 
 variable {V T : Type*}
 
-private def sourceFrame (M : Mesh V T) (t : T) : ℂ ≃L[ℝ] ℂ :=
+/-- On a positively oriented source face, the edge frame gives a real-linear equivalence
+from the reference plane to the cortical parameter plane: `x + iy ↦ x (u₁-u₀) + y (u₂-u₀)`.
+
+Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text. -/
+def sourceFrame (M : Mesh V T) (t : T) : ℂ ≃L[ℝ] ℂ :=
   (LinearMap.equivOfIsUnitDet (isUnit_iff_ne_zero.mpr (M.positive t).ne')).toContinuousLinearEquiv
 
 private theorem sourceFrame_apply (M : Mesh V T) (t : T) (z : ℂ) :
     M.sourceFrame t z = edgeFrame (M.u ∘ M.corner t) z :=
-  LinearMap.equivOfIsUnitDet_apply _ _
+  LinearMap.equivOfIsUnitDet_apply (isUnit_iff_ne_zero.mpr (M.positive t).ne') z
 
 /-- For mesh `M`, proposed visual coordinates `v` and face `t`, its affine differential is
 `[v₁-v₀,v₂-v₀] [u₁-u₀,u₂-u₀]⁻¹` in real coordinates. The source frame is invertible by the
@@ -111,7 +138,7 @@ theorem faceMap_corner (M : Mesh V T) (v : V → ℂ) (t : T) (i : Fin 3) :
     M.faceMap v t (M.u (M.corner t i)) = v (M.corner t i) := by
   have h₁ := M.map_frame v t 1
   have h₂ := M.map_frame v t I
-  simp [edgeFrame, Function.comp_def] at h₁ h₂
+  simp [edgeFrame] at h₁ h₂
   fin_cases i <;> simp [faceMap, h₁, h₂]
 
 /-- At every point of the affine face extension, its real derivative is the same face
@@ -123,7 +150,7 @@ theorem fderiv_faceMap (M : Mesh V T) (v : V → ℂ) (t : T) (z : ℂ) :
     fderiv ℝ (M.faceMap v t) z = M.faceDifferential v t := by
   have h := (M.faceDifferential v t).hasFDerivAt.comp z
     ((hasFDerivAt_id z).sub_const (M.u (M.corner t 0)))
-  simpa [faceMap, Function.comp_def] using (h.const_add (v (M.corner t 0))).fderiv
+  exact (h.const_add (v (M.corner t 0))).fderiv
 
 /-- On a positively oriented source mesh face, the image signed double area equals
 the differential's determinant times the source signed double area, even for a collapse.

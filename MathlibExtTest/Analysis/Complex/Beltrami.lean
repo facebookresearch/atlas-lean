@@ -36,6 +36,10 @@ private def stretch : ℂ →L[ℝ] ℂ := reCLM.smulRight (3 : ℂ) + imCLM.smu
 example : coefficient stretch = 1 / 2 := by
   norm_num [coefficient, dz, dbar, stretch, I_mul_I]
 
+-- Successive stretches along the same axis attain the composition bound: 3 times 3 gives 9.
+example : coefficient (stretch.comp stretch) = 4 / 5 := by
+  norm_num [coefficient, dz, dbar, stretch, I_mul_I]
+
 example : dilatation stretch = 3 := by
   have h : coefficient stretch = 1 / 2 := by norm_num [coefficient, dz, dbar, stretch, I_mul_I]
   norm_num [dilatation, h, norm_div]

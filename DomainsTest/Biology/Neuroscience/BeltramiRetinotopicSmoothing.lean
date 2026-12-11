@@ -37,6 +37,9 @@ example : ¬ triangle.Admissible ![0, 1, 2] := by
   have ht := (triangle.admissible_iff _).1 h ()
   norm_num [det_edgeFrame, triangle, Function.comp_def] at ht
 
+-- The published strict projection trigger fixes the unit circle, not just its interior.
+example (ε : {r : ℝ // 0 < r}) : chopped ε I = I := by simp [chopped]
+
 -- Zero confidence does not remove the smoothness cost. A constant fit still has zero energy,
 -- but it is inadmissible because its target face collapses.
 example (z : ℂ) (s : {r : ℝ // 0 < r}) :
