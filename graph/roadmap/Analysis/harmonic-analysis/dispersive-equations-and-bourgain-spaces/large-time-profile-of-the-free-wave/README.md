@@ -1,4 +1,4 @@
-# Large-time profile of the free wave
+# Large-time profile of the free Schrödinger evolution
 
 These pages describe the free Schrödinger wave in terms of the initial momentum amplitude and compare position and momentum probabilities at large positive and negative times.
 
