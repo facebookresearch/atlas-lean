@@ -5,6 +5,7 @@
 - [L1 norm of the zero polynomial](l1-norm-zero.md)
 - [Nonnegativity of the L1 norm](l1-norm-nonneg.md)
 - [L1 norm as a sum up to the degree](l1-norm-eq-sum-range.md)
+- [Unit-circle roots of self-inversive polynomials](unit-circle-roots-of-self-inversive-polynomials/README.md)
 - [L1 norm of a monic polynomial](l1-norm-eq-sum-range-add-one-of-monic.md)
 - [Monic polynomials have L1 norm at least one](one-le-l1-norm-of-monic.md)
 - [Monic polynomials close in L1 norm have the same degree](nat-degree-eq-of-monic-of-l1-norm-sub-lt.md)
