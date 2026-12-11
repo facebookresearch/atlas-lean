@@ -17,12 +17,13 @@ The power of the inverse on the left is computed in the reals (with $0^{-1}=0$) 
 
 ## Depends on
 
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 
 ## Proof depends on
 
 - [Inverse-distance moment from ambient ball growth](ambient-tube-inverse-moment.md)
-- [Affine Gram volume factors into successive distances](affine-gram-factorization.md)
+- [Square root of the Gram determinant as a product of residual lengths](affine-gram-factorization.md)
+- [A translated Gram–Schmidt residual equals an affine distance](gram-schmidt-affine-distance.md)
 
 ## Sources
 

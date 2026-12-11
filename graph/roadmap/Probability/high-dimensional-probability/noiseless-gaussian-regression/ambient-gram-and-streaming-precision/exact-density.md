@@ -20,7 +20,7 @@ There exists a measurable $F(A,y)\ge0$ with $\eta=F\,\nu$, $F=0$ $\nu$-almost ev
 ## Depends on
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 
 ## Proof depends on
 

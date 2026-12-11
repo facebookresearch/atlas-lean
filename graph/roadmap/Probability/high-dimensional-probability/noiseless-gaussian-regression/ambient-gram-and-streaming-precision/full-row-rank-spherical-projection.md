@@ -1,6 +1,6 @@
 # Full-row-rank projections of spherical measures are absolutely continuous
 
-Let $d\ge2$ and $1\le m<d$. Let $A:\mathbb R^d\to\mathbb R^m$ be linear with $m$ linearly independent rows, and let $\mu\ll\sigma_d$, normalized sphere measure viewed on $\mathbb R^d$. Then $A_\#\mu\ll\operatorname{vol}_m$. This holds for every such $A$, not merely for Gaussian-almost every array, and uses neither ambient ball growth nor a bounded density of $\mu$ relative to $\sigma_d$.
+Let $d,m$ be natural numbers with $d\ge2$ and $m<d$. Let $A:\mathbb R^d\to\mathbb R^m$ be linear with $m$ linearly independent rows. For any Borel measure $\mu$ with $\mu\ll\sigma_d$, normalized sphere measure viewed on $\mathbb R^d$, the pushforward $A_\#\mu$ is absolutely continuous with respect to Lebesgue measure on $\mathbb R^m$. This holds for every such $A$, not merely for Gaussian-almost every array, and uses neither a separate finiteness assumption nor an ambient ball growth bound. The case $m=0$ uses an empty row family and the one-point label space.
 
 ## Depends on
 
@@ -9,7 +9,12 @@ Let $d\ge2$ and $1\le m<d$. Let $A:\mathbb R^d\to\mathbb R^m$ be linear with $m$
 
 ## Proof depends on
 
-None.
+- [Dimension of the orthogonal complement](../../../../Analysis/hilbert-spaces/orthogonal-complement-dimension.md)
+- [Lebesgue measure under an invertible affine map](../../../distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md)
+
+## Expansion
+
+Separate the null-set estimate for the orthogonal projection of sphere measure onto a subspace with nontrivial orthogonal complement. Record the row-span coordinate isomorphism and the preservation of the Haar measure class under that isomorphism. The relevant source lemmas are `orthogonal_normalized_preimage_null`, `sphere_projection_ac`, and `sphere_rows_ac`.
 
 ## Sources
 

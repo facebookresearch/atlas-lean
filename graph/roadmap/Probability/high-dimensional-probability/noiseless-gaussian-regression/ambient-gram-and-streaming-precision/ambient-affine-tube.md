@@ -1,16 +1,16 @@
 # Ambient ball growth bounds mass near an affine plane
 
-Let $d\ge1$, let $\mu$ be a finite Borel measure on $\mathbb R^d$ supported in $\overline B(z,R)$, and suppose $H,R>0$, $\beta\in\mathbb R$, and $\mu(\overline B(x,r))\le H r^\beta$ for all $x\in\mathbb R^d$ and $r>0$. For any nonempty affine $j$-plane $L$ and $0<t\le R$,
+Let $E$ be a finite-dimensional real inner-product space with its Borel sigma-algebra, and let $\mu$ be a measure on $E$, not assumed finite. Fix $z\in E$, $R>0$, and real numbers $H,\beta$. Suppose $\operatorname{supp}\mu\subseteq\overline B(z,R)$ and, for every $x\in E$ and $r>0$, $\mu(\overline B(x,r))\le\max\{0,Hr^\beta\}$. For any nonempty affine subspace $L$ of dimension $j$ and any $0<t\le R$,
 
 $$
-\mu\{x:\operatorname{dist}(x,L)\le t\}\le 3^j 2^\beta H R^j t^{\beta-j}.
+\mu\{x:\operatorname{dist}(x,L)\le t\}\le \max\{0,3^j 2^\beta H R^j t^{\beta-j}\}.
 $$
 
-The ambient ball bound is for closed Euclidean balls, and the tube includes its boundary. The statement includes $j=0$.
+Both real upper bounds are embedded in the extended nonnegative reals. The balls and tube include their boundaries. Both $E$ and $L$ may have dimension zero, and $H$ need not be positive.
 
 ## Depends on
 
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 
 ## Proof depends on
 

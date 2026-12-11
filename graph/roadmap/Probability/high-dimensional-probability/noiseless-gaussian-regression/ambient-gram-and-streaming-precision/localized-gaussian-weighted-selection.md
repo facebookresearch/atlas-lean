@@ -1,6 +1,6 @@
 # Local selection bound for weighted Gaussian projections
 
-Let $d,m,p,N$ be natural numbers with $1\le m\le d$, $p\ge2$, $N\ge1$. Let $H>0$, $K\ge1$ and $\beta>m+p-2$, and assume $J_j=1+3^j2^\beta m/(\beta-j-m)\le K^d$ for $0\le j\le p-2$. For each $w<N$ let $\mu_w$ be a finite Borel measure on $\mathbb R^d$ with $\mu_w(\overline B(x,r))\le H r^\beta$ for all centres and $r>0$. Let the measurable nonnegative tests $g_w(A,y)$ sum to at most one at every row–label pair. Write $\gamma_m$ for the law of $m$ independent standard Gaussian rows in $\mathbb R^d$ and $\eta_\lambda$ for the pushforward of $\gamma_m\otimes\lambda$ by $(A,s)\mapsto(A,As)$.
+Let $d,m,p,N$ be natural numbers with $1\le m\le d$ and $p\ge2$. Let $H>0$, $K\ge1$ and $\beta>m+p-2$, and assume $J_j=1+3^j2^\beta m/(\beta-j-m)\le K^d$ for $0\le j\le p-2$. For each $w<N$ let $\mu_w$ be a finite Borel measure on $\mathbb R^d$ with $\mu_w(\overline B(x,r))\le H r^\beta$ for all centres and $r>0$. Let the measurable nonnegative tests $g_w(A,y)$ sum to at most one at every row–label pair. Write $\gamma_m$ for the law of $m$ independent standard Gaussian rows in $\mathbb R^d$ and $\eta_\lambda$ for the pushforward of $\gamma_m\otimes\lambda$ by $(A,s)\mapsto(A,As)$.
 
 For every $z\in\mathbb R^d$ and $r>0$, one has
 
@@ -9,12 +9,12 @@ $$
 \le (192K)^d N^{1/p}H r^\beta.
 $$
 
-The measures are restricted to a common closed ball, not normalized separately to probability measures.
+The measures are restricted to a common closed ball, not normalized separately to probability measures. The expression is a nonnegative integral for each test, and the empty family $N=0$ is allowed, with an empty sum equal to zero.
 
 ## Depends on
 
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 
 ## Proof depends on
 

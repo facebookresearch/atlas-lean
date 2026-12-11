@@ -1,13 +1,13 @@
 # A common finite-volume support for Gaussian projections of the unit ball
 
-Let $d\ge1$ and $1\le m\le d$ be integers. With $\gamma_m$ the law of $m$ independent standard Gaussian rows in $\mathbb R^d$ and $\nu=\gamma_m\otimes\operatorname{vol}_m$, there is a Borel set $D$ of row–label pairs such that
+Let $E$ be a finite-dimensional real inner-product space of dimension $d$, with its Borel sigma-algebra. Let $m$ be a natural number with $m\le d$. With $\gamma_m$ the law of $m$ independent standard Gaussian rows in $E$ and $\nu=\gamma_m\otimes\operatorname{vol}_m$, there is a Borel set $D\subseteq E^m\times\mathbb R^m$ such that
 
 $$
 (A,As)\in D\quad\text{for every $A$ and every $\|s\|\le1$},
 \qquad \nu(D)\le192^d.
 $$
 
-The set is shared by all signals in the unit ball. The upper bound is on joint reference mass; no per-array volume upper bound is asserted.
+Write $(As)_i=\langle A_i,s\rangle$. The set is shared by all signals in the unit ball; its bound is on joint reference mass, not on volume for each array. The case $m=0$ uses an empty array and the label space $\mathbb R^0$ with its one-point volume measure, and includes the case $d=0$.
 
 ## Depends on
 

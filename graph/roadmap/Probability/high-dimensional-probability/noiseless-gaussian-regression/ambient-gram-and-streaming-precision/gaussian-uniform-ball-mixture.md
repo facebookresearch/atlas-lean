@@ -20,7 +20,7 @@ where the integration is on $r>\|y\|$. The mixed densities are uniform on open b
 
 ## Proof depends on
 
-None.
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 

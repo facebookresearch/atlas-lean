@@ -1,6 +1,6 @@
 # Inverse-distance moment from ambient ball growth
 
-Let $d,m\ge1$ be integers and $L$ a nonempty affine $j$-plane in $\mathbb R^d$. Fix $H,R>0$ and $\beta>j+m$. Let $\mu$ be a finite Borel measure supported in $\overline B(z,R)$ and satisfying $\mu(\overline B(x,r))\le H r^\beta$ for all ambient centres $x$ and all $r>0$. Write
+Let $E$ be a finite-dimensional real inner-product space with its Borel sigma-algebra, and let $L$ be a nonempty affine subspace of dimension $j$ in $E$. Fix a positive integer $m$, real $H,R>0$, and real $\beta>j+m$. Let $\mu$ be a measure supported in $\overline B(z,R)$ for $z\in E$, satisfying $\mu(\overline B(x,r))\le H r^\beta$ for all $x\in E$ and $r>0$. No separate finiteness or positive ambient dimension assumption is imposed. Write
 
 $$
 J_j=1+3^j2^\beta\frac{m}{\beta-j-m}.
@@ -16,7 +16,7 @@ Here the inverse is in the extended nonnegative reals; at zero its value is $+\i
 
 ## Depends on
 
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 
 ## Proof depends on
 

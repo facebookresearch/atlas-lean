@@ -6,7 +6,7 @@ There is one universal $C\ge1$ such that $h\sigma_d$ has the same ambient closed
 
 ## Depends on
 
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 - [Sphere Law](../sphere-law.md)
 

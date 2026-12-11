@@ -28,12 +28,17 @@ The limit is through all positive real bandwidths and the norms are on the joint
 
 - [Sphere Law](../sphere-law.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
-- [Ambient closed-ball growth of a finite measure](ambient-ball-growth.md)
+- [Ambient closed-ball growth of a measure](ambient-ball-growth.md)
 
 ## Proof depends on
 
 - [Exact Gaussian projection density under ambient ball growth](exact-density.md)
 - [Nonnegative dominated convergence](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+
+## Expansion
+
+Separate continuity of translations in the joint $L^1$ norm when only labels are translated, and convergence in that norm after averaging the translations. The source prerequisites are `tendsto_eLpNorm_labelTranslate_sub` and `tendsto_eLpNorm_averageTranslate_sub`.
 
 ## Sources
 
