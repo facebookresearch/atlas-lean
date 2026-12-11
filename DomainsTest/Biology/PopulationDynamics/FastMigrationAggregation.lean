@@ -1,0 +1,37 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.PopulationDynamics.FastMigrationAggregation
+import Mathlib.Data.Matrix.Notation
+import Mathlib.Tactic.NormNum
+
+/-! # Patch totals, projection order, and the periodic two-patch boundary -/
+
+@[expose] public section
+
+open Domains.Biology.FastMigration Matrix
+
+example : (classTotals (Fin 2) (Fin 2) *ᵥ
+    (fun p => (![![2, 3], ![5, 7]] : Fin 2 → Fin 2 → ℝ) p.1 p.2)) 1 = 10 := by
+  rw [classTotals_mulVec]
+  norm_num [Fin.sum_univ_two]
+
+example : (patchAllocation (fun _ : Fin 1 => (![1 / 4, 3 / 4] : Fin 2 → ℝ)) *
+    classTotals (Fin 2) (Fin 1)) (1, 0) (0, 0) = 3 / 4 := by
+  rw [allocation_mul_totals]
+  norm_num [blockDiagonal_apply, vecMulVec_apply]
+
+private def swap : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
+
+private theorem swap_sq : swap ^ 2 = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [pow_two, swap, Matrix.mul_apply, Fin.sum_univ_two]
+
+example (n : ℕ) : swap ^ (2 * n) = 1 ∧ swap ^ (2 * n + 1) = swap := by
+  simp [pow_succ, pow_mul, swap_sq]
