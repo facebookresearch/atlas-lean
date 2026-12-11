@@ -21,7 +21,7 @@ private abbrev Profile := Unit → StdSimplex ℝ Bool
 example (v : (Σ _ : Unit, Fin 1) → ℝ) :
     reducedField (fun _ : Unit => 1) (fun _ _ h => if h = 0 then 1 else 0) v ⟨(), 0⟩ =
       v ⟨(), 0⟩ * (1 - v ⟨(), 0⟩) := by
-  simp [reducedField, Fin.sum_univ_two]
+  simp [reducedField]
 
 example (c : Profile) (m : ℝ) : IsForwardOrbit (fun _ _ _ => 0) c m (fun _ => c) := by
   intro t _ i h
