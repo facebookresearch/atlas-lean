@@ -114,6 +114,31 @@ theorem reset_derivative_iff {K R ψ : ℝ → ℝ} {γ β kγ : ℝ} (hγβ : �
     have hh := (div_eq_iff hne).1 h
     simpa only [hh, sub_self, add_zero] using hd
 
+/-- The two free-boundary equations are equivalent to the marginal condition at the reset
+and the value-matching condition at the trigger, for a real fixed fee `c`.
+
+* `0 < γ`.
+* `γ < β`.
+* `K` has derivative `kγ` at `γ`.
+* `R` is differentiable at `γ`.
+* `ψ` is differentiable at `γ`.
+* `ψ'(γ) ≠ 0`.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, (62), (64)–(65), (69)–(71). -/
+theorem fittedBand_iff_matching {K R ψ : ℝ → ℝ} {c γ β kγ : ℝ} (hg : 0 < γ) (hgb : γ < β)
+    (hK : HasDerivAt K kγ γ) (hR : DifferentiableAt ℝ R γ) (hψ : DifferentiableAt ℝ ψ γ)
+    (hne : deriv ψ γ ≠ 0) :
+    IsFittedBand R ψ c γ β ↔ HasDerivAt (candidate K R ψ β) kγ γ ∧
+      candidate K R ψ β β = candidate K R ψ β γ + (K β - K γ) - c := by
+  rw [reset_derivative_iff hgb hK hR hψ hne]
+  constructor
+  · intro h
+    exact ⟨h.2.2.1, candidate_reset h le_rfl⟩
+  · rintro ⟨hs, hm⟩
+    refine ⟨hg, hgb, hs, ?_⟩
+    simp only [candidate, min_self, min_eq_left hgb.le] at hm
+    linarith
+
 /-- The candidate has the two-sided derivative `kβ` at the splice.
 
 * `K` has derivative `kβ` at `β`.
@@ -308,7 +333,7 @@ theorem candidate_bddBelow {K R Rh ψ : ℝ → ℝ} {Kinf β : ℝ}
     linarith [neg_abs_le (A * ψ x)]
   · apply (min_le_right _ _).trans
     rw [candidate, min_eq_right hge]
-    exact add_le_add_right (hM (mem_image_of_mem K (show x ∈ Ici β from hge))) _
+    exact add_le_add_left (hM (mem_image_of_mem K (show x ∈ Ici β from hge))) _
 
 /-- The maximum of the generator residual and the best net impulse gain is zero. The
 supremum ranges over `0 < u ≤ x`: `u` is the post-intervention stock, not the harvest size.
