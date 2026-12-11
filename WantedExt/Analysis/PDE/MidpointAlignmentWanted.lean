@@ -35,7 +35,7 @@ the normalized sum and antipodal inputs have output law supported on their commo
 There are constants `C₁, η > 0` such that for every weakly continuous probability solution `ρ`
 of the unit-rate gain-minus-loss equation and every `x₀` with `W₂(ρ₀,δₓ₀) < η`, there is one
 direction `x∞` with `W₂(ρₜ,δₓ∞) ≤ C₁ W₂(ρ₀,δₓ₀) exp(-t/4)` at every nonnegative time.
-The transport distance uses squared great-circle distance. The limit need not be `x₀`.
+The transport distance uses squared great-circle distance; `x∞` is not required to equal `x₀`.
 Sources: Degond, Frouvelle & Raoul, *Local stability of perfect alignment for a spatially
 homogeneous kinetic model*, arXiv:1403.5233v2, Assumption 3.1, (10), Theorem 3.2. -/
 theorem_wanted local_stability_of_perfect_alignment (K : Kernel (S × S) S) :

@@ -164,7 +164,14 @@ theorem IsMidpointKernel.isSolution_dirac {K : Kernel (S × S) S} (hK : IsMidpoi
     change NormedSpace.normalize ((x : V) + x) = (x : V)
     rw [← two_smul ℝ, NormedSpace.normalize_smul_of_pos (by norm_num : (0 : ℝ) < 2),
       NormedSpace.normalize_eq_self_of_norm_eq_one (norm_eq_of_mem_sphere x)]
+  have hgain : K ∘ₘ (Measure.dirac x).prod (Measure.dirac x) = Measure.dirac x := by
+    rw [Measure.dirac_prod_dirac, Measure.dirac_bind K.measurable, hdiag]
   intro φ t
-  simp [ContinuousMap.const_apply, Measure.dirac_prod_dirac, Measure.dirac_bind K.measurable, hdiag]
+  let e := ∫ z, φ z ∂Measure.dirac x
+  let g := ∫ z, φ z ∂(K ∘ₘ (Measure.dirac x).prod (Measure.dirac x))
+  change IntervalIntegrable (fun _ : ℝ ↦ g - e) volume 0 (t : ℝ) ∧
+    e = e + ∫ _ in 0..(t : ℝ), (g - e)
+  have hg : g = e := by simp only [g, e, hgain]
+  simp [hg]
 
 end MidpointAlignment
