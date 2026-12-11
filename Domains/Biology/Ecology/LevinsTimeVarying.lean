@@ -656,7 +656,8 @@ Then:
 Source: G. Robledo and R. Bustamante, "Generalizing the Levins metapopulation model to time varying
 colonization and extinction rates", arXiv:2504.20396v1 (2025), Appendix A, Theorem 1, and
 Appendix B, Theorem 2, stated there for bounded, continuous and positive rates, the second without
-the bound $c \ge c_* > 0$; the proofs are derived here. -/
+the bound $c \ge c_* > 0$; the proofs are derived here, those of the formula and of the first two
+cases along the source's route. -/
 theorem solution_formula_and_trichotomy {B cs : ℝ} (hc : Continuous c) (he : Continuous e)
     (hcs : 0 < cs) (hcl : ∀ t, cs ≤ c t) (hcu : ∀ t, c t ≤ B) (heb : ∀ t, |e t| ≤ B)
     (hp : ∀ t, 0 ≤ t → HasDerivAt p (balance (c t) (e t) (p t)) t) (hp0 : 0 < p 0) :
