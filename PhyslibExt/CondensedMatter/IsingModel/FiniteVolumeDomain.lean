@@ -82,18 +82,6 @@ lemma ZJ_edgeFinset_const_eq_isingZ (beta h : ℝ) :
   exact Finset.sum_congr rfl
     (fun s _ => wJ_edgeFinset_const_eq_isingWeight G beta h s)
 
-lemma isingExpectation_spin_eq_expJ (beta h : ℝ) (z : V) :
-    isingExpectation G beta h (fun s => spin s z) =
-      expJ G.edgeFinset (fun _ => beta) (fun _ => beta * h) (spinProd {z}) := by
-  unfold isingExpectation isingProb expJ
-  rw [ZJ_edgeFinset_const_eq_isingZ G]
-  simp_rw [wJ_edgeFinset_const_eq_isingWeight G]
-  apply (eq_div_iff (isingZ_ne_zero G beta h)).2
-  rw [Finset.sum_mul]
-  exact Finset.sum_congr rfl (fun s _ => by
-    field_simp [isingZ_ne_zero G beta h]
-    simp [spinProd])
-
 lemma isingExpectation_spinProd_eq_expJ (beta h : ℝ) (A : Finset V) :
     isingExpectation G beta h (spinProd A) =
       expJ G.edgeFinset (fun _ => beta) (fun _ => beta * h) (spinProd A) := by
@@ -105,6 +93,15 @@ lemma isingExpectation_spinProd_eq_expJ (beta h : ℝ) (A : Finset V) :
   apply Finset.sum_congr rfl
   intro s _
   field_simp [isingZ_ne_zero G beta h]
+
+lemma isingExpectation_spin_eq_expJ (beta h : ℝ) (z : V) :
+    isingExpectation G beta h (fun s => spin s z) =
+      expJ G.edgeFinset (fun _ => beta) (fun _ => beta * h) (spinProd {z}) := by
+  have hspin : (fun s : ConfigSpace V => spin s z) = spinProd {z} := by
+    funext s
+    simp [spinProd]
+  rw [hspin]
+  exact isingExpectation_spinProd_eq_expJ G beta h {z}
 
 /-! ## B. Monotonicity in the graph -/
 
