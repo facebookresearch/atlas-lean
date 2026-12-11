@@ -19,7 +19,8 @@ open scoped NNReal
 -- A mixed pattern selects an upper tail for one neuron and a lower tail for the other.
 example (a b : ℝ) : patternMass (ι := Bool) (fun i ↦ if i then a else b) id =
     spikeTail a * (1 - spikeTail b) := by
-  simp [patternMass, Fintype.prod_bool]
+  unfold patternMass
+  rw [Fintype.prod_bool]
 
 -- The empty pattern on a population of zero neurons has all the mass.
 example (x : Fin 0 → ℝ) (b : Fin 0 → Bool) : patternMass x b = 1 := by simp [patternMass]

@@ -64,13 +64,6 @@ Rigorous results*, J. Math. Neurosci. 1:8 (2011), Eqs. (47)–(50), doi:10.1186/
 noncomputable def patternMass {ι : Type*} [Fintype ι] (x : ι → ℝ) (b : ι → Bool) : ℝ :=
   ∏ i, if b i then spikeTail (x i) else 1 - spikeTail (x i)
 
-private theorem toReal_finprod {ι : Type*} (s : Finset ι) (f : ι → ℝ≥0∞) :
-    (∏ i ∈ s, f i).toReal = ∏ i ∈ s, (f i).toReal := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => simp [ha, ENNReal.toReal_mul, ih]
-
 /-- Let `ι` be a finite set of neurons, `θ` a real threshold, and `mᵢ, sᵢ` fixed real
 parameters with all `sᵢ > 0`. Under independent standard normal draws `zᵢ`, the probability
 that `mᵢ + sᵢ zᵢ ≥ θ` holds exactly for the true bits of the pattern `b` is its product
@@ -89,20 +82,21 @@ theorem threshold_pattern {ι : Type*} [Fintype ι] (θ : ℝ) (m s : ι → ℝ
   let A := fun i ↦ if b i then Ici (x i) else Iio (x i)
   have hA : {z : ι → ℝ | ∀ i, (θ ≤ m i + s i * z i ↔ b i = true)} = univ.pi A := by
     ext z
-    rw [mem_setOf_eq, mem_univ_pi]
+    rw [mem_ofPred_eq, mem_univ_pi]
     apply forall_congr'
     intro i
     have h : θ ≤ m i + s i * z i ↔ x i ≤ z i := by
       rw [show x i = (θ - m i) / s i from rfl, div_le_iff₀ (hs i), mul_comm (z i)]
       constructor <;> intro h <;> linarith
     cases hb : b i <;> simp [A, hb, h]
-  rw [hA, measureReal_def, Measure.pi_pi, toReal_finprod]
+  rw [hA, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
   apply Finset.prod_congr rfl
   intro i _
   cases hb : b i
-  · simpa only [A, hb, Bool.false_eq_true, if_false, x, measureReal_def] using lowerTail_eq (x i)
+  · simpa only [A, hb, Bool.false_eq_true, ite_false, x, measureReal_def] using lowerTail_eq (x i)
   · simp [A, hb, spikeTail, measureReal_def, x]
 
+open scoped Classical in
 /-- For a finite set of neurons and arbitrary real standardized thresholds `x`, every
 Boolean pattern has strictly positive Gaussian threshold mass and the sum over all
 patterns is one. This includes the unique pattern on the empty set of neurons.
@@ -112,19 +106,22 @@ Rigorous results*, J. Math. Neurosci. 1:8 (2011), Eq. (48) and §7.3, Definition
 doi:10.1186/2190-8567-1-8. -/
 theorem patternMass_pos_sum_one {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     (∀ b, 0 < patternMass x b) ∧ (∑ b, patternMass x b) = 1 := by
-  classical
   constructor
   · intro b
     apply Finset.prod_pos
     intro i _
     cases hb : b i
-    · simpa only [Bool.false_eq_true, if_false, ← lowerTail_eq] using
+    · simpa only [Bool.false_eq_true, ite_false, ← lowerTail_eq] using
         (normalMass_pos (s := Iio (x i)) (by simp [Real.volume_Iio]))
-    · simpa only [if_true, spikeTail] using
+    · simpa only [ite_true, spikeTail] using
         (normalMass_pos (s := Ici (x i)) (by simp [Real.volume_Ici]))
   · unfold patternMass
     rw [← Fintype.prod_sum (fun i (b : Bool) ↦ if b then spikeTail (x i) else 1 - spikeTail (x i))]
-    simp [Fintype.sum_bool]
+    apply Finset.prod_eq_one
+    intro i _
+    rw [Fintype.sum_bool]
+    change spikeTail (x i) + (1 - spikeTail (x i)) = 1
+    ring
 
 /-- In a neuron with `C = σ_B = 2`, `g_L = σ_R = 1` and no synapses, the variance at
 time zero after a reset of age `d ≥ 0` is `exp(-d/2)² + ∫_{-d}^0 exp(u/2)² du`.
@@ -146,7 +143,8 @@ doi:10.1186/2190-8567-1-8; identity derived here. -/
 theorem leakResetVariance_eq_one (age : Option ℝ≥0) : leakResetVariance age = 1 := by
   have h (u : ℝ) : Real.exp (u / 2) ^ 2 = Real.exp u := by
     rw [sq, ← Real.exp_add]
-    congr 1 <;> ring
+    congr 1
+    ring
   cases age with
   | none => simpa only [leakResetVariance, h] using integral_exp_Iic_zero
   | some d => simp [leakResetVariance, h, integral_exp]
