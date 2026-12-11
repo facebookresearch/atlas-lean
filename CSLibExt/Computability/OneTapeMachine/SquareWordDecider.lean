@@ -27,9 +27,11 @@ blank-padded binary input on one integer-indexed tape. It tags the halves using 
 on the left and $5,6$ on the right. During comparison it blanks each used left cell and replaces
 a matched right cell by $7$. The control remembers only one bit while crossing the tape.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 1(b), printed
-p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Our table uses blank $0$, input symbols $1,2$, and the model's accepting and rejecting states. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 1(b), p. 16 (PDF p. 117),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a machine deciding binary whole-word squares on its standard semi-infinite
+tape. The two-phase table, integer-indexed tape and marking symbols are defined here. -/
 def squareWordDecider : Machine where
   extraSymbols := 5
   extraStates := 8
@@ -249,9 +251,11 @@ an otherwise blank integer-indexed tape, this deterministic one-head machine hal
 $(n+2)(2n+4)$ steps. It accepts exactly if $w=v v$ for some bit list $v$, where juxtaposition
 is concatenation in the original order and $v$ may be empty. All other inputs are rejected.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 1(b), printed
-p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The bound counts transitions of this table, not operations on Lean lists. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 1(b), p. 16 (PDF p. 117),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a decision machine, not a time bound. The correctness and $(n+2)(2n+4)$
+transition guarantee for this integer-indexed one-tape implementation are proved here. -/
 theorem squareWordDecider_decidesWithin :
     DecidesWithin squareWordDecider {w | ∃ v, w = v ++ v} (fun n => (n + 2) * (2 * n + 4)) := by
   intro w
