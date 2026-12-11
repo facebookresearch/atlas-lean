@@ -10,7 +10,7 @@ module
 
 import Domains.Biology.Neuroscience.GeneralizedPhaseLockingValue
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Tests for generalized phase locking -/
 
@@ -42,5 +42,4 @@ example : phaseLockingCoefficient (S := Fin 0) (fun _ ↦ 0) = 0 := by
 
 -- With four effective channels and nine units the raw detection threshold is five.
 example : Real.sqrt ((9 : ℝ) * detectionEdge 4 9) = 5 := by
-  rw [detectionEdge, Real.sqrt_div (by norm_num : 0 ≤ (4 : ℝ))]
-  norm_num
+  norm_num [detectionEdge]

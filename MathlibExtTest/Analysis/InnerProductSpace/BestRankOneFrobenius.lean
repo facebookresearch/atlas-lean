@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.InnerProductSpace.BestRankOneFrobenius
-import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-! # Rank-one approximation when the leading singular value is repeated -/
 
@@ -22,9 +21,10 @@ example (v : EuclideanSpace ℂ (Fin 2)) (hv : ‖v‖ = 1) (B : Matrix (Fin 2) 
   let A : Matrix (Fin 2) (Fin 2) ℂ := 1
   have hid : A.toEuclideanLin = LinearMap.id := by
     ext x i
-    simp [A, Matrix.toLpLin_apply]
+    simp [A]
   have hc : A.toEuclideanLin.toContinuousLinearMap = ContinuousLinearMap.id ℂ _ := by
     ext x
     simp [hid]
-  have h := Matrix.bestRankOne_frobenius_of_norm_eq_opNorm A v hv (by simp [hid, hc, hv])
-  simpa [hid, A] using h.2 B hB
+  have h := Matrix.bestRankOne_frobenius_of_norm_eq_opNorm A v hv (by
+    rw [hc, hid, LinearMap.id_apply, hv, ContinuousLinearMap.norm_id])
+  simpa only [hid, LinearMap.id_apply] using h.2 B hB
