@@ -1,6 +1,6 @@
 # The lower-bound reduction for two-way counter machines
 
-Trace the reduction behind Ibarra's letter-bounded lower bound, cited as Proposition 8 by Ibarra and McQuillan. Its target is the emptiness problem for a deterministic finite automaton with a two-way input head and two reversal-bounded counters. The accepted language is promised to lie in $a_1^*\cdots a_r^*$ for some finite sequence of letters $a_1,\ldots,a_r$.
+Given a deterministic finite automaton $M$ with a two-way input head and two reversal-bounded counters, it is undecidable whether its accepted language $L(M)$ is empty, even under the promise that $L(M)$ is letter-bounded. That promise means that $L(M)\subseteq a_1^*\cdots a_r^*$ for some finite sequence of letters $a_1,\ldots,a_r$. Ibarra and McQuillan cite this lower bound of Ibarra as Proposition 8.
 
 An expansion should identify the source decision problem, specify the effective map to the two-counter machine, and show which source instances yield a nonempty language. It should account for both counter reversal bounds and the letter-bounded form of the accepted words. This is the reduction *to* the two-way counter machine, not the subsequent simulation *of* that machine on a checking stack.
 
