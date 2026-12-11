@@ -70,4 +70,29 @@ example : levelMeanDistance (Measure.dirac (1 : ℝ)) score 0 1 = 1 := by
     (fun _ _ _ _ h ↦ (sub_le_sub_iff_left (2 : ℝ)).mp h) (subset_univ _) hmass]
   norm_num [Real.dist_eq]
 
+/-! ## Appendix 3 conditions on annuli and interval preimages -/
+
+-- The outer boundary belongs, but the inner boundary does not.
+example : (2 : ℝ) ∈ distanceShell 0 1 2 ∧ (1 : ℝ) ∉ distanceShell 0 1 2 := by
+  norm_num [distanceShell, mem_closedBall, Real.dist_eq]
+
+private noncomputable def twoAtoms : Measure ℝ := Measure.dirac 2 + Measure.dirac (-1)
+
+-- Each of two consecutive annuli contains one of the two atoms. The continuous fitness
+-- `min (-x) (4*x)` is uniquely maximized at zero, but the nearer annulus has smaller mean.
+example : annularMeanFitness twoAtoms (fun x ↦ min (-x) (4 * x)) 0 0 1 = -4 ∧
+    annularMeanFitness twoAtoms (fun x ↦ min (-x) (4 * x)) 0 1 2 = -2 := by
+  classical
+  norm_num [annularMeanFitness, twoAtoms, Measure.restrict_add, restrict_dirac,
+    distanceShell, mem_closedBall, Real.dist_eq, average_eq_integral, integral_dirac]
+
+-- A fitness band, unlike a single level, can contain both points. It then measures the actual
+-- mean distance of the two atoms: (2 + 1) / 2.
+example : bandMeanDistance twoAtoms (fun x : ℝ ↦ x) 0 (Icc (-1) 2) = 3 / 2 := by
+  classical
+  have hi (a : ℝ) : Integrable (fun x : ℝ ↦ |x|) (Measure.dirac a) := integrable_dirac (by simp)
+  norm_num [bandMeanDistance, twoAtoms, Measure.restrict_add, restrict_dirac,
+    average_eq, measureReal_def, integral_add_measure (hi 2) (hi (-1)), integral_dirac,
+    Real.dist_eq, ENNReal.toReal_add]
+
 end DomainsTest.Biology.MolecularEvolution.FitnessLandscape

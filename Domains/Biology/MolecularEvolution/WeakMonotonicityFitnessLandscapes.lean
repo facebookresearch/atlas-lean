@@ -8,15 +8,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.Average
+public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.Tactic.Linarith
 
 /-!
 # Comparing fitness and distance near a center
 
-On a positive-mass sphere where fitness is integrable, its conditional mean is the integral
-against the normalized restriction to the sphere. The dual average conditions on a fitness level.
-Pointwise fitness order on a ball forces fitness to be constant on each of its spheres. Thus
-averaging on a nonnull sphere preserves the original score, including at tied distances.
+On a sphere of positive, finite mass where fitness is integrable, its conditional mean is the
+integral against the normalized restriction to the sphere. The dual average conditions on a
+fitness level. Pointwise fitness order on a ball forces fitness to be constant on each of its
+spheres. Averaging on such a sphere therefore preserves the original score.
+
+Appendix 3 instead averages fitness on differences of nested closed balls, and distance on
+preimages of fitness intervals. The conditional Markov estimates below bound each mean, and
+continuity controls the limit of the annular means as the outer radii shrink. An analogous
+distance limit uses containment of the fitness bands' preimages in shrinking balls.
 
 For the probability of a comparison, the law choosing the other index of a sequence is explicit.
 This distinguishes averaging fitness over a sphere from sampling a pair of points to compare.
@@ -141,5 +148,148 @@ theorem tendsto_sphereMeanFitness_order_probability [MeasurableSpace Ω] (μ : M
   · filter_upwards [hu (closedBall_mem_nhds c hR)] with n hn
     exact measure_mono fun k hk ↦ havg hk hn
   · exact Eventually.of_forall fun _ ↦ prob_le_one
+
+/-! ## Conditional means on annuli and fitness bands -/
+
+open ProbabilityTheory
+
+/-- In a pseudometric space, the shell centered at `c` with inner radius `r` and outer radius `R`
+is the outer closed ball minus the inner closed ball: `r < dist x c ≤ R`. For successive radii
+of a decreasing sequence this is the annulus between the two nested balls.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, https://doi.org/10.1007/s00285-016-0995-3. -/
+def distanceShell (c : Ω) (r R : ℝ) : Set Ω := closedBall c R \ closedBall c r
+
+variable [MeasurableSpace Ω]
+
+/-- For a measure `μ` on a measurable pseudometric space and real fitness `f`, average `f` on
+`r < dist x c ≤ R`. On a measurable shell of positive, finite mass with integrable `f`, this is
+the expectation under the normalized restriction of `μ` to that shell. The integral average is
+zero on a null shell, on a shell of infinite mass, or if `f` is not integrable there.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, https://doi.org/10.1007/s00285-016-0995-3. -/
+noncomputable def annularMeanFitness (μ : Measure Ω) (f : Ω → ℝ) (c : Ω) (r R : ℝ) : ℝ :=
+  ⨍ x in distanceShell c r R, f x ∂μ
+
+/-- For a measure `μ` on a measurable pseudometric space and real fitness `f`, average distance
+to `c` over `f ⁻¹' Y`. The fitness band `Y` may be any set, including an interval with either
+endpoint convention. On a measurable preimage of positive, finite mass with integrable distance,
+this is the conditional mean. The integral average is zero for null or infinite mass or
+nonintegrable distance.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, https://doi.org/10.1007/s00285-016-0995-3. -/
+noncomputable def bandMeanDistance (μ : Measure Ω) (f : Ω → ℝ) (c : Ω) (Y : Set ℝ) : ℝ :=
+  ⨍ x in f ⁻¹' Y, dist x c ∂μ
+
+omit [PseudoMetricSpace Ω] in
+private theorem cond_markov_le_setAverage {μ : Measure Ω} {s : Set Ω} (hs : MeasurableSet s)
+    (hμ : μ s ≠ 0) {g : Ω → ℝ} (hg : IntegrableOn g s μ) (h₀ : ∀ x ∈ s, 0 ≤ g x) (t : ℝ) :
+    t * (cond μ s).real {x | t ≤ g x} ≤ ⨍ x in s, g x ∂μ := by
+  rw [setAverage_eq' μ g s]
+  exact mul_meas_ge_le_integral_of_nonneg (μ := cond μ s) (ae_cond_of_forall_mem hs h₀)
+    (hg.integrable.smul_measure (ENNReal.inv_ne_top.mpr hμ)) t
+
+/-- On a pseudometric space with measurable open sets and a finite measure `μ`, suppose the
+shell `S = {x | r < dist x c ≤ R}` has positive mass, `f` is integrable there, and its values
+there lie in `(f c - ε, f c]`. For any real threshold `t`, the annular mean fitness deficit is
+at least `t` times the conditional probability on `S` of a deficit at least `t`, and is strictly
+less than `ε`.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, forward Markov bound,
+https://doi.org/10.1007/s00285-016-0995-3. -/
+theorem annularMeanFitness_deficit_bounds [OpensMeasurableSpace Ω] {μ : Measure Ω}
+    [IsFiniteMeasure μ] {f : Ω → ℝ} {c : Ω} {r R ε : ℝ} (hμ : μ (distanceShell c r R) ≠ 0)
+    (hf : IntegrableOn f (distanceShell c r R) μ)
+    (hband : ∀ x ∈ distanceShell c r R, f x ∈ Ioc (f c - ε) (f c)) (t : ℝ) :
+    t * (cond μ (distanceShell c r R)).real {x | t ≤ f c - f x} ≤
+      f c - annularMeanFitness μ f c r R ∧ f c - annularMeanFitness μ f c r R < ε := by
+  have hs : MeasurableSet (distanceShell c r R) :=
+    isClosed_closedBall.measurableSet.diff isClosed_closedBall.measurableSet
+  have hc : IntegrableOn (fun _ : Ω ↦ f c) (distanceShell c r R) μ := integrableOn_const
+  have hm := cond_markov_le_setAverage hs hμ (g := (fun _ : Ω ↦ f c) - f) (hc.sub hf)
+    (fun x hx ↦ sub_nonneg.mpr (hband x hx).2) t
+  rw [setAverage_sub hc hf, setAverage_const hμ (measure_ne_top _ _) (f c)] at hm
+  refine ⟨hm, ?_⟩
+  obtain ⟨x, hx, hx'⟩ := exists_le_setAverage hμ (measure_ne_top _ _) hf
+  change f x ≤ annularMeanFitness μ f c r R at hx'
+  linarith [(hband x hx).1]
+
+/-- On a pseudometric space with measurable open sets and a finite measure `μ`, let real fitness
+`f` be measurable and continuous at `c`. For radii `δ n → 0`, suppose every annulus
+`δ (n+1) < dist x c ≤ δ n` has positive mass. Its conditional mean fitness tends to `f c`.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, https://doi.org/10.1007/s00285-016-0995-3;
+this convergence of the individual annular means is derived here. -/
+theorem tendsto_annularMeanFitness [OpensMeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {f : Ω → ℝ} {c : Ω} (hf : Measurable f) (hc : ContinuousAt f c) {δ : ℕ → ℝ}
+    (hδ : Tendsto δ atTop (𝓝 0)) (hμ : ∀ n, μ (distanceShell c (δ (n + 1)) (δ n)) ≠ 0) :
+    Tendsto (fun n ↦ annularMeanFitness μ f c (δ (n + 1)) (δ n)) atTop (𝓝 (f c)) := by
+  refine Metric.tendsto_nhds.mpr fun ε hε ↦ ?_
+  obtain ⟨ρ, hρ, hfc⟩ := Metric.continuousAt_iff.mp hc ε hε
+  filter_upwards [hδ (gt_mem_nhds hρ)] with n hn
+  let s := distanceShell c (δ (n + 1)) (δ n)
+  have hs : MeasurableSet s :=
+    isClosed_closedBall.measurableSet.diff isClosed_closedBall.measurableSet
+  have near (x : Ω) (hx : x ∈ s) : |f x - f c| < ε :=
+    hfc ((mem_closedBall.mp hx.1).trans_lt hn)
+  have hi : IntegrableOn f s μ := by
+    apply IntegrableOn.of_bound (measure_lt_top _ _) hf.aestronglyMeasurable (ε + |f c|)
+    refine ae_restrict_of_forall_mem hs fun x hx ↦ ?_
+    rw [Real.norm_eq_abs]
+    calc |f x| = |(f x - f c) + f c| := by rw [sub_add_cancel]
+         _ ≤ |f x - f c| + |f c| := abs_add_le ..
+         _ ≤ ε + |f c| := add_le_add (near x hx).le le_rfl
+  obtain ⟨x, hx, hlow⟩ := exists_le_setAverage (hμ n) (measure_ne_top _ _) hi
+  obtain ⟨y, hy, hhigh⟩ := exists_setAverage_le (hμ n) (measure_ne_top _ _) hi
+  change |(⨍ z in s, f z ∂μ) - f c| < ε
+  rw [abs_lt]
+  constructor
+  · linarith [(abs_lt.mp (near x hx)).1]
+  · linarith [(abs_lt.mp (near y hy)).2]
+
+/-- On a pseudometric space with measurable open sets and a finite measure `μ`, suppose the
+preimage `s` of a fitness band `Y` under `f` is measurable, has positive mass, and is contained
+in the open ball of radius `R` about `c`. For any real `t` the mean distance on `s` is at least
+`t` times the conditional probability on `s` of a distance at least `t`, and strictly below `R`.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, reverse Markov bound,
+https://doi.org/10.1007/s00285-016-0995-3. -/
+theorem bandMeanDistance_bounds [OpensMeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {f : Ω → ℝ} {c : Ω} {R : ℝ} {Y : Set ℝ} (hs : MeasurableSet (f ⁻¹' Y))
+    (hμ : μ (f ⁻¹' Y) ≠ 0) (hball : f ⁻¹' Y ⊆ ball c R) (t : ℝ) :
+    t * (cond μ (f ⁻¹' Y)).real {x | t ≤ dist x c} ≤ bandMeanDistance μ f c Y ∧
+      bandMeanDistance μ f c Y < R := by
+  have hi : IntegrableOn (fun x ↦ dist x c) (f ⁻¹' Y) μ := by
+    apply IntegrableOn.of_bound (measure_lt_top _ _)
+      (continuous_id.dist continuous_const).measurable.aestronglyMeasurable R
+    refine ae_restrict_of_forall_mem hs fun x hx ↦ ?_
+    change ‖dist x c‖ ≤ R
+    rw [Real.norm_eq_abs, abs_of_nonneg dist_nonneg]
+    exact (mem_ball.mp (hball hx)).le
+  obtain ⟨x, hx, hx'⟩ := exists_setAverage_le hμ (measure_ne_top _ _) hi
+  exact ⟨cond_markov_le_setAverage hs hμ hi (fun _ _ ↦ dist_nonneg) t,
+    hx'.trans_lt (mem_ball.mp (hball hx))⟩
+
+/-- For a finite measure on a pseudometric space with measurable open sets, suppose the preimages
+of fitness bands `Y n` under real fitness `f` are measurable and of positive mass. If each such
+preimage lies in the open ball about `c` of radius `δ n` and `δ n → 0`, the conditional mean
+distances to `c` tend to zero. The hypothesis is on preimages, not images of balls.
+
+Sources: R. V. Belavkin et al., “Monotonicity of fitness landscapes and mutation rate control”,
+J. Math. Biol. 73 (2016), Appendix 3, https://doi.org/10.1007/s00285-016-0995-3;
+this convergence with explicit preimage containment is derived here. -/
+theorem tendsto_bandMeanDistance [OpensMeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {f : Ω → ℝ} {c : Ω} {Y : ℕ → Set ℝ} {δ : ℕ → ℝ} (hs : ∀ n, MeasurableSet (f ⁻¹' Y n))
+    (hμ : ∀ n, μ (f ⁻¹' Y n) ≠ 0) (hball : ∀ n, f ⁻¹' Y n ⊆ ball c (δ n))
+    (hδ : Tendsto δ atTop (𝓝 0)) : Tendsto (fun n ↦ bandMeanDistance μ f c (Y n)) atTop (𝓝 0) := by
+  have h n := bandMeanDistance_bounds (hs n) (hμ n) (hball n) 0
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hδ
+    (fun n ↦ by simpa only [zero_mul] using (h n).1) fun n ↦ (h n).2.le
 
 end Domains.Biology.MolecularEvolution.FitnessLandscape
