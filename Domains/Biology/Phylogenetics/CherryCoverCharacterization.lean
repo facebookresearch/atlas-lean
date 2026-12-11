@@ -10,6 +10,7 @@ module
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Finset.Max
 public import Mathlib.Logic.Relation
 
 /-! # Cherry picking on finite phylogenetic networks
@@ -231,12 +232,14 @@ theorem star_pick_requires_replacing_surviving_shape :
   dsimp only
   refine ⟨⟨⟨id, by decide⟩, by decide⟩, ⟨⟨id, by decide⟩, by decide⟩, by decide, ?_, ?_, ?_⟩
   · refine ⟨starCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl, by decide⟩
-    simp [IsCover, starCover] <;> decide
+    simp? [IsCover, starCover]
+    decide
   · refine ⟨repairedStarCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl⟩
     have hred : pick star (1, 2) (1, 3) = {(0, 1), (1, 3), (1, 4)} := by decide
     change IsCover 0 (pick star (1, 2) (1, 3)) repairedStarCover
     rw [hred]
-    simp [IsCover, repairedStarCover] <;> decide
+    simp? [IsCover, repairedStarCover]
+    decide
   · intro P hmember hvalid
     have h := (hvalid.1 _ hmember).2 2 (by decide) |>.1
     exact (by decide : (1, 2) ∉ pick star (1, 2) (1, 3)) h
@@ -396,5 +399,80 @@ doi:10.1016/j.aam.2021.102222, Theorem 3.3. -/
 theorem treeBased_iff_exists_cherryCover {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G) :
     TreeBased ρ G ↔ ∃ P, IsCover ρ G P :=
   ⟨cover_of_treeBased hN, fun ⟨_, h⟩ => treeBased_of_cover hN h⟩
+
+private theorem ordinary_profile {G : Finset (V × V)} {P : CoverData V} {a : V × Finset V}
+    (ha : a ∈ P.ordinary) : (a.2, {a.1}) ∈ profiles G P :=
+  Finset.mem_union_left _ (Finset.mem_image_of_mem _ ha)
+
+private theorem middle_profile {G : Finset (V × V)} {P : CoverData V} {m : V × V}
+    (hm : m ∈ P.middle) : (insert (P.free m) (children G m.2), {m.1, m.2}) ∈ profiles G P :=
+  Finset.mem_union_right _ (Finset.mem_image_of_mem _ hm)
+
+private theorem internal_of_child {ρ t : V} {G : Finset (V × V)} {P : CoverData V}
+    (hN : IsNetwork ρ G) (hP : IsCover ρ G P) (ht : t ≠ ρ) (htail : (children G t).Nonempty) :
+    ∃ a ∈ profiles G P, t ∈ a.2 := by
+  obtain ⟨w, hw⟩ := htail
+  have htw := mem_child.mp hw
+  by_cases hbranch : 2 ≤ (children G t).card
+  · by_cases hm : (t, w) ∈ P.middle
+    · exact ⟨_, middle_profile hm, by simp⟩
+    · rcases hP.2.2.2 (t, w) htw ht hbranch hm with ⟨a, ha, ht', _⟩ | ⟨m, hm, ht', _⟩
+      · exact ⟨_, ordinary_profile ha, by simp [ht']⟩
+      · exact ⟨_, middle_profile hm, by simp [ht']⟩
+  · have hpos := Finset.card_pos.mpr (show (children G t).Nonempty from ⟨w, hw⟩)
+    have hdeg := hN.2.2.2 _ (Finset.mem_erase.mpr ⟨ht,
+      Finset.mem_union_left _ (Finset.mem_image_of_mem Prod.fst htw)⟩)
+    have hi : 2 ≤ (parents G t).card := by rcases hdeg with h | h <;> omega
+    obtain ⟨p, hp⟩ := Finset.card_pos.mp (by omega : 0 < (parents G t).card)
+    have hq := hP.2.2.1 t (Finset.mem_image_of_mem Prod.snd (mem_par.mp hp))
+    obtain ⟨z, hz⟩ := Finset.card_pos.mp (by omega : 0 < (parents P.middle t).card)
+    exact ⟨_, middle_profile (mem_par.mp hz), by simp⟩
+
+private theorem head_ne_root {G : Finset (V × V)} {ρ t v : V} (hN : IsNetwork ρ G)
+    (h : (t, v) ∈ G) : v ≠ ρ := by
+  rintro rfl
+  have hpos := Finset.card_pos.mpr (show (parents G v).Nonempty from ⟨t, mem_par.mpr h⟩)
+  have := hN.2.1
+  omega
+
+private theorem legal_of_stems {G : Finset (V × V)} {u v x y : V}
+    (hx : (u, x) ∈ G) (hy : (v, y) ∈ G) (hcx : (children G x).card = 0)
+    (hcy : (children G y).card = 0) (hne : x ≠ y)
+    (hp : u = v ∨ (2 ≤ (parents G u).card ∧ (v, u) ∈ G)) : ((u, x), (v, y)) ∈ picks G :=
+  Finset.mem_filter.mpr ⟨Finset.mk_mem_product (Finset.mem_filter.mpr ⟨hx, hcx⟩)
+    (Finset.mem_filter.mpr ⟨hy, hcy⟩), hne, hp⟩
+
+/-- Every nonempty acyclic cherry cover gives a legal cherry-picking move. The endpoints of
+any shape of minimum dependency rank have no children: an outgoing arc there would put that
+vertex inside another shape, forcing a lower rank.
+Hypotheses: `G` is a finite phylogenetic network rooted at `ρ` and `P` is an acyclic cherry
+cover of its bulged network with at least one shape.
+Sources: van Iersel et al. (2021), doi:10.1016/j.aam.2021.102222, Lemma 4.2, first conclusion. -/
+theorem picks_nonempty_of_acyclicCover {ρ : V} {G : Finset (V × V)} {P : CoverData V}
+    (hN : IsNetwork ρ G) (hP : IsAcyclicCover ρ G P) (h : (profiles G P).Nonempty) :
+    (picks G).Nonempty := by
+  classical
+  obtain ⟨hP, rank, hlt⟩ := hP
+  obtain ⟨a, ha, hmin⟩ := (profiles G P).exists_min_image rank h
+  have leaf {t x : V} (hx : x ∈ a.1) (htx : (t, x) ∈ G) : (children G x).card = 0 := by
+    by_contra hnot
+    obtain ⟨b, hb, hxb⟩ := internal_of_child hN hP (head_ne_root hN htx)
+      (Finset.card_pos.mp (Nat.pos_of_ne_zero hnot))
+    exact (not_lt_of_ge (hmin b hb)) (hlt a ha b hb ⟨x, Finset.mem_inter.mpr ⟨hx, hxb⟩⟩⟩)
+  rcases Finset.mem_union.mp ha with hc | hr
+  · obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨hc, hv⟩ := hP.1 _ hs
+    obtain ⟨x, hx, y, hy, hne⟩ := Finset.one_lt_card.mp (by omega : 1 < s.2.card)
+    have hx' := (hv x hx).1
+    have hy' := (hv y hy).1
+    exact ⟨_, legal_of_stems hx' hy' (leaf hx hx') (leaf hy hy') hne (.inl rfl)⟩
+  · obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hr
+    obtain ⟨hedge, hret, hf, _, hd⟩ := hP.2.1 _ hm
+    have hcard := out_one_of_retic hN (Finset.mem_image_of_mem Prod.snd hedge) hret
+    obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < (children G m.2).card)
+    have hne : x ≠ P.free m := fun he => hd (he ▸ hx)
+    have hx' := mem_child.mp hx
+    exact ⟨_, legal_of_stems hx' hf (leaf (Finset.mem_insert_of_mem hx) hx')
+      (leaf (Finset.mem_insert_self _ _) hf) hne (.inr ⟨hret, hedge⟩)⟩
 
 end Phylogenetics.CherryCover
