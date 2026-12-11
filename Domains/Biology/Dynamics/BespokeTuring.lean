@@ -43,8 +43,8 @@ enough (`MathlibExt.Biology.Dynamics.BespokeTuring.bespokeKinetics_turingUnstabl
   `G = 2`: its first part gives stability without diffusion and an unstable wavenumber, its sixth
   part turns the condition on `D` into the critical diffusion ratio, and its third part describes
   the unstable band of squared wavenumbers.
-* The supremum is taken in the extended reals, so that it is `⊥` for an empty region and `⊤` for
-  an unbounded one.
+* The supremum is taken in the extended reals, so that it is `⊥` for an empty region and `⊤` when
+  `S` is unbounded above on the region.
 * One domain length serves every parameter of the region: the band of unstable wavenumbers has a
   width bounded below uniformly in `p`, because `√D` exceeds a bound for `√S(p) + √(S(p) + 2)`.
   The lemma placing a Neumann wavenumber in a band adapts the proof of
@@ -209,8 +209,9 @@ $F$ and $G$, the kinetics $f(u, v) = (\alpha - 2) + (1 - \alpha) u + u^\alpha v$
 $g(u, v) = G + (F - G) v - F u v$ have the steady state $(1, 1)$, $f(1, 1) = g(1, 1) = 0$, with
 $f_u = f_v = 1$, $g_u = -F$ and $g_v = -G$ there. Taking $\alpha = 2$, $F = S(p) + 2$ and $G = 2$
 gives the reaction terms $-u + u^2 v$ and $2 + S(p) v - (S(p) + 2) u v$ of the system
-$u_t = u_{xx} - u + u^2 v$, $v_t = D v_{xx} + 2 + S(p) v - (S(p) + 2) u v$, whose Jacobian at
-$(1, 1)$ is $J_p = \begin{pmatrix} 1 & 1 \\ -(S(p) + 2) & -2 \end{pmatrix}$.
+$u_t = u_{xx} - u + u^2 v$, $v_t = D v_{xx} + 2 + S(p) v - (S(p) + 2) u v$. Let
+$J_p = \begin{pmatrix} 1 & 1 \\ -(S(p) + 2) & -2 \end{pmatrix}$ be the matrix of these partial
+derivatives at $(1, 1)$ for $\alpha = 2$, $F = S(p) + 2$ and $G = 2$.
 
 Suppose $D > \sup_{p \in \Omega} \bigl(\sqrt{S(p)} + \sqrt{S(p) + 2}\bigr)^2$, the supremum taken in
 the extended reals. Then the steady state $(1, 1)$ is Turing unstable for every $p \in \Omega$:
