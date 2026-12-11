@@ -42,4 +42,5 @@
 - TOPP 75: [Plane-tree partitions from crossing families](plane-tree-partitions-from-crossing-families/README.md)
 - TOPP 75: [A sublinear saving in plane partitions of complete geometric graphs](sublinear-saving-for-plane-edge-partitions.md)
 - TOPP 75: [Plane partitions for dense point sets](plane-partitions-for-dense-point-sets/README.md)
-- TOPP 75: [The worst-case number of plane classes in a complete geometric graph](worst-case-plane-edge-partition-number.md)
+- [How many plane classes can a complete geometric graph need?](how-many-plane-classes-can-a-complete-geometric-graph-need.md)
+- [Plane partitions of complete convex geometric graphs](plane-partition-number-in-convex-position.md)
