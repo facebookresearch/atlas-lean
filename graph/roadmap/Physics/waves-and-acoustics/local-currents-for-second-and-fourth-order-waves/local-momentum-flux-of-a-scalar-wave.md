@@ -16,8 +16,8 @@ They satisfy the local conservation law $\partial_t p_i+\sum_{j=1}^3\partial_{x_
 ## Proof depends on
 
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): expand each differentiated product. The time derivative contributes $u_{tt}u_i+u_t\partial_tu_i$, and differentiating the diagonal flux contributes $c^2\sum_j u_j\partial_i u_j-u_t\partial_i u_t$.
-- [Symmetry of the Hessian](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md): commute the spatial and time derivatives, and then the two spatial derivatives. After cancellation the residual is $(u_{tt}-c^2\Delta_xu)u_i$.
+- [Symmetry of the Hessian](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md): commute the spatial and time derivatives, and then the two spatial derivatives. After cancellation the residual is $(u_{tt}-c^2\Delta_xu)u_i$. This is local: at each interior point one may apply mixed-partial symmetry in a neighborhood, in space and time together. Multiply by a smooth cutoff supported in the region and equal to one near the point, then extend by zero to apply the global Hessian theorem.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=405), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §14.1.1, Remark 14.1.2, (14.1.8), and §14.1.2, Example 14.1.1, (14.1.11) and (14.1.13), p. 395.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=405), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §14.1.1, Remark 14.1.2, (14.1.8), and §14.1.2, Example 14.1.1, (14.1.11) and (14.1.13), p. 395. The example states the local law; the product-rule calculation indicated above verifies it independently.
