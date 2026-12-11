@@ -381,7 +381,7 @@ theorem compatible_majority_partial {P : Profile ι X} (a : X) {A B : Finset X}
     obtain ⟨R, hR⟩ := exists_optimal a P
     obtain ⟨i, hi, hj⟩ := joint_voter (majority_vote.mp (mem_plus.mp hc' R hR)) hv
     obtain ⟨E, he, hd⟩ := represents_displays (hR.1 i) hj
-    have comp := oriented.mpr (b := b) ((hR.1 i).1.2.2 _ hi _ he)
+    have comp := (oriented (b := b)).mpr ((hR.1 i).1.2.2 _ hi _ he)
     have witness : ∃ G : Finset X, Compatible (orient b C') G ∧ A ⊆ G ∧ B ⊆ Gᶜ := by
       rcases hd with h | h
       · exact ⟨E, comp, h.1, h.2⟩
