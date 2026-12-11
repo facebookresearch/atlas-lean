@@ -23,8 +23,10 @@ every feasible budget the maximum of $I(p;W)=H(pW)-\sum_x p_x H(W_x)$ is attaine
 $H$ is Shannon entropy in nats. This capacity is nondecreasing and concave on its feasible
 interval, and continuous at every budget strictly above the minimum cost.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §20.1, Proposition 20.4, p. 396, for finite channels.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §20.1, Definition 20.3 and Proposition 20.4, p. 396, for admissible budgets,
+monotonicity, concavity and interior continuity in the finite case. Attainment at every feasible
+budget, including the minimum, is proved here by compactness of the finite constrained simplex.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem finite_capacity_cost {X Y : Type*} [Fintype X] [Nonempty X] [Fintype Y]
     (W : X → Y → ℝ) (hw : ∀ x y, 0 ≤ W x y) (wn : ∀ x, ∑ y, W x y = 1) (c : X → ℝ) :
