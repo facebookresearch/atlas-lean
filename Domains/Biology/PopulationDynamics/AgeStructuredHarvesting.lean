@@ -106,6 +106,7 @@ theorem ratePrice_stationary (A r t a : ℝ) (μ η : ℝ → ℝ) :
 `p exp(-∫₀ᵃ μ)` minus the integral
 of past removals `u(s)` times `exp(-∫ₛᵃ μ)`. This does not require stationary initial data.
 
+Hypothesis: `a ≤ t`, so for nonnegative ages the characteristic starts at the inflow boundary.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Proposition 6.3, (43);
 identity after arrival of the boundary characteristic derived here. -/
 theorem rateState_of_boundary_reached {t a : ℝ} (hat : a ≤ t) (μ u x₀ : ℝ → ℝ) (p : ℝ) :
@@ -136,6 +137,7 @@ def IsEffortState (A : ℝ) (μ : ℝ → ℝ → ℝ) (x₀ : ℝ → ℝ) (w :
 the effort-state characteristic equals `p exp(-∫₀ᵃ (μ(E,q)+w(q))dq)`. This is the profile at a
 given stock, not a claim that `E` satisfies the stock consistency equation.
 
+Hypothesis: `a ≤ t`.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Proposition 6.4, (44). -/
 theorem effortState_of_boundary_reached {t a : ℝ} (hat : a ≤ t) (μ : ℝ → ℝ → ℝ)
     (w x₀ : ℝ → ℝ) (p E : ℝ) :
@@ -205,6 +207,7 @@ The rate Hamiltonian is maximal over the box at `u` exactly when `c < ℓ` force
 `ℓ < c` forces `u = M`. When `c = ℓ`, all feasible rates maximize it, even at zero stock.
 This is pointwise Hamiltonian maximization, not a sufficient condition for state feasibility.
 
+Hypothesis: `0 ≤ u ≤ M`.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.8(iii), (28), (30). -/
 theorem rateHamiltonian_isMaxOn_iff {M u : ℝ} (hu : u ∈ Icc 0 M) (r t c ℓ μ x η : ℝ) :
     IsMaxOn (rateHamiltonian r t c ℓ μ x η) (Icc 0 M) u ↔
@@ -217,6 +220,7 @@ theorem rateHamiltonian_isMaxOn_iff {M u : ℝ} (hu : u ∈ Icc 0 M) (r t c ℓ 
 The boundary term `exp(-rt)(ℓ₀p-kp)` is maximal at `p` exactly when `ℓ₀ < k` forces `p = 0`
 and `k < ℓ₀` forces `p = M`. Equality leaves the entire box indifferent.
 
+Hypothesis: `0 ≤ p ≤ M`.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.8(iv), (25), (29)–(30). -/
 theorem boundary_isMaxOn_iff {M p : ℝ} (hp : p ∈ Icc 0 M) (r t ℓ₀ k : ℝ) :
     IsMaxOn (fun q => Real.exp (-r * t) * (ℓ₀ * q - k * q)) (Icc 0 M) p ↔
@@ -230,6 +234,7 @@ when negative `x(c-ℓ)` forces zero effort and positive `x(c-ℓ)` forces maxim
 positive discount factor preserves the sign. In particular zero stock makes every effort
 indifferent; positive stock recovers the sign of `c-ℓ`. No global effort optimizer is asserted.
 
+Hypothesis: `0 ≤ w ≤ M`.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Remark 5.3. -/
 theorem effortHamiltonian_isMaxOn_iff {M w : ℝ} (hw : w ∈ Icc 0 M) (r t c ℓ μ x : ℝ) :
     IsMaxOn (effortHamiltonian r t c ℓ μ x) (Icc 0 M) w ↔
@@ -242,6 +247,9 @@ for `x+εh` is `m' (∫₀ᴬ h) x(a) + μ(E,a) h(a)`. The first term depends on
 age, not merely on `h(a)`. This is a directional derivative with the stock recomputed for each
 perturbed profile, not a derivative with stock held constant.
 
+Hypothesis: `x` is interval integrable between `0` and `A`.
+Hypothesis: `h` is interval integrable between `0` and `A`.
+Hypothesis: `E ↦ μ(E,a)` has derivative `m'` at `E = ∫₀ᴬ x`.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, §5.1, calculation preceding (33). -/
 theorem hasDerivAt_effortMortality {A a m' : ℝ} {μ : ℝ → ℝ → ℝ} {x h : ℝ → ℝ}
     (hx : IntervalIntegrable x volume 0 A) (hh : IntervalIntegrable h volume 0 A)
@@ -299,6 +307,11 @@ also holds for arbitrary real `ρ,σ` satisfying the strict gap (the source take
 The conclusion uses the totalized Lebesgue integral; measurable bounded price slices suffice for
 its usual interpretation. Nonnegativity of `Cx` follows from the assumed norm bound.
 
+Hypothesis: `Cℓ ≥ 0`.
+Hypothesis: `ρ+σ < r`.
+Hypothesis: for all sufficiently large `T`, `|ℓ(T,·)| ≤ Cℓ exp(ρT)` almost everywhere in age.
+Hypothesis: for all sufficiently large `T`, `δx(T,·)` is integrable in age.
+Hypothesis: for all sufficiently large `T`, `∫₀ᴬ |δx(T,a)|da ≤ Cx exp(σT)`.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Lemma 4.6. -/
 theorem discounted_pairing_tendsto_zero {A r ρ σ Cℓ Cx : ℝ} (hCℓ : 0 ≤ Cℓ)
     (hgap : ρ + σ < r) (ℓ δx : ℝ × ℝ → ℝ)

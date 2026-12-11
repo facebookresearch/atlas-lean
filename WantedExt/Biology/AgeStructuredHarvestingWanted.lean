@@ -138,6 +138,10 @@ state feasible set is nonempty and the mild state map into local `L¹` is affine
 continuous from the weak-star box. Then some feasible rate and inflow maximize the infinite-
 horizon discounted harvest revenue minus inflow cost among all feasible controls.
 
+Hypothesis: `D` satisfies the rate-data bounds, positivity and integrability above.
+Hypothesis: each box state is locally `L¹`, and the map preserves convex combinations.
+Hypothesis: weak-star sequential convergence in the box gives `L¹` convergence on finite slabs.
+Hypothesis: at least one box control has nonnegative stock almost everywhere.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.3, Problem 4.1. -/
 theorem_wanted exists_rate_optimum (D : RateProblem) (hstate : D.HasContinuousAffineState)
     (hne : D.admissible.Nonempty) : ∃ v ∈ D.admissible, IsMaxOn (payoffOf D) D.admissible v
@@ -183,7 +187,8 @@ def IsStateMultiplier (D : RateProblem) (u : RateControl) (η : ℝ × ℝ → �
   (∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ η z ∧ η z * stateOf D u z = 0) ∧
   ∀ v ∈ D.box,
     let term := fun z : ℝ × ℝ => Real.exp (-D.r * z.1) * η z * D.variation u v z
-    IntegrableOn term (cylinder D.A) ∧ (payoffOf D) v - (payoffOf D) u + (∫ z in cylinder D.A, term z) ≤ 0
+    IntegrableOn term (cylinder D.A) ∧
+      payoffOf D v - payoffOf D u + (∫ z in cylinder D.A, term z) ≤ 0
 
 /-- At a finite time `T`, the discounted terminal pairing of price `L` and variation `dx` is
 `∫₀ᴬ exp(-rT)L(T,a)dx(T,a)da`. This real integral is totalized; the Green formula assumes
@@ -250,6 +255,12 @@ trace and vanishing discounted terminal pairing for every feasible variation. Al
 maximal where `k(t)<λ(t,0)`. No first-order restriction is imposed on a tie, and no independent
 uniqueness of the state multiplier is asserted.
 
+Hypothesis: `D` satisfies the rate-data bounds (R1), including positive age, caps and discount.
+Hypothesis: `u` belongs to the box and its stock is nonnegative almost everywhere.
+Hypothesis: `u` maximizes discounted net revenue among all such pairs.
+Hypothesis: box states and their linearized variations are locally `L¹` and satisfy (R2)–(R4).
+Hypothesis: nonpositive feasible variations of the payoff admit a qualified density satisfying
+(R7) and the weak regularity, Green identities and limits specified in (R5)–(R6).
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.8, (26)–(30). -/
 theorem_wanted rate_optimality_system (D : RateProblem) (u : RateControl)
     (hu : u ∈ D.admissible) (hopt : IsMaxOn (payoffOf D) D.admissible u) (hv : D.HasRateVariations)
@@ -257,7 +268,8 @@ theorem_wanted rate_optimality_system (D : RateProblem) (u : RateControl)
         (fun z => w.1 z - u.1 z) (fun t => w.2 t - u.2 t) ≤ 0) →
       ∃ η, D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η) :
     ∃ η : ℝ × ℝ → ℝ, let L := ratePrice D.A D.r D.μ η
-      (∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ η z ∧ 0 ≤ stateOf D u z ∧ η z * stateOf D u z = 0) ∧
+      (∀ᵐ z ∂volume.restrict (cylinder D.A),
+        0 ≤ η z ∧ 0 ≤ stateOf D u z ∧ η z * stateOf D u z = 0) ∧
       D.IsTerminalCostate η L ∧
       (∀ K, D.IsTerminalCostate η K → K =ᵐ[volume.restrict (cylinder D.A)] L) ∧
       (∀ v ∈ D.admissible, Tendsto (D.terminalPairing L (D.variation u v)) atTop (𝓝 0)) ∧
