@@ -38,13 +38,17 @@ The planted root is suppressed; its date can be chosen above all cluster dates.
 Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
 Section 2 and Definition 3, https://doi.org/10.1007/s00285-021-01631-0. -/
 structure DatedTree (V : Type) [Fintype V] [DecidableEq V] where
-  /-- Clusters below tree vertices other than the planted root. -/
+  /-- The finite cluster family representing the tree above its leaves and below the plant.
+  Sources: Schaller et al. (2021), Section 2, https://doi.org/10.1007/s00285-021-01631-0. -/
   clusters : Finset (Finset V)
-  /-- These clusters form a hierarchy on the full leaf set. -/
+  /-- The clusters are nonempty, nested or disjoint, and include the full set and all singletons.
+  Sources: Schaller et al. (2021), Section 2, https://doi.org/10.1007/s00285-021-01631-0. -/
   hierarchy : IsHierarchy Finset.univ clusters
-  /-- Vertex dates, read only on clusters of the hierarchy. -/
+  /-- The real date of each vertex, read only on clusters of this hierarchy.
+  Sources: Schaller et al. (2021), Definition 3, https://doi.org/10.1007/s00285-021-01631-0. -/
   date : Finset V → ℝ
-  /-- Strict ancestors are older than strict descendants. -/
+  /-- For two clusters of this hierarchy, strict inclusion implies strictly increasing dates.
+  Sources: Schaller et al. (2021), Definition 3, https://doi.org/10.1007/s00285-021-01631-0. -/
   increasing : ∀ C ∈ clusters, ∀ D ∈ clusters, C ⊂ D → date C < date D
 
 /-- For leaves `x,y` of a finite dated tree, their divergence time is the date of their
@@ -54,6 +58,17 @@ Sources: Schaller et al., *Indirect identification of horizontal gene transfer* 
 Definition 8, https://doi.org/10.1007/s00285-021-01631-0. -/
 noncomputable def DatedTree.divergence {V : Type} [Fintype V] [DecidableEq V]
     (T : DatedTree V) (x y : V) : ℝ := T.date (lcaCluster T.clusters x y)
+
+/-- Given two dated trees on finite gene and species sets, they explain a simple graph with
+coloring `σ` when corresponding leaves have equal dates and each edge is precisely a pair
+whose gene LCA is younger than its species LCA. The coloring need not be surjective.
+
+Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
+Definitions 7–8, https://doi.org/10.1007/s00285-021-01631-0. -/
+def Explains {V M : Type} [Fintype V] [DecidableEq V] [Fintype M] [DecidableEq M]
+    (T : DatedTree V) (S : DatedTree M) (G : SimpleGraph V) (σ : V → M) : Prop :=
+  (∀ x, T.date {x} = S.date {σ x}) ∧
+    ∀ x y, G.Adj x y ↔ T.divergence x y < S.divergence (σ x) (σ y)
 
 /-- A finite simple graph with coloring `σ` is a later-divergence-time graph if some dated
 gene and species trees agree on each gene's leaf date and its species' leaf date, and two
@@ -65,8 +80,7 @@ Sources: Schaller et al., *Indirect identification of horizontal gene transfer* 
 Definitions 7–9 and Theorem 1, https://doi.org/10.1007/s00285-021-01631-0. -/
 def IsLDT {V M : Type} [Fintype V] [DecidableEq V] [Fintype M] [DecidableEq M]
     (G : SimpleGraph V) (σ : V → M) : Prop :=
-  ∃ (T : DatedTree V) (S : DatedTree M), (∀ x, T.date {x} = S.date {σ x}) ∧
-    ∀ x y, G.Adj x y ↔ T.divergence x y < S.divergence (σ x) (σ y)
+  ∃ (T : DatedTree V) (S : DatedTree M), Explains T S G σ
 
 /-- The color triples of a simple graph with coloring `σ` are `σ(x)σ(y)|σ(z)` for
 pairwise distinct colors such that `xz` and `yz` are edges and `xy` is not an edge.
@@ -189,12 +203,12 @@ section Necessity
 
 variable {V M : Type} [Fintype V] [DecidableEq V] [Fintype M] [DecidableEq M]
 
-private theorem necessary {G : SimpleGraph V} {σ : V → M} (h : IsLDT G σ) :
-    (∀ x y, G.Adj x y → σ x ≠ σ y) ∧ Shortcuts G ∧
-    ∃ H, IsHierarchy Finset.univ H ∧ ∀ t ∈ colorTriples G σ, DisplaysTriplet H t := by
-  obtain ⟨T, S, leaves, edge⟩ := h
+private theorem necessary {G : SimpleGraph V} {σ : V → M} {T : DatedTree V} {S : DatedTree M}
+    (h : Explains T S G σ) : (∀ x y, G.Adj x y → σ x ≠ σ y) ∧ Shortcuts G ∧
+      ∀ t ∈ colorTriples G σ, DisplaysTriplet S.clusters t := by
+  obtain ⟨leaves, edge⟩ := h
   have notEdge {x y} (hxy : ¬ G.Adj x y) := le_of_not_gt (mt (edge x y).2 hxy)
-  refine ⟨?_, ?_, S.clusters, S.hierarchy, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro x y hxy e
     have lt := (edge x y).1 hxy
     have self : S.divergence (σ x) (σ x) = S.date {σ x} :=
@@ -232,6 +246,25 @@ private theorem necessary {G : SimpleGraph V} {σ : V → M} (h : IsLDT G σ) :
     have gy := ((edge y z).1 hyz).trans_le (divergence_le S hc hy hz)
     rw [divergence_symm T y z] at gy
     exact (notEdge hxy).not_gt ((divergence_triangle T x z y).trans_lt (max_lt gx gy))
+
+/-- In every explaining pair of dated trees for a finite graph with coloring `σ`, the species
+hierarchy displays every color triple, and the gene hierarchy displays `xy|z` whenever `xy`
+is an edge but neither `xz` nor `yz` is. These edge conditions already imply distinct genes.
+
+Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
+Lemmas 6–7, https://doi.org/10.1007/s00285-021-01631-0. -/
+theorem Explains.displays {G : SimpleGraph V} {σ : V → M} {T : DatedTree V} {S : DatedTree M}
+    (h : Explains T S G σ) : (∀ t ∈ colorTriples G σ, DisplaysTriplet S.clusters t) ∧
+      ∀ x y z, G.Adj x y → ¬ G.Adj x z → ¬ G.Adj y z → DisplaysTriplet T.clusters ⟨x, y, z⟩ := by
+  refine ⟨(necessary h).2.2, ?_⟩
+  intro x y z hxy hxz hyz
+  obtain ⟨hc, hx, hy, _⟩ := lca_spec T.hierarchy x y
+  refine ⟨_, hc, hx, hy, fun hz => ?_⟩
+  have sx := (le_of_not_gt (mt (h.2 x z).2 hxz)).trans (divergence_le T hc hx hz)
+  have sy := (le_of_not_gt (mt (h.2 y z).2 hyz)).trans (divergence_le T hc hy hz)
+  rw [divergence_symm S (σ y) (σ z)] at sy
+  exact ((h.2 x y).1 hxy).not_ge
+    ((divergence_triangle S (σ x) (σ z) (σ y)).trans (max_le sx sy))
 
 end Necessity
 
@@ -272,7 +305,8 @@ private theorem sufficient {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V]
     [Fintype M] [DecidableEq M] (G : SimpleGraph V) (σ : V → M)
     (proper : ∀ x y, G.Adj x y → σ x ≠ σ y) (short : Shortcuts G)
     {H : Finset (Finset M)} (hH : IsHierarchy Finset.univ H)
-    (display : ∀ t ∈ colorTriples G σ, DisplaysTriplet H t) : IsLDT G σ := by
+    (display : ∀ t ∈ colorTriples G σ, DisplaysTriplet H t) :
+    ∃ (T : DatedTree V) (S : DatedTree M), S.clusters = H ∧ Explains T S G σ := by
   classical
   let S : DatedTree M := ⟨H, hH, fun C => 2 * ((C.card : ℝ) - 1), by
     intro C _ D _ h
@@ -386,7 +420,7 @@ private theorem sufficient {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V]
     obtain ⟨ha, hxa, hya, hma⟩ := lca_spec tree x y
     have e := Finset.Subset.antisymm (hma _ hc hx hy) (hm _ ha hxa hya)
     exact (congrArg date e).trans heq.symm
-  refine ⟨T, S, fun x => by simp [T, S, leaf], fun x y => ?_⟩
+  refine ⟨T, S, rfl, fun x => by simp [T, S, leaf], fun x y => ?_⟩
   rw [rep, rtime, recognize]
   change _ ↔ ((2 * lev x y - 1 : ℕ) : ℝ) < 2 * (r x y : ℝ)
   exact_mod_cast (by omega : 0 < r x y ∧ lev x y ≤ r x y ↔ 2 * lev x y - 1 < 2 * r x y)
@@ -406,10 +440,44 @@ theorem isLDT_iff {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V] [Fintype
       ¬ (SimpleGraph.pathGraph 4).IsIndContained G ∧
       ∃ H, IsHierarchy Finset.univ H ∧ ∀ t ∈ colorTriples G σ, DisplaysTriplet H t := by
   constructor
-  · intro h
+  · rintro ⟨T, S, h⟩
     obtain ⟨hp, hs, hd⟩ := necessary h
-    exact ⟨hp, (shortcuts_iff G).1 hs, hd⟩
+    exact ⟨hp, (shortcuts_iff G).1 hs, S.clusters, S.hierarchy, hd⟩
   · rintro ⟨hp, hs, H, hH, hd⟩
-    exact sufficient G σ hp ((shortcuts_iff G).2 hs) hH hd
+    obtain ⟨T, S, _, h⟩ := sufficient G σ hp ((shortcuts_iff G).2 hs) hH hd
+    exact ⟨T, S, h⟩
+
+/-- For a finite nonempty LDT graph with coloring `σ` into a finite species set, **every**
+hierarchy on that species set displaying its color triples is the species hierarchy of an
+explaining pair of dated trees. The topology is fixed, not its dates.
+
+Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
+Corollary 4 (μ-free form, Definition 8), https://doi.org/10.1007/s00285-021-01631-0. -/
+theorem IsLDT.exists_explainingTrees {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V]
+    [Fintype M] [DecidableEq M] {G : SimpleGraph V} {σ : V → M} (h : IsLDT G σ)
+    {H : Finset (Finset M)} (hH : IsHierarchy Finset.univ H)
+    (hd : ∀ t ∈ colorTriples G σ, DisplaysTriplet H t) :
+    ∃ (T : DatedTree V) (S : DatedTree M), S.clusters = H ∧ Explains T S G σ := by
+  obtain ⟨T, S, h⟩ := h
+  obtain ⟨hp, hs, _⟩ := necessary h
+  exact sufficient G σ hp hs hH hd
+
+/-- Restricting a finite LDT graph with coloring `σ` to a nonempty subset of genes induces
+another LDT graph, with the coloring restricted on its domain and the finite species set
+unchanged. Neither coloring needs to be surjective.
+
+Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
+Corollary 3, https://doi.org/10.1007/s00285-021-01631-0. -/
+theorem IsLDT.induce {V M : Type} [Fintype V] [DecidableEq V] [Fintype M] [DecidableEq M]
+    {G : SimpleGraph V} {σ : V → M} (h : IsLDT G σ) (W : Set V) [Fintype W] [Nonempty W] :
+    IsLDT (G.induce W) (fun x => σ x.val) := by
+  obtain ⟨T, S, h⟩ := h
+  obtain ⟨hp, hs, hd⟩ := necessary h
+  apply (isLDT_iff _ _).2
+  refine ⟨fun x y hxy => hp x y hxy, (shortcuts_iff _).1 ?_, S.clusters, S.hierarchy, ?_⟩
+  · intro a b c d hab hbc hcd
+    exact hs a b c d hab hbc hcd
+  · rintro t ⟨x, y, z, ht, hxy, hxz, hyz, ha, hb, hn⟩
+    exact hd t ⟨x.val, y.val, z.val, ht, hxy, hxz, hyz, ha, hb, hn⟩
 
 end Phylogenetics.LaterDivergence
