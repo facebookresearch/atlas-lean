@@ -1326,7 +1326,8 @@ private theorem circuitProbe_spec {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
   have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
   have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
   unfold circuitProbe probeRows
-  congr 1
+  dsimp only
+  apply congrArg (fun f => M.rows.filter f)
   funext r
   let v := lo + r.src.val * η
   let cs (j : Fin k) := (counterTick 0 0 0)^[3] (counterTick 0 0 1
