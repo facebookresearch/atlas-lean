@@ -56,9 +56,10 @@ private lemma root_degree_le {Q : F[X][Y]} (hne : Q ≠ 0) (hQ : WeightedDegLE 1
     exact (mul_eq_zero.mp hr).resolve_left (pow_ne_zero _ hP)
   exact (natDegree_le_of_dvd (hc ▸ hh.dvd_coeff_zero) ha).trans (coeff_degree_le hQ ha)
 
-/-- **Extension-field candidates.** For a field $F$, a monic irreducible modulus $g\in F[X]$,
-and $Q\in F[X][Y]$, find the distinct roots of the reduction of $Q$ over $F[X]/(g)$.
-Replace each root by its canonical remainder representative in $F[X]$.
+/-- **Extension-field candidates.** Let $g$ be monic and irreducible over a field $F$, and let $\bar
+Q$ be the reduction of $Q\in F[X][Y]$ modulo $g$. If $\bar Q=0$, the candidate set is empty.
+Otherwise it consists of the canonical polynomial representatives of the distinct roots of $\bar Q$
+in $F[X]/(g)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -86,7 +87,8 @@ with $\deg g>D$, the output consists exactly of the $P\in F[X]$ for which $Y-P(X
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Theorem D.7.9, pp. 541–542 (correctness). -/
+version of August 26, 2025, Appendix D, §D.7, Theorem D.7.9, pp. 541–542 (correctness over a finite
+field; the statement here allows any field with such a modulus). -/
 theorem mem_rootsFromModulus (g : F[X]) (hm : g.Monic) [Fact (Irreducible g)]
     (hg : D < g.natDegree) {Q : F[X][Y]} (hne : Q ≠ 0) (hQ : WeightedDegLE 1 D Q) (P : F[X]) :
     P ∈ rootsFromModulus g hm Q ↔ Y - C P ∣ Q := by
@@ -109,8 +111,8 @@ irreducible polynomial of degree $D+1$ exists in $F[X]$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Theorem D.7.9, pp. 541–542 (choice of modulus).
--/
+version of August 26, 2025, Appendix D, §D.7, Theorem D.7.9, pp. 541–542 (the source chooses a
+modulus of degree greater than $D$; here its degree is $D+1$). -/
 theorem exists_modulus (F : Type*) [Field F] [Finite F] (D : ℕ) :
     ∃ g : F[X], g.Monic ∧ Irreducible g ∧ g.natDegree = D + 1 := by
   let p := ringChar F
