@@ -116,8 +116,9 @@ usual LD measure) is normal, `signalLaw r s` $= \mathcal{N}(m, \sigma^2)$, with
 $$m = r^2 s, \qquad \sigma = \frac{\sqrt{1 - r^k}\,\sqrt{s}}{2},$$
 
 where $k = 6.4$ is the source's empirical constant, fitted to permutation simulations, and $r^k$ is
-the real power. The linear scaling of the mean with $r^2$ is part of the model; it is not proved
-here.
+the real power. The source fits $\sigma$ only for SNPs with $r^2 > 0.5$ to the causal SNP; the model
+uses the same formula for every $r \in [0, 1]$, as the page states it. The linear scaling of the
+mean with $r^2$ is part of the model; it is not proved here.
 
 *Posterior.* `likelihood B` $\in [0, 1]$ is $P(A\ \text{lead} \mid B\ \text{causal})$, the
 probability that $A$ is the top SNP of the locus when $B$ is causal; in the permutation-based
