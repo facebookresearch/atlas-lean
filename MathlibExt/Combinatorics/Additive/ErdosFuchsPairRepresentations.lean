@@ -37,7 +37,8 @@ interpretation (I). This formalization proves the bounded-error consequence, not
 stronger error estimate.
 
 Source: T. F. Bloom, Erdős Problems, Problem #763, https://www.erdosproblems.com/763 (status
-DISPROVED). UnsolvedMath record UM-30007021 (`EP-763`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007021 (`EP-763`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `1_A ∗ 1_A (n)` is the convolution, the number of ordered pairs `(a, b) ∈ A × A` with `a + b = n`,
 `MathlibExt`'s `AdditiveCombinatorics.orderedRepresentationCount`; `A` may contain `0`. `c N + O(1)`

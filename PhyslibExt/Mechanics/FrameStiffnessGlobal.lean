@@ -111,10 +111,8 @@ theorem frameRotation_transpose_mul {c s : ℝ}
 transform is orthogonal in the transpose-right order. -/
 theorem frameRotation_mul_transpose {c s : ℝ}
     (hcs : c ^ 2 + s ^ 2 = 1) :
-    frameRotation c s * (frameRotation c s)ᵀ = 1 := by
-  unfold frameRotation
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_six] <;> linarith [hcs]
+    frameRotation c s * (frameRotation c s)ᵀ = 1 :=
+  mul_eq_one_comm.mp (frameRotation_transpose_mul hcs)
 
 /-- Coordinate round trips for the frame transform, which is
 orthogonal for direction cosines on the unit circle

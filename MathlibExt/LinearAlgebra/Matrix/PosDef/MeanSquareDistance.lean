@@ -217,7 +217,7 @@ For `x, y ∈ ℝ^g` and `m, n ∈ ℤ^g` the parallelogram identity gives
 ≥ ψ_Y(y)² + ψ_Y(2x - y)²`, so `2 ψ_Y(x)² + 2 ψ_Y(x - y)² ≥ ψ_Y(y)² + ψ_Y(2x - y)²`. Integrate
 over `F`: by the `ℤ^g`-periodicity of `ψ_Y`, the integrals of `ψ_Y(x - y)²` and of
 `ψ_Y(2x - y)²` equal that of `ψ_Y(x)²`. Hence `3 ∫_F ψ_Y² ≥ ψ_Y(y)²` for every `y`, and so
-`3 ∫_F ψ_Y² ≥ μ(Y)²`. The page states the case `g ≥ 1`; the inequality holds for every `g`.
+`3 ∫_F ψ_Y² ≥ μ(Y)²`. The declaration, like the page, covers every `g`, including `g = 0`.
 
 Source: P. Autissier, *Un lemme matriciel effectif*, arXiv:1104.5644, version 1, Lemme 2.2 and
 its proof, p. 3. -/

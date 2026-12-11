@@ -332,6 +332,24 @@ private theorem negOnePow_neg_coe (m : ℕ) :
     ((-(m : ℤ)).negOnePow : ℤ) = ((m : ℤ).negOnePow : ℤ) := by
   rw [Int.negOnePow_neg]
 
+/-- For an index map `j : ℕ → ℤ` with `((j m).negOnePow : ℤ) = ((m : ℤ).negOnePow : ℤ)` for every
+`m : ℕ`, the sum over `S` of `(-1)^(m+1) * (if g(j m) ≤ n then p(n - g(j m)) else 0)` equals
+minus the sum over `S` of `if g(j m) ≤ n then (j m).negOnePow * p(n - g(j m)) else 0`, where `g`
+is `pentagonal` and `p` is `partitionFunction`. -/
+private theorem signed_ite_sum (n : ℕ) (S : Finset ℕ) (j : ℕ → ℤ)
+    (hj : ∀ m, ((j m).negOnePow : ℤ) = ((m : ℤ).negOnePow : ℤ)) :
+    ∑ m ∈ S, (-1 : ℤ) ^ (m + 1) *
+        (if pentagonal (j m) ≤ n then (partitionFunction (n - pentagonal (j m)) : ℤ) else 0)
+      = -∑ m ∈ S, (if pentagonal (j m) ≤ n
+          then ((j m).negOnePow : ℤ) * ((partitionFunction (n - pentagonal (j m)) : ℕ) : ℤ)
+          else 0) := by
+  rw [← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro m _
+  by_cases h : pentagonal (j m) ≤ n
+  · rw [ite_eq_left h, ite_eq_left h, pow_neg_one_succ, hj]
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero, neg_zero]
+
 /-- **Euler's pentagonal recurrence for the partition function.** Let $p(n)$ be the number of
 partitions of $n$, and for an integer $k$ let $g(k) = k(3k - 1)/2$ be the generalized pentagonal
 number of $k$. For every natural number $n \ge 1$,
@@ -368,37 +386,10 @@ theorem pentagonal_number_theorem (n : ℕ) (hn : 1 ≤ n) :
       = ((partitionFunction n : ℕ) : ℤ) := by
     rw [pentagonal_zero, Nat.sub_zero, Int.negOnePow_zero]
     simp
-  have hAeq : (∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (((-1 : ℤ) ^ (m + 1)) *
-          (if pentagonal (m : ℤ) ≤ n
-            then (partitionFunction (n - pentagonal (m : ℤ)) : ℤ)
-            else 0)))
-      = -(∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (if pentagonal (m : ℤ) ≤ n
-          then (((m : ℤ).negOnePow : ℤ)) * ((partitionFunction (n - pentagonal (m : ℤ)) : ℕ) : ℤ)
-          else 0)) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro m _
-    by_cases h : pentagonal (m : ℤ) ≤ n
-    · rw [ite_eq_left h, ite_eq_left h, pow_neg_one_succ]
-    · rw [ite_eq_right h, ite_eq_right h, mul_zero, neg_zero]
-  have hBeq : (∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (((-1 : ℤ) ^ (m + 1)) *
-          (if pentagonal (-(m : ℤ)) ≤ n
-            then (partitionFunction (n - pentagonal (-(m : ℤ))) : ℤ)
-            else 0)))
-      = -(∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
-        (if pentagonal (-(m : ℤ)) ≤ n
-          then (((-(m : ℤ)).negOnePow : ℤ)) *
-              ((partitionFunction (n - pentagonal (-(m : ℤ))) : ℕ) : ℤ)
-          else 0)) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro m _
-    by_cases h : pentagonal (-(m : ℤ)) ≤ n
-    · rw [ite_eq_left h, ite_eq_left h, pow_neg_one_succ, negOnePow_neg_coe]
-    · rw [ite_eq_right h, ite_eq_right h, mul_zero, neg_zero]
+  have hAeq := signed_ite_sum n (Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)))
+    (fun m => (m : ℤ)) (fun _ => rfl)
+  have hBeq := signed_ite_sum n (Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)))
+    (fun m => -(m : ℤ)) negOnePow_neg_coe
   have hRHS : ∑ m ∈ Finset.filter (fun m : ℕ => 1 ≤ m) (Finset.range (n + 1)),
         (((-1 : ℤ) ^ (m + 1) *
           (if pentagonal (m : ℤ) ≤ n

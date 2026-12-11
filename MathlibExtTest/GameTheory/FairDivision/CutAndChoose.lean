@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.FairDivision.CutAndChoose
+public import MathlibExt.GameTheory.FairDivision.CutAndChoose
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.NormNum
 
@@ -20,6 +20,9 @@ Two concrete valuations: `unif`, the length of `[0, 1]`, and `rightHalf`, twice 
 at exactly `1/2` and takes it; a `rightHalf` chooser values it at `0` and takes `(1/2, 1]`, so
 both branches of the choice are exercised. Two empty pieces are envy-free but not proportional,
 so the total-value hypothesis of `isProportional_iff_isEnvyFree_of_fin_two` cannot be dropped.
+
+`unif`, `rightHalf` and `rightHalf_eval_zero_half` are the only public declarations: they are
+shared test fixtures for other cake-cutting tests.
 -/
 
 open MeasureTheory Set
@@ -28,7 +31,7 @@ open MathlibExt.GameTheory.FairDivision.RobertsonWebb
 namespace MathlibExtTest.GameTheory.FairDivision.CutAndChoose
 
 /-- The uniform valuation: the length of the part of a set inside `[0, 1]`. -/
-noncomputable def unif : RWValuation where
+@[expose] public noncomputable def unif : RWValuation where
   measure := volume.restrict (Icc (0 : ℝ) 1)
   probability := ⟨by simp⟩
   supported := by
@@ -36,7 +39,7 @@ noncomputable def unif : RWValuation where
   nullSingleton := inferInstance
 
 /-- Twice the length of the part of a set inside `[1/2, 1]`. -/
-noncomputable def rightHalf : RWValuation where
+@[expose] public noncomputable def rightHalf : RWValuation where
   measure := (volume.restrict (Icc (1 / 2 : ℝ) 1)).withDensity fun _ => 2
   probability := ⟨by
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, setLIntegral_const,
@@ -67,7 +70,8 @@ theorem unif_halfCut : unif.halfCut = 1 / 2 := by
     rw [unif_eval_zero hz] at hz'
     exact hz'.ge
 
-theorem rightHalf_eval_zero_half : rightHalf.eval 0 (1 / 2) = 0 := by
+/-- `rightHalf` gives no value to `(0, 1/2]`. -/
+public theorem rightHalf_eval_zero_half : rightHalf.eval 0 (1 / 2) = 0 := by
   change ((volume.restrict (Icc (1 / 2 : ℝ) 1)).withDensity fun _ => 2).real (Ioc 0 (1 / 2)) = 0
   rw [measureReal_def, withDensity_apply _ measurableSet_Ioc,
     Measure.restrict_restrict measurableSet_Ioc, setLIntegral_const]

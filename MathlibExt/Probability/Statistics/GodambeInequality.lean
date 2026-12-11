@@ -68,13 +68,10 @@ theorem integrable_inner_smul {f g : 𝓧 → E} (hf_meas : AEStronglyMeasurable
     (hf_sq : Integrable (fun x => ‖f x‖ ^ 2) μ) (hg_meas : AEStronglyMeasurable g μ)
     (hg_sq : Integrable (fun x => ‖g x‖ ^ 2) μ) (w : E) :
     Integrable (fun x => ⟪g x, w⟫ • f x) μ :=
-  ((integrable_inner_sq hg_meas hg_sq w).add hf_sq).mono'
-    ((hg_meas.inner aestronglyMeasurable_const).smul hf_meas)
-    (ae_of_all _ fun x => by
-      rw [norm_smul, Real.norm_eq_abs]
-      change |⟪g x, w⟫| * ‖f x‖ ≤ ⟪g x, w⟫ ^ 2 + ‖f x‖ ^ 2
-      nlinarith [sq_nonneg (|⟪g x, w⟫| - ‖f x‖), sq_abs ⟪g x, w⟫, abs_nonneg ⟪g x, w⟫,
-        norm_nonneg (f x)])
+  memLp_one_iff_integrable.1 <|
+    ((memLp_two_iff_integrable_sq (hg_meas.inner aestronglyMeasurable_const)).2
+      (integrable_inner_sq hg_meas hg_sq w)).smul
+    ((memLp_two_iff_integrable_sq_norm hf_meas).2 hf_sq)
 
 variable [CompleteSpace E]
 
@@ -104,10 +101,8 @@ theorem inner_inverse_le_integral_inner_sq {s g : 𝓧 → E} (hs_meas : AEStron
   have hgw2 := integrable_inner_sq hg_meas hg_sq w
   have hsz2 := integrable_inner_sq hs_meas hs_sq z
   have hprod : Integrable (fun x => ⟪g x, w⟫ * ⟪s x, z⟫) μ :=
-    (hgw2.add hsz2).mono' (hgw.mul hsz) (ae_of_all _ fun x => by
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-      change |⟪g x, w⟫| * |⟪s x, z⟫| ≤ ⟪g x, w⟫ ^ 2 + ⟪s x, z⟫ ^ 2
-      nlinarith [sq_nonneg (|⟪g x, w⟫| - |⟪s x, z⟫|), sq_abs ⟪g x, w⟫, sq_abs ⟪s x, z⟫])
+    ((memLp_two_iff_integrable_sq hgw).2 hgw2).integrable_mul
+      ((memLp_two_iff_integrable_sq hsz).2 hsz2)
   have hC : ⟪z, v⟫ = ∫ x, ⟪g x, w⟫ * ⟪s x, z⟫ ∂μ := by
     rw [← integral_inner (integrable_inner_smul hs_meas hs_sq hg_meas hg_sq w) z]
     refine integral_congr_ae (ae_of_all _ fun x => ?_)

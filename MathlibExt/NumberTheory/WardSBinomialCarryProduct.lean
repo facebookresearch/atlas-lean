@@ -114,6 +114,13 @@ private theorem ffact_eq_extend (s f : Nat → Int)
   have h0 : t / b = 0 := Nat.div_eq_of_lt hbt
   rw [h0, pow_zero]
 
+/-- For `f k = ∏ d ∣ k, s d` at every `k > 0` and `t ≤ N`, the product `∏_{i=1}^{t} f i`,
+cast to `ℚ`, equals `∏_{b=1}^{N} (s b : ℚ) ^ (t / b)`. -/
+private theorem ffact_cast_extend (s f : Nat → Int)
+    (hf : ∀ k, 0 < k → f k = ∏ d ∈ Nat.divisors k, s d) (t N : Nat) (h : t ≤ N) :
+    ((∏ i ∈ Finset.Icc 1 t, f i : Int) : ℚ) = ∏ b ∈ Finset.Icc 1 N, (s b : ℚ) ^ (t / b) := by
+  rw [ffact_eq_extend s f hf t N h]; push_cast; rfl
+
 @[expose] public section
 namespace MetaMathlibExt
 
@@ -134,23 +141,9 @@ theorem ward_sbinomial_carry_product_general
     ((∏ i ∈ Finset.Icc 1 (n + m), f i : ℤ) : ℚ) /
         (((∏ i ∈ Finset.Icc 1 n, f i : ℤ) : ℚ) * ((∏ i ∈ Finset.Icc 1 m, f i : ℤ) : ℚ)) =
       ((wardGeneralizedBinomialCoefficient s n m : ℤ) : ℚ) := by
-  have hN1 : n ≤ n + m := Nat.le_add_right n m
-  have hN2 : m ≤ n + m := Nat.le_add_left m n
-  have eN : (∏ i ∈ Finset.Icc 1 (n + m), f i) = ∏ b ∈ Finset.Icc 1 (n + m), s b ^ ((n + m) / b) :=
-    ffact_eq s f hf (n + m)
-  have e1 : (∏ i ∈ Finset.Icc 1 n, f i) = ∏ b ∈ Finset.Icc 1 (n + m), s b ^ (n / b) :=
-    ffact_eq_extend s f hf n (n + m) hN1
-  have e2 : (∏ i ∈ Finset.Icc 1 m, f i) = ∏ b ∈ Finset.Icc 1 (n + m), s b ^ (m / b) :=
-    ffact_eq_extend s f hf m (n + m) hN2
-  have cN : ((∏ i ∈ Finset.Icc 1 (n + m), f i : Int) : ℚ) =
-      ∏ b ∈ Finset.Icc 1 (n + m), (s b : ℚ) ^ ((n + m) / b) := by
-    rw [eN]; push_cast; rfl
-  have c1 : ((∏ i ∈ Finset.Icc 1 n, f i : Int) : ℚ) =
-      ∏ b ∈ Finset.Icc 1 (n + m), (s b : ℚ) ^ (n / b) := by
-    rw [e1]; push_cast; rfl
-  have c2 : ((∏ i ∈ Finset.Icc 1 m, f i : Int) : ℚ) =
-      ∏ b ∈ Finset.Icc 1 (n + m), (s b : ℚ) ^ (m / b) := by
-    rw [e2]; push_cast; rfl
+  have cN := ffact_cast_extend s f hf (n + m) (n + m) le_rfl
+  have c1 := ffact_cast_extend s f hf n (n + m) (Nat.le_add_right n m)
+  have c2 := ffact_cast_extend s f hf m (n + m) (Nat.le_add_left m n)
   rw [cN, c1, c2, wardGeneralizedBinomialCoefficient_eq_prod_Icc, Int.cast_prod]
   simp only [Int.cast_pow]
   have hstep : (∏ b ∈ Finset.Icc 1 (n + m), (s b : ℚ) ^ ((n + m) / b)) /

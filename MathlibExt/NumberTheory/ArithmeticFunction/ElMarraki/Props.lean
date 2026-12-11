@@ -884,43 +884,6 @@ private lemma log_lt_rpow_two_fifths {t : ℝ} (ht : 0 < t) :
     linarith
   linarith
 
-private lemma log_ge_pade {s : ℝ} (hs : 1 ≤ s) :
-    2 * (s - 1) / (s + 1) ≤ Real.log s := by
-  let g : ℝ → ℝ := fun u => Real.log u - 2 * (u - 1) / (u + 1)
-  have hder : ∀ u : ℝ, 0 < u → HasDerivAt g (1 / u - 4 / (u + 1) ^ 2) u := by
-    intro u hu
-    have hu1 : u + 1 ≠ 0 := by linarith
-    have h1 : HasDerivAt Real.log (1 / u) u := by
-      simpa [one_div] using Real.hasDerivAt_log hu.ne'
-    have h2 : HasDerivAt (fun x : ℝ => 2 * (x - 1) / (x + 1)) (4 / (u + 1) ^ 2) u := by
-      have hnum : HasDerivAt (fun x : ℝ => 2 * (x - 1)) 2 u := by
-        simpa using ((hasDerivAt_id u).sub_const 1).const_mul 2
-      have hden : HasDerivAt (fun x : ℝ => x + 1) 1 u := (hasDerivAt_id u).add_const 1
-      convert hnum.div hden hu1 using 1; ring
-    exact h1.sub h2
-  have hmono : MonotoneOn g (Set.Ici 1) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 1) ?_ ?_ ?_
-    · intro u hu
-      have hu1 : 1 ≤ u := Set.mem_Ici.mp hu
-      have hu0 : 0 < u := by linarith
-      have hden_ne : u + 1 ≠ 0 := by linarith
-      exact ((Real.continuousAt_log hu0.ne').sub
-        ((continuousAt_const.mul (continuousAt_id.sub continuousAt_const)).div
-          (continuousAt_id.add continuousAt_const) hden_ne)).continuousWithinAt
-    · intro u hu
-      have hu1 : 1 < u := by simpa [interior_Ici] using hu
-      exact (hder u (by linarith)).differentiableAt.differentiableWithinAt
-    · intro u hu
-      have hu1 : 1 < u := by simpa [interior_Ici] using hu
-      rw [(hder u (by linarith)).deriv]
-      have hpos : 0 < u * (u + 1) ^ 2 := by positivity
-      have heq : 1 / u - 4 / (u + 1) ^ 2 = (u - 1) ^ 2 / (u * (u + 1) ^ 2) := by
-        field_simp; ring
-      rw [heq]; positivity
-  have h0 := hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs) hs
-  simp only [g, Real.log_one, sub_self, mul_zero, zero_div] at h0
-  linarith
-
 private lemma sub_log_sq_lt_exp_half {s : ℝ} (hs : 1 ≤ s) :
     (s - Real.log s) ^ 2 < Real.exp (s / 2) := by
   have hs0 : 0 < s := by linarith
@@ -940,7 +903,8 @@ private lemma sub_log_sq_lt_exp_half {s : ℝ} (hs : 1 ≤ s) :
     linarith
   by_cases hs3 : s ≤ 3
   · -- Case 1: `s ∈ [1, 3]` via Padé `log s ≥ 2(s-1)/(s+1)` + degree-4 Taylor
-    have hpade := log_ge_pade hs
+    have hpade : 2 * (s - 1) / (s + 1) ≤ Real.log s := by
+      convert Real.le_log_one_add_of_nonneg (sub_nonneg.2 hs) using 1 <;> ring_nf
     have htay := hexp_deg4 s hs0.le
     set t : ℝ := s - 1
     have ht0 : 0 ≤ t := by linarith
@@ -1006,14 +970,14 @@ private lemma sub_log_sq_lt_exp_half {s : ℝ} (hs : 1 ≤ s) :
       have heq : (4.5 : ℝ) = 2 ^ 2 * (9 / 8 : ℝ) := by norm_num
       rw [heq, Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
       have h2 := Real.log_two_gt_d9
-      have h1 := log_ge_pade (by norm_num : (1 : ℝ) ≤ 9 / 8)
+      have h1 := Real.le_log_one_add_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 8)
       norm_num at h1
       push_cast; linarith
     have hlog46 : 1.525 < Real.log 4.6 := by
       have heq : (4.6 : ℝ) = 2 ^ 2 * (23 / 20 : ℝ) := by norm_num
       rw [heq, Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
       have h2 := Real.log_two_gt_d9
-      have h1 := log_ge_pade (by norm_num : (1 : ℝ) ≤ 23 / 20)
+      have h1 := Real.le_log_one_add_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 20)
       norm_num at h1
       push_cast; linarith
     have hexp45_gt : 3.079 < Real.exp (4.5 / 4) := by

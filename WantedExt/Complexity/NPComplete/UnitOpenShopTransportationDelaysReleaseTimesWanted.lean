@@ -22,11 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysReleaseTimesDefs
 
 @[expose] public section
 
@@ -55,8 +51,8 @@ derives new complexity results; the full text was not available to this formaliz
 
 The instance, the jobs, the release dates, the delays and the well-formedness (every list of pairs
 `(r_j, t_j)` with a bound is an instance) are those of the flow shop `F2|p_ij=1; t_i; r_i|∑ C_i`
-(`UnitFlowShopTransportationDelaysReleaseTimesWanted`). A schedule is the open-shop schedule of
-`UnitOpenShopTransportationDelaysWanted` (`O2|p_ij=1; t_i|C_max`):
+(`UnitFlowShopTransportationDelaysReleaseTimesDefs`). A schedule is the open-shop schedule of
+`UnitOpenShopTransportationDelaysDefs` (`O2|p_ij=1; t_i|C_max`):
 `IsUnitOpenShopScheduleWithDelays` with the job delays, i.e. the operations on each machine, and the
 two operations of each job, start at different times, and the two operations of job `j`, in either
 order, are separated by at least `t_j`; here both operations of job `j` also start no earlier than
@@ -74,25 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some open-shop schedule with the job delays starts both operations of every job no earlier
-than its release date and has total completion time `∑_j C_j` at most `K`, where
-`C_j = max (σ 0 j) (σ 1 j) + 1`. -/
-def UnitOpenShopTransportationDelaysReleaseTimesFeasible
-    (i : UnitFlowShopTransportationDelaysReleaseTimesInstance) : Prop :=
-  ∃ σ : Fin 2 → Job i → ℕ, IsUnitOpenShopScheduleWithDelays (delay i) σ ∧
-    (∀ m j, releaseDate i j ≤ σ m j) ∧
-    ∑ j, (max (σ 0 j) (σ 1 j) + 1) ≤ i.2
-
-open Classical in
-/-- OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i` as a decision problem over
-bitstrings. -/
-noncomputable def unitOpenShopTransportationDelaysReleaseTimesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopTransportationDelaysReleaseTimesInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopTransportationDelaysReleaseTimesFeasible i)
-  | none => false
 
 /-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

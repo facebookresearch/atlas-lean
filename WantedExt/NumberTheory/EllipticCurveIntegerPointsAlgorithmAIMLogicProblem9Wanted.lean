@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.EllipticCurveIntegerPointsAlgorithmAIMLogicPro
 Source: AimPL: Definability and decidability problems in number theory, Section 3 (Decidability),
 Problem 3.1 (proposed by Chris Hall and Alexandra Shlapentokh), American Institute of Mathematics
 problem lists, https://aimpl.org/definedecide/3/. UnsolvedMath record UM-20002233
-(`AIM-LOGIC-0009`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-LOGIC-0009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading: question (2) is stated. The curve has integer coefficients `A, B` and is an elliptic curve,
 i.e. `4A³ + 27B² ≠ 0` (the hypothesis is needed: for `A = B = 0` the cuspidal cubic `y² = x³` has

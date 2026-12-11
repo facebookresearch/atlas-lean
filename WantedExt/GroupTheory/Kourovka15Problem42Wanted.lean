@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-15.42`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-15.42`), CC BY 4.0.
 # The Ore condition for the group algebra of Thompson's group F
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 15.42 (V. S. Guba).

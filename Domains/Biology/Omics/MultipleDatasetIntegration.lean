@@ -434,7 +434,7 @@ theorem Model.jointLaw_allocation_data (M : Model K N Θ X) (n : ℕ) (c : Fin n
 $m(c) \in [0, \infty]$ of the allocations $c$ of $n$ genes and a finite set $A$ of allocations,
 the quotient $\sum_{c \in A} m(c) / \sum_c m(c)$ (Bayes' formula), computed in $[0, \infty]$, so
 that it is $0$ when the total mass is $0$ or $\infty$. For the MDI model the masses are the
-parameter-marginal joint densities $m(c) = $ `M.allocationMass n c x` of the measurements $x$.
+parameter-marginal joint densities $m(c)$ = `M.allocationMass n c x` of the measurements $x$.
 
 Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
 clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.4. -/
@@ -453,7 +453,7 @@ def fusionEvent (n : ℕ) (S : Finset (Fin K)) (i : Fin n) : Finset (Fin n → F
 /-- **Posterior fusion probability.** For unnormalized posterior masses $m$ of the allocations
 of $n$ genes, a set $S$ of datasets and a gene $i$, the posterior probability
 $\Pr(c_{ik} \text{ equal for all } k \in S)$ of the fusion event. For the masses
-$m(c) = $ `M.allocationMass n c x` of the MDI model it is the posterior fusion probability of
+$m(c)$ = `M.allocationMass n c x` of the MDI model it is the posterior fusion probability of
 gene $i$ across $S$ given the measurements $x$.
 
 Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated

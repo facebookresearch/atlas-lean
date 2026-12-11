@@ -1,0 +1,27 @@
+# Coverage limits of haplotype assembly from mate-pairs
+
+Information-theoretic coverage needed to reconstruct the haplotype of a diploid individual from noisy mate-pair reads linking pairs of heterozygous SNPs, obtained by viewing haplotype assembly as decoding a repetition code or a convolutional code over a binary symmetric channel.
+
+- [Fixed Obs Law](fixed-obs-law.md)
+- [Fixed Suffices](fixed-suffices.md)
+- [Fixed Read Count](fixed-read-count.md)
+- [Is Optimal Fixed Coverage](is-optimal-fixed-coverage.md)
+- [Optimal coverage for haplotype assembly from adjacent-SNP mate-pairs](optimal-coverage-for-haplotype-assembly-from-adjacent-snp-mate-pairs.md)
+- [Insert Generator](insert-generator.md)
+- [Encode](encode.md)
+- [Hamming Weight](hamming-weight.md)
+- [Free Distance](free-distance.md)
+- [Is Insert Distribution](is-insert-distribution.md)
+- [Uniform Weights](uniform-weights.md)
+- [Averaged Weight](averaged-weight.md)
+- [Averaged Free Distance](averaged-free-distance.md)
+- [Expected Insert](expected-insert.md)
+- [Non Catastrophic](non-catastrophic.md)
+- [Insert Width](insert-width.md)
+- [Mate Parity](mate-parity.md)
+- [Insert Observation](insert-observation.md)
+- [Insert Obs Law](insert-obs-law.md)
+- [Insert Suffices](insert-suffices.md)
+- [Is Optimal Insert Coverage](is-optimal-insert-coverage.md)
+- [Information Factor](information-factor.md)
+- [Optimal coverage for haplotype assembly via convolutional code free distance](optimal-coverage-for-haplotype-assembly-via-convolutional-code-free-distance.md)

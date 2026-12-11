@@ -227,6 +227,15 @@ theorem IsMatching.symm {ι κ : Type*} {I : ι → Set ℝ} {J : κ → Set ℝ
   rw [hausdorffEDist_comm]
   exact h₃ i j hji
 
+/-- For sets `S T : Set ℝ`, if some `x ∈ S` satisfies `r ≤ |x - y|` for every `y ∈ T`, then
+`ENNReal.ofReal r ≤ hausdorffEDist S T`. -/
+private theorem ofReal_le_hausdorffEDist_of_mem {S T : Set ℝ} {x r : ℝ} (hx : x ∈ S)
+    (hr : ∀ y ∈ T, r ≤ |x - y|) : ENNReal.ofReal r ≤ hausdorffEDist S T := by
+  refine le_trans ?_ (infEDist_le_hausdorffEDist_of_mem hx)
+  refine le_infEDist.2 fun y hy => ?_
+  rw [edist_dist, Real.dist_eq]
+  exact ENNReal.ofReal_le_ofReal (hr y hy)
+
 /-- **Hausdorff distance between closed intervals.** For `a ≤ b` and `c ≤ d`, the Hausdorff
 distance between `[a, b]` and `[c, d]` is `max |a - c| |b - d|`, the `ℓ^∞` distance between the
 points `(a, b)` and `(c, d)` of the persistence plane used for bottleneck matchings (Chazal, de
@@ -263,34 +272,18 @@ theorem hausdorffEDist_Icc_Icc {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
       rw [abs_sub_comm c a, abs_sub_comm d b]
   · have h₁ : ENNReal.ofReal |a - c| ≤ hausdorffEDist (Set.Icc a b) (Set.Icc c d) := by
       rcases le_total a c with hac | hca
-      · refine le_trans ?_ (infEDist_le_hausdorffEDist_of_mem ⟨le_rfl, hab⟩)
-        refine le_infEDist.2 fun y hy => ?_
-        rw [edist_dist, Real.dist_eq]
-        apply ENNReal.ofReal_le_ofReal
-        rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith [hy.1])]
-        linarith [hy.1]
-      · rw [hausdorffEDist_comm]
-        refine le_trans ?_ (infEDist_le_hausdorffEDist_of_mem ⟨le_rfl, hcd⟩)
-        refine le_infEDist.2 fun y hy => ?_
-        rw [edist_dist, Real.dist_eq]
-        apply ENNReal.ofReal_le_ofReal
-        rw [abs_of_nonneg (by linarith), abs_of_nonpos (by linarith [hy.1])]
-        linarith [hy.1]
+      · exact ofReal_le_hausdorffEDist_of_mem ⟨le_rfl, hab⟩ fun y hy =>
+          abs_le_abs_of_nonpos (by linarith) (by linarith [hy.1])
+      · rw [hausdorffEDist_comm, abs_sub_comm]
+        exact ofReal_le_hausdorffEDist_of_mem ⟨le_rfl, hcd⟩ fun y hy =>
+          abs_le_abs_of_nonpos (by linarith) (by linarith [hy.1])
     have h₂ : ENNReal.ofReal |b - d| ≤ hausdorffEDist (Set.Icc a b) (Set.Icc c d) := by
       rcases le_total d b with hdb | hbd
-      · refine le_trans ?_ (infEDist_le_hausdorffEDist_of_mem ⟨hab, le_rfl⟩)
-        refine le_infEDist.2 fun y hy => ?_
-        rw [edist_dist, Real.dist_eq]
-        apply ENNReal.ofReal_le_ofReal
-        rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith [hy.2])]
-        linarith [hy.2]
-      · rw [hausdorffEDist_comm]
-        refine le_trans ?_ (infEDist_le_hausdorffEDist_of_mem ⟨hcd, le_rfl⟩)
-        refine le_infEDist.2 fun y hy => ?_
-        rw [edist_dist, Real.dist_eq]
-        apply ENNReal.ofReal_le_ofReal
-        rw [abs_of_nonpos (by linarith), abs_of_nonneg (by linarith [hy.2])]
-        linarith [hy.2]
+      · exact ofReal_le_hausdorffEDist_of_mem ⟨hab, le_rfl⟩ fun y hy =>
+          abs_le_abs_of_nonneg (by linarith) (by linarith [hy.2])
+      · rw [hausdorffEDist_comm, abs_sub_comm]
+        exact ofReal_le_hausdorffEDist_of_mem ⟨hcd, le_rfl⟩ fun y hy =>
+          abs_le_abs_of_nonneg (by linarith) (by linarith [hy.2])
     rcases le_total |a - c| |b - d| with h | h
     · rw [max_eq_right h]
       exact h₂

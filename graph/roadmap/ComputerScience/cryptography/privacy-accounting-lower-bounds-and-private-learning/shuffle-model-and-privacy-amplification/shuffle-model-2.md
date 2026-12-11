@@ -1,0 +1,26 @@
+# Local randomizers and the shuffle model
+
+A shuffle model consists of an output law
+`model.1` and a privacy predicate `model.2`. Each of `n` users independently applies `R` to
+its input, producing a nonempty finite list of messages. The shuffler pools these lists and
+independently draws a uniform permutation of all message positions, releasing the resulting
+list of message values without sender identities. The output law is specified exactly by
+`localModel` followed by `shuffleMessages`. The protocol is `(ε, δ)`-private precisely when
+this law satisfies `DifferentiallyPrivate` for `hammingAdj` on the fixed-size dataset.
+
+`LocallyDifferentiallyPrivate R₀ ε₀` expresses the local randomizer condition
+`Pr[R₀(x) ∈ E] ≤ exp(ε₀) * Pr[R₀(x') ∈ E]` for all inputs and measurable events.
+The one-message protocol is the instance sending the singleton list `[R₀(x)]`.
+`PMF` models discrete randomized outputs and supplies normalization. Each batch is finite
+and nonempty, as in the single- and multiple-message protocols; no finite message alphabet
+or uniform bound on batch length is required. Measurable events are taken in the supplied
+output σ-algebra. The intermediate trust assumption between the local and trusted-curator
+central models is contextual: the shuffler is trusted to hide sender association.
+
+Source version: Cheu et al., §3.2 (preceding Definition 3.4), use an encoder into `Yᵐ` for a
+fixed `m` and a uniform shuffle of all `nm` positions; `m = 1` is their one-message case.
+The variable, nonempty message lists here extend that definition.
+
+## Sources
+
+- A. Cheu, A. Smith, J. Ullman, D. Zeber, M. Zhilyaev, *Distributed Differential Privacy via Shuffling*, EUROCRYPT 2019, arXiv:1808.01394; U. Erlingsson, V. Feldman, I. Mironov, A. Raghunathan, K. Talwar, A. Thakurta, *Amplification by Shuffling: From Local to Central Differential Privacy via Anonymity*, SODA 2019, arXiv:1811.12469.

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Hedge (multiplicative weights): the loss bound
@@ -34,6 +35,10 @@ Main results:
   `L ≤ L_i + η Q + log n / η` for nonnegative (not necessarily bounded) losses, where `Q`
   (`algSq`) sums the rounds' weighted second moments `∑ x_t(i) ℓ_t(i)²` (Hazan, *Introduction to
   Online Convex Optimization*, Theorem 1.5 in arXiv:1909.05207).
+* `algLoss_le_half_sq`: the second-order bound with coefficient `η / 2`,
+  `L ≤ L_i + (η / 2) Q + log n / η`, under the same hypotheses (Lattimore and Szepesvári,
+  *Bandit Algorithms*, Eq. (11.14) and the proof of Theorem 11.2), from
+  `exp (-y) ≤ 1 - y + y ^ 2 / 2` for `y ≥ 0`.
 * `algSq_le_length`, `regret_le`, `regret_le_two_sqrt`: for losses in `[0, 1]` over `T` rounds,
   `Q ≤ T`, so the regret `L - L_i` is at most `η T + log n / η`, and at most `2 √(T log n)` for
   the tuned rate `η = √(log n / T)`.
@@ -316,6 +321,111 @@ theorem algLoss_le_sq {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ)) (hb 
     nlinarith
   exact le_of_mul_le_mul_left key hη
 
+/-- **The second-order Hedge bound with coefficient $\eta/2$.** Let $\eta > 0$, and let
+$\ell_1, \dots, \ell_T$ be loss vectors in $\mathbb{R}^n$ for $n$ experts with nonnegative losses,
+$\ell_t(j) \ge 0$ for all $t$ and $j$. Run Hedge with learning rate $\eta$ from unit weights, that
+is, with the Hedge weights $w_1(j) = 1$ and $w_{t+1}(j) = w_t(j) e^{-\eta \ell_t(j)}$, and let
+$x_t(j) = w_t(j) / \sum_k w_t(k)$ be the distribution played in round $t$. Then for every expert
+$i$,
+
+$$\sum_{t=1}^T \sum_j x_t(j) \ell_t(j) \le \sum_{t=1}^T \ell_t(i) +
+\frac{\eta}{2} \sum_{t=1}^T \sum_j x_t(j) \ell_t(j)^2 + \frac{\log n}{\eta}.$$
+
+The left side is the loss of the Hedge algorithm from unit weights, the first sum on the right is
+the total loss of expert $i$, and the double sum on the right is the summed second moments of the
+Hedge losses from unit weights; $\log$ is the real logarithm.
+
+The bound has half the coefficient of the second moments in the second-order Hedge bound, under
+the same hypotheses: the quadratic bound $e^{-y} \le 1 - y + y^2/2$ for $y \ge 0$ replaces
+$e^{-y} \le 1 - y + y^2$. -/
+theorem algLoss_le_half_sq {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ)) (hb : Nonneg ls)
+    (i : Fin n) :
+    algLoss η ls (fun _ => 1) ≤
+      expertLoss i ls + η / 2 * algSq η ls (fun _ => 1) + log n / η := by
+  have hn : 0 < n := Fin.pos i
+  -- Step 1: `exp (-y) ≤ 1 - y + y ^ 2 / 2` for `y ≥ 0`, from the power series of `exp`.
+  have hquad : ∀ y : ℝ, 0 ≤ y → exp (-y) ≤ 1 - y + y ^ 2 / 2 := by
+    intro y hy
+    have hser : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) ≤ exp y := by
+      rw [Real.exp_eq_exp_ℝ]
+      exact sum_le_hasSum (range 3) (fun k _ => by positivity)
+        (NormedSpace.expSeries_div_hasSum_exp y)
+    have h3 : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) = 1 + y + y ^ 2 / 2 := by
+      simp [sum_range_succ, Nat.factorial]
+    rw [h3] at hser
+    have hq : 0 < 1 - y + y ^ 2 / 2 := by nlinarith [sq_nonneg (1 - y)]
+    have hprod : 1 ≤ exp y * (1 - y + y ^ 2 / 2) := by
+      have h4 : (1 + y + y ^ 2 / 2) * (1 - y + y ^ 2 / 2) = 1 + y ^ 4 / 4 := by ring
+      have h5 := mul_le_mul_of_nonneg_right hser hq.le
+      nlinarith [pow_nonneg hy 4]
+    have hinv : exp (-y) * exp y = 1 := by rw [← exp_add, neg_add_cancel, exp_zero]
+    calc exp (-y) = exp (-y) * 1 := (mul_one _).symm
+      _ ≤ exp (-y) * (exp y * (1 - y + y ^ 2 / 2)) :=
+          mul_le_mul_of_nonneg_left hprod (exp_pos _).le
+      _ = 1 - y + y ^ 2 / 2 := by rw [← mul_assoc, hinv, one_mul]
+  -- Step 2: one round, `W' ≤ W exp (-η L + η ^ 2 / 2 Q)`.
+  have hround : ∀ w ℓ : Fin n → ℝ, (∀ j, 0 < w j) → (∀ j, 0 ≤ ℓ j) →
+      total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) := by
+    intro w ℓ hw hℓ
+    have hW : 0 < total w := sum_pos (fun j _ => hw j) ⟨⟨0, hn⟩, mem_univ _⟩
+    have h1 : total (update η w ℓ) ≤
+        total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
+      unfold total update
+      calc ∑ j, w j * exp (-η * ℓ j) ≤ ∑ j, w j * (1 - η * ℓ j + (η * ℓ j) ^ 2 / 2) :=
+            Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (by
+              rw [neg_mul]; exact hquad _ (mul_nonneg hη.le (hℓ j))) (hw j).le
+        _ = ∑ j, w j - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
+            rw [Finset.mul_sum, Finset.mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+            exact sum_congr rfl fun j _ => by ring
+    have h2 : total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 =
+        total w * (1 + (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ)) := by
+      unfold roundLoss roundSq
+      field_simp
+      ring
+    rw [h2] at h1
+    calc total (update η w ℓ)
+        ≤ total w * ((-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) + 1) := by linarith
+      _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) :=
+          mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
+  -- Step 3: all rounds, by induction on the list of rounds.
+  have hall : ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ j, 0 < w j) → Nonneg ls →
+      total (weights η ls w) ≤
+        total w * exp (-η * algLoss η ls w + η ^ 2 / 2 * algSq η ls w) := by
+    intro ls
+    induction ls with
+    | nil => intro w _ _; simp [weights, algLoss, algSq]
+    | cons ℓ ls ih =>
+      intro w hw hb
+      have hb' : Nonneg ls := fun ℓ' h => hb ℓ' (List.mem_cons_of_mem _ h)
+      have h1 := ih (update η w ℓ) (update_pos hw ℓ) hb'
+      have hstep := hround w ℓ hw (hb ℓ List.mem_cons_self)
+      simp only [weights, algLoss, algSq]
+      calc total (weights η ls (update η w ℓ))
+          ≤ total (update η w ℓ) *
+              exp (-η * algLoss η ls (update η w ℓ) + η ^ 2 / 2 * algSq η ls (update η w ℓ)) :=
+            h1
+        _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) *
+              exp (-η * algLoss η ls (update η w ℓ) + η ^ 2 / 2 * algSq η ls (update η w ℓ)) :=
+            mul_le_mul_of_nonneg_right hstep (exp_pos _).le
+        _ = total w * exp (-η * (roundLoss w ℓ + algLoss η ls (update η w ℓ)) +
+              η ^ 2 / 2 * (roundSq w ℓ + algSq η ls (update η w ℓ))) := by
+            rw [mul_assoc, ← exp_add]; ring_nf
+  -- Step 4: the weight of expert `i` is at most the total weight; take logarithms.
+  have hup := hall ls (fun _ => 1) (fun _ => one_pos) hb
+  have htot : total (fun _ : Fin n => (1 : ℝ)) = n := by simp [total]
+  rw [htot] at hup
+  have hlow : weights η ls (fun _ => 1) i ≤ total (weights η ls fun _ => 1) :=
+    single_le_sum (fun j _ => by rw [weights_apply]; positivity) (mem_univ i)
+  rw [weights_apply, one_mul] at hlow
+  have hnpos : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  have := log_le_log (exp_pos _) (hlow.trans hup)
+  rw [log_exp, log_mul hnpos.ne' (exp_pos _).ne', log_exp] at this
+  have key : η * algLoss η ls (fun _ => 1) ≤
+      η * (expertLoss i ls + η / 2 * algSq η ls (fun _ => 1) + log n / η) := by
+    rw [mul_add, mul_add, mul_div_cancel₀ _ hη.ne']
+    nlinarith
+  exact le_of_mul_le_mul_left key hη
+
 /-! ## Splitting a run -/
 
 /-- **A Hedge run splits at any round.** For every learning rate $\eta$, sequences of rounds
@@ -389,8 +499,9 @@ theorem regret_le {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ)) (hb : Bo
 /-- **The `√T` regret bound of Hedge**, derived from Hazan's Theorem 1.5 (arXiv:1909.05207)
 with `ℓ_t(i)² ≤ 1` and the tuned rate; Cesa-Bianchi and Lugosi (*Prediction, Learning, and
 Games*, CUP 2006, Section 2.2) give the sharper `√(T log n / 2)` with `η = √(8 log n / T)`,
-not formalized here. For losses in `[0, 1]` over `T ≥ 1` rounds and `n ≥ 2` experts, Hedge
-with learning rate `η = √(log n / T)` has regret at most `2 √(T log n)` against every expert. -/
+formalized as `regret_le_sqrt_half` in `CSLibExt.MachineLearning.HedgeTuning`. For losses in
+`[0, 1]` over `T ≥ 1` rounds and `n ≥ 2` experts, Hedge with learning rate `η = √(log n / T)`
+has regret at most `2 √(T log n)` against every expert. -/
 theorem regret_le_two_sqrt (ls : List (Fin n → ℝ)) (hb : Bounded ls) (hT : 0 < ls.length)
     (hn : 1 < n) (i : Fin n) :
     algLoss (√(log n / ls.length)) ls (fun _ => 1) - expertLoss i ls ≤

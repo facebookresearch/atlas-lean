@@ -20,12 +20,14 @@ and death rate `D₀` (all positive): `S' = γ S (1 - S / K) - (m / y) x S / (a 
 Theorem 1). Raising `K` past `K_H = a + 2λ` destabilizes the equilibrium: Rosenzweig's paradox
 of enrichment.
 
-Recorded here: the three cases for solutions on `[0, ∞)` with positive initial densities. In
-case (iii), Cheng's Theorem 1 is stated as existence, uniqueness and stability of the limit
-cycle: a nonconstant periodic solution exists; every nonconstant periodic solution has its orbit;
-and the orbit is stable, in that every positive solution starting close enough to it approaches
-it (distance to the orbit tends to `0`). Global attraction of every positive solution other than
-the equilibrium is not claimed.
+`Domains.Biology.Ecology.RosenzweigMacArthur` defines the parameters, the vector field, its
+solutions on `[0, ∞)`, `λ` and `(λ, x*)`, and proves cases (i) (`Params.tendsto_preyOnly`) and
+(ii) (`Params.tendsto_coexistenceEq`). Recorded here: case (iii) for solutions on `[0, ∞)` with
+positive initial densities. Cheng's Theorem 1 is stated as existence, uniqueness and stability of
+the limit cycle: a nonconstant periodic solution exists; every nonconstant periodic solution has
+its orbit; and the orbit is stable, in that every positive solution starting close enough to it
+approaches it (distance to the orbit tends to `0`). Global attraction of every positive solution
+other than the equilibrium is not claimed.
 
 Sources: K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math.
 Anal. 12 (1981) 541–548, doi:10.1137/0512047, Theorem 1 and §1; M. L. Rosenzweig, "Paradox of
@@ -37,7 +39,7 @@ representation and stability conditions of predator-prey interactions", Am. Nat.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Ecology.RosenzweigMacArthur
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 @[expose] public section
@@ -45,77 +47,11 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 namespace WantedExt.Biology.Ecology.RosenzweigMacArthurWanted
 
 open Filter Topology Metric
-
-/-- **Rosenzweig–MacArthur parameters.** Parameters of the Rosenzweig–MacArthur model, all
-positive. -/
-structure Params where
-  /-- Prey growth rate. -/
-  γ : ℝ
-  /-- Prey carrying capacity. -/
-  K : ℝ
-  /-- Maximal predation rate. -/
-  m : ℝ
-  /-- Half-saturation constant. -/
-  a : ℝ
-  /-- Yield (prey converted per predator). -/
-  y : ℝ
-  /-- Predator death rate. -/
-  D₀ : ℝ
-  /-- The prey growth rate is positive. -/
-  γ_pos : 0 < γ
-  /-- The carrying capacity is positive. -/
-  K_pos : 0 < K
-  /-- The maximal predation rate is positive. -/
-  m_pos : 0 < m
-  /-- The half-saturation constant is positive. -/
-  a_pos : 0 < a
-  /-- The yield is positive. -/
-  y_pos : 0 < y
-  /-- The predator death rate is positive. -/
-  D₀_pos : 0 < D₀
+open Domains.Biology.Ecology.RosenzweigMacArthur (Params)
 
 namespace Params
 
 variable (p : Params)
-
-/-- **Rosenzweig–MacArthur vector field.** The vector field
-`(γ S (1 - S/K) - (m/y) x S/(a + S), x (m S/(a + S) - D₀))` at `(S, x)`. -/
-noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
-  (p.γ * z.1 * (1 - z.1 / p.K) - p.m / p.y * z.2 * z.1 / (p.a + z.1),
-    z.2 * (p.m * z.1 / (p.a + z.1) - p.D₀))
-
-/-- **Solution of the model.** `z` solves the model on `[0, ∞)`: `z'(t) = field (z t)` for every
-`t ≥ 0`. -/
-def IsSolution (z : ℝ → ℝ × ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → HasDerivAt z (p.field (z t)) t
-
-/-- **Break-even prey density.** The break-even prey density `λ = a / (m / D₀ - 1)`, meaningful
-when `m > D₀`. -/
-noncomputable def lam : ℝ := p.a / (p.m / p.D₀ - 1)
-
-/-- **Coexistence equilibrium.** The coexistence equilibrium `(λ, x*)` with
-`x* = (γ y / m) (1 - λ / K) (a + λ)`. -/
-noncomputable def coexistenceEq : ℝ × ℝ :=
-  (p.lam, p.γ * p.y / p.m * (1 - p.lam / p.K) * (p.a + p.lam))
-
-/-- **Case (i): predator extinction.** For positive parameters with `m ≤ D₀`, or `m > D₀` and
-`K ≤ λ`, every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to
-`(K, 0)`.
-
-Source: Cheng (1981), §1. -/
-public theorem_wanted tendsto_preyOnly (h : p.m ≤ p.D₀ ∨ (p.D₀ < p.m ∧ p.K ≤ p.lam))
-    (z : ℝ → ℝ × ℝ) (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2) :
-    Tendsto z atTop (𝓝 (p.K, 0))
-
-/-- **Case (ii): stable coexistence below the Hopf threshold.** For positive parameters with
-`m > D₀` and `λ < K ≤ a + 2λ`, the coexistence equilibrium `(λ, x*)` has both coordinates positive
-and every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to it.
-
-Source: Cheng (1981), §1. -/
-public theorem_wanted tendsto_coexistenceEq (hm : p.D₀ < p.m) (h₁ : p.lam < p.K)
-    (h₂ : p.K ≤ p.a + 2 * p.lam) :
-    0 < p.coexistenceEq.1 ∧ 0 < p.coexistenceEq.2 ∧
-      ∀ z : ℝ → ℝ × ℝ, p.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
-        Tendsto z atTop (𝓝 p.coexistenceEq)
 
 /-- **Case (iii): paradox of enrichment and Cheng's unique limit cycle.** For positive parameters
 with `m > D₀` and `K > a + 2λ`,

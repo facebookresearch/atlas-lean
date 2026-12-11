@@ -31,7 +31,8 @@ public import Mathlib.Tactic
   asymptomatic class, where only the susceptible equation fails, and `s = e^{-2t}` beside a
   constant asymptomatic class, where only the asymptomatic equation fails.
 * The decay certificate and its converse for `A = !![0, 1; 1, 0]`, `β = 1` and `γ = 2` (resp.
-  `γ = 1/2`).
+  `γ = 1/2`), separately and through `decay_rate_certificate_and_converse`, which also applies
+  with no location and to a single location with no contact, `A = (0)`.
 -/
 
 @[expose] public section
@@ -271,5 +272,61 @@ example : ∃ x₀ : Fin 2 → ℝ, (∀ i, 0 < x₀ i ∧ x₀ i ≤ 1) ∧ ∃
   obtain ⟨x₀, hx₀, ⟨x, hx, hx0⟩, hno⟩ := exists_not_decay_of_lt_re hA₂ (β := 1) (γ := 1/2)
     (α := 0) (by norm_num) (by norm_num) hμ
   exact ⟨x₀, hx₀, x, hx, hx0, hno x hx hx0 ![1, 1] (fun i => by fin_cases i <;> norm_num)⟩
+
+-- Both parts at once: for `β = 1` and `γ = 2` the first part gives a positive combination
+-- that decays at rate `1` along the disease-free solution, and for `γ = 1/2` the second part
+-- gives an initial state from which `(1, 1)` does not decay at rate `0`.
+example : (∃ v : Fin 2 → ℝ, (∀ i, 0 < v i) ∧ ∀ t₀ t, 0 ≤ t₀ → t₀ ≤ t →
+      v ⬝ᵥ (fun _ : ℝ => (0 : Fin 2 → ℝ)) t ≤
+        exp (-(1 * (t - t₀))) * v ⬝ᵥ (fun _ : ℝ => (0 : Fin 2 → ℝ)) t₀) ∧
+    ∃ x₀ : Fin 2 → ℝ, (∀ i, 0 < x₀ i ∧ x₀ i ≤ 1) ∧ ∃ x : ℝ → Fin 2 → ℝ,
+      LevinsNetwork.IsSolution ((1 : ℝ) • A₂) (fun _ => 1/2) x ∧ x 0 = x₀ ∧
+        ∃ t > 0, exp (-(0 * t)) * (![1, 1] : Fin 2 → ℝ) ⬝ᵥ x 0 <
+          (![1, 1] : Fin 2 → ℝ) ⬝ᵥ x t := by
+  obtain ⟨r, v, hv, -, -, hdec⟩ := (decay_rate_certificate_and_converse (Or.inl hA₂) (β := 1)
+    (γ := 2) (α := 1) (by norm_num) (by norm_num)).1 spectrum_le
+  have hμ : ∃ μ ∈ spectrum ℂ (((1 : ℝ) • A₂ - (1/2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).map
+      (algebraMap ℝ ℂ)), -0 < μ.re := by
+    refine ⟨((1/2 : ℝ) : ℂ), mem_spectrum_of_mulVec_eq_smul (v := ![1, 1])
+      (fun h => by simpa using congrFun h 0) ?_, by norm_num⟩
+    ext i
+    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.one_apply] <;>
+      norm_num
+  obtain ⟨x₀, hx₀, ⟨x, hx, hx0⟩, hno⟩ := (decay_rate_certificate_and_converse (Or.inl hA₂)
+    (β := 1) (γ := 1/2) (α := 0) (by norm_num) (by norm_num)).2 hμ
+  refine ⟨⟨v, hv, fun t₀ t ht₀ ht => hdec (fun _ => 0) ⟨fun s _ => ?_⟩ (fun i => by simp) t₀ t
+    ht₀ ht⟩, x₀, hx₀, x, hx, hx0, hno x hx hx0 ![1, 1] (fun i => by fin_cases i <;> norm_num)⟩
+  simpa using hasDerivAt_const s (0 : Fin 2 → ℝ)
+
+-- With no location the matrix has no eigenvalue, so the first part applies for every `α`.
+example (A : Matrix (Fin 0) (Fin 0) ℝ) (hA : A.IsIrreducible) (α : ℝ) :
+    ∃ (r : ℝ) (v : Fin 0 → ℝ), (∀ i, 0 < v i) ∧ v ᵥ* ((0 : ℝ) • A - (0 : ℝ) • 1) = r • v ∧
+      (∀ μ ∈ spectrum ℂ (((0 : ℝ) • A - (0 : ℝ) • (1 : Matrix (Fin 0) (Fin 0) ℝ)).map
+        (algebraMap ℝ ℂ)), μ.re ≤ r) ∧
+      ∀ x : ℝ → Fin 0 → ℝ, LevinsNetwork.IsSolution ((0 : ℝ) • A) (fun _ => 0) x →
+        (∀ i, x 0 i ∈ Set.Icc 0 1) → ∀ t₀ t, 0 ≤ t₀ → t₀ ≤ t →
+          v ⬝ᵥ x t ≤ exp (-(α * (t - t₀))) * v ⬝ᵥ x t₀ :=
+  (decay_rate_certificate_and_converse (Or.inl hA) (α := α) le_rfl le_rfl).1
+    fun μ hμ => by simp [spectrum.of_subsingleton] at hμ
+
+-- A single location with no contact, `A = (0)`, is not irreducible, yet with `β = 1` and
+-- `γ = 1/2` the eigenvalue `-1/2` of `β A - γ I` exceeds `-1`, and the second part gives an
+-- initial state from which `x(t)` does not decay at rate `1`.
+example : ∃ x₀ : Fin 1 → ℝ, (∀ i, 0 < x₀ i ∧ x₀ i ≤ 1) ∧ ∃ x : ℝ → Fin 1 → ℝ,
+      LevinsNetwork.IsSolution ((1 : ℝ) • (0 : Matrix (Fin 1) (Fin 1) ℝ)) (fun _ => 1/2) x ∧
+        x 0 = x₀ ∧ ∃ t > 0, exp (-(1 * t)) * (![1] : Fin 1 → ℝ) ⬝ᵥ x 0 <
+          (![1] : Fin 1 → ℝ) ⬝ᵥ x t := by
+  have hμ : ∃ μ ∈ spectrum ℂ (((1 : ℝ) • (0 : Matrix (Fin 1) (Fin 1) ℝ) -
+      (1/2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)).map (algebraMap ℝ ℂ)), -1 < μ.re := by
+    refine ⟨((-1/2 : ℝ) : ℂ), mem_spectrum_of_mulVec_eq_smul (v := ![1])
+      (fun h => by simpa using congrFun h 0) ?_, by norm_num⟩
+    ext i
+    fin_cases i
+    simp [Matrix.mulVec, dotProduct]
+    norm_num
+  obtain ⟨x₀, hx₀, ⟨x, hx, hx0⟩, hno⟩ := (decay_rate_certificate_and_converse
+    (Or.inr ⟨inferInstance, fun _ _ => le_rfl⟩) (β := 1) (γ := 1/2) (α := 1) (by norm_num)
+    (by norm_num)).2 hμ
+  exact ⟨x₀, hx₀, x, hx, hx0, hno x hx hx0 ![1] (fun i => by fin_cases i; norm_num)⟩
 
 end DomainsTest.Biology.Epidemiology.NetworkSISDecayCertificate

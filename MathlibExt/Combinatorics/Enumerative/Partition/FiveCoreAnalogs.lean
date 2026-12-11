@@ -172,6 +172,13 @@ theorem constantCoeff_ramanujanThetaPow (i j : ℕ+) : constantCoeff (ramanujanT
   rw [← coeff_zero_eq_constantCoeff_apply, ramanujanThetaPow, coeff_mk]
   simp [Finset.filter_singleton]
 
+/-- If the integer power series `g` has constant coefficient `1`, then the power series whose
+coefficients are those of `A * g⁻¹` (with `g⁻¹ = invOfUnit g 1`), multiplied by `g`, is `A`. -/
+private theorem mk_coeff_mul_invOfUnit_mul {A g : ℤ⟦X⟧} (h0 : constantCoeff g = 1) :
+    mk (fun n => coeff n (A * invOfUnit g 1)) * g = A := by
+  have hmk : mk (fun n => coeff n (A * invOfUnit g 1)) = A * invOfUnit g 1 := by ext n; simp
+  rw [hmk, mul_assoc, invOfUnit_mul g 1 (by rw [h0, Units.val_one]), mul_one]
+
 /-- **Generating function of the 5-core counts.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ and
 let $c_5(n)$ be the coefficient of $q^n$ in $f_5^5 / f_1$. Then, as integer power series,
 $\left(\sum_{n \ge 0} c_5(n) q^n\right) f_1 = f_5^5$, where $f_1$ is written as the pentagonal
@@ -181,13 +188,18 @@ Source: Subhajit Bandyopadhyay and Nayandeep Deka Baruah, *Arithmetic Identities
 Analogs of the 5-Core Partition Function*, Journal of Integer Sequences 27 (2024),
 Article 24.4.5, Section 1. -/
 theorem mk_fiveCoreCount_mul : mk fiveCoreCount * pentagonalSeries ℤ = qEulerProduct 5 ^ 5 := by
-  have h0 : constantCoeff (pentagonalSeries ℤ) = ((1 : ℤˣ) : ℤ) := by
+  have h0 : constantCoeff (pentagonalSeries ℤ) = 1 := by
     have := coeff_pentagonalSeries_pentagonal (R := ℤ) 0
     rw [show pentagonal 0 = 0 by simp [pentagonal_def], coeff_zero_eq_constantCoeff_apply] at this
     simpa using this
-  have hmk : mk fiveCoreCount = qEulerProduct 5 ^ 5 * invOfUnit (pentagonalSeries ℤ) 1 := by
-    ext n; simp [fiveCoreCount]
-  rw [hmk, mul_assoc, invOfUnit_mul _ _ h0, mul_one]
+  exact mk_coeff_mul_invOfUnit_mul h0
+
+/-- For all positive integers $i$ and $j$, the series `rescale (-1) (ramanujanThetaPow i j)`, that
+is $f(q^i, q^j)$ with $q$ replaced by $-q$, has constant coefficient `1`. -/
+private theorem constantCoeff_rescale_neg_ramanujanThetaPow (i j : ℕ+) :
+    constantCoeff (rescale (-1) (ramanujanThetaPow i j)) = 1 := by
+  rw [← coeff_zero_eq_constantCoeff_apply, coeff_rescale, coeff_zero_eq_constantCoeff_apply]
+  simp [constantCoeff_ramanujanThetaPow]
 
 /-- **Generating function of the $\varphi$-analog of the 5-core counts.** Let
 $\varphi(q) = \sum_{n \in \mathbb{Z}} q^{n^2}$ and let $\bar a_5(n)$ be the coefficient of $q^n$
@@ -200,15 +212,7 @@ Article 24.4.5, Section 1, equation (at). -/
 theorem mk_phiFiveCoreAnalog_mul :
     mk phiFiveCoreAnalog * rescale (-1) (ramanujanThetaPow 1 1) =
       expand 5 (by norm_num) (rescale (-1) (ramanujanThetaPow 1 1)) ^ 5 := by
-  have h0 : constantCoeff (rescale (-1) (ramanujanThetaPow 1 1)) = ((1 : ℤˣ) : ℤ) := by
-    rw [← coeff_zero_eq_constantCoeff_apply, coeff_rescale, coeff_zero_eq_constantCoeff_apply,
-      constantCoeff_ramanujanThetaPow]
-    simp
-  have hmk : mk phiFiveCoreAnalog =
-      expand 5 (by norm_num) (rescale (-1) (ramanujanThetaPow 1 1)) ^ 5 *
-      invOfUnit (rescale (-1) (ramanujanThetaPow 1 1)) 1 := by
-    ext n; simp [phiFiveCoreAnalog]
-  rw [hmk, mul_assoc, invOfUnit_mul _ _ h0, mul_one]
+  exact mk_coeff_mul_invOfUnit_mul (constantCoeff_rescale_neg_ramanujanThetaPow 1 1)
 
 /-- **Generating function of the $\psi$-analog of the 5-core counts.** Let
 $\psi(q) = \sum_{n \in \mathbb{Z}} q^{n(2n-1)}$ and let $\bar b_5(n)$ be the coefficient of $q^n$
@@ -221,15 +225,7 @@ Article 24.4.5, Section 1, equation (bt). -/
 theorem mk_psiFiveCoreAnalog_mul :
     mk psiFiveCoreAnalog * rescale (-1) (ramanujanThetaPow 1 3) =
       expand 5 (by norm_num) (rescale (-1) (ramanujanThetaPow 1 3)) ^ 5 := by
-  have h0 : constantCoeff (rescale (-1) (ramanujanThetaPow 1 3)) = ((1 : ℤˣ) : ℤ) := by
-    rw [← coeff_zero_eq_constantCoeff_apply, coeff_rescale, coeff_zero_eq_constantCoeff_apply,
-      constantCoeff_ramanujanThetaPow]
-    simp
-  have hmk : mk psiFiveCoreAnalog =
-      expand 5 (by norm_num) (rescale (-1) (ramanujanThetaPow 1 3)) ^ 5 *
-      invOfUnit (rescale (-1) (ramanujanThetaPow 1 3)) 1 := by
-    ext n; simp [psiFiveCoreAnalog]
-  rw [hmk, mul_assoc, invOfUnit_mul _ _ h0, mul_one]
+  exact mk_coeff_mul_invOfUnit_mul (constantCoeff_rescale_neg_ramanujanThetaPow 1 3)
 
 end
 

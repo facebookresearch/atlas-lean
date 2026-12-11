@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -91,6 +91,38 @@ namespace ModularFormClass
 
 open ModularForm
 
+/-- Let `f` be a modular form for a group with `1` as a strict period, and let `O` be an operator
+on functions `ℍ → ℂ` that preserves `1`-periodicity (after composing with `ofComplex`),
+holomorphy and boundedness at `i∞`, and whose effect on the `q`-coefficients of `f` is given by
+`A`. Then `O f = c • f` exactly when `A (qCoeff f) n = c * qCoeff f n` for every `n`. -/
+private theorem eq_smul_iff_of_qCoeff_eq {F : Type*} [FunLike F UpperHalfPlane ℂ]
+    {Γ : Subgroup (Matrix.GeneralLinearGroup (Fin 2) ℝ)} {k : ℤ} [ModularFormClass F Γ k] (f : F)
+    (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) (O : (ℍ → ℂ) → ℍ → ℂ) (A : (ℕ → ℂ) → ℕ → ℂ)
+    (hOper : ∀ {g : ℍ → ℂ}, Periodic (g ∘ ofComplex) 1 → Periodic (O g ∘ ofComplex) 1)
+    (hOhol : ∀ {g : ℍ → ℂ}, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g → MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (O g))
+    (hObdd : ∀ {g : ℍ → ℂ}, IsBoundedAtImInfty g → IsBoundedAtImInfty (O g))
+    (hcoef : ∀ n, qCoeff (O ⇑f) n = A (qCoeff f) n) (c : ℂ) :
+    O ⇑f = c • ⇑f ↔ ∀ n : ℕ, A (qCoeff f) n = c * qCoeff f n := by
+  have hper := SlashInvariantFormClass.periodic_comp_ofComplex f hΓ
+  have hhol := ModularFormClass.holo f
+  have : Fact (IsCusp OnePoint.infty Γ) := ⟨Γ.isCusp_of_mem_strictPeriods one_pos hΓ⟩
+  have hbdd := bdd_at_infty f
+  have hsmul (n : ℕ) : qCoeff (c • ⇑f) n = c * qCoeff f n := by
+    simp [qCoeff_eq, ModularForm.qExpansion_smul one_pos hΓ c f]
+  refine ⟨fun h n ↦ by rw [← hcoef n, h, hsmul], fun h ↦ ?_⟩
+  have hcper : Periodic ((c • ⇑f) ∘ ofComplex) 1 := hper.smul c
+  have hOper := hOper hper
+  have hOhol := hOhol hhol
+  have hObdd := hObdd hbdd
+  refine sub_eq_zero.mp ((qExpansion_eq_zero_iff (f := O ⇑f - c • ⇑f) one_pos
+    (by simpa using hOper.sub hcper) (hOhol.sub (hhol.const_smul c))
+    (hObdd.sub (hbdd.const_smul_left c))).mp ?_)
+  rw [qExpansion_sub (analyticAt_cuspFunction_zero one_pos hOper hOhol hObdd)
+    (analyticAt_cuspFunction_zero one_pos hcper (hhol.const_smul c) (hbdd.const_smul_left c)),
+    sub_eq_zero]
+  refine PowerSeries.ext fun n ↦ ?_
+  rw [← qCoeff_eq, ← qCoeff_eq, hcoef n, h n, hsmul]
+
 /-- A modular form `f` for a group with `1` as a strict period satisfies `T_p f = c • f`, for
 `p ≠ 0`, exactly when its `q`-coefficients satisfy the corresponding eigenvalue equations. -/
 theorem heckeT_eq_smul_iff {F : Type*} [FunLike F UpperHalfPlane ℂ]
@@ -98,26 +130,10 @@ theorem heckeT_eq_smul_iff {F : Type*} [FunLike F UpperHalfPlane ℂ]
     (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) {p : ℕ} (hp : p ≠ 0) (c : ℂ) :
     ModularForm.heckeT k p ⇑f = c • ⇑f ↔
       ∀ n : ℕ, ModularForm.coeffHeckeT k p (ModularFormClass.qCoeff f) n
-        = c * ModularFormClass.qCoeff f n := by
-  have hper := SlashInvariantFormClass.periodic_comp_ofComplex f hΓ
-  have hhol := ModularFormClass.holo f
-  have : Fact (IsCusp OnePoint.infty Γ) := ⟨Γ.isCusp_of_mem_strictPeriods one_pos hΓ⟩
-  have hbdd := bdd_at_infty f
-  have hsmul (n : ℕ) : qCoeff (c • ⇑f) n = c * qCoeff f n := by
-    simp [qCoeff_eq, ModularForm.qExpansion_smul one_pos hΓ c f]
-  refine ⟨fun h n ↦ by rw [← ModularFormClass.qCoeff_heckeT f hΓ hp n, h, hsmul], fun h ↦ ?_⟩
-  have hcper : Periodic ((c • ⇑f) ∘ ofComplex) 1 := hper.smul c
-  have hTper := periodic_heckeT_comp_ofComplex k p hper
-  have hThol := mdifferentiable_heckeT hhol k p
-  have hTbdd := isBoundedAtImInfty_heckeT k p hbdd
-  refine sub_eq_zero.mp ((qExpansion_eq_zero_iff (f := heckeT k p ⇑f - c • ⇑f) one_pos
-    (by simpa using hTper.sub hcper) (hThol.sub (hhol.const_smul c))
-    (hTbdd.sub (hbdd.const_smul_left c))).mp ?_)
-  rw [qExpansion_sub (analyticAt_cuspFunction_zero one_pos hTper hThol hTbdd)
-    (analyticAt_cuspFunction_zero one_pos hcper (hhol.const_smul c) (hbdd.const_smul_left c)),
-    sub_eq_zero]
-  refine PowerSeries.ext fun n ↦ ?_
-  rw [← qCoeff_eq, ← qCoeff_eq, ModularFormClass.qCoeff_heckeT f hΓ hp n, h n, hsmul]
+        = c * ModularFormClass.qCoeff f n :=
+  eq_smul_iff_of_qCoeff_eq f hΓ (heckeT k p) (coeffHeckeT k p) (periodic_heckeT_comp_ofComplex k p)
+    (fun hg ↦ mdifferentiable_heckeT hg k p) (isBoundedAtImInfty_heckeT k p)
+    (qCoeff_heckeT f hΓ hp) c
 
 /-- A modular form `f` for a group with `1` as a strict period satisfies `U_p f = c • f`, for
 `p ≠ 0`, exactly when its `q`-coefficients satisfy the corresponding eigenvalue equations. -/
@@ -126,26 +142,10 @@ theorem heckeU_eq_smul_iff {F : Type*} [FunLike F UpperHalfPlane ℂ]
     (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) {p : ℕ} (hp : p ≠ 0) (c : ℂ) :
     ModularForm.heckeU k p ⇑f = c • ⇑f ↔
       ∀ n : ℕ, ModularForm.coeffHeckeU p (ModularFormClass.qCoeff f) n
-        = c * ModularFormClass.qCoeff f n := by
-  have hper := SlashInvariantFormClass.periodic_comp_ofComplex f hΓ
-  have hhol := ModularFormClass.holo f
-  have : Fact (IsCusp OnePoint.infty Γ) := ⟨Γ.isCusp_of_mem_strictPeriods one_pos hΓ⟩
-  have hbdd := bdd_at_infty f
-  have hsmul (n : ℕ) : qCoeff (c • ⇑f) n = c * qCoeff f n := by
-    simp [qCoeff_eq, ModularForm.qExpansion_smul one_pos hΓ c f]
-  refine ⟨fun h n ↦ by rw [← ModularFormClass.qCoeff_heckeU f hΓ hp n, h, hsmul], fun h ↦ ?_⟩
-  have hcper : Periodic ((c • ⇑f) ∘ ofComplex) 1 := hper.smul c
-  have hUper := periodic_heckeU_comp_ofComplex k p hper
-  have hUhol := mdifferentiable_heckeU hhol k p
-  have hUbdd := isBoundedAtImInfty_heckeU k p hbdd
-  refine sub_eq_zero.mp ((qExpansion_eq_zero_iff (f := heckeU k p ⇑f - c • ⇑f) one_pos
-    (by simpa using hUper.sub hcper) (hUhol.sub (hhol.const_smul c))
-    (hUbdd.sub (hbdd.const_smul_left c))).mp ?_)
-  rw [qExpansion_sub (analyticAt_cuspFunction_zero one_pos hUper hUhol hUbdd)
-    (analyticAt_cuspFunction_zero one_pos hcper (hhol.const_smul c) (hbdd.const_smul_left c)),
-    sub_eq_zero]
-  refine PowerSeries.ext fun n ↦ ?_
-  rw [← qCoeff_eq, ← qCoeff_eq, ModularFormClass.qCoeff_heckeU f hΓ hp n, h n, hsmul]
+        = c * ModularFormClass.qCoeff f n :=
+  eq_smul_iff_of_qCoeff_eq f hΓ (heckeU k p) (coeffHeckeU p) (periodic_heckeU_comp_ofComplex k p)
+    (fun hg ↦ mdifferentiable_heckeU hg k p) (isBoundedAtImInfty_heckeU k p)
+    (qCoeff_heckeU f hΓ hp) c
 
 end ModularFormClass
 
@@ -264,34 +264,22 @@ theorem exists_isNormalizedEigenform_of_forall_heckeTLin_eq_smul {N : ℕ} [NeZe
   let cc : ℕ → ℂ := fun p => if hp : p.Prime then c ⟨p, hp⟩ else 0
   have hcc : ∀ (p : ℕ) (hp : p.Prime), cc p = c ⟨p, hp⟩ := fun p hp => by
     simp only [cc, dite_eq_left hp]
+  have hc_smul : ∀ (d : ℂ) (p : Nat.Primes), T p (d • h₀) = c p • (d • h₀) := fun d p => by
+    rw [map_smul, hc' p, smul_comm]
   have hcoeffT : ∀ (d : ℂ) (p : ℕ), p.Prime → ¬ p ∣ N → ∀ n : ℕ,
       ModularForm.coeffHeckeT 2 p (ModularFormClass.qCoeff ⇑(d • h₀)) n
         = cc p * ModularFormClass.qCoeff ⇑(d • h₀) n := by
-    intro d p hp hpN n
-    have e := hc' ⟨p, hp⟩
-    rw [hT_of_not_dvd ⟨p, hp⟩ hpN] at e
-    have e2 : CuspForm.heckeTLin 2 hp hpN (d • h₀) = c ⟨p, hp⟩ • (d • h₀) := by
-      rw [map_smul, e, smul_comm]
-    have e3 := congrArg (fun F : CuspForm (CongruenceSubgroup.Gamma0 N) 2 =>
-      ModularFormClass.qCoeff ⇑F n) e2
-    simp only [CuspForm.coe_heckeTLin_apply] at e3
-    rw [ModularFormClass.qCoeff_heckeT (d • h₀) hΓ hp.ne_zero n, qCoeff_smul] at e3
-    rw [hcc p hp]
-    exact e3
+    intro d p hp hpN
+    rw [hcc p hp, ← ModularFormClass.heckeT_eq_smul_iff (d • h₀) hΓ hp.ne_zero,
+      ← CuspForm.coe_heckeTLin_apply 2 hp hpN, ← hT_of_not_dvd ⟨p, hp⟩ hpN, hc_smul d ⟨p, hp⟩,
+      FunLike.coe_smul]
   have hcoeffU : ∀ (d : ℂ) (p : ℕ), p.Prime → p ∣ N → ∀ n : ℕ,
       ModularForm.coeffHeckeU p (ModularFormClass.qCoeff ⇑(d • h₀)) n
         = cc p * ModularFormClass.qCoeff ⇑(d • h₀) n := by
-    intro d p hp hpN n
-    have e := hc' ⟨p, hp⟩
-    rw [hT_of_dvd ⟨p, hp⟩ hpN] at e
-    have e2 : CuspForm.heckeULin 2 hpN (d • h₀) = c ⟨p, hp⟩ • (d • h₀) := by
-      rw [map_smul, e, smul_comm]
-    have e3 := congrArg (fun F : CuspForm (CongruenceSubgroup.Gamma0 N) 2 =>
-      ModularFormClass.qCoeff ⇑F n) e2
-    simp only [CuspForm.coe_heckeULin_apply] at e3
-    rw [ModularFormClass.qCoeff_heckeU (d • h₀) hΓ hp.ne_zero n, qCoeff_smul] at e3
-    rw [hcc p hp]
-    exact e3
+    intro d p hp hpN
+    rw [hcc p hp, ← ModularFormClass.heckeU_eq_smul_iff (d • h₀) hΓ hp.ne_zero,
+      ← CuspForm.coe_heckeULin_apply 2 hpN, ← hT_of_dvd ⟨p, hp⟩ hpN, hc_smul d ⟨p, hp⟩,
+      FunLike.coe_smul]
   have h1 : ModularFormClass.qCoeff ⇑h₀ 1 ≠ 0 := by
     intro h10
     apply hh₀0

@@ -47,8 +47,8 @@ index (see `FirstOrder.Language.BoundedFormula.all` and `realize_all`).
 
 ## References
 
-- H. Enderton, *A Mathematical Introduction to Logic*, 2nd ed., Academic Press, 2001, §3.1
-  (Robinson's Q) and §3.4 (Peano arithmetic).
+- H. B. Enderton, *A Mathematical Introduction to Logic*, 2nd ed. (2001), §3.7, pp. 269–270
+  (Peano arithmetic).
 - G. Boolos, J. Burgess, R. Jeffrey, *Computability and Logic*, 5th ed., Cambridge University
   Press, 2007, Chapters 14-16.
 -/
@@ -182,8 +182,8 @@ The body is built with the parameters free (using `instantiate` and
 parameters stay free), then `BoundedFormula.relabel` turns the parameters into bound
 variables and `.alls` universally closes over them. For `k = 0` this is the
 parameter-free induction axiom.
-Source: H. Enderton, A Mathematical Introduction to Logic, 2nd ed., Academic Press, 2001,
-§3.4. -/
+Source: H. B. Enderton, *A Mathematical Introduction to Logic*, 2nd ed. (2001), §3.7,
+pp. 269–270. -/
 def inductionAxiom {k : ℕ} (φ : ArithmeticLanguage.BoundedFormula (Fin k) 1) :
     ArithmeticLanguage.Sentence :=
   (((instantiate zeroTerm φ).relabel (Sum.inr : Fin k → Empty ⊕ Fin k)).imp
@@ -193,7 +193,7 @@ def inductionAxiom {k : ℕ} (φ : ArithmeticLanguage.BoundedFormula (Fin k) 1) 
 
 /-- Peano arithmetic: Q together with the induction axiom for every body with any
 number `k` of parameters. This is full Peano arithmetic: induction is available for
-formulas with parameters, as in the textbook. -/
+formulas with parameters. -/
 def PATheory : ArithmeticLanguage.Theory :=
   QTheory ∪ ⋃ k : ℕ, Set.range (inductionAxiom (k := k))
 

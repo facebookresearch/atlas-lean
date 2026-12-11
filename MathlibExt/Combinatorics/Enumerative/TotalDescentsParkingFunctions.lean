@@ -95,6 +95,25 @@ private theorem pollak_exists (n : ℕ) (hn : 1 ≤ n) (a : Fin n → ZMod (n + 
       IsParkingFunction n f ∧ shift n a c = emb n f := by
   obtain ⟨c, hc⟩ := Finite.exists_min fun c => ∑ i, (a i + c).val
   have h1lt : (1 : ℕ) < n + 1 := by omega
+  -- minimality of `c` bounds the number of points a shift by `t` wraps around
+  have hwrap : ∀ t : ℕ, t < n + 1 →
+      (Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t)).card * (n + 1) ≤ n * t := by
+    intro t ht
+    have hvv : ∀ j : Fin n, (a j + (c + (t : ZMod (n + 1)))).val
+        = ((a j + c).val + t) % (n + 1) := by
+      intro j
+      rw [← add_assoc]
+      exact val_add_cast n t ht _
+    have hshift : (∑ j, (a j + (c + (t : ZMod (n + 1)))).val)
+        + (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + t)).card * (n + 1)
+        = (∑ j, (a j + c).val) + n * t :=
+      sum_mod_eq n t (fun j => (a j + c).val)
+        (fun j => (a j + (c + (t : ZMod (n + 1)))).val)
+        (fun j => ZMod.val_lt _) ht hvv
+    have hle : (∑ j, (a j + c).val)
+        ≤ ∑ j, (a j + (c + (t : ZMod (n + 1)))).val :=
+      hc _
+    omega
   have hno : ∀ i : Fin n, (a i + c).val < n := by
     by_contra hcon
     obtain ⟨i, hi⟩ := not_forall.mp hcon
@@ -107,20 +126,7 @@ private theorem pollak_exists (n : ℕ) (hn : 1 ≤ n) (a : Fin n → ZMod (n + 
     have hcard : 1
         ≤ (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + 1)).card :=
       Finset.card_pos.mpr ⟨i, hmem⟩
-    have hvv : ∀ j : Fin n, (a j + (c + (1 : ZMod (n + 1)))).val
-        = ((a j + c).val + 1) % (n + 1) := by
-      intro j
-      rw [← add_assoc]
-      exact val_add_cast n 1 h1lt _
-    have hshift : (∑ j, (a j + (c + (1 : ZMod (n + 1)))).val)
-        + (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + 1)).card * (n + 1)
-        = (∑ j, (a j + c).val) + n * 1 :=
-      sum_mod_eq n 1 (fun j => (a j + c).val)
-        (fun j => (a j + (c + (1 : ZMod (n + 1)))).val)
-        (fun j => ZMod.val_lt _) h1lt hvv
-    have hle : (∑ j, (a j + c).val)
-        ≤ ∑ j, (a j + (c + (1 : ZMod (n + 1)))).val :=
-      hc _
+    have hwrap1 := hwrap 1 h1lt
     have hA : n + 1
         ≤ (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + 1)).card * (n + 1) := by
       have e := Nat.mul_le_mul_right (n + 1) hcard
@@ -167,20 +173,7 @@ private theorem pollak_exists (n : ℕ) (hn : 1 ≤ n) (a : Fin n → ZMod (n + 
         ≤ (Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t')).card := by
       have h1 := Finset.card_le_card hsub
       omega
-    have hvv : ∀ j : Fin n, (a j + (c + (t' : ZMod (n + 1)))).val
-        = ((a j + c).val + t') % (n + 1) := by
-      intro j
-      rw [← add_assoc]
-      exact val_add_cast n t' ht'2 _
-    have hshift : (∑ j, (a j + (c + (t' : ZMod (n + 1)))).val)
-        + (Finset.univ.filter (fun j => n + 1 ≤ (a j + c).val + t')).card * (n + 1)
-        = (∑ j, (a j + c).val) + n * t' :=
-      sum_mod_eq n t' (fun j => (a j + c).val)
-        (fun j => (a j + (c + (t' : ZMod (n + 1)))).val)
-        (fun j => ZMod.val_lt _) ht'2 hvv
-    have hle : (∑ j, (a j + c).val)
-        ≤ ∑ j, (a j + (c + (t' : ZMod (n + 1)))).val :=
-      hc _
+    have hwrapt := hwrap t' ht'2
     have e1 : t' * (n + 1)
         ≤ (Finset.univ.filter (fun i => n + 1 ≤ (a i + c).val + t')).card * (n + 1) :=
       Nat.mul_le_mul_right _ hm
@@ -283,15 +276,25 @@ private theorem pollak_unique (n : ℕ) (_hn : 1 ≤ n) (a : Fin n → ZMod (n +
   have l2 := sum_lt_of_shift n f₂ f₁ h₂ (c₁ - c₂) hd2 h21
   omega
 
-/-- Pollak enumeration of parking functions. -/
-private theorem card_pfSet_pos (n : ℕ) (hn : 1 ≤ n) :
-    (pfSet n).card = (n + 1) ^ (n - 1) := by
+/-- For `1 ≤ n` and a decidable predicate `P` on circle preference vectors that is invariant
+under rotation (`P (shift n a c) ↔ P a` for all `a` and `c`), the vectors satisfying `P` number
+`n + 1` times the parking functions `f` with `P (emb n f)`. -/
+private theorem card_filter_rotInv (n : ℕ) (hn : 1 ≤ n)
+    (P : (Fin n → ZMod (n + 1)) → Prop) [DecidablePred P]
+    (hP : ∀ a c, P (shift n a c) ↔ P a) :
+    (Finset.univ.filter P).card
+      = ((pfSet n).filter (fun f => P (emb n f))).card * (n + 1) := by
   choose c f hf using pollak_exists n hn
-  let e : (Fin n → ZMod (n + 1)) ≃ (↥(pfSet n) × ZMod (n + 1)) :=
-    { toFun := fun a => (⟨f a, (mem_pfSet n _).mpr (hf a).1⟩, c a)
-      invFun := fun p => shift n (emb n p.1.1) (-p.2)
+  let e : ↥(Finset.univ.filter P) ≃
+      (↥((pfSet n).filter (fun f => P (emb n f))) × ZMod (n + 1)) :=
+    { toFun := fun a => (⟨f a.1, Finset.mem_filter.mpr ⟨(mem_pfSet n _).mpr (hf a.1).1, by
+          rw [← (hf a.1).2, hP]
+          exact (Finset.mem_filter.mp a.2).2⟩⟩, c a.1)
+      invFun := fun p => ⟨shift n (emb n p.1.1) (-p.2), Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, (hP _ _).mpr (Finset.mem_filter.mp p.1.2).2⟩⟩
       left_inv := by
-        intro a
+        rintro ⟨a, ha⟩
+        refine Subtype.ext ?_
         change shift n (emb n (f a)) (-(c a)) = a
         rw [← (hf a).2]
         funext i
@@ -307,22 +310,23 @@ private theorem card_pfSet_pos (n : ℕ) (hn : 1 ≤ n) :
           abel
         have huniq : d = c X :=
           pollak_unique n hn X d (c X) g.1 (f X)
-            ((mem_pfSet n _).mp g.2) (hf X).1 hgood (hf X).2
+            ((mem_pfSet n _).mp (Finset.mem_filter.mp g.2).1) (hf X).1 hgood (hf X).2
         have hembeq : emb n (f X) = emb n g.1 := by
           rw [← (hf X).2, ← huniq]
           exact hgood
         have hfeq : f X = g.1 := emb_injective n hembeq
-        change ((⟨f X, (mem_pfSet n _).mpr (hf X).1⟩ : ↥(pfSet n)), c X) = (g, d)
         refine Prod.ext ?_ ?_
         · exact Subtype.ext hfeq
         · exact huniq.symm }
-  have hcardA : Fintype.card (Fin n → ZMod (n + 1)) = (n + 1) ^ n := by
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
-  have hcardB : Fintype.card (↥(pfSet n) × ZMod (n + 1))
-      = (pfSet n).card * (n + 1) := by
-    rw [Fintype.card_prod, Fintype.card_coe, ZMod.card]
   have hcongr := Fintype.card_congr e
-  rw [hcardA, hcardB] at hcongr
+  rwa [Fintype.card_prod, Fintype.card_coe, Fintype.card_coe, ZMod.card] at hcongr
+
+/-- Pollak enumeration of parking functions. -/
+private theorem card_pfSet_pos (n : ℕ) (hn : 1 ≤ n) :
+    (pfSet n).card = (n + 1) ^ (n - 1) := by
+  have hcongr := card_filter_rotInv n hn (fun _ => True) (fun _ _ => Iff.rfl)
+  rw [Finset.filter_true, Finset.filter_true, Finset.card_univ, Fintype.card_fun, ZMod.card,
+    Fintype.card_fin] at hcongr
   have hpow : (n + 1) ^ n = (n + 1) ^ (n - 1) * (n + 1) := by
     have hnm : n - 1 + 1 = n := by omega
     calc (n + 1) ^ n = (n + 1) ^ (n - 1 + 1) := by rw [hnm]
@@ -345,74 +349,6 @@ private theorem card_pfSet (n : ℕ) : (pfSet n).card = (n + 1) ^ (n - 1) := by
 private theorem card_diag_aux (n : ℕ) (hn : 2 ≤ n) (z0 z1 : Fin n)
     (hz0 : z0.val = 0) (hz1 : z1.val = 1) :
     ((pfSet n).filter (fun f => f z0 = f z1)).card = (n + 1) ^ (n - 2) := by
-  choose c f hf using pollak_exists n (by omega)
-  let e1 : ↥(Finset.univ.filter (fun a : Fin n → ZMod (n + 1) => a z0 = a z1)) ≃
-      (↥((pfSet n).filter (fun f => f z0 = f z1)) × ZMod (n + 1)) :=
-    { toFun := fun p =>
-        ((⟨f p.val, Finset.mem_filter.mpr
-          ⟨(mem_pfSet n _).mpr (hf p.val).1, by
-            have g0 : p.val z0 + c p.val = emb n (f p.val) z0 :=
-              congrFun (hf p.val).2 z0
-            have g1 : p.val z1 + c p.val = emb n (f p.val) z1 :=
-              congrFun (hf p.val).2 z1
-            have ha0 : p.val z0 = p.val z1 :=
-              (Finset.mem_filter.mp p.2).2
-            have e : emb n (f p.val) z0 = emb n (f p.val) z1 := by
-              rw [← g0, ← g1, ha0]
-            have ev : ((f p.val z0).val : ℕ) = ((f p.val z1).val : ℕ) := by
-              have hcc := congrArg ZMod.val e
-              simp only [emb] at hcc
-              rwa [ZMod.val_natCast_of_lt (by have hlt := (f p.val z0).isLt; omega),
-                ZMod.val_natCast_of_lt (by have hlt := (f p.val z1).isLt; omega)] at hcc
-            exact Fin.ext ev⟩⟩ :
-          ↥((pfSet n).filter (fun f => f z0 = f z1))), c p.val)
-      invFun := fun p =>
-        (⟨fun i => emb n p.1.1 i - p.2, by
-          have hff : p.1.1 z0 = p.1.1 z1 :=
-            (Finset.mem_filter.mp p.1.2).2
-          have e01 : emb n p.1.1 z0 = emb n p.1.1 z1 := by
-            change (((p.1.1 z0).val : ℕ) : ZMod (n + 1))
-              = (((p.1.1 z1).val : ℕ) : ZMod (n + 1))
-            rw [hff]
-          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-          change emb n p.1.1 z0 - p.2 = emb n p.1.1 z1 - p.2
-          rw [e01]⟩ :
-          ↥(Finset.univ.filter (fun a : Fin n → ZMod (n + 1) => a z0 = a z1)))
-      left_inv := by
-        rintro ⟨a, ha⟩
-        refine Subtype.ext ?_
-        funext i
-        change emb n (f a) i - c a = a i
-        have h2 : a i + c a = emb n (f a) i := congrFun (hf a).2 i
-        rw [← h2]
-        abel
-      right_inv := by
-        rintro ⟨⟨g, hg⟩, d⟩
-        have e₂ : (fun i => (emb n g i - d) + d) = emb n g := by
-          funext i
-          show (emb n g i - d) + d = emb n g i
-          abel
-        have huniq : c (fun i => emb n g i - d) = d :=
-          pollak_unique n (by omega) _ _ _ _ _ (hf _).1
-            ((mem_pfSet n _).mp (Finset.mem_filter.mp hg).1)
-            (hf _).2 e₂
-        have hembeq : emb n (f (fun i => emb n g i - d)) = emb n g := by
-          have h1 := (hf (fun i => emb n g i - d)).2
-          rw [huniq] at h1
-          exact h1.symm.trans e₂
-        have hfeq : f (fun i => emb n g i - d) = g := emb_injective n hembeq
-        have hmem' : f (fun i => emb n g i - d)
-            ∈ (pfSet n).filter (fun f => f z0 = f z1) := by
-          rw [hfeq]
-          exact hg
-        have hpair : ((⟨f (fun i => emb n g i - d), hmem'⟩ :
-            ↥((pfSet n).filter (fun f => f z0 = f z1))),
-            c (fun i => emb n g i - d))
-            = ((⟨g, hg⟩ : ↥((pfSet n).filter (fun f => f z0 = f z1))), d) := by
-          refine Prod.ext ?_ ?_
-          · exact Subtype.ext hfeq
-          · exact huniq
-        exact hpair }
   let e2 : ↥(Finset.univ.filter (fun a : Fin n → ZMod (n + 1) => a z0 = a z1)) ≃
       (Fin (n - 1) → ZMod (n + 1)) :=
     { toFun := fun p i => p.val ⟨i.val + 1, by
@@ -453,8 +389,14 @@ private theorem card_diag_aux (n : ℕ) (hn : 2 ≤ n) (z0 z1 : Fin n)
         have h1 : (⟨(i.val + 1) - 1, by omega⟩ : Fin (n - 1)) = i :=
           Fin.ext (Nat.add_sub_cancel _ _)
         rw [h1] }
-  have hD1 := Fintype.card_congr e1
-  rw [Fintype.card_prod, Fintype.card_coe, Fintype.card_coe, ZMod.card] at hD1
+  have hD1 := card_filter_rotInv n (by omega) (fun a => a z0 = a z1)
+    (fun a c => add_left_inj c)
+  have hemb : ∀ f : Fin n → Fin n, emb n f z0 = emb n f z1 ↔ f z0 = f z1 := by
+    intro f
+    rw [emb, emb, ZMod.natCast_eq_natCast_iff' _ _ (n + 1),
+      Nat.mod_eq_of_lt (by have hlt := (f z0).isLt; omega),
+      Nat.mod_eq_of_lt (by have hlt := (f z1).isLt; omega), Fin.val_inj]
+  rw [Finset.filter_congr (fun f _ => hemb f)] at hD1
   have hD2 := Fintype.card_congr e2
   rw [Fintype.card_coe, Fintype.card_fun, ZMod.card, Fintype.card_fin] at hD2
   have hE : ((pfSet n).filter (fun f => f z0 = f z1)).card * (n + 1)
@@ -477,39 +419,19 @@ private theorem card_diag (n : ℕ) (hn : 2 ≤ n) :
 private theorem isPF_comp_perm (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : Fin n → Fin n) :
     IsParkingFunction n (f ∘ σ) ↔ IsParkingFunction n f := by
   unfold IsParkingFunction IsPartialParkingFunction
-  constructor
-  · intro h k
-    have hk := h k
-    have heq : (Finset.univ.filter (fun i => k ≤ (f ∘ σ) i)).card =
-        (Finset.univ.filter (fun i => k ≤ f i)).card := by
-      apply Finset.card_bij (fun i _ => σ i)
-      · intro i hi
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-        exact hi
-      · intro i _ _ _ hxy
-        exact σ.injective hxy
-      · intro j hj
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-        exact ⟨σ.symm j, by simpa using hj, by simp⟩
-    rw [heq] at hk
-    exact hk
-  · intro h k
-    have hk := h k
-    have heq : (Finset.univ.filter (fun i => k ≤ f i)).card =
-        (Finset.univ.filter (fun i => k ≤ (f ∘ σ) i)).card := by
-      apply Finset.card_bij (fun i _ => σ.symm i)
-      · intro i hi
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp] at hi ⊢
-        have : f (σ (σ.symm i)) = f i := by simp
-        rw [this]
-        exact hi
-      · intro i _ _ _ hxy
-        exact σ.symm.injective hxy
-      · intro j hj
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp] at hj ⊢
-        exact ⟨σ j, by simpa using hj, by simp⟩
-    rw [heq] at hk
-    exact hk
+  have heq : ∀ k : Fin n, (Finset.univ.filter (fun i => k ≤ (f ∘ σ) i)).card =
+      (Finset.univ.filter (fun i => k ≤ f i)).card := by
+    intro k
+    apply Finset.card_bij (fun i _ => σ i)
+    · intro i hi
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+      exact hi
+    · intro i _ _ _ hxy
+      exact σ.injective hxy
+    · intro j hj
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+      exact ⟨σ.symm j, by simpa using hj, by simp⟩
+  simp only [heq]
 
 -- descent predicate for one adjacent pair
 private abbrev descentPair (n : ℕ) (f : Fin n → Fin n) (p : Fin n × Fin n) : Prop :=
@@ -589,42 +511,30 @@ private theorem mem_fiber (n : ℕ) (p : Fin n × Fin n) (f : Fin n → Fin n) :
     f ∈ fiber n p ↔ IsParkingFunction n f ∧ descentPair n f p := by
   simp [fiber, pfSet, Finset.mem_filter]
 
+/-- Let `σ` be a permutation of `Fin n` and let `P` and `P'` be decidable predicates on
+preference functions with `P' (f ∘ σ) ↔ P f` for every `f`. Then precomposition with `σ`
+matches the parking functions satisfying `P` with those satisfying `P'`, so the two sets have
+the same cardinality. -/
+private theorem card_filter_pfSet_comp_perm (n : ℕ) (σ : Equiv.Perm (Fin n))
+    (P P' : (Fin n → Fin n) → Prop) [DecidablePred P] [DecidablePred P']
+    (h : ∀ f, P' (f ∘ σ) ↔ P f) :
+    ((pfSet n).filter P).card = ((pfSet n).filter P').card := by
+  apply Finset.card_equiv (Equiv.arrowCongr σ.symm (Equiv.refl (Fin n)))
+  intro f
+  change f ∈ (pfSet n).filter P ↔ f ∘ σ ∈ (pfSet n).filter P'
+  simp [mem_pfSet, isPF_comp_perm, h]
+
 -- precomposition transfers one fiber to another
 private theorem fiber_card_comp_perm (n : ℕ) (σ : Equiv.Perm (Fin n))
     (a b : Fin n × Fin n)
     (h0 : σ a.1 = b.1) (h1 : σ a.2 = b.2)
     (hadj : a.2.1 = a.1.1 + 1) (hadjB : b.2.1 = b.1.1 + 1) :
     (fiber n b).card = (fiber n a).card := by
-  apply Finset.card_bij (fun f _ => f ∘ σ)
-  · intro f hf
-    rw [mem_fiber] at hf ⊢
-    obtain ⟨hfpf, _, hdesc⟩ := hf
-    refine ⟨(isPF_comp_perm n σ f).mpr hfpf, hadj, ?_⟩
-    change f (σ a.1) > f (σ a.2)
-    rw [h0, h1]
-    exact hdesc
-  · intro f _ g _ hfg
-    funext x
-    have hx : (f ∘ σ) (σ.symm x) = (g ∘ σ) (σ.symm x) := congrFun hfg _
-    simpa [Function.comp] using hx
-  · intro g hg
-    rw [mem_fiber] at hg
-    obtain ⟨hgpf, hadjg, hdescg⟩ := hg
-    refine ⟨g ∘ σ.symm, ?_, ?_⟩
-    · rw [mem_fiber]
-      have e0 : σ.symm b.1 = a.1 := by
-        rw [Equiv.symm_apply_eq]
-        exact h0.symm
-      have e1 : σ.symm b.2 = a.2 := by
-        rw [Equiv.symm_apply_eq]
-        exact h1.symm
-      refine ⟨(isPF_comp_perm n σ.symm g).mpr hgpf, hadjB, ?_⟩
-      change g (σ.symm b.1) > g (σ.symm b.2)
-      rw [e0, e1]
-      exact hdescg
-    · show (g ∘ σ.symm) ∘ σ = g
-      funext x
-      simp [Function.comp]
+  apply card_filter_pfSet_comp_perm n σ
+  intro f
+  change a.2.1 = a.1.1 + 1 ∧ f (σ a.1) > f (σ a.2) ↔ descentPair n f b
+  rw [h0, h1]
+  exact ⟨fun hf => ⟨hadjB, hf.2⟩, fun hf => ⟨hadj, hf.2⟩⟩
 
 -- all adjacent positions carry the same descent count
 private theorem fiber_eq_of_adj (n : ℕ) (hn : 2 ≤ n) (p : Fin n × Fin n)
@@ -683,44 +593,10 @@ private theorem card_swap_lt_gt (n : ℕ) (a b : Fin n) :
   let s : Equiv.Perm (Fin n) := Equiv.swap a b
   have es0 : s a = b := Equiv.swap_apply_left a b
   have es1 : s b = a := Equiv.swap_apply_right a b
-  apply Finset.card_bij (fun f _ => f ∘ s)
-  · intro f hf
-    simp only [Finset.mem_filter] at hf ⊢
-    obtain ⟨hfmem, hflt⟩ := hf
-    have hpf : IsParkingFunction n f := by
-      simpa [pfSet, Finset.mem_filter] using hfmem
-    refine ⟨?_, ?_⟩
-    · simpa [pfSet, Finset.mem_filter] using (isPF_comp_perm n s f).mpr hpf
-    · show (f ∘ s) a > (f ∘ s) b
-      change f (s a) > f (s b)
-      rw [es0, es1]
-      exact hflt
-  · intro f _ g _ hfg
-    funext x
-    have hx : (f ∘ s) (s.symm x) = (g ∘ s) (s.symm x) := congrFun hfg _
-    simpa [Function.comp] using hx
-  · intro g hg
-    simp only [Finset.mem_filter] at hg
-    obtain ⟨hgmem, hggt⟩ := hg
-    have hpf : IsParkingFunction n g := by
-      simpa [pfSet, Finset.mem_filter] using hgmem
-    refine ⟨g ∘ s.symm, ?_, ?_⟩
-    · simp only [Finset.mem_filter]
-      have e0 : s.symm b = a := by
-        rw [Equiv.symm_apply_eq]
-        exact es0.symm
-      have e1 : s.symm a = b := by
-        rw [Equiv.symm_apply_eq]
-        exact es1.symm
-      refine ⟨?_, ?_⟩
-      · simpa [pfSet, Finset.mem_filter] using (isPF_comp_perm n s.symm g).mpr hpf
-      · show (g ∘ s.symm) a < (g ∘ s.symm) b
-        change g (s.symm a) < g (s.symm b)
-        rw [e1, e0]
-        exact hggt
-    · show (g ∘ s.symm) ∘ s = g
-      funext x
-      simp [Function.comp]
+  apply card_filter_pfSet_comp_perm n s
+  intro f
+  change f (s a) > f (s b) ↔ f a < f b
+  rw [es0, es1]
 
 -- trichotomy partition of parking functions at two positions
 private theorem card_partition (n : ℕ) (a b : Fin n) :

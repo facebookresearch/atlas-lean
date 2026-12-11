@@ -109,6 +109,16 @@ theorem coe_map
   rfl
 
 @[simp]
+theorem map_zero
+    {R : Type*} [Monoid R]
+    [NonUnitalNonAssocSemiring A] [DistribMulAction R A] [StarAddMonoid A]
+    [NonUnitalNonAssocSemiring B] [DistribMulAction R B] [StarAddMonoid B]
+    (f : A →⋆ₙₐ[R] B) :
+    map f (zero A) = zero B := by
+  ext
+  simp [map, zero]
+
+@[simp]
 theorem map_id
     {R : Type*} [Monoid R]
     [NonUnitalNonAssocSemiring A] [DistribMulAction R A] [Star A]

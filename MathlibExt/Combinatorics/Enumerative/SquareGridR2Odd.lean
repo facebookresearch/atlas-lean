@@ -70,15 +70,14 @@ private theorem repPred_of_fixed (k : ℕ) {c : Fin (2 * k + 1) × Fin (2 * k + 
   unfold repPred
   omega
 
+/-- A cell whose two coordinates both have value `k` is fixed by the half-turn. -/
+private theorem halfTurn_eq_of_val (k : ℕ) {c : Fin (2 * k + 1) × Fin (2 * k + 1)}
+    (h1 : c.1.val = k) (h2 : c.2.val = k) : halfTurn k c = c := by
+  ext <;> simp [halfTurn] <;> omega
+
 private theorem repPred_flip (k : ℕ) {c : Fin (2 * k + 1) × Fin (2 * k + 1)}
     (hne : halfTurn k c ≠ c) : repPred k (halfTurn k c) ↔ ¬ repPred k c := by
-  have hnk : ¬ (c.1.val = k ∧ c.2.val = k) := by
-    intro h
-    apply hne
-    obtain ⟨h1, h2⟩ := h
-    have e1 : c.1.rev = c.1 := Fin.ext (by rw [rev_val]; omega)
-    have e2 : c.2.rev = c.2 := Fin.ext (by rw [rev_val]; omega)
-    exact Prod.ext e1 e2
+  have hnk : ¬ (c.1.val = k ∧ c.2.val = k) := fun h => hne (halfTurn_eq_of_val k h.1 h.2)
   have hr1 : (halfTurn k c).1.val = 2 * k - c.1.val := by
     change c.1.rev.val = _; rw [rev_val]
   have hr2 : (halfTurn k c).2.val = 2 * k - c.2.val := by
@@ -138,12 +137,8 @@ public theorem squareGrid_r2_odd {T : Type*} [Fintype T] [DecidableEq T]
     have e : {c : Fin (2 * k + 1) × Fin (2 * k + 1) //
         squareGrid_r2_odd.halfTurn k c = c} ≃ Unit :=
       { toFun := fun _ => ()
-        invFun := fun _ => ⟨(⟨k, by omega⟩, ⟨k, by omega⟩), by
-          have e1 : (⟨k, by omega⟩ : Fin (2 * k + 1)).rev = ⟨k, by omega⟩ :=
-            Fin.ext (by simp [Fin.rev]; omega)
-          have e2 : (⟨k, by omega⟩ : Fin (2 * k + 1)).rev = ⟨k, by omega⟩ :=
-            Fin.ext (by simp [Fin.rev]; omega)
-          exact Prod.ext e1 e2⟩
+        invFun := fun _ => ⟨(⟨k, by omega⟩, ⟨k, by omega⟩),
+          squareGrid_r2_odd.halfTurn_eq_of_val k rfl rfl⟩
         left_inv := fun s => by
           obtain ⟨h1, h2⟩ := squareGrid_r2_odd.halfTurn_fixed_val k s.2
           dsimp only

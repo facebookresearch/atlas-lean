@@ -129,6 +129,21 @@ private lemma norm_pow_mul_apply_le {X F : ArithmeticFunction ℂ} (hX : ∀ n, 
     rw [pow_succ', mul_assoc]
     exact norm_mul_apply_prime_pow_le hX hp ih e
 
+/-- For multiplicative `X` and `F`, a prime `p` and `i : ℕ`, the values of the convolution
+`X ^ i * F` at `p` and at `p ^ 2`, in terms of the values of `X` and `F` at `p` and `p ^ 2`. -/
+private lemma pow_mul_apply_prime_and_sq {X F : ArithmeticFunction ℂ} (hX : X.IsMultiplicative)
+    (hF : F.IsMultiplicative) {p : ℕ} (hp : p.Prime) (i : ℕ) :
+    (X ^ i * F) p = F p + i * X p ∧
+      (X ^ i * F) (p ^ 2) =
+        F (p ^ 2) + i * X p * F p + i * X (p ^ 2) + (i.choose 2 : ℕ) * X p ^ 2 := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    rw [pow_succ', mul_assoc, mul_apply_prime _ _ hp, mul_apply_prime_sq _ _ hp, ih.1, ih.2,
+      (hX.pow.mul hF).map_one, hX.map_one, Nat.choose_succ_succ', Nat.choose_one_right]
+    push_cast
+    constructor <;> ring
+
 /-! ### The Möbius function -/
 
 private lemma norm_moebius_le (n : ℕ) : ‖(μ : ArithmeticFunction ℂ) n‖ ≤ 1 := by
@@ -139,20 +154,8 @@ private lemma moebius_pow_mul_apply {F : ArithmeticFunction ℂ} (hF : F.IsMulti
     {p : ℕ} (hp : p.Prime) (i : ℕ) :
     ((μ : ArithmeticFunction ℂ) ^ i * F) p = F p - i ∧
       ((μ : ArithmeticFunction ℂ) ^ i * F) (p ^ 2) = F (p ^ 2) - i * F p + (i.choose 2 : ℕ) := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    have h1 : ((μ : ArithmeticFunction ℂ) ^ i * F) 1 = 1 :=
-      (isMultiplicative_moebius.intCast.pow.mul hF).map_one
-    have hμ1 : (μ : ArithmeticFunction ℂ) 1 = 1 := by simp [intCoe_apply]
-    have hμp : (μ : ArithmeticFunction ℂ) p = -1 := by
-      simp [intCoe_apply, moebius_apply_prime hp]
-    have hμp2 : (μ : ArithmeticFunction ℂ) (p ^ 2) = 0 := by
-      simp [intCoe_apply, moebius_apply_prime_pow hp two_ne_zero]
-    rw [pow_succ', mul_assoc, mul_apply_prime _ _ hp, mul_apply_prime_sq _ _ hp, ih.1, ih.2, h1,
-      hμ1, hμp, hμp2, Nat.choose_succ_succ', Nat.choose_one_right]
-    push_cast
-    constructor <;> ring
+  simpa [intCoe_apply, moebius_apply_prime hp, moebius_apply_prime_pow hp two_ne_zero,
+    sub_eq_add_neg] using pow_mul_apply_prime_and_sq isMultiplicative_moebius.intCast hF hp i
 
 /-! ### The indicator function of the squares -/
 
@@ -190,14 +193,8 @@ private lemma norm_sqInd_le (n : ℕ) : ‖sqInd n‖ ≤ 1 := by
 private lemma sqInd_pow_mul_apply {F : ArithmeticFunction ℂ} (hF : F.IsMultiplicative)
     {p : ℕ} (hp : p.Prime) (j : ℕ) :
     (sqInd ^ j * F) p = F p ∧ (sqInd ^ j * F) (p ^ 2) = F (p ^ 2) + j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have h1 : (sqInd ^ j * F) 1 = 1 := (sqInd_mult.pow.mul hF).map_one
-    rw [pow_succ', mul_assoc, mul_apply_prime _ _ hp, mul_apply_prime_sq _ _ hp, ih.1, ih.2, h1,
-      sqInd_one, sqInd_apply_prime hp, sqInd_apply_sq hp]
-    push_cast
-    constructor <;> ring
+  simpa [sqInd_apply_prime hp, sqInd_apply_sq hp] using
+    pow_mul_apply_prime_and_sq sqInd_mult hF hp j
 
 private lemma sq_injective : Function.Injective (fun m : ℕ => m ^ 2) :=
   Nat.pow_left_injective two_ne_zero

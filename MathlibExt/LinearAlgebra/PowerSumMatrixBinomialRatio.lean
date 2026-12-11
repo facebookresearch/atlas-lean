@@ -29,7 +29,7 @@ import MathlibExt.LinearAlgebra.PowerSumMatrix
 
 For positive `k`, the sum of the signed binomial ratios is `2 / (k * (k + 1))`.
 The identity also holds at `k = 0` with Lean's convention for division by zero.
-For `k ≥ 2`, integrate the trace of the `k`-th power of `diag(x, 1 - x)` over `[0, 1]`:
+For positive `k`, integrate the trace of the `k`-th power of `diag(x, 1 - x)` over `[0, 1]`:
 the determinant terms give equal-power beta integrals, while reflection reduces the trace
 integral to twice the integral of `x ^ k`.
 
@@ -51,7 +51,7 @@ $x^k$ gives the asymptotic equivalence in Theorem 3.
   trace formula by Ding, Zhu and Wang.
 * Wu-Sheng Wang, *Some properties of k-gamma and k-beta functions*, ITM Web of Conferences 7
   (2016), Article 07003, pp. 1–6. Cited for the beta–gamma identity in the proof of Lemma 3.
-* `MathlibExt.LinearAlgebra.PowerSumMatrix` supplies `trace_pow_two`;
+* `MathlibExt.LinearAlgebra.PowerSumMatrix` supplies `pow_add_one_sub_pow_eq_sum`;
   `MathlibExt.Analysis.SpecialFunctions.Gamma.BetaPowerProduct` supplies
   `intervalIntegral.integral_pow_one_sub_pow`.
 -/
@@ -61,29 +61,12 @@ namespace MathlibExt.LinearAlgebra.PowerSumMatrixWanted
 open Finset intervalIntegral
 open MeasureTheory (volume)
 
-private theorem sum_choose_div_choose_eq_real {k : ℕ} (hk : 2 ≤ k) :
+private theorem sum_choose_div_choose_eq_real {k : ℕ} (hk : 1 ≤ k) :
     ∑ r ∈ range (k / 2 + 1),
         (-1 : ℝ) ^ r / (((k - r : ℕ) : ℝ) * (2 * r + 1)) *
           (Nat.choose (k - r) r : ℝ) * (Nat.choose (2 * r) r : ℝ)⁻¹ =
       2 / ((k : ℝ) * (k + 1)) := by
-  let c (r : ℕ) : ℝ := (-1 : ℝ) ^ r *
-    (((k - r - 1).factorial : ℝ) / ((r.factorial : ℝ) * ((k - 2 * r).factorial : ℝ)))
-  have htrace (x : ℝ) : x ^ k + (1 - x) ^ k = (k : ℝ) *
-      ∑ r ∈ range (k / 2 + 1), c r * (x ^ r * (1 - x) ^ r) := by
-    let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![x, 1 - x]
-    have hpow : (M ^ k).trace = x ^ k + (1 - x) ^ k := by
-      simp [M, Matrix.diagonal_pow, Fin.sum_univ_two]
-    have htr : M.trace = 1 := by
-      simp [M, Fin.sum_univ_two]
-    have hdet : M.det = x * (1 - x) := by
-      simp [M, Matrix.det_diagonal, Fin.prod_univ_two]
-    obtain ⟨m, rfl | rfl⟩ : ∃ m : ℕ, k = 2 * m ∨ k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    · simpa only [hpow, hdet, htr, one_pow, mul_one, mul_pow, c, Nat.cast_mul,
-        Nat.cast_ofNat, show 2 * m / 2 = m by omega] using (trace_pow_two M m (by omega)).1
-    · have hindex (r : ℕ) : 2 * m + 1 - r - 1 = 2 * m - r := by omega
-      simpa only [hpow, hdet, htr, one_pow, mul_one, mul_pow, c, Nat.cast_add, Nat.cast_mul,
-        Nat.cast_ofNat, Nat.cast_one, hindex, show (2 * m + 1) / 2 = m by omega] using
-        (trace_pow_two M m (by omega)).2
+  let c (r : ℕ) : ℝ := (-1 : ℝ) ^ r / ((k - r : ℕ) : ℝ) * ((k - r).choose r : ℝ)
   have hleft : (∫ x in (0 : ℝ)..1, x ^ k + (1 - x) ^ k) = 2 / ((k : ℝ) + 1) := by
     have hp : IntervalIntegrable (fun x : ℝ ↦ x ^ k) volume 0 1 :=
       (continuous_id.pow k).intervalIntegrable 0 1
@@ -102,7 +85,7 @@ private theorem sum_choose_div_choose_eq_real {k : ℕ} (hk : 2 ≤ k) :
     2 / ((k : ℝ) + 1) = ∫ x in (0 : ℝ)..1, x ^ k + (1 - x) ^ k := hleft.symm
     _ = ∫ x in (0 : ℝ)..1, (k : ℝ) *
         ∑ r ∈ range (k / 2 + 1), c r * (x ^ r * (1 - x) ^ r) :=
-      integral_congr fun x _ ↦ htrace x
+      integral_congr fun x _ ↦ pow_add_one_sub_pow_eq_sum x k hk
     _ = (k : ℝ) * ∑ r ∈ range (k / 2 + 1),
         c r * (1 / ((2 * r + 1 : ℝ) * ((2 * r).choose r : ℝ))) := by
       rw [integral_const_mul, integral_finsetSum hi]
@@ -111,27 +94,8 @@ private theorem sum_choose_div_choose_eq_real {k : ℕ} (hk : 2 ≤ k) :
   calc
     _ = ∑ r ∈ range (k / 2 + 1),
         c r * (1 / ((2 * r + 1 : ℝ) * ((2 * r).choose r : ℝ))) := by
-      refine sum_congr rfl fun r hr ↦ ?_
-      rw [mem_range] at hr
-      have hkr : 0 < k - r := by omega
-      have hrk : r ≤ k - r := by omega
-      have hsub : k - r - r = k - 2 * r := by omega
-      have hkrR : ((k - r : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hkr.ne'
-      have hchoose : (k - r).choose r * r.factorial * (k - 2 * r).factorial =
-          (k - r) * (k - r - 1).factorial := calc
-        _ = (k - r).factorial := by
-          simpa only [hsub] using Nat.choose_mul_factorial_mul_factorial hrk
-        _ = _ := by
-          simpa only [Nat.sub_add_cancel (show 1 ≤ k - r by omega)] using
-            Nat.factorial_succ (k - r - 1)
-      have hcoeff : ((k - r).choose r : ℝ) / ((k - r : ℕ) : ℝ) =
-          ((k - r - 1).factorial : ℝ) / ((r.factorial : ℝ) * ((k - 2 * r).factorial : ℝ)) := by
-        apply (div_eq_div_iff hkrR (by positivity)).2
-        rw [← mul_assoc, mul_comm _ ((k - r : ℕ) : ℝ)]
-        exact_mod_cast hchoose
-      simp only [c]
-      rw [← hcoeff]
-      simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
+      refine sum_congr rfl fun r _ ↦ ?_
+      simp only [c, div_eq_mul_inv, mul_inv_rev, one_mul]
       ring
     _ = _ := by
       rw [mul_comm (k : ℝ)] at hsum
@@ -155,13 +119,12 @@ public theorem sum_choose_div_choose_eq (k : ℕ) :
           (Nat.choose (k - r) r : ℚ) *
           (Nat.choose (2 * r) r : ℚ)⁻¹ =
       2 / ((k : ℚ) * (k + 1)) := by
-  by_cases hk : 2 ≤ k
+  rcases k.eq_zero_or_pos with rfl | hk
+  · norm_num [Finset.sum_range_succ]
   · apply Rat.cast_injective (α := ℝ)
     simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_inv, Rat.cast_pow,
       Rat.cast_neg, Rat.cast_add, Rat.cast_natCast, Rat.cast_one, Rat.cast_ofNat] using
       sum_choose_div_choose_eq_real hk
-  · obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
-    all_goals norm_num [Finset.sum_range_succ]
 
 open Filter
 open scoped Topology

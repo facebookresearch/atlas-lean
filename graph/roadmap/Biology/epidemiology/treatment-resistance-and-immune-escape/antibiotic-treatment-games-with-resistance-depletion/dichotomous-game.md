@@ -1,0 +1,8 @@
+# Dichotomous Game
+
+Coarsened antibiotic-treatment game. Two physicians (`Fin 2`) each see one patient per
+period; the E-state counts remaining antibiotic doses. The continuous diagnostic signal has
+been coarsened to high/low at threshold `T`: `F T` is the probability of a low signal and
+`pH` (`pL`) the induced posterior of a high (low) signal. Effectiveness per dose is `α`;
+`r1` and `r2` are the utilities of a bacterial infection without and with effective
+treatment.

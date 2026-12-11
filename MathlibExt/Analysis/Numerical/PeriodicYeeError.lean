@@ -311,6 +311,19 @@ theorem errorForcing_pairNorm_le {N : ℕ} (hN : 0 < N)
 
 /-! ## D. Discrete evolution with forcing -/
 
+/-- If `E` advances by the leapfrog step plus a forcing `F`, and `I`
+advances by the leapfrog step alone, then at every step `k` the
+difference `E (k + 1) - I (k + 1)` is the leapfrog step of
+`E k - I k` plus the same forcing `F k`. -/
+private theorem sub_orbit_forced_step {N : ℕ} (h c dt : ℝ)
+    (E I F : ℕ → (Fin N → ℝ) × (Fin N → ℝ))
+    (hE : ∀ k : ℕ, E (k + 1) = leapfrogStep h c dt (E k).1 (E k).2 + F k)
+    (hI : ∀ k : ℕ, I (k + 1) = leapfrogStep h c dt (I k).1 (I k).2) (k : ℕ) :
+    E (k + 1) - I (k + 1) =
+      leapfrogStep h c dt (E k - I k).1 (E k - I k).2 + F k := by
+  rw [hE, hI, Prod.fst_sub, Prod.snd_sub, leapfrogStep_sub]
+  abel
+
 /-- Discrete variation of constants with the stability bound: a pair
 sequence advanced by the leapfrog step plus a forcing of pair norm at
 most `phi` stays within `sqrt((1 + rho) / (1 - rho))` times the initial
@@ -323,10 +336,6 @@ theorem pairNorm_le_of_forced_leapfrog {N : ℕ}
     (hF : ∀ k : ℕ, pairNorm h (F k).1 (F k).2 ≤ phi) (n : ℕ) :
     pairNorm h (E n).1 (E n).2 ≤
       Real.sqrt ((1 + rho) / (1 - rho)) * (pairNorm h (E 0).1 (E 0).2 + n * phi) := by
-  have hstep_sub : ∀ p q : (Fin N → ℝ) × (Fin N → ℝ),
-      leapfrogStep h c dt (p - q).1 (p - q).2 =
-        leapfrogStep h c dt p.1 p.2 - leapfrogStep h c dt q.1 q.2 :=
-    fun p q => leapfrogStep_sub h c dt p.1 p.2 q.1 q.2
   induction n generalizing E F with
   | zero =>
     simpa [leapfrogIterate] using
@@ -336,21 +345,19 @@ theorem pairNorm_le_of_forced_leapfrog {N : ℕ}
         ∀ k, I k = leapfrogIterate h c dt (E 0).1 (E 0).2 k := ⟨_, fun _ => rfl⟩
     have hIs : ∀ k, I (k + 1) = leapfrogStep h c dt (I k).1 (I k).2 := by
       intro k; rw [hI, hI]; rfl
-    obtain ⟨E', hE'⟩ : ∃ E' : ℕ → (Fin N → ℝ) × (Fin N → ℝ),
-        ∀ k, E' k = E (k + 1) - I (k + 1) := ⟨_, fun _ => rfl⟩
-    have hrec : ∀ k, E' (k + 1) = leapfrogStep h c dt (E' k).1 (E' k).2 + F (k + 1) := by
-      intro k
-      rw [hE', hE', hE (k + 1), hIs (k + 1), hstep_sub]
-      abel
+    let E' : ℕ → (Fin N → ℝ) × (Fin N → ℝ) := fun k => E (k + 1) - I (k + 1)
     have hE'0 : E' 0 = F 0 := by
-      rw [hE', hE 0, hIs 0, hI 0]
+      show E 1 - I 1 = F 0
+      rw [hE 0, hIs 0, hI 0]
       change _ + F 0 - leapfrogStep h c dt (E 0).1 (E 0).2 = F 0
       abel
-    have h1 := ih E' (fun k => F (k + 1)) hrec (fun k => hF (k + 1))
+    have h1 := ih E' (fun k => F (k + 1))
+      (fun k => sub_orbit_forced_step h c dt E I F hE hIs (k + 1)) (fun k => hF (k + 1))
     rw [hE'0] at h1
     have h2 := leapfrogIterate_pairNorm_le h c dt rho hh hc hdt hr hrho (E 0).1 (E 0).2 (n + 1)
     rw [← hI] at h2
-    have hdecomp : E (n + 1) = I (n + 1) + E' n := by rw [hE']; abel
+    have hdecomp : E (n + 1) = I (n + 1) + E' n :=
+      (add_sub_cancel (I (n + 1)) (E (n + 1))).symm
     have hK : 0 ≤ Real.sqrt ((1 + rho) / (1 - rho)) := Real.sqrt_nonneg _
     have hF0 := hF 0
     calc pairNorm h (E (n + 1)).1 (E (n + 1)).2
@@ -386,28 +393,16 @@ theorem leapfrogPairError_le {N : ℕ} (hN : 0 < N)
     (u0 v0 : Fin N → ℝ) (n : ℕ) (hn : (n : ℝ) * dt ≤ T) :
     leapfrogPairError u v h c dt u0 v0 n ≤
       globalErrorBound rho T L c Mt Mx dt h (initialPairMismatch u v h dt u0 v0) := by
-  obtain ⟨Ex, hEx⟩ : ∃ Ex : ℕ → (Fin N → ℝ) × (Fin N → ℝ), ∀ k,
-      Ex k = ((sampledU u dt h k : Fin N → ℝ), (sampledV v dt h k : Fin N → ℝ)) -
-        leapfrogIterate h c dt u0 v0 k := ⟨_, fun _ => rfl⟩
-  have hrec : ∀ k, Ex (k + 1) =
-      leapfrogStep h c dt (Ex k).1 (Ex k).2 + errorForcing u v h c dt k := by
-    intro k
-    rw [hEx, hEx, sampled_succ_eq_leapfrogStep_add_errorForcing u v h c dt k]
-    have hs := leapfrogStep_sub h c dt (sampledU u dt h k) (sampledV v dt h k)
-      (leapfrogIterate h c dt u0 v0 k).1 (leapfrogIterate h c dt u0 v0 k).2
-    rw [Prod.fst_sub, Prod.snd_sub, hs]
-    rw [show leapfrogIterate h c dt u0 v0 (k + 1) =
-      leapfrogStep h c dt (leapfrogIterate h c dt u0 v0 k).1
-        (leapfrogIterate h c dt u0 v0 k).2 from rfl]
-    abel
+  let Sx : ℕ → (Fin N → ℝ) × (Fin N → ℝ) := fun k => (sampledU u dt h k, sampledV v dt h k)
+  let Ex : ℕ → (Fin N → ℝ) × (Fin N → ℝ) := fun k => Sx k - leapfrogIterate h c dt u0 v0 k
   have hb := pairNorm_le_of_forced_leapfrog h c dt rho (4 * consistencyEta L dt c Mt Mx h)
-    hh hc hdt hr hrho Ex (errorForcing u v h c dt) hrec
+    hh hc hdt hr hrho Ex (errorForcing u v h c dt)
+    (sub_orbit_forced_step h c dt Sx (leapfrogIterate h c dt u0 v0) (errorForcing u v h c dt)
+      (sampled_succ_eq_leapfrogStep_add_errorForcing u v h c dt) (fun _ => rfl))
     (fun k => errorForcing_pairNorm_le hN h dt c L Mt Mx rho hh hdt hc hL hMt hMx hr hrho
       u v hsol k) n
-  have h0 : pairNorm h (Ex 0).1 (Ex 0).2 = initialPairMismatch u v h dt u0 v0 := by
-    rw [hEx]; rfl
-  have hn' : pairNorm h (Ex n).1 (Ex n).2 = leapfrogPairError u v h c dt u0 v0 n := by
-    rw [hEx]; rfl
+  have h0 : pairNorm h (Ex 0).1 (Ex 0).2 = initialPairMismatch u v h dt u0 v0 := rfl
+  have hn' : pairNorm h (Ex n).1 (Ex n).2 = leapfrogPairError u v h c dt u0 v0 n := rfl
   rw [h0, hn'] at hb
   refine hb.trans ?_
   unfold globalErrorBound

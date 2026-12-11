@@ -151,15 +151,12 @@ theorem bernoulli_along_streamline
       (fun τ => p (γ τ) / ρ + ‖u (γ τ)‖ ^ 2 / 2 + Φ (γ τ)) 0 t := by
     intro t ht
     have hγt : HasDerivAt γ (u (γ t)) t := (hγ t ht).hasDerivAt (hs.mem_nhds ht)
-    have hH : HasFDerivAt (fun y => p y / ρ + ‖u y‖ ^ 2 / 2 + Φ y)
-        ((ρ⁻¹ : ℝ) • (fderiv ℝ p (γ t)) +
-          (2⁻¹ : ℝ) • (2 • (innerSL ℝ) (u (γ t)) ∘SL (fderiv ℝ u (γ t))) +
-          (fderiv ℝ Φ (γ t))) (γ t) :=
-      ((pressure_hasFDerivAt p ρ (γ t) (hp t ht).hasFDerivAt).add
-        (kinetic_hasFDerivAt u (γ t) (hu t ht).hasFDerivAt)).add (hΦ t ht).hasFDerivAt
+    have hH : DifferentiableAt ℝ (fun y => p y / ρ + ‖u y‖ ^ 2 / 2 + Φ y) (γ t) := by
+      have := (hu t ht).norm_sq ℝ
+      fun_prop (disch := assumption)
     have h0 := bernoulli_head_directional_deriv_eq_zero u p Φ ρ hρ (γ t)
       (hu t ht).hasFDerivAt (hp t ht).hasFDerivAt (hΦ t ht).hasFDerivAt (hEuler t ht)
-    have hcomp := hH.differentiableAt.hasFDerivAt.comp_hasDerivAt t hγt
+    have hcomp := hH.hasFDerivAt.comp_hasDerivAt t hγt
     rw [h0] at hcomp
     exact hcomp
   exact hs.is_const_of_deriv_eq_zero hs'

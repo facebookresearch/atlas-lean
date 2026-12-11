@@ -184,6 +184,24 @@ theorem fromTransport_comp_toTransport :
     𝟙 (H X.asOld Y.asOld) = 𝟙 (H X.asOld Y.asOld)
   rw [Category.comp_id, Iso.inv_hom_id]
 
+/-- The comparison of two Hom transports of the same enrichment, on the original objects. -/
+def comparisonFunctor (K : C → C → V) (k : ∀ X Y : C, (X ⟶[V] Y) ≅ K X Y) :
+    @EnrichedFunctor V _ _ C (enrichedCategoryOnOriginalObjects H e)
+      C (enrichedCategoryOnOriginalObjects K k) := by
+  refine @EnrichedFunctor.mk V _ _ C (enrichedCategoryOnOriginalObjects H e)
+    C (enrichedCategoryOnOriginalObjects K k) id (fun X Y => (e X Y).inv ≫ (k X Y).hom) ?_ ?_
+  · intro X
+    change (enrichedCategoryOnOriginalObjects H e).id X ≫ (e X X).inv ≫ (k X X).hom =
+      (enrichedCategoryOnOriginalObjects K k).id X
+    rw [← Category.assoc, onOriginal_id_inv, onOriginal_id]
+  · intro X Y Z
+    change (enrichedCategoryOnOriginalObjects H e).comp X Y Z ≫ (e X Z).inv ≫ (k X Z).hom =
+      (((e X Y).inv ≫ (k X Y).hom) ⊗ₘ ((e Y Z).inv ≫ (k Y Z).hom)) ≫
+        (enrichedCategoryOnOriginalObjects K k).comp X Y Z
+    rw [← Category.assoc, onOriginal_comp_inv, ← tensorHom_comp_tensorHom_assoc,
+      onOriginal_comp_hom]
+    exact Category.assoc _ _ _
+
 end CategoryTheory.EnrichedHomTransport
 
 end

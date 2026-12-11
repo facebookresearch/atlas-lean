@@ -1,0 +1,19 @@
+# Graphical representation of the two-type Moran model with selection and mutation
+
+Fix a population size $N \ge 1$, a selective advantage $s_N \ge 0$, a mutation rate $u_N \ge 0$ and $\nu_0, \nu_1 \in [0, 1]$ with $\nu_0 + \nu_1 = 1$. The graphical representation of the two-type Moran model consists of $N$ lines, one for each individual, and of the following graphical elements, laid down in continuous time by independent Poisson processes, regardless of types:
+
+- a neutral arrow from line $i$ to line $j$ at rate $1/(2N)$ for each ordered pair $(i, j)$, $i = j$ included (such an arrow changes nothing);
+- a selective arrow from line $i$ to line $j$ at rate $s_N/N$ for each ordered pair $(i, j)$, $i = j$ included;
+- on each line, a mutation mark to type $0$ at rate $u_N \nu_0$ and a mutation mark to type $1$ at rate $u_N \nu_1$.
+
+Given the types in $\{0, 1\}$ of the $N$ individuals at time $0$, the types at all later times are determined by reading the elements forward in time: at a neutral arrow the individual at the tip takes the type of the individual at the tail; at a selective arrow it does so only if the individual at the tail has type $0$, and the arrow is ignored otherwise; at a mutation mark to type $j$ the individual takes type $j$. The resulting type process is the two-type Moran model with fecundity selection and mutation: an individual of type $0$ (the beneficial type) reproduces at rate $1/2 + s_N$ and one of type $1$ at rate $1/2$, its single offspring inheriting its type and replacing an individual chosen uniformly from the population, possibly the parent, and each individual mutates at rate $u_N$, to type $j$ with probability $\nu_j$. Reading a selective arrow instead as used exactly when the individual at its tip has type $1$ gives the model with viability selection, in which type $1$ dies at rate $1/2 + s_N$ and type $0$ at rate $1/2$.
+
+## Remarks
+
+Since the elements are laid down at constant rates, one realization serves every initial type configuration, and its law is the same forward and backward in time. For every realization, the proportion $X^N_t$ of type $0$ at time $t$ is the same under fecundity and viability selection, since in both it increases by $1/N$ exactly when an arrow, neutral or selective, points from a type-$0$ to a type-$1$ individual, and decreases by $1/N$ exactly when a neutral arrow points from a type-$1$ to a type-$0$ individual.
+
+In the diffusion limit, $N s_N \to \sigma$ and $N u_N \to \vartheta$ with time sped up by the factor $N$, $X^N$ converges in distribution to the Wright–Fisher diffusion with generator $\tfrac12 x(1 - x) f'' + \bigl(\sigma x(1 - x) + \vartheta\nu_0 (1 - x) - \vartheta\nu_1 x\bigr) f'$, the [Wright–Fisher generator with selection and mutation](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md) with $\alpha = \sigma$, $\theta_1 = 2\vartheta\nu_0$ and $\theta_2 = 2\vartheta\nu_1$. Tracing the elements backward from a sample gives the [ancestral selection graph](ancestral-selection-graph-of-a-sample.md).
+
+## Sources
+
+- E. Baake and A. Wakolbinger, *Lines of descent under selection*, J. Stat. Phys. 172 (2018), 156–174, <https://doi.org/10.1007/s10955-017-1921-9>, Section 2 and Fig. 1 (the model, its untyped graphical representation, fecundity and viability selection, the coincidence of $X^N_t$ under both, and the diffusion limit (4)). The generator above is the one written out in the proof of Proposition 1; in the preprint, (4) writes the limit as $dX_t = \alpha(X_t)\,dt + \sqrt{\beta(X_t)}\,dW_t$ with $\beta(x) = \tfrac12 x(1 - x)$, whose second-order coefficient would be $\tfrac14 x(1 - x)$, so the page follows the generator, which matches coalescence at rate $1$ per pair of lines. Section, figure, equation and page numbers as in the preprint arXiv:1710.08209v1, pp. 3–6, which was read.

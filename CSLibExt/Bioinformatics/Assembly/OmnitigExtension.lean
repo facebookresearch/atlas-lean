@@ -138,25 +138,34 @@ private theorem exists_closedPath_sibling (hG : ∀ u v : V, ∃ p, WalkFrom G u
 private theorem path_nodup {p : List E} (hp : IsPath G p) : p.Nodup :=
   List.Nodup.of_map G.tgt hp.2.2.1
 
+private theorem walk_chain_at {l : List E} (h : IsWalk G l) {k : ℕ} (hk1 : 1 ≤ k)
+    (hk : k < l.length) :
+    G.tgt (l[k - 1]'(by omega)) = G.src l[k] := by
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+  simpa using List.isChain_iff_getElem.mp h m hk
+
+/-- In a path `p` with first edge `e₀`, no edge at a positive index `k < p.length` has the
+same source as `e₀`. -/
+private theorem path_src_ne_head {p : List E} (hp : IsPath G p) {e₀ : E} (he₀ : e₀ ∈ p.head?)
+    {k : ℕ} (hk : k < p.length) (hpos : 0 < k) : G.src p[k] ≠ G.src e₀ := by
+  intro heq
+  apply hp.2.2.2 e₀ he₀
+  rw [← heq, ← walk_chain_at G hp.2.1 hpos hk]
+  have hb : k - 1 < (p.map G.tgt).dropLast.length := by simp; omega
+  simpa only [List.getElem_dropLast, List.getElem_map] using List.getElem_mem hb
+
 -- In a path, the source of an edge determines its position.
 private theorem path_src_inj {p : List E} (hp : IsPath G p) {k₁ k₂ : ℕ} (h₁ : k₁ < p.length)
     (h₂ : k₂ < p.length) (h : G.src p[k₁] = G.src p[k₂]) : k₁ = k₂ := by
-  have hsrc : ∀ k (hk : k < p.length), 0 < k → G.src p[k] = G.tgt p[k - 1] := by
-    intro k hk hpos
-    have := List.isChain_iff_getElem.mp hp.2.1 (k - 1) (by omega)
-    simpa only [show k - 1 + 1 = k by omega] using this.symm
-  have hfirst : ∀ k (hk : k < p.length), 0 < k → G.src p[0] ≠ G.src p[k] := by
-    intro k hk hpos heq
-    apply hp.2.2.2 p[0] (by simp [List.head?_eq_getElem?])
-    rw [heq, hsrc k hk hpos]
-    have hb : k - 1 < (p.map G.tgt).dropLast.length := by simp; omega
-    simpa only [List.getElem_dropLast, List.getElem_map] using List.getElem_mem hb
+  have hsrc : ∀ k (hk : k < p.length), 0 < k → G.src p[k] = G.tgt p[k - 1] :=
+    fun k hk hpos => (walk_chain_at G hp.2.1 hpos hk).symm
+  have h0 : p[0] ∈ p.head? := by simp [List.head?_eq_getElem?]
   rcases Nat.eq_zero_or_pos k₁ with hk₁ | hk₁ <;> rcases Nat.eq_zero_or_pos k₂ with hk₂ | hk₂
   · omega
   · subst hk₁
-    exact absurd h (hfirst k₂ h₂ hk₂)
+    exact absurd h.symm (path_src_ne_head G hp h0 h₂ hk₂)
   · subst hk₂
-    exact absurd h.symm (hfirst k₁ h₁ hk₁)
+    exact absurd h (path_src_ne_head G hp h0 h₁ hk₁)
   · rw [hsrc k₁ h₁ hk₁, hsrc k₂ h₂ hk₂] at h
     have hm₁ : k₁ - 1 < (p.map G.tgt).length := by simp; omega
     have hm₂ : k₂ - 1 < (p.map G.tgt).length := by simp; omega
@@ -183,11 +192,18 @@ private theorem getElem_ext_of_le {f g : E} {W : List E} {k : ℕ} (hk1 : 1 ≤ 
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   simp [List.getElem_append_left (show m < W.length by omega)]
 
-private theorem walk_chain_at {l : List E} (h : IsWalk G l) {k : ℕ} (hk1 : 1 ≤ k)
-    (hk : k < l.length) :
-    G.tgt (l[k - 1]'(by omega)) = G.src l[k] := by
-  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  simpa using List.isChain_iff_getElem.mp h m hk
+/-- Let `C` be a closed walk at `h(f)` and `W` a list with no arc whose head is `h(f)`. If
+`C[m] = W[m]` for an index `m` with `m < W.length` and `m < C.length`, then `m + 1 < C.length`,
+that is, `C[m]` is not the last edge of `C`. -/
+private theorem closedWalk_succ_lt_length {f : E} {W : List E} (hW : ∀ e ∈ W, G.tgt e ≠ G.tgt f)
+    {C : List E} (hCw : WalkFrom G (G.tgt f) (G.tgt f) C) {m : ℕ} (hm : m < W.length)
+    (hmC : m < C.length) (hCm : C[m] = W[m]) : m + 1 < C.length := by
+  by_contra hge
+  have hlast : C[m] ∈ C.getLast? := by
+    rw [List.getLast?_eq_getElem?]
+    simp [show C.length - 1 = m by omega]
+  have h1 : G.tgt W[m] = G.tgt f := hCm ▸ hCw.tgt_eq_of_mem_getLast? hlast
+  exact hW W[m] (List.getElem_mem hm) h1
 
 -- The tail of an omnitig `f :: W` that never returns to `h(f)` begins every closed path through
 -- `h(f)` that avoids `f`.
@@ -199,33 +215,25 @@ private theorem omnitig_tail_prefix {f : E} {W : List E} (hw : IsOmnitig G (f ::
       G.tgt (f :: W)[k] = G.src (f :: W)[k + 1] :=
     fun k hk => List.isChain_iff_getElem.mp hw.2.1 k hk
   have hlastC : ∀ d ∈ C.getLast?, G.tgt d = G.tgt f := fun d hd => hCw.tgt_eq_of_mem_getLast? hd
-  intro m
+  intro m hm
+  obtain ⟨d, hd⟩ : ∃ d, d ∈ C.getLast? := ⟨_, List.getLast?_eq_some_getLast hC.1⟩
+  have hdf : d ≠ f := fun h => hCf (h ▸ List.mem_of_getLast? hd)
+  have hW0 : 0 < W.length := by omega
+  have h01 := hchain 0 (by simpa using hW0)
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at h01
   induction m with
   | zero =>
-    intro hm
     have hpos : 0 < C.length := List.length_pos_iff.mpr hC.1
     refine ⟨hpos, ?_⟩
     by_contra hne
     have hsrc : G.src C[0] = G.tgt f :=
       hCw.src_eq_of_mem_head? (by simp [List.head?_eq_getElem?])
-    obtain ⟨d, hd⟩ : ∃ d, d ∈ C.getLast? := ⟨_, List.getLast?_eq_some_getLast hC.1⟩
-    have hdf : d ≠ f := fun h => hCf (h ▸ List.mem_of_getLast? hd)
-    have h01 := hchain 0 (by simp; omega)
-    simp only [List.getElem_cons_zero, List.getElem_cons_succ] at h01
     exact hw.2.2 1 1 le_rfl le_rfl (by simp; omega) C hC C[0]
       (by simp [List.head?_eq_getElem?]) d hd (by simpa [hsrc] using h01)
       (by simpa using (hlastC d hd).trans h01) (by simpa using hne) (by simpa using hdf)
   | succ m ih =>
-    intro hm
     obtain ⟨hmC, hCm⟩ := ih (by omega)
-    have hm1C : m + 1 < C.length := by
-      by_contra hge
-      have hlast : C[m] ∈ C.getLast? := by
-        rw [List.getLast?_eq_getElem?]
-        simp [show C.length - 1 = m by omega]
-      have h1 := hlastC _ hlast
-      rw [hCm] at h1
-      exact hW _ (List.getElem_mem _) h1
+    have hm1C : m + 1 < C.length := closedWalk_succ_lt_length G hW hCw (by omega) hmC hCm
     refine ⟨hm1C, ?_⟩
     by_contra hne
     have hsrc : G.src C[m + 1] = G.src W[m + 1] := by
@@ -236,12 +244,8 @@ private theorem omnitig_tail_prefix {f : E} {W : List E} (hw : IsOmnitig G (f ::
     have hdrop := hC.drop (m + 1) hm1C
     have hhead : C[m + 1] ∈ (C.drop (m + 1)).head? := by
       simp [List.head?_eq_getElem?, List.getElem?_drop]
-    obtain ⟨d, hd⟩ : ∃ d, d ∈ C.getLast? := ⟨_, List.getLast?_eq_some_getLast hC.1⟩
     have hdd : d ∈ (C.drop (m + 1)).getLast? := by
       simpa [List.getLast?_drop, Nat.not_le.mpr hm1C] using hd
-    have hdf : d ≠ f := fun h => hCf (h ▸ List.mem_of_getLast? hd)
-    have h01 := hchain 0 (by simp; omega)
-    simp only [List.getElem_cons_zero, List.getElem_cons_succ] at h01
     exact hw.2.2 1 (m + 2) le_rfl (by omega) (by simp; omega) _ hdrop C[m + 1] hhead d hdd
       (by simpa using hsrc) (by simpa using (hlastC d hd).trans h01) (by simpa using hne)
       (by simpa using hdf)
@@ -317,13 +321,8 @@ private theorem omnitig_tail_prefix' {f : E} {W : List E} (hw : IsOmnitig G (f :
     rcases Nat.eq_zero_or_pos W.length with h0 | hpos
     · rw [h0]; exact List.length_pos_iff.mpr hC.1
     · obtain ⟨hmC, hCm⟩ := hpre (W.length - 1) (by omega)
-      by_contra hge
-      have hlast : C[W.length - 1] ∈ C.getLast? := by
-        rw [List.getLast?_eq_getElem?]
-        simp [show C.length - 1 = W.length - 1 by omega]
-      have h1 := hCw.tgt_eq_of_mem_getLast? hlast
-      rw [hCm] at h1
-      exact hW _ (List.getElem_mem _) h1
+      have := closedWalk_succ_lt_length G hW hCw (by omega) hmC hCm
+      omega
   exact ⟨hlt, fun m hm => (hpre m hm).2⟩
 
 -- The reverse implication of the extension property, for a candidate forbidden path that
@@ -440,12 +439,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     have hk : p₁.length + 1 + q < p.length := by omega
     have hpk : p₂[q] = p[p₁.length + 1 + q] := by
       simp only [← hdrop₂, List.getElem_drop]
-    have hc := walk_chain_at G hp.2.1 (k := p₁.length + 1 + q) (by omega) hk
-    rw [← hpk, heq, ← hsrc] at hc
-    apply hp.2.2.2 f₁ hf₁
-    rw [← hc]
-    have hb : p₁.length + 1 + q - 1 < (p.map G.tgt).dropLast.length := by simp; omega
-    simpa only [List.getElem_dropLast, List.getElem_map] using List.getElem_mem hb
+    exact path_src_ne_head G hp hf₁ hk (by omega) (by rw [← hpk, heq, hsrc])
   -- Step 4: the closed path through a sibling of `f` starts with `W`.
   obtain ⟨C, hC, hCw, hCf, hCl⟩ := exists_closedPath_sibling G hG hff ht
   obtain ⟨hlt, hpre⟩ := omnitig_tail_prefix' G hw hW hC hCw hCf

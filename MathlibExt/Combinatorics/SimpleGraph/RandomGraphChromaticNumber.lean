@@ -71,28 +71,33 @@ private lemma independent_iff {n : ℕ} (R : Finset (Fin n)) (ω : Pair n → Bo
       (mem_filter.mpr ⟨mem_univ _, insert_subset ha (singleton_subset_iff.mpr hb)⟩)
     simp_all
 
+/-- Union bound over the `k`-subsets of `Fin n`: if `μ` is a finite measure and every event
+`E R` with `R.card = k` has `μ.real (E R) ≤ b`, then the event that `ω ∈ E R` for some
+`k`-subset `R` has `μ.real` at most `n.choose k * b`. -/
+private lemma measureReal_exists_card_le {n : ℕ} (μ : Measure (Pair n → Bool))
+    [IsFiniteMeasure μ] (k : ℕ) (E : Finset (Fin n) → Set (Pair n → Bool)) {b : ℝ}
+    (h : ∀ R : Finset (Fin n), R.card = k → μ.real (E R) ≤ b) :
+    μ.real {ω | ∃ R : Finset (Fin n), R.card = k ∧ ω ∈ E R} ≤ n.choose k * b := by
+  let sets := (univ : Finset (Fin n)).powersetCard k
+  have hs : {ω | ∃ R : Finset (Fin n), R.card = k ∧ ω ∈ E R} ⊆ ⋃ R ∈ sets, E R := by
+    rintro ω ⟨R, hk, hi⟩
+    exact Set.mem_iUnion₂.mpr ⟨R, mem_powersetCard.mpr ⟨subset_univ _, hk⟩, hi⟩
+  refine (measureReal_mono hs (measure_ne_top _ _)).trans
+    ((measureReal_biUnion_finset_le _ _).trans ?_)
+  calc
+    _ ≤ ∑ _ ∈ sets, b := sum_le_sum fun R hR => h R (mem_powersetCard.mp hR).2
+    _ = _ := by simp [sets]
+
 -- A union bound over the k-sets controls the lower tail of the chromatic number.
 private lemma measure_large_independent_set_le {n : ℕ} (p : I) (k : ℕ) :
     (randomSubsetLaw (fun _ : Pair n => p)).real
       {ω | ∃ R : Finset (Fin n), R.card = k ∧ (pairGraph ω).IsIndepSet R} ≤
       n.choose k * (1 - (p : ℝ)) ^ (k.choose 2) := by
-  classical
-  let sets := (univ : Finset (Fin n)).powersetCard k
-  have hs : {ω | ∃ R : Finset (Fin n), R.card = k ∧ (pairGraph ω).IsIndepSet R} ⊆
-      ⋃ R ∈ sets, avoidEvent (pairsIn R) := by
-    rintro ω ⟨R, hk, hi⟩
-    exact Set.mem_iUnion₂.mpr ⟨R, mem_powersetCard.mpr ⟨subset_univ _, hk⟩,
-      (independent_iff R ω).mp hi⟩
-  let μ := randomSubsetLaw (fun _ : Pair n => p)
-  refine (measureReal_mono (μ := μ) hs (measure_ne_top _ _)).trans
-    ((measureReal_biUnion_finset_le _ _).trans ?_)
-  apply le_of_eq
-  calc
-    _ = ∑ _ ∈ sets, (1 - (p : ℝ)) ^ (k.choose 2) := by
-      refine sum_congr rfl fun R hR => ?_
-      rw [randomSubsetLaw_real_avoidEvent, prod_const, card_pairsIn,
-        (mem_powersetCard.mp hR).2]
-    _ = _ := by simp [sets]
+  refine measureReal_exists_card_le _ k (fun R => {ω | (pairGraph ω).IsIndepSet R})
+    fun R hR => ?_
+  have hE : {ω | (pairGraph ω).IsIndepSet (R : Set (Fin n))} = avoidEvent (pairsIn R) :=
+    Set.ext fun ω => independent_iff R ω
+  rw [hE, randomSubsetLaw_real_avoidEvent, prod_const, card_pairsIn, hR]
 
 private lemma joint_mass {n k : ℕ} (p : I) (R S : Finset (Fin n))
     (hR : R.card = k) (hS : S.card = k) :
@@ -346,17 +351,11 @@ private lemma measure_exists_missed_set_le {n k L m : ℕ} (hk0 : 2 ≤ k) (hk :
       (2 : ℝ) ^ n *
         Real.exp (-1 / (2 * (k + 1 : ℕ) * (((k : ℝ) ^ 2 / (m - k : ℕ)) ^ 2 / (1 - p)))) := by
   classical
-  let sets := (univ : Finset (Fin n)).powersetCard m
   let D (V : Finset (Fin n)) : Set (Pair n → Bool) :=
     {ω | ∀ R ∈ V.powersetCard k, ¬ (pairGraph ω).IsIndepSet R}
   let μ := randomSubsetLaw (fun _ : Pair n => p)
   let e := Real.exp (-1 / (2 * (k + 1 : ℕ) * (((k : ℝ) ^ 2 / (m - k : ℕ)) ^ 2 / (1 - p))))
-  have hs : {ω | ∃ V : Finset (Fin n), V.card = m ∧
-      ∀ R ∈ V.powersetCard k, ¬ (pairGraph ω).IsIndepSet R} ⊆ ⋃ V ∈ sets, D V := by
-    rintro ω ⟨V, hV, h⟩
-    exact Set.mem_iUnion₂.mpr ⟨V, mem_powersetCard.mpr ⟨subset_univ _, hV⟩, h⟩
-  have hD (V : Finset (Fin n)) (hV : V ∈ sets) : μ.real (D V) ≤ e := by
-    have hc := (mem_powersetCard.mp hV).2
+  have hD (V : Finset (Fin n)) (hc : V.card = m) : μ.real (D V) ≤ e := by
     let E := {ω | ∀ R ∈ V.powersetCard k, ω ∉ containsEvent (pairsIn R)}
     have he : D V = (fun (ω : Pair n → Bool) i => !(ω i)) ⁻¹' E := by
       ext ω
@@ -364,14 +363,8 @@ private lemma measure_exists_missed_set_le {n k L m : ℕ} (hk0 : 2 ≤ k) (hk :
     rw [he, ← measure_complement_graph]
     simpa only [hc, unitInterval.coe_symm_eq, E, e] using
       fixed_set_miss_le V hk0 hk (hc ▸ hm) (σ p) hq (hc ▸ hsmall)
-  refine (measureReal_mono (μ := μ) hs (measure_ne_top _ _)).trans
-    ((measureReal_biUnion_finset_le _ _).trans ((sum_le_sum hD).trans ?_))
-  simp only [sum_const, nsmul_eq_mul]
-  apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
-  exact_mod_cast (show sets.card ≤ 2 ^ n from calc
-    _ ≤ (univ : Finset (Fin n)).powerset.card := card_le_card fun R hR =>
-      mem_powerset.mpr (mem_powersetCard.mp hR).1
-    _ = _ := by simp)
+  exact (measureReal_exists_card_le μ m D hD).trans
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.choose_le_two_pow n m) (Real.exp_nonneg _))
 
 -- Remove an independent k-set and use one fresh colour. Once fewer than m
 -- vertices remain, give each its own colour.

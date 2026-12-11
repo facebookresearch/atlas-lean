@@ -72,6 +72,20 @@ private theorem tbStep_mem (Y : ℕ → ℕ) (i : ℕ) : ∃ j, tbStep Y i = Y j
     · exact ⟨0, by rw [ite_eq_right h, ite_eq_left h2]⟩
     · exact ⟨i, by rw [ite_eq_right h, ite_eq_right h2]⟩
 
+private theorem tbStep_fwd (Y : ℕ → ℕ) (p : ℕ) (hp : 1 ≤ p) (h : p - 1 < Y 0) :
+    tbStep Y (p - 1) = Y p := by
+  unfold tbStep
+  rw [ite_eq_left h]
+  have hpp : p - 1 + 1 = p := by omega
+  rw [hpp]
+
+private theorem tbStep_fwd_stay (Y : ℕ → ℕ) (p : ℕ) (hp : 1 ≤ p) (h : ¬ p - 1 < Y 0) :
+    tbStep Y p = Y p := by
+  unfold tbStep
+  have h1 : ¬ p < Y 0 := by omega
+  have h2 : ¬ p = Y 0 := by omega
+  rw [ite_eq_right h1, ite_eq_right h2]
+
 private theorem tbStep_preimage (Y : ℕ → ℕ) (p : ℕ) : ∃ p', tbStep Y p' = Y p := by
   by_cases hp : p = 0
   · subst hp
@@ -80,16 +94,8 @@ private theorem tbStep_preimage (Y : ℕ → ℕ) (p : ℕ) : ∃ p', tbStep Y p
     rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl]
   · have hp1 : 1 ≤ p := by omega
     by_cases h : p - 1 < Y 0
-    · refine ⟨p - 1, ?_⟩
-      unfold tbStep
-      rw [ite_eq_left h]
-      have hpp : p - 1 + 1 = p := by omega
-      rw [hpp]
-    · refine ⟨p, ?_⟩
-      unfold tbStep
-      have h1 : ¬ p < Y 0 := by omega
-      have h2 : ¬ p = Y 0 := by omega
-      rw [ite_eq_right h1, ite_eq_right h2]
+    · exact ⟨p - 1, tbStep_fwd Y p hp1 h⟩
+    · exact ⟨p, tbStep_fwd_stay Y p hp1 h⟩
 
 private theorem tb_iterate_comm (k : ℕ) (Y : ℕ → ℕ) :
     Nat.iterate tbStep k (tbStep Y) = tbStep (Nat.iterate tbStep k Y) := by
@@ -128,11 +134,9 @@ private theorem Yseq_injective (k : ℕ) : Function.Injective (Yseq k) := by
   induction k with
   | zero => exact tbX_injective
   | succ k ih =>
-    have hY : Yseq (k + 1) = tbStep (Yseq k) := by
-      funext i
-      exact Yseq_succ k i
-    rw [hY]
-    exact tbStep_injective (Yseq k) ih
+    intro a b hab
+    rw [Yseq_succ, Yseq_succ] at hab
+    exact tbStep_injective (Yseq k) ih hab
 
 private theorem Yseq_pos_exists (k : ℕ) (v : ℕ) (hv : 3 ≤ v) : ∃ p, Yseq k p = v := by
   have hj : tbX (v - 3) = v := by
@@ -145,24 +149,7 @@ private theorem Yseq_pos_exists (k : ℕ) (v : ℕ) (hv : 3 ≤ v) : ∃ p, Yseq
     obtain ⟨p, hp⟩ := ih
     obtain ⟨p', hp'⟩ := tbStep_preimage (Yseq k) p
     refine ⟨p', ?_⟩
-    have hY : Yseq (k + 1) = tbStep (Yseq k) := by
-      funext i
-      exact Yseq_succ k i
-    rw [hY, hp', hp]
-
-private theorem tbStep_fwd (Y : ℕ → ℕ) (p : ℕ) (hp : 1 ≤ p) (h : p - 1 < Y 0) :
-    tbStep Y (p - 1) = Y p := by
-  unfold tbStep
-  rw [ite_eq_left h]
-  have hpp : p - 1 + 1 = p := by omega
-  rw [hpp]
-
-private theorem tbStep_fwd_stay (Y : ℕ → ℕ) (p : ℕ) (hp : 1 ≤ p) (h : ¬ p - 1 < Y 0) :
-    tbStep Y p = Y p := by
-  unfold tbStep
-  have h1 : ¬ p < Y 0 := by omega
-  have h2 : ¬ p = Y 0 := by omega
-  rw [ite_eq_right h1, ite_eq_right h2]
+    rw [Yseq_succ, hp', hp]
 
 private theorem key (p : ℕ) :
     ∀ (k0 : ℕ) (v : ℕ), 3 ≤ v → Yseq k0 p = v → ∃ k, k0 ≤ k ∧ Yseq k 0 = v := by
@@ -184,15 +171,19 @@ private theorem key (p : ℕ) :
             exact Nat.find_spec (hex k)
           exact absurd hY0 (hcon k hk)
         · omega
+      have hfirstIndexDrops : ∀ k, k0 ≤ k → Nat.find (hex k) - 1 < Yseq k 0 →
+          Nat.find (hex (k + 1)) ≤ Nat.find (hex k) - 1 := by
+        intro k hk hlt
+        have hq : Yseq (k + 1) (Nat.find (hex k) - 1) = v := by
+          rw [Yseq_succ k (Nat.find (hex k) - 1),
+            tbStep_fwd (Yseq k) (Nat.find (hex k)) (hpos_ge k hk) hlt, Nat.find_spec (hex k)]
+        exact Nat.find_le hq
       have hmono : ∀ k, k0 ≤ k → Nat.find (hex (k + 1)) ≤ Nat.find (hex k) := by
         intro k hk
         have hm := Nat.find_spec (hex k)
         have hge := hpos_ge k hk
         by_cases hlt : Nat.find (hex k) - 1 < Yseq k 0
-        · have hq : Yseq (k + 1) (Nat.find (hex k) - 1) = v := by
-            rw [Yseq_succ k (Nat.find (hex k) - 1),
-              tbStep_fwd (Yseq k) (Nat.find (hex k)) hge hlt, hm]
-          exact le_trans (Nat.find_le hq) (Nat.sub_le _ _)
+        · exact le_trans (hfirstIndexDrops k hk hlt) (Nat.sub_le _ _)
         · have hq : Yseq (k + 1) (Nat.find (hex k)) = v := by
             rw [Yseq_succ k (Nat.find (hex k)),
               tbStep_fwd_stay (Yseq k) (Nat.find (hex k)) hge hlt, hm]
@@ -230,16 +221,12 @@ private theorem key (p : ℕ) :
         have hK1 : K' ≤ k + 1 := le_trans hk (Nat.le_succ k)
         have e1 : Nat.find (hex (k + 1)) = mstar := hstab (k + 1) hK1
         have e0 : Nat.find (hex k) = mstar := hstab k hk
-        have hge : 1 ≤ Nat.find (hex k) := hpos_ge k hk0
         by_contra hcon2
         push Not at hcon2
         have hlt : Nat.find (hex k) - 1 < Yseq k 0 := by
           rw [e0]
           omega
-        have hq : Yseq (k + 1) (Nat.find (hex k) - 1) = v := by
-          rw [Yseq_succ k (Nat.find (hex k) - 1),
-            tbStep_fwd (Yseq k) (Nat.find (hex k)) hge hlt, Nat.find_spec (hex k)]
-        have hle2 : Nat.find (hex (k + 1)) ≤ Nat.find (hex k) - 1 := Nat.find_le hq
+        have hle2 : Nat.find (hex (k + 1)) ≤ Nat.find (hex k) - 1 := hfirstIndexDrops k hk0 hlt
         omega
       have hpig : ∃ i, i < mstar ∧ mstar ≤ Yseq K' i := by
         by_contra hnone

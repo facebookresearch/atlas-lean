@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.OneModDivisorDensityErdosProblem697Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #697, https://www.erdosproblems.com/697 (status
-PROVED). UnsolvedMath record UM-30006982 (`EP-697`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006982 (`EP-697`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `δ(m, α)` is the natural density, the limit (`Filter.limUnder`) of the proportion of `x < N` in the
 set; finitely many `d` qualify, so the set is periodic and the limit exists. The target states the

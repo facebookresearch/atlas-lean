@@ -75,18 +75,16 @@ private lemma repr_iff (p q n : ℕ) (hq : 2 ≤ q) :
 private lemma repr_large (p q n : ℕ) (hcop : Nat.Coprime p q) (hq : 2 ≤ q)
     (hN : p * q - p - q + 1 ≤ n) : ∃ x y : ℕ, n = p * x + q * y := by
   obtain ⟨i, hiq, hmod⟩ := res_ex p q n hcop hq
+  have hcong : p * i ≡ n [MOD q] := hmod
   have hle : p * i ≤ n := by
     by_contra hcon
-    have hlt : n < p * i := lt_of_not_ge hcon
-    have hdvd : q ∣ (p * i - n) := (Nat.modEq_iff_dvd' hlt.le).mp hmod.symm
-    have hpos : 0 < p * i - n := by omega
-    have hqle : q ≤ p * i - n := Nat.le_of_dvd hpos hdvd
+    have hgap := hcong.symm.add_le_of_lt (lt_of_not_ge hcon)
     have hmul : p * i ≤ p * (q - 1) :=
       Nat.mul_le_mul (le_refl p) (by omega : i ≤ q - 1)
     have hpq := Nat.mul_sub_one p q
     omega
-  rw [repr_iff p q n hq]
-  exact ⟨i, hiq, hle, Nat.mod_eq_zero_of_dvd ((Nat.modEq_iff_dvd' hle).mp hmod)⟩
+  obtain ⟨y, hy⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hcong
+  exact ⟨i, y, hy⟩
 
 private lemma not_both (p q n m : ℕ) (hcop : Nat.Coprime p q) (hp : 2 ≤ p) (hq : 2 ≤ q)
     (hsum : n + m + p + q = p * q)
@@ -101,24 +99,13 @@ private lemma not_both (p q n m : ℕ) (hcop : Nat.Coprime p q) (hp : 2 ≤ p) (
   have hqX : q ∣ p * (x1 + x2 + 1) := by
     have h1 : q ∣ p * (x1 + x2 + 1) + q * (y1 + y2 + 1) := by
       rw [e]
-      exact ⟨p, by ring⟩
-    have h2 : (p * (x1 + x2 + 1) + q * (y1 + y2 + 1)) % q
-        = (p * (x1 + x2 + 1)) % q :=
-      Nat.add_mul_mod_self_left _ _ _
-    rw [Nat.mod_eq_zero_of_dvd h1] at h2
-    exact Nat.dvd_of_mod_eq_zero h2.symm
+      exact Nat.dvd_mul_left q p
+    exact (Nat.dvd_add_left (Nat.dvd_mul_right q _)).mp h1
   have hpY : p ∣ q * (y1 + y2 + 1) := by
     have h1 : p ∣ p * (x1 + x2 + 1) + q * (y1 + y2 + 1) := by
       rw [e]
-      exact ⟨q, by ring⟩
-    have h2 : (q * (y1 + y2 + 1) + p * (x1 + x2 + 1)) % p
-        = (q * (y1 + y2 + 1)) % p :=
-      Nat.add_mul_mod_self_left _ _ _
-    have h3 : (p * (x1 + x2 + 1) + q * (y1 + y2 + 1)) % p = 0 :=
-      Nat.mod_eq_zero_of_dvd h1
-    rw [Nat.add_comm] at h3
-    rw [h3] at h2
-    exact Nat.dvd_of_mod_eq_zero h2.symm
+      exact Nat.dvd_mul_right p q
+    exact (Nat.dvd_add_right (Nat.dvd_mul_right p _)).mp h1
   have hX : q ≤ x1 + x2 + 1 :=
     Nat.le_of_dvd (by omega) (hcop.symm.dvd_of_dvd_mul_left hqX)
   have hY : p ≤ y1 + y2 + 1 :=
@@ -132,20 +119,15 @@ private lemma one_of (p q n m : ℕ) (hcop : Nat.Coprime p q) (hq : 2 ≤ q)
     (hsum : n + m + p + q = p * q) :
     (∃ x y : ℕ, n = p * x + q * y) ∨ ∃ x y : ℕ, m = p * x + q * y := by
   obtain ⟨i, hiq, hmod⟩ := res_ex p q n hcop hq
+  have hcong : p * i ≡ n [MOD q] := hmod
   by_cases hle : p * i ≤ n
-  · left
-    rw [repr_iff p q n hq]
-    exact ⟨i, hiq, hle, Nat.mod_eq_zero_of_dvd ((Nat.modEq_iff_dvd' hle).mp hmod)⟩
+  · obtain ⟨y, hy⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hcong
+    exact Or.inl ⟨i, y, hy⟩
   · right
-    have hlt : n < p * i := lt_of_not_ge hle
-    have hdvd : q ∣ (p * i - n) := (Nat.modEq_iff_dvd' hlt.le).mp hmod.symm
-    have hpos : 0 < p * i - n := by omega
-    have hqle : q ≤ p * i - n := Nat.le_of_dvd hpos hdvd
-    have hiq1 : i ≤ q - 1 := by omega
-    have hmul : p * i ≤ p * (q - 1) := Nat.mul_le_mul (le_refl p) hiq1
-    have hpq := Nat.mul_sub_one p q
-    have eadd : p * (q - 1 - i) + p * i = p * (q - 1) := by
-      rw [← Nat.mul_add]
+    have hdvd := hcong.symm.dvd'
+    have hgap := hcong.symm.add_le_of_lt (lt_of_not_ge hle)
+    have eadd : p * (q - 1 - i) + p * i + p = p * q := by
+      rw [← Nat.mul_add, ← Nat.mul_add_one]
       congr 1
       omega
     have e1 : p * (q - 1 - i) = p * q - p - p * i := by omega

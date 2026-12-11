@@ -57,6 +57,16 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-! ## A. Switching gaps -/
 
+/-- Let `ι` and `V` be finite types with decidable equality, `ends : ι → Sym2 V` an endpoint
+map and `S : Finset ι`. Then the complement `univ \ S` has no sources exactly when `S` has the
+same sources as all of `univ`. -/
+private lemma sources_univ_sdiff_eq_empty_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ends : ι → Sym2 V) (S : Finset ι) :
+    RandomCurrent.sources ends (univ \ S) = ∅
+      ↔ RandomCurrent.sources ends univ = RandomCurrent.sources ends S := by
+  rw [← symmDiff_of_ge (show S ≤ (univ : Finset ι) from le_top), RandomCurrent.sources_symmDiff,
+    symmDiff_eq_empty]
+
 open Classical in
 lemma edgecopy_disconnect_count_eq_switching_gap
     (m : ↥G.edgeFinset → ℕ) (A : Finset V) (u v : V)
@@ -71,24 +81,14 @@ lemma edgecopy_disconnect_count_eq_switching_gap
           - #((univ : Finset (Copy G m)).powerset.filter
             (fun K => RandomCurrent.sources (endsM G m) K = A ∆ {u, v}))) := by
   classical
-  have hcompl : ∀ S : Finset (Copy G m),
-      (RandomCurrent.sources (endsM G m) (univ \ S) = (∅ : Finset V))
-        ↔ (RandomCurrent.sources (endsM G m) S = A) := by
-    intro S
-    rw [show (univ \ S) = (univ : Finset (Copy G m)) ∆ S from by
-      ext i; simp only [mem_sdiff, Finset.mem_symmDiff, mem_univ, true_and]; tauto,
-      RandomCurrent.sources_symmDiff, hA]
-    constructor
-    · intro h
-      exact (symmDiff_eq_bot.mp (by rw [← Finset.bot_eq_empty] at h; exact h)).symm
-    · intro h; rw [h, symmDiff_self, Finset.bot_eq_empty]
   have hstep : ∀ S : Finset (Copy G m),
       (if RandomCurrent.sources (endsM G m) S = A then (1 : ℝ) else 0)
           * (if RandomCurrent.sources (endsM G m) (univ \ S) = (∅ : Finset V) then 1 else 0)
         = (if RandomCurrent.sources (endsM G m) S = A then (1 : ℝ) else 0) := by
     intro S
     by_cases h : RandomCurrent.sources (endsM G m) S = A
-    · rw [ite_eq_left h, ite_eq_left ((hcompl S).mpr h), one_mul]
+    · rw [ite_eq_left h, ite_eq_left
+        ((sources_univ_sdiff_eq_empty_iff (endsM G m) S).mpr (hA.trans h.symm)), one_mul]
     · rw [ite_eq_right h, zero_mul]
   simp_rw [hstep]
   rw [← Finset.sum_mul]
@@ -142,14 +142,8 @@ lemma sourcePairDisconnSum_eq_switching_gap (β : ℝ) (J : Sym2 V → ℝ) (A :
   · rw [ite_eq_right hAm]
     refine Finset.sum_eq_zero (fun S _ => ?_)
     by_cases hSA : RandomCurrent.sources (endsM G m) S = A
-    · have hne : RandomCurrent.sources (endsM G m) (univ \ S) ≠ (∅ : Finset V) := by
-        rw [show (univ \ S) = (univ : Finset (Copy G m)) ∆ S from by
-          ext i; simp only [mem_sdiff, Finset.mem_symmDiff, mem_univ, true_and]; tauto,
-          RandomCurrent.sources_symmDiff, hSA]
-        intro h
-        exact hAm (by
-          have := symmDiff_eq_bot.mp (by rw [← Finset.bot_eq_empty] at h; exact h)
-          exact this)
+    · have hne : RandomCurrent.sources (endsM G m) (univ \ S) ≠ (∅ : Finset V) := fun h =>
+        hAm (((sources_univ_sdiff_eq_empty_iff (endsM G m) S).mp h).trans hSA)
       rw [ite_eq_right hne, mul_zero, zero_mul]
     · rw [ite_eq_right hSA, zero_mul, zero_mul]
 

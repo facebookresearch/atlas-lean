@@ -21,17 +21,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorChainsTotalCompletionTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorChainsTotalCompletionTime
-
-open TwoProcessorTreePrecedenceCompletionTime
-  (TwoProcessorTreePrecedenceCompletionTimeInstance IsInTree IsOutTree
-    TwoProcessorTreePrecedenceCompletionTimeFeasible)
 
 /-!
 # TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME is NP-complete
@@ -51,7 +45,7 @@ available at time `0` the mean flow time is `(∑ᵢ Cᵢ) / n`. Brucker's Table
 `P2|chains|∑Cᵢ` as NP-hard in the strong sense, citing them.
 
 The problem is the restriction of the two-processor tree-precedence problem of
-`WantedExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeWanted` (equal
+`CSLibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeDefs` (equal
 weights, an in-tree or an out-tree) to unit weights and to orders that are both an in-tree and
 an out-tree: its instance, its well-formedness (`m = 2`, positive lengths and weights, equal
 weights, `0 < K`, listed pairs that name tasks and form a strict partial order, and its
@@ -71,24 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is well-formed for the two-processor tree-precedence
-problem (`m = 2`, positive lengths and equal positive weights, `0 < K`, the listed pairs name
-tasks and form a strict partial order), the order is a set of chains (at most one immediate
-successor and at most one immediate predecessor per task), and every weight is `1`. -/
-def WellFormed (i : TwoProcessorTreePrecedenceCompletionTimeInstance) : Prop :=
-  TwoProcessorTreePrecedenceCompletionTime.WellFormed i ∧ IsInTree i ∧ IsOutTree i ∧
-    ∀ p ∈ i.2.1, p.2 = 1
-
-open Classical in
-/-- TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME as a decision problem
-over bitstrings. -/
-noncomputable def twoProcessorChainsTotalCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorTreePrecedenceCompletionTimeInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
-  | none => false
 
 /-- **TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME (`P2|chains|∑Cᵢ`) belongs
 to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

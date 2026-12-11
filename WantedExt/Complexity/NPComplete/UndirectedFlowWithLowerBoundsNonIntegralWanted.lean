@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsWanted
+public import CSLibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegralDefs
 
 @[expose] public section
 
@@ -59,28 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- There is a real-valued flow `f` from `s` to `t` that is feasible for the symmetric edge
-capacities (it is nonnegative, vanishes off the orientations of the edges, is at most
-`c({u, v})` on both orientations of `{u, v}`, and is conserved at every vertex other than `s`
-and `t`), uses only one direction of each edge, meets each lower bound in the used direction,
-and has net flow into `t` at least `R`. -/
-def NonIntegralFeasible (i : UndirectedFlowWithLowerBoundsInstance) : Prop :=
-  ∃ (hs : i.2.2.1 < i.1) (ht : i.2.2.2.1 < i.1) (f : Fin i.1 → Fin i.1 → ℝ),
-    IsFeasibleFlow (fun u v : Fin i.1 => (capacity i u v : ℝ)) ⟨i.2.2.1, hs⟩ ⟨i.2.2.2.1, ht⟩ f ∧
-      (∀ u v, (Graph i).Adj u v →
-        (f u v = 0 ∨ f v u = 0) ∧ (lowerBound i u v : ℝ) ≤ max (f u v) (f v u)) ∧
-      (i.2.2.2.2 : ℝ) ≤ (∑ u, f u ⟨i.2.2.2.1, ht⟩) - ∑ w, f ⟨i.2.2.2.1, ht⟩ w
-
-open Classical in
-/-- UNDIRECTED FLOW WITH LOWER BOUNDS with non-integral flows, as a decision problem over
-bitstrings. -/
-noncomputable def nonIntegralDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UndirectedFlowWithLowerBoundsInstance) x with
-  | some i => decide (WellFormed i ∧ NonIntegralFeasible i)
-  | none => false
 
 /-- **UNDIRECTED FLOW WITH LOWER BOUNDS belongs to NP when non-integral flows are allowed.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

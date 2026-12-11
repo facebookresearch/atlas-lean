@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.ShapleyRandomOrder
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
 
 open Finset MathlibExt.GameTheory.ShapleyValue
@@ -75,3 +76,89 @@ example (i : Fin 3) : shapleyFormula (grandCost 3 1) i = 1 / 3 := by
 -- The public theorem rewrites the subset formula into the random-order average.
 example (v : CoopGame (Fin 3)) : shapleyFormula v 0 = orderAverage v 0 := by
   simpa only [orderAverage, before] using shapleyFormula_eq_average_marginal v 0
+
+/-! ### The public order interface -/
+
+-- The original random-order formula already gives the average in marginal-vector notation.
+example {P : Type*} [DecidableEq P] [Fintype P] (v : CoopGame P) (i : P) :
+    shapleyFormula v i = (∑ e : Fin (Fintype.card P) ≃ P, marginalVector v e i) /
+      (Fintype.card P).factorial := shapleyFormula_eq_average_marginal v i
+
+-- Two concrete orders of two players: `0` then `1`, and `1` then `0`.
+private def ord01 : Fin (Fintype.card (Fin 2)) ≃ Fin 2 := finCongr (Fintype.card_fin 2)
+
+private def ord10 : Fin (Fintype.card (Fin 2)) ≃ Fin 2 := ord01.trans (Equiv.swap 0 1)
+
+open Classical in
+-- Two complements: only the pair is worth anything.
+private noncomputable def pairGame : CoopGame (Fin 2) where
+  charFun S := if (0 : Fin 2) ∈ S ∧ (1 : Fin 2) ∈ S then 1 else 0
+  empty := by simp
+
+example : predecessors ord01 0 = ∅ ∧ predecessors ord01 1 = {0} := by decide
+
+example : predecessors ord10 1 = ∅ ∧ predecessors ord10 0 = {1} := by decide
+
+-- The later player earns the whole surplus, so reversing the order reverses the payoffs.
+example : marginalVector pairGame ord01 0 = 0 ∧ marginalVector pairGame ord01 1 = 1 := by
+  have h0 : predecessors ord01 0 = ∅ := by decide
+  have h1 : predecessors ord01 1 = {0} := by decide
+  simp [marginalVector, pairGame, h0, h1]
+
+example : marginalVector pairGame ord10 0 = 1 ∧ marginalVector pairGame ord10 1 = 0 := by
+  have h0 : predecessors ord10 0 = {1} := by decide
+  have h1 : predecessors ord10 1 = ∅ := by decide
+  simp [marginalVector, pairGame, h0, h1]
+
+-- One fixed order treats the two interchangeable players differently.
+example : marginalVector pairGame ord01 0 ≠ marginalVector pairGame ord01 1 := by
+  have h0 : predecessors ord01 0 = ∅ := by decide
+  have h1 : predecessors ord01 1 = {0} := by decide
+  simp [marginalVector, pairGame, h0, h1]
+
+-- The telescoping total, by the theorem and by direct computation.
+example : ∑ i, marginalVector pairGame ord01 i = 1 := by
+  rw [sum_marginalVector]
+  simp [pairGame]
+
+example : ∑ i, marginalVector pairGame ord01 i = 1 := by
+  have h0 : predecessors ord01 0 = ∅ := by decide
+  have h1 : predecessors ord01 1 = {0} := by decide
+  rw [Fin.sum_univ_two]
+  simp [marginalVector, pairGame, h0, h1]
+
+-- A proper prefix telescopes to its own worth, for any game on three players.
+example (v : CoopGame (Fin 3)) :
+    ∑ i ∈ ({0, 1} : Finset (Fin 3)), marginalVector v (finCongr (Fintype.card_fin 3)) i =
+      v.charFun ↑({0, 1} : Finset (Fin 3)) := by
+  have h : orderPrefix (finCongr (Fintype.card_fin 3)) 2 = {0, 1} := by decide
+  rw [← h]
+  exact sum_marginalVector_orderPrefix v _ (by decide)
+
+-- With no players, the marginal vector is empty and the grand coalition is worth nothing.
+example (v : CoopGame (Fin 0)) (e : Fin (Fintype.card (Fin 0)) ≃ Fin 0) :
+    ∑ i, marginalVector v e i = 0 ∧ v.charFun Set.univ = 0 := by
+  refine ⟨by simp, ?_⟩
+  rw [← sum_marginalVector v e]
+  simp
+
+/-! ### Counting the orders with given predecessors -/
+
+-- Two predecessors out of four players: `2! * 1! = 2` orders, by the theorem.
+example : Fintype.card {e : Fin (Fintype.card (Fin 4)) ≃ Fin 4 // predecessors e 0 = {1, 2}} =
+    2 := by
+  rw [card_orders_predecessors_eq 0 {1, 2} (by decide)]
+  decide
+
+-- The same count by enumerating all 24 orders.
+example : (univ.filter fun e : Fin (Fintype.card (Fin 4)) ≃ Fin 4 =>
+    predecessors e 0 = {1, 2}).card = 2 := by
+  decide
+
+-- A coalition containing the player is never its predecessor set, though the factorial
+-- expression for its size is positive.
+example : Fintype.card {e : Fin (Fintype.card (Fin 4)) ≃ Fin 4 // predecessors e 0 = {0, 1}} =
+      0 ∧
+    ({0, 1} : Finset (Fin 4)).card.factorial *
+      (Fintype.card (Fin 4) - 1 - ({0, 1} : Finset (Fin 4)).card).factorial = 2 := by
+  refine ⟨card_orders_predecessors_eq_of_mem 0 {0, 1} (by decide), by decide⟩

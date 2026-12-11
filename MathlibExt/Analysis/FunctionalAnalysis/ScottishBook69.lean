@@ -403,11 +403,17 @@ private theorem hyperbolic_not_normed (F : Type*) [NormedAddCommGroup F] [Normed
 
 
 /--
-**Mazur–Ulam Problem 69 refuted.** The Scottish Book Problem 69 claim is false: there is a
-nonempty complete pseudometric space $E$ such that (1) for all $p, q \in E$ there is exactly one
-point $c \in E$ that is the metric center of $(p, q)$, and (2) for all $p, q \in E$ there is
-exactly one point $x \in E$ such that $q$ is the metric center of $(p, x)$, but there is no
-complete real normed space $F$ with an isometric bijection $E \to F$.
+**Negation of Scottish Book Problem 69, as a statement.** This states the negation of the Scottish
+Book Problem 69 claim, in the following form: there is a nonempty complete pseudometric space $E$
+such that (1) for all $p, q \in E$ there is exactly one point $c \in E$ that is the metric center of
+$(p, q)$, and (2) for all $p, q \in E$ there is exactly one point $x \in E$ such that $q$ is the
+metric center of $(p, x)$, but there is no complete real normed space $F$ with an isometric
+bijection $E \to F$.
+
+As of 7 December 2026, Scottish Book Problem 69 is refuted in that form only: the Lean statement
+`mazurUlam69_refuted`, the negation of the claim stated above, is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: S. Mazur and
 S. Ulam, Problem 69 of the Scottish Book; typescript Ad 69 records the

@@ -86,7 +86,10 @@ theorem mle_apply [Nonempty α] {n : α → ℕ} (hn : 0 < ∑ a, n a) (a : α) 
   rw [mle, StdSimplex.normalize_weights, StdSimplex.normalizeWeights_of_pos (by exact_mod_cast hn),
     Nat.cast_sum]
 
-/-- **Maximum likelihood**: `mle n` maximizes the categorical likelihood over the simplex. -/
+/-- **Maximum likelihood.** Let $\alpha$ be a finite nonempty set of categories and
+$n : \alpha \to \mathbb{N}$ the observed counts. The normalized observed counts (the uniform vector
+when all counts are zero) maximize the categorical likelihood $\prod_a \theta_a^{n(a)}$ over all
+probability vectors $\theta$ on $\alpha$. -/
 theorem likelihood_le_mle [Nonempty α] (n : α → ℕ) (θ : StdSimplex ℝ α) :
     likelihood θ n ≤ likelihood (mle n) n := by
   have h := StdSimplex.prod_rpow_le_prod_rpow_normalizeWeights (a := fun a => (n a : ℝ))
@@ -99,12 +102,10 @@ theorem isMaxOn_likelihood [Nonempty α] (n : α → ℕ) :
 
 /-! ## Dirichlet prior and MAP estimation -/
 
-/-- The unnormalized Dirichlet kernel `∏ θ a ^ (conc a - 1)`. For strictly positive
-concentrations it is the Dirichlet density in the interior of the simplex up to its normalizing
-constant (which does not depend on `θ` and so does not affect maximizers). For concentrations at
-least `1`, the case used below, it also has the intended boundary values; concentrations in
-`(0, 1)` have boundary singularities that `Real.rpow` does not represent, and no density
-interpretation is claimed for nonpositive concentrations. -/
+/-- **Unnormalized Dirichlet kernel.** For a finite set $\alpha$, real concentrations $c_a$ and a
+probability vector $\theta$ on $\alpha$, the unnormalized Dirichlet kernel is
+$\prod_a \theta_a^{c_a - 1}$, with real powers in Lean's convention (`Real.rpow`: $t^0 = 1$, and
+$0^s = 0$ for $s \ne 0$). -/
 noncomputable def dirichletKernel (conc : α → ℝ) (θ : StdSimplex ℝ α) : ℝ :=
   ∏ a, θ.weights a ^ (conc a - 1)
 
@@ -119,7 +120,15 @@ noncomputable def mapEstimate [Nonempty α] (conc : α → ℝ) (hconc : ∀ a, 
     (n : α → ℕ) : StdSimplex ℝ α :=
   StdSimplex.normalize (fun a => n a + conc a - 1) (pseudoCount_nonneg hconc n)
 
-/-- The posterior kernel is a product of powers with the pseudo-counts as exponents. -/
+/-- **Categorical likelihood times Dirichlet kernel.** Let $\alpha$ be a finite set and
+$n : \alpha \to \mathbb{N}$ counts. For concentrations $c_a \ge 1$ and every probability vector
+$\theta$ on $\alpha$,
+
+$$\left(\prod_a \theta_a^{n(a)}\right)\left(\prod_a \theta_a^{c_a - 1}\right) =
+\prod_a \theta_a^{n(a) + c_a - 1}$$
+
+(real powers): the [likelihood](likelihood.md) of the counts times the [Dirichlet
+kernel](dirichlet-kernel.md) is a product of powers with the pseudo-counts as exponents. -/
 theorem likelihood_mul_dirichletKernel {conc : α → ℝ} (hconc : ∀ a, 1 ≤ conc a)
     (θ : StdSimplex ℝ α) (n : α → ℕ) :
     likelihood θ n * dirichletKernel conc θ = ∏ a, θ.weights a ^ ((n a : ℝ) + conc a - 1) := by
@@ -132,8 +141,12 @@ theorem likelihood_mul_dirichletKernel {conc : α → ℝ} (hconc : ∀ a, 1 ≤
     rw [h, h1, h2, Real.rpow_zero, mul_one]
   · rw [Real.rpow_add' (θ.nonneg a) h]
 
-/-- **MAP estimation under a Dirichlet prior**: with concentrations `conc ≥ 1`, `mapEstimate`
-maximizes the posterior kernel over the simplex. -/
+/-- **MAP estimation under a Dirichlet prior.** Let $\alpha$ be a finite nonempty set of categories
+and $n : \alpha \to \mathbb{N}$ the observed counts. For Dirichlet concentrations $c_a \ge 1$, the
+normalized pseudo-count vector ([MAP estimate](map-estimate.md)), with entries proportional to
+$n(a) + c_a - 1$ (uniform if all are zero), maximizes the unnormalized posterior
+$\prod_a \theta_a^{n(a)} \cdot \prod_a \theta_a^{c_a - 1}$ over all probability vectors $\theta$ on
+$\alpha$. -/
 theorem posterior_le_mapEstimate [Nonempty α] {conc : α → ℝ} (hconc : ∀ a, 1 ≤ conc a)
     (n : α → ℕ) (θ : StdSimplex ℝ α) :
     likelihood θ n * dirichletKernel conc θ ≤

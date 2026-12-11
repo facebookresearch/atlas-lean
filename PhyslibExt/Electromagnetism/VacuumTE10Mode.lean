@@ -146,46 +146,36 @@ private lemma hasDerivAt_modeInner_z (omega beta t z : ℝ) :
   change omega * t - beta * w = (-beta) * w + omega * t
   ring
 
+/-- If the phase `φ` has derivative `m` at every point, then at `x` the derivative of
+`A sin (φ u)` is `A (cos (φ x) m)` and the derivative of `A (cos (φ u) m)` is
+`-(m ^ 2) (A sin (φ x))`. -/
+private lemma deriv_mul_sin_comp {φ : ℝ → ℝ} {m : ℝ} (hφ : ∀ x, HasDerivAt φ m x) (A x : ℝ) :
+    deriv (fun u => A * Real.sin (φ u)) x = A * (Real.cos (φ x) * m) ∧
+      deriv (fun u => A * (Real.cos (φ u) * m)) x = -(m ^ 2) * (A * Real.sin (φ x)) := by
+  refine ⟨((hφ x).sin.const_mul A).deriv, ?_⟩
+  rw [(((hφ x).cos.mul_const m).const_mul A).deriv]
+  ring
+
 /-- First derivative of the TE10 profile. -/
 private lemma deriv_te10Profile_eq (a x : ℝ) :
     deriv (te10Profile a) x = cutoffWavenumber a * Real.cos (cutoffWavenumber a * x) := by
-  have h1 := hasDerivAt_profileInner a x
-  have h2 : HasDerivAt (fun s : ℝ => Real.sin (cutoffWavenumber a * s))
-      (Real.cos (cutoffWavenumber a * x) * cutoffWavenumber a) x := h1.sin
-  have h3 := h2.deriv
+  have h := (deriv_mul_sin_comp (hasDerivAt_profileInner a) 1 x).1
+  simp only [one_mul] at h
   change deriv (fun s : ℝ => Real.sin (cutoffWavenumber a * s)) x = _
-  rw [h3]
+  rw [h]
   ring
 
 /-- Time derivative of the TE10 mode. -/
 private lemma partialTime_te10Mode_eq (E0 omega beta t z : ℝ) :
     partialTime (te10Mode E0 omega beta) t z
-      = -(E0 / omega) * (Real.cos (omega * t - beta * z) * omega) := by
-  have h1 := hasDerivAt_modeInner_t omega beta z t
-  have h2 : HasDerivAt (fun s : ℝ => Real.sin (omega * s - beta * z))
-      (Real.cos (omega * t - beta * z) * omega) t := h1.sin
-  have h3 : HasDerivAt (fun s : ℝ => -(E0 / omega) * Real.sin (omega * s - beta * z))
-      (-(E0 / omega) * (Real.cos (omega * t - beta * z) * omega)) t :=
-    h2.const_mul (-(E0 / omega))
-  have h4 := h3.deriv
-  change deriv (fun s : ℝ => te10Mode E0 omega beta s z) t = _
-  change deriv (fun s : ℝ => -(E0 / omega) * Real.sin (omega * s - beta * z)) t = _
-  exact h4
+      = -(E0 / omega) * (Real.cos (omega * t - beta * z) * omega) :=
+  (deriv_mul_sin_comp (hasDerivAt_modeInner_t omega beta z) (-(E0 / omega)) t).1
 
 /-- Guide-coordinate derivative of the TE10 mode. -/
 private lemma partialZ_te10Mode_eq (E0 omega beta t z : ℝ) :
     partialZ (te10Mode E0 omega beta) t z
-      = -(E0 / omega) * (Real.cos (omega * t - beta * z) * -beta) := by
-  have h1 := hasDerivAt_modeInner_z omega beta t z
-  have h2 : HasDerivAt (fun w : ℝ => Real.sin (omega * t - beta * w))
-      (Real.cos (omega * t - beta * z) * -beta) z := h1.sin
-  have h3 : HasDerivAt (fun w : ℝ => -(E0 / omega) * Real.sin (omega * t - beta * w))
-      (-(E0 / omega) * (Real.cos (omega * t - beta * z) * -beta)) z :=
-    h2.const_mul (-(E0 / omega))
-  have h4 := h3.deriv
-  change deriv ((te10Mode E0 omega beta) t) z = _
-  change deriv (fun w : ℝ => -(E0 / omega) * Real.sin (omega * t - beta * w)) z = _
-  exact h4
+      = -(E0 / omega) * (Real.cos (omega * t - beta * z) * -beta) :=
+  (deriv_mul_sin_comp (hasDerivAt_modeInner_z omega beta t) (-(E0 / omega)) z).1
 
 /-- Second time derivative of the TE10 mode. -/
 private lemma deriv_partialTime_te10Mode_eq (E0 omega beta t z : ℝ) :
@@ -195,22 +185,7 @@ private lemma deriv_partialTime_te10Mode_eq (E0 omega beta t z : ℝ) :
       = fun s => -(E0 / omega) * (Real.cos (omega * s - beta * z) * omega) :=
     funext (fun s => partialTime_te10Mode_eq E0 omega beta s z)
   rw [hfun]
-  have h1 := hasDerivAt_modeInner_t omega beta z t
-  have h2 : HasDerivAt (fun s : ℝ => Real.cos (omega * s - beta * z))
-      (-Real.sin (omega * t - beta * z) * omega) t := h1.cos
-  have h3 : HasDerivAt (fun s : ℝ => Real.cos (omega * s - beta * z) * omega)
-      ((-Real.sin (omega * t - beta * z) * omega) * omega) t := h2.mul_const omega
-  have h4 : HasDerivAt
-      (fun s : ℝ => -(E0 / omega) * (Real.cos (omega * s - beta * z) * omega))
-      (-(E0 / omega) * (((-Real.sin (omega * t - beta * z)) * omega) * omega)) t :=
-    h3.const_mul (-(E0 / omega))
-  have h5 := h4.deriv
-  rw [h5]
-  change -(E0 / omega) * (((-Real.sin (omega * t - beta * z)) * omega) * omega)
-    = -(omega ^ 2) * te10Mode E0 omega beta t z
-  change -(E0 / omega) * (((-Real.sin (omega * t - beta * z)) * omega) * omega)
-    = -(omega ^ 2) * (-(E0 / omega) * Real.sin (omega * t - beta * z))
-  ring
+  exact (deriv_mul_sin_comp (hasDerivAt_modeInner_t omega beta z) (-(E0 / omega)) t).2
 
 /-- Second guide-coordinate derivative of the TE10 mode. -/
 private lemma deriv_partialZ_te10Mode_eq (E0 omega beta t z : ℝ) :
@@ -219,23 +194,9 @@ private lemma deriv_partialZ_te10Mode_eq (E0 omega beta t z : ℝ) :
   have hfun : (fun w => partialZ (te10Mode E0 omega beta) t w)
       = fun w => -(E0 / omega) * (Real.cos (omega * t - beta * w) * -beta) :=
     funext (fun w => partialZ_te10Mode_eq E0 omega beta t w)
-  rw [hfun]
-  have h1 := hasDerivAt_modeInner_z omega beta t z
-  have h2 : HasDerivAt (fun w : ℝ => Real.cos (omega * t - beta * w))
-      (-Real.sin (omega * t - beta * z) * -beta) z := h1.cos
-  have h3 : HasDerivAt (fun w : ℝ => Real.cos (omega * t - beta * w) * -beta)
-      ((-Real.sin (omega * t - beta * z) * -beta) * -beta) z := h2.mul_const (-beta)
-  have h4 : HasDerivAt
-      (fun w : ℝ => -(E0 / omega) * (Real.cos (omega * t - beta * w) * -beta))
-      (-(E0 / omega) * (((-Real.sin (omega * t - beta * z)) * -beta) * -beta)) z :=
-    h3.const_mul (-(E0 / omega))
-  have h5 := h4.deriv
-  rw [h5]
-  change -(E0 / omega) * (((-Real.sin (omega * t - beta * z)) * -beta) * -beta)
-    = -(beta ^ 2) * te10Mode E0 omega beta t z
-  change -(E0 / omega) * (((-Real.sin (omega * t - beta * z)) * -beta) * -beta)
-    = -(beta ^ 2) * (-(E0 / omega) * Real.sin (omega * t - beta * z))
-  ring
+  rw [hfun, (deriv_mul_sin_comp (hasDerivAt_modeInner_z omega beta t) (-(E0 / omega)) z).2,
+    neg_sq]
+  rfl
 
 /-- The TE10 mode is nonzero at the quarter period `t = π / (2 ω)`, `z = 0`. -/
 private lemma te10Mode_ne_zero_at (E0 omega beta : ℝ) (hE0 : E0 ≠ 0)
@@ -326,20 +287,11 @@ private lemma sq_le_of_dispersion (c : SpeedOfLight) (a omega beta : ℝ)
 lemma te10Profile_profileEquation (a : ℝ) :
     profileEquation (te10Profile a) (cutoffWavenumber a) := by
   have hder : deriv (te10Profile a)
-      = fun x => cutoffWavenumber a * Real.cos (cutoffWavenumber a * x) :=
-    funext (deriv_te10Profile_eq a)
+      = fun x => 1 * (Real.cos (cutoffWavenumber a * x) * cutoffWavenumber a) :=
+    funext fun x => by rw [deriv_te10Profile_eq]; ring
   intro x
-  rw [hder]
-  have h1 := hasDerivAt_profileInner a x
-  have h2 : HasDerivAt (fun s : ℝ => Real.cos (cutoffWavenumber a * s))
-      (-Real.sin (cutoffWavenumber a * x) * cutoffWavenumber a) x := h1.cos
-  have h3 : HasDerivAt (fun s : ℝ => cutoffWavenumber a * Real.cos (cutoffWavenumber a * s))
-      (cutoffWavenumber a * (-Real.sin (cutoffWavenumber a * x) * cutoffWavenumber a)) x :=
-    h2.const_mul (cutoffWavenumber a)
-  have h4 := h3.deriv
-  rw [h4]
-  change cutoffWavenumber a * (-Real.sin (cutoffWavenumber a * x) * cutoffWavenumber a)
-    = -(cutoffWavenumber a ^ 2) * Real.sin (cutoffWavenumber a * x)
+  rw [hder, (deriv_mul_sin_comp (hasDerivAt_profileInner a) 1 x).2]
+  change _ = -(cutoffWavenumber a ^ 2) * Real.sin (cutoffWavenumber a * x)
   ring
 
 /-- The TE10 profile is smooth. -/
@@ -478,51 +430,10 @@ theorem te10_rectangularGuidePECTraces (a b E0 omega beta : ℝ) (ha : 0 < a) (h
   have hprofA : te10Profile a a = 0 := by
     change Real.sin (cutoffWavenumber a * a) = 0
     rw [hkc_a, Real.sin_pi]
-  refine ⟨⟨ha, hb⟩, ?_, ?_, ?_, ?_⟩
-  · intro y z _ _
-    refine ⟨?_, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        rw [hprof0, zero_mul, neg_zero]
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-    · simp only [normalMagneticOnXWall, fieldAtTime, te10MagneticField, separableMagneticField,
-        Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-      rw [hprof0, zero_mul, neg_zero]
-  · intro y z _ _
-    refine ⟨?_, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        rw [hprofA, zero_mul, neg_zero]
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-    · simp only [normalMagneticOnXWall, fieldAtTime, te10MagneticField, separableMagneticField,
-        Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-      rw [hprofA, zero_mul, neg_zero]
-  · intro x z _ _
-    refine ⟨?_, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-    · simp only [normalMagneticOnYWall, fieldAtTime, te10MagneticField, separableMagneticField,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons]
-  · intro x z _ _
-    refine ⟨?_, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-      · simp only [fieldAtTime, te10ElectricField, separableElectricField,
-          Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-    · simp only [normalMagneticOnYWall, fieldAtTime, te10MagneticField, separableMagneticField,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons]
+  refine ⟨⟨ha, hb⟩, ?_, ?_, ?_, ?_⟩ <;> intro _ _ _ _ <;>
+    simp [fieldAtTime, te10ElectricField, te10MagneticField, separableElectricField,
+      separableMagneticField, tangentialElectricOnXWall, normalMagneticOnXWall,
+      tangentialElectricOnYWall, normalMagneticOnYWall, hprof0, hprofA]
 
 /-! ## G. Nonvanishing -/
 

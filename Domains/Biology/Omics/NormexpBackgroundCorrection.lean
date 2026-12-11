@@ -16,6 +16,8 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Kernel.CondDistrib
 public import Mathlib.Probability.Moments.Basic
 public import MathlibExt.Probability.Causality.MissingData.GaussianSelection
+public import MathlibExt.Probability.Distributions.NormalExponentialSaddlepoint
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.MeasureTheory.Group.Prod
 import Mathlib.Probability.Kernel.Composition.WithDensity
 import MathlibExt.Probability.Distributions.ExponentialMoments
@@ -512,5 +514,37 @@ theorem normexp_convolution_density_posterior_mean {Ω : Type*} [MeasurableSpace
     rw [this, Real.log_inv]
     ring
   exact ⟨h1, h2, h3, h4, h5, h6⟩
+
+open MathlibExt.Probability MathlibExt.Probability.NormalExponential
+open scoped Topology
+
+/-- Let `σ > 0`, `α > 0`, and let `B` and `S` be independent random variables with `B` normal of
+mean `μ` and variance `σ²` and `S` exponential of mean `α`. For every `x`, a real `s` satisfies
+`s < 1/α` and `K'(s) = x`, for `K` the cumulant generating function of `B + S`, exactly when `s` is
+the saddlepoint `t̂`; and the second-order tilted formula for that `K` at `t̂` equals
+`densityApprox`. -/
+theorem normexp_saddlepoint {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {B S : Ω → ℝ} {μ σ α : ℝ} (hσ : 0 < σ) (hα : 0 < α) (hBm : Measurable B) (hSm : Measurable S)
+    (hB : HasLaw B (gaussianReal μ (σ ^ 2).toNNReal) P) (hS : HasLaw S (expMeasure α⁻¹) P)
+    (hBS : IndepFun B S P) (x : ℝ) :
+    (∀ s, (s < 1 / α ∧ deriv (cgf (B + S) P) s = x) ↔ s = saddlepoint μ (σ ^ 2) α x) ∧
+      secondOrderTilt (cgf (B + S) P) (saddlepoint μ (σ ^ 2) α x) x =
+        densityApprox μ (σ ^ 2) α x := by
+  have hv : 0 < σ ^ 2 := by positivity
+  have hk := (normexp_convolution_density_posterior_mean hσ hα hBm hSm hB hS hBS).2.2.2.2.2
+  have he {s : ℝ} (hs : s < 1 / α) : cgf (B + S) P =ᶠ[𝓝 s] cumulant μ (σ ^ 2) α := by
+    filter_upwards [gt_mem_nhds hs] with u hu
+    exact hk u hu
+  constructor
+  · intro s
+    constructor
+    · rintro ⟨hs, hx⟩
+      exact (saddlepoint_iff μ x hv hα).mp ⟨hs, (he hs).deriv_eq.symm.trans hx⟩
+    · rintro rfl
+      have ht := (roots_straddle_pole μ x hv hα).1
+      exact ⟨ht, (he ht).deriv_eq.trans (deriv_at_saddlepoint μ x hv hα)⟩
+  · have h := he (roots_straddle_pole μ x hv hα).1
+    simp only [densityApprox, secondOrderTilt, h.eq_of_nhds, h.iteratedDeriv_eq 2,
+      h.iteratedDeriv_eq 3, h.iteratedDeriv_eq 4]
 
 end Domains.Biology.Omics.NormexpBackgroundCorrection

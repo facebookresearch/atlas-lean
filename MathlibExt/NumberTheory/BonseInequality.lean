@@ -95,38 +95,10 @@ theorem bonse_inequality
     intro m hm
     induction m, hm using Nat.le_induction with
     | base =>
-      have c2 : Nat.count Prime 2 = 0 := by decide
-      have c3 : Nat.count Prime 3 = 1 := by decide
-      have c5 : Nat.count Prime 5 = 2 := by decide
-      have c7 : Nat.count Prime 7 = 3 := by decide
-      have c11 : Nat.count Prime 11 = 4 := by decide
-      have c13 : Nat.count Prime 13 = 5 := by decide
-      have n0 : Nat.nth Prime 0 = 2 := by
-        have h2 : Prime 2 := by decide
-        have h := Nat.nth_count h2
-        rwa [c2] at h
-      have n1 : Nat.nth Prime 1 = 3 := by
-        have h3 : Prime 3 := by decide
-        have h := Nat.nth_count h3
-        rwa [c3] at h
-      have n2 : Nat.nth Prime 2 = 5 := by
-        have h5 : Prime 5 := by decide
-        have h := Nat.nth_count h5
-        rwa [c5] at h
-      have n3 : Nat.nth Prime 3 = 7 := by
-        have h7 : Prime 7 := by decide
-        have h := Nat.nth_count h7
-        rwa [c7] at h
-      have n4 : Nat.nth Prime 4 = 11 := by
-        have h11 : Prime 11 := by decide
-        have h := Nat.nth_count h11
-        rwa [c11] at h
-      have n5 : Nat.nth Prime 5 = 13 := by
-        have h13 : Prime 13 := by decide
-        have h := Nat.nth_count h13
-        rwa [c13] at h
-      simp only [Finset.prod_range_succ, n0, n1, n2, n3, n4, n5]
-      norm_num
+      have hprime : (Prime : ℕ → Prop) = Nat.Prime :=
+        funext fun n => propext (Nat.prime_iff (p := n)).symm
+      rw [bonse_nth_five, hprime]
+      norm_num [Finset.prod_range_succ]
     | succ n hn ih =>
       have hB := bonse_nth_succ_lt n
       have h4 : 4 ≤ Nat.nth Prime n := by

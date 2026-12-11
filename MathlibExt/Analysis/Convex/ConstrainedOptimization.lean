@@ -68,6 +68,9 @@ well has two minimizers (coexistence); the countermodels are in the test file.
 ## ii. Key results
 
 - `isCompact_simplex`, `exists_isMinOn_simplex` : existence on the standard simplex.
+- `eq_single_of_support`, `le_dotProduct_of_support`, `dotProduct_le_of_support` : a point of the
+  simplex supported on one index is a vertex, and averages of a monotone vector over points
+  supported above or below an index.
 - `isMinOn_sum_sq_simplex`, `eq_simplexCenter_of_isMinOn_sum_sq` : `∑ i, x i ^ 2` is minimized
   exactly at the centre, with value `n⁻¹` (`sum_sq_simplexCenter`).
 - `existsUnique_isMinOn_of_strictConvexOn` : existence and uniqueness of the minimizer.
@@ -145,6 +148,47 @@ lemma convex_simplex (n : ℕ) : Convex ℝ (simplex n) := by
     exact add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i))
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
       ← Finset.mul_sum, hx.2, hy.2, mul_one, hab]
+
+/-- **A point of the simplex supported on one index is a vertex.** If `y ∈ simplex n` and
+`y k > 0` only for `k = i`, then `y = Pi.single i 1`.
+
+Source: derived here (standard). -/
+theorem eq_single_of_support {n : ℕ} {y : Fin n → ℝ} (hy : y ∈ simplex n) {i : Fin n}
+    (h : ∀ k, 0 < y k → k = i) : y = Pi.single i 1 := by
+  have h0 : ∀ k, k ≠ i → y k = 0 := fun k hk =>
+    le_antisymm (not_lt.1 fun hpos => hk (h k hpos)) (hy.1 k)
+  have h1 : y i = 1 := by
+    rw [← hy.2, Fintype.sum_eq_single i fun k hk => h0 k hk]
+  funext k
+  by_cases hk : k = i
+  · subst hk; simp [h1]
+  · simp [hk, h0 k hk]
+
+/-- **Averages of a monotone vector over points supported above an index.** For a monotone
+`β : Fin n → ℝ`, a point `y ∈ simplex n` and an index `j` with `j ≤ k` whenever `y k > 0`,
+`β j ≤ β ⬝ᵥ y`.
+
+Source: derived here (standard). -/
+theorem le_dotProduct_of_support {n : ℕ} {β y : Fin n → ℝ} (hβ : Monotone β)
+    (hy : y ∈ simplex n) {j : Fin n} (h : ∀ k, 0 < y k → j ≤ k) : β j ≤ β ⬝ᵥ y := by
+  calc β j = ∑ k, y k * β j := by rw [← Finset.sum_mul, hy.2, one_mul]
+    _ ≤ ∑ k, β k * y k := Finset.sum_le_sum fun k _ => by
+        rcases (hy.1 k).lt_or_eq with hk | hk
+        · rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hβ (h k hk)) (hy.1 k)
+        · rw [← hk]; simp
+
+/-- **Averages of a monotone vector over points supported below an index.** For a monotone
+`β : Fin n → ℝ`, a point `y ∈ simplex n` and an index `j` with `k ≤ j` whenever `y k > 0`,
+`β ⬝ᵥ y ≤ β j`.
+
+Source: derived here (standard). -/
+theorem dotProduct_le_of_support {n : ℕ} {β y : Fin n → ℝ} (hβ : Monotone β)
+    (hy : y ∈ simplex n) {j : Fin n} (h : ∀ k, 0 < y k → k ≤ j) : β ⬝ᵥ y ≤ β j := by
+  calc ∑ k, β k * y k ≤ ∑ k, y k * β j := Finset.sum_le_sum fun k _ => by
+        rcases (hy.1 k).lt_or_eq with hk | hk
+        · rw [mul_comm]; exact mul_le_mul_of_nonneg_left (hβ (h k hk)) (hy.1 k)
+        · rw [← hk]; simp
+    _ = β j := by rw [← Finset.sum_mul, hy.2, one_mul]
 
 /-- For `n ≠ 0` the centre lies in `simplex n`, which is therefore nonempty. -/
 lemma simplexCenter_mem_simplex {n : ℕ} (hn : n ≠ 0) : simplexCenter n ∈ simplex n := by

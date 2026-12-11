@@ -52,9 +52,9 @@ theorem sum_comp_fst_eq_sum_pullCount_mul {n : ℕ} (f : Fin k → ℝ) (h : His
   refine sum_congr rfl fun i _ ↦ ?_
   rw [sum_congr rfl fun t ht ↦ by rw [(mem_filter.1 ht).2], sum_const, nsmul_eq_mul, pullCount]
 
-/- Under any finite measure on histories, the pull count of an arm is integrable: it is
-measurable and bounded by the number of rounds. -/
-private theorem integrable_pullCount {n : ℕ} (μ : Measure (History k n)) [IsFiniteMeasure μ]
+/- Under any finite measure `μ` on the histories of `n` rounds, the pull count of every arm is
+integrable: it is measurable and bounded by the number of rounds. -/
+theorem integrable_pullCount {n : ℕ} (μ : Measure (History k n)) [IsFiniteMeasure μ]
     (i : Fin k) : Integrable (fun h ↦ (pullCount i h : ℝ)) μ :=
   (integrable_const (n : ℝ)).mono'
     ((measurable_of_countable Nat.cast).comp (measurable_pullCount i)).aestronglyMeasurable

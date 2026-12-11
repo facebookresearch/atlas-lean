@@ -9,11 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Dynamics.PlanarStability
+import Mathlib.Tactic.FinCases
 
 /-! Tests for `Domains.Biology.Dynamics.PlanarStability` on concrete `2 × 2` matrices: a stable
 node `diag(-1, -2)`, the center `!![0, -1; 1, 0]` (eigenvalues `± i`), and the saddle
 `diag(1, -1)`, through the Hurwitz and instability criteria, the spectrum, and the classification;
-and the polynomial forms on `z² + z + 1` and `z² - 3 z + 2`. -/
+the polynomial forms on `z² + z + 1` and `z² - 3 z + 2`; and the family `!![p, -1; 1, p]`, with
+trace `2 p` and determinant `p² + 1`, whose eigenvalues `p ± i` cross the imaginary axis at
+`p = 0`. -/
 
 open Matrix MathlibExt.Biology.Dynamics.PlanarStability
 
@@ -67,5 +70,60 @@ example : IsCharRoot 3 2 2 := by norm_num [IsCharRoot]
 example : ¬ IsLinearlyStable 0 0 ∧ ¬ IsLinearlyUnstable 0 0 := by
   rw [isLinearlyStable_iff, isLinearlyUnstable_iff]
   norm_num
+
+
+/-! ### Eigenvalues crossing the imaginary axis -/
+
+section Crossing
+
+open Filter Topology
+
+-- The family `!![p, -1; 1, p]`, with eigenvalues `p ± i`.
+private def crossingFamily (p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![p, -1; 1, p]
+
+private theorem crossingFamily_trace (p : ℝ) : (crossingFamily p).trace = 2 * p := by
+  simp [crossingFamily, Matrix.trace_fin_two]
+  ring
+
+private theorem crossingFamily_det (p : ℝ) : (crossingFamily p).det = p ^ 2 + 1 := by
+  simp [crossingFamily, Matrix.det_fin_two]
+  ring
+
+private theorem crossingFamily_continuous : Continuous crossingFamily := by
+  refine continuous_pi fun i => continuous_pi fun j => ?_
+  fin_cases i <;> fin_cases j <;> simp [crossingFamily] <;> fun_prop
+
+private theorem crossingFamily_neg : ∀ᶠ p in 𝓝[<] (0 : ℝ), (crossingFamily p).trace < 0 := by
+  filter_upwards [self_mem_nhdsWithin] with p hp
+  rw [crossingFamily_trace]
+  linarith [Set.mem_Iio.1 hp]
+
+private theorem crossingFamily_pos : ∀ᶠ p in 𝓝[>] (0 : ℝ), 0 < (crossingFamily p).trace := by
+  filter_upwards [self_mem_nhdsWithin] with p hp
+  rw [crossingFamily_trace]
+  linarith [Set.mem_Ioi.1 hp]
+
+private theorem crossingFamily_det_pos : 0 < (crossingFamily 0).det := by
+  rw [crossingFamily_det]; norm_num
+
+private theorem crossingFamily_trace_zero : (crossingFamily 0).trace = 0 := by
+  rw [crossingFamily_trace]; norm_num
+
+/-- For `p < 0` near `0`, `!![p, -1; 1, p]` is Hurwitz. -/
+example : ∀ᶠ p in 𝓝[<] (0 : ℝ), (crossingFamily p).IsHurwitz :=
+  (eigenvalues_cross_imaginaryAxis crossingFamily_continuous.continuousAt crossingFamily_det_pos
+    crossingFamily_trace_zero crossingFamily_neg crossingFamily_pos).2.1
+
+/-- For `p > 0` near `0`, it is not. -/
+example : ∀ᶠ p in 𝓝[>] (0 : ℝ), ¬ (crossingFamily p).IsHurwitz :=
+  (eigenvalues_cross_imaginaryAxis crossingFamily_continuous.continuousAt crossingFamily_det_pos
+    crossingFamily_trace_zero crossingFamily_neg crossingFamily_pos).2.2.1.mono fun _ h => h.1
+
+/-- At `p = 0` its eigenvalues are purely imaginary and nonzero. -/
+example : ∀ w ∈ spectrum ℂ ((crossingFamily 0).map (algebraMap ℝ ℂ)), w.re = 0 ∧ w.im ≠ 0 :=
+  (eigenvalues_cross_imaginaryAxis crossingFamily_continuous.continuousAt crossingFamily_det_pos
+    crossingFamily_trace_zero crossingFamily_neg crossingFamily_pos).2.2.2
+
+end Crossing
 
 end MathlibExtTest.Biology.Dynamics.PlanarStability

@@ -38,6 +38,26 @@ private lemma signed_sin_nonneg {x : ℝ} {i : ℕ}
   simp only [← two_mul, pow_mul, neg_one_sq, one_pow, one_mul]
   exact sin_nonneg_of_nonneg_of_le_pi (sub_nonneg.mpr h₁) (by linarith)
 
+/-- For `0 < c`, if `x` lies in the cell `[j * 2π / c, (j + 1) * 2π / c]`, then
+`(-1) ^ j * sin (c * x / 2)` is nonnegative. -/
+private lemma signed_sin_nonneg_of_mem_cell {c : ℝ} (hc : 0 < c) {j : ℕ} {x : ℝ}
+    (hx : x ∈ Icc ((j : ℝ) * 2 * π / c) (((j + 1 : ℕ) : ℝ) * 2 * π / c)) :
+    0 ≤ (-1 : ℝ) ^ j * sin (c * x / 2) := by
+  have h₁ := (div_le_iff₀ hc).mp hx.1
+  have h₂ := (le_div_iff₀ hc).mp hx.2
+  apply signed_sin_nonneg
+  · linarith only [h₁]
+  · simp only [Nat.cast_add, Nat.cast_one] at h₂
+    linarith only [h₂]
+
+/-- For `1 < k` and `2 * j ≤ k - 1`, the point `j * 2π / (k - 1)` lies at or below
+`(j + 1) * 2π / (k + 1)`. -/
+private lemma cell_endpoint_le {k : ℝ} (hk : 1 < k) {j : ℕ} (hj : 2 * (j : ℝ) ≤ k - 1) :
+    (j : ℝ) * 2 * π / (k - 1) ≤ ((j + 1 : ℕ) : ℝ) * 2 * π / (k + 1) := by
+  rw [div_le_div_iff₀ (by linarith) (by linarith), Nat.cast_add, Nat.cast_one]
+  have h : (j : ℝ) * (k + 1) ≤ (j + 1 : ℝ) * (k - 1) := by nlinarith only [hj]
+  convert mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ 2 * π) using 1 <;> ring
+
 -- The two sine factors have equal signs on the first interval and opposite signs on the second.
 private lemma integral_abs_cos_sub_cells {k : ℝ} {i : ℕ} (hi : 2 * (i + 1 : ℝ) ≤ k - 1)
     (hk : 1 < k) :
@@ -55,31 +75,14 @@ private lemma integral_abs_cos_sub_cells {k : ℝ} {i : ℕ} (hi : 2 * (i + 1 : 
   have hab (j : ℕ) : b j ≤ a j := by
     apply div_le_div_of_nonneg_left (by positivity) hd
     linarith
-  have hba (j : ℕ) (hj : 2 * (j : ℝ) ≤ k - 1) : a j ≤ b (j + 1) := by
-    dsimp [a, b]
-    rw [div_le_div_iff₀ hd he, Nat.cast_add, Nat.cast_one]
-    have h : (j : ℝ) * (k + 1) ≤ (j + 1 : ℝ) * (k - 1) := by nlinarith only [hj]
-    convert mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ 2 * π) using 1 <;> ring
-  have hcut := hba i (by linarith : 2 * (i : ℝ) ≤ k - 1)
+  have hcut : a i ≤ b (i + 1) := cell_endpoint_le hk (by linarith : 2 * (i : ℝ) ≤ k - 1)
   have hc : Continuous (fun x : ℝ => |cos x - cos (k * x)|) := by fun_prop
   rw [← integral_add_adjacent_intervals (hc.intervalIntegrable (a i) (b (i + 1)))
     (hc.intervalIntegrable (b (i + 1)) (a (i + 1))), sub_eq_add_neg, ← integral_neg]
   have hu (x : ℝ) (hx : x ∈ Icc (a i) (a (i + 1))) :
-      0 ≤ (-1 : ℝ) ^ i * sin ((k - 1) * x / 2) := by
-    have h₁ := (div_le_iff₀ hd).mp hx.1
-    have h₂ := (le_div_iff₀ hd).mp hx.2
-    apply signed_sin_nonneg
-    · linarith only [h₁]
-    · simp only [Nat.cast_add, Nat.cast_one] at h₂
-      linarith only [h₂]
+      0 ≤ (-1 : ℝ) ^ i * sin ((k - 1) * x / 2) := signed_sin_nonneg_of_mem_cell hd hx
   have hv (x : ℝ) (j : ℕ) (hx : x ∈ Icc (b j) (b (j + 1))) :
-      0 ≤ (-1 : ℝ) ^ j * sin ((k + 1) * x / 2) := by
-    have h₁ := (div_le_iff₀ he).mp hx.1
-    have h₂ := (le_div_iff₀ he).mp hx.2
-    apply signed_sin_nonneg
-    · linarith only [h₁]
-    · simp only [Nat.cast_add, Nat.cast_one] at h₂
-      linarith only [h₂]
+      0 ≤ (-1 : ℝ) ^ j * sin ((k + 1) * x / 2) := signed_sin_nonneg_of_mem_cell he hx
   have hcos (x : ℝ) : cos x - cos (k * x) =
       2 * (sin ((k - 1) * x / 2) * sin ((k + 1) * x / 2)) := by
     rw [cos_sub_cos, show (x + k * x) / 2 = (k + 1) * x / 2 by ring,
@@ -107,7 +110,7 @@ private lemma integral_abs_cos_sub_cells {k : ℝ} {i : ℕ} (hi : 2 * (i + 1 : 
     have hx' : x ∈ Icc (a i) (a (i + 1)) := ⟨hcut.trans hx.1, hx.2⟩
     change |cos x - cos (k * x)| = -(cos x - cos (k * x))
     rw [abs_of_nonpos]
-    have h := hv x (i + 1) ⟨hx.1, hx.2.trans (hba (i + 1) (by simpa using hi))⟩
+    have h := hv x (i + 1) ⟨hx.1, hx.2.trans (cell_endpoint_le hk (by simpa using hi))⟩
     rw [pow_succ, mul_neg_one, neg_mul, neg_nonneg] at h
     rw [hsign x hx']
     exact mul_nonpos_of_nonneg_of_nonpos (by norm_num) (mul_nonpos_of_nonneg_of_nonpos (hu x hx') h)
@@ -145,19 +148,14 @@ private lemma cosPowArea_one_sub_sum_le {m : ℕ} (hm : 0 < m) :
     simp only [k, Nat.cast_add, Nat.cast_one]
     linarith only [Nat.cast_nonneg (α := ℝ) t]
   have hd : 0 < k - 1 := by linarith
-  have he : 0 < k + 1 := by linarith
   have ha : a t ≤ π := by
     dsimp [a]
     rw [div_le_iff₀ hd]
     simp only [k, Nat.cast_add, Nat.cast_one]
     linarith only [pi_pos]
-  have hb : a t ≤ b (t + 1) := by
-    dsimp [a, b]
-    rw [div_le_div_iff₀ hd he, Nat.cast_add, Nat.cast_one]
-    have h : (t : ℝ) * (k + 1) ≤ (t + 1 : ℝ) * (k - 1) := by
-      simp only [k, Nat.cast_add, Nat.cast_one]
-      nlinarith
-    convert mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ 2 * π) using 1 <;> ring
+  have hb : a t ≤ b (t + 1) := cell_endpoint_le hk (by
+    simp only [k, Nat.cast_add, Nat.cast_one]
+    linarith)
   have hab : ∀ j, b j ≤ a j := fun j =>
     div_le_div_of_nonneg_left (by positivity) hd (by linarith)
   have hc : Continuous g := by dsimp [g]; fun_prop

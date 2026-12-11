@@ -121,6 +121,22 @@ private lemma tccHead_disjoint (k N i j : ℕ) (h : i ≠ j) :
   intro x _ h1 h2
   exact h (Option.some_injective _ (h1.symm.trans h2))
 
+/-- A composition of `N` whose head symbol has value `j` is a list `bh :: bt`
+with `bh.val = j` and `tccWn j + tccW k bt = N`. -/
+private lemma tcc_mem_head_cons (k N j : ℕ) (l : List (Fin (k + 1))) (hl : l ∈ tccHead k N j) :
+    ∃ (bh : Fin (k + 1)) (bt : List (Fin (k + 1))),
+      l = bh :: bt ∧ bh.val = j ∧ tccWn j + tccW k bt = N := by
+  rw [tcc_mem_head, tcc_mem_fin] at hl
+  obtain ⟨⟨_, hW⟩, hlhead⟩ := hl
+  have hne : l ≠ [] := by
+    rintro rfl
+    simp at hlhead
+  obtain ⟨bh, bt, rfl⟩ := List.exists_cons_of_ne_nil hne
+  have hbh : bh.val = j := by simpa using hlhead
+  have hcw : tccWt k bh = tccWn j := by simp [tccWt, tccWn, hbh]
+  rw [tccW_cons, hcw] at hW
+  exact ⟨bh, bt, rfl, hbh, hW⟩
+
 private lemma tccHead_card (k N j : ℕ) (hj : j < k + 1) (hle : tccWn j ≤ N) :
     (tccHead k N j).card = (tccFin k (N - tccWn j)).card := by
   have haj : tccWt k (⟨j, hj⟩ : Fin (k + 1)) = tccWn j := rfl
@@ -143,20 +159,8 @@ private lemma tccHead_card (k N j : ℕ) (hj : j < k + 1) (hle : tccWn j ≤ N) 
     have h' : (⟨j, hj⟩ : Fin (k + 1)) :: a = (⟨j, hj⟩ : Fin (k + 1)) :: b := h
     exact congrArg List.tail h'
   · intro b hb
-    rw [tcc_mem_head] at hb
-    obtain ⟨hbC, hbhead⟩ := hb
-    rw [tcc_mem_fin] at hbC
-    obtain ⟨_, hW⟩ := hbC
-    have hne : b ≠ [] := by
-      rintro rfl
-      simp at hbhead
-    obtain ⟨bh, bt, rfl⟩ := List.exists_cons_of_ne_nil hne
-    have hbh : bh.val = j := by simpa using hbhead
-    have hcw : tccWt k bh = tccWn j := by simp [tccWt, tccWn, hbh]
-    have h2 : tccW k bt = N - tccWn j := by
-      have e := hW
-      rw [tccW_cons, hcw] at e
-      omega
+    obtain ⟨bh, bt, rfl, hbh, hW⟩ := tcc_mem_head_cons k N j b hb
+    have h2 : tccW k bt = N - tccWn j := by omega
     refine ⟨bt, (tcc_mem_fin k (N - tccWn j) bt).mpr ⟨?_, h2⟩, ?_⟩
     · have h1 := tccW_ge_length k bt
       omega
@@ -169,18 +173,7 @@ private lemma tccHead_card (k N j : ℕ) (hj : j < k + 1) (hle : tccWn j ≤ N) 
 private lemma tccHead_empty (k N j : ℕ) (h : N < tccWn j) : tccHead k N j = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro b hb
-  rw [tcc_mem_head] at hb
-  obtain ⟨hbC, hbhead⟩ := hb
-  rw [tcc_mem_fin] at hbC
-  obtain ⟨_, hW⟩ := hbC
-  have hne : b ≠ [] := by
-    rintro rfl
-    simp at hbhead
-  obtain ⟨bh, bt, rfl⟩ := List.exists_cons_of_ne_nil hne
-  have hbh : bh.val = j := by simpa using hbhead
-  have hcw : tccWt k bh = tccWn j := by simp [tccWt, tccWn, hbh]
-  have e : tccW k (bh :: bt) = N := hW
-  rw [tccW_cons, hcw] at e
+  obtain ⟨bh, bt, rfl, _, hW⟩ := tcc_mem_head_cons k N j b hb
   omega
 
 private lemma tcc_biUnion (k N : ℕ) (hN : 1 ≤ N) :

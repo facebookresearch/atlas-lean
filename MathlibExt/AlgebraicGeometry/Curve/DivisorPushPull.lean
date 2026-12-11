@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -140,6 +140,16 @@ theorem ramificationIndex_le_ord {f : F} (hf : f ≠ 0)
   rw [ramificationIndex]
   omega
 
+/-- Let `K`, `F`, `F'` be fields with `F'` a `K`-algebra and an `F`-algebra, and let
+`w : Place K F'`. For nonzero `f g : F` and `k : ℤ`, the order at `w` of the image of
+`f * g ^ k` under `algebraMap F F'` is `w.ord (algebraMap F F' f) + k * w.ord (algebraMap F F' g)`.
+-/
+private theorem ord_algebraMap_mul_zpow {f g : F} (hf : f ≠ 0) (hg : g ≠ 0) (k : ℤ) :
+    w.ord (algebraMap F F' (f * g ^ k)) =
+      w.ord (algebraMap F F' f) + k * w.ord (algebraMap F F' g) := by
+  rw [map_mul, map_zpow₀, w.ord_mul (algebraMap_ne_zero hf)
+    (zpow_ne_zero _ (algebraMap_ne_zero hg)), w.ord_zpow]
+
 variable [Algebra.IsIntegral F F']
 
 private theorem ramificationIndex_set_nonempty :
@@ -163,11 +173,8 @@ theorem ramificationIndex_dvd_ord {f : F} (hf : f ≠ 0) :
     omega
   set m : ℤ := w.ord (algebraMap F F' f) with hm
   set q : ℤ := m / e with hq
-  have hgq : algebraMap F F' (g ^ (-q)) = (algebraMap F F' g) ^ (-q) := map_zpow₀ _ _ _
   have hr : w.ord (algebraMap F F' (f * g ^ (-q))) = m - e * q := by
-    rw [map_mul, w.ord_mul (algebraMap_ne_zero hf)
-      (by rw [hgq]; exact zpow_ne_zero _ (algebraMap_ne_zero hg0)), hgq, w.ord_zpow, hge,
-      ← hm]
+    rw [w.ord_algebraMap_mul_zpow hf hg0, hge, ← hm]
     ring
   have hmod := Int.emod_nonneg m (by omega : e ≠ 0)
   have hmod' := Int.emod_lt_of_pos m hepos
@@ -213,19 +220,30 @@ theorem irreducible_mk_comap {g : F} (hg0 : g ≠ 0)
     have h2 := w.ramificationIndex_le_ord (F := F) hb0 hbpos
     omega
 
-theorem isPrincipalIdealRing_comap :
-    IsPrincipalIdealRing (w.toValuationSubring.comap (algebraMap F F')) := by
+/-- Let `K`, `F`, `F'` be fields with `F'` a `K`-algebra and an `F`-algebra integral over `F`,
+and let `w : Place K F'`. Then there is a nonzero `g : F` in the comap of `w` along
+`algebraMap F F'` such that `w.ord (algebraMap F F' g)` equals the ramification index of `w`
+over `F`, and `g` is irreducible as an element of that comap. -/
+private theorem exists_irreducible_comap :
+    ∃ (g : F) (_ : g ≠ 0) (hmem : g ∈ w.toValuationSubring.comap (algebraMap F F')),
+      w.ord (algebraMap F F' g) = ramificationIndex (F := F) w ∧
+        Irreducible (⟨g, hmem⟩ : w.toValuationSubring.comap (algebraMap F F')) := by
   obtain ⟨g, hg0, hge⟩ := w.exists_ord_eq_ramificationIndex (F := F)
-  have hepos : 0 < ramificationIndex (F := F) w := w.ramificationIndex_pos (F := F)
   have hgmem : g ∈ w.toValuationSubring.comap (algebraMap F F') :=
     (mem_comap_iff_ord_nonneg hg0).mpr (by omega)
+  exact ⟨g, hg0, hgmem, hge, irreducible_mk_comap w hg0 hgmem hge⟩
+
+theorem isPrincipalIdealRing_comap :
+    IsPrincipalIdealRing (w.toValuationSubring.comap (algebraMap F F')) := by
+  obtain ⟨g, hg0, hgmem, hge, hirr⟩ := w.exists_irreducible_comap (F := F)
   refine (IsDiscreteValuationRing.ofHasUnitMulPowIrreducibleFactorization
-    ⟨⟨g, hgmem⟩, irreducible_mk_comap w hg0 hgmem hge, ?_⟩).toIsPrincipalIdealRing
+    ⟨⟨g, hgmem⟩, hirr, ?_⟩).toIsPrincipalIdealRing
   rintro ⟨f, hmem⟩ hx
   have hf : f ≠ 0 := by simpa [Subtype.ext_iff] using hx
   obtain ⟨c, hc⟩ := w.ramificationIndex_dvd_ord (F := F) hf
   have hnonneg : 0 ≤ w.ord (algebraMap F F' f) := (mem_comap_iff_ord_nonneg hf).mp hmem
   have hcnonneg : 0 ≤ c := by
+    have hepos : 0 < ramificationIndex (F := F) w := w.ramificationIndex_pos (F := F)
     by_contra hneg
     have hcle : c ≤ -1 := by omega
     have : (ramificationIndex (F := F) w : ℤ) * c ≤ (ramificationIndex (F := F) w : ℤ) * -1 :=
@@ -237,12 +255,8 @@ theorem isPrincipalIdealRing_comap :
   have hgn : g ^ n ≠ 0 := pow_ne_zero _ hg0
   have hdiv0 : f / g ^ n ≠ 0 := div_ne_zero hf hgn
   have hu0 : w.ord (algebraMap F F' (f / g ^ n)) = 0 := by
-    have hkey : algebraMap F F' (f / g ^ n)
-        = algebraMap F F' f * (algebraMap F F' g) ^ (-(n : ℤ)) := by
-      rw [div_eq_mul_inv, map_mul, map_inv₀, map_pow, ← zpow_natCast (algebraMap F F' g) n,
-        ← zpow_neg]
-    rw [hkey, w.ord_mul (algebraMap_ne_zero hf) (zpow_ne_zero _ (algebraMap_ne_zero hg0)),
-      w.ord_zpow, hge, hc, ← hcn]
+    rw [div_eq_mul_inv, ← zpow_natCast g n, ← zpow_neg, w.ord_algebraMap_mul_zpow hf hg0, hge,
+      hc, ← hcn]
     ring
   have humem : f / g ^ n ∈ w.toValuationSubring.comap (algebraMap F F') :=
     (mem_comap_iff_ord_nonneg hdiv0).mpr (le_of_eq hu0.symm)
@@ -281,32 +295,15 @@ theorem ord_restrict (f : F) :
     w.ord (algebraMap F F' f) = ramificationIndex (F := F) w * (w.restrict F).ord f := by
   rcases eq_or_ne f 0 with rfl | hf
   · simp
-  obtain ⟨g, hg0, hge⟩ := w.exists_ord_eq_ramificationIndex (F := F)
-  have hepos : 0 < ramificationIndex (F := F) w := w.ramificationIndex_pos (F := F)
-  have hgmem : g ∈ w.toValuationSubring.comap (algebraMap F F') :=
-    (mem_comap_iff_ord_nonneg hg0).mpr (by omega)
-  obtain ⟨u, hu⟩ := (w.restrict F).exists_unit_mul_zpow hf
-    (π := ⟨g, hgmem⟩) (irreducible_mk_comap w hg0 hgmem hge)
+  obtain ⟨g, hg0, hgmem, hge, hirr⟩ := w.exists_irreducible_comap (F := F)
+  obtain ⟨u, hu⟩ := (w.restrict F).exists_unit_mul_zpow hf (π := ⟨g, hgmem⟩) hirr
   set n : ℤ := (w.restrict F).ord f with hn
-  have hune : ((u : (w.restrict F).toValuationSubring) : F) ≠ 0 := by
-    intro h0
-    have := u.mul_inv
-    rw [Subtype.ext_iff] at this
-    push_cast at this
-    rw [h0, zero_mul] at this
-    exact zero_ne_one this
+  have hune : ((u : (w.restrict F).toValuationSubring) : F) ≠ 0 := fun h0 =>
+    u.ne_zero (Subtype.ext h0)
   have huord : w.ord (algebraMap F F' ((u : (w.restrict F).toValuationSubring) : F)) = 0 :=
     (isUnit_mk_comap_iff hune (u : (w.restrict F).toValuationSubring).2).mp u.isUnit
-  have hgz : (algebraMap F F' g) ^ n ≠ 0 := zpow_ne_zero _ (algebraMap_ne_zero hg0)
-  calc w.ord (algebraMap F F' f)
-      = w.ord (algebraMap F F' (((u : (w.restrict F).toValuationSubring) : F) * g ^ n)) := by
-        rw [← hu]
-    _ = w.ord (algebraMap F F' ((u : (w.restrict F).toValuationSubring) : F))
-          + w.ord ((algebraMap F F' g) ^ n) := by
-        rw [map_mul, map_zpow₀]
-        exact w.ord_mul (algebraMap_ne_zero hune) hgz
-    _ = ramificationIndex (F := F) w * n := by
-        rw [huord, w.ord_zpow, hge, zero_add, mul_comm]
+  rw [hu, w.ord_algebraMap_mul_zpow hune hg0, huord, hge]
+  ring
 
 theorem ord_algebraMap_ne_zero_of_restrict_eq {v : Place K F} {f : F}
     (hford : v.ord f ≠ 0) (hw : w.restrict F = v) :

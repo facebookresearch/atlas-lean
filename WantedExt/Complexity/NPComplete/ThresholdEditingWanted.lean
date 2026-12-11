@@ -19,12 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.ThresholdNumberWanted
-public import Mathlib.Data.Set.Card
-public import Mathlib.Order.SymmDiff
+public import CSLibExt.Complexity.NPComplete.ThresholdEditingDefs
 
 @[expose] public section
 
@@ -39,7 +34,7 @@ into a threshold graph by adding and deleting at most `K` edges?
 The edited graph is a graph `H` on the same vertex set `V`; the edits are the edges in exactly
 one of `G` and `H`, the symmetric difference of the edge sets, so the question is whether some
 threshold graph `H` on `V` has `|E(G) ∆ E(H)| ≤ K`. "Threshold graph" is the Chvátal-Hammer
-definition shared with `WantedExt.Complexity.NPComplete.ThresholdNumberWanted`
+definition of `CSLibExt.Complexity.NPComplete.ThresholdNumberDefs`
 (`ThresholdNumber.IsThresholdGraph`: real weights `a` and a bound `b` such that a vertex set is a
 clique exactly when its weight is at most `b`).
 
@@ -51,34 +46,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev ThresholdEditingInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : ThresholdEditingInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range). Every `K` is
-allowed. -/
-def WellFormed (i : ThresholdEditingInstance) : Prop :=
-  i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1
-
-/-- Some threshold graph `H` on the same vertices differs from `G` in at most `K` edges (added
-or deleted). -/
-def ThresholdEditingFeasible (i : ThresholdEditingInstance) : Prop :=
-  ∃ H : SimpleGraph (Fin i.1), ThresholdNumber.IsThresholdGraph H ∧
-    (symmDiff (Graph i).edgeSet H.edgeSet).ncard ≤ i.2.2
-
-open Classical in
-/-- THRESHOLD EDITING as a decision problem over bitstrings. -/
-noncomputable def thresholdEditingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThresholdEditingInstance) x with
-  | some i => decide (WellFormed i ∧ ThresholdEditingFeasible i)
-  | none => false
 
 /-- **THRESHOLD EDITING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

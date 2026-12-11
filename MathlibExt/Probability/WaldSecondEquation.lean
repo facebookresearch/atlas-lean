@@ -118,44 +118,47 @@ private theorem waldSecond_indepFun_indicator_of_indep {Ω : Type*} {m : Measura
   · convert @MeasurableSet.empty Ω m'
     ext ω; simp [Set.indicator]; split_ifs <;> simp [*]
 
+/-- Expanding a square under the integral: if `f` and `g` are square-integrable, then
+`∫ (f + g)² = ∫ f² + 2 ∫ f * g + ∫ g²`. -/
+private theorem waldSecond_integral_add_sq {Ω : Type*} {m : MeasurableSpace Ω}
+    {μ : Measure Ω} {f g : Ω → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    ∫ ω, (f ω + g ω) ^ 2 ∂μ =
+      ∫ ω, f ω ^ 2 ∂μ + 2 * ∫ ω, f ω * g ω ∂μ + ∫ ω, g ω ^ 2 ∂μ := by
+  -- The `L²` inner product of two representatives is the integral of their product.
+  have hinner : ∀ {u v : Ω → ℝ} (hu : MemLp u 2 μ) (hv : MemLp v 2 μ),
+      inner ℝ (hu.toLp u) (hv.toLp v) = ∫ ω, u ω * v ω ∂μ := by
+    intro u v hu hv
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [hu.coeFn_toLp, hv.coeFn_toLp] with ω hu' hv'
+    rw [Real.inner_apply, hu', hv']
+  have h := real_inner_add_add_self (hf.toLp f) (hg.toLp g)
+  rw [← MemLp.toLp_add hf hg, hinner, hinner, hinner, hinner] at h
+  simpa only [pow_two, Pi.add_apply] using h
+
 /-- Cauchy–Schwarz for squares of integrals: if `f` and `g` are square-integrable,
 then `(∫ f * g)² ≤ (∫ f²) * (∫ g²)`. Proved by the quadratic discriminant
 argument, so no `eLpNorm` conversions are needed. -/
 private theorem waldSecond_cauchy_schwarz_sq {Ω : Type*} {m : MeasurableSpace Ω}
     {μ : Measure Ω} {f g : Ω → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     (∫ ω, f ω * g ω ∂μ) ^ 2 ≤ (∫ ω, f ω ^ 2 ∂μ) * (∫ ω, g ω ^ 2 ∂μ) := by
-  have hf2 : Integrable (fun ω => f ω ^ 2) μ :=
-    (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).mp hf
-  have hg2 : Integrable (fun ω => g ω ^ 2) μ :=
-    (memLp_two_iff_integrable_sq hg.aestronglyMeasurable).mp hg
-  have hfg : Integrable (fun ω => f ω * g ω) μ := hf.integrable_mul hg
   set A := ∫ ω, f ω ^ 2 ∂μ with hA
   set B := ∫ ω, f ω * g ω ∂μ with hB
   set C := ∫ ω, g ω ^ 2 ∂μ with hC
   have hCnn : 0 ≤ C := integral_nonneg (fun ω => sq_nonneg _)
   have hexp : ∀ t : ℝ, 0 ≤ A + 2 * t * B + t ^ 2 * C := by
     intro t
-    have hmem : MemLp (f + fun ω => t * g ω) 2 μ := hf.add (hg.const_smul t)
-    have hsq : Integrable (fun ω => (f ω + t * g ω) ^ 2) μ :=
-      (memLp_two_iff_integrable_sq hmem.aestronglyMeasurable).mp hmem
     have hnonneg : 0 ≤ ∫ ω, (f ω + t * g ω) ^ 2 ∂μ :=
       integral_nonneg (fun ω => sq_nonneg _)
-    have heq : (fun ω => (f ω + t * g ω) ^ 2) =
-        fun ω => f ω ^ 2 + (2 * t) * (f ω * g ω) + t ^ 2 * g ω ^ 2 := by
-      funext ω; ring
-    rw [heq] at hnonneg
-    have eInt : ∫ ω, f ω ^ 2 + (2 * t) * (f ω * g ω) + t ^ 2 * g ω ^ 2 ∂μ =
-        ∫ ω, f ω ^ 2 ∂μ + (2 * t) * ∫ ω, f ω * g ω ∂μ +
-          t ^ 2 * ∫ ω, g ω ^ 2 ∂μ := by
-      have e1 := integral_add (hf2.add (hfg.const_mul (2 * t))) (hg2.const_mul (t ^ 2))
-      have e2 := integral_add hf2 (hfg.const_mul (2 * t))
-      have e3 := integral_const_mul (μ := μ) (2 * t) (fun ω => f ω * g ω)
-      have e4 := integral_const_mul (μ := μ) (t ^ 2) (fun ω => g ω ^ 2)
-      exact e1.trans (congrArg (· + ∫ ω, t ^ 2 * g ω ^ 2 ∂μ) e2) |>.trans
-        (congrArg (fun x => (∫ ω, f ω ^ 2 ∂μ + x) + ∫ ω, t ^ 2 * g ω ^ 2 ∂μ) e3) |>.trans
-        (congrArg (fun x => (∫ ω, f ω ^ 2 ∂μ + (2 * t) * ∫ ω, f ω * g ω ∂μ) + x) e4)
-    rw [eInt] at hnonneg
-    exact hnonneg
+    rw [waldSecond_integral_add_sq hf (hg.const_mul t)] at hnonneg
+    have hB_t : ∫ ω, f ω * (t * g ω) ∂μ = t * B := by
+      rw [hB, ← integral_const_mul]
+      congr 1; funext ω; ring
+    have hC_t : ∫ ω, (t * g ω) ^ 2 ∂μ = t ^ 2 * C := by
+      rw [hC, ← integral_const_mul]
+      congr 1; funext ω; ring
+    rw [hB_t, hC_t, ← hA] at hnonneg
+    linarith
   by_cases hC0 : C = 0
   · have hB0 : B = 0 := by
       by_contra hBne
@@ -311,14 +314,25 @@ public theorem wald_second_equation
     rw [hstep_eq_indicator j]
     apply Measurable.indicator _ (ℱ.mono (by omega : j ≤ k) _ (hmeas_gt_filt j))
     exact (hadapt j).mono (ℱ.mono hjk) le_rfl
+  -- Stopped sums as sums of increments: `S_{T ∧ n} = ∑_{k < n} Dₖ` and
+  -- `S_{T ∧ N} - S_{T ∧ n} = ∑_{n ≤ k < N} Dₖ`.
+  have hstopped_eq_sum : ∀ n, waldStoppedSum (X := X) (T := T) n =
+      ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
+    intro n
+    funext ω
+    rw [waldSecond_stoppedSum_eq_sum_step]
+    simp [Finset.sum_apply]
+  have hdiff_pt : ∀ {n N : ℕ}, n ≤ N → ∀ ω, waldStoppedSum (X := X) (T := T) N ω -
+      waldStoppedSum (X := X) (T := T) n ω =
+      (∑ k ∈ Finset.Ico n N, waldStep (X := X) (T := T) k) ω := by
+    intro n N hnn ω
+    rw [waldSecond_stoppedSum_eq_sum_step, waldSecond_stoppedSum_eq_sum_step,
+      ← Finset.sum_Ico_eq_sub _ hnn]
+    simp only [Finset.sum_apply]
   have hmeas_stoppedSum : ∀ n, Measurable (waldStoppedSum (X := X) (T := T) n) := by
     intro n
-    have hfun : waldStoppedSum (X := X) (T := T) n =
-        fun ω => ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k ω := by
-      funext ω
-      exact waldSecond_stoppedSum_eq_sum_step (X := X) (T := T) n ω
-    rw [hfun]
-    exact Finset.measurable_sum _ (fun k _ => hmeas_step k)
+    rw [hstopped_eq_sum n]
+    fun_prop
   have hmeas_stoppedLimit : Measurable (waldStoppedLimit (X := X) (T := T)) := by
     apply measurable_of_tendsto_metrizable (fun n => hmeas_stoppedSum n)
     rw [tendsto_pi_nhds]
@@ -423,39 +437,6 @@ public theorem wald_second_equation
         rw [Finset.sum_insert ha]
         exact hMemLpA.add hMemLpS
       refine ⟨hMemLpSum, ?_⟩
-      have hsqA : Integrable (fun ω => (waldStep (X := X) (T := T) a ω) ^ 2) μ :=
-        hint_sq_step a
-      have hsqS : Integrable (fun ω => ((∑ k ∈ s, waldStep (X := X) (T := T) k) ω) ^ 2) μ :=
-        (memLp_two_iff_integrable_sq hMemLpS.aestronglyMeasurable).mp hMemLpS
-      have hprodAS : Integrable (fun ω => waldStep (X := X) (T := T) a ω *
-          (∑ k ∈ s, waldStep (X := X) (T := T) k) ω) μ :=
-        hMemLpA.integrable_mul hMemLpS
-      have hexp : (fun ω => ((∑ k ∈ insert a s, waldStep (X := X) (T := T) k) ω) ^ 2) =
-          fun ω => (waldStep (X := X) (T := T) a ω) ^ 2 +
-            2 * (waldStep (X := X) (T := T) a ω *
-              (∑ k ∈ s, waldStep (X := X) (T := T) k) ω) +
-            ((∑ k ∈ s, waldStep (X := X) (T := T) k) ω) ^ 2 := by
-        funext ω
-        rw [Finset.sum_insert ha]
-        simp only [Finset.sum_apply, Pi.add_apply]
-        ring
-      have eInt : ∫ ω, (waldStep (X := X) (T := T) a ω) ^ 2 +
-          2 * (waldStep (X := X) (T := T) a ω *
-            (∑ k ∈ s, waldStep (X := X) (T := T) k) ω) +
-          ((∑ k ∈ s, waldStep (X := X) (T := T) k) ω) ^ 2 ∂μ =
-          ∫ ω, (waldStep (X := X) (T := T) a ω) ^ 2 ∂μ +
-            2 * ∫ ω, waldStep (X := X) (T := T) a ω *
-              (∑ k ∈ s, waldStep (X := X) (T := T) k) ω ∂μ +
-            ∫ ω, ((∑ k ∈ s, waldStep (X := X) (T := T) k) ω) ^ 2 ∂μ := by
-        have e1 := integral_add (hsqA.add (hprodAS.const_mul 2)) hsqS
-        have e2 := integral_add hsqA (hprodAS.const_mul 2)
-        have e3 := integral_const_mul (μ := μ) (2 : ℝ)
-          (fun ω => waldStep (X := X) (T := T) a ω *
-            (∑ k ∈ s, waldStep (X := X) (T := T) k) ω)
-        exact e1.trans (congrArg (· + ∫ ω, ((∑ k ∈ s, waldStep (X := X) (T := T) k) ω) ^ 2 ∂μ) e2) |>.trans
-          (congrArg (fun x => (∫ ω, (waldStep (X := X) (T := T) a ω) ^ 2 ∂μ + x) +
-            ∫ ω, ((∑ k ∈ s, waldStep (X := X) (T := T) k) ω) ^ 2 ∂μ) e3)
-      rw [hexp, eInt, hIntS, Finset.sum_insert ha, ← hIntS]
       have hprod : ∫ ω, waldStep (X := X) (T := T) a ω *
           (∑ k ∈ s, waldStep (X := X) (T := T) k) ω ∂μ = 0 := by
         have hsum_eq : (fun ω => waldStep (X := X) (T := T) a ω *
@@ -472,8 +453,15 @@ public theorem wald_second_equation
         apply Finset.sum_eq_zero
         intro k hk
         exact hcross_ne (fun h => ha (h ▸ hk))
-      rw [hprod]
+      rw [Finset.sum_insert ha, Finset.sum_insert ha]
+      simp only [Pi.add_apply]
+      rw [waldSecond_integral_add_sq hMemLpA hMemLpS, hprod, hIntS]
       ring
+  -- `S_{T ∧ m}` is square-integrable.
+  have hmem_stopped : ∀ m, MemLp (waldStoppedSum (X := X) (T := T) m) 2 μ := by
+    intro m
+    rw [hstopped_eq_sum m]
+    exact (hsum (Finset.range m)).1
   -- Layer-cake for `E[min n T]`.
   have hmin_integral : ∀ n, ∫ ω, ((min n (T ω) : ℕ) : ℝ) ∂μ =
       ∑ k ∈ Finset.range n, (μ {ω : Ω | k < T ω}).toReal := by
@@ -501,12 +489,7 @@ public theorem wald_second_equation
   have hsq_stopped : ∀ n, ∫ ω, (waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ =
       (∫ ω, (X 0 ω) ^ 2 ∂μ) * ∫ ω, ((min n (T ω) : ℕ) : ℝ) ∂μ := by
     intro n
-    have hfun : waldStoppedSum (X := X) (T := T) n =
-        ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-      funext ω
-      rw [waldSecond_stoppedSum_eq_sum_step]
-      simp [Finset.sum_apply]
-    rw [hfun, (hsum (Finset.range n)).2]
+    rw [hstopped_eq_sum n, (hsum (Finset.range n)).2]
     rw [hmin_integral n, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro k _
@@ -518,18 +501,11 @@ public theorem wald_second_equation
       (∫ ω, (X 0 ω) ^ 2 ∂μ) *
         (∫ ω, ((min N (T ω) : ℕ) : ℝ) ∂μ - ∫ ω, ((min n (T ω) : ℕ) : ℝ) ∂μ) := by
     intro n N hnn
-    have hdiff_pt : ∀ ω, waldStoppedSum (X := X) (T := T) N ω -
-        waldStoppedSum (X := X) (T := T) n ω =
-        (∑ k ∈ Finset.Ico n N, waldStep (X := X) (T := T) k) ω := by
-      intro ω
-      rw [waldSecond_stoppedSum_eq_sum_step, waldSecond_stoppedSum_eq_sum_step,
-        ← Finset.sum_Ico_eq_sub _ hnn]
-      simp only [Finset.sum_apply]
     have hfun2 : (fun ω => (waldStoppedSum (X := X) (T := T) N ω -
         waldStoppedSum (X := X) (T := T) n ω) ^ 2) =
         fun ω => ((∑ k ∈ Finset.Ico n N, waldStep (X := X) (T := T) k) ω) ^ 2 := by
       funext ω
-      rw [hdiff_pt ω]
+      rw [hdiff_pt hnn ω]
     rw [hfun2, (hsum (Finset.Ico n N)).2]
     have hIco : ∑ k ∈ Finset.Ico n N, (μ {ω : Ω | k < T ω}).toReal =
         ∫ ω, ((min N (T ω) : ℕ) : ℝ) ∂μ - ∫ ω, ((min n (T ω) : ℕ) : ℝ) ∂μ := by
@@ -582,15 +558,6 @@ public theorem wald_second_equation
       filter_upwards [eventually_ge_atTop (T ω)] with N hN
       have hmin : min N (T ω) = T ω := by omega
       simp [hF, hG, waldStoppedSum, waldStoppedLimit, waldPartialSum, hmin]
-    have hmem_stopped : ∀ m, MemLp (waldStoppedSum (X := X) (T := T) m) 2 μ := by
-      intro m
-      have hfun : waldStoppedSum (X := X) (T := T) m =
-          ∑ k ∈ Finset.range m, waldStep (X := X) (T := T) k := by
-        funext ω
-        rw [waldSecond_stoppedSum_eq_sum_step]
-        simp [Finset.sum_apply]
-      rw [hfun]
-      exact (hsum (Finset.range m)).1
     have hint_F : ∀ N, Integrable (F N) μ := by
       intro N
       have hEq : F N = fun ω => (waldStoppedSum (X := X) (T := T) N ω -
@@ -706,25 +673,13 @@ public theorem wald_second_equation
           (waldStoppedSum (X := X) (T := T) N ω -
             waldStoppedSum (X := X) (T := T) n ω) ∂μ = 0 := by
       intro N hnn
-      have hsum_n : waldStoppedSum (X := X) (T := T) n =
-          ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-        funext ω
-        rw [waldSecond_stoppedSum_eq_sum_step]
-        simp [Finset.sum_apply]
-      have hdiff_pt : ∀ ω, waldStoppedSum (X := X) (T := T) N ω -
-          waldStoppedSum (X := X) (T := T) n ω =
-          (∑ k ∈ Finset.Ico n N, waldStep (X := X) (T := T) k) ω := by
-        intro ω
-        rw [waldSecond_stoppedSum_eq_sum_step, waldSecond_stoppedSum_eq_sum_step,
-          ← Finset.sum_Ico_eq_sub _ hnn]
-        simp only [Finset.sum_apply]
       have hprod : (fun ω => waldStoppedSum (X := X) (T := T) n ω *
           (waldStoppedSum (X := X) (T := T) N ω -
             waldStoppedSum (X := X) (T := T) n ω)) =
           fun ω => ∑ j ∈ Finset.range n, ∑ k ∈ Finset.Ico n N,
             (waldStep (X := X) (T := T) j ω * waldStep (X := X) (T := T) k ω) := by
         funext ω
-        rw [hdiff_pt ω, waldSecond_stoppedSum_eq_sum_step]
+        rw [hdiff_pt hnn ω, waldSecond_stoppedSum_eq_sum_step]
         simp only [Finset.sum_apply]
         rw [Finset.sum_mul_sum]
       rw [hprod]
@@ -761,25 +716,9 @@ public theorem wald_second_equation
             (∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
               waldStoppedSum (X := X) (T := T) N ω) ^ 2 ∂μ)) := by
         intro N
-        have hmem_n : MemLp (waldStoppedSum (X := X) (T := T) n) 2 μ := by
-          have hfun : waldStoppedSum (X := X) (T := T) n =
-              ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          rw [hfun]
-          exact (hsum (Finset.range n)).1
-        have hmem_N : MemLp (waldStoppedSum (X := X) (T := T) N) 2 μ := by
-          have hfun : waldStoppedSum (X := X) (T := T) N =
-              ∑ k ∈ Finset.range N, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          rw [hfun]
-          exact (hsum (Finset.range N)).1
         have hmem_diff : MemLp (fun ω => waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) N ω) 2 μ := hmemLp_limit.sub hmem_N
-        have hCS := waldSecond_cauchy_schwarz_sq (μ := μ) hmem_n hmem_diff
+            waldStoppedSum (X := X) (T := T) N ω) 2 μ := hmemLp_limit.sub (hmem_stopped N)
+        have hCS := waldSecond_cauchy_schwarz_sq (μ := μ) (hmem_stopped n) hmem_diff
         have hsq : Real.sqrt ((∫ ω, waldStoppedSum (X := X) (T := T) n ω *
             (waldStoppedLimit (X := X) (T := T) ω -
               waldStoppedSum (X := X) (T := T) N ω) ∂μ) ^ 2) ≤
@@ -819,55 +758,12 @@ public theorem wald_second_equation
       filter_upwards [eventually_ge_atTop n] with N hN
       have hint1 : Integrable (fun ω => waldStoppedSum (X := X) (T := T) n ω *
           (waldStoppedSum (X := X) (T := T) N ω -
-            waldStoppedSum (X := X) (T := T) n ω)) μ := by
-        have hmem_n : MemLp (waldStoppedSum (X := X) (T := T) n) 2 μ := by
-          have hfun : waldStoppedSum (X := X) (T := T) n =
-              ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          rw [hfun]
-          exact (hsum (Finset.range n)).1
-        have hmem_diff : MemLp (fun ω => waldStoppedSum (X := X) (T := T) N ω -
-            waldStoppedSum (X := X) (T := T) n ω) 2 μ := by
-          have hfunN : waldStoppedSum (X := X) (T := T) N =
-              ∑ k ∈ Finset.range N, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          have hfun_n : waldStoppedSum (X := X) (T := T) n =
-              ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          have h1 : MemLp (waldStoppedSum (X := X) (T := T) N) 2 μ := by
-            rw [hfunN]; exact (hsum (Finset.range N)).1
-          have h2 : MemLp (waldStoppedSum (X := X) (T := T) n) 2 μ := by
-            rw [hfun_n]; exact (hsum (Finset.range n)).1
-          exact h1.sub h2
-        exact hmem_n.integrable_mul hmem_diff
+            waldStoppedSum (X := X) (T := T) n ω)) μ :=
+        (hmem_stopped n).integrable_mul ((hmem_stopped N).sub (hmem_stopped n))
       have hint2 : Integrable (fun ω => waldStoppedSum (X := X) (T := T) n ω *
           (waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) N ω)) μ := by
-        have hmem_n : MemLp (waldStoppedSum (X := X) (T := T) n) 2 μ := by
-          have hfun : waldStoppedSum (X := X) (T := T) n =
-              ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          rw [hfun]
-          exact (hsum (Finset.range n)).1
-        have hmem_N : MemLp (waldStoppedSum (X := X) (T := T) N) 2 μ := by
-          have hfun : waldStoppedSum (X := X) (T := T) N =
-              ∑ k ∈ Finset.range N, waldStep (X := X) (T := T) k := by
-            funext ω
-            rw [waldSecond_stoppedSum_eq_sum_step]
-            simp [Finset.sum_apply]
-          rw [hfun]
-          exact (hsum (Finset.range N)).1
-        have hmem_diff : MemLp (fun ω => waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) N ω) 2 μ := hmemLp_limit.sub hmem_N
-        exact hmem_n.integrable_mul hmem_diff
+            waldStoppedSum (X := X) (T := T) N ω)) μ :=
+        (hmem_stopped n).integrable_mul (hmemLp_limit.sub (hmem_stopped N))
       have hsplit : (fun ω => waldStoppedSum (X := X) (T := T) n ω *
           (waldStoppedLimit (X := X) (T := T) ω -
             waldStoppedSum (X := X) (T := T) n ω)) =
@@ -892,56 +788,14 @@ public theorem wald_second_equation
         ∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
           waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ := by
     intro n
-    have hmem_n : MemLp (waldStoppedSum (X := X) (T := T) n) 2 μ := by
-      have hfun : waldStoppedSum (X := X) (T := T) n =
-          ∑ k ∈ Finset.range n, waldStep (X := X) (T := T) k := by
-        funext ω
-        rw [waldSecond_stoppedSum_eq_sum_step]
-        simp [Finset.sum_apply]
-      rw [hfun]
-      exact (hsum (Finset.range n)).1
     have hmem_diff : MemLp (fun ω => waldStoppedLimit (X := X) (T := T) ω -
-        waldStoppedSum (X := X) (T := T) n ω) 2 μ := hmemLp_limit.sub hmem_n
-    have hsq_n : Integrable (fun ω => (waldStoppedSum (X := X) (T := T) n ω) ^ 2) μ :=
-      (memLp_two_iff_integrable_sq hmem_n.aestronglyMeasurable).mp hmem_n
-    have hsq_diff : Integrable (fun ω => (waldStoppedLimit (X := X) (T := T) ω -
-        waldStoppedSum (X := X) (T := T) n ω) ^ 2) μ := (htail_bound n).1
-    have hprod : Integrable (fun ω => waldStoppedSum (X := X) (T := T) n ω *
-        (waldStoppedLimit (X := X) (T := T) ω -
-          waldStoppedSum (X := X) (T := T) n ω)) μ :=
-      hmem_n.integrable_mul hmem_diff
-    have hexp : (fun ω => (waldStoppedLimit (X := X) (T := T) ω) ^ 2) =
-        fun ω => (waldStoppedSum (X := X) (T := T) n ω) ^ 2 +
-          2 * (waldStoppedSum (X := X) (T := T) n ω *
-            (waldStoppedLimit (X := X) (T := T) ω -
-              waldStoppedSum (X := X) (T := T) n ω)) +
+        waldStoppedSum (X := X) (T := T) n ω) 2 μ := hmemLp_limit.sub (hmem_stopped n)
+    have hsplit : (fun ω => (waldStoppedLimit (X := X) (T := T) ω) ^ 2) =
+        fun ω => (waldStoppedSum (X := X) (T := T) n ω +
           (waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) n ω) ^ 2 := by
+            waldStoppedSum (X := X) (T := T) n ω)) ^ 2 := by
       funext ω; ring
-    have eInt : ∫ ω, (waldStoppedSum (X := X) (T := T) n ω) ^ 2 +
-        2 * (waldStoppedSum (X := X) (T := T) n ω *
-          (waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) n ω)) +
-        (waldStoppedLimit (X := X) (T := T) ω -
-          waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ =
-        ∫ ω, (waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ +
-          2 * ∫ ω, waldStoppedSum (X := X) (T := T) n ω *
-            (waldStoppedLimit (X := X) (T := T) ω -
-              waldStoppedSum (X := X) (T := T) n ω) ∂μ +
-          ∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ := by
-      have e1 := integral_add (hsq_n.add (hprod.const_mul 2)) hsq_diff
-      have e2 := integral_add hsq_n (hprod.const_mul 2)
-      have e3 := integral_const_mul (μ := μ) (2 : ℝ)
-        (fun ω => waldStoppedSum (X := X) (T := T) n ω *
-          (waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) n ω))
-      exact e1.trans (congrArg (· + ∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
-          waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ) e2) |>.trans
-        (congrArg (fun x => (∫ ω, (waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ + x) +
-          ∫ ω, (waldStoppedLimit (X := X) (T := T) ω -
-            waldStoppedSum (X := X) (T := T) n ω) ^ 2 ∂μ) e3)
-    rw [hexp, eInt, hcross_zero n]
+    rw [hsplit, waldSecond_integral_add_sq (hmem_stopped n) hmem_diff, hcross_zero n]
     ring
   have htotal : Tendsto (fun n : ℕ => ∫ ω, (waldStoppedLimit (X := X) (T := T) ω) ^ 2 ∂μ)
       atTop (𝓝 ((∫ ω, (X 0 ω) ^ 2 ∂μ) * (∫ ω, (T ω : ℝ) ∂μ))) := by

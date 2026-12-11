@@ -432,40 +432,72 @@ private theorem install_realizes {n : Nat} {edges : List (Edge n)} {source : Fin
     simpa [pathWeight_append_edge, hw] using hh
   · exact hstate vertex estimate (by simpa [hv] using hestimate)
 
+private theorem relaxEdge_cases {n : Nat} (state : Distances n) (edge : Edge n) :
+    (relaxEdge state edge).ret = state ∨
+      ∃ value, state.distance.get edge.source = some value ∧
+        (∀ previous, state.distance.get edge.target = some previous →
+          value + edge.weight < previous) ∧
+        (relaxEdge state edge).ret = (install state edge (value + edge.weight)).ret := by
+  cases hs : state.distance.get edge.source with
+  | none => exact Or.inl (by simp [relaxEdge, hs])
+  | some value =>
+      cases ht : state.distance.get edge.target with
+      | none =>
+          exact Or.inr ⟨value, rfl, by simp, by simp [relaxEdge, hs, ht]⟩
+      | some previous =>
+          by_cases hi : value + edge.weight < previous
+          · refine Or.inr ⟨value, rfl, ?_, by simp [relaxEdge, hs, ht, hi]⟩
+            intro other ho
+            have equality : previous = other := by simpa [ht] using ho
+            simpa [← equality] using hi
+          · exact Or.inl (by simp [relaxEdge, hs, ht, hi])
+
 private theorem relaxEdge_realizes {n : Nat} {edges : List (Edge n)} {source : Fin n}
     {state : Distances n} (hstate : Realizes edges source state) {edge : Edge n}
     (he : edge ∈ edges) : Realizes edges source (relaxEdge state edge).ret := by
-  cases hs : state.distance.get edge.source with
-  | none => simpa [relaxEdge, hs] using hstate
-  | some value =>
-      have hi := install_realizes hstate he hs
-      cases ht : state.distance.get edge.target with
-      | none => simpa [relaxEdge, hs, ht] using hi
-      | some previous =>
-          by_cases hc : value + edge.weight < previous
-          · simpa [relaxEdge, hs, ht, hc] using hi
-          · simpa [relaxEdge, hs, ht, hc] using hstate
+  rcases relaxEdge_cases state edge with unchanged | ⟨value, hs, _, installed⟩
+  · simpa [unchanged] using hstate
+  · simpa [installed] using install_realizes hstate he hs
+
+/-- If `P` holds for the initial distance record `state` and relaxing any edge in `outgoing`
+preserves `P` for every distance record, then `P` holds after relaxing `outgoing` in order from
+`state`. -/
+private theorem relaxOutgoing_preserves {n : Nat} (P : Distances n → Prop)
+    {outgoing : List (Edge n)}
+    (step : ∀ edge ∈ outgoing, ∀ state, P state → P (relaxEdge state edge).ret)
+    {state : Distances n} (hstate : P state) : P (relaxOutgoing outgoing state).ret := by
+  induction outgoing generalizing state with
+  | nil => simpa [relaxOutgoing] using hstate
+  | cons edge rest ih =>
+      exact ih (fun edge he => step edge (by simp [he])) (step edge (by simp) state hstate)
 
 private theorem relaxOutgoing_realizes {n : Nat} {edges outgoing : List (Edge n)}
     {source : Fin n} {state : Distances n} (hstate : Realizes edges source state)
     (hout : ∀ edge ∈ outgoing, edge ∈ edges) :
-    Realizes edges source (relaxOutgoing outgoing state).ret := by
-  induction outgoing generalizing state with
-  | nil => simpa [relaxOutgoing] using hstate
-  | cons edge rest ih =>
-      exact ih (relaxEdge_realizes hstate (hout edge (by simp)))
-        (fun edge he => hout edge (by simp [he]))
+    Realizes edges source (relaxOutgoing outgoing state).ret :=
+  relaxOutgoing_preserves (Realizes edges source)
+    (fun edge he _ hs => relaxEdge_realizes hs (hout edge he)) hstate
+
+/-- If `P` holds for the initial distance record `state` and relaxing `buckets vertex` preserves
+`P` for every vertex and distance record, then `P` holds after the pass over `order` from
+`state`. -/
+private theorem pass_preserves {n : Nat} (P : Distances n → Prop)
+    (buckets : Fin n → List (Edge n))
+    (step : ∀ vertex state, P state → P (relaxOutgoing (buckets vertex) state).ret)
+    (order : List (Fin n)) {state : Distances n} (hstate : P state) :
+    P (pass buckets order state).ret := by
+  induction order generalizing state with
+  | nil => simpa [pass] using hstate
+  | cons vertex rest ih =>
+      simpa only [pass, TimeM.ret_bind] using ih (step vertex state hstate)
 
 private theorem pass_realizes {n : Nat} {edges : List (Edge n)} {source : Fin n}
     {state : Distances n} (hstate : Realizes edges source state)
     (buckets : Fin n → List (Edge n)) (hbuck : ∀ vertex, buckets vertex ⊆ edges)
     (order : List (Fin n)) :
-    Realizes edges source (pass buckets order state).ret := by
-  induction order generalizing state with
-  | nil => simpa [pass] using hstate
-  | cons vertex rest ih =>
-      simpa only [pass, TimeM.ret_bind] using
-        ih (relaxOutgoing_realizes hstate (fun edge he => hbuck vertex he))
+    Realizes edges source (pass buckets order state).ret :=
+  pass_preserves (Realizes edges source) buckets
+    (fun vertex _ hs => relaxOutgoing_realizes hs (fun _ he => hbuck vertex he)) order hstate
 
 /-- **Finite DAG distances are path weights.** Let $E$ be a list of integer-weighted edges on $n$
 vertices, $s$ a source, and $\sigma$ a topological order of the directed graph obtained from $E$ by
@@ -565,28 +597,18 @@ private theorem relaxEdge_basic {n : Nat} {edges : List (Edge n)} {source : Fin 
     (horder : TopologicalSort.IsTopologicalOrder (toDirectedAdjacency edges) order)
     {state : Distances n} (hstate : BasicInvariant edges source state) {edge : Edge n}
     (he : edge ∈ edges) : BasicInvariant edges source (relaxEdge state edge).ret := by
-  cases hs : state.distance.get edge.source with
-  | none => simpa [relaxEdge, hs] using hstate
-  | some value =>
-      have hi := install_basic horder hstate he hs
-      cases ht : state.distance.get edge.target with
-      | none => simpa [relaxEdge, hs, ht] using hi
-      | some previous =>
-          by_cases hc : value + edge.weight < previous
-          · simpa [relaxEdge, hs, ht, hc] using hi
-          · simpa [relaxEdge, hs, ht, hc] using hstate
+  rcases relaxEdge_cases state edge with unchanged | ⟨value, hs, _, installed⟩
+  · simpa [unchanged] using hstate
+  · simpa [installed] using install_basic horder hstate he hs
 
 private theorem relaxOutgoing_basic {n : Nat} {edges outgoing : List (Edge n)}
     {source : Fin n} {order : List (Fin n)}
     (horder : TopologicalSort.IsTopologicalOrder (toDirectedAdjacency edges) order)
     {state : Distances n} (hstate : BasicInvariant edges source state)
     (hout : ∀ edge ∈ outgoing, edge ∈ edges) :
-    BasicInvariant edges source (relaxOutgoing outgoing state).ret := by
-  induction outgoing generalizing state with
-  | nil => simpa [relaxOutgoing] using hstate
-  | cons edge rest ih =>
-      exact ih (relaxEdge_basic horder hstate (hout edge (by simp)))
-        (fun edge he => hout edge (by simp [he]))
+    BasicInvariant edges source (relaxOutgoing outgoing state).ret :=
+  relaxOutgoing_preserves (BasicInvariant edges source)
+    (fun edge he _ hs => relaxEdge_basic horder hs (hout edge he)) hstate
 
 private theorem pass_basic {n : Nat} {edges : List (Edge n)} {source : Fin n}
     {order : List (Fin n)}
@@ -594,12 +616,10 @@ private theorem pass_basic {n : Nat} {edges : List (Edge n)} {source : Fin n}
     {state : Distances n} (hstate : BasicInvariant edges source state)
     (buckets : Fin n → List (Edge n)) (hbuck : ∀ vertex, buckets vertex ⊆ edges)
     (remaining : List (Fin n)) :
-    BasicInvariant edges source (pass buckets remaining state).ret := by
-  induction remaining generalizing state with
-  | nil => simpa [pass] using hstate
-  | cons vertex rest ih =>
-      simpa only [pass, TimeM.ret_bind] using
-        ih (relaxOutgoing_basic horder hstate (fun edge he => hbuck vertex he))
+    BasicInvariant edges source (pass buckets remaining state).ret :=
+  pass_preserves (BasicInvariant edges source) buckets
+    (fun vertex _ hs => relaxOutgoing_basic horder hs (fun _ he => hbuck vertex he))
+    remaining hstate
 
 private theorem run_basic {n : Nat} (edges : List (Edge n)) (source : Fin n)
     (order : List (Fin n))
@@ -642,26 +662,6 @@ public theorem run_source_predecessor {n : Nat} (edges : List (Edge n)) (source 
     (horder : TopologicalSort.IsTopologicalOrder (toDirectedAdjacency edges) order) :
     (run edges source order horder).ret.predecessor.get source = none :=
   (run_basic edges source order horder).source_pred_none
-
-private theorem relaxEdge_cases {n : Nat} (state : Distances n) (edge : Edge n) :
-    (relaxEdge state edge).ret = state ∨
-      ∃ value, state.distance.get edge.source = some value ∧
-        (∀ previous, state.distance.get edge.target = some previous →
-          value + edge.weight < previous) ∧
-        (relaxEdge state edge).ret = (install state edge (value + edge.weight)).ret := by
-  cases hs : state.distance.get edge.source with
-  | none => exact Or.inl (by simp [relaxEdge, hs])
-  | some value =>
-      cases ht : state.distance.get edge.target with
-      | none =>
-          exact Or.inr ⟨value, rfl, by simp, by simp [relaxEdge, hs, ht]⟩
-      | some previous =>
-          by_cases hi : value + edge.weight < previous
-          · refine Or.inr ⟨value, rfl, ?_, by simp [relaxEdge, hs, ht, hi]⟩
-            intro other ho
-            have equality : previous = other := by simpa [ht] using ho
-            simpa [← equality] using hi
-          · exact Or.inl (by simp [relaxEdge, hs, ht, hi])
 
 private theorem relaxEdge_distance_fixed {n : Nat} (state : Distances n) (edge : Edge n)
     (vertex : Fin n) (hv : vertex ≠ edge.target) :
@@ -711,13 +711,9 @@ private theorem relaxEdge_preserves_bound {n : Nat} (state : Distances n)
 private theorem relaxOutgoing_preserves_bound {n : Nat} (outgoing : List (Edge n))
     (state : Distances n) (checked : Edge n)
     (hne : ∀ edge ∈ outgoing, checked.source ≠ edge.target)
-    (hb : EdgeBound state checked) : EdgeBound (relaxOutgoing outgoing state).ret checked := by
-  induction outgoing generalizing state with
-  | nil => simpa [relaxOutgoing] using hb
-  | cons edge rest ih =>
-      exact ih (relaxEdge state edge).ret
-        (fun edge he => hne edge (by simp [he]))
-        (relaxEdge_preserves_bound state edge checked (hne edge (by simp)) hb)
+    (hb : EdgeBound state checked) : EdgeBound (relaxOutgoing outgoing state).ret checked :=
+  relaxOutgoing_preserves (fun state => EdgeBound state checked)
+    (fun edge he state hs => relaxEdge_preserves_bound state edge checked (hne edge he) hs) hb
 
 private theorem relaxOutgoing_checked {n : Nat} (outgoing : List (Edge n))
     (state : Distances n)
@@ -791,13 +787,11 @@ private theorem relaxOutgoing_predecessors {n : Nat} {edges outgoing : List (Edg
     (hstate : Predecessors edges order cutoff state)
     (hout : ∀ edge ∈ outgoing,
       edge ∈ edges ∧ order.idxOf edge.source < cutoff ∧ cutoff ≤ order.idxOf edge.target) :
-    Predecessors edges order cutoff (relaxOutgoing outgoing state).ret := by
-  induction outgoing generalizing state with
-  | nil => simpa [relaxOutgoing] using hstate
-  | cons edge rest ih =>
-      obtain ⟨he, hsr, htr⟩ := hout edge (by simp)
-      exact ih (relaxEdge_predecessors hstate he hsr htr)
-        (fun edge he => hout edge (by simp [he]))
+    Predecessors edges order cutoff (relaxOutgoing outgoing state).ret :=
+  relaxOutgoing_preserves (Predecessors edges order cutoff)
+    (fun edge he _ hs => by
+      obtain ⟨hmem, hsr, htr⟩ := hout edge he
+      exact relaxEdge_predecessors hs hmem hsr htr) hstate
 
 private theorem order_mem {n : Nat} {edges : List (Edge n)} {order : List (Fin n)}
     (horder : TopologicalSort.IsTopologicalOrder (toDirectedAdjacency edges) order)

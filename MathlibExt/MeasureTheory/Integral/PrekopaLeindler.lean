@@ -414,6 +414,22 @@ private theorem exists_lt_add_lt {A B C t : ℝ}
   linarith
 
 open scoped Pointwise in
+/-- For `A, B ⊆ ℝ` with `B` nonempty, `0 ≤ a` and any `c`, the sumset
+`(a * ·) '' A + (c * ·) '' B` has volume at least `ENNReal.ofReal a * volume A`,
+since it contains a translate of `(a * ·) '' A`. -/
+private theorem volume_image_mul_le_volume_add (A : Set ℝ) (c : ℝ) {a : ℝ} (ha : 0 ≤ a)
+    {B : Set ℝ} (hB : B.Nonempty) :
+    ENNReal.ofReal a * volume A ≤
+      volume ((fun x => a * x) '' A + (fun y => c * y) '' B) := by
+  obtain ⟨b0, hb0⟩ := hB
+  have hsub : (fun x => a * x + c * b0) '' A ⊆
+      (fun x => a * x) '' A + (fun y => c * y) '' B := by
+    rintro z ⟨y, hyA, rfl⟩
+    exact Set.add_mem_add ⟨y, hyA, rfl⟩ ⟨b0, hb0, rfl⟩
+  rw [← volume_image_affine_add_right A ha]
+  exact measure_mono hsub
+
+open scoped Pointwise in
 private theorem measurable_brunn_minkowski_scaled {A B : Set ℝ} {t : ℝ}
     (ht0 : 0 < t) (ht1 : t < 1)
     (hA : MeasurableSet A) (hB : MeasurableSet B)
@@ -431,46 +447,21 @@ private theorem measurable_brunn_minkowski_scaled {A B : Set ℝ} {t : ℝ}
     exact ht0
   have h1t_ne : ENNReal.ofReal (1 - t) ≠ 0 := ne_of_gt h1t_pos
   have ht_ne : ENNReal.ofReal t ≠ 0 := ne_of_gt ht_pos
+  have hleA := volume_image_mul_le_volume_add A t h1t' hBne
+  have hleB := volume_image_mul_le_volume_add B (1 - t) ht0' hAne
+  rw [add_comm] at hleB
   by_cases hAinf : volume A = ⊤
-  · obtain ⟨b0, hb0⟩ := hBne
-    have hsub : (fun x => (1 - t) * x + t * b0) '' A ⊆
-        (fun x => (1 - t) * x) '' A + (fun y => t * y) '' B := by
-      rintro z ⟨y, hyA, rfl⟩
-      exact Set.add_mem_add ⟨y, hyA, rfl⟩ ⟨b0, hb0, rfl⟩
-    have hvol : volume ((fun x => (1 - t) * x + t * b0) '' A) = ⊤ := by
-      rw [volume_image_affine_add_right A h1t', hAinf]
-      rw [mul_comm]
-      exact ENNReal.top_mul h1t_ne
-    have hle : (⊤ : ℝ≥0∞) ≤
-        volume ((fun x => (1 - t) * x) '' A + (fun y => t * y) '' B) := by
-      rw [← hvol]
-      exact measure_mono hsub
-    have hLHS : ENNReal.ofReal (1 - t) * volume A + ENNReal.ofReal t * volume B
-        = ⊤ := by
-      rw [hAinf, mul_comm (ENNReal.ofReal (1 - t)) ⊤, ENNReal.top_mul h1t_ne]
-      simp
-    rw [hLHS]
-    exact hle
+  · have hAtop : ENNReal.ofReal (1 - t) * volume A = ⊤ := by
+      rw [hAinf, mul_comm, ENNReal.top_mul h1t_ne]
+    rw [hAtop] at hleA
+    rw [hAtop, top_add]
+    exact hleA
   · by_cases hBinf : volume B = ⊤
-    · obtain ⟨a0, ha0⟩ := hAne
-      have hsub : (fun y => (1 - t) * a0 + t * y) '' B ⊆
-          (fun x => (1 - t) * x) '' A + (fun y => t * y) '' B := by
-        rintro z ⟨y, hyB, rfl⟩
-        exact Set.add_mem_add ⟨a0, ha0, rfl⟩ ⟨y, hyB, rfl⟩
-      have hvol : volume ((fun y => (1 - t) * a0 + t * y) '' B) = ⊤ := by
-        rw [volume_image_affine_add_left B _ ht0', hBinf]
-        rw [mul_comm]
-        exact ENNReal.top_mul ht_ne
-      have hle : (⊤ : ℝ≥0∞) ≤
-          volume ((fun x => (1 - t) * x) '' A + (fun y => t * y) '' B) := by
-        rw [← hvol]
-        exact measure_mono hsub
-      have hLHS : ENNReal.ofReal (1 - t) * volume A + ENNReal.ofReal t * volume B
-          = ⊤ := by
-        rw [hBinf, mul_comm (ENNReal.ofReal t) ⊤, ENNReal.top_mul ht_ne]
-        simp
-      rw [hLHS]
-      exact hle
+    · have hBtop : ENNReal.ofReal t * volume B = ⊤ := by
+        rw [hBinf, mul_comm, ENNReal.top_mul ht_ne]
+      rw [hBtop] at hleB
+      rw [hBtop, add_top]
+      exact hleB
     · have hAfin : volume A ≠ ⊤ := hAinf
       have hBfin : volume B ≠ ⊤ := hBinf
       by_cases hA0 : volume A = 0
@@ -480,42 +471,11 @@ private theorem measurable_brunn_minkowski_scaled {A B : Set ℝ} {t : ℝ}
             rw [hA0, hB0, mul_zero, mul_zero, add_zero]
           rw [hLHS]
           exact zero_le
-        · obtain ⟨a0, ha0⟩ := hAne
-          have hsub : (fun y => (1 - t) * a0 + t * y) '' B ⊆
-              (fun x => (1 - t) * x) '' A + (fun y => t * y) '' B := by
-            rintro z ⟨y, hyB, rfl⟩
-            exact Set.add_mem_add ⟨a0, ha0, rfl⟩ ⟨y, hyB, rfl⟩
-          have hvol : volume ((fun y => (1 - t) * a0 + t * y) '' B)
-              = ENNReal.ofReal t * volume B :=
-            volume_image_affine_add_left B _ ht0'
-          have hle : ENNReal.ofReal t * volume B ≤
-              volume ((fun x => (1 - t) * x) '' A + (fun y => t * y) '' B) := by
-            rw [← hvol]
-            exact measure_mono hsub
-          have hLHS : ENNReal.ofReal (1 - t) * volume A
-                + ENNReal.ofReal t * volume B = ENNReal.ofReal t * volume B := by
-            rw [hA0, mul_zero, zero_add]
-          rw [hLHS]
-          exact hle
+        · rw [hA0, mul_zero, zero_add]
+          exact hleB
       · by_cases hB0 : volume B = 0
-        · obtain ⟨b0, hb0⟩ := hBne
-          have hsub : (fun x => (1 - t) * x + t * b0) '' A ⊆
-              (fun x => (1 - t) * x) '' A + (fun y => t * y) '' B := by
-            rintro z ⟨y, hyA, rfl⟩
-            exact Set.add_mem_add ⟨y, hyA, rfl⟩ ⟨b0, hb0, rfl⟩
-          have hvol : volume ((fun x => (1 - t) * x + t * b0) '' A)
-              = ENNReal.ofReal (1 - t) * volume A :=
-            volume_image_affine_add_right A h1t'
-          have hle : ENNReal.ofReal (1 - t) * volume A ≤
-              volume ((fun x => (1 - t) * x) '' A + (fun y => t * y) '' B) := by
-            rw [← hvol]
-            exact measure_mono hsub
-          have hLHS : ENNReal.ofReal (1 - t) * volume A
-                + ENNReal.ofReal t * volume B
-              = ENNReal.ofReal (1 - t) * volume A := by
-            rw [hB0, mul_zero, add_zero]
-          rw [hLHS]
-          exact hle
+        · rw [hB0, mul_zero, add_zero]
+          exact hleA
         · have hAne0 : volume A ≠ 0 := hA0
           have hBne0 : volume B ≠ 0 := hB0
           have hLHSfin : ENNReal.ofReal (1 - t) * volume A
@@ -820,6 +780,27 @@ private theorem nonempty_superlevel_of_lt_sSup {f : ℝ → ℝ≥0∞} {r : ℝ
     exact hle x
   exact not_lt_of_ge hsSup h
 
+/-- Brunn–Minkowski for superlevel sets: let `0 < t < 1`, let `f g h : ℝ → ℝ≥0∞` with
+`f`, `g` measurable and `f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)` for all
+`x y`, and let `0 < r`, `0 < s` be such that `{x | ofReal r < f x}` and
+`{y | ofReal s < g y}` are nonempty. Then the weighted sum of the volumes of these two
+superlevel sets is at most the volume of `{z | ofReal (r ^ (1 - t) * s ^ t) < h z}`. -/
+private theorem superlevel_brunn_minkowski_1d {f g h : ℝ → ℝ≥0∞} {t : ℝ}
+    (ht0 : 0 < t) (ht1 : t < 1) (hf : Measurable f) (hg : Measurable g)
+    (hfgh : ∀ x y : ℝ, f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y))
+    {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
+    (hne1 : {x | ENNReal.ofReal r < f x}.Nonempty)
+    (hne2 : {y | ENNReal.ofReal s < g y}.Nonempty) :
+    ENNReal.ofReal (1 - t) * volume {x | ENNReal.ofReal r < f x}
+      + ENNReal.ofReal t * volume {y | ENNReal.ofReal s < g y}
+      ≤ volume {z | ENNReal.ofReal (r ^ (1 - t) * s ^ t) < h z} := by
+  have hmeas1 : MeasurableSet {x | ENNReal.ofReal r < f x} :=
+    measurableSet_lt measurable_const hf
+  have hmeas2 : MeasurableSet {y | ENNReal.ofReal s < g y} :=
+    measurableSet_lt measurable_const hg
+  have hbm := measurable_brunn_minkowski_scaled ht0 ht1 hmeas1 hmeas2 hne1 hne2
+  exact le_trans hbm (measure_mono (superlevel_inclusion_1d ht0 ht1 hfgh hr hs))
+
 private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     {f g h : ℝ → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
     (hfgh : ∀ x y : ℝ, f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)) :
@@ -890,8 +871,6 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
             intro u hu
             have hupos : (0 : ℝ) < u := hu
             have hrw : u ^ (1 - t) * u ^ t = u := hpow u hupos
-            have hsub := superlevel_inclusion_1d ht0 ht1 hfgh hupos hupos
-            rw [hrw] at hsub
             have hne1 : {x | ENNReal.ofReal u < f x}.Nonempty := by
               apply nonempty_superlevel_of_lt_sSup
               rw [← hMfdef, hMfTop]
@@ -900,13 +879,10 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
               apply nonempty_superlevel_of_lt_sSup
               rw [← hMgdef, hMgTop]
               exact lt_top_iff_ne_top.mpr ENNReal.ofReal_ne_top
-            have hmeas1 : MeasurableSet {x | ENNReal.ofReal u < f x} :=
-              measurableSet_lt measurable_const hf
-            have hmeas2 : MeasurableSet {y | ENNReal.ofReal u < g y} :=
-              measurableSet_lt measurable_const hg
-            have hbm := measurable_brunn_minkowski_scaled ht0 ht1
-              hmeas1 hmeas2 hne1 hne2
-            exact le_trans hbm (measure_mono hsub)
+            have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
+              hupos hupos hne1 hne2
+            rw [hrw] at hbm
+            exact hbm
           have hFmeas : Measurable fun t : ℝ =>
               volume {x : ℝ | ENNReal.ofReal t < f x} :=
             measurable_tail_measure hf
@@ -995,8 +971,6 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
                 exact h
               rw [e1]
               rw [div_mul_cancel₀ u hdtne]
-            have hsub := superlevel_inclusion_1d ht0 ht1 hfgh hrpos hdpos
-            rw [hrrw] at hsub
             have hne1 : {x | ENNReal.ofReal r < f x}.Nonempty := by
               apply nonempty_superlevel_of_lt_sSup
               rw [← hMfdef, hMfTop]
@@ -1006,14 +980,10 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
               rw [Set.not_nonempty_iff_eq_empty] at hcon
               rw [hcon] at hGdpos
               simp at hGdpos
-            have hmeas1 : MeasurableSet {x | ENNReal.ofReal r < f x} :=
-              measurableSet_lt measurable_const hf
-            have hmeas2 : MeasurableSet {y | ENNReal.ofReal d < g y} :=
-              measurableSet_lt measurable_const hg
-            have hbm := measurable_brunn_minkowski_scaled ht0 ht1
-              hmeas1 hmeas2 hne1 hne2
-            have hle := le_trans hbm (measure_mono hsub)
-            exact le_trans (le_add_of_nonneg_left zero_le) hle
+            have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
+              hrpos hdpos hne1 hne2
+            rw [hrrw] at hbm
+            exact le_trans (le_add_of_nonneg_left zero_le) hbm
           have hHtop : ∫⁻ x, h x ∂volume = ⊤ := by
             rw [hlayH]
             apply eq_top_iff.mpr
@@ -1092,8 +1062,6 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
                   (le_of_lt huct) htne).mp hsdef
                 exact h
               rw [e1, mul_comm (c ^ (1 - t)), div_mul_cancel₀ u hctne]
-            have hsub := superlevel_inclusion_1d ht0 ht1 hfgh hc0 hspos
-            rw [hsrw] at hsub
             have hne1 : {x | ENNReal.ofReal c < f x}.Nonempty := by
               by_contra hcon
               rw [Set.not_nonempty_iff_eq_empty] at hcon
@@ -1103,14 +1071,10 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
               apply nonempty_superlevel_of_lt_sSup
               rw [← hMgdef, hMgTop]
               exact lt_top_iff_ne_top.mpr ENNReal.ofReal_ne_top
-            have hmeas1 : MeasurableSet {x | ENNReal.ofReal c < f x} :=
-              measurableSet_lt measurable_const hf
-            have hmeas2 : MeasurableSet {y | ENNReal.ofReal s < g y} :=
-              measurableSet_lt measurable_const hg
-            have hbm := measurable_brunn_minkowski_scaled ht0 ht1
-              hmeas1 hmeas2 hne1 hne2
-            have hle := le_trans hbm (measure_mono hsub)
-            exact le_trans (le_add_of_nonneg_right zero_le) hle
+            have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
+              hc0 hspos hne1 hne2
+            rw [hsrw] at hbm
+            exact le_trans (le_add_of_nonneg_right zero_le) hbm
           have hHtop : ∫⁻ x, h x ∂volume = ⊤ := by
             rw [hlayH]
             apply eq_top_iff.mpr
@@ -1190,15 +1154,10 @@ private theorem prekopa_leindler_1d_real {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
                 rw [← hMgdef, hMg_eq]
                 rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg (le_of_lt hs)]
                 exact hsB
-              have hmeas1 : MeasurableSet {x | ENNReal.ofReal (A * u) < f x} :=
-                measurableSet_lt measurable_const hf
-              have hmeas2 : MeasurableSet {y | ENNReal.ofReal (B * u) < g y} :=
-                measurableSet_lt measurable_const hg
-              have hbm := measurable_brunn_minkowski_scaled ht0 ht1
-                hmeas1 hmeas2 hne1 hne2
-              have hsub := superlevel_inclusion_1d ht0 ht1 hfgh hr hs
-              rw [hkey u hupos] at hsub
-              exact le_trans hbm (measure_mono hsub)
+              have hbm := superlevel_brunn_minkowski_1d ht0 ht1 hf hg hfgh
+                hr hs hne1 hne2
+              rw [hkey u hupos] at hbm
+              exact hbm
             · push Not at hu1
               have hAu : A ≤ A * u := by
                 conv_lhs => rw [← mul_one A]

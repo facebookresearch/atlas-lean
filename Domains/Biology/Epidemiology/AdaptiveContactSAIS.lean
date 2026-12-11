@@ -50,9 +50,14 @@ with `τ = β / δ` the effective infection rate and `κ̄ = κ / β` the relati
   `β, δ > 0` and `κ ≥ 0`, every equilibrium state is disease-free or positive, with a positive one
   satisfying the equilibrium relation; `F` is a homogeneous concave self-map of the nonnegative
   cone with a unique positive eigenvector `z` of unit Euclidean norm, whose eigenvalue `μ` is
-  positive; a positive equilibrium state exists exactly when `τ > 1 / ((κ̄ + 1) μ)`; the shifted
+  positive; exactly one `τ_c` makes `z' = τ_c (κ̄ + 1) F z'` solvable with `z' ≻ 0`, every
+  equilibrium state is disease-free when `τ < τ_c` and a positive equilibrium state exists when
+  `τ > τ_c`; the shifted
   normalized power iteration converges to `z`; at `κ̄ = 0`, `μ` is the Perron root of `wS`; and
   as `κ̄ → ∞`, `1 / ((κ̄ + 1) μ)` tends to the inverse of the Perron root of `wA`.
+* `threshold_eq_inv_eigenvalue` (derived here, not stated in the source): `τ_c = 1 / ((κ̄ + 1) μ)`.
+* `exists_pos_equilibrium_iff` (derived here, not stated in the source): a positive equilibrium
+  state exists exactly when `τ > τ_c`, so none exists at `τ = τ_c`.
 
 ## References
 
@@ -629,11 +634,127 @@ theorem tendsto_threshold_of_kappa_large [DecidableEq ι] [Nontrivial ι] {wS wA
     nlinarith
   linarith
 
+-- A positive equilibrium state exists exactly when `τ (κ̄ + 1) μ > 1`, for a positive eigenvector.
+private theorem exists_pos_equilibrium_iff_of_eigen [Nontrivial ι] {wS wA : Matrix ι ι ℝ}
+    (hS : ∀ i j, 0 ≤ wS i j) (hA : ∀ i j, 0 ≤ wA i j) (hM : IsMConnected wS wA) {β δ κ : ℝ}
+    (hβ : 0 < β) (hδ : 0 < δ) (hκ : 0 ≤ κ) {z : ι → ℝ} {μ : ℝ} (hz : ∀ i, 0 < z i)
+    (hz1 : ∑ i, z i ^ 2 = 1) (hFz : thresholdMap wS wA (κ / β) z = μ • z) :
+    (∃ p q, IsState p q ∧ IsEquilibrium wS wA β δ κ p q ∧ ∀ i, 0 < p i) ↔
+      1 / ((κ / β + 1) * μ) < β / δ := by
+  classical
+  have hκbar : 0 ≤ κ / β := div_nonneg hκ hβ.le
+  have hF := isConcaveHomogeneous_thresholdMap hS hA hκbar
+  have hC2 := satisfiesC2_thresholdMap hS hA hM hκbar
+  have hμ : 0 < μ := hF.eigenvalue_pos hC2 hz hFz
+  constructor
+  · rintro ⟨p, q, hpq, heq, hp⟩
+    have h := one_lt_of_pos_equilibrium hS hA hM hβ hδ hκ hz hFz hpq heq hp
+    rw [div_lt_iff₀ (by positivity)]
+    linarith
+  · intro h
+    have hz1' : ∀ i, z i ≤ 1 := fun i => by
+      have := Finset.single_le_sum (fun j _ => sq_nonneg (z j)) (Finset.mem_univ i)
+      rw [hz1] at this
+      nlinarith [hz i]
+    refine exists_pos_equilibrium hS hA hM hβ hδ hκ hz hz1' hFz hμ ?_
+    rw [div_lt_iff₀ (by positivity)] at h
+    linarith
+
+-- A solution `z ≻ 0` of `z = τc (κ̄ + 1) F z` forces `τc > 0` and is an eigenvector of `F` for
+-- `1 / (τc (κ̄ + 1))`.
+omit [Fintype ι] in
+private theorem eigen_of_threshold_char [Nonempty ι] {F : (ι → ℝ) → ι → ℝ}
+    (hF : IsConcaveHomogeneous F) {κbar τc : ℝ} (hκ : 0 ≤ κbar) {z : ι → ℝ} (hz : ∀ i, 0 < z i)
+    (hchar : z = (τc * (κbar + 1)) • F z) : 0 < τc ∧ F z = (1 / (τc * (κbar + 1))) • z := by
+  obtain ⟨i⟩ := ‹Nonempty ι›
+  have hFi := hF.nonneg z (fun j => (hz j).le) i
+  have hzi : z i = τc * (κbar + 1) * F z i := by
+    conv_lhs => rw [hchar]
+    simp only [Pi.smul_apply, smul_eq_mul]
+  have hc : 0 < τc * (κbar + 1) := by
+    by_contra h
+    have : τc * (κbar + 1) * F z i ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h) hFi
+    linarith [hz i]
+  refine ⟨pos_of_mul_pos_left hc (by linarith), ?_⟩
+  conv_rhs => rw [hchar]
+  rw [smul_smul, one_div, inv_mul_cancel₀ hc.ne', one_smul]
+
+/-- **The mean-field threshold of adaptive-contact SAIS is the inverse of `(κ̄ + 1)` times the
+nonlinear Perron–Frobenius eigenvalue.** Let `ι` be a finite set of at least two nodes, `wS` and
+`wA` matrices with nonnegative entries such that the two-layer network `(wS, wA)` is M-connected,
+and `β > 0`, `κ ≥ 0`; write `κ̄ = κ / β` and `F = thresholdMap wS wA κ̄`. If `z` has positive
+entries and `F z = μ • z`, and `τc` is such that `z' = τc (κ̄ + 1) F z'` for some `z'` with
+positive entries, then `τc = 1 / ((κ̄ + 1) μ)`.
+
+Derived here, not stated in the source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio,
+IEEE Transactions on Network Science and Engineering 6 (2019), characterise `τc` by their
+Theorem 6 (Eq. (8) has a solution `z ≻ 0`) and print `τc = 1 / ((κ̄ + 1)(z*ᵀ F(z*) - c))` in
+their Corollary 1; the value without the shift `c` is ours. -/
+theorem threshold_eq_inv_eigenvalue [Nontrivial ι] {wS wA : Matrix ι ι ℝ}
+    (hS : ∀ i j, 0 ≤ wS i j) (hA : ∀ i j, 0 ≤ wA i j) (hM : IsMConnected wS wA) {β κ : ℝ}
+    (hβ : 0 < β) (hκ : 0 ≤ κ) {z : ι → ℝ} {μ : ℝ} (hz : ∀ i, 0 < z i)
+    (hFz : thresholdMap wS wA (κ / β) z = μ • z) {τc : ℝ} {z' : ι → ℝ} (hz' : ∀ i, 0 < z' i)
+    (hchar : z' = (τc * (κ / β + 1)) • thresholdMap wS wA (κ / β) z') :
+    τc = 1 / ((κ / β + 1) * μ) := by
+  classical
+  have hκbar : 0 ≤ κ / β := div_nonneg hκ hβ.le
+  have hF := isConcaveHomogeneous_thresholdMap hS hA hκbar
+  have hC2 := satisfiesC2_thresholdMap hS hA hM hκbar
+  obtain ⟨hτ, hFz'⟩ := eigen_of_threshold_char hF hκbar hz' hchar
+  have hμ := (hF.eq_smul_of_eigenvector hC2 hz hz' hFz hFz').1
+  have hk : 0 < κ / β + 1 := by linarith
+  rw [hμ]
+  field_simp
+
+/-- **Existence of a positive equilibrium of mean-field adaptive-contact SAIS exactly above the
+threshold.** Let `ι` be a finite set of at least two nodes, `wS` and `wA` matrices with nonnegative
+entries such that the two-layer network `(wS, wA)` is M-connected, and `β > 0`, `δ > 0`, `κ ≥ 0`;
+write `τ = β / δ`, `κ̄ = κ / β` and `F = thresholdMap wS wA κ̄`. If `τc` is such that
+`z' = τc (κ̄ + 1) F z'` for some `z'` with positive entries, then an equilibrium state `(p, q)`
+(`IsState`, `IsEquilibrium`) with `p i > 0` for every `i` exists if and only if `τ > τc`; in
+particular none exists at `τ = τc`.
+
+Derived here, not stated in the source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio,
+IEEE Transactions on Network Science and Engineering 6 (2019), Section 5.1, state that for
+`τ < τc` the disease-free state is the only equilibrium and that for `τ > τc` a positive
+equilibrium exists, and characterise `τc` by their Theorem 6; they say nothing about `τ = τc`
+beyond their method of finding the threshold. -/
+theorem exists_pos_equilibrium_iff [Nontrivial ι] {wS wA : Matrix ι ι ℝ}
+    (hS : ∀ i j, 0 ≤ wS i j) (hA : ∀ i j, 0 ≤ wA i j) (hM : IsMConnected wS wA) {β δ κ : ℝ}
+    (hβ : 0 < β) (hδ : 0 < δ) (hκ : 0 ≤ κ) {τc : ℝ} {z' : ι → ℝ} (hz' : ∀ i, 0 < z' i)
+    (hchar : z' = (τc * (κ / β + 1)) • thresholdMap wS wA (κ / β) z') :
+    (∃ p q, IsState p q ∧ IsEquilibrium wS wA β δ κ p q ∧ ∀ i, 0 < p i) ↔ τc < β / δ := by
+  classical
+  have hκbar : 0 ≤ κ / β := div_nonneg hκ hβ.le
+  have hF := isConcaveHomogeneous_thresholdMap hS hA hκbar
+  obtain ⟨hτ, hFz'⟩ := eigen_of_threshold_char hF hκbar hz' hchar
+  set s := ∑ i, z' i ^ 2 with hs
+  have hspos : 0 < s := by
+    obtain ⟨i⟩ := (inferInstance : Nonempty ι)
+    exact lt_of_lt_of_le (pow_pos (hz' i) 2)
+      (Finset.single_le_sum (fun j _ => sq_nonneg (z' j)) (Finset.mem_univ i))
+  have hsq : 0 < √s := Real.sqrt_pos.2 hspos
+  set z := (√s)⁻¹ • z' with hzdef
+  have hz : ∀ i, 0 < z i := fun i => by
+    simp only [hzdef, Pi.smul_apply, smul_eq_mul]
+    exact mul_pos (inv_pos.2 hsq) (hz' i)
+  have hz1 : ∑ i, z i ^ 2 = 1 := by
+    simp only [hzdef, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum, ← hs, inv_pow,
+      Real.sq_sqrt hspos.le]
+    field_simp
+  have hFz : thresholdMap wS wA (κ / β) z = (1 / (τc * (κ / β + 1))) • z := by
+    rw [hzdef, hF.homogeneous z' (fun i => (hz' i).le) _ (inv_pos.2 hsq).le, hFz', smul_comm]
+  have hτc := threshold_eq_inv_eigenvalue hS hA hM hβ hκ hz hFz hz' hchar
+  rw [exists_pos_equilibrium_iff_of_eigen hS hA hM hβ hδ hκ hz hz1 hFz, ← hτc]
+
 /-- **Mean-field threshold of adaptive-contact SAIS as a nonlinear Perron–Frobenius eigenvalue.**
-Let `ι` be a finite set of at least two nodes, `wS` and `wA` matrices with nonnegative entries
-such that the two-layer network `(wS, wA)` is M-connected, and `β > 0`, `δ > 0`, `κ ≥ 0`. Write
-`τ = β / δ`, `κ̄ = κ / β` and `F = thresholdMap wS wA κ̄`, and call `(p, q)` a state when
-`p i ≥ 0`, `q i ≥ 0` and `p i + q i ≤ 1` for every node `i`. Then:
+Let `ι` be a finite set of at least two nodes, `wS` and `wA` matrices with nonnegative entries,
+not necessarily symmetric, such that the two-layer network `(wS, wA)` is M-connected, and
+`β > 0`, `δ > 0`, `κ ≥ 0`. Write `τ = β / δ`, `κ̄ = κ / β` and `F = thresholdMap wS wA κ̄`: for
+`κ̄ > 0`, `F z i = (wA z) i (wS z) i / (κ̄ (wS z) i + (wA z) i)`, which is `0` when the
+denominator vanishes (on the nonnegative cone, exactly when both sums vanish), and for `κ̄ = 0`,
+`F z = wS z`. Call `(p, q)` a state when `p i ≥ 0`, `q i ≥ 0` and `p i + q i ≤ 1` for every node
+`i`; equilibria are taken among states. Then:
 
 1. every equilibrium state of the mean-field AC-SAIS equations has `p = 0` or `p i > 0` for every
    `i`, and one with `p i > 0` for every `i` satisfies
@@ -642,8 +763,9 @@ such that the two-layer network `(wS, wA)` is M-connected, and `β > 0`, `δ > 0
    concave there, and there are `z` with positive entries and `∑ i, z i ^ 2 = 1` and `μ > 0` with
    `F z = μ • z`, such that every `z'` with positive entries, `∑ i, z' i ^ 2 = 1` and
    `F z' = μ' • z'` has `z' = z` and `μ' = μ`;
-3. an equilibrium state with `p i > 0` for every `i` exists if and only if
-   `τ > 1 / ((κ̄ + 1) μ)`;
+3. there is exactly one `τ_c` such that `z' = τ_c (κ̄ + 1) F z'` has a solution `z'` with positive
+   entries, and for it: if `τ < τ_c`, every equilibrium state has `p = 0`; and if `τ > τ_c`, there
+   is an equilibrium state with `p i > 0` for every `i`;
 4. for every `c > 0` and every `z₀` with positive entries and `∑ i, z₀ i ^ 2 = 1`, the iteration
    `z (k + 1) = (F (z k) + c • z k) / ‖F (z k) + c • z k‖₂`, `z 0 = z₀`, with `‖·‖₂` the
    Euclidean norm, converges to `z`;
@@ -654,8 +776,13 @@ such that the two-layer network `(wS, wA)` is M-connected, and `β > 0`, `δ > 0
    `thresholdMap wS wA κ̄' z' = μ' • z'` for some `z'` with positive entries.
 
 Source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio, IEEE Transactions on Network
-Science and Engineering 6 (2019), Lemma 4, Theorem 6, Corollary 1 and Section 5.2, with the
-threshold of Corollary 1 as `1 / ((κ̄ + 1) μ)`. -/
+Science and Engineering 6 (2019), Lemma 4, Theorem 6, Corollary 1 and Section 5.2; items 5 and 6
+read the threshold as `1 / ((κ̄ + 1) μ)`, its value by `threshold_eq_inv_eigenvalue`. Item 3 is
+the source's account of its threshold (Section 5.1): "For τ < τc, the disease-free state is the
+only equilibrium. However, for τ > τc, another equilibrium point p∗ … also exists in the positive
+orthant", with `τ_c` characterised by its Theorem 6. Derived here: `threshold_eq_inv_eigenvalue`
+gives `τ_c = 1 / ((κ̄ + 1) μ)`, and `exists_pos_equilibrium_iff` adds that no positive
+equilibrium state exists at `τ = τ_c`. -/
 theorem meanField_threshold [DecidableEq ι] [Nontrivial ι] {wS wA : Matrix ι ι ℝ}
     (hS : ∀ i j, 0 ≤ wS i j) (hA : ∀ i j, 0 ≤ wA i j) (hM : IsMConnected wS wA) {β δ κ : ℝ}
     (hβ : 0 < β) (hδ : 0 < δ) (hκ : 0 ≤ κ) :
@@ -668,8 +795,12 @@ theorem meanField_threshold [DecidableEq ι] [Nontrivial ι] {wS wA : Matrix ι 
       thresholdMap wS wA (κ / β) z = μ • z ∧ 0 < μ ∧
       (∀ (z' : ι → ℝ) (μ' : ℝ), (∀ i, 0 < z' i) → ∑ i, z' i ^ 2 = 1 →
         thresholdMap wS wA (κ / β) z' = μ' • z' → z' = z ∧ μ' = μ) ∧
-      ((∃ p q, IsState p q ∧ IsEquilibrium wS wA β δ κ p q ∧ ∀ i, 0 < p i) ↔
-        1 / ((κ / β + 1) * μ) < β / δ) ∧
+      ((∃! τc : ℝ, ∃ z' : ι → ℝ, (∀ i, 0 < z' i) ∧
+          z' = (τc * (κ / β + 1)) • thresholdMap wS wA (κ / β) z') ∧
+        ∀ (τc : ℝ) (z' : ι → ℝ), (∀ i, 0 < z' i) →
+          z' = (τc * (κ / β + 1)) • thresholdMap wS wA (κ / β) z' →
+          (β / δ < τc → ∀ p q, IsState p q → IsEquilibrium wS wA β δ κ p q → p = 0) ∧
+          (τc < β / δ → ∃ p q, IsState p q ∧ IsEquilibrium wS wA β δ κ p q ∧ ∀ i, 0 < p i)) ∧
       (∀ c : ℝ, 0 < c → ∀ z₀ : ι → ℝ, (∀ i, 0 < z₀ i) → ∑ i, z₀ i ^ 2 = 1 →
         Tendsto (shiftedPowerIter (thresholdMap wS wA (κ / β)) c z₀) atTop (𝓝 z)) ∧
       (κ = 0 → wS *ᵥ z = μ • z ∧
@@ -715,19 +846,16 @@ theorem meanField_threshold [DecidableEq ι] [Nontrivial ι] {wS wA : Matrix ι 
       exact this
     have : t = 1 := by nlinarith
     rw [hzt, this, one_smul]
-  · constructor
-    · rintro ⟨p, q, hpq, heq, hp⟩
-      have h := one_lt_of_pos_equilibrium hS hA hM hβ hδ hκ hz hFz hpq heq hp
-      rw [div_lt_iff₀ (by positivity)]
-      linarith
-    · intro h
-      have hz1' : ∀ i, z i ≤ 1 := fun i => by
-        have := Finset.single_le_sum (fun j _ => sq_nonneg (z j)) (Finset.mem_univ i)
-        rw [hz1] at this
-        nlinarith [hz i]
-      refine exists_pos_equilibrium hS hA hM hβ hδ hκ hz hz1' hFz hμ ?_
-      rw [div_lt_iff₀ (by positivity)] at h
-      linarith
+  · have hk : 0 < κ / β + 1 := by linarith [div_nonneg hκ hβ.le]
+    refine ⟨⟨1 / ((κ / β + 1) * μ), ⟨z, hz, ?_⟩, fun τ' ⟨z', hz', hc'⟩ =>
+      threshold_eq_inv_eigenvalue hS hA hM hβ hκ hz hFz hz' hc'⟩, fun τc z' hz' hchar => ?_⟩
+    · rw [hFz, smul_smul]
+      have h1 : 1 / ((κ / β + 1) * μ) * (κ / β + 1) * μ = 1 := by field_simp
+      rw [h1, one_smul]
+    · have hiff := exists_pos_equilibrium_iff hS hA hM hβ hδ hκ hz' hchar
+      refine ⟨fun hlt p q hpq heq => ?_, fun hgt => hiff.2 hgt⟩
+      refine (eq_zero_or_pos hS hA hM hβ hpq heq).resolve_right fun hp => ?_
+      exact absurd (hiff.1 ⟨p, q, hpq, heq, hp⟩) (not_lt.2 hlt.le)
   · intro c hc z₀ hz₀ _
     have h := tendsto_shiftedPowerIter hF hC2 hcont hz hFz hc hz₀
     have hn : l2Normalize z = z := by

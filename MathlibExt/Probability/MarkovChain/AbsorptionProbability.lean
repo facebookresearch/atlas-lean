@@ -32,6 +32,10 @@ absorbed at `z`.
   `z`, `h` solves the first-step equations `h(x) = ∑_y P(x, y) h(y)` at every state `x`.
 * `Matrix.pow_apply_of_absorbing`: for a stochastic matrix, the chain started at an absorbing
   state `z` stays there: `Pⁿ(z, y)` is `1` for `y = z` and `0` otherwise.
+* `Matrix.nonpos_of_subharmonic`: the maximum principle for subharmonic functions. For a
+  stochastic matrix under which every state outside a set `B` reaches `B` with positive
+  probability, a function `d` with `d(x) ≤ ∑_y P(x, y) d(y)` outside `B` that is nonpositive on `B`
+  is nonpositive everywhere.
 * `Matrix.nonpos_of_harmonic`: the maximum principle. For a stochastic matrix under which every
   state outside a set `B` reaches `B` with positive probability, a function that solves the
   first-step equations outside `B` and is nonpositive on `B` is nonpositive everywhere.
@@ -173,31 +177,31 @@ section Harmonic
 
 variable {P : Matrix X X ℝ}
 
-/-- **Maximum principle for a finite Markov chain.** Let `P` be a stochastic matrix on a finite
-state space `X`, and let `B` be a set of states such that every state `x ∉ B` reaches `B`: there
-are `n ∈ ℕ` and `b ∈ B` with `Pⁿ(x, b) > 0`. If `d : X → ℝ` satisfies the first-step equations
-`d(x) = ∑_y P(x, y) d(y)` at every `x ∉ B`, and `d(b) ≤ 0` for every `b ∈ B`, then `d(x) ≤ 0` for
+/-- **Maximum principle for subharmonic functions of a finite Markov chain.** Let `P` be a
+stochastic matrix on a finite state space `X`, and let `B` be a set of states such that every state
+`x ∉ B` reaches `B`: there are `n ∈ ℕ` and `b ∈ B` with `Pⁿ(x, b) > 0`. If `d : X → ℝ` satisfies
+`d(x) ≤ ∑_y P(x, y) d(y)` at every `x ∉ B`, and `d(b) ≤ 0` for every `b ∈ B`, then `d(x) ≤ 0` for
 every state `x`.
 
 Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
-proof of Proposition 9.1, for an irreducible chain and a function that vanishes on `B`; here the
-hypothesis that every state outside `B` reaches `B` replaces irreducibility, and the same argument
-allows any function that is nonpositive on `B`. -/
-theorem nonpos_of_harmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
+proof of Proposition 9.1, for harmonic functions of an irreducible chain that vanish on `B`; the
+same argument gives the statement here, derived here. -/
+theorem nonpos_of_subharmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
     (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b) {d : X → ℝ}
-    (hd : ∀ x ∉ B, d x = ∑ y, P x y * d y) (hdB : ∀ b ∈ B, d b ≤ 0) (x : X) : d x ≤ 0 := by
+    (hd : ∀ x ∉ B, d x ≤ ∑ y, P x y * d y) (hdB : ∀ b ∈ B, d b ≤ 0) (x : X) : d x ≤ 0 := by
   by_contra! hx
   obtain ⟨m, -, hm⟩ := exists_max_image univ d ⟨x, mem_univ x⟩
   have hpos : 0 < d m := hx.trans_le (hm x (mem_univ x))
   have hnotB {y : X} (hy : d y = d m) : y ∉ B := fun h => by linarith [hdB y h]
   -- a state at which `d` is maximal passes the maximum to every state it moves to
   have step {y w : X} (hy : d y = d m) (hw : 0 < P y w) : d w = d m := by
-    have hzero : ∑ v, P y v * (d m - d v) = 0 := by
+    have hnn : ∀ v ∈ univ, 0 ≤ P y v * (d m - d v) := fun v _ =>
+      mul_nonneg (nonneg_of_mem_rowStochastic hP) (sub_nonneg.mpr (hm v (mem_univ v)))
+    have hle : ∑ v, P y v * (d m - d v) ≤ 0 := by
       have hy' := hd y (hnotB hy)
       simp only [mul_sub, sum_sub_distrib, ← sum_mul, sum_row_of_mem_rowStochastic hP y, one_mul]
       linarith
-    have hterm := (sum_eq_zero_iff_of_nonneg fun v _ => mul_nonneg
-      (nonneg_of_mem_rowStochastic hP) (sub_nonneg.mpr (hm v (mem_univ v)))).mp hzero w
+    have hterm := (sum_eq_zero_iff_of_nonneg hnn).mp (le_antisymm hle (sum_nonneg hnn)) w
       (mem_univ w)
     have := (mul_eq_zero.mp hterm).resolve_left hw.ne'
     linarith
@@ -221,6 +225,21 @@ theorem nonpos_of_harmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
       exact step (ih y h1) h2
   obtain ⟨n, b, hb, hnb⟩ := hB m (hnotB rfl)
   linarith [reach n b hnb, hdB b hb]
+
+/-- **Maximum principle for a finite Markov chain.** Let `P` be a stochastic matrix on a finite
+state space `X`, and let `B` be a set of states such that every state `x ∉ B` reaches `B`: there
+are `n ∈ ℕ` and `b ∈ B` with `Pⁿ(x, b) > 0`. If `d : X → ℝ` satisfies the first-step equations
+`d(x) = ∑_y P(x, y) d(y)` at every `x ∉ B`, and `d(b) ≤ 0` for every `b ∈ B`, then `d(x) ≤ 0` for
+every state `x`.
+
+Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
+proof of Proposition 9.1, for an irreducible chain and a function that vanishes on `B`; here the
+hypothesis that every state outside `B` reaches `B` replaces irreducibility, and the same argument
+allows any function that is nonpositive on `B`. -/
+theorem nonpos_of_harmonic (hP : P ∈ rowStochastic ℝ X) {B : Set X}
+    (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b) {d : X → ℝ}
+    (hd : ∀ x ∉ B, d x = ∑ y, P x y * d y) (hdB : ∀ b ∈ B, d b ≤ 0) (x : X) : d x ≤ 0 :=
+  nonpos_of_subharmonic hP hB (fun x hx => (hd x hx).le) hdB x
 
 -- Uniqueness: for a stochastic matrix under which every state outside `B` reaches `B`, two
 -- solutions of the first-step equations outside `B` that agree on `B` agree everywhere.

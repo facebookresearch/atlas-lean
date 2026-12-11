@@ -39,6 +39,7 @@ follows from row-stochasticity and primitivity alone.
 ## Main results
 
 - `degrootOpinion`: belief vector after `t` rounds, `(T ^ t) *ᵥ x₀`.
+- `degrootOpinion_const`: a row-stochastic update preserves a constant opinion vector.
 - `tendsto_degrootOpinion`: each agent's opinion tends to `π ⬝ᵥ x₀`.
 - `tendsto_degrootOpinion_consensus`: opinion vectors tend to the constant consensus.
 - `exists_tendsto_degrootOpinion_consensus`: for primitive row-stochastic `T` on a
@@ -79,6 +80,33 @@ public theorem degrootOpinion_succ {n : Type*} [Fintype n] [DecidableEq n]
     {T : Matrix n n ℝ} {x₀ : n → ℝ} (t : ℕ) :
     degrootOpinion T x₀ (t + 1) = T *ᵥ degrootOpinion T x₀ t := by
   simp [degrootOpinion, pow_succ', Matrix.mulVec_mulVec]
+
+/-- A row-stochastic update preserves a constant opinion vector. -/
+@[simp]
+public theorem degrootOpinion_const {n : Type*} [Fintype n] [DecidableEq n]
+    {T : Matrix n n ℝ} (hT : T ∈ Matrix.rowStochastic ℝ n) (c : ℝ) (t : ℕ) :
+    degrootOpinion T (fun _ => c) t = fun _ => c := by
+  induction t with
+  | zero => simp [degrootOpinion]
+  | succ t ih =>
+    rw [degrootOpinion_succ, ih]
+    ext i
+    change (∑ j, T i j * c) = c
+    rw [← Finset.sum_mul, Matrix.sum_row_of_mem_rowStochastic hT i, one_mul]
+
+/-- The opinion trajectory is additive in the initial belief vector. -/
+@[simp]
+public theorem degrootOpinion_add_initial {n : Type*} [Fintype n] [DecidableEq n]
+    {T : Matrix n n ℝ} {x₀ y₀ : n → ℝ} (t : ℕ) :
+    degrootOpinion T (x₀ + y₀) t = degrootOpinion T x₀ t + degrootOpinion T y₀ t := by
+  simp [degrootOpinion, Matrix.mulVec_add]
+
+/-- The opinion trajectory is homogeneous in the initial belief vector. -/
+@[simp]
+public theorem degrootOpinion_smul_initial {n : Type*} [Fintype n] [DecidableEq n]
+    {T : Matrix n n ℝ} {x₀ : n → ℝ} (r : ℝ) (t : ℕ) :
+    degrootOpinion T (r • x₀) t = r • degrootOpinion T x₀ t := by
+  simp [degrootOpinion, Matrix.mulVec_smul]
 
 /-- Golub-Jackson Lemma 3 (convergence clause): for a primitive stochastic influence
 matrix with stationary weights `π`, every agent's opinion tends to the stationary

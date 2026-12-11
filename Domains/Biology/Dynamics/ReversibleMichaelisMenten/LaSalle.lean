@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.ODE.LaSalle
 public import Domains.Biology.Dynamics.ReversibleMichaelisMenten
 public import Domains.Biology.Dynamics.ComplexBalanced
+import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
@@ -176,16 +177,6 @@ private theorem deriv_eq_zero_of_eqOn_Ioo {x : ℝ → ℝ} {d a b C τ : ℝ} (
   hx.unique ((hasDerivAt_const τ C).congr_of_eventuallyEq
     (Filter.eventually_of_mem (Ioo_mem_nhds hτ.1 hτ.2) hz))
 
-/-- A function that is nonnegative on `[0, ∞)` and has derivative `d` at a time `t > 0` is
-positive at `t`, provided `d > 0` whenever `x t = 0`. -/
-private theorem pos_of_deriv_pos_at_zero {x : ℝ → ℝ} {d t : ℝ} (hx : ∀ τ, 0 ≤ τ → 0 ≤ x τ)
-    (hd : HasDerivAt x d t) (ht : 0 < t) (hpos : x t = 0 → 0 < d) : 0 < x t := by
-  refine (hx t ht.le).lt_of_ne fun h0 => (hpos h0.symm).ne' ?_
-  have hmin : IsLocalMin x t := Filter.eventually_of_mem (Ioi_mem_nhds ht) fun u hu => by
-    rw [← h0]
-    exact hx u (le_of_lt hu)
-  exact hmin.hasDerivAt_eq_zero hd
-
 /-- **Strict positivity.** For positive rate constants, nonnegative initial data and positive
 totals `E_T = e₀ + c₀`, `S_T = s₀ + c₀ + p₀`, every solution has all four coordinates strictly
 positive at every `t > 0`, even if some start at `0`. -/
@@ -226,13 +217,13 @@ theorem IsSolution.pos (h : IsSolution k₁ kb k₂ kb₂ s c e p) (hk₁ : 0 < 
     nlinarith [mul_nonneg (mul_nonneg hk₁.le heu) hsu, mul_nonneg (mul_nonneg hkb₂.le heu) hpu]
   -- where `s`, `e` or `p` vanishes, its rate is `kb c`, `(kb + k₂) c` or `k₂ c`, which is positive
   refine ⟨?_, hct, ?_, ?_⟩
-  · refine pos_of_deriv_pos_at_zero (fun τ hτ => (hnn τ hτ).1)
+  · refine ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt (fun τ hτ => (hnn τ hτ).1)
       (h.hasDerivAt_substrate t ht.le) ht fun h0 => ?_
     simpa [substrateRate, h0] using mul_pos hkb hct
-  · refine pos_of_deriv_pos_at_zero (fun τ hτ => (hnn τ hτ).2.2.1)
+  · refine ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt (fun τ hτ => (hnn τ hτ).2.2.1)
       (h.hasDerivAt_enzyme t ht.le) ht fun h0 => ?_
     simpa [revComplexRate, complexRate, h0] using mul_pos (add_pos hkb hk₂) hct
-  · refine pos_of_deriv_pos_at_zero (fun τ hτ => (hnn τ hτ).2.2.2)
+  · refine ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt (fun τ hτ => (hnn τ hτ).2.2.2)
       (h.hasDerivAt_product t ht.le) ht fun h0 => ?_
     simpa [revProductRate, h0] using mul_pos hk₂ hct
 

@@ -127,6 +127,18 @@ theorem augmentationIdeal_pow_eq_bot (n : ℕ)
     exact hx'
   · exact bot_le
 
+/-- Over a commutative ring `R`, if the `(n+1)`st power of the two-sided ideal `ker ε` of an
+`R`-algebra map `ε : A →ₐ[R] R` is zero, then every ordered product of `n + 1` elements of
+`ker ε` is zero. This is the converse of `augmentationIdeal_pow_eq_bot`. -/
+theorem list_ofFn_prod_eq_zero_of_pow_eq_bot {n : ℕ}
+    (h : (RingHom.ker ε.toRingHom) ^ (n + 1) = ⊥) (x : Fin (n + 1) → A)
+    (hx : ∀ i, ε (x i) = 0) : (List.ofFn x).prod = 0 := by
+  have hk : LinearMap.ker ε.toLinearMap ^ (n + 1) = ⊥ := by
+    rw [← ε.augmentationIdealFiltration_eq_kernel_pow (Nat.succ_ne_zero n),
+      augmentationIdealFiltration, h, Submodule.restrictScalars_bot]
+  exact (Submodule.pow_eq_bot_iff_ordered_products _ _).mp hk x
+    (fun i ↦ LinearMap.mem_ker.mpr (hx i))
+
 /-- If a native augmentation ideal has zero `m`th power, its filtration is zero
 in every degree `n ≥ m`. This uses two-sided ideal powers in an associative
 algebra, without parity, finiteness or a field hypothesis. -/

@@ -10,56 +10,20 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
+public import MathlibExt.Combinatorics.Words.DumontThomasLeftNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationOrder
 public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
+public import MathlibExt.Combinatorics.Words.DumontThomasNumerationDumontThomasRepFibonacciIffFibonacciComplement
+public import MathlibExt.Combinatorics.Words.DumontThomasNumerationDumontThomasRepIffStrictMonoRange
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Dumont–Thomas numeration for left-infinite periodic points.** Let $\eta$ be a
-substitution on an alphabet $A$, let $b \in A$ be a growing letter, i.e.
-$|\eta^k(b)| \to \infty$, and let $\cdots u_{-2} u_{-1}$ be a left-infinite word over $A$ with
-$u_{-1} = b$. Let $p \ge 1$ be such that for every $m$ the word $\eta^p(u_{-m} \cdots u_{-1})$
-is a suffix of $\cdots u_{-2} u_{-1}$. Then for every integer $N \ge 2$ there are a natural
-number $k$ and a $b$-admissible sequence $(m_i, a_i)_{0 \le i \le k-1}$ of pairs of a finite
-word and a letter such that $p$ divides $k$, $N \le |\eta^k(b)|$,
-$\eta^{p-1}(m_{k-1}) \cdots \eta^0(m_{k-p})\, a_{k-p} \ne \eta^p(b)$ and
-$u_{-|\eta^k(b)|} \cdots u_{-N-1} = \eta^{k-1}(m_{k-1}) \cdots \eta^0(m_0)$. Moreover, if $k'$
-and a $b$-admissible sequence $(m'_i, a'_i)_{0 \le i \le k'-1}$ have the same properties, then
-$k' = k$ and $(m'_i, a'_i) = (m_i, a_i)$ for every $i < k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 4.2. -/
-public theorem_wanted dumontThomas_numeration_leftPeriodic {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (b : A)
-    (hgrow : Filter.Tendsto (fun k => (morphIterate η k [b]).length) Filter.atTop
-      Filter.atTop)
-    (v : ℕ → A) (hv₀ : v 0 = b) (p : ℕ) (hp : 1 ≤ p)
-    (hper : ∀ m i (hi : i < (morphIterate η p ((List.range m).reverse.map v)).length),
-      (morphIterate η p ((List.range m).reverse.map v))[
-        (morphIterate η p ((List.range m).reverse.map v)).length - 1 - i]'(by omega) = v i)
-    (N : ℕ) (hN : 2 ≤ N) :
-    ∃ k s, (p ∣ k ∧ N ≤ (morphIterate η k [b]).length ∧
-        IsLetterAdmissibleSequence η b s (k - 1) ∧
-        ((List.range p).map fun t => morphIterate η (p - 1 - t) (s (k - 1 - t)).1).flatten ++
-          [(s (k - p)).2] ≠ morphIterate η p [b] ∧
-        (List.range ((morphIterate η k [b]).length - N)).map
-            (fun t => v ((morphIterate η k [b]).length - 1 - t)) =
-          ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten) ∧
-      ∀ k' s', (p ∣ k' ∧ N ≤ (morphIterate η k' [b]).length ∧
-        IsLetterAdmissibleSequence η b s' (k' - 1) ∧
-        ((List.range p).map fun t => morphIterate η (p - 1 - t) (s' (k' - 1 - t)).1).flatten ++
-          [(s' (k' - p)).2] ≠ morphIterate η p [b] ∧
-        (List.range ((morphIterate η k' [b]).length - N)).map
-            (fun t => v ((morphIterate η k' [b]).length - 1 - t)) =
-          ((List.range k').reverse.map fun j => morphIterate η j (s' j).1).flatten) →
-        k' = k ∧ ∀ i < k, s' i = s i
 
 /-- **Quotient and remainder for negative positions.** Let $\eta$ be a substitution on an
 alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of $\eta$ with least
@@ -98,43 +62,6 @@ public theorem_wanted dumontThomasRep_quotient_remainder_neg {A : Type*} (η : A
       IsLetterAdmissibleSequence η
         (u ((∑ j ∈ Finset.range (k - p), (morphIterate η j (s (j + p)).1).length : ℕ) -
           ((morphIterate η (k - p) [u (-1)]).length : ℤ))) s (p - 1)
-
-/-- **Characterization of Dumont–Thomas complement representations.** Let $\eta$ be a
-substitution on an alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of
-$\eta$ with least period $p$ whose seed letters $u_{-1}$ and $u_0$ are both growing. Write
-$\prec$ for the complement radix order and $L$ for the Dumont–Thomas image language of $\eta$,
-$u$ and $p$. Let $f$ be a map from $\mathbb{Z}$ to finite words over $\mathbb{N}$. Then $f(n)$
-is the Dumont–Thomas complement representation of $n$ for $\eta$, $u$ and $p$ for every
-$n \in \mathbb{Z}$ if and only if $f(n) \prec f(n')$ whenever $n < n'$, the image of $f$ is $L$,
-and $f(0)$ is the one-letter word $0$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 8.4. -/
-public theorem_wanted dumontThomasRep_iff_strictMono_range {A : Type*} (η : A → List A)
-    (u : ℤ → A) (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (f : ℤ → List ℕ) :
-    (∀ n, IsDumontThomasRep η u p n (f n)) ↔
-      ((∀ n n', n < n' → ComplementRadixLT (f n) (f n')) ∧
-        Set.range f = dumontThomasLanguage η u p ∧ f 0 = [0])
-
-/-- **Fibonacci complement numeration.** Let $\varphi$ be the Fibonacci substitution on
-$\{0, 1\}$, given by $\varphi(0) = 01$ and $\varphi(1) = 0$, and let
-$\gamma : \mathbb{Z} \to \{0, 1\}$ be a two-sided periodic point of $\varphi$ with period $2$
-such that $\gamma_{-1} = 1$ and $\gamma_0 = 0$. Then for every integer $n$ and every finite
-word $w$ over $\mathbb{N}$, $w$ is the Dumont–Thomas complement representation of $n$ for
-$\varphi$, $\gamma$ and period $2$ if and only if $w$ has odd length, every digit of $w$ is
-$0$ or $1$, the word $11$ does not occur in $w$, $w$ starts neither with $000$ nor with $101$,
-and the Fibonacci complement value of $w$ is $n$.
-
-Period $2$ is automatically the least period here, since $\varphi(1) = 0$ does not end in $1$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 9.2. -/
-public theorem_wanted dumontThomasRep_fibonacci_iff_fibonacciComplement (γ : ℤ → Fin 2)
-    (hγ : IsTwoSidedPeriodicPoint (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) γ 2)
-    (hγneg : γ (-1) = 1) (hγ₀ : γ 0 = 0) (n : ℤ) (w : List ℕ) :
-    IsDumontThomasRep (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) γ 2 n w ↔
-      (w.length % 2 = 1 ∧ (∀ d ∈ w, d < 2) ∧ ¬ [1, 1] <:+: w ∧ ¬ [0, 0, 0] <+: w ∧
-        ¬ [1, 0, 1] <+: w ∧ fibonacciComplementValue w = n)
 
 end
 

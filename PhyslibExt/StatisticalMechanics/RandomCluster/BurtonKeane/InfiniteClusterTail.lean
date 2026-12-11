@@ -146,25 +146,17 @@ lemma tailComponentSites_connected_outside
   rintro u ⟨uC, huD, rfl⟩ v ⟨vC, hvD, rfl⟩
   rcases huD with ⟨huCut, huComp⟩
   rcases hvD with ⟨hvCut, hvComp⟩
-  have huK : uC.1 ∉ (K : Set (Site d)) := by
-    intro hmem
-    exact huCut (by simp [tailClusterCut, hmem])
-  have hvK : vC.1 ∉ (K : Set (Site d)) := by
-    intro hmem
-    exact hvCut (by simp [tailClusterCut, hmem])
-  refine ⟨huK, hvK, ?_⟩
+  let f0 : {z : tailClusterVertex omega x //
+      z ∈ ((tailClusterCut omega x K : Set (tailClusterVertex omega x)))ᶜ} →
+      {z : Site d // z ∈ (K : Set (Site d))ᶜ} := fun z =>
+    ⟨z.1.1, fun hzK => z.2 (Finset.mem_preimage.2 hzK)⟩
+  refine ⟨(f0 ⟨uC, huCut⟩).2, (f0 ⟨vC, hvCut⟩).2, ?_⟩
   have hreach :
       ((tailClusterGraph omega x).induce
         ((tailClusterCut omega x K : Set (tailClusterVertex omega x)))ᶜ).Reachable
           ⟨uC, huCut⟩ ⟨vC, hvCut⟩ := by
     rw [← SimpleGraph.ConnectedComponent.eq]
     exact huComp.trans hvComp.symm
-  let f0 : {z : tailClusterVertex omega x //
-      z ∈ ((tailClusterCut omega x K : Set (tailClusterVertex omega x)))ᶜ} →
-      {z : Site d // z ∈ (K : Set (Site d))ᶜ} := fun z =>
-    ⟨z.1.1, by
-      intro hzK
-      exact z.2 (by simp [tailClusterCut, hzK])⟩
   let f : ((tailClusterGraph omega x).induce
       ((tailClusterCut omega x K : Set (tailClusterVertex omega x)))ᶜ) →g
       ((openSubgraph d omega).induce (K : Set (Site d))ᶜ) := {
@@ -201,16 +193,12 @@ lemma infiniteCluster_has_open_exit_to_infinite_tail
           ((openSubgraph d omega).induce (K : Set (Site d))ᶜ).Reachable
             ⟨a, ha⟩ ⟨b, hb⟩) := by
   obtain ⟨D, hD⟩ := infiniteCluster_component_after_finset omega x hinf K
-  have hcut : (tailClusterCut omega x K).Nonempty := by
-    refine ⟨⟨x, self_mem_cluster omega x⟩, ?_⟩
-    simp [tailClusterCut, hxK]
+  have hcut : (tailClusterCut omega x K).Nonempty :=
+    ⟨⟨x, self_mem_cluster omega x⟩, Finset.mem_preimage.2 hxK⟩
   obtain ⟨⟨v, u⟩, hvD, huCut, hadj⟩ :=
     D.exists_adj_boundary_pair (tailClusterGraphPreconnected omega x).out hcut
-  have huK : u.1 ∈ K := by
-    simpa [tailClusterCut] using huCut
-  have hvK : v.1 ∉ K := by
-    intro hv
-    exact D.notMem_of_mem hvD (by simp [tailClusterCut, hv])
+  have huK : u.1 ∈ K := Finset.mem_preimage.1 huCut
+  have hvK : v.1 ∉ K := fun hv => D.notMem_of_mem hvD (Finset.mem_preimage.2 hv)
   refine ⟨u.1, v.1, tailComponentSites omega x K D,
     huK, hvK, hadj.symm, ⟨v, hvD, rfl⟩, ?_, ?_, ?_⟩
   · exact tailComponentSites_infinite omega x K D hD

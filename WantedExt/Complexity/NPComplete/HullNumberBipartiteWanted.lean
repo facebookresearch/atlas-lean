@@ -22,11 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import CSLibExt.Complexity.NPComplete.HullNumberBipartiteDefs
 
 @[expose] public section
 
@@ -63,40 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n`, edge list, bound `K`. -/
-abbrev HullNumberBipartiteInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : HullNumberBipartiteInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- A set of vertices is convex in the geodetic convexity: it contains every vertex of every
-shortest path between two of its vertices. -/
-def IsGeodeticallyConvex {V : Type*} (G : SimpleGraph V) (C : Set V) : Prop :=
-  ∀ u ∈ C, ∀ v ∈ C, ∀ p : G.Walk u v, p.length = G.dist u v → ∀ w ∈ p.support, w ∈ C
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), the graph is
-bipartite, and `K` is positive. -/
-def WellFormed (i : HullNumberBipartiteInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsBipartite ∧ 0 < i.2.2
-
-/-- Some hull set has at most `K` vertices: a set `S` with `|S| ≤ K` such that every
-geodetically convex set containing `S` is all of `V`. -/
-def HullNumberBipartiteFeasible (i : HullNumberBipartiteInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), S.card ≤ i.2.2 ∧
-    ∀ C : Set (Fin i.1), ↑S ⊆ C → IsGeodeticallyConvex (Graph i) C → C = Set.univ
-
-open Classical in
-/-- HULL NUMBER OF BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def hullNumberBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HullNumberBipartiteInstance) x with
-  | some i => decide (WellFormed i ∧ HullNumberBipartiteFeasible i)
-  | none => false
 
 /-- **HULL NUMBER belongs to NP on bipartite graphs.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.HamiltonicityGameCriticalBiasOWR1782Problem01
 /-!
 Source: T. Szabó (joint with H. Gebauer and M. Krivelevich), Thresholds for positional games, in
 Combinatorics, Oberwolfach Reports 5 (2008), no. 1, pp. 56-59, DOI 10.4171/OWR/2008/01. UnsolvedMath
-record UM-30000900 (`OWR-1782-013`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-30000900 (`OWR-1782-013`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The `(1 : b)` Maker-Breaker game on the edges of `Kₙ` with Breaker moving first, the convention of
 both resolving sources (Krivelevich, Section 1; Chvátal-Erdős, Section 1): Breaker claims `b` free

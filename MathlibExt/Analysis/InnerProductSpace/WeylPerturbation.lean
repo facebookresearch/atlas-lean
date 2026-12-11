@@ -115,6 +115,16 @@ private lemma repr_of_mem_span {E : Type*} [NormedAddCommGroup E] [InnerProductS
   rw [← hc]
   exact Finsupp.sum_fintype _ _ (fun j => zero_smul ℂ (a ↑j))
 
+/-- Let `a` be an orthonormal basis of a complex inner product space `E` indexed by `Fin m`, and
+let `s` be a finset in `Fin m`. The complex span of the basis vectors whose indices lie in `s` has
+dimension `s.card`. -/
+private lemma finrank_span_subfamily {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] {m : ℕ} (a : OrthonormalBasis (Fin m) ℂ E) (s : Finset (Fin m)) :
+    Module.finrank ℂ (Submodule.span ℂ (Set.range (fun j : ↥s => a (j : Fin m)))) = s.card := by
+  have hLI : LinearIndependent ℂ (fun j : ↥s => a (j : Fin m)) :=
+    a.orthonormal.linearIndependent.comp _ Subtype.val_injective
+  rw [finrank_span_eq_card hLI, Fintype.card_coe]
+
 private lemma inter_nontrivial {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] {m : ℕ} (hn : Module.finrank ℂ E = m)
     (a b : OrthonormalBasis (Fin m) ℂ E)
@@ -126,28 +136,8 @@ private lemma inter_nontrivial {E : Type*} [NormedAddCommGroup E] [InnerProductS
     Submodule.span ℂ (Set.range (fun j : ↥sA => a (j : Fin m))) with hSA
   set SB : Submodule ℂ E :=
     Submodule.span ℂ (Set.range (fun j : ↥sB => b (j : Fin m))) with hSB
-  have hLIa : LinearIndependent ℂ (fun j : ↥sA => a (j : Fin m)) :=
-    a.orthonormal.linearIndependent.comp _ Subtype.val_injective
-  have hLIb : LinearIndependent ℂ (fun j : ↥sB => b (j : Fin m)) :=
-    b.orthonormal.linearIndependent.comp _ Subtype.val_injective
-  have hmemA : ∀ j : ↥sA, a (j : Fin m) ∈ SA := by
-    intro j
-    rw [hSA]
-    exact Submodule.subset_span ⟨j, rfl⟩
-  have hmemB : ∀ j : ↥sB, b (j : Fin m) ∈ SB := by
-    intro j
-    rw [hSB]
-    exact Submodule.subset_span ⟨j, rfl⟩
-  have hLIa' : LinearIndependent ℂ (fun j : ↥sA => (⟨a (j : Fin m), hmemA j⟩ : ↥SA)) :=
-    LinearIndependent.of_comp SA.subtype hLIa
-  have hLIb' : LinearIndependent ℂ (fun j : ↥sB => (⟨b (j : Fin m), hmemB j⟩ : ↥SB)) :=
-    LinearIndependent.of_comp SB.subtype hLIb
-  have hcA : sA.card ≤ Module.finrank ℂ ↥SA := by
-    rw [← Fintype.card_coe]
-    exact hLIa'.fintype_card_le_finrank
-  have hcB : sB.card ≤ Module.finrank ℂ ↥SB := by
-    rw [← Fintype.card_coe]
-    exact hLIb'.fintype_card_le_finrank
+  have hcA : sA.card ≤ Module.finrank ℂ ↥SA := (finrank_span_subfamily a sA).ge
+  have hcB : sB.card ≤ Module.finrank ℂ ↥SB := (finrank_span_subfamily b sB).ge
   have hle : Module.finrank ℂ ↥(SA ⊔ SB) ≤ m := by
     calc Module.finrank ℂ ↥(SA ⊔ SB)
         ≤ Module.finrank ℂ ↥(⊤ : Submodule ℂ E) := Submodule.finrank_mono le_top
@@ -189,55 +179,27 @@ private lemma weyl_one_sided {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
     rw [hunion, hinter, Finset.card_univ, Fintype.card_fin,
       Finset.card_singleton] at h
     omega
-  set aA := hTA.eigenvectorBasis hn with haA
-  set aB := hTB.eigenvectorBasis hn with haB
-  set αA := hTA.eigenvalues hn with hαA
-  set αB := hTB.eigenvalues hn with hαB
+  set aA := hTA.eigenvectorBasis hn
+  set aB := hTB.eigenvectorBasis hn
+  set αA := hTA.eigenvalues hn
+  set αB := hTB.eigenvalues hn
   have hantiA : Antitone αA := hTA.eigenvalues_antitone hn
   have hantiB : Antitone αB := hTB.eigenvalues_antitone hn
   obtain ⟨x, hxn, hxA, hxB⟩ := inter_nontrivial hn aA aB sA sB hcard
   obtain ⟨rA, hrA⟩ := repr_of_mem_span aA sA x hxA
   obtain ⟨rB, hrB⟩ := repr_of_mem_span aB sB x hxB
-  have horthA : ∀ j k : ↥sA, inner ℂ (aA ↑j) (aA ↑k) = if j = k then 1 else 0 := by
-    intro j k
-    have h := orthonormal_iff_ite.mp aA.orthonormal (↑j : Fin m) (↑k : Fin m)
-    by_cases hjk : j = k
-    · subst hjk
-      simp only [ite_true] at h ⊢
-      exact h
-    · have hjk2 : (↑j : Fin m) ≠ ↑k := fun hc => hjk (Subtype.ext hc)
-      rw [ite_eq_right hjk2] at h
-      rw [ite_eq_right hjk]
-      exact h
-  have horthB : ∀ j k : ↥sB, inner ℂ (aB ↑j) (aB ↑k) = if j = k then 1 else 0 := by
-    intro j k
-    have h := orthonormal_iff_ite.mp aB.orthonormal (↑j : Fin m) (↑k : Fin m)
-    by_cases hjk : j = k
-    · subst hjk
-      simp only [ite_true] at h ⊢
-      exact h
-    · have hjk2 : (↑j : Fin m) ≠ ↑k := fun hc => hjk (Subtype.ext hc)
-      rw [ite_eq_right hjk2] at h
-      rw [ite_eq_right hjk]
-      exact h
-  have hTvA : ∀ j : ↥sA, TA (aA ↑j) = (((αA ↑j : ℝ)) : ℂ) • aA ↑j := by
-    intro j
-    have h := hTA.apply_eigenvectorBasis hn (↑j : Fin m)
-    rwa [← haA, ← hαA] at h
-  have hTvB : ∀ j : ↥sB, TB (aB ↑j) = (((αB ↑j : ℝ)) : ℂ) • aB ↑j := by
-    intro j
-    have h := hTB.apply_eigenvectorBasis hn (↑j : Fin m)
-    rwa [← haB, ← hαB] at h
-  have hcA : ∀ j : ↥sA, αA i ≤ αA ↑j := by
-    intro j
-    have hj : (↑j : Fin m) ∈ Finset.univ.filter (fun j => j ≤ i) := j.property
-    have hle : (↑j : Fin m) ≤ i := (Finset.mem_filter.mp hj).2
-    exact hantiA hle
-  have hcB : ∀ j : ↥sB, αB ↑j ≤ αB i := by
-    intro j
-    have hj : (↑j : Fin m) ∈ Finset.univ.filter (fun j => i ≤ j) := j.property
-    have hle : i ≤ (↑j : Fin m) := (Finset.mem_filter.mp hj).2
-    exact hantiB hle
+  have horthA : ∀ j k : ↥sA, inner ℂ (aA ↑j) (aA ↑k) = if j = k then 1 else 0 :=
+    orthonormal_iff_ite.mp (aA.orthonormal.comp _ Subtype.val_injective)
+  have horthB : ∀ j k : ↥sB, inner ℂ (aB ↑j) (aB ↑k) = if j = k then 1 else 0 :=
+    orthonormal_iff_ite.mp (aB.orthonormal.comp _ Subtype.val_injective)
+  have hTvA : ∀ j : ↥sA, TA (aA ↑j) = (((αA ↑j : ℝ)) : ℂ) • aA ↑j :=
+    fun j => hTA.apply_eigenvectorBasis hn j
+  have hTvB : ∀ j : ↥sB, TB (aB ↑j) = (((αB ↑j : ℝ)) : ℂ) • aB ↑j :=
+    fun j => hTB.apply_eigenvectorBasis hn j
+  have hcA : ∀ j : ↥sA, αA i ≤ αA ↑j :=
+    fun j => hantiA (Finset.mem_filter.mp j.property).2
+  have hcB : ∀ j : ↥sB, αB ↑j ≤ αB i :=
+    fun j => hantiB (Finset.mem_filter.mp j.property).2
   have hhead : αA i * ‖x‖ ^ 2 ≤ RCLike.re (inner ℂ (TA x) x) :=
     head_bound _ _ _ hTvA horthA _ _ _ hrA hcA
   have htail : RCLike.re (inner ℂ (TB x) x) ≤ αB i * ‖x‖ ^ 2 :=

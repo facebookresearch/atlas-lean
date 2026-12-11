@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs
 
 @[expose] public section
 
@@ -40,7 +38,7 @@ that meets the overall deadline `D` and obeys the resource constraint, i.e., suc
 `R_1(t)` over all `t ∈ S(u)` is at most `B_1`?
 
 This is the restriction of RESOURCE CONSTRAINED SCHEDULING
-(`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingWanted`) to `m = 3` and `r = 1`.
+(`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs`) to `m = 3` and `r = 1`.
 The instance type, the parent well-formedness condition and the question are that module's
 (`ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance`,
 `ResourceConstrainedScheduling.WellFormed`,
@@ -55,24 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is a well-formed RESOURCE CONSTRAINED SCHEDULING instance
-(`0 < m`, `0 < r`, `r` positive bounds, every task has `r` requirements with `R_k(t) ≤ B_k`,
-`0 < D`), with `m = 3` processors and `r = 1` resource. -/
-def WellFormed (i : ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance) :
-    Prop :=
-  ResourceConstrainedScheduling.WellFormed i ∧ i.1 = 3 ∧ i.2.1 = 1
-
-open Classical in
-/-- RESOURCE CONSTRAINED SCHEDULING with one resource and three processors as a decision problem
-over bitstrings. -/
-noncomputable def threeProcessorOneResourceSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧
-      ResourceConstrainedScheduling.ResourceConstrainedSchedulingFeasible i)
-  | none => false
 
 /-- **RESOURCE CONSTRAINED SCHEDULING belongs to NP for one resource and three processors.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

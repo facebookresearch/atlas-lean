@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.IrrationalTernaryFormSmallValueErdosProblem496
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #496, https://www.erdosproblems.com/496 (status
-PROVED). UnsolvedMath record UM-30006902 (`EP-496`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006902 (`EP-496`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `α > 0` is assumed: for `α < 0` the form is positive definite and `x² + y² - z² α ≥ 2` at positive
 integers, so the literal question fails there; Oppenheim's conjecture concerns indefinite forms.

@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionWanted
+public import CSLibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionUnitWeightsDefs
 
 @[expose] public section
 
@@ -58,25 +56,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the parent's (`s < n`; arcs join vertices below `n`, have
-positive weights and distinct `(tail, head)` pairs; the graph is acyclic; `s` is the only vertex
-of in-degree `0`; one label per vertex; `0 < K`), and every arc `(tail, head, weight)` has
-weight `1`. -/
-def WellFormed (i : MinimumWeightAndOrGraphSolutionInstance) : Prop :=
-  MinimumWeightAndOrGraphSolution.WellFormed i ∧ ∀ a ∈ i.2.2.1, a.2.2 = 1
-
-open Classical in
-/-- MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights as a decision problem over
-bitstrings. -/
-noncomputable def minimumWeightAndOrGraphSolutionUnitWeightsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumWeightAndOrGraphSolutionInstance) x with
-  | some i =>
-    decide (WellFormed i ∧
-      MinimumWeightAndOrGraphSolution.MinimumWeightAndOrGraphSolutionFeasible i)
-  | none => false
-
 /-- **MINIMUM WEIGHT AND/OR GRAPH SOLUTION belongs to NP with unit weights.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted minimumWeightAndOrGraphSolutionUnitWeights_mem_NP :
@@ -85,8 +64,12 @@ public theorem_wanted minimumWeightAndOrGraphSolutionUnitWeights_mem_NP :
 /-- **SAT reduces to MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [MS16], comment (Garey and
-Johnson, unpublished). -/
+For the underlying NP-hardness result: M. Dantas da Silva, F. Protti and U. dos Santos Souza,
+Revisiting the complexity of And/Or graph solution, J. Comput. System Sci. 79 (2013), 1156-1163,
+doi:10.1016/j.jcss.2013.04.001, Section 2, Theorem 1 and its proof (pp. 6-7 of the author version,
+arXiv:1203.3249): with every edge of weight one, a reduction from VERTEX COVER under which a graph
+with $m$ edges has a vertex cover of size at most $k$ if and only if the constructed and/or graph
+has a solution subgraph of weight at most $2m + k$. -/
 public theorem_wanted satDec_polyManyOneRed_minimumWeightAndOrGraphSolutionUnitWeights :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec minimumWeightAndOrGraphSolutionUnitWeightsDec
