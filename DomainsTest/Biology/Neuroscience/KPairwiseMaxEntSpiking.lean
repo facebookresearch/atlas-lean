@@ -1,0 +1,39 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.Neuroscience.KPairwiseMaxEntSpiking
+
+/-! # Checks of the K-pairwise spiking model -/
+
+open Finset NeuralSpiking
+
+-- Silence is the only pattern when there are no cells, even for nonzero count potential.
+example (V : Fin 1 → ℝ) : kPairwiseLaw (n := 0) 0 0 V ∅ = 1 := by
+  simpa using sum_kPairwiseLaw (n := 0) 0 0 V
+
+-- A two-cell recording with a single pair: the coupling enters once, not twice.
+example (u : ℝ) : pairwiseScore (n := 2) 0 (fun _ => u) univ = u := by
+  have h : (univ : Finset (CellPair 2)) = {⟨(0, 1), by decide⟩} := by decide
+  simp [pairwiseScore, h]
+
+-- With zero parameters all patterns of three cells, not all counts, are equally likely.
+example (s : Pattern 3) : pairwiseLaw 0 0 s = 1 / 8 := by
+  norm_num [pairwiseLaw, kPairwiseLaw, Real.softmax, energy, pairwiseScore, Pattern,
+    Fintype.card_finset]
+
+-- The count-zero constraint fixes the measured silence probability even at the boundary.
+example {n : ℕ} (p : Pattern n → ℝ) (h : Fin n → ℝ) (J : CellPair n → ℝ)
+    (V : Fin (n + 1) → ℝ) (hc : countMass p = countMass (kPairwiseLaw h J V)) :
+    p ∅ = kPairwiseLaw h J V ∅ := by
+  simpa using congrFun hc 0
+
+-- Both a field offset and a potential offset cancel, without setting the baseline V(0) to zero.
+example {n : ℕ} (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :
+    kPairwiseLaw (fun i => h i - 2) J (fun k => V k + 2 * (k.val : ℝ) + 7) =
+      kPairwiseLaw h J V := kPairwiseLaw_affine_gauge h J V 2 7
