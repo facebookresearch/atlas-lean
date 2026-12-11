@@ -9,6 +9,7 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Ring, not necessarily with an identity element](ring.md)
 - [Triangular integer signs](triangular-integer-signs/README.md)
 - [The condition `v³ = v'²` under the weighted action of a unit](pow-two-mul-cube-eq-pow-three-mul-sq-iff.md)
+- [Lifting idempotents through nil ideals](idempotent-lifts-through-nil-ideals/README.md)
 - [Subrings not required to contain 1](subring.md)
 - [Subfield](subfield.md)
 - [Mapping sums of squares](map.md)
