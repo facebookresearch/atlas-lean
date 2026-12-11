@@ -26,7 +26,9 @@ success probability equals the total marginal mass of the singleton fibers. The 
 also hold for strictly positive unnormalized masses.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §11.5, Remark 11.5, p. 224, in the full-support finite case.
+of August 16, 2024, §11.5, Remark 11.5, p. 224, gives the collision and singleton argument for
+decoding without undetected errors. In the finite full-support case this formalization proves
+the exact maximum success mass, also for unnormalized weights.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem detectable_side_information {X Y B : Type*} [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq B] (enc : X → B) (p : X → Y → ℝ) (hp : ∀ x y, 0 < p x y) :
