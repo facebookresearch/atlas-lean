@@ -108,6 +108,9 @@ theorem hadamard_conjugation (htwo : ∀ x : G, x + x = 0) (q : G → ℝ) :
     rw [dft_exp_circulant_col, χ.map_zero_eq_one, mul_one, Complex.ofReal_exp, hr]
   refine ⟨hp, fun x => ?_, fun x => ?_⟩
   · simpa only [hp] using dft_inversion (fun i => NormedSpace.exp (Matrix.circulant Q) i 0) x
-  · simpa only [hp, Complex.ofReal_re, Real.log_exp, hr] using dft_inversion Q x
+  · change Q x = (Fintype.card G : ℂ)⁻¹ * ∑ χ : AddChar G ℂ, star (χ x) *
+        (Real.log (dftFun (fun i => NormedSpace.exp (Matrix.circulant Q) i 0) χ).re : ℂ)
+    simp_rw [hp, Complex.ofReal_re, Real.log_exp, hr]
+    exact dft_inversion Q x
 
 end FiniteFourier
