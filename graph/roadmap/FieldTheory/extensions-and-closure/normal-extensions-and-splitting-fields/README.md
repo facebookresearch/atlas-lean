@@ -3,7 +3,6 @@
 ## Splitting fields and counting embeddings
 
 - [Every polynomial over a field has a splitting field](../splitting-field-existence.md)
-- [Embeddings of a simple algebraic extension correspond to roots](embeddings-of-a-simple-algebraic-extension.md)
 - [Splitting fields are unique up to base-field isomorphism](uniqueness-of-splitting-fields.md)
 - [Extending a base-field isomorphism to splitting fields](extending-isomorphisms-to-splitting-fields.md)
 - [Counting extensions of a base isomorphism for a separable polynomial](count-for-a-separable-polynomial.md)

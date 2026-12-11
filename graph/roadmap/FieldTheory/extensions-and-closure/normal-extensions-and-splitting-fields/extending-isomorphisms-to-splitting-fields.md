@@ -12,9 +12,16 @@ Let $\sigma:F\to F'$ be an isomorphism of fields. For a nonconstant polynomial $
 
 ## Proof depends on
 
-- [Embeddings of a simple algebraic extension correspond to roots](embeddings-of-a-simple-algebraic-extension.md)
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+
+## Expansion
+
+Conrad’s proof of Theorem 3.1 (pp. 3–5) uses the correspondence between roots of a minimal polynomial and extensions of the base map to a simple algebraic extension. The local proof dependency can be linked once the companion article is present in this tree.
+
+## Related results
+
+- [Embeddings of a simple algebraic extension correspond to roots](https://github.com/facebookresearch/atlas-lean/blob/8f94662b10766b84c9a12c0654e7d66b98b6fe1e/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/embeddings-of-a-simple-algebraic-extension.md)
 
 ## Sources
 

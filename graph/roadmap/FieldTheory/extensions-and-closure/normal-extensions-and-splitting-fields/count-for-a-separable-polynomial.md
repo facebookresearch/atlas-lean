@@ -14,8 +14,15 @@ Let $f\in F[X]$ be a nonconstant separable polynomial over the field $F$, and le
 ## Proof depends on
 
 - [Extending a base-field isomorphism to splitting fields](extending-isomorphisms-to-splitting-fields.md)
-- [Embeddings of a simple algebraic extension correspond to roots](embeddings-of-a-simple-algebraic-extension.md)
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+
+## Expansion
+
+Conrad’s proof of Theorem 4.1 (p. 6) uses the bijection between embeddings of a simple algebraic extension and the distinct roots of its minimal polynomial to count the choices at each adjoining step. The local proof dependency can be linked once the companion article is present in this tree.
+
+## Related results
+
+- [Embeddings of a simple algebraic extension correspond to roots](https://github.com/facebookresearch/atlas-lean/blob/8f94662b10766b84c9a12c0654e7d66b98b6fe1e/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/embeddings-of-a-simple-algebraic-extension.md)
 
 ## Sources
 
