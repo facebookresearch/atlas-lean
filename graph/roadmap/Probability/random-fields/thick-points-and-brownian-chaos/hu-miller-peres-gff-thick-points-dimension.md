@@ -1,48 +1,36 @@
 # Hu–Miller–Peres Hausdorff dimension of thick points of the 2D GFF
 
-For the continuum zero-boundary planar Gaussian free field $h$ normalized with $\operatorname{Var}(h_\varepsilon(x)) = \log(1/\varepsilon) + O(1)$, the set of $\gamma$-thick points almost surely has Hausdorff dimension $2 - \gamma^2/2$ for every $\gamma \in [0, 2]$ and is empty for $\gamma > 2$.
+Let $D$ be a bounded simply connected planar domain with smooth boundary, and let $h$ be the [zero-boundary continuum Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md) in the normalization of the [circle-average process](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md). Use its jointly continuous version $h_r(z)$ for $0<r<\operatorname{dist}(z,\partial D)$, with variance $\log(1/r)+\log\operatorname{CR}(z;D)$, where $\operatorname{CR}(z;D)$ is the conformal radius. Write $\mathcal T_\gamma$ for the [exact-limit thick-point set](thick-points-of-planar-gff.md) in $D$, where $h_r(z)/\log(1/r)$ tends to $\gamma$, and $\mathcal T_\gamma^+$ for the set where its limsup is at least $\gamma$.
 
-Let $D \subsetneq \mathbb{C}$ be a bounded simply connected planar domain with smooth boundary, and let $h$ be the continuum zero-boundary Gaussian free field on $D$ with jointly continuous circle averages $h_\varepsilon(x)$ satisfying $\operatorname{Var}(h_\varepsilon(x)) = \log(1/\varepsilon) + \log\operatorname{CR}(x; D)$.
-
-1. **Exact Hausdorff dimension for $\gamma \in [0, 2]$:** For every $\gamma \in [0, 2]$, almost surely,
+For each fixed $\gamma\in[0,2]$, almost surely
 
 $$
-\dim_{\mathcal{H}}\!\left(\mathcal{T}_\gamma^{\mathrm{GFF}}(D)\right) = 2 - \frac{\gamma^2}{2},
+\dim_{\mathrm H}\mathcal T_\gamma=\dim_{\mathrm H}\mathcal T_\gamma^+=2-\frac{\gamma^2}{2}.
 $$
 
-and the same Hausdorff dimension $2 - \gamma^2/2$ holds for the $\limsup$-thick point set $\{x \in D : \limsup_{\varepsilon \downarrow 0} h_\varepsilon(x)/\log(1/\varepsilon) \ge \gamma\}$.
-
-2. **Maximal thickness threshold $\gamma_c = 2$:** Almost surely,
+Almost surely $\mathcal T_2$ is nonempty, $\mathcal T_\gamma^+$ is empty for every $\gamma>2$, and
 
 $$
-\sup_{x \in D} \limsup_{\varepsilon \downarrow 0} \frac{h_\varepsilon(x)}{\log(1/\varepsilon)} = 2,
+\sup_{z\in D}\limsup_{r\downarrow0}\frac{h_r(z)}{\log(1/r)}=2.
 $$
-
-and for every $\gamma > 2$, the set $\{x \in D : \limsup_{\varepsilon \downarrow 0} h_\varepsilon(x)/\log(1/\varepsilon) \ge \gamma\}$ is almost surely empty. In the Hu–Miller–Peres parameterization $a = \gamma^2 / 2 \in [0, 2]$ (for $F = (2\pi)^{-1/2} h$ with growth $\sqrt{a/\pi}\log(1/r)$), this states $\dim_{\mathcal{H}}(T(a; D)) = 2 - a$ a.s. for $0 \le a \le 2$ and $T(a; D) = \emptyset$ a.s. for $a > 2$.
-
-## Expansion
-
-Break this thick-point Hausdorff dimension theorem into intermediate results:
-
-1. **Joint modulus of continuity of circle averages:** Quantify the uniform Hölder continuity of $(x, \varepsilon) \mapsto h_\varepsilon(x)$ on compact subsets of $D \times (0, \infty)$ to pass from a discrete grid of centers and dyadic radii to all $x \in D$ and continuous $\varepsilon \downarrow 0$.
-2. **Upper bound via Gaussian tail and covering:** Use $\mathbb{P}(h_\varepsilon(x) \ge \gamma\log(1/\varepsilon)) \le C \varepsilon^{\gamma^2/2}$ on an $\varepsilon$-net of $O(\varepsilon^{-2})$ balls together with Borel–Cantelli to prove $\dim_{\mathcal{H}}(\mathcal{T}_\gamma^{+}(D)) \le 2 - \gamma^2/2$ and emptiness for $\gamma > 2$.
-3. **Barrier-constrained multiscale second-moment method (lower bound):** Restrict to perfectly thick points whose radial Brownian motion $t \mapsto h_{e^{-t}}(x)$ remains below a linear barrier $\gamma t + M$ while ending near $\gamma t$; bound pairwise correlations at the branching scale $|x - y|$ using independence of circle-average increments on disjoint annuli.
-4. **Frostman energy integral and exact-limit upgrade:** Apply Frostman's lemma to the resulting barrier-weighted measures to obtain $\dim_{\mathcal{H}}(\mathcal{T}_\gamma^{\mathrm{GFF}}(D)) \ge 2 - \gamma^2/2$.
 
 ## Depends on
 
-- [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
+- [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
 - [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
-- [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
+- [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
+- [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md): $\dim_{\mathrm H}$ is the Hausdorff dimension, the infimum of nonnegative exponents at which the Hausdorff measure is zero.
 
 ## Proof depends on
 
-- [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
-- [Domain Markov property of the continuum GFF](../gaussian-free-field/continuum-gff-domain-markov-property.md)
-- [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
-- [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
+- [Upper bound for the limsup thick-point set of the planar GFF](gff-limsup-thick-points-upper-bound.md)
+- [Hausdorff measure lower bounds for exact GFF thick points](gff-exact-thick-points-measure-lower-bound.md)
+
+## Remarks
+
+In the normalization of Hu, Miller and Peres, $F=(2\pi)^{-1/2}h$ and $a=\gamma^2/2$. Their circle-average set $T^C(a;D)$ uses the slope $\sqrt{a/\pi}$ and has dimension $2-a$ for $0\le a\le2$. Their disk-average set $T(a;D)$ is a separate regularization, with the same dimension and supercritical emptiness conclusions in Theorem 1.1. See [the Hausdorff measure lower bounds](gff-exact-thick-points-measure-lower-bound.md) for the critical counting-measure statement. The dimension assertion here is for fixed $\gamma$; it does not assert a single event on which the dimension equality holds for all real $\gamma$.
 
 ## Sources
 
-- X. Hu, J. Miller, and Y. Peres, *Thick points of the Gaussian free field*, Ann. Probab. 38 (2010), 896–926, [Project Euclid](https://doi.org/10.1214/09-AOP498), Theorem 1.1.
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge Univ. Press (2025), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 3.
+- X. Hu, J. Miller and Y. Peres, [*Thick points of the Gaussian free field*](https://doi.org/10.1214/09-AOP498), *Ann. Probab.* 38 (2010), 896–926, read in [arXiv:0902.3842v2](https://arxiv.org/pdf/0902.3842v2): §1, Theorem 1.1, p. 2 (disk averages), Theorem 1.2 and the paragraph following it, p. 3 (circle averages, critical nonemptiness and the limsup variant); §2, pp. 8–9 (normalization); §3, Lemmas 3.1 and 3.4, pp. 12–13 and 16–17 (upper and lower bounds, including the maximum threshold).
+- N. Berestycki and E. Powell, [*Gaussian Free Field and Liouville Quantum Gravity*](https://doi.org/10.1017/9781009405492), Cambridge University Press, read in [arXiv:2404.16642v2](https://arxiv.org/pdf/2404.16642v2): §1.13, Definition 1.60 and Theorem 1.61, p. 51, in the variance-$\log(1/r)+O(1)$ normalization.
