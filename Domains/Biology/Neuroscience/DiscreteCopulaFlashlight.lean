@@ -214,8 +214,8 @@ theorem sklar_converse [Finite ι] (C : CopulaLaw ι) (m : ι → Measure ℝ)
   apply measureReal_congr
   filter_upwards [avoid_faces C (fun _ => 0), avoid_faces C (fun _ => 1)] with z h₀ h₁
   apply forall_congr' fun i => ?_
-  have hI : (z i : ℝ) ∈ Ioo (0 : ℝ) 1 :=
-    ⟨unitInterval.pos_iff_ne_zero.2 (h₀ i), lt_of_le_of_ne unitInterval.le_one' (h₁ i)⟩
+  have htop : z i < (1 : I) := lt_of_le_of_ne unitInterval.le_one' (h₁ i)
+  have hI : (z i : ℝ) ∈ Ioo (0 : ℝ) 1 := ⟨unitInterval.pos_iff_ne_zero.2 (h₀ i), htop⟩
   change ProbabilityTheory.cdfQuantile (m i) (z i) ≤ x i ↔
     (z i : ℝ) ≤ ((C.law.map Q).map (fun z => z i)).real (Iic (x i))
   rw [ProbabilityTheory.cdfQuantile_le_iff _ hI, hmap, ProbabilityTheory.cdf_eq_real]
