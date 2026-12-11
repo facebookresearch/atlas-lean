@@ -19,7 +19,7 @@ The displacement tends to zero. Changing the phase alone does not change the env
 
 ## Proof depends on
 
-- [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the cosine difference formula combines the two coefficients, with $A=C\cos\gamma$ and $B=C\sin\gamma$ when $C>0$. For $C=0$ the displacement is zero and no choice of phase is needed.
+- [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): for $C>0$ choose $(\cos\gamma,\sin\gamma)=(A/C,B/C)$. The cosine difference identity gives the phase form, and the cosine coordinate of a rotated unit vector has absolute value at most one. If $C=0$ the displacement is identically zero.
 - [Decaying exponential tends to zero](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): the upper bound tends to zero because $p>0$.
 
 ## Sources
