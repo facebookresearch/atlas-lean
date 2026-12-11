@@ -40,4 +40,4 @@ The [unordered one-dimensional log-gas](../../beta-ensembles-and-coulomb-gases/g
 
 ## Sources
 
-- P. Bourgade, P. Lopatto, and O. Zeitouni, *Optimal rigidity and maximum of the characteristic polynomial of Wigner matrices*, Geom. Funct. Anal. 35 (2025), 161–253, [DOI](https://doi.org/10.1007/s00039-025-00701-5), (1.9)–(1.11), assumptions (A1)–(A4), and Theorem 1.9, pp. 166–167; §§3.1–3.3, pp. 176–183; Theorem B.1, p. 235.
+- P. Bourgade, P. Lopatto, and O. Zeitouni, *Optimal rigidity and maximum of the characteristic polynomial of Wigner matrices*, Geom. Funct. Anal. 35 (2025), 161–253, [DOI](https://doi.org/10.1007/s00039-025-00701-5), (1.9)–(1.11), assumptions (A1)–(A4), and Theorem 1.9, pp. 166–167; Theorem 2.4, p. 176; §§3.1–3.3, pp. 177–183; Theorem B.1, p. 235.
