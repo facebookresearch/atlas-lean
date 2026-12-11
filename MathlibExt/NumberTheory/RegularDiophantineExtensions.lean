@@ -53,9 +53,10 @@ private lemma regular_poly (a b c r s t X : ℤ) (hr : r ^ 2 = a * b + 1)
         4 * ((a * b + 1) * (a * c + 1) * (b * c + 1)) := by ring
     _ = _ := by rw [← hr,← hs,← ht]; ring
 
-/-- **The upper regular extension of a Diophantine triple.** Let $0<a<b<c$ with positive
-integer square roots $r,s,t$ of $ab+1,ac+1,bc+1$. Then $d=a+b+c+2abc+2rst$ exceeds $c$,
-and the three new products plus one are the squares of $at+rs$, $bs+rt$ and $cr+st$.
+/-- **The upper regular extension of a Diophantine triple.** Let $a,b,c$ be integers with
+$0<a<b<c$, and let $r,s,t$ be nonnegative integers with $r^2=ab+1$, $s^2=ac+1$ and
+$t^2=bc+1$. Put $d=a+b+c+2abc+2rst$. Then $c<d$, $ad+1=(at+rs)^2$, $bd+1=(bs+rt)^2$ and
+$cd+1=(cr+st)^2$.
 
 Source: M. Cipu, A. Dujella and Y. Fujita, [*Extensions of a Diophantine triple by adjoining
 smaller elements*](https://web.math.pmf.unizg.hr/~duje/pdf/CDF_MJM.pdf), §1, pp. 1–2,
@@ -72,8 +73,9 @@ public theorem diophantine_triple_upper_extension {a b c r s t : ℕ} (ha : 0 < 
   dsimp only at H
   exact_mod_cast H
 
-/-- **Every positive Diophantine triple extends.** For $0<a<b<c$ with $ab+1,ac+1,bc+1$
-squares, some integer $d>c$ makes all of $ad+1,bd+1,cd+1$ squares.
+/-- **Every positive Diophantine triple extends.** Let $a,b,c$ be integers with $0<a<b<c$ such
+that $ab+1$, $ac+1$ and $bc+1$ are squares of integers. Then there is an integer $d>c$ such
+that $ad+1$, $bd+1$ and $cd+1$ are squares of integers.
 
 Source: A. Dujella, [*Diophantine m-tuples and elliptic curves*](https://web.math.pmf.unizg.hr/~duje/pdf/congo2024.pdf),
 printed slide 9, Arkin–Hoggatt–Straus extension. -/
@@ -110,15 +112,16 @@ private lemma no_self_square {x : ℤ} (hx : 0 < x) (z : ℤ) : x*x+1 ≠ z^2 :=
   · have ht : x+1 ≤ |z| := by omega
     nlinarith [mul_self_le_mul_self (by omega : 0 ≤ x+1) ht]
 
-/-- **Descent by the lower regular root.** Let $0<a<b<c$ be integers with positive roots
-$r,s,t$ of $ab+1,ac+1,bc+1$. Then $e=a+b+c+2abc-2rst$ satisfies $0\le e<c$ and
-$ae+1,be+1,ce+1$ are squares. One has $c\ge a+b+2r$, with equality exactly when $e=0$;
-otherwise $e$ is positive and distinct from $a,b,c$.
+/-- **Descent by the lower regular root.** Let $a,b,c$ be integers with $0<a<b<c$, and let
+$r,s,t$ be positive integers with $r^2=ab+1$, $s^2=ac+1$ and $t^2=bc+1$. Put
+$e=a+b+c+2abc-2rst$. Then $0\le e<c$, $e\ne a$, $e\ne b$, $ae+1=(at-rs)^2$,
+$be+1=(bs-rt)^2$ and $ce+1=(cr-st)^2$. Moreover $c\ge a+b+2r$, with equality exactly when
+$e=0$.
 
 Source: M. Cipu, A. Dujella and Y. Fujita, [*Extensions of a Diophantine triple by adjoining
 smaller elements*](https://web.math.pmf.unizg.hr/~duje/pdf/CDF_MJM.pdf), §1, p. 2,
-paragraph describing the other root of (1.1). The inequality $c\ge a+b+2r$ and the distinctness
-of $e$ from $a,b,c$ are derived here. -/
+paragraph describing the other root of (1.1). The inequality $c\ge a+b+2r$, the relations
+$e\ne a$ and $e\ne b$, and the displayed square witnesses are derived here. -/
 public theorem diophantine_lower_regular_descent {a b c r s t : ℤ} (ha : 0 < a) (hab : a < b)
     (hbc : b < c) (hr₀ : 0 < r) (hs₀ : 0 < s) (ht₀ : 0 < t) (hr : r ^ 2 = a * b + 1)
     (hs : s ^ 2 = a * c + 1)
