@@ -17,10 +17,12 @@ $$
 - [Ollivier–Ricci coarse curvature of a Markov kernel](ollivier-ricci-coarse-curvature.md)
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Granularity of a Markov kernel](ollivier-markov-kernel-granularity.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Iterating the Laplace bound under positive curvature](ollivier-iterated-laplace-bound.md)
+- [Markov's inequality](../../../../stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 - [Lipschitz contraction and invariant measure under positive curvature](ollivier-ricci-spectral-gap-and-uniqueness.md)
 - [Kantorovich–Rubinstein formula](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/kantorovich-rubinstein-formula/wasserstein-one-eq-i-sup-lipschitz.md)
 

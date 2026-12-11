@@ -28,6 +28,7 @@ $$
 ## Proof depends on
 
 - [Finite-step Laplace estimate for empirical-mean concentration](joulin-ollivier-finite-step-laplace-bound.md)
+- [Markov's inequality](../../../../stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 - [Markov property of the canonical Markov chain measure](../../../construction-of-markov-chains/markov-chain-measure-cond-distrib.md)
 - [Lipschitz contraction and invariant measure under positive curvature](ollivier-ricci-spectral-gap-and-uniqueness.md)
 - [Kantorovich–Rubinstein formula](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/kantorovich-rubinstein-formula/wasserstein-one-eq-i-sup-lipschitz.md)
