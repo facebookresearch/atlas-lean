@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Probability.Distributions.GaussianTransitionBridge
+public import MathlibExt.Probability.Distributions.GaussianMeanError
+import CSLibExt.MachineLearning.Bayesian.NormalNormal
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import MathlibExt.Probability.Distributions.GaussianCdf
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -22,8 +24,8 @@ normalized transitions are probability densities.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open MeasureTheory ProbabilityTheory Cslib.MachineLearning.Bayesian Filter
+open scoped NNReal Topology
 
 namespace StepSelection
 
@@ -56,6 +58,11 @@ noncomputable def successive (p : ℝ → ℝ → ℝ) : ℕ → ℝ → ℝ →
   | 0 => p
   | k + 1 => fun y x => ∫ z, p z x * successive p k y z
 
+private theorem integral_transition {u v : ℝ≥0} (hu : u ≠ 0) (hv : v ≠ 0) (x y : ℝ) :
+    ∫ z, gaussianPDFReal z v x * gaussianPDFReal y u z = gaussianPDFReal y (u + v) x := by
+  simp_rw [mul_comm (gaussianPDFReal _ v x), gaussianPDFReal_mul_gaussianPDFReal y hu hv]
+  rw [integral_const_mul, integral_gaussianPDFReal_eq_one _ (normalPostVar_ne_zero hu hv), mul_one]
+
 private theorem pow_step {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
     (hw : ∀ᵐ z : ℝ, w z ≠ 0) {c : ℝ} (hc : c ≠ 0)
     (he : ∀ y, normalizer w v y = c * w y) (k : ℕ) (y x : ℝ) :
@@ -78,7 +85,7 @@ private theorem pow_step {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
         by_cases hy : w y = 0
         · simp [hy]
         · field_simp [hz, hy, hc]
-      _ = _ := by rw [integral_mul_const, integral_gaussianPDFReal_transition hkv hv, hvar]; ring
+      _ = _ := by rw [integral_mul_const, integral_transition hkv hv, hvar]; ring
 
 private theorem affine_normalizer (a b : ℝ) (v : ℝ≥0) (y : ℝ) :
     normalizer (fun x => a * x + b) v y = a * y + b := by
@@ -210,7 +217,10 @@ private theorem density_ratio {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) (y 
     calc
       _ = (gaussianPDFReal z v x * gaussianPDFReal y v z) *
           (w x / normalizer w v y) * (w z / normalizer w v z) := by ring
-      _ = _ := by rw [gaussianPDFReal_bridge_product hv hv]; dsimp [K]; ring
+      _ = _ := by
+        rw [mul_comm (gaussianPDFReal z v x), gaussianPDFReal_mul_gaussianPDFReal y hv hv]
+        simp only [K, normalPostMean, normalPostVar, add_comm (v * y : ℝ) (v * x)]
+        ring
   simp_rw [heq]
   rw [integral_const_mul]
   change (K * w x / normalizer w v y * _) / (K * w x / normalizer w (v + v) y) = _
@@ -289,7 +299,9 @@ on the whole real line; `|w''| ≤ M` everywhere and `w ≥ L` everywhere for a 
 For fixed `ω > 0` set `σ = √(ωτ)`. For all sufficiently small positive sampling intervals `τ`,
 the ratio of the two-step density to one step at scale `√2 σ` differs from one by at most `Cτ`.
 Both `C > 0` and the cutoff are independent of the start and endpoint. No upper bound on `w`
-and no continuity of its second derivative are needed.
+and no continuity of its second derivative are needed. This lower-bound-only, small-`τ`
+formulation is derived here. Appendix B uses two-sided bounds `0 < L ≤ w ≤ U` for its
+all-positive-`τ` estimate.
 
 Hypotheses:
 - The function `w : ℝ → ℝ` is differentiable everywhere.
@@ -438,13 +450,14 @@ private theorem bridge_positive_mass :
 agree with one step at standard deviation `√2`. At the positive start and endpoint `1/16`,
 the two-step density is strictly smaller. Extending the weight by zero on the nonpositive
 half-line implements both the restricted normalizer and the restricted intermediate integral.
-This refutes the specified rescaling, not every possible reparameterization.
+This explicit witness refutes the specified rescaling. The rounded comparison at `y=1/2, x=1`
+is a separate numerical illustration; it is not the witness in this theorem.
 
 Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14) for the model and
 Appendix A, equations (24)–(28) for the full-line calculation. This half-line counterexample
 is derived here, not asserted by that calculation.
 https://doi.org/10.1007/s00285-016-1005-5. -/
-theorem positive_half_line_not_closed :
+theorem positive_half_line_witness :
     successive (step (fun z : ℝ => max z 0) 1) 1 (1/16) (1/16) <
       step (fun z : ℝ => max z 0) 2 (1/16) (1/16) := by
   let y : ℝ := 1/16
@@ -483,5 +496,170 @@ theorem positive_half_line_not_closed :
   refine lt_of_le_of_lt (mul_le_mul hQ (hI.trans bridge_positive_mass)
     (integral_nonneg fun _ => hr) (by norm_num)) ?_
   norm_num
+
+private noncomputable def retention (z : ℝ) := positivePart z / normalizer positivePart 1 z
+
+private noncomputable def bridgeMean (m : ℝ) := ∫ z, retention z ∂gaussianReal m (1/2)
+
+private theorem retention_mem (z : ℝ) : 0 ≤ retention z ∧ retention z ≤ 1 := by
+  have h := positivePart_le_mean z 1
+  have h₀ : 0 ≤ positivePart z := le_max_right ..
+  exact ⟨div_nonneg h₀ (h₀.trans h), div_le_one_of_le₀ h (h₀.trans h)⟩
+
+private theorem retention_atTop : Tendsto retention atTop (𝓝 1) := by
+  let C := normalizer positivePart 1 0
+  have hi : Integrable (fun z : ℝ => z) (gaussianReal 0 1) :=
+    (memLp_id_gaussianReal 1).integrable (by norm_num)
+  have hc : 0 ≤ C := integral_nonneg fun z => le_max_right z 0
+  have hupper (y : ℝ) (hy : 0 < y) : normalizer positivePart 1 y ≤ y + C := by
+    rw [positivePart_normalizer_shift]
+    have h : (∫ z, positivePart (z + y) ∂gaussianReal 0 1) ≤
+        ∫ z, y + positivePart z ∂gaussianReal 0 1 := by
+      apply integral_mono ((hi.add (integrable_const y)).pos_part)
+        ((integrable_const y).add hi.pos_part)
+      intro z
+      apply max_le
+      · linarith [le_max_left z 0]
+      · linarith [le_max_right z 0]
+    simpa [positivePart, C, normalizer, integral_add (integrable_const y) hi.pos_part] using h
+  have hlim : Tendsto (fun y : ℝ => 1 - C / y) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_id.const_div_atTop C)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds ?_
+    (.of_forall fun z => (retention_mem z).2)
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
+  have hz := positivePart_le_mean y 1
+  have hw : positivePart y = y := max_eq_left hy.le
+  rw [hw] at hz
+  have hd := hy.trans_le hz
+  have hh : (normalizer positivePart 1 y - y) / normalizer positivePart 1 y ≤ C / y :=
+    div_le_div₀ hc (by linarith [hupper y hy]) hy hz
+  rw [sub_div, div_self hd.ne'] at hh
+  change 1 - C / y ≤ positivePart y / normalizer positivePart 1 y
+  rw [hw]
+  linarith
+
+private theorem bridgeMean_atTop : Tendsto bridgeMean atTop (𝓝 1) := by
+  have hm : Measurable retention :=
+    (measurable_id.max measurable_const).div (measurable_normalizer
+      (w := positivePart) (measurable_id.max measurable_const) one_ne_zero)
+  have hshift (m : ℝ) : bridgeMean m = ∫ z, retention (z + m) ∂gaussianReal 0 (1/2) := by
+    have h : gaussianReal m (1/2) = (gaussianReal 0 (1/2)).map (· + m) := by
+      rw [gaussianReal_map_add_const, zero_add]
+    rw [bridgeMean, h]
+    exact integral_map (φ := fun z : ℝ => z + m) (by fun_prop) hm.aestronglyMeasurable
+  simp_rw [show bridgeMean = _ from funext hshift]
+  have h := tendsto_integral_filter_of_dominated_convergence
+    (μ := gaussianReal 0 (1/2)) (l := (atTop : Filter ℝ))
+    (F := fun m z => retention (z + m)) (f := fun _ => (1 : ℝ)) (fun _ => (1 : ℝ))
+    (.of_forall fun m => (hm.comp (measurable_id.add_const m)).aestronglyMeasurable)
+    (.of_forall fun m => .of_forall fun z => by
+      simpa only [Real.norm_eq_abs, abs_of_nonneg (retention_mem _).1] using (retention_mem (z+m)).2)
+    (integrable_const _) (.of_forall fun z => retention_atTop.comp
+      (tendsto_atTop_add_const_left _ z tendsto_id))
+  simpa using h
+
+private theorem bridgeMean_small : bridgeMean (1/16) ≤ 5/8 := by
+  refine le_trans ?_ bridge_positive_mass
+  rw [← integral_indicator_one (μ := gaussianReal (1/16) (1/2)) measurableSet_Ioi]
+  apply integral_mono_of_nonneg (.of_forall fun z => (retention_mem z).1)
+    ((integrable_const (1 : ℝ)).indicator measurableSet_Ioi)
+  apply Filter.Eventually.of_forall
+  intro z
+  by_cases hz : z ∈ Set.Ioi (0 : ℝ)
+  · rw [Set.indicator_of_mem hz, Pi.one_apply]; exact (retention_mem _).2
+  · rw [Set.indicator_of_notMem hz]
+    simp [retention, positivePart, max_eq_right (le_of_not_gt hz)]
+
+private theorem half_two {y x : ℝ} (hy : 0 < y) (hx : 0 < x) :
+    successive (step positivePart 1) 1 y x =
+      gaussianPDFReal y 2 x * (x / normalizer positivePart 1 y) * bridgeMean ((x+y)/2) := by
+  have hz v := hy.trans_le ((le_max_left y 0).trans (positivePart_le_mean y v))
+  have hw : positivePart x = x := max_eq_left hx.le
+  have h := density_ratio (w := positivePart) (v := 1) one_ne_zero y x (hw ▸ hx.ne')
+    (hz 1).ne' (hz _).ne'
+  norm_num only [one_add_one_eq_two, NNReal.coe_one, one_mul] at h
+  change _ / step positivePart 2 y x = _ * bridgeMean ((x + y) / 2) at h
+  have hp : 0 < step positivePart 2 y x := div_pos
+    (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) (hw ▸ hx)) (hz 2)
+  rw [div_eq_iff hp.ne', step, hw] at h
+  rw [h]
+  field_simp [(hz 1).ne', (hz 2).ne']
+
+private theorem pdf_diag (v : ℝ≥0) (s : ℝ) : gaussianPDFReal s v s = gaussianPDFReal 0 v 0 := by
+  simp [gaussianPDFReal]
+
+private theorem pdf_right (v : ℝ≥0) (s d : ℝ) :
+    gaussianPDFReal s v (s+d) = gaussianPDFReal 0 v d := by simp [gaussianPDFReal]
+
+private theorem pdf_left (v : ℝ≥0) (s d : ℝ) :
+    gaussianPDFReal (s+d) v s = gaussianPDFReal 0 v d := by simp [gaussianPDFReal]
+
+-- A one-step Gaussian with any endpoint weight has a cross-product ratio depending only on
+-- the separation of the two sites. Keeping the constants multiplied through avoids requiring
+-- that the proposed weights or their normalizers be nonzero.
+private theorem stationary_square (v : ℝ≥0) (w : ℝ → ℝ) (s d : ℝ) :
+    gaussianPDFReal 0 v d ^ 2 * (step w v s s * step w v (s+d) (s+d)) =
+      gaussianPDFReal 0 v 0 ^ 2 * (step w v s (s+d) * step w v (s+d) s) := by
+  simp only [step, pdf_diag, pdf_right, pdf_left]
+  ring
+
+private theorem bridge_square {v : ℝ≥0} {w : ℝ → ℝ}
+    (h : ∀ y > 0, ∀ x > 0, successive (step positivePart 1) 1 y x = step w v y x)
+    {s d : ℝ} (hs : 0 < s) (hd : 0 < d) :
+    (gaussianPDFReal 0 v d ^ 2 * gaussianPDFReal 0 2 0 ^ 2) * (bridgeMean s * bridgeMean (s+d)) =
+      (gaussianPDFReal 0 v 0 ^ 2 * gaussianPDFReal 0 2 d ^ 2) * (bridgeMean (s+d/2)) ^ 2 := by
+  have ht := add_pos hs hd
+  have z₁ := hs.trans_le ((le_max_left s 0).trans (positivePart_le_mean s 1))
+  have z₂ := ht.trans_le ((le_max_left (s+d) 0).trans (positivePart_le_mean (s+d) 1))
+  have e := stationary_square v w s d
+  rw [← h s hs s hs, ← h (s+d) ht (s+d) ht, ← h s hs (s+d) ht, ← h (s+d) ht s hs,
+    half_two hs hs, half_two ht ht, half_two hs ht, half_two ht hs,
+    pdf_diag, pdf_diag, pdf_right, pdf_left] at e
+  rw [show (s+s)/2 = s by ring, show ((s+d)+(s+d))/2 = s+d by ring,
+    show ((s+d)+s)/2 = s+d/2 by ring, show (s+(s+d))/2 = s+d/2 by ring] at e
+  apply mul_right_cancel₀ (mul_ne_zero (div_ne_zero hs.ne' z₁.ne') (div_ne_zero ht.ne' z₂.ne'))
+  linear_combination e
+
+/-- The unit-variance, linearly weighted transition on the positive half-line has no one-step
+Gaussian representation after two steps: no positive replacement variance and no fixed
+endpoint weight can agree at all positive starts and endpoints. In particular allowing an
+arbitrary new affine slope and intercept cannot produce a parameter map of degree two.
+The original weight is `x` on the positive half-line and zero outside. A proposed half-line
+weight is likewise represented by its zero extension; even unrestricted alternatives `w`
+are ruled out. The argument uses the one-step four-density identity, not rounded samples.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, Definition 1 and equation (14)
+for the family. Nonrepresentability for arbitrary replacement parameters is derived here.
+https://doi.org/10.1007/s00285-016-1005-5. -/
+theorem positive_half_line_not_closed :
+    ¬ ∃ (v : ℝ≥0) (w : ℝ → ℝ), v ≠ 0 ∧ ∀ y > 0, ∀ x > 0,
+      successive (step (fun z : ℝ => max z 0) 1) 1 y x = step w v y x := by
+  rintro ⟨v, w, hv, h⟩
+  have hm (s d : ℝ) (hs : 0 < s) (hd : 0 < d) :
+      bridgeMean s * bridgeMean (s+d) = bridgeMean (s+d/2) ^ 2 := by
+    let A := gaussianPDFReal 0 v d ^ 2 * gaussianPDFReal 0 2 0 ^ 2
+    let B := gaussianPDFReal 0 v 0 ^ 2 * gaussianPDFReal 0 2 d ^ 2
+    have ha : 0 < A := mul_pos (sq_pos_of_pos (gaussianPDFReal_pos _ _ _ hv))
+      (sq_pos_of_pos (gaussianPDFReal_pos _ _ _ (by norm_num)))
+    have hf (b : ℝ) : Tendsto (fun t : ℝ => bridgeMean (t+b)) atTop (𝓝 1) :=
+      bridgeMean_atTop.comp (tendsto_atTop_add_const_right _ b tendsto_id)
+    have h₁ := (tendsto_const_nhds (x := A)).mul (bridgeMean_atTop.mul (hf d))
+    have h₂ := (tendsto_const_nhds (x := B)).mul ((hf (d/2)).pow 2)
+    have he : A = B := by
+      have e := tendsto_nhds_unique_of_eventuallyEq h₁ h₂
+        ((eventually_gt_atTop (0 : ℝ)).mono fun t ht => bridge_square h ht hd)
+      simpa only [one_mul, mul_one, one_pow] using e
+    have eqn := bridge_square h hs hd
+    change A * _ = B * _ at eqn
+    rw [← he] at eqn
+    exact mul_left_cancel₀ ha.ne' eqn
+  let s : ℝ := 1/16
+  have ht := bridgeMean_atTop.comp (tendsto_atTop_add_const_left _ s tendsto_id)
+  have hh := bridgeMean_atTop.comp (tendsto_atTop_add_const_left _ s
+    (tendsto_id.atTop_div_const (by norm_num : (0 : ℝ) < 2)))
+  have he := tendsto_nhds_unique_of_eventuallyEq ((tendsto_const_nhds (x := bridgeMean s)).mul ht)
+    (hh.pow 2) ((eventually_gt_atTop (0 : ℝ)).mono fun d hd => hm s d (by norm_num [s]) hd)
+  have hone : bridgeMean (1/16) = 1 := by simpa [s] using he
+  linarith [bridgeMean_small]
 
 end StepSelection

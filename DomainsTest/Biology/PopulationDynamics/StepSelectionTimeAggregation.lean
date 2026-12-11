@@ -13,6 +13,13 @@ import Domains.Biology.PopulationDynamics.StepSelectionTimeAggregation
 
 open StepSelection ProbabilityTheory
 
+-- Even an affine replacement with a freely chosen intercept and variance cannot close the family.
+example (v : NNReal) (hv : v ≠ 0) (a b : ℝ) :
+    ¬ ∀ y > 0, ∀ x > 0, successive (step (fun z : ℝ => max z 0) 1) 1 y x =
+      step (fun z => if 0 < z then a * z + b else 0) v y x := by
+  intro h
+  exact positive_half_line_not_closed ⟨v, _, hv, h⟩
+
 -- Opposite sides of the affine zero: this is a signed density.
 example : step (fun x => x) 1 1 (-1) < 0 := by
   simp [step, normalizer, integral_id_gaussianReal, gaussianPDFReal_pos 1 1 (-1) one_ne_zero]
