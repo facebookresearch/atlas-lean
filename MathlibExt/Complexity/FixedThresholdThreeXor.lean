@@ -25,7 +25,9 @@ private abbrev Eqn (V : Type*) := (Fin 3 ↪ V) × Bool
 specified by an embedding and compare the sum of their bits modulo two to the prescribed bit.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.3, Theorem 7.34, p. 189. -/
+May 2021 edition, §7.3, Definition 7.24, p. 185, describes constraint scopes with distinct
+variables; Example 7.32, p. 188, treats three-variable parity equations. The embedding-based
+evaluator is defined here. -/
 def threeXorHolds {V : Type*} (v : V → Bool) (e : (Fin 3 ↪ V) × Bool) :=
   decide (xor (xor (v (e.1 0)) (v (e.1 1))) (v (e.1 2)) = e.2)
 private def liftEq {V : Type*} (e : Eqn V) : Eqn (V ⊕ Fin 3) :=
@@ -48,9 +50,9 @@ when some original assignment satisfies at least $k$ equations. Constraints are 
 multiplicity, and a fraction threshold is compared by cross multiplication.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.3, Theorem 7.34, p. 189.
-This proves the finite reduction for Max-E3-Lin, not the starting NP-hardness assertion
-or a runtime theorem for a particular encoding. -/
+May 2021 edition, Theorem 7.34, p. 189, states hardness of the fixed-threshold Max-E3-Lin
+approximation problem. The rational parametrization and explicit finite padding equivalence
+and counts are proved here; no hardness or encoding runtime theorem is claimed. -/
 theorem fixed_threshold_three_xor {V : Type*} (l : List ((Fin 3 ↪ V) × Bool))
     (k s t : ℕ) (hk : k ≤ l.length) (hs : 0 < s) (ht : 0 < t) :
     ∃ out : List ((Fin 3 ↪ (V ⊕ Fin 3)) × Bool),
