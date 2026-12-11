@@ -23,8 +23,6 @@ Let $E_k = k^2\pi^2\hbar^2/(2mL^2)$ be the [particle-in-a-box energy levels](box
 2. $0 < E^{(N)}_k < E_k$;
 3. $1 - E^{(N)}_k/E_k \le \dfrac{(k\pi)^2}{12(N+1)^2}$, so for each fixed $k$, $E^{(N)}_k \to E_k$ as $N \to \infty$.
 
-Part 1 is the specialization of the [Hückel path eigenvectors](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-path-eigenvector.md) and of the [distinctness of the Hückel path eigenvalues](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-path-eigenvalues-distinct.md) to $n = N$, $\alpha = \hbar^2/(mh^2)$ and $\beta = -\hbar^2/(2mh^2)\ne0$, since then $H_N$ is the Hückel matrix of the path and $\alpha+2\beta\cos(k\pi/(N+1)) = E^{(N)}_k$. The grid eigenvectors are the exact eigenfunctions $\sin(k\pi x/L)$ sampled at the grid points. Accuracy degrades with $k$: for the top level, $E^{(N)}_N/E_N \to 4/\pi^2$ as $N \to \infty$.
-
 ## Expansion
 
 The identity $\sin((j - 1)\alpha) + \sin((j + 1)\alpha) = 2\cos\alpha\,\sin(j\alpha)$ with $\alpha = k\pi/(N+1)$ gives the eigen-equation, with $2 - 2\cos\alpha = 4\sin^2(\alpha/2)$; the boundary values vanish since $\sin 0 = \sin(k\pi) = 0$. The values $\sin^2(\alpha/2)$ are strictly increasing in $k \in \{1, \dots, N\}$, so the $N$ eigenvalues are distinct and exhaust the spectrum of the $N \times N$ symmetric matrix. With $x = k\pi/(2(N+1)) \in (0, \pi/2)$, $E^{(N)}_k/E_k = (\sin x/x)^2$; $\sin x < x$ gives part 2, and $\sin x \ge x - x^3/6$ gives $(\sin x/x)^2 \ge 1 - x^2/3$, which is part 3.
