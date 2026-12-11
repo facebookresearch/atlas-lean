@@ -20,6 +20,8 @@ A good expansion adds the local Schwarz reflection principle in Sheffield's proo
 - [Sheffield's coupling of reverse $\mathrm{SLE}_\kappa$ with the free-boundary GFF](reverse-sle-free-boundary-gff-coupling.md)
 - [Liouville quantum gravity boundary length measure](../lqg-boundary-length-measure.md)
 - [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 

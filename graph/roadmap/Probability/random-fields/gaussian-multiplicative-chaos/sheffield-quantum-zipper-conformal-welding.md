@@ -1,6 +1,6 @@
 # Conformal welding and cutting of quantum wedges
 
-Conformally welding two independent $\gamma$-LQG quantum wedges of weights $W_1, W_2 > 0$ according to their $\gamma$-LQG boundary length measures yields a single quantum wedge of weight $W_1 + W_2$ decorated by an independent chordal $\mathrm{SLE}_{\gamma^2}(W_1 - 2; W_2 - 2)$ interface (plain $\mathrm{SLE}_{\gamma^2}$ when $W_1 = W_2 = 2$), and cutting such a wedge along such an independent interface recovers the two independent wedges.
+Welding two independent $\gamma$-LQG quantum wedges of weights $W_1,W_2>0$ by matching boundary lengths gives a quantum wedge of weight $W=W_1+W_2$. For $W\ge\gamma^2/2$, its interface in the half-plane chart is an independent chordal $\mathrm{SLE}_{\gamma^2}(W_1-2;W_2-2)$, which is ordinary chordal $\mathrm{SLE}_{\gamma^2}$ when $W_1=W_2=2$. For $W<\gamma^2/2$, the interface is a concatenation of independent processes of that law, one from the opening to the closing mark in each bead. Cutting along the corresponding interface gives the two independent wedges.
 
 Fix $\gamma \in (0, 2)$ and set $\kappa := \gamma^2 \in (0, 4)$. Use the conventions of Duplantier, Miller and Sheffield for quantum wedges and weights. For $W\ne\gamma^2/2$ the models are those of [Quantum surfaces, $\alpha$-quantum cones, and $\alpha$-quantum wedges](quantum-wedge-and-quantum-cone.md). A wedge of weight $W\ge\gamma^2/2$ is thick, with a single half-plane chart; for $0<W<\gamma^2/2$ it is thin, an ordered chain of beads. At the critical weight $W=\gamma^2/2$ (where $\alpha=Q=2/\gamma+\gamma/2$), use the strip $\{z:0<\operatorname{Im}z<\pi\}$ with marks $-\infty,+\infty$. The field's part constant on each vertical segment has values given by $(2/\gamma)\log R$, where $R$ is a dimension-two Bessel process started at zero (the norm of planar Brownian motion), reparameterized to have quadratic variation $2\,dt$. The strip coordinate is defined up to translation, with the starting end of $R$ at the first mark. The independent complementary part is the corresponding orthogonal projection of the free-boundary GFF on the strip, normalized to have zero average on the reference vertical segment. This is the critical model of DMS §4.4 (p. 82). The boundary length measure $\nu^\gamma$ on each side is read in its boundary-length coordinate starting from the first mark: an arc on a thick wedge, and the ordered boundary arcs of the beads on a thin wedge (DMS §1.1.2 and Definition 4.15).
 
@@ -44,6 +44,8 @@ Break the theorem into the steps of Duplantier, Miller and Sheffield's §7.3 (pp
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 

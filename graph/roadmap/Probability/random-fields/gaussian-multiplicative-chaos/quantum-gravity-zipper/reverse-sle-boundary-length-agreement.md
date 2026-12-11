@@ -22,7 +22,7 @@ Sheffield proves this last (§5.4, pp. 71–72), from the agreement of the two q
 
 - **Length on the singular field:** the log-singular free-boundary measure and its extension across the atom-free origin (Sheffield §1.4, pp. 15–16, and §5.1, p. 56).
 
-1. **Absolute continuity of the two fields:** away from $B_1(0)$, the restriction to a compact set of the canonical description of the weight-4 wedge is absolutely continuous with respect to the restriction of the field $h$ above, modulo additive constants (p. 72, using the conditional law of the wedge field outside $B_1(0)$ and the absolute continuity results that Sheffield cites from Schramm and Sheffield's contour-line paper, §3.1).
+1. **Local absolute continuity for transferring length agreement:** on compact subsets of $\mathbb H$ outside $B_1(0)$ and bounded away from the boundary, compare the two restrictions modulo additive constants. Use the local mutual absolute continuity of the canonical weight-4 wedge field and the law of $h$ in Theorem 1.3, in particular absolute continuity of the latter with respect to the former (Sheffield §5.4, p. 72, with the conditional law outside $B_1(0)$ and Schramm–Sheffield §3.1 as cited there). The comparison uses an independent ordinary chordal cut of the field; the reverse coupling of Theorem 1.2 relates that cut to the coupled reverse segment. No comparison of the whole field laws is needed.
 2. **Scale invariance:** agreement outside every ball centered at $0$ gives agreement along the whole curve (p. 72).
 
 ## Depends on
@@ -32,6 +32,7 @@ Sheffield proves this last (§5.4, pp. 71–72), from the agreement of the two q
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
 - [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 

@@ -14,7 +14,13 @@ $$
 Q := \frac{2}{\sqrt{\kappa}} + \frac{\sqrt{\kappa}}{2}, \qquad h_0(z) := \frac{2}{\sqrt{\kappa}} \log|z|, \qquad h_t(z) := h_0(f_t(z)) + Q \log|f_t'(z)|,
 $$
 
-Let $\tilde h$ be a free-boundary Gaussian free field on $\mathbb{H}$ (the field of [Liouville quantum gravity boundary length measure](../lqg-boundary-length-measure.md), item 1, taken modulo additive constants), independent of $B$. Composition with a conformal map is the pullback of distributions. Then the two random distributions on $\mathbb{H}$
+Let $\tilde h$ be a free-boundary Gaussian free field on $\mathbb{H}$ (the field of [Liouville quantum gravity boundary length measure](../lqg-boundary-length-measure.md), item 1, taken modulo additive constants), independent of $B$. For a conformal bijection $f:U\to V$ and a distribution $u$ on $V$, composition means the pullback: for a smooth test function $\varphi$ with compact support in $U$,
+
+$$
+(u\circ f,\varphi)=(u, |(f^{-1})'|^2(\varphi\circ f^{-1})).
+$$
+
+This is the pairing convention of Sheffield §1.2, footnote 1 (p. 7). Then the two random distributions on $\mathbb{H}$
 
 $$
 h := h_0 + \tilde h \qquad\text{and}\qquad h \circ f_T + Q \log|f_T'| = h_T + \tilde h \circ f_T
@@ -42,6 +48,7 @@ Break the proof (Sheffield, §4.1, pp. 43–50) into these steps:
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 - [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Biholomorphic maps between open sets of the plane](../../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 
 ## Proof depends on
 
@@ -53,4 +60,4 @@ Break the proof (Sheffield, §4.1, pp. 43–50) into these steps:
 
 ## Sources
 
-- S. Sheffield, [*Conformal weldings of random surfaces: SLE and the quantum gravity zipper*](https://doi.org/10.1214/15-AOP1055), Ann. Probab. 44 (2016), 3474–3545. In [arXiv:1012.4797v2](https://arxiv.org/pdf/1012.4797v2), see Theorem 1.2 and the reverse flow (1.7) (pp. 13–14), the hull $K_T$ (p. 11; footnote 7 and the alternative statement, p. 14), the law of $\eta_T$ for fixed $T$ (p. 13), the free-boundary GFF and the pullback convention (§1.2, pp. 6–7, footnote 1), and the proof (§4.1, pp. 43–50).
+- S. Sheffield, [*Conformal weldings of random surfaces: SLE and the quantum gravity zipper*](https://doi.org/10.1214/15-AOP1055), Ann. Probab. 44 (2016), 3474–3545. In [arXiv:1012.4797v2](https://arxiv.org/pdf/1012.4797v2), see Theorem 1.2 and the reverse flow (1.7) (pp. 13–14), the hull $K_T$ (p. 11; footnote 7 and the alternative statement, p. 14), the law of $\eta_T$ for fixed $T$ (p. 13), the free-boundary GFF and the pullback convention (§1.2, pp. 6–7, footnote 1 on p. 7), and the proof (§4.1, pp. 43–50).

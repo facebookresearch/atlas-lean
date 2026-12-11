@@ -18,6 +18,7 @@ Sheffield proves item 1 in §5.4 (pp. 65–71), by zooming in at a quantum-lengt
 3. **The zoomed-in limits:** by Lemma 5.6 and the argument of Proposition 1.6, the limit is a weight-4 wedge decorated by an independent $\mathrm{SLE}_\kappa$, and each side is a weight-2 wedge by Proposition 1.6 and left–right symmetry (pp. 69–70).
 4. **Equal lengths:** invariance under unzipping by a fixed quantum length, the ergodic theorem applied to the ratio of the right to the left quantum length, scale invariance, a zero–one law for the germ of the field and the curve at $0$ (Duplantier–Miller–Sheffield, Lemma 8.2, and the zero–one law for Brownian motion), and left–right symmetry (p. 70).
 5. **Independence:** Proposition 5.5 together with the Markov property of the free-boundary GFF (pp. 70–71).
+6. **Boundary-side charts for the length:** identify the boundary interval of the chosen side of each finite initial arc of the slit under the centered forward unzipping chart. The chart has two boundary sides over the interior of the slit; push the line length measure back from the interval for the chosen side. Use Sheffield (1.3) and its discussion of nonsmooth boundaries (p. 8), Figure 1.5 (p. 18) and §5.1 (p. 56).
 
 Item 2 comes from the removability of the $\mathrm{SLE}_\kappa$ curve, through Theorem 1.4 and the discussion after it (pp. 16–17 and 26).
 
@@ -30,6 +31,8 @@ Item 2 comes from the removability of the $\mathrm{SLE}_\kappa$ curve, through T
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](../../../percolation/schramm-loewner-evolution/sle-phase-transitions-at-four-and-eight.md)
 - [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Biholomorphic maps between open sets of the plane](../../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
@@ -41,5 +44,5 @@ Item 2 comes from the removability of the $\mathrm{SLE}_\kappa$ curve, through T
 
 ## Sources
 
-- S. Sheffield, [*Conformal weldings of random surfaces: SLE and the quantum gravity zipper*](https://doi.org/10.1214/15-AOP1055), Ann. Probab. 44 (2016), 3474–3545. In [arXiv:1012.4797v2](https://arxiv.org/pdf/1012.4797v2), see Theorem 1.8 (wedge decomposition) and the sentence after it on uniqueness (§1.6, p. 26), welding the two wedges in the reverse direction (pp. 19–20), the meaning of agreement of the two lengths (§5.1, p. 56), the canonical description (p. 21), the simplicity of $\mathrm{SLE}_\kappa$ for $\kappa \le 4$ (p. 11), boundary length on non-smooth boundaries through (1.3) (p. 8), the overview of the proof (pp. 27–28, Figure 1.7), and the proof (§5.4, pp. 65–71).
+- S. Sheffield, [*Conformal weldings of random surfaces: SLE and the quantum gravity zipper*](https://doi.org/10.1214/15-AOP1055), Ann. Probab. 44 (2016), 3474–3545. In [arXiv:1012.4797v2](https://arxiv.org/pdf/1012.4797v2), see Theorem 1.8 (wedge decomposition) and the sentence after it on uniqueness (§1.6, p. 26), welding the two wedges in the reverse direction (pp. 19–20), the meaning of agreement of the two lengths (§5.1, p. 56), the canonical description (p. 21), the simplicity of $\mathrm{SLE}_\kappa$ for $\kappa \le 4$ (p. 11), boundary length on non-smooth boundaries through (1.3) (p. 8) and the two sides under unzipping (Figure 1.5, p. 18), the overview of the proof (pp. 27–28, Figure 1.7), and the proof (§5.4, pp. 65–71).
 - B. Duplantier, J. Miller, and S. Sheffield, [*Liouville quantum gravity as a mating of trees*](https://doi.org/10.24033/ast.1149), Astérisque 427 (2021). In [arXiv:1409.7055v4](https://arxiv.org/pdf/1409.7055v4), see §1.1.2, pp. 13–14, for Sheffield's wedges as weights ($\alpha = \gamma$, $W = 2$; $\alpha = \gamma - 2/\gamma$, $W = 4$), and §1, p. 5, for this theorem as the case of two weight-2 wedges.

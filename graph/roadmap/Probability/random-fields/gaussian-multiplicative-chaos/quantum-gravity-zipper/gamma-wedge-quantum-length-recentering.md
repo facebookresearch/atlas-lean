@@ -12,6 +12,7 @@ State the recentering input in Sheffield’s proof of Proposition 1.7 (pp. 25–
 
 - [Quantum surfaces, $\alpha$-quantum cones, and $\alpha$-quantum wedges](../quantum-wedge-and-quantum-cone.md)
 - [Liouville quantum gravity boundary length measure](../lqg-boundary-length-measure.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 

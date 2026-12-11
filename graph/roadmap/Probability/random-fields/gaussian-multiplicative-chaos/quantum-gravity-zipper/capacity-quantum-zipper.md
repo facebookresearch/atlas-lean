@@ -39,6 +39,9 @@ Sheffield obtains this as an immediate corollary of the domain Markov property f
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 - [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
+- [Biholomorphic maps between open sets of the plane](../../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
+- [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](../../../percolation/schramm-loewner-evolution/sle-phase-transitions-at-four-and-eight.md)
 
 ## Proof depends on
 

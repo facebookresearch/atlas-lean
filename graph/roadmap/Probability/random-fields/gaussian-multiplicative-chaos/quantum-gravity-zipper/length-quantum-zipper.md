@@ -33,6 +33,7 @@ In Sheffield's proof of Theorem 1.8 (§5.4, pp. 70–71), the invariance of the 
 - [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](../../../percolation/schramm-loewner-evolution/rohde-schramm-existence-of-sle-trace.md)
 - [Quantum surfaces, $\alpha$-quantum cones, and $\alpha$-quantum wedges](../quantum-wedge-and-quantum-cone.md)
+- [Biholomorphic maps between open sets of the plane](../../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 
 ## Proof depends on
 
