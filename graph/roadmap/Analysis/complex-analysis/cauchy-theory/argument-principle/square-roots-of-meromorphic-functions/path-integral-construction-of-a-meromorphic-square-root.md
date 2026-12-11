@@ -32,12 +32,12 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 
 ## Expansion
 
-Attach piecewise smooth path connectivity after deletion of the locally finite divisor, the signed-order argument principle for arbitrary comparison loops giving $4\pi i\mathbb Z$ periods (pp. 79–80, 101), and the termwise local primitive of $f'/f$ on the small disc used on p. 102.
+Attach path connectivity after deleting the divisor, localization to the finitely many points with nonzero winding for each comparison loop, the resulting $4\pi i\mathbb Z$ periods, and the local primitive computed on p. 102.
 
 ## Sources
 
-- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.5, “Square Roots of Meromorphic Functions”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=16), proof of Theorem 9.14, equal exponentials for paths with the same endpoints and the definition of $g$, printed p. 101; its logarithmic derivative and the identity $g^2=f$, pp. 102–103.
-- The same course, [§7.8, Theorem 7.12](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S7_0708.pdf#page=9), the signed-order argument principle, printed pp. 79–80.
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.5, proof of Theorem 9.14, pp. 101–103](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=16), constructs the normalized root by exponentiating the half-integral, proves local holomorphy and obtains its square. The proof uses the logarithmic derivative $f'/f$ and compares paths with the same endpoints; its divisor is written as a finite list.
+- Wilkins, [§7.8, Theorem 7.12, pp. 79–80](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S7_0708.pdf#page=9), gives the signed-order formula for that finite list. For a possibly infinite divisor, Jiří Lebl, [*Guide to Cultivating Complex Analysis*, v1.10, §5.4.1, Theorem 5.4.1 and discussion, pp. 136–137](https://www.jirka.org/ca/ca.pdf#page=136), explicitly notes that only finitely many zeros and poles have nonzero index for a null-homologous cycle. Proving this localization is posed as an exercise in Exercises 5.4.1–2, p. 138.
 
 ## Related topics
 
