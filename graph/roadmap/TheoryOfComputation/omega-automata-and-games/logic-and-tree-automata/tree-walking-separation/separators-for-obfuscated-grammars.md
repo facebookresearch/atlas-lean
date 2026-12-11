@@ -11,13 +11,13 @@ In the word-to-tree direction, the separator reads the original terminals in lef
 
 - [Kopczyński obfuscation of a context-free grammar](kopczynski-obfuscation.md)
 - [Deterministic tree-walking automata](deterministic-tree-walking-automata.md)
-- [Regular word languages](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
-- [Context-free grammars and their languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Regular word languages](../../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Context-free grammars and their languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
 
 ## Proof depends on
 
 - [Testing a regular language on the leaf sequence](regular-tests-on-the-leaf-sequence.md)
-- [Regular languages are closed under inverse word morphisms](../../regular-languages/syntactic-monoids/inverse-homomorphic-images-of-regular-languages/word-morphism-preimage-2.md)
+- [Regular languages are closed under inverse word morphisms](../../../regular-languages/syntactic-monoids/inverse-homomorphic-images-of-regular-languages/word-morphism-preimage-2.md)
 - [Rotation lemma for deterministic tree-walking automata](rotation-lemma-for-tree-walking-automata.md)
 - [A regular word test on iterates of a rotation term](regular-word-test-on-rotation-terms.md)
 

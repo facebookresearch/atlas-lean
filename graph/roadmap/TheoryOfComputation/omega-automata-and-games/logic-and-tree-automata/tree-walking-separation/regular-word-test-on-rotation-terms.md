@@ -15,7 +15,7 @@ Here $b_i$ fills a port as a one-node tree. The proof rotates each bracketing to
 - [Deterministic tree-walking automata](deterministic-tree-walking-automata.md)
 - [Ranked tree terms and their ports](ranked-tree-terms-with-ports.md)
 - [Equivalence of terms in a tree language](tree-language-term-equivalence.md)
-- [Regular word languages](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Regular word languages](../../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
 
 ## Proof depends on
 

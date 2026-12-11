@@ -5,7 +5,7 @@ Given a finite context-free grammar $G$ with productions $A\to BC$ or $A\to b$ o
 ## Depends on
 
 - [Kopczyński obfuscation of a context-free grammar](kopczynski-obfuscation.md)
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Bottom-up finite tree automata](../bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 

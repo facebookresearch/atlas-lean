@@ -5,7 +5,7 @@ Let $L$ be the language recognized by a deterministic tree-walking automaton on 
 ## Depends on
 
 - [Deterministic tree-walking automata](deterministic-tree-walking-automata.md)
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Bottom-up finite tree automata](../bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 

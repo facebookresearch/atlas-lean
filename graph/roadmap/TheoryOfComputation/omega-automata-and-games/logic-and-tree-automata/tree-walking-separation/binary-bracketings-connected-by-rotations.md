@@ -4,7 +4,7 @@ Any two finite ordered full binary trees with the same number of leaves can be t
 
 ## Depends on
 
-- [Finite ordered ranked trees](bottom-up-finite-tree-automata.md)
+- [Finite ordered ranked trees](../bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 

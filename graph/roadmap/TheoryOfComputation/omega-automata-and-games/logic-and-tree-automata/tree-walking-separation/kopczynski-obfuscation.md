@@ -11,8 +11,8 @@ The binary term is chosen independently at each occurrence of a nonterminal. Its
 
 ## Depends on
 
-- [Context-free grammars and their languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
-- [Chomsky normal form](../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md)
+- [Context-free grammars and their languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Chomsky normal form](../../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md)
 - [Ranked tree terms and their ports](ranked-tree-terms-with-ports.md)
 
 ## Proof depends on

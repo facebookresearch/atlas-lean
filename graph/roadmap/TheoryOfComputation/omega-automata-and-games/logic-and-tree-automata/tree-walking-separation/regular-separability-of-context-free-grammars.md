@@ -6,15 +6,15 @@ The problem remains undecidable for disjoint input languages. For the reduction 
 
 ## Depends on
 
-- [Context-free grammars and their languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
-- [Chomsky normal form](../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md)
-- [Regular word languages](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Context-free grammars and their languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Chomsky normal form](../../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md)
+- [Regular word languages](../../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Undecidability of the halting problem](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-- [Chomsky normal form theorem](../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/exists-chomsky-normal-form.md)
+- [Undecidability of the halting problem](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Chomsky normal form theorem](../../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/exists-chomsky-normal-form.md)
 
 ## Sources
 

@@ -5,7 +5,7 @@ Let $\Sigma$ be a finite ranked alphabet and $D$ its set of nullary letters. For
 ## Depends on
 
 - [Deterministic tree-walking automata](deterministic-tree-walking-automata.md)
-- [Regular word languages](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Regular word languages](../../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
 
 ## Proof depends on
 

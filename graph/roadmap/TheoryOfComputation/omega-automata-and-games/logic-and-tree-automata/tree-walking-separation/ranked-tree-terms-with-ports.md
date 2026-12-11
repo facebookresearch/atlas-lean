@@ -6,7 +6,7 @@ For an $n$-ary term $t$ and terms $u_1,\ldots,u_n$, write $t(u_1,\ldots,u_n)$ fo
 
 ## Depends on
 
-- [Ranked alphabets and their finite trees](bottom-up-finite-tree-automata.md)
+- [Ranked alphabets and their finite trees](../bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 

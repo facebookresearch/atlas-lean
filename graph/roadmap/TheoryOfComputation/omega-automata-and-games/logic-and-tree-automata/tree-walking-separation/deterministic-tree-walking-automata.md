@@ -12,7 +12,7 @@ where $m$ is the largest arity of an input letter. The run starts at the root in
 
 ## Depends on
 
-- [Ranked alphabets and their finite trees](bottom-up-finite-tree-automata.md)
+- [Ranked alphabets and their finite trees](../bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 
