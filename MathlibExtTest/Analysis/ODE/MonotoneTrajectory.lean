@@ -34,8 +34,10 @@ example :
   norm_num at h ⊢
   exact h
 
-example (c : ℝ) : ∃ L : ℝ, Filter.Tendsto (fun _ : ℝ ↦ (3 : ℝ)) Filter.atTop (nhds L) ∧
-    3 ≤ L ∧ L ≤ 3 := by
-  simpa using exists_tendsto_of_deriv_le_integrable (c := c) (u := fun _ ↦ (3 : ℝ))
-    (d := fun _ ↦ 0) (k := fun _ ↦ 0) continuousOn_const (fun x _ ↦ hasDerivAt_const x 3)
-    (fun _ _ ↦ ⟨le_rfl, le_rfl⟩) (by simp)
+-- A zero majorant forces the entire limiting displacement to vanish.
+example {u : ℝ → ℝ} {c : ℝ} (hc : ContinuousOn u (Ici c))
+    (hd : ∀ x, c < x → HasDerivAt u 0 x) : Filter.Tendsto u Filter.atTop (nhds (u c)) := by
+  obtain ⟨L, hl, hlo, hup⟩ := exists_tendsto_of_deriv_le_integrable (d := fun _ ↦ 0)
+    (k := fun _ ↦ 0) hc hd (fun _ _ ↦ ⟨le_rfl, le_rfl⟩) (by simp)
+  have hle : L ≤ u c := by simpa only [MeasureTheory.integral_zero, add_zero] using hup
+  rwa [hle.antisymm hlo] at hl
