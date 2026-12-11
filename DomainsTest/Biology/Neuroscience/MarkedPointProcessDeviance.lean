@@ -36,6 +36,11 @@ example : adaptiveLogLikelihood (M := Unit) (H := Fin 0) (k := 1) (W := 1)
       -(Real.log 2) / 2 := by
   norm_num [adaptiveLogLikelihood, log_windowLikelihood, markLogit, div_eq_mul_inv, mul_comm]
 
+-- The scalar plug-in version returns zero for a central law, at a nontrivial level.
+example : plugInYouden 2 0 ⟨1 / 20, by constructor <;> norm_num⟩ = 0 := by
+  have hα : (1 / 20 : ℝ) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  simpa [plugInYouden] using youden_zero (Fin 3) hα
+
 -- Fixing a nonzero coefficient leaves the other parameter free.
 example (u : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))} → ℝ) :
     restrictedFit {0} (fun _ => 3) u 0 = 3 ∧

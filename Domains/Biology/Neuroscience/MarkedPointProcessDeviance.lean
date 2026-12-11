@@ -45,6 +45,8 @@ open scoped BigOperators NNReal
 
 /-- A mark for `C` neurons is a nonempty subset of the neuron indices `Fin C`. A bin
 contains at most one such mark; `none : Option (Mark C)` denotes no spikes.
+Hypotheses:
+* `C` is any natural number, including zero.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §A.1, before Eq. (1). -/
 abbrev Mark (C : ℕ) := {m : Finset (Fin C) // m.Nonempty}
@@ -53,6 +55,8 @@ variable {M H : Type*} [Fintype M] [Fintype H]
 
 /-- With a real history vector `x` on finitely many coordinates and coefficient array `θ`,
 the logit for mark `m` is its intercept `θ (m, none)` plus the history dot product.
+Hypotheses:
+* The history coordinates are finite; covariates and coefficients are real.
 
 Sources: Mukherjee and Babadi (2024), Eq. (1); S1 Appendix Eq. (12). -/
 def markLogit (θ : M × Option H → ℝ) (x : H → ℝ) (m : M) : ℝ :=
@@ -61,12 +65,16 @@ def markLogit (θ : M × Option H → ℝ) (x : H → ℝ) (m : M) : ℝ :=
 /-- For a finite mark space and finite real logits `u`, the conditional mass of a bin
 outcome is the softmax of the extended logits: zero for silence and `u m` for mark `m`.
 Thus the denominator is `1 + ∑ m, exp (u m)`, including for an empty mark space.
+Hypotheses:
+* The mark space is finite and all logits are real.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (2)–(3). -/
 def binMass (u : M → ℝ) (o : Option M) : ℝ := Real.softmax (fun a : Option M => a.elim 0 u) o
 
 /-- For any finite mark space and real logits, every bin outcome has positive mass,
 and the mass of silence plus the sum of the mark masses is one.
+Hypotheses:
+* The mark space is finite and all logits are real.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (2)–(3); normalization derived here. -/
 theorem binMass_normalized (u : M → ℝ) :
@@ -78,6 +86,9 @@ theorem binMass_normalized (u : M → ℝ) :
 /-- With a finite mark space, finite real logits and positive bin width `Δ`, define each
 mark intensity as its mass divided by `Δ`. Its log-odds against silence is its logit;
 the ground intensity in the denominator is the sum of all mark intensities.
+Hypotheses:
+* The mark space is finite and the logits are real.
+* The bin width satisfies `0 < Δ`.
 
 Sources: Mukherjee and Babadi (2024), Eq. (1); S1 Appendix Eqs. (1)–(3). -/
 theorem log_markIntensity_odds (u : M → ℝ) {Δ : ℝ} (hΔ : 0 < Δ) (m : M) :
@@ -94,6 +105,9 @@ theorem log_markIntensity_odds (u : M → ℝ) {Δ : ℝ} (hΔ : 0 < Δ) (m : M)
 /-- For a finite window of observed bins `y`, fixed history covariates `x` in each bin,
 and one coefficient array `θ` shared across the window, the conditional window likelihood
 is the product of the observed bin masses (empty product one).
+Hypotheses:
+* Bins and covariates are finite, with the same real coefficient array throughout the window.
+* Each observation is silence or exactly one mark in the finite mark space.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §A.2, Eq. (6). -/
 def windowLikelihood {W : ℕ} (y : Fin W → Option M) (x : Fin W → H → ℝ)
@@ -102,6 +116,9 @@ def windowLikelihood {W : ℕ} (y : Fin W → Option M) (x : Fin W → H → ℝ
 /-- For finitely many marks, covariates and bins and any real coefficient array held fixed
 on the window, the log of the product likelihood is the sum of the observed mark logits
 (zero for silence) minus the sum of the log normalizers `log (1 + ∑ exp u)`.
+Hypotheses:
+* The mark and history coordinate spaces are finite.
+* The window is finite, with the same coefficients in each conditional factor.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (5)–(6). -/
 theorem log_windowLikelihood {W : ℕ} (y : Fin W → Option M) (x : Fin W → H → ℝ)
@@ -119,6 +136,9 @@ theorem log_windowLikelihood {W : ℕ} (y : Fin W → Option M) (x : Fin W → H
 `0 ≤ β < 1`, and candidate `θ`, the adaptive log-likelihood is the sum of the within-window
 log-likelihoods at that same candidate, weighted by `(1-β)β^(k-1-i)` in zero-based window
 `i < k`. There is no normalization by the finite-horizon mass `1-β^k`.
+Hypotheses:
+* There are finitely many windows of equal finite length and finite mark and covariate spaces.
+* The forgetting factor satisfies `0 ≤ β < 1`.
 
 Sources: Mukherjee and Babadi (2024), Eq. (3); S1 Appendix Eqs. (6)–(7). -/
 def adaptiveLogLikelihood {k W : ℕ} (β : Set.Ico (0 : ℝ) 1) (y : Fin k → Fin W → Option M)
@@ -129,6 +149,10 @@ def adaptiveLogLikelihood {k W : ℕ} (β : Set.Ico (0 : ℝ) 1) (y : Fin k → 
 fixed coefficients, the adaptive log-likelihood tends to zero along every sequence of
 forgetting factors in `[0,1)` tending to one. This is a finite-history calculation, not a
 claim about the distribution of the rescaled deviance in an increasing-history experiment.
+Hypotheses:
+* The finite data, histories, and candidate coefficients are fixed along the sequence.
+* Every forgetting factor lies in `[0,1)`.
+* The sequence of forgetting factors tends to one.
 
 Sources: Mukherjee and Babadi (2024), Eq. (3); finite-history consequence derived here. -/
 theorem tendsto_adaptiveLogLikelihood_fixed_history {k W : ℕ} (β : ℕ → Set.Ico (0 : ℝ) 1)
@@ -143,6 +167,8 @@ theorem tendsto_adaptiveLogLikelihood_fixed_history {k W : ℕ} (β : ℕ → Se
 /-- At fixed history, the mass of exactly the subset `s` of `C` spiking neurons under
 conditional independence is the product of `p c` over firing neurons and `1-p c` over the
 others. The expression is a probability for marginal probabilities in `[0,1]`.
+Hypotheses:
+* The population and subset are finite. The product is defined for any real inputs.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (15). -/
 def independentMass {C : ℕ} (p : Fin C → ℝ) (s : Finset (Fin C)) : ℝ :=
@@ -151,6 +177,9 @@ def independentMass {C : ℕ} (p : Fin C → ℝ) (s : Finset (Fin C)) : ℝ :=
 /-- For any subset `s` of a finite population and independent marginal firing probabilities
 strictly between zero and one, the log mass ratio of `s` against silence is the sum of the
 individual log-odds of the neurons in `s`. For the empty subset this sum is zero.
+Hypotheses:
+* The population is finite.
+* Every marginal firing probability satisfies `0 < p c < 1`.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (15)–(16). -/
 theorem log_independentMass_ratio {C : ℕ} (p : Fin C → ℝ) (hp : ∀ c, p c ∈ Set.Ioo 0 1)
@@ -171,6 +200,8 @@ theorem log_independentMass_ratio {C : ℕ} (p : Fin C → ℝ) (hp : ∀ c, p c
 /-- For `C` neurons, a finite set of history coordinates and order `r`, the restricted
 coordinates are exactly the intercepts of nonempty marks of cardinality `r`. In particular
 no history coefficients are restricted by this test; its intended order is `r ≥ 2`.
+Hypotheses:
+* The population size and the requested order are natural numbers.
 
 Sources: Mukherjee and Babadi (2024), Eqs. (6)–(8); S1 Appendix Eq. (14). -/
 def restrictedBaselines (C : ℕ) (H : Type*) (r : ℕ) : Finset (Mark C × Option H) := by
@@ -180,6 +211,8 @@ def restrictedBaselines (C : ℕ) (H : Type*) (r : ℕ) : Finset (Mark C × Opti
 
 /-- For `C` neurons and order `r`, the number of restricted coordinates is the number
 of distinct nonempty patterns of that order, independently of the finite history dimension.
+Hypotheses:
+* `C` and `r` are arbitrary natural numbers; `H` is any history coordinate type.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Theorem 2, definition of `M⁽ʳ⁾`. -/
 theorem card_restrictedBaselines (C : ℕ) (H : Type*) (r : ℕ) :
@@ -189,6 +222,8 @@ theorem card_restrictedBaselines (C : ℕ) (H : Type*) (r : ℕ) :
 
 /-- The marginal probability that neuron `c` spikes in a bin with real logits for all
 nonempty ensemble patterns is the sum of the probabilities of the marks containing `c`.
+Hypotheses:
+* All nonempty subsets of a finite population are marks, with finite real logits.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §A.1 following Eq. (1). -/
 def neuronMass {C : ℕ} (u : Mark C → ℝ) (c : Fin C) : ℝ :=
@@ -197,6 +232,9 @@ def neuronMass {C : ℕ} (u : Mark C → ℝ) (c : Fin C) : ℝ :=
 /-- For finite real logits on all nonempty firing patterns and any neuron `c`, the marginal
 spike probability is strictly between zero and one: the singleton mark and silence each
 have positive probability. Thus the independent-null log-odds are defined at these marginals.
+Hypotheses:
+* All nonempty subsets of a finite population are marks, with finite real logits.
+* `c` is a member of the population.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (3), (15)–(16); derived here. -/
 theorem neuronMass_mem_Ioo {C : ℕ} (u : Mark C → ℝ) (c : Fin C) :
@@ -217,6 +255,9 @@ theorem neuronMass_mem_Ioo {C : ℕ} (u : Mark C → ℝ) (c : Fin C) :
 independent-spiking logit. The latter sums the marginal log-odds over the neurons in `m`;
 each marginal is obtained by summing the fitted masses of the marks containing that neuron.
 This is the unsmoothed constraint; the optional smoother is not part of this definition.
+Hypotheses:
+* All nonempty firing patterns are included and the history coordinates are finite.
+* The window length is positive, represented by `W + 1`.
 
 Sources: Mukherjee and Babadi (2024), Eqs. (7)–(8); S1 Appendix Eqs. (13)–(17). -/
 def nullBaseline {C W : ℕ} (x : Fin (W + 1) → H → ℝ)
@@ -229,6 +270,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Extend the free coordinates outside a finite set `s` by the specified fixed values `b`
 on `s`. Free parameters need not be zero, and the fixed values need not be zero.
+Hypotheses:
+* The restricted coordinates form a finite set with decidable membership.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (34), coordinate realization. -/
 def restrictedFit (s : Finset ι) (b : ι → ℝ) (η : {i : ι // i ∉ s} → ℝ) (i : ι) : ℝ :=
@@ -237,6 +280,8 @@ def restrictedFit (s : Finset ι) (b : ι → ℝ) (η : {i : ι // i ∉ s} →
 /-- For a real objective on finitely many real coordinates, the score at `θ` has entry
 `i` equal to the Fréchet derivative evaluated on the `i`th standard basis vector. The
 Fréchet derivative is zero where the function is not differentiable.
+Hypotheses:
+* The coordinates are finite with decidable equality; the objective is real-valued.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §D.1, Eqs. (31)–(32). -/
 def score (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := fun i => fderiv ℝ ℓ θ (Pi.single i 1)
@@ -244,6 +289,8 @@ def score (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := fun i =
 /-- The coordinate Hessian of a log-likelihood on finitely many real coordinates. Its
 `(i,j)` entry is the derivative of the `i`th score component along the `j`th unit vector,
 using zero for nonexistent Fréchet derivatives.
+Hypotheses:
+* The coordinates are finite with decidable equality; the objective is real-valued.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §D.1, Eq. (32). -/
 def scoreHessian (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : Matrix ι ι ℝ :=
@@ -251,6 +298,8 @@ def scoreHessian (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : Matrix ι ι �
 
 /-- For a finite-coordinate real log-likelihood and fit `θ`, the step subtracted from the fit
 is its inverse Hessian times its score. The matrix inverse is zero for singular Hessians.
+Hypotheses:
+* The coordinates are finite with decidable equality; the objective is real-valued.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (32). -/
 def newtonCorrection (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ :=
@@ -260,6 +309,8 @@ def newtonCorrection (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ
 the bias term is `gᵀ H⁻¹ g`, where `g` and `H` are the score and Hessian at `θ`. It uses
 the Hessian of the log-likelihood, *not* the negative Hessian. Its statistical use requires
 a twice differentiable objective and invertible Hessian; derivatives and inverse are totalized.
+Hypotheses:
+* The coordinates are finite with decidable equality; the objective is real-valued.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §B.1 following Eq. (28), Eq. (54). -/
 def fitBias (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ℝ := score ℓ θ ⬝ᵥ newtonCorrection ℓ θ
@@ -268,6 +319,9 @@ def fitBias (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ℝ := score ℓ θ
 quadratic Taylor gain `gᵀd + dᵀHd/2` at the Newton displacement `d = -H⁻¹g`. The result
 is minus one half the signed bias `gᵀH⁻¹g`. No quadratic approximation error is discarded
 in this identity about the Taylor polynomial.
+Hypotheses:
+* The coordinates are finite with decidable equality.
+* The Hessian determinant at the fitted point is a unit (equivalently, nonzero).
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (32), (54)–(57); algebra derived here. -/
 theorem quadratic_gain_at_newton_step (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ)
@@ -283,6 +337,9 @@ theorem quadratic_gain_at_newton_step (ℓ : (ι → ℝ) → ℝ) (θ : ι → 
 
 /-- At an unconstrained local maximum of a real log-likelihood in finite coordinates,
 the score vanishes and so does its inverse-Hessian bias (even with totalized derivatives).
+Hypotheses:
+* The coordinate space is finite-dimensional with its real coordinate norm.
+* The fit is a local maximum of the log-likelihood.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §E.2; local-maximum form derived here. -/
 theorem fitBias_eq_zero_of_isLocalMax {ℓ : (ι → ℝ) → ℝ} {θ : ι → ℝ} (h : IsLocalMax ℓ θ) :
@@ -294,6 +351,9 @@ theorem fitBias_eq_zero_of_isLocalMax {ℓ : (ι → ℝ) → ℝ} {θ : ι → 
 `η` in the free coordinates outside `s`, set `L = ℓ ∘ restrictedFit s b`. The statistic is
 `(1+β)/(1-β) · [2(ℓ(θ)-L(η)) - (B_full-B_reduced)]`. Each bias uses the derivatives of
 its own objective. The formula does not assume that sparse fits are unrestricted maxima.
+Hypotheses:
+* The real coordinate array is finite and the fixed coordinate set has decidable membership.
+* The forgetting factor satisfies `0 ≤ β < 1`.
 
 Sources: Mukherjee and Babadi (2024), Eq. (9); S1 Appendix §B.1 and Corollary 2.2. -/
 def debiasedDeviance (β : Set.Ico (0 : ℝ) 1) (ℓ : (ι → ℝ) → ℝ) (s : Finset ι)
@@ -304,6 +364,11 @@ def debiasedDeviance (β : Set.Ico (0 : ℝ) 1) (ℓ : (ι → ℝ) → ℝ) (s 
 /-- If `0 ≤ β < 1`, the full fit globally maximizes the common log-likelihood and the
 reduced fit locally maximizes its restriction outside the fixed coordinates, the de-biased
 deviance is the ordinary rescaled nested likelihood difference, which is nonnegative.
+Hypotheses:
+* The coordinate set is finite with decidable equality.
+* The forgetting factor satisfies `0 ≤ β < 1`.
+* The full fit globally maximizes the objective.
+* The reduced fit locally maximizes its restriction in the free coordinates.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §E.2; nonnegativity derived here. -/
 theorem debiasedDeviance_of_maxima (β : Set.Ico (0 : ℝ) 1) (ℓ : (ι → ℝ) → ℝ) (s : Finset ι)
@@ -327,6 +392,10 @@ covariates, marked data, `0 ≤ β < 1`, and full and free reduced fit coefficie
 order-`r` statistic applies Eq. (9) to the common weighted marked-bin log-likelihood. Fix
 only the order-`r` intercepts, to the full intercept minus its estimated mean excess logit
 in the last window. This uses the unsmoothed Eq. (8) and takes the fits as inputs.
+Hypotheses:
+* The ensemble includes every nonempty mark and finitely many history coordinates.
+* Both the number of windows and their common length are positive.
+* The forgetting factor satisfies `0 ≤ β < 1`.
 
 Sources: Mukherjee and Babadi (2024), Eqs. (1), (3), (6)–(9); S1 Appendix §A.3. -/
 def coordinationDeviance {C k W : ℕ} [DecidableEq H] (r : ℕ) (β : Set.Ico (0 : ℝ) 1)
@@ -341,6 +410,9 @@ matrix `A` on the restricted coordinates, subtract the inverse-Hessian score ste
 extract its deviation from `b` on `s`, and multiply by `A / sqrt((1-β)/(1+β))` for `0 ≤ β < 1`.
 In the Gaussian limit calculation `A` whitens the restricted coordinates (its Gram matrix
 is the efficient information); the expression itself allows any `A`.
+Hypotheses:
+* The parameter coordinates and their tested subset are finite.
+* The forgetting factor satisfies `0 ≤ β < 1`.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (32), (66)–(68). -/
 def scaledContrast (β : Set.Ico (0 : ℝ) 1) (ℓ : (ι → ℝ) → ℝ) (s : Finset ι)
@@ -352,6 +424,8 @@ def scaledContrast (β : Set.Ico (0 : ℝ) 1) (ℓ : (ι → ℝ) → ℝ) (s : 
 coordinates, the noncentral chi-square law is the distribution of `∑ (Zᵢ+δᵢ)²` for
 independent standard normal `Zᵢ`. Its degrees of freedom are the number of coordinates
 and its noncentrality is `∑ δᵢ²`. An empty sum has point mass at zero.
+Hypotheses:
+* There are finitely many coordinates and the shift vector is real.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §F.3, Eqs. (66)–(68). -/
 def contrastLaw {J : Type*} [Fintype J] (δ : J → ℝ) : Measure ℝ :=
@@ -359,6 +433,9 @@ def contrastLaw {J : Type*} [Fintype J] (δ : J → ℝ) : Measure ℝ :=
 
 /-- With at least one restricted coordinate and zero local shift, the whitened contrast
 law is the central chi-square law with one degree of freedom per restricted coordinate.
+Hypotheses:
+* The set of restricted coordinates is finite and nonempty.
+* The shift is zero.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix Theorem 2(i), Gaussian calculation. -/
 theorem contrastLaw_zero (J : Type*) [Fintype J] [Nonempty J] :
@@ -369,6 +446,9 @@ theorem contrastLaw_zero (J : Type*) [Fintype J] [Nonempty J] :
 and level `0 < α < 1`, the power minus the size is `1-α` minus the alternative CDF at the
 central upper critical value. This is the unthresholded, unsigned Youden statistic; it
 uses an estimated shift when used as a plug-in statistic.
+Hypotheses:
+* The algebraic expression is defined for any finite index type, real shift, and real `α`.
+* Calibration as a test uses positive degrees of freedom and `0 < α < 1`.
 
 Sources: Mukherjee and Babadi (2024), Eq. (10). -/
 def youden {J : Type*} [Fintype J] (δ : J → ℝ) (α : ℝ) : ℝ :=
@@ -378,6 +458,10 @@ def youden {J : Type*} [Fintype J] (δ : J → ℝ) (α : ℝ) : ℝ :=
 level `0 < α < 1`, the plug-in Youden statistic is `1-α` minus the CDF of the noncentral
 chi-square law at the central upper critical value. The mean vector is chosen on the first
 coordinate axis, with squared length `ν`.
+Hypotheses:
+* The number of degrees of freedom is positive (`d + 1`).
+* The estimated noncentrality is nonnegative.
+* The significance level satisfies `0 < α < 1`.
 
 Sources: Mukherjee and Babadi (2024), Eq. (10). -/
 def plugInYouden (d : ℕ) (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1) : ℝ :=
@@ -385,6 +469,9 @@ def plugInYouden (d : ℕ) (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1) : ℝ :=
 
 /-- For nonempty finite restricted coordinates and significance level strictly between
 zero and one, the unthresholded Youden statistic at zero local shift is zero.
+Hypotheses:
+* The set of restricted coordinates is finite and nonempty.
+* The significance level satisfies `0 < α < 1` and the shift is zero.
 
 Sources: Mukherjee and Babadi (2024), Eq. (10), central case derived here. -/
 theorem youden_zero (J : Type*) [Fintype J] [Nonempty J] {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
@@ -405,6 +492,13 @@ converges jointly in law to independent standard normals, the Eq. (67) remainder
 converges to a variable with the shifted chi-square law on `|s|` coordinates, of
 noncentrality `∑ⱼ δⱼ²`. A zero shift gives the central law for nonempty `s`.
 The input CLT and quadratic expansion are hypotheses here, not conclusions about AdOMP.
+Hypotheses:
+* The observations are on a probability space, with finitely many real parameter coordinates.
+* The tested index set and matrix are fixed; the fixed coordinate values may be random.
+* Every forgetting factor belongs to `[0,1)`.
+* The centered scaled contrast converges jointly in law to independent standard normals.
+* The difference between the deviance and the squared contrast tends to zero in probability.
+* Each deviance in the sequence is almost everywhere measurable.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §F.3, Eqs. (65)–(68), and Corollary 2.2. -/
 theorem debiasedDeviance_limit_of_quadratic_expansion {Ω : Type*} [MeasurableSpace Ω]
