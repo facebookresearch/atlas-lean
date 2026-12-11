@@ -18,15 +18,15 @@ Here atomic means that every nonzero nonunit is a finite product of irreducibles
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Prime elements in a commutative monoid with zero](prime-elements.md)
-- [Irreducible elements in a monoid](irreducible-elements.md)
+- [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
+- [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Unique factorization tested by products of primes](prime-factor-test.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 
-- [Prime elements in a commutative monoid with zero](prime-elements.md)
-- [Irreducible elements in a monoid](irreducible-elements.md)
+- [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
+- [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Unique factorization tested by products of primes](prime-factor-test.md)
 - [Prime elements that remain nonzero nonunits after localization](primes-after-localization.md)
 - [Localization preserves unique factorization of the multiplicative monoid](localization-preserves-factorization.md)
