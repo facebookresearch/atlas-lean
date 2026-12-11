@@ -40,7 +40,7 @@ namespace MathlibExt.NumberTheory
 
 open Polynomial AdjoinRoot Matrix Module
 
-private instance : Fact (Nat.Prime 13) := ⟨by decide⟩
+private instance cscInst1 : Fact (Nat.Prime 13) := ⟨by decide⟩
 private noncomputable abbrev f : ℤ[X] := X ^ 3 - 7
 private abbrev S := AdjoinRoot f
 private noncomputable abbrev θ : S := root f
@@ -60,7 +60,7 @@ private lemma irred : Irreducible f := by
       exact (by decide +kernel : ∀ z : ZMod 13, z^3-7 ≠ 0) z
   apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 13)) _ mon
   simpa [f] using h
-private noncomputable instance : IsDomain S := AdjoinRoot.isDomain_of_prime irred.prime
+private noncomputable instance cscInst2 : IsDomain S := AdjoinRoot.isDomain_of_prime irred.prime
 private lemma cube : θ^3 = 7 := by
   have h := AdjoinRoot.eval₂_root f
   simpa [f,eval₂_sub,eval₂_pow,eval₂_X,eval₂_ofNat,sub_eq_zero] using h
