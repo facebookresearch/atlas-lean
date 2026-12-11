@@ -4,7 +4,7 @@ The complementation proof of Baier, Größer and Bertrand passes through two kin
 
 ## Expansion
 
-Separate the two effective transformations in §5 of the source. For Theorem 5.3, specify the construction from a probabilistic Büchi automaton to a probabilistic Rabin automaton whose acceptance probability is zero or one on every word, and the argument that it preserves the positive language. For Theorem 5.2, specify the transformation from probabilistic Streett acceptance back to positive Büchi acceptance. The proof of Theorem 6.3 identifies the intervening step where Rabin and Streett acceptance are exchanged on the zero-or-one automaton.
+Separate the two effective transformations in §5 of the source. For Theorem 5.3, specify the construction from a probabilistic Büchi automaton to a probabilistic Rabin automaton whose acceptance probability is zero or one on every word, and the argument that it preserves the positive language. For Theorem 5.2, specify the transformation from probabilistic Streett acceptance back to positive Büchi acceptance. The proof of Theorem 6.3 exchanges the two acceptance conditions on the same total zero-or-one automaton.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Separate the two effective transformations in §5 of the source. For Theorem 5.3
 
 ## Proof depends on
 
-None.
+- [Run-wise Rabin/Streett duality](../rabin-and-streett-automata/accepts-run-iff-not-streett.md) (the pair $(E,F)$ on that page is $(K_j,H_j)$ here).
 
 ## Sources
 

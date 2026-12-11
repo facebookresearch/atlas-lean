@@ -16,7 +16,7 @@ Here the cylinder consists of all runs beginning with the indicated states. In p
 
 ## Proof depends on
 
-None.
+- [Carathéodory extension theorem](../../../MeasureTheory/measures/carath-odory-s-extension-theorem/caratheodory-extension-theorem.md) (existence and uniqueness of the extension from the cylinder algebra).
 
 ## Sources
 
