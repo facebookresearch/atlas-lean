@@ -9,6 +9,7 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Stochastic approximation and temporal-difference learning](stochastic-approximation-and-temporal-difference/README.md)
 - [Greedy policies of approximate values](greedy-policies-of-approximate-values/README.md)
 - [Approximate policy iteration](approximate-policy-iteration/README.md)
+- [Best-arm identification](best-arm-identification/README.md)
 - [Generative models](generative-models/README.md)
 - [Natural policy gradient](natural-policy-gradient/README.md)
 - [Policy gradients for softmax policies](policy-gradients-for-softmax-policies/README.md)
@@ -26,6 +27,7 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Verification theorem for average-cost Markov decision processes](average-cost-optimality-inequality.md)
 - [AIXI is incomputable, and its optimal policies are arithmetically hard](aixi-is-incomputable-and-arithmetically-hard.md)
 - [Distributional reinforcement learning](distributional-reinforcement-learning/README.md)
+- [Explore-then-commit allocation](explore-then-commit-allocation/README.md)
 - [Contextual Bandits and Bellman Complexity Measures](contextual-bandits-and-bellman-complexity-measures/README.md)
 - [Decision-Estimation Coefficient](decision-estimation-coefficient/README.md)
 

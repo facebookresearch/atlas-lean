@@ -23,5 +23,6 @@
 - [Minimum longest progression length modulo a prime $p \equiv 3 \pmod 4$](is-least-longest-aplength-prime-of-mod-f-2.md)
 - [Minimum longest progression length modulo a prime power](is-least-longest-aplength-prime-pow.md)
 - [Minimum longest progression length when $n$ is neither squarefree nor a prime power](longest-aplength-min-of-not-squarefree-o.md)
+- [Every reduced residue window attains the radical quotient](longest-aplength-eq-div-radical.md)
 - [Average longest progression length for non-squarefree moduli](average-longest-aplength-of-not-squarefr.md)
 - [Witness criterion for the absolute least reduced residue progression length](le-abs-least-aplength-iff.md)
