@@ -46,6 +46,15 @@ example : ¬ Tendsto (spike ∘ withZeros) atTop (𝓝 0) := by
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hor.resolve_left (by simp [spike]))
   exact hN (2 * N) (by omega) (by simp [withZeros])
 
+-- Zero is isolated in the intermediate domain {0}. Its punctured filter is bottom,
+-- but the source is not: the composite tends to the actual value spike(0) = 1.
+example : Tendsto (spike ∘ fun _ : ℝ ↦ (0 : ℝ)) (𝓝[(univ : Set ℝ) \ {0}] 0) (𝓝 1) := by
+  apply tendsto_comp_real_of_mapsTo_of_value_at_intermediate (B := {0}) (b := 0)
+  · exact fun _ _ ↦ mem_singleton 0
+  · exact tendsto_const_nhds
+  · simp
+  · simp [spike]
+
 -- The intermediate point need not belong to B: there is no value condition in this case.
 example : Tendsto (spike ∘ id) (𝓝[Ioi (0 : ℝ) \ {0}] 0) (𝓝 0) := by
   have hacc : AccPt (0 : ℝ) (𝓟 (Ioi 0)) := by

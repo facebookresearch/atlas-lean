@@ -54,6 +54,27 @@ theorem tendsto_comp_punctured_iff {X Y Z : Type*} [TopologicalSpace Y] [Topolog
       rw [sdiff_eq, nhdsWithin_inter', tendsto_inf]
       exact ⟨hf, tendsto_principal.mpr havoid⟩
 
+/-- **Composition along punctured real domains without cluster-point assumptions.**
+Let $A,B\subseteq\mathbb R$ and let $f,g:\mathbb R\to\mathbb R$ satisfy $f(A)\subseteq B$.
+Suppose $f(x)$ tends to $b$ as $x$ approaches $a$ within $A\setminus\{a\}$, and $g(y)$
+tends to $c$ as $y$ approaches $b$ within $B\setminus\{b\}$. Assume $g(b)=c$ if $b\in B$.
+Then $g(f(x))$ tends to $c$ as $x$ approaches $a$ within $A\setminus\{a\}$. Neither
+approach point is required to be a cluster point.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.9, p. 120,
+https://www.jirka.org/ra/. The exercise assumes that both approach points are cluster
+points; the formulation without those hypotheses is derived here. -/
+theorem tendsto_comp_real_of_mapsTo_of_value_at_intermediate {A B : Set ℝ} {a b c : ℝ}
+    {f g : ℝ → ℝ} (hmap : MapsTo f A B) (hf : Tendsto f (𝓝[A \ {a}] a) (𝓝 b))
+    (hg : Tendsto g (𝓝[B \ {b}] b) (𝓝 c)) (hval : b ∈ B → g b = c) :
+    Tendsto (g ∘ f) (𝓝[A \ {a}] a) (𝓝 c) := by
+  have hin : ∀ᶠ x in 𝓝[A \ {a}] a, x ∈ A \ {a} := self_mem_nhdsWithin
+  have hmem : ∀ᶠ x in 𝓝[A \ {a}] a, f x ∈ B := hin.mono fun _ hx ↦ hmap hx.1
+  apply (tendsto_comp_punctured_iff (tendsto_nhdsWithin_iff.mpr ⟨hf, hmem⟩) hg).mpr
+  by_cases hb : b ∈ B
+  · exact Or.inl (hval hb)
+  · exact Or.inr (hmem.mono fun _ hx he ↦ hb (he ▸ hx))
+
 /-- **Composition of relative limits of real functions.**
 Let $a$ and $b$ be cluster points of $A,B\subseteq\mathbb R$, respectively, and suppose
 $f(A)\subseteq B$ for real functions $f,g$. If $f(x)\to b$ as $x\to a$ through
@@ -66,13 +87,8 @@ theorem tendsto_comp_real_of_value_at_intermediate {A B : Set ℝ} {a b c : ℝ}
     (_ha : AccPt a (𝓟 A)) (_hb : AccPt b (𝓟 B))
     (hmap : MapsTo f A B) (hf : Tendsto f (𝓝[A \ {a}] a) (𝓝 b))
     (hg : Tendsto g (𝓝[B \ {b}] b) (𝓝 c)) (hval : b ∈ B → g b = c) :
-    Tendsto (g ∘ f) (𝓝[A \ {a}] a) (𝓝 c) := by
-  have hin : ∀ᶠ x in 𝓝[A \ {a}] a, x ∈ A \ {a} := self_mem_nhdsWithin
-  have hmem : ∀ᶠ x in 𝓝[A \ {a}] a, f x ∈ B := hin.mono fun _ hx ↦ hmap hx.1
-  apply (tendsto_comp_punctured_iff (tendsto_nhdsWithin_iff.mpr ⟨hf, hmem⟩) hg).mpr
-  by_cases hb : b ∈ B
-  · exact Or.inl (hval hb)
-  · exact Or.inr (hmem.mono fun _ hx he ↦ hb (he ▸ hx))
+    Tendsto (g ∘ f) (𝓝[A \ {a}] a) (𝓝 c) :=
+  tendsto_comp_real_of_mapsTo_of_value_at_intermediate hmap hf hg hval
 
 /-- **Punctured limits that fail to compose.**
 There are real functions $f,g$ that both tend to zero as their argument tends to zero
