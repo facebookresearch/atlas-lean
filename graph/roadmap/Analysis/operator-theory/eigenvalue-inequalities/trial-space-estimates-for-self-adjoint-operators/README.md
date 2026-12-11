@@ -1,6 +1,6 @@
 # Trial-space estimates for self-adjoint operators
 
-For a self-adjoint operator, trial vectors can bound the dimension of a spectral subspace. If an open interval contains a single spectral point, Temple’s inequality uses a unit vector whose expectation lies in that interval to bound the eigenvalue from both sides.
+The pages here define the spectrum and eigenvalues of a closed operator and the spectral form domain, and give trial-space bounds for spectral projections of half-lines and intervals and Temple’s inequality for an isolated eigenvalue.
 
 - [Spectrum and eigenvalues of a closed operator](spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](spectral-form-domain-of-a-self-adjoint-operator.md)
