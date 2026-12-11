@@ -29,9 +29,9 @@ sequence $(x_n)_{n\ge0}$ has a real upper bound if and only if its limit superio
 extended real line is strictly less than $+\infty$. This permits a limit superior of
 $-\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.18, p. 83,
-https://www.jirka.org/ra/. The exercise assumes both extremal limits are finite. This
-one-sided equivalence is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.18, p. 83, https://www.jirka.org/ra/. The exercise assumes both extremal
+limits are finite. This one-sided equivalence is derived here. -/
 theorem bddAbove_range_iff_limsup_coe_lt_top (x : ℕ → ℝ) :
     BddAbove (range x) ↔ limsup (fun n ↦ (x n : EReal)) atTop < ⊤ := by
   constructor
@@ -51,9 +51,9 @@ sequence $(x_n)_{n\ge0}$ has a real lower bound if and only if its limit inferio
 extended real line is strictly greater than $-\infty$. This permits a limit inferior of
 $+\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.18, p. 83,
-https://www.jirka.org/ra/. The exercise assumes both extremal limits are finite. This
-one-sided equivalence is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.18, p. 83, https://www.jirka.org/ra/. The exercise assumes both extremal
+limits are finite. This one-sided equivalence is derived here. -/
 theorem bddBelow_range_iff_bot_lt_liminf_coe (x : ℕ → ℝ) :
     BddBelow (range x) ↔ ⊥ < liminf (fun n ↦ (x n : EReal)) atTop := by
   constructor
@@ -72,10 +72,10 @@ theorem bddBelow_range_iff_bot_lt_liminf_coe (x : ℕ → ℝ) :
 bounded below and above if and only if there are real numbers $a,b$ such that its extended
 limit inferior is $a$ and its extended limit superior is $b$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.18, p. 83,
-https://www.jirka.org/ra/. The implication from two finite extremal limits to boundedness
-is the exercise. The converse is included here, as in the construction of the extremal
-limits for bounded sequences in §2.3, Definition 2.3.1 and Proposition 2.3.2, pp. 73–74. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.18, p. 83, https://www.jirka.org/ra/. Only the implication from two finite
+extremal limits to boundedness is posed there. The iff is derived here using §2.3, Definition
+2.3.1 and Proposition 2.3.2, pp. 73–74, for the converse. -/
 theorem bounded_range_iff_exists_finite_extremal_limits (x : ℕ → ℝ) :
     BddBelow (range x) ∧ BddAbove (range x) ↔ ∃ a b : ℝ,
       liminf (fun n ↦ (x n : EReal)) atTop = a ∧ limsup (fun n ↦ (x n : EReal)) atTop = b := by
