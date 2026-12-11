@@ -13,7 +13,7 @@ import Domains.Biology.Phylogenetics.ReversedReconstructedYule
 
 open Phylogenetics.Reconstructed Real
 
-private def halfSample : Parameters := ⟨2, 1, ⟨1/2, by norm_num⟩, by norm_num, by norm_num⟩
+private noncomputable def halfSample : Parameters := ⟨2, 1, ⟨1/2, by norm_num⟩, by norm_num, by norm_num⟩
 
 -- Incomplete sampling can yield an exactly linear clock: ψλ = λ − μ, even though μ ≠ 0.
 example (t : ℝ) : halfSample.clock t = t := by
@@ -28,7 +28,7 @@ example (z : Fin 1 → ℝ) (h : z 0 = 1) : reconstructed halfSample z 1 = 0 := 
   simp only [hz]
   norm_num
 
-private def quarterSample : Parameters := ⟨2, 1, ⟨1/4, by norm_num⟩, by norm_num, by norm_num⟩
+private noncomputable def quarterSample : Parameters := ⟨2, 1, ⟨1/4, by norm_num⟩, by norm_num, by norm_num⟩
 
 -- For a genuinely nonlinear clock, two Yule waits of log 2 give event times log 3 and log 7,
 -- not log 3 and log 9: the second calendar wait depends on the first event time.
