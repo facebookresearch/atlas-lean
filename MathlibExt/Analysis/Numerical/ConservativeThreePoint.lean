@@ -57,8 +57,57 @@ private theorem summable_interfaceFlux {F : ℝ × ℝ → ℝ}
       exact max_le (le_add_of_nonneg_right (norm_nonneg _))
         (le_add_of_nonneg_left (norm_nonneg _))
 
--- Preserve the original named assumptions, even where the mass identity needs less.
-set_option linter.unusedVariables false in
+/-- On the integer grid, a locally Lipschitz flux vanishing at zero preserves the
+sum of a summable state. The interface flux is summable, and its differences sum to zero. -/
+public theorem threePointUpdate_tsum_eq
+    (F : ℝ × ℝ → ℝ) (ratio : ℝ) (u : ℤ → ℝ)
+    (hlocal : LocallyLipschitz F) (hF0 : F (0, 0) = 0) (hu : Summable u) :
+    Summable (fun j : ℤ => F (u j, u (j + 1))) ∧
+      (∑' j : ℤ, (F (u j, u (j + 1)) - F (u (j - 1), u j))) = 0 ∧
+      Summable (threePointUpdate F ratio u) ∧
+      (∑' j : ℤ, threePointUpdate F ratio u j) = ∑' j : ℤ, u j := by
+  let g (j : ℤ) := F (u j, u (j + 1))
+  have hg : Summable g := summable_interfaceFlux hlocal hF0 hu
+  have hb : Summable (fun j : ℤ => g (j - 1)) := by
+    rw [show (fun j : ℤ => g (j - 1)) = g ∘ (Equiv.addRight (-1 : ℤ)) by
+      funext j
+      simp only [Function.comp_apply, Equiv.coe_addRight, sub_eq_add_neg]]
+    exact (Equiv.addRight (-1 : ℤ)).summable_iff.mpr hg
+  have ht : (∑' j : ℤ, g (j - 1)) = ∑' j : ℤ, g j := by
+    simpa only [sub_eq_add_neg, Equiv.coe_addRight] using (Equiv.addRight (-1 : ℤ)).tsum_eq g
+  have hz : (∑' j : ℤ, (g j - g (j - 1))) = 0 := by rw [hg.tsum_sub hb, ht, sub_self]
+  have he (j : ℤ) : g (j - 1) = F (u (j - 1), u j) := by
+    dsimp only [g]
+    rw [sub_add_cancel]
+  have hstep : threePointUpdate F ratio u = fun j : ℤ => u j - ratio * (g j - g (j - 1)) := by
+    funext j
+    rw [threePointUpdate, he j]
+  have hsum : Summable (threePointUpdate F ratio u) :=
+    hstep.symm ▸ hu.sub ((hg.sub hb).mul_left ratio)
+  refine ⟨hg, by simpa only [he] using hz, hsum, ?_⟩
+  rw [hstep, hu.tsum_sub ((hg.sub hb).mul_left ratio), (hg.sub hb).tsum_mul_left,
+    hz, mul_zero, sub_zero]
+
+/-- On a nonempty periodic grid, the flux differences telescope and one step preserves
+the sum of the state for any flux and any ratio. -/
+public theorem threePointUpdate_sum_eq
+    (N : ℕ) [NeZero N] (F : ℝ × ℝ → ℝ) (ratio : ℝ) (u : ZMod N → ℝ) :
+    (∑ j : ZMod N, (F (u j, u (j + 1)) - F (u (j - 1), u j))) = 0 ∧
+      (∑ j : ZMod N, threePointUpdate F ratio u j) = ∑ j : ZMod N, u j := by
+  let g (j : ZMod N) := F (u j, u (j + 1))
+  have ht : (∑ j : ZMod N, g (j - 1)) = ∑ j : ZMod N, g j := by
+    simpa only [sub_eq_add_neg, Equiv.coe_addRight] using
+      Equiv.sum_comp (Equiv.addRight (-1 : ZMod N)) g
+  have hz : (∑ j : ZMod N, (g j - g (j - 1))) = 0 := by rw [Finset.sum_sub_distrib, ht, sub_self]
+  have he (j : ZMod N) : g (j - 1) = F (u (j - 1), u j) := by
+    dsimp only [g]
+    rw [sub_add_cancel]
+  refine ⟨by simpa only [he] using hz, ?_⟩
+  have hu : threePointUpdate F ratio u = fun j : ZMod N => u j - ratio * (g j - g (j - 1)) := by
+    funext j
+    rw [threePointUpdate, he j]
+  rw [hu, Finset.sum_sub_distrib, ← Finset.mul_sum, hz, mul_zero, sub_zero]
+
 /-- **Conservative three-point finite-volume scheme and discrete mass conservation.**
 For the scalar law `u_t + f(u)_x = 0`, the continuous numerical flux `F` witnesses
 conservation form through `threePointUpdate`, with mesh ratio `Δt / Δx`. The diagonal
@@ -71,66 +120,45 @@ exact telescoping, a summable updated state, and conservation of width-weighted 
 On a finite periodic grid the interface fluxes telescope and mass is conserved without
 these additional assumptions. `NeZero N` specifies a nonempty periodic grid.
 
-Source: R. J. LeVeque, *Finite Volume Methods for Hyperbolic Problems*, Cambridge University
+The continuity and positivity assumptions are retained from the target statement.
+The conservation proof only uses the weaker hypotheses of the lemmas above.
+The summability assertion on the integer grid is established here.
+
+Source for conservation form and telescoping: R. J. LeVeque,
+*Finite Volume Methods for Hyperbolic Problems*, Cambridge University
 Press, 2002, §4.1, pp. 64–67, and §12.9, pp. 237–239,
 https://doi.org/10.1017/CBO9780511791253. -/
 public theorem threePoint_mass_eq
-    (f : ℝ → ℝ) (hf : Continuous f)
-    (F : ℝ × ℝ → ℝ) (hF : Continuous F)
+    (f : ℝ → ℝ) (_hf : Continuous f)
+    (F : ℝ × ℝ → ℝ) (_hF : Continuous F)
     (hconsistent : ∀ u : ℝ, F (u, u) = f u)
-    (Δx Δt : ℝ) (hΔx : 0 < Δx) (hΔt : 0 < Δt) :
-    (∀ (hlocal : LocallyLipschitz F) (hzero : f 0 = 0)
-        (U : ℕ → ℤ → ℝ) (n : ℕ) (hU : Summable (U n))
-        (hupdate : ∀ j : ℤ,
+    (Δx Δt : ℝ) (_hΔx : 0 < Δx) (_hΔt : 0 < Δt) :
+    (∀ (_hlocal : LocallyLipschitz F) (_hzero : f 0 = 0)
+        (U : ℕ → ℤ → ℝ) (n : ℕ) (_hU : Summable (U n))
+        (_hupdate : ∀ j : ℤ,
           U (n + 1) j = threePointUpdate F (Δt / Δx) (U n) j),
       Summable (fun j : ℤ => F (U n j, U n (j + 1))) ∧
       (∑' j : ℤ, (F (U n j, U n (j + 1)) - F (U n (j - 1), U n j))) = 0 ∧
       Summable (U (n + 1)) ∧
       (∑' j : ℤ, U (n + 1) j * Δx) = ∑' j : ℤ, U n j * Δx) ∧
     (∀ (N : ℕ) [NeZero N] (U : ℕ → ZMod N → ℝ) (n : ℕ)
-        (hupdate : ∀ j : ZMod N,
+        (_hupdate : ∀ j : ZMod N,
           U (n + 1) j = threePointUpdate F (Δt / Δx) (U n) j),
       (∑ j : ZMod N, (F (U n j, U n (j + 1)) - F (U n (j - 1), U n j))) = 0 ∧
       (∑ j : ZMod N, U (n + 1) j * Δx) = ∑ j : ZMod N, U n j * Δx) := by
   constructor
   · intro hlocal hzero U n hU hupdate
-    let g (j : ℤ) := F (U n j, U n (j + 1))
-    have hg : Summable g := summable_interfaceFlux hlocal ((hconsistent 0).trans hzero) hU
-    have hb : Summable (fun j : ℤ => g (j - 1)) := by
-      rw [show (fun j : ℤ => g (j - 1)) = g ∘ (Equiv.addRight (-1 : ℤ)) by
-        funext j
-        simp only [Function.comp_apply, Equiv.coe_addRight, sub_eq_add_neg]]
-      exact (Equiv.addRight (-1 : ℤ)).summable_iff.mpr hg
-    have ht : (∑' j : ℤ, g (j - 1)) = ∑' j : ℤ, g j := by
-      simpa only [sub_eq_add_neg, Equiv.coe_addRight] using (Equiv.addRight (-1 : ℤ)).tsum_eq g
-    have hz : (∑' j : ℤ, (g j - g (j - 1))) = 0 := by rw [hg.tsum_sub hb, ht, sub_self]
-    have he (j : ℤ) : g (j - 1) = F (U n (j - 1), U n j) := by
-      dsimp only [g]
-      rw [sub_add_cancel]
-    have hu : U (n + 1) = fun j : ℤ => U n j - (Δt / Δx) * (g j - g (j - 1)) := by
-      funext j
-      rw [hupdate j, threePointUpdate, he j]
-    have hsum : Summable (U (n + 1)) := hu.symm ▸ hU.sub ((hg.sub hb).mul_left (Δt / Δx))
-    refine ⟨hg, by simpa only [he] using hz, hsum, ?_⟩
-    have hm : (∑' j : ℤ, U (n + 1) j) = ∑' j : ℤ, U n j := by
-      rw [hu, hU.tsum_sub ((hg.sub hb).mul_left (Δt / Δx)), (hg.sub hb).tsum_mul_left,
-        hz, mul_zero, sub_zero]
-    rw [hsum.tsum_mul_right, hU.tsum_mul_right, hm]
+    have hstep : U (n + 1) = threePointUpdate F (Δt / Δx) (U n) := funext hupdate
+    obtain ⟨hflux, htel, hsum, hmass⟩ :=
+      threePointUpdate_tsum_eq F (Δt / Δx) (U n) hlocal ((hconsistent 0).trans hzero) hU
+    rw [hstep]
+    refine ⟨hflux, htel, hsum, ?_⟩
+    rw [hsum.tsum_mul_right, hU.tsum_mul_right, hmass]
   · intro N _ U n hupdate
-    let g (j : ZMod N) := F (U n j, U n (j + 1))
-    have ht : (∑ j : ZMod N, g (j - 1)) = ∑ j : ZMod N, g j := by
-      simpa only [sub_eq_add_neg, Equiv.coe_addRight] using
-        Equiv.sum_comp (Equiv.addRight (-1 : ZMod N)) g
-    have hz : (∑ j : ZMod N, (g j - g (j - 1))) = 0 := by rw [Finset.sum_sub_distrib, ht, sub_self]
-    have he (j : ZMod N) : g (j - 1) = F (U n (j - 1), U n j) := by
-      dsimp only [g]
-      rw [sub_add_cancel]
-    refine ⟨by simpa only [he] using hz, ?_⟩
-    have hu : U (n + 1) = fun j : ZMod N => U n j - (Δt / Δx) * (g j - g (j - 1)) := by
-      funext j
-      rw [hupdate j, threePointUpdate, he j]
-    have hm : (∑ j : ZMod N, U (n + 1) j) = ∑ j : ZMod N, U n j := by
-      rw [hu, Finset.sum_sub_distrib, ← Finset.mul_sum, hz, mul_zero, sub_zero]
-    rw [← Finset.sum_mul, ← Finset.sum_mul, hm]
+    have hstep : U (n + 1) = threePointUpdate F (Δt / Δx) (U n) := funext hupdate
+    obtain ⟨htel, hmass⟩ := threePointUpdate_sum_eq N F (Δt / Δx) (U n)
+    rw [hstep]
+    refine ⟨htel, ?_⟩
+    rw [← Finset.sum_mul, ← Finset.sum_mul, hmass]
 
 end MathlibExt.Analysis.FiniteVolume

@@ -61,3 +61,36 @@ example (u : ℤ → ℝ) (hu : Summable u) :
     2 1 (by norm_num) (by norm_num)).1
       hF.locallyLipschitz (by norm_num) U 0 (by simpa [U] using hu) hstep
   simpa [U] using h
+
+-- The reusable theorems expose the weaker hypotheses directly.
+example (F : ℝ × ℝ → ℝ) (r : ℝ) (u : ZMod 1 → ℝ) :
+    (∑ j : ZMod 1, threePointUpdate F r u j) = ∑ j : ZMod 1, u j :=
+  (threePointUpdate_sum_eq 1 F r u).2
+
+example (u : ℤ → ℝ) (hu : Summable u) :
+    (∑' j : ℤ, threePointUpdate quadraticFlux (-2) u j) = ∑' j : ℤ, u j := by
+  have hF : ContDiff ℝ 1 quadraticFlux :=
+    ((contDiff_fst.pow 2).add (contDiff_snd.pow 2)).div_const 4
+  exact (threePointUpdate_tsum_eq quadraticFlux (-2) u hF.locallyLipschitz
+    (by norm_num [quadraticFlux]) hu).2.2.2
+
+-- The original target retains its full statement in the proved module.
+example
+    (f : ℝ → ℝ) (hf : Continuous f)
+    (F : ℝ × ℝ → ℝ) (hF : Continuous F)
+    (hconsistent : ∀ u : ℝ, F (u, u) = f u)
+    (Δx Δt : ℝ) (hΔx : 0 < Δx) (hΔt : 0 < Δt) :
+    (∀ (_hlocal : LocallyLipschitz F) (_hzero : f 0 = 0)
+        (U : ℕ → ℤ → ℝ) (n : ℕ) (_hU : Summable (U n))
+        (_hupdate : ∀ j : ℤ,
+          U (n + 1) j = threePointUpdate F (Δt / Δx) (U n) j),
+      Summable (fun j : ℤ => F (U n j, U n (j + 1))) ∧
+      (∑' j : ℤ, (F (U n j, U n (j + 1)) - F (U n (j - 1), U n j))) = 0 ∧
+      Summable (U (n + 1)) ∧
+      (∑' j : ℤ, U (n + 1) j * Δx) = ∑' j : ℤ, U n j * Δx) ∧
+    (∀ (N : ℕ) [NeZero N] (U : ℕ → ZMod N → ℝ) (n : ℕ)
+        (_hupdate : ∀ j : ZMod N,
+          U (n + 1) j = threePointUpdate F (Δt / Δx) (U n) j),
+      (∑ j : ZMod N, (F (U n j, U n (j + 1)) - F (U n (j - 1), U n j))) = 0 ∧
+      (∑ j : ZMod N, U (n + 1) j * Δx) = ∑ j : ZMod N, U n j * Δx) :=
+  threePoint_mass_eq f hf F hF hconsistent Δx Δt hΔx hΔt
