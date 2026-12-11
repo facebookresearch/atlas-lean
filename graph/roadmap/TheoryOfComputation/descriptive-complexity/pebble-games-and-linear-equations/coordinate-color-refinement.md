@@ -8,6 +8,10 @@ Stop when a round no longer splits any color. The procedure distinguishes the st
 
 - [Local isomorphisms of pebbled positions](local-isomorphism.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §§1–2, footnote 1 and the algorithm before Theorem 2.4.

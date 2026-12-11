@@ -2,7 +2,7 @@
 
 A $k$-pebble game asks which differences between two finite structures can be exposed while remembering only $k$ pairs of elements. With counting, Duplicator must commit to a bijection before seeing the next vertex. The graph-isomorphism equations offer a different test: an isomorphism is a permutation matrix, whereas a relaxation permits fractional weights. At the first level, fractional isomorphism detects precisely the differences found by vertex color refinement (Tinhofer; Ramana, Scheinerman and Ullman).
 
-At higher levels, the integer Sherali–Adams system matches a weak bijective game. Adding one more level of continuity, but not compatibility, gives the ordinary counting game. The two strict gaps start at three pebbles. The numerical equations use nonnegative real or rational weights. Without counting, the corresponding equations use Boolean arithmetic and also test the loop-free complement.
+At higher levels, the integer Sherali–Adams system matches a weak bijective game. Adding one more level of continuity, but not compatibility, gives the ordinary counting game. The two strict gaps start at three pebbles. The numerical equations use nonnegative real or rational weights. Without counting, the corresponding equations use Boolean arithmetic and also test the loop-free complement. Grohe and Otto state the [integer Boolean correspondence](proof-components/boolean-integer-game.md) in Theorem 5.21. Remark 5.25 claims both a [lower separation](proof-components/plain-lower-gap.md) and an [upper separation](proof-components/plain-upper-gap.md) without counting. Each linked proof obligation records what must be checked for the weak-game rules.
 
 ## Games and finite-variable logic
 

@@ -10,6 +10,10 @@ At level one, the singleton weights form a nonnegative matrix $X$ with every row
 
 - [Continuity and adjacency equations for graph isomorphism](isomorphism-equations.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §§1, 4.1 (Definition 4.1), 5.1 and 5.1.1, displayed systems on pp. 21 and 23.

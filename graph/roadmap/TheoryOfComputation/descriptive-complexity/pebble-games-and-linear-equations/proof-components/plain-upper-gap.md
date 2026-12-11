@@ -6,7 +6,11 @@ For each $k\ge3$, identify witnesses and strategies separating the weak and ordi
 
 - [The ordinary reusable pebble game](../ordinary-pebble-game.md)
 - [The weak pebble game without counting](../weak-ordinary-game.md)
+
+## Proof depends on
+
 - [Moving information across a threshold gadget](threshold-gadget-strategies.md)
+- [Full counting equivalence separates graphs that the weak game cannot](../counting-upper-gap.md) — the witness and strategy analysis of Theorem 5.17(2), not the counting implication alone.
 
 ## Sources
 

@@ -8,6 +8,10 @@ The proof task is to relate a round of color refinement to the counting types of
 - [Equivalence in finite-variable logic with or without counting](../finite-variable-equivalence.md)
 - [Vertex color refinement](../../../../ComputerScience/machine-learning/supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §2, Theorems 2.3–2.4.

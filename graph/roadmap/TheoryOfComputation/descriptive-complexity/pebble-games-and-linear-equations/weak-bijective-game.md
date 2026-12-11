@@ -13,6 +13,10 @@ Write $G\equiv_C^{<k}H$ if Duplicator has a strategy to play indefinitely. The s
 - [Local isomorphisms of pebbled positions](local-isomorphism.md)
 - [Finite simple graphs](../../complexity-classes/weisfeiler-leman-complexity/graph.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §5.1.2, pp. 31–32, Definition 5.12.

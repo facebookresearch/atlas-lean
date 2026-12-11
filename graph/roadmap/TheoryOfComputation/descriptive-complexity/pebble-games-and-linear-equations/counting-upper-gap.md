@@ -4,7 +4,7 @@ For every $k\ge3$ there exist finite graphs $G,H$ such that $G\equiv_C^{<k}H$ bu
 
 ## Proof sketch
 
-The construction inserts a threshold gadget at every edge of the complete graph before playing on its parity companions. The relevant difference is whether Duplicator knows the pair to be removed when committing to the bijection.
+The construction inserts a threshold gadget at every edge of the complete graph before passing to its parity companions. In the alternative presentation of §5.2 (p. 37), both games retain at most $k-1$ pairs between rounds. At capacity, both test the enlarged position with the new pair **before** removing the designated old pair. What differs is the order of the choices: in the full game Duplicator commits to a bijection before Spoiler names the old pair; in the weak game Spoiler names that pair first. In both games Spoiler then selects the new pair from the bijection.
 
 ## Depends on
 

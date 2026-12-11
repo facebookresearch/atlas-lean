@@ -12,6 +12,10 @@ For finite simple graphs the relation to check is adjacency: both edges and none
 
 - [Finite relational structures](../../np-completeness/satisfiability/finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §2, pp. 4–5.

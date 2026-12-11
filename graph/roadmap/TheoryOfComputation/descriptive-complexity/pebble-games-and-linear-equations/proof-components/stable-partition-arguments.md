@@ -8,6 +8,12 @@ For the real case, use partitions of the two vertex sets with matched class size
 - [Boolean isomorphism equations at integer and intermediate levels](../boolean-isomorphism-levels.md)
 - [Vertex color refinement](../../../../ComputerScience/machine-learning/supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md)
 
+## Proof depends on
+
+- [Vertex color refinement characterizes two-variable counting equivalence](../vertex-colors-and-two-variables.md)
+- [The bijective pebble game characterizes counting logic](../counting-game-characterization.md)
+- [The ordinary pebble game characterizes finite-variable logic](../plain-game-characterization.md)
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §§3.3, 4.1–4.2, Lemmas 4.2 and 4.4 and proofs of Theorems 4.3 and 4.6.

@@ -12,6 +12,10 @@ At level one the matrix of singleton weights has no zero row or column and satis
 
 - [Continuity and adjacency equations for graph isomorphism](isomorphism-equations.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §4.2, Definition 4.5; §5.3, pp. 47–48, including the level labels and the sentence specifying the extra continuity level.

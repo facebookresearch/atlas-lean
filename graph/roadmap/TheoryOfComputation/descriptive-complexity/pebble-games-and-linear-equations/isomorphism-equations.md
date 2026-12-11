@@ -20,6 +20,10 @@ Continuity relates a weight to its extensions; compatibility relates extensions 
 
 - [Finite simple graphs](../../complexity-classes/weisfeiler-leman-complexity/graph.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §5, “The equations”, pp. 20–21.

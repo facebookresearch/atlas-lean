@@ -9,6 +9,10 @@ Delete the designated pair, if any, and add $(a',b')$. Duplicator loses if there
 - [Local isomorphisms of pebbled positions](local-isomorphism.md)
 - [Finite simple graphs](../../complexity-classes/weisfeiler-leman-complexity/graph.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Grohe and M. Otto, “Pebble games and linear equations”, *Journal of Symbolic Logic* **80** (2015), 797–844 ([published paper](https://doi.org/10.1017/jsl.2015.28)); [arXiv v3](https://arxiv.org/abs/1204.1990v3), §5.3, p. 48, four rules preceding Theorem 5.20.
