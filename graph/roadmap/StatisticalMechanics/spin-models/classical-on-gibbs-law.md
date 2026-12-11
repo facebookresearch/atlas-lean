@@ -8,10 +8,6 @@ $$
 
 where $\langle\cdot,\cdot\rangle$ is the standard inner product of $\mathbb R^n$, $d\sigma$ is the uniform probability measure on $(\mathbb S^{n-1})^{V(G)}$ and $Z_{G,n,J}$ normalizes $\mu_{G,n,J}$ to a probability measure. The *correlation* of two vertices $x,y\in V(G)$ is $\rho_{x,y}=\mathbb E\langle\sigma_x,\sigma_y\rangle$, for $\sigma$ drawn from $\mu_{G,n,J}$.
 
-## Remarks
-
-**The source's version.** Peled and Spinka define the model with general couplings: "Let $N\geq 1$ be an integer and let $J=(J_{\{i,j\}})_{1\leq i<j\leq N}$ be non-negative real numbers. The spin $O(n)$ model with coupling constants $J$ is the probability measure on $(\mathbb{S}^{n-1})^{N}$ defined by" $d\mu_{n,J}(\sigma):=\frac{1}{Z^{\text{spin}}_{n,J}}\exp\left[\sum_{1\leq i<j\leq N}J_{\{i,j\}}\left\langle\sigma_{i},\sigma_{j}\right\rangle\right]d\sigma$, "where, as before, $d\sigma$ is the uniform probability measure on $(\mathbb{S}^{n-1})^{N}$, $Z^{\text{spin}}_{n,J}$ is chosen to normalize $\mu_{n,J}$ to be a probability measure" (Section 2.3, (9)). They add: "When we speak about the spin $O(n)$ model on a finite graph $G=(V(G),E(G))$ with coupling constants $J=(J_{\{u,v\}})_{\{u,v\}\in E(G)}$, it should be understood that $N=|V(G)|$, that the vertex-set $V(G)$ is identified with $\{1,\ldots,N\}$ and that $J_{\{i,j\}}=0$ for $\{i,j\}\notin E(G)$." (Section 2.3). The page takes $G$ to be a finite subgraph of the square lattice.
-
 ## Sources
 
 - R. Peled and Y. Spinka, "Lectures on the spin and loop $O(n)$ models", in V. Sidoravicius (ed.), *Sojourns in Probability Theory and Statistical Physics – I*, Springer Proceedings in Mathematics & Statistics, Springer, Singapore (2019), 246–320. <https://doi.org/10.1007/978-981-15-0294-1_10>. The published version of the preprint cited next. Locators and quotations are those of arXiv:1708.00058v3.
