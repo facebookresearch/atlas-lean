@@ -332,7 +332,7 @@ private theorem one_step_tail {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0
          _ = _ := by dsimp [p]; ring
   have upper (x : ℕ) : hellinger αA βA αH βH t 1 x ≤ min (exp ((q-b) * x + (p-a))) 1 := by
     have h := (hellinger_bounds αA βA αH βH t 0 0 p q
-      (fun j => ⟨by dsimp only; simp only [zero_mul, zero_add]; positivity, hu j⟩) 1 x).2
+      (fun j => ⟨by simp only [zero_mul, zero_add]; positivity, hu j⟩) 1 x).2
     simpa [affineBound, slope, a, b] using h
   refine ⟨fun x => (upper x).trans (min_le_right _ _), ?_⟩
   have hz := tendsto_pow_atTop_nhds_zero_of_lt_one (exp_nonneg (q-b))
@@ -363,15 +363,18 @@ theorem hellinger_two_step_bound {αA βA αH βH : ℝ≥0} (hiA : 0 < αA) (hi
   have step (n x : ℕ) : HasSum (fun k => W x k * F n k) (F (n+1) x) := first_step ..
   have h0 (x : ℕ) : F 0 x = 1 := by simp [F, hellinger, pathMass, tsum_fintype]
   obtain ⟨h1, htail⟩ := one_step_tail (αA := αA) (αH := αH) hA hH hne t
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (htail.eventually_lt_const (by norm_num : 0 < (1:ℝ)/2))
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
+    (htail.eventually_lt_const (by norm_num : 0 < (1 : ℝ) / 2))
   have h2 (x : ℕ) : F 2 x < F 1 x := by
     apply hasSum_lt (i := N) _ _ (step 1 x) (step 0 x)
     · intro k
+      change W x k * F 1 k ≤ W x k * F 0 k
       rw [h0]
       exact mul_le_mul_of_nonneg_left (h1 _) (hW _ _).le
-    · rw [h0]
-      exact mul_lt_mul_of_pos_left ((hN N le_rfl).trans (by norm_num : (1:ℝ)/2 < 1)) (hW _ _)
-  have prefix (m : ℕ) : ∃ c : ℝ, 1/2 ≤ c ∧ c < 1 ∧ ∀ x < m, F 2 x ≤ c := by
+    · change W x N * F 1 N < W x N * F 0 N
+      rw [h0]
+      exact mul_lt_mul_of_pos_left ((hN N le_rfl).trans (by norm_num : (1 : ℝ) / 2 < 1)) (hW _ _)
+  have finiteBound (m : ℕ) : ∃ c : ℝ, 1 / 2 ≤ c ∧ c < 1 ∧ ∀ x < m, F 2 x ≤ c := by
     induction m with
     | zero => exact ⟨1/2, le_rfl, by norm_num, fun _ h => False.elim (Nat.not_lt_zero _ h)⟩
     | succ m ih =>
@@ -381,7 +384,7 @@ theorem hellinger_two_step_bound {αA βA αH βH : ℝ≥0} (hiA : 0 < αA) (hi
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hx) with h | rfl
       · exact (hm x h).trans (le_max_left _ _)
       · exact le_max_right _ _
-  obtain ⟨c, hc, hc1, hfin⟩ := prefix N
+  obtain ⟨c, hc, hc1, hfin⟩ := finiteBound N
   have hc0 : 0 ≤ c := (by norm_num : (0:ℝ) ≤ 1/2).trans hc
   have block (x : ℕ) : F 2 x ≤ c := by
     rcases lt_or_ge x N with h | h
