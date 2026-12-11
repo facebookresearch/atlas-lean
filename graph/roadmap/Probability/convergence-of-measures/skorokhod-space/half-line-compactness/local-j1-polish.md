@@ -5,6 +5,8 @@ Let $(E,r)$ be a metric space. If $E$ is separable then $D_E[0,\infty)$ in the l
 ## Depends on
 
 - [Skorokhod J1 metric on the half-line](local-j1-metric.md)
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
 ## Proof depends on
 

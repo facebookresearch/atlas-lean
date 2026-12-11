@@ -12,6 +12,7 @@ For each $\delta,S>0$, the map $x\mapsto w'_{\rm EK}(x,\delta,S)$ is Borel measu
 
 - [Skorokhod J1 metric on the half-line](local-j1-metric.md)
 - [Ethier–Kurtz half-line oscillation modulus](half-line-oscillation-modulus.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 

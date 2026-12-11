@@ -15,6 +15,8 @@ The supremum here is of nonnegative oscillations, with value zero for an empty f
 
 - [Skorokhod J1 metric on the half-line](local-j1-metric.md)
 - [Ethier–Kurtz half-line oscillation modulus](half-line-oscillation-modulus.md)
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 

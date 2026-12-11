@@ -12,6 +12,7 @@ The jump-separation condition cannot be dropped. The deterministic pulses $x_m=\
 
 ## Depends on
 
+- [Skorokhod J1 metric on the half-line](half-line-compactness/local-j1-metric.md)
 - [Endpoint-aware modulus for finite-valued càdlàg paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 

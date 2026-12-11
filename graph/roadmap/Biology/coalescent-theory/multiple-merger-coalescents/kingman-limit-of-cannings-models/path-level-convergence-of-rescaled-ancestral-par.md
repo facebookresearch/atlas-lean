@@ -16,6 +16,7 @@ Proof of the bound:
 
 - [Under Möhle–Sagitov, transition matrices converge to Kingman's](tendsto-ancestral-matrix-pow.md)
 - [Finite-dimensional distributions](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Skorokhod J1 metric on the half-line](../../../../Probability/convergence-of-measures/skorokhod-space/half-line-compactness/local-j1-metric.md)
 
 ## Proof depends on
 

@@ -20,6 +20,12 @@ Let $(E,r)$ be complete and separable, and let $(X_m)_{m\ge1}$ be a sequence of 
 
 - [Skorokhod J1 metric on the half-line](local-j1-metric.md)
 - [Ethier–Kurtz half-line oscillation modulus](half-line-oscillation-modulus.md)
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Weak topology on probability measures](../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md) (the topology in its opening definition)
 
 ## Proof depends on
 

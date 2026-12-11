@@ -30,3 +30,5 @@ Compact containment is automatic for finite $E$. The separation test involves th
 ## Sources
 
 - S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, §§5–7, pp. 116–130.
+- N. Freeman and J. M. Swart, [*Skorokhod’s topologies on path space*](https://doi.org/10.30757/ALEA.v23-34), ALEA 23 (2026), 919–961, §1.7, Lemma 1.17 and (1.41), for the half-line topology and restriction at continuity horizons.
+- R. J. Williams, [*Summary of results on path spaces and convergence in distribution for stochastic processes*](https://mathweb.ucsd.edu/~williams/courses/m28917/pathspaceconv.pdf), October 2, 2017, §§C.2 and D.2, Definition C.1 and Theorem D.7, for the half-open modulus and Euclidean-valued compactness and tightness criteria.

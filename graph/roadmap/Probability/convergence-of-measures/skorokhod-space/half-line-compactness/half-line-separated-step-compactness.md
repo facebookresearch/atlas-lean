@@ -5,6 +5,7 @@ Let $(E,r)$ be a metric space, let $\Gamma\subseteq E$ be compact, and fix $\del
 ## Depends on
 
 - [Skorokhod J1 metric on the half-line](local-j1-metric.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
