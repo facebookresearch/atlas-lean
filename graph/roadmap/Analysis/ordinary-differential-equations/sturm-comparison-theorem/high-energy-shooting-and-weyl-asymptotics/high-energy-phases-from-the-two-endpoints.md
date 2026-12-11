@@ -1,0 +1,25 @@
+# High-energy phase estimates for left and right shooting
+
+Consider the regular real equation $-(pu^{\prime})^{\prime}+qu=\lambda ru$ on a finite interval $[a,b]$, where $p\in C^1$, $q,r$ are continuous, $p,r>0$, and **the product $pr$ is $C^1$**. Fix separated boundary lines $\cos\eta\,u-\sin\eta\,pu^{\prime}=0$ at the left and right ends, with angles $\alpha\in[0,\pi)$ and $\beta\in(0,\pi]$, respectively. Let $\theta_a$ be the continuous ordinary phase shot from $\theta_a(\lambda,a)=\alpha$, and $\theta_b$ the phase shot back from $\theta_b(\lambda,b)=\beta-\pi$ for the right boundary line. For $a\le x\le b$ the high-energy estimates are
+
+$$\theta_a(\lambda,x)=\sqrt\lambda\int_a^x\sqrt{r(t)/p(t)}\,dt+O(1),\qquad \theta_b(\lambda,x)=-\sqrt\lambda\int_x^b\sqrt{r(t)/p(t)}\,dt+O(1)$$
+
+as real $\lambda\to+\infty$. The bounded error is an error in the lifted phase, not a statement that the phase modulo a half-turn converges.
+
+## Depends on
+
+- [Modified Prüfer coordinates for a positive scale function](modified-prufer-coordinates.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Modified Prüfer coordinates for a positive scale function](modified-prufer-coordinates.md): for positive $\lambda$ choose $h=\sqrt{\lambda pr}$. Put $X=\sqrt h\,u$ and $Y=pu^{\prime}/\sqrt h$. From the differential equation, $X^{\prime}=h^{\prime}X/(2h)+(h/p)Y$ and $Y^{\prime}=((q-\lambda r)/h)X-h^{\prime}Y/(2h)$. Thus $(YX^{\prime}-XY^{\prime})/(X^2+Y^2)$, the modified phase derivative, has leading term $\sqrt{\lambda}\sqrt{r/p}$; the remaining terms are $-(q/h)\sin^2\widetilde\theta$ and $(h^{\prime}/(2h))\sin(2\widetilde\theta)$.
+- [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): the positive product $pr$ has a positive minimum. The continuous $|q|$ and $|(pr)^{\prime}|$ have finite maxima. Thus the remainder in the scaled phase derivative stays bounded for $\lambda\ge1$.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate from the endpoint with its fixed boundary line. Reversing the direction of integration gives the minus sign for the right shot.
+- [Positive rescaling keeps the lifted Prüfer angles in the same quarter-turn](quarter-turn-control-of-the-phase.md): at the starting endpoint the modified phase has bounded difference from the prescribed phase, and the same quarter-turn bound recovers the ordinary phase at the evaluation point.
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=183), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §5.5, Lemma 5.24, p. 173, (5.106)–(5.107); endpoint phase convention (5.89), p. 168. See the pinned real [square-root derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Sqrt.lean#L68 "Real.hasDerivAt_sqrt") and [bound on sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L676 "Real.abs_sin_le_one").
