@@ -323,10 +323,12 @@ theorem generator_rate_conditions
         by_cases hkl : k = l
         · subst l
           simpa [generator, withinMode, Matrix.one_apply, hab] using hM₀ _ _ ht
-        · simp [generator, withinMode, Matrix.one_apply, hab, hkl]
+        · simp [generator, withinMode, hab, hkl]
     · have ht : (⟨i,a⟩ : Σ i, Fin (m i)) ≠ ⟨j,b⟩ := fun e => h (congrArg Sigma.fst e).symm
       simpa [generator, h] using mul_nonneg (hM₀ _ _ ht) (hp₀ j l)
-  · simpa only [hM] using lift_col M Q p hp hQ (1 : (Σ i, Fin (m i)) → ℝ)
+  · change generator M Q p *ᵥ (fun _ => (1 : ℝ)) = fun _ => 0
+    simpa only [hM, Pi.one_apply, Pi.zero_apply] using
+      lift_col M Q p hp hQ (1 : (Σ i, Fin (m i)) → ℝ)
 
 /-- For finite mode and phase sets with real matrices, let each restart row `pᵢ` have
 mass one and satisfy `pᵢ Qᵢ = 0`. For every top row `v` and real time `t`, evolving the
