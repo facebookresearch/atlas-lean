@@ -18,9 +18,10 @@ import Mathlib.Data.Fintype.Prod
 **Synchronous images** combine one letter from each of two words at every position. The input
 words must have equal length. Bitwise AND, OR and XOR are the three binary-alphabet examples.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(a–c), p. 19
-(PDF p. 78), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>
-(bitwise cases only).
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(a–c), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for closure under bitwise AND, OR and XOR on equal-length binary inputs. The
+arbitrary letter map and the product-state proof are given here.
 -/
 
 @[expose] public section
@@ -32,9 +33,10 @@ variable {α β γ : Type*}
 /-- **Synchronous image of two languages.** For a letter map $f : A \to B \to C$, take all
 words obtained by applying $f$ at corresponding positions of equal-length words in $L$ and $K$.
 
-Source: for bitwise AND, OR and XOR only, Jeff Erickson, *Models of Computation*, Spring 2018,
-Lecture 4, Exercise 7(a–c), p. 19 (PDF p. 78),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(a–c), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise defines the three binary operations. The image for a general map on pairs of letters
+from possibly different alphabets is defined here. -/
 def synchronousImage (f : α → β → γ) (L : Language α) (K : Language β) : Language γ :=
   {w | ∃ x ∈ L, ∃ y ∈ K, x.length = y.length ∧ List.zipWith f x y = w}
 
@@ -75,9 +77,10 @@ languages, possibly over different alphabets, and $f$ maps a pair of letters to 
 letter, the words formed by applying $f$ to equal-length words of $L$ and $K$ position by
 position form a regular language. The alphabets need not be finite.
 
-Source: for bitwise AND, OR and XOR only, Jeff Erickson, *Models of Computation*, Spring 2018,
-Lecture 4, Exercise 7(a–c), p. 19 (PDF p. 78),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(a–c), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks only about the three bitwise operations. Closure for arbitrary letter maps and
+alphabets is proved here. -/
 theorem IsRegular.synchronousImage {L : Language α} {K : Language β}
     (hL : L.IsRegular) (hK : K.IsRegular) (f : α → β → γ) :
     (synchronousImage f L K).IsRegular := by
@@ -101,8 +104,10 @@ variable {L K : Language Bool}
 /-- **Closure under bitwise AND.** The bitwise ANDs of equal-length words from two regular
 binary languages form a regular language.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(a), p. 19
-(PDF p. 78), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(a), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity under bitwise AND of equal-length binary words. The proof here
+specializes the synchronous-image theorem. -/
 theorem IsRegular.bitwiseAnd (hL : L.IsRegular) (hK : K.IsRegular) :
     (Language.synchronousImage Bool.and L K).IsRegular :=
   IsRegular.synchronousImage hL hK Bool.and
@@ -110,8 +115,10 @@ theorem IsRegular.bitwiseAnd (hL : L.IsRegular) (hK : K.IsRegular) :
 /-- **Closure under bitwise OR.** The bitwise ORs of equal-length words from two regular
 binary languages form a regular language.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(b), p. 19
-(PDF p. 78), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(b), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity under bitwise OR of equal-length binary words. The proof here
+specializes the synchronous-image theorem. -/
 theorem IsRegular.bitwiseOr (hL : L.IsRegular) (hK : K.IsRegular) :
     (Language.synchronousImage Bool.or L K).IsRegular :=
   IsRegular.synchronousImage hL hK Bool.or
@@ -119,8 +126,10 @@ theorem IsRegular.bitwiseOr (hL : L.IsRegular) (hK : K.IsRegular) :
 /-- **Closure under bitwise XOR.** The bitwise exclusive ORs of equal-length words from two
 regular binary languages form a regular language.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(c), p. 19
-(PDF p. 78), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(c), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity under bitwise XOR of equal-length binary words. The proof here
+specializes the synchronous-image theorem. -/
 theorem IsRegular.bitwiseXor (hL : L.IsRegular) (hK : K.IsRegular) :
     (Language.synchronousImage Bool.xor L K).IsRegular :=
   IsRegular.synchronousImage hL hK Bool.xor
