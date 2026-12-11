@@ -278,7 +278,7 @@ private theorem chord_le_treeEDist {n : ℕ} (x y : WeightedTree n) :
   | zero => simp
   | succ k ih =>
     rw [Finset.sum_range_succ]
-    exact (edist_triangle _ (WithLp.toLp 2 (p k).val) _).trans (add_le_add_right ih _)
+    exact (edist_triangle _ (WithLp.toLp 2 (p k).val) _).trans (add_le_add ih le_rfl)
 
 /-- For any two trees on the same labels whose positive split families are jointly compatible,
 the BHV distance equals the length of their Euclidean chord, including all pendant coordinates.
@@ -302,7 +302,7 @@ private theorem isClosed_admissible (n : ℕ) : IsClosed (admissible n) := by
   have he : admissible n = ⋂ a : EdgeSplit n, ⋂ b : EdgeSplit n, ⋂ (_ : ¬ Compatible a.val b.val),
       ({w : Weights n | w a = 0} ∪ {w : Weights n | w b = 0}) := by
     ext w
-    simp only [admissible, Set.mem_setOf_eq, Set.mem_iInter, Set.mem_union]
+    simp only [admissible, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_union]
     constructor
     · intro hw a b hn
       by_contra! h
@@ -352,7 +352,9 @@ private theorem edist_cap_le {n : ℕ} (B : ℝ≥0) (x y : WeightedTree n) :
   intro j
   have hl := (LipschitzWith.id.min_const (B : ℝ)) (x.val j : ℝ) (y.val j : ℝ)
   calc edist (min (x.val j) B) (min (y.val j) B) ≤ edist (x.val j) (y.val j) := by
-         simpa only [ENNReal.coe_one, one_mul] using hl
+         change edist ((min (x.val j) B : ℝ≥0) : ℝ) ((min (y.val j) B : ℝ≥0) : ℝ) ≤
+           edist (x.val j : ℝ) (y.val j : ℝ)
+         simpa only [NNReal.coe_min, id_eq, ENNReal.coe_one, one_mul] using hl
        _ ≤ _ := PiLp.edist_apply_le (WithLp.toLp 2 x.val) (WithLp.toLp 2 y.val) j
 
 /-- For two targets on possibly different subsets of a common leaf set, their extension-space
@@ -393,9 +395,11 @@ theorem extensionEDist_eq_zero_iff {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1
       intro x
       apply le_iInf
       intro y
-      have hx := x.property
-      have hy := y.property
-      rw [extensionSpace_eq_preimage] at hx hy
+      have eqOfMem {l : ℕ} (e : Fin (l + 1) ↪ Fin (n + 1)) (V : WeightedTree l)
+          (z : WeightedTree n) (hz' : z ∈ extensionSpace e V) : restrictTree e z = V := by
+        rwa [extensionSpace_eq_preimage] at hz'
+      have hx := eqOfMem f T x.val x.property
+      have hy := eqOfMem g U y.val y.property
       exact (hsep _ (cap_mem_boundedFiber f T hT hx) _ (cap_mem_boundedFiber g U hU hy)).le.trans
         (edist_cap_le B x.val y.val)
     exact (not_lt_of_ge (hz ▸ hlow)) (ENNReal.coe_pos.mpr hr)
@@ -405,7 +409,8 @@ theorem extensionEDist_eq_zero_iff {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1
     apply le_antisymm _ bot_le
     refine (iInf_le_of_le (⟨x, hx'⟩ : extensionSpace f T)
       (iInf_le_of_le (⟨x, hy'⟩ : extensionSpace g U) ?_))
-    have hxx : inCommonOrthant x x := fun a b ha hb => x.property a b (ha.elim id id) (hb.elim id id)
+    have hxx : inCommonOrthant x x := fun a b ha hb =>
+      x.property a b (ha.elim id id) (hb.elim id id)
     simp [treeEDist_eq_chord hxx]
 
 end Phylogenetics.BHV
