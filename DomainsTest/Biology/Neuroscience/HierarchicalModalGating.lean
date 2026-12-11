@@ -74,4 +74,6 @@ example {n : Bool → ℕ} (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ)
   have h := (modal_sojourn_from_outside twoRates Q p false true (by decide) hm hq hp
     (fun _ => 1) w hw 0).2.2
   have hs : Finset.univ.erase true = {false} := by decide
-  simpa [G, hs, mulVec, vecMul, dotProduct, twoRates, submatrix] using h
+  simp only [zero_smul, NormedSpace.exp_zero, one_mulVec] at h
+  simpa [G, hs, mulVec, vecMul, dotProduct, twoRates, submatrix,
+    show (2 : ℝ) * 3 = 6 by norm_num] using h
