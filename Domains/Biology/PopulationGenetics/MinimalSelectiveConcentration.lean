@@ -19,18 +19,37 @@ import Domains.Biology.PopulationGenetics.PairwiseCompetition
 # Minimal selective concentration and the selective window
 
 For a selection-coefficient function `s` with costly resistance (`s 0 = -δ < 0`), continuous
-and strictly increasing on `[0, MIC_susc]` with `0 < s MIC_susc` and `MIC_susc < MIC_res`,
+and strictly increasing on `[0, MIC_susc]` with `0 ≤ MIC_susc`, `0 < s MIC_susc` and
+`MIC_susc < MIC_res`,
 there is a unique interior zero `MSC`, the minimal selective concentration: `s` is negative
 below `MSC` and positive above it up to `MIC_susc`. When `s` is also positive between the two
 MICs, the selective concentrations below `MIC_res` are exactly `(MSC, MIC_res)`, strictly
-containing `(MIC_susc, MIC_res)`. Under the pairwise-competition recurrence
+containing `(MIC_susc, MIC_res)`. Under positive abundances at every generation, positive
+constant fitnesses with `w_R / w_S = Real.exp (s c)` and the pairwise-competition recurrence of
 `Domains.Biology.PopulationGenetics.PairwiseCompetition.selection_coefficient_pairwise_competition`,
-the resistant frequency (`resistantFrequency`) strictly decreases with generation count below
-`MSC` and strictly increases above it, including throughout the extended window. An affine model
+the resistant frequency strictly decreases in generation count for `c ∈ [0, MSC)` and strictly
+increases for `c ∈ (MSC, MIC_susc]`; when `s` is also positive on `(MIC_susc, MIC_res)`, it strictly
+increases for every `c ∈ (MSC, MIC_res)`. An affine model
 `s c ≈ -δ + β * c` gives `|MSC - δ / β| ≤ ε / β` from an error bound `ε` on `[0, MIC_susc]`
 within some positive radius of `MSC`, for positive slope `β`; exactly `MSC = δ / β` when the
 model holds on the interval, and for another affine model with the same slope and cost
 `0 < δ' ≤ δ`, its zero is `(δ' / δ) * MSC`.
+
+## Main results
+
+* `WantedExt.Biology.MinimalSelectiveConcentrationWanted.resistantFrequency` defines the
+  resistant strain's frequency.
+* `WantedExt.Biology.MinimalSelectiveConcentrationWanted.minimal_selective_concentration`
+  proves existence and uniqueness of MSC, selection signs, the conditional selective window,
+  frequency monotonicity, and the affine approximation and scaling conclusions described above.
+
+The private lemmas `WantedExt.Biology.MinimalSelectiveConcentrationWanted.freq_eq`,
+`WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictMono_ratio_of_pos` and
+`WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictAnti_ratio_of_neg` express frequency
+through the abundance ratio and obtain ratio monotonicity from the affine log-ratio trajectory.
+`WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictMono_freq_of_ratio_mono` and
+`WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictAnti_freq_of_ratio_anti` transfer
+ratio monotonicity to frequency monotonicity.
 
 ## References
 
@@ -48,7 +67,8 @@ namespace WantedExt.Biology.MinimalSelectiveConcentrationWanted
 noncomputable def resistantFrequency (N_R N_S : ℕ → ℝ) (t : ℕ) : ℝ :=
   N_R t / (N_R t + N_S t)
 
-/-- With `0 < N_S t`, the resistant frequency at `t` equals the abundance ratio over itself
+/-- `WantedExt.Biology.MinimalSelectiveConcentrationWanted.freq_eq`.
+With `0 < N_S t`, the resistant frequency at `t` equals the abundance ratio over itself
 plus one: `resistantFrequency N_R N_S t = (N_R t / N_S t) / (N_R t / N_S t + 1)`. -/
 private lemma freq_eq (N_R N_S : ℕ → ℝ) (t : ℕ) (hSt : 0 < N_S t) :
     resistantFrequency N_R N_S t = (N_R t / N_S t) / (N_R t / N_S t + 1) := by
@@ -56,7 +76,8 @@ private lemma freq_eq (N_R N_S : ℕ → ℝ) (t : ℕ) (hSt : 0 < N_S t) :
   have hSne : N_S t ≠ 0 := ne_of_gt hSt
   field_simp
 
-/-- If positive abundances give the affine log-ratio trajectory
+/-- `WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictMono_ratio_of_pos`.
+If positive abundances give the affine log-ratio trajectory
 `log (N_R t / N_S t) = log (N_R 0 / N_S 0) + σ * t` with positive slope `σ`, the abundance
 ratio is strictly increasing in the generation count, since `Real.log` is strictly increasing
 on positive reals. -/
@@ -73,7 +94,8 @@ private lemma strictMono_ratio_of_pos (N_R N_S : ℕ → ℝ) (σ : ℝ)
   have hmul : σ * (a : ℝ) < σ * (b : ℝ) := mul_lt_mul_of_pos_left hcast hσ
   linarith
 
-/-- If positive abundances give the affine log-ratio trajectory
+/-- `WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictAnti_ratio_of_neg`.
+If positive abundances give the affine log-ratio trajectory
 `log (N_R t / N_S t) = log (N_R 0 / N_S 0) + σ * t` with negative slope `σ`, the abundance
 ratio is strictly decreasing in the generation count, since `Real.log` is strictly increasing
 on positive reals. -/
@@ -90,7 +112,8 @@ private lemma strictAnti_ratio_of_neg (N_R N_S : ℕ → ℝ) (σ : ℝ)
   have hmul : σ * (b : ℝ) < σ * (a : ℝ) := mul_lt_mul_of_neg_left hcast hσ
   linarith
 
-/-- The map `x ↦ x / (x + 1)` is strictly increasing on positive reals, so a positive
+/-- `WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictMono_freq_of_ratio_mono`.
+The map `x ↦ x / (x + 1)` is strictly increasing on positive reals, so a positive
 strictly increasing ratio gives a strictly increasing frequency. -/
 private lemma strictMono_freq_of_ratio_mono (R : ℕ → ℝ) (hR : ∀ t, 0 < R t)
     (hmono : StrictMono R) : StrictMono (fun t => R t / (R t + 1)) := by
@@ -103,7 +126,8 @@ private lemma strictMono_freq_of_ratio_mono (R : ℕ → ℝ) (hR : ∀ t, 0 < R
   have hneg : R a - R b < 0 := sub_neg.mpr h
   linarith
 
-/-- The map `x ↦ x / (x + 1)` is strictly increasing on positive reals, so a positive
+/-- `WantedExt.Biology.MinimalSelectiveConcentrationWanted.strictAnti_freq_of_ratio_anti`.
+The map `x ↦ x / (x + 1)` is strictly increasing on positive reals, so a positive
 strictly decreasing ratio gives a strictly decreasing frequency. -/
 private lemma strictAnti_freq_of_ratio_anti (R : ℕ → ℝ) (hR : ∀ t, 0 < R t)
     (hanti : StrictAnti R) : StrictAnti (fun t => R t / (R t + 1)) := by

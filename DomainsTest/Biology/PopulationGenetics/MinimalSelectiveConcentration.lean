@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MinimalSelectiveConcentration
+import Domains.Biology.PopulationGenetics.MinimalSelectiveConcentration
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Order.Interval.Set.Basic
 
@@ -36,7 +36,7 @@ e1002158, Results, Materials and Methods ("Competition experiments") and Discuss
 https://doi.org/10.1371/journal.ppat.1002158.
 -/
 
-namespace DomainsTest.Biology.MinimalSelectiveConcentration
+namespace DomainsTest.Biology.PopulationGenetics.MinimalSelectiveConcentration
 
 open WantedExt.Biology.MinimalSelectiveConcentrationWanted
 
@@ -161,4 +161,4 @@ example :
     exact hs2ne hsMSC
   exact ⟨MSC, hMSC_mem, hsMSC, hbnd, hne⟩
 
-end DomainsTest.Biology.MinimalSelectiveConcentration
+end DomainsTest.Biology.PopulationGenetics.MinimalSelectiveConcentration
