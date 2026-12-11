@@ -97,6 +97,22 @@ example : smallSampleMoments (fourStar ℤ) 3 = (4,60,920,14400) := by decide
 #guard rawMoment (fourStar ℚ) 3 2 == 230/9
 #guard rawMoment (fourStar ℚ) 3 3 == 400/3
 
+-- The paired algorithm measures the field operations of the same numerical run. Each of the
+-- seven table calls visits four tips, four stems and three joins: 2728 operations per pass.
+#guard rawMomentProfile (fourStar ℚ) 3 1 == (5, 19486)
+#guard rawMomentProfile (fourStar ℚ) 3 2 == (230/9, 19487)
+#guard rawMomentProfile (fourStar ℚ) 3 3 == (400/3, 19488)
+#guard exactSupportProfile 4 (fun k => (k : ℚ)) 0 == (0, 1)
+#guard exactSupportProfile 4 (fun k => (k : ℚ)) 2 == (-1, 10)
+
+-- The positive branch uses all three measured moments. On the zero-variance branch neither
+-- the value nor the work of the delayed third computation can affect the result.
+example : finishProfile (5, 19486) (230/9, 19487) (fun _ => (400/3, 19488)) =
+    (some 0, 58477) := by norm_num [finishProfile, binaryStep, powerSteps]
+
+example (third : Unit → ℝ × ℕ) : finishProfile (5, 19486) (25, 19487) third = (none, 38977) := by
+  norm_num [finishProfile, binaryStep, powerSteps]
+
 -- Independently enumerate the four actual subsets and the unordered pairs within each.
 private def bruteFour (g : ℚ → ℚ) : ℚ :=
   (∑ A ∈ (Finset.univ : Finset (Fin 4)).powersetCard 3,

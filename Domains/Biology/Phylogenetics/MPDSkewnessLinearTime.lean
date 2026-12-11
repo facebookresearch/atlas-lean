@@ -928,7 +928,7 @@ requires distinct tip labels and `r ≤ s`.
 
 Sources: Tsirogiannis and Sandel (2014), Theorem 3; corrected moment assembly derived here,
 https://doi.org/10.1186/1748-7188-9-15. -/
-noncomputable def computedSkewness {V : Type*} (t : Traversal V ℝ) (r : ℕ) : Option ℝ :=
+private noncomputable def skewnessValue {V : Type*} (t : Traversal V ℝ) (r : ℕ) : Option ℝ :=
   let μ := rawMoment t r 1
   let v := rawMoment t r 2 - μ^2
   if 0 < v then some ((rawMoment t r 3 - 3*μ*v - μ^3) / (Real.sqrt v)^3) else none
@@ -969,11 +969,11 @@ variance, including a full-population sample. MPD is totalized to zero for `r < 
 
 Sources: Tsirogiannis and Sandel (2014), Theorem 3; correctness of the bounded tree recurrence
 and the treatment of zero variance are derived here, https://doi.org/10.1186/1748-7188-9-15. -/
-theorem computedSkewness_eq {V : Type*} [DecidableEq V] (t : Traversal V ℝ) (ht : Separated t)
+private theorem skewnessValue_eq {V : Type*} [DecidableEq V] (t : Traversal V ℝ) (ht : Separated t)
     (r : ℕ) (hr : r ≤ tipCount t) :
-    computedSkewness t r = skewness (tipSet t) (traversalCost t) r := by
+    skewnessValue t r = skewness (tipSet t) (traversalCost t) r := by
   have hrs : r ≤ (tipSet t).card := (tipCount_eq t ht) ▸ hr
-  rw [computedSkewness, rawMoment_eq t ht r hr, rawMoment_eq t ht r hr, rawMoment_eq t ht r hr,
+  rw [skewnessValue, rawMoment_eq t ht r hr, rawMoment_eq t ht r hr, rawMoment_eq t ht r hr,
     skewness_eq_raw_moments _ _ hrs]
   dsimp only [Fin.val_one, Fin.isValue]
   simp only [pow_one, variance_identity _ (Finset.powersetCard_nonempty.mpr hrs)]
@@ -990,70 +990,149 @@ def nodeCount {V W : Type*} : Traversal V W → ℕ
   | .stem _ t => nodeCount t + 1
   | .join l r => nodeCount l + nodeCount r + 1
 
-/-- Scalar-operation bounds for `atom`, `mix`, and `edgeTerm`, respectively: feed their actual
-formulas registers costing zero to read, charge one for each addition, subtraction or
-multiplication, and bound the cost of a natural power by repeated multiplication. Constants,
-integer-to-field casts and register reads are free in this arithmetic model.
+/-- Apply one binary scalar instruction to two computed arguments. Return its value together
+with both argument costs plus one. Reading a previously materialized register uses cost zero.
 
-Sources: Tsirogiannis and Sandel (2014), Theorem 3; the arithmetic model and the symbolic
-cost interpretation are derived here, https://doi.org/10.1186/1748-7188-9-15. -/
-def kernelCosts : ℕ × ℕ × ℕ :=
-  letI : Add (ULift.{0} ℕ) := ⟨fun a b => ⟨a.down+b.down+1⟩⟩
-  letI : Sub (ULift.{0} ℕ) := ⟨fun a b => ⟨a.down+b.down+1⟩⟩
-  letI : Mul (ULift.{0} ℕ) := ⟨fun a b => ⟨a.down+b.down+1⟩⟩
-  letI : Pow (ULift.{0} ℕ) ℕ := ⟨fun a n => ⟨n*a.down+n⟩⟩
-  letI : NatCast (ULift.{0} ℕ) := ⟨fun _ => ⟨0⟩⟩
-  letI : OfNat (ULift.{0} ℕ) 1 := ⟨⟨0⟩⟩
-  letI : OfNat (ULift.{0} ℕ) 2 := ⟨⟨0⟩⟩
-  letI : OfNat (ULift.{0} ℕ) 3 := ⟨⟨0⟩⟩
-  let z : ULift.{0} ℕ := ⟨0⟩
-  let regs : M4 (ULift.{0} ℕ) := (z,z,z,z)
-  let charge := fun v : M4 (ULift.{0} ℕ) => v.1.down+v.2.1.down+v.2.2.1.down+v.2.2.2.down
-  (charge (atom z),charge (mix regs regs),(edgeTerm z 0 0).down)
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; unit-cost interpreter defined here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def binaryStep {A B C : Type*} (op : A → B → C) (a : A × ℕ) (b : B × ℕ) : C × ℕ :=
+  (op a.1 b.1, a.2 + b.2 + 1)
 
-/-- Run one materialized seven-row table over a commutative ring and return its arithmetic
-budget with the table. Tips require two atoms (a skipped site one); each of the seven stem
-rows needs one edge term, atom and convolution. The join row of index `i` sums `i+1`
-convolutions, with four scalar additions per summand. Child work is charged once per child.
-The bounds count field/ring arithmetic, not bit complexity of scalar representations.
+/-- In a monoid, evaluate the power of a register by multiplying into an accumulator initially
+one, once per unit of the natural exponent; return the accumulator and the multiplication count.
 
-Sources: Tsirogiannis and Sandel (2014), Lemmas 1–2; the instrumented evaluation is derived
-here, https://doi.org/10.1186/1748-7188-9-15. -/
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; power instruction schedule defined here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def powerSteps {W : Type*} [Monoid W] (x : W) : ℕ → W × ℕ
+  | 0 => (1, 0)
+  | n + 1 => binaryStep (· * ·) (powerSteps x n) (x, 0)
+
+private theorem powerSteps_spec {W : Type*} [Monoid W] (x : W) (n : ℕ) :
+    powerSteps x n = (x ^ n, n) := by
+  induction n with
+  | zero => simp [powerSteps]
+  | succ n ih => simp [powerSteps, binaryStep, ih, pow_succ]
+
+/-- Form the four moments of a single ring element, running the two power instructions and
+returning the combined count. The input and the constant one are registers.
+
+Sources: Tsirogiannis and Sandel (2014), Lemma 2; instrumented moment atom derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def atomProfile {W : Type*} [CommRing W] (x : W) : M4 W × ℕ :=
+  let a := powerSteps x 2
+  let b := powerSteps x 3
+  ((1, x, a.1, b.1), a.2 + b.2)
+
+private theorem atomProfile_spec {W : Type*} [CommRing W] (x : W) :
+    atomProfile x = (atom x, 5) := by simp [atomProfile, powerSteps_spec, atom]
+
+/-- Evaluate the four convolution expressions on ring-valued registers with measured addition
+and multiplication. Return all four results and the sum of their actual scalar instruction counts.
+
+Sources: Tsirogiannis and Sandel (2014), Lemma 2; instrumented convolution derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def mixProfile {W : Type*} [CommRing W] (a b : M4 W) : M4 W × ℕ :=
+  letI : Add (W × ℕ) := ⟨binaryStep (· + ·)⟩
+  letI : Mul (W × ℕ) := ⟨binaryStep (· * ·)⟩
+  letI : OfNat (W × ℕ) 2 := ⟨(2, 0)⟩
+  letI : OfNat (W × ℕ) 3 := ⟨(3, 0)⟩
+  let regs := fun v : M4 W => ((v.1, 0), (v.2.1, 0), (v.2.2.1, 0), (v.2.2.2, 0))
+  let c := mix (regs a) (regs b)
+  ((c.1.1, c.2.1.1, c.2.2.1.1, c.2.2.2.1), c.1.2 + c.2.1.2 + c.2.2.1.2 + c.2.2.2.2)
+
+private theorem mixProfile_spec {W : Type*} [CommRing W] (a b : M4 W) :
+    mixProfile a b = (mix a b, 19) := rfl
+
+/-- Compute one stem row for a ring, weight `w`, target `k`, selected count `i` and a materialized
+child row. Compute the edge shift, its atom and the convolution exactly once each.
+
+Sources: Tsirogiannis and Sandel (2014), Lemmas 1–2; measured row recurrence derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def stemProfile {W : Type*} [CommRing W] (w : W) (k i : ℕ) (a : M4 W) : M4 W × ℕ :=
+  let d := binaryStep (· * ·) (binaryStep (· * ·) (w, 0) ((i : W), 0))
+    (binaryStep (· - ·) ((k : W), 0) ((i : W), 0))
+  let p := atomProfile d.1
+  let q := mixProfile a p.1
+  (q.1, d.2 + p.2 + q.2)
+
+private theorem stemProfile_spec {W : Type*} [CommRing W] (w : W) (k i : ℕ) (a : M4 W) :
+    stemProfile w k i a = (mix a (atom (edgeTerm w k i)), 27) := by
+  simp [stemProfile, binaryStep, edgeTerm, atomProfile_spec, mixProfile_spec]
+
+/-- Materialize each of seven measured rows once, then read the value and work projections from
+that vector. The work is the sum of the seven row counts; register reads have zero scalar cost.
+
+Sources: Tsirogiannis and Sandel (2014), Lemma 2; finite tabulation derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def materializeSeven {A : Type*} (f : Fin 7 → A × ℕ) : Vector A 7 × ℕ :=
+  let entries := Vector.ofFn f
+  (entries.map Prod.fst, ∑ i : Fin 7, entries[i.val].2)
+
+private theorem materializeSeven_spec {A : Type*} (f : Fin 7 → A × ℕ) :
+    materializeSeven f = (Vector.ofFn fun i => (f i).1, ∑ i : Fin 7, (f i).2) := by
+  apply Prod.ext
+  · ext i hi
+    simp [materializeSeven]
+  · simp [materializeSeven]
+
+private theorem fst_sum {A W : Type*} [AddCommMonoid W] (s : Finset A) (f : A → W × ℕ) :
+    (∑ i ∈ s, f i).1 = ∑ i ∈ s, (f i).1 := map_sum (AddMonoidHom.fst W ℕ) f s
+
+private theorem snd_sum {A W : Type*} [AddCommMonoid W] (s : Finset A) (f : A → W × ℕ) :
+    (∑ i ∈ s, f i).2 = ∑ i ∈ s, (f i).2 := map_sum (AddMonoidHom.snd W ℕ) f s
+
+/-- Run the seven-row dynamic program over a commutative ring. Return both its table and the
+number of executed unit scalar instructions. Each join accumulator adds four components per
+summand. Each stem or join reads its child tables once; each emitted row is materialized.
+There is no charge for indexing, bookkeeping or casts.
+
+Sources: Tsirogiannis and Sandel (2014), Lemmas 1–2; measured execution derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
 def tableProfile {V W : Type*} [CommRing W] (k : ℕ) : Traversal V W → Table W × ℕ
-  | .skip => (table k (Traversal.skip : Traversal V W),kernelCosts.1)
-  | .tip v => (table k (.tip v),2*kernelCosts.1)
+  | .skip => materializeSeven fun i => if i.val = 0 then atomProfile 0 else (0, 0)
+  | .tip _ => materializeSeven fun i => if i.val ≤ 1 then atomProfile 0 else (0, 0)
   | .stem w l =>
-    let (a,c) := tableProfile k l
-    (Vector.ofFn (fun i => mix a[i.val] (atom (edgeTerm w k i.val))),
-      c + 7*(kernelCosts.2.2+kernelCosts.1+kernelCosts.2.1))
+    let a := tableProfile k l
+    let z := materializeSeven fun i => stemProfile w k i.val a.1[i.val]
+    (z.1, a.2 + z.2)
   | .join l r =>
-    let (a,c) := tableProfile k l
-    let (b,e) := tableProfile k r
-    (Vector.ofFn (fun i => ∑ j ∈ Finset.range (i.val+1), mix (row a j) (row b (i.val-j))),
-      c+e+∑ i ∈ Finset.range 7, (i+1)*(kernelCosts.2.1+4))
+    let a := tableProfile k l
+    let b := tableProfile k r
+    let z := materializeSeven fun i => ∑ j ∈ Finset.range (i.val + 1),
+      let q := mixProfile (row a.1 j) (row b.1 (i.val - j))
+      (q.1, q.2 + 4)
+    (z.1, a.2 + b.2 + z.2)
 
-/-- For every finite traversal with weights in a commutative ring and every natural target
-`k`, the instrumented pass returns exactly the ordinary table and uses at most `644 N`
-scalar operations in the specified arithmetic model, where `N` is its constructor count.
-No separation or edge-weight sign hypothesis is needed for this cost bound.
+/-- With arbitrary ring weights, for any target `k` and traversal of `N` constructors, the
+measured pass returns the uninstrumented table and executes between `N` and `644 N` scalar
+instructions. This lower bound describes this algorithm, not all algorithms for the statistic.
 
-Sources: Tsirogiannis and Sandel (2014), Lemma 1; this exact bound for the alternative
-bounded-table algorithm is derived here, https://doi.org/10.1186/1748-7188-9-15. -/
+Sources: Tsirogiannis and Sandel (2014), Lemmas 1–2; two-sided cost proof derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
 theorem tableProfile_spec {V W : Type*} [CommRing W] (t : Traversal V W) (k : ℕ) :
-    (tableProfile k t).1 = table k t ∧ (tableProfile k t).2 ≤ 644 * nodeCount t := by
-  have hk : kernelCosts = (5,19,3) := by decide
-  have hj : (∑ i ∈ Finset.range 7, (i+1)*(19+4)) = 644 := by decide
+    (tableProfile k t).1 = table k t ∧ nodeCount t ≤ (tableProfile k t).2 ∧
+      (tableProfile k t).2 ≤ 644 * nodeCount t := by
+  have hj : (∑ i : Fin 7, ∑ _ ∈ Finset.range (i.val + 1), (19 + 4 : ℕ)) = 644 := by decide
   induction t with
-  | skip | tip => simp [tableProfile,nodeCount,hk]
+  | skip =>
+    simp only [tableProfile, table, nodeCount, materializeSeven_spec, atomProfile_spec,
+      apply_ite Prod.fst, apply_ite Prod.snd]
+    exact ⟨trivial, by decide, by decide⟩
+  | tip =>
+    simp only [tableProfile, table, nodeCount, materializeSeven_spec, atomProfile_spec,
+      apply_ite Prod.fst, apply_ite Prod.snd]
+    exact ⟨trivial, by decide, by decide⟩
   | stem w l ih =>
-    obtain ⟨he,hl⟩ := ih
-    simp only [tableProfile,table,nodeCount,hk,he]
-    exact ⟨trivial,by omega⟩
+    obtain ⟨he, hl, hu⟩ := ih
+    simp only [tableProfile, table, nodeCount, materializeSeven_spec, stemProfile_spec, he,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+    exact ⟨trivial, by omega, by omega⟩
   | join l r il ir =>
-    obtain ⟨he,hl⟩ := il
-    obtain ⟨hf,hr⟩ := ir
-    simp only [tableProfile,table,nodeCount,hk,he,hf,hj]
-    exact ⟨trivial,by omega⟩
+    obtain ⟨he, hl, hu⟩ := il
+    obtain ⟨hf, hr, hv⟩ := ir
+    simp only [tableProfile, table, nodeCount, materializeSeven_spec, mixProfile_spec, fst_sum,
+      snd_sum, he, hf, hj]
+    exact ⟨trivial, by omega, by omega⟩
 
 /-- The scalar-work bound for support inversion at index `m`: one subtraction, plus for
 each `i<m` the recursively charged inversion, one multiply and one addition. Only `m≤6`
@@ -1075,33 +1154,180 @@ private theorem inversionWork_eq (m : ℕ) : inversionWork m =
     simp only [Fin.val_castSucc,Fin.val_last,inversionWork]
     omega
 
-/-- For any finite traversal with ring weights, budget the scalar work of the three raw moments
-and skewness: seven table passes for each of three orders, then the inversions, coefficient
-ratios, sums and normalization. Four operations cover each moment's final bounded power and
-division, and 24 cover variance, the sign test, one square root, and the remaining skewness
-arithmetic. A skipped zero-variance branch can only reduce the work.
+/-- Sum measured ring or monoid values over a finite set, starting from zero. Each term is
+computed once and its count includes one scalar accumulator addition.
 
-Sources: Tsirogiannis and Sandel (2014), Theorem 3; this alternative algorithm and its
-scalar-operation budget are derived here, https://doi.org/10.1186/1748-7188-9-15. -/
-def skewnessWork {V W : Type*} [CommRing W] (t : Traversal V W) : ℕ :=
-  3 * ((∑ k : Fin 7, (tableProfile k.val t).2) +
-    (∑ m : Fin 7, (inversionWork m.val + 3)) + 4) + 24
+Sources: Tsirogiannis and Sandel (2014), Lemma 2; measured summation defined here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def sumSteps {A W : Type*} [AddCommMonoid W] (s : Finset A) (f : A → W × ℕ) : W × ℕ :=
+  ∑ i ∈ s, let v := f i; (v.1, v.2 + 1)
 
-/-- For every finite traversal with ring weights, the scalar-operation bound for the three
-raw moments and the final skewness is at most `13524 N + 1200`, where `N` is its node count.
-Neither `r` nor the number of `r`-subsets enters this bound. This is a unit-cost arithmetic
-bound, not a bound on arbitrary-precision bit complexity or on graph serialization.
+private theorem sumSteps_spec {A W : Type*} [AddCommMonoid W] (s : Finset A) (f : A → W × ℕ) :
+    sumSteps s f = (∑ i ∈ s, (f i).1, ∑ i ∈ s, ((f i).2 + 1)) :=
+  Prod.ext (fst_sum _ _) (snd_sum _ _)
 
-Sources: Tsirogiannis and Sandel (2014), Theorem 3; this explicit constant bound is derived
-here, https://doi.org/10.1186/1748-7188-9-15. -/
-theorem skewnessWork_le {V W : Type*} [CommRing W] (t : Traversal V W) :
-    skewnessWork t ≤ 13524*nodeCount t + 1200 := by
-  have h : (∑ k : Fin 7, (tableProfile k.val t).2) ≤ ∑ _ : Fin 7, 644 * nodeCount t :=
-    Finset.sum_le_sum fun k _ => (tableProfile_spec t k.val).2
-  have hc : (∑ m : Fin 7, (inversionWork m.val + 3)) = 388 := by decide
-  simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,smul_eq_mul] at h
-  rw [skewnessWork,hc]
+/-- Evaluate support inversion over a ring, reading `H` as materialized registers. For each
+`i < m`, recursively compute its exact-support contribution, multiply by the binomial coefficient
+and add to the accumulator; finally subtract the sum from `H m`. Return value and scalar work.
+
+Sources: Tsirogiannis and Sandel (2014), equations (13)–(15); measured inversion derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def exactSupportProfile {W : Type*} [Ring W] (s : ℕ) (H : ℕ → W) (m : ℕ) : W × ℕ :=
+  let z := sumSteps Finset.univ fun i : Fin m =>
+    binaryStep (· * ·) (((s - i.val).choose (m - i.val) : W), 0) (exactSupportProfile s H i.val)
+  binaryStep (· - ·) (H m, 0) z
+termination_by m
+
+/-- For any ring, population size `s`, materialized observations `H`, and support size `m`,
+the instrumented inversion returns `exactSupport s H m` in exactly `inversionWork m`
+scalar operations, not counting bounded integer binomial arithmetic.
+
+Sources: Tsirogiannis and Sandel (2014), equation (15); measured inversion proof derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+theorem exactSupportProfile_spec {W : Type*} [Ring W] (s : ℕ) (H : ℕ → W) (m : ℕ) :
+    exactSupportProfile s H m = (exactSupport s H m, inversionWork m) := by
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    rw [exactSupportProfile, exactSupport, inversionWork_eq m, sumSteps_spec]
+    simp only [fun i : Fin m => ih i.val i.isLt, binaryStep, zero_add, Nat.add_assoc]
+    exact Prod.ext rfl (Nat.add_comm _ _)
+
+/-- Evaluate one raw moment of order `j ≤ 3` at sample size `r` on a finite field-weighted
+traversal. Materialize the seven measured table runs, then use their stored rows in measured
+support inversion, reweighting and normalization. Return the value and the actual count;
+there is no second evaluation of a child or table to compute the count.
+
+Sources: Tsirogiannis and Sandel (2014), Lemma 2; measured raw-moment algorithm derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+def rawMomentProfile {V W : Type*} [Field W] (t : Traversal V W) (r : ℕ) (j : Fin 4) : W × ℕ :=
+  let s := tipCount t
+  let h := materializeSeven fun k => let q := tableProfile k.val t; (q.1[k.val], q.2)
+  let z := sumSteps (Finset.range 7) fun m =>
+    let weight := binaryStep (· / ·) ((r.choose m : W), 0) ((s.choose m : W), 0)
+    binaryStep (· * ·) weight (exactSupportProfile s (fun k => component j (row h.1 k)) m)
+  let q := binaryStep (· / ·) z (powerSteps (r.choose 2 : W) j.val)
+  (q.1, h.2 + q.2)
+
+/-- Over any field, for every finite traversal, size `r` and order `j ≤ 3`, the measured raw
+moment equals `rawMoment`. Its returned cost is exactly the sum of its seven measured table
+costs plus `388 + j + 1` scalar operations for support inversion, reweighting and normalization.
+
+Sources: Tsirogiannis and Sandel (2014), Lemma 2; exact cost proof derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+theorem rawMomentProfile_spec {V W : Type*} [Field W] (t : Traversal V W) (r : ℕ) (j : Fin 4) :
+    rawMomentProfile t r j = (rawMoment t r j,
+      (∑ k : Fin 7, (tableProfile k.val t).2) + 388 + j.val + 1) := by
+  have hrows : materializeSeven (fun k : Fin 7 =>
+        let q := tableProfile k.val t; (q.1[k.val], q.2)) =
+      (Vector.ofFn (smallSampleMoments t), ∑ k : Fin 7, (tableProfile k.val t).2) := by
+    rw [materializeSeven_spec]
+    congr 1
+    apply congrArg Vector.ofFn
+    funext k
+    simp only [(tableProfile_spec t k.val).1, smallSampleMoments]
+  have hc : (∑ m ∈ Finset.range 7, (inversionWork m + 3)) = 388 := by decide
+  simp only [rawMomentProfile, hrows, sumSteps_spec, exactSupportProfile_spec, powerSteps_spec,
+    binaryStep, rawMoment, zero_add]
+  congr 1
+  have hsum : (∑ m ∈ Finset.range 7, (1 + inversionWork m + 1 + 1)) = 388 := by
+    simpa only [Nat.add_comm 1 (inversionWork _), Nat.add_assoc] using hc
   omega
+
+private theorem moment_work_bounds {V W : Type*} [Field W] (t : Traversal V W) (r : ℕ) (j : Fin 4) :
+    7 * nodeCount t ≤ (rawMomentProfile t r j).2 ∧
+    (rawMomentProfile t r j).2 ≤ 4508 * nodeCount t + 392 := by
+  have hl : (∑ _ : Fin 7, nodeCount t) ≤ ∑ k : Fin 7, (tableProfile k.val t).2 :=
+    Finset.sum_le_sum fun k _ => (tableProfile_spec t k.val).2.1
+  have hu : (∑ k : Fin 7, (tableProfile k.val t).2) ≤ ∑ _ : Fin 7, 644 * nodeCount t :=
+    Finset.sum_le_sum fun k _ => (tableProfile_spec t k.val).2.2
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hl hu
+  rw [rawMomentProfile_spec]
+  have h := j.isLt
+  constructor <;> dsimp only <;> omega
+
+/-- Given measured first and second real raw moments and a delayed measured third moment,
+compute variance, test positivity, and only on the positive branch evaluate the third moment,
+the standardized numerator, its square-root denominator and the quotient. The value is `none`
+for nonpositive variance. Counts include one for the test and one for a square root when taken.
+
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; branch-sensitive assembly derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+noncomputable def finishProfile (μ m₂ : ℝ × ℕ) (third : Unit → ℝ × ℕ) : Option ℝ × ℕ :=
+  let v := binaryStep (· - ·) m₂ (powerSteps μ.1 2)
+  let positive := binaryStep (fun a b : ℝ => decide (a < b)) (0, 0) (v.1, 0)
+  let priorWork := μ.2 + v.2 + positive.2
+  if positive.1 then
+    let m₃ := third ()
+    let q := binaryStep (· * ·) (binaryStep (· * ·) (3, 0) (μ.1, 0)) (v.1, 0)
+    let num := binaryStep (· - ·) (binaryStep (· - ·) m₃ q) (powerSteps μ.1 3)
+    let root : ℝ × ℕ := (Real.sqrt v.1, 1)
+    let answer := binaryStep (· / ·) num (powerSteps root.1 3)
+    (some answer.1, priorWork + root.2 + answer.2)
+  else (none, priorWork)
+
+private theorem finishProfile_eq (a b : ℝ × ℕ) (c : Unit → ℝ × ℕ) :
+    finishProfile a b c =
+      let v := b.1 - a.1 ^ 2
+      if 0 < v then
+        (some (((c ()).1 - 3 * a.1 * v - a.1 ^ 3) / (Real.sqrt v)^3), a.2 + b.2 + (c ()).2 + 16)
+      else (none, a.2 + b.2 + 4) := by
+  simp only [finishProfile, binaryStep, powerSteps_spec, zero_add, decide_eq_true_eq]
+  split <;> exact Prod.ext (by rfl) (by dsimp only; omega)
+
+/-- Run the measured skewness algorithm on a finite real-weighted traversal for natural sample
+size `r`. Return both skewness and executed scalar instructions; the third raw moment is not
+computed if variance is nonpositive. The sampling interpretation requires separated labels and
+`r ≤ s`. Costs concern this traversal algorithm, not an input-independent lower bound.
+
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; the paired evaluator is derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+noncomputable def computedSkewnessProfile {V : Type*} (t : Traversal V ℝ) (r : ℕ) : Option ℝ × ℕ :=
+  finishProfile (rawMomentProfile t r 1) (rawMomentProfile t r 2) (fun _ => rawMomentProfile t r 3)
+
+/-- For a real-weighted traversal and natural sample size, the computed skewness is the value
+returned by the measured end-to-end evaluation. It is undefined at zero variance.
+
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; measured evaluator derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+noncomputable def computedSkewness {V : Type*} (t : Traversal V ℝ) (r : ℕ) : Option ℝ :=
+  (computedSkewnessProfile t r).1
+
+private theorem profile_value_bounds {V : Type*} (t : Traversal V ℝ) (r : ℕ) :
+    (computedSkewnessProfile t r).1 = skewnessValue t r ∧
+    14 * nodeCount t ≤ (computedSkewnessProfile t r).2 ∧
+    (computedSkewnessProfile t r).2 ≤ 13524 * nodeCount t + 1200 := by
+  obtain ⟨l₁,u₁⟩ := moment_work_bounds t r (1 : Fin 4)
+  obtain ⟨l₂,u₂⟩ := moment_work_bounds t r (2 : Fin 4)
+  obtain ⟨_,u₃⟩ := moment_work_bounds t r (3 : Fin 4)
+  have hv (j : Fin 4) : (rawMomentProfile t r j).1 = rawMoment t r j := by
+    rw [rawMomentProfile_spec]
+  simp only [computedSkewnessProfile, finishProfile_eq, hv, skewnessValue]
+  split <;> refine ⟨rfl, ?_, ?_⟩ <;> dsimp only <;> omega
+
+/-- For every separated real-weighted traversal with decidable tip-label equality and `r ≤ s`,
+the *same run* returns the exact finite-population skewness and an executed scalar count between
+`14 N` and `13524 N + 1200`, with `N` its number of constructors. The lower bound holds even
+when the zero-variance branch skips the third moment. This is Θ(N) for this explicit evaluator
+in the stated scalar model, not a lower bound on other representations or algorithms.
+
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; exact value and two-sided measured cost
+derived here, https://doi.org/10.1186/1748-7188-9-15. -/
+theorem computedSkewnessProfile_spec {V : Type*} [DecidableEq V] (t : Traversal V ℝ)
+    (ht : Separated t) (r : ℕ) (hr : r ≤ tipCount t) :
+    let run := computedSkewnessProfile t r
+    run.1 = skewness (tipSet t) (traversalCost t) r ∧
+      14 * nodeCount t ≤ run.2 ∧ run.2 ≤ 13524 * nodeCount t + 1200 :=
+  ⟨(profile_value_bounds t r).1.trans (skewnessValue_eq t ht r hr), (profile_value_bounds t r).2⟩
+
+/-- For every separated real-weighted traversal with decidable tip-label equality and `r ≤ s`,
+the computed value equals the standardized third central moment, returning `none` at zero variance.
+
+Sources: Tsirogiannis and Sandel (2014), Theorem 3; value projection of the measured algorithm,
+https://doi.org/10.1186/1748-7188-9-15. -/
+theorem computedSkewness_eq {V : Type*} [DecidableEq V] (t : Traversal V ℝ) (ht : Separated t)
+    (r : ℕ) (hr : r ≤ tipCount t) :
+    computedSkewness t r = skewness (tipSet t) (traversalCost t) r :=
+  (computedSkewnessProfile_spec t ht r hr).1
 
 /-! ## Representing every finite graph tree by a linear-size traversal -/
 
@@ -1235,12 +1461,6 @@ private theorem cost_of_path {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (w 
   · rw [cost, ite_eq_right h,
       (hG.existsUnique_path u v).unique (hG.existsUnique_path u v).exists.choose_spec hq]
 
-private theorem cost_symm {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (w : Sym2 V → ℝ)
-    (u v : V) : cost G hG w u v = cost G hG w v u := by
-  obtain ⟨q,hq⟩ := (hG.existsUnique_path u v).exists
-  rw [cost_of_path hG w q hq, cost_of_path hG w q.reverse hq.reverse]
-  simp [SimpleGraph.Walk.edges_reverse]
-
 private theorem peeled_costs {V : Type*} {G : SimpleGraph V} (hG : G.IsTree) (w : Sym2 V → ℝ)
     {x p : V} (hxp : G.Adj x p) (hG' : (G.induce {x}ᶜ).IsTree) :
     let w' := w ∘ Sym2.map (Subtype.val : ({x}ᶜ : Set V) → V)
@@ -1357,7 +1577,7 @@ private theorem realize_aux {L : Type v} [DecidableEq L] (n : ℕ) :
               cost_of_path hG w SimpleGraph.Walk.nil SimpleGraph.Walk.IsPath.nil]
             simp [collapse,crosses,show traversalCost t s(f p,f p) = cost G' ht' w' p' p' from
               hcost p' p',cost]
-          · rw [Sym2.eq_swap, hpair x a ha',cost_symm hG w]
+          · rw [Sym2.eq_swap, hpair x a ha', CommunityDistance.cost_comm G hG w]
         · exact hpair a b hb
 
 private theorem skew_congr {V : Type*} [DecidableEq V] (S : Finset V) (r : ℕ)
@@ -1374,7 +1594,9 @@ private theorem skew_congr {V : Type*} [DecidableEq V] (S : Finset V) (r : ℕ)
   rw [hm, he (fun x => (x-μ)^2), he (fun x => (x-μ)^3)]
 
 /-- Every finite rooted simple tree with real edge weights has a separated tip traversal with
-exactly `3|E| + 1` constructors and field-arithmetic work bounded by `40572|E| + 14724`.
+exactly `3|E| + 1` constructors. For each admissible sample size, the measured skewness
+run returns the mathematical value and incurs between `42|E| + 14` and `40572|E| + 14724`
+scalar operations on that explicit traversal (not including graph serialization).
 Its pair cost agrees on distinct tips with the sum of weights
 along the unique graph path. For every size `r` at most the tip count, its four computed raw
 moments are the uniform averages of powers `0,…,3` of the original graph's MPD, and its
@@ -1390,10 +1612,12 @@ theorem exists_exact_traversal {V : Type*} [Fintype V] [DecidableEq V] (G : Simp
     let S := tips G root
     let d := pairPathCost G hG w
     ∃ t : Traversal V ℝ, Separated t ∧ tipSet t = S ∧ nodeCount t = 3*G.edgeSet.ncard+1 ∧
-      skewnessWork t ≤ 40572*G.edgeSet.ncard+14724 ∧
       (∀ p ∈ tipPairs S, traversalCost t p = d p) ∧ ∀ r ≤ S.card,
-        (∀ j : Fin 4, rawMoment t r j = 𝔼 A ∈ S.powersetCard r, meanPairwiseDistance d A ^ j.val) ∧
-        computedSkewness t r = skewness S d r := by
+        (∀ j : Fin 4, (rawMomentProfile t r j).1 =
+          𝔼 A ∈ S.powersetCard r, meanPairwiseDistance d A ^ j.val) ∧
+        let run := computedSkewnessProfile t r
+        run.1 = skewness S d r ∧ 42 * G.edgeSet.ncard + 14 ≤ run.2 ∧
+          run.2 ≤ 40572 * G.edgeSet.ncard + 14724 := by
   intro S d
   obtain ⟨q,hq,hn,hset,hw⟩ := realize_aux (Fintype.card V) V rfl G hG w (Function.Embedding.refl V)
   let t := retain S q
@@ -1418,16 +1642,17 @@ theorem exists_exact_traversal {V : Type*} [Fintype V] [DecidableEq V] (G : Simp
     exact Finset.sum_congr rfl fun p hp => hcost p <| Finset.mem_filter.mpr
       ⟨Finset.sym2_mono ha (Finset.mem_filter.mp hp).1,(Finset.mem_filter.mp hp).2⟩
   have hnodes : nodeCount t = 3*G.edgeSet.ncard+1 := by change nodeCount (retain S q) = _; omega
-  refine ⟨t,ht,hS,hnodes,by have := skewnessWork_le t; omega,hcost,?_⟩
+  refine ⟨t, ht, hS, hnodes, hcost, ?_⟩
   intro r hr
   have hh : r ≤ tipCount t := by rw [tipCount_eq t ht,hS]; exact hr
   constructor
   · intro j
-    rw [rawMoment_eq t ht r hh, hS]
+    rw [rawMomentProfile_spec, rawMoment_eq t ht r hh, hS]
     exact Finset.expect_congr rfl fun A ha =>
       congrArg (· ^ j.val) (hmp A (Finset.mem_powersetCard.mp ha).1)
-  · rw [computedSkewness_eq t ht r hh,hS]
-    exact skew_congr S r _ _ hmp
+  · obtain ⟨hv, hl, hu⟩ := computedSkewnessProfile_spec t ht r hh
+    rw [hS] at hv
+    exact ⟨hv.trans (skew_congr S r _ _ hmp), by omega, by omega⟩
 
 end TreeMoments
 
