@@ -261,7 +261,8 @@ theorem isothermal_fixation [Nonempty V] (A B : Network V) {r : ℝ} (hr : 0 < r
   have h : f = fixationProbFrom (period A B r t) := (fixation_system_iff A B hr ht hc f).mpr
     ⟨by simp [f], by simp [f, moranFixation_self hr Fintype.card_ne_zero], by
       change (K A r ^ t * K B r ^ t) *ᵥ f = f
-      rw [← mulVec_mulVec, fixed_pow (regular_fixed B hb hr) t, fixed_pow (regular_fixed A ha hr) t]⟩
+      rw [← mulVec_mulVec, fixed_pow (regular_fixed B hb hr) t,
+        fixed_pow (regular_fixed A ha hr) t]⟩
   exact (congrFun h S).symm
 
 private def mark (w : V) (S : Finset V) : ℝ := if w ∈ S then 1 else 0
@@ -296,7 +297,8 @@ private theorem neutral_preserves [Nonempty V] (A : Network V) : PreservesMargin
   have h : K A 1 *ᵥ mark w = ∑ u, ∑ v, p u v • mark (if w = v then u else w) := by
     funext S
     change (∑ T, replacementMatrix (bdWeight A.weight 1) S T * mark w T) = _
-    simp only [sum_replacementMatrix_mul, indep, hcopy, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [sum_replacementMatrix_mul, indep, hcopy, Finset.sum_apply, Pi.smul_apply,
+      smul_eq_mul]
   rw [h]
   simp only [map_sum, map_smul, hL, smul_eq_mul, mul_one]
   exact sum_bdWeight one_pos A.strength_pos ∅
@@ -336,5 +338,107 @@ theorem neutral_fixation [Nonempty V] (A B : Network V) {t : ℕ} (ht : t ≠ 0)
   simp only [hone] at hsum
   have heq := tendsto_nhds_unique hsum (tendsto_const_nhds (x := (1 : ℝ)))
   exact congrArg (fun a : ℝ => a / Fintype.card V) heq
+
+/-- In the stochastic-switching model on two weighted networks, a row of the backward operator
+first updates the mutant set using the current network (`false` for `A`, `true` for `B`), then
+switches the phase with probability `p`. Thus the continuation at the new set `T` is
+`(1-p) f(b,T) + p f(!b,T)`. This is a stochastic expectation for a finite nonempty population,
+positive relative mutant fitness `r` and `0 ≤ p ≤ 1`; outside these conditions it is just a sum.
+
+Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.4, Eq. (18). -/
+noncomputable def markovStep (A B : Network V) (r p : ℝ) (f : Bool → Finset V → ℝ)
+    (b : Bool) (S : Finset V) : ℝ := ∑ T, bdMatrix (if b then B else A).weight r S T *
+      ((1 - p) * f b T + p * f (!b) T)
+
+/-- For two stochastic-switching phases on a finite population, the fixation value from phase
+`b` and mutant set `S` is the limit of the `n`-step backward operator on the indicator of the
+all-mutant set. For a nonempty population with positive fitness and `p ∈ [0,1]`, these iterates
+are the probabilities of fixation by time `n` and converge; elsewhere `limUnder` is total.
+
+Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.4, Eqs. (18), (20)–(22). -/
+noncomputable def markovFixationFrom (A B : Network V) (r p : ℝ) (b : Bool) (S : Finset V) : ℝ :=
+  limUnder atTop fun n : ℕ => (markovStep A B r p)^[n] (fun _ T => if T = univ then 1 else 0) b S
+
+/-- On two symmetric nonnegative weighted networks with positive strengths on the same nonempty
+finite population, positive mutant fitness, and switching probability `p ∈ [0,1]`, the two-phase
+fixation vector is the *least nonnegative solution* of the linear first-step equations, with
+value zero at extinction and one at fixation in either phase. This characterization works even
+if the network is disconnected or `p = 0`, when other solutions need not be excluded by the
+two boundary values alone.
+
+Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.4, Eqs. (18), (20)–(22);
+least-solution characterization derived here by finite-horizon iteration. -/
+theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 0 < r)
+    (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    IsLeast {f : Bool → Finset V → ℝ | 0 ≤ f ∧ (∀ b, f b ∅ = 0 ∧ f b univ = 1) ∧
+      markovStep A B r p f = f} (markovFixationFrom A B r p) := by
+  let F := markovStep A B r p
+  let g : Bool → Finset V → ℝ := fun _ T => if T = univ then 1 else 0
+  let f (n : ℕ) := F^[n] g
+  have next (n : ℕ) : f (n+1) = F (f n) := Function.iterate_succ_apply' F n g
+  have monoF : Monotone F := by
+    intro u v h b S
+    apply sum_le_sum
+    intro T _
+    apply mul_le_mul_of_nonneg_left _ (nonneg_of_mem_rowStochastic (stoch (if b then B else A) hr))
+    exact add_le_add (mul_le_mul_of_nonneg_left (h b T) (sub_nonneg.mpr hp.2))
+      (mul_le_mul_of_nonneg_left (h (!b) T) hp.1)
+  have constF (c : ℝ) : F (fun _ _ => c) = fun _ _ => c := by
+    funext b S
+    simp only [F, markovStep, show (1-p)*c + p*c = c by ring, ← sum_mul,
+      sum_row_of_mem_rowStochastic (stoch (if b then B else A) hr), one_mul]
+  have bounds (n : ℕ) : (fun _ _ => (0 : ℝ)) ≤ f n ∧ f n ≤ fun _ _ => 1 := by
+    induction n with
+    | zero => constructor <;> intro b S <;> change _ ≤ _ <;> simp [f, g] <;> split <;> norm_num
+    | succ n ih =>
+      rw [next]
+      exact ⟨by simpa only [constF] using monoF ih.1, by simpa only [constF] using monoF ih.2⟩
+  have boundary (n : ℕ) (b : Bool) : f n b ∅ = 0 ∧ f n b univ = 1 := by
+    induction n generalizing b with
+    | zero => simp [f, g, univ_nonempty.ne_empty.symm]
+    | succ n ih =>
+      rw [next]
+      constructor
+      · simp [F, markovStep, apply_of_absorbing (stoch (if b then B else A) hr)
+          (atEmpty (if b then B else A) hr), ite_mul, (ih _).1]
+      · simp [F, markovStep, apply_of_absorbing (stoch (if b then B else A) hr)
+          (atFull (if b then B else A) hr), ite_mul, (ih _).2]
+  have inc : Monotone f := monotone_nat_of_le_succ (by
+    intro n
+    induction n with
+    | zero =>
+      intro b S
+      by_cases h : S = univ
+      · subst S; rw [(boundary 0 b).2, (boundary 1 b).2]
+      · simpa [f, g, h] using (bounds 1).1 b S
+    | succ n ih =>
+      calc f (n + 1) = F (f n) := next n
+        _ ≤ F (f (n + 1)) := monoF ih
+        _ = f (n + 2) := (next (n + 1)).symm)
+  have lim (b : Bool) (S : Finset V) : Tendsto (fun n => f n b S) atTop
+      (𝓝 (markovFixationFrom A B r p b S)) := by
+    have l := tendsto_atTop_ciSup (fun m n h => inc h b S)
+      (show BddAbove (Set.range fun n => f n b S) from ⟨1, by rintro _ ⟨n, rfl⟩; exact
+        (bounds n).2 b S⟩)
+    exact l.limUnder_eq ▸ l
+  have least (u : Bool → Finset V → ℝ) (hu : 0 ≤ u)
+      (hb : ∀ b, u b ∅ = 0 ∧ u b univ = 1) (hF : F u = u) (n : ℕ) : f n ≤ u := by
+    induction n with
+    | zero => intro b S; by_cases h : S = univ <;> simp [f, g, h, (hb b).2, hu b S]
+    | succ n ih => rw [next, ← hF]; exact monoF ih
+  refine ⟨⟨fun b S => ge_of_tendsto' (lim b S) (fun n => (bounds n).1 b S), fun b => ⟨?_, ?_⟩,
+    ?_⟩, ?_⟩
+  · exact tendsto_nhds_unique (lim b ∅) (by simpa only [(boundary _ _).1] using
+      (tendsto_const_nhds (x := (0 : ℝ)) : Tendsto _ atTop _))
+  · exact tendsto_nhds_unique (lim b univ) (by simpa only [(boundary _ _).2] using
+      (tendsto_const_nhds (x := (1 : ℝ)) : Tendsto _ atTop _))
+  · funext b S
+    apply tendsto_nhds_unique _ ((lim b S).comp (tendsto_add_atTop_nat 1))
+    change Tendsto (fun n : ℕ => f (n+1) b S) atTop _
+    simp only [next, F, markovStep]
+    exact tendsto_finsetSum _ fun T _ => ((lim b T).const_mul (1-p) |>.add
+      ((lim (!b) T).const_mul p)).const_mul _
+  · rintro u ⟨hu, hb, hF⟩ b S
+    exact le_of_tendsto' (lim b S) fun n => least u hu hb hF n b S
 
 end SwitchingTemporalFixation
