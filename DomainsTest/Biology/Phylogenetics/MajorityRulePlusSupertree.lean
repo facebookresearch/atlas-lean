@@ -22,13 +22,16 @@ private def quartet : InputTree (Fin 5) where
   valid := by unfold IsTreeOn Compatible; decide
 
 example : Represents 0 {{1, 2}} quartet := by
-  simp [Represents, IsTreeOn, Displays, Compatible, quartet] <;> decide
+  simp [Represents, IsTreeOn, Displays, Compatible, quartet]
+  decide
 
 example : Represents 0 {{1, 2, 4}} quartet := by
-  simp [Represents, IsTreeOn, Displays, Compatible, quartet] <;> decide
+  simp [Represents, IsTreeOn, Displays, Compatible, quartet]
+  decide
 
 example : ¬ Represents 0 {{1, 3}} quartet := by
-  simp [Represents, IsTreeOn, Displays, Compatible, quartet] <;> decide
+  simp [Represents, IsTreeOn, Displays, Compatible, quartet]
+  decide
 
 example : ¬ Represents 0 ∅ quartet := by
-  simp [Represents, IsTreeOn, Displays, Compatible, quartet] <;> decide
+  simp [Represents, IsTreeOn, Displays, Compatible, quartet]
