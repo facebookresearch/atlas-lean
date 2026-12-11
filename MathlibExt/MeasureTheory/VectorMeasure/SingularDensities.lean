@@ -35,9 +35,7 @@ Let $g$ be an integrable function taking values in a real Banach space, on a mea
 $(X,\mathcal S,\mu)$. On a measurable $S\subseteq X$, the measure $g\,d\mu$ assigns zero
 to every measurable subset of $S$ if and only if $g=0$ almost everywhere on $S$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 2,
-p. 278, https://measure.axler.net/; this local test for a Banach-valued density is derived
-here from uniqueness of integrable functions with given set integrals. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem withDensityᵥ_null_subsets_iff_ae_zero {g : X → V} (hg : Integrable g μ)
     {S : Set X} (hS : MeasurableSet S) :
     (∀ T ⊆ S, MeasurableSet T → μ.withDensityᵥ g T = 0) ↔ g =ᵐ[μ.restrict S] 0 := by
@@ -58,9 +56,7 @@ Banach spaces. The measures $g\,d\mu$ and $h\,d\mu$ are mutually singular exactl
 at $\mu$-almost every $x$, either $g(x)=0$ or $h(x)=0$. Singularity means that some
 measurable set and its complement separately carry the two measures.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 2,
-p. 278, https://measure.axler.net/; the source treats scalar densities. The Banach-valued
-version for almost-everywhere strongly measurable representatives is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem withDensityᵥ_mutuallySingular_iff_ae_zero_or {g : X → V} {h : X → W}
     (hg : Integrable g μ) (hh : Integrable h μ) :
     μ.withDensityᵥ g ⟂ᵥ μ.withDensityᵥ h ↔ ∀ᵐ x ∂μ, g x = 0 ∨ h x = 0 := by
@@ -93,8 +89,7 @@ $\int |g|\,d\mu$ and $\int |h|\,d\mu$ both finite. The scalar measures $g\,d\mu$
 $h\,d\mu$ are mutually singular precisely when the product $g(x)h(x)$ vanishes at
 $\mu$-almost every point.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 2,
-p. 278, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem withDensityᵥ_mutuallySingular_iff_mul_ae_zero {𝕜 : Type*} [RCLike 𝕜] {g h : X → 𝕜}
     (hg : Measurable g) (hh : Measurable h) (hgi : (∫⁻ x, ‖g x‖ₑ ∂μ) ≠ ∞)
     (hhi : (∫⁻ x, ‖h x‖ₑ ∂μ) ≠ ∞) :
