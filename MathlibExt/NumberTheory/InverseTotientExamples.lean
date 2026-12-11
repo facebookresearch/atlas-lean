@@ -30,7 +30,7 @@ open Finset
 /-- **Every factorial is a totient.** For every natural $n$ there exists $x$ with
 $\varphi(x)=n!$, including $n=0$.
 
-Source: L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 28–29, p. 76. The witness using the radical of $n!$ is derived here. -/
+Source: posed as an exercise in L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 28–29, p. 76. The witness using the radical of $n!$ is derived here. -/
 public theorem exists_totient_eq_factorial (n : ℕ) : ∃ x : ℕ, x.totient = n.factorial := by
   classical
   let S := n.factorial.primeFactors
@@ -64,7 +64,7 @@ public theorem exists_totient_eq_factorial (n : ℕ) : ∃ x : ℕ, x.totient = 
 /-- **Twice a positive power of seven is never a totient.** No integer $x$ satisfies
 $\varphi(x)=2\cdot7^k$ when $k>0$.
 
-Source: L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 28–29, p. 76. -/
+Source: posed as an exercise in L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 28–29, p. 76. -/
 public theorem totient_ne_two_mul_seven_pow (x k : ℕ) (hk : 0 < k) : x.totient ≠ 2 * 7 ^ k := by
   intro H
   have hx : x ≠ 0 := by rintro rfl; simp at H
