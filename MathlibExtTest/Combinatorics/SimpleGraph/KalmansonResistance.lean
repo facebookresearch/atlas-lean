@@ -29,6 +29,12 @@ example {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     R (v 0) (v 3) + R (v 1) (v 2) ≤ R (v 0) (v 2) + R (v 1) (v 3) :=
   (le_max_right ..).trans (effectiveResistance_kalmanson l r hw conn D h₀ h₁ h₂ h₃)
 
+-- The metric on a connected graph uses exactly the existing effective resistance.
+example {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e) (conn : (underlyingGraph l r).Connected)
+    (a b : V) : (effectiveResistanceMetricSpace l r hw conn).dist a b =
+      effectiveResistance l r w a b := rfl
+
 -- On the unit-conductance square an opposite pair has resistance 1, an adjacent pair 3/4.
 private abbrev next : Fin 4 → Fin 4 := ![1, 2, 3, 0]
 

@@ -39,15 +39,24 @@ such drawings in square coordinates; simplicity of individual edge curves is not
 Sources: V. Gorbounov and A. Kazakov, *Electrical networks and data analysis in phylogenetics*,
 §2.1 (disk embeddings); the weaker drawing conditions used here are derived here. -/
 structure SquareDrawing {V : Type*} (G : SimpleGraph V) where
-  /-- The point occupied by a vertex. -/
+  /-- For each vertex, its position in the closed unit square.
+  Sources: Gorbounov and Kazakov, *Electrical networks and data analysis in phylogenetics*, §2.1
+  (square coordinates for the disk). -/
   point : V → I × I
-  /-- A trace for each edge and each degenerate edge consisting of one vertex. -/
+  /-- For each ordered pair of vertices, a trace, used for edges and for repeated vertices.
+  Sources: Gorbounov and Kazakov, *Electrical networks and data analysis in phylogenetics*, §2.1
+  (edge images; the trace convention is adopted here). -/
   trace : V → V → Set (I × I)
-  /-- A vertex belongs to its own trace. -/
+  /-- Each vertex lies in the trace indexed by itself twice.
+  Sources: derived here, as a convention for vertex traces. -/
   vertex_mem : ∀ u, point u ∈ trace u u
-  /-- Each edge can be traversed within its trace. -/
+  /-- The images of any adjacent vertices can be joined by a path in their trace.
+  Sources: Gorbounov and Kazakov, *Electrical networks and data analysis in phylogenetics*, §2.1
+  (paths along embedded edges). -/
   edge : ∀ {u v}, G.Adj u v → JoinedIn (trace u v) (point u) (point v)
-  /-- Traces with no common endpoint do not meet. -/
+  /-- Traces of pairs whose four cross-pair endpoint comparisons are unequal do not meet.
+  Sources: Gorbounov and Kazakov, *Electrical networks and data analysis in phylogenetics*, §2.1
+  (disjointness in a disk embedding). -/
   separate : ∀ {a b c d}, a ≠ c → a ≠ d → b ≠ c → b ≠ d → Disjoint (trace a b) (trace c d)
 
 end SimpleGraph
@@ -59,8 +68,8 @@ private abbrev clip (z : ℝ) := max 0 (min 1 z)
 private lemma clip_fixed {x q : ℝ} (h : clip (x + q) = x)
     (h₀ : x = 0 → 0 ≤ q) (h₁ : x = 1 → q ≤ 0) : q = 0 := by
   by_cases hlo : x + q ≤ 0
-  · have hx : x = 0 := by simpa [clip, min_eq_right (by linarith : x + q ≤ 1),
-      max_eq_left hlo] using h.symm
+  · have hm : x + q ≤ 1 := by linarith
+    have hx : x = 0 := by simpa [clip, min_eq_right hm, max_eq_left hlo] using h.symm
     linarith [h₀ hx]
   by_cases hhi : 1 ≤ x + q
   · have hx : x = 1 := by simpa [clip, min_eq_left hhi] using h.symm
@@ -143,7 +152,9 @@ private lemma exists_potential (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < 
   have hed (e : E) : Pi.single (l e) 1 - Pi.single (r e) 1 ∈ LinearMap.range B.mulVecLin := by
     refine ⟨Pi.single e 1, ?_⟩
     change B *ᵥ Pi.single e 1 = _
-    rw [Matrix.mulVec_single_one]; ext x; simp [B, orientedIncidence_apply, Pi.single_apply, eq_comm]
+    rw [Matrix.mulVec_single_one]
+    ext x
+    simp [B, orientedIncidence_apply, Pi.single_apply, eq_comm]
   have path := ((underlyingGraph l r).reachable_iff_reflTransGen s t).mp (conn.preconnected s t)
   induction path with
   | refl => simp
@@ -154,7 +165,8 @@ private lemma exists_potential (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < 
       simpa [h₁, h₂] using hh
     · have hh := (LinearMap.range B.mulVecLin).sub_mem ih (hed e)
       rw [h₁, h₂] at hh
-      convert hh using 1 <;> abel
+      convert hh using 1
+      abel
 
 /-- Kirchhoff's current law forces a nondecreasing path from any vertex to the source. -/
 private lemma uphill (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
@@ -197,11 +209,12 @@ private lemma uphill (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
     rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact same
     · exact same.symm
-  apply hs'
-  have path := (G.reachable_iff_reflTransGen x s).mp (conn.preconnected x s)
-  induction path with
-  | refl => exact .refl
-  | tail _ step ih => exact (adj_closed step).mp ih
+  have all_reached (y : V) : S y := by
+    have path := (G.reachable_iff_reflTransGen x y).mp (conn.preconnected x y)
+    induction path with
+    | refl => exact .refl
+    | tail _ step ih => exact (adj_closed step).mp ih
+  exact hs' (all_reached s)
 
 private lemma potential_order (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
     (conn : (underlyingGraph l r).Connected) (D : (underlyingGraph l r).SquareDrawing)
@@ -223,7 +236,7 @@ private lemma resistance_self (l r : E → V) (w : E → ℝ) (a : V) :
     effectiveResistance l r w a a = 0 := by
   have h : {q | ∃ f : V → ℝ, f a = 0 ∧ f a = 1 ∧ q = f ⬝ᵥ (laplacian l r w *ᵥ f)} = ∅ := by
     ext q; simp; grind
-  rw [effectiveResistance, effectiveConductance, h, Real.sInf_empty, inv_zero]
+  rw [effectiveResistance, effectiveConductance, h, Real.sInf_empty, _root_.inv_zero]
 
 /-- Grounded unit-current potentials give a symmetric kernel and its associated distances. -/
 private lemma resistance_kernel (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
@@ -247,6 +260,37 @@ private lemma resistance_kernel (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 <
   · subst v; rw [resistance_self]; ring
   · rw [(effectiveResistance_eq_sub_of_laplacian_mulVec l r (fun e => (hw e).le) e (sub u v)).1,
       Pi.sub_apply, Pi.sub_apply, symm v u]; ring
+
+/-- **Effective resistance metric.**
+On the vertices of a finite connected multigraph with strictly positive edge conductances,
+`dist u v` is the effective resistance from `u` to `v`. No planarity assumption is needed.
+Sources: V. Gorbounov and A. Kazakov, *Electrical networks and data analysis in phylogenetics*,
+Data Analytics and Topology 1 (2025), 33–45, Theorem 3.6,
+<https://doi.org/10.4310/daat.250513011206>. -/
+noncomputable def effectiveResistanceMetricSpace (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
+    (conn : (underlyingGraph l r).Connected) : MetricSpace V where
+  dist := effectiveResistance l r w
+  dist_self := resistance_self l r w
+  dist_comm x y := by
+    obtain ⟨g, sym, -, R⟩ := resistance_kernel l r hw conn x
+    rw [R, R, sym x y, add_comm (g x x)]
+  dist_triangle x y z := by
+    obtain ⟨g, sym, sub, R⟩ := resistance_kernel l r hw conn x
+    have path := uphill l r hw conn (sub y x) z
+    have mono {u v : V} {f : V → ℝ} (p : rising (underlyingGraph l r) f u v) : f u ≤ f v := by
+      induction p with
+      | refl => exact le_rfl
+      | tail _ step ih => exact ih.trans step.2
+    have h := mono path
+    simp only [Pi.sub_apply] at h
+    simp only [R]
+    linarith
+  eq_of_dist_eq_zero {x y} h := by
+    by_contra hn
+    obtain ⟨f, hf⟩ := exists_potential l r hw conn x y
+    obtain ⟨hr, hpos⟩ := effectiveResistance_eq_sub_of_laplacian_mulVec l r (fun e => (hw e).le)
+      hn hf
+    exact hpos.ne' (hr.symm.trans h)
 
 /-- **Kalmanson inequality for resistance distance.**
 For a finite connected electrical multigraph with strictly positive conductances, take four
