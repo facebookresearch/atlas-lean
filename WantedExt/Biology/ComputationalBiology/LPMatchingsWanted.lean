@@ -25,12 +25,6 @@ namespace WantedExt.Biology.ComputationalBiology.LPMatchingsWanted
 open Domains.Biology.ComputationalBiology.LPMatchings
 open Finset
 
-/-- The complete noncrossing matchings on `2 * n` vertices are counted by the Catalan number
-$\binom{2n}{n}/(n+1)$, including one empty matching at `n = 0`.
-Source: Martinez and Riehl (2018), introduction. -/
-public theorem_wanted noncrossingCount_eq_catalan (n : ℕ) :
-    (noncrossingCount n : ℚ) = (Nat.choose (2 * n) n : ℚ) / ((n : ℚ) + 1)
-
 /-- Every complete matching has exactly one complete noncrossing matching with the same LR
 sequence. Source: Martinez and Riehl (2018), introduction, the definition of `nc(M)`. -/
 public theorem_wanted existsUnique_ncRepresentative {n : ℕ} {M : Finset Arc}
@@ -44,9 +38,10 @@ public theorem_wanted isNoncrossing_or_inflatedHairpin {n : ℕ} {M : Finset Arc
     IsNoncrossing n M ∨ ∃ A B, IsInflatedHairpin M A B ∧ InHairpinGaps M A B
 
 /-- The number of L & P matchings with `n ≥ 1` arcs is
-$2\,4^{n-1} - \binom{2n}{n}(3n-1)/(2n+2)$. The hypothesis restricts the formula to the
-positive sizes of the grammar. Source: Martinez and Riehl (2018), introduction. -/
-public theorem_wanted lpCount_eq (n : ℕ) (_hn : 1 ≤ n) :
+$2\,4^{n-1} - \binom{2n}{n}(3n-1)/(2n+2)$. At `n = 0` the grammar produces no matching and
+this Lean expression with truncated natural subtraction gives `5 / 2` (derived here).
+Source: Jefferson (2015), as reported by Martinez and Riehl (2018), introduction. -/
+public theorem_wanted lpCount_eq (n : ℕ) (hn : 1 ≤ n) :
     (lpCount n : ℚ) =
       2 * 4 ^ (n - 1) - ((3 * (n : ℚ) - 1) / (2 * (n : ℚ) + 2)) * Nat.choose (2 * n) n
 

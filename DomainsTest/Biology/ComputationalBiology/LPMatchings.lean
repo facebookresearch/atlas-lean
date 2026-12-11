@@ -71,4 +71,10 @@ example : rearrangeHairpin inflated leftSide rightSide = {(0, 5), (1, 4), (2, 3)
 example : insertMatching seed ({(0, 1)} : Finset Arc) 1 1 = {(0, 4), (1, 2), (3, 5)} := by
   decide
 
+example : noncrossingCount 0 = 1 := by
+  rw [noncrossingCount_eq_catalan, catalan_zero]
+
+example : noncrossingCount 3 = 5 := by
+  rw [noncrossingCount_eq_catalan, catalan_three]
+
 end DomainsTest.Biology.ComputationalBiology.LPMatchings
