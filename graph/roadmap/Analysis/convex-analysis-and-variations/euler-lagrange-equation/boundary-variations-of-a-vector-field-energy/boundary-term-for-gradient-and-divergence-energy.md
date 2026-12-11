@@ -1,6 +1,6 @@
 # Boundary term for gradient and divergence energy
 
-Let $u$ satisfy the interior Euler–Lagrange system for the gradient and divergence energy with real constants $\alpha,\beta$. Let variations $\eta$ vanish on the fixed part of $\partial\Omega$ and let $\Gamma$ be an open free boundary patch. With $\nu$ the **inward** unit normal, put
+On a smooth bounded domain $\Omega\subset\mathbb R^n$, let the smooth field $u:\overline\Omega\to\mathbb R^n$ satisfy $-\alpha\Delta u-\beta\nabla(\operatorname{div}u)=0$ in $\Omega$, where $\alpha,\beta$ are real constants. Let variations $\eta$ vanish on the fixed part of $\partial\Omega$ and let $\Gamma$ be a relatively open free patch of $\partial\Omega$. With $\nu$ the **inward** unit normal, put
 
 $$T=\alpha\,\partial_\nu u+\beta(\operatorname{div}u)\nu,\qquad \partial_\nu u=Du\,\nu.$$
 
@@ -16,8 +16,9 @@ For variations supported away from the rest of the boundary the remaining first 
 ## Proof depends on
 
 - [Interior equation for gradient and divergence energy](interior-equation-for-gradient-and-divergence-energy.md): remove the bulk term only after imposing the interior equation.
-- [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): retain the boundary term this time and write the outward flux using the inward normal, introducing the minus sign.
-- [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): localize the arbitrary smooth boundary trace to the chosen free patch.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): the outward flux of the same product field is $\eta\cdot(\alpha Du+\beta(\operatorname{div}u)I)(-\nu)=-T\cdot\eta$. Only the free patch contributes.
+- [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): if a component of $T$ is nonzero at a free point, take an ambient cutoff equal to one close to that point and supported where the component keeps its sign, away from the fixed boundary. Its square times the corresponding constant vector gives an admissible trace.
+- [Integral of a compactly supported top form](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md): in a smooth boundary chart $dS$ has positive area density, so the localized component has a nonzero integral. In boundary dimension zero this is the contribution of the selected endpoint.
 
 ## Sources
 
