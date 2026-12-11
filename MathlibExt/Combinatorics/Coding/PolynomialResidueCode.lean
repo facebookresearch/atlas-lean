@@ -18,9 +18,12 @@ import Mathlib.Algebra.Polynomial.BigOperators
 /-!
 # Polynomial residue codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(1), pp. 109–110.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(1), pp. 109–110. The exercise defines a
+finite-field residue code with m<k≤n and asks for its rate and symbol-distance bound. Here the
+distance argument works over arbitrary fields, and the finite-field size and rate calculation
+permits k≤nm.
 -/
 
 @[expose] public section
@@ -33,10 +36,12 @@ variable {F : Type*} [Field F] {n k m : ℕ}
 polynomial $f$ of degree below $k$. Coordinate $i$ records the first $m$ coefficients of its
 Euclidean remainder modulo $E_i$. These determine the remainder when $\deg E_i=m$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(1), pp. 109–110 (encoder and symbol
-convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(1), pp. 109–110. The book defines symbols by
+taking polynomial remainders and labeling the possible remainders over a finite field. Here
+each symbol is represented by its m coefficients, without needing a field structure on the
+block alphabet. -/
 noncomputable def encode (m : ℕ) (E : Fin n → F[X]) (u : Fin k → F) (i : Fin n) (j : Fin m) : F :=
   (((degreeLTEquiv F k).symm u : F[X]) % E i).coeff j
 
