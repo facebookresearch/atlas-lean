@@ -16,13 +16,13 @@ Here the essential spectrum omits isolated eigenvalues of finite multiplicity. S
 ## Proof depends on
 
 - [Supremum estimate on the low-dimensional Laplacian domain](supremum-estimate-on-the-low-dimensional-laplacian-domain.md): in dimensions at most three each vector in the free domain is bounded, so its product with the square-integrable part of the potential is square integrable.
-- [Operators determined by square-integrable kernels](../../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md): in the mixed space/momentum representation the product kernel is proportional to $V_2(x)e^{ix\cdot p}(|p|^2-z)^{-1}$. Both scalar factors are in $L^2$ for the low-dimensional case, giving a compact operator. For the bounded decaying part instead truncate both factors in their own variables first.
+- [Operators determined by square-integrable kernels](../../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md): in the mixed space/momentum representation the product kernel is proportional to $V_2(x)e^{ix\cdot p}(|p|^2-z)^{-1}$. Both scalar factors are in $L^2$ for the low-dimensional case, giving a compact operator. For the bounded decaying part instead truncate both factors in their own variables first. For $u=(H_0-zI)^{-1}f\in H^2$, apply the weak-Laplacian Fourier identity used in the preceding lemma to $(H_0-zI)u=f$. This gives $(|p|^2-z)\widehat u(p)=\widehat f(p)$; division is valid for nonreal $z$.
 - [Compact Operator eq topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/compact-operator-eq-topological-closure.md): bounded, compactly supported spatial and momentum factors give square-integrable kernels in every dimension. The truncated products converge in operator norm since both original factors vanish at infinity, so their limit is compact.
 - [Multiplication operator on $L^2$](../../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the bounded part acts on all square-integrable functions, and the multiplier error after a cutoff is bounded in operator norm by the supremum of the removed tail.
 
 ## Expansion
 
-Attach the unbounded perturbation results: relative compactness gives relative bound zero (Lemma 6.22, p. 173); Kato–Rellich and the free core give self-adjointness, lower semiboundedness and the core (Theorem 6.4, p. 159; Lemma 7.19, p. 199); Weyl’s resolvent theorem preserves the free essential spectrum (Theorem 6.19, pp. 171–172; Theorem 7.17, p. 198). The momentum-space kernel uses the Fourier-multiplier realization of $H_0$ on $H^2$, (7.31)–(7.32), p. 198.
+Attach the unbounded perturbation results: relative compactness gives relative bound zero (Lemma 6.22, p. 173); Kato–Rellich and the free core give self-adjointness, lower semiboundedness and the core (Theorem 6.4, p. 159; Lemma 7.19, p. 199); Weyl’s resolvent theorem preserves the free essential spectrum (Theorem 6.19, pp. 171–172; Theorem 7.17, p. 198).
 
 ## Sources
 
