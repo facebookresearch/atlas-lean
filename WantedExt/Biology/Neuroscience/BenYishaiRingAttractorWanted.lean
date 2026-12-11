@@ -35,13 +35,14 @@ plus `max (recurrent θ t + external θ t) 0`. The recurrent input integrates
 
 The order parameters are the mean `m₀ t` and the first complex moment `z t = m₁(t) exp(i ψ(t))`,
 obtained by integrating `m η t` and `m η t * exp(i η)` respectively. The recurrent input
-reduces to `-J₀ * m₀ t + J₂ * Re (exp(-i θ) * z t)`, from the cosine difference identity.
-For spatially uniform input (which may vary in time), shifts `θ ↦ θ + a` and reflections
-`θ ↦ a - θ` preserve and reflect satisfaction of the equation, expressing its `O(2)` symmetry.
+reduces to `-J₀ * m₀ t + J₂ * Re (exp(-i θ) * z t)`, derived here by the cosine difference
+identity. For spatially uniform input (which may vary in time), shifts `θ ↦ θ + a` and
+reflections `θ ↦ a - θ` preserve and reflect satisfaction of the equation. These equivalences
+express the `O(2)` symmetry and are derived here from the kernel and circle measure.
 
 Source: R. Ben-Yishai, R. L. Bar-Or, and H. Sompolinsky, *Theory of orientation tuning in visual
 cortex*, PNAS 92(9) (1995), 3844–3848, Eqs. (1)–(5),
-<https://doi.org/10.1073/pnas.92.9.3844>. The orientation angle is doubled to use period `2π`;
+<https://doi.org/10.1073/pnas.92.9.3844>. This form uses the `2π` angular convention;
 the complex moment packages the sine and cosine moments. -/
 def_wanted satisfiesRingEquation (τ J₀ J₂ : ℝ) (_hτ : 0 < τ) (_hJ₀ : 0 ≤ J₀)
     (_hJ₂ : 0 < J₂) (external : AddCircle (2 * Real.pi) → ℝ → ℝ) :
