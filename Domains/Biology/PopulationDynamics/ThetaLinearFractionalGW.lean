@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -76,10 +76,6 @@ private theorem iter_lt {c θ a b z : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (n : ℕ)
   | zero => exact hz
   | succ n ih => rw [Function.iterate_succ_apply']; exact sub_pos.mp (gap_pos ha hb ih)
 
-private theorem geom_eq {a : ℝ} (ha : a ≠ 1) (n : ℕ) :
-    ∑ i ∈ Finset.range n, a ^ i = (a ^ n - 1) / (a - 1) :=
-  (eq_div_iff (sub_ne_zero.mpr ha)).2 (geom_sum_mul a n)
-
 /-- In the coordinate `(c - z) ^ (-θ)`, generation `n` has slope `a ^ n` and intercept
 `b * ∑ j < n, a ^ j` for `θ ≠ 0`, `a > 0`, `b ≥ 0`, and `z < c`. This is an identity of
 real maps and does not need admissibility of the parameters as an offspring law.
@@ -102,7 +98,7 @@ theorem iterate_offspring {c θ a b z : ℝ} (ht : θ ≠ 0) (ha : 0 < a) (ha' :
     (hb : 0 ≤ b) (n : ℕ) (hz : z < c) :
     (offspring c θ a b)^[n] z = c -
       (a ^ n * (c - z) ^ (-θ) + b * ((a ^ n - 1) / (a - 1))) ^ (-θ)⁻¹ := by
-  rw [← geom_eq ha', ← iterate_coordinate ht ha hb n hz,
+  rw [← geom_sum_eq ha' n, ← iterate_coordinate ht ha hb n hz,
     Real.rpow_rpow_inv (sub_nonneg.mpr (iter_lt ha hb n hz).le) (neg_ne_zero.mpr ht)]
   ring
 
@@ -365,14 +361,34 @@ theorem subcritical_extinction {ν : Measure ℕ} [IsProbabilityMeasure ν] {θ 
   rw [extinction_at h, iterate_offspring ht.ne' ha0 ha.ne' hb n zero_lt_one]
   simp
 
+/-- For a measure `ν` on `ℕ`, the real mass at zero of the `i`-fold convolution of `law ν n`
+is the `i`-th power of its one-copy mass, including `i = 0` (mass one). For probability
+offspring laws this is extinction by generation `n` from `i` independent founders. Outside
+that setting `Measure.real` reads infinite mass as zero.
+Sources: Grosjean and Huillet, arXiv:1607.01915, §2.1, equation (2) at zero;
+the extension from probability laws to measures is derived here. -/
+theorem founders_extinction_at (ν : Measure ℕ) (n i : ℕ) :
+    (Measure.convPow (law ν n) i).real {0} = (law ν n).real {0} ^ i := by
+  induction i with
+  | zero => simp [Measure.convPow_zero, measureReal_def]
+  | succ i ih =>
+    have pre : (fun p : ℕ × ℕ => p.1 + p.2) ⁻¹' {0} = ({0} : Set ℕ) ×ˢ {0} := by
+      ext ⟨x, y⟩
+      exact Nat.add_eq_zero_iff
+    rw [Measure.convPow_succ, pow_succ, ← ih]
+    simp only [measureReal_def, Measure.conv, Measure.map_apply measurable_add
+      (measurableSet_singleton 0), pre, Measure.prod_prod, ENNReal.toReal_mul]
+
 /-- For a probability offspring law with PGF `offspring 1 θ 1 b` on `[0,1]`, `θ > 0`,
-`b > 0`, and `i` independent founders, the survival probability `1 - P(Nₙ=0 | N₀=1)^i`,
-divided by `(nb)^(-1/θ)`, tends to `i` (including the identically zero case `i=0`).
+`b > 0`, and `i` independent founders, the survival probability under their generation-`n`
+convolution law, divided by `(nb)^(-1/θ)`, tends to `i`. With no founders survival is zero.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §2.1 (2) and §4.1, Proposition 6. -/
 theorem critical_survival_founders {ν : Measure ℕ} [IsProbabilityMeasure ν] {θ b : ℝ}
     (h : HasOffspringPGF ν θ 1 b) (ht : 0 < θ) (hb : 0 < b) (i : ℕ) :
-    Tendsto (fun n : ℕ => (1 - (law ν n).real {0} ^ i) / ((n : ℝ) * b) ^ (-θ)⁻¹)
+    Tendsto (fun n : ℕ =>
+      (1 - (Measure.convPow (law ν n) i).real {0}) / ((n : ℝ) * b) ^ (-θ)⁻¹)
       atTop (𝓝 (i : ℝ)) := by
+  simp_rw [founders_extinction_at]
   have hq := tendsto_law_real_zero ν
   rw [critical_extinction h ht hb] at hq
   have hg : Tendsto (fun n => ∑ j ∈ Finset.range i, (law ν n).real {0} ^ j) atTop (𝓝 (i : ℝ)) := by
@@ -390,7 +406,7 @@ theorem critical_survival_founders {ν : Measure ℕ} [IsProbabilityMeasure ν] 
     ← Real.div_rpow (by linarith) hp.le, add_div, div_self hp.ne', one_div]
 
 /-- For `θ > 0`, `a > 1`, `b > 0` and `z ≤ 1`, set `α=(a-1)/(a+b-1)` and
-`β=b/(a+b-1)`. The limiting PGF `F=offspring 1 θ α β` satisfies Schröder's equation
+`β=b/(a+b-1)`. The real function `F=offspring 1 θ α β` satisfies Schröder's equation
 `1-F(offspring 1 θ a b z) = a^(-1/θ) * (1-F(z))`.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §4.1 (12)–(13), Proposition 2. -/
 theorem yaglom_schroeder {θ a b z : ℝ} (ht : 0 < θ) (ha : 1 < a) (hb : 0 < b) (hz : z ≤ 1) :
@@ -409,7 +425,7 @@ theorem yaglom_schroeder {θ a b z : ℝ} (ht : 0 < θ) (ha : 1 < a) (hb : 0 < b
   field_simp
   ring
 
-/-- For `θ > 0`, `0 < a < 1`, `b > 0`, and `t ≥ 0`, the transform `L=limitLaplace θ (b/(1-a))`
+/-- For `θ > 0`, `0 < a < 1`, `b > 0`, and `t ≥ 0`, the real function `L=limitLaplace θ (b/(1-a))`
 satisfies Poincaré's equation `L(a^(-1/θ)*t) = offspring 1 θ a b (L t)`.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §4.1, equation (17). -/
 theorem laplace_poincare {θ a b t : ℝ} (ht : 0 < θ) (ha : 0 < a) (ha' : a < 1) (hb : 0 < b)
@@ -492,8 +508,8 @@ theorem offspring_mean {ν : Measure ℕ} [IsProbabilityMeasure ν] {θ a b : �
   exact tendsto_nhds_unique hlim (ENNReal.continuous_ofReal.continuousAt.tendsto.comp
     (hA.rpow_const (.inl ha.ne')))
 
-/-- For `θ > 0`, `C > 0`, the supercritical transform at positive infinity tends to
-`1-C^(-1/θ)`.
+/-- For `θ > 0` and `C > 0`, the real function `limitLaplace θ C` tends to `1-C^(-1/θ)`
+as its argument tends to positive infinity.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §4.1, Proposition 7. -/
 theorem laplace_atTop {θ C : ℝ} (ht : 0 < θ) (hC : 0 < C) :
     Tendsto (limitLaplace θ C) atTop (𝓝 (1 - C ^ (-θ)⁻¹)) := by
@@ -503,8 +519,9 @@ theorem laplace_atTop {θ C : ℝ} (ht : 0 < θ) (hC : 0 < C) :
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t hu
   linarith only [laplace_gap ht.ne' hC.le hu]
 
-/-- For `θ > 0` and real `C`, the right slope `(1-L(t))/t` of `L=limitLaplace θ C` tends to
-one as `t` decreases to zero. This fixes the scale independently of the functional equation.
+/-- For `θ > 0` and real `C`, the negative right difference quotient `(1-L(t))/t` of
+`L=limitLaplace θ C` tends to one as `t` decreases to zero. Since `L(0)=1`, its right slope
+at zero is `-1`.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §4.1 (17)–(18); mean-one scale derived here. -/
 theorem laplace_unit_slope {θ : ℝ} (ht : 0 < θ) (C : ℝ) :
     Tendsto (fun t => (1 - limitLaplace θ C t) / t) (𝓝[>] 0) (𝓝 1) := by
@@ -522,7 +539,7 @@ theorem laplace_unit_slope {θ : ℝ} (ht : 0 < θ) (C : ℝ) :
 
 /-- For `θ > 0`, `C > 0`, and a probability law `Q` on the reals concentrated on
 nonnegative values, if its Laplace transform is `limitLaplace θ C` for `t ≥ 0`, then
-`Q{0} = 1-C^(-1/θ)`. This identifies an actual atom, not just a transform limit.
+its mass at zero is `Q{0} = 1-C^(-1/θ)`. This mass is zero at `C=1` and positive for `C>1`.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §4.1, Proposition 7. -/
 theorem atom_of_laplace {Q : Measure ℝ} [IsProbabilityMeasure Q] {θ C : ℝ}
     (ht : 0 < θ) (hC : 0 < C) (hs : ∀ᵐ x ∂Q, 0 ≤ x)
@@ -547,8 +564,8 @@ theorem atom_of_laplace {Q : Measure ℝ} [IsProbabilityMeasure Q] {θ C : ℝ}
   simp_rw [hL _ (Nat.cast_nonneg _)] at hlim
   exact tendsto_nhds_unique hlim ((laplace_atTop ht hC).comp tendsto_natCast_atTop_atTop)
 
-/-- When `θ = 1`, `C > 0`, and `t ≥ 0`, the limiting transform splits as
-`1 - 1/C + (1/C)/(1+C*t)`. For `C ≥ 1` these are the zero-atom and exponential components.
+/-- When `θ = 1`, `C > 0`, and `t ≥ 0`, the value of the real function `limitLaplace 1 C` at `t`
+is `1 - 1/C + (1/C)/(1+C*t)`.
 Sources: Grosjean and Huillet, arXiv:1607.01915, §4.1, Corollary 8, rescaled as in (10). -/
 theorem laplace_one {C t : ℝ} (hC : 0 < C) (ht : 0 ≤ t) :
     limitLaplace 1 C t = 1 - 1 / C + (1 / C) / (1 + C * t) := by
