@@ -33,7 +33,7 @@ namespace Module.End
 $n$-dimensional vector space over a field. Then $T$ is invertible exactly when the identity is
 a linear combination of the operators $T^k$ with $1\le k\le n$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 22, p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for real or complex
 vector spaces. The extension to arbitrary fields is derived here. -/
 theorem isUnit_iff_one_mem_span_positive_powers {K V : Type*} [Field K] [AddCommGroup V]
