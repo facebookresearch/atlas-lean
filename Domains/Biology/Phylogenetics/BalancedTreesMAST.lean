@@ -304,7 +304,8 @@ private def diag {u k : ℕ} (hk : 0 < k) (x : Word u × Fin 2) : Labels u k :=
 
 private theorem diag_injective {u k : ℕ} (hk : 0 < k) : Function.Injective (@diag u k hk) := by
   intro x y h
-  exact Prod.ext (congrArg Prod.fst h) (Fin.ext (congrArg (fun z => z.2.2.val) h))
+  exact Prod.ext (congrArg (fun z : Labels u k => z.1) h)
+    (Fin.ext (congrArg (fun z : Labels u k => z.2.2.val) h))
 
 private theorem diag_agrees {u k : ℕ} (hk : 0 < k) (hu : u + (k + 1) = 2 ^ k)
     (e : Fin (u + (k + 1)) ≃ Word k) :
@@ -377,5 +378,52 @@ theorem exists_exact_mast (k : ℕ) (hk : 0 < k) :
   refine ⟨Labels u k, inferInstance, leftTree hu e, rightTree hu e, ?_, ?_⟩
   · simpa [Word] using Fintype.card_of_bijective (leftTree hu e).bijective
   · rw [exact_mast hk hu he, show 2 ^ k - k = u + 1 by omega, pow_succ]
+
+/-- For each positive integer `k`, dividing the exact MAST size of the family by the
+square root of its leaf count gives `2^(1 - k/2)` (real division in the exponent).
+Sources: Bordewich et al., arXiv:2005.07357, proof of Theorem 1.1 after Theorem 4.6. -/
+theorem exact_mast_ratio (k : ℕ) (hk : 0 < k) :
+    (2 : ℝ) ^ (2 ^ k - k : ℕ) / Real.sqrt ((2 : ℝ) ^ (2 ^ (k + 1) - k - 2 : ℕ)) =
+      (2 : ℝ) ^ (1 - (k : ℝ) / 2) := by
+  have ha : 2 * (2 ^ k - k : ℕ) + k = (2 ^ (k + 1) - k - 2 : ℕ) + 2 := by
+    have h := pow_bound k
+    rw [pow_succ]
+    omega
+  have ha' : 2 * ((2 ^ k - k : ℕ) : ℝ) + k = ((2 ^ (k + 1) - k - 2 : ℕ) : ℝ) + 2 := by
+    exact_mod_cast ha
+  rw [← Real.rpow_natCast, Real.sqrt_eq_rpow, ← Real.rpow_natCast (2 : ℝ),
+    ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), ← Real.rpow_sub (by norm_num : (0 : ℝ) < 2)]
+  congr 1
+  linarith
+
+/-- Along natural `k` tending to infinity, the real factor `2^(1 - k/2)` tends to zero.
+Sources: Bordewich et al., arXiv:2005.07357, proof of Theorem 1.1. -/
+theorem tendsto_mast_ratio :
+    Filter.Tendsto (fun k : ℕ => (2 : ℝ) ^ (1 - (k : ℝ) / 2)) Filter.atTop (nhds 0) := by
+  let r := (2 : ℝ) ^ (-(1 / 2 : ℝ))
+  have hr : r < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by norm_num)
+  have hlim := tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : 0 ≤ r) hr
+  have eq (k : ℕ) : (2 : ℝ) ^ (1 - (k : ℝ) / 2) = 2 * r ^ k := by
+    calc
+      _ = (2 : ℝ) ^ (1 + (-(1 / 2 : ℝ)) * (k : ℝ)) := by congr 1; ring
+      _ = _ := by rw [Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_one,
+                    Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_natCast]
+  simpa only [eq, mul_zero] using
+    (show Filter.Tendsto (fun k : ℕ => 2 * r ^ k) Filter.atTop (nhds (2 * 0)) from
+      tendsto_const_nhds.mul hlim)
+
+/-- For every real `c > 0`, there are two balanced rooted binary trees on the same finite
+label set `X` with maximum agreement subtree size strictly less than `c * √|X|`.
+Sources: Bordewich, Linz, Owen, St. John, Semple and Wicke, arXiv:2005.07357, Theorem 1.1. -/
+theorem exists_mast_lt_mul_sqrt (c : ℝ) (hc : 0 < c) :
+    ∃ (X : Type) (F : Fintype X) (h : ℕ) (S T : BalancedTree X h),
+      (@mast X F _ _ S T : ℝ) < c * Real.sqrt (@Fintype.card X F) := by
+  obtain ⟨k, hk, hratio⟩ := ((Filter.eventually_gt_atTop 0).and
+    (tendsto_mast_ratio.eventually_lt_const hc)).exists
+  obtain ⟨X, F, S, T, hX, hM⟩ := exists_exact_mast k hk
+  refine ⟨X, F, _, S, T, ?_⟩
+  rw [hM, hX]
+  push_cast
+  exact (div_lt_iff₀ (by positivity)).mp ((exact_mast_ratio k hk).trans_lt hratio)
 
 end Phylogenetics.BalancedMAST
