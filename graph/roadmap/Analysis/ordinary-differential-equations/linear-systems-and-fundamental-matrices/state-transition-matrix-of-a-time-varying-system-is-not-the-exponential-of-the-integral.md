@@ -17,4 +17,4 @@ For a continuous $A : \mathbb{R} \to \mathbb{R}^{n \times n}$ let $\Phi(t, \sigm
 
 ## Sources
 
-- E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>, Appendix C.4: the fundamental solution $\Phi(\tau, \sigma)$ of $\dot X = A(t)X$, $X(\sigma) = I$ (C.24), and its composition and inverse properties (pp. 487–488), with $\Phi(t, \sigma) = e^{(t - \sigma)A}$ for constant $A$. The commuting criterion and the two witnesses are derived on the page.
+- E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Springer, 1998, <https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>, Appendix C.4, pp. 487–488: (C.24) defines the fundamental solution. The composition law, inverse law and exponential formula for a constant matrix are posed as an exercise in C.4.1(b),(c),(e). The commuting criterion and both examples are the page’s deductions, not statements credited to the exercise.
