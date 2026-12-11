@@ -30,6 +30,8 @@ Here $\mathcal A_z$ is the source one-counter automaton with a zero test. The tr
 - [Turing-machine upper-bound argument for language comparison](turing-machine-comparison-upper-bound-input.md)
 - [Inclusion and equivalence for one-counter ω-languages](../omega-languages-of-one-counter-automata/inclusion-of-one-counter-omega-languages.md)
 - [Effective translation to four blind counters](four-blind-counter-index-translation.md)
+- [Injectivity of the alternating padding code](effective-closedness-of-the-padding-code.md)
+- [Disjointness of the padding-error language from the code image](effective-openness-of-padding-errors.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Effective translation to four blind counters
 
-Fix a finite alphabet $\Sigma$ and let $\Gamma$ add three fresh symbols $A,B,0$. Use the effective numberings $(\mathcal A_z)_{z\in\mathbb N}$ of nondeterministic real-time Büchi one-counter automata with a zero test over $\Sigma$ and $(\mathcal P_w)_{w\in\mathbb N}$ of nondeterministic real-time Büchi four-blind-counter automata over $\Gamma$. There is a total computable **injective** map $g:\mathbb N\to\mathbb N$ such that for every $z$,
+Fix a finite alphabet $\Sigma$ with at least two letters and let $\Gamma$ add three fresh symbols $A,B,0$. Use the effective numberings $(\mathcal A_z)_{z\in\mathbb N}$ of nondeterministic real-time Büchi one-counter automata with a zero test over $\Sigma$ and $(\mathcal P_w)_{w\in\mathbb N}$ of nondeterministic real-time Büchi four-blind-counter automata over $\Gamma$. There is a total computable **injective** map $g:\mathbb N\to\mathbb N$ such that for every $z$,
 
 $$
 L(\mathcal P_{g(z)})=h(L(\mathcal A_z))\cup\mathcal L.

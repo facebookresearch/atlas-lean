@@ -13,7 +13,8 @@ Finkel and Skrzypczak first observe that $h$ is continuous. Its range is closed 
 
 ## Proof depends on
 
-None.
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md)
+- [A compact subset of a Hausdorff space is closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 
 ## Sources
 
