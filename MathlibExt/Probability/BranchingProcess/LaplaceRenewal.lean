@@ -1,0 +1,109 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Probability.Moments.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.SpecificLimits.Normed
+
+/-!
+# Laplace roots and geometric renewal series
+
+For a strictly positive random lifetime the Laplace transform takes every value in `(0,1)`
+exactly once on the positive half-line. A geometric leading term in a lineage transform
+contributes an explicit rational term to its binary renewal sum.
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Filter Set Real
+open scoped Topology
+
+namespace ProbabilityTheory
+
+private lemma integrable_neg_exp {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsFiniteMeasure μ] {X : Ω → ℝ} (hm : Measurable X) (hx : ∀ᵐ ω ∂μ, 0 ≤ X ω)
+    {g : ℝ} (hg : 0 ≤ g) : Integrable (fun ω => exp (-g * X ω)) μ := by
+  refine (integrable_const (1 : ℝ)).mono' (by fun_prop) ?_
+  filter_upwards [hx] with ω hω
+  rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
+  exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hg) hω)
+
+/-- **Strict decrease of the lifetime Laplace transform.**
+For a measurable, almost surely strictly positive real random variable on a probability space,
+`g ↦ E[exp(-gX)]` is strictly decreasing on `[0,∞)`.
+Sources: Louhichi and Ycart, arXiv:1307.0343, Theorem 1.1, equation (1.2); derived here. -/
+theorem strictAntiOn_mgf_neg_of_pos {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {X : Ω → ℝ} (hm : Measurable X) (hx : ∀ᵐ ω ∂μ, 0 < X ω) :
+    StrictAntiOn (fun g => mgf X μ (-g)) (Ici 0) := by
+  intro a ha b hb hab
+  have hi := fun {g : ℝ} (hg : 0 ≤ g) => integrable_neg_exp hm (hx.mono fun _ h => h.le) hg
+  have hlt : ∀ᵐ ω ∂μ, exp (-b * X ω) < exp (-a * X ω) :=
+    hx.mono fun _ h => exp_lt_exp.mpr (mul_lt_mul_of_pos_right (neg_lt_neg hab) h)
+  have hle := hlt.mono fun _ h => h.le
+  refine (integral_mono_ae (hi hb) (hi ha) hle).lt_of_ne ?_
+  intro he
+  have heq := (integral_eq_iff_of_ae_le (hi hb) (hi ha) hle).mp he
+  obtain ⟨ω, h₁, h₂⟩ := (hlt.and heq).exists
+  exact h₁.ne h₂
+
+/-- **Unique positive Laplace root.**
+For a measurable, almost surely strictly positive real random variable on a probability space
+and `0 < q < 1`, exactly one `g > 0` satisfies `E[exp(-gX)] = q`. No moment assumption is needed.
+Sources: Louhichi and Ycart, arXiv:1307.0343, Theorem 1.1, equation (1.2) (`q = 1/2`);
+other levels derived here. -/
+theorem existsUnique_pos_mgf_neg_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {X : Ω → ℝ} (hm : Measurable X) (hx : ∀ᵐ ω ∂μ, 0 < X ω)
+    {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) : ∃! g : ℝ, 0 < g ∧ mgf X μ (-g) = q := by
+  have bound (g : ℝ) (hg : 0 ≤ g) : ∀ᵐ ω ∂μ, ‖exp (-g * X ω)‖ ≤ 1 := by
+    filter_upwards [hx] with ω hω
+    rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
+    exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hg) hω.le)
+  have hz : Tendsto (fun g : ℝ => mgf X μ (-g)) atTop (𝓝 0) := by
+    have hlim : ∀ᵐ ω ∂μ, Tendsto (fun g : ℝ => exp (-g * X ω)) atTop (𝓝 0) := by
+      filter_upwards [hx] with ω hω
+      simpa only [Function.comp_def, neg_mul, id_eq] using
+        tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.atTop_mul_const hω)
+    simpa only [mgf, integral_zero] using
+      tendsto_integral_filter_of_dominated_convergence (μ := μ) (fun _ => (1 : ℝ))
+        (.of_forall fun _ => by fun_prop) ((eventually_ge_atTop 0).mono bound)
+        (integrable_const _) hlim
+  obtain ⟨b, hb, hbq⟩ := ((eventually_ge_atTop (0 : ℝ)).and (hz.eventually_lt_const hq₀)).exists
+  have hc : ContinuousOn (fun g => mgf X μ (-g)) (Icc 0 b) := by
+    intro g _
+    apply tendsto_integral_filter_of_dominated_convergence (μ := μ) (fun _ => (1 : ℝ))
+    · exact .of_forall fun _ => by fun_prop
+    · exact eventually_mem_nhdsWithin.mono fun y hy => bound y hy.1
+    · exact integrable_const _
+    · exact .of_forall fun ω => (show Continuous (fun y : ℝ => exp (-y * X ω)) by
+        fun_prop).continuousAt.continuousWithinAt
+  obtain ⟨g, hg, he⟩ := intermediate_value_Icc' hb hc
+    (show q ∈ Icc (mgf X μ (-b)) (mgf X μ (-0)) from ⟨hbq.le, by simpa using hq₁.le⟩)
+  have hpos : 0 < g := hg.1.lt_of_ne fun e => by
+    subst g
+    have he' : (1 : ℝ) = q := by simpa using he
+    exact hq₁.ne' he'
+  refine ⟨g, ⟨hpos, he⟩, fun y hy => ?_⟩
+  exact (strictAntiOn_mgf_neg_of_pos hm hx).injOn hy.1.le hpos.le (hy.2.trans he.symm)
+
+/-- **Sum of a binary renewal series with a geometric leading term.**
+Suppose the generation `n+1` coefficient is `A * L^(n+1) + r n`, `0 ≤ 2L < 1`, and the
+weighted errors `2^n * r n` sum to `R`. The full weighted series sums to `A*L/(1-2L) + R`.
+Sources: Louhichi and Ycart, arXiv:1307.0343, equations (3.3)–(3.5), geometric summation. -/
+theorem hasSum_binary_renewal_of_geometric {a r : ℕ → ℝ} {A L R : ℝ}
+    (ha : ∀ n, a n = A * L ^ (n + 1) + r n) (h₀ : 0 ≤ 2 * L) (h₁ : 2 * L < 1)
+    (hr : HasSum (fun n => 2 ^ n * r n) R) :
+    HasSum (fun n => 2 ^ n * a n) (A * L / (1 - 2 * L) + R) := by
+  convert ((hasSum_geometric_of_lt_one h₀ h₁).mul_left (A * L)).add hr using 1
+  · funext n
+    simp only [ha, Pi.add_apply, pow_succ, mul_pow]
+    ring
+  · rw [div_eq_mul_inv]
+
+end ProbabilityTheory
