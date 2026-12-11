@@ -2,7 +2,7 @@
 
 An admissible domain is a bounded open planar set whose boundary has finitely many connected components, each of positive diameter. Admissible lattice approximations of it are subsets $D_N$ of $\mathbb{Z}^2$ that, scaled by $1/N$, stay at $\ell^\infty$-distance more than $1/N$ from the complement and eventually contain every point at a fixed positive distance from it.
 
-Identify $\mathbb{C}$ with $\mathbb{R}^2$, and let $\operatorname{dist}_\infty$ be the $\ell^\infty$-distance on $\mathbb{R}^2$. Let $\mathfrak{D}$ be the class of sets $D \subset \mathbb{C}$ that are bounded and open and whose topological boundary $\partial D$ is the union of finitely many connected components, each of positive Euclidean diameter. Its members are the **admissible domains**. A family $(D_N)_{N \ge 1}$ of subsets of $\mathbb{Z}^2$ is a **sequence of admissible lattice approximations** of $D \in \mathfrak{D}$ if, for every $N \ge 1$,
+Identify $\mathbb{C}$ with $\mathbb{R}^2$, and let $\operatorname{dist}_\infty(u,S)=\inf_{v\in S}\max\{|u_1-v_1|,|u_2-v_2|\}$ for a nonempty set $S\subseteq\mathbb R^2$. Let $\mathfrak{D}$ be the class of sets $D \subset \mathbb{C}$ that are bounded and open and whose topological boundary $\partial D$ is the union of finitely many connected components, each of positive Euclidean diameter. Its members are the **admissible domains**. A family $(D_N)_{N \ge 1}$ of subsets of $\mathbb{Z}^2$ is a **sequence of admissible lattice approximations** of $D \in \mathfrak{D}$ if, for every $N \ge 1$,
 
 $$
 D_N \subseteq \{x \in \mathbb{Z}^2 : \operatorname{dist}_\infty(x/N, D^c) > 1/N\},
@@ -18,7 +18,10 @@ for all $N$ large enough, depending on $\delta$.
 
 ## Depends on
 
-None.
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Connected components of a planar set](../../../Analysis/complex-analysis/zeros-of-polynomials/lemniscates-of-polynomials/convexity-of-lemniscate-components-erdos-problem/components-in.md)
+- [Diameter of a set](../../../Analysis/fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/metric-diameter.md)
+- [Distance to a subset of a metric space](../../../Topology/metric-spaces/distance-to-a-set.md)
 
 ## Proof depends on
 

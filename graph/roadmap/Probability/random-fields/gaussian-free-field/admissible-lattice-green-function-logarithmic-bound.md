@@ -8,7 +8,7 @@ $$
 G^V(x, y) := E^x\Bigl[\sum_{n=0}^{\tau_{V^c} - 1} 1_{\{X_n = y\}}\Bigr], \qquad \tau_{V^c} := \inf\{n \ge 0 : X_n \notin V\},
 $$
 
-where $(X_n)_{n \ge 0}$ is simple symmetric random walk on $\mathbb{Z}^2$ and $E^x$ is the expectation for $X_0 = x$. Let $g := 2/\pi$. Then there is $c \in \mathbb{R}$ such that for all $N$ large enough and all $x, y \in D_N$,
+where $(X_n)_{n \ge 0}$ is simple symmetric random walk on $\mathbb{Z}^2$ and $E^x$ is the expectation for $X_0 = x$. Each of its four nearest neighbors is chosen with probability $1/4$ at a step, and $1_A$ is $1$ on the event $A$ and $0$ otherwise. Let $g := 2/\pi$. Then there is $c \in \mathbb{R}$ such that for all $N$ large enough and all $x, y \in D_N$,
 
 $$
 G^{D_N}(x, y) \le g \log \frac{N}{|x - y| \vee 1} + c,
@@ -19,10 +19,17 @@ where $|\cdot|$ is the Euclidean norm and $a \vee b := \max\{a, b\}$.
 ## Depends on
 
 - [Admissible lattice approximations of a planar domain](admissible-lattice-approximations.md)
+- [Transition probabilities of simple random walk](../../percolation/phase-transition/locality-of-the-critical-probability/walk-prob.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+
+## Proof depends on
+
+- [Monotonicity of the nonnegative integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
 
 ## Expansion
 
-Record the monotonicity of $V \mapsto G^V(x, y)$ under inclusion (Exercise 1.3, p. 8). The source derives the bound from it and "the reasoning underlying the proof of Theorem 1.17" (pp. 14–16), in the proof of Theorem 1.27 (p. 17). Its Exercise 1.28 (p. 18) asks for the detailed proof.
+Record the monotonicity of $V \mapsto G^V(x, y)$ under inclusion (Exercise 1.3, p. 8). Record also the finite-domain Green-function representation and potential-kernel asymptotic (Lemmas 1.19 and 1.21, pp. 14–15), and the estimate on the exit-boundary term needed for a bound uniform in $x,y$. The source calls on "the reasoning underlying the proof of Theorem 1.17" in the proof of Theorem 1.27, p. 17; Exercise 1.28, p. 18, asks for the details. The local-uniform limit in Theorem 1.17 is not a bound uniform up to the boundary.
 
 ## Sources
 
