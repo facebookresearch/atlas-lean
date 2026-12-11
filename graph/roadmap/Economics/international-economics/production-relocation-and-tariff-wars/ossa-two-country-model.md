@@ -23,11 +23,13 @@ over differentiated manufacturing goods ($m_{ij}(v)$ is the consumption in $j$ o
 
 - **Welfare.** Country $j$'s welfare is the indirect utility of its income $L_j$, $V_j = \mu^{\mu}(1-\mu)^{1-\mu} L_j G_j^{-\mu}$, so lower $G_j$ means higher welfare. A tariff pair $(t_{21}, t_{12})$ is *Pareto efficient* if no admissible pair raises one country's welfare without lowering the other's.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
