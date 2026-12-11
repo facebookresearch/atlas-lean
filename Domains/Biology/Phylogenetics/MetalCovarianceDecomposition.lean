@@ -130,7 +130,7 @@ private lemma cov_avg {n : ℕ} (hn : 0 < n) {S : Type*} [MeasurableSpace S]
     Measure.pi (fun _ : Fin n ↦ Q)] = _
   rw [covariance_fun_div_left, covariance_fun_div_right, covariance_fun_sum_fun_sum hx' hy']
   simp_rw [e]
-  simp [Nat.cast_ne_zero.mpr hn.ne', div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
+  simp [Nat.cast_ne_zero.mpr hn.ne', div_eq_mul_inv, mul_comm]
 
 private lemma mix_cov {T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
     (P : Measure T) (Q : Measure U) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]

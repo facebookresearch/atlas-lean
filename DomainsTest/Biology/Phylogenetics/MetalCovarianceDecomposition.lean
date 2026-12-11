@@ -32,7 +32,7 @@ private noncomputable def constantSite : SiteModel Bool Unit Unit (Measure.dirac
   overlap := fun _ _ _ ↦ 0
   overlap_le := by simp
   single := by simp [agreement, jcProb_zero]
-  joint := by simp [agreement, jcProb_zero, Fin.sum_univ_four]
+  joint := by simp [agreement, jcProb_zero]
 
 example {m K : ℕ} (hm : 0 < m) (hK : 0 < K) (p q : Bool × Bool) :
     ProbabilityTheory.covariance
@@ -41,11 +41,12 @@ example {m K : ℕ} (hm : 0 < m) (hK : 0 < K) (p q : Bool × Bool) :
       (Measure.pi (fun _ ↦ (Measure.dirac ()).prod (Measure.pi (fun _ ↦ Measure.dirac ())))) =
         0 := by
   rw [covariance_distance (Measure.dirac ()) constantSite hm hK p q]
-  simp [constantSite, ProbabilityTheory.covariance]
+  norm_num [constantSite, ProbabilityTheory.covariance]
 
 example : distance (false, true) (fun (i j : Fin 2) b ↦
     if b && (i == 0) && (j == 1) then 1 else 0) = 1 / 4 := by
-  norm_num [distance, agreement, Fin.sum_univ_two]
+  simp only [distance, Fin.sum_univ_two]
+  norm_num [agreement]
 
 example {L : Type*} (p : L × L) (χ : Fin 3 → Fin 0 → L → Fin 4) : distance p χ = 0 := by
   simp [distance]
