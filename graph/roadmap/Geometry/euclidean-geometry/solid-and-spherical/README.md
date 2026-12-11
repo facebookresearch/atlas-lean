@@ -1,6 +1,6 @@
 # Solid and spherical geometry
 
-Metric relations for tetrahedra and other solids, and trigonometry on the sphere.
+Solid angles and convex polyhedra in space, and geometry on the sphere.
 
 - [Reading guide to solid and spherical geometry](reading-guide.md)
 - [Geometry on the sphere](spherical-geometry/README.md)
