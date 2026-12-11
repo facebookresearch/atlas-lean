@@ -11,7 +11,7 @@ $$
 $$
 
 Equality holds in the upper bound if $D$ is $A$-adequate (the leading coefficient is $(-1)^{k(\mathbf{0})-1} = \pm 1$), and in the lower bound if $D$ is $B$-adequate (the lowest coefficient is $(-1)^{k(\mathbf{1})-1} = \pm 1$).
-2. **General span bound:** By dual-graph Euler characteristic on $S^2$, $k(\mathbf{0}) + k(\mathbf{1}) \le c + 2$, with equality when $D$ is connected and alternating (and strict inequality when $D$ is prime and non-alternating). Consequently,
+2. **General span bound:** The extreme circle counts satisfy $k(\mathbf{0}) + k(\mathbf{1}) \le c + 2$, with equality when $D$ is connected and alternating (and strict inequality when $D$ is prime and non-alternating). Consequently,
 
 $$
 \operatorname{span}_A \langle D \rangle_A \le 4c, \qquad \operatorname{span}_t V_L(t) \le c,

@@ -20,7 +20,7 @@ $$
 \operatorname{Kh}^{i,j}(D; R) = H^i\bigl(C^{\bullet, j}(D; R), d\bigr) = \ker(d^{i,j}) / \operatorname{im}(d^{i-1, j}).
 $$
 
-When $R = \mathbb{Z}$, one writes $\operatorname{Kh}^{i,j}(D) = \operatorname{Kh}^{i,j}(D; \mathbb{Z})$. Notice that every nonzero $C^{i,j}(D; R)$ satisfies $j \equiv |L| \pmod 2$.
+When $R = \mathbb{Z}$, one writes $\operatorname{Kh}^{i,j}(D) = \operatorname{Kh}^{i,j}(D; \mathbb{Z})$. Notice that every nonzero $C^{i,j}(D; R)$ satisfies $j \equiv |L| \pmod 2$, where $|L|$ is the number of components of the link represented by $D$.
 
 ## Depends on
 

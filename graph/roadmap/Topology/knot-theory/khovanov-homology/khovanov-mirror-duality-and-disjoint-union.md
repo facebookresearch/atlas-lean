@@ -33,5 +33,4 @@ $$
 
 ## Sources
 
-- M. Khovanov, *A categorification of the Jones polynomial*, Duke Math. J. 101 (2000), no. 3, 359-426, Section 7.3, Corollary 11 and Proposition 32, [doi:10.1215/S0012-7094-00-10131-7](https://doi.org/10.1215/S0012-7094-00-10131-7).
-- D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, Section 3.3, [doi:10.2140/agt.2002.2.337](https://doi.org/10.2140/agt.2002.2.337).
+- M. Khovanov, *A categorification of the Jones polynomial*, Duke Math. J. 101 (2000), no. 3, 359-426, Sections 7.3-7.4, Proposition 32, Corollary 11, Proposition 33, and Corollary 12, [doi:10.1215/S0012-7094-00-10131-7](https://doi.org/10.1215/S0012-7094-00-10131-7).

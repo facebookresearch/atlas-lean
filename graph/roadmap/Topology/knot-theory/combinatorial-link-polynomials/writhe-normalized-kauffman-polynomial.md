@@ -16,7 +16,7 @@ $$
 \widehat{J}_D(q) = (-1)^{n_-(D)} q^{n_+(D) - 2n_-(D)} \langle D \rangle_q \in \mathbb{Z}[q, q^{-1}]
 $$
 
-is invariant under all three Reidemeister moves and satisfies $\widehat{J}_D(q) = (q + q^{-1}) f_D(A)$ under the substitution $A^{-2} = -q$, using the identity $(-A^3)^{-w(D)} A^{c(D)} = (-1)^{n_+(D) - n_-(D)} (A^{-2})^{n_+(D) - 2n_-(D)} = (-1)^{n_-(D)} q^{n_+(D) - 2n_-(D)}$.
+is invariant under all three Reidemeister moves and satisfies $\widehat{J}_D(q) = (q + q^{-1}) f_D(A)$ under the substitution $A^{-2} = -q$.
 
 ## Depends on
 

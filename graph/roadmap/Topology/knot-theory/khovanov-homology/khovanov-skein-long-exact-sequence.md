@@ -31,5 +31,5 @@ whose alternating sum of graded ranks recovers $\widehat{J}_D(q) = q \widehat{J}
 
 ## Sources
 
-- D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, Section 3.4, [doi:10.2140/agt.2002.2.337](https://doi.org/10.2140/agt.2002.2.337).
-- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 2.1, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- P. Turner, *Five lectures on Khovanov homology*, J. Knot Theory Ramifications 26 (2017), no. 3, 1741009, Lecture Three, Section "A long exact sequence", [doi:10.1142/S0218216517410097](https://doi.org/10.1142/S0218216517410097).
+- E. S. Lee, *An endomorphism of the Khovanov invariant*, Adv. Math. 197 (2005), no. 2, 554-586, Section 3.1, Theorem 3.1, [doi:10.1016/j.aim.2004.10.015](https://doi.org/10.1016/j.aim.2004.10.015).
