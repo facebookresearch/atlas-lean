@@ -25,3 +25,4 @@ Asymptotic expansions and methods: Euler–Maclaurin and Watson's lemma, Laplace
 - [Watson's inverse factorial expansion](watson-inverse-factorial-series.md)
 - [Watson's lemma for Laplace integrals](watson-laplace-integral-asymptotic.md)
 - [A trapezoid estimate by the increasing part of the derivative](trapezoidal-error-le-sub-div-eight.md)
+- [Oscillation of second-order equations at infinity](oscillation-of-second-order-equations-at-infinity/README.md)
