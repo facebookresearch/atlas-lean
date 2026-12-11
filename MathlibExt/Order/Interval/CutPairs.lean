@@ -16,17 +16,13 @@ public import Mathlib.Order.UpperLower.Closure
 Represent each cut of a linearly ordered set by its lower side. The interval between cuts with
 lower sides `l` and `u` is the set difference `u ∖ l`. A nonempty interval determines both cuts
 uniquely; if the interval has to contain `t`, the two cuts can be chosen independently subject to
-`t ∉ l` and `t ∈ u`. These equivalences reindex the interval families in the proof of the
-decomposition theorem for persistence modules. They need only the linear order, not a topology
-or any vector spaces.
+`t ∉ l` and `t ∈ u`. These equivalences use only the linear order on the index set.
 
 ## References
 
 * W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
   Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's version, arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §1, p. 1
-  (interval convention); §2, p. 2 (cuts); §3, p. 3 (intervals and their cuts); and §7,
-  proof of Theorem 1.2, p. 7 (intervals containing a specified index).
+  [author's version, arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §§1–3 and 7.
 -/
 
 @[expose] public section
@@ -82,10 +78,9 @@ $$
 
 The inverse sends $(L,U)$ to $U\setminus L$.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3#page=3), J. Algebra Appl. 14 (2015), §3,
-p. 3, the two uniquely determined cuts and their sides. The paper assumes a countable dense
-subset in the order topology; the correspondence here uses only the linear order. -/
+Source: For background, see W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional
+persistence modules*](https://arxiv.org/pdf/1210.0819v3#page=3), J. Algebra Appl. 14 (2015),
+§3, p. 3. -/
 noncomputable def nonemptyEquivCutPair (T : Type*) [LinearOrder T] :
     {I : Set T // I.Nonempty ∧ I.OrdConnected} ≃ {p : LowerSet T × LowerSet T // p.1 < p.2} where
   toFun I := ⟨((upperClosure I.val).compl, lowerClosure I.val), by exact cuts_lt I.2.1⟩
@@ -108,11 +103,9 @@ The inverse sends $(L,U)$ to $U\setminus L$. In the forward direction, $L$ consi
 indices strictly below every member of the interval, and $x$ belongs to $U$ precisely when $x\le y$
 for some $y$ in the interval.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3#page=7), J. Algebra Appl. 14 (2015), §7,
-proof of Theorem 1.2, p. 7, using the cut formulas of §3, p. 3. The paper assumes a countable
-dense subset in the order topology and descending chain conditions on images and kernels for its
-persistence module. The reindexing of intervals here is purely order-theoretic. -/
+Source: For background, see W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional
+persistence modules*](https://arxiv.org/pdf/1210.0819v3#page=7), J. Algebra Appl. 14 (2015),
+§7, p. 7. -/
 noncomputable def containingEquivCutPair (t : T) :
     {I : Set T // t ∈ I ∧ I.OrdConnected} ≃
       ({l : LowerSet T // t ∉ l} × {u : LowerSet T // t ∈ u}) where
