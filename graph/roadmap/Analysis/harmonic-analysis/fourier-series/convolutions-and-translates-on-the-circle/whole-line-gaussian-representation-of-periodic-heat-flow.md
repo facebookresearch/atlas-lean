@@ -1,36 +1,32 @@
 # Whole-line Gaussian representation of periodic heat flow
 
-Let $P>0$ and let $f$ be complex-valued and $P$-periodic on $\mathbb R$, with $f\in L^2([-P/2,P/2],dy/P)$. Let $u$ be the periodic heat flow of $f$, defined by the Fourier series in [Periodic heat flow for square-integrable data](periodic-heat-flow-for-square-integrable-data.md). For $t>0$ put $g_t(z)=(2\pi t)^{-1/2}\exp(-z^2/(2t))$. Then for every $x\in\mathbb R$ the periodic lift of the solution satisfies
+Let $f$ be a bounded, measurable, nonnegative $2\pi$-periodic function on $\mathbb R$. At time $t>0$ write the line heat kernel for diffusivity one as
 
 $$
-\begin{aligned}
-u(t,x)
- &=\int_{\mathbb R}g_t(x-y)f(y)\,dy \\
- &=\int_{-P/2}^{P/2}\left(\sum_{m\in\mathbb Z}g_t(x-y+mP)\right) f(y)\,dy.
-\end{aligned}
+p_t(y)=(4\pi t)^{-1/2}\exp\!\left(-\frac{y^2}{4t}\right).
 $$
+
+For $x\in[-\pi,\pi]$, the periodic heat evolution of $f$ is given by either integral:
+
+$$
+\int_{\mathbb R}p_t(x-y)f(y)\,dy
+=\int_{-\pi}^{\pi}\left(2\pi\sum_{k\in\mathbb Z}p_t(x-z+2\pi k)\right)f(z)\,\frac{dz}{2\pi}.
+$$
+
+The expression in parentheses is the circle heat kernel at $x-z$, normalized for integration against $dz/(2\pi)$.
 
 ## Depends on
 
-- [Periodic heat flow for square-integrable data](periodic-heat-flow-for-square-integrable-data.md)
+- [Heat kernel on the circle](heat-kernel-on-the-circle.md)
 - [Gaussian solution of the diffusion equation on the line](../../../partial-differential-equations/heat-equation/fick-diffusion/gauss.md)
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Pointwise bounded measurable complex function](../../../../MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/bounded-measurable-function.md): here the values are nonnegative real numbers.
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Periodic convolution](../periodic-convolution.md)
-
-## Proof depends on
-
-- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md)
 
 ## Expansion
 
-Attach the large-circle limit of the periodic convolution and the decomposition of its whole-line Gaussian integral into periods in Driver, §45.5, p. 966.
+Attach the integration over translated periods and interchange of the nonnegative sum with the period integral used in Maheux, §2.1, p. 5, before (2.2).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 45, §45.5, printed pp. 965–966: the periodic data space on p. 965 and the two Gaussian integral representations in the penultimate display on p. 966.
-
-## Related topics
-
-- [Theta transformation of a Gaussian sum with a linear term](../gaussian-sum-with-linear-term-transformation.md)
-- [Poisson summation formula for functions with power decay](../poisson-summation-formula.md)
+- Patrick Maheux, [*Notes on Heat Kernels on Infinite dimensional Torus*](https://www.idpoisson.fr/maheux/InfiniteTorusV2.pdf#page=4), version 1, February 16, 2008, §2.1: (2.1) and the following display, printed p. 4, give the line kernel and convolution; the periodization and integral decomposition for bounded nonnegative periodic data immediately before (2.2), and (2.2) itself, [p. 5](https://www.idpoisson.fr/maheux/InfiniteTorusV2.pdf#page=5), give the circle normalization and the positive-time heat evolution.

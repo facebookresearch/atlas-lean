@@ -1,17 +1,16 @@
 # Heat kernel on the circle
 
-Fix a circumference $P>0$ and use arclength $x\in\mathbb R/P\mathbb Z$. For $t>0$, the circle heat kernel with diffusivity $1/2$, taken with respect to arclength rather than probability measure, is the function
+On the unit circle, use the angle $-\pi\leq\theta<\pi$ and integrate over a period with measure $d\theta/(2\pi)$. For diffusivity one and time $t>0$, the periodic heat kernel is
 
 $$
-K_P(t,x)=\frac1P\sum_{k\in\mathbb Z}
-    \exp\!\left(-\tfrac12 t\omega_k^2\right)e^{i\omega_k x},
-    \qquad \omega_k=\frac{2\pi k}{P}.
+H_t(\theta)=\sum_{j\in\mathbb Z}e^{-tj^2}e^{ij\theta}.
 $$
 
 ## Depends on
 
-- [Fourier characters at a difference](../fej-r-kernel-and-fej-r-s-theorem/fourier-sub-eq.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
+- [Partial Fourier sums](../fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the Fourier characters in the series.
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
@@ -19,4 +18,4 @@ $$
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 45, §45.5, printed pp. 965–966: arclength and inner-product conventions on p. 965 and the Fourier series defining the circular kernel on p. 966.
+- Juha Kinnunen, [*Partial Differential Equations*](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=54), Aalto University, 2025, §2.12: the unit ring and diffusivity in (2.63), printed pp. 47–48; the Gaussian series bound and the definition of the kernel with normalized convolution, pp. 50–51, Step 4 immediately before Theorem 2.64.

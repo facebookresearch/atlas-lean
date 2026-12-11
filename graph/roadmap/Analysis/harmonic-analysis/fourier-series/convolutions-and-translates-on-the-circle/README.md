@@ -7,5 +7,5 @@
 
 - [Second derivative of a circle Fourier character](second-derivative-of-a-circle-fourier-character.md)
 - [Heat kernel on the circle](heat-kernel-on-the-circle.md)
-- [Periodic heat flow for square-integrable data](periodic-heat-flow-for-square-integrable-data.md)
+- [Fourier series of periodic heat convolution](fourier-series-of-periodic-heat-convolution.md)
 - [Whole-line Gaussian representation of periodic heat flow](whole-line-gaussian-representation-of-periodic-heat-flow.md)
