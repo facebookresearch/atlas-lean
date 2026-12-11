@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Matrix.MarkovEmbeddingDim4
-
+import Mathlib.Tactic.Module
 open Matrix NormedSpace ProbabilityTheory
 
 -- The interval endpoints give different generators of one and the same matrix.
@@ -32,4 +32,13 @@ example : ¬ ∃ Q : Matrix (Fin 2) (Fin 2) ℝ, IsRateMatrix Q ∧ exp Q = !![0
   have h := (twoState_embeddable_iff (a := 1) (b := 1) (by constructor <;> norm_num)
     (by constructor <;> norm_num)).1
   norm_num [Matrix.det_fin_two_of] at h
-  exact h
+  rintro ⟨Q, hQ, he⟩
+  exact h Q hQ he
+
+-- The common transition kernel is precisely P + exp(-12π)(I-P), not just isospectral to it.
+example {t : ℝ} (ht : t ∈ Set.Icc 1 2) :
+    let P := equalInput (fun _ : Fin 4 => (1 / 4 : ℝ))
+    exp (fourStateGenerator t) = P + Real.exp (-(12 * Real.pi)) • (1 - P) := by
+  dsimp only
+  rw [exp_fourStateGenerator ht, stickyKernel]
+  module
