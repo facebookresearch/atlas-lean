@@ -253,8 +253,11 @@ CITATION_KEY = r"`(?:integers|jis|fq)-\d{4}-[0-9A-Za-z.]+(?:-[0-9A-Za-z.]+)+`"
 KEY_SEPARATOR = r"\s*(?:[,;]\s*(?:and\s+)?|and\s+)"
 CITATION_KEYS = rf"{CITATION_KEY}(?:{KEY_SEPARATOR}{CITATION_KEY})*"
 # Parentheses that hold citation keys and nothing else, with the spaces before them and, when they open a line of a
-# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays.
-ONLY_KEYS = re.compile(rf"(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
+# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays. Those that open a
+# paragraph, at the start of the text or after a blank line, go with the spaces after them, so that the paragraph
+# starts with its first word: "(`k`) Lemma 7." is "Lemma 7.".
+ONLY_KEYS = re.compile(rf"(?:\A|(?<=\n\n))(?:[ \t]*\({CITATION_KEYS}\))+[ \t]*"
+                       rf"|(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
 # Keys that parentheses hold beside other text, with their separator: "(`k`; arXiv:1)" is "(arXiv:1)", and
 # "(Theorem 2; `k`)" is "(Theorem 2)".
 KEY_FIRST = re.compile(rf"(?<=\(){CITATION_KEYS}\s*[;,]\s*")

@@ -25,6 +25,12 @@ namespace Cslib.SessionTypes.Endpoint.Runtime
 
 open PiCalculus
 
+/-- Rekeying by `f`, injective on the keys of `Δ` and of `Δ.insert e c`, commutes with insertion. -/
+private theorem rekey_insert_of_injOn {f : Key → Key} {Δ : Context} {e : Key} {c : Capability}
+    (hΔ : Set.InjOn f {x | x ∈ Δ}) (hI : Set.InjOn f {x | x ∈ Δ.insert e c}) :
+    Context.rekey f (Δ.insert e c) hI = (Context.rekey f Δ hΔ).insert (f e) c :=
+  Context.rekey_insert hΔ hI (hI.mono (fun _ hx => Finmap.mem_insert.mpr hx))
+
 set_option backward.isDefEq.respectTransparency false in
 /-- ALL10 runtime derivation rules transport actual names with Γ unchanged.
 Shared nonalias is required only on OWNED images, not unrestricted passive names. -/
@@ -42,36 +48,30 @@ theorem HasType.rename {n m : Nat} {Γ : ServiceEnv} {Δ : Context} {p : Proc} {
   | @outName n Γ Δ e c b s p hg hsep hc hh ha hb hp ih =>
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hf
       (Finmap.mem_of_lookup_eq_some hc)
-    have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ} :=
-      fun _ hx _ hy he => hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) he
     apply HasType.outName (e := Key.mapName f e) (c := c) (s := s) (hg.rekey hf)
       (hn.separated hf)
     · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
     · exact hh
     · exact hscope _ ha
     · exact hscope _ hb
-    · rw [← Context.rekey_insert hf hi hU]
+    · rw [← rekey_insert_of_injOn hf hi]
       exact ih hscope hfix (hn.insert_owned (Finmap.mem_of_lookup_eq_some hc) _) hi
   | @inpName n Γ Δ e c s p hg hsep hc hh ha hp ih =>
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hf
       (Finmap.mem_of_lookup_eq_some hc)
     have hu := Context.injOn_under_lift hi
-    have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ} :=
-      fun _ hx _ hy he => hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) he
     apply HasType.inpName (e := Key.mapName f e) (c := c) (s := s) (hg.rekey hf)
       (hn.separated hf)
     · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
     · exact hh
     · exact hscope _ ha
-    · rw [← Context.rekey_insert hf hi hU, ← Context.rekey_under_lift hi hu]
+    · rw [← rekey_insert_of_injOn hf hi, ← Context.rekey_under_lift hi hu]
       exact ih (fun _ ha => under_scoped hscope ha) hfix.under
         (hn.insert_owned (Finmap.mem_of_lookup_eq_some hc) _).under_lift hu
   | @outEndpoint n Γ Δ e d c v k t s p hg hsep hc hh hv he hne ha hb hp ih =>
     have hE := Context.injOn_erase hf (e := d)
     have hm : e ∈ Δ.erase d := Finmap.mem_erase.mpr ⟨hne, Finmap.mem_of_lookup_eq_some hc⟩
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hE hm
-    have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ.erase d} :=
-      fun _ hx _ hy he => hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) he
     apply HasType.outEndpoint (e := Key.mapName f e) (d := Key.mapName f d)
       (c := c) (v := v) (k := k) (t := t) (s := s) (hg.rekey hf) (hn.separated hf)
     · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
@@ -83,25 +83,20 @@ theorem HasType.rename {n m : Nat} {Γ : ServiceEnv} {Δ : Context} {p : Proc} {
     · exact hscope _ ha
     · exact hscope _ hb
     · rw [← Context.rekey_erase (Finmap.mem_of_lookup_eq_some hv) hf hE,
-        ← Context.rekey_insert hE hi hU]
+        ← rekey_insert_of_injOn hE hi]
       exact ih hscope hfix ((hn.erase d).insert_owned hm _) hi
   | @inpEndpoint n Γ Δ e c r k t s p hg hsep hc hh ha hp ih =>
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hf
       (Finmap.mem_of_lookup_eq_some hc)
     have hu := Context.injOn_under_lift hi
     have hR := Context.injOn_under_received hi r (⟨k, t⟩ : Capability)
-    have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ} :=
-      fun _ hx _ hy he => hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) he
-    have hUR : Set.InjOn (Key.mapName (under f))
-        {a | a = (⟨.var 0, r⟩ : Key) ∨ a ∈ Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)} :=
-      fun _ hx _ hy he => hR (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) he
     apply HasType.inpEndpoint (e := Key.mapName f e) (c := c) (r := r)
       (k := k) (t := t) (s := s) (hg.rekey hf) (hn.separated hf)
     · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
     · exact hh
     · exact hscope _ ha
-    · rw [← Context.rekey_insert hf hi hU, ← Context.rekey_under_lift hi hu]
-      have heq := Context.rekey_insert hu hR hUR
+    · rw [← rekey_insert_of_injOn hf hi, ← Context.rekey_under_lift hi hu]
+      have heq := rekey_insert_of_injOn hu hR
       have hzero : Key.mapName (under f) (⟨.var 0, r⟩ : Key) = ⟨.var 0, r⟩ := rfl
       rw [hzero] at heq
       rw [← heq]

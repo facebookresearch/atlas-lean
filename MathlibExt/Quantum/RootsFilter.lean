@@ -23,8 +23,9 @@ period is `k` when `ζ ^ m = 1` and `0` otherwise. Order finding is not included
 
 namespace MathlibExt.Quantum.RootsFilter
 
-/-- Roots-of-unity filter: for a `k`-th root of unity `ζ`, the geometric sum
-`∑ j ∈ range k, (ζ ^ m) ^ j` over one period is `k` when `ζ ^ m = 1` and `0` otherwise. -/
+/-- Roots-of-unity filter: let $k > 0$ and let $\zeta$ be a complex number with $\zeta^k = 1$. For
+every natural number $m$, the geometric sum $\sum_{j=0}^{k-1} (\zeta^m)^j$ over one period equals
+$k$ when $\zeta^m = 1$ and $0$ otherwise. -/
 theorem roots_filter {k : ℕ} (ζ : ℂ) (hk : 0 < k)
     (hζ : ζ ^ k = 1) (m : ℕ) :
     (∑ j ∈ Finset.range k, (ζ ^ m) ^ j)
