@@ -140,8 +140,9 @@ theorem reproductionTransform_exponential {ν : Measure LifeMark} {β s : ℝ} (
     measurable_id.aestronglyMeasurable hg.aestronglyMeasurable
   change reproductionTransform ν s = (∫ p : LifeMark, (p.2 : ℝ) ∂ν) *
     ∫ p : LifeMark, g p.1.1 ∂ν at h
-  rw [h, hT.integral_comp hg.aestronglyMeasurable,
-    ProbabilityTheory.integral_expMeasure_eq_setIntegral hβ]
+  have heq := hT.integral_comp hg.aestronglyMeasurable
+  change (∫ p : LifeMark, g p.1.1 ∂ν) = ∫ x, g x ∂ProbabilityTheory.expMeasure β at heq
+  rw [h, heq, ProbabilityTheory.integral_expMeasure_eq_setIntegral hβ]
   congr 1
   rw [setIntegral_congr_fun measurableSet_Ioi (g := fun x ↦ β * Real.exp (-(β + s) * x))
     (fun x _ ↦ by dsimp [g]; rw [mul_assoc, ← Real.exp_add]; congr 2 <;> ring),
