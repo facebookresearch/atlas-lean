@@ -97,6 +97,24 @@ private theorem trig_aux {a b c : ℝ} :
   rw [e3] at p2
   linear_combination (p1 + p2 - p3) / 2
 
+/-- Let `O, c₁, c₂` be points of the Euclidean plane, and write `d` for Euclidean distance.
+Suppose `c_i - O = d(c_i, O)(cos θ_i, sin θ_i)`, where `r_i < R` and
+`d(c_i, O) + r_i = R` for `i = 1, 2`, and `θ₁ < θ₂ < θ₁ + 2π`. If `t > 0` satisfies
+`t² = d(c₁, c₂)² - (r₁ - r₂)²`, then `t = 2 √(R - r₁) √(R - r₂) sin((θ₂ - θ₁) / 2)`. -/
+private theorem tangent_of_angles {O c1 c2 : EuclideanSpace ℝ (Fin 2)} {R r1 r2 t θ1 θ2 : ℝ}
+    (hlt1 : r1 < R) (hlt2 : r2 < R)
+    (hinner1 : dist c1 O + r1 = R) (hinner2 : dist c2 O + r2 = R)
+    (hc1 : c1 - O = dist c1 O • !₂[Real.cos θ1, Real.sin θ1])
+    (hc2 : c2 - O = dist c2 O • !₂[Real.cos θ2, Real.sin θ2])
+    (hθ12 : θ1 < θ2) (hθ21 : θ2 < θ1 + 2 * Real.pi)
+    (ht : t ^ 2 = dist c1 c2 ^ 2 - (r1 - r2) ^ 2) (htpos : 0 < t) :
+    t = 2 * √(R - r1) * √(R - r2) * Real.sin ((θ2 - θ1) / 2) := by
+  have hT : t = 2 * √((R - r1) * (R - r2)) * Real.sin ((θ2 - θ1) / 2) :=
+    tangent_eq_of_dist (by linarith) (by linarith) (by linarith) (by linarith)
+      (dist_sq_of_angles hc1 hc2) ht htpos (by linarith) (by linarith)
+  rw [hT, Real.sqrt_mul (sub_nonneg.2 hlt1.le)]
+  ring
+
 /-- **Core identity behind Casey's theorem in cyclic order.** In the Euclidean plane, write
 $d(p, q)$ for the distance between points $p$ and $q$. Let $O, c_1, c_2, c_3, c_4$ be points and
 $R, r_1, r_2, r_3, r_4$ real numbers with $r_i < R$ and $d(c_i, O) + r_i = R$ for each $i$.
@@ -128,85 +146,18 @@ theorem casey_theorem_cyclic_order_core {O c1 c2 c3 c4 : EuclideanSpace ℝ (Fin
     (hc3 : c3 - O = dist c3 O • !₂[Real.cos θ3, Real.sin θ3])
     (hc4 : c4 - O = dist c4 O • !₂[Real.cos θ4, Real.sin θ4])
     : t12 * t34 + t23 * t41 = t13 * t24 := by
-  have hpi := Real.pi_pos
-  have e1 : dist c1 O = R - r1 := by linarith
-  have e2 : dist c2 O = R - r2 := by linarith
-  have e3 : dist c3 O = R - r3 := by linarith
-  have e4 : dist c4 O = R - r4 := by linarith
-  have hd1 : (0:ℝ) < dist c1 O := by linarith
-  have hd2 : (0:ℝ) < dist c2 O := by linarith
-  have hd3 : (0:ℝ) < dist c3 O := by linarith
-  have hd4 : (0:ℝ) < dist c4 O := by linarith
-  have A1 : (0:ℝ) < R - r1 := by linarith
-  have A2 : (0:ℝ) < R - r2 := by linarith
-  have A3 : (0:ℝ) < R - r3 := by linarith
-  have A4 : (0:ℝ) < R - r4 := by linarith
-  have g12a : (0:ℝ) < θ2 - θ1 := by linarith
-  have g12b : θ2 - θ1 < 2 * Real.pi := by linarith
-  have g23a : (0:ℝ) < θ3 - θ2 := by linarith
-  have g23b : θ3 - θ2 < 2 * Real.pi := by linarith
-  have g34a : (0:ℝ) < θ4 - θ3 := by linarith
-  have g34b : θ4 - θ3 < 2 * Real.pi := by linarith
-  have g13a : (0:ℝ) < θ3 - θ1 := by linarith
-  have g13b : θ3 - θ1 < 2 * Real.pi := by linarith
-  have g24a : (0:ℝ) < θ4 - θ2 := by linarith
-  have g24b : θ4 - θ2 < 2 * Real.pi := by linarith
-  have g14a : (0:ℝ) < θ4 - θ1 := by linarith
-  have g14b : θ4 - θ1 < 2 * Real.pi := by linarith
-  have D12 : dist c1 c2 ^ 2 = dist c1 O ^ 2 + dist c2 O ^ 2
-      - 2 * dist c1 O * dist c2 O * Real.cos (θ2 - θ1) :=
-    dist_sq_of_angles hc1 hc2
-  have D23 : dist c2 c3 ^ 2 = dist c2 O ^ 2 + dist c3 O ^ 2
-      - 2 * dist c2 O * dist c3 O * Real.cos (θ3 - θ2) :=
-    dist_sq_of_angles hc2 hc3
-  have D34 : dist c3 c4 ^ 2 = dist c3 O ^ 2 + dist c4 O ^ 2
-      - 2 * dist c3 O * dist c4 O * Real.cos (θ4 - θ3) :=
-    dist_sq_of_angles hc3 hc4
-  have D13 : dist c1 c3 ^ 2 = dist c1 O ^ 2 + dist c3 O ^ 2
-      - 2 * dist c1 O * dist c3 O * Real.cos (θ3 - θ1) :=
-    dist_sq_of_angles hc1 hc3
-  have D24 : dist c2 c4 ^ 2 = dist c2 O ^ 2 + dist c4 O ^ 2
-      - 2 * dist c2 O * dist c4 O * Real.cos (θ4 - θ2) :=
-    dist_sq_of_angles hc2 hc4
-  have D14 : dist c1 c4 ^ 2 = dist c1 O ^ 2 + dist c4 O ^ 2
-      - 2 * dist c1 O * dist c4 O * Real.cos (θ4 - θ1) :=
-    dist_sq_of_angles hc1 hc4
-  have ht41' : t41 ^ 2 = dist c1 c4 ^ 2 - (r1 - r4) ^ 2 := by
-    have h := ht41
-    rw [dist_comm c4 c1] at h
-    have hsq : (r4 - r1) ^ 2 = (r1 - r4) ^ 2 := by ring
-    rw [hsq] at h
-    exact h
-  have T12 : t12 = 2 * √((R - r1) * (R - r2)) * Real.sin ((θ2 - θ1) / 2) :=
-    tangent_eq_of_dist hd1 hd2 e1 e2 D12 ht12 ht12pos g12a g12b
-  have T23 : t23 = 2 * √((R - r2) * (R - r3)) * Real.sin ((θ3 - θ2) / 2) :=
-    tangent_eq_of_dist hd2 hd3 e2 e3 D23 ht23 ht23pos g23a g23b
-  have T34 : t34 = 2 * √((R - r3) * (R - r4)) * Real.sin ((θ4 - θ3) / 2) :=
-    tangent_eq_of_dist hd3 hd4 e3 e4 D34 ht34 ht34pos g34a g34b
-  have T13 : t13 = 2 * √((R - r1) * (R - r3)) * Real.sin ((θ3 - θ1) / 2) :=
-    tangent_eq_of_dist hd1 hd3 e1 e3 D13 ht13 ht13pos g13a g13b
-  have T24 : t24 = 2 * √((R - r2) * (R - r4)) * Real.sin ((θ4 - θ2) / 2) :=
-    tangent_eq_of_dist hd2 hd4 e2 e4 D24 ht24 ht24pos g24a g24b
-  have T41 : t41 = 2 * √((R - r1) * (R - r4)) * Real.sin ((θ4 - θ1) / 2) :=
-    tangent_eq_of_dist hd1 hd4 e1 e4 D14 ht41' ht41pos g14a g14b
-  have S12 : √((R - r1) * (R - r2)) = √(R - r1) * √(R - r2) :=
-    Real.sqrt_mul A1.le _
-  have S23 : √((R - r2) * (R - r3)) = √(R - r2) * √(R - r3) :=
-    Real.sqrt_mul A2.le _
-  have S34 : √((R - r3) * (R - r4)) = √(R - r3) * √(R - r4) :=
-    Real.sqrt_mul A3.le _
-  have S13 : √((R - r1) * (R - r3)) = √(R - r1) * √(R - r3) :=
-    Real.sqrt_mul A1.le _
-  have S24 : √((R - r2) * (R - r4)) = √(R - r2) * √(R - r4) :=
-    Real.sqrt_mul A2.le _
-  have S41 : √((R - r1) * (R - r4)) = √(R - r1) * √(R - r4) :=
-    Real.sqrt_mul A1.le _
-  rw [S12] at T12
-  rw [S23] at T23
-  rw [S34] at T34
-  rw [S41] at T41
-  rw [S13] at T13
-  rw [S24] at T24
+  have T12 := tangent_of_angles hlt1 hlt2 hinner1 hinner2 hc1 hc2 hθ12 (by linarith) ht12 ht12pos
+  have T23 := tangent_of_angles hlt2 hlt3 hinner2 hinner3 hc2 hc3 hθ23 (by linarith) ht23 ht23pos
+  have T34 := tangent_of_angles hlt3 hlt4 hinner3 hinner4 hc3 hc4 hθ34 (by linarith) ht34 ht34pos
+  have T13 := tangent_of_angles hlt1 hlt3 hinner1 hinner3 hc1 hc3 (by linarith) (by linarith)
+    ht13 ht13pos
+  have T24 := tangent_of_angles hlt2 hlt4 hinner2 hinner4 hc2 hc4 (by linarith) (by linarith)
+    ht24 ht24pos
+  have ht14 : t41 ^ 2 = dist c1 c4 ^ 2 - (r1 - r4) ^ 2 := by
+    rw [ht41, dist_comm c4 c1]
+    ring
+  have T41 := tangent_of_angles hlt1 hlt4 hinner1 hinner4 hc1 hc4 (by linarith) hθ41
+    ht14 ht41pos
   have htrig : Real.sin ((θ2 - θ1) / 2) * Real.sin ((θ4 - θ3) / 2)
       + Real.sin ((θ3 - θ2) / 2) * Real.sin ((θ4 - θ1) / 2)
       = Real.sin ((θ3 - θ1) / 2) * Real.sin ((θ4 - θ2) / 2) := by

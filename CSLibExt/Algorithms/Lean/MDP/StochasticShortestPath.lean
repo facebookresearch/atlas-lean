@@ -189,13 +189,8 @@ theorem contractingWith_policyBellman_iterate (hM : M.Substochastic) {μ : S →
       (show (⊥ : NNReal) < 1 by rw [bot_eq_zero]; exact one_pos)).2 fun s _ => ?_
     exact (show (⟨_, _⟩ : NNReal) < 1 from NNReal.coe_lt_coe.1 (hμ s))
   · refine dist_iterate_le hM μ _ J J' (modulus hM μ).2 fun s => ?_
-    have : (⟨∑ s', (transitionMatrix M μ ^ Fintype.card S) s s',
-        Finset.sum_nonneg fun s' _ => (transitionMatrix_pow_nonneg_and_sum_le hM μ _).1 s s'⟩ :
-          NNReal) ≤ modulus hM μ :=
-      Finset.le_sup (f := fun s => (⟨∑ s', (transitionMatrix M μ ^ Fintype.card S) s s',
-        Finset.sum_nonneg fun s' _ =>
-          (transitionMatrix_pow_nonneg_and_sum_le hM μ _).1 s s'⟩ : NNReal)) (Finset.mem_univ s)
-    exact this
+    have h : _ ≤ modulus hM μ := Finset.le_sup (Finset.mem_univ s)
+    exact NNReal.coe_le_coe.2 h
 
 section Proper
 
