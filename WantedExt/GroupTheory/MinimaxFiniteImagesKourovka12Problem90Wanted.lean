@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MinimaxGroup
 
 @[expose] public section
 
@@ -35,29 +36,6 @@ Minimax means a finite subnormal series whose factors satisfy the maximal or the
 on subgroups. The same finite images means that the same finite groups are homomorphic images of `G`
 and of `H`. Residually finite means that every nontrivial element survives in a finite quotient.
 -/
-
-/-- **Maximal condition on subgroups.** A group $G$ satisfies the maximal condition on subgroups
-when every subgroup of $G$ is finitely generated. -/
-def HasMaxCondition (G : Type*) [Group G] : Prop :=
-  ∀ H : Subgroup G, H.FG
-
-/-- **Minimal condition on subgroups.** A group $G$ satisfies the minimal condition on subgroups
-when the order on subgroups of $G$ by inclusion is well-founded: every nonempty set of subgroups
-of $G$ has a minimal element, equivalently there is no infinite strictly descending chain of
-subgroups of $G$. -/
-def HasMinCondition (G : Type*) [Group G] : Prop :=
-  WellFoundedLT (Subgroup G)
-
-/-- **Minimax groups.** A group $G$ is a minimax group when it has a finite subnormal series
-$1 = H_0 \le H_1 \le \dots \le H_n = G$, with each $H_i$ normal in $H_{i+1}$, such that every
-factor $H_{i+1}/H_i$ satisfies the maximal condition on subgroups or the minimal condition on
-subgroups. -/
-def IsMinimax (G : Type*) [Group G] : Prop :=
-  ∃ (n : ℕ) (H : Fin (n + 1) → Subgroup G), H 0 = ⊥ ∧ H (Fin.last n) = ⊤ ∧
-    ∀ i : Fin n, H i.castSucc ≤ H i.succ ∧
-      ∃ _ : ((H i.castSucc).subgroupOf (H i.succ)).Normal,
-        HasMaxCondition (H i.succ ⧸ (H i.castSucc).subgroupOf (H i.succ)) ∨
-          HasMinCondition (H i.succ ⧸ (H i.castSucc).subgroupOf (H i.succ))
 
 /-- **Groups with the same finite images.** Two groups $G$ and $H$ have the same finite images
 when, for every finite group $Q$, there is a surjective homomorphism $G \to Q$ exactly when there

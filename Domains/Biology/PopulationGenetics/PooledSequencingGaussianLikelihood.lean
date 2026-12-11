@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.WrightFisherChain
-public import Domains.Biology.DriftCorrectedHaplotypeMoments
+public import Domains.Biology.PopulationGenetics.DriftCorrectedHaplotypeMoments
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Order.Filter.Extr
