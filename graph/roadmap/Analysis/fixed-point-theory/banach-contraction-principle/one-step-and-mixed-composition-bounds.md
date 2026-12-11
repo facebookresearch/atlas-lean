@@ -8,10 +8,10 @@ A **summable mixed composition bound** consists of numbers $\theta_j\ge0$ with $
 
 ## Depends on
 
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
-- [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
-- [Contracting map](../contracting-with.md)
+- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
+- [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
+- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Contracting map](contracting-with.md)
 
 ## Sources
 

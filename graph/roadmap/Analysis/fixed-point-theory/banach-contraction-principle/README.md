@@ -20,7 +20,10 @@ so they form a Cauchy sequence, which converges by completeness; continuity of $
 - [Blackwell's sufficient conditions for a contraction](blackwell-sufficient-conditions.md): an operator on bounded functions that is monotone and discounts is a contracting map
 - [Contracting map](contracting-with.md): the definition
 - [The fixed point of a contracting map](fixed-point.md): the point the statements are about
-
-## Parameter dependence
-
-- [Contractions with moving parameters](contractions-with-moving-parameters/README.md)
+- [One-step and mixed composition bounds](one-step-and-mixed-composition-bounds.md)
+- [Distance to a fixed point from one displacement](distance-to-a-fixed-point-from-one-displacement.md)
+- [Continuity from comparison at one fixed point](continuity-from-comparison-at-one-fixed-point.md)
+- [Iteration with a convergent parameter sequence](iteration-with-a-convergent-parameter-sequence.md)
+- [The fixed point of a contracting iterate](the-fixed-point-of-a-contracting-iterate.md)
+- [Contracting blocks with independent parameters](contracting-blocks-with-independent-parameters.md)
+- [Moving iteration under summable composition bounds](moving-iteration-under-summable-composition-bounds.md)

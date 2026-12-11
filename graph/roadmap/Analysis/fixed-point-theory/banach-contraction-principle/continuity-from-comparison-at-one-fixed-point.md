@@ -9,12 +9,12 @@ In particular $\lambda\mapsto x(\lambda)$ is continuous. The numerator only comp
 ## Depends on
 
 - [One-step and mixed composition bounds](one-step-and-mixed-composition-bounds.md)
-- [The fixed point of a contracting map](../fixed-point.md)
+- [The fixed point of a contracting map](fixed-point.md)
 
 ## Proof depends on
 
-- [Fixed points of maps contracting on a complete invariant set](../exists-fixed-point-in-complete-invariant-set.md)
-- [Banach's fixed-point theorem: uniqueness](../fixed-point-unique.md)
+- [Fixed points of maps contracting on a complete invariant set](exists-fixed-point-in-complete-invariant-set.md)
+- [Banach's fixed-point theorem: uniqueness](fixed-point-unique.md)
 - [Distance to a fixed point from one displacement](distance-to-a-fixed-point-from-one-displacement.md): apply the estimate to $K_\lambda$ with test point $x(\eta)=K_\eta(x(\eta))$.
 
 ## Sources
