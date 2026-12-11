@@ -48,7 +48,13 @@ example : ¬ Tendsto (spike ∘ withZeros) atTop (𝓝 0) := by
 
 -- The intermediate point need not belong to B: there is no value condition in this case.
 example : Tendsto (spike ∘ id) (𝓝[Ioi (0 : ℝ) \ {0}] 0) (𝓝 0) := by
-  apply tendsto_comp_real_of_value_at_intermediate (B := Ioi (0 : ℝ)) (b := 0)
+  have hacc : AccPt (0 : ℝ) (𝓟 (Ioi 0)) := by
+    have hs : Ioi (0 : ℝ) \ {0} = Ioi 0 := by
+      ext x
+      exact ⟨And.left, fun hx ↦ ⟨hx, (show 0 < x from hx).ne'⟩⟩
+    rw [accPt_principal_iff_nhdsWithin, hs]
+    infer_instance
+  apply tendsto_comp_real_of_value_at_intermediate hacc hacc
   · exact fun _ hx ↦ hx
   · exact tendsto_id.mono_left nhdsWithin_le_nhds
   · exact spike_limit _

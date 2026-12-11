@@ -55,15 +55,15 @@ theorem tendsto_comp_punctured_iff {X Y Z : Type*} [TopologicalSpace Y] [Topolog
       exact ⟨hf, tendsto_principal.mpr havoid⟩
 
 /-- **Composition of relative limits of real functions.**
-Let $A,B\subseteq\mathbb R$ and let real functions $f,g$ satisfy $f(A)\subseteq B$.
-Suppose $f(x)\to b$ as $x\to a$ through $A\setminus\{a\}$ and $g(y)\to c$ as $y\to b$
-through $B\setminus\{b\}$. If $b\in B$ implies $g(b)=c$, then $g(f(x))\to c$ as $x\to a$
-through $A\setminus\{a\}$.
+Let $a$ and $b$ be cluster points of $A,B\subseteq\mathbb R$, respectively, and suppose
+$f(A)\subseteq B$ for real functions $f,g$. If $f(x)\to b$ as $x\to a$ through
+$A\setminus\{a\}$ and $g(y)\to c$ as $y\to b$ through $B\setminus\{b\}$, with $g(b)=c$
+whenever $b\in B$, then $g(f(x))\to c$ as $x\to a$ through $A\setminus\{a\}$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.9, p. 120,
-https://www.jirka.org/ra/. The exercise takes $a,b$ to be cluster points of $A,B$;
-the implication without these assumptions is derived here. -/
+https://www.jirka.org/ra/. -/
 theorem tendsto_comp_real_of_value_at_intermediate {A B : Set ℝ} {a b c : ℝ} {f g : ℝ → ℝ}
+    (_ha : AccPt a (𝓟 A)) (_hb : AccPt b (𝓟 B))
     (hmap : MapsTo f A B) (hf : Tendsto f (𝓝[A \ {a}] a) (𝓝 b))
     (hg : Tendsto g (𝓝[B \ {b}] b) (𝓝 c)) (hval : b ∈ B → g b = c) :
     Tendsto (g ∘ f) (𝓝[A \ {a}] a) (𝓝 c) := by
