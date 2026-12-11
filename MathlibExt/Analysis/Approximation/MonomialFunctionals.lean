@@ -33,8 +33,9 @@ $C([a,b],\mathbb R)$ to $E$ are equal if they agree on $x\mapsto x^n$ for all in
 Here $[a,b]$ is empty if $b<a$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.5, p. 189, prescribes the moments of integration on the unit interval; uniqueness
-for two maps with an arbitrary normed target and on arbitrary closed intervals is derived here. -/
+Exercise 11.7.5 (posed as an exercise), p. 189, prescribes the moments of integration on the unit
+interval; uniqueness for two maps with an arbitrary normed target and on arbitrary closed
+intervals is derived here. -/
 theorem linearMap_eq_of_monomials {a b : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F G : C(Icc a b, ℝ) →L[ℝ] E} (h : ∀ n : ℕ,
       F ⟨fun x => (x : ℝ)^n, by fun_prop⟩ = G ⟨fun x => (x : ℝ)^n, by fun_prop⟩) : F = G := by
@@ -74,8 +75,8 @@ Suppose $F:C([0,1],\mathbb R)\to\mathbb R$ is continuous and linear. If $F(x\map
 for every integer $n\ge0$, then $F(f)=\int_0^1 f(x)\,dx$ for every continuous real $f$ on the
 unit interval.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.5, p. 189. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.5, p. 189. -/
 theorem eq_integral_of_monomial_values (F : C(I, ℝ) →L[ℝ] ℝ)
     (h : ∀ n : ℕ, F ⟨fun x => (x : ℝ)^n, by fun_prop⟩ = 1 / ((n : ℝ) + 1)) (f : C(I, ℝ)) :
     F f = ∫ x : I, f x := by
