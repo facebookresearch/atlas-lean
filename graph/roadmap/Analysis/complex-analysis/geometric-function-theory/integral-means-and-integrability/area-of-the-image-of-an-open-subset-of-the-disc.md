@@ -19,12 +19,8 @@ $$
 ## Proof depends on
 
 - [An injective holomorphic map is biholomorphic onto its image](../injective-holomorphic-maps/is-biholomorphic-on-image-of-inj-on.md): the restriction to the open set and its inverse are differentiable, as required for the planar change of variables.
-- [The Jacobian matrix computes the derivative](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-mul-vec-eq-fderiv.md): the derivative of the map in real coordinates.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the change-of-variables step on sets with finite integral.
-
-## Expansion
-
-Attach the complex Jacobian calculation on p. 36 of Lebl and the nonnegative image-measure formula in item (38) of Kinnunen; the finite-integral change of variables is only the corresponding integrable case.
+- [The Jacobian matrix computes the derivative](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-mul-vec-eq-fderiv.md): if $g'(z)=a+ib$, its real derivative is multiplication by $a+ib$, with columns $(a,b)$ and $(-b,a)$. Its real determinant is $a^2+b^2=|g'(z)|^2$.
+- [Unsigned area on one patch and across charts](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/unsigned-area.md): view $z\mapsto(\Re g(z),\Im g(z),0)$ as an injective regular chart of the image in the plane. The cross product of its coordinate derivatives has length $|g'(z)|^2$. The chart formula counts each image point once and permits infinite area.
 
 ## Sources
 
