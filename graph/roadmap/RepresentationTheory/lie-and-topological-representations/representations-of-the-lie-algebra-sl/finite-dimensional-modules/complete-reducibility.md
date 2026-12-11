@@ -19,9 +19,8 @@ Every finite-dimensional complex $\mathfrak{sl}_2$-module is isomorphic to a fin
 
 ## Expansion
 
-Attach the composition filtration and the Lie-invariance of the generalized Casimir eigenspaces (Etingof, Example 11.7, p. 61, and the proof of Theorem 11.16(iv), pp. 64–65).
+Attach the composition filtration and the Lie-invariance of the generalized Casimir eigenspaces.
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, Theorem 11.16(iii–iv), pp. 63–65; §11.1, Definition 11.6, p. 60.
 - J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00 (2013), Chapter I, §8.29(c), p. 86.

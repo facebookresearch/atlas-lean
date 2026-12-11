@@ -11,4 +11,3 @@ Let $V$ be a finite-dimensional complex $\mathfrak{sl}_2$-module, and let $E$ be
 ## Sources
 
 - J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00 (2013), Chapter I, §8, p. 77 (finite-dimensional representations over a field of characteristic zero), and §8.30, p. 86 (primitive vectors), specialized to $\mathbb C$.
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §25.1, Definition 25.4, p. 126, for the annihilation condition in rank one. Etingof requires a nonzero generator for a highest-weight representation; the preceding definition of a highest-weight vector does not exclude zero.

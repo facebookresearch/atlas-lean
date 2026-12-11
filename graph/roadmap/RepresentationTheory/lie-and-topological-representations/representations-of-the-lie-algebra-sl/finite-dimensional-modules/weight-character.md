@@ -16,4 +16,4 @@ where $z$ is an indeterminate and $V[j]=\ker(H-jI)$ is the weight space for the 
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, proof of Theorem 11.16(iv) and character definition following Corollary 11.17, p. 65; §25.1, Definition 25.2 and Proposition 25.3, p. 126 (ordinary weight decomposition and integral weights in finite dimension).
+- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, §4.8, Definition 4.54, p. 62, and Theorem 4.60(1), p. 65 (the weight spaces $V[\lambda]$, and the decomposition of a finite-dimensional representation into weight spaces with integer weights); §8.1, Definition 8.4, p. 132, and Example 8.6, p. 133 (the character $\sum_\lambda \dim V[\lambda]\,e^\lambda$, which for $\mathfrak{sl}(2,\mathbb C)$ is a Laurent polynomial in $x=e^{\alpha/2}$, the variable of $H$-weight $1$).
