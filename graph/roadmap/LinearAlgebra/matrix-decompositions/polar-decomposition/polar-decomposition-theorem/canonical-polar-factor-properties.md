@@ -3,12 +3,12 @@
 Let $G$ be a real $m \times n$ matrix, let $k = \min(m, n)$ and $r = \operatorname{rank} G$, and let
 $P(G) = U_r V_r^{\mathsf{T}}$ be its [canonical polar factor](rectangular-polar-factor.md), taken from a compact singular
 value decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$, the first $r$ columns of a full decomposition
-$G = U \Sigma V^{\mathsf{T}}$ with columns $u_i$ and $v_i$. Then:
+$G = U \Sigma V^{\mathsf{T}}$ with columns $u_i$ and $v_i$ and diagonal entries $\sigma_i$ of $\Sigma$. Then:
 
 1. $P(G)$ does not depend on the chosen decomposition, because
    $P(G) = G (G^{\mathsf{T}} G)^{+1/2} = (G G^{\mathsf{T}})^{+1/2} G$, where $(\cdot)^{+1/2}$ is the
    Moore–Penrose pseudo-inverse of the positive semidefinite square root.
-2. $G = P(G) (G^{\mathsf{T}} G)^{1/2}$, and $P(G)$ is a partial isometry:
+2. $G = P(G) (G^{\mathsf{T}} G)^{1/2}$ with $(G^{\mathsf{T}} G)^{1/2} = V_r \Sigma_r V_r^{\mathsf{T}}$, and $P(G)$ is a partial isometry:
    $P(G)^{\mathsf{T}} P(G)$ is the orthogonal projection onto the row space of $G$ and
    $P(G) P(G)^{\mathsf{T}}$ the orthogonal projection onto its column space.
 3. $P(G)$ is semi-orthogonal, that is $P(G) P(G)^{\mathsf{T}} = I_m$ or
