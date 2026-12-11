@@ -100,8 +100,8 @@ theorem integral_eq_meanExtinctionTime {Ω : Type*} [MeasurableSpace Ω]
   rw [hT.integral_eq_integral_meas_lt hpos]
   exact setIntegral_congr_fun measurableSet_Ioi fun t ht => htail t ht
 
-/-- If `ν` gives mass one to positive populations and, for every `t > 0` and every set `A`
-there, the time-`t` mass of `A` is `exp (-ρ t) ν(A)` for some positive `ρ`, then `ν` is
+/-- Fix `ρ > 0`. If `ν` gives mass one to positive populations and, for every `t > 0` and
+every set `A` of positive populations, the time-`t` mass of `A` is `exp (-ρ t) ν(A)`, then `ν` is
 quasi-stationary and the integrated survival probability is `1 / ρ`.
 Sources: Chazottes, Collet and Méléard, arXiv:1406.1742v2, Proposition 3.4 and the mean-time
 identity immediately following its proof. -/
