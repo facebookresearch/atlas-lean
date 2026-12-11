@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PatternFormation.ParabolicAdhesion
 import Domains.Biology.PatternFormation.AdhesionPotential
+import Mathlib.Tactic.NormNum
 
 /-! # Admissibility and sensing-radius checks for the cell-adhesion equation -/
 
@@ -19,6 +20,11 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 -- The operator as defined at zero is not the small-positive-radius gradient limit.
 example {d : ℕ} (F : ℝ → ℝ) (u : E d → ℝ) (x : E d) : adhesionVelocity 0 F u x = 0 := by
   simp [adhesionVelocity]
+
+-- At distance one inside a sensing ball of radius two, unit force integrates over [1,2].
+example {d : ℕ} {z : E d} (hz : ‖z‖ = 1) :
+    adhesionPotential 2 (fun _ => 1) z = (2 * volume.real (ball (0 : E d) 2))⁻¹ := by
+  norm_num [adhesionPotential, hz]
 
 -- A divergent velocity integral is not a zero-mass solution of the scaled equation.
 example {d : ℕ} {c : ℝ → E d → E d → ℝ} {ε a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ}

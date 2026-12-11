@@ -126,7 +126,6 @@ private theorem tested_stress {a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ}
       k * (g x * D x) - (2 * a + 1) * (g x * P x) := by
     rw [relaxationMoment_homogeneous hd a (q x) (c 0 t x) p 2 (by intros; simp [p]; ring)]
     dsimp [k, D, P]
-    push_cast
     ring
   unfold turning at hr
   simp_rw [he] at hr

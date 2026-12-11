@@ -83,7 +83,7 @@ private theorem gradient_ae {r : ℝ} (hr : 0 < r) {F : ℝ → ℝ} (hF : Conti
   have h0 : ∀ᵐ z : E d, z ∉ ({0} : Set (E d)) := by
     simp [ae_iff]
   have hs : ∀ᵐ z : E d, z ∉ sphere (0 : E d) r := by
-    simpa only [ae_iff, not_not, setOf_mem_eq] using
+    simpa only [ae_iff, not_not, ofPred_mem_eq] using
       (volume.addHaar_sphere_of_ne_zero (0 : E d) hr.ne')
   filter_upwards [h0, hs] with z hz hs'
   have hzr : ‖z‖ ≠ r := by simpa [mem_sphere] using hs'
