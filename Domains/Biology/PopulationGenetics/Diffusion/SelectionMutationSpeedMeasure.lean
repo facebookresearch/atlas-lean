@@ -221,21 +221,22 @@ theorem speedDensityFrom_selectionMutation (α θ₁ θ₂ c y : ℝ)
   simp only [Real.rpow_one]
   field_simp
 
-/-- Left boundary flux vanishes: for positive mutation parameters and `f`
-twice continuously differentiable on `[0, 1]`, the flux
-`deriv f y / scaleDensityFrom b a c y` tends to `0` as `y → 0` from the
-right, through values in `(0, 1)`. The scale density blows up like
-`y ^ (-θ₁)` at `0` while `deriv f` stays bounded near the endpoint, so no
-separate differentiability hypothesis on `deriv f` is needed beyond
-`ContDiffOn ℝ 2 f (Icc 0 1)`. This is a boundary input to the zero-flux
-identity, not a stationarity claim by itself. -/
-theorem tendsto_deriv_div_scaleDensityFrom_selectionMutation_zero
-    (α θ₁ θ₂ c : ℝ) (f : ℝ → ℝ)
-    (hθ₁ : 0 < θ₁) (hθ₂ : 0 < θ₂) (hc : c ∈ Ioo (0 : ℝ) 1)
+/-- Boundary limit of the flux: for `0 ≤ θ₁`, `0 ≤ θ₂`, `c ∈ Ioo (0 : ℝ) 1`,
+`f` twice continuously differentiable on `[0, 1]` and `p ∈ Icc (0 : ℝ) 1`, the
+flux `deriv f y / scaleDensityFrom b a c y` (selection-mutation coefficients
+`b`, `a`) tends, as `y → p` through `(0, 1)`,
+to `derivWithin f (Icc 0 1) p * (K⁻¹ * Real.exp (2 * α * p)) *
+(p ^ θ₁ * (1 - p) ^ θ₂)` with `K = c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c)`. -/
+private theorem tendsto_deriv_div_scaleDensityFrom_selectionMutation_nhdsWithin
+    (α θ₁ θ₂ c p : ℝ) (f : ℝ → ℝ)
+    (hθ₁ : 0 ≤ θ₁) (hθ₂ : 0 ≤ θ₂) (hc : c ∈ Ioo (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1)
     (hf : ContDiffOn ℝ 2 f (Icc 0 1)) :
     Tendsto (fun y => deriv f y / scaleDensityFrom
       (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c y) (𝓝[>] 0) (𝓝 0) := by
+      (fun x => x * (1 - x)) c y) (𝓝[Ioo 0 1] p)
+      (𝓝 (derivWithin f (Icc 0 1) p *
+        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ * Real.exp (2 * α * p)) *
+        (p ^ θ₁ * (1 - p) ^ θ₂))) := by
   obtain ⟨hc0, hc1⟩ := hc
   set b : ℝ → ℝ := fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x))
     with hb_def
@@ -246,9 +247,11 @@ theorem tendsto_deriv_div_scaleDensityFrom_selectionMutation_zero
       (Real.rpow_pos_of_pos h1c θ₂)) (Real.exp_pos _))
   have hflux : ∀ y ∈ Ioo (0 : ℝ) 1,
       deriv f y / scaleDensityFrom b a c y =
-        (deriv f y * ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * y) * (1 - y) ^ θ₂))) * y ^ θ₁ := by
+        derivWithin f (Icc 0 1) y *
+          ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ * Real.exp (2 * α * y)) *
+          (y ^ θ₁ * (1 - y) ^ θ₂) := by
     intro y hy
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)]
     obtain ⟨hy0, hy1⟩ := hy
     have h1y : (0 : ℝ) < 1 - y := sub_pos.mpr hy1
     have hsm :=
@@ -264,79 +267,41 @@ theorem tendsto_deriv_div_scaleDensityFrom_selectionMutation_zero
     have h1yt : (1 - y) ^ θ₂ ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos h1y θ₂)
     have hey : Real.exp (2 * α * y) ≠ 0 := Real.exp_ne_zero _
     field_simp
-  have hle : 𝓝[>] (0 : ℝ) ≤ 𝓝[Icc (0 : ℝ) 1] 0 := by
-    have h := nhdsWithin_restrict' (Set.Ioi (0 : ℝ)) (Iio_mem_nhds zero_lt_one)
-    rw [Set.Ioi_inter_Iio] at h
-    rw [h]
-    exact nhdsWithin_mono 0 Set.Ioo_subset_Icc_self
   have hcont : ContinuousOn (derivWithin f (Icc 0 1)) (Icc 0 1) :=
     hf.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) (by decide)
-  have hder : Tendsto (derivWithin f (Icc 0 1)) (𝓝[>] (0 : ℝ))
-      (𝓝 (derivWithin f (Icc 0 1) 0)) :=
-    ((hcont.continuousWithinAt (by norm_num : (0 : ℝ) ∈ Icc 0 1)).tendsto).mono_left
-      hle
-  have hexp : Tendsto (fun y : ℝ => Real.exp (2 * α * y)) (𝓝[>] (0 : ℝ))
-      (𝓝 (Real.exp (2 * α * 0))) := by
-    have hlin : Tendsto (fun y : ℝ => 2 * α * y) (𝓝[>] (0 : ℝ))
-        (𝓝 (2 * α * 0)) := by
-      have h0 : ContinuousAt (fun y : ℝ => 2 * α * y) 0 := by fun_prop
-      exact tendsto_nhdsWithin_of_tendsto_nhds h0.tendsto
-    have hexp0 : Tendsto Real.exp (𝓝 (2 * α * 0))
-        (𝓝 (Real.exp (2 * α * 0))) :=
-      Real.continuous_exp.tendsto _
-    exact hexp0.comp hlin
-  have hrpow : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝[>] (0 : ℝ))
-      (𝓝 (((1 : ℝ) - 0) ^ θ₂)) := by
-    have hbase : Tendsto (fun y : ℝ => (1 : ℝ) - y) (𝓝[>] (0 : ℝ))
-        (𝓝 ((1 : ℝ) - 0)) := by
-      have h0 : ContinuousAt (fun y : ℝ => (1 : ℝ) - y) 0 := by fun_prop
-      exact tendsto_nhdsWithin_of_tendsto_nhds h0.tendsto
-    have hrpow0 : Tendsto (fun x : ℝ => x ^ θ₂) (𝓝 ((1 : ℝ) - 0))
-        (𝓝 (((1 : ℝ) - 0) ^ θ₂)) :=
-      (Real.continuousAt_rpow_const _ _ (Or.inl (by norm_num))).tendsto
-    exact hrpow0.comp hbase
-  have hcof : Tendsto
-      (fun y : ℝ => (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-        (Real.exp (2 * α * y) * (1 - y) ^ θ₂))
-      (𝓝[>] (0 : ℝ))
-      (𝓝 ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-        (Real.exp (2 * α * 0) * ((1 : ℝ) - 0) ^ θ₂))) :=
-    Tendsto.mul tendsto_const_nhds (hexp.mul hrpow)
-  have hH : Tendsto
-      (fun y : ℝ => derivWithin f (Icc 0 1) y *
-        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * y) * (1 - y) ^ θ₂)))
-      (𝓝[>] (0 : ℝ))
-      (𝓝 (derivWithin f (Icc 0 1) 0 *
-        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * 0) * ((1 : ℝ) - 0) ^ θ₂)))) :=
-    hder.mul hcof
-  have hR : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have h := Real.continuousAt_rpow_const 0 θ₁ (Or.inr (le_of_lt hθ₁))
-    have h0 : (0 : ℝ) ^ θ₁ = 0 := Real.zero_rpow (ne_of_gt hθ₁)
-    have hT : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝 0) (𝓝 0) := by
-      have ht := h.tendsto
-      simpa only [h0] using ht
-    exact tendsto_nhdsWithin_of_tendsto_nhds hT
-  have hfinal : Tendsto
-      (fun y : ℝ => (derivWithin f (Icc 0 1) y *
-        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * y) * (1 - y) ^ θ₂))) * y ^ θ₁)
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have hHR := hH.mul hR
-    simpa using hHR
-  apply Tendsto.congr' _ hfinal
-  have hev : ∀ᶠ y in 𝓝[>] (0 : ℝ), y ∈ Ioo (0 : ℝ) 1 := by
-    have hmem : Ioo (0 : ℝ) 1 ∈ 𝓝[>] (0 : ℝ) := by
-      have h1 : Set.Ioi (0 : ℝ) ∈ 𝓝[>] (0 : ℝ) := self_mem_nhdsWithin
-      have h2 : Set.Iio (1 : ℝ) ∈ 𝓝[>] (0 : ℝ) :=
-        mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds zero_lt_one)
-      have h := inter_mem h1 h2
-      rwa [Set.Ioi_inter_Iio] at h
-    exact eventually_of_mem hmem (fun y hy => hy)
-  filter_upwards [hev] with y hy
-  rw [derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)]
+  have hexp : ContinuousAt (fun y : ℝ => Real.exp (2 * α * y)) p := by fun_prop
+  have hrpow₁ : ContinuousAt (fun y : ℝ => y ^ θ₁) p :=
+    Real.continuousAt_rpow_const p θ₁ (Or.inr hθ₁)
+  have hrpow₂ : ContinuousAt (fun y : ℝ => (1 - y) ^ θ₂) p :=
+    (Real.continuousAt_rpow_const (1 - p) θ₂ (Or.inr hθ₂)).comp (by fun_prop)
+  have hg : ContinuousWithinAt (fun y => derivWithin f (Icc 0 1) y *
+      ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ * Real.exp (2 * α * y)) *
+      (y ^ θ₁ * (1 - y) ^ θ₂)) (Icc 0 1) p :=
+    ((hcont p hp).mul (continuousWithinAt_const.mul hexp.continuousWithinAt)).mul
+      (hrpow₁.mul hrpow₂).continuousWithinAt
+  refine Tendsto.congr' ?_ (hg.tendsto.mono_left (nhdsWithin_mono p Ioo_subset_Icc_self))
+  filter_upwards [self_mem_nhdsWithin] with y hy
   exact (hflux y hy).symm
+
+/-- Left boundary flux vanishes: for positive mutation parameters and `f`
+twice continuously differentiable on `[0, 1]`, the flux
+`deriv f y / scaleDensityFrom b a c y` tends to `0` as `y → 0` from the
+right, through values in `(0, 1)`. The scale density blows up like
+`y ^ (-θ₁)` at `0` while `deriv f` stays bounded near the endpoint, so no
+separate differentiability hypothesis on `deriv f` is needed beyond
+`ContDiffOn ℝ 2 f (Icc 0 1)`. This is a boundary input to the zero-flux
+identity, not a stationarity claim by itself. -/
+theorem tendsto_deriv_div_scaleDensityFrom_selectionMutation_zero
+    (α θ₁ θ₂ c : ℝ) (f : ℝ → ℝ)
+    (hθ₁ : 0 < θ₁) (hθ₂ : 0 < θ₂) (hc : c ∈ Ioo (0 : ℝ) 1)
+    (hf : ContDiffOn ℝ 2 f (Icc 0 1)) :
+    Tendsto (fun y => deriv f y / scaleDensityFrom
+      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
+      (fun x => x * (1 - x)) c y) (𝓝[>] 0) (𝓝 0) := by
+  have h := tendsto_deriv_div_scaleDensityFrom_selectionMutation_nhdsWithin
+    α θ₁ θ₂ c 0 f hθ₁.le hθ₂.le hc ⟨le_rfl, zero_le_one⟩ hf
+  rwa [Real.zero_rpow hθ₁.ne', zero_mul, mul_zero,
+    nhdsWithin_Ioo_eq_nhdsGT zero_lt_one] at h
 
 /-- Right boundary flux vanishes: for positive mutation parameters and `f`
 twice continuously differentiable on `[0, 1]`, the flux
@@ -353,122 +318,10 @@ theorem tendsto_deriv_div_scaleDensityFrom_selectionMutation_one
     Tendsto (fun y => deriv f y / scaleDensityFrom
       (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
       (fun x => x * (1 - x)) c y) (𝓝[<] 1) (𝓝 0) := by
-  obtain ⟨hc0, hc1⟩ := hc
-  set b : ℝ → ℝ := fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x))
-    with hb_def
-  set a : ℝ → ℝ := fun x => x * (1 - x) with ha_def
-  have h1c : (0 : ℝ) < 1 - c := sub_pos.mpr hc1
-  have hC : c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c) ≠ 0 :=
-    ne_of_gt (mul_pos (mul_pos (Real.rpow_pos_of_pos hc0 θ₁)
-      (Real.rpow_pos_of_pos h1c θ₂)) (Real.exp_pos _))
-  have hflux : ∀ y ∈ Ioo (0 : ℝ) 1,
-      deriv f y / scaleDensityFrom b a c y =
-        (deriv f y * ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * y) * y ^ θ₁))) * (1 - y) ^ θ₂ := by
-    intro y hy
-    obtain ⟨hy0, hy1⟩ := hy
-    have h1y : (0 : ℝ) < 1 - y := sub_pos.mpr hy1
-    have hsm :=
-      scaleDensityFrom_selectionMutation α θ₁ θ₂ c y ⟨hc0, hc1⟩ ⟨hy0, hy1⟩
-    simp only [hb_def, ha_def]
-    rw [hsm]
-    simp only [selectionMutationScaleDensity, mutationScaleDensity]
-    rw [Real.rpow_neg (le_of_lt hy0) θ₁, Real.rpow_neg (le_of_lt h1y) θ₂,
-      (show Real.exp (-2 * α * y) = (Real.exp (2 * α * y))⁻¹ by
-        rw [(show (-2 : ℝ) * α * y = -(2 * α * y) by ring)]
-        exact Real.exp_neg _)]
-    have hyt : y ^ θ₁ ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hy0 θ₁)
-    have h1yt : (1 - y) ^ θ₂ ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos h1y θ₂)
-    have hey : Real.exp (2 * α * y) ≠ 0 := Real.exp_ne_zero _
-    field_simp
-  have hle : 𝓝[<] (1 : ℝ) ≤ 𝓝[Icc (0 : ℝ) 1] 1 := by
-    have h := nhdsWithin_restrict' (Set.Iio (1 : ℝ)) (Ioi_mem_nhds zero_lt_one)
-    rw [Set.Iio_inter_Ioi] at h
-    rw [h]
-    exact nhdsWithin_mono 1 Set.Ioo_subset_Icc_self
-  have hcont : ContinuousOn (derivWithin f (Icc 0 1)) (Icc 0 1) :=
-    hf.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) (by decide)
-  have hder : Tendsto (derivWithin f (Icc 0 1)) (𝓝[<] (1 : ℝ))
-      (𝓝 (derivWithin f (Icc 0 1) 1)) :=
-    ((hcont.continuousWithinAt (by norm_num : (1 : ℝ) ∈ Icc 0 1)).tendsto).mono_left
-      hle
-  have hexp : Tendsto (fun y : ℝ => Real.exp (2 * α * y)) (𝓝[<] (1 : ℝ))
-      (𝓝 (Real.exp (2 * α * 1))) := by
-    have hlin : Tendsto (fun y : ℝ => 2 * α * y) (𝓝[<] (1 : ℝ))
-        (𝓝 (2 * α * 1)) := by
-      have h0 : ContinuousAt (fun y : ℝ => 2 * α * y) 1 := by fun_prop
-      exact tendsto_nhdsWithin_of_tendsto_nhds h0.tendsto
-    have hexp0 : Tendsto Real.exp (𝓝 (2 * α * 1))
-        (𝓝 (Real.exp (2 * α * 1))) :=
-      Real.continuous_exp.tendsto _
-    exact hexp0.comp hlin
-  have hrpow : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝[<] (1 : ℝ))
-      (𝓝 ((1 : ℝ) ^ θ₁)) := by
-    have hbase : Tendsto (fun y : ℝ => y) (𝓝[<] (1 : ℝ)) (𝓝 1) := by
-      have h0 : ContinuousAt (fun y : ℝ => y) 1 := by fun_prop
-      exact tendsto_nhdsWithin_of_tendsto_nhds h0.tendsto
-    have hrpow0 : Tendsto (fun x : ℝ => x ^ θ₁) (𝓝 1) (𝓝 ((1 : ℝ) ^ θ₁)) :=
-      (Real.continuousAt_rpow_const _ _ (Or.inl (by norm_num))).tendsto
-    exact hrpow0.comp hbase
-  have hcof : Tendsto
-      (fun y : ℝ => (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-        (Real.exp (2 * α * y) * y ^ θ₁))
-      (𝓝[<] (1 : ℝ))
-      (𝓝 ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-        (Real.exp (2 * α * 1) * (1 : ℝ) ^ θ₁))) :=
-    Tendsto.mul tendsto_const_nhds (hexp.mul hrpow)
-  have hH : Tendsto
-      (fun y : ℝ => derivWithin f (Icc 0 1) y *
-        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * y) * y ^ θ₁)))
-      (𝓝[<] (1 : ℝ))
-      (𝓝 (derivWithin f (Icc 0 1) 1 *
-        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * 1) * (1 : ℝ) ^ θ₁)))) :=
-    hder.mul hcof
-  have hR : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-    have hR0 : Tendsto (fun x : ℝ => x ^ θ₂) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      have h := Real.continuousAt_rpow_const 0 θ₂ (Or.inr (le_of_lt hθ₂))
-      have h0 : (0 : ℝ) ^ θ₂ = 0 := Real.zero_rpow (ne_of_gt hθ₂)
-      have hT : Tendsto (fun x : ℝ => x ^ θ₂) (𝓝 0) (𝓝 0) := by
-        have ht := h.tendsto
-        simpa only [h0] using ht
-      exact tendsto_nhdsWithin_of_tendsto_nhds hT
-    have h1m : Tendsto (fun y : ℝ => (1 : ℝ) - y) (𝓝[<] (1 : ℝ))
-        (𝓝[>] (0 : ℝ)) := by
-      have h1 : Tendsto (fun y : ℝ => (1 : ℝ) - y) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-        have h0 : ContinuousAt (fun y : ℝ => (1 : ℝ) - y) 1 := by fun_prop
-        have ht : Tendsto (fun y : ℝ => (1 : ℝ) - y) (𝓝[<] (1 : ℝ))
-            (𝓝 ((fun y : ℝ => (1 : ℝ) - y) 1)) :=
-          tendsto_nhdsWithin_of_tendsto_nhds h0.tendsto
-        simpa using ht
-      have h2 : ∀ᶠ y in 𝓝[<] (1 : ℝ),
-          (fun y : ℝ => (1 : ℝ) - y) y ∈ Set.Ioi (0 : ℝ) := by
-        have hm : ∀ᶠ y in 𝓝[<] (1 : ℝ), y ∈ Set.Iio (1 : ℝ) :=
-          eventually_of_mem self_mem_nhdsWithin (fun y hy => hy)
-        filter_upwards [hm] with y hy
-        exact sub_pos.mpr hy
-      exact tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ h1 h2
-    exact hR0.comp h1m
-  have hfinal : Tendsto
-      (fun y : ℝ => (derivWithin f (Icc 0 1) y *
-        ((c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c))⁻¹ *
-          (Real.exp (2 * α * y) * y ^ θ₁))) * (1 - y) ^ θ₂)
-      (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-    have hHR := hH.mul hR
-    simpa using hHR
-  apply Tendsto.congr' _ hfinal
-  have hev : ∀ᶠ y in 𝓝[<] (1 : ℝ), y ∈ Ioo (0 : ℝ) 1 := by
-    have hmem : Ioo (0 : ℝ) 1 ∈ 𝓝[<] (1 : ℝ) := by
-      have h1 : Set.Iio (1 : ℝ) ∈ 𝓝[<] (1 : ℝ) := self_mem_nhdsWithin
-      have h2 : Set.Ioi (0 : ℝ) ∈ 𝓝[<] (1 : ℝ) :=
-        mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds zero_lt_one)
-      have h := inter_mem h1 h2
-      rwa [Set.Iio_inter_Ioi] at h
-    exact eventually_of_mem hmem (fun y hy => hy)
-  filter_upwards [hev] with y hy
-  rw [derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)]
-  exact (hflux y hy).symm
+  have h := tendsto_deriv_div_scaleDensityFrom_selectionMutation_nhdsWithin
+    α θ₁ θ₂ c 1 f hθ₁.le hθ₂.le hc ⟨zero_le_one, le_rfl⟩ hf
+  rwa [sub_self, Real.zero_rpow hθ₂.ne', mul_zero, mul_zero,
+    nhdsWithin_Ioo_eq_nhdsLT zero_lt_one] at h
 
 /-- Zero-flux weak stationarity for the selection-mutation diffusion: for
 positive mutation parameters, the generator integrates to zero against the
