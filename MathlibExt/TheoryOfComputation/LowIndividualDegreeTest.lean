@@ -34,18 +34,26 @@ This module defines the simultaneous low individual degree test: questions
 (`LowIndividualDegreeTestWanted.lineParameter`) computed from axis-parallel
 (`LowIndividualDegreeTestWanted.axisDirection`) and diagonal
 (`LowIndividualDegreeTestWanted.diagonalDirection`) directions. Polynomial
-restrictions to lines are `LowIndividualDegreeTestWanted.lineRestriction`,
-question kinds are `LowIndividualDegreeTestWanted.Question.kind`, and uniform
-winning probabilities are `LowIndividualDegreeTestWanted.uniformProbability`.
+restrictions to lines are `LowIndividualDegreeTestWanted.lineRestriction`, and
+question kinds are `LowIndividualDegreeTestWanted.Question.kind`. For a finite type
+`α` and an event `E` on it, `LowIndividualDegreeTestWanted.uniformProbability α E` is
+the probability of `E` under the uniform distribution on `α`: the number of elements of
+`α` satisfying `E` divided by the number of elements of `α` (`0` when `α` is empty).
 
 ## Main results
 
 * `LowIndividualDegreeTestWanted.simultaneous_low_individual_degree_test_wanted`:
-  the sampler produces uniform question-kind pairs and the stated index mass,
-  the verifier matches `LowIndividualDegreeTestWanted.accepts`, and every tuple
-  of polynomials of individual degree at most `d` has a question-local response
-  function (values on points, restrictions on lines) winning with probability
-  exactly one.
+  let `F` be a finite field with `q = 2 ^ t` elements for an odd `t`, let
+  `m, d, k ≥ 1` with `m ∣ q`, and let `χ : F → Fin m` split `F` into `m` classes
+  of `q / m` elements each. The sampler maps a uniform seed `((a, b), u, s, v)` to
+  the question pair `(view χ a u s v, view χ b u s v)`; each pair of question kinds
+  has probability `1 / 9`, and each value of `(u, χ s, v)` has probability
+  `1 / (m * q ^ (2 * m))`. The verifier is `LowIndividualDegreeTestWanted.accepts`;
+  answers are `k` field values on a point, `k` univariate polynomials of degree at
+  most `d` on an axis line and `k` of degree at most `m * d` on a diagonal line.
+  Every tuple of `k` polynomials in `m` variables of individual degree at most `d`
+  has a question-local response function (values on points, restrictions on lines)
+  that wins with probability exactly one.
 
 Sources: Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, "MIP* = RE",
 arXiv:2001.04383v4, Section 7.1.1, Definitions 7.1–7.6 and Figure 3;
@@ -402,7 +410,6 @@ private theorem uniformProbability_index {F : Type*} [Field F] [Fintype F]
       Finset.card_univ, hu, hχ i, hv, hA0, one_mul, mul_one]
   rw [hfilter]
   have hqpos : 0 < q := by rw [hq]; positivity
-  have hFpos : 0 < Fintype.card F := by rw [hcard]; exact hqpos
   have hQ : Fintype.card (Fin m → F) = q ^ m := by
     rw [Fintype.card_pi]
     simp [hcard]
@@ -410,14 +417,12 @@ private theorem uniformProbability_index {F : Type*} [Field F] [Fintype F]
     change Fintype.card ((Fin 3 × Fin 3) × (Fin m → F) × F × (Fin m → F)) = _
     rw [Fintype.card_prod, hA0, Fintype.card_prod, Fintype.card_prod, hcard, hQ]
   rw [htotal]
-  have hm0 : m ≠ 0 := ne_of_gt hm
   have hle : m ≤ q := Nat.le_of_dvd hqpos hdiv
   have hepos : 0 < q / m := Nat.div_pos hle hm
   have hnat : (9 * (q / m)) * (m * q ^ (2 * m)) = 9 * (q ^ m * (q * q ^ m)) := by
     have hpow : q ^ (2 * m) = (q ^ m) ^ 2 := by rw [mul_comm 2 m, pow_mul]
     rw [hpow]
-    set E := q / m with hEdef
-    set A := q ^ m with hAdef
+    set E := q / m
     have he' : m * E = q := Nat.mul_div_cancel' hdiv
     rw [← he']
     ring
