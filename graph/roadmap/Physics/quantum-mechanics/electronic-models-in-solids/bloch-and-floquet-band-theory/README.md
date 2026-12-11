@@ -1,6 +1,6 @@
 # Bloch and Floquet band theory
 
-One-dimensional periodic Schrödinger operators, Floquet monodromy and discriminant criteria for allowed energy bands, and the Kronig–Penney Dirac-comb model.
+Periodic Schrödinger operators and quasiperiodic cell spectra, one-dimensional Floquet monodromy and band criteria, and the Kronig–Penney Dirac-comb model.
 
 - [Floquet Cauchy Action](floquet-cauchy-action.md)
 - [Is Floquet Schrodinger Solution](is-floquet-schrodinger-solution.md)
