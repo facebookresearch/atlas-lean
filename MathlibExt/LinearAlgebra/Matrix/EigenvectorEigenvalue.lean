@@ -42,9 +42,11 @@ of $d_iI-A$ is the outer product of column $i$ of $S$ and row $i$ of $S^{-1}$, m
 $\prod_{k\ne i}(d_i-d_k)$. No simplicity or nonvanishing-gap hypothesis is needed.
 
 Source: P. B. Denton, S. J. Parke, T. Tao and X. Zhang, *Eigenvectors from eigenvalues: a survey
-of a basic identity in linear algebra*, [arXiv:1908.03795v3](https://arxiv.org/pdf/1908.03795v3),
-§2.1, Remark 4, p. 7, (11) for dual eigenbases and (12) for the diagonal entries over a
-commutative ring. The full matrix identity over a commutative ring is derived here. -/
+of a basic identity in linear algebra*, Bull. Amer. Math. Soc. 59 (2022)
+(https://doi.org/10.1090/bull/1722), read in
+[arXiv:1908.03795v3](https://arxiv.org/pdf/1908.03795v3), §2.1, Remark 4, p. 7, (11) for dual
+eigenbases and (12) for the diagonal entries over a commutative ring. The full matrix identity
+over a commutative ring is derived here. -/
 public theorem adjugate_eigenvalue_sub_of_diagonalization (A : Matrix ι ι R) (d : ι → R)
     (S : (Matrix ι ι R)ˣ) (hA : A = S.val * diagonal d * S⁻¹.val) (i : ι) :
     (scalar ι (d i) - A).adjugate = (∏ k ∈ Finset.univ.erase i, (d i - d k)) •
@@ -142,8 +144,10 @@ principal minor obtained by deleting row and column $j$. Then
 $|v_j|^2\prod_{k\ne i}(\lambda_i-\lambda_k)=\prod_k(\lambda_i-\mu_k)$, also at repeated eigenvalues.
 
 Source: P. B. Denton, S. J. Parke, T. Tao and X. Zhang, *Eigenvectors from eigenvalues: a survey
-of a basic identity in linear algebra*, [arXiv:1908.03795v3](https://arxiv.org/pdf/1908.03795v3),
-§1, Theorem 1, p. 2, equation (2); §2.1, p. 6, equations (8)–(9). -/
+of a basic identity in linear algebra*, Bull. Amer. Math. Soc. 59 (2022)
+(https://doi.org/10.1090/bull/1722), read in
+[arXiv:1908.03795v3](https://arxiv.org/pdf/1908.03795v3), §1, Theorem 1, p. 2, equation (2);
+§2.1, p. 6, equations (8)–(9). -/
 public theorem IsHermitian.eigenvector_eigenvalue_identity {n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜} (hA : A.IsHermitian) (i j : Fin (n + 1))
     (v : EuclideanSpace 𝕜 (Fin (n + 1))) (hv : A *ᵥ ⇑v = hA.eigenvalues i • ⇑v) (h₁ : ‖v‖ = 1) :
