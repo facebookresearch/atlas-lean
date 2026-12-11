@@ -31,9 +31,11 @@ of $C$. Let $i$ belong to $S$. If agreement on a repair set $R$ not containing $
 agreement at $i$ for every pair of codewords, then $R$ contains some coordinate outside $S$.
 Neither linearity nor uniqueness of an extension from $S$ is required.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §19.6, Exercise 19.6, p. 388 (surjectivity suffices). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §19.6, Exercise 19.6, p. 388. It asks for an outside coordinate in
+each single-symbol repair set of the systematic code from Exercise 19.5. Here the obstruction
+is proved using only surjectivity of the information projection. -/
 theorem outside_information {I A : Type*} [Nontrivial A] (C : Set (I → A))
     (S R : Set I) (hs : ∀ z : S → A, ∃ w ∈ C, ∀ j : S, w j = z j) {i : I}
     (hi : i ∈ S) (hr : i ∉ R)
