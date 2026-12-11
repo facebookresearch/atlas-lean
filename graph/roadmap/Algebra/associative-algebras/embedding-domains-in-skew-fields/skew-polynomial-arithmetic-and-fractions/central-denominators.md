@@ -1,12 +1,12 @@
 # Central polynomial denominators suffice for skew rational functions
 
-Let $K$ be a field with a finite-order automorphism $\sigma$, let $r$ be its order, and let $F$ be its fixed field. In the skew polynomial ring $A=K[X;\sigma]$, put $Y=X^r$. The division ring of fractions of $A$ is obtained by inverting just the nonzero elements of the central polynomial ring $F[Y]$. Every skew rational function in it has a presentation
+Let $K$ be a field with a finite-order automorphism $\sigma$, let $r$ be its order, and let $F$ be its fixed field. Put $Y=X^r$, $A^+=K[X;\sigma]$ and $A=K[X^{\pm1};\sigma]$. The division ring of fractions of the skew Laurent ring $A$ is obtained from $A^+$ by inverting just the nonzero elements of the central polynomial ring $F[Y]$. Every skew rational function in it has a presentation
 
 $$
 D^{-1}P,\qquad P\in K[X;\sigma],\quad 0\ne D\in F[Y].
 $$
 
-This is also the division ring of fractions of the skew Laurent ring $K[X^{\pm1};\sigma]$.
+The same division ring is obtained from $A$ by inverting the nonzero elements of its center $F[Y^{\pm1}]$.
 
 ## Depends on
 
