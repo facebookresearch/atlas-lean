@@ -18,9 +18,10 @@ import Mathlib.Tactic
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §19.5, Eqs. (19.9)–(19.11), pp. 385–387; §19.6, Exercises
-19.13–19.16, p. 389. The book uses a local linear constraint for its finite-field cosets. Here
-its coefficients are explicit and the full degree-below-$r$ local image is identified over a
-field with the requisite root.
+19.13–19.16, p. 389. The book uses a local linear constraint for its finite-field cosets. Here, over
+a field $F$ containing a primitive $(r+1)$-st root of unity $z$, with $a \ne 0$ in $F$ and coset
+nodes $x_i = az^i$ for $0 \le i \le r$, its coefficients are explicit and the full local image of
+the polynomials of degree less than $r$ at these nodes is identified.
 -/
 
 @[expose] public section
