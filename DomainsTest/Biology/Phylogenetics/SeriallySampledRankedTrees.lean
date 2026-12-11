@@ -47,7 +47,10 @@ private def twoTree (assignment : ↥Both ≃ ↥Both) : History true [2] 2 :=
 
 private theorem twoTree_injective : Function.Injective twoTree := by
   intro σ τ h
-  simpa [twoTree, Sigma.mk.inj_iff] using h
+  unfold twoTree at h
+  have hq := sigma_mk_injective (sigma_mk_injective h)
+  have hm := congrArg Prod.fst (congrArg Prod.snd hq)
+  exact sigma_mk_injective (sigma_mk_injective hm)
 
 -- C matches A versus B; the swap cannot be removed by exchanging the root's children.
 example : twoTree (Equiv.refl _) ≠ twoTree (Equiv.swap first second) := by
