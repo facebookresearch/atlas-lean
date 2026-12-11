@@ -143,7 +143,8 @@ repeated values. The right factor is the transpose of $U$, not its conjugate tra
 Source: L. Dieci, A. Papini and A. Pugliese, *Takagi Factorization of Matrices Depending on
 Parameters and Locating Degeneracies of Singular Values*, SIAM J. Matrix Anal. Appl. 43 (2022),
 1148–1161 (https://doi.org/10.1137/21M1456273), read in arXiv:2110.15918v1, §1, Lemma 1.1,
-existence part, pp. 1–2 (https://arxiv.org/pdf/2110.15918v1). -/
+existence part, pp. 1–2 (https://arxiv.org/pdf/2110.15918v1). The empty-matrix case is derived
+here. -/
 theorem exists_autonne_takagi (A : M) (h : A.IsSymm) :
     ∃ U : unitaryGroup (Fin n) ℂ, A = U.val * diagonal
       (fun i : Fin n => (A.toEuclideanLin.singularValues i : ℂ)) * U.valᵀ := by
