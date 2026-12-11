@@ -164,7 +164,7 @@ private theorem measurable_phase_mass (xs : List Site) : Measurable fun a => pha
       ∑' d, mass a d * phaseOfLength d xs else PMF.pure [0] xs := by
     funext a
     by_cases ha : 1 < a
-    · simp only [phase, dif_pos ha, if_pos ha, PMF.bind_apply]
+    · simp only [phase, dite_eq_left ha, ite_eq_left ha, PMF.bind_apply]
       apply tsum_congr
       intro d
       cases d <;> rfl
@@ -210,6 +210,21 @@ unit-length interval of `1 - hitBy a z t`; the probability that all miss is its 
 Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, §1.2.3. -/
 noncomputable def randomMiss (z : ℤ × ℤ) (t k : ℕ) : ℝ :=
   (∫ a in Set.Ioo (2 : ℝ) 3, 1 - hitBy a z t) ^ k
+
+/-- For any lattice target and natural deadline, the one-walk success probability is integrable
+in the exponent on `(2,3)` for Lebesgue measure. In particular exponent mixing does not invoke
+the convention for the integral of a nonintegrable function.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+§1.2.3; integrability derived here from measurability and the probability bound. -/
+theorem integrableOn_hitBy (z : Site) (t : ℕ) :
+    IntegrableOn (fun a => hitBy a z t) (Set.Ioo (2 : ℝ) 3) := by
+  have h : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioo (2 : ℝ) 3) :=
+    integrableOn_const (by simp [Real.volume_Ioo])
+  apply h.mono' (measurable_hitBy z t).aestronglyMeasurable
+  filter_upwards with a
+  rw [Real.norm_of_nonneg (show 0 ≤ hitBy a z t from ENNReal.toReal_nonneg)]
+  exact measureReal_le_one
 
 /-- **Tuned exponent.** For distance `ℓ > 1` and positive team size `k`, this is
 `3 - log k / log ℓ + 5 log(log ℓ) / log ℓ`, extended to all real inputs by Lean's total log

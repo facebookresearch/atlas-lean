@@ -17,8 +17,12 @@ example : phaseOfLength 0 = PMF.pure [(0 : ℤ × ℤ)] := rfl
 
 example (a : ℝ) (z : ℤ × ℤ) : hitBy a z 0 = if z = 0 then 1 else 0 := by
   classical
-  by_cases hz : z = 0 <;>
-    simp [hitBy, trial, history, hz, MeasureTheory.measureReal_def, PMF.toMeasure_pure]
+  have h : trial a z 0 = PMF.pure (decide (z = 0)) := by
+    simp only [trial, history, PMF.map, PMF.pure_bind, Function.comp_apply, List.take_zero,
+      List.mem_singleton]
+  rw [hitBy, h, MeasureTheory.measureReal_def,
+    PMF.toMeasure_pure_apply _ _ (measurableSet_singleton true)]
+  by_cases hz : z = 0 <;> simp [hz]
 
 -- A radius-two diagonal has two direct paths; the endpoint is the same, the first visit differs.
 example : directTrace 1 0 1 (fun _ => false) = [(1, 0), (1, 1)] := by decide
