@@ -66,9 +66,11 @@ def Code.noFeedback {n M} (c : Code A B n M) : Prop :=
 $\epsilon$, take the supremum of $\log_2 M$ over codes with positive size $M$ and average
 error at most $\epsilon$, allowing or disallowing causal feedback as specified.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §23.1, Definition 23.2. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §19.1, Definitions 19.2–19.3, p. 373 (ordinary codes), and §23.1, Definition
+23.2, p. 443 (feedback codes), for the optimal size and the fixed-error rate. The logarithms here
+are in bits.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 noncomputable def bestLogSize (W : A → PMF B) (feedback : Bool) (n : ℕ) (ε : ℝ) : ℝ≥0∞ :=
   ⨆ (M : ℕ) (_ : 0 < M) (c : Code A B n M) (_ : feedback = true ∨ c.noFeedback)
     (_ : c.error W ≤ ε), ENNReal.ofReal (Real.logb 2 M)
@@ -76,9 +78,11 @@ noncomputable def bestLogSize (W : A → PMF B) (feedback : Bool) (n : ℕ) (ε 
 /-- **Rate at fixed error tolerance.** With or without feedback, the rate at $\epsilon$ is
 the blocklength liminf of the optimal log message size divided by the blocklength.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §23.1, Definition 23.2. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §19.1, Definitions 19.2–19.3, p. 373 (ordinary codes), and §23.1, Definition
+23.2, p. 443 (feedback codes), for the optimal size and the fixed-error rate. The logarithms here
+are in bits.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 noncomputable def rate (W : A → PMF B) (feedback : Bool) (ε : ℝ) : ℝ≥0∞ :=
   liminf (fun n : ℕ => bestLogSize W feedback n ε / n) atTop
 
@@ -120,9 +124,11 @@ theorem Code.sum_wordProb {n M} (c : Code A B n M) (W : A → PMF B) (m : Fin M)
 output alphabet, at any error tolerance, the fixed-length asymptotic rate without feedback is no
 larger than the rate with feedback.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §23.1, achievability in the proof of Theorem 23.3. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §23.1, p. 443, opening of the proof of Theorem 23.3, for the observation that
+ordinary coding is available with feedback. Here the inequality is proved at each fixed error
+tolerance by including the ordinary codes at each blocklength.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem rate_le_feedback (W : A → PMF B) (ε : ℝ) : rate W false ε ≤ rate W true ε := by
   apply liminf_le_liminf (Eventually.of_forall fun n => ?_)
   rw [div_eq_mul_inv, div_eq_mul_inv]

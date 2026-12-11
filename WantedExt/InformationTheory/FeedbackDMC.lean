@@ -27,12 +27,11 @@ At each error tolerance the rate is the blocklength liminf of the largest achiev
 size divided by blocklength, with average error for a uniform message. Neither zero-error capacity
 nor variable-length feedback coding is asserted.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, Definitions 23.1–23.2 and Theorem 23.3, discrete memoryless channel
-case; the same authors' [MIT 6.441 notes, Spring
-2016](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/),
-§21.1, Definitions 21.1–21.2 and Theorem 21.1. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §23.1, Definitions 23.1–23.2 and Theorem 23.3, pp. 442–443. The stationary
+memoryless capacity identity is stated here as a proof target for finite alphabets, with rates in
+bits per channel use.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem_wanted feedback_dmc_capacity [Fintype A] [Nonempty A] (W : A → PMF B) :
     let C := ENNReal.ofReal (⨆ p : PMF A,
       finiteMutualInformation (p.bind fun a => (W a).map (Prod.mk a)))
