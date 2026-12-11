@@ -40,4 +40,4 @@ Sending $D = D_{\mathrm{fin}} + \sum_\sigma \lambda_\sigma F_\sigma$ to $\mathca
 
 - Suren Ju. Arakelov, *Intersection theory of divisors on an arithmetic surface*, Math. USSR Izvestiya 8 (1974), no. 6, 1167–1180, §2–§3, <https://doi.org/10.1070/IM1974v008n06ABEH002141>.
 - Gerd Faltings, *Calculus on arithmetic surfaces*, Annals of Mathematics (2) 119 (1984), no. 2, 387–424, §2, <https://doi.org/10.2307/2007043>.
-- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter III, <https://doi.org/10.1007/978-1-4612-1031-3>.
+- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter IV, <https://doi.org/10.1007/978-1-4612-1031-3>.

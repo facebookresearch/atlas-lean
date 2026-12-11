@@ -31,4 +31,4 @@ By linearity it suffices to check three cases for $D$: (1) $D = F_\sigma$ is an 
 ## Sources
 
 - Suren Ju. Arakelov, *Intersection theory of divisors on an arithmetic surface*, Math. USSR Izvestiya 8 (1974), no. 6, 1167–1180, Proposition 3.1, <https://doi.org/10.1070/IM1974v008n06ABEH002141>.
-- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter III, §2, <https://doi.org/10.1007/978-1-4612-1031-3>.
+- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter IV, <https://doi.org/10.1007/978-1-4612-1031-3>.
