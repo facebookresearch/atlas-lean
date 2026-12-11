@@ -13,11 +13,12 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Spherical mean](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md)
+- [Spherical mean](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md): the linked unit-sphere formula is stated for $n\ge2$. For $n=1$, normalized surface measure on the two endpoints gives each weight $1/2$, as on Kinnunen’s p. 128.
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 
 ## Proof depends on
 
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): for the printed $C^2$ argument, write the mean on the fixed unit sphere. Near any $0<r<\rho_x$, the derivative of $u(x+r\omega)$ is $\nabla u(x+r\omega)\cdot\omega$, uniformly bounded there by compactness. The unit sphere has finite surface measure, so differentiation under its integral is justified.
 - [Green's first identity](../green-s-identities-and-green-s-functions/first-green-identity.md): with constant test function one this gives the flux of the gradient through a sphere as the integral of the Laplacian over its ball. For $C^2$ data, the derivative of the spherical mean is this flux divided by the sphere area. It vanishes for $0<r<\rho_x$ under the hypothesis; a Laplacian of either strict sign near $x$ would contradict this.
 
 ## Expansion
@@ -29,6 +30,7 @@ Attach the radius-derivative identity for spherical means from the proof of Kinn
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md): this statement uses both sphere and volume means on every interior closed ball.
 - [Poisson extension of continuous data on a Euclidean ball](../green-s-identities-and-green-s-functions/poisson-extension-on-a-ball.md): harmonic replacement for continuous sphere data.
 - [Comparison of subharmonic and harmonic functions](../perron-method-and-harmonic-measure/subharmonic-comparison-with-harmonic-functions.md): the comparison principle uses the local spherical sub-mean condition.
+- [Harmonic lifting on a ball](../perron-method-and-harmonic-measure/harmonic-lifting-on-a-ball.md): its hypothesis already allows center-dependent spherical sub-means. Applying the lifting inequality to both $u$ and $-u$ on an interior ball identifies $u$ with the harmonic replacement there. This is a comparison argument, not the convolution argument assigned by Kinnunen.
 
 ## Sources
 
