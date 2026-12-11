@@ -27,13 +27,11 @@ open Cslib.Automata.VisiblyPushdown (equalLetterCounts equalLetterCounts_isConte
 /-- **Equal counts of adjacent doubles.** This binary language consists of the words with as
 many contiguous occurrences of $00$ as of $11$, counting overlapping occurrences.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, December 28, 2018 edition,
-Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(e), p. 19 (PDF p. 100),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, December 28, 2018 edition,
-Lecture 3, “Finite-State Machines”, Exercise 3(u), p. 22 (PDF p. 57),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 5, Exercise 1(e), p. 19, and Lecture 3, Exercise 3(u), p. 22,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. These questions use the
+same binary language, asking respectively for a grammar and a proof of nonregularity. The
+starting-offset count allows overlaps. -/
 def equalDoubleCounts : Language Bool :=
   {w | (occurrences [false, false] w).length = (occurrences [true, true] w).length}
 
@@ -147,9 +145,11 @@ private theorem decomposition : equalDoubleCounts = shortWords +
 grammar generating exactly the binary words with equally many overlapping occurrences of $00$
 and $11$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, December 28, 2018 edition,
-Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(e), p. 19 (PDF p. 100),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 5, Exercise 1(e), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for a
+grammar for binary words with equal counts of the two constant doublets. The context-freeness
+proof is given here. -/
 theorem equalDoubleCounts_isContextFree : equalDoubleCounts.IsContextFree := by
   have letter (a : Bool) : ({[a]} : Language Bool).IsContextFree :=
     IsContextFree.of_finite (Set.finite_singleton _)
@@ -175,9 +175,10 @@ private theorem mem_blocks (m n : ℕ) :
 /-- **Equal counts of adjacent doubles do not form a regular language.** No finite automaton
 recognizes exactly the binary words with equally many overlapping occurrences of $00$ and $11$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, December 28, 2018 edition,
-Lecture 3, “Finite-State Machines”, Exercise 3(u), p. 22 (PDF p. 57),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 3, Exercise 3(u), p. 22,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+nonregularity of this binary substring-count language. The proof is given here. -/
 theorem equalDoubleCounts_not_isRegular : ¬equalDoubleCounts.IsRegular := by
   rintro ⟨Q, inst, D, hD⟩
   let : Fintype Q := inst
