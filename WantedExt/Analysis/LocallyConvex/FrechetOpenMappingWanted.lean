@@ -52,10 +52,19 @@ topology is induced by a complete translation-invariant metric. Let $E,F$ be suc
   if $x_n\to 0$ and $Sx_n\to y$, then $y=0$. Finally, it is equivalent to continuity from
   $\sigma(E,E')$ to $\sigma(F,F')$, where the primes denote continuous linear duals.
 
-Source: Frédéric Paulin, *Topologie, analyse et calcul différentiel*, ENS, 2008–2009,
-Definition 3.15, pp. 113–114; Exercise E.45(i), pp. 119–120; Theorem 6.26 and its proper-range
-remark, Corollaries 6.27–6.28, Theorem 6.29 and Proposition 6.30, pp. 197–199. The source does
-not state the nonclosed-range example or the zero-map case separately. -/
+Source: Frédéric Paulin, [*Topologie, analyse et calcul
+différentiel*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf),
+ENS, 2008–2009: Definition 3.15(3), pp. 113–114 (invariant complete metric). The closed-subspace
+quotient result is posed as an exercise in E.45(i), p. 116, with solution pp. 119–120. Theorem
+6.26, its proof and subsequent remark, Corollaries 6.27–6.28, Theorem 6.29 and its sequential
+criterion, and Proposition 6.30, pp. 197–199, give the open mapping, proper-range meagreness, norm
+and continuity results. For a bounded operator with nonclosed range see J. K. Hunter and B.
+Nachtergaele, [*Applied Analysis*, ch.
+5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=15), Examples 5.3 and 5.28, pp. 92 and
+104: the Volterra integral on the continuous functions on the unit interval, with the supremum
+norm. The zero-map surjectivity criterion is elementary, not a separate assertion by Paulin; it is
+proved over general scalar fields in
+`MathlibExtTest/Analysis/LocallyConvex/FrechetOpenMapping.lean:45–54`. -/
 public theorem_wanted open_mapping_frechet {𝕜 : Type} [RCLike 𝕜] :
     let Frechet (V : Type) [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V] : Prop :=
       letI := Module.restrictScalars ℝ 𝕜 V
