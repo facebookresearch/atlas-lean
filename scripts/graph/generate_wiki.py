@@ -31,16 +31,26 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple
 
-from autoform_cli.lean import index_project
-from autoform_cli.markdown import article_parts, link_targets, outside_fences
-from autoform_cli.status import DEFINITION_DECLARATIONS
+ROOT = Path(__file__).resolve().parents[2]
+# AutoformBot's engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
+# installed in the environment, which supplies only its dependencies. A checkout without autoform/ (CI's sparse ones
+# leave it out) uses the installed copy. The folder goes right after sys.path's first entry, the running script's
+# folder or the working directory, so that autoform/'s own tests/ and scripts/ never come before the checkout's.
+# Every script of scripts/ that uses the engine runs this first: generate_wiki and extract_v2_lean_dependencies
+# hold it, and the others import one of them.
+ENGINE = ROOT / "autoform"
+if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
+    sys.path.insert(1 if sys.path else 0, str(ENGINE))
+
+from autoform_cli.lean import index_project  # noqa: E402
+from autoform_cli.markdown import article_parts, link_targets, outside_fences  # noqa: E402
+from autoform_cli.status import DEFINITION_DECLARATIONS  # noqa: E402
 
 if __package__:
     from . import graph_folder
 else:
     import graph_folder
 
-ROOT = Path(__file__).resolve().parents[2]
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 VAULT = ROOT / graph_folder.at_import(ROOT)
 ROADMAP = VAULT / "roadmap"
@@ -1970,8 +1980,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
     # The archived v1 release is not part of the wiki, and it declares many v2
     # names again. Autoform selects neither declaration of a name declared twice,
-    # so indexing it would leave those articles unlinked.
-    index = index or index_project(ROOT, exclude_roots=("v1",))
+    # so indexing it would leave those articles unlinked. autoform/'s Lean files are AutoformBot's test fixtures.
+    index = index or index_project(ROOT, exclude_roots=("v1", "autoform"))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}

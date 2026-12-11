@@ -1037,6 +1037,18 @@ class RemergeTests(unittest.TestCase):
 
 
 class UnitTests(unittest.TestCase):
+    def test_the_graph_check_leaves_out_what_cis_check_of_the_graph_leaves_out(self) -> None:
+        # CI's `check the graph` checks out the repository without the folders its sparse checkout excludes; the check
+        # here moves the same folders aside, so that their Lean files stay out of the Lean index as they do in CI.
+        text = (SCRIPTS.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        graph = text.split("\n  graph:\n", 1)[1].split("\n  changes:\n", 1)[0]
+        sparse = graph.split("          sparse-checkout: |\n", 1)[1]
+        sparse = sparse.split("\n          sparse-checkout-cone-mode", 1)[0]
+        left_out = [line.strip().removeprefix("!/").removesuffix("/") for line in sparse.splitlines()
+                    if line.strip().startswith("!/")]
+        self.assertEqual(left_out, ["autoform"])
+        self.assertEqual([name for name in left_out if name not in rb.GRAPH_CHECK_EXCLUDES], [])
+
     def test_the_child_environment_keeps_no_credential(self) -> None:
         parent = {"PATH": "/usr/bin", "HOME": "/nonexistent/home", "LANG": "C.UTF-8", "LC_ALL": "C", "GH_TOKEN": "x",
                   "GITHUB_TOKEN": "x", "GH_HOST": "x", "GITHUB_ACTIONS": "true", "SSH_AUTH_SOCK": "x",
