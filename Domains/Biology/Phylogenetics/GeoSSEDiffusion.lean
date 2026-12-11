@@ -10,10 +10,15 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Data.Sym.Sym2
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -159,8 +164,9 @@ theorem count_moments (c : E → Channel S) (i : S) :
 /-- For any finite set of states and finite family of nonnegative-intensity channels, the full
 count covariance is positive semidefinite, even when its off-diagonal entries are negative.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by factorization. -/
-theorem countCov_posSemidef [Fintype S] (c : E → Channel S) : (countCov c).PosSemidef := by
+theorem countCov_posSemidef [Finite S] (c : E → Channel S) : (countCov c).PosSemidef := by
   classical
+  letI := Fintype.ofFinite S
   let D : Matrix S E ℝ := Matrix.of fun i e => ((c e).jump i : ℝ)
   let r : E → ℝ := fun e => (c e).intensity
   have h : (Matrix.diagonal r).PosSemidef := .diagonal fun e => (c e).intensity.coe_nonneg
@@ -235,11 +241,12 @@ theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
   have hu := ((hasDerivAt_id (0 : ℝ)).mul_const (if i = k then (1 : ℝ) else 0)).const_add
     (x.val i : ℝ)
   have h := hu.fun_div hd (by simpa using hn)
-  have h₁ : HasDerivAt (fun t : ℝ => ((x.val i : ℝ) + t * (if i = k then (1 : ℝ) else 0)) / (total x + t))
+  have h₁ : HasDerivAt (fun t : ℝ =>
+      ((x.val i : ℝ) + t * (if i = k then (1 : ℝ) else 0)) / (total x + t))
       (jacobian x i k) 0 := by
     convert h using 1 <;> simp [jacobian, frequency, id] <;> field_simp <;> ring
   refine ⟨h₁, ?_⟩
-  convert (h₁.const_sub ((if i = j then (1 : ℝ) else 0))).fun_div hd (by simpa using hn) using 1 <;>
+  convert (h₁.const_sub (if i = j then (1 : ℝ) else 0)).fun_div hd (by simpa using hn) using 1 <;>
     simp [hessian, jacobian, frequency, id] <;> field_simp <;> ring
 
 /-- At nonnegative counts of positive total, the frequency drift obtained from count drift `μ`
@@ -269,7 +276,7 @@ private theorem jacobian_dot (x : LivingPopulation S) (i : S) (a : S → ℝ) :
     ∑ j, jacobian x i j * a j = (a i - frequency x i * ∑ j, a j) / total x := by
   simp only [jacobian, Matrix.of_apply, div_mul_eq_mul_div, sub_mul, ← Finset.sum_div,
     Finset.sum_sub_distrib, ← Finset.mul_sum, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-- On a finite state space, at nonnegative counts with positive total `N` and for any count
 drift `μ` and marginal standard deviations `σ`, replacing the count covariance by `diag(σ²)`
@@ -288,7 +295,8 @@ theorem diagonal_frequency_coefficients (x : LivingPopulation S) (μ σ : S → 
         unfold frequencyDrift
         apply Finset.sum_congr rfl
         intro j _
-        simp [Matrix.diagonal_apply, ite_div, mul_ite, hessian] <;> ring
+        simp [Matrix.diagonal_apply, ite_div, mul_ite, hessian]
+        ring
       _ = _ := by
         rw [jacobian_dot]
         simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_neg_distrib]
@@ -303,7 +311,8 @@ theorem diagonal_frequency_coefficients (x : LivingPopulation S) (μ σ : S → 
         by_cases h : i = j <;> simp [jacobian, h] <;> ring
       _ = _ := by
         rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
-        simp <;> ring
+        simp
+        ring
 
 private theorem sum_jacobian (x : LivingPopulation S) (j : S) : ∑ i, jacobian x i j = 0 := by
   simp [jacobian, ← Finset.sum_div, Finset.sum_sub_distrib, (frequency_simplex x).2]
@@ -354,5 +363,93 @@ theorem leading_stationary_of_balance {E : Type*} [Fintype E] (x : LivingPopulat
   simp [h]
 
 end Frequencies
+
+section TwoRegions
+
+/-- The endemic state of a region has exactly that region as its range.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4. -/
+def endemic {R : Type*} (k : R) : Range R := ⟨{k}, Finset.singleton_nonempty k⟩
+
+/-- For two regions indexed by `Bool`, the widespread state occupies both regions.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Fig. 3. -/
+def widespread : Range Bool := ⟨{false, true}, by decide⟩
+
+private theorem sum_ranges (f : Range Bool → ℝ) :
+    ∑ i, f i = f (endemic false) + f (endemic true) + f widespread := by
+  rw [show (Finset.univ : Finset (Range Bool)) =
+    {endemic false, endemic true, widespread} by decide]
+  simp (config := {decide := true}) [Finset.sum_insert, add_assoc]
+
+private theorem sum_mechanisms (f : Mechanism Bool → ℝ) : ∑ m, f m =
+    f (.speciate false) + f (.speciate true) + f (.lose false) + f (.lose true) +
+    f (.disperse false false) + f (.disperse false true) + f (.disperse true false) +
+    f (.disperse true true) + f (.split ∅) + f (.split {false}) + f (.split {true}) +
+    f (.split {false, true}) := by
+  rw [show (Finset.univ : Finset (Mechanism Bool)) =
+    {.speciate false, .speciate true, .lose false, .lose true, .disperse false false,
+      .disperse false true, .disperse true false, .disperse true true, .split ∅,
+      .split {false}, .split {true}, .split {false, true}} by decide]
+  simp (config := {decide := true}) [Finset.sum_insert, add_assoc]
+
+/-- In two regions, for all nonnegative per-lineage rates and counts, the endemic count in region
+`k` has drift `nₖ(wₖ−eₖ−dₖₗ) + nₖₗ(wₖ+b+eₗ)`, where `l` is the other region. The widespread
+count gains both dispersal fluxes and loses its vicariance and two extinction fluxes.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4 and Eqs. (44)–(46) for net fluxes. -/
+theorem twoRegion_countDrift (r : Rates Bool) (n : Range Bool → ℝ≥0) :
+    let b : ℝ := r.vicariance (Sym2.mk {false} {true})
+    (∀ k, countDrift (channel r n) (endemic k) =
+      n (endemic k) * ((r.withinRegion k : ℝ) - r.extinction k - r.dispersal k (!k)) +
+      n widespread * ((r.withinRegion k : ℝ) + b + r.extinction (!k))) ∧
+    countDrift (channel r n) widespread = n (endemic false) * (r.dispersal false true : ℝ) +
+      n (endemic true) * (r.dispersal true false : ℝ) -
+      n widespread * (b + r.extinction false + r.extinction true) := by
+  have ha : ({false, true} : Finset Bool) \ {false} = {true} := by decide
+  have hb : ({false, true} : Finset Bool) \ {true} = {false} := by decide
+  have hswap : Sym2.mk ({true} : Finset Bool) {false} = Sym2.mk {false} {true} := Sym2.eq_swap
+  constructor
+  · intro k
+    cases k <;>
+      simp (config := {decide := true}) [countDrift, Fintype.sum_prod_type, sum_ranges,
+        sum_mechanisms, channel, endemic, widespread, ha, hb, hswap] <;> ring
+  · simp (config := {decide := true}) [countDrift, Fintype.sum_prod_type, sum_ranges,
+      sum_mechanisms, channel, endemic, widespread, ha, hb, hswap] <;> ring
+
+/-- For positive-total two-region counts, suppose both endemic deficits `uₖ=eₖ+dₖₗ−wₖ` are
+positive and both endemic drifts vanish. Put `vₖ=wₖ+b+eₗ` and
+`D=uₐuᵦ+vₐuᵦ+vᵦuₐ`. The three frequencies are `vₐuᵦ/D`, `vᵦuₐ/D` and `uₐuᵦ/D`.
+Full statewise balance also requires the widespread equation; no existence is assumed from the
+rate inequalities alone.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (29)–(31), (44)–(45);
+normalized solution of the two balance equations derived here. -/
+theorem twoRegion_balanced_frequencies (r : Rates Bool) (x : LivingPopulation (Range Bool)) :
+    let u := fun k => (r.extinction k : ℝ) + r.dispersal k (!k) - r.withinRegion k
+    let v := fun k => (r.withinRegion k : ℝ) + (r.vicariance (Sym2.mk {false} {true}) : ℝ) +
+      r.extinction (!k)
+    let D := u false * u true + v false * u true + v true * u false
+    (∀ k, 0 < u k) → (∀ k, countDrift (channel r x.val) (endemic k) = 0) →
+      frequency x (endemic false) = v false * u true / D ∧
+      frequency x (endemic true) = v true * u false / D ∧
+      frequency x widespread = u false * u true / D := by
+  intro u v D hu hz
+  have h (k : Bool) : (x.val (endemic k) : ℝ) * u k = x.val widespread * v k := by
+    have hh := (twoRegion_countDrift r x.val).1 k
+    rw [hz] at hh
+    dsimp [u, v]
+    linear_combination hh
+  have hv (k : Bool) : 0 ≤ v k := by dsimp [v]; positivity
+  have hD : 0 < D := add_pos_of_pos_of_nonneg
+    (add_pos_of_pos_of_nonneg (mul_pos (hu false) (hu true)) (mul_nonneg (hv false) (hu true).le))
+    (mul_nonneg (hv true) (hu false).le)
+  have hN : total x ≠ 0 := x.property.ne'
+  have ht : total x = (x.val (endemic false) : ℝ) + x.val (endemic true) + x.val widespread :=
+    sum_ranges _
+  simp only [frequency, div_eq_div_iff hN hD.ne', ht]
+  dsimp only [D]
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination (u true + v true) * h false - v false * h true
+  · linear_combination (u false + v false) * h true - v true * h false
+  · linear_combination -u true * h false - u false * h true
+
+end TwoRegions
 
 end GeoSSE
