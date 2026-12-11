@@ -28,9 +28,10 @@ private lemma degree_product (k : ℕ) : ((X 0 : P) ^ k * X 1).totalDegree = k +
 three-element field, the table $x^2y$ is rejected at cutoff two and recovered as $X^2Y$
 at cutoff three, even though $3=q$. The distinct polynomial $X^4Y$ gives the identical table.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.6, p. 287 (recognition diagnostic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.4, Exercise 13.6, p. 287, asks about $r<m(q-1)-1$. This ternary
+two-variable example tests the local recognizer also at $r=3$, outside that printed range. -/
 public theorem ternary_table :
     let g := fun x : Fin 2 → ZMod 3 ↦ x 0 ^ 2 * x 1
     let f := (X 0 : MvPolynomial (Fin 2) (ZMod 3)) ^ 2 * X 1
