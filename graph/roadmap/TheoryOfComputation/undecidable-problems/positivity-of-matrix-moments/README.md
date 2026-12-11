@@ -16,6 +16,7 @@ The ordinary moments are the traces $\operatorname{tr}(A^n)$. Over a free polyno
 
 The reduction first encodes a zero matrix product by a negative weighted trace: the trace tests a sum of squares of the entries of the product, with a scalar term of sign $1$ or $-1$. A block upper triangular matrix then encodes the exponents of the ordered powers in the exponents of a commutative monomial.
 
+- [Hadamard products of integer rational word series are rational](hadamard-product-of-integer-rational-word-series.md)
 - [Mortality of ordered powers of integer matrices](mortality-of-ordered-matrix-powers.md)
 - [Detecting a negative weighted trace of ordered matrix powers](negative-weighted-trace-of-ordered-matrix-powers.md)
 - [Coefficientwise positivity of generalized moments over commutative polynomials](undecidability-of-generalized-commutative-polynomial-moments.md)
