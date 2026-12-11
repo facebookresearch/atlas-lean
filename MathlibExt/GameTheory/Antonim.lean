@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Combinatorics.MaximumNimJosephus
 public import MathlibExt.GameTheory.SpragueGrundy
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Max
@@ -29,7 +30,7 @@ arXiv preprint v1, 1 June 2015, §2 (legal states), §4, Theorem 1, and §7, The
 
 namespace MathlibExt.GameTheory.Antonim
 
-open Finset MetaMathlibExt.SpragueGrundy
+open Finset MetaMathlibExt MetaMathlibExt.SpragueGrundy
 
 /-- **One-heap reductions.** For a finite list of natural sizes, keep all labels fixed except
 one and replace that size by any strictly smaller natural number. This set includes collisions;
@@ -107,25 +108,11 @@ def game (b : Board) : ImpartialGame where
   rank_lt := fun _ _ h => rank_lt h
   start := b
 
-/-- **Minimum excluded size.** For a finite set of natural heap sizes, `mex` returns the least
-natural outside the set, starting at zero.
+private theorem mex_notMem (s : Finset ℕ) : maximumNimMex s ∉ s :=
+  ((maximumNimMex_eq_iff s (maximumNimMex s)).mp rfl).1
 
-Source: Silbernick and Campbell, [arXiv:1506.01042v1](https://arxiv.org/abs/1506.01042v1),
-1 June 2015, §7, Theorem 3, p. 5 (least omitted nonnegative integer). -/
-def mex (s : Finset ℕ) : ℕ := ((range (s.sup id + 2)) \ s).min' (by
-  refine ⟨s.sup id + 1, mem_sdiff.mpr ⟨mem_range.mpr (by omega), fun h => ?_⟩⟩
-  exact Nat.not_succ_le_self _ (le_sup (f := id) h))
-
-private theorem mex_mem (s : Finset ℕ) : mex s ∈ (range (s.sup id + 2)) \ s := by
-  unfold mex
-  apply min'_mem
-
-private theorem mex_notMem (s : Finset ℕ) : mex s ∉ s := (mem_sdiff.mp (mex_mem s)).2
-
-private theorem mem_of_lt_mex {s : Finset ℕ} {k : ℕ} (hk : k < mex s) : k ∈ s := by
-  by_contra hn
-  have hbound := mem_range.mp (mem_sdiff.mp (mex_mem s)).1
-  exact hk.not_ge (min'_le _ k (mem_sdiff.mpr ⟨mem_range.mpr (hk.trans hbound), hn⟩))
+private theorem mem_of_lt_mex {s : Finset ℕ} {k : ℕ} (hk : k < maximumNimMex s) : k ∈ s :=
+  ((maximumNimMex_eq_iff s (maximumNimMex s)).mp rfl).2 k hk
 
 /-- **Recursive last-heap size.** At a prefix of distinct natural sizes, exclude each occupied
 size and the recursively obtained size at every prefix reachable by one legal decrease. Take
@@ -139,14 +126,13 @@ def completion (p : List ℕ) : ℕ :=
 where
   /-- **Bounded completion recurrence.** For a finite prefix of distinct natural sizes, zero
   rounds assign zero. At each further round take the least natural outside the occupied sizes
-  and the previous round's values at all legal one-heap reductions. More rounds than the sum
-  of the prefix sizes give the losing last coordinate under normal play.
+  and the previous round's values at all legal one-heap reductions.
 
   Source: Silbernick and Campbell, [arXiv:1506.01042v1](https://arxiv.org/abs/1506.01042v1),
-  1 June 2015, §7, Theorem 3, pp. 5–6. The depth bound is proved here. -/
+  1 June 2015, §7, Theorem 3, pp. 5–6. -/
   table : ℕ → List ℕ → ℕ
     | 0, _ => 0
-    | n + 1, q => mex (q.toFinset ∪ (lowerPrefixes q).image (table n))
+    | n + 1, q => maximumNimMex (q.toFinset ∪ (lowerPrefixes q).image (table n))
 
 -- After more rounds than the sum of the prefix, the truncated recurrence has stabilized.
 private abbrev round := completion.table
@@ -159,9 +145,9 @@ private theorem stable {n k : ℕ} {p : List ℕ} (hn : p.sum < n) (hk : p.sum <
     cases k with
     | zero => omega
     | succ k =>
-      change mex (_ ∪ (lowerPrefixes p).image (round n)) =
-        mex (_ ∪ (lowerPrefixes p).image (round k))
-      apply congrArg mex
+      change maximumNimMex (_ ∪ (lowerPrefixes p).image (round n)) =
+        maximumNimMex (_ ∪ (lowerPrefixes p).image (round k))
+      apply congrArg maximumNimMex
       apply congrArg (p.toFinset ∪ ·)
       apply image_congr
       intro q hq
@@ -169,9 +155,9 @@ private theorem stable {n k : ℕ} {p : List ℕ} (hn : p.sum < n) (hk : p.sum <
       exact ih (by omega) (by omega)
 
 private theorem recurrence (p : List ℕ) :
-    completion p = mex (p.toFinset ∪ (lowerPrefixes p).image completion) := by
-  change mex (_ ∪ (lowerPrefixes p).image (round p.sum)) = _
-  apply congrArg mex
+    completion p = maximumNimMex (p.toFinset ∪ (lowerPrefixes p).image completion) := by
+  change maximumNimMex (_ ∪ (lowerPrefixes p).image (round p.sum)) = _
+  apply congrArg maximumNimMex
   apply congrArg (p.toFinset ∪ ·)
   apply image_congr
   intro q hq
@@ -179,7 +165,7 @@ private theorem recurrence (p : List ℕ) :
 
 private theorem fresh (p : List ℕ) : completion p ∉ p := by
   intro h
-  exact mex_notMem _ (show mex (p.toFinset ∪ (lowerPrefixes p).image completion) ∈ _ from
+  exact mex_notMem _ (show maximumNimMex (p.toFinset ∪ (lowerPrefixes p).image completion) ∈ _ from
     recurrence p ▸ mem_union_left _ (List.mem_toFinset.mpr h))
 
 private theorem avoids {b c : Board} (h : c ∈ moves b) (hb : b.val.2 = completion b.val.1) :
@@ -236,7 +222,7 @@ pp. 5–6 (mex for positive prefix sizes). Uniqueness and the recurrence allowin
 prefix under the same distinctness rule are proved here. -/
 theorem losing_completion_mex (p : List ℕ) (hp : p.Nodup) :
     (∃! z, LosingCompletion p z) ∧
-    completion p = mex (p.toFinset ∪ (lowerPrefixes p).image completion) ∧
+    completion p = maximumNimMex (p.toFinset ∪ (lowerPrefixes p).image completion) ∧
     ∀ z, LosingCompletion p z ↔ z = completion p := by
   have hh (z : ℕ) : LosingCompletion p z ↔ z = completion p := by
     constructor
