@@ -102,14 +102,17 @@ noncomputable def upperBohl (D : ℝ → ℝ) : ℝ :=
     (comap (fun q : ℝ × ℝ => q.2 - q.1) atTop ⊓ 𝓟 {q | 0 ≤ q.1})
 
 /-- **The exponential dichotomy spectrum of a scalar linear equation.** For a function
-$D : \mathbb R \to \mathbb R$, let $\Phi(t, s) = \exp\bigl(\int_s^t D(r)\,dr\bigr)$, with the
-integral read as $0$ when $D$ is not integrable between $s$ and $t$; for a locally integrable $D$ it
-is the transition function of $x' = D(t) x$. For $\ell \in \mathbb R$ the shifted equation
-$x' = (D(t) - \ell) x$ has an exponential dichotomy on $[0, \infty)$ when there are $K \ge 1$ and
-$\alpha > 0$ with $\Phi(t, s) e^{-\ell (t - s)} \le K e^{-\alpha (t - s)}$ for all $0 \le s \le t$,
-or $L \ge 1$ and $\eta > 0$ with $\Phi(\tau, s) e^{-\ell (\tau - s)} \le L e^{-\eta (s - \tau)}$ for
-all $0 \le \tau \le s$. The exponential dichotomy spectrum $\Sigma(D)$ is the set of the $\ell$ for
-which the shifted equation has no exponential dichotomy on $[0, \infty)$.
+$D : \mathbb R \to \mathbb R$ and $\ell \in \mathbb R$, the shifted equation $x' = (D(t) - \ell) x$
+has an exponential dichotomy on $[0, \infty)$ when there are $K \ge 1$ and $\alpha > 0$ with
+$\exp\bigl(\int_s^t (D(r) - \ell)\,dr\bigr) \le K e^{-\alpha (t - s)}$ for all $0 \le s \le t$, or
+$L \ge 1$ and $\eta > 0$ with
+$\exp\bigl(\int_s^\tau (D(r) - \ell)\,dr\bigr) \le L e^{-\eta (s - \tau)}$ for all
+$0 \le \tau \le s$. The exponential dichotomy spectrum $\Sigma(D)$ is the set of the $\ell$ for
+which the shifted equation has no exponential dichotomy on $[0, \infty)$. For a locally integrable
+$D$, $\exp\bigl(\int_s^t (D(r) - \ell)\,dr\bigr) = \Phi(t, s) e^{-\ell (t - s)}$, where
+$\Phi(t, s) = \exp\bigl(\int_s^t D(r)\,dr\bigr)$ is the transition function of $x' = D(t) x$; when
+$D$ is not integrable between $s$ and $t$, the integral of $D - \ell$ there is read as $0$, and the
+exponential is $1$.
 
 Source: introduced here, for the spectrum of G. Robledo and R. Bustamante, "Generalizing the Levins
 metapopulation model to time varying colonization and extinction rates", arXiv:2504.20396v1 (2025),
@@ -328,7 +331,7 @@ private theorem lt_lowerBohl_of_expands {D : ℝ → ℝ} (hD : Continuous D) {B
   nlinarith
 
 /-- **The dichotomy spectrum of a scalar equation is the interval of its Bohl exponents.** Let
-$D : \mathbb R \to \mathbb R$ be continuous and bounded on $[0, \infty)$, let $\beta^-(D)$ and
+$D : \mathbb R \to \mathbb R$ be continuous, and bounded on $[0, \infty)$, let $\beta^-(D)$ and
 $\beta^+(D)$ be the lower and upper limits of $\frac{1}{t - s} \int_s^t D(r)\,dr$ over the pairs
 $0 \le s < t$ as $t - s \to \infty$, and let $\Sigma(D)$ be the set of the $\ell \in \mathbb R$ for
 which $x' = (D(t) - \ell) x$ has no exponential dichotomy on $[0, \infty)$, with
