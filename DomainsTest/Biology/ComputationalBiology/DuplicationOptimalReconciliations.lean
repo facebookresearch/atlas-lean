@@ -70,14 +70,17 @@ theorem mStar_zero : mStar cherry cherry (fun _ => (1 : Fin 3)) 0 = 0 := by
 
 /-- The LCA reconciliation and `mStar` are two different duplication-optimal reconciliations. -/
 example :
-    (∀ g, IsReconciliation cherry cherry (fun _ => 1) g →
-      gd cherry cherry (fun _ => (1 : Fin 3)) ≤ gd cherry cherry g) ∧
-    (∀ g, IsReconciliation cherry cherry (fun _ => 1) g →
-      gd cherry cherry (mStar cherry cherry (fun _ => (1 : Fin 3))) ≤ gd cherry cherry g) ∧
+    (IsReconciliation cherry cherry (fun _ => 1) (fun _ => (1 : Fin 3)) ∧
+      ∀ g, IsReconciliation cherry cherry (fun _ => 1) g →
+        gd cherry cherry (fun _ => (1 : Fin 3)) ≤ gd cherry cherry g) ∧
+    (IsReconciliation cherry cherry (fun _ => 1) (mStar cherry cherry (fun _ => (1 : Fin 3))) ∧
+      ∀ g, IsReconciliation cherry cherry (fun _ => 1) g →
+        gd cherry cherry (mStar cherry cherry (fun _ => (1 : Fin 3))) ≤ gd cherry cherry g) ∧
     mStar cherry cherry (fun _ => (1 : Fin 3)) ≠ fun _ => 1 := by
   have h := gdOptimal_iff isLCA_const
   have hM := (isReconciliation_lca_and_le isLCA_const).1
-  refine ⟨(h.1 _ hM).2 ⟨fun _ => ⟨0, rfl⟩, (isReconciliation_mStar isLCA_const).2.1⟩, h.2.1, ?_⟩
+  refine ⟨⟨hM, (h.1 _ hM).2 ⟨fun _ => ⟨0, rfl⟩, (isReconciliation_mStar isLCA_const).2.1⟩⟩, h.2.1,
+    ?_⟩
   intro heq
   have := congrFun heq 0
   rw [mStar_zero] at this
