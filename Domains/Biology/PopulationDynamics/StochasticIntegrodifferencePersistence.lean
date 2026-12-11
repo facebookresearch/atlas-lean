@@ -44,9 +44,10 @@ noncomputable def population (K : A → C(X × X, ℝ)) (f : A → C(ℝ, ℝ)) 
   | 0 => u
   | n + 1 => update μ (K (e n)) (f (e n)) (population K f e u n)
 
-/-- On a nonempty compact habitat with a finite measure positive on nonempty opens, suppose
-the continuous kernels lie between positive constants `k` and `Kmax` and the low-density
-multipliers lie between positive constants `s` and `S`. For any environmental sequence, if
+/-- Let the habitat be nonempty and compact, with a finite measure for which all open sets
+are measurable and every nonempty open set has positive measure. Suppose the continuous kernels
+lie between positive constants `k` and `Kmax` and the low-density multipliers lie between
+positive constants `s` and `S`. For any environmental sequence, if
 the nth roots of the ordered linearized product norms tend to `r`, then for every nonzero
 nonnegative continuous initial profile the nth roots of the linear population's total mass,
 and of its mass divided by the initial mass, tend to `r`. The same event therefore works for
@@ -114,8 +115,10 @@ nonzero eigenprofile with nonnegative eigenvalue `ρ`, then `ρ ≤ R₁R₂` an
 growth `√ρ` is at most `√(R₁R₂)`. This includes a positive principal eigenprofile; it is
 not an identity for products of randomly chosen kernels.
 
-Sources: Jacobsen, Jin and Lewis, J. Math. Biol. 70 (2015), equations (26)–(28),
-https://doi.org/10.1007/s00285-014-0774-y. -/
+Sources: Jacobsen, Jin and Lewis, J. Math. Biol. 70 (2015), equations (9), (10), (19) and
+(26)–(28), https://doi.org/10.1007/s00285-014-0774-y. The row-contraction bound is derived here:
+the hypothesis bounds the integral over origins `y` at each destination `x`, whereas the paper's
+argument in (19) bounds the integral over destinations `x` at each origin `y`. -/
 theorem two_stage_geometric_bound (K₁ K₂ : C(X × X, ℝ)) (h₁ : 0 ≤ K₁) (h₂ : 0 ≤ K₂)
     (hrow₁ : ∀ x, (∫ y, K₁ (x, y) ∂μ) ≤ 1) (hrow₂ : ∀ x, (∫ y, K₂ (x, y) ∂μ) ≤ 1)
     {R₁ R₂ ρ : ℝ} (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hρ : 0 ≤ ρ) {u : C(X, ℝ)} (hu : u ≠ 0)
