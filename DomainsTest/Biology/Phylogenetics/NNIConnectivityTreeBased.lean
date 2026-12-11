@@ -17,14 +17,15 @@ import Mathlib.Data.Fintype.Powerset
 open Domains.Biology.Phylogenetics.UnrootedNetwork
 
 -- Both chords occur in the network and neither occurs in its specified support path.
-example : twoLeafDiamond.graph.Adj 1 3 ∧ twoLeafDiamond.graph.Adj 2 4 ∧
+example : twoLeafDiamond.graph.Adj (1 : Fin 6) (3 : Fin 6) ∧
+    twoLeafDiamond.graph.Adj (2 : Fin 6) (4 : Fin 6) ∧
     ¬ (SimpleGraph.pathGraph 6).Adj 1 3 ∧ ¬ (SimpleGraph.pathGraph 6).Adj 2 4 := by
   unfold twoLeafDiamond
   decide
 
 -- The parents of this witness's two leaves are not adjacent.
-example : ∀ a b : Fin 6, twoLeafDiamond.graph.Adj 0 a → twoLeafDiamond.graph.Adj 5 b →
-    ¬ twoLeafDiamond.graph.Adj a b := by
+example : ∀ a b : Fin 6, twoLeafDiamond.graph.Adj (0 : Fin 6) a →
+    twoLeafDiamond.graph.Adj (5 : Fin 6) b → ¬ twoLeafDiamond.graph.Adj a b := by
   unfold twoLeafDiamond
   decide
 
@@ -33,7 +34,7 @@ example : ∀ a b : Fin 6, twoLeafDiamond.graph.Adj 0 a → twoLeafDiamond.graph
 example : IsNNI twoLeafDiamond twoLeafDiamond := by
   let p : Fin 4 ↪ Fin 6 :=
     ⟨fun i => if i = 3 then 4 else ⟨i.val, by omega⟩, by decide⟩
-  refine ⟨p, Equiv.swap 1 2, ?_⟩
+  refine ⟨p, Equiv.swap (1 : Fin 6) 2, ?_⟩
   unfold twoLeafDiamond
   dsimp only [p]
   decide
@@ -43,6 +44,7 @@ example : IsNNI twoLeafDiamond twoLeafDiamond := by
 private abbrev expandedGraph := SimpleGraph.pathGraph 8 ⊔ SimpleGraph.fromEdgeSet
   (↑({s(1, 5), s(2, 4), s(3, 6)} : Finset (Sym2 (Fin 8))) : Set (Sym2 (Fin 8)))
 
+set_option maxRecDepth 8192 in
 private def expandedDiamond : Network 2 where
   order := 8
   graph := expandedGraph
@@ -63,10 +65,10 @@ private theorem expands : IsExpansion twoLeafDiamond expandedDiamond := by
       split
       · omega
       · split <;> omega⟩
-  refine ⟨2, ?_, t, q, ?_⟩
+  refine ⟨(2 : Fin 6), ?_, t, q, ?_⟩
   · decide
   · unfold twoLeafDiamond expandedDiamond
-    dsimp only [t, q]
+    dsimp only [t, q, ExistsUnique]
     decide
 
 example : Move twoLeafDiamond expandedDiamond ∧ Move expandedDiamond twoLeafDiamond :=
