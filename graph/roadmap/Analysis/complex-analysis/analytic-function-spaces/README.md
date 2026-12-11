@@ -16,3 +16,7 @@ Hardy, Bergman, Dirichlet and Fock spaces and their reproducing kernels, H^∞, 
 - [Fatou's theorem on radial limits](fatou-radial-limit.md)
 - [Cleared functional equations are preserved by finite sums](forall-cleared-fe-sum-smul-of-forall-cle.md)
 - [Hölder boundary values from derivative growth in the disc](holder-with-circle-map-of-norm-fderiv-le.md)
+
+## Analytic continuation along paths
+
+- [Continuation to every point can fail on a specified path](continuation-to-every-point-can-fail-on-a-specified-path.md)
