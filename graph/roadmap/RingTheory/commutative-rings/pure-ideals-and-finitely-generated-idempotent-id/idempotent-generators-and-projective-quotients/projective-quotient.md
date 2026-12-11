@@ -19,7 +19,6 @@ Projective means that module maps out of $R/I$ lift across surjective $R$-linear
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md), applied to complementary submodules of the regular module $R$.
 - [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness of the quotient as an $R$-module.
-- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for the characterization of projectives as summands of free modules in (5.23).
 
 ## Proof depends on
 
@@ -31,7 +30,7 @@ Projective means that module maps out of $R/I$ lift across surjective $R$-linear
 
 ## Expansion
 
-Supply the projective lifting and splitting criteria (5.9), (5.23), and the implication from projectivity to flatness (9.7). A splitting of the quotient map gives a projection of $R$ onto $I$, so the image of $1$ generates $I$. For the reverse direction use (1.13): the idempotents $e$ and $1-e$ give complementary summands, identifying the quotient with a summand of the free module $R$.
+Supply the splitting, flatness and complementary-idempotent results used in the solution to Exercise (10.8), p. 192: (5.9), (5.23), (9.7), Exercise (9.14), and (1.13).
 
 ## Related results
 

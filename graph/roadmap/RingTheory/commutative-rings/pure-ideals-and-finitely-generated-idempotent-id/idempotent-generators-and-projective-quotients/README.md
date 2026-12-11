@@ -1,6 +1,6 @@
 # Idempotent generators and projective quotients
 
-For a finitely generated ideal equal to its square, an idempotent generator exists and is unique among idempotents. For an arbitrary ideal, the second result asks when the quotient is projective over the original ring. The answer can be read either from flatness and finite generation or from a splitting of the regular module.
+Let $I$ be an ideal of a commutative ring $R$ with identity. If $I$ is finitely generated and $I^2=I$, then exactly one idempotent $e\in R$ satisfies $I=Re$. For an arbitrary $I$, the quotient $R/I$ is projective as an $R$-module if and only if it is flat over $R$ and $I$ is finitely generated; equivalently, $I$ is a direct summand of $R$ as an $R$-module.
 
 - [The unique idempotent generating a finitely generated ideal equal to its square](unique-generator.md)
 - [When a cyclic quotient is projective](projective-quotient.md)

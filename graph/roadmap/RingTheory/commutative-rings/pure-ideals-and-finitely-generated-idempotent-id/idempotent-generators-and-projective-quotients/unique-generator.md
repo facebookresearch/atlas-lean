@@ -19,7 +19,7 @@ The uniqueness concerns idempotent generators, not all generators of the princip
 
 ## Expansion
 
-Use (10.3) to find an element $e\in I$ whose multiplication fixes every member of $I$. This gives both generation and $e^2=e$. For uniqueness use (3.26): if idempotents $e$ and $e'$ generate the same ideal, their mutual divisibility gives $ee'=e$ and $ee'=e'$.
+Supply the determinant-trick consequence (10.3) and the equality test for idempotent generators in Exercise (3.26), as used in the solution to Exercise (10.7), p. 191.
 
 ## Related results
 
