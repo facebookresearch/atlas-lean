@@ -20,7 +20,8 @@ example (x y : ℝ) :
     (x = max 0 (5 + 5 / 4 * x - 2 * y) ∧ y = max 0 (1 / 4 * x)) ↔
       x = 20 ∧ y = 1 / 4 * x := by
   convert singleWinner_equilibrium_iff (α := 5 / 4) (β₁ := 2) (β₂ := 1 / 4)
-    (I := 5) (x := x) (y := y) (by norm_num) (by norm_num) (by norm_num) using 2 <;> norm_num
+    (I := 5) (x := x) (y := y) (by norm_num) (by norm_num) (by norm_num) using 2
+  norm_num
 
 -- Adding the mixed direction to the stationary rates produces a nonstationary solution tangent.
 example : field (weights (5 / 4) 2 (1 / 4)) ![5, 4, 0] ![5, 7, 3] = ![1 / 4, -1 / 4, 0] := by
