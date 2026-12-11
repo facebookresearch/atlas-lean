@@ -13,11 +13,12 @@ Let $(b_i)_{i\in I}$ be an orthonormal basis of a Hilbert space $H$: the $b_i$ h
 
 ## Proof depends on
 
-- [Weakly convergent sequences are norm-bounded (weak topology form)](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-tendsto-weak-spa.md)
+- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md): inner-product testing gives convergence under every continuous linear functional, using conjugate symmetry if the fixed vector is in the other slot.
+- [Weakly convergent sequences are norm-bounded (weak topology form)](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-tendsto-weak-spa.md): applied after identifying the inner-product and weak-topology tests.
 
 ## Expansion
 
-Attach the dense-set test of §8.6, Theorem 8.40, pp. 205–206, for use on the finite linear span of the basis.
+Attach the finite-linear-combination rule that extends convergence of basis pairings to convergence on their span, and the dense-set criterion of §8.6, Theorem 8.40, pp. 205–206, for that norm-dense span.
 
 ## Sources
 
