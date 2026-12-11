@@ -11,10 +11,14 @@ module
 public import Domains.Biology.Neuroscience.OttAntonsenDensity
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Algebra.BigOperators.Expect
+public import Mathlib.Analysis.Calculus.DiffContOnCl
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Analysis.Complex.Harmonic.Poisson
+import Mathlib.Analysis.Complex.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -140,19 +144,6 @@ theorem norm_neighborhoodOrder_le_one {N : ℕ} (θ : Fin N → ℝ) (s : Finset
 
 Sources: Laing and Omel'chenko (2023), §1, interpretation of `z` after Eq. (5). -/
 def localOrder (ρ : ℝ → ℝ) : ℂ := ∫ θ in (0 : ℝ)..2 * π, (ρ θ : ℂ) * exp (θ * I)
-
-/-- At `‖z‖ < 1`, the order parameter of the Ott–Antonsen density centered at `z` is `z`.
-The density's Fourier-coefficient convention uses `conj z` as its argument.
-
-Hypotheses:
-* `‖z‖ < 1`.
-
-Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); Ott and Antonsen (2008), Eqs. (7)–(8). -/
-theorem localOrder_poissonDensity {z : ℂ} (hz : ‖z‖ < 1) :
-    localOrder (poissonDensity ((starRingEnd ℂ) z)) = z := by
-  simpa only [localOrder, conj_conj] using
-    (Domains.Biology.Neuroscience.OttAntonsenDensity.poissonDensity_moments
-      ((starRingEnd ℂ) z) (by simpa using hz)).2.2
 
 /-- For natural `n` and integer `k`, the holomorphic polynomial extending the cosine mode of the
 pulse has base `z^|k|`; each step subtracts half the sum of the two adjacent modes. Its real
@@ -358,15 +349,16 @@ theorem poisson_average_drift (K : {f : ℝ → ℝ // Function.Periodic f (2 * 
   dsimp [lifted, field, a]
   linear_combination (γ.val : ℂ) * (1 + z x) ^ 2 / 2 * I_sq
 
-/-- For `z ≠ −1`, the firing-rate and voltage coordinate is `W = (1−conj z)/(1+conj z)`.
-Its real part divided by `π` gives the rate, and its imaginary part the voltage coordinate.
-The rational expression uses Lean's total division; the value at `−1` has no physical meaning.
+/-- The algebraic coordinate `W = (1−conj z)/(1+conj z)` is defined by total division.
+For `‖z‖ < 1`, `Re W / π` is the strictly positive firing flux and `Im W` the principal-value
+mean voltage. At a synchronized phase other than `−1`, `W` is purely imaginary. The totalized
+value at the pole `−1` and values outside the closed disk have no firing-rate interpretation.
 
 Sources: Laing and Omel'chenko (2023), §1 after Eq. (5). -/
 def rateVoltage (z : ℂ) : ℂ := (1 - (starRingEnd ℂ) z) / (1 + (starRingEnd ℂ) z)
 
 /-- At every complex `z`, the real and imaginary parts of the totalized coordinate are
-`(1−|z|²)/|1+z|²` and `2 Im(z)/|1+z|²`. For the physical observables one excludes `z = −1`.
+`(1−|z|²)/|1+z|²` and `2 Im(z)/|1+z|²`. The positive firing-flux interpretation requires `‖z‖ < 1`.
 
 Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); component formulas derived here. -/
 theorem rateVoltage_components (z : ℂ) : (rateVoltage z).re = (1 - ‖z‖ ^ 2) / ‖1 + z‖ ^ 2 ∧
@@ -586,6 +578,222 @@ theorem mean_voltage {z : ℂ} (hz : ‖z‖ < 1) :
       Filter.atTop (nhds (rateVoltage z).im) := by
   simp_rw [voltageDensity_eq_cauchy hz]
   exact cauchy_pv _ _ ((firing_flux hz).2 : 0 < (rateVoltage z).re)
+
+/-! ### Averaging over the excitability distribution -/
+
+/-- The Lorentzian frequency coordinate is `w(ξ) = (iγ − (ξ−b))/(iγ + (ξ−b))`.
+The real frequency line maps to the unit circle, and the upper pole `b+iγ` maps to its center.
+
+Hypotheses:
+* `b` is the real location and `γ > 0` the Lorentzian half-width.
+
+Sources: Laing and Omel'chenko (2023), §1, Lorentzian distribution and Eq. (4);
+Cayley parametrization used here to evaluate the integral. -/
+def frequencyDisk (b : ℝ) (γ : {r : ℝ // 0 < r}) (ξ : ℂ) : ℂ :=
+  (I * γ.val - (ξ - b)) / (I * γ.val + (ξ - b))
+
+private theorem freq_den (b : ℝ) (γ : {r : ℝ // 0 < r}) (η : ℝ) :
+    I * γ.val + ((η : ℂ) - b) ≠ 0 := by
+  intro h
+  apply γ.property.ne'
+  simpa using congrArg Complex.im h
+
+private theorem freq_real (b : ℝ) (γ : {r : ℝ // 0 < r}) (η : ℝ) :
+    frequencyDisk b γ η = circleMap 0 1 (2 * Real.arctan ((η - b) / γ.val)) := by
+  let u : ℝ := (η - b) / γ.val
+  have hu : (u : ℂ) * γ.val = (η : ℂ) - b := by
+    exact_mod_cast div_mul_cancel₀ (η - b) γ.property.ne'
+  let e := exp (((2 * Real.arctan u : ℝ) : ℂ) * I)
+  have he : e * (1 - u * I) = 1 + u * I := phasor_voltage u
+  have hp : (1 + u * I) * (I * γ.val) = I * γ.val - ((η : ℂ) - b) := by
+    calc
+      _ = I * γ.val + ((u : ℂ) * γ.val) * I ^ 2 := by ring
+      _ = _ := by rw [hu, I_sq]; ring
+  have hm : (1 - u * I) * (I * γ.val) = I * γ.val + ((η : ℂ) - b) := by
+    calc
+      _ = I * γ.val - ((u : ℂ) * γ.val) * I ^ 2 := by ring
+      _ = _ := by rw [hu, I_sq]; ring
+  rw [circleMap_zero, ofReal_one, one_mul]
+  apply (div_eq_iff (freq_den b γ η)).mpr
+  change _ = e * _
+  rw [← hp, ← hm, ← mul_assoc, he]
+
+private theorem freq_pole (b : ℝ) (γ : {r : ℝ // 0 < r}) :
+    frequencyDisk b γ (b + I * γ.val) = 0 := by simp [frequencyDisk]
+
+-- The real Lorentzian measure becomes uniform angle measure. The Jacobian theorem is used on
+-- the entire real line; the omitted circle point has zero angular measure.
+private theorem cauchy_circle {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (b : ℝ) (γ : {r : ℝ // 0 < r}) (G : ℂ → E) :
+    (∫ η : ℝ, cauchyPDFReal b γ.val.toNNReal η • G (frequencyDisk b γ η)) =
+      Real.circleAverage G 0 1 := by
+  let θ := fun η : ℝ ↦ 2 * Real.arctan ((η - b) / γ.val)
+  let d := fun η : ℝ ↦ 2 * π * cauchyPDFReal b γ.val.toNNReal η
+  have hd (η : ℝ) : HasDerivAt θ (d η) η := by
+    have h := (Real.hasDerivAt_arctan ((η - b) / γ.val)).comp η
+      (((hasDerivAt_id' η).sub_const b).div_const γ.val)
+    apply (h.const_mul 2).congr_deriv
+    simp only [d, cauchyPDFReal_def, Real.toNNReal_of_nonneg γ.property.le]
+    field_simp [γ.property.ne'] <;> ring
+  have hm : Monotone θ := by
+    intro u v huv
+    exact mul_le_mul_of_nonneg_left (Real.arctan_mono
+      (div_le_div_of_nonneg_right (sub_le_sub_right huv b) γ.property.le)) (by norm_num)
+  have hi : θ '' Set.univ = Set.Ioo (-π) π := by
+    ext y
+    constructor
+    · rintro ⟨η, _, rfl⟩
+      have h := Real.arctan_mem_Ioo ((η - b) / γ.val)
+      exact ⟨by dsimp [θ]; linarith [h.1], by dsimp [θ]; linarith [h.2]⟩
+    · intro hy
+      refine ⟨b + Real.tan (y / 2) * γ.val, Set.mem_univ _, ?_⟩
+      simp only [θ, add_sub_cancel_left, mul_div_cancel_right₀ _ γ.property.ne']
+      rw [Real.arctan_tan (by linarith [hy.1]) (by linarith [hy.2])]
+      ring
+  let g := fun s : ℝ ↦ G (circleMap 0 1 s)
+  have hsub := integral_image_eq_integral_deriv_smul_of_monotoneOn MeasurableSet.univ
+    (fun η _ ↦ (hd η).hasDerivWithinAt) hm.monotoneOn (fun s ↦ (2 * π)⁻¹ • g s)
+  rw [hi, Measure.restrict_univ] at hsub
+  have hmass (η : ℝ) : d η * (2 * π)⁻¹ = cauchyPDFReal b γ.val.toNNReal η := by
+    dsimp [d]
+    field_simp
+  simp only [smul_smul, hmass] at hsub
+  have hp : Function.Periodic g (2 * π) := fun s ↦ congrArg G (periodic_circleMap 0 1 s)
+  have hper := hp.intervalIntegral_add_eq (-π) 0
+  rw [zero_add, show -π + 2 * π = π by ring] at hper
+  calc
+    _ = ∫ η : ℝ, cauchyPDFReal b γ.val.toNNReal η • g (θ η) := by simp only [g, θ, freq_real]
+    _ = ∫ s in Set.Ioo (-π) π, (2 * π)⁻¹ • g s := hsub.symm
+    _ = (2 * π)⁻¹ • ∫ s in (-π)..π, g s := by
+      rw [← integral_Ioc_eq_integral_Ioo,
+        ← intervalIntegral.integral_of_le (by linarith [Real.pi_pos]), intervalIntegral.integral_smul]
+    _ = Real.circleAverage G 0 1 := by rw [hper]; rfl
+
+/-- The population order for a frequency profile `F` in disk coordinates is its average over
+real excitabilities: `∫ g(η) F(w(η)) dη`, with `g` the Lorentzian density of location `b` and
+half-width `γ`. No pole value occurs in the definition.
+
+Hypotheses:
+* `γ > 0`.
+
+Sources: Laing and Omel'chenko (2023), §1, Lorentzian law and local order in Eqs. (1)–(5). -/
+def populationOrder (b : ℝ) (γ : {r : ℝ // 0 < r}) (F : ℂ → ℂ) : ℂ :=
+  ∫ η : ℝ, cauchyPDFReal b γ.val.toNNReal η • F (frequencyDisk b γ η)
+
+/-- The real-excitability Lorentzian average is the profile evaluated at the upper pole
+`b+iγ`, in the frequency coordinate `w`. This is Cauchy evaluation, not a prescribed residue.
+
+Hypotheses:
+* `γ > 0`.
+* `F` is holomorphic on the open disk and continuous on its closure: in upper-half-plane
+  frequency coordinates the profile is holomorphic inside and has continuous boundary values,
+  including a common finite limit at infinity.
+
+Sources: Laing and Omel'chenko (2023), §1, Lorentzian reduction (4); the disk mean-value formula. -/
+theorem populationOrder_eq_upper_pole (b : ℝ) (γ : {r : ℝ // 0 < r}) {F : ℂ → ℂ}
+    (hF : DiffContOnCl ℂ F (ball 0 1)) :
+    populationOrder b γ F = F (frequencyDisk b γ (b + I * γ.val)) := by
+  rw [freq_pole, populationOrder, cauchy_circle]
+  exact (show DiffContOnCl ℂ F (ball 0 |(1 : ℝ)|) by simpa using hF).circleAverage
+
+private theorem pulse_lorentzian (b : ℝ) (γ : {r : ℝ // 0 < r}) (n : ℕ) {F : ℂ → ℂ}
+    (hF : DiffContOnCl ℂ F (ball 0 1)) :
+    (∫ η : ℝ, cauchyPDFReal b γ.val.toNNReal η * meanPulse n (F (frequencyDisk b γ η))) =
+      meanPulse n (F 0) := by
+  let f := pulseMode n 0 ∘ F
+  have hf : DiffContOnCl ℂ f (ball 0 1) := (mode_diff n 0).comp_diffContOnCl hF
+  have hint : CircleIntegrable f 0 1 :=
+    (hf.continuousOn_ball.mono sphere_subset_closedBall).circleIntegrable zero_le_one
+  have hav : Real.circleAverage f 0 1 = f 0 :=
+    (show DiffContOnCl ℂ f (ball 0 |(1 : ℝ)|) by simpa using hf).circleAverage
+  have hre := reCLM.circleAverage_comp_comm hint
+  calc
+    _ = Real.circleAverage (fun w ↦ pulseScale n • (f w).re) 0 1 :=
+      cauchy_circle b γ (fun w ↦ pulseScale n • (f w).re)
+    _ = pulseScale n • (f 0).re := by
+      rw [Real.circleAverage_fun_smul, ← hav]
+      exact congrArg (fun r : ℝ ↦ pulseScale n • r) hre
+    _ = _ := rfl
+
+/-- Equation (4) **for the integral over real excitabilities**. In Cayley frequency coordinates,
+let `F(s,y,w)` be the conditional first moment, `Z(s,y)` its Lorentzian average and `P(y)`
+the Lorentzian average of its conditional pulse. If the real-frequency conditional moments
+follow the theta-neuron ansatz with input `K ∗ P`, the time derivative of `Z(s,x)` at `t`
+is the closed field using `K ∗ Hₙ(Z)`. No evolution law at the complex pole is assumed.
+
+Hypotheses:
+* The kernel is `2π`-periodic and `γ > 0`.
+* Each frequency profile is holomorphic in the disk and continuous on its closure.
+* At `t,x`, the time derivative multiplied by `1+w` extends to a disk-holomorphic profile `B`
+  continuous up to the circle, allowing at most a first-order pole at frequency infinity.
+* For each real excitability, the conditional first moment satisfies the lifted phase equation
+  at `t,x` with the convolution of the excitability-averaged pulse.
+
+Sources: Laing and Omel'chenko (2023), §1, Eqs. (1)–(5); regularity and proof derived here. -/
+theorem lorentzian_field_derivative (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)})
+    (n : ℕ) (b κ : ℝ) (γ : {r : ℝ // 0 < r}) (F : ℝ → ℝ → ℂ → ℂ) (B : ℂ → ℂ) (t x : ℝ)
+    (hF : ∀ s y, DiffContOnCl ℂ (F s y) (ball 0 1)) (hB : DiffContOnCl ℂ B (ball 0 1))
+    (ht : ∀ w ∈ closedBall (0 : ℂ) 1, w ≠ -1 →
+      HasDerivAt (fun s ↦ F s x w) (B w / (1 + w)) t)
+    (hθ : ∀ η : ℝ, let w := frequencyDisk b γ η
+      let P := fun y ↦ ∫ u : ℝ, cauchyPDFReal b γ.val.toNNReal u *
+        meanPulse n (F t y (frequencyDisk b γ u))
+      HasDerivAt (fun s ↦ F s x w) (I / 2 * (((η + κ * ringConvolution K P x : ℝ) : ℂ) *
+        (1 + F t x w) ^ 2 - (1 - F t x w) ^ 2)) t) :
+    HasDerivAt (fun s ↦ populationOrder b γ (F s x))
+      (field K n b κ γ (fun y ↦ populationOrder b γ (F t y)) x) t := by
+  have hz (s y : ℝ) : populationOrder b γ (F s y) = F s y 0 := by
+    rw [populationOrder_eq_upper_pole b γ (hF s y), freq_pole]
+  let J := ringConvolution K (fun y ↦ meanPulse n (F t y 0)) x
+  let A := F t x
+  let Q := fun w : ℂ ↦ I / 2 *
+    ((((b + κ * J : ℝ) : ℂ) * (1 + w) + I * γ.val * (1 - w)) * (1 + A w) ^ 2 -
+      (1 + w) * (1 - A w) ^ 2)
+  have hQ : DiffContOnCl ℂ Q (ball 0 1) := by
+    constructor
+    · have h : DifferentiableOn ℂ A (ball 0 1) := (hF t x).1
+      dsimp only [Q]
+      fun_prop
+    · have h : ContinuousOn A (closure (ball 0 1)) := (hF t x).2
+      dsimp only [Q]
+      fun_prop
+  have hbq (η : ℝ) : B (frequencyDisk b γ η) = Q (frequencyDisk b γ η) := by
+    let w := frequencyDisk b γ η
+    have hw : w ∈ closedBall (0 : ℂ) 1 := by
+      rw [show w = _ from freq_real b γ η]
+      exact sphere_subset_closedBall (circleMap_mem_sphere 0 zero_le_one _)
+    have hd := freq_den b γ η
+    have hrel : w * (I * γ.val + ((η : ℂ) - b)) = I * γ.val - ((η : ℂ) - b) :=
+      div_mul_cancel₀ _ hd
+    have hgn : (γ.val : ℂ) ≠ 0 := ofReal_ne_zero.mpr γ.property.ne'
+    have hne : w ≠ -1 := by
+      intro heq
+      rw [heq] at hrel
+      have hzero : 2 * I * (γ.val : ℂ) = 0 := by linear_combination -hrel
+      exact (mul_ne_zero (mul_ne_zero two_ne_zero I_ne_zero) hgn) hzero
+    have hn : 1 + w ≠ 0 := fun h ↦ hne (by linear_combination h)
+    have hreal := hθ η
+    simp only [pulse_lorentzian b γ n (hF t _)] at hreal
+    have hder := (ht w hw hne).unique hreal
+    have hmul := (div_eq_iff hn).mp hder
+    change B w = Q w
+    rw [hmul]
+    dsimp only [Q, A]
+    change I / 2 * (((η + κ * J : ℝ) : ℂ) * (1 + F t x w) ^ 2 - (1 - F t x w) ^ 2) *
+      (1 + w) = _
+    push_cast
+    linear_combination I / 2 * (1 + F t x w) ^ 2 * hrel
+  have h0 : B 0 = Q 0 := by
+    have eq : populationOrder b γ B = populationOrder b γ Q := by
+      simp only [populationOrder, hbq]
+    rwa [populationOrder_eq_upper_pole b γ hB, populationOrder_eq_upper_pole b γ hQ,
+      freq_pole] at eq
+  simp_rw [hz]
+  apply (ht 0 (by simp) (by norm_num)).congr_deriv
+  rw [h0]
+  dsimp [Q, A, J, field]
+  push_cast
+  linear_combination (γ.val : ℂ) * (1 + F t x 0) ^ 2 / 2 * I_sq
 
 end
 
