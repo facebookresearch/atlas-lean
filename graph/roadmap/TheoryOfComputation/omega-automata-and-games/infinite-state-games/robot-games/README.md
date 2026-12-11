@@ -21,6 +21,7 @@ In a robot game the moves add integer vectors. The games below also have a reach
 - [Returning to the starting vector in a four-dimensional matrix game is undecidable](return-in-four-dimensional-matrix-games.md)
 - [The braid game](braid-game.md)
 - [Fourth powers of the Artin generators in the three-strand braid group](fourth-powers-in-the-three-strand-braid-group.md)
+- [Embedding a free word and its integer weight in the three-strand braid group](weighted-word-embedding-in-three-strand-braids.md)
 - [Unbraiding from a nontrivial three-strand braid is undecidable](unbraiding-from-a-nontrivial-three-strand-braid.md)
 - [Two rank-two free groups in the five-strand braid group](two-free-factors-in-the-five-strand-braid-group.md)
 - [Returning to the trivial five-strand braid is undecidable](return-to-the-trivial-five-strand-braid.md)

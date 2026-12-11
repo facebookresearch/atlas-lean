@@ -4,7 +4,7 @@ In $B_3$, given a nonidentity initial braid and finite sets of braid words for D
 
 ## Proof idea
 
-The reduction starts with a binary weighted word game having a nonempty reduced initial word and initial weight zero. Its two free generators are sent to $\sigma_1^4$ and $\sigma_2^4$; an integer $k$ is carried by the $k$th power of the central full twist $(\sigma_1\sigma_2\sigma_1)^2$. The initial braid is therefore nontrivial, and the trivial braid represents exactly the empty word with weight zero.
+The reduction encodes a position $(w,k)$ of the binary weighted word game by $f(w)\Delta^{2k}$, where $f$ sends the two generators to $\sigma_1^4$ and $\sigma_2^4$, and $\Delta=\sigma_1\sigma_2\sigma_1$. This joint encoding is injective: the trivial braid represents exactly the empty word with weight zero. The nonidentity initial word with weight zero therefore gives a nontrivial initial braid.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The reduction starts with a binary weighted word game having a nonempty reduced 
 ## Proof depends on
 
 - [The binary weighted word game is undecidable](binary-weighted-word-game-undecidability.md)
-- [Fourth powers of the Artin generators in the three-strand braid group](fourth-powers-in-the-three-strand-braid-group.md)
+- [Embedding a free word and its integer weight in the three-strand braid group](weighted-word-embedding-in-three-strand-braids.md)
 
 ## Sources
 
