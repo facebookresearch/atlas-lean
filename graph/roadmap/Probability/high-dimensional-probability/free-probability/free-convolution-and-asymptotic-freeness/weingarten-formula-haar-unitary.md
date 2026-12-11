@@ -19,6 +19,7 @@ The expectation of a product of $q$ entries of $U$ and $q'$ conjugated entries, 
 ## Depends on
 
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Character of a representation](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 
 ## Proof depends on
 
