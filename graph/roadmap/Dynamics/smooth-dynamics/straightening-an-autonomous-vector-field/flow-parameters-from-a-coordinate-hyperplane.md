@@ -10,8 +10,8 @@ Its parameters range near $(0,0)$ where the indicated solution exists. The first
 
 ## Depends on
 
-- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Continuous differentiability on a set](../smooth-maps/continuous-differentiability-on-a-set.md)
+- [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Maximal MFlow Domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-domain.md): only parameters in the actual flow domain are used.
 

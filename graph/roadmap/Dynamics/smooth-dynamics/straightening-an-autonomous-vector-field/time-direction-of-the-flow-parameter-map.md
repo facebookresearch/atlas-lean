@@ -9,13 +9,13 @@ $$
 ## Depends on
 
 - [Flow parameters from a coordinate hyperplane](flow-parameters-from-a-coordinate-hyperplane.md)
-- [Fréchet derivative at a point](../frechet-derivatives/derivative-at-a-point.md)
+- [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
 - [Is MIntegral Curve On maximal MIntegral Curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/is-mintegral-curve-on-maximal-mintegral.md)
-- [Smooth dependence on initial data](../../ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
-- [Jacobian entries at a point of differentiability](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md)
+- [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
+- [Jacobian entries at a point of differentiability](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md)
 
 ## Sources
 

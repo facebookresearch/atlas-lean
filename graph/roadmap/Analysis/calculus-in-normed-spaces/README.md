@@ -9,5 +9,4 @@ Differentiation on normed spaces, from Fréchet derivatives and tangent cones to
 
 - [Constant rank theorem](constant-rank-theorem.md)
 - [Inverse function theorem](inverse-function-theorem.md)
-- [Straightening an autonomous vector field](straightening-an-autonomous-vector-field/README.md)
 - [Fermat's theorem](fermat-rule/README.md)

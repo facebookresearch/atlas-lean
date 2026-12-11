@@ -10,18 +10,18 @@ Thus in these coordinates the autonomous equation $\dot x=f(x)$ becomes $\dot y=
 
 ## Depends on
 
-- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Continuous differentiability on a set](../smooth-maps/continuous-differentiability-on-a-set.md)
-- [Fréchet derivative at a point](../frechet-derivatives/derivative-at-a-point.md)
+- [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
 - [Local flow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
-- [Smooth dependence on initial data](../../ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
+- [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
 - [Jacobian of the flow parameter map at the base point](jacobian-of-the-flow-parameter-map.md)
 - [Time direction of the flow parameter map](time-direction-of-the-flow-parameter-map.md)
-- [Inverse function theorem](../inverse-function-theorem.md): apply it to the map from time and initial hyperplane coordinates, and use its inverse as the straightening chart.
-- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
+- [Inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md): apply it to the map from time and initial hyperplane coordinates, and use its inverse as the straightening chart.
+- [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 
 ## Expansion
 
