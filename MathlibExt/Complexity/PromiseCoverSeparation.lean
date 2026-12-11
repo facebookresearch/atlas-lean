@@ -28,8 +28,8 @@ every deterministic binary protocol correct on all valid inputs has depth at lea
 regardless of its behavior off the promise. The covering rectangles may overlap.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Theorem 1.8, pp. 20–21, and Exercise 1.8, p. 30. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem promise_cover_separation (d : ℕ) :
     let W := Fin d → Bool
     let valid := fun (x y : W × W) => (x.1=y.1) ↔ (x.2≠y.2)
