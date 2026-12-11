@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.Matching.RandomAssignment
 public import Mathlib.Data.Finset.Max
+import MathlibExt.GameTheory.Matching.ManyToOneDemandTypes
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -29,12 +30,8 @@ lasting until time `1` or until a type that some agent eats runs out.
 
 ## Main definitions
 
-* `eatingStep S pr`: one step of the simultaneous eating algorithm, on states `(t, P)` of a time and
-  the amounts eaten so far.
-* `eatingState S pr k`: the state after `k` steps from `(0, 0)`; its times are the breakpoints of
-  the algorithm.
 * `probabilisticSerial S pr`: the probabilistic serial mechanism, the amounts eaten after `|N|`
-  steps.
+  steps of the simultaneous eating algorithm.
 
 ## Main results
 
@@ -45,21 +42,26 @@ lasting until time `1` or until a type that some agent eats runs out.
 ## Implementation notes
 
 * The favorite type of an agent among the types not yet exhausted is a predicate
-  (`IsFavorite`), not a choice: when some type is left, exactly one type satisfies it.
+  (`IsFavorite`), not a choice: when some type is left, exactly one type satisfies it, and its
+  existence is `MathlibExt.GameTheory.Matching.ManyToOne.exists_greatest`.
 * The length of a step is the least element of a finite set of reals: `1 - t` and, for each type
   that some agent eats, its remaining supply divided by its number of eaters. All types attaining
   the least value run out in that step; at time `1` a step changes nothing.
 * The bound on the number of steps follows the source's count: a step that ends before time `1`
   exhausts a type that was not exhausted before, every type has a supply of at least one unit, and
   by time `t < 1` the agents have eaten `|N| t < |N|` units in all.
-* Public helpers: `IsFavorite`, `remaining`, `eaters`, `gaps` and `stepLength`.
+* The steps are the helper `eatingStep S pr`, on states `(t, P)` of a time and the amounts eaten
+  so far, and the helper `eatingState S pr k` is the state after `k` steps from `(0, 0)`; its
+  times are the breakpoints of the algorithm.
+* Public helpers: `IsFavorite`, `remaining`, `eaters`, `gaps`, `stepLength`, `eatingStep` and
+  `eatingState`.
 
 ## References
 
 * T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches to the
   probabilistic serial mechanism*, Theoretical Economics 9 (2014), 253–277 (the version read: the
-  published open-access version), Section 2 (the model) and Section 4 (the simultaneous eating
-  algorithm, p. 260).
+  published open-access version), Section 2 (the model, p. 257) and Section 4 (the simultaneous
+  eating algorithm, p. 260).
 * A. Bogomolnaia and H. Moulin, *A new solution to the random assignment problem*, Journal of
   Economic Theory 100 (2001), 295–328 (not read).
 -/
@@ -104,56 +106,19 @@ noncomputable def stepLength (S : Supply N A) (pr : N → StrictTotalOrder A) (t
     (P : N → A → ℝ) : ℝ := by
   classical exact (insert (1 - t) (gaps S pr P)).min' (insert_nonempty _ _)
 
-/-- **Step of the simultaneous eating algorithm with quotas.** Let $N$ be a finite set of agents
-and $A$ a finite set of object types, where each type $a$ has a supply $q_a \ge 1$ of identical
-copies, an integer, with $\sum_a q_a \ge |N|$, and let each agent $i$ have a strict preference
-$\succ_i$ over $A$. A state is a pair $(t, P)$ of a
-time $t$ and a matrix $P = [P_{i,a}]$ of the amounts of each type $a$ that each agent $i$ has
-eaten. At a state $(t, P)$, let $R$ be the set of the types $a$ that are not yet exhausted,
-$\sum_i P_{i,a} < q_a$. Agent $i$ eats from his favorite type in $R$, the type $a \in R$ with
-$a \succ_i b$ for every other $b \in R$, and $n_a$ is the number of agents who eat from $a$; if $R$
-is empty, no agent eats. The step lasts
-
-$$
-\Delta = \min\Bigl(\{1 - t\} \cup \Bigl\{\frac{q_a - \sum_i P_{i,a}}{n_a} : a \in R,\
-  n_a > 0\Bigr\}\Bigr),
-$$
-
-until time $1$ or until the first type that some agent eats runs out, every agent eating at unit
-speed, and it leads to the state $(t + \Delta, P')$, where $P'_{i,a} = P_{i,a} + \Delta$ if agent
-$i$ eats from $a$ and $P'_{i,a} = P_{i,a}$ otherwise.
-
-Source: introduced here, for the steps of the simultaneous eating algorithm of T. Hashimoto,
-D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches to the probabilistic
-serial mechanism", Theoretical Economics 9 (2014), 253–277 (the version read: the published
-open-access version), Section 4, p. 260, which describes them in words, each lasting until a type
-is completely exhausted, for agents with strict preferences and supplies of at least one copy of
-each type and of at least $|N|$ copies in all. -/
+-- Helper: one step of the simultaneous eating algorithm from the state `(t, P)` of a time and the
+-- amounts eaten so far. Each agent eats, at unit speed, from his favorite type among those not yet
+-- exhausted, for the time `stepLength S pr t P`; the time advances by the same amount.
+@[nolint docBlame]
 noncomputable def eatingStep (S : Supply N A) (pr : N → StrictTotalOrder A)
     (st : ℝ × (N → A → ℝ)) : ℝ × (N → A → ℝ) := by
   classical exact
     (st.1 + stepLength S pr st.1 st.2, fun i a => st.2 i a +
       if IsFavorite (pr i) (remaining S st.2) a then stepLength S pr st.1 st.2 else 0)
 
-/-- **States of the simultaneous eating algorithm with quotas.** Let $N$ be a finite set of agents
-and $A$ a finite set of object types, where each type $a$ has a supply $q_a \ge 1$ of identical
-copies, an integer, with $\sum_a q_a \ge |N|$, and let each agent $i$ have a strict preference
-$\succ_i$ over $A$. From the state $(0, 0)$, at time $0$ with nothing eaten, the simultaneous
-eating algorithm takes steps. At a state $(t, P)$ of a time $t$ and the amounts $P_{i,a}$ of each
-type $a$ that each agent $i$ has eaten, let $R$ be the set of the types not yet exhausted, those
-with $\sum_i P_{i,a} < q_a$; agent $i$ eats from his favorite type in $R$, the type $a \in R$ with
-$a \succ_i b$ for every other $b \in R$, and $n_a$ is the number of agents who eat from $a$. Every
-agent eats at unit speed for the time
-$\Delta = \min(\{1 - t\} \cup \{(q_a - \sum_i P_{i,a}) / n_a : a \in R,\ n_a > 0\})$, which leads to
-the state $(t + \Delta, P')$ with $P'_{i,a} = P_{i,a} + \Delta$ if agent $i$ eats from $a$ and
-$P'_{i,a} = P_{i,a}$ otherwise. The state after $k$ steps is $(\tau_k, P^{(k)})$; the times
-$\tau_0 = 0, \tau_1, \tau_2, \dots$ are the breakpoints of the algorithm.
-
-Source: introduced here, for the simultaneous eating algorithm of T. Hashimoto, D. Hirata,
-O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches to the probabilistic serial
-mechanism", Theoretical Economics 9 (2014), 253–277 (the version read: the published open-access
-version), Section 4, p. 260, which is stated there for agents with strict preferences and supplies
-of at least one copy of each type and of at least $|N|$ copies in all. -/
+-- Helper: the state of the simultaneous eating algorithm after `k` steps from `(0, 0)`, at time `0`
+-- with nothing eaten; its times are the breakpoints of the algorithm.
+@[nolint docBlame]
 noncomputable def eatingState (S : Supply N A) (pr : N → StrictTotalOrder A) (k : ℕ) :
     ℝ × (N → A → ℝ) :=
   (eatingStep S pr)^[k] (0, 0)
@@ -176,8 +141,8 @@ Source: introduced here, for the probabilistic serial mechanism of T. Hashimoto,
 O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches to the probabilistic serial
 mechanism", Theoretical Economics 9 (2014), 253–277 (the version read: the published open-access
 version), Section 4, p. 260, where it is the amount eaten when the algorithm stops, which they
-state happens within $|N|$ steps, for agents with strict preferences and supplies of at least one
-copy of each type and of at least $|N|$ copies in all.
+state happens within $|N|$ steps, for agents with strict preferences and quotas $q_a$ with
+$\sum_a q_a \ge |N|$; here every $q_a \ge 1$.
 
 Source: A. Bogomolnaia and H. Moulin, "A new solution to the random assignment problem", Journal of
 Economic Theory 100 (2001), 295–328 (not read). -/
@@ -190,32 +155,6 @@ section Proofs
 variable {S : Supply N A} {pr : N → StrictTotalOrder A}
 
 omit [Fintype A] in
--- A nonempty set of types has a favorite type.
-private theorem exists_isFavorite (r : StrictTotalOrder A) {R : Finset A} (hR : R.Nonempty) :
-    ∃ a, IsFavorite r R a := by
-  classical
-  induction R using Finset.induction_on with
-  | empty => exact absurd hR (by simp)
-  | @insert x R hx ih =>
-    rcases R.eq_empty_or_nonempty with rfl | hne
-    · refine ⟨x, mem_insert_self _ _, fun b hb hbx => ?_⟩
-      rw [insert_empty, mem_singleton] at hb
-      exact absurd hb hbx
-    · obtain ⟨a, ha, hfav⟩ := ih hne
-      have hxa : x ≠ a := fun h => hx (h ▸ ha)
-      rcases r.total hxa with hlt | hlt
-      · refine ⟨x, mem_insert_self _ _, fun b hb hbx => ?_⟩
-        rcases mem_insert.mp hb with rfl | hb
-        · exact absurd rfl hbx
-        · rcases eq_or_ne b a with rfl | hba
-          · exact hlt
-          · exact r.trans hlt (hfav b hb hba)
-      · refine ⟨a, mem_insert_of_mem ha, fun b hb hba => ?_⟩
-        rcases mem_insert.mp hb with rfl | hb
-        · exact hlt
-        · exact hfav b hb hba
-
-omit [Fintype A] in
 -- The favorite type is unique.
 private theorem isFavorite_unique {r : StrictTotalOrder A} {R : Finset A} {a b : A}
     (ha : IsFavorite r R a) (hb : IsFavorite r R b) : a = b := by
@@ -226,7 +165,7 @@ open Classical in
 -- In a nonempty set of types, an agent eats from exactly one type.
 private theorem card_isFavorite (r : StrictTotalOrder A) {R : Finset A} (hR : R.Nonempty) :
     #(univ.filter fun a => IsFavorite r R a) = 1 := by
-  obtain ⟨a, ha⟩ := exists_isFavorite r hR
+  obtain ⟨a, ha⟩ := ManyToOne.exists_greatest r hR
   rw [card_eq_one]
   refine ⟨a, ?_⟩
   ext b
@@ -460,16 +399,15 @@ private theorem fst_eatingState_card [Nonempty N] :
 
 end Proofs
 
-/-- **The simultaneous eating algorithm with quotas ends by step $|N|$, and the probabilistic serial
-mechanism assigns random assignments.** Let $N$ be a finite set of agents and $A$ a finite set of
-object types, where each type $a$ has a supply $q_a \ge 1$ of identical copies, an integer, with
-$\sum_a q_a \ge |N|$, and let each agent $i$ have a strict preference $\succ_i$ over $A$, forming
-the profile $\succ$. The simultaneous eating algorithm starts from the state $(0, 0)$, at time $0$
-with nothing eaten. At a state $(t, P)$ of a time $t$ and the amounts $P_{i,a}$ of each type $a$
-that each agent $i$ has eaten, let $R$ be the set of the types not yet exhausted, those with
-$\sum_i P_{i,a} < q_a$; agent $i$ eats from his favorite type in $R$, the type $a \in R$ with
-$a \succ_i b$ for every other $b \in R$, and $n_a$ is the number of agents who eat from $a$. A step
-lets every agent eat at unit speed for the time
+/-- **The eating algorithm with quotas ends by step $|N|$ and gives random assignments.**
+Let $N$ be a finite set of agents and $A$ a finite set of object types, where each type $a$ has a
+supply $q_a \ge 1$ of identical copies, an integer, with $\sum_a q_a \ge |N|$, and let each agent
+$i$ have a strict preference $\succ_i$ over $A$, forming the profile $\succ$. The simultaneous
+eating algorithm starts from the state $(0, 0)$, at time $0$ with nothing eaten. At a state $(t, P)$
+of a time $t$ and the amounts $P_{i,a}$ of each type $a$ that each agent $i$ has eaten, let $R$ be
+the set of the types not yet exhausted, those with $\sum_i P_{i,a} < q_a$; agent $i$ eats from his
+favorite type in $R$, the type $a \in R$ with $a \succ_i b$ for every other $b \in R$, and $n_a$ is
+the number of agents who eat from $a$. A step lets every agent eat at unit speed for the time
 $\Delta = \min(\{1 - t\} \cup \{(q_a - \sum_i P_{i,a}) / n_a : a \in R,\ n_a > 0\})$ and leads to
 the state $(t + \Delta, P')$, with $P'_{i,a} = P_{i,a} + \Delta$ if agent $i$ eats from $a$ and
 $P'_{i,a} = P_{i,a}$ otherwise. Let $(\tau_k, P^{(k)})$ be the state after $k$ steps, and let
@@ -488,8 +426,8 @@ Source: derived here, for the simultaneous eating algorithm of T. Hashimoto, D. 
 M. Kurino and M. U. Ünver, "Two axiomatic approaches to the probabilistic serial mechanism",
 Theoretical Economics 9 (2014), 253–277 (the version read: the published open-access version),
 Section 4, p. 260, which states that the algorithm stops within $|N|$ steps, at time $1$, with
-every agent having eaten one unit in all, for agents with strict preferences and supplies of at
-least one copy of each type and of at least $|N|$ copies in all. -/
+every agent having eaten one unit in all, for agents with strict preferences and quotas $q_a$ with
+$\sum_a q_a \ge |N|$; here every $q_a \ge 1$. -/
 theorem eatingState_card_and_isMechanism_probabilisticSerial (S : Supply N A) :
     (∀ pr, Nonempty N → (eatingState S pr (Fintype.card N)).1 = 1 ∧
       ∀ k, Fintype.card N ≤ k → eatingState S pr k = eatingState S pr (Fintype.card N)) ∧
