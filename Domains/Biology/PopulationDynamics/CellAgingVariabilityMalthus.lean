@@ -41,14 +41,14 @@ Sources: A. Olivier, arXiv:1602.06970v2, equations (10)–(11), p. 8. -/
 noncomputable def renewal (μ : Measure ℝ) (ψ : ℝ → ℝ) (ρ : Measure ℝ) (r : ℝ) : ℝ :=
   discountedMass (μ.prod ρ) (fun p => ψ p.1) (fun p => p.1 / p.2) r
 
-private theorem positiveTime {μ ρ : Measure ℝ} [SFinite ρ]
+private theorem positiveTime {μ ρ : Measure ℝ}
     (ha : ∀ᵐ a ∂μ, 0 < a) (hv : ∀ᵐ v ∂ρ, 0 < v) :
     ∀ᵐ p ∂μ.prod ρ, 0 < p.1 / p.2 := by
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae ha,
     Measure.quasiMeasurePreserving_snd.ae hv] with p hp hq using div_pos hp hq
 
-/-- Suppose the age weight is integrable, almost everywhere nonnegative, has integral one,
-and ages are positive almost everywhere. For an independent probability law on speeds with
+/-- For an s-finite age measure, suppose the age weight is integrable, almost everywhere
+nonnegative, has integral one, and ages are positive almost everywhere. For an independent probability law on speeds with
 almost surely positive speeds, the renewal transform is strictly decreasing on nonnegative
 rates and the Euler–Lotka equation has exactly one positive solution.
 
@@ -152,15 +152,16 @@ private theorem cumulative {a : ℝ} (ha : a ∈ Ico (0 : ℝ) 1) :
   simpa using eq
 
 /-- On `0 ≤ a < 1`, the hazard is nonnegative and differentiable, its derivative minus its
-square is `2/(1-a²) > 0`, and the corresponding division-age density is `2a`. The cumulative
-hazard diverges at age one while the density tends to two there from the left.
+square is `2/(1-a²) > 0`, and the division-age density equals `2a` and belongs to `[0,2)`.
+The cumulative hazard diverges at age one while the density tends to two there from the left.
 
 Sources: Derived here for Olivier, arXiv:1602.06970v2, equations (6), (9) and Theorem 4(ii). -/
 theorem finiteAgeHazard_spec :
     (∀ a ∈ Ico (0 : ℝ) 1, 0 ≤ finiteAgeHazard a ∧ DifferentiableAt ℝ finiteAgeHazard a ∧
       deriv finiteAgeHazard a - finiteAgeHazard a ^ 2 = 2 / (1 - a ^ 2) ∧
       0 < deriv finiteAgeHazard a - finiteAgeHazard a ^ 2 ∧
-      finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x)) = 2 * a) ∧
+      finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x)) = 2 * a ∧
+      finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x)) ∈ Ico 0 2) ∧
     Tendsto (fun a => ∫ x in 0..a, finiteAgeHazard x) (𝓝[<] 1) atTop ∧
     Tendsto (fun a => finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x)))
       (𝓝[<] 1) (𝓝 2) := by
@@ -180,9 +181,10 @@ theorem finiteAgeHazard_spec :
       rw [show deriv finiteAgeHazard a = _ from h.deriv]
       dsimp [finiteAgeHazard]
       field_simp [(spec a ha).ne']
-      <;> ring
+      ring
     exact ⟨div_nonneg (mul_nonneg (by norm_num) ha.1) (spec a ha).le, h.differentiableAt,
-      de, de ▸ div_pos (by norm_num) (spec a ha), eqn a ha⟩
+      de, de ▸ div_pos (by norm_num) (spec a ha), eqn a ha, by
+        rw [eqn a ha]; exact ⟨by linarith [ha.1], by linarith [ha.2]⟩⟩
   · have lim : Tendsto (fun a : ℝ => 1 - a ^ 2) (𝓝[<] 1) (𝓝[>] 0) := by
       apply tendsto_nhdsWithin_iff.mpr
       refine ⟨?_, ev.mono fun a ha => spec a ha⟩
@@ -204,8 +206,10 @@ Sources: Constructed here for specification (7) of Olivier, arXiv:1602.06970v2, 
 noncomputable def uniformSpeed : Measure ℝ :=
   (2 : ℝ≥0∞) • volume.restrict (Ioc (3 / 4 : ℝ) (5 / 4))
 
-open scoped ENNReal in
-private theorem uniform_prob : IsProbabilityMeasure uniformSpeed := by
+/-- The constant density two on the interval `[3/4, 5/4]` defines a probability measure.
+
+Sources: Normalization of specification (7) of Olivier, arXiv:1602.06970v2, p. 8. -/
+instance instIsProbabilityMeasureUniformSpeed : IsProbabilityMeasure uniformSpeed := by
   constructor
   norm_num [uniformSpeed, smul_apply, Measure.restrict_apply, Real.volume_Ioc,
     ENNReal.ofReal_div_of_pos]
@@ -231,7 +235,8 @@ private theorem exp_recip_concave {c : ℝ} (hc : 0 < c) (hc' : c < 3 / 2) :
     · rfl
     · simp [D]
   apply strictConcaveOn_of_deriv2_neg (convex_Icc _ _)
-    ((continuousOn_const.div continuousOn_id fun x hx => ne_of_gt (show 0 < x by linarith [hx.1])).rexp)
+    ((continuousOn_const.div continuousOn_id fun x hx =>
+      ne_of_gt (show 0 < x by linarith [hx.1])).rexp)
   intro x hx
   rw [interior_Icc] at hx
   have hx' : 0 < x := by linarith [hx.1]
@@ -295,7 +300,6 @@ theorem finiteAge_counterexample :
       (∀ s > 0, renewal μ ψ (Measure.dirac 1) s = 1 / 2 ↔ s = r) := by
   let μ := volume.restrict (Ioc (0 : ℝ) 1)
   let w := fun a : ℝ => 2 * a
-  have := uniform_prob
   have ha : ∀ᵐ a ∂μ, a ∈ Ioc (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioc
   have ha₀ := ha.mono fun a h => h.1
   have wi : Integrable w μ := (continuous_const.mul continuous_id).integrableOn_Ioc
@@ -350,7 +354,8 @@ theorem finiteAge_counterexample :
       have hc' : r * a < 3 / 2 := (mul_le_of_le_one_right hr.le ha'.2).trans_lt hr3
       let g (v : ℝ) := exp (-(r * a) / v)
       have gc : ContinuousOn g (Icc (3 / 4 : ℝ) (5 / 4)) :=
-        (continuousOn_const.div continuousOn_id fun v h => ne_of_gt (show 0 < v by linarith [h.1])).rexp
+        (continuousOn_const.div continuousOn_id fun v h =>
+          ne_of_gt (show 0 < v by linarith [h.1])).rexp
       have gi : Integrable (g ∘ id) uniformSpeed := (integrable_const (1 : ℝ)).mono'
         ((Real.continuous_exp.measurable.comp (measurable_const.div measurable_id)
           ).aestronglyMeasurable) (hp.mono fun v hv => by
@@ -380,7 +385,7 @@ theorem finiteAge_counterexample :
     apply integral_congr_ae
     have eq : ∀ᵐ a ∂μ, finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x)) = w a := by
       filter_upwards [ha, ae_restrict_of_ae (volume.ae_ne (1 : ℝ))] with a h hne
-      exact (finiteAgeHazard_spec.1 a ⟨h.1.le, lt_of_le_of_ne h.2 hne⟩).2.2.2.2
+      exact (finiteAgeHazard_spec.1 a ⟨h.1.le, lt_of_le_of_ne h.2 hne⟩).2.2.2.2.1
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae eq] with p he
     exact congrArg (· * exp (-(s * (p.1 / p.2)))) he
   refine ⟨q, r, hq, hqr, hr4, ?_, ?_⟩
