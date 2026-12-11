@@ -28,9 +28,10 @@ $A_2' = A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2$ (`lpaaMap`), where $b$ is the fecund
 $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities, and $c_1, c_2$ measure the
 cannibalism of eggs and of callow adults by mature adults. Its inherent net reproductive number is
 $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$. This module proves that a box of states is mapped into
-itself, that the extinction state is globally asymptotically stable for $R_0 < 1$ and unstable for
-$R_0 > 1$, that for $R_0 > 1$ the model has exactly one positive equilibrium, with explicit
-coordinates, and that this equilibrium is locally asymptotically stable on a range of $R_0$.
+itself, that on the nonnegative orthant the extinction state is globally asymptotically stable for
+$R_0 < 1$ and unstable for $R_0 > 1$, that for $R_0 > 1$ the model has exactly one positive
+equilibrium, with explicit coordinates, and that this equilibrium is locally asymptotically stable
+on one range of $R_0$ and attracts every nonzero orbit of the orthant on a smaller range.
 
 ## Main definitions
 
@@ -48,6 +49,9 @@ coordinates, and that this equilibrium is locally asymptotically stable on a ran
   $L^* = b A_2^* e^{-c_1 A_2^*}$ and $P^* = (1 - \mu_l) L^*$.
 * `isLocallyAsymptoticallyStableOn_lpaaMap`: $E^*$ is locally asymptotically stable when
   $1 < R_0 < \min\{\exp(1 + c_2/c_1), \exp(((1 - \mu_a)/\mu_a)(1 + c_1/c_2))\}$.
+* `lpaaMap_global_stability`: when $1 < R_0 < \min\{e, e c_1 (1 - \mu_a)/(c_2 \mu_a)\}$, $E^*$ is
+  locally asymptotically stable on the nonnegative orthant, and every orbit from a nonzero state
+  of the orthant tends to $E^*$.
 
 ## Implementation notes
 
@@ -59,14 +63,18 @@ coordinates, and that this equilibrium is locally asymptotically stable on a ran
   $R_0 > 1$ a positive linear function grows by a factor $\sigma > 1$ near $0$. At $E^*$ the
   linearization is a nonnegative matrix on the stated range, and a weighted largest-coordinate
   distance contracts by a factor $k < 1$ near $E^*$; no Perron–Frobenius or Jury criterion is used.
-* Not stated here: the global stability of $E^*$ (the source's Theorem 7.1) and the numerical
-  bifurcation results of the source's Sections 7 and 8.
+* For the global stability of $E^*$, the mature adults satisfy the delay equation
+  $A_2(t + 4) = (1 - \mu_a) A_2(t + 3) + \beta A_2(t) e^{-c_1 A_2(t) - c_2 A_2(t + 3)}$ with
+  $\beta = b (1 - \mu_l)(1 - \mu_p)$; the orbit enters a box on which its right side is
+  monotone, and the largest and smallest of four consecutive values, each compared with $A_2^*$,
+  converge to $A_2^*$.
+* Not stated here: the numerical bifurcation results of the source's Sections 7 and 8.
 
 ## References
 
 * S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
-  *Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Section 2,
-  Lemma 4.1, Theorems 5.1 and 6.1.
+  *Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Sections 2
+  and 4, Lemma 4.1, Theorems 5.1, 6.1 and 7.1.
 * S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, *SIAM Journal on Applied
   Mathematics* 84 (2024), 2300–2320 (not read).
 -/
@@ -133,8 +141,9 @@ $\mu_l, \mu_p \le 1$, $0 < \mu_a \le 1$, $c_1 > 0$, $c_2 \ge 0$ and $K \ge 0$, a
 $\hat L = b / (e c_1)$, $\hat P = (1 - \mu_l) \hat L$ and $\hat A_1 = (1 - \mu_p) \hat P$. Then one
 step of the LPAA model (`lpaaMap`) maps the set of states $(L, P, A_1, A_2)$ with nonnegative
 coordinates, $L \le \hat L$, $P \le \hat P$, $A_1 \le \hat A_1$ and $A_2 \le \hat A_1 / \mu_a + K$
-into itself. For $K = A_2(0)$ this set is the region $\Omega$ of the source, which contains the
-initial state when its first three coordinates satisfy the bounds.
+into itself. For $K = A_2(0)$ this set is the region $\Omega$ of the source; it contains the
+initial state when the coordinates of that state are nonnegative and its first three satisfy the
+bounds.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Lemma 4.1, which states that the region $\Omega$ with $K = A_2(0)$ is positively invariant for
@@ -421,6 +430,8 @@ the extinction state $0$:
    starts in $S$ tends to $0$;
 2. if $R_0 > 1$, then $0$ is not Lyapunov stable relative to $S$.
 
+The two properties in item 1 together are the global asymptotic stability of $0$ on $S$.
+
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Theorem 5.1, which states that the extinction equilibrium is locally and globally asymptotically
 stable when $R_0 < 1$ and unstable when $R_0 > 1$, for $b > 0$, mortalities in $(0, 1)$ and
@@ -447,9 +458,11 @@ Then:
 2. every coordinate of $E^*$ is positive.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Section 7, which states that for $R_0 > 1$ the positive steady state exists, is unique and has
-$A_2^* = \ln R_0 / (c_1 + c_2)$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$. The
-other coordinates and the list of all fixed points are derived here. -/
+Section 4, which states that the steady states are the extinction state and, when $R_0 > 1$, a
+unique positive one, with $A_2^* = \ln R_0 / (c_1 + c_2)$, $L^* = b A_2^* e^{-c_1 A_2^*}$,
+$P^* = (1 - \mu_l) L^*$ and $A_1^* = (1 - \mu_p) P^*$, for $b > 0$, mortalities in $(0, 1)$ and
+$c_1, c_2 > 0$. Here $\mu_p$ is any real number and $c_1 + c_2 > 0$, and the proof is derived
+here. -/
 theorem lpaaMap_eq_self_iff {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμa : 0 < μa)
     (hc : 0 < c₁ + c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) (hR : 1 < R₀)
     (ha : a = log R₀ / (c₁ + c₂)) :
@@ -867,5 +880,516 @@ theorem isLocallyAsymptoticallyStableOn_lpaaMap {R₀ a : ℝ} (hb : 0 < b) (hμ
           _ = k := by rw [h3, h4, hε₄def]; ring
       rw [hsplit, ← htot]
       exact abs_add_le_of_bounds h2 (exp_pos _) P3.le hd₄.le hε₄.le P4 hy3 hm hu2pos.le
+
+-- `v e^{-c v}` increases on `[0, 1/c]`.
+private theorem mul_exp_neg_mono {c v v' : ℝ} (hv : 0 ≤ v) (hvv : v ≤ v')
+    (hv' : c * v' ≤ 1) : v * exp (-(c * v)) ≤ v' * exp (-(c * v')) := by
+  have h1 : 1 - c * (v' - v) ≤ exp (-(c * (v' - v))) := by
+    linarith [add_one_le_exp (-(c * (v' - v)))]
+  have hv'0 : 0 ≤ v' := hv.trans hvv
+  have h3 : v ≤ v' * (1 - c * (v' - v)) := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hvv) (sub_nonneg.2 hv')]
+  have h2 : v ≤ v' * exp (-(c * (v' - v))) := h3.trans (mul_le_mul_of_nonneg_left h1 hv'0)
+  calc v * exp (-(c * v)) ≤ v' * exp (-(c * (v' - v))) * exp (-(c * v)) :=
+        mul_le_mul_of_nonneg_right h2 (exp_pos _).le
+    _ = v' * exp (-(c * v')) := by
+        rw [mul_assoc, ← exp_add]
+        congr 2
+        ring
+
+-- `e^{-c u} - e^{-c u'} ≤ c (u' - u)` for `0 ≤ u ≤ u'` and `c ≥ 0`.
+private theorem exp_neg_sub_le {c u u' : ℝ} (hc : 0 ≤ c) (hu : 0 ≤ u) (huu : u ≤ u') :
+    exp (-(c * u)) - exp (-(c * u')) ≤ c * (u' - u) := by
+  have h1 : 1 - c * (u' - u) ≤ exp (-(c * (u' - u))) := by
+    linarith [add_one_le_exp (-(c * (u' - u)))]
+  have h2 : exp (-(c * u')) = exp (-(c * u)) * exp (-(c * (u' - u))) := by
+    rw [← exp_add]
+    congr 1
+    ring
+  have h3 : exp (-(c * u)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
+  have h4 : 0 ≤ c * (u' - u) := mul_nonneg hc (by linarith)
+  rw [h2]
+  nlinarith [mul_le_mul_of_nonneg_left h1 (exp_pos (-(c * u))).le,
+    mul_le_mul_of_nonneg_right h3 h4]
+
+-- The adult delay map is monotone in both arguments on `[0, B]²` when `c₁ B ≤ 1`.
+private theorem delay_mono {β B : ℝ} (hβ : 0 ≤ β) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂)
+    (hβc : β * c₂ ≤ (1 - μa) * (exp 1 * c₁)) (hB : c₁ * B ≤ 1) {u u' v v' : ℝ} (hu : 0 ≤ u)
+    (huu : u ≤ u') (hv : 0 ≤ v) (hvv : v ≤ v') (hv' : v' ≤ B) :
+    (1 - μa) * u + β * v * exp (-(c₁ * v)) * exp (-(c₂ * u)) ≤
+      (1 - μa) * u' + β * v' * exp (-(c₁ * v')) * exp (-(c₂ * u')) := by
+  have hφ : v * exp (-(c₁ * v)) ≤ v' * exp (-(c₁ * v')) :=
+    mul_exp_neg_mono hv hvv (by nlinarith)
+  have hφ1 : v' * exp (-(c₁ * v')) ≤ 1 / (exp 1 * c₁) := mul_exp_neg_le hc₁
+  have hd := exp_neg_sub_le hc₂ hu huu
+  have hd0 : 0 ≤ exp (-(c₂ * u)) - exp (-(c₂ * u')) :=
+    sub_nonneg.2 (exp_le_exp.2 (by nlinarith))
+  have s1 : β * v * exp (-(c₁ * v)) * exp (-(c₂ * u)) ≤
+      β * v' * exp (-(c₁ * v')) * exp (-(c₂ * u)) := by
+    have := mul_le_mul_of_nonneg_left hφ (mul_nonneg hβ (exp_pos (-(c₂ * u))).le)
+    linarith
+  have hec : 0 < exp 1 * c₁ := by positivity
+  have s2 : β * (v' * exp (-(c₁ * v'))) * (exp (-(c₂ * u)) - exp (-(c₂ * u'))) ≤
+      (1 - μa) * (u' - u) := by
+    calc _ ≤ β * (1 / (exp 1 * c₁)) * (c₂ * (u' - u)) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hφ1 hβ) hd hd0 (by positivity)
+      _ = β * c₂ / (exp 1 * c₁) * (u' - u) := by ring
+      _ ≤ (1 - μa) * (u' - u) := by
+          apply mul_le_mul_of_nonneg_right _ (by linarith)
+          rw [div_le_iff₀ hec]
+          exact hβc
+  linarith
+
+-- The largest of the last four values of the delay equation and `x` does not increase, and
+-- tends to `x`.
+private theorem delay_upper {F : ℝ → ℝ → ℝ} {a : ℕ → ℝ} {x B : ℝ} (hx : 0 < x) (hxB : x ≤ B)
+    (hmono : ∀ u u' v v', 0 ≤ u → u ≤ u' → u' ≤ B → 0 ≤ v → v ≤ v' → v' ≤ B →
+      F u v ≤ F u' v')
+    (hcont : Continuous fun w => F w w) (hfix : F x x = x)
+    (hlt : ∀ w, x < w → w ≤ B → F w w < w) (ha0 : ∀ t, 0 < a t) (haB : ∀ t, a t ≤ B)
+    (hrec : ∀ t, a (t + 4) = F (a (t + 3)) (a t)) :
+    Tendsto (fun t => max (max (max (a t) (a (t + 1))) (max (a (t + 2)) (a (t + 3)))) x)
+      atTop (𝓝 x) := by
+  obtain ⟨U, hU⟩ : ∃ U : ℕ → ℝ,
+      U = fun t => max (max (max (a t) (a (t + 1))) (max (a (t + 2)) (a (t + 3)))) x :=
+    ⟨_, rfl⟩
+  rw [← hU]
+  have hUx : ∀ t, x ≤ U t := fun t => by rw [hU]; exact le_max_right _ _
+  have hUB : ∀ t, U t ≤ B := fun t => by
+    rw [hU]
+    exact max_le (max_le (max_le (haB _) (haB _)) (max_le (haB _) (haB _))) hxB
+  have hU0 : ∀ t, a t ≤ U t := fun t => by
+    rw [hU]; exact le_max_of_le_left (le_max_of_le_left (le_max_left _ _))
+  have hU3 : ∀ t, a (t + 3) ≤ U t := fun t => by
+    rw [hU]; exact le_max_of_le_left (le_max_of_le_right (le_max_right _ _))
+  have hUle : ∀ t c, a t ≤ c → a (t + 1) ≤ c → a (t + 2) ≤ c → a (t + 3) ≤ c → x ≤ c →
+      U t ≤ c := by
+    intro t c h0 h1 h2 h3 hx'
+    rw [hU]
+    exact max_le (max_le (max_le h0 h1) (max_le h2 h3)) hx'
+  have hstep : ∀ t, a (t + 4) ≤ F (U t) (U t) := fun t => by
+    rw [hrec t]
+    exact hmono _ _ _ _ (ha0 _).le (hU3 t) (hUB t) (ha0 _).le (hU0 t) (hUB t)
+  have hgU : ∀ t, F (U t) (U t) ≤ U t := fun t => by
+    rcases (hUx t).eq_or_lt with h | h
+    · rw [← h, hfix]
+    · exact (hlt _ h (hUB t)).le
+  have hanti : Antitone U := by
+    refine antitone_nat_of_succ_le fun t => hUle (t + 1) (U t) ?_ ?_ ?_ ?_ (hUx t)
+    · rw [hU]; exact le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
+    · rw [hU]; exact le_max_of_le_left (le_max_of_le_right (le_max_left _ _))
+    · exact hU3 t
+    · exact (hstep t).trans (hgU t)
+  have hbdd : BddBelow (range U) := ⟨x, by rintro _ ⟨t, rfl⟩; exact hUx t⟩
+  have hlim := tendsto_atTop_ciInf hanti hbdd
+  have hxL : x ≤ ⨅ t, U t := le_ciInf hUx
+  have hLB : ⨅ t, U t ≤ B := (ciInf_le hbdd 0).trans (hUB 0)
+  have hU4 : ∀ t, U (t + 4) ≤ F (U t) (U t) := fun t => by
+    have hs : ∀ j, a (t + j + 4) ≤ F (U t) (U t) := fun j =>
+      (hstep (t + j)).trans (hmono _ _ _ _ (hx.le.trans (hUx _)) (hanti (Nat.le_add_right t j))
+        (hUB t) (hx.le.trans (hUx _)) (hanti (Nat.le_add_right t j)) (hUB t))
+    refine hUle (t + 4) _ (hs 0) (hs 1) (hs 2) (hs 3) ?_
+    calc x = F x x := hfix.symm
+      _ ≤ F (U t) (U t) := hmono _ _ _ _ hx.le (hUx t) (hUB t) hx.le (hUx t) (hUB t)
+  have hlim4 : Tendsto (fun t => U (t + 4)) atTop (𝓝 (⨅ t, U t)) :=
+    (tendsto_add_atTop_iff_nat 4).2 hlim
+  have hlimF : Tendsto (fun t => F (U t) (U t)) atTop (𝓝 (F (⨅ t, U t) (⨅ t, U t))) :=
+    (hcont.tendsto _).comp hlim
+  have hLF := le_of_tendsto_of_tendsto' hlim4 hlimF hU4
+  have hLx : ⨅ t, U t = x := by
+    by_contra hne
+    have := hlt _ (lt_of_le_of_ne hxL (Ne.symm hne)) hLB
+    linarith
+  exact hLx ▸ hlim
+
+-- The smallest of the last four values of the delay equation and `x` does not decrease, and
+-- tends to `x`.
+private theorem delay_lower {F : ℝ → ℝ → ℝ} {a : ℕ → ℝ} {x B : ℝ} (hx : 0 < x) (hxB : x ≤ B)
+    (hmono : ∀ u u' v v', 0 ≤ u → u ≤ u' → u' ≤ B → 0 ≤ v → v ≤ v' → v' ≤ B →
+      F u v ≤ F u' v')
+    (hcont : Continuous fun w => F w w) (hfix : F x x = x)
+    (hgt : ∀ w, 0 < w → w < x → w < F w w) (ha0 : ∀ t, 0 < a t) (haB : ∀ t, a t ≤ B)
+    (hrec : ∀ t, a (t + 4) = F (a (t + 3)) (a t)) :
+    Tendsto (fun t => min (min (min (a t) (a (t + 1))) (min (a (t + 2)) (a (t + 3)))) x)
+      atTop (𝓝 x) := by
+  obtain ⟨V, hV⟩ : ∃ V : ℕ → ℝ,
+      V = fun t => min (min (min (a t) (a (t + 1))) (min (a (t + 2)) (a (t + 3)))) x :=
+    ⟨_, rfl⟩
+  rw [← hV]
+  have hVx : ∀ t, V t ≤ x := fun t => by rw [hV]; exact min_le_right _ _
+  have hV0 : ∀ t, 0 < V t := fun t => by
+    rw [hV]
+    exact lt_min (lt_min (lt_min (ha0 _) (ha0 _)) (lt_min (ha0 _) (ha0 _))) hx
+  have hVa0 : ∀ t, V t ≤ a t := fun t => by
+    rw [hV]; exact min_le_of_left_le (min_le_of_left_le (min_le_left _ _))
+  have hVa3 : ∀ t, V t ≤ a (t + 3) := fun t => by
+    rw [hV]; exact min_le_of_left_le (min_le_of_right_le (min_le_right _ _))
+  have hleV : ∀ t c, c ≤ a t → c ≤ a (t + 1) → c ≤ a (t + 2) → c ≤ a (t + 3) → c ≤ x →
+      c ≤ V t := by
+    intro t c h0 h1 h2 h3 hx'
+    rw [hV]
+    exact le_min (le_min (le_min h0 h1) (le_min h2 h3)) hx'
+  have hVB : ∀ t, V t ≤ B := fun t => (hVx t).trans hxB
+  have hstep : ∀ t, F (V t) (V t) ≤ a (t + 4) := fun t => by
+    rw [hrec t]
+    exact hmono _ _ _ _ (hV0 t).le (hVa3 t) (haB _) (hV0 t).le (hVa0 t) (haB _)
+  have hgV : ∀ t, V t ≤ F (V t) (V t) := fun t => by
+    rcases (hVx t).eq_or_lt with h | h
+    · rw [h, hfix]
+    · exact (hgt _ (hV0 t) h).le
+  have hmon : Monotone V := by
+    refine monotone_nat_of_le_succ fun t => hleV (t + 1) (V t) ?_ ?_ ?_ ?_ (hVx t)
+    · rw [hV]; exact min_le_of_left_le (min_le_of_left_le (min_le_right _ _))
+    · rw [hV]; exact min_le_of_left_le (min_le_of_right_le (min_le_left _ _))
+    · exact hVa3 t
+    · exact (hgV t).trans (hstep t)
+  have hbdd : BddAbove (range V) := ⟨x, by rintro _ ⟨t, rfl⟩; exact hVx t⟩
+  have hlim := tendsto_atTop_ciSup hmon hbdd
+  have hLx' : ⨆ t, V t ≤ x := ciSup_le hVx
+  have hL0 : 0 < ⨆ t, V t := (hV0 0).trans_le (le_ciSup hbdd 0)
+  have hV4 : ∀ t, F (V t) (V t) ≤ V (t + 4) := fun t => by
+    have hs : ∀ j, F (V t) (V t) ≤ a (t + j + 4) := fun j =>
+      (hmono _ _ _ _ (hV0 t).le (hmon (Nat.le_add_right t j)) (hVB _) (hV0 t).le
+        (hmon (Nat.le_add_right t j)) (hVB _)).trans (hstep (t + j))
+    refine hleV (t + 4) _ (hs 0) (hs 1) (hs 2) (hs 3) ?_
+    calc F (V t) (V t) ≤ F x x := hmono _ _ _ _ (hV0 t).le (hVx t) hxB (hV0 t).le (hVx t) hxB
+      _ = x := hfix
+  have hlim4 : Tendsto (fun t => V (t + 4)) atTop (𝓝 (⨆ t, V t)) :=
+    (tendsto_add_atTop_iff_nat 4).2 hlim
+  have hlimF : Tendsto (fun t => F (V t) (V t)) atTop (𝓝 (F (⨆ t, V t) (⨆ t, V t))) :=
+    (hcont.tendsto _).comp hlim
+  have hLF := le_of_tendsto_of_tendsto' hlimF hlim4 hV4
+  have hLx : ⨆ t, V t = x := by
+    by_contra hne
+    have := hgt _ hL0 (lt_of_le_of_ne hLx' hne)
+    linarith
+  exact hLx ▸ hlim
+
+-- A positive solution of the delay equation that stays in `(0, B]` tends to `x`.
+private theorem tendsto_of_delay {F : ℝ → ℝ → ℝ} {a : ℕ → ℝ} {x B : ℝ} (hx : 0 < x)
+    (hxB : x ≤ B)
+    (hmono : ∀ u u' v v', 0 ≤ u → u ≤ u' → u' ≤ B → 0 ≤ v → v ≤ v' → v' ≤ B →
+      F u v ≤ F u' v')
+    (hcont : Continuous fun w => F w w) (hfix : F x x = x)
+    (hlt : ∀ w, x < w → w ≤ B → F w w < w) (hgt : ∀ w, 0 < w → w < x → w < F w w)
+    (ha0 : ∀ t, 0 < a t) (haB : ∀ t, a t ≤ B) (hrec : ∀ t, a (t + 4) = F (a (t + 3)) (a t)) :
+    Tendsto a atTop (𝓝 x) :=
+  tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (delay_lower hx hxB hmono hcont hfix hgt ha0 haB hrec)
+    (delay_upper hx hxB hmono hcont hfix hlt ha0 haB hrec)
+    (fun _ => min_le_of_left_le (min_le_of_left_le (min_le_left _ _)))
+    (fun _ => le_max_of_le_left (le_max_of_le_left (le_max_left _ _)))
+
+-- Along an orbit from a nonzero state with nonnegative coordinates, the mature adults tend to
+-- `A₂*` on the range of the global stability theorem.
+private theorem tendsto_adults {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμp : μp < 1)
+    (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa)
+    (hR : 1 < R₀) (hRe : R₀ < exp 1) (hRc : R₀ * (c₂ * μa) < exp 1 * c₁ * (1 - μa))
+    (ha : a = log R₀ / (c₁ + c₂)) {y : Fin 4 → ℝ} (hy : ∀ i, 0 ≤ y i) (hy0 : y ≠ 0) :
+    Tendsto (fun n : ℕ => ((lpaaMap b μl μp μa c₁ c₂)^[n] y) 3) atTop (𝓝 a) := by
+  have hR0 : 0 < R₀ := by linarith
+  have hc : 0 < c₁ + c₂ := by linarith
+  have hμa1 : μa < 1 := by
+    by_contra h
+    push Not at h
+    have h1 : exp 1 * c₁ * (1 - μa) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+    have h2 : 0 < R₀ * (c₂ * μa) := by positivity
+    linarith
+  obtain ⟨β, hβdef⟩ : ∃ β, β = b * (1 - μl) * (1 - μp) := ⟨_, rfl⟩
+  have hβR : β = μa * R₀ := by rw [hβdef, hR₀]; field_simp
+  have hβ : 0 < β := by rw [hβR]; positivity
+  obtain ⟨f, hf⟩ : ∃ f, f = lpaaMap b μl μp μa c₁ c₂ := ⟨_, rfl⟩
+  rw [← hf]
+  have hmaps : MapsTo f {x : Fin 4 → ℝ | ∀ i, 0 ≤ x i} {x : Fin 4 → ℝ | ∀ i, 0 ≤ x i} := by
+    intro x hx
+    rw [hf]
+    exact lpaaMap_nonneg hb.le hμl.le hμp.le hμa1.le hx
+  have hS : ∀ n : ℕ, ∀ i, 0 ≤ (f^[n] y) i := fun n => (hmaps.iterate n) hy
+  have h0 : ∀ s : ℕ, (f^[s + 1] y) 0 = b * (f^[s] y) 3 * exp (-(c₁ * (f^[s] y) 3)) :=
+    fun s => by rw [iterate_succ_apply', hf]; rfl
+  have h1 : ∀ s : ℕ, (f^[s + 1] y) 1 = (1 - μl) * (f^[s] y) 0 :=
+    fun s => by rw [iterate_succ_apply', hf]; rfl
+  have h2 : ∀ s : ℕ, (f^[s + 1] y) 2 = (1 - μp) * (f^[s] y) 1 :=
+    fun s => by rw [iterate_succ_apply', hf]; rfl
+  have h3 : ∀ s : ℕ, (f^[s + 1] y) 3 =
+      (f^[s] y) 2 * exp (-(c₂ * (f^[s] y) 3)) + (1 - μa) * (f^[s] y) 3 :=
+    fun s => by rw [iterate_succ_apply', hf]; rfl
+  obtain ⟨A, hA⟩ : ∃ A : ℕ → ℝ, A = fun n => (f^[n] y) 3 := ⟨_, rfl⟩
+  rw [show (fun n : ℕ => (f^[n] y) 3) = A from hA.symm]
+  have hAnn : ∀ t, 0 ≤ A t := fun t => by rw [hA]; exact hS t 3
+  have hrecA : ∀ t, A (t + 4) = (1 - μa) * A (t + 3) +
+      β * A t * exp (-(c₁ * A t)) * exp (-(c₂ * A (t + 3))) := by
+    intro t
+    have e3 : (f^[t + 4] y) 3 = (f^[t + 3] y) 2 * exp (-(c₂ * (f^[t + 3] y) 3)) +
+        (1 - μa) * (f^[t + 3] y) 3 := h3 (t + 3)
+    have e2 : (f^[t + 3] y) 2 = (1 - μp) * (f^[t + 2] y) 1 := h2 (t + 2)
+    have e1 : (f^[t + 2] y) 1 = (1 - μl) * (f^[t + 1] y) 0 := h1 (t + 1)
+    rw [hA]
+    simp only
+    rw [e3, e2, e1, h0 t, hβdef]
+    ring
+  -- The mature adults are positive from the fourth state on.
+  have hstepA : ∀ s, (1 - μa) * A s ≤ A (s + 1) := fun s => by
+    rw [hA]
+    simp only
+    rw [h3 s]
+    have := mul_nonneg (hS s 2) (exp_pos (-(c₂ * (f^[s] y) 3))).le
+    linarith
+  have hgeA : ∀ s, (f^[s] y) 2 * exp (-(c₂ * A s)) ≤ A (s + 1) := fun s => by
+    rw [hA]
+    simp only
+    rw [h3 s]
+    have := mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - μa) (hS s 3)
+    linarith
+  have hA3 : 0 < A 3 := by
+    obtain ⟨i, hi⟩ : ∃ i, 0 < y i := by
+      by_contra hcon
+      push Not at hcon
+      exact hy0 (funext fun i => le_antisymm (hcon i) (hy i))
+    have hq1 : 0 < 1 - μa := by linarith
+    have hA12 : 0 < A 1 → 0 < A 3 := fun h => by
+      have := hstepA 1
+      have := hstepA 2
+      have : 0 < (1 - μa) * A 1 := mul_pos hq1 h
+      have : 0 < A 2 := by linarith
+      have : 0 < (1 - μa) * A 2 := mul_pos hq1 this
+      linarith
+    fin_cases i
+    · have e : (f^[2] y) 2 = (1 - μp) * ((1 - μl) * y 0) := by
+        rw [show (f^[2] y) 2 = (1 - μp) * (f^[1] y) 1 from h2 1,
+          show (f^[1] y) 1 = (1 - μl) * (f^[0] y) 0 from h1 0]
+        rfl
+      have hp : 0 < (f^[2] y) 2 * exp (-(c₂ * A 2)) := by
+        rw [e]
+        exact mul_pos (mul_pos (by linarith) (mul_pos (by linarith) hi)) (exp_pos _)
+      exact hp.trans_le (hgeA 2)
+    · have e : (f^[1] y) 2 = (1 - μp) * y 1 := h2 0
+      have hp : 0 < (f^[1] y) 2 * exp (-(c₂ * A 1)) := by
+        rw [e]
+        exact mul_pos (mul_pos (by linarith) hi) (exp_pos _)
+      have h2' : 0 < A 2 := hp.trans_le (hgeA 1)
+      have := hstepA 2
+      have : 0 < (1 - μa) * A 2 := mul_pos hq1 h2'
+      linarith
+    · have hp : 0 < (f^[0] y) 2 * exp (-(c₂ * A 0)) := mul_pos hi (exp_pos _)
+      exact hA12 (hp.trans_le (hgeA 0))
+    · have h0' : 0 < A 0 := by rw [hA]; exact hi
+      have := hstepA 0
+      exact hA12 (by nlinarith)
+  have hApos : ∀ t, 0 < A (t + 3) := fun t => by
+    induction t with
+    | zero => exact hA3
+    | succ t ih =>
+      have := hstepA (t + 3)
+      have : 0 < (1 - μa) * A (t + 3) := mul_pos (by linarith) ih
+      exact this.trans_le (hstepA (t + 3))
+  -- An eventual upper bound below `1 / c₁`.
+  obtain ⟨K, hKdef⟩ : ∃ K, K = R₀ / (exp 1 * c₁) := ⟨_, rfl⟩
+  have hec : 0 < exp 1 * c₁ := by positivity
+  have hKμ : β / (exp 1 * c₁) = μa * K := by rw [hKdef, hβR]; ring
+  have hK1 : c₁ * K < 1 := by
+    rw [hKdef, mul_div_assoc', div_lt_one hec]
+    nlinarith
+  have hAup : ∀ t, A (t + 4) ≤ (1 - μa) * A (t + 3) + μa * K := fun t => by
+    rw [hrecA t, ← hKμ]
+    have e1 : A t * exp (-(c₁ * A t)) ≤ 1 / (exp 1 * c₁) := mul_exp_neg_le hc₁
+    have e2 : exp (-(c₂ * A (t + 3))) ≤ 1 := exp_le_one_iff.2 (by nlinarith [hApos t])
+    have e3 : 0 ≤ A t * exp (-(c₁ * A t)) := mul_nonneg (hAnn t) (exp_pos _).le
+    have : β * A t * exp (-(c₁ * A t)) * exp (-(c₂ * A (t + 3))) ≤ β / (exp 1 * c₁) := by
+      calc _ = β * (A t * exp (-(c₁ * A t))) * exp (-(c₂ * A (t + 3))) := by ring
+        _ ≤ β * (A t * exp (-(c₁ * A t))) * 1 :=
+            mul_le_mul_of_nonneg_left e2 (mul_nonneg hβ.le e3)
+        _ ≤ β * (1 / (exp 1 * c₁)) := by rw [mul_one]; exact mul_le_mul_of_nonneg_left e1 hβ.le
+        _ = β / (exp 1 * c₁) := by ring
+    linarith
+  obtain ⟨B, hBdef⟩ : ∃ B, B = (K + 1 / c₁) / 2 := ⟨_, rfl⟩
+  have hKB : K < B := by
+    rw [hBdef]
+    have : K < 1 / c₁ := by rw [lt_div_iff₀ hc₁]; linarith
+    linarith
+  have hB1 : c₁ * B ≤ 1 := by
+    rw [hBdef, show c₁ * ((K + 1 / c₁) / 2) = (c₁ * K + 1) / 2 by field_simp]
+    linarith
+  obtain ⟨M, hMdef⟩ : ∃ M, M = max (A 3 - K) 0 := ⟨_, rfl⟩
+  have hM0 : 0 ≤ M := by rw [hMdef]; exact le_max_right _ _
+  have hdecay : ∀ t, A (t + 3) - K ≤ (1 - μa) ^ t * M := fun t => by
+    induction t with
+    | zero => rw [hMdef]; simp
+    | succ t ih =>
+      have h := hAup t
+      calc A (t + 1 + 3) - K = A (t + 4) - K := rfl
+        _ ≤ (1 - μa) * (A (t + 3) - K) := by linarith
+        _ ≤ (1 - μa) * ((1 - μa) ^ t * M) := mul_le_mul_of_nonneg_left ih (by linarith)
+        _ = (1 - μa) ^ (t + 1) * M := by ring
+  obtain ⟨T, hT⟩ := exists_pow_lt_of_lt_one
+    (div_pos (sub_pos.2 hKB) (by linarith : (0 : ℝ) < M + 1)) (by linarith : 1 - μa < 1)
+  have hT' : (1 - μa) ^ T * (M + 1) < B - K := by rwa [lt_div_iff₀ (by linarith)] at hT
+  have hAB : ∀ t, T ≤ t → A (t + 3) ≤ B := fun t ht => by
+    have e1 := hdecay t
+    have e2 : (1 - μa) ^ t ≤ (1 - μa) ^ T := pow_le_pow_of_le_one (by linarith) (by linarith) ht
+    have e3 : 0 ≤ (1 - μa) ^ T := pow_nonneg (by linarith) T
+    nlinarith [mul_le_mul_of_nonneg_right e2 hM0]
+  -- The adult delay map and its fixed point.
+  have hexp : exp ((c₁ + c₂) * a) = R₀ := by rw [ha, mul_div_cancel₀ _ hc.ne', exp_log hR0]
+  have ha0 : 0 < a := ha ▸ div_pos (log_pos hR) hc
+  have haK : a ≤ K := by
+    have hlog : log R₀ ≤ R₀ / exp 1 := by
+      have := log_le_sub_one_of_pos (show 0 < R₀ / exp 1 by positivity)
+      rw [log_div hR0.ne' (exp_pos 1).ne', log_exp] at this
+      linarith
+    rw [ha, hKdef]
+    calc log R₀ / (c₁ + c₂) ≤ log R₀ / c₁ :=
+          div_le_div_of_nonneg_left (log_pos hR).le hc₁ (by linarith)
+      _ ≤ R₀ / exp 1 / c₁ := div_le_div_of_nonneg_right hlog hc₁.le
+      _ = R₀ / (exp 1 * c₁) := by ring
+  have hprod : ∀ w, exp (-(c₁ * w)) * exp (-(c₂ * w)) = exp (-((c₁ + c₂) * w)) := fun w => by
+    rw [← exp_add]
+    congr 1
+    ring
+  have hβe : β * exp (-((c₁ + c₂) * a)) = μa := by
+    rw [hβR, exp_neg, hexp]
+    field_simp
+  have hβc : β * c₂ ≤ (1 - μa) * (exp 1 * c₁) := by rw [hβR]; nlinarith
+  refine (tendsto_add_atTop_iff_nat (T + 3)).1 ?_
+  refine tendsto_of_delay (F := fun u v => (1 - μa) * u + β * v * exp (-(c₁ * v)) *
+      exp (-(c₂ * u))) (B := B) ha0 (haK.trans hKB.le) ?_ (by fun_prop) ?_ ?_ ?_ ?_ ?_ ?_
+  · intro u u' v v' hu huu _ hv hvv hv'
+    exact delay_mono hβ.le hc₁ hc₂.le hβc hB1 hu huu hv hvv hv'
+  · rw [mul_assoc (β * a), hprod, mul_comm β a, mul_assoc a, hβe]
+    ring
+  · intro w hw _
+    rw [mul_assoc (β * w), hprod]
+    have e1 : exp (-((c₁ + c₂) * w)) < exp (-((c₁ + c₂) * a)) :=
+      exp_lt_exp.2 (by nlinarith)
+    have e2 : β * w * exp (-((c₁ + c₂) * w)) < β * w * exp (-((c₁ + c₂) * a)) :=
+      mul_lt_mul_of_pos_left e1 (mul_pos hβ (ha0.trans hw))
+    have e3 : β * w * exp (-((c₁ + c₂) * a)) = μa * w := by rw [← hβe]; ring
+    linarith
+  · intro w hw hwa
+    rw [mul_assoc (β * w), hprod]
+    have e1 : exp (-((c₁ + c₂) * a)) < exp (-((c₁ + c₂) * w)) :=
+      exp_lt_exp.2 (by nlinarith)
+    have e2 : β * w * exp (-((c₁ + c₂) * a)) < β * w * exp (-((c₁ + c₂) * w)) :=
+      mul_lt_mul_of_pos_left e1 (mul_pos hβ hw)
+    have e3 : β * w * exp (-((c₁ + c₂) * a)) = μa * w := by rw [← hβe]; ring
+    linarith
+  · intro t
+    rw [show t + (T + 3) = t + T + 3 by omega]
+    exact hApos (t + T)
+  · intro t
+    rw [show t + (T + 3) = t + T + 3 by omega]
+    exact hAB (t + T) (Nat.le_add_left T t)
+  · intro t
+    rw [show t + 4 + (T + 3) = t + T + 3 + 4 by omega,
+      show t + 3 + (T + 3) = t + T + 3 + 3 by omega, show t + (T + 3) = t + T + 3 by omega]
+    exact hrecA (t + T + 3)
+
+/-- **Global stability of the positive equilibrium of the LPAA model.** Let $b > 0$,
+$\mu_l, \mu_p < 1$, $\mu_a > 0$ and $c_1, c_2 > 0$, let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$,
+let $A_2^* = \ln R_0 / (c_1 + c_2)$, let $E^* = (L^*, P^*, A_1^*, A_2^*)$ with
+$L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and $A_1^* = \mu_a A_2^* e^{c_2 A_2^*}$, the
+positive equilibrium of the LPAA model (`lpaaMap`), and let $S$ be the set of states with
+nonnegative coordinates. If
+
+$$1 < R_0 < \min\Big\{e,\ \frac{e c_1 (1 - \mu_a)}{c_2 \mu_a}\Big\},$$
+
+then:
+
+1. $E^*$ is locally asymptotically stable relative to $S$;
+2. every orbit that starts at a state of $S$ other than $0$ tends to $E^*$.
+
+Item 2 excludes the extinction state $0$, which is a fixed point (`lpaaMap_eq_self_iff`).
+
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
+Theorem 7.1, which states that the positive steady state is globally asymptotically stable on
+this range of $R_0$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$. The proof is derived
+here: the mature adults satisfy a delay equation that is monotone on a box the orbit enters, and
+the largest and smallest of four consecutive values squeeze it to $A_2^*$. -/
+theorem lpaaMap_global_stability {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμp : μp < 1)
+    (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa)
+    (hR : 1 < R₀) (hR' : R₀ < min (exp 1) (exp 1 * c₁ * (1 - μa) / (c₂ * μa)))
+    (ha : a = log R₀ / (c₁ + c₂)) :
+    IsLocallyAsymptoticallyStableOn (lpaaMap b μl μp μa c₁ c₂) {x | ∀ i, 0 ≤ x i}
+      ![b * a * exp (-(c₁ * a)), (1 - μl) * (b * a * exp (-(c₁ * a))), μa * a * exp (c₂ * a),
+        a] ∧
+    ∀ y ∈ {x : Fin 4 → ℝ | ∀ i, 0 ≤ x i}, y ≠ 0 →
+      Tendsto (fun n : ℕ => (lpaaMap b μl μp μa c₁ c₂)^[n] y) atTop
+        (𝓝 ![b * a * exp (-(c₁ * a)), (1 - μl) * (b * a * exp (-(c₁ * a))),
+          μa * a * exp (c₂ * a), a]) := by
+  obtain ⟨hRe, hRc'⟩ := lt_min_iff.1 hR'
+  have hcμ : 0 < c₂ * μa := mul_pos hc₂ hμa
+  have hRc : R₀ * (c₂ * μa) < exp 1 * c₁ * (1 - μa) := (lt_div_iff₀ hcμ).1 hRc'
+  have hR0 : 0 < R₀ := by linarith
+  have hc : 0 < c₁ + c₂ := by linarith
+  have hμa1 : μa < 1 := by
+    by_contra h
+    push Not at h
+    have h1 : exp 1 * c₁ * (1 - μa) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+    have h2 : 0 < R₀ * (c₂ * μa) := by positivity
+    linarith
+  -- The global range lies inside the local one.
+  have hloc : R₀ < min (exp (1 + c₂ / c₁)) (exp ((1 - μa) / μa * (1 + c₁ / c₂))) := by
+    refine lt_min (hRe.trans (exp_lt_exp.2 (by have := div_pos hc₂ hc₁; linarith))) ?_
+    obtain ⟨z, hz⟩ : ∃ z, z = c₁ * (1 - μa) / (c₂ * μa) := ⟨_, rfl⟩
+    have hz0 : 0 < z := by rw [hz]; exact div_pos (mul_pos hc₁ (by linarith)) hcμ
+    have h1 : R₀ < exp 1 * z := by
+      rw [hz, mul_div_assoc', ← mul_assoc]
+      exact hRc'
+    have h2 : exp 1 * z ≤ exp z := by
+      have := add_one_le_exp (z - 1)
+      have h3 : exp 1 * exp (z - 1) = exp z := by rw [← exp_add]; ring_nf
+      nlinarith [exp_pos 1]
+    have h4 : z ≤ (1 - μa) / μa * (1 + c₁ / c₂) := by
+      have : (1 - μa) / μa * (1 + c₁ / c₂) = (1 - μa) / μa + z := by
+        rw [hz]
+        field_simp
+      rw [this]
+      have : 0 ≤ (1 - μa) / μa := div_nonneg (by linarith) hμa.le
+      linarith
+    exact h1.trans_le (h2.trans (exp_le_exp.2 h4))
+  refine ⟨(isLocallyAsymptoticallyStableOn_lpaaMap hb hμl hμp hμa hc₁ hc₂ hR₀ hR hloc
+    ha).mono (subset_univ _), fun y hy hy0 => ?_⟩
+  -- The full state follows the mature adults.
+  have hA := tendsto_adults hb hμl hμp hμa hc₁ hc₂ hR₀ hR hRe hRc ha hy hy0
+  have hexp : exp ((c₁ + c₂) * a) = R₀ := by rw [ha, mul_div_cancel₀ _ hc.ne', exp_log hR0]
+  have hbq : b * (1 - μl) * (1 - μp) = μa * R₀ := by rw [hR₀]; field_simp
+  have hkey : (1 - μp) * ((1 - μl) * (b * a * exp (-(c₁ * a)))) = μa * a * exp (c₂ * a) := by
+    have h : exp (c₂ * a) = R₀ * exp (-(c₁ * a)) := by
+      rw [← hexp, ← exp_add]
+      ring_nf
+    rw [h]
+    linear_combination (a * exp (-(c₁ * a))) * hbq
+  have hL : Tendsto (fun n : ℕ => ((lpaaMap b μl μp μa c₁ c₂)^[n] y) 0) atTop
+      (𝓝 (b * a * exp (-(c₁ * a)))) := by
+    refine (tendsto_add_atTop_iff_nat 1).1 ?_
+    have hcont : Continuous fun s : ℝ => b * s * exp (-(c₁ * s)) := by fun_prop
+    have := (hcont.tendsto a).comp hA
+    refine this.congr fun n => ?_
+    change b * ((lpaaMap b μl μp μa c₁ c₂)^[n] y) 3 *
+        exp (-(c₁ * ((lpaaMap b μl μp μa c₁ c₂)^[n] y) 3)) =
+      ((lpaaMap b μl μp μa c₁ c₂)^[n + 1] y) 0
+    rw [iterate_succ_apply']
+    rfl
+  have hP : Tendsto (fun n : ℕ => ((lpaaMap b μl μp μa c₁ c₂)^[n] y) 1) atTop
+      (𝓝 ((1 - μl) * (b * a * exp (-(c₁ * a))))) := by
+    refine (tendsto_add_atTop_iff_nat 1).1 ?_
+    refine (hL.const_mul (1 - μl)).congr fun n => ?_
+    rw [iterate_succ_apply']
+    rfl
+  have hA1 : Tendsto (fun n : ℕ => ((lpaaMap b μl μp μa c₁ c₂)^[n] y) 2) atTop
+      (𝓝 (μa * a * exp (c₂ * a))) := by
+    refine (tendsto_add_atTop_iff_nat 1).1 ?_
+    rw [← hkey]
+    refine (hP.const_mul (1 - μp)).congr fun n => ?_
+    rw [iterate_succ_apply']
+    rfl
+  refine tendsto_pi_nhds.2 fun i => ?_
+  fin_cases i
+  · exact hL
+  · exact hP
+  · exact hA1
+  · exact hA
 
 end Domains.Biology.Ecology.LPAATribolium
