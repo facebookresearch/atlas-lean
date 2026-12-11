@@ -428,4 +428,41 @@ theorem exists_hamiltonCycle_of_maximum (hk : 2 ≤ Nat.card N.Reticulation)
     2 ^ Nat.card N.Reticulation ≠ 1))
   exact ⟨f a, p.map f, hp.map hf⟩
 
+/-- For a finite rooted binary network with at most one reticulation, its prune-and-regraft graph
+on displayed cluster families is isomorphic to a hypercube of dimension zero or one. The
+dimension need not equal the number of reticulations: a triangle can give only one family.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§3–5; derived here from Lemma 3.1. -/
+theorem exists_iso_hypercube_of_atMostOne (hk : Nat.card N.Reticulation ≤ 1) :
+    ∃ m ≤ 1, Nonempty (hypercubeGraph m ≃g clusterSPRGraph (Set.range N.displayedClusters)) := by
+  classical
+  let k := Nat.card N.Reticulation
+  let P := Set.range N.displayedClusters
+  have hpos : 0 < Nat.card N.Switching := N.card_switching ▸ Nat.two_pow_pos _
+  obtain ⟨s⟩ := (Nat.card_pos_iff.mp hpos).1
+  have hP : P.Nonempty := ⟨_, Set.mem_range_self s⟩
+  by_cases hmax : P.ncard = 2 ^ k
+  · obtain ⟨f, hf⟩ := N.exists_spanningCube_of_maximum hmax
+    refine ⟨k, hk, ⟨{ toEquiv := Equiv.ofBijective f hf, map_rel_iff' := ?_ }⟩⟩
+    intro x y
+    refine ⟨fun he => ?_, f.map_adj⟩
+    have hne : x ≠ y := fun h => he.ne (congrArg f h)
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
+    refine (hypercubeGraph_adj _ _ _).mpr ⟨i, hi, fun j _ => Fin.ext ?_⟩
+    have hi' := i.isLt
+    have hj' := j.isLt
+    change k ≤ 1 at hk
+    omega
+  · have hb := N.ncard_displayedClusters_le
+    change P.ncard ≤ 2 ^ k at hb
+    have hle : 2 ^ k ≤ 2 := Nat.pow_le_pow_right (by decide : 0 < 2) hk
+    have hfinite : P.Finite := Set.finite_range _
+    have h₁ : P.ncard = 1 := by have := Set.ncard_pos.mpr ⟨hP, hfinite⟩; omega
+    have hs : Subsingleton P := (Nat.card_eq_one_iff_unique.mp
+      (Nat.card_coe_set_eq.trans h₁)).1
+    let e : (Fin 0 → Bool) ≃ P := ⟨fun _ => ⟨_, Set.mem_range_self s⟩, fun _ => Fin.elim0,
+      fun _ => Subsingleton.elim _ _, fun _ => hs.elim _ _⟩
+    exact ⟨0, by decide, ⟨{ toEquiv := e, map_rel_iff' := fun {x y} => by
+      rw [Subsingleton.elim x y]; simp }⟩⟩
+
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
