@@ -21,6 +21,14 @@ The maximum includes the empty independent set. No independence condition is imp
 - [Secretary-rule feasibility](../feasible-4.md)
 - [Secretary reward](../reward-3.md)
 - [Offline optimum](../offline-optimum.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Weights](../weights.md)
+- [Arrival order](../arrival-order.md)
+- [Inclusive labelled history](../history.md)
 
 ## Proof depends on
 
