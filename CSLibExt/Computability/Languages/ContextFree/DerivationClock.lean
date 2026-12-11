@@ -25,9 +25,11 @@ alphabet, the states are sentential forms. Each transition is labelled by a rule
 rewrites one occurrence of its input nonterminal to its output. There is no restriction on
 which occurrence is chosen. Finite paths record the applied rules in chronological order.
 
-Source: Trace formulation for Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, §5.8, “Chomsky Normal Form”, p. 15 (PDF p. 96). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, §5.8 (Chomsky
+normal form), p. 15 (PDF p. 96),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The text counts nodes in CNF parse trees and deduces a nonempty-word derivation length. This
+production-labelled transition system for arbitrary CFGs is defined here. -/
 def productionLTS (g : ContextFreeGrammar T) :
     LTS (List (Symbol T g.NT)) (ContextFreeRule T g.NT) :=
   ⟨fun u r v => r ∈ g.rules ∧ r.Rewrites u v⟩
@@ -36,9 +38,11 @@ def productionLTS (g : ContextFreeGrammar T) :
 terminal alphabet, a derivation between two sentential forms takes exactly $k$ production steps
 precisely when some trace between those forms contains $k$ rules. Empty rules are allowed.
 
-Source: Trace formulation for Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, §5.8, p. 15 (PDF p. 96). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, §5.8 (Chomsky
+normal form), p. 15 (PDF p. 96),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source discusses production counts for CNF, not labelled paths for arbitrary CFGs. The
+equivalence between exact steps and traces is proved here. -/
 theorem produces_in_steps_iff_trace {u v : List (Symbol T g.NT)} {k : ℕ} :
     Relation.RelatesInSteps g.Produces u v k ↔ ∃ rs, (productionLTS g).MTr u rs v ∧
       rs.length = k := by
@@ -155,9 +159,12 @@ $S$ occurs in no output. For any rule trace from $S$ to a terminal word of posit
 let $t,b,k$ count its one-symbol outputs, two-symbol outputs, and all steps respectively.
 Then $t=n$, $b+1=n$, and $k+1=2n$. There are no empty outputs in the trace.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, §5.8, “Chomsky Normal Form”, p. 15 (PDF p. 96). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, §5.8 (Chomsky
+normal form), p. 15 (PDF p. 96),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source counts $2n-1$ nonterminal nodes in each parse tree for $n>0$ and deduces an
+exact-length derivation. The separate rule counts for every labelled derivation are proved here;
+the formalism requires the start to be absent from outputs only when an empty rule exists. -/
 theorem IsChomskyNormalForm.trace_counts (hg : IsChomskyNormalForm g) {w : List T} (hw : w ≠ [])
     {rs} (h : (productionLTS g).MTr [.nonterminal g.initial] rs (w.map Symbol.terminal)) :
     rs.countP (fun r => r.output.length == 1) = w.length ∧
@@ -176,9 +183,12 @@ $S\to\varepsilon$ is allowed for the initial symbol $S$ if $S$ is absent from al
 A trace from $S$ to the empty word exists with a given rule list exactly when that list is
 $[S\to\varepsilon]$ and the indicated production belongs to the grammar.
 
-Source: Empty-word case of the convention in Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, §5.8, “Chomsky Normal Form”, p. 15 (PDF p. 96). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, §5.8 (Chomsky
+normal form), p. 15 (PDF p. 96),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source permits only the start to emit the empty word and forbids the start on right-hand
+sides. The exact singleton trace characterization under the stated conditional restriction is
+proved here. -/
 theorem IsChomskyNormalForm.empty_trace_iff (hg : IsChomskyNormalForm g) {rs} :
     (productionLTS g).MTr [.nonterminal g.initial] rs [] ↔
       rs = [⟨g.initial, []⟩] ∧ ⟨g.initial, []⟩ ∈ g.rules := by
@@ -197,9 +207,12 @@ for its start symbol $S$; the empty rule requires $S$ to be absent from every ri
 For $w\ne\varepsilon$ and $k\in\mathbb N$, a derivation in exactly $k$ unrestricted steps
 from $S$ to $w$ exists if and only if $w$ belongs to the language and $k+1=2|w|$.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, §5.8, “Chomsky Normal Form”, p. 15 (PDF p. 96). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, §5.8 (Chomsky
+normal form), p. 15 (PDF p. 96),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The text deduces the existence of a derivation of length $2n-1$ from the CNF parse-tree count
+for nonempty words. The equivalence for every proposed clock and unrestricted rewrite order is
+proved here. -/
 theorem IsChomskyNormalForm.derives_in_steps_iff (hg : IsChomskyNormalForm g) {w : List T}
     (hw : w ≠ []) {k : ℕ} :
     Relation.RelatesInSteps g.Produces [.nonterminal g.initial] (w.map Symbol.terminal) k ↔
@@ -221,9 +234,11 @@ terminal, except that the start symbol $S$ may emit $\varepsilon$ if it occurs i
 There is a $k$-step derivation of $\varepsilon$ from $S$ exactly when $S\to\varepsilon$ is
 a production and $k=1$.
 
-Source: Empty-word case of the convention in Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, §5.8, “Chomsky Normal Form”, p. 15 (PDF p. 96). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, §5.8 (Chomsky
+normal form), p. 15 (PDF p. 96),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source specifies the start-symbol exception to CNF; its $2n-1$ count concerns nonempty
+words. The exact one-step equivalence for the empty word is proved here. -/
 theorem IsChomskyNormalForm.empty_in_steps_iff (hg : IsChomskyNormalForm g) {k : ℕ} :
     Relation.RelatesInSteps g.Produces [.nonterminal g.initial] [] k ↔
       ⟨g.initial, []⟩ ∈ g.rules ∧ k = 1 := by
