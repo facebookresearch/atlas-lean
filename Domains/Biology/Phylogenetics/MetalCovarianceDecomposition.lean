@@ -97,12 +97,12 @@ private def avg {n : ℕ} {S : Type*} (X : S → ℝ) (u : Fin n → S) : ℝ :=
 private lemma integral_avg {n : ℕ} (hn : 0 < n) {S : Type*} [MeasurableSpace S]
     (Q : Measure S) [IsProbabilityMeasure Q] {X : S → ℝ} (hX : MemLp X 2 Q) :
     ∫ u, avg (n := n) X u ∂Measure.pi (fun _ ↦ Q) = ∫ s, X s ∂Q := by
-  let π (j : Fin n) := measurePreserving_eval (fun _ : Fin n ↦ Q) j
+  let hEval (j : Fin n) := measurePreserving_eval (fun _ : Fin n ↦ Q) j
   have hi (j : Fin n) : (∫ u, X (u j) ∂Measure.pi (fun _ : Fin n ↦ Q)) = ∫ s, X s ∂Q := by
-    simpa only [(π j).map_eq] using (integral_map (π j).aemeasurable
-      (f := X) (by rw [(π j).map_eq]; exact hX.aestronglyMeasurable)).symm
+    simpa only [(hEval j).map_eq] using (integral_map (hEval j).aemeasurable
+      (f := X) (by rw [(hEval j).map_eq]; exact hX.aestronglyMeasurable)).symm
   simp only [avg, integral_div, integral_finsetSum _ (fun j _ ↦
-    (hX.comp_measurePreserving (π j)).integrable (by simp)), hi, Finset.sum_const,
+    (hX.comp_measurePreserving (hEval j)).integrable (by simp)), hi, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [Nat.cast_ne_zero.mpr hn.ne']
 
@@ -110,20 +110,20 @@ private lemma cov_avg {n : ℕ} (hn : 0 < n) {S : Type*} [MeasurableSpace S]
     (Q : Measure S) [IsProbabilityMeasure Q] {X Y : S → ℝ}
     (mx : Measurable X) (my : Measurable Y) (hx : MemLp X 2 Q) (hy : MemLp Y 2 Q) :
     cov[avg (n := n) X, avg Y; Measure.pi (fun _ ↦ Q)] = cov[X, Y; Q] / n := by
-  let π (j : Fin n) := measurePreserving_eval (fun _ : Fin n ↦ Q) j
+  let hEval (j : Fin n) := measurePreserving_eval (fun _ : Fin n ↦ Q) j
   have ind := iIndepFun_pi (μ := fun _ : Fin n ↦ Q) (X := fun _ ↦ id)
     (fun _ ↦ measurable_id.aemeasurable)
   have e (i j : Fin n) : cov[fun u ↦ X (u i), fun u ↦ Y (u j); Measure.pi (fun _ ↦ Q)] =
       if i = j then cov[X, Y; Q] else 0 := by
     split_ifs with h
     · subst j
-      simpa only [(π i).map_eq] using (covariance_map_fun (Z := Function.eval i)
-        mx.aestronglyMeasurable my.aestronglyMeasurable (π i).aemeasurable).symm
+      simpa only [(hEval i).map_eq] using (covariance_map_fun (Z := Function.eval i)
+        mx.aestronglyMeasurable my.aestronglyMeasurable (hEval i).aemeasurable).symm
     · exact ((ind.indepFun h).comp mx my).covariance_eq_zero
-        (hx.comp_measurePreserving (π i)) (hy.comp_measurePreserving (π j))
+        (hx.comp_measurePreserving (hEval i)) (hy.comp_measurePreserving (hEval j))
   simp only [avg, covariance_fun_div_left, covariance_fun_div_right,
-    covariance_fun_sum_fun_sum (fun i ↦ hx.comp_measurePreserving (π i))
-      (fun j ↦ hy.comp_measurePreserving (π j)), e]
+    covariance_fun_sum_fun_sum (fun i ↦ hx.comp_measurePreserving (hEval i))
+      (fun j ↦ hy.comp_measurePreserving (hEval j)), e]
   simp [Nat.cast_ne_zero.mpr hn.ne', div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
 
 private lemma mix_cov {T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
@@ -136,9 +136,12 @@ private lemma mix_cov {T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
       ∫ t, cov[fun u ↦ X (t, u), fun u ↦ Y (t, u); Q] ∂P := by
   simp_rw [covariance_eq_sub hx hy, covariance_eq_sub hmx hmy,
     covariance_eq_sub (hsx _) (hsy _), Pi.mul_apply]
-  rw [integral_prod _ (hx.integrable_mul hy), integral_prod _ (hx.integrable (by simp)),
+  have hxy : Integrable (fun z ↦ X z * Y z) (P.prod Q) := hx.integrable_mul hy
+  have hmeans : Integrable (fun t ↦ (∫ u, X (t, u) ∂Q) * (∫ u, Y (t, u) ∂Q)) P :=
+    hmx.integrable_mul hmy
+  rw [integral_prod _ hxy, integral_prod _ (hx.integrable (by simp)),
     integral_prod _ (hy.integrable (by simp)), integral_sub
-      (hx.integrable_mul hy).integral_prod_left (hmx.integrable_mul hmy)]
+      hxy.integral_prod_left hmeans]
   ring
 
 private lemma jc_step (r s : ℝ) (k : Fin 4) : jcProb (3 * r / 4) s 0 k =
@@ -153,13 +156,14 @@ private lemma shared_algebra (r x y d : ℝ) :
         jcProb (3 * r / 4) y 0 0 =
       3 / 16 * (exp (-r * (x + y)) * (exp (2 * r * d) + 2 * exp (r * d) - 3)) := by
   simp only [jc_step, Fin.sum_univ_four]
-  norm_num only [Fin.reduceEq, if_true, if_false]
+  norm_num only [Fin.reduceEq, ite_true, ite_false]
   rw [show -r * (x - d) = -r * x + r * d by ring,
     show -r * (y - d) = -r * y + r * d by ring,
     show -r * (x + y) = -r * x + -r * y by ring,
     show 2 * r * d = r * d + r * d by ring, show -r * d = -(r * d) by ring]
   simp only [Real.exp_add, Real.exp_neg (r * d)]
-  field_simp [Real.exp_ne_zero] <;> ring
+  field_simp [Real.exp_ne_zero]
+  ring
 
 private def hit {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
     {Q : Measure U} {μ : ℝ≥0}
@@ -311,7 +315,8 @@ theorem covariance_distance {L T U : Type*} [MeasurableSpace T] [MeasurableSpace
   simp only [factor, div_eq_mul_inv, mul_inv_rev]
   ring
 
-private lemma psd_integral {T : Type*} [MeasurableSpace T] {ι : Type*} [Finite ι] (P : Measure T) (A : T → Matrix ι ι ℝ)
+private lemma psd_integral {T : Type*} [MeasurableSpace T] {ι : Type*} [Finite ι]
+    (P : Measure T) (A : T → Matrix ι ι ℝ)
     (hA : ∀ t, (A t).PosSemidef) (hi : ∀ i j, Integrable (fun t ↦ A t i j) P) :
     (Matrix.of fun i j ↦ ∫ t, A t i j ∂P).PosSemidef := by
   classical
@@ -340,7 +345,8 @@ private lemma psd_integral {T : Type*} [MeasurableSpace T] {ι : Type*} [Finite 
 four-base site model at rate `μ ≥ 0` with probability law `Q` and the single- and two-path
 Jukes–Cantor laws, the coalescent and substitution matrices in equations (10) and (11) are
 positive semidefinite, as is their sum scaled by `1/m` and `1/(mK)` for natural gene and
-site counts (division by zero is zero; the sampling interpretation uses positive counts). This includes the entire set of unordered pairs by listing each pair once.
+site counts (division by zero is zero; the sampling interpretation uses positive counts).
+This includes the entire set of unordered pairs by listing each pair once.
 Sources: Aliatimis et al. (2026), Proposition 5, equations (9)–(11) and its proof in Appendix A. -/
 theorem covariance_components_posSemidef {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
     {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}

@@ -38,7 +38,8 @@ example {m K : ℕ} (hm : 0 < m) (hK : 0 < K) (p q : Bool × Bool) :
     ProbabilityTheory.covariance
       (fun z ↦ distance p (fun (i : Fin m) (j : Fin K) ↦ constantSite.base ((z i).1, (z i).2 j)))
       (fun z ↦ distance q (fun i j ↦ constantSite.base ((z i).1, (z i).2 j)))
-      (Measure.pi (fun _ ↦ (Measure.dirac ()).prod (Measure.pi (fun _ ↦ Measure.dirac ())))) = 0 := by
+      (Measure.pi (fun _ ↦ (Measure.dirac ()).prod (Measure.pi (fun _ ↦ Measure.dirac ())))) =
+        0 := by
   rw [covariance_distance (Measure.dirac ()) constantSite hm hK p q]
   simp [constantSite, ProbabilityTheory.covariance]
 
@@ -54,4 +55,5 @@ example (x : ℝ) : exp (-x) * (exp (2 * 0) + 2 * exp 0 - 3) = 0 := by norm_num
 example (x : ℝ) : 3 / 16 * (exp (-(x + x)) * (exp (2 * x) + 2 * exp x - 3)) =
     (3 / 4 * (1 - exp (-x))) * (1 - 3 / 4 * (1 - exp (-x))) := by
   rw [neg_add, two_mul, Real.exp_add, Real.exp_add, Real.exp_neg]
-  field_simp [Real.exp_ne_zero] <;> ring
+  field_simp [Real.exp_ne_zero]
+  ring
