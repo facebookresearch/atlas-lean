@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Domains.Biology.Dynamics.Logistic
 import Domains.Biology.PatternFormation.AttractionRepulsionInverse
 import Mathlib.Tactic.NormNum
 
@@ -27,6 +28,22 @@ example (r μ : ℝ) : iteratedDeriv 2 (fun s : ℝ => r * s - μ * s ^ 2) 0 = -
   have h := iteratedDeriv_logisticReaction r μ (u := id) (e := 0) (n := 2) contDiffAt_id
   norm_num [Finset.sum_range_succ, iteratedDeriv_id, Nat.choose] at h
   simpa [mul_comm] using h
+
+-- Positive growth and competition are both determined by a genuine nonconstant logistic trace.
+open MathlibExt.Biology.Dynamics.Logistic in
+example {r μ : ℝ} (hd : ∀ t ∈ Ioo (0 : ℝ) 3, HasDerivAt (logistic 1 2 1)
+    (r * logistic 1 2 1 t - μ * logistic 1 2 1 t ^ 2) t) : r = 1 ∧ μ = 1 / 2 := by
+  have hm : StrictMono (logistic 1 2 1) := strictMono_logistic (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  have h₀ : logistic 1 2 1 0 = 1 := logistic_zero _ (by norm_num)
+  have hp {t : ℝ} (ht : 0 < t) : 0 < logistic 1 2 1 t := by linarith [hm ht]
+  apply growthRates_eq_of_homogeneousTrace (s := 1) (t := 2) hd _ (fun _ _ => rfl)
+    (by constructor <;> norm_num) (by constructor <;> norm_num)
+    (hp (by norm_num)).ne' (hp (by norm_num)).ne' (hm (show (1 : ℝ) < 2 by norm_num)).ne
+  intro t _
+  have hden := logistic_denom_pos (r := (1 : ℝ)) (t := t) (show (0 : ℝ) < 2 by norm_num)
+    (show (0 : ℝ) < 1 by norm_num) (Or.inr (by norm_num))
+  exact (hasDerivAt_logistic (by norm_num) hden.ne').congr_deriv (by ring)
 
 -- At a single interior point, zero initial population and a locally constant unit signal
 -- are already incompatible with the elliptic equation Δv + u - v = 0.
