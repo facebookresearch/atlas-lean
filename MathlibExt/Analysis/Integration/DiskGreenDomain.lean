@@ -47,9 +47,9 @@ Let $c=a+ib$ and $r>0$. A point $z=x+iy$ lies in the open disk of center $c$ and
 exactly when $a-r<x<a+r$ and $b-\sqrt{r^2-(x-a)^2}<y<b+\sqrt{r^2-(x-a)^2}$.
 Equivalently, $b-r<y<b+r$ and $a-\sqrt{r^2-(y-b)^2}<x<a+\sqrt{r^2-(y-b)^2}$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.1, p. 133, with the type I and II descriptions on p. 129. The explicit chord formulas are
-derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.1, p. 133, with the type I and II descriptions on p. 129. The explicit chord
+formulas are derived here. -/
 theorem mem_disk_chords (c z : ℂ) {r : ℝ} (hr : 0 < r) :
     (z ∈ ball c r ↔ z.re ∈ Ioo (c.re - r) (c.re + r) ∧
       z.im ∈ Ioo (c.im - Real.sqrt (r ^ 2 - (z.re - c.re) ^ 2))
@@ -69,9 +69,9 @@ Let $\gamma(t)=c+r e^{it}$ with $r>0$, and rotate the velocity through a positiv
 $n(t)=i\gamma'(t)$. The point $\gamma(t)+\varepsilon n(t)$ is in the open disk precisely when
 $0<\varepsilon<2$. This uses the velocity itself, not a unit normal.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Definition
-10.6.2, p. 128, and Exercise 10.6.1, p. 133. The source asks for all sufficiently small positive
-steps; the exact range is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Definition 10.6.2,
+p. 128, and posed as an exercise in §10.6, Exercise 10.6.1, p. 133. The source asks for all
+sufficiently small positive steps; the exact range is derived here. -/
 theorem left_normal_step_mem_disk_iff (c : ℂ) {r : ℝ} (hr : 0 < r) (t ε : ℝ) :
     circleMap c r t + ε • (I * deriv (circleMap c r) t) ∈ ball c r ↔ ε ∈ Ioo 0 2 := by
   have hn : I * deriv (circleMap c r) t = -circleMap 0 r t := by
@@ -94,8 +94,9 @@ nonzero velocity, is closed, and is injective before the final endpoint. Every b
 is approached from outside the closed disk. At each parameter $t$ the left normal $i\gamma'(t)$
 points into $D$ for all sufficiently small positive steps.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.1, p. 133; Definitions 10.6.1–10.6.2, p. 128, and the type III condition, p. 129. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.1, p. 133; Definitions 10.6.1–10.6.2, p. 128, and the type III condition,
+p. 129. -/
 theorem disk_typeIII_and_positive_orientation (c : ℂ) {r : ℝ} (hr : 0 < r) :
     let D := ball c r
     let γ := circleMap c r
