@@ -10,6 +10,7 @@ module
 public import MathlibExt.RingTheory.PowerSeries.LagrangeSolutionCoefficients
 public import Mathlib.Algebra.Polynomial.CoeffList
 public import Mathlib.Algebra.Algebra.Rat
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -179,6 +180,7 @@ theorem egf_rootWeight (outer : Bool) (f : Family) :
     egf outer f = X + rootWeight outer f (egf outer f) (1 - egf outer f)⁻¹ := by
   let A := PowerSeries ℚ
   let F := FractionRing A
+  letI : Algebra ℚ F := DivisionRing.toRatAlgebra
   let t := egf outer f
   let φ : A →ₐ[ℚ] F := { algebraMap A F with commutes' := RingHom.map_rat_algebraMap _ }
   have hi : Function.Injective φ := IsFractionRing.injective A F

@@ -125,4 +125,49 @@ Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1 and Theorem 2.1. -/
 noncomputable def graphCount (outer : Bool) (f : Family) (n : ℕ) : ℕ :=
   Nat.card (Quot (fun p q : {p : Presentation n // p.InFamily outer f} => p.val.Iso q.val))
 
+private def singleLeaf : Presentation 1 := ⟨1, ⟨fun _ _ => False⟩, 0, id⟩
+
+private theorem singleLeaf_mem (outer : Bool) (f : Family) : singleLeaf.InFamily outer f := by
+  classical
+  have hn : ∀ b : Set (Fin 1), ¬ Presentation.IsBlock (SimpleGraph.fromRel singleLeaf.graph.Adj) b := by
+    intro b hb
+    have h := Set.ncard_le_ncard (Set.subset_univ b)
+    have : b.ncard ≤ 1 := by simpa using h
+    exact (by omega : ¬ 3 ≤ b.ncard) hb.1.1
+  have htc : singleLeaf.IsTreeChild := by intro v _ h; obtain ⟨u, hu⟩ := h; exact hu.elim
+  have hg : singleLeaf.IsGalled := by simp [Presentation.IsGalled, singleLeaf]
+  refine ⟨⟨?_, ?_, Function.injective_id, Or.inl ⟨rfl, rfl⟩, fun b hb => (hn b hb).elim⟩, ?_, ?_⟩
+  · intro v h
+    cases h with
+    | single h => exact h.elim
+    | tail _ h => exact h.elim
+  · intro v
+    rw [Subsingleton.elim v singleLeaf.root]
+    exact .refl
+  · intro _
+    refine ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim _ _, fun _ => 0, ?_⟩
+    intro e
+    obtain ⟨e, he⟩ := e
+    induction e using Sym2.inductionOn with
+    | _ a b => exact (by simpa [singleLeaf, SimpleGraph.fromRel_adj] using he : False).elim
+  · cases f <;> simp [htc, hg]
+
+/-- With one leaf there is exactly one rooted graph in each of the eight classes, up to
+root- and label-preserving isomorphism: the single labelled vertex, with no arcs.
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, Lemma 3.1, Fig. 2 (leaf term). -/
+theorem graphCount_one (outer : Bool) (f : Family) : graphCount outer f 1 = 1 := by
+  apply Nat.card_eq_one_iff_exists.mpr
+  refine ⟨Quot.mk _ ⟨singleLeaf, singleLeaf_mem outer f⟩, ?_⟩
+  intro q
+  induction q using Quot.ind with
+  | _ p =>
+    apply Quot.sound
+    have hs : p.val.size = 1 := p.property.1.2.2.2.1.elim (·.2) (fun h => by omega)
+    let e : Fin p.val.size ≃ Fin singleLeaf.size := finCongr hs
+    refine ⟨e, Subsingleton.elim _ _, fun _ => Subsingleton.elim _ _, fun a b => ?_⟩
+    apply iff_false_intro
+    intro hab
+    have he : a = b := e.injective (Subsingleton.elim _ _)
+    exact p.property.1.1 b (Relation.TransGen.single (he ▸ hab))
+
 end Phylogenetics.LevelTwo
