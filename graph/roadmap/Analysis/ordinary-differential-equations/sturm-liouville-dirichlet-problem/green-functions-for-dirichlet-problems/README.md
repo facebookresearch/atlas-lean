@@ -1,6 +1,6 @@
 # Green functions for second-order Dirichlet problems
 
-A Green kernel gives the response to a distributed source separately from the response to the endpoint temperatures. The steady rod with surface heat loss gives an explicit kernel.
+The pages here define the Dirichlet realization of a second-order expression and its classical Green function, relate Green functions to pairs of endpoint solutions and their Wronskian, and give the Green representation with endpoint values and the Green function of a rod with surface heat loss.
 
 - [Dirichlet realization of a second-order ordinary differential expression](second-order-dirichlet-realization.md)
 - [Classical Green function for a second-order Dirichlet problem](classical-dirichlet-green-function.md)
