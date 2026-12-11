@@ -32,14 +32,17 @@ variable {A : Type*} {T : ℕ}
 function of that action and the $t$ earlier actions. Time starts at zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.4, pp. 327–328, histories in (18.19)–(18.20). -/
+authors' version of December 13, 2016, §18.5.4, pp. 327–328, histories in (18.19)–(18.20).
+The book uses a history of previously played actions for its adaptive losses. The zero-based
+finite history type and unrestricted real loss maps are defined here. -/
 abbrev HistoryLoss (T : ℕ) (A : Type*) := (t : Fin T) → (Fin t.val → A) → A → ℝ
 
 /-- **Observed history.** For a play path $a$, its history before round $t$ consists of
 $a_0,\ldots,a_{t-1}$ and excludes $a_t$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.4, p. 327, history argument of (18.19). -/
+authors' version of December 13, 2016, §18.5.4, p. 327, history argument of (18.19).
+The strict-prefix restriction of an individual play path is defined here. -/
 def priorActions (a : Fin T → A) (t : Fin T) (s : Fin t.val) : A :=
   a ⟨s.val, s.isLt.trans t.isLt⟩
 
@@ -48,7 +51,9 @@ two actions differ. Shorter histories incur zero. Thus a switch into the final r
 not incur a charge within the horizon.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.4, p. 328, application (2); no pre-play actions. -/
+authors' version of December 13, 2016, §18.5.4, p. 328, application (2); no pre-play actions.
+The book charges for different actions in the preceding two rounds. Zero charge before two
+actions have been played is the boundary convention used here. -/
 def delayedSwitch [DecidableEq A] {t : ℕ} (h : Fin t → A) : ℝ :=
   if ht : 2 ≤ t then
     if h ⟨t - 1, by omega⟩ ≠ h ⟨t - 2, by omega⟩ then 1 else 0
@@ -58,7 +63,9 @@ def delayedSwitch [DecidableEq A] {t : ℕ} (h : Fin t → A) : ℝ :=
 charge computed from the two most recent plays.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.4, p. 328, application (2). -/
+authors' version of December 13, 2016, §18.5.4, p. 328, application (2).
+The additive delayed surcharge is the book’s example. Its version on finite zero-based
+histories, with no pre-play actions, is defined here. -/
 def switchingLoss [DecidableEq A] (ℓ : Fin T → A → ℝ) : HistoryLoss T A :=
   fun t h i => ℓ t i + delayedSwitch h
 
@@ -105,7 +112,10 @@ the base losses plus the sum of all charges incurred on that path.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.5.4, pp. 327–328, pathwise identities for application
-(2) of (18.19)–(18.20). -/
+(2) of (18.19)–(18.20).
+The book describes ordinary regret ignoring the surcharge and policy regret counting it. The
+two exact identities at each fixed path and the finite-horizon endpoint convention are proved
+here. -/
 theorem switching_regret_path (ℓ : Fin T → A → ℝ) (a : Fin T → A) :
     pathExternalRegret (switchingLoss ℓ) a = pathExternalRegret (fun t _ => ℓ t) a ∧
     pathPolicyRegret (switchingLoss ℓ) a = pathExternalRegret (fun t _ => ℓ t) a +
@@ -128,7 +138,9 @@ minimum over comparators is taken separately on each path, before averaging.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.5.4, pp. 327–328, (18.19)–(18.20), application (2).
-The statement holds the path law fixed, not an algorithm run on changed feedback. -/
+The statement holds the path law fixed, not an algorithm run on changed feedback.
+The book compares the usual and policy benchmarks for switching costs. The exact identity
+averaged under an arbitrary fixed law on whole paths is proved here. -/
 theorem switching_regret_expectation (ℓ : Fin T → A → ℝ) (μ : StdSimplex ℝ (Fin T → A)) :
     (∑ a, μ.weights a * pathExternalRegret (switchingLoss ℓ) a) =
       (∑ a, μ.weights a * pathExternalRegret (fun t _ => ℓ t) a) ∧
