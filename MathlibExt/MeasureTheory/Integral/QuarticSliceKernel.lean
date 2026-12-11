@@ -31,7 +31,7 @@ The kernel $K$ on the real plane takes the value $2xy/(x^4+y^2)$ at each point o
 than the origin and has value zero at the origin.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17, p. 295,
-https://www.jirka.org/ra/. -/
+https://www.jirka.org/ra/, specifies this kernel and its value at the origin. -/
 @[expose] noncomputable def quarticSliceKernel (z : ℝ × ℝ) : ℝ :=
   2 * z.1 * z.2 / (z.1 ^ 4 + z.2 ^ 2)
 
@@ -39,8 +39,8 @@ https://www.jirka.org/ra/. -/
 For every real $y$, the function $x\mapsto K(x,y)$ is continuous on the real line
 and is Riemann integrable on each bounded nondegenerate interval.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17(a), p. 295,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.17(a), p. 295, https://www.jirka.org/ra/. -/
 theorem quarticSliceKernel_horizontal (y : ℝ) :
     Continuous (fun x : ℝ ↦ quarticSliceKernel (x, y)) ∧
       ∀ I : BoxIntegral.Box (Fin 1), BoxIntegral.Integrable I BoxIntegral.IntegrationParams.Riemann
@@ -61,8 +61,8 @@ theorem quarticSliceKernel_horizontal (y : ℝ) :
 /-- **Continuity of the vertical sections.**
 For each real $x$, the function $y\mapsto K(x,y)$ is continuous on the entire real line.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17(b), p. 295,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.17(b), p. 295, https://www.jirka.org/ra/. -/
 theorem quarticSliceKernel_vertical (x : ℝ) :
     Continuous (fun y : ℝ ↦ quarticSliceKernel (x, y)) := by
   by_cases hx : x = 0
@@ -74,8 +74,8 @@ theorem quarticSliceKernel_vertical (x : ℝ) :
 /-- **Failure of joint continuity at the origin.**
 The plane function $K$ is not continuous at $(0,0)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17(c), p. 295,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.17(c), p. 295, https://www.jirka.org/ra/. -/
 theorem not_continuousAt_quarticSliceKernel_origin : ¬ ContinuousAt quarticSliceKernel (0, 0) := by
   intro hc
   have hd := hc.tendsto.comp
@@ -102,9 +102,9 @@ theorem not_continuousAt_quarticSliceKernel_origin : ¬ ContinuousAt quarticSlic
 For each real $y\ne 0$, the integral of $K(x,y)$ in $x$ from $0$ to $1$ is
 $\arctan(1/y)$. At $y=0$ the integral is zero, with the reciprocal at zero taken to be zero.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17(d), p. 295,
-https://www.jirka.org/ra/. The exercise asks for discontinuity and suggests arctangent;
-the value at each parameter is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.17(d), p. 295, https://www.jirka.org/ra/. The exercise asks for discontinuity
+and suggests arctangent; the value at each parameter is derived here. -/
 theorem integral_quarticSliceKernel (y : ℝ) :
     (∫ x in (0 : ℝ)..1, quarticSliceKernel (x, y)) = arctan y⁻¹ := by
   by_cases hy : y = 0
@@ -126,8 +126,9 @@ theorem integral_quarticSliceKernel (y : ℝ) :
 The unit-interval slice integral tends to $\pi/2$ as $y$ decreases to zero from the right,
 and to $-\pi/2$ as $y$ increases to zero from the left.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17(d), p. 295,
-https://www.jirka.org/ra/. The two one-sided values are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.17(d), p. 295, https://www.jirka.org/ra/. The two one-sided values are
+derived here. -/
 theorem integral_quarticSliceKernel_oneSidedLimits :
     Tendsto (fun y : ℝ ↦ ∫ x in (0 : ℝ)..1, quarticSliceKernel (x, y)) (𝓝[>] 0) (𝓝 (π / 2)) ∧
       Tendsto (fun y : ℝ ↦ ∫ x in (0 : ℝ)..1, quarticSliceKernel (x, y)) (𝓝[<] 0)
@@ -139,8 +140,8 @@ theorem integral_quarticSliceKernel_oneSidedLimits :
 /-- **Discontinuity of the parameter integral at zero.**
 The function $y\mapsto\int_0^1 K(x,y)\,dx$ is not continuous at zero.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.17(d), p. 295,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.17(d), p. 295, https://www.jirka.org/ra/. -/
 theorem not_continuousAt_integral_quarticSliceKernel :
     ¬ ContinuousAt (fun y : ℝ ↦ ∫ x in (0 : ℝ)..1, quarticSliceKernel (x, y)) 0 := by
   intro hc
