@@ -119,7 +119,7 @@ ones give deep coalescence. The transfer alternatives put the parent in either d
 species, when the daughters' species are incomparable or equal with disjoint retained sets.
 Sources: Stolzer et al. (2012), §2.1, Algorithm 2.1.1, lines 11–21,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-def LocalEvent [Fintype S] (p a b : G) (e : Event) : Prop :=
+def TableEvent (p a b : G) [Fintype S] (e : Event) : Prop :=
   let below := ReflTransGen I.species.Adj
   let s := R.location p
   let l := R.location a
@@ -131,6 +131,28 @@ def LocalEvent [Fintype S] (p a b : G) (e : Event) : Prop :=
      (¬overlap ∧ ((apart ∧ e = .speciation) ∨ (¬apart ∧ e = .deepCoalescence))))) ∨
     (e = .transfer ∧ (s = l ∨ s = r) ∧
       (apart ∨ (l = r ∧ Disjoint (R.inherited a a) (R.inherited b b))))
+
+open Classical in
+/-- At an internal gene split with daughter genes `a,b`, the arity-based DTLI model permits a
+vertical event at the least common ancestor of their mapped species. Overlapping inherited
+sets require duplication. With disjoint sets, co-divergence at a binary species node is
+speciation and co-divergence at a polytomy is deep coalescence. Alternatively, with disjoint
+sets, a transfer keeps one daughter in the parent's species and sends the other to an
+incomparable species. This is the biological event convention; `TableEvent` separately gives
+the candidate labels in the pseudocode without identifying the two predicates.
+Sources: Stolzer et al. (2012), §§2–2.1, Eqs. (2)–(3),
+<https://doi.org/10.1093/bioinformatics/bts386>. -/
+def LocalEvent [Fintype S] (p a b : G) (e : Event) : Prop :=
+  let below := ReflTransGen I.species.Adj
+  let s := R.location p
+  let l := R.location a
+  let r := R.location b
+  let arity := (univ.filter (I.species.Adj s)).card
+  let overlap := ∃ t, t ∈ R.inherited p a ∧ t ∈ R.inherited p b
+  (below s l ∧ below s r ∧ (∀ t, below t l → below t r → below t s) ∧
+    ((overlap ∧ e = .duplication) ∨
+     (¬overlap ∧ ((arity = 2 ∧ e = .speciation) ∨ (2 < arity ∧ e = .deepCoalescence))))) ∨
+    (e = .transfer ∧ ¬overlap ∧ (s = l ∨ s = r) ∧ ¬below l r ∧ ¬below r l)
 
 /-- For an edge `p → c`, the species labels inferred lost are the unoccupied children of `M(c)`
 when the location changes, the off-path children of strictly intermediate species on vertical
@@ -155,6 +177,19 @@ def candidates (I : Input G S) [Fintype S] (allowed : Set Event) : Set (History 
       R.event ⟨p, a, ha⟩ ∈ allowed ∧ R.LocalEvent p a b (R.event ⟨p, a, ha⟩)) ∧
     ∀ (c : {v // v ≠ I.geneRoot}) p (edge : I.gene.Adj p c.val) s,
       s ∈ R.losses c ↔ R.LossOn p c.val edge s}
+
+/-- Every candidate history, for any set of permitted events, satisfies the source's
+both-directions duplication test at every pair of distinct gene children.
+Sources: Derived here from Stolzer et al. (2012), §2.1, Eq. (2),
+<https://doi.org/10.1093/bioinformatics/bts386>. -/
+theorem duplicationTest_of_mem_candidates [Fintype S] {allowed : Set Event}
+    (h : R ∈ candidates I allowed) : R.SatisfiesDuplicationTest := by
+  intro p a b ha hb hab
+  obtain ⟨_, localRule⟩ := h.1 p a b ha hb hab
+  rcases localRule with ⟨_, _, _, ⟨overlap, he⟩ | ⟨noOverlap, hco⟩⟩ | ⟨he, noOverlap, _⟩
+  · exact ⟨fun _ => overlap, fun _ => he⟩
+  · rcases hco with ⟨_, he⟩ | ⟨_, he⟩ <;> simp [he, noOverlap]
+  · simp [he, noOverlap]
 
 /-- If the annotation satisfies the duplication test, the parent is mapped to a species leaf,
 and two distinct daughters have the same mapped species, the parent is a duplication.

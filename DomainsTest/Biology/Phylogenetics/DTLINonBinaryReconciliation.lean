@@ -94,7 +94,9 @@ example : sameSpecies ∈ History.candidates sampledCherry Set.univ := by
       intro h
       obtain ⟨_, step, _⟩ := Relation.TransGen.head'_iff.mp h
       exact nomatch step.1
-    simp [History.LossOn, History.inherited, sameSpecies, sampledCherry, star, noDescent]
+    simp [History.LossOn, History.inherited, sameSpecies, sampledCherry, star]
+    intro h
+    exact (noDescent none h).elim
 
 private def splitSamples : Input (Option Bool) (Option (Fin 3)) :=
   { sampledCherry with sample := fun l =>
@@ -123,6 +125,57 @@ example : singleTransfer.TransferEdge none (some true) := by
 example : ¬singleTransfer.TransferEdge none (some false) := by
   rintro ⟨_, _, h, _⟩
   exact h .refl
+
+-- A gene cherry with two different samples can resolve part of a trifurcation for free.
+private def coalescence : History splitSamples where
+  location := fun g => g.map (fun b => if b then 1 else 0)
+  sample_eq := by
+    rintro ⟨_ | b, h⟩
+    · exact (h (some false) ⟨rfl, by simp⟩).elim
+    · cases b <;> rfl
+  event := fun _ => .deepCoalescence
+  losses := fun _ => ∅
+
+private theorem inheritedLeaf (b : Bool) :
+    coalescence.inherited none (some b) = {coalescence.location (some b)} := by
+  classical
+  have fork : ¬∀ s, ¬splitSamples.species.Adj (coalescence.location none) s :=
+    fun h => h (some 0) ⟨rfl, by simp⟩
+  ext s
+  simp only [History.inherited, if_neg fork, Finset.mem_filter, Finset.mem_univ,
+    true_and, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hs, l, _, path, above⟩
+    rcases Relation.ReflTransGen.cases_head_iff.mp path with rfl | ⟨_, step, _⟩
+    · cases s with
+      | none => exact (hs.2 rfl).elim
+      | some k => exact fromStarLeaf above
+    · exact nomatch step.1.1
+  · rintro rfl
+    exact ⟨⟨rfl, by simp [coalescence]⟩, some b, fun _ ht => nomatch ht.1, .refl, .refl⟩
+
+example : coalescence.LocalEvent none (some false) (some true) .deepCoalescence := by
+  classical
+  refine Or.inl ⟨.single ⟨rfl, by decide⟩, .single ⟨rfl, by decide⟩, ?_,
+    Or.inr ⟨?_, Or.inr ⟨?_, rfl⟩⟩⟩
+  · rintro (_ | k) hl hr
+    · exact .refl
+    · have h : (some (0 : Fin 3)) = some 1 := (fromStarLeaf hl).symm.trans (fromStarLeaf hr)
+      exact (by decide : (some (0 : Fin 3)) ≠ some 1) h |>.elim
+  · rw [inheritedLeaf, inheritedLeaf]
+    simp [coalescence]
+  · let three : Finset (Option (Fin 3)) := {some 0, some 1, some 2}
+    calc
+      2 < three.card := by decide
+      _ ≤ _ := Finset.card_le_card (by
+        intro x hx
+        simp only [three, Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl | rfl <;>
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨rfl, by decide⟩⟩)
+
+example (d l t : ℝ) : coalescence.cost d l t = 0 := by
+  classical
+  simp [History.cost, History.eventCount, History.lossCount, coalescence]
 
 -- Two incoming edges annotated with a loss in the very same species count separately.
 private def repeatedLoss : History sampledCherry :=
