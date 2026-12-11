@@ -92,8 +92,10 @@ repeat. Dividing the count by $2^{nm}$ gives a failure-probability bound for ind
 uniform samples, simultaneously for every target polynomial.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 6.36, proof, p. 156, and Exercise 6.30(a), p. 167.
-This is the sample-identification part, not the running time of the learning algorithm. -/
+May 2021 edition, Exercise 6.30(a), p. 167, asks for high-probability uniqueness from
+sufficiently many examples for a fixed bounded-degree polynomial. The stated explicit count of
+samples failing simultaneous identification of coefficient vectors is proved here; no runtime
+is claimed. -/
 theorem binary_polynomial_sample_recovery (n d m : ℕ) :
     let I := {S : Finset (Fin n) // S.card ≤ d}
     let eval := fun (a : I → ZMod 2) (x : Finset (Fin n)) => ∑ i, if i.val ⊆ x then a i else 0
