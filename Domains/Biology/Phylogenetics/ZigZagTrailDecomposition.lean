@@ -288,7 +288,8 @@ incoming and outgoing requirements. The arc set need not be confined to the comp
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
 implications for tree-based networks*, Definition 2.4 and Theorem 4.8,
 https://doi.org/10.1137/19M1297403. -/
-theorem TrailOrder.accepts_iff_admissible {C : G.zigZagGraph.ConnectedComponent} (o : TrailOrder G C)
+theorem TrailOrder.accepts_iff_admissible {C : G.zigZagGraph.ConnectedComponent}
+    (o : TrailOrder G C)
     (S : Set G.Arc) [DecidablePred (· ∈ S)] :
     o.layout.shape.Accepts (o.layout.arcs.map (fun e => decide (e ∈ S))) ↔
       ∀ e ∈ C.supp, AdmissibleAt G S e := by
@@ -329,7 +330,7 @@ private theorem prescribe {E : Type*} (l : List E) (hl : l.Nodup) (w : List Bool
       obtain ⟨hn, ht⟩ := List.nodup_cons.mp hl
       obtain ⟨f, hf⟩ := ih ht w (by simpa using hw)
       refine ⟨fun y => if y = x then b else f y, ?_⟩
-      simp only [List.map_cons, ite_true, List.cons.injEq, true_and, eq_self_iff_true]
+      simp only [List.map_cons, ite_true, List.cons.injEq, true_and]
       rw [← hf]
       apply List.map_congr_left
       intro y hy
@@ -367,11 +368,13 @@ theorem TrailOrder.bijective_encode {C : G.zigZagGraph.ConnectedComponent} (o : 
   · rintro ⟨w, hw⟩
     obtain ⟨g, hg⟩ := prescribe o.layout.arcs o.distinct w (o.layout.length_of_accepts hw)
     let S : Set G.Arc := {e | e ∈ C.supp ∧ g e = true}
+    letI : DecidablePred (· ∈ S) := fun _ => Classical.propDecidable _
     have hs : o.layout.arcs.map (fun e => decide (e ∈ S)) = w := by
       rw [← hg]
       apply List.map_congr_left
       intro e he
-      simp [S, (o.covers e).mp he]
+      have hc : G.zigZagGraph.connectedComponentMk e = C := (o.covers e).mp he
+      simp [S, hc]
     refine ⟨⟨S, fun _ he => he.1, (o.accepts_iff_admissible G S).mp (hs ▸ hw)⟩, Subtype.ext hs⟩
 
 /-- Given an ordered maximal component whose head and tail blocks are its actual incidence

@@ -42,6 +42,26 @@ private theorem stem_binary : IsBinaryOn stem false {true} := by
   · intro v h₁ h₂
     cases v <;> simp_all
 
+private theorem stem_order (C : stem.zigZagGraph.ConnectedComponent) :
+    Nonempty (TrailOrder stem C) := by
+  have hm (e : stem.Arc) : e ∈ C.supp := by
+    obtain ⟨t, ht⟩ := C.nonempty_supp
+    rwa [(only_edge e).trans (only_edge t).symm]
+  refine ⟨⟨.nFence [] edge, by simp [AlternatingSelections.Layout.arcs],
+    fun e => iff_of_true (by simp [AlternatingSelections.Layout.arcs, only_edge e]) (hm e),
+    ?_, ?_⟩⟩
+  all_goals
+    ext S
+    change (∃ B ∈ [[edge]], {x | x ∈ B} = S) ↔ ∃ e ∈ C.supp, _ = S
+    simp only [List.mem_singleton, exists_eq_left', Set.mem_ofPred_eq]
+    constructor
+    · rintro rfl
+      exact ⟨edge, hm edge, Set.ext fun x => by rw [only_edge x]; exact iff_of_true rfl rfl⟩
+    · rintro ⟨e, _, rfl⟩
+      ext x
+      rw [only_edge e, only_edge x]
+      exact iff_of_true rfl rfl
+
 example (S : Set stem.Arc) : IsSubdivisionTree stem false {true} S ↔ edge ∈ S := by
   rw [subdivisionTree_iff_admissible stem stem_binary]
   constructor
