@@ -1,6 +1,6 @@
 # Undecidability of polynomial state bounds for intersection and marked concatenation
 
-There is an effective sequence $C_1,C_2,\ldots$ of language operations with the following property. Each $C_i$ is an expression in $n_i\geq 2$ language variables: it concatenates at least two nonempty intersections of distinct variables, using one fresh letter as the separator. Effective means that an algorithm, given $i\geq 1$, outputs the expression $C_i$.
+There is an effective sequence $C_1,C_2,\ldots$ of language operations with the following property. Each $C_i$ is an expression in $n_i\geq 2$ language variables: it concatenates at least two blocks, each the intersection of one or more distinct variables, using one fresh letter as the separator. Effective means that an algorithm, given $i\geq 1$, outputs the expression $C_i$.
 
 No algorithm, given both $i$ and a polynomial $P$ with positive integer coefficients in $n_i$ variables, always halts and answers correctly whether
 
