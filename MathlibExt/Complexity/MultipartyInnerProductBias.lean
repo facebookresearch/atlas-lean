@@ -133,8 +133,8 @@ on the intersection is the absolute mean of the corresponding parity sign times
 the intersection indicator. Its $2^k$-th power is at most $(1-2^{-k})^n$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Lemma 5.7 and its displayed finite-product estimate, pp. 66–67. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem multiparty_inner_product_bias (n k : ℕ)
     (L : Fin (k + 1) → (Fin (k + 1) → BoolCube n) → Bool)
     (locality : ∀ i x y, (∀ j, j ≠ i → x j = y j) → L i x = L i y) :
