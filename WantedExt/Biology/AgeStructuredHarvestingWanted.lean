@@ -235,10 +235,39 @@ Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Lemma 4.6 and (27). -/
 def terminalPairing (D : RateProblem) (L dx : ℝ × ℝ → ℝ) (T : ℝ) :=
   ∫ a in Ioo 0 D.A, Real.exp (-D.r * T) * L (T, a) * dx (T, a)
 
+/-- The box comparison `v` generates a state-admissible first variation from `u` when there is
+an `ε ∈ (0,1]` such that every control on the segment `u+θ(v-u)`, `0 ≤ θ ≤ ε`, has nonnegative
+stock and belongs to the box. This is a one-sided direction at a binding constraint. Requiring
+the entire segment up to `v` would exclude a direction that is feasible for small steps.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, §4.3 before (22), and Theorem 4.8(iii)–(iv). -/
+def feasibleVariations (D : RateProblem) (u : RateControl) : Set RateControl := {v ∈ D.box |
+  ∃ ε ∈ Ioc (0 : ℝ) 1, ∀ θ ∈ Icc 0 ε, blend θ u v ∈ D.admissible}
+
+/-- Combined characteristic duality for full-box comparisons. With `P=exp(-rt)λ` the discounted
+backward price and `dx` the zero-initial-data mild variation induced by `v-u`, the discounted
+state pairing `∫ exp(-rt)η dx` equals the inflow pairing `∫ P(t,0)δp` minus the removal pairing
+`∫ P δu`. All three pairings are integrable. Together with the full-box reduced multiplier
+inequality this gives the integrated switching inequality. The comparison state need not remain
+nonnegative; no separate time or age derivative of `P dx` enters this identity.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (22)–(25); full-box pairing in characteristic
+form for the multiplier inequality in the proof of Theorem 4.8. -/
+def HasCharacteristicDuality (D : RateProblem) (u : RateControl) (η : ℝ × ℝ → ℝ) : Prop :=
+  let P := fun z : ℝ × ℝ => Real.exp (-D.r * z.1) * ratePrice D.A D.r D.μ η z
+  ∀ v ∈ D.box,
+    let stateTerm := fun z : ℝ × ℝ => Real.exp (-D.r * z.1) * η z * D.variation u v z
+    let inflow := fun t => P (t, 0) * (v.2 t - u.2 t)
+    let removal := fun z => P z * (v.1 z - u.1 z)
+    IntegrableOn stateTerm (cylinder D.A) ∧ IntegrableOn inflow (Ioi 0) ∧
+    IntegrableOn removal (cylinder D.A) ∧
+    (∫ z in cylinder D.A, stateTerm z) = (∫ t in Ioi 0, inflow t) - ∫ z in cylinder D.A, removal z
+
 /-- Regularity and Green's formula for a multiplier `η` at control `u`. Its source is integrable
 along almost every forward characteristic up to maximal age (including those entering at age
 zero). The discounted characteristic price `P = exp(-rt)λ` has two locally `L¹` weak partials
-`Pt,Pa`. For each box variation `dx`, the weighted weak partials `Bt=P ∂t dx` and `Ba=P ∂a dx`
+`Pt,Pa`. Only for state-admissible first variations `dx` (the segment stays feasible for small
+positive steps), the weighted weak partials `Bt=P ∂t dx` and `Ba=P ∂a dx`
 are specified by the distributional product rule: `P dx` has weak gradient
 `(Bt+Pt dx,Ba+Pa dx)`. Their sum is `P(-μ dx-δu)`. On each finite slab `P dx`, `Bt`, `Ba`,
 `Pt dx` and `Pa dx` are separately integrable, as are the boundary trace products. Time
@@ -255,7 +284,7 @@ def HasAdjointCalculus (D : RateProblem) (u : RateControl) (η : ℝ × ℝ → 
     IntervalIntegrable (fun s => η (z.1 + (s - z.2), s)) volume z.2 D.A) ∧
   (∀ᵐ t ∂volume.restrict (Ioi (0 : ℝ)),
     IntervalIntegrable (fun s => η (t + s, s)) volume 0 D.A) ∧
-  ∃ Pt Pa, weakGradient (cylinder D.A) P Pt Pa ∧ ∀ v ∈ D.box,
+  ∃ Pt Pa, weakGradient (cylinder D.A) P Pt Pa ∧ ∀ v ∈ D.feasibleVariations u,
     let dx := D.variation u v
     let outflow := fun t => P (t, D.A) * dx (t, D.A)
     let inflow := fun t => P (t, 0) * (v.2 t - u.2 t)
@@ -293,7 +322,10 @@ necessary system under the following qualification: nonpositive payoff variation
 feasible comparison direction supplies a state multiplier as in (R7) for which the weak
 regularity, Green's formula and discounted transversality of (R5)–(R6) hold. The returned density
 retains both the reduced multiplier inequality and this regularity for its own discounted price.
-It annihilates the stock almost everywhere. Its backward characteristic price `λ` is
+Separate time and age identities and transversality apply to state-admissible first variations.
+For arbitrary box comparisons the combined characteristic identity converts the state pairing
+in the multiplier inequality to inflow minus removal, without separate derivatives of `P dx`.
+The density annihilates the stock almost everywhere. Its backward characteristic price `λ` is
 the unique (up to a.e. equality) terminal-age mild solution of `Dλ=(r+μ)λ-η`, with zero outflow
 trace and vanishing discounted terminal pairing for every feasible variation. Almost everywhere
 `u` is zero where `c<λ` and maximal where `λ<c`; boundary inflow is zero where `λ(t,0)<k(t)` and
@@ -305,7 +337,8 @@ Hypothesis: `u` belongs to the box and its stock is nonnegative almost everywher
 Hypothesis: `u` maximizes discounted net revenue among all such pairs.
 Hypothesis: box states and their linearized variations are locally `L¹` and satisfy (R2)–(R4).
 Hypothesis: nonpositive feasible variations of the payoff admit a qualified density satisfying
-(R7) and the weak regularity, Green identities and limits specified in (R5)–(R6).
+(R7) on the full box, (R5) for the price, and separate (R6) identities and limits for
+state-admissible first variations.
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.8, (26)–(30). -/
 theorem_wanted rate_optimality_system (D : RateProblem) (u : RateControl)
     (hu : u ∈ D.admissible) (hopt : IsMaxOn (payoffOf D) D.admissible u) (hv : D.HasRateVariations)
@@ -313,12 +346,13 @@ theorem_wanted rate_optimality_system (D : RateProblem) (u : RateControl)
         (fun z => w.1 z - u.1 z) (fun t => w.2 t - u.2 t) ≤ 0) →
       ∃ η, D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η) :
     ∃ η : ℝ × ℝ → ℝ, let L := ratePrice D.A D.r D.μ η
-      D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η ∧
+      D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η ∧ D.HasCharacteristicDuality u η ∧
       (∀ᵐ z ∂volume.restrict (cylinder D.A),
         0 ≤ η z ∧ 0 ≤ stateOf D u z ∧ η z * stateOf D u z = 0) ∧
       D.IsTerminalCostate η L ∧
       (∀ K, D.IsTerminalCostate η K → K =ᵐ[volume.restrict (cylinder D.A)] L) ∧
-      (∀ v ∈ D.admissible, Tendsto (D.terminalPairing L (D.variation u v)) atTop (𝓝 0)) ∧
+      (∀ v ∈ D.feasibleVariations u,
+        Tendsto (D.terminalPairing L (D.variation u v)) atTop (𝓝 0)) ∧
       (∀ᵐ z ∂volume.restrict (cylinder D.A),
         (D.c z < L z → u.1 z = 0) ∧ (L z < D.c z → u.1 z = D.uMax)) ∧
       (∀ᵐ t ∂volume.restrict (Ioi (0 : ℝ)),
