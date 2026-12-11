@@ -9,5 +9,5 @@ A divisible resource of capacity $C > 0$ is shared by users $i$ with concave, st
 
 ## Sources
 
-- Ramesh Johari, "The Price of Anarchy and the Design of Scalable Resource Allocation Mechanisms", Algorithmic Game Theory, Cambridge University Press, 2007.
-- Frank P. Kelly, "Charging and Rate Control for Elastic Traffic", European Transactions on Telecommunications, 1997.
+- Ramesh Johari, "The Price of Anarchy and the Design of Scalable Resource Allocation Mechanisms", Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 21: §21.2, pp. 544–546 (users sharing a resource of capacity $C > 0$, Assumption 1, the problem SYSTEM (21.1)–(21.3), the proportional allocation mechanism and its price (21.4), and price-taking users (21.5)) and §21.2.2, p. 547 (price-anticipating users, (21.11)).
+- Frank P. Kelly, "Charging and Rate Control for Elastic Traffic", European Transactions on Telecommunications 8 (1997), pp. 33–37; corrected version at <https://www.statslab.cam.ac.uk/~frank/elastic.pdf>: §2 (a network of resources whose users have increasing, strictly concave and continuously differentiable utilities) and the revised Section 4 by R. Johari and F. Kelly appended to it (each user pays a charge per unit time and receives a rate proportional to it; the network sets the rates by proportional fairness per unit charge).
