@@ -1,34 +1,29 @@
-# Fourier transform of area measure on a two-sphere
+# Fourier integral of area measure on a two-sphere
 
-Fix $R>0$. Let $\sigma_R$ be ordinary surface area measure on $S_R=\{x\in\mathbb R^3:|x|=R\}$, regarded as a measure on $\mathbb R^3$ supported on $S_R$. With Fourier phase $e^{-i\langle x,\xi\rangle}$, its transform is
+On the sphere $S_R=\{x\in\mathbb R^3:|x|=R\}$ of radius $R>0$, let $d\sigma$ denote ordinary surface area. For a nonzero frequency $\xi\in\mathbb R^3$, the positive-phase integral is
 
 $$
-\widehat{\sigma_R}(\xi)=
-\begin{cases}
-4\pi R\,\dfrac{\sin(R|\xi|)}{|\xi|},&\xi\ne0,\\[4pt]
-4\pi R^2,&\xi=0.
-\end{cases}
+\int_{S_R}e^{i x\cdot\xi}\,d\sigma(x)=4\pi R\,\frac{\sin(R|\xi|)}{|\xi|}.
 $$
 
 ## Depends on
 
-- [Fourier transform of a complex Borel measure](fourier-transform-of-a-complex-borel-measure.md)
 - [Euclidean three-space](../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md): $S_R$ is the dilation by $R$ of this sphere.
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): with $\Omega$ the open ball of radius $R$, this is ordinary surface area on $S_R$, not a probability measure.
+- [Dot product on $\mathbb{R}^3$](../../../Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/dot.md)
+- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md): $S_R$ is the sphere of radius $R$ about the same centre.
+- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): here the boundary is that of the ball of radius $R$.
 
 ## Proof depends on
 
-- [Change of variables to spherical coordinates](../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
-- [Band integral of a complex exponential is a sinc kernel](../../control-theory/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md)
+- [Band integral of a complex exponential is a sinc kernel](../../control-theory/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): integration of the exponential over the interval in the polar cosine.
 
 ## Expansion
 
-Attach the $R^2$ scaling of surface area under dilation and its polar-angle formula after rotating the frequency to the polar axis, as used in Driver’s Example 32.19, p. 693.
+Attach the polar-axis surface element on the sphere used in Ivrii’s calculation on p. 282, with the frequency direction as the axis.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf), UC San Diego lecture notes, June 9, 2003, §32.5, Example 32.19 and the spherical-coordinate calculation following it, printed p. 693; §9.4, Definition 9.34, p. 217, for the unit-sphere measure.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=291), APM346, snapshot of 7 June 2021, §9.1.1, plane-wave calculation after (9.1.5), printed pp. 281–282; the unnumbered integral on p. 282 has radius $ct$ and frequency length $\omega$.
 
 ## Related topics
 
