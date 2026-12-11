@@ -14,6 +14,7 @@ public import MathlibExt.Probability.Distributions.SnedecorF
 public import MathlibExt.Probability.Statistics.MultivariateCLTCovarianceMatrix
 import Mathlib.Probability.StrongLaw
 import MathlibExt.Probability.Statistics.Slutsky
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -30,7 +31,7 @@ very anisotropic; the adjustment for the estimated base changes its second margi
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Real Set Filter Topology
-open scoped Matrix NNReal
+open scoped Matrix NNReal Matrix.Norms.Elementwise
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
 
@@ -535,7 +536,7 @@ theorem sampleCov_tendsto {p : ℕ → Fin 3 → ℝ} (hp : Tendsto p atTop (�
     have hn : Tendsto (fun n : ℕ => (n : ℝ) - 1) atTop atTop := by
       simpa [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-1:ℝ)
         (tendsto_natCast_atTop_atTop (R := ℝ))
-    have h := tendsto_const_nhds.add (tendsto_inv_atTop_zero.comp hn)
+    have h := (tendsto_const_nhds (x := (1:ℝ))).add (tendsto_inv_atTop_zero.comp hn)
     change Tendsto (fun n : ℕ => (n : ℝ) / (n - 1 : ℝ)) atTop (𝓝 1)
     have hh : Tendsto (fun n : ℕ => 1 + ((n : ℝ) - 1)⁻¹) atTop (𝓝 1) := by simpa using
       (show Tendsto (fun n : ℕ => (1 : ℝ) + ((n : ℝ) - 1)⁻¹) atTop (𝓝 (1+0)) from h)
@@ -549,7 +550,7 @@ theorem sampleCov_tendsto {p : ℕ → Fin 3 → ℝ} (hp : Tendsto p atTop (�
       (projected (fitted (p n)) k j - fitted (p n) j)) atTop (𝓝 (logCov i j)) := by
     apply tendsto_finsetSum; intro k _
     have hx (i : Fin 2) : (plane 1 1) i = 1 := by fin_cases i <;> rfl
-    simpa only [Function.comp_apply, EuclideanSpace.proj_apply, hx] using ((tendsto_pi_nhds.mp hp k).mul (((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp
+    simpa only [Function.comp_apply, EuclideanSpace.coe_proj, hx] using ((tendsto_pi_nhds.mp hp k).mul (((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp
       (hproj k)).sub ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hf))).mul
       (((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp (hproj k)).sub
         ((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp hf))
@@ -604,10 +605,10 @@ noncomputable def atomLaw : Measure (Fin 3) :=
 
 instance : IsProbabilityMeasure atomLaw := by
   constructor
-  simp only [atomLaw, Measure.finset_sum_apply, MeasurableSet.univ, Measure.smul_apply,
-    Measure.dirac_apply_of_mem (mem_univ _), smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => (probability_weights.1 i).le),
-    probability_weights.2, ENNReal.ofReal_one]
+  have hw := congrArg ENNReal.ofReal probability_weights.2
+  simp only [ENNReal.ofReal_sum_of_nonneg (fun i _ => (probability_weights.1 i).le),
+    ENNReal.ofReal_one] at hw
+  simpa [atomLaw, Fin.sum_univ_succ, Measure.add_apply, Measure.smul_apply] using hw
 
 private lemma int_atoms {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (f : Fin 3 → E) :
@@ -755,6 +756,7 @@ private lemma fitted_linearize (p : Fin 3 → ℝ) (hs : ∑ k, p k = 1) (hp : �
   change _ = (1-c*√2/‖raw p‖) • (raw p - (1+c) • plane 1 1) + _
   have hb (j : Fin 2) : ((raw p - (1+c) • plane 1 1) : Plane) j = raw p j - (1+c) := by
     fin_cases j <;> simp [smul_eq_mul]
+  fold c
   simp only [hb]
   rw [show c * ((raw p 0 - (1+c))*(raw p 0+1+c) + (raw p 1 - (1+c))*(raw p 1+1+c)) /
       (‖raw p‖*(‖raw p‖+(1+c)*√2)) = c/‖raw p‖ * (‖raw p‖ - (1+c)*√2) by
@@ -778,6 +780,9 @@ private lemma intp_cont : ContinuousAt interpolation mass := by
   have hn : 0 < ‖raw mass‖ := by rw [raw, same_weighted, norm_diag 2 (by norm_num)]; positivity
   have hp : 0 < 1 + 2 * mass 2 := by norm_num [mass]
   have hden : ‖raw mass‖ * (‖raw mass‖ + (1+2*mass 2)*√2) ≠ 0 := by positivity
+  have hra : Continuous raw := by unfold raw; fun_prop
+  have hco (i : Fin 2) : Continuous (fun p => (raw p) i) :=
+    (PiLp.continuous_apply 2 _ i).comp hra
   unfold interpolation linearize
   fun_prop (disch := first | exact hn.ne' | exact hden | positivity)
 
@@ -802,11 +807,11 @@ private lemma score_fitted_scaled (ω : ℕ → Fin 3) {n : ℕ} (hn : n ≠ 0)
     have h' := Real.sq_sqrt (Nat.cast_nonneg n)
     have h₀ : 0 < (n:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
     field_simp; nlinarith
+  generalize (∑ i ∈ Finset.range n, adjScore (ω i)) = z
   ext j
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, smul_eq_mul] <;>
-    linear_combination -(interpolation (frequencies ω n) j 0 *
-      (∑ i ∈ Finset.range n, adjScore (ω i)) 0 + interpolation (frequencies ω n) j 1 *
-      (∑ i ∈ Finset.range n, adjScore (ω i)) 1) * hfac
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, smul_eq_mul]
+  linear_combination -(interpolation (frequencies ω n) j 0 * z 0 +
+    interpolation (frequencies ω n) j 1 * z 1) * hfac
 
 /-- For i.i.d. draws from the three atoms, the centered, square-root-sample-size scaled fitted
 coordinates converge in distribution to the centered Gaussian with covariance `Aᵀ V A`.
@@ -824,7 +829,12 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   let f : Plane × Matrix (Fin 2) (Fin 2) ℝ → Plane := fun q => WithLp.toLp 2 (q.2 *ᵥ q.1)
   have hF : Continuous f := by unfold f; fun_prop
   have hpm (n : ℕ) : AEMeasurable (p n) P := by
-    dsimp [p, frequencies]; fun_prop (disch := first | exact (hl _).aemeasurable)
+    apply aemeasurable_pi_lambda; intro k
+    change AEMeasurable (fun ω => (∑ i ∈ Finset.range n, if X i ω = k then (1:ℝ) else 0) / n) P
+    apply AEMeasurable.div _ aemeasurable_const
+    exact Finset.aemeasurable_fun_sum _ fun i _ =>
+      (measurable_of_finite (fun j : Fin 3 => if j = k then (1:ℝ) else 0)).comp_aemeasurable
+        (hl i).aemeasurable
   have hBm : Measurable interpolation := by unfold interpolation linearize back raw; fun_prop
   have hB (n : ℕ) := hBm.comp_aemeasurable (hpm n)
   have ha := freq_slln hi hl

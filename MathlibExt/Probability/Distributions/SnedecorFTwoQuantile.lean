@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.Distributions.SnedecorF
 public import MathlibExt.Probability.Quantile
+public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
@@ -32,14 +33,15 @@ Sources: Casella and Berger, *Statistical Inference*, 2nd ed., Definition 5.3.6;
 of the two-numerator-degree density is derived here. -/
 theorem two_df_cdf {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
     cdf (snedecorFMeasure 2 k) x = 1 - (1 + 2*x/k) ^ (-(k:ℝ)/2) := by
-  haveI := isProbabilityMeasure_snedecorFMeasure (show 0 < 2 by decide) hk
+  have := isProbabilityMeasure_snedecorFMeasure (show 0 < 2 by decide) hk
   have hk' : (0:ℝ) < k := by exact_mod_cast hk
   let g : ℝ → ℝ := fun t => (1 + 2*t/k) ^ (-(k:ℝ)/2 - 1)
   have hn (t : ℝ) (ht : 0 ≤ t) : 0 < 1 + 2*t/k := by positivity
   have hc : ContinuousOn g (Icc 0 x) := by
     intro t ht
-    unfold g; fun_prop (disch := first | exact (hn t ht.1).ne' | positivity)
-  have hInt := hc.intervalIntegrable_of_Icc hx (μ := volume)
+    have hb : ContinuousAt (fun u : ℝ => 1 + 2*u/k) t := by fun_prop
+    exact (hb.rpow_const (p := -(k:ℝ)/2-1) (Or.inl (hn t ht.1).ne')).continuousWithinAt
+  have hInt : IntervalIntegrable g volume 0 x := ContinuousOn.intervalIntegrable_of_Icc hx hc
   have hpos : 0 ≤ᵐ[volume.restrict (Ioc 0 x)] g := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     exact Real.rpow_nonneg (hn t ht.1.le).le _
@@ -77,7 +79,7 @@ of the two-degree cumulative distribution is derived here. -/
 theorem fQuantile_two {k : ℕ} (hk : 0 < k) {α : ℝ} (hα : α ∈ Ioo (0:ℝ) 1) :
     cdfQuantile (snedecorFMeasure 2 k) (1-α) = k/2 * (exp (-(2*log α)/k) - 1) := by
   let μ := snedecorFMeasure 2 k
-  haveI : IsProbabilityMeasure μ := isProbabilityMeasure_snedecorFMeasure (by decide) hk
+  have : IsProbabilityMeasure μ := isProbabilityMeasure_snedecorFMeasure (by decide) hk
   have hk' : (0:ℝ) < k := by exact_mod_cast hk
   have hα' := log_neg hα.1 hα.2
   let t := (k:ℝ)/2 * (exp (-(2*log α)/k)-1)
@@ -102,5 +104,38 @@ theorem fQuantile_two {k : ℕ} (hk : 0 < k) {α : ℝ} (hα : α ∈ Ioo (0:ℝ
     apply Real.rpow_lt_rpow_of_neg (by positivity) _ (by linarith)
     linarith [(div_lt_div_iff_of_pos_right hk').2 (show 2*q<2*t by linarith)]
   linarith [cdfQuantile_mem μ hu]
+
+
+/-- The square-root-sample-size Wald statistic's two-dimensional Hotelling cutoff tends to
+the chi-square critical value, with no normal approximation to the finite-sample `F` quantile.
+Hypothesis: the real tail level `α` is strictly between zero and one.
+Sources: Willis, arXiv:1607.08288v2, §4, (4); the two-degree limit is derived here. -/
+theorem scaled_cutoff_tendsto {α : ℝ} (hα : α ∈ Ioo (0:ℝ) 1) :
+    Tendsto (fun n : ℕ => (n:ℝ) * (2*((n:ℝ)-1)/((n:ℝ)*((n:ℝ)-2)) *
+      cdfQuantile (snedecorFMeasure 2 (n-2)) (1-α))) atTop (𝓝 (chiSquareCriticalValue 2 α)) := by
+  let c := -(2 * log α)
+  rw [chiSquareCriticalValue_two hα]
+  change Tendsto _ atTop (𝓝 c)
+  apply (tendsto_add_atTop_iff_nat 2).mp
+  have h0 : Tendsto (fun n : ℕ => (n:ℝ)⁻¹) atTop (𝓝[≠] 0) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    exact ⟨tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop,
+      (eventually_ne_atTop 0).mono fun n hn => by simp [hn]⟩
+  have hder : HasDerivAt (fun u : ℝ => exp (c*u)) c 0 := by
+    simpa using (((hasDerivAt_id (0:ℝ)).const_mul c).exp)
+  have hdiff := (hasDerivAt_iff_tendsto_slope_zero.mp hder).comp h0
+  have hlim : Tendsto (fun n : ℕ => (1+(n:ℝ)⁻¹) * ((n:ℝ) * (exp (c*(n:ℝ)⁻¹)-1)))
+      atTop (𝓝 c) := by
+    have h1 : Tendsto (fun n : ℕ => 1+(n:ℝ)⁻¹) atTop (𝓝 1) := by
+      simpa using (tendsto_const_nhds (x := (1:ℝ))).add (tendsto_inv_atTop_zero.comp
+        (tendsto_natCast_atTop_atTop (R := ℝ)))
+    simpa [Function.comp_def, smul_eq_mul] using h1.mul hdiff
+  apply hlim.congr'
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  rw [Nat.add_sub_cancel, fQuantile_two hn hα]
+  push_cast
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
+  simp only [show (n:ℝ)+2-2 = n by ring, c, div_eq_mul_inv]
+  field_simp; ring
 
 end ProbabilityTheory.SnedecorF
