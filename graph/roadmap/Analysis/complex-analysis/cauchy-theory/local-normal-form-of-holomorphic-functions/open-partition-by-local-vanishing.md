@@ -25,4 +25,4 @@ Attach continuity at points of complex differentiability (§2.2, Proposition 2.2
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.2, pp. 126–127, and §8.4, Exercise 8.4.11, pp. 133–134.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.2, pp. 126–127, where the openness of both sets is asserted and its proof is posed as an exercise in §8.4, Exercise 8.4.11, pp. 133–134.
