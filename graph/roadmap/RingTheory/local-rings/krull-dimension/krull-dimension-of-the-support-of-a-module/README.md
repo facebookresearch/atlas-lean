@@ -30,4 +30,5 @@ The support records where a module survives localization. Its dimension records 
 
 ## Sources
 
-- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, (13.26)–(13.27), p. 80, and (13.33), (13.35), p. 81, for the support statements; (21.1), p. 124, for the dimension definition restricted there to nonzero modules.
+- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013: (13.26) and (13.27), p. 80, for support by localization and the annihilator formula for a finitely generated module; (13.35), p. 81, for empty support exactly when the module vanishes. Stability under specialization is posed as an exercise in (13.33), p. 81 (solution, p. 208). Section (21.1), p. 124, defines dimension by support chains for nonzero modules only.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [support dimension and its bottom value](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/KrullDimension/Module.lean#L29-L42); the value $-\infty$ for empty support is the Mathlib convention.
