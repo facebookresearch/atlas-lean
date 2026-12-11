@@ -34,7 +34,7 @@ $G_{ij}=\langle u_i,u_j\rangle$, $c=G^{-1}b$, and $x=\sum_i c_i u_i$, taking the
 linear in its second argument. Then $\langle u_i,x\rangle=b_i$ for every $i$, and every other
 solution has strictly larger norm than $x$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 18, p. 209](https://linear.axler.net/LADR4e.pdf#page=223), for existence when all
 prescribed values are one. The formula for arbitrary data and its strict minimality are derived
 here. -/
