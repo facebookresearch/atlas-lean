@@ -35,7 +35,7 @@ variable {K V : Type*} [Field K] [IsAlgClosed K] [AddCommGroup V] [Module K V]
 finite-dimensional vector space over an algebraically closed field $K$ has a basis of eigenvectors
 if and only if, for every $a\in K$, the kernel and range of $T-aI$ are complementary subspaces.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 5, p. 172](https://linear.axler.net/LADR4e.pdf#page=186), for complex vector spaces,
 with the eigenbasis formulation from [5.55(a)–(b), p. 165](https://linear.axler.net/LADR4e.pdf#page=179).
 The extension to other algebraically closed fields is derived here. -/
