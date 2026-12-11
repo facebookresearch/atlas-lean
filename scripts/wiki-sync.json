@@ -127613,6 +127613,7 @@
 "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.Law.uniform_mass": "f697c84e425aab20",
 "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.Law.uniform_totalVariation": "146fa2eeed51abdd",
 "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.Law.uniform_uniformMarginals": "f565d634f44d92a7",
+"MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.robust_four_row_permanent": "e0d0b59f12a538f3",
 "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.rowPowerMean": "6de3858ad7a62829",
 "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.rowPowerMean_def": "7265f0e466e9458b",
 "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.rowPowerMean_one": "fa239bfa48f2b238",
