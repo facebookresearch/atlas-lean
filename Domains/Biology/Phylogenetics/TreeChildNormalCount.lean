@@ -76,7 +76,10 @@ theorem vertex_card_add_one {X V E : Type*} [Finite V] [Finite E]
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hL, hR] at hIn hOut
   have hsi : ∑ v, i v = Nat.card E := sum_fibers N.tgt
   have hso : ∑ v, o v = Nat.card E := sum_fibers N.src
-  simp [hsi, hso, ← Nat.card_eq_fintype_card] at hIn hOut
+  have hin : Nat.card E + 1 = Nat.card V + Nat.card {v // i v = 2} := by
+    simpa [hsi, ← Nat.card_eq_fintype_card] using hIn
+  have hout : Nat.card E + 2 * Nat.card X + Nat.card {v // i v = 2} = 2 * Nat.card V := by
+    simpa [hso, ← Nat.card_eq_fintype_card, Nat.mul_comm] using hOut
   change Nat.card V + 1 = 2 * (Nat.card X + Nat.card {v // i v = 2})
   omega
 
@@ -136,6 +139,5 @@ theorem leaf_scale_equivalent (k : ℕ) (hk : 1 ≤ k) :
   simp only [Pi.mul_apply, vertexConstant, hpow, show n + 2 * k - 1 = n + (2 * k - 1) by omega,
     pow_add, show 2 * (n : ℝ) / Real.exp 1 = (2 / Real.exp 1) * n by ring, mul_pow]
   field_simp
-  <;> ring
 
 end Domains.Biology.Phylogenetics.TreeChildNormalCount
