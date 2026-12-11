@@ -28,7 +28,39 @@ example : IsNNI twoLeafDiamond twoLeafDiamond := by
     ⟨fun i => if i = 3 then 4 else ⟨i.val, by omega⟩, by decide⟩
   refine ⟨p, Equiv.swap 1 2, ?_⟩
   unfold twoLeafDiamond
+  dsimp only [p]
   decide
+
+-- Expand b (vertex 2) in the diamond to the triangle on 2,3,4. In the expanded
+-- graph the Hamiltonian support path still follows the numbering, now from 0 to 7.
+private abbrev expandedGraph := SimpleGraph.pathGraph 8 ⊔ SimpleGraph.fromEdgeSet
+  (↑({s(1, 5), s(2, 4), s(3, 6)} : Finset (Sym2 (Fin 8))) : Set (Sym2 (Fin 8)))
+
+private def expandedDiamond : Network 2 where
+  order := 8
+  graph := expandedGraph
+  leaf := ⟨fun i => if i = 0 then 0 else 7, by decide⟩
+  two_le := le_rfl
+  binary := by simp only [SimpleGraph.ncard_neighborSet]; decide
+  proper := by unfold IsProper; decide
+  treeBased := ⟨SimpleGraph.pathGraph 8, le_sup_left, SimpleGraph.isTree_pathGraph_add_one 7, by
+    simp only [SimpleGraph.ncard_neighborSet]; decide⟩
+
+private theorem expands : IsExpansion twoLeafDiamond expandedDiamond := by
+  let t : Fin 3 ↪ Fin 8 := ⟨fun i => ⟨i.val + 2, by omega⟩, by decide⟩
+  let q (i : Fin 8) : Fin 6 :=
+    ⟨if i.val < 2 then i.val else if i.val ≤ 4 then 2 else i.val - 2, by
+      split
+      · omega
+      · split <;> omega⟩
+  refine ⟨2, ?_, t, q, ?_⟩
+  · decide
+  · unfold twoLeafDiamond expandedDiamond
+    dsimp only [t, q]
+    decide
+
+example : Move twoLeafDiamond expandedDiamond ∧ Move expandedDiamond twoLeafDiamond :=
+  ⟨Or.inr (Or.inl expands), Or.inr (Or.inr expands)⟩
 
 -- Zero moves really do join a network to itself (unlike the two different tiers).
 example : Joined singleEdge singleEdge :=

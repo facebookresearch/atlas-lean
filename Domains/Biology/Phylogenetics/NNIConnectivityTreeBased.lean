@@ -148,12 +148,9 @@ def singleEdge : Network 2 where
   treeBased := ⟨pathGraph 2, le_rfl, isTree_pathGraph_add_one 1, by
     simp only [ncard_neighborSet]; decide⟩
 
-private abbrev chordedPath := pathGraph 6 ⊔
-  fromEdgeSet (↑({s(1, 3), s(2, 4)} : Finset (Sym2 (Fin 6))) : Set (Sym2 (Fin 6)))
-
-private def endpoints : Fin 2 ↪ Fin 6 where
-  toFun i := if i = 0 then 0 else 5
-  inj' := by decide
+local notation "chordedPath" =>
+  (pathGraph 6 ⊔
+    fromEdgeSet (↑({s(1, 3), s(2, 4)} : Finset (Sym2 (Fin 6))) : Set (Sym2 (Fin 6))))
 
 /-- The path `x-a-b-c-d-y` with the two additional edges `ac,bd`, in that vertex order, is a
 proper unrooted binary network with precisely the two labelled leaves `x,y`. The five path
@@ -164,7 +161,7 @@ arXiv:1910.05679, §2 (definitions); chorded-path example derived here. -/
 def twoLeafDiamond : Network 2 where
   order := 6
   graph := chordedPath
-  leaf := endpoints
+  leaf := ⟨fun i => if i = 0 then 0 else 5, by decide⟩
   two_le := le_rfl
   binary := by simp only [ncard_neighborSet]; decide
   proper := by
@@ -208,10 +205,12 @@ arXiv:1910.05679, §2 and Definition 2.2 (move rules); isolation derived here. -
 theorem singleEdge_isolated (M : Network 2) : ¬ Move singleEdge M := by
   rintro (⟨p, _⟩ | ⟨v, hv, _⟩ | ⟨_, _, t, _⟩)
   · have h := Fintype.card_le_of_injective p p.injective
-    simp [singleEdge] at h
+    simp only [Fintype.card_fin] at h
+    exact (by decide : ¬ 4 ≤ 2) h
   · exact hv v rfl
   · have h := Fintype.card_le_of_injective t t.injective
-    simp [singleEdge] at h
+    simp only [Fintype.card_fin] at h
+    exact (by decide : ¬ 3 ≤ 2) h
 
 /-- No sequence of NNI and legal triangle expansions or contractions through proper unrooted
 binary tree-based networks, preserving the same two leaf labels, joins the single edge (tier
@@ -223,7 +222,8 @@ theorem not_joined_singleEdge_twoLeafDiamond : ¬ Joined singleEdge twoLeafDiamo
   rintro ⟨P, h, f, _⟩
   obtain rfl | ⟨M, hM, _⟩ := h.cases_head
   · have hcard := Fintype.card_congr f.toEquiv
-    simp [singleEdge, twoLeafDiamond] at hcard
+    simp only [Fintype.card_fin] at hcard
+    exact (by decide : (2 : ℕ) ≠ 6) hcard
   · exact singleEdge_isolated M hM
 
 end Domains.Biology.Phylogenetics.UnrootedNetwork
