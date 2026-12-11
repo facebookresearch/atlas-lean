@@ -5,7 +5,7 @@ The following is claimed in the openai/math directional ballisticity formal deve
 Let $\nu$ be a probability law on rows, and let $P_0$ be the [annealed path law](nearest-neighbor-environment-law.md) from the origin. Let $\ell\in\mathbb R^d$ be any vector with $\langle X_n,\ell\rangle\to+\infty$, $P_0$-almost surely. No ellipticity is assumed. Use the no-drop event $D_\ell$, the no-drop law $P^+_\ell$, the renewal shift $\theta$ and the regeneration words $W_n$ of [Directional regeneration words](directional-regeneration-words.md). Then:
 
 1. $P_0(D_\ell)>0$, and $P^+_\ell$ is a probability measure.
-2. $P^+_\ell$-almost surely, $X_0=0$ and, for every $n\ge0$, the path $\theta^nX$ lies in $D_\ell$, follows $W_n$, and has first true record $|W_n|$. In particular every $W_n$ is nonempty.
+2. $P^+_\ell$-almost surely, $X_0=0$ and, for every $n\ge0$, the path $\theta^nX$ lies in $D_\ell$, follows $W_n$, and has first true record $|W_n|$.
 3. Under $P^+_\ell$ the words $W_0,W_1,W_2,\dots$ are mutually independent, and each $W_n$ has the law of $W_0$.
 4. For every $u\in\mathbb R^d$: if $\langle X_n,u\rangle\to+\infty$ $P^+_\ell$-almost surely, then $\langle X_n,u\rangle\to+\infty$ $P_0$-almost surely.
 5. For every $v\in\mathbb R^d$: if $X_n/n\to v$ $P^+_\ell$-almost surely, then $X_n/n\to v$ $P_0$-almost surely. Convergence in $\mathbb R^d$ is coordinatewise.
