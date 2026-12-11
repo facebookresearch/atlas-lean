@@ -191,16 +191,22 @@ theorem secondKind (L : PassageLaw μ X S) {K D : ℝ × ℝ → ℝ} (reg : Vol
   rw [h.derivWithin (uniqueDiffOn_Icc (show t < t + 1 by linarith) t ⟨le_rfl, by linarith⟩)]
   exact (eq_div_iff hdiag).2 (by ring)
 
-/-- **Uniqueness of the continuous passage density.**
-Assume passage data `L` with density continuous on `[0,∞)`.
-Assume `K,D` form a regular Volterra kernel and its time derivative.
-Assume `K` agrees with the averaged boundary tail on `0<s<t`.
-Assume `K(t,t) ≠ 0` for every `t≥0`.
+/-- **Uniqueness given a regular representative of the averaged boundary tail.**
+Assume passage data `L` with passage density continuous on `[0,∞)`.
+Assume `K(s,t)` and `D(s,t)` are continuous on `0 ≤ s ≤ t`.
+Assume that for every `s ≥ 0`, `K(s,·)` has derivative `D(s,t)` relative to `[s,∞)` at each `t ≥ s`.
+Assume `K(s,t) = L.averagedTail (s,t)` **pointwise** for every `0 < s < t`.
+Assume the continuous diagonal trace `K(t,t)` is nonzero for every `t ≥ 0`.
 Let `v` be continuous on `[0,∞)` and satisfy the first-kind equation there with kernel `K`.
 Then `v` equals the passage density throughout `[0,∞)`.
 
+The conditional mark law is determined only almost everywhere for the passage-time law.
+Pointwise agreement concerns the chosen version; neither this agreement nor a regular
+representative with nonzero diagonal is inferred from disintegration. The diagonal trace is
+not a value prescribed by the zero-lag transition law.
+
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
-Theorem 2, uniqueness following equation (16). -/
+Theorem 2, uniqueness following (16); here the averaged-kernel regularity is an explicit input. -/
 theorem uniqueFirstKind (L : PassageLaw μ X S) {K D : ℝ × ℝ → ℝ} (reg : Volterra.RegularKernel K D)
     (diag : ∀ t, 0 ≤ t → K (t, t) ≠ 0) (hg : ContinuousOn (fun s => (L.density s : ℝ)) (Ici 0))
     (agree : ∀ s t, 0 < s → s < t → K (s, t) = L.averagedTail (s, t))
@@ -242,8 +248,14 @@ Then twice the initial upper tail `1-erf((S-m₀)/√(2v₀))` equals
 the passage-density integral of the conditional expectation of `1-erf((S-m(s,z))/√(2v(s,z)))`.
 No nonzero variance is required at `s=t`.
 
+To specialize to the planar SDE (8), `m₀` and `v₀` must be the first entry of the mean (11)
+and the `(1,1)` entry of the covariance (12) for the transition from `(0,0)` at time zero.
+The restart parameters `m(s,z)` and `v(s,z)` must be the same entries for the transition from
+`(S,z)` at time `s`. The Gaussian transition laws with these parameters are inputs here:
+this theorem does not construct the SDE solution or derive its mean and covariance.
+
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
-Corollary 3, equation (19), with the first marginal mean and variance of equations (11)–(12). -/
+Corollary 3, equation (19); equations (8), (11) and (12) identify the source's SDE application. -/
 theorem gaussianFirstKind (L : PassageLaw μ X S) {t : ℝ} (ht : 0 < t) {m₀ : ℝ} {v₀ : ℝ≥0}
     (hv₀ : v₀ ≠ 0) (initial : (L.transition t (0, 0)).map Prod.fst = gaussianReal m₀ v₀)
     {m : ℝ → ℝ → ℝ} {v : ℝ → ℝ → ℝ≥0}
