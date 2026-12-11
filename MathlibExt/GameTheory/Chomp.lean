@@ -19,6 +19,10 @@ public import Mathlib.Order.BoundedOrder.Basic
 
 Positions record only the edible squares. The lower-left corner is therefore absent even from
 the initial position, and taking the last edible square leaves no legal reply.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.0.1, p. 12, gives the inedible corner and
+last-chocolate rule. The representation by just the remaining edible squares is used here.
 -/
 
 @[expose] public section
@@ -34,8 +38,9 @@ lower left. For remaining squares $P$ and a square $c$, keep just the elements o
 strictly to the left of $c$ or strictly below it. When $c$ lies in $P$, these are the squares
 left by a bite at $c$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Example 1.0.1. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.0.1, p. 12, specifies the bite rule. The
+coordinate filter on a finite set of remaining squares is its formulation here. -/
 def bite (p : Finset (Fin (m + 1) × Fin (n + 1))) (c : Fin (m + 1) × Fin (n + 1)) :=
   p.filter fun x => ¬ c ≤ x
 
@@ -44,8 +49,10 @@ are edible except the lower-left corner. On each turn a player chooses a remaini
 and removes it and every remaining square weakly above and weakly to its right. Taking the last
 edible square wins; a player facing no edible square loses.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Example 1.0.1. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.0.1, p. 12, specifies rectangular Chomp and
+its terminal rule. The finite-set game on an ambient rectangle with the corner omitted is
+defined here. -/
 def game (m n : ℕ) : ImpartialGame where
   Pos := Finset (Fin (m + 1) × Fin (n + 1))
   eqDec := inferInstance
@@ -61,8 +68,10 @@ $(n+1)$ board, suppose the remaining bar is a rectangle from the lower-left corn
 $t$, with all its squares edible except the lower-left corner. If $t$ is not the lower-left
 corner, the player to move can force a win. This includes single-row and single-column bars.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Theorem 1.1.7. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Theorem 1.1.7, p. 15, gives the next-player win for a
+nontrivial rectangular remainder. The coordinate statement inside a larger board, including
+the single-row and single-column cases, is proved here. -/
 theorem not_isP_rectangle (t : Fin (m + 1) × Fin (n + 1)) (ht : t ≠ (0, 0)) :
     ¬ IsP (game m n) ((Finset.univ.filter (· ≤ t)).erase (0, 0)) := by
   let p := (Finset.univ.filter (· ≤ t)).erase (0, 0)
