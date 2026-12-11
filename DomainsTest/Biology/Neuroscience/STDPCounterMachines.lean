@@ -28,24 +28,49 @@ example : counterPlasticity (7/8) 1 0 0 1 = 15/16 := by norm_num [counterPlastic
 example : counterPlasticity (7/8) 0 1 1 0 = 3/4 := by norm_num [counterPlasticity, max_def]
 example : counterPlasticity (7/8) 1 1 1 1 = 7/8 := by norm_num [counterPlasticity]
 
--- A nonempty accepting word with no epsilon transition anywhere. The two machine states are
--- false (initial) and true (final); the only transition consumes 0 and leaves counters alone.
-private def nextState (q : Bool) (label : Option Bool) : Option Bool :=
-  if !q && label == some false then some true else none
+-- The only transition consumes the input bit 0 and enters the final state. In particular
+-- there is no epsilon detector anywhere. Use the production machine and circuit APIs.
+private def readZero : Row 1 0 := ⟨0, some false, fun _ => false, 1, fun _ => .stay⟩
 
-example : nextState false (some false) = some true ∧ (∀ a, nextState true a = none) ∧
-    (∀ q, nextState q none = none) := by
-  refine ⟨rfl, fun _ => rfl, ?_⟩
-  intro q
-  cases q <;> rfl
+private def acceptsZero : Machine 1 0 where
+  rows := [readZero]
+  final q := decide (q = 1)
+  uniqueKey := by simp
+  distinctRows := by simp
+  exclusive := by simp [readZero]
 
--- A detector reports its label exactly when it is the unique active detector. The outer none
--- is no detection (∅); some none is detection of a genuine epsilon transition (ε).
-private def detectedLabel : List (Option Bool) → Option (Option Bool)
-  | [a] => some a
-  | _ => none
+private def finalZero : Config 1 0 := ⟨1, [], fun _ => 0⟩
 
--- Algorithm 1 builds just the detector for the regular 0 transition in this machine. Whether
--- it fires or not, the network cannot produce the terminal ε demanded by the printed criterion.
-example (fires : Bool) :
-    detectedLabel (if fires then [some false] else []) ≠ some none := by cases fires <;> decide
+example : machineStep acceptsZero (initial 1 0 [false]) = some (some false, finalZero) := by rfl
+example : machineStep acceptsZero finalZero = none := by rfl
+example : ∀ r ∈ acceptsZero.rows, r.label ≠ none := by simp [acceptsZero, readZero]
+
+-- The zero word is accepted, not because a terminal epsilon detector fires, but because the
+-- word has actually been exhausted, the machine has halted, and the state is final.
+example : ∃ i c, sample (machineStep acceptsZero) (initial 1 0 [false]) i = some c ∧
+    acceptingHalt acceptsZero c := by
+  exact ⟨1, finalZero, rfl, rfl, rfl, rfl⟩
+
+example : ∃ i s, sample (circuitStep acceptsZero (1/4) (3/4) (1/4))
+    (initialNetwork 0 (1/4) [false]) i = some s ∧
+    circuitStep acceptsZero (1/4) (3/4) (1/4) s = none ∧ s.input.c14 = 0 ∧
+    ∃ q, acceptsZero.final q = true ∧ s.control = 1/4 + q.val * (1/4) := by
+  apply (circuit_accepts_iff acceptsZero (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) [false]).mpr
+  exact ⟨1, finalZero, rfl, rfl, rfl, rfl⟩
+
+-- An infinite epsilon loop consumes no bit. At every finite prefix its successor exists.
+private def epsilonRow : Row 0 0 := ⟨0, none, fun _ => false, 0, fun _ => .stay⟩
+
+private def epsilonLoop : Machine 0 0 where
+  rows := [epsilonRow]
+  final _ := true
+  uniqueKey := by simp
+  distinctRows := by simp
+  exclusive := by simp [epsilonRow]
+
+example (n : ℕ) : sample (machineStep epsilonLoop) (initial 0 0 [true]) n =
+    some (initial 0 0 [true]) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [sample, ih]; rfl
