@@ -102,9 +102,10 @@ characteristic-zero field, then $(x+y)/2$ is integral over $\mathbb Z$, but is n
 subring $\mathbb Z[x,y]$. In particular adjoining both radicals does not give the full ring
 of integers in $\mathbb Q(\sqrt3,\sqrt7)$.
 
-Source: J. S. Milne, *Algebraic Number Theory*, v3.08, Exercise 3-2, p. 67,
-<https://www.jmilne.org/math/CourseNotes/ANT.pdf>. The ambient-field formulation and explicit
-quartic are derived here. -/
+Source: posed as an exercise in J. S. Milne, *Algebraic Number Theory*, v3.08, Exercise 3-2,
+p. 67, <https://www.jmilne.org/math/CourseNotes/ANT.pdf>, with the hint to consider
+$(\sqrt3+\sqrt7)/2$; the quartic $X^4-5X^2+1$ is from the solution on p. 155. The ambient-field
+formulation is derived here. -/
 public theorem biquadratic_three_seven_missing_integer (hx : x ^ 2 = 3) (hy : y ^ 2 = 7) :
     IsIntegral ℤ ((x + y) / 2) ∧ (x + y) / 2 ∉ Algebra.adjoin ℤ ({x, y} : Set K) := by
   constructor
