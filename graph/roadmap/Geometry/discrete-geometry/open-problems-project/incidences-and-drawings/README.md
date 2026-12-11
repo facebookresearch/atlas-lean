@@ -43,6 +43,7 @@
 - [TOPP 74: Encoding rectangle piercing by separated 2-intervals](rectangle-two-interval-correspondence.md)
 - [TOPP 74: Kaiser's weighted gap graph for two interval tracks](two-track-weighted-gap-graph.md)
 - [TOPP 74: Matchings in the two-track gap graph give disjoint 2-intervals](two-track-gap-matching-bound.md)
+- [TOPP 74: Ramos’s zero theorem for a product of two spheres](ramos-zero-theorem-for-two-spheres.md)
 - [TOPP 74: A weight-regular choice of cuts on two interval tracks](two-track-weight-regular-cuts.md)
 - [TOPP 74: Tardos’s transversal bound for separated 2-intervals](separated-two-interval-transversal-bound.md)
 - [TOPP 74: A line piercing bound for closed rectangles](closed-rectangle-line-piercing-bound.md)
