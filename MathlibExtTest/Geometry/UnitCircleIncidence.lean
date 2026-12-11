@@ -33,16 +33,15 @@ example (t : ℝ) (p c : EuclideanSpace ℝ (Fin 2)) (h : dist p c = 1) :
     OnUnitCircle (rotatedCoords t c) (rotatedCoords t p) :=
   (onUnitCircle_rotatedCoords_iff t c p).mpr h
 
--- A set of points with distinct abscissae satisfies the incidence bound in coordinates with
--- constant `32`.
+open Classical in
+-- Two points with distinct abscissae satisfy the incidence bound in coordinates with constant `32`.
 example (Q : Finset (ℝ × ℝ)) :
-    ((({(0, 0), (1, 0)} ×ˢ Q : Finset ((ℝ × ℝ) × (ℝ × ℝ))).filter
-      fun x => OnUnitCircle x.2 x.1).card : ℝ) ≤
+    (((({(0, 0), (1, 0)} : Finset (ℝ × ℝ)) ×ˢ Q).filter
+      fun x : (ℝ × ℝ) × (ℝ × ℝ) => OnUnitCircle x.2 x.1).card : ℝ) ≤
       32 * ((({(0, 0), (1, 0)} : Finset (ℝ × ℝ)).card : ℝ) ^ ((2 : ℝ) / 3) *
         (Q.card : ℝ) ^ ((2 : ℝ) / 3) + (({(0, 0), (1, 0)} : Finset (ℝ × ℝ)).card : ℝ) +
-        Q.card) := by
-  classical
-  convert card_incidences_le {(0, 0), (1, 0)} Q (by
+        Q.card) :=
+  card_incidences_le _ Q (by
     intro a ha b hb hab
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
       Set.mem_singleton_iff] at ha hb
