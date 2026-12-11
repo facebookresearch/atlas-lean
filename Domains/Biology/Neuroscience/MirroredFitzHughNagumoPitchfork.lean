@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.Dynamics.SquaredOffset
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Analytic.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -254,6 +255,8 @@ theorem affine_quadratic_remainder (b ε : ℝ) :
     linear_combination hz
   have h₀ : R 0 = 0 := by simp [R, increment]
   have ha : AnalyticAt ℝ R 0 := by
+    have hX : AnalyticAt ℝ (fun z : ℝ × ℝ => z.1) 0 := analyticAt_fst
+    have hY : AnalyticAt ℝ (fun z : ℝ × ℝ => z.2) 0 := analyticAt_snd
     unfold R increment activation
     fun_prop
   have X := hasFDerivAt_fst (𝕜 := ℝ) (p := (0 : ℝ × ℝ))
@@ -262,7 +265,7 @@ theorem affine_quadratic_remainder (b ε : ℝ) :
   have D : HasDerivAt (fun v : ℝ => increment b v - k * v) 0 0 := by
     exact ((inc_hasDerivAt b 0).sub ((hasDerivAt_id (0 : ℝ)).const_mul k)).congr_deriv
       (by simp [k])
-  have hD : HasFDerivAt R 0 0 := by
+  have hD : HasFDerivAt R (0 : ℝ × ℝ →L[ℝ] ℝ) 0 := by
     have h := ((((X.mul X).mul ((X.const_sub 3).mul_const (3 : ℝ)⁻¹)).sub (Z.mul Z)).sub
       ((D.hasFDerivAt.comp (0 : ℝ × ℝ) X).const_mul (ε / k)))
     simpa [R, Function.comp_def] using h
@@ -316,6 +319,69 @@ theorem pitchfork_derivatives :
     ring
   · rw [h₅, hk]
     norm_num
+
+open Set Filter Topology in
+/-- At critical half-activation voltage and current `2/3`, fix any nonzero rate `ε`.
+There is `0<r<3` such that for every sufficiently small signed offset `d`, there are exactly
+three distinct equilibrium voltages `V=x-1` with `-r<x<r` if `d<0`, and exactly one if
+`d≥0`. Recovery is uniquely determined by each voltage. The physical recovery offset is
+`d-N(-1-b)` with `b` the critical half-activation voltage.
+
+Sources: Franci, Drion and Sepulchre, §3, Fig. 6B, https://doi.org/10.1137/120875016.
+The count is derived here from the exact crossing and tangent branches. -/
+theorem local_equilibrium_count (ε : ℝ) (hε : ε ≠ 0) :
+    let b := criticalVoltage
+    ∃ r ∈ Ioo (0 : ℝ) 3, ∀ᶠ d in 𝓝 (0 : ℝ),
+      {x ∈ Ioo (-r) r | ∃ n, field b (d - activation (-1 - b)) (2 / 3) ε (x - 1) n = 0}.ncard =
+        if d < 0 then 3 else 1 := by
+  let S := fun x : ℝ => Real.sqrt (1 - x / 3)
+  let A := fun x : ℝ => x * S x
+  let g := increment criticalVoltage
+  let p := A - g
+  let q := -A - g
+  have hS : ContDiffAt ℝ 2 S 0 := by dsimp [S]; fun_prop (disch := norm_num)
+  have hA : ContDiffAt ℝ 2 A 0 := contDiffAt_id.mul hS
+  have hg : ContDiffAt ℝ 2 g 0 := by
+    change ContDiffAt ℝ 2 (fun x : ℝ => 2 * Real.sigmoid (5 * (x - 1 - criticalVoltage)) -
+      activation (-1 - criticalVoltage)) 0
+    exact (show AnalyticAt ℝ _ _ by fun_prop).contDiffAt
+  have hS' : HasDerivAt S (-(1 / 6)) 0 := by
+    have h := (((hasDerivAt_id (0 : ℝ)).div_const 3).const_sub 1).sqrt (by norm_num)
+    exact h.congr_deriv (by norm_num)
+  have hA' : deriv A 0 = 1 := ((hasDerivAt_id (0 : ℝ)).mul hS').deriv.trans (by norm_num [S])
+  have hA'' : iteratedDeriv 2 A 0 = -(1 / 3) := by
+    change iteratedDeriv 2 (fun x : ℝ => id x * S x) 0 = _
+    rw [iteratedDeriv_fun_mul contDiffAt_id hS]
+    norm_num [Finset.sum_range_succ, Nat.choose, iteratedDeriv_id, hS'.deriv]
+  have hg' : deriv g 0 = 1 := by simpa [g, slope_one] using (inc_hasDerivAt criticalVoltage 0).deriv
+  have ha := hA.differentiableAt (by norm_num)
+  have hd := hg.differentiableAt (by norm_num)
+  have hp' : deriv p 0 = 0 := by rw [deriv_sub ha hd, hA', hg']; norm_num
+  have hq' : deriv q 0 < 0 := by
+    rw [deriv_sub ha.neg hd, ha.hasDerivAt.neg.deriv, hA', hg']
+    norm_num
+  have hp'' : deriv (deriv p) 0 < 0 := by
+    have h : iteratedDeriv 2 p 0 < 0 := by
+      rw [iteratedDeriv_sub hA hg, hA'', inc_second]
+      linarith [Real.sqrt_nonneg 15]
+    rwa [show 2 = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one] at h
+  obtain ⟨r, hr, h⟩ := Real.local_fiber_count_of_fold_crossing (s := 3) (by norm_num)
+    (hp := hA.sub hg) (hq := (hA.neg.sub hg).of_le (by norm_num))
+    (show p 0 = 0 by simp [p, A, g, increment]) (show q 0 = 0 by simp [q, A, g, increment])
+    hp' hp'' hq'
+  refine ⟨r, hr, h.mono fun d he => ?_⟩
+  convert he using 2
+  ext x
+  simp only [mem_setOf_eq]
+  by_cases hx : x ∈ Ioo (-r) r
+  · simp only [hx, true_and]
+    have hE (n : ℝ) := equilibrium_iff criticalVoltage d 0 ε x n hε
+    simp only [zero_add] at hE
+    simp_rw [hE]
+    simp only [exists_eq_left']
+    rw [reduced_zero_iff_branches _ _ _ (hx.2.trans hr.2).le]
+    exact or_congr eq_comm eq_comm
+  · simp [hx]
 
 /-- For real slope `k`, shift `d` and excess current `i`, put `a=1-k²`. In the polynomial
 `v²-v³/3-(k v+d)²+i` on the tangent line `u=0`, the translations `v=z+a`, `d=l-k a` give
