@@ -16,11 +16,13 @@ Let $G$ be finite and $\mathcal H$ a family of subgroups of $G$. Form the set $S
 
 ## Expansion
 
-Proof input to attach: extension of scalars from $\mathbb Q$ to $\mathbb C$ detects surjectivity of a rational linear map (Keller, proof of Theorem 11, p. 3).
+Proof input to attach: extension of scalars from $\mathbb Q$ to $\mathbb C$ detects surjectivity of a rational linear map (Cheng, §6.3, proof of Theorem 6.6, p. 33).
 
 ## Sources
 
-Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018 (PDF SHA-256 `55f7d0de32e18f7c91cfd94387ce521765ec24a34951192127ee436936924b90`), §2.4, Definition 8 and §3.1, proof of Theorem 11, p. 3, comparing the summed induction maps after extension to the rationals and to the complex numbers.
+Source: Chuangxun Cheng, [*A character theory for projective representations of finite groups*](http://maths.nju.edu.cn/~ccheng/Writings/preps-notes.pdf), author’s long version (PDF SHA-256 `1140cef7e8c1581f3f7a6c713fdb807d62ad426029ceaa7da631f9979b916b1c`), §6.1, p. 30, and §6.3, proof of Theorem 6.6, final paragraph, p. 33: the rational and complex scalar extensions of summed induction for a family of subgroups. Here the multiplier is trivial.
+
+Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018, §2.4, Definition 8 and §3.1, proof of Theorem 11, p. 3.
 
 Source: Alexander Duncan, [*Induced Representations*](https://duncan.math.sc.edu/s23/math742/notes/induction.pdf), MATH 742, 27 February 2023, §10, proof of Theorem 10.1, pp. 17–18, for this scalar-extension argument in the cyclic-family case.
 

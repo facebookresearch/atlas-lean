@@ -19,4 +19,8 @@ For the integral induction theorem and the definition of an elementary subgroup,
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §§8.6, 8.19 and 18.1, pp. 18, 20–21 and 40–41.
 
-Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018 (PDF SHA-256 `55f7d0de32e18f7c91cfd94387ce521765ec24a34951192127ee436936924b90`), §3.1, Theorem 11 and proof, pp. 3–4, and §3.2, Corollary 12, p. 4.
+Source: Chuangxun Cheng, [*A character theory for projective representations of finite groups*](http://maths.nju.edu.cn/~ccheng/Writings/preps-notes.pdf), author’s long version (PDF SHA-256 `1140cef7e8c1581f3f7a6c713fdb807d62ad426029ceaa7da631f9979b916b1c`), §6.3, Theorem 6.6(1)–(3), p. 33, for the family criterion with trivial multiplier.
+
+Source: Alexander Duncan, [*Induced Representations*](https://duncan.math.sc.edu/s23/math742/notes/induction.pdf), MATH 742, 27 February 2023, §10, Theorem 10.1 and proof, pp. 17–18, for cyclic induction.
+
+Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018, §3.1, Theorem 11 and proof, pp. 3–4, and §3.2, Corollary 12, p. 4.
