@@ -74,13 +74,11 @@ theorem moebius_inversion_iff [DecidableEq α] [LocallyFiniteOrderBot α] (f g :
     simp_rw [h, Finset.sum_mul]
     rw [sum_Iic_sum_Iic t (fun u s => f u * mu 𝕜 s t)]
     simp_rw [← Finset.mul_sum, sum_Icc_mu_left]
-    rw [Finset.sum_eq_single t (fun u _ hu => by simp [hu]) (by simp)]
     simp
   · intro h t
     simp_rw [h]
     rw [sum_Iic_sum_Iic t (fun u s => g u * mu 𝕜 u s)]
     simp_rw [← Finset.mul_sum, sum_Icc_mu_right]
-    rw [Finset.sum_eq_single t (fun u _ hu => by simp [hu]) (by simp)]
     simp
 
 /-- **Möbius inversion formula, dual form.** Let `P` be a poset in which every principal dual
@@ -95,13 +93,11 @@ theorem moebius_inversion_dual_iff [DecidableEq α] [LocallyFiniteOrderTop α] (
     simp_rw [h, Finset.mul_sum]
     rw [sum_Ici_sum_Ici s (fun u t => mu 𝕜 s t * f u)]
     simp_rw [← Finset.sum_mul, sum_Icc_mu_right]
-    rw [Finset.sum_eq_single s (fun u _ hu => by simp [Ne.symm hu]) (by simp)]
     simp
   · intro h s
     simp_rw [h]
     rw [sum_Ici_sum_Ici s (fun u t => mu 𝕜 t u * g u)]
     simp_rw [← Finset.sum_mul, sum_Icc_mu_left]
-    rw [Finset.sum_eq_single s (fun u _ hu => by simp [Ne.symm hu]) (by simp)]
     simp
 
 end Inversion
