@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Group.Units.Equiv
+public import Mathlib.Basic.Finite.Defs
 
 /-!
 # Directed figures and decipherable directed figure codes
@@ -33,15 +34,15 @@ of its figures vanishes, and one-sided otherwise.
 * `DirectedFigure.IsCode`: codes.
 * `DirectedFigure.IsUDCode`, `DirectedFigure.IsMSDCode`, `DirectedFigure.IsSDCode`,
   `DirectedFigure.IsNDCode`: uniquely, multiset, set and numerically decipherable codes.
-* `DirectedFigure.IsTwoSided`, `DirectedFigure.IsOneSided`: two-sided and one-sided sets of figures.
+* `DirectedFigure.IsTwoSided`, `DirectedFigure.IsOneSided`: two-sided and one-sided codes.
 
 ## Implementation notes
 
 * A labelling `ℓ : D → α` of the domain `D` is stored as `label : ℤ × ℤ → Option α`, equal to
   `some (ℓ p)` at `p ∈ D` and to `none` elsewhere. The finite set `D` is stored as well, as the
   set of points where `label` is not `none`.
-* The source fixes a finite nonempty alphabet. The definitions work over any type `α` of letters,
-  so neither hypothesis appears.
+* The page and source fix a finite nonempty alphabet. The public types retain both assumptions,
+  though neither is used to compute translations or catenations.
 * The catenation of a sequence `x₁, …, x_k` with `k ≥ 1` is bracketed to the right,
   `x₁ ∘ (x₂ ∘ (⋯ ∘ x_k))`. The source notes that catenation is associative.
 
@@ -66,12 +67,13 @@ a finite nonempty domain `D ⊆ ℤ²`, a start point `b ∈ ℤ²`, an end poin
 the empty figure `ε = (∅, (0, 0), (0, 0), {})`, `DirectedFigure.empty` (see
 `DirectedFigure.domain_eq_empty_iff`). The labelling is stored as `label`, which is `some (ℓ p)`
 at a point `p ∈ D` and `none` elsewhere. Equality of directed figures up to translation is
-`DirectedFigure.translationSetoid`.
+`DirectedFigure.translationSetoid`. The finite and nonempty alphabet assumptions are those of
+the page and source; the figure's data and operations do not inspect them.
 Source: W. Moczurad, *Decidability of multiset, set and numerically decipherable directed figure
 codes*, DMTCS 19(1) (2017), paper 11, doi:10.23638/DMTCS-19-1-11 (arXiv:1604.02167v3),
 Definition 1, after M. Kolarz and W. Moczurad, DMTCS 11(2) (2009). -/
 @[ext]
-structure DirectedFigure (α : Type*) where
+structure DirectedFigure (α : Type*) [Finite α] [Nonempty α] where
   /-- The labelling: `some a` at a point of the domain labelled `a`, and `none` elsewhere. -/
   label : ℤ × ℤ → Option α
   /-- The domain `D`, the finite set of labelled points. -/
@@ -88,7 +90,7 @@ structure DirectedFigure (α : Type*) where
 
 namespace DirectedFigure
 
-variable {α : Type*}
+variable {α : Type*} [Finite α] [Nonempty α]
 
 /-- **The empty figure.** The directed figure `ε = (∅, (0, 0), (0, 0), {})`, with empty domain
 and labelling, start point `(0, 0)` and end point `(0, 0)`.
@@ -145,7 +147,8 @@ instance translationSetoid : Setoid (DirectedFigure α) where
 
 /-- **Directed figures up to translation.** The quotient of `DirectedFigure α` by equality up to
 translation (`translationSetoid`); `⟦x⟧` is the class of the figure `x`. -/
-abbrev UpToTranslation (α : Type*) := Quotient (translationSetoid (α := α))
+abbrev UpToTranslation (α : Type*) [Finite α] [Nonempty α] :=
+  Quotient (translationSetoid (α := α))
 
 /-- **Translation vector up to translation.** The translation vector `e - b` of any figure of the
 class; translating a figure does not change it. -/
@@ -243,20 +246,23 @@ Source: W. Moczurad, DMTCS 19(1) (2017), paper 11 (arXiv:1604.02167v3), Definiti
 def IsNDCode (X : Finset (UpToTranslation α)) : Prop :=
   IsCode X ∧ ∀ xs ys, EqualCatenations X xs ys → xs.length = ys.length
 
-/-- **Two-sided set of figures.** A finite set `X = {x₁, …, x_n}` of directed figures up to
-translation is two-sided when some nonnegative integers `α₁, …, α_n`, not all zero, satisfy
-`∑ᵢ αᵢ tran(xᵢ) = (0, 0)`; here the coefficients are the values on `X` of a function
-`c` to `ℕ`. The source defines two-sidedness for codes.
-Source: W. Moczurad, DMTCS 19(1) (2017), paper 11 (arXiv:1604.02167v3), Definition 9. -/
-def IsTwoSided (X : Finset (UpToTranslation α)) : Prop :=
+/-- The translation vectors of `X` have a zero sum with natural-number coefficients, at least
+one of which is nonzero on `X`. This algebraic condition alone does not require `IsCode X`. -/
+def HasNontrivialZeroCombination (X : Finset (UpToTranslation α)) : Prop :=
   ∃ c : UpToTranslation α → ℕ, (∃ x ∈ X, c x ≠ 0) ∧ ∑ x ∈ X, c x • x.translationVector = 0
 
-/-- **One-sided set of figures.** A finite set of directed figures up to translation is one-sided
-when it is not two-sided: no nonnegative integers, not all zero, combine the translation vectors
-of its figures into `(0, 0)`. The source defines one-sidedness for codes.
+/-- **Two-sided code.** A code `X = {x₁, …, x_n}` of directed figures up to translation is
+two-sided when some nonnegative integers `α₁, …, α_n`, not all zero, satisfy
+`∑ᵢ αᵢ tran(xᵢ) = (0, 0)`; the coefficients are the values on `X` of a function to `ℕ`.
+Source: W. Moczurad, DMTCS 19(1) (2017), paper 11 (arXiv:1604.02167v3), Definition 9. -/
+def IsTwoSided (X : Finset (UpToTranslation α)) : Prop :=
+  IsCode X ∧ HasNontrivialZeroCombination X
+
+/-- **One-sided code.** A code of directed figures up to translation is one-sided when no
+nonnegative integers, not all zero, combine the translation vectors of its figures into `(0, 0)`.
 Source: W. Moczurad, DMTCS 19(1) (2017), paper 11 (arXiv:1604.02167v3), Definition 9. -/
 def IsOneSided (X : Finset (UpToTranslation α)) : Prop :=
-  ¬ IsTwoSided X
+  IsCode X ∧ ¬ HasNontrivialZeroCombination X
 
 end DirectedFigure
 
