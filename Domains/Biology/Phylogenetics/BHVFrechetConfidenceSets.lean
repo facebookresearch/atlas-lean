@@ -112,6 +112,12 @@ Inputs: the Boolean selects the orthant and `T` is an arbitrary five-leaf tree.
 Sources: Billera, Holmes and Vogtmann (2001), §3.2, orthant coordinates. -/
 noncomputable def coords (s : Bool) (T : TreeSpace 4) : Plane := WithLp.toLp 2 (fun i => T.val (edge s i))
 
+private lemma coords_chart (b s : Bool) (x y : ℝ≥0) :
+    coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
+  have hx (a b : Clade) (h : a ≠ b) : (a = b) = False := eq_false h
+  ext i; cases b <;> cases s <;> fin_cases i <;>
+    simp [coords, onOrthant, edge, WithLp.toLp] <;> decide +revert
+
 /-- Modified log coordinates for the three atoms seen from a positive base `x` in orthant
 `12,34`: keep a same-orthant atom's coordinates; for the other atom use `−‖t‖ x/‖x‖`.
 Inputs: `x` is a real coordinate pair and `k` is the atom index. At zero this formula uses
@@ -130,14 +136,9 @@ private lemma norm_diag (c : ℝ) (hc : 0 ≤ c) : ‖plane c c‖ = c * √2 :=
 
 private lemma projected_base (k : Fin 3) : projected (plane 1 1) k =
     ![plane (1000 / 499) (1999 / 499), plane 1000 1, plane (-2) (-2)] k := by
-  fin_cases k
-  · ext i; fin_cases i <;> norm_num [projected, coords, tree, onOrthant, edge]
-  · ext i; fin_cases i <;> norm_num [projected, coords, tree, onOrthant, edge]
-  · have he : coords true (tree 2) = plane 2 2 := by
-      ext i; fin_cases i <;> norm_num [coords, tree, onOrthant, edge]
-    simp [projected, he, norm_diag (1 : ℝ) (by norm_num), norm_diag (2 : ℝ) (by norm_num),
-      show (√(2 : ℝ)) ≠ 0 by positivity]
-    <;> ext i <;> fin_cases i <;> norm_num [WithLp.toLp]
+  fin_cases k <;> simp [projected, tree, coords_chart, norm_diag 1 (by norm_num),
+    norm_diag 2 (by norm_num), show (√(2 : ℝ)) ≠ 0 by positivity] <;>
+    ext i <;> fin_cases i <;> norm_num
 
 /-- The population average of the three modified log images at `(1,1)` equals the base.
 Inputs: `j` selects either coordinate.
@@ -325,10 +326,7 @@ private noncomputable def fold (u : Plane) (T : TreeSpace 4) : Plane :=
 
 private lemma fold_chart (u : Plane) (s : Bool) (x y : ℝ≥0) :
     fold u (onOrthant s x y) = if s then -(‖plane x y‖ • u) else plane x y := by
-  have hcoords (b : Bool) : coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
-    ext i; cases b <;> cases s <;> fin_cases i <;>
-      norm_num [coords, onOrthant_eval, edge, Finset.ext_iff]
-  cases s <;> simp [fold, hcoords]
+  cases s <;> simp [fold, coords_chart]
 
 private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
     (h : SameOrthant T U) : dist (fold u T) (fold u U) ≤ segmentLength T U := by
@@ -392,14 +390,14 @@ private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : B
     rw [fold_chart, if_pos rfl, dist_radial hx _ (norm_nonneg _)]
     convert h using 1
     rw [show segmentLength (onOrthant false x y) starTree = ‖plane x y‖ by
-      rw [star_eq false, segment_chart, norm_plane_zero, dist_zero_right], star_eq true,
-      segment_chart, norm_plane_zero, dist_zero_left]
+      rw [star_eq false, segment_chart, NNReal.coe_zero, norm_plane_zero, dist_zero_right], star_eq true,
+      segment_chart, NNReal.coe_zero, norm_plane_zero, dist_zero_left]
 
 
 private lemma fold_atom (x : Plane) (k : Fin 3) :
     fold (direction x) (tree k) = projected x k := by
-  fin_cases k <;> simp [tree, fold_chart, projected, coords, onOrthant_eval, edge,
-    direction, div_eq_mul_inv, smul_smul, neg_smul]
+  fin_cases k <;> simp [tree, fold_chart, projected, coords_chart, direction, div_eq_mul_inv,
+    smul_smul, neg_smul]
 
 private lemma atom_dist (x y : ℝ≥0) (hx : plane x y ≠ 0) (k : Fin 3) :
     bhvDist (onOrthant false x y) (tree k) = dist (plane x y) (projected (plane x y) k) := by
@@ -430,7 +428,7 @@ theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ freche
   apply le_trans _ hupper
   unfold frechet baseTree
   simp_rw [atom_dist 1 1 hx, projected_base, dist_plane_sq]
-  norm_num [mass, Fin.sum_univ_succ]
+  norm_num [mass, Fin.sum_univ_succ, projected_base]
   nlinarith [sq_nonneg (t 0 - 1), sq_nonneg (t 1 - 1)]
 
 /-- For each support tree its modified log coordinates are continuous as the positive base
@@ -440,8 +438,8 @@ Sources: Willis, arXiv:1607.08288v2, Proposition 1; this finite-support chart ca
 theorem projected_continuousAt (k : Fin 3) : ContinuousAt (fun x => projected x k) (plane 1 1) := by
   by_cases h : k = 2
   · simp only [projected, h, ↓reduceIte]
-    apply ContinuousAt.smul _ continuousAt_id
-    exact continuousAt_const.div continuous_norm.continuousAt (by rw [norm_diag 1 (by norm_num)]; positivity)
+    have hne : ‖plane 1 1‖ ≠ 0 := by rw [norm_diag 1 (by norm_num)]; positivity
+    fun_prop (disch := exact hne)
   · simpa only [projected, h, ↓reduceIte] using (continuousAt_const (y := coords false (tree k)))
 
 /-- The unstructured confidence set for a sample represented in its fitted chart is the inverse
