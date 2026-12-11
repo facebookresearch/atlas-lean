@@ -63,12 +63,21 @@ Sources: Swenson and El-Mabrouk (2012), “Trees” and the proof of Theorem 1. 
 def pairClade {V Γ : Type*} [Fintype V] (T : RootedBinTree V) (f : Γ → V) (a b : Γ) : Set Γ :=
   {z | ∀ u, T.Le (f a) u → T.Le (f b) u → T.Le (f z) u}
 
+/-- In a finite rooted binary tree with vertex labelling `f`, let `u` be the LCA of `f a,f b`.
+Then `z` belongs to their pair cluster exactly when `f z` descends from `u`, including equality.
+Sources: Swenson and El-Mabrouk (2012), “Trees” and Definition 5; characterization derived here. -/
+theorem mem_pairClade_iff_of_isPairLCA {V Γ : Type*} [Fintype V] {T : RootedBinTree V}
+    {f : Γ → V} {a b z : Γ} {u : V} (hu : IsPairLCA T (f a) (f b) u) :
+    z ∈ pairClade T f a b ↔ T.Le (f z) u :=
+  ⟨fun h => h u hu.1 hu.2.1, fun h v ha hb => le_trans T h (hu.2.2 v ha hb)⟩
+
 variable {V : Type*} [Fintype V]
 
 /-- The mutant edges on the root-to-`v` path, represented by their lower endpoints. Equality
 of traces at an ancestor and a descendant means no mutant edge intervened: the descendant
 retained the ancestral function throughout, not merely a function with the same final name.
-Sources: Swenson and El-Mabrouk (2012), Definition 3 and Hypothesis 1; path encoding derived here. -/
+Sources: Swenson and El-Mabrouk (2012), Definition 3 and Hypothesis 1; path encoding derived
+here. -/
 def History.mutantTrace (H : History V) (v : V) : Set V :=
   {m | (∃ d, H.mutant d = some m) ∧ H.tree.Le v m}
 
@@ -155,9 +164,11 @@ private theorem trace_ne_of_paralogs {H : History V} {d : V} {x y : H.extant}
   · exact apart _ hc hxc (side.mp hxc)
   · exact apart _ he (side.mpr hye) hye
 
-/-- If an extant isortholog pair survives at a speciation `s` and an extant paralog pair
-survives at a duplication `d` below `s`, the true tree restricted to extant leaves fails
-isolocalization. The two pairs need not share a gene; `d = s` is already excluded by the labels.
+/-- The true history restricted to its extant leaves fails isolocalization under these hypotheses:
+* At `s`, an extant isortholog pair survives a speciation.
+* At `d`, an extant paralog pair survives a duplication.
+* The duplication `d` descends from `s` (equality is excluded by the event labels).
+The pairs need not share a gene.
 Sources: Swenson and El-Mabrouk (2012), Theorem 1. -/
 theorem not_isolocalized_of_surviving_duplication (H : History V) {s d : V}
     (hs : ∃ a b, H.IsorthologsAt s a b) (hd : ∃ x y, H.ParalogsAt d x y)
@@ -166,7 +177,7 @@ theorem not_isolocalized_of_surviving_duplication (H : History V) {s d : V}
   obtain ⟨x, y, hxy⟩ := hd
   intro iso
   have mono {z : H.extant} (hz : H.tree.Le z d) : z ∈ pairClade H.tree Subtype.val a b :=
-    fun u ha hb => le_trans H.tree (le_trans H.tree hz hds) (hab.2.2.1.2.2 u ha hb)
+    (mem_pairClade_iff_of_isPairLCA hab.2.2.1).mpr (le_trans H.tree hz hds)
   have group := iso a (Set.mem_univ _) b (Set.mem_univ _) ⟨s, hab⟩
   have hxa := trace_eq_of_sameGroup (group x (Set.mem_univ _) (mono hxy.2.1)).1
   have hya := trace_eq_of_sameGroup (group y (Set.mem_univ _) (mono hxy.2.2.1)).1
@@ -187,7 +198,8 @@ assignment `lab`, an LCA reconciliation matches the extant branching records of 
 an LCA map sending gene leaves to species leaves and all pair records agree (clusters and
 speciation/duplication labels). This is necessary for equivalence of histories; it does not
 require agreement on invisible losses.
-Sources: Swenson and El-Mabrouk (2012), “Reconciliation” and Corollary 1; observable test derived here. -/
+Sources: Swenson and El-Mabrouk (2012), “Reconciliation” and Corollary 1; observable test
+derived here. -/
 def History.MatchesReconciliation (H : History V) (G : RootedBinTree W)
     (leaf : H.extant ≃ {w // G.IsLeaf w}) (T : RootedBinTree S) (lab : W → S) : Prop :=
   ∃ M, IsLCAReconciliation G T lab M ∧ (∀ w, G.IsLeaf w → T.IsLeaf (lab w)) ∧
@@ -205,10 +217,13 @@ theorem not_matchesReconciliation_of_clades_ne (H : History V) (G : RootedBinTre
   rintro ⟨_, _, _, he⟩
   exact hne (funext fun a => funext fun b => congrArg Prod.fst (congrFun (congrFun he a) b))
 
-/-- For a gene tree `G` bijectively labelled by extant genes, if `G` is isolocalized, and the
-true history has a surviving speciation `s` above a surviving duplication `d`, their extant
-pair clusters differ. Thus even the topology required by any equivalent reconciliation fails,
-independently of the species tree and choice of reconciliation.
+/-- The gene tree and the loss-pruned history differ on an extant pair's cluster provided:
+* `G` is a rooted binary gene tree bijectively labelled by the extant genes of `H`.
+* An isortholog pair survives the speciation `s` in `H`.
+* A paralog pair survives the duplication `d` in `H`.
+* `d` descends from `s`.
+* The whole gene tree `G` is isolocalized for the true isorthology relation.
+Thus the topology required by an equivalent reconciliation already fails.
 Sources: Swenson and El-Mabrouk (2012), Corollary 1. -/
 theorem isolocalization_confounds_reconciliation (H : History V) (G : RootedBinTree W)
     (leaf : H.extant ≃ {w // G.IsLeaf w}) {s d : V}
@@ -218,11 +233,13 @@ theorem isolocalization_confounds_reconciliation (H : History V) (G : RootedBinT
   intro he
   exact not_isolocalized_of_surviving_duplication H hs hd hds (he ▸ iso)
 
-/-- Suppose the subtree of `G` at `r` is isolocalized and contains the three extant genes
-`a,b,z`. In the true history `a,b` survive speciation `s` as isorthologs, while `b,z` survive a
-duplication `d` below `s`. Then the extant pair clusters of the bijectively leaf-labelled `G`
-differ from those of the history: not even the topology of an equivalent reconciliation is
-possible. No isolocalization is required outside the subtree.
+/-- The gene tree and the loss-pruned history differ on an extant pair's cluster provided:
+* `G` is a rooted binary gene tree bijectively labelled by the extant genes of `H`.
+* `a,b` survive the speciation `s` as isorthologs in `H`.
+* `b,z` survive the duplication `d` as paralogs in `H`.
+* `d` descends from `s`.
+* `a`, `b` and `z` are all leaves of the subtree of `G` at `r`.
+* That subtree is isolocalized. No condition is imposed on the remainder of `G`.
 Sources: Swenson and El-Mabrouk (2012), Corollary 2. -/
 theorem subtree_isolocalization_confounds_reconciliation (H : History V) (G : RootedBinTree W)
     (leaf : H.extant ≃ {w // G.IsLeaf w}) {r : W} {s d : V} {a b z : H.extant}
@@ -231,8 +248,8 @@ theorem subtree_isolocalization_confounds_reconciliation (H : History V) (G : Ro
     (iso : H.IsolocalizedOn (pairClade G (fun i => (leaf i).val)) {i | G.Le (leaf i) r}) :
     pairClade G (fun i => (leaf i).val) ≠ pairClade H.tree Subtype.val := by
   intro he
-  have hin : z ∈ pairClade H.tree Subtype.val a b := fun u hau hbu =>
-    le_trans H.tree (le_trans H.tree hd.2.2.1 hds) (hs.2.2.1.2.2 u hau hbu)
+  have hin : z ∈ pairClade H.tree Subtype.val a b :=
+    (mem_pairClade_iff_of_isPairLCA hs.2.2.1).mpr (le_trans H.tree hd.2.2.1 hds)
   rw [← he] at hin
   exact trace_ne_of_paralogs hd (trace_eq_of_sameGroup ((iso a ha b hb ⟨s, hs⟩ z hz hin).2)).symm
 

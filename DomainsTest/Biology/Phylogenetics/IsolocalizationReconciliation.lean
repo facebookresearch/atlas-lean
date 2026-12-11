@@ -18,6 +18,8 @@ The root (4) speciates into gene 0 and vertex 3. Vertex 3 duplicates into the re
 mutant 2. The same duplication no longer survives when 2 is a loss instead of an observed gene.
 -/
 
+@[expose] public section
+
 namespace Biology.Phylogenetics.Isolocalization.Tests
 
 open WantedExt.Biology.ComputationalBiology.LCAReconciliationWanted
@@ -41,7 +43,7 @@ private theorem leaf_of_lt {v : Fin 5} (hv : v.val < 3) : tree.IsLeaf v := by
   classical
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro c hc
-  have hp : parent c = some v := (Finset.mem_filter.mp hc).2
+  have hp : parent c = some v := by simpa [RootedBinTree.children, tree] using hc
   fin_cases c <;> simp_all [parent] <;> omega
 
 private def history (n : Fin 4) : History (Fin 5) where
@@ -54,7 +56,7 @@ private def history (n : Fin 4) : History (Fin 5) where
     split at hm
     · obtain rfl := Option.some.inj hm
       subst d
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩
+      simp [RootedBinTree.children, tree, parent]
     · cases hm
 
 private theorem le_iff (x u : Fin 5) : tree.Le x u ↔
@@ -89,9 +91,9 @@ private theorem trace_iff (n : Fin 4) (x m : Fin 5) :
   · rintro ⟨rfl, hx⟩
     exact ⟨⟨3, rfl⟩, hx⟩
 
-private abbrev a : (history 3).extant := ⟨0, by decide⟩
-private abbrev b : (history 3).extant := ⟨1, by decide⟩
-private abbrev z : (history 3).extant := ⟨2, by decide⟩
+private abbrev a : (history 3).extant := ⟨0, show 0 < 3 by decide⟩
+private abbrev b : (history 3).extant := ⟨1, show 1 < 3 by decide⟩
+private abbrev z : (history 3).extant := ⟨2, show 2 < 3 by decide⟩
 
 private theorem survivingSpeciation : (history 3).IsorthologsAt 4 a b := by
   refine ⟨by decide, rfl, ?_, ?_, ?_⟩
@@ -114,6 +116,12 @@ private theorem survivingDuplication : (history 3).ParalogsAt 3 b z := by
 example : ¬ (history 3).IsolocalizedOn (pairClade tree Subtype.val) Set.univ :=
   not_isolocalized_of_surviving_duplication (history 3) ⟨a, b, survivingSpeciation⟩
     ⟨b, z, survivingDuplication⟩ ⟨1, rfl⟩
+
+-- Moving the mutant out of the isorthologs' cluster changes the observed rooted topology.
+example : z ∈ pairClade tree Subtype.val a b ∧
+    z ∉ pairClade tree (fun i : (history 3).extant => Equiv.swap (0 : Fin 5) 2 i.val) a b := by
+  simp only [pairClade, Set.mem_setOf_eq, le_iff]
+  decide
 
 example : ¬ ∃ x y, (history 2).ParalogsAt 3 x y := by
   rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _, h⟩
