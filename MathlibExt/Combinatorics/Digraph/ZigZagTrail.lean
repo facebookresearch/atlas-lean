@@ -97,7 +97,7 @@ Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networ
 implications for tree-based networks*, §4.1, https://doi.org/10.1137/19M1297403. -/
 def Alternates (head : Bool) : List G.Arc → Prop
   | [] | [_] => True
-  | a :: b :: t => Arc.endAt G head a = Arc.endAt G head b ∧ G.Alternates (!head) (b :: t)
+  | a :: b :: t => Arc.endAt G head a = Arc.endAt G head b ∧ Alternates (!head) (b :: t)
 
 private lemma one_of_two {A B : Type*} [Finite A] (f : A → B) (h₂ : ∀ v, {a | f a = v}.ncard ≤ 2)
     {x y z : A} (hne : x ≠ y) (hxy : f x = f y) (hxz : f x = f z) : z = x ∨ z = y := by
@@ -123,7 +123,7 @@ private lemma alternate_from [Finite V] (hi : ∀ v, (G.incoming v).ncard ≤ 2)
     have hac' : c ≠ a := fun he => (List.nodup_cons.mp hn).1
       (he ▸ List.mem_cons_of_mem b List.mem_cons_self)
     have hbc' : c ≠ b := fun he => (List.nodup_cons.mp hn.tail).1 (he ▸ List.mem_cons_self)
-    apply alternate_from G hi ho (!s) b c t hn.tail htail
+    apply alternate_from hi ho (!s) b c t hn.tail htail
     cases s with
     | false =>
       rcases hbc.2 with h | h
