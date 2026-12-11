@@ -26,7 +26,11 @@ specifies one edge of $L(M)$ joining $e$ to $f$. Thus parallel edges of $M$ are 
 in $L(M)$, and $L(M)$ has no loops.
 
 Source: J. McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§1, p. 2, before Lemma 1](https://arxiv.org/pdf/1508.01820v1#page=2). -/
+[§1, p. 2, before Lemma 1](https://arxiv.org/pdf/1508.01820v1#page=2).
+McDonald gives the shared-end multiplicities: two for parallel edges, one for adjacent
+nonparallel edges, and zero otherwise. The representation by an unordered pair and a shared
+endpoint is defined here; looplessness for this representation on arbitrary vertex and edge
+types is not stated in the source and is proved here. -/
 @[expose] public def lineMultigraph {V E : Type*} (M : EdgeIndexedMultigraph V E) :
     EdgeIndexedMultigraph E {p : Sym2 E × V // ¬p.1.IsDiag ∧ ∀ e ∈ p.1, M.Inc p.2 e} where
   ends p := p.val.1
