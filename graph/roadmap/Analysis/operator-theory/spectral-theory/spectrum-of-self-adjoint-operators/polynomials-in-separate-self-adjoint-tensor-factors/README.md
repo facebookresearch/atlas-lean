@@ -1,0 +1,9 @@
+# Polynomials in separate self-adjoint tensor factors
+
+These pages cover polynomial operators on distinct Hilbert tensor factors, their closed realizations, and the spectral formulas for two-factor products and sums.
+
+- [Tensor polynomial on the common power domain](tensor-polynomial-on-the-common-power-domain.md)
+- [Self-adjoint closure of a real tensor polynomial](self-adjoint-closure-of-a-real-tensor-polynomial.md)
+- [Spectral image formula for a tensor polynomial](spectral-image-formula-for-a-tensor-polynomial.md)
+- [Spectrum of the closed tensor product of two factors](spectrum-of-the-closed-tensor-product-of-two-factors.md)
+- [Spectrum of the closed tensor sum of two factors](spectrum-of-the-closed-tensor-sum-of-two-factors.md)
