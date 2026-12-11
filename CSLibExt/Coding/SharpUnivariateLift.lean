@@ -57,10 +57,12 @@ polynomial $P$ of ordinary degree exactly $b$. Here reduced means of degree less
 Every polynomial $Q$ over $L$ with the same evaluations has degree at least $b$, and if $Q$
 is reduced, it equals $P$. This includes $r=0$, when the chosen table is constant one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3, Proposition 13.3.5, p. 283, and §13.4, Exercise 13.19, p.
-288. This proves the sharpness direction for low total degree. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.5, p. 283, states $R_{q,m}(r)=rq^{m-1}$ in
+the low-order case; §13.4, Exercise 13.19, p. 288, asks for a lower bound via a product with
+prescribed roots. Here each prescribed coordinate power $X_i^r$ is shown to attain the bound
+for every linear coordinate bijection, with a unique reduced representative, including $r=0$. -/
 theorem sharp_coordinate_power_lift {K L : Type*} [Field K] [Field L] [Algebra K L]
     [Fintype K] [Fintype L] {m r : ℕ} (Φ : L ≃ₗ[K] (Fin m → K)) (hr : r < Fintype.card K) :
     0 < m ∧ ∀ i : Fin m, let f := (MvPolynomial.X i : MvPolynomial (Fin m) K) ^ r
