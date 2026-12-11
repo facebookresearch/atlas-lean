@@ -44,11 +44,11 @@ Ancestral State Reconstruction*, arXiv:0912.2577v1, Definition 1.1. -/
 noncomputable def edgeLaw (s δ ι : I) : List Bool → PMF (List Bool)
   | [] => PMF.pure []
   | x :: xs =>
-    let rest := edgeLaw s δ ι xs
-    let suffix := (coin ι).bind fun insert =>
-      if insert then (PMF.uniformFintype Bool).bind fun b => rest.map (b :: ·) else rest
-    (coin δ).bind fun erase =>
-      if erase then suffix else (coin s).bind fun flip => suffix.map ((x ^^ flip) :: ·)
+    let rest : PMF (List Bool) := edgeLaw s δ ι xs
+    let tailLaw : PMF (List Bool) := (coin ι).bind fun ins =>
+      if ins then (PMF.uniformFintype Bool).bind fun b => rest.map (b :: ·) else rest
+    (coin δ).bind fun del =>
+      if del then tailLaw else (coin s).bind fun f => tailLaw.map ((x ^^ f) :: ·)
 
 private theorem cons_nil_mass (p : PMF (List Bool)) (b : Bool) :
     (p.map (b :: ·)) [] = 0 := by simp [PMF.map_apply]
@@ -130,6 +130,10 @@ theorem rootLeafLaw_root (s δ ι : I) (d H k : ℕ) :
     (rootLeafLaw s δ ι d H k).map Prod.fst = PMF.uniformFintype (Fin k → Bool) := by
   unfold rootLeafLaw
   rw [PMF.map_bind]
-  simp only [PMF.map_comp, Function.comp_def, ← Function.const_def, PMF.map_const, PMF.bind_pure]
+  have hx (x : Fin k → Bool) :
+      ((leafLaw s δ ι d H (List.ofFn x)).map (Prod.mk x)).map Prod.fst = PMF.pure x := by
+    rw [PMF.map_comp]
+    exact PMF.map_const _ _
+  simp only [hx, PMF.bind_pure]
 
 end Phylogenetics.TreeTrace
