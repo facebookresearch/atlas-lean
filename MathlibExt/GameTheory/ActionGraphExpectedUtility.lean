@@ -180,11 +180,12 @@ theorem expectedUtility_eq_profiles {n : ℕ} [Fintype A] (a : A) (M : Fin n →
     rw [prod_eq_zero (mem_univ i) hz, zero_mul]
   · intro x; rfl
 
-/-- **Expected utility with mixed focal play.** Let the action set be finite. The graph assigns
-each action $a$ a neighborhood $S(a)$ and payoff table $u_a$. If the focal player independently
-uses distribution $r$, the weighted sum of the per-action table outputs equals its full expected
-payoff over focal actions and opponent profiles. The current player contributes one count when
-its own action belongs to its incoming neighborhood.
+/-- **Expected utility with mixed focal play.** Let the action set be finite. The graph assigns each
+action $a$ a neighborhood $S(a)$ and payoff table $u_a$. The opponents choose independently, and
+each opponent’s distribution is supported on the finite menu used to build the tables. If the focal
+player independently uses distribution $r$, the weighted sum of the per-action table outputs equals
+its full expected payoff over focal actions and opponent profiles. The current player contributes
+one count when its own action belongs to its incoming neighborhood.
 
 Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §6.5.3, Theorem 6.5.12, p. 192; the outer mixture is made explicit here. -/
@@ -272,14 +273,14 @@ private lemma layer_bound (n m : ℕ) (M : Fin n → Finset A) (hne : ∀ i, (M 
       _ = 2 * (n + 1) * m * K.card := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ inc
 
-/-- **Sparse and bounded-neighborhood costs.** Let $n$ be the opponent count, $m$ an upper
-bound on the size of each nonempty opponent menu, $d=|S|$, and $K$ the number of attainable
-opponent-count vectors. The circuit for a fixed focal action, including two gates per final
-table entry for its payoff dot product, uses at most $(2nm+2)K$ arithmetic gates, hence at
-most $(2nm+2)(n+1)^d$. Adding the fixed focal contribution translates the keys injectively,
-so $K$ counts distinct payoff-table addresses. This is a real-arithmetic bound, not a
-bit-complexity estimate. Focal mixing uses one such computation per focal action and two
-additional gates per action to aggregate their values.
+/-- **Sparse and bounded-neighborhood costs.** Suppose each of the $n$ opponents has a nonempty menu
+of size at most $m$. Let $d=|S|$ be the size of the focal action’s incoming neighborhood and $K$ the
+number of attainable opponent-count vectors. The circuit for a fixed focal action, including two
+gates per final table entry for its payoff dot product, uses at most $(2nm+2)K$ arithmetic gates,
+hence at most $(2nm+2)(n+1)^d$. Adding the fixed focal contribution translates the keys injectively,
+so $K$ counts distinct payoff-table addresses. This is a real-arithmetic bound, not a bit-complexity
+estimate. Focal mixing uses one such computation per focal action and two additional gates per
+action to aggregate their values.
 
 Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §6.5.3, Theorem 6.5.12, p. 192; the explicit bounds and counting
