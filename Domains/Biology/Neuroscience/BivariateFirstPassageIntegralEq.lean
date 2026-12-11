@@ -46,9 +46,10 @@ Assume the endpoints `X(t)` are measurable for `t≥0`.
 Assume the passage time `T` (with `-1` for no hit) and the mark `Z=X₂(T)` are measurable.
 Assume the time law has measurable nonnegative density `g` on each `[0,t]`, `t≥0`; its finite
 part need not have mass one.
-For every `t≥0`, the boundary-restart probability kernel `Pₜ(s,z)` from `(S,z)` at time `s`
-is the conditional law of `X(t)` given `(T,Z)=(s,z)`, almost everywhere on `0≤s≤t` for the
-joint time-mark law. This last hypothesis is the stopped strong Markov property used here.
+Assume the time-state transition kernels `Pₜ(s,x)` are probability kernels and give the
+conditional endpoint law given `X(s)=x` for every deterministic `0≤s≤t`.
+For every `t≥0`, assume `Pₜ(s,(S,z))` is the conditional law of `X(t)` given `(T,Z)=(s,z)`,
+almost everywhere on `0≤s≤t` for the joint time-mark law. This last hypothesis is the stopped strong Markov property used here.
 
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 §§2–3, equations (2)–(4), (7) and (16). -/
@@ -63,12 +64,14 @@ structure PassageLaw {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProb
   densityMeas : Measurable density
   timeLaw : ∀ t, 0 ≤ t → (μ.map (passageTime X S)).restrict (Icc 0 t) =
     (volume.restrict (Icc 0 t)).withDensity fun s => (density s : ℝ≥0∞)
-  restart : ℝ → Kernel (ℝ × ℝ) (ℝ × ℝ)
-  markov : ∀ t, IsMarkovKernel (restart t)
+  transition : ℝ → Kernel (ℝ × (ℝ × ℝ)) (ℝ × ℝ)
+  markov : ∀ t, IsMarkovKernel (transition t)
+  deterministic : ∀ s t, 0 ≤ s → s ≤ t →
+    condDistrib (X t) (X s) μ =ᵐ[μ.map (X s)] fun x => transition t (s, x)
   stopped : ∀ t, 0 ≤ t →
     condDistrib (X t) (fun ω => (passageTime X S ω, (X (passageTime X S ω) ω).2)) μ
       =ᵐ[(μ.map fun ω => (passageTime X S ω, (X (passageTime X S ω) ω).2)).restrict
-        (Icc 0 t ×ˢ univ)] restart t
+        (Icc 0 t ×ˢ univ)] fun p => transition t (p.1, S, p.2)
 
 namespace PassageLaw
 
@@ -85,7 +88,7 @@ at least `S` at time `t`. The restart specification determines this only almost 
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 Theorem 2, kernel following equation (18). -/
 noncomputable def averagedTail (L : PassageLaw μ X S) (p : ℝ × ℝ) : ℝ :=
-  ∫ z, (L.restart p.2 (p.1, z)).real (Prod.fst ⁻¹' Ici S)
+  ∫ z, (L.transition p.2 (p.1, S, z)).real (Prod.fst ⁻¹' Ici S)
     ∂condDistrib (fun ω => (X (passageTime X S ω) ω).2) (passageTime X S) μ p.1
 
 private theorem reached {t : ℝ} (ht : 0 ≤ t) {ω : Ω} (hx : S ≤ (X t ω).1) :
@@ -96,8 +99,8 @@ private theorem reached {t : ℝ} (ht : 0 ≤ t) {ω : Ω} (hx : S ≤ (X t ω).
   have hb : BddBelow a := ⟨0, fun _ hs => hs.1⟩
   have he : passageTime X S ω = sInf a := by
     have hex : ∃ j : ℝ, 0 ≤ j ∧ (X j ω).1 ∈ Ici S := ⟨t, ht, hx⟩
-    change (if ∃ j : ℝ, 0 ≤ j ∧ (X j ω).1 ∈ Ici S then (sInf a : WithTop ℝ) else ⊤).untopD
-      (-1) = _
+    change (if ∃ j : ℝ, 0 ≤ j ∧ (X j ω).1 ∈ Ici S then ↑(sInf a : ℝ)
+      else (⊤ : WithTop ℝ)).untopD (-1) = _
     rw [ite_eq_left hex]
   rw [he]
   exact ⟨le_csInf ha (fun _ hs => hs.1), csInf_le hb ⟨ht, hx⟩⟩
@@ -116,23 +119,25 @@ formulation is derived here. -/
 theorem renewalMeasure (L : PassageLaw μ X S) {t : ℝ} (ht : 0 ≤ t) {A : Set (ℝ × ℝ)}
     (hA : MeasurableSet A) (beyond : A ⊆ Prod.fst ⁻¹' Ici S) :
     μ.real (X t ⁻¹' A) = ∫ s in (0 : ℝ)..t, (L.density s : ℝ) *
-      ∫ z, (L.restart t (s, z)).real A
+      ∫ z, (L.transition t (s, S, z)).real A
         ∂condDistrib (fun ω => (X (passageTime X S ω) ω).2) (passageTime X S) μ s := by
   let Z ω := (X (passageTime X S ω) ω).2
   let η := condDistrib Z (passageTime X S) μ
   let := L.markov t
-  let f (s : ℝ) := ∫⁻ z, L.restart t (s, z) A ∂η s
-  have hf : Measurable f := (Kernel.measurable_coe (L.restart t) hA).lintegral_kernel_prod_right'
+  let κ := (L.transition t).comap (fun p : ℝ × ℝ => (p.1, S, p.2))
+    (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))
+  let f (s : ℝ) := ∫⁻ z, κ (s, z) A ∂η s
+  have hf : Measurable f := (Kernel.measurable_coe κ hA).lintegral_kernel_prod_right'
   have hf' (s : ℝ) : f s < ∞ := by
     have hle : f s ≤ ∫⁻ _ : ℝ, (1 : ℝ≥0∞) ∂η s :=
       lintegral_mono fun z => prob_le_one
     simpa using hle.trans_lt (by simp)
-  have hr (s : ℝ) : (f s).toReal = ∫ z, (L.restart t (s, z)).real A ∂η s := by
+  have hr (s : ℝ) : (f s).toReal = ∫ z, (L.transition t (s, S, z)).real A ∂η s := by
     symm
     apply integral_toReal
-    · exact ((Kernel.measurable_coe _ hA).comp (measurable_const.prodMk measurable_id)).aemeasurable
+    · exact ((Kernel.measurable_coe κ hA).comp (measurable_const.prodMk measurable_id)).aemeasurable
     · exact .of_forall fun _ => measure_lt_top _ _
-  have he := measure_preimage_eq_setLIntegral_marked L.timeMeas L.markMeas
+  have he := measure_preimage_eq_setLIntegral_marked (κ := κ) L.timeMeas L.markMeas
     (L.endpoint t ht).aemeasurable measurableSet_Icc hA
     (fun _ hx => reached ht (beyond hx)) (L.stopped t ht)
   change μ (X t ⁻¹' A) = ∫⁻ s in Icc 0 t, f s ∂μ.map (passageTime X S) at he
@@ -168,8 +173,8 @@ Assume passage data `L` with density `g` continuous on `[0,∞)`.
 Assume `K,D` form a regular Volterra kernel and its time derivative.
 Assume `K` agrees with the averaged tail on `0<s<t`.
 Fix `t≥0` with `K(t,t) ≠ 0`.
-The density equals the right derivative of the crossing probability minus `∫₀ᵗ g(s)D(s,t) ds`, divided by
-`K(t,t)`. This is the diagonal trace of `K`, not a prescribed instantaneous probability.
+The density equals the right derivative of the crossing probability minus `∫₀ᵗ g(s)D(s,t) ds`,
+divided by `K(t,t)`. This is the diagonal trace of `K`, not a prescribed instantaneous probability.
 
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 Theorem 2, equation (16); the second-kind equation is derived here by right differentiation. -/
@@ -203,6 +208,19 @@ theorem uniqueFirstKind (L : PassageLaw μ X S) {K D : ℝ × ℝ → ℝ} (reg 
   reg.eqOn_of_integral_eq diag hv hg fun t ht =>
     (sol t ht).symm.trans (L.regular_eq agree t ht).symm
 
+private theorem fromOrigin (L : PassageLaw μ X S) {t : ℝ} (ht : 0 ≤ t) :
+    μ.map (X t) = L.transition t (0, 0) := by
+  have h₀ : μ.map (X 0) = Measure.dirac 0 := by
+    calc
+      _ = μ.map (fun _ => (0 : ℝ × ℝ)) := Measure.map_congr L.origin
+      _ = _ := by simp [Measure.map_const]
+  have hc := L.deterministic 0 t le_rfl ht
+  rw [h₀, Filter.EventuallyEq, ae_dirac_eq] at hc
+  have h := condDistrib_comp_map (L.endpoint 0 le_rfl).aemeasurable (L.endpoint t ht).aemeasurable
+  change (μ.map (X 0)).bind (condDistrib (X t) (X 0) μ) = μ.map (X t) at h
+  rw [h₀, Measure.dirac_bind (Kernel.measurable _) _] at h
+  exact h.symm.trans hc
+
 private theorem twice_tail {E : Type*} [MeasurableSpace E] (ν : Measure E) {Y : E → ℝ}
     (hY : Measurable Y) {m S : ℝ} {v : ℝ≥0} (hv : v ≠ 0) (h : ν.map Y = gaussianReal m v) :
     2 * ν.real (Y ⁻¹' Ici S) = 1 - erf ((S - m) / √(2 * (v : ℝ))) := by
@@ -213,7 +231,8 @@ private theorem twice_tail {E : Type*} [MeasurableSpace E] (ν : Measure E) {Y :
 
 /-- **Gaussian first-kind equation.**
 Fix `t>0` and passage data `L`.
-Suppose `X₁(t)` has Gaussian law with mean `m₀` and positive variance `v₀`.
+Suppose the transition from the origin at zero to time `t` has first marginal Gaussian with
+mean `m₀` and positive variance `v₀`.
 For every `0<s<t` and mark `z`, suppose the first restart marginal has Gaussian law with
 mean `m(s,z)` and positive variance `v(s,z)`.
 Then twice the initial upper tail `1-erf((S-m₀)/√(2v₀))` equals
@@ -223,14 +242,18 @@ No nonzero variance is required at `s=t`.
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 Corollary 3, equation (19), with the first marginal mean and variance of equations (11)–(12). -/
 theorem gaussianFirstKind (L : PassageLaw μ X S) {t : ℝ} (ht : 0 < t) {m₀ : ℝ} {v₀ : ℝ≥0}
-    (hv₀ : v₀ ≠ 0) (initial : μ.map (fun ω => (X t ω).1) = gaussianReal m₀ v₀)
+    (hv₀ : v₀ ≠ 0) (initial : (L.transition t (0, 0)).map Prod.fst = gaussianReal m₀ v₀)
     {m : ℝ → ℝ → ℝ} {v : ℝ → ℝ → ℝ≥0}
     (hv : ∀ s ∈ Ioo 0 t, ∀ z, v s z ≠ 0)
-    (gauss : ∀ s ∈ Ioo 0 t, ∀ z, (L.restart t (s, z)).map Prod.fst = gaussianReal (m s z) (v s z)) :
+    (gauss : ∀ s ∈ Ioo 0 t, ∀ z,
+      (L.transition t (s, S, z)).map Prod.fst = gaussianReal (m s z) (v s z)) :
     1 - erf ((S - m₀) / √(2 * (v₀ : ℝ))) = ∫ s in (0 : ℝ)..t, (L.density s : ℝ) *
       ∫ z, 1 - erf ((S - m s z) / √(2 * (v s z : ℝ)))
         ∂condDistrib (fun ω => (X (passageTime X S ω) ω).2) (passageTime X S) μ s := by
-  rw [← twice_tail μ ((L.endpoint t ht.le).fst) hv₀ initial (S := S)]
+  have hm : μ.map (fun ω => (X t ω).1) = gaussianReal m₀ v₀ := by
+    rw [← L.fromOrigin ht.le, Measure.map_map measurable_fst (L.endpoint t ht.le)] at initial
+    exact initial
+  rw [← twice_tail μ ((L.endpoint t ht.le).fst) hv₀ hm (S := S)]
   change 2 * μ.real {ω | S ≤ (X t ω).1} = _
   rw [L.firstKind ht.le, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr_Ioo_of_le ht.le
