@@ -19,6 +19,10 @@ If $f$ is jointly $C^\infty$ on $\Omega$, then so is $u$: every mixed derivative
 - [Fundamental solution of the heat equation](../heat-kernel.md): use the positive-time Gaussian and extend it by zero for negative time. Away from the space-time origin this extension is smooth: at a nonzero spatial separation the Gaussian exponential dominates every inverse power of the time lag.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): in the convolution with $\chi f$, translate derivatives onto the smooth compact source. In the separated term differentiate the smooth kernel instead. On a smaller cylinder these bounds apply to every derivative order.
 
+## Expansion
+
+Attach the smoothness of the one-dimensional heat kernel extended by zero to nonpositive times, jointly in $(t,x)$ on $\mathbb R^2\setminus\{(0,0)\}$, with all derivatives tending to zero as $t\downarrow0$ at fixed $x\ne0$; Ivrii defers the proof of Theorem 3.1.5 (p. 105).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=115), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.1.3, (3.1.18), p. 104, and Theorem 3.1.5, p. 105. Ivrii states the interior result there and defers its proof; the cutoff argument indicated above is an independent verification.
