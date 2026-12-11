@@ -95,8 +95,8 @@ theorem exists_continuousOn_extension_punctured_interval {f : ℝ → ℝ}
  differentiable and $|f'(x)|$ is bounded on $(0,1)$, there is a real function $g$, continuous on
 $[0,1)$, that agrees with $f$ on $(0,1)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise 4.2.14(a), p. 170,
-<https://www.jirka.org/ra/>. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise
+4.2.14(a), p. 170, <https://www.jirka.org/ra/>. -/
 theorem exists_continuous_extension_of_bounded_deriv {f : ℝ → ℝ}
     (hd : DifferentiableOn ℝ f (Ioo 0 1)) (hbound : ∃ C : ℝ≥0, ∀ x ∈ Ioo 0 1, ‖deriv f x‖₊ ≤ C) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Ico 0 1) ∧ EqOn g f (Ioo 0 1) := by
@@ -111,8 +111,8 @@ theorem exists_continuous_extension_of_bounded_deriv {f : ℝ → ℝ}
  differentiable. If $f'(x)\to L$ as $x\downarrow 0$, then there is a real function $g$ continuous
 on $[0,1)$, equal to $f$ on $(0,1)$, with right derivative $L$ at $0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise 4.2.14(c), p. 170,
-<https://www.jirka.org/ra/>. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise
+4.2.14(c), p. 170, <https://www.jirka.org/ra/>. -/
 theorem exists_extension_hasDerivWithinAt_of_tendsto_deriv {f : ℝ → ℝ} {L : ℝ}
     (hd : DifferentiableOn ℝ f (Ioo 0 1)) (hL : Tendsto (deriv f) (𝓝[>] 0) (𝓝 L)) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Ico 0 1) ∧ EqOn g f (Ioo 0 1) ∧
