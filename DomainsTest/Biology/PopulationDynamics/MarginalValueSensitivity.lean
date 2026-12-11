@@ -128,7 +128,7 @@ example : skipped.stay 0 false = 0 ∧ skipped.slope true (0, 1) = 2 ∧
 -- type's negative-time extension varies with the attribute even arbitrarily close to time 0.
 private noncomputable def clipped (s : ℝ → ℝ) : Habitat Bool :=
   { skipped with
-    gain := fun k z => if k then max z.1 0 * (4 * z.2 - z.2 ^ 2)
+    gain := fun k z => if k then max z.1 0 * (4 * z.2 - z.2 ^ 2) - max (z.2 - 2) 0 ^ 2
       else if z.2 < 0 then 3 + z.1 * z.2 ^ 2 else 3
     stay := fun y k => if k then s y else 0 }
 
@@ -149,11 +149,16 @@ example (s : ℝ → ℝ) (h1 : s 1 = 1) (h : (clipped s).RegularAt 1)
     (show 0 < (clipped s).stay 1 true by norm_num [clipped, h1]) hs hc
     (fun t => 4 * t - t ^ 2)
   · filter_upwards [Ioi_mem_nhds (show (0 : ℝ) < 1 by norm_num)] with y hy
-    exact .of_forall fun t => by simp [clipped, max_eq_left (Set.mem_Ioi.mp hy).le]
+    have ht : Set.Iio (2 : ℝ) ∈ 𝓝[Set.Ici 0] ((clipped s).stay 1 true) :=
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num [clipped, h1]))
+    filter_upwards [ht] with t hlt
+    simp [clipped, max_eq_left (Set.mem_Ioi.mp hy).le, max_eq_right (sub_nonpos.mpr hlt.le)]
   · exact deriv_const _ _
   · intro j; cases j <;> norm_num [clipped, h1]
 
--- Neither global scaling nor constancy of the nonfocal negative-time extension holds here.
+-- The same model fails the global laws at a negative attribute, a distant feasible residence,
+-- and a negative residence on the skipped patch.
 example (s : ℝ → ℝ) : (clipped s).gain true (-1, 1) ≠ -1 * (4 * 1 - 1 ^ 2) ∧
+    (clipped s).gain true (1, 3) ≠ 1 * (4 * 3 - 3 ^ 2) ∧
     (clipped s).gain false (1, -1) ≠ (clipped s).gain false (2, -1) := by
   norm_num [clipped]
