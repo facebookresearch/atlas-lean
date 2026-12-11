@@ -14,10 +14,11 @@ has norm one and belongs to $\mathcal H_{\ell,\ell}$. In particular it has third
 
 - [Shifts and norms on a joint orbital weight](shifts-and-norms-on-a-joint-orbital-weight.md)
 - [Gaussian integral](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Segal–Bargmann–Fock space](../../../Analysis/harmonic-analysis/time-frequency-representations/segal-bargmann-fock-space.md): its one-variable normalized monomial, rescaled by $x_1+i x_2=\sqrt{\pi}\,w$, gives the planar Gaussian squared norm $\ell!$ of $(x_1+i x_2)^\ell$ with measure $\pi^{-1}e^{-(x_1^2+x_2^2)}\,dx_1\,dx_2$.
 
 ## Expansion
 
-Attach the $x_+=x_1+ix_2$ commutators in (8.31) used to increase the highest weight from the Gaussian in (8.30), and the norm calculation for (8.32), p. 212.
+Attach the $x_+=x_1+ix_2$ commutators in (8.31) and their use to raise the joint highest weight from (8.30) to (8.32), p. 212.
 
 ## Sources
 
