@@ -17,5 +17,5 @@ Let $F$ be a field and $n\ge 2$. A matrix is central in $\mathrm{SL}_n(F)$ if an
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §3, proof of Theorem 3.2, p. 4 (degree two), and §4, proof of Theorem 4.1, p. 5 (higher degree).
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §3, proof of Theorem 3.2, p. 4 (degree two), and §4, proof of Theorem 4.1, p. 5 (higher degree); in higher degree the kernel of the action on projective lines is computed there, and its identification with the center is left to the reader.
 - Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.3.2, p. 59, for the determinant condition on scalar matrices.
