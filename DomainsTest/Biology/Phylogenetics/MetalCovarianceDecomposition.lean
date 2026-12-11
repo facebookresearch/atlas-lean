@@ -42,7 +42,6 @@ example (r : ℝ≥0) : (∫ χ, agreement (0, 2) χ * agreement (1, 3) χ
     ∂(quartetColumnLaw r tree).toMeasure) = ∑ k : Fin 4,
       jcProb r 5 0 k * jcProb r 4 0 k * jcProb r 6 0 k := by
   rw [quartet_jointAgreement]
-  change _ = _
   have hs : tree.shared (0, 2) (1, 3) = 5 := by change (0 + 5 : ℝ≥0) = 5; norm_num
   have hp : tree.path (0, 2) = 9 := by change (0 + 5 + 3 + 1 : ℝ≥0) = 9; norm_num
   have hq : tree.path (1, 3) = 11 := by change (0 + 5 + 4 + 2 : ℝ≥0) = 11; norm_num

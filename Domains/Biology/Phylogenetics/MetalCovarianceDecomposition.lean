@@ -711,7 +711,8 @@ private def quartetKernel (r : ℝ≥0) : Kernel Quartet (Fin 4 → Fin 4) where
     apply Finset.measurable_fun_sum
     intro χ _
     by_cases h : χ ∈ s
-    · simpa only [Set.indicator_of_mem h] using measurable_column (4 * r / 3) layout χ
+    · simp only [Set.indicator_of_mem h, quartetColumnLaw]
+      exact measurable_column (4 * r / 3) layout χ
     · simp [Set.indicator_of_notMem h, measurable_const]
 
 private instance (r : ℝ≥0) : IsMarkovKernel (quartetKernel r) :=
@@ -744,17 +745,18 @@ Sources: Aliatimis et al. (2026), Propositions 3 and 5, equations (3), (4) and (
   overlap p q t := t.shared p q
   overlap_le p q t := by
     apply le_min
-    · change common p q _ ≤ lengthOn p _
-      rw [length_parts _ p q]; exact le_add_self
-    · change common p q _ ≤ lengthOn q _
-      rw [common_symm, length_parts _ q p]; exact le_add_self
+    · rw [shared_eq, path_eq, length_parts _ p q]
+      exact le_add_self
+    · rw [shared_eq, path_eq, common_symm p q, length_parts _ q p]
+      exact le_add_self
   single p t := by
     change (∫ u, agreement p (drawQuartet r t u)) = _
     rw [draw_integral, quartet_agreement, standard_rate]
     simp [jcProb]
   joint p q t := by
     change (∫ u, (fun χ ↦ agreement p χ * agreement q χ) (drawQuartet r t u)) = _
-    rw [draw_integral, quartet_jointAgreement, standard_rate]
+    rw [draw_integral r t (fun χ ↦ agreement p χ * agreement q χ),
+      quartet_jointAgreement, standard_rate]
 
 /-- At each quartet and each conventional JC rate `r ≥ 0`, the whole simulated column, not
 just its first two agreement moments, has the uniform-root independent-edge Markov law.
