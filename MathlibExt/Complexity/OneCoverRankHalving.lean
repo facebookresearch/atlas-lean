@@ -155,9 +155,8 @@ of worst-case depth at most $2ed$ bits. Since complementing a Boolean matrix cha
 at most one, the same conclusion holds if the original matrix has rank plus one below $2^d$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Theorem 2.22, p. 43, and inequality (2.2), p. 38.
-The finite bit budgets here include an unused-rectangle message for each player. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem one_cover_rank_protocol {r e d : ℕ} {X Y : Type} [Finite X] [Fintype Y]
     (f : X → Y → Bool) (A : Fin r → Finset X) (B : Fin r → Finset Y)
     (cov : ∀ x y, f x y = true ↔ ∃ i, x ∈ A i ∧ y ∈ B i) (words : r + 1 ≤ 2 ^ e)
