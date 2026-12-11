@@ -32,6 +32,15 @@ example (t : Set.Ioo (0 : ℝ) 1) (n : ℕ) : hellinger 0 2 0 1 t n 1 =
   simpa using (hellinger_exact (αA := 0) (αH := 0) (βA := 2) (βH := 1)
     (by norm_num) (by norm_num) (by norm_num) (by simp) t (x := 1) (by decide)).1 n
 
+-- At two generations the immigration contribution contains both a₁ and a₂.
+example (t : Set.Ioo (0 : ℝ) 1) :
+    let a := slope ((2 : ℝ) ^ (t : ℝ)) ((t : ℝ) * 2 + (1 - (t : ℝ)))
+    hellinger 4 2 2 1 t 2 3 = exp (a 2 * 3 + 2 * (a 1 + a 2)) := by
+  have h := (hellinger_exact (αA := 4) (βA := 2) (αH := 2) (βH := 1) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) t (x := 3) (by decide)).1 2
+  norm_num [Finset.sum_range_succ] at h ⊢
+  exact h
+
 -- Positive proportional immigration still gives strict decrease across the critical threshold.
 example (t : Set.Ioo (0 : ℝ) 1) : StrictAnti (fun n => hellinger 4 2 2 1 t n 3) :=
   (hellinger_exact (by norm_num) (by norm_num) (by norm_num) (by norm_num) t (by decide)).2
