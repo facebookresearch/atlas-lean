@@ -1,0 +1,26 @@
+# A uniform Berlekamp element has independent scalar coordinates
+
+Let $F$ have $q$ elements, let $f\in F[X]$ be monic and square-free of positive degree with $r$ monic irreducible factors, and choose an $F$-basis $\beta_1,\ldots,\beta_r$ of $B_f$. Choose the scalars $c_1,\ldots,c_r$ independently and uniformly in $F$. Then $\beta=\sum_i c_i\beta_i$ is uniform in $B_f$; its $r$ Chinese remainder coordinates are mutually independent and each is uniform on the scalar copy of $F$ in the corresponding factor field.
+
+## Depends on
+
+- [The Berlekamp subalgebra](fixed-subalgebra.md)
+- [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
+- [A basis of the fixed algebra counts irreducible factors](dimension-counts-the-factors.md)
+- [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+
+## Proof depends on
+
+- [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
+- [A basis of the fixed algebra counts irreducible factors](dimension-counts-the-factors.md)
+- [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+
+## Expansion
+
+The passage from a uniform basis-coordinate vector to uniform product coordinates uses a bijection of finite sets. The proof still needs the counting step that a uniform vector in the product has independent uniform coordinates.
+
+## Sources
+
+- Victor Shoup, [*A Computational Introduction to Number Theory and Algebra*](https://shoup.net/ntb/ntb-v2.pdf), version 2 (16 June 2008), §20.5, Stage 2, pp. 540–541, choice by random basis coefficients and distribution of the Chinese remainder coordinates.
