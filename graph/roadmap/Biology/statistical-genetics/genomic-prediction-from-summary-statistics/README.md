@@ -204,3 +204,13 @@
 - [Absolute risk is not proportional to relative risk](absolute-risk-not-proportional-relative.md)
 - [Mean disease hazard at age `a`](integral-disease-hazard-eq.md)
 - [Baseline-hazard recovery](baseline-hazard-eq-div-iff.md)
+
+## A logistic boosting step with additive and genotype-specific variant scores
+
+- [Working response of a logistic boosting step](working-response.md)
+- [Weight of a logistic boosting step](working-weight.md)
+- [Weight of a genotype class](class-weight.md)
+- [Weighted response of a genotype class](class-response.md)
+- [Intercept of the additive variant score](additive-intercept.md)
+- [Slope of the additive variant score](additive-slope.md)
+- [Boosting update](boost-update.md)

@@ -14,10 +14,6 @@ $$\sum_{i=1}^n \dot p_i\, f_i\bigl(P(t)\bigr) = \operatorname{Var}(f).$$
 
 The total rate of change is $\dot{\bar f} = \operatorname{Var}(f) + \sum_i p_i\,\frac{d}{dt}f_i(P(t))$, so $\dot{\bar f} = \operatorname{Var}(f) \ge 0$ only when the second (environmental) term vanishes, for instance when the $f_i$ are constant.
 
-## Depends on
-
-None.
-
 ## Expansion
 
 The quotient rule and the Lotka–Volterra equations give $\dot p_i = f_i p_i - p_i\sum_j f_j p_j$, the replicator equation. Then $\sum_i f_i\dot p_i = \sum_i f_i(f_i - \bar f)p_i$, and subtracting $\bar f\sum_i (f_i - \bar f)p_i = 0$ gives $\sum_i (f_i - \bar f)^2 p_i$. This is the reading of Fisher's theorem advocated by Price and Ewens: only the frequency-change term equals the variance, and it carries no guarantee that mean fitness increases.
