@@ -15,9 +15,11 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Detection by one binary parity check
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §1.3, Algorithm 1.3.1 and Proposition 1.3.10, p. 12.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.3, Algorithm 1.3.1 and Proposition 1.3.10, p. 12. The book gives
+a five-bit parity check and its detection guarantee for an odd number of errors. Here the
+characterization is bidirectional for a binary all-ones check on any finite coordinate set.
 -/
 
 public section
