@@ -780,4 +780,28 @@ theorem acyclicCover_pick_multifurcating_cherry {ρ t x y : V} {G : Finset (V ×
   rw [heq]
   exact ⟨_, hc⟩
 
+/-- Deleting any set of middle arcs preserves the existence of an acyclic cover if the result
+is already a phylogenetic network. The support tree and its vertex times survive unchanged;
+ordinary shapes can be rebuilt from that same tree. Suppression is not assumed in this lemma.
+Hypotheses: `G` is a finite rooted phylogenetic network with acyclic cover `P`.
+Hypotheses: `H` contains every arc outside `P.middle`, is a subgraph of `G`, and is itself a
+phylogenetic network with the same root `ρ`.
+Sources: van Iersel et al. (2021), doi:10.1016/j.aam.2021.102222, Definitions 2.10 and 2.13;
+the middle-arc deletion in §2.2 and Theorem 4.3. -/
+theorem exists_acyclicCover_of_delete_middle {ρ : V} {G H : Finset (V × V)} {P : CoverData V}
+    (hG : IsNetwork ρ G) (hP : IsAcyclicCover ρ G P) (hkeep : G \ P.middle ⊆ H)
+    (hsub : H ⊆ G) (hH : IsNetwork ρ H) : ∃ Q, IsAcyclicCover ρ H Q := by
+  obtain ⟨time, s⟩ := timed_of_acyclic hG hP
+  have smaller : TimedSupport ρ H (G \ P.middle) P.free time := by
+    refine ⟨hkeep, ?_, ?_, s.vertical, ?_⟩
+    · intro v hv
+      exact s.parent v (Finset.image_mono Prod.snd hsub hv)
+    · intro u hu
+      exact s.child u (Finset.image_mono Prod.fst hsub hu)
+    · intro m hm
+      obtain ⟨he, ht⟩ := Finset.mem_sdiff.mp hm
+      obtain ⟨hf, htime, hbelow⟩ := s.side m (Finset.mem_sdiff.mpr ⟨hsub he, ht⟩)
+      exact ⟨hf, htime, fun v hv => hbelow v (mem_child.mpr (hsub (mem_child.mp hv)))⟩
+  exact ⟨_, acyclic_of_timed hH smaller⟩
+
 end Phylogenetics.CherryCover
