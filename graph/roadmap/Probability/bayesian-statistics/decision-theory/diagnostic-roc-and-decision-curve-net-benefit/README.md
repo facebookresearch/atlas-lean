@@ -4,7 +4,7 @@ Decision-theoretic evaluation of diagnostic markers and prediction models via Vi
 
 - [Decision-curve net benefit](decision-curve-net-benefit.md)
 - [Youden's index and optimal ROC operating point](youden-index-and-optimal-roc-operating-point.md)
-- [DeLong nonparametric covariance for correlated ROC areas](delong-variance-for-correlated-roc-auc.md)
+- [DeLong nonparametric covariance for correlated ROC areas](delong-covariance/README.md)
 
 ## Related topics
 
