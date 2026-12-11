@@ -7,6 +7,7 @@
 ## Global
 
 - [Free stalks](free-localization-of-is-reduced-of-finra.md)
+- [Invertible modules and the Picard group](invertible-modules-and-the-picard-group/README.md)
 - [Finite modules of constant fibre rank over a reduced ring are projective](projective-of-is-reduced-of-finrank-fibe.md)
 
 ## Constant fibre rank at the maximal ideals of a reduced Jacobson ring
