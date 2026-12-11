@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Analysis.Calculus.XYOverNormSqDiscontinuity
 import MathlibExt.Topology.Continuity.PlaneQuotient
 
 /-! # The plane quotient on axes, diagonals and punctured balls -/
@@ -43,10 +44,11 @@ example (p : ℝ × ℝ) (hp : p ∈ ball (0, 0) 2 \ {(0, 0)}) : productOverSumS
   rw [h] at hi
   norm_num [mem_Icc] at hi
 
-example : ¬ ∀ F : ℝ × ℝ → ℝ, (∀ x, Continuous (fun y ↦ F (x, y))) →
-    (∀ y, Continuous (fun x ↦ F (x, y))) → Continuous F := by
-  intro h
-  exact not_continuous_productOverSumSquares
-    (h _ continuous_productOverSumSquares_sections.1 continuous_productOverSumSquares_sections.2)
+-- Noncontinuity is posed as an exercise in Jiří Lebl, Basic Analysis I, v6.3, §7.5,
+-- Exercise 7.5.2(b), p. 293, https://www.jirka.org/ra/.
+open MathlibExt.Analysis.Calculus.XYOverNormSqDiscontinuityWanted in
+example : ¬ Continuous Real.productOverSumSquares := fun hc ↦
+  (continuousOn_compl_and_not_continuousAt_mul_div_sq_add_sq Real.productOverSumSquares
+    ⟨fun _ _ ↦ rfl, by norm_num [Real.productOverSumSquares]⟩).2 hc.continuousAt
 
 end PlaneQuotientTest

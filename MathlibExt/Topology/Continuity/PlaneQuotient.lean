@@ -106,21 +106,4 @@ theorem image_productOverSumSquares_punctured_ball (r : ℝ) (hr : 0 < r) :
     have hd' : 1 + m ^ 2 ≠ 0 := by positivity
     field_simp
 
-/-- **Failure of continuity of the plane quotient.**
-The function $Q:\mathbb R^2\to\mathbb R$ is not continuous.
-
-Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §7.5,
-Exercise 7.5.2(b), p. 293, https://www.jirka.org/ra/. -/
-theorem not_continuous_productOverSumSquares : ¬ Continuous productOverSumSquares := by
-  intro h
-  obtain ⟨δ, hδ, hbound⟩ := Metric.continuousAt_iff.mp
-    (h.continuousAt (x := (0, 0))) (1 / 2) (by norm_num)
-  have hmem : (1 / 2 : ℝ) ∈ productOverSumSquares '' (ball (0, 0) δ \ {(0, 0)}) := by
-    rw [image_productOverSumSquares_punctured_ball δ hδ]
-    norm_num
-  obtain ⟨p, hp, he⟩ := hmem
-  have hb := hbound (mem_ball.mp hp.1)
-  rw [he] at hb
-  norm_num [productOverSumSquares, Real.dist_eq] at hb
-
 end Real
