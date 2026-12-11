@@ -44,15 +44,22 @@ theorem summable_neg_pow_mul_pow_div_prod_add_mul {b c : ℂ} (x : ℂ)
     rw [h0]
     exact summable_zero
   · -- Otherwise the ratio test applies: `‖f (n+1)‖ / ‖f n‖ = ‖x‖ / ‖c / b + (n+2)‖ → 0`.
-    refine summable_of_ratio_test_tendsto_lt_one (l := 0) (by norm_num) ?_ ?_
-    · apply Filter.Eventually.of_forall
+    have hnum_ne_zero : ∀ n : ℕ, (-b) ^ n * x ^ (n + 1) ≠ 0 := fun n =>
+      mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr hb)) (pow_ne_zero _ hx)
+    have hprod_ne_zero :
+        ∀ m : ℕ, ∏ r ∈ Finset.range m, (c + b * ((r + 1 : ℕ) : ℂ)) ≠ 0 := fun m =>
+      Finset.prod_ne_zero_iff.mpr fun r _ => hc r
+    have hfactor_eq :
+        ∀ n : ℕ, c + b * ((n + 1 + 1 : ℕ) : ℂ) = b * (c / b + ((n : ℂ) + 2)) := by
       intro n
-      simp only [ne_eq]
-      apply div_ne_zero
-      · exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr hb)) (pow_ne_zero _ hx)
-      · apply Finset.prod_ne_zero_iff.mpr
-        intro r _
-        exact hc r
+      push_cast
+      field_simp
+      ring
+    have hnormalized_factor_ne_zero : ∀ n : ℕ, c / b + ((n : ℂ) + 2) ≠ 0 := fun n hz =>
+      hc (n + 1) (by rw [hfactor_eq n, hz, mul_zero])
+    refine summable_of_ratio_test_tendsto_lt_one (l := 0) (by norm_num) ?_ ?_
+    · exact Filter.Eventually.of_forall fun n =>
+        div_ne_zero (hnum_ne_zero n) (hprod_ne_zero (n + 1))
     · have htop : Filter.Tendsto (fun n : ℕ => ‖c / b + ((n : ℂ) + 2)‖)
           Filter.atTop Filter.atTop := by
         have h1 : Filter.Tendsto (fun n : ℕ => ((n : ℝ) + (-‖c / b + 2‖)))
@@ -87,50 +94,15 @@ theorem summable_neg_pow_mul_pow_div_prod_add_mul {b c : ℂ} (x : ℂ)
             Finset.prod_range_succ _ _
           have hN : (-b : ℂ) ^ (n + 1) * x ^ (n + 1 + 1) =
               ((-b) ^ n * x ^ (n + 1)) * ((-b) * x) := by ring
-          have hcast : ((((n + 1 + 1 : ℕ))) : ℂ) = ((n : ℂ) + 2) := by
-            push_cast
-            ring
-          have hF : c + b * ((((n + 1 + 1 : ℕ))) : ℂ) =
-              b * (c / b + ((n : ℂ) + 2)) := by
-            rw [hcast]
-            field_simp
-          have hFne : c / b + ((n : ℂ) + 2) ≠ 0 := by
-            intro hz
-            apply hc (n + 1)
-            rw [hF, hz, mul_zero]
-          have hPne : (∏ r ∈ Finset.range (n + 1),
-              (c + b * (((r + 1 : ℕ)) : ℂ))) ≠ 0 := by
-            apply Finset.prod_ne_zero_iff.mpr
-            intro r _
-            exact hc r
-          rw [hPn, hN, hF]
-          field_simp
-        have hNn : ‖(-b : ℂ) ^ n * x ^ (n + 1)‖ ≠ 0 := by
-          apply ne_of_gt
-          apply norm_pos_iff.mpr
-          apply mul_ne_zero
-          · exact pow_ne_zero _ (neg_ne_zero.mpr hb)
-          · exact pow_ne_zero _ hx
+          rw [hPn, hN, hfactor_eq n]
+          field_simp [hprod_ne_zero (n + 1), hnormalized_factor_ne_zero n]
+        have hNn : ‖(-b : ℂ) ^ n * x ^ (n + 1)‖ ≠ 0 :=
+          norm_ne_zero_iff.mpr (hnum_ne_zero n)
         have hPn2 : ‖(∏ r ∈ Finset.range (n + 1),
-            (c + b * (((r + 1 : ℕ)) : ℂ)))‖ ≠ 0 := by
-          apply ne_of_gt
-          apply norm_pos_iff.mpr
-          apply Finset.prod_ne_zero_iff.mpr
-          intro r _
-          exact hc r
-        have hW : ‖c / b + ((n : ℂ) + 2)‖ ≠ 0 := by
-          apply ne_of_gt
-          apply norm_pos_iff.mpr
-          intro hz
-          apply hc (n + 1)
-          have hcast : ((((n + 1 + 1 : ℕ))) : ℂ) = ((n : ℂ) + 2) := by
-            push_cast
-            ring
-          have hF : c + b * ((((n + 1 + 1 : ℕ))) : ℂ) =
-              b * (c / b + ((n : ℂ) + 2)) := by
-            rw [hcast]
-            field_simp
-          rw [hF, hz, mul_zero]
+            (c + b * (((r + 1 : ℕ)) : ℂ)))‖ ≠ 0 :=
+          norm_ne_zero_iff.mpr (hprod_ne_zero (n + 1))
+        have hW : ‖c / b + ((n : ℂ) + 2)‖ ≠ 0 :=
+          norm_ne_zero_iff.mpr (hnormalized_factor_ne_zero n)
         have hB : (‖(-b : ℂ) ^ n * x ^ (n + 1)‖ /
             ‖(∏ r ∈ Finset.range (n + 1),
               (c + b * (((r + 1 : ℕ)) : ℂ)))‖) ≠ 0 :=

@@ -233,151 +233,20 @@ theorem caristi_fixedPoint
     (hφ_bdd : BddBelow (range φ))
     {T : X → X} (hT : ∀ x, dist x (T x) ≤ φ x - φ (T x)) :
     ∃ x, T x = x := by
-  -- Brønsted order sets: `S x` collects points reachable from `x` with paid displacement.
-  set S : X → Set X := fun x => {y | dist x y ≤ φ x - φ y} with hS_def
-  have hSx_mem : ∀ x : X, x ∈ S x := by
+  -- Pick `x₀` whose value is within `1` of the infimum of `φ`.
+  obtain ⟨_, ⟨x₀, rfl⟩, hx₀_lt⟩ :=
+    exists_lt_of_csInf_lt (range_nonempty φ) (lt_add_one (sInf (range φ)))
+  have hx₀ : ∀ x, φ x₀ ≤ φ x + 1 := by
     intro x
-    simp only [hS_def, Set.mem_ofPred_eq, dist_self, sub_self, le_refl]
-  -- Each `S x` is closed: it is a sublevel set of a lower semicontinuous function.
-  have hS_closed : ∀ x : X, IsClosed (S x) := by
-    intro x
-    have hcont : Continuous (fun y => dist x y) :=
-      Continuous.dist continuous_const continuous_id
-    have hlsc : LowerSemicontinuous (fun y => dist x y + φ y) :=
-      hcont.lowerSemicontinuous.add hφ_lsc
-    have heq : S x = (fun y => dist x y + φ y) ⁻¹' Iic (φ x) := by
-      ext y
-      simp only [hS_def, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Iic]
-      constructor <;> intro h <;> linarith
-    rw [heq]
-    exact hlsc.isClosed_preimage _
-  have hT_mem : ∀ x : X, T x ∈ S x := fun x => hT x
-  -- Order sets are nested along the order.
-  have hS_nested : ∀ x y : X, y ∈ S x → S y ⊆ S x := by
-    intro x y hy z hz
-    simp only [hS_def, Set.mem_ofPred_eq] at hy hz ⊢
-    calc dist x z ≤ dist x y + dist y z := dist_triangle _ _ _
-      _ ≤ (φ x - φ y) + (φ y - φ z) := add_le_add hy hz
-      _ = φ x - φ z := by ring
-  -- Moving inside `S x` does not increase `φ`.
-  have hφ_le : ∀ x y : X, y ∈ S x → φ y ≤ φ x := by
-    intro x y hy
-    simp only [hS_def, Set.mem_ofPred_eq] at hy
-    have hnn : 0 ≤ dist x y := dist_nonneg
+    have hinf : sInf (range φ) ≤ φ x := csInf_le hφ_bdd (mem_range_self x)
     linarith
-  have hbdd_of_subset : ∀ s : Set ℝ, s ⊆ range φ → BddBelow s := by
-    intro s hs
-    obtain ⟨b, hb⟩ := hφ_bdd
-    exact ⟨b, fun z hz => hb (hs hz)⟩
-  -- At each step we can pick a point of `S x` whose `φ`-value is nearly minimal.
-  have hstep : ∀ n : ℕ, ∀ x : X, ∃ y ∈ S x, φ y < sInf (φ '' S x) + (2 : ℝ)⁻¹ ^ n := by
-    intro n x
-    have hpos : (0 : ℝ) < (2 : ℝ)⁻¹ ^ n := pow_pos (by norm_num) n
-    have hne : (φ '' S x).Nonempty := ⟨φ x, x, hSx_mem x, rfl⟩
-    have hlt : sInf (φ '' S x) < sInf (φ '' S x) + (2 : ℝ)⁻¹ ^ n := by linarith
-    obtain ⟨a, ha_mem, ha_lt⟩ := exists_lt_of_csInf_lt hne hlt
-    obtain ⟨y, hy_mem, rfl⟩ := ha_mem
-    exact ⟨y, hy_mem, ha_lt⟩
-  choose F hF using hstep
-  obtain ⟨x₀⟩ := (inferInstance : Nonempty X)
-  let x : ℕ → X := fun n => Nat.rec (motive := fun _ => X) x₀ (fun n ih => F n ih) n
-  have hmem : ∀ n : ℕ, x (n + 1) ∈ S (x n) := fun n => (hF n (x n)).1
-  have hφstep : ∀ n : ℕ, φ (x (n + 1)) < sInf (φ '' S (x n)) + (2 : ℝ)⁻¹ ^ n :=
-    fun n => (hF n (x n)).2
-  -- Every tail of the sequence stays in the current order set.
-  have htail : ∀ n k : ℕ, n ≤ k → x k ∈ S (x n) := by
-    intro n k hnk
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hnk
-    clear hnk
-    induction d with
-    | zero => simpa using hSx_mem (x n)
-    | succ d ih =>
-        have heq : n + (d + 1) = (n + d) + 1 := by ring
-        rw [heq]
-        exact hS_nested _ _ ih (hmem (n + d))
-  have hanti : Antitone (φ ∘ x) := by
-    apply antitone_nat_of_succ_le
-    intro n
-    change φ (x (n + 1)) ≤ φ (x n)
-    exact hφ_le _ _ (hmem n)
-  have hrange_bdd : BddBelow (range (φ ∘ x)) :=
-    hbdd_of_subset _ (Set.range_comp_subset_range x φ)
-  set L : ℝ := ⨅ i, (φ ∘ x) i with hL_def
-  have hφ_lim : Filter.Tendsto (φ ∘ x) Filter.atTop (nhds L) :=
-    tendsto_atTop_ciInf hanti hrange_bdd
-  -- The sequence is Cauchy since `φ`-values converge and bound the distances.
-  have hC : CauchySeq x := by
-    rw [Metric.cauchySeq_iff]
-    intro ε hε
-    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hφ_lim) (ε / 2) (by linarith)
-    refine ⟨N, fun m hm n hn => ?_⟩
-    have e1 : dist (φ (x m)) L < ε / 2 := hN m hm
-    have e2 : dist (φ (x n)) L < ε / 2 := hN n hn
-    rw [Real.dist_eq] at e1 e2
-    rw [abs_lt] at e1 e2
-    rcases le_total m n with hmn | hmn
-    · have h1 : dist (x m) (x n) ≤ φ (x m) - φ (x n) := htail m n hmn
-      linarith [e1.1, e1.2, e2.1, e2.2]
-    · have h1 : dist (x n) (x m) ≤ φ (x n) - φ (x m) := htail n m hmn
-      rw [dist_comm]
-      linarith [e1.1, e1.2, e2.1, e2.2]
-  obtain ⟨xstar, hx_lim⟩ := cauchySeq_tendsto_of_complete hC
-  -- The limit lies in every order set, since they are closed and contain tails.
-  have hstar : ∀ n : ℕ, xstar ∈ S (x n) := by
-    intro n
-    exact (hS_closed (x n)).mem_of_tendsto hx_lim
-      (Filter.eventually_atTop.mpr ⟨n, fun k hk => htail n k hk⟩)
-  -- Lower semicontinuity bounds `φ` at the limit by the infimum of the values.
-  have hφstar : φ xstar ≤ L := by
-    apply le_of_forall_pos_le_add
-    intro ε hε
-    have hC' : IsClosed (φ ⁻¹' Iic (L + ε)) := hφ_lsc.isClosed_preimage (L + ε)
-    have hev : ∀ᶠ k : ℕ in Filter.atTop, x k ∈ φ ⁻¹' Iic (L + ε) := by
-      obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hφ_lim) ε hε
-      rw [Filter.eventually_atTop]
-      refine ⟨N, fun k hk => ?_⟩
-      have e : dist (φ (x k)) L < ε := hN k hk
-      rw [Real.dist_eq, abs_lt] at e
-      simp only [Set.mem_preimage, Set.mem_Iic]
-      linarith [e.2]
-    have hmem' := hC'.mem_of_tendsto hx_lim hev
-    simpa using hmem'
-  have hpow_lim : Filter.Tendsto (fun n : ℕ => (2 : ℝ)⁻¹ ^ n) Filter.atTop (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  -- Points of `S xstar` sit above the infimum `L`.
-  have hLy : ∀ y : X, y ∈ S xstar → L ≤ φ y := by
-    intro y hy
-    apply le_of_forall_pos_le_add
-    intro ε hε
-    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hpow_lim) ε hε
-    have e : (2 : ℝ)⁻¹ ^ N < ε := by
-      have h : dist ((2 : ℝ)⁻¹ ^ N) 0 < ε := hN N le_rfl
-      rw [Real.dist_eq, sub_zero, abs_of_pos (pow_pos (by norm_num) N)] at h
-      exact h
-    have hL1 : L ≤ φ (x (N + 1)) := ciInf_le hrange_bdd (N + 1)
-    have hL2 : φ (x (N + 1)) < sInf (φ '' S (x N)) + (2 : ℝ)⁻¹ ^ N := hφstep N
-    have hL3 : sInf (φ '' S (x N)) ≤ φ y :=
-      csInf_le (hbdd_of_subset _ (image_subset_range φ (S (x N))))
-        ⟨y, hS_nested _ _ (hstar N) hy, rfl⟩
-    linarith
-  -- Hence `S xstar` is a singleton: distances to the limit are squeezed to zero.
-  have hdist0 : ∀ y : X, y ∈ S xstar → dist xstar y = 0 := by
-    intro y hy
-    have hLHS : Filter.Tendsto (fun n : ℕ => dist (x n) y) Filter.atTop (nhds (dist xstar y)) :=
-      hx_lim.dist tendsto_const_nhds
-    have hRHS : Filter.Tendsto (fun n : ℕ => φ (x n) - φ y) Filter.atTop (nhds (L - φ y)) :=
-      hφ_lim.sub tendsto_const_nhds
-    have hle : dist xstar y ≤ L - φ y := by
-      apply le_of_tendsto_of_tendsto hLHS hRHS
-      exact Filter.Eventually.of_forall (fun n => hS_nested _ _ (hstar n) hy)
-    have hnn : 0 ≤ dist xstar y := dist_nonneg
-    have hLb := hLy y hy
-    linarith
-  have huniq : ∀ y : X, y ∈ S xstar → xstar = y := by
-    intro y hy
-    exact dist_eq_zero.mp (hdist0 y hy)
-  -- `T xstar ∈ S xstar`, so it must equal `xstar`.
-  have hfix : xstar = T xstar := huniq _ (hT_mem xstar)
-  exact ⟨xstar, hfix.symm⟩
+  -- Ekeland's principle with `ε = 1` gives a point that no other point improves on.
+  obtain ⟨xε, -, -, hxε⟩ := ekeland_variational_principle_general hφ_lsc hφ_bdd one_pos hx₀
+  refine ⟨xε, ?_⟩
+  -- If `T xε ≠ xε`, Caristi's inequality at `xε` contradicts this property.
+  by_contra hne
+  have hEk : φ xε < φ (T xε) + 1 * dist xε (T xε) := hxε (T xε) hne
+  have hCa : dist xε (T xε) ≤ φ xε - φ (T xε) := hT xε
+  linarith
 
 end MetaMathlibExt
