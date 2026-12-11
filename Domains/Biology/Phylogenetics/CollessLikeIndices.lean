@@ -25,22 +25,23 @@ import Mathlib.Tactic.Positivity
 Mir, Rotger and Rosselló generalize the Colless index of bifurcating trees to rooted trees without
 nodes of out-degree $1$. For a function $f : \mathbb N \to \mathbb R$, the $f$-size
 $\delta_f(T) = \sum_v f(\deg v)$ of a tree sums $f$ over the out-degrees of its nodes, and for a
-dissimilarity $D$, a function of lists of reals that vanishes on a non-empty list exactly when the
-list is constant, the Colless-like index $C_{D,f}(T)$ sums over the internal nodes the value of $D$
-at the $f$-sizes of the subtrees rooted at the children. The index is sound when it vanishes exactly
-on the fully symmetric trees, those whose nodes have pairwise isomorphic child subtrees.
+dissimilarity $D$, a function of lists of reals that is nonnegative on the non-empty lists, does not
+change when the entries of a list are permuted, and vanishes on a non-empty list exactly when its
+entries are all equal, the Colless-like index $C_{D,f}(T)$ sums over the internal nodes the value
+of $D$ at the $f$-sizes of the subtrees rooted at the children. The index is sound when it vanishes
+exactly on the fully symmetric trees, those whose nodes have pairwise isomorphic child subtrees.
 
 ## Main results
 
 - `fSize_leafCount_nodeCount`: the number of leaves and the number of nodes are $f$-sizes.
-- `isSound_iff`: $C_{D,f}$ is sound exactly when non-isomorphic fully symmetric trees have different
-  $f$-sizes.
+- `isSound_iff`: for a dissimilarity $D$, $C_{D,f}$ is sound exactly when non-isomorphic fully
+  symmetric trees without nodes of out-degree $1$ have different $f$-sizes.
 - `isSound_exp` and `isSound_log`: for $f(n) = e^n$ and for $f(n) = \ln(n + e)$, $C_{D,f}$ is sound
   for every dissimilarity $D$.
 - `isDissimilarity_mdm_sampleSd_sampleVar`: the mean deviation from the median, the sample standard
   deviation and the sample variance are dissimilarities.
-- `collessLike_ofPlaneTree`: on bifurcating trees the three indices are multiples of the Colless
-  index and of the quadratic Colless index.
+- `collessLike_ofPlaneTree`: for $f(0) + f(2) \ge 0$, on bifurcating trees the three indices are
+  multiples of the Colless index and of the quadratic Colless index.
 
 ## Notes
 
@@ -200,7 +201,8 @@ the number of nodes of $T$.
 
 Source: A. Mir, L. Rotger and F. Rosselló, "Sound Colless-like balance indices for multifurcating
 trees", PLOS ONE 13(9) (2018), e0203401, section "Colless-like indices", which is stated there for
-trees without nodes of out-degree $1$; the proofs are derived here. -/
+trees without nodes of out-degree $1$; here the tree is any rooted tree, and the proofs are derived
+here. -/
 theorem fSize_leafCount_nodeCount (t : RTree) :
     fSize (fun n => if n = 0 then 1 else 0) t = leafCount t ∧
       fSize (fun _ => 1) t = nodeCount t :=
@@ -418,7 +420,8 @@ every two fully symmetric trees $T_1, T_2 \in \mathcal T^*$ that are not isomorp
 
 Source: A. Mir, L. Rotger and F. Rosselló, "Sound Colless-like balance indices for multifurcating
 trees", PLOS ONE 13(9) (2018), e0203401, section "Sound Colless-like indices", Lemma 10, which is
-stated there for functions $f : \mathbb N \to \mathbb R_{\ge 0}$. -/
+stated there for functions $f : \mathbb N \to \mathbb R_{\ge 0}$; here $f$ is any function
+$\mathbb N \to \mathbb R$. -/
 theorem isSound_iff {D : List ℝ → ℝ} (hD : IsDissimilarity D) (f : ℕ → ℝ) :
     IsSound D f ↔ ∀ T₁ T₂ : RTree, NoUnary T₁ → NoUnary T₂ → FullySymmetric T₁ →
       FullySymmetric T₂ → ¬Iso T₁ T₂ → fSize f T₁ ≠ fSize f T₂ := by
@@ -536,11 +539,10 @@ private theorem const_iff {l : List ℝ} (hl : l ≠ []) :
   · rintro ⟨c, hc⟩ x hx y hy
     rw [hc x hx, hc y hy]
 
-/-- **The mean deviation from the median, the sample standard deviation and the sample variance are
-dissimilarities.** For a non-empty list $x = (x_1, \dots, x_k)$ of reals, let
-$\bar x = \frac{1}{k}\sum_{i=1}^k x_i$ be its mean and $\operatorname{Median}(x)$ its median, the
-middle entry of the list sorted in increasing order when $k$ is odd and the average of its two
-middle entries when $k$ is even. Let
+/-- **MDM, the sample standard deviation and the sample variance are dissimilarities.** For a
+non-empty list $x = (x_1, \dots, x_k)$ of reals, let $\bar x = \frac{1}{k}\sum_{i=1}^k x_i$ be its
+mean and $\operatorname{Median}(x)$ its median, the middle entry of the list sorted in increasing
+order when $k$ is odd and the average of its two middle entries when $k$ is even. Let
 $\mathrm{MDM}(x) = \frac{1}{k}\sum_{i=1}^k |x_i - \operatorname{Median}(x)|$, let
 $\mathrm{var}(x) = \frac{1}{k-1}\sum_{i=1}^k (x_i - \bar x)^2$ for $k \ge 2$ and
 $\mathrm{var}(x) = 0$ for $k = 1$, and let $\mathrm{sd}(x) = \sqrt{\mathrm{var}(x)}$. Then MDM, sd
@@ -550,7 +552,8 @@ when the entries are all equal, and none of them changes when the entries of a l
 Source: A. Mir, L. Rotger and F. Rosselló, "Sound Colless-like balance indices for multifurcating
 trees", PLOS ONE 13(9) (2018), e0203401, section "Colless-like indices", which defines MDM, var and
 sd for the non-empty finite sequences of reals, with $\frac{1}{k-1}$ in var, and uses them as
-dissimilarities; the proofs are derived here. -/
+dissimilarities; here $\mathrm{var}(x) = 0$ for a list $x$ of one entry, and the proofs are derived
+here. -/
 theorem isDissimilarity_mdm_sampleSd_sampleVar :
     IsDissimilarity mdm ∧ IsDissimilarity sampleSd ∧ IsDissimilarity sampleVar := by
   have hvar : IsDissimilarity sampleVar := by
@@ -711,7 +714,7 @@ private theorem sampleSd_pair (x y : ℝ) : sampleSd [x, y] = 1 / √2 * |x - y|
 
 /-- **Colless-like indices of bifurcating trees.** A rooted binary tree $t$ is a leaf or an internal
 node with two subtrees; its internal nodes have out-degree $2$. For a node $v$ of $t$ let
-$\kappa(v)$ be the number of leaves below $v$, and let
+$\kappa(v)$ be the number of leaves of the subtree rooted at $v$ ($1$ for a leaf), and let
 
 $$C(t) = \sum_{v} |\kappa(v_1) - \kappa(v_2)|, \qquad
 C^{(2)}(t) = \sum_{v} (\kappa(v_1) - \kappa(v_2))^2$$
@@ -734,7 +737,8 @@ C_{\mathrm{var},f}(t) = \frac{(f(0) + f(2))^2}{2}\, C^{(2)}(t).$$
 
 Source: A. Mir, L. Rotger and F. Rosselló, "Sound Colless-like balance indices for multifurcating
 trees", PLOS ONE 13(9) (2018), e0203401, section "Colless-like indices", Propositions 6 and 7, which
-are stated there for bifurcating trees and functions $f : \mathbb N \to \mathbb R_{\ge 0}$. -/
+are stated there for bifurcating trees and functions $f : \mathbb N \to \mathbb R_{\ge 0}$; here
+$f$ is any function $\mathbb N \to \mathbb R$ with $f(0) + f(2) \ge 0$. -/
 theorem collessLike_ofPlaneTree {α : Type*} (f : ℕ → ℝ) (hf : 0 ≤ f 0 + f 2) (t : PlaneTree α) :
     collessLike mdm f (ofPlaneTree t) = (f 0 + f 2) / 2 * t.collessIndex ∧
       collessLike sampleSd f (ofPlaneTree t) = (f 0 + f 2) / √2 * t.collessIndex ∧
