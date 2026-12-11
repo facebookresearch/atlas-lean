@@ -257,8 +257,9 @@ otherwise. If either block is empty, the entire final tape is blank.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(b),
 printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-which asks for such a machine; its correctness is proved here. The result is compared to the
-entire initial tape of the unary answer, without any decoding. -/
+which asks for a Turing machine computing $1^n01^m\mapsto1^{mn}$; the statement above (accepting
+state, head at the origin, integer-indexed tape) and its proof are ours, proved here. The result is
+compared to the entire initial tape of the unary answer, without any decoding. -/
 theorem unaryMultiplier_correct (n m : ℕ) :
     ∃ t, run unaryMultiplier (List.replicate n true ++ false :: List.replicate m true) t =
       {initial unaryMultiplier (List.replicate (n * m) true) with state := 1} := by
