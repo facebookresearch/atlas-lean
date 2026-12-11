@@ -23,6 +23,8 @@ $$
 
 where $h$ is the continuum zero-boundary Gaussian free field on $D$.
 
+Berestycki–Powell's Theorem 1.64 assumes neither that $G_\delta$ is connected nor that some vertex lies outside $\partial_\delta$. This page states the case where both hold, which is the setting of the linked [discrete Gaussian free field](discrete-gaussian-free-field.md).
+
 ## Depends on
 
 - [Discrete Gaussian free field on a finite graph with Dirichlet boundary](discrete-gaussian-free-field.md)
