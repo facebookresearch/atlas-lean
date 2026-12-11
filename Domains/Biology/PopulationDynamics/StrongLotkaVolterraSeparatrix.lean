@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.PlanarStability
+import Domains.Biology.Dynamics.Logistic
 public import Mathlib.Analysis.ODE.Basic
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import MathlibExt.Analysis.ODE.BackwardCoordinateBarriers
@@ -62,7 +63,8 @@ private theorem nullclines {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) :
     (coexistence α β).1 + α * (coexistence α β).2 = 1 ∧
     (coexistence α β).2 + β * (coexistence α β).1 = 1 := by
   dsimp [coexistence]
-  constructor <;> field_simp [(denom_pos hα hβ).ne'] <;> ring
+  have hd := (denom_pos hα hβ).ne'
+  constructor <;> rw [← mul_div_assoc, ← add_div, div_eq_iff hd] <;> ring
 
 private theorem coexistence_pos {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) :
     0 < (coexistence α β).1 ∧ 0 < (coexistence α β).2 :=
@@ -85,7 +87,8 @@ theorem field_eq_zero_iff {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 
     change δ * y * (1 - y - β * x) = 0 at hy
     rcases mul_eq_zero.mp hx with hx | hx <;> rcases mul_eq_zero.mp hy with hy | hy
     · exact Or.inl (Prod.ext hx ((mul_eq_zero.mp hy).resolve_left hδ.ne'))
-    · exact Or.inr (Or.inr (Or.inl (Prod.ext hx (by simpa [hx] using (show y = 1 - β * x by linarith)))))
+    · have he : y = 1 := by simpa [hx] using (show y = 1 - β * x by linarith)
+      exact Or.inr (Or.inr (Or.inl (Prod.ext hx he)))
     · have hy0 := (mul_eq_zero.mp hy).resolve_left hδ.ne'
       exact Or.inr (Or.inl (Prod.ext (by simpa [hy0] using (show x = 1 - α * y by linarith)) hy0))
     · refine Or.inr (Or.inr (Or.inr (Prod.ext ((eq_div_iff (denom_pos hα hβ).ne').2 ?_)
@@ -139,13 +142,18 @@ theorem equilibrium_linear_types {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) 
   refine ⟨(linearType_of_triangular (M := jacobian α β δ (0, 0)) (Or.inl (by simp [jacobian]))).2.1
     (by simp [jacobian]) (by simpa [jacobian] using hδ),
     (linearType_of_triangular (M := jacobian α β δ (1, 0)) (Or.inr (by simp [jacobian]))).1
-      (by norm_num [jacobian]) (by simpa [jacobian] using mul_neg_of_pos_of_neg hδ (sub_neg.mpr hβ)),
+      (by norm_num [jacobian])
+      (by simpa [jacobian] using mul_neg_of_pos_of_neg hδ (sub_neg.mpr hβ)),
     (linearType_of_triangular (M := jacobian α β δ (0, 1)) (Or.inl (by simp [jacobian]))).1
-      (by simpa [jacobian] using sub_neg.mpr hα) (by simpa [jacobian] using hδ), ?_⟩
+      (by simpa [jacobian] using sub_neg.mpr hα) (by norm_num [jacobian]; exact hδ), ?_⟩
   obtain ⟨ha, hb⟩ := coexistence_pos hα hβ
   obtain ⟨hA, hB⟩ := nullclines hα hβ
-  set A := (coexistence α β).1 at *
-  set B := (coexistence α β).2 at *
+  let A := (coexistence α β).1
+  let B := (coexistence α β).2
+  change A + α * B = 1 at hA
+  change B + β * A = 1 at hB
+  change 0 < A at ha
+  change 0 < B at hb
   have h₀ : 1 - 2 * A - α * B = -A := by linarith
   have h₁ : 1 - 2 * B - β * A = -B := by linarith
   apply linearType_eq_saddle_iff.mpr
@@ -191,12 +199,16 @@ theorem wedge_signs {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ
     exact ⟨mul_pos hx (by linarith [mul_lt_mul_of_pos_left hyB ha]),
       mul_pos (mul_pos hδ hy) (by linarith [mul_lt_mul_of_pos_left hxA hb])⟩
   · rintro ⟨hx, hy⟩
+    change (coexistence α β).1 < z.1 at hx
+    change (coexistence α β).2 < z.2 at hy
     exact ⟨mul_neg_of_pos_of_neg (hA₀.trans hx) (by linarith [mul_lt_mul_of_pos_left hy ha]),
-      mul_neg_of_pos_of_neg (mul_pos hδ (hB₀.trans hy)) (by linarith [mul_lt_mul_of_pos_left hx hb])⟩
+      mul_neg_of_pos_of_neg (mul_pos hδ (hB₀.trans hy))
+        (by linarith [mul_lt_mul_of_pos_left hx hb])⟩
 
 private theorem coord_derivatives {z : ℝ → ℝ × ℝ} {v : ℝ × ℝ} {t : ℝ} (h : HasDerivAt z v t) :
     HasDerivAt (fun r => (z r).1) v.1 t ∧ HasDerivAt (fun r => (z r).2) v.2 t :=
-  ⟨hasFDerivAt_fst.comp_hasDerivAt t h, hasFDerivAt_snd.comp_hasDerivAt t h⟩
+  ⟨(hasFDerivAt_fst (𝕜 := ℝ) (p := z t)).comp_hasDerivAt t h,
+    (hasFDerivAt_snd (𝕜 := ℝ) (p := z t)).comp_hasDerivAt t h⟩
 
 private theorem positive_on_interval {f g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g (Icc a b))
     (hd : ∀ t ∈ Icc a b, HasDerivAt f (g t * f t) t) (hb : 0 < f b) :
@@ -205,7 +217,8 @@ private theorem positive_on_interval {f g : ℝ → ℝ} {a b : ℝ} (hg : Conti
   by_contra! hn
   have hcont : ContinuousOn f (Icc t b) := fun u hu =>
     (hd u ⟨ht.1.trans hu.1, hu.2⟩).continuousAt.continuousWithinAt
-  obtain ⟨s, hs, he⟩ := intermediate_value_Icc ht.2 hcont (show 0 ∈ Icc (f t) (f b) from ⟨hn, hb.le⟩)
+  obtain ⟨s, hs, he⟩ := intermediate_value_Icc ht.2 hcont
+    (show 0 ∈ Icc (f t) (f b) from ⟨hn, hb.le⟩)
   exact hb.ne' (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc hg hd
     ⟨ht.1.trans hs.1, hs.2⟩ he b (right_mem_Icc.mpr (ht.1.trans ht.2)))
 
@@ -231,13 +244,15 @@ theorem backward_invariant_wedges {α β δ a b : ℝ} (hα : 1 < α) (hβ : 1 <
     have hyp := positive_on_interval (f := fun t => (z t).2)
       (g := fun t => δ * (1 - (z t).2 - β * (z t).1))
       (continuousOn_const.mul ((continuousOn_const.sub hc.snd).sub (continuousOn_const.mul hc.fst)))
-      (fun t ht => by simpa [field, mul_assoc, mul_left_comm, mul_comm] using (coord_derivatives (hz t ht)).2) hy
+      (fun t ht => by
+        simpa [field, mul_assoc, mul_left_comm, mul_comm] using (coord_derivatives (hz t ht)).2) hy
     have bound := le_endpoint_of_positive_left_derivatives hc.fst hc.snd (by
       intro t ht leX leY
       have hI := Ioc_subset_Icc_self ht
       obtain ⟨hp, hq⟩ := (wedge_signs hα hβ hδ (z t)).1
         ⟨⟨hxp t hI, leX.trans_lt hxA⟩, hyp t hI, leY.trans_lt hyB⟩
-      exact ⟨_, _, hp, hq, (coord_derivatives (hz t hI)).1.hasDerivWithinAt, (coord_derivatives (hz t hI)).2.hasDerivWithinAt⟩)
+      obtain ⟨fx, fy⟩ := coord_derivatives (hz t hI)
+      exact ⟨_, _, hp, hq, fx.hasDerivWithinAt, fy.hasDerivWithinAt⟩)
     intro t ht
     exact ⟨⟨hxp t ht, (bound t ht).1.trans_lt hxA⟩, hyp t ht, (bound t ht).2.trans_lt hyB⟩
   · rintro ⟨hx, hy⟩
@@ -246,10 +261,12 @@ theorem backward_invariant_wedges {α β δ a b : ℝ} (hα : 1 < α) (hβ : 1 <
       have hI := Ioc_subset_Icc_self ht
       obtain ⟨hp, hq⟩ := (wedge_signs hα hβ hδ (z t)).2
         ⟨hx.trans_le (neg_le_neg_iff.mp leX), hy.trans_le (neg_le_neg_iff.mp leY)⟩
-      exact ⟨_, _, neg_pos.mpr hp, neg_pos.mpr hq, (coord_derivatives (hz t hI)).1.neg.hasDerivWithinAt,
-        (coord_derivatives (hz t hI)).2.neg.hasDerivWithinAt⟩)
+      obtain ⟨fx, fy⟩ := coord_derivatives (hz t hI)
+      exact ⟨_, _, neg_pos.mpr hp, neg_pos.mpr hq, fx.neg.hasDerivWithinAt,
+        fy.neg.hasDerivWithinAt⟩)
     intro t ht
-    exact ⟨hx.trans_le (neg_le_neg_iff.mp (bound t ht).1), hy.trans_le (neg_le_neg_iff.mp (bound t ht).2)⟩
+    exact ⟨hx.trans_le (neg_le_neg_iff.mp (bound t ht).1),
+      hy.trans_le (neg_le_neg_iff.mp (bound t ht).2)⟩
 
 /-- At a time `t` with `x(t),y(t)>0`, if `(x,y)` solves the competition equation with
 real coefficients `α,β,δ`, then `log y-δ log x` has derivative `δ((α-1)y-(β-1)x)`.
@@ -263,6 +280,90 @@ theorem hasDerivAt_log_ratio {α β δ t : ℝ} {z : ℝ → ℝ × ℝ}
   obtain ⟨hx', hy'⟩ := coord_derivatives hz
   apply ((hy'.log hy.ne').sub ((hx'.log hx.ne').const_mul δ)).congr_deriv
   dsimp [field]
-  field_simp <;> ring
+  field_simp
+  ring
+
+open Filter Topology MathlibExt.Biology.Dynamics.Logistic
+
+/-- When `α,β > 1` and `δ = 1`, let `(A,B)` be the coexistence equilibrium. For every `x > 0`
+and real `y`, there is a forward solution from `(x,y)` tending to `(A,B)` if and only if
+`y = (B/A)x`. A forward solution here has a two-sided derivative also at time zero. Thus
+the positive ray, not either of the open regions on its sides, is the stable set in `x > 0`.
+
+Sources: Fassoni and Braga, *Resilience Analysis for Competing Populations*,
+arXiv:1903.06291v3, Theorem 1(2) and §3.2. The scalar difference argument is derived here. -/
+theorem equal_growth_stable_set {α β x y : ℝ} (hα : 1 < α) (hβ : 1 < β) (hx : 0 < x) :
+    (∃ z : ℝ → ℝ × ℝ, z 0 = (x,y) ∧ IsForwardSolution (field α β 1) z ∧
+      Tendsto z atTop (𝓝 (coexistence α β))) ↔
+      y = (coexistence α β).2 / (coexistence α β).1 * x := by
+  let A := (coexistence α β).1
+  let B := (coexistence α β).2
+  obtain ⟨hA, hB⟩ := nullclines hα hβ
+  obtain ⟨hAp, hBp⟩ := coexistence_pos hα hβ
+  change A + α * B = 1 at hA
+  change B + β * A = 1 at hB
+  change 0 < A at hAp
+  change 0 < B at hBp
+  have hprop : A * (β - 1) = B * (α - 1) := by linarith
+  constructor
+  · rintro ⟨z, hz₀, hz, hlim⟩
+    let D := fun t : ℝ => A * (z t).2 - B * (z t).1
+    let g := fun t : ℝ => 1 - (z t).1 - (z t).2
+    have hd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt D (g t * D t) t := by
+      obtain ⟨ux, uy⟩ := coord_derivatives (hz t ht)
+      apply ((uy.const_mul A).sub (ux.const_mul B)).congr_deriv
+      dsimp only [D, g, field, Prod.fst, Prod.snd]
+      linear_combination -(z t).1 * (z t).2 * hprop
+    have hDlim : Tendsto D atTop (𝓝 0) := by
+      have h := (hlim.snd.const_mul A).sub (hlim.fst.const_mul B)
+      simpa only [D, show A * (coexistence α β).2 - B * (coexistence α β).1 = 0 by
+        change A * B - B * A = 0; ring] using h
+    have hglim : Tendsto g atTop (𝓝 (1 - A - B)) :=
+      (tendsto_const_nhds.sub hlim.fst).sub hlim.snd
+    have hgap : 0 < 1 - A - B := by nlinarith [mul_pos (sub_pos.mpr hα) hBp]
+    obtain ⟨T, hT⟩ := eventually_atTop.1 (hglim.eventually_const_lt hgap)
+    let t₀ := max T 0
+    have hder (t : ℝ) (ht : t₀ ≤ t) := (hd t ((le_max_right T 0).trans ht)).pow 2
+    have hmon : MonotoneOn (fun t => D t ^ 2) (Ici t₀) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Ici _)
+      · exact fun t ht => (hder t ht).continuousAt.continuousWithinAt
+      · intro t ht
+        exact (hder t (interior_subset ht)).differentiableAt.differentiableWithinAt
+      · intro t ht
+        have hs : t₀ ≤ t := interior_subset ht
+        rw [(hder t hs).deriv]
+        have hg := hT t ((le_max_left T 0).trans hs)
+        nlinarith only [mul_nonneg (sq_nonneg (D t)) hg.le]
+    have hzero : D t₀ = 0 := by
+      have hle : D t₀ ^ 2 ≤ 0 := le_of_tendsto (by simpa using hDlim.pow 2)
+        (Filter.eventually_atTop.2 ⟨t₀, fun t ht => hmon le_rfl ht ht⟩)
+      nlinarith [sq_nonneg (D t₀)]
+    have hcont : ContinuousOn z (Ici 0) := fun t ht => (hz t ht).continuousAt.continuousWithinAt
+    have he := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ici
+      (g := g) ((continuousOn_const.sub hcont.fst).sub hcont.snd) hd
+      (le_max_right T 0) hzero 0 (by exact le_rfl)
+    change A * (z 0).2 - B * (z 0).1 = 0 at he
+    rw [hz₀] at he
+    change y = B / A * x
+    field_simp [hAp.ne']
+    linarith
+  · intro he
+    let u := logistic 1 1 (x / A)
+    have hu : 0 < x / A := div_pos hx hAp
+    have hU : Tendsto u atTop (𝓝 1) := tendsto_logistic_atTop one_pos hu
+    refine ⟨fun t => (A * u t, B * u t), ?_, ?_, ?_⟩
+    · simp only [u, logistic_zero _ one_ne_zero, Prod.mk.injEq]
+      change y = B / A * x at he
+      rw [he]
+      constructor <;> field_simp [hAp.ne']
+    · intro t ht
+      have hd := hasDerivAt_logistic one_ne_zero
+        (logistic_denom_pos one_pos hu (Or.inl (show 0 ≤ 1 * t by simpa using ht))).ne'
+      apply ((hd.const_mul A).prodMk (hd.const_mul B)).congr_deriv
+      change (A * (1 * u t * (1 - u t / 1)), B * (1 * u t * (1 - u t / 1))) = _
+      apply Prod.ext <;> dsimp [field]
+      · linear_combination A * (u t)^2 * hA
+      · linear_combination B * (u t)^2 * hB
+    · simpa only [mul_one] using (hU.const_mul A).prodMk_nhds (hU.const_mul B)
 
 end PopulationDynamics.StrongCompetition
