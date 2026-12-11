@@ -29,8 +29,8 @@ its law given $E$. Then the relative entropy in bits, $\sum_x q(x)\log_2(q(x)/p(
 is at most $\log_2(1/s)$. Terms of zero posterior mass count as zero.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Fact 6.3, p. 77, displayed posterior-divergence inequality. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem conditioned_event_information {X : Type*} [Fintype X] (law :
     {P : X → Bool → ℝ // (∀ x b, 0 ≤ P x b) ∧ (∑ x, (P x true + P x false)) = 1}) :
     let P := law.val
