@@ -20,6 +20,10 @@ If the two initial columns $(u_j(c),u_j^{[1]}(c))$ are $(1,0)$ and $(0,1)$ respe
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): for an existing solution invert the two columns: $A=f u_2^{[1]}-f^{[1]}u_2$ and $B=u_1 f^{[1]}-u_1^{[1]} f$. Their almost-everywhere derivatives are $u_2rg$ and $-u_1rg$. Apply the interval theorem to real and imaginary parts to recover the primitives.
 - [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): in the converse verification the terms $u_1A'+u_2B'$ cancel. In the derivative of the quasiderivative the remaining cross term is $(u_1^{[1]}u_2-u_2^{[1]}u_1)rg=-rg$. Hence $(f^{[1]})'=(q-zr)f-rg$, the forced equation. Products here are locally absolutely continuous and are differentiated where their factors have derivatives.
 
+## Expansion
+
+Attach the two absolute-continuity facts used in both directions, on each compact subinterval: a product of absolutely continuous functions is absolutely continuous, and the primitive $x\mapsto\int_c^x h$ of a locally integrable $h$ is absolutely continuous with derivative $h$ almost everywhere.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=231), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.1, (9.1)–(9.2) and coefficient assumptions, p. 217; modified Wronskian (9.5), p. 218; Lemma 9.2, (9.10), p. 219 and its verification on p. 220. The displayed formula for the derivative is multiplied by $p$ to write the second row in quasiderivative coordinates.
