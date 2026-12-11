@@ -73,11 +73,9 @@ set it samples, and $C'$ may have repeated points. For a finite range space and 
 are the $\varepsilon$-samples of the range space itself.
 
 Source: derived here, for Claim 7.3.9 of S. Har-Peled, *Geometric Approximation Algorithms*,
-Mathematical Surveys and Monographs 173, American Mathematical Society (2011) (not read);
-numbering of the revised online Chapter 7, *On Complexity, Sampling, ε-Nets and ε-Samples*, as
-posted by the author (the version read): Claim 7.3.9 (p. 107), which is stated there for a finite
-range space and samples of its whole ground set, with $\varepsilon$-samples as in Definition
-7.3.1 (p. 101). -/
+revised online Chapter 7, *On Complexity, Sampling, ε-Nets and ε-Samples*, as posted by the
+author: Claim 7.3.9 (p. 107), which is stated there for a finite range space and samples of its
+whole ground set, with $\varepsilon$-samples as in Definition 7.3.1 (p. 101). -/
 theorem IsEpsilonSample.trans {S : Hypergraph α} {x C : Finset α} {C' : Multiset α}
     {ε ε' : ℝ} (hC : S.IsEpsilonSample x ε C.val)
     (hC' : (S.restrict (C : Set α)).IsEpsilonSample C ε' C') (hεε' : ε + ε' ≤ 1) :
