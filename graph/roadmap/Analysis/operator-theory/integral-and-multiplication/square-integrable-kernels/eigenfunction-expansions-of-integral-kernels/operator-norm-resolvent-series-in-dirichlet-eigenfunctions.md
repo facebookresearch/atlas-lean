@@ -19,11 +19,11 @@ in operator norm on $L^2(0,1)$.
 ## Proof depends on
 
 - [Series formula for a diagonal operator](../../diagonal-operators/diagonal-operator-eq-tsum.md): the inverse acts on $u_n$ by $(z-\lambda_n)^{-1}$, so its action on any input is given by the corresponding diagonal series.
-- [Operator norm of a diagonal operator](../../diagonal-operators/norm-diagonal-clm.md): in the isometric eigenbasis coordinates the norm of the omitted diagonal tail is $\sup_{n>N}|z-\lambda_n|^{-1}$. It tends to zero for fixed $z$ because the eigenvalues tend to infinity.
+- [Operator norm of a diagonal operator](../../diagonal-operators/norm-diagonal-clm.md): applies to a truncated diagonal tail in eigenbasis coordinates.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=28), §10.5, (10.33)–(10.35) and Theorem 10.30 on printed pp. 268–270; the sign convention for the resolvent on p. 269 and its projection series on p. 271.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.5, (10.33)–(10.35), Theorem 10.30 and its proof, pp. 268–270](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=25), for the regular Dirichlet realization and eigenbasis; [p. 271](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=28) gives the projection series and its operator-norm convergence for each fixed resolvent parameter.
 
 ## Related topics
 

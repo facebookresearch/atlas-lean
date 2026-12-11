@@ -25,7 +25,7 @@ The denominator is $\lambda_n-z$ because this kernel inverts $A-zI$ rather than 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=28), §10.5, (10.33)–(10.35) and Theorem 10.30 on printed pp. 268–270; the continuous Green kernel and the sign relating it to the resolvent, p. 269; the Green kernel series on p. 271.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.3, Definition 10.11 and (10.20)–(10.23), pp. 254–256](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=11), constructs the continuous Dirichlet Green kernel when the homogeneous Dirichlet problem has only the zero solution. [§10.5, (10.33)–(10.35), Theorem 10.30 and the expansion on pp. 268–271](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=25) gives the eigenbasis and the product-$L^2$ Green-kernel expansion; the Green operator for $A-zI$ is the negative of the resolvent for $zI-A$.
 
 ## Related topics
 
