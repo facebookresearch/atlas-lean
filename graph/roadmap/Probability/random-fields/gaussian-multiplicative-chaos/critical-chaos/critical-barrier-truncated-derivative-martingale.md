@@ -9,6 +9,10 @@ where the infimum of the empty set is $\infty$. Then $Z_t^\beta(A)=\int_A f_t^\b
 ## Depends on
 
 - [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
+- [Filtrations and stopping times](../../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 

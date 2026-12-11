@@ -6,6 +6,10 @@ For the star-scale cutoff and barrier notation below, fix $\beta>0$ and a nonemp
 
 - [Barrier-truncated critical derivative martingale](critical-barrier-truncated-derivative-martingale.md)
 - [Uniform integrability](../../../martingales/uniform-integrability/uniform-integrability.md)
+- [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

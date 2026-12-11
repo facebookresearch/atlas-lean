@@ -10,6 +10,10 @@ Convergence of measures is locally weak, against continuous compactly supported 
 
 - [Star-scale-invariant Gaussian cutoffs](critical-chaos/star-scale-invariant-gaussian-cutoffs.md)
 - [Convergence of the critical derivative martingale for star-scale cutoffs](critical-chaos/star-scale-critical-derivative-martingale-convergence.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 

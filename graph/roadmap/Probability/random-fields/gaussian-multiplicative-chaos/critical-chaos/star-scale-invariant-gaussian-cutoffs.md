@@ -10,6 +10,11 @@ Require that the sample paths $(t,x)\mapsto X_t(x)$ be jointly continuous on com
 
 - [Log-correlated Gaussian field](../log-correlated-gaussian-field.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](../critical-gmc-derivative-martingale.md)
+- [Positive-definite kernel](../../../../Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 

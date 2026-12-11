@@ -9,6 +9,15 @@ As $\varepsilon\downarrow0$, $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\vare
 - [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
 - [Convergence of the critical derivative martingale for star-scale cutoffs](star-scale-critical-derivative-martingale-convergence.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](../critical-gmc-derivative-martingale.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 

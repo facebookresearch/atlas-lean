@@ -5,6 +5,9 @@ For a star-scale-invariant cutoff family in $\mathbb R^d$ with $\gamma_c=\sqrt{2
 ## Depends on
 
 - [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 

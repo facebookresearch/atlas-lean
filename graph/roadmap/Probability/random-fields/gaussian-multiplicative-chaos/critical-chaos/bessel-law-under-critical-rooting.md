@@ -11,6 +11,9 @@ has the law of a three-dimensional Bessel process started at $\beta$, restricted
 - [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
 - [Barrier-truncated critical derivative martingale](critical-barrier-truncated-derivative-martingale.md)
 - [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 

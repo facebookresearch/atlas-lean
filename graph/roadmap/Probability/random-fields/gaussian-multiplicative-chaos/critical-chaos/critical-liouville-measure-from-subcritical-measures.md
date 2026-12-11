@@ -10,6 +10,12 @@ in the locally weak topology of measures on $D$.
 
 - [Continuum zero-boundary Gaussian free field](../../gaussian-free-field/continuum-gaussian-free-field.md)
 - [The subcritical Liouville area measure in the power-of-cutoff normalization](../liouville-quantum-gravity-coordinate-change.md)
+- [Planar Dirichlet inner product and Green's function](../../gaussian-free-field/continuum-dirichlet-inner-product-and-green-function.md)
+- [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

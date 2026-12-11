@@ -5,6 +5,10 @@ For a star-scale-invariant cutoff family in $\mathbb R^d$, let $M'_t(dx)=(\sqrt{
 ## Depends on
 
 - [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
 
 ## Proof depends on
 

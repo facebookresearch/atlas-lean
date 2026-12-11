@@ -5,6 +5,10 @@ Let $M'$ be the critical derivative limit for a star-scale-invariant cutoff fami
 ## Depends on
 
 - [Convergence of the critical derivative martingale for star-scale cutoffs](star-scale-critical-derivative-martingale-convergence.md)
+- [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

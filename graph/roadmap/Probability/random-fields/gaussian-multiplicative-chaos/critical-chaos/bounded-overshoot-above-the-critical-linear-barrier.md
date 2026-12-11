@@ -7,6 +7,8 @@ $$\sup_{t\ge0}\ \sup_{x\in A}\bigl(X_t(x)-\sqrt{2d}\,t\bigr)<\infty \qquad\text{
 ## Depends on
 
 - [Star-scale-invariant Gaussian cutoffs](star-scale-invariant-gaussian-cutoffs.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 

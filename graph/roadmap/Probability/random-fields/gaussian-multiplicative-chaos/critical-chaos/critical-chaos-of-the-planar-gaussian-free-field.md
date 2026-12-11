@@ -8,6 +8,17 @@ Then $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\varepsilon)}\,M_{2,\varepsil
 
 - [Continuum zero-boundary Gaussian free field](../../gaussian-free-field/continuum-gaussian-free-field.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](../critical-gmc-derivative-martingale.md)
+- [Planar Dirichlet inner product and Green's function](../../gaussian-free-field/continuum-dirichlet-inner-product-and-green-function.md)
+- [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
 
 ## Proof depends on
 
