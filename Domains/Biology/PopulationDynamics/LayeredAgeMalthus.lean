@@ -14,10 +14,12 @@ public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-! # Characteristic rates and age profiles in a unidirectional division cascade
 
-The newborn boundary equation is lower bidiagonal. Its characteristic values are precisely the
-individual Euler–Lotka roots: migration to the next layer affects their eigenvectors, but does
-not change the characteristic values. Ages are real and only their nonnegative ray is used.
-Layer indices in `Fin J` start at zero.
+The newborn matrix is lower bidiagonal. For positive hazards and staying probabilities, given
+an Euler–Lotka root for every layer, the real frequencies at which this matrix is singular are
+precisely those roots. In the biological model its rows are newborn renewal balances when the
+discounted division fluxes converge. Lean assigns a nonintegrable transform the value zero;
+that convention does not turn a divergent flux into a biological flux of zero. Layer indices in
+`Fin J` start at zero, and only the nonnegative age ray is used in the layer transforms.
 -/
 
 @[expose] public section
@@ -140,8 +142,11 @@ theorem intrinsicRate_unique {b : ℝ → ℝ} {p r s : ℝ} (hb : ∀ a > 0, 0 
 
 /-- For any finite number `J` of consecutive layers, rates `b`, staying probabilities `p` and
 real `r`, the newborn boundary matrix has diagonal `1 - 2 pⱼ Fⱼ(r)`, entry
-`-2(1-pₖ) Fₖ(r)` immediately below column `k`, and zero elsewhere. Thus its null vectors
-solve the newborn renewal balances, with no inflow into the first layer.
+`-2(1-pₖ) Fₖ(r)` immediately below the `k`th diagonal entry, and zero elsewhere. In the
+biological model the null-vector equation expresses the newborn renewal balances, with no
+inflow into the first layer, when the discounted division densities contributing to the fluxes
+are integrable on `(0,∞)`. Outside that domain the matrix is still defined, but a zero assigned
+to a divergent integral cannot be interpreted as a finite division flux.
 
 Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, equation (11). -/
 noncomputable def newbornMatrix {J : ℕ} (b : Fin J → ℝ → ℝ) (p : Fin J → ℝ) (r : ℝ) :
@@ -150,8 +155,9 @@ noncomputable def newbornMatrix {J : ℕ} (b : Fin J → ℝ → ℝ) (p : Fin J
   else if j.val = k.val + 1 then -(2 * (1 - p k) * layerTransform (b k) r) else 0
 
 /-- For finitely many layers the newborn matrix is singular at a real frequency `r` exactly
-when `r` is one of the individual roots `λⱼ`. No distinctness is needed. For zero layers
-neither side holds.
+when `r` is one of the individual roots `λⱼ`. This algebraic equivalence uses the totalized
+layer transforms; it does not assert convergence of every layer's flux at `r`. The zero-layer
+case (neither side holds) and the allowance for tied roots are derived here.
 
 Hypothesis: `bⱼ(a) > 0` for every layer and every positive age.
 Hypothesis: `pⱼ > 0` in every layer.
@@ -177,7 +183,9 @@ theorem det_newbornMatrix_eq_zero_iff {J : ℕ} {b : Fin J → ℝ → ℝ} {p l
     exact ⟨i, sub_eq_zero.mpr (hl i).symm⟩
 
 /-- In a finite cascade, `λ꜀` is the greatest real frequency admitting a nonzero solution of
-the coupled newborn boundary system, even in a tie.
+the algebraic newborn matrix equation. The case of a tied maximum is derived here; it does
+not assert uniqueness of a biological eigenprofile. A renewal interpretation requires
+convergence of the relevant discounted division fluxes.
 
 Hypothesis: `bⱼ(a) > 0` in every layer at every positive age.
 Hypothesis: `pⱼ > 0` in every layer.
