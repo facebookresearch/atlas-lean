@@ -18,7 +18,8 @@ The first term is the drive-frequency particular solution; the reflected term ca
 ## Proof depends on
 
 - [Free-wave correction for a driven string starting from rest](free-wave-correction.md): use superposition where the profiles are twice differentiable; the initial displacement for the free wave is $-X$ and its initial velocity is zero.
-- [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](../../../classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): at each fixed $x$, the second time derivative of $X(x)\cos t$ is $-X(x)\cos t$. Lebl chooses the spatial coefficients so that $X''+X=-1$ and both endpoint values vanish.
+- [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](../../../classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): at fixed $x$, the second time derivative of $X(x)\cos t$ is $-X(x)\cos t$.
+- [For μ > 0, the modal response is an oscillation at √μ](../../../classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-of-pos.md) and [For μ ≥ 0, the modal response solves q″ + μ q = 0 with its data](../../../classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-solves.md): in the spatial variable, take $\mu=1$, $q_0=1$ and $v_0=-B$. Then $q=X+1$ satisfies $q''=-q$, giving $X''+X=-1$ as required for the particular solution.
 
 ## Expansion
 
