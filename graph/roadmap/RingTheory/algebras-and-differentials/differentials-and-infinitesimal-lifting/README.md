@@ -7,6 +7,7 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
 - [Smooth algebra](smooth-algebra.md)
+- [Finite-order differential operators and modules of principal parts](differential-operators-and-principal-parts/README.md)
 - [Jacobian criterion for smoothness over a field](jacobian-criterion-over-a-field.md)
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
 
