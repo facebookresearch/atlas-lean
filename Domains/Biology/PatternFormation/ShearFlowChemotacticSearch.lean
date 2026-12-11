@@ -16,7 +16,6 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -67,16 +66,15 @@ private theorem mean_eq (L : ℝ) (f : ℝ × ℝ → ℝ) (y : ℝ) :
     horizontalMean L f y = (∫ x in 0..L, f (x, y)) / L := by
   simp only [horizontalMean, interval_average_eq_div, sub_zero]
 
-/-- For `L > 0` and an interval-integrable horizontal slice at `y`, the fluctuation has zero
-integral over that slice. Thus removing the fluctuation leaves its mass unchanged.
+/-- For `L > 0`, the fluctuation of any horizontal slice at `y` has zero integral over the
+period. No integrability hypothesis is needed: for a nonintegrable slice the Bochner integral
+and the corresponding mean are zero by convention.
 Sources: derived here from Gong, He and Kiselev, arXiv:2107.02913v2, (4.9). -/
-theorem integral_fluctuation {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L)
-    (hf : IntervalIntegrable (fun x => f (x, y)) volume 0 L) :
+theorem integral_fluctuation {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L) :
     (∫ x in 0..L, fluctuation L f (x, y)) = 0 := by
-  simp only [fluctuation, intervalIntegral.integral_sub hf intervalIntegrable_const,
-    intervalIntegral.integral_const, sub_zero, smul_eq_mul, mean_eq]
-  field_simp
-  ring
+  rw [intervalIntegral.integral_of_le hL.le]
+  simpa only [fluctuation, horizontalMean, uIoc_of_le hL.le] using
+    (setAverage_sub_setAverage (μ := volume) (s := Ioc 0 L) (by simp) (fun x => f (x, y)))
 
 /-- For `L > 0` and a continuous horizontal slice at `y`, its squared integral density splits:
 `∫ f² dx = ∫ (f−⟨f⟩)² dx + L ⟨f⟩²`. All integrals are over `[0,L]` at that height.
@@ -91,7 +89,7 @@ theorem slice_energy_split {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L)
     change Continuous (fun x : ℝ => f (x, y) - m)
     exact hf.sub (continuous_const (y := m))
   have hcg : Continuous (fun x => (2 * m) * g x) := continuous_const.mul hg
-  have hzero : (∫ x in 0..L, g x) = 0 := integral_fluctuation hL (hf.intervalIntegrable 0 L)
+  have hzero : (∫ x in 0..L, g x) = 0 := integral_fluctuation hL
   calc
     _ = ∫ x in 0..L, (g x ^ 2 + (2 * m) * g x) + m ^ 2 := by
       apply intervalIntegral.integral_congr
@@ -247,6 +245,8 @@ theorem vertical_chemical_equation_iff (A : ℝ) (u : ℝ → ℝ) {m : ℝ → 
 
 /-- Given sensitivity `χ`, limiter `φ` and gradient components `g`, the two-dimensional drift is
 `φ(χr)g/r`, with Euclidean length `r=√(gₓ²+gᵧ²)` and zero velocity for zero gradient.
+In Euclidean coordinates this is the radial map `g ↦ (Ψ(‖g‖)/‖g‖) • g` with `Ψ(s)=φ(χs)`,
+as in the flux-limited chemotaxis model. The explicit length is not the max norm on `ℝ × ℝ`.
 Sources: Gong, He and Kiselev, arXiv:2107.02913v2, (1.1b). -/
 def chemotacticVelocity (φ : ℝ → ℝ) (χ : ℝ) (g : ℝ × ℝ) : ℝ × ℝ :=
   let r := Real.sqrt (g.1 ^ 2 + g.2 ^ 2)
@@ -336,8 +336,8 @@ Sources: Gong, He and Kiselev, *Random search in fluid flow aided by chemotaxis*
 arXiv:2107.02913v2, (4.10). -/
 def fieldSup (f : ℝ × ℝ → ℝ) : ℝ := ⨆ z, |f z|
 
-/-- A shear satisfies the target-level condition if its lift is `C²` and `L`-periodic, it
-has some `d > 0` bounds `|u′|` from below throughout `|y−L/2| ≤ 2δ`.
+/-- A shear satisfies the target-level condition if its lift is `C²` and `L`-periodic, and
+some `d > 0` bounds `|u′|` from below throughout `|y−L/2| ≤ 2δ`.
 Sources: Gong, He and Kiselev, arXiv:2107.02913v2, Theorem 1, (4.5). -/
 def TargetShear (L δ : ℝ) (u : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 u ∧ Function.Periodic u L ∧
@@ -366,16 +366,27 @@ Sources: Gong, He and Kiselev, arXiv:2107.02913v2, (4.3)–(4.4), (4.11)–(4.13
 def expectedEntrance {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℝ≥0 → Ω → E) (s : Set E) : ℝ≥0∞ := ∫⁻ ω, hittingAfter X s 0 ω ∂P
 
-/-- An additive-noise search with starting point `z₀`, diffusivity `ν`, driving path `B`,
-and drift `b` is a process `X` measurable at each time, with almost surely continuous paths
-satisfying `X(t)=z₀+√(2ν)B(t)+∫₀ᵗ b(X(s))ds` for all nonnegative times. Brownian laws and
-positivity of diffusivity are imposed separately. Real lifts are used before taking periods.
-Sources: Gong, He and Kiselev, arXiv:2107.02913v2, (1.1a), (5.2), (7.1), (7.3). -/
+/-- For an additive-noise search with initial point `z₀`, diffusivity `ν`, noise path `B`, and
+drift `b`, each `X(t)` is almost-everywhere measurable under `P`. Almost every path is continuous
+and satisfies `X(t)=z₀+√(2ν)(B(t)−B(0))+∫₀ᵗ b(X(s))ds` at every nonnegative time. Brownian
+laws and positivity of diffusivity are imposed separately; the paths are lifts before reduction
+modulo the periods.
+Sources: Gong, He and Kiselev, arXiv:2107.02913v2, (1.1a), (4.2), (5.2), (7.1), (7.3). -/
 def DrivenSearch {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] (P : Measure Ω) (ν : ℝ) (z₀ : E) (B : ℝ≥0 → Ω → E) (b : E → E)
     (X : ℝ≥0 → Ω → E) : Prop :=
   (∀ t, AEMeasurable (X t) P) ∧ ∀ᵐ ω ∂P, Continuous (X · ω) ∧ ∀ t : ℝ≥0,
-    X t ω = z₀ + Real.sqrt (2 * ν) • B t ω + ∫ s in 0..(t : ℝ), b (X s.toNNReal ω)
+    X t ω = z₀ + Real.sqrt (2 * ν) • (B t ω - B 0 ω) + ∫ s in 0..(t : ℝ), b (X s.toNNReal ω)
+
+/-- If `X` satisfies the additive-noise search equation driven by the increments of `B` from `z₀`,
+then `X(0)=z₀` almost surely under `P`, regardless of the initial value of the noise path.
+Sources: derived here from Gong, He and Kiselev, arXiv:2107.02913v2, (1.1a), (4.2). -/
+theorem DrivenSearch.initial {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] {P : Measure Ω} {ν : ℝ} {z₀ : E}
+    {B X : ℝ≥0 → Ω → E} {b : E → E} (h : DrivenSearch P ν z₀ B b X) :
+    X 0 =ᵐ[P] fun _ => z₀ := by
+  filter_upwards [h.2] with ω hω
+  simpa using hω.2 0
 
 end
 

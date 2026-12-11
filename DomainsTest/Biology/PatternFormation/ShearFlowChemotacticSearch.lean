@@ -39,12 +39,37 @@ example : chemotacticVelocity (fun s => s / (1 + s)) 2 (0, -1) = (0, -(2 / 3)) :
 
 example (φ : ℝ → ℝ) (χ : ℝ) : verticalVelocity φ χ 0 = 0 := by simp [verticalVelocity]
 
+-- On a 3-4-5 gradient, the unit-speed limiter multiplies both components by 1/5.
+example : chemotacticVelocity (fun _ => 1) 1 (3, 4) = (3 / 5, 4 / 5) := by
+  have h : Real.sqrt 25 = 5 := by
+    rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  norm_num [chemotacticVelocity, h]
+
+-- A constant nonzero driving path has zero increments; it cannot shift the initial point.
+example : ¬DrivenSearch (MeasureTheory.Measure.dirac ()) 1 (0 : ℝ) (fun _ _ => 1)
+    (fun _ => 0) (fun _ _ => 1) := by
+  intro h
+  simpa using h.initial
+
 -- The strip includes both edges and their translates; the disk uses Euclidean, not max, distance.
 example : (16 : ℝ) ∈ targetStrip 10 1 := by
   exact ⟨1, by norm_num⟩
 
 example : ((15, -5) : ℝ × ℝ) ∈ targetDisk 10 1 := by
   exact ⟨1, -1, by norm_num⟩
+
+-- Both coordinate offsets are only 3/4 at the nearest center, but their squared lengths sum to 9/8.
+example : ((23 / 4, 23 / 4) : ℝ × ℝ) ∉ targetDisk 10 1 := by
+  rintro ⟨k, j, hj⟩
+  have lower (i : ℤ) : (3 / 4 : ℝ) ^ 2 ≤ (23 / 4 - (10 / 2 + (i : ℝ) * 10)) ^ 2 := by
+    by_cases hi : i ≤ 0
+    · have hi' : (i : ℝ) ≤ 0 := by exact_mod_cast hi
+      nlinarith [sq_nonneg (23 / 4 - (10 / 2 + (i : ℝ) * 10) - 3 / 4)]
+    · have hi' : (1 : ℝ) ≤ i := by exact_mod_cast (show 1 ≤ i by omega)
+      nlinarith [sq_nonneg (23 / 4 - (10 / 2 + (i : ℝ) * 10) + 3 / 4)]
+  have hh := Real.lt_sq_of_sqrt_lt hj
+  dsimp at hh
+  nlinarith [lower k, lower j]
 
 -- A nonconstant vertical mode fixes the sign in the original two-dimensional equation.
 example (A : ℝ) (u : ℝ → ℝ) :
