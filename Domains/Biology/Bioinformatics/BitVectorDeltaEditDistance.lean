@@ -58,7 +58,9 @@ private theorem factorCost_step (p t : List α) {i j g : ℕ}
   have hm : (if p[i] = t[j] then 0 else 1 : ℕ) = (if p[i] == t[j] then 0 else 1) := by
     simp only [beq_iff_eq]
   rw [hm]
-  by_cases he : (p[i] == t[j]) = true <;> simp only [he, ↓reduceIte] at h ⊢ <;> omega
+  clear hm
+  cases he : p[i] == t[j] <;>
+    simp only [he, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> omega
 
 private theorem dp_le_row (p t : List α) (i j : ℕ) : dp p t i j ≤ i := by
   induction i with
