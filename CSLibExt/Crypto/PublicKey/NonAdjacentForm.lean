@@ -243,9 +243,9 @@ private theorem value_emod_two_eq_zero {ds : List ℤ} (h : ∀ e ∈ ds.head?, 
     rw [h e rfl, value_cons]
     omega
 
-/- Two non-adjacent forms of the same integer whose last digits are nonzero are equal
-(Galbraith, Lemma 11.1.8). -/
-private theorem eq_of_isNAF {a : ℤ} {ds es : List ℤ} (hd : IsNAF a ds) (he : IsNAF a es)
+-- Two non-adjacent forms of the same integer, each empty or with a nonzero last digit, are equal
+-- (Galbraith, Lemma 11.1.8).
+theorem eq_of_isNAF {a : ℤ} {ds es : List ℤ} (hd : IsNAF a ds) (he : IsNAF a es)
     (hdl : ∀ h : ds ≠ [], ds.getLast h ≠ 0) (hel : ∀ h : es ≠ [], es.getLast h ≠ 0) :
     ds = es := by
   induction ds generalizing a es with
