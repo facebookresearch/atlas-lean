@@ -35,23 +35,20 @@ For a prime `p` and even `k`, the least `r ≥ 3` such that every exact `r`-colo
 has a rainbow solution of `x - y = z ^ k` is `3` when every prime factor of `p - 1` divides
 `k`, and `4` otherwise (`MetaMathlibExt.rainbowNumber_powDiff_of_even`).
 
-When the divisibility condition holds and `k > 0`, a common iterate sends every unit to `1`,
-so an exact rainbow-free `3`-coloring would take only two values; for `k = 0` a consecutive
-pair with distinct colors gives a rainbow solution directly. Otherwise a unit of prime order
-outside the orbit of `1` yields an exact rainbow-free `3`-coloring constant on power orbits,
-and merging two colors of an exact `4`-coloring gives a rainbow solution from the zero color
-class. The common-iterate and prime-order arguments follow the proof of Proposition 1, and
-the sufficiency direction of the rainbow-free characterization follows the proof of
-Theorem 5.
+When the divisibility condition holds and `k > 0`, `card_powMap_components_eq_two_iff_of_even`
+gives exactly two power components, so by `component_monochromatic_of_rainbowFree` every unit
+has the color of `1` and an exact rainbow-free `3`-coloring would take only two values; for
+`k = 0` a consecutive pair with distinct colors gives a rainbow solution directly. Otherwise the
+same lemma, in the reverse direction, gives a unit outside the orbit of `1`, which yields an
+exact rainbow-free `3`-coloring constant on power orbits, and merging two colors of an exact
+`4`-coloring gives a rainbow solution from the zero color class. The sufficiency direction of
+the rainbow-free characterization follows the proof of Theorem 5.
 
 ## References
 
 * Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings and
   Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 7
   (`integers-2024-A105-thm-7`).
-* Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings and
-  Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Proposition 1
-  (`integers-2024-A105-prop-1`).
 * Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings and
   Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 5
   (`integers-2024-A105-thm-5`).
