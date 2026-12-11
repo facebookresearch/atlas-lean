@@ -10,10 +10,10 @@ module
 
 import Domains.Biology.PopulationDynamics.RandomGamesCorrelatedEquilibria
 
-open EvolutionaryGame.CorrelatedPayoffs
+open EvolutionaryGame EvolutionaryGame.CorrelatedPayoffs
 
-example (a b t : ℝ) : gamePolynomial 1 ![a, b] t = a + t * b := by
-  simp [gamePolynomial, Fin.sum_univ_two]
+example (a b t : ℝ) : replicatorPoly 1 ![a, b] t = a + b * t := by
+  simp [replicatorPoly, Fin.sum_univ_two]
 
 example (r x y : ℝ) : gameKernel 1 r x y = 1 + r * x + r * y + x * y := by
   simp [gameKernel, Finset.sum_range_succ]
@@ -31,14 +31,29 @@ example : (∫ b, (internalCount 1 (fun i ↦ b i) : ℝ) ∂payoffLaw 1 0) = 1 
   field_simp [Real.pi_ne_zero]
 
 example : internalCount 2 ![1, -1, 1] = 1 := by
-  have hP (y : ℝ) : gamePolynomial 2 ![1, -1, 1] y = (y - 1) ^ 2 := by
-    unfold gamePolynomial
-    change (∑ k : Fin 3, ((Nat.choose 2 k : ℝ) * y ^ (k : ℕ)) * ![1, -1, 1] k) = _
+  have hP (y : ℝ) : replicatorPoly 2 ![1, -1, 1] y = (y - 1) ^ 2 := by
+    unfold replicatorPoly
+    change (∑ k : Fin 3, (Nat.choose 2 k : ℝ) * ![1, -1, 1] k * y ^ (k : ℕ)) = _
     rw [Fin.sum_univ_three]
     norm_num [Nat.choose]
     ring
-  have hs : {y : ℝ | 0 < y ∧ gamePolynomial 2 ![1, -1, 1] y = 0} = {1} := by
+  have hs : {y : ℝ | 0 < y ∧ replicatorPoly 2 ![1, -1, 1] y = 0} = {1} := by
     ext y
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, hP, sq_eq_zero_iff, sub_eq_zero]
     exact ⟨And.right, fun h ↦ ⟨h ▸ zero_lt_one, h⟩⟩
   simp [internalCount, hs]
+
+example : stableInternalCount 1 ![1, -1] = 1 ∧ stableInternalCount 1 ![-1, 1] = 0 := by
+  have hp : replicatorPoly 1 ![1, -1] = fun t ↦ 1 - t := by
+    funext t
+    simp [replicatorPoly, Fin.sum_univ_two, sub_eq_add_neg]
+  have hq : replicatorPoly 1 ![-1, 1] = fun t ↦ -1 + t := by
+    funext t
+    simp [replicatorPoly, Fin.sum_univ_two]
+  have hs : {y : ℝ | 0 < y ∧ 1 - y = 0 ∧ deriv (fun t : ℝ ↦ 1 - t) y < 0} = {1} := by
+    ext y
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, deriv_const_sub_id, sub_eq_zero]
+    constructor <;> intro h <;> grind
+  have hu : {y : ℝ | 0 < y ∧ -1 + y = 0 ∧ deriv (fun t : ℝ ↦ -1 + t) y < 0} = ∅ := by
+    simp [deriv_const_add_id]
+  simp [stableInternalCount, hp, hq, hs, hu]

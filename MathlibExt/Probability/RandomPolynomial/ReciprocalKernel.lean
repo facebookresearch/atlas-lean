@@ -37,7 +37,8 @@ def equicorrelationMatrix (ι : Type*) [DecidableEq ι] (r : ℝ) : Matrix ι ι
   Matrix.of fun i j ↦ if i = j then 1 else r
 
 /-- For a decidable index type and `0 ≤ r ≤ 1`, the equicorrelation matrix is positive
-semidefinite, including at the singular endpoint `r = 1`.
+semidefinite, including at `r = 1`. At that endpoint it is singular on finite index types
+with at least two indices; the one-by-one matrix is still the identity.
 
 Sources:
 Duong, Tran and Han, arXiv:1708.01672v3, (10)–(11); matrix positivity derived here. -/
@@ -78,7 +79,10 @@ theorem covariance_weighted_sum_of_equicorrelated {ι Ω : Type*} [Fintype ι] [
 
 /-- The Edelman–Kostlan expression associated to a real kernel `K` at `t` is
 `√(∂ₓ∂ᵧ log K(x,y) | x=y=t) / π`. This is a deterministic expression; identifying it as an
-expected zero density requires a Gaussian zero-count theorem.
+expected zero density requires a Gaussian zero-count theorem. Lean takes `Real.log 0 = 0` and
+`Real.log x = Real.log |x|` for negative `x`; `deriv` is zero where the corresponding derivative
+does not exist, and `Real.sqrt` is zero on negative inputs. Outside the hypotheses of a zero-count
+theorem a totalized zero does not by itself signify that there are no expected zeros.
 
 Sources:
 Duong, Tran and Han, arXiv:1708.01672v3, Lemma 3.1, (9). -/
