@@ -31,7 +31,8 @@ example : (⟨0, 2, 1, 0⟩ : QuadraticDelay).characteristic (3 * Real.pi / 2) I
 -- At a double squared frequency there is one distinct frequency, not two crossings.
 example : {u : ℝ | 0 < u ∧ ∃ τ ≥ 0,
     (⟨1, 1, 1, 0⟩ : QuadraticDelay).characteristic τ (√u * I) = 0}.ncard = 1 := by
-  simpa using (QuadraticDelay.ncard_crossingSquares ⟨1, 1, 1, 0⟩ (by norm_num))
+  rw [QuadraticDelay.ncard_crossingSquares ⟨1, 1, 1, 0⟩ (by norm_num)]
+  norm_num
 
 -- The upper frequency of z² + 5/2 + (3/2) exp(-zτ) is 2. Its branch crosses right at zero.
 example : ∃ g : ℝ → ℂ, g 0 = 2 * I ∧ 0 < deriv (fun t => (g t).re) 0 := by
