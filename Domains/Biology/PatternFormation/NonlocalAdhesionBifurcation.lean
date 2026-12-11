@@ -167,7 +167,7 @@ theorem linearEvolution_hasDerivAt (ω v : ℝ → ℝ) (b α x : ℝ)
     simp only [flux, deriv_const_add, deriv_const_mul_field, hs]
     ring
   have hA : HasDerivAt (fun y => deriv v y - α * b * K y) (linearEvolution id ω α b v x) x := by
-    simpa only [linearEvolution, deriv_id, mul_one] using
+    simpa only [Pi.sub_def, linearEvolution, deriv_id, mul_one, K] using
       hv'.hasDerivAt.sub (hk.hasDerivAt.const_mul (α * b))
   let B := fun y => α * v y * K y
   have hB : DifferentiableAt ℝ B x := (hv.const_mul α).mul hk
@@ -176,7 +176,7 @@ theorem linearEvolution_hasDerivAt (ω v : ℝ → ℝ) (b α x : ℝ)
     rw [hf]
     exact ((hA.const_mul ε).sub (hB.hasDerivAt.const_mul (ε^2))).deriv
   simp_rw [he]
-  simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (linearEvolution id ω α b v x)).sub
+  simpa [Pi.sub_def] using (((hasDerivAt_id' (0 : ℝ)).mul_const (linearEvolution id ω α b v x)).sub
     (((hasDerivAt_id' (0 : ℝ)).pow 2).mul_const (deriv B x)))
 
 private theorem signal_cos (ω : ℝ → ℝ) (q : ℝ) :
@@ -281,7 +281,7 @@ theorem cosineProfile_single (L : ℝ) (d j : ℕ) (a x : ℝ) :
     let q := 2 * π * d * j / L
     cosineProfile L d (lp.single 2 j a) x = a / (1 + q ^ 2) * cos (q * x) := by
   unfold cosineProfile
-  rw [tsum_eq_single j (fun k hk => by simp [lp.single_apply_ne _ _ _ hk])]
+  rw [tsum_eq_single j (fun k hk => by simp [hk])]
   simp
 
 /-- In period `L` and symmetry class `d`, a coefficient pair `(α,a)` solves the steady problem
