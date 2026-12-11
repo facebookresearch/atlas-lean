@@ -3,7 +3,7 @@
 Fusion-category symmetries and topological defect lines in 1+1D QFTs and spin chains, Kramers–Wannier Ising and Fibonacci non-invertible defects, generalized gauging via Frobenius algebras, anomalies from fiber-functor obstructions, the Symmetry TFT (SymTFT) sandwich construction and Lagrangian-algebra gapped boundaries, higher-form and 2-group symmetries, and fusion 2-categories in higher dimensions.
 
 - [Topological defect lines and fusion-category symmetries in 1+1D](fusion-category-symmetries-in-two-dimensions.md)
-- [Non-unitarity and operator-norm bound for non-invertible symmetry lines](non-invertible-symmetry-quantum-dimension-criterion.md)
+- [Quantum-dimension lower bound for topological defect lines](non-invertible-symmetry-quantum-dimension-criterion.md)
 - [Anyonic spin chains and matrix product operator symmetry algebras](fusion-category-symmetries-on-spin-chains.md)
 - [Kramers–Wannier duality as a non-invertible Ising defect on the spin chain](kramers-wannier-non-invertible-ising-defect.md)
 - [Fibonacci golden chain and non-invertible Fibonacci symmetry defect](fibonacci-golden-chain-non-invertible-defect.md)

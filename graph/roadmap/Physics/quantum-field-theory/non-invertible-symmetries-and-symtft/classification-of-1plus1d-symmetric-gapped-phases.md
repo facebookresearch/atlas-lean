@@ -19,6 +19,8 @@ $$
 
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Atiyah–Segal axioms for topological quantum field theories](../state-sum-tqfts-and-higher-gauge-theory/atiyah-segal-tqft-axioms.md)
+- [Turaev–Viro–Barrett–Westbury state sum](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-barrett-westbury-state-sum.md)
+- [Equivalence of Turaev–Viro and Reshetikhin–Turaev TQFTs of the Drinfeld center](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-equals-reshetikhin-turaev-of-center.md)
 - [Semisimple module category over a fusion category](../module-categories-and-morita-equivalence/module-category-over-a-fusion-category.md)
 - [Lagrangian algebras in modular tensor categories](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md)
 - [Anomalies of fusion-category symmetries and fiber-functor obstruction](anomalies-and-fiber-functor-obstruction.md)
@@ -29,6 +31,8 @@ $$
 
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Atiyah–Segal axioms for topological quantum field theories](../state-sum-tqfts-and-higher-gauge-theory/atiyah-segal-tqft-axioms.md)
+- [Turaev–Viro–Barrett–Westbury state sum](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-barrett-westbury-state-sum.md)
+- [Equivalence of Turaev–Viro and Reshetikhin–Turaev TQFTs of the Drinfeld center](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-equals-reshetikhin-turaev-of-center.md)
 - [Semisimple module category over a fusion category](../module-categories-and-morita-equivalence/module-category-over-a-fusion-category.md)
 - [Lagrangian algebras in modular tensor categories](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md)
 - [Anomalies of fusion-category symmetries and fiber-functor obstruction](anomalies-and-fiber-functor-obstruction.md)
@@ -37,6 +41,5 @@ $$
 
 ## Sources
 
-- [R. Thorngren, Y. Wang, *Fusion category symmetry. Part I. Anomaly in-flow and gapped phases*, JHEP 04 (2024), 132, Section 3](https://doi.org/10.1007/jhep04(2024)132)
+- [R. Thorngren, Y. Wang, *Fusion category symmetry. Part I. Anomaly in-flow and gapped phases*, JHEP 04 (2024), 132, Sections 2.3 and 2.4, Theorem 3](https://doi.org/10.1007/jhep04(2024)132)
 - [L. Bhardwaj, L. E. Bottini, D. Pajer, S. Schäfer-Nameki, *Categorical Landau paradigm for gapped phases*, Phys. Rev. Lett. 133 (2024), 161601, Sections II and III](https://doi.org/10.1103/physrevlett.133.161601)
-- [D. S. Freed, G. W. Moore, C. Teleman, *Topological symmetry in quantum field theory*, Quantum Topol. 15 (2024), 779–869, Section 3](https://doi.org/10.4171/qt/223)

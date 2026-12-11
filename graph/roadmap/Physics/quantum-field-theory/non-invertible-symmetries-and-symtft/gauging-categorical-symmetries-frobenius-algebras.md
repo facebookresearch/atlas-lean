@@ -34,7 +34,7 @@ Associativity and the Frobenius relation guarantee invariance under 2D [Pachner]
 
 ## Sources
 
-- [J. Fuchs, I. Runkel, C. Schweigert, *TFT construction of RCFT correlators I: Partition functions*, Nucl. Phys. B 646 (2002), 353–497, Section 3](https://doi.org/10.1016/s0550-3213(02)00744-7)
+- [J. Fuchs, I. Runkel, C. Schweigert, *TFT construction of RCFT correlators I: Partition functions*, Nucl. Phys. B 646 (2002), 353–497, Section 5, eq. (5.10)](https://doi.org/10.1016/s0550-3213(02)00744-7)
 - [N. Carqueville, I. Runkel, *Orbifold completion of defect bicategories*, Quantum Topol. 7 (2016), 203–279, Section 3](https://doi.org/10.4171/qt/76)
-- [L. Bhardwaj, Y. Tachikawa, *On finite symmetries and their gauging in two dimensions*, JHEP 03 (2018), 189, Section 3](https://doi.org/10.1007/jhep03(2018)189)
+- [L. Bhardwaj, Y. Tachikawa, *On finite symmetries and their gauging in two dimensions*, JHEP 03 (2018), 189, Section 4.3](https://doi.org/10.1007/jhep03(2018)189)
 - [D. Gaiotto, J. Kulp, *Orbifold groupoids*, JHEP 02 (2021), 132, Section 2](https://doi.org/10.1007/jhep02(2021)132)

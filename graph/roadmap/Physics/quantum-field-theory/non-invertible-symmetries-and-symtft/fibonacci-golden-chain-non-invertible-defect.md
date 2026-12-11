@@ -18,14 +18,13 @@ $$
 \dim_{\mathbb{C}} \mathcal{H}_L(\mathrm{Fib}, \tau) = \operatorname{Tr}\!\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}^L = \varphi^L + (-\varphi)^{-L}.
 $$
 
-2. **Exact Fibonacci symmetry:** The topological defect operator $Y_\tau \in \operatorname{End}(\mathcal{H}_L(\mathrm{Fib}, \tau))$ constructed by fusing a $\tau$-loop around the ring via $[F^{\tau\tau\tau}_\tau]$ is Hermitian, commutes with every local projector ($[Y_\tau, P^{(1)}_{j-1,j,j+1}] = 0$ and $[Y_\tau, H_{\mathrm{gold}}] = 0$), and satisfies the exact Fibonacci fusion relation
+2. **Exact Fibonacci symmetry:** The topological defect operator $Y_\tau \in \operatorname{End}(\mathcal{H}_L(\mathrm{Fib}, \tau))$ constructed by fusing a $\tau$-loop around the ring via $[F^{\tau\tau\tau}_\tau]$ commutes with every local projector ($[Y_\tau, P^{(1)}_{j-1,j,j+1}] = 0$ and $[Y_\tau, H_{\mathrm{gold}}] = 0$) and satisfies the exact Fibonacci fusion relation
 
 $$
 Y_\tau^2 = I + Y_\tau,
 $$
 
-with eigenvalues $\varphi = (1+\sqrt{5})/2$ and $-\varphi^{-1} = (1-\sqrt{5})/2$.
-3. **Purely non-invertible symmetry:** Because $d_\tau = \varphi > 1$ and $\mathrm{Pic}(\mathrm{Fib}) = \{1\}$, $Y_\tau$ generates a [non-unitary non-invertible symmetry](non-invertible-symmetry-quantum-dimension-criterion.md) with no nontrivial invertible symmetry subgroup.
+with eigenvalues $\varphi = (1+\sqrt{5})/2$ and $-\varphi^{-1} = (1-\sqrt{5})/2$, realizing a non-invertible topological symmetry with [quantum dimension](non-invertible-symmetry-quantum-dimension-criterion.md) $d_\tau = \varphi > 1$.
 
 ## Depends on
 
@@ -34,7 +33,7 @@ with eigenvalues $\varphi = (1+\sqrt{5})/2$ and $-\varphi^{-1} = (1-\sqrt{5})/2$
 - [Fusion ring and fusion rules of a fusion category](../fusion-and-modular-tensor-categories/fusion-ring-and-fusion-rules.md)
 - [F-symbols and the skeletal pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md)
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
-- [Non-unitarity and operator-norm bound for non-invertible symmetry lines](non-invertible-symmetry-quantum-dimension-criterion.md)
+- [Quantum-dimension lower bound for topological defect lines](non-invertible-symmetry-quantum-dimension-criterion.md)
 - [Anyonic spin chains and matrix product operator symmetry algebras](fusion-category-symmetries-on-spin-chains.md)
 
 ## Proof depends on
@@ -44,10 +43,10 @@ with eigenvalues $\varphi = (1+\sqrt{5})/2$ and $-\varphi^{-1} = (1-\sqrt{5})/2$
 - [Fusion ring and fusion rules of a fusion category](../fusion-and-modular-tensor-categories/fusion-ring-and-fusion-rules.md)
 - [F-symbols and the skeletal pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md)
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
-- [Non-unitarity and operator-norm bound for non-invertible symmetry lines](non-invertible-symmetry-quantum-dimension-criterion.md)
+- [Quantum-dimension lower bound for topological defect lines](non-invertible-symmetry-quantum-dimension-criterion.md)
 - [Anyonic spin chains and matrix product operator symmetry algebras](fusion-category-symmetries-on-spin-chains.md)
 
 ## Sources
 
 - [A. Feiguin, S. Trebst, A. W. W. Ludwig, M. Troyer, A. Kitaev, Z. Wang, M. H. Freedman, *Interacting anyons in topological quantum liquids: The golden chain*, Phys. Rev. Lett. 98 (2007), 160409, Equations (1)–(6)](https://doi.org/10.1103/physrevlett.98.160409)
-- [M. Buican, A. Gromov, *Anyonic chains, topological defects, and conformal field theory*, Commun. Math. Phys. 356 (2017), 1017–1056, Section 3](https://doi.org/10.1007/s00220-017-2995-6)
+- [M. Buican, A. Gromov, *Anyonic chains, topological defects, and conformal field theory*, Commun. Math. Phys. 356 (2017), 1017–1056, Section 5.1, eq. (5.6)](https://doi.org/10.1007/s00220-017-2995-6)

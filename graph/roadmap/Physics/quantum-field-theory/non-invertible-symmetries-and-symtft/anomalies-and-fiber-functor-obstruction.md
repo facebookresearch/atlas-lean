@@ -33,6 +33,6 @@ Let $\mathcal{C}$ be a unitary [fusion category](../../../CategoryTheory/monoida
 
 ## Sources
 
-- [R. Thorngren, Y. Wang, *Fusion category symmetry. Part I. Anomaly in-flow and gapped phases*, JHEP 04 (2024), 132, Section 4](https://doi.org/10.1007/jhep04(2024)132)
-- [C.-M. Chang, Y.-H. Lin, S.-H. Shao, Y. Wang, X. Yin, *Topological defect lines and renormalization group flows in two dimensions*, JHEP 01 (2019), 026, Section 4](https://doi.org/10.1007/jhep01(2019)026)
+- [R. Thorngren, Y. Wang, *Fusion category symmetry. Part I. Anomaly in-flow and gapped phases*, JHEP 04 (2024), 132, Sections 2.3 and 2.4, Theorem 3](https://doi.org/10.1007/jhep04(2024)132)
+- [C.-M. Chang, Y.-H. Lin, S.-H. Shao, Y. Wang, X. Yin, *Topological defect lines and renormalization group flows in two dimensions*, JHEP 01 (2019), 026, Section 7.1](https://doi.org/10.1007/jhep01(2019)026)
 - [P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik, *Tensor Categories*, Mathematical Surveys and Monographs 205, AMS (2015), Section 5.1](https://doi.org/10.1090/surv/205)

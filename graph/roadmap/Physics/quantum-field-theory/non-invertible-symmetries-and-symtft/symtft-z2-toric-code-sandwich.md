@@ -15,7 +15,7 @@ $$
 2. **Two gapped phases and degeneracies:** Fixing the symmetry boundary $\mathfrak{B}_{\mathrm{sym}} = \mathfrak{B}_{L_e}$ (so the uncondensed line $m$ generates the $\mathbb{Z}/2$ boundary symmetry), the [gapped-phase classification](classification-of-1plus1d-symmetric-gapped-phases.md) yields exactly two indecomposable phases:
    - $\mathfrak{B}_{\mathrm{phys}} = \mathfrak{B}_{L_e}$: ground-state degeneracy $\langle L_e, L_e \rangle = 1^2 + 1^2 = 2$, with local order parameter $e$ charged under $m$ (the $\mathbb{Z}/2$ spontaneously broken phase);
    - $\mathfrak{B}_{\mathrm{phys}} = \mathfrak{B}_{L_m}$: ground-state degeneracy $\langle L_e, L_m \rangle = 1 \cdot 1 = 1$, with no nontrivial order parameter (the $\mathbb{Z}/2$-symmetric trivial phase).
-3. **Kramers–Wannier gauging via $e \leftrightarrow m$ duality:** Exchanging $\mathfrak{B}_{\mathrm{sym}}$ from $L_e$ to $L_m$ implements [$\mathbb{Z}/2$ gauging](dual-symmetry-category-under-gauging.md) ($\mathrm{Vec}_{\mathbb{Z}/2} \to \mathrm{Rep}(\mathbb{Z}/2) \simeq \mathrm{Vec}_{\mathbb{Z}/2}$), swapping the SSB and symmetric phases; inserting the invertible $e \leftrightarrow m$ bulk domain wall inside the slab yields the [Kramers–Wannier non-invertible Ising defect](kramers-wannier-non-invertible-ising-defect.md) upon compactification.
+3. **Kramers–Wannier gauging via $e \leftrightarrow m$ duality:** Exchanging $\mathfrak{B}_{\mathrm{sym}}$ from $L_e$ to $L_m$ implements [$\mathbb{Z}/2$ gauging](dual-symmetry-category-under-gauging.md) ($\mathrm{Vec}_{\mathbb{Z}/2} \to \mathrm{Rep}(\mathbb{Z}/2) \simeq \mathrm{Vec}_{\mathbb{Z}/2}$), swapping the SSB and symmetric phases; inserting the invertible $e \leftrightarrow m$ bulk domain wall inside the slab yields a duality interface between $\mathcal{T}$ and $\mathcal{T}/(\mathbb{Z}/2)$ upon compactification, which becomes a [Kramers–Wannier non-invertible Ising defect](kramers-wannier-non-invertible-ising-defect.md) inside $\mathcal{T}$ when $\mathcal{T}$ is self-dual under $\mathbb{Z}/2$ gauging.
 
 ## Depends on
 
@@ -46,6 +46,5 @@ $$
 
 ## Sources
 
-- [J. Kaidi, K. Ohmori, Y. Zheng, *Symmetry TFTs for non-invertible defects*, Commun. Math. Phys. 404 (2023), 1021–1124, Section 2.1](https://doi.org/10.1007/s00220-023-04859-7)
+- [J. Kaidi, K. Ohmori, Y. Zheng, *Symmetry TFTs for non-invertible defects*, Commun. Math. Phys. 404 (2023), 1021–1124, Sections 3.1, 3.3, and 3.4](https://doi.org/10.1007/s00220-023-04859-7)
 - [L. Bhardwaj, L. E. Bottini, D. Pajer, S. Schäfer-Nameki, *Categorical Landau paradigm for gapped phases*, Phys. Rev. Lett. 133 (2024), 161601, Section II](https://doi.org/10.1103/physrevlett.133.161601)
-- [D. S. Freed, G. W. Moore, C. Teleman, *Topological symmetry in quantum field theory*, Quantum Topol. 15 (2024), 779–869, Example 2.14](https://doi.org/10.4171/qt/223)

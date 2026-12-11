@@ -19,6 +19,8 @@ $$
 
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Semisimple module category over a fusion category](../module-categories-and-morita-equivalence/module-category-over-a-fusion-category.md)
+- [Turaev–Viro–Barrett–Westbury state sum](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-barrett-westbury-state-sum.md)
+- [Equivalence of Turaev–Viro and Reshetikhin–Turaev TQFTs of the Drinfeld center](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-equals-reshetikhin-turaev-of-center.md)
 - [Symmetry TFT (SymTFT) sandwich construction](symmetry-tft-sandwich-construction.md)
 - [Lagrangian algebras in modular tensor categories](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md)
 - [Dual fusion category of a module category](../module-categories-and-morita-equivalence/dual-fusion-category.md)
@@ -29,6 +31,8 @@ $$
 
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Semisimple module category over a fusion category](../module-categories-and-morita-equivalence/module-category-over-a-fusion-category.md)
+- [Turaev–Viro–Barrett–Westbury state sum](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-barrett-westbury-state-sum.md)
+- [Equivalence of Turaev–Viro and Reshetikhin–Turaev TQFTs of the Drinfeld center](../state-sum-tqfts-and-higher-gauge-theory/turaev-viro-equals-reshetikhin-turaev-of-center.md)
 - [Symmetry TFT (SymTFT) sandwich construction](symmetry-tft-sandwich-construction.md)
 - [Lagrangian algebras in modular tensor categories](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md)
 - [Dual fusion category of a module category](../module-categories-and-morita-equivalence/dual-fusion-category.md)
@@ -39,5 +43,5 @@ $$
 
 - [A. Kapustin, N. Saulina, *Topological boundary conditions in abelian Chern–Simons theory*, Nucl. Phys. B 845 (2011), 393–435, Section 3](https://doi.org/10.1016/j.nuclphysb.2010.12.017)
 - [J. Fuchs, C. Schweigert, A. Valentino, *Bicategories for boundary conditions and for surface defects in 3-d TFT*, Commun. Math. Phys. 321 (2013), 543–575, Section 3](https://doi.org/10.1007/s00220-013-1723-0)
-- [L. Kong, *Anyon condensation and tensor categories*, Nucl. Phys. B 886 (2014), 436–482, Section 5](https://doi.org/10.1016/j.nuclphysb.2014.07.003)
-- [J. Kaidi, K. Ohmori, Y. Zheng, *Symmetry TFTs for non-invertible defects*, Commun. Math. Phys. 404 (2023), 1021–1124, Section 2](https://doi.org/10.1007/s00220-023-04859-7)
+- [L. Kong, *Anyon condensation and tensor categories*, Nucl. Phys. B 886 (2014), 436–482, Section 5.1](https://doi.org/10.1016/j.nuclphysb.2014.07.003)
+- [J. Kaidi, K. Ohmori, Y. Zheng, *Symmetry TFTs for non-invertible defects*, Commun. Math. Phys. 404 (2023), 1021–1124, Section 1.1](https://doi.org/10.1007/s00220-023-04859-7)

@@ -15,7 +15,7 @@ $$
 with vacuum expectation value $\langle \Omega | \widehat{\mathcal{L}}_a | \Omega \rangle = d_a \ge 1$;
 2. **Defect-network and twisted-sector data:** for each $a \in \mathrm{Irr}(\mathcal{C})$, a defect Hilbert space $\mathcal{H}_a$ on $S^1$ with a spatial defect line $\mathcal{L}_a$ inserted, and topological point-junction spaces $V_{ab}^c = \operatorname{Hom}_{\mathcal{C}}(X_c, X_a \otimes X_b)$ whose recoupling on oriented surfaces is governed by the $F$-symbols of $\mathcal{C}$.
 
-The invertible defect lines form the Picard group subcategory $\mathrm{Pic}(\mathcal{C}) = \{a \in \mathrm{Irr}(\mathcal{C}) : d_a = 1\}$, specializing to ordinary finite-group global symmetries when $\mathcal{C} = \mathrm{Vec}_G^\omega$.
+The invertible defect lines form the invertible subcategory $\mathcal{C}^\times = \{a \in \mathrm{Irr}(\mathcal{C}) : d_a = 1\}$, specializing to ordinary finite-group global symmetries when $\mathcal{C} = \mathrm{Vec}_G^\omega$.
 
 ## Depends on
 
@@ -34,5 +34,5 @@ The invertible defect lines form the Picard group subcategory $\mathrm{Pic}(\mat
 ## Sources
 
 - [C.-M. Chang, Y.-H. Lin, S.-H. Shao, Y. Wang, X. Yin, *Topological defect lines and renormalization group flows in two dimensions*, JHEP 01 (2019), 026, Section 2](https://doi.org/10.1007/jhep01(2019)026)
-- [L. Bhardwaj, Y. Tachikawa, *On finite symmetries and their gauging in two dimensions*, JHEP 03 (2018), 189, Section 2](https://doi.org/10.1007/jhep03(2018)189)
+- [L. Bhardwaj, Y. Tachikawa, *On finite symmetries and their gauging in two dimensions*, JHEP 03 (2018), 189, Section 3.1](https://doi.org/10.1007/jhep03(2018)189)
 - [R. Thorngren, Y. Wang, *Fusion category symmetry. Part I. Anomaly in-flow and gapped phases*, JHEP 04 (2024), 132, Section 2](https://doi.org/10.1007/jhep04(2024)132)

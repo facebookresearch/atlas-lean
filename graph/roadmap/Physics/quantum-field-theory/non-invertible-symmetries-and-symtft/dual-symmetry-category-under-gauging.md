@@ -33,6 +33,5 @@ $$
 
 ## Sources
 
-- [L. Bhardwaj, Y. Tachikawa, *On finite symmetries and their gauging in two dimensions*, JHEP 03 (2018), 189, Section 3](https://doi.org/10.1007/jhep03(2018)189)
+- [L. Bhardwaj, Y. Tachikawa, *On finite symmetries and their gauging in two dimensions*, JHEP 03 (2018), 189, Sections 4.4–4.7](https://doi.org/10.1007/jhep03(2018)189)
 - [D. Gaiotto, J. Kulp, *Orbifold groupoids*, JHEP 02 (2021), 132, Section 2](https://doi.org/10.1007/jhep02(2021)132)
-- [R. Thorngren, Y. Wang, *Fusion category symmetry. Part I. Anomaly in-flow and gapped phases*, JHEP 04 (2024), 132, Section 3](https://doi.org/10.1007/jhep04(2024)132)
