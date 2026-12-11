@@ -1,6 +1,6 @@
 # The five-factor multiplication block
 
-The multiplication step in the matrix-exponential reduction uses an ordered product of five $3\times3$ upper unitriangular matrices. The intended test is for $xy=z$ with $x,y,z\ge0$; two further nonnegative times $x',y'$ are existentially quantified. Each factor is an exponential of a matrix with a single nonzero off-diagonal entry.
+The multiplication step in the matrix-exponential reduction uses an ordered product of five $3\times3$ upper unitriangular matrices. The intended test is for $xy=z$ with $x,y,z\ge0$; two further nonnegative times $x',y'$ are existentially quantified. Each factor has the form $\exp(tB_i)$, where the fixed generator $B_i$ has exactly one nonzero off-diagonal entry.
 
 To specify the block, identify the generator and time in each of the five positions, compute the three off-diagonal entries in order, and verify in both directions when the product is the identity. The required equivalence is about existence of the two auxiliary times, not about all their values.
 

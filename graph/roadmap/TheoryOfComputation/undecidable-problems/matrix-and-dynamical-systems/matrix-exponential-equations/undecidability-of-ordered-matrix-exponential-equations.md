@@ -21,6 +21,7 @@ A polynomial with integer coefficients is first encoded as a constrained equatio
 
 - [Encoding a Diophantine zero by exponential times](encoding-diophantine-zeros.md)
 - [Eliminating all three classes of time constraints](eliminate-all-time-constraints.md)
+- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
