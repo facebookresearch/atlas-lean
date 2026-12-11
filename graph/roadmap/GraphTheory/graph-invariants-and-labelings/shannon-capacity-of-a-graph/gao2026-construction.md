@@ -8,3 +8,4 @@ exactly $M_{40}$ elements.
 ## Sources
 
 - Yu Gao, *A Recursive Construction Improving the Lower Bound on the Shannon Capacity of C7*, arXiv:2607.27869v1 (2026), exact dimension-200 construction; the paper states that ChatGPT 5.6 Sol implemented all the code and expanded the proofs.
+  [Theorem 1, p. 1](https://arxiv.org/pdf/2607.27869v1#page=1) and §5, Proposition 8, p. 6.
