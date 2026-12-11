@@ -24,7 +24,7 @@ network. The empirical classifications of specific networks are not assumptions 
 
 open Filter Finset Matrix Topology
 open Domains.Biology.Ecology.BdDbMoran
-open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation)
+open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation moranFixation_self)
 
 namespace SwitchingTemporalFixation
 
@@ -61,7 +61,7 @@ Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.2, Eqs. (7)–(
 noncomputable def fixation (A B : Network V) (r : ℝ) (t : ℕ) : ℝ :=
   (∑ v : V, fixationProbFrom (period A B r t) {v}) / Fintype.card V
 
-private abbrev K (A : Network V) (r : ℝ) := bdMatrix A.weight r
+private noncomputable abbrev K (A : Network V) (r : ℝ) := bdMatrix A.weight r
 
 private theorem stoch [Nonempty V] (A : Network V) {r : ℝ} (hr : 0 < r) :
     K A r ∈ rowStochastic ℝ (Finset V) := bdMatrix_mem_rowStochastic A.nonneg hr A.strength_pos
@@ -103,8 +103,9 @@ private theorem keep [Nonempty V] (A : Network V) {r : ℝ} (hr : 0 < r) (t : �
     have hstep := (bdWeight_pos A.nonneg hr S hj).trans_le
       (le_replacementMatrix_insert (bdWeight_nonneg A.nonneg hr) hi j)
     obtain ⟨T, hT, ht⟩ := ih (insert_nonempty j S)
-    exact ⟨T, (subset_insert j S).trans hT, by rw [pow_succ']; exact
-      joinPos (stoch A hr) (pow_mem (stoch A hr) t) hstep ht⟩
+    refine ⟨T, (subset_insert j S).trans hT, ?_⟩
+    rw [pow_succ']
+    exact joinPos (stoch A hr) (pow_mem (stoch A hr) t) hstep ht
 
 private theorem grow [Nonempty V] (A : Network V) {r : ℝ} (hr : 0 < r) {t : ℕ} (ht : t ≠ 0)
     {S : Finset V} {u v : V} (hu : u ∈ S) (hv : v ∉ S) (h : 0 < A.weight u v) :
@@ -238,9 +239,9 @@ private theorem regular_fixed [Nonempty V] (A : Network V) {a r : ℝ}
   intro u hu v hv
   by_cases h : r = 1
   · subst r
-    simp only [moranFixation, if_true]
+    simp only [moranFixation, ite_true]
     linear_combination (1 / (Fintype.card V : ℝ)) * (bd_cut_card A.symm ha hu hv)
-  · simp only [moranFixation, if_neg h]
+  · simp only [moranFixation, h, ite_false]
     linear_combination -(1 / (1 - r⁻¹ ^ Fintype.card V)) * (bd_cut A.symm ha hr hu hv)
 
 /-- For two symmetric nonnegative networks on the same nonempty finite population with
@@ -258,7 +259,7 @@ theorem isothermal_fixation [Nonempty V] (A B : Network V) {r : ℝ} (hr : 0 < r
     fixationProbFrom (period A B r t) S = moranFixation r (Fintype.card V) S.card := by
   let f (T : Finset V) := moranFixation r (Fintype.card V) T.card
   have h : f = fixationProbFrom (period A B r t) := (fixation_system_iff A B hr ht hc f).mpr
-    ⟨by simp [f, moranFixation_zero], by simp [f, moranFixation_self hr Fintype.card_ne_zero], by
+    ⟨by simp [f], by simp [f, moranFixation_self hr Fintype.card_ne_zero], by
       change (K A r ^ t * K B r ^ t) *ᵥ f = f
       rw [← mulVec_mulVec, fixed_pow (regular_fixed B hb hr) t, fixed_pow (regular_fixed A ha hr) t]⟩
   exact (congrFun h S).symm
@@ -291,16 +292,14 @@ private theorem neutral_preserves [Nonempty V] (A : Network V) : PreservesMargin
       mark w (Domains.Biology.Ecology.DeathBirthMoran.replace S u v) =
       mark (if w = v then u else w) S := by
     by_cases a : w = v <;> by_cases b : u ∈ S <;>
-      simp [mark, Domains.Biology.Ecology.DeathBirthMoran.replace, a, b, Finset.mem_erase, *]
+      simp [mark, Domains.Biology.Ecology.DeathBirthMoran.replace, a, b, Finset.mem_erase]
   have h : K A 1 *ᵥ mark w = ∑ u, ∑ v, p u v • mark (if w = v then u else w) := by
     funext S
     change (∑ T, replacementMatrix (bdWeight A.weight 1) S T * mark w T) = _
-    simp only [sum_replacementMatrix_mul, indep, hcopy, sum_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [sum_replacementMatrix_mul, indep, hcopy, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [h]
-  simpa only [map_sum, map_smul, hL, smul_eq_mul, mul_one] using
-    (show L (∑ u, ∑ v, p u v • mark (if w = v then u else w)) = 1 from by
-      simp only [map_sum, map_smul, hL, smul_eq_mul, mul_one]
-      exact sum_bdWeight one_pos A.strength_pos ∅)
+  simp only [map_sum, map_smul, hL, smul_eq_mul, mul_one]
+  exact sum_bdWeight one_pos A.strength_pos ∅
 
 /-- At neutral fitness, both weighted networks may be irregular: on a nonempty finite population
 with symmetric nonnegative weights, positive vertex strengths, connected union and a positive
