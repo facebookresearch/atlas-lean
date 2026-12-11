@@ -42,9 +42,9 @@ is at least $\prod_j(1-a_j b_j)-\prod_j(1-2a_j b_j+a_j b_j^2)$. Empty blocks and
 set of terms are allowed; the empty conjunction is true and the empty disjunction false.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.2, Propositions 4.12–4.14, pp. 96–97; §4.6, Exercise 4.15, p. 109.
-This gives the finite conditional-variance calculation for arbitrary observed block sizes,
-not the asymptotic junta approximation constant of the exercise. -/
+May 2021 edition, Propositions 4.12–4.14, pp. 96–97, discuss tribes; Exercise 4.15, p. 109,
+asks for an asymptotic junta-distance obstruction and suggests using conditional variance. The
+finite error calculation for arbitrary observed block sizes is proved here. -/
 theorem unseen_bits_read_once_dnf {s : ℕ} (k l : Fin s → ℕ) :
     let X := ∀ j, BoolCube (k j)
     let Y := ∀ j, BoolCube (l j)
