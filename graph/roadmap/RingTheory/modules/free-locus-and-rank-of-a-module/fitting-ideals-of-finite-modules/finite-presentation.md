@@ -20,4 +20,4 @@ $\operatorname{Fit}_k(M)$ is a finitely generated ideal of $R$.
 ## Sources
 
 - The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), part (4) and its finite-matrix proof; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1446-L1473).
-- The Stacks Project Authors, [Tag 0518](https://stacks.math.columbia.edu/tag/0518), definition of finite presentation; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L348-L365).
+- The Stacks Project Authors, [Tag 0518](https://stacks.math.columbia.edu/tag/0518), definition of finite presentation; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.

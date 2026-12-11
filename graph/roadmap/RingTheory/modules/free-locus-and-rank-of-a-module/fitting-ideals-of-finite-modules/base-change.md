@@ -27,4 +27,4 @@ the images of elements of the Fitting ideal over $R$. No flatness of $S$ is assu
 ## Sources
 
 - The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), part (3) and its proof; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1444-L1468).
-- The Stacks Project Authors, [Tag 00DF](https://stacks.math.columbia.edu/tag/00DF), right exactness of tensor product in the base-change proof; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L1993-L2010).
+- The Stacks Project Authors, [Tag 00DF](https://stacks.math.columbia.edu/tag/00DF), right exactness of tensor product in the base-change proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
