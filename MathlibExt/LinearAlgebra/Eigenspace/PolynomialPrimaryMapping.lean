@@ -48,7 +48,9 @@ Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., 
 mapping of nonconstant polynomials over the complex numbers. Axler’s
 [Theorem 8.22(c), p. 309](https://linear.axler.net/LADR4e.pdf#page=323) gives the complex
 generalized eigenspace decomposition. The fiberwise direct sum for all polynomials over
-algebraically closed fields, including the zero-dimensional case, is derived here. -/
+algebraically closed fields, including the zero-dimensional case, is derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §2.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §3. -/
 public theorem maxGenEigenspace_aeval_directSum (T : End K V) (p : K[X]) (μ : K) :
     let D := fun l : {l : T.Eigenvalues // p.eval (l : K) = μ} => T.maxGenEigenspace (l.val : K)
     iSupIndep D ∧ (aeval T p).maxGenEigenspace μ = ⨆ l, D l := by
@@ -95,7 +97,9 @@ Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
 [§8B, Definition 8.23, p. 310](https://linear.axler.net/LADR4e.pdf#page=324), defines the
 multiplicity of a complex eigenvalue by the dimension of its generalized eigenspace. The sum of
 characteristic-root multiplicities over each polynomial fiber, including empty fibers, is derived
-here for arbitrary algebraically closed fields. -/
+here for arbitrary algebraically closed fields.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §2.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §3. -/
 public theorem rootMultiplicity_charpoly_aeval (T : End K V) (p : K[X]) (μ : K) :
     (aeval T p).charpoly.rootMultiplicity μ =
       ∑ l : {l : T.Eigenvalues // p.eval (l : K) = μ},
@@ -119,7 +123,8 @@ characteristic roots of $p(T)$, even for nondiagonalizable $T$ or a constant pol
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
 [§5B, Exercise 4, p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for set-level spectral
 mapping of nonconstant polynomials over the complex numbers. The characteristic-root multiset
-formula over algebraically closed fields, including constant polynomials, is derived here. -/
+formula over algebraically closed fields, including constant polynomials, is derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §2. -/
 public theorem roots_charpoly_aeval (T : End K V) (p : K[X]) :
     (aeval T p).charpoly.roots = T.charpoly.roots.map p.eval := by
   classical
