@@ -1,11 +1,11 @@
 # Systems biology
 
-Dynamics of cells and biochemical networks: cell structure and the cytoskeleton, gene expression and protein aggregation, membrane transport, receptor signalling and adaptation, the cell cycle and abnormal growth, enzyme kinetics, deterministic and stochastic reaction networks, network control, metabolic networks, and identifiability and parameter estimation.
+Dynamics of cells and biochemical networks: cells and tissues, gene expression and protein aggregation, membrane transport, receptor signalling and adaptation, regulatory and signalling circuits, the cell cycle and abnormal growth, enzyme kinetics, deterministic and stochastic reaction networks, molecular computation, network control, metabolic networks, and identifiability and parameter estimation.
 
-- [Cell structure and cytoskeleton](cell-structure-and-cytoskeleton/README.md)
+- [Cells and tissues](cells-and-tissues/README.md)
 - [Gene expression and protein aggregation](gene-expression-and-protein-aggregation/README.md)
 - [Membrane transport](membrane-transport/README.md)
-- [Receptor signalling and adaptation](receptor-signaling-and-adaptation/README.md)
+- [Receptor signalling and adaptation](receptor-signalling-and-adaptation/README.md)
 - [Regulatory and signalling circuits](regulatory-and-signalling-circuits/README.md)
 - [Cell cycle and abnormal growth](cell-cycle-and-abnormal-growth/README.md)
 - [Enzyme kinetics](enzyme-kinetics/README.md)
