@@ -19,8 +19,9 @@ Here $\mu$ is the fair-coin measure on branches. Inside the braces, word accepta
 ## Proof depends on
 
 - [Run measures and branch measures for tree acceptance](run-and-branch-measures.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 
 - R. Berthon, N. Fijalkow, E. Filiot, S. Guha, B. Maubert, A. Murano, L. Pinault, S. Pinchinat, S. Rubin and O. Serre, “Alternating Tree Automata with Qualitative Semantics”, [*ACM Transactions on Computational Logic* 22(1), 1–24 (2020)](https://doi.org/10.1145/3431860), [arXiv:2002.03664v2](https://arxiv.org/abs/2002.03664v2), Lemma 4.3 (credited there to Carayol, Haddad and Serre, Proposition 43).
-- A. Carayol, A. Haddad and O. Serre, “Randomization in Automata on Infinite Trees”, [*ACM Transactions on Computational Logic* 15(3), Article 24 (2014)](https://doi.org/10.1145/2629336).
+- A. Carayol, A. Haddad and O. Serre, “Randomization in Automata on Infinite Trees”, [*ACM Transactions on Computational Logic* 15(3), Article 24 (2014)](https://doi.org/10.1145/2629336), [author version](https://inria.hal.science/hal-01260669v1/file/CHS13_ACM_ToCL.pdf), Proposition 43, its Claim 44, and the uses of Proposition 42, Tonelli's theorem and Lemma 40 at the end of its proof.

@@ -1,6 +1,6 @@
 # Almost-sure co-Büchi acceptance of an infinite word
 
-Let $A$ be a probabilistic word automaton over a finite alphabet $\Sigma$, with finite state set $Q$, initial state $q_{\mathrm{in}}$, and transition distributions $\delta(p,a)$. For $w=w_0w_1\ldots\in\Sigma^\omega$, start in $X_0=q_{\mathrm{in}}$ and at time $n$ choose $X_{n+1}$ from $\delta(X_n,w_n)$. Write $P_A^w$ for the resulting run law. For $F\subseteq Q$, the almost-sure co-Büchi language $L_{\mathrm w}(A,F)$ consists of the words $w$ for which
+Let $A$ be a probabilistic word automaton over a finite alphabet $\Sigma$, with finite state set $Q$, initial state $q_{\mathrm{in}}$, and transition distributions $\delta(p,a)$. For $w=w_0w_1\ldots\in\Sigma^\omega$, start in $X_0=q_{\mathrm{in}}$ and at time $n$ choose $X_{n+1}$ from $\delta(X_n,w_n)$. Write $P_A^w$ for the resulting run law: it is the law of the first-coordinate sequence of the chain on $Q\times\mathbb N$ that starts at $(q_{\mathrm{in}},0)$ and moves from $(p,n)$ to $(q,n+1)$ with probability $\delta(p,w_n)(q)$. For $F\subseteq Q$, the almost-sure co-Büchi language $L_{\mathrm w}(A,F)$ consists of the words $w$ for which
 
 $$
 P_A^w\bigl(\{(X_n): X_n\in F\text{ for only finitely many }n\}\bigr)=1.
@@ -9,6 +9,7 @@ $$
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/probabilistic-automata-and-cut-point-languages.md)
+- [Markov chain path measure](../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
 
 ## Proof depends on
 
