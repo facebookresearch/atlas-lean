@@ -162,8 +162,9 @@ theorem nextGeneration_R0_eq (p : Rates) :
     rw [← hKV, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hdet, Matrix.mul_one]
   have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {0, (r : ℂ)} := by
     ext z
-    simp [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two, K,
-      Matrix.algebraMap_matrix_apply, Matrix.sub_apply, mul_eq_zero, sub_eq_zero, or_comm]
+    by_cases hz : z = 0 <;>
+      simp [hz, spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two, K,
+        Matrix.algebraMap_matrix_apply, Matrix.sub_apply, mul_eq_zero, sub_eq_zero]
   have hr : 0 ≤ r := div_nonneg
     (mul_nonneg (rate_bounds p).2.2.1.le (add_nonneg p.γ_nonneg p.μ_pos.le)) (mul_pos hA hS₀).le
   change (spectralRadius ℂ ((newInfectionMatrix p * (transferMatrix p)⁻¹).map
