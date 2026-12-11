@@ -11,6 +11,8 @@ Let $n\ge1$, let $\mu$ be a measure on $\mathbb R^n$ and let $C$ be a cell. Heav
 ## Depends on
 
 - [First-heavy refinement with residual attempts](refinement-procedure.md)
+- [Cell](../cell.md)
+- [Carrier](../carrier.md)
 
 ## Proof depends on
 

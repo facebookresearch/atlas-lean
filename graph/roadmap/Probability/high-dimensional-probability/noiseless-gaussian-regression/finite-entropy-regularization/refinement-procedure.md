@@ -31,6 +31,7 @@ truncated at $0$.
 - [Heavy](../heavy.md)
 - [First Heavy](../first-heavy.md)
 - [Dyadic cell disclosures and Gaussian block localization](../models/dyadic-cell-localization-model.md)
+- [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 
 ## Sources
 

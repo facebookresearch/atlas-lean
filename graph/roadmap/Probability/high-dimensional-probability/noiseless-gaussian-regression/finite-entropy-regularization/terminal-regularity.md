@@ -15,6 +15,8 @@ Let $n\ge32$, let $Q$ be a cell with [uniform law](../uniform-cell.md) $U_Q$, an
 - [Uniform Cell](../uniform-cell.md)
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Cell](../cell.md)
+- [Carrier](../carrier.md)
 
 ## Proof depends on
 

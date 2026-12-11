@@ -9,6 +9,8 @@ Let $n\ge1$, let $\mu$ be a probability measure on $\mathbb R^n$ and let $C$ be 
 - [First-heavy refinement with residual attempts](refinement-procedure.md)
 - [Regular laws on a dyadic cell](regular-law.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Cell](../cell.md)
+- [Carrier](../carrier.md)
 
 ## Proof depends on
 

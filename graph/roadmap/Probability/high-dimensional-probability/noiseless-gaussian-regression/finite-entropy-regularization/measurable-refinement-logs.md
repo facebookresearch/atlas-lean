@@ -13,6 +13,9 @@ Let $n\ge1$, let $P$ be a measure on the Borel sets of $\mathbb R^n$ and let $Q$
 
 - [First-heavy refinement with residual attempts](refinement-procedure.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Cell](../cell.md)
+- [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 
