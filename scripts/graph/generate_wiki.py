@@ -1978,10 +1978,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     dependency edges from ``dependency_file`` (default sources/v2/lean-dependencies.json) when it exists.
     Every article's Target is added to ``rendered`` when given, and each documented declaration the Lean index
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
-    # The archived v1 release is not part of the wiki, and it declares many v2
-    # names again. Autoform selects neither declaration of a name declared twice,
-    # so indexing it would leave those articles unlinked. autoform/'s Lean files are AutoformBot's test fixtures.
-    index = index or index_project(ROOT, exclude_roots=("v1", "autoform"))
+    # autoform/'s Lean files are AutoformBot's test fixtures, not part of the wiki.
+    index = index or index_project(ROOT, exclude_roots=("autoform",))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}
