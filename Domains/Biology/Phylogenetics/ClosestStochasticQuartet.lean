@@ -339,8 +339,9 @@ projected transition matrix minimizes Euclidean distance over all probability ro
 The squared-distance remainder bounds the squared distance from the projected row to `z`,
 so the minimizer is unique. Summing over rows gives Frobenius optimality for the matrix.
 Sources:
-- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, §3,
-Definition 3.1 and Lemma 3.4. -/
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Definition 3.1 and the
+following paragraph give the rowwise minimization; Lemma 3.2(iii) and Remark 3.3 explain why
+projection commutes with those permutations. The squared-distance bound is derived here. -/
 theorem projectedRow_dist_sq (m : Base → ℝ) (hm : ∑ k, m k = 1) (i : Base)
     (z : EuclideanSpace ℝ Base) (hz : (∀ j, 0 ≤ z j) ∧ ∑ j, z j = 1) :
     let x := WithLp.toLp 2 (fun j => m (j-i))
@@ -365,9 +366,10 @@ private lemma lifted_clip (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k = 1) (
 the projected interior row gives a point of the same stochastic region. It uniquely minimizes
 Euclidean distance from the original tensor even over the entire probability simplex: every
 probability tensor satisfies the displayed squared-distance bound.
-The proof also includes the case of a stochastic input row.
 Sources:
-- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(a). -/
+- Casanellas, Fernández-Sánchez and Garrote-López, arXiv:1912.02138, Proposition 4.1(a), gives the
+unique closest point for a non-stochastic interior row. The squared-distance remainder and the
+extension to stochastic interior rows are proved here. -/
 theorem closest_stochastic_point (t : Fin 3) (m : Base → ℝ) (hm : ∑ k, m k = 1) :
     let p := interior t m
     let q := interior t (projectedRow m hm).weights
