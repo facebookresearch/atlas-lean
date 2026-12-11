@@ -43,3 +43,5 @@
 - TOPP 75: [A sublinear saving in plane partitions of complete geometric graphs](sublinear-saving-for-plane-edge-partitions.md)
 - TOPP 75: [Plane partitions for dense point sets](plane-partitions-for-dense-point-sets/README.md)
 - TOPP 75: [The worst-case number of plane classes in a complete geometric graph](worst-case-plane-edge-partition-number.md)
+
+- [Directed Yao graphs on planar points](directed-yao-graph.md)
