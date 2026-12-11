@@ -52,8 +52,8 @@ $s<2^d$, there is a binary two-party protocol computing the function on every pa
 worst-case cost at most $2ed$ bits. Empty inputs and empty covers are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Theorem 1.8, Claim 1.11, and Figure 1.7, pp. 20–21. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem two_cover_protocol {X Y : Type*} (f : X → Y → Bool) {r s e d : ℕ}
     (A : Fin r → Finset X) (B : Fin r → Finset Y) (C : Fin s → Finset X) (D : Fin s → Finset Y)
     (zeros : ∀ x y, f x y = false ↔ ∃ i, x ∈ A i ∧ y ∈ B i)
