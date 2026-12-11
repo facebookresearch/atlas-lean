@@ -18,8 +18,9 @@ import Mathlib.Tactic.Ring
 /-!
 # The discrete Dirichlet matrix of the five-point Laplacian
 
-The negative of the scaled stencil is the restriction of the closed mesh's graph Laplacian
-to its interior vertices. The graph energy proves positive definiteness of this restriction.
+The negative Dirichlet matrix is the interior principal submatrix of the closed mesh's
+graph Laplacian multiplied by the inverse square of the mesh width. Its positive
+definiteness follows from the graph energy and the zero boundary values.
 -/
 
 public section
@@ -215,37 +216,15 @@ private theorem dirichletMatrix_block_zero (N : ℕ) (hN : 2 ≤ N) (i j : Fin (
   omega
 
 
-private theorem sum_on_embedding {α β : Type*} [Fintype α] [Fintype β]
-    (c : α ↪ β) (f : β → ℝ) (hf : ∀ q, q ∉ Set.range c → f q = 0) :
-    ∑ q, f q = ∑ i, f (c i) := by
-  classical
-  calc
-    ∑ q, f q = ∑ q ∈ Finset.univ.map c, f q := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro q _ hq
-      apply hf q
-      rintro ⟨i, rfl⟩
-      exact hq (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩)
-    _ = ∑ i, f (c i) := Finset.sum_map _ _ _
-
-private noncomputable def zeroExtend {α β : Type*} (c : α ↪ β) (x : α → ℝ) (q : β) : ℝ :=
-  Function.extend c x (fun _ => 0) q
-
-private theorem zeroExtend_apply {α β : Type*} (c : α ↪ β) (x : α → ℝ) (i : α) :
-    zeroExtend c x (c i) = x i :=
-  c.injective.extend_apply x (fun _ => 0) i
-
-private theorem zeroExtend_eq_zero {α β : Type*} (c : α ↪ β) (x : α → ℝ) {q : β}
-    (hq : q ∉ Set.range c) : zeroExtend c x q = 0 :=
-  Function.extend_apply' x (fun _ => 0) q hq
-
-private theorem mulVec_submatrix_zeroExtend {α β : Type*} [Fintype α] [Fintype β]
+private theorem mulVec_submatrix_extend {α β : Type*} [Fintype α] [Fintype β]
     (c : α ↪ β) (L : Matrix β β ℝ) (x : α → ℝ) (i : α) :
-    (L.submatrix c c *ᵥ x) i = (L *ᵥ zeroExtend c x) (c i) := by
+    (L.submatrix c c *ᵥ x) i = (L *ᵥ Function.extend c x (fun _ => 0)) (c i) := by
   simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply]
-  rw [sum_on_embedding c _ (fun q hq => by rw [zeroExtend_eq_zero c x hq, mul_zero])]
-  simp only [zeroExtend_apply]
+  refine Fintype.sum_of_injective c c.injective _ _ ?_ ?_
+  · intro q hq
+    rw [Function.extend_apply' x (fun _ => 0) q hq, mul_zero]
+  · intro j
+    rw [c.injective.extend_apply]
 
 private theorem mem_range_closedIndex_iff {N k : ℕ} (e : Fin k ≃ ↥(interiorMesh N))
     (q : ↥(closedMesh N)) : q ∈ Set.range (closedIndex e) ↔ q.val ∈ interiorMesh N := by
@@ -257,7 +236,7 @@ private theorem mem_range_closedIndex_iff {N k : ℕ} (e : Fin k ≃ ↥(interio
     change (e (e.symm ⟨q.val, h⟩)).val = q.val
     rw [e.apply_symm_apply]
 
-private theorem not_mem_interior_of_boundary {N : ℕ} {p : ℤ × ℤ}
+private theorem notMem_interior_of_boundary {N : ℕ} {p : ℤ × ℤ}
     (h : p ∈ boundaryMesh N) : p ∉ interiorMesh N := by
   rw [mem_boundaryMesh_iff] at h
   rw [mem_interiorMesh_iff]
@@ -311,7 +290,7 @@ private theorem dirichletMatrix_neg_posDef {N k : ℕ} (hN : 2 ≤ N)
   intro x hx
   let c := closedIndex e
   let L := (meshGraph N).lapMatrix ℝ
-  let v := zeroExtend c x
+  let v := Function.extend c x (fun _ => 0)
   have hn : 0 ≤ v ⬝ᵥ (L *ᵥ v) := by
     simpa only [star_trivial] using
       ((meshGraph N).posSemidef_lapMatrix ℝ).dotProduct_mulVec_nonneg v
@@ -322,24 +301,23 @@ private theorem dirichletMatrix_neg_posDef {N k : ℕ} (hN : 2 ≤ N)
       rw [Matrix.toLinearMap₂'_apply', hz]
     have ha := ((meshGraph N).lapMatrix_toLinearMap₂'_apply'_eq_zero_iff_forall_adj ℝ v).mp hz'
     have hvanish (q : ↥(closedMesh N)) (hq : q.val ∈ boundaryMesh N) : v q = 0 :=
-      zeroExtend_eq_zero c x (fun h => not_mem_interior_of_boundary hq
+      Function.extend_apply' x (fun _ => 0) q (fun h => notMem_interior_of_boundary hq
         ((mem_range_closedIndex_iff e q).mp h))
     apply hx
     funext i
-    exact (zeroExtend_apply c x i).symm.trans
+    exact (c.injective.extend_apply x (fun _ => 0) i).symm.trans
       (zero_of_boundary_of_eq_along_edges v hvanish ha (e i))
   have he : x ⬝ᵥ (L.submatrix c c *ᵥ x) = v ⬝ᵥ (L *ᵥ v) := by
-    simp only [dotProduct, mulVec_submatrix_zeroExtend]
+    simp only [dotProduct, mulVec_submatrix_extend]
     calc
       ∑ i, x i * (L *ᵥ v) (c i) = ∑ i, v (c i) * (L *ᵥ v) (c i) := by
         apply Finset.sum_congr rfl
         intro i _
-        rw [show v (c i) = x i from zeroExtend_apply c x i]
+        rw [show v (c i) = x i from c.injective.extend_apply x (fun _ => 0) i]
       _ = ∑ q, v q * (L *ᵥ v) q := by
-        symm
-        apply sum_on_embedding c
+        refine Fintype.sum_of_injective c c.injective _ _ ?_ (fun _ => rfl)
         intro q hq
-        have hv : v q = 0 := zeroExtend_eq_zero c x hq
+        have hv : v q = 0 := Function.extend_apply' x (fun _ => 0) q hq
         rw [hv, zero_mul]
   rw [star_trivial, neg_dirichletMatrix, Matrix.smul_mulVec, dotProduct_smul]
   change 0 < scale N * (x ⬝ᵥ (L.submatrix c c *ᵥ x))
@@ -348,17 +326,20 @@ private theorem dirichletMatrix_neg_posDef {N k : ℕ} (hN : 2 ≤ N)
 
 private theorem dirichletMatrix_mulVec {N k : ℕ} (e : Fin k ≃ ↥(interiorMesh N))
     (x : Fin k → ℝ) (i : Fin k) :
-    (dirichletMatrix e *ᵥ x) i = fivePointLaplacian N (zeroExtend (closedIndex e) x) (e i) := by
+    (dirichletMatrix e *ᵥ x) i =
+      fivePointLaplacian N (Function.extend (closedIndex e) x (fun _ => 0)) (e i) := by
   have he := congrArg (fun M : Matrix (Fin k) (Fin k) ℝ => (M *ᵥ x) i) (neg_dirichletMatrix e)
   simp only [Matrix.neg_mulVec, Matrix.smul_mulVec, Pi.neg_apply, Pi.smul_apply,
-    smul_eq_mul, mulVec_submatrix_zeroExtend] at he
+    smul_eq_mul, mulVec_submatrix_extend] at he
   rw [stencil_eq_graph]
   calc
     (dirichletMatrix e *ᵥ x) i =
-        -(scale N * ((meshGraph N).lapMatrix ℝ *ᵥ zeroExtend (closedIndex e) x)
-          (closedIndex e i)) := by rw [← he, neg_neg]
+        -(scale N * ((meshGraph N).lapMatrix ℝ *ᵥ
+          Function.extend (closedIndex e) x (fun _ => 0)) (closedIndex e i)) := by
+          rw [← he, neg_neg]
     _ = _ := by
-      let a := ((meshGraph N).lapMatrix ℝ *ᵥ zeroExtend (closedIndex e) x) (center (e i))
+      let a := ((meshGraph N).lapMatrix ℝ *ᵥ
+        Function.extend (closedIndex e) x (fun _ => 0)) (center (e i))
       change -(scale N * a) = -a / (1 / (N : ℝ)) ^ 2
       unfold scale
       ring
@@ -381,14 +362,14 @@ private theorem dirichlet_solution_iff {N k : ℕ} (e : Fin k ≃ ↥(interiorMe
   let b : ↥(closedMesh N) → ℝ :=
     fun q => if hq : q.val ∈ boundaryMesh N then g ⟨q.val, hq⟩ else 0
   let x : Fin k → ℝ := fun i => u (closedIndex e i)
-  let v := zeroExtend (closedIndex e) x
+  let v := Function.extend (closedIndex e) x (fun _ => 0)
   let boundaryOK := ∀ p : ↥(boundaryMesh N),
     u ⟨p.val, (mem_closedMesh_iff N p.val).mpr (.inr p.property)⟩ = g p
   have hsplit (hb : boundaryOK) : u = v + b := by
     funext q
     by_cases hq : q.val ∈ boundaryMesh N
-    · have hv : v q = 0 := zeroExtend_eq_zero (closedIndex e) x (fun h =>
-        not_mem_interior_of_boundary hq ((mem_range_closedIndex_iff e q).mp h))
+    · have hv : v q = 0 := Function.extend_apply' x (fun _ => 0) q (fun h =>
+        notMem_interior_of_boundary hq ((mem_range_closedIndex_iff e q).mp h))
       have hu : u q = g ⟨q.val, hq⟩ := hb ⟨q.val, hq⟩
       change u q = v q + b q
       simpa [hv, b, hq] using hu
@@ -398,7 +379,7 @@ private theorem dirichlet_solution_iff {N k : ℕ} (e : Fin k ≃ ↥(interiorMe
       change u q = v q + b q
       have hz : b q = 0 := by simp [b, hq]
       rw [hz, add_zero, ← hi]
-      exact (zeroExtend_apply (closedIndex e) x i).symm
+      exact ((closedIndex e).injective.extend_apply x (fun _ => 0) i).symm
   have hst (hb : boundaryOK) (i : Fin k) :
       fivePointLaplacian N u (e i) = (dirichletMatrix e *ᵥ x) i +
         fivePointLaplacian N b (e i) := by
