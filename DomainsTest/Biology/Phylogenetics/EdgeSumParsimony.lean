@@ -56,6 +56,42 @@ example : diamond.splitCost character cost extension (fun _ => true) = 2 := by
 example : diamond.switchedParent (fun _ => true) 2 = some 1 := by decide
 example : diamond.switchedParent (fun _ => false) 2 = some 0 := by decide
 
+-- Suppression joins the endpoints, not two differently scored pieces of the path.
+private def chain : Network (Fin 2) where
+  parent := ![none, some 0]
+  retic := ∅
+  other := fun r => (Finset.notMem_empty _ r.property).elim
+  different := fun r => (Finset.notMem_empty _ r.property).elim
+  rank := fun v => v.elim 0 (fun w => w.succ)
+  parent_lt := by intro w; fin_cases w <;> decide
+  other_lt := fun r => (Finset.notMem_empty _ r.property).elim
+
+example (s : chain.retic → Bool) :
+    (none, some 1) ∈ chain.displayedEdges s ∧ (none, some 0) ∉ chain.displayedEdges s := by
+  classical
+  have a : (chain.switching s).Adj none (some 0) := ⟨0, rfl, by simp [Network.switchedParent, chain]⟩
+  have b : (chain.switching s).Adj (some 0) (some 1) :=
+    ⟨1, rfl, by simp [Network.switchedParent, chain]⟩
+  have leaf : chain.IsLeaf (some 1) := by
+    refine ⟨?_, fun r => (Finset.notMem_empty _ r.property).elim⟩
+    intro w; fin_cases w <;> decide
+  have liveTip : chain.live s (some 1) := ⟨_, leaf, .refl⟩
+  have root : chain.kept s none := ⟨⟨_, leaf, (.single a).tail b⟩, Or.inl rfl⟩
+  have tip : chain.kept s (some 1) := by
+    refine ⟨liveTip, Or.inr ?_⟩
+    rintro ⟨_, ⟨⟨w, rfl, h⟩, _⟩, _⟩
+    fin_cases w <;> simp [Network.switchedParent, chain] at h
+  have mid : ¬ chain.kept s (some 0) := by
+    rintro ⟨_, h | h⟩
+    · cases h
+    · apply h
+      refine ⟨some 1, ⟨b, liveTip⟩, ?_⟩
+      rintro _ ⟨⟨w, rfl, hw⟩, _⟩
+      fin_cases w <;> simp_all [Network.switchedParent, chain]
+  constructor
+  · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, root, tip, some 0, a, .single ⟨mid, b⟩⟩
+  · exact fun h => mid (Finset.mem_filter.mp h).2.2.1
+
 -- A network with no reticulations has no conflicts, regardless of the real costs.
 example {V S : Type*} [Fintype V] [DecidableEq V] [Finite S] [Nonempty S]
     (N : Network V) (h : N.retic = ∅) (χ : {v // N.IsLeaf v} → S) (C : S → S → ℝ) :

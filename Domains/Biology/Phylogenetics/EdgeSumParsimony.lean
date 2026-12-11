@@ -398,6 +398,21 @@ theorem optimal_of_no_conflict
   rw [hc] at hu ⊢
   exact ⟨le_antisymm hl hu, le_antisymm hl hu⟩
 
+/-- Every conflict-free minimizer of the split problem, not only the one selected by a
+particular tie-breaking rule, attains the hardwired optimum. Here `x` is an extension of the
+character, `d` are second states agreeing with `x` at every reticulation, and their split
+cost is the minimum root table, for a finite nonempty alphabet and real costs.
+
+Sources: Kannan and Wheeler (2012), Lemma 1, equations (3)–(4). -/
+theorem optimal_of_split_minimizer (x : ∀ v, N.State χ v) (d : N.retic → S)
+    (hmin : N.splitCost χ C x d = N.lowerBound χ C)
+    (agree : ∀ r : N.retic, d r = (x (some r.val)).val) :
+    N.hardwiredCost χ C x = N.hardwiredScore χ C := by
+  obtain rfl : d = fun r : N.retic => (x (some r.val)).val := funext agree
+  change N.hardwiredCost χ C x = _ at hmin
+  obtain ⟨hl, hu⟩ := N.sankoff_bounds χ C x
+  exact le_antisymm (hmin.le.trans hl) hu
+
 /-- For one choice of incoming edges `s`, sum the costs from each selected parent to its
 child in extension `x`. This is the spanning tree before unary vertices are suppressed;
 it is not `P₁(x)` on the contracted edges.
