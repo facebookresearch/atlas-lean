@@ -51,13 +51,14 @@ public theorem difference_cubic_tangent_third_point {K : Type*} [Field K] [CharZ
   · field_simp; ring
   · field_simp; ring
 
-/-- **Seven as a sum of two positive rational cubes.**
-On the rational cubic $x^3-y^3=7$, the tangent at $(2,1)$ has third point
-$(4/3,-5/3)$, yielding the positive-cube representation $7=(4/3)^3+(5/3)^3$.
+/-- **Seven as a sum of two positive rational cubes.** In $\mathbb{Q}$,
+$2+1^2\cdot\frac{-3\cdot2\cdot1}{2^3+1^3}=4/3$, $1+2^2\cdot\frac{-3\cdot2\cdot1}{2^3+1^3}=-5/3$ and
+$(4/3)^3+(5/3)^3=7$.
 
 Source: posed as an exercise in F. Lemmermeyer,
-[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1; the tangent point
-and the representation are derived here. -/
+[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1, via the tangent
+to $x^3-y^3=7$ at $(2,1)$; the values $4/3$ and $-5/3$ and the representation of $7$ as
+$(4/3)^3+(5/3)^3$ are derived here. -/
 public theorem seven_positive_rational_cubes :
     (2:ℚ) + 1^2*(-3*2*1/(2^3+1^3)) = 4/3 ∧
       (1:ℚ) + 2^2*(-3*2*1/(2^3+1^3)) = -5/3 ∧ (4/3:ℚ)^3+(5/3:ℚ)^3=7 := by norm_num
