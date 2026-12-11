@@ -22,7 +22,7 @@ private noncomputable def halfSurvival (α : ℝ) (hα : 0 < α) : Model where
   a := 1
   b := 1
   K := log 2
-  p := 1/2
+  p := 1 / 2
   hα := hα
   hβ := by norm_num
   ha := by norm_num
@@ -30,20 +30,20 @@ private noncomputable def halfSurvival (α : ℝ) (hα : 0 < α) : Model where
   hK := log_pos (by norm_num)
   hp := by norm_num
   hp₁ := by norm_num
-  fecund := by rw [exp_neg, exp_log (by norm_num : (0:ℝ)<2)]; norm_num
+  fecund := by rw [exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]; norm_num
 
-private theorem recruitment_zero (α : ℝ) (hα : 0 < α) : (halfSurvival α hα).recruitment 0 = 1/4 := by
-  norm_num [Model.recruitment, halfSurvival, exp_neg, exp_log (by norm_num : (0:ℝ)<2)]
+private theorem recruitment_zero (α : ℝ) (hα : 0 < α) : (halfSurvival α hα).recruitment 0 = 1 / 4 := by
+  norm_num [Model.recruitment, halfSurvival, exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]
 
 -- Equality at the threshold produces no positive fixed point.
-example : ¬ ∃ x, 0 < x ∧ (halfSurvival (1/3) (by norm_num)).update 0 x x = x := by
-  let M := halfSurvival (1/3) (by norm_num)
-  have hm : M.recruitment 0 = 1/4 := recruitment_zero ..
+example : ¬ ∃ x, 0 < x ∧ (halfSurvival (1 / 3) (by norm_num)).update 0 x x = x := by
+  let M := halfSurvival (1 / 3) (by norm_num)
+  have hm : M.recruitment 0 = 1 / 4 := recruitment_zero ..
   rw [M.exists_positive_iff (by rw [hm]; norm_num), hm]
   norm_num [M, halfSurvival]
 
 -- A strictly supercritical choice gives the actual positive fixed population 1/6.
-example : (halfSurvival (1/6) (by norm_num)).update 0 (1/6) (1/6) = 1/6 := by
+example : (halfSurvival (1 / 6) (by norm_num)).update 0 (1 / 6) (1 / 6) = 1 / 6 := by
   rw [Model.update, recruitment_zero]
   norm_num [halfSurvival]
 
