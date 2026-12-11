@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.BreadthGeneratorsPGroupKourovka4Problem69Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.69 (J.
-Wiegold). UnsolvedMath record UM-00700276 (`KOU-4.69`), dataset ulamai/UnsolvedMath v1.8.0.
+Wiegold). UnsolvedMath record UM-00700276 (`KOU-4.69`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The breadth of `x` is MathlibExt's `ClassBreadth.elementBreadth p x`, the base-`p` logarithm of the
 size of the conjugacy class of `x`; in a finite `p`-group the class has exactly `|G : C_G(x)| = p ^

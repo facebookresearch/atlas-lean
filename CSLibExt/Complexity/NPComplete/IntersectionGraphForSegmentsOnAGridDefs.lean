@@ -1,0 +1,103 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+
+/-!
+# INTERSECTION GRAPH FOR SEGMENTS ON A GRID: definitions
+
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntersectionGraphForSegmentsOnAGridWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a graph `G = (V, E)` and positive integers `M`, `N`.
+QUESTION: is `G` the intersection graph for a set of line segments on an `M × N` grid, i.e. is
+there a one-to-one function `f` that maps each `v ∈ V` to a line segment
+`f(v) = [(x, y), (z, w)]`, where `1 ≤ x ≤ z ≤ M`, `1 ≤ y ≤ w ≤ N`, and either `x = z` or
+`y = w`, such that `{u, v} ∈ E` if and only if the line segments `f(u)` and `f(v)` intersect?
+
+A segment `[(x, y), (z, w)]` is MathlibExt's closed straight-line segment
+`SimpleGraph.Segment (x, y) (z, w)` in `ℝ × ℝ` (a single point when `x = z` and `y = w`), and
+two segments intersect when they share a point. The "if and only if" is required for distinct
+vertices `u ≠ v` (a segment always meets itself, while the graph has no loops).
+
+Membership in NP with the vertex count `n` in binary: only the vertices incident to an edge
+(at most `2|E|`) need segments in a certificate. An isolated vertex can always take a single
+grid point covered by no other segment (a point meets only segments through it), and in any
+representation each isolated vertex's segment has an endpoint on no other segment, distinct for
+distinct isolated vertices. So the instance is a yes-instance iff some placement of the
+non-isolated vertices leaves at least as many uncovered points of the `M × N` grid as there are
+isolated vertices, and that count is computed in polynomial time from the at most `2|E|` axis-
+parallel segments (merge overlapping segments per line, then subtract crossings).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [ND46] INTERSECTION GRAPH FOR SEGMENTS ON A
+GRID, p. 219, crediting F. Gavril, "Some NP-complete problems on graphs", Proceedings of the
+11th Conference on Information Sciences and Systems, Johns Hopkins University, Baltimore (1977),
+91-95 (transformation from 3-PARTITION).
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.IntersectionGraphForSegmentsOnAGrid
+
+/-- An instance: vertex count `n` (vertices `0, …, n - 1`), edge list, `M`, `N`. -/
+abbrev IntersectionGraphForSegmentsOnAGridInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
+
+/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
+def Graph (i : IntersectionGraphForSegmentsOnAGridInstance) : SimpleGraph (Fin i.1) :=
+  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+
+/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
+duplicate edges in either orientation, no self-loops, endpoints in range), and `M`, `N` are
+positive. -/
+def WellFormed (i : IntersectionGraphForSegmentsOnAGridInstance) : Prop :=
+  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+    0 < i.2.2.1 ∧ 0 < i.2.2.2
+
+/-- A grid segment `[(x, y), (z, w)]`, given by its endpoints `((x, y), (z, w))`. -/
+abbrev GridSegment := (ℕ × ℕ) × (ℕ × ℕ)
+
+/-- `[(x, y), (z, w)]` lies on the `M × N` grid: `1 ≤ x ≤ z ≤ M`, `1 ≤ y ≤ w ≤ N`, and it is
+vertical (`x = z`) or horizontal (`y = w`). -/
+def OnGrid (M N : ℕ) (σ : GridSegment) : Prop :=
+  1 ≤ σ.1.1 ∧ σ.1.1 ≤ σ.2.1 ∧ σ.2.1 ≤ M ∧ 1 ≤ σ.1.2 ∧ σ.1.2 ≤ σ.2.2 ∧ σ.2.2 ≤ N ∧
+    (σ.1.1 = σ.2.1 ∨ σ.1.2 = σ.2.2)
+
+/-- The points of the segment `[(x, y), (z, w)]` in the real plane. -/
+def segPoints (σ : GridSegment) : Set (ℝ × ℝ) :=
+  SimpleGraph.Segment ((σ.1.1 : ℝ), (σ.1.2 : ℝ)) ((σ.2.1 : ℝ), (σ.2.2 : ℝ))
+
+/-- `G` is the intersection graph of a one-to-one assignment of grid segments on the `M × N`
+grid to its vertices. -/
+def IntersectionGraphForSegmentsOnAGridFeasible
+    (i : IntersectionGraphForSegmentsOnAGridInstance) : Prop :=
+  ∃ f : Fin i.1 → GridSegment, Function.Injective f ∧ (∀ v, OnGrid i.2.2.1 i.2.2.2 (f v)) ∧
+    ∀ u v, u ≠ v → ((Graph i).Adj u v ↔ (segPoints (f u) ∩ segPoints (f v)).Nonempty)
+
+open Classical in
+/-- INTERSECTION GRAPH FOR SEGMENTS ON A GRID as a decision problem over bitstrings. -/
+noncomputable def intersectionGraphForSegmentsOnAGridDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := IntersectionGraphForSegmentsOnAGridInstance) x with
+  | some i => decide (WellFormed i ∧ IntersectionGraphForSegmentsOnAGridFeasible i)
+  | none => false
+
+end MetaMathlibExt.Complexity.NPComplete.IntersectionGraphForSegmentsOnAGrid

@@ -159,18 +159,9 @@ University Press, 2025), Theorem 7.7(a), eq. (7.19). -/
 theorem one_sub_totalVariationDist_le_add_compl [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {A : Set Ω} (hA : MeasurableSet A) :
     1 - totalVariationDist μ ν ≤ μ.real A + ν.real Aᶜ := by
-  obtain ⟨s, h⟩ := exists_isHahnDecomposition μ ν
-  rw [totalVariationDist_eq_of_isHahnDecomposition h, probReal_compl_eq_one_sub hA]
-  have hs := h.measurableSet
-  have a1 := real_inter_le h A
-  have b1 := real_inter_compl_le h A
-  have sμ := real_split μ hs A
-  have sν := real_split ν hs A
-  have hμc : μ.real sᶜ = 1 - μ.real s := probReal_compl_eq_one_sub hs
-  have hνc : ν.real sᶜ = 1 - ν.real s := probReal_compl_eq_one_sub hs
-  have tμ := real_split' μ hA s
-  have tν := real_split' ν hA s
-  have a2 := real_inter_le h Aᶜ
+  have hle : ν.real A - μ.real A ≤ totalVariationDist μ ν :=
+    (abs_sub_le_iff.mp (abs_sub_le_totalVariationDist hA)).2
+  rw [probReal_compl_eq_one_sub hA]
   linarith
 
 /-- The two-point testing bound is attained: some measurable event `A` (a Hahn set) has total

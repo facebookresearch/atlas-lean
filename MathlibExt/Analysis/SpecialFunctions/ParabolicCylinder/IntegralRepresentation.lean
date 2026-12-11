@@ -109,52 +109,46 @@ private lemma mellin_gaussian_half (s : ℂ) (hs : 0 < s.re) :
 private def coefficient (s z : ℂ) (n : ℕ) : ℂ :=
   (-z) ^ n / (n.factorial : ℂ) * ((2 : ℂ) ^ ((s + n) / 2 - 1) * Gamma ((s + n) / 2))
 
+/-- If `0 < Re A`, `0 < Re B` and the natural numbers `k`, `m` satisfy
+`m! Γ(B) = 2^(2k) k! Γ(k+B)`, then `2^k Γ(A+k) / m! = Γ(A) Γ(B) c_k / 2^k`, where `c_k` is the
+`k`-th coefficient of the regularized confluent series with parameters `A` and `B`. -/
+private lemma two_pow_mul_Gamma_div_factorial (A B : ℂ) (hA : 0 < A.re) (hB : 0 < B.re)
+    (k m : ℕ) (hm : (m.factorial : ℂ) * Gamma B =
+      (2 : ℂ) ^ (2 * k) * (k.factorial : ℂ) * Gamma ((k : ℂ) + B)) :
+    (2 : ℂ) ^ k * Gamma (A + k) / (m.factorial : ℂ) =
+      Gamma A * Gamma B *
+        (regularizedHGFunCoeff ({A} : Multiset ℂ) ({B} : Multiset ℂ) k / (2 : ℂ) ^ k) := by
+  have hGammaA : Gamma A ≠ 0 := Gamma_ne_zero_of_re_pos hA
+  have havoid : ∀ n : ℕ, A ≠ -n := by
+    intro n h
+    apply hGammaA
+    rw [h, Gamma_neg_nat_eq_zero]
+  have hratio : Gamma (A + k) = (ascPochhammer ℂ k).eval A * Gamma A :=
+    (div_eq_iff hGammaA).mp (Gamma_add_nat_div_Gamma_eq (n := k) A havoid)
+  have hGammaK : Gamma (B + k) ≠ 0 := by
+    apply Gamma_ne_zero_of_re_pos
+    simpa using add_pos_of_pos_of_nonneg hB (Nat.cast_nonneg k)
+  have hfac : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
+  have hfacM : (m.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero m
+  have htwo : (2 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
+  rw [add_comm (k : ℂ) B] at hm
+  rw [hratio, regularizedHGFunCoeff_singleton_eq]
+  field_simp
+  linear_combination (ascPochhammer ℂ k).eval A * hm.symm
+
 private lemma coefficient_even (s z : ℂ) (hs : 0 < s.re) (k : ℕ) :
     coefficient s z (2 * k) =
       ((2 : ℂ) ^ (s / 2 - 1) * Gamma (s / 2) * Gamma (1 / 2)) *
         (regularizedHGFunCoeff ({s / 2} : Multiset ℂ) ({1 / 2} : Multiset ℂ) k *
           (z ^ 2 / 2) ^ k) := by
   have hA : 0 < (s / 2).re := by simpa using (show (0 : ℝ) < s.re / 2 by linarith)
-  have hGammaA : Gamma (s / 2) ≠ 0 := Gamma_ne_zero_of_re_pos hA
-  have havoid : ∀ n : ℕ, s / 2 ≠ -n := by
-    intro n h
-    apply hGammaA
-    rw [h, Gamma_neg_nat_eq_zero]
-  have hratio : Gamma (s / 2 + k) = (ascPochhammer ℂ k).eval (s / 2) * Gamma (s / 2) :=
-    (div_eq_iff hGammaA).mp (Gamma_add_nat_div_Gamma_eq (n := k) (s / 2) havoid)
-  have hGammaK : Gamma ((k : ℂ) + 1 / 2) ≠ 0 := by
-    apply Gamma_ne_zero_of_re_pos
-    simpa using (show (0 : ℝ) < (k : ℝ) + 1 / 2 by positivity)
-  have hfac : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have hfacEven : ((2 * k).factorial : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (2 * k)
-  have htwo : (2 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
   have hhalf : (s + ((2 * k : ℕ) : ℂ)) / 2 = s / 2 + k := by push_cast; ring
   have hexponent : (s + ((2 * k : ℕ) : ℂ)) / 2 - 1 = (s / 2 - 1) + k := by push_cast; ring
   have hz : (-z) ^ (2 * k) = (z ^ 2) ^ k := by rw [pow_mul, neg_sq]
-  have hfactorial := factorial_even k
-  rw [show (2 : ℂ) ^ (2 * k) = (2 : ℂ) ^ k * (2 : ℂ) ^ k by rw [Nat.two_mul, pow_add]] at hfactorial
-  have hdenominator : (2 : ℂ) ^ k / ((2 * k).factorial : ℂ) =
-      Gamma (1 / 2) / ((k.factorial : ℂ) * Gamma ((k : ℂ) + 1 / 2) * (2 : ℂ) ^ k) := by
-    apply (div_eq_div_iff hfacEven (mul_ne_zero (mul_ne_zero hfac hGammaK) htwo)).mpr
-    calc
-      (2 : ℂ) ^ k * ((k.factorial : ℂ) * Gamma ((k : ℂ) + 1 / 2) * (2 : ℂ) ^ k) =
-          (2 : ℂ) ^ k * (2 : ℂ) ^ k * (k.factorial : ℂ) * Gamma ((k : ℂ) + 1 / 2) := by ring
-      _ = ((2 * k).factorial : ℂ) * Gamma (1 / 2) := hfactorial.symm
-      _ = _ := by ring
-  rw [coefficient, hz, hexponent, cpow_add _ _ (by norm_num), cpow_natCast, hhalf, hratio,
-    regularizedHGFunCoeff_singleton_eq, show (1 / 2 : ℂ) + k = (k : ℂ) + 1 / 2 by ring, div_pow]
-  calc
-    (z ^ 2) ^ k / ((2 * k).factorial : ℂ) *
-        (((2 : ℂ) ^ (s / 2 - 1) * (2 : ℂ) ^ k) *
-          ((ascPochhammer ℂ k).eval (s / 2) * Gamma (s / 2))) =
-        (2 : ℂ) ^ (s / 2 - 1) * Gamma (s / 2) * (ascPochhammer ℂ k).eval (s / 2) *
-          (z ^ 2) ^ k * ((2 : ℂ) ^ k / ((2 * k).factorial : ℂ)) := by ring
-    _ = (2 : ℂ) ^ (s / 2 - 1) * Gamma (s / 2) * (ascPochhammer ℂ k).eval (s / 2) *
-        (z ^ 2) ^ k *
-          (Gamma (1 / 2) / ((k.factorial : ℂ) * Gamma ((k : ℂ) + 1 / 2) * (2 : ℂ) ^ k)) := by
-      rw [hdenominator]
-    _ = _ := by simp only [div_eq_mul_inv, mul_inv]; ring
+  have hcoeff := two_pow_mul_Gamma_div_factorial (s / 2) (1 / 2) hA (by norm_num) k (2 * k)
+    (factorial_even k)
+  rw [coefficient, hz, hexponent, cpow_add _ _ (by norm_num), cpow_natCast, hhalf, div_pow]
+  linear_combination ((2 : ℂ) ^ (s / 2 - 1) * (z ^ 2) ^ k) * hcoeff
 
 private lemma coefficient_odd (s z : ℂ) (hs : 0 < s.re) (k : ℕ) :
     coefficient s z (2 * k + 1) =
@@ -163,21 +157,6 @@ private lemma coefficient_odd (s z : ℂ) (hs : 0 < s.re) (k : ℕ) :
           (z ^ 2 / 2) ^ k) := by
   have hB : 0 < ((s + 1) / 2).re := by
     simpa using (show (0 : ℝ) < (s.re + 1) / 2 by linarith)
-  have hGammaB : Gamma ((s + 1) / 2) ≠ 0 := Gamma_ne_zero_of_re_pos hB
-  have havoid : ∀ n : ℕ, (s + 1) / 2 ≠ -n := by
-    intro n h
-    apply hGammaB
-    rw [h, Gamma_neg_nat_eq_zero]
-  have hratio : Gamma ((s + 1) / 2 + k) =
-      (ascPochhammer ℂ k).eval ((s + 1) / 2) * Gamma ((s + 1) / 2) :=
-    (div_eq_iff hGammaB).mp (Gamma_add_nat_div_Gamma_eq (n := k) ((s + 1) / 2) havoid)
-  have hGammaK : Gamma ((k : ℂ) + 3 / 2) ≠ 0 := by
-    apply Gamma_ne_zero_of_re_pos
-    simpa using (show (0 : ℝ) < (k : ℝ) + 3 / 2 by positivity)
-  have hfac : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have hfacOdd : ((2 * k + 1).factorial : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (2 * k + 1)
-  have htwo : (2 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
   have hhalf : (s + ((2 * k + 1 : ℕ) : ℂ)) / 2 = (s + 1) / 2 + k := by push_cast; ring
   have hexponent : (s + ((2 * k + 1 : ℕ) : ℂ)) / 2 - 1 = (s / 2 - 1 / 2) + k := by
     push_cast
@@ -185,30 +164,10 @@ private lemma coefficient_odd (s z : ℂ) (hs : 0 < s.re) (k : ℕ) :
   have hz : (-z) ^ (2 * k + 1) = -(z * (z ^ 2) ^ k) := by
     rw [pow_succ, pow_mul, neg_sq]
     ring
-  have hfactorial := factorial_odd k
-  rw [show (2 : ℂ) ^ (2 * k) = (2 : ℂ) ^ k * (2 : ℂ) ^ k by rw [Nat.two_mul, pow_add]] at hfactorial
-  have hdenominator : (2 : ℂ) ^ k / ((2 * k + 1).factorial : ℂ) =
-      Gamma (3 / 2) / ((k.factorial : ℂ) * Gamma ((k : ℂ) + 3 / 2) * (2 : ℂ) ^ k) := by
-    apply (div_eq_div_iff hfacOdd (mul_ne_zero (mul_ne_zero hfac hGammaK) htwo)).mpr
-    calc
-      (2 : ℂ) ^ k * ((k.factorial : ℂ) * Gamma ((k : ℂ) + 3 / 2) * (2 : ℂ) ^ k) =
-          (2 : ℂ) ^ k * (2 : ℂ) ^ k * (k.factorial : ℂ) * Gamma ((k : ℂ) + 3 / 2) := by ring
-      _ = ((2 * k + 1).factorial : ℂ) * Gamma (3 / 2) := hfactorial.symm
-      _ = _ := by ring
-  rw [coefficient, hz, hexponent, cpow_add _ _ (by norm_num), cpow_natCast, hhalf, hratio,
-    regularizedHGFunCoeff_singleton_eq, show (3 / 2 : ℂ) + k = (k : ℂ) + 3 / 2 by ring, div_pow]
-  calc
-    -(z * (z ^ 2) ^ k) / ((2 * k + 1).factorial : ℂ) *
-        (((2 : ℂ) ^ (s / 2 - 1 / 2) * (2 : ℂ) ^ k) *
-          ((ascPochhammer ℂ k).eval ((s + 1) / 2) * Gamma ((s + 1) / 2))) =
-        -((2 : ℂ) ^ (s / 2 - 1 / 2) * Gamma ((s + 1) / 2) * z *
-          (ascPochhammer ℂ k).eval ((s + 1) / 2) * (z ^ 2) ^ k) *
-          ((2 : ℂ) ^ k / ((2 * k + 1).factorial : ℂ)) := by ring
-    _ = -((2 : ℂ) ^ (s / 2 - 1 / 2) * Gamma ((s + 1) / 2) * z *
-        (ascPochhammer ℂ k).eval ((s + 1) / 2) * (z ^ 2) ^ k) *
-          (Gamma (3 / 2) / ((k.factorial : ℂ) * Gamma ((k : ℂ) + 3 / 2) * (2 : ℂ) ^ k)) := by
-      rw [hdenominator]
-    _ = _ := by simp only [div_eq_mul_inv, mul_inv]; ring
+  have hcoeff := two_pow_mul_Gamma_div_factorial ((s + 1) / 2) (3 / 2) hB (by norm_num) k
+    (2 * k + 1) (factorial_odd k)
+  rw [coefficient, hz, hexponent, cpow_add _ _ (by norm_num), cpow_natCast, hhalf, div_pow]
+  linear_combination (-((2 : ℂ) ^ (s / 2 - 1 / 2) * z * (z ^ 2) ^ k)) * hcoeff
 
 private lemma even_normalization (s : ℂ) (hs : 0 < s.re) :
     Gamma s * (2 : ℂ) ^ (-s / 2) * ((Real.sqrt Real.pi : ℂ) / Gamma ((s + 1) / 2)) =

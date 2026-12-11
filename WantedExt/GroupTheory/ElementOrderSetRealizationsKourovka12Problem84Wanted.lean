@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.ElementOrderSetRealizationsKourovka12Problem84W
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.84
 (well-known problem; S. A. Syskin). UnsolvedMath record UM-00700901 (`KOU-12.84`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Groups are finite, as in the recognition-by-spectrum problems this question belongs to; "infinitely
 many" is "for every `k`, at least `k` pairwise non-isomorphic".

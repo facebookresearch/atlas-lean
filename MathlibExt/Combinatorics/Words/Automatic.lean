@@ -208,32 +208,27 @@ private def chr_step {k : ℕ} {a : ℕ → B} (b : ↥(kKernel k a)) (d : Fin k
     ↥(kKernel k a) :=
   ⟨fun n => b.val (k * n + d.val), chr_kernel_lam_mem b.prop d.isLt⟩
 
+/-- For `b` in the `k`-kernel of `a`, a digit `d : Fin k`, and a word `ds : List (Fin k)`,
+reading `d :: ds` from `b` gives the same function as reading `ds` from `chr_step b d`.
+With `w` the value of `ds`, this is the index identity
+`k ^ (ds.length + 1) * n + (d + k * w) = k * (k ^ ds.length * n + w) + d`. -/
+private theorem chr_read_cons {k : ℕ} {a : ℕ → B} (b : ↥(kKernel k a)) (d : Fin k)
+    (ds : List (Fin k)) :
+    (fun n => b.val (k ^ (d :: ds).length * n + baseWordValueLSD (d :: ds)))
+      = fun n => (chr_step b d).val (k ^ ds.length * n + baseWordValueLSD ds) := by
+  funext n
+  change b.val (k ^ (ds.length + 1) * n + (d.val + k * baseWordValueLSD ds))
+    = b.val (k * (k ^ ds.length * n + baseWordValueLSD ds) + d.val)
+  exact congrArg b.val (by ring)
+
 /-- Reading a word from a kernel element stays in the kernel. -/
 private theorem chr_read_mem {k : ℕ} {a : ℕ → B}
     (ds : List (Fin k)) (b : ↥(kKernel k a)) :
     (fun n => b.val (k ^ ds.length * n + baseWordValueLSD ds)) ∈ kKernel k a := by
   induction ds generalizing b with
-  | nil =>
-    have h0 : baseWordValueLSD ([] : List (Fin k)) = 0 := rfl
-    have hfun : (fun n => b.val
-        (k ^ ([] : List (Fin k)).length * n
-          + baseWordValueLSD ([] : List (Fin k)))) = b.val := by
-      funext n
-      simp [h0]
-    rw [hfun]
-    exact b.prop
+  | nil => simp [baseWordValueLSD]
   | cons d ds ih =>
-    have hcons : baseWordValueLSD (d :: ds)
-        = d.val + k * baseWordValueLSD ds := rfl
-    have hfun : (fun n => b.val (k ^ (d :: ds).length * n + baseWordValueLSD (d :: ds)))
-        = (fun n => (chr_step b d).val (k ^ ds.length * n + baseWordValueLSD ds)) := by
-      funext n
-      change b.val (k ^ (d :: ds).length * n + baseWordValueLSD (d :: ds))
-        = b.val (k * (k ^ ds.length * n + baseWordValueLSD ds) + d.val)
-      rw [show (d :: ds).length = ds.length + 1 from rfl, hcons, pow_succ,
-        show k ^ ds.length * k * n + (d.val + k * baseWordValueLSD ds)
-          = k * (k ^ ds.length * n + baseWordValueLSD ds) + d.val from by ring]
-    rw [hfun]
+    rw [chr_read_cons]
     exact ih (chr_step b d)
 
 /-- Folding a word from `e b` lands in the explicit decimated map. -/
@@ -248,26 +243,11 @@ private theorem chr_fold_val {k : ℕ} {a : ℕ → B}
         chr_read_mem ds b⟩ := by
   induction ds generalizing b with
   | nil =>
-    have h0 : baseWordValueLSD ([] : List (Fin k)) = 0 := rfl
-    have hfun : (fun n => b.val
-        (k ^ ([] : List (Fin k)).length * n
-          + baseWordValueLSD ([] : List (Fin k)))) = b.val := by
-      funext n
-      simp [h0]
     simp only [List.foldl_nil]
-    exact congrArg e (Subtype.ext hfun).symm
+    exact congrArg e (Subtype.ext (by simp [baseWordValueLSD]))
   | cons d ds ih =>
-    have hcons : baseWordValueLSD (d :: ds)
-        = d.val + k * baseWordValueLSD ds := rfl
     rw [List.foldl_cons, htrans, Equiv.symm_apply_apply, ih]
-    apply congrArg e
-    apply Subtype.ext
-    funext n
-    change b.val (k * (k ^ ds.length * n + baseWordValueLSD ds) + d.val)
-      = b.val (k ^ (d :: ds).length * n + baseWordValueLSD (d :: ds))
-    rw [show (d :: ds).length = ds.length + 1 from rfl, hcons, pow_succ,
-      show k * (k ^ ds.length * n + baseWordValueLSD ds) + d.val
-        = k ^ ds.length * k * n + (d.val + k * baseWordValueLSD ds) from by ring]
+    exact congrArg e (Subtype.ext (chr_read_cons b d ds).symm)
 
 /-- **Eilenberg's theorem: finite kernel iff automatic.** Let $k$ be a natural number and let
 $a$ be a sequence indexed by $\mathbb{N}$ with values in a finite type $B$. Then $k \ge 2$ and the

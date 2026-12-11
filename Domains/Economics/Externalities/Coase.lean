@@ -77,6 +77,27 @@ theorem sum_const_div_card {ι : Type*} [Fintype ι] [Nonempty ι] (c : ℝ) :
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   exact mul_div_cancel₀ c (ne_of_gt (Nat.cast_pos.mpr Fintype.card_pos))
 
+/-- For a finite, nonempty set of agents, suppose the money vector `m` is feasible from
+endowment `ω`. Moving from allocation `a` to `b` and adding `v i a - v i b` plus an equal
+share of `totalValue v b - totalValue v a` to each agent `i`'s money preserves feasibility
+from `ω`. -/
+private theorem feasible_shift {ι A : Type*} [Fintype ι] [Nonempty ι] (v : ι → A → ℝ)
+    {ω m : ι → ℝ} (a b : A) (h : Feasible ω m) :
+    Feasible ω
+      (fun i => m i + v i a - v i b + (totalValue v b - totalValue v a) / Fintype.card ι) := by
+  simp only [Feasible]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    sum_const_div_card, h]
+  simp only [totalValue]
+  abel
+
+/-- At allocation `b` with money `m i + v i a - v i b + c`, agent `i` has the utility it had
+at allocation `a` with money `m`, plus `c`. -/
+private theorem utility_shift {ι A : Type*} (v : ι → A → ℝ) (m : ι → ℝ) (a b : A) (c : ℝ)
+    (i : ι) : utility v b (fun i => m i + v i a - v i b + c) i = utility v a m i + c := by
+  simp only [utility]
+  abel
+
 /-- Pareto efficiency under quasilinear utility is total-value maximization of the
 physical allocation (plus feasibility of money). -/
 theorem paretoEfficient_iff {ι A : Type*} [Fintype ι] [Nonempty ι]
@@ -88,29 +109,13 @@ theorem paretoEfficient_iff {ι A : Type*} [Fintype ι] [Nonempty ι]
     by_contra hle
     rw [not_le] at hle
     have hcard : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
-    set δ : ℝ := totalValue v a' - totalValue v a with hδ
+    set δ : ℝ := totalValue v a' - totalValue v a
     have hδpos : 0 < δ := sub_pos.mpr hle
     have htop : 0 < δ / Fintype.card ι := div_pos hδpos hcard
-    set m' : ι → ℝ := fun i => m i + v i a - v i a' + δ / Fintype.card ι with hm'
-    have hutil : ∀ i, utility v a' m' i = utility v a m i + δ / Fintype.card ι := by
-      intro i
-      simp only [utility, hm']
-      abel
-    have hFeasEq : ∑ i, m i = ∑ i, ω i := hFeas
-    have hFeas' : Feasible ω m' := by
-      simp only [Feasible]
-      have e1 : ∀ i, m' i = m i + (v i a - v i a' + δ / Fintype.card ι) := by
-        intro i
-        simp only [hm']
-        abel
-      simp only [e1]
-      rw [Finset.sum_add_distrib]
-      have e2 : (∑ i, (v i a - v i a' + δ / (Fintype.card ι : ℝ))) = 0 := by
-        rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_const_div_card, hδ]
-        simp only [totalValue]
-        abel
-      rw [e2, add_zero]
-      exact hFeasEq
+    set m' : ι → ℝ := fun i => m i + v i a - v i a' + δ / Fintype.card ι
+    have hutil : ∀ i, utility v a' m' i = utility v a m i + δ / Fintype.card ι :=
+      utility_shift v m a a' (δ / Fintype.card ι)
+    have hFeas' : Feasible ω m' := feasible_shift v a a' hFeas
     have hle' : ∀ i, utility v a m i ≤ utility v a' m' i := fun i => by
       rw [hutil i]
       linarith
@@ -150,29 +155,15 @@ theorem exists_paretoEfficient_individuallyRational {ι A : Type*} [Fintype ι] 
     (hmax : ∀ a', totalValue v a' ≤ totalValue v a) :
     ∃ m : ι → ℝ, ParetoEfficient v ω a m ∧ ∀ i, utility v a₀ ω i ≤ utility v a m i := by
   have hcard : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
-  set S : ℝ := totalValue v a - totalValue v a₀ with hS
+  set S : ℝ := totalValue v a - totalValue v a₀
   have hSnonneg : 0 ≤ S := sub_nonneg.mpr (hmax a₀)
   have htopnn : 0 ≤ S / Fintype.card ι := div_nonneg hSnonneg (le_of_lt hcard)
-  set m : ι → ℝ := fun i => ω i + v i a₀ - v i a + S / Fintype.card ι with hm
-  have hFeas : Feasible ω m := by
-    have e1 : ∀ i, m i = ω i + (v i a₀ - v i a + S / Fintype.card ι) := by
-      intro i
-      simp only [hm]
-      abel
-    have hsum : ∑ i, m i = ∑ i, ω i := by
-      simp only [e1]
-      rw [Finset.sum_add_distrib]
-      have e2 : (∑ i, (v i a₀ - v i a + S / (Fintype.card ι : ℝ))) = 0 := by
-        rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_const_div_card, hS]
-        simp only [totalValue]
-        abel
-      rw [e2, add_zero]
-    exact hsum
+  set m : ι → ℝ := fun i => ω i + v i a₀ - v i a + S / Fintype.card ι
+  have hFeas : Feasible ω m := feasible_shift v a₀ a (show Feasible ω ω from rfl)
   have hPE : ParetoEfficient v ω a m := (paretoEfficient_iff v ω a m).mpr ⟨hFeas, hmax⟩
   refine ⟨m, hPE, fun i => ?_⟩
-  have hutil : utility v a m i = utility v a₀ ω i + S / Fintype.card ι := by
-    simp only [utility, hm]
-    abel
+  have hutil : utility v a m i = utility v a₀ ω i + S / Fintype.card ι :=
+    utility_shift v ω a₀ a (S / Fintype.card ι) i
   rw [hutil]
   linarith
 
