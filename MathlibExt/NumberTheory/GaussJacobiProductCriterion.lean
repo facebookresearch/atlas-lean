@@ -21,12 +21,19 @@ import Mathlib.Tactic.LinearCombination
 
 namespace FiniteField
 
-/-- **Exact scope of the Gauss–Jacobi product identity.** For a nontrivial complex additive
-character $e$ of a finite field and complex multiplicative characters $\chi,\phi$ extended by
-zero at zero, $G(\chi,e)G(\phi,e)=J(\chi,\phi)G(\chi\phi,e)$ holds if and only if
+/-- **Exact scope of the Gauss–Jacobi product identity.** Let $F$ be a finite field, let $e$ be
+a nontrivial complex additive character of $F$, and let $\chi,\phi$ be complex multiplicative
+characters of $F$, each extended by zero at zero (the trivial character included). With the
+Gauss sum $G(\chi,e)=\sum_{x\in F}\chi(x)e(x)$ and the Jacobi sum
+$J(\chi,\phi)=\sum_{x\in F}\chi(x)\phi(1-x)$, the identity
+$G(\chi,e)G(\phi,e)=J(\chi,\phi)G(\chi\phi,e)$ holds if and only if the product character
 $\chi\phi$ is nontrivial.
 
-Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf), §2, Theorems 2.4 and 2.8, pp. 3–4. -/
+Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
+§2, Theorems 2.4 and 2.8, pp. 3–4
+(stated there for Gauss sums built from one fixed nontrivial additive character of the field,
+defined through the field trace); these two theorems do not cover other nontrivial additive
+characters. -/
 public theorem gaussSum_product_eq_iff {F : Type*} [Field F] [Fintype F]
     (χ φ : MulChar F ℂ) {e : AddChar F ℂ} (he : e ≠ 1) :
     gaussSum χ e * gaussSum φ e = jacobiSum χ φ * gaussSum (χ * φ) e ↔ χ * φ ≠ 1 := by
