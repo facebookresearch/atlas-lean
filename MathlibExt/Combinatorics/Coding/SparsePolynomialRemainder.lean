@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Size
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7.2, Lemma D.7.5, p. 538.
+version of August 26, 2025, Appendix D, §D.7.3, Lemma D.7.5, p. 538.
 -/
 
 set_option linter.style.whitespace true
@@ -54,9 +54,11 @@ noncomputable def power (f : F[X]) (e : ℕ) : F[X] × ℕ :=
 the residue is $X^e\bmod f$. The count is the number of binary digits plus the number of set
 bits; for $e=0$ both are zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Lemma D.7.5, p. 538 (binary powering count). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, Appendix D, §D.7.3, Lemma D.7.5, p. 538. The proof uses repeated
+squaring with logarithmically many multiplications. The exact digit-length plus popcount count
+for this loop, including zero cost at e=0, is proved here. -/
 theorem power_spec (f : F[X]) (e : ℕ) :
     (power f e).1 = X ^ e %ₘ f ∧ (power f e).2 = e.bits.length + e.bits.count true := by
   induction e using Nat.binaryRec' with
@@ -80,9 +82,11 @@ theorem power_spec (f : F[X]) (e : ℕ) :
 /-- **Meaning of the sparse input.** A list of exponent-coefficient pairs $(e,a)$ denotes the
 sum of $aX^e$ over its entries. Repeated exponents and zero coefficients are permitted.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Lemma D.7.5, p. 538 (sparse representation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, Appendix D, §D.7.3, Lemma D.7.5, p. 538. The source bounds the
+number of nonzero polynomial coefficients. The list presentation here also permits repeated
+exponents, zero entries and cancellation. -/
 noncomputable def denote (terms : List (ℕ × F)) : F[X] :=
   (terms.map fun t ↦ t.2 • (X ^ t.1 : F[X])).sum
 
@@ -106,10 +110,11 @@ $R$ equals the monic remainder of $h$, satisfies $\deg R<\deg f$, and replacing 
 preserves Euclid's gcd with $f$ as the first argument. At most $2t\lceil\log_2(D+1)\rceil$
 modular multiplications are used. The exponent bound concerns stored entries, even if terms cancel.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Lemma D.7.5, p. 538 (correctness and
-modular-multiplication complexity; not bit or field-operation complexity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, Appendix D, §D.7.3, Lemma D.7.5, p. 538. The source gives
+polynomial time in deg(f), sparsity and log D. Here a monic modulus and exponents bounded per
+stored entry yield at most 2t⌈log₂(D+1)⌉ modular multiplications; this is not a bit-time bound. -/
 theorem reduce_spec [DecidableEq F] {f : F[X]} (hf : f.Monic) (terms : List (ℕ × F)) {D : ℕ}
     (hD : ∀ t ∈ terms, t.1 ≤ D) :
     (reduce f terms).1 = denote terms %ₘ f ∧ (reduce f terms).1.degree < f.degree ∧
