@@ -1,10 +1,10 @@
 # Poincaré ball Möbius gyrovector operations and exponential/logarithmic maps
 
-On the $n$-dimensional Poincaré ball $\mathbb{B}_c^n = \{x \in \mathbb{R}^n : c\|x\|_2^2 < 1\}$ of constant negative sectional curvature $-c < 0$, Möbius addition $\oplus_c$ yields closed-form Riemannian exponential, logarithmic, and parallel-transport maps.
+On the $n$-dimensional Poincaré ball $\mathbb{B}_c^n = \{x \in \mathbb{R}^n : c\|x\|_2^2 < 1\}$, Möbius addition $\oplus_c$ yields closed-form Riemannian exponential, logarithmic, and parallel-transport maps.
 
-Fix $n \ge 1$ and curvature parameter $c > 0$. The Poincaré ball $\mathbb{B}_c^n = \{x \in \mathbb{R}^n : c\|x\|_2^2 < 1\}$ carries the conformal Riemannian metric $g_x^c = (\lambda_x^c)^2 g^E$ with conformal factor $\lambda_x^c = \frac{2}{1 - c\|x\|_2^2} > 0$ (for $c = 1$, this is the [Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-space/poincare-ball.md) with [hyperbolic distance](../../../../Geometry/metric-geometry/hyperbolic-space/cosh-dist-2.md)).
+Fix $n \ge 1$ and curvature parameter $c > 0$. The Poincaré ball $\mathbb{B}_c^n = \{x \in \mathbb{R}^n : c\|x\|_2^2 < 1\}$ carries the conformal Riemannian metric $g_x^c = (\lambda_x^c)^2 g^E$ with conformal factor $\lambda_x^c = \frac{2}{1 - c\|x\|_2^2} > 0$ (for $c = 1$, this is the [Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/poincare-ball.md) with [hyperbolic distance](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/cosh-dist-2.md)).
 
-1. *Möbius addition:* For $x, y \in \mathbb{B}_c^n$, the denominator $1 + 2c\langle x, y\rangle + c^2\|x\|_2^2\|y\|_2^2 \ge (1 - c\|x\|_2\|y\|_2)^2 > 0$ never vanishes, and
+1. *Möbius addition:* For $x, y \in \mathbb{B}_c^n$,
 
 $$x \oplus_c y = \frac{(1 + 2c\langle x, y\rangle + c\|y\|_2^2)\,x + (1 - c\|x\|_2^2)\,y}{1 + 2c\langle x, y\rangle + c^2\|x\|_2^2\|y\|_2^2} \in \mathbb{B}_c^n.$$
 
@@ -20,13 +20,13 @@ $$\log_x^c(y) = \frac{2}{\sqrt{c}\,\lambda_x^c}\,\operatorname{artanh}\!\bigl(\s
 
 ## Depends on
 
-- [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-space/poincare-ball.md)
-- [Distance in the Poincaré ball](../../../../Geometry/metric-geometry/hyperbolic-space/cosh-dist-2.md)
+- [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/poincare-ball.md)
+- [Distance in the Poincaré ball](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/cosh-dist-2.md)
 
 ## Proof depends on
 
-- [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-space/poincare-ball.md)
-- [Distance in the Poincaré ball](../../../../Geometry/metric-geometry/hyperbolic-space/cosh-dist-2.md)
+- [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/poincare-ball.md)
+- [Distance in the Poincaré ball](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/cosh-dist-2.md)
 
 ## Sources
 

@@ -35,4 +35,4 @@ where $(t)_+ = \max(t, 0)$, with equality achieved on trees (where $\#(u, v) = 0
 
 - Y. Ollivier, [Ricci curvature of Markov chains on metric spaces](https://doi.org/10.1016/j.jfa.2008.11.001), *Journal of Functional Analysis* 256 (2009), 810–864, §1.1 (Definition 3) and §2.
 - D. P. Bourne, D. Cushing, S. Liu, F. Münch, and N. Peyerimhoff, [Ollivier–Ricci idleness functions of graphs](https://doi.org/10.1016/j.aam.2018.04.006), *Advances in Applied Mathematics* 99 (2018), 160–182, Lemma 3.3.
-- J. Jost and S. Liu, [Ollivier's Ricci curvature, local clustering and curvature-dimension inequalities on graphs](https://doi.org/10.1007/s00454-013-9558-1), *Discrete & Computational Geometry* 51 (2014), 300–322, Theorem 3 (p. 305).
+- J. Jost and S. Liu, [Ollivier's Ricci curvature, local clustering and curvature-dimension inequalities on graphs](https://doi.org/10.1007/s00454-013-9558-1), *Discrete & Computational Geometry* 51 (2014), 300–322, Theorem 3.

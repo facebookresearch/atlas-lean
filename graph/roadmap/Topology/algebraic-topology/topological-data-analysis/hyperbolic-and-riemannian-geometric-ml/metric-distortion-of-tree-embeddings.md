@@ -1,29 +1,22 @@
-# Multiplicative and additive metric distortion of finite tree embeddings
+# Multiplicative distortion of finite tree embeddings in the hyperbolic plane
 
-The multiplicative distortion of an injective embedding $f \colon (X, d_X) \to (Y, d_Y)$ is the product of its expansion and contraction factors, quantifying the geometric advantage of embedding $0$-hyperbolic trees into negatively curved hyperbolic space rather than Euclidean space.
+The multiplicative distortion of an embedding of a finite weighted tree's vertex set into the hyperbolic plane is the product of its expansion and contraction factors.
 
-Let $(X, d_X)$ and $(Y, d_Y)$ be metric spaces with $|X| \ge 2$, and let $f \colon X \to Y$ be an injective map (in tree representation learning, $X = V(T)$ is the vertex set of a finite connected weighted tree $T$ with positive edge weights and shortest-path tree metric $d_T$, which is [$0$-hyperbolic](../../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)).
+Let $T$ be a finite connected tree with positive edge weights, vertex set $X = V(T)$ with $|X| \ge 2$ and shortest-path metric $d_X = d_T$, let $(Y, d_Y)$ be the hyperbolic plane $\mathbb{H}^2$, and let $f \colon X \to Y$ be an injective map; distortion is taken over all pairs of distinct vertices.
 
-1. *Multiplicative (bi-Lipschitz) distortion:* Define the expansion and contraction factors
+1. *Expansion and contraction factors:* Define
 
 $$M_+(f) = \sup_{u \ne v} \frac{d_Y(f(u), f(v))}{d_X(u, v)}, \qquad M_-(f) = \sup_{u \ne v} \frac{d_X(u, v)}{d_Y(f(u), f(v))}.$$
 
-The *multiplicative distortion* of $f$ is $\operatorname{dist}(f) = M_+(f)\, M_-(f) \in [1, +\infty]$. Equivalently, $\operatorname{dist}(f) \le 1 + \varepsilon$ if and only if there exists a positive scale factor $\tau > 0$ such that
-
-$$\tau\, d_X(u, v) \le d_Y(f(u), f(v)) \le (1 + \varepsilon)\, \tau\, d_X(u, v) \qquad \text{for all } u, v \in X.$$
-
-2. *Additive distortion:* $f$ has *additive distortion* at most $\eta \ge 0$ (at scale $\tau > 0$) if $|d_Y(f(u), f(v)) - \tau d_X(u, v)| \le \eta$ for all $u, v \in X$.
-
-For a complete binary tree on $n$ vertices, any embedding into fixed-dimensional Euclidean space $\mathbb{R}^d$ incurs multiplicative distortion $\Omega(n^{1/d} / \log n)$ (and into arbitrary-dimensional Hilbert space, $\Omega(\sqrt{\log\log n})$ by Bourgain's lower bound), whereas $\mathbb{H}^2$ supports $(1 + \varepsilon)$-distortion embeddings for every $\varepsilon > 0$.
+2. *Multiplicative distortion:* The *multiplicative distortion* of $f$ is $\operatorname{dist}(f) = M_+(f)\, M_-(f)$; it equals $1$ when $f$ scales all distances by the same factor.
 
 ## Depends on
 
-- [Gromov $\delta$-hyperbolic space](../../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
-- [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-space/poincare-ball.md)
+- [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/poincare-ball.md)
 
 ## Proof depends on
 
-- [Gromov $\delta$-hyperbolic space](../../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
+None.
 
 ## Sources
 

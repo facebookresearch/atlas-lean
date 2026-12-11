@@ -4,7 +4,7 @@ For the non-lazy uniform random walk ($\alpha = 0$), the exact Ollivier–Ricci 
 
 Let $\{u, v\}$ be an edge ($d_G(u, v) = 1$) in each of the three canonical model graphs $K_4$, $C_4$, and $T_3$, and let $m_x^\alpha = \alpha\delta_x + \frac{1 - \alpha}{\deg(x)}\sum_{z \sim x}\delta_z$ for $\alpha \in [0, 1)$.
 
-**1. Complete graph $K_4$ (positive curvature, $\deg = 3$).** Label vertices $\{u, v, w_1, w_2\}$. The measures $m_u^\alpha$ and $m_v^\alpha$ assign identical mass $(1 - \alpha)/3$ to both shared neighbors $w_1, w_2$; on $\{u, v\}$ the net mass imbalance is $|\alpha - (1 - \alpha)/3| = |4\alpha - 1|/3$ across distance $1$. Matching the shared mass on $w_1, w_2$ at cost $0$ and transporting $|4\alpha - 1|/3$ across $\{u, v\}$ (certified by $\psi(u) = 1, \psi(v) = 0, \psi(w_1) = \psi(w_2) = 0$) gives
+**1. Complete graph $K_4$ (positive curvature, $\deg = 3$).** Label vertices $\{u, v, w_1, w_2\}$. The measures $m_u^\alpha$ and $m_v^\alpha$ assign identical mass $(1 - \alpha)/3$ to both shared neighbors $w_1, w_2$; on $\{u, v\}$ the net mass imbalance is $|\alpha - (1 - \alpha)/3| = |4\alpha - 1|/3$ across distance $1$. Matching the shared mass on $w_1, w_2$ at cost $0$ and transporting $|4\alpha - 1|/3$ across $\{u, v\}$ (certified by $\psi(u) = 1$, $\psi(v) = \psi(w_1) = \psi(w_2) = 0$ for $\alpha \ge 1/4$, and by $-\psi$ for $\alpha \le 1/4$) gives
 
 $$W_1(m_u^\alpha, m_v^\alpha) = \frac{|4\alpha - 1|}{3}, \qquad \kappa_\alpha(K_4) = 1 - \frac{|4\alpha - 1|}{3}.$$
 
@@ -43,5 +43,5 @@ Hence $\kappa_0(T_3) = -2/3 < 0$, $\kappa_{1/2}(T_3) = -1/3 < 0$, and $\kappa_{\
 ## Sources
 
 - Y. Lin, L. Lu, and S.-T. Yau, [Ricci curvature of graphs](https://doi.org/10.2748/tmj/1325886283), *Tohoku Mathematical Journal* 63 (2011), 605–627, §2 (Examples 1–3 for complete graphs $K_n$, cycles $C_n$, and trees).
-- J. Jost and S. Liu, [Ollivier's Ricci curvature, local clustering and curvature-dimension inequalities on graphs](https://doi.org/10.1007/s00454-013-9558-1), *Discrete & Computational Geometry* 51 (2014), 300–322, Theorem 3 and §2 (exact non-lazy curvature on trees, cycles, and complete graphs).
+- J. Jost and S. Liu, [Ollivier's Ricci curvature, local clustering and curvature-dimension inequalities on graphs](https://doi.org/10.1007/s00454-013-9558-1), *Discrete & Computational Geometry* 51 (2014), 300–322, §1 (complete-graph remark after Theorem 1) and §3 (Theorem 3 and discussion of Theorem 2 for trees).
 - D. P. Bourne, D. Cushing, S. Liu, F. Münch, and N. Peyerimhoff, [Ollivier–Ricci idleness functions of graphs](https://doi.org/10.1016/j.aam.2018.04.006), *Advances in Applied Mathematics* 99 (2018), 160–182, §1 (explicit $\alpha$-idleness function for $C_4$) and §4–§5 (piecewise-linear structure of $\kappa_\alpha$ on general graphs).

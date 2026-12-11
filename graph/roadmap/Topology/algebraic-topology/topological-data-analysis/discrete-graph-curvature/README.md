@@ -20,4 +20,5 @@ Synthetic and combinatorial Ricci curvature on graphs: Ollivier–Ricci curvatur
 - [Expander graphs](../../../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): lazy random walks, non-negative Ollivier–Ricci curvature, and Salez's refutation of Ollivier's Problem T.
 - [Graph Laplacians and Cheeger's inequality](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): algebraic connectivity and spectral graph bounds related to discrete Lichnerowicz.
 - [Optimal transport](../../../../MeasureTheory/optimal-transport/README.md): Wasserstein distances and the Kantorovich–Rubinstein duality formula.
-- [Comparison geometry](../../../../Geometry/riemannian-geometry/sphere-theorem/comparison-geometry/README.md): smooth Bonnet–Myers theorem and Riemannian comparison analogues.
+- [Comparison geometry](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/comparison-geometry/README.md): smooth Bonnet–Myers theorem and Riemannian comparison analogues.
+- [Ollivier–Ricci curvature of a weighted connectome](../../../../Biology/mathematical-neuroscience/part-02/part-04/ollivier-ricci-curvature-of-brain-networks/ollivier-ricci-curvature-of-a-weighted-connectome.md): non-lazy weighted coarse Ricci curvature on finite connectome graphs.

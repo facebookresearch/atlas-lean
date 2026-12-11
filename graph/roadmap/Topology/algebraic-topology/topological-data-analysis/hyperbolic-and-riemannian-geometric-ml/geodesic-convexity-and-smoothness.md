@@ -4,7 +4,7 @@ On a Riemannian manifold, geodesic convexity generalizes Euclidean convexity by 
 
 Let $(M, g)$ be a connected complete Riemannian manifold (a [geodesic metric space](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-space.md) by Hopf–Rinow).
 
-1. *Geodesically convex set:* A subset $A \subseteq M$ is *geodesically convex* if for every $x, y \in A$ there exists a minimizing geodesic segment $\gamma \colon [0, 1] \to M$ from $x$ to $y$ whose image lies entirely in $A$ (uniquely geodesically convex if this minimizing geodesic is unique, which holds for every subset $A = M$ on Hadamard manifolds such as $\mathbb{H}^n$).
+1. *Geodesically convex set:* A subset $A \subseteq M$ is *geodesically convex* if for every $x, y \in A$ there exists a minimizing geodesic segment $\gamma \colon [0, 1] \to M$ from $x$ to $y$ whose image lies entirely in $A$ (uniquely geodesically convex if this minimizing geodesic is unique, which holds for $A = M$ when $M$ is a Hadamard manifold such as $\mathbb{H}^n$).
 2. *Geodesic convexity and strong convexity:* Let $A \subseteq M$ be geodesically convex and $\mu \ge 0$. A function $f \colon A \to \mathbb{R}$ is *$\mu$-strongly geodesically convex* (simply *geodesically convex* when $\mu = 0$) if for every minimizing geodesic $\gamma \colon [0, 1] \to A$ of constant speed $d_M(x, y)$ joining $x = \gamma(0)$ to $y = \gamma(1)$ and every $t \in [0, 1]$,
 
 $$f(\gamma(t)) \le (1 - t)\, f(x) + t\, f(y) - \frac{\mu}{2}\, t(1 - t)\, d_M(x, y)^2.$$
@@ -19,7 +19,7 @@ which implies the quadratic upper bound $f(y) \le f(x) + \langle \operatorname{g
 ## Depends on
 
 - [Geodesic metric space](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-space.md)
-- [Retraction and second-order retraction on a Riemannian manifold](riemannian-retraction-and-second-order-retraction.md)
+- [Riemannian gradient](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-gradient-and-hessian/riemannian-gradient.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ Geometric machine learning and optimization on hyperbolic spaces and smooth Riem
 
 - [Poincaré ball Möbius gyrovector operations and exponential/logarithmic maps](poincare-ball-mobius-gyrovector-and-exp-log.md)
 - [Lorentz hyperboloid tangent projection, exponential/logarithmic maps, and parallel transport](lorentz-hyperboloid-exp-log-and-parallel-transport.md)
-- [Multiplicative and additive metric distortion of finite tree embeddings](metric-distortion-of-tree-embeddings.md)
+- [Multiplicative distortion of finite tree embeddings in the hyperbolic plane](metric-distortion-of-tree-embeddings.md)
 - [Sarkar's low-distortion tree embedding theorem in the hyperbolic plane](sarkar-low-distortion-tree-embedding.md)
 - [Retraction and second-order retraction on a Riemannian manifold](riemannian-retraction-and-second-order-retraction.md)
 - [Geodesically convex sets, geodesically convex functions, and Riemannian L-smoothness](geodesic-convexity-and-smoothness.md)
@@ -16,6 +16,6 @@ Geometric machine learning and optimization on hyperbolic spaces and smooth Riem
 
 ## Related topics
 
-- [Hyperbolic space](../../../../Geometry/metric-geometry/hyperbolic-space/README.md): the Poincaré ball and hyperboloid models, their isometry, and hyperbolic trigonometry.
-- [Gromov-hyperbolic spaces](../../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/README.md): Gromov $\delta$-hyperbolicity and thin geodesic triangles characterizing tree-like metrics.
+- [Hyperbolic space](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/README.md): the Poincaré ball and hyperboloid models, their isometry, and hyperbolic trigonometry.
+- [Gromov-hyperbolic spaces](../../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/README.md): Gromov $\delta$-hyperbolicity and thin geodesic triangles characterizing tree-like metrics.
 - [Geodesics in metric spaces](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/README.md): geodesic metric spaces and minimizing geodesic segments.

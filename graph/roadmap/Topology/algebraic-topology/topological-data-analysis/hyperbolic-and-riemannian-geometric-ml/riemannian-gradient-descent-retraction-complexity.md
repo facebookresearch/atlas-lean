@@ -19,7 +19,7 @@ In particular, for $\eta = 1/L$ and any $\varepsilon > 0$, RGD achieves $\|\oper
 ## Depends on
 
 - [Retraction and second-order retraction on a Riemannian manifold](riemannian-retraction-and-second-order-retraction.md)
-- [Geodesically convex sets, geodesically convex functions, and Riemannian L-smoothness](geodesic-convexity-and-smoothness.md)
+- [Riemannian gradient](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-gradient-and-hessian/riemannian-gradient.md)
 
 ## Proof depends on
 

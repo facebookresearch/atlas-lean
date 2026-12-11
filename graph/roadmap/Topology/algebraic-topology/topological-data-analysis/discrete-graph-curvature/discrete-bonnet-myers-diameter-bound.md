@@ -12,13 +12,13 @@ $$\operatorname{diam}(G) = \sup_{x, y \in V} d_G(x, y) \le \frac{2(1 - \alpha)}{
 
 $$\operatorname{diam}(G) \le \frac{2}{k_0}.$$
 
-In particular, the Lin–Lu–Yau bound is sharp on every hypercube $Q_d$ ($d \ge 1$), where $\kappa_{\mathrm{LLY}} = 2/d$ and $\operatorname{diam}(Q_d) = d = 2/k_0$. This is the discrete metric-Markov analogue of the smooth [Bonnet–Myers theorem](../../../../Geometry/riemannian-geometry/sphere-theorem/comparison-geometry/bonnet-myers-theorem.md); weakening $k_0 > 0$ to $k_0 = 0$ fails on the infinite path $\mathbb{Z}$ (where $\kappa_\alpha = 0$ and $\operatorname{diam} = +\infty$).
+This is the discrete metric-Markov analogue of the smooth [Bonnet–Myers theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/comparison-geometry/bonnet-myers-theorem.md).
 
 ## Depends on
 
 - [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
-- [Bonnet–Myers theorem](../../../../Geometry/riemannian-geometry/sphere-theorem/comparison-geometry/bonnet-myers-theorem.md)
+- [Bonnet–Myers theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/comparison-geometry/bonnet-myers-theorem.md)
 
 ## Proof depends on
 

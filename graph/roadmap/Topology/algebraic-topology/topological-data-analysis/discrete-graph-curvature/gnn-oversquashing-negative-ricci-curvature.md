@@ -34,7 +34,7 @@ demonstrating that negatively curved edges act as information bottlenecks where 
 To break this frontier geometric-deep-learning result into formalizable leaves:
 1. Formal definition of an $L$-layer message-passing neural network (MPNN) over a finite graph with Lipschitz update and message maps, and inductive chain-rule proof of the Jacobian bound $\|\partial h_k^{(r)} / \partial x_i\| \le (\alpha_{\mathrm{mp}} \beta_{\mathrm{mp}})^r (\hat{A}^r)_{ki}$ (Topping et al. 2022, Lemma 1).
 2. Local $2$-hop path-count and degree bound for an edge satisfying $d_i \le d_j$, $\delta < (\max\{d_i, d_j\})^{-1/2}$, $\delta < \gamma_{\max}^{-1}$, and $\mathrm{Ric}(i, j) \le -2 + \delta$, bounding the mean entry of $(\hat{A}^2)_{ki}$ over $Q_j \subset S_2(i)$ with $|Q_j| > \delta^{-1}$ (Topping et al. 2022, Theorem 4).
-3. Analysis of curvature-based graph rewiring (Stochastic Discrete Ricci Flow) showing how adding $3$- and $4$-cycles around negatively curved edges raises $\mathrm{Ric}(i, j)$ and alleviates the $(\hat{A}^2)_{ki}$ bottleneck.
+3. Analysis of curvature-based graph rewiring (Stochastic Discrete Ricci Flow; Topping et al. 2022, §4) showing how adding $3$- and $4$-cycles around negatively curved edges raises $\mathrm{Ric}(i, j)$ and alleviates the $(\hat{A}^2)_{ki}$ bottleneck.
 
 ## Sources
 

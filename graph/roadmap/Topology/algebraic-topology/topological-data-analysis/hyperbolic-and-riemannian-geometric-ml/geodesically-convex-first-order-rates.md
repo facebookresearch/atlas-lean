@@ -2,7 +2,7 @@
 
 On a geodesically convex domain of diameter $D$ in a Hadamard manifold of sectional curvature bounded below by $\kappa \le 0$, Riemannian subgradient, gradient descent, and RSGD achieve explicit non-asymptotic convergence rates scaling with the curvature factor $\zeta(\sqrt{|\kappa|} D)$.
 
-Let $(M, g)$ be a Hadamard manifold (complete, simply connected, nonpositively curved) whose sectional curvature is uniformly bounded below by $\kappa \le 0$, let $X \subseteq M$ be a compact [geodesically convex](geodesic-convexity-and-smoothness.md) domain of diameter $D > 0$ containing the minimizer $x^* \in \operatorname*{arg\,min}_{x \in X} f(x)$ and all iterates, and put $\zeta_0 = \zeta(\sqrt{|\kappa|} D) = \sqrt{|\kappa|} D \coth(\sqrt{|\kappa|} D) \ge 1$ (with $\zeta_0 = 1$ for $\kappa = 0$).
+Let $(M, g)$ be a Hadamard manifold (complete, simply connected, nonpositively curved) whose sectional curvature is uniformly bounded below by $\kappa \le 0$, let $X \subseteq M$ be a compact [geodesically convex](geodesic-convexity-and-smoothness.md) domain of diameter $D > 0$ containing the minimizer $x^* \in \operatorname*{arg\,min}_{x \in X} f(x)$ and all iterates, and put $\zeta_0 = \zeta(\sqrt{|\kappa|} D) = \sqrt{|\kappa|} D \coth(\sqrt{|\kappa|} D)$ (with $\zeta_0 = 1$ for $\kappa = 0$).
 
 1. *Nonsmooth geodesically convex ($L_f$-Lipschitz) objectives (Theorem 9):* Deterministic Riemannian subgradient updates $x_{s+1} = \exp_{x_s}(-\eta g_s)$ with constant step size $\eta = \frac{D}{L_f \sqrt{\zeta_0\, t}}$ and geodesic averaging $\bar{x}_1 = x_1$, $\bar{x}_{s+1} = \exp_{\bar{x}_s}\!\left(\frac{1}{s+1}\exp_{\bar{x}_s}^{-1}(x_{s+1})\right)$ satisfy
 
@@ -22,17 +22,16 @@ $$f(x_t) - f(x^*) \le \frac{(1 - \epsilon)^{t - 2}\, L_g\, D^2}{2}.$$
 
 ## Depends on
 
+- [Sectional curvature bounded below](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature-ge.md)
+- [Is Riemannian Exp](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/is-riemannian-exp.md)
 - [Geodesically convex sets, geodesically convex functions, and Riemannian L-smoothness](geodesic-convexity-and-smoothness.md)
 - [Trigonometric cosine-law comparison inequality for Riemannian optimization](riemannian-trigonometric-cosine-comparison.md)
-- [Retraction-based Riemannian gradient descent and iteration complexity](riemannian-gradient-descent-retraction-complexity.md)
-- [Bonnabel's almost-sure convergence of Riemannian stochastic gradient descent](riemannian-sgd-almost-sure-convergence.md)
 
 ## Proof depends on
 
 - [Trigonometric cosine-law comparison inequality for Riemannian optimization](riemannian-trigonometric-cosine-comparison.md)
-- [Retraction-based Riemannian gradient descent and iteration complexity](riemannian-gradient-descent-retraction-complexity.md)
 
 ## Sources
 
-- H. Zhang and S. Sra, [First-order methods for geodesically convex optimization](https://proceedings.mlr.press/v49/zhang16b.html), *Proceedings of the 29th Annual Conference on Learning Theory (COLT 2016)*, PMLR 49, 2016, 1617–1638, Theorems 9, 12, 13, and 15 (arXiv numbering; §3–§4 in COLT).
+- H. Zhang and S. Sra, [First-order methods for geodesically convex optimization](https://proceedings.mlr.press/v49/zhang16b.html), *Proceedings of the 29th Annual Conference on Learning Theory (COLT 2016)*, PMLR 49, 2016, 1617–1638, Theorems 9, 12, 13, and 15 (§3.2 in the COLT version).
 - N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 11, §11.5.

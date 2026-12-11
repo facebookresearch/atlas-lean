@@ -6,7 +6,7 @@ Let $G = (V, E)$ be a locally finite simple connected graph without isolated ver
 
 $$\kappa_{\mathrm{LLY}}(x, y) = \lim_{\alpha \to 1^-} \frac{\kappa_\alpha(x, y)}{1 - \alpha} \in [-2, 2].$$
 
-By the locality property of coarse curvature along shortest paths (Ollivier 2009, Proposition 19; Lin–Lu–Yau 2011, Lemma 2.3), if $\kappa_{\mathrm{LLY}}(u, v) \ge k_0$ for all edges $u \sim v$, then $\kappa_{\mathrm{LLY}}(x, y) \ge k_0$ for all distinct pairs $x, y \in V$. For every edge $u \sim v$, $\kappa_{\mathrm{LLY}}(u, v) = 2\kappa_{1/2}(u, v) \ge \kappa_0(u, v)$, with equality when $\alpha \mapsto \kappa_\alpha(u, v)$ is linear on $[0, 1]$ (as on any regular tree $T_d$).
+By the locality property of coarse curvature along shortest paths (Ollivier 2009, Proposition 19; Lin–Lu–Yau 2011, Lemma 2.3), if $\kappa_{\mathrm{LLY}}(u, v) \ge k_0$ for all edges $u \sim v$, then $\kappa_{\mathrm{LLY}}(x, y) \ge k_0$ for all distinct pairs $x, y \in V$. For every edge $u \sim v$, $\kappa_{\mathrm{LLY}}(u, v) = 2\kappa_{1/2}(u, v) \ge \kappa_0(u, v)$, with equality when $\alpha \mapsto \kappa_\alpha(u, v)$ is linear on $[0, 1]$.
 
 ## Depends on
 

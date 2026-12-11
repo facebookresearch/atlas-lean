@@ -24,4 +24,4 @@ For unit weights ($w_v = w_e = 1$), $F(e) = 4 - \deg(u) - \deg(v)$. Including al
 
 - R. Forman, [Bochner's method for cell complexes and combinatorial Ricci curvature](https://doi.org/10.1007/s00454-002-0743-x), *Discrete & Computational Geometry* 29 (2003), 323–374, Theorem 2.6 and §3 (pp. 331–339).
 - R. P. Sreejith, K. Mohanraj, J. Jost, E. Saucan, and A. Samal, [Forman curvature for complex networks](https://doi.org/10.1088/1742-5468/2016/06/063206), *Journal of Statistical Mechanics: Theory and Experiment* 2016 (2016), 063206, Equation (5).
-- A. Samal, R. P. Sreejith, J. Gu, S. Liu, E. Saucan, and J. Jost, [Comparative analysis of two discretizations of Ricci curvature for complex networks](https://doi.org/10.1038/s41598-018-27001-3), *Scientific Reports* 8 (2018), 8650, §Methods.
+- A. Samal, R. P. Sreejith, J. Gu, S. Liu, E. Saucan, and J. Jost, [Comparative analysis of two discretizations of Ricci curvature for complex networks](https://doi.org/10.1038/s41598-018-27001-3), *Scientific Reports* 8 (2018), 8650, Theory section, Equations (7), (8), and (10).

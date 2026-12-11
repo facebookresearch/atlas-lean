@@ -6,7 +6,7 @@ Let $(X, d, m)$ be an ergodic random walk on a Polish metric space $(X, d)$ with
 
 $$D_x^2 = \frac{\sigma(x)^2}{n_x\, \kappa}, \qquad D^2 = \mathbb{E}_\nu[D_x^2],$$
 
-and suppose $x \mapsto D_x^2$ is $C$-Lipschitz (or bounded by a $C$-Lipschitz function; when $\sigma(x)^2$ is uniformly bounded, Remark 33 allows taking $D^2 = \sup_x \sigma(x)^2 / (n_x \kappa)$ with $C = 0$). Define $t_{\max} = \frac{2 D^2}{\max(2C, 3\sigma_\infty)} > 0$. Then for every $1$-Lipschitz function $f \colon X \to \mathbb{R}$,
+and suppose $x \mapsto D_x^2$ is $C$-Lipschitz (or bounded by a $C$-Lipschitz function; when $\sigma(x)^2$ is uniformly bounded, Remark 34 allows taking $D^2 = \sup_x \sigma(x)^2 / (n_x \kappa)$ with $C = 0$). Define $t_{\max} = \frac{2 D^2}{\max(2C, 3\sigma_\infty)} > 0$. Then for every $1$-Lipschitz function $f \colon X \to \mathbb{R}$,
 
 $$\nu\bigl(\{x \in X : f(x) > t + \mathbb{E}_\nu[f]\}\bigr) \le \exp\!\left(-\frac{t^2}{6 D^2}\right) \qquad (0 \le t \le t_{\max}),$$
 
@@ -19,7 +19,6 @@ Applying the same bound to $-f$ gives the two-sided concentration inequality wit
 ## Depends on
 
 - [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
-- [Discrete Bonnet–Myers diameter theorem for Ollivier–Ricci curvature](discrete-bonnet-myers-diameter-bound.md)
 
 ## Proof depends on
 
