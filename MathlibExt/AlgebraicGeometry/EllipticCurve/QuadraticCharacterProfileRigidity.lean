@@ -19,7 +19,8 @@ import Mathlib.Tactic.NormNum
 
 ## References
 
-* F. Lemmermeyer, [*Elliptic Curves*, Lecture 24](http://www.fen.bilkent.edu.tr/~franz/ta/ta24.pdf), Lemma 7 and Proposition 8, pp. 9–10.
+* F. Lemmermeyer, *Elliptic Curves*, Lecture 24, Lemma 7, p. 9 and Proposition 8, p. 10.
+  Both statements are proved here.
 -/
 
 namespace MetaMathlibExt
@@ -30,7 +31,7 @@ Let $p$ be prime, $f,g$ quadratic polynomials over $\mathbb F_p$, and $n$ a posi
 with $2n<p$. If $f(t)^n=g(t)^n$ for every element $t$ of the field, then $f^n=g^n$ as
 polynomials and $f=cg$ for a nonzero field element $c$.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Lecture 24](http://www.fen.bilkent.edu.tr/~franz/ta/ta24.pdf), Lemma 7, p. 9.
+Source: F. Lemmermeyer, *Elliptic Curves*, Lecture 24, Lemma 7, p. 9. The statement is proved here.
 The positivity requirement on $n$ is derived here, since the claim fails for $n=0$. -/
 public theorem quadratic_value_powers_rigidity {p : ℕ} [Fact p.Prime] (f g : (ZMod p)[X])
     (hf : f.natDegree = 2) (hg : g.natDegree = 2) {n : ℕ} (hn : 0 < n) (hb : 2 * n < p)
@@ -58,8 +59,8 @@ For an odd prime $p$, let $f,g$ have degree two over $\mathbb F_p$. The quadrati
 (with value zero at zero) takes equal values on $f(t)$ and $g(t)$ at every field element $t$
 if and only if $f=cg$ for some nonzero square $c$ in $\mathbb F_p$.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Lecture 24](http://www.fen.bilkent.edu.tr/~franz/ta/ta24.pdf), Proposition 8, p. 10.
-That the scalar is a square, and the converse, are derived here. -/
+Source: F. Lemmermeyer, *Elliptic Curves*, Lecture 24, Proposition 8, p. 10. The statement is proved
+here. That the scalar is a square, and the converse, are derived here. -/
 public theorem quadratic_character_profile_rigidity {p : ℕ} [hp : Fact p.Prime] (hp₂ : p ≠ 2)
     (f g : (ZMod p)[X]) (hf : f.natDegree = 2) (hg : g.natDegree = 2) :
     (∀ t, quadraticChar (ZMod p) (f.eval t) = quadraticChar (ZMod p) (g.eval t)) ↔
