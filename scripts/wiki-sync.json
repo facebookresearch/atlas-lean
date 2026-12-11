@@ -111679,6 +111679,8 @@
 "MathlibExt.Computability.CommunicationComplexity.Discrepancy.uniformDiscrepancy_innerProduct_le": "06de19212863480f",
 "MathlibExt.Computability.CommunicationComplexity.Discrepancy.uniformError": "9c1ac49e891789fc",
 "MathlibExt.Computability.CommunicationComplexity.GapHammingDistanceWanted.gapHammingDistance": "2d6efcf3b010bc0b",
+"MathlibExt.Computability.CommunicationComplexity.GapHammingWanted.gapHamming": "55340125a1e734f3",
+"MathlibExt.Computability.CommunicationComplexity.GapHammingWanted.promiseRandComplexity": "cc698837af94dc93",
 "MathlibExt.Computability.CommunicationComplexity.GreaterThanSearch.Coins": "86a721a45bd9fc16",
 "MathlibExt.Computability.CommunicationComplexity.GreaterThanSearch.Hash": "9394366845ca964b",
 "MathlibExt.Computability.CommunicationComplexity.GreaterThanSearch.Interval": "114d58d357c55702",
