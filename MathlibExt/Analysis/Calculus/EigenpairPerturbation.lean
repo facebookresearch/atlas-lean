@@ -101,7 +101,7 @@ theorem exists_branch (A Z : V →L[ℝ] V) (lam : ℝ) (w : V) (v : V →L[ℝ]
     refine ⟨?_, by simp [W, hvZ, hn]⟩
     change A (w + Z (y H)) + H (W H) = (lam + v (H (W H))) • (w + Z (y H))
     rw [map_add, hw, add_smul, smul_add lam, ← e, add_assoc]
-    exact congrArg (lam • w + ·) heig
+    simpa only [add_assoc, W] using congrArg (lam • w + ·) heig
   · intro H
     refine ⟨?_, dW H⟩
     have hh := (hasFDerivAt_id (0 : V →L[ℝ] V)).clm_apply (Wreg.differentiableAt (by simp)).hasFDerivAt
