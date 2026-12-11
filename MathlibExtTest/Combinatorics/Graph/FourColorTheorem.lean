@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Graph.FourColorTheorem
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Sum
 
 /-!
 # Tests for `MetaMathlibExt.fourColorTheorem`
@@ -46,13 +47,19 @@ example : (⊤ : SimpleGraph (Fin 4)).Colorable 4 := by
     let f : Fin 3 ⊕ Fin 3 → Fin 4 := Sum.elim fL fR
     have hinj : Function.Injective f := by
       rintro (i | i) (j | j) hij
-      · by_contra h; exact hLL (fun heq => h (congrArg Sum.inl heq)) _ (hfL i) (hij ▸ hfL j)
-      · exact False.elim (hLR i j _ (hfL i) (hij ▸ hfR j))
-      · exact False.elim (hLR j i _ (hfL j) (hij.symm ▸ hfR i))
-      · by_contra h; exact hRR (fun heq => h (congrArg Sum.inr heq)) _ (hfR i) (hij ▸ hfR j)
+      · change fL i = fL j at hij
+        by_contra h
+        exact hLL (fun heq => h (congrArg Sum.inl heq)) _ (hfL i) (hij ▸ hfL j)
+      · change fL i = fR j at hij
+        exact False.elim (hLR i j _ (hfL i) (hij ▸ hfR j))
+      · change fR i = fL j at hij
+        exact False.elim (hLR j i _ (hfL j) (hij.symm ▸ hfR i))
+      · change fR i = fR j at hij
+        by_contra h
+        exact hRR (fun heq => h (congrArg Sum.inr heq)) _ (hfR i) (hij ▸ hfR j)
     have := Fintype.card_le_of_injective f hinj
     simp at this
   exact MetaMathlibExt.fourColorTheorem (⊤ : SimpleGraph (Fin 4)) ⟨h5, h33⟩
-    (fun u v => if u ≠ v then 1 else 0) (fun u v => by simp)
+    (fun u v => if u ≠ v then 1 else 0) (fun u v => by by_cases h : u = v <;> simp [h])
 
 end MetaMathlibExtTest.Combinatorics.Graph.FourColorTheorem
