@@ -11,7 +11,7 @@ best upper bounds known are cubic.
 - [Frankl’s bound for 2-renewing sequences](frankl-bound-for-two-renewing-sequences.md)
 - [The Pin–Frankl bound for compressing a subset](pin-frankl-subset-compression.md)
 - [The Pin–Frankl cubic bound on the reset threshold](pin-frankl-reset-threshold-bound.md)
-- [A short word avoids a state or compresses the subset](short-word-avoids-or-compresses.md)
+- [A short word removes a target state from the image of a subset or compresses that subset](short-word-avoids-or-compresses.md)
 - [A quadratic reset bound for automata with a sink](reset-threshold-with-a-unique-sink.md)
 - [Szykuła’s parameterized reset-word bound](szykula-parametrized-reset-bound.md)
 - [Szykuła’s explicit cubic reset-threshold bound](szykula-explicit-reset-threshold-bound.md)

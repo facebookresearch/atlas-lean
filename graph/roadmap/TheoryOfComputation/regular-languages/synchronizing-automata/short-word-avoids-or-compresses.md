@@ -1,4 +1,4 @@
-# A short word avoids a state or compresses the subset
+# A short word removes a target state from the image of a subset or compresses that subset
 
 Let $Q$ be the state set of a complete deterministic finite automaton over the finite alphabet $\Sigma$, with $|Q|=n$. Take $\varnothing\ne T\subsetneq S\subseteq Q$. For $u\in\Sigma^*$, let $S\cdot u$ be the image of $S$ after reading $u$. If $T\not\subseteq S\cdot u$ for some word $u$, there is a word $v$ of length at most $n-|T|$ such that
 

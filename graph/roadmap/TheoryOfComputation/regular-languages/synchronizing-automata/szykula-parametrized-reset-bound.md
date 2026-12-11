@@ -18,7 +18,7 @@ $$
 
 ## Proof depends on
 
-- [A short word avoids a state or compresses the subset](short-word-avoids-or-compresses.md)
+- [A short word removes a target state from the image of a subset or compresses that subset](short-word-avoids-or-compresses.md)
 - [The Pin–Frankl bound for compressing a subset](pin-frankl-subset-compression.md)
 
 ## Expansion
