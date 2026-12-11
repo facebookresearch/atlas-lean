@@ -4,7 +4,7 @@ Let $E$ be a finite set with the discrete metric, and let $X^m$, $m\ge1$, and $X
 
 - the finite-dimensional distributions of $X^m$ at every finite set of times in $T_0$ converge to those of $X$;
 - $X$ is stochastically continuous at every $t\in T_0$: $P(X_{t-}\ne X_t)=0$;
-- the jump-separation condition (b) of the [sufficient criterion for tightness](sufficient-criterion-for-relative-compactness-an.md): for an unbounded set $H$ of horizons, $\lim_{\delta\to0}\limsup_mP\bigl(w'_T(X^m,\delta)>0\bigr)=0$ for every $T\in H$.
+- the [endpoint-aware finite-state condition](half-line-compactness/README.md#finite-state-sufficient-hypotheses): for an unbounded set $H$ of horizons, $\lim_{\delta\to0}\limsup_mP\bigl(w'_T(X^m,\delta)>0\bigr)=0$ for every $T\in H$.
 
 Then $X^m\to X$ in law in $D([0,\infty),E)$ with the J1 topology. The finite-dimensional distributions identify the limit because they [determine laws on $D$](borel-sigma-algebra-of-d-equals-the-coordinate-s.md).
 
@@ -12,12 +12,13 @@ The jump-separation condition cannot be dropped. The deterministic pulses $x_m=\
 
 ## Depends on
 
-- [Sufficient criterion for relative compactness and tightness in D([0,infinity),E), finite E](sufficient-criterion-for-relative-compactness-an.md)
+- [Endpoint-aware modulus for finite-valued càdlàg paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 
 ## Proof depends on
 
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../prokhorov-theorem-on-a-polish-space.md)
+- [Relative compactness of a sequence of half-line Skorokhod laws](half-line-compactness/half-line-sequence-law-relative-compactness.md)
 
 ## Expansion
 
