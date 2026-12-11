@@ -53,10 +53,9 @@ leaf depth under $P$ times $p\log(p/q)+(1-p)\log((1-p)/(1-q))$. A tree that stop
 has depth and divergence zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, Definition 8.70, pp. 234–235; §8.4, the biased bit law, pp.
-220–221.
-This computes the likelihood cost for fresh biased observations in the decision-tree
-process; a repeated read of a stored bit is not a fresh independent observation. -/
+May 2021 edition, Definition 8.70, pp. 234–235, describes the decision-tree sampling process,
+and §8.4, pp. 220–221, specifies a biased bit law. The natural-log relative-entropy identity
+for the two stopped fresh-bit experiments is proved here. -/
 theorem stopped_coin_transcripts (t : Protocol Unit Unit) (p q : ℝ) (hp : p ∈ Set.Ioo 0 1)
     (hq : q ∈ Set.Ioo 0 1) :
     let ws := t.rec (motive := fun _ => List (List Bool)) (fun _ => [[]])
