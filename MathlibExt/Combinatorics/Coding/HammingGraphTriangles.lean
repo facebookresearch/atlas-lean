@@ -35,9 +35,11 @@ private abbrev Word (n : ℕ) := Fin n → Bool
 In any finite simple graph $G$ on $N$ vertices where every degree is at most $D$, there are
 at most $ND^2$ ordered triangles and at most $\lfloor ND^2/6\rfloor$ three-vertex cliques.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(1), pp. 90–91 (degree bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(1), p. 91, asks for an $O(N\Delta^2)$ upper
+bound on unordered triangles. The ordered count and the explicit division by six for unordered
+cliques are proved here. -/
 theorem degree_bound {V : Type*} [Fintype V] [DecidableEq V] (G : _root_.SimpleGraph V)
     [DecidableRel G.Adj] {D : ℕ} (hD : ∀ u, G.degree u ≤ D) :
     (orderedTriangles G).card ≤ Fintype.card V * D ^ 2 ∧
@@ -85,9 +87,11 @@ def exceptions {n : ℕ} (u v w : Fin n → Bool) : Finset (Fin n) :=
 For any three binary words of length $n$, twice the size of the union of the two mismatch
 supports relative to $u$ equals the sum of all three pairwise Hamming distances.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(2), pp. 90–91 (binary identity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(2), p. 91, hints at bounding the exceptional
+coordinates. Here their number is identified exactly as half the sum of the three binary
+Hamming distances. -/
 theorem twice_exceptions {n : ℕ} (u v w : Fin n → Bool) :
     2 * (exceptions u v w).card = hammingDist u v + hammingDist v w + hammingDist u w := by
   simp only [exceptions, hammingDist, card_filter, mul_sum, ← sum_add_distrib]
@@ -106,9 +110,11 @@ Fix a binary word $u$ of length $n$ and a budget $s$. The ordered pairs $(v,w)$ 
 exceptional coordinates number $\sum_{j=0}^s\binom nj3^j$. Coincident words are allowed in this
 count. At each exception there are three possible ordered bit pairs other than $(u_i,u_i)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(2), pp. 90–91 (support-envelope count). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(2), p. 91, asks for an upper bound on
+triangles. Here the sum of binomial terms counts a larger envelope of ordered pairs exactly; it
+includes coincident words and is not itself the triangle count. -/
 theorem anchored_count {n : ℕ} (u : Fin n → Bool) (s : ℕ) :
     #{p : (Fin n → Bool) × (Fin n → Bool) | (exceptions u p.1 p.2).card ≤ s} =
       ∑ j ∈ range (s + 1), n.choose j * 3 ^ j := by
@@ -142,9 +148,11 @@ $\lfloor3r/2\rfloor$ coordinates are exceptional. The number of ordered triangle
 $B=2^n\sum_{j=0}^{\lfloor3r/2\rfloor}\binom nj3^j$, and the number of unordered triangles
 (three-element cliques of distinct words) is at most $\lfloor B/6\rfloor$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(2), pp. 90–91 (triangle count only). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(2), pp. 90–91, asks for the binary bound summed
+through $3d/2$. Here strict threshold $d=r+1$ gives cutoff $\lfloor3r/2\rfloor$ for ordered
+triples and division by six for unordered triangles; no improved GV bound is asserted. -/
 theorem triangle_bound (n r : ℕ) :
     let G := graph n (r + 1)
     let B := 2 ^ n * ∑ j ∈ range (3 * r / 2 + 1), n.choose j * 3 ^ j
