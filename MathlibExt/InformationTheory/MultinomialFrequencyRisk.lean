@@ -23,8 +23,11 @@ law has the same risk $(1-1/k)/(1+\sqrt n)^2$ for every source law, including th
 probabilities.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §29.4, proof of Theorem 29.5 and the finite-sample discussion following
-(29.19), pp. 583–584. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §29.4, proof of Theorem 29.5, p. 583, for the exact empirical risk and
+its upper bound. The remark on p. 584 states the finite minimax value; Exercise VI.7(h),
+(VI.14), p. 664, asks for its attainment by additive smoothing. The constant risk of the
+smoothed estimator at every law is computed here; no minimax lower bound is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem multinomial_frequency_risk {J : Type*} [Fintype J] [Nonempty J] [DecidableEq J]
     {n : ℕ} (hn : 0 < n) (p : J → ℝ) (hp : ∀ j, 0 ≤ p j) (pn : ∑ j, p j = 1) :
     let k := (Fintype.card J : ℝ)
