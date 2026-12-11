@@ -18,14 +18,14 @@ $$ (DN_\varphi(u)h)(x)=\varphi'(u(x))h(x) \quad\text{almost everywhere}. $$
 
 ## Proof depends on
 
-- [Norm continuity under a superposition growth bound](norm-continuity-under-a-superposition-growth-bound.md): with $r=p/(p-2)$, the derivative growth bound makes $u\mapsto\varphi'\circ u$ continuous from $L^p$ to $L^r$.
-- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): since $1/q=1/r+1/p$, applying Hölder to the $q$th powers gives $\|vh\|_q\le\|v\|_r\|h\|_p$.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): along each scalar segment the remainder is $h\int_0^1[\varphi'(u+th)-\varphi'(u)]\,dt$. The derivative growth bound also gives growth of order at most $p-1$ for $\varphi$.
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): the scalar integral bound on $[0,1]$ and integration in $x$ bound the remainder norm by $\|h\|_p\sup_{0\le t\le1}\|\varphi'(u+th)-\varphi'(u)\|_r$. The supremum tends to zero because $\|th\|_p\le\|h\|_p$.
+- [Norm continuity under a superposition growth bound](norm-continuity-under-a-superposition-growth-bound.md)
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=15), §13.3, Example 13.13, pointwise differentiation formula, (13.19), and the ensuing Fréchet derivative formula, printed p. 392.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.3, Example 13.13, (13.19), p. 392](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=15), states the Fréchet derivative as multiplication into the conjugate-exponent space. The measure-theoretic proof, including a norm estimate for the remainder, is not given there.
 
 ## Related topics
 
