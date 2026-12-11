@@ -19,7 +19,8 @@ These pages supply the definitions, arithmetic estimates, and analytic asymptoti
 - [Rhin–Viola irrationality measure for $\zeta(3)$](rhin-viola-zeta-three-irrationality-measure.md)
 - [Zudilin's well-poised derivative linear forms in odd zeta values](zudilin-well-poised-derivative-forms.md)
 - [Zudilin's saddle-point criterion for odd zeta values](zudilin-saddle-point-criterion.md)
-- [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)
+- [FSZ shifted Hurwitz-zeta linear forms](fsz-shifted-hurwitz-zeta-linear-forms.md)
+- [FSZ denominators of the linear-form coefficients](fsz-denominators-of-the-linear-form-coefficients.md)
 - [Uniform asymptotics for Fischler–Sprang–Zudilin shifted linear forms](fsz-uniform-asymptotics.md)
 - [Generalized Vandermonde positivity and divisor-sum elimination of odd zeta values](generalized-vandermonde-positivity-and-elimination.md)
 
