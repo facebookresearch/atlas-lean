@@ -26,7 +26,9 @@ the difference of the translated functions has a multilinear representation of d
 $d-1$. When $d=0$ the difference is identically zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.5, Fact 6.49 and Proposition 6.50, pp. 161–162. -/
+May 2021 edition, Fact 6.49 and Proposition 6.50, pp. 161–162, give a drop of at least one in
+binary degree for differences of translates. The representation with a supplied degree upper
+bound and the explicit zero-function conclusion at degree zero are proved here. -/
 theorem translation_difference_degree {n d : ℕ} (a : Finset (Fin n) → ZMod 2)
     (degree : ∀ S : Finset (Fin n), d < S.card → a S = 0) (y z : Fin n → ZMod 2) :
     ∃ b : Finset (Fin n) → ZMod 2, (∀ T, d ≤ T.card → b T = 0) ∧
