@@ -14,10 +14,12 @@ import Mathlib.Tactic
 /-!
 # Multilevel concatenation of linear codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(1),(3), pp. 197–198, extending Theorem
-10.1.1.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(1),(3), pp. 197–198. Part (1) asks for the
+finite-field rate, redundancy bound and linearity. Part (3) asks for distance equality; here
+the multilevel extension of the ordinary product-distance argument proves only a lower bound,
+and a binary example shows it can be strict.
 -/
 
 namespace Cslib.CodingTheory.MultilevelConcatenation
@@ -35,10 +37,11 @@ and symbol spaces $A_i$, all vector spaces over $F$. Level $i$ has a linear oute
 $M_i$ to $n$ symbols in $A_i$. In each of the $n$ blocks a common linear inner encoder maps the
 tuple of level symbols to $T$ coordinates over $F$, giving a word of length $nT$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198 (encoder and linearity for coordinate
-spaces over a finite field). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198. The setup specifies the
+blockwise encoder on finite-field coordinate spaces; part (1) asks for linearity. Here the
+encoder is constructed as a linear map on arbitrary message and symbol spaces over a field. -/
 @[expose] public def encode : (∀ i, M i) →ₗ[F] (Fin n × Fin T → F) where
   toFun m p := inner (fun i ↦ outer i (m i) p.1) p.2
   map_add' x y := by
@@ -68,11 +71,12 @@ symbols in $A_i$; the common inner linear encoder injects the tuple of symbols i
 The image dimension is $\sum_i\dim_F M_i$. Dividing this by the length $nT$ gives the rate,
 with real division interpreted as zero at length zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198 (dimension and rate for
-finite-field codes of positive length; the zero-length division convention is not part of the
-exercise). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198. The setup gives the message
+dimension as the sum of the level dimensions, and part (1) asks for the rate formula over a
+finite field. Here injectivity gives the image-rank identity over any field, including the
+formal zero-length rate convention. -/
 public theorem finrank_rate [∀ i, FiniteDimensional F (M i)]
     (ho : ∀ i, Function.Injective (outer i)) (hi : Function.Injective inner) :
     finrank F (encode outer inner).range = ∑ i, finrank F (M i) ∧
@@ -88,10 +92,12 @@ linear inner encoder maps the tuple of symbols to $F^T$. Write $s=\sum_i t_i$,
 $w_i=t_i/s$ and $R_i=\dim_F M_i/(nt_i)$. The image rate $R=\dim_F C/(nT)$ satisfies
 $R=(s/T)\sum_i w_i R_i$ and $1-R≤1-s/T+\sum_i w_i(1-R_i)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198 (rate and redundancy formulas for
-finite-field codes). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(1), p. 198. It asks for the weighted rate
+identity and redundancy inequality for finite-field coordinate codes. Here both are proved for
+injective linear maps between finite-dimensional spaces over any field under the stated
+positivity assumptions. -/
 public theorem weighted_rate [∀ i, FiniteDimensional F (M i)] [∀ i, FiniteDimensional F (A i)]
     (hc : 0 < c) (hn : 0 < n) (hT : 0 < T) (ht : ∀ i, 0 < finrank F (A i))
     (ho : ∀ i, Function.Injective (outer i)) (hi : Function.Injective inner) :
@@ -174,11 +180,12 @@ An injective linear inner encoder maps each symbol tuple to $T$ field coordinate
 subcode obtained by zeroing all levels before $i$ has minimum distance at least $d_i$. Then the
 image of multilevel concatenation has minimum distance at least $\min_{i<c} D_i d_i$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(3), pp. 197–198 (part (3) asks for equality; its
-hint gives a relative-distance lower bound over a finite field. The statement here gives the lower
-bound in absolute distance). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(3), p. 198. The exercise asks for equality of
+relative distances; the hint suggests proving a lower bound on weight from the first nonzero
+level. Here only the absolute minimum-distance lower bound is proved, from supplied outer
+weights and inner tail-code distances. -/
 public theorem designedDistance [DecidableEq F] [∀ i, DecidableEq (A i)] (hc : 0 < c)
     (D d : Fin c → ℕ) (hi : Function.Injective inner)
     (ho : ∀ i m, m ≠ 0 → D i ≤ hammingNorm (outer i m))
