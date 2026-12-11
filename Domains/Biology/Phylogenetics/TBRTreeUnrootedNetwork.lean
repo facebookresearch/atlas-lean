@@ -562,12 +562,12 @@ theorem distance_comm {X : Type} (N M : Network X) : distance N M = distance M N
   classical
   by_cases h : ∃ k, Sequence (fun _ => True) k N M
   · have j : ∃ k, Sequence (fun _ => True) k M N := h.imp fun _ => reverse_sequence
-    simp only [distance, dif_pos h, dif_pos j, ENat.natCast_inj]
+    simp only [distance, dite_eq_left h, dite_eq_left j, ENat.natCast_inj]
     exact Nat.le_antisymm (Nat.find_min' h (reverse_sequence (Nat.find_spec j)))
       (Nat.find_min' j (reverse_sequence (Nat.find_spec h)))
   · have j : ¬ ∃ k, Sequence (fun _ => True) k M N := fun p =>
       h (p.imp fun _ => reverse_sequence)
-    simp only [distance, dif_neg h, dif_neg j]
+    simp only [distance, dite_eq_right h, dite_eq_right j]
 
 /-- For a tree `T` and a proper network `N` of tier `r` on the same taxa, the tree-first distance
 `d(T,N)` equals `r` exactly when `r` legal edge deletions take `N` to `T`.
