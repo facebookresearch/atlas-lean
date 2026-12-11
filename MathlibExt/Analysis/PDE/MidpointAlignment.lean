@@ -137,7 +137,7 @@ theorem IsMidpointKernel.collision_energy_change_le {K : Kernel (S × S) S} [IsM
 For a kernel `K` on pairs of directions and a weakly continuous probability curve `ρ` on `t ≥ 0`,
 every continuous real test `φ` must have time-integrable drift on `[0,t]`; its expectation at
 `t` equals its initial expectation plus the integral of the drift. The drift is the expectation
-under `K` applied to two independent draws from `ρ`, minus the expectation under `ρ`.
+under `ρ` subtracted from `∫ φ d(K ∘ (ρ ⊗ ρ))`; this gain integral is an expectation for Markov `K`.
 Sources: Degond, Frouvelle & Raoul, arXiv:1403.5233v2, equations (1)–(3). -/
 def IsSolution (K : Kernel (S × S) S) (ρ : C(ℝ≥0, ProbabilityMeasure S)) : Prop :=
   ∀ (φ : C(S, ℝ)) (t : ℝ≥0),
