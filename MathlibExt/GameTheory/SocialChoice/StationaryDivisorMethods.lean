@@ -48,6 +48,8 @@ of the `δ`-divisor method changes.
   needs that the output changes at finitely many values of `δ`.
 * The helper `signpost δ` is the signpost sequence of the `δ`-divisor method in the sense of
   `DivisorApportionment`, with `s(0) = 0`.
+* The fields `Instance.p` and `Instance.H` carry `--` comments, as helpers, so that they get no
+  pages of their own.
 
 ## References
 
@@ -64,7 +66,7 @@ namespace MathlibExt.GameTheory.SocialChoice.StationaryDivisorMethods
 open Finset DivisorApportionment
 
 /-- **Apportionment instance.** An apportionment instance $(p, H)$ consists of a population vector
-$p$, with a population $p_i \ge 1$ for each state $i$ of a finite set of states, and a house size
+$p$, with a population $p_i \ge 1$ for each state $i$ of a set of states, and a house size
 $H \ge 1$.
 
 Source: introduced here, for the instances of J. Cembrano, J. Correa, U. Schmidt-Kraepelin,
@@ -73,12 +75,14 @@ Mathematics of Operations Research, Articles in Advance (2025), 1–35 (the vers
 published version, posted on J. Correa's page), Section 2, where an instance is a pair of a vector
 of $n \ge 1$ positive integers and a positive integer. -/
 structure Instance (ι : Type*) where
-  /-- The population $p_i$ of each state $i$. -/
+  -- The population `p i` of each state `i`.
   p : ι → ℕ
-  /-- The house size $H$. -/
+  -- The house size `H`.
   H : ℕ
   one_le_p : ∀ i, 1 ≤ p i
   one_le_H : 1 ≤ H
+
+attribute [nolint docBlame] Instance.p Instance.H
 
 /-- **δ-rounding.** For real numbers $\delta$ and $r$, the $\delta$-rounding of $r$ is the set
 $[\![r]\!]_\delta$ of natural numbers that is $\{0\}$ if $r < \delta$, $\{t\}$ if
@@ -102,10 +106,12 @@ number. For a real number $r$, write $[\![r]\!]_\delta$ for the set of natural n
 $\{0\}$ if $r < \delta$, $\{t\}$ if $t - 1 + \delta < r < t + \delta$ for some integer $t \ge 1$,
 and $\{t, t + 1\}$ if $r = t + \delta$ for some integer $t \ge 0$, the union of these sets over the
 cases that hold. The output of the $\delta$-divisor method is the set
+
 $$
 f(p, H; \delta) = \Bigl\{x \in \{0, 1, \dots\}^n : \textstyle\sum_i x_i = H \text{ and there is }
   \lambda > 0 \text{ with } x_i \in [\![\lambda p_i]\!]_\delta \text{ for all } i\Bigr\}
 $$
+
 of seat vectors, $n$ being the number of states. Jefferson's method is $\delta = 1$, Webster's
 $\delta = 1/2$ and Adams's $\delta = 0$.
 
@@ -135,10 +141,12 @@ $[\![r]\!]_\delta$ is the set of natural numbers that is $\{0\}$ if $r < \delta$
 $t - 1 + \delta < r < t + \delta$ for some integer $t \ge 1$, and $\{t, t + 1\}$ if
 $r = t + \delta$ for some integer $t \ge 0$, the union of these sets over the cases that hold. The
 breaking points of $(p, H)$ are $\tau_0 = 0$ and, inductively,
+
 $$
 \tau_i = \max \bigl\{\delta \in (\tau_{i-1}, 1] : f(p, H; \delta_1) = f(p, H; \delta_2) \text{ for
   all } \delta_1, \delta_2 \in (\tau_{i-1}, \delta)\bigr\},
 $$
+
 until $\tau_i = 1$: the terms $\tau_0, \dots, \tau_r$ of a finite sequence with $\tau_0 = 0$ and
 $\tau_r = 1$ such that, for $1 \le i \le r$, $\tau_{i-1} < 1$ and $\tau_i$ is the greatest element
 of that set. If no such sequence exists, there are no breaking points.
@@ -147,7 +155,8 @@ Source: introduced here, for the breaking points of J. Cembrano, J. Correa, U. S
 A. Tsigonias-Dimitriadis and V. Verdugo, *New Combinatorial Insights for Monotone Apportionment*,
 Mathematics of Operations Research, Articles in Advance (2025), 1–35 (the version read: the
 published version, posted on J. Correa's page), Section 3.1, Definition 1, p. 5, where the
-recursion is stated for instances with $n \ge 1$ states and the maxima are taken to exist. -/
+recursion is stated for instances with $n \ge 1$ states, with the maxima taken to exist and the
+recursion taken to reach $1$ after finitely many steps. -/
 def breakingPoints (I : Instance ι) : Set ℝ :=
   {τ | ∃ (r : ℕ) (σ : ℕ → ℝ), IsBreakingSeq I r σ ∧ ∃ i ≤ r, σ i = τ}
 
