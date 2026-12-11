@@ -17,8 +17,9 @@ import MathlibExt.Analysis.InnerProductSpace.SingularValuePerturbation
 /-!
 # When the operator and Frobenius norms coincide
 
-For a real or complex matrix, equality of the two norms means that every singular value after
-the first vanishes. This includes the zero matrix as well as matrices of rank one.
+For a real or complex matrix, the operator norm induced by the Euclidean norms equals the
+Frobenius norm exactly when every singular value after the first vanishes. This includes the
+zero matrix as well as matrices of rank one.
 -/
 
 @[expose] public section
