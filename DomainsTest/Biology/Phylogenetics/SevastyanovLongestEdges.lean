@@ -14,6 +14,10 @@ import Domains.Biology.Phylogenetics.SevastyanovLongestEdges
 
 open SevastyanovTree
 
+example (ν : MeasureTheory.Measure AgeDependentBranching.LifeMark)
+    [MeasureTheory.IsProbabilityMeasure ν] (u : List ℕ) :
+    (treeLaw ν).map (fun ω ↦ ω u) = ν := MeasureTheory.Measure.infinitePi_map_eval _ _
+
 private def family : Marks
   | [] => (⟨2, by norm_num⟩, 2)
   | _ :: _ => (⟨1, by norm_num⟩, 0)
