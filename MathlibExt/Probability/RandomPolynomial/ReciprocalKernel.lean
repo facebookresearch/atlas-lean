@@ -128,12 +128,12 @@ theorem edelmanKostlanDensity_inv {K : ℝ → ℝ → ℝ} {n : ℕ}
   rw [hba, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (sq_nonneg _)]
   ring
 
-/-- If an integrable real function on `(0,∞)` satisfies `f(1/t) = t² f(t)` for all positive `t`,
-its integral is twice its integral on `(0,1)`. No sign condition on the function is needed.
+/-- If a real function is integrable on `(0,1)` and satisfies `f(1/t) = t² f(t)` for all
+positive `t`, it is integrable on `(0,∞)` and its integral is twice its integral on `(0,1)`.
 Sources: Duong, Tran and Han, arXiv:1708.01672v3, Theorem 3.2(2), (16)–(17). -/
-theorem integral_Ioi_eq_twice_of_reciprocal {f : ℝ → ℝ} (hf : IntegrableOn f (Ioi 0))
+theorem integral_Ioi_eq_twice_of_reciprocal {f : ℝ → ℝ} (hf : IntegrableOn f (Ioo 0 1))
     (hinv : ∀ t > 0, f t⁻¹ = t ^ 2 * f t) :
-    (∫ t in Ioi 0, f t) = 2 * ∫ t in Ioo 0 1, f t := by
+    IntegrableOn f (Ioi 0) ∧ (∫ t in Ioi 0, f t) = 2 * ∫ t in Ioo 0 1, f t := by
   have hi : (fun x : ℝ ↦ x⁻¹) '' Ioo 0 1 = Ioi 1 := by
     ext x
     constructor
@@ -143,18 +143,23 @@ theorem integral_Ioi_eq_twice_of_reciprocal {f : ℝ → ℝ} (hf : IntegrableOn
       have h : 1 < x := hx
       exact ⟨x⁻¹, ⟨inv_pos.mpr (by linarith), (inv_lt_one₀ (by linarith)).mpr h⟩, inv_inv x⟩
   have hu : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by ext x; simp
-  have htail : (∫ t in Ioi 1, f t) = ∫ t in Ioo 0 1, f t := by
-    rw [← hi, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
-      (fun x hx ↦ (hasDerivAt_inv hx.1.ne').hasDerivWithinAt) inv_injective.injOn f]
-    apply setIntegral_congr_fun measurableSet_Ioo
+  have he : EqOn (fun x : ℝ ↦ |(-(x ^ 2)⁻¹)| • f x⁻¹) f (Ioo 0 1) := by
     intro x hx
     change |(-(x ^ 2)⁻¹)| * f x⁻¹ = f x
     rw [abs_neg, abs_of_nonneg (by positivity : 0 ≤ (x ^ 2)⁻¹), hinv x hx.1]
     field_simp [hx.1.ne']
+  have htail : (∫ t in Ioi 1, f t) = ∫ t in Ioo 0 1, f t := by
+    rw [← hi, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+      (fun x hx ↦ (hasDerivAt_inv hx.1.ne').hasDerivWithinAt) inv_injective.injOn f]
+    exact setIntegral_congr_fun measurableSet_Ioo he
   have hd : Disjoint (Ioc (0 : ℝ) 1) (Ioi 1) :=
     disjoint_left.2 fun _ hx hy ↦ (not_lt_of_ge hx.2) hy
-  have hleft : IntegrableOn f (Ioc 0 1) := hf.mono_set fun _ hx ↦ hx.1
-  have hright : IntegrableOn f (Ioi 1) := hf.mono_set fun _ hx ↦ lt_trans zero_lt_one hx
+  have hleft : IntegrableOn f (Ioc 0 1) := integrableOn_Ioc_iff_integrableOn_Ioo.mpr hf
+  have hright : IntegrableOn f (Ioi 1) := by
+    rw [← hi, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo
+      (fun x hx ↦ (hasDerivAt_inv hx.1.ne').hasDerivWithinAt) inv_injective.injOn f]
+    exact (integrableOn_congr_fun he measurableSet_Ioo).mpr hf
+  refine ⟨hu ▸ hleft.union hright, ?_⟩
   rw [← hu, setIntegral_union hd measurableSet_Ioi hleft hright,
     integral_Ioc_eq_integral_Ioo, htail, two_mul]
 
