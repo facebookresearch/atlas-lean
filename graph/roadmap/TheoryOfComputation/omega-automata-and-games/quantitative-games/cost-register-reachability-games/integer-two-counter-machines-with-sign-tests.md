@@ -5,7 +5,8 @@ $c_1,c_2$ taking values in $\mathbb Z$. Execution starts at $\ell_1$ with both
 counters zero. Each location carries one instruction:
 
 - Increment or decrement one counter by one, leave the other unchanged, and
-  advance to the next location. Decrement is allowed at zero.
+  advance to the next location. Such an instruction at $\ell_i$ requires $i<n$,
+  so its successor $\ell_{i+1}$ is a program location. Decrement is allowed at zero.
 - Test one counter $c_i$ without changing either counter: go to location
   $\ell$ if $c_i\ge 0$, and to location $\ell'$ if $c_i<0$.
 - Halt.
