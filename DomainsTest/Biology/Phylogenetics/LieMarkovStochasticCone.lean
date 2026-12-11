@@ -61,7 +61,15 @@ example : stochasticCone (ℂ ∙ opposed) = ⊥ := by
   simp only [Matrix.transpose_apply, Fin.sum_univ_two] at p01 p10 s0 s1
   change Q = 0
   ext i j
-  fin_cases i <;> fin_cases j <;> change _ = (0 : ℝ) <;> linarith
+  fin_cases i <;> fin_cases j
+  · change Q 0 0 = 0
+    linarith
+  · change Q 0 1 = 0
+    linarith
+  · change Q 1 0 = 0
+    linarith
+  · change Q 1 1 = 0
+    linarith
 
 -- The zero model admits the empty stochastic basis, including on the empty state set.
 example : HasStochasticBasis (⊥ : Submodule ℂ (Matrix (Fin 0) (Fin 0) ℂ)) := by
