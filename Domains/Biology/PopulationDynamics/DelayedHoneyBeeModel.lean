@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -107,6 +108,18 @@ structure IsSolution (p : Parameters) (B H : ℝ → ℝ) : Prop where
     let v := p.rates (B t) (H t) (B (t - p.τ)) (H (t - p.τ))
     HasDerivWithinAt B v.1 (Ici t) t ∧ HasDerivWithinAt H v.2 (Ici t) t
 
+/-- A pair of initial brood/adult histories on `[-τ,0]` is compatible when both coordinates
+are continuous and nonnegative there and their weighted recruitment integral gives `B₀(0)`.
+Values of the two functions outside the history interval are unrestricted and never used.
+
+Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
+Sources: Chen et al., arXiv:2003.09796v1, initial condition following equation (1), Theorem 3.1. -/
+structure CompatibleHistory (p : Parameters) (B₀ H₀ : ℝ → ℝ) : Prop where
+  brood_cont : ContinuousOn B₀ (Icc (-p.τ) 0)
+  adult_cont : ContinuousOn H₀ (Icc (-p.τ) 0)
+  nonneg : ∀ s ∈ Icc (-p.τ) 0, 0 ≤ B₀ s ∧ 0 ≤ H₀ s
+  brood_zero : B₀ 0 = ∫ s in (-p.τ)..0, Real.exp (p.db * s) * p.recruitment (B₀ s) (H₀ s)
+
 /-- An interior equilibrium is a strictly positive brood/adult pair at which both rates vanish
 when the past state equals the present one.
 
@@ -163,7 +176,8 @@ private theorem den_pos (p : Parameters) {B : ℝ} (hB : 0 ≤ B) (H : ℝ) :
 private theorem inv_surv (p : Parameters) : p.survival * Real.exp (p.db * p.τ) = 1 := by
   rw [survival, Real.exp_neg, inv_mul_cancel₀ (Real.exp_ne_zero _)]
 
-/-- The dimensionless threshold in the original parameters, with `db, dh, K > 0`.
+/-- In the original parameters the dimensionless threshold is
+`Θ = (db r - α dh² E (E - 1)) / (2 dh db E √K)`, where `E = exp(db τ)`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1. -/
@@ -457,8 +471,9 @@ private theorem ratio_le (p q : Parameters) (ht : q.τ = p.τ) (hb : q.db ≤ p.
 
 /-- Compare two colonies at the same delay. Suppose `p` is supercritical, `q.r ≥ p.r`, and
 `q.K ≤ p.K`, `q.α ≤ p.α`, `q.db ≤ p.db`, `q.dh ≤ p.dh`, with at least one strict improvement.
-Then `q` is also supercritical: its lower equilibrium is strictly smaller and its upper
-equilibrium strictly larger. Each one-parameter comparison follows by keeping the others fixed.
+Then `q` is also supercritical. Its lower equilibrium has a strictly smaller adult coordinate
+and its upper equilibrium a strictly larger adult coordinate. Each one-parameter comparison
+follows by keeping the others fixed.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: The delays agree and the first colony is supercritical.
@@ -518,17 +533,15 @@ theorem equilibrium_comparison (p q : Parameters) (hp : 1 < p.threshold) (ht : q
     (inside _ ((Real.sqrt_pos.2 p.K_pos).trans hpu) ((hs _).2 (Or.inr rfl))).2⟩
 
 -- Integrating the weighted brood equation cancels the two translated recruitment integrals.
-private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H)
-    {t : ℝ} (ht : 0 ≤ t) (hd : ∀ s ∈ Icc (-p.τ) t, 0 < p.K + H s ^ 2 + p.α * B s) :
-    0 ≤ B t := by
-  let F (s : ℝ) := Real.exp (p.db * s) * p.recruitment (B s) (H s)
-  have hB : ContinuousOn B (Icc (-p.τ) t) := h.brood_cont.mono Icc_subset_Ici_self
-  have hH : ContinuousOn H (Icc (-p.τ) t) := h.adult_cont.mono Icc_subset_Ici_self
-  have hF : ContinuousOn F (Icc (-p.τ) t) := by
-    apply ContinuousOn.mul (f := fun s : ℝ => Real.exp (p.db * s)) (by fun_prop)
-    exact (continuousOn_const.mul (hH.pow 2)).div
-      ((continuousOn_const.add (hH.pow 2)).add (continuousOn_const.mul hB))
-      (fun s hs => (hd s hs).ne')
+private theorem brood_nonneg_of_flux (p : Parameters) {B f : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (hB : ContinuousOn B (Icc (-p.τ) t)) (hc : ContinuousOn f (Icc (-p.τ) t))
+    (hn : ∀ s ∈ Icc (-p.τ) t, 0 ≤ f s)
+    (init : B 0 = ∫ s in (-p.τ)..0, Real.exp (p.db * s) * f s)
+    (derivB : ∀ s ∈ Ioo 0 t, HasDerivWithinAt B
+      (f s - p.db * B s - p.survival * f (s - p.τ)) (Ici s) s) : 0 ≤ B t := by
+  let F (s : ℝ) := Real.exp (p.db * s) * f s
+  have hF : ContinuousOn F (Icc (-p.τ) t) :=
+    (by fun_prop : Continuous (fun s : ℝ => Real.exp (p.db * s))).continuousOn.mul hc
   have hI {a b : ℝ} (ha : a ∈ Icc (-p.τ) t) (hb : b ∈ Icc (-p.τ) t) :
       IntervalIntegrable F volume a b := by
     apply ContinuousOn.intervalIntegrable (μ := volume)
@@ -551,25 +564,36 @@ private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSo
     · simp
     · intro s hs
       have der := ((((hasDerivAt_id s).const_mul p.db).exp.hasDerivWithinAt).mul
-        (h.derivatives s hs.1.le).1).mono Ioi_subset_Ici_self
+        (derivB s hs)).mono Ioi_subset_Ici_self
       have shift : Real.exp (p.db * (s - p.τ)) = Real.exp (p.db * s) * p.survival := by
         rw [survival, ← Real.exp_add]; congr 1; ring
       apply der.congr_deriv
-      dsimp [F, rates]
+      dsimp [F]
       rw [shift]
       ring
   rw [intervalIntegral.integral_sub (hI hz he) (hshift.intervalIntegrable_of_Icc ht),
     intervalIntegral.integral_comp_sub_right, zero_sub] at hFTC
   have join₁ := intervalIntegral.integral_add_adjacent_intervals (hI hl hz) (hI hz he)
   have join₂ := intervalIntegral.integral_add_adjacent_intervals (hI hl hdly) (hI hdly he)
-  have init : B 0 = ∫ s in (-p.τ)..0, F s := h.compatible
+  change B 0 = ∫ s in (-p.τ)..0, F s at init
   have nonneg : 0 ≤ ∫ s in (t - p.τ)..t, F s := by
     apply intervalIntegral.integral_nonneg hdly.2
     intro s hs
-    exact mul_nonneg (Real.exp_pos _).le (div_nonneg (mul_nonneg p.r_pos.le (sq_nonneg _))
-      (hd s ⟨hdly.1.trans hs.1, hs.2⟩).le)
+    exact mul_nonneg (Real.exp_pos _).le (hn s ⟨hdly.1.trans hs.1, hs.2⟩)
   exact nonneg_of_mul_nonneg_right (by linarith only [nonneg, init, join₁, join₂, hFTC] :
     0 ≤ Real.exp (p.db * t) * B t) (Real.exp_pos _)
+
+private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H)
+    {t : ℝ} (ht : 0 ≤ t) (hd : ∀ s ∈ Icc (-p.τ) t, 0 < p.K + H s ^ 2 + p.α * B s) :
+    0 ≤ B t := by
+  have hB : ContinuousOn B (Icc (-p.τ) t) := h.brood_cont.mono Icc_subset_Ici_self
+  have hH : ContinuousOn H (Icc (-p.τ) t) := h.adult_cont.mono Icc_subset_Ici_self
+  apply p.brood_nonneg_of_flux (f := fun s => p.recruitment (B s) (H s)) ht hB _ _ h.compatible
+    (fun s hs => (h.derivatives s hs.1.le).1)
+  · exact (continuousOn_const.mul (hH.pow 2)).div
+      ((continuousOn_const.add (hH.pow 2)).add (continuousOn_const.mul hB))
+      (fun s hs => (hd s hs).ne')
+  · exact fun s hs => div_nonneg (mul_nonneg p.r_pos.le (sq_nonneg _)) (hd s hs).le
 
 /-- For positive `r,K,db,dh,τ` and nonnegative `α`, every solution with compatible nonnegative
 continuous history on `[-τ,0]` has nonnegative brood and adult counts for every `t ≥ -τ`.
@@ -746,6 +770,153 @@ theorem global_extinction (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution
       exact ev.mono fun _ hs => (by simpa only [zero_div, zero_add] using hs : _ ≤ b / 2).trans_lt
         (half_lt_self hb)
   exact htB.prodMk_nhds htH
+
+-- On a compact biological box the rational recruitment map is smooth. Extend it first,
+-- then clip the output (not the mortality terms), so the extended flux stays between 0 and r.
+private theorem extend_flux (p : Parameters) (M : ℝ) :
+    ∃ (F : ℝ × ℝ → ℝ) (L : NNReal), LipschitzWith L F ∧ (∀ x, F x ∈ Icc 0 p.r) ∧
+      EqOn F (fun x => p.recruitment x.1 x.2) (Icc 0 M ×ˢ Icc 0 M) := by
+  let box := Icc (0 : ℝ) M ×ˢ Icc (0 : ℝ) M
+  have hC : ContDiffOn ℝ 1 (fun x : ℝ × ℝ => p.recruitment x.1 x.2) box := by
+    unfold recruitment
+    apply ContDiffOn.div (by fun_prop) (by fun_prop)
+    exact fun x hx => (p.den_pos hx.1.1 _).ne'
+  obtain ⟨L, hL⟩ := hC.exists_lipschitzOnWith one_ne_zero (convex_Icc.prod convex_Icc)
+    (isCompact_Icc.prod isCompact_Icc)
+  obtain ⟨g, hg, hagree⟩ := hL.extend_real
+  refine ⟨fun x => max 0 (min (g x) p.r), L, (hg.min_const p.r).const_max 0,
+    fun x => ⟨le_max_left _ _, max_le p.r_pos.le (min_le_right _ _)⟩, ?_⟩
+  intro x hx
+  have hD := p.den_pos hx.1.1 x.2
+  have h₀ : 0 ≤ p.recruitment x.1 x.2 := div_nonneg (mul_nonneg p.r_pos.le (sq_nonneg _)) hD.le
+  have h₁ : p.recruitment x.1 x.2 ≤ p.r := (div_le_iff₀ hD).2 (by
+    nlinarith [mul_nonneg p.r_pos.le (add_nonneg p.K_pos.le (mul_nonneg p.α_nonneg hx.1.1))])
+  dsimp only
+  rw [← hagree hx, min_eq_left h₁, max_eq_right h₀]
+
+private theorem solve_extended (p : Parameters) (F : ℝ × ℝ → ℝ) {L : NNReal}
+    (hF : LipschitzWith L F) {φ : ℝ → ℝ × ℝ} (hc : ContinuousOn φ (Icc (-p.τ) 0)) :
+    ∃ y : ℝ → ℝ × ℝ, Continuous y ∧ EqOn y φ (Icc (-p.τ) 0) ∧ ∀ t ≥ 0,
+      HasDerivWithinAt y (F (y t) - p.db * (y t).1 - p.survival * F (y (t - p.τ)),
+        p.survival * F (y (t - p.τ)) - p.dh * (y t).2) (Ici t) t := by
+  let E := ℝ × ℝ
+  let G (x : E × (Unit → E)) : E :=
+    (F x.1 - p.db * x.1.1 - p.survival * F (x.2 ()), p.survival * F (x.2 ()) - p.dh * x.1.2)
+  let c (a : ℝ) := a • ContinuousLinearMap.id ℝ ℝ
+  have hnow := hF.comp (LipschitzWith.prod_fst (α := E) (β := Unit → E))
+  have hlag := ((c p.survival).lipschitzWith.comp hF).comp
+    ((LipschitzWith.eval (α := fun _ : Unit => E) ()).comp (LipschitzWith.prod_snd (α := E)))
+  have hb := (c p.db).lipschitzWith.comp
+    ((LipschitzWith.prod_fst (α := ℝ) (β := ℝ)).comp (LipschitzWith.prod_fst (β := Unit → E)))
+  have hh := (c p.dh).lipschitzWith.comp
+    ((LipschitzWith.prod_snd (α := ℝ) (β := ℝ)).comp (LipschitzWith.prod_fst (β := Unit → E)))
+  have lip : ∃ C, LipschitzWith C G := ⟨_, (((hnow.sub hb).sub hlag).prodMk (hlag.sub hh))⟩
+  obtain ⟨C, hC⟩ := lip
+  obtain ⟨y, hy, hsol⟩ := MathlibExt.Analysis.ODE.DiscreteDelay.exists_isDelaySolution
+    (f := fun _ x past => G (x, past)) (τ := fun _ : Unit => p.τ) (K := C) p.τ_pos.le
+    (fun _ => ⟨p.τ_pos.le, le_rfl⟩) (hC.continuous.comp continuous_snd) (fun _ => hC) hc
+  exact ⟨y, hy, hsol.eqOn_history, hsol.hasDerivWithinAt⟩
+
+/-- Every compatible initial history has a global solution agreeing with both prescribed
+coordinates everywhere on `[-τ,0]`. The rates use the original recruitment at all times. A
+bounded Lipschitz extension constructs the trajectory; the cohort balance and mortality bounds
+keep it in a box on which that extension agrees with the original recruitment.
+
+Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
+Hypothesis: `B₀,H₀` are continuous and nonnegative on `[-τ,0]` and `B₀(0)` is the integral of
+`exp(db s) Φ(B₀(s),H₀(s))` over that interval.
+Sources: derived for Chen et al., arXiv:2003.09796v1, model (1) and Theorem 3.1, by the method
+of steps. -/
+theorem exists_solution (p : Parameters) {B₀ H₀ : ℝ → ℝ} (h : p.CompatibleHistory B₀ H₀) :
+    ∃ B H : ℝ → ℝ, p.IsSolution B H ∧ EqOn B B₀ (Icc (-p.τ) 0) ∧ EqOn H H₀ (Icc (-p.τ) 0) := by
+  obtain ⟨mB, hmB⟩ := isCompact_Icc.bddAbove_image h.brood_cont
+  obtain ⟨mH, hmH⟩ := isCompact_Icc.bddAbove_image h.adult_cont
+  let M := max (max mB mH) (max (p.r / p.db) (p.survival * p.r / p.dh))
+  have hBM : p.r / p.db ≤ M := (le_max_left _ _).trans (le_max_right _ _)
+  have hHM : p.survival * p.r / p.dh ≤ M := (le_max_right _ _).trans (le_max_right _ _)
+  have hist (s : ℝ) (hs : s ∈ Icc (-p.τ) 0) : (B₀ s, H₀ s) ∈ Icc 0 M ×ˢ Icc 0 M :=
+    ⟨⟨(h.nonneg s hs).1, (hmB (mem_image_of_mem _ hs)).trans
+        ((le_max_left _ _).trans (le_max_left _ _))⟩,
+      ⟨(h.nonneg s hs).2, (hmH (mem_image_of_mem _ hs)).trans
+        ((le_max_right _ _).trans (le_max_left _ _))⟩⟩
+  obtain ⟨F, L, hL, hrange, hF⟩ := p.extend_flux M
+  obtain ⟨y, hy, hyhist, hyd⟩ := p.solve_extended F hL (h.brood_cont.prodMk h.adult_cont)
+  let B (s : ℝ) := (y s).1
+  let H (s : ℝ) := (y s).2
+  let f (s : ℝ) := F (y s)
+  have dB (s : ℝ) (hs : 0 ≤ s) : HasDerivWithinAt B
+      (f s - p.db * B s - p.survival * f (s - p.τ)) (Ici s) s :=
+    (hasFDerivAt_fst (𝕜 := ℝ)).comp_hasDerivWithinAt (hyd s hs)
+  have dH (s : ℝ) (hs : 0 ≤ s) : HasDerivWithinAt H
+      (p.survival * f (s - p.τ) - p.dh * H s) (Ici s) s :=
+    (hasFDerivAt_snd (𝕜 := ℝ)).comp_hasDerivWithinAt (hyd s hs)
+  have range_hist {s : ℝ} (hs : s ∈ Icc (-p.τ) 0) : y s ∈ Icc 0 M ×ˢ Icc 0 M := by
+    rw [hyhist hs]; exact hist s hs
+  have hzero : (0 : ℝ) ∈ Icc (-p.τ) 0 := ⟨neg_nonpos.mpr p.τ_pos.le, le_rfl⟩
+  have init : B 0 = ∫ s in (-p.τ)..0, Real.exp (p.db * s) * f s := by
+    calc B 0 = B₀ 0 := congrArg Prod.fst (hyhist hzero)
+      _ = _ := h.brood_zero.trans (intervalIntegral.integral_congr (fun s hs => by
+        rw [uIcc_of_le hzero.1] at hs
+        dsimp only [f]; rw [hF (range_hist hs), hyhist hs]))
+  -- A linear upper barrier for either compartment; only the input flux is clipped.
+  have cap {u v : ℝ → ℝ} {k : ℝ} (hk : 0 < k) (hu : Continuous u)
+      (hu₀ : u 0 ≤ M) (du : ∀ s ≥ 0, HasDerivWithinAt u (v s) (Ici s) s)
+      (dv : ∀ s ≥ 0, v s ≤ k * M - k * u s) {t : ℝ} (ht : 0 ≤ t) : u t ≤ M := by
+    have hh := MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.le_of_hasDerivWithinAt_le
+      hk hu.continuousOn du dv ht
+    simpa [mul_div_cancel_left₀ _ hk.ne', max_eq_right (sub_nonpos.mpr hu₀)] using hh
+  have box {s : ℝ} (hs : -p.τ ≤ s) : y s ∈ Icc 0 M ×ˢ Icc 0 M := by
+    rcases le_or_gt s 0 with hle | hpos
+    · exact range_hist ⟨hs, hle⟩
+    have bpos := p.brood_nonneg_of_flux hpos.le hy.fst.continuousOn
+      (hL.continuous.comp hy).continuousOn (fun t _ => (hrange (y t)).1) init
+      (fun t ht => dB t ht.1.le)
+    have apos : 0 ≤ H s := by
+      apply MathlibExt.Analysis.ODE.DiscreteDelay.nonneg_of_hasDerivWithinAt_eq_mul_add
+        (c := fun _ => -p.dh) (A := fun t => p.survival * f (t - p.τ)) (t₀ := 0) (t₁ := s)
+        continuous_const hy.snd.continuousOn _ (fun t _ => mul_nonneg p.surv_pos.le (hrange _).1)
+        (range_hist hzero).2.1 _ ⟨hpos.le, le_rfl⟩
+      intro t ht
+      apply (dH t ht.1).congr_deriv; ring
+    refine ⟨⟨bpos, cap p.db_pos hy.fst (range_hist hzero).1.2 dB (fun t _ => ?_) hpos.le⟩,
+      ⟨apos, cap p.dh_pos hy.snd (range_hist hzero).2.2 dH (fun t _ => ?_) hpos.le⟩⟩
+    · have h₁ : f t ≤ p.r := (hrange _).2
+      have h₂ : 0 ≤ p.survival * f (t - p.τ) := mul_nonneg p.surv_pos.le (hrange _).1
+      linarith [(div_le_iff₀ p.db_pos).mp hBM]
+    · have h₁ : f (t - p.τ) ≤ p.r := (hrange _).2
+      linarith [(div_le_iff₀ p.dh_pos).mp hHM, mul_le_mul_of_nonneg_left h₁ p.surv_pos.le]
+  have faithful {t : ℝ} (ht : -p.τ ≤ t) : f t = p.recruitment (B t) (H t) := hF (box ht)
+  refine ⟨B, H, ⟨hy.fst.continuousOn, hy.snd.continuousOn, fun s hs =>
+    ⟨(range_hist hs).1.1, (range_hist hs).2.1⟩, init.trans ?_, ?_⟩,
+    fun _ hs => congrArg Prod.fst (hyhist hs), fun _ hs => congrArg Prod.snd (hyhist hs)⟩
+  · apply intervalIntegral.integral_congr
+    intro s hs
+    rw [uIcc_of_le hzero.1] at hs
+    rw [faithful hs.1]
+  · intro t ht
+    have hb := dB t ht
+    have hh := dH t ht
+    have h₁ := faithful (hzero.1.trans ht)
+    have h₂ := faithful (t := t - p.τ) (by linarith)
+    rw [h₁, h₂] at hb
+    rw [h₂] at hh
+    exact ⟨hb, hh⟩
+
+/-- Under the strict global extinction bound, every compatible initial history admits a global
+solution agreeing with it on `[-τ,0]` and tending to `(0,0)`. `global_extinction` also gives
+this same limit for every other solution with that history.
+
+Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
+Hypothesis: both histories are continuous and nonnegative on `[-τ,0]`, with initial brood equal
+to the integral of `exp(db s) Φ(B₀(s),H₀(s))` on that interval.
+Hypothesis: `r exp(-db τ)/(2 √K) < dh`.
+Sources: Chen et al., arXiv:2003.09796v1, model (1), Theorems 3.1–3.2. -/
+theorem extinction_from_history (p : Parameters) {B₀ H₀ : ℝ → ℝ} (h : p.CompatibleHistory B₀ H₀)
+    (hcrit : p.r * p.survival / (2 * Real.sqrt p.K) < p.dh) :
+    ∃ B H : ℝ → ℝ, p.IsSolution B H ∧ EqOn B B₀ (Icc (-p.τ) 0) ∧ EqOn H H₀ (Icc (-p.τ) 0) ∧
+      Tendsto (fun t => (B t, H t)) atTop (𝓝 (0, 0)) := by
+  obtain ⟨B, H, hsol, hb, hh⟩ := p.exists_solution h
+  exact ⟨B, H, hsol, hb, hh, p.global_extinction hsol hcrit⟩
 
 end Parameters
 end Domains.Biology.DelayedHoneyBee

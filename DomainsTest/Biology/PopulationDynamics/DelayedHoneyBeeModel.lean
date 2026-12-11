@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationDynamics.DelayedHoneyBeeModel
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.NormNum
 
@@ -82,5 +83,31 @@ example : (colony 12 1 (by norm_num) (by norm_num)).IsSolution (fun _ => 4) (fun
   apply Parameters.constant_solution _ (by norm_num) (by norm_num)
   have hi := (quadratic 12 1 (by norm_num) (by norm_num) 4 4).2 (by norm_num)
   exact hi.2.2
+
+-- The constant *history* (3/2, 2) is compatible but cannot continue as a constant solution:
+-- the adult derivative at zero is -1/2. The global existence result supplies its continuation.
+example : ∃ B H : ℝ → ℝ, (colony 6 0 (by norm_num) (by norm_num)).IsSolution B H ∧
+    B 0 = 3 / 2 ∧ H 0 = 2 ∧ HasDerivWithinAt H (-(1 / 2)) (Set.Ici 0) 0 ∧
+    Filter.Tendsto (fun t => (B t, H t)) Filter.atTop (nhds (0, 0)) := by
+  let p := colony 6 0 (by norm_num) (by norm_num)
+  have he : Real.exp (-Real.log 2) = (2 : ℝ)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by norm_num)]
+  have hh : p.CompatibleHistory (fun _ => 3 / 2) (fun _ => 2) := by
+    refine ⟨continuousOn_const, continuousOn_const, fun _ _ => ⟨by norm_num, by norm_num⟩, ?_⟩
+    change (3 / 2 : ℝ) = ∫ s in -Real.log 2..0,
+      Real.exp (1 * s) * (6 * 2 ^ 2 / (4 + 2 ^ 2 + 0 * (3 / 2)))
+    rw [intervalIntegral.integral_mul_const]
+    simp only [one_mul, integral_exp, Real.exp_zero, he]
+    norm_num
+  have hc : p.r * p.survival / (2 * Real.sqrt p.K) < p.dh := by
+    norm_num [p, Parameters.survival, colony, he]
+  obtain ⟨B, H, hsol, hB, hH, hlim⟩ := p.extinction_from_history hh hc
+  have hz : (0 : ℝ) ∈ Set.Icc (-p.τ) 0 := ⟨neg_nonpos.mpr p.τ_pos.le, le_rfl⟩
+  have hl : -p.τ ∈ Set.Icc (-p.τ) 0 := ⟨le_rfl, hz.1⟩
+  refine ⟨B, H, hsol, hB hz, hH hz, ?_, hlim⟩
+  have hd := (hsol.derivatives 0 le_rfl).2
+  simp only [zero_sub] at hd
+  rw [hB hz, hH hz, hB hl, hH hl] at hd
+  convert hd using 1
+  norm_num [p, Parameters.rates, Parameters.survival, Parameters.recruitment, colony, he]
 
 end DomainsTest.Biology.DelayedHoneyBee

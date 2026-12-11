@@ -74,8 +74,9 @@ Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `α = 0`.
 Hypothesis: `dh = r exp(-db τ)/(2 √K)`.
 Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.4 for the equilibrium and equation (23) for
-the negative quadratic leading term. The source does not prove the non-attraction stated here:
-the printed stability conclusion differs from the two-sided behavior of that normal form. -/
+the negative quadratic leading term. The source does not prove the failure of local asymptotic
+stability stated here: the printed conclusion differs from the two-sided behavior of that normal
+form. -/
 theorem_wanted critical_not_locally_asymptotically_stable (p : Parameters) (ha : p.α = 0)
     (hc : p.dh = p.r * p.survival / (2 * Real.sqrt p.K)) :
     ¬LocallyAsymptoticallyStable p (p.r * (1 - p.survival) / (2 * p.db), Real.sqrt p.K)
