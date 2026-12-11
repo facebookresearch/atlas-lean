@@ -45,20 +45,35 @@ finite set expresses both coverage and uniqueness of the labels.
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (forests). -/
 def labels (F : Drawing α) : Multiset α := F.bind PlaneTree.leaves
 
-private def glue : Option (PlaneTree α) → Option (PlaneTree α) → Option (PlaneTree α)
+/-- Join two nonempty rooted branches, suppressing a unary junction and returning no tree
+when neither branch remains.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def glue : Option (PlaneTree α) → Option (PlaneTree α) → Option (PlaneTree α)
   | none, r => r
   | l, none => l
   | some l, some r => some (.node l r)
 
-private def keep (P : α → Prop) [DecidablePred P] : PlaneTree α → Option (PlaneTree α)
+/-- Restrict a component drawing to labels satisfying a decidable predicate, suppress unary
+junctions, and return no drawing if no label remains.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def keep (P : α → Prop) [DecidablePred P] : PlaneTree α → Option (PlaneTree α)
   | .leaf x => if P x then some (.leaf x) else none
   | .node l r => glue (keep P l) (keep P r)
 
-private def asForest : Option (PlaneTree α) → Drawing α
+/-- View an optional component as a singleton forest if present and the empty forest otherwise.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def asForest : Option (PlaneTree α) → Drawing α
   | none => 0
   | some t => {t}
 
-private def restrictForest (F : Drawing α) (P : α → Prop) [DecidablePred P] : Drawing α :=
+/-- Restrict each forest component to labels satisfying a decidable predicate, discard empty
+components, and suppress unary junctions.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def restrictForest (F : Drawing α) (P : α → Prop) [DecidablePred P] : Drawing α :=
   F.bind (fun t => asForest (keep P t))
 
 /-- Delete the leaf labeled `x` from a forest with distinct labels, suppressing any resulting
@@ -67,11 +82,19 @@ unary branch in the drawing and discarding an empty component.
 Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (forests). -/
 def eraseLeaf (F : Drawing α) (x : α) : Drawing α := restrictForest F (· ≠ x)
 
-private def sideOrWhole (t : PlaneTree α) (A : Finset α) : Prop :=
+/-- A label set is the leaf set below an address of the drawing or its complement within the
+component. The root address also permits the whole leaf set and the empty set.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def sideOrWhole (t : PlaneTree α) (A : Finset α) : Prop :=
   ∃ p u, t.subtreeAt p = some u ∧
     (u.leaves.toFinset = A ∨ t.leaves.toFinset \ u.leaves.toFinset = A)
 
-private def edgeSide (t : PlaneTree α) (A : Finset α) : Prop :=
+/-- In a distinctly labeled component a nonempty proper taxon subset is a side of an edge
+exactly when it lies below an address or is the complement of such a set.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def edgeSide (t : PlaneTree α) (A : Finset α) : Prop :=
   A.Nonempty ∧ A ≠ t.leaves.toFinset ∧ sideOrWhole t A
 
 /-- Two distinct labels form a cherry in an unrooted binary forest with distinct leaf labels
@@ -82,24 +105,53 @@ Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §2 (cherries). -/
 def IsCherry (F : Drawing α) (x y : α) : Prop :=
   x ≠ y ∧ ∃ t ∈ F, x ∈ t.leaves ∧ y ∈ t.leaves ∧ sideOrWhole t {x, y}
 
-private def isolated (F : Drawing α) (x : α) : Prop := PlaneTree.leaf x ∈ F
+/-- A taxon is isolated when its one-vertex tree is a component of the forest.
 
-private def cutPendant (F : Drawing α) (x : α) : Drawing α := .leaf x ::ₘ eraseLeaf F x
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def isolated (F : Drawing α) (x : α) : Prop := PlaneTree.leaf x ∈ F
 
-private def cutSide (F : Drawing α) (t : PlaneTree α) (A : Finset α) : Drawing α :=
+/-- For a nonisolated taxon occurring once in the forest, cutting its pendant edge leaves
+its singleton component alongside the forest with that leaf deleted.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def cutPendant (F : Drawing α) (x : α) : Drawing α := .leaf x ::ₘ eraseLeaf F x
+
+/-- For a component `t` occurring once in the forest and a taxon set `A` on one side of
+an edge of `t`, cut that edge by replacing `t` with its two nonempty restrictions.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def cutSide (F : Drawing α) (t : PlaneTree α) (A : Finset α) : Drawing α :=
   F.erase t + asForest (keep (· ∈ A) t) + asForest (keep (· ∉ A) t)
 
-private def inCherry (F : Drawing α) (x : α) : Prop := ∃ z, IsCherry F x z
+/-- A taxon is in a cherry if it has a distinct cherry partner in its forest.
 
-private def sideIn (F : Drawing α) (x : α) (A : Finset α) : Prop :=
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def inCherry (F : Drawing α) (x : α) : Prop := ∃ z, IsCherry F x z
+
+/-- In a distinctly labeled forest, `A` is one side of an edge of a component containing `x`.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def sideIn (F : Drawing α) (x : α) (A : Finset α) : Prop :=
   ∃ t ∈ F, x ∈ t.leaves ∧ edgeSide t A
 
-private def conflict (G : Drawing α) (x y : α) : Prop := ∃ z, z ≠ y ∧ IsCherry G x z
+/-- Taxon `x` has a cherry partner in the second forest different from its partner `y`
+in the first forest.
 
-private def unpaired (G : Drawing α) (x y : α) : Prop :=
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def conflict (G : Drawing α) (x y : α) : Prop := ∃ z, z ≠ y ∧ IsCherry G x z
+
+/-- Neither of the two taxa is isolated or belongs to a cherry of the forest.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def unpaired (G : Drawing α) (x y : α) : Prop :=
   ¬isolated G x ∧ ¬isolated G y ∧ ¬inCherry G x ∧ ¬inCherry G y
 
-private def extraSide (F : Drawing α) (x y : α) (A : Finset α) : Prop :=
+/-- Given a cherry `(x,y)` with a different partner for `x` in the other forest, the extra
+cut sides are `{p}` or `{x,y,p}` in a proper pendant triple, and `{p}`, `{q}` or `{p,q}`
+in a proper pendant quartet whose other cherry is `(p,q)`.
+
+Sources: Huber, Linz and Moulton, doi:10.46298/dmtcs.11633, §§2–3. -/
+def extraSide (F : Drawing α) (x y : α) (A : Finset α) : Prop :=
   (∃ p, p ≠ x ∧ p ≠ y ∧ sideIn F x {x, y, p} ∧ (A = {p} ∨ A = {x, y, p})) ∨
   ∃ p q, [x, y, p, q].Nodup ∧ sideIn F x {x, y, p, q} ∧ IsCherry F p q ∧
     (A = {p} ∨ A = {q} ∨ A = {p, q})
