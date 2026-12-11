@@ -14,9 +14,12 @@ The two components have prescribed lines; this is not the theorem for unions of 
 
 ## Proof depends on
 
-- In Kaiser's proof, Lemma 3.1 bounds the matching number of the auxiliary bipartite graph by $\nu(\mathcal H)$. Lemma 3.3, using Ramos's product-of-spheres theorem (Theorem 3.2), supplies the weight-regular graph and a lower bound on its fractional matching number if it has an edge.
-- [Kőnig’s theorem for a finite bipartite graph](../../../../GraphTheory/matchings-and-flows/k-nig-s-theorem/konig-matching-cover-general.md) equates its maximum matching and minimum vertex cover sizes, so the fractional matching number cannot exceed the matching number.
+- [Matchings in the two-track gap graph](two-track-gap-matching-bound.md) have size at most the packing number $k=\nu(\mathcal H)$.
+- [A weight-regular choice of cuts](two-track-weight-regular-cuts.md) on the two tracks has fractional matching number at least $n+1$ if its gap graph has an edge, where $n$ is the number of cuts on each track.
+- [Kőnig’s theorem for a finite bipartite graph](../../../../GraphTheory/matchings-and-flows/k-nig-s-theorem/konig-matching-cover-general.md) gives a vertex cover of size equal to the matching number, so the fractional matching number cannot exceed $k$. For a nonempty family take $n=k$. The gap graph then has no edge, so the cuts meet every member. The empty family needs no cuts.
+
+The gap lemmas use two nonempty components inside unit intervals. For a finite family, a missing component can first be filled by a private segment disjoint from all other components on that track, then all coordinates rescaled into the open unit intervals. This preserves disjointness. A piercing point on a private segment can be replaced by a point of its owner's original component, without losing a hit on any other member.
 
 ## Sources
 
-- T. Kaiser, [*Transversals of d-Intervals*](https://doi.org/10.1007/PL00009315), *Discrete & Computational Geometry* **18** (1997), 195–203, Theorem 1.1 (Tardos), p. 196. Theorem 1.4, p. 197, also gives this bound with $d=2$; its bipartite case is proved in §3, pp. 201–203.
+- T. Kaiser, [*Transversals of d-Intervals*](https://doi.org/10.1007/PL00009315), *Discrete & Computational Geometry* **18** (1997), 195–203, Theorem 1.1 (Tardos), p. 196. Theorem 1.4, p. 197, also gives this bound with $d=2$. For the reduction to nonempty components see the normalization on p. 197 and at the start of §3, p. 201. The bipartite argument concludes on pp. 202–203.

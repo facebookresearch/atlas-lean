@@ -1,6 +1,6 @@
 # A line piercing bound for closed rectangles
 
-Let $m\ge 1$ be an integer and $\mathcal R$ a finite family of closed axis-parallel rectangles in the plane. If $\mathcal R$ contains no $m$ pairwise independent members, then at most $2(m-1)$ lines, each horizontal or vertical, suffice to meet every rectangle. This is a total over both directions, and touching a boundary counts. For $m=1$ the hypothesis forces the family to be empty, so no lines are needed.
+Let $m\ge 1$ be an integer and $\mathcal R$ a finite family of closed axis-parallel rectangles in the plane. If $\mathcal R$ contains no $m$ pairwise independent members, then at most $2(m-1)$ lines, each horizontal or vertical, suffice to meet every rectangle. This is a total over both directions. Touching a boundary counts, so the statement includes rectangles of zero width or height, even a single point. For $m=1$ the hypothesis forces the family to be empty, so no lines are needed.
 
 ## Depends on
 
