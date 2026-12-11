@@ -23,8 +23,11 @@ variable {k : ℕ} {X : Fin k → Type*}
 function of the inputs at all coordinates other than the speaker's.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, number-on-forehead model, p. 53. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+S. Arora and B. Barak, [*Computational Complexity: A Modern
+Approach*](https://theory.cs.princeton.edu/complexity/book.pdf), January 2007 web draft,
+§12.3, p. 228, specifies which inputs a speaker sees in the number-on-forehead model. The
+single-bit test structure is defined here. -/
 abbrev ForeheadTest (X : Fin k → Type*) := Σ i : Fin k, ((j : {j // j ≠ i}) → X j.val) → Bool
 
 private def answers (x : (j : Fin k) → X j) (q : ForeheadTest X) := q.2 (fun j => x j.val)
@@ -54,8 +57,12 @@ Each region is an intersection of $k$ sets, the $i$th independent of the $i$th i
 input belongs to exactly one indexed region; unreachable leaves may have empty regions.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Definition 4.3 and Theorem 4.5, pp. 56–57. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+S. Arora and B. Barak, [*Computational Complexity: A Modern
+Approach*](https://theory.cs.princeton.edu/complexity/book.pdf), January 2007 web draft,
+§12.3, p. 228, gives the tiling by at most two to the communication-cost power monochromatic
+cylinder intersections on bit-string inputs. The indexed partition for finite protocol trees,
+allowing empty regions, is proved here. -/
 theorem exists_monochromatic_cylinder_partition (T : DecisionTree (ForeheadTest X)) :
     ∃ (m : ℕ) (R : Fin m → Set ((j : Fin k) → X j)) (b : Fin m → Bool), m ≤ 2 ^ T.depth ∧
       (∀ x, ∃! t, x ∈ R t) ∧ (∀ t x, x ∈ R t → T.eval (fun q => q.2 (fun j => x j.val)) = b t) ∧
