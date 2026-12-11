@@ -86,7 +86,8 @@ noncomputable def update (τ : ℕ) (x y : ℝ) : ℝ :=
 
 /-- For natural delay `τ`, entry `i` of the initial history `h` represents time `i−τ`.
 After its `τ+1` entries, `N(n+τ+1) = N(n+τ)/(1+α+β N(n+τ)) + m(τ) N(n)`.
-The recurrence is defined for any real history; the stability results require nonnegativity.
+The model assumes a nonnegative history. For other real histories the formula still defines a
+sequence: if `1+α+β N(n+τ)=0`, Lean sets the adult survival term to zero by `x / 0 = 0`.
 Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (19). -/
 noncomputable def population (M : Model) (τ : ℕ) (h : Fin (τ + 1) → ℝ) (n : ℕ) : ℝ :=
@@ -112,7 +113,8 @@ theorem population_step (τ : ℕ) (h : Fin (τ + 1) → ℝ) (n : ℕ) :
   omega
 
 /-- At natural delay `τ` this is the candidate `((1+α)m(τ)−α)/(β(1−m(τ)))`.
-It represents a positive equilibrium only under the existence conditions below.
+It is the positive equilibrium when `α/(1+α) < m(τ) < 1`. At `m(τ)=1`, outside the model's
+assumed range, the formula returns zero by Lean's convention `x / 0 = 0`.
 Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (20). -/
 noncomputable def equilibrium (τ : ℕ) : ℝ :=
