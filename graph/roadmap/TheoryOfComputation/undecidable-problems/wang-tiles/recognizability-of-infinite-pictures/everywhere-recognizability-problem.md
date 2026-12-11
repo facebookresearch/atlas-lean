@@ -1,0 +1,33 @@
+# Everywhere recognizability of a Büchi picture language
+
+Fix $\Sigma=\{a,b\}$. For $z\in\mathbb N$, let $T_z$ be the nondeterministic Büchi tiling system of index $z$ over $\Sigma$, and let $L^B(T_z)\subseteq\Sigma^{\omega,\omega}$ be its language of infinite pictures.
+
+Write $L^A(T_y)$ for the language of system $T_y$ read with A-acceptance. The index set
+
+$$
+\bigl\{z\in\mathbb N\mid \exists y\in\mathbb N,\ L^B(T_z)=L^A(T_y)\bigr\}
+$$
+
+is $\Pi^1_2$-complete in the analytical hierarchy under total computable injective reductions.
+
+## Depends on
+
+- [Büchi acceptance of infinite pictures](buchi-recognition.md)
+- [Everywhere acceptance of infinite pictures](everywhere-recognition.md)
+- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+
+## Proof depends on
+
+- [Coding infinite pictures and tiling runs by words](arithmetical-coding-of-picture-runs.md)
+- [Equivalence of Büchi picture languages](equivalence-of-buchi-picture-languages.md)
+- [The universal or non-Borel picture language reduction](universal-or-non-borel-pictures.md)
+- [Topological bounds for somewhere and everywhere acceptance](borel-bounds-for-somewhere-and-everywhere-recognition.md)
+- [Index problems for Turing machines on infinite words](index-problems-for-infinite-word-machines.md)
+
+## Proof idea
+
+The upper bound compares the two languages by their accepting runs and quantifies over the integer $y$. For hardness the reduction from word-machine universality gives either the full picture space, which is A-recognizable, or a non-Borel language. Every A-recognized language is closed.
+
+## Sources
+
+- Olivier Finkel, “Highly Undecidable Problems about Recognizability by Tiling Systems,” *Fundamenta Informaticae* 91(2), 305–323 (2009), [doi:10.3233/FI-2009-0045](https://doi.org/10.3233/FI-2009-0045). Theorem 5.11(2) in [arXiv:0811.3704v1](https://arxiv.org/abs/0811.3704v1).
