@@ -29,18 +29,22 @@ open Cslib.Decidability (unaryLang)
 language contains $0^m1^{m+k}$ for all $m\ge0$ and $k\in S$. Zero and one are `false` and
 `true`, respectively; the second block can never be shorter than the first.
 
-Source: Generalization of the square-excess language in Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, “Finite-State Machines”, Exercise 3(m), p. 22 (PDF p. 57). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(m), p.
+22 (PDF p. 57),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for nonregularity when the excess of the second block length is a square. This
+extension to any set of natural excesses is defined here. -/
 def blockExcess (S : Set ℕ) : Language Bool :=
   {w | ∃ m k : ℕ, k ∈ S ∧ w = List.replicate m false ++ List.replicate (m + k) true}
 
 /-- **Membership of an ordered pair of blocks.** For natural numbers $m,n$ and $S\subseteq
 \mathbb N$, the binary word $0^m1^n$ has permitted excess exactly when $n=m+k$ for some $k\in S$.
 
-Source: Generalization of Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, “Finite-State Machines”, Exercise 3(m), p. 22 (PDF p. 57). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(m), p.
+22 (PDF p. 57),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks about nonregularity for square excess. The ordered-block membership
+equivalence for an arbitrary set of natural excesses is proved here. -/
 theorem mem_blockExcess_iff (S : Set ℕ) (m n : ℕ) :
     List.replicate m false ++ List.replicate n true ∈ blockExcess S ↔ ∃ k ∈ S, n = m + k := by
   constructor
@@ -172,10 +176,11 @@ private theorem regular_of_periodic {S : Set ℕ} {M d : ℕ} (hd : 0 < d)
 the one-letter language of words of lengths in $S$ is context-free exactly when there exist a
 threshold $M\ge0$ and a period $d>0$ such that $n\in S\iff n+d\in S$ for every $n\ge M$.
 
-Source: Auxiliary characterization for the square-excess application in Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, “Finite-State Machines”, Exercise 3(m), p. 22 (PDF p. 57);
-the exercise does not state this characterization. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(m), p.
+22 (PDF p. 57),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question concerns nonregularity of a binary square-excess language, not a characterization
+of unary languages. The unary equivalence for arbitrary length sets is proved here. -/
 theorem unaryLang_isContextFree_iff_periodic (S : Set ℕ) : (unaryLang S).IsContextFree ↔
     ∃ M d : ℕ, 0 < d ∧ ∀ n ≥ M, (n ∈ S ↔ n + d ∈ S) := by
   constructor
@@ -190,9 +195,11 @@ theorem unaryLang_isContextFree_iff_periodic (S : Set ℕ) : (unaryLang S).IsCon
 $\{0^m1^{m+k}:m\ge0,\ k\in S\}$ over the binary alphabet is equivalent to regularity of the
 one-letter language whose word lengths belong to $S$.
 
-Source: Criterion derived here for the family extending Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, “Finite-State Machines”, Exercise 3(m), p. 22 (PDF p. 57). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(m), p.
+22 (PDF p. 57),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for binary nonregularity for square excess. The criterion involving unary
+regularity and binary context-freeness for arbitrary excess sets is proved here. -/
 theorem blockExcess_isContextFree_iff_unary_regular (S : Set ℕ) :
     (blockExcess S).IsContextFree ↔ (unaryLang S).IsRegular := by
   rw [blockExcess_isContextFree_iff]
