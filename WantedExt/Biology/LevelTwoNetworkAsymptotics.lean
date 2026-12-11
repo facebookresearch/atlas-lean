@@ -18,6 +18,18 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
 namespace Phylogenetics.LevelTwo
 
+/-- For every leaf size `n` and each of the eight choices of structural class and planarity
+regime, the number of root- and leaf-label-preserving graph isomorphism classes equals
+`n!` times the degree-`n` coefficient of the corresponding decorated-root EGF over `ℚ`.
+The unrestricted regime includes all level-two networks of the chosen structural class;
+the outer-planar regime is equivalently terminal planar. Size zero contributes zero.
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §3, Eq. (2) and Lemma 3.1 (unrestricted
+tree-child); Bouvel, Gambette and Mansouri, arXiv:1909.10460v3, §7.1, Theorem 7.1
+(unrestricted general). The six other kernels specialize the decorated generators of Fig. 4;
+the all-class identification with graph cardinalities is the target here. -/
+public theorem_wanted graphCount_eq_factorial_mul_coeff_egf (outer : Bool) (f : Family) (n : ℕ) :
+    (graphCount outer f n : ℚ) = (n.factorial : ℚ) * PowerSeries.coeff n (egf outer f)
+
 /-- For each structural class (general, tree-child, galled or both) and either planarity
 regime (unrestricted, equivalently upward planar; or outer, equivalently terminal planar),
 let `w` be its positive critical side weight, `ρ` the critical value of the inverse curve,

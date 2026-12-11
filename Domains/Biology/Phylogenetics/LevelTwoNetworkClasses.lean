@@ -9,8 +9,8 @@ module
 
 public import Domains.Biology.Phylogenetics.LevelTwoNetworkEnumeration
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
+public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
 public import MathlibExt.GraphTheory.BookThicknessOfSubdivisionsDefs
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Set.Card
 
 /-! # The graph classes counted by the level-two enumeration theorem
@@ -33,28 +33,28 @@ each of the `n` leaf labels. The degree, acyclicity and admissibility tests are 
 Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
 structure Presentation (n : ℕ) where
   /-- The number of vertices.
-  Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
   size : ℕ
   /-- The arcs, as a relation without multiplicities.
-  Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
   graph : Digraph (Fin size)
   /-- The marked root.
-  Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
   root : Fin size
   /-- The vertex bearing each label.
-  Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1. -/
   leaf : Fin n → Fin size
 
 namespace Presentation
 
-/-- A set of at least three vertices of a finite simple graph is a nontrivial block if its
-induced graph is connected and remains connected after deleting any one of its vertices,
-and it is maximal among sets with these properties.
+open Classical in
+/-- A nontrivial block of a finite simple graph is an inclusion-maximal vertex set inducing a
+2-vertex-connected graph: it has more than two vertices, is connected, and remains connected
+after any one vertex is deleted.
 Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1, 2-connected components. -/
 def IsBlock {k : ℕ} (g : SimpleGraph (Fin k)) (b : Set (Fin k)) : Prop :=
-  let robust (s : Set (Fin k)) := 3 ≤ s.ncard ∧ (g.induce s).Connected ∧
-    ∀ v ∈ s, (g.induce (s \ {v})).Connected
-  robust b ∧ ∀ s, b ⊆ s → robust s → s ⊆ b
+  (g.induce b).IsVertexConnected 2 ∧ ∀ s : Set (Fin k),
+    b ⊆ s → (g.induce s).IsVertexConnected 2 → s ⊆ b
 
 /-- For `n` labelled leaves a presentation is admissible if it is acyclic, its root reaches
 every vertex, and it is the isolated labelled leaf for `n=1`, or, for `n≥2`, has a planted
@@ -132,9 +132,11 @@ private theorem singleLeaf_mem (outer : Bool) (f : Family) : singleLeaf.InFamily
   have hn : ∀ b : Set (Fin 1),
       ¬ Presentation.IsBlock (SimpleGraph.fromRel singleLeaf.graph.Adj) b := by
     intro b hb
-    have h := Set.ncard_le_ncard (Set.subset_univ b)
-    have : b.ncard ≤ 1 := by simpa using h
-    exact (by omega : ¬ 3 ≤ b.ncard) hb.1.1
+    have hsmall : Fintype.card b ≤ 1 := by
+      simpa only [Fintype.card_fin] using Fintype.card_le_of_injective
+        (fun x : b => (x : Fin 1)) Subtype.val_injective
+    have hlarge : 2 < Fintype.card b := hb.1.card_gt
+    omega
   have htc : singleLeaf.IsTreeChild := by intro v _ h; obtain ⟨u, hu⟩ := h; exact hu.elim
   have hg : singleLeaf.IsGalled := by simp [Presentation.IsGalled, singleLeaf]
   refine ⟨⟨?_, ?_, Function.injective_id, Or.inl ⟨rfl, rfl⟩, fun b hb => (hn b hb).elim⟩, ?_, ?_⟩

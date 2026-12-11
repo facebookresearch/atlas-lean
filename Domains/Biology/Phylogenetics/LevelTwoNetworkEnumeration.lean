@@ -56,9 +56,10 @@ inductive Family where
   | general | treeChild | galled | galledTreeChild
   deriving DecidableEq, Repr
 
-/-- For an outer-planarity flag `outer`, a structural class `f`, subnetwork weight `t` and
-side-sequence weight `u`, sum the non-leaf contributions: binary split, level-one cycle,
-and the permitted decorations of the four level-two root generators. In the EGF `u=(1-t)⁻¹`.
+/-- Let `A` be a commutative `ℚ`-algebra, with subnetwork weight `t` and side-sequence
+weight `u` in `A`. For an outer-planarity flag `outer` and a structural class `f`, sum the
+non-leaf contributions: the binary split, level-one cycle, and permitted decorations of the
+four level-two root generators. In the EGF `u=(1-t)⁻¹`.
 Sources: Bouvel, Gambette and Mansouri, arXiv:1909.10460v3, §7.1, Fig. 4; Liu, Lu, Wu and
 Yu, arXiv:2601.21578v1, Lemma 3.1, Fig. 2. Other restricted cases derived here. -/
 def rootWeight {A : Type*} [CommRing A] [Algebra ℚ A] (outer : Bool) (f : Family) (t u : A) : A :=
@@ -221,8 +222,18 @@ theorem labelledCoeff_eq (outer : Bool) (f : Family) (n : ℕ) :
   rw [egf, factorial_coeff_lagrangeSolution, coeff_pow_mk_eq_convolutionPowerCoeff]
   rfl
 
-/-- For each planarity flag and structural class the first five labelled coefficients of the
-root-generator EGF, in increasing leaf size starting at one, are the indicated integers.
+/-- For each planarity regime and structural class, the first five labelled coefficients of
+the root-generator EGF, in order of leaf sizes one through five, are:
+
+* Unrestricted general: `[1, 18, 1143, 120078, 17643570]`.
+* Unrestricted tree-child: `[1, 3, 66, 2235, 99990]`.
+* Unrestricted galled: `[1, 6, 162, 7158, 439080]`.
+* Unrestricted galled tree-child: `[1, 3, 48, 1371, 53100]`.
+* Outer-planar general: `[1, 15, 798, 70203, 8637690]`.
+* Outer-planar tree-child: `[1, 3, 60, 1851, 76800]`.
+* Outer-planar galled: `[1, 5, 114, 4233, 218310]`.
+* Outer-planar galled tree-child: `[1, 3, 48, 1299, 47940]`.
+
 The unrestricted tree-child fifth coefficient is `5! (3333/4) = 99990`.
 Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, pp. 4–5 (tree-child EGF coefficients);
 Bouvel, Gambette and Mansouri, arXiv:1909.10460v3, §7.1. Other values derived here. -/
