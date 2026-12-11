@@ -4,6 +4,7 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 
 - [Distributional derivatives](distributional-derivatives/README.md)
 - [Schwartz space](schwartz-space/README.md)
+- [Fourier transforms of tempered distributions](fourier-transforms-of-tempered-distributions/README.md)
 - [Sokhotski–Plemelj formula](sokhotski-plemelj-formula/README.md)
 - [Test-function pullbacks](test-function-pullbacks/README.md)
 - [Spaces of test functions](spaces-of-test-functions/README.md)
