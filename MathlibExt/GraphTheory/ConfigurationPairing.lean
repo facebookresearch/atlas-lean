@@ -75,8 +75,13 @@ law `U` on perfect matchings (`Matching`): every matching has mass
 `1 / Fintype.card (Matching d)`. Loops and multiple edges are allowed.
 
 Sources:
+- B. Bollobás, "A probabilistic proof of an asymptotic formula for the number of labelled
+  regular graphs", European Journal of Combinatorics 1 (1980), no. 4, 311–316,
+  doi:10.1016/S0195-6698(80)80030-8.
 - R. van der Hofstad, *Random Graphs and Complex Networks, Volume 1*, Cambridge University
   Press, 2017, §7.2.
+- M. E. J. Newman, Networks, 2nd ed., Oxford University Press, 2018, Section 12.2,
+  doi:10.1093/oso/9780198805090.001.0001.
 - S. Janson, *The probability that a random multigraph is simple*,
   [§§1–2, pp. 1 and 5](https://arxiv.org/pdf/math/0609802v1#page=5), for the uniform partition
   of labelled half-edges into pairs and the multigraph it defines, with a loop when both
@@ -331,7 +336,8 @@ another stub at the same vertex is eligible and creates a loop.
 
 Source: S. Janson, *The probability that a random multigraph is simple*,
 [§2, p. 5 and §4, p. 8 before Eq. (4.1)](https://arxiv.org/pdf/math/0609802v1#page=8), for
-uniform pairing and the single prescribed-pair probability. -/
+uniform pairing and the probability of one prescribed pair of stubs at two distinct vertices.
+Pairs of two stubs at the same vertex, and the zero mass of the stub itself, are derived here. -/
 public theorem configurationModel_partner {n : ℕ} (d : Fin n → ℕ) (m : ℕ)
     (size : ∑ i, d i = 2 * m) (U : PMF (Matching d))
     (uniform : ∀ σ, U σ = (Fintype.card (Matching d) : ℝ≥0∞)⁻¹) (x y : HalfEdge d) :
