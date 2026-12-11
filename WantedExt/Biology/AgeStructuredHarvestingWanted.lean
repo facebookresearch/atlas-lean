@@ -87,15 +87,29 @@ Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (15), (18)–(20). -/
 def admissible (D : RateProblem) : Set RateControl := {v ∈ D.box |
   ∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ rateState D.μ D.x₀ v.1 v.2 z}
 
-private abbrev state (D : RateProblem) (v : RateControl) := rateState D.μ D.x₀ v.1 v.2
-private abbrev payoff (D : RateProblem) (v : RateControl) := ratePayoff D.A D.r D.c D.k v.1 v.2
-private abbrev slab (A T : ℝ) : Set (ℝ × ℝ) := Ioo 0 T ×ˢ Ioo 0 A
-private abbrev blend (θ : ℝ) (u v : RateControl) : RateControl :=
-  (fun z => (1 - θ) * u.1 z + θ * v.1 z, fun t => (1 - θ) * u.2 t + θ * v.2 t)
-private abbrev variation (D : RateProblem) (u v : RateControl) :=
+local notation "stateOf" =>
+  fun (D : RateProblem) (v : RateControl) => rateState D.μ D.x₀ v.1 v.2
+local notation "payoffOf" =>
+  fun (D : RateProblem) (v : RateControl) => ratePayoff D.A D.r D.c D.k v.1 v.2
+local notation "slab" => fun (A T : ℝ) => Ioo (0 : ℝ) T ×ˢ Ioo (0 : ℝ) A
+local notation "blend" => fun (θ : ℝ) (u v : RateControl) =>
+  ((1 - θ) • u + θ • v : RateControl)
+
+/-- For controls `u,v`, the linearized state in their difference direction is the characteristic
+state driven by `v₁-u₁` and boundary inflow `v₂-u₂`, with the same natural mortality and zero
+initial data. It is a signed variation, not a nonnegative stock.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (22)–(23). -/
+def variation (D : RateProblem) (u v : RateControl) :=
   rateState D.μ (fun _ => 0) (fun z => v.1 z - u.1 z) (fun t => v.2 t - u.2 t)
 
-private def weakStarLimit {α : Type*} [MeasurableSpace α] (m : Measure α)
+/-- A control sequence `fₙ` converges against all `L¹(m)` test functions to `g` when, for
+every `m`-integrable `φ`, the real integrals of `φ fₙ` tend to the integral of `φ g`. For
+controls in an `L∞` box this is weak-star sequential convergence. Outside that application the
+definition simply compares totalized real integrals.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.3 (weak-star pairings). -/
+def weakStarLimit {α : Type*} [MeasurableSpace α] (m : Measure α)
     (f : ℕ → α → ℝ) (g : α → ℝ) : Prop :=
   ∀ φ : α → ℝ, Integrable φ m →
     Tendsto (fun n => ∫ z, φ z * f n z ∂m) atTop (𝓝 (∫ z, φ z * g z ∂m))
@@ -108,14 +122,14 @@ slab. These are hypotheses on the map, not consequences asserted for every bound
 
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Remark 3.1 and Theorem 4.3. -/
 def HasContinuousAffineState (D : RateProblem) : Prop :=
-  (∀ v ∈ D.box, ∀ T > 0, IntegrableOn (D.state v) (slab D.A T)) ∧
+  (∀ v ∈ D.box, ∀ T > 0, IntegrableOn (stateOf D v) (slab D.A T)) ∧
   (∀ u ∈ D.box, ∀ v ∈ D.box, ∀ θ ∈ Icc (0 : ℝ) 1,
-    D.state (blend θ u v) =ᵐ[volume.restrict (cylinder D.A)]
-      fun z => (1 - θ) * D.state u z + θ * D.state v z) ∧
+    stateOf D (blend θ u v) =ᵐ[volume.restrict (cylinder D.A)]
+      fun z => (1 - θ) * stateOf D u z + θ * stateOf D v z) ∧
   ∀ (v : ℕ → RateControl) (u : RateControl), (∀ n, v n ∈ D.box) → u ∈ D.box →
     weakStarLimit (volume.restrict (cylinder D.A)) (fun n => (v n).1) u.1 →
     weakStarLimit (volume.restrict (Ioi 0)) (fun n => (v n).2) u.2 →
-    ∀ T > 0, Tendsto (fun n => ∫ z in slab D.A T, |D.state (v n) z - D.state u z|) atTop (𝓝 0)
+    ∀ T > 0, Tendsto (fun n => ∫ z in slab D.A T, |stateOf D (v n) z - stateOf D u z|) atTop (𝓝 0)
 
 /-- For rate-problem data (positive finite age, caps and discount, bounded nonnegative mortality,
 harvest value and inflow cost, nonnegative integrable initial density), suppose the nonnegative-
@@ -125,9 +139,14 @@ horizon discounted harvest revenue minus inflow cost among all feasible controls
 
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.3, Problem 4.1. -/
 theorem_wanted exists_rate_optimum (D : RateProblem) (hstate : D.HasContinuousAffineState)
-    (hne : D.admissible.Nonempty) : ∃ v ∈ D.admissible, IsMaxOn D.payoff D.admissible v
+    (hne : D.admissible.Nonempty) : ∃ v ∈ D.admissible, IsMaxOn (payoffOf D) D.admissible v
 
-private def weakGradient (Q : Set (ℝ × ℝ)) (f ft fa : ℝ × ℝ → ℝ) : Prop :=
+/-- On a time-age region `Q`, `ft,fa` are the weak partial derivatives of `f` if all three
+are locally integrable, and every smooth real test function with compact support in `Q` satisfies
+`∫ f ∂tφ = -∫ ft φ` and `∫ f ∂aφ = -∫ fa φ`. All four integrals use Lebesgue measure on `Q`.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (R5)–(R6) (local Sobolev regularity). -/
+def weakGradient (Q : Set (ℝ × ℝ)) (f ft fa : ℝ × ℝ → ℝ) : Prop :=
   LocallyIntegrableOn f Q ∧ LocallyIntegrableOn ft Q ∧ LocallyIntegrableOn fa Q ∧
   ∀ φ : ℝ × ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Q →
     (∫ z in Q, f z * (fderiv ℝ φ z) (1, 0)) = -(∫ z in Q, ft z * φ z) ∧
@@ -143,12 +162,12 @@ Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (R2)–(R4), (22)–(23);
 exact segment identity uses the affine rate equation. -/
 def HasRateVariations (D : RateProblem) : Prop :=
   ∀ u ∈ D.box,
-    (∀ T > 0, IntegrableOn (D.state u) (slab D.A T)) ∧
+    (∀ T > 0, IntegrableOn (stateOf D u) (slab D.A T)) ∧
     IntegrableOn (fun t => Real.exp (-D.r * t) *
       ((∫ a in Ioo 0 D.A, |D.c (t, a) * u.1 (t, a)|) + |D.k t * u.2 t|)) (Ioi 0) ∧
     ∀ v ∈ D.box, (∀ T > 0, IntegrableOn (D.variation u v) (slab D.A T)) ∧
-      ∀ θ ∈ Icc (0 : ℝ) 1, D.state (blend θ u v) =ᵐ[volume.restrict (cylinder D.A)]
-        fun z => D.state u z + θ * D.variation u v z
+      ∀ θ ∈ Icc (0 : ℝ) 1, stateOf D (blend θ u v) =ᵐ[volume.restrict (cylinder D.A)]
+        fun z => stateOf D u z + θ * D.variation u v z
 
 /-- For a feasible pair `u`, a qualified state-constraint density `η` is nonnegative and locally
 integrable on the open cylinder, annihilates its stock almost everywhere, and is a Lagrange
@@ -160,12 +179,17 @@ complementarity of an arbitrary nonnegative function is not a constraint qualifi
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (R7), (21)–(25), Theorem 4.8(v). -/
 def IsStateMultiplier (D : RateProblem) (u : RateControl) (η : ℝ × ℝ → ℝ) : Prop :=
   LocallyIntegrableOn η (cylinder D.A) ∧
-  (∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ η z ∧ η z * D.state u z = 0) ∧
+  (∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ η z ∧ η z * stateOf D u z = 0) ∧
   ∀ v ∈ D.box,
     let term := fun z : ℝ × ℝ => Real.exp (-D.r * z.1) * η z * D.variation u v z
-    IntegrableOn term (cylinder D.A) ∧ D.payoff v - D.payoff u + (∫ z in cylinder D.A, term z) ≤ 0
+    IntegrableOn term (cylinder D.A) ∧ (payoffOf D) v - (payoffOf D) u + (∫ z in cylinder D.A, term z) ≤ 0
 
-private abbrev terminalPairing (D : RateProblem) (L dx : ℝ × ℝ → ℝ) (T : ℝ) :=
+/-- At a finite time `T`, the discounted terminal pairing of price `L` and variation `dx` is
+`∫₀ᴬ exp(-rT)L(T,a)dx(T,a)da`. This real integral is totalized; the Green formula assumes
+integrable trace products where it uses the pairing.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Lemma 4.6 and (27). -/
+def terminalPairing (D : RateProblem) (L dx : ℝ × ℝ → ℝ) (T : ℝ) :=
   ∫ a in Ioo 0 D.A, Real.exp (-D.r * T) * L (T, a) * dx (T, a)
 
 /-- Regularity and Green's formula for a multiplier `η` at control `u`. Its source is integrable
@@ -227,12 +251,12 @@ uniqueness of the state multiplier is asserted.
 
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.8, (26)–(30). -/
 theorem_wanted rate_optimality_system (D : RateProblem) (u : RateControl)
-    (hu : u ∈ D.admissible) (hopt : IsMaxOn D.payoff D.admissible u) (hv : D.HasRateVariations)
+    (hu : u ∈ D.admissible) (hopt : IsMaxOn (payoffOf D) D.admissible u) (hv : D.HasRateVariations)
     (hqualified : (∀ w ∈ D.admissible, ratePayoff D.A D.r D.c D.k
         (fun z => w.1 z - u.1 z) (fun t => w.2 t - u.2 t) ≤ 0) →
       ∃ η, D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η) :
     ∃ η : ℝ × ℝ → ℝ, let L := ratePrice D.A D.r D.μ η
-      (∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ η z ∧ 0 ≤ D.state u z ∧ η z * D.state u z = 0) ∧
+      (∀ᵐ z ∂volume.restrict (cylinder D.A), 0 ≤ η z ∧ 0 ≤ stateOf D u z ∧ η z * stateOf D u z = 0) ∧
       D.IsTerminalCostate η L ∧
       (∀ K, D.IsTerminalCostate η K → K =ᵐ[volume.restrict (cylinder D.A)] L) ∧
       (∀ v ∈ D.admissible, Tendsto (D.terminalPairing L (D.variation u v)) atTop (𝓝 0)) ∧
