@@ -296,10 +296,14 @@ large $d$, every finite graph of maximum degree at most $d$ has a proper colorin
 $\lfloor\varepsilon d^2\rfloor$ colors in which each pair of color classes induces a forest.
 
 Source: N. Alon, C. McDiarmid and B. Reed, *Acyclic coloring of graphs*, Random Structures
-& Algorithms 2 (1991), [§1, Theorem 1.1, p. 278](https://web.math.princeton.edu/~nalon/PDFS/Publications2/Acyclic%20colouring%20of%20graphs.pdf#page=2),
-which proves the stronger upper bound $O(d^{4/3})$ and notes that it establishes Erdős's
-conjecture that the bound is $o(d^2)$. The weaker $O(d^{3/2})$ counting argument used here is
-not in the source and is proved here. -/
+& Algorithms 2 (1991), 277–288, authors' copy,
+[§1, Theorem 1.1, p. 278](https://web.math.princeton.edu/~nalon/PDFS/Publications2/Acyclic%20colouring%20of%20graphs.pdf#page=2),
+which proves the stronger upper bound $O(d^{4/3})$. The $O(d^{3/2})$ bound used here is derived
+here.
+
+Source: Erdős Problems, [Problem 797](https://www.erdosproblems.com/797) (page read 10 December
+2026), which asks whether the least such number of colours $f(d)$ is $o(d^2)$ and records the
+bounds $d^{4/3}/(\log d)^{1/3}\ll f(d)\ll d^{4/3}$ of Alon, McDiarmid and Reed. -/
 public theorem acyclicChromaticSubquadratic_holds : acyclicChromaticSubquadratic := by
   classical
   intro ε hε
