@@ -115,7 +115,6 @@ theorem IsPeriodicSolution.conservation_reduction {T L α θ S Y μ K : ℝ} {D 
   filter_upwards [h.balances] with t ht
   rw [ht.1, hx t]
   field_simp [h.yield_pos.ne']
-  ring
 
 /-- **Equilibria at constant dilution.** Let `S,Y,K > 0` and `0 < d < μ`. Write
 `b = d K Y S / (d K Y + μ − d)`. Then `0 < b < S`, its biomass `Y(S−b)` is positive, and
@@ -158,8 +157,7 @@ theorem constant_equilibria (L α : ℝ) {θ S Y μ K d : ℝ} (hθ : 0 < θ) (h
       have hne : K * x + s ≠ 0 := by
         intro hn
         change μ * s / (K * x + s) = d at hg'
-        simp [hn] at hg'
-        exact hd.ne hg'
+        exact hd.ne (by simpa only [hn, div_zero] using hg')
       have hg'' := (div_eq_iff hne).1 (show μ * s / (K * x + s) = d from hg')
       rw [hmass] at hg''
       have hs' : s = b := (eq_div_iff hden.ne').2 (by linarith only [hg''])
@@ -169,7 +167,8 @@ theorem constant_equilibria (L α : ℝ) {θ S Y μ K d : ℝ} (hθ : 0 < θ) (h
       exact Or.inl ⟨by linarith, rfl⟩
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) t
     · simp [BalancesAt]
-    · simp only [BalancesAt, caputo_const, hg, sub_self, zero_mul, mul_zero, and_true]
-      field_simp [hY.ne'] <;> ring
+    · have hrate : d * (Y * (S - b)) / Y = d * (S - b) :=
+        (div_eq_iff hY.ne').2 (by ring)
+      simp [BalancesAt, hg, hrate]
 
 end PeriodicCaputoChemostat
