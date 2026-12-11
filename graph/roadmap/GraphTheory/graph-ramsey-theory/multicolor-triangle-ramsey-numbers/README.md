@@ -22,5 +22,9 @@
 - [Order invariant for a palette stage](palette-stage-order-bound.md)
 
 ## Ramsey lower bounds
+
 - [Ramsey lower bound from a recursive palette construction, as a statement](recursive-palette-ramsey-lower-bound.md)
-- [All-color Ramsey lower bound from palette stages, as a statement](all-color-ramsey-lower-bound-at-palette-stages.md)
+- [Bracketing a color count by palette stages](palette-stage-bracket.md)
+- [Scaled color counts at adjacent palette stages](palette-adjacent-color-count.md)
+- [Exponential lower-bound transfer between color counts](palette-exponential-transfer.md)
+- [All-color Ramsey lower bound between palette stages](ramsey-lower-bound-between-palette-stages.md)
