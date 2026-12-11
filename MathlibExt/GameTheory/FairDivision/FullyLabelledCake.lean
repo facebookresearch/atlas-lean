@@ -22,7 +22,13 @@ A vertex is a vector of piece lengths; its ordered partial sums are cuts in the 
 Owners color the vertices, while the labels name their favorite pieces. The two maps need not
 agree. The conclusion concerns an already fully labelled cell, not the existence of such a cell.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §11.1.1, Theorem 11.1.7, pp. 195–197.
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§11.1.1, Assumption 11.1.5 and Theorem 11.1.7, pp. 195–197. With continuous cumulative values and
+positive value on every positive-length interval, a fully labelled cell in a sufficiently fine
+subdivision gives an approximately envy-free division at each vertex. Here the owners and favorite
+labels on one small cell are hypotheses; the conditional result for atomless laws requires no
+strict increase.
 -/
 
 @[expose] public section
@@ -36,14 +42,20 @@ variable {N : ℕ}
 /-- **Cake cut.** For a vector of $N$ piece lengths, the cut after the first $k$ pieces is the
 sum of the coordinates with zero-based indices less than $k$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §11.1.1.1, p. 195. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§11.1.1.1, p. 195, uses prefix sums of nonnegative lengths totaling one as endpoints. The
+zero-based sum for any real vector and any natural prefix index is defined here. -/
 noncomputable def cut (x : EuclideanSpace ℝ (Fin N)) (k : ℕ) : ℝ :=
   ∑ j : Fin N with j.val < k, x j
 
 /-- **Cake piece.** Piece $j$ is the closed interval between the cuts after $j$ and $j+1$
 pieces, with indices starting at zero. Neighboring pieces may share an endpoint.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §11.1.1.1, p. 195. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§11.1.1.1, p. 195, describes pieces between successive prefix sums of simplex coordinates. This
+definition uses closed intervals and is defined even for vectors not representing a partition. -/
 noncomputable def piece (x : EuclideanSpace ℝ (Fin N)) (j : Fin N) : Set ℝ :=
   Icc (cut x j.val) (cut x (j.val + 1))
 

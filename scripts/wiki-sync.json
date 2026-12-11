@@ -118620,6 +118620,8 @@
 "MathlibExt.GameTheory.FairDivision.FairDivisionWithMoney.Problem.IsUtilitarian": "6da933dfc6bcec9d",
 "MathlibExt.GameTheory.FairDivision.FairDivisionWithMoney.Problem.SatisfiesQualification": "ef6ce384898f30c8",
 "MathlibExt.GameTheory.FairDivision.FairDivisionWithMoney.Problem.utility": "3bbc68dec36c4d23",
+"MathlibExt.GameTheory.FairDivision.FullyLabelledCake.cut": "223c8c68ff2d1635",
+"MathlibExt.GameTheory.FairDivision.FullyLabelledCake.piece": "b1917c59d472625d",
 "MathlibExt.GameTheory.FairDivision.HalfEFXSubadditive.exists_isComplete_isApproxEFX_half": "39691ccaee88b03c",
 "MathlibExt.GameTheory.FairDivision.Indivisible.Envy": "dbc59cfc77dd069d",
 "MathlibExt.GameTheory.FairDivision.Indivisible.HasEnvyCycle": "5791f914e43fb975",
