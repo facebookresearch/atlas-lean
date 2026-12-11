@@ -358,4 +358,61 @@ noncomputable def TrailOrder.wordEquiv {C : G.zigZagGraph.ConnectedComponent}
       simp [S, (o.covers e).mp he]
     refine ⟨⟨S, fun _ he => he.1, (local_word G o S).mp (hs ▸ hw)⟩, Subtype.ext hs⟩
 
+/-- For a finite binary network rooted at `r` on `X`, order each maximal component by a trail
+layout recording its actual heads and tails. Reading the indicator of a subdivision tree in
+these orders is a bijection onto the product of the shape-specific admissible words, including
+the empty factor for a W-fence.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, equations (1)–(2), Theorem 4.8,
+https://doi.org/10.1137/19M1297403. -/
+noncomputable def subdivisionTreeWordEquiv [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X)
+    (o : ∀ C, TrailOrder G C) : {S : Set G.Arc // IsSubdivisionTree G r X S} ≃
+    (∀ C, {w // (o C).layout.shape.Accepts w}) :=
+  (subdivisionTreeEquiv G h).trans (Equiv.piCongrRight fun C => (o C).wordEquiv G)
+
+/-- For a finite binary network rooted at `r` on `X`, with its maximal components listed in
+orders recording their incidence fibers, a subdivision tree exists precisely when none of
+these components is a W-fence.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Corollary 4.6, https://doi.org/10.1137/19M1297403. -/
+theorem treeBased_iff_no_wFence [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X)
+    (o : ∀ C, TrailOrder G C) :
+    (∃ S, IsSubdivisionTree G r X S) ↔ ∀ C k, (o C).layout.shape ≠ .wFence k := by
+  classical
+  have shapeOk (s : Shape) : (∃ w, s.Accepts w) ↔ ∀ k, s ≠ .wFence k := by
+    simp_rw [Shape.accepts_iff]
+    cases s with
+    | nFence k => exact ⟨fun _ _ => by simp, fun _ => ⟨_, (), rfl⟩⟩
+    | mFence k => exact ⟨fun _ _ => by simp, fun _ => ⟨_, (0 : Fin (k + 1)), rfl⟩⟩
+    | crown k => exact ⟨fun _ _ => by simp, fun _ => ⟨_, false, rfl⟩⟩
+    | wFence k =>
+      constructor
+      · rintro ⟨_, i, _⟩
+        exact nomatch i
+      · intro hn
+        exact False.elim (hn k rfl)
+  constructor
+  · rintro ⟨S, hS⟩ C
+    exact (shapeOk _).mp ⟨_, ((subdivisionTreeWordEquiv G h o ⟨S, hS⟩) C).2⟩
+  · intro hn
+    choose w hw using fun C => (shapeOk _).mpr (hn C)
+    exact ⟨_, ((subdivisionTreeWordEquiv G h o).symm fun C => ⟨w C, hw C⟩).2⟩
+
+/-- For a finite rooted binary network on `X` with root `r`, list each maximal component in an
+order recording its actual incidence fibers. The number of subdivision trees is the product
+of `2` on crowns, `1` on N-fences, `0` on W-fences, and `k+1` on M-fences of `2(k+1)` arcs.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Corollary 5.7, equation (3),
+https://doi.org/10.1137/19M1297403. -/
+theorem card_subdivisionTrees_of_orders [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X)
+    [Fintype G.zigZagGraph.ConnectedComponent] (o : ∀ C, TrailOrder G C) :
+    Nat.card {S : Set G.Arc // IsSubdivisionTree G r X S} =
+      ∏ C, match (o C).layout.shape with
+        | .crown _ => 2 | .nFence _ => 1 | .mFence k => k + 1 | .wFence _ => 0 := by
+  rw [Nat.card_congr (subdivisionTreeWordEquiv G h o), Nat.card_pi]
+  exact Finset.prod_congr rfl fun C _ => (o C).layout.shape.card_words
+
 end PhylogeneticNetwork

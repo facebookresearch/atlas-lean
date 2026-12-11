@@ -205,10 +205,10 @@ theorem Layout.length_of_accepts (o : Layout E) {w : List Bool} (h : o.shape.Acc
     omega
   | nFence p z =>
     obtain ⟨u, rfl, hl, _⟩ := h
-    simp only [arcs, List.length_append, List.length_cons, hl, len_flat]
+    simp only [arcs, List.length_append, List.length_cons, List.length_nil, hl, len_flat]
   | mFence z p t =>
     obtain ⟨u, rfl, hl, _⟩ := h
-    simp only [arcs, List.length_append, List.length_cons, hl, len_flat]
+    simp only [arcs, List.length_append, List.length_cons, List.length_nil, hl, len_flat]
   | wFence a b p =>
     have hl : w.length = 2 * (p.length + 1) := h.1
     simp only [arcs, List.length_cons, len_flat]
