@@ -101,18 +101,19 @@ theorem isTreeWord_binaryDegrees {α : Type*}
       decide
     · rintro ⟨k, hk⟩
       cases k with
-      | zero => decide
+      | zero => exact Int.le_refl 0
       | succ k =>
         change 0 ≤ balance (2 :: (binaryDegrees l ++ binaryDegrees r).take k)
         rw [balance_cons, List.take_append, balance_append]
         by_cases h : k < (binaryDegrees l).length
-        · have hn := hl.2 ⟨k, h⟩
+        · have hn : 0 ≤ balance ((binaryDegrees l).take k) := hl.2 ⟨k, h⟩
           rw [Nat.sub_eq_zero_of_le h.le, List.take_zero]
           change 0 ≤ (2 : ℤ) - 1 + (balance ((binaryDegrees l).take k) + 0)
           omega
         · rw [List.take_of_length_le (by omega), hl.1]
           simp only [List.length_cons, List.length_append] at hk
-          have hn := hr.2 ⟨k - (binaryDegrees l).length, by omega⟩
+          have hn : 0 ≤ balance ((binaryDegrees r).take (k - (binaryDegrees l).length)) :=
+            hr.2 ⟨_, by omega⟩
           omega
 
 /-- In the preorder word `w`, position `i` reaches `j` if `i ≤ j` and none of the first `j-i`

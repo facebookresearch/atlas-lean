@@ -51,6 +51,24 @@ example : Occurs (wordGraph [1, 1, 0]) [2, 0, 0] := by
     unfold wordGraph SimpleGraph.fromRel reaches balance
     decide
 
+-- Every rooting of the two-vertex pattern has a unary vertex, not merely the displayed rooting.
+example (p : PMF ℕ) (h : p 1 = 0) (n : ℕ) :
+    occurrenceProbability p (wordGraph [1, 0]) n = 0 := by
+  apply occurrenceProbability_eq_zero
+  rintro ⟨w, hw, ⟨e⟩, hs⟩
+  have hlen : w.length = 2 := by simpa using (Fintype.card_congr e.toEquiv).symm
+  obtain ⟨a, b, rfl⟩ : ∃ a b, w = [a, b] := by
+    cases w with
+    | nil => simp at hlen
+    | cons a w => cases w with
+      | nil => simp at hlen
+      | cons b w => exact ⟨a, b, by simp_all⟩
+  have hsum := hw.1
+  have hp : 0 ≤ balance [a] := hw.2 ⟨1, by decide⟩
+  simp [balance] at hsum hp
+  have ha : a = 1 := by omega
+  exact hs 1 (by simp [ha]) h
+
 -- The ordered atoms for the two five-vertex binary shapes have the same probability.
 example (p : PMF ℕ) : wordWeight p [2, 0, 2, 0, 0] = wordWeight p [2, 2, 0, 0, 0] := by
   simp [wordWeight, mul_left_comm, mul_comm, mul_assoc]
