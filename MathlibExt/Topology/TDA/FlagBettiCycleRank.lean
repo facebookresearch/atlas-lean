@@ -14,6 +14,7 @@ import MathlibExt.Topology.TDA.SingleEdgeBirth
 import Mathlib.Algebra.Algebra.Rat
 import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
+import MathlibExt.Combinatorics.SimpleGraph.CompleteBipartite
 import MathlibExt.Combinatorics.EndpointMapMultigraph.OrientedIncidence
 
 /-!
@@ -76,17 +77,8 @@ private abbrev OrderedEdge (G : SimpleGraph (Fin n)) :=
 private lemma label_mem (G : SimpleGraph (Fin n)) (s : Finset (Fin n)) (k : ℕ) :
     s.map Fin.valEmbedding ∈ face G k ↔ G.IsNClique k s := by
   classical
-  unfold face facesOfCard
-  rw [SimpleGraph.isNClique_iff, Finset.mem_filter, Finset.card_map]
-  apply and_congr_left
-  intro _
-  constructor
-  · intro hs
-    obtain ⟨t, ht, eqn⟩ := Finset.mem_image.mp hs
-    obtain rfl := Finset.map_injective _ eqn
-    exact (Finset.mem_filter.mp ht).2
-  · intro h
-    exact Finset.mem_image.mpr ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩, rfl⟩
+  simp only [face, facesOfCard, Finset.mem_filter, Finset.card_map, mem_flagFaces_map_val_iff,
+    SimpleGraph.isNClique_iff]
 
 private lemma face_rep (G : SimpleGraph (Fin n)) {k : ℕ} (e : face G k) :
     ∃ s : Finset (Fin n), G.IsNClique k s ∧ s.map Fin.valEmbedding = e.val := by
@@ -124,15 +116,11 @@ private def edges (G : SimpleGraph (Fin n)) : OrderedEdge G ≃ face G 2 :=
         simpa using hh
       exact Subtype.ext (Prod.ext (by grind) (by grind))
     · intro e
-      obtain ⟨s, h, hs⟩ := face_rep G e
-      obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp h.card_eq
-      have h' : G.Adj a b := (SimpleGraph.isClique_pair.mp (by simpa using h.isClique)) hab
-      rcases hab.lt_or_gt with ht | ht
-      · exact ⟨⟨(a, b), ht, h'⟩, Subtype.ext hs⟩
-      · refine ⟨⟨(b, a), ht, h'.symm⟩, Subtype.ext ?_⟩
-        change ({b, a} : Finset (Fin n)).map _ = _
-        rw [Finset.pair_comm]
-        exact hs
+      obtain ⟨a, b, hab, hs⟩ := exists_lt_of_flagEdge e
+      have hpair := (mem_flagFaces_map_val_iff G {a, b}).mp
+        (hs ▸ (Finset.mem_filter.mp e.2).1)
+      have ha : G.Adj a b := (SimpleGraph.isClique_pair.mp (by simpa using hpair)) hab.ne
+      exact ⟨⟨(a,b),hab,ha⟩,Subtype.ext hs.symm⟩
 
 private lemma incidence_entry (G : SimpleGraph (Fin n)) (i : Fin n) (p : OrderedEdge G) :
     boundaryMatrix (flagFaces G) 1 (verts G i) (edges G p) =
@@ -231,59 +219,30 @@ public theorem flagBettiOne_of_cliqueFree_three (G : SimpleGraph (Fin n)) (h : G
   have hB : boundaryMatrix (flagFaces G) 2 = 0 := by ext i j; exact isEmptyElim j
   rw [flagBettiOne_eq_edges_sub_boundaryRank, hB, Matrix.rank_zero, Nat.cast_zero, sub_zero]
 
-private lemma adj_bal {i j : Fin n} (h : i < j) :
-    (balancedFlagGraph n).Adj i j ↔ i.val < n / 2 ∧ n / 2 ≤ j.val := by
-  change decide (i.val < n / 2) ≠ decide (j.val < n / 2) ↔ _
-  by_cases hi : i.val < n / 2 <;> by_cases hj : j.val < n / 2 <;> simp [hi, hj] <;> omega
+open SimpleGraph
 
-private lemma bal_free (n : ℕ) : (balancedFlagGraph n).CliqueFree 3 := by
-  apply SimpleGraph.Colorable.cliqueFree (n := 2) _ (by decide)
-  refine ⟨SimpleGraph.Coloring.mk (fun i : Fin n ↦ if i.val < n / 2 then (0 : Fin 2) else 1) ?_⟩
-  intro i j h
-  change decide (i.val < n / 2) ≠ decide (j.val < n / 2) at h
-  split_ifs <;> simp_all
-
-private def balEdges (n : ℕ) :
-    Fin (n / 2) × Fin ((n + 1) / 2) ≃ OrderedEdge (balancedFlagGraph n) where
-  toFun z := by
-    let i : Fin n := ⟨z.1.val, by have := z.1.isLt; omega⟩
-    let j : Fin n := ⟨n / 2 + z.2.val, by have := z.2.isLt; omega⟩
-    have hl : i < j := by change z.1.val < n / 2 + z.2.val; have := z.1.isLt; omega
-    exact ⟨(i, j), hl, (adj_bal hl).mpr ⟨z.1.isLt, Nat.le_add_right ..⟩⟩
-  invFun p := by
-    have h := (adj_bal p.2.1).mp p.2.2
-    exact (⟨p.val.1.val, h.1⟩, ⟨p.val.2.val - n / 2, by have := p.val.2.isLt; have := h.2; omega⟩)
-  left_inv z := Prod.ext rfl (Fin.ext (Nat.add_sub_cancel_left ..))
-  right_inv p := by
-    apply Subtype.ext
-    refine Prod.ext (Fin.ext rfl) (Fin.ext ?_)
-    change n / 2 + (p.val.2.val - n / 2) = p.val.2.val
-    have := ((adj_bal p.2.1).mp p.2.2).2
-    omega
-
-private lemma bal_component (hn : 0 < n) :
+private abbrev K (n : ℕ) := completeBipartiteGraph (Fin (n/2)) (Fin ((n+1)/2))
+private def relabel (n : ℕ) : K n ≃g balancedFlagGraph n where
+  toEquiv := finSumFinEquiv.trans (finCongr (show n/2 + (n+1)/2 = n by omega))
+  map_rel_iff' := by
+    rintro (i|i) (j|j) <;> simp [K, balancedFlagGraph, completeBipartiteGraph_adj,
+      Fin.val_castAdd, Fin.val_natAdd, i.isLt, j.isLt]
+private theorem edge_count (n : ℕ) : Nat.card (balancedFlagGraph n).edgeSet = n/2 * ((n+1)/2) := by
+  rw [← Nat.card_congr (relabel n).mapEdgeSet, Nat.card_coe_set_eq, Set.ncard_def,
+    SimpleGraph.encard_edgeSet_completeBipartiteGraph, ENat.toNat_mul, ENat.toNat_card,
+    ENat.toNat_card, Nat.card_fin, Nat.card_fin]
+private theorem component {n : ℕ} (hn : 0 < n) :
     Nat.card (balancedFlagGraph n).ConnectedComponent = 1 := by
   by_cases h : n = 1
-  · subst n
-    exact Nat.card_unique
-  let G := balancedFlagGraph n
-  let a : Fin n := ⟨0, hn⟩
-  let b : Fin n := ⟨n / 2, by omega⟩
-  have ab : G.Adj a b := by
-    change decide (0 < n / 2) ≠ decide (n / 2 < n / 2)
-    simp [show 0 < n / 2 by omega]
-  have cc (v : Fin n) : G.connectedComponentMk v = G.connectedComponentMk a := by
-    apply SimpleGraph.ConnectedComponent.sound
-    by_cases hv : v.val < n / 2
-    · have eb : G.Adj v b := by change decide (v.val < n / 2) ≠ decide (n / 2 < n / 2); simp [hv]
-      exact eb.reachable.trans ab.symm.reachable
-    · have ea : G.Adj v a := by
-        change decide (v.val < n / 2) ≠ decide (0 < n / 2)
-        simp [hv, show 0 < n / 2 by omega]
-      exact ea.reachable
-  apply Nat.card_eq_one_iff_unique.mpr
-  exact ⟨⟨fun x y ↦ x.ind (fun v ↦ y.ind (fun w ↦ (cc v).trans (cc w).symm))⟩,
-    ⟨G.connectedComponentMk a⟩⟩
+  · subst n; exact Nat.card_unique
+  have : NeZero (n/2) := ⟨by omega⟩
+  have : NeZero ((n+1)/2) := ⟨by omega⟩
+  exact SimpleGraph.card_connectedComponent_eq_one_iff.mpr
+    ((relabel n).connected_iff.mp SimpleGraph.connected_completeBipartiteGraph)
+private theorem triangle_free (n : ℕ) : (balancedFlagGraph n).CliqueFree 3 := by
+  have h := (CompleteBipartiteGraph.bicoloring (Fin (n/2)) (Fin ((n+1)/2))).comap
+    (relabel n).symm.toHom
+  exact h.colorable.cliqueFree (by decide)
 
 /-- **First Betti number of the balanced complete bipartite flag complex.** For $n\ge1$, partition
 $n$ vertices into parts of sizes $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$ and join every
@@ -295,10 +254,7 @@ Source: J. Aslam et al., [*TAaCGH Suite*](https://doi.org/10.3390/e24070896), *E
 its Betti number. This equality does not assert the upper bound for arbitrary graphs. -/
 public theorem flagBettiOne_balancedFlagGraph (n : ℕ) (hn : 0 < n) :
     flagBettiOne (balancedFlagGraph n) = flagPairBound n := by
-  let G := balancedFlagGraph n
-  have hcard := Nat.card_congr ((balEdges n).trans (edgeSetEquiv G))
-  rw [Nat.card_prod, Nat.card_fin, Nat.card_fin] at hcard
-  rw [flagBettiOne_of_cliqueFree_three _ (bal_free n), ← hcard, bal_component hn]
+  rw [flagBettiOne_of_cliqueFree_three _ (triangle_free n), edge_count, component hn]
   unfold flagPairBound
   push_cast
   ring
