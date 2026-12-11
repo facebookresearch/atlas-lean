@@ -2,13 +2,16 @@
 
 For every deterministic tree-walking automaton $A$ on finite ranked trees there is an equivalent deterministic tree-walking automaton $B$ whose run on every input tree ends with an accept or reject command. Equivalence means that $B$ accepts exactly the trees accepted by $A$, including when $A$ has runs that never reach either command. Thus one may require a separator to halt and explicitly reject every tree of the second language.
 
+Muscholl, Samuelides and Segoufin's construction on binary trees first arranges that the only final configuration is at the root and has no successor. It then searches backwards from that configuration, accepting exactly if the search visits the initial configuration.
+
 ## Depends on
 
 - [Deterministic tree-walking automata](deterministic-tree-walking-automata.md)
 
 ## Proof depends on
 
-None.
+- [A single terminal accepting configuration for a tree walker](single-final-configuration.md)
+- [The backward configuration tree of a deterministic walker](backward-configuration-tree.md)
 
 ## Sources
 

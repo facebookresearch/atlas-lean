@@ -1,6 +1,6 @@
 # Deterministic tree-walking automata recognize regular tree languages
 
-Let $L$ be the language recognized by a deterministic tree-walking automaton on finite ordered trees over a finite ranked alphabet. There is a finite bottom-up tree automaton recognizing $L$: on every tree its root state is accepting exactly when the walker accepts that tree.
+Let $L$ be the language recognized by a deterministic tree-walking automaton on finite ordered trees over a finite ranked alphabet. There is a complete deterministic bottom-up tree automaton with finitely many states that recognizes $L$. For each letter of arity $n$ and each ordered tuple of $n$ child states, its transition table gives exactly one state. Every tree therefore evaluates to exactly one root state, which is accepting if and only if the walker accepts that tree.
 
 ## Depends on
 

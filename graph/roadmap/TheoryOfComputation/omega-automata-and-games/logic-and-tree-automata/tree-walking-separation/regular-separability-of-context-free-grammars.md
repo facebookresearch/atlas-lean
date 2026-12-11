@@ -4,6 +4,10 @@ Given two context-free grammars $G,H$ over a common finite terminal alphabet $\G
 
 The problem remains undecidable for disjoint input languages. For the reduction to trees, Kopczyński takes the grammars in Chomsky normal form, with productions $A\to BC$ or $A\to b$, and neither language containing a word of length less than two. His proof sketch for the starting problem encodes a machine computation in two languages: one checks alternating steps and the other the intervening steps. The two languages are regularly separable exactly when the machine halts on the initial configuration.
 
+## Remarks
+
+The source's claims beyond the statement above. Immediately before Theorem 3.1 in [arXiv:1703.04997v2](https://arxiv.org/pdf/1703.04997v2), Bojańczyk says the result “was shown even under the assumption that the input grammars are deterministic, see Theorem 4.6 in [?].” The reference for this strengthening is unresolved in that PDF.
+
 ## Depends on
 
 - [Context-free grammars and their languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)

@@ -5,6 +5,8 @@ Can a deterministic walker separate two regular languages of finite trees? The r
 ## Tree walkers and terms
 
 - [Deterministic tree-walking automata](deterministic-tree-walking-automata.md)
+- [A single terminal accepting configuration for a tree walker](single-final-configuration.md)
+- [The backward configuration tree of a deterministic walker](backward-configuration-tree.md)
 - [Halting normal form for deterministic tree walkers](halting-normal-form-for-tree-walkers.md)
 - [Ranked tree terms and their ports](ranked-tree-terms-with-ports.md)
 - [Equivalence of terms in a tree language](tree-language-term-equivalence.md)
