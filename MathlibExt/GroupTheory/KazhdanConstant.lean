@@ -21,9 +21,9 @@ namespace MathlibExt.GroupTheory
 
 universe u
 
-/-- The real numbers attained by the maximum `S`-displacement of a unit vector in a complex
-Hilbert-space representation of the discrete group `G`, with no nonzero invariant vector.
-The Hilbert spaces are taken in the universe of `G`. The unit vector ensures that the
+/-- The real numbers attained by the maximum `S`-displacement of a unit vector in a unitary
+representation of the discrete group `G` on a complex Hilbert space, with no nonzero invariant
+vector. The Hilbert spaces are taken in the universe of `G`. The unit vector ensures that the
 space is nonzero. `hS` is needed to take the maximum over the finite set `S`. -/
 noncomputable def kazhdanDisplacements (G : Type u) [Group G] (S : Finset G)
     (hS : S.Nonempty) : Set ℝ :=

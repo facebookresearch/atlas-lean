@@ -21,10 +21,11 @@ namespace MathlibExt.GroupTheory
 universe u
 
 /-- **Regular-representation characterization of the finite-group Kazhdan constant.** For a
-finite group of order at least two and a nonempty subset `S`, the admissible displacements are
-nonempty. Equivalently, compute the infimum over unit vectors in the orthogonal complement of
-constant functions in `ℓ²(G)`, with left translation `v(t) ↦ v(g⁻¹ * t)`. This complement has
-unit vectors and no nonzero invariant vector. In particular the constant belongs to `[0, 2]`.
+finite group `G` of order at least two and a nonempty subset `S`, the set
+`kazhdanDisplacements G S hS` is nonempty, and the Kazhdan constant equals the infimum of
+$\max_{s\in S}\|\lambda(s)v-v\|$ over unit vectors $v\in\ell^2(G)$ orthogonal to the constant
+functions, where $(\lambda(g)v)(t)=v(g^{-1}t)$ is left translation. This orthogonal complement
+contains unit vectors and no nonzero invariant vector, and the constant lies in $[0,2]$.
 
 Source: M. Neuhauser, *Kazhdan Constants for Compact Groups*,
 [Theorem 1](https://www.math.tugraz.at/~neuhauser/tmp/compact.pdf) (author copy, p. 2), for
