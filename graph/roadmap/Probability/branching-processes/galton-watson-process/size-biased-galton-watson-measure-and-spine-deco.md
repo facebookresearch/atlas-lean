@@ -4,7 +4,7 @@ Let $p_k=\mathbb P(L=k)$ be an offspring law on $\mathbb N$ with
 $0<m=\mathbb EL<\infty$. Work on the
 [labelled and marked tree spaces](ulam-harris-labelled-galton-watson-trees-and-pro.md),
 with ordinary tree law $P=\mathrm{GW}$, finite-level sigma-fields
-$\mathcal F_n$, and [martingale](normalized-galton-watson-martingale.md)
+$\mathcal F_n$, and [martingale](galton-watson-martingale/normalized-galton-watson-martingale.md)
 $W_n=Z_n/m^n$.
 The size-biased offspring law is $\mathbb P(\widehat L=k)=kp_k/m$.
 
@@ -29,7 +29,7 @@ reproduction. The distinguished individual itself is not an immigrant.
 ## Depends on
 
 - [Labelled and marked Galton–Watson trees](ulam-harris-labelled-galton-watson-trees-and-pro.md)
-- [The Galton–Watson martingale](normalized-galton-watson-martingale.md)
+- [The Galton–Watson martingale](galton-watson-martingale/normalized-galton-watson-martingale.md)
 
 ## Proof depends on
 
