@@ -149,7 +149,8 @@ theorem optimal_of_supportedCrossing {X : Type*} [MeasurableSpace X] {μ : Measu
     rw [integral_sub hu.detection (hu.cost.const_mul c), integral_const_mul]
     ring
   have hpoint : ∀ᵐ x ∂μ, L t x ≤ L s x ∧ (L t x = L s x → s x = t x) := by
-    filter_upwards [hcross, ht.positive, hs.intervalIntegrable, ht.intervalIntegrable] with x hx hpos hi hj
+    filter_upwards [hcross, ht.positive, hs.intervalIntegrable, ht.intervalIntegrable]
+      with x hx hpos hi hj
     by_cases heq : s x = t x
     · simp [L, heq]
     · have hlt : L t x < L s x := by
@@ -178,7 +179,8 @@ sure supported right crossing and an admissible density-ratio rule. If its escap
 continuous on the bracket and the endpoint escapes bracket `ε`, there is exactly one level
 there with escape `ε`. Its rule minimizes mean quarantine time against every admissible
 rule with escape at most `ε`; equal-cost competitors agree almost everywhere. This is a
-sufficient version of Wang and Wang, §2, Theorem 1, derived with the additional boundary comparison in `SupportedCrossing`. -/
+sufficient version of Wang and Wang, §2, Theorem 1, derived with the additional boundary
+comparison in `SupportedCrossing`. -/
 theorem exists_unique_optimal_densityRatioDuration {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [NeZero μ] {p : X → ℝ} {g : X → ℝ → ℝ} {lo hi ε : ℝ}
     (hlo : 0 < lo) (hb : lo ≤ hi) (hp : ∀ᵐ x ∂μ, 0 < p x)

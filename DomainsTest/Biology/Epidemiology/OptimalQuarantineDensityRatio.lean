@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.OptimalQuarantineDensityRatio
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -35,7 +36,7 @@ open scoped Topology
 example (b : Bool) : densityRatioDuration (fun _ : Bool => 1)
     (fun i y => (if i then 8 / 5 else 2 / 5) / (1 + y) ^ 2) (1 / 10) b =
     if b then 3 else 1 := by
-  apply SupportedCrossing.duration_eq _ zero_lt_one
+  apply SupportedCrossing.duration_eq (p := fun _ : Bool => 1) (x := b) _ zero_lt_one
   apply SupportedCrossing.of_strictAntiOn
   · intro a ha d hd had
     change 0 < a at ha
@@ -106,7 +107,7 @@ private theorem unimodal : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incuba
     exact div_neg_of_neg_of_pos (by linarith) (by positivity)
 
 -- The same rising-then-falling density does pass the boundary test at a lower level.
-example : SupportedCrossing incubation (4 / 27) 2 := by
+private theorem supported_at_two : SupportedCrossing incubation (4 / 27) 2 := by
   have hhalf : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have h₂ : incubation 2 = 4 / 27 := by norm_num [incubation]
   have hcont : ContinuousOn incubation (Icc 0 (1 / 2)) := fun x hx =>
@@ -132,6 +133,24 @@ example : SupportedCrossing incubation (4 / 27) 2 := by
     rw [prefix_eq (by norm_num)]
     norm_num [cumulative]
 
+-- With this law in every stratum, even a feature-dependent competitor with escape at
+-- most 5/9 must cost at least two, with equality only for duration two almost surely.
+example {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+    {t : X → ℝ} (ht : Admissible μ (fun _ => 1) (fun _ => incubation) t)
+    (hfeas : escape μ (fun _ => incubation) t ≤ 5 / 9) :
+    2 ≤ (∫ x, t x ∂μ) ∧ ((2 : ℝ) = (∫ x, t x ∂μ) ↔ (fun _ => (2 : ℝ)) =ᵐ[μ] t) := by
+  have hs : Admissible μ (fun _ => 1) (fun _ => incubation) (fun _ => 2) := by
+    refine ⟨ae_of_all _ (fun _ => by norm_num), ae_of_all _ (fun _ => ?_),
+      integrable_const _, integrable_const _⟩
+    exact ContinuousOn.intervalIntegrable_of_Icc (fun x hx =>
+      (incubation_deriv hx.1).continuousAt.continuousWithinAt) (by norm_num)
+  have hesc : escape μ (fun _ => incubation) (fun _ => 2) = 5 / 9 := by
+    simp [escape, prefix_eq (by norm_num : (0 : ℝ) ≤ 2), cumulative] <;> norm_num
+  have hcross : ∀ᵐ _x ∂μ, SupportedCrossing incubation (4 / 27 * 1) 2 :=
+    ae_of_all _ (fun _ => by simpa using supported_at_two)
+  simpa using optimal_of_supportedCrossing (by norm_num : (0 : ℝ) < 4 / 27) hs ht hcross
+    (hfeas.trans_eq hesc.symm)
+
 private noncomputable def joint (_ : Fin 2) (y : ℝ) : ℝ := (1 / 2) * incubation y
 
 private theorem on_right_branch {s : ℝ} (hs : 1 / 2 ≤ s) (x : Fin 2) :
@@ -155,7 +174,8 @@ example :
     let t : Fin 2 → ℝ := fun i => if i = 0 then 3 / 37 else 21 / 19
     escape Measure.count joint t = escape Measure.count joint s ∧
       escape Measure.count joint s = 55 / 64 ∧
-      escape Measure.count joint s < escape Measure.count joint (densityRatioDuration p joint (8 / 27)) ∧
+      escape Measure.count joint s <
+        escape Measure.count joint (densityRatioDuration p joint (8 / 27)) ∧
       (∫ i, p i * t i ∂Measure.count) < ∫ i, p i * s i ∂Measure.count := by
   dsimp only
   have hcut : densityRatioDuration (fun _ => 1 / 2) joint (75 / 256) = fun _ => 3 / 5 := by
