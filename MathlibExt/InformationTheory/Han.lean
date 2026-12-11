@@ -17,8 +17,11 @@ import Mathlib.Logic.Equiv.Fintype
 /-!
 # Han's subset entropy inequalities
 
-Reference: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-§1.5, Theorem 1.7, equations (1.15)–(1.16).
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §1.5, Theorem 1.7, (1.15)–(1.16), pp. 17–18. Its proof also gives
+concavity without subtraction. Here finite clippings give inequalities valid even for
+infinite entropies.
 -/
 
 public section
@@ -269,7 +272,9 @@ divergent entropy is $+\infty$. For $k>n$ the empty average is taken as zero.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §1.5, Theorem 1.7. -/
+version of August 16, 2024, §1.5, Theorem 1.7, p. 17, for the mean over coordinate subsets of
+a given size. The zero value for sizes greater than the dimension is a convention of this
+definition. -/
 @[expose] noncomputable def meanSubsetEntropy {n : ℕ} (p : PMF (Fin n → ℕ)) (k : ℕ) : ℝ≥0∞ :=
   (∑ S ∈ (univ : Finset (Fin n)).powersetCard k,
     let q := p.map (fun x (i : S) ↦ x i.val)
@@ -300,7 +305,8 @@ zero-element coordinate subset is $0$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §1.5, proof of Theorem 1.7. -/
+version of August 16, 2024, §1.5, proof of Theorem 1.7, p. 17, which sets the zero-index mean
+to zero. Here this value is proved from the definition as a subset average. -/
 @[simp] theorem meanSubsetEntropy_zero {n : ℕ} (p : PMF (Fin n → ℕ)) :
     meanSubsetEntropy p 0 = 0 := by
   have hf (m : ℕ) : clippedMean p m 0 = 0 := by
@@ -322,7 +328,9 @@ nonincreasing when the entropies are finite and avoids subtracting infinite entr
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §1.5, Theorem 1.7, equations (1.15)–(1.16). -/
+version of August 16, 2024, §1.5, Theorem 1.7, (1.15)–(1.16), pp. 17–18. Its proof displays
+the additive concavity inequality. Here finite clippings establish all three inequalities for
+countably valued coordinates, including infinite marginal entropies. -/
 theorem han_inequality {n : ℕ} (p : PMF (Fin n → ℕ)) :
     let H := meanSubsetEntropy p
     (∀ k, k < n → H k ≤ H (k + 1)) ∧
