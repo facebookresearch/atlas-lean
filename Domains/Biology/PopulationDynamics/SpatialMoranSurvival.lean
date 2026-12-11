@@ -34,13 +34,42 @@ open MathlibExt.Probability.BirthDeathChain
 
 namespace Domains.Biology.PopulationDynamics.SpatialMoran
 
+private def signedUnit {d : ℕ} : Fin d × Bool → (Fin d → ℤ)
+  | (i, b) => Pi.single i (if b then 1 else -1)
+
+private theorem signedUnit_injective (d : ℕ) : Function.Injective (@signedUnit d) := by
+  rintro ⟨i,b⟩ ⟨j,c⟩ h
+  have e := congrFun h i
+  by_cases hij : i = j
+  · subst j; cases b <;> cases c <;> simp_all [signedUnit]
+  · cases b <;> cases c <;> simp [signedUnit, Pi.single_apply, hij, Ne.symm hij] at e
+
 /-- The nearest-neighbor displacements on the integer lattice of dimension `d` are the positive
 and negative coordinate unit vectors. In dimension zero this set is empty.
 
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §3.
 -/
 def latticeDirections (d : ℕ) : Finset (Fin d → ℤ) :=
-  univ.biUnion fun i => {Pi.single i (1 : ℤ), -Pi.single i (1 : ℤ)}
+  univ.image fun z : Fin d × Bool => Pi.single z.1 (if z.2 then (1:ℤ) else -1)
+
+private theorem lattice_card (d : ℕ) : (latticeDirections d).card = 2*d := by
+  change (univ.image (@signedUnit d)).card = _
+  rw [card_image_of_injective _ (signedUnit_injective d)]
+  simp [Nat.mul_comm]
+
+private theorem lattice_ne_zero {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ latticeDirections d) :
+    v ≠ 0 := by
+  obtain ⟨⟨i,b⟩, -, rfl⟩ := mem_image.mp hv
+  intro h
+  have e := congrFun h i
+  cases b <;> simp at e
+
+private theorem lattice_neg_mem {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ latticeDirections d) :
+    -v ∈ latticeDirections d := by
+  obtain ⟨⟨i,b⟩, -, rfl⟩ := mem_image.mp hv
+  apply mem_image.mpr
+  refine ⟨(i,!b), mem_univ _, ?_⟩
+  ext j; cases b <;> by_cases h : j = i <;> simp [Pi.single_apply, h, *]
 
 variable {V : Type*} [AddCommGroup V] [DecidableEq V]
 
@@ -61,7 +90,25 @@ Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §3.
 noncomputable def flipRates (r : ℝ) (i j : ℕ) : ℝ × ℝ :=
   (j * r / (i + j * r), i / (i + j * r))
 
-private noncomputable def edgeScore (r : ℝ) (D A : Finset V) (f : Finset V → ℝ)
+/-- Summing the individual parent rates over the two neighbor types gives `flipRates r i j`,
+where `i` counts resident neighbors and `j` counts mutant neighbors. The identity holds even
+for totalized division; for positive fitness and nonempty `D`, these are unit-clock flip rates.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §3.
+-/
+theorem flipRates_eq_sums (r : ℝ) (D A : Finset V) (x : V) :
+    flipRates r (D.filter (fun v => x+v ∉ A)).card (D.filter (fun v => x+v ∈ A)).card =
+      (∑ v ∈ D with x+v ∈ A, r / neighborWeight r D A x,
+       ∑ v ∈ D with x+v ∉ A, 1 / neighborWeight r D A x) := by
+  simp [neighborWeight, sum_ite, flipRates, nsmul_eq_mul, div_eq_mul_inv, add_comm, mul_assoc]
+
+/-- For a mutant at `x` and a direction `v` ending at a resident, sum the two possible jump
+payoffs weighted by `r/W(x+v)` and `1/W(x)`, where `W` sums the neighboring fitnesses. An edge
+to another mutant contributes zero. Division at zero is totalized.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.1.
+-/
+noncomputable def edgeScore (r : ℝ) (D A : Finset V) (f : Finset V → ℝ)
     (x v : V) : ℝ :=
   if x + v ∈ A then 0 else
     r / neighborWeight r D A (x + v) * f (insert (x + v) A) +
@@ -97,6 +144,45 @@ Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§2.4, 3, 4.
 -/
 noncomputable def survival (r : ℝ) (D A : Finset V) : ℝ :=
   1 - ⨆ t, extinctionWithin r D t A
+
+private theorem singleton_weight (r : ℝ) (D : Finset V) (x : V) :
+    neighborWeight r D {0} x = D.card + (if -x ∈ D then r-1 else 0) := by
+  have aux (v : V) : (if x+v ∈ ({0} : Finset V) then r else 1) =
+      1 + (if v = -x then r-1 else 0) := by
+    by_cases hv : v = -x
+    · simp [hv]
+    · have h : x+v ≠ 0 := fun e => hv (eq_neg_of_add_eq_zero_right e)
+      simp [hv, h]
+  simp only [neighborWeight, aux, sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, sum_ite_eq']
+
+/-- In positive lattice dimension `d`, starting with a single mutant at the origin of fitness
+`r > 0`, the probability of surviving the first change is `2dr/((2d-1)+(2d+1)r)`.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.2, equation (6.3).
+-/
+theorem survive_first_jump (d : ℕ) (hd : 0 < d) {r : ℝ} (hr : 0 < r) :
+    1 - extinctionWithin r (latticeDirections d) 1 {0} =
+      2*(d:ℝ)*r/((2*d-1)+(2*d+1)*r) := by
+  let D := latticeDirections d
+  have h0 : (0 : Fin d → ℤ) ∉ D := fun h => lattice_ne_zero h rfl
+  have hn : (D.card : ℝ) = 2*d := by rw [lattice_card]; push_cast; rfl
+  have hd' : (1:ℝ) ≤ d := by exact_mod_cast hd
+  have w0 : neighborWeight r D {0} 0 = 2*d := by simp [singleton_weight, h0, hn]
+  have w (v) (hv : v ∈ D) : neighborWeight r D {0} v = 2*d-1+r := by
+    rw [singleton_weight, ite_eq_left (lattice_neg_mem hv), hn]; ring
+  have e0 (v) (hv : v ∈ D) : edgeScore r D {0} (extinctionWithin r D 0) 0 v = 1/(2*d) := by
+    simp [edgeScore, lattice_ne_zero hv, extinctionWithin, w0]
+  have e1 (v) (hv : v ∈ D) : edgeScore r D {0} (fun _ => 1) 0 v = r/(2*d-1+r)+1/(2*d) := by
+    simp [edgeScore, lattice_ne_zero hv, w0, w v hv]
+  change 1 - extinctionWithin r D 1 {0} = _
+  simp only [extinctionWithin, singleton_ne_empty, ite_false, jumpScore, sum_singleton]
+  rw [sum_congr rfl e0, sum_congr rfl e1]
+  simp only [sum_const, nsmul_eq_mul, hn]
+  have hD : 0 < 2*(d:ℝ) := by linarith
+  have hw : 0 < 2*(d:ℝ)-1+r := by linarith
+  have hp : 0 < r/(2*(d:ℝ)-1+r)+1/(2*d) := by positivity
+  have hs : 0 < (2*(d:ℝ)-1)+(2*d+1)*r := by nlinarith
+  field_simp [ne_of_gt hD, ne_of_gt hw, ne_of_gt hp, ne_of_gt hs] <;> ring
 
 /-- On the integer line the two nearest-neighbor steps are `-1` and `1`.
 
@@ -190,25 +276,28 @@ probability of extinction by jump `t` is that of the half-line walk with up weig
 This includes the empty initial interval. In particular, its reduction does not assume that the
 size of an arbitrary higher-dimensional configuration is a Markov chain.
 
-Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3; finite horizons derived here.
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3; derived for finite horizons.
 -/
 theorem extinctionWithin_interval {r : ℝ} (hr : 0 < r) (t n : ℕ) (a : ℤ) :
-    extinctionWithin r lineDirections t (mutantInterval a n) = hitZeroWithin (intervalUp r) t n := by
+    extinctionWithin r lineDirections t (mutantInterval a n) =
+      hitZeroWithin (intervalUp r) t n := by
   induction t generalizing n a with
   | zero => cases n <;> simp [extinctionWithin, hitZeroWithin, interval_empty, interval_ne]
   | succ t ih =>
     cases n with
     | zero => simp [extinctionWithin, hitZeroWithin, interval_empty]
     | succ k =>
-      rw [extinctionWithin, if_neg (interval_ne a k), interval_score, interval_score]
+      rw [extinctionWithin, ite_eq_right (interval_ne a k), interval_score, interval_score]
       simp only [ih, hitZeroWithin, intervalUp]
       have h1 : 0 < 1+r := by linarith
       have h3 : 0 < 1+3*r := by linarith
       split_ifs with hk
       · have h : 0 < r/(1+r)*(1+1) + 1/(2:ℝ)*(1+1) := by positivity
-        field_simp <;> ring
+        field_simp [h.ne', h1.ne', h3.ne']
+        ring
       · have h : 0 < r/(1+r)*(1+1) + 1/(1+r)*(1+1) := by positivity
-        field_simp <;> ring
+        field_simp [h.ne', h1.ne']
+        ring
 
 private noncomputable def profile (r : ℝ) : ℕ → ℝ
   | 0 => 1
@@ -221,9 +310,15 @@ private theorem profile_harmonic {r : ℝ} (hr : 1 < r) (k : ℕ) :
   have h2 : 0 < 3*r-1 := by linarith
   have h3 : 0 < 1+3*r := by linarith
   cases k with
-  | zero => simp [profile, intervalUp]; field_simp <;> ring
-  | succ k => simp only [profile, intervalUp, Nat.succ_ne_zero, if_false, pow_succ];
-              field_simp <;> ring
+  | zero =>
+    change (r+1)/(3*r-1) * r⁻¹^0 =
+      (2*r/(1+3*r)) * ((r+1)/(3*r-1) * r⁻¹^1) + (1-2*r/(1+3*r))*1
+    field_simp [hr0.ne', h2.ne', h3.ne']
+    ring
+  | succ k =>
+    simp only [profile, intervalUp, Nat.succ_ne_zero, ite_false, pow_succ]
+    field_simp [hr0.ne', h1.ne', h2.ne']
+    ring
 
 private theorem extinction_limit {r : ℝ} (hr : 1 < r) (n : ℕ) (a : ℤ) :
     Tendsto (fun t => extinctionWithin r lineDirections t (mutantInterval a n)) atTop
@@ -231,7 +326,9 @@ private theorem extinction_limit {r : ℝ} (hr : 1 < r) (n : ℕ) (a : ℤ) :
       (⨆ t, extinctionWithin r lineDirections t (mutantInterval a n)) = profile r n := by
   simp only [extinctionWithin_interval (by linarith : 0 < r)]
   apply tendsto_hitZeroWithin_of_harmonic _ _ rfl _ (profile_harmonic hr)
-  · intro k; unfold intervalUp; split <;> constructor <;> first | positivity | apply (div_le_one _).2 <;> linarith
+  · intro k
+    unfold intervalUp
+    split <;> constructor <;> first | positivity | apply (div_le_one _).2 <;> linarith
   · intro k; cases k with
     | zero => norm_num [profile]
     | succ k => have : 0 < 3*r-1 := by linarith
@@ -262,7 +359,90 @@ theorem survival_singleton {r : ℝ} (hr : 1 < r) (a : ℤ) :
   have h : mutantInterval a 1 = {a} := by
     ext z; simp only [mutantInterval, mem_Ico, Nat.cast_one, mem_singleton]; omega
   rw [survival, ← h, extinction_interval hr a 0, pow_zero, mul_one]
-  have : 0 < 3*r-1 := by linarith
-  field_simp <;> ring
+  have hden : 0 < 3*r-1 := by linarith
+  field_simp [hden.ne']
+  ring
+
+/-- For any integer starting site, fitness `1+β` with `β>0` gives survival `2β/(2+3β)`.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3, equation (4.2).
+-/
+theorem survival_singleton_advantage {β : ℝ} (hβ : 0 < β) (a : ℤ) :
+    survival (1+β) lineDirections {a} = 2*β/(2+3*β) := by
+  rw [survival_singleton (by linarith : 1 < 1+β)]
+  congr 1 <;> ring
+
+/-- On the integer line, as positive selective advantage `β` decreases to zero the singleton
+survival probability divided by `β` tends to one. As `β` tends to infinity, survival tends to
+`2/3`. The initial mutant can be at any integer site `a`.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3 following (4.2).
+-/
+theorem survival_selection_limits (a : ℤ) :
+    Tendsto (fun β : ℝ => survival (1+β) lineDirections {a} / β) (𝓝[>] 0) (𝓝 1) ∧
+    Tendsto (fun β : ℝ => survival (1+β) lineDirections {a}) atTop (𝓝 (2/3)) := by
+  constructor
+  · have h : Tendsto (fun β : ℝ => 2/(2+3*β)) (𝓝[>] 0) (𝓝 (2/(2+3*(0:ℝ)))) :=
+      (tendsto_const_nhds.div (tendsto_const_nhds.add
+        (tendsto_const_nhds.mul nhdsWithin_le_nhds)) (by norm_num))
+    norm_num at h
+    apply h.congr'
+    filter_upwards [self_mem_nhdsWithin] with β (hβ : 0 < β)
+    rw [survival_singleton_advantage hβ]; field_simp [hβ.ne']
+  · have h : Tendsto (fun β : ℝ => 2/(2*β⁻¹+3)) atTop (𝓝 (2/(2*(0:ℝ)+3))) :=
+      tendsto_const_nhds.div ((tendsto_const_nhds.mul tendsto_inv_atTop_zero).add
+        tendsto_const_nhds) (by norm_num)
+    norm_num at h
+    apply h.congr'
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with β hβ
+    rw [survival_singleton_advantage hβ]
+    have hp : 0 < 2*β⁻¹+3 := by positivity
+    have hq : 0 < 2+3*β := by positivity
+    field_simp [hβ.ne', hp.ne', hq.ne'] <;> ring
+
+open MeasureTheory
+
+/-- On a finite measure space, let the adapted process `X` have the one-step conditional law of
+the interval-size walk (zero absorbing, up probability `2r/(1+3r)` at one and `r/(1+r)` above
+one) for every test function bounded in absolute value by one. For `r > 1`, the extinction
+probability from an interval of the current size is a martingale, for any initial distribution.
+
+Sources: derived here from Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§4.3–4.4,
+and the harmonic-function martingale principle (Durrett, *Probability: Theory and Examples*).
+-/
+theorem interval_extinction_martingale {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsFiniteMeasure μ] {ℱ : Filtration ℕ m} {X : ℕ → Ω → ℕ} {r : ℝ} (hr : 1 < r)
+    (hX : Adapted ℱ X) (hstep : ∀ t (g : ℕ → ℝ), (∀ k, |g k| ≤ 1) →
+      μ[fun ω => g (X (t+1) ω) | ℱ t] =ᵐ[μ] fun ω => halfLineMean (intervalUp r) g (X t ω)) :
+    Martingale (fun t ω => ⨆ j, extinctionWithin r lineDirections j
+      (mutantInterval 0 (X t ω))) ℱ μ := by
+  simp only [(extinction_limit hr _ _).2]
+  apply martingale_halfLine_of_harmonic hX _ hstep (profile_harmonic hr)
+  intro k
+  cases k with
+  | zero => norm_num [profile]
+  | succ k =>
+    have hr0 : 0 < r := by linarith
+    have hd : 0 < 3*r-1 := by linarith
+    have hratio : (r+1)/(3*r-1) ≤ 1 := (div_le_one hd).2 (by linarith)
+    have hpow : r⁻¹ ^ k ≤ 1 := pow_le_one₀ (by positivity) (inv_lt_one_of_one_lt₀ hr).le
+    simp only [profile, abs_of_nonneg (by positivity : 0 ≤ (r+1)/(3*r-1)*r⁻¹^k)]
+    exact mul_le_one₀ hratio (by positivity) hpow
+
+/-- For the biased voter comparison in any positive dimension, its embedded size walk uses up
+probability `r/(1+r)` at *every* positive size. For fitness `r > 1` and initial size `n`, its
+eventual extinction probability is `(1/r)^n`, including the empty initial state.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §2.4, (2.2)–(2.3).
+-/
+theorem voter_size_extinction {r : ℝ} (hr : 1 < r) (n : ℕ) :
+    (⨆ t, hitZeroWithin (fun _ => r/(1+r)) t n) = r⁻¹^n := by
+  have hr0 : 0 < r := by linarith
+  have hd : 0 < 1+r := by linarith
+  apply (tendsto_hitZeroWithin_of_harmonic (f := fun k => r⁻¹^k) _ _ (pow_zero _) _ _ n).2
+  · intro k; exact ⟨div_pos hr0 hd, (div_le_one hd).2 (by linarith)⟩
+  · intro k; positivity
+  · exact tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (inv_lt_one_of_one_lt₀ hr)
+  · intro k; simp only [pow_succ]; field_simp [hr0.ne', hd.ne']; ring
 
 end Domains.Biology.PopulationDynamics.SpatialMoran
