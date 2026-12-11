@@ -6,11 +6,13 @@ $$F(A_t) - F(A_0) = \int_{(0, t]} F'(A_{s-})\, dA_s + \sum_{0 < s \le t} \bigl(F
 
 with the Lebesgue–Stieltjes integral against the signed measure of $A$, the difference of the [Stieltjes measures](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Stieltjes.lean#L520) of two nondecreasing right-continuous functions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Function of bounded variation on a set](../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md): finite variation.
 
-## Proof depends on
+Proof prerequisites:
 
 No proof is written here yet.
 
