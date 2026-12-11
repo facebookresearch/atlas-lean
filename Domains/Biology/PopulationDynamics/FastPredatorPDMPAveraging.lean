@@ -116,7 +116,7 @@ theorem Parameters.flow_contraction (p : Parameters) (hp : p.D < p.r * p.B) (k :
   have hδa : δ ≤ a := by
     dsimp [δ, a, Parameters.growth]
     push_cast
-    nlinarith only [mul_nonneg (mul_nonneg p.hr.le p.hB.le) (Nat.cast_nonneg (R := ℝ) k)]
+    nlinarith only [mul_nonneg (mul_nonneg p.hr.le p.hB.le) (Nat.cast_nonneg (α := ℝ) k)]
   have ha := hδ.trans_le hδa
   have hxh : 0 ≤ x := div_nonneg ht hε.le
   have hδh : δ ≤ p.C * h := by
@@ -128,7 +128,7 @@ theorem Parameters.flow_contraction (p : Parameters) (hp : p.D < p.r * p.B) (k :
   let e := Real.exp (a * x)
   let den := 1 + p.C * h / a * (e - 1)
   have he : 1 ≤ e := Real.one_le_exp (mul_nonneg ha.le hxh)
-  have hconv := Real.convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (a * x))
+  have hconv := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (a * x))
     (sub_nonneg.mpr hθ') hθ (sub_add_cancel 1 θ)
   change Real.exp ((1 - θ) * 0 + θ * (a * x)) ≤ (1 - θ) * Real.exp 0 + θ * e at hconv
   have hθax : θ * (a * x) = δ * x := by dsimp [θ]; field_simp
