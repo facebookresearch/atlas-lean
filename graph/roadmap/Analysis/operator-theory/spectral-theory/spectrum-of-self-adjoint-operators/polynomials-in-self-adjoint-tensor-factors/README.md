@@ -1,4 +1,4 @@
-# Polynomials in separate self-adjoint tensor factors
+# Polynomials in self-adjoint tensor factors
 
 These pages cover polynomial operators on distinct Hilbert tensor factors, their closed realizations, and the spectral formulas for two-factor products and sums.
 
