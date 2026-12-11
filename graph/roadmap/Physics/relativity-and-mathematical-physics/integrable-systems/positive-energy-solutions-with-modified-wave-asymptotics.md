@@ -25,11 +25,10 @@ $$
 
 - [Wronskian of the positive-energy comparison waves](wronskian-of-the-positive-energy-comparison-waves.md)
 - [Error of the comparison waves in the Schrödinger equation](error-of-the-comparison-waves.md)
-- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 
-Attach the variation of coefficients in the comparison-wave basis and the Gronwall argument for the resulting integrable matrix coefficient on a tail, as used in Lemma 9.37, §9.7, pp. 252–253.
+Attach Teschl’s variation of coefficients in the comparison-wave basis and the integrable-coefficient Gronwall step giving solutions of the tail system with coefficient vectors tending respectively to $(1,0)$ and $(0,1)$ (§9.7, proof of Lemma 9.37, pp. 252–253).
 
 ## Sources
 
