@@ -26,9 +26,9 @@ Let $T$ be a linear endomorphism of a finite-dimensional complex inner product s
 $\|T x\|\le \|x\|$ for every vector $x$ and every eigenvalue of $T$ has modulus one, then
 $T$ is unitary.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§7D, exercise 9, p. 268](https://linear.axler.net/LADR4e.pdf#page=282), for nonzero spaces
-(chapter assumptions, p. 227). The zero-dimensional case is included here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§7D, Exercise 9, p. 268](https://linear.axler.net/LADR4e.pdf#page=282), for nonzero complex
+inner product spaces. The zero-dimensional case is derived here. -/
 public theorem mem_unitary_of_contraction_of_forall_eigenvalue_norm_eq_one {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] (T : End ℂ E)
     (hc : ∀ x, ‖T x‖ ≤ ‖x‖) (he : ∀ μ, T.HasEigenvalue μ → ‖μ‖ = 1) :
