@@ -27,4 +27,4 @@ $$\psi(t) \le \alpha(t) \exp\Big( \int_0^t \beta(s) \, ds \Big) \qquad \text{for
 
 ## Sources
 
-- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012; author's preliminary version, made available with the publisher's permission, <https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf>, Section 2.4, Lemma 2.7 (generalized Gronwall's inequality), (2.34)–(2.36), p. 42 of that copy.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §2.4, Lemma 2.7, (2.34)–(2.36), p. 42, with the finite integrals understood. The proof on p. 43 gives (2.35); the nondecreasing-$\alpha$ conclusion (2.36) is stated in the lemma; its proof is posed as an exercise in Problem 2.11, p. 48.
