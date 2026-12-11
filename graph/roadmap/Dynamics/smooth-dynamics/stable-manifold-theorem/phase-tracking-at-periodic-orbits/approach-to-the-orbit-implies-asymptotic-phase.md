@@ -16,7 +16,7 @@ Let $\Gamma$ be the orbit of a nonconstant $T$-periodic solution $q$ of an auton
 
 ## Expansion
 
-Attach the hyperbolic return-map characterization and the identification of its section branch with the flow-saturated fixed-phase fibers used in the converse of Theorem 12.9, including control of the accumulated return-time error needed for one constant phase shift.
+Attach the section argument used in the converse of Theorem 12.9, p. 321. If reconstructing a fixed time shift by summing errors in successive return times, supply that estimate separately: Teschl identifies the section branch with the stable or unstable manifold of the return map but does not give an accumulated-return-time bound here.
 
 ## Related topics
 
