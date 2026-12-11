@@ -213,6 +213,52 @@ theorem integral_division_ageProfile (b : ℝ → ℝ) (r v : ℝ) :
   simp only [ageProfile, divisionDensity, sub_eq_add_neg, exp_add]
   ring
 
+/-- For any adjacent layers `i` and `i+1` and any newborn boundary vector at a real frequency
+`r`, suppose the receiving layer has positive hazard at positive ages, positive staying
+probability, and intrinsic root `s ≠ r`. Its newborn amplitude is the preceding amplitude
+times `2(1-pᵢ)Fᵢ(r)/(1-2pᵢ₊₁Fᵢ₊₁(r))`. At a unique leading rate this determines each
+downstream amplitude successively from the leading one.
+
+Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, equations (11)–(12). -/
+theorem next_newborn_amplitude {n : ℕ} {b : Fin (n + 1) → ℝ → ℝ} {p v : Fin (n + 1) → ℝ}
+    (i : Fin n) {s r : ℝ} (hb : ∀ a > 0, 0 < b i.succ a) (hp : 0 < p i.succ)
+    (hs : 2 * p i.succ * layerTransform (b i.succ) s = 1) (hsr : s ≠ r)
+    (hv : (newbornMatrix b p r).mulVec v = 0) :
+    v i.succ = (2 * (1 - p i.castSucc) * layerTransform (b i.castSucc) r * v i.castSucc) /
+      (1 - 2 * p i.succ * layerTransform (b i.succ) r) := by
+  let D := 1 - 2 * p i.succ * layerTransform (b i.succ) r
+  let L := 2 * (1 - p i.castSucc) * layerTransform (b i.castSucc) r
+  have hd : D ≠ 0 := by
+    intro h
+    exact hsr (intrinsicRate_unique hb hp hs (by dsimp [D] at h; linarith))
+  have hsc : i.succ ≠ i.castSucc := by
+    intro he
+    have h := congrArg Fin.val he
+    change i.val + 1 = i.val at h
+    omega
+  have hterm (k : Fin (n + 1)) : newbornMatrix b p r i.succ k * v k =
+      (if k = i.succ then D * v i.succ else 0) +
+      (if k = i.castSucc then -L * v i.castSucc else 0) := by
+    by_cases hk : k = i.succ
+    · subst k
+      simp [newbornMatrix, D, hsc]
+    by_cases hk' : k = i.castSucc
+    · subst k
+      simp [newbornMatrix, L, hsc, hsc.symm]
+    have hn : i.succ.val ≠ k.val + 1 := by
+      intro he
+      apply hk'
+      apply Fin.ext
+      change i.val + 1 = k.val + 1 at he
+      exact (Nat.add_right_cancel he).symm
+    simp [newbornMatrix, hk.symm, hn, hk, hk']
+  have hrow : ∑ k, newbornMatrix b p r i.succ k * v k = 0 := congrFun hv i.succ
+  simp_rw [hterm] at hrow
+  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hrow
+  change v i.succ = L * v i.castSucc / D
+  apply (eq_div_iff hd).2
+  linear_combination hrow
+
 /-- Suppose the layer hazards are strictly positive on positive ages, the staying probabilities
 are positive, and all layer frequencies `l j` solve Euler–Lotka. If every layer strictly
 upstream of `c` has frequency smaller than `l c`, any newborn vector satisfying the boundary
