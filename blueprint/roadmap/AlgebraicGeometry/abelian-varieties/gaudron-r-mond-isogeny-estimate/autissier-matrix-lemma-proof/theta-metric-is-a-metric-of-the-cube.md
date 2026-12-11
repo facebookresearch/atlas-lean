@@ -26,15 +26,6 @@ $$\log \int_{A(\mathbb{C})} \lVert s \rVert^2 \, d\nu_1 = -\frac{g}{2} \log 2.$$
 Autissier attributes this to L. Moret-Bailly, *Sur l'équation fonctionnelle de la fonction thêta de
 Riemann*, Compositio Math. 75 (1990), §3.
 
-Gaudron and Rémond write the cubist metric through theta functions: if $\vartheta$ is the theta
-function associated with a section $s \in H^0(A, L^{\otimes n}) \otimes_\sigma \mathbb{C}$, then
-$\lVert s(x) \rVert_{\mathrm{cub}, \sigma} = \lvert \vartheta(z) \rvert \exp\bigl(-\frac{\pi}{2} n
-\lVert z \rVert_{L, \sigma}^2\bigr)$ for every $x = \exp_{A_\sigma}(z) \in A_\sigma$. Their appendix
-works with the function $F_\sigma$ of a period matrix $\tau_\sigma$ in Siegel's fundamental domain,
-whose
-[`L²` norm is $1$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md)
-(Lemme 8.2 (1)).
-
 ## Depends on
 
 - [Polarization](../../polarization.md), for principal polarizations

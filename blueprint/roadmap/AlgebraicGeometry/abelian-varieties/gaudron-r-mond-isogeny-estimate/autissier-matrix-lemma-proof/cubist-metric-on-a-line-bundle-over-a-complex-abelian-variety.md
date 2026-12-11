@@ -3,7 +3,8 @@
 Let $A$ be a complex
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 and $L$ a cubist line bundle on $A$: a line bundle with a cubist structure in the sense of
-Moret-Bailly, a section of the line bundle $\mathcal{D}_3(L)$ on $A^3$ that is invariant under the
+Moret-Bailly, a trivialization of the line bundle $\mathcal{D}_3(L)$ on $A^3$ (a nowhere-vanishing
+section) that is invariant under the
 symmetric group $\mathfrak{S}_3$ and is a $2$-cocycle in each pair of variables
 ([Moret-Bailly models](../../theta-height/moret-bailly-models/moret-bailly-model.md)).
 
