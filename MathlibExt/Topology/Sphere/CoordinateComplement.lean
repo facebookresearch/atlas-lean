@@ -53,10 +53,10 @@ theorem mem_firstAxis_iff (z : sphere (0 : WithLp 2 (E × F)) 1) :
   · rintro ⟨v, hv⟩
     exact (congrArg WithLp.snd hv).symm
   · intro h
-    have q := prod_norm_sq_eq_of_L2 z.val
-    rw [h, norm_zero, zero_pow (by decide : 2 ≠ 0), add_zero, norm_eq_of_mem_sphere, one_pow] at q
-    refine ⟨⟨z.val.fst, mem_sphere_zero_iff_norm.mpr (by nlinarith [norm_nonneg z.val.fst])⟩,
-      ofLp_injective 2 (Prod.ext rfl h.symm)⟩
+    have he : toLp 2 (z.val.fst, (0 : F)) = z.val := ofLp_injective 2 (Prod.ext rfl h.symm)
+    have hn : ‖z.val.fst‖ = 1 := by
+      rw [← WithLp.norm_toLp_fst 2 E F, he, norm_eq_of_mem_sphere]
+    exact ⟨⟨z.val.fst, mem_sphere_zero_iff_norm.mpr hn⟩, he⟩
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 private lemma squares (x : Complement E F) : ‖x.val.val.fst‖ ^ 2 + ‖x.val.val.snd‖ ^ 2 = 1 := by
@@ -139,11 +139,8 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 online edition, §2.B, p. 176, for the Euclidean coordinate inclusions in the question posed
 as an exercise in Exercise 4(a). The normed-space formulation is derived here. -/
 @[expose] def axis (v : sphere (0 : F) 1) : Complement E F :=
-  ⟨⟨toLp 2 (0, v.val), mem_sphere_zero_iff_norm.mpr (by
-      have h := prod_norm_sq_eq_of_L2 (toLp 2 ((0 : E), v.val))
-      simp only [toLp_fst, toLp_snd, norm_zero, zero_pow (by decide : 2 ≠ 0), zero_add,
-        norm_eq_of_mem_sphere, one_pow] at h
-      nlinarith [norm_nonneg (toLp 2 ((0 : E), v.val))])⟩, ne_of_mem_sphere v.property one_ne_zero⟩
+  ⟨⟨toLp 2 (0, v.val), mem_sphere_zero_iff_norm.mpr (by simp [norm_eq_of_mem_sphere])⟩,
+    ne_of_mem_sphere v.property one_ne_zero⟩
 
 theorem complementHomeomorph_axis (v : sphere (0 : F) 1) :
     complementHomeomorph E F (axis E F v) = (v, 0) := by
