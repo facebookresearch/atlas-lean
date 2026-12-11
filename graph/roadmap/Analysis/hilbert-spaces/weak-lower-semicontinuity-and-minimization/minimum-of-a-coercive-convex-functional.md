@@ -7,7 +7,7 @@ Suppose $F:H\to\mathbb R$ is coercive, convex and lower semicontinuous for the n
 - [Coercive functional on a Hilbert space](coercive-functional.md)
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Convex and strictly convex functions](convex-and-strictly-convex-functions.md)
-- [Norm and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
+- [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
 
 ## Proof depends on
 
