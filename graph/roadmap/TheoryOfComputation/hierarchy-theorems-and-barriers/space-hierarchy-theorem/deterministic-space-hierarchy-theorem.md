@@ -28,11 +28,12 @@ constants $A,B$ independent of the encoded machine. Counting up to this limit
 costs $O(\log(n+2)+g(n))=O(g(n))$ space, so even a looping simulation ends.
 Flip a valid one-bit answer; reject on a cutoff or a malformed answer.
 
-If a machine $M$ decided this language in $O(f(n)+1)$ space, consider arbitrarily
-long padded descriptions of $M$. On each, $U$ simulates $M$ on that **same** word.
-Its workspace is at most a constant depending on $M$ times $f(n)+1$, hence less
-than $g(n)$ for all sufficiently large lengths. Neither cutoff applies there,
-so the decider gives the opposite of $M$'s answer on the same input.
+If this language belonged to $\mathsf{DSPACE}(f)$, choose a code for a machine
+$M$ deciding it in $O(f(n)+1)$ space. On arbitrarily long padded descriptions
+of $M$, the interpreter $U$ simulates $M$ on that **same** word. Its workspace
+is at most a constant depending on $M$ times $f(n)+1$, hence less than $g(n)$
+for all sufficiently large lengths. Neither cutoff applies there, so the decider
+gives the opposite of $M$'s answer on the same input.
 
 ## Depends on
 
@@ -42,6 +43,7 @@ so the decider gives the opposite of $M$'s answer on the same input.
 ## Proof depends on
 
 - [Monotonicity of deterministic space classes under affine bounds](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dspace-mono.md)
+- [DSPACE over codes](../../turing-machines/universal-machines/codes-for-multi-tape-turing-machines/mem-dspace-iff-exists-code.md)
 - [Universal simulation on padded descriptions in linear workspace](space-efficient-universal-simulation.md)
 - [Uniform constants for the exponential time-from-space bound](../../complexity-classes/containments-between-time-and-space-classes/exists-exponential-time-bound.md)
 
