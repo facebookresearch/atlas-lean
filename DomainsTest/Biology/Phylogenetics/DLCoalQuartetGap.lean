@@ -19,6 +19,23 @@ open Biology.Phylogenetics.DLCoal
 example : ancestor (ancestor [false, false, false] [false, false, true]) [false, true] = [false] ∧
     ancestor [false] [true] = [] := by decide
 
+-- On the *same* caterpillar, the matching split is accepted and a discordant one rejected.
+example : displaysABCD ![[false, false, false], [false, false, true], [false, true], [true]] = true ∧
+    displaysABCD ![[false, false, false], [false, true], [false, false, true], [true]] = false := by
+  decide
+
+-- The resolved split persists if the outgroup is relabeled A instead of D.
+example : displaysABCD ![[true], [false, true], [false, false, false], [false, false, true]] = true :=
+  by decide
+
+-- An extinct child supplied no tip, but its parent copy crossed the species vertex.
+example : copiesAt [] [] (.fork 1 (some []) .lost .lost) = [[]] ∧
+    copiesAt [false] [] (.fork 1 (some []) .lost .lost) = [] := by decide
+
+-- Each daughter surviving a duplication is a distinct locus copy at the same species.
+example : copiesAt [true] [] (.fork 1 none (.tip [true]) (.tip [true])) = [[false], [true]] := by
+  decide
+
 -- With two equally represented loci, the fixed-count collision bound is attained.
 example : (∑ j : Fin 2, ((![2, 2] j : ℕ) : ℝ) ^ 2) / (∑ j : Fin 2, ((![2, 2] j : ℕ) : ℝ)) ^ 2 =
     1 / 2 := by norm_num [Fin.sum_univ_two]

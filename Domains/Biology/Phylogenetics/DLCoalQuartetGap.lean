@@ -10,7 +10,7 @@ module
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Quartet observations under duplication, loss and bounded coalescence
@@ -42,7 +42,10 @@ open scoped ENNReal NNReal
 
 namespace Biology.Phylogenetics.DLCoal
 
-private def positions (tipsOnly : Bool) : PlaneTree Unit → List (List Bool)
+/-- Addresses of all vertices, or just leaves when `tipsOnly` is true, in a rooted binary tree.
+The root has empty address and the children append `false` and `true`.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1 (address representation here). -/
+def positions (tipsOnly : Bool) : PlaneTree Unit → List (List Bool)
   | .leaf _ => [[]]
   | .node l r => (if tipsOnly then [] else [[]]) ++
       (positions tipsOnly l).map (false :: ·) ++ (positions tipsOnly r).map (true :: ·)
@@ -72,7 +75,19 @@ def ancestor : List Bool → List Bool → List Bool
   | x :: xs, y :: ys => if x = y then x :: ancestor xs ys else []
   | _, _ => []
 
-private def distance (m : Model) (v : List Bool) : ℝ :=
+/-- The ordered quartet displays `AB|CD` if the subtree rooted at the ancestor of one pair
+contains neither member of the other pair. Equivalently an edge separates the pairs.
+For the quartet interpretation the four addresses are distinct leaves.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §3 (restriction to a quartet). -/
+def displaysABCD (q : Fin 4 → List Bool) : Bool :=
+  let ab := ancestor (q 0) (q 1)
+  let cd := ancestor (q 2) (q 3)
+  (!ab.isPrefixOf (q 2) && !ab.isPrefixOf (q 3)) || (!cd.isPrefixOf (q 0) && !cd.isPrefixOf (q 1))
+
+/-- Root-to-vertex distance is the sum of incoming edge lengths over every prefix of `v`.
+For the distance interpretation, `v` is a vertex of the tree.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §4.1, proof of Lemma 14. -/
+def distance (m : Model) (v : List Bool) : ℝ :=
   (v.inits.map fun p => (m.edge p : ℝ)).sum
 
 /-- The depth `Δ` is the largest root-to-vertex distance, including the stem. The root
@@ -125,15 +140,15 @@ theorem maxExpectedCopies_le (m : Model) :
     exact (m.edge p).coe_nonneg
   rw [(hasSum_mul_prob m.birth.coe_nonneg m.loss.coe_nonneg hd).tsum_eq]
   by_cases h : 0 ≤ (m.birth : ℝ) - m.loss
-  · apply le_trans _ (le_max_right ..)
+  · refine le_trans ?_ (le_max_right ..)
     exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
       (le_foldMax 0 (List.mem_map.mpr ⟨v, hv, rfl⟩)) h)
   · exact (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge h) hd)).trans
       (le_max_left ..)
 
-/-- For `I ≥ 1` lineage counts `Nⱼ` with positive total `J`, the collision probability
-of two independent draws proportional to `Nⱼ` is `∑ Nⱼ²/J² ≥ 1/I`. Zero individual counts
-are allowed. This is the fixed-count step, before taking the conditional expectation.
+/-- Two independent draws proportional to lineage counts collide with probability `∑ Nⱼ²/J² ≥ 1/I`.
+The counts `Nⱼ` are natural numbers on `Fin I`; individual counts may be zero.
+The total `J` is strictly positive (hence `I ≥ 1`). This precedes conditional expectation.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §3, proofs of Lemmas 1 and 7. -/
 theorem lineageCollision_lower {I : ℕ} (N : Fin I → ℕ) (hJ : 0 < ∑ j, (N j : ℝ)) :
     1 / (I : ℝ) ≤ (∑ j, (N j : ℝ) ^ 2) / (∑ j, (N j : ℝ)) ^ 2 := by
@@ -147,8 +162,10 @@ theorem lineageCollision_lower {I : ℕ} (N : Fin I → ℕ) (hJ : 0 < ∑ j, (N
   rw [div_le_div_iff₀ (by exact_mod_cast hI) (sq_pos_of_pos hJ)]
   simpa [mul_comm] using hc
 
-/-- For one founder with nonnegative duplication rate `b`, larger loss rate `d`, and elapsed
-`time t ≥ 0`, survival at `t` has probability at least `exp ((b - d) t) (1 - b/d)`.
+/-- Single-founder survival at time `t` is at least `exp ((b - d) t) (1 - b/d)`.
+The duplication rate satisfies `0 ≤ b`.
+The loss rate satisfies `b < d`.
+Elapsed time satisfies `0 ≤ t`.
 This single-path estimate does not assume independent survival along shared species edges.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, proof of §4.1, Lemma 13. -/
 theorem founderSurvival_subcritical {b d t : ℝ} (hb : 0 ≤ b) (hbd : b < d) (ht : 0 ≤ t) :
@@ -161,15 +178,17 @@ theorem founderSurvival_subcritical {b d t : ℝ} (hb : 0 ≤ b) (hbd : b < d) (
   have hdE : 0 < d - b * E := by nlinarith [mul_le_mul_of_nonneg_left hE1 hb]
   have hnum : 0 ≤ (d - b) * E := mul_nonneg (by linarith) hE
   calc
-    E * (1 - b / d) = (d - b) * E / d := by field_simp; ring
+    E * (1 - b / d) = (d - b) * E / d := by field_simp
     _ ≤ (d - b) * E / (d - b * E) :=
       div_le_div_of_nonneg_left hnum hdE (by nlinarith [mul_nonneg hb hE])
     _ = (b - d) * E / (b * E - d) := by
       rw [← neg_div_neg_eq ((b - d) * E) (b * E - d)]
       congr 1 <;> ring
 
-/-- For a nonnegative loss rate `d`, greater duplication rate `b`, and time `t ≥ 0`, a
-single founder has survival probability at least `1 - d/b` at `t`, including pure birth.
+/-- Single-founder survival at time `t` is at least `1 - d/b`, including pure birth.
+The loss rate satisfies `0 ≤ d`.
+The duplication rate satisfies `d < b`.
+Elapsed time satisfies `0 ≤ t`.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, proof of §4.1, Lemma 13. -/
 theorem founderSurvival_supercritical {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 ≤ t) :
     1 - d / b ≤ 1 - extinctionProb b d t := by
@@ -181,9 +200,10 @@ theorem founderSurvival_supercritical {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < b)
   rw [one_sub_div hb.ne', div_le_div_iff₀ hb hden]
   nlinarith [mul_nonneg (sub_nonneg.mpr hdb.le) hd]
 
-/-- Under the survival-conditioned probability measure `P`, let `I` be the ancestral copy
-count as a real-valued integrable variable, at least one almost surely. Its inverse third
-moment is at least the inverse cube of its mean. No upper bound on the copy count is needed.
+/-- The inverse third moment of the ancestral count is at least the inverse cube of its mean.
+`P` is a probability measure on a measurable space (here, the survival-conditioned law).
+`I` is real-valued and integrable under `P`.
+`I ≥ 1` holds almost surely. No upper bound on the count is needed.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §4.3, Lemma 17, equation (19). -/
 theorem inverseCube_mean_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {I : Ω → ℝ} (hI : Integrable I P) (hpos : ∀ᵐ w ∂P, 1 ≤ I w) :
@@ -193,7 +213,7 @@ theorem inverseCube_mean_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   have hM : 0 < M := by linarith
   have hInv : Integrable (fun w => 1 / (I w) ^ 3) P := by
     apply (integrable_const (1 : ℝ)).mono'
-    · exact aestronglyMeasurable_const.div (hI.aestronglyMeasurable.pow 3)
+    · exact aestronglyMeasurable_const.div₀ (hI.aestronglyMeasurable.pow 3)
     · filter_upwards [hpos] with w hw
       have hw' : 0 < I w := by linarith
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
@@ -202,26 +222,33 @@ theorem inverseCube_mean_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   calc
     1 / M ^ 3 = (4 * M - 3 * M) / M ^ 4 := by field_simp; ring
     _ = ∫ w, (4 * M - 3 * I w) / M ^ 4 ∂P := by
-      rw [integral_div, integral_sub (integrable_const _) (hI.const_mul _), integral_const_mul]
+      rw [integral_div, integral_sub (integrable_const _) (hI.const_mul _), integral_const_mul 3 I]
       simp [M]
     _ ≤ _ := by
       apply integral_mono_ae (hInt.div_const _) hInv
       filter_upwards [hpos] with w hw
       have hx : 0 < I w := by linarith
+      change (4 * M - 3 * I w) / M ^ 4 ≤ 1 / (I w) ^ 3
       apply (div_le_div_iff₀ (pow_pos hM 4) (pow_pos hx 3)).mpr
       nlinarith only [mul_nonneg (sq_nonneg (I w - M))
         (show 0 ≤ 3 * I w ^ 2 + 2 * M * I w + M ^ 2 by positivity)]
 
--- A fork tagged with a species address is a speciation. At a duplication (`none`),
--- the first child is the daughter. The two independent child histories are exchangeable.
-private inductive Locus where
+/-- A single-founder locus history ends in a loss, an extant species tip, or a fork after
+elapsed time `t`. A species-labeled fork is a speciation. At an unlabeled duplication fork,
+the first child is the daughter; this orders the two independent, exchangeable offspring.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1. -/
+inductive Locus where
   | lost
   | tip (species : List Bool)
   | fork (time : ℝ) (species : Option (List Bool)) (left right : Locus)
 
--- Nonnegative integration over finite histories. The cutoff discards an unfinished
--- history, rather than substituting extinction for it. Taking the supremum removes it.
-private def forward (m : Model) : ℕ → PlaneTree Unit → List Bool → ℝ →
+/-- The one-copy forward integral, restricted to histories of height at most `k`.
+With remaining branch time `t ≥ 0`, no event has weight `exp (-(λ+μ)t)`. At time `u < t`
+the density of a loss or duplication is `μ` or `λ` times `exp (-(λ+μ)u)`. At a duplication
+two copies evolve independently along the remaining branch; at a speciation one enters each
+child. An unfinished history has zero weight rather than being treated as a lost copy.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1 (first-event integral). -/
+def forward (m : Model) : ℕ → PlaneTree Unit → List Bool → ℝ →
     (Locus → ℝ≥0∞) → ℝ≥0∞
   | 0, _, _, _, _ => 0
   | k + 1, tree, p, t, g =>
@@ -236,24 +263,31 @@ private def forward (m : Model) : ℕ → PlaneTree Unit → List Bool → ℝ �
         forward m k tree p (t - u) fun l =>
         forward m k tree p (t - u) fun r => g (.fork u none l r))
 
-private def locusMean (m : Model) (g : Locus → ℝ) : ℝ :=
+/-- Starting with one copy on the stem, take the supremum of finite-height integrals of
+the positive part of `g`, then convert to real. This gives the expectation for a nonnegative
+observable of finite mean; negative values are clipped and an infinite integral converts to zero.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1 (finite-history representation). -/
+def locusMean (m : Model) (g : Locus → ℝ) : ℝ :=
   (⨆ k, forward m k m.shape [] (m.edge []) (fun h => ENNReal.ofReal (g h))).toReal
 
--- Raw locus addresses of the copies crossing species vertex `v`. An extinct subtree
--- contributes no tips, but earlier species vertices on its path still count.
-private def copiesAt (v p : List Bool) : Locus → List (List Bool)
+/-- The locus addresses of all visits to species vertex `v` in a history entered at locus
+address `p`: match a tip or speciation labeled `v`, and concatenate the visits in its children.
+A lost copy gives no tip; a copy crossing `v` before extinction still counts there.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §§3.1–3.2, definition of `I`. -/
+def copiesAt (v p : List Bool) : Locus → List (List Bool)
   | .lost => []
   | .tip w => if v = w then [p] else []
   | .fork _ s l r => (if s = some v then [p] else []) ++
       copiesAt v (p ++ [false]) l ++ copiesAt v (p ++ [true]) r
 
-private abbrev Blocks := List (Finset (Fin 4))
-private abbrev Clades := Finset (Finset (Fin 4))
-
--- Unnormalized Kingman expectation, killing a history exactly when a daughter sends
--- multiple lineages past its top. No lineage starts in a lost copy.
-private def coal (chosen : Fin 4 → List Bool) (p : List Bool) (daughter : Bool) :
-    Locus → (Blocks → Clades → ℝ) → ℝ
+/-- Unnormalized Kingman expectation inside a locus history. Start a lineage at every extant
+copy, marked by its sampled labels, and combine the two lists at a fork. Run the ordinary
+coalescent over its incoming edge, retaining at most one exit lineage if it is a daughter.
+For the probabilistic interpretation the edge times are nonnegative and the four chosen
+addresses specify extant copies. A continuation consumes the exit lineages and their clades.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1, gene-tree process. -/
+def coal (chosen : Fin 4 → List Bool) (p : List Bool) (daughter : Bool) :
+    Locus → (List (Finset (Fin 4)) → Finset (Finset (Fin 4)) → ℝ) → ℝ
   | .lost, k => k [] ∅
   | .tip _, k =>
     let b := Finset.univ.filter fun j => chosen j = p
@@ -266,7 +300,12 @@ private def coal (chosen : Fin 4 → List Bool) (p : List Bool) (daughter : Bool
         branchStep t bs.length bs (al ∪ ar) fun j bs' cs =>
           if daughter && decide (1 < j) then 0 else k bs' cs
 
-private def geneWeight (h : Locus) (chosen : Fin 4 → List Bool) (event : Clades → ℝ) : ℝ :=
+/-- The Kingman weight of a quartet-clade observable jointly with the daughter constraints
+on a fixed locus history: finish all remaining root mergers by random joining.
+For probability weights the history has nonnegative edge times and `chosen` lists extant copies.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1. -/
+def geneWeight (h : Locus) (chosen : Fin 4 → List Bool)
+    (event : Finset (Finset (Fin 4)) → ℝ) : ℝ :=
   coal chosen [] false h fun bs cs =>
     ∫ hist, event (cs ∪ cladesAlong bs hist (bs.length - 1)) ∂randomJoining bs.length
 
@@ -287,7 +326,10 @@ inductive Observation where
   | same (vertex : List Bool) (u v : Fin 4)
   | split (u v : Fin 4)
 
-private def sampleMean (xs : List (List Bool)) (g : List Bool → ℝ) : ℝ :=
+/-- The mean of `g` under uniform selection from a nonempty list of extant copy addresses:
+sum over the list divided by its length. The empty list gives zero, encoding no sample.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §3. -/
+def sampleMean (xs : List (List Bool)) (g : List Bool → ℝ) : ℝ :=
   (xs.map g).sum / xs.length
 
 /-- Joint mass of the event that all four species have surviving copies, the optional
