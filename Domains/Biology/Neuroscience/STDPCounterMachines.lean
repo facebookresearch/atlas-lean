@@ -548,13 +548,15 @@ structure InputCells where
 /-- A synchronous update of the twenty cells of Fig. 6. The arguments are the current binary
 input lines, end line and the next value of the delayed, ε-inhibited read request. Excitatory
 and inhibitory signals enter the same weighted sum before thresholding or linear saturation.
+Following the Fig. 6 caption and supplement, c8 detects zero and c9 detects one; the arrows
+in the drawing interchange these two names and their outgoing coefficients.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (1), (4), Fig. 6;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
 def inputTick (z o stop read : ℚ) (s : InputCells) : InputCells :=
   ⟨sigmoid ((z + 3 * o + s.c1) / 4 - stop),
     sigmoid (s.c1 - z - o - s.c3 - 2 * s.c5 + 4 * s.c7), spike s.c4, spike (1 - z - o),
-    sigmoid (4 * s.c2 - 2), spike (4 * s.c2), sigmoid s.c2, spike s.c5, spike (s.c6 - s.c5),
-    sigmoid ((3 * s.c8 + s.c9 + s.c11) / 4), sigmoid (s.c10 + s.c6 - 1),
+    sigmoid (4 * s.c2 - 2), spike (4 * s.c2), sigmoid s.c2, spike (s.c6 - s.c5), spike s.c5,
+    sigmoid ((s.c8 + 3 * s.c9 + s.c11) / 4), sigmoid (s.c10 + s.c6 - 1),
     sigmoid (s.c10 + s.c13 - s.c15 - s.c16 - 2 * s.c17 + 4 * s.c18),
     sigmoid (s.c12 - 4 * s.c11 - s.c15), sigmoid (s.c12 + s.c13), read, spike s.c15,
     sigmoid (4 * s.c14 + 3 * s.c15 - 5), sigmoid (s.c14 + s.c15 - 1),
@@ -666,7 +668,7 @@ private lemma end_load (w : List Bool) :
   norm_num [unstack, inputTick, revPhase, v, sp_code, input_top, sp_empty]
 
 private def revMiddle (b : Bool) (t a : ℚ) : InputCells :=
-  ⟨0,t,1,1,0,0,0,bitVal b,bitVal (!b),0,a,a,0,0,0,0,0,0,0,0⟩
+  ⟨0,t,1,1,0,0,0,bitVal (!b),bitVal b,0,a,a,0,0,0,0,0,0,0,0⟩
 
 private lemma rev_next (b : Bool) (w acc : List Bool) (h : ℚ) (hh : h < 1) :
     unstack^[2] (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 (stackWeight acc) h) =
@@ -691,7 +693,7 @@ private lemma rev_next (b : Bool) (w acc : List Bool) (h : ℚ) (hh : h < 1) :
   rw [show (unstack^[2]) (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h) =
     unstack (unstack (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h)) from rfl, step₁]
   have hn : sigmoid (a - 4 * a) = 0 := clip_below (by dsimp [a]; linarith [ha.1])
-  have hc : sigmoid ((3 * bitVal b + bitVal (!b) + a) / 4) = stackWeight (b :: acc) := by
+  have hc : sigmoid ((bitVal (!b) + 3 * bitVal b + a) / 4) = stackWeight (b :: acc) := by
     convert sp_code (b :: acc) using 2
     cases b <;> simp only [bitVal, stackWeight, Bool.not_true, Bool.not_false, Bool.false_eq_true,
       ↓reduceIte, a] <;> ring
@@ -1439,6 +1441,7 @@ theorem circuit_simulates {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ :
 the sampled synaptic circuit accepts `w` iff the machine accepts `w`: there is a reached
 halt, no unread input remains, and the state-synapse code belongs to a final state. In
 particular a machine that consumes `0` and stops need not produce a terminal ε pulse.
+This per-machine equivalence does not prove Corollary 1 about Turing-recognizable languages.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1 and Corollary 1;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
@@ -1458,7 +1461,8 @@ theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀
 zero and one: use lower bound `1/4`, upper bound `3/4` and spacing `1/(4(m+1))` for `m+1` states.
 On every input the corrected sampled network preserves every configuration (terminal included),
 all labels on executed transitions and accepting halts. One input-independent budget suffices
-for both regular and ε blocks.
+for both regular and ε blocks. This is per-machine simulation, not the Turing-machine
+language-class equivalence of Corollary 1; the latter is not formalized here.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (2)–(8), Algorithm 1;
 https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem exists_simulating_circuit {m k : ℕ} (M : Machine m k) :
@@ -1724,9 +1728,10 @@ private theorem budget_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
         have hc := cap r
         simp (disch := omega) [serial, wire, et, ep, query, he, er, hx, hb, ed, Nat.sub_sub]
 
-/-- For any reached circuit sample, run the program with the *same* `18 + max 5 (3m)`
+/-- Assume `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`.
+For any reached circuit sample, run the active program with the same `18 + max 5 (3m)`
 ticks, independent of the word and transition. It finishes with the sampled successor (or a
-halt) and exactly the unused ticks that pad the block to this period. An outer `none` would
+halt) and exactly the number of ticks still to be executed after the active block. An outer `none` would
 mean exhaustion; `some (none, _)` is an ordinary halt. Each charged tick advances a module or
 transmission line; parallel branches use the longer of the two actual executions.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
@@ -1766,5 +1771,66 @@ theorem circuit_halts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ :
     simp only [Option.map_some, Option.some.injEq, exists_eq_left']
     rw [circuitStep, circuit_eq M h₀ h₁ hη hh, block_snapshot M hη hh]
     cases machineStep M c <;> simp
+
+/-- A synchronous state during a quiet interval consists of the entire input circuit and
+the full transmission, detector, state, and counter frame. The captured transition label is
+not fed into any neuron.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 6 and 8–13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+structure QuietFrame (m k : ℕ) where
+  input : InputCells
+  probe : ProbeFrame m k
+
+/-- Embed a settled boundary in the quiet circuit: no transmission pulses or detector
+outputs, silent state pre/post cells, and exactly the input, counter cells and weights stored
+at that boundary.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 6 and 8–13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def quietStart {k : ℕ} (m : ℕ) (s : Boundary k) : QuietFrame m k :=
+  ⟨s.input, ⟨none, none, none, none, none, 0, ⟨0, 0, s.control⟩, s.counts,
+    fun _ => false, fun _ => false, fun _ => false⟩⟩
+
+/-- One quiet clock tick applies Fig. 6 with all external inputs zero and clocks the whole
+probe in parallel, including its delay lines, state pair, counter synapses and detector cells.
+It does not hold the copy cells fixed or synthesize a new label.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 6 and 8–13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def idleTick {m k : ℕ} (lo hi η : ℚ) (s : QuietFrame m k) : QuietFrame m k :=
+  ⟨inputTick 0 0 0 0 s.input, probeTick lo hi η s.probe⟩
+
+/-- Project a quiet frame back to its boundary input circuit, state weight and counter
+circuits. Transmission and detector lines are not observations of the stored counters.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def quietBoundary {m k : ℕ} (s : QuietFrame m k) : Boundary k :=
+  ⟨s.input, s.probe.state.weight, s.probe.counters⟩
+
+private theorem idle_once {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (b : Bool) :
+    idleTick lo hi η (quietStart m (snapshot lo η c b)) = quietStart m (snapshot lo η c (!b)) := by
+  let v := lo + c.state.val * η
+  have hl : lo ≤ v := le_add_of_nonneg_right (by positivity)
+  have ht : v ≤ hi := le_trans (by dsimp [v]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  have hx : ∀ b, (snapshot lo η c b).input = readyInput (stackWeight c.unread) b := fun _ => rfl
+  have noOut (z : List Bool) : detectorOutput (false :: false :: z) = false := by
+    apply Bool.eq_false_iff.mpr
+    rw [detectorOutput_spec _ (by simp)]
+    intro h
+    exact Bool.noConfusion (h false (by simp))
+  unfold idleTick quietStart
+  rw [hx, hx, show inputTick 0 0 0 0 = unstack from rfl, ready_quiet]
+  simp only [probeTick, snapshot, restingCounter, Option.isSome_none, Bool.false_eq_true,
+    ↓reduceIte, Option.none_ne_some, mul_zero, zero_add, sub_zero, threshold, noOut]
+  congr 2
+  · exact state_quiet hl ht
+  · funext j; exact counter_quiet _
+
+private theorem idle_many {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (b : Bool) (n : ℕ) :
+    (idleTick lo hi η)^[n] (quietStart m (snapshot lo η c b)) =
+      quietStart m (snapshot lo η c (Bool.not^[n] b)) := by
+  induction n generalizing b with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply, idle_once hη hh, ih, Function.iterate_succ_apply]
 
 end STDPCounterMachine
