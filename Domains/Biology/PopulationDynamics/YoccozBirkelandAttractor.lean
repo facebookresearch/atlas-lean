@@ -268,8 +268,7 @@ private theorem seasonal_mass (p : Model) (θ : UnitAddCircle) (hy : p.A₀ + 1 
 private theorem floor_pos (p : Model) (hg : 2 < p.c₀ * p.m₀) : 0 < p.floor :=
   mul_pos (by linarith) (Real.rpow_pos_of_pos p.ceiling_pos _)
 
-private theorem ceiling_ge_one (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
-    1 ≤ p.ceiling := by
+private theorem seasonal_budget (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) : p.c₀ * p.m₀ ≤ p.ceiling := by
   have pos := p.winter_mem
   have h := intervalIntegral.integral_mono_interval
     (show p.A₀ ≤ p.A₀ + p.winter by linarith [pos.1])
@@ -280,6 +279,9 @@ private theorem ceiling_ge_one (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 
       (by fun_prop : Continuous _).intervalIntegrable ..)
   change p.c₀ ≤ _ at h
   nlinarith [mul_le_mul_of_nonneg_left h p.fertility_pos.le, p.survival_budget]
+
+private theorem ceiling_ge_one (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
+    1 ≤ p.ceiling := by linarith [p.seasonal_budget hy]
 
 private theorem production_lower (p : Model) (hg : 2 < p.c₀ * p.m₀) (hmax : 1 ≤ p.ceiling)
     {x : ℝ} (hx : x ∈ Icc p.floor p.ceiling) :
@@ -566,7 +568,7 @@ private theorem renewal_continuous {X : Type*} [TopologicalSpace X] (p : Model)
   intro a ha
   have h : 0 - a ∈ Icc (-p.A₁) 0 := ⟨by linarith [ha.2], by linarith [ha.1, p.age_pos]⟩
   change F (q.1, q.2 + (projIcc (-p.A₁) 0 _ (0 - a)).1) = _
-  rw [projIcc_of_mem h]
+  rw [projIcc_of_mem _ h]
 
 private noncomputable def start (p : Model) (z : p.State) (t : ℝ) : ℝ :=
   z.1.2 (projIcc _ _ (neg_nonpos.mpr p.maxAge_pos.le) t)
@@ -606,7 +608,7 @@ private theorem slab_stable (p : Model) (n : ℕ) (z : p.State) {t : ℝ} (ht : 
   | succ n ih =>
     by_cases h0 : t ≤ 0
     · rw [p.slab_past _ z h0, p.slab_past _ z h0]
-    · simp [slab, h0]
+    · simp only [slab, h0, ↓reduceIte]
       apply p.renewal_congr
       intro a ha
       apply ih
@@ -669,7 +671,7 @@ private noncomputable def evolve (p : Model) (s : ℝ≥0) (z : p.State) : p.Sta
   intro a ha
   have hmem : 0 - a ∈ Icc (-p.A₁) 0 := ⟨by linarith [ha.2], by linarith [p.age_pos, ha.1]⟩
   change p.trajectory z _ = p.trajectory z ((s : ℝ) + (projIcc (-p.A₁) 0 _ (0 - a)).1)
-  rw [projIcc_of_mem hmem]
+  rw [projIcc_of_mem _ hmem]
 
 private theorem trajectory_shift (p : Model) (z : p.State) (s : ℝ≥0) {x : ℝ} (hx : -p.A₁ ≤ x) :
     p.trajectory (p.evolve s z) x = p.trajectory z (s + x) := by
@@ -678,7 +680,7 @@ private theorem trajectory_shift (p : Model) (z : p.State) (s : ℝ≥0) {x : �
   · intro t ht
     rw [p.trajectory_past _ ht.2]
     change p.trajectory z ((s : ℝ) + (projIcc (-p.A₁) 0 _ t).1) = _
-    rw [projIcc_of_mem ht]
+    rw [projIcc_of_mem _ ht]
   · intro t ht ih
     refine (p.trajectory_solves _ ht).trans ?_
     refine Eq.trans ?_ (p.trajectory_solves z (t := (s : ℝ) + t) (add_nonneg s.2 ht)).symm
@@ -781,6 +783,54 @@ theorem trappingSet_compact (p : Model) (hg : 2 < p.c₀ * p.m₀) : IsCompact p
     have hn : ∀ u, 0 ≤ q.2 u := fun u => (p.floor_pos hg).le.trans (he.1 u).1
     exact ⟨⟨π q, hn, hq.2.trans (p.endpoint_eq q hn)⟩, he, rfl⟩
 
+/-- Under the age condition `A₀+1 ≤ A₁` and the growth condition `c₀ m₀ > 2`, the trapping
+region is nonempty at every year phase. A constant history can be chosen at that phase;
+this is an endpoint compatibility assertion, not a claim that the trajectory is constant.
+
+Sources: Derived here by the intermediate value theorem from Arlot, Marmi and Papini, §2,
+equation (2.1) and the bounds in Theorem 2.1. -/
+theorem exists_trappingState (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀)
+    (θ : UnitAddCircle) : ∃ z ∈ p.trappingSet, z.1.1 = θ ∧ ∃ v : ℝ, ∀ u, z.1.2 u = v := by
+  have bounds : p.floor ≤ p.ceiling := by
+    have h := Real.rpow_le_one_of_one_le_of_nonpos (p.ceiling_ge_one hy hg)
+      (show 1 - p.γ ≤ 0 by linarith [p.exponent])
+    exact (mul_le_mul_of_nonneg_left h (show 0 ≤ p.c₀ * p.m₀ / 2 by linarith)).trans
+      (by linarith [p.seasonal_budget hy])
+  let B (v : ℝ) := p.renewal θ (fun _ => v) 0
+  let mass := ∫ a in p.A₀..p.A₁, p.season (θ + ↑(0 - a)) * (1 - a / p.A₁)
+  have eqB (v : ℝ) : B v = (v * p.fertility v) * mass := by
+    unfold B renewal mass
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_congr fun _ _ => mul_assoc ..
+  have cont : ContinuousOn (fun v => B v - v) (Icc p.floor p.ceiling) := by
+    simp_rw [eqB]
+    exact ((p.regular.continuousOn.mono fun _ hv => (p.floor_pos hg).le.trans hv.1).mul
+      continuousOn_const).sub continuousOn_id
+  have lo := p.renewal_floor θ (ContinuousMap.const ℝ p.floor) (fun _ => (p.floor_pos hg).le)
+    hy hg 0 (fun _ _ => ⟨le_rfl, bounds⟩)
+  have hi := (p.renewal_mem_bounds θ (fun _ => p.ceiling) 0 (fun _ _ => p.ceiling_pos.le)).2
+  obtain ⟨v,hv,he⟩ := intermediate_value_Icc' bounds cont
+    (show (0 : ℝ) ∈ Icc (B p.ceiling - p.ceiling) (B p.floor - p.floor) from
+      ⟨sub_nonpos.mpr hi, sub_nonneg.mpr lo⟩)
+  have eq : B v = v := sub_eq_zero.mp he
+  let z : p.State := ⟨(θ, ContinuousMap.const _ v), fun _ => (p.floor_pos hg).le.trans hv.1,
+    eq.symm⟩
+  have hL : 0 < p.slope := mul_pos p.fertility_pos (by
+    linarith [(div_lt_one p.maxAge_pos).mpr p.ages])
+  refine ⟨z, ⟨fun _ => hv, fun u w => ?_⟩, rfl, v, fun _ => rfl⟩
+  change |v - v| ≤ _
+  simpa only [sub_self, abs_zero] using (mul_nonneg hL.le (abs_nonneg ((u : ℝ) - w)))
+
+private theorem core_nonempty (p : Model) {φ : Flow ℝ≥0 p.State} (hK : IsCompact p.trappingSet)
+    (hT : IsInvariant φ p.trappingSet) (hN : p.trappingSet.Nonempty) :
+    (⋂ n : ℕ, φ (n : ℝ≥0) '' p.trappingSet).Nonempty := by
+  apply IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+  · rintro n _ ⟨z,hz,rfl⟩
+    exact ⟨φ 1 z, hT 1 hz, by rw [Nat.cast_add, Nat.cast_one, φ.map_add]⟩
+  · exact fun _ => hN.image _
+  · exact hK.image (φ.continuous_toFun _)
+  · exact fun n => (hK.image (φ.continuous_toFun n)).isClosed
+
 /-- For positive ages `A₀ < A₁`, fertility scale `m₀ > 0`, exponent `γ ≥ 1` and winter length
 `0 < winter < 1`, suppose `N m(N)` is uniformly continuous on `[0,∞)`. Assume
 `m₀/2 ≤ m(N) ≤ m₀` on `[0,1]` and `min(1/2,N^(-γ)) m₀ ≤ m(N) ≤ m₀ N^(-γ)` for `N ≥ 1`.
@@ -790,20 +840,23 @@ where `c₀` integrates linear survival `1-a/A₁` from `A₀+winter` to `A₀+1
 `Nmax = m₀(A₁/2)(1-A₀/A₁)`, let `K` be the compatible phase-labelled histories on `[-A₁,0]`
 between `(c₀ m₀/2) Nmax^(1-γ)` and `Nmax`, with Lipschitz bound `m₀(3-A₀/A₁)`.
 Then `K` is compact and forward invariant for the constructed renewal semiflow. The intersection
-of its integer-time images is compact and maps onto
+of its integer-time images is nonempty, compact and maps onto
 itself at every nonnegative real time. Every neighborhood of this intersection contains
 all sufficiently late images of `K`. The attraction statement concerns `K`, not all histories.
 
 Sources: Arlot, Marmi and Papini, *Coupling the Yoccoz–Birkeland population model with price
-dynamics*, §2, Theorem 2.1(1),(3); uniform attraction on `K` is derived here. -/
+dynamics*, §2, Theorem 2.1(1),(3); nonemptiness and uniform attraction on `K` are derived here. -/
 theorem trappingSet_and_attractor (p : Model)
     (hage : max (2 * p.A₀) (p.A₀ + 1) ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
     let φ := p.semiflow
     let K := p.trappingSet
     let Λ := ⋂ n : ℕ, φ (n : ℝ≥0) '' K
-    IsCompact K ∧ IsInvariant φ K ∧ IsCompact Λ ∧ (∀ s, φ s '' Λ = Λ) ∧
+    IsCompact K ∧ IsInvariant φ K ∧ Λ.Nonempty ∧ IsCompact Λ ∧ (∀ s, φ s '' Λ = Λ) ∧
       ∀ U ∈ 𝓝ˢ Λ, ∀ᶠ s in atTop, φ s '' K ⊆ U :=
   ⟨p.trappingSet_compact hg, p.trappingSet_forward p.generates_semiflow hage hg,
+    p.core_nonempty (p.trappingSet_compact hg) (p.trappingSet_forward p.generates_semiflow hage hg)
+      (by obtain ⟨z,hz,_⟩ := p.exists_trappingState ((le_max_right ..).trans hage) hg 0
+          exact ⟨z,hz⟩),
     p.semiflow.compact_invariant_attracting_iInter_nat_image (p.trappingSet_compact hg)
       (p.trappingSet_forward p.generates_semiflow hage hg)⟩
 
