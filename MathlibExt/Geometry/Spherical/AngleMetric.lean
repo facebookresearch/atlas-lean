@@ -303,29 +303,28 @@ theorem existsUnique_linearIsometryEquiv_of_angle_eq [FiniteDimensional ℝ E]
 
 /-! ### The isometry group of the sphere -/
 
+/-- For points `x`, `y`, `x'`, `y'` of the unit sphere, `angle x' y' = angle x y` if and only if
+the chord distances agree: `dist x' y' = dist x y`. -/
+private lemma angle_eq_angle_iff_dist_eq (x y x' y' : sphere (0 : E) 1) :
+    angle (x' : E) y' = angle (x : E) y ↔ dist x' y' = dist x y := by
+  rw [Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · simp [norm_sub_eq_two_mul_sin, h]
+  · simp [angle, inner_eq_one_sub_norm_sub_sq, h]
+
 /-- An isometry of the unit sphere, for its chord metric, preserves angles. So the isometries of
 the sphere are also isometries of the angle metric `InnerProductGeometry.sphereAngleMetricSpace`
 (`isometry_sphereAngleMetricSpace_iff`). -/
 theorem angle_map_of_isometry {f : sphere (0 : E) 1 → sphere (0 : E) 1} (hf : Isometry f)
-    (x y : sphere (0 : E) 1) : angle (f x : E) (f y) = angle (x : E) y := by
-  have hd : ‖(f x : E) - f y‖ = ‖(x : E) - y‖ := by
-    simpa [Subtype.dist_eq, dist_eq_norm] using hf.dist_eq x y
-  unfold angle
-  rw [inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere (f x)) (norm_eq_of_mem_sphere (f y)),
-    inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere x) (norm_eq_of_mem_sphere y), hd,
-    norm_eq_of_mem_sphere, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere]
+    (x y : sphere (0 : E) 1) : angle (f x : E) (f y) = angle (x : E) y :=
+  (angle_eq_angle_iff_dist_eq x y (f x) (f y)).2 (hf.dist_eq x y)
 
 /-- A self-map of the unit sphere is an isometry for the chord metric of the sphere if and only if
 it preserves angles. -/
 theorem isometry_iff_angle_eq {f : sphere (0 : E) 1 → sphere (0 : E) 1} :
-    Isometry f ↔ ∀ x y : sphere (0 : E) 1, angle (f x : E) (f y) = angle (x : E) y := by
-  refine ⟨angle_map_of_isometry, fun hf ↦ Isometry.of_dist_eq fun x y ↦ ?_⟩
-  have hi := inner_eq_of_angle_eq hf x y
-  rw [inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere (f x)) (norm_eq_of_mem_sphere (f y)),
-    inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere x) (norm_eq_of_mem_sphere y)] at hi
-  have hsq : ‖(f x : E) - f y‖ ^ 2 = ‖(x : E) - y‖ ^ 2 := by linarith
-  simp only [Subtype.dist_eq, dist_eq_norm]
-  exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hsq
+    Isometry f ↔ ∀ x y : sphere (0 : E) 1, angle (f x : E) (f y) = angle (x : E) y :=
+  ⟨angle_map_of_isometry, fun hf ↦ Isometry.of_dist_eq fun x y ↦
+    (angle_eq_angle_iff_dist_eq x y (f x) (f y)).1 (hf x y)⟩
 
 /-- The restriction of a linear isometric equivalence of `E` to the unit sphere, as an element of
 Mathlib's isometry group `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1`. -/
