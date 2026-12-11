@@ -1,7 +1,7 @@
 # Face-side count for a spherical drawing
 
-Let a finite connected graph with at least one edge have a crossing-free
-drawing on the sphere $S^2$. Loops and parallel edges are allowed. For a face
+Let a finite graph with at least one vertex have a crossing-free drawing on
+the sphere $S^2$. Loops and parallel edges are allowed. For a face
 $F$, let $s(F)$ count the edge occurrences along its boundary, once for each
 side incident with $F$. An edge incident with the same face on both sides
 contributes two to that face's count. If $e$ is the number of edges, then
@@ -17,17 +17,7 @@ where the sum is over all faces of the drawing.
 ## Proof depends on
 
 - [Stereographic partial diffeomorphism](../../../../../differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-classes-of-riemannian-metrics/stereographic-partial-diffeomorph.md), using its underlying homeomorphism away from the projection pole.
-
-## Expansion
-
-Derived here, not stated by the cited sources: project stereographically from
-an interior point of a face, as in the proof of Bondy and Murty's Theorem 9.3.
-Removing that point does not split the face: paths through it can detour
-inside a small disk in the face. That face becomes the unbounded plane face,
-and every other face maps to a bounded plane face. The projection preserves
-all edges and which face lies on each side of each edge, including two sides
-incident with the same face. Thus the spherical side counts are the plane
-face degrees in Theorem 9.4, which sum to $2e$.
+- [A punctured ball is connected](../../../../../../Analysis/banach-spaces/normed-spaces/path-connectedness-in-normed-spaces/is-connected-ball-diff-singleton.md), for a disk in a local chart at the pole.
 
 ## Sources
 
