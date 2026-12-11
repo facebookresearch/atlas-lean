@@ -1,0 +1,474 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-! # Fossilized birth–death trees
+
+Time is age before the present. Fossil sampling does not remove the sampled lineage.
+The first-event recursion prunes unsampled lineages, retains degree-two sampled ancestors,
+and conditions on at least one sampled present-day tip. For the supercritical chart we also
+give the change of coordinates and the origin-conditioned density of a labeled, non-oriented
+tree. The tree datatype stores a traversal, not a probability distribution on label orders.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace Domains.Biology.FossilizedBirthDeath
+
+open MeasureTheory Set
+open scoped ENNReal
+
+/-- Constant per-lineage speciation, extinction and Poisson fossil-sampling rates `λ, μ, ψ ≥ 0`,
+and independent present-day sampling probability `0 < ρ ≤ 1`. Fossil sampling is nonremoving.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060. -/
+@[ext] structure Rates where
+  birth : ℝ
+  death : ℝ
+  fossil : ℝ
+  present : Set.Ioc (0 : ℝ) 1
+  birth_nonneg : 0 ≤ birth
+  death_nonneg : 0 ≤ death
+  fossil_nonneg : 0 ≤ fossil
+
+/-- The chart with `λ > μ > 0`, `ψ ≥ 0` and `0 < ρ ≤ 1`.
+Sources: Gavryushkina et al. (2017), Eq. (2), doi:10.1093/sysbio/syw060; chart domain as stated. -/
+abbrev GrowingRates := {p : Rates // 0 < p.death ∧ p.death < p.birth}
+
+/-- Net diversification `d > 0`, turnover `0 < ν < 1`, fossil proportion `0 ≤ s < 1`, and
+present-day sampling probability `0 < ρ ≤ 1`.
+Sources: Gavryushkina et al. (2017), Eq. (2), doi:10.1093/sysbio/syw060; ranges derived here. -/
+@[ext] structure Diversification where
+  net : Set.Ioi (0 : ℝ)
+  turnover : Set.Ioo (0 : ℝ) 1
+  sampling : Set.Ico (0 : ℝ) 1
+  present : Set.Ioc (0 : ℝ) 1
+
+private def forward (p : GrowingRates) : Diversification :=
+  let b := p.1.birth
+  let m := p.1.death
+  let f := p.1.fossil
+  have hb : 0 < b := p.2.1.trans p.2.2
+  have hmf : 0 < m + f := add_pos_of_pos_of_nonneg p.2.1 p.1.fossil_nonneg
+  { net := ⟨b - m, sub_pos.mpr p.2.2⟩
+    turnover := ⟨m / b, div_pos p.2.1 hb, (div_lt_one hb).2 p.2.2⟩
+    sampling := ⟨f / (m + f), div_nonneg p.1.fossil_nonneg hmf.le,
+      (div_lt_one hmf).2 (lt_add_of_pos_left _ p.2.1)⟩
+    present := p.1.present }
+
+private def backward (v : Diversification) : GrowingRates :=
+  let d := v.net.val
+  let r := v.turnover.val
+  let s := v.sampling.val
+  let b := d / (1 - r)
+  let m := r * b
+  have hb : 0 < b := div_pos v.net.property (sub_pos.mpr v.turnover.property.2)
+  have hm : 0 < m := mul_pos v.turnover.property.1 hb
+  exact ⟨⟨b, m, s * m / (1 - s), v.present, hb.le, hm.le,
+    div_nonneg (mul_nonneg v.sampling.property.1 hm.le) (sub_pos.mpr v.sampling.property.2).le⟩,
+    hm, (mul_lt_iff_lt_one_left hb).2 v.turnover.property.2⟩
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, the coordinates
+`(λ−μ, μ/λ, ψ/(μ+ψ), ρ)` give a bijection onto `d > 0`, `0 < ν < 1`, `0 ≤ s < 1`, `0 < ρ ≤ 1`.
+Its inverse is `λ = d/(1−ν)`, `μ = νλ`, `ψ = sμ/(1−s)`, with `ρ` unchanged.
+Sources: Gavryushkina et al. (2017), Eq. (2), doi:10.1093/sysbio/syw060, gives the forward
+coordinates; both inverse identities and all range bounds are derived here. -/
+def diversificationEquiv : GrowingRates ≃ Diversification where
+  toFun := forward
+  invFun := backward
+  left_inv p := by
+    let b := p.1.birth
+    let m := p.1.death
+    let f := p.1.fossil
+    have hb : 0 < b := p.2.1.trans p.2.2
+    have hm : 0 < m := p.2.1
+    have hmf : 0 < m + f := add_pos_of_pos_of_nonneg hm p.1.fossil_nonneg
+    have h₁ : 0 < 1 - m / b := sub_pos.mpr ((div_lt_one hb).2 p.2.2)
+    have h₂ : 0 < 1 - f / (m + f) := sub_pos.mpr ((div_lt_one hmf).2 (by linarith))
+    have hl : (b - m) / (1 - m / b) = b := by
+      apply (div_eq_iff h₁.ne').2; field_simp; ring
+    have hd : m / b * ((b - m) / (1 - m / b)) = m := by rw [hl]; field_simp
+    apply Subtype.ext
+    apply Rates.ext
+    · exact hl
+    · exact hd
+    · change f / (m + f) * (m / b * ((b - m) / (1 - m / b))) / (1 - f / (m + f)) = f
+      rw [hd]; apply (div_eq_iff h₂.ne').2; field_simp; ring
+    · rfl
+  right_inv v := by
+    let d := v.net.val
+    let r := v.turnover.val
+    let s := v.sampling.val
+    let b := d / (1 - r)
+    let m := r * b
+    have hr : 0 < 1 - r := sub_pos.mpr v.turnover.property.2
+    have hs : 0 < 1 - s := sub_pos.mpr v.sampling.property.2
+    have hb : 0 < b := div_pos v.net.property hr
+    have hm : 0 < m := mul_pos v.turnover.property.1 hb
+    have hmf : 0 < m + s * m / (1 - s) := add_pos_of_pos_of_nonneg hm
+      (div_nonneg (mul_nonneg v.sampling.property.1 hm.le) hs.le)
+    apply Diversification.ext
+    · apply Subtype.ext; change d / (1 - r) - r * (d / (1 - r)) = d
+      field_simp; ring
+    · apply Subtype.ext; change r * b / b = r; field_simp
+    · apply Subtype.ext; change s * m / (1 - s) / (m + s * m / (1 - s)) = s
+      apply (div_eq_iff hmf.ne').2; field_simp; ring
+    · rfl
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, the fossil proportion is the integral of the
+first-fossil density `ψ exp(−(μ+ψ)t)` over positive waiting times: the fossil clock rings
+before extinction when only these two independent clocks compete. For `ψ = 0` it never rings.
+Sources: Gavryushkina et al. (2017), Eq. (2), doi:10.1093/sysbio/syw060; integral derived here. -/
+theorem fossil_first (p : GrowingRates) :
+    (∫ t in Ioi (0 : ℝ), p.1.fossil * Real.exp (-(p.1.death + p.1.fossil) * t)) =
+      (diversificationEquiv p).sampling.val := by
+  have h := add_pos_of_pos_of_nonneg p.2.1 p.1.fossil_nonneg
+  rw [integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.mpr h)]
+  change _ = p.1.fossil / (p.1.death + p.1.fossil)
+  simp [div_eq_mul_inv]
+
+/-- A traversal of a reconstructed sampled tree: extant tip, terminal fossil of age `t`, fossil
+of age `t` directly ancestral to a sampled subtree, or bifurcation of age `t` with two sampled
+subtrees. Times are real ages; the support conditions are imposed separately. Taxon names and the
+arbitrary left/right enumeration do not enter the constant-rate density.
+Sources: Gavryushkina et al. (2014), Fig. 1 and Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+inductive SampledTree where
+  | extant
+  | tip (age : ℝ)
+  | ancestor (age : ℝ) (child : SampledTree)
+  | split (age : ℝ) (left right : SampledTree)
+
+private def mark (t : ℝ) : Option SampledTree → Option SampledTree
+  | none => some (.tip t)
+  | some g => some (.ancestor t g)
+
+private def join (t : ℝ) : Option SampledTree → Option SampledTree → Option SampledTree
+  | some l, some r => some (.split t l r)
+  | none, r => r
+  | l, none => l
+
+private def SampledTree.hasExtant : SampledTree → Bool
+  | .extant => true
+  | .tip _ => false
+  | .ancestor _ g => g.hasExtant
+  | .split _ l r => l.hasExtant || r.hasExtant
+
+-- At depth zero discard the unfinished history (zero mass, not an extinction event).
+private def finiteMass (p : Rates) : ℕ → ℝ → (Option SampledTree → ℝ≥0∞) → ℝ≥0∞
+  | 0, _, _ => 0
+  | n + 1, h, F =>
+    let a := p.birth + p.death + p.fossil
+    ENNReal.ofReal (Real.exp (-a * h)) *
+      (ENNReal.ofReal (1 - p.present.val) * F none + ENNReal.ofReal p.present.val * F (some .extant)) +
+    ∫⁻ t in Ioo 0 h, ENNReal.ofReal (Real.exp (-a * (h - t))) *
+      (ENNReal.ofReal p.death * F none +
+        ENNReal.ofReal p.fossil * finiteMass p n t (F ∘ mark t) +
+        ENNReal.ofReal p.birth * finiteMass p n t
+          (fun l => finiteMass p n t (fun r => F (join t l r))))
+
+/-- The origin-conditioned FBD event functional on reconstructed trees (with a traversal order).
+For `λ, μ, ψ ≥ 0`, `0 < ρ ≤ 1`, start a single lineage at `h > 0`. Over a gap `u` its no-event
+factor is `exp(−(λ+μ+ψ)u)`. A split of rate `λ` starts two independent copies; extinction of rate
+`μ` leaves no sample; a fossil of rate `ψ` marks a continuing copy. At zero, retain an extant tip
+with probability `ρ`. Prune empty branches: a fossil with sampled descendants is a unary node,
+not a tip. For a tree event `A`, take the supremum of its finite-depth history masses restricted
+to trees with an extant tip and divide by that for all such trees. The probability interpretation
+is for measurable events; no normalization theorem on a space of ranked labeled trees is asserted.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+first-event recursion for the described process. -/
+def fossilizedBirthDeath (p : Rates) (h : Set.Ioi (0 : ℝ)) (A : Set SampledTree) : ℝ≥0∞ := by
+  classical
+  let mass (S : Set SampledTree) := ⨆ n : ℕ, finiteMass p n h.val fun g => match g with
+    | none => 0
+    | some x => if x.hasExtant = true ∧ x ∈ S then 1 else 0
+  exact mass A / mass univ
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, `c₁ = √((λ−μ−ψ)² + 4λψ)`.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919. -/
+def c₁ (p : GrowingRates) : ℝ := √((p.1.birth - p.1.death - p.1.fossil) ^ 2 + 4 * p.1.birth * p.1.fossil)
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, `c₂ = −(λ−μ−2λρ−ψ)/c₁` (present-day sampling).
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+def c₂ (p : GrowingRates) : ℝ :=
+  -(p.1.birth - p.1.death - 2 * p.1.birth * p.1.present.val - p.1.fossil) / c₁ p
+
+private def denom (p : GrowingRates) (t : ℝ) : ℝ :=
+  Real.exp (-c₁ p * t) * (1 - c₂ p) + (1 + c₂ p)
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1` and real `t`, put `E = exp(−c₁t)` and
+`D = E(1−c₂)+(1+c₂)`. Then `p₀(t) = (λ+μ+ψ + c₁(E(1−c₂)−(1+c₂))/D)/(2λ)`.
+On ages `t ≥ 0` this is the model's no-sample factor, including both fossil and extant sampling.
+The expression is totalized by real division outside that time domain.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919. -/
+def p₀ (p : GrowingRates) (t : ℝ) : ℝ :=
+  (p.1.birth + p.1.death + p.1.fossil +
+    c₁ p * ((Real.exp (-c₁ p * t) * (1 - c₂ p) - (1 + c₂ p)) / denom p t)) / (2 * p.1.birth)
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1` and real `t`, `q(t) = 4E/[E(1−c₂)+(1+c₂)]²`,
+where `E = exp(−c₁t)`. The branch factor uses this expression on nonnegative ages; real division
+is totalized elsewhere.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919, factored. -/
+def q (p : GrowingRates) (t : ℝ) : ℝ := 4 * Real.exp (-c₁ p * t) / denom p t ^ 2
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, put `d = λ−μ`. This is
+`1−p̂₀(t) = ρd/[λρ+(λ(1−ρ)−μ)exp(−dt)]`. On `t ≥ 0` it is the probability factor for at least
+one sampled extant lineage, not `1−p₀(t)`; the expression uses total real division for all `t`.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+def extantSurvival (p : GrowingRates) (t : ℝ) : ℝ :=
+  let b := p.1.birth
+  let m := p.1.death
+  let r := p.1.present.val
+  r * (b - m) / (b * r + (b * (1 - r) - m) * Real.exp (-(b - m) * t))
+
+private theorem c₁_bounds (p : GrowingRates) :
+    p.1.birth - p.1.death + p.1.fossil ≤ c₁ p ∧ c₁ p ≤ p.1.birth + p.1.death + p.1.fossil := by
+  have hm := p.2.1
+  have hb := hm.trans p.2.2
+  have hf := p.1.fossil_nonneg
+  have h := Real.sq_sqrt (add_nonneg (sq_nonneg (p.1.birth - p.1.death - p.1.fossil))
+    (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hb.le) hf))
+  change c₁ p ^ 2 = _ at h
+  have hc : 0 ≤ c₁ p := Real.sqrt_nonneg _
+  constructor
+  · by_contra! hn
+    nlinarith [mul_self_lt_mul_self hc hn, mul_nonneg hm.le hf]
+  · by_contra! hn
+    nlinarith [mul_self_lt_mul_self (by linarith : 0 ≤ p.1.birth + p.1.death + p.1.fossil) hn,
+      mul_pos hb hm]
+
+/-- If `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, then `c₁ > 0`, also when `ψ = 0`.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919; derived here. -/
+theorem c₁_pos (p : GrowingRates) : 0 < c₁ p := by
+  linarith [(c₁_bounds p).1, p.2.2, p.1.fossil_nonneg]
+
+private theorem one_add_c₂_pos (p : GrowingRates) : 0 < 1 + c₂ p := by
+  unfold c₂
+  have hc := c₁_pos p
+  have hb := p.2.1.trans p.2.2
+  apply (mul_pos_iff_of_pos_right hc).mp
+  rw [add_mul, div_mul_cancel₀ _ hc.ne']
+  linarith [(c₁_bounds p).1, mul_pos hb p.1.present.property.1, p.1.fossil_nonneg]
+
+private theorem denom_pos (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) : 0 < denom p t := by
+  let E := Real.exp (-c₁ p * t)
+  have hE : 0 < E := Real.exp_pos _
+  have hE' : E ≤ 1 := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith [c₁_pos p]) ht)
+  change 0 < E * (1 - c₂ p) + (1 + c₂ p)
+  linarith [mul_nonneg (one_add_c₂_pos p).le (sub_nonneg.mpr hE')]
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1` and age `t ≥ 0`, the branch factor `q(t)` is positive.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919; derived here. -/
+theorem q_pos (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) : 0 < q p t :=
+  div_pos (mul_pos (by norm_num) (Real.exp_pos _)) (sq_pos_of_pos (denom_pos p ht))
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1` and `t ≥ 0`, the branch factor is also
+`4/[2(1−c₂²)+exp(−c₁t)(1−c₂)²+exp(c₁t)(1+c₂)²]`.
+Sources: Gavryushkina et al. (2014), Eq. (1) with the `c₂` of Eq. (2),
+doi:10.1371/journal.pcbi.1003919; equivalence of the two forms derived here. -/
+theorem q_expanded (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) :
+    q p t = 4 / (2 * (1 - c₂ p ^ 2) + Real.exp (-c₁ p * t) * (1 - c₂ p) ^ 2 +
+      Real.exp (c₁ p * t) * (1 + c₂ p) ^ 2) := by
+  let E := Real.exp (-c₁ p * t)
+  have he : 0 < E := Real.exp_pos _
+  have hinv : Real.exp (c₁ p * t) = E⁻¹ := by simp [E, neg_mul, Real.exp_neg]
+  rw [hinv]
+  have hh : 2 * (1 - c₂ p ^ 2) + E * (1 - c₂ p) ^ 2 + E⁻¹ * (1 + c₂ p) ^ 2 =
+      denom p t ^ 2 / E := by
+    change _ = (E * (1 - c₂ p) + (1 + c₂ p)) ^ 2 / E
+    field_simp; ring
+  change 4 * E / denom p t ^ 2 = 4 / _
+  rw [hh]; field_simp [(denom_pos p ht).ne']; ring
+
+/-- At the present, `p₀(0) = 1−ρ` and `q(0) = 1` for `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919; derived here. -/
+theorem at_present (p : GrowingRates) : p₀ p 0 = 1 - p.1.present.val ∧ q p 0 = 1 := by
+  have hd : denom p 0 = 2 := by simp [denom]; ring
+  have hb := p.2.1.trans p.2.2
+  have hc := c₁_pos p
+  constructor
+  · simp only [p₀, hd, mul_zero, Real.exp_zero, one_mul, c₂]
+    field_simp; ring
+  · norm_num [q, hd]
+
+/-- If `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1` and `t ≥ 0`, then `0 ≤ p₀(t) < 1`.
+Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919; derived here. -/
+theorem p₀_mem (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) : p₀ p t ∈ Set.Ico 0 1 := by
+  let b := p.1.birth
+  let m := p.1.death
+  let f := p.1.fossil
+  let r := p.1.present.val
+  let E := Real.exp (-c₁ p * t)
+  let D := denom p t
+  let u := (1 + c₂ p) * (1 - E)
+  let L := (b + m + f - c₁ p) / (2 * b)
+  have hb : 0 < b := p.2.1.trans p.2.2
+  have hr : 0 < r := p.1.present.property.1
+  have hr' : r ≤ 1 := p.1.present.property.2
+  have he : 0 < E := Real.exp_pos _
+  have he' : E ≤ 1 := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (c₁_pos p).le) ht)
+  have hD : 0 < D := denom_pos p ht
+  have hu : 0 ≤ u := mul_nonneg (one_add_c₂_pos p).le (sub_nonneg.mpr he')
+  have hL : 0 ≤ L := div_nonneg (sub_nonneg.mpr (c₁_bounds p).2) (by positivity)
+  have hL' : L < 1 := (div_lt_one (by positivity : 0 < 2 * b)).2 (by
+    have h : b - m + f ≤ c₁ p := (c₁_bounds p).1
+    have h' : m < b := p.2.2
+    linarith)
+  have hsum : D = 2 * E + u := by dsimp [D, denom, E, u]; ring
+  have hc₂ : c₂ p * c₁ p = -(b - m - 2 * b * r - f) := div_mul_cancel₀ _ (c₁_pos p).ne'
+  have hw : p₀ p t * D = 2 * E * (1 - r) + u * L := by
+    change ((b + m + f + c₁ p * ((E * (1 - c₂ p) - (1 + c₂ p)) / D)) / (2 * b)) * D = _
+    have hden : D = E * (1 - c₂ p) + (1 + c₂ p) := rfl
+    have hcenter : r * (2 * b) = c₂ p * c₁ p + b - m - f := by linarith only [hc₂]
+    rw [div_mul_eq_mul_div, div_eq_iff (by positivity : 2 * b ≠ 0), add_mul,
+      mul_assoc (c₁ p), div_mul_cancel₀ _ hD.ne']
+    dsimp only [u, L]
+    rw [add_mul, mul_assoc ((1 + c₂ p) * (1 - E)), div_mul_cancel₀ _ (by positivity : 2 * b ≠ 0),
+      hden, mul_assoc (2 * E), sub_mul, hcenter]
+    ring
+  constructor
+  · exact (nonneg_of_mul_nonneg_left (by rw [hw]; positivity) hD)
+  · apply (mul_lt_mul_iff_left₀ hD).mp
+    rw [hw, one_mul, hsum]
+    nlinarith [mul_pos he hr, mul_nonneg hu (sub_nonneg.mpr hL'.le)]
+
+/-- If `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, `t ≥ 0`, the extant-sample conditioning factor is in `(0,1]`.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919; derived here. -/
+theorem extantSurvival_mem (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) :
+    extantSurvival p t ∈ Set.Ioc 0 1 := by
+  let b := p.1.birth
+  let m := p.1.death
+  let r := p.1.present.val
+  let d := b - m
+  let E := Real.exp (-d * t)
+  have hb : 0 < b := p.2.1.trans p.2.2
+  have hm : 0 < m := p.2.1
+  have hd : 0 < d := sub_pos.mpr p.2.2
+  have hr : 0 < r := p.1.present.property.1
+  have hr' : r ≤ 1 := p.1.present.property.2
+  have he : 0 < E := Real.exp_pos _
+  have he' : E ≤ 1 := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
+  have hD : 0 < b * r + (b * (1 - r) - m) * E := by
+    have h := mul_nonneg (mul_nonneg hb.le hr.le) (sub_nonneg.mpr he')
+    dsimp only [d] at hd ⊢
+    nlinarith [mul_pos hd he]
+  change 0 < r * d / _ ∧ r * d / _ ≤ 1
+  refine ⟨div_pos (mul_pos hr hd) hD, (div_le_one hD).2 ?_⟩
+  have h₁ := mul_nonneg (mul_nonneg hm.le hr.le) (sub_nonneg.mpr he')
+  have h₂ := mul_nonneg (mul_nonneg hd.le he.le) (sub_nonneg.mpr hr')
+  dsimp only [d] at h₂ ⊢
+  linarith
+
+/-- Sufficient node data in the FBD density: number `n` of extant tips, number `k` of sampled
+ancestors, bifurcation ages `xᵢ`, and terminal-fossil ages `yᵢ` (their count is `m`).
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+structure Events where
+  living : ℕ
+  ancestors : ℕ
+  splits : List ℝ
+  tips : List ℝ
+
+/-- For any reconstructed tree, read its extant-tip and unary-fossil counts and its bifurcation
+and terminal-fossil ages in traversal order. Unary-fossil ages do not enter these statistics.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+def SampledTree.events : SampledTree → Events
+  | .extant => ⟨1, 0, [], []⟩
+  | .tip t => ⟨0, 0, [], [t]⟩
+  | .ancestor _ g => { g.events with ancestors := g.events.ancestors + 1 }
+  | .split t l r =>
+    ⟨l.events.living + r.events.living, l.events.ancestors + r.events.ancestors,
+      t :: (l.events.splits ++ r.events.splits), l.events.tips ++ r.events.tips⟩
+
+/-- Every reconstructed tree with `m` terminal fossil tips and `n` extant tips has exactly
+`m+n−1` bifurcations, irrespective of the number of unary sampled ancestors.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919; proved by counting. -/
+theorem SampledTree.bifurcation_count (g : SampledTree) :
+    g.events.splits.length + 1 = g.events.tips.length + g.events.living := by
+  induction g with
+  | extant | tip => rfl
+  | ancestor t g ih => exact ih
+  | split t l r il ir => simp only [events, List.length_cons, List.length_append]; omega
+
+/-- The present is at age zero; `g.Dated h` requires every node to be younger than its parent
+(starting from the origin `h`), and every fossil and bifurcation to be strictly older than zero.
+Ages in disjoint subtrees may coincide in this evaluator; Eq. (2) is a density on ranked trees.
+Sources: Gavryushkina et al. (2014), Fig. 1 and Eq. (2), doi:10.1371/journal.pcbi.1003919. -/
+def SampledTree.Dated : SampledTree → ℝ → Prop
+  | .extant, h => 0 < h
+  | .tip t, h => 0 < t ∧ t < h
+  | .ancestor t g, h => (0 < t ∧ t < h) ∧ g.Dated t
+  | .split t l r, h => (0 < t ∧ t < h) ∧ l.Dated t ∧ r.Dated t
+
+-- Accumulate factors from the edges, before cancellation of q at the intermediate nodes.
+private def edgeWeight (p : GrowingRates) : SampledTree → ℝ → ℝ
+  | .extant, h => q p h * p.1.present.val
+  | .tip t, h => q p h / q p t * (p.1.fossil * p₀ p t)
+  | .ancestor t g, h => q p h / q p t * p.1.fossil * edgeWeight p g t
+  | .split t l r, h => q p h / q p t * (2 * p.1.birth) * edgeWeight p l t * edgeWeight p r t
+
+/-- Edge-recursive evaluation of the origin-conditioned FBD density for `λ > μ > 0`, `ψ ≥ 0`,
+`0 < ρ ≤ 1` on a non-oriented labeled sampled tree represented by a traversal `g`, at origin age
+`h`. It is zero unless ages decrease along edges, interior and fossil ages are positive, and there
+is an extant sample. Each edge from age `a` to `b` supplies `q(a)/q(b)`; a split supplies `2λ`,
+a unary fossil `ψ`, a terminal fossil `ψ p₀(b)`, and an extant tip `ρ` (with `q(0)=1`). Divide by
+`(m+k)!` for `m` terminal fossils and `k` sampled ancestors, and by `1−p̂₀(h)` for extant sampling.
+This is a per-labeled-tree density, not a mass for an unordered, unlabeled topology.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919; edge factorization. -/
+def treeDensity (p : GrowingRates) (g : SampledTree) (h : ℝ) : ℝ := by
+  classical
+  exact if g.Dated h ∧ 0 < g.events.living then
+    edgeWeight p g h / (g.events.tips.length + g.events.ancestors).factorial / extantSurvival p h
+  else 0
+
+private def nodeProduct (p : GrowingRates) (e : Events) : ℝ :=
+  p.1.fossil ^ e.ancestors * p.1.present.val ^ e.living *
+    (e.splits.map (fun t => 2 * p.1.birth * q p t)).prod *
+    (e.tips.map (fun t => p.1.fossil * p₀ p t / q p t)).prod
+
+private theorem edge_product (p : GrowingRates) (g : SampledTree) {h : ℝ} (hg : g.Dated h) :
+    edgeWeight p g h = q p h * nodeProduct p g.events := by
+  induction g generalizing h with
+  | extant => simp [edgeWeight, nodeProduct, SampledTree.events]
+  | tip t => simp [edgeWeight, nodeProduct, SampledTree.events]; ring
+  | ancestor t g ih =>
+    have hq := (q_pos p hg.1.1.le).ne'
+    rw [edgeWeight, ih hg.2]
+    simp only [nodeProduct, SampledTree.events, pow_succ]
+    field_simp [hq] <;> ring
+  | split t l r il ir =>
+    have hq := (q_pos p hg.1.1.le).ne'
+    rw [edgeWeight, il hg.2.1, ir hg.2.2]
+    simp only [nodeProduct, SampledTree.events, List.map_cons, List.map_append,
+      List.prod_cons, List.prod_append, pow_add]
+    field_simp [hq] <;> ring
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, strictly descending ages from the origin `h` with
+positive fossil and bifurcation ages, and `n > 0` sampled extant tips, the density of each labeled,
+non-oriented tree is `ψᵏρⁿ q(h) / ((m+k)! (1−p̂₀(h)))` times the product of `2λ q(xᵢ)` over its
+`m+n−1` bifurcations and of `ψ p₀(yᵢ)/q(yᵢ)` over its `m` terminal fossils. The `k` unary fossil
+events contribute `ψᵏ` regardless of their ages. Empty products are one.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919; used by
+Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060. -/
+theorem treeDensity_eq_product (p : GrowingRates) (g : SampledTree) {h : ℝ}
+    (hg : g.Dated h) (hn : 0 < g.events.living) :
+    treeDensity p g h =
+      p.1.fossil ^ g.events.ancestors * p.1.present.val ^ g.events.living * q p h /
+        ((g.events.tips.length + g.events.ancestors).factorial * extantSurvival p h) *
+        (g.events.splits.map (fun t => 2 * p.1.birth * q p t)).prod *
+        (g.events.tips.map (fun t => p.1.fossil * p₀ p t / q p t)).prod := by
+  rw [treeDensity, if_pos ⟨hg, hn⟩, edge_product p g hg]
+  simp only [nodeProduct, div_eq_mul_inv, mul_inv_rev]; ring
+
+end Domains.Biology.FossilizedBirthDeath
