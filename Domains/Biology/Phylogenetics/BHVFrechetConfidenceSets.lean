@@ -11,6 +11,7 @@ public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.Probability.Statistics.GaussianWaldCoverage
 public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
 public import MathlibExt.Probability.Distributions.SnedecorF
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
 /-!
@@ -138,8 +139,8 @@ private lemma norm_diag (c : ℝ) (hc : 0 ≤ c) : ‖plane c c‖ = c * √2 :=
 private lemma projected_base (k : Fin 3) : projected (plane 1 1) k =
     ![plane (1000 / 499) (1999 / 499), plane 1000 1, plane (-2) (-2)] k := by
   fin_cases k <;> simp [projected, tree, coords_chart, norm_diag 1 (by norm_num),
-    norm_diag 2 (by norm_num), show (√(2 : ℝ)) ≠ 0 by positivity] <;>
-    ext i <;> fin_cases i <;> norm_num
+    norm_diag 2 (by norm_num)] <;>
+    ext i <;> fin_cases i <;> norm_num <;> field_simp
 
 /-- The population average of the three modified log images at `(1,1)` equals the base.
 Inputs: `j` selects either coordinate.
@@ -147,7 +148,7 @@ Sources: Barden, Le and Owen, arXiv:1409.7602, Lemma 3, (10); the identity for t
 is computed here. -/
 theorem projected_mean (j : Fin 2) : ∑ k, mass k * projected (plane 1 1) k j = 1 := by
   simp_rw [projected_base]
-  fin_cases j <;> norm_num [mass, Fin.sum_univ_succ, plane]
+  fin_cases j <;> norm_num [mass, Fin.sum_univ_succ]
 
 /-- The covariance of the three log images is the mass-weighted sum of their centered outer
 products, with center `(1,1)`.
@@ -187,7 +188,8 @@ noncomputable def transformedCov : Matrix (Fin 2) (Fin 2) ℝ :=
   adjustment.transpose * logCov * adjustment
 
 private lemma transformed_psd : transformedCov.PosSemidef := by
-  simpa [transformedCov, Matrix.conjTranspose] using logCov_psd.conjTranspose_mul_mul_same adjustment
+  have he : adjustment.conjTranspose = adjustment.transpose := by ext i j; rfl
+  simpa only [transformedCov, he] using logCov_psd.conjTranspose_mul_mul_same adjustment
 
 /-- The second marginal variance is inflated by the exact factor `373/48`.
 Sources: derived here from the covariance transformation in Barden, Le and Owen,
@@ -238,7 +240,7 @@ theorem gaussian_undercoverage :
       rw [div_pow, hσ]
       dsimp [v]
       rw [second_variance_ratio, logCov_eq]
-      norm_num <;> ring_nf)
+      norm_num <;> ring_nf <;> exact le_rfl)
   refine h.trans_lt ((GaussianWald.std_normal_interval_upper (r := 22 / 25)
     (by norm_num)).trans_lt ?_)
   rw [div_lt_iff₀ (by positivity)]
@@ -269,8 +271,8 @@ private lemma same_chart (s : Bool) (x y a b : ℝ≥0) :
     · exact ⟨1, h₁⟩
     · exact (lt_irrefl _ h).elim
   intro C D hC hD
-  obtain ⟨i, rfl⟩ := hC.elim supp supp
-  obtain ⟨j, rfl⟩ := hD.elim supp supp
+  obtain ⟨i, rfl⟩ := hC.elim (supp C) (supp C)
+  obtain ⟨j, rfl⟩ := hD.elim (supp D) (supp D)
   exact compat_edge s i j
 
 private lemma segment_chart (s : Bool) (x y a b : ℝ≥0) :
@@ -346,7 +348,8 @@ private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
     calc dist (fold u T) (fold u U) = |‖coords true T‖ - ‖coords true U‖| := by
            simp only [fold, ht, hv, zero_sub]
            rw [dist_neg_neg, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs, hu, mul_one]
-         _ ≤ dist (coords true T) (coords true U) := abs_norm_sub_norm_le_dist _ _
+         _ ≤ dist (coords true T) (coords true U) := by
+           rw [dist_eq_norm]; exact abs_norm_sub_norm_le _ _
          _ ≤ _ := proj_le true T U
 
 private lemma chain_lower {E : Type*} [PseudoMetricSpace E] (k : ℕ) (p : Fin (k + 1) → E) :
