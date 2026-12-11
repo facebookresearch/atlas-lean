@@ -14,7 +14,7 @@ comparing the real bounds by their images in the extended nonnegative reals.
 
 ## Proof depends on
 
-- [Positive-height real bridge-mass estimate (requires a trace and sum bridge)](critical-honeycomb-strip-mass-and-displacement.md)
+- [Positive-height real bridge-mass estimate (requires a trace and sum bridge)](critical-strip/bridge-mass-decay.md)
 - Critical strip mass lower and upper estimates and identification of the weights with the exact strict-bridge sum.
 
 ## Expansion
