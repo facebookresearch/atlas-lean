@@ -30,6 +30,10 @@ example : IsCollectiveFit (fun _ : Fin 4 => (0 : ℝ)) v (.refl ℝ ℝ) 1 := by
 example (i : Fin 4) : fluctuation (fun _ : Fin 4 => (0 : ℝ)) v (.refl ℝ ℝ) 1 i = v i := by
   norm_num [fluctuation, centered, v, Fin.sum_univ_succ]
 
+-- A pure expansion by two plus a translation has no residual at either animal.
+example (i : Fin 2) : fluctuation (![1, 3] : Fin 2 → ℝ) ![12, 16] (.refl ℝ ℝ) 2 i = 0 := by
+  fin_cases i <;> norm_num [fluctuation, centered, Fin.sum_univ_succ]
+
 private theorem energy : meanSquare v = 1 := by
   norm_num [meanSquare, Real.inner_apply, v, Fin.sum_univ_succ]
 
@@ -47,11 +51,13 @@ private theorem middle_pairs : radialPairs x (Set.Ioo 2 (2 + 3 / 2)) =
 
 private theorem near_bin : connectedCorrelation x v 0 (3 / 2) = some 1 := by
   classical
-  norm_num [connectedCorrelation, near_pairs, energy, unit_fluctuations, v, Real.inner_apply]
+  simp only [connectedCorrelation, near_pairs, energy, unit_fluctuations]
+  norm_num [v, Real.inner_apply]
 
 private theorem middle_bin : connectedCorrelation x v 2 (3 / 2) = some 0 := by
   classical
-  norm_num [connectedCorrelation, middle_pairs, energy, unit_fluctuations, v, Real.inner_apply]
+  simp only [connectedCorrelation, middle_pairs, energy, unit_fluctuations]
+  norm_num [v, Real.inner_apply]
 
 private theorem first_zero : IsCorrelationLength x v {0, 2} (3 / 2) 2 := by
   refine ⟨⟨by simp, by norm_num, middle_bin⟩, ?_⟩
@@ -67,7 +73,8 @@ example : susceptibility x v ⟨2, first_zero⟩ = 1 / 2 := by
   have h : radialPairs x (Set.Iic 2) = {(0, 1), (1, 0)} := by
     ext ⟨i, j⟩
     fin_cases i <;> fin_cases j <;> norm_num [radialPairs, x, Real.dist_eq, Set.mem_Iic]
-  norm_num [susceptibility, cumulativeCorrelation, h, unit_fluctuations, v, Real.inner_apply]
+  simp only [susceptibility, cumulativeCorrelation, h, unit_fluctuations]
+  norm_num [v, Real.inner_apply]
 
 -- At the diameter the most distant pair is included as well.
 example : cumulativeCorrelation x v 7 = -1 := by
@@ -82,7 +89,8 @@ example : connectedCorrelation x v 0 1 = none := by
   have h : radialPairs x (Set.Ioo 0 (0 + 1)) = ∅ := by
     ext ⟨i, j⟩
     fin_cases i <;> fin_cases j <;> norm_num [radialPairs, x, Real.dist_eq, Set.mem_Ioo]
-  simp [connectedCorrelation, h]
+  simp only [connectedCorrelation, h]
+  simp
 
 -- Even a populated bin has no measured value when all the residuals vanish.
 example : connectedCorrelation x (fun _ => (0 : ℝ)) 0 (3 / 2) = none := by

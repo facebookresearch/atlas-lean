@@ -11,9 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Connected velocity correlations in a finite swarm
@@ -79,7 +77,6 @@ private theorem centered_rigid [Nonempty ι] (x : ι → E) (T : E ≃ₗᵢ[ℝ
   have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   simp [centered, sum_add_distrib, ← Nat.cast_smul_eq_nsmul ℝ, smul_add, smul_smul, hn,
     map_sub, map_smul, map_sum]
-  <;> abel
 
 /-- For two nonempty finite frames, independent translations of the frames leave the
 residual unchanged, and a common orthogonal change of coordinates `T` rotates it by `T`,
@@ -112,6 +109,13 @@ theorem self_correlation_eq_one (v : ι → E) (hv : 0 < meanSquare v) :
       ← Finset.mul_sum, mul_div_assoc]
   change meanSquare (fun i => (Real.sqrt (meanSquare v))⁻¹ • v i) = 1
   rw [hscale, ← mul_inv_rev, Real.mul_self_sqrt hv.le, inv_mul_cancel₀ hv.ne']
+
+/-- For two nonempty finite frames, any orthogonal map and real dilatation, the sum over
+all ordered pairs of inner products of the **unscaled** fitted-motion residuals is zero.
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Eq. (7), Text S1 §2; derived here. -/
+theorem fluctuation_all_pairs_sum [Nonempty ι] (x y : ι → E) (R : E ≃ₗᵢ[ℝ] E) (a : ℝ) :
+    ∑ i, ∑ j, ⟪fluctuation x y R a i, fluctuation x y R a j⟫_ℝ = 0 := by
+  simp_rw [← inner_sum, sum_fluctuation, inner_zero_right, Finset.sum_const_zero]
 
 /-- For any finite zero-sum residuals (including the zero family), the sum over **all**
 ordered pairs of inner products of dimensionless fluctuations is zero.
@@ -259,7 +263,7 @@ theorem susceptibility_first_peak {P : Type*} [PseudoMetricSpace P] (x : ι → 
   intro r hr
   by_contra! hlt
   obtain ⟨i, j, hij, hlo, hhi, hw⟩ := hstrict r hr.1 hlt
-  letI : Nonempty ι := ⟨i⟩
+  let _ : Nonempty ι := ⟨i⟩
   apply (not_lt_of_ge (hr.2 r₀.val hr₀))
   rw [cumulative_by_shell, cumulative_by_shell]
   apply div_lt_div_of_pos_right _ (Nat.cast_pos.mpr Fintype.card_pos)
@@ -276,7 +280,7 @@ theorem susceptibility_first_peak {P : Type*} [PseudoMetricSpace P] (x : ι → 
 
 private theorem dimensionless_rigid (v : ι → E) (T : E ≃ₗᵢ[ℝ] E) (i : ι) :
     dimensionless (fun j => T (v j)) i = T (dimensionless v i) := by
-  simp [dimensionless, meanSquare, T.inner_map_map, map_smul]
+  simp [dimensionless, meanSquare, map_smul]
 
 private theorem radialPairs_rigid (x : ι → E) (T : E ≃ₗᵢ[ℝ] E) (b : E) (B : Set ℝ) :
     radialPairs (fun i => T (x i) + b) B = radialPairs x B := by
