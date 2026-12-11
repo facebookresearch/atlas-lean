@@ -46,7 +46,7 @@ theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)
     linarith [add_one_le_exp x]
   have derivF {v : ℝ} (hv : 0 < v) (a : ℝ) : HasDerivAt (F · a) (D v a) v := by
     convert (((hasDerivAt_const v (-(r * a))).div (hasDerivAt_id v) hv.ne').exp.const_mul
-      (ψ a)) using 1 <;> dsimp [F, D] <;> ring
+      (ψ a)) using 1 <;> dsimp [F, D]; ring
   have der {v : ℝ} (hv : 0 < v) : HasDerivAt (fun u => ∫ a in Ioi 0, F u a)
       (∫ t in Ioi 0, K t * ψ (v * t)) v := by
     have hint : IntegrableOn (F v) (Ioi 0) := by
@@ -79,7 +79,6 @@ theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)
     dsimp [K, D]
     rw [show -(r * (v * t)) / v = -(r * t) by field_simp]
     field_simp
-    <;> ring
   have kit {v : ℝ} (hv : 0 < v) : IntegrableOn (fun t => K t * ψ (v * t)) (Ioi 0) := by
     have hs := (integrableOn_Ioi_comp_mul_left_iff ψ 0 hv).mpr (by simpa using hi)
     apply hs.mono' (by dsimp [K]; fun_prop)
