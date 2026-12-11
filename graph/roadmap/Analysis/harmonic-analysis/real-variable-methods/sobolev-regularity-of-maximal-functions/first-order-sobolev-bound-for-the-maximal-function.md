@@ -21,7 +21,7 @@ The norm used here is $(\|u\|_{L^p}^p+\|\nabla u\|_{L^p}^p)^{1/p}$ with Euclidea
 
 ## Expansion
 
-Attach the strong $L^p$ bound for centered ball averages (Theorem 5.3(2), p. 122) and the integrated difference-quotient estimates of Theorem 2.32 (pp. 51–54) used in the proof of Theorem 5.4.
+Attach the strong $L^p$ estimate for the centered maximal operator (Theorem 5.3(2), p. 122) and the direct and converse integrated difference-quotient estimates used on $\mathbb R^n$ (Theorem 2.32(1),(3), pp. 51–54) in the proof of Theorem 5.4.
 
 ## Sources
 
