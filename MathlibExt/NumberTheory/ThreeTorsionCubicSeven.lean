@@ -25,7 +25,7 @@ import Mathlib.Tactic.LinearCombination
 namespace WeierstrassCurve
 open Polynomial
 open scoped Polynomial
-local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+local instance ttcsInst1 : Fact (Nat.Prime 7) := ⟨by decide⟩
 private noncomputable def poly7 : (ZMod 7)[X] := X^3-X^2+3*X+2
 
 private lemma degree7 : poly7.natDegree = 3 := by unfold poly7; compute_degree!
