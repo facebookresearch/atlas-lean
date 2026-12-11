@@ -30,6 +30,8 @@ Fix a polynomial and prescribe two monic factor sizes. Instead of assuming that 
 
 ## Sources
 
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: the [coefficient construction and classification of ordered pairs](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L390-L449), and the [Jacobian localization and classification of coprime pairs](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L531-L591).
+
 - The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00SQ](https://stacks.math.columbia.edu/tag/00SQ), universal coefficient map and its finiteness.
 - The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00UA](https://stacks.math.columbia.edu/tag/00UA), Jacobian of the multiplication equations and the étale locus.
 - The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 0ALH](https://stacks.math.columbia.edu/tag/0ALH), proof, for the base-change construction.
