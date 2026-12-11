@@ -8,10 +8,6 @@ Let $A_h$ be an invertible $n_h \times n_h$ matrix (the fine-grid operator), $B_
 
 The error $e = A_h^{-1} f_h - u$ is multiplied in each iteration by $(I - B_h^{\mathsf T} A_h)(I - Q_H A_H^{-1} P_H A_h)(I - B_h A_h)$. A *multigrid* (V-cycle) iteration replaces the exact coarse solve in step 2 by one such iteration on the coarse grid, started from $0$, recursively down to a grid where the system is solved exactly. For the one-dimensional model problem with $N$ even, $n_h = N - 1$, $n_H = N/2 - 1$, $Q_H$ is linear interpolation and $P_H = \frac12 Q_H^{\mathsf T}$ is full weighting.
 
-## Depends on
-
-## Proof depends on
-
 ## Related topics
 
 - [Galerkin coarse-grid operator for the one-dimensional model problem](galerkin-coarse-grid-operator-for-the-one-dimensional-model-problem.md)
