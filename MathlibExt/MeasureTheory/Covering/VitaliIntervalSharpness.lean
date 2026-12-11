@@ -50,9 +50,7 @@ $|x_0-x_1|<r_0+r_1$. For $k\in\mathbb R$, replace a selected interval by
 $(x_i-kr_i,x_i+kr_i)$. Some pairwise disjoint selection covers $I_0\cup I_1$ after this
 replacement exactly when $k\ge1$ and $|x_0-x_1|+r_0\le k r_1$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4A, 4.2 and 4.4,
-p. 103, and Exercise 4, p. 106, https://measure.axler.net/; the two-interval criterion is
-derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem two_interval_vitali_dilation_iff (x r : Fin 2 → ℝ) (k : ℝ) (hr : 0 < r 0)
     (hs : r 0 ≤ r 1) (hov : |x 0 - x 1| < r 0 + r 1) :
     (∃ J : Finset (Fin 2), (J : Set (Fin 2)).PairwiseDisjoint (fun i ↦ I (x i) (r i)) ∧
@@ -96,8 +94,7 @@ Given $0<k<3$, there exists a finite list of open intervals $(x_i-r_i,x_i+r_i)$ 
 positive radii such that no pairwise disjoint sublist covers their union when the radius of
 each chosen interval is multiplied by $k$ without moving its center.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4A, Exercise 4,
-p. 106, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_finite_intervals_no_vitali_dilation {k : ℝ} (hk : k ∈ Ioo 0 3) :
     ∃ (n : ℕ) (x r : Fin n → ℝ), (∀ i, 0 < r i) ∧
       ¬∃ J : Finset (Fin n), (J : Set (Fin n)).PairwiseDisjoint (fun i ↦ I (x i) (r i)) ∧
@@ -123,8 +120,7 @@ Index $(0,10),(9,15),(14,22),(21,31)$ by $0,1,2,3$, respectively. For a set $J$ 
 indices, the selected intervals are pairwise disjoint and their concentric triples cover the
 union of all four intervals if and only if $J=\{0,3\}$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4A, Example 4.5,
-p. 103, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem four_interval_vitali_selection_iff (J : Finset (Fin 4)) :
     ((J : Set (Fin 4)).PairwiseDisjoint (fun i ↦ Ioo (L i) (U i)) ∧
       ⋃ i, Ioo (L i) (U i) ⊆ ⋃ j ∈ J, Ioo (2 * L j - U j) (2 * U j - L j)) ↔ J = {0, 3} := by
