@@ -42,8 +42,10 @@ theorem sum_outgoing_sub_potential {V E A : Type*} [Fintype V] [Fintype E] [Deci
 
 private lemma sum_on_set {V A : Type*} [Fintype V] [DecidableEq V] [AddCommMonoid A]
     (R : Finset V) (f : R → A) : (∑ w, if h : w ∈ R then f ⟨w, h⟩ else 0) = ∑ r, f r :=
-  Finset.sum_congr_set (R : Set V) (fun w => if h : w ∈ R then f ⟨w, h⟩ else 0) f
-    (fun _ hw => dif_pos hw) (fun _ hw => dif_neg hw)
+  calc
+    _ = _ := Finset.sum_congr_set (R : Set V) (fun w => if h : w ∈ R then f ⟨w, h⟩ else 0) f
+      (fun _ hw => dite_eq_left hw) (fun _ hw => dite_eq_right hw)
+    _ = _ := congrArg (fun F : Fintype R => ∑ r ∈ @Finset.univ _ F, f r) (Subsingleton.elim _ _)
 
 /-- Suppose each vertex in a finite set `V` indexes an edge of cost `a w`, and vertices in
 `R` also index a second edge of cost `b r`. Select either incident edge at each `r` by a bit.

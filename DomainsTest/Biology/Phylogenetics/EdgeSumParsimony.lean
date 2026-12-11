@@ -17,8 +17,8 @@ import Mathlib.Tactic.NormNum
 
 open Phylogenetics.EdgeSumParsimony
 
-private def diamond : Network (Fin 4) where
-  parent := ![none, none, some 0, some 2]
+private def diamond : Network (Fin 6) where
+  parent := ![none, none, some 0, some 0, some 1, some 2]
   retic := {2}
   other := fun _ => some 1
   different := by rintro ⟨r, hr⟩; simp at hr; subst r; decide +revert
@@ -28,7 +28,7 @@ private def diamond : Network (Fin 4) where
 
 private theorem other_diamond (r : diamond.retic) : diamond.other r = some 1 := rfl
 
-private def labeling (v : Option (Fin 4)) : Bool := v == some 1
+private def labeling (v : Option (Fin 6)) : Bool := v == some 1 || v == some 4
 private def character (l : {v // diamond.IsLeaf v}) : Bool := labeling l.val
 private def extension (v : Option (Fin 4)) : diamond.State character v := ⟨labeling v, fun _ => rfl⟩
 private def cost (a b : Bool) : ℝ := if a = b then 0 else if a then 7 else 2
@@ -42,13 +42,13 @@ private lemma sum_retic (f : diamond.retic → ℝ) : (∑ r, f r) = f ⟨2, by 
 -- the answer. Giving the second parent a separate copy drops its charge from seven to zero.
 example : diamond.hardwiredCost character cost extension = 9 := by
   classical
-  rw [Network.hardwiredCost, Network.splitCost, sum_retic, Fin.sum_univ_four]
+  rw [Network.hardwiredCost, Network.splitCost, sum_retic, Fin.sum_univ_six]
   simp only [other_diamond]
   norm_num [diamond, cost, extension, labeling]
 
 example : diamond.splitCost character cost extension (fun _ => true) = 2 := by
   classical
-  rw [Network.splitCost, sum_retic, Fin.sum_univ_four]
+  rw [Network.splitCost, sum_retic, Fin.sum_univ_six]
   simp only [other_diamond]
   norm_num [diamond, cost, extension, labeling]
 
@@ -69,7 +69,8 @@ private def chain : Network (Fin 2) where
 example (s : chain.retic → Bool) :
     (none, some 1) ∈ chain.displayedEdges s ∧ (none, some 0) ∉ chain.displayedEdges s := by
   classical
-  have a : (chain.switching s).Adj none (some 0) := ⟨0, rfl, by simp [Network.switchedParent, chain]⟩
+  have a : (chain.switching s).Adj none (some 0) :=
+    ⟨0, rfl, by simp [Network.switchedParent, chain]⟩
   have b : (chain.switching s).Adj (some 0) (some 1) :=
     ⟨1, rfl, by simp [Network.switchedParent, chain]⟩
   have leaf : chain.IsLeaf (some 1) := by
