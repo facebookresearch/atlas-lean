@@ -6,6 +6,7 @@ Let $Y$ consist of the sites of $B_0$ outside $M$ adjacent to white sites of $M$
 
 ## Depends on
 
+- [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 - [Kasteleyn's Pfaffian and determinant theorem for planar dimer models](kasteleyn-pfaffian-and-determinant-theorem.md)
 

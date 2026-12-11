@@ -1,6 +1,6 @@
 # Discrete Dirichlet Green-function formula for Kenyon’s coupling function
 
-Let $P_\varepsilon$ be a simply connected [Temperleyan polyomino](kenyon-temperleyan-polyomino-and-approximation.md) with a domino tiling. On the finite Dirichlet graph $B_0'(P_\varepsilon)$ with boundary $Y$ of [Kenyon’s boundary-data lemma](kenyon-discrete-coupling-boundary-data.md), write $G_\varepsilon(a,w)$ for the positive graph Laplacian Green function, with $\Delta_wG_\varepsilon(a,w)=\delta_a(w)$ at interior sites and $G_\varepsilon(a,w)=0$ on $Y$.
+Let $P_\varepsilon$ be a simply connected [Temperleyan polyomino](kenyon-temperleyan-polyomino-and-approximation.md) with a domino tiling, and let $M_\varepsilon$ be its interior dual. On the finite Dirichlet graph $B_0'(P_\varepsilon)$ with boundary $Y$ of [Kenyon’s boundary-data lemma](kenyon-discrete-coupling-boundary-data.md), write $G_\varepsilon(a,w)$ for the positive graph Laplacian Green function, with $\Delta_wG_\varepsilon(a,w)=\delta_a(w)$ at interior sites and $G_\varepsilon(a,w)=0$ on $Y$.
 
 For a white site $v\in W_0$ with $v\pm\varepsilon$ in the interior of that Dirichlet graph, and $w\in B_0\cap M_\varepsilon$,
 
@@ -8,6 +8,7 @@ $$\operatorname{Re}C_\varepsilon(v,w)=G_\varepsilon(v+\varepsilon,w)-G_\varepsil
 
 ## Depends on
 
+- [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [Discrete analyticity and boundary data of Kenyon’s coupling function](kenyon-discrete-coupling-boundary-data.md)
 
 ## Proof depends on
