@@ -17,8 +17,9 @@ is neither lower nor upper semicomputable on $R$. Lower semicomputability on $R$
 
 ## Proof depends on
 
+- [Recovering halting decisions from a singleton posterior](recovering-halting-decisions-from-a-singleton-posterior.md)
 - [Densities of the dyadic mixture components](densities-of-the-dyadic-components.md)
-- [Density formulas for conditioning](density-formulas-for-conditioning.md)
+- [The Bayes kernel from a conditional density](bayes-kernel-from-a-conditional-density.md)
 - [Effective evaluation of measures and kernels on open sets](effective-evaluation-on-open-sets.md)
 - [Halting is undecidable](../halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 

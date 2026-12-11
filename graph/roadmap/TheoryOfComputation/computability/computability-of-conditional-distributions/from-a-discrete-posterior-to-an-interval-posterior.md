@@ -1,10 +1,10 @@
 # From the discrete posterior to an interval-valued output
 
-The last step of the proof of Theorem 7.6 concerns two interval-valued variables, rather than the natural-valued $N$ and the interval-valued $X$. The proof uses a uniform $Y$ on $[0,1]$, partitions the interval by an index $M$, and specifies the law of an observation $W$ given $Y$ through the conditional law of $X$ given the corresponding index.
+The discrete experiment uses $N$ with $\Pr(N=n)=(4/5)5^{-n}$ for $n=0,1,\ldots$. In the proof of Theorem 7.6, $Y$ is uniform on $[0,1]$ and the index is $M=\lfloor-\log_2 Y\rfloor$ for $Y>0$. Its mass is $\Pr(M=n)=2^{-n-1}$ for $n=0,1,\ldots$. The proof specifies the conditional law of the observation $W$ given $Y$ by taking the conditional law of $X$ given $N=n$ when $M=n$.
 
 ## Expansion
 
-The proof obligation is the passage between the two conditional distributions: identify the conditional masses of the coding intervals and justify how almost continuity and failure of almost computability pass to the interval-valued construction. Lemma 7.3 and Proposition 7.5 concern the discrete posterior.
+The proof obligation is to pass from the discrete posterior in Lemma 7.3 and Proposition 7.5 to the posterior of the interval-valued $Y$ given $W$: justify the conditional masses of the coding intervals and the transfer of almost continuity and failure of almost computability. The two index laws above must be distinguished in this step.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ The proof obligation is the passage between the two conditional distributions: i
 
 ## Sources
 
-- N. L. Ackerman, C. E. Freer and D. M. Roy, [*On the Computability of Conditional Probability*](https://doi.org/10.1145/3321699), *Journal of the ACM* 66(3), Article 23 (2019); [arXiv:1005.3014v4](https://arxiv.org/abs/1005.3014v4), §7, proof of Theorem 7.6.
+- N. L. Ackerman, C. E. Freer and D. M. Roy, [*On the Computability of Conditional Probability*](https://doi.org/10.1145/3321699), *Journal of the ACM* 66(3), Article 23 (2019); [arXiv:1005.3014v4](https://arxiv.org/abs/1005.3014v4), §5 (geometric law convention), the start of §7 (law of $N$), and the proof of Theorem 7.6 (law of $M$).

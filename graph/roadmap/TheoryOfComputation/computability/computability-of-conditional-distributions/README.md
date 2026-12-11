@@ -21,15 +21,26 @@ A computable joint law can have a conditional distribution that is continuous on
 - [Almost computability of the halting-time observation](almost-computability-of-the-mixture.md)
 - [Densities of the dyadic mixture components](densities-of-the-dyadic-components.md)
 
+## Computing with measures and kernels
+
+- [Lower evaluation of open-set mass](lower-evaluation-of-open-set-mass.md)
+- [Finite-support comparison for Prokhorov balls](finite-support-comparison-for-prokhorov-balls.md)
+- [Ideal Prokhorov balls as finite intersections of mass tests](ideal-prokhorov-balls-as-finite-mass-tests.md)
+- [Mass-threshold sets are effectively open](mass-threshold-sets-are-effectively-open.md)
+- [Effective evaluation of measures and kernels on open sets](effective-evaluation-on-open-sets.md)
+- [The Bayes kernel from a conditional density](bayes-kernel-from-a-conditional-density.md)
+- [Effective integration in the density formula](effective-integration-in-the-density-formula.md)
+- [Relativizing the computation of the Bayes kernel](relativizing-computation-of-the-bayes-kernel.md)
+- [Density formulas for conditioning](density-formulas-for-conditioning.md)
+
 ## The discrete conditional distribution
 
-- [Density formulas for conditioning](density-formulas-for-conditioning.md)
-- [Effective evaluation of measures and kernels on open sets](effective-evaluation-on-open-sets.md)
 - [Almost continuity of the discrete posterior](almost-continuity-of-the-discrete-posterior.md)
+- [Recovering halting decisions from a singleton posterior](recovering-halting-decisions-from-a-singleton-posterior.md)
 - [Singleton posteriors are neither lower nor upper semicomputable](singleton-posteriors-are-not-semicomputable.md)
 - [The halting oracle computes the discrete posterior](the-halting-oracle-computes-the-discrete-posterior.md)
 - [Oracles for the discrete posterior must compute the halting set](oracles-for-the-discrete-posterior-compute-halting.md)
 
 ## Sources
 
-- N. L. Ackerman, C. E. Freer and D. M. Roy, [*On the Computability of Conditional Probability*](https://doi.org/10.1145/3321699), *Journal of the ACM* 66(3), Article 23 (2019); [arXiv:1005.3014v4](https://arxiv.org/abs/1005.3014v4), §§2–4 and 7. For comparison, §8 treats everywhere continuous versions with smooth conditional probabilities, and Corollary 9.7 treats an observation corrupted by independent additive noise with a bounded computable density.
+- N. L. Ackerman, C. E. Freer and D. M. Roy, [*On the Computability of Conditional Probability*](https://doi.org/10.1145/3321699), *Journal of the ACM* 66(3), Article 23 (2019); [arXiv:1005.3014v4](https://arxiv.org/abs/1005.3014v4), §§2–4, 7 and 9.2. For comparison, §8 treats everywhere continuous versions with smooth conditional probabilities, and Corollary 9.7 treats an observation corrupted by independent additive noise with a bounded computable density.

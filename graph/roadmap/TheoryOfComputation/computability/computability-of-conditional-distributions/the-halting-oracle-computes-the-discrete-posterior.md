@@ -14,7 +14,7 @@ For the halting-time mixture $(N,X)$, write $\emptyset'=\{n:M_n\text{ halts on i
 ## Proof depends on
 
 - [Densities of the dyadic mixture components](densities-of-the-dyadic-components.md)
-- [Density formulas for conditioning](density-formulas-for-conditioning.md)
+- [The Bayes kernel from a conditional density](bayes-kernel-from-a-conditional-density.md)
 - [Effective evaluation of measures and kernels on open sets](effective-evaluation-on-open-sets.md)
 
 ## Sources

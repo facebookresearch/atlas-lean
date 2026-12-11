@@ -4,6 +4,8 @@ For the halting-time mixture $(N,X)$, let $A\subseteq\mathbb N$ be an oracle. If
 
 In particular, the map is not computable on any set of $\Pr_X$-measure greater than $5/6$, and no version is $\Pr_X$-almost computable.
 
+The oracle lower bound uses more than the assertion that the singleton probabilities are noncomputable without an oracle. The proof evaluates the singleton $N=1$ with oracle $A$ and applies the halting-decision reduction from the proof of Proposition 7.5.
+
 ## Depends on
 
 - [The halting-time mixture](halting-time-mixture.md)
@@ -15,6 +17,7 @@ In particular, the map is not computable on any set of $\Pr_X$-measure greater t
 
 ## Proof depends on
 
+- [Recovering halting decisions from a singleton posterior](recovering-halting-decisions-from-a-singleton-posterior.md)
 - [Singleton posteriors are neither lower nor upper semicomputable](singleton-posteriors-are-not-semicomputable.md)
 - [Effective evaluation of measures and kernels on open sets](effective-evaluation-on-open-sets.md)
 - [Halting is undecidable](../halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
