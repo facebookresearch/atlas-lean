@@ -68,6 +68,7 @@ variable {V Receiver : Type*} [Fintype Receiver] [DecidableEq Receiver]
 
 -- The utility of receiver `j`, with true value `t`, under the reports `b`: its value minus its
 -- charge if it is served, and `0` otherwise.
+@[nolint docBlame]
 noncomputable def Mechanism.utility (M : Mechanism Receiver) (t : ℝ≥0) (b : Receiver → ℝ≥0)
     (j : Receiver) : ℝ :=
   if h : j ∈ M.served b then (t : ℝ) - (M.charge b ⟨j, h⟩ : ℝ) else 0
@@ -75,6 +76,7 @@ noncomputable def Mechanism.utility (M : Mechanism Receiver) (t : ℝ≥0) (b : 
 open Classical in
 -- The union of the welfare-maximizing sets of served receivers, for a valuation profile of the
 -- network (`none`) and the receivers.
+@[nolint docBlame]
 noncomputable def vcgRule (v : Option Receiver → Finset Receiver → ℝ) : Finset Receiver :=
   (Finset.univ.filter fun R => ∀ S, VCG.welfare v S ≤ VCG.welfare v R).sup id
 
@@ -103,6 +105,7 @@ variable (I : MulticastInstance V Receiver)
 
 omit [Fintype Receiver] [DecidableEq Receiver] in
 -- The same problem with the receivers' values replaced by `b`.
+@[nolint docBlame]
 def withValue [Finite Receiver] (b : Receiver → ℝ≥0) : MulticastInstance V Receiver :=
   { I with value := b }
 
@@ -112,11 +115,13 @@ theorem netWelfare_withValue (b : Receiver → ℝ≥0) (R : Finset Receiver) :
     (I.withValue b).netWelfare R = ∑ j ∈ R, (b j : ℝ) - (I.cost R : ℝ) := rfl
 
 -- The maximum net welfare at the values `b`.
+@[nolint docBlame]
 noncomputable def maxNetWelfare (b : Receiver → ℝ≥0) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun R => (I.withValue b).netWelfare R
 
 open Classical in
 -- The union of the sets of receivers that maximize the net welfare at the values `b`.
+@[nolint docBlame]
 noncomputable def efficientSet (b : Receiver → ℝ≥0) : Finset Receiver :=
   (Finset.univ.filter fun R =>
     ∀ S, (I.withValue b).netWelfare S ≤ (I.withValue b).netWelfare R).sup id
@@ -262,6 +267,7 @@ theorem utility_marginalCostMechanism (t : ℝ≥0) (b : Receiver → ℝ≥0) (
   · simp [Mechanism.utility, marginalCostMechanism, h]
 
 -- The valuations of the network (`none`), minus the cost, and of the receivers at the values `b`.
+@[nolint docBlame]
 noncomputable def vcgProfile (b : Receiver → ℝ≥0) : Option Receiver → Finset Receiver → ℝ
   | none, R => -(I.cost R : ℝ)
   | some j, R => if j ∈ R then (b j : ℝ) else 0
@@ -452,23 +458,25 @@ otherwise.
    welfare at the reported values.
 5. The charge of a served receiver $j$ is $u_j - (W(u) - W(u^{j \to 0}))$, and this amount is
    nonnegative (no positive transfers).
-6. That charge is the receiver's payment in the Vickrey–Clarke–Groves mechanism with Clarke pivot
-   terms, with the largest welfare-maximizing set as outcome, whose agents are the receivers,
-   each valuing a set at its reported value if it belongs to the set and at $0$ otherwise, and the
-   network, valuing a set at minus its cost.
+6. For every receiver, its charge if it is served, and $0$ otherwise, is its payment in the
+   Vickrey–Clarke–Groves mechanism with Clarke pivot terms, with the largest welfare-maximizing set
+   as outcome, whose agents are the receivers, each valuing a set at its reported value if it
+   belongs to the set and at $0$ otherwise, and the network, valuing a set at minus its cost.
 7. The mechanism is strategyproof: whatever the reports of the others, no receiver gets a higher
    utility, at its true value, by reporting another value.
 8. It satisfies voluntary participation: a receiver reporting its true value gets a nonnegative
    utility.
-9. It is not budget-balanced in general: with one link of cost $1$ from the source to a vertex
-   where two receivers of value $1$ are located, the charges add up to $0$ while serving both
-   receivers costs $1$.
+9. It is not budget-balanced in general: for some problem and some reported values, the charges do
+   not add up to the cost of serving the served receivers.
 
-Source: derived here, for §2.1 (p. 219) and §2.2 with Equation (1) (p. 220) of J. Feigenbaum,
-C. Papadimitriou and S. Shenker, *Sharing the Cost of Multicast Transmissions*, Journal of
-Computer and System Sciences 63(1) (2001), 21–41 (not read), in the numbering of the STOC 2000
-version, as posted by J. Feigenbaum (the version read), which state the submodularity of the cost
-and the properties of the marginal-cost mechanism, with no instance of its budget deficit.
+Source: derived here, for the submodularity of the cost and the properties of the marginal-cost
+mechanism of J. Feigenbaum, C. Papadimitriou and S. Shenker, *Sharing the Cost of Multicast
+Transmissions*, Journal of Computer and System Sciences 63(1) (2001), 21–41 (not read); numbering
+of the STOC 2000 version, as posted by J. Feigenbaum (the version read): §2.1 (p. 219) and §2.2
+with Equation (1) (pp. 219–220), which state the submodularity of the cost, the closure of the
+efficient sets under union, the largest efficient set, the mechanism as a special case of the
+Vickrey–Clarke–Groves mechanisms, its properties and its budget deficit, the last with no
+instance.
 -/
 theorem marginalCostMechanism_efficient_strategyproof :
     (∀ (b : Receiver → ℝ≥0) (R S : Finset Receiver),
@@ -490,8 +498,9 @@ theorem marginalCostMechanism_efficient_strategyproof :
       (I.marginalCostMechanism.charge b ⟨j, h⟩ : ℝ) =
         (b j : ℝ) - (I.maxNetWelfare b - I.maxNetWelfare (Function.update b j 0)) ∧
       0 ≤ (b j : ℝ) - (I.maxNetWelfare b - I.maxNetWelfare (Function.update b j 0))) ∧
-    (∀ (b : Receiver → ℝ≥0) (j : Receiver) (h : j ∈ I.marginalCostMechanism.served b),
-      (I.marginalCostMechanism.charge b ⟨j, h⟩ : ℝ) =
+    (∀ (b : Receiver → ℝ≥0) (j : Receiver),
+      (if h : j ∈ I.marginalCostMechanism.served b then
+          (I.marginalCostMechanism.charge b ⟨j, h⟩ : ℝ) else 0) =
         VCG.grovesPayment vcgRule VCG.clarkePivot (I.vcgProfile b) (some j)) ∧
     (∀ (b : Receiver → ℝ≥0) (j : Receiver) (r : ℝ≥0),
       I.marginalCostMechanism.utility (b j) (Function.update b j r) j ≤
@@ -510,11 +519,14 @@ theorem marginalCostMechanism_efficient_strategyproof :
         (hR.2 _ (I.efficientSet_isMax b))⟩,
     fun b => ⟨I.efficientSet_isMax b, fun S hS => I.subset_efficientSet hS⟩,
     fun b j h => ⟨hcharge b j h, I.charge_nonneg b h⟩, ?_, ?_, ?_, ?_⟩
-  · -- The charge is the VCG payment.
-    intro b j h
-    rw [hcharge, grovesPayment_vcgProfile]
-    have h' : j ∈ I.efficientSet b := h
-    simp [h']
+  · -- The charge, or `0` for an unserved receiver, is the VCG payment.
+    intro b j
+    rw [grovesPayment_vcgProfile]
+    by_cases h : j ∈ I.efficientSet b
+    · have h' : j ∈ I.marginalCostMechanism.served b := h
+      simp only [h', h, dite_true, ite_true, hcharge]
+    · have h' : j ∉ I.marginalCostMechanism.served b := h
+      simp only [h', h, dite_false, ite_false]
   · -- Strategyproofness.
     intro b j r
     have key := VCG.grovesPayment_truthful (f := vcgRule) (h := VCG.clarkePivot)
