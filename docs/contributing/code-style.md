@@ -15,7 +15,7 @@ docstring, module documentation uses Physlib's numbered headings, and
 
 ## Copyright headers
 
-Every Lean file starts with the Meta header:
+Every Lean file outside `autoform/` starts with the Meta header:
 
 ```lean
 /-
@@ -52,8 +52,14 @@ dataset's authors, and its holder where the dataset names one, since `NOTICE`
 names them; it keeps the record, the dataset, its version and license, and any
 original source it names.
 
-CI checks every tracked Lean file with `scripts/check_copyright.py --all`;
-`scripts/check_copyright.py --fix FILE...` adds the Meta header.
+CI checks every tracked Lean file outside `autoform/` with
+`scripts/check_copyright.py --all`; `scripts/check_copyright.py --fix FILE...`
+adds the Meta header.
+
+The Lean files under `autoform/` are AutoformBot's data, not library code:
+probe templates whose leading imports the engine reads back, and test fixture
+projects whose bytes its tests pin. A header would break both, so they carry
+none.
 
 ## Keep the repository clean
 
