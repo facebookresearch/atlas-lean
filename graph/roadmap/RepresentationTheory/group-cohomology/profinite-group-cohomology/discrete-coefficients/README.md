@@ -8,6 +8,7 @@ cohomology of profinite groups.
 
 - [The cochain model of profinite group cohomology](the-cochain-model-of-profinite-group-cohomology/README.md)
 - [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md)
+- [Ext groups of discrete modules over a profinite group and the Ext pairing](ext-groups-of-discrete-modules.md)
 - [Cohomology as a direct limit over finite quotients](cohomology-as-a-direct-limit-over-finite-quotients.md)
 - [Cohomology commutes with direct limits](cohomology-commutes-with-direct-limits.md)
 - [The long exact cohomology sequence](long-exact-cohomology-sequence.md)

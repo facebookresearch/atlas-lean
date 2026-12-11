@@ -5,4 +5,6 @@ Group schemes over general bases and their actions: finite locally free group sc
 - [Relative group laws on schemes](relative-group-laws-on-schemes/README.md)
 - [Constant group schemes](constant-group-schemes/README.md)
 - [Degrees of endomorphisms of group schemes](degrees-of-endomorphisms-of-group-schemes/README.md)
+- [Ext groups of commutative algebraic groups and their pairing with Galois cohomology](ext-groups-of-commutative-algebraic-groups.md)
+- [Ext groups of a finite group scheme into the multiplicative group](ext-of-a-finite-group-scheme-into-the-multiplicative-group.md)
 - [Torsion points of a p-divisible group via its finite levels](finite-to-torsion-bijective.md)

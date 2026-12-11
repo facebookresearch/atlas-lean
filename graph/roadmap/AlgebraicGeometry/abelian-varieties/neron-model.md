@@ -38,7 +38,7 @@ A good expansion follows Bosch, Lütkebohmert and Raynaud and has pages for:
   [potential good reduction of abelian varieties with complex multiplication](complex-multiplication/good-reduction-of-cm-abelian-varieties.md),
   following Serre and Tate: the Néron–Ogg–Shafarevich criterion for abelian varieties (good reduction
   if and only if inertia acts trivially on a Tate module $T_\ell A$, $\ell$ prime to the residue
-  characteristic; Milne, Theorem IV.3.5, over number fields); its easy direction, for the points of $\ell$-power order, is [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](good-reduction-l-power-torsion-unramified.md), its form for potential good reduction,
+  characteristic; Milne, Theorem IV.3.5, over number fields); its easy direction, for the points of $\ell$-power order, is [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](abelian-varieties-over-local-fields/good-reduction-l-power-torsion-unramified.md), its form for potential good reduction,
   and the action of inertia on the Tate module of an abelian variety with complex multiplication.
 
 ## Depends on

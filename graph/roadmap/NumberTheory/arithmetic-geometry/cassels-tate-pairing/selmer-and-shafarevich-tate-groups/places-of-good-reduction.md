@@ -17,7 +17,7 @@ states it:
 
 1. for every prime $\ell$ different from the residue characteristic of $v$ and every $n \ge 1$,
    $A(K_v^{\mathrm{un}})_{\ell^n} = A(\bar K_v)_{\ell^n}$: every point of $A(\bar K_v)$ of order dividing $\ell^n$ is defined
-   over $K_v^{\mathrm{un}}$, as [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/good-reduction-l-power-torsion-unramified.md) states (Milne, *Abelian Varieties*, proof of Theorem IV.3.5, p. 141: "For all $n$,
+   over $K_v^{\mathrm{un}}$, as [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/abelian-varieties-over-local-fields/good-reduction-l-power-torsion-unramified.md) states (Milne, *Abelian Varieties*, proof of Theorem IV.3.5, p. 141: "For all $n$,
    $A(K_v^{\mathrm{un}})_{\ell^n} = A_0(k^{\mathrm{al}})_{\ell^n}$ has $\ell^{2n\dim A}$ elements, and so
    $A(K_v^{\mathrm{un}})_{\ell^n} = A(K_v^{\mathrm{al}})_{\ell^n}$");
 2. let $S$ and $m$ be as in [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md),
@@ -65,7 +65,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{A}$, its identity component and its special fibre
 - [Cohomology of torsion-free procyclic groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-procyclic-and-pro-p-groups/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $G_v/I_v \cong \hat{\mathbb{Z}}$
-- [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/good-reduction-l-power-torsion-unramified.md), for clause 1
+- [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/abelian-varieties-over-local-fields/good-reduction-l-power-torsion-unramified.md), for clause 1
 
 ## Sources
 
