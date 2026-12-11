@@ -1,4 +1,4 @@
-# No group of order 2^m p^n with m ≤ 3 and p an odd prime is simple
+# No group of order $2^m p^n$ with $1 \le m \le 3$, $n \ge 1$ and $p$ an odd prime is simple
 
 Let $p$ be an odd prime, and let $m$ and $n$ be integers with $1 \le m \le 3$ and $n \ge 1$. Then no group of order $2^m p^n$ is simple.
 

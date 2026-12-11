@@ -2,7 +2,7 @@
 
 Standard uses of the Sylow theorems to determine or rule out groups of small order: groups of order $2p$, $pq$, $p^2q$ and $p^2q^2$, groups of order $12$, $24$, $30$, $45$, $60$ and $105$, groups of order $2^m p^n$ that are not simple, counts of elements of prime order and of Sylow subgroups, and the Sylow subgroups of $\mathrm{GL}_n(\mathbb{F}_p)$. Groups of order $p^3$ are in the folder on finite $p$-groups, groups of order $10$ (the case $p = 5$ of order $2p$) in the folder on group orders, and the simple group of order $60$ with finite simple groups.
 
-The statement of [No group of order 2^m p^n with m ≤ 3 and p an odd prime is simple](groups-of-order-2-power-times-odd-prime-power-are-not-simple.md) holds for every $m \ge 1$ and $n \ge 1$ by [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md): such a group is solvable, and a solvable simple group is abelian, hence of prime order, while $2^m p^n$ is not prime.
+The statement of [No group of order $2^m p^n$ with $1 \le m \le 3$, $n \ge 1$ and $p$ an odd prime is simple](groups-of-order-2-power-times-odd-prime-power-are-not-simple.md) holds for every $m \ge 1$ and $n \ge 1$ by [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md): such a group is solvable, and a solvable simple group is abelian, hence of prime order, while $2^m p^n$ is not prime.
 
 - [A group of order 2p is cyclic or dihedral](groups-of-order-twice-an-odd-prime.md)
 - [A group of order pq with p < q has a normal Sylow q-subgroup](groups-of-order-pq-have-a-normal-sylow-q-subgroup.md)
@@ -17,7 +17,7 @@ The statement of [No group of order 2^m p^n with m ≤ 3 and p an odd prime is s
 - [Every group of order 45 is abelian](groups-of-order-forty-five-are-abelian.md)
 - [A group of order 105 has a normal Sylow 5-subgroup and a normal Sylow 7-subgroup](groups-of-order-105-have-normal-sylow-5-and-7-subgroups.md)
 - [Every group of order 105 is the direct product of a cyclic group of order 5 and a group of order 21](groups-of-order-105-are-a-direct-product-with-a-group-of-order-21.md)
-- [No group of order 2^m p^n with m ≤ 3 and p an odd prime is simple](groups-of-order-2-power-times-odd-prime-power-are-not-simple.md)
+- [No group of order $2^m p^n$ with $1 \le m \le 3$, $n \ge 1$ and $p$ an odd prime is simple](groups-of-order-2-power-times-odd-prime-power-are-not-simple.md)
 - [A group of order 60 with more than one Sylow 5-subgroup is simple](groups-of-order-sixty-with-several-sylow-5-subgroups-are-simple.md)
 - [A finite group with k subgroups of prime order p has k(p − 1) elements of order p](count-of-elements-of-prime-order.md)
 - [A normal Sylow subgroup of a normal subgroup is normal](normal-sylow-subgroup-of-a-normal-subgroup-is-normal.md)
