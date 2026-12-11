@@ -92,6 +92,6 @@ theorem one_sub_scaleRatio_lt_iff_of_affine {g : ℝ → ℝ} {a b x : ℝ}
       have := mul_nonneg (show 0 ≤ 1 - 2 * t by linarith [ht.2]) (half_pos h).le
       linarith [hsym t]
     · refine ⟨0, ⟨le_rfl, hx.le⟩, Real.exp_lt_exp.mpr ?_⟩
-      linarith [hsym 0]
+      norm_num [H] <;> linarith only [h]
 
 end intervalIntegral

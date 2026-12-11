@@ -59,11 +59,11 @@ theorem second_mass_of_tendsto_rows (P : StochasticMatrix 1) {u : Distribution 1
     have hq : P.prob 1 0 = 0 := by linarith [P.nonneg 0 1, P.nonneg 1 0]
     have hP : P.toMatrix = 1 := by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [toMatrix, Matrix.one_apply, hp, hq] at * <;> linarith
+      fin_cases i <;> fin_cases j <;> simp [toMatrix, hp, hq] at * <;> linarith
     have h₀ := h 0 1
     have h₁ := h 1 1
-    simp only [matPow_eq_pow, hP, one_pow, Matrix.one_apply, Fin.zero_ne_one, if_false,
-      if_true] at h₀ h₁
+    simp only [matPow_eq_pow, hP, one_pow, Matrix.one_apply, Fin.zero_ne_one, ite_false,
+      ite_true] at h₀ h₁
     have e₀ : u.val 1 = 0 := tendsto_nhds_unique h₀ tendsto_const_nhds
     have e₁ : u.val 1 = 1 := tendsto_nhds_unique h₁ tendsto_const_nhds
     linarith
