@@ -70,12 +70,12 @@ private theorem exp_neg_eq_exp (n : ℤ) :
 /-- **Every symmetric Fourier partial sum of the step at its jump equals one half.** Let
 $\varphi:\mathbb R\to\mathbb C$ satisfy $\varphi(x)=0$ for $-\pi<x<0$ and $\varphi(x)=1$ for
 $0<x<\pi$, with arbitrary values elsewhere, and let
-$c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. Then for every $N$ the partial sum
-$s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$ equals $1/2$.
+$c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. For each integer $N\ge0$, the
+partial sum $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$ equals $1/2$.
 
-Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
-11.8.12(a), p. 207, https://www.jirka.org/ra/; the exact value of every partial sum, and the use
-of the values on $(-\pi,\pi)$ alone without periodicity, are derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf),
+Exercise 11.8.12(a), p. 207, asks for the limit at the jump of the periodic step. The exact
+value for every partial sum, without assuming periodicity, is derived here. -/
 theorem partialSum_step_zero (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0)
     (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) (N : ℕ) :
     ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
@@ -129,8 +129,11 @@ $\varphi(x)=1$ for $0<x<\pi$, the values $\varphi(0)$ and $\varphi(\pi)$ being a
 $c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. Then
 $\lim_{N\to\infty}s_N(\varphi;0)=1/2$, where $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$.
 
-Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
-11.8.12(a), p. 207, https://www.jirka.org/ra/. -/
+Periodicity is assumed as in the exercise, but the proof of the limit does not use it; see
+`partialSum_step_zero`.
+
+Source: posed as an exercise in Jiří Lebl,
+[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), Exercise 11.8.12(a), p. 207. -/
 theorem tendsto_partialSum_step_zero (φ : ℝ → ℂ) (_hperiod : Function.Periodic φ (2 * π))
     (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0) (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) :
     Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
