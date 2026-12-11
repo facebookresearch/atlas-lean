@@ -4,7 +4,7 @@ This node covers the two phases of Endrullis and Hendriks’s non-erasing simula
 
 ## Expansion
 
-Give the letter images in Definition 4.3 and the two phase transitions in Lemma 4.7. Then identify the binary prefix accumulated in each successive block of the generated word, distinguishing the lower- and uppercase markers in the block formulas of the proof of Lemma 4.8. For the occurrence reduction, the necessary conclusion is exactly the transfer of the digit $1$ in the first paragraph of the proof of Theorem 4.15.
+Give the letter images in Definition 4.3 and the two phase transitions in Lemma 4.7. The second transition requires a defined Fractran step; when the program computes an infinite binary word on input $2$, identify its accumulated prefix in each successive block, distinguishing the lowercase and uppercase markers as in the proof of Lemma 4.8. For the occurrence reduction, the necessary conclusion is exactly the transfer of the digit $1$ in the first paragraph of the proof of Theorem 4.15.
 
 ## Depends on
 
