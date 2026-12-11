@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -75,7 +76,8 @@ private theorem term_deriv (i : ℕ) {w : ℝ} (hw : 0 ≤ w) :
   have h : 1 + w ≠ 0 := by positivity
   convert! (hasDerivAt_pow (i + 2) w).fun_div (((hasDerivAt_id w).const_add 1).pow 2)
     (pow_ne_zero _ h) using 1
-  simp only [Nat.add_sub_cancel, id_eq, Nat.cast_add, Nat.cast_ofNat, Nat.reduceSub, pow_one]
+  simp only [Pi.pow_apply, show i + 2 - 1 = i + 1 by omega, id_eq, Nat.cast_add, Nat.cast_ofNat,
+    Nat.reduceSub, pow_one]
   field_simp
   ring
 
@@ -89,7 +91,7 @@ theorem sideCurve_hasDerivAt (outer : Bool) (f : Family) {w : ℝ} (hw : 0 ≤ w
   have hb : HasDerivAt (fun z : ℝ => z / (1 + z) ^ 2) ((1 - w) / (1 + w) ^ 3) w := by
     convert! (hasDerivAt_id w).fun_div (((hasDerivAt_id w).const_add 1).pow 2)
       (pow_ne_zero _ h) using 1
-    simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
+    simp only [Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
     field_simp
     ring
   have hs := HasDerivAt.fun_sum (u := Finset.range 7) (fun i _ =>
@@ -143,7 +145,7 @@ theorem criticalSide_exists (outer : Bool) (f : Family) :
   obtain ⟨ha, hb⟩ := bracket outer f
   change criticalLoad outer f a < 1 at ha
   change 1 < criticalLoad outer f b at hb
-  have hab : a ≤ b := by dsimp [a, b]; gcongr <;> linarith
+  have hab : a ≤ b := by dsimp [a, b]; gcongr; linarith
   have hc : Continuous (criticalLoad outer f) := by unfold criticalLoad; fun_prop
   obtain ⟨w, ⟨hw₁, hw₂⟩, he⟩ := intermediate_value_Icc hab hc.continuousOn ⟨ha.le, hb.le⟩
   have haw : a < w := lt_of_le_of_ne hw₁ (fun h => by subst w; linarith)
