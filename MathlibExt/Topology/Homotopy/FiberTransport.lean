@@ -28,7 +28,8 @@ with path composition, maps of fibrations, and homotopies of such maps.
   proof of Proposition 4.61, p. 405. Page numbers here are those of that edition.
 * J. P. May, *A Concise Course in Algebraic Topology*, University of Chicago Press, 1999,
   author's revised online edition (https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-  Chapter 7, §6, pp. 53–55.
+  Chapter 7, §6, pp. 53–55, for surjective fibrations in compactly generated spaces
+  (Ch. 7, §1, p. 49). Here surjectivity is not required.
 -/
 
 public noncomputable section
@@ -41,7 +42,7 @@ namespace TopCat.FiberTransport
 
 -- Quotient by ordinary homotopy (not by weak homotopy equivalence).
 abbrev homotopyRel : HomRel TopCat.{u} := fun _ _ f g ↦ f.hom.Homotopic g.hom
-instance : Congruence homotopyRel.{u} where
+instance instCongruenceHomotopyRel : Congruence homotopyRel.{u} where
   comp_left f _ _ h := h.comp (Homotopic.refl f.hom)
   comp_right g h := (Homotopic.refl g.hom).comp h
   equivalence := ⟨fun f ↦ Homotopic.refl f.hom, fun h ↦ h.symm, fun h k ↦ h.trans k⟩
@@ -195,8 +196,8 @@ traversing two paths in succession composes their transports in the same order.
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 author's revised online edition, Chapter 7, §6, construction on p. 53 and first theorem on
-p. 54, for compactly generated spaces. The ordinary topological spaces here use the all-space
-homotopy lifting property.
+p. 54, for surjective fibrations in compactly generated spaces. Here the spaces are ordinary
+topological spaces and the all-space homotopy lifting property suffices without surjectivity.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.3, proof of Proposition 4.61, p. 405, properties (a) and (b) for fiber
@@ -224,9 +225,10 @@ composition; reversing the loop gives the inverse automorphism.
 
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-author's revised online edition, Chapter 7, §6, corollary on p. 54, for compactly generated
-spaces. May describes the target by homotopy classes of self-equivalences; here it is the
-automorphism group in the quotient by ordinary homotopy. -/
+author's revised online edition, Chapter 7, §6, corollary on p. 54, for surjective fibrations
+in compactly generated spaces. May uses the path components of the space of self-equivalences.
+Here surjectivity is not required, and the target is the automorphism group in the quotient
+by ordinary homotopy. -/
 @[expose] def monodromy (b : B) : FundamentalGroup B b →* Aut (toHo.obj (TopCat.of Fib(p, b))) :=
   ((functor p hp).mapAut (.mk b)).comp <|
     (Aut.unitsEndEquivAut (FundamentalGroupoid.mk b)).toMonoidHom.comp
@@ -252,8 +254,9 @@ over $a$; the target transport uses the image of the base path under $A\to B$.
 
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-author's revised online edition, Chapter 7, §6, second theorem on pp. 54–55, for the path
-square in compactly generated spaces. Here all spaces carry their ordinary topologies. -/
+author's revised online edition, Chapter 7, §6, second theorem on pp. 54–55, for a square of
+surjective fibrations in compactly generated spaces. Here the spaces are ordinary topological
+spaces; neither projection needs to be surjective. -/
 def naturality (g : D ⟶ E) (f : A ⟶ B) (w : g ≫ p = q ≫ f) :
     functor q hq ⟶ FundamentalGroupoid.map f.hom ⋙ functor p hp where
   app a := toHo.map (TopCat.ofHom (restrictMap p q g f w a.as))
@@ -278,8 +281,8 @@ fiber, not just in the ambient total space.
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
 online edition, Chapter 7, §6, second diagram of the naturality theorem, pp. 54–55, for
-fibrations in compactly generated spaces. For ordinary spaces the proof here requires the
-lifting hypothesis only on the target projection. -/
+surjective fibrations in compactly generated spaces. Here neither projection needs to be
+surjective, and only the target projection needs the all-space homotopy lifting property. -/
 theorem homotopy_naturality {g₀ g₁ : D ⟶ E} {f₀ f₁ : A ⟶ B}
     (w₀ : g₀ ≫ p = q ≫ f₀) (w₁ : g₁ ≫ p = q ≫ f₁) (G : g₀.hom.Homotopy g₁.hom)
     (F : f₀.hom.Homotopy f₁.hom) (over : ∀ t d, p (G (t, d)) = F (t, q d)) (a : A) :
