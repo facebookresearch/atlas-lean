@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Probability.Moments.CovarianceMatrix
 public import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.Order.Star.Real
+import CSLibExt.MachineLearning.Regression.LeastSquares
 import Mathlib.Tactic.Ring
 
 /-!
@@ -19,13 +19,15 @@ The control matches the controlled and target *increments at the same state*, no
 from an independently evolving target trajectory. Common additive process noise cancels in this
 comparison. For linear increments the posterior covariance contributes an additive constant to
 the cost; the remaining optimization is a one-stage quadratic control problem at the state mean.
+When the control Jacobian varies with the state, the optimizer instead uses the expected Gram
+matrix and the cross moment between the Jacobian and the uncontrolled mismatch.
 -/
 
 @[expose] public section
 
 namespace MyopicControl
 
-open MeasureTheory ProbabilityTheory Matrix
+open MeasureTheory ProbabilityTheory Matrix Cslib.MachineLearning.LeastSquares
 
 /-- **One-step dynamics cost.** For a posterior law `P`, controlled and target increments `F ω u`
 and `G ω` in `ℝⁿ` evaluated at the same state, control `u ∈ ℝᵐ` and penalty weight `γ`, the cost
@@ -139,33 +141,122 @@ theorem isMinOn_linear_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P
     (u : Fin m → ℝ) :
     IsMinOn (cost P (fun ω v ↦ A *ᵥ X ω + B *ᵥ v) (fun ω ↦ T *ᵥ X ω) γ) Set.univ u ↔
       u = linearFeedback A T B γ (CDIS.meanVector (fun i ω ↦ X ω i) P) := by
-  let D := A - T
-  let μ := CDIS.meanVector (fun i ω ↦ X ω i) P
-  let d := D *ᵥ μ
-  let g := Bᵀ *ᵥ d
-  let H := γ • (1 : Matrix (Fin m) (Fin m) ℝ) + Bᵀ * B
-  let k := H⁻¹ *ᵥ g
+  let d := (A - T) *ᵥ CDIS.meanVector (fun i ω ↦ X ω i) P
   let J := cost P (fun ω v ↦ A *ᵥ X ω + B *ᵥ v) (fun ω ↦ T *ᵥ X ω) γ
-  let c := (Dᵀ * D * CDIS.covMatrix (fun i ω ↦ X ω i) P).trace + d ⬝ᵥ d
-  have hGram : (Bᵀ * B).PosSemidef := by
-    simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self B
-  have hH : H.PosDef := (PosDef.one.smul hγ).add_posSemidef hGram
+  let c := ((A - T)ᵀ * (A - T) * CDIS.covMatrix (fun i ω ↦ X ω i) P).trace
+  have hJ (v) : J v = c + ridge B (-d) γ v := by
+    rw [show J v = _ from linear_cost_eq hX A T B γ v]
+    change c + ((d + B *ᵥ v) ⬝ᵥ (d + B *ᵥ v)) + _ = _
+    have he : -d - B *ᵥ v = -(d + B *ᵥ v) := by abel
+    rw [ridge, rss, he, neg_dotProduct_neg, add_assoc]
+  have hu : linearFeedback A T B γ (CDIS.meanVector (fun i ω ↦ X ω i) P) =
+      ridgeEstimate B (-d) γ := by
+    simp only [linearFeedback, ridgeEstimate, mulVec_neg, d, add_comm (γ • (1 : Matrix _ _ ℝ))]
+  change IsMinOn J Set.univ u ↔ _
+  rw [hu, isMinOn_univ_iff]
+  simp_rw [hJ, add_le_add_iff_left]
+  constructor
+  · intro h
+    exact eq_ridgeEstimate_of_ridge_le B (-d) hγ (h _)
+  · rintro rfl v
+    exact ridge_le_ridgeEstimate B (-d) hγ v
+
+private theorem dot_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {m : ℕ}
+    (v : Fin m → ℝ) {z : Ω → Fin m → ℝ} (hz : ∀ i, Integrable (fun ω ↦ z ω i) P) :
+    Integrable (fun ω ↦ v ⬝ᵥ z ω) P ∧
+      (∫ ω, v ⬝ᵥ z ω ∂P) = v ⬝ᵥ (fun i ↦ ∫ ω, z ω i ∂P) := by
+  constructor
+  · exact integrable_finsetSum Finset.univ fun i _ ↦ (hz i).const_mul (v i)
+  · unfold dotProduct
+    rw [integral_finsetSum _ fun i _ ↦ (hz i).const_mul (v i)]
+    simp only [integral_const_mul]
+
+/-- **Optimality with a state-dependent control Jacobian.** For a posterior measure `P`, real
+null-control and target increments `f,G ∈ ℝⁿ`, a possibly state-dependent real `n × m` Jacobian
+`B`, and `γ > 0`, assume every entry of `B` and every coordinate of `f − G` is square-integrable.
+Then `u ∈ ℝᵐ` globally minimizes `E[‖f + Bu − G‖²] + γ‖u‖²` exactly when it equals
+`−(E[BᵀB] + γI)⁻¹ E[Bᵀ(f − G)]`. The expectation here integrates against `P`; no independence
+or invertibility assumption is needed, and the identity also holds without normalizing `P`.
+This is an exact minimum for the model affine in the control, not for the nonlinear dynamics
+before linearization.
+
+Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
+15(3) (2019), e1006854, Eqs. (5), (10)–(12); unique global optimality derived here.
+https://doi.org/10.1371/journal.pcbi.1006854 -/
+theorem isMinOn_linearized_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P : Measure Ω}
+    (f G : Ω → Fin n → ℝ) (B : Ω → Matrix (Fin n) (Fin m) ℝ)
+    (hr : ∀ i, MemLp (fun ω ↦ f ω i - G ω i) 2 P) (hB : ∀ i j, MemLp (fun ω ↦ B ω i j) 2 P)
+    {γ : ℝ} (hγ : 0 < γ) (u : Fin m → ℝ) :
+    IsMinOn (cost P (fun ω v ↦ f ω + B ω *ᵥ v) G γ) Set.univ u ↔
+      u = linearizedFeedback P f G B γ := by
+  let r (ω : Ω) := f ω - G ω
+  let C (ω : Ω) := (B ω)ᵀ * B ω
+  let d (ω : Ω) := (B ω)ᵀ *ᵥ r ω
+  let M := Matrix.of fun i j ↦ ∫ ω, C ω i j ∂P
+  let g := fun i ↦ ∫ ω, d ω i ∂P
+  let H := γ • (1 : Matrix (Fin m) (Fin m) ℝ) + M
+  let k := H⁻¹ *ᵥ g
+  let J := cost P (fun ω v ↦ f ω + B ω *ᵥ v) G γ
+  have hC (i j) : Integrable (fun ω ↦ C ω i j) P :=
+    integrable_finsetSum Finset.univ fun l _ ↦ (hB l i).integrable_mul (hB l j)
+  have hd (i) : Integrable (fun ω ↦ d ω i) P :=
+    integrable_finsetSum Finset.univ fun l _ ↦ (hB l i).integrable_mul (hr l)
+  have hrr : Integrable (fun ω ↦ r ω ⬝ᵥ r ω) P :=
+    integrable_finsetSum Finset.univ fun i _ ↦ (hr i).integrable_mul (hr i)
+  have hq (v : Fin m → ℝ) : Integrable (fun ω ↦ v ⬝ᵥ (C ω *ᵥ v)) P ∧
+      (∫ ω, v ⬝ᵥ (C ω *ᵥ v) ∂P) = v ⬝ᵥ (M *ᵥ v) := by
+    have hi (i) : Integrable (fun ω ↦ (C ω *ᵥ v) i) P :=
+      integrable_finsetSum Finset.univ fun j _ ↦ (hC i j).mul_const (v j)
+    refine ⟨(dot_moment v hi).1, (dot_moment v hi).2.trans ?_⟩
+    congr 1
+    funext i
+    change (∫ ω, ∑ j, C ω i j * v j ∂P) = ∑ j, (∫ ω, C ω i j ∂P) * v j
+    rw [integral_finsetSum _ fun j _ ↦ (hC i j).mul_const (v j)]
+    simp only [integral_mul_const]
+  have hpC (ω) : (C ω).PosSemidef := by
+    simpa only [C, conjTranspose_eq_transpose_of_trivial] using
+      posSemidef_conjTranspose_mul_self (B ω)
+  have hpM : M.PosSemidef := by
+    refine posSemidef_iff_dotProduct_mulVec.mpr ⟨isHermitian_iff_isSymm.mpr (IsSymm.ext ?_), ?_⟩
+    · intro i j
+      exact integral_congr_ae (.of_forall fun ω ↦ (hpC ω).isHermitian.isSymm.apply i j)
+    · intro v
+      rw [star_trivial, ← (hq v).2]
+      exact integral_nonneg fun ω ↦ by simpa using (hpC ω).dotProduct_mulVec_nonneg v
+  have hH : H.PosDef := (PosDef.one.smul hγ).add_posSemidef hpM
   have hnormal : H *ᵥ k = g := by
     change H *ᵥ (H⁻¹ *ᵥ g) = g
     rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det H).mp hH.isUnit), one_mulVec]
-  have expansion (v) : J v = c + 2 * (v ⬝ᵥ g) + v ⬝ᵥ (H *ᵥ v) := by
-    have hcross : v ⬝ᵥ g = (B *ᵥ v) ⬝ᵥ d := by
-      change v ⬝ᵥ (Bᵀ *ᵥ d) = _
-      rw [dotProduct_mulVec, vecMul_transpose]
-    have hquad : v ⬝ᵥ ((Bᵀ * B) *ᵥ v) = (B *ᵥ v) ⬝ᵥ (B *ᵥ v) := by
-      rw [← mulVec_mulVec, dotProduct_mulVec v Bᵀ, vecMul_transpose]
-    rw [show J v = _ from linear_cost_eq hX A T B γ v]
-    change _ + ((d + B *ᵥ v) ⬝ᵥ (d + B *ᵥ v)) + _ = _
-    simp only [c, H, add_mulVec, smul_mulVec, one_mulVec, add_dotProduct, dotProduct_add,
-      dotProduct_smul, smul_eq_mul, hcross, hquad, dotProduct_comm d (B *ᵥ v)]
+  have expand (v) : J v = (∫ ω, r ω ⬝ᵥ r ω ∂P) + 2 * (v ⬝ᵥ g) + v ⬝ᵥ (H *ᵥ v) := by
+    have point (ω) : (∑ i, ((f ω + B ω *ᵥ v) i - G ω i) ^ 2) =
+        r ω ⬝ᵥ r ω + 2 * (v ⬝ᵥ d ω) + v ⬝ᵥ (C ω *ᵥ v) := by
+      have hc : v ⬝ᵥ d ω = (B ω *ᵥ v) ⬝ᵥ r ω := by
+        change v ⬝ᵥ ((B ω)ᵀ *ᵥ r ω) = _
+        rw [dotProduct_mulVec, vecMul_transpose]
+      have hm : v ⬝ᵥ (C ω *ᵥ v) = (B ω *ᵥ v) ⬝ᵥ (B ω *ᵥ v) := by
+        change v ⬝ᵥ (((B ω)ᵀ * B ω) *ᵥ v) = _
+        rw [← mulVec_mulVec, dotProduct_mulVec v (B ω)ᵀ, vecMul_transpose]
+      calc
+        _ = (r ω + B ω *ᵥ v) ⬝ᵥ (r ω + B ω *ᵥ v) := by
+          apply Finset.sum_congr rfl
+          intro i _
+          simp only [r, Pi.add_apply, Pi.sub_apply]
+          ring
+        _ = _ := by
+          rw [hc, hm]
+          simp only [add_dotProduct, dotProduct_add, dotProduct_comm (r ω) (B ω *ᵥ v)]
+          ring
+    change (∫ ω, ∑ i, ((f ω + B ω *ᵥ v) i - G ω i) ^ 2 ∂P) + _ = _
+    simp_rw [point]
+    have hs : Integrable (fun ω ↦ r ω ⬝ᵥ r ω + 2 * (v ⬝ᵥ d ω)) P :=
+      hrr.add ((dot_moment v hd).1.const_mul 2)
+    rw [integral_add hs (hq v).1, integral_add hrr ((dot_moment v hd).1.const_mul 2),
+      integral_const_mul, (dot_moment v hd).2, (hq v).2]
+    simp only [H, g, add_mulVec, smul_mulVec, one_mulVec, dotProduct_add, dotProduct_smul,
+      smul_eq_mul]
     ring
   have gap (v) : J v = J (-k) + (v + k) ⬝ᵥ (H *ᵥ (v + k)) := by
-    rw [expansion, expansion, ← hnormal]
+    rw [expand, expand, ← hnormal]
     simp only [mulVec_add, mulVec_neg, add_dotProduct, dotProduct_add, neg_dotProduct,
       dotProduct_neg, hH.isHermitian.isSymm.dotProduct_mulVec_comm (x := k) (y := v)]
     ring
