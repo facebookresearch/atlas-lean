@@ -36,6 +36,23 @@ example : 12 * spinalMean family 12 (fun _ y => 1 / (y * family.numLeaves)) = 1 
 -- With an endpoint split a zero-mass daughter contributes one to the count, zero to the spine.
 example : (0 : ℝ) * (1 / 0) + 1 * (1 / 1) ≠ 2 := by norm_num
 
+-- The zero-event probability detects the missing death clock of the marked colony.
+example (p : Dynamics) (W : Measure C(ℝ≥0, ℝ)) [IsProbabilityMeasure W] (t : ℝ≥0) :
+    eventTerm p W (fun _ _ => 1) 0 0 t [(true, fun _ => 1)] (fun _ => 0) =
+      ENNReal.ofReal (Real.exp (-p.fission.val * t)) := by
+  simp [eventTerm]
+
+example (p : Dynamics) (W : Measure C(ℝ≥0, ℝ)) [IsProbabilityMeasure W] (t : ℝ≥0) :
+    eventTerm p W (fun _ _ => 1) 0 0 t [(false, fun _ => 1)] (fun _ => 0) =
+      ENNReal.ofReal (Real.exp (-(p.fission.val + p.death.val) * t)) := by
+  simp [eventTerm]
+
+-- Death is the only jump that leaves an empty list from one unmarked founder.
+example (p : Dynamics) :
+    jump p 0 [(false, fun _ => 3)] (fun L => if L.isEmpty then 1 else 0) =
+      ENNReal.ofReal p.death.val := by
+  simp [jump]
+
 example (p : Dynamics) (W : Measure C(ℝ≥0, ℝ)) (t : ℝ≥0)
     (f : (ℝ≥0 → ℝ) → (ℝ≥0 → Measure ℝ) → ℕ → ℝ≥0∞) :
     pathPayoff p W t [] true f = 0 := by simp [pathPayoff]

@@ -71,11 +71,12 @@ theorem count_generator {ι : Type*} (S : Finset ι) (x : ι → ℝ) (a μ lam 
     (q : Measure ℝ) [IsProbabilityMeasure q] (hR : ∑ i ∈ S, x i ≠ 0) :
     ∑ i ∈ S, additiveGenerator a μ lam σ (∑ j ∈ S, x j) q (fun _ => 1) (x i) =
       lam - μ * S.card := by
-  simp only [additiveGenerator, deriv_const', deriv_zero, Pi.zero_apply, mul_zero, add_zero,
-    one_add_one_eq_two, show (2 : ℝ) - 1 = 1 by norm_num, integral_const, measureReal_univ_eq_one,
-    one_smul, zero_add, mul_one, Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.mul_sum,
-    Finset.sum_const, nsmul_eq_mul]
-  field_simp [hR] <;> ring
+  have point (z : ℝ) : additiveGenerator a μ lam σ (∑ j ∈ S, x j) q (fun _ => 1) z =
+      lam * z / (∑ j ∈ S, x j) - μ := by
+    simp [additiveGenerator, deriv_const']
+  simp_rw [point]
+  rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.mul_sum, mul_div_cancel_right₀ _ hR]
+  simp [mul_comm]
 
 /-- For real coefficients, a nonnegative time `t`, a mass path `y` positive on `[0,t]`, any
 real total-resource path `R`, measure `q` and terminal sampling factor `p`, the Feynman–Kac
@@ -121,7 +122,9 @@ Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923; compare Corollary 2.2. 
 theorem finite_manyToOne (T : BinaryTree (Set.Ioo (0 : ℝ) 1)) (x : ℝ) (hx : 0 < x)
     (f : List Bool → ℝ → ℝ) : leafSum T x f = x * spinalMean T x (fun u y => f u y / y) := by
   induction T generalizing x f with
-  | nil => simp [leafSum, spinalMean, hx.ne']
+  | nil =>
+    change f [] x = x * (f [] x / x)
+    rw [mul_comm x, div_mul_cancel₀ _ hx.ne']
   | node θ l r ihl ihr =>
     simp only [leafSum, spinalMean]
     rw [ihl _ (mul_pos θ.property.1 hx), ihr _ (mul_pos (sub_pos.mpr θ.property.2) hx)]
@@ -152,28 +155,40 @@ theorem finite_uniform (T : BinaryTree (Set.Ioo (0 : ℝ) 1)) (x : ℝ) (hx : 0 
 open scoped NNReal ENNReal
 
 /-- A colonial diffusion has positive growth `a`, death `μ`, fission intensity `λ`, noise `σ`
- and environmental loading `δ`, and a probability law of the first daughter's share `0 < θ < 1`.
+and environmental loading `δ`, and a probability law of the first daughter's share `0 < θ < 1`.
 The interior condition preserves strictly positive resources (and hence reciprocal spine weights).
 Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, introduction and §§2.1–2.2. -/
 structure Dynamics where
-  /-- Resource growth coefficient. -/
+  /-- Positive resource growth coefficient `a`.
+  Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, (1.1). -/
   growth : Set.Ioi (0 : ℝ)
-  /-- Death intensity per unprotected colony. -/
+  /-- Positive death intensity `μ` per unprotected colony.
+  Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, §2.1. -/
   death : Set.Ioi (0 : ℝ)
-  /-- Total fission intensity before extinction. -/
+  /-- Positive total fission intensity `λ` before extinction.
+  Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, §2.1. -/
   fission : Set.Ioi (0 : ℝ)
-  /-- Total multiplicative noise intensity. -/
+  /-- Positive total multiplicative noise intensity `σ`.
+  Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, (1.1). -/
   noise : Set.Ioi (0 : ℝ)
-  /-- Loading of the shared environmental Brownian motion. -/
+  /-- Positive loading `δ` of the shared environmental Brownian motion.
+  Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, (1.1). -/
   environment : Set.Ioi (0 : ℝ)
-  /-- Law of the share assigned to the first daughter at each split. -/
+  /-- Probability law of the first daughter's share in `(0,1)` at each split.
+  Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, introduction, §2.1. -/
   share : ProbabilityMeasure (Set.Ioo (0 : ℝ) 1)
 
--- The flag distinguishes the spine. Each path includes the history of its ancestors before birth.
-private abbrev Living := List (Bool × (ℝ≥0 → ℝ))
-private abbrev PopulationHistory := ℝ≥0 → Measure ℝ
+local notation "Living" => List (Bool × (ℝ≥0 → ℝ))
+local notation "PopulationHistory" => ℝ≥0 → Measure ℝ
 
-private noncomputable def flow (p : Dynamics) (s h : ℝ≥0) (L : Living)
+/-- Evolve the finite list of marked or unmarked ancestral paths `L` from `s ≥ 0` for `h ≥ 0`.
+Keep each past unchanged; multiply its present mass by the geometric Brownian factor stopped at
+`h`, with drift `a`, `a+σ²` (the mark), or `a+σ²δ²/(1+δ²)` (a companion). The last two cases
+apply to a singly marked list. `B 0` is common and `B (i+1)` is private to colony `i`. The
+stochastic reading uses independent standard Brownian paths; evaluation is defined for all
+continuous inputs, using increments from their values at zero.
+Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, (1.1), (2.1), (2.2). -/
+noncomputable def flow (p : Dynamics) (s h : ℝ≥0) (L : Living)
     (B : Fin (L.length + 1) → C(ℝ≥0, ℝ)) : Living :=
   List.ofFn fun i : Fin L.length =>
     let c := L[i]
@@ -181,16 +196,26 @@ private noncomputable def flow (p : Dynamics) (s h : ℝ≥0) (L : Living)
     let δ := p.environment.val
     let extra := if c.1 then σ ^ 2 else
       if L.any Prod.fst then σ ^ 2 * δ ^ 2 / (1 + δ ^ 2) else 0
-    (c.1, fun v => if v < s then c.2 v else
+    (c.1, fun v => if v ≤ s then c.2 v else
       let u := min (v - s) h
       c.2 s * Real.exp ((p.growth.val + extra - σ ^ 2 / 2) * (u : ℝ) +
-        σ / Real.sqrt (1 + δ ^ 2) * (B i.succ u + δ * B 0 u)))
+        σ / Real.sqrt (1 + δ ^ 2) * ((B i.succ u - B i.succ 0) + δ * (B 0 u - B 0 0))))
 
-private noncomputable def history (s : ℝ≥0) (old : PopulationHistory) (L : Living) :
+/-- For any start time `s ≥ 0`, earlier population history and finite list `L` of marked
+resource paths, keep the old point measure before `s`; at every `v ≥ s` sum one Dirac mass
+per listed colony at its resource at `v`, counting multiplicities regardless of marks.
+Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, §2.1. -/
+noncomputable def history (s : ℝ≥0) (old : PopulationHistory) (L : Living) :
     PopulationHistory := fun v =>
   if v < s then old v else (L.map fun c => Measure.dirac (c.2 v)).sum
 
-private noncomputable def jump (p : Dynamics) (s : ℝ≥0) (L : Living)
+/-- The jump intensity applied to a nonnegative continuation `k` at `s ≥ 0`. In a finite,
+positive population with zero or one mark, sum `μ k(after death)` over unmarked colonies, and
+`λ xᵢ/R` times the share-law average of `k(after fission)` over all colonies. A marked parent
+passes its mark left with probability `θ`, right with probability `1−θ`. Each daughter retains
+her parent's ancestral path strictly before the jump. The empty list contributes zero.
+Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, §2.1 and (2.4). -/
+noncomputable def jump (p : Dynamics) (s : ℝ≥0) (L : Living)
     (k : Living → ℝ≥0∞) : ℝ≥0∞ :=
   let R := (L.map fun c => c.2 s).sum
   ∑ i : Fin L.length,
@@ -205,7 +230,17 @@ private noncomputable def jump (p : Dynamics) (s : ℝ≥0) (L : Living)
         ENNReal.ofReal (1 - θ.val) * choose false true else choose false false
     die + ENNReal.ofReal (p.fission.val * c.2 s / R) * ∫⁻ θ, split θ ∂p.share.toMeasure
 
-private noncomputable def eventTerm (p : Dynamics) (W : Measure C(ℝ≥0, ℝ))
+/-- The contribution of exactly `n` jumps on a horizon of length `r ≥ 0` starting at `s ≥ 0`,
+from live paths `L` and previous population history. For `n=0` the no-jump survival factor
+multiplies the Wiener average of the terminal payoff. For `n+1`, integrate the first-jump
+intensity at each elapsed time `0 < h < r`, multiplied by survival up to `h`, then recurse
+for `n` jumps on the remaining horizon. Each segment draws independent continuous drivers of
+law `W`. The probabilistic interpretation uses a standard Wiener law, positive masses, zero or
+one mark and measurable nonnegative `pay`; the lower integrals also define the expression
+without these restrictions. The total event rate is zero in the empty state.
+Sources: First-jump expansion derived here from Billiard, Medous & Smadi,
+doi:10.1016/j.spa.2026.104923, §§2.1–2.2, (1.1), (2.1)–(2.4). -/
+noncomputable def eventTerm (p : Dynamics) (W : Measure C(ℝ≥0, ℝ))
     (pay : Living → PopulationHistory → ℝ≥0∞) :
     ℕ → ℝ≥0 → ℝ≥0 → Living → PopulationHistory → ℝ≥0∞
   | n, s, r, L, past =>
