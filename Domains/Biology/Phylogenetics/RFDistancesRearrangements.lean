@@ -31,8 +31,6 @@ open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open scoped symmDiff
 
-set_option maxErrors 1
-
 variable {X : Type} [Fintype X] [DecidableEq X] {N : ℕ}
 
 private def band (p : X → Fin N) (l u : ℕ) : Finset X :=
@@ -132,8 +130,10 @@ private theorem endpoints {p : X → Fin N} (hp : Function.Surjective p)
     l' ≤ l ∧ u ≤ u' := by
   obtain ⟨x, hx⟩ := representative hp (show l < N by omega)
   obtain ⟨y, hy⟩ := representative hp (show u - 1 < N by omega)
-  have h₁ : l' ≤ (p x).val := (mem_band.mp (hs (mem_band.mpr (x := x) ⟨by omega, by omega⟩))).1
-  have h₂ : (p y).val < u' := (mem_band.mp (hs (mem_band.mpr (x := y) ⟨by omega, by omega⟩))).2
+  have hx' : x ∈ band p l u := mem_band.mpr ⟨by omega, by omega⟩
+  have hy' : y ∈ band p l u := mem_band.mpr ⟨by omega, by omega⟩
+  have h₁ := (mem_band.mp (hs hx')).1
+  have h₂ := (mem_band.mp (hs hy')).2
   omega
 
 -- The intervals not incident to gap zero have two distinct blocks on either side.
@@ -166,7 +166,7 @@ private theorem count {p : X → Fin N} {s : ℕ} (hs : 0 < s) (hN : s + 2 < N)
     apply le_trans (Finset.card_le_card (t := old.image (band p 0)) ?_) Finset.card_image_le
     intro C hC
     obtain ⟨hA, hB⟩ := Finset.mem_sdiff.mp hC
-    obtain ⟨j, hj, rfl⟩ := old_prefix hb hf hA (fun hc => hB (hkeep C hA hc))
+    obtain ⟨j, hj, rfl⟩ := old_prefix (T := T) (a := a) (p := p) hb hf hA (fun hc => hB (hkeep C hA hc))
     refine Finset.mem_image.mpr ⟨j, Finset.mem_erase.mpr ⟨?_, hj⟩, rfl⟩
     rintro rfl
     exact hB (by simpa [cut] using hnew 0 (by omega) (by omega))
@@ -191,7 +191,7 @@ private theorem count {p : X → Fin N} {s : ℕ} (hs : 0 < s) (hN : s + 2 < N)
     obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hC
     obtain ⟨hl, hw, hu⟩ := bounds hj
     refine Finset.mem_sdiff.mpr ⟨hnew j (by omega) (by omega), fun hA => ?_⟩
-    obtain ⟨k, hk, he⟩ := old_prefix hb hf hA (not_pendant hp hl hw hu)
+    obtain ⟨k, hk, he⟩ := old_prefix (T := T) (a := a) (p := p) hb hf hA (not_pendant hp hl hw hu)
     have hk' := Finset.mem_Icc.mp hk
     obtain ⟨x, hx⟩ := representative hp (show 0 < N by omega)
     have hm : x ∈ cut p s j := he ▸ mem_band.mpr ⟨Nat.zero_le _, by omega⟩
