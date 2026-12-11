@@ -1,17 +1,23 @@
 # Semidirect products and split extensions
 
-Semidirect products and their recognition inside a group, isomorphism criteria for semidirect products, group extensions and splittings, central extensions and extensions with complete kernel. The equivalence of extensions, the equivalence of a split extension with a semidirect product, and the existence part of the Schur–Zassenhaus theorem are proved in Mathlib and linked below; conjugacy of complements is the Schur–Zassenhaus page in the parent folder. The classification of extensions with abelian kernel by second cohomology belongs to group cohomology.
+Semidirect products and their recognition inside a group, isomorphism criteria for semidirect products, standard examples and non-examples (dihedral and symmetric groups, cyclic groups of prime-power order, the quaternion group), Z-groups and groups of squarefree order, group extensions and splittings, central extensions and extensions with complete kernel. The subfolder on groups of small order lists the groups of several small orders, including examples that do not split. The equivalence of extensions, the equivalence of a split extension with a semidirect product, and the existence part of the Schur–Zassenhaus theorem are proved in Mathlib and linked below; conjugacy of complements is the Schur–Zassenhaus page in the parent folder. The classification of extensions with abelian kernel by second cohomology belongs to group cohomology.
 
 - [Semidirect product of groups](semidirect-product.md)
 - [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md)
 - [Compatible isomorphisms of the factors give an isomorphism of semidirect products](compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md)
 - [Semidirect products by a finite cyclic group with conjugate images are isomorphic](semidirect-products-by-a-finite-cyclic-group-with-conjugate-images-are-isomorphic.md)
+- [The dihedral group is a semidirect product of its rotations and a reflection](the-dihedral-group-is-a-semidirect-product-of-its-rotations-and-a-reflection.md)
+- [Every automorphism is induced by an inner automorphism of a semidirect product with an infinite cyclic group](every-automorphism-is-induced-by-an-inner-automorphism-of-a-semidirect-product.md)
+- [The quaternion group is not a semidirect product of proper subgroups](the-quaternion-group-is-not-a-semidirect-product-of-proper-subgroups.md)
+- [Z-group: a group whose Sylow subgroups are all cyclic](z-group.md)
+- [A finite group is a Z-group exactly when it is a semidirect product of two cyclic subgroups of coprime orders](a-finite-group-is-a-z-group-iff-a-semidirect-product-of-coprime-cyclic-subgroups.md)
 - [Group extension](group-extension.md)
 - [Splitting of a group extension](splitting-of-a-group-extension.md)
 - [Central extension](central-extension.md)
 - [A central extension has abelian kernel](central-extension-abelian-kernel.md)
 - [A semidirect-product extension is central exactly when the action is trivial and the kernel is abelian](a-semidirect-product-extension-is-central-iff-the-action-is-trivial-and-the-kernel-abelian.md)
 - [An extension with complete kernel is a direct product](an-extension-of-a-complete-group-is-a-direct-product.md)
+- [Groups of small order](groups-of-small-order/README.md)
 
 ## In Mathlib
 
