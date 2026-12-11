@@ -43,4 +43,14 @@ example [J.HasSheafCompose (forget (ModuleCat.{w} R))] (T : SheafTorsor M)
     (s : T.P.obj.sections) : Nonempty (T ≅ SheafTorsor.trivial M) :=
   (SheafTorsor.nonempty_iso_trivial_iff T).2 ⟨s⟩
 
+/-- The page's statement in one theorem: its first part inverts every morphism of torsors. -/
+noncomputable example {T T' : SheafTorsor M} (f : T ⟶ T') : T' ⟶ T :=
+  haveI := (SheafTorsor.isIso_and_nonempty_iso_trivial_iff (M := M)).1 f
+  inv f
+
+/-- Its second part makes a torsor with a global section trivial. -/
+example [J.HasSheafCompose (forget (ModuleCat.{w} R))] (T : SheafTorsor M)
+    (s : T.P.obj.sections) : Nonempty (T ≅ SheafTorsor.trivial M) :=
+  ((SheafTorsor.isIso_and_nonempty_iso_trivial_iff (M := M)).2 T).2 ⟨s⟩
+
 end MathlibExtTest.CategoryTheory.Sites.SheafTorsorIso
