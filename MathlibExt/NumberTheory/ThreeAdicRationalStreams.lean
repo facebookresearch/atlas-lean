@@ -57,7 +57,7 @@ $-1/2$ are all ones. For $1/4$ the initial digit is one and the tail repeats $2,
 $1/5$ the initial digit is two and the tail repeats $0,1,2,1$. The denominators here are
 units in the three-adic integers.
 
-Source: K. Buzzard, [*L-functions*, Sheet 1](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht1.pdf),
+Source: posed as an exercise in K. Buzzard, [*L-functions*, Sheet 1](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht1.pdf),
 problem 11, p. 2. The explicit digit sequences are derived here. -/
 public theorem three_adic_five_rational_digit_streams :
     ∃ h q f : ℤ_[3], 2*h= -1 ∧ 4*q=1 ∧ 5*f=1 ∧ ∀ n : ℕ,
