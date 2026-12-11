@@ -20,10 +20,11 @@ Both branches are for the same iterate $f^n$.
 
 - [Contracting local inverse at an interval repellor](contracting-local-inverse-at-a-repellor.md)
 - [Iterates of a contracting map converge to its fixed point](../../../../Analysis/fixed-point-theory/banach-contraction-principle/tendsto-iterate-fixed-point.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): multiply the real derivatives along the return and the expanding part of each branch.
 
 ## Expansion
 
-Attach the interval refinements along the nondegenerate return and the repeated expanding branch that give both coverings and lower derivative bounds for the common iterate, §11.7, p. 314.
+Attach the localization of the nontrivial return by a backward iterate under $g$, and the interval refinements and derivative bounds for a single common iterate in the proof of Theorem 11.24 (§11.7, p. 314).
 
 ## Sources
 
