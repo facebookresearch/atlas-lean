@@ -77,7 +77,8 @@ common zero atoms as zero. Then $L\le J\le(2\log 2)L$. The inequalities also hol
 unnormalized nonnegative masses with these same sum formulas.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.6, (7.36), p. 133; definitions (7.7)–(7.8), p. 117.
+of August 16, 2024, §7.6, (7.36), p. 133; definitions (7.7)–(7.8), p. 117. The cited comparison
+is for probability laws. The extension to unnormalized nonnegative masses is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem jensen_shannon_lecam_comparison {A : Type*} [Fintype A] (p q : A → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x) :
