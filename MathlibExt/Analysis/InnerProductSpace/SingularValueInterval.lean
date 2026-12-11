@@ -27,10 +27,10 @@ where $n=\dim V>0$. List the $n$ singular values in descending order, including 
 $s_1,\ldots,s_n$. Then $\{\|Tv\|:\|v\|=1\}=[s_n,s_1]$. In particular the lower endpoint is
 zero if $T$ has a nontrivial kernel, even when $\dim W<n$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§7E, exercise 4, p. 278](https://linear.axler.net/LADR4e.pdf#page=292), with the domain-length
-convention on pp. 271–272. Chapter 7 assumes nonzero spaces (p. 227); a zero codomain is also
-allowed here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§7E, Exercise 4, p. 278](https://linear.axler.net/LADR4e.pdf#page=292), for nonzero real or
+complex inner product spaces, with the domain-length singular-value list of pp. 271–272. The
+case of a zero codomain is derived here. -/
 public theorem image_norm_unitSphere_eq_Icc_singularValues {K E F : Type*} [RCLike K]
     [NormedAddCommGroup E] [InnerProductSpace K E] [FiniteDimensional K E]
     [NormedAddCommGroup F] [InnerProductSpace K F] [FiniteDimensional K F]
