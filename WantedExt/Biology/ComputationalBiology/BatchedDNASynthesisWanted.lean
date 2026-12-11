@@ -48,13 +48,19 @@ bounds (Theorem 1.3) and the consequence it draws from them.
   contains two distinct bases unless one base occurs at least `M / 3` times in the pool, which by
   Hoeffding's inequality has probability at most `4 exp (-M / 72)`. Otherwise every partition costs
   at least `6 > 6 - 3 C₁`, so the bound holds with probability less than `1 - 1 / M`.
+* Theorem 1.3 states the lower bound for unconstrained strands for
+  `k ≤ (1/10) √(log M / log log M)`, but its proof, Theorem 6.1 (Section 6), assumes
+  `k ≤ c min {√(log M / log log M), √(n / log n), M^{1/4} / √n}` for a small absolute `c > 0`:
+  the union bound over its `4^{4n}` reference strands needs `k ≤ M^{1/4} / √(240 n)`, and its
+  last estimate needs `5 k √(log (6k))` to stay below `min {√(log (M / 16)), √n} / 900`. Parts 4
+  and 6 take that range.
 * The source states the consequence with probability `1 - o(1)`; the statement gives
   probability `1 - C / M`.
 
 Source: K. Makarychev, M. Z. Rácz, C. Rashtchian and S. Yekhanin, "Batch Optimization for DNA
 Synthesis", IEEE Transactions on Information Theory 68 (2022), 7454–7470,
 doi:10.1109/TIT.2022.3184903; numbering as in arXiv:2011.14532v2: Section 1.1, Theorems 1.2 and
-1.3 and the paragraph after them, and Section 5.
+1.3 and the paragraph after them, Section 5, and Theorem 6.1 in Section 6.
 -/
 
 @[expose] public section
@@ -123,11 +129,13 @@ sorted by cost (`IsCostSorted`) when every strand of an earlier batch costs at m
 of a later batch under the periodic reference $(ACGT)^*$, the cost of a strand being the length of
 the shortest prefix of $ACGTACGT\cdots$ of which it is a subsequence. Logarithms are natural,
 with Lean's conventions $\log 0 = 0$, $x / 0 = 0$ and $\sqrt x = 0$ for $x < 0$; under them each
-bound on $k$ below fails for every $M \le 2$, $\log \log M > 0$ for $M \ge 3$, and the condition
-$M \ge 10 n^2 \log n$ holds for every $M$ when $n \le 1$.
+bound on $k$ below fails for every $M \le 2$, $\log \log M > 0$ for $M \ge 3$, the condition
+$M \ge 10 n^2 \log n$ holds for every $M$ when $n \le 1$, and the bound on $k$ in parts 4 and 6
+fails for $n \le 1$, where $M \le e^n$ leaves only $M \le 2$.
 
-There are real constants $C_1 > 0$, $C_2$, $c_1$, $c_2 > 0$ and $C$ and a natural number $n_0$
-such that, for all natural numbers $n$, $M$ and $k$ with $k \mid M$:
+There are real constants $C_1 > 0$, $C_2$, $c_1$, $c_2 > 0$, $c_3 > 0$ and $C$ and a natural
+number $n_0$ such that, for all natural numbers $n$, $M$ and $k$ with $k \mid M$, writing
+$K = c_3 \min\{\sqrt{\log M / \log \log M}, \sqrt{n / \log n}, M^{1/4} / \sqrt n\}$:
 
 1. (Upper bound, strands without homopolymers.) If $n \ge n_0$ and
    $3 \le k \le \frac14 \sqrt{M / \log M}$, then with probability at least $1 - 1/M$ every
@@ -141,26 +149,27 @@ such that, for all natural numbers $n$, $M$ and $k$ with $k \mid M$:
    $1 - c_1/M$ every partition into $k$ equal batches has total cost at least
    $2nk - c_1 k \sqrt{n \log k}$.
 4. (Lower bound, unconstrained strands.) If $M \ge 10 n^2 \log n$, $M \le e^n$ and
-   $1 \le k \le \frac1{10} \sqrt{\log M / \log \log M}$, then with probability at least
-   $1 - c_2^{-1}/M$ every partition into $k$ equal batches has total cost at least
-   $\frac52 nk + c_2 \sqrt{n \log M}$.
+   $1 \le k \le K$, then with probability at least $1 - c_2^{-1}/M$ every partition into $k$
+   equal batches has total cost at least $\frac52 nk + c_2 \sqrt{n \log M}$.
 5. (Consequence, strands without homopolymers.) If $n \ge n_0$, $M \ge 10 n^2 \log n$ and
    $3 \le k \le \frac1{10} \sqrt{\log M / \log \log M}$, then with probability at least
    $1 - C/M$ both $\operatorname{cost}(\mathcal S) \ge 2nk - c_1 k \sqrt{n \log k}$ and
    $\operatorname{cost}(\mathcal S) \le 2nk - C_1 k \sqrt n$.
 6. (Consequence, unconstrained strands.) If $M \ge 10 n^2 \log n$, $M \le e^n$ and
-   $3 \le k \le \frac1{10} \sqrt{\log M / \log \log M}$, then with probability at least
-   $1 - C/M$ both $\operatorname{cost}(\mathcal S) \ge \frac52 nk + c_2 \sqrt{n \log M}$ and
+   $3 \le k \le K$, then with probability at least $1 - C/M$ both
+   $\operatorname{cost}(\mathcal S) \ge \frac52 nk + c_2 \sqrt{n \log M}$ and
    $\operatorname{cost}(\mathcal S) \le \frac52 nk + C_2 \sqrt{n \log M}$.
 
 Source: K. Makarychev, M. Z. Rácz, C. Rashtchian and S. Yekhanin, "Batch Optimization for DNA
 Synthesis", IEEE Transactions on Information Theory 68 (2022), 7454–7470; numbering as in
 arXiv:2011.14532v2: Theorem 1.2 (parts 1 and 2), Theorem 1.3 (parts 3 and 4) and the paragraph
-after Theorem 1.3 (parts 5 and 6). The source states its upper bounds for a partition computed
-efficiently, which its proof (Section 5) takes sorted by cost, and states part 1 for every $n$;
-it states the consequence with probability $1 - o(1)$. -/
+after Theorem 1.3 (parts 5 and 6), with Theorem 6.1 for the range of $k$ in parts 4 and 6. The
+source states its upper bounds for a partition computed efficiently, which its proof (Section 5)
+takes sorted by cost, and states part 1 for every $n$. It states parts 4 and 6 for
+$k \le \frac1{10} \sqrt{\log M / \log \log M}$, while its proof (Theorem 6.1) covers only
+$k \le K$. It states the consequence with probability $1 - o(1)$. -/
 public theorem_wanted batched_synthesis_cost_random_strands :
-    ∃ C₁ : ℝ, 0 < C₁ ∧ ∃ C₂ c₁ c₂ C : ℝ, 0 < c₂ ∧ ∃ n₀ : ℕ,
+    ∃ C₁ : ℝ, 0 < C₁ ∧ ∃ C₂ c₁ c₂ c₃ C : ℝ, 0 < c₂ ∧ 0 < c₃ ∧ ∃ n₀ : ℕ,
       (∀ n M k : ℕ, n₀ ≤ n → 3 ≤ k → (k : ℝ) ≤ Real.sqrt (M / Real.log M) / 4 → k ∣ M →
         1 - 1 / (M : ℝ) ≤
           (Measure.pi fun _ : Fin M => uniformOn (strandsWithoutHomopolymers n)).real
@@ -181,7 +190,8 @@ public theorem_wanted batched_synthesis_cost_random_strands :
               (∀ i, (Finset.univ.filter fun j => π j = i).card = M / k) →
               2 * n * k - c₁ * k * Real.sqrt (n * Real.log k) ≤ (totalCost pool π : ℝ)}) ∧
       (∀ n M k : ℕ, 10 * (n : ℝ) ^ 2 * Real.log n ≤ M → (M : ℝ) ≤ Real.exp n → 1 ≤ k →
-        (k : ℝ) ≤ Real.sqrt (Real.log M / Real.log (Real.log M)) / 10 → k ∣ M →
+        (k : ℝ) ≤ c₃ * min (Real.sqrt (Real.log M / Real.log (Real.log M)))
+          (min (Real.sqrt (n / Real.log n)) (Real.sqrt (Real.sqrt M) / Real.sqrt n)) → k ∣ M →
         1 - c₂⁻¹ / M ≤
           (Measure.pi fun _ : Fin M => uniformOn (Set.univ : Set (Fin n → Base))).real
             {pool | ∀ π : Fin M → Fin k,
@@ -194,7 +204,8 @@ public theorem_wanted batched_synthesis_cost_random_strands :
             {pool | 2 * n * k - c₁ * k * Real.sqrt (n * Real.log k) ≤ (poolCost k pool : ℝ) ∧
               (poolCost k pool : ℝ) ≤ 2 * n * k - C₁ * k * Real.sqrt n}) ∧
       (∀ n M k : ℕ, 10 * (n : ℝ) ^ 2 * Real.log n ≤ M → (M : ℝ) ≤ Real.exp n → 3 ≤ k →
-        (k : ℝ) ≤ Real.sqrt (Real.log M / Real.log (Real.log M)) / 10 → k ∣ M →
+        (k : ℝ) ≤ c₃ * min (Real.sqrt (Real.log M / Real.log (Real.log M)))
+          (min (Real.sqrt (n / Real.log n)) (Real.sqrt (Real.sqrt M) / Real.sqrt n)) → k ∣ M →
         1 - C / M ≤
           (Measure.pi fun _ : Fin M => uniformOn (Set.univ : Set (Fin n → Base))).real
             {pool | 5 / 2 * n * k + c₂ * Real.sqrt (n * Real.log M) ≤ (poolCost k pool : ℝ) ∧
