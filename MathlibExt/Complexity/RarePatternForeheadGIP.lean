@@ -66,19 +66,18 @@ private lemma step {n k} (x y : Bits n) (rows : Fin k → Bits n) (b : Bits k) (
     simp only [match0,match1]; by_cases g : good <;> cases a : x i <;> cases c : y i <;>
       cases h : rows j i <;> norm_num [g,a,c,h,show (1:ZMod 2)+1=0 by decide]
 
-/-- **A rare-pattern protocol for generalized inner product.** Split a Boolean matrix with
-$n$ columns into two named rows and $k$ further rows. Each of the $k+2$ players sees every
-row except their own. The output bit is the parity of the number of all-one columns. From
-the further rows the first two players can choose the same $k$-bit pattern occurring in at
-most $n/2^k$ columns. Announce that pattern. The second player sends the first row's bits on
-its occurrences; the first player combines them with the second row and sends one parity.
-Each remaining player sends one correction bit computed from the pattern and visible rows.
-Adding these parities yields the output. The communication is at most $2k+1+\lfloor n/2^k\rfloor$
-bits; no bits describing column addresses are needed.
+/-- **A rare-pattern decomposition of generalized inner product.** For every pair of natural
+numbers $n,k$, there are a selector and correction functions that work for every Boolean matrix
+with $n$ columns, two named rows and $k$ further rows. From the further rows alone the selector
+chooses a $k$-bit pattern. The set $I$ of columns matching it on those rows has size at most
+$\lfloor n/2^k\rfloor$. The parity of the all-one columns is the sum modulo two of the parity
+of the columns in $I$ with both named entries one and one correction bit per further row.
+Each correction depends only on the chosen pattern and the rows other than its own.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Exercise 4.1, p. 59. -/
+Chapter 4, Exercise 4.1, p. 59, outlines the asymptotic protocol and credits A. Chattopadhyay.
+The exact rare-pattern bound and parity identity in this formulation are derived here. -/
 theorem rare_pattern_forehead_protocol (n k : ℕ) :
     ∃ (pick : (Fin k → Fin n → Bool) → Fin k → Bool)
       (adjust : (Fin k → Bool) → (j : Fin k) → (Fin n → Bool) → (Fin n → Bool) →
