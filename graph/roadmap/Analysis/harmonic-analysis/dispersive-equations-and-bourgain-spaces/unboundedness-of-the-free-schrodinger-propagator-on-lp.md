@@ -19,7 +19,7 @@ Let $n\ge 1$ and let $T(t)=e^{it\Delta}$ be the free Schrödinger evolution on $
 
 ## Expansion
 
-Attach the failure of a uniform bound between distinct conjugate Lebesgue norms on $\mathbb R^n$ used at the end of Hunter, §5.4.3, p. 144.
+Attach the failure of a uniform bound between distinct conjugate Lebesgue norms on $\mathbb R^n$. Cited passage: Hunter, §5.4.3, printed p. 144.
 
 ## Sources
 
