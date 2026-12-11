@@ -139,6 +139,34 @@ private theorem arc_hit {a x θ E : ℝ} (ha : 0 < a) (hx : x < θ) (hE : θ < E
   simpa only [arc, lifPeriod, he] using
     (MathlibExt.Biology.Biophysics.IntegrateAndFire.FirstHit.lif_first_hit hx (one_div_pos.mpr ha) hE)
 
+/-- **Full-input first hit.** Suppose the two decay rates are positive, `0 ≤ U`, `x < θ < b₁ U/a₁`
+for the selected cell, and `y ≤ G` initially. Let `T = (1/a₁) log((b₁ U/a₁-x)/(b₁ U/a₁-θ))`.
+If the second cell's full-input voltage at `T` is at most `G`, then full input is admissible
+throughout `[0,T]` and the first cell hits `θ` for the first time at `T` (including a simultaneous
+guard hit). No assumption on the order of the second cell's initial and equilibrium voltages.
+
+Sources: Nandi et al. (2017), doi:10.1186/s13408-017-0053-5, Eqs. (26), (28), (31). -/
+theorem fullInput_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hU : 0 ≤ U) (hx : x < θ) (hE : θ < b₁ * U / a₁)
+    (hy : y ≤ G) (hguard : arc a₂ (b₂ * U / a₂) y (lifPeriod (1/a₁) x θ (b₁ * U / a₁)) ≤ G) :
+    let T := lifPeriod (1/a₁) x θ (b₁ * U / a₁)
+    (TwoArc.mk T U U).SelectiveHit a₁ b₁ a₂ b₂ x y U G θ T := by
+  let T := lifPeriod (1/a₁) x θ (b₁ * U / a₁)
+  let p : TwoArc := ⟨T, U, U⟩
+  change p.SelectiveHit _ _ _ _ _ _ _ _ _ T
+  obtain ⟨hT, hend, hpre⟩ := arc_hit ha₁ hx hE
+  refine ⟨hT.le, current_measurable p, ?_, (voltage_left p a₁ b₁ x le_rfl).trans hend, ?_⟩
+  · intro t ht
+    refine ⟨by simpa only [p, TwoArc.current, ite_self] using (show U ∈ Icc 0 U from ⟨hU, le_rfl⟩), ?_⟩
+    rw [voltage_left p a₂ b₂ y ht.2]
+    by_cases h : y < b₂ * U / a₂
+    · exact ((arc_mono ha₂ h).monotone ht.2).trans hguard
+    · have he := exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg ha₂.le ht.1))
+      change b₂ * U / a₂ - (b₂ * U / a₂ - y) * exp (-(a₂ * t)) ≤ G
+      nlinarith [mul_nonneg (sub_nonneg.mpr (le_of_not_gt h)) (sub_nonneg.mpr he)]
+  · intro t ht
+    exact (voltage_left p a₁ b₁ x ht.2.le).trans_lt (hpre t ht.1 ht.2)
+
 /-- **Boundary-arc hitting time (not an optimality claim).** Suppose both rates and sensitivities
 are positive, `0 ≤ G`, `y < G < b₂ U/a₂`, and `x < θ`. Write `s` for the first full-input
 guard time `(1/a₂) log((b₂ U/a₂-y)/(b₂ U/a₂-G))`, `z` for the first cell's voltage then,
@@ -166,7 +194,9 @@ theorem boundaryArc_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
   let c := a₂ * G / b₂
   let p : TwoArc := ⟨s, U, c⟩
   let d := lifPeriod (1 / a₁) z θ (b₁ * c / a₁)
-  change p.SelectiveHit _ _ _ _ _ _ _ _ _ (s + d) ∧ _
+  change p.SelectiveHit _ _ _ _ _ _ _ _ _ (s + d) ∧
+    (∀ t, s ≤ t → p.voltage a₂ b₂ y t = G) ∧
+    ∀ t ∈ Icc 0 (s + d), p.current t = if p.voltage a₂ b₂ y t < G then U else c
   obtain ⟨hs, hgs, hbefore⟩ := arc_hit ha₂ hy hdrive
   obtain ⟨hd, hend, hpre⟩ := arc_hit ha₁ hz hθ
   change 0 < s at hs
@@ -185,10 +215,10 @@ theorem boundaryArc_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
   refine ⟨⟨by linarith, current_measurable p, ?_, ?_, ?_⟩, hguard, ?_⟩
   · intro t ht
     by_cases h : t < s
-    · exact ⟨by simpa [p, TwoArc.current, h] using And.intro (hc.trans hcu.le) (le_refl U),
-        (hleft t h ht.1).le⟩
-    · exact ⟨by simpa [p, TwoArc.current, h] using And.intro hc hcu.le,
-        (hguard t (le_of_not_gt h)).le⟩
+    · change (if t < s then U else c) ∈ Icc 0 U ∧ _
+      exact ⟨(if_pos h).symm ▸ ⟨hc.trans hcu.le, le_rfl⟩, (hleft t h ht.1).le⟩
+    · change (if t < s then U else c) ∈ Icc 0 U ∧ _
+      exact ⟨(if_neg h).symm ▸ ⟨hc, hcu.le⟩, (hguard t (le_of_not_gt h)).le⟩
   · rw [voltage_right p a₁ b₁ x (show s ≤ s + d by linarith)]
     simpa only [add_sub_cancel_left] using hend
   · intro t ht
@@ -199,9 +229,10 @@ theorem boundaryArc_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
       exact hpre _ (by linarith) (by linarith [ht.2])
   · intro t ht
     by_cases h : t < s
-    · simp [p, TwoArc.current, h, if_pos (hleft t h ht.1)]
-    · rw [hguard t (le_of_not_gt h), if_neg (lt_irrefl _)]
-      simp [p, TwoArc.current, h]
+    · change (if t < s then U else c) = _
+      rw [if_pos h, if_pos (hleft t h ht.1)]
+    · change (if t < s then U else c) = _
+      rw [if_neg h, hguard t (le_of_not_gt h), if_neg (lt_irrefl _)]
 
 private theorem decay_one_log {q : ℝ} (hq : 0 < q) : exp (-(1 * log q)) = q⁻¹ := by
   rw [one_mul, exp_neg, exp_log hq]
@@ -225,7 +256,6 @@ private theorem proposed_hit :
     norm_num1 at hl
     linarith
   have hp := h.1
-  dsimp only at hp
   rw [hz, hs] at hp
   norm_num [lifPeriod] at hp
   rw [htime] at hp
@@ -261,8 +291,8 @@ private theorem faster_hit :
         have he : exp (-t) ≤ 1 := exp_le_one_iff.mpr (neg_nonpos.mpr ht.1)
         simp only [p, arc, mul_zero, zero_div, zero_sub, one_mul, neg_mul, neg_neg]
         linarith
-      · rw [voltage_right p 1 2 (3/4) (le_of_not_ge h), h₂, ← end₂]
-        exact hm₂.monotone (sub_le_sub_right ht.2 _)
+      · rw [voltage_right p 1 2 (3/4) (le_of_not_ge h), h₂]
+        exact (hm₂.monotone (sub_le_sub_right ht.2 s)).trans end₂.le
   · rw [voltage_right p 2 8 0 hsT, h₁]
     exact end₁
   · intro t ht
