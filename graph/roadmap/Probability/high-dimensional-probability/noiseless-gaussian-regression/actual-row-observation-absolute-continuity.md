@@ -28,5 +28,5 @@ Give pages to the development's ingredients of this proof, and list them under P
 
 ## Sources
 
-- [Claimed proof of `actualObservation_ac`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L85-L123) (part 1); [claimed proof of `actual_conditional_label_ac`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L180-L193) (part 2).
+- [Claimed proof of `OAI.CurrentProjection.actualObservation_ac`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L85-L123) (part 1); [claimed proof of `OAI.CurrentProjection.actual_conditional_label_ac`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L180-L193) (part 2).
 - [*Replacing Gaussian observations in memory-constrained inference*, Proposition 3.2, p. 12](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Replacing-Gaussian-observations-in-memory-constrained-inference-September-27-2026/paper.pdf#page=12): "The actual conditional law of $Y$ given $(G,W)$ has a Lebesgue density", proved on p. 13 from Lemma 2.3, p. 7; claimed (preprint, 27 Sep 2026).

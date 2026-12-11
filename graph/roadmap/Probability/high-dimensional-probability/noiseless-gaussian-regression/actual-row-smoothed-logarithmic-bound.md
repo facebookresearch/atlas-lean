@@ -42,5 +42,5 @@ Give pages to the development's two ingredients, and list them under Proof depen
 
 ## Sources
 
-- [Claimed proof of `actual_smoothed_log_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L216-L241).
+- [Claimed proof of `OAI.CurrentProjection.actual_smoothed_log_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L216-L241).
 - [*Replacing Gaussian observations in memory-constrained inference*, display (15) of Proposition 3.2, p. 12](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Replacing-Gaussian-observations-in-memory-constrained-inference-September-27-2026/paper.pdf#page=12), proved on pp. 12–13 and stated there with $I(X;W\mid S)$ in place of $I$ and with the constant $C$ of Theorem 3.1 in place of $9$; claimed (preprint, 27 Sep 2026).
