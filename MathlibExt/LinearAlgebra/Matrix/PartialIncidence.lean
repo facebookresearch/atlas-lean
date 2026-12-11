@@ -59,8 +59,8 @@ theorem sum_mul_partialIncidence_mulVec {I J R : Type*} [DecidableEq I] [Fintype
   simp_rw [partialIncidence_mulVec_apply, Finset.sum_filter, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
-  cases h : p j with
-  | none => simp [h]
-  | some i => simp [h, mul_ite]
+  cases p j with
+  | none => simp
+  | some i => simp [mul_ite]
 
 end Matrix

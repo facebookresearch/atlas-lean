@@ -9,7 +9,7 @@ module
 
 public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.LinearAlgebra.Matrix.PartialIncidence
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Basic.NNReal.Basic
 
 /-!
 # Restricting trees with pendant lengths and their BHV extension spaces
@@ -24,6 +24,7 @@ coordinate, while the lengths of distinct edges inducing the same surviving spli
 namespace Phylogenetics.BHV
 
 open Cslib.Bioinformatics.Phylogenetics.Splits
+open scoped NNReal
 open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
 
 /-- On `n + 1` labeled leaves, an unoriented edge split is stored as its nonempty side not
@@ -40,41 +41,37 @@ Sources: Grindstaff and Owen, arXiv:1807.04235, §§2.1–2.2. -/
 def WeightedTree (n : ℕ) := {w : EdgeSplit n → ℝ≥0 //
   ∀ a b, 0 < w a → 0 < w b → Compatible a.val b.val}
 
-private def thickSide {n : ℕ} (C : Finset (Fin (n + 1))) (h : IsThick n C) : EdgeSplit n :=
-  ⟨C, h.1, Finset.card_pos.mp (Nat.lt_of_lt_of_le (by decide : 0 < 2) h.2.1)⟩
-
-private noncomputable def thickWeight {n : ℕ} (x : WeightedTree n) (C : Finset (Fin (n + 1))) :
-    ℝ := by
-  classical
-  exact if h : IsThick n C then (x.val (thickSide C h) : ℝ) else 0
-
 /-- Forget the pendant lengths of a nonnegatively weighted tree on `n + 1` leaves: retain its
 length on each thick split, and put zero on all other sides, in the interior-edge BHV model.
 
 Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2, the first factor of the tree-space product. -/
 noncomputable def interiorTree {n : ℕ} (x : WeightedTree n) : TreeSpace n := by
   classical
-  refine ⟨thickWeight x, ?_, ?_, ?_⟩
+  let side (C : Finset (Fin (n + 1))) (h : IsThick n C) : EdgeSplit n :=
+    ⟨C, h.1, Finset.card_pos.mp (Nat.lt_of_lt_of_le (by decide : 0 < 2) h.2.1)⟩
+  let w (C : Finset (Fin (n + 1))) := if h : IsThick n C then (x.val (side C h) : ℝ) else 0
+  have thick {C} (hc : 0 < w C) : IsThick n C := by
+    by_contra h
+    simp [w, h] at hc
+  refine ⟨w, ?_, fun _ h => thick h, ?_⟩
   · intro C
-    unfold thickWeight
+    dsimp [w]
     split <;> positivity
-  · intro C hC
-    by_contra hn
-    simp [thickWeight, hn] at hC
   · intro C D hC hD
-    by_cases hc : IsThick n C <;> by_cases hd : IsThick n D <;>
-      simp [thickWeight, hc, hd] at hC hD
-    exact x.property (thickSide C hc) (thickSide D hd) hC hD
+    exact x.property (side C (thick hC)) (side D (thick hD))
+      (by simpa [w, thick hC] using hC) (by simpa [w, thick hD] using hD)
 
 private def inverseSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
   Finset.univ.filter fun a => f a ∈ C
 
-private def orientedSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
-  if f 0 ∈ C then (inverseSide f C)ᶜ else inverseSide f C
+/-- Pull back a side `C` of a split along an inclusion of labeled leaf sets, taking its
+complement if necessary so the resulting side avoids the distinguished retained label zero.
+The side can be empty even if `C` is nonempty.
 
-private theorem zero_notMem_orientedSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
-    (C : Finset (Fin (n + 1))) : 0 ∉ orientedSide f C := by
-  by_cases h : f 0 ∈ C <;> simp [orientedSide, inverseSide, h]
+Sources: Grindstaff and Owen, arXiv:1807.04235, paragraph following Definition 2.4. -/
+def orientedSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
+  let A := Finset.univ.filter fun a => f a ∈ C
+  if f 0 ∈ C then Aᶜ else A
 
 /-- Restrict both sides of a split to the image of an inclusion of `m + 1` labels into `n + 1`
 labels. Return the side not containing the small tree's zero, or no split if either side is empty.
@@ -82,7 +79,7 @@ labels. Return the side not containing the small tree's zero, or no split if eit
 Sources: Grindstaff and Owen, arXiv:1807.04235, Definition 2.4 and the paragraph following it. -/
 def splitProjection {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (q : EdgeSplit n) :
     Option (EdgeSplit m) := if h : (orientedSide f q.val).Nonempty then
-  some ⟨_, zero_notMem_orientedSide f q.val, h⟩ else none
+  some ⟨_, by by_cases h0 : f 0 ∈ q.val <;> simp [orientedSide, h0], h⟩ else none
 
 private theorem side_of_projection {m n : ℕ} {f : Fin (m + 1) ↪ Fin (n + 1)}
     {q : EdgeSplit n} {p : EdgeSplit m} (h : splitProjection f q = some p) :
@@ -100,13 +97,13 @@ private theorem compatible_orientedSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n 
     simp only [Finset.disjoint_left, inverseSide, Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_compl] at h ⊢
     rcases h with h | h | h | h
-    · exact Or.inl fun {_} => h
-    · exact Or.inr (Or.inl fun {_} => h)
-    · exact Or.inr (Or.inr (Or.inl fun {_} => h))
-    · exact Or.inr (Or.inr (Or.inr fun {_} => h))
+    · exact Or.inl fun {_} ha => h ha
+    · exact Or.inr (Or.inl fun {_} ha => h ha)
+    · exact Or.inr (Or.inr (Or.inl fun {_} ha => h ha))
+    · exact Or.inr (Or.inr (Or.inr fun {_} ha => h ha))
   by_cases hc : f 0 ∈ C <;> by_cases hd : f 0 ∈ D <;>
-    simpa only [orientedSide, hc, hd, if_true, if_false, compatible_compl_left,
-      compatible_compl_right] using core
+    simpa [orientedSide, inverseSide, hc, hd, compatible_compl_left, compatible_compl_right]
+      using core
 
 /-- For any inclusion of leaf sets and nonnegatively weighted tree, the restricted length at a
 surviving split is the sum of the lengths of the edges inducing that split. Deleted edges do not
@@ -130,7 +127,7 @@ edge lengths of the splits separating them (including pendant edges, and zero on
 
 Sources: Grindstaff and Owen, arXiv:1807.04235, §2.4, additive distance matrix. -/
 noncomputable def leafDistance {n : ℕ} (x : WeightedTree n) (a b : Fin (n + 1)) : ℝ≥0 :=
-  ∑ q, cutValue q.val a b * x.val q
+  ∑ q : EdgeSplit n, (if (a ∈ q.val ↔ b ∈ q.val) then 0 else 1) * x.val q
 
 /-- For any inclusion `f` of leaf sets and any nonnegatively weighted tree `x`, the additive
 distance between any two retained labels is unchanged under restriction, even when labels have
@@ -139,12 +136,14 @@ zero pendant length. This is leaf-to-leaf path distance, not the BHV distance be
 Sources: Grindstaff and Owen, arXiv:1807.04235, Proposition 2.5. -/
 theorem leafDistance_restrictTree {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (x : WeightedTree n)
     (a b : Fin (m + 1)) : leafDistance (restrictTree f x) a b = leafDistance x (f a) (f b) := by
-  unfold leafDistance restrictTree
+  change ∑ p : EdgeSplit m, cutValue p.val a b *
+    ((Matrix.partialIncidence (splitProjection f) ℝ≥0).mulVec x.val) p =
+      ∑ q : EdgeSplit n, cutValue q.val (f a) (f b) * x.val q
   rw [Matrix.sum_mul_partialIncidence_mulVec]
   refine Finset.sum_congr rfl fun q _ => ?_
   congr 1
   have hside : cutValue (orientedSide f q.val) a b = cutValue q.val (f a) (f b) := by
-    by_cases h : f 0 ∈ q.val <;> simp [cutValue, orientedSide, inverseSide, h]
+    by_cases h : f 0 ∈ q.val <;> simp [cutValue, orientedSide, h]
   rw [← hside]
   unfold splitProjection
   split
@@ -175,13 +174,17 @@ theorem mem_orthantPiece_iff {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (O : 
   apply and_congr_right
   intro hx
   rw [Subtype.ext_iff, funext_iff]
-  intro_congr p
+  apply forall_congr'
+  intro p
   change (_ = _) ↔ ((Matrix.partialIncidence _ ℝ≥0).mulVec _ p = _)
   rw [Matrix.partialIncidence_mulVec_apply]
-  congr 1
+  apply Iff.of_eq
+  apply congrArg (· = T.val p)
   simp only [Finset.sum_filter]
   refine Finset.sum_congr rfl fun q _ => ?_
-  by_cases hq : q ∈ O <;> simp [hq, hx]
+  by_cases hq : q ∈ O
+  · simp [hq]
+  · simp [hq, hx q hq]
 
 /-- For a leaf inclusion and a target tree, take the union of orthant solution sets over
 pairwise compatible families whose surviving projections are exactly the positive target splits.
