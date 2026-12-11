@@ -30,6 +30,10 @@ example : (node four tip).subtreeProfile = (5, 8, 5) ∧
     (node three cherry).subtreeProfile = (5, 7, 5) := by decide
 example : (node four tip).collessIndex = 3 ∧ (node three cherry).collessIndex = 2 := by decide
 
+-- The same traversal returns different profiles, but the same cost, for the two five-leaf splits.
+example : tip.subtreeProfileWithVisits = ((1, 0, 0), 1) := rfl
+example : (node four tip).subtreeProfileWithVisits = ((5, 8, 5), 9) ∧
+    (node three cherry).subtreeProfileWithVisits = ((5, 7, 5), 9) := by decide
 example : (node four tip).profileVisits = 9 := rfl
 example : minCollessSubSackin 0 = 0 ∧ minCollessSubSackin 5 = -10 := by decide
 example : (fullyBalancedDrawing () 3).subtreeProfile = (8, 12, 12) := rfl

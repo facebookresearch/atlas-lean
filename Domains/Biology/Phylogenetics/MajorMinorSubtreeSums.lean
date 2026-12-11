@@ -37,22 +37,37 @@ namespace MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
 
 variable {α β : Type*}
 
+/-- Evaluate a finite rooted binary tree's profile and count one visit per vertex. A leaf returns
+`((1, 0, 0), 1)`. A fork evaluates each child once, adds their profiles with the larger and smaller
+leaf counts as contributions to the two sums, and adds one to the combined visit count.
+
+Sources: Knüver and Fischer, §2.1 and Propositions 6 and 10, doi:10.1007/s00026-026-00860-8.
+The visit counter instruments the computation here. -/
+def subtreeProfileWithVisits : PlaneTree α → (ℕ × ℕ × ℕ) × ℕ
+  | .leaf _ => ((1, 0, 0), 1)
+  | .node l r =>
+    let ((a, x, u), i) := subtreeProfileWithVisits l
+    let ((b, y, v), j) := subtreeProfileWithVisits r
+    ((a + b, x + y + max a b, u + v + min a b), i + j + 1)
+
 /-- For a finite rooted binary tree, return the leaf count, the sum of larger child leaf counts
-and the sum of smaller child leaf counts. A leaf gives `(1, 0, 0)`; a fork adds the two child
-profiles and contributes the maximum and minimum of their counts. Each vertex is visited once.
+and the sum of smaller child leaf counts, by taking the profile from the counted traversal.
+A leaf gives `(1, 0, 0)`; a fork contributes the maximum and minimum of the child counts.
 
 Sources: Knüver and Fischer, §2.1 and Propositions 6–8, 10–12, doi:10.1007/s00026-026-00860-8. -/
-def subtreeProfile : PlaneTree α → ℕ × ℕ × ℕ
-  | .leaf _ => (1, 0, 0)
-  | .node l r =>
-    let (a, x, u) := subtreeProfile l
-    let (b, y, v) := subtreeProfile r
-    (a + b, x + y + max a b, u + v + min a b)
+def subtreeProfile (t : PlaneTree α) : ℕ × ℕ × ℕ := t.subtreeProfileWithVisits.1
+
+private theorem profile_leaf (a : α) : (leaf a).subtreeProfile = (1, 0, 0) := rfl
+
+private theorem profile_node (l r : PlaneTree α) : (node l r).subtreeProfile =
+    let a := l.subtreeProfile
+    let b := r.subtreeProfile
+    (a.1 + b.1, a.2.1 + b.2.1 + max a.1 b.1, a.2.2 + b.2.2 + min a.1 b.1) := rfl
 
 private theorem profile_count (t : PlaneTree α) : t.subtreeProfile.1 = t.leaves.card := by
   induction t with
-  | leaf a => simp [subtreeProfile, leaves]
-  | node l r hl hr => simpa [subtreeProfile, leaves] using congrArg₂ (· + ·) hl hr
+  | leaf a => rfl
+  | node l r hl hr => simp only [profile_node, leaves, Multiset.card_add, hl, hr]
 
 /-- For a finite rooted binary tree, the major sum is the sum, over all inner vertices, of the
 larger of the two child leaf counts; the empty sum for a leaf is zero.
@@ -68,11 +83,11 @@ def minorSum (t : PlaneTree α) : ℕ := t.subtreeProfile.2.2
 
 private theorem major_node (l r : PlaneTree α) : (node l r).majorSum =
     l.majorSum + r.majorSum + max l.leaves.card r.leaves.card := by
-  simp [majorSum, subtreeProfile, profile_count]
+  simp [majorSum, profile_node, profile_count]
 
 private theorem minor_node (l r : PlaneTree α) : (node l r).minorSum =
     l.minorSum + r.minorSum + min l.leaves.card r.leaves.card := by
-  simp [minorSum, subtreeProfile, profile_count]
+  simp [minorSum, profile_node, profile_count]
 
 /-- For a finite rooted binary tree the Sackin index sums the numbers of descendant leaves of
 all inner vertices. A leaf contributes zero, and a fork contributes its entire leaf count.
@@ -115,7 +130,7 @@ theorem subtreeProfile_relabel (t : PlaneTree α) (f : α → β) :
     (t.relabel f).subtreeProfile = t.subtreeProfile := by
   induction t with
   | leaf a => rfl
-  | node l r hl hr => simp only [relabel, subtreeProfile, hl, hr]
+  | node l r hl hr => simp only [relabel, profile_node, hl, hr]
 
 /-- On finite rooted binary trees, interchanging the children of any inner vertex preserves
 all three profile coordinates, so the statistics do not depend on a planar drawing.
@@ -124,9 +139,9 @@ Sources: Knüver and Fischer, §2.1 (tree shapes), doi:10.1007/s00026-026-00860-
 theorem Swap.subtreeProfile_eq {s t : PlaneTree α} (h : Swap s t) :
     s.subtreeProfile = t.subtreeProfile := by
   induction h with
-  | root l r => simp only [subtreeProfile, add_comm, max_comm, min_comm]
-  | left r _ ih => simp only [subtreeProfile, ih]
-  | right l _ ih => simp only [subtreeProfile, ih]
+  | root l r => simp only [profile_node, add_comm, max_comm, min_comm]
+  | left r _ ih => simp only [profile_node, ih]
+  | right l _ ih => simp only [profile_node, ih]
 
 /-- A finite rooted binary tree is a caterpillar if every inner vertex has a leaf child.
 This includes a singleton; the clade of a child has one leaf precisely when it is a leaf.
@@ -146,7 +161,7 @@ Sources: Knüver and Fischer, Proposition 2, doi:10.1007/s00026-026-00860-8. -/
 theorem minorSum_caterpillar (t : PlaneTree α) :
     t.leaves.card - 1 ≤ t.minorSum ∧ (t.minorSum = t.leaves.card - 1 ↔ t.IsCaterpillar) := by
   induction t with
-  | leaf a => simp [subtreeProfile, minorSum, leaves, IsCaterpillar]
+  | leaf a => simp [minorSum, profile_leaf, leaves, IsCaterpillar]
   | node l r hl hr =>
     simp only [minor_node, leaves, Multiset.card_add, IsCaterpillar, ← hl.2, ← hr.2]
     have := card_pos l
@@ -175,7 +190,7 @@ theorem majorSum_caterpillar (t : PlaneTree α) :
     omega
   intro s
   induction s with
-  | leaf a => simp [majorSum, subtreeProfile, leaves, IsCaterpillar]
+  | leaf a => simp [majorSum, profile_leaf, leaves, IsCaterpillar]
   | node l r hl hr =>
     simp only [major_node, leaves, Multiset.card_add, IsCaterpillar, ← hl.2, ← hr.2]
     have hpos := card_pos l
@@ -428,7 +443,9 @@ def minCollessSubSackin (n : ℕ) : ℤ := -2 * ((∑ i ∈ range n, (Nat.digits
 private theorem min_eq_bits (n : ℕ) : minCollessSubSackin n = -2 * (bitsBelow n : ℤ) := rfl
 
 /-- With the empty-tree convention at zero, the minima `d` of Colless minus Sackin satisfy
-`d(0) = d(1) = 0`, `d(2n) = 2d(n) − 2n` and `d(2n+1) = d(n+1) + d(n) − 2n`.
+`d(0) = d(1) = 0`, `d(2n) = 2d(n) − 2n` and `d(2n+1) = d(n+1) + d(n) − 2n` for every
+natural number `n`. Proposition 3 states the recurrences for `n ≥ 1`; at `n = 0` they follow
+from the initial values `d(0) = d(1) = 0`.
 
 Sources: Knüver and Fischer, Proposition 3, doi:10.1007/s00026-026-00860-8. -/
 theorem minCollessSubSackin_recurrence (n : ℕ) :
@@ -942,14 +959,12 @@ theorem subtreeSums_local (p : List (Bool × PlaneTree α)) (s t : PlaneTree α)
   have := local_sums p s t h
   simp only [(subtreeSum_differences _).2.1, (subtreeSum_differences _).2.2]; omega
 
-/-- Count the visits of the single-pass profile algorithm on a finite rooted binary tree:
-a leaf costs one visit, and a fork costs one in addition to the visits to its two children.
+/-- For a finite rooted binary tree take the visit count from the traversal that computes the
+subtree profile. Each leaf and each fork contributes one visit.
 
 Sources: Knüver and Fischer, Propositions 6 and 10, doi:10.1007/s00026-026-00860-8.
 The exact visit count for this evaluation is derived here. -/
-def profileVisits : PlaneTree α → ℕ
-  | .leaf _ => 1
-  | .node l r => profileVisits l + profileVisits r + 1
+def profileVisits (t : PlaneTree α) : ℕ := t.subtreeProfileWithVisits.2
 
 /-- On a finite rooted binary tree with `n` leaves the profile computation visits `2n−1`
 vertices. Its symmetric binary recursion does constant work per visit in the unit-cost
@@ -961,9 +976,24 @@ theorem profileVisits_eq (t : PlaneTree α) : t.profileVisits = 2 * t.leaves.car
   induction t with
   | leaf a => rfl
   | node l r hl hr =>
-    simp only [profileVisits, leaves, Multiset.card_add, hl, hr]
+    change l.profileVisits + r.profileVisits + 1 = _
+    simp only [leaves, Multiset.card_add, hl, hr]
     have := card_pos l
     have := card_pos r
     omega
+
+/-- For a finite rooted binary tree with `n` leaves, Sackin index `S` and Colless index `C`,
+the counted traversal returns `((n, (S+C)/2, (S−C)/2), 2n−1)`: both subtree-size sums and the
+exact number of visits are coordinates of a single result. The divisions are exact in `ℕ`.
+
+Sources: Knüver and Fischer, §2.1 and Propositions 6 and 10, doi:10.1007/s00026-026-00860-8.
+The paired specification and exact count are derived here. -/
+theorem subtreeProfileWithVisits_eq (t : PlaneTree α) : t.subtreeProfileWithVisits =
+    ((t.leaves.card, (t.sackinIndex + t.collessIndex) / 2, (t.sackinIndex - t.collessIndex) / 2),
+      2 * t.leaves.card - 1) := by
+  have h := sackin_colless_decomposition t
+  refine Prod.ext (Prod.ext (profile_count t) (Prod.ext ?_ ?_)) (profileVisits_eq t)
+  · change t.majorSum = (t.sackinIndex + t.collessIndex) / 2; omega
+  · change t.minorSum = (t.sackinIndex - t.collessIndex) / 2; omega
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
