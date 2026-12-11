@@ -31,9 +31,9 @@ $q=2/(1+r)$. When both label distributions are uniform on $m>0$ symbols this giv
 $P\le m^{-(1-r)/(1+r)}$. The two maps need not be identical.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Corollary 9.8, p. 254; Small-Set Expansion Theorem, p. 264; and Exercise
-9.13, p. 272.
-The exercise uses one unbiased map; the bound also compares unequal maps and unequal marginals. -/
+May 2021 edition, The Small-Set Expansion Theorem, p. 264 (compare Corollary 9.8, p. 254),
+bounds joint membership in one set. Exercise 9.13, p. 272, asks about self-agreement for one
+unbiased labeling. The comparison for two maps with arbitrary marginals is proved here. -/
 theorem noisy_label_agreement {n : ℕ} {C : Type*} [Fintype C] [DecidableEq C] [Nonempty C]
     (F G : BoolCube n → C) (r : ℝ) (hr : r ∈ Set.Icc 0 1) :
     let μ := fun (H : BoolCube n → C) (c : C) => 𝔼 x, if H x=c then (1:ℝ) else 0
