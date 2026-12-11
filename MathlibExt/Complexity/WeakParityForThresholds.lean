@@ -46,9 +46,10 @@ In particular some parity in $A$ has squared correlation with $f$ at least
 $1/(9^d|A|)$, so choosing its sign yields a weak predictor.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.1, proof of Theorem 5.9, p. 116; §9.1, Bonami Lemma, p. 250.
-This support-sensitive estimate uses the fourth-moment inequality and does not assert the
-sharper degree-only constant in Theorem 5.9. -/
+May 2021 edition, Theorem 5.9, p. 116, gives a degree-only Fourier weight bound for a
+threshold function; the Bonami lemma, p. 250, gives a fourth-moment estimate. The
+support-sensitive predictor bound with arbitrary choices at zeros of the separator is proved
+here. -/
 theorem threshold_weak_parity {n d : ℕ} (p f : BoolCube n → ℝ) (deg : MultilinearDegreeLE n p d)
     (pos : 0 < 𝔼 x, p x ^ 2) (sg : ∀ x, f x = 1 ∨ f x = -1)
     (agree : ∀ x, p x ≠ 0 → (f x = 1 ↔ 0 < p x)) :
