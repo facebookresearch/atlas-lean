@@ -298,7 +298,7 @@ theorem exists_agreement_of_agreementAtCuts {n a b : ℕ} {g h : Arcs} {strict :
   have hrefl : labelledIso n d d = true := by simp [labelledIso, hi]
   exact ⟨d, ⟨⟨a, List.any_eq_true.mpr ⟨d, hd, hrefl⟩⟩, b, hr⟩, (Bool.and_eq_true_iff.mp hc).1⟩
 
-/-- If two arc lists admit a tree-child agreement at cut sizes `a,b` with a unique source
+/-- If two arc lists have a tree-child agreement at cut sizes `a,b` with a unique source
 in the root component, the same witness passes the published test at those cut sizes.
 This implication of tests does not need a separate network-validity hypothesis.
 
