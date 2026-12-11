@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Topology.MetricSpace.UniformConvergence
-import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import MathlibExt.Probability.LearningTheory.EmpiricalDistribution
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import MathlibExt.Dynamics.Ergodic.BernoulliLawOfLargeNumbers
 import Mathlib.Tactic.Linarith
@@ -23,7 +24,9 @@ import Mathlib.Tactic.Ring
 Trials are independent draws of an entire response vector from the law conditional on the
 presented stimulus. No independence or stationarity is imposed across time within that vector.
 All logarithms are natural. The finite time average is taken before sending the trial count to
-infinity; the alphabet of spike words may itself be infinite.
+infinity; the alphabet of spike words may itself be infinite. For nonempty times and probability
+rows, `Finset.univ.expect` applied word by word gives the pooled response law. With no times,
+the expectation instead gives zero mass everywhere, not a probability law.
 -/
 
 @[expose] public section
@@ -37,19 +40,23 @@ open scoped Classical in
 /-- **Word frequency at one time.**
 Let `x` be a sequence of trials on any word alphabet, `t` an observation time, and `r` a word.
 For a positive trial count `m`, the mass is `(1/m) ∑_{k < m} 1{xₖ(t) = r}`.
-The empty sample gives zero.
+The paper defines the frequency only for positive sample sizes. At zero trials, `empFreq`
+gives zero mass to every word by convention, not a probability law.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (2). -/
 noncomputable def wordFrequency {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) : ℝ :=
-  (m : ℝ)⁻¹ * ∑ k ∈ range m, if x k t = r then 1 else 0
+  empFreq (fun k : Fin m => x k t) r
 
-/-- **Time average.**
-Let `T` be a finite set of times and `a` a real value at each time. The mean is `∑ₜ aₜ / |T|`.
-For an empty time set the value is zero. Averaging word masses gives the pooled word law.
+open scoped Classical in
+/-- **Frequency as an average of indicators.**
+Let `x` be any sequence of trials, `t` a time, and `r` a word.
+For a positive sample size `m`, the empirical frequency is `(1/m) ∑_{k < m} 1{xₖ(t) = r}`.
+At `m = 0` both expressions are zero by convention, extending the paper's formula.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
-arXiv:0806.3978v2, §2, eq. (1), and §3, eq. (11). -/
-noncomputable def timeMean {T : Type*} [Fintype T] (a : T → ℝ) : ℝ :=
-  (Fintype.card T : ℝ)⁻¹ * ∑ t, a t
+arXiv:0806.3978v2, §2, eq. (2) (positive sample size). -/
+theorem wordFrequency_eq_indicator_sum {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) :
+    wordFrequency x m t r = (m : ℝ)⁻¹ * ∑ k ∈ range m, if x k t = r then 1 else 0 := by
+  rw [wordFrequency, empFreq, natCast_card_filter, Fin.sum_univ_eq_sum_range, div_eq_inv_mul]
 
 /-- **Word entropy in nats.**
 Let `p` assign a real mass to each word. Sum `−p(r) log p(r)` over the words, using zero at
@@ -68,17 +75,17 @@ positive. Real division by zero, log at zero, and nonsummable real sums return z
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3, eq. (9), and §3.1. -/
 noncomputable def divergenceToPool {T W : Type*} [Fintype T] (p : T → W → ℝ) (t : T) : ℝ :=
-  ∑' r, p t r * log (p t r / timeMean fun u => p u r)
+  ∑' r, p t r * log (p t r / univ.expect fun u => p u r)
 
 /-- **Direct-method information.**
 Let `T` be finite and let `p` assign real word masses at each time. Subtract the mean of the
 individual entropies from the entropy of the time-averaged masses.
-For nonempty times and finite-entropy probability rows the units are nats. Empty means and
-nonsummable entropy series use the zero conventions of `timeMean` and `wordEntropy`.
+For nonempty times and finite-entropy probability rows the units are nats. With no times, the
+mean has zero total mass, not one. Nonsummable real entropy series return zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (5). -/
 noncomputable def directInformation {T W : Type*} [Fintype T] (p : T → W → ℝ) : ℝ :=
-  wordEntropy (fun r => timeMean fun t => p t r) - timeMean fun t => wordEntropy (p t)
+  wordEntropy (fun r => univ.expect fun t => p t r) - univ.expect fun t => wordEntropy (p t)
 
 private theorem weighted_frequency {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (w : W → ℝ) :
     HasSum (fun r => wordFrequency x m t r * w r)
@@ -88,37 +95,40 @@ private theorem weighted_frequency {T W : Type*} (x : ℕ → T → W) (m : ℕ)
     convert! (hasSum_ite_eq' (x k t) (w (x k t))) using 1
     ext r
     split_ifs with he <;> simp_all
-  simpa only [wordFrequency, mul_assoc, sum_mul] using
+  simpa only [wordFrequency_eq_indicator_sum, mul_assoc, sum_mul] using
     (hasSum_sum (s := range m) fun k _ => h k).mul_left (m : ℝ)⁻¹
 
 private theorem frequency_mem {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) :
     wordFrequency x m t r ∈ Set.Icc 0 1 := by
   constructor
-  · unfold wordFrequency
+  · rw [wordFrequency_eq_indicator_sum]
     positivity
   · rcases m.eq_zero_or_pos with rfl | hm
-    · simp [wordFrequency]
+    · simp [wordFrequency_eq_indicator_sum]
     · have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
-      rw [wordFrequency, inv_mul_le_iff₀ hm', mul_one]
+      rw [wordFrequency_eq_indicator_sum, inv_mul_le_iff₀ hm', mul_one]
       calc
         _ ≤ ∑ _k ∈ range m, (1 : ℝ) := sum_le_sum fun k _ => by split_ifs <;> norm_num
         _ = _ := by simp
 
 private theorem mean_tendsto {T : Type*} [Fintype T] {a : ℕ → T → ℝ} {b : T → ℝ}
     (h : ∀ t, Tendsto (fun m => a m t) atTop (𝓝 (b t))) :
-    Tendsto (fun m => timeMean (a m)) atTop (𝓝 (timeMean b)) :=
-  tendsto_const_nhds.mul (tendsto_finsetSum univ fun t _ => h t)
+    Tendsto (fun m => univ.expect (a m)) atTop (𝓝 (univ.expect b)) := by
+  simp only [Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
+  exact tendsto_const_nhds.mul (tendsto_finsetSum univ fun t _ => h t)
 
 private theorem mean_hasSum {T W : Type*} [Fintype T] {f : T → W → ℝ} {a : T → ℝ}
-    (h : ∀ t, HasSum (f t) (a t)) : HasSum (fun r => timeMean fun t => f t r) (timeMean a) :=
-  (hasSum_sum (s := univ) fun t _ => h t).mul_left _
+    (h : ∀ t, HasSum (f t) (a t)) :
+    HasSum (fun r => univ.expect fun t => f t r) (univ.expect a) := by
+  simp only [Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
+  exact (hasSum_sum (s := univ) fun t _ => h t).mul_left _
 
 private theorem pool_bounds {T : Type*} [Fintype T] [Nonempty T] (p : T → ℝ)
     (hp : ∀ t, p t ∈ Set.Icc 0 1) (t : T) :
-    timeMean p ∈ Set.Icc 0 1 ∧ p t ≤ (Fintype.card T : ℝ) * timeMean p := by
+    univ.expect p ∈ Set.Icc 0 1 ∧ p t ≤ (Fintype.card T : ℝ) * univ.expect p := by
   have hn : 0 < (Fintype.card T : ℝ) := by exact_mod_cast Fintype.card_pos
   have hs : 0 ≤ ∑ u, p u := sum_nonneg fun u _ => (hp u).1
-  unfold timeMean
+  simp only [Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
   rw [← mul_assoc, mul_inv_cancel₀ hn.ne', one_mul]
   refine ⟨⟨mul_nonneg (inv_nonneg.mpr hn.le) hs, ?_⟩,
     single_le_sum (f := p) (fun u _ => (hp u).1) (mem_univ t)⟩
@@ -152,16 +162,17 @@ private theorem kl_term {x y n : ℝ} (hx : 0 ≤ x) (hxy : x ≤ n * y) :
 
 private theorem pool_algebra {T W : Type*} [Fintype T] [Nonempty T] {p : T → W → ℝ}
     (hp : ∀ t r, p t r ∈ Set.Icc 0 1) (hs : ∀ t, Summable fun r => negMulLog (p t r))
-    (hc : ∀ t, Summable fun r => crossTerm (p t r) (timeMean fun u => p u r)) :
-    let C := fun t => ∑' r, crossTerm (p t r) (timeMean fun u => p u r)
-    wordEntropy (fun r => timeMean fun t => p t r) = timeMean C ∧
+    (hc : ∀ t, Summable fun r => crossTerm (p t r) (univ.expect fun u => p u r)) :
+    let C := fun t => ∑' r, crossTerm (p t r) (univ.expect fun u => p u r)
+    wordEntropy (fun r => univ.expect fun t => p t r) = univ.expect C ∧
     ∀ t, divergenceToPool p t = C t - wordEntropy (p t) := by
   constructor
   · have h := (mean_hasSum fun t => (hc t).hasSum).tsum_eq
     convert! h using 1
     apply tsum_congr
     intro r
-    simp [crossTerm, timeMean, negMulLog, ← sum_mul, mul_assoc]
+    simp [crossTerm, Fintype.expect_eq_sum_div_card, div_eq_inv_mul, negMulLog, ← sum_mul,
+      mul_assoc]
   · intro t
     unfold divergenceToPool wordEntropy
     rw [← (hc t).tsum_sub (hs t)]
@@ -171,23 +182,24 @@ private theorem pool_algebra {T W : Type*} [Fintype T] [Nonempty T] {p : T → W
 
 private theorem information_identity {T W : Type*} [Fintype T] [Nonempty T] {p : T → W → ℝ}
     (hp : ∀ t r, p t r ∈ Set.Icc 0 1) (hs : ∀ t, Summable fun r => negMulLog (p t r))
-    (hc : ∀ t, Summable fun r => crossTerm (p t r) (timeMean fun u => p u r)) :
-    directInformation p = timeMean (divergenceToPool p) := by
+    (hc : ∀ t, Summable fun r => crossTerm (p t r) (univ.expect fun u => p u r)) :
+    directInformation p = univ.expect (divergenceToPool p) := by
   obtain ⟨hpool, hdiv⟩ := pool_algebra hp hs hc
   rw [directInformation, hpool]
-  simp only [timeMean, hdiv, sum_sub_distrib, mul_sub]
+  simp only [hdiv, expect_sub_distrib]
 
 /-- **Empirical divergence identity.**
 Let the observation times form a finite nonempty set.
 Let `x` be any sequence of response trials on any alphabet and `m` any sample size.
 The pooled entropy minus mean noise entropy equals the average divergence of the empirical
-time-specific laws to their pool. The empty sample gives zero on both sides; no independence
+time-specific laws to their pool. The paper states the identity for positive sample sizes.
+At zero trials both sides are zero by the empty-sample convention used here. No independence
 or stationarity assumption is needed.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3, Proposition 1 and eqs. (6)–(12). -/
 theorem empirical_information_eq_mean_divergence {T W : Type*} [Fintype T] [Nonempty T]
     (x : ℕ → T → W) (m : ℕ) :
-    directInformation (wordFrequency x m) = timeMean (divergenceToPool (wordFrequency x m)) := by
+    directInformation (wordFrequency x m) = univ.expect (divergenceToPool (wordFrequency x m)) := by
   apply information_identity (frequency_mem x m)
   · intro t
     simpa only [negMulLog, neg_mul, mul_neg] using
@@ -277,7 +289,7 @@ private theorem null_words {T W : Type*} [MeasurableSpace W]
       ae_all_iff.2 fun k =>
         (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) k).quasiMeasurePreserving.ae hne
     filter_upwards [hall] with x hx
-    simp [wordFrequency, hx]
+    simp [wordFrequency_eq_indicator_sum, hx]
   · exact ae_of_all _ fun _ h => (hz h).elim
 
 private theorem row_limits {T W : Type*} [MeasurableSpace W]
@@ -348,9 +360,9 @@ theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [Measura
     let p := fun t r => (μ.map (Function.eval t)).real {r}
     ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ),
       Tendsto (fun m => directInformation (wordFrequency x m)) atTop (𝓝 (directInformation p)) ∧
-      directInformation p = timeMean (divergenceToPool p) ∧
-      Tendsto (fun m => wordEntropy (fun r => timeMean fun t => wordFrequency x m t r)) atTop
-        (𝓝 (wordEntropy (fun r => timeMean fun t => p t r))) ∧
+      directInformation p = univ.expect (divergenceToPool p) ∧
+      Tendsto (fun m => wordEntropy (fun r => univ.expect fun t => wordFrequency x m t r)) atTop
+        (𝓝 (wordEntropy (fun r => univ.expect fun t => p t r))) ∧
       TendstoUniformly (fun m t => wordEntropy (wordFrequency x m t))
         (fun t => wordEntropy (p t)) atTop ∧
       TendstoUniformly (fun m => divergenceToPool (wordFrequency x m))
@@ -366,8 +378,8 @@ theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [Measura
   have rows := ae_all_iff.2 fun t => row_limits μ t (hH t)
   filter_upwards [rows] with x hx
   let e := wordFrequency x
-  let q := fun r => timeMean fun t => p t r
-  let Q := fun m r => timeMean fun t => e m t r
+  let q := fun r => univ.expect fun t => p t r
+  let Q := fun m r => univ.expect fun t => e m t r
   have he m t r := frequency_mem x m t r
   have hf t r := (hx t).1 r
   have hq r : Tendsto (fun m => Q m r) atTop (𝓝 (q r)) := mean_tendsto fun t => hf t r
@@ -424,7 +436,7 @@ theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [Measura
   have halg m := pool_algebra (he m) (ep m) (ec m)
   have total := mean_tendsto cross
   have htotal : Tendsto (fun m => wordEntropy (Q m)) atTop (𝓝 (wordEntropy q)) := by
-    change Tendsto _ atTop (𝓝 (wordEntropy (fun r => timeMean fun t => p t r)))
+    change Tendsto _ atTop (𝓝 (wordEntropy (fun r => univ.expect fun t => p t r)))
     rw [hpool]
     exact total.congr fun m => (halg m).1.symm
   refine ⟨htotal.sub (mean_tendsto fun t => (hx t).2.1), information_identity hp hH pc,
