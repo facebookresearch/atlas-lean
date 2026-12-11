@@ -40,9 +40,9 @@ matching fourth moments make the full fourth moments agree; no boundedness or sy
 of the generated values is required beyond finiteness of the seed alphabet.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §11.6, Basic Invariance Principle, equations (11.29)–(11.30), pp.
-359–361, and Corollary 11.67, p. 361.
-The signed quartic identity specializes the replacement argument, not its smooth-test estimate. -/
+May 2021 edition, The Basic Invariance Principle and (11.29)–(11.30), pp. 359–361, use
+coordinate replacement and matching moments to bound smooth-test errors. The exact signed
+fourth-moment identity for the finite replacement sequence is proved here. -/
 theorem fourth_moment_replacement {n : ℕ} {A : Type*} [Fintype A] [Nonempty A]
     (X Y : Fin n → A → ℝ) (F : (Fin n → ℝ) → ℝ)
     (aff : ∀ x i t, F (Function.update x i t) = F (Function.update x i 0) +
