@@ -67,8 +67,9 @@ $\varepsilon>0$ there is a complex polynomial $p$ such that, for $0\le j\le k$ a
 $|p^{(j)}(x)-f^{(j)}(x)|\le\varepsilon$. At $a$ the derivatives of all orders below $k$ agree
 exactly. Derivatives of $f$ are taken relative to the interval.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.12, p. 191; exact agreement at the endpoint for orders below $k$ is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12, p. 191; exact
+agreement at the endpoint for orders below $k$ is derived here. -/
 theorem exists_polynomial_approx_derivatives_anchored (k : ℕ) {a b : ℝ} (hab : a < b)
     {f : ℝ → ℂ} (hf : ContDiffOn ℝ k f (Icc a b)) {ε : ℝ} (hε : 0 < ε) :
     ∃ p : ℂ[X], (∀ j ≤ k, ∀ x ∈ Icc a b,
@@ -126,8 +127,8 @@ For a complex-valued $C^k$ function $f$ on $[a,b]$, with $a<b$ and a nonnegative
 there are complex polynomials $p_n$ for which the sum, from $j=0$ to $k$, of the uniform norms
 of $p_n^{(j)}-f^{(j)}$ tends to zero. Derivatives at the endpoints are relative derivatives.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.12(b), p. 191. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12(b), p. 191. -/
 theorem exists_polynomial_tendsto_Ck_norm (k : ℕ) {a b : ℝ} (hab : a < b)
     {f : ℝ → ℂ} (hf : ContDiffOn ℝ k f (Icc a b)) : ∃ p : ℕ → ℂ[X],
     Tendsto (fun n => ∑ j ∈ range (k + 1), ⨆ x : Icc a b,
@@ -149,8 +150,8 @@ For every complex-valued $C^1$ function $f$ on a real interval $[a,b]$ with $a<b
 sequence of complex polynomials $p_n$ such that $\|p_n-f\|_\infty+\|p_n'-f'\|_\infty\to0$.
 Both uniform norms are over $[a,b]$, with derivatives taken relative to this interval.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.12(a), p. 191. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12(a), p. 191. -/
 theorem exists_polynomial_tendsto_C1_norm {a b : ℝ} (hab : a < b) {f : ℝ → ℂ}
     (hf : ContDiffOn ℝ 1 f (Icc a b)) : ∃ p : ℕ → ℂ[X],
     Tendsto (fun n => (⨆ x : Icc a b, ‖(p n).eval (x.1 : ℂ) - f x‖) +
