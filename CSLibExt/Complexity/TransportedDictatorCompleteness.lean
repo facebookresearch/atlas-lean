@@ -34,8 +34,9 @@ $\beta(1-q(1-\mathbb E_u[p_u]))$. Repeated neighbors are allowed; averages over 
 are zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Theorem 7.40, pp. 191–192; §7.5, Exercise 7.30(a), p. 202.
-This proves completeness under a supplied labeling, not a soundness or hardness statement. -/
+May 2021 edition, Exercise 7.30(a), pp. 201–202, asks for completeness up to an asymptotic
+loss under a high-value labeling in the proof of Theorem 7.40. The finite incident-edge
+transport bound for the supplied labeling and verifier is proved here. -/
 theorem transported_dictator_completeness {U V J S K : Type*} [Fintype U] [Nonempty U]
     [Fintype J] [Fintype S] (q : ℕ) (T : LocalTest (K → Bool) Bool S (Fin q))
     (dst : U → J → V) (perm : U → J → Equiv.Perm K) (left : U → K) (right : V → K)
