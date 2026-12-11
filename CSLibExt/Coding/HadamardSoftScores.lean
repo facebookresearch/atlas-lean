@@ -14,9 +14,12 @@ public import Mathlib.Analysis.Real.Sqrt
 /-!
 # Soft scores for homogeneous binary Hadamard inner codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.4(1)–(2), p. 299.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.4(1)–(2), p. 299. The exercise asks for a
+Hadamard energy estimate and an application to RS soft-decision list decoding. Here exact
+signed energy and sufficient clipped-weight inequalities are proved; a list decoder is not
+constructed.
 -/
 
 @[expose] public section
@@ -73,9 +76,11 @@ order $t\ge0$. For every binary message $a$ let $c_a$ be one half minus the rela
 distance from $r$ to the encoding of $a$. Then $\sum_a c_a^2=1/4$. Replacing each score by
 its positive part $\max(0,c_a)$ gives nonnegative weights of total squared weight at most $1/4$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.4(1), p. 299 (exact normalization). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.4(1), p. 299. The exercise asks to bound the sum
+of squared signed scores by one. For the homogeneous binary Hadamard family the sum is proved
+to equal 1/4, with at most that energy after clipping negative scores. -/
 theorem softScore_parseval (r : (Fin t → ZMod 2) → ZMod 2) :
     (∑ a, softScore r a ^ 2) = 1 / 4 ∧ (∑ a, max 0 (softScore r a) ^ 2) ≤ 1 / 4 := by
   let f := sign ∘ r
@@ -116,9 +121,12 @@ For any real multiplier $d\ge0$, the condition $\rho<(1-\sqrt{d/N})/2$ implies $
 In particular, at outer dimension $k\ge1$, even $\rho\le1/2-\sqrt{k/N}$ gives $S^2>2(k-1)B$.
 Here $k-1$ is nonnegative. This certifies the outer weighted score with slack, not a decoder.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.4(2), p. 299 (weighted-agreement condition). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.4(2), p. 299. The exercise asks to list-decode
+the full-length RS–Hadamard concatenation by soft decisions. Here clipping the scores gives
+S²>dB under a finite error condition for arbitrary transmitted outer words and specializes to
+d=2(k−1); no decoding algorithm is asserted. -/
 theorem clipped_blocks {A : Type*} [Fintype A] {N : ℕ} (hN : 0 < N)
     (φ : A ≃ (Fin t → ZMod 2)) (r : Fin N → (Fin t → ZMod 2) → ZMod 2) (u : Fin N → A) :
     let w (i : Fin N) (a : A) := max 0 (softScore (r i) (φ a))
