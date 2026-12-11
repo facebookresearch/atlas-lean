@@ -1,6 +1,6 @@
 # Exponential last-passage percolation and the Laguerre formulas
 
-The rate-one exponential model has a finite Laguerre largest-eigenvalue law and a finite Fredholm representation of that law. Its mean grows linearly. The [Tracy–Widom fluctuation theorem](../johansson-exponential-last-passage-tracy-widom.md) keeps the original theorem address and includes the diagonal centering $4N$ and scale $2^{4/3}N^{1/3}$.
+The rate-one exponential model has a finite Laguerre largest-eigenvalue law and a finite Fredholm representation of that law. Its mean grows linearly. The [Tracy–Widom fluctuation theorem](../johansson-exponential-last-passage-tracy-widom.md) includes the diagonal centering $4N$ and scale $2^{4/3}N^{1/3}$.
 
 - [Rate-one exponential last-passage time](rate-one-exponential-last-passage-time.md)
 - [Finite exponential last-passage law and the Laguerre ensemble](exponential-last-passage-laguerre-law.md)

@@ -16,6 +16,7 @@ where $d^Nx$ is product Lebesgue measure and $Z_{M,N}$ is the integral of the sa
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the product Lebesgue measure $d^Nx$.
 
 ## Proof depends on
 

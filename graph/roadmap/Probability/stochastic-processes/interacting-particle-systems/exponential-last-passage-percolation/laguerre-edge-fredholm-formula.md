@@ -31,6 +31,8 @@ Integration is with respect to product Lebesgue measure. The $k=0$ term is $1$. 
 - [Rate-one exponential last-passage time](rate-one-exponential-last-passage-time.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the measure in the orthonormality relation and the product Lebesgue measure $d^k\xi$.
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the $k\times k$ determinants in the series.
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Real power](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
