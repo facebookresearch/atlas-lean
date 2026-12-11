@@ -27,3 +27,13 @@ example : deleteVertices {2} witnessForest = [.leaf 0, .leaf 1, .leaf 2,
 example : cutAbove 0 witnessForest = witnessForest := rfl
 
 example : (deleteVertices {0} witnessForest).length = 3 := rfl
+
+-- Nested marked forks each contribute exactly one cut, even at the root.
+example : splitForks {0, 2} witnessForest = [.leaf 2, .leaf 0, .leaf 1,
+    .fork 1 (.leaf 3) (.leaf 4)] := rfl
+
+-- Incident deletion costs an extra component for the non-root fork in this feedback set.
+example : (deleteVertices {1, 2} witnessForest).length = 5 ∧
+    (splitForks {1, 2} witnessForest).length = 4 := by decide
+
+example : splitForks ∅ witnessForest = witnessForest := rfl
