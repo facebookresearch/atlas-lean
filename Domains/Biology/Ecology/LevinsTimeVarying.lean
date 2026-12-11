@@ -36,8 +36,8 @@ $\beta^\mp(\mathcal D)$, the lower and upper limits of the averages
 $\frac{1}{t - s} \int_s^t \mathcal D(r)\,dr$ as $t - s \to \infty$ (`lowerBohl`, `upperBohl`), are
 the ends of its exponential dichotomy spectrum (`dichotomySpectrum`). For $p(0) > 0$ the
 substitution $u = 1/p$ turns the Levins equation into $u' = \mathcal D(t) u + c(t)$, whose solution
-gives $p$ in closed form, and the position of $0$ relative to the spectrum decides whether the
-metapopulation persists or goes extinct.
+gives $p$ in closed form, and the position of $0$ relative to the spectrum decides between
+persistence, exponential extinction and a lower limit $0$.
 
 ## Main results
 
@@ -55,22 +55,25 @@ metapopulation persists or goes extinct.
 
 ## Notes
 
-The rates are functions on $\mathbb R$, as in the source, and only their values on $[0, \infty)$
-enter. The extinction rate needs no sign: the results hold for every continuous $e$ with
-$|e| \le B$, positive or not. The bound $c \ge c_* > 0$ is used only for the asymptotic equivalence
-when $\beta^+(\mathcal D) < 0$ and for the lower limit when
-$0 \in [\beta^-(\mathcal D), \beta^+(\mathcal D)]$; the source states the latter without it.
-The source refers the proof of the equality of the spectrum with the interval of Bohl exponents to
-[1] of its bibliography; it is proved here directly, for scalar equations.
+The rates are functions on $\mathbb R$, as in the statements of the source's Theorems 1 and 2 (its
+Section 2.2 takes them on $[0, \infty)$), with the bounds and continuity assumed on all of
+$\mathbb R$; the conclusions involve only their values on $[0, \infty)$. The extinction rate needs
+no sign: the results hold for every continuous $e$ with $|e| \le B$, positive or not. The positive
+lower bound $c_*$ of the colonization rate is used only for the asymptotic equivalence when
+$\beta^+(\mathcal D) < 0$ and for the lower limit when
+$0 \in [\beta^-(\mathcal D), \beta^+(\mathcal D)]$; the other conclusions use only $0 \le c \le B$.
+The source assumes the bound throughout, as (2.5) of its Section 2.2. It refers the proof of the
+equality of the spectrum with the interval of Bohl exponents to [1] of its bibliography; it is
+proved here directly, for scalar equations.
 
 ## References
 
 - G. Robledo and R. Bustamante, "Generalizing the Levins metapopulation model to time varying
-  colonization and extinction rates", arXiv:2504.20396v1 (2025), the version read: Section 3.1
-  ((3.8) and (3.9)), Section 3.2, Appendix A (Definitions 1 and 2, Propositions 1 and 2,
-  Theorem 1) and Appendix B (Proposition 3, Theorem 2). Published as R. Bustamante and G. Robledo,
-  "Generalizing the Levins metapopulation model onto time varying colonization and extinction
-  rates", Journal of Mathematical Biology 93(6) (2026), 67,
+  colonization and extinction rates", arXiv:2504.20396v1 (2025), the version read: Section 2.2
+  ((2.4) and (2.5)), Section 3.1 ((3.8) and (3.9)), Section 3.2, Appendix A (Definitions 1 and 2,
+  Propositions 1 and 2, Theorem 1) and Appendix B (Proposition 3, Theorem 2). Published as
+  R. Bustamante and G. Robledo, "Generalizing the Levins metapopulation model onto time varying
+  colonization and extinction rates", Journal of Mathematical Biology 93(6) (2026), 67,
   https://doi.org/10.1007/s00285-026-02485-0 (not read).
 -/
 
@@ -81,43 +84,27 @@ namespace Domains.Biology.Ecology.LevinsTimeVarying
 open Filter Topology MeasureTheory intervalIntegral Real Set Asymptotics
 open MathlibExt.Biology.Ecology.LevinsMetapopulation (balance)
 
-/-- **The lower Bohl exponent.** For a function $D : \mathbb R \to \mathbb R$, the lower Bohl
-exponent of $D$ on $[0, \infty)$ is
-
-$$\beta^-(D) = \liminf_{t - s \to \infty} \frac{1}{t - s} \int_s^t D(r)\,dr,$$
-
-the lower limit over the pairs $0 \le s < t$ as $t - s \to \infty$. It is meant for a $D$ bounded on
-$[0, \infty)$, for which this lower limit is a real number; for other $D$ the value is a default
-real number.
-
-Source: introduced here, for the lower average (3.8) of G. Robledo and R. Bustamante, "Generalizing
-the Levins metapopulation model to time varying colonization and extinction rates",
-arXiv:2504.20396v1 (2025), Section 3.1, which is defined there for the difference $D = e - c$ of the
-extinction and colonization rates. -/
+-- The lower Bohl exponent of `D` on `[0, ∞)`: the lower limit of the averages
+-- `(∫ r in s..t, D r) / (t - s)` over the pairs `0 ≤ s < t` as `t - s → ∞` (the lower average (3.8)
+-- of Robledo and Bustamante, arXiv:2504.20396v1, Section 3.1). Lean's lower limit on `ℝ` is the
+-- true one when that is finite, and `0` when it is infinite; the theorems use it for bounded `D`.
+@[nolint docBlame]
 noncomputable def lowerBohl (D : ℝ → ℝ) : ℝ :=
   liminf (fun q : ℝ × ℝ => (∫ r in q.1..q.2, D r) / (q.2 - q.1))
     (comap (fun q : ℝ × ℝ => q.2 - q.1) atTop ⊓ 𝓟 {q | 0 ≤ q.1})
 
-/-- **The upper Bohl exponent.** For a function $D : \mathbb R \to \mathbb R$, the upper Bohl
-exponent of $D$ on $[0, \infty)$ is
-
-$$\beta^+(D) = \limsup_{t - s \to \infty} \frac{1}{t - s} \int_s^t D(r)\,dr,$$
-
-the upper limit over the pairs $0 \le s < t$ as $t - s \to \infty$. It is meant for a $D$ bounded on
-$[0, \infty)$, for which this upper limit is a real number; for other $D$ the value is a default
-real number.
-
-Source: introduced here, for the upper average (3.9) of G. Robledo and R. Bustamante, "Generalizing
-the Levins metapopulation model to time varying colonization and extinction rates",
-arXiv:2504.20396v1 (2025), Section 3.1, which is defined there for the difference $D = e - c$ of the
-extinction and colonization rates. -/
+-- The upper Bohl exponent of `D` on `[0, ∞)`: the upper limit of the same averages (the upper
+-- average (3.9) of the source). Lean's upper limit on `ℝ` is the true one when that is finite, and
+-- `0` when it is infinite.
+@[nolint docBlame]
 noncomputable def upperBohl (D : ℝ → ℝ) : ℝ :=
   limsup (fun q : ℝ × ℝ => (∫ r in q.1..q.2, D r) / (q.2 - q.1))
     (comap (fun q : ℝ × ℝ => q.2 - q.1) atTop ⊓ 𝓟 {q | 0 ≤ q.1})
 
 /-- **The exponential dichotomy spectrum of a scalar linear equation.** For a function
-$D : \mathbb R \to \mathbb R$, let $\Phi(t, s) = \exp\bigl(\int_s^t D(r)\,dr\bigr)$ be the
-transition function of $x' = D(t) x$. For $\ell \in \mathbb R$ the shifted equation
+$D : \mathbb R \to \mathbb R$, let $\Phi(t, s) = \exp\bigl(\int_s^t D(r)\,dr\bigr)$, with the
+integral read as $0$ when $D$ is not integrable between $s$ and $t$; for a locally integrable $D$ it
+is the transition function of $x' = D(t) x$. For $\ell \in \mathbb R$ the shifted equation
 $x' = (D(t) - \ell) x$ has an exponential dichotomy on $[0, \infty)$ when there are $K \ge 1$ and
 $\alpha > 0$ with $\Phi(t, s) e^{-\ell (t - s)} \le K e^{-\alpha (t - s)}$ for all $0 \le s \le t$,
 or $L \ge 1$ and $\eta > 0$ with $\Phi(\tau, s) e^{-\ell (\tau - s)} \le L e^{-\eta (s - \tau)}$ for
@@ -377,12 +364,16 @@ private theorem avg_const (d : ℝ) :
 /-- **For constant rates the dichotomy spectrum is a point.** For a constant function $D \equiv d$,
 the lower and upper limits of $\frac{1}{t - s} \int_s^t D(r)\,dr$ over the pairs $0 \le s < t$ as
 $t - s \to \infty$ are both $d$, and the set of the $\ell \in \mathbb R$ for which
-$x' = (d - \ell) x$ has no exponential dichotomy on $[0, \infty)$ is $\{d\}$.
+$x' = (d - \ell) x$ has no exponential dichotomy on $[0, \infty)$ is $\{d\}$; here
+$x' = (d - \ell) x$ has an exponential dichotomy on $[0, \infty)$ when there are $K \ge 1$ and
+$\alpha > 0$ with $e^{(d - \ell)(t - s)} \le K e^{-\alpha (t - s)}$ for all $0 \le s \le t$, or
+$L \ge 1$ and $\eta > 0$ with $e^{(d - \ell)(\tau - s)} \le L e^{-\eta (s - \tau)}$ for all
+$0 \le \tau \le s$.
 
 Source: G. Robledo and R. Bustamante, "Generalizing the Levins metapopulation model to time varying
-colonization and extinction rates", arXiv:2504.20396v1 (2025), Section 3.1, which notes that the two
-Bohl exponents agree when $D$ is constant; the statement for the dichotomy spectrum and the proof
-are derived here. -/
+colonization and extinction rates", arXiv:2504.20396v1 (2025), Section 3.1, which states, for the
+difference $D = e - c$ of the extinction and colonization rates, that the two Bohl exponents agree
+when $D$ is constant; the statement for the dichotomy spectrum and the proof are derived here. -/
 theorem dichotomySpectrum_const (d : ℝ) :
     lowerBohl (fun _ => d) = d ∧ upperBohl (fun _ => d) = d ∧
       dichotomySpectrum (fun _ => d) = {d} := by
@@ -659,9 +650,10 @@ Then:
 
 Source: G. Robledo and R. Bustamante, "Generalizing the Levins metapopulation model to time varying
 colonization and extinction rates", arXiv:2504.20396v1 (2025), Appendix A, Theorem 1, and
-Appendix B, Theorem 2, stated there for bounded, continuous and positive rates, the second without
-the bound $c \ge c_* > 0$; the proofs are derived here, those of the formula and of the first two
-cases along the source's route. -/
+Appendix B, Theorem 2, stated there for the model (2.4) with bounded, continuous and positive rates,
+under (2.5) of Section 2.2, $\inf_{t \ge 0} c(t) \ge c_* > 0$; here $e$ may take either sign, and
+the asymptotic equivalence, the limit of $p - 1/I$ and the proofs are derived here, those of the
+formula and of the first two cases along the source's route. -/
 theorem solution_formula_and_trichotomy {B cs : ℝ} (hc : Continuous c) (he : Continuous e)
     (hcs : 0 < cs) (hcl : ∀ t, cs ≤ c t) (hcu : ∀ t, c t ≤ B) (heb : ∀ t, |e t| ≤ B)
     (hp : ∀ t, 0 ≤ t → HasDerivAt p (balance (c t) (e t) (p t)) t) (hp0 : 0 < p 0) :
