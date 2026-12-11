@@ -2,3 +2,5 @@
 
 - [Bounded almost everywhere convergent sequences converge weakly in L^p](bounded-almost-everywhere-convergent-sequences/README.md)
 - [Weak L^p limits of nonnegative functions are nonnegative](weak-limits-of-nonnegative-functions/README.md)
+- [Finite-measure set tests for weak $L^p$ convergence](finite-measure-set-tests-for-weak-lp-convergence.md)
+- [Weak and almost-everywhere convergence imply strong convergence at lower exponents](strong-convergence-at-lower-exponents.md)
