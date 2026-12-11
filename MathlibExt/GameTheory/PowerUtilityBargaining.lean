@@ -18,9 +18,11 @@ import Mathlib.Tactic
 An allocation specifies monetary shares, not utilities. With disagreement at zero, the Nash
 product at $(x,y)$ is $x y^a$. Leaving money unallocated is feasible.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §12.4, Example 12.4.7, p. 213. The square-root case is the book's;
-the power-family formula and equality cases are proved here.
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§12.4, Example 12.4.7, p. 213, considers one unit, a linear first utility and an increasing
+concave second utility. It gives the monetary split $(2/3,1/3)$ for square root. The
+power-family solution for all $a>0$ and its equality criteria are derived here.
 -/
 
 @[expose] public section
@@ -59,9 +61,11 @@ private theorem eq_of_product_ge {a u v x y : ℝ} (hu : 0 < u) (hv : 0 < v)
 disagreement payoffs, the feasible maximizers of the Nash product consist of the single
 allocation $(1/(1+a),a/(1+a))$.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §12.4, Example 12.4.7, p. 213, for the square-root illustration. The
-formula for $a>0$, including the concave power family $0<a≤1$, is proved here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§12.4, Example 12.4.7, p. 213, gives $(2/3,1/3)$ for square-root utility ($a=1/2$). The unique
+allocation $(1/(1+a),a/(1+a))$ for every $a>0$, including exponents above one outside the
+book's concavity setting, is proved here. -/
 theorem isMaxOn_powerProduct_iff {a : ℝ} (ha : 0 < a) (p : ℝ × ℝ) :
     (p ∈ feasibleSplits ∧ IsMaxOn (fun q : ℝ × ℝ => q.1 * q.2 ^ a) feasibleSplits p) ↔
       p = (1 / (1 + a), a / (1 + a)) := by
@@ -88,9 +92,11 @@ theorem isMaxOn_powerProduct_iff {a : ℝ} (ha : 0 < a) (p : ℝ × ℝ) :
 /-- **Budget exhaustion and the neutral partner's share.** A maximizing allocation spends the
 entire unit. With $0<a≤1$, the first share is at least half, and exceeds half exactly for $a<1$.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §12.4, Example 12.4.7, p. 213. The precise comparison for power utilities,
-including equality at $a=1$, is proved here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§12.4, Example 12.4.7, p. 213, compares the linear partner's share with one half for concave
+second utility and gives $(2/3,1/3)$ for square root. For powers $0<a\le1$, the exact
+comparison (strict for $a<1$, equality for $a=1$) and budget exhaustion are proved here. -/
 theorem shares_of_maximizer {a : ℝ} (ha : 0 < a) (ha₁ : a ≤ 1) {p : ℝ × ℝ}
     (hp : p ∈ feasibleSplits) (hmax : IsMaxOn (fun q : ℝ × ℝ => q.1 * q.2 ^ a) feasibleSplits p) :
     p.1 + p.2 = 1 ∧ 1 / 2 ≤ p.1 ∧ (1 / 2 < p.1 ↔ a < 1) := by
@@ -106,8 +112,11 @@ theorem shares_of_maximizer {a : ℝ} (ha : 0 < a) (ha₁ : a ≤ 1) {p : ℝ ×
 /-- **Square-root bargaining.** When the second utility is $\sqrt{y}$, the product with the first
 partner's utility is maximized at just one feasible allocation: $(2/3,1/3)$ in monetary shares.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §12.4, Example 12.4.7, p. 213 (square-root utility). -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§12.4, Example 12.4.7, p. 213, reports $(2/3,1/3)$ as the optimal allocation with linear and
+square-root utilities on the one-unit budget. The feasible-maximizer equivalence is proved
+here for that same monetary problem. -/
 theorem isMaxOn_sqrtProduct_iff (p : ℝ × ℝ) :
     (p ∈ feasibleSplits ∧ IsMaxOn (fun q : ℝ × ℝ => q.1 * Real.sqrt q.2) feasibleSplits p) ↔
       p = (2 / 3, 1 / 3) := by
