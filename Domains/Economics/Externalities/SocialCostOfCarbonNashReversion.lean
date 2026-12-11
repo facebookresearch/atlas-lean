@@ -16,11 +16,11 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecificLimits.Basic
-import MathlibExt.GameTheory.GrimTriggerEquilibrium
-import Mathlib.Topology.Order.LeftRightNhds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Topology.Order.LeftRightNhds
+import MathlibExt.GameTheory.GrimTriggerEquilibrium
 
 /-!
 # Nash reversion in the repeated emissions game
@@ -132,15 +132,16 @@ every other history. Then:
    history, from changing its emissions in one period.
 
 Source: derived here, for equations (10)–(12), the result that playing the Nash equilibrium is a
-subgame perfect equilibrium for every discount factor (p. 684), and the results that emissions
-$\hat x_i + dx$ with $dx < 0$, where $d\hat v_i/dx = \alpha_i(1 - n)$, and the efficient emissions
-are supported by Nash reversion when the discount factor is close enough to $1$ (p. 685), of
+subgame perfect equilibrium for every discount factor (p. 684), and the results that the emissions
+$\hat x + \varepsilon\mathbf 1$ with $\varepsilon < 0$, along which $v_i$ has derivative
+$\alpha_i(1 - n)$, and the efficient emissions $x^*$ are supported by Nash reversion when the
+discount factor is close enough to $1$ (p. 685), of
 M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
 Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
 published article, on the author's page): Section 4.2 (pp. 684–685), which are stated there for
 $n \ge 2$ countries and benefits with $B_i' > 0$ and $B_i'' < 0$, for subgame perfect equilibria,
 with (11) and (12) as the condition for the Nash reversion strategies to be one, and with
-$v_i^* \ge \hat v_i$ for every $i$ for the efficient emissions. -/
+$v_i(x^*) \ge v_i(\hat x)$ for every $i$ for the efficient emissions. -/
 theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι → ℝ} {U : ι → Set ℝ}
     (hUo : ∀ i, IsOpen (U i)) (hUc : ∀ i, Convex ℝ (U i)) (hUn : ∀ i, (U i).Nonempty)
     (hB : ∀ i, DifferentiableOn ℝ (B i) (U i)) (hB' : ∀ i, StrictAntiOn (deriv (B i)) (U i))

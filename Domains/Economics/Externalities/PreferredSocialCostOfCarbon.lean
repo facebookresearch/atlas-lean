@@ -97,8 +97,8 @@ Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: t
 article, on the author's page): Section 5 and Section 5.1 (pp. 687–689), which are stated there for
 $n \ge 2$ countries (p. 676), benefits with $B_j' > 0$ and $B_j'' < 0$, the maximizer of the net
 benefit, with the second-order condition of footnote 19 assumed, and demands $x_j$ with
-$x_j' < 0$, with (14) printed with $x_i'(\tilde s_i)$ under its sum (p. 687) and its rearrangement
-on p. 688 with $x_j'(\tilde s_i)$. -/
+$x_j' < 0$, with $x_i'(\tilde s)$ under the sum of (14) as printed (p. 687), and $x_j'(\tilde s)$ in
+its rearrangement on p. 688. -/
 theorem preferred_social_cost_of_carbon [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι → ℝ}
     {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
     (_hB' : ∀ i, StrictAntiOn (deriv (B i)) (U i)) (hα : ∀ i, 0 < α i) {i : ι} {s : ℝ}
