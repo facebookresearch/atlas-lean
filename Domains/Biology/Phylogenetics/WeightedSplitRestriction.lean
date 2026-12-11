@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.FinCases
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.Tactic.Positivity
 
@@ -167,6 +169,47 @@ noncomputable def bhv {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X)
   sInf {r | ∃ (k : ℕ) (p : Fin (k+1) → SplitTree X), p 0 = S ∧ p (Fin.last k) = T ∧
     (∀ (i : Fin k) A B, 0 < (p i.castSucc).val A → 0 < (p i.succ).val B → Compatible A B) ∧
     r = ∑ i : Fin k, Real.sqrt ((∑ A : Finset X, ((p i.castSucc).val A - (p i.succ).val A)^2) / 2)}
+
+private noncomputable def chord {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X) : ℝ :=
+  Real.sqrt ((∑ A : Finset X, (S.val A - T.val A)^2) / 2)
+
+private lemma chord_eq {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X) :
+    chord S T = dist (WithLp.toLp 2 S.val : EuclideanSpace ℝ (Finset X))
+      (WithLp.toLp 2 T.val) / Real.sqrt 2 := by
+  rw [chord, Real.sqrt_div (Finset.sum_nonneg fun _ _ => sq_nonneg _) _, EuclideanSpace.dist_eq]
+  simp only [WithLp.ofLp_toLp, Real.dist_eq, sq_abs]
+
+private lemma polygon_bound {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
+    (p : Fin (k+1) → SplitTree X) : chord (p 0) (p (Fin.last k)) ≤
+      ∑ i : Fin k, chord (p i.castSucc) (p i.succ) := by
+  induction k with
+  | zero => simp [chord]
+  | succ k ih =>
+    rw [Fin.sum_univ_castSucc]
+    apply le_trans _ (add_le_add_right (ih (fun i => p i.castSucc)) _)
+    simp only [chord_eq, ← add_div]
+    exact div_le_div_of_nonneg_right (dist_triangle _ _ _) (Real.sqrt_nonneg _)
+
+/-- Within one closed orthant, the intrinsic BHV distance is the Euclidean chord length, with
+both orientations of each edge counted only once.
+Hypotheses: two weighted split trees on the same finite decidable taxa, with every positive split
+of the first compatible with every positive split of the second.
+Sources: Billera, Holmes and Vogtmann (2001), §4; Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+theorem bhv_eq_of_compatible {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X)
+    (h : ∀ A B, 0 < S.val A → 0 < T.val B → Compatible A B) :
+    bhv S T = Real.sqrt ((∑ A : Finset X, (S.val A - T.val A)^2) / 2) := by
+  let lengths := {r : ℝ | ∃ (k : ℕ) (p : Fin (k+1) → SplitTree X), p 0 = S ∧
+    p (Fin.last k) = T ∧ (∀ (i : Fin k) A B, 0 < (p i.castSucc).val A →
+    0 < (p i.succ).val B → Compatible A B) ∧ r = ∑ i : Fin k, chord (p i.castSucc) (p i.succ)}
+  change sInf lengths = chord S T
+  have lower : ∀ r ∈ lengths, chord S T ≤ r := by
+    rintro r ⟨k,p,h₁,h₂,_,rfl⟩
+    simpa only [h₁, h₂] using polygon_bound p
+  have mem : chord S T ∈ lengths := by
+    refine ⟨1, ![S,T], rfl, rfl, ?_, ?_⟩
+    · intro i; fin_cases i; exact h
+    · simp [Fin.sum_univ_one]
+  exact le_antisymm (csInf_le ⟨_, lower⟩ mem) (le_csInf ⟨_, mem⟩ lower)
 
 end SplitTree
 end Phylogenetics.Supertree
