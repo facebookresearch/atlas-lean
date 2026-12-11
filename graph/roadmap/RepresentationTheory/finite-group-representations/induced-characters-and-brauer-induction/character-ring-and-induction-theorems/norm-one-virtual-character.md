@@ -21,6 +21,4 @@ then $\theta$ is the character of an irreducible complex representation of $G$.
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.7, Lemma 5.7.2 and its proof, p. 107.
-
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §18.1, the paragraph after Theorem 18.2, p. 41, for the integral character lattice formulation.

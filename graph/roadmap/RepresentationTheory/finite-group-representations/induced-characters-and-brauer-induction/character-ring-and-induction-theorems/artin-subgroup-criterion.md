@@ -1,8 +1,8 @@
 # Artin’s criterion for a family of inducing subgroups
 
-Let $G$ be finite and $\mathcal H$ a collection of subgroups closed under conjugation by $G$. The following conditions are equivalent:
+Let $G$ be finite and $\mathcal H$ a collection of subgroups of $G$. The following conditions are equivalent:
 
-1. Each element of $G$ lies in some $H\in\mathcal H$.
+1. The conjugates of the subgroups in $\mathcal H$ cover $G$.
 2. Every irreducible complex character of $G$ is a rational linear combination of the characters $\operatorname{Ind}_H^G\psi$, where $H$ ranges over $\mathcal H$ and $\psi$ over the irreducible complex characters of $H$.
 
 ## Depends on
@@ -23,4 +23,4 @@ Let $G$ be finite and $\mathcal H$ a collection of subgroups closed under conjug
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.26, Theorem 5.26.1, p. 144, with proof on p. 145.
+Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018 (PDF SHA-256 `55f7d0de32e18f7c91cfd94387ce521765ec24a34951192127ee436936924b90`), §2.4, Definition 8, p. 3; §3.1, Theorem 11 and proof, pp. 3–4. The theorem uses the union of the conjugates and the proof expresses the conclusion by surjectivity over the rationals in the irreducible-character basis.
