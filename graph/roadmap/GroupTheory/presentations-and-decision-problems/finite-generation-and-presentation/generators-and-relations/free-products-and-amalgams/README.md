@@ -20,4 +20,4 @@ For the universal properties, see [Free product of monoids and groups](../../../
 - [Abelianization of a free product of two finite cyclic groups](abelianization-of-the-cyclic-free-product.md)
 - [Recovering the two cyclic orders from a free product or its cyclic amalgam](recovering-the-cyclic-factor-orders.md)
 
-For modular-group examples, see [Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)](../../../../geometric-group-theory/bass-serre-theory/psl2z-bass-serre-tree-splitting.md) and [SL(2, Z) is an amalgamated free product of cyclic groups of orders 6 and 4](../../../../geometric-group-theory/ping-pong-and-free-subgroups/sl2z-as-an-amalgamated-free-product.md).
+For modular-group examples, see [Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)](../../../../../Geometry/geometric-group-theory/bass-serre-theory/psl2z-bass-serre-tree-splitting.md) and [SL(2, Z) is an amalgamated free product of cyclic groups of orders 6 and 4](../../../../../Geometry/geometric-group-theory/ping-pong-and-free-subgroups/sl2z-as-an-amalgamated-free-product.md).
