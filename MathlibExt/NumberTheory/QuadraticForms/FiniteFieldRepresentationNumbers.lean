@@ -131,11 +131,13 @@ private lemma counts (hF : ringChar F ≠ 2) (m : ℕ) :
     rw [show (-(a 0 : F)) = -1 * (a 0 : F) by ring, map_mul]
     simp only [pow_succ, map_mul]; ring
 
-/-- **Representations by a nondegenerate diagonal form.** Over an odd finite field of order $q$,
-let $D$ be the product of the nonzero diagonal coefficients and $\chi$ the quadratic character.
-In dimension $2m+1$ the number of representations of $c$ is
-$q^{2m}+q^m\chi((-1)^m D c)$. In dimension $2m$ with $m>0$ it is
-$q^{2m-1}+q^{m-1}\chi((-1)^m D)\nu(c)$, where $\nu(0)=q-1$ and $\nu(c)=-1$ otherwise.
+/-- **Representations by a nondegenerate diagonal form.** Let $\mathbb{F}_q$ be a finite field
+of odd order $q$, let $\chi$ be its quadratic character, extended by $\chi(0)=0$, and let
+$\nu(0)=q-1$ and $\nu(c)=-1$ for $c\neq 0$. Let $n\ge 1$, let $a_1,\dots,a_n\in\mathbb{F}_q$ be
+nonzero, let $D=a_1\cdots a_n$, and for $c\in\mathbb{F}_q$ let $N(c)$ be the number of
+$x\in\mathbb{F}_q^n$ with $a_1x_1^2+\dots+a_nx_n^2=c$. If $n=2m+1$ with $m\ge 0$, then
+$N(c)=q^{2m}+q^m\chi((-1)^mDc)$; if $n=2m$ with $m\ge 1$, then
+$N(c)=q^{2m-1}+q^{m-1}\chi((-1)^mD)\nu(c)$.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
 §6, Theorem 6, pp. 13–16; B. Casselman, [*Quadratic forms over finite fields*](https://personal.math.ubc.ca/~cass/siegel/FiniteFields.pdf),
@@ -167,9 +169,14 @@ private lemma all_dimensions (hF : ringChar F ≠ 2) {n : ℕ} (hn : 0 < n) (a :
     simpa [cnt, Nat.even_add, Nat.even_mul, show (2*m+1)/2 = m by omega] using
       (diagonal_representation_numbers hF m).1 a c
 
-/-- **The Gram-determinant counting formula.** For a nondegenerate quadratic form on an
-$n$-dimensional space over an odd finite field, $n>0$, the count in any fiber depends only
-on $n$, the field order, the target, and the square class of the determinant in any basis.
+/-- **The Gram-determinant counting formula.** Let $F$ be a finite field with $q$ elements in
+which $2\neq0$, and let $\chi$ be its quadratic character ($\chi(0)=0$, $\chi(x)=1$ for a nonzero
+square $x$, $\chi(x)=-1$ otherwise). Let $V$ be an $F$-vector space of finite dimension $n>0$, $Q$ a
+quadratic form on $V$ whose bilinear form $B(x,y)=\tfrac12\bigl(Q(x+y)-Q(x)-Q(y)\bigr)$ is
+nondegenerate, $b_1,\dots,b_n$ a basis of $V$, $D=\det\bigl(B(b_i,b_j)\bigr)_{i,j}$ and $c\in F$.
+If $n$ is even, the number of $v\in V$ with $Q(v)=c$ is
+$q^{n-1}+q^{n/2-1}\chi\bigl((-1)^{n/2}D\bigr)\nu(c)$, where $\nu(0)=q-1$ and $\nu(c)=-1$ for
+$c\neq0$; if $n$ is odd, it is $q^{n-1}+q^{(n-1)/2}\chi\bigl((-1)^{(n-1)/2}Dc\bigr)$.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
 §6, Theorem 6, pp. 13–16, and B. Casselman, [*Quadratic forms over finite fields*](https://personal.math.ubc.ca/~cass/siegel/FiniteFields.pdf),
@@ -221,8 +228,7 @@ public theorem quadraticForm_representation_number {V : Type*} [AddCommGroup V] 
 /-- **Binary norm fibers over an odd finite field.** Let $F$ be a finite field of odd
 characteristic with $q$ elements, and let $\chi$ be its quadratic character. For $d\in F$
 with $d\ne0$ and $c\in F$, the number of pairs $(x,y)\in F^2$ with $x^2-dy^2=c$ is
-$q-\chi(d)$ if $c\ne0$ and $q+(q-1)\chi(d)$ if $c=0$. In particular, $x^2+y^2=1$ has
-$q-\chi(-1)$ solutions in $F^2$.
+$q-\chi(d)$ if $c\ne0$ and $q+(q-1)\chi(d)$ if $c=0$.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
 §6, Lemma 4, equation (11), p. 13. -/
