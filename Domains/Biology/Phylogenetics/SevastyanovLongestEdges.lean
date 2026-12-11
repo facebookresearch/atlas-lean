@@ -142,7 +142,7 @@ finite-set identity derived here. -/
 theorem longest_eq_finset_sup {ω : Marks} {t : ℝ} {k : EdgeKind} (s : Finset (List ℕ))
     (hs : (s : Set (List ℕ)) = edges ω t k) :
     longest ω t k = s.sup (fun u ↦ (edgeLength ω t u : EReal)) := by
-  rw [longest, ← hs, Finset.sup_eq_iSup]
+  simp only [longest, ← hs, Finset.mem_coe, Finset.sup_eq_iSup]
 
 /-- For marks `ω`, time `t`, class `k`, and centering length `c`, the extremal point measure
 is the sum of unit masses at the observed edge lengths minus `c`, counting multiplicities.
