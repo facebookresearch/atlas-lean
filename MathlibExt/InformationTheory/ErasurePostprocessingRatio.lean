@@ -25,7 +25,9 @@ information tends to one as $e$ decreases to zero. The supremum over $0<e<1$ of 
 is one although $t$ is strictly positive.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §33.10, Example 33.14 and Figure 33.6, p. 654.
+of August 16, 2024, §33.10, Example 33.14 and Figure 33.6, p. 654, for the entropy formulas
+for a binary input law and the ratio tending to one. The finite-sum identities for arbitrary
+real input weights are proved here; the supremum concerns input probabilities $0<e<1$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem erasure_postprocessing_ratio {t : ℝ} (ht : t ∈ Ioo 0 1) :
     let h := binEntropy
