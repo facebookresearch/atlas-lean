@@ -1,6 +1,6 @@
 # A linear velocity term shifts the free endpoint conditions
 
-For a scalar curve on $[0,1]$, let $\alpha\in\mathbb R$ be constant and $f$ be a given continuous real function. For the action
+For a scalar curve on $[0,1]$, let $\alpha\in\mathbb R$ be constant and let $f$ be a smooth real function on $[0,1]$. For the action
 
 $$
  I_\alpha(u)=\int_0^1\left(\tfrac12(u')^2+\alpha u'-fu\right)\,dx,
@@ -18,8 +18,8 @@ a $C^2$ stationary curve with free endpoints satisfies $-u''-f=0$ on $(0,1)$ and
 
 ## Proof depends on
 
-- [Natural boundary conditions at two free endpoints](natural-boundary-conditions-at-two-free-endpoints.md): in this example the first variation is $\int_0^1 ((u'+\alpha)h'-fh)\,dx$, directly by expanding the quadratic in the variation parameter, even for continuous $f$. The interior and endpoint tests give the stated equation and slopes.
+- [Natural boundary conditions at two free endpoints](natural-boundary-conditions-at-two-free-endpoints.md): the position derivative is $-f$ and the velocity derivative is $u'+\alpha$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=40), §13.7, Example 13.40, printed p. 417.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.7, Example 13.40, p. 417](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=40), for the interior equation and the shifted conditions at both ends, in the smooth-Lagrangian setting of (13.66), p. 410.
