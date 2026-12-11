@@ -339,7 +339,7 @@ characterizes strong Blackwell dominance on finite nonempty state and type space
 for any nonnegative joint law of total mass one, without assumptions on its prior. -/
 private theorem dominance_iff_support
     (Ω T₁ T₂ : Type*) [Fintype Ω] [Nonempty Ω]
-    [Fintype T₁] [Nonempty T₁] [Fintype T₂] [Nonempty T₂]
+    [Fintype T₁] [Fintype T₂] [Nonempty T₂]
     (Q : Ω → T₁ → T₂ → ℝ)
     (hQ_nonneg : ∀ ω t₁ t₂, 0 ≤ Q ω t₁ t₂)
     (hQ_total : (∑ ω, ∑ t₁, ∑ t₂, Q ω t₁ t₂) = 1) :
