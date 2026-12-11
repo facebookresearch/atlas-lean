@@ -2,6 +2,12 @@
 
 For a strictly ordered ring with a topology and any vertex set, give the standard simplex the final topology for the maps from finite standard simplices induced by functions on vertices. The finite source simplices carry the topology inherited from their weight coordinates.
 
+## Idea
+
+For an infinite vertex set, the starting point is still the ordinary coordinate topology on each finite source simplex. The maps from those finite simplices specify the topology of the whole simplex.
+
+Source: Mathlib, [`Convexity.StdSimplex.topologicalSpace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/Topology.lean#L88 "Convexity.StdSimplex.topologicalSpace").
+
 ## Statements
 
 - [The final topology from finite simplices](the-final-topology-from-finite-simplices.md)
