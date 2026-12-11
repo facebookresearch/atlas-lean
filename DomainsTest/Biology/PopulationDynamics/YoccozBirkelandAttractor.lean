@@ -34,7 +34,7 @@ private noncomputable def exampleModel : Model where
   small x hx := by rw [max_eq_left hx.2]; constructor <;> norm_num
   large x hx := by
     rw [max_eq_right hx, Real.rpow_neg_one]
-    refine ⟨?_, by ring⟩
+    refine ⟨?_, by simp only [div_eq_mul_inv, le_refl]⟩
     simpa only [div_eq_mul_inv, mul_comm (8 : ℝ)] using
       mul_le_mul_of_nonneg_right (min_le_right (1 / 2 : ℝ) x⁻¹) (by norm_num : (0 : ℝ) ≤ 8)
   regular := by
