@@ -38,9 +38,10 @@ On the unit interval with Lebesgue measure, fix a cut $t\in[0,1]$ and values $a,
 Put $g(u)=a$ for $u\le t$ and $g(u)=b$ otherwise. For any $F:\mathbb R\to\mathbb R$,
 $F\circ g$ is integrable and its integral is $tF(a)+(1-t)F(b)$.
 
-Source: derived here for the converse Jensen problem posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.9, p. 76,
-https://bass.math.uconn.edu/. -/
+Source: The hint on p. 431 supplies the two-valued cut test for the problem posed as an exercise
+in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.9, p. 76,
+https://bass.math.uconn.edu/. Integrability and the explicit formula for an arbitrary composite
+are derived here. -/
 theorem integral_comp_two_value_cut (F : ℝ → ℝ) (t : I) (a b : ℝ) :
     Integrable (fun u ↦ F (J t a b u)) ∧
       (∫ u, F (J t a b u)) = (t : ℝ) * F a + (1 - t) * F b := by
@@ -61,9 +62,10 @@ $F(\int g)\le\int F(g)$ for every function $g$ on the unit interval that has som
 value $a$ on $[0,t]$ and another constant value $b$ on $(t,1]$, with $t\in[0,1]$. Both
 integrals use Lebesgue measure.
 
-Source: derived here. The converse for the class of all bounded measurable tests is posed as
-an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§8.3, Exercise 8.9, p. 76, https://bass.math.uconn.edu/. -/
+Source: The converse is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
+Students*, version 5.0, §8.3, Exercise 8.9, p. 76, https://bass.math.uconn.edu/. The hint on p.
+431 gives the single-cut test for that direction. The two-direction characterization for this test
+family is derived here. -/
 theorem convexOn_iff_jensen_two_value_cut (F : ℝ → ℝ) : ConvexOn ℝ univ F ↔
     ∀ (t : I) (a b : ℝ), F (∫ u, J t a b u) ≤ ∫ u, F (J t a b u) := by
   have hmean (t : I) (a b : ℝ) : (∫ u, J t a b u) = (t : ℝ) * a + (1 - t) * b :=
@@ -83,8 +85,9 @@ Suppose $F:\mathbb R\to\mathbb R$ satisfies $F(\int g)\le\int F(g)$ for all boun
 measurable $g:[0,1]\to\mathbb R$, with Lebesgue measure on the unit interval. Then $F$ is
 convex on $\mathbb R$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §8.3, Exercise 8.9, p. 76, https://bass.math.uconn.edu/. -/
+Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
+5.0, §8.3, Exercise 8.9, p. 76, https://bass.math.uconn.edu/. The hint on p. 431 chooses two
+values on the intervals separated by the desired mixing weight. -/
 theorem convexOn_of_jensen_bounded_measurable (F : ℝ → ℝ)
     (h : ∀ g : I → ℝ, Measurable g → (∃ M : ℝ, ∀ u, |g u| ≤ M) →
       F (∫ u, g u) ≤ ∫ u, F (g u)) : ConvexOn ℝ univ F := by
