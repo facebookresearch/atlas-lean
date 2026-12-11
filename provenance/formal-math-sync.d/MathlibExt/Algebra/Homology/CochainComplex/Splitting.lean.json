@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/CochainComplex/Splitting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93ab6feaf00cbdf78e33fc825b5230916513829117ec1d69d2e6853c7d5d8052", "rationale": "Retains the integer cochain generalized-inverse family, adjacent-component recovery and reconstruction laws with Atlas mathematical documentation and legal notice, removing only the unused SplittingShift import.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "bdeae6555ca3772f9b23202224bda1064b0aed6e094d918226d795d7067b9bd6"}
-  ]
-}
