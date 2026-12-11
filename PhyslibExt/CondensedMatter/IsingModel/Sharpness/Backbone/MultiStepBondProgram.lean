@@ -306,6 +306,20 @@ lemma scan_firstAdmissible_ne_diagonal_initial
     encode d [s, t] = [e.1, f.1] := by
   simp [encode, hs, ht, hne]
 
+/-- No complete event holds for a word encoded as the one-edge list `[s(x, x)]` of a diagonal: the
+scan never accepts a diagonal from the initial state. -/
+private lemma not_program_complete_of_encode_diagonal
+    (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
+    (word : List (shb_ExplorationSegment V)) (x : V)
+    (henc : encode d word = [s(x, x)]) :
+    ¬ program.CompleteEvent d word m := by
+  intro h
+  have hfirst : scan.firstAdmissible
+      (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, []⟩ = some s(x, x) := by
+    simpa [program, henc, BondwiseSuffixEvent] using h.1
+  exact scan_firstAdmissible_ne_diagonal_initial d
+    (fluxBitConfig d.graph oddBit m) x hfirst
+
 /-- Complete events of the program select words of length zero or two. -/
 lemma program_complete_word_eq_nil_or_pair
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -317,22 +331,13 @@ lemma program_complete_word_eq_nil_or_pair
   | cons s rest =>
       cases rest with
       | nil =>
-          have hfirst : scan.firstAdmissible
-              (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, []⟩ =
-              some s(s.1, s.1) := by
-            simpa [program, encode, BondwiseSuffixEvent] using h.1
-          exact (scan_firstAdmissible_ne_diagonal_initial d
-            (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
+          exact (not_program_complete_of_encode_diagonal d m [s] s.1 rfl h).elim
       | cons t tail =>
           cases tail with
           | nil => exact Or.inr ⟨s, t, rfl⟩
           | cons u us =>
-              have hfirst : scan.firstAdmissible
-                  (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, []⟩ =
-                  some s(s.1, s.1) := by
-                simpa [program, encode, BondwiseSuffixEvent] using h.1
-              exact (scan_firstAdmissible_ne_diagonal_initial d
-                (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
+              exact (not_program_complete_of_encode_diagonal d m
+                (s :: t :: u :: us) s.1 rfl h).elim
 
 lemma edgeOfSegment?_pair_of_program_complete
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -343,31 +348,44 @@ lemma edgeOfSegment?_pair_of_program_complete
         e.1 ≠ f.1 := by
   cases hs : edgeOfSegment? d s with
   | none =>
-      have hfirst : scan.firstAdmissible
-          (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, []⟩ =
-          some s(s.1, s.1) := by
-        simpa [program, encode, hs, BondwiseSuffixEvent] using h.1
-      exact (scan_firstAdmissible_ne_diagonal_initial d
-        (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
+      exact (not_program_complete_of_encode_diagonal d m [s, t] s.1
+        (by simp [encode, hs]) h).elim
   | some e =>
       cases ht : edgeOfSegment? d t with
       | none =>
-          have hfirst : scan.firstAdmissible
-              (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, []⟩ =
-              some s(s.1, s.1) := by
-            simpa [program, encode, hs, ht, BondwiseSuffixEvent] using h.1
-          exact (scan_firstAdmissible_ne_diagonal_initial d
-            (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
+          exact (not_program_complete_of_encode_diagonal d m [s, t] s.1
+            (by simp [encode, hs, ht]) h).elim
       | some f =>
           by_cases hne : e.1 = f.1
-          · have hfirst : scan.firstAdmissible
-                (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, []⟩ =
-                some s(s.1, s.1) := by
-              simpa [program, encode, hs, ht, hne,
-                BondwiseSuffixEvent] using h.1
-            exact (scan_firstAdmissible_ne_diagonal_initial d
-              (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
+          · exact (not_program_complete_of_encode_diagonal d m [s, t] s.1
+              (by simp [encode, hs, ht, hne]) h).elim
           · exact ⟨e, f, rfl, rfl, hne⟩
+
+/-- For segments `s`, `t` with `edgeOfSegment?` edges `e`, `f` and `e ≠ f`, the program completes
+on `[s, t]` exactly when the scan selects `[e, f]`, the canonical segments of `e` and `f` are
+active, and the sources of `m` are their pair source class, which is nonempty. -/
+private lemma program_complete_pair_iff
+    (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
+    (s t : shb_ExplorationSegment V) (e f : d.graph.edgeFinset)
+    (hs : edgeOfSegment? d s = some e)
+    (ht : edgeOfSegment? d t = some f)
+    (hne : e.1 ≠ f.1) :
+    program.CompleteEvent d [s, t] m ↔
+      scan.Selects (fun _ g => fluxBitConfig d.graph oddBit m g)
+          ⟨d, []⟩ [e.1, f.1] ∧
+        canonicalEdgeSegment d.graph e ∈ d.active ∧
+        canonicalEdgeSegment d.graph f ∈ d.active ∧
+        sources d.graph (ofEdgeFun d.graph m) =
+          pairSourceClass (canonicalEdgeSegment d.graph e)
+            (canonicalEdgeSegment d.graph f) ∧
+        sources d.graph (ofEdgeFun d.graph m) ≠ ∅ := by
+  rw [← sources_boolCurrent_oddBit d.graph m]
+  apply and_congr
+  · simp [program, encode_pair_of_edges d s t e f hs ht hne,
+      BondwiseSuffixEvent]
+  · simp [BondwiseSegmentProgram.TerminalEvent, program,
+      encode_pair_of_edges d s t e f hs ht hne,
+      scan, terminal, boolSources, e.2, f.2, hne]
 
 lemma program_complete_pair_data
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -391,34 +409,12 @@ lemma program_complete_pair_data
       sources d.graph (ofEdgeFun d.graph m) ≠ ∅ := by
   obtain ⟨e, f, hs, ht, hne⟩ :=
     edgeOfSegment?_pair_of_program_complete d m s t h
-  have hselect : scan.Selects
-      (fun _ g => fluxBitConfig d.graph oddBit m g)
-      ⟨d, []⟩ [e.1, f.1] := by
-    simpa [program, encode_pair_of_edges d s t e f hs ht hne,
-      BondwiseSuffixEvent] using h.1
-  have hterminal :
-      e.1 ≠ f.1 ∧
-      canonicalEdgeSegment d.graph e ∈ d.active ∧
-      canonicalEdgeSegment d.graph f ∈ d.active ∧
-      sources d.graph (boolCurrent (fluxBitConfig d.graph oddBit m)) =
-        pairSourceClass (canonicalEdgeSegment d.graph e)
-          (canonicalEdgeSegment d.graph f) ∧
-      sources d.graph (boolCurrent (fluxBitConfig d.graph oddBit m)) ≠ ∅ := by
-    simpa [BondwiseSegmentProgram.TerminalEvent, program,
-      encode_pair_of_edges d s t e f hs ht hne,
-      scan, terminal, boolSources, e.2, f.2, hne] using h.2
-  have hsources : sources d.graph (ofEdgeFun d.graph m) =
-      pairSourceClass (canonicalEdgeSegment d.graph e)
-        (canonicalEdgeSegment d.graph f) := by
-    rw [← sources_boolCurrent_oddBit d.graph m]
-    exact hterminal.2.2.2.1
-  have hnonempty : sources d.graph (ofEdgeFun d.graph m) ≠ ∅ := by
-    rw [← sources_boolCurrent_oddBit d.graph m]
-    exact hterminal.2.2.2.2
+  obtain ⟨hselect, heactive, hfactive, hsources, hnonempty⟩ :=
+    (program_complete_pair_iff d m s t e f hs ht hne).mp h
   exact ⟨e, f, hne, hselect.1, hselect.2.1,
     edgeOfSegment?_eq_some_spec d s e hs,
     edgeOfSegment?_eq_some_spec d t f ht,
-    hterminal.2.1, hterminal.2.2.1, hsources, hnonempty⟩
+    heactive, hfactive, hsources, hnonempty⟩
 
 lemma program_complete_functional
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -534,23 +530,8 @@ lemma program_complete_pair_of_data
         (canonicalEdgeSegment d.graph f))
     (hnonempty : sources d.graph (ofEdgeFun d.graph m) ≠ ∅) :
     program.CompleteEvent d [s, t] m := by
-  have hboolSources :
-      sources d.graph (boolCurrent (fluxBitConfig d.graph oddBit m)) =
-        pairSourceClass (canonicalEdgeSegment d.graph e)
-          (canonicalEdgeSegment d.graph f) := by
-    rw [sources_boolCurrent_oddBit]
-    exact hsources
-  have hboolNonempty :
-      sources d.graph (boolCurrent (fluxBitConfig d.graph oddBit m)) ≠ ∅ := by
-    rw [sources_boolCurrent_oddBit]
-    exact hnonempty
-  constructor
-  · simpa [program, encode_pair_of_edges d s t e f hs ht hne,
-      BondwiseSuffixEvent] using hselect
-  · simpa [BondwiseSegmentProgram.TerminalEvent, program,
-      encode_pair_of_edges d s t e f hs ht hne,
-      scan, terminal, boolSources, e.2, f.2, hne] using
-        ⟨heactive, hfactive, hboolSources, hboolNonempty⟩
+  exact (program_complete_pair_iff d m s t e f hs ht hne).mpr
+    ⟨hselect, heactive, hfactive, hsources, hnonempty⟩
 
 lemma program_complete_designated_twoUnitFlux
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset)

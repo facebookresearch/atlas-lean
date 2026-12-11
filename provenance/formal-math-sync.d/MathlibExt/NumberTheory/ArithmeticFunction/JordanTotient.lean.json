@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/JordanTotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1bd8fc8e613adf461efedce4ef29c3ec57434f70def0084f4f857d945f96e4ad", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "912df4aad1068c9e793b27bc53151f85abcc5f12c7c7c90bc080d7ab0a70908b"}
-  ]
-}

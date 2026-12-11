@@ -1076,8 +1076,6 @@ theorem rieszFunctionalCalculus_smul (a : A) (c : ℂ)
       ((c • f).rep_germ a)
   have hcf := rieszFunctionalCalculus_eq_rieszIntegral_of_germ_eq
     a (c • f) (c • f.rep a) hsmulGerm hG hσG hcfG D hD
-  have hf := rieszFunctionalCalculus_eq_rieszIntegral_of_germ_eq
-    a f (f.rep a) (f.rep_germ a) hG hσG hfG D hD
   have hfcont : ContinuousOn (rieszIntegrand a (f.rep a)) D.reducedTrace :=
     (differentiableOn_rieszIntegrand hfG).continuousOn.mono hD.1
   have hsmul := D.toCycle_integral_smul c (rieszIntegrand a (f.rep a)) hfcont
@@ -1097,8 +1095,7 @@ theorem rieszFunctionalCalculus_smul (a : A) (c : ℂ)
   calc
     rieszFunctionalCalculus a (c • f) =
         rieszIntegral D.toCycle a (c • f.rep a) := hcf
-    _ = c • rieszIntegral D.toCycle a (f.rep a) := hRiesz
-    _ = c • rieszFunctionalCalculus a f := by rw [← hf]
+    _ = c • rieszFunctionalCalculus a f := hRiesz
 
 /-- **Zero germ has zero Riesz value.** Let `A` be a complete unital complex normed algebra,
 `a∈A`, and `S=spectrum ℂ a`. Write `Hol(a)` for scalar-function germs analytic near `S`.
@@ -1134,6 +1131,19 @@ theorem rieszFunctionalCalculusLinearMap_apply (a : A)
 ### Normalization
 -/
 
+/-- **Riesz value on its own contour from any analytic representative.** Let `A` be a complete
+unital complex normed algebra, `a∈A`, and `h∈Hol(a)` a germ analytic near `spectrum ℂ a`. If
+`g : ℂ→ℂ` has germ `h` and is complex differentiable on the analytic locus `G_h` of `rep(h)`,
+then `rieszFunctionalCalculus a h=rieszIntegral (contour a h).toCycle a g`. -/
+private theorem rieszFunctionalCalculus_eq_rieszIntegral_contour_of_germ_eq
+    (a : A) (f : HolomorphicNearSpectrum a) (g : ℂ → ℂ)
+    (hgerm : (g : SpectrumGerm a) = f.1)
+    (hg : DifferentiableOn ℂ g (f.analyticDomain a)) :
+    rieszFunctionalCalculus a f = rieszIntegral (f.contour a).toCycle a g :=
+  rieszFunctionalCalculus_eq_rieszIntegral_of_germ_eq a f g hgerm
+    (f.isOpen_analyticDomain a) (f.spectrum_subset_analyticDomain a) hg
+    (f.contour a) (f.contour_isAdmissibleFor a)
+
 /-- **Constant-one germ has identity Riesz value.** Let `A` be a complete unital complex
 normed algebra, `a∈A`, and `S=spectrum ℂ a`. Write `Hol(a)` for scalar-function germs
 analytic near `S`. Write `h(a)=rieszFunctionalCalculus a h`. The germ of `z↦1` has Riesz
@@ -1142,21 +1152,12 @@ value `1∈A`. -/
 theorem rieszFunctionalCalculus_one (a : A) :
     rieszFunctionalCalculus a (1 : HolomorphicNearSpectrum a) = 1 := by
   let f : HolomorphicNearSpectrum a := 1
-  let D : GridFilling := f.contour a
-  have hD : D.IsAdmissibleFor (spectrum ℂ a) (f.analyticDomain a) :=
-    f.contour_isAdmissibleFor a
-  have hgerm :
-      ((fun _ : ℂ ↦ (1 : ℂ)) : SpectrumGerm a) = f.1 := by
-    rfl
-  have hEval := rieszFunctionalCalculus_eq_rieszIntegral_of_germ_eq
-    a f (fun _ : ℂ ↦ (1 : ℂ)) hgerm
-      (f.isOpen_analyticDomain a) (f.spectrum_subset_analyticDomain a)
-      (differentiableOn_const (1 : ℂ)) D hD
   calc
-    rieszFunctionalCalculus a (1 : HolomorphicNearSpectrum a) =
-        rieszIntegral D.toCycle a (fun _ : ℂ ↦ (1 : ℂ)) := by
-      simpa [f] using hEval
-    _ = 1 := rieszIntegral_one_of_isAdmissibleFor hD
+    rieszFunctionalCalculus a f =
+        rieszIntegral (f.contour a).toCycle a (fun _ : ℂ ↦ (1 : ℂ)) :=
+      rieszFunctionalCalculus_eq_rieszIntegral_contour_of_germ_eq a f
+        (fun _ : ℂ ↦ (1 : ℂ)) rfl (differentiableOn_const (1 : ℂ))
+    _ = 1 := rieszIntegral_one_of_isAdmissibleFor (f.contour_isAdmissibleFor a)
 
 /-- **Coordinate germ has the original algebra element as its Riesz value.** Let `A` be a
 complete unital complex normed algebra, `a∈A`, and `S=spectrum ℂ a`. Write `Hol(a)` for
@@ -1166,19 +1167,11 @@ germ of `z↦z` has Riesz value `a`. -/
 theorem rieszFunctionalCalculus_coordinate (a : A) :
     rieszFunctionalCalculus a (HolomorphicNearSpectrum.coordinate a) = a := by
   let f : HolomorphicNearSpectrum a := HolomorphicNearSpectrum.coordinate a
-  let D : GridFilling := f.contour a
-  have hD : D.IsAdmissibleFor (spectrum ℂ a) (f.analyticDomain a) :=
-    f.contour_isAdmissibleFor a
-  have hgerm : ((id : ℂ → ℂ) : SpectrumGerm a) = f.1 := by
-    rfl
-  have hEval := rieszFunctionalCalculus_eq_rieszIntegral_of_germ_eq
-    a f id hgerm (f.isOpen_analyticDomain a)
-      (f.spectrum_subset_analyticDomain a) differentiableOn_id D hD
   calc
-    rieszFunctionalCalculus a (HolomorphicNearSpectrum.coordinate a) =
-        rieszIntegral D.toCycle a id := by
-      simpa [f] using hEval
-    _ = a := rieszIntegral_id_of_isAdmissibleFor hD
+    rieszFunctionalCalculus a f = rieszIntegral (f.contour a).toCycle a id :=
+      rieszFunctionalCalculus_eq_rieszIntegral_contour_of_germ_eq a f id rfl
+        differentiableOn_id
+    _ = a := rieszIntegral_id_of_isAdmissibleFor (f.contour_isAdmissibleFor a)
 
 /-- **Unital complex algebra homomorphism of the Riesz calculus.** Let `A` be a complete
 unital complex normed algebra, `a∈A`, and `S=spectrum ℂ a`. Write `Hol(a)` for

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LocalizedGroupRingProjectiveKrullSchmidtKourovka4Problem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f48a9d74d2544e1aad67c3336de13cebb00f9d538d21e96842373664681d4a4b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "85fd72aa835e763ddbf97a53af69b70d37d0541b0195d7978f5beb6267ea472b"}
-  ]
-}

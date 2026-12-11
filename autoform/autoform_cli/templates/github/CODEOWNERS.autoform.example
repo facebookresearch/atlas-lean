@@ -1,0 +1,24 @@
+# Autoform CODEOWNERS example. GitHub does not read this filename.
+#
+# Copy these rules into the first CODEOWNERS file GitHub reads:
+#   .github/CODEOWNERS, CODEOWNERS, or docs/CODEOWNERS
+# If none exists, use .github/CODEOWNERS. Replace @OWNER with GitHub users or
+# visible teams that have write access, then uncomment the rules.
+#
+# The roadmap rule protects open_statements, which decides whether a theorem
+# may merge with a sorry proof. The .github rule protects Autoform's workflows
+# and audit script. Consider rules for lakefile.toml or lakefile.lean,
+# lean-toolchain, lake-manifest.json and the directory of any dependency inside
+# the repository too; they decide what CI compiles and runs.
+#
+# GitHub reads CODEOWNERS from a pull request's base branch. New rules cannot
+# protect their own activation unless equivalent coverage already exists
+# there, so review that change explicitly. Then require pull requests and
+# code-owner review, dismiss stale approvals, and audit every bypass.
+# With statement review on, review_approved is only a drift checksum: a code
+# owner of blueprint/ authorizes it by approving the pull request that writes
+# it, once approval of the most recent push is required too.
+
+# /blueprint/ @OWNER
+# /blueprint/roadmap/README.md @OWNER
+# /.github/ @OWNER

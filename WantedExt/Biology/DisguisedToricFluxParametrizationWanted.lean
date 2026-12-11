@@ -45,9 +45,9 @@ theorem EGraph.translated_nonneg {n : ℕ} (G : EGraph n)
     0 ≤ y i + (G.translation i : ℤ) := by
   have h : (y i).natAbs ≤ G.translation i :=
     Finset.single_le_sum (fun z _ => Nat.zero_le (z i).natAbs) hy
-  have h' : ((y i).natAbs : ℤ) ≤ (G.translation i : ℤ) := by exact_mod_cast h
-  have ha : -(y i) ≤ ((y i).natAbs : ℤ) := by omega
-  omega
+  have h' : ((y i).natAbs : ℤ) ≤ (G.translation i : ℤ) := Int.ofNat_le.mpr h
+  have ha : -(y i) ≤ ((y i).natAbs : ℤ) := (neg_le_abs (y i)).trans_eq (Int.abs_eq_natAbs _)
+  exact neg_le_iff_add_nonneg'.mp (ha.trans h')
 
 /-- The reaction network on the species `Fin n` whose reactions are the edges `y → y'` of `G`, with
 source complex `y + a` and product complex `y' + a` (as natural-number vectors), where
@@ -107,7 +107,7 @@ theorem EGraph.massActionField_eq_sum {n : ℕ} (G : EGraph n) (κ : G.Edge → 
     intro j _
     rw [← zpow_natCast, ← zpow_add₀ (hx j).ne', G.translated_src]
     congr 1
-    omega
+    rw [add_comm (e.1.1 j), neg_add_cancel_left]
   simp only [massActionField, Pi.smul_apply, smul_eq_mul,
     ReactionNetwork.massActionField, Finset.mul_sum]
   apply Finset.sum_congr rfl

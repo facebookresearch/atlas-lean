@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/MaxwellEquilibriumBoundAMR36Problem0036Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "63d4b1ca789fdc3f25b57bd5fbdda3585da57f6e80fdb46236fca2e21e726018", "rationale": "ATLAS-side docstring edit not in formal-math: the potential docstring says that the potential is defined at every point with division by zero read as 0, so the summand of a charge is 0 at its own location, and that the classical potential is its reading off the charges. Also: the equilibriumSet and maxwellBound docstrings name the charges a_k at the points x_k and the potential u(y) = sum_k a_k / dist(y, x_k) (#12038). Also: the potential docstring now says that the value at a charge location need not be a limit of the potential, as two opposite charges at one point cancel. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bee7f397d41c80557b4c1b873eb38d1ad715b29e891dc144da6027fa53e7d70f"}
-  ]
-}

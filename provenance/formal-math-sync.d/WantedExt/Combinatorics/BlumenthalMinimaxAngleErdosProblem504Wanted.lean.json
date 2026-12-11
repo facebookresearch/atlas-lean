@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/BlumenthalMinimaxAngleErdosProblem504Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b9cde0f1de4dc1a970cd11444da1842e230de7da188a17afb2bd0fbd0b4a2c22", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6790c09298def22470f3a0abcf642379f7b219320c7993d934ff7f1ff81cd9c0"}
-  ]
-}

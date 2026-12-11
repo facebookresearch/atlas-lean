@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/NoncrossingBlockSingletonCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4d0708237d766eaea1ea7fbc0f4cb8379671f6837b0700f7f0a28a3ec52cbc0", "rationale": "Prove Proposition 24 on noncrossing partitions with zero or one singleton by grouping the closing vertices by block size and counting their rotations."}
-  ]
-}

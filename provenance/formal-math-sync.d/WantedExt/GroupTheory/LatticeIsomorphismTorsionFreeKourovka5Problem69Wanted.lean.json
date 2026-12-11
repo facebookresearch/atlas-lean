@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LatticeIsomorphismTorsionFreeKourovka5Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95e30fce95f7ce64635acff3a333ce481e6aa276102775eff561f10ad67039a4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4550782da58efec003c27d0c6b87c3304d4780a8cc83a87e441e46de88e39554"}
-  ]
-}

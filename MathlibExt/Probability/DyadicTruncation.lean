@@ -137,25 +137,14 @@ theorem abs_acceptance_sub_le {L : Type*} [Fintype L] {π : L → ℝ} (hπ : �
   rw [hdiff]
   calc |∑ l, ((π l - dyadicTrunc π t l) * acc l)|
       ≤ ∑ l, |(π l - dyadicTrunc π t l) * acc l| := Finset.abs_sum_le_sum_abs _ _
-    _ = ∑ l, ((π l - dyadicTrunc π t l) * acc l) :=
-        Finset.sum_congr rfl (fun l _ => abs_of_nonneg
-          (mul_nonneg (sub_nonneg.mpr (dyadicTrunc_le hπ t l)) (Set.mem_Icc.mp (hacc l)).1))
-    _ ≤ ∑ l, (π l - dyadicTrunc π t l) := by
+    _ ≤ ∑ l, |π l - dyadicTrunc π t l| := by
         apply Finset.sum_le_sum
         intro l _
-        have h1 : acc l ≤ 1 := (Set.mem_Icc.mp (hacc l)).2
-        have h0 : (0 : ℝ) ≤ π l - dyadicTrunc π t l := sub_nonneg.mpr (dyadicTrunc_le hπ t l)
-        calc (π l - dyadicTrunc π t l) * acc l
-            ≤ (π l - dyadicTrunc π t l) * 1 := mul_le_mul_of_nonneg_left h1 h0
-          _ = π l - dyadicTrunc π t l := mul_one _
-    _ = dyadicLeftover π t := (dyadicLeftover_eq_sum_sub π hsum t).symm
-    _ ≤ 2 * Fintype.card L / 2 ^ t := by
-        have hle := dyadicLeftover_le hπ hsum t
-        have hnn := dyadicLeftover_nonneg hπ hsum t
-        have hC : (0 : ℝ) ≤ Fintype.card L / 2 ^ t := by positivity
-        calc dyadicLeftover π t
-            ≤ 2 * (Fintype.card L / 2 ^ t) := by linarith
-          _ = 2 * Fintype.card L / 2 ^ t := (mul_div_assoc _ _ _).symm
+        rw [abs_mul, abs_of_nonneg (hacc l).1]
+        exact mul_le_of_le_one_right (abs_nonneg _) (hacc l).2
+    _ ≤ ∑ l, |π l - dyadicTrunc π t l| + dyadicLeftover π t :=
+        le_add_of_nonneg_right (dyadicLeftover_nonneg hπ hsum t)
+    _ ≤ 2 * Fintype.card L / 2 ^ t := sum_abs_sub_dyadicTrunc_add_leftover_le hπ hsum t
 
 /-- t = max(0, ⌈log2(16K/γ)⌉): nonnegative by construction (Nat.clog) -/
 noncomputable def dyadicPrecision (K : ℕ) (γ : ℝ) : ℕ := Nat.clog 2 ⌈16 * (K : ℝ) / γ⌉₊

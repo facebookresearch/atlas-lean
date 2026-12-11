@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem845.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fb2fa364b6d081e2fa40313174cd908ca70f01d35bb38fb0fdcde61a4600745", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem845Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year. Also: Add a dated status line to the docstring of conjecture_refuted: the Lean statement is proved in this library. Also: Give the docstring of conjecture_refuted a neutral bold title."}
-  ]
-}
