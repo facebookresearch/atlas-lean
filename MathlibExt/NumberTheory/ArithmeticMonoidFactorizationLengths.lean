@@ -32,7 +32,7 @@ open Finset
 For a natural modulus $m$, this multiplicative monoid consists of one and the positive
 integers having a common prime factor with $m$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 10, Exercise 3, p. 101. -/
 @[expose] public def noncoprimeMonoid (m : ℕ) : Submonoid ℕ where
   carrier := {n | n = 1 ∨ 0 < n ∧ ¬n.Coprime m}
@@ -44,7 +44,7 @@ author's draft, Chapter 10, Exercise 3, p. 101. -/
 For a natural modulus $m$, this multiplicative monoid consists of one and the positive
 multiples of $m$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 10, Exercise 4, p. 101. -/
 @[expose] public def multiplesMonoid (m : ℕ) : Submonoid ℕ where
   carrier := {n | n = 1 ∨ 0 < n ∧ m ∣ n}
@@ -113,7 +113,7 @@ irreducibles, with the empty product allowed. Every list of irreducibles with pr
 length $\sum_{p\mid m}v_p(a)$, over distinct prime divisors $p$ of $m$, where $v_p(a)$ is the
 exponent of $p$ in $a$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 10, Exercise 3 (Banister, Chaika, Chapman and Meyerson), p. 101.
 The explicit length formula is derived here by counting these prime factors with multiplicity. -/
 public theorem noncoprime_monoid_factorization_length {m : ℕ} (hm : 1 < m)
@@ -151,7 +151,7 @@ public theorem noncoprime_monoid_factorization_length {m : ℕ} (hm : 1 < m)
 For every natural modulus $m>1$, two lists of irreducibles in the noncoprime monoid have the
 same product without being permutations of one another. This is not a difference of lengths.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 10, Exercise 3, p. 101. -/
 public theorem noncoprime_monoid_nonunique {m : ℕ} (hm : 1 < m) :
     ∃ L M : List (noncoprimeMonoid m), L.prod = M.prod ∧ ¬L.Perm M ∧
@@ -205,7 +205,7 @@ Let $m$ be a positive integer divisible by two distinct primes. In the monoid co
 one and the positive multiples of $m$, every element has a factorization into at most two
 irreducibles. The empty list is a factorization of one.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 10, Exercise 4, p. 101. The explicit bound of two is derived here. -/
 public theorem multiples_monoid_short_factorization {m p q : ℕ} (hm : 0 < m) (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) (hpm : p ∣ m) (hqm : q ∣ m) (a : multiplesMonoid m) :
@@ -234,7 +234,7 @@ Suppose the positive integer $m$ has two distinct prime divisors. For every natu
 $N$, there are nonempty lists of irreducibles in the monoid of one and the positive multiples
 of $m$ with equal products, the longer list having length greater than $N$ times the shorter.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 10, Exercise 4, p. 101. -/
 public theorem multiples_monoid_unbounded_elasticity {m p q : ℕ} (hm : 0 < m) (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) (hpm : p ∣ m) (hqm : q ∣ m) (N : ℕ) :
