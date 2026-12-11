@@ -387,7 +387,7 @@ def oddParityMatrix [Field K] (c : K) : Matrix OddIdx OddIdx K := of fun i j =>
   | _, _ => 0
 
 private theorem odd_left [Field K] (c : K) (M : Matrix OddIdx OddIdx K) (i j : OddIdx) :
-    (oddParityMatrix c * M) i j = match i with
+    (oddParityMatrix (n := n) c * M) i j = match i with
       | .inl (.inl a) => c * (M (topIdx a) j + M (botIdx a.rev) j)
       | .inl (.inr _) => M midIdx j
       | .inr a => c * (M (topIdx a.rev) j - M (botIdx a) j) := by
@@ -395,7 +395,7 @@ private theorem odd_left [Field K] (c : K) (M : Matrix OddIdx OddIdx K) (i j : O
     simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, ite_mul, mul_add, mul_sub, sub_eq_add_neg]
 
 private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : OddIdx) :
-    (M * oddParityMatrix c) i j = match j with
+    (M * oddParityMatrix (n := n) c) i j = match j with
       | .inl (.inl a) => (M i (topIdx a) + M i (botIdx a.rev)) * c
       | .inl (.inr _) => M i midIdx
       | .inr a => (M i (topIdx a.rev) - M i (botIdx a)) * c := by
@@ -417,11 +417,11 @@ private def oddUnit (K : Type*) [Field K] [CharZero K] (m : ℕ) :
   val_inv := odd_inverse _ _ (by norm_num)
   inv_val := odd_inverse _ _ (by norm_num)
 
-/-- For an odd-order matrix over an additive semigroup, the positive block sums the two
+/-- For an odd-order matrix with addition, the positive block sums the two
 columns of each reflected pair in each representative row and keeps the center column.
 The block has `n+1` rows and columns, including the center.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.6;
-the entry formula over an additive semigroup is derived here. -/
+the entry formula with addition alone is derived here. -/
 def oddPositive [Add K] (M : Matrix OddIdx OddIdx K) : Matrix PosIdx PosIdx K := of fun i j =>
   match j with
   | .inl a => M (.inl i) (topIdx a) + M (.inl i) (botIdx a.rev)
@@ -451,7 +451,8 @@ theorem odd_diagonalizes [Field K] [CharZero K] (M : Matrix OddIdx OddIdx K)
   have cb (i : Fin n) : M midIdx (botIdx i) = M midIdx (topIdx i.rev) := (h midIdx (botIdx i)).symm
   ext i j
   rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
-    simp [odd_right, odd_left, oddPositive, oddNegative, bb, bt, bc, cb] <;> ring
+    simp only [odd_right, odd_left] <;>
+    simp [oddPositive, oddNegative, bb, bt, bc, cb] <;> ring
 
 /-- From blocks `U` of size `n+1` and `V` of size `n` over a characteristic-zero field,
 reconstruct the odd-order matrix `S diag(U,V) S⁻¹` in the source's coordinate order.
