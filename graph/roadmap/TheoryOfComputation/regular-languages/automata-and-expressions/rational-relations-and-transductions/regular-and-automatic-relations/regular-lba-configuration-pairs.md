@@ -1,6 +1,6 @@
 # A regular relation of linear bounded automaton configuration pairs
 
-Let $A$ be a linear bounded automaton with finite state set $Q$ and finite tape alphabet $\Gamma$. Its tape on input $x$ is $\alpha x\beta$, where the end markers $\alpha$ and $\beta$ cannot be overwritten or crossed. Use disjoint symbols for states and tape letters, and a delimiter $d$ in neither set. Put $\Delta=Q\cup\Gamma\cup\{d\}$. If a configuration $C$ has tape $a_0\ldots a_n$, state $q$ and head on $a_j$, encode it by
+Let $A$ be an [end-marked linear bounded automaton](../../../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/end-marked-linear-bounded-automaton.md) with finite state set $Q$ and finite tape alphabet $\Gamma$. Its tape on input $x$ is $\alpha x\beta$, where the end markers $\alpha$ and $\beta$ cannot be overwritten or crossed. Use disjoint symbols for states and tape letters, and a delimiter $d$ in neither set. Put $\Delta=Q\cup\Gamma\cup\{d\}$. If a configuration $C$ has tape $a_0\ldots a_n$, state $q$ and head on $a_j$, encode it by
 
 $$
 e(C)=d\,a_0\cdots a_{j-1}\,q\,a_j\cdots a_n\,d.
@@ -23,13 +23,11 @@ A finite automaton can check a single transition by comparing the two encodings:
 ## Depends on
 
 - [Regular relations](regular-relations.md)
-- [Linear bounded automaton](../../../../context-sensitive-languages/linear-bounded-automata/linear-bounded-automaton.md)
-- [Configuration of a linear bounded automaton](../../../../context-sensitive-languages/linear-bounded-automata/lbaconfig.md)
-- [One step of a linear bounded automaton](../../../../context-sensitive-languages/linear-bounded-automata/step.md)
+- [End-marked linear bounded automaton](../../../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/end-marked-linear-bounded-automaton.md)
 
 ## Proof depends on
 
-- [LBA steps preserve tape length](../../../../context-sensitive-languages/linear-bounded-automata/step-tape-length.md)
+None.
 
 ## Sources
 

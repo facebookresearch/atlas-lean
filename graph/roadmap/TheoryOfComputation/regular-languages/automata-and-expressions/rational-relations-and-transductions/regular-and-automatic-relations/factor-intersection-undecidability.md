@@ -6,18 +6,17 @@ Fix a finite alphabet $\Sigma$ with at least two letters. A *factor* (or *subwor
 
 ## Proof idea
 
-In the [suffix construction](suffix-intersection-undecidability.md), let $B_i$ denote the delimited encoding of configuration $C_i$ and $B'_i$ that of $D_i$, a proposed successor of $C_{i-1}$. Write $d$ for the delimiter `#`: every block starts and ends with one $d$ and contains none in its interior. One may give the machine a compulsory initial step so every accepting history has $m\ge 1$ transitions. Replace the two tracks by
+In the [suffix construction](suffix-intersection-undecidability.md), let $B_i$ denote the delimited encoding of configuration $C_i$ and $B'_i$ that of $D_i$, a proposed successor of $C_{i-1}$. Write $d$ for the delimiter `#`: every block starts and ends with one $d$ and contains none in its interior. For a history with $m\ge 1$ transitions, the marked tracks are
 
 $$
 u=d^2 B'_1\cdots B'_m d^2,\qquad v=B_0\,d\,B_1\cdots B_m d^2.
 $$
 
-The inserted symbols shift the paired transition checks by at most two positions; a finite automaton can buffer those symbols, so the marked relation is still regular. The word $u$ begins and ends with $d^3$. In $v$ there are just two such runs: at the junction after $B_0$ and at the very end. A factor match must use both, so it is a suffix match and forces $B'_i=B_i$ for every $i$. Conversely, an accepting history gives the indicated factor. Merely observing that every suffix is a factor would not give this equivalence.
-
-Over a binary alphabet the block boundaries can also be made recognizable. For example, number the letters by distinct bit strings $b_1\ldots b_k$ of one fixed length and encode a letter as $11\,0b_1\cdots 0b_k\,0$. In a concatenation of these codes, $11$ occurs only at the start of a codeword. An occurrence of the nonempty coded $u$ therefore decodes to a genuine factor; the uniform code still lets a finite automaton read the two tracks block by block.
+The inserted symbols shift the paired transition checks by at most two positions; a finite automaton can buffer those symbols, so the marked relation is still regular. The word $u$ begins and ends with $d^3$. In $v$ there are just two such runs: at the junction after $B_0$ and at the very end. A factor match must use both, so it is a suffix match and forces $B'_i=B_i$ for every $i$. Conversely, an accepting history with at least one transition gives the indicated factor. Merely observing that every suffix is a factor would not give this equivalence.
 
 ## Depends on
 
+- [Infixes (contiguous factors, including the empty word)](../../../../../Biology/bioinformatics/sequence-alignment/semi-global-and-overlap-alignment/infixes.md)
 - [Regular relations](regular-relations.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
