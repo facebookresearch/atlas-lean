@@ -83,14 +83,6 @@ private theorem_wanted logarithmicConditionNumberLowerBound :
     1 + ENNReal.ofReal (c * Real.log (n : ℝ) / (n : ℝ)) ≤
       minimumConditionNumber ⟨n, hn⟩
 
-/-- Source: AJM2025, Lemma 10. At order two, the extended quotient is infinity. -/
-private theorem symmetricConferenceConditionNumber :
-  ∀ (n : ℕ) (C : Matrix (Fin n) (Fin n) ℝ), IsSymmetricConference C →
-    conditionNumber (C + 1) =
-      ENNReal.ofReal (Real.sqrt ((n : ℝ) - 1) + 1) /
-        ENNReal.ofReal (Real.sqrt ((n : ℝ) - 1) - 1) :=
-  fun _ _ hC => hC.conditionNumber_add_one
-
 /-- Source: AJM2025, paragraph following Lemma 10. Uniform only along conference orders. -/
 private theorem_wanted symmetricConferenceDecay :
   ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, ∀ (n : ℕ) (hn : 0 < n), N ≤ n →
