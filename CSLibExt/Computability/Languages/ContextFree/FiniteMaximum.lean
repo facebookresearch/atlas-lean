@@ -101,10 +101,13 @@ If the generated language is finite, each of its words $w$ satisfies
 $|w|\le 2^{\max\{N-1,0\}}$, where natural subtraction is truncated at zero. The bound includes
 the empty word when generated; the language itself need not be nonempty.
 
-Source: Anil Maheshwari and Michiel Smid,
-[*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, Exercise 3.11(1), p. 136, and Lemma 3.8.2, p. 125. The displayed bound
-strengthens the exercise's logarithmic inequality. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercise 3.11, first part, p. 136, and Lemma 3.8.2, p. 125,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+For a finite language of positive maximum length $k$, the exercise asks for more than $\log_2 k$
+variables in CNF. The lemma bounds a nonempty yield by $2^{h-1}$ for tree height $h$ in edges.
+The per-word bound in terms of the nonterminal count, including empty words when allowed, is
+proved here. -/
 theorem IsChomskyNormalForm.length_le_of_finite [Fintype g.NT] (hg : IsChomskyNormalForm g)
     (hfin : Set.Finite g.language) {w : List T} (hw : w ∈ g.language) :
     w.length ≤ 2 ^ (Fintype.card g.NT - 1) := by
@@ -126,9 +129,11 @@ are exactly $S\to w$ for $w\in L$, regarding the letters of $w$ as terminal symb
 allows an empty production when $\varepsilon\in L$ and no productions when $L=\varnothing$.
 The grammar is not required to be in Chomsky normal form.
 
-Source: Anil Maheshwari and Michiel Smid,
-[*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, Exercise 3.11(2), p. 136. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercise 3.11, second part, p. 136,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise asks for a grammar with one variable for a finite language. The grammar with one
+start production per word and its correctness, including the empty cases, are supplied here. -/
 theorem exists_single_nonterminal_grammar_of_finite {L : Language T} (hL : Set.Finite L) :
     ∃ g : ContextFreeGrammar T, (∀ A : g.NT, A = g.initial) ∧ g.language = L ∧
       ∀ r, r ∈ g.rules ↔ ∃ w ∈ L, r = ⟨g.initial, w.map .terminal⟩ := by
