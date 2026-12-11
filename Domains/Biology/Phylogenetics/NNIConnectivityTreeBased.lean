@@ -148,10 +148,6 @@ def singleEdge : Network 2 where
   treeBased := ⟨pathGraph 2, le_rfl, isTree_pathGraph_add_one 1, by
     simp only [ncard_neighborSet]; decide⟩
 
-local notation "chordedPath" =>
-  (pathGraph 6 ⊔
-    fromEdgeSet (↑({s(1, 3), s(2, 4)} : Finset (Sym2 (Fin 6))) : Set (Sym2 (Fin 6))))
-
 /-- The path `x-a-b-c-d-y` with the two additional edges `ac,bd`, in that vertex order, is a
 proper unrooted binary network with precisely the two labelled leaves `x,y`. The five path
 edges alone form a support tree.
@@ -160,7 +156,8 @@ Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networ
 arXiv:1910.05679, §2 (definitions); chorded-path example derived here. -/
 def twoLeafDiamond : Network 2 where
   order := 6
-  graph := chordedPath
+  graph := pathGraph 6 ⊔
+    fromEdgeSet (↑({s(1, 3), s(2, 4)} : Finset (Sym2 (Fin 6))) : Set (Sym2 (Fin 6)))
   leaf := ⟨fun i => if i = 0 then 0 else 5, by decide⟩
   two_le := le_rfl
   binary := by simp only [ncard_neighborSet]; decide
@@ -193,7 +190,7 @@ theorem singleEdge_tier : singleEdge.tier = 0 := by
 Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
 arXiv:1910.05679, §2 (tier); calculation derived here. -/
 theorem twoLeafDiamond_tier : twoLeafDiamond.tier = 2 := by
-  change chordedPath.edgeSet.ncard + 1 - 6 = 2
+  dsimp only [Network.tier, twoLeafDiamond]
   rw [Set.ncard_eq_toFinset_card']
   decide
 
