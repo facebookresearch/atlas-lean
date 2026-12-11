@@ -36,4 +36,9 @@ example : cubicFluctuations 1 2 1 1 1 0 = (9 / 8, 1 / 2) := by
   have b (z : ℝ) (hz : 0 < z) : (Complex.betaIntegral 1 (z : ℂ)).re = 1 / z := by
     rw [Complex.betaIntegral_symm, Complex.betaIntegral_eval_one_right hz,
       ← Complex.ofReal_one, ← Complex.ofReal_div, Complex.ofReal_re]
-  norm_num [cubicFluctuations, b]
+  have h₁ := b 1 (by norm_num)
+  have h₂ := b 2 (by norm_num)
+  have h₃ := b 3 (by norm_num)
+  have h₄ := b 4 (by norm_num)
+  norm_num at h₁ h₂ h₃ h₄
+  norm_num [cubicFluctuations, h₁, h₂, h₃, h₄]

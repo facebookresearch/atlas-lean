@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FieldSimp
@@ -36,7 +37,7 @@ traveling waves”, PNAS (2018), https://doi.org/10.1073/pnas.1715737115 and its
 
 namespace Biology.ExpansionWave
 
-open Real
+open Real MeasureTheory
 
 /-- The three regimes of a range expansion: pulled, semipushed, and fully pushed.
 
@@ -152,6 +153,58 @@ theorem edgeBalance_iff {D f v : ℝ} (hD : 0 < D) (hf : 0 < f) (hv : f ≤ v) :
     have hs' : (s ^ 2 - (1/3 : ℝ) ^ 2) * v ^ 2 = 0 := by linarith only [hsq, h]
     have := (mul_eq_zero.mp hs').resolve_right (pow_ne_zero 2 hp.ne')
     nlinarith
+
+/-- If `D,r > 0`, `v ≥ 0` and `k` is a real decay exponent of the linearized equation,
+i.e. `Dk² − vk + r = 0`, then `2 √(Dr) ≤ v`.
+
+Sources: Birzu, Hallatschek and Korolev (2018), Eqs. 2 and 6,
+https://doi.org/10.1073/pnas.1715737115. -/
+theorem fisherSpeed_le_of_characteristic {D r v k : ℝ} (hD : 0 < D) (hr : 0 < r) (hv : 0 ≤ v)
+    (hk : D * k ^ 2 - v * k + r = 0) : fisherSpeed D r ≤ v := by
+  have hf : 0 ≤ fisherSpeed D r := by unfold fisherSpeed; positivity
+  rw [← sq_le_sq₀ hf hv, fisherSpeed, mul_pow, Real.sq_sqrt (mul_nonneg hD.le hr.le)]
+  have h : D * (D * k ^ 2 - v * k + r) = 0 := by rw [hk, mul_zero]
+  nlinarith [sq_nonneg (2 * D * k - v)]
+
+/-- For `D > 0` and `v ≥ f > 0`, the exponential leading-edge weight
+`exp((2v/D − 3k)z)` is integrable on the positive half-line exactly when `v/f > 3/(2√2)`.
+In particular, equality is not in the integrable range.
+
+Sources: Birzu, Hallatschek and Korolev (2018), discussion of the integrands in Eqs. 5–7,
+https://doi.org/10.1073/pnas.1715737115. -/
+theorem integrable_edgeWeight_iff {D f v : ℝ} (hD : 0 < D) (hf : 0 < f) (hv : f ≤ v) :
+    MeasureTheory.IntegrableOn (fun z : ℝ => exp ((2 * v / D - 3 * edgeRate D f v) * z))
+      (Set.Ioi 0) ↔ criticalRatio < v / f := by
+  have hp := hf.trans_le hv
+  let s := √(1 - f ^ 2 / v ^ 2)
+  have hs : 0 ≤ s := sqrt_nonneg _
+  have hs2 : s ^ 2 = 1 - f ^ 2 / v ^ 2 := by
+    apply sq_sqrt
+    rw [sub_nonneg, div_le_one (sq_pos_of_pos hp)]
+    exact (sq_le_sq₀ hf.le hp.le).2 hv
+  let a := 2 * v / D - 3 * edgeRate D f v
+  have hi : MeasureTheory.IntegrableOn (fun z : ℝ => exp (a * z)) (Set.Ioi 0) ↔ a < 0 := by
+    refine ⟨fun h => ?_, fun ha => integrableOn_exp_mul_Ioi ha 0⟩
+    by_contra! ha
+    have h1 : MeasureTheory.IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioi 0) := by
+      apply h.mono' aestronglyMeasurable_const
+      filter_upwards [MeasureTheory.ae_restrict_mem (μ := MeasureTheory.volume)
+        (measurableSet_Ioi (a := (0 : ℝ)))] with z hz
+      simpa using one_le_exp (mul_nonneg ha (show 0 < z from hz).le)
+    simpa [MeasureTheory.integrableOn_const_iff, Real.volume_Ioi] using h1
+  apply hi.trans
+  have hex : a = v / (2 * D) * (1 - 3 * s) := by unfold a edgeRate s; ring
+  have hpos : 0 < v / (2 * D) := by positivity
+  calc
+    a < 0 ↔ 1 - 3 * s < 0 := by rw [hex]; simp [mul_neg_iff, hpos, hpos.not_gt]
+    _ ↔ (1 / 3 : ℝ) ^ 2 < s ^ 2 := by
+      rw [sq_lt_sq₀ (by norm_num) hs]; constructor <;> intro h <;> linarith
+    _ ↔ f ^ 2 / v ^ 2 < 8 / 9 := by rw [hs2]; constructor <;> intro h <;> linarith
+    _ ↔ criticalRatio < v / f := by
+      rw [← sq_lt_sq₀ (zero_lt_one.trans critical_gt_one).le (div_pos hp hf).le, critical_sq,
+        div_pow, div_lt_div_iff₀ (sq_pos_of_pos hp) (by norm_num),
+        div_lt_div_iff₀ (by norm_num) (sq_pos_of_pos hf)]
+      constructor <;> intro h <;> linarith
 
 /-- The selected speed formula for cooperative growth `r(n)=r₀(1−n/N)(1+B n/N)`:
 `2 √(D r₀)` for `B ≤ 2`, and `√(D r₀ B/2)(1+2/B)` otherwise. Its physical inputs are
