@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.TangentCone.Real
@@ -166,8 +168,10 @@ theorem derivWithin_eq_sSup {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : �
   let A := q '' Ioi 0
   have ht : Tendsto q (𝓝[>] 0) (𝓝 (sSup A)) := by
     refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
-    · obtain ⟨_, ⟨j, hj, rfl⟩, haj⟩ := exists_lt_of_lt_csSup ((nonempty_Ioi : (Ioi (0 : ℝ)).Nonempty).image q) ha
-      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hj)] with i hi hij
+    · obtain ⟨_, ⟨j, hj, rfl⟩, haj⟩ := exists_lt_of_lt_csSup
+        ((nonempty_Ioi : (Ioi (0 : ℝ)).Nonempty).image q) ha
+      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hj)]
+        with i hi hij
       exact haj.trans_le (hf.ratio_anti s hs hi hj hij.le)
     · filter_upwards [self_mem_nhdsWithin] with i hi
       exact (le_csSup (hf.ratio_bdd s hs) ⟨i, hi, rfl⟩).trans_lt hb
@@ -179,6 +183,52 @@ theorem derivWithin_eq_sSup {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : �
     rw [he]
     exact ht
   exact (hd.Ici_of_Ioi).derivWithin (uniqueDiffWithinAt_Ici 0)
+
+open Matrix MathlibExt.Biology.Epidemiology
+
+/-- The quotient in Theorem 2 is the spectral radius of the actual two-compartment
+next-generation matrix `F V⁻¹`. The new-infection row is `(β ∂ᵢf,0)`; the off-diagonal
+transfer entries are `−δ` and `−γ`, as follows from the signs in equation (1). -/
+theorem reproductionNumber_eq_nextGeneration (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) :
+    reproductionNumber p f = NextGenerationMatrix.R0
+      !![p.β * derivWithin (fun i => f ((diseaseFree p).1, i)) (Ici 0) 0, 0; 0, 0]
+      !![p.μ + p.c + p.γ, -p.δ; -p.γ, p.μ + p.δ] := by
+  let k := removal p
+  let a := p.β * derivWithin (fun i => f ((diseaseFree p).1, i)) (Ici 0) 0
+  let r := a / k
+  let q := r * p.δ / (p.μ + p.δ)
+  let V := !![p.μ + p.c + p.γ, -p.δ; -p.γ, p.μ + p.δ]
+  let F := !![a, 0; 0, 0]
+  let M := !![r, q; (0 : ℝ), 0]
+  have hdet : 0 < V.det := by
+    have h := mul_pos (removal_pos p) (exit_pos p)
+    rw [removal_mul] at h
+    rw [show V.det = _ from Matrix.det_fin_two_of ..]
+    linarith only [h]
+  have hkr : r * k = a := div_mul_cancel₀ _ (removal_pos p).ne'
+  have h₁ : r * (p.μ + p.c + p.γ) + q * -p.γ = a := by
+    rw [← hkr]
+    dsimp only [q, k, removal]
+    ring
+  have h₂ : r * -p.δ + q * (p.μ + p.δ) = 0 := by
+    dsimp only [q]
+    rw [div_mul_cancel₀ _ (exit_pos p).ne']; ring
+  have hMV : M * V = F := by simp [M, V, F, Matrix.mul_fin_two, h₁, h₂]
+  have hM : F * V⁻¹ = M := by
+    rw [← hMV, Matrix.mul_nonsing_inv_cancel_right _ _ (isUnit_iff_ne_zero.2 hdet.ne')]
+  have h₀ : 0 ≤ (diseaseFree p).1 := (div_pos p.recruitment_pos p.death_pos).le
+  have hnonneg : 0 ≤ derivWithin (fun i => f ((diseaseFree p).1, i)) (Ici 0) 0 := by
+    rw [derivWithin_eq_sSup hf h₀]
+    exact (div_nonneg (hf.nonneg _ h₀ 1 zero_le_one) zero_le_one).trans <|
+      le_csSup (hf.ratio_bdd _ h₀) ⟨1, zero_lt_one, rfl⟩
+  have hr : 0 ≤ r := div_nonneg (mul_nonneg p.transmission_pos.le hnonneg) (removal_pos p).le
+  have hspec : spectrum ℂ (M.map (algebraMap ℝ ℂ)) = {(r : ℂ), 0} := by
+    ext z
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]
+    simp [M, Matrix.sub_apply, Matrix.map_apply, Matrix.algebraMap_matrix_apply, mul_eq_zero]
+  change r = (spectralRadius ℂ ((F * V⁻¹).map (algebraMap ℝ ℂ))).toReal
+  rw [hM, spectralRadius_eq_of_unital, hspec, iSup_insert, iSup_singleton]
+  simp [Real.norm_eq_abs, abs_of_nonneg hr]
 
 /-- With `i` prescribed, the susceptible and recovered balance coordinates are
 `(Λ−ki)/μ` and `γi/(μ+δ)` (§4.1, Lemma 1). -/

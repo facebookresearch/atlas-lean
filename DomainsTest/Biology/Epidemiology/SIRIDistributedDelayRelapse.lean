@@ -40,8 +40,8 @@ private theorem massAction_incidence : IsIncidence massAction where
 -- The derivative in the threshold formula is the right derivative of the actual incidence.
 private theorem reproductionNumber_massAction (b : ℝ) (hb : 0 < b) :
     reproductionNumber (rates b hb) massAction = b / (5 / 2) := by
-  norm_num [reproductionNumber, diseaseFree, removal, rates, massAction,
-    derivWithin_id' (uniqueDiffWithinAt_Ici 0)]
+  have hd := (hasDerivAt_id' (0 : ℝ)).hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici 0)
+  norm_num [reproductionNumber, diseaseFree, removal, rates, massAction, hd]
 
 example : reproductionNumber (rates (5/2) (by norm_num)) massAction = 1 := by
   rw [reproductionNumber_massAction]; norm_num
@@ -71,8 +71,8 @@ private noncomputable def uniformKernel : Kernel where
 -- With s = 1 and i(t) = t, the uniform window at t = 1 gives 5/2, not the instantaneous 5.
 example : flow (rates 5 (by norm_num)) uniformKernel massAction (fun t => (1, t, 0)) 1 = 5/2 := by
   simp only [flow, rates, uniformKernel, massAction, one_mul]
-  rw [intervalIntegral.integral_sub (continuous_const.intervalIntegrable ..)
-    (continuous_id.intervalIntegrable ..), integral_id]
+  rw [intervalIntegral.integral_sub (f := fun _ : ℝ => (1 : ℝ)) (g := fun τ : ℝ => τ)
+    (continuous_const.intervalIntegrable ..) (continuous_id.intervalIntegrable ..), integral_id]
   norm_num
 
 end DomainsTest.Biology.Epidemiology.SIRIDistributedDelayRelapse
