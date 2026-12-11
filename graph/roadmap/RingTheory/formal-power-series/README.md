@@ -19,6 +19,7 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Coefficient of a power of a formal series](coefficient-of-a-power-of-a-formal-series.md)
 - [Frobenius on Laurent series](coeff-pow-exp-char.md)
 - [Multiplicativity of formal binomial powers](binomial-series-subst-mul.md)
+- [A non-vanishing substitution of power series](non-vanishing-substitution-of-power-series.md)
 - [Taylor's formula for formal power series](taylor-formula.md)
 - [Majorants, convergence and coefficient bounds](majorants-convergence-and-coefficient-bounds/README.md)
 - [Formal differential equations and Cole–Hopf series](formal-differential-equations-and-cole-hopf-series/README.md)
