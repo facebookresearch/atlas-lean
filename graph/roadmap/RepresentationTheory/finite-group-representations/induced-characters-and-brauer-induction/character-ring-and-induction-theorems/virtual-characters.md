@@ -10,6 +10,4 @@ For a finite group $G$, a **virtual complex representation** is a formal sum $\s
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.7, Definition 5.7.1, p. 107.
-
 Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s copy of 23 February 2016, §9.5, pp. 156–157, for the terminology of virtual characters and the identification with the integer span, in the characteristic-zero splitting-field setting used there.

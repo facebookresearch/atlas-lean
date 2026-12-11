@@ -17,6 +17,6 @@ For the integral induction theorem and the definition of an elementary subgroup,
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §§5.7 and 5.26, pp. 107, 144–145.
-
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §§8.6, 8.19 and 18.1, pp. 18, 20–21 and 40–41.
+
+Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018 (PDF SHA-256 `55f7d0de32e18f7c91cfd94387ce521765ec24a34951192127ee436936924b90`), §3.1, Theorem 11 and proof, pp. 3–4, and §3.2, Corollary 12, p. 4.
