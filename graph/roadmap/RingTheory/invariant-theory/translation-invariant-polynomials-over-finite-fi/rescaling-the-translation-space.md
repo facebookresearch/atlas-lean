@@ -29,4 +29,4 @@ Formalize the degree-preserving bijection for a subspace and its nonzero scalar 
 
 ## Sources
 
-- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q*](https://arxiv.org/pdf/1608.03915v2), arXiv:1608.03915v2 (4 September 2016), §2, Remark 1, Definition 1 and Lemma 1, pp. 2–3. Published as *The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*, Journal of Pure and Applied Algebra 222 (2018), 1087–1094.
+- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q*](https://arxiv.org/pdf/1608.03915v2), arXiv:1608.03915v2 (4 September 2016), §2, Remark 1, Definition 1 and Lemma 1, pp. 2–3. In the [journal version](https://doi.org/10.1016/j.jpaa.2017.06.008), *The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*, Journal of Pure and Applied Algebra 222 (2018), Remark 2.2 and Lemma 2.4, pp. 1088–1089, the sets being compared are introduced for $n\ge2$. When $n=1$ both sets are empty: translating $X+c$ by a nonzero element changes its constant coefficient.
