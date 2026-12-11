@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -107,7 +108,9 @@ private theorem slice_formula [Countable ι] [DecidableEq ι] (C : CopulaLaw ι)
   rw [hcut, measureReal_compl hU,
     measureReal_biUnion_eq_sum_powerset (t := S) (s := A) (μ := ν) (fun i _ => hm i)]
   conv_rhs => rw [← Finset.sum_filter_not_add_sum_filter (s := S.powerset) (p := Finset.Nonempty)]
-  have hem : S.powerset.filter (fun T => ¬ T.Nonempty) = {∅} := by ext T; simp
+  have hem : S.powerset.filter (fun T => ¬ T.Nonempty) = {∅} := by
+    ext T
+    by_cases h : T = ∅ <;> simp [h]
   rw [hem]
   simp only [Finset.sum_singleton, Finset.card_empty, pow_zero, one_mul, Finset.notMem_empty,
     ↓reduceIte, sub_eq_add_neg, ← Finset.sum_neg_distrib]
@@ -398,6 +401,78 @@ theorem survival_tail_limits [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (a
   · have h (t : I) := survival_cdf (C.flashlight Finset.univ) (fun _ => t)
     simp only [flashlight_involution] at h
     simp only [← h]
+
+/-- For any bivariate copula law and unit thresholds `u₀,u₁`, its survival CDF is
+`u₀ + u₁ - 1 + C(1-u₀,1-u₁)`. This formula includes all four edges of the square.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2, Eq. (1), both coordinates
+reflected; bivariate simplification derived here,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem survival_cdf_pair (C : CopulaLaw Bool) (u : Bool → I) :
+    (C.flashlight Finset.univ).cdf u = (u false : ℝ) + u true - 1 +
+      C.cdf (fun i => unitInterval.symm (u i)) := by
+  let v := fun i => unitInterval.symm (u i)
+  let A (i : Bool) := (fun z : Bool → I => z i) ⁻¹' Iic (v i)
+  have hm (i) : MeasurableSet (A i) := measurable_pi_apply i measurableSet_Iic
+  have hA (i) : C.law.real (A i) = 1 - (u i : ℝ) := by
+    change (C.law ((fun z => z i) ⁻¹' Iic (v i))).toReal = _
+    exact (congrArg ENNReal.toReal ((C.uniform i).measure_preimage
+      (measurableSet_Iic (a := v i)).nullMeasurableSet)).trans
+      ((congrArg ENNReal.toReal (unitInterval.volume_Iic (v i))).trans
+        (ENNReal.toReal_ofReal (v i).2.1))
+  have hinter : A false ∩ A true = Iic v := by
+    ext z
+    exact ⟨fun ⟨h₀, h₁⟩ i => by cases i <;> assumption, fun h => ⟨h false, h true⟩⟩
+  have hcomp : Ici v =ᵐ[C.law] (A false ∪ A true)ᶜ := by
+    filter_upwards [avoid_faces C v] with z hz
+    change (∀ i, v i ≤ z i) ↔ ¬ (z false ≤ v false ∨ z true ≤ v true)
+    constructor
+    · intro h
+      exact not_or.2 ⟨(lt_of_le_of_ne (h false) (hz false).symm).not_ge,
+        (lt_of_le_of_ne (h true) (hz true).symm).not_ge⟩
+    · intro h i
+      cases i
+      · exact le_of_not_ge (not_or.1 h).1
+      · exact le_of_not_ge (not_or.1 h).2
+  have h := measureReal_union_add_inter (μ := C.law) (s := A false) (hm true)
+  rw [hinter, hA false, hA true] at h
+  rw [survival_cdf, measureReal_congr hcomp, probReal_compl_eq_one_sub ((hm false).union (hm true))]
+  change _ = _ + C.law.real (Iic v)
+  linarith
+
+/-- If a bivariate copula has the Clayton CDF of parameter `a > 0` on positive coordinates,
+its full reflection has CDF `u+v-1+max((1-u)^(-a)+(1-v)^(-a)-1,0)^(-1/a)` for `u,v < 1`.
+Restricting these two thresholds avoids raising zero to a negative power; the general survival
+identity also determines the edges. The hypothesis identifies the family before reflection.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Table 1, Theorem 2 and Fig. 3D; substitution
+in the bivariate survival formula derived here, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem survival_clayton (C : CopulaLaw Bool) (a : Ioi (0 : ℝ))
+    (hC : ∀ v : Bool → I, (∀ i, 0 < v i) → C.cdf v =
+      (max (((v false : ℝ) ^ (-(a : ℝ))) + (v true : ℝ) ^ (-(a : ℝ)) - 1) 0) ^ (-1 / (a : ℝ)))
+    (u : Bool → I) (hu : ∀ i, u i < 1) :
+    (C.flashlight Finset.univ).cdf u = (u false : ℝ) + u true - 1 +
+      (max ((1 - (u false : ℝ)) ^ (-(a : ℝ)) + (1 - (u true : ℝ)) ^ (-(a : ℝ)) - 1) 0) ^
+        (-1 / (a : ℝ)) := by
+  rw [survival_cdf_pair, hC _ (fun i => unitInterval.pos_iff_ne_zero.2
+    (fun h => (hu i).ne (unitInterval.symm_eq_zero.1 h)))]
+
+/-- If a bivariate copula has the Gumbel–Hougaard CDF with parameter `a ≥ 1` on positive
+coordinates, its full reflection at `u,v < 1` is `u+v-1` plus
+`exp(-(( -log(1-u))^a + (-log(1-v))^a)^(1/a))`. The thresholds exclude the logarithm at zero;
+the general survival identity determines the edges as well.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Table 1 and Theorem 2; substitution in the
+bivariate survival formula derived here, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem survival_gumbel (C : CopulaLaw Bool) (a : Ici (1 : ℝ))
+    (hC : ∀ v : Bool → I, (∀ i, 0 < v i) → C.cdf v = Real.exp
+      (-(((-Real.log (v false)) ^ (a : ℝ) + (-Real.log (v true)) ^ (a : ℝ)) ^ (1 / (a : ℝ)))))
+    (u : Bool → I) (hu : ∀ i, u i < 1) :
+    (C.flashlight Finset.univ).cdf u = (u false : ℝ) + u true - 1 +
+      Real.exp (-(((-Real.log (1 - (u false : ℝ))) ^ (a : ℝ) +
+        (-Real.log (1 - (u true : ℝ))) ^ (a : ℝ)) ^ (1 / (a : ℝ)))) := by
+  rw [survival_cdf_pair, hC _ (fun i => unitInterval.pos_iff_ne_zero.2
+    (fun h => (hu i).ne (unitInterval.symm_eq_zero.1 h)))]
 
 /-- A finite mixture of copula laws on the same cube is a copula law: the law is the sum
 of the component measures scaled by nonnegative weights whose sum is one. The components may
