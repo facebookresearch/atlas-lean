@@ -1305,7 +1305,7 @@ Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.1
 Theorem 7.1, which states that the positive steady state is globally asymptotically stable on
 this range of $R_0$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$. The proof is derived
 here: the mature adults satisfy a delay equation that is monotone on a box the orbit enters, and
-the largest and smallest of four consecutive values squeeze it to $A_2^*$. -/
+the largest and the smallest of four consecutive values of its solution converge to $A_2^*$. -/
 theorem lpaaMap_global_stability {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμp : μp < 1)
     (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa)
     (hR : 1 < R₀) (hR' : R₀ < min (exp 1) (exp 1 * c₁ * (1 - μa) / (c₂ * μa)))
