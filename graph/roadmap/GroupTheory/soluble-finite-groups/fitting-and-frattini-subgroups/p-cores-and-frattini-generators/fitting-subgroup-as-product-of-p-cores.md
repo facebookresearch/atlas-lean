@@ -14,10 +14,8 @@ Let $F(G)$ be the Fitting subgroup of a finite group $G$. For each prime $p$ div
 ## Related results
 
 - [The $p$-core as the intersection of the Sylow $p$-subgroups](p-core-as-sylow-intersection.md)
-- [Sylow subgroups of the Fitting subgroup](sylow-subgroups-of-the-fitting-subgroup.md)
 - [A finite group whose Sylow subgroups are all normal is the direct product of them](../../../sylow-and-hall-subgroups/sylow-theorems/a-finite-group-with-normal-sylow-subgroups-is-their-direct-product.md)
 
 ## Sources
 
 - K. I. Piterman and S. D. Smith, [“Some results on Quillen’s conjecture via equivalent-poset techniques”](https://ems.press/content/serial-article-files/51406), *J. Comb. Algebra* 9 (2025), 265–387, §2, “Finite groups”, p. 274, paragraph before Remark 2.1.
-- K. Conrad, [*Subgroup series II*](https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf), November 2024 PDF, §3, p. 5, paragraph preceding Theorem 3.3 and Theorem 3.3 (Sylow factors of the Fitting subgroup).
