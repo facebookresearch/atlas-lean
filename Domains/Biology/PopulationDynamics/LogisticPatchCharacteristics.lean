@@ -124,8 +124,8 @@ private lemma nonlinear_compare (u v du dv : ℝ → ι → ℝ)
       intro a ha i
       have heq : (A a).mulVec (v a - u a) i = (P.G a).mulVec (v a) i -
           (P.G a).mulVec (u a) i - d a i * (v a i - u a i) := by
-        simp [A, Matrix.sub_mulVec, Matrix.mulVec_sub, Matrix.mulVec, dotProduct,
-          Matrix.diagonal_apply, sub_mul, Finset.sum_sub_distrib]
+        simp [A, Matrix.mulVec, dotProduct, Matrix.diagonal_apply, sub_mul, mul_sub,
+          Finset.sum_sub_distrib]
       rw [heq]; change _ ≤ dv a i - du a i
       dsimp [d]; nlinarith [hlo a ha i, hhi a ha i]) (by
       intro a ha i j hij
@@ -156,6 +156,104 @@ private lemma flow_mono {x y : ι → ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : 
     (P.flow_cont x hx) (P.flow_cont y hy) (P.flow_deriv x hx) (P.flow_deriv y hy)
     (P.flow_nonneg x hx) (P.flow_nonneg y hy) (by simpa [P.flow_zero _ hx, P.flow_zero _ hy])
     (fun _ _ _ => le_rfl) (fun _ _ _ => le_rfl)
+
+private lemma flow_cap (x : ι → ℝ) (hx : 0 ≤ x) {a : ℝ} (ha : a ∈ Icc P.α P.B) (i : ι) :
+    P.Φ a x i ≤ exp (P.C * P.B) / (P.δ * P.α) := by
+  classical
+  let R := ∑ j, x j
+  have hR : 0 ≤ R := Finset.sum_nonneg fun j _ => hx j
+  let E (s : ℝ) := exp (P.C * s)
+  let D (s : ℝ) := 1 + P.δ * R * s
+  let b (s : ℝ) := R * E s / D s
+  let db (s : ℝ) := P.C * b s - (P.δ * R / D s) * b s
+  have hD {s : ℝ} (hs : 0 ≤ s) : 0 < D s := by dsimp [D]; positivity [P.crowd_pos]
+  have hb {s : ℝ} (hs : 0 ≤ s) : 0 ≤ b s := div_nonneg (mul_nonneg hR (exp_pos _).le) (hD hs).le
+  have he (s : ℝ) : HasDerivAt E (P.C * E s) s := by
+    convert (((hasDerivAt_id s).const_mul P.C).exp) using 1 <;> dsimp [E] <;> ring
+  have hd (s : ℝ) (hs : 0 ≤ s) : HasDerivAt b (db s) s := by
+    have hh : HasDerivAt D (P.δ * R) s := by
+      simpa [D] using (((hasDerivAt_id s).const_mul (P.δ * R)).const_add 1)
+    convert ((he s).const_mul R).div hh (hD hs).ne' using 1
+    dsimp [db, b]; field_simp [(hD hs).ne']; ring
+  have H := P.nonlinear_compare (fun s => P.Φ s x) (fun s _ => b s)
+    (fun s => P.vel s (P.Φ s x)) (fun s _ => db s) (P.flow_cont x hx)
+    (fun _ s hs => (hd s hs.1).continuousAt.continuousWithinAt) (P.flow_deriv x hx)
+    (fun s hs _ => hd s hs.1.le) (P.flow_nonneg x hx) (fun _ hs _ => hb hs.1) (by
+      rw [P.flow_zero x hx]; intro j; simpa [b, E, D, R] using
+        (Finset.single_le_sum (fun k (_ : k ∈ Finset.univ) => hx k) (Finset.mem_univ j)))
+    (fun _ _ _ => le_rfl) (by
+      intro s hs j
+      have hs' : s ∈ Icc 0 P.B := ⟨hs.1.le, hs.2⟩
+      have h1 : 1 ≤ E s := one_le_exp_iff.mpr (mul_nonneg P.rate_nonneg hs'.1)
+      have h2 : R / D s ≤ b s := div_le_div_of_nonneg_right
+        (le_mul_of_one_le_right hR h1) (hD hs'.1).le
+      have h3 : (P.δ * R / D s) ≤ P.q s j * b s := by
+        rw [mul_div_assoc]; exact mul_le_mul (P.crowd_bounds s hs' j).1 h2
+          (div_nonneg hR (hD hs'.1).le) (P.q_nonneg hs' j)
+      have h4 := mul_le_mul_of_nonneg_right h3 (hb hs'.1)
+      have h5 := mul_le_mul_of_nonneg_right (P.row_le s hs' j) (hb hs'.1)
+      change (P.G s).mulVec (fun _ => b s) j - P.q s j * b s ^ 2 ≤ db s
+      simp only [Matrix.mulVec, dotProduct, ← Finset.sum_mul, db]; nlinarith)
+  apply (H a ⟨P.alpha_pos.le.trans ha.1, ha.2⟩ i).trans
+  apply (div_le_div_iff₀ (hD (P.alpha_pos.le.trans ha.1)) (mul_pos P.crowd_pos P.alpha_pos)).mpr
+  have hE : E a ≤ exp (P.C * P.B) := exp_le_exp.mpr (mul_le_mul_of_nonneg_left ha.2 P.rate_nonneg)
+  have hδ : P.δ * R * P.α ≤ D a := by dsimp [D]; linarith [mul_le_mul_of_nonneg_left ha.1
+    (mul_nonneg P.crowd_pos.le hR)]
+  calc R * E a * (P.δ * P.α) = E a * (P.δ * R * P.α) := by ring
+       _ ≤ _ := mul_le_mul hE hδ (by positivity [P.crowd_pos, P.alpha_pos]) (exp_pos _).le
+
+private lemma flow_sandwich (x : ι → ℝ) (hx : 0 ≤ x) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ z : ℝ, 0 < z → ∀ a ∈ Icc 0 P.B, ∀ i,
+      exp (-(z * M) * a) * (z * (P.Y a).mulVec x i) ≤ P.Φ a (z • x) i ∧
+      P.Φ a (z • x) i ≤ z * (P.Y a).mulVec x i := by
+  classical
+  obtain ⟨U, hU⟩ : ∃ U : ι → ℝ, ∀ i, ∀ a ∈ Icc 0 P.B, (P.Y a).mulVec x i ≤ U i := by
+    choose U hU using fun i => isCompact_Icc.bddAbove_image (P.linear_cont x i)
+    exact ⟨U, fun i a ha => hU i ⟨a, ha, rfl⟩⟩
+  let H := ∑ i, |U i|
+  have hH : 0 ≤ H := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  let M := max P.Q 0 * H
+  have hM : 0 ≤ M := mul_nonneg (le_max_right _ _) hH
+  refine ⟨M, hM, fun z hz => ?_⟩
+  have hzx : 0 ≤ z • x := fun i => mul_nonneg hz.le (hx i)
+  let y (a : ℝ) := (P.Y a).mulVec (z • x)
+  have hy (a : ℝ) (ha : a ∈ Icc 0 P.B) : 0 ≤ y a :=
+    (P.flow_nonneg _ hzx a ha).trans (P.flow_le_linear _ hzx a ha)
+  have hyH (a : ℝ) (ha : a ∈ Icc 0 P.B) (i : ι) : y a i ≤ z * H := by
+    change ((P.Y a).mulVec (z • x)) i ≤ _
+    rw [Matrix.mulVec_smul]; apply mul_le_mul_of_nonneg_left _ hz.le
+    exact (hU i a ha).trans ((le_abs_self _).trans
+      (Finset.single_le_sum (fun k (_ : k ∈ Finset.univ) => abs_nonneg (U k)) (Finset.mem_univ i)))
+  let E (s : ℝ) := exp (-(z * M) * s)
+  have he (s : ℝ) : HasDerivAt E (-(z * M) * E s) s := by
+    convert (((hasDerivAt_id s).const_mul (-(z * M))).exp) using 1 <;> dsimp [E] <;> ring
+  let l (s : ℝ) := E s • y s
+  let dl (s : ℝ) (i : ι) := (-(z * M) * E s) * y s i + E s * (P.G s).mulVec (y s) i
+  have h := P.nonlinear_compare l (fun s => P.Φ s (z • x)) dl
+    (fun s => P.vel s (P.Φ s (z • x)))
+    (fun i => (continuous_iff_continuousAt.mpr (fun s => (he s).continuousAt)).continuousOn.mul
+      (P.linear_cont _ i)) (P.flow_cont _ hzx)
+    (fun s hs i => (he s).mul (P.linear_deriv _ s hs i)) (P.flow_deriv _ hzx)
+    (fun s hs i => mul_nonneg (exp_pos _).le (hy s hs i)) (P.flow_nonneg _ hzx) (by
+      simp [l, E, y, P.linear_zero, P.flow_zero _ hzx]) (by
+      intro s hs i
+      have hs' : s ∈ Icc 0 P.B := ⟨hs.1.le, hs.2⟩
+      have he1 : E s ≤ 1 := exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
+        (neg_nonpos.mpr (mul_nonneg hz.le hM)) hs'.1)
+      have hl0 : 0 ≤ l s i := mul_nonneg (exp_pos _).le (hy s hs' i)
+      have hl : l s i ≤ z * H := (mul_le_of_le_one_left (hy s hs' i) he1).trans (hyH s hs' i)
+      have hq : P.q s i * l s i ≤ z * M := by
+        calc _ ≤ max P.Q 0 * (z * H) := mul_le_mul
+               ((P.crowd_bounds s hs' i).2.trans (le_max_left _ _)) hl hl0 (le_max_right _ _)
+             _ = z * M := by dsimp [M]; ring
+      have hqq := mul_le_mul_of_nonneg_right hq hl0
+      change dl s i ≤ (P.G s).mulVec (E s • y s) i - P.q s i * (l s i)^2
+      rw [Matrix.mulVec_smul]; dsimp [dl, l, Pi.smul_apply, smul_eq_mul] at *
+      nlinarith only [hqq]) (fun _ _ _ => le_rfl)
+  intro a ha i
+  have hl := h a ha i
+  have hu := P.flow_le_linear _ hzx a ha i
+  simpa only [l, E, y, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul] using And.intro hl hu
 
 end LogisticWindow
 end AgeStructuredPatch
