@@ -27,7 +27,10 @@ the sum of their distortions to $o$. More generally the integral bound needs no
 normalization of the underlying measure.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §26.3, Theorem 26.7, p. 518, for power distortion on metric spaces.
+of August 16, 2024, §26.3, Theorem 26.7 and its proof, p. 518, give the powered triangle
+inequality and the resulting reconstruction moment bound for metric distortion under a
+probability law. This formalization proves integrability and the same bound for a pseudometric
+and an arbitrary measure.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem metric_distortion_centers {Ω E : Type*} [MeasurableSpace Ω] [PseudoMetricSpace E]
     (μ : Measure Ω) (S Y : Ω → E) (o : E) {q : ℝ} (hq : 1 ≤ q)
