@@ -18,9 +18,9 @@ import Mathlib.Tactic.Linarith
 
 Jobs with real processing times are rounded up to whole numbers of ticks of a fixed size, and
 the tick counts are list-scheduled on identical machines in any order of the jobs. The makespan
-of that schedule, converted back to real time, is at most `2 - 1/m` times the makespan of any
-assignment of the jobs to the machines, plus the tick size times the largest number of jobs on a
-machine of that assignment.
+of that schedule, converted back to real time, is at most `2 - 1/m` times the sum of two terms,
+for any assignment of the jobs to the machines: the makespan of that assignment, and the tick
+size times the largest number of jobs on one of its machines.
 
 ## References
 
