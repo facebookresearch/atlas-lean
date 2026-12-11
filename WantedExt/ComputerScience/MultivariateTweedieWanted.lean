@@ -19,7 +19,7 @@ namespace WantedExt.ComputerScience
 open Cslib.MachineLearning.ScoreDiffusion (logDensityScore)
 open MetaMathlibExt (multivariateGaussianPDFReal)
 open MeasureTheory ProbabilityTheory
-open scoped ENNReal
+open scoped ENNReal ContDiff
 
 variable {d : ℕ}
 
@@ -59,7 +59,7 @@ public theorem_wanted multivariateTweedie (_hd : 0 < d) (σ : ℝ) (hσ : 0 < σ
     let posteriorMean (C : Cov) (y : V) : V :=
       (marginal C y)⁻¹ • ∫ x, likelihood C x y • x ∂q₀
     let isBayesVersion (C : Cov) : Prop :=
-      ContDiff ℝ ⊤ (marginal C) ∧
+      ContDiff ℝ ∞ (marginal C) ∧
       (joint C).map observe =
         (volume : Measure V).withDensity (fun y => ENNReal.ofReal (marginal C y)) ∧
       (∀ y, 0 < marginal C y ∧ Integrable (fun x => likelihood C x y) q₀ ∧
