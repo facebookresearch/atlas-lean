@@ -278,6 +278,7 @@ theorem tuned_window_endpoints {ℓ s : ℝ} (hl : 1 < ℓ) (hll : 1 ≤ Real.lo
   have h₂ := Real.log_le_log hs hs₂
   rw [Real.log_pow] at h₁
   rw [Real.log_mul (zero_lt_one.trans hl).ne' (pow_pos hL 4).ne', Real.log_pow] at h₂
+  norm_num at h₁ h₂
   constructor <;> unfold tunedExponent <;> field_simp [hL] <;> linarith
 
 /-- If `ℓ > 1` and `k > 0` are real, the characteristic power `ℓ^(α-1)` at the tuned exponent
