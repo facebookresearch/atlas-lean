@@ -31,8 +31,7 @@ namespace MeasureTheory
 On the natural numbers with counting measure there is a sequence of nonnegative integrable
 real functions $f_n$ for which $f_n(k)\to0$ at every $k$, but $\int f_n$ tends to one.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Exercise 1,
-p. 99, https://measure.axler.net/; the indices and points start at zero instead of one. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_pointwise_zero_count_integrals_tendsto_one :
     ∃ f : ℕ → ℕ → ℝ, (∀ n, Integrable (f n) Measure.count) ∧ (∀ n k, 0 ≤ f n k) ∧
       (∀ k, Tendsto (fun n ↦ f n k) atTop (𝓝 0)) ∧
@@ -82,9 +81,7 @@ For any sequence of finite nonnegative real numbers $r_n$, there are continuous 
 $g_n:\mathbb R\to[0,1]$ of compact support that vanish on $(-\infty,n]$ and have Lebesgue
 integral exactly $r_n$ for each $n$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Exercise 2,
-p. 99, https://measure.axler.net/; arbitrary prescribed integrals and the restrictions on
-the supports are derived here using compactly supported continuous cutoffs. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_escaping_continuous_prescribed_integrals (r : ℕ → ℝ) (hr : ∀ n, 0 ≤ r n) :
     ∃ f : ℕ → ℝ → ℝ, ∀ n, Continuous (f n) ∧ HasCompactSupport (f n) ∧
       (∀ x, f n x ∈ Icc (0 : ℝ) 1) ∧ EqOn (f n) 0 (Iic (n : ℝ)) ∧ (∫ x, f n x) = r n := by
@@ -95,8 +92,7 @@ theorem exists_escaping_continuous_prescribed_integrals (r : ℕ → ℝ) (hr : 
 There are continuous functions $f_n:\mathbb R\to[0,1]$ with $f_n(x)\to0$ at each real $x$
 whose Lebesgue integrals tend to positive infinity. Each function is integrable.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Exercise 2,
-p. 99, https://measure.axler.net/; the example also has finite integral at every index. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_continuous_pointwise_zero_integrals_tendsto_atTop :
     ∃ f : ℕ → ℝ → ℝ, (∀ n, Continuous (f n) ∧ Integrable (f n) ∧ ∀ x, f n x ∈ Icc (0 : ℝ) 1) ∧
       (∀ x, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) ∧ Tendsto (fun n ↦ ∫ x, f n x) atTop atTop := by
