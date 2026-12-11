@@ -156,6 +156,52 @@ theorem nonextinction_mass {ν : Measure ℕ} [IsProbabilityMeasure ν]
     (hH : IsFirstSplitLaw ν H) (hμ : 1 < μ) : H.real {⊤} = ((μ - 1) / C) ^ (γ - 1)⁻¹ :=
   tendsto_nhds_unique (survival_limit_mass_top H) (extinction_supercritical_limit hν hH hμ)
 
+/-- For unit-rate first-split offspring and extinction-time probability laws, assume a binary
+PGF $\pi_0+\pi_1z+\pi_2z^2$ on $[0,1]$, with nonnegative $\pi_2$ and coefficients summing to
+one. Write $\mu=\pi_1+2\pi_2$. In the critical case the survival tail is $1/(1+\pi_2t)$ for
+$t\ge0$; below criticality it becomes asymptotic to $e^{-(1-\mu)t}/(1+\pi_2/(1-\mu))$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Proposition 1(a,b). -/
+theorem binary_extinction_comparison {ν : Measure ℕ} [IsProbabilityMeasure ν]
+    {H : Measure ℝ≥0∞} [IsProbabilityMeasure H] {p₀ p₁ p₂ : ℝ} (hp₂ : 0 ≤ p₂)
+    (hsum : p₀ + p₁ + p₂ = 1) (hH : IsFirstSplitLaw ν H)
+    (hν : EqOn (pgf id ν) (fun z => p₀ + p₁ * z + p₂ * z ^ 2) (Icc 0 1)) :
+    let μ := p₁ + 2 * p₂
+    let S := fun t : ℝ => H.real (Ioi (.ofReal t))
+    (μ = 1 → ∀ t ≥ 0, S t = (1 + p₂ * t)⁻¹) ∧
+      (μ < 1 → Tendsto (fun t => exp ((1 - μ) * t) * S t) atTop (𝓝 (1 + p₂ / (1 - μ))⁻¹)) := by
+  let μ := p₁ + 2 * p₂
+  let S := fun t : ℝ => H.real (Ioi (.ofReal t))
+  have ⟨h0, h⟩ := hH.survival_equation (by fun_prop) hν
+  have hD (x : ℝ) (hx : x ∈ Ici (0 : ℝ)) : HasDerivWithinAt S
+      (-(1 - μ) * S x - p₂ * S x ^ ((1 : ℝ) + 1)) (Ici 0) x := by
+    refine (h x hx).2.congr_deriv ?_
+    change 1 - S x - (p₀ + p₁ * (1 - S x) + p₂ * (1 - S x) ^ 2) = _
+    rw [show (1 : ℝ) + 1 = 2 by norm_num, Real.rpow_two]
+    dsimp only [μ]
+    linarith
+  have hp (x : ℝ) (hx : x ∈ Ici (0 : ℝ)) : 0 < S x := (h x hx).1
+  constructor
+  · intro hμ t ht
+    have he := critical_solution (d := 1) one_ne_zero h0 hp (C := p₂)
+      (fun x hx => by simpa [μ, hμ] using hD x hx) ht
+    simpa using he
+  · intro hμ
+    have ha : 0 < 1 - μ := sub_pos.mpr hμ
+    have hd : 0 < 1 + p₂ / (1 - μ) := by positivity
+    have hl : Tendsto (fun t : ℝ => 1 + p₂ / (1 - μ) * (1 - exp (-(1 - μ) * t))) atTop
+        (𝓝 (1 + p₂ / (1 - μ))) := by
+      simpa using (tendsto_const_nhds.add
+        (tendsto_const_nhds.mul (tendsto_const_nhds.sub (exp_decay ha))) :
+          Tendsto _ _ (𝓝 ((1 : ℝ) + p₂ / (1 - μ) * (1 - 0))))
+    apply (hl.inv₀ hd.ne').congr'
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    have he := noncritical_solution ha.ne' (d := 1) one_ne_zero h0 hp hD ht
+    change _ = exp ((1 - μ) * t) * S t
+    rw [he]
+    simp only [neg_one_mul, inv_one, Real.rpow_one, neg_mul, exp_neg, div_eq_mul_inv]
+    field_simp [(exp_pos ((1 - μ) * t)).ne']
+
 /-- For any real $k,C$, the normalized inverse-square profile $p(x)=(1+kx)^{-2}$ satisfies
 $p''(0)/2=C$ exactly when $3k^2=C$.
 

@@ -66,7 +66,8 @@ theorem lamperti_binomial_series (μ C γ : ℝ) {z : ℝ} (hz : |z| < 1) :
     simpa using (hasSum_single (f := fun n : ℕ => (if n = 1 then μ else 0) * z ^ n) 1
       (fun n hn => by simp [hn]))
   have hb' : HasSum (fun n : ℕ => Ring.choose γ n * (-z) ^ n) ((1 - z) ^ γ) := by
-    simpa [binomialSeries, FormalMultilinearSeries.ofScalars_apply_eq, sub_eq_add_neg] using hb
+    simpa [binomialSeries, FormalMultilinearSeries.ofScalars_apply_eq, sub_eq_add_neg,
+      mul_comm] using hb
   convert (h₀.add h₁).add (hb'.mul_left C) using 1
   · funext n
     change _ = _ + _ + C * (Ring.choose γ n * (-z) ^ n)
@@ -116,16 +117,17 @@ theorem HasLampertiPGF.not_integrable_sq {ν : Measure ℕ} [IsProbabilityMeasur
       integral_const_mul, integral_const, integral_mul_const] at hle
     change _ - 2 * pgf id ν z + pgf id ν (z ^ 2) ≤ M * (1 - z) ^ 2 at hle
     rw [h.pgf_eq hz', h.pgf_eq hz₂] at hle
-    simp only [measureReal_univ_eq_one, one_smul] at hle
+    rw [show ν.real univ = 1 by simp, one_smul] at hle
     rw [show 1 - z ^ 2 = (1 - z) * (1 + z) by ring,
       Real.mul_rpow hw.le (by linarith [hz.1] : 0 ≤ 1 + z)] at hle
     apply (le_of_mul_le_mul_right (a := (1 - z) ^ γ) _ (Real.rpow_pos_of_pos hw γ))
-    rw [mul_assoc, Real.rpow_sub hw, div_mul_cancel₀ _ (Real.rpow_pos_of_pos hw γ).ne',
+    rw [mul_assoc (M - μ), Real.rpow_sub hw, div_mul_cancel₀ _ (Real.rpow_pos_of_pos hw γ).ne',
       Real.rpow_two]
     nlinarith
   have hpow : (2 : ℝ) < 2 ^ γ := by
     simpa using Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) h.exponent.1
-  have hz : Tendsto (fun x : ℝ => x) (𝓝[<] (1 : ℝ)) (𝓝 1) := tendsto_id.mono_left nhdsWithin_le_nhds
+  have hz : Tendsto (fun x : ℝ => x) (𝓝[<] (1 : ℝ)) (𝓝 1) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
   have hpos : 0 < 2 - γ := sub_pos.mpr h.exponent.2
   have hl := ((tendsto_const_nhds.add hz).rpow_const (p := γ)
     (Or.inl (by norm_num : (1 + 1 : ℝ) ≠ 0))).sub (tendsto_const_nhds (x := (2 : ℝ)))
