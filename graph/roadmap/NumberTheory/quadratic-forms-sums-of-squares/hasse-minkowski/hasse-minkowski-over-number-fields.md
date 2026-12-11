@@ -1,23 +1,33 @@
 # Hasse–Minkowski theorem over number fields
 
-Let $K$ be a number field, and for each place $v$ of $K$, finite or infinite, let $K_v$ be the completion of $K$ at $v$. Let $f$ and $g$ be quadratic forms in $n \ge 1$ variables with coefficients in $K$.
+A nondegenerate quadratic form over an arbitrary number field $K$ represents zero nontrivially over $K$ if and only if it represents zero nontrivially over every completion $K_v$ (both archimedean and non-archimedean).
 
-1. **Zeros.** The form $f$ has a nonzero zero in $K^n$ if and only if it has a nonzero zero in $K_v^n$ for every place $v$.
-2. **Representations.** If $f$ is nondegenerate and $c \in K$ is not zero, the equation $f(x) = c$ has a solution in $K^n$ if and only if it has a solution in $K_v^n$ for every place $v$.
-3. **Equivalence.** If $f$ and $g$ are nondegenerate, they are equivalent over $K$, that is, $g(x) = f(Ax)$ for an invertible matrix $A$ with entries in $K$, if and only if they are equivalent over $K_v$ for every place $v$.
+**Theorem (Hasse–Minkowski over a number field).** Let $K$ be a number field and let $q \colon V \to K$ be a nondegenerate quadratic form on a finite-dimensional $K$-vector space $V$ of dimension $n \ge 1$. For each place $v$ of $K$, let $q_v$ be the base change of $q$ to the completion $K_v$. Then there exists a nonzero vector $x \in V$ with $q(x) = 0$ if and only if for every place $v$ of $K$ there exists a nonzero vector $x_v \in V \otimes_K K_v$ with $q_v(x_v) = 0$.
 
-For $K = \mathbb{Q}$ the places are the primes and $\infty$, the completions are the fields $\mathbb{Q}_p$ and $\mathbb{R}$, and the first two statements are the [theorem for zeros](hasse-minkowski-for-zero.md) and the [theorem for representations](hasse-minkowski-for-representations.md) over $\mathbb{Q}$.
-
-## Depends on
-
-- [Places of a number field](../../algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/place.md)
+Equivalently, for every $a \in K^\times$, $q$ represents $a$ over $K$ if and only if $q_v$ represents $a$ over $K_v$ for every place $v$ of $K$. In projective terms, every smooth quadric hypersurface $Q \subset \mathbb{P}^{n-1}_K$ ($n \ge 3$) satisfies the Hasse principle: $Q(K) \ne \emptyset$ if and only if $Q(\mathbb{A}_K) \ne \emptyset$.
 
 ## Expansion
 
-This page is still to be broken down. A good expansion has a definition page for the completion of a number field at a place, states the three parts on pages of their own, and gives the proof the same shape as over $\mathbb{Q}$: reduction to diagonal forms, the cases of two, three and four variables, where the product formula for the Hilbert symbol over $K$ and the existence of elements with prescribed local behaviour are used, and an induction from five variables on.
+Extending the rational case $K = \mathbb{Q}$ to an arbitrary number field $K$ requires:
+
+- local quadratic Hilbert symbols $(a, b)_v$ over arbitrary local fields $K_v$ and Hilbert's global reciprocity law $\prod_v (a, b)_v = 1$;
+- the Hasse norm theorem for quadratic extensions $L/K$ (handling binary and ternary forms);
+- the rank-$4$ global square-class density argument using Chebotarev's density theorem or Dirichlet's theorem in number fields;
+- the inductive reduction from rank $n \ge 5$ to rank $n - 1$ via weak approximation in $K$.
+
+## Depends on
+
+- [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md)
+- [Hasse norm theorem for cyclic extensions](../../algebraic-number-theory/adeles-class-field-theory/hasse-norm-theorem.md)
+- [Hasse principle for H² of the multiplicative group of a number field](../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/hasse-principle-for-h2.md)
+
+## Proof depends on
+
+- [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md)
+- [Hasse norm theorem for cyclic extensions](../../algebraic-number-theory/adeles-class-field-theory/hasse-norm-theorem.md)
+- [Chebotarev density theorem](../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md)
 
 ## Sources
 
-- H. Hasse, *Darstellbarkeit von Zahlen durch quadratische Formen in einem beliebigen algebraischen Zahlkörper*, J. Reine Angew. Math. 153 (1924), 113–130, for zeros and representations.
-- H. Hasse, *Äquivalenz quadratischer Formen in einem beliebigen algebraischen Zahlkörper*, J. Reine Angew. Math. 153 (1924), 158–162, for equivalence.
-- O. T. O'Meara, *Hilbert's eleventh problem: The arithmetic theory of quadratic forms*, in *Mathematical Developments Arising from Hilbert Problems*, Proc. Sympos. Pure Math. 28, Amer. Math. Soc., 1976, pp. 379–400.
+- O. Timothy O'Meara, *Introduction to Quadratic Forms*, Grundlehren der mathematischen Wissenschaften 117, Springer, 1973, §66, Theorem 66:1, <https://doi.org/10.1007/978-3-642-62031-7>.
+- T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics 67, American Mathematical Society, 2005, Chapter VI, §3, Theorem 3.1, <https://doi.org/10.1090/gsm/067>.

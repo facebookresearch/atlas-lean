@@ -20,7 +20,7 @@ This form of the answer to Hilbert's nineteenth problem asks less of $u$ than th
 
 ## Proof depends on
 
-- [De Giorgi–Nash theorem](de-giorgi-nash-theorem.md)
+- [De Giorgi–Nash–Moser interior Hölder regularity](../elliptic-fredholm-regularity-and-maximum-principles/de-giorgi-nash-moser-holder-regularity.md)
 
 ## Expansion
 

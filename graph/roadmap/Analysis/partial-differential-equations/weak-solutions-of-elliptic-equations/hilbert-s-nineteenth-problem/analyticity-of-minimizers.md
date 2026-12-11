@@ -18,7 +18,7 @@ Bernstein proved in 1904 that solutions of class $C^3$ are analytic when $n = 2$
 
 ## Proof depends on
 
-- [De Giorgi–Nash theorem](de-giorgi-nash-theorem.md)
+- [De Giorgi–Nash–Moser interior Hölder regularity](../elliptic-fredholm-regularity-and-maximum-principles/de-giorgi-nash-moser-holder-regularity.md)
 
 ## Expansion
 

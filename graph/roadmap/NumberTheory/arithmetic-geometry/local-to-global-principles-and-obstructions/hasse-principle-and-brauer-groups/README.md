@@ -4,7 +4,6 @@ Hasse–Minkowski over general number fields, cohomological and Azumaya Brauer g
 
 ## Pages
 
-- [Hasse–Minkowski theorem over number fields](hasse-minkowski-over-number-fields.md)
 - [Cohomological and Azumaya Brauer groups of a scheme](cohomological-brauer-group-of-a-scheme.md)
 - [Brauer–Hasse–Noether exact sequence](brauer-hasse-noether-exact-sequence.md)
 - [Hochschild–Serre algebraic Brauer isomorphism](hochschild-serre-algebraic-brauer-isomorphism.md)

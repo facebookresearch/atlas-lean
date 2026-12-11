@@ -31,12 +31,12 @@ This landmark result proved the Hasse principle and weak approximation modulo Br
 
 - [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md)
 - [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md)
-- [Hasse–Minkowski theorem over number fields](../hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md)
+- [Hasse–Minkowski theorem over number fields](../../../quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-over-number-fields.md)
 
 ## Proof depends on
 
 - [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md)
-- [Hasse–Minkowski theorem over number fields](../hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md)
+- [Hasse–Minkowski theorem over number fields](../../../quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-over-number-fields.md)
 
 ## Sources
 

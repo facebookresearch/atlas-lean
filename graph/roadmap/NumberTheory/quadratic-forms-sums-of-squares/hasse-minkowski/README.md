@@ -1,6 +1,6 @@
 # Hilbert's eleventh problem: the Hasse–Minkowski theorem
 
-A quadratic form with coefficients in a number field $K$ has a nonzero zero over $K$ if and only if it has a nonzero zero over the completion $K_v$ at every place $v$ of $K$; a nondegenerate form represents a given nonzero element of $K$ over $K$ if and only if it represents it over every $K_v$; and two nondegenerate quadratic forms over $K$ are equivalent over $K$ if and only if they are equivalent over every $K_v$. This is the Hasse–Minkowski theorem, proved by Hasse over $\mathbb{Q}$ in 1923 and over every number field in 1924.
+A nondegenerate quadratic form with coefficients in a number field $K$ has a nonzero zero over $K$ if and only if it has a nonzero zero over the completion $K_v$ at every place $v$ of $K$. Equivalently, it represents a given nonzero element of $K$ over $K$ if and only if it represents it over every $K_v$. Two nondegenerate quadratic forms over $K$ are, moreover, [equivalent over $K$ if and only if they are equivalent over every $K_v$](hasse-minkowski-equivalence-over-number-fields.md). This is the Hasse–Minkowski theorem, proved by Hasse over $\mathbb{Q}$ in 1923 and over every number field in 1924.
 
 Hilbert asked for a theory of quadratic forms in any number of variables with any algebraic numbers as coefficients, and in particular for the solution of a quadratic equation with algebraic coefficients in integral or fractional numbers of the field of the coefficients (Problem 11, p. 458). The standard modern reading takes the part about fractional numbers as the classification of quadratic forms over a number field, that is, the questions of solutions and of equivalence over the field, and the theorem answers it. The same questions over the ring of integers are harder and have no answer of this form: forms that are equivalent over every completion of the ring need not be equivalent over the ring.
 
@@ -15,6 +15,7 @@ The proof over $\mathbb{Q}$, given on the pages below, brings the form to diagon
 ## Statements
 
 - [Hasse–Minkowski theorem over number fields](hasse-minkowski-over-number-fields.md)
+- [Hasse–Minkowski theorem for equivalence over number fields](hasse-minkowski-equivalence-over-number-fields.md): the statement on equivalence of forms
 - [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md): the case $K = \mathbb{Q}$ of the statement on zeros
 - [Hasse–Minkowski theorem for representations of rationals](hasse-minkowski-for-representations.md): the case $K = \mathbb{Q}$ of the statement on representations
 - [Hasse–Minkowski theorem for diagonal forms over $\mathbb{Q}$](exists-diagonal-eq-zero-iff-forall-local.md): the statement on zeros for diagonal forms, to which the general one reduces
