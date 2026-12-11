@@ -15,9 +15,10 @@ Break this theorem into pages for the steps of its proof:
 2. **The three lemmas behind it.**
    - A variance bound obtained by resampling the cells one at a time (an Efron–Stein argument).
    - A distortion estimate for conformal maps.
-   - A Knizhnik–Polyakov–Zamolodchikov (KPZ) type bound on the fourth powers of the diameters of the cells, adapted from the Duplantier–Sheffield KPZ argument.
-3. **From the hull to the curve and measure.** The sets $\eta'([j/n, (j+1)/n])$ are determined modulo rotation. Letting $n \to \infty$ and using scaling determines $\mu_h$ and $\eta'$.
-4. **From the measure to the field.** The $\gamma$-LQG area measure almost surely determines the field.
+   - The fourth-moment estimate for the radius of a quantum-time SLE segment around a quantum-typical point (Proposition 9.12, p. 158), and the conditional fourth-moment bound for a cell diameter given the exterior pieces (Lemma 9.7, p. 153 and §9.4, pp. 157–165). These use a version of the Duplantier–Sheffield KPZ argument with an SLE segment in place of a ball of specified quantum mass.
+3. **From the hull to the sets in the fixed window.** Given the joint information $\mathcal F\vee\mathcal B$, the conditional law of the collection $\bigl(\eta'([j/n,(j+1)/n])\bigr)_{j=-n}^{n-1}$ in $[-1,1]$, taken modulo a common rotation, is a point mass (Corollary 9.2, pp. 150–151).
+4. **From window data to the full curve and measure.** The intrinsic quantum surface traced on $[-1,1]$ is determined by the Brownian path on that window. Use the fixed-window reconstruction together with scaling and the limit of increasing windows to obtain the measure and parameterized curve in the whole plane (Corollary 9.3 and its proof, pp. 151–152).
+5. **From the measure to the field.** The $\gamma$-LQG area measure almost surely determines the field.
 
 ## Depends on
 
@@ -33,7 +34,6 @@ Break this theorem into pages for the steps of its proof:
 ## Proof depends on
 
 - [Mating of trees: the boundary lengths of space-filling SLE on a $\gamma$-quantum cone form a correlated Brownian motion](mating-of-trees-boundary-length-brownian-motion.md)
-- [Duplantier–Sheffield KPZ scaling relation](kpz-scaling-relation.md)
 
 The local-determination step uses the gluing of the two exterior pieces encoded by $(L,R)$ on $[-1,1]$, as in Duplantier–Miller–Sheffield §9.1.
 
@@ -41,8 +41,8 @@ The local-determination step uses the gluing of the two exterior pieces encoded 
 
 - B. Duplantier, J. Miller and S. Sheffield, *Liouville quantum gravity as a mating of trees*, Astérisque 427, Société Mathématique de France (2021), [doi:10.24033/ast.1149](https://doi.org/10.24033/ast.1149); read in arXiv:1409.7055v4:
   - Definition 4.10 and Remark 4.11, p. 79, for the circle-average embedding; Theorem 1.11, p. 29, for the determination of $h$ and $\eta'$, and Corollary 9.3, pp. 151–152, for the determination of $\mu_h$ and $\eta'$;
-  - for the expansion: §9.1, pp. 150–154 (the separate normalization (9.1), Theorem 9.1, Corollaries 9.2 and 9.3, and Theorem 9.4); §9.2, p. 154; §9.3, p. 156; §9.4, p. 157.
+  - for the expansion: §9.1, pp. 150–154 (the separate normalization (9.1), Theorem 9.1, Corollaries 9.2 and 9.3, and Theorem 9.4); §9.2, p. 154; §9.3, p. 156; Lemma 9.7, p. 153 and §9.4, pp. 157–165, including Proposition 9.12, p. 158.
 
-  The authors pass from $\mu_h$ to $h$ by citing the next source (§9.1, p. 150).
+  The independent-fractal [Duplantier–Sheffield KPZ relation](kpz-scaling-relation.md) is context for §9.4, not a substitute for the conditional diameter estimate. The authors pass from $\mu_h$ to $h$ by citing the next source (§9.1, p. 150).
 - N. Berestycki, S. Sheffield and X. Sun, *Equivalence of Liouville measure and Gaussian free field*, Ann. Inst. Henri Poincaré Probab. Stat. 59 (2023), 795–816, [doi:10.1214/22-AIHP1280](https://doi.org/10.1214/22-AIHP1280); read in arXiv:1410.5407v4, Theorem 1.1 and Remark 1.2 (p. 3) for recovery of the field from the area measure and its extension to quantum cones, and Corollary 1.3 (p. 4) for the mating-of-trees application.
 - E. Gwynne, N. Holden and X. Sun, *Mating of trees for random planar maps and Liouville quantum gravity: a survey*, arXiv:1910.04713v2 (2023), Theorem 4.6, p. 36, and the paragraph after it, which reads "determines" as the existence of a measurable function of $(L, R)$ that almost surely equals $(h, \eta')$ up to a rotation about the origin. The arXiv record lists it as to appear in *Panoramas et Synthèses*.

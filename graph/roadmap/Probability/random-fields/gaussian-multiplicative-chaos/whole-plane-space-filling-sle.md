@@ -18,6 +18,7 @@ Break this definition into pages for:
 - [Continuous map](../../../Topology/topological-spaces/continuous-map.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
