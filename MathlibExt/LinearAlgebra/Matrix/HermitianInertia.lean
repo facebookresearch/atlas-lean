@@ -112,9 +112,7 @@ $P$ is invertible and $P^* A P$ is diagonal with real entries $d_i$. The numbers
 and negative $d_i$ are the largest complex dimensions of subspaces on which $x^*Ax$ is,
 respectively, strictly positive or strictly negative away from zero.
 
-Proved here by projecting a positive subspace onto the positive diagonal coordinates and
-transporting subspaces through $P$. Applying the same argument to $-A$ gives the negative index.
-The argument includes the empty matrix.
+Proved here; the statement includes the empty matrix.
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
 -/
@@ -134,8 +132,8 @@ respectively.
 
 Nakatsukasa and Noferini, *Inertia laws and localization of real eigenvalues for generalized
 indefinite eigenvalue problems*, §1, proof of Theorem 1, identify the positive eigenvalue count
-with the maximal dimension of a positive subspace. The negative count follows by applying this
-to $-A$. Here both counts follow from the diagonal case using unitary diagonalization (Axler,
+with the maximal dimension of a positive subspace. The negative count is derived here by applying
+this to $-A$. Here both counts follow from the diagonal case using unitary diagonalization (Axler,
 *Linear Algebra Done Right*, 4th ed., §7B, Theorem 7.31, p. 246).
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
