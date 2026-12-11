@@ -1,0 +1,127 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Complexity.NPComplete.CographEditingDefs
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.Finset.Sym
+
+/-!
+# Weighted corrections of orthology relation graphs
+
+An edge represents an orthology prediction. In MinWES an edited graph may neither join genes of
+one species nor contain an induced four-vertex path. Induced subproblems use the original gene
+names and pair weights: only pairs with both ends in the chosen block contribute to its cost.
+-/
+
+@[expose] public section
+
+namespace OrthologyEditing
+
+open scoped symmDiff
+open MetaMathlibExt.Complexity.NPComplete.CographEditing
+
+open Classical in
+/-- The cost of editing a simple graph `R` to `H` on a finite gene set `Z` is the sum of `w`
+ over the unordered pairs in `Z` that belong to exactly one edge set. Loops contribute nothing.
+ Weights are extended nonnegative reals; the orthology problem assigns infinity to same-species
+ pairs. The formula also permits zero weights.
+
+Sources: Dondi, Lafond and El-Mabrouk (2017), “Problem statements”, doi:10.1186/s13015-017-0096-x. -/
+noncomputable def editCost {V : Type*} (R H : SimpleGraph V) (w : Sym2 V → ℝ≥0∞)
+    (Z : Finset V) : ℝ≥0∞ :=
+  ∑ e ∈ Z.sym2, if e ∈ symmDiff R.edgeSet H.edgeSet then w e else 0
+
+/-- For two simple graphs on a finite vertex type, unit costs on the full vertex set count the
+ unordered pairs in the symmetric difference of their edge sets.
+
+Sources: Derived here from the edge-editing objective of Dondi, Lafond and El-Mabrouk (2017),
+ “Problem statements”, doi:10.1186/s13015-017-0096-x. -/
+theorem editCost_unit {V : Type*} [Fintype V] (R H : SimpleGraph V) :
+    editCost R H (fun _ => 1) Finset.univ = ((symmDiff R.edgeSet H.edgeSet).ncard : ℝ≥0∞) := by
+  classical
+  let D := symmDiff R.edgeSet H.edgeSet
+  have h : Finset.univ.filter (fun e => e ∈ D) = D.toFinset := by ext e; simp
+  change (∑ e ∈ (Finset.univ : Finset V).sym2, if e ∈ D then (1 : ℝ≥0∞) else 0) = _
+  rw [Finset.sym2_univ, ← Finset.sum_filter, h]
+  simp [D, Set.ncard_eq_toFinset_card']
+
+/-- For an encoded unweighted cograph-editing instance, feasibility is equivalent to a simple
+ graph on the same vertices with no induced four-vertex path and unit edit cost at most the budget.
+ This equivalence concerns the feasibility predicate, not the separate encoding-validity check.
+
+Sources: Derived here from Dondi, Lafond and El-Mabrouk (2017), “Problem statements”,
+ doi:10.1186/s13015-017-0096-x, and Liu et al. (2012), doi:10.1016/j.tcs.2011.11.040. -/
+theorem cographEditingFeasible_iff_unitCost (i : CographEditingInstance) :
+    CographEditingFeasible i ↔ ∃ H : SimpleGraph (Fin i.1),
+      editCost (Graph i) H (fun _ => 1) Finset.univ ≤ (i.2.2 : ℝ≥0∞) ∧
+        ¬ (SimpleGraph.pathGraph 4).IsIndContained H := by
+  simp only [CographEditingFeasible, editCost_unit, Nat.cast_le]
+
+/-- The MinWES optimum on a finite gene block `Z` is the infimum of the costs of editing `R`
+ on that block to a graph with neither same-species edges (under `species`) nor an induced `P₄`.
+ A candidate is specified on the ambient vertex type but only its restriction to `Z` matters.
+ For an input relation graph `R`, same-species pairs are nonedges and have infinite weight; the
+ formula makes sense for arbitrary simple graphs and extended nonnegative weights as well.
+
+Sources: Dondi, Lafond and El-Mabrouk (2017), “Minimum weighted editing for satisfiability” and
+ the notation preceding Lemma 4, doi:10.1186/s13015-017-0096-x. -/
+noncomputable def minWES {V Σ : Type*} (species : V → Σ) (R : SimpleGraph V)
+    (w : Sym2 V → ℝ≥0∞) (Z : Finset V) : ℝ≥0∞ :=
+  ⨅ H : SimpleGraph V, ⨅ (_ : (¬ (SimpleGraph.pathGraph 4).IsIndContained (H.induce (Z : Set V))) ∧
+    ∀ x ∈ Z, ∀ y ∈ Z, H.Adj x y → species x ≠ species y), editCost R H w Z
+
+/-- For finite disjoint gene sets `X` and `Y`, the sum of their two induced MinWES optima is at
+ most the optimum on their union. This includes empty blocks, zero weights, and infinite weights.
+ The input consists of a species map, a simple graph and extended nonnegative unordered-pair
+ weights; the inequality does not need any further restrictions on the input.
+
+Sources: Dondi, Lafond and El-Mabrouk (2017), Lemma 5, doi:10.1186/s13015-017-0096-x. -/
+theorem minWES_superadditive {V Σ : Type*} [DecidableEq V] (species : V → Σ) (R : SimpleGraph V)
+    (w : Sym2 V → ℝ≥0∞) {X Y : Finset V} (hXY : Disjoint X Y) :
+    minWES species R w X + minWES species R w Y ≤ minWES species R w (X ∪ Y) := by
+  classical
+  apply le_iInf
+  intro H
+  apply le_iInf
+  rintro ⟨hp, hs⟩
+  have bound (Z : Finset V) (hz : Z ⊆ X ∪ Y) : minWES species R w Z ≤ editCost R H w Z := by
+    refine iInf_le_of_le H (iInf_le _ ⟨?_, ?_⟩)
+    · intro he
+      exact hp (he.trans (H.induceHomOfLE (show (Z : Set V) ⊆ (↑(X ∪ Y) : Set V) from hz)).isIndContained)
+    · exact fun x hx y hy => hs x (hz hx) y (hz hy)
+  apply (add_le_add (bound X Finset.subset_union_left) (bound Y Finset.subset_union_right)).trans
+  have hpair : Disjoint X.sym2 Y.sym2 := Finset.disjoint_left.mpr fun e hx hy =>
+    Finset.disjoint_left.mp hXY (Finset.mem_sym2_iff.mp hx _ e.out_fst_mem)
+      (Finset.mem_sym2_iff.mp hy _ e.out_fst_mem)
+  unfold editCost
+  rw [← Finset.sum_union hpair]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.union_subset
+    (Finset.sym2_mono Finset.subset_union_left) (Finset.sym2_mono Finset.subset_union_right))
+    (fun _ _ _ => zero_le _)
+
+/-- On a finite block of genes all from the same species, a relation graph (no same-species
+ edges on that block) has MinWES cost zero for any extended nonnegative pair weights. The block
+ need not have size at most two.
+
+Sources: Derived here from the definition of a relation graph and MinWES in Dondi, Lafond and
+ El-Mabrouk (2017), “Relation graphs” and “Problem statements”, doi:10.1186/s13015-017-0096-x. -/
+theorem minWES_eq_zero_of_one_species {V Σ : Type*} (species : V → Σ) (R : SimpleGraph V)
+    (w : Sym2 V → ℝ≥0∞) (Z : Finset V) (hs : ∀ x ∈ Z, ∀ y ∈ Z, species x = species y)
+    (hr : ∀ x ∈ Z, ∀ y ∈ Z, R.Adj x y → species x ≠ species y) : minWES species R w Z = 0 := by
+  classical
+  apply le_antisymm _ (zero_le _)
+  refine iInf_le_of_le R (iInf_le_of_le ⟨?_, hr⟩ ?_)
+  · rintro ⟨f⟩
+    have h : (SimpleGraph.pathGraph 4).Adj 0 1 := by decide
+    exact hr _ (f 0).property _ (f 1).property (f.map_rel_iff.mpr h)
+      (hs _ (f 0).property _ (f 1).property)
+  · simp [editCost]
+
+end OrthologyEditing
