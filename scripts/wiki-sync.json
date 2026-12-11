@@ -148083,7 +148083,7 @@
 "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.relaxationValues": "fb27537c9cac48f0",
 "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.satisfiedWeight": "5df4a071b0b52086",
 "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.sdpObjective": "7bb79ee717c2fc49",
-"MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.semidefinite_relaxation_isGreatest_and_upper_bound": "9c6468b3772e69c2",
+"MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.semidefinite_relaxation_isGreatest_and_upper_bound": "f810f9ad0d089e2b",
 "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.signAssignment": "4550d5e4e830c175",
 "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.vectorObjective": "d719a4548462e4b7",
 "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.WellFormed": "5ac377e109890aa9",
