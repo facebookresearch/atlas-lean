@@ -161,7 +161,9 @@ theorem tendsto_binary_renewal_residue {A L : ℝ → ℝ} {ν d : ℝ} (hν : 0
   have hden : 1 - 2 * L (ν + h) ≠ 0 := fun e => hdelta (by linarith)
   have hnh := (add_pos hν hh').ne'
   have hslope : 2 * D h * h = -(1 - 2 * L (ν + h)) := calc
-    2 * D h * h = 2 * (L (ν + h) - L ν) := by field_simp [D, hh'.ne']
+    2 * D h * h = 2 * (L (ν + h) - L ν) := by
+      dsimp [D]
+      field_simp [hh'.ne']
     _ = _ := by linarith
   rw [div_mul_div_comm]
   apply (div_eq_div_iff (mul_ne_zero hnh (mul_ne_zero two_ne_zero hdiff))
