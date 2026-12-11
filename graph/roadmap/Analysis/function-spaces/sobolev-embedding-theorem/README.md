@@ -9,3 +9,4 @@
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](mem-sobolev-wk.md)
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](mem-holder.md)
 - [Sobolev embedding theorem (Morrey regime)](sobolev-embedding.md)
+- [Almost-everywhere differentiability above the Sobolev dimension threshold](almost-everywhere-differentiability-above-the-dimension.md)
