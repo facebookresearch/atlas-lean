@@ -16,9 +16,12 @@ import Mathlib.Tactic
 /-!
 # Derivative and evaluation coordinates on polynomial remainder blocks
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(2)–(4), pp. 109–110.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(2)–(4), pp. 109–110. The exercise asks to
+identify its finite-field residue code with ordinary, derivative and folded evaluations for
+designated moduli. Here explicit invertible changes of coordinates are constructed and their
+block distances compared.
 -/
 
 namespace MathlibExt.Combinatorics.Coding.ResidueBlock
@@ -51,9 +54,12 @@ $α∈F$ and a natural block length $m$. Suppose $j!$ is nonzero in $F$ for each
 The degree-below-$m$ representatives of residues modulo $(X-α)^m$ are linearly equivalent
 to $F^m$: coordinate $j$ is the ordinary $j$-th derivative evaluated at $α$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110 (derivative-block correspondence).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. The exercise asks for an
+appropriate derivative-block labeling over the finite field. Here ordinary derivative
+evaluations give a linear equivalence over any field when the required factorials are
+invertible.
 -/
 public noncomputable def jetEquiv (α : F) (h : ∀ i : Fin m, (i.val.factorial : F) ≠ 0) :
     degreeLT F m ≃ₗ[F] (Fin m → F) :=
@@ -78,9 +84,11 @@ private lemma coeff_remainder (f : F[X]) (α : F) (j : Fin m) :
 /-- **Repeated-node remainder block.** For a polynomial $f$ over a field, a point $α$ and
 block length $m$, take its canonical degree-below-$m$ remainder modulo $(X-α)^m$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. The exercise chooses repeated-root
+moduli (X−α)^m in its finite-field construction. Here the block is the canonical degree-below-m
+polynomial representative, defined over a field. -/
 @[expose] public noncomputable def jetRemainder (f : F[X]) (α : F) (m : ℕ) : degreeLT F m := by
   refine ⟨f %ₘ (X - C α) ^ m, mem_degreeLT.mpr ?_⟩
   have hd : ((X - C α) ^ m).degree = ↑m := by rw [degree_pow, degree_X_sub_C, nsmul_one]
@@ -93,9 +101,12 @@ $f^{(j)}(α)/j!$, and the jet coordinates of $r$ are exactly the first $m$ ordin
 of $f$ at $α$, starting with $f$ itself. A tuple $u$ represents the polynomial
 $\sum_{j<m}(u_j/j!)(X-α)^j$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110 (explicit coordinate change). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. The exercise asks for a
+correspondence without specifying the map. Here Taylor coefficients are f⁽ʲ⁾(α)/j!, and summing
+the divided jet coordinates against powers of X−α gives the inverse when all j! for j<m are
+nonzero. -/
 public theorem jet_coordinates (α : F) (h : ∀ i : Fin m, (i.val.factorial : F) ≠ 0) (f : F[X]) :
     let r := f %ₘ (X - C α) ^ m
     (∀ j : Fin m, (taylor α r).coeff j.val = ((derivative^[j.val]) f).eval α / j.val.factorial) ∧
@@ -115,10 +126,11 @@ public theorem jet_coordinates (α : F) (h : ∀ i : Fin m, (i.val.factorial : F
 by $0≤i<m$. Evaluating the degree-below-$m$ representative at the $b_i$ is a linear
 bijection onto $F^m$; its inverse is Lagrange interpolation at those points.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110 (distinct nodes; the
-folded case takes geometric points). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110. The book asks about linear
+moduli and products for finite-field geometric blocks. Here the coordinate change at arbitrary
+distinct nodes is a linear bijection with explicit Lagrange inverse. -/
 @[expose] public noncomputable def splitEquiv (b : Fin m → F) (hb : Function.Injective b) :
     degreeLT F m ≃ₗ[F] (Fin m → F) where
   toFun f i := f.val.eval (b i)
@@ -134,9 +146,11 @@ folded case takes geometric points). -/
 /-- **Split-node remainder block.** For a polynomial $f$ over a field and a family of $m$
 field elements $b_i$, take the canonical remainder modulo $\prod_i(X-b_i)$, of degree below $m$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110. The exercise chooses a
+linear modulus or a product at geometric nodes. Here a remainder block is defined for a product
+over any field-node family. -/
 @[expose] public noncomputable def splitRemainder (f : F[X]) (b : Fin m → F) : degreeLT F m := by
   refine ⟨f %ₘ Lagrange.nodal univ b, mem_degreeLT.mpr ?_⟩
   simpa only [Lagrange.degree_nodal, card_univ, Fintype.card_fin] using
@@ -148,9 +162,11 @@ $\prod_i(X-b_i)$ maps to the tuple $f(b_i)$; interpolating those values recovers
 In particular one node gives ordinary evaluation, and a block of distinct geometric nodes
 gives the folded evaluation tuple.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110. The exercise asks to
+recover RS and folded RS as particular residue codes. Here evaluation at arbitrary distinct
+roots preserves the original values, and interpolation recovers the canonical remainder. -/
 public theorem split_coordinates (b : Fin m → F) (hb : Function.Injective b) (f : F[X]) :
     let r := f %ₘ Lagrange.nodal univ b
     splitEquiv b hb (splitRemainder f b) = (fun i ↦ f.eval (b i)) ∧
@@ -168,10 +184,11 @@ public theorem split_coordinates (b : Fin m → F) (hb : Function.Injective b) (
 natural block length satisfies $m≤p$, then every factorial $j!$ for $0≤j<m$ is nonzero in $F$.
 Thus the ordinary derivative coordinate change works up to and including length $p$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110 (sufficient characteristic
-condition). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. The exercise asks for the
+derivative-code correspondence. Here factorial nonvanishing is proved for j<m≤p in
+characteristic p, so the explicit ordinary-jet map also works at m=p. -/
 public theorem jet_factorials_ne_zero (F : Type*) [Field F] {p m : ℕ} [CharP F p] (hm : m ≤ p)
     (i : Fin m) : (i.val.factorial : F) ≠ 0 := by
   suffices h : ∀ j < p, (j.factorial : F) ≠ 0 from h _ (i.isLt.trans_le hm)
@@ -190,9 +207,11 @@ equality, let $α_i$ be $n$ block centers and let $j!$ be nonzero in $F$ for $0�
 polynomials $f,g$, the number of blocks at which their remainders modulo $(X-α_i)^m$ differ
 is exactly the number of centers where their length-$m$ ordinary derivative tuples differ.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110 (block metric). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. The exercise asks for compatible
+derivative labels. Here their invertibility under the factorial condition proves exact equality
+of block Hamming distances; it is not a comparison of individual scalar coordinates. -/
 public theorem jet_block_distance [DecidableEq F] {n : ℕ} (α : Fin n → F)
     (h : ∀ j : Fin m, (j.val.factorial : F) ≠ 0) (f g : F[X]) :
     hammingDist (fun i (j : Fin m) ↦ ((derivative^[j.val]) f).eval (α i))
@@ -207,9 +226,11 @@ choose $n$ blocks of $m$ nodes, distinct within each block. For any polynomials 
 number of blocks on which their evaluation tuples differ equals the number on which their
 remainders differ modulo the product of that block's linear factors.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110 (block metric). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(2),(4), pp. 109–110. The exercise asks for the
+scalar and geometric-node identifications. Here exact equality of block distances follows for
+any collection of blocks having distinct nodes within each block. -/
 public theorem split_block_distance [DecidableEq F] {n : ℕ} (b : Fin n → Fin m → F)
     (hb : ∀ i, Function.Injective (b i)) (f g : F[X]) :
     hammingDist (fun i j ↦ f.eval (b i j)) (fun i j ↦ g.eval (b i j)) =
