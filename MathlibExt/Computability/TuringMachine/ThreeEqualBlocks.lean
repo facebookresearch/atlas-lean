@@ -20,7 +20,13 @@ The first sweep checks the order of the input. A successful reduction erases the
 changes the first $b$ into an $a$, and erases the last $c$. It returns left and erases one
 more $a$ (which always exists because of the recoloring). This leaves a contiguous word
 with all three counts reduced by one. No interior gap needs to be shifted away.
--/
+
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, §§4.2.3–4.2.4, pp. 143–147,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The first machine uses an extra marking letter. The second keeps only the input letters and
+blank, deleting letters and shifting the remaining suffix. The table here uses recoloring rather
+than that shift, and its running time is proved here. -/
 
 @[expose] public section
 
@@ -33,9 +39,11 @@ Starting on the first input cell, it checks letter order, then repeatedly remove
 of each kind. Every instruction either writes one cell or moves the single head by one.
 
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, §§4.2.3–4.2.4, printed pp. 143–147,
+29 August 2024, §§4.2.3–4.2.4, pp. 143–147,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-This is our transition table for the four-symbol tape variant. -/
+The book gives one machine with an extra marker and a different marker-free machine using
+shifts. The 17-label transition table using recoloring, with a separate write or move at each
+step, is defined here. -/
 def threeBlockMachine : Machine (Option (Fin 3)) (Fin 17) := fun q s =>
   if q.val < 3 then match s with
     | none => some (3, .move .left)
@@ -294,9 +302,11 @@ The input begins under the head, extends to the right, and is surrounded by
 blanks. Each input letter occupies a single cell; there is no binary encoding.
 
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, §§4.2.3–4.2.4, printed pp. 143–147,
+29 August 2024, §§4.2.3–4.2.4, pp. 143–147,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-Our construction uses no tape symbol beyond the three input letters and the blank. -/
+The book decides the same ternary block language on one tape, first with a marker and then by
+shifting without a marker. Correctness and the $(m+2)(2m+6)$ step bound are proved here for the
+distinct recoloring table and its write-or-move step model. -/
 theorem threeBlockMachine_correct (w : List (Fin 3)) :
     ∃ t ≤ (w.length + 2) * (2 * w.length + 6), ∃ c,
       (fun x : Option (Cfg (Option (Fin 3)) (Fin 17)) => x.bind (step threeBlockMachine))^[t]
