@@ -4,6 +4,7 @@ Let $n\ge2$, let $U\subseteq\mathbb C^n$ be a nonempty connected open set, and l
 
 ## Depends on
 
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): $U$ is open in the usual topology of $\mathbb C^n$.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): the ambient open set is a domain.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivative defining holomorphicity is complex linear.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compactness refers to the zero set with its subspace topology.
@@ -12,13 +13,16 @@ Let $n\ge2$, let $U\subseteq\mathbb C^n$ be a nonempty connected open set, and l
 
 - [A compact subset of a Hausdorff space is closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md): if $f$ vanishes identically, then $Z=U$. A nonempty open subset of $\mathbb C^n$ cannot be compact: if it were, it would also be closed, and hence all of the connected, noncompact space $\mathbb C^n$.
 - [Is Connected set Of ne zero](is-connected-set-of-ne-zero.md): otherwise $U\setminus Z$ is a nonempty connected open set.
-- [Is Unit iff eval At Zero ne zero](../rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): at any point outside $Z$, translate that point to the origin. The germ of $f$ there is a unit, so $1/f$ is holomorphic there.
 - [Hartogs extension theorem](../hartogs-extension-theorem/hartogs-extension.md): if $Z$ were compact, Hartogs extension across $Z$ would give a holomorphic $F$ on $U$ agreeing with $1/f$ on $U\setminus Z$.
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): the holomorphic product $fF$ is one on the nonempty open complement, hence one throughout $U$. This is impossible at a zero of $f$.
 
 ## Related topics
 
-- [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md): for an entire function on the full complex vector space each nonempty fibre is closed and unbounded. Here the ambient domain can be proper and bounded.
+- [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md): in a finite-dimensional complex normed space of dimension at least two, every nonempty fibre of an entire scalar-valued function is unbounded.
+
+## Expansion
+
+Attach the rules for holomorphy of a reciprocal on its nonvanishing locus and of a product on an open set, used in the reciprocal argument for Lebl, §4.3, Corollary 4.3.2, p. 136.
 
 ## Sources
 
