@@ -20,7 +20,11 @@ public import Mathlib.Data.Fintype.Basic
 
 namespace Cslib.RegisterTransducerSynthesisWanted
 
-/-- Boolean tests against a finite set of registers. -/
+/-- A test over the registers $0, \dots, r-1$: a Boolean formula built from the constants
+$\top$ and $\bot$ and the atoms $j^=$ and $j^{\neq}$ for each register $j$, with negation,
+conjunction and disjunction. For a register valuation $\tau$ and the current datum $d$, the
+atom $j^=$ says that register $j$ holds the current datum, $\tau(j) = d$, and $j^{\neq}$ says
+that it does not, $\tau(j) \neq d$. -/
 inductive Test (r : ℕ) where
   | tru
   | fls
@@ -30,21 +34,31 @@ inductive Test (r : ℕ) where
   | conj (left right : Test r)
   | disj (left right : Test r)
 
-/-- Infinite sequences of labelled data. -/
+/-- A data word over a set $\alpha$ of labels and a set $\mathcal D$ of data: an infinite
+sequence in $(\alpha \times \mathcal D)^\omega$. -/
 abbrev DataWord (α D : Type*) := ωSequence (α × D)
 
-/-- Relational words, with one input and one output per position. -/
+/-- A relational data word over the input labels $\Sigma_i = \{0, \dots, i-1\}$ and the output
+labels $\Sigma_o = \{0, \dots, o-1\}$: an infinite sequence of pairs $(x^k_i, x^k_o)$ of an input
+letter $x^k_i \in \Sigma_i \times \mathcal D$ and an output letter
+$x^k_o \in \Sigma_o \times \mathcal D$, standing for the word $x^1_i x^1_o x^2_i x^2_o \cdots$. -/
 abbrev RelationalWord (i o : ℕ) (D : Type*) :=
   ωSequence ((Fin i × D) × (Fin o × D))
 
-/-- The alternating input/output sequence associated with a relational word. -/
+/-- The interleaving of a relational word $(x^1_i, x^1_o)(x^2_i, x^2_o)\cdots$: the data word
+$x^1_i x^1_o x^2_i x^2_o \cdots$ over the disjoint union $\Sigma_i \sqcup \Sigma_o$ of the input and
+output labels, with the inputs at the odd and the outputs at the even positions, counting from
+one. -/
 def interleave {i o : ℕ} {D : Type*} (w : RelationalWord i o D) :
     DataWord (Fin i ⊕ Fin o) D :=
   ωSequence.mk fun n =>
     if n % 2 = 0 then (Sum.inl (w (n / 2)).1.1, (w (n / 2)).1.2)
     else (Sum.inr (w (n / 2)).2.1, (w (n / 2)).2.2)
 
-/-- A guarded transition with a register assignment. -/
+/-- A transition $(q, \sigma, \phi, A, q')$ of a register automaton with states $0, \dots, n-1$
+and registers $0, \dots, r-1$: a source state $q$, a label $\sigma$, a test $\phi$ over the
+registers, a set $A$ of registers in which the current datum is stored, and a target state
+$q'$. -/
 structure Transition (α : Type*) (n r : ℕ) where
   source : Fin n
   label : α
@@ -52,7 +66,11 @@ structure Transition (α : Type*) (n r : ℕ) where
   assign : Finset (Fin r)
   target : Fin n
 
-/-- A register automaton with priorities in `1, …, maxPriority`. -/
+/-- A register automaton over a set $\alpha$ of labels, with states $0, \dots, n-1$ and registers
+$0, \dots, r-1$: an initial state $q_0$, a set $\delta$ of transitions $(q, \sigma, \phi, A, q')$,
+each with a source state, a label, a test over the registers, a set of registers to assign and a
+target state, a bound $d$, and a priority function $c$ sending each state to a number in
+$\{1, \dots, d\}$. -/
 structure Automaton (α : Type*) (n r : ℕ) where
   initial : Fin n
   transitions : Set (Transition α n r)
@@ -60,7 +78,11 @@ structure Automaton (α : Type*) (n r : ℕ) where
   priority : Fin n → ℕ
   priority_mem : ∀ q, 1 ≤ priority q ∧ priority q ≤ maxPriority
 
-/-- Specification automata start in an input state and alternate input and output states. -/
+/-- A specification automaton over the input labels $\Sigma_i$ and the output labels $\Sigma_o$:
+a register automaton over $\Sigma_i \sqcup \Sigma_o$ whose states are split into input states and
+output states, whose initial state is an input state, and each of whose transitions either reads
+an input label and goes from an input state to an output state, or reads an output label and
+goes from an output state to an input state. -/
 structure SpecificationAutomaton (i o : ℕ) where
   states : ℕ
   registers : ℕ
@@ -72,27 +94,38 @@ structure SpecificationAutomaton (i o : ℕ) where
     | .inl _ => inputState t.source = true ∧ inputState t.target = false
     | .inr _ => inputState t.source = false ∧ inputState t.target = true
 
-/-- Nondeterministic and universal interpretations of a register automaton. -/
+/-- The two readings of a register automaton: nondeterministic, under which it accepts a data
+word when some run on it is accepting, and universal, under which it accepts a data word when
+every run on it is accepting. -/
 inductive Reading where
   | nondeterministic
   | universal
 
-/-- A specification automaton together with its acceptance interpretation. -/
+/-- A specification: a specification automaton together with a reading, nondeterministic or
+universal, that fixes the language it defines. -/
 abbrev Specification (i o : ℕ) := Reading × SpecificationAutomaton i o
 
-/-- An action stores the current datum, emits a label and a register, and changes state. -/
+/-- The action of a register transducer on one input: a set $A$ of registers in which it stores
+the current datum, an output label $\sigma_o \in \Sigma_o$, an output register $r$ and a target
+state $q'$. The output datum is the content of $r$ after the datum is stored. -/
 structure Action (o n r : ℕ) where
   assign : Finset (Fin r)
   label : Fin o
   outputRegister : Fin r
   target : Fin n
 
-/-- A complete register transducer, indexed by the exact register equality profile.
+/-- A complete register transducer with the input labels $\Sigma_i = \{0, \dots, i-1\}$, the output
+labels $\Sigma_o = \{0, \dots, o-1\}$, states $Q = \{0, \dots, n-1\}$ with an initial state $q_0$,
+and registers $R = \{0, \dots, k-1\}$. Its transition function gives, for every state $q$, input
+label $\sigma_i$ and equality profile $P \subseteq R$, an action: a set of registers in which to
+store the current datum, an output label, an output register and a target state.
 
-A profile is the set of registers equal to the current datum. It denotes the Boolean test
-requiring equality at precisely those registers and inequality at every other register.
-These tests partition all valuations and data, so the total function `transition` permits
-arbitrary deterministic comparison-dependent branching. -/
+The equality profile of a datum $d$ in a register valuation $\tau$ is the set of registers that
+hold $d$. The profile $P$ stands for the test
+$\bigwedge_{r \in P} r^= \wedge \bigwedge_{r \notin P} r^{\neq}$. These tests are mutually
+exclusive and every valuation and datum satisfy one of them, so a transition function on
+profiles is a complete transition function $Q \times \Sigma_i \times \mathrm{Tst}_R \to
+2^R \times \Sigma_o \times R \times Q$ whose tests are the profile tests. -/
 structure Transducer (i o : ℕ) where
   states : ℕ
   registers : ℕ
@@ -100,25 +133,60 @@ structure Transducer (i o : ℕ) where
   transition : Fin states → Fin i → Finset (Fin registers) →
     Action o states registers
 
-/-- The exact equality profile of a datum in the current register valuation. -/
+/-- The equality profile of a datum $d$ in a register valuation $\tau$ of the registers
+$0, \dots, r-1$: the set $\{j \mid \tau(j) = d\}$ of registers that hold $d$. -/
 noncomputable def equalityProfile {r : ℕ} {D : Type*} (τ : Fin r → D) (d : D) :
     Finset (Fin r) := by
   classical
   exact Finset.univ.filter fun j => τ j = d
 
-/-- Total input-to-output functions, with causality specified by `Causal`. -/
+/-- An implementation: a total function from input data words in
+$(\Sigma_i \times \mathcal D)^\omega$ to output data words in $(\Sigma_o \times \mathcal D)^\omega$.
+The realizability problem admits only causal implementations, a separate condition. -/
 abbrev Implementation (i o : ℕ) (D : Type*) := DataWord (Fin i) D → DataWord (Fin o) D
 
-/-- An implementation's output depends only on the input prefix through the current position. -/
+/-- An implementation $f$ is causal when the $k$-th output letter depends only on the first $k$
+input letters, the current one included: if two input words $u$ and $v$ agree at positions
+$1, \dots, k$, then $f(u)$ and $f(v)$ agree at position $k$. -/
 def Causal {i o : ℕ} {D : Type*} (f : Implementation i o D) : Prop :=
   ∀ u v k, (∀ j ≤ k, u j = v j) → f u k = f v k
 
-/-- The semantics of register tests, automata, transducers and their realizability problem.
+/-- The semantics of the synthesis setting over a set $\mathcal D$ of data with a distinguished
+datum $d_0$, the input labels $\Sigma_i = \{0, \dots, i-1\}$ and the output labels
+$\Sigma_o = \{0, \dots, o-1\}$. It consists of:
 
-All semantic operations are specified by equations or equivalences, including the operational
-recurrence for transducers. A run is an infinite configuration sequence; its transitions are
-witnessed at every position. `RTBounded` and `RT` classify induced functions, allowing distinct
-transducers to implement the same function. -/
+- satisfaction of a test by a register valuation $\tau$ and a datum $d$: $\top$ always holds,
+  $\bot$ never does, $j^=$ holds when $\tau(j) = d$, $j^{\neq}$ when $\tau(j) \neq d$, and
+  negation, conjunction and disjunction are read as usual;
+- the update of $\tau$ that stores $d$ in a set $A$ of registers: register $j$ then holds $d$ if
+  $j \in A$, and $\tau(j)$ otherwise;
+- the runs of a register automaton on a data word $(\sigma_1, d_1)(\sigma_2, d_2)\cdots$:
+  infinite sequences of configurations $(q_k, \tau_k)$ that start from the initial state with
+  every register holding $d_0$, such that for every $k$ some transition
+  $(q_k, \sigma_{k+1}, \phi, A, q_{k+1})$ has $\tau_k, d_{k+1} \models \phi$, and $\tau_{k+1}$
+  is $\tau_k$ with $d_{k+1}$ stored in $A$;
+- acceptance of a run: the largest priority of a state seen infinitely often along it is even;
+- the nondeterministic language of an automaton, the data words with some accepting run, and
+  its universal language, the data words all of whose runs are accepting;
+- determinism: two distinct transitions with the same source state and label never have tests
+  that hold for the same valuation and datum;
+- the language of a specification: the relational words whose interleaving is in the
+  nondeterministic or the universal language of its automaton, as its reading says;
+- the configurations of a register transducer on an input data word: they start from the
+  initial state with every register holding $d_0$, and on the $k$-th input $(\sigma, d)$ the
+  transducer takes the action that its transition function gives for the current state,
+  $\sigma$ and the equality profile of $d$, stores $d$ in the action's registers and moves to the
+  action's target state;
+- the output function of a transducer: on the $k$-th input it outputs the action's label with
+  the content of the action's output register after $d$ is stored;
+- the behavior of an implementation $f$: the relational words that pair an input word $w$ with
+  $f(w)$, position by position;
+- realization: $f$ realizes a specification language $S$ when its behavior is included in $S$;
+- $\mathrm{RT}[k]$, the output functions of the transducers with at most $k$ registers, and
+  $\mathrm{RT} = \bigcup_k \mathrm{RT}[k]$; different transducers may define the same function;
+- the realizability problem $\mathrm{Real}(\mathcal S, \mathcal I)$: for a specification $s$ in a
+  class $\mathcal S$, it holds when some causal implementation in $\mathcal I$ realizes the language
+  of $s$. -/
 structure SynthesisSemantics (D : Type*) (d₀ : D) (i o : ℕ) where
   holds : {r : ℕ} → Test r → (Fin r → D) → D → Prop
   holds_tru : ∀ r τ d, @holds r .tru τ d
@@ -201,10 +269,11 @@ The data domain is countably infinite with an arbitrary distinguished value. Fin
 alphabets, states and registers are represented by `Fin` types of their cardinalities;
 no nonemptiness is imposed beyond the initial state and the action's output register.
 Exact equality profiles give the complete, mutually exclusive tests used to select a
-transducer action. As in Section 2.1 of the source, implementations are causal: their outputs
-depend only on the finite input history through the current input. This is a definition of the
-synthesis setting, without an assertion of
-decidability or an algorithm solving its realizability problem.
+transducer action. Implementations are causal: the `i`-th output may depend on the first `i`
+inputs, the current one included, as in the semantics `I_T` of register transducers
+(Section 2.3) and the proof of Proposition 3.6; the display defining `f_I` in Section 2.1 reads
+`I(x^1_i … x^{i−1}_i)` instead. This is a definition of the synthesis setting, without an
+assertion of decidability or an algorithm solving its realizability problem.
 
 Source: Léo Exibard, Emmanuel Filiot and Pierre-Alain Reynier, "Synthesis of Data Word
 Transducers", Logical Methods in Computer Science 17(1), paper 22 (2021),
