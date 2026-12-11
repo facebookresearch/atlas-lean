@@ -37,8 +37,6 @@ This module defines the continuous-time Moran lineage and its mutation survival 
   `N ≥ 2`, `0 < r ≤ 1`, `a > 1`, and positive mutation rates.
 
 The bound `r ≤ 1` restricts the statement to the source's neutral or deleterious intermediate.
-The proof does not require this upper bound: the conclusions hold for every `r > 0`,
-with the other hypotheses unchanged.
 
 ## References
 
@@ -683,6 +681,8 @@ The occupation integral uses Lebesgue measure on `[0,∞)` and retains divergenc
 `P = 0` for infinite occupation, including fixation at `N`. The law is constructed
 from the existing Moran transitions with the continuous-time factor `N`.
 Starting the path at `i` implements conditioning on the deterministic initial state.
+The hypothesis `hr₁ : r ≤ 1` is kept only to match the source's neutral or deleterious
+setting, and the proof does not use it.
 
 Source: Y. Iwasa, F. Michor and M. A. Nowak, "Stochastic tunnels in evolutionary
 dynamics", Genetics 166 (2004), 1571–1579, pp. 1573–1574, equations (4) and (7),
@@ -707,8 +707,8 @@ public theorem moran_tunneling_rate (N : ℕ) (r a u₁ u₂ : ℝ)
             V ⟨i, Nat.lt_succ_of_lt hiN⟩)) *
           ((N : ℝ) - i) / ((i : ℝ) * r + ((N : ℝ) - i))
     := by
-  -- As documented above, `hr₁` restricts the statement to the source's setting; the proof
-  -- does not require this upper bound.
+  -- `hr₁` is kept only to match the source's setting, as the docstring says; the proof does
+  -- not use it.
   have _ := hr₁
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
