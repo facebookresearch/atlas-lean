@@ -9,18 +9,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
-public import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
-
 /-!
 # Eventual periodicity of the rounding-indicator sums
 
-The correction term `deltaZeroSumCorrection` and the eventual periodicity statement
-`sum_higherANumberDelta_periodic` describe sums of the rounding indicator.
+`MetaMathlibExt.sum_higherANumberDelta_periodic` proves eventual periodicity of the correction
+term `MetaMathlibExt.deltaZeroSumCorrection` and expresses sums of the rounding indicator
+`MetaMathlibExt.higherANumberDelta` as exponential and linear terms plus a periodic remainder.
+
+## Main results
+
+* `MetaMathlibExt.sum_higherANumberDelta_periodic`
 
 Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
 *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,

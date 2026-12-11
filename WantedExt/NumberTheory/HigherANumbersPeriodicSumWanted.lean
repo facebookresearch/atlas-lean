@@ -47,11 +47,9 @@ theorem `higherANumberLatticeCount_period_small_d` is proved in
 `sum_higherANumberDelta_by_exponent` in
 `MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`,
 `sum_higherANumberDelta_eq` in
-`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq`,
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq`, and
 `sum_floor_difference` in
-`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference`, and
-`sum_higherANumberDelta_periodic` in
-`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaPeriodic`.
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference`.
 Statements follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
 -/
 
