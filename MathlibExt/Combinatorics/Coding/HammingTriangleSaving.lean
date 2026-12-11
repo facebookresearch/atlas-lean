@@ -17,9 +17,11 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Exponential triangle saving in the one-fifth binary distance graph
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 asks for an asymptotic power
+saving for binary triangles at $d=n/5$. Here the strict cutoff is floored for all lengths and
+an explicit exponent and prefactor are proved; the independent-set conclusion is not included.
 -/
 
 set_option linter.style.whitespace true
@@ -65,9 +67,11 @@ binary Hamming graph has weight at least $7^{7b}$, assigning weight seven to an 
 coordinate and one to any other. The total weight of all ordered triples is $20^n$, giving
 the stated integer bound before any limiting argument.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 (weighted counting step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(2)–(3), pp. 90–91 asks for triangle counting
+and an asymptotic saving. The finite weight-seven argument for ordered triples and its $20^n$
+total are proved here. -/
 theorem weighted_count (n b : ℕ) (hb : 10 * b ≤ n) :
     (orderedTriangles (fifthGraph n)).card * 7 ^ (7 * b) ≤ 20 ^ n := by
   let T := orderedTriangles (fifthGraph n)
@@ -100,9 +104,11 @@ When $b>0$ and $10b+10\le n$, the strict one-fifth graph on length-$n$ binary wo
 maximum degree at least $\binom{10b}{2b}$. Every weight-$2b$ word is a neighbor of zero:
 the extra ten positions in the length hypothesis keep this shell inside the strict cutoff.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 (degree lower bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 asks for an asymptotic comparison
+to the maximum degree. The interior-shell lower bound $\binom{10b}{2b}$ under $10b+10\le n$ is
+an auxiliary estimate proved here. -/
 theorem shell_le_degree {n b : ℕ} (hb : 0 < b) (hn : 10 * b + 10 ≤ n) :
     (10 * b).choose (2 * b) ≤ (fifthGraph n).maxDegree := by
   let G := fifthGraph n
@@ -189,9 +195,11 @@ degree, and put $b=\lfloor n/10\rfloor-1$. Its ordered triangle count is at most
 $10^{19}2^n\Delta^2\theta^b$, where $\theta=10^{10}/(7^7\,128^2)<1$. The bound holds
 across all residue classes of $n$, not only along multiples of ten.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 (exponential triangle saving).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 asks for a big-O saving for
+unordered triangles. The explicit exponential factor for ordered triangles and the treatment of
+all residues of $n$ with a floored cutoff are proved here.
 -/
 theorem exponential_saving :
     let θ := (10 : ℝ)^10 / (7^7 * 128^2)
@@ -218,9 +226,11 @@ strictly below $\lfloor n/5\rfloor$, and write $\Delta$ for the graph's maximum 
 number of unordered triangles is at most $10^{19} N\Delta^{39/20}$, so one may take
 $\eta=1/20$ in the saving over $N\Delta^2$. No independent-set or coding bound is claimed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 (explicit exponent). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 asks for some $\eta>0$ in an
+asymptotic triangle bound. Here the proof gives $\eta=1/20$ and prefactor $10^{19}$ for
+unordered triangles with the floored strict cutoff. -/
 theorem triangle_power_saving : ∀ᶠ n : ℕ in atTop, let G := fifthGraph n
     ((G.cliqueFinset 3).card : ℝ) ≤ 10^19 * 2^n * (G.maxDegree : ℝ) ^ (39 / 20 : ℝ) := by
   have hbase : A ≤ (128 : ℝ) ^ (39 / 20 : ℝ) := by

@@ -32,9 +32,10 @@ For the binary length-$300$ graph joining distinct words at distance below $60$,
 number of ordered triangles is at most $2^{300}\Delta^2$. Here $\Delta$ is the actual maximum
 degree of this graph, not the size of an ambient ball with a different cutoff.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 (finite diagnostic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.10(3), pp. 90–91 asks for an asymptotic saving.
+The finite tenfold bound for ordered triangles at $n=300$ is a diagnostic proved here. -/
 theorem tenfold : let G := fifthGraph 300
     10 * (orderedTriangles G).card ≤ 2 ^ 300 * G.maxDegree ^ 2 := by
   intro G
