@@ -25,4 +25,4 @@ Attach the quadratic formula for the two preimages and the reciprocal-root modul
 
 ## Sources
 
-- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, chapter 6, [“Joukowsky Airfoil,” subsection “The Joukowsky map”](https://complex-analysis.com/content/joukowsky_airfoil.html#section1), the inverse-quadratic display and the fibre classification immediately following it.
+- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, site version released in 2024, read 11 December 2026 (ISBN 978-0-6485736-0-9), chapter 6, [“Joukowsky Airfoil,” subsection “The Joukowsky map”](https://complex-analysis.com/content/joukowsky_airfoil.html#section1), the inverse-quadratic display and the fibre classification immediately following it.
