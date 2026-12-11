@@ -23,8 +23,11 @@ $f$ first over each binary law and then over the mixture gives $\sum_xQ_x f(P_x/
 Thus the mixture weights do not depend on which divergences are compared.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.4, Theorem 7.13, proof of Claim 2, pp. 128–130, for finite alphabets
-and positive reference weights. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §7.4, proof of Claim 2 of Theorem 7.13 (Harremoës–Vajda), pp. 128–130. The
+proof decomposes a finite pair of laws into binary components to compare two divergences. For
+positive reference weights, this formalization constructs a common mixture explicitly and proves
+its identity for every real function of the likelihood ratio.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem binary_divergence_mixtures {X : Type*} [Fintype X] (P Q : X → ℝ)
     (hp : ∀ x, 0 ≤ P x) (hq : ∀ x, 0 < Q x) (pn : ∑ x, P x = 1) (qn : ∑ x, Q x = 1) :
     ∃ (w b l u : Option (X × X) → ℝ), (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧
