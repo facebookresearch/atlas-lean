@@ -33,9 +33,10 @@ a sequence $(u_n)_{n\ge0}$ tends to $a\in X$ if and only if for each strictly in
 map $i:\mathbb N\to\mathbb N$ there is a strictly increasing $j:\mathbb N\to\mathbb N$
 with $u_{i(j(k))}\to a$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.3, Exercise 7.3.13, p. 278, and §2.3,
-Exercise 2.3.11, p. 82, https://www.jirka.org/ra/. The former states the equivalence for
-metric spaces; the arbitrary topological space formulation is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.3, Exercise 7.3.13, p. 278, and §2.3, Exercise 2.3.11, p. 82, https://www.jirka.org/ra/. The
+metric equivalence and the real-sequence criterion are posed there. The arbitrary topological
+setting is derived here. -/
 theorem tendsto_iff_all_subseq_have_further_subseq {X : Type*} [TopologicalSpace X]
     (u : ℕ → X) (a : X) : Tendsto u atTop (𝓝 a) ↔ ∀ i : ℕ → ℕ, StrictMono i →
       ∃ j : ℕ → ℕ, StrictMono j ∧ Tendsto (fun k ↦ u (i (j k))) atTop (𝓝 a) := by
@@ -54,9 +55,10 @@ $(X,d)$ fix $a\in X$. A sequence $(u_n)_{n\ge0}$ has unbounded range if and only
 is a strictly increasing $i:\mathbb N\to\mathbb N$ such that $k<d(u_{i(k)},a)$ for every
 nonnegative integer $k$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.11(a), p. 82,
-https://www.jirka.org/ra/. The exercise asks for boundedness of a real sequence under a
-further-subsequence hypothesis. This quantitative pseudometric criterion is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.11(a), p. 82, https://www.jirka.org/ra/. The exercise asks for boundedness of
+a real sequence under a further-subsequence hypothesis. This quantitative pseudometric criterion
+is derived here. -/
 theorem unbounded_range_iff_exists_strictMono_dist_gt {α : Type*} [PseudoMetricSpace α]
     (u : ℕ → α) (a : α) : ¬ Bornology.IsBounded (range u) ↔
       ∃ i : ℕ → ℕ, StrictMono i ∧ ∀ k : ℕ, (k : ℝ) < dist (u (i k)) a := by
@@ -82,9 +84,10 @@ that for every strictly increasing map $i:\mathbb N\to\mathbb N$, some strictly 
 $j:\mathbb N\to\mathbb N$ has $u_{i(j(k))}\to a$. Then the range of $u$ is bounded and
 $u_n\to a$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.11(a,b), p. 82, and §7.3,
-Exercise 7.3.13, p. 278, https://www.jirka.org/ra/. The two conclusions are asked for real
-sequences; their extension to pseudometric spaces is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.11(a,b), p. 82, and §7.3, Exercise 7.3.13, p. 278, https://www.jirka.org/ra/.
+The two conclusions are asked for real sequences; their extension to pseudometric spaces is
+derived here. -/
 theorem bounded_and_tendsto_of_further_subsequences {X : Type*} [PseudoMetricSpace X]
     (u : ℕ → X) (a : X) (h : ∀ i : ℕ → ℕ, StrictMono i → ∃ j : ℕ → ℕ, StrictMono j ∧
       Tendsto (fun k ↦ u (i (j k))) atTop (𝓝 a)) :
