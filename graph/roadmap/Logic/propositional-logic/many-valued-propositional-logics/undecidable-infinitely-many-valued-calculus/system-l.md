@@ -22,14 +22,6 @@ The source states: "$\exists_x$: We consider all elements $(x, j, k)$ in $N \tim
 
 The page adds that $N = \{1, 2, 3, \dots\}$, the range of the indices in the source's definitions, and that $\neg$ and $\vee$ act entry by entry, which the source calls the usual way.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Nakamura, "On a propositional calculus whose decision problem is recursively unsolvable", *Nagoya Mathematical Journal* 38, 1970, pp. 145–152, [doi:10.1017/S0027763000013593](https://doi.org/10.1017/S0027763000013593); read in the published version, as page images of the open-access copy on Cambridge Core: §1, pp. 145–146.
