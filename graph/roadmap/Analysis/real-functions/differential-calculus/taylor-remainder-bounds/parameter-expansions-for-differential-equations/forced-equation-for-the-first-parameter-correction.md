@@ -21,7 +21,7 @@ For each fixed time in the common local interval, $\phi(t,t_0,x_0,\varepsilon)=y
 
 ## Expansion
 
-Attach differentiation of (2.55) in the scalar parameter and the chain rule at the unperturbed solution, giving the inhomogeneous term and the zero initial derivative in (2.58), §2.5, p. 48.
+Attach the commutation of time and parameter differentiation for the solution, using (2.51) with the parameter adjoined as a constant state, and the chain rule giving the forced equation with zero initial value in (2.58) (§§2.4–2.5, pp. 46–48).
 
 ## Sources
 

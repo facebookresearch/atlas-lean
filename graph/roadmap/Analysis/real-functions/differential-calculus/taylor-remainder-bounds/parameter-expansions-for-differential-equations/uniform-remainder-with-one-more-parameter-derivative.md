@@ -19,10 +19,12 @@ for all $t\in I$ and all sufficiently small $|h|$, with one $C$ independent of $
 - [Joint smoothness in the times, initial state and parameter](joint-smoothness-in-time-data-and-parameters.md)
 - [Parameter Taylor expansion from coefficient equations](parameter-taylor-expansion-from-coefficient-equations.md)
 - [Taylor's theorem with the Lagrange remainder](../../taylor-theorem-with-lagrange-remainder.md): apply the scalar estimate to the individual components.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): choose a smaller closed time–parameter rectangle inside the smoothness neighborhood.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the norm of the continuous parameter derivative of order $k+1$ is bounded on that rectangle.
 
 ## Expansion
 
-Attach the common bound for the continuous parameter derivative of order $k+1$ on a local product with compact closure, used in the uniform Taylor estimate following (2.62), §2.5, p. 50.
+Apply the componentwise Taylor bounds with the same derivative bound throughout a smaller time–parameter rectangle to obtain the uniform estimate following (2.62), §2.5, p. 50.
 
 ## Sources
 

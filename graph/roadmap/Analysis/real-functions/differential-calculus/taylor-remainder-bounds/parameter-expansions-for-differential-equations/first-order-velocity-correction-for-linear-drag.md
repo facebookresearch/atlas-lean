@@ -6,6 +6,8 @@ $$
 v(t,\varepsilon)=-gt+\frac{g t^2}{2}\,\varepsilon+o(\varepsilon).
 $$
 
+This approximation is for fixed time; it is not uniform for all $t\ge0$.
+
 ## Depends on
 
 - [Solution map with an external parameter](solution-map-with-an-external-parameter.md)

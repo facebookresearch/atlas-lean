@@ -12,6 +12,8 @@ The parameter is kept constant during the evolution; $s$ and $t$ denote the star
 
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Real $n$-space with the Euclidean norm](../../../../function-spaces/radial-sobolev-embedding/rn.md): the state and the external parameter lie in finite-dimensional real spaces.
+- [Topological space](../../../../../Topology/topological-spaces/topological-space.md): the time–state and parameter domains are open in their Euclidean topologies.
 
 ## Sources
 

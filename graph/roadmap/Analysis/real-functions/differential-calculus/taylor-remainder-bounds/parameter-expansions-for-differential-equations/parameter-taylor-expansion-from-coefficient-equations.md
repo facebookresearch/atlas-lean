@@ -29,7 +29,7 @@ with the differential equation used for each $0\le j\le k$. The little-$o$ asser
 
 ## Expansion
 
-Attach the repeated chain rule or equivalently the comparison of parameter Taylor coefficients in the differential equation used to obtain (2.61)–(2.62), §2.5, pp. 49–50.
+Attach the identification of the time derivatives of the parameter coefficients by (2.51) on the augmented system and Teschl’s comparison of coefficients in (2.60)–(2.62) (§§2.4–2.5, pp. 46–50).
 
 ## Sources
 
