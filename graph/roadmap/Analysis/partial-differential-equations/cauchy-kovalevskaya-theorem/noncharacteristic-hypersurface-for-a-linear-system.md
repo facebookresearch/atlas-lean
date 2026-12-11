@@ -1,6 +1,6 @@
 # Noncharacteristic hypersurface for a linear system
 
-Let $P(x,\partial)=\sum_{|\alpha|\le m} A_\alpha(x)(-i\partial)^\alpha$ be a linear differential operator of order $m$ with square matrix coefficients. At a point $x_0$ of a regular hypersurface $\phi=0$, so that $D\phi(x_0)\ne0$, form the principal symbol using only order-$m$ coefficients:
+Let $P(x,\partial)=\sum_{|\alpha|\le m} A_\alpha(x)(-i\partial)^\alpha$ be a linear differential operator of order $m$ with square matrix coefficients. At a point $x_0$ of a regular hypersurface $\phi=0$, where $\phi$ has $m$ continuous derivatives and $D\phi(x_0)\ne0$, form the principal symbol using only order-$m$ coefficients:
 
 $$\Lambda(x_0,\xi)=\sum_{|\alpha|=m} A_\alpha(x_0)\xi^\alpha,\qquad \xi^\alpha=\prod_j\xi_j^{\alpha_j}.$$
 
