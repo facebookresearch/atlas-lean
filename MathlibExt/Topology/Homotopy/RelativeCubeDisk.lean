@@ -22,7 +22,7 @@ onto its boundary sphere. The point representing the collapsed faces can be pres
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher / AT / AT.pdf, PDF dated 26 October 2022), §4.1, p. 343.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §4.1, p. 343.
   Page numbers here are those of that edition.
 -/
 
@@ -200,13 +200,8 @@ private theorem roundBody (n : ℕ) : ∃ e : ((V n) × ℝ) ≃ₜ E n,
   let L : ((V n) × ℝ) ≃L[ℝ] E n := ContinuousLinearEquiv.ofFinrankEq (by simp)
   let K := L '' body n
   have hkc : Convex ℝ K := body_convex.linear_image L.toLinearMap
-  have hcomp : IsCompact (body n) := by
-    have he : Set.range (fun p : (I^(Fin n)) × I ↦ (project p).val) = body n := by
-      ext a; constructor
-      · rintro ⟨p, rfl⟩; exact (project p).2
-      · intro ha; obtain ⟨p, hp⟩ := project_onto (⟨a, ha⟩ : body n)
-        exact ⟨p, congrArg Subtype.val hp⟩
-    rw [← he]; exact isCompact_range (continuous_subtype_val.comp project_cont)
+  have hcomp : IsCompact (body n) :=
+    isCompact_iff_compactSpace.mpr (Function.Surjective.compactSpace project_cont project_onto)
   have hki : (interior K).Nonempty := by
     change (interior (L.toHomeomorph '' body n)).Nonempty
     rw [← L.toHomeomorph.image_interior]
@@ -232,7 +227,7 @@ The inverse image of the boundary sphere is precisely the boundary of the cube. 
 there are no vertical sides and the two ends of the interval map to distinct boundary points.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.1, p. 343, for the cube - to - disk identification of triples. -/
+online edition, §4.1, p. 343, for the cube-to-disk identification of triples. -/
 theorem exists_relativeDiskQuotient (n : ℕ)
     (s : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
     ∃ q : C((I^(Fin n)) × I, closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1),
