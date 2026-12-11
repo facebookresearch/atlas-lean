@@ -42,9 +42,11 @@ additively with $t$ bits. For a unit $u$, a received word $y$ of length $2t$, an
 $T$ of accepted noise words, return the unique field symbol $a$ for which subtracting its
 Wozencraft encoding from $y$ leaves an element of $T$. Return `none` for no match or a tie.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (typical-noise decoding). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196, asks for a decoder under BSC noise
+but does not prescribe one. The unique accepted-noise-set decoder with failure on ties is
+defined here. -/
 def decode (φ : F ≃+ (Fin t → ZMod 2)) (u : Fˣ) (T : Finset (Fin (t + t) → ZMod 2))
     (y : Fin (t + t) → ZMod 2) : Option F :=
   let C := cand φ u T y
@@ -55,9 +57,11 @@ received noise $z$ and allowed noise set $T$ in length $2t$, retain units $u$ fo
 nonzero message difference $d$ has $z-E_u(d)\in T$, with $E_u$ the Wozencraft encoder. This
 counts competitors independently of the transmitted field symbol. It does not require $z\in T$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (competing-message event). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196. The exercise asks for reliability of
+Wozencraft codes. The set of competing multipliers for a particular noise word and an arbitrary
+allowed set is introduced here. -/
 def competitors (φ : F ≃+ (Fin t → ZMod 2)) (T : Finset (Fin (t + t) → ZMod 2))
     (z : Fin (t + t) → ZMod 2) :=
   univ.filter fun u : Fˣ ↦ ∃ d : F, d ≠ 0 ∧ z - wozencraftEncode φ u d ∈ T
@@ -74,9 +78,11 @@ field labeling, allowed noise set $T$ and length-$2t$ noise word $z$, the decode
 transmitted symbol $a$ exactly when $z\in T$ and $u$ has no competing message difference for
 that noise. This holds pointwise in $z$, not merely after averaging over transmitted messages.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (translation of the decoding event).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196, asks for a maximal-error BSC
+guarantee. The pointwise, message-independent success criterion for this specific decoder is
+proved here.
 -/
 theorem decode_correct_iff (φ : F ≃+ (Fin t → ZMod 2)) (u : Fˣ) (T : Finset (Fin (t + t) → ZMod 2))
     (z : Fin (t + t) → ZMod 2) (a : F) :
@@ -106,9 +112,11 @@ theorem decode_correct_iff (φ : F ≃+ (Fin t → ZMod 2)) (u : Fˣ) (T : Finse
 field labeling, fix any length-$2t$ word $z$ and allowed noise set $T$. The number of nonzero
 multipliers admitting a competitor is at most $|T|$. No distribution on $z$ is assumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (disjoint nonzero blocks). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.3, proof of Theorem 10.3.1, p. 194, counts at most one
+multiplier for a fixed nonzero codeword. For the reliability question of §10.5, Exercise 10.5,
+p. 196, the bound of |T| competitors for fixed noise is proved here. -/
 theorem card_competitors_le (φ : F ≃+ (Fin t → ZMod 2)) (T : Finset (Fin (t + t) → ZMod 2))
     (z : Fin (t + t) → ZMod 2) : (competitors φ T z).card ≤ T.card := by
   let D := competitors φ T z
@@ -137,9 +145,11 @@ additive noise, the same for every message. For uniform nonzero multiplier the e
 at most $\nu(T^c)+\min(1,|T|/(2^t-1))$ for each message. A single multiplier meets this bound
 for every message simultaneously. The denominator counts units and is positive for such a field.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (finite ensemble error). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196, asks about BSC error. The estimate
+ν(Tᶜ)+min(1,|T|/(2^t−1)) and simultaneous message guarantee for a general additive noise law
+are proved here. -/
 theorem additive_error_bound (φ : F ≃+ (Fin t → ZMod 2)) (ν : Measure (Fin (t + t) → ZMod 2))
     [IsProbabilityMeasure ν] (T : Finset (Fin (t + t) → ZMod 2)) :
     let b := ν.real {z | z ∉ T} + min 1 ((T.card : ℝ) / ((2 : ℝ) ^ t - 1))
@@ -218,9 +228,11 @@ $p<r\le1/2$ and search the closed ball of error weight at most $\lfloor2tr\rfloo
 for every message, error at most $\exp(-4t(r-p)^2)+2\exp(-t(\ln2-2h(r)))$, with $h$ binary
 entropy in nats. The second term decays when $h(r)/\ln2<1/2$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (finite BSC estimate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196. It asks for exponential BSC
+reliability without these constants. The closed-ball decoder and the two finite exponential
+terms, using binary entropy in nats, are derived here. -/
 theorem exists_bsc_unit (φ : F ≃+ (Fin t → ZMod 2)) (ht : 0 < t) (p : unitInterval) {r : ℝ}
     (hpr : (p : ℝ) < r) (hr : r ≤ 1 / 2) :
     let T := Hamming.ball (0 : Fin (t + t) → ZMod 2) ⌊r * (t + t : ℕ)⌋₊
@@ -261,9 +273,11 @@ words of length $2t$. For that multiplier the same typical-noise decoder has err
 $\exp(-\gamma t)$ for every transmitted message. No statement at the threshold or for other
 rates is made.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.5, p. 196 (strict half-rate reliability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.5, p. 196. The exercise asks for a multiplier
+and a decoder with error at most 2^(−γt) at every t below the half-rate threshold. Here the
+typical-noise decoder gives exp(−γt) for every sufficiently large t and every message. -/
 theorem eventually_reliable (p : unitInterval) (hp : (p : ℝ) < 1 / 2)
     (hH : binEntropy p / log 2 < 1 / 2) :
     ∃ r ∈ Set.Ioo (p : ℝ) (1 / 2), ∃ γ : ℝ, 0 < γ ∧ ∃ N : ℕ, ∀ t ≥ N,
