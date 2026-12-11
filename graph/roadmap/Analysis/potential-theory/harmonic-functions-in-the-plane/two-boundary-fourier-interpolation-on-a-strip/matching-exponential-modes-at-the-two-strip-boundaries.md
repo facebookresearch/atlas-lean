@@ -11,10 +11,9 @@ Neither exponential is discarded: the vertical interval is finite and there are 
 - [Dirichlet traces on a horizontal strip](dirichlet-traces-on-a-horizontal-strip.md)
 - [Exp Solution](../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md)
 
-## Proof depends on
+## Expansion
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): on each compact interval inside $(0,b)$ the height equation makes $e^{-ky}(U'+kU)$ and $e^{ky}(U'-kU)$ constant, componentwise. This gives the two exponential modes throughout the interior; take traces to impose the two boundary equations.
+Attach the distinct-characteristic-root solution of the height equation in (5.3.15)–(5.3.17), p. 200, used in the strip boundary system (5.3.29)–(5.3.30), p. 202.
 
 ## Sources
 
