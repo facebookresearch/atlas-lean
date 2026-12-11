@@ -75,18 +75,12 @@ private lemma bijective_left_iff (B : M →ₗ[R] N →ₗ[R] R) :
     funext z; obtain ⟨x, rfl⟩ := (T(M)).mkQ_surjective z
     exact LinearMap.ext fun _ => rfl
   rw [← dualPull_bijective.of_comp_iff' (induced B), comp]
-  constructor
-  · rintro ⟨hi, hs⟩
-    refine ⟨le_antisymm ?_ (torsion_le B), ?_⟩
-    · intro x hx
-      apply (Submodule.Quotient.mk_eq_zero _).mp
-      apply hi
-      exact hx.trans (map_zero f).symm
-    · intro g; obtain ⟨z, hz⟩ := hs g; obtain ⟨x, rfl⟩ := (T(M)).mkQ_surjective z
-      exact ⟨x, hz⟩
-  · rintro ⟨hk, hs⟩
-    refine ⟨ker_eq_bot.mp ((T(M)).ker_liftQ_eq_bot B (torsion_le B) hk.le), ?_⟩
-    intro g; obtain ⟨x, rfl⟩ := hs g; exact ⟨(T(M)).mkQ x, rfl⟩
+  change (Injective f ∧ Surjective f) ↔ _
+  rw [← range_eq_top, ← range_eq_top (f := B), ← ker_eq_bot]
+  dsimp only [f]
+  rw [Submodule.ker_liftQ, Submodule.range_liftQ, eq_bot_iff, Submodule.map_le_iff_le_comap,
+    Submodule.comap_bot, Submodule.ker_mkQ]
+  exact and_congr_left' ⟨fun hk ↦ le_antisymm hk (torsion_le B), fun hk ↦ hk.le⟩
 
 private lemma induced_flip (B : M →ₗ[R] N →ₗ[R] R) : induced B.flip = (induced B).flip := by
   apply LinearMap.ext; intro y; apply LinearMap.ext; intro x
@@ -113,9 +107,6 @@ theorem isPerfPair_iff (B : M →ₗ[R] N →ₗ[R] R) : (induced B).IsPerfPair 
 private def spanEquiv (x : M) (hi : Injective (toSpanSingleton R M x)) : R ≃ₗ[R] R ∙ x :=
   (LinearEquiv.ofInjective _ hi).trans (LinearEquiv.ofEq _ _ (range_toSpanSingleton x))
 
-private lemma spanEquiv_one (x : M) (hi : Injective (toSpanSingleton R M x)) :
-    spanEquiv x hi 1 = ⟨x, mem_span_singleton_self x⟩ := Subtype.ext (one_smul R x)
-
 private lemma summand_of_value {x : M} {f : Dual R M} (h : f x = 1) :
     Injective (toSpanSingleton R M x) ∧ IsCompl (R ∙ x) (ker f) := by
   have left : LeftInverse f (toSpanSingleton R M x) := fun r => by
@@ -131,14 +122,11 @@ private lemma summand_of_value {x : M} {f : Dual R M} (h : f x = 1) :
 
 private lemma value_of_summand {x : M} (hi : Injective (toSpanSingleton R M x)) {K : Submodule R M}
     (hK : IsCompl (R ∙ x) K) : IsUnimodular R x := by
-  let e := spanEquiv x hi
-  let p := (R ∙ x).projectionOnto K hK
+  let i := toSpanSingleton R M x
+  have hc : IsCompl (range i) K := by simpa [i,range_toSpanSingleton] using hK
   apply Module.isUnimodular_iff.mpr
-  refine ⟨e.symm.toLinearMap.comp p, ?_⟩
-  have hx : x ∈ R ∙ x := mem_span_singleton_self x
-  change e.symm (p x) = 1
-  rw [show p x = ⟨x, hx⟩ from (R ∙ x).projectionOnto_apply_left hK ⟨x, hx⟩,
-    ← spanEquiv_one x hi]; exact e.symm_apply_apply _
+  refine ⟨linearProjOfIsCompl K i hi hc, ?_⟩
+  simpa [i] using linearProjOfIsCompl_apply_left K i hi hc 1
 
 /-- **The complement given by a normalized partner.**
 Let $B:M\times N\to R$ be bilinear over a commutative ring. If $B(x,y)=1$, the map
@@ -203,14 +191,10 @@ author's online edition, §3.3, Example 3.40, p. 250, for evaluation against mul
 complementary power in projective space. The ideal statement modulo torsion is derived here. -/
 theorem range_of_cyclic_quotient (B : M →ₗ[R] N →ₗ[R] R) (x : M) (y : N)
     (hy : R ∙ (T(N)).mkQ y = ⊤) : range (B x) = Ideal.span {B x y} := by
-  apply le_antisymm
-  · rintro _ ⟨z, rfl⟩
-    have hz : (T(N)).mkQ z ∈ R ∙ (T(N)).mkQ y := hy ▸ mem_top
-    obtain ⟨r, hr⟩ := mem_span_singleton.mp hz
-    apply mem_span_singleton.mpr; refine ⟨r, ?_⟩
-    have e := congrArg (induced B ((T(M)).mkQ x)) hr
-    simpa only [map_smul, induced_mk] using e
-  · apply Ideal.span_le.mpr; rintro z (rfl : z = B x y); exact ⟨y, rfl⟩
+  let q := (T(N)).liftQ (B x) (vanishes (B x))
+  calc
+    range (B x) = range q := ((T(N)).range_liftQ (B x) _).symm
+    _ = _ := by rw [range_eq_map, ← hy, Submodule.map_span, Set.image_singleton];rfl
 
 /-- **A single complementary generator tests primitivity.**
 For a scalar-valued bilinear pairing over a commutative ring $R$, assume every functional
