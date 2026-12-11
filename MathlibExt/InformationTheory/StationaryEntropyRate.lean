@@ -17,9 +17,13 @@ import MathlibExt.Probability.ProbabilityMassFunction.Expectation
 
 All entropies are in bits. The relative-entropy inequality is summed directly over the atoms;
 no truncation or finite-alphabet approximation is needed. The two endpoint-truncation laws
-encode stationarity without assuming the infinite path law is atomic. See Polyanskiy and Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-§6.3, Definition 6.2 and Theorem 6.3 (a)–(d), pp. 109–110.
+encode stationarity without assuming the infinite path law is atomic.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §6.3, Definition 6.2 and Theorem 6.3(a)–(d), pp. 109–110, for
+stationary processes. Here the two limits are identified for finite one-symbol entropy. With
+infinite one-symbol entropy only the normalized block limit is asserted.
 -/
 
 public section
@@ -153,7 +157,9 @@ shorter block.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §6.3, the shift-invariance condition preceding Theorem 6.3. -/
+version of August 16, 2024, §6.3, p. 109, for time-shift invariance of finite-dimensional
+process laws. The two endpoint conditions here encode stationarity directly on
+consecutive-block laws. -/
 structure IsStationaryBlockLaw {α : Type*} (p : (n : ℕ) → PMF (Fin n → α)) : Prop where
   map_init (n : ℕ) : (p (n + 1)).map (fun x ↦ Fin.init x) = p n
   map_tail (n : ℕ) : (p (n + 1)).map (fun x ↦ Fin.tail x) = p n
@@ -405,7 +411,9 @@ normalized entropy of a block has a limit in $[0,+\infty]$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, Definition 6.2 and Theorem 6.3(d). -/
+version of August 16, 2024, §6.3, Definition 6.2 and the normalized block limit in Theorem
+6.3(d), pp. 109–110. The infinite one-symbol entropy case is proved here from block
+monotonicity, without identifying the limit with a conditional entropy limit. -/
 theorem IsStationaryBlockLaw.exists_entropyRate (hp : IsStationaryBlockLaw p) :
     ∃ L, HasEntropyRate p L := by
   by_cases hf : entropyBits (p 1) < ⊤
