@@ -249,6 +249,14 @@ def IsPrincipal (L D α : ℝ) (h : ℝ → ℝ) (μ : ℝ) : Prop :=
   (∃ φ, RobinMode L D α h μ φ ∧ ∀ x ∈ Icc 0 L, 0 < φ x) ∧
     ∀ ν φ, RobinMode L D α h ν φ → μ ≤ ν
 
+/-- The invader sees the net growth of the other species in the light field shaded by the resident
+alone. At depth `x`, the resident biomass coordinate is `∫₀ˣ v(y) dy` and the invader's is zero.
+
+Hypotheses: the resident is species `i` with density profile `v`; the action factors are one.
+Sources: Heggerud, Lam and Wang, journal Proposition 3.4, equations (13)–(14). -/
+noncomputable def Column.invasionPotential (m : Column) (i : Bool) (v : ℝ → ℝ) (x : ℝ) : ℝ :=
+  m.netGrowth (!i) x (fun j => if j = i then ∫ y in 0..x, v y else 0)
+
 /-- A resident profile of species `i` shades the *other* species at depth `x` through the
 resident's integrated biomass on `[0,x]`. The invader's cumulative biomass is zero. `μ` is the
 principal Robin eigenvalue of the invader for exactly that potential.
@@ -257,7 +265,7 @@ Hypotheses: the chosen resident profile enters only its own species’ shading c
 Sources: Heggerud, Lam and Wang, journal Proposition 3.4, equations (13)–(14). -/
 def Column.InvasionRate (m : Column) (i : Bool) (v : ℝ → ℝ) (μ : ℝ) : Prop :=
   IsPrincipal m.L (m.diffusion (!i)) (m.drift (!i))
-    (fun x => m.netGrowth (!i) x (fun j => if j = i then ∫ y in 0..x, v y else 0)) μ
+    (m.invasionPotential i v) μ
 
 /-- With almost-everywhere disjoint absorption spectra, an invader's principal eigenvalue
 in the presence of *any* resident profile is precisely its empty-column eigenvalue. In
@@ -272,7 +280,43 @@ theorem Column.invasionRate_iff_of_disjoint (m : Column) (i : Bool) (v : ℝ →
   unfold Column.InvasionRate
   have he (x : ℝ) : m.photons (!i) x (fun j => if j = i then ∫ y in 0..x, v y else 0) =
       m.photons (!i) x 0 := m.photons_eq_of_disjoint (!i) x h (by cases i <;> rfl)
-  simp only [Column.netGrowth, he]
+  simp only [Column.invasionPotential, Column.netGrowth, he]
+
+/-- A principal invasion eigenvalue `μ` gives a positive separated mode `U(t,x)=exp(-μt)φ(x)`
+for the invader equation linearized at the resident. Its spatial flux `J` is zero at both ends,
+`∂ₓU=(J+αU)/D`, `∂ₜU=-μU` and `∂ₓJ=(-μ-h)U`, where `h` is the invasion potential. Thus `U`
+grows for a negative eigenvalue and decays for a positive one. This concerns the invader block,
+not nonlinear stability of the two-species system.
+
+Hypotheses: `μ` is a principal invasion eigenvalue at the specified resident profile.
+The mode is asserted on the closed water column, with the flux equation in its interior.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Proposition 3.4 and system (14);
+the time dependence is derived here. -/
+theorem Column.linearized_invader_mode {m : Column} {i : Bool} {v : ℝ → ℝ} {μ : ℝ}
+    (hμ : m.InvasionRate i v μ) : ∃ φ : ℝ → ℝ, (∀ x ∈ Icc 0 m.L, 0 < φ x) ∧
+    let u := fun t x => Real.exp (-μ * t) * φ x
+    ∀ t : ℝ, ∃ J : ℝ → ℝ, ContinuousOn J (Icc 0 m.L) ∧ J 0 = 0 ∧ J m.L = 0 ∧
+      (∀ x ∈ Icc 0 m.L, HasDerivWithinAt (u t)
+        ((J x + m.drift (!i) * u t x) / m.diffusion (!i)) (Icc 0 m.L) x) ∧
+      ∀ x ∈ Ioo 0 m.L, HasDerivAt (fun s => u s x) (-μ * u t x) t ∧
+        HasDerivAt J ((-μ - m.invasionPotential i v x) * u t x) x := by
+  obtain ⟨φ, ⟨_, F, hF, hF₀, hFL, hφ', hF'⟩, hφ⟩ := hμ.1
+  refine ⟨φ, hφ, ?_⟩
+  intro t
+  let c := Real.exp (-μ * t)
+  refine ⟨fun x => c * F x, continuousOn_const.mul hF, by simp [hF₀], by simp [hFL], ?_, ?_⟩
+  · intro x hx
+    apply ((hφ' x hx).const_mul c).congr_deriv
+    dsimp only [c]
+    ring
+  · intro x hx
+    constructor
+    · apply ((((hasDerivAt_id t).const_mul (-μ)).exp).mul_const (φ x)).congr_deriv
+      simp only [id_eq, mul_one]
+      ring
+    · apply ((hF' x hx).const_mul c).congr_deriv
+      dsimp only [c]
+      ring
 
 /-- For `L,D>0` and a continuous potential `h` on `[0,L]`, if its exponentially weighted
 integral `∫₀ᴸ exp((α/D)x) h(x) dx` is positive, every principal Robin eigenvalue is negative.

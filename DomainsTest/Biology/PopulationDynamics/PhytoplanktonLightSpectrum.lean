@@ -36,7 +36,7 @@ example (c : ℝ) : RobinMode 1 1 0 (fun _ => c) (-c) (fun _ => 1) := by
   · intro x _
     simpa using (hasDerivAt_const x (1 : ℝ)).hasDerivWithinAt (s := Icc 0 1)
   · intro x _
-    simpa using hasDerivAt_const x (0 : ℝ)
+    simp
 
 -- The two empty profiles are a stationary pair, but not a positive monoculture.
 example (m : Column) : m.Equilibrium 0 := by
