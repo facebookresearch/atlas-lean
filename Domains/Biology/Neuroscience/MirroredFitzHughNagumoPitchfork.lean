@@ -13,6 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.Dynamics.SquaredOffset
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -218,20 +220,57 @@ private theorem inc_hasDerivAt (b x : ℝ) :
   exact h.congr_deriv (by rw [(hasDerivAt_activation _).deriv]; simp)
 
 private theorem inc_second : iteratedDeriv 2 (increment criticalVoltage) 0 = Real.sqrt 15 := by
-  let s := -1 - criticalVoltage
-  have hval : activation s = 1 - Real.sqrt 15 / 5 := critical_value
-  have hD : deriv activation s = 1 := slope_one
-  have h₀ : HasDerivAt (fun x : ℝ => activation (x - 1 - criticalVoltage)) 1 0 := by
-    have hs := (hasDerivAt_activation s).congr_deriv ((hasDerivAt_activation s).deriv.symm.trans hD)
-    have hs₀ : HasDerivAt activation 1 ((0 : ℝ) - 1 - criticalVoltage) := by simpa [s] using hs
-    simpa only [one_mul] using
-      hs₀.comp 0 (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)
+  have h₀ := (inc_hasDerivAt criticalVoltage 0).add_const (activation (-1 - criticalVoltage))
+  simp only [increment, sub_add_cancel, zero_sub, slope_one] at h₀
   have h' : deriv (increment criticalVoltage) = fun x =>
       5 * activation (x - 1 - criticalVoltage) * (1 - activation (x - 1 - criticalVoltage) / 2) :=
     funext fun x => (inc_hasDerivAt _ x).deriv.trans (hasDerivAt_activation _).deriv
   rw [show 2 = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one, h']
   have h := ((h₀.const_mul 5).mul ((h₀.div_const 2).const_sub 1)).deriv
-  exact h.trans (by simp only [zero_sub, hval]; ring)
+  exact h.trans (by simp only [zero_sub, critical_value]; ring)
+
+/-- At critical current and tuned recovery offset, the transformed slow component is `-εu`
+up to a remainder bounded by a constant times `‖(v,u)‖²` near the origin. This holds for
+all real `b,ε`. Here `k=N′(-1-b)>0`, `V=v-1`, `n=k(v-u)`, and `u̇=V̇-ṅ/k`.
+
+Sources: Franci, Drion and Sepulchre, §3, Lemma 1 at `I=I⋆`, `δ₀=0`,
+https://doi.org/10.1137/120875016. -/
+theorem affine_quadratic_remainder (b ε : ℝ) :
+    let k := deriv activation (-1 - b)
+    let W := fun z : ℝ × ℝ => field b (-activation (-1 - b)) (2 / 3) ε
+      (z.1 - 1) (k * (z.1 - z.2))
+    Asymptotics.IsBigO (nhds 0) (fun z => (W z).1 - (W z).2 / k + ε * z.2)
+      (fun z : ℝ × ℝ => ‖z‖ ^ 2) := by
+  let k := deriv activation (-1 - b)
+  let R := fun z : ℝ × ℝ => (z.1 * z.1) * ((3 - z.1) * (3 : ℝ)⁻¹) -
+    (k * (z.1 - z.2)) * (k * (z.1 - z.2)) - (ε / k) * (increment b z.1 - k * z.1)
+  suffices hR : Asymptotics.IsBigO (nhds 0) R (fun z : ℝ × ℝ => ‖z‖ ^ 2) by
+    convert hR using 1
+    funext z
+    have hz := congrArg Prod.snd (affine_field b 0 0 ε z.1 z.2)
+    dsimp only [Prod.snd] at hz ⊢
+    simp only [add_zero, zero_sub, zero_add] at hz
+    dsimp [R, k]
+    linear_combination hz
+  have h₀ : R 0 = 0 := by simp [R, increment]
+  have ha : AnalyticAt ℝ R 0 := by
+    unfold R increment activation
+    fun_prop
+  have X := hasFDerivAt_fst (𝕜 := ℝ) (p := (0 : ℝ × ℝ))
+  have Y := hasFDerivAt_snd (𝕜 := ℝ) (p := (0 : ℝ × ℝ))
+  have Z := (X.sub Y).const_mul k
+  have D : HasDerivAt (fun v : ℝ => increment b v - k * v) 0 0 := by
+    exact ((inc_hasDerivAt b 0).sub ((hasDerivAt_id (0 : ℝ)).const_mul k)).congr_deriv
+      (by simp [k])
+  have hD : HasFDerivAt R 0 0 := by
+    have h := ((((X.mul X).mul ((X.const_sub 3).mul_const (3 : ℝ)⁻¹)).sub (Z.mul Z)).sub
+      ((D.hasFDerivAt.comp (0 : ℝ × ℝ) X).const_mul (ε / k)))
+    simpa [R, Function.comp_def] using h
+  obtain ⟨p, hp⟩ := ha
+  have h₁ (z : ℝ × ℝ) : p 1 (fun _ => z) = 0 :=
+    DFunLike.congr_fun (hp.hasFDerivAt.unique hD) z
+  simpa [FormalMultilinearSeries.partialSum, Finset.sum_range_succ, hp.coeff_zero,
+    h₀, h₁] using hp.isBigO_sub_partialSum_pow 2
 
 /-- At the selected half-activation voltage, the slope of `N` at `-1-b` is one. At critical
 current and offset the exact reduced equation `G(d,x)=reduced b d 0 x` satisfies
