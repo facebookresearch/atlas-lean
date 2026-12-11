@@ -1,0 +1,48 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.Phylogenetics.ProtractedSpeciationCPP
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+/-! # Boundary and parameter checks for protracted speciation -/
+
+@[expose] public section
+
+open ProtractedSpeciation Real Set
+
+-- In the subcritical example the characteristic polynomial is (s+3)(s+1).
+example (s : ℝ) : s ^ 2 + (2 + (1 + 2) - 1) * s + (1 + 2) * 2 - 1 * 2 - 1 * 1 =
+    (s + 3) * (s + 1) := by ring
+
+example (t : ℝ) : goodScaleFormula 1 1 2 2 (-3) (-1) t =
+    4 / 3 + exp (-3 * t) / 6 - exp (-t) / 2 := by
+  norm_num [goodScaleFormula]
+  ring
+
+-- At b=λ=m=d=1 the characteristic polynomial is s(s+2), not a two-pole formula.
+example (t : ℝ) : goodScaleFormula 1 1 1 1 (-2) 0 t =
+    1 + (exp (-2 * t) - 1 + 2 * t) / 4 := by
+  norm_num [goodScaleFormula]
+  ring
+
+-- The incorrect incipient terminal probability is realized by a continuous trial function.
+example : ¬ EqOn (goodInverseTail (fun _ => 1) (fun _ => 0))
+    (goodScaleFormula 1 1 2 2 (-3) (-1)) (Ici 0) :=
+  (printed_initial_value_contradiction continuousOn_const rfl).2.2
+
+-- Extinction is not a search for an arbitrary matching descendant: the later match loses.
+example : representative 2 false [1, 4] (fun x : ℕ => x % 2) = none := by decide
+example : representative 2 false [4, 1] (fun x : ℕ => x % 2) = some 4 := by decide
+example : representative 2 true [] (fun x : ℕ => x % 2) = some 2 := by decide
+
+-- Equality at the last newly visited ancestor is success, not failure.
+example : ¬ (∀ i ≤ 1, (0 : ℝ) < (if i = 1 then 0 else 1)) := by
+  intro h
+  exact lt_irrefl 0 (by simpa using h 1 le_rfl)
