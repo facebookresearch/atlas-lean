@@ -6,14 +6,14 @@ Let $\Pi = (\mathcal{P}, \mathcal{L}, I)$ be a Desarguesian synthetic projective
 
 ## Depends on
 
-- [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)
+- [Projective space of a vector space over a division ring](../projective-space-of-a-vector-space.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 
 ## Proof depends on
 
-- [Projective completion of an affine plane](projective-completion-of-an-affine-plane.md)
+- [Projective completion of an affine plane](../projective-completion-of-an-affine-plane.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
-- [Fundamental theorem of projective geometry](../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-geometry.md)
+- [Fundamental theorem of projective geometry](../../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-geometry.md)
 
 ## Expansion
 

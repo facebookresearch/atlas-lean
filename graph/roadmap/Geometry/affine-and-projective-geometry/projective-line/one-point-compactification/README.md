@@ -1,5 +1,7 @@
 # The projective line as a line with a point at infinity
 
+The articles study the projective line over a proper nontrivially normed field using one-point compactification, with separate articles on the real and complex cases.
+
 ## One Point
 
 - [Continuous equiv Projectivization](continuous-equiv-projectivization.md)
@@ -8,5 +10,5 @@
 
 ## Projectivization
 
-- [The complex projective line is the Riemann sphere `S²`](complex-projective-line-homeomorph-spher.md)
 - [The real projective line is a circle](real-projective-line-homeomorph-sphere.md)
+- [The complex projective line is the Riemann sphere `S²`](complex-projective-line-homeomorph-spher.md)

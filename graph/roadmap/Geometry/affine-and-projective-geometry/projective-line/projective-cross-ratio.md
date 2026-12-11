@@ -12,11 +12,11 @@ $$[A, B; C, D] = \frac{(c - a)(d - b)}{(c - b)(d - a)} \in K.$$
 
 ## Depends on
 
-- [Existence and uniqueness of a projectivity on projective frames](fundamental-theorem-of-projective-frames.md)
+- [Existence and uniqueness of a projectivity on projective frames](../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-frames.md)
 
 ## Proof depends on
 
-- [Existence and uniqueness of a projectivity on projective frames](fundamental-theorem-of-projective-frames.md)
+- [Existence and uniqueness of a projectivity on projective frames](../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-frames.md)
 
 ## Sources
 
