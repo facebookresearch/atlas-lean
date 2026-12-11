@@ -66,8 +66,11 @@ private theorem run_stop (x : ℕ) (hx : 1 ≤ x) :
 with $x+1$ working states halts on the blank tape with exactly $x+1$ ones. They form a single
 block, and the head stops on its rightmost cell.
 
-Source: T. Radó, "On non-computable functions", Bell System Technical Journal
-41(3):877–884 (1962), Section V, the machine $M_x^0$ in the proof of the Theorem (p. 881). -/
+Source: T. Radó, On non-computable functions, Bell System Technical Journal 41(3) (1962).
+P. Michel, *The Busy Beaver Competition: a historical survey*, v7 (30 November 2022), §2, p. 4,
+<https://arxiv.org/pdf/0906.3749v7>, defines the blank-tape score by counting nonblank cells at
+halt. The construction of an $(x+1)$-state printer for $x\ge1$ that leaves exactly $x+1$
+consecutive ones and halts on the rightmost one is proved here. -/
 theorem exists_block_of_ones_wanted (x : ℕ) (hx : 1 ≤ x) :
     ∃ (M : Machine (x + 1)) (h : Halts M),
       onesAt M (haltTime M h) = x + 1 ∧
