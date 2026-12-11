@@ -1,5 +1,7 @@
 # Convergence of Fourier series
 
+- [Half-range Fourier sine and cosine series](half-range-series/README.md)
+
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
 - [Cesàro means of Fourier series](fourier-cesaro-mean.md)
