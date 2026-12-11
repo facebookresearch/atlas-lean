@@ -1,12 +1,11 @@
-# The concave generalized flow problem
+# Concave generalized flow problem
 
-In a finite directed network with no loops,
-parallel arcs or opposite arcs, each arc $ij$ admits inputs $l_{ij}\le f_{ij}\le u_{ij}$.
-Its continuous, nondecreasing, concave gain $\Gamma_{ij}$ is real or $-\infty$. The excess
-$e_i$ is the total gain delivered to $i$ minus the total flow sent from $i$ and its demand $b_i$.
-The sink formulation maximizes $e_t$ subject to $e_t>-\infty$ and $e_i\ge0$ for $i\ne t$.
-The symmetric formulation minimizes $\sum_i M_i\lambda_i$ over flows within the same bounds
-and slacks $\lambda_i\ge0$ with $e_i+\lambda_i\ge0$ at every node, where all $M_i>0$.
+Let $G = (V, E)$ be a finite loopless directed graph without parallel or oppositely directed arcs. Each arc $ij \in E$ has capacities $l_{ij} \le u_{ij}$ and a continuous, increasing, concave *gain function* $\Gamma_{ij} : [l_{ij}, u_{ij}] \to \mathbb{R} \cup \{-\infty\}$: if $\alpha$ units of flow enter the arc, $\Gamma_{ij}(\alpha)$ units leave it. Each node $i$ has a demand $b_i \in \mathbb{R}$. A *pseudoflow* is a function $f : E \to \mathbb{R}$ with $l \le f \le u$; its *excess* at node $i$ is
+
+$$e_i = \sum_{j : ji \in E} \Gamma_{ji}(f_{ji}) - \sum_{j : ij \in E} f_{ij} - b_i.$$
+
+- In the *sink formulation* there is a distinguished node $t$. A pseudoflow is *feasible* if $e_i \ge 0$ for every $i \ne t$ and $e_t > -\infty$, and the problem is to maximize $e_t$ over feasible pseudoflows.
+- In the *symmetric formulation* each node has a penalty factor $M_i > 0$, and the problem is to minimize the *excess discrepancy* $\sum_{i \in V} M_i \lambda_i$ over pseudoflows $f$ and $\lambda \ge 0$ with $e_i + \lambda_i \ge 0$ for every $i \in V$.
 
 ## Remarks
 
@@ -14,4 +13,4 @@ The source's claims beyond the statement above. Végh (§2, p. 574) gives the po
 
 ## Sources
 
-- L. A. Végh, *Concave generalized flows with applications to market equilibria*, [§2, pp. 574–575](https://personal.lse.ac.uk/veghl/papers/vegh-concave-genflow.pdf#page=2), for the two formulations. The distinguished sink guarantees a nonempty vertex set.
+- L. A. Végh, "Concave generalized flows with applications to market equilibria", *Mathematics of Operations Research* 39(2):573–596, 2014, <https://doi.org/10.1287/moor.2013.0623>: Section 2 (the linear and concave sink formulations, the symmetric formulation, the complexity model and Theorem 1) and Section 3 (the market applications). The source writes $\Gamma$ for the gain functions.
