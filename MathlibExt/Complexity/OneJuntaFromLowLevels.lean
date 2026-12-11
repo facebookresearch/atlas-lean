@@ -47,7 +47,9 @@ coordinate. No balance condition is imposed, and the approximating function need
 a coordinate at all.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Friedgut–Kalai–Naor theorem, p. 61, and Exercise 2.49, p. 65. -/
+May 2021 edition, The FKN theorem, p. 61, assumes concentration on the singleton level.
+Exercise 2.49, p. 65, asks for the one-junta conclusion when the empty coefficient is also
+retained. The stated universal-constant version including zero input bits is proved here. -/
 theorem one_junta_from_low_levels : ∃ C : ℝ, 0<C ∧ ∀ (n : ℕ) (f : BoolCube n → ℝ),
     (∀ x, f x=1 ∨ f x= -1) → ∀ δ : ℝ, 0 ≤ δ →
     1-δ ≤ boolFourierCoeff n f ∅ ^2 + ∑ i : Fin n,boolFourierCoeff n f {i} ^2 →
