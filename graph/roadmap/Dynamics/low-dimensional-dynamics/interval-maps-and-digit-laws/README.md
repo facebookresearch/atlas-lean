@@ -5,3 +5,4 @@ Which interval points have a prescribed sequence of branch choices, and how much
 - [Biased sampling of the two preimages of a point](biased-binary-inverse-sampling.md)
 - [Inverting Lüroth itineraries and measuring their entropy](luroth-inverse-coding-and-entropy.md)
 - [Greedy dilation and the density from the endpoint orbit](endpoint-orbit-and-real-base-dilation.md)
+- [Snap-back repellors and two-branch interval maps](snap-back-repellors-and-two-branch-interval-maps/README.md)
