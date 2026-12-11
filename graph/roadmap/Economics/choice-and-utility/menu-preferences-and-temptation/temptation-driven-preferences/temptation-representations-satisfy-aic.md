@@ -14,11 +14,13 @@ with $q_i > 0$, $\sum_i q_i = 1$, finite index sets $J_i$, and $u$ and every $v_
 
 **Lemma.** If $\succsim$ has a temptation representation, then it satisfies AIC.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. The source's argument:
 
