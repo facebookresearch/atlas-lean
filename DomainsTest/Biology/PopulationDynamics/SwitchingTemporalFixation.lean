@@ -43,7 +43,8 @@ example (A : Network (Fin 3)) : fixation A mixing 1 2 = 1 / 3 := by
     linarith [A.nonneg i j]
   have htop : (SimpleGraph.fromRel fun i j => 0 < (A.weight + mixing.weight) i j) = ⊤ := by
     ext i j
-    simp [SimpleGraph.fromRel_adj, hpos]
+    rw [SimpleGraph.fromRel_adj, SimpleGraph.top_adj]
+    exact ⟨And.left, fun hij => ⟨hij, Or.inl (hpos i j)⟩⟩
   have hc : JointlyConnected A mixing := by
     unfold JointlyConnected
     rw [htop]
