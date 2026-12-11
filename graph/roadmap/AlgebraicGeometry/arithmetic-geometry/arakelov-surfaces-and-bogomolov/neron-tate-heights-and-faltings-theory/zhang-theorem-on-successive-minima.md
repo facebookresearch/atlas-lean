@@ -20,8 +20,8 @@ In particular, when $\mu^{\inf}_{\overline{L}}(X) \ge 0$, $\mu^{\mathrm{ess}}_{\
 
 This is an umbrella theorem underpinning arithmetic equidistribution and the Bogomolov conjecture. Required sub-nodes include:
 
-- Zhang's arithmetic ampleness criterion (already in the graph) and construction of bases of small global sections via Minkowski's second theorem;
-- Zhang's arithmetic Hilbert–Samuel theorem for relatively semipositive Hermitian line bundles (already in the graph);
+- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-ampleness-theorem.md) and construction of bases of small global sections via Minkowski's second theorem;
+- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-hilbert-samuel-theorem.md) for relatively semipositive Hermitian line bundles;
 - inductive slicing by hypersurfaces of small sup-norm to establish the lower bound in terms of $\mu_1, \dots, \mu_{d+1}$ and the upper bound $\frac{h_{\overline{L}}(X)}{(d+1)\deg_L(X_{\mathbb{Q}})} \le \mu^{\mathrm{ess}}_{\overline{L}}(X)$.
 
 ## Depends on
@@ -41,4 +41,5 @@ This is an umbrella theorem underpinning arithmetic equidistribution and the Bog
 ## Sources
 
 - Shou-Wu Zhang, *Positive line bundles on arithmetic varieties*, Journal of the American Mathematical Society 8 (1995), no. 1, 187–221, Theorem 5.2, <https://doi.org/10.1090/S0894-0347-1995-1254133-7>.
+- Shou-Wu Zhang, *Small points and adelic metrics*, Journal of Algebraic Geometry 4 (1995), no. 2, 281–300, Theorem 1.10.
 - Enrico Bombieri and Walter Gubler, *Heights in Diophantine Geometry*, New Mathematical Monographs 4, Cambridge University Press, 2006, Chapter 4, <https://doi.org/10.1017/CBO9780511542879>.
