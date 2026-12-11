@@ -20,9 +20,8 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Independent coins for a recursive search.** At depth zero the seed is one uniform
-Boolean example input. At each positive depth it contains a seed from a finite finder-seed
-space and independent copies of both child seeds. Every choice is uniform on its space.
+/-- **Seed trees for a recursive search.** At depth zero a seed is a Boolean cube input. At
+successor depth it consists of one finder seed and two child seed trees.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168.
@@ -40,11 +39,11 @@ instance {I : Type} [Nonempty I] {n : ℕ} (k : ℕ) : Nonempty (SearchCoins I n
   | zero => exact ⟨fun _ => false⟩
   | succ k h => exact ⟨Classical.choice ‹Nonempty I›,Classical.choice h,Classical.choice h⟩
 
-/-- **Learner driven by a relevant-coordinate finder.** For a Boolean target $f$ on $n$ bits,
-a finder on fresh coins selects a coordinate. Solve the two targets obtained by fixing that
-bit and predict using the matching branch. At depth zero use one labeled example as a
-constant prediction. The complete splitting tree with depth budget $k$ has $2^k-1$ internal
-nodes and $2^k$ leaves. A finder may return any coordinate on a constant target.
+/-- **Learner driven by a relevant-coordinate finder.** For a Boolean target $f$ on $n$ bits, the
+finder uses the current node's seed to select a coordinate. For each prediction, recurse on the
+target restricted to the matching bit, using that child's seed tree. At depth zero use one labeled
+example as a constant prediction. The complete splitting tree with depth budget $k$ has $2^k-1$
+internal nodes and $2^k$ leaves. A finder may return any coordinate on a constant target.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168. -/
@@ -152,8 +151,7 @@ theorem relevant_coordinate_learning {I : Type} [Fintype I] [Nonempty I] {n k : 
 /-- **Random examples for a restricted junta.** In a uniform $n$-bit example, fix a set $J$
 of coordinate positions and a bit pattern on them. The probability that the example matches
 that pattern is $2^{-|J|}$. Given a match, the remaining bits are uniform: each particular
-extension has conditional probability $1/2^{|J^c|}$. Keeping matching labeled examples
-therefore samples the target on the desired subcube without requesting a chosen input.
+extension has conditional probability $1/2^{|J^c|}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168. -/
