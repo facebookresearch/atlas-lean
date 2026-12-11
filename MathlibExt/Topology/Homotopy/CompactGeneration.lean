@@ -61,7 +61,7 @@ nor destroys homotopies relative to a prescribed subset. The subset need not be 
 
 Source: Derived here using agreement on compact subspaces in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Appendix, p. 524. The homotopy parameter times the domain is compact. -/
+edition, Appendix, p. 524. -/
 theorem homotopicRel_forget_iff [CompactSpace K] (f g : C(K, 𝐤X)) (A : Set K) :
     ((forget X).comp f).HomotopicRel ((forget X).comp g) A ↔ f.HomotopicRel g A := by
   constructor
@@ -103,7 +103,7 @@ forward map sends a loop to that same loop with the original codomain topology.
 
 Source: Posed as Exercise 5 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Appendix, p. 529. The fixed-endpoint path argument gives the proof here. -/
+edition, Appendix, p. 529. -/
 @[expose] def fundamentalGroupEquiv (x : 𝐤X) :
     FundamentalGroup (𝐤X) x ≃* FundamentalGroup X (forget X x) :=
   MulEquiv.ofBijective (FundamentalGroup.map (forget X) x)
@@ -121,11 +121,10 @@ private def liftCube {N : Type v} {x : 𝐤X} (p : Ω^ N X (forget X x)) : Ω^ N
 
 /-- **Compact generation preserves all cubical homotopy classes.** The identity from the
 refinement induces a bijection on based cubical homotopy classes. The claim includes degree
-zero, and even allows a cube indexed by an arbitrary type: products of intervals and their
-homotopy cylinders are compact.
+zero and allows a cube indexed by an arbitrary set, finite or infinite.
 
-Source: Derived here by the compact-parameter argument extending the fundamental-group
-statement posed as Exercise 5 in A. Hatcher,
+Source: The arbitrary-index comparison is derived here. The fundamental-group assertion is
+posed as Exercise 5 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
 edition, Appendix, p. 529; see p. 524 for the topology. -/
 theorem homotopyGroup_bijective (N : Type v) (x : 𝐤X) :
@@ -136,9 +135,11 @@ theorem homotopyGroup_bijective (N : Type v) (x : 𝐤X) :
   · rintro ⟨p⟩; refine ⟨⟦liftCube p⟧, congrArg Quotient.mk'' ?_⟩
     exact GenLoop.ext _ _ fun t ↦ forget_mk (p t)
 
-/-- **Positive-degree homotopy groups are unchanged by compact generation.** In positive
-degrees the induced bijection is an isomorphism of groups, with no separation or local
-compactness assumption on the original space.
+/-- **Compact generation preserves cubical homotopy groups for nonempty index sets.**
+Let $N$ be any nonempty index set and fix a basepoint. The identity from the compactly
+refined space to the original induces a group isomorphism on homotopy classes of maps
+from $[0,1]^N$ taking the cubical boundary to the basepoint, with homotopies fixed there.
+This includes every positive integer degree. No separation or local compactness is required.
 
 Source: This extension is derived here. The fundamental-group case is posed as Exercise 5 in
 A. Hatcher,
@@ -238,9 +239,10 @@ theorem singularIso_naturality {Y : Type u} [TopologicalSpace Y] (f : C(X, Y)) :
 
 open AlgebraicTopology Limits
 
-/-- **Compact generation preserves the singular chain complex.** Forgetting the refined
-topology induces an isomorphism of singular chain complexes. It preserves the individual
-simplices before any homology groups are taken.
+/-- **Compact generation preserves the singular chain complex.**
+Let $X_c$ be the refinement of $X$ by all its compact subspaces. For any coefficient object
+$R$ in a preadditive category with coproducts indexed by sets in the universe of $X$, the
+identity $X_c\to X$ induces an isomorphism $C_*(X_c;R)\to C_*(X;R)$ of chain complexes.
 
 Source: Derived here from the singular simplices on the compact-subspace topology of
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
@@ -256,11 +258,11 @@ theorem isIso_singularChainMap (C : Type v) [Category.{w} C] [HasCoproducts.{u} 
 /-- **Compact generation induces isomorphisms on singular homology.** In each degree the
 continuous identity from the compactly generated refinement induces an isomorphism on
 singular homology, for coefficients in any preadditive category with the required coproducts
-and homology. It already induces an isomorphism on the singular chain complex.
+and homology.
 
 Source: This consequence is derived here from the compact-subspace comparison in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
-online edition, Appendix, p. 524, by applying singular chains and homology. -/
+online edition, Appendix, p. 524. -/
 theorem isIso_singularHomologyMap (C : Type v) [Category.{w} C] [HasCoproducts.{u} C]
     [Preadditive C] [CategoryWithHomology C] (R : C) (n : ℕ) :
     IsIso (((singularHomologyFunctor C n).obj R).map (TopCat.ofHom (forget X))) := by
