@@ -10,8 +10,9 @@ module
 
 public import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Union
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
+public import Mathlib.Logic.Relation
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Tauto
 
 /-!
 # Induced subnetworks of phylogenetic networks
@@ -470,7 +471,8 @@ theorem lowestStableAncestor_eq_iff (F : Finset Route) (Y : Finset ℕ) (v : ℕ
   obtain ⟨p, hp⟩ := hne
   have h (w : ℕ) : w ∈ stableSet (select F Y) ↔ w = 0 ∨ Common (select F Y) w := by
     rw [stable_mem]; exact or_congr_right fun _ => ⟨And.right, fun h => ⟨⟨p, hp, h p hp⟩, h⟩⟩
-  rw [lowestStableAncestor, Finset.max'_eq_iff, h]
+  apply (Finset.max'_eq_iff (stableSet (select F Y)) _ v).trans
+  rw [h v]
   constructor
   · exact fun ⟨hv, hm⟩ => ⟨hv, fun w hw => hm w ((h w).2 (Or.inr hw))⟩
   · refine fun ⟨hv, hm⟩ => ⟨hv, fun w hw => ?_⟩
@@ -487,7 +489,7 @@ def Recoverable (F : Finset Route) : Prop :=
   ∀ p ∈ F, ∀ v ∈ p.inside, ¬ ∀ q ∈ F, v ∈ q.inside
 
 private theorem normal_recoverable {F : Family} (h : Normal F) : Recoverable F :=
-  fun p hp v hv hc => h _ (.reroot ⟨p, hp, hv⟩ hc)
+  fun p hp _ hv hc => h _ (.reroot ⟨p, hp, hv⟩ hc)
 
 /-- The restriction of any finite path family to any taxon set is recoverable, even for a
 single selected taxon; the terminal vertex itself does not count as a stable ancestor.
@@ -497,7 +499,7 @@ theorem recoverable_restrict (F : Finset Route) (Y : Finset ℕ) : Recoverable (
   normal_recoverable (nf_spec _).2
 
 private theorem select_taxa (F : Family) : select F (taxa F) = F :=
-  Finset.filter_eq_self.mpr fun p hp => Finset.mem_image_of_mem _ hp
+  Finset.filter_eq_self.mpr fun _ hp => Finset.mem_image_of_mem _ hp
 
 /-- A finite path family describes a rooted DAG if its taxa never occur internally and it is
 closed under joining the prefix of one path to the suffix of any other path at a shared
@@ -519,13 +521,13 @@ private theorem closed_project {F : Family} (h : PathClosed F) (s : ℕ → Bool
     PathClosed (project F s) := by
   constructor
   · intro p hp q hq ht
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hq
-    exact h.terminal p hp q hq (Finset.mem_filter.mp ht).1
+    obtain ⟨p₀, hp₀, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨q₀, hq₀, rfl⟩ := Finset.mem_image.mp hq
+    exact h.terminal p₀ hp₀ q₀ hq₀ (Finset.mem_filter.mp ht).1
   · intro p hp q hq v hv hw
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨r, hr, htip, hmem⟩ := h.splice p hp q hq v (Finset.mem_filter.mp hv).1
+    obtain ⟨p₀, hp₀, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨q₀, hq₀, rfl⟩ := Finset.mem_image.mp hq
+    obtain ⟨r, hr, htip, hmem⟩ := h.splice p₀ hp₀ q₀ hq₀ v (Finset.mem_filter.mp hv).1
       (Finset.mem_filter.mp hw).1
     refine ⟨r.keep s, Finset.mem_image_of_mem _ hr, htip, fun t => ?_⟩
     simp only [Route.keep, Finset.mem_filter, hmem]; tauto
@@ -581,10 +583,11 @@ private theorem reduced_of_normal {F : Family} (h : Normal F) (hc : PathClosed F
 `X`, its restriction represents a phylogenetic network on exactly `Y`.
 
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
-theorem NetworkOn.restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
+theorem NetworkOn.of_restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
     (hY : Y.Nonempty) (hYX : Y ⊆ X) : NetworkOn (restrict F Y) Y := by
-  apply reduced_of_normal (nf_spec _).2 (closed_steps (nf_spec _).1 (closed_select h.toPathClosed Y)) hY
-  rw [taxa_restrict, h.labels, Finset.inter_eq_right.mpr hYX]
+  exact reduced_of_normal (nf_spec _).2
+    (closed_steps (nf_spec _).1 (closed_select h.toPathClosed Y)) hY
+    ((taxa_restrict F Y).trans (by rw [h.labels, Finset.inter_eq_right.mpr hYX]))
 
 /-- For a finite phylogenetic network `F` on `X`, restricting to all of `X` gives back `F`
 if and only if `F` is recoverable. Equality uses topological coordinates with root `0`.
@@ -616,7 +619,129 @@ a trinet on those taxa, including when `Y = X`.
 Sources: Huber, van Iersel, Moulton and Wu (2015), Introduction and Mathematical Definitions. -/
 theorem NetworkOn.isTrinet_restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
     (hYX : Y ⊆ X) (h3 : Y.card = 3) : IsTrinet (restrict F Y) := by
-  have hY := h.restrict (Finset.card_pos.mp (by omega)) hYX
-  exact ⟨hY.labels.symm ▸ hY, hY.labels ▸ h3⟩
+  have hY := h.of_restrict (Finset.card_pos.mp (by omega)) hYX
+  unfold IsTrinet
+  rw [hY.labels]
+  exact ⟨hY, h3⟩
+
+/-- **Paths below the lowest stable ancestor.** Select the paths ending in `Y`, discard their
+prefixes through the lowest stable ancestor, and give that ancestor the new root coordinate
+`0`. The terminal taxon remains even for a singleton selection. This is the first stage of
+restriction, before suppressing vertices or identifying parallel arcs.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+@[no_expose] noncomputable def belowLSA (F : Finset Route) (Y : Finset ℕ) : Finset Route :=
+  cut (select F Y) (lowestStableAncestor F Y)
+
+/-- For a finite path family `F`, `q` is a retained path below the lowest stable ancestor of
+`Y` exactly when its terminal taxon is that of an original selected path and its internal
+vertices are precisely that path's vertices strictly below the ancestor.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem mem_belowLSA {F : Finset Route} {Y : Finset ℕ} {q : Route} : q ∈ belowLSA F Y ↔
+    ∃ p ∈ F, p.tip ∈ Y ∧ q.tip = p.tip ∧
+      q.inside = p.inside.filter (lowestStableAncestor F Y < ·) := by
+  constructor
+  · intro h
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h
+    obtain ⟨hp₀, ht⟩ := Finset.mem_filter.mp hp
+    exact ⟨p, hp₀, ht, rfl, by simp [Route.keep]⟩
+  · rintro ⟨p, hp, hY, ht, hi⟩
+    refine Finset.mem_image.mpr ⟨p, Finset.mem_filter.mpr ⟨hp, hY⟩, ?_⟩
+    apply Route.ext ht.symm
+    simp [Route.keep, hi]
+
+/-- A **single suppression** on finite path families removes an occurring internal vertex
+`v` that is not a taxon and has the same predecessor `a` and successor `b` on every path
+through it. Erasing `v` joins `a` to `b`; taking a set of the resulting routes identifies
+coincident paths and hence parallel arcs. The root and terminal taxa never disappear.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+def Suppresses (F G : Finset Route) : Prop :=
+  ∃ v, (∃ p ∈ F, v ∈ p.inside) ∧ (∀ p ∈ F, v ≠ p.tip) ∧
+    (∃ a b, ∀ p ∈ F, v ∈ p.inside → p.Arc a v ∧ p.Arc v b) ∧
+    ∀ q, q ∈ G ↔ ∃ p ∈ F, q.tip = p.tip ∧ q.inside = p.inside.erase v
+
+private theorem suppresses_iff {F G : Family} : Suppresses F G ↔
+    ∃ v, Present F v ∧ Unary F v ∧ G = omitVertex F v := by
+  have mem (v : ℕ) (q : Route) : q ∈ omitVertex F v ↔
+      ∃ p ∈ F, q.tip = p.tip ∧ q.inside = p.inside.erase v := by
+    constructor
+    · intro h
+      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h
+      exact ⟨p, hp, rfl, by ext t; simp [Route.keep, and_comm]⟩
+    · rintro ⟨p, hp, ht, hi⟩
+      refine Finset.mem_image.mpr ⟨p, hp, Route.ext ht.symm ?_⟩
+      ext t; simp [Route.keep, hi, and_comm]
+  constructor
+  · rintro ⟨v, ⟨p, hp, hv⟩, ht, hab, hh⟩
+    exact ⟨v, ⟨p, hp, hv⟩, ⟨(p.bounds v hv).1, ht, hab⟩,
+      Finset.ext fun q => (hh q).trans (mem v q).symm⟩
+  · rintro ⟨v, hp, hu, rfl⟩
+    exact ⟨v, hp, hu.2.1, hu.2.2, mem v⟩
+
+private theorem cut_lowest {F : Family} {Y : Finset ℕ} :
+    Steps (select F Y) (belowLSA F Y) ∧ Recoverable (belowLSA F Y) := by
+  let S := select F Y
+  let c := lowestStableAncestor F Y
+  have hm : c ∈ stableSet S := Finset.max'_mem _ _
+  have hle (v : ℕ) (hv : v ∈ stableSet S) : v ≤ c := Finset.le_max' _ _ hv
+  change Steps S (cut S c) ∧ Recoverable (cut S c)
+  constructor
+  · rcases stable_mem.mp hm with h | ⟨hp, hc⟩
+    · have h' : cut S c = S :=
+        project_eq_self S _ fun p _ v hv => by simpa [h] using (p.bounds v hv).1
+      rw [h']
+    · exact .single (.reroot hp hc)
+  · intro p hp v hv hall
+    have hc := present_project.mp (show Present (cut S c) v from ⟨p, hp, hv⟩)
+    have hvS : Common S v := fun q hq =>
+      (Finset.mem_filter.mp (hall (q.keep _) (Finset.mem_image_of_mem _ hq))).1
+    exact (not_lt_of_ge (hle v (stable_mem.mpr (Or.inr ⟨hc.1, hvS⟩))))
+      (of_decide_eq_true hc.2)
+
+private theorem recoverable_project {F : Family} (h : Recoverable F) (s : ℕ → Bool) :
+    Recoverable (project F s) := by
+  intro p hp v hv hh
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+  apply h q hq v (Finset.mem_filter.mp hv).1
+  exact fun r hr => (Finset.mem_filter.mp (hh (r.keep s) (Finset.mem_image_of_mem _ hr))).1
+
+private theorem suppressions_of_steps {F G : Family} (h : Steps F G) (hr : Recoverable F) :
+    Relation.ReflTransGen Suppresses F G ∧ Recoverable G := by
+  induction h with
+  | refl => exact ⟨.refl, hr⟩
+  | tail _ hs ih =>
+    cases hs with
+    | suppress hp hu =>
+      exact ⟨ih.1.tail (suppresses_iff.mpr ⟨_, hp, hu, rfl⟩), recoverable_project ih.2 _⟩
+    | reroot hp hc => obtain ⟨p, hy, hv⟩ := hp; exact (ih.2 p hy _ hv hc).elim
+
+/-- **Two-stage specification and order independence.** For any finite path family and taxon
+selection, restriction is the unique terminal result of repeated single-vertex suppressions
+after deleting everything outside the selected paths below their lowest stable ancestor.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions; uniqueness
+of the result is derived here. -/
+theorem restrict_eq_iff {F G : Finset Route} {Y : Finset ℕ} : restrict F Y = G ↔
+    Relation.ReflTransGen Suppresses (belowLSA F Y) G ∧ (∀ H, ¬ Suppresses G H) := by
+  obtain ⟨hS, hR⟩ := cut_lowest (F := F) (Y := Y)
+  have hthin {A B : Family} (h : Suppresses A B) : Step A B := by
+    obtain ⟨v, hp, hu, rfl⟩ := suppresses_iff.mp h; exact .suppress hp hu
+  constructor
+  · rintro rfl
+    have hu := nf_unique (hS.trans (nf_spec _).1) (nf_spec _).2
+    change Relation.ReflTransGen Suppresses _ (nf (select F Y)) ∧ _
+    rw [hu]
+    exact ⟨(suppressions_of_steps (nf_spec _).1 hR).1, fun H hh =>
+      (nf_spec _).2 H (hthin hh)⟩
+  · rintro ⟨hs, hstop⟩
+    have hsteps : Steps (belowLSA F Y) G := hs.mono fun _ _ h => hthin h
+    have hr := (suppressions_of_steps hsteps hR).2
+    apply nf_unique (hS.trans hsteps)
+    intro H h
+    cases h with
+    | suppress hp hu => exact hstop _ (suppresses_iff.mpr ⟨_, hp, hu, rfl⟩)
+    | reroot hp hc => obtain ⟨p, hy, hv⟩ := hp; exact hr p hy _ hv hc
 
 end Phylogenetics.InducedSubnetwork
