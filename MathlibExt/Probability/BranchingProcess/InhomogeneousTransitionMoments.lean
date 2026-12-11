@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+import Mathlib.RingTheory.PowerSeries.WellKnown
 
 /-!
 # Kendall's law from several founders
@@ -93,9 +94,9 @@ private lemma family_eq (hb : IntervalIntegrable b volume s t)
   cases n <;> simp [prob, family, hα, geomRatio, h]
 
 private lemma family_pgf {p q z : ℝ} (hq : 0 ≤ q) (hq' : q < 1) (hz : z ∈ Icc (0 : ℝ) 1) :
-    HasSum (fun n ↦ family p q n * z ^ n) (1 - p + p * (1 - q) * z / (1 - q*z)) := by
+    HasSum (fun n ↦ family p q n * z ^ n) (1 - p + p * (1 - q) * z / (1 - q * z)) := by
   have hn : q * z < 1 := (mul_le_of_le_one_right hq hz.2).trans_lt hq'
-  have hg := (hasSum_geometric_of_lt_one (mul_nonneg hq hz.1) hn).mul_left (p * (1-q) * z)
+  have hg := (hasSum_geometric_of_lt_one (mul_nonneg hq hz.1) hn).mul_left (p * (1 - q) * z)
   refine (hasSum_nat_add_iff' 1).1 ?_
   convert hg using 1
   · funext n
@@ -105,14 +106,14 @@ private lemma family_pgf {p q z : ℝ} (hq : 0 ≤ q) (hq' : q < 1) (hz : z ∈ 
     ring
 
 private lemma hasSum_convolution {f g : ℕ → ℝ} {u v : ℝ} (hf : HasSum f u) (hg : HasSum g v) :
-    HasSum (fun n ↦ ∑ ij ∈ antidiagonal n, f ij.1 * g ij.2) (u*v) := by
+    HasSum (fun n ↦ ∑ ij ∈ antidiagonal n, f ij.1 * g ij.2) (u * v) := by
   have hs := summable_mul_of_summable_norm hf.summable.norm hg.summable.norm
   rw [← hf.tsum_eq, ← hg.tsum_eq, hf.summable.tsum_mul_tsum_eq_tsum_sum_antidiagonal hg.summable hs]
   exact (summable_sum_mul_antidiagonal_of_summable_mul hs).hasSum
 
 private lemma hasSum_series_pow {f : PowerSeries ℝ} {u z : ℝ}
-    (hf : HasSum (fun n ↦ PowerSeries.coeff n f * z^n) u) (y : ℕ) :
-    HasSum (fun n ↦ PowerSeries.coeff n (f^y) * z^n) (u^y) := by
+    (hf : HasSum (fun n ↦ PowerSeries.coeff n f * z ^ n) u) (y : ℕ) :
+    HasSum (fun n ↦ PowerSeries.coeff n (f ^ y) * z ^ n) (u ^ y) := by
   induction y with
   | zero =>
     simp only [pow_zero, PowerSeries.coeff_one]
@@ -136,28 +137,29 @@ theorem hasSum_transitionProb_pgf (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t)
     (y : ℕ) {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
     HasSum (fun n ↦ transitionProb b d s t y n * z ^ n)
-      ((1 - (1-z) / (exp (rho b d s t) + (1-z) * birthIntegral b d s t)) ^ y) := by
+      ((1 - (1 - z) / (exp (rho b d s t) + (1 - z) * birthIntegral b d s t)) ^ y) := by
   apply hasSum_series_pow
   simp only [PowerSeries.coeff_mk, family_eq hb hd hφ]
   set ψ := exp (rho b d s t)
   set φ := birthIntegral b d s t
   have hψ : 0 < ψ := Real.exp_pos _
   have hD : 0 < ψ + φ := by linarith
-  have hq : φ / (ψ+φ) < 1 := (div_lt_one hD).2 (by linarith)
+  have hq : φ / (ψ + φ) < 1 := (div_lt_one hD).2 (by linarith)
   have hq0 := div_nonneg hφ hD.le
-  convert family_pgf (p := 1/(ψ+φ)) hq0 hq hz using 1
-  have hz' : 0 ≤ 1-z := sub_nonneg.mpr hz.2
-  have h1 : 0 < ψ + (1-z)*φ := by positivity
-  rw [show 1 - φ/(ψ+φ)*z = (ψ+(1-z)*φ)/(ψ+φ) by field_simp; ring]
+  convert family_pgf (p := 1 / (ψ + φ)) hq0 hq hz using 1
+  have hz' : 0 ≤ 1 - z := sub_nonneg.mpr hz.2
+  have h1 : 0 < ψ + (1 - z) * φ := by positivity
+  rw [show 1 - φ / (ψ + φ) * z = (ψ + (1 - z) * φ) / (ψ + φ) by field_simp; ring]
   field_simp [hD.ne', h1.ne']
+  ring
 
 private structure MomentSums (f : PowerSeries ℝ) (m v : ℝ) : Prop where
   mass : HasSum (fun n ↦ PowerSeries.coeff n f) 1
   first : HasSum (fun n : ℕ ↦ n * PowerSeries.coeff n f) m
-  second : HasSum (fun n : ℕ ↦ (n : ℝ)^2 * PowerSeries.coeff n f) (v + m^2)
+  second : HasSum (fun n : ℕ ↦ (n : ℝ) ^ 2 * PowerSeries.coeff n f) (v + m ^ 2)
 
 private theorem MomentSums.mul {f g : PowerSeries ℝ} {m v a c : ℝ}
-    (hf : MomentSums f m v) (hg : MomentSums g a c) : MomentSums (f*g) (m+a) (v+c) := by
+    (hf : MomentSums f m v) (hg : MomentSums g a c) : MomentSums (f * g) (m + a) (v + c) := by
   constructor
   · simpa only [PowerSeries.coeff_mul, one_mul] using hasSum_convolution hf.mass hg.mass
   · have h := (hasSum_convolution hf.first hg.mass).add (hasSum_convolution hf.mass hg.first)
@@ -184,7 +186,7 @@ private theorem MomentSums.mul {f g : PowerSeries ℝ} {m v a c : ℝ}
     · ring
 
 private theorem MomentSums.pow {f : PowerSeries ℝ} {m v : ℝ} (h : MomentSums f m v) (y : ℕ) :
-    MomentSums (f^y) (y*m) (y*v) := by
+    MomentSums (f ^ y) (y * m) (y * v) := by
   induction y with
   | zero =>
     simp only [pow_zero, Nat.cast_zero, zero_mul]
@@ -198,16 +200,16 @@ private theorem MomentSums.pow {f : PowerSeries ℝ} {m v : ℝ} (h : MomentSums
   | succ y ih => simpa [pow_succ, add_mul] using ih.mul h
 
 private theorem family_moments (p : ℝ) {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1) :
-    MomentSums (PowerSeries.mk (family p q)) (p/(1-q)) (p*(1+q-p)/(1-q)^2) := by
+    MomentSums (PowerSeries.mk (family p q)) (p / (1 - q)) (p * (1 + q - p) / (1 - q) ^ 2) := by
   have hn : ‖q‖ < 1 := by rwa [Real.norm_of_nonneg hq]
   have h0 := hasSum_geometric_of_lt_one hq hq'
   have h1 := hasSum_coe_mul_geometric_of_norm_lt_one hn
   have h2 := hasSum_pow_mul_geometric_of_norm_lt_one 2 hn
-  have hnz : 1-q ≠ 0 := (sub_pos.mpr hq').ne'
+  have hnz : 1 - q ≠ 0 := (sub_pos.mpr hq').ne'
   constructor
   · simpa [PowerSeries.coeff_mk, hnz] using family_pgf (p := p) hq hq' (z := 1) (by simp)
   · refine (hasSum_nat_add_iff' 1).1 ?_
-    convert (h1.add h0).mul_left (p*(1-q)) using 1
+    convert (h1.add h0).mul_left (p * (1 - q)) using 1
     · funext n
       simp [family]
       ring
@@ -215,7 +217,7 @@ private theorem family_moments (p : ℝ) {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1) 
       field_simp
       ring
   · refine (hasSum_nat_add_iff' 1).1 ?_
-    convert ((h2.add (h1.mul_left 2)).add h0).mul_left (p*(1-q)) using 1
+    convert ((h2.add (h1.mul_left 2)).add h0).mul_left (p * (1 - q)) using 1
     · funext n
       simp [family]
       ring
@@ -226,18 +228,18 @@ private theorem family_moments (p : ℝ) {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1) 
 private lemma transition_moments (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (y : ℕ) :
     MomentSums ((PowerSeries.mk (prob b d s t)) ^ y)
-      (y / exp (rho b d s t)) (y * (exp (rho b d s t) + 2*birthIntegral b d s t - 1) /
-        exp (rho b d s t)^2) := by
+      (y / exp (rho b d s t)) (y * (exp (rho b d s t) + 2 * birthIntegral b d s t - 1) /
+        exp (rho b d s t) ^ 2) := by
   rw [family_eq hb hd hφ]
   set ψ := exp (rho b d s t)
   set φ := birthIntegral b d s t
   have hψ : 0 < ψ := Real.exp_pos _
   have hD : 0 < ψ + φ := by linarith
-  have hq := (div_lt_one hD).2 (show φ < ψ+φ by linarith)
-  have h := (family_moments (1/(ψ+φ)) (div_nonneg hφ hD.le) hq).pow y
-  have hsub : 1-φ/(ψ+φ) = ψ/(ψ+φ) := by field_simp; ring
+  have hq := (div_lt_one hD).2 (show φ < ψ + φ by linarith)
+  have h := (family_moments (1 / (ψ + φ)) (div_nonneg hφ hD.le) hq).pow y
+  have hsub : 1 - φ / (ψ + φ) = ψ / (ψ + φ) := by field_simp; ring
   rw [hsub] at h
-  convert h using 1 <;> (field_simp; ring)
+  convert h using 1 <;> field_simp
 
 /-- For any natural initial count `y`, integrable per-capita rates on the interval `s..t` and
 nonnegative birth integral `φ`, the first moment of the transition masses equals `y/exp(ρ)`.
@@ -255,10 +257,10 @@ Sources: Di Crescenzo and Spina, arXiv:1610.09297, Proposition 1, (32). -/
 theorem hasSum_transitionProb_variance (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (y : ℕ) :
     HasSum (fun n : ℕ ↦ (n - y / exp (rho b d s t)) ^ 2 * transitionProb b d s t y n)
-      (y * (exp (rho b d s t) + 2*birthIntegral b d s t - 1) / exp (rho b d s t)^2) := by
+      (y * (exp (rho b d s t) + 2 * birthIntegral b d s t - 1) / exp (rho b d s t) ^ 2) := by
   have h := transition_moments hb hd hφ y
   set m : ℝ := y / exp (rho b d s t)
-  convert (h.second.sub (h.first.mul_left (2*m))).add (h.mass.mul_left (m^2)) using 1
+  convert (h.second.sub (h.first.mul_left (2 * m))).add (h.mass.mul_left (m ^ 2)) using 1
   · funext n
     unfold transitionProb
     ring
@@ -291,7 +293,7 @@ count `y`, the mass at zero is `(1 - 1/(exp(ρ)+φ))^y`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, Proposition 1, (31). -/
 theorem transitionProb_extinction (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (y : ℕ) :
-    transitionProb b d s t y 0 = (1 - 1/(exp (rho b d s t) + birthIntegral b d s t))^y := by
+    transitionProb b d s t y 0 = (1 - 1 / (exp (rho b d s t) + birthIntegral b d s t)) ^ y := by
   simp [transitionProb, PowerSeries.coeff_zero_eq_constantCoeff_apply, family_eq hb hd hφ, family]
 
 /-- An explicit finite transition formula at natural state `n` from `y` founders, for rates
@@ -305,11 +307,11 @@ theorem transitionProb_eq_finite_sum (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (y n : ℕ) :
     let ψ := exp (rho b d s t)
     let φ := birthIntegral b d s t
-    let D := ψ+φ
+    let D := ψ + φ
     transitionProb b d s t y n = ∑ l ∈ finsuppAntidiag (range y) n, ∏ i ∈ range y,
       match l i with
-      | 0 => 1-1/D
-      | k+1 => ψ/D^2 * (φ/D)^k := by
+      | 0 => 1 - 1 / D
+      | k + 1 => ψ / D ^ 2 * (φ / D) ^ k := by
   dsimp only
   rw [transitionProb, PowerSeries.coeff_pow, family_eq hb hd hφ]
   refine sum_congr rfl fun l _ ↦ prod_congr rfl fun i _ ↦ ?_
@@ -323,6 +325,53 @@ theorem transitionProb_eq_finite_sum (hb : IntervalIntegrable b volume s t)
     field_simp
     ring
 
+private lemma coeff_family_pow (p q : ℝ) (k n : ℕ) :
+    PowerSeries.coeff n ((PowerSeries.mk (family p q)) ^ (k + 1)) =
+      ∑ i ∈ range (k + 2), if i ≤ n then
+        ((k + 1).choose i : ℝ) * (p - q) ^ i * (1 - p) ^ (k + 1 - i) *
+          ((k + (n - i)).choose k : ℝ) * q ^ (n - i) else 0 := by
+  let G := PowerSeries.rescale q (PowerSeries.mk 1 : PowerSeries ℝ)
+  have hg (j : ℕ) : PowerSeries.coeff j G = q ^ j := by
+    simp [G, PowerSeries.coeff_rescale]
+  have hF : PowerSeries.mk (family p q) =
+      (PowerSeries.C (p - q) * PowerSeries.X + PowerSeries.C (1 - p)) * G := by
+    ext j
+    rw [add_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul]
+    cases j with
+    | zero => simp [family, hg, PowerSeries.coeff_zero_eq_constantCoeff_apply, G]
+    | succ j => rw [PowerSeries.coeff_succ_X_mul, hg, hg]; simp [family, pow_succ]; ring
+  have hgk (j : ℕ) : PowerSeries.coeff j (G ^ (k + 1)) = q ^ j * ((k + j).choose k : ℝ) := by
+    simp only [G, ← map_pow, PowerSeries.mk_one_pow_eq_mk_choose_add, PowerSeries.coeff_rescale,
+      PowerSeries.coeff_mk]
+  rw [hF, mul_pow, add_pow, Finset.sum_mul, map_sum]
+  apply sum_congr rfl
+  intro i _
+  have hterm (u v : ℝ) (l j : ℕ) :
+      (PowerSeries.C u * PowerSeries.X) ^ i * PowerSeries.C v ^ l * (j : PowerSeries ℝ) *
+        G ^ (k + 1) = PowerSeries.C (u ^ i * v ^ l * j) * (PowerSeries.X ^ i * G ^ (k + 1)) := by
+    push_cast
+    simp only [mul_pow, map_mul, map_natCast, map_pow]
+    ring
+  rw [hterm, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
+  split_ifs <;> simp [hgk] <;> ring
+
+/-- For `k+1` founders and state `n`, with rates integrable on `s..t` and nonnegative birth
+integral `φ`, put `D = exp(ρ)+φ`, `p = 1/D`, `q = φ/D`. The coefficient is the sum over
+`0 ≤ i ≤ min(k+1,n)` of `choose(k+1,i)(p-q)^i(1-p)^(k+1-i) choose(k+n-i,k) q^(n-i)`.
+This is the polynomial-times-negative-binomial expansion; it also covers `φ=0` without
+using its reciprocal.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, Proposition 1, proof of (31). -/
+theorem transitionProb_binomial (hb : IntervalIntegrable b volume s t)
+    (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t) (k n : ℕ) :
+    let D := exp (rho b d s t) + birthIntegral b d s t
+    let p := 1 / D
+    let q := birthIntegral b d s t / D
+    transitionProb b d s t (k + 1) n = ∑ i ∈ range (k + 2), if i ≤ n then
+      ((k + 1).choose i : ℝ) * (p - q) ^ i * (1 - p) ^ (k + 1 - i) *
+        ((k + (n - i)).choose k : ℝ) * q ^ (n - i) else 0 := by
+  dsimp only
+  rw [transitionProb, family_eq hb hd hφ, coeff_family_pow]
+
 /-- For locally interval-integrable rates on `[s,∞)` with nonnegative birth rate there,
 if `exp(ρ)+φ` has a finite nonzero limit `L`, extinction from `y` founders tends to
 `(1-1/L)^y`. This also applies when the two summands have finite limits adding to `L`.
@@ -331,7 +380,7 @@ theorem tendsto_transitionProb_extinction (hb : ∀ t, s ≤ t → IntervalInteg
     (hd : ∀ t, s ≤ t → IntervalIntegrable d volume s t) (hp : ∀ u, s ≤ u → 0 ≤ b u)
     {L : ℝ} (hL : L ≠ 0)
     (hl : Tendsto (fun t ↦ exp (rho b d s t) + birthIntegral b d s t) atTop (𝓝 L)) (y : ℕ) :
-    Tendsto (fun t ↦ transitionProb b d s t y 0) atTop (𝓝 ((1-1/L)^y)) := by
+    Tendsto (fun t ↦ transitionProb b d s t y 0) atTop (𝓝 ((1 - 1 / L) ^ y)) := by
   refine ((tendsto_const_nhds.sub (tendsto_const_nhds.div hl hL)).pow y).congr' ?_
   filter_upwards [eventually_ge_atTop s] with t ht
   exact (transitionProb_extinction (hb t ht) (hd t ht) (birthIntegral_nonneg hp ht) y).symm
@@ -348,7 +397,7 @@ theorem tendsto_transitionProb_extinction_of_atTop
   simp only [sub_zero, one_pow] at hh
   refine hh.congr' ?_
   filter_upwards [eventually_ge_atTop s] with t ht
-  simpa only [one_div] using
+  simpa only [one_div, Pi.inv_apply] using
     (transitionProb_extinction (hb t ht) (hd t ht) (birthIntegral_nonneg hp ht) y).symm
 
 /-- For birth and death rates continuous on `[s,∞)` with nonnegative birth rate there,
@@ -358,7 +407,7 @@ Sources: Di Crescenzo and Spina, arXiv:1610.09297, (29)–(30). -/
 theorem hasDerivAt_transitionProb_mean (hb : ContinuousOn b (Ici s)) (hd : ContinuousOn d (Ici s))
     (hp : ∀ u, s ≤ u → 0 ≤ b u) (ht : s < t) (y : ℕ) :
     let m := fun v ↦ ∑' n : ℕ, n * transitionProb b d s v y n
-    HasDerivAt m ((b t-d t)*m t) t := by
+    HasDerivAt m ((b t - d t) * m t) t := by
   dsimp only
   have hm (u : ℝ) (hu : s ≤ u) : (∑' n : ℕ, n * transitionProb b d s u y n) =
       y * exp (-rho b d s u) := by
@@ -367,7 +416,7 @@ theorem hasDerivAt_transitionProb_mean (hb : ContinuousOn b (Ici s)) (hd : Conti
       ).tsum_eq, Real.exp_neg, div_eq_mul_inv]
   rw [hm t ht.le]
   refine ((((hasDerivAt_rho hb hd ht).neg.exp).const_mul (y : ℝ)).congr_deriv
-    (by ring)).congr_of_eventuallyEq ?_
+    (by simp only [Pi.neg_apply]; ring)).congr_of_eventuallyEq ?_
   filter_upwards [Ici_mem_nhds ht] with u hu using hm u hu
 
 end MathlibExt.Probability.InhomogeneousLinearBirthDeath

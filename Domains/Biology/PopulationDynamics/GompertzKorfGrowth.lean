@@ -35,9 +35,9 @@ namespace Biology.GompertzKorf
 /-- For real `a,b,t`, the relative growth rate is `a(1+t)^(-(b+1))`. The growth model
 uses positive `a,b` and nonnegative time; the formula uses real powers throughout.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2, (11). -/
-noncomputable def rate (a b t : ℝ) : ℝ := a * (1+t)^(-(b+1))
+noncomputable def rate (a b t : ℝ) : ℝ := a * (1 + t) ^ (-(b + 1))
 
-private noncomputable def exponent (a b t : ℝ) : ℝ := a/b * (1-(1+t)^(-b))
+private noncomputable def exponent (a b t : ℝ) : ℝ := a / b * (1 - (1 + t) ^ (-b))
 
 /-- For real `a,b,y,t`, the size is `y exp((a/b)(1-(1+t)^(-b)))`. The growth model
 has positive shape parameters `a,b`, positive initial size `y` and nonnegative time.
@@ -50,17 +50,17 @@ private lemma hasDerivAt_exponent (hb : b ≠ 0) (ht : -1 < t) :
     HasDerivAt (exponent a b) (rate a b t) t := by
   have h := ((hasDerivAt_id' t).const_add 1).rpow_const (p := -b)
     (Or.inl (by dsimp; linarith))
-  refine ((h.const_sub 1).const_mul (a/b)).congr_deriv ?_
-  simp only [rate, show -b - 1 = -(b+1) by ring]
+  refine ((h.const_sub 1).const_mul (a / b)).congr_deriv ?_
+  simp only [rate, show - b - 1 = -(b + 1) by ring]
   field_simp
   ring
 
 private lemma hasDerivAt_rate (a b : ℝ) (ht : -1 < t) :
-    HasDerivAt (rate a b) (-a*(b+1)*(1+t)^(-(b+2))) t := by
-  have h := ((hasDerivAt_id' t).const_add 1).rpow_const (p := -(b+1))
+    HasDerivAt (rate a b) (-a * (b + 1) * (1 + t) ^ (-(b + 2))) t := by
+  have h := ((hasDerivAt_id' t).const_add 1).rpow_const (p := -(b + 1))
     (Or.inl (by dsimp; linarith))
   refine (h.const_mul a).congr_deriv ?_
-  rw [show -(b+1)-1 = -(b+2) by ring]
+  rw [show - (b + 1) - 1 = -(b + 2) by ring]
   ring
 
 /-- For all real `a,b,y`, the curve starts at `y`.
@@ -78,39 +78,40 @@ theorem hasDerivAt_growth (hb : b ≠ 0) (ht : -1 < t) :
 
 /-- For `b ≠ 0` and real `a,y`, the initial slope is `a y`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, Remark 1. -/
-theorem deriv_growth_zero (hb : b ≠ 0) : deriv (growth a b y) 0 = a*y := by
+theorem deriv_growth_zero (hb : b ≠ 0) : deriv (growth a b y) 0 = a * y := by
   simpa [rate] using (hasDerivAt_growth (a := a) (y := y) hb (by norm_num : (-1 : ℝ) < 0)).deriv
 
 /-- For `b > 0` and arbitrary real `a,y`, the limit at positive infinity is `y exp(a/b)`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2, (14). -/
 theorem tendsto_growth (a y : ℝ) (hb : 0 < b) :
-    Tendsto (growth a b y) atTop (𝓝 (y * exp (a/b))) := by
-  have hp : Tendsto (fun t : ℝ ↦ (1+t)^(-b)) atTop (𝓝 0) :=
+    Tendsto (growth a b y) atTop (𝓝 (y * exp (a / b))) := by
+  have hp : Tendsto (fun t : ℝ ↦ (1 + t) ^ (-b)) atTop (𝓝 0) :=
     (tendsto_rpow_neg_atTop hb).comp (tendsto_atTop_add_const_left _ 1 tendsto_id)
   simpa [growth, exponent] using (((tendsto_const_nhds (x := (1 : ℝ))).sub hp).const_mul
-    (a/b) |>.rexp |>.const_mul y)
+    (a / b) |>.rexp |>.const_mul y)
 
 /-- For any real `a,b,t` and `y > 0`, the logarithmic gap to `C = y exp(a/b)` is precisely
 `log(C/N(t)) = (a/b)(1+t)^(-b)`, exhibiting the power law for positive `a,b` and `t ≥ 0`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, Remark 1, as derived from (13)–(14). -/
 theorem log_capacity_div_growth (hy : 0 < y) (a b t : ℝ) :
-    log (y * exp (a/b) / growth a b y t) = a/b * (1+t)^(-b) := by
+    log (y * exp (a / b) / growth a b y t) = a / b * (1 + t) ^ (-b) := by
   rw [growth, mul_div_mul_left _ _ hy.ne', ← Real.exp_sub, Real.log_exp]
   unfold exponent
   ring
 
 private lemma second (hb : b ≠ 0) (ht : -1 < t) :
     HasDerivAt (deriv (growth a b y))
-      (a*(1+t)^(-(b+2))*growth a b y t*(a*(1+t)^(-b)-b-1)) t := by
-  have hx : 0 < 1+t := by linarith
-  have hp : (1+t)^(-(b+1)) * (1+t)^(-(b+1)) = (1+t)^(-(b+2)) * (1+t)^(-b) := by
+      (a * (1 + t) ^ (-(b + 2)) * growth a b y t * (a * (1 + t) ^ (-b) - b - 1)) t := by
+  have hx : 0 < 1 + t := by linarith
+  have hp : (1 + t) ^ (-(b + 1)) * (1 + t) ^ (-(b + 1)) =
+      (1 + t) ^ (-(b + 2)) * (1 + t) ^ (-b) := by
     rw [← Real.rpow_add hx, ← Real.rpow_add hx]
     congr 1
     ring
   have h := (hasDerivAt_rate a b ht).mul (hasDerivAt_growth (a := a) (y := y) hb ht)
   refine (h.congr_deriv ?_).congr_of_eventuallyEq ?_
   · dsimp only [rate]
-    linear_combination (a^2 * growth a b y t) * hp
+    linear_combination (a ^ 2 * growth a b y t) * hp
   · filter_upwards [Ioi_mem_nhds ht] with u hu using (hasDerivAt_growth hb hu).deriv
 
 /-- For `b ≠ 0` and `t > -1`, with arbitrary real `a,y`, the second derivative is
@@ -118,11 +119,12 @@ private lemma second (hb : b ≠ 0) (ht : -1 < t) :
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2.2, before (20). -/
 theorem deriv_deriv_growth (hb : b ≠ 0) (ht : -1 < t) :
     deriv (deriv (growth a b y)) t =
-      a*(1+t)^(-(b+2))*growth a b y t*(a*(1+t)^(-b)-b-1) := (second hb ht).deriv
+      a * (1 + t) ^ (-(b + 2)) * growth a b y t * (a * (1 + t) ^ (-b) - b - 1) :=
+  (second hb ht).deriv
 
 /-- For `0 ≤ a ≤ b+1`, `b > 0` and `y ≥ 0`, the curve is concave on `[0,∞)`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2.2 and Table 2. -/
-theorem concaveOn_growth (ha : 0 ≤ a) (hb : 0 < b) (hy : 0 ≤ y) (hab : a ≤ b+1) :
+theorem concaveOn_growth (ha : 0 ≤ a) (hb : 0 < b) (hy : 0 ≤ y) (hab : a ≤ b + 1) :
     ConcaveOn ℝ (Ici 0) (growth a b y) := by
   apply concaveOn_of_deriv2_nonpos' (convex_Ici _)
   · intro x hx
@@ -134,7 +136,8 @@ theorem concaveOn_growth (ha : 0 ≤ a) (hb : 0 < b) (hy : 0 ≤ y) (hab : a ≤
     change deriv (deriv _) x ≤ 0
     have hx0 := mem_Ici.mp hx
     rw [deriv_deriv_growth hb.ne' (by linarith)]
-    have hpow := Real.rpow_le_one_of_one_le_of_nonpos (by linarith : 1 ≤ 1+x) (neg_nonpos.mpr hb.le)
+    have hpow := Real.rpow_le_one_of_one_le_of_nonpos (by linarith : 1 ≤ 1 + x)
+      (neg_nonpos.mpr hb.le)
     have hg : 0 ≤ growth a b y x := mul_nonneg hy (exp_pos _).le
     exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
       (by linarith [mul_le_mul_of_nonneg_left hpow ha])
@@ -142,18 +145,18 @@ theorem concaveOn_growth (ha : 0 ≤ a) (hb : 0 < b) (hy : 0 ≤ y) (hab : a ≤
 /-- The candidate inflection time for real parameters `a,b` is `(a/(b+1))^(1/b)-1`.
 For `b > 0` and `a > b+1` it lies in the physical time interval and is an inflection point.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2.2, (20). -/
-noncomputable def inflectionTime (a b : ℝ) : ℝ := (a/(b+1))^(1/b)-1
+noncomputable def inflectionTime (a b : ℝ) : ℝ := (a / (b + 1)) ^ (1 / b) - 1
 
 private lemma inflection_base (ha : 0 < a) (hb : 0 < b) :
-    (1 + inflectionTime a b)^(-b) = (b+1)/a := by
-  have hx := div_pos ha (show 0 < b+1 by linarith)
-  rw [inflectionTime, show 1+((a/(b+1))^(1/b)-1) = (a/(b+1))^(1/b) by ring,
-    ← Real.rpow_mul hx.le, show (1/b)*(-b) = -1 by field_simp, Real.rpow_neg_one, inv_div]
+    (1 + inflectionTime a b) ^ (-b) = (b + 1) / a := by
+  have hx := div_pos ha (show 0 < b + 1 by linarith)
+  rw [inflectionTime, show 1 + ((a / (b + 1)) ^ (1 / b) - 1) = (a / (b + 1)) ^ (1 / b) by ring,
+    ← Real.rpow_mul hx.le, show (1 / b) * (-b) = -1 by field_simp, Real.rpow_neg_one, inv_div]
 
 /-- For `a > b+1`, `b > 0`, `y > 0` the inflection time `T` is positive; the curvature
 is positive for `0 ≤ t < T`, zero at `T`, and negative for `t > T`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2.2, (20) and Table 2. -/
-theorem curvature_at_inflection (hb : 0 < b) (hab : b+1 < a) (hy : 0 < y) :
+theorem curvature_at_inflection (hb : 0 < b) (hab : b + 1 < a) (hy : 0 < y) :
     0 < inflectionTime a b ∧
     (∀ t, 0 ≤ t → t < inflectionTime a b → 0 < deriv (deriv (growth a b y)) t) ∧
     deriv (deriv (growth a b y)) (inflectionTime a b) = 0 ∧
@@ -161,29 +164,31 @@ theorem curvature_at_inflection (hb : 0 < b) (hab : b+1 < a) (hy : 0 < y) :
   have ha : 0 < a := by linarith
   have ht : 0 < inflectionTime a b := sub_pos.mpr (Real.one_lt_rpow
     ((one_lt_div (by linarith)).mpr hab) (one_div_pos.mpr hb))
-  have hroot : a*(1+inflectionTime a b)^(-b) = b+1 := by rw [inflection_base ha hb]; field_simp
-  have hpos {x : ℝ} (hx : 0 ≤ x) : 0 < a*(1+x)^(-(b+2))*growth a b y x := by
+  have hroot : a * (1 + inflectionTime a b) ^ (-b) = b + 1 := by
+    rw [inflection_base ha hb]
+    field_simp
+  have hpos {x : ℝ} (hx : 0 ≤ x) : 0 < a * (1 + x) ^ (-(b + 2)) * growth a b y x := by
     unfold growth
     positivity
   refine ⟨ht, ?_, ?_, ?_⟩
   · intro x hx hxt
     rw [deriv_deriv_growth hb.ne' (by linarith)]
-    have hp := Real.rpow_lt_rpow_of_neg (by linarith : 0 < 1+x)
-      (by linarith : 1+x < 1+inflectionTime a b) (neg_lt_zero.mpr hb)
+    have hp := Real.rpow_lt_rpow_of_neg (by linarith : 0 < 1 + x)
+      (by linarith : 1 + x < 1 + inflectionTime a b) (neg_lt_zero.mpr hb)
     exact mul_pos (hpos hx) (by linarith [mul_lt_mul_of_pos_left hp ha])
   · rw [deriv_deriv_growth hb.ne' (by linarith), hroot]
     ring
   · intro x hx
     rw [deriv_deriv_growth hb.ne' (by linarith)]
-    have hp := Real.rpow_lt_rpow_of_neg (by linarith : 0 < 1+inflectionTime a b)
-      (by linarith : 1+inflectionTime a b < 1+x) (neg_lt_zero.mpr hb)
+    have hp := Real.rpow_lt_rpow_of_neg (by linarith : 0 < 1 + inflectionTime a b)
+      (by linarith : 1 + inflectionTime a b < 1 + x) (neg_lt_zero.mpr hb)
     exact mul_neg_of_pos_of_neg (hpos (by linarith)) (by linarith [mul_lt_mul_of_pos_left hp ha])
 
 /-- For `a,b > 0` and real `y`, the size at the candidate inflection time equals
 `y exp(a/b) exp(-1-1/b)`; it is the physical inflection size when `a > b+1` and `y > 0`.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2.2, Table 2. -/
 theorem growth_inflectionTime (ha : 0 < a) (hb : 0 < b) (y : ℝ) :
-    growth a b y (inflectionTime a b) = y*exp (a/b)*exp (-1-1/b) := by
+    growth a b y (inflectionTime a b) = y * exp (a / b) * exp (-1 - 1 / b) := by
   rw [growth, exponent, inflection_base ha hb, mul_assoc, ← Real.exp_add]
   congr 2
   field_simp
