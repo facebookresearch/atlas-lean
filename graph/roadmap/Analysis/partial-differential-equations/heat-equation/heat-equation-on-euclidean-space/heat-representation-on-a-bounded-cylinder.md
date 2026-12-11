@@ -41,7 +41,7 @@ Attach Green’s second identity (Driver, Chapter 43, (43.2), p. 897) and the in
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §45.2, Theorem 45.10, (45.6), p. 955, and the integrated identity with the regularized kernel in its proof, p. 956; Chapter 43, (43.2), p. 897 (outward normal).
+- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §45.2, Theorem 45.10, (45.6), p. 955, and the integrated identity with the regularized kernel in its proof, p. 956; Chapter 43, (43.2), p. 897 (outward normal). Theorem 45.10 prints (45.6) with the boundary term $+\tfrac12\int_0^T\!\int_{\partial\Omega}\bigl(\frac{\partial p_{T-t}}{\partial n_y}(x-y)\,u(t,y)-p_{T-t}(x-y)\,\frac{\partial u}{\partial n}(y)\bigr)\,d\sigma(y)\,dt$, where $p_{T-t}(x-y)=K(t,y)$, $\partial/\partial n=\partial_\nu$ and $d\sigma=dS$, the opposite sign to the formula above; the sign above follows the integrated identity with the regularized kernel in its proof, p. 956.
 
 ## Related topics
 
