@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Analytic.OfScalars
-public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -179,15 +180,24 @@ private theorem gen_mem (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
   isClosed_Icc.mem_of_tendsto (r.gen_limit k hz) (Eventually.of_forall fun d =>
     ⟨r.partialG_nonneg d k hz.1, r.partialG_le_one d k hz⟩)
 
-private theorem gen_step (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem gen_step_of_sum (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z))
+    (ht : Summable (r.gfTerm (k + 1) z)) :
     r.gen k z * (1 + r.rho k - r.gen (k + 1) z) = r.death + k * r.coal + r.mutation * z := by
-  have h := (r.gen_limit k hz).comp (tendsto_add_atTop_nat 1)
+  have h₀ : Tendsto (fun d => r.partialG d k z) atTop (𝓝 (r.gen k z)) :=
+    hs.hasSum.comp levels_tendsto
+  have h₁ : Tendsto (fun d => r.partialG d (k + 1) z) atTop (𝓝 (r.gen (k + 1) z)) :=
+    ht.hasSum.comp levels_tendsto
+  have h := h₀.comp (tendsto_add_atTop_nat 1)
   have h' := (tendsto_const_nhds (x := r.death + k * r.coal + r.mutation * z)).add
-    ((r.gen_limit (k + 1) hz).mul (r.gen_limit k hz))
+    (h₁.mul h₀)
   have he : r.gen k z = _ := tendsto_nhds_unique h
     ((h'.div_const (1 + r.rho k)).congr (fun d => (r.partialG_step d k z).symm))
   have he' := (eq_div_iff (by linarith [r.rho_pos k] : 1 + r.rho k ≠ 0)).mp he
   linarith only [he']
+
+private theorem gen_step (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    r.gen k z * (1 + r.rho k - r.gen (k + 1) z) = r.death + k * r.coal + r.mutation * z :=
+  r.gen_step_of_sum k (r.gfTerm_summable k hz) (r.gfTerm_summable (k + 1) hz)
 
 private def ratioProd (k n : ℕ) : ℝ := ∏ i ∈ range n, (r.rho (k + i))⁻¹
 
@@ -252,12 +262,13 @@ Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §2.2, proof of Theorem 2.5.
 
 open MeasureTheory MathlibExt.Probability
 
-private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+private theorem pgf_eq_gen_of_integrable (k : ℕ) {z : ℝ}
+    (hi₀ : Integrable (fun n : ℕ => z ^ n) (r.offspring k).toMeasure) :
     pgf id (r.offspring k).toMeasure z = r.gen k z := by
   let _ : MeasurableSpace Excursion := ⊤
   have hm : Measurable marks := fun _ _ => MeasurableSet.of_discrete
-  have hi := integrable_pow_of_abs_le_one (μ := (r.historyLaw k).toMeasure) hm
-    (show |z| ≤ 1 by simpa only [abs_of_nonneg hz.1] using hz.2)
+  rw [offspring, ← PMF.toMeasure_map _ _ hm] at hi₀
+  have hi := hi₀.comp_measurable hm
   rw [pgf_def, offspring, ← PMF.toMeasure_map _ _ hm,
     integral_map hm.aemeasurable (measurable_from_nat.aestronglyMeasurable)]
   simp only [id_eq]
@@ -266,6 +277,11 @@ private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) 
   intro t
   change (ENNReal.ofReal (r.weight t k)).toReal * z ^ marks t = r.weight t k * z ^ marks t
   rw [ENNReal.toReal_ofReal (r.weight_nonneg t k)]
+
+private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    pgf id (r.offspring k).toMeasure z = r.gen k z :=
+  r.pgf_eq_gen_of_integrable k (integrable_pow_of_abs_le_one measurable_id
+    (show |z| ≤ 1 by simpa only [abs_of_nonneg hz.1] using hz.2))
 
 /-- Finite continued fraction for positive rates `α, β, μ` and `0 ≤ z ≤ 1`. Starting at
 level `k + 1`, the depth-zero tail is zero. Each additional level replaces its deeper
@@ -597,28 +613,84 @@ private theorem high_radius (R : NNReal) : ∃ K : ℕ, (R : ℝ≥0∞) ≤ (r.
       linarith [r.mutation_pos]
   exact ⟨K, r.radius_bound K R (r.pow_integrable_of_bound K R.2 (fun d => hB d K le_rfl))⟩
 
-private theorem series_eq_real (k : ℕ) (z : unitInterval) :
+private theorem sum_of_partial_bound (k : ℕ) {z C : ℝ} (hz : 0 ≤ z)
+    (h : ∀ d, r.partialG d k z ≤ C) : Summable (r.gfTerm k z) := by
+  have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
+  exact summable_of_sum_le hn (c := C) fun s =>
+    (sum_le_sum_of_subset_of_nonneg (s₂ := levels (s.sup height))
+      (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => hn t)).trans (h _)
+
+private theorem sum_iff_integrable (k : ℕ) {z : ℝ} (hz : 0 ≤ z) : Summable (r.gfTerm k z) ↔
+    Integrable (fun n : ℕ => z ^ n) (r.offspring k).toMeasure := by
+  have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
+  refine ⟨fun hs => r.pow_integrable_of_bound k hz (fun d => hs.sum_le_tsum _ (fun t _ => hn t)),
+    fun hi => ?_⟩
+  have h := (hasFiniteIntegral_iff_ofReal (ae_of_all _ (fun n : ℕ => pow_nonneg hz n))).1 hi.2
+  rw [r.lintegral_offspring] at h
+  have hw (t : Excursion) : ENNReal.ofReal (z ^ marks t) * ENNReal.ofReal (r.weight t k) =
+      ENNReal.ofReal (r.gfTerm k z t) := by
+    rw [gfTerm, ENNReal.ofReal_mul (r.weight_nonneg t k), mul_comm]
+  simp_rw [hw] at h
+  exact (ENNReal.summable_toReal h.ne).congr fun t => ENNReal.toReal_ofReal (hn t)
+
+private theorem sum_below_radius (k : ℕ) (x : NNReal) (hx : (x : ℝ≥0∞) < (r.offspringSeries k).radius) :
+    Summable (r.gfTerm k x) := by
+  apply (r.sum_iff_integrable k x.2).2
+  rw [← Measure.sum_smul_dirac (r.offspring k).toMeasure]
+  apply integrable_sum_dirac_iff (fun n : ℕ => measure_ne_top (r.offspring k).toMeasure {n}) |>.2
+  have hn (n : ℕ) : ‖(x : ℝ) ^ n‖ = (x : ℝ) ^ n := Real.norm_of_nonneg (pow_nonneg x.2 n)
+  simpa only [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
+    Real.norm_of_nonneg ENNReal.toReal_nonneg, hn,
+    PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)] using
+    (r.offspringSeries k).summable_norm_mul_pow hx
+
+private theorem sum_above (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z)) :
+    Summable (r.gfTerm (k + 1) z) := by
+  let c := r.weight (.down false) k / (1 + r.rho k)
+  have hw : 0 < r.weight (.down false) k := by
+    change 0 < (r.death + k * r.coal) / (1 + r.rho k)
+    exact div_pos (add_pos_of_pos_of_nonneg r.death_pos
+      (mul_nonneg (Nat.cast_nonneg _) r.coal_pos.le)) (by linarith [r.rho_pos k])
+  have hc : 0 < c := div_pos hw (by linarith [r.rho_pos k])
+  have he (t : Excursion) : r.gfTerm k z (.up t (.down false)) = r.gfTerm (k + 1) z t * c := by
+    change r.weight t (k + 1) * r.weight (.down false) k / (1 + r.rho k) *
+      z ^ (marks t + 0) = _
+    simp only [Nat.add_zero, gfTerm, c]
+    ring
+  have ht := hs.comp_injective (i := fun t => Excursion.up t (.down false))
+    (fun _ _ h => (Excursion.up.inj h).1)
+  exact ((ht.congr he).mul_right c⁻¹).congr fun t => by simp [mul_assoc, hc.ne']
+
+private theorem gen_denom_pos (k : ℕ) {z : ℝ} (hz : 0 ≤ z) (hs : Summable (r.gfTerm k z)) :
+    0 < 1 + r.rho k - r.gen (k + 1) z := by
+  have he := r.gen_step_of_sum k hs (r.sum_above k hs)
+  have hp : 0 < r.death + k * r.coal + r.mutation * z := by
+    have := r.death_pos
+    have := r.coal_pos
+    have := r.mutation_pos
+    positivity
+  have hn : 0 ≤ r.gen k z := tsum_nonneg fun t =>
+    mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
+  by_contra! h
+  exact hp.not_ge (he ▸ mul_nonpos_of_nonneg_of_nonpos hn h)
+
+private theorem series_eq_real_of_sum (k : ℕ) (z : ℝ) (hz : 0 ≤ z) (hs : Summable (r.gfTerm k z)) :
     (r.offspringSeries k).sum (z : ℂ) = r.gen k z := by
-  rw [← r.pgf_eq_gen k z.2, pgf_def, (r.offspring k).integral_eq_tsum _
-    (integrable_pow_of_abs_le_one measurable_id
-      (show |(z : ℝ)| ≤ 1 by simpa only [abs_of_nonneg z.2.1] using z.2.2)), Complex.ofReal_tsum]
+  have hi := (r.sum_iff_integrable k hz).1 hs
+  rw [← r.pgf_eq_gen_of_integrable k hi, pgf_def, (r.offspring k).integral_eq_tsum _ hi,
+    Complex.ofReal_tsum]
   change FormalMultilinearSeries.ofScalarsSum _ _ = _
   rw [FormalMultilinearSeries.ofScalars_sum_eq]
   simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow, id_eq]
 
-/-- For positive `α, β, μ` and every finite radius `R`, the founding color's generating
-function has a meromorphic continuation on the complex disk of radius `R` centered at zero:
-there exists a meromorphic function there agreeing with the real PGF on the unit interval.
-
-Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, meromorphic continuation. -/
-theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
-    ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : unitInterval,
-      F (z : ℂ) = (pgf id (r.offspring 0).toMeasure z : ℂ) := by
+private theorem disk_extension (R : NNReal) :
+    ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : ℝ, 0 ≤ z →
+      Summable (r.gfTerm 0 z) → F (z : ℂ) = (r.gen 0 z : ℂ) := by
   obtain ⟨K, hK⟩ := r.high_radius R
   let P (k : ℕ) := ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧
-    ∀ z : unitInterval, F (z : ℂ) = (r.gen k z : ℂ)
+    ∀ z : ℝ, 0 ≤ z → Summable (r.gfTerm k z) → F (z : ℂ) = (r.gen k z : ℂ)
   have hbase : P K := by
-    refine ⟨(r.offspringSeries K).sum, ?_, r.series_eq_real K⟩
+    refine ⟨(r.offspringSeries K).sum, ?_, r.series_eq_real_of_sum K⟩
     apply (r.offspringSeries K).analyticOnNhd.meromorphicOn.mono_set
     rw [← Metric.eball_coe]
     exact Metric.eball_subset_eball hK
@@ -629,19 +701,29 @@ theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
     · intro x hx
       exact ((MeromorphicAt.const _ x).add ((MeromorphicAt.const _ x).mul (MeromorphicAt.id x))).div
         ((MeromorphicAt.const _ x).sub (hF x hx))
-    · intro z
+    · intro z hz hs
       dsimp only
-      rw [hzF z]
-      have hD : 0 < 1 + r.rho k - r.gen (k + 1) z := by
-        linarith [(r.gen_mem (k + 1) z.2).2, r.rho_pos k]
-      have he := (eq_div_iff hD.ne').mpr (r.gen_step k z.2)
+      have ht := r.sum_above k hs
+      rw [hzF z hz ht]
+      have he := (eq_div_iff (r.gen_denom_pos k hz hs).ne').mpr (r.gen_step_of_sum k hs ht)
       exact_mod_cast he.symm
   have hdown (d k : ℕ) (hk : k + d = K) : P k := by
     induction d generalizing k with
     | zero => exact (show k = K by omega) ▸ hbase
     | succ d ih => exact hstep k (ih (k + 1) (by omega))
-  obtain ⟨F, hm, he⟩ := hdown K 0 (Nat.zero_add _)
-  exact ⟨F, hm, fun z => (he z).trans (congrArg ((↑) : ℝ → ℂ) (r.pgf_eq_gen 0 z.2).symm)⟩
+  exact hdown K 0 (Nat.zero_add _)
+
+/-- For positive `α, β, μ` and every finite radius `R`, the offspring generating function has a
+meromorphic continuation on the disk of radius `R` about zero, agreeing with the offspring
+probability generating function on the real unit interval.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
+theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
+    ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : unitInterval,
+      F (z : ℂ) = (pgf id (r.offspring 0).toMeasure z : ℂ) := by
+  obtain ⟨F, hm, he⟩ := r.disk_extension R
+  exact ⟨F, hm, fun z => (he z z.2.1 (r.gfTerm_summable 0 z.2)).trans
+    (congrArg ((↑) : ℝ → ℂ) (r.pgf_eq_gen 0 z.2).symm)⟩
 
 private def markedComb : ℕ → Excursion
   | 0 => .down false
@@ -658,13 +740,17 @@ private theorem comb_lower (n : ℕ) : r.weight (.down false) 0 *
       (r.weight (.down true) 1 / (1 + r.rho 0)) ^ j := by
     induction j with
     | zero => simp [markedComb]
-    | succ j ih => rw [markedComb, weight, ih, pow_succ]; ring
+    | succ j ih =>
+      change r.weight (.down true) 1 * r.weight (markedComb j) 0 / (1 + r.rho 0) = _
+      rw [ih, pow_succ]
+      ring
   rw [← hw, ← ENNReal.toReal_ofReal (r.weight_nonneg (markedComb n) 0)]
   apply (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top ((r.offspring 0).apply_ne_top n)).2
   rw [offspring, PMF.map_apply]
-  have h := (CompleteLattice.summable (f := fun t : Excursion =>
-    if n = marks t then r.historyLaw 0 t else 0)).le_tsum' (markedComb n)
-  simpa only [comb_marks, ite_true] using h
+  calc
+    _ = (if n = marks (markedComb n) then r.historyLaw 0 (markedComb n) else 0) := by
+      rw [comb_marks, if_pos rfl]; rfl
+    _ ≤ _ := CompleteLattice.summable.le_tsum' _
 
 /-- For positive `α, β, μ`, the founding color's offspring power series has finite radius:
 a history consisting of `n` splits each followed by a mutation, then an unmarked final death,
@@ -688,7 +774,8 @@ theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := by
     rw [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
       Real.norm_of_nonneg ENNReal.toReal_nonneg]
     calc
-      a = (a * q ^ n) * (q⁻¹) ^ n := by rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hq.ne', one_pow, mul_one]
+      a = (a * q ^ n) * (q⁻¹) ^ n := by
+        rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hq.ne', one_pow, mul_one]
       _ ≤ _ := mul_le_mul_of_nonneg_right (r.comb_lower n) (pow_nonneg R.2 n)
   exact (not_le.mpr ha) (ge_of_tendsto' hs.tendsto_atTop_zero hge)
 
