@@ -26,8 +26,10 @@ The algebraic inequality also holds for signed candidates and targets of total m
 the observed mass vector need not itself be normalized.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §32.3, (32.46)–(32.51) and Remark 32.5, pp. 620–622, for the deterministic
-selection inequality rather than the sampling bound.
+of August 16, 2024, §32.3, (32.46)–(32.51) and Remark 32.5, pp. 620–622, for the
+minimum-distance rule and the deterministic oracle inequality for probability laws. The
+extension to signed mass-one candidates and targets and an arbitrary observed vector is proved
+here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem yatracos_robust_oracle {X J : Type*} [Fintype X] [Fintype J] [Nonempty J]
     (Q : J → X → ℝ) (qn : ∀ j, ∑ x, Q j x = 1) (e : X → ℝ) :
