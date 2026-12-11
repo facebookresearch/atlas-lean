@@ -10,8 +10,9 @@ module
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Tactic
-
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 /-!
 # Perturbation of an eigenpair using its reduced resolvent
 

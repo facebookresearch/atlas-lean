@@ -56,12 +56,13 @@ theorem reduced_resolvent {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
     rw [Matrix.charpoly_mulVecLin, hs] at hle
     let u : E := ⟨w, we⟩
     have nz : u ≠ 0 := fun h => w0 (congrArg Subtype.val h)
-    letI : Nontrivial E := ⟨⟨u, 0, nz⟩⟩
-    exact le_antisymm hle (by simpa using (Module.finrank_pos (R := ℝ) (M := E)))
+    let _ : Nontrivial E := ⟨⟨u, 0, nz⟩⟩
+    exact le_antisymm hle (Module.finrank_pos (R := ℝ) (M := E))
   have span := eq_span_singleton_of_mem_of_finrank_eq_one rank we w0
   have unit : IsUnit B := by
     apply Matrix.mulVec_injective_iff_isUnit.mp
-    apply LinearMap.ker_eq_bot.mp (f := B.mulVecLin)
+    change Function.Injective B.mulVecLin
+    apply LinearMap.ker_eq_bot.mp
     apply Matrix.ker_mulVecLin_eq_bot_iff.mpr
     intro u hu
     have vu : v ⬝ᵥ u = 0 := by

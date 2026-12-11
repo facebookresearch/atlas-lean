@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import MathlibExt.Analysis.Calculus.SecondDifferential
 import Mathlib.Data.Matrix.Basis
+import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Comp
@@ -139,5 +140,31 @@ theorem single_stage_transition_hessian (F U : Matrix (Fin n) (Fin n) ℝ)
     change (F * (N * Matrix.single i j 1 * N * Matrix.single k l 1 * N) : Mat n) a a = _
     simp only [← Matrix.mul_assoc, sandwich_entry, mul_one]
   exact congrArg₂ (· + ·) (term i j k l) (term k l i j)
+
+/-- If offspring are produced only in stage zero, all rows of `F` except row zero vanish.
+For any fundamental matrix `N`, `(F N)₀₀` is a real eigenvalue; every real eigenvalue is
+zero or this value. In particular it is the spectral growth factor when this value is
+nonnegative. The conclusion about roots also holds if it is zero.
+
+Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
+for ecology and evolution* (2014), pp. 478–479, single-offspring case preceding (58),
+doi:10.1111/2041-210X.12179. -/
+theorem single_offspring_roots {n : ℕ} (F N : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+    (hf : ∀ i j, i ≠ 0 → F i j = 0) :
+    let R := F * N
+    R.charpoly.IsRoot (R 0 0) ∧ ∀ z : ℝ, R.charpoly.IsRoot z → z = 0 ∨ z = R 0 0 := by
+  let R := F * N
+  have row (i j) (hi : i ≠ 0) : R i j = 0 := by simp [R, Matrix.mul_apply, hf i _ hi]
+  have tri : R.IsUpperTriangular := by
+    intro i j hj
+    exact row i j (by rintro rfl; exact (Fin.not_lt_zero j) hj)
+  have roots (z : ℝ) : R.charpoly.IsRoot z ↔ ∃ i, z = R i i := by
+    rw [Polynomial.IsRoot, Matrix.charpoly_of_isUpperTriangular R tri]
+    simp [Polynomial.eval_prod, Finset.prod_eq_zero_iff, sub_eq_zero]
+  refine ⟨(roots _).mpr ⟨0, rfl⟩, fun z hz => ?_⟩
+  obtain ⟨i, hi⟩ := (roots z).mp hz
+  by_cases h : i = 0
+  · exact Or.inr (h ▸ hi)
+  · exact Or.inl (hi.trans (row i i h))
 
 end PopulationGrowth

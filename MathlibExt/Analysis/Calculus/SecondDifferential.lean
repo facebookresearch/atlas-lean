@@ -10,8 +10,8 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Tactic
-
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 /-!
 # Second differentials under changes of parameters
 
