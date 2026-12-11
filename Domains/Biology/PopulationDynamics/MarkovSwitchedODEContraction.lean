@@ -69,7 +69,7 @@ theorem synchronous_distance_le [Fintype ι] [MeasurableSpace ι] [DiscreteMeasu
   have hA : Continuous A := intervalIntegral.continuous_primitive hi 0
   have hd (s : ℝ) (hs : 0 ≤ s) : HasDerivWithinAt A (ρ (I s)) (Ici s) s := by
     apply intervalIntegral.integral_hasDerivWithinAt_right (t := Ici s) (hi 0 s)
-      (hm'.stronglyMeasurable.stronglyMeasurableAtFilter ..)
+      hm'.aestronglyMeasurable.stronglyMeasurableAtFilter
     exact continuousWithinAt_const.congr_of_eventuallyEq ((hr s hs).mono fun _ h => congrArg ρ h)
       rfl
   let G (s : ℝ) := Real.exp (2 * A s) * ‖X s - Y s‖ ^ 2
@@ -107,11 +107,13 @@ private theorem path_right (Q : Matrix ι ι ℝ) (i : ι) (ω : ℕ → (ι →
     have hu' : ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) := ⟨_, hu⟩
     have heq : Nat.find hu' = Nat.find h := le_antisymm (Nat.find_min' hu' hu)
       (Nat.find_min' h ((ENNReal.ofReal_le_ofReal hsu).trans_lt (Nat.find_spec hu')))
-    simp [ctmcPath, ← ENNReal.ofReal_eq_coe_nnreal, h, hu', heq]
+    unfold ctmcPath
+    rw [dif_pos hu', dif_pos h, heq]
   · filter_upwards [self_mem_nhdsWithin] with u hsu
     have hu : ¬ ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) :=
       fun ⟨n, hn⟩ => h ⟨n, (ENNReal.ofReal_le_ofReal hsu).trans_lt hn⟩
-    simp [ctmcPath, ← ENNReal.ofReal_eq_coe_nnreal, h, hu]
+    unfold ctmcPath
+    rw [dif_neg hu, dif_neg h]
 
 private theorem mesh_limit {f : ℝ → ℝ} (hm : Measurable f) {B : ℝ} (hb : ∀ x, ‖f x‖ ≤ B)
     (hr : ∀ s, 0 ≤ s → ContinuousWithinAt f (Ici s) s) {t : ℝ} (ht : 0 < t) :
@@ -220,8 +222,9 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
       (ctmcTransition (Q + Matrix.diagonal a) t *ᵥ 1) i := by
   classical
   let : Nonempty ι := ⟨i⟩
-  obtain rfl | ht := (zero_le t).eq_or_lt
-  · simp
+  by_cases hz : t = 0
+  · subst t; simp
+  have ht : (0 : ℝ) < t := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hz)
   let δ (n : ℕ) : ℝ≥0 := t / n
   let S (n : ℕ) (ω : ℕ → (ι → ι) × ℝ) := (δ n : ℝ) * ∑ k : Fin n,
     a (ctmcPath Q i ω ((k.val + 1 : ℕ) • δ n))
@@ -267,8 +270,9 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
     have H := MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula.tendsto_trotter_product
       ((t : ℝ) • Q) ((t : ℝ) • Matrix.diagonal a)
     have hscale (A : Matrix ι ι ℝ) (n : ℕ) : (n : ℚ)⁻¹ • ((t : ℝ) • A) = (δ n : ℝ) • A := by
-      ext j k
-      simp [δ, Rat.smul_def, div_eq_mul_inv, mul_comm, mul_left_comm]
+      rw [← Rat.cast_smul_eq_qsmul ℝ, smul_smul]
+      congr 1
+      simp [δ, div_eq_mul_inv, mul_comm]
     simpa only [ctmcTransition, hscale, smul_add] using H
   have H := ((show Continuous (fun A : Matrix ι ι ℝ => (A *ᵥ 1) i) from
     (continuous_apply i).comp (continuous_id.matrix_mulVec continuous_const)).continuousAt.tendsto.comp htrot)
@@ -322,7 +326,7 @@ theorem synchronous_moment_decay {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) {�
     have m : Measurable fun z : ℝ × (ℕ → (ι → ι) × ℝ) => a (ctmcPath Q i z.2 z.1.toNNReal) :=
       (measurable_of_finite a).comp ((measurable_ctmcPath_uncurry i).comp
         ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd))
-    simp only [W, intervalIntegral.integral_of_le t.2]
+    simp only [W, intervalIntegral.integral_of_le (show (0 : ℝ) ≤ (t : ℝ) from t.2)]
     exact (m.stronglyMeasurable.integral_prod_left' (μ := volume.restrict (Ioc 0 (t : ℝ)))).measurable.exp
   have hW : Integrable W (ctmcInputMeasure hQ) := by
     apply Integrable.of_bound hmeas.aestronglyMeasurable (Real.exp ((∑ j, ‖a j‖) * t))
@@ -341,7 +345,9 @@ theorem synchronous_moment_decay {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) {�
       (fun s _ => path_right Q i ω s) hV hω.1 hω.2 t.2
     have b := Real.rpow_le_rpow (norm_nonneg _) d hp.le
     rw [Real.mul_rpow (Real.exp_pos _).le (norm_nonneg _), ← Real.exp_mul] at b
-    simpa only [W, a, intervalIntegral.integral_const_mul, neg_mul, mul_neg, mul_comm p] using b
+    change _ ≤ Real.exp (∫ s in (0 : ℝ)..(t : ℝ), -p * ρ (ctmcPath Q i ω s.toNNReal)) * _
+    rw [intervalIntegral.integral_const_mul]
+    convert b using 2 <;> congr 2 <;> ring
   have hi := hW.mul_const (‖x - y‖ ^ p)
   have hxy := hi.mono' hm (bd.mono fun ω hb => by
     simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using hb)
