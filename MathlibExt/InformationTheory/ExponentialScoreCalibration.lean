@@ -22,8 +22,10 @@ Its shortfall from $D(P\Vert Q)$ is exactly $D(P\Vert R)$ for $R_x=Q_xe^{g_x}/Z$
 calibration makes the score tight precisely when the tilted law $R$ equals $P$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.13, Example 7.6 and Theorem 7.27, (7.92)–(7.95), pp. 150–151,
-specialized to shifts of a fixed finite KL score.
+of August 16, 2024, §7.13, Example 7.6 and Theorem 7.27, (7.92)–(7.95), pp. 150–151, gives the
+variational scores and the optimization over shifts. The proof of Theorem 4.6, p. 72, gives the
+gap as KL to the tilted law. This formalization computes the unique optimal shift for a fixed
+finite score and characterizes when its calibrated value equals KL.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem exponential_score_calibration {X : Type*} [Fintype X] [Nonempty X]
     (P Q g : X → ℝ) (hp : ∀ x, 0 ≤ P x) (hq : ∀ x, 0 < Q x) (pn : ∑ x, P x = 1)
