@@ -84,29 +84,21 @@ $f : \mathbb{R} \to \mathbb{R}$ and every $j < n$, the Lagrange interpolant of $
 satisfies $\mathcal{L}^n f(x_j) = f(x_j)$. -/
 theorem evalInterpolant_at_node (hx : Function.Injective x) (f : ℝ → ℝ) (j : Fin n) :
     Lagrange.evalInterpolant x f (x j) = f (x j) := by
-  classical
-  unfold Lagrange.evalInterpolant
-  rw [Finset.sum_eq_single j]
-  · rw [Lagrange.evalBasis_self x hx]
-    simp
-  · intro i _ hij
-    rw [Lagrange.evalBasis_of_ne x hij]
-    simp
-  · simp
+  rw [← Lagrange.eval_interpolate_univ_eq_evalInterpolant x f (x j)]
+  exact Lagrange.eval_interpolate_at_node (fun k => f (x k)) hx.injOn (Finset.mem_univ j)
 
 /-- **For pairwise distinct nodes, the Lebesgue function equals one at the nodes.** If the real
 nodes $x_0, \dots, x_{n-1}$ are pairwise distinct, then their Lebesgue function satisfies
 $L_n(x_j) = 1$ for every $j < n$. -/
 theorem lebesgueFunction_at_node (hx : Function.Injective x) (j : Fin n) :
     Lagrange.lebesgueFunction x (x j) = 1 := by
-  classical
-  unfold Lagrange.lebesgueFunction
-  rw [Finset.sum_eq_single j]
-  · rw [Lagrange.evalBasis_self x hx]
-    simp
-  · intro i _ hij
-    rw [Lagrange.evalBasis_of_ne x hij]
-    simp
-  · simp
+  calc Lagrange.lebesgueFunction x (x j)
+      = Lagrange.evalInterpolant x (fun _ => 1) (x j) := by
+        unfold Lagrange.lebesgueFunction Lagrange.evalInterpolant
+        refine Finset.sum_congr rfl fun k _ => ?_
+        by_cases hkj : k = j
+        · simp [hkj, Lagrange.evalBasis_self x hx]
+        · simp [Lagrange.evalBasis_of_ne x hkj]
+    _ = 1 := Lagrange.evalInterpolant_at_node x hx (fun _ => 1) j
 
 end Lagrange

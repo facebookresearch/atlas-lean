@@ -260,28 +260,35 @@ theorem survivalProd_eq_law_eosLift_map (q : List Token → PMF (Option Token))
       have he0 : eosLift q [] = q [] := rfl
       rw [he0]
 
+/-- For a finite token type, if `M q 0 = P q []`,
+`M q (n + 1) = ∑ a, q [] (some a) * M (fun p => q (a :: p)) n` and
+`P q (a :: w) = q [] (some a) * P (fun p => q (a :: p)) w` for all `q`, `n`, `a` and `w`,
+then `M q n` is the sum of `P q w` over the words `w` of length exactly `n`. -/
+private theorem mass_eq_tsum_length
+    (M : (List Token → PMF (Option Token)) → ℕ → ℝ≥0∞)
+    (P : (List Token → PMF (Option Token)) → List Token → ℝ≥0∞)
+    (h0 : ∀ q, M q 0 = P q [])
+    (hs : ∀ q n, M q (n + 1) = ∑ a, q [] (Option.some a) * M (fun p => q (a :: p)) n)
+    (hc : ∀ q a w, P q (a :: w) = q [] (Option.some a) * P (fun p => q (a :: p)) w)
+    (q : List Token → PMF (Option Token)) (n : ℕ) :
+    M q n = ∑' w : List Token, if w.length = n then P q w else 0 := by
+  induction n generalizing q with
+  | zero => rw [h0, tsum_length_zero_aux]
+  | succ n ih =>
+      rw [hs q n, tsum_length_succ_aux]
+      simp_rw [ih, ← ENNReal.tsum_mul_left]
+      simp_rw [mul_ite, mul_zero, hc]
+
 /-- `stopMass` is the sum, over ordinary words of the given
 length, of their terminated masses (final EOS included). -/
 theorem stopMass_eq_tsum_terminated
     (q : List Token → PMF (Option Token)) (n : ℕ) :
     stopMass q n
       = ∑' w : List Token,
-          if w.length = n then terminatedMass q w else 0 := by
-  induction n generalizing q with
-  | zero =>
-      rw [stopMass_zero, tsum_length_zero_aux]
-      exact (terminatedMass_nil q).symm
-  | succ n ih =>
-      rw [stopMass_succ n q, tsum_length_succ_aux]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [ih, ← ENNReal.tsum_mul_left]
-      apply tsum_congr
-      intro w
-      by_cases hw : w.length = n
-      · rw [ite_eq_left hw, ite_eq_left hw]
-        exact (terminatedMass_cons q a w).symm
-      · rw [ite_eq_right hw, ite_eq_right hw, mul_zero]
+          if w.length = n then terminatedMass q w else 0 :=
+  mass_eq_tsum_length stopMass terminatedMass
+    (fun q => (stopMass_zero q).trans (terminatedMass_nil q).symm)
+    (fun q n => stopMass_succ n q) terminatedMass_cons q n
 
 /-- `survivalMass` is the sum, over ordinary words of the given
 length, of their defective ordinary-token products. -/
@@ -289,22 +296,10 @@ theorem survivalMass_eq_tsum_survivalProd
     (q : List Token → PMF (Option Token)) (n : ℕ) :
     survivalMass q n
       = ∑' w : List Token,
-          if w.length = n then survivalProd q w else 0 := by
-  induction n generalizing q with
-  | zero =>
-      rw [survivalMass_zero, tsum_length_zero_aux]
-      exact (survivalProd_nil q).symm
-  | succ n ih =>
-      rw [survivalMass_succ n q, tsum_length_succ_aux]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [ih, ← ENNReal.tsum_mul_left]
-      apply tsum_congr
-      intro w
-      by_cases hw : w.length = n
-      · rw [ite_eq_left hw, ite_eq_left hw]
-        exact (survivalProd_cons q a w).symm
-      · rw [ite_eq_right hw, ite_eq_right hw, mul_zero]
+          if w.length = n then survivalProd q w else 0 :=
+  mass_eq_tsum_length survivalMass survivalProd
+    (fun q => (survivalMass_zero q).trans (survivalProd_nil q).symm)
+    (fun q n => survivalMass_succ n q) survivalProd_cons q n
 
 /-- Bridge to the existing prefix law: the terminated mass of `w`,
 final EOS included, is the horizon-`(length w + 1)` `law`-mass of the

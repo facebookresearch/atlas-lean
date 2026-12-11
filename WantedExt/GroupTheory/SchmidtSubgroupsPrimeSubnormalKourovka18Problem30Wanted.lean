@@ -19,6 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Nilpotent
+public import MathlibExt.GroupTheory.SchmidtSubgroup
 
 @[expose] public section
 
@@ -34,13 +35,6 @@ A Schmidt (Shmidt) group is a finite non-nilpotent group all of whose proper sub
 nilpotent; a Schmidt subgroup is a subgroup that is a Schmidt group. `ℙ`-subnormality is the
 reflexive-transitive closure of the relation `A ≤ B` with `|B : A|` prime, ending at `⊤`.
 -/
-
-/-- **Schmidt subgroup.** A subgroup $H$ of a group $G$ is a Schmidt subgroup when $H$ is not
-nilpotent but every proper subgroup of $H$ is nilpotent.
-
-Finiteness of $H$ is not part of this definition. -/
-def IsSchmidtSubgroup {G : Type} [Group G] (H : Subgroup G) : Prop :=
-  ¬ Group.IsNilpotent H ∧ ∀ K : Subgroup G, K < H → Group.IsNilpotent K
 
 /-- **$\mathbb{P}$-subnormal subgroup.** A subgroup $H$ of a group $G$ is $\mathbb{P}$-subnormal in
 $G$ when $H = G$ or there is a chain of subgroups $H = H_0 < H_1 < \cdots < H_n = G$ in which every
