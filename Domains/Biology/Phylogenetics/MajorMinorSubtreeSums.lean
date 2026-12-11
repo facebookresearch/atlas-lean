@@ -245,19 +245,22 @@ private theorem bits_join (a b : ℕ) :
   · subst b; rw [min_self, ← two_mul, ← two_mul a, bits_even]
   obtain ⟨x, hx | hx⟩ : ∃ x, a = 2 * x ∨ a = 2 * x + 1 := ⟨a / 2, by omega⟩
   all_goals obtain ⟨y, hy | hy⟩ : ∃ y, b = 2 * y ∨ b = 2 * y + 1 := ⟨b / 2, by omega⟩
-  · rw [hx, hy, show 2*x + 2*y = 2*(x+y) by omega, bits_even, bits_even, bits_even]
+  · rw [hx, hy, show 2 * x + 2 * y = 2 * (x + y) by omega, bits_even, bits_even, bits_even]
     have := bits_join x y; omega
-  · rw [hx, hy, show 2*x + (2*y+1) = 2*(x+y)+1 by omega, bits_even, bits_odd, bits_odd]
+  · rw [hx, hy, show 2 * x + (2 * y + 1) = 2 * (x + y) + 1 by omega,
+      bits_even, bits_odd, bits_odd]
     have := bits_join x y
-    have h := bits_join x (y+1)
+    have h := bits_join x (y + 1)
     rw [← Nat.add_assoc] at h; omega
-  · rw [hx, hy, show 2*x+1 + 2*y = 2*(x+y)+1 by omega, bits_odd, bits_even, bits_odd]
+  · rw [hx, hy, show 2 * x + 1 + 2 * y = 2 * (x + y) + 1 by omega,
+      bits_odd, bits_even, bits_odd]
     have := bits_join x y
-    have h := bits_join (x+1) y
+    have h := bits_join (x + 1) y
     rw [show x + 1 + y = x + y + 1 by omega] at h; omega
-  · rw [hx, hy, show 2*x+1 + (2*y+1) = 2*(x+y+1) by omega, bits_odd, bits_odd, bits_even]
-    have h := bits_join (x+1) y
-    have h' := bits_join x (y+1)
+  · rw [hx, hy, show 2 * x + 1 + (2 * y + 1) = 2 * (x + y + 1) by omega,
+      bits_odd, bits_odd, bits_even]
+    have h := bits_join (x + 1) y
+    have h' := bits_join x (y + 1)
     rw [show x + 1 + y = x + y + 1 by omega] at h
     rw [← Nat.add_assoc] at h'; omega
 termination_by a + b
@@ -322,16 +325,16 @@ private theorem sackin_line (k : ℕ) (t : PlaneTree α) :
 private theorem bits_halves (n : ℕ) :
     bitsBelow n = bitsBelow (n / 2) + bitsBelow ((n + 1) / 2) + n / 2 := by
   rcases Nat.mod_two_eq_zero_or_one n with h | h
-  · rw [show (n+1)/2 = n/2 by omega, ← two_mul]
+  · rw [show (n + 1) / 2 = n / 2 by omega, ← two_mul]
     have h' := bits_even (n / 2)
     rwa [show 2 * (n / 2) = n by omega] at h'
   · have := bits_odd (n / 2)
-    rwa [show 2 * (n / 2) + 1 = n by omega, ← show (n+1)/2 = n/2+1 by omega] at this
+    rwa [show 2 * (n / 2) + 1 = n by omega, ← show (n + 1) / 2 = n / 2+1 by omega] at this
 
 -- Construct a tree by halving the leaf count. It simultaneously attains both estimates.
 private theorem attainable (a : α) (k n : ℕ) (lo : 2 ^ k ≤ n) (hi : n ≤ 2 ^ (k + 1)) :
     ∃ t : PlaneTree α, t.leaves.card = n ∧ t.minorSum = bitsBelow n ∧
-      t.sackinIndex + 2 ^ (k+1) = (k+2) * n := by
+      t.sackinIndex + 2 ^ (k + 1) = (k + 2) * n := by
   induction k generalizing n with
   | zero =>
     obtain rfl | rfl : n = 1 ∨ n = 2 := by norm_num at lo hi; omega
@@ -341,12 +344,12 @@ private theorem attainable (a : α) (k n : ℕ) (lo : 2 ^ k ≤ n) (hi : n ≤ 2
     have hlo := lo
     have hhi := hi
     simp only [pow_succ] at hlo hhi
-    obtain ⟨l, hl, ml, sl⟩ := ih (n/2) (by omega) (by rw [pow_succ]; omega)
-    obtain ⟨r, hr, mr, sr⟩ := ih ((n+1)/2) (by omega) (by rw [pow_succ]; omega)
+    obtain ⟨l, hl, ml, sl⟩ := ih (n / 2) (by omega) (by rw [pow_succ]; omega)
+    obtain ⟨r, hr, mr, sr⟩ := ih ((n + 1) / 2) (by omega) (by rw [pow_succ]; omega)
     refine ⟨node l r, ?_, ?_, ?_⟩
     · simp only [leaves, Multiset.card_add, hl, hr]; omega
     · rw [minor_node, ml, mr, hl, hr, min_eq_left (by omega), ← bits_halves]
-    · rw [sackinIndex, hl, hr, pow_succ (2 : ℕ) (k+1), Nat.succ_mul]
+    · rw [sackinIndex, hl, hr, pow_succ (2 : ℕ) (k + 1), Nat.succ_mul]
       have he : (k + 2) * (n / 2) + (k + 2) * ((n + 1) / 2) = (k + 2) * n := by
         rw [← Nat.mul_add]; congr 1; omega
       omega
@@ -436,9 +439,8 @@ theorem minCollessSubSackin_recurrence (n : ℕ) :
   refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [min_eq_bits, bits_even, bits_odd,
     Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] <;> ring
 
-/-- Every finite rooted binary tree satisfies the lower bound for Colless minus Sackin.
-Each positive leaf count is represented (over any inhabited label type), and every tree
-minimizing Colless among trees with its leaf count attains the bound.
+/-- Every finite rooted binary tree satisfies the lower bound for Colless minus Sackin;
+the bound is attained by some tree of the same size and by every Colless minimizer of that size.
 
 Sources: Knüver and Fischer, Theorem 2, doi:10.1007/s00026-026-00860-8. -/
 theorem colless_sub_sackin_bound (t : PlaneTree α) :
@@ -493,7 +495,7 @@ private theorem triangle_full (k n : ℕ) (hn : n ≤ 2 ^ k) :
       omega
 
 /-- For a positive leaf count `n`, put `h = ⌈log₂ n⌉`. The minimum of Colless minus Sackin is
-`2^h − n(h+1)` plus the sum, for `j = 1,…,h−1`, of `2^j` times the distance from `n/2^j`
+`2^h − n(h+1)` plus the sum, for `j = 1,…,h−1`, of `2^j` times the distance from `n / 2^j`
 to the nearest integer. At one leaf the sum is empty.
 
 Sources: Knüver and Fischer, Theorem 2, doi:10.1007/s00026-026-00860-8. -/
@@ -528,8 +530,8 @@ theorem minCollessSubSackin_closed {n : ℕ} (hn : 0 < n) :
     field_simp
   simp only [Nat.add_sub_cancel, he, min_eq_bits, Int.cast_mul, Int.cast_neg,
     Int.cast_ofNat, Int.cast_natCast, ← Nat.cast_sum]
-  have eqR : (2 : ℝ) * bitsBelow n + (∑ i ∈ range k, triangle (2 ^ (i+1)) n : ℕ) +
-      2 ^ (k+1) = n * ((k+2 : ℕ) : ℝ) := by exact_mod_cast eqn
+  have eqR : (2 : ℝ) * bitsBelow n + (∑ i ∈ range k, triangle (2 ^ (i + 1)) n : ℕ) +
+      2 ^ (k + 1) = n * ((k + 2 : ℕ) : ℝ) := by exact_mod_cast eqn
   linarith
 
 -- If the larger child exceeds the dyadic breakpoint p, shifting it down by p reduces
@@ -858,7 +860,8 @@ private theorem echelon_spec (n : {m : ℕ // 0 < m}) :
     let r : {m : ℕ // 0 < m} := ⟨n.val - 2 ^ k, Nat.sub_pos_of_lt hp⟩
     have ih := echelon_spec r
     have hh := full_depth () k
-    change (node (fullyBalancedDrawing () k) (echelonTree r)).leaves.card = n.val ∧ _
+    change (node (fullyBalancedDrawing () k) (echelonTree r)).leaves.card = n.val ∧
+      (node (fullyBalancedDrawing () k) (echelonTree r)).minorSum = bitsBelow n.val
     simp only [leaves, Multiset.card_add, hh.card_leaves, ih.1, minor_node, depth_minor hh, ih.2]
     have e : 2 ^ k + r.val = n.val := by dsimp [r]; omega
     have le : r.val ≤ 2 ^ k := by dsimp [r]; omega
