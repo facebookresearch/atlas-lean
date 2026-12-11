@@ -32,8 +32,7 @@ so the numerator and denominator of `r` are `n`-th powers up to sign (Mathlib's
 ## References
 
 * K. Conrad, *The local-global principle*, expository note,
-  <https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf>, Section 5, Theorem 5.1 and
-  its proof, p. 6.
+  <https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf>, Section 5, Theorem 5.1, p. 6.
 -/
 
 public section
@@ -55,8 +54,8 @@ private lemma exists_natPow_eq_of_dvd_factorization {n a : ℕ} (hn : n ≠ 0)
 a natural number and $r \in \mathbb{Q}$. If $x^n = r$ has a solution $x \in \mathbb{R}$ and a
 solution $x \in \mathbb{Q}_p$ for every prime $p$, then $r = s^n$ for some $s \in \mathbb{Q}$.
 
-Source: K. Conrad, *The local-global principle*, expository note, Section 5, Theorem 5.1 (the
-"if" direction) and its proof, p. 6. The case $n = 0$, where the hypothesis says $r = 1$, is
+Source: K. Conrad, *The local-global principle*, expository note, Section 5, Theorem 5.1, p. 6.
+The case $n = 0$, where the hypothesis says $r = 1$, is
 derived here. -/
 theorem exists_pow_eq_of_exists_pow_eq_real_of_forall_padic {n : ℕ} {r : ℚ}
     (hreal : ∃ x : ℝ, x ^ n = r) (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ x : ℚ_[p], x ^ n = r) :
@@ -114,8 +113,8 @@ theorem exists_pow_eq_of_exists_pow_eq_real_of_forall_padic {n : ℕ} {r : ℚ}
 and $r \in \mathbb{Q}$. Then $r = s^n$ for some $s \in \mathbb{Q}$ if and only if $x^n = r$ has a
 solution $x \in \mathbb{R}$ and a solution $x \in \mathbb{Q}_p$ for every prime $p$.
 
-Source: K. Conrad, *The local-global principle*, expository note, Section 5, Theorem 5.1 and its
-proof, p. 6. The case $n = 0$, where both sides say $r = 1$, is derived here. -/
+Source: K. Conrad, *The local-global principle*, expository note, Section 5, Theorem 5.1, p. 6.
+The case $n = 0$, where both sides say $r = 1$, is derived here. -/
 theorem exists_pow_eq_iff_exists_pow_eq_real_and_forall_padic {n : ℕ} {r : ℚ} :
     (∃ s : ℚ, s ^ n = r) ↔
       (∃ x : ℝ, x ^ n = r) ∧ ∀ (p : ℕ) [Fact p.Prime], ∃ x : ℚ_[p], x ^ n = r := by
