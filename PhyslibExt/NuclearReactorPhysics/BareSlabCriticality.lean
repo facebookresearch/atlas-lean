@@ -303,10 +303,10 @@ Source: derived here, for the criticality of a bare slab in M. Ragheb,
 source $k_\infty P_f \Sigma_a \phi$ of Section 4, where $P_f$ is the fast non-leakage probability.
 There, criticality is the equality of the material buckling $B_m^2 = (k_\infty P_f - 1)/L^2$ and
 the geometric buckling (Sections 4 and 5). Section 7 takes the slab of thickness $a$ with flux
-$A\cos(B_m x) + C\sin(B_m x)$ for constants $A$ and $C$, writing $B$ for $B_m$, sets $C = 0$
-because the flux is largest at the centre, finds $B_m a = n\pi$ for odd $n$ with the extrapolation
-length neglected, chooses the fundamental mode $n = 1$, and leaves the amplitude, hence the power
-level, free. Here $P_f = 1$, nonnegativity of the flux replaces the choices $C = 0$ and $n = 1$,
+$A\cos(B_m x) + C\sin(B_m x)$ for constants $A$ and $C$, writing $B$ for $B_m$, sets $C = 0$, the
+flux being largest at the centre, finds $B_m a = n\pi$ for odd $n$ with the extrapolation length
+neglected, chooses the fundamental mode $n = 1$, and leaves the amplitude, hence the power level,
+free. Here $P_f = 1$, nonnegativity of the flux replaces the choices $C = 0$ and $n = 1$,
 and the cases $k_\infty \le 1$, where no flux exists, are included.
 
 [ragheb]: https://mragheb.com/NPRE%20402%20ME%20405%20Nuclear%20Power%20Engineering/One%20Group%20Reactor%20Theory.pdf -/
