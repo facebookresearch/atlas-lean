@@ -49,7 +49,7 @@ private lemma integralB : IsIntegral ℤ b := by
   refine ⟨X^3-X-2,by monicity!,?_⟩
   change aeval b (X^3-X-2 : ℤ[X]) = 0
   simp only [map_sub,map_pow,aeval_X,map_ofNat]; linear_combination rootEq
-private instance : Fact (Irreducible f) := ⟨by
+private instance citcInst1 : Fact (Irreducible f) := ⟨by
   apply irreducible_of_degree_le_three_of_not_isRoot (by rw [deg]; decide)
   intro x hx
   have E : x^3-x-2=0 := by simpa [IsRoot,f] using hx
@@ -60,7 +60,7 @@ private instance : Fact (Irreducible f) := ⟨by
   exact H a (by exact_mod_cast congrArg (Int.castRingHom (ZMod 3)) e)⟩
 private noncomputable def basis : Basis (Fin 3) ℚ K :=
   (powerBasis' mon).basis.reindex (finCongr deg)
-private instance : FiniteDimensional ℚ K := Module.Finite.of_basis basis
+private instance citcInst2 : FiniteDimensional ℚ K := Module.Finite.of_basis basis
 private lemma bp (i : Fin 3) : basis i=b^(i:ℕ) := by
   rw [basis,Basis.reindex_apply,PowerBasis.basis_eq_pow]; rfl
 private noncomputable abbrev vec (a c d : ℚ) : K := (a:K)+(c:K)*b+(d:K)*b^2
