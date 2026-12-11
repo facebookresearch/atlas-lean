@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/relational-word.md"}], "id": "af_86a363bdd54af87aebb996ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RegisterTransducerSynthesisWanted.RelationalWord"}}]}

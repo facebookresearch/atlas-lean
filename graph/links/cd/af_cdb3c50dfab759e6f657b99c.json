@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/automaton.md"}], "id": "af_cdb3c50dfab759e6f657b99c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RegisterTransducerSynthesisWanted.Automaton"}}]}
