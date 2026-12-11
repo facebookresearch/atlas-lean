@@ -35,8 +35,8 @@ open scoped Topology
 example (b : Bool) : densityRatioDuration (fun _ : Bool => 1)
     (fun i y => (if i then 8 / 5 else 2 / 5) / (1 + y) ^ 2) (1 / 10) b =
     if b then 3 else 1 := by
-  apply StrictCrossing.duration_eq _ zero_lt_one
-  apply StrictCrossing.of_strictAntiOn
+  apply SupportedCrossing.duration_eq _ zero_lt_one
+  apply SupportedCrossing.of_strictAntiOn
   · intro a ha d hd had
     change 0 < a at ha
     change 0 < d at hd
@@ -82,7 +82,7 @@ example : Tendsto cumulative atTop (𝓝 1) := by
     field_simp [show 1 + t ≠ 0 by positivity]
   simpa [cumulative] using (h.congr' hr).pow 2
 
-example : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incubation (Ioi 0) ∧
+private theorem unimodal : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incubation (Ioi 0) ∧
     StrictMonoOn incubation (Icc 0 (1 / 2)) ∧ StrictAntiOn incubation (Ici (1 / 2)) := by
   refine ⟨fun y hy => by unfold incubation; positivity,
     fun x hx => (incubation_deriv hx.le).continuousAt.continuousWithinAt, ?_, ?_⟩
@@ -100,6 +100,33 @@ example : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incubation (Ioi 0) ∧
     have h : (1 : ℝ) / 2 < x := hx
     rw [(incubation_deriv (by linarith : 0 ≤ x)).deriv]
     exact div_neg_of_neg_of_pos (by linarith) (by have : 0 < x := by linarith; positivity)
+
+-- The same rising-then-falling density does pass the boundary test at a lower level.
+example : SupportedCrossing incubation (4 / 27) 2 := by
+  have hhalf : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have h₂ : incubation 2 = 4 / 27 := by norm_num [incubation]
+  have hcont : ContinuousOn incubation (Icc 0 (1 / 2)) := fun x hx =>
+    (incubation_deriv hx.1).continuousAt.continuousWithinAt
+  obtain ⟨a, ha, he⟩ := intermediate_value_Icc hhalf hcont
+    (show (4 / 27 : ℝ) ∈ Icc (incubation 0) (incubation (1 / 2)) by norm_num [incubation])
+  have hinc := unimodal.2.2.1
+  have hdec := unimodal.2.2.2
+  refine ⟨by norm_num, h₂, fun y hy => ?_, a, ⟨ha.1, by linarith [ha.2]⟩, ?_, ?_, ?_⟩
+  · rw [← h₂]
+    exact hdec (by norm_num : (2 : ℝ) ∈ Ici (1 / 2)) (by change 1 / 2 ≤ y; linarith) hy
+  · intro y hy
+    rw [← he]
+    exact hinc ⟨hy.1.le, hy.2.le.trans ha.2⟩ ha hy.2
+  · intro y hy
+    by_cases h : y ≤ 1 / 2
+    · rw [← he]
+      exact hinc ha ⟨ha.1.trans hy.1.le, h⟩ hy.1
+    · rw [← h₂]
+      exact hdec (le_of_lt (lt_of_not_ge h)) (by norm_num : (2 : ℝ) ∈ Ici (1 / 2)) hy.2
+  · intro _
+    change 4 / 27 * 2 ≤ detectionWeight incubation 2
+    rw [prefix_eq (by norm_num)]
+    norm_num [cumulative]
 
 private noncomputable def joint (_ : Fin 2) (y : ℝ) : ℝ := (1 / 2) * incubation y
 
