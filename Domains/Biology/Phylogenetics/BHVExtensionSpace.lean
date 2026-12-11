@@ -389,7 +389,7 @@ theorem treeEDist_lt_top {n : ℕ} (x y : WeightedTree n) : treeEDist x y < ⊤ 
   exact hd.trans_lt (ENNReal.sum_lt_top.mpr fun _ _ => edist_lt_top _ _)
 
 /-- For a leaf inclusion, target tree and pairwise compatible allowed splits, two points `x,y`
-in the same extension piece admit a constant-speed BHV geodesic within that piece: at times
+in the same extension piece are joined by a constant-speed BHV geodesic within it: at times
 `s,t ∈ [0,1]` the distance is `|s-t|` times the distance from `x` to `y`. This is local to a
 single closed orthant; it makes no convexity assertion about the union of all pieces.
 
