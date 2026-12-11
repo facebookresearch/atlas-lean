@@ -56,13 +56,14 @@ laws gives at least their average mutual information. For a fixed input law, mix
 row by row gives at most their average mutual information. The weights form an arbitrary
 finite probability law and can vanish; information is measured in bits.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §5.1, Theorem 5.3, pp. 92–93.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003).
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
-Version 7.2, fourth printing, March 28, 2005, §10.6, p. 169, text after Exercise 10.3,
-for concavity in the input law only. <https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §5.1, Theorem 5.3, pp. 92–93, states concavity in the input law for a fixed
+channel and convexity in the channel for a fixed input law. The statement and proof here, for
+finite mixtures in bits, are this formalization’s own.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem channel_information_curvature {I X Y : Type*} [Fintype I] [Finite X] [Finite Y]
     (w : PMF I) (p : PMF X) (inputs : I → PMF X) (W : X → PMF Y) (V : I → X → PMF Y) :
     let info := fun (p : PMF X) (K : X → PMF Y) =>
