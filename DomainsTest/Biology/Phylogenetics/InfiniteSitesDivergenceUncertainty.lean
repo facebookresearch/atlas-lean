@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.InfiniteSitesDivergenceUncertainty
+import Mathlib.Probability.ConditionalProbability
+import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -26,6 +29,46 @@ open MeasureTheory ProbabilityTheory Phylogenetics Set
 
 private noncomputable def twoAges (p : ℝ) : Measure ℝ :=
   ENNReal.ofReal p • Measure.dirac 1 + ENNReal.ofReal (1 - p) • Measure.dirac 2
+
+-- Age is the first coordinate and rate the second. The product makes the priors independent;
+-- only the rate prior varies. In particular its mass at rate 2 is p, not 1 - p.
+private noncomputable def posteriorAge (p : ℝ) : Measure ℝ :=
+  (cond ((twoAges (1 / 2)).prod (twoAges (1 - p))) {z : ℝ × ℝ | z.2 * z.1 = 2}).map Prod.fst
+
+private theorem posteriorAge_eq (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
+    posteriorAge p = twoAges p := by
+  classical
+  let J := (twoAges (1 / 2)).prod (twoAges (1 - p))
+  let E := {z : ℝ × ℝ | z.2 * z.1 = 2}
+  let S : Measure (ℝ × ℝ) := ENNReal.ofReal p • Measure.dirac (1, 2) +
+    ENNReal.ofReal (1 - p) • Measure.dirac (2, 1)
+  have hhalf : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+  have hmass : ENNReal.ofReal p + ENNReal.ofReal (1 - p) = 1 := by
+    rw [← ENNReal.ofReal_add hp.1 (sub_nonneg.mpr hp.2)]
+    simp
+  -- Exactly two atoms of the independent prior survive the observation.
+  have hr : J.restrict E = ENNReal.ofReal (1 / 2) • S := by
+    simp only [J, twoAges, hhalf, sub_sub_cancel, Measure.add_prod, Measure.prod_smul_left,
+      Measure.dirac_prod, Measure.map_add _ _ measurable_prodMk_left,
+      Measure.map_smul _ measurable_prodMk_left.aemeasurable,
+      Measure.map_dirac' measurable_prodMk_left, Measure.restrict_add, Measure.restrict_smul,
+      restrict_dirac]
+    norm_num [E, S, smul_add]
+  have he : J E = ENNReal.ofReal (1 / 2) := by
+    calc
+      J E = J.restrict E univ := by simp
+      _ = _ := by rw [hr]; simp [S, hmass]
+  change (cond J E).map Prod.fst = twoAges p
+  rw [cond, he, hr, smul_smul, ENNReal.inv_mul_cancel (by norm_num) ENNReal.ofReal_ne_top,
+    one_smul]
+  simp only [S, twoAges, Measure.map_add _ _ measurable_fst,
+    Measure.map_smul _ measurable_fst.aemeasurable, Measure.map_dirac' measurable_fst]
+
+-- Both the rate-prior probability at 2 and the conditional age probability at 1 equal p.
+example (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
+    twoAges (1 - p) {2} = ENNReal.ofReal p ∧ posteriorAge p {1} = ENNReal.ofReal p := by
+  rw [posteriorAge_eq p hp]
+  norm_num [twoAges, Measure.dirac_apply' _ (measurableSet_singleton _)]
 
 private theorem twoAges_quantile (p q : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1)
     (hq : q ∈ Ioo (0 : ℝ) 1) :
@@ -46,26 +89,40 @@ private theorem twoAges_quantile (p q : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1)
     split_ifs <;> constructor <;> intro h <;> linarith
   exact le_antisymm ((he _).2 le_rfl) ((he _).1 le_rfl)
 
-private theorem twoAges_mean (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
-    (∫ t, t ∂twoAges p) = 2 - p := by
-  have hi (a : ℝ) : Integrable (fun t : ℝ ↦ t) (Measure.dirac a) := integrable_dirac (by simp)
+private theorem twoAges_integral (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) (f : ℝ → ℝ) :
+    (∫ t, f t ∂twoAges p) = p * f 1 + (1 - p) * f 2 := by
+  have hi (a : ℝ) : Integrable f (Measure.dirac a) := integrable_dirac (by simp)
   rw [twoAges, integral_add_measure ((hi 1).smul_measure ENNReal.ofReal_ne_top)
     ((hi 2).smul_measure ENNReal.ofReal_ne_top)]
   simp [integral_smul_measure, hp.1.le, sub_nonneg.mpr hp.2.le]
+
+private theorem twoAges_mean (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    (∫ t, t ∂twoAges p) = 2 - p := by
+  rw [twoAges_integral p hp (fun t ↦ t)]
   ring
 
--- The same calibration and height can give two different strictly positive slopes.
-example : equalTailedWidth95 (twoAges (1 / 2)) / (∫ t, t ∂twoAges (1 / 2)) = 2 / 3 ∧
-    equalTailedWidth95 (twoAges (3 / 4)) / (∫ t, t ∂twoAges (3 / 4)) = 4 / 5 := by
+-- Change only P(rate = 2) in the joint model, keeping the fossil prior and event fixed.
+example : equalTailedWidth95 (posteriorAge (1 / 2)) / (∫ t, t ∂posteriorAge (1 / 2)) = 2 / 3 ∧
+    equalTailedWidth95 (posteriorAge (3 / 4)) / (∫ t, t ∂posteriorAge (3 / 4)) = 4 / 5 := by
   constructor
   all_goals
+    rw [posteriorAge_eq _ (by norm_num)]
     unfold equalTailedWidth95
     rw [twoAges_quantile _ _ (by norm_num) (by norm_num),
       twoAges_quantile _ _ (by norm_num) (by norm_num), twoAges_mean _ (by norm_num)]
     norm_num
 
--- Both endpoints are 1 even though the other age still has posterior mass 1/100.
-example : equalTailedWidth95 (twoAges (99 / 100)) = 0 := by
+-- On the very same posterior both quantiles are 1, but the second centered moment is positive.
+example : equalTailedWidth95 (posteriorAge (99 / 100)) = 0 ∧
+    variance id (posteriorAge (99 / 100)) = 99 / 10000 ∧
+    0 < variance id (posteriorAge (99 / 100)) := by
+  rw [posteriorAge_eq _ (by norm_num)]
+  have hv : variance id (twoAges (99 / 100)) = 99 / 10000 := by
+    rw [variance_eq_integral aemeasurable_id]
+    simp only [id_eq]
+    rw [twoAges_mean _ (by norm_num), twoAges_integral _ (by norm_num)]
+    norm_num
+  refine ⟨?_, hv, by rw [hv]; norm_num⟩
   unfold equalTailedWidth95
   rw [twoAges_quantile _ _ (by norm_num) (by norm_num),
     twoAges_quantile _ _ (by norm_num) (by norm_num)]
