@@ -13,6 +13,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberDecay
+public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberLogLower
 
 @[expose] public section
 
@@ -76,12 +77,6 @@ private theorem_wanted conditionalHadamardDeltaDecay :
 lower endpoint, not admissibility at one quarter. -/
 private theorem_wanted conditionalHadamardExponentLowerBound :
   HadamardHypothesis → (((1 : ℝ) / 4 : ℝ) : EReal) ≤ decayExponent
-
-/-- Source: AJM2025, Theorem 6. One positive constant precedes the threshold and every order. -/
-private theorem_wanted logarithmicConditionNumberLowerBound :
-  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ (n : ℕ) (hn : 0 < n), N ≤ n → n % 4 ≠ 0 →
-    1 + ENNReal.ofReal (c * Real.log (n : ℝ) / (n : ℝ)) ≤
-      minimumConditionNumber ⟨n, hn⟩
 
 /-- Source: AJM2025, Lemma 10. At order two, the extended quotient is infinity. -/
 private theorem_wanted symmetricConferenceConditionNumber :
