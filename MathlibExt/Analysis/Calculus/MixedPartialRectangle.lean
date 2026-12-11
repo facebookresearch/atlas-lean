@@ -18,7 +18,7 @@ A mixed partial integrates to an alternating sum over the corners. Computing thi
 both orders and comparing integrals on small squares gives equality of continuous mixed
 partials, without requiring either pure second partial to exist.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 public section
@@ -42,7 +42,7 @@ $c\le d$. Suppose $f,p,u:\mathbb R^2\to\mathbb R$ satisfy $\partial_x f=p$ and
 $\partial_y p=u$ at every point of $R$, and $p,u$ are continuous on $R$. Then the Lebesgue
 integral of $u$ on $R$ is $f(b,d)-f(a,d)-(f(b,c)-f(a,c))$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem integral_mixedPartial_eq_corner_sub (hab : a ≤ b) (hcd : c ≤ d)
     (hp : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)
     (hu : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun y ↦ p (z.1, y)) (u z) z.2)
@@ -70,7 +70,7 @@ $a\le b$ and $c\le d$, suppose $f:\mathbb R^2\to\mathbb R$ has first partials $p
 and $q=\partial_y f$ and mixed partials $u=\partial_y p$ and $v=\partial_x q$ at every
 point; all four are continuous on $R$. Then $\int_R u=\int_R v$ for planar Lebesgue measure.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem integral_mixedPartial_comm (hab : a ≤ b) (hcd : c ≤ d)
     (hp : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)
     (hq : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun y ↦ f (z.1, y)) (q z) z.2)
@@ -119,7 +119,9 @@ $\mathbb R^2$. Suppose $f:\mathbb R^2\to\mathbb R$ has first partials $p=\partia
 $q=\partial_y f$ on $G$, and that $u=\partial_y p$ and $v=\partial_x q$ exist there. If
 $p,q,u,v$ are continuous on $G$, then $u=v$ on $G$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here without assuming that the pure second partials exist. For the $C^2$ case,
+see Jiří Lebl, *Basic Analysis II*, v6.3, Proposition 8.6.2, p. 60.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem mixedPartial_comm_of_continuousOn {G : Set (ℝ × ℝ)} (hG : IsOpen G)
     (hp : ∀ z ∈ G, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)
     (hq : ∀ z ∈ G, HasDerivAt (fun y ↦ f (z.1, y)) (q z) z.2)
