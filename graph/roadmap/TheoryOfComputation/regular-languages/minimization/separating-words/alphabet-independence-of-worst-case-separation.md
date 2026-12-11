@@ -9,7 +9,7 @@ Let $n\ge 1$ and $k\ge 2$ be integers. For an alphabet $\Sigma$ of $k$ letters, 
 
 ## Proof depends on
 
-- [Letterwise preimage is preimage under the letter map](../../syntactic-monoids/inverse-homomorphic-images-of-regular-languages/alphabet-preimage-eq-preimage.md)
+- [Relabeling the inputs of a deterministic automaton](relabeling-the-inputs-of-a-dfa.md)
 
 ## Sources
 

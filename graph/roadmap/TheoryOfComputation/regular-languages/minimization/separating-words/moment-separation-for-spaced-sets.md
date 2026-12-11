@@ -16,7 +16,7 @@ To be expanded from the cited proof.
 
 ## Expansion
 
-Expand the polynomial estimates and their passage to moments in §§5–6, keeping the hypotheses on the polynomials and the logarithmic powers of the three estimates distinct.
+Theorem 3 bounds polynomial magnitude near $1$, Proposition 5.2 bounds the order of vanishing at $1$, and Proposition 5.3 bounds the moment degree. All three estimates involve $(\log n)^5$.
 
 ## Sources
 

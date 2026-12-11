@@ -9,6 +9,7 @@ For every sufficiently large $n$ and every pair of distinct words $x,y\in\{0,1\}
 
 ## Proof depends on
 
+- [Separating words that differ near the start](separating-words-that-differ-near-the-start.md)
 - [One of two binary extensions has no short period](nonperiodic-binary-extension.md)
 - [The least period bounds the spacing of occurrences](spacing-of-occurrences-of-a-word.md)
 - [A residue class distinguishes two separated sets](residue-counts-for-separated-sets.md)

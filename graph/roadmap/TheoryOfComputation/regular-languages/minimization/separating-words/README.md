@@ -22,6 +22,8 @@ How many states does a deterministic finite automaton need to accept one given w
 
 ## Tools for the bounds
 
+- [Relabeling the inputs of a deterministic automaton](relabeling-the-inputs-of-a-dfa.md)
+- [Separating words that differ near the start](separating-words-that-differ-near-the-start.md)
 - [A small prime distinguishes two bounded integers](small-prime-distinguishing-two-integers.md)
 - [One of two binary extensions has no short period](nonperiodic-binary-extension.md)
 - [The least period bounds the spacing of occurrences](spacing-of-occurrences-of-a-word.md)

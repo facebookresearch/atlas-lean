@@ -8,7 +8,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Periodicity lemma of Fine and Wilf](../../../decision-procedures/word-equation-algorithms/systems-of-equations/fine-and-wilf-periodicity-lemma.md)
 
 ## Sources
 
