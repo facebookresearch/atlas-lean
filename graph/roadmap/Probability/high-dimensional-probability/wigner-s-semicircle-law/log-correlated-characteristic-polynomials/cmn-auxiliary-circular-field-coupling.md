@@ -40,4 +40,4 @@ State the relative-phase increment estimates from §2.3, including Corollary 2.8
 
 ## Sources
 
-- R. Chhaibi, T. Madaule, and J. Najnudel, *On the maximum of the CβE field*, Duke Math. J. 167 (2018), 2243–2345, [DOI](https://doi.org/10.1215/00127094-2018-0016), read in [arXiv:1607.00243v2](https://arxiv.org/abs/1607.00243v2), §2.1, Lemmas 2.3–2.4 and equations (2.3)–(2.6), pp. 10–11 (relative phases), and §3, equations (3.1)–(3.3) and Proposition 3.1, pp. 17–18 (the coupling and comparison).
+- R. Chhaibi, T. Madaule, and J. Najnudel, *On the maximum of the CβE field*, Duke Math. J. 167 (2018), 2243–2345, [DOI](https://doi.org/10.1215/00127094-2018-0016), read in [arXiv:1607.00243v2](https://arxiv.org/abs/1607.00243v2), §2.1, Lemmas 2.3–2.4 and equations (2.3)–(2.6), pp. 10–11 (relative phases), and §3, equations (3.1)–(3.3) and Proposition 3.1, pp. 17–18 (the coupling and comparison). For the estimates used in the proof, see Corollary 2.8, p. 17, and §§3.1–3.2, pp. 20–24.
