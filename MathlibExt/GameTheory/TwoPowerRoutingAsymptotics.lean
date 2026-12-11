@@ -37,8 +37,10 @@ $0\le y\le M$, the first load is $M-y$. Total cost is the sum, over both links, 
 load times its own latency; the latencies are $x^p$ and $y^q$ respectively.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
-[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
-Proposition 7.1, two-link model. -/
+[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), arXiv:1703.00927v2,
+Proposition 7.1, §7 (10 April 2018), assumes $0<d_1<d_2$ and one source–destination pair.
+Appendix C computes total travel cost as load times delay summed over both links. The
+unrestricted real-coordinate expression is defined here with the second link as coordinate. -/
 def cost (p q M y : ℝ) : ℝ := (M - y) ^ p * (M - y) + y ^ q * y
 
 /-- **Wardrop condition for the two parallel links.**
@@ -47,8 +49,10 @@ link is a feasible equilibrium if both loads are nonnegative and neither used li
 strictly greater latency than its alternative. The latencies are $(M-y)^p$ and $y^q$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
-[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
-Proposition 7.1; Wardrop feasibility specialized to the two paths. -/
+[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), arXiv:1703.00927v2,
+§7, Proposition 7.1 and its proof in Appendix C (10 April 2018), treats two ordered positive
+powers at positive inflow and equates the two used-link costs. The predicate on an arbitrary
+proposed split, including unused-link cases, is formulated here. -/
 def Wardrop (p q M y : ℝ) : Prop := y ∈ Icc 0 M ∧
   (0 < M - y → (M - y) ^ p ≤ y ^ q) ∧ (0 < y → y ^ q ≤ (M - y) ^ p)
 
@@ -199,8 +203,10 @@ in $[0,M]$. For the two links with latencies $x^p$ and $y^q$, the optimal cost i
 the price of anarchy is the total cost at $w$ divided by that at $z$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
-[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
-Proposition 7.1; independence of the chosen optimizing split proved here. -/
+[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), arXiv:1703.00927v2,
+§7, Proposition 7.1 and Appendix C (10 April 2018), use equilibrium and optimal costs for
+ordered positive powers. Positivity of the denominator and agreement of the selected-root ratio
+with every admissible equilibrium and minimizing split are proved here. -/
 theorem poa_eq_cost_ratio {p q M w z : ℝ} (hp : 0 < p) (hq : p < q) (hM : 0 < M)
     (hw : Wardrop p q M w) (hz : z ∈ Icc 0 M)
     (hmin : ∀ t ∈ Icc 0 M, cost p q M z ≤ cost p q M t) :
@@ -276,8 +282,10 @@ Wardrop equilibrium divided by the least total cost of a feasible split. As $M$ 
 to zero, $(P(M)-1)/M^{q/p-1}$ tends to $p((1+q)/(1+p))^{1+1/p}-q$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
-[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
-Proposition 7.1, equations (7.2)–(7.4). -/
+[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), arXiv:1703.00927v2,
+§7, Proposition 7.1, (7.2)–(7.4), and Appendix C (10 April 2018), give the light-traffic
+expansion and its coefficient for $0<d_1<d_2$, unit monomial coefficients and one
+origin–destination pair. The equivalent normalized one-sided limit at zero is proved here. -/
 theorem tendsto_normalized_poa {p q : ℝ} (hp : 0 < p) (hq : p < q) :
     Tendsto (fun M : ℝ => (poa p q M - 1) / M ^ (q / p - 1)) (𝓝[>] 0)
       (𝓝 (p * ((1 + q) / (1 + p)) ^ (1 + 1 / p) - q)) := by
