@@ -83,7 +83,7 @@ Malformed encodings are therefore not yes-instances.
 Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
 Corollary 2, https://doi.org/10.1007/s00285-021-01631-0; encoding chosen here. -/
 def IsLDTInput (w : List Bool) : Prop :=
-  ∃ n m (G : SimpleGraph (Fin (n + 1))) (σ : Fin (n + 1) → Fin m),
+  ∃ (n m : ℕ) (G : SimpleGraph (Fin (n + 1))) (σ : Fin (n + 1) → Fin m),
     w = coloredGraphCode G σ ∧ IsLDT G σ
 
 /-- On bitstrings encoding finite nonempty simple graphs with an explicit finite palette
