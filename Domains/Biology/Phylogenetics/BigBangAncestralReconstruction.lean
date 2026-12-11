@@ -32,9 +32,10 @@ open scoped Topology
 
 namespace Phylogenetics.AncestralReconstruction
 
-/-- For a sequence of unit-edge trees given by finite prefix-free tip sets `T n`, the big
-bang condition is divergence of the number of distinct cut tips at every real depth `s > 0`.
-At fixed `s`, the first `⌈s⌉₊` labels identify the cut point; shorter leaves remain leaves.
+/-- For finite sets `T n` of tip addresses, require that the number of distinct prefixes of
+length at most `⌈s⌉₊` obtained by truncating the tips tends to infinity for every real `s > 0`.
+For prefix-free tip sets representing unit-edge trees, this counts the leaves of the cut tree:
+the first `⌈s⌉₊` labels identify the cut point, and shorter leaves remain leaves.
 Sources: Ho and Dinh, *When can we reconstruct the ancestral state? A unified theory*,
 Theor. Popul. Biol. 148 (2022), Definition 1 (specialized to unit edges), arXiv:2111.07445. -/
 def UnitEdgeBigBang (T : ℕ → Finset (List ℕ)) : Prop :=
@@ -93,8 +94,9 @@ theorem not_unitEdgeBigBang_forkTips : ¬ UnitEdgeBigBang forkTips := by
   have htwo : ({[0], [1]} : Finset (List ℕ)).card = 2 := by decide
   omega
 
-/-- The zero generator on a singleton satisfies both regularity clauses: the transition-row
-map is injective and the sole entry of the transition matrix is one at every positive time.
+/-- The zero generator on a singleton is a rate matrix whose transition-row map is injective
+at every nonnegative time. The only ordered pair of states has positive transition probability
+at some positive time (take `t = 1`).
 Sources: Derived here from Ho and Dinh, Theor. Popul. Biol. 148 (2022), §2, “Discrete models”. -/
 theorem isRegularDiscrete_singleton : IsRegularDiscrete (0 : Matrix Unit Unit ℝ) := by
   refine ⟨⟨fun _ => by simp, fun _ => by simp⟩, fun _ _ _ _ _ => Subsingleton.elim _ _, ?_⟩
