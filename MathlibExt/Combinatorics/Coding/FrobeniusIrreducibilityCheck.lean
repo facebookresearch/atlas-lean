@@ -141,13 +141,16 @@ over any field; it is not a restart bound. -/
     (Fin s → F) ≃ {f : F[X] // f.Monic ∧ f.natDegree = s} :=
   (degreeLTEquiv F s).symm.toEquiv.trans (monicEquivDegreeLT s).symm
 
-/-- **First passing candidate.** For a field $F$ with decidable equality, read the list of
-length-$s$ coefficient words in order. Return its first passing word, if any. The predicate
-uses the field size; its correctness requires $F$ finite and $s>1$.
+/-- **First passing candidate.** For a field $F$ with decidable equality and a list of
+coefficient words $a = (a_0, \dots, a_{s-1})$, return the first word in the list for which the
+modular test `accepts` returns true on the monic polynomial $X^s+\sum_{i<s} a_i X^i$, if there
+is one. The test takes $q$ to be the cardinality of $F$ given by `Nat.card` (the number of
+elements of $F$ when $F$ is finite).
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98 (finite restart rule). -/
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98, which samples candidates until
+one passes; the scan of a finite list is defined here. -/
 @[expose] noncomputable def firstPassing [DecidableEq F] {s : ℕ} (xs : List (Fin s → F)) :=
   xs.find? (fun a ↦ accepts (candidateEquiv F s a).val)
 
@@ -216,9 +219,10 @@ private theorem exists_good_word [Finite F] (s : ℕ) (hs : 1 < s) :
   rw [Equiv.apply_symm_apply]
   exact minpoly.irreducible hi
 
-/-- **Vanishing restart failure.** For a finite field, a target degree $s>1$, and independent
-uniform draws of the $s$ lower coefficients, the probability of exhausting a batch tends to
-zero as the number of draws grows. Every reported result passes the irreducibility check.
+/-- **Vanishing restart failure.** For a finite field $F$ with decidable equality and a target
+degree $s>1$, draw $N$ independent uniform words of $s$ coefficients (those below the leading
+term $X^s$). The probability that `firstPassing` finds no word among them that passes the
+modular test `accepts` tends to zero as $N \to \infty$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
