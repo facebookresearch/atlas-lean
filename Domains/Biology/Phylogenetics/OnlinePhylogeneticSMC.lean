@@ -193,6 +193,44 @@ theorem inverseEssFraction_tendsto_of_moments {I : Type*} {l : Filter I} {K : I 
   · simp [hk]
   · rw [sq (K m : ℝ), ← mul_assoc, div_mul_cancel₀ _ hk, mul_comm]
 
+/-- For a parent map `ρ`, parent and child densities `u,v`, and attachment factor `q`, put
+`d(t) = u(ρ(t)) q(ρ(t),t)` and `h=v/d`. Suppose `∫v=1`, and `v` vanishes almost everywhere
+where `d` does. If, along a filter, the averages of `h` and `h²` on the proposed clouds tend
+to their respective integrals against `d`, then the inverse ESS fraction tends to `∫v²/d`.
+Here `u,v` are the normalized densities in the sampling interpretation; the statement is the
+moment-to-integral implication, not an assertion that the proposal averages converge.
+
+Sources: Dinh, Darling and Matsen, arXiv:1610.08148, Theorem 6.1 and its proof. -/
+theorem inverseEssFraction_tendsto_of_attachmentAverages {I R T : Type*} [MeasurableSpace T]
+    {l : Filter I} (ν : Measure T) (ρ : T → R) (u : R → ℝ) (v : T → ℝ) (q : R → T → ℝ)
+    {K : I → ℕ} (x : (m : I) → Fin (K m) → T) (hv : ∫ t, v t ∂ν = 1)
+    (hs : ∀ᵐ t ∂ν, u (ρ t) * q (ρ t) t = 0 → v t = 0) :
+    let d := fun t ↦ u (ρ t) * q (ρ t) t
+    let h := attachmentWeight ρ u v q
+    Tendsto (fun m ↦ (∑ i, h (x m i)) / (K m : ℝ)) l (𝓝 (∫ t, h t * d t ∂ν)) →
+    Tendsto (fun m ↦ (∑ i, h (x m i) ^ 2) / (K m : ℝ)) l (𝓝 (∫ t, h t ^ 2 * d t ∂ν)) →
+    Tendsto (fun m ↦ (K m : ℝ) / effectiveSampleSize (fun i ↦ h (x m i))) l
+      (𝓝 (∫ t, v t ^ 2 / d t ∂ν)) := by
+  intro d h h₁ h₂
+  have hfirst : ∫ t, h t * d t ∂ν = 1 := by
+    rw [← hv]
+    apply integral_congr_ae
+    filter_upwards [hs] with t ht
+    change v t / d t * d t = v t
+    by_cases hd : d t = 0
+    · simp [hd, ht hd]
+    · exact div_mul_cancel₀ _ hd
+  have hsecond : ∫ t, h t ^ 2 * d t ∂ν = ∫ t, v t ^ 2 / d t ∂ν := by
+    apply integral_congr_ae
+    filter_upwards with t
+    change (v t / d t) ^ 2 * d t = v t ^ 2 / d t
+    by_cases hd : d t = 0
+    · simp [hd]
+    · field_simp
+  rw [hfirst] at h₁
+  rw [hsecond] at h₂
+  simpa using inverseEssFraction_tendsto_of_moments (fun m i ↦ h (x m i)) one_ne_zero h₁ h₂
+
 /-- For parent and child reference measures `μ,ν`, assume that the raw child target vanishes
 `ν`-almost everywhere where the raw parent/proposal product does. Integrating the weight
 against the proposed density gives the ratio of the child and parent evidences. This is an
