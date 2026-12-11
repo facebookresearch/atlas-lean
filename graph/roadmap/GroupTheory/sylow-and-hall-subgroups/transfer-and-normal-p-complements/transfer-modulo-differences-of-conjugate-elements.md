@@ -17,8 +17,8 @@ $$
 
 ## Proof depends on
 
-- [Normal subgroup](../../group-basics/normal-subgroup.md), since $Q$ contains the commutator subgroup of $P$
-- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md), since $Q$ contains the commutator subgroup of $P$
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
+- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
 - [Computing transfer by coset cycles](coset-cycle-formula-for-transfer.md), to collect the conjugate powers of $u$
 
 ## Remarks

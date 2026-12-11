@@ -16,7 +16,7 @@ $$
 ## Proof depends on
 
 - [Transfer modulo differences of conjugate elements](transfer-modulo-differences-of-conjugate-elements.md), for the restriction of transfer to $P$
-- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md), since an abelian quotient kills the derived subgroup
+- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for the coprime power on the quotient of $P$
 - [The integer powers of a group element that equal the identity are the multiples of its order](../../orders-and-spectra/element-order-divides-exponent.md), to exclude a nonidentity element of $p$-power order being killed by an exponent prime to $p$
 
