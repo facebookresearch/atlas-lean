@@ -38,6 +38,66 @@ example {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 -- On the unit-conductance square an opposite pair has resistance 1, an adjacent pair 3/4.
 private abbrev next : Fin 4 → Fin 4 := ![1, 2, 3, 0]
 
+private abbrev corners : Fin 4 → I × I := ![(0, 1), (0, 0), (1, 0), (1, 1)]
+
+-- Each side lies in the union of the two color classes of its endpoints.
+private noncomputable def color (z : I × I) : Fin 4 :=
+  if z.1 = 0 then (if z.2 = 0 then 1 else 0) else (if z.2 = 0 then 2 else 3)
+
+private noncomputable def square : (underlyingGraph id next).SquareDrawing := by
+  have vert (x s t : I) : JoinedIn {z : I × I | z.1 = x} (x, s) (x, t) :=
+    ⟨(Path.refl x).prod (PathConnectedSpace.somePath s t), fun _ => rfl⟩
+  have horiz (y s t : I) : JoinedIn {z : I × I | z.2 = y} (s, y) (t, y) :=
+    ⟨(PathConnectedSpace.somePath s t).prod (Path.refl y), fun _ => rfl⟩
+  have side (e : Fin 4) : JoinedIn {z | color z = e ∨ color z = next e}
+      (corners e) (corners (next e)) := by
+    fin_cases e
+    · apply (vert 0 1 0).mono
+      intro z hz; change z.1 = 0 at hz
+      change color z = 0 ∨ color z = 1
+      simp only [color, hz, if_true]; split <;> simp
+    · apply (horiz 0 0 1).mono
+      intro z hz; change z.2 = 0 at hz
+      change color z = 1 ∨ color z = 2
+      simp only [color, hz, if_true]; split <;> simp
+    · apply (vert 1 0 1).mono
+      intro z hz; change z.1 = 1 at hz
+      change color z = 2 ∨ color z = 3
+      simp only [color, hz, one_ne_zero, if_false]; split <;> simp
+    · apply (horiz 1 1 0).mono
+      intro z hz; change z.2 = 1 at hz
+      change color z = 3 ∨ color z = 0
+      simp only [color, hz, one_ne_zero, if_false]; split <;> simp
+  refine ⟨corners, fun u v => {z | color z = u ∨ color z = v}, ?_, ?_, ?_⟩
+  · intro u; left; fin_cases u <;> simp [corners, color]
+  · intro u v h
+    obtain ⟨_, e, he⟩ := (underlyingGraph_adj id next).mp h
+    rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact side e
+    · exact (side e).symm.mono fun _ hz => hz.symm
+  · intro a b c d hac had hbc hbd
+    apply Set.disjoint_left.mpr
+    intro z hz hz'
+    rcases hz with h | h <;> rcases hz' with k | k <;> grind
+
+private lemma connected : (underlyingGraph id next).Connected := by
+  have adj (i : Fin 4) := (underlyingGraph_adj_of_ne id next (e := i)
+    (by fin_cases i <;> decide)).reachable
+  have fromZero (v : Fin 4) : (underlyingGraph id next).Reachable 0 v := by
+    fin_cases v
+    · rfl
+    · exact adj 0
+    · exact (adj 0).trans (adj 1)
+    · exact (adj 3).symm
+  exact ⟨fun u v => (fromZero u).symm.trans (fromZero v)⟩
+
+-- The drawing supplies all geometric hypotheses on four distinct terminals, not just a
+-- conditional specialization of the general inequality.
+example : let R := effectiveResistance id next (fun _ => 1)
+    max (R 0 1 + R 2 3) (R 0 3 + R 1 2) ≤ R 0 2 + R 1 3 :=
+  effectiveResistance_kalmanson id next (fun _ => zero_lt_one) connected square
+    (a := 0) (b := 1) (c := 2) (d := 3) rfl rfl rfl rfl
+
 private lemma voltage {s t : Fin 4} (hne : s ≠ t) (f : Fin 4 → ℝ)
     (hf : laplacian id next (fun _ => 1) *ᵥ f = Pi.single s 1 - Pi.single t 1) :
     effectiveResistance id next (fun _ => 1) s t = f s - f t :=

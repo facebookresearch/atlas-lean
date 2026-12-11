@@ -232,7 +232,12 @@ private lemma potential_order (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w
     fun e => (not_le_of_gt hlt) (h₁.trans (e ▸ h₂))
   exact Set.disjoint_left.mp (D.separate (sep hi hk) (sep hi hm) (sep hj hk) (sep hj hm)) hz hz'
 
-private lemma resistance_self (l r : E → V) (w : E → ℝ) (a : V) :
+/-- The effective resistance from any vertex of a finite multigraph to itself is zero, for
+any real edge weights. In the variational definition there is no voltage that is both zero and
+one at the same vertex; the infimum of the empty set in `ℝ` and the reciprocal of zero are zero.
+Sources: Gorbounov and Kazakov, *Electrical networks and data analysis in phylogenetics*, §3.1
+(diagonal convention); the identity for arbitrary real weights is derived here. -/
+@[simp] theorem effectiveResistance_self (l r : E → V) (w : E → ℝ) (a : V) :
     effectiveResistance l r w a a = 0 := by
   have h : {q | ∃ f : V → ℝ, f a = 0 ∧ f a = 1 ∧ q = f ⬝ᵥ (laplacian l r w *ᵥ f)} = ∅ := by
     ext q; simp; grind
@@ -257,7 +262,7 @@ private lemma resistance_kernel (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 <
     rw [Matrix.mulVec_sub, hg, hg]; abel
   refine ⟨g, symm, sub, fun u v => ?_⟩
   by_cases e : u = v
-  · subst v; rw [resistance_self]; ring
+  · subst v; rw [effectiveResistance_self]; ring
   · rw [(effectiveResistance_eq_sub_of_laplacian_mulVec l r (fun e => (hw e).le) e (sub u v)).1,
       Pi.sub_apply, Pi.sub_apply, symm v u]; ring
 
@@ -267,10 +272,11 @@ On the vertices of a finite connected multigraph with strictly positive edge con
 Sources: V. Gorbounov and A. Kazakov, *Electrical networks and data analysis in phylogenetics*,
 Data Analytics and Topology 1 (2025), 33–45, Theorem 3.6,
 <https://doi.org/10.4310/daat.250513011206>. -/
+@[instance_reducible]
 noncomputable def effectiveResistanceMetricSpace (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
     (conn : (underlyingGraph l r).Connected) : MetricSpace V where
   dist := effectiveResistance l r w
-  dist_self := resistance_self l r w
+  dist_self := effectiveResistance_self l r w
   dist_comm x y := by
     obtain ⟨g, sym, -, R⟩ := resistance_kernel l r hw conn x
     rw [R, R, sym x y, add_comm (g x x)]
