@@ -1,6 +1,6 @@
 # Local Riesz potential bound by ball averages
 
-Let $0<\alpha<n$ and let $f$ be locally integrable on $\mathbb R^n$. For every center $x\in\mathbb R^n$ and every $r>0$,
+Let $0<\alpha<n$ and let $f$ be locally integrable on $\mathbb R^n$, meaning that $f$ is Lebesgue measurable and $\int_B |f(y)|\,dy<\infty$ on every bounded ball $B$. For every center $x\in\mathbb R^n$ and every $r>0$,
 
 $$
 \int_{B(x,r)}\frac{|f(y)|}{|x-y|^{n-\alpha}}\,dy\le C(n,\alpha)\,r^\alpha Mf(x).

@@ -11,6 +11,7 @@ The measure is Lebesgue measure and no normalizing coefficient multiplies the in
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md): the kernel uses Euclidean distance.
+- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): the kernel is integrated against ordinary Lebesgue volume in $\mathbb R^n$.
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): nonnegative data give an extended integral.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): for absolutely integrable signed data take the usual real integral.
 
