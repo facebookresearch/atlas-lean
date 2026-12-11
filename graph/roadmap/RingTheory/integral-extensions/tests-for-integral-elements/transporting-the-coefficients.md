@@ -4,5 +4,5 @@ Let $S$ be an associative unital algebra over a commutative ring $R$, and let $U
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [definition of integrality along a ring map](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L7441-L7453), for the use of mapped polynomial coefficients in commutative rings. The pinned statement transports an individual witness through the indicated commuting square with possibly noncommutative $S$ and $U$.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Definition 10.36.1 (Tag 00GI)](https://stacks.math.columbia.edu/tag/00GI), for the mapped monic equation in the commutative setting. The pinned transport theorem allows the indicated commuting square with possibly noncommutative target algebras.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [IsIntegral.map_of_comp_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IsIntegral/Basic.lean#L146 "IsIntegral.map_of_comp_eq").
