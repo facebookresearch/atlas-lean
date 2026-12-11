@@ -12,10 +12,10 @@ $$
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): for each continuous function or derivative here, the supremum on $[0,T]$ is finite.
-- [Periodic function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Periodic.lean#L43 "Function.Periodic"): $T$ is a period, not necessarily the least one.
-- [Real sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L73 "Real.sin"): applied pointwise to the real angle.
 
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=21), World Scientific, §13.4, Example 13.21, pp. 397–398, (13.31), the two periodic spaces and the map giving the forcing.
 - Hunter and Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=3), §5.1, Examples 5.3–5.4, p. 92, for the norm conventions on one compact interval.
+- Mathlib: [Periodic function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Periodic.lean#L43 "Function.Periodic"): $T$ is a period, not necessarily the least one.
+- Mathlib: [Real sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L73 "Real.sin"): applied pointwise to the real angle.
