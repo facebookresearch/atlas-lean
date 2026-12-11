@@ -4,7 +4,7 @@ Let $D\subseteq\mathbb R^n$ be a spatial domain with smooth boundary and let $c>
 
 $$0<t<\tau,\qquad x\in D,\qquad \|x-y\|<c(\tau-t).$$
 
-Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, twice continuously differentiable up to the regular boundary faces. Suppose $u=u_t=0$ at $t=0$ for $x\in D$ with $\|x-y\|<c\tau$. At each point of the stationary wall $x\in\partial D$ inside the positive-time cone, assume either $u=0$ or $\partial_{n_D}u=0$, where $n_D$ is the spatial outward unit normal. Then $u=0$ throughout the displayed region. The wall condition is homogeneous; no condition on the solution is imposed on the sloping cone face.
+Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, twice continuously differentiable up to the regular boundary faces, with classical regularity at their junctions sufficient for the divergence theorem on each truncation below the vertex. Suppose $u=u_t=0$ at $t=0$ for $x\in D$ with $\|x-y\|<c\tau$. At each point of the stationary wall $x\in\partial D$ inside the positive-time cone, assume either $u=0$ or $\partial_{n_D}u=0$, where $n_D$ is the spatial outward unit normal. Then $u=0$ throughout the displayed region. The wall condition is homogeneous; no condition on the solution is imposed on the sloping cone face.
 
 ## Depends on
 
@@ -22,10 +22,11 @@ Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, twice con
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md): the only spatial-wall flux term involves $u_t\,\nabla_xu\cdot n_D$. If the normal derivative is nonzero, it remains nonzero locally, so the identically zero displacement trace on that wall neighborhood gives $u_t=0$.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
+- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): the cap energy gives $u_t=0$ at every interior point by continuity. For any $(t,x)$ in the clipped cone, $(s,x)$ stays in it for $0<s\le t$, since $D$ is stationary and $c(\tau-s)\ge c(\tau-t)$. Thus $u(t,x)=u(0,x)=0$, without assuming that $D$ intersected with a ball is connected.
 
 ## Expansion
 
-Attach the time-truncated cone balance from pp. 291–292 with the additional stationary wall face: its undivided flux vanishes under the pointwise alternative in Theorem 9.2.4.
+Attach the time-truncated balance of pp. 291–292 with zero bottom energy, a nonnegative outgoing cone contribution and zero undivided stationary-wall flux under the pointwise alternative in Theorem 9.2.4.
 
 ## Related topics
 
