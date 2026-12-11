@@ -1,4 +1,4 @@
-# Thresholds: VC dimension one but Littlestone dimension $d$ on $2^d$ points and infinite on $[0, 1]$
+# Thresholds: VC dimension one but Littlestone dimension $d$ on $2^d$ points and infinite on the unit interval
 
 For $a \in \mathbb{R}$, let $h_a(x) = \mathbf{1}[x < a]$ be the threshold function on the real line. Then:
 

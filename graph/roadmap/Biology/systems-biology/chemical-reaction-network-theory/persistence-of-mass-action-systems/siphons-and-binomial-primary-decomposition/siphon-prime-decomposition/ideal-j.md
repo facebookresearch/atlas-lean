@@ -1,3 +1,3 @@
 # Ideal J
 
-`J_G = ⟨c^{prod r} - c^{src r}⟩`.
+$J_G = \langle c^{\mathrm{prod}\,r} - c^{\mathrm{src}\,r} \rangle$.

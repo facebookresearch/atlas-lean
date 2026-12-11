@@ -366,19 +366,20 @@ theorem analyticOrderAt_jacobiTheta₂_eq_one {τ : ℂ} (hτ : 0 < τ.im) {z : 
 
 /-! ### Balanced ratios of translated theta functions -/
 
-/-- **Theta ratios are invariant under `z ↦ z + 1`.** For `a b : Fin d → ℂ` and all `z, τ`, the
-value of `(∏ i, jacobiTheta₂ (z - a i) τ) / ∏ i, jacobiTheta₂ (z - b i) τ` is unchanged when `z`
-is replaced by `z + 1` (with Lean's convention `x / 0 = 0`, at every `z`). -/
+/-- **Theta ratios are invariant under $z \mapsto z + 1$.** For `a b : Fin d → ℂ` and all $z, \tau$,
+the value of `(∏ i, jacobiTheta₂ (z - a i) τ) / ∏ i, jacobiTheta₂ (z - b i) τ` is unchanged when $z$
+is replaced by $z + 1$ (with Lean's convention $x / 0 = 0$, at every $z$). -/
 theorem jacobiTheta₂_prod_div_prod_add_left {d : ℕ} (a b : Fin d → ℂ) (z τ : ℂ) :
     (∏ i, jacobiTheta₂ (z + 1 - a i) τ) / ∏ i, jacobiTheta₂ (z + 1 - b i) τ =
       (∏ i, jacobiTheta₂ (z - a i) τ) / ∏ i, jacobiTheta₂ (z - b i) τ := by
   simp only [show ∀ c : ℂ, z + 1 - c = z - c + 1 from fun c => by ring, jacobiTheta₂_add_left]
 
-/-- **Balanced theta ratios are invariant under `z ↦ z + τ`.** For `a b : Fin d → ℂ` with
-`∑ i, a i - ∑ i, b i` an integer and all `z, τ`, the value of
-`(∏ i, jacobiTheta₂ (z - a i) τ) / ∏ i, jacobiTheta₂ (z - b i) τ` is unchanged when `z` is replaced
-by `z + τ` (with Lean's convention `x / 0 = 0`, at every `z`). Together with
-`jacobiTheta₂_prod_div_prod_add_left`, the ratio is invariant under translation by `ℤ + ℤτ`. -/
+/-- **Balanced theta ratios are invariant under $z \mapsto z + \tau$.** For `a b : Fin d → ℂ` with
+`∑ i, a i - ∑ i, b i` an integer and all $z, \tau$, the value of
+`(∏ i, jacobiTheta₂ (z - a i) τ) / ∏ i, jacobiTheta₂ (z - b i) τ` is unchanged when $z$ is replaced
+by $z + \tau$ (with Lean's convention $x / 0 = 0$, at every $z$). Together with
+`jacobiTheta₂_prod_div_prod_add_left`, the ratio is invariant under translation by
+$\mathbb Z + \mathbb Z\tau$. -/
 theorem jacobiTheta₂_prod_div_prod_add_left' {d : ℕ} (a b : Fin d → ℂ) (z τ : ℂ)
     (h : ∃ n : ℤ, ∑ i, a i - ∑ i, b i = n) :
     (∏ i, jacobiTheta₂ (z + τ - a i) τ) / ∏ i, jacobiTheta₂ (z + τ - b i) τ =
