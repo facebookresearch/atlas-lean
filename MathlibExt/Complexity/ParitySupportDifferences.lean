@@ -40,9 +40,9 @@ a uniquely represented nonempty pair difference cannot be the exact spectrum of 
 sign oracle. In particular the support cannot have cardinality two or three.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §1.2, Fourier expansion, pp. 18–20; §3.6, Exercise 3.32(c), p. 89.
-This is the repeated-difference obstruction behind the small-support exclusions; it does
-not classify all possible support sizes. -/
+May 2021 edition, Theorem 1.1, p. 22, gives the Fourier expansion. Exercise 3.32(c), p. 89,
+asks for exclusions among the possible support sizes of sign functions. The
+repeated-difference obstruction for every pair in the support is proved here. -/
 theorem parity_support_differences {n : ℕ} (f : BoolCube n → ℝ) (sign : ∀ x, f x = 1 ∨ f x = -1) :
     let F := univ.filter fun S => boolFourierCoeff n f S ≠ 0
     ∀ S ∈ F, ∀ T ∈ F, S ≠ T → ∃ U ∈ F, ∃ V ∈ F,
