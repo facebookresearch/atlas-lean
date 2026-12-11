@@ -38,7 +38,8 @@ The private characterizations
 ## Main results
 
 The examples use `Cslib.Algorithms.Lean.Geometry.voronoiDiagram_spec` to test cell membership,
-closures, endpoint vertices, connected components and a four-way tie with an empty diagonal edge.
+closures, endpoint vertices and connected components; the four-way tie with an empty diagonal
+edge unfolds `Cslib.Algorithms.Lean.Geometry.mem_voronoiEdge_iff` directly.
 `CSLibExtTest.ComputerScience.VoronoiDiagram.finite_endpoints` derives finite endpoint sets
 from all three classification branches.
 

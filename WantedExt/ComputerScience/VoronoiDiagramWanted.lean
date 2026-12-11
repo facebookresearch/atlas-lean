@@ -12,5 +12,3 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Geometry.VoronoiDiagram
 public import Mathlib.Analysis.Convex.Topology
 public import CSLibExt.ComputerScience.VoronoiDiagram
-
-set_option autoImplicit false
