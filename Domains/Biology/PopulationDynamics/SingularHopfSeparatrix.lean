@@ -37,8 +37,9 @@ Sources: S. Sadhu, arXiv:2105.09411v1, §2, (2). -/
 def preyGrowth (β₁ β₂ x y z : ℝ) : ℝ := 1 - x - y / (β₁ + x) - z / (β₂ + x)
 
 /-- For any real parameters and abundances, the singular fast prey equation has zero velocity
-exactly on the union of the extinction plane and the per-capita nullcline. Intersecting both
-sides with the nonnegative octant gives the ecological critical manifold; `a/0 = 0` in Lean.
+exactly on the union of the extinction plane and the per-capita nullcline (`a/0 = 0` in Lean).
+For the ecological parameters `0 < β₁ < 1` and `0 < β₂ < 1`, the part of this union in the
+nonnegative octant is the ecological critical manifold.
 Sources: S. Sadhu, arXiv:2105.09411v1, §2, immediately after (2). -/
 theorem criticalManifold (β₁ β₂ x y z : ℝ) :
     x * preyGrowth β₁ β₂ x y z = 0 ↔ x = 0 ∨ preyGrowth β₁ β₂ x y z = 0 :=
