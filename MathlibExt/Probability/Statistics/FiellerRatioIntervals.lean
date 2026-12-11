@@ -35,7 +35,8 @@ $$\mathcal C = \{\theta : (\hat\beta_Y - \theta\hat\beta_X)^2 \le
 
 (`fiellerSet`). This module gives its explicit form for a positive semidefinite covariance, in
 each sign case of its quadratic coefficient, its exact level $1 - \alpha$ under a bivariate normal
-law, and the delta-method variance of $\hat\theta$ as the variance of a first-order expansion.
+law when $\hat\beta_Y - \theta\hat\beta_X$ has positive variance, and the delta-method variance of
+$\hat\theta$ as the variance of a first-order expansion.
 
 ## Main results
 
@@ -49,8 +50,9 @@ law, and the delta-method variance of $\hat\theta$ as the variance of a first-or
 * `measureReal_mem_fiellerSet_cdfQuantile`: under a bivariate normal law, the statistic
   $\hat\beta_Y - t\hat\beta_X$ has mean $\beta_Y - t\beta_X$; a point $t$ at which this statistic
   has positive variance lies in Fieller's set at the standard normal quantile $z_{1-\alpha/2}$
-  exactly when the standardized statistic is at most $z_{1-\alpha/2}$; and the set contains
-  $\beta_Y / \beta_X$ with probability exactly $1 - \alpha$.
+  exactly when the standardized statistic is at most $z_{1-\alpha/2}$; and, when the statistic
+  at $t = \beta_Y / \beta_X$ has positive variance, the set contains $\beta_Y / \beta_X$ with
+  probability exactly $1 - \alpha$.
 * `variance_firstOrderExpansion_div`: the first-order expansion of $(y, x) \mapsto y / x$ at
   $(y_0, x_0)$, applied to a random pair $(Y, X)$, has variance
   $\operatorname{Var} Y/x_0^2 + y_0^2 \operatorname{Var} X/x_0^4 -
@@ -63,6 +65,13 @@ law, and the delta-method variance of $\hat\theta$ as the variance of a first-or
   `ProbabilityTheory`.
 * The first-order expansion is written with a derivative of $(y, x) \mapsto y / x$ at
   $(y_0, x_0)$ (`HasFDerivAt`), which is unique; it is evaluated along the two coordinate lines.
+* At $(y_0, x_0) = (\hat\beta_Y, \hat\beta_X)$, for a pair $(Y, X)$ with variances $v_{YY}$ and
+  $v_{XX}$ and covariance $v_{XY}$, the variance in `variance_firstOrderExpansion_div` is the square
+  of the delta-method standard error of the ratio estimate $\hat\beta_Y / \hat\beta_X$ in the
+  source's equation (4).
+* The level $1 - \alpha$ in `measureReal_mem_fiellerSet_cdfQuantile` comes from
+  `measureReal_mem_fiellerSet`. The level when the estimates are only approximately normal or
+  their variances are estimated is not stated.
 
 ## References
 
@@ -98,9 +107,9 @@ and let $A = b^2 - z^2 v_{bb}$, $B = ab - z^2 v_{ab}$ and $D = a^2 - z^2 v_{aa}$
    $b = 0$ and $v_{bb} = 0$.
 
 Source: S. Burgess, D. S. Small and S. G. Thompson, *Statistical Methods in Medical Research* 26
-(2017), 2333–2355, §3.4.2, which lists the three forms (a closed interval, the complement of an
-interval, the whole line). The quadratic, the endpoints, the criteria and the case $A = 0$ are
-derived here. -/
+(2017), 2333–2355, §3.4.2, which lists, for normally distributed estimates, the three forms of
+Fieller's interval (a closed interval, the union of two closed half-lines, an unbounded interval).
+The quadratic, the endpoints, the criteria and the case $A = 0$ are derived here. -/
 theorem fiellerSet_explicit_shape (a b vaa vab vbb z A B D : ℝ) (hvaa : 0 ≤ vaa)
     (hvbb : 0 ≤ vbb) (hpsd : vab ^ 2 ≤ vaa * vbb) (hz : 0 < z) (hA : A = b ^ 2 - z ^ 2 * vbb)
     (hB : B = a * b - z ^ 2 * vab) (hD : D = a ^ 2 - z ^ 2 * vaa) :
@@ -221,27 +230,25 @@ theorem fiellerSet_explicit_shape (a b vaa vab vbb z A B D : ℝ) (hvaa : 0 ≤ 
       · exact h
     exact ⟨hempty, hb, hv⟩
 
-/-- **Exact level of Fieller's set.** Let $\mu$ be a probability measure and let the pair of
-estimates $(\hat\beta_Y, \hat\beta_X) : \Omega \to \mathbb R^2$ have a Gaussian law under $\mu$,
-with means $\beta_Y$ and $\beta_X \ne 0$, $\operatorname{Var}\hat\beta_Y = v_{YY}$,
-$\operatorname{Var}\hat\beta_X = v_{XX}$ and $\operatorname{Cov}(\hat\beta_Y, \hat\beta_X) =
-v_{XY}$. Then:
+/-- **Exact level of Fieller's set.** Let $\mu$ be a probability measure on a measurable space
+$\Omega$, and let the pair of estimates $(\hat\beta_Y, \hat\beta_X) : \Omega \to \mathbb R^2$ have
+a Gaussian law under $\mu$, with means $\beta_Y$ and $\beta_X \ne 0$,
+$\operatorname{Var}\hat\beta_Y = v_{YY}$, $\operatorname{Var}\hat\beta_X = v_{XX}$ and
+$\operatorname{Cov}(\hat\beta_Y, \hat\beta_X) = v_{XY}$. Let
+$V(t) = v_{YY} - 2t v_{XY} + t^2 v_{XX}$ for real $t$, let $\theta = \beta_Y / \beta_X$ with
+$V(\theta) > 0$, let $0 < \alpha < 1$, and let $z = z_{1-\alpha/2}$ be the
+$(1 - \alpha/2)$-quantile of the standard normal law (`cdfQuantile`). Then:
 
 1. for every real $t$, the statistic $\hat\beta_Y - t\hat\beta_X$ has mean $\beta_Y - t\beta_X$;
-2. let $0 < \alpha < 1$ and let $z = z_{1-\alpha/2}$ be the $(1 - \alpha/2)$-quantile of the
-   standard normal law (`cdfQuantile`); for every outcome and every real $t$ with
-   $V(t) = v_{YY} - 2t v_{XY} + t^2 v_{XX} > 0$, Fieller's set
-   $\{\theta' : (\hat\beta_Y - \theta'\hat\beta_X)^2 \le
-   z^2 (v_{YY} - 2\theta' v_{XY} + \theta'^2 v_{XX})\}$ contains $t$ if and only if
-   $|\hat\beta_Y - t\hat\beta_X| / \sqrt{V(t)} \le z$;
-3. let $\theta = \beta_Y / \beta_X$ and assume $V(\theta) > 0$; Fieller's set contains $\theta$
-   with probability exactly $1 - \alpha$.
+2. for every outcome and every real $t$ with $V(t) > 0$, Fieller's set
+   $\{\theta' : (\hat\beta_Y - \theta'\hat\beta_X)^2 \le z^2 V(\theta')\}$ contains $t$ if and
+   only if $|\hat\beta_Y - t\hat\beta_X| / \sqrt{V(t)} \le z$;
+3. Fieller's set contains $\theta$ with probability exactly $1 - \alpha$.
 
 Source: S. Burgess, D. S. Small and S. G. Thompson, *Statistical Methods in Medical Research* 26
 (2017), 2333–2355, §3.4.2, which takes the two estimates to be normally distributed and computes
-confidence intervals for the ratio by Fieller's theorem. The level $1 - \alpha$ is derived here
-from `measureReal_mem_fiellerSet`. Not stated here: the approximate level when the estimates are
-only approximately normal or their variances are estimated. -/
+confidence intervals for the ratio by Fieller's theorem. The level $1 - \alpha$ is derived
+here. -/
 theorem measureReal_mem_fiellerSet_cdfQuantile {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (a b : Ω → ℝ) (hG : HasGaussianLaw (fun ω => (a ω, b ω)) μ)
     (vaa vab vbb θ α : ℝ) (hvaa : Var[a; μ] = vaa) (hvbb : Var[b; μ] = vbb)
@@ -300,15 +307,11 @@ $(y_0, x_0)$. Then:
 2. if $Y$ and $X$ are independent, this variance is
    $\operatorname{Var} Y / x_0^2 + y_0^2 \operatorname{Var} X / x_0^4$.
 
-At $(y_0, x_0) = (\hat\beta_Y, \hat\beta_X)$, for a pair $(Y, X)$ with variances $v_{YY}$ and
-$v_{XX}$ and covariance $v_{XY}$, this variance is the delta-method expression for the squared
-standard error of the ratio estimate $\hat\beta_Y / \hat\beta_X$.
-
 Source: S. Burgess, D. S. Small and S. G. Thompson, *Statistical Methods in Medical Research* 26
-(2017), 2333–2355, §3.4.1, equation (4), which gives the expression as the asymptotic standard
-error of the ratio estimate from the first terms of the delta method and drops the last term for
-uncorrelated estimates. The statement as the variance of the first-order expansion is derived
-here. -/
+(2017), 2333–2355, §3.4.1, equation (4), which gives the square root of this expression, at the
+two estimates with their variances and covariance, as the asymptotic standard error of the ratio
+estimate, from the first terms of the delta method, and omits its last term for uncorrelated
+estimates. The statement as the variance of the first-order expansion is derived here. -/
 theorem variance_firstOrderExpansion_div {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Y X : Ω → ℝ) (hY : MemLp Y 2 μ) (hX : MemLp X 2 μ) (y₀ x₀ : ℝ)
     (hx₀ : x₀ ≠ 0) (L : ℝ × ℝ →L[ℝ] ℝ)
