@@ -22,7 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
 public import WantedExt.GroupTheory.LocallyNilpotentShared
-public import WantedExt.GroupTheory.StableSeriesShared
+public import MathlibExt.GroupTheory.StableSeriesShared
 
 @[expose] public section
 

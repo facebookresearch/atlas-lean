@@ -6,6 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`ConnesRigidity.lean`, lines 97–200 (OpenAI, `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
+Adapted portions: `GroupL2`, `reindexL2` (lemma for lemma from `l2Reindex`), `leftRegularOperator`
+and `leftRegularRepresentation`, and the proof pattern of `centralizer_centralizer'`; the same block
+is in `ComparatorChallenges/E_ConnesRigidity.lean`.
+-/
+
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.GroupTheory.FreeGroup.Basic

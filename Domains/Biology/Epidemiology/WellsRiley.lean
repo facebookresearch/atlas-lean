@@ -218,11 +218,9 @@ theorem wells_riley_equation {V Q q p t : ℝ} (I : ℕ) (hV : 0 < V) (hQ : 0 < 
     (integrable_const (1 : ℝ)).indicator measurableSet_Ici
   have hone : ∀ i, ∫ N, g (N i) ∂ν = 1 - Real.exp (-(r : ℝ)) := by
     intro i
-    have h := (hN i).integral_comp (f := g) hgint.aestronglyMeasurable
-    rw [Function.comp_def] at h
-    rw [h, integral_indicator_one measurableSet_Ici]
-    have h1 := poissonMeasure_real_Ici_succ r 0
-    rwa [zero_add, poissonCDF_zero_right] at h1
+    rw [← measureReal_one_le (hN i),
+      ← integral_indicator_one (measurableSet_le measurable_const (measurable_pi_apply i))]
+    rfl
   have hcard : ∀ N : Fin S → ℕ, (#{i | 1 ≤ N i} : ℝ) = ∑ i, g (N i) := by
     intro N
     rw [Finset.natCast_card_filter]

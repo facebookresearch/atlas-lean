@@ -7,10 +7,32 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Phylogenetics.LeafDepthMetaconcept
+public import Domains.Biology.Phylogenetics.LeafDepthMetaconcept
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
+# Tests for the first-order leaf depth metaconcept
+
+* The metaconcept is the sum over the leaves of `f` at their depths.
+* With `f = 0` it vanishes.
+-/
+
+namespace LeafDepthMetaconceptTest
+
+open scoped NNReal
+open WantedExt.Biology.LeafDepthMetaconceptWanted
+
+example {V : Type*} [Fintype V] (G : Digraph V) [DecidableRel G.Adj] (r : V) (f : ℝ≥0 → ℝ) :
+    leafDepthMetaconcept G r f = ∑ x ∈ G.leaves, f (leafDepth G r x : ℝ≥0) :=
+  rfl
+
+example {V : Type*} [Fintype V] (G : Digraph V) [DecidableRel G.Adj] (r : V) :
+    leafDepthMetaconcept G r (fun _ => 0) = 0 := by
+  simp [leafDepthMetaconcept]
+
+end LeafDepthMetaconceptTest
 
 /-!
 # Tests for the leaf depth metaconcept
