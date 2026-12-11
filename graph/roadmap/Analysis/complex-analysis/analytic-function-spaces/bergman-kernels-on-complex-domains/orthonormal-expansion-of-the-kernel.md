@@ -1,6 +1,6 @@
 # Compact-uniform orthonormal basis expansion of the volume Bergman kernel
 
-For a domain $U\subseteq\mathbb C^n$ and any complete orthonormal system $(\varphi_j)_{j\in I}$ in $A^2(U)$,
+For a domain $U\subseteq\mathbb C^n$ and any orthonormal family $(\varphi_j)_{j\in I}$ whose linear span is dense in $A^2(U)$,
 
 $$K_U(z,\bar w)=\sum_{j\in I}\varphi_j(z)\overline{\varphi_j(w)}.$$
 
@@ -17,7 +17,7 @@ The series converges uniformly on each compact subset of $U\times U^*$. It is no
 
 - [The Bergman kernel represents interior evaluation by a volume integral](kernel-reproducing-evaluation.md): the coefficients of the representing vector are the conjugated basis values in the convention used here.
 - [The Bergman norm controls the supremum on every compact subset](compact-evaluation-bound.md): Hilbert norm convergence gives compact-uniform convergence in the first variable for each fixed second variable.
-- [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md): the diagonal is continuous, so its increasing finite sums converge uniformly on each compact by the monotone compact convergence theorem.
+- [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md): the diagonal $K_U(z,\bar z)$ is continuous. The finite partial sums of $\sum_j|\varphi_j(z)|^2$ increase to it; Dini’s theorem gives uniform convergence on each compact, with the finite subsets of $I$ ordered by inclusion.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): apply the inequality to the two diagonal tails, not only to the uniformly bounded full diagonal sums, to obtain uniform convergence on compact products.
 
 ## Sources
