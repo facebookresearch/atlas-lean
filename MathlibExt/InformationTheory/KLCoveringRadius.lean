@@ -23,7 +23,9 @@ support. Consequently the two infima agree, including for families with zero ato
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §32.1.2, Theorem 32.4, (32.16), p. 608, using the KL-radius representation
-of channel capacity. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of channel capacity. The source states the infimum formula for capacity; equality of the two
+sets of attainable budgets is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem kl_covering_radius {A Y : Type*} [Fintype Y] (P : A → Y → ℝ)
     (hp : ∀ a y, 0 ≤ P a y) (pn : ∀ a, ∑ y, P a y = 1) :
     let law := fun q : Y → ℝ => (∀ y, 0 ≤ q y) ∧ ∑ y, q y = 1
