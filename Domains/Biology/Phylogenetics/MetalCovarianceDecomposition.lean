@@ -12,6 +12,9 @@ public import Domains.Biology.Phylogenetics.JukesCantor
 public import MathlibExt.Probability.Statistics.CovarianceMatrix
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.MeasurableSpace.Instances
+public import Mathlib.Probability.Kernel.Representation
+public import Mathlib.Probability.ProbabilityMassFunction.Integrals
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -52,7 +55,8 @@ def agreement {L : Type*} (p : L × L) (χ : L → Fin 4) : ℝ :=
 /-- The METAL distance for `m` loci with `K` sites each is their average mismatch indicator.
 For positive `m` and `K` this is the normalized Hamming distance of the concatenation;
 Lean's empty sum and division by zero give zero for an empty alignment.
-Sources: Aliatimis et al. (2026), “Gene tree reconstruction from base sequences”, equation (8). -/
+Sources: Aliatimis et al. (2026), the empirical METAL display after equation (3) and the
+normalized Hamming-distance display in “Gene tree reconstruction from base sequences”. -/
 def distance {L : Type*} {m K : ℕ} (p : L × L) (χ : Fin m → Fin K → L → Fin 4) : ℝ :=
   (∑ i, (∑ j, (1 - agreement p (χ i j))) / K) / m
 
@@ -396,5 +400,192 @@ theorem covariance_components_posSemidef {L T U : Type*} [MeasurableSpace T] [Me
     exact psd_integral P A (fun t ↦ posSemidef_covariance_matrix (fun i ↦ hx i t)) hi
   exact ⟨hC, hS, (hC.smul (by positivity : 0 ≤ 1 / (m : ℝ))).add
     (hS.smul (by positivity : 0 ≤ 1 / ((m : ℝ) * K)))⟩
+
+/-! ## Deriving the site laws from the quartet Markov model
+
+Identify the four nucleotides with two bits. An independent edge increment is XORed into
+all its descendant states. Translating a JC row by XOR gives the row started at the parent
+state, since all three off-diagonal entries agree. For two paths an edge is traversed by
+neither, one or both. The corresponding averaging operators commute; operators on the same
+part combine by the Chapman–Kolmogorov equation. This reduces the full tree calculation to
+three independent transitions, without postulating any joint probability for a pair of paths.
+-/
+
+private abbrev Base := Fin 4
+private abbrev Pair := Base × Base
+private abbrev Cut := Base → Bool
+private abbrev Mask := Bool × Bool
+private abbrev Edge := Cut × ℝ≥0
+
+private def row (μ t : ℝ≥0) (k : Base) : ℝ := jcProb (3 * μ / 4) t 0 k
+
+private lemma row_nonneg (μ t : ℝ≥0) (k : Base) : 0 ≤ row μ t k :=
+  jcProb_nonneg (by positivity) 0 k
+
+private lemma sum_row (μ t : ℝ≥0) : ∑ k, row μ t k = 1 := sum_jcProb _ _ _
+
+private def edgePMF (μ t : ℝ≥0) : PMF Base := PMF.ofFintype
+  (fun k ↦ ENNReal.ofReal (row μ t k)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun k _ ↦ row_nonneg μ t k), sum_row, ENNReal.ofReal_one])
+
+private def rootPMF : PMF Base :=
+  PMF.ofFintype (fun _ ↦ (1 / 4 : ℝ≥0∞)) (by norm_num [Fin.sum_univ_four])
+
+private def extendColumn (c : Cut) (k : Base) (χ : Base → Base) (a : Base) : Base :=
+  if c a then χ a ^^^ k else χ a
+
+private def columnPMF (μ : ℝ≥0) : List Edge → PMF (Base → Base)
+  | [] => rootPMF.map (fun r _ ↦ r)
+  | (c, t) :: es => (columnPMF μ es).bind fun χ ↦
+    (edgePMF μ t).map (fun k ↦ extendColumn c k χ)
+
+private def mean {α : Type*} [Fintype α] (p : PMF α) (f : α → ℝ) : ℝ :=
+  ∑ a, (p a).toReal * f a
+
+private lemma mean_bind {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) (q : α → PMF β)
+    (f : β → ℝ) : mean (p.bind q) f = mean p (fun a ↦ mean (q a) f) := by
+  simp only [mean, PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum (fun a _ ↦
+    ENNReal.mul_ne_top (p.apply_ne_top a) ((q a).apply_ne_top _)), ENNReal.toReal_mul,
+    Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  exact Finset.sum_comm
+
+private lemma mean_map {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) (g : α → β)
+    (f : β → ℝ) : mean (p.map g) f = mean p (fun a ↦ f (g a)) := by
+  classical
+  change mean (p.bind (fun a ↦ PMF.pure (g a))) f = _
+  rw [mean_bind]
+  simp [mean, PMF.pure_apply]
+
+private def cross (c : Cut) (p : Pair) : Bool := c p.1 != c p.2
+
+private def shift (b : Mask) (k : Base) (z : Pair) : Pair :=
+  (if b.1 then z.1 ^^^ k else z.1, if b.2 then z.2 ^^^ k else z.2)
+
+private def delta (χ : Base → Base) (p : Pair) : Base := χ p.1 ^^^ χ p.2
+
+private lemma shift_extend (c : Cut) (p q : Pair) (k : Base) (χ : Base → Base) :
+    (delta (extendColumn c k χ) p, delta (extendColumn c k χ) q) =
+      shift (cross c p, cross c q) k (delta χ p, delta χ q) := by
+  have h : ∀ (b d : Bool) (x y w : Base),
+      ((if b then x ^^^ w else x) ^^^ (if d then y ^^^ w else y)) =
+        (if b != d then (x ^^^ y) ^^^ w else x ^^^ y) := by decide
+  exact Prod.ext (h ..) (h ..)
+
+private def step (μ t : ℝ≥0) (b : Mask) (F : Pair → ℝ) (z : Pair) : ℝ :=
+  ∑ k, row μ t k * F (shift b k z)
+
+private lemma step_comm (μ s t : ℝ≥0) (b d : Mask) (F : Pair → ℝ) :
+    step μ s b (step μ t d F) = step μ t d (step μ s b F) := by
+  have swap : ∀ (b d : Mask) (j k : Base) (z : Pair),
+      shift b j (shift d k z) = shift d k (shift b j z) := by decide
+  funext z
+  simp only [step, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ by
+    rw [swap d b k j]; ring
+
+private lemma xor_row (r t : ℝ) (i j : Base) : jcProb r t i (i ^^^ j) = jcProb r t 0 j := by
+  have h : ∀ a b : Base, a = (a ^^^ b) ↔ 0 = b := by decide
+  simp only [jcProb, h]
+
+private lemma step_add (μ s t : ℝ≥0) (b : Mask) (F : Pair → ℝ) :
+    step μ s b (step μ t b F) = step μ (s + t) b F := by
+  have hact : ∀ (b : Mask) (i j : Base) (z : Pair),
+      shift b j (shift b i z) = shift b (i ^^^ j) z := by decide
+  have inv : ∀ i j : Base, (i ^^^ (i ^^^ j)) = j := by decide
+  funext z
+  have inner (i : Base) : (∑ j, row μ t j * F (shift b j (shift b i z))) =
+      ∑ k, jcProb (3 * μ / 4) t i k * F (shift b k z) := by
+    let e : Base ≃ Base := ⟨fun j ↦ i ^^^ j, fun j ↦ i ^^^ j, inv i, inv i⟩
+    calc
+      _ = ∑ j, jcProb (3 * μ / 4) t i (e j) * F (shift b (e j) z) := by
+        simp only [e, Equiv.coe_fn_mk, xor_row, hact, row]
+      _ = _ := e.sum_comp _
+  simp only [step, inner, Finset.mul_sum, ← mul_assoc]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [← Finset.sum_mul]
+  exact congrArg (· * F (shift b k z)) (sum_jcProb_mul_jcProb (3 * μ / 4) s t 0 k)
+
+private lemma step_none (μ t : ℝ≥0) (F : Pair → ℝ) : step μ t (false, false) F = F := by
+  funext z
+  simp [step, shift, ← Finset.sum_mul, sum_row]
+
+private lemma step_zero (μ : ℝ≥0) (b : Mask) (F : Pair → ℝ) : step μ 0 b F = F := by
+  have h : ∀ (m : Mask) (z : Pair), shift m 0 z = z := by decide
+  funext z
+  simp [step, row, jcProb_zero, ite_mul, h]
+
+private def width (sel : Cut → Bool) : List Edge → ℝ≥0
+  | [] => 0
+  | (c, t) :: es => if sel c then width sel es + t else width sel es
+
+private def common (p q : Pair) := width (fun c ↦ cross c p && cross c q)
+private def apart (p q : Pair) := width (fun c ↦ cross c p && !cross c q)
+private def lengthOn (p : Pair) := width (fun c ↦ cross c p)
+
+private lemma length_parts (es : List Edge) (p q : Pair) :
+    lengthOn p es = apart p q es + common p q es := by
+  induction es with
+  | nil => simp [lengthOn, apart, common, width]
+  | cons e es ih =>
+    obtain ⟨c, t⟩ := e
+    change (if cross c p then lengthOn p es + t else lengthOn p es) = _
+    cases hp : cross c p <;> cases hq : cross c q <;>
+      simp [apart, common, width, hp, hq, ih, add_right_comm]
+
+private lemma common_symm (p q : Pair) : common p q = common q p := by
+  simp only [common, Bool.and_comm (cross _ p)]
+
+private lemma twoPathMean (μ : ℝ≥0) (es : List Edge) (p q : Pair) (F : Pair → ℝ) :
+    mean (columnPMF μ es) (fun χ ↦ F (delta χ p, delta χ q)) =
+      step μ (common p q es) (true, true) (step μ (apart p q es) (true, false)
+        (step μ (apart q p es) (false, true) F)) (0, 0) := by
+  induction es generalizing F with
+  | nil =>
+    have h : ∀ r : Base, r ^^^ r = 0 := by decide
+    simp [columnPMF, mean_map, delta, h, common, apart, width, step_zero, mean, rootPMF,
+      PMF.ofFintype_apply, Fin.sum_univ_four]
+    <;> ring
+  | cons e es ih =>
+    obtain ⟨c, t⟩ := e
+    rw [columnPMF, mean_bind]
+    simp_rw [mean_map, shift_extend]
+    change mean (columnPMF μ es) (fun χ ↦ mean (edgePMF μ t)
+      (fun k ↦ F (shift (cross c p, cross c q) k (delta χ p, delta χ q)))) = _
+    have inner (z : Pair) : mean (edgePMF μ t) (fun k ↦ F (shift (cross c p, cross c q) k z)) =
+        step μ t (cross c p, cross c q) F z := by
+      simp [mean, edgePMF, step, ENNReal.toReal_ofReal (row_nonneg ..)]
+    simp_rw [inner]
+    rw [ih]
+    cases hp : cross c p <;> cases hq : cross c q
+    · simp [common, apart, width, hp, hq, step_none]
+    · simp [common, apart, width, hp, hq, step_add]
+    · rw [step_comm μ (apart q p es) t (false, true) (true, false), step_add]
+      simp [common, apart, width, hp, hq]
+    · rw [step_comm μ (apart q p es) t (false, true) (true, true),
+        step_comm μ (apart p q es) t (true, false) (true, true), step_add]
+      simp [common, apart, width, hp, hq]
+
+private lemma joint_raw (μ : ℝ≥0) (es : List Edge) (p q : Pair) :
+    mean (columnPMF μ es) (fun χ ↦ agreement p χ * agreement q χ) =
+      ∑ k, row μ (common p q es) k * row μ (apart p q es) k * row μ (apart q p es) k := by
+  have eq0 : ∀ a b : Base, (a ^^^ b) = 0 ↔ a = b := by decide
+  have zeroXor : ∀ k : Base, (0 ^^^ k) = k := by decide
+  let F (z : Pair) : ℝ := (if z.1 = 0 then 1 else 0) * (if z.2 = 0 then 1 else 0)
+  have h := twoPathMean μ es p q F
+  simpa [F, agreement, delta, shift, step, eq0, zeroXor, mul_ite, ite_mul, mul_assoc] using h
+
+private lemma single_raw (μ : ℝ≥0) (es : List Edge) (p : Pair) :
+    mean (columnPMF μ es) (agreement p) = row μ (lengthOn p es) 0 := by
+  have emp : (width (fun _ ↦ false) es) = 0 := by
+    induction es with
+    | nil => rfl
+    | cons e es ih => obtain ⟨c,t⟩ := e; simpa [width] using ih
+  have sqr (χ : Base → Base) : agreement p χ * agreement p χ = agreement p χ := by
+    unfold agreement; split <;> norm_num
+  have h := joint_raw μ es p p
+  simpa [sqr, apart, common, lengthOn, emp, row, jcProb_zero, mul_ite] using h
 
 end Phylogenetics.Metal
