@@ -25,8 +25,10 @@ exactly the divergence from the true output-pair law to $R$, so the true output 
 the minimum. An output-only law can generate $y$ first and then $v$ conditional on $y$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §23.2, Definition 23.5 and Lemma 23.6, (23.9)–(23.11), pp. 449–450,
-for two uses with the given input policy.
+of August 16, 2024, §23.2, Definition 23.5 and Lemma 23.6, pp. 449–450, give the
+directed-information minimum; §4.1, (4.2), p. 67, gives the one-step KL decomposition. For two
+uses with fixed input policy, this formalization proves the exact output-pair KL remainder for
+every positive reference law.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem two_use_directed_projection {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X]
     (p : X → ℝ) (A : X → Y → ℝ) (B : X → Y → X → ℝ) (C : X → Y → X → Y → ℝ)
