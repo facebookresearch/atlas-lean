@@ -252,42 +252,48 @@ theorem var_zero_not_mem_lift (Γ : Context Atom) :
   · simp only [PiCalculus.liftName, Nat.zero_le, ↓reduceIte, PiCalculus.Name.var.injEq] at hx
     omega
 
-/-- A context none of whose entries is the innermost bound variable is
-the lift of a lowered context. -/
-theorem exists_unlift {Γ : Context Atom} (h : PiCalculus.Name.var 0 ∉ Γ) :
-    ∃ Δ : Context Atom, Δ.lift = Γ := by
-  let u : PiCalculus.Name → PiCalculus.Name := fun
-    | .const n => .const n
-    | .var i => .var (i - 1)
-  have hkeys : ∀ k ∈ Γ.entries.keys, k ≠ .var 0 := by
-    intro k hk hk0
-    subst hk0
-    exact h (Finmap.mem_def.mpr hk)
-  have hlu : ∀ k, k ≠ .var 0 → PiCalculus.liftName 0 (u k) = k := by
-    intro k hk
-    rcases k with n | i
-    · rfl
-    · have hi : i ≠ 0 := fun hi => hk (by rw [hi])
-      simp only [u, PiCalculus.liftName, Nat.zero_le, ↓reduceIte, PiCalculus.Name.var.injEq]
-      omega
-  refine ⟨⟨Γ.entries.map (fun e => ⟨u e.1, e.2⟩), ?_⟩, ?_⟩
+/-- A context whose keys lie in the range of an injective key map is the
+image of some context. -/
+private theorem exists_mapKeys_eq {f : PiCalculus.Name → PiCalculus.Name}
+    (hf : Function.Injective f) {Γ : Context Atom} (h : ∀ y ∈ Γ, ∃ x, f x = y) :
+    ∃ Γ₀ : Context Atom, Γ₀.mapKeys f hf = Γ := by
+  have : Nonempty PiCalculus.Name := ⟨.var 0⟩
+  let g := Function.invFun f
+  have hkeys : ∀ k ∈ Γ.entries.keys, f (g k) = k :=
+    fun k hk => Function.invFun_eq (h k (Finmap.mem_def.mpr hk))
+  refine ⟨⟨Γ.entries.map (fun e => ⟨g e.1, e.2⟩), ?_⟩, ?_⟩
   · rw [← Multiset.nodup_keys]
     have hn : Γ.entries.keys.Nodup := Γ.nodupKeys.nodup_keys
     have hk : (Multiset.map (fun e : Σ _ : PiCalculus.Name, Logic.CLL.Proposition Atom =>
-          (⟨u e.1, e.2⟩ : Σ _ : PiCalculus.Name, Logic.CLL.Proposition Atom)) Γ.entries).keys =
-        Γ.entries.keys.map u := by
+          (⟨g e.1, e.2⟩ : Σ _ : PiCalculus.Name, Logic.CLL.Proposition Atom)) Γ.entries).keys =
+        Γ.entries.keys.map g := by
       simp only [Multiset.keys, Multiset.map_map, Function.comp_def]
     rw [hk]
     refine hn.map_on ?_
     intro a ha b hb hab
-    rw [← hlu a (hkeys a ha), ← hlu b (hkeys b hb), hab]
+    rw [← hkeys a ha, ← hkeys b hb, hab]
   · apply Finmap.ext
-    simp only [Context.lift, Context.mapKeys, Multiset.map_map, Function.comp_def]
+    simp only [Context.mapKeys, Multiset.map_map, Function.comp_def]
     conv_rhs => rw [← Multiset.map_id Γ.entries]
     refine Multiset.map_congr rfl ?_
     intro e he
-    rw [hlu e.1 (hkeys e.1 (Multiset.mem_map_of_mem _ he))]
+    rw [hkeys e.1 (Multiset.mem_map_of_mem _ he)]
     rfl
+
+/-- A context none of whose entries is the innermost bound variable is
+the lift of a lowered context. -/
+theorem exists_unlift {Γ : Context Atom} (h : PiCalculus.Name.var 0 ∉ Γ) :
+    ∃ Δ : Context Atom, Δ.lift = Γ := by
+  refine exists_mapKeys_eq (liftName_injective 0) ?_
+  intro y hy
+  rcases y with n | i
+  · exact ⟨.const n, rfl⟩
+  · have hi : i ≠ 0 := by
+      rintro rfl
+      exact h hy
+    refine ⟨.var (i - 1), ?_⟩
+    simp only [PiCalculus.liftName, Nat.zero_le, ↓reduceIte, PiCalculus.Name.var.injEq]
+    omega
 
 /-- Key mapping sends insertion to insertion of the mapped key. -/
 theorem mapKeys_insert {f : PiCalculus.Name → PiCalculus.Name}
@@ -482,34 +488,6 @@ private theorem lift_mapKeys {f : PiCalculus.Name → PiCalculus.Name}
 private theorem mapKeys_empty {f : PiCalculus.Name → PiCalculus.Name}
     (hf : Function.Injective f) : (∅ : Context Atom).mapKeys f hf = ∅ :=
   rfl
-
-/-- A context whose keys lie in the range of an injective key map is the
-image of some context. -/
-private theorem exists_mapKeys_eq {f : PiCalculus.Name → PiCalculus.Name}
-    (hf : Function.Injective f) {Γ : Context Atom} (h : ∀ y ∈ Γ, ∃ x, f x = y) :
-    ∃ Γ₀ : Context Atom, Γ₀.mapKeys f hf = Γ := by
-  have : Nonempty PiCalculus.Name := ⟨.var 0⟩
-  let g := Function.invFun f
-  have hkeys : ∀ k ∈ Γ.entries.keys, f (g k) = k :=
-    fun k hk => Function.invFun_eq (h k (Finmap.mem_def.mpr hk))
-  refine ⟨⟨Γ.entries.map (fun e => ⟨g e.1, e.2⟩), ?_⟩, ?_⟩
-  · rw [← Multiset.nodup_keys]
-    have hn : Γ.entries.keys.Nodup := Γ.nodupKeys.nodup_keys
-    have hk : (Multiset.map (fun e : Σ _ : PiCalculus.Name, Logic.CLL.Proposition Atom =>
-          (⟨g e.1, e.2⟩ : Σ _ : PiCalculus.Name, Logic.CLL.Proposition Atom)) Γ.entries).keys =
-        Γ.entries.keys.map g := by
-      simp only [Multiset.keys, Multiset.map_map, Function.comp_def]
-    rw [hk]
-    refine hn.map_on ?_
-    intro a ha b hb hab
-    rw [← hkeys a ha, ← hkeys b hb, hab]
-  · apply Finmap.ext
-    simp only [Context.mapKeys, Multiset.map_map, Function.comp_def]
-    conv_rhs => rw [← Multiset.map_id Γ.entries]
-    refine Multiset.map_congr rfl ?_
-    intro e he
-    rw [hkeys e.1 (Multiset.mem_map_of_mem _ he)]
-    rfl
 
 /-- Preimage of a fresh insertion under an injective key map. -/
 private theorem eq_insert_of_mapKeys {f : PiCalculus.Name → PiCalculus.Name}
@@ -1796,20 +1774,25 @@ private theorem HasType.emptyChoice_inv {C : Context Atom} {x : PiCalculus.Name}
   cases h with
   | top hxΓ => exact ⟨_, rfl, hxΓ⟩
 
-/-- Preservation for the axiom cut. -/
-private theorem HasType.step_axCut {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
-    {w : PiCalculus.Name} {p : Proc Atom}
-    (h : HasType Γ (.cut a (.link (PiCalculus.liftName 0 w) (.var 0)) p)) :
-    HasType Γ (p.subst w) := by
-  obtain ⟨G, R, rfl, hl, hr, hd⟩ := h.cut_inv
-  obtain ⟨a', hne, he⟩ := hl.link_inv
+/-- Substitution through an axiom cut: if `G` and `R` are disjoint,
+`liftName 0 w ≠ var 0`, the lift of `G` extended by `var 0 : a` equals
+`{liftName 0 w : b, var 0 : c}` with `b = c.dual`, and `p` is typed in the lift
+of `R` extended by `var 0 : a.dual`, then `p.subst w` is typed in `G ∪ R`. -/
+private theorem HasType.subst_of_cut_link {G R : Context Atom}
+    {a b c : Logic.CLL.Proposition Atom} {w : PiCalculus.Name} {p : Proc Atom}
+    (hd : Finmap.Disjoint G R) (hne : PiCalculus.liftName 0 w ≠ .var 0)
+    (he : G.lift.insert (.var 0) a =
+      ((∅ : Context Atom).insert (PiCalculus.liftName 0 w) b).insert (.var 0) c)
+    (hb : b = c.dual) (hr : HasType (R.lift.insert (.var 0) a.dual) p) :
+    HasType (G ∪ R) (p.subst w) := by
   have hv : PiCalculus.Name.var 0 ∉
-      (∅ : Context Atom).insert (PiCalculus.liftName 0 w) a'.dual := by
+      (∅ : Context Atom).insert (PiCalculus.liftName 0 w) b := by
     rw [Finmap.mem_insert]
     rintro (h | h)
     · exact hne h.symm
     · exact Finmap.notMem_empty h
   obtain ⟨hG, rfl⟩ := insert_cancel (var_zero_not_mem_lift G) hv he
+  subst hb
   have hG' : G = (∅ : Context Atom).insert w a.dual :=
     mapKeys_injective (liftName_injective 0) (by
       change G.lift = Context.lift _
@@ -1820,6 +1803,15 @@ private theorem HasType.step_axCut {Γ : Context Atom} {a : Logic.CLL.Propositio
   rw [insert_union_comm (Finmap.disjoint_empty R) hw, Finmap.empty_union]
   exact HasType.subst hr hw
 
+/-- Preservation for the axiom cut. -/
+private theorem HasType.step_axCut {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
+    {w : PiCalculus.Name} {p : Proc Atom}
+    (h : HasType Γ (.cut a (.link (PiCalculus.liftName 0 w) (.var 0)) p)) :
+    HasType Γ (p.subst w) := by
+  obtain ⟨G, R, rfl, hl, hr, hd⟩ := h.cut_inv
+  obtain ⟨a', hne, he⟩ := hl.link_inv
+  exact HasType.subst_of_cut_link hd hne he rfl hr
+
 /-- Preservation for the symmetric axiom cut. -/
 private theorem HasType.step_axCutSymm {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
     {w : PiCalculus.Name} {p : Proc Atom}
@@ -1828,23 +1820,8 @@ private theorem HasType.step_axCutSymm {Γ : Context Atom} {a : Logic.CLL.Propos
   obtain ⟨G, R, rfl, hl, hr, hd⟩ := h.cut_inv
   obtain ⟨a', hne, he⟩ := hl.link_inv
   rw [insert_insert_comm hne] at he
-  have hv : PiCalculus.Name.var 0 ∉
-      (∅ : Context Atom).insert (PiCalculus.liftName 0 w) a' := by
-    rw [Finmap.mem_insert]
-    rintro (h | h)
-    · exact hne h
-    · exact Finmap.notMem_empty h
-  obtain ⟨hG, rfl⟩ := insert_cancel (var_zero_not_mem_lift G) hv he
-  have hG' : G = (∅ : Context Atom).insert w a' :=
-    mapKeys_injective (liftName_injective 0) (by
-      change G.lift = Context.lift _
-      rw [hG, lift_insert]
-      rfl)
-  subst hG'
-  have hw : w ∉ R := fun hw => hd w (Finmap.mem_insert.mpr (Or.inl rfl)) hw
-  rw [insert_union_comm (Finmap.disjoint_empty R) hw, Finmap.empty_union]
-  rw [Logic.CLL.Proposition.dual_involution] at hr
-  exact HasType.subst hr hw
+  exact HasType.subst_of_cut_link hd hne.symm he
+    (Logic.CLL.Proposition.dual_involution a').symm hr
 
 /-- Preservation for the principal tensor/par cut. -/
 private theorem HasType.step_tensorParr {Γ : Context Atom}

@@ -26,7 +26,7 @@ None beyond the statement prerequisites; this page is a definition.
 
 ## Expansion
 
-Integrating the multinomial likelihood $\prod_j \theta_{ij}^{n_{ij}}$ against a uniform Dirichlet density $(J-1)!$ on the simplex gives $(J-1)!\prod_j n_{ij}!/(n_i + J - 1)!$ for each genotype class, and classes are independent a priori, which yields the product. The two scores favour different epistatic architectures (K2 is a Bayesian evidence that penalizes sparse classes, Gini a misclassification-type impurity), so the screening step keeps the union of the top models under each before the G-test; a heuristic search with a two-dimensional tabu table avoids re-evaluating SNP pairs.
+In Tuo et al.'s method (Introduction, "Outline"; Methods; Results), the two scores complement each other on different disease models, so the screening step keeps the union of the top models under each before the G-test; a local search with a two-dimensional tabu table avoids re-evaluating SNP pairs.
 
 ## Sources
 
