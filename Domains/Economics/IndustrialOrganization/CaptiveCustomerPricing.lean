@@ -23,7 +23,9 @@ group of unit size, a seller charging $p$ receives $p$ from its captive group an
 if its price is below its rival's price $q$, or if $p=q$ and it wins ties.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91. -/
+authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91. Each of the three groups has
+size $n$ in the book and ties go to the first seller. Revenue here is divided by group size,
+with the tie rule expressed from either seller's perspective. -/
 noncomputable def revenue (favored : Bool) (p q : unitInterval) : ℝ :=
   if p < q ∨ (favored = true ∧ p = q) then 2 * (p : ℝ) else (p : ℝ)
 
@@ -33,7 +35,9 @@ at a tie. At every pair of prices, one of the sellers can earn strictly more by 
 price alone.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91. -/
+authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91 (nonexistence of pure
+equilibrium with $n$ buyers per group and ties to the first club). The profitable-deviation
+formulation uses revenue per unit of group size. -/
 theorem exists_profitable_price (p q : unitInterval) :
     (∃ a, revenue true p q < revenue true a q) ∨ (∃ b, revenue false q p < revenue false b p) := by
   rcases lt_trichotomy p q with h | rfl | h
@@ -79,8 +83,9 @@ expected revenue $\min(2p,1)$ against a rival charging $1/(2-U)$, where $U$ is u
 $[0,1]$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91, equation (4.13), for
-quotes in the mixing interval; the formula over the entire price space is proved here. -/
+authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91: (4.13) gives the second
+club's unnormalized expected revenue on the mixing interval. The unit-group formula for both tie
+rules at every quote in $[0,1]$ is proved here. -/
 theorem expected_revenue (fav : Bool) (p : unitInterval) :
     ∫ u : unitInterval, revenue fav p (quote u) = min (2 * (p : ℝ)) 1 := by
   by_cases hp : (p : ℝ) < 1/2
@@ -122,7 +127,9 @@ one. Against that rival strategy, neither seller can earn more by independently 
 price from any Borel probability law on $[0,1]$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.5, Example 4.5.2 and (4.13), p. 91. -/
+authors' version of December 13, 2016, §4.5, Example 4.5.2 and (4.13), p. 91, derives the
+symmetric equilibrium CDF and revenue $n$ for groups of size $n$. The unit-group integral with
+independent uniform seeds and its bound against every Borel price law are proved here. -/
 theorem mixed_price_equilibrium (fav : Bool) (μ : Measure unitInterval) [IsProbabilityMeasure μ] :
     (∫ v : unitInterval, ∫ u : unitInterval, revenue fav (quote v) (quote u)) = 1 ∧
     (∫ p : unitInterval, (∫ u : unitInterval, revenue fav p (quote u)) ∂μ) ≤ 1 := by
