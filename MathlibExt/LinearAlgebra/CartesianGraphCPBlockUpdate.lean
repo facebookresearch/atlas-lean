@@ -351,9 +351,10 @@ the positive and negative parts of the *already subtracted* gradient.
 For nonnegative inputs the ratio, where its denominator is positive, stays nonnegative. A fixed
 entry is exactly one satisfying complementary slackness; this does not assert dual feasibility
 at a zero entry. Updating a whole block with defined ratios cannot increase the objective when
-the other two factors are held fixed. The updated axis is arbitrary: permuting the data, mask,
-graphs and factors together gives the other two block rules. No ratio at zero denominator or
-convergence of the factors is specified. -/
+the other two factors are held fixed. This declaration updates the first-mode factor `A`; the
+corresponding rules for the other two factors, obtained by permuting the data, mask, graphs and
+factors together, are not proved here. No ratio at zero denominator or convergence of the factors
+is specified. -/
 public theorem cp_block_derivative_and_update (Gp : SimpleGraph (Fin p))
     (Gy : SimpleGraph (Fin y)) (Gx : SimpleGraph (Fin x)) (Ω : Finset (Vertex p y x))
     (T : Vertex p y x → ℝ) (A : Factor p r) (B : Factor y r) (C : Factor x r) (μ : ℝ) :
