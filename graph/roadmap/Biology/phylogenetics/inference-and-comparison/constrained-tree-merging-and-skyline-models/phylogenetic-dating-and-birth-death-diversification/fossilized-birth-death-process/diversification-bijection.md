@@ -4,9 +4,8 @@ For `λ > μ > 0` and `ψ ≥ 0`, the map
 `(λ, μ, ψ) ↦ (d, ν, s)` with `d = λ - μ`, `ν = μ / λ` and
 `s = ψ / (μ + ψ)` is a bijection onto
 `(0, ∞) × (0, 1) × [0, 1)`, with inverse
-`λ = d / (1 - ν)`, `μ = ν * d / (1 - ν)` and `ψ = s * μ / (1 - s)`.
-Moreover, for `μ > 0` and `ψ ≥ 0`, `s` equals the integral
-`∫ t in Set.Ioi 0, ψ * Real.exp (-(μ + ψ) * t)`.
+`λ = d / (1 - ν)`, `μ = νd / (1 - ν)` and `ψ = sμ / (1 - s)`.
+Moreover, for `μ > 0` and `ψ ≥ 0`, $s = \int_0^\infty \psi e^{-(\mu + \psi) t}\,dt$.
 
 ## Sources
 

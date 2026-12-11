@@ -1,7 +1,8 @@
 # Diversification Params
 
 Diversification parameterization `(λ, μ, ψ) ↦ (d, ν, s)` with `d = λ - μ`, `ν = μ / λ` and
-`s = ψ / (μ + ψ)`.
+`s = ψ / (μ + ψ)` (`ν = 0` when `λ = 0` and `s = 0` when `μ + ψ = 0`, by the convention
+`x / 0 = 0`).
 
 ## Sources
 
