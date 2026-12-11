@@ -232,13 +232,13 @@ theorem thueMorsePrinter_stabilizes (n t : ℕ) (ht : n ^ 2 ≤ t) (i : Fin n) :
       rw [emit (stage k)]; exact frozenCell i.isLt
 
 /-- **The printer stays on the right half of the tape.** At every time on blank input this
-finite one-head machine is running and its integer head coordinate is nonnegative. Thus
-restricting its tape to cells $0,1,2,\ldots$ gives the same printing run in a semi-infinite
-model; no move left of cell zero needs a boundary convention.
+finite one-head machine is running and its integer head coordinate is nonnegative.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(d), printed
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Time counts individual write-and-move transitions of the canonical machine. -/
+Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercises (standard
+machines there have one semi-infinite tape) and Exercise 3(d), printed p. 17 (PDF p. 118),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>; the source does not
+state this property of this machine. Time counts individual write-and-move transitions of the
+canonical machine. -/
 theorem thueMorsePrinter_safe (t : ℕ) :
     ¬Halted (run thueMorsePrinter [] t) ∧ 0 ≤ (run thueMorsePrinter [] t).head := by
   induction t with
