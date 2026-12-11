@@ -36,8 +36,7 @@ On a measurable space with measurable singletons, suppose $\mu(\{a\})=\infty$ bu
 Banach-valued measure $v$ has $v(\{a\})\ne0$. No $\mu$-integrable function $h$ represents
 $v$ by $v(A)=\int_A h\,d\mu$ on all measurable sets $A$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 13,
-p. 279, https://measure.axler.net/; the infinite-singleton obstruction is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem no_integrable_density_of_infinite_singleton (μ : Measure X) (v : VectorMeasure X E)
     {a : X} (ha : μ {a} = ∞) (hv : v {a} ≠ 0) :
     ¬∃ h : X → E, Integrable h μ ∧ μ.withDensityᵥ h = v := by
@@ -52,9 +51,7 @@ On a one-point space let $\mu$ give the point infinite mass, and let the complex
 $\nu$ give it mass one. Then $\mu$ is a countable sum of finite measures but is not
 $\sigma$-finite. Although $\nu\ll\mu$, no integrable complex density represents $\nu$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 13,
-p. 279, https://measure.axler.net/; the one-point example also shows that a countable sum
-of finite measures does not suffice. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem one_point_no_radonNikodym_density :
     let μ : Measure Unit := (∞ : ℝ≥0∞) • Measure.dirac ()
     let ν : ComplexMeasure Unit := VectorMeasure.dirac () (1 : ℂ)
@@ -77,9 +74,7 @@ each singleton is measurable. Suppose $v(\{x\})=0$ for every $x$. Counting measu
 $v$ in the sense of absolute continuity, yet no integrable density for counting measure
 represents $v$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 13,
-p. 279, https://measure.axler.net/; this criterion for a Banach-valued measure is derived
-here by testing individual points. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem ac_count_no_density_of_null_singletons (v : VectorMeasure X E) (hv : v ≠ 0)
     (hpts : ∀ x, v {x} = 0) : v ≪ᵥ (Measure.count : Measure X).toENNRealVectorMeasure ∧
       ¬∃ h : X → E, Integrable h Measure.count ∧ Measure.count.withDensityᵥ h = v := by
@@ -102,8 +97,7 @@ to $[0,1]$ and regarded as complex-valued. Its total mass is one. Although $\nu\
 no integrable complex density with respect to $\mu$ gives $\nu$. This reference measure
 is not a countable sum of finite measures, even though all its singletons have mass one.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 13,
-p. 279, https://measure.axler.net/; the Borel counting-measure example is constructed here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem lebesgue_unit_mass_no_counting_density :
     let ν := (volume.restrict (Icc (0 : ℝ) 1)).withDensityᵥ (fun _ ↦ (1 : ℂ))
     ¬SFinite (Measure.count : Measure ℝ) ∧ ν univ = 1 ∧
