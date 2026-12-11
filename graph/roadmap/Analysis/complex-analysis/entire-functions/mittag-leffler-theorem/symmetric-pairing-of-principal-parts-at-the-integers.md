@@ -24,5 +24,5 @@ converges uniformly on each compact subset of $\mathbb C\setminus\mathbb Z$. Its
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=218), v1.10 (November 5, 2026), §9.4, Example 9.4.2, printed pp. 218–219. The convergence assertions are stated in the example; [Exercise 9.4.1, p. 219](https://www.jirka.org/ca/ca.pdf#page=219), asks for proofs. The estimates above independently verify the assertions.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=218), v1.10 (November 5, 2026), §9.4, Example 9.4.2, printed pp. 218–219. The convergence assertions are stated in the example; their proofs are posed as an exercise in [Exercise 9.4.1, p. 219](https://www.jirka.org/ca/ca.pdf#page=219). The estimates above independently verify the assertions.
 - Pinned Mathlib: [pointwise summability of the paired terms](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Cotangent.lean#L215-L223) and [identification of their sum via cotangent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Cotangent.lean#L225-L238).
