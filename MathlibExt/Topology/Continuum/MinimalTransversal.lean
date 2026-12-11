@@ -100,14 +100,14 @@ theorem exists_minimal_connected_meeting_closed {J : Type*} (F : J → Set A)
     ∃ k ⊆ K, Minimal (fun t => IsCompact t ∧ IsConnected t ∧ ∀ j, (t ∩ F j).Nonempty) k :=
   minimal_transversal F hF IsConnected (fun _ => connected_intersection) hK hc hm
 
-/-- In a Hausdorff space, suppose a nonempty family `F` of sets admits the following patching:
+/-- In a topological space, suppose a nonempty family `F` of sets admits the following patching:
 for disjoint compact `s,t` and any indices `j,k`, there is an index `l` such that on `s`, `F l`
 is contained in `F j`, and on `t`, in `F k`. Then any compact set minimal among compact sets
 meeting every `F j` is connected.
 
 Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Appendix B, Lemma B.4
 and Corollary B.5; the local patching property is abstracted here. -/
-theorem connected_of_minimal_meeting_of_patch {A J : Type*} [TopologicalSpace A] [T2Space A]
+theorem connected_of_minimal_meeting_of_patch {A J : Type*} [TopologicalSpace A]
     [Nonempty J] (F : J → Set A)
     (patch : ∀ s t : Set A, IsCompact s → IsCompact t → Disjoint s t →
       ∀ j k, ∃ l, s ∩ F l ⊆ F j ∧ t ∩ F l ⊆ F k)
@@ -115,7 +115,8 @@ theorem connected_of_minimal_meeting_of_patch {A J : Type*} [TopologicalSpace A]
     IsConnected K := by
   classical
   obtain ⟨hK, hit⟩ := hm.1
-  refine ⟨(hit (Classical.choice ‹Nonempty J›)).mono inter_subset_left, isPreconnected_closed_iff.2 ?_⟩
+  refine ⟨(hit (Classical.choice ‹Nonempty J›)).mono inter_subset_left,
+    isPreconnected_closed_iff.2 ?_⟩
   intro u v hu hv huv hKu hKv
   by_contra hn
   have hd : Disjoint (K ∩ u) (K ∩ v) := disjoint_left.2 fun x h h' => hn ⟨x, h.1, h.2, h'.2⟩

@@ -185,4 +185,146 @@ theorem eq_singleton_of_finite_nash
   exact ⟨x, (Set.subsingleton_iff_singleton hx).mp
     (fun y hy z hz => congrArg Subtype.val (Subsingleton.elim (⟨y, hy⟩ : X) ⟨z, hz⟩))⟩
 
+section Existence
+
+private abbrev Profile (S : ι → Type*) := ∀ i, StdSimplex ℝ (S i)
+
+private abbrev Target (S : ι → Type*) :=
+  {d : C(Profile S, Profile S) // ∀ x i h, 0 < (d x i).weights h}
+
+private def limits (f : Profile S → ∀ i, S i → ℝ) (d : Target S) : Set (Profile S) :=
+  (fun x => ((0 : ℝ), x)) ⁻¹' closure {p : ℝ × Profile S |
+    0 < p.1 ∧ ∀ i h, field f (d.1 p.2) p.1 p.2 i h = 0}
+
+private theorem limits_closed (d : Target S) : IsClosed (limits f d) :=
+  isClosed_closure.preimage (continuous_const.prodMk continuous_id)
+
+private theorem patch_target {s t : Set (Profile S)} (hs : IsClosed s) (ht : IsClosed t)
+    (hd : Disjoint s t) (a b : Target S) [NormalSpace (Profile S)] :
+    ∃ d : Target S, (∀ x ∈ s, d.1 =ᶠ[𝓝 x] a.1) ∧ ∀ x ∈ t, d.1 =ᶠ[𝓝 x] b.1 := by
+  obtain ⟨U, V, hoU, hoV, hU, hV, hUV⟩ := normal_separation hs ht hd
+  obtain ⟨P, hoP, hsP, hP⟩ := normal_exists_closure_subset hs hoU hU
+  obtain ⟨Q, hoQ, htQ, hQ⟩ := normal_exists_closure_subset ht hoV hV
+  obtain ⟨g, hg0, hg1, hg⟩ := exists_continuous_zero_one_of_isClosed isClosed_closure
+    isClosed_closure (hUV.mono hP hQ)
+  let blend (x : Profile S) (i : ι) := Convexity.convexCombPair (1 - g x) (g x)
+    (sub_nonneg.mpr (hg x).2) (hg x).1 (sub_add_cancel _ _) (a.1 x i) (b.1 x i)
+  have hweight (x : Profile S) (i : ι) (h : S i) : (blend x i).weights h =
+      (1 - g x) * (a.1 x i).weights h + g x * (b.1 x i).weights h := by
+    simp [blend, StdSimplex.weights_convexCombPair]
+  have hcont : Continuous blend := by
+    refine continuous_pi fun i => MathlibExt.Topology.BrouwerFixedPoint.continuous_of_continuous_weights
+      fun h => ?_
+    simp only [hweight]
+    exact ((continuous_const.sub g.continuous).mul (((StdSimplex.continuous_weights_apply ℝ h).comp
+      (continuous_apply i)).comp a.1.continuous)).add (g.continuous.mul
+      (((StdSimplex.continuous_weights_apply ℝ h).comp (continuous_apply i)).comp b.1.continuous))
+  have hpos (x : Profile S) (i : ι) (h : S i) : 0 < (blend x i).weights h := by
+    rw [hweight]
+    rcases (hg x).1.eq_or_lt with H | H
+    · simpa [← H] using a.2 x i h
+    · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr (hg x).2) (a.2 x i h).le)
+        (mul_pos H (b.2 x i h))
+  refine ⟨⟨⟨blend, hcont⟩, hpos⟩, fun x hx => ?_, fun x hx => ?_⟩
+  · filter_upwards [hoP.mem_nhds (hsP hx)] with y hy
+    funext i
+    apply StdSimplex.ext
+    ext h
+    change (blend y i).weights h = _
+    rw [hweight, show g y = 0 from hg0 (subset_closure hy)]
+    ring
+  · filter_upwards [hoQ.mem_nhds (htQ hx)] with y hy
+    funext i
+    apply StdSimplex.ext
+    ext h
+    change (blend y i).weights h = _
+    rw [hweight, show g y = 1 from hg1 (subset_closure hy)]
+    ring
+
+variable [Finite ι]
+
+private theorem limits_iff (d : Target S) (x : Profile S) : x ∈ limits f d ↔
+    ∃ (r : ℕ → ℝ) (u : ℕ → Profile S), (∀ n, 0 < r n) ∧ Tendsto r atTop (𝓝 0) ∧
+      (∀ n i h, field f (d.1 (u n)) (r n) (u n) i h = 0) ∧ Tendsto u atTop (𝓝 x) := by
+  have : ∀ i, FirstCountableTopology (StdSimplex ℝ (S i)) := fun i =>
+    (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).firstCountableTopology
+  rw [limits, mem_preimage, mem_closure_iff_seq_limit]
+  constructor
+  · rintro ⟨z, hz, hzx⟩
+    exact ⟨_, _, fun n => (hz n).1, hzx.fst, fun n => (hz n).2, hzx.snd⟩
+  · rintro ⟨r, u, hr, h0, he, hu⟩
+    exact ⟨fun n => (r n, u n), fun n => ⟨hr n, he n⟩, h0.prodMk_nhds hu⟩
+
+private theorem limits_local {a b : Target S} {x : Profile S} (h : a.1 =ᶠ[𝓝 x] b.1)
+    (hx : x ∈ limits f a) : x ∈ limits f b := by
+  obtain ⟨r, u, hr, h0, he, hu⟩ := (limits_iff a x).1 hx
+  apply mem_closure_of_tendsto (h0.prodMk_nhds hu)
+  filter_upwards [hu.eventually h] with n hn
+  exact ⟨hr n, hn ▸ he n⟩
+
+/-- For finitely many populations with finite nonempty strategy sets and coordinatewise
+continuous payoffs, there exists a mutation limit: a minimal compact connected subset of the
+componentwise Nash set approached by positive-rate equilibria for every interior reference.
+No absence of within-population interactions is needed for this componentwise formulation.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Proposition 4.3 and
+Appendix B, DOI 10.1098/rspa.2019.0355. The argument here only needs continuity. -/
+theorem exists_mutationLimit [∀ i, Nonempty (S i)] (hf : ∀ i h, Continuous fun y => f y i h) :
+    ∃ X, IsMutationLimit f X := by
+  classical
+  have : ∀ i, T2Space (StdSimplex ℝ (S i)) := fun i =>
+    (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).t2Space
+  have : ∀ i, FirstCountableTopology (StdSimplex ℝ (S i)) := fun i =>
+    (StdSimplex.isEmbedding_toFun_comp_weights ℝ (S i)).firstCountableTopology
+  let E : Set (Profile S) := {y | ∀ i h, f y i h ≤ meanPayoff f y i}
+  have hE : IsClosed E := isClosed_setOf_forall fun i => isClosed_setOf_forall fun h =>
+    isClosed_le (hf i h) (continuous_meanPayoff hf i)
+  let S₀ := {c : Profile S // ∀ i h, 0 < (c i).weights h}
+  let constTarget (c : S₀) : Target S := ⟨ContinuousMap.const _ c.1, fun _ => c.2⟩
+  let unif (i : ι) : StdSimplex ℝ (S i) := MathlibExt.Topology.BrouwerFixedPoint.ofFun
+    (fun _ => (Fintype.card (S i) : ℝ)⁻¹) (fun _ => by positivity) (by simp [Fintype.card_ne_zero])
+  have : Nonempty (Target S) := ⟨constTarget ⟨unif, fun i h => by simp [unif]; positivity⟩⟩
+  have hit (d : Target S) : (E ∩ limits f d).Nonempty := by
+    let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+    have hr (n) : 0 < r n := by dsimp [r]; positivity
+    choose u _ he using fun n => exists_interior_equilibrium_variable hf d.1 d.1.continuous d.2 (hr n)
+    obtain ⟨x, k, hk, hu⟩ := CompactSpace.tendsto_subseq u
+    have h0 : Tendsto (r ∘ k) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.comp
+      hk.tendsto_atTop
+    refine ⟨x, fun i h => sub_nonpos.mp ?_, (limits_iff d x).2
+      ⟨r ∘ k, u ∘ k, fun n => hr (k n), h0, fun n => he (k n), hu⟩⟩
+    exact le_of_tendsto_of_tendsto' (((hf i h).sub (continuous_meanPayoff hf i)).continuousAt.tendsto.comp
+      hu) h0 fun n => (interior_and_advantage_lt (d.2 _) (hr (k n)) (he (k n)) i h).2.le
+  obtain ⟨K, hKE, hmin⟩ := hE.isCompact.exists_minimal_meeting_closed (limits f) limits_closed hit
+  have hc : IsConnected K := IsCompact.connected_of_minimal_meeting_of_patch (limits f)
+    (fun s t hs ht hd a b => by
+      obtain ⟨d, ha, hb⟩ := patch_target hs.isClosed ht.isClosed hd a b
+      exact ⟨d, fun x hx => limits_local (ha x hx.1) hx.2, fun x hx => limits_local (hb x hx.1) hx.2⟩)
+    hmin
+  obtain ⟨X, hXK, hX⟩ := hmin.1.1.exists_minimal_connected_meeting_closed
+    (fun c : S₀ => limits f (constTarget c)) (fun c => limits_closed _) hc
+    (fun c => hmin.1.2 (constTarget c))
+  refine ⟨X, ⟨⟨hXK.trans hKE, hX.1.1, hX.1.2.1, fun c hh => ?_⟩, ?_⟩⟩
+  · obtain ⟨x, hx, hl⟩ := hX.1.2.2 ⟨c, hh⟩
+    exact ⟨x, hx, (limits_iff (constTarget ⟨c, hh⟩) x).1 hl⟩
+  · rintro Y ⟨_, hyc, hyconn, hy⟩ hYX
+    apply hX.2 ⟨hyc, hyconn, ?_⟩ hYX
+    intro c
+    obtain ⟨x, hx, hl⟩ := hy c.1 c.2
+    exact ⟨x, hx, (limits_iff (constTarget c) x).2 hl⟩
+
+/-- For finitely many populations with finite nonempty strategy sets and continuous payoffs,
+if the componentwise Nash set is finite, at least one singleton is a mutation limit.
+
+Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Corollary 4.4
+(existence assertion), DOI 10.1098/rspa.2019.0355. -/
+theorem exists_mutationLimit_singleton_of_finite_nash [∀ i, Nonempty (S i)]
+    (hf : ∀ i h, Continuous fun y => f y i h) (hE : {y | ∀ i h, f y i h ≤ meanPayoff f y i}.Finite) :
+    ∃ x, IsMutationLimit f {x} := by
+  obtain ⟨X, hX⟩ := exists_mutationLimit hf
+  obtain ⟨x, rfl⟩ := eq_singleton_of_finite_nash hE hX
+  exact ⟨x, hX⟩
+
+end Existence
+
 end PopulationDynamics.ReplicatorMutator
