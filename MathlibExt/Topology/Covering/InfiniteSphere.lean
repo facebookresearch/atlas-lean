@@ -73,7 +73,9 @@ The topology is final for the inclusions of the finite unit spheres, each with i
 Euclidean topology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=14),
-online edition, Chapter 0, pp. 5, 7, for the weak topology of the union of finite spheres. -/
+online edition, Chapter 0, pp. 5, 7, for the weak topology and the real sphere filtration;
+§1.B, Example 1B.4, p. 88, for the complex coordinate model. Its nonempty finite stages
+correspond to odd-dimensional real spheres. -/
 @[no_expose] public instance instTopologicalSpace : TopologicalSpace (InfiniteCoordinateSphere K) :=
   ⨆ n, TopologicalSpace.coinduced (inc (K := K) n) inferInstance
 
@@ -470,8 +472,8 @@ public abbrev Lens (m : ℕ) [NeZero m] :=
   MulAction.orbitRel.Quotient (Multiplicative (ZMod m)) (InfiniteCoordinateSphere ℂ)
 
 /-- **Projection onto the infinite lens space.**
-The projection sends a finite-support complex unit vector to its orbit under multiplication
-by the $m$th roots of unity.
+For a positive integer $m$, the continuous projection from the weak infinite complex sphere
+to the infinite lens space sends a vector to its orbit under the $m$th roots of unity.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=97),
 online edition, §1.B, Example 1B.4, p. 88. -/
@@ -509,7 +511,8 @@ public abbrev RealProjective :=
   MulAction.orbitRel.Quotient (sphere (0 : ℝ) 1) (InfiniteCoordinateSphere ℝ)
 
 /-- **Antipodal projection onto infinite real projective space.**
-The two antipodal unit representatives of a real line give the same point of the quotient.
+The continuous projection from the weak infinite real sphere to infinite real projective
+space sends a unit vector $x$ to its sign orbit $\{x,-x\}$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=16),
 online edition, Chapter 0, p. 7, for the quotient map onto infinite real projective space. -/
