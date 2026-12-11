@@ -35,7 +35,7 @@ cyclotomic polynomial is irreducible over $\mathbb Q$. At $3,5$ it reduces to $\
 and $\Phi_3^4$, respectively. Away from these primes every irreducible divisor has degree
 dividing four, strictly below its full degree eight.
 
-Source: P. Garrett, [*Number theory exercises 05*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exercises/noth-ex-11-07-2011.pdf), exercise 05.3, p. 1. The degree bound and the two ramified factorizations are derived here. -/
+Source: posed as an exercise in P. Garrett, [*Number theory exercises 05*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exercises/noth-ex-11-07-2011.pdf), exercise 05.3, p. 1. The degree bound and the two ramified factorizations are derived here. -/
 public theorem cyclotomic_fifteen_every_prime : Irreducible (cyclotomic 15 ℚ) ∧
     cyclotomic 15 (ZMod 3) = cyclotomic 5 (ZMod 3)^2 ∧
     cyclotomic 15 (ZMod 5) = cyclotomic 3 (ZMod 5)^4 ∧
