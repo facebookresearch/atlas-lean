@@ -4,5 +4,5 @@ Let $A$ be a commutative algebra over a commutative semiring $R$ with identity, 
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [proof of the polynomial differential basis lemma](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L34315-L34327), for reduction to the values on a finite set of polynomial generators over a commutative ring. The pinned assertion compares two derivations on any generated subalgebra over a semiring.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [proof of Lemma 10.131.14 (Tag 00RX)](https://stacks.math.columbia.edu/tag/00RX), for expressing the differential of a polynomial in terms of the differentials of its finitely many polynomial generators. The pinned assertion concerns agreement of two derivations on an arbitrary generating set over a semiring.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Derivation.eqOn_adjoin](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Derivation/Basic.lean#L160 "Derivation.eqOn_adjoin").
