@@ -24,9 +24,13 @@ example : characters cherry false = {{Block.both Block.tip Block.tip}} := by dec
 
 example : ((characters cherry true).filter (fun p => p.card = 3)).card = 0 := by decide
 
+-- Different cuts can induce exactly the same leaf partition.
+example : cutPartition (.node (true, false) .nil .nil) =
+    cutPartition (.node (false, true) .nil .nil) := by decide
+
 -- On the quartet, there is exactly one convex bipartition without singleton blocks.
-example : ((characters (.node () cherry cherry) false).filter (fun p => p.card = 2)).card = 1 := by
-  decide
+example : ((characters (.node () cherry cherry) false).filter (fun p => p.card = 2)).card = 1 :=
+  (card_characters_noSingletons_by_states _ (by decide) 2 (by decide)).trans (by decide)
 
 -- Two different seven-leaf shapes have eight singleton-free convex characters.
 example (t u : BinaryTree Unit) (ht : t.numLeaves = 7) (hu : u.numLeaves = 7) :

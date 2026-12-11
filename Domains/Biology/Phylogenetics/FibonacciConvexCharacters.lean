@@ -51,9 +51,17 @@ at a leaf; `left` and `right` select a nonempty set within just one child; `both
 nonempty sets on both sides. Thus a block records its taxa, not paths chosen to connect them.
 Sources: Kelk and Stamoulis (2017), §2 (states as blocks of a taxon partition). -/
 inductive Block where
+  /-- The unique leaf at this position.
+  Sources: Kelk and Stamoulis (2017), §2 (taxa). -/
   | tip
+  /-- A nonempty leaf set wholly in the left child.
+  Sources: Kelk and Stamoulis (2017), §4 (edge-rooted representation). -/
   | left (a : Block)
+  /-- A nonempty leaf set wholly in the right child.
+  Sources: Kelk and Stamoulis (2017), §4 (edge-rooted representation). -/
   | right (b : Block)
+  /-- The union of the nonempty left and right leaf sets.
+  Sources: Kelk and Stamoulis (2017), §4, equation (4). -/
   | both (a b : Block)
   deriving DecidableEq
 
@@ -65,6 +73,14 @@ def Block.numTaxa : Block → ℕ
   | .left a | .right a => a.numTaxa
   | .both a b => a.numTaxa + b.numTaxa
 
+/-- On a child edge, `keep = true` preserves the root component of a cut subtree. Cutting
+that edge instead completes the root component if it contains any leaves and leaves no
+component attached to the parent.
+Sources: Kelk and Stamoulis (2017), §2 (connected state subtrees); edge-cut representation. -/
+def cutComponents.attach (keep : Bool) (p : Multiset Block × Option Block) :
+    Multiset Block × Option Block :=
+  if keep then p else (p.2.elim p.1 (· ::ₘ p.1), none)
+
 /-- If every pair of Boolean labels at a branch specifies which of its two child edges are
 retained, these are the nonempty leaf sets of the components after the cuts. The component
 containing the root is kept separately if it contains any leaves. An empty component makes
@@ -73,16 +89,13 @@ Sources: Kelk and Stamoulis (2017), §2 (connected state subtrees); edge-cut rep
 def cutComponents : BinaryTree (Bool × Bool) → Multiset Block × Option Block
   | .nil => (0, some .tip)
   | .node (a, b) l r =>
-    let (p, i) := attach a (cutComponents l)
-    let (q, j) := attach b (cutComponents r)
+    let (p, i) := cutComponents.attach a (cutComponents l)
+    let (q, j) := cutComponents.attach b (cutComponents r)
     (p.map .left + q.map .right, match i, j with
       | none, none => none
       | some x, none => some (.left x)
       | none, some y => some (.right y)
       | some x, some y => some (.both x y))
-where
-  attach (keep : Bool) (p : Multiset Block × Option Block) : Multiset Block × Option Block :=
-    if keep then p else (p.2.elim p.1 (· ::ₘ p.1), none)
 
 /-- The character induced by cutting the edges with false labels in an edge-rooted tree
 `d`: take the nonempty taxon sets of all surviving connected components, forgetting the
@@ -117,18 +130,22 @@ private def tables (singletons : Bool) : BinaryTree Unit → Tables
   | .nil => (if singletons then {{Block.tip}} else ∅, {(0, .tip)})
   | .node _ l r => combine (tables singletons l) (tables singletons r)
 
+/-- All ways of cutting edges of the given binary drawing: label the two child edges of
+each internal node independently with Booleans (`true` keeps that edge). No cuts are needed
+at a leaf.
+Sources: Kelk and Stamoulis (2017), §2 (connected state subtrees); edge-cut representation. -/
+def edgeCutDrawings : BinaryTree Unit → Finset (BinaryTree (Bool × Bool))
+  | .nil => {.nil}
+  | .node _ l r => (Finset.univ ×ˢ (edgeCutDrawings l ×ˢ edgeCutDrawings r)).image
+      (fun (p : (Bool × Bool) × _ × _) => BinaryTree.node p.1 p.2.1 p.2.2)
+
 /-- The distinct convex characters on the tree obtained by suppressing the degree-two root
 of `t`: take the unordered leaf partition induced by each possible set of edge cuts, counting
 equal partitions only once. If `singletons` is false, retain only partitions whose every block
 contains at least two taxa. The one-leaf drawing is allowed as a boundary case.
 Sources: Kelk and Stamoulis (2017), §2, definitions of convexity and of `g₁` and `g₂`. -/
 def characters (t : BinaryTree Unit) (singletons : Bool) : Finset (Multiset Block) :=
-  ((drawings t).image cutPartition).filter (fun p => singletons = true ∨ ∀ b ∈ p, 2 ≤ b.numTaxa)
-where
-  drawings : BinaryTree Unit → Finset (BinaryTree (Bool × Bool))
-    | .nil => {.nil}
-    | .node _ l r => (Finset.univ ×ˢ (drawings l ×ˢ drawings r)).image
-        (fun (p : (Bool × Bool) × _ × _) => BinaryTree.node p.1 p.2.1 p.2.2)
+  ((edgeCutDrawings t).image cutPartition).filter (fun p => singletons = true ∨ ∀ b ∈ p, 2 ≤ b.numTaxa)
 
 private abbrev Packet := Parts × Option Block
 
@@ -183,7 +200,7 @@ private lemma represented_stitch {s t : Tables} {p q : Packet} (hp : Represented
   · exact ⟨mem_union_right _ (pair_mem join (hp.2 a rfl) (hq.2 b rfl)),
       fun _ h => by cases h; exact mem_union_right _ (pair_mem bothMark (hp.2 a rfl) (hq.2 b rfl))⟩
 
-private lemma cuts_represented (t : BinaryTree Unit) : ∀ d ∈ characters.drawings t,
+private lemma cuts_represented (t : BinaryTree Unit) : ∀ d ∈ edgeCutDrawings t,
     Represented (tables true t) (cutComponents d) := by
   induction t with
   | nil =>
@@ -197,15 +214,15 @@ private lemma cuts_represented (t : BinaryTree Unit) : ∀ d ∈ characters.draw
     rw [cut_node]
     exact represented_stitch (represented_attach (hl x hxy.1) a) (represented_attach (hr y hxy.2) b)
 
-private lemma drawing_node {l r : BinaryTree Unit} {x y} (hx : x ∈ characters.drawings l)
-    (hy : y ∈ characters.drawings r) (a b : Bool) :
-    BinaryTree.node (a, b) x y ∈ characters.drawings (.node () l r) := by
+private lemma drawing_node {l r : BinaryTree Unit} {x y} (hx : x ∈ edgeCutDrawings l)
+    (hy : y ∈ edgeCutDrawings r) (a b : Bool) :
+    BinaryTree.node (a, b) x y ∈ edgeCutDrawings (.node () l r) := by
   apply mem_image.mpr
   exact ⟨((a, b), x, y), mem_product.2 ⟨mem_univ _, mem_product.2 ⟨hx, hy⟩⟩, rfl⟩
 
 private lemma realize_tables (t : BinaryTree Unit) :
-    (∀ p ∈ (tables true t).1, ∃ d ∈ characters.drawings t, cutPartition d = p) ∧
-    (∀ p ∈ (tables true t).2, ∃ d ∈ characters.drawings t, cutComponents d = (p.1, some p.2)) := by
+    (∀ p ∈ (tables true t).1, ∃ d ∈ edgeCutDrawings t, cutPartition d = p) ∧
+    (∀ p ∈ (tables true t).2, ∃ d ∈ edgeCutDrawings t, cutComponents d = (p.1, some p.2)) := by
   induction t with
   | nil =>
     constructor <;> intro p hp <;> obtain rfl := mem_singleton.mp hp <;>
@@ -252,7 +269,7 @@ private lemma realize_tables (t : BinaryTree Unit) :
         rfl
 
 private lemma raw_eq_tables (t : BinaryTree Unit) :
-    (characters.drawings t).image cutPartition = (tables true t).1 := by
+    (edgeCutDrawings t).image cutPartition = (tables true t).1 := by
   ext p
   constructor
   · intro h
@@ -453,7 +470,7 @@ private noncomputable def powers : ℕ → Poly × Poly
   | 0 => (1, 0)
   | n + 1 => (X * (powers n).2, (powers n).1 + (powers n).2)
 
-private lemma powers_add (m n : ℕ) : powers (m+n) = times (powers m) (powers n) := by
+private lemma powers_add (m n : ℕ) : powers (m + n) = times (powers m) (powers n) := by
   induction n with
   | zero => simp [times, powers]
   | succ n ih =>
@@ -470,12 +487,12 @@ private lemma polys_tables (s : Bool) (t : BinaryTree Unit) :
   | node _ l r hl hr => rw [tables, polys_combine, hl, hr, BinaryTree.numLeaves,
       Nat.mul_add, powers_add]
 
-private lemma eval_powers (n : ℕ) : (powers (n+1)).1.eval 1 = Nat.fib n ∧
-    (powers (n+1)).2.eval 1 = Nat.fib (n+1) := by
+private lemma eval_powers (n : ℕ) : (powers (n + 1)).1.eval 1 = Nat.fib n ∧
+    (powers (n + 1)).2.eval 1 = Nat.fib (n + 1) := by
   induction n with
   | zero => simp [powers]
   | succ n ih =>
-    change (X * (powers (n+1)).2).eval 1 = _ ∧ ((powers (n+1)).1 + (powers (n+1)).2).eval 1 = _
+    change (X * (powers (n + 1)).2).eval 1 = _ ∧ ((powers (n + 1)).1 + (powers (n + 1)).2).eval 1 = _
     simp [ih.1, ih.2, Nat.fib_add_two]
 
 private lemma total (s : Bool) (t : BinaryTree Unit) :
@@ -489,42 +506,42 @@ private lemma total (s : Bool) (t : BinaryTree Unit) :
   rw [(eval_powers m).1] at h
   simpa [mass, Polynomial.eval_finsetSum] using h
 
-private lemma coeff_powers (n j : ℕ) : ((powers (n+1)).2).coeff j = (n-j).choose j := by
+private lemma coeff_powers (n j : ℕ) : ((powers (n + 1)).2).coeff j = (n - j).choose j := by
   induction n using Nat.twoStepInduction generalizing j with
   | zero => cases j <;> simp [powers, Polynomial.coeff_one]
   | one => cases j with
     | zero => simp [powers]
     | succ j => simp [powers, Polynomial.coeff_one]
   | more n ih₀ ih₁ =>
-    change (((X * (powers (n+1)).2) + (powers (n+2)).2) : Poly).coeff j = _
+    change (((X * (powers (n + 1)).2) + (powers (n + 2)).2) : Poly).coeff j = _
     rw [Polynomial.coeff_add, ih₁]
     cases j with
     | zero => simp
     | succ j =>
       rw [Polynomial.coeff_X_mul, ih₀]
       by_cases h : j ≤ n
-      · rw [show n+1-(j+1) = n-j by omega, show n+2-(j+1) = (n-j)+1 by omega,
+      · rw [show n + 1 - (j + 1) = n - j by omega, show n + 2 - (j + 1) = (n - j) + 1 by omega,
           Nat.choose_succ_succ']
       · have hj : 0 < j := by omega
-        rw [Nat.choose_eq_zero_of_lt (show n-j < j by omega),
-          Nat.choose_eq_zero_of_lt (show n+1-(j+1) < j+1 by omega),
-          Nat.choose_eq_zero_of_lt (show n+2-(j+1) < j+1 by omega)]
+        rw [Nat.choose_eq_zero_of_lt (show n - j < j by omega),
+          Nat.choose_eq_zero_of_lt (show n + 1 - (j + 1) < j + 1 by omega),
+          Nat.choose_eq_zero_of_lt (show n + 2 - (j + 1) < j + 1 by omega)]
 
 private lemma byStates (s : Bool) (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves) (r : ℕ)
     (hr : 1 ≤ r) : ((characters t s).filter (fun p => p.card = r)).card =
-      (width s * t.numLeaves - r - 1).choose (r-1) := by
+      (width s * t.numLeaves - r - 1).choose (r - 1) := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
   have hw : 1 ≤ width s := by cases s <;> decide
   have hbig : 2 ≤ width s * t.numLeaves :=
     le_trans hn (Nat.le_mul_of_pos_left _ hw)
-  obtain ⟨n, he⟩ : ∃ n, width s * t.numLeaves = n+2 := ⟨_, (Nat.sub_add_cancel hbig).symm⟩
-  have h := congrArg (fun p : Poly × Poly => p.1.coeff (j+1)) (polys_tables s t)
+  obtain ⟨n, he⟩ : ∃ n, width s * t.numLeaves = n + 2 := ⟨_, (Nat.sub_add_cancel hbig).symm⟩
+  have h := congrArg (fun p : Poly × Poly => p.1.coeff (j + 1)) (polys_tables s t)
   rw [he] at h ⊢
   rw [characters_eq]
-  change (mass (tables s t).1 Multiset.card).coeff (j+1) = (powers (n+2)).1.coeff (j+1) at h
-  rw [show (powers (n+2)).1 = X * (powers (n+1)).2 from rfl, Polynomial.coeff_X_mul,
+  change (mass (tables s t).1 Multiset.card).coeff (j + 1) = (powers (n + 2)).1.coeff (j + 1) at h
+  rw [show (powers (n + 2)).1 = X * (powers (n + 1)).2 from rfl, Polynomial.coeff_X_mul,
     coeff_powers] at h
-  have heq : n + 2 - (j + 1) - 1 = n-j := by omega
+  have heq : n + 2 - (j + 1) - 1 = n - j := by omega
   rw [heq]
   simpa [mass, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, eq_comm] using h
 
@@ -549,7 +566,7 @@ Sources: M. Steel (1992), *The complexity of reconstructing trees from qualitati
 and subtrees*; Kelk and Stamoulis (2017), §2, equation (1). -/
 theorem card_characters_by_states (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves) (r : ℕ)
     (hr : 1 ≤ r) : ((characters t true).filter (fun p => p.card = r)).card =
-      (2 * t.numLeaves - r - 1).choose (r-1) := byStates true t hn r hr
+      (2 * t.numLeaves - r - 1).choose (r - 1) := byStates true t hn r hr
 
 /-- On an edge-rooted drawing of an unrooted binary phylogenetic tree on `n ≥ 2` taxa, for
 `r ≥ 1` the convex leaf partitions with `r` states each occurring on at least two taxa number
@@ -557,6 +574,14 @@ theorem card_characters_by_states (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
 Sources: Kelk and Stamoulis (2017), Theorem 1. -/
 theorem card_characters_noSingletons_by_states (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
     (r : ℕ) (hr : 1 ≤ r) : ((characters t false).filter (fun p => p.card = r)).card =
-      (t.numLeaves - r - 1).choose (r-1) := by simpa [width] using byStates false t hn r hr
+      (t.numLeaves - r - 1).choose (r - 1) := by simpa [width] using byStates false t hn r hr
+
+/-- If an edge-rooted binary phylogenetic tree `t` has twice as many taxa as another such
+tree `u`, the number of convex characters without singleton states on `t` is the number of
+unrestricted convex characters on `u`. No relationship between the two topologies is assumed.
+Sources: Kelk and Stamoulis (2017), Corollary 2. -/
+theorem card_noSingletons_eq_of_twice (t u : BinaryTree Unit)
+    (h : t.numLeaves = 2 * u.numLeaves) : (characters t false).card = (characters u true).card := by
+  rw [card_characters_noSingletons, card_characters, h]
 
 end Phylogenetics.ConvexCharacter
