@@ -29,18 +29,19 @@ namespace NonlocalAdhesion
 open MeasureTheory Real Set
 
 /-- For `L > 2`, `b > 0`, `n > 0`, let the response be `C²`, nonnegative on nonnegative inputs,
-bounded there by `C(1+u)` for some `C ≥ 0`, with `h′(b) ≠ 0`. The one-sided kernel is nonnegative
+bounded there by `C(1+u)` for some `C ≥ 0`, with `h′(b) > 0`. The one-sided kernel is nonnegative
 on `(0,1)`, integrable and essentially bounded there, of integral `1/2`; infinitely many of its
 periodic sine moments are positive, including `Mₙ`. Suppose no other positive index with nonzero
 moment has the same critical strength. In the even `L`-periodic space a continuous local curve
 through `(αₙ,b)` solves the classical steady equation with that mean, is nonconstant away from its
 center, has profile tangent `αₙ cos(2πnx/L)` in `H²`, and exhausts the nearby nontrivial solutions.
-Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemma 4.7 and Theorem 4.13. The separation
-hypothesis makes explicit the one-dimensional kernel needed for the simple-eigenvalue theorem. -/
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemma 4.7 and Theorem 4.13. With `Mₙ > 0`,
+a positive slope selects the lemma's positive-strength regime. Mode separation supplies the
+one-dimensional kernel required by the simple-eigenvalue theorem. -/
 theorem_wanted local_simple_mode_branch {L b : ℝ} {n : ℕ} (h ω : ℝ → ℝ)
     (hL : 2 < L) (hb : 0 < b) (hn : 0 < n) (hh : ContDiff ℝ 2 h)
     (hhpos : ∀ y, 0 ≤ y → 0 ≤ h y) (hg : ∃ C ≥ 0, ∀ y ≥ 0, h y ≤ C * (1 + y))
-    (hd : deriv h b ≠ 0) (hω : ∀ r ∈ Ioo (0 : ℝ) 1, 0 ≤ ω r)
+    (hd : 0 < deriv h b) (hω : ∀ r ∈ Ioo (0 : ℝ) 1, 0 ≤ ω r)
     (hi : IntegrableOn ω (Ioo 0 1)) (he : MemLp ω ⊤ (volume.restrict (Ioo 0 1)))
     (hm : (∫ r in (0 : ℝ)..1, ω r) = 1 / 2)
     (hinf : {j : ℕ | 0 < sineMoment ω (2 * π * j / L)}.Infinite)
