@@ -139,3 +139,64 @@ example : noConfigs.dimension = 0 := by
 example {Δ : labels} (h : Δ ∈ sample.active full) : x₁ ∉ sample.killing Δ := by
   intro hk
   exact Finset.disjoint_left.mp (sample.mem_active_iff.mp h).2 hk (by decide)
+
+-- Lemma 8.6 when 2 is added to the sample {0}: a is active on {0} and not in conflict with 2, and
+-- it is the configuration active on {0, 2} that 2 does not help define.
+private def single : Finset ground := {x₀}
+
+private theorem active_single : sample.active single = {a} := by
+  ext Δ
+  rw [ConfigurationSpace.mem_active_iff, Finset.mem_singleton]
+  simp only [sample, ConfigurationSpace.defining_mk, ConfigurationSpace.killing_mk]
+  rcases label_cases Δ with rfl | rfl <;> decide
+
+private theorem active_insert_single : sample.active (insert x₂ single) = {a} := by
+  ext Δ
+  rw [ConfigurationSpace.mem_active_iff, Finset.mem_singleton]
+  simp only [sample, ConfigurationSpace.defining_mk, ConfigurationSpace.killing_mk]
+  rcases label_cases Δ with rfl | rfl <;> decide
+
+example : (sample.active single).filter (fun Δ => x₂ ∉ sample.killing Δ) = {a} ∧
+    (sample.active (insert x₂ single)).filter (fun Δ => x₂ ∉ sample.defining Δ) = {a} := by
+  have h := (sample.active_insert_of_notMem (R := single) (y := x₂) (by decide)).1
+  have hl : (sample.active single).filter (fun Δ => x₂ ∉ sample.killing Δ) = {a} := by
+    rw [active_single]
+    simp only [sample, ConfigurationSpace.killing_mk]
+    decide
+  exact ⟨hl, h ▸ hl⟩
+
+-- The count of Lemma 8.6 on {0} and 2 is `1 - 0`, so the count on {0, 2} is `1` too.
+example : ((sample.active (insert x₂ single)).card : ℤ) -
+    sample.degree (insert x₂ single) ⟨x₂, Finset.mem_insert_self _ _⟩ = 1 := by
+  have h := (sample.active_insert_of_notMem (R := single) (y := x₂) (by decide)).2
+  have hk : (sample.active single).filter (fun Δ => x₂ ∈ sample.killing Δ) = ∅ := by
+    rw [active_single]
+    simp only [sample, ConfigurationSpace.killing_mk]
+    decide
+  rw [← h, hk, active_single]
+  rfl
+
+-- The element must be new: for 2, already in {0, 1, 2}, the left side of the count is `1 - 0`,
+-- while the right side is `1 - 1`, as b is active and 2 helps define it.
+example : ((sample.active full).card : ℤ) -
+      ((sample.active full).filter fun Δ => x₂ ∈ sample.killing Δ).card ≠
+    (sample.active (insert x₂ full)).card -
+      sample.degree (insert x₂ full) ⟨x₂, Finset.mem_insert_self _ _⟩ := by
+  rw [ConfigurationSpace.degree_eq_card_filter]
+  have hfull : insert x₂ full = full := by decide
+  simp only [hfull]
+  have hT : sample.active full = {b} := by
+    ext Δ
+    rw [ConfigurationSpace.mem_active_iff, Finset.mem_singleton]
+    simp only [sample, ConfigurationSpace.defining_mk, ConfigurationSpace.killing_mk]
+    rcases label_cases Δ with rfl | rfl <;> decide
+  have hd : (Finset.univ.filter fun Δ => x₂ ∈ sample.defining Δ ∧ sample.defining Δ ⊆ full ∧
+      Disjoint (sample.killing Δ) full) = {b} := by
+    ext Δ
+    rw [Finset.mem_filter, Finset.mem_singleton]
+    simp only [Finset.mem_univ, true_and, sample, ConfigurationSpace.defining_mk,
+      ConfigurationSpace.killing_mk]
+    rcases label_cases Δ with rfl | rfl <;> decide
+  rw [hT, hd]
+  simp only [sample, ConfigurationSpace.killing_mk]
+  decide
