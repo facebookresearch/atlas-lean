@@ -36,7 +36,7 @@ bounded-atom bound to the PMF's measure with the discrete measurable structure.
 
 public section
 
-namespace CSLibExt.Probability.RewindingBoundedAtoms
+namespace WantedExt.Probability.RewindingBoundedAtoms
 
 open Cslib.Crypto.Framework MeasureTheory
 
@@ -114,4 +114,4 @@ public theorem sq_sub_mul_le_winProb_rewind {S T A : Type*} [Fintype T] [Decidab
   simp_rw [he, ← hpair] at h
   simpa only [hmean, G] using h
 
-end CSLibExt.Probability.RewindingBoundedAtoms
+end WantedExt.Probability.RewindingBoundedAtoms
