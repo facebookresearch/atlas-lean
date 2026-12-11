@@ -25,10 +25,7 @@ $$
 - [Fourier characters at a difference](../fej-r-kernel-and-fej-r-s-theorem/fourier-sub-eq.md)
 - [Summable exp neg mul sq](../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-function-of-a-binary-form/summable-exp-neg-mul-sq.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-
-## Expansion
-
-Attach the integral bound for Fourier coefficients in Kinnunen, Lemma 2.23(2), p. 19, used in Step 3 on p. 50.
+- [A Fourier coefficient is bounded by the L¹ norm](../riemann-lebesgue-lemma/norm-fourier-coeff-le-integral-norm.md): use Haar probability on the circle, so the bound is $(2\pi)^{-1}\int_{-\pi}^{\pi}|g(s)|\,ds$, uniformly in the index.
 
 ## Sources
 
