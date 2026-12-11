@@ -9,12 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fintype.Basic
+public import MathlibExt.GameTheory.SocialChoice.Arrow
 public import MathlibExt.Order.StrictTotalOrder
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Push
-import MathlibExt.GameTheory.SocialChoice.Arrow
 
 @[expose] public section
 
@@ -245,9 +245,8 @@ private theorem mono_many {Alt Voter : Type*} [Finite Voter]
 
 -- Step 2: raising a set to the top, unanimity, weak Pareto.
 
-/-- Raise the set `P` to the top of `o`, keeping the internal order inside
-and outside `P`. -/
-private def raiseOrder {Alt : Type*} [DecidableEq Alt] (o : StrictTotalOrder Alt)
+-- Raise a set to the top without changing the order within either part.
+def raiseOrder {Alt : Type*} [DecidableEq Alt] (o : StrictTotalOrder Alt)
     (P : Finset Alt) : StrictTotalOrder Alt where
   lt := fun x y =>
     (x ∈ P ∧ y ∉ P) ∨ (((x ∈ P ∧ y ∈ P) ∨ (x ∉ P ∧ y ∉ P)) ∧ o.lt x y)
@@ -451,8 +450,8 @@ private theorem exists_ne {Alt : Type*}
   obtain ⟨w, hw, _⟩ := third_alt hAlt u u
   exact ⟨w, hw⟩
 
-/-- Raise the pair `{a, b}` to the top of every voter's order. -/
-private def raisePair {Alt Voter : Type*} [DecidableEq Alt]
+-- Raise the pair to the top of every ballot, keeping its internal order and that of the rest.
+def raisePair {Alt Voter : Type*} [DecidableEq Alt]
     (R : Profile Alt Voter) (a b : Alt) : Profile Alt Voter :=
   fun i => raiseOrder (R i) {a, b}
 
@@ -495,12 +494,6 @@ private theorem triple_pair_preserve {Alt : Type*} [DecidableEq Alt]
       exact (raise_preserve_inside o {p, q} hwP hdP).mpr ho
     · exact raise_mem_top o {p, q} hwP hdP
 
-/-- Induced social relation: `a` is socially above `b` if `a ≠ b` and `F`
-picks `a` when `{a, b}` is raised to the top everywhere. -/
-private def socLT {Alt Voter : Type*} [DecidableEq Alt]
-    (F : SocialChoiceFunction Alt Voter) (R : Profile Alt Voter) (a b : Alt) : Prop :=
-  a ≠ b ∧ F (raisePair R a b) = a
-
 /-- For a strategy-proof, onto `F` with finitely many voters and decidable equality on
 alternatives, raising a finite set `P` containing `a₀` to the top of every order in `R` makes the
 winner of the raised profile lie in `P`. -/
@@ -512,8 +505,8 @@ private theorem winner_mem_raise {Alt Voter : Type*} [DecidableEq Alt]
   winner_in_set F hSP hOnto (fun i => raiseOrder (R i) P) P a₀ ha₀
     (fun i _ hx _ hy => raise_mem_top (R i) P hx hy)
 
-/-- Transitivity of the induced social relation, via the raised triple. -/
-private theorem socTrans {Alt Voter : Type*} [DecidableEq Alt]
+-- Transitivity of choices on raised pairs, by comparing with the raised triple.
+theorem raisePair_choice_trans {Alt Voter : Type*} [DecidableEq Alt]
     [Finite Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F)
     (R : Profile Alt Voter) {a b c : Alt}
@@ -560,8 +553,8 @@ private theorem socTrans {Alt Voter : Type*} [DecidableEq Alt]
       rw [hwc, hFbc] at hmono
       exact absurd hmono hbc2
 
-/-- Totality of the induced social relation. -/
-private theorem socTotal {Alt Voter : Type*} [DecidableEq Alt]
+-- On a raised pair of distinct alternatives, one of its members is chosen.
+theorem raisePair_choice_total {Alt Voter : Type*} [DecidableEq Alt]
     [Finite Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F)
     (R : Profile Alt Voter) {a b : Alt} (hne : a ≠ b) :
@@ -574,22 +567,46 @@ private theorem socTotal {Alt Voter : Type*} [DecidableEq Alt]
   · exact Or.inl ⟨hne, h1⟩
   · exact Or.inr ⟨fun heq => hne heq.symm, by rw [raisePair_comm R a b]; exact h1⟩
 
-/-- The induced social welfare function. -/
-private def socOrder {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
-    [Fintype Voter] [DecidableEq Voter]
+open Classical in
+/-- **Nisan's social welfare function induced by a social choice function.** Let $f$ be an onto,
+strategy-proof choice function on strict rankings with finitely many voters. At profile $P$,
+move $a$ and $b$ to the top of each ballot, preserving the order within the pair and among the
+remaining alternatives. The social ranking puts $a$ at least as high as $b$ exactly when $f$
+chooses $a$ on this modified profile. The comparison is strict when in addition $a ≠ b$.
+
+For the pair-lift construction see Karlin and Peres, *Game Theory, Alive*, §13.8,
+Definition 13.8.3 and the proof of Theorem 13.4.2, p. 228. -/
+noncomputable def inducedSocialWelfareFunction {Alt Voter : Type*} [Finite Voter]
+    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F) :
+    ArrowWanted.SocialWelfareFunction Alt Voter := fun R =>
+  { lt := fun a b => a ≠ b ∧ F (raisePair R a b) = a
+    irrefl := fun _ h => h.1 rfl
+    trans := fun hab hbc => raisePair_choice_trans F hSP hOnto R hab hbc
+    total := fun hne => raisePair_choice_total F hSP hOnto R hne }
+
+-- The weak comparison includes the diagonal: lifting just one candidate elects it.
+theorem inducedSocialWelfareFunction_weak_iff {Alt Voter : Type*} [d : DecidableEq Alt]
+    [Finite Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F)
-    (R : Profile Alt Voter) : StrictTotalOrder Alt where
-  lt := socLT F R
-  irrefl := fun _a h => h.1 rfl
-  trans := fun hab hbc => socTrans F hSP hOnto R hab hbc
-  total := fun hne => socTotal F hSP hOnto R hne
+    (R : Profile Alt Voter) (a b : Alt) :
+    (a = b ∨ (inducedSocialWelfareFunction F hSP hOnto R).lt a b) ↔ F (raisePair R a b) = a := by
+  classical
+  obtain rfl : d = Classical.decEq Alt := Subsingleton.elim _ _
+  change (a = b ∨ a ≠ b ∧ F (raisePair R a b) = a) ↔ _
+  by_cases hab : a = b
+  · subst b
+    have h : F (raisePair R a a) ∈ ({a, a} : Finset Alt) :=
+      winner_mem_raise F hSP hOnto R {a, a} (a₀ := a) (by simp)
+    simp only [Finset.mem_insert, Finset.mem_singleton, or_self] at h
+    simp [h]
+  · simp [hab]
 
 /-- The induced SWF is Pareto. -/
-private theorem socPareto {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
-    [Fintype Voter] [DecidableEq Voter] [Nonempty Voter]
+private theorem socPareto {Alt Voter : Type*} [Finite Voter] [Nonempty Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F)
     (R : Profile Alt Voter) (a b : Alt) (h : ∀ i, (R i).lt a b) :
-    (socOrder F hSP hOnto R).lt a b := by
+    (inducedSocialWelfareFunction F hSP hOnto R).lt a b := by
+  classical
   change a ≠ b ∧ F (raisePair R a b) = a
   obtain ⟨i₀⟩ := (inferInstance : Nonempty Voter)
   have hne : a ≠ b := sto_ne_of_lt (R i₀) (h i₀)
@@ -606,12 +623,13 @@ private theorem socPareto {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
 
 /-- The induced SWF satisfies IIA: agreement on a pair determines the social
 ranking of that pair, via monotonicity of the raised profiles. -/
-private theorem socIIA {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
-    [Fintype Voter] [DecidableEq Voter] [Nonempty Voter]
+private theorem socIIA {Alt Voter : Type*} [Finite Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F)
     (R S : Profile Alt Voter) (a b : Alt) (hne : a ≠ b)
     (hag : ∀ i, ((R i).lt a b ↔ (S i).lt a b) ∧ ((R i).lt b a ↔ (S i).lt b a)) :
-    (socOrder F hSP hOnto R).lt a b ↔ (socOrder F hSP hOnto S).lt a b := by
+    (inducedSocialWelfareFunction F hSP hOnto R).lt a b ↔
+      (inducedSocialWelfareFunction F hSP hOnto S).lt a b := by
+  classical
   change (a ≠ b ∧ F (raisePair R a b) = a) ↔ (a ≠ b ∧ F (raisePair S a b) = a)
   have hmem : F (raisePair R a b) ∈ ({a, b} : Finset Alt) :=
     winner_mem_raise F hSP hOnto R {a, b} (Finset.mem_insert_self a {b})
@@ -668,22 +686,20 @@ private theorem pair_agree_two_of_one {Alt : Type*} (o₁ o₂ : StrictTotalOrde
   rw [l1, l2, h]
 
 /-- The induced SWF satisfies Arrow's Pareto interface. -/
-private theorem socPareto_arrow {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
-    [Fintype Voter] [DecidableEq Voter] [Nonempty Voter]
+private theorem socPareto_arrow {Alt Voter : Type*} [Finite Voter] [Nonempty Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F) :
-    ArrowWanted.IsPareto (socOrder F hSP hOnto) :=
+    ArrowWanted.IsPareto (inducedSocialWelfareFunction F hSP hOnto) :=
   fun R a b h => socPareto F hSP hOnto R a b h
 
 /-- The induced SWF satisfies Arrow's IIA interface. -/
-private theorem socIIA_arrow {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
-    [Fintype Voter] [DecidableEq Voter] [Nonempty Voter]
+private theorem socIIA_arrow {Alt Voter : Type*} [Finite Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F) :
-    ArrowWanted.IsIIA (socOrder F hSP hOnto) := by
+    ArrowWanted.IsIIA (inducedSocialWelfareFunction F hSP hOnto) := by
   intro R S a b hag
   by_cases hne : a = b
   · subst hne
-    exact iff_of_false ((socOrder F hSP hOnto R).irrefl a)
-      ((socOrder F hSP hOnto S).irrefl a)
+    exact iff_of_false ((inducedSocialWelfareFunction F hSP hOnto R).irrefl a)
+      ((inducedSocialWelfareFunction F hSP hOnto S).irrefl a)
   · exact socIIA F hSP hOnto R S a b hne
       (fun i => ⟨hag i, pair_agree_two_of_one (R i) (S i) hne (hag i)⟩)
 
@@ -703,15 +719,14 @@ theorem gibbard_satterthwaite_general
     (hOnto : IsOnto F) (hSP : IsStrategyProof F) :
     IsDictatorial F := by
   classical
-  have := Fintype.ofFinite Alt
-  have := Fintype.ofFinite Voter
-  obtain ⟨d, hdict⟩ := ArrowWanted.arrow_impossibility_general hAlt (socOrder F hSP hOnto)
+  obtain ⟨d, hdict⟩ := ArrowWanted.arrow_impossibility_general hAlt
+    (inducedSocialWelfareFunction F hSP hOnto)
     (socPareto_arrow F hSP hOnto) (socIIA_arrow F hSP hOnto)
   refine ⟨d, fun R b hb => ?_⟩
   by_cases hdb : (R d).lt (F R) b
   · exact hdb
   · have hlt : (R d).lt b (F R) := sto_gt_of_not_lt (R d) (Ne.symm hb) hdb
-    have hsoc : (socOrder F hSP hOnto R).lt b (F R) := hdict R b (F R) hlt
+    have hsoc : (inducedSocialWelfareFunction F hSP hOnto R).lt b (F R) := hdict R b (F R) hlt
     obtain ⟨_, hFb⟩ := hsoc
     have hpres : ∀ (i : Voter) (c : Alt), (R i).lt (F R) c →
         (raisePair R b (F R) i).lt (F R) c := by
