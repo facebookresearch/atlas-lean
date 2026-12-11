@@ -55,8 +55,10 @@ the total influences of the $d_i$. Here influence counts expected changes under 
 bit flips, and the slope is half the positive-end minus negative-end score.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 5.37, p. 134, and Exercise 5.45(a–d), p. 139.
-This is the sensitivity recurrence, not the final asymptotic degree bound. -/
+May 2021 edition, Exercise 5.45(a–d), p. 139, asks for slope-sign influence estimates in a
+degree induction for polynomial threshold functions. Theorem 5.37, p. 134, gives an asymptotic
+sensitivity result. The finite recurrence for a supplied score with arbitrary admissible signs
+at zero slope is proved here. -/
 theorem threshold_slope_sensitivity {n : ℕ} (p f : BoolCube n → ℝ) (d : Fin n → BoolCube n → ℝ)
     (sg : ∀ x, f x = 1 ∨ f x = -1) (sep : ∀ x, 0 < f x * p x)
     (sd : ∀ i x, d i x = 1 ∨ d i x = -1) (free : ∀ i x, d i (flipCoord x i) = d i x)
