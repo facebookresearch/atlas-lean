@@ -10,5 +10,5 @@ Here $D_k$ denotes Hasse differentiation of order $k$, and the natural-number fa
 
 ## Sources
 
-- Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Definition, coefficient of degree $n$ in its displayed finite sum, for rings. The coefficient statement here allows a unital semiring.
+- Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Definition, for the defining polynomial sum over a unital ring. The individual-coefficient identity is obtained here by reindexing that sum; its semiring form is the pinned Mathlib result.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.hasseDeriv_coeff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L67 "Polynomial.hasseDeriv_coeff").
