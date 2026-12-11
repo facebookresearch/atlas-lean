@@ -662,13 +662,9 @@ private theorem codeword_fold_mem {F : Type*} [Field F] {a N : ℕ}
   rw [hQ]
   exact encode_mem_code _ hQdeg
 
-/-- **Reed–Solomon folding over multiplicative cosets, over an arbitrary field.** Let `a`
-and `N` be positive, `g` nonzero, and `ω` a primitive `(a * N)`-th root of unity. Then
-the coset counts, fiber description, code dimensions, component bounds with
-reconstruction and uniqueness, the inverse-DFT formula, and folding of codewords hold
-exactly as in `coset_folding` below. The extension of that finite-field result to
-arbitrary fields is derived here. -/
-public theorem coset_folding_of_field {F : Type*} [Field F] (a N : ℕ)
+-- The statement of `coset_folding` without its `[Finite F]` hypothesis, which the proof
+-- does not use; `coset_folding` follows from it.
+private theorem coset_folding_of_field {F : Type*} [Field F] (a N : ℕ)
     (ha : 0 < a) (hN : 0 < N) (g ω : F) (hg : g ≠ 0)
     (hω : IsPrimitiveRoot ω (a * N)) :
     let α := cosetPoints a N g ω
