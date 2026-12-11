@@ -193,13 +193,22 @@ theorem hasFDerivAt_field (H r k : ℝ) (x : Fin 2 → ℝ) (hd : x 0 + H ≠ 0)
   intro i
   fin_cases i
   · apply ((hu.mul (hu.const_sub 1)).sub (hq.mul hv)).congr_fderiv
-    ext w
-    simp [jacobian, toLin'_apply, mulVec, dotProduct, Fin.sum_univ_two, Function.comp_def]
-    <;> ring
+    apply ContinuousLinearMap.ext
+    intro w
+    change _ = (jacobian H r k x *ᵥ w) 0
+    rw [mulVec, dotProduct, Fin.sum_univ_two]
+    change x 0 * (-(w 0)) + (1 - x 0) * w 0 -
+        (x 0 / (x 0 + H) * w 1 + x 1 * (H / (x 0 + H) ^ 2 * w 0)) =
+      (1 - 2 * x 0 - H / (x 0 + H) ^ 2 * x 1) * w 0 + -(x 0 / (x 0 + H)) * w 1
+    ring
   · apply (((hq.sub_const r).const_mul k).mul hv).congr_fderiv
-    ext w
-    simp [jacobian, toLin'_apply, mulVec, dotProduct, Fin.sum_univ_two, Function.comp_def]
-    <;> ring
+    apply ContinuousLinearMap.ext
+    intro w
+    change _ = (jacobian H r k x *ᵥ w) 1
+    rw [mulVec, dotProduct, Fin.sum_univ_two]
+    change k * (x 0 / (x 0 + H) - r) * w 1 + x 1 * (k * (H / (x 0 + H) ^ 2 * w 0)) =
+      k * (H / (x 0 + H) ^ 2) * x 1 * w 0 + k * (x 0 / (x 0 + H) - r) * w 1
+    ring
 
 /-- For `H,k,r > 0` the origin is a linear saddle. The prey-only equilibrium is a stable node
 if `1/r-1 < H`, a saddle if `H < 1/r-1`, and degenerate at equality.
@@ -230,7 +239,8 @@ theorem boundary_types {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hk : 0 < k) :
       rw [sub_pos, lt_div_iff₀ ha]
       have := (lt_div_iff₀ hr).mp (show H + 1 < 1 / r by linarith)
       nlinarith
-    simpa [jacobian] using neg_neg_of_pos (mul_pos hk hs)
+    apply mul_neg_of_neg_of_pos (by norm_num [jacobian])
+    exact mul_pos hk hs
   · intro h
     apply h₁.2.2.2
     have hs : 1 / (1 + H) = r := (div_eq_iff ha.ne').2 (by
@@ -245,12 +255,21 @@ private theorem jacobian_star {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r <
   have hp := prey_pos hH hr hr'
   have hd := (add_pos hp hH).ne'
   have hq := (div_eq_iff hd).2 (balance (H := H) hr').symm
-  have hd' : H / (preyStar H r + H) = 1 - r := (div_eq_iff hd).2 (by linarith [balance (H := H) hr'])
+  have hd' : H / (preyStar H r + H) = 1 - r :=
+    (div_eq_iff hd).2 (by linarith [balance (H := H) hr'])
   have hc : H / (preyStar H r + H) ^ 2 * ((1 - preyStar H r) * (preyStar H r + H)) =
       (1 - r) * (1 - preyStar H r) := by rw [← hd']; field_simp
+  let u := preyStar H r
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [jacobian, coexistence, hq, hc, mul_assoc k] <;>
-    first | nlinarith [balance (H := H) hr'] | field_simp [hd] <;> nlinarith [balance (H := H) hr']
+  fin_cases i <;> fin_cases j
+  · change 1 - 2 * u - H / (u + H) ^ 2 * ((1 - u) * (u + H)) = r * (1 - 2 * u - H)
+    rw [hc]
+    nlinarith [balance (H := H) hr']
+  · exact congrArg Neg.neg hq
+  · change k * (H / (u + H) ^ 2) * ((1 - u) * (u + H)) = k * (1 - r) * (1 - u)
+    rw [mul_assoc, hc, mul_assoc]
+  · change k * (u / (u + H) - r) = 0
+    rw [hq, sub_self, mul_zero]
 
 /-- For `H>0` and `0<r<1`, the true Jacobian at coexistence has trace `r(1-2u*-H)` and
 determinant `kr(1-r)(1-u*)`, with no sign assumption on `k` needed for the identities.
@@ -292,7 +311,7 @@ theorem enrichment_switch {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) 
       (sub_pos.mpr ((prey_lt_one hr hr').2 hco))
   refine ⟨hd, ?_, ?_, ?_⟩
   · rw [isHurwitz_iff_trace_neg_and_det_pos, and_iff_left hd, hT]
-    simpa [mul_neg_iff, hcoef, hcoef.not_gt]
+    simp [mul_neg_iff, hcoef, hcoef.not_gt]
   · intro h z hz
     exact ((mem_spectrum_iff_isCharRoot _ _).1 hz).re_pos (hT ▸ mul_pos hcoef (sub_pos.mpr h)) hd
   · have h := (trace_det_coexistence (k := k) hH hr hr').1.symm.trans hT
@@ -369,7 +388,7 @@ theorem eigenvalues_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r
   have hdb : (jacobian H r k (coexistence H r)).det = r ^ 2 * b := by
     rw [hd]; change k * r * (1 - r) * (1 - u) = r ^ 2 * (k * H * (1 - u) / u)
     calc
-      _ = k * r * (1 - u) * ((1 - r) * u) / u := by field_simp [hu.ne'] <;> ring
+      _ = k * r * (1 - u) * ((1 - r) * u) / u := by field_simp [hu.ne']
       _ = _ := by rw [hru]; ring
   let w := Complex.sqrt ((a : ℂ) ^ 2 - b)
   have hw : w ^ 2 = (a : ℂ) ^ 2 - b := by
@@ -387,7 +406,12 @@ private theorem smooth_field {H r k : ℝ} {x : Fin 2 → ℝ} (hd : x 0 + H ≠
     ContDiffAt ℝ 1 (field H r k) x := by
   apply contDiffAt_pi.2
   intro i
-  fin_cases i <;> simp [field] <;> fun_prop (disch := assumption)
+  fin_cases i
+  · change ContDiffAt ℝ 1 (fun z : Fin 2 → ℝ =>
+      z 0 * (1 - z 0) - z 0 / (z 0 + H) * z 1) x
+    fun_prop (disch := assumption)
+  · change ContDiffAt ℝ 1 (fun z : Fin 2 → ℝ => k * (z 0 / (z 0 + H) - r) * z 1) x
+    fun_prop (disch := assumption)
 
 private theorem stable_of_matrix {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {e : Fin 2 → ℝ}
     {J : Matrix (Fin 2) (Fin 2) ℝ} (h0 : F e = 0)
