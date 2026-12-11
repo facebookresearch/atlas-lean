@@ -16,6 +16,7 @@ public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 public import MathlibExt.Combinatorics.FixedPointFreeInvolutionWeights
 public import MathlibExt.Combinatorics.UniformCycleLengthSeries
+public import MathlibExt.Combinatorics.Enumerative.SeparatedCycleCancellation
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
@@ -907,22 +908,6 @@ public theorem_wanted permEGF_firstPoints_q_iterate_derivative {R : Type*} [Comm
         (permExcedanceCycleEGF (fun _ _ => True) x 1 *
           PowerSeries.subst (PowerSeries.C (x - 1) * PowerSeries.X) (PowerSeries.exp R)) ^ s *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
-
-/-- **Signed excedance sum with weight $-s$ over permutations with separated first points.** Let
-$R$ be a commutative ring, $x \in R$ and $n, s \ge 0$ integers. For a permutation $\sigma$ write
-$e(\sigma)$ for its number of excedances (points $i$ with $\sigma(i) > i$) and $c(\sigma)$ for
-its number of cycles, fixed points included. Summing over the permutations $\sigma$ of
-$\{0, \dots, n+s-1\}$ in which the points $0, \dots, s-1$ lie in pairwise distinct cycles,
-$\sum_{\sigma} x^{e(\sigma)} (-s)^{c(\sigma)} = (-1)^s s^{n+s} (x-1)^n$, with $0^0 = 1$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 48 (`jis-2025-25.5.7-cor-48`). -/
-public theorem_wanted firstPoints_excedance_cycle_sum_neg {R : Type*} [CommRing R] (x : R)
-    (n s : ℕ) :
-    ∑ σ ∈ Finset.univ.filter (FirstPointsInDistinctCycles s (n + s)),
-        x ^ excedanceCount (n + s) σ * (-(s : R)) ^ cycleQuotientCount σ =
-      (-1) ^ s * (s : R) ^ (n + s) * (x - 1) ^ n
 
 /-- **Derangements whose first $s$ points lie in distinct cycles.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra, $x, q \in R$ and $s \ge 0$. For a permutation $\sigma$ let $e(\sigma)$ be
