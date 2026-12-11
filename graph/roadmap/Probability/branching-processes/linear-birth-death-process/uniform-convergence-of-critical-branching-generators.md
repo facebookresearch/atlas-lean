@@ -14,7 +14,7 @@ Derived here, not stated by the cited sources: adding the two expansions gives $
 
 $$\lim_{N\to\infty}\sup_{z\in E_N}|A_Nf(z)-Af(z)|=0,\qquad \sup_{N\ge1}\sup_{z\in E_N}|A_Nf(z)|<\infty.$$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 
