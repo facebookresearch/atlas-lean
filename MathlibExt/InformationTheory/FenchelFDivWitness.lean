@@ -25,8 +25,10 @@ conjugate supremum itself is attained at $t=p_x/q_x$. Nonnegative unnormalized m
 same identity; neither mass normalization nor the convention $f(1)=0$ is needed in the proof.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.13, Theorem 7.26, (7.87), p. 148, with conjugation on the nonnegative
-half-line and differentiability at the likelihood ratios.
+of August 16, 2024, §7.13, Theorem 7.26, (7.87), pp. 147–148, for the variational supremum
+for probability laws, taking the conjugate over nonnegative arguments. Here the derivative at
+each ratio gives an explicit maximizing score and the ratio attains its conjugate supremum;
+these conclusions are proved for unnormalized masses without assuming $f(1)=0$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fenchel_fdiv_witness {X : Type*} [Fintype X] (p q : X → ℝ) (hp : ∀ x, 0 ≤ p x)
     (hq : ∀ x, 0 < q x) (f : ℝ → ℝ) (hf : ConvexOn ℝ (Ici 0) f) (g : X → ℝ)
