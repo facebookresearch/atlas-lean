@@ -33,7 +33,8 @@ namespace Complex
 For real $t$ and $a$, the value of the wave with phase $a$ at $t$ is $e^{i(2\pi t+a)}$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.10, p. 177; the formula is defined on the entire real line here. -/
+Exercise 11.6.10, p. 177. The phase-wave formula is given on the unit interval; its definition for
+every real argument is derived here. -/
 @[expose] noncomputable def phaseWave (a t : ℝ) : ℂ := Circle.exp (2 * π * t + a)
 
 private theorem chord_shift (u v s : ℝ) :
@@ -46,8 +47,9 @@ private theorem chord_shift (u v s : ℝ) :
 For all real $a,b,t$, the distance between $e^{i(2\pi t+a)}$ and $e^{i(2\pi t+b)}$ equals
 $|e^{ia}-e^{ib}|$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.10, p. 177; the distance identity used for uniform convergence is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.10, p. 177; the distance
+identity used for uniform convergence is derived here. -/
 theorem dist_phaseWave (a b t : ℝ) : dist (phaseWave a t) (phaseWave b t) =
     dist (Circle.exp a : ℂ) (Circle.exp b : ℂ) := chord_shift a b _
 
@@ -57,8 +59,8 @@ natural numbers $n_k$ such that $t\mapsto e^{i(2\pi t+n_k a)}$ converges uniform
 real line to $t\mapsto e^{i(2\pi t+\gamma)}$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.10, p. 177, treats step one on the unit interval; the general step and the
-whole-line conclusion are derived here. -/
+Exercise 11.6.10 (posed as an exercise), p. 177, treats step one on the unit interval; the general
+step and the whole-line conclusion are derived here. -/
 theorem exists_uniform_phase_subsequence {a : ℝ} (ha : Irrational (a / (2 * π))) (γ : ℝ) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧
       TendstoUniformly (fun k => phaseWave ((φ k : ℝ) * a)) (phaseWave γ) atTop := by
@@ -85,8 +87,9 @@ The functions $f_n(t)=e^{i(2\pi t+n)}$ on $[0,1]$ have modulus one and form a un
 equicontinuous family. For every real $\gamma$, a subsequence converges uniformly on $[0,1]$
 to $t\mapsto e^{i(2\pi t+\gamma)}$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.10, p. 177. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.10, p. 177. The source
+states uniform boundedness; the exact modulus one is derived here from its formula. -/
 theorem phaseWave_unit_interval_subsequences :
     (∀ (n : ℕ) (t : Icc (0 : ℝ) 1), ‖phaseWave n t‖ = 1) ∧
     UniformEquicontinuous (fun (n : ℕ) (t : Icc (0 : ℝ) 1) => phaseWave n t) ∧
