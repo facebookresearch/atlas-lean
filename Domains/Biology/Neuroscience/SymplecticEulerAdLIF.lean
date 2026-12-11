@@ -308,6 +308,26 @@ private theorem halfTrace_inverse {α β : ℝ} (hk : 0 < (1 - α) * (1 - β)) (
   simp [halfTrace, couplingAtCos, hk.ne']
   ring
 
+/-- For `0<α,β<1` and any angle `0≤θ≤π`, the coupling
+`(α+β-2√(αβ) cos θ)/((1-α)(1-β))` is in the closed oscillation band and the upper mode
+has principal argument exactly `θ`. This includes the real modes at `θ=0` and `θ=π`.
+Sources: Baronig, Ferrand, Sabathiel & Legenstein, Nat. Commun. 16, 5776 (2025), Theorem 1.1,
+Eq. (69); explicit inverse derived from Eq. (47), <https://doi.org/10.1038/s41467-025-60878-z>. -/
+theorem angle_at_coupling {α β θ : ℝ} (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1)
+    (hθ : θ ∈ Icc 0 Real.pi) :
+    let a := couplingAtCos α β (Real.cos θ)
+    a ∈ Icc (couplingAtCos α β 1) (couplingAtCos α β (-1)) ∧ (upperMode α β a).arg = θ := by
+  intro a
+  have hk := scale_pos hα.2 hβ.2
+  have hr := Real.sqrt_pos.2 (mul_pos hα.1 hβ.1)
+  have ht : halfTrace α β a = √(α * β) * Real.cos θ := halfTrace_inverse hk _
+  have ha : a ∈ Icc (couplingAtCos α β 1) (couplingAtCos α β (-1)) := by
+    rw [band_iff hk, ht]
+    exact ⟨by simpa using mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) hr.le,
+      by simpa using mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hr.le⟩
+  refine ⟨ha, ?_⟩
+  rw [mode_arg hα hβ ha, ht, mul_div_cancel_left₀ _ hr.ne', Real.arccos_cos hθ.1 hθ.2]
+
 private theorem frequency_bijection {α β dt : ℝ} (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1)
     (hdt : 0 < dt) : BijOn (fun a => (upperMode α β a).arg / (2 * Real.pi * dt))
       (Icc (couplingAtCos α β 1) (couplingAtCos α β (-1))) (Icc 0 (1 / (2 * dt))) := by
@@ -338,16 +358,10 @@ private theorem frequency_bijection {α β dt : ℝ} (hα : α ∈ Ioo 0 1) (hβ
   · let θ := f * C
     have hθ₀ : 0 ≤ θ := mul_nonneg hf.1 hC.le
     have hθπ : θ ≤ Real.pi := (mul_le_mul_of_nonneg_right hf.2 hC.le).trans_eq hπ
-    let a := couplingAtCos α β (Real.cos θ)
-    have ht : halfTrace α β a = √(α * β) * Real.cos θ := halfTrace_inverse hk _
-    have ha : a ∈ Icc (couplingAtCos α β 1) (couplingAtCos α β (-1)) := by
-      rw [band_iff hk, ht]
-      constructor
-      · simpa using mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) hr.le
-      · simpa using mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hr.le
-    refine ⟨a, ha, ?_⟩
-    change (upperMode α β a).arg / C = f
-    rw [mode_arg hα hβ ha, ht, mul_div_cancel_left₀ _ hr.ne', Real.arccos_cos hθ₀ hθπ]
+    obtain ⟨ha, harg⟩ := angle_at_coupling hα hβ ⟨hθ₀, hθπ⟩
+    refine ⟨couplingAtCos α β (Real.cos θ), ha, ?_⟩
+    change (upperMode α β (couplingAtCos α β (Real.cos θ))).arg / C = f
+    rw [harg]
     exact mul_div_cancel_right₀ _ hC.ne'
 
 /-- For a positive step `dt` and positive time constants `τu, τw`, let `α=exp(-dt/τu)` and
@@ -381,5 +395,24 @@ theorem full_frequency_band {dt τu τw : ℝ} (hdt : 0 < dt) (hu : 0 < τu) (hw
   rcases hm with rfl | rfl
   · exact hn ▸ hr
   · simpa using hn ▸ hr
+
+/-- For `dt, τu, τw > 0`, take `α=exp(-dt/τu)`, `β=exp(-dt/τw)` and any coupling in the closed
+band between cosines `1` and `-1`. The upper mode's modulus is `exp(-dt(1/τu+1/τw)/2)`:
+the sampled half-trace decay factor of the continuous subthreshold system. This compares
+modal moduli, not powers at a repeated eigenvalue.
+Sources: Baronig, Ferrand, Sabathiel & Legenstein, Nat. Commun. 16, 5776 (2025), Eqs. (19,22,55),
+Theorem 1.1, <https://doi.org/10.1038/s41467-025-60878-z>. -/
+theorem modulus_eq_sampled_decay {dt τu τw a : ℝ} (hdt : 0 < dt) (hu : 0 < τu) (hw : 0 < τw) :
+    let α := Real.exp (-dt / τu)
+    let β := Real.exp (-dt / τw)
+    a ∈ Icc (couplingAtCos α β 1) (couplingAtCos α β (-1)) →
+      ‖upperMode α β a‖ = Real.exp (-dt * (1 / τu + 1 / τw) / 2) := by
+  intro α β ha
+  have hn := ((full_frequency_band hdt hu hw).2 a ha).1
+  rw [hn]
+  change √(Real.exp (-dt / τu) * Real.exp (-dt / τw)) = _
+  rw [← Real.exp_add, ← Real.exp_half]
+  congr 1
+  ring
 
 end Domains.Biology.Neuroscience.SymplecticEulerAdLIF
