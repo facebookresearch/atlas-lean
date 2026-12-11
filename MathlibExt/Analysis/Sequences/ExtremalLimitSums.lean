@@ -52,9 +52,9 @@ $\limsup_n(x_n+y_n)=\limsup_n x_n+\limsup_n y_n$ if and only if a single strictl
 map $i:\mathbb N\to\mathbb N$ satisfies $x_{i(k)}\to\limsup_n x_n$ and
 $y_{i(k)}\to\limsup_n y_n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.8(a,b), p. 81,
-https://www.jirka.org/ra/. The exercise asks for the inequality and a strict example;
-the equality criterion is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.8(a,b), p. 81, https://www.jirka.org/ra/. The exercise asks for the
+inequality and a strict example; the equality criterion is derived here. -/
 theorem limsup_add_eq_iff_common_subsequence {x y : ℕ → ℝ} (hx : IsBounded (range x))
     (hy : IsBounded (range y)) : limsup (x + y) atTop = limsup x atTop + limsup y atTop ↔
       ∃ i : ℕ → ℕ, StrictMono i ∧ Tendsto (x ∘ i) atTop (𝓝 (limsup x atTop)) ∧
@@ -86,9 +86,9 @@ $\liminf_n(x_n+y_n)=\liminf_n x_n+\liminf_n y_n$ if and only if a single strictl
 map $i:\mathbb N\to\mathbb N$ satisfies $x_{i(k)}\to\liminf_n x_n$ and
 $y_{i(k)}\to\liminf_n y_n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.7(b,c), p. 81,
-https://www.jirka.org/ra/. The exercise asks for the inequality and a strict example;
-the equality criterion is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.7(b,c), p. 81, https://www.jirka.org/ra/. The exercise asks for the
+inequality and a strict example; the equality criterion is derived here. -/
 theorem liminf_add_eq_iff_common_subsequence {x y : ℕ → ℝ} (hx : IsBounded (range x))
     (hy : IsBounded (range y)) : liminf (x + y) atTop = liminf x atTop + liminf y atTop ↔
       ∃ i : ℕ → ℕ, StrictMono i ∧ Tendsto (x ∘ i) atTop (𝓝 (liminf x atTop)) ∧
@@ -133,8 +133,9 @@ There exist two bounded real sequences $(x_n)$ and $(y_n)$ for which
 $\liminf_n x_n+\liminf_n y_n<\liminf_n(x_n+y_n)$ and
 $\limsup_n(x_n+y_n)<\limsup_n x_n+\limsup_n y_n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercises 2.3.7(c) and 2.3.8(b), p. 81,
-https://www.jirka.org/ra/. The same two complementary sequences answer both questions. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercises 2.3.7(c) and 2.3.8(b), p. 81, https://www.jirka.org/ra/. The choice of one pair
+of complementary sequences witnessing both strict inequalities is derived here. -/
 theorem exists_strict_liminf_and_limsup_add : ∃ x y : ℕ → ℝ,
     IsBounded (range x) ∧ IsBounded (range y) ∧
     liminf x atTop + liminf y atTop < liminf (x + y) atTop ∧
