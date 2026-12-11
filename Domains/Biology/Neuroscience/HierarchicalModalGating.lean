@@ -268,8 +268,10 @@ private theorem exp_lift {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [
 and `w` has mass one. With restricted top block `A`, entry row `v ⊗ w`, and within-mode
 block `D = A ⊗ I + I ⊗ Q`, the full exit-density expression `(v ⊗ w) exp(tD) (−D1)`
 equals `v exp(tA) (−A1)` at every real `t`. For nonnegative time, rate matrices and
-probability entry rows, these are the phase-type modal sojourn densities, conditioned on
-entry into this mode. The algebraic identity needs no sign or transience hypotheses.
+probability entry rows, these are the possibly defective finite-time exit densities,
+conditioned on entry into this mode. Their integral on nonnegative times is one when exit
+occurs almost surely from the entry law; an absorbing mode has identically zero finite-time
+exit density. The algebraic identity needs no sign or transience hypotheses.
 
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.3,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
@@ -329,6 +331,67 @@ theorem generator_rate_conditions
   · change generator M Q p *ᵥ (fun _ => (1 : ℝ)) = fun _ => 0
     simpa only [hM, Pi.one_apply, Pi.zero_apply] using
       lift_col M Q p hp hQ (1 : (Σ i, Fin (m i)) → ℝ)
+
+private theorem outgoing_sum {s : ι → Type*} [∀ k, Fintype (s k)]
+    (A : Matrix (Sigma s) (Sigma s) ℝ) (hA : A *ᵥ 1 = 0) (i : ι) :
+    (fun a : s i => ∑ j ∈ Finset.univ.erase i, ∑ b : s j, A ⟨i, a⟩ ⟨j, b⟩) =
+      -(A.submatrix (fun a : s i => ⟨i, a⟩) (fun b : s i => ⟨i, b⟩) *ᵥ 1) := by
+  funext a
+  change _ = -((A.submatrix _ _ *ᵥ 1) a)
+  rw [eq_neg_iff_add_eq_zero]
+  have h : ∑ j, ∑ b : s j, A ⟨i, a⟩ ⟨j, b⟩ = 0 := by
+    simpa [mulVec, dotProduct, Fintype.sum_sigma] using congrFun hA ⟨i, a⟩
+  simpa only [mulVec, dotProduct, submatrix_apply, Pi.one_apply, mul_one] using
+    (Finset.sum_erase_add Finset.univ (fun j => ∑ b : s j, A ⟨i, a⟩ ⟨j, b⟩)
+      (Finset.mem_univ i)).trans h
+
+/-- Start in a mode `j ≠ i` with a block product of a top row `v` and a gating row `w`
+of mass one. Let `G` and `T` denote the full and top generator blocks. For finite real
+matrices with zero row sums at both levels and unit-mass restart rows `p`, the incoming
+row `(v ⊗ w) Gⱼᵢ` is `(v Tⱼᵢ) ⊗ pᵢ`. The vector of rates from `i` to all other modes
+is `−Gᵢᵢ 1`. At every real time `t`, contracting the incoming row with `exp(tGᵢᵢ)` and
+these outgoing rates gives the corresponding top-level expression. For two modes this is
+`(v ⊗ w) Gⱼᵢ exp(tGᵢᵢ) Gᵢⱼ 1 = v Tⱼᵢ exp(tTᵢᵢ) Tᵢⱼ 1`. With rate matrices and
+probability rows this is an entrance *flux*: divide by the incoming mass, if positive,
+for the conditional finite-time exit density. No transience or reversibility is assumed.
+
+Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.3
+and its two-aggregate proof, <https://doi.org/10.1098/rspa.2016.0122>. -/
+theorem modal_sojourn_from_outside (j i : ι) (hji : j ≠ i) (hM : M *ᵥ 1 = 0)
+    (hQ : ∀ k, Q k *ᵥ 1 = 0) (hp : ∀ k, ∑ l, p k l = 1)
+    (v : Fin (m j) → ℝ) (w : Fin (n j) → ℝ) (hw : ∑ l, w l = 1) (t : ℝ) :
+    let G (k l : ι) := (generator M Q p).submatrix
+      (fun x : Fin (m k) × Fin (n k) => ⟨k, x⟩) (fun y : Fin (m l) × Fin (n l) => ⟨l, y⟩)
+    let T (k l : ι) := M.submatrix (fun a : Fin (m k) => ⟨k, a⟩) (fun b : Fin (m l) => ⟨l, b⟩)
+    let exitG := fun x => ∑ l ∈ Finset.univ.erase i, ∑ y, G i l x y
+    let exitT := fun a => ∑ l ∈ Finset.univ.erase i, ∑ b, T i l a b
+    let entryG := (fun x : Fin (m j) × Fin (n j) => v x.1 * w x.2) ᵥ* G j i
+    let entryT := v ᵥ* T j i
+    entryG = (fun x => entryT x.1 * p i x.2) ∧ exitG = -(G i i *ᵥ 1) ∧
+      entryG ⬝ᵥ (exp (t • G i i) *ᵥ exitG) = entryT ⬝ᵥ (exp (t • T i i) *ᵥ exitT) := by
+  intro G T exitG exitT entryG entryT
+  have he : entryG = fun x => entryT x.1 * p i x.2 := by
+    funext y
+    simp only [entryG, entryT, G, T, vecMul, dotProduct, Fintype.sum_prod_type, submatrix_apply,
+      generator, dite_eq_right hji.symm, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro a _
+    calc
+      _ = ∑ k, (v a * M ⟨j, a⟩ ⟨i, y.1⟩ * p i y.2) * w k := by
+        apply Finset.sum_congr rfl; intro k _; ring
+      _ = _ := by rw [← Finset.mul_sum, hw, mul_one]
+  have hg : generator M Q p *ᵥ 1 = 0 := by
+    change generator M Q p *ᵥ (fun _ => (1 : ℝ)) = fun _ => 0
+    simpa only [hM, Pi.one_apply, Pi.zero_apply] using
+      lift_col M Q p hp hQ (1 : (Σ k, Fin (m k)) → ℝ)
+  have hx : exitG = -(G i i *ᵥ 1) := outgoing_sum (generator M Q p) hg i
+  have hy : exitT = -(T i i *ᵥ 1) := outgoing_sum M hM i
+  have hd : G i i = withinMode (T i i) (Q i) := by
+    ext x y
+    simp [G, T, generator]
+  refine ⟨he, hx, ?_⟩
+  rw [he, hx, hy, hd]
+  exact modal_sojourn_density _ _ (hQ i) entryT (p i) (hp i) t
 
 /-- For finite mode and phase sets with real matrices, let each restart row `pᵢ` have
 mass one and satisfy `pᵢ Qᵢ = 0`. For every top row `v` and real time `t`, evolving the

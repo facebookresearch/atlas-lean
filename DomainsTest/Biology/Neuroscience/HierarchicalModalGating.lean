@@ -54,3 +54,24 @@ example : generator phaseRates kinetics reset ⟨true, 0, 0⟩ ⟨true, 0, 0⟩ 
 
 example : blockProduct (m := phases) (fun _ => (1/3 : ℚ)) reset ⟨true, 0, 1⟩ = 2/9 := by
   norm_num [blockProduct, reset, gates]
+
+private def twoRates : Matrix (Σ _ : Bool, Fin 1) (Σ _ : Bool, Fin 1) ℝ :=
+  fun x y => if x.1 then (if y.1 then -3 else 3) else (if y.1 then 2 else -2)
+
+-- At time zero the flux through the target is 2 × 3, not the conditional exit rate 3.
+-- This remains true for arbitrary finite gating chains and normalized restart rows.
+open Matrix in
+example {n : Bool → ℕ} (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ)
+    (p : ∀ i, Fin (n i) → ℝ) (hq : ∀ i, Q i *ᵥ 1 = 0) (hp : ∀ i, ∑ k, p i k = 1)
+    (w : Fin (n false) → ℝ) (hw : ∑ k, w k = 1) :
+    let G (i j : Bool) := (generator twoRates Q p).submatrix
+      (fun x : Fin 1 × Fin (n i) => ⟨i, x⟩) (fun y : Fin 1 × Fin (n j) => ⟨j, y⟩)
+    ((fun x => w x.2) ᵥ* G false true) ⬝ᵥ (G true false *ᵥ 1) = 6 := by
+  intro G
+  have hm : twoRates *ᵥ 1 = 0 := by
+    funext ⟨i, a⟩
+    cases i <;> norm_num [twoRates, mulVec, dotProduct, Fintype.sum_sigma, Fintype.sum_bool]
+  have h := (modal_sojourn_from_outside twoRates Q p false true (by decide) hm hq hp
+    (fun _ => 1) w hw 0).2.2
+  have hs : Finset.univ.erase true = {false} := by decide
+  simpa [G, hs, mulVec, vecMul, dotProduct, twoRates, submatrix] using h
