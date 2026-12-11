@@ -76,18 +76,32 @@ private def netLevel : Vertex → ℕ := level #[0,1,2,3,2,3,4]
 private def kept : Rows 7 := #[[],[0],[1],[0],[1],[2],[3]]
 private def keptAnc : Rows 7 := #[[0],[0,1],[0,1,2],[0,3],[0,1,4],[0,1,2,5],[0,3,6]]
 
-private theorem net_height (i j : Vertex) : height (graph net) 0 {i,j} = tableHeight netAnc netLevel i j :=
+private theorem net_height (i j : Vertex) :
+    height (graph net) 0 {i,j} = tableHeight netAnc netLevel i j :=
   actual_height (by decide) (by decide) (by decide) (by decide) i j
 
 example : Displays (graph net) 0 4 5 6 ∧ height (graph net) 0 {4,5} = 3 ∧
     height (graph net) 0 {4,6} = 3 ∧ height (graph net) 0 {5,6} = 2 := by
   have hr := reaches (P := kept) (A := keptAnc) (g := netLevel) (by decide) (by decide)
   have tr : (graph kept).IsRootedTree 0 := Digraph.isRootedTree_iff.mpr
-    ⟨by decide, by unfold ExistsUnique; decide, fun v => (hr 0 v).mpr ((by decide : ∀ w, anc keptAnc 0 w) v)⟩
+    ⟨by decide, by unfold ExistsUnique; decide,
+      fun v => (hr 0 v).mpr ((by decide : ∀ w, anc keptAnc 0 w) v)⟩
   refine ⟨⟨by decide, by decide, by decide, by decide, by decide, by decide,
     graph kept, by decide, tr, 1, (hr 1 4).mpr (by decide), (hr 1 5).mpr (by decide),
     fun h => (by decide : ¬ anc keptAnc 1 6) ((hr 1 6).mp h)⟩, ?_⟩
   simp only [net_height]
+  decide
+
+-- Query the same height through the public function on unordered pairs of genuine sinks.
+example : ∃ p, networkHeight (graph net) 0 p = 3 := by
+  classical
+  let i : {v : Vertex // ∀ w, ¬ (graph net).Adj v w} := ⟨4, by decide⟩
+  let k : {v : Vertex // ∀ w, ¬ (graph net).Adj v w} := ⟨6, by decide⟩
+  have ne : i ≠ k := fun eq => (by decide : (4 : Vertex) ≠ 6) (congrArg Subtype.val eq)
+  refine ⟨⟨{i,k}, card_pair ne⟩, ?_⟩
+  simp only [networkHeight, map_insert, map_singleton]
+  change height (graph net) 0 {4,6} = 3
+  rw [net_height]
   decide
 
 -- For ab|c and ac|d, BUILD splits d from abc, then c from ab, then a from b.

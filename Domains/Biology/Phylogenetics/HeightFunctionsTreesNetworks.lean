@@ -393,10 +393,11 @@ reported triplet has three distinct labelled leaves. No density or binarity is r
 
 Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 3 and the
 two inequalities used to define IP. -/
-theorem tree_feasible {X : Type*} [DecidableEq X] [DecidableEq V] {G : Digraph V} {r : V}
+theorem tree_feasible {X : Type*} [DecidableEq X] {G : Digraph V} {r : V}
     (hT : G.IsRootedTree r) (lab : X ↪ V) (τ : X → X → X → Prop)
     (input : ∀ i j k, τ i j k → Displays G r (lab i) (lab j) (lab k)) :
     Feasible (precedence τ) (univ.sup (rootDepth G r)) (fun p => height G r (p.1.map lab)) := by
+  classical
   constructor
   · intro p
     obtain ⟨i, j, hne, he⟩ := card_eq_two.mp p.2
@@ -480,10 +481,9 @@ theorem suffixLength_eq_sup_children {G : Digraph V} [DecidableRel G.Adj] (dag :
       have lo : (b :: l).length - 1 ≤ suffixLength G b :=
         Finset.le_sup (f := fun q : List V => q.length - 1)
           (mem_biUnion.mpr ⟨z, mem_univ _, tailmem⟩ : b :: l ∈ univ.biUnion (G.pathsBetween b))
-      have hi := Finset.le_sup (f := fun v => suffixLength G v + 1)
-        (mem_filter.mpr ⟨mem_univ b, e⟩ : b ∈ univ.filter (G.Adj a))
       simp only [List.length_cons] at lo hm
-      omega
+      apply le_trans (show suffixLength G a ≤ suffixLength G b + 1 by omega)
+      exact Finset.le_sup (mem_filter.mpr ⟨mem_univ b, e⟩)
 
 omit [Fintype V] in
 private theorem path_bound {G : Digraph V} {f : V → ℕ} (inc : ∀ a b, G.Adj a b → f a < f b) :
