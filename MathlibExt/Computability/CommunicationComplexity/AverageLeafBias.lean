@@ -37,9 +37,11 @@ law, there is a partition into at most $2^c$ rectangles whose average bias is at
 $1-\varepsilon$. Here each rectangle contributes the larger of its two output masses: this is
 its bias weighted by its input probability and gives zero for a rectangle of mass zero.
 
-Source: Rao and Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-early draft dated 2016-02-22, Chapter 3, Theorem 3.7, p. 50. -/
+Source: Rao and Yehudayoff, [*Communication
+Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), early draft dated
+2016-02-22, Chapter 3, Theorem 3.7, p. 50. The theorem bounds expected rectangle bias below by
+$1-\varepsilon$ for a $c$-bit protocol. The unnormalized formulation assigning zero
+contribution to a null rectangle is proved here. -/
 theorem exists_partition_average_bias {X Y : Type*} [Fintype X] [Fintype Y]
     (μ : StdSimplex ℝ (X × Y)) (P : RandomizedProtocol X Y) (f : X → Y → Bool) {ε : ℝ}
     (h : P.weights.sum (fun p w => w * distError μ p f) ≤ ε) :
