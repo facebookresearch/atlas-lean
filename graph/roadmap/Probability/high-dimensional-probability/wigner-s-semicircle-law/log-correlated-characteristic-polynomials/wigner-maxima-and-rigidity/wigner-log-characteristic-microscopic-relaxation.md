@@ -27,13 +27,16 @@ Both logarithms use the principal branch in the upper half-plane. The estimate c
 
 - [Strong well-posedness and non-collision of Dyson Brownian motion](../../spectral-laws-and-dyson-bm/dyson-non-collision-and-matrix-brownian-motion.md)
 - [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](../../spectral-laws-and-dyson-bm/dyson-brownian-motion-of-matrix-eigenvalues.md)
-- [Homogenization of coupled Dyson Brownian motion](../../dyson-bm-bulk-and-edge-universality/dyson-bm-homogenization-and-fixed-energy-relaxation.md)
 
 ## Expansion
 
-Isolate the characteristic-coordinate homogenization bound at the complex spectral parameter, Corollary A.4 on the initial log-characteristic field, and the short-range estimate (4.17)–(4.29) that reaches microscopic heights. Include the averaged and entrywise local laws and the rigidity estimate from Theorem 2.2, (2.7)–(2.9), in BLZ's variance normalization and height range, along with the overcrowding bounds.
+Isolate the characteristic-coordinate homogenization bound (4.15), p. 188, which Bourgade–Lopatto–Zeitouni obtain by integrating Proposition 2.11 of Bourgade's *Extreme gaps between eigenvalues of Wigner matrices* over its parameter, Corollary A.4, p. 217, on the initial log-characteristic field, and the short-range estimate (4.17)–(4.29), pp. 189–191, that reaches microscopic heights. Record the eigenvalue relaxation of Proposition 4.1, (4.4), p. 186, used in that proof on pp. 191–192; Bourgade–Lopatto–Zeitouni derive it from Bourgade's homogenization theorem and his bound on $\bar u_k$ (Theorem 3.1 and Lemma 3.4 there; (4.5)–(4.7)), which rest on the rigidity estimate (2.9) (Remark 4.2, p. 188). Include the averaged and entrywise local laws and the rigidity estimate from Theorem 2.2, (2.7)–(2.9), in BLZ's variance normalization and height range, along with the overcrowding bounds of Theorem 2.7, p. 177. The linked noncollision and matrix-eigenvalue pages state the driftless dynamics; record their Ornstein–Uhlenbeck forms as used here.
+
+## Remarks
+
+For the homogenization theorem of Bourgade–Erdős–Yau–Yin for generalized Wigner initial data, see [Homogenization of coupled Dyson Brownian motion](../../dyson-bm-bulk-and-edge-universality/dyson-bm-homogenization-and-fixed-energy-relaxation.md).
 
 ## Sources
 
 - P. Bourgade, P. Lopatto, and O. Zeitouni, *Optimal rigidity and maximum of the characteristic polynomial of Wigner matrices*, Geom. Funct. Anal. 35 (2025), 161–253, [DOI](https://doi.org/10.1007/s00039-025-00701-5), (2.6)–(2.9), p. 175, and §4.1, (4.1), p. 185, for the matrix Ornstein–Uhlenbeck normalization; §4.2, Proposition 4.3, (4.14), pp. 188–193, for the comparison. The domain above is the symmetric bulk domain in the introduction to §4.2.
-- P. Bourgade, *Extreme gaps between eigenvalues of Wigner matrices*, [author's copy](https://math.nyu.edu/~bourgade/papers/ExtremeGapUniversality.pdf), §2.1, (2.2) with $\beta=1$, for the standard-driver eigenvalue coefficient, and §3.1, Theorem 3.1, for bulk homogenization.
+- P. Bourgade, *Extreme gaps between eigenvalues of Wigner matrices*, J. Eur. Math. Soc. 24 (2022), 2823–2873, [DOI](https://doi.org/10.4171/JEMS/1141), read in the [author's copy](https://math.nyu.edu/~bourgade/papers/ExtremeGapUniversality.pdf): §2.1, (2.2) with $\beta=1$, p. 8, for the standard-driver eigenvalue coefficient; Proposition 2.11, p. 14; and §3.1, Theorem 3.1 and Lemma 3.4, p. 15, for bulk homogenization.
