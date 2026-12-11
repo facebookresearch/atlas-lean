@@ -12,11 +12,8 @@ Thus wherever the symmetric density exists, the vertical boundary value of the i
 
 ## Proof depends on
 
-- [Poisson mass bounds from centered interval masses](poisson-mass-bounds-from-centered-interval-masses.md): use the lower and upper bounds independently on small radii, taking $y$ to zero at fixed $\delta$; the affine contribution $by$ vanishes.
-
-## Expansion
-
-Attach the weighted tail estimate outside the fixed centered interval in the proof of (3.109), p. 125, for representing measures that need not have finite total mass.
+- [Poisson mass bounds from centered interval masses](poisson-mass-bounds-from-centered-interval-masses.md): by (3.96), $\operatorname{Im}F(x+iy)=by+\int K_y(t-x)\,d\mu(t)$. Use each local mass bound separately; $2\arctan(\delta/y)\to\pi$ for fixed $\delta>0$. Approximate the lower density from below and a finite upper density from above. If the lower density is infinite, use arbitrary finite lower bounds; if the upper density is infinite, the upper inequality is automatic.
+- [Monotonicity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): on $|t-x|\ge\delta$, $K_y(t-x)\le y[2+(1+2x^2)/\delta^2]/(1+t^2)$, since $t^2\le2(t-x)^2+2x^2$. The weighted mass is finite, so the tail tends to zero with $y$; so does $by$.
 
 ## Sources
 

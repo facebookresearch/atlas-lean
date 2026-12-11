@@ -13,7 +13,7 @@ then its representing measure is absolutely continuous on $I$: for every Borel s
 
 ## Proof depends on
 
-- [Almost-everywhere density from the boundary imaginary part](almost-everywhere-density-from-the-boundary-imaginary-part.md): every point of the carrier of the singular part has infinite limsup, so none belongs to the given interval.
+- [Almost-everywhere density from the boundary imaginary part](almost-everywhere-density-from-the-boundary-imaginary-part.md): the singular part is concentrated on the particular set where the vertical limit is $+\infty$. The interval is disjoint from that set by the pointwise hypothesis, so its restriction of the singular part is zero.
 
 ## Sources
 
