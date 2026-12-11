@@ -1,6 +1,6 @@
 # Nilpotency and the occurrence of a spreading state
 
-Let $F$ be a one-dimensional cellular automaton on a finite alphabet $Q$, with a spreading state $s\in Q$: the local rule outputs $s$ whenever $s$ occurs in its input neighborhood. Then $F$ is nilpotent if and only if every configuration has an orbit in which $s$ occurs somewhere at some time. In symbols,
+Let $F$ be a one-dimensional cellular automaton on a finite alphabet $Q$. Its local rule $f:Q^{2r+1}\to Q$ reads the full centered window $\{-r,\ldots,r\}$ for some $r\in\mathbb N$. Suppose $s\in Q$ is spreading: $f(u)=s$ whenever $s$ occurs in the window word $u\in Q^{2r+1}$. Then $F$ is nilpotent if and only if every configuration has an orbit in which $s$ occurs somewhere at some time. In symbols,
 
 $$
 F\text{ is nilpotent}\quad\Longleftrightarrow\quad
