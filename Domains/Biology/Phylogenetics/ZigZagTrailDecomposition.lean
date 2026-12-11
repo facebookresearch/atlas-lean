@@ -281,7 +281,14 @@ private theorem records_all {E W : Type*} {C : Set E} {key : E → W} {bs : List
     (show (∀ A ∈ (fun B : List E => {f | f ∈ B}) '' {B | B ∈ bs}, P A) ↔
       ∀ A ∈ (fun e => {f | key f = key e}) '' C, P A from h ▸ Iff.rfl)
 
-private theorem local_word {C : G.zigZagGraph.ConnectedComponent} (o : TrailOrder G C)
+/-- In a component ordered by its actual incidence fibers, the membership word of any arc set
+with decidable membership is accepted exactly when each arc in the component satisfies the
+incoming and outgoing requirements. The arc set need not be confined to the component.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Definition 2.4 and Theorem 4.8,
+https://doi.org/10.1137/19M1297403. -/
+theorem TrailOrder.accepts_iff_admissible {C : G.zigZagGraph.ConnectedComponent} (o : TrailOrder G C)
     (S : Set G.Arc) [DecidablePred (· ∈ S)] :
     o.layout.shape.Accepts (o.layout.arcs.map (fun e => decide (e ∈ S))) ↔
       ∀ e ∈ C.supp, AdmissibleAt G S e := by
@@ -322,31 +329,40 @@ private theorem prescribe {E : Type*} (l : List E) (hl : l.Nodup) (w : List Bool
       obtain ⟨hn, ht⟩ := List.nodup_cons.mp hl
       obtain ⟨f, hf⟩ := ih ht w (by simpa using hw)
       refine ⟨fun y => if y = x then b else f y, ?_⟩
-      simp only [List.map_cons, if_pos rfl, List.cons.injEq, true_and]
+      simp only [List.map_cons, ite_true, List.cons.injEq, true_and, eq_self_iff_true]
       rw [← hf]
-      exact List.map_congr_left fun y hy => if_neg (fun he => hn (he ▸ hy))
+      apply List.map_congr_left
+      intro y hy
+      have hne : y ≠ x := fun he => hn (he ▸ hy)
+      simp [hne]
 
-/-- Given an ordered maximal component whose head and tail blocks are its actual incidence
-fibers, mapping membership over the arc order bijects its locally admissible subsets with
-all and only the accepted words of the geometric shape.
+/-- Read a locally admissible arc set in an ordering recording the actual head and tail fibers
+of its component, writing a one if and only if the arc is present.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, equation (1) and Theorem 4.8,
-https://doi.org/10.1137/19M1297403. -/
-noncomputable def TrailOrder.wordEquiv {C : G.zigZagGraph.ConnectedComponent}
-    (o : TrailOrder G C) : LocalChoice G C ≃ {w // o.layout.shape.Accepts w} := by
+implications for tree-based networks*, §4.3, https://doi.org/10.1137/19M1297403. -/
+noncomputable def TrailOrder.encode {C : G.zigZagGraph.ConnectedComponent} (o : TrailOrder G C)
+    (S : LocalChoice G C) : {w // o.layout.shape.Accepts w} := by
   classical
-  let f (S : LocalChoice G C) : {w // o.layout.shape.Accepts w} :=
-    ⟨_, (local_word G o S.1).mpr S.2.2⟩
-  apply Equiv.ofBijective f
+  exact ⟨_, (o.accepts_iff_admissible G S.1).mpr S.2.2⟩
+
+/-- An ordering recording the actual head and tail fibers of a component encodes its admissible
+subsets bijectively: every shape word specifies exactly one subset of that component.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Theorem 4.8, https://doi.org/10.1137/19M1297403. -/
+theorem TrailOrder.bijective_encode {C : G.zigZagGraph.ConnectedComponent} (o : TrailOrder G C) :
+    Function.Bijective (o.encode G) := by
+  classical
   constructor
   · intro S T he
-    have hm := congrArg Subtype.val he
+    have hm : o.layout.arcs.map (fun e => decide (e ∈ S.val)) =
+        o.layout.arcs.map (fun e => decide (e ∈ T.val)) := congrArg Subtype.val he
     apply Subtype.ext
     ext e
     by_cases hc : e ∈ C.supp
     · have hbits := List.map_inj_left.mp hm e ((o.covers e).mpr hc)
-      simpa [f] using congrArg (· = true) hbits
+      simpa using Bool.eq_iff_iff.mp hbits
     · exact iff_of_false (fun h => hc (S.2.1 h)) (fun h => hc (T.2.1 h))
   · rintro ⟨w, hw⟩
     obtain ⟨g, hg⟩ := prescribe o.layout.arcs o.distinct w (o.layout.length_of_accepts hw)
@@ -356,7 +372,18 @@ noncomputable def TrailOrder.wordEquiv {C : G.zigZagGraph.ConnectedComponent}
       apply List.map_congr_left
       intro e he
       simp [S, (o.covers e).mp he]
-    refine ⟨⟨S, fun _ he => he.1, (local_word G o S).mp (hs ▸ hw)⟩, Subtype.ext hs⟩
+    refine ⟨⟨S, fun _ he => he.1, (o.accepts_iff_admissible G S).mp (hs ▸ hw)⟩, Subtype.ext hs⟩
+
+/-- Given an ordered maximal component whose head and tail blocks are its actual incidence
+fibers, mapping membership over the arc order bijects its locally admissible subsets with
+all and only the accepted words of the geometric shape.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, equation (1) and Theorem 4.8,
+https://doi.org/10.1137/19M1297403. -/
+noncomputable def TrailOrder.wordEquiv {C : G.zigZagGraph.ConnectedComponent}
+    (o : TrailOrder G C) : LocalChoice G C ≃ {w // o.layout.shape.Accepts w} :=
+  Equiv.ofBijective (o.encode G) (o.bijective_encode G)
 
 /-- For a finite binary network rooted at `r` on `X`, order each maximal component by a trail
 layout recording its actual heads and tails. Reading the indicator of a subdivision tree in
