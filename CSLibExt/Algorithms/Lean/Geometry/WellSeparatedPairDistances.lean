@@ -14,7 +14,7 @@ public import CSLibExt.Algorithms.Lean.Geometry.WellSeparatedPairDecomposition
 # Distances within a well-separated pair
 
 In an $s$-well separated pair $\{A, B\}$ of finite sets of points of $\mathbb{R}^d$, two points of
-$A$ are at most $2/s$ times as far apart as a point of $A$ and a point of $B$, and any two
+$A$ are at most $2/s$ times as far apart as one of them is from a point of $B$, and any two
 distances between a point of $A$ and a point of $B$ agree up to the factor $1 + 4/s$.
 
 ## Main results
@@ -23,8 +23,9 @@ distances between a point of $A$ and a point of $B$ agree up to the factor $1 + 
 
 ## Implementation notes
 
-* Main's `Cslib.Algorithms.Lean.Geometry.IsWellSeparatedPair` encloses the two sets in closed
-  balls of a common radius $r$, any two points of which, one in each ball, are at distance at
+* `Cslib.Algorithms.Lean.Geometry.IsWellSeparatedPair`, in
+  `CSLibExt.Algorithms.Lean.Geometry.WellSeparatedPairDecomposition`, encloses the two sets in
+  closed balls of a common radius $r$, any two points of which, one in each ball, are at distance at
   least $sr$. Two points of one ball are at distance at most $2r$, and the triangle inequality
   gives both bounds.
 
