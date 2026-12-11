@@ -15,7 +15,7 @@ Let $A$ be a nonzero commutative ring with identity that is unit-additive. If it
 
 ## Expansion
 
-The subring made up of units and nilpotents shares the identity, and hence the characteristic, of $A$. The remaining input in the source is the prime-power restriction on the positive characteristic of a local ring.
+The remaining input in Epstein–Shapiro, Corollary 2.2 (p. 4), is the restriction on the positive characteristic of a nonzero local ring.
 
 ## Sources
 

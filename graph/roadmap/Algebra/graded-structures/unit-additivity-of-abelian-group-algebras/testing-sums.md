@@ -17,7 +17,7 @@ Let $R$ be a nonzero commutative ring with identity. The following conditions ar
 
 ## Expansion
 
-For the test with one, divide one summand by the other and then multiply back by a unit. To pass to finite sums, distinguish the two possible outcomes at each addition; adding a nilpotent to a unit preserves invertibility.
+Connect the one-unit and finite-list tests using Epstein–Shapiro, Proposition 2.1(1), (2), (5) (pp. 3–4).
 
 ## Sources
 

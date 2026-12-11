@@ -1,12 +1,12 @@
 # Unit-additivity descends to the identity component
 
-Let a commutative monoid $M$ with identity $1_M$ grade a commutative ring with identity: $R=\bigoplus_{a\in M}R_a$ and $R_aR_b\subseteq R_{ab}$. If $R$ is unit-additive, its subring $R_{1_M}$ is unit-additive. In particular, for the natural grading of a group algebra $A[G]$ of an abelian group over a commutative coefficient ring, this component is the copy of $A$ supported at the identity of $G$.
+Let a commutative monoid $M$ with identity $1_M$ grade a commutative ring with identity: its additive group decomposes as $R=\bigoplus_{a\in M}R_a$ and $R_aR_b\subseteq R_{ab}$. If $R$ is unit-additive, its subring $R_{1_M}$ is unit-additive. In particular, for the natural grading of a group algebra $A[G]$ of an abelian group over a commutative coefficient ring, this component is the copy of $A$ supported at the identity of $G$.
 
 ## Depends on
 
 - [Unit-additive rings](unit-additive.md)
 - [Subring containing the identity](../../rings-and-fields/subring-with-identity.md)
-- [Direct sums and graded structures](../README.md), for grading a ring by a monoid.
+- [Sum support proj eq](../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/projections-in-internally-graded-algebras/sum-support-proj-eq.md), for the additive decomposition into homogeneous components.
 
 ## Proof depends on
 
@@ -15,7 +15,7 @@ Let a commutative monoid $M$ with identity $1_M$ grade a commutative ring with i
 
 ## Expansion
 
-If the sum of two component units has an inverse upstairs, take the identity component of that inverse. Multiplication by the sum has degree the identity and preserves each component. This does not require projection to the identity component to preserve products of arbitrary elements.
+For the descent implication of Epstein–Shapiro, Proposition 3.2 (p. 8), the needed component rule is that multiplication by an identity-degree element preserves each degree; multiplicativity of the projection is not needed.
 
 ## Related results
 

@@ -21,7 +21,7 @@ It is $T$, not necessarily $R$, that is local under these conditions.
 
 ## Expansion
 
-Check the unit–unit, unit–nilpotent and nilpotent–nilpotent cases for the subring operations. Inside this subring its units are exactly the original units, and its remaining elements form the unique prime ideal. Use reducedness only in passing from this local subring to a field.
+Formalize the subring and local-ring criteria in Epstein–Shapiro, Proposition 2.1(2)–(4), reserving (6) for the reduced case (pp. 3–4).
 
 ## Sources
 

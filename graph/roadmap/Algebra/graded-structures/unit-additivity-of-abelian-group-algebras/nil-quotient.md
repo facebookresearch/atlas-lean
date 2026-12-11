@@ -1,6 +1,6 @@
 # Unit-additivity is unchanged modulo a nil ideal
 
-Let $I$ be an ideal in a commutative ring $R$ with identity. Suppose each element of $I$ is nilpotent, that is, $I\subseteq\sqrt{(0)}$. Then $R$ is unit-additive if and only if $R/I$ is unit-additive. No power of $I$ as a whole is required to vanish.
+Let $I$ be an ideal in a commutative ring $R$ with identity. Suppose each element of $I$ is nilpotent, that is, $I\subseteq\sqrt{(0)}$. Passing from $R$ to $R/I$ neither creates nor destroys unit-additivity. No power of $I$ as a whole is required to vanish.
 
 ## Depends on
 
@@ -17,7 +17,7 @@ Let $I$ be an ideal in a commutative ring $R$ with identity. Suppose each elemen
 
 ## Expansion
 
-Apply the two tests of Lemma 2.17: an element of $R$ is a unit, respectively nilpotent, precisely when its class modulo $I$ is. Lift two units in the forward direction and test the image of their sum in the reverse direction.
+The needed inputs for Epstein–Shapiro, Proposition 2.18, are the two reflection tests for units and nilpotents in Lemma 2.17 (p. 7).
 
 ## Sources
 

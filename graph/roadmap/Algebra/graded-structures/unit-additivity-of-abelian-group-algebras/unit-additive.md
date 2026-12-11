@@ -14,7 +14,7 @@ None; this is a definition.
 
 ## Expansion
 
-Express the alternative in the ring itself: the inverse is a multiplicative inverse in $R$, and an exponent witnessing nilpotence may depend on the sum.
+Formalize the unit-or-nilpotent alternative of Epstein–Shapiro, Definition 1.1 (p. 1).
 
 ## Sources
 
