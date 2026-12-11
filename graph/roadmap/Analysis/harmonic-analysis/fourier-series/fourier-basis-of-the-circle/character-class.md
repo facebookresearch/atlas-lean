@@ -4,5 +4,5 @@ Let $G=\mathbb R/T\mathbb Z$ for $T>0$, with Haar probability $m$. For $1\le p\l
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), GTM 282, Springer (2020), §11A, definition 11.5 and result 11.6, p. 341 ($L^p$ on the unit circle and the characters in $L^2$).
 - The mathlib Community, [`fourierLp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L250), for the stated formulation.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
