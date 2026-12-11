@@ -15,7 +15,7 @@ For self-adjoint factors $A_j$ and a real polynomial $P$, the operator $T_P$ on 
 
 ## Expansion
 
-Attach the product spectral representation and the graph-core argument from Theorem 4.17, p. 143: truncate to bounded boxes in the spectral values of the factors, approximate there by finite sums of pure tensors with the same spectral cutoffs, and remove the cutoffs in graph norm.
+Attach the product multiplication representation used in Theorem 4.17, p. 143. To justify its compact-support core step, truncate in the spectral variables, approximate by finite sums of pure tensors on a bounded spectral box (where the multiplier is bounded), then remove the truncation in graph norm. This spells out the approximation rather than quoting a separate graph-norm lemma from that proof.
 
 ## Sources
 

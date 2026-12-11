@@ -21,7 +21,7 @@ The closure on the right is ordinary closure in $\mathbb R$. For a closed operat
 
 ## Expansion
 
-Attach the localized approximate eigenvectors for the polynomial and the bounded inverse multiplier outside the closed image, as used for (4.53) in Theorem 4.17, p. 143.
+Attach the Weyl-sequence argument and the bounded inverse multiplier outside the closed image in Theorem 4.17, p. 143. One way to justify passage to polynomial powers is to choose each factor vector in a shrinking spectral interval about its own spectral value; that localization is an additional detail, not a construction written out there.
 
 ## Sources
 
