@@ -16,13 +16,14 @@ for every sequence of subsets of $\mathbb R^n$. Neither disjointness nor measura
 ## Proof depends on
 
 - [Bounded test functions for Sobolev capacity](bounded-test-functions-for-sobolev-capacity.md): choose near-minimizing admissible functions between zero and one before forming their finite maxima.
-- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): integrals of the nonnegative sums of the individual energy densities increase to the sum of the energies.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): one may discard the countable union of the exceptional null sets on the admissibility neighbourhoods.
-- [Weak lower semicontinuity of the norm](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): for bounded finite maxima, passage to their weak Sobolev limit preserves the upper energy bound.
+- [Completeness of Sobolev spaces on open domains](../completeness-of-sobolev-spaces-on-domains.md): for $1<p<\infty$, the bounded running maxima have a subsequence converging weakly in $W^{1,p}$. This gives weak convergence of the functions and their gradients along that subsequence, but does not by itself identify the limit with the pointwise supremum.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md) and [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): write $0\le v_k\uparrow v$ for the running maxima. The uniform energy bound gives $\int v^p=\lim_k\int v_k^p<\infty$, and $|v-v_k|^p\le v^p$ gives convergence to $v$ in $L^p$. Thus the function component of the weak limit is $v$ almost everywhere. The same monotone convergence theorem integrates the increasing partial sums of the individual energy densities.
+- [Weak lower semicontinuity of the norm](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): apply lower semicontinuity separately to the $L^p$ norms of the functions and their Euclidean-vector weak gradients; this passes the full energy bound to the limit without changing the constant.
 
 ## Expansion
 
-Attach the finite-maximum gradient rule and weak Sobolev limit identification used in §4.1, Theorem 4.4 (pp. 94–95; Remarks 2.4 and Theorem 2.24).
+Attach the almost-everywhere gradient rule for finite maxima from §2.2, Remarks 2.4(3), used to bound their energies in the proof of Theorem 4.4, pp. 94–95.
 
 ## Sources
 

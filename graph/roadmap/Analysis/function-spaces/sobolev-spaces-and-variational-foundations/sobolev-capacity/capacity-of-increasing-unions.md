@@ -17,11 +17,13 @@ The limit is in $[0,\infty]$; the sets need not be open, compact or measurable.
 
 - [Sobolev capacity is an outer measure](sobolev-capacity-is-an-outer-measure.md): monotonicity gives the bound of the limiting capacities by the capacity of the union.
 - [Bounded test functions for Sobolev capacity](bounded-test-functions-for-sobolev-capacity.md): take normalized near-minimizers and their running maxima; the maxima are admissible on the successive sets.
-- [Weak lower semicontinuity of the norm](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): pass the bound on the energies of these maxima to their weak Sobolev limit.
+- [Completeness of Sobolev spaces on open domains](../completeness-of-sobolev-spaces-on-domains.md): for $1<p<\infty$, the bounded running maxima have a subsequence converging weakly in $W^{1,p}$. This gives weak convergence of the functions and their gradients along that subsequence, but does not by itself identify the limit with the pointwise supremum.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md) and [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): write $0\le v_k\uparrow v$ for the running maxima. The uniform energy bound gives $\int v^p=\lim_k\int v_k^p<\infty$, and $|v-v_k|^p\le v^p$ gives convergence to $v$ in $L^p$. Thus the function component of the weak limit is $v$ almost everywhere.
+- [Weak lower semicontinuity of the norm](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): apply lower semicontinuity separately to the $L^p$ norms of the functions and their Euclidean-vector weak gradients; this passes the full energy bound to the limit without changing the constant.
 
 ## Expansion
 
-Attach the min–max energy identity, its telescoping near-minimizer bound and the weak limit identification in §4.1, Theorem 4.6 (pp. 95–97).
+Attach the min–max energy identity from the gradient rules in Remarks 2.4(3) and the resulting telescoping near-minimizer estimate in Theorem 4.6, pp. 96–97.
 
 ## Sources
 

@@ -21,6 +21,7 @@ If no admissible function exists, the infimum is $+\infty$. No measurability of 
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): the energy integrates a nonnegative density against Lebesgue measure.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the exceptional set in the neighbourhood condition has Lebesgue measure zero.
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): the neighbourhood is an open superset of the given set.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): energies have an infimum in $[0,\infty]$, with empty infimum equal to its greatest element.
 
 ## Sources
 
