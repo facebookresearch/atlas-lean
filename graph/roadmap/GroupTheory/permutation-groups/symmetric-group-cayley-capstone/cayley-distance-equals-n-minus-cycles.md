@@ -9,12 +9,12 @@ $$\ell_{S_{\mathrm{all}}}(\pi) = n - c(\pi).$$
 ## Depends on
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
-- [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
+- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Proof depends on
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
-- [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
+- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Sources
 

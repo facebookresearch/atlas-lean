@@ -17,13 +17,13 @@ is an isometric isomorphism.
 - [Bounded cohomology of a discrete group](bounded-cohomology-of-a-group.md)
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)
-- [Left-invariant mean on a group](../../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Proof depends on
 
 - [Fundamental lemma of homological algebra for bounded cohomology](fundamental-lemma-of-bounded-cohomology.md)
 - [Relatively injective normed group module and strong resolution](relatively-injective-normed-g-module.md)
-- [Left-invariant mean on a group](../../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Sources
 

@@ -16,6 +16,6 @@ State the construction's independence and touching-matching inequalities separat
 
 ## Sources
 
-- [Comparator statement: `OAI.HadwigerCounterexample.exists_counterexamples`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HadwigerCounterexample.lean#L38-L48)
+- [Claimed statement: `OAI.HadwigerCounterexample.exists_counterexamples`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HadwigerCounterexample.lean#L38-L48)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/157.md)
 - [Matching–minor proposition and its conditional chromatic consequence](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/HadwigerMatching/Main.lean#L9-L20), and [application to the constructed graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/HadwigerCounterexample/Main.lean#L101-L119).
