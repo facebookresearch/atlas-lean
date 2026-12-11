@@ -99,8 +99,13 @@ moments, $\Pi_M(\mu,\nu)$ consists of their couplings $\pi$ for which a regular 
 distribution $\pi_x$ of the second coordinate given the first has finite first moment and
 mean $x$ for $\mu$-almost every $x$.
 
-Source: M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
-martingale constraints*, [§1.1, definition of $\Pi_M$ and the paragraph before (2)](https://arxiv.org/pdf/1208.1509v2#page=2). -/
+Sources:
+- M. Beiglböck, M. Nutz and N. Touzi, *Complete Duality for Martingale Optimal Transport on
+  the Line*, [§1, p. 2, after (1.1)](https://arxiv.org/pdf/1507.00671v3#page=2), define the
+  two-marginal class by conditional expectation and give the equivalent barycenter condition
+  for the disintegration with respect to the first marginal.
+- M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal martingale
+  constraints*, §1.1, definition of $\Pi_M$ before (2). -/
 public noncomputable def martingaleTransportPlans
     (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun y : ℝ => y) ν) :
@@ -141,9 +146,14 @@ public noncomputable def martingaleTransportPlans
 is a martingale plan exactly when $\int g(x)(y-x)\,d\pi(x,y)=0$ for every bounded Borel
 function $g$.
 
-Source: M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
-martingale constraints*, [§2.1, (4)](https://arxiv.org/pdf/1208.1509v2#page=10), stated for
-finite measures and specialized here to probability laws. -/
+Sources:
+- M. Beiglböck, P. Henry-Labordère and F. Penkner, *Model-independent bounds for option
+  prices: a mass transport approach*, [Lemma 2.3 and its proof, p. 6](https://arxiv.org/pdf/1106.5929v2#page=6).
+  For two dates the lemma tests the increment against bounded continuous functions of the
+  first coordinate; its proof also gives the Borel indicator criterion. The equivalence for
+  all bounded Borel functions is not stated there and is proved here.
+- M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal martingale
+  constraints*, §2.1, (4). -/
 public theorem mem_iff_bounded_tests (μ ν : Measure ℝ) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (hμ : Integrable id μ) (hν : Integrable id ν) {π : Measure (ℝ × ℝ)} :
     π ∈ (martingaleTransportPlans μ ν hμ hν).val ↔ π ∈ Couplings μ ν ∧
