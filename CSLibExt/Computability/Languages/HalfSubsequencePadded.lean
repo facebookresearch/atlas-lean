@@ -100,10 +100,12 @@ private theorem nonregular_of_run_slice {L : Language (Fin 3)}
 $E=(022)^*1^*$ and let $H$ comprise the ordered subsequences $w$ of words $y\in E$ satisfying
 $|y|=2|w|$. The source $E$ is regular; neither $H\cap 0^*1^*$ nor $H$ is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 4,
-Exercise 6(w), printed p. 19 (PDF p. 78),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the half-length
-operation only. The regularity and nonregularity assertions here are for the displayed example. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4, Exercise 6(w), pp.
+18–19 (PDF pp. 77–78),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity under the half-length subsequence operation. The padded ternary
+source and the proof that its image is not regular are given here; they disprove that proposed
+closure. -/
 theorem paddedBlock_halfSubseq_regularity :
     paddedBlockLanguage.IsRegular ∧
       ¬ (halfSubseq paddedBlockLanguage ⊓ ({[0]}∗ * {[1]}∗)).IsRegular ∧
