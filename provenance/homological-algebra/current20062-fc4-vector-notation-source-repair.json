@@ -1,0 +1,25 @@
+{
+  "schema": "homological-algebra-source-binding-v1",
+  "source_snapshot": "4055c3b47dc8deccf487e2dd712e9dd5ae7695ba",
+  "source_tree": "e821083876685f897177ff2a8a46dd2bc381c797",
+  "actual_public_parent": "01d961c62764852496a4bdc7469ab955e35e27c1",
+  "source_files": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/Hochschild/NonUnital/SBIProviderMatrixBoundaryTests.lean",
+      "sha256": "476d62f51a3023705dd9793dcd6cb43dbe95d18b78c0089e199c10eee5eb2631",
+      "blob": "45503bd81fd6acd1ba0161328601226bb38148da"
+    }
+  ],
+  "retained_original_public_source": {
+    "commit": "01d961c62764852496a4bdc7469ab955e35e27c1",
+    "blob": "efa1089f5cfa6104806402e4f288f65900190462",
+    "sha256": "aa19958b4ad9d71043e990a73f8fa0fac76a14c1f93c61859fc6ec2a6534bc1b"
+  },
+  "mathematics": "Two-column cyclic quotient and signed left-unit contraction on a nonunital matrix algebra",
+  "change": "Replace the retired matrix-notation import with the canonical finite-vector notation module.",
+  "copyright_and_author_notices_preserved": true,
+  "controls_preserved": 14,
+  "lean_lines": 294,
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
