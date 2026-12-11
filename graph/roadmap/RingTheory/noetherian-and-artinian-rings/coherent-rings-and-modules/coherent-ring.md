@@ -16,7 +16,7 @@ None; this is a definition.
 
 ## Expansion
 
-Finite presentation and the identification of submodules of the regular module with ideals are needed locally.
+The remaining prerequisite is a local statement defining finite presentation of a module.
 
 ## Related results
 
