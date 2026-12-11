@@ -16,9 +16,13 @@ In this case the weak derivative is the unique $g\in L^2(\mathbb T)$ such that $
 
 - [Parseval's identity on the circle](../parseval-identity-on-the-circle.md): the weighted square sum makes the derivative coefficients square summable. Parseval and the Fourier rule for differentiating the test function yield the integration-by-parts identity, and Cauchy–Schwarz gives the bound.
 - [Coefficient identity for a $C^1$ periodic function](../../absolutely-convergent-fourier-series/fourier-coeff-on-eq-of-has-deriv-at.md): the normalized coefficients of a differentiated periodic test are obtained by multiplying by $in$; the coefficient at zero vanishes by periodicity.
-- [Fourier series of a square-integrable function converge in L²](../fourier-series-converges-in-l2.md): the trigonometric polynomials are dense in $L^2$, hence so are the test functions. A norm-bounded testing functional extends by continuity to all of $L^2$.
+- [Fourier series of a square-integrable function converge in L²](../fourier-series-converges-in-l2.md): trigonometric polynomials are dense in the $L^2$ norm, so the periodic $C^1$ test space is dense for the norm in the bound.
 - [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md): with the inner product linear in its second argument the extension is integration against the conjugate of its Riesz representative. Use this conjugate as $g$; evaluation on $e^{-inx}$ gives the stated coefficients, so Parseval recovers the weighted square sum.
+
+## Expansion
+
+Attach the extension of a bounded linear map from a dense linear subspace into a Banach space (Theorem 5.19, pp. 100–101), used on p. 159 before applying Riesz representation.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=11), §7.2, (7.12), Definition 7.6 and the integration-by-parts argument, pp. 157–158; (7.13) and the bounded-functional criterion of Definition 7.7, p. 159.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=11), §7.2, (7.12), Definition 7.6 and the integration-by-parts argument, pp. 157–158; (7.13) and the bounded-functional criterion of Definition 7.7, p. 159. The extension step uses [Theorem 5.19, pp. 100–101](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=11); the density needed here is in the $L^2$ norm of the test bound.
