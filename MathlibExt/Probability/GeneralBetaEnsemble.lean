@@ -27,32 +27,46 @@ open scoped ENNReal Topology
 
 namespace MathlibExt.Probability.GeneralBetaEnsemble
 
-/-- The logarithmic growth condition for a confining potential at inverse temperature `β`.
-Use the extended-real liminf, so potentials growing faster than any multiple of `log |x|`
-are included. -/
+/-- The logarithmic growth condition for a confining potential `V : ℝ → ℝ` at inverse temperature
+`β`: $\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$. The limit inferior is taken as
+`|x| → ∞` (the cobounded filter of `ℝ`) in the extended reals, so the condition also holds when
+the quotient tends to `+∞`, as it does for potentials growing faster than any multiple of
+`log |x|`. -/
 def Confines (β : ℝ) (V : ℝ → ℝ) : Prop :=
   ((max 2 (2 / β) : ℝ) : EReal) <
     liminf (fun x : ℝ => ((V x / Real.log |x| : ℝ) : EReal)) (cobounded ℝ)
 
-/-- The real-valued representative of the unnormalized beta-ensemble density. -/
+/-- The real-valued unnormalized density of the `N`-particle beta ensemble at inverse temperature
+`β` with potential `V : ℝ → ℝ`. At a configuration `x : Fin N → ℝ` it is
+$\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$, with the product
+over the pairs `i < j` of indices in `Fin N` (empty, hence `1`, for one particle) and real
+powers. It is nonnegative. -/
 noncomputable def weightReal (β : ℝ) (N : ℕ) (V : ℝ → ℝ) (x : Fin N → ℝ) : ℝ :=
   (∏ i, ∏ j ∈ Finset.univ.filter (fun j => i < j), |x i - x j| ^ β) *
     Real.exp (-(β * N / 2) * ∑ i, V (x i))
 
-/-- The unnormalized weight of the one-dimensional `β`-ensemble with potential `V`. The
-Vandermonde product is over unordered pairs (written `i < j`), and is `1` for one particle.
-The coefficient in the exponential is `-β * N / 2`. -/
+/-- The unnormalized weight of the `N`-particle one-dimensional `β`-ensemble with potential
+`V : ℝ → ℝ`, as an extended nonnegative real. At a configuration `x : Fin N → ℝ` it is
+$\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$, the value of
+`weightReal β N V x`. The Vandermonde product is over unordered pairs (written `i < j`), and is
+`1` for one particle. The coefficient in the exponential is `-β * N / 2`. -/
 noncomputable def weight (β : ℝ) (N : ℕ) (V : ℝ → ℝ) (x : Fin N → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (weightReal β N V x)
 
-/-- The partition function is the integral of the unnormalized weight over all configurations. -/
+/-- The partition function of the `N`-particle `β`-ensemble with potential `V`: the integral of
+`weight β N V` over the whole configuration space `Fin N → ℝ` (all of `ℝ^N`, not an ordered
+chamber) against the product Lebesgue measure, as an extended nonnegative real. -/
 noncomputable def partition (β : ℝ) (N : ℕ) (V : ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ x, weight β N V x
 
-/-- **General one-dimensional beta-ensemble with confining potential.** On `ℝ^N`, the law has
-weight `∏ i < j, |x i - x j| ^ β * exp (-(β * N / 2) * ∑ i, V (x i))` divided by its partition
-function. For `N ≥ 1`, `β > 0` and continuous `V` satisfying `Confines β V`, the partition
-function is positive and finite and this measure is a probability measure. For `V x = x^2 / 2`
+/-- **General one-dimensional beta-ensemble with confining potential.** For any `β`, `N` and
+`V : ℝ → ℝ`, this is the measure on `ℝ^N` (`Fin N → ℝ`) whose density with respect to the
+product Lebesgue measure is
+$Z^{-1} \prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$, where the
+partition function $Z$ (`partition β N V`) is the integral of the same weight over all of `ℝ^N`.
+It is a probability measure under the page's four hypotheses: `N ≥ 1`, `β > 0`, `V` continuous,
+and $\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (`Confines β V`, an extended-real
+limit inferior). Under them the partition function is positive and finite. For `V x = x^2 / 2`
 it coincides with the Gaussian beta ensemble.
 
 Source: G. W. Anderson, A. Guionnet and O. Zeitouni, *An Introduction to Random Matrices*,
@@ -77,9 +91,8 @@ private theorem continuous_weightReal {β : ℝ} (hβ : 0 ≤ β) (N : ℕ) {V :
   exact (Real.continuous_rpow_const hβ).comp
     ((continuous_apply i).sub (continuous_apply j)).abs
 
-/-- The partition function is positive for continuous potentials and positive inverse
-temperature, because the weight is positive in a neighborhood of a distinct configuration.
-Derived here. -/
+/-- For `β > 0` and a continuous potential `V`, the partition function `partition β N V` is
+positive, for every number `N` of particles. Derived here. -/
 theorem partition_pos {β : ℝ} (hβ : 0 < β) (N : ℕ) {V : ℝ → ℝ} (hV : Continuous V) :
     0 < partition β N V := by
   have hc := continuous_weightReal hβ.le N hV
@@ -178,8 +191,9 @@ private theorem weightReal_le {β : ℝ} (hβ : 0 ≤ β) (N : ℕ) (V : ℝ →
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [Real.rpow_mul (by positivity : 0 ≤ 1 + |x i|), Real.rpow_natCast]
 
-/-- The partition function for a continuous confining potential is finite when `N ≥ 1` and
-`β > 0`. Derived here using the growth condition in the potential's stated normalization. -/
+/-- For `N ≥ 1`, `β > 0` and a continuous potential `V` with
+$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (`Confines β V`, an extended-real limit
+inferior), the partition function `partition β N V` is finite. Derived here. -/
 theorem partition_lt_top {β : ℝ} (hβ : 0 < β) {N : ℕ} (hN : 0 < N) {V : ℝ → ℝ}
     (hV : Continuous V) (hg : Confines β V) : partition β N V < ∞ := by
   obtain ⟨c, hc, hlim⟩ := EReal.exists_between_coe_real hg
@@ -214,8 +228,10 @@ theorem partition_lt_top {β : ℝ} (hβ : 0 < β) {N : ℕ} (hN : 0 < N) {V : �
   exact (hasFiniteIntegral_iff_ofReal
     (Filter.Eventually.of_forall (weightReal_nonneg β N V))).mp hweight.2
 
-/-- The normalized Gibbs law of a continuous confining potential is a probability measure.
-Derived here from positivity and finiteness of the partition function. -/
+/-- Under the page's four hypotheses, `N ≥ 1`, `β > 0`, `V` continuous and
+$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (`Confines β V`, an extended-real limit
+inferior), the beta ensemble `betaEnsembleWithPotential β N V` is a probability measure.
+Derived here. -/
 theorem isProbabilityMeasure_betaEnsembleWithPotential {β : ℝ} (hβ : 0 < β) {N : ℕ}
     (hN : 0 < N) {V : ℝ → ℝ} (hV : Continuous V) (hg : Confines β V) :
     IsProbabilityMeasure (betaEnsembleWithPotential β N V) := by
