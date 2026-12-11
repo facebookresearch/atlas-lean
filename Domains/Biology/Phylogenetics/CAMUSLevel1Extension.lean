@@ -103,6 +103,16 @@ def shows {α : Type*} [DecidableEq α] (q : α × α × α × α) (t : FreeMagm
     | .of _ => false
     | .mul l r => shows q l || shows q r
 
+/-- Switch the incoming edge of the recipient of the ordered arc `(u,w)` in a binary tree:
+prune the subtree at `w` and regraft it above `u`. For a non-tree arc the endpoints are distinct
+nonroot addresses and the recipient is not ancestral to the donor. Return no tree when either
+address is missing or pruning leaves no tree.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definitions 1 and 3. -/
+def switchTree {α : Type*} (t : FreeMagma α) (e : Arc) : Option (FreeMagma α) := do
+  let _ ← lookup t e.1
+  let moved ← lookup t e.2
+  regraft e.1 e.2 moved [] t
+
 /-- The score of the ordered arc above `(u,w)` counts occurrences of input `ab|cd` displayed
 by its switched tree but not by the constraint tree. Switching prunes the subtree at `w`,
 regrafts it above `u`, and suppresses unary nodes. Display means an edge separates the two
@@ -113,11 +123,7 @@ Sources: J. Willson and T. Warnow, “CAMUS: scalable phylogenetic network estim
 Bioinformatics (2026), btag245, Definitions 1, 3–4 and equation (1). -/
 def arcScore {α : Type*} [DecidableEq α] (t : FreeMagma α) (qs : List (α × α × α × α))
     (e : List Bool × List Bool) : Nat :=
-  match lookup t e.1, lookup t e.2 with
-  | some _, some moved => match regraft e.1 e.2 moved [] t with
-    | some s => qs.countP fun q => !shows q t && shows q s
-    | none => 0
-  | _, _ => 0
+  qs.countP fun q => !shows q t && (switchTree t e).any (shows q)
 
 /-- Starting at tree vertex `v`, follow the branch directions to an attachment. Return one child
 address at each fork, then the endpoint: the opposite child if `offCycle` is true, the
@@ -337,10 +343,7 @@ to the donor. Missing endpoints contribute no switched tree. Repetitions are imm
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definitions 1 and 3. -/
 def displayedTrees {α : Type*} (t : FreeMagma α) : Plan → List (FreeMagma α)
   | [] => [t]
-  | e :: es => (displayedTrees t es).flatMap fun tree => tree :: (do
-      let _ ← lookup tree e.1
-      let moved ← lookup tree e.2
-      regraft e.1 e.2 moved [] tree).toList
+  | e :: es => (displayedTrees t es).flatMap fun tree => tree :: (switchTree tree e).toList
 
 /-- Count input occurrences of `ab|cd` that are absent from the base tree and present in at
 least one displayed tree, never summing over the number of witnesses. The input for the
@@ -358,5 +361,64 @@ counting bound derived here. -/
 theorem displayedScore_le_length {α : Type*} [DecidableEq α] (t : FreeMagma α)
     (qs : List (α × α × α × α)) (es : Plan) : displayedScore t qs es ≤ qs.length :=
   List.countP_le_length
+
+private theorem weight_add_observation {α : Type*} [DecidableEq α] (t : FreeMagma α)
+    (q : α × α × α × α) (qs : List (α × α × α × α)) (es : Plan) :
+    weight (arcScore t (q :: qs)) es =
+      es.countP (fun e => !shows q t && (switchTree t e).any (shows q)) +
+        weight (arcScore t qs) es := by
+  induction es with
+  | nil => simp [weight]
+  | cons e es ih =>
+    change arcScore t (q :: qs) e + weight (arcScore t (q :: qs)) es = _
+    rw [ih]
+    simp only [weight, arcScore, List.map_cons, List.sum_cons, List.countP_cons]
+    split <;> omega
+
+/-- Suppose that, for every input observation, precisely one arc of the given assignment
+satisfies it in isolation if the network newly displays it, and none does otherwise. Then
+counting newly displayed input quartets (with multiplicity) equals summing the single-arc
+scores. The hypothesis is about individual switches, not about their total scores.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 1 and equation (1)
+(counting consequence of unique credit). -/
+theorem displayedScore_eq_sum_of_unique_credit {α : Type*} [DecidableEq α] (t : FreeMagma α)
+    (qs : List (α × α × α × α)) (es : Plan)
+    (credit : ∀ q ∈ qs, es.countP (fun e => !shows q t && (switchTree t e).any (shows q)) =
+      if !shows q t && (displayedTrees t es).any (shows q) then 1 else 0) :
+    displayedScore t qs es = (es.map (arcScore t qs)).sum := by
+  change displayedScore t qs es = weight (arcScore t qs) es
+  induction qs with
+  | nil =>
+    have h : ∀ xs : Plan, weight (arcScore t []) xs = 0 := by
+      intro xs
+      induction xs with
+      | nil => rfl
+      | cons e es ih => simpa [weight, arcScore] using ih
+    simp [displayedScore, h]
+  | cons q qs ih =>
+    rw [weight_add_observation, credit q (by simp)]
+    have h := ih (fun x hx => credit x (List.mem_cons_of_mem _ hx))
+    simp only [displayedScore, List.countP_cons] at h ⊢
+    rw [h]
+    split <;> omega
+
+/-- If every recursively assembled extension assigns each newly displayed input quartet to
+exactly one individually satisfying arc and every other input quartet to none, the CAMUS
+backtrack is feasible and maximizes the count of newly displayed input occurrences over these
+extensions. The score is tested by independently choosing the incoming edge at each reticulation.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Theorem 1;
+unique-credit hypothesis as in Lemma 1. -/
+theorem optimize_displayed_of_unique_credit {α : Type*} [DecidableEq α] (t : FreeMagma α)
+    (qs : List (α × α × α × α))
+    (credit : ∀ es ∈ extensions t, ∀ q ∈ qs,
+      es.countP (fun e => !shows q t && (switchTree t e).any (shows q)) =
+        if !shows q t && (displayedTrees t es).any (shows q) then 1 else 0) :
+    optimize t qs ∈ extensions t ∧ ∀ es ∈ extensions t,
+      displayedScore t qs es ≤ displayedScore t qs (optimize t qs) := by
+  obtain ⟨hm, hu⟩ := optimize_maximizes_arc_sum t qs
+  refine ⟨hm, fun es he => ?_⟩
+  rw [displayedScore_eq_sum_of_unique_credit t qs es (credit es he),
+    displayedScore_eq_sum_of_unique_credit t qs _ (credit _ hm)]
+  exact hu es he
 
 end Phylogenetics.CAMUS
