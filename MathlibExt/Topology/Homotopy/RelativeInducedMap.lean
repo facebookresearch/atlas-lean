@@ -55,9 +55,8 @@ local notation "TR(" D ", " T ", " s ", " X ", " A ", " x ")" => HomotopicWith.s
 sends the class of a continuous map $g:(D,T,s)\to(X,A,x)$ to the class of $f\circ g$. Here
 $s\in T\subseteq D$, $g(T)\subseteq A$, and $g(s)=x$. Equivalence is
 homotopy through maps that carry $T$ into the subspace and keep the marked point fixed.
-For $(D,T,s)$ a positive-dimensional disk with its boundary sphere and a boundary mark,
-this gives the induced map on relative homotopy sets. It preserves the constant class;
-in degrees at least two it preserves the relative group law of concatenation.
+For a positive-dimensional closed disk $D$, its boundary sphere $T$, and a boundary point $s$,
+this is the induced map on relative homotopy classes in the disk model.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.1, pp. 343–344, for relative disk classes and the map of a pair. -/
@@ -172,9 +171,10 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 online edition, §4.1, pp. 343–344, for the relative cube model and induced homomorphism.
 
 Source: J. P. May, [*A Concise Course in Algebraic
-Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 9, §1, p. 65,
-for the relative path-space model; Chapter 5, §2, p. 41, for the compactly generated convention.
-Here the path direction is reversed and the ordinary compact-open topology is used. -/
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
+online edition, Chapter 9, §1, p. 65, for the relative path-space model; Chapter 5, §2, p. 41,
+for the compactly generated convention. Here the path direction is reversed and the ordinary
+compact-open topology is used. -/
 noncomputable def inducedHom (n : ℕ) (f : C(X, Y)) (h : MapsTo f A B) (e : f x = y) :
     π_ (n + 1) (RP(X, A, x)) (CP(X, A, x)) →* π_ (n + 1) (RP(Y, B, y)) (CP(Y, B, y)) :=
   HomotopyGroup.mapOfEqMonoidHom (relativePathMap f h e) (relativePathMap_base f h e)
