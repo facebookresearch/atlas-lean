@@ -80,11 +80,7 @@ Source: P. B. Denton, S. J. Parke, T. Tao and X. Zhang, *Eigenvectors from eigen
 of a basic identity in linear algebra*, Bull. Amer. Math. Soc. 59 (2022), 31–58
 (https://doi.org/10.1090/bull/1722), read in
 [arXiv:1908.03795v3](https://arxiv.org/pdf/1908.03795v3), §2.1, Remark 5, pp. 7–8,
-attributed there to D. Grinberg.
-
-Source: D. Grinberg, comment of 6 December 2019,
-[Theorem 1](https://terrytao.wordpress.com/?p=11374#comment-531597), for the identity over a
-commutative ring. -/
+attributed there to D. Grinberg. -/
 public theorem eigenvector_principal_minor_identity {n : ℕ}
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R)
     (r : R) (v w : Fin (n + 1) → R) (hv : A *ᵥ v = r • v) (hw : w ᵥ* A = r • w)
