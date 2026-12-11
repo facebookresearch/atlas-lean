@@ -31,13 +31,16 @@ satisfies $E'(t)=0$ and is constant in time.
 ## Proof depends on
 
 - [Local conservation of energy for the classical wave equation](local-conservation-of-classical-wave-energy.md)
-- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
-- [No Flux Divergence Theorem](../../../../../Biology/population-dynamics/phase-field-models-of-tumor-growth/no-flux-divergence-theorem.md): the zero-normal-flux integral identity needed for the spatial term.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the closure of the bounded spatial domain times a compact time interval is compact.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous time derivative of the energy density is uniformly bounded on that compact set.
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): the bound is integrable over the bounded domain, so the energy can be differentiated under the integral sign.
+- [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): its scalar Gauss formula gives the outward boundary flux of the spatial field in dimensions at least two.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): in one space dimension the integrated divergence is the endpoint flux difference on each interval component.
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Expansion
 
-Attach the classical divergence theorem on the bounded domain and the zero boundary flux obtained by differentiating the fixed boundary value in time, as used in Hunter §7.1.1, p. 212 (Theorem 1.46, p. 17).
+Attach the application of the boundary-flux formula to the closure of the bounded open domain with $C^1$ boundary and the vanishing of that flux from the time-independent zero boundary values in Hunter §7.1.1, p. 212 (Theorem 1.46, p. 17).
 
 ## Sources
 
