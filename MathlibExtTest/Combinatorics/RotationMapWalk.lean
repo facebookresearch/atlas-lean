@@ -47,8 +47,21 @@ example : ∃ ms : List Bool, ms.length = 4 ∧
   exact ⟨ms, h1, h2⟩
 
 /-- The `(N, D, λ)` property transports along a renaming of the vertices. -/
-example : (cycle5.mapVertices (Equiv.refl _)).IsNDLambdaGraph 1 :=
+example : (cycle5.mapVertices (Equiv.swap 0 1)).IsNDLambdaGraph 1 :=
   (isNDLambdaGraph_one cycle5).mapVertices _
+
+/-- Renaming the vertices of the `5`-cycle by the transposition of `0` and `1`: from `1` (the old
+`0`), label `false` steps to the old `1`, which is now called `0`. -/
+example : (cycle5.mapVertices (Equiv.swap 0 1)).rot (1, false) = (0, true) := by decide
+
+/-- Two forward steps from the renamed `1` (the old `0`) reach the old `2`, still called `2`. -/
+example : (cycle5.mapVertices (Equiv.swap 0 1)).walkEnd 1 [false, false] = 2 := by
+  rw [walkEnd_mapVertices]
+  decide
+
+/-- Reachability after the renaming is reachability between the old names. -/
+example : (cycle5.mapVertices (Equiv.swap 0 1)).Reachable 1 0 :=
+  (reachable_mapVertices_iff _ _ _ _).2 ⟨[false], by decide⟩
 
 /-- Squaring the restriction to the whole vertex set. -/
 example :

@@ -358,8 +358,7 @@ theorem IsInvariant.relabel {G : RotationMap V L} {S : Set V} (hS : G.IsInvarian
   fun v hv _ => hS v hv _
 
 /-- **Invariance under the zig-zag product.** If `S` is invariant under `G`, then the clouds over
-`S`, `{p | p.1 ∈ S}`, are invariant under
-`G ⓩ H`. -/
+`S`, `{p | p.1 ∈ S}`, are invariant under `G ⓩ H`. -/
 theorem IsInvariant.zigzag {G : RotationMap V K} {S : Set V} (hS : G.IsInvariant S)
     (H : RotationMap K L) : (G.zigzag H).IsInvariant {p | p.1 ∈ S} :=
   fun _ hp _ => hS _ hp _
@@ -381,7 +380,7 @@ def cloudEquiv (S : Set V) (K : Type*) : ({p : V × K | p.1 ∈ S} : Set (V × K
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- **Restriction commutes with the zig-zag product.** Restricting `G ⓩ H` to the clouds over a
+/-- **Restriction commutes with the zig-zag product.** Restricting `G ⓩ H` to the clouds over an
 invariant set `S` gives `(G restricted to S) ⓩ H`, with the vertices renamed along
 `S × K ≃ {p : V × K | p.1 ∈ S}`. -/
 theorem restrict_zigzag (G : RotationMap V K) (H : RotationMap K L) (S : Set V)
