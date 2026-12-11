@@ -603,14 +603,24 @@ private theorem four_arms {T U : UnrootedBinaryTree X} {A B C D : Finset X}
   refine ⟨p, quartet_witness a ((lab a).2.2.2.mpr ha) surj ?_ ?_ ?_⟩
   · intro S hS
     simp only [Finset.mem_insert, Finset.mem_singleton] at hS
-    rcases hS with rfl | rfl | rfl | rfl | rfl <;> simp_all only [eA, eB, eC, eAB, eD]
+    rcases hS with rfl | rfl | rfl | rfl | rfl
+    · exact eA ▸ tA
+    · exact eB ▸ tB
+    · exact eC ▸ tC
+    · exact eAB ▸ tAB
+    · exact eD ▸ tD
   · intro S hS
     simp only [Finset.mem_insert, Finset.mem_singleton] at hS
-    rcases hS with rfl | rfl | rfl <;> simp_all only [eA, eB, eBC]
+    rcases hS with rfl | rfl | rfl
+    · exact eA ▸ uA
+    · exact eB ▸ uB
+    · exact eBC ▸ uBC
   · simpa only [eAB] using keep
 
+omit [DecidableEq X] in
 private theorem outside_arm {T : UnrootedBinaryTree X} {u v z : T.V} (huv : T.G.Adj u v)
     (huz : T.G.Adj u z) (hz : z ≠ v) : edgeSide T u z ⊆ edgeSide T v u := by
+  classical
   rw [← compl_edgeSide T huv]
   exact fun _ hx => Finset.mem_compl.mpr (Finset.disjoint_left.mp (arms_disjoint huz huv hz) hx)
 
@@ -671,10 +681,11 @@ theorem exists_endReconnection_of_isNNIStep {T U : UnrootedBinaryTree X} (h : Is
     have na : x ∉ A := fun h => hr (aR h)
     have nd : x ∉ D := fun h => hr (dR h)
     tauto
-  letI : Nontrivial T.V := ⟨⟨u, v, huv.ne⟩⟩
+  let _ : Nontrivial T.V := ⟨⟨u, v, huv.ne⟩⟩
   obtain ⟨w, hw⟩ := T.isTree.exists_vert_degree_one_of_nontrivial
   let a := T.label.symm ⟨w, hw⟩
-  apply four_arms (arms_disjoint hub hud hdb.symm) (arms_disjoint hvc hve hec.symm) partition
+  apply four_arms (A := A) (B := B) (C := C) (D := D)
+    (arms_disjoint hub hud hdb.symm) (arms_disjoint hvc hve hec.symm) partition
     (side_nonempty a hub) (side_nonempty a hud) (side_nonempty a hvc) (side_nonempty a hve)
     (side_mem hub) (side_mem hud) (side_mem hvc) (ab ▸ side_mem huv.symm)
     (by rw [show Dᶜ = edgeSide T e v from compl_edgeSide T hve]; exact side_mem hve.symm)

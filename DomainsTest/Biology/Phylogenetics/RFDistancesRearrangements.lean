@@ -11,13 +11,55 @@ module
 import Domains.Biology.Phylogenetics.RFDistancesRearrangements
 import Mathlib.Tactic.IntervalCases
 
-/-! Concrete binary trees realized from their cluster sets; no move witness is assumed. -/
+/-! Concrete binary trees and a graph edge swap; no move witness is assumed. -/
 
 @[expose] public section
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open Biology.Phylogenetics.PathRearrangement
+
+section GraphSwap
+
+open MetaMathlibExt.Complexity.NPComplete.TBRDistance (TreeData IsPhyloTree graph toTree)
+open MetaMathlibExt.Complexity.NPComplete.NNIDistance (IsNNIStep nniSwap)
+
+-- On the internal edge 4–5, exchange the pendant leaves 1 and 2.
+private abbrev quartet (swap : Bool) : TreeData :=
+  (6, [(0, 4), (1, if swap then 5 else 4), (2, if swap then 4 else 5), (3, 5), (4, 5)],
+    [0, 1, 2, 3])
+
+private theorem phylo (swap : Bool) : IsPhyloTree 4 (quartet swap) := by
+  have reach (v : Fin 6) : (graph (quartet swap)).Reachable v 4 := by
+    have ok : ∀ x : Fin 6, x = 4 ∨ (graph (quartet swap)).Adj x 4 ∨
+        (graph (quartet swap)).Adj x 5 ∧ (graph (quartet swap)).Adj 5 4 := by
+      cases swap <;> decide
+    rcases ok v with rfl | h | ⟨h, h'⟩
+    · rfl
+    · exact h.reachable
+    · exact h.reachable.trans h'.reachable
+  refine ⟨by cases swap <;> decide, SimpleGraph.isTree_iff_connected_and_card.mpr ⟨?_, ?_⟩,
+    rfl, by decide, by decide, by cases swap <;> decide, by cases swap <;> decide⟩
+  · exact SimpleGraph.Connected.mk fun u v => (reach u).trans (reach v).symm
+  · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+    cases swap <;> decide
+
+example : rfDist 3 (toTree (phylo false)) (toTree (phylo true)) = 2 := by
+  apply rfDist_of_isNNIStep
+  refine ⟨4, 5, 1, 2, by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, ?_⟩
+  let φ : nniSwap (graph (quartet false)) 4 5 1 2 ≃g graph (quartet true) :=
+    { Equiv.refl (Fin 6) with
+      map_rel_iff' := by
+        intro x y
+        change (graph (quartet true)).Adj x y ↔ (nniSwap (graph (quartet false)) 4 5 1 2).Adj x y
+        simp only [nniSwap, SimpleGraph.sup_adj, SimpleGraph.deleteEdges_adj,
+          SimpleGraph.fromEdgeSet_adj, Set.mem_insert_iff, Set.mem_singleton_iff, Sym2.eq_iff]
+        revert x y
+        decide }
+  exact ⟨φ, fun _ => rfl⟩
+
+end GraphSwap
 
 private def clusters {k : ℕ} (a : Fin k) (branches : Finset (Finset (Fin k))) :=
   let rest := Finset.univ.erase a
