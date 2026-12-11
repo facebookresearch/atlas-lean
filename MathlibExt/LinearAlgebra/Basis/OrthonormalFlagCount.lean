@@ -67,7 +67,7 @@ linearly independent vectors in a real inner product space. There are exactly $2
 orthonormal lists $e_1,\ldots,e_m$ for which, at every $j$, the first $j$ vectors of the two
 lists span the same subspace.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 14, p. 209](https://linear.axler.net/LADR4e.pdf#page=223). -/
 theorem card_orthonormal_frames_same_flag (v : Fin m → E) (hv : LinearIndependent ℝ v) :
     Nat.card {w : Fin m → E // Orthonormal ℝ w ∧ ∀ j,
