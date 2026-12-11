@@ -8,5 +8,5 @@ For compatible localizations of the base and target, Mathlib's [IsLocalization.i
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.11, Tag 0307, https://stacks.math.columbia.edu/tag/0307 (version 58aa526; read 10 December 2026); Definition 10.36.9, Tag 00GP, https://stacks.math.columbia.edu/tag/00GP, for the integral closure.
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Exercise (11.32), p. 71, with its solution on p. 198, for the case of a domain $A$ inside its field of fractions $B$ with $0 \notin S$.
+- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.11, Tag 0307, https://stacks.math.columbia.edu/tag/0307 (revision 58aa526); Definition 10.36.9, Tag 00GP, https://stacks.math.columbia.edu/tag/00GP, for the integral closure.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: the case of a domain $A$ in its fraction field with $0\notin S$ is posed as an exercise in (11.32), p. 71; the solution is on p. 198.
