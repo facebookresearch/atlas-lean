@@ -1,5 +1,8 @@
 # Contour integrals and antiderivatives
 
+- [A complex integral along a parabolic arc](complex-integral-on-a-parabolic-arc.md)
+- [A complex integral along a diagonal segment](complex-integral-on-the-diagonal-segment.md)
+- [A complex integral along a two-segment path](complex-integral-on-a-two-segment-path.md)
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md)
 - [ML estimate for contour integrals](norm-contour-integral-le.md)
 - [Change of variables in a complex line integral](curve-integral-map-eq-comp-mul-deriv.md)
