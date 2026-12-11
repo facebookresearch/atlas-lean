@@ -1,6 +1,6 @@
 # Garden-of-Eden theorem for countable amenable groups
 
-Let $G$ be a countable [amenable group](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md), let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a [cellular automaton](../group-foundations/cellular-automata-on-groups.md). Then
+Let $G$ be a countable [amenable group](../../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md), let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a [cellular automaton](../group-foundations/cellular-automata-on-groups.md). Then
 
 $$
 \tau\text{ is surjective}\quad\Longleftrightarrow\quad
@@ -17,13 +17,13 @@ This extends the Moore–Myhill theorem over $\mathbb Z^d$ stated as Theorem 4.1
 
 ## Depends on
 
-- [Amenable group (Følner condition)](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Cellular automata between subshifts over a group](../group-foundations/cellular-automata-on-groups.md)
 - [Pre-injective cellular automata over a group](../group-foundations/pre-injectivity.md)
 
 ## Proof depends on
 
-- [The countable Følner criterion](../../../../GroupTheory/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
+- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
 - [The image of a cellular automaton is a subshift](../group-foundations/image-is-a-subshift.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)

@@ -195,31 +195,11 @@ lemma jacobian_col_sum_eq_zero_of_charge_conservation (n : ℕ) (U : Set (Fin n 
     ∑ i, jacobianMatrix q v i j = 0 := by
   have hAt : ∀ i, DifferentiableAt ℝ (fun w => q w i) v :=
     fun i => (hq i v hv).differentiableAt (hU.mem_nhds hv)
-  have hcomp : ∀ i, HasDerivAt ((fun w => q w i) ∘ (fun t : ℝ => v + t • Pi.single j (1 : ℝ)))
-      ((fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ))) 0 :=
-    fun i => hasDerivAt_comp_affine n (fun w => q w i) v (Pi.single j (1 : ℝ)) (hAt i)
-  have hsum : HasDerivAt
-      (fun t : ℝ => ∑ i, ((fun w => q w i) ∘ (fun t : ℝ => v + t • Pi.single j (1 : ℝ))) t)
-      (∑ i, (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ))) 0 :=
-    HasDerivAt.fun_sum (fun i (_ : i ∈ Finset.univ) => hcomp i)
-  have hsumd := hsum.deriv
-  have hUev : ∀ᶠ t in 𝓝 (0 : ℝ), v + t • Pi.single j (1 : ℝ) ∈ U :=
-    eventually_affine_mem n U v (Pi.single j (1 : ℝ)) hU hv
-  have heq : (fun t : ℝ => ∑ i, ((fun w => q w i) ∘
-      (fun t : ℝ => v + t • Pi.single j (1 : ℝ))) t) =ᶠ[𝓝 (0 : ℝ)] (fun _ => (0 : ℝ)) := by
-    filter_upwards [hUev] with t ht
-    exact hcons (v + t • Pi.single j (1 : ℝ)) ht
-  have h0 : deriv (fun t : ℝ => ∑ i, ((fun w => q w i) ∘
-      (fun t : ℝ => v + t • Pi.single j (1 : ℝ))) t) 0 = 0 := by
-    rw [heq.deriv_eq]; simp only [deriv_const]
-  have hcongr : ∑ i, jacobianMatrix q v i j =
-      ∑ i, (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ)) :=
-    Finset.sum_congr rfl (fun i _ => (hcomp i).deriv)
-  calc ∑ i, jacobianMatrix q v i j
-      = ∑ i, (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ)) := hcongr
-    _ = deriv (fun t : ℝ => ∑ i, ((fun w => q w i) ∘
-        (fun t : ℝ => v + t • Pi.single j (1 : ℝ))) t) 0 := hsumd.symm
-    _ = 0 := h0
+  rw [jacobian_col_sum_eq_fderiv_total_charge n q v hAt j]
+  have heq : (fun w => ∑ i, q w i) =ᶠ[𝓝 v] (fun _ => (0 : ℝ)) := by
+    filter_upwards [hU.mem_nhds hv] with w hw
+    exact hcons w hw
+  rw [heq.fderiv_eq]; simp
 
 /-- **Zero row sums from local common-mode invariance.** If the terminal charges are
 differentiable on an open voltage domain and invariant under every sufficiently small
@@ -234,22 +214,6 @@ lemma jacobian_row_sum_eq_zero_of_common_mode_invariance (n : ℕ) (U : Set (Fin
     ∑ j, jacobianMatrix q v i j = 0 := by
   have hAt : ∀ i, DifferentiableAt ℝ (fun w => q w i) v :=
     fun i => (hq i v hv).differentiableAt (hU.mem_nhds hv)
-  have hconv : ∀ j, jacobianMatrix q v i j =
-      (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ)) :=
-    fun j => deriv_comp_affine_eq_fderiv n (fun w => q w i) v (Pi.single j (1 : ℝ)) (hAt i)
-  have hsum1 : (∑ j : Fin n, Pi.single j (1 : ℝ)) = (fun _ => (1 : ℝ)) :=
-    sum_pi_single_eq_one n
-  have hconv1 : deriv (fun c : ℝ => q (v + c • (fun _ => (1 : ℝ))) i) 0 =
-      (fderiv ℝ (fun w => q w i) v) (fun _ => (1 : ℝ)) :=
-    deriv_comp_affine_eq_fderiv n (fun w => q w i) v (fun _ => (1 : ℝ)) (hAt i)
-  have hbridge : ∑ j, jacobianMatrix q v i j =
-      deriv (fun c : ℝ => q (v + c • (fun _ => (1 : ℝ))) i) 0 := by
-    calc ∑ j, jacobianMatrix q v i j
-        = ∑ j, (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ)) :=
-          Finset.sum_congr rfl (fun j _ => hconv j)
-      _ = (fderiv ℝ (fun w => q w i) v) (∑ j, Pi.single j (1 : ℝ)) := by rw [map_sum]
-      _ = (fderiv ℝ (fun w => q w i) v) (fun _ => (1 : ℝ)) := by rw [hsum1]
-      _ = deriv (fun c : ℝ => q (v + c • (fun _ => (1 : ℝ))) i) 0 := hconv1.symm
   obtain ⟨δ, hδ, hinv⟩ := hgauge v hv
   have hUev : ∀ᶠ c in 𝓝 (0 : ℝ), v + c • (fun _ => (1 : ℝ)) ∈ U :=
     eventually_affine_mem n U v (fun _ => (1 : ℝ)) hU hv
@@ -260,9 +224,8 @@ lemma jacobian_row_sum_eq_zero_of_common_mode_invariance (n : ℕ) (U : Set (Fin
       (fun _ => q v i) := by
     filter_upwards [hball, hUev] with c hc1 hc2
     exact congrFun (hinv c hc1 hc2) i
-  have h0 : deriv (fun c : ℝ => q (v + c • (fun _ => (1 : ℝ))) i) 0 = 0 := by
-    rw [heq.deriv_eq]; simp only [deriv_const]
-  rw [hbridge]; exact h0
+  rw [jacobian_row_sum_eq_deriv_common_mode n q v hAt i, heq.deriv_eq]
+  simp only [deriv_const]
 
 /-- **Charge-conserving, gauge-invariant terminal-charge Jacobian.** For differentiable
 terminal charge maps on an open voltage domain, charge conservation `Σ_i q_i = 0` gives zero

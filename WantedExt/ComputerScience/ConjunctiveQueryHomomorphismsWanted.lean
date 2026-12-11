@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.ConjunctiveQueryAnswersWanted
+public import CSLibExt.Databases.ConjunctiveQueryCores
+public import CSLibExt.Databases.SafeConjunctiveQueries
+public import CSLibExt.ComputerScience.ConjunctiveQueryAnswers
 public import Mathlib.Data.Set.Function
 
 @[expose] public section
