@@ -1,0 +1,30 @@
+# Compactness of the channel-localized wave difference
+
+In $L^2(\mathbb R^n)$ let $H_0=-\Delta$ and $H=H_0+V$ on $H^2(\mathbb R^n)$. Assume the real multiplication operator $V$ has relative operator bound below one: $H^2\subset D(V)$ and $\|Vu\|_2\le a\|H_0u\|_2+b\|u\|_2$ there for constants $0\le a<1$, $b\ge0$. Assume short range, meaning that $r\mapsto\|\mathbf1_{\{|x|\ge r\}}V(H_0+iI)^{-1}\|$ is integrable in $dr$ on $[0,\infty)$. Write $\Omega_\pm=\operatorname{s-lim}_{t\to\pm\infty} e^{itH}e^{-itH_0}$. For the dilation generator $D$ defined by $(e^{-isD}u)(x)=e^{-ns/2}u(e^{-s}x)$, let $P_+=\mathbf1_{(0,\infty)}(D)$ and $P_-=\mathbf1_{(-\infty,0)}(D)$. If $f\in C_c^\infty((0,\infty))$ is extended by zero to $\mathbb R$, each matched-sign operator
+
+$$(\Omega_\pm-I)f(H_0)P_\pm$$
+
+is compact. In particular, it takes weakly null sequences to sequences converging to zero in norm. The rightmost projection cuts the dilation spectrum, not the energy spectrum.
+
+## Depends on
+
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): apply the real weak-derivative definition at order two componentwise for this complex operator domain.
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+
+## Proof depends on
+
+- [Weakly convergent sequences are norm-bounded](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): the input sequence is norm bounded, so one integrable scalar majorant works for the sequence.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply dominated convergence to the norms in the time integral after regularization, not directly to an unbounded operator-valued integrand.
+- [Compact operators send weakly null sequences to norm null sequences](../../../operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): at fixed time the compact resolvent difference sends the bounded weakly null transformed inputs to zero in norm; the full weak-null compactness criterion in Lemma 6.9 is used at the end.
+- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+
+## Expansion
+
+Attach the time-integrable majorant (12.32) from the short-range tail and Perry’s estimate, compactness of the resolvent difference (Lemma 12.8), and removal of the auxiliary resolvent by intertwining (12.8), as in the proof of Lemma 12.10, pp. 290–291.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=302), 2nd ed., AMS Graduate Studies in Mathematics 157, §12.3, (12.29)–(12.30), Lemma 12.7, (12.32)–(12.34), Lemma 12.10 and proof, pp. 289–291; §12.2, (12.19), (12.26), pp. 286–287; (10.8)–(10.9), p. 259; §12.1, (12.3), p. 283.
