@@ -22,6 +22,10 @@
 - [Eigenvalues of a lower-triangular linear map of `ℝ × ℝ`](has-eigenvalue-iff-of-apply.md)
 - [Lyapunov's indirect method on `ℝ × ℝ`](is-locally-exponentially-stable-of-has-f.md)
 
+## Periodic orbits
+
+- [Linearized stability along periodic orbits](linearized-stability-along-periodic-orbits/README.md)
+
 ## Related topics
 
 - [Pole placement](../../control-theory/pole-placement/README.md): a linear feedback that puts the eigenvalues of the closed loop in the open left half-plane stabilises a controllable linear system, and through the linearisation a nonlinear one (Coron, *Control and Nonlinearity*, Theorem 10.14).
