@@ -8,10 +8,6 @@ Suppose the additive Cousin problem is solvable on the open set $U\subseteq\math
 - [Holomorphic Germs At](../several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
-## Proof depends on
-
-- [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): on each component of an overlap the extended differences satisfy antisymmetry, and on each component of a triple overlap they sum to zero: these identities hold on the open set where the local denominators do not vanish, hence everywhere. By the assumed solvability choose $a_i-a_j=h_{ij}$. Then the local meromorphic functions $g_i-a_i$ agree on overlaps and define $g$, with $g-g_i=-a_i$.
-
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.6, Proposition 4.6.2 and the construction preceding it, p. 152.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.6, Proposition 4.6.2 and the construction preceding it, p. 152. The construction solves the additive problem for the extended differences and glues the corrected representatives by cancellation.
