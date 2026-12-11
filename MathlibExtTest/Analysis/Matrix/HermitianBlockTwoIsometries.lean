@@ -41,9 +41,11 @@ example : (P + P).det = 0 ∧ (P + P) 1 0 = 2 * Complex.I ∧
 -- In contrast, the 2-by-2 identity cannot equal one congruence of its 1-by-1 partial
 -- trace. This rank obstruction shows that the two terms cannot always be the same.
 example : ¬ ∃ U : Matrix (Fin 1 ⊕ Fin 1) (Fin 1) ℂ,
-    (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ) = U * (1 + 1 : Matrix (Fin 1) (Fin 1) ℂ) * Uᴴ := by
+    (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ) =
+      U * (1 + 1 : Matrix (Fin 1) (Fin 1) ℂ) * Uᴴ := by
   rintro ⟨U, h⟩
-  have hle := (rank_mul_le_left (U * (1 + 1 : Matrix (Fin 1) (Fin 1) ℂ)) Uᴴ).trans (rank_le_card_width _)
+  have hle := (rank_mul_le_left (U * (1 + 1 : Matrix (Fin 1) (Fin 1) ℂ)) Uᴴ).trans
+    (rank_le_card_width _)
   rw [← h, rank_one] at hle
   simp at hle
 
