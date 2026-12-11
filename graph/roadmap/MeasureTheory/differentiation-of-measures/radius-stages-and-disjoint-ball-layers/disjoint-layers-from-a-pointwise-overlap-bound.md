@@ -1,8 +1,8 @@
 # Disjoint layers from a pointwise overlap bound
 
-Consider the finite or countable collection of selected closed Euclidean balls in the radius-stage construction, in dimension $n\ge1$. More generally, the counting argument uses only that the radii are positive, only finitely many exceed each positive threshold, and the balls have pointwise multiplicity at most an integer $P\ge1$. List them by nonincreasing radius, with any order among equal radii.
+Let $A\subset\mathbb R^n$ be the bounded set of centers in the radius-stage construction, with $n\ge1$. List the selected closed balls in nonincreasing order of radius; only finitely many have radius above any given positive threshold. Suppose their pointwise multiplicity is at most the integer $P\ge1$. Form a first layer by taking each ball in turn if it is disjoint from the balls already in that layer. If the centers are not yet covered, repeat with the remaining balls.
 
-For any listed ball $C(x,r)$, at most $4^n P$ earlier balls can meet it. Thus the greedy disjoint-family construction needs at most $4^nP+1$ layers: in radius order, assign each ball to the first layer where it meets no earlier member. Here disjoint means the **closed balls** have empty intersection, not just that their interiors are disjoint. In particular the combined layers cover the original center set in the radius-stage construction.
+At most $4^nP+1$ such layers suffice to cover $A$. The selected **closed balls** are disjoint within each layer, including their boundaries; balls in different layers need not be disjoint. The sets to be covered are the original centers, not the union of all input balls.
 
 ## Depends on
 
@@ -11,9 +11,9 @@ For any listed ball $C(x,r)$, at most $4^n P$ earlier balls can meet it. Thus th
 
 ## Proof sketch
 
-Take any finite list of earlier balls meeting $C(x,r)$. For each $C(y,R)$ on that list we have $R\ge r$ and $|y-x|\le R+r$. It contains an open ball of radius $r/2$ inside $B(x,2r)$. To see this, if $|y-x|\le R-r/2$, center the subball at $x$. Otherwise move from $x$ toward $y$ by $|y-x|-R+r/2$, at most $3r/2$. A subball about this point has the two required containments, including when the original closed balls are tangent.
+Suppose a center is still uncovered after $m$ layers. Take a stage-selected ball $C(x,r)$ containing it. The ball was omitted by each of these layers, so in each layer choose one earlier ball $C(y,R)$ meeting it. The chosen balls are distinct, $R\ge r$, and $|y-x|\le R+r$. Each contains an open subball of radius $r/2$ inside $B(x,2r)$. Indeed, if $|y-x|\le R-r/2$, center the subball at $x$. Otherwise move from $x$ toward $y$ by $|y-x|-R+r/2$, at most $3r/2$. Both containments hold even if the original closed balls are tangent.
 
-At each point the number of these subballs is at most $P$, since each belongs to its own original ball. If there are $m$ subballs, integrate the sum of their indicators to obtain $m|B(0,r/2)|\le P|B(0,2r)|$, or $m\le4^nP$. A ball excluded from each of $m$ previously formed layers would have an earlier intersecting ball in each one. These are distinct, so $4^nP+1$ layers suffice.
+At each point the number of these subballs is at most $P$, since each belongs to a distinct selected ball. Integrating their indicators gives $m|B(0,r/2)|\le P|B(0,2r)|$, or $m\le4^nP$. A center still uncovered after $4^nP+1$ layers would contradict this bound.
 
 ## Proof depends on
 
