@@ -32,6 +32,9 @@ the resolution note by Nicholas Eriksson. N. Eriksson, S. E. Fienberg, A. Rinald
 S. Sullivant, *Polyhedral conditions for the nonexistence of the MLE for hierarchical
 log-linear models*, J. Symbolic Comput. 41 (2006), 222-233,
 DOI 10.1016/j.jsc.2005.04.003, arXiv:math/0405044.
+
+Source: AIM workshop Computational algebraic statistics, problem list, Conjecture 8. UnsolvedMath
+record UM-20001184 (`AIM-COMPUTATION-0022`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

@@ -11,7 +11,7 @@ module
 public import Mathlib.Order.ScottContinuity
 public import Mathlib.Order.Hom.Basic
 public import MathlibExt.Order.ScottContinuity.ContinuousLattice
-import MathlibExt.Order.ScottContinuity.FunctionSpace
+public import MathlibExt.Order.ScottContinuity.FunctionSpace
 
 /-!
 # Scott's inverse-limit model `D∞ ≅ [D∞ → D∞]`
@@ -44,14 +44,15 @@ noncomputable section
 
 variable {A B C : Type u} [CompleteLattice A] [CompleteLattice B] [CompleteLattice C]
 
-private abbrev Maps (A B : Type u) [Preorder A] [Preorder B] :=
+/-- Scott-continuous maps, ordered pointwise. -/
+abbrev Maps (A B : Type u) [Preorder A] [Preorder B] :=
   {f : A → B // ScottContinuous f}
 
-@[instance_reducible, local instance] private def mapsSupSet : SupSet (Maps A B) where
+@[instance_reducible, local instance] def mapsSupSet : SupSet (Maps A B) where
   sSup s := ⟨sSup (Subtype.val '' s),
     ScottContinuity.FunctionSpace.scottContinuous_sSup (by rintro _ ⟨f, _, rfl⟩; exact f.2)⟩
 
-@[instance_reducible, local instance] private def mapsLattice : CompleteLattice (Maps A B) :=
+@[instance_reducible, local instance] def mapsLattice : CompleteLattice (Maps A B) :=
   completeLatticeOfSup _ fun s =>
     ⟨fun f hf => le_sSup (s := Subtype.val '' s) ⟨f, hf, rfl⟩,
       fun g hg => sSup_le (s := Subtype.val '' s) (by rintro _ ⟨f, hf, rfl⟩; exact hg hf)⟩
@@ -106,18 +107,20 @@ private def Pair.lift (q : Pair A B) : Pair (Maps A A) (Maps B B) where
     rw [q.retract, q.retract])
   approx f x := (q.approx _).trans (f.2.monotone (q.approx x))
 
--- Bundle the lattice with the carrier so iteration computes the order at successors as well.
-private structure Stage where
+/-- A stage is a type equipped with a complete lattice structure. -/
+structure Stage where
   carrier : Type u
   [lattice : CompleteLattice carrier]
 
 attribute [local instance] Stage.lattice
 
-private def stage (A : Type u) [CompleteLattice A] : ℕ → Stage.{u}
+/-- Starting from a complete lattice $A$, let $D_0 = A$. For each natural number $n$, $D_{n+1}$ is
+the complete lattice of Scott-continuous self-maps of $D_n$, ordered pointwise. -/
+def stage (A : Type u) [CompleteLattice A] : ℕ → Stage.{u}
   | 0 => ⟨A⟩
   | n + 1 => ⟨Maps (stage A n).carrier (stage A n).carrier⟩
 
-private abbrev Level (A : Type u) [CompleteLattice A] (n : ℕ) := (stage A n).carrier
+abbrev Level (A : Type u) [CompleteLattice A] (n : ℕ) := (stage A n).carrier
 
 private def link (A : Type u) [CompleteLattice A] :
     (n : ℕ) → Pair (Level A n) (Level A (n + 1))

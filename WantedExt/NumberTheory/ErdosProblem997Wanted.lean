@@ -25,6 +25,7 @@ public import Mathlib.Order.Interval.Set.Basic
 # Erdős Problem #997
 
 For every `α`, the fractional parts `{α * pₙ}` are not well-distributed.
+UnsolvedMath record `EP-997`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.ErdosProblem997Wanted
