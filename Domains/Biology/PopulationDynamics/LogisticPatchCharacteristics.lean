@@ -1,0 +1,161 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Domains.Biology.PopulationDynamics.AgeStructuredPatchThreshold
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import MathlibExt.Analysis.ODE.CooperativeComparison
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+
+/-!
+# Stationarity from logistic age characteristics
+
+Only the interval up to the last fertile age enters a stationary return. The terminal age for
+life itself can be larger. Write `G = D - diag μ` for linear motion and `q = μ/L` for the
+quadratic mortality coefficient. The response to a constant newborn vector `x` solves the age ODE
+`u′ = G u - q u²`, with componentwise multiplication. We compare solutions of this ODE rather
+than postulating monotonicity or homogeneity of the fertility integral.
+
+Sources: Kozlov, Radosavljevic, Tkachev and Wennergren, arXiv:1608.04492v1, §§2–3;
+doi:10.1007/s00285-021-01701-3, §§2.1–2.2 and 5.2–5.3 (logistic case of equation (8)).
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace AgeStructuredPatch
+
+open MeasureTheory Set Filter Matrix Real
+open scoped Matrix Topology BigOperators
+
+/-- A finite-patch logistic model on the closed interval from birth to the last fertile age.
+`G = D - diag μ` is the linear generator, `q = μ/L` the quadratic mortality, `m` fertility,
+`Y` the linear age flow, and `Φ` the nonnegative logistic characteristic started at a newborn
+vector. The flow fields specify just their initial conditions and ordinary differential equations.
+Hypotheses: the patch set is a finite type; `0 < α < B` are the first and last fertile ages.
+Hypotheses: `C ≥ 0` bounds row sums of `G` from above and diagonal entries from below by `-C`.
+Hypotheses: off-diagonal entries of `G` are nonnegative and `0 < δ ≤ qᵢ ≤ Q` on `[0,B]`.
+Hypotheses: fertility is nonnegative, continuous on `[0,B]` and zero before `α`.
+Hypotheses: `Y(a)x` is continuous on `[0,B]`, starts at `x` and has derivative `G(a)Y(a)x`
+ on `(0,B]`. `Φ(a,x)` for `x ≥ 0` is nonnegative and continuous there, starts at `x`, and its
+ derivative on `(0,B]` is `G(a)Φ(a,x) - q(a)Φ(a,x)²`.
+Sources: doi:10.1007/s00285-021-01701-3, §§2.1–2.2, (8), (10)–(11);
+ arXiv:1608.04492v1, §§2–3. Bounds are on the compact reproductive window below maximal lifespan. -/
+structure LogisticWindow (ι : Type*) [Fintype ι] where
+  B : ℝ
+  α : ℝ
+  C : ℝ
+  δ : ℝ
+  Q : ℝ
+  G : ℝ → Matrix ι ι ℝ
+  q : ℝ → ι → ℝ
+  m : ℝ → ι → ℝ
+  Y : ℝ → Matrix ι ι ℝ
+  Φ : ℝ → (ι → ℝ) → ι → ℝ
+  alpha_pos : 0 < α
+  alpha_lt : α < B
+  rate_nonneg : 0 ≤ C
+  crowd_pos : 0 < δ
+  crowd_bounds : ∀ a ∈ Icc 0 B, ∀ i, δ ≤ q a i ∧ q a i ≤ Q
+  metzler : ∀ a ∈ Icc 0 B, ∀ i j, i ≠ j → 0 ≤ G a i j
+  row_le : ∀ a ∈ Icc 0 B, ∀ i, ∑ j, G a i j ≤ C
+  diag_le : ∀ a ∈ Icc 0 B, ∀ i, -C ≤ G a i i
+  fertility_nonneg : ∀ a ∈ Icc 0 B, 0 ≤ m a
+  fertility_cont : ∀ i, ContinuousOn (fun a => m a i) (Icc 0 B)
+  fertility_early : ∀ a ∈ Ico 0 α, m a = 0
+  linear_zero : ∀ x, (Y 0).mulVec x = x
+  linear_cont : ∀ x i, ContinuousOn (fun a => (Y a).mulVec x i) (Icc 0 B)
+  linear_deriv : ∀ x a, a ∈ Ioc 0 B → ∀ i, HasDerivAt (fun s => (Y s).mulVec x i)
+    ((G a).mulVec ((Y a).mulVec x) i) a
+  flow_zero : ∀ x, 0 ≤ x → Φ 0 x = x
+  flow_nonneg : ∀ x, 0 ≤ x → ∀ a ∈ Icc 0 B, 0 ≤ Φ a x
+  flow_cont : ∀ x, 0 ≤ x → ∀ i, ContinuousOn (fun a => Φ a x i) (Icc 0 B)
+  flow_deriv : ∀ x, 0 ≤ x → ∀ a ∈ Ioc 0 B, ∀ i, HasDerivAt (fun s => Φ s x i)
+    ((G a).mulVec (Φ a x) i - q a i * (Φ a x i)^2) a
+
+namespace LogisticWindow
+
+variable {ι : Type*} [Fintype ι] (P : LogisticWindow ι)
+
+private lemma q_nonneg {a : ℝ} (ha : a ∈ Icc 0 P.B) (i : ι) : 0 ≤ P.q a i :=
+  P.crowd_pos.le.trans (P.crowd_bounds a ha i).1
+
+private lemma linear_compare (u v du dv : ℝ → ι → ℝ)
+    (hu : ∀ i, ContinuousOn (fun a => u a i) (Icc 0 P.B))
+    (hv : ∀ i, ContinuousOn (fun a => v a i) (Icc 0 P.B))
+    (hdu : ∀ a ∈ Ioc 0 P.B, ∀ i, HasDerivAt (fun s => u s i) (du a i) a)
+    (hdv : ∀ a ∈ Ioc 0 P.B, ∀ i, HasDerivAt (fun s => v s i) (dv a i) a)
+    (h0 : u 0 ≤ v 0) (hd : ∀ a ∈ Ioc 0 P.B, (P.G a).mulVec (v a - u a) ≤ dv a - du a) :
+    ∀ a ∈ Icc 0 P.B, u a ≤ v a := by
+  have H := CooperativeComparison.nonneg_of_mulVec_le_deriv (C := P.C) P.G
+    (fun a => v a - u a) (fun a => dv a - du a) (fun i => (hv i).sub (hu i))
+    (fun a ha i => (hdv a ha i).sub (hdu a ha i)) (sub_nonneg.mpr h0) hd
+    (fun a h => P.metzler a ⟨h.1.le, h.2⟩) (fun a h => P.row_le a ⟨h.1.le, h.2⟩)
+  exact fun a ha => sub_nonneg.mp (H a ha)
+
+private lemma nonlinear_compare (u v du dv : ℝ → ι → ℝ)
+    (hu : ∀ i, ContinuousOn (fun a => u a i) (Icc 0 P.B))
+    (hv : ∀ i, ContinuousOn (fun a => v a i) (Icc 0 P.B))
+    (hdu : ∀ a ∈ Ioc 0 P.B, ∀ i, HasDerivAt (fun s => u s i) (du a i) a)
+    (hdv : ∀ a ∈ Ioc 0 P.B, ∀ i, HasDerivAt (fun s => v s i) (dv a i) a)
+    (hun : ∀ a ∈ Icc 0 P.B, 0 ≤ u a) (hvn : ∀ a ∈ Icc 0 P.B, 0 ≤ v a)
+    (h0 : u 0 ≤ v 0)
+    (hlo : ∀ a ∈ Ioc 0 P.B, ∀ i, du a i ≤ (P.G a).mulVec (u a) i - P.q a i * (u a i)^2)
+    (hhi : ∀ a ∈ Ioc 0 P.B, ∀ i, (P.G a).mulVec (v a) i - P.q a i * (v a i)^2 ≤ dv a i) :
+    ∀ a ∈ Icc 0 P.B, u a ≤ v a := by
+  classical
+  let d (a : ℝ) (i : ι) := P.q a i * (u a i + v a i)
+  let A (a : ℝ) := P.G a - Matrix.diagonal (d a)
+  have hd (a : ℝ) (ha : a ∈ Icc 0 P.B) (i : ι) : 0 ≤ d a i :=
+    mul_nonneg (P.q_nonneg ha i) (add_nonneg (hun a ha i) (hvn a ha i))
+  have H := CooperativeComparison.nonneg_of_mulVec_le_deriv (b := P.B) (C := P.C) A
+    (fun a => v a - u a) (fun a => dv a - du a) (fun i => (hv i).sub (hu i))
+    (fun a ha i => (hdv a ha i).sub (hdu a ha i)) (sub_nonneg.mpr h0) (by
+      intro a ha i
+      have heq : (A a).mulVec (v a - u a) i = (P.G a).mulVec (v a) i -
+          (P.G a).mulVec (u a) i - d a i * (v a i - u a i) := by
+        simp [A, Matrix.sub_mulVec, Matrix.mulVec_sub, Matrix.mulVec, dotProduct,
+          Matrix.diagonal_apply, sub_mul, Finset.sum_sub_distrib]
+      rw [heq]; change _ ≤ dv a i - du a i
+      dsimp [d]; nlinarith [hlo a ha i, hhi a ha i]) (by
+      intro a ha i j hij
+      simpa [A, Matrix.diagonal_apply_ne _ hij] using P.metzler a ⟨ha.1.le, ha.2⟩ i j hij) (by
+      intro a ha i
+      calc ∑ j, A a i j ≤ ∑ j, P.G a i j := Finset.sum_le_sum fun j _ => by
+             change P.G a i j - Matrix.diagonal (d a) i j ≤ _
+             simp only [Matrix.diagonal_apply]; split <;> simp [hd a ⟨ha.1.le, ha.2⟩ i]
+           _ ≤ _ := P.row_le a ⟨ha.1.le, ha.2⟩ i)
+  exact fun a ha => sub_nonneg.mp (H a ha)
+
+private def vel (a : ℝ) (v : ι → ℝ) (i : ι) := (P.G a).mulVec v i - P.q a i * (v i)^2
+
+private lemma flow_le_linear (x : ι → ℝ) (hx : 0 ≤ x) :
+    ∀ a ∈ Icc 0 P.B, P.Φ a x ≤ (P.Y a).mulVec x := by
+  apply P.linear_compare (fun a => P.Φ a x) (fun a => (P.Y a).mulVec x)
+    (fun a => P.vel a (P.Φ a x)) (fun a => (P.G a).mulVec ((P.Y a).mulVec x))
+    (P.flow_cont x hx) (P.linear_cont x) (P.flow_deriv x hx) (P.linear_deriv x)
+    (by rw [P.flow_zero x hx, P.linear_zero])
+  intro a ha i; rw [Matrix.mulVec_sub]
+  change _ - _ ≤ _ - (_ - P.q a i * (P.Φ a x i)^2)
+  linarith [mul_nonneg (P.q_nonneg ⟨ha.1.le, ha.2⟩ i) (sq_nonneg (P.Φ a x i))]
+
+private lemma flow_mono {x y : ι → ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : x ≤ y) :
+    ∀ a ∈ Icc 0 P.B, P.Φ a x ≤ P.Φ a y := by
+  apply P.nonlinear_compare (fun a => P.Φ a x) (fun a => P.Φ a y)
+    (fun a => P.vel a (P.Φ a x)) (fun a => P.vel a (P.Φ a y))
+    (P.flow_cont x hx) (P.flow_cont y hy) (P.flow_deriv x hx) (P.flow_deriv y hy)
+    (P.flow_nonneg x hx) (P.flow_nonneg y hy) (by simpa [P.flow_zero _ hx, P.flow_zero _ hy])
+    (fun _ _ _ => le_rfl) (fun _ _ _ => le_rfl)
+
+end LogisticWindow
+end AgeStructuredPatch
