@@ -3,6 +3,7 @@
 ## Minimal polynomials
 
 - [Integrality via a lift of the minimal polynomial](is-integral-iff-mem-lifts.md)
+- [Dividing a minimal polynomial by a root factor](dividing-a-minimal-polynomial-by-a-root-factor/README.md)
 - [Integrality via the coefficients of the minimal polynomial](is-integral-iff-coeff-mem-range.md)
 
 ## Integrally closed domains
