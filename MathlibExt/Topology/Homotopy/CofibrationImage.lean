@@ -11,8 +11,7 @@ module
 public import MathlibExt.Topology.Homotopy.Cofibration
 public import Mathlib.Topology.Homotopy.Contractible
 public import Mathlib.Topology.Sets.Opens
-import MathlibExt.Topology.Category.TopCat.MappingCone
-import MathlibExt.Topology.Category.TopCat.PushoutOpenComplement
+import MathlibExt.Topology.Category.TopCat.Suspension
 import Mathlib.Topology.Instances.Shrink
 import Mathlib.Logic.Small.Set
 
@@ -20,9 +19,9 @@ import Mathlib.Logic.Small.Set
 # A Hurewicz cofibration is an embedding onto a neighbourhood retract
 
 The map version of homotopy extension does not assume injectivity, closedness or any separation
-axioms. Testing it on the cone of the source detects the subspace topology. Away from the apex,
-cone coordinates give a left inverse on one open neighbourhood of the image. The map version
-is equivalent to being an embedding whose range has the usual subspace extension property.
+axioms. Testing it on the cone of the source detects the subspace topology. For nonempty sources,
+pulling back the lower-cone projection gives a left inverse on an open neighbourhood of the image.
+The map version is equivalent to being an embedding whose range has the subspace extension property.
 
 ## References
 
@@ -121,45 +120,6 @@ public theorem isEmbedding (hi : i.IsHurewiczCofibration) : IsEmbedding i := by
   rw [show f ∘ i = (TopCat.of A).coneBase from funext hf]
   exact (TopCat.of A).coneBase_isEmbedding
 
-private abbrev offTip (X : TopCat.{u}) : Set X.cone := {z | X.coneHeight z ≠ 1}
-
-private lemma open_offTip (X : TopCat.{u}) : IsOpen (offTip X) := by
-  have ho : IsOpen ({1}ᶜ : Set unitInterval) := isClosed_singleton.isOpen_compl
-  have he : offTip X = (fun z ↦ TopCat.I.homeomorph (X.coneHeight z)) ⁻¹' ({1}ᶜ : Set I) := by
-    ext z
-    change X.coneHeight z ≠ 1 ↔ TopCat.I.homeomorph (X.coneHeight z) ≠ 1
-    rw [← TopCat.I.homeomorph_one, TopCat.I.homeomorph.injective.ne_iff]
-  rw [he]; exact ho.preimage (TopCat.I.homeomorph.continuous.comp X.coneHeight.hom.continuous)
-
-private lemma base_mem (X : TopCat.{u}) (a : X) : X.coneBase a ∈ offTip X := by
-  have ht : X.coneHeight (X.coneBase a) = 0 :=
-    ConcreteCategory.congr_hom (TopCat.coneCylinder_coneHeight X) (a, (0 : TopCat.I))
-  change X.coneHeight (X.coneBase a) ≠ 1
-  rw [ht]
-  exact fun h ↦ zero_ne_one (congrArg (fun t : TopCat.I ↦ (TopCat.I.homeomorph t : ℝ)) h)
-
-private def offTipChart (X : TopCat.{u}) : (X.coneCylinder ⁻¹' offTip X) ≃ₜ (offTip X) := by
-  apply IsHomeomorph.homeomorph ((offTip X).restrictPreimage X.coneCylinder)
-  have sq := (IsPushout.of_hasPushout (TopCat.ι₁ : X ⟶ X ⊗ TopCat.I)
-    (TopCat.isTerminalPUnit.from X)).flip
-  apply TopCat.isHomeomorph_restrictPreimage_inr_of_isPushout sq (open_offTip X)
-  · apply Set.eq_empty_iff_forall_notMem.mpr
-    intro z hz
-    exact hz (ConcreteCategory.congr_hom (TopCat.conePoint_coneHeight X) z)
-  · rintro z hz ⟨a, rfl⟩
-    exact hz (ConcreteCategory.congr_hom (TopCat.coneCylinder_coneHeight X) (a, (1 : TopCat.I)))
-
-private def recover (X : TopCat.{u}) : C(offTip X, X) :=
-  ⟨fun z ↦ ((offTipChart X).symm z).val.1,
-    (CartesianMonoidalCategory.fst X TopCat.I).hom.continuous.comp
-      (continuous_subtype_val.comp (offTipChart X).symm.continuous)⟩
-
-private lemma recover_base (X : TopCat.{u}) (a : X) :
-    recover X ⟨X.coneBase a, base_mem X a⟩ = a := by
-  let z : X.coneCylinder ⁻¹' offTip X := ⟨(a, 0), base_mem X a⟩
-  change ((offTipChart X).symm ((offTipChart X) z)).val.1 = a
-  rw [Homeomorph.symm_apply_apply]
-
 /-- **The image of a cofibration is a retract of an open neighbourhood.**
 For a Hurewicz cofibration $i:A\to B$ there is an open set $V\subseteq B$ containing $i(A)$
 such that $i$, regarded as a map $A\to V$, admits a continuous left inverse $V\to A$.
@@ -171,15 +131,30 @@ by extending a homotopy. The open-neighbourhood retraction is derived here. -/
 public theorem exists_neighborhood_leftInverse (hi : i.IsHurewiczCofibration) :
     ∃ (V : Opens B) (j : C(A, V)) (r : C(V, A)), (∀ a, (j a).val = i a) ∧
       Function.LeftInverse r j := by
-  obtain ⟨f, h⟩ := endpoint hi
-  let X := TopCat.of A
-  let V : Opens B := ⟨f ⁻¹' offTip X, (open_offTip X).preimage f.continuous⟩
-  have hiV (a : A) : i a ∈ V := by change f (i a) ∈ offTip X; rw [h]; exact base_mem X a
-  let j : C(A, V) := ⟨fun a ↦ ⟨i a, hiV a⟩, i.continuous.subtype_mk hiV⟩
-  let t : C(V, offTip X) := ⟨fun b ↦ ⟨f b.val, b.2⟩,
-    (f.continuous.comp continuous_subtype_val).subtype_mk (fun b : V ↦ b.2)⟩
-  refine ⟨V, j, (recover X).comp t, fun _ ↦ rfl, fun a ↦ ?_⟩
-  exact (congrArg (recover X) (Subtype.ext (h a))).trans (recover_base X a)
+  cases isEmpty_or_nonempty A with
+  | inl hA =>
+    let V : Opens B := ⊥
+    let r : C(V, A) := ⟨fun z ↦ z.property.elim,
+      continuous_iff_continuousAt.mpr fun z ↦ z.property.elim⟩
+    exact ⟨V, ⟨isEmptyElim, continuous_of_discreteTopology⟩, r, isEmptyElim, isEmptyElim⟩
+  | inr hA =>
+    obtain ⟨f, hf⟩ := endpoint hi
+    let X := TopCat.of A
+    have : Nonempty X := hA
+    have ho : IsOpen (TopCat.coneLowerSet X) := isOpen_Iio.preimage
+      (continuous_subtype_val.comp
+        (TopCat.I.homeomorph.continuous.comp X.coneHeight.hom.continuous))
+    let V : Opens B := ⟨f ⁻¹' TopCat.coneLowerSet X, ho.preimage f.continuous⟩
+    have hV (a : A) : i a ∈ V := by
+      change f (i a) ∈ TopCat.coneLowerSet X
+      rw [hf]; exact (TopPair.coneBaseToLower X a).property
+    let j : C(A, V) := ⟨fun a ↦ ⟨i a, hV a⟩, i.continuous.subtype_mk hV⟩
+    let liftF : C(V, TopCat.coneLowerSet X) := ⟨fun z ↦ ⟨f z.val, z.property⟩,
+      (f.continuous.comp continuous_subtype_val).subtype_mk (fun z : V ↦ z.property)⟩
+    refine ⟨V, j, (TopCat.coneLowerProjection X).hom.comp liftF, fun _ ↦ rfl, fun a ↦ ?_⟩
+    have he : liftF (j a) = TopPair.coneBaseToLower X a := Subtype.ext (hf a)
+    exact (congrArg (TopCat.coneLowerProjection X) he).trans
+      (ConcreteCategory.congr_hom (TopCat.coneBaseToLower_coneLowerProjection X) a)
 
 /-- **Cofibrations are precisely the embeddings whose ranges have homotopy extension.**
 A continuous map $i:A\to B$ has homotopy extension if and only if it embeds $A$ in $B$
