@@ -32,7 +32,9 @@ any two words of $C$ that agree on that set agree at $i$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, Definitions 19.2.1–19.2.2. -/
+version of August 26, 2025, §19.2, Definitions 19.2.1–19.2.2, p. 380, define message-symbol and
+all-symbol locality for linear codes with a distance requirement. Here the recovery condition
+alone is isolated at one coordinate of any block code, using agreement on a fixed repair set. -/
 def LocallyRecoverableAt {α : Type*} {n : ℕ} (C : Set (Fin n → α)) (r : ℕ) (i : Fin n) : Prop :=
   ∃ R : Finset (Fin n), i ∉ R ∧ R.card ≤ r ∧
     ∀ x ∈ C, ∀ y ∈ C, (∀ j ∈ R, x j = y j) → x i = y i
