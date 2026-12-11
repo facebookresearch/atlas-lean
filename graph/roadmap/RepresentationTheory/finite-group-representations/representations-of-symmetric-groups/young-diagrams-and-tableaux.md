@@ -16,5 +16,6 @@ A *Young tableau* of shape $\lambda$ is a filling of the $n$ squares of $Y_\lamb
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.12, Definition 5.12.1 (p. 112) and the paragraph after it (p. 113).
-- The same definitions are Definition 4.35 and the paragraph after it, p. 58, of the earlier lecture-notes version, arXiv:0901.0827v5.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.12, Definition 5.12.1 (p. 112) and the following paragraph (p. 113).
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Definition 4.35 and following paragraph, p. 58.
+- A. Savage, [*Modern Group Theory*](https://alistairsavage.ca/mat5145/notes/MAT5145-Modern_group_theory.pdf), Fall 2017, §§3.1.2–3.1.3, pp. 81–82 (diagrams and tableaux; positions are ordered by row, then column, rather than column, then row as here), and §3.1.4, p. 85 (the row-by-row filling).

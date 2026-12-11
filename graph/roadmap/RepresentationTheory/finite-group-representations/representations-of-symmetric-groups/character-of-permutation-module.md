@@ -21,5 +21,6 @@ $$\prod_{m \ge 1} H_m(x)^{i_m}.$$
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.14, Theorem 5.14.3 with its footnote, p. 117; the classes $C_{\mathbf{i}}$ and the power sums $H_m$ are introduced on p. 116.
-- The same theorem is Theorem 4.46, p. 60, of the earlier lecture-notes version, arXiv:0901.0827v5.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.14, Theorem 5.14.3 and footnote, p. 117; p. 116.
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Theorem 4.46, p. 60.
+- Y. Zhao, [*Young Tableaux and the Representations of the Symmetric Group*](https://yufeizhao.com/research/youngtab-hcmr.pdf), Harvard College Mathematics Review 2.2, §4.3, Proposition 11, p. 37 (the coefficient formula with one variable per part of the diagram).
