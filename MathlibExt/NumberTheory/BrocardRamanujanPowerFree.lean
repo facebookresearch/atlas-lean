@@ -162,6 +162,8 @@ private theorem sq_ne_of_between {m x : ℕ} (a : ℕ) (hlo : a ^ 2 < m)
 
 end BrocardRamanujanPowerFree
 
+-- `2 ≤ k` is already part of `IsPowerFree`, so the statement's `hk` is not needed.
+set_option linter.unusedVariables false in
 open BrocardRamanujanPowerFree in
 /-- **Brocard–Ramanujan solutions with $x - 1$ or $x + 1$ power-free are finite.** For every
 natural number $k \ge 2$, there are only finitely many pairs of natural numbers $(n, x)$ with
@@ -173,8 +175,6 @@ sentence (`integers-2025-A71-thm-1`). -/
 public theorem brocardRamanujan_powerFree_finite (k : ℕ) (hk : 2 ≤ k) :
     {p : ℕ × ℕ | p.1 ! + 1 = p.2 ^ 2 ∧
       ((p.2 - 1).IsPowerFree k ∨ (p.2 + 1).IsPowerFree k)}.Finite := by
-  -- `2 ≤ k` is already part of `IsPowerFree`, so the statement's `hk` is not needed.
-  have _ := hk
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
     (Nat.eventually_mul_pow_lt_factorial_sub 4 ⌈Real.exp (3 * k)⌉₊ 0)
   refine ((Set.finite_Iio (N + 1)).prod (Set.finite_Iic ((N + 1)! + 1))).subset ?_
