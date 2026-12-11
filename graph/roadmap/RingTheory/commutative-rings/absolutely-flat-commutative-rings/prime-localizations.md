@@ -29,10 +29,11 @@ The reducedness requirement is part of the second condition; no Noetherian hypot
 - [Flatness over a localization and over the original semiring](flatness-after-localization.md)
 - [A maximal-localization test for flatness over the base](testing-over-the-base.md)
 - [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-ideal-criterion.md)
+- [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
 
 ## Expansion
 
-For the forward implication, the proof of Stacks 092F uses idempotent generators of pure principal ideals and the link between their vanishing sets and the absence of strict prime chains. The converse uses flatness over fields and the local flatness criterion. These links must be assembled for the ring-wide equivalence.
+The forward direction of Stacks 092F uses the [idempotent-generator criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/IdempotentFG.lean#L20 "Ideal.isIdempotentElem_iff_of_fg") for finitely generated ideals, [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md), and the [criterion relating closed standard opens to maximality of every prime](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4758-L4774). The reverse direction uses [flatness of free modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/Basic.lean#L232 "Module.Flat.of_free") over each field localization, followed by the localization test.
 
 ## Sources
 

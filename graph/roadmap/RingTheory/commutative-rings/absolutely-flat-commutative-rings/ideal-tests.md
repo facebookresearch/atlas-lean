@@ -16,6 +16,7 @@ The square in these tests is an ideal product; the last condition does not ask t
 - [Ideal of a ring](../ideal.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Submodule](../../../Algebra/modules/submodule.md)
 
 ## Proof depends on
 
@@ -26,6 +27,8 @@ The square in these tests is an ideal product; the last condition does not ask t
 - [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
 
 ## Expansion
+
+Condition (2) uses [complementary submodules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Disjoint.lean#L312 "IsCompl") of the regular module. For condition (4), the [product of principal ideals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L413 "Ideal.span_singleton_mul_span_singleton") specializes to $(x)^2=(x^2)$.
 
 The proof in Altman–Kleiman (10.9), p. 192, uses (10.8) on direct-summand ideals and (9.26) on testing flatness. The graph still needs the comparison between the splitting of a finite ideal and flatness of its quotient in that proof.
 

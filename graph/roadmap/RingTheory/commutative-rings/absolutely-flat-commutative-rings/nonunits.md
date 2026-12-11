@@ -6,7 +6,7 @@ Suppose $R$ is an absolutely flat commutative ring with identity. For every elem
 
 - [Absolutely flat commutative ring](definition.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 

@@ -7,18 +7,20 @@ Let $(K_i)_{i\in I}$ be a family of fields. With coordinatewise operations the r
 - [Absolutely flat commutative ring](definition.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Products of rings and fields](../../ideals-and-constructions/products-of-rings-and-fields/README.md)
 
 ## Proof depends on
 
 - [Ideal tests for absolute flatness](ideal-tests.md)
 - [Absolute flatness via primes and local fields](prime-localizations.md)
 - [Ideal of a ring](../ideal.md)
-- [Products of rings and fields](../../ideals-and-constructions/products-of-rings-and-fields/README.md)
 
 ## Expansion
 
-The proof of Stacks 092G chooses, for each tuple, an idempotent with the same principal ideal by inspecting its zero coordinates. The graph still needs that assertion for arbitrary products, not just decompositions with finitely many factors.
+The statement uses the [coordinatewise ring structure on an arbitrary product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Pi.lean#L95 "Pi.commRing"). The proof of Stacks 092G needs an idempotent tuple generating the same principal ideal as a given tuple, for an arbitrary index set. The coordinate restriction and finite product decompositions do not establish this step.
+
+## Related reading
+
+- [Products of rings and fields](../../ideals-and-constructions/products-of-rings-and-fields/README.md)
 
 ## Sources
 
