@@ -74,10 +74,11 @@ theorem mem_binaryInteriorSquare_iff (w : List Bool) :
 /-- **Six is the sharp threshold for an interior square.** Every binary word of length at
 least six has a square with a letter to spare on either side. Some word of length five does not.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 4(o), printed p. 23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(o), p.
+23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This sharp cutoff strengthens the requested regularity conclusion. -/
+The exercise asks whether binary words with a nonempty square and nonempty margins form a
+regular language. It gives no length cutoff; the sharp threshold six is proved here. -/
 theorem binaryInteriorSquare_sharp_threshold :
     (∀ w : List Bool, 6 ≤ w.length → w ∈ binaryInteriorSquare) ∧
       ∃ w : List Bool, w.length = 5 ∧ w ∉ binaryInteriorSquare := by
