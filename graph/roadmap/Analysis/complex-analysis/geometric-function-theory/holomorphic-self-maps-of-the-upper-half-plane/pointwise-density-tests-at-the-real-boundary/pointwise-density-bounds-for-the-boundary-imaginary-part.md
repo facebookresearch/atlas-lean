@@ -17,4 +17,4 @@ Thus wherever the symmetric density exists, the vertical boundary value of the i
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=137), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4, Theorem 3.26, (3.109), pp. 125–126, and Theorem 3.27, (3.110)–(3.111), p. 126; representation (3.96), p. 121.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.4](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=137), Theorem 3.20, (3.94)–(3.96), p. 121; Theorems 3.26–3.27, (3.109)–(3.111), pp. 125–126. The local arctangent estimates are printed on p. 126. For measures of infinite total mass the weighted tail estimate above supplies the step not justified by the total-mass bound on p. 125.
