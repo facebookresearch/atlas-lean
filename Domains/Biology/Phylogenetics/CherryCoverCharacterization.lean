@@ -669,12 +669,12 @@ private theorem network_erase_multifurcation_leaf {ρ t x : V} {G : Finset (V ×
   have hs : G.erase (t, x) ⊆ G := Finset.erase_subset _ _
   obtain ⟨rank, hrank⟩ := hN.1
   refine ⟨⟨rank, fun e he => hrank _ (hs he)⟩, ?_, ?_, ?_⟩
-  · simpa only [par_erase, if_neg hxr.symm] using hN.2.1
-  · simpa only [child_erase, if_neg htr.symm] using hN.2.2.1
+  · simpa only [par_erase, ite_eq_right hxr.symm] using hN.2.1
+  · simpa only [child_erase, ite_eq_right htr.symm] using hN.2.2.1
   · intro v hv
     obtain ⟨hvr, hv⟩ := Finset.mem_erase.mp hv
     have hv' : v ∈ G.image Prod.fst ∪ G.image Prod.snd :=
-      Finset.union_subset_union (Finset.image_mono hs) (Finset.image_mono hs) hv
+      Finset.union_subset_union (Finset.image_mono Prod.fst hs) (Finset.image_mono Prod.snd hs) hv
     have hcase := hN.2.2.2 v (Finset.mem_erase.mpr ⟨hvr, hv'⟩)
     have hvx : v ≠ x := by
       rintro rfl
@@ -682,12 +682,12 @@ private theorem network_erase_multifurcation_leaf {ρ t x : V} {G : Finset (V ×
       · obtain ⟨e, he, heq⟩ := Finset.mem_image.mp h
         exact tail_ne_leaf (hs he) hl heq
       · exact hpar h
-    rw [par_erase, if_neg hvx, child_erase]
+    rw [par_erase, ite_eq_right hvx, child_erase]
     by_cases hvt : v = t
     · subst v
-      simp only [if_pos rfl, Finset.card_erase_of_mem (mem_child.mpr hx)]
+      simp only [ite_eq_left rfl, Finset.card_erase_of_mem (mem_child.mpr hx)]
       rcases hcase with h | h <;> omega
-    · simpa only [if_neg hvt] using hcase
+    · simpa only [ite_eq_right hvt] using hcase
 
 private theorem lower_leaf_time {ρ y : V} {G T : Finset (V × V)} {F : V × V → V}
     {time : V → ℕ} (hN : IsNetwork ρ G) (s : TimedSupport ρ G T F time)
@@ -697,7 +697,7 @@ private theorem lower_leaf_time {ρ y : V} {G T : Finset (V × V)} {F : V × V �
   have hle (v : V) : L v ≤ time v := by dsimp [L]; split <;> omega
   refine ⟨s.sub, s.parent, s.child, ?_, ?_⟩
   · intro e he hr
-    rw [if_neg (tail_ne_leaf (s.sub he) hy)]
+    rw [ite_eq_right (tail_ne_leaf (s.sub he) hy)]
     exact lt_of_le_of_lt (hle _) (s.vertical _ he hr)
   · intro m hm
     obtain ⟨hf, hret, hrest⟩ := s.side _ hm
@@ -705,9 +705,9 @@ private theorem lower_leaf_time {ρ y : V} {G T : Finset (V × V)} {F : V × V �
     have hny : m.2 ≠ y := by
       intro hh
       exact hnt (support_leaf_arc hN s hg (hh ▸ hy))
-    rw [if_neg hny]
+    rw [ite_eq_right hny]
     exact ⟨hf, lt_of_le_of_lt (hle _) hret, fun x hx => by
-      rw [if_neg (tail_ne_leaf hg hy)]
+      rw [ite_eq_right (tail_ne_leaf hg hy)]
       exact lt_of_le_of_lt (hle _) (hrest x hx)⟩
 
 private theorem timed_erase_cherry {ρ t x y : V} {G T : Finset (V × V)} {F : V × V → V}
@@ -723,25 +723,26 @@ private theorem timed_erase_cherry {ρ t x y : V} {G T : Finset (V × V)} {F : V
     s.sub (Finset.mem_erase.mp he).2⟩, ?_, ?_, ?_, ?_⟩
   · intro v hv
     have hvx : v ≠ x := fun h => erase_leaf_head hN hx hlx (h ▸ hv)
-    rw [par_erase, if_neg hvx]
-    exact s.parent _ (Finset.image_mono hsub hv)
+    rw [par_erase, ite_eq_right hvx]
+    exact s.parent _ (Finset.image_mono Prod.snd hsub hv)
   · intro u hu
     by_cases h : u = t
     · subst u; exact ⟨y, mem_child.mpr hty⟩
-    · rw [child_erase, if_neg h]
-      exact s.child _ (Finset.image_mono hsub hu)
+    · rw [child_erase, ite_eq_right h]
+      exact s.child _ (Finset.image_mono Prod.fst hsub hu)
   · intro e he hr
     exact s.vertical _ (Finset.mem_erase.mp he).2 hr
   · intro m hm
     obtain ⟨hgm, htm⟩ := Finset.mem_sdiff.mp hm
     obtain ⟨hne', hgm⟩ := Finset.mem_erase.mp hgm
-    have hold := s.side m (Finset.mem_sdiff.mpr ⟨hgm, fun h => htm (Finset.mem_erase.mpr ⟨hne', h⟩)⟩)
+    have hold := s.side m (Finset.mem_sdiff.mpr
+      ⟨hgm, fun h => htm (Finset.mem_erase.mpr ⟨hne', h⟩)⟩)
     have hlow (z : V) (hz : z ∈ children (G.erase (t, x)) m.2) : time z < time m.1 :=
       hold.2.2 _ (mem_child.mpr (hsub (mem_child.mp hz)))
     by_cases h : m.1 = t
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       exact ⟨h ▸ hty, hzero ▸ lt_of_le_of_lt (Nat.zero_le _) hold.2.1, hlow⟩
-    · simp only [if_neg h]
+    · simp only [ite_eq_right h]
       exact ⟨Finset.mem_erase.mpr ⟨fun he => h (congrArg Prod.fst he), hold.1⟩, hold.2.1, hlow⟩
 
 /-- Picking either orientation of an ordinary leaf cherry at a multifurcation preserves
@@ -761,8 +762,10 @@ theorem acyclicCover_pick_multifurcating_cherry {ρ t x y : V} {G : Finset (V ×
   have small := timed_erase_cherry hN s' hx hy hlx hly hne (by simp)
   have hc := acyclic_of_timed (network_erase_multifurcation_leaf hN hx hlx ht) small
   have hdeg : (children (G.erase (t, x)) t).card ≠ 1 := by
-    rw [child_erase, if_pos rfl, Finset.card_erase_of_mem (mem_child.mpr hx)]
+    rw [child_erase, ite_eq_left rfl, Finset.card_erase_of_mem (mem_child.mpr hx)]
     omega
-  simpa only [pick, if_pos rfl, suppress, hdeg, and_false, if_false] using Exists.intro _ hc
+  have heq : pick G (t, x) (t, y) = G.erase (t, x) := by simp [pick, suppress, hdeg]
+  rw [heq]
+  exact ⟨_, hc⟩
 
 end Phylogenetics.CherryCover
