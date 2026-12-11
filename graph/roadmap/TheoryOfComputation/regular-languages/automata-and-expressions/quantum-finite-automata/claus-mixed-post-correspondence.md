@@ -1,14 +1,19 @@
 # Mixed Post correspondence on Claus instances
 
-Let $\Sigma=\{s_1,\ldots,s_n\}$, with $n\ge 9$. Bell and Hirvensalo call a mixed Post
-correspondence instance a *Claus instance* if its minimal solution words have the form
+Let $\Sigma=\{s_1,\ldots,s_n\}$, with $n\ge 9$. Bell and Hirvensalo's Claus restriction
+prescribes the form of the minimal mixed solution words:
 
 $$
 s_1 v s_n,\qquad v\in(\Sigma\setminus\{s_1,s_n\})^*.
 $$
 
-Even for Claus instances, there is no algorithm deciding whether the two given morphisms
-from $\Sigma^*$ to words over a binary alphabet admit a mixed solution.
+For the mixed problem, the proof of Halava, Harju and Hirvensalo's Theorem 13 chooses a
+solution $w$ of **minimum length**: no nonempty mixed solution of the same pair $(h,g)$ has
+fewer letters than $w$. This differs from the meaning of *minimal* for ordinary PCP solutions
+in their §2: not a concatenation of shorter ordinary solutions.
+
+Bell and Hirvensalo's Theorem 2 states that even for Claus instances, there is no algorithm
+deciding whether two given morphisms from $\Sigma^*$ to binary words admit a mixed solution.
 
 ## Depends on
 

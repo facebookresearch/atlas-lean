@@ -9,11 +9,9 @@ $$
 
 then every $c_i$ is zero.
 
-## Expansion
+## Proof depends on
 
-The field-extension argument in Theorem 3 computes the degree of the field obtained by
-adjoining square roots of pairwise coprime square-free radicands. Separate that degree
-calculation from its linear-independence consequence for these primes.
+- [Degree after adjoining square roots of coprime square-free integers](degree-after-adjoining-square-roots.md)
 
 ## Sources
 
