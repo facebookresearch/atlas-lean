@@ -21,8 +21,10 @@ import Mathlib.Analysis.SpecialFunctions.Stirling
 Throughout, `log` is natural. The two half-parameter rising factorials contribute
 only bounded errors; the `log n / 2` term comes from the normalizing factorial.
 
-Reference: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-§13.5, equations (13.27)–(13.29) and the expected-redundancy formula on p. 254.
+Reference: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
+edition of 16 August 2024, §13.5, pp. 253–254: the KT assignment, add-half rule and worst
+expected rounded redundancy. The uniform one-nat countwise estimate is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 @[expose] public section
@@ -91,7 +93,9 @@ private lemma halfRemainder_mem (m : ℕ) :
 
 /-- **Pointwise KT regret in nats.** Uniformly in the counts (including zero counts), the
 negative log likelihood minus the fitted Bernoulli negative log likelihood differs from
-`log n / 2` by at most one nat. Polyanskiy–Wu, §§13.5 and 13.7. -/
+`log n / 2` by at most one nat.
+The uniform one-nat estimate is proved here; Polyanskiy–Wu, §13.7, p. 260, gives the asymptotic
+maximum regret. -/
 private theorem abs_kt_countwise_regret_sub_half_log_le_one (a b : ℕ) (hn : 0 < a + b) :
     let n : ℝ := (a + b : ℕ)
     |-log (dirichletMarginal (fun _ : Bool ↦ 1 / 2) (fun x ↦ if x then a else b)) -
