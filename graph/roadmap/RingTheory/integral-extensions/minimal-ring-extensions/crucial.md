@@ -6,13 +6,11 @@ isomorphism. This ideal is maximal, and $R_M\subsetneq S_M$ is itself minimal.
 For every prime $P\ne M$ of $R$ the map $R_P\to S_P$ is an isomorphism. Here
 $S_P=(R\setminus P)^{-1}S$ in both cases.
 
-Equivalently, the support of the $R$-module $S/R$ is $\{M\}$. If the extension is
-integral, $M$ is the conductor $(R:S)=\{r\in R:rS\subseteq R\}$.
+If the extension is integral, $M$ is the conductor $(R:S)=\{r\in R:rS\subseteq R\}$.
 
 ## Depends on
 
 - [Minimal extension of commutative rings](minimal.md)
-- [Support of a module](../../modules/module-support.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Conductor ideal of a subalgebra](../../dedekind-domains/conductor-ideal/conductor-ideal.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../integral-extension.md)
