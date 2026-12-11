@@ -35,3 +35,21 @@ example : ¬ Represents 0 {{1, 3}} quartet := by
 
 example : ¬ Represents 0 ∅ quartet := by
   simp [Represents, IsTreeOn, Displays, Compatible, quartet]
+
+private def specialist : Bool → Finset (Finset (Fin 4))
+  | false => {{1, 2}}
+  | true => ∅
+
+private theorem specialist_valid (i : Bool) : IsTreeOn univ 0 (specialist i) := by
+  cases i <;> unfold IsTreeOn Compatible specialist <;> decide
+
+/-! A star and a resolved quartet have no ordinary majority split. The star does not contradict
+its partner, so the same split survives (+) consensus. -/
+
+example : ({1, 2} : Finset (Fin 4)) ∉ strictMajority specialist := by decide
+
+example : ({1, 2} : Finset (Fin 4)) ∈ majorityPlus 0 (plenaryProfile 0 specialist specialist_valid) := by
+  classical
+  rw [(majorityPlus_plenary 0 specialist specialist_valid).1]
+  have h : Compatible ({1, 2} : Finset (Fin 4)) {1, 2} := by unfold Compatible; decide
+  simp [supportedSplits, Fintype.univ_bool, specialist, h]
