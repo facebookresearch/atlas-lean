@@ -24,11 +24,6 @@ open scoped ENNReal unitInterval
 
 namespace MathlibExt.InformationTheory
 
-private lemma ereal_eq_coe (a b : unitInterval) :
-    _root_.InformationTheory.binaryRelativeEntropy a b =
-      ((binaryRelativeEntropy a b : ℝ≥0∞) : EReal) :=
-  (_root_.InformationTheory.binaryRelativeEntropy_spec a b).2.2.2.2.2.2.2.2.1
-
 /-- **Three-point inequality for the binary relative entropy.** Let $d$ be the binary relative
 entropy of Lattimore and Szepesvári: for $a, b \in [0, 1]$,
 $d(a, b) = a \log(a/b) + (1 - a) \log((1 - a)/(1 - b))$ in nats, with values in
@@ -39,9 +34,9 @@ $d(p, q - \varepsilon) \le d(p, q) - d(q - \varepsilon, q) \le d(p, q) - 2 \vare
 with the differences taken in the extended reals.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-DOI 10.1017/9781108571401, authors’ online edition
-https://tor-lattimore.com/downloads/book/book.pdf, Definition 10.1, p. 133, and Lemma 10.2(c), p.
-134 (states both inequalities for $p, q, \varepsilon \in [0, 1]$ with
+DOI 10.1017/9781108571401, https://tor-lattimore.com/downloads/book/book.pdf,
+Definition 10.1, authors’ online edition, p. 133, and Lemma 10.2(c), authors’ online edition,
+p. 134 (states both inequalities for $p, q, \varepsilon \in [0, 1]$ with
 $p \le q - \varepsilon \le q$); proved here under the additional hypothesis $d(p, q) < \infty$. -/
 theorem ereal_binaryRelativeEntropy_three_point {p q r : unitInterval} {ε : ℝ}
     (hr : (r : ℝ) = q - ε) (hpr : p ≤ r) (hrq : r ≤ q)
@@ -52,8 +47,9 @@ theorem ereal_binaryRelativeEntropy_three_point {p q r : unitInterval} {ε : ℝ
       _root_.InformationTheory.binaryRelativeEntropy p q -
           _root_.InformationTheory.binaryRelativeEntropy r q ≤
         _root_.InformationTheory.binaryRelativeEntropy p q - ((2 * ε ^ 2 : ℝ) : EReal) := by
-  rw [ereal_eq_coe] at hfin
-  rw [ereal_eq_coe p r, ereal_eq_coe p q, ereal_eq_coe r q]
+  rw [ereal_binaryRelativeEntropy_eq_coe] at hfin
+  rw [ereal_binaryRelativeEntropy_eq_coe p r, ereal_binaryRelativeEntropy_eq_coe p q,
+    ereal_binaryRelativeEntropy_eq_coe r q]
   have hpq : binaryRelativeEntropy p q ≠ ∞ := fun h => by
     rw [h, EReal.coe_ennreal_top] at hfin
     exact lt_irrefl _ hfin
@@ -84,7 +80,8 @@ theorem ereal_binaryRelativeEntropy_three_point {p q r : unitInterval} {ε : ℝ
       have hsq : ε ^ 2 = ((r : ℝ) - q) ^ 2 := by
         rw [hr]
         ring
-      rw [toReal_binaryRelativeEntropy hq0 hq1, hsq]
+      rw [binaryRelativeEntropy_eq_ofReal r q (fun h => absurd h hq0) (fun h => absurd h hq1),
+        ENNReal.toReal_ofReal ((mul_nonneg zero_le_two (sq_nonneg _)).trans hpk), hsq]
       exact hpk
   rw [← EReal.coe_ennreal_toReal hpr', ← EReal.coe_ennreal_toReal hpq,
     ← EReal.coe_ennreal_toReal hrq', ← EReal.coe_sub, ← EReal.coe_sub]

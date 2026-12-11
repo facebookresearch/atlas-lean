@@ -304,12 +304,13 @@ theorem eventually_le_of_isConsistent [NeZero k] {π : Policy k}
       ∀ᶠ n : ℕ in atTop, c * Real.log n ≤ regret (bernoulliBandit p) π n := by
   obtain ⟨hT, hR⟩ := le_liminf_div_log_of_isConsistent hπ hp
   have h1 := maxProb_lt_one hp
+  have hfin : ∀ i, binaryRelativeEntropy (p i) (maxProb p) ≠ ⊤ := fun i ↦
+    (MathlibExt.InformationTheory.binaryRelativeEntropy_eq_top_iff _ _).not.2
+      (by simp [(pos_maxProb hp).ne', h1.ne])
   have hd : ∀ i, p i < maxProb p →
       binaryRelativeEntropy (p i) (maxProb p) =
         ENNReal.ofReal (binaryRelativeEntropy (p i) (maxProb p)).toReal :=
-    fun i _ ↦ (ENNReal.ofReal_toReal
-      (MathlibExt.InformationTheory.binaryRelativeEntropy_ne_top_of_le (le_maxProb p i)
-        h1.ne)).symm
+    fun i _ ↦ (ENNReal.ofReal_toReal (hfin i)).symm
   refine ⟨fun i hi c hc ↦ ?_, fun c hc ↦ ?_⟩
   · have hpos := MathlibExt.InformationTheory.toReal_binaryRelativeEntropy_pos hi.ne
       (pos_maxProb hp).ne' h1.ne
@@ -326,8 +327,7 @@ theorem eventually_le_of_isConsistent [NeZero k] {π : Policy k}
     have hi' := (mem_filter.1 hi).2
     rw [ENNReal.ofReal_div_of_pos (MathlibExt.InformationTheory.toReal_binaryRelativeEntropy_pos
         hi'.ne (pos_maxProb hp).ne' h1.ne),
-      ENNReal.ofReal_toReal (MathlibExt.InformationTheory.binaryRelativeEntropy_ne_top_of_le
-        (le_maxProb p i) h1.ne)]
+      ENNReal.ofReal_toReal (hfin i)]
 
 /-- **Consistency over the interior Bernoulli class from logarithmic pull counts.** Let $\pi$ be
 a policy for $k$ arms. Suppose that for all success probabilities $p_1, \dots, p_k \in (0, 1)$

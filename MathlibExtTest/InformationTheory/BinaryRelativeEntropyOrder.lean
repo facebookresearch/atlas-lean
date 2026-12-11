@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
+import MathlibExt.InformationTheory.Pinsker
 
 open Set Filter Topology
 open scoped ENNReal NNReal unitInterval
@@ -49,23 +50,47 @@ private lemma symm_half : σ half = half := by
   rw [unitInterval.coe_symm_eq]
   norm_num [half]
 
-/-- `toReal_binaryRelativeEntropy`: the divergence of the point mass at zero from a fair coin
-is $\log 2$. -/
+/- Real values of the divergence at an interior reference parameter, through main's
+`binaryRelativeEntropy_eq_ofReal`; the two-term formula is nonnegative by main's binary Pinsker
+inequality. -/
+private lemma toReal_formula (x : unitInterval) {q : unitInterval} (hq0 : q ≠ 0)
+    (hq1 : q ≠ 1) : (binaryRelativeEntropy x q).toReal =
+      (x : ℝ) * Real.log (x / q) + (1 - (x : ℝ)) * Real.log ((1 - x) / (1 - q)) := by
+  rw [binaryRelativeEntropy_eq_ofReal x q (fun h => absurd h hq0) (fun h => absurd h hq1)]
+  exact ENNReal.toReal_ofReal ((mul_nonneg zero_le_two (sq_nonneg _)).trans
+    (MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc x.2.1 x.2.2
+      (unitInterval.coe_pos.2 (unitInterval.pos_iff_ne_zero.2 hq0))
+      (unitInterval.coe_lt_one.2 (unitInterval.lt_one_iff_ne_one.2 hq1))))
+
+/- Finiteness at an interior reference parameter, through main's
+`binaryRelativeEntropy_eq_top_iff`. -/
+private lemma ne_top_of_interior (x : unitInterval) {q : unitInterval} (hq0 : q ≠ 0)
+    (hq1 : q ≠ 1) : binaryRelativeEntropy x q ≠ ∞ :=
+  (binaryRelativeEntropy_eq_top_iff x q).not.2 (by simp [hq0, hq1])
+
+/-- The divergence of the point mass at zero from a fair coin is $\log 2$. -/
 private lemma toReal_zero_half : (binaryRelativeEntropy 0 half).toReal = Real.log 2 := by
-  rw [toReal_binaryRelativeEntropy half_ne_zero half_ne_one]
+  rw [toReal_formula 0 half_ne_zero half_ne_one]
   norm_num [half]
 
-/-- `toReal_binaryRelativeEntropy`: the divergence of the point mass at zero from
-$\mathrm{Ber}(3/4)$ is $\log 4$. -/
+/-- The divergence of the point mass at zero from $\mathrm{Ber}(3/4)$ is $\log 4$. -/
 private lemma toReal_zero_threeQuarter :
     (binaryRelativeEntropy 0 threeQuarter).toReal = Real.log 4 := by
-  rw [toReal_binaryRelativeEntropy threeQuarter_ne_zero threeQuarter_ne_one]
+  rw [toReal_formula 0 threeQuarter_ne_zero threeQuarter_ne_one]
   norm_num [threeQuarter]
 
-/-- `binaryRelativeEntropy_ne_top_of_le`: a parameter below a reference parameter in $(0, 1)$
-gives a finite divergence. -/
-example : binaryRelativeEntropy quarter half ≠ ∞ :=
-  binaryRelativeEntropy_ne_top_of_le quarter_le_half half_ne_one
+/-- `ereal_binaryRelativeEntropy_eq_coe` keeps the order of the arguments: the extended-real
+divergence of the point mass at zero from a fair coin is $\log 2$, while the divergence of a fair
+coin from the point mass at zero is $\infty$ in both forms. -/
+example : _root_.InformationTheory.binaryRelativeEntropy 0 half = ((Real.log 2 : ℝ) : EReal) ∧
+    binaryRelativeEntropy half 0 = ∞ ∧
+      _root_.InformationTheory.binaryRelativeEntropy half 0 = ⊤ := by
+  have htop : binaryRelativeEntropy half 0 = ∞ :=
+    (binaryRelativeEntropy_eq_top_iff half 0).2 (.inl ⟨rfl, half_ne_zero⟩)
+  refine ⟨?_, htop, ?_⟩
+  · rw [ereal_binaryRelativeEntropy_eq_coe,
+      ← EReal.coe_ennreal_toReal (ne_top_of_interior 0 half_ne_zero half_ne_one), toReal_zero_half]
+  · rw [ereal_binaryRelativeEntropy_eq_coe, htop, EReal.coe_ennreal_top]
 
 /-- `binaryRelativeEntropy_symm_symm`: $d(3/4, 1/2) = d(1/4, 1/2)$. -/
 example : binaryRelativeEntropy threeQuarter half = binaryRelativeEntropy quarter half := by
@@ -104,7 +129,7 @@ example : binaryRelativeEntropy 0 half ≤ binaryRelativeEntropy 0 1 ∧
 
 /-- `binaryRelativeEntropy_monotoneOn_right` with finite values: $\log 2 \le \log 4$. -/
 example : (binaryRelativeEntropy 0 half).toReal ≤ (binaryRelativeEntropy 0 threeQuarter).toReal :=
-  ENNReal.toReal_mono (binaryRelativeEntropy_ne_top_of_le unitInterval.nonneg' threeQuarter_ne_one)
+  ENNReal.toReal_mono (ne_top_of_interior 0 threeQuarter_ne_zero threeQuarter_ne_one)
     (binaryRelativeEntropy_monotoneOn_right 0 unitInterval.nonneg' unitInterval.nonneg'
       half_le_threeQuarter)
 
@@ -123,22 +148,13 @@ example : ∀ᶠ z : unitInterval × unitInterval in 𝓝 (1, 0),
     rw [(binaryRelativeEntropy_eq_top_iff 1 0).2 (.inl ⟨rfl, one_ne_zero⟩)]
     exact ENNReal.one_lt_top)
 
-/-- `lowerSemicontinuous_binaryRelativeEntropy_right` at $q = 0$: near $0$ the divergence of
-$\mathrm{Ber}(1/2)$ exceeds $1$. -/
-example : ∀ᶠ q : unitInterval in 𝓝 0, 1 < binaryRelativeEntropy half q :=
-  lowerSemicontinuous_binaryRelativeEntropy_right half 0 1 (by
-    change 1 < binaryRelativeEntropy half 0
-    rw [(binaryRelativeEntropy_eq_top_iff half 0).2 (.inl ⟨rfl, half_ne_zero⟩)]
-    exact ENNReal.one_lt_top)
-
 /-- `continuousAt_binaryRelativeEntropy` at $(0, 1/2)$, the endpoint $x = 0$ included: near
 this point the divergence stays below $d(0, 1/2) + 1$. -/
 example : ∀ᶠ z : unitInterval × unitInterval in 𝓝 (0, half),
     binaryRelativeEntropy z.1 z.2 < binaryRelativeEntropy 0 half + 1 := by
   have hc := continuousAt_binaryRelativeEntropy (x := 0) half_ne_zero half_ne_one
   have hlt : binaryRelativeEntropy 0 half < binaryRelativeEntropy 0 half + 1 :=
-    ENNReal.lt_add_right (binaryRelativeEntropy_ne_top_of_le unitInterval.nonneg' half_ne_one)
-      one_ne_zero
+    ENNReal.lt_add_right (ne_top_of_interior 0 half_ne_zero half_ne_one) one_ne_zero
   exact Filter.Tendsto.eventually hc (gt_mem_nhds hlt)
 
 /-- `continuousAt_toReal_binaryRelativeEntropy` at $(1, 1/2)$, the endpoint $x = 1$ included:
@@ -146,22 +162,10 @@ near this point the real divergence stays below $\log 2 + 1$. -/
 example : ∀ᶠ z : unitInterval × unitInterval in 𝓝 (1, half),
     (binaryRelativeEntropy z.1 z.2).toReal < Real.log 2 + 1 := by
   have h1 : (binaryRelativeEntropy 1 half).toReal = Real.log 2 := by
-    rw [toReal_binaryRelativeEntropy half_ne_zero half_ne_one]
+    rw [toReal_formula 1 half_ne_zero half_ne_one]
     norm_num [half]
   have h := Filter.Tendsto.eventually
     (continuousAt_toReal_binaryRelativeEntropy (x := 1) half_ne_zero half_ne_one)
-    (gt_mem_nhds (lt_add_one (binaryRelativeEntropy 1 half).toReal))
-  rwa [h1] at h
-
-/-- `continuousAt_toReal_binaryRelativeEntropy_right` for the point mass at one, at
-$q = 1/2$: nearby the real divergence stays below $\log 2 + 1$. -/
-example : ∀ᶠ r : unitInterval in 𝓝 half,
-    (binaryRelativeEntropy 1 r).toReal < Real.log 2 + 1 := by
-  have h1 : (binaryRelativeEntropy 1 half).toReal = Real.log 2 := by
-    rw [toReal_binaryRelativeEntropy half_ne_zero half_ne_one]
-    norm_num [half]
-  have h := Filter.Tendsto.eventually
-    (continuousAt_toReal_binaryRelativeEntropy_right 1 half_ne_zero half_ne_one)
     (gt_mem_nhds (lt_add_one (binaryRelativeEntropy 1 half).toReal))
   rwa [h1] at h
 
@@ -175,8 +179,7 @@ example : half ≤
     unitInterval.nonneg').2 (by simp), ?_⟩
   rw [le_sSup_mul_binaryRelativeEntropy_le_iff ENNReal.one_ne_top unitInterval.nonneg', one_mul]
   intro h
-  have h' := ENNReal.toReal_mono
-    (binaryRelativeEntropy_ne_top_of_le unitInterval.nonneg' half_ne_one) h
+  have h' := ENNReal.toReal_mono (ne_top_of_interior 0 half_ne_zero half_ne_one) h
   rw [toReal_zero_half, toReal_zero_threeQuarter] at h'
   exact absurd h' (not_le.2 (Real.log_lt_log (by norm_num) (by norm_num)))
 
@@ -202,7 +205,7 @@ $d(1/4, 1/2) > 0$, and it equals $\log 2 - \log(4/3)$. -/
 example : 0 < (binaryRelativeEntropy quarter half).toReal ∧
     (binaryRelativeEntropy quarter half).toReal ≤ Real.log 2 - Real.log (4 / 3) := by
   have h0q : (binaryRelativeEntropy 0 quarter).toReal = Real.log (4 / 3) := by
-    rw [toReal_binaryRelativeEntropy quarter_ne_zero quarter_ne_one]
+    rw [toReal_formula 0 quarter_ne_zero quarter_ne_one]
     norm_num [quarter]
   refine ⟨toReal_binaryRelativeEntropy_pos quarter_ne_half half_ne_zero half_ne_one, ?_⟩
   have h := toReal_binaryRelativeEntropy_le_sub unitInterval.nonneg' quarter_le_half half_ne_one
