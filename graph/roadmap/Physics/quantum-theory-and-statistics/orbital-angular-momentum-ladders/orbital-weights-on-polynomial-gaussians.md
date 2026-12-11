@@ -7,9 +7,10 @@ For $\ell\ge0$ and $m\in\mathbb Z$, the joint weight space $\mathcal H_{\ell,m}$
 ## Depends on
 
 - [Schwartz3](../../../Analysis/not-yet-classified/bochner-riesz-critical-exponent3-d/schwartz3.md)
+- [Contracted Gaussian basis function](../../../Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/contracted-gaussian-basis-function.md): the Cartesian primitives at the origin with exponent $1/2$ are the monomials times the Gaussian; take their finite complex span here.
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): apply the real coordinate derivative to the real and imaginary parts of a wave function.
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
-- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): take $p=2$, complex values, and Lebesgue measure on $\mathbb R^3$ for the ambient norm. The orbital operators here act on the indicated smooth representatives.
 
 ## Sources
 
