@@ -27,12 +27,15 @@ open Domains.Biology.FastMigration Filter Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.FiniteMarkovChain MathlibExt.Probability.MarkovChainConstruction
 open WantedExt.Biology.Ecology.WeakErgodicityWanted (forwardProduct)
 
-/-- For a homogeneous finite-state environmental transition matrix `P`, projection matrices `B`,
-and real parameters `λ, σ`, the growth law requires `λ > 0`, `σ ≥ 0` and the following for
-**every** initial environment distribution and nonzero nonnegative population vector. With
-`Lₜ = log (∑ᵢ (B_{τₜ} ⋯ B_{τ₁} x₀)ᵢ)`, both `Lₜ/t` almost surely and `E[Lₜ]/t` converge to
-`log λ`; `Var[Lₜ]/t → σ²`. Only if `σ > 0`, `(Lₜ − t log λ)/(√t σ)` tends in distribution
-to a standard normal. The empty product is the identity; the limits ignore time zero.
+/-- The growth law for real projection matrices `B`, real growth factor `λ`, and real scale `σ`.
+The environmental transition matrix `P` is row-stochastic on `e+1` states.
+The predicate requires `λ > 0` and `σ ≥ 0`.
+The assertions below hold for every initial probability law of the homogeneous environment.
+They hold for every nonzero, entrywise nonnegative initial population `x₀` of dimension `n`.
+Writing `Lₜ = log (∑ᵢ (B_{τₜ} ⋯ B_{τ₁} x₀)ᵢ)`, it requires `Lₜ/t → log λ` almost surely,
+`E[Lₜ]/t → log λ`, and `Var[Lₜ]/t → σ²`. If `σ > 0`, it also requires
+`(Lₜ − t log λ)/(√t σ)` to tend in distribution to a standard normal.
+The empty product is the identity; the limits ignore time zero.
 Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, App. A,
 Thm. 1 and App. B, formulas immediately before Thm. 3. -/
 def HasGrowthLaw {e n : ℕ} (P : StochasticMatrix e) (B : Fin (e + 1) → Matrix (Fin n) (Fin n) ℝ)
@@ -48,15 +51,20 @@ def HasGrowthLaw {e n : ℕ} (P : StochasticMatrix e) (B : Fin (e + 1) → Matri
     (0 < σ → TendstoInDistribution (fun (t : ℕ) ω => (L t ω - t * Real.log growth) /
       (Real.sqrt t * σ)) atTop id (fun _ => μ) (gaussianReal 0 1))
 
-/-- In a finite irreducible, aperiodic homogeneous Markov environment, let the full dimension
-`N` exceed the positive reduced dimension `q`. The full projection matrices `Hₖ,η` are
-nonnegative for all sufficiently large `k` and converge, in each environment, to `Dη G`.
-The factors are nonnegative, each `Dη` has a positive entry in every row, and the same `G`
-has a positive entry in every column. Suppose every word of a fixed positive length in the
-reduced matrices `G Dη` is strictly positive. Then the reduced system, and the full systems for
-all sufficiently large `k`, have initial-law-independent growth and variance parameters as in
-`HasGrowthLaw`, including the normal limit only for positive variance. The full growth factors
-and the nonnegative square roots of the scaled log-variances converge to their reduced values.
+/-- The full growth factors and scaled logarithmic standard deviations converge to their
+reduced values. The reduced system and all sufficiently fast full systems satisfy `HasGrowthLaw`:
+the constants are independent of both initial laws and nonzero nonnegative initial populations,
+and a standard normal limit is asserted only for positive variance.
+
+The reduced dimension satisfies `0 < q < N`.
+The environmental chain is homogeneous on a finite nonempty state space.
+Its transition matrix is primitive (irreducibility and aperiodicity).
+For all sufficiently large `k`, every entry of every `Hₖ,η` is nonnegative.
+For each environment `η`, `Hₖ,η → Dη G`, with the same `G` for all `η`.
+Every `Dη` and `G` are entrywise nonnegative.
+Every row of each `Dη` has a positive entry.
+Every column of `G` has a positive entry.
+For some `g > 0`, every length-`g` product of reduced matrices `G Dη` is strictly positive.
 Sources: Sanz and Bravo de la Parra, *Stochastic matrix metapopulation models with fast migration:
 Re-scaling survival to the fast scale*, Ecological Modelling 418 (2020), 108829,
 §2.2 (5), App. A, Thm. 1 and App. B, Hypotheses 1–3, Prop. 2 and Thm. 3,
