@@ -27,3 +27,9 @@ example (k : ℕ) :
     blockScore (patternProb (2/5) (1/10) (2/5) (1/10) (1/10)) (k+1) 0 2 1 3 <
       blockScore (patternProb (2/5) (1/10) (2/5) (1/10) (1/10)) (k+1) 0 1 2 3 := by
   apply blockScore_wrong_lt <;> norm_num [Set.mem_Icc]
+
+-- The five-leaf example distinguishes the one-site score from the score of a pair.
+example : 1 < fiveTaxonBlockScore 1 0 1 2 3 4 ∧ 3 / 2 < fiveTaxonBlockScore 2 0 1 2 3 4 := by
+  obtain ⟨h₁, h₂, _, _⟩ := fiveTaxonPairScore_witness
+  rw [h₁, h₂]
+  norm_num

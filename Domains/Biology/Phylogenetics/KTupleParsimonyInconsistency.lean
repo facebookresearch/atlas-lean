@@ -133,6 +133,43 @@ theorem blockScore_wrong_lt {P Q : ℝ} (hP : P ∈ Set.Icc 0 (1 / 2))
   apply (blockScore_lt_iff (FelsensteinZone.patternProb_nonneg hP' hQ' hP' hQ' hQ') hk 0 2 1 3).2
   exact (FelsensteinZone.expectedScore_wrong_lt hQ₀ hQ hzone).1
 
+open MeasureTheory ProbabilityTheory Filter Finset
+open scoped Topology
+
+/-- For `k > 0`, let the measurable blocks on a probability space be pairwise independent and
+identically distributed; their common mass at each block is the product of its symmetric binary
+quartet pattern probabilities. Suppose the generating quartet is `01|23`, its branches to 0 and
+2 have change probability `P ∈ [0,1/2]`, the other branches have `0 ≤ Q < 1/2`, and
+`Q (1−Q) < P²`. Almost surely, for all sufficiently many blocks, the total Fitch count on the
+incorrect quartet `02|13` is strictly below the count on the generating tree. In particular,
+no rule for breaking parsimony ties can recover the generating tree on these alignments.
+
+Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, §1.1.2, Theorem 1 (Steel and Penny);
+Felsenstein (1978), equations (16)–(18); the eventual comparison uses the strong law. -/
+theorem ae_eventually_wrong {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {P Q : ℝ} (hP : P ∈ Set.Icc 0 (1 / 2))
+    (hQ₀ : 0 ≤ Q) (hQ : Q < 1 / 2) (hzone : Q * (1 - Q) < P ^ 2) {k : ℕ} (hk : 0 < k)
+    (X : ℕ → Ω → Fin k → Fin 4 → Bool) (hm : ∀ i, Measurable (X i))
+    (hi : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hind : Pairwise fun i j => IndepFun (X i) (X j) μ)
+    (hw : ∀ x, μ.real (X 0 ⁻¹' {x}) = ∏ i, FelsensteinZone.patternProb P Q P Q Q (x i)) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      ∑ i ∈ range n, quartetCost 0 2 1 3 (fun j l => X i ω l j) <
+        ∑ i ∈ range n, quartetCost 0 1 2 3 (fun j l => X i ω l j) := by
+  let f (x : Fin k → Fin 4 → Bool) : ℝ :=
+    (quartetCost 0 1 2 3 (fun j l => x l j) : ℝ) - quartetCost 0 2 1 3 (fun j l => x l j)
+  have hpos : 0 < ∫ x, f x ∂(μ.map (X 0)) := by
+    rw [integral_fintype Integrable.of_finite]
+    simp only [smul_eq_mul, map_measureReal_apply (hm 0) (measurableSet_singleton _), hw,
+      f, mul_sub, sum_sub_distrib, sub_pos]
+    exact blockScore_wrong_lt hP hQ₀ hQ hzone hk
+  filter_upwards [Cslib.MachineLearning.Sampling.tendsto_mcEstimate (measurable_of_finite f)
+    Integrable.of_finite hm (fun i => (hi i).map_eq) hind] with ω hω
+  filter_upwards [hω.eventually_const_lt hpos, eventually_gt_atTop 0] with n hn hn₀
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn₀
+  have hs := (mul_pos_iff_of_pos_left (inv_pos.mpr hn')).mp hn
+  simp only [f, sum_sub_distrib, sub_pos] at hs
+  exact_mod_cast hs
+
 section FiveTaxa
 
 /-- For five taxa use the symmetric binary model with uniform root on `12|3|45`, change
@@ -171,6 +208,7 @@ def fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) : ℚ :=
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1600000 in
+-- Kernel evaluation adds the weights of every one of the 1024 ordered site pairs on each tree.
 /-- At the five-taxon binary witness (`p = 91/256`, `q = 1/10`, generating topology `12|3|45`),
 the expected one-site score on the generating tree and two-site scores on the generating tree,
 `53|2|41`, and `14|5|23` are the rational numbers shown, respectively.
