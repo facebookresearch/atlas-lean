@@ -23,8 +23,8 @@ open Protocol
 communication complexity is at most one more than the real rank of its zero-one matrix.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Lemma 2.8 and Theorem 2.9, p. 35. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem communication_le_rank_add_one {X Y : Type*} [Fintype Y] (f : X → Y → Bool) :
     commComplexity f ≤ (commMatrix ℝ f).rank + 1 := by
   classical
