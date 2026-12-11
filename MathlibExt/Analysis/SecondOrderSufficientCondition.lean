@@ -36,14 +36,15 @@ strict local minimum: there is `δ > 0` such that `f xStar < f x` whenever `0 < 
 
 ## Main results
 
-* `isStrictLocalMin_of_fderiv_eq_zero_of_posDef`:
-  the second-order sufficient condition, concluding both `IsStrictLocalMin f xStar` and the
-  explicit `δ`-characterization. This is a coordinate corollary of
-  `MetaMathlibExt.isStrictLocalMin_of_posDef_secondFDeriv`, applied to `g = f ∘ e.symm` at
-  `e xStar` where `e` is `EuclideanSpace.equiv`, with the continuous differentiability, first
-  derivative and Hessian transported along the equivalence, the strict minimum pulled back
-  along its homeomorphism, and the explicit `δ` extracted from the punctured-ball
-  neighbourhood basis.
+WantedExt.Analysis.SecondOrderSufficientConditionWanted.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+
+The theorem gives the second-order sufficient condition, concluding both
+`IsStrictLocalMin f xStar` and the explicit `δ`-characterization. This is a coordinate corollary of
+`MetaMathlibExt.isStrictLocalMin_of_posDef_secondFDeriv`, applied to `g = f ∘ e.symm` at
+`e xStar` where `e` is `EuclideanSpace.equiv`, with the continuous differentiability, first
+derivative and Hessian transported along the equivalence, the strict minimum pulled back
+along its homeomorphism, and the explicit `δ` extracted from the punctured-ball
+neighbourhood basis.
 
 Source: D. P. Bertsekas, *Nonlinear Programming*, MIT 6.252, Spring 2003, Lecture 2,
 slide "Sufficient conditions for a local min",

@@ -15,17 +15,21 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Checks for the second-order sufficient condition
 
-Focused checks for
-`MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef`:
-the vacuous dimension-zero case on a constant function, both conclusions (the strict local
-minimum weakening to an ordinary local minimum, and the quantitative `δ` inequality applied
-at a point) for an abstract function in the one-dimensional case, and a concrete non-degenerate
-instance discharging all hypotheses: the squared coordinate function on
+The following theorem is exercised:
+
+MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+
+The checks cover the vacuous dimension-zero case on a constant function, both conclusions (the
+strict local minimum weakening to an ordinary local minimum, and the quantitative `δ`
+inequality applied at a point) for an abstract function in the one-dimensional case, and a
+concrete non-degenerate instance discharging all hypotheses: the squared coordinate function on
 `EuclideanSpace ℝ (Fin 1)` at `0`, for which the theorem yields a strict inequality at an
 explicit nonzero point.
 
 These are elaboration and non-vacuity checks, not new results.
 -/
+
+open MathlibExt.Analysis.SecondOrderSufficientCondition
 
 namespace MathlibExtTest.Analysis.SecondOrderSufficientCondition
 
@@ -44,7 +48,7 @@ example (c : ℝ) (xStar : EuclideanSpace ℝ (Fin 0)) :
     apply hh
     ext i
     exact Fin.elim0 i
-  have hth := MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+  have hth := isStrictLocalMin_of_fderiv_eq_zero_of_posDef
     0 hf hcritical hpos
   exact hth.1.isLocalMin
 
@@ -53,7 +57,7 @@ example {f : EuclideanSpace ℝ (Fin 1) → ℝ} {xStar : EuclideanSpace ℝ (Fi
     (hf : ContDiffAt ℝ 2 f xStar) (hcritical : fderiv ℝ f xStar = 0)
     (hpos : ∀ h, h ≠ 0 → 0 < fderiv ℝ (fderiv ℝ f) xStar h h) :
     IsLocalMin f xStar := by
-  have hth := MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+  have hth := isStrictLocalMin_of_fderiv_eq_zero_of_posDef
     1 hf hcritical hpos
   exact hth.1.isLocalMin
 
@@ -63,7 +67,7 @@ example {f : EuclideanSpace ℝ (Fin 1) → ℝ} {xStar : EuclideanSpace ℝ (Fi
     (hpos : ∀ h, h ≠ 0 → 0 < fderiv ℝ (fderiv ℝ f) xStar h h)
     (x₀ : EuclideanSpace ℝ (Fin 1)) (h0 : 0 < ‖x₀ - xStar‖) :
     ∃ δ : ℝ, 0 < δ ∧ (‖x₀ - xStar‖ < δ → f xStar < f x₀) := by
-  have hth := MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+  have hth := isStrictLocalMin_of_fderiv_eq_zero_of_posDef
     1 hf hcritical hpos
   obtain ⟨δ, hδpos, hprop⟩ := hth.2
   exact ⟨δ, hδpos, fun hδ => hprop x₀ h0 hδ⟩
@@ -154,7 +158,7 @@ example : (∃ x₁ : EuclideanSpace ℝ (Fin 1), x₁ ≠ 0 ∧
       ring
     rw [hcalc]
     exact mul_pos (by norm_num) (sq_pos_of_ne_zero (hph h hh))
-  have hth := MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+  have hth := isStrictLocalMin_of_fderiv_eq_zero_of_posDef
     1 hf hcritical hpos
   obtain ⟨δ, hδpos, hprop⟩ := hth.2
   refine ⟨?_, hth.1.isLocalMin⟩
