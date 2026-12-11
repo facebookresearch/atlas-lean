@@ -38,6 +38,6 @@ $$
 
 ## Sources
 
-- [M. A. Levin, X.-G. Wen, *String-net condensation: A physical mechanism for topological phases*, Phys. Rev. B 71 (2005), 045110, Section III](https://doi.org/10.1103/physrevb.71.045110)
-- [A. Hahn, R. Wolf, *Generalized string-net model for unitary fusion categories without tetrahedral symmetry*, Phys. Rev. B 102 (2020), 115154, Section III](https://doi.org/10.1103/physrevb.102.115154)
-- [C.-H. Lin, M. Levin, F. J. Burnell, *Generalized string-net models: A thorough exposition*, Phys. Rev. B 103 (2021), 195155, Sections II and III](https://doi.org/10.1103/physrevb.103.195155)
+- [M. A. Levin, X.-G. Wen, *String-net condensation: A physical mechanism for topological phases*, Phys. Rev. B 71 (2005), 045110, Section IV.B](https://doi.org/10.1103/physrevb.71.045110)
+- [A. Hahn, R. Wolf, *Generalized string-net model for unitary fusion categories without tetrahedral symmetry*, Phys. Rev. B 102 (2020), 115154, Section II and Appendix C](https://doi.org/10.1103/physrevb.102.115154)
+- [C.-H. Lin, M. Levin, F. J. Burnell, *Generalized string-net models: A thorough exposition*, Phys. Rev. B 103 (2021), 195155, Sections II–III and Appendix F](https://doi.org/10.1103/physrevb.103.195155)

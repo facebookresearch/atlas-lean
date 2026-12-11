@@ -18,7 +18,7 @@ $$
 \mathcal{H}_{\mathrm{gs}}(\Sigma) \cong \mathbb{C}\bigl[\operatorname{Hom}(\pi_1(\Sigma), G) / G\bigr],
 $$
 
-which coincides with the untwisted 3D [Dijkgraaf–Witten](../state-sum-tqfts-and-higher-gauge-theory/dijkgraaf-witten-triangulation-invariance.md) state space $Z_{\mathrm{DW}}^{G,1}(\Sigma)$ and is independent of the cellulation $\Gamma$.
+which is independent of the cellulation $\Gamma$.
 3. **Torus degeneracy:** For the $2$-torus $\Sigma = T^2$ ($\pi_1(T^2) \cong \mathbb{Z}^2$), the ground-state degeneracy equals the number of conjugacy classes of commuting pairs in $G$, hence the rank of the [quantum double representation category](kitaev-quantum-double-hopf-algebra.md) $\mathrm{Rep}(D(G)) \simeq \mathcal{Z}(\mathrm{Vec}_G)$:
 
 $$
@@ -31,14 +31,12 @@ For $G = \mathbb{Z}/2$, this gives $8/2 = 4$, recovering the $4$-fold degeneracy
 
 - [Kitaev quantum double algebra D(G) and equivalence with Z(Vec_G)](kitaev-quantum-double-hopf-algebra.md)
 - [Kitaev quantum double lattice Hamiltonian on triangulations](kitaev-quantum-double-lattice-hamiltonian.md)
-- [Triangulation and cohomology-class invariance of Dijkgraaf–Witten theory](../state-sum-tqfts-and-higher-gauge-theory/dijkgraaf-witten-triangulation-invariance.md)
 - [The toric code encodes two qubits](../../../QuantumInformation/quantum-error-correction/topological-codes/toric-code-encodes-two-qubits.md)
 
 ## Proof depends on
 
 - [Kitaev quantum double algebra D(G) and equivalence with Z(Vec_G)](kitaev-quantum-double-hopf-algebra.md)
 - [Kitaev quantum double lattice Hamiltonian on triangulations](kitaev-quantum-double-lattice-hamiltonian.md)
-- [Triangulation and cohomology-class invariance of Dijkgraaf–Witten theory](../state-sum-tqfts-and-higher-gauge-theory/dijkgraaf-witten-triangulation-invariance.md)
 - [The toric code check operators commute](../../../QuantumInformation/quantum-error-correction/topological-codes/toric-code-check-operators-commute.md)
 - [The toric code encodes two qubits](../../../QuantumInformation/quantum-error-correction/topological-codes/toric-code-encodes-two-qubits.md)
 

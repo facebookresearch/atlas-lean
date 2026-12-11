@@ -29,6 +29,6 @@ Let $\mathcal{C}$ be a [spherical fusion category](../fusion-and-modular-tensor-
 
 ## Sources
 
-- [J. W. Barrett, B. W. Westbury, *Invariants of piecewise-linear 3-manifolds*, Trans. Amer. Math. Soc. 348 (1996), 3997–4022, Theorem 2.5](https://doi.org/10.1090/s0002-9947-96-01660-1)
+- [J. W. Barrett, B. W. Westbury, *Invariants of piecewise-linear 3-manifolds*, Trans. Amer. Math. Soc. 348 (1996), 3997–4022, Theorem 5.1 and Proposition 5.2](https://doi.org/10.1090/s0002-9947-96-01660-1)
 - [V. G. Turaev, O. Ya. Viro, *State sum invariants of 3-manifolds and quantum 6j-symbols*, Topology 31 (1992), 865–902, Theorem 1.1](https://doi.org/10.1016/0040-9383(92)90015-a)
 - [V. Turaev, A. Virelizier, *Monoidal Categories and Topological Field Theory*, Progress in Mathematics 322, Birkhäuser (2017), Theorem 13.1](https://doi.org/10.1007/978-3-319-49834-8)

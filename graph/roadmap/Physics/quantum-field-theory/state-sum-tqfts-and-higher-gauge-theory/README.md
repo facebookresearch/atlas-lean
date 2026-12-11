@@ -15,7 +15,7 @@ Atiyah–Segal TQFT axioms, classification of 2D TQFTs by commutative Frobenius 
 - [Discrete 2-group higher gauge configurations and fake flatness](higher-gauge-2-bundles-and-fake-flatness.md)
 - [Yetter's 4D higher-gauge state-sum TQFT](yetter-4d-higher-gauge-tqft.md)
 - [Crane–Yetter–Kauffman 4D state-sum TQFT](crane-yetter-4d-state-sum.md)
-- [Invertibility and signature formula for modular Crane–Yetter theory](crane-yetter-modular-invertibility-and-signature.md)
+- [Signature formula for modular Crane–Yetter theory](crane-yetter-modular-invertibility-and-signature.md)
 
 ## Related topics and upstream foundations
 

@@ -12,21 +12,19 @@ $$
 Z_{\mathrm{TV}}^{\mathcal{C}}(M, \mathcal{T}) = \dim(\mathcal{C})^{-|V(\mathcal{T})|} \sum_{\ell : E(\mathcal{T}) \to \mathrm{Irr}(\mathcal{C})} \left(\prod_{e \in E(\mathcal{T})} d_{\ell(e)}\right) \operatorname{contr}_{\mathcal{T}}\!\left(\bigotimes_{\Delta \in T_3(\mathcal{T})} |T_\Delta^{\varepsilon(\Delta)}(\ell)|\right),
 $$
 
-where $\operatorname{contr}_{\mathcal{T}}$ contracts the dual pair of multiplicity spaces across every interior $2$-simplex of $\mathcal{T}$ (and $\dim(\mathcal{C}) \ne 0$ ensures the vertex factor is well-defined). When $\mathcal{C} = \mathrm{Vec}_G^\omega$, every $d_g = 1$, $\dim(\mathcal{C}) = |G|$, and $Z_{\mathrm{TV}}^{\mathrm{Vec}_G^\omega}(M, \mathcal{T})$ recovers the [Dijkgraaf–Witten state sum](dijkgraaf-witten-state-sum-tqft.md) $Z_{\mathrm{DW}}^{G,\omega}(M, \mathcal{T})$.
+where $\operatorname{contr}_{\mathcal{T}}$ contracts the dual pair of multiplicity spaces across every interior $2$-simplex of $\mathcal{T}$ (and $\dim(\mathcal{C}) \ne 0$ ensures the vertex factor is well-defined).
 
 ## Depends on
 
 - [F-symbols and the skeletal pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md)
 - [Pivotal and spherical fusion categories](../fusion-and-modular-tensor-categories/pivotal-and-spherical-fusion-categories.md)
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
-- [Three-dimensional Dijkgraaf–Witten state-sum model](dijkgraaf-witten-state-sum-tqft.md)
 
 ## Proof depends on
 
 - [F-symbols and the skeletal pentagon equation](../fusion-and-modular-tensor-categories/f-symbols-and-pentagon-equation.md)
 - [Pivotal and spherical fusion categories](../fusion-and-modular-tensor-categories/pivotal-and-spherical-fusion-categories.md)
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
-- [Three-dimensional Dijkgraaf–Witten state-sum model](dijkgraaf-witten-state-sum-tqft.md)
 
 ## Informally uses
 
@@ -35,5 +33,5 @@ where $\operatorname{contr}_{\mathcal{T}}$ contracts the dual pair of multiplici
 ## Sources
 
 - [V. G. Turaev, O. Ya. Viro, *State sum invariants of 3-manifolds and quantum 6j-symbols*, Topology 31 (1992), 865–902, Section 1](https://doi.org/10.1016/0040-9383(92)90015-a)
-- [J. W. Barrett, B. W. Westbury, *Invariants of piecewise-linear 3-manifolds*, Trans. Amer. Math. Soc. 348 (1996), 3997–4022, Section 2](https://doi.org/10.1090/s0002-9947-96-01660-1)
+- [J. W. Barrett, B. W. Westbury, *Invariants of piecewise-linear 3-manifolds*, Trans. Amer. Math. Soc. 348 (1996), 3997–4022, Section 5 (after Theorem 5.1)](https://doi.org/10.1090/s0002-9947-96-01660-1)
 - [V. Turaev, A. Virelizier, *Monoidal Categories and Topological Field Theory*, Progress in Mathematics 322, Birkhäuser (2017), Chapter 13](https://doi.org/10.1007/978-3-319-49834-8)

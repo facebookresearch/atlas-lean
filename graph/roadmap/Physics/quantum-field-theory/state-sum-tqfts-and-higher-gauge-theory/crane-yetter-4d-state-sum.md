@@ -12,7 +12,7 @@ $$
 Z_{\mathrm{CY}}^{\mathcal{B}}(M, \mathcal{T}) = \dim(\mathcal{B})^{|V(\mathcal{T})| - |E(\mathcal{T})|} \sum_{\ell_2, \ell_3} \frac{\prod_{f \in F(\mathcal{T})} d_{\ell_2(f)}}{\prod_{\tau \in T_3(\mathcal{T})} d_{\ell_3(\tau)}} \operatorname{contr}_{\mathcal{T}}\!\left(\bigotimes_{\sigma \in T_4(\mathcal{T})} |15j(\sigma; \ell_2, \ell_3)|^{\varepsilon(\sigma)}\right),
 $$
 
-where $\dim(\mathcal{B}) \ne 0$ and every $d_a \ne 0$ guarantee non-vanishing denominators. By invariance under the 4D [Pachner moves](pachner-moves-and-pl-triangulation-equivalence.md) ($1\text{--}5$, $2\text{--}4$, and $3\text{--}3$, verified via the pentagon, hexagon, and ribbon identities), $Z_{\mathrm{CY}}^{\mathcal{B}}(M)$ is a PL invariant of closed oriented $4$-manifolds extending to a 4D [Atiyah–Segal TQFT](atiyah-segal-tqft-axioms.md).
+where $\dim(\mathcal{B}) \ne 0$ and every $d_a \ne 0$ guarantee non-vanishing denominators. By invariance under the 4D [Pachner moves](pachner-moves-and-pl-triangulation-equivalence.md) (proved by Crane–Kauffman–Yetter, Theorem 3.2, via the Blob Lemma 3.5), $Z_{\mathrm{CY}}^{\mathcal{B}}(M, \mathcal{T})$ is independent of the choice of triangulation $\mathcal{T}$ and defines a PL invariant of closed oriented $4$-manifolds.
 
 ## Depends on
 
@@ -21,7 +21,6 @@ where $\dim(\mathcal{B}) \ne 0$ and every $d_a \ne 0$ guarantee non-vanishing de
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
 - [Ribbon fusion categories and topological twists](../fusion-and-modular-tensor-categories/ribbon-categories-and-topological-twists.md)
 - [Pachner's theorem on bistellar moves and PL manifold equivalence](pachner-moves-and-pl-triangulation-equivalence.md)
-- [Atiyah–Segal axioms for topological quantum field theories](atiyah-segal-tqft-axioms.md)
 
 ## Proof depends on
 
@@ -30,9 +29,7 @@ where $\dim(\mathcal{B}) \ne 0$ and every $d_a \ne 0$ guarantee non-vanishing de
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
 - [Ribbon fusion categories and topological twists](../fusion-and-modular-tensor-categories/ribbon-categories-and-topological-twists.md)
 - [Pachner's theorem on bistellar moves and PL manifold equivalence](pachner-moves-and-pl-triangulation-equivalence.md)
-- [Atiyah–Segal axioms for topological quantum field theories](atiyah-segal-tqft-axioms.md)
 
 ## Sources
 
-- [L. Crane, L. H. Kauffman, D. N. Yetter, *State-sum invariants of 4-manifolds*, J. Knot Theory Ramifications 6 (1997), 177–234, Sections 2 and 3](https://doi.org/10.1142/s0218216597000145)
-- [J. W. Barrett, J. Faria Martins, J. M. García-Islas, *Observables in the Turaev–Viro and Crane–Yetter models*, J. Math. Phys. 48 (2007), 093508, Section III](https://doi.org/10.1063/1.2759440)
+- [L. Crane, L. H. Kauffman, D. N. Yetter, *State-sum invariants of 4-manifolds*, J. Knot Theory Ramifications 6 (1997), 177–234, Sections 2 and 3, Theorem 3.2](https://doi.org/10.1142/s0218216597000145)

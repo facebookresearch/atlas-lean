@@ -29,5 +29,5 @@ Let $G$ be a finite group ($|G| \ge 1$), let $\omega \in Z^3(G, U(1))$ be a norm
 ## Sources
 
 - [R. Dijkgraaf, E. Witten, *Topological gauge theories and group cohomology*, Commun. Math. Phys. 129 (1990), 393–429, Section 6](https://doi.org/10.1007/bf02096988)
-- [D. S. Freed, F. Quinn, *Chern–Simons theory with finite gauge group*, Commun. Math. Phys. 156 (1993), 435–472, Theorems 1.7 and 4.3](https://doi.org/10.1007/bf02096860)
+- [D. S. Freed, F. Quinn, *Chern–Simons theory with finite gauge group*, Commun. Math. Phys. 156 (1993), 435–472, Section 1 and Theorem 2.13](https://doi.org/10.1007/bf02096860)
 - [V. Turaev, A. Virelizier, *Monoidal Categories and Topological Field Theory*, Progress in Mathematics 322, Birkhäuser (2017), Chapter 13](https://doi.org/10.1007/978-3-319-49834-8)

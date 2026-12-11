@@ -13,32 +13,30 @@ $$
 \mathcal{C}^*_{\mathcal{M}} = \mathrm{Fun}_{\mathcal{C}}(\mathcal{M}, \mathcal{M})^{\mathrm{rev}},
 $$
 
-and bulk-to-boundary fusion is given by the central forgetful functor $\mathcal{Z}(\mathcal{C}) \to \mathcal{C}^*_{\mathcal{M}}$ whose kernel corresponds to anyon condensation of the [Lagrangian algebra](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md) $L_{\mathcal{M}} \in \mathcal{Z}(\mathcal{C})$.
-3. **Kitaev quantum double specialization:** For $\mathcal{C} = \mathrm{Vec}_G$, [Ostrik's classification](../module-categories-and-morita-equivalence/ostrik-classification-of-vec-g-omega-modules.md) parameterizes gapped boundaries of the [Kitaev $D(G)$ model](kitaev-quantum-double-lattice-hamiltonian.md) by conjugacy classes of pairs $(H, [\psi])$ with $H \le G$ and $[\psi] \in H^2(H, U(1))$.
+and bulk-to-boundary fusion is given by the central forgetful functor from the [Drinfeld center](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md) $\mathcal{Z}(\mathcal{C}) \to \mathcal{C}^*_{\mathcal{M}}$.
+3. **Kitaev quantum double specialization:** For $\mathcal{C} = \mathrm{Vec}_G$, Beigi–Shor–Whalen construct a gapped boundary of the [Kitaev $D(G)$ model](kitaev-quantum-double-lattice-hamiltonian.md) for each subgroup $K \le G$ and $2$-cocycle $\varphi \in Z^2(K, U(1))$.
 
 ## Depends on
 
+- [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Levin–Wen string-net Hilbert space and Hamiltonian](levin-wen-string-net-hamiltonian.md)
 - [Commuting-projector property of Levin–Wen string-net Hamiltonians](levin-wen-commuting-projectors.md)
 - [String operators, Ocneanu tube algebra, and Drinfeld-center excitations](levin-wen-string-operators-and-tube-algebra.md)
 - [Kitaev quantum double lattice Hamiltonian on triangulations](kitaev-quantum-double-lattice-hamiltonian.md)
 - [Semisimple module category over a fusion category](../module-categories-and-morita-equivalence/module-category-over-a-fusion-category.md)
-- [Ostrik's classification of module categories over Vec_G^omega](../module-categories-and-morita-equivalence/ostrik-classification-of-vec-g-omega-modules.md)
 - [Dual fusion category of a module category](../module-categories-and-morita-equivalence/dual-fusion-category.md)
-- [Lagrangian algebras in modular tensor categories](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md)
 
 ## Proof depends on
 
+- [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Levin–Wen string-net Hilbert space and Hamiltonian](levin-wen-string-net-hamiltonian.md)
 - [Commuting-projector property of Levin–Wen string-net Hamiltonians](levin-wen-commuting-projectors.md)
 - [String operators, Ocneanu tube algebra, and Drinfeld-center excitations](levin-wen-string-operators-and-tube-algebra.md)
 - [Kitaev quantum double lattice Hamiltonian on triangulations](kitaev-quantum-double-lattice-hamiltonian.md)
 - [Semisimple module category over a fusion category](../module-categories-and-morita-equivalence/module-category-over-a-fusion-category.md)
-- [Ostrik's classification of module categories over Vec_G^omega](../module-categories-and-morita-equivalence/ostrik-classification-of-vec-g-omega-modules.md)
 - [Dual fusion category of a module category](../module-categories-and-morita-equivalence/dual-fusion-category.md)
-- [Lagrangian algebras in modular tensor categories](../module-categories-and-morita-equivalence/lagrangian-algebras-in-modular-tensor-categories.md)
 
 ## Sources
 
 - [A. Kitaev, L. Kong, *Models for gapped boundaries and domain walls*, Commun. Math. Phys. 313 (2012), 351–373, Sections 4 and 5](https://doi.org/10.1007/s00220-012-1500-5)
-- [S. Beigi, P. W. Shor, D. Whalen, *The quantum double model with boundary: condensations and symmetries*, Commun. Math. Phys. 306 (2011), 663–694, Section 3](https://doi.org/10.1007/s00220-011-1294-x)
+- [S. Beigi, P. W. Shor, D. Whalen, *The quantum double model with boundary: condensations and symmetries*, Commun. Math. Phys. 306 (2011), 663–694, Sections 4 and 5](https://doi.org/10.1007/s00220-011-1294-x)

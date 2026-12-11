@@ -46,5 +46,5 @@ which preserve both fake flatness and $2$-flatness for general (possibly non-abe
 
 ## Sources
 
-- [H. Pfeiffer, *Higher gauge theory and a non-Abelian generalization of 2-form electrodynamics*, Ann. Physics 308 (2003), 447–477, Sections 2 and 3](https://doi.org/10.1016/s0003-4916(03)00147-7)
-- [J. F. Martins, T. Porter, *On Yetter's invariant and an extension of the Dijkgraaf–Witten invariant to categorical groups*, Theory Appl. Categ. 18 (2007), 118–150, Section 2](https://doi.org/10.70930/tac/lrpb1xih)
+- [H. Pfeiffer, *Higher gauge theory and a non-Abelian generalization of 2-form electrodynamics*, Ann. Physics 308 (2003), 447–477, Sections 4.2 and 4.3](https://doi.org/10.1016/s0003-4916(03)00147-7)
+- [J. F. Martins, T. Porter, *On Yetter's invariant and an extension of the Dijkgraaf–Witten invariant to categorical groups*, Theory Appl. Categ. 18 (2007), 118–150, Section 1.2.1](https://doi.org/10.70930/tac/lrpb1xih)

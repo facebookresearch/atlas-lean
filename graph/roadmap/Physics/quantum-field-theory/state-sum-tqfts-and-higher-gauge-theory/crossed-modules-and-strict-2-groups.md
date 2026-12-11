@@ -33,4 +33,4 @@ A **strict $2$-group** is a strict monoidal groupoid in which every object has a
 
 - [J. H. C. Whitehead, *Combinatorial homotopy. II*, Bull. Amer. Math. Soc. 55 (1949), 453–496, Section 2](https://doi.org/10.1090/S0002-9904-1949-09213-3)
 - [R. Brown, C. B. Spencer, *G-groupoids, crossed modules and the fundamental groupoid of a topological group*, Proc. Kon. Ned. Akad. Wet. 79 (1976), 296–302, Theorem 1](https://doi.org/10.1016/1385-7258(76)90068-8)
-- [J. C. Baez, A. D. Lauda, *Higher-dimensional algebra V: 2-groups*, Theory Appl. Categ. 12 (2004), 423–491, Section 3](https://doi.org/10.70930/tac/7lpny27k)
+- [J. C. Baez, A. D. Lauda, *Higher-dimensional algebra V: 2-groups*, Theory Appl. Categ. 12 (2004), 423–491, Section 7, Proposition 32](https://doi.org/10.70930/tac/7lpny27k)

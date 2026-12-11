@@ -31,4 +31,4 @@ from elementary direct-triangle operators (enforcing holonomy $h$) and dual-tria
 ## Sources
 
 - [A. Yu. Kitaev, *Fault-tolerant quantum computation by anyons*, Ann. Physics 303 (2003), 2–30, Section 6 (arXiv:quant-ph/9707021v1, Section 5.2)](https://doi.org/10.1016/s0003-4916(02)00018-0)
-- [H. Bombin, M. A. Martin-Delgado, *Family of non-Abelian Kitaev models on a lattice: Topological condensation and confinement*, Phys. Rev. B 78 (2008), 115421, Section III](https://doi.org/10.1103/physrevb.78.115421)
+- [H. Bombin, M. A. Martin-Delgado, *Family of non-Abelian Kitaev models on a lattice: Topological condensation and confinement*, Phys. Rev. B 78 (2008), 115421, Section II](https://doi.org/10.1103/physrevb.78.115421)

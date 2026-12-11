@@ -12,8 +12,6 @@ In particular:
 2. For $n = 3$, the generating moves are the $1\text{--}4$, $4\text{--}1$, $2\text{--}3$, and $3\text{--}2$ moves.
 3. For $n = 4$, the generating moves are the $1\text{--}5$, $5\text{--}1$, $2\text{--}4$, $4\text{--}2$, and $3\text{--}3$ moves.
 
-Consequently, a quantity defined on combinatorial triangulations of closed $n$-manifolds is a PL topological invariant if and only if it is invariant under each generating Pachner move in dimension $n$.
-
 ## Depends on
 
 None.
@@ -25,3 +23,4 @@ None.
 ## Sources
 
 - [U. Pachner, *P.L. homeomorphic manifolds are equivalent by elementary shellings*, European J. Combin. 12 (1991), 129–145, Theorem 1](https://doi.org/10.1016/s0195-6698(13)80080-7)
+- [W. B. R. Lickorish, *Simplicial moves on complexes and manifolds*, Geom. Topol. Monogr. 2 (1999), 299–320, Theorem 5.9](https://doi.org/10.2140/gtm.1999.2.299)

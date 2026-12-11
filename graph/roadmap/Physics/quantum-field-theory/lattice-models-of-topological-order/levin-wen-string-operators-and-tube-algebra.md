@@ -38,7 +38,7 @@ $$
 
 ## Sources
 
-- [M. Müger, *From subfactors to categories and topology II: The quantum double of tensor categories and subfactors*, J. Pure Appl. Algebra 180 (2003), 159–219, Section 3 and Theorem 1.2](https://doi.org/10.1016/s0022-4049(02)00248-7)
+- [M. Müger, *From subfactors to categories and topology II: The quantum double of tensor categories and subfactors*, J. Pure Appl. Algebra 180 (2003), 159–219, Section 5.1](https://doi.org/10.1016/s0022-4049(02)00248-7)
 - [M. A. Levin, X.-G. Wen, *String-net condensation: A physical mechanism for topological phases*, Phys. Rev. B 71 (2005), 045110, Section IV](https://doi.org/10.1103/physrevb.71.045110)
 - [T. Lan, X.-G. Wen, *Topological quasiparticles and the holographic bulk-edge relation in (2+1)-dimensional string-net models*, Phys. Rev. B 90 (2014), 115119, Sections II and III](https://doi.org/10.1103/PhysRevB.90.115119)
 - [Y. Hu, N. Geer, Y.-S. Wu, *Full dyon excitation spectrum in extended Levin–Wen models*, Phys. Rev. B 97 (2018), 195154, Sections III and V](https://doi.org/10.1103/physrevb.97.195154)
