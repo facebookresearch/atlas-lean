@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Convex.Basic
 # Failures of unique nearest points outside the closed convex Hilbert setting
 
 In a Hilbert space every nonempty closed convex set has a unique nearest point to each point.
-Two exercises from Axler's §8B show that neither hypothesis can be dropped.
+Two examples show that neither hypothesis can be dropped.
 
 * In $\ell^2$, the closed set of points $(1+1/(k+1))e_k$ has distance $1$ from the origin, but
   no point of it is at distance $1$.
@@ -52,8 +52,8 @@ $b\in U$ satisfies $\|a-b\|=\operatorname{dist}(a,U)$. One may take $a=0$ and
 $U=\{(1+1/(k+1))e_k : k\ge0\}$: distinct points of $U$ are at distance at least $1$, so $U$ is
 closed, and the norms of its points decrease strictly towards $1$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8B, Exercise 12,
-p. 235, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_isClosed_not_exists_nearest (𝕜 : Type*) [RCLike 𝕜] :
     ∃ U : Set (lp (fun _ : ℕ ↦ 𝕜) 2), U.Nonempty ∧ IsClosed U ∧
       ∃ a, ¬ ∃ b ∈ U, ‖a - b‖ = infDist a U := by
@@ -79,8 +79,8 @@ $U$ and a point $z$ such that infinitely many $w\in U$ satisfy
 $\|z-w\|_\infty=\operatorname{dist}(z,U)$. One may take the half-plane $U=\{(x,y):x\le0\}$
 and $z=(1,0)$: the distance is $1$, attained at every $(0,t)$ with $|t|\le1$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8B, Exercise 13,
-p. 235, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_isClosed_convex_infinite_nearest :
     ∃ U : Set (ℝ × ℝ), IsClosed U ∧ Convex ℝ U ∧
       ∃ z, {w ∈ U | ‖z - w‖ = infDist z U}.Infinite := by
