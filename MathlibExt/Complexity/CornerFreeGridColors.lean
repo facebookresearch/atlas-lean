@@ -120,8 +120,9 @@ exact-sum problem, cannot use only $c$ colors at that side length.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Theorem 4.7, pp. 58–59.
-The explicit recurrence records a finite bound from the rainbow-corner argument. -/
+author draft dated 2016-02-22, Chapter 4, Theorem 4.7, pp. 58–59 (states
+$C_n\ge\Omega(\log\log n/\log\log\log n)$, by a rainbow-corner induction for more than three
+colors). The explicit recurrence, the threshold $N_{c+1}$ and the cases $c\le 3$ are proved here. -/
 theorem corner_free_grid_colors {c N : ℕ} (z : Fin N → Fin N → Fin c)
     (large : (Nat.rec 1 (fun r n => (1 + n * n * n ^ r * c ^ r * c) * n) (c + 1)) ≤ N) :
     ∃ x y d : ℕ, 0 < d ∧ ∃ (hx : x+d < N) (hy : y+d < N),
