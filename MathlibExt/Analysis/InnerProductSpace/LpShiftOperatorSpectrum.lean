@@ -183,50 +183,39 @@ theorem mem_spectrum_backwardCLM_of_norm_lt {μ : 𝕜} (hμ : ‖μ‖ < 1) :
     rw [algebraMap_sub_apply, backwardCLM_geometricVec hμ, sub_self]
   exact geometricVec_ne_zero hμ (hinj (by rw [hmap, map_zero]))
 
+/-- **An operator of norm at most one whose spectrum contains the open unit ball.** Let
+$\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let $T$ be a bounded operator on
+$\ell^2(\mathbb{N}, \mathbb{K})$ with $\|T\| \le 1$ such that every $\mu \in \mathbb{K}$ with
+$\|\mu\| < 1$ lies in the spectrum of $T$. Then the spectrum of $T$ is the closed unit ball
+$\{\mu \in \mathbb{K} : \|\mu\| \le 1\}$. -/
+private theorem spectrum_eq_closedBall_of_norm_le_one {T : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜)}
+    (hT : ‖T‖ ≤ 1) (hball : ∀ μ : 𝕜, ‖μ‖ < 1 → μ ∈ spectrum 𝕜 T) :
+    spectrum 𝕜 T = Metric.closedBall 0 1 := by
+  apply Subset.antisymm
+  · refine (spectrum.subset_closedBall_norm_mul (𝕜 := 𝕜) T).trans
+      (Metric.closedBall_subset_closedBall ?_)
+    simpa only [one_mul] using
+      (mul_le_mul hT (norm_one_le (𝕜 := 𝕜)) (norm_nonneg _) zero_le_one)
+  · rw [← closure_ball (0 : 𝕜) (by norm_num : (1 : ℝ) ≠ 0)]
+    apply (spectrum.isClosed _).closure_subset_iff.mpr
+    intro μ hμ
+    exact hball μ (by simpa [Metric.mem_ball, dist_eq_norm] using hμ)
+
 /-- **Spectrum of the unilateral shift.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$.
 The spectrum over $\mathbb{K}$ of the unilateral shift on $\ell^2(\mathbb{N}, \mathbb{K})$
 is the closed unit ball $\{\mu \in \mathbb{K} : |\mu| \le 1\}$ of $\mathbb{K}$. -/
 theorem spectrum_shiftCLM :
-    spectrum 𝕜 (shiftCLM (𝕜 := 𝕜)) = Metric.closedBall 0 1 := by
-  apply Subset.antisymm
-  · intro μ hμ
-    have hmem : ‖μ‖ ≤ ‖shiftCLM (𝕜 := 𝕜)‖ * ‖(1 : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜))‖ :=
-      spectrum.norm_le_norm_mul_of_mem hμ
-    rw [norm_shiftCLM] at hmem
-    have hμ1 : ‖μ‖ ≤ 1 := by
-      refine hmem.trans ?_
-      calc (1 : ℝ) * ‖(1 : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜))‖
-          ≤ 1 * 1 := mul_le_mul (le_refl 1) norm_one_le (norm_nonneg _) zero_le_one
-        _ = 1 := one_mul 1
-    exact Metric.mem_closedBall.mpr (by rwa [dist_eq_norm, sub_zero])
-  · rw [← closure_ball (0 : 𝕜) (by norm_num : (1 : ℝ) ≠ 0)]
-    apply (spectrum.isClosed _).closure_subset_iff.mpr
-    intro μ hμ
-    exact mem_spectrum_shiftCLM_of_norm_lt (by
-      simpa [Metric.mem_ball, dist_eq_norm] using hμ)
+    spectrum 𝕜 (shiftCLM (𝕜 := 𝕜)) = Metric.closedBall 0 1 :=
+  spectrum_eq_closedBall_of_norm_le_one norm_shiftCLM.le
+    (fun _ hμ => mem_spectrum_shiftCLM_of_norm_lt hμ)
 
 /-- **Spectrum of the backward shift.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$. The
 spectrum of the backward shift on $\ell^2(\mathbb{N}, \mathbb{K})$, in the algebra of bounded
 operators, is the closed unit ball $\{\mu \in \mathbb{K} : \|\mu\| \le 1\}$: the closed unit
 disc when $\mathbb{K} = \mathbb{C}$ and the interval $[-1, 1]$ when $\mathbb{K} = \mathbb{R}$. -/
 theorem spectrum_backwardCLM :
-    spectrum 𝕜 (backwardCLM (𝕜 := 𝕜)) = Metric.closedBall 0 1 := by
-  apply Subset.antisymm
-  · intro μ hμ
-    have hmem : ‖μ‖ ≤ ‖backwardCLM (𝕜 := 𝕜)‖ *
-        ‖(1 : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜))‖ :=
-      spectrum.norm_le_norm_mul_of_mem hμ
-    have hμ1 : ‖μ‖ ≤ 1 := by
-      refine hmem.trans ?_
-      calc ‖backwardCLM (𝕜 := 𝕜)‖ * ‖(1 : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜))‖
-          ≤ 1 * 1 := by
-            exact mul_le_mul norm_backwardCLM_le norm_one_le (norm_nonneg _) zero_le_one
-        _ = 1 := one_mul 1
-    exact Metric.mem_closedBall.mpr (by rwa [dist_eq_norm, sub_zero])
-  · rw [← closure_ball (0 : 𝕜) (by norm_num : (1 : ℝ) ≠ 0)]
-    apply (spectrum.isClosed _).closure_subset_iff.mpr
-    intro μ hμ
-    exact mem_spectrum_backwardCLM_of_norm_lt (by
-      simpa [Metric.mem_ball, dist_eq_norm] using hμ)
+    spectrum 𝕜 (backwardCLM (𝕜 := 𝕜)) = Metric.closedBall 0 1 :=
+  spectrum_eq_closedBall_of_norm_le_one norm_backwardCLM_le
+    (fun _ hμ => mem_spectrum_backwardCLM_of_norm_lt hμ)
 
 end MathlibExt.Analysis.InnerProductSpace.LpShiftOperatorSpectrum

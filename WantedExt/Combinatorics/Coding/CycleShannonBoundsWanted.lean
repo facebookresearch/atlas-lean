@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperB
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsMathewOstergard2017LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
 
 /-!
@@ -37,7 +38,10 @@ nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`, and the
 nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
 lower bound `bpz2026CycleNineteenLowerBound` is proved in
-`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`.
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
+Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
+in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
+`ittyRosinCarstensenReichman2026Construction` is proved in the same module.
 `bpz2026CycleSevenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
@@ -54,21 +58,6 @@ Approximate decimal displays are not asserted as equalities or rational bounds.
 namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
-
-/-- **Itty–Rosin–Carstensen–Reichman lower bound for the capacity of the 7-cycle.** The Shannon
-capacity of the $7$-cycle is at least $134753^{1/10}$, as an inequality in $[0, \infty]$.
-
-Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, exact tenth-root rate. -/
-theorem_wanted ittyRosinCarstensenReichman2026LowerBound :
-  ENNReal.rpow 134753 ((10 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-
-/-- **Itty–Rosin–Carstensen–Reichman code of dimension 10 for the 7-cycle.** There is a finite
-set $A$ of words of length $10$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
-$7$-cycle and has exactly $134753$ elements.
-
-Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, tenth-power construction. -/
-theorem_wanted ittyRosinCarstensenReichman2026Construction :
-  ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ A.card = 134753
 
 set_option linter.style.longLine false in
 /-- **Gao's code size in dimension 200.** $M_{40}$ is the natural number
