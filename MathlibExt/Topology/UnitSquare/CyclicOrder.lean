@@ -144,7 +144,7 @@ private lemma radius_one_iff (p : Sq) : radius p = 1 ↔ p ∈ boundary := by
   have h₁ := abs_coord p.1
   have h₂ := abs_coord p.2
   change _ ↔ p.1 = 0 ∨ p.2 = 0 ∨ p.1 = 1 ∨ p.2 = 1
-  grind [max_def]
+  grind
 
 private noncomputable def blend (k x : I) : I :=
   ⟨(1 - (k : ℝ)) / 2 + k * x, by
@@ -192,7 +192,7 @@ private lemma cone_onto : Surjective cone := by
   have restore (i : I) (hi) : blend k (lift i hi) = i := by
     apply Subtype.ext; dsimp [blend, lift]; field_simp; ring
   let q : Sq := (lift p.1 (le_max_left ..), lift p.2 (le_max_right ..))
-  have eq : ray k q = p := Prod.ext (restore ..) (restore ..)
+  have eq : ray k q = p := Prod.ext (restore p.1 (le_max_left ..)) (restore p.2 (le_max_right ..))
   have hrad := ray_radius k q
   rw [eq] at hrad
   change (k : ℝ) = k * radius q at hrad
@@ -218,7 +218,8 @@ private lemma respects_fiber (e : J ≃o J) {x y : I × J} (h : cone x = cone y)
     have hh := congrArg Subtype.val he
     change (1 - (k : ℝ)) / 2 + k * a = (1 - (k : ℝ)) / 2 + k * b at hh
     exact mul_left_cancel₀ hn (add_left_cancel hh)
-  have same := Prod.ext (cancel _ _ (congrArg Prod.fst h)) (cancel _ _ (congrArg Prod.snd h))
+  have same : perimeter (t : ℝ) = perimeter (u : ℝ) :=
+    Prod.ext (cancel _ _ (congrArg Prod.fst h)) (cancel _ _ (congrArg Prod.snd h))
   rcases perimeter_fiber same with h | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   · rw [h]
   · rw [e.map_bot, e.map_top]; exact congrArg (ray k) endpoints

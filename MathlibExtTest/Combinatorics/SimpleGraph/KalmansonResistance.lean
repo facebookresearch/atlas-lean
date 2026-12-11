@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.KalmansonResistance
 import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -124,13 +125,14 @@ example : effectiveResistance id next (fun _ => 1) 0 1 = 3 / 4 := by
 -- None of these terminals is on the left, right or top side.
 private noncomputable def bottom (x : ℝ) : I × I := (Set.projIcc 0 1 zero_le_one x, 0)
 
-private def pos (i : Fin 4) : ℝ := (i.val + 1) / 5
+private noncomputable def pos (i : Fin 4) : ℝ := (i.val + 1) / 5
 
 private noncomputable def strip (p : I × I) : Fin 4 :=
   if 5 * (p.1 : ℝ) < 2 then 0 else if 5 * (p.1 : ℝ) < 3 then 1
   else if 5 * (p.1 : ℝ) < 4 then 2 else 3
 
-private noncomputable def bottomPath : (underlyingGraph (@Fin.castSucc 3) Fin.succ).SquareDrawing := by
+private noncomputable def bottomPath :
+    (underlyingGraph (@Fin.castSucc 3) Fin.succ).SquareDrawing := by
   have edges (i : Fin 3) : JoinedIn {p | strip p = i.castSucc ∨ strip p = i.succ}
       (bottom (pos i.castSucc)) (bottom (pos i.succ)) := by
     let S := Set.Icc (pos i.castSucc) (pos i.succ)
@@ -142,7 +144,8 @@ private noncomputable def bottomPath : (underlyingGraph (@Fin.castSucc 3) Fin.su
     rintro _ ⟨x, hx, rfl⟩
     change pos i.castSucc ≤ x ∧ x ≤ pos i.succ at hx
     change strip (bottom x) = i.castSucc ∨ strip (bottom x) = i.succ
-    have inI : x ∈ Set.Icc (0 : ℝ) 1 := by fin_cases i <;> norm_num [pos] at hx <;> constructor <;> linarith
+    have inI : x ∈ Set.Icc (0 : ℝ) 1 := by
+      fin_cases i <;> norm_num [pos] at hx <;> constructor <;> linarith
     simp only [strip, bottom, Set.projIcc_of_mem _ inI]
     fin_cases i <;> norm_num [pos] at hx ⊢ <;> split_ifs <;> first | decide | linarith
   refine ⟨fun i => bottom (pos i), fun u v => {p | strip p = u ∨ strip p = v}, ?_, ?_, ?_⟩
