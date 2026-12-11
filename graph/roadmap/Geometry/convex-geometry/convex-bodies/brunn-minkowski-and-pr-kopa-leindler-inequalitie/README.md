@@ -1,6 +1,6 @@
 # Minkowski addition and volume
 
-The Minkowski sum of two sets consists of all sums of a point from each. Pages here give volume inequalities for Minkowski sums and concern the outer parallel bodies of a convex body (its Minkowski sums with the closed Euclidean balls of radius $r\ge0$ about the origin) and the roots of its [Steiner polynomial](root-bounds-for-steiner-polynomials/is-steiner-polynomial.md).
+The Minkowski sum of two sets consists of all sums of a point from each. Pages here state the Brunn–Minkowski inequality for Minkowski sums, its functional form (the Prékopa–Leindler inequality), the logarithmic Brunn–Minkowski conjecture for origin-symmetric convex bodies and the Lᵖ Brunn–Minkowski conjecture, and concern the outer parallel bodies of a convex body (its Minkowski sums with the closed Euclidean balls of radius $r\ge0$ about the origin) and the roots of its [Steiner polynomial](root-bounds-for-steiner-polynomials/is-steiner-polynomial.md).
 
 ## Volume inequalities
 
