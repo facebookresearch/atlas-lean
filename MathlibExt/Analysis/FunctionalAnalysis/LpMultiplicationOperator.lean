@@ -184,17 +184,8 @@ bounded, almost everywhere strongly measurable function, and let $f \in L^2(\mu)
 pointwise product $x \mapsto \varphi(x) f(x)$, formed with a representative of $f$, belongs
 to $\mathcal{L}^2(\mu)$: it is almost everywhere strongly measurable and square integrable. -/
 theorem memLp_mul_of_memLp_top {φ : α → ℂ} (hφ : MemLp φ ∞ μ)
-    (f : Lp ℂ 2 μ) : MemLp (fun x => φ x * f x) 2 μ := by
-  have hle : eLpNorm (fun x => φ x * f x) 2 μ ≤
-      1 * eLpNorm φ ∞ μ * eLpNorm (f : α → ℂ) 2 μ := by
-    apply eLpNorm_le_eLpNorm_top_mul_eLpNorm (2 : ℝ≥0∞) (fun a b => a * b) 1
-      (continuous_fst.mul continuous_snd :
-      Continuous (Function.uncurry fun a b : ℂ => a * b)) hφ.aestronglyMeasurable
-    filter_upwards with x
-    simp [nnnorm_mul]
-  refine hle.trans_lt ?_
-  rw [one_mul]
-  exact ENNReal.mul_lt_top hφ.eLpNorm_lt_top (Lp.memLp f).eLpNorm_lt_top
+    (f : Lp ℂ 2 μ) : MemLp (fun x => φ x * f x) 2 μ :=
+  hφ.fun_mul (Lp.memLp f)
 
 /-- **Multiplication operator on $L^2$.** Let $\mu$ be a measure on a measurable space $\alpha$
 and let $\varphi \colon \alpha \to \mathbb{C}$ be an essentially bounded, almost everywhere
@@ -239,12 +230,8 @@ noncomputable def lpMulCLM (φ : α → ℂ) (hφ : MemLp φ ∞ μ) :
       show ‖(memLp_mul_of_memLp_top hφ f).toLp (fun x => φ x * f x)‖ ≤
         (eLpNorm φ ∞ μ).toReal * ‖f‖
       have hle : eLpNorm (fun x => φ x * f x) 2 μ ≤
-          eLpNorm φ ∞ μ * eLpNorm (f : α → ℂ) 2 μ := by
-        have h := eLpNorm_le_eLpNorm_top_mul_eLpNorm (2 : ℝ≥0∞) (fun a b => a * b) 1
-          (continuous_fst.mul continuous_snd :
-      Continuous (Function.uncurry fun a b : ℂ => a * b)) hφ.aestronglyMeasurable (f := φ)
-          (g := (f : α → ℂ)) (by filter_upwards with x; simp [nnnorm_mul])
-        simpa using h
+          eLpNorm φ ∞ μ * eLpNorm (f : α → ℂ) 2 μ :=
+        eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm (f := (f : α → ℂ)) 2 hφ.aestronglyMeasurable
       rw [Lp.norm_toLp]
       calc (eLpNorm (fun x => φ x * f x) 2 μ).toReal
           ≤ (eLpNorm φ ∞ μ * eLpNorm (f : α → ℂ) 2 μ).toReal :=
@@ -441,6 +428,8 @@ theorem exists_unit_vector {t : Set α} (ht : MeasurableSet t) (hμt : μ t ≠ 
     ∃ u : Lp ℂ 2 μ, ‖u‖ = 1 ∧
       (∀ᵐ x ∂μ, x ∈ t → u x = (RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ)) ∧
       (∀ᵐ x ∂μ, x ∉ t → u x = 0) := by
+  have hsmul := Lp.coeFn_smul ((RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ))
+    (indicatorConstLp 2 ht hμt (1 : ℂ))
   refine ⟨(RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ) • indicatorConstLp 2 ht hμt (1 : ℂ), ?_, ?_, ?_⟩
   · have hreal : 0 < (μ t).toReal := ENNReal.toReal_pos hpos.ne' hμt
     have hscalar : ‖(RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ)‖
@@ -453,16 +442,12 @@ theorem exists_unit_vector {t : Set α} (ht : MeasurableSet t) (hμt : μ t ≠ 
       Real.rpow_zero]
   · have hmem : ∀ᵐ x ∂μ, x ∈ t → indicatorConstLp 2 ht hμt (1 : ℂ) x = (1 : ℂ) :=
       indicatorConstLp_coeFn_mem
-    filter_upwards [Lp.coeFn_smul ((RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ))
-      (indicatorConstLp 2 ht hμt (1 : ℂ)), hmem] with x hx hmemx
-    intro hxt
+    filter_upwards [hsmul, hmem] with x hx hmemx hxt
     rw [hx]
     simp only [Pi.smul_apply, smul_eq_mul, hmemx hxt, mul_one]
   · have hnot : ∀ᵐ x ∂μ, x ∉ t → indicatorConstLp 2 ht hμt (1 : ℂ) x = 0 :=
       indicatorConstLp_coeFn_notMem
-    filter_upwards [Lp.coeFn_smul ((RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ))
-      (indicatorConstLp 2 ht hμt (1 : ℂ)), hnot] with x hx hnotx
-    intro hxt
+    filter_upwards [hsmul, hnot] with x hx hnotx hxt
     rw [hx]
     simp only [Pi.smul_apply, smul_eq_mul, hnotx hxt, mul_zero]
 
@@ -499,17 +484,13 @@ theorem norm_lpMulCLM_of_measurable {φ : α → ℂ} (hφ : MemLp φ ∞ μ)
   obtain ⟨t, htmeas, htsub, hpos_t, htop_t⟩ :=
     MeasureTheory.Measure.exists_subset_measure_lt_top
       (measurableSet_lt measurable_const hφm.norm) hpos
-  obtain ⟨u, hu_norm, hu_mem, hu_notmem⟩ := exists_unit_vector htmeas htop_t.ne hpos_t
+  obtain ⟨u, hu_norm, -, hu_notmem⟩ := exists_unit_vector htmeas htop_t.ne hpos_t
   have hle : C ≤ ‖lpMulCLM φ hφ‖ := by
     apply le_norm_lpMulCLM_of_ae_le hφ hC0.le hu_norm
-    filter_upwards [hu_mem, hu_notmem] with x hx_mem hx_notmem
+    filter_upwards [hu_notmem] with x hx_notmem
     by_cases hxt : x ∈ t
     · have hCφ : C ≤ ‖φ x‖ := le_of_lt (htsub hxt)
-      have hscalar : ‖(RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ)‖
-          = (μ t).toReal ^ (-1 / 2 : ℝ) := by
-        rw [RCLike.norm_ofReal, abs_of_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _)]
-      rw [hx_mem hxt, hscalar]
-      exact mul_le_mul_of_nonneg_right hCφ (Real.rpow_nonneg ENNReal.toReal_nonneg _)
+      exact mul_le_mul_of_nonneg_right hCφ (norm_nonneg _)
     · rw [hx_notmem hxt]
       simp
   exact not_lt_of_ge hle hCgt
