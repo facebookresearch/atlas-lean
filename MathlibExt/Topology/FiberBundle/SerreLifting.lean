@@ -179,7 +179,7 @@ theorem exists_regularLift [CompactSpace X] [T2Space X] (chart : B → Trivializ
 -- Stationarity of the transport is what preserves the lift itself on the retract.
 theorem exists_lift_extending_of_deformationRetract [CompactSpace X] [T2Space X]
     (chart : B → Trivialization F p) (hchart : ∀ b, b ∈ (chart b).baseSet) {A : Set X}
-    (r : C(X, A)) (hr : Function.LeftInverse r Subtype.val)
+    (r : C(X, A))
     (h : (ContinuousMap.id X).HomotopicRel ((subtypeVal A).comp r) A)
     (f : C(X, B)) (g : C(A, Z)) (hg : ∀ x : A, p (g x) = f x) :
     ∃ L : C(X, Z), (∀ x, p (L x) = f x) ∧ ∀ x : A, L x = g x := by
@@ -191,7 +191,7 @@ theorem exists_lift_extending_of_deformationRetract [CompactSpace X] [T2Space X]
     (fun x ↦ (hg (r x)).trans (h₀ x).symm)
   refine ⟨L, fun x ↦ (hL x).trans (h₁ x), fun x ↦ ?_⟩
   exact (hfix x (fun t ↦ (congrArg f (R.prop' t x x.2)).trans (h₀ x).symm)).trans
-    (congrArg g (hr x))
+    (congrArg g (Subtype.ext (h.fst_eq_snd x.property).symm))
 
 end Bundle.Trivialization
 
