@@ -20,6 +20,12 @@ $$
 
 - [Kahane’s martingale Gaussian multiplicative chaos](gmc-martingale-chaos.md)
 - [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Real logarithm on positive arguments](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Real power](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 

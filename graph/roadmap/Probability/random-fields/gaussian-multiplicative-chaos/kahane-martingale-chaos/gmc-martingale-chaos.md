@@ -15,6 +15,14 @@ The martingale Gaussian multiplicative chaos $M_\gamma$ of $K$ with Lebesgue ref
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Independence of σ-fields](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Regular measure on a Euclidean domain](../../../../MeasureTheory/measures/regular-measures/radon-measures/regular.md)
+- [Real exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

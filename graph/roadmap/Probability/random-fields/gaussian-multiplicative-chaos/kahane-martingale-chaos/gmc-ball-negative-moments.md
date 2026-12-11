@@ -22,6 +22,11 @@ $$
 
 - [Kahane’s martingale Gaussian multiplicative chaos](gmc-martingale-chaos.md)
 - [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Real logarithm on positive arguments](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Real power of a strictly positive mass](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 

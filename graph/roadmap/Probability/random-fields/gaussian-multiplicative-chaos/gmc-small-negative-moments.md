@@ -29,6 +29,16 @@ $$
 - [Log-correlated Gaussian field](log-correlated-gaussian-field.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 - [Nonnegative Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Real logarithm on positive arguments](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Real power of a strictly positive mass](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Push-forward of a probability measure](../../foundations/probability-measures/probability-measure-map.md)
+- [Convergence in probability](../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
+- [Real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
