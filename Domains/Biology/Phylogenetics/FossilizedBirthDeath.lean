@@ -10,6 +10,8 @@ module
 public import MathlibExt.Probability.Distributions.CompetingExponentialClocks
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -242,6 +244,144 @@ def finiteMass (p : Rates) : ℕ → ℝ → (Option SampledTree → ℝ≥0∞)
         ENNReal.ofReal p.birth * finiteMass p n t
           (fun l => finiteMass p n t (fun r => F (SampledTree.join t l r))))
 
+/-- A fixed sampled-tree topology with measurably varying real ages on a parameter space `X`.
+Extant leaves are constant; a tip, unary fossil or split adds one measurable age and, in the
+latter cases, one or two fixed-topology families of subtrees. No ranking assumption is needed
+to specify the measurable structure on all traversals.
+Sources: Gavryushkina et al. (2014), Fig. 1 and Eq. (2), doi:10.1371/journal.pcbi.1003919;
+encoding of topology and time vectors. -/
+inductive SampledTree.Chart {X : Type} [MeasurableSpace X] : (X → SampledTree) → Prop
+  | extant : Chart (fun _ => .extant)
+  | tip {t : X → ℝ} (ht : Measurable t) : Chart (fun x => .tip (t x))
+  | ancestor {t : X → ℝ} {g : X → SampledTree} (ht : Measurable t) (hg : Chart g) :
+      Chart (fun x => .ancestor (t x) (g x))
+  | split {t : X → ℝ} {l r : X → SampledTree} (ht : Measurable t) (hl : Chart l) (hr : Chart r) :
+      Chart (fun x => .split (t x) (l x) (r x))
+
+/-- A tree event is measurable when its preimage in every fixed-topology family with measurable
+ages is measurable. Equivalently, measurability is checked separately in each topology's age
+coordinates (taking the coordinate projections as the family).
+Sources: Gavryushkina et al. (2014), Fig. 1, doi:10.1371/journal.pcbi.1003919; coordinate
+σ-algebra. -/
+instance SampledTree.instMeasurableSpace : MeasurableSpace SampledTree where
+  MeasurableSet' A := ∀ {X : Type} [MeasurableSpace X] {g : X → SampledTree},
+    SampledTree.Chart g → MeasurableSet (g ⁻¹' A)
+  measurableSet_empty := fun _ => MeasurableSet.empty
+  measurableSet_compl := fun _ h hg => (h hg).compl
+  measurableSet_iUnion f hf := by
+    intro X _ g hg
+    rw [preimage_iUnion]; exact MeasurableSet.iUnion fun n => hf n hg
+
+private lemma chart_comp {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
+    {g : X → SampledTree} (hg : SampledTree.Chart g) {v : Y → X} (hv : Measurable v) :
+    SampledTree.Chart (g ∘ v) := by
+  induction hg with
+  | extant => exact .extant
+  | tip ht => exact .tip (ht.comp hv)
+  | ancestor ht _ ih => exact .ancestor (ht.comp hv) ih
+  | split ht _ _ il ir => exact .split (ht.comp hv) il ir
+
+private lemma chart_extant {X : Type} [MeasurableSpace X] {g : X → SampledTree}
+    (hg : SampledTree.Chart g) : ∃ b : Bool, ∀ x, (g x).hasExtant = b := by
+  induction hg with
+  | extant => exact ⟨true, fun _ => rfl⟩
+  | tip => exact ⟨false, fun _ => rfl⟩
+  | ancestor _ _ ih => exact ih
+  | split _ _ _ il ir =>
+    obtain ⟨a, ha⟩ := il; obtain ⟨b, hb⟩ := ir
+    exact ⟨a || b, fun x => by simp [SampledTree.hasExtant, ha x, hb x]⟩
+
+private inductive Plot {X : Type} [MeasurableSpace X] : (X → Option SampledTree) → Prop
+  | none : Plot (fun _ => none)
+  | some {g : X → SampledTree} (hg : SampledTree.Chart g) : Plot (fun x => some (g x))
+
+private lemma plot_comp {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
+    {g : X → Option SampledTree} (hg : Plot g) {v : Y → X} (hv : Measurable v) : Plot (g ∘ v) := by
+  cases hg with
+  | none => exact .none
+  | some h => exact .some (chart_comp h hv)
+
+private lemma plot_const {X : Type} [MeasurableSpace X] (v : Option SampledTree) :
+    Plot (fun _ : X => v) := by
+  cases v with
+  | none => exact .none
+  | some g =>
+    apply Plot.some
+    induction g with
+    | extant => exact .extant
+    | tip => exact .tip measurable_const
+    | ancestor _ _ ih => exact .ancestor measurable_const ih
+    | split _ _ _ il ir => exact .split measurable_const il ir
+
+private lemma plot_mark {X : Type} [MeasurableSpace X] {t : X → ℝ} {g : X → Option SampledTree}
+    (ht : Measurable t) (hg : Plot g) : Plot (fun x => SampledTree.mark (t x) (g x)) := by
+  cases hg with
+  | none => exact .some (.tip ht)
+  | some h => exact .some (.ancestor ht h)
+
+private lemma plot_join {X : Type} [MeasurableSpace X] {t : X → ℝ} {l r : X → Option SampledTree}
+    (ht : Measurable t) (hl : Plot l) (hr : Plot r) :
+    Plot (fun x => SampledTree.join (t x) (l x) (r x)) := by
+  cases hl with
+  | none => cases hr with
+    | none => exact .none
+    | some h => exact .some h
+  | some h => cases hr with
+    | none => exact .some h
+    | some h' => exact .some (.split ht h h')
+
+private def Regular {X : Type} [MeasurableSpace X] (F : X → Option SampledTree → ℝ≥0∞) :=
+  ∀ {U : Type} [MeasurableSpace U] (v : U → X) (g : U → Option SampledTree),
+    Measurable v → Plot g → Measurable (fun u => F (v u) (g u))
+
+private def EvalMeas (p : Rates) (n : ℕ) := ∀ {X : Type} [MeasurableSpace X]
+  {h : X → ℝ} {F : X → Option SampledTree → ℝ≥0∞}, Measurable h → Regular F →
+    Measurable (fun x => finiteMass p n (h x) (F x))
+
+private lemma regular_mark {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
+    {F : X → Option SampledTree → ℝ≥0∞} (hF : Regular F) {v : Y → X} (hv : Measurable v)
+    {t : Y → ℝ} (ht : Measurable t) : Regular (fun y g => F (v y) (SampledTree.mark (t y) g)) :=
+  fun u g hu hg => hF (v ∘ u) _ (hv.comp hu) (plot_mark (ht.comp hu) hg)
+
+private lemma regular_split (p : Rates) {n : ℕ} (hn : EvalMeas p n) {X Y : Type}
+    [MeasurableSpace X] [MeasurableSpace Y] {F : X → Option SampledTree → ℝ≥0∞} (hF : Regular F)
+    {v : Y → X} (hv : Measurable v) {t : Y → ℝ} (ht : Measurable t) : Regular
+      (fun y l => finiteMass p n (t y) (fun r => F (v y) (SampledTree.join (t y) l r))) := by
+  intro U _ u l hu hl
+  apply hn (ht.comp hu)
+  intro V _ w r hw hr
+  exact hF (v ∘ u ∘ w) _ (hv.comp (hu.comp hw))
+    (plot_join (ht.comp (hu.comp hw)) (plot_comp hl hw) hr)
+
+private lemma measurable_integral_age {X : Type} [MeasurableSpace X] {h : X → ℝ}
+    (hh : Measurable h) {f : X × ℝ → ℝ≥0∞} (hf : Measurable f) :
+    Measurable (fun x => ∫⁻ t in Ioo 0 (h x), f (x, t)) := by
+  let A : Set (X × ℝ) := {z | 0 < z.2 ∧ z.2 < h z.1}
+  have hA : MeasurableSet A := (measurableSet_lt measurable_const measurable_snd).inter
+    (measurableSet_lt measurable_snd (hh.comp measurable_fst))
+  convert (hf.indicator hA).lintegral_prod_right' (ν := volume) using 1
+  funext x; rw [← lintegral_indicator measurableSet_Ioo]; rfl
+
+private lemma finiteMass_meas (p : Rates) (n : ℕ) : EvalMeas p n := by
+  induction n with
+  | zero => intro X _ h F hh hF; exact measurable_const
+  | succ n ih =>
+    intro X _ h F hh hF
+    have mk := ih measurable_snd (regular_mark hF (measurable_fst (α := X) (β := ℝ)) measurable_snd)
+    have sp := ih measurable_snd
+      (regular_split p ih hF (measurable_fst (α := X) (β := ℝ)) measurable_snd)
+    have h0 := hF id _ measurable_id (Plot.none (X := X))
+    have h1 := hF id _ measurable_id (plot_const (X := X) (some .extant))
+    unfold finiteMass
+    apply Measurable.add
+    · dsimp only [id_eq] at h0 h1
+      fun_prop
+    · apply measurable_integral_age hh
+      have h0' := h0.comp (measurable_fst (α := X) (β := ℝ))
+      have hh' := hh.comp (measurable_fst (α := X) (β := ℝ))
+      dsimp only [Function.comp_def, id_eq, Prod.fst, Prod.snd] at h0' hh' mk sp
+      fun_prop
+
 /-- For a nonnegative constant event rate `a` and age `h ≥ 0`, integrating the density
 `a exp(−a(h−t))` over `0 < t < h` gives `1−exp(−ah)`, also for `a = 0`.
 Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
@@ -287,11 +427,11 @@ theorem finiteMass_le_one (p : Rates) (n : ℕ) {h : ℝ} (hh : 0 ≤ h)
       _ ≤ ENNReal.ofReal (Real.exp (-a * h)) * 1 +
           ∫⁻ t in Ioo 0 h, ENNReal.ofReal (Real.exp (-a * (h - t))) * ENNReal.ofReal a := by
         apply add_le_add
-        · apply mul_le_mul_left'; rw [← hr]
+        · apply mul_le_mul_right; rw [← hr]
           exact add_le_add (mul_le_of_le_one_right' (hF _)) (mul_le_of_le_one_right' (hF _))
         · apply setLIntegral_mono' measurableSet_Ioo
           intro t ht
-          apply mul_le_mul_left'; rw [← hsum]
+          apply mul_le_mul_right; rw [← hsum]
           apply add_le_add
           · exact add_le_add (mul_le_of_le_one_right' (hF _))
               (mul_le_of_le_one_right' (ih ht.1.le (fun _ => hF _)))
@@ -313,7 +453,8 @@ def extantPayoff (A : Set SampledTree) : Option SampledTree → ℝ≥0∞ := by
 
 /-- For nonnegative rates, `0 < ρ ≤ 1`, origin age `h > 0` and tree event `A`, take the supremum
 over the finite-depth masses of `A` intersected with the presence of a sampled extant tip.
-Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060. -/
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”,
+doi:10.1093/sysbio/syw060. -/
 def extantMass (p : Rates) (h : Ioi (0 : ℝ)) (A : Set SampledTree) : ℝ≥0∞ :=
   ⨆ n : ℕ, finiteMass p n h.val (extantPayoff A)
 
@@ -327,8 +468,9 @@ theorem extantMass_univ_bounds (p : Rates) (h : Ioi (0 : ℝ)) :
   · apply lt_of_lt_of_le _ (le_iSup (fun n => finiteMass p n h.val (extantPayoff univ)) 1)
     simp only [finiteMass, extantPayoff, SampledTree.hasExtant, mem_univ, and_self, ite_true,
       mul_zero, mul_one, zero_add]
-    exact lt_of_lt_of_le (mul_pos (ENNReal.ofReal_pos.mpr (Real.exp_pos _))
-      (ENNReal.ofReal_pos.mpr p.present.property.1)) le_self_add
+    exact lt_of_lt_of_le (pos_iff_ne_zero.mpr (mul_ne_zero
+      (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
+      (ENNReal.ofReal_pos.mpr p.present.property.1).ne')) le_self_add
   · refine iSup_le fun n => finiteMass_le_one p n h.property.le ?_
     rintro (_ | g) <;> simp [extantPayoff] <;> split <;> simp
 
