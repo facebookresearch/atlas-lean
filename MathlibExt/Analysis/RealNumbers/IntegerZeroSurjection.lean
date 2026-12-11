@@ -40,9 +40,9 @@ private lemma neg_peak (n : ℕ) : wave (2 * n + 3 / 2) = -(2 * n + 3 / 2) := by
 For every $A\in\mathbb R$, the image of $[A,\infty)$ under $x\mapsto x\sin(\pi x)$
 is the whole real line.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercises 3.3.13 and 3.3.15(b),
-p. 137, https://www.jirka.org/ra/. The choice of this function and its surjectivity
-even on each right half-line are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercises 3.3.13 and 3.3.15(b), p. 137, https://www.jirka.org/ra/. The choice of this
+function and its surjectivity even on each right half-line are derived here. -/
 theorem image_mul_sin_pi_Ici (A : ℝ) : (fun x : ℝ ↦ x * sin (x * π)) '' Ici A = univ := by
   change wave '' Ici A = univ
   apply eq_univ_iff_forall.mpr
@@ -62,8 +62,8 @@ theorem image_mul_sin_pi_Ici (A : ℝ) : (fun x : ℝ ↦ x * sin (x * π)) '' I
 There exists a continuous function $f:\mathbb R\to\mathbb R$ whose values on the
 integers form a bounded set although its full range is unbounded.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.13, p. 137,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.13, p. 137, https://www.jirka.org/ra/. The counterexample is derived here. -/
 theorem exists_continuous_bounded_int_samples_unbounded_range :
     ∃ f : ℝ → ℝ, Continuous f ∧ IsBounded (range (fun k : ℤ ↦ f k)) ∧ ¬ IsBounded (range f) := by
   refine ⟨wave, by unfold wave; fun_prop, ?_, ?_⟩
@@ -80,8 +80,8 @@ theorem exists_continuous_bounded_int_samples_unbounded_range :
 There exists a continuous $f:\mathbb R\to\mathbb R$ with range $\mathbb R$ such that
 $f(x)f(-x)\ge0$ for every real $x$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.15(b), p. 137,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.15(b), p. 137, https://www.jirka.org/ra/. The witness is derived here. -/
 theorem exists_continuous_surjection_nonneg_mul_reflection :
     ∃ f : ℝ → ℝ, Continuous f ∧ range f = univ ∧ ∀ x, 0 ≤ f x * f (-x) := by
   refine ⟨wave, by unfold wave; fun_prop, eq_univ_iff_forall.mpr fun y ↦ ?_, fun x ↦ ?_⟩
