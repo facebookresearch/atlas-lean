@@ -17,7 +17,7 @@ Indeed, the single test vector $v=(k^{-3/4})_{k\ge1}$ belongs to $\ell^2(\mathbb
 
 ## Expansion
 
-Attach the square-summability estimate for the test vector $(k^{-3/4})_{k\ge1}$ used in Example 8.42, p. 206.
+Attach the square-summability estimate for the test vector and the coordinate-vector inner-product formula of Example 8.38, p. 204, used to compute the divergent pairing in Example 8.42, p. 206.
 
 ## Sources
 
