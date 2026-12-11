@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 public import Mathlib.MeasureTheory.Measure.Count
 import Mathlib.Algebra.Order.Floor.Semiring
+import MathlibExt.Probability.Statistics.WaldInequalities
 
 /-!
 # Integer superlevel sets and integrability
@@ -23,56 +24,33 @@ fractional part. The thresholds include their endpoints.
 
 public section
 
-open Set Finset MeasureTheory
+open Set MeasureTheory
 open scoped ENNReal NNReal
 
 namespace MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
-private lemma sum_level_indicators (a : ℝ≥0) :
-    (∑' n : ℕ, if (n + 1 : ℕ) ≤ a then (1 : ℝ≥0∞) else 0) = ⌊a⌋₊ := by
-  classical
-  have ht (n : ℕ) : ((n + 1 : ℕ) : ℝ≥0) ≤ a ↔ n < ⌊a⌋₊ := by
-    exact (Nat.le_floor_iff (α := ℝ≥0) (a := a) zero_le).symm.trans Nat.succ_le_iff
-  simp_rw [ht]
-  rw [tsum_eq_sum (s := Finset.range ⌊a⌋₊) (fun n hn ↦ by
-    simp only [Finset.mem_range, not_lt] at hn
-    simp [hn.not_gt])]
-  calc
-    _ = ∑ _ ∈ Finset.range ⌊a⌋₊, (1 : ℝ≥0∞) := Finset.sum_congr rfl fun n hn ↦
-      ite_eq_left (Finset.mem_range.mp hn)
-    _ = _ := by simp
-
-/-- **The full integer tail sum integrates the floor of the height.**
-Let $f$ be a measurable finite nonnegative function on a measure space. The integral of the
-integer part $\lfloor f\rfloor$ equals $\sum_{n=1}^{\infty}\mu\{x:f(x)\ge n\}$, including
-when the common value is infinite. No finite-measure assumption is needed.
-
-Source: derived here. The finite-measure integrability criterion is posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.6,
-p. 75, https://bass.math.uconn.edu/. -/
-theorem lintegral_floor_eq_tsum_integer_tails {f : X → ℝ≥0} (hf : Measurable f) :
+-- Apply the existing tail-sum theorem for extended natural numbers to the floor of `f`.
+private lemma lintegral_floor_eq_tsum_integer_tails {f : X → ℝ≥0} (hf : Measurable f) :
     (∫⁻ x, (⌊f x⌋₊ : ℝ≥0∞) ∂μ) = ∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x} := by
-  let S (n : ℕ) := {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}
-  have hm (n : ℕ) : MeasurableSet (S n) := hf measurableSet_Ici
-  calc
-    _ = ∫⁻ x, ∑' n : ℕ, (S n).indicator (fun _ ↦ (1 : ℝ≥0∞)) x ∂μ := by
-      apply lintegral_congr
-      intro x
-      simpa only [S, indicator_apply, mem_ofPred_eq] using (sum_level_indicators (f x)).symm
-    _ = ∑' n : ℕ, μ (S n) := by
-      rw [lintegral_tsum (fun n ↦ (measurable_const.indicator (hm n)).aemeasurable)]
-      exact tsum_congr fun n ↦ lintegral_indicator_one (hm n)
+  let T (x : X) : ℕ∞ := ⌊f x⌋₊
+  have he (n : ℕ) : {x | (n : WithTop ℕ) < T x} = {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x} := by
+    ext x
+    exact ENat.natCast_lt_natCast.trans (Nat.succ_le_iff.symm.trans (Nat.le_floor_iff zero_le))
+  have h := lintegral_enat_eq_tsum μ (T := T) (fun n ↦ he n ▸ hf measurableSet_Ici)
+  simp_rw [he] at h
+  exact (lintegral_congr fun x ↦ (ENat.toENNReal_coe ⌊f x⌋₊).symm).trans h
 
 /-- **The integer tail sum bounds the integral up to one unit of mass.**
 For a measurable $f:X\to[0,\infty)$, put $T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
 Then $T\le\int f\,d\mu\le T+\mu(X)$ as extended nonnegative numbers. The upper bound
 accounts for the part of each value left after rounding down.
 
-Source: derived here from the floor identity. The integrability question on a finite space
-is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§8.3, Exercise 8.6, p. 75, https://bass.math.uconn.edu/. -/
+Source: derived here by applying the ATLAS tail-sum theorem for extended natural numbers to
+the floor. The integrability criterion for a finite measure is posed as an exercise in
+Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.6,
+p. 75, https://bass.math.uconn.edu/. -/
 theorem integer_tail_sum_integral_bounds {f : X → ℝ≥0} (hf : Measurable f) :
     let T := ∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}
     T ≤ (∫⁻ x, f x ∂μ) ∧ (∫⁻ x, f x ∂μ) ≤ T + μ univ := by
