@@ -20,26 +20,31 @@ kernel $k$ and the rest stays put; individuals outside the patch die. In the fra
 patch, the linearization at zero, with growth rate $R$ at low density, leads to the eigenvalue
 problem
 $\lambda u(x) = \int_{-L/2}^{L/2} pR\,u(y)\,k(x - y + c)\,dy + (1 - p)R\,u(x + c)$ on the patch,
-with $u = 0$ outside it. For the top-hat kernel, constant on an interval wider than the patch
-plus the climate speed, the dispersal term is a constant $B$, and every eigenfunction is a step
-function of the number $n(x)$ of years after which the point $x$ leaves the patch. At the
-eigenvalue $1$ this gives an equation for the climate speed.
+with $u = 0$ outside it. For the top-hat kernel, which is constant on $[-2\beta, 2\beta]$, and a
+climate speed $0 < c \le 2\beta - L$, so that $2\beta \ge L + c$, the dispersal term is a constant
+$B$ on the patch, and every eigenfunction for an eigenvalue $\lambda \ne 0$ is a step function of
+the number $n(x)$ of years after which the point $x$ leaves the patch. At the eigenvalue $1$, a
+nonzero eigenfunction gives an equation for the climate speed.
 
 ## Main definitions
 
-- `topHat`: the top-hat kernel $k(x) = \frac{1}{4\beta}\chi_{[-2\beta, 2\beta]}(x)$.
+- `topHat`: the top-hat kernel $k(x) = \frac{1}{4\beta}\chi_{[-2\beta, 2\beta]}(x)$, with
+  $\frac{1}{4\beta}$ read as $0$ when $\beta = 0$.
 - `IsEigenpair`: the eigenvalue problem in the moving frame.
 - `stepIndex`: $n(x) = \min\{n \ge 1 : x + nc \notin [-L/2, L/2]\}$.
 
 ## Main results
 
-- `stepIndex_steps`: for $c > 0$, $n(x) = k$ exactly on $(L/2 - kc, L/2 - (k - 1)c]$, and $n$
-  takes the values $1, \dots, \lfloor L/c \rfloor + 1$ on the patch.
-- `eigenfunction_eq`: for the top-hat kernel, every eigenfunction for an eigenvalue $\lambda \ne 0$
-  is the step function $u(x) = \frac{B}{\lambda}\sum_{i < n(x)} (q/\lambda)^i$ on the patch, with
-  $q = R(1 - p)$ and $B = \frac{Rp}{4\beta}\int_{-L/2}^{L/2} u$.
-- `criticalSpeed_eq`: a nonzero eigenfunction for the eigenvalue $1$ forces the critical-speed
-  equation, for $q \ne 1$ and for $q = 1$.
+- `stepIndex_steps`: for $L \ge 0$ and $c > 0$, a point $x$ of the patch has $n(x) = k$, for an
+  integer $k \ge 1$, exactly when $L/2 - kc < x \le L/2 - (k - 1)c$, and $n$ takes the values
+  $1, \dots, \lfloor L/c \rfloor + 1$ on the patch.
+- `eigenfunction_eq`: for the top-hat kernel and $0 < c \le 2\beta - L$, every eigenfunction for an
+  eigenvalue $\lambda \ne 0$ is the step function
+  $u(x) = \frac{B}{\lambda}\sum_{i < n(x)} (q/\lambda)^i$ on the patch, with $q = R(1 - p)$ and
+  $B = \frac{Rp}{4\beta}\int_{-L/2}^{L/2} u$.
+- `criticalSpeed_eq`: for $L > 0$, the top-hat kernel and $0 < c \le 2\beta - L$, a nonzero
+  eigenfunction for the eigenvalue $1$ forces the critical-speed equation, for $q \ne 1$ and for
+  $q = 1$.
 
 ## Notes
 
@@ -52,7 +57,7 @@ all real $p$ and $R$.
 - C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations can
   outperform fully dispersing populations in response to climate-induced range shifts", Bulletin
   of Mathematical Biology 82(2) (2020), article 26, read in PMC6994560: Section 2, Eqs. (3)–(4);
-  Section 3.1, Eqs. (7)–(8), Lemma 1, Eqs. (9)–(12); Appendix A.
+  Section 3.1, Eqs. (7)–(8); Section 3.2, Lemma 1 (Eqs. (9)–(12)) and its proof; Appendix A.
 -/
 
 @[expose] public section
@@ -62,8 +67,9 @@ namespace Domains.Biology.Ecology.PartiallySedentaryRangeShift
 open Set Finset MeasureTheory intervalIntegral
 
 /-- **Top-hat dispersal kernel.** For real $\beta$ and $x$, $k(x) = \frac{1}{4\beta}$ if
-$|x| \le 2\beta$ and $k(x) = 0$ otherwise: the uniform density on $[-2\beta, 2\beta]$ when
-$\beta > 0$, whose mean dispersal distance is $\beta$.
+$|x| \le 2\beta$ and $k(x) = 0$ otherwise, where $\frac{1}{4\beta}$ is read as $0$ when
+$\beta = 0$: the uniform density on $[-2\beta, 2\beta]$ when $\beta > 0$, whose mean dispersal
+distance is $\beta$.
 
 Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
 Section 2, Eq. (3), stated there for a mean dispersal distance $\beta > 0$. -/
@@ -95,7 +101,7 @@ $x + nc$ outside the patch, and $n(x) = 0$ if there is none (which happens only 
 $x$ lies in the patch).
 
 Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.1, Lemma 1, stated there for $x \in [-L/2, L/2]$ under the hypotheses of the lemma. -/
+Section 3.2, Lemma 1, stated there for $x \in [-L/2, L/2]$ under the hypotheses of the lemma. -/
 noncomputable def stepIndex (L c x : ℝ) : ℕ :=
   sInf {n : ℕ | 1 ≤ n ∧ x + n * c ∉ Icc (-(L / 2)) (L / 2)}
 
@@ -149,7 +155,7 @@ The value $\lfloor L/c \rfloor + 1$ is taken on $[-L/2, L/2 - \lfloor L/c \rfloo
 single point $-L/2$ when $L/c$ is an integer.
 
 Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.1, Lemma 1 and the discussion after its proof (the steps of the eigenfunction), stated
+Section 3.2, Lemma 1 and the discussion after its proof (the steps of the eigenfunction), stated
 there for the top-hat kernel with $2\beta > L$ and $c < 2\beta - L$. The intervals on which $n$ is
 constant and its range are derived here. -/
 theorem stepIndex_steps {L c : ℝ} (hL : 0 ≤ L) (hc : 0 < c) :
@@ -242,10 +248,10 @@ and $n(x) = \min\{n \ge 1 : x + nc \notin [-L/2, L/2]\}$. Then for every $x \in 
   $u(x) = \frac{B\,(\lambda^{n(x)} - q^{n(x)})}{\lambda^{n(x)}(\lambda - q)}$.
 
 Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.1, Lemma 1, Eqs. (9), (10) and (12), and Appendix A, Eqs. (15)–(17), stated there for
-the dominant eigenvalue of the top-hat problem with $2\beta > L$ and $c < 2\beta - L$. The
-statement for every eigenvalue $\lambda \ne 0$, every real $p$ and $R$ and $c \le 2\beta - L$ is
-derived here. -/
+Section 3.2, Lemma 1, Eqs. (9), (10) and (12), and Appendix A, Eqs. (15)–(17), stated there, with
+the top-hat kernel, $2\beta > L$ and $c < 2\beta - L$, for the solution of the eigenvalue problem
+(8); its proof takes the positive eigenvalue of largest modulus. The statement for every
+eigenvalue $\lambda \ne 0$, every real $p$ and $R$ and $c \le 2\beta - L$ is derived here. -/
 theorem eigenfunction_eq {L c β p R q B lam : ℝ} {u : ℝ → ℝ} (hc : 0 < c)
     (hcβ : c ≤ 2 * β - L) (hq : q = R * (1 - p))
     (hB : B = R * p / (4 * β) * ∫ y in (-(L / 2))..(L / 2), u y)
@@ -424,7 +430,7 @@ integrable on the interval being read as $0$. Then:
 - if $q = 1$, then $c = \frac{4\beta}{pR\,(N + 1)(N/2 + \epsilon)}$.
 
 Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.1, Lemma 1, Eq. (11), with its proof and Appendix A, stated there for the top-hat
+Section 3.2, Lemma 1, Eq. (11), with its proof and Appendix A, stated there for the top-hat
 kernel with $2\beta > L$ and $c < 2\beta - L$. The equation stated here, its form for $q = 1$,
 and the statement for every real $p$ and $R$ and $c \le 2\beta - L$ are derived here. -/
 theorem criticalSpeed_eq {L c β p R q ε : ℝ} {N : ℕ} {u : ℝ → ℝ} (hL : 0 < L) (hc : 0 < c)
