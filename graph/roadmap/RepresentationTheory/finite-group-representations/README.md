@@ -12,6 +12,7 @@ Ordinary representation theory of finite groups over algebraically closed fields
 - [Fourier transform on finite groups](fourier-transform-on-finite-groups/README.md)
 - [Induced characters and Brauer induction](induced-characters-and-brauer-induction/README.md)
 - [Cuspidal representations of GL₂ over a prime field](cuspidal-representations-of-gl-over-a-prime-fiel/README.md)
+- [Principal series of GL₂ over finite fields of odd order](principal-series-of-gl2-over-finite-fields/README.md)
 - [Loewy series of permutation modules](loewy-series-of-permutation-modules/README.md)
 - [Dimension of an irreducible representation divides the group order](irred-dim-dvd-card.md)
 - [Maschke's theorem](maschke-decomposition.md)
