@@ -28,7 +28,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {P Q : Matrix X X ℝ} {e z : X
 private theorem lower_payoff (hP : P ∈ rowStochastic ℝ X) (g : X → ℝ)
     (hg : ∀ y, 0 ≤ g y) (hz : g z = 1) (x : X) : P x z ≤ (P *ᵥ g) x := by
   calc P x z = P x z * g z := by rw [hz, mul_one]
-    _ ≤ ∑ y, P x y * g y := single_le_sum (fun y _ =>
+    _ ≤ ∑ y, P x y * g y := single_le_sum (f := fun y => P x y * g y) (fun y _ =>
       mul_nonneg (nonneg_of_mem_rowStochastic hP) (hg y)) (mem_univ z)
 
 /-- For a finite stochastic matrix `P` with two distinct absorbing states `e,z`, suppose that
