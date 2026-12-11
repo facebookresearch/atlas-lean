@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
 public import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -75,6 +77,51 @@ theorem lamperti_binomial_series (μ C γ : ℝ) {z : ℝ} (hz : |z| < 1) :
     ring
   · ring
 
+private theorem series_at_zero (a : ℕ → ℝ)
+    (hs : Summable (fun k => a k * (1 / 2 : ℝ) ^ k)) :
+    HasFPowerSeriesAt (FormalMultilinearSeries.ofScalars ℝ a).sum
+      (FormalMultilinearSeries.ofScalars ℝ a) 0 := by
+  let A := FormalMultilinearSeries.ofScalars ℝ a
+  have hr : ((1 / 2 : NNReal) : ENNReal) ≤ A.radius := by
+    apply A.le_radius_of_tendsto (l := 0)
+    simpa [A, FormalMultilinearSeries.ofScalars_norm, norm_mul, abs_of_nonneg] using
+      hs.tendsto_atTop_zero.norm
+  exact (A.hasFPowerSeriesOnBall (lt_of_lt_of_le (by norm_num) hr)).hasFPowerSeriesAt
+
+/-- For an offspring probability measure with Lamperti PGF ($1<\gamma<2$, $C>0$,
+$\mu-1<C<\mu/\gamma$), the mass at any natural $n$ is the sum of
+$(1-\mu)\mathbf1_{n=0}+\mu\mathbf1_{n=1}$ and $C(-1)^n\binom{\gamma}{n}$.
+Here the binomial coefficient uses the falling product divided by $n!$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, equation (2). -/
+theorem HasLampertiPGF.mass {ν : Measure ℕ} [IsProbabilityMeasure ν] {μ C γ : ℝ}
+    (h : HasLampertiPGF ν μ C γ) (n : ℕ) : ν.real {n} =
+    (if n = 0 then 1 - μ else 0) + (if n = 1 then μ else 0) + C * (-1) ^ n * Ring.choose γ n := by
+  let a := fun k : ℕ => ν.real {k}
+  let b := fun k : ℕ => (if k = 0 then 1 - μ else 0) + (if k = 1 then μ else 0) +
+    C * (-1) ^ k * Ring.choose γ k
+  let A := FormalMultilinearSeries.ofScalars ℝ a
+  let B := FormalMultilinearSeries.ofScalars ℝ b
+  have hA := series_at_zero a (Summable.of_nonneg_of_le
+    (fun k => mul_nonneg measureReal_nonneg (by positivity)) (fun k =>
+      mul_le_of_le_one_left (by positivity) (show a k ≤ 1 by simp [a]))
+    (summable_geometric_of_lt_one (by norm_num) (by norm_num)))
+  have hB := series_at_zero b (lamperti_binomial_series μ C γ (z := 1 / 2) (by norm_num)).summable
+  have hr : A.sum =ᶠ[𝓝[>] (0 : ℝ)] B.sum := by
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1)] with z hz
+    have hz' : |z| < 1 := by simpa [abs_of_pos hz.1] using hz.2
+    change FormalMultilinearSeries.ofScalarsSum a z = FormalMultilinearSeries.ofScalarsSum b z
+    rw [FormalMultilinearSeries.ofScalars_sum_eq, FormalMultilinearSeries.ofScalars_sum_eq]
+    change (∑' k, a k * z ^ k) = ∑' k, b k * z ^ k
+    calc
+      _ = pgf id ν z :=
+        (integral_countable (integrable_pow_of_abs_le_one measurable_id hz'.le)).symm
+      _ = _ := (h.pgf_eq ⟨hz.1.le, hz.2.le⟩).trans (lamperti_binomial_series μ C γ hz').tsum_eq.symm
+  have he := (hA.analyticAt.frequently_eq_iff_eventually_eq hB.analyticAt).mp
+    (hr.frequently.filter_mono (nhdsWithin_mono 0 fun _ hx => ne_of_gt hx))
+  exact congrFun ((FormalMultilinearSeries.ofScalars_series_eq_iff ℝ a b).mp
+    (hA.eq_formalMultilinearSeries_of_eventually hB he)) n
+
 /-- For a probability measure on offspring counts with Lamperti PGF ($1<\gamma<2$, $C>0$,
 $\mu-1<C<\mu/\gamma$), the squared offspring count is not integrable. In particular the
 second moment is not finite. The proof bounds the squared geometric difference $1-z^k$
@@ -118,6 +165,8 @@ theorem HasLampertiPGF.not_integrable_sq {ν : Measure ℕ} [IsProbabilityMeasur
     change _ - 2 * pgf id ν z + pgf id ν (z ^ 2) ≤ M * (1 - z) ^ 2 at hle
     rw [h.pgf_eq hz', h.pgf_eq hz₂] at hle
     rw [show ν.real univ = 1 by simp, one_smul] at hle
+    change 1 - 2 * (1 - μ * (1 - z) + C * (1 - z) ^ γ) +
+      (1 - μ * (1 - z ^ 2) + C * (1 - z ^ 2) ^ γ) ≤ M * (1 - z) ^ 2 at hle
     rw [show 1 - z ^ 2 = (1 - z) * (1 + z) by ring,
       Real.mul_rpow hw.le (by linarith [hz.1] : 0 ≤ 1 + z)] at hle
     apply (le_of_mul_le_mul_right (a := (1 - z) ^ γ) _ (Real.rpow_pos_of_pos hw γ))

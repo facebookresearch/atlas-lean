@@ -21,3 +21,10 @@ example : deriv (deriv (fun x : ℝ => (1 + (1 / 4) * x) ^ (-2 : ℝ))) 0 / 2 = 
 example : deriv (deriv (fun x : ℝ => (1 + 1 * x) ^ (-2 : ℝ))) 0 / 2 ≠ 3 / 16 := by
   rw [ne_eq, binary_profile_scale_iff]
   norm_num
+
+-- A grandchild is born only if both child indices exist at their respective parents.
+example (m : Marks) (i j : ℕ) : born m [j, i] ↔ i < (m []).2.1 ∧ j < (m [i]).2.1 := by
+  simp [born]
+
+example (m : Marks) (i : ℕ) : displacement m [i] = (m []).2.2 (m []).1.toNNReal := by
+  simp [displacement]
