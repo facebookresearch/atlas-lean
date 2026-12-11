@@ -44,8 +44,9 @@ many numbers of voters.
 
 ## Main results
 
-* `one_lt_distortion_two_candidates_three_voters`: every voting rule for three voters and two
-  candidates has distortion greater than `1` (Proposition 1).
+* `one_lt_distortion_two_candidates_three_voters`: every rule that elects a single candidate at
+  each ranking profile for three voters and two candidates has distortion greater than $1$
+  (Proposition 1).
 * `hasUnboundedDistortion_scoringRule`: a positional scoring rule whose second-place score is at
   least the average of the other scores elects a candidate of total utility `0` at suitable
   profiles, and has unbounded distortion (Proposition 2).
@@ -244,9 +245,8 @@ Source: Proposition 1 of A. D. Procaccia and J. S. Rosenschein, "The Distortion 
 Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in
 Artificial Intelligence 4149, Springer, 2006, 317–331 (the version read: the published version,
 on A. D. Procaccia's page), which states $\Delta^3_2(F) > 1$ for a social choice function $F$,
-with voters and candidates numbered from $1$; part 2 is the construction of its proof, with the
-utilities $(3, 2)$, $(0, 5)$, $(3, 2)$ of the three voters for the two candidates when $F$ elects
-candidate $0$, and $(5, 0)$, $(0, 5)$, $(5, 0)$ when it elects candidate $1$. -/
+with voters and candidates numbered from $1$; part 2 records the witness constructed in its
+proof. -/
 theorem one_lt_distortion_two_candidates_three_voters (F : Profile (Fin 2) (Fin 3) → Fin 2) :
     1 < distortion (fun P => {F P}) ∧
       ∀ P₀ : Profile (Fin 2) (Fin 3), (P₀ 0).lt 0 1 → (P₀ 1).lt 1 0 → (P₀ 2).lt 0 1 →
@@ -455,7 +455,9 @@ private lemma infinite_setOf_lt_of_eq_top {p : ℕ} (hp : 0 < p) {D : ℕ → �
 $\alpha$ be integer scores, $\alpha_l$ for the positions $l = 1, 2, \dots$, and let $F$ be the
 positional scoring rule with these scores, for every number of candidates and of voters. Let
 $m \ge 3$ and assume
+
 $$\alpha_2 \ge \frac{1}{m - 1} \sum_{l \ne 2} \alpha_l,$$
+
 the sum over the positions $l = 1, \dots, m$ other than $2$. Then:
 
 1. for every number of voters $n$ that is a positive multiple of $m - 1$, there are a cardinal
@@ -471,9 +473,8 @@ Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lectur
 Artificial Intelligence 4149, Springer, 2006, 317–331 (the version read: the published version,
 on A. D. Procaccia's page), stated there for a scoring protocol whose score vector, with no
 number type fixed, satisfies the hypothesis for some $m$, under the standing assumption
-$m \ge 3$ (Section 2); parts 1 and 2 are the construction of its proof, in which each candidate
-other than one gets a block of $n / (m - 1)$ voters with utility $1$ for it, and that one
-candidate is ranked second on every ballot. -/
+$m \ge 3$ (Section 2); parts 1 and 2 record the witness and infinite distortion established in
+its proof. -/
 theorem hasUnboundedDistortion_scoringRule (α : ℕ → ℤ) {m : ℕ} (hm : 3 ≤ m)
     (hα : 1 / ((m : ℚ) - 1) * ∑ l ∈ (Finset.Icc 1 m).erase 2, (α l : ℚ) ≤ α 2) :
     (∀ n, 0 < n → m - 1 ∣ n →
@@ -583,9 +584,9 @@ $\alpha_m = 0$, each for every number $m$ of candidates and every number of vote
 Source: Corollary 1 of A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal
 Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in
 Artificial Intelligence 4149, Springer, 2006, 317–331 (the version read: the published version,
-on A. D. Procaccia's page), stated there without proof as a consequence of Proposition 2, under
-the standing assumption $m \ge 3$ (Section 2); the check that both score vectors satisfy the
-hypothesis of Proposition 2 for every $m \ge 3$ is derived here. -/
+on A. D. Procaccia's page), which states the two unboundedness conclusions under the standing
+assumption $m \ge 3$ (Section 2). The proof here applies Proposition 2 and verifies its score
+hypothesis for every $m \ge 3$. -/
 theorem hasUnboundedDistortion_bordaRule_vetoRule :
     (∀ m, 3 ≤ m → ∀ k : ℕ,
       {n | (k : ℝ≥0∞) <
