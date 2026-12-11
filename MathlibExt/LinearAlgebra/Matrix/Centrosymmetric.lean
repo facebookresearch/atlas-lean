@@ -73,8 +73,10 @@ theorem exists_blocks_iff [Field K] [CharZero K]
     let B : Matrix (Fin n) (Fin n) K := of fun i j => M (.inl i) (.inr j.rev)
     refine ⟨A + B, A - B, ?_⟩
     ext (i | i) (j | j)
-    all_goals simp [ofBlocks, A, B, toBlocks₁₁] <;>
-      first | exact h (.inr i) (.inl j) | exact h (.inr i) (.inr j) | ring
+    · simp [ofBlocks, A, B, toBlocks₁₁]
+    · simp [ofBlocks, A, B, toBlocks₁₁]
+    · simpa [ofBlocks, A, B, toBlocks₁₁, reflect] using h (.inr i) (.inl j)
+    · simpa [ofBlocks, A, B, toBlocks₁₁, reflect] using h (.inr i) (.inr j)
 
 private theorem blocks_inj [Field K] [CharZero K] {A B C D : Matrix (Fin n) (Fin n) K}
     (h : ofBlocks A B = ofBlocks C D) : A = C ∧ B = D := by
@@ -84,9 +86,10 @@ private theorem blocks_inj [Field K] [CharZero K] {A B C D : Matrix (Fin n) (Fin
       X (.inl i) (.inl j)) h
     have h₂ := congrArg (fun X : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K =>
       X (.inl i) (.inr j.rev)) h
-    simp [ofBlocks] at h₁ h₂
-  · linear_combination (h₁ + h₂) / 2
-  · linear_combination (h₁ - h₂) / 2
+    have ha : A i j + B i j = C i j + D i j := by simpa [ofBlocks] using h₁
+    have hb : A i j - B i j = C i j - D i j := by simpa [ofBlocks] using h₂
+  · linear_combination (ha + hb) / 2
+  · linear_combination (ha - hb) / 2
 
 private abbrev J (K : Type*) [Zero K] [One K] (n : ℕ) :=
   (@Fin.revPerm n).permMatrix K

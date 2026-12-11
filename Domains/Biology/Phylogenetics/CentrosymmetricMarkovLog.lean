@@ -34,13 +34,13 @@ variable {n : ℕ}
 /-- For real square blocks `U,V` of size `n`, reconstruct the matrix on the `2n` letters
 using the source's negative-block ordering: the aligned negative block is `J V J`.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, proof of Lemma 5.7. -/
-def substitutionMatrix (U V : Matrix (Fin n) (Fin n) ℝ) :=
+noncomputable def substitutionMatrix (U V : Matrix (Fin n) (Fin n) ℝ) :=
   ofBlocks U (V.submatrix Fin.rev Fin.rev)
 
 private theorem upper_sum (U V : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     ∑ j, substitutionMatrix U V (.inl i) j = ∑ j, U i j := by
   rw [Fintype.sum_sum_type]
-  have reindex (f : Fin n → ℝ) : (∑ j, f j.rev) = ∑ j, f j := Fin.revPerm.sum_comp f
+  have reindex (f : Fin n → ℝ) : (∑ j : Fin n, f j.rev) = ∑ j, f j := Equiv.sum_comp Fin.revPerm f
   change (∑ j, (U i j + V i.rev j.rev) / 2) +
     (∑ j : Fin n, (fun k : Fin n => (U i k - V i.rev k.rev) / 2) j.rev) = _
   rw [reindex, ← Finset.sum_add_distrib]
@@ -53,9 +53,10 @@ private theorem lower_sum (U V : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
   rw [← upper_sum U V i.rev, Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [substitutionMatrix, ofBlocks, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
     fromBlocks_apply₂₁, fromBlocks_apply₂₂, of_apply, submatrix_apply, Fin.rev_rev]
-  have reindex (f : Fin n → ℝ) : (∑ j, f j.rev) = ∑ j, f j := Fin.revPerm.sum_comp f
-  rw [add_comm]
-  congr 1 <;> first | apply reindex | symm; apply reindex
+  have hp := Equiv.sum_comp Fin.revPerm (fun k : Fin n => (U i.rev k + V i k.rev) / 2)
+  have hm := Equiv.sum_comp Fin.revPerm (fun k : Fin n => (U i.rev k - V i k.rev) / 2)
+  simp only [Fin.revPerm_apply, Fin.rev_rev] at hp hm
+  linarith
 
 /-- For real Fourier blocks `U,V` of size `n` in the source's ordering, the reconstructed
 matrix is a rate matrix exactly when `U` is a rate matrix, `U + J V J` is nonnegative off
@@ -68,11 +69,12 @@ theorem isRateMatrix_iff (U V : Matrix (Fin n) (Fin n) ℝ) :
       (∀ i j, 0 ≤ U i j.rev - V i.rev j) := by
   constructor
   · intro h
-    have hA (i j : Fin n) (hne : i ≠ j) :=
-      h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inl j) (fun e => hne (Sum.inl.inj e))
-    have hB (i j : Fin n) :=
-      h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inr j) (by simp)
-    simp [substitutionMatrix, ofBlocks] at hA hB
+    have hA (i j : Fin n) (hne : i ≠ j) : 0 ≤ U i j + V i.rev j.rev := by
+      simpa [substitutionMatrix, ofBlocks] using
+        h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inl j) (fun e => hne (Sum.inl.inj e))
+    have hB (i j : Fin n) : 0 ≤ U i j.rev - V i.rev j := by
+      simpa [substitutionMatrix, ofBlocks] using
+        h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inr j) (by simp)
     refine ⟨⟨?_, fun i => (upper_sum U V i) ▸ h.sum_row (.inl i)⟩, ?_, ?_⟩
     · intro i j hn
       have ha := hA i j hn
@@ -108,9 +110,10 @@ theorem rowStochastic_iff (U V : Matrix (Fin n) (Fin n) ℝ) :
   simp only [mem_rowStochastic_iff_sum]
   constructor
   · rintro ⟨h, hs⟩
-    have hA (i j : Fin n) := h (.inl i) (.inl j)
-    have hB (i j : Fin n) := h (.inl i) (.inr j)
-    simp [substitutionMatrix, ofBlocks] at hA hB
+    have hA (i j : Fin n) : 0 ≤ U i j + V i.rev j.rev := by
+      simpa [substitutionMatrix, ofBlocks] using h (.inl i) (.inl j)
+    have hB (i j : Fin n) : 0 ≤ U i j.rev - V i.rev j := by
+      simpa [substitutionMatrix, ofBlocks] using h (.inl i) (.inr j)
     refine ⟨⟨?_, fun i => (upper_sum U V i) ▸ hs (.inl i)⟩, ?_, ?_⟩
     · intro i j
       have hb := hB i j.rev
