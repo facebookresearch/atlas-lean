@@ -25,7 +25,7 @@ example (x : ℝ) : seasonStep 3 2 1 1 1 (Measure.dirac 1) (Measure.dirac (-1))
 
 -- With uphill coordinate x, the PDE residual subtracts the downhill speed times the gradient.
 example (ν d : ℝ) : pdeResidual 0 0 ν d (fun _ _ => 0) (fun _ x => x) 0 0 = (0, -ν) := by
-  simp [pdeResidual, reaction, iteratedDeriv_succ, Prod.ext_iff]
+  simp [pdeResidual, reaction, iteratedDeriv_succ]
 
 -- For water initially equal to x², a jump of −√T transports a value T to the origin.
 -- The water residual there is T − 1, not zero: consistency is a limit, not exact at finite T.
