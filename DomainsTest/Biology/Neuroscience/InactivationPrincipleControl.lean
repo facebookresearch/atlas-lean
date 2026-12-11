@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.InactivationPrincipleControl
-import Mathlib.Data.Matrix.Notation
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for absolute-work torque control -/

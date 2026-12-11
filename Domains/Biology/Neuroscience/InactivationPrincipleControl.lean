@@ -36,27 +36,26 @@ namespace AbsoluteWorkControl
 open Set Filter
 open scoped Topology
 
-variable {n : ℕ}
-
-local notation "J" => (Fin n → ℝ)
+local notation "J[" n "]" => (Fin n → ℝ)
 
 /-- At a fixed configuration and joint velocity `ω`, the smooth part of the mechanical
 Hamiltonian at torque `u` is `p · ω + q · accel(u) - p₀ comfort(u)`. The vectors `p,q`
 are the position and velocity costates; this formula needs no sign or smoothness assumption.
 Sources: Berret et al., *The inactivation principle* (2008), Eqs. (7), (17), (19),
 https://doi.org/10.1371/journal.pcbi.1000194. -/
-noncomputable def smoothPart (p₀ : ℝ) (ω p q : J) (accel : J → J) (comfort : J → ℝ)
-    (u : J) : ℝ := (∑ i, (p i * ω i + q i * accel u i)) - p₀ * comfort u
+noncomputable def smoothPart {n : ℕ} (p₀ : ℝ) (ω p q : J[n]) (accel : J[n] → J[n])
+    (comfort : J[n] → ℝ) (u : J[n]) : ℝ := (∑ i, (p i * ω i + q i * accel u i)) - p₀ * comfort u
 
 /-- For finitely many joints, the maximized-Hamiltonian convention gives the objective
 `p · ω + q · accel(u) - p₀ (comfort(u) + ∑ᵢ |ωᵢ uᵢ|)` at fixed state. Here `p,q` are
 costates and `p₀ = -λ`; the expression is defined for all real inputs.
 Sources: Berret et al., *The inactivation principle* (2008), Eqs. (6), (7), (17),
 https://doi.org/10.1371/journal.pcbi.1000194. -/
-noncomputable def hamiltonian (p₀ : ℝ) (ω p q : J) (accel : J → J) (comfort : J → ℝ)
-    (u : J) : ℝ := smoothPart p₀ ω p q accel comfort u - ∑ i, p₀ * |ω i| * |u i|
+noncomputable def hamiltonian {n : ℕ} (p₀ : ℝ) (ω p q : J[n]) (accel : J[n] → J[n])
+    (comfort : J[n] → ℝ) (u : J[n]) : ℝ :=
+  smoothPart p₀ ω p q accel comfort u - ∑ i, p₀ * |ω i| * |u i|
 
-private theorem sum_update_coord (f : Fin n → ℝ → ℝ) (z : J) (i : Fin n) (v : ℝ) :
+private theorem sum_update_coord {n : ℕ} (f : Fin n → ℝ → ℝ) (z : J[n]) (i : Fin n) (v : ℝ) :
     (∑ j, f j (Function.update z i v j)) =
       (∑ j ∈ Finset.univ.erase i, f j (z j)) + f i v := by
   rw [← Finset.sum_erase_add Finset.univ (fun j => f j (Function.update z i v j))
@@ -70,7 +69,8 @@ Here `S` evaluates the full smooth part after replacing only `uᵢ` by `v`, so c
 between controls in the acceleration or comfort cost is retained.
 Sources: Berret et al., *The inactivation principle* (2008), Eqs. (17)–(20),
 https://doi.org/10.1371/journal.pcbi.1000194; box restriction derived here. -/
-theorem isMaxOn_joint {p₀ : ℝ} {ω p q u lo hi : J} {accel : J → J} {comfort : J → ℝ}
+theorem isMaxOn_joint {n : ℕ} {p₀ : ℝ} {ω p q u lo hi : J[n]} {accel : J[n] → J[n]}
+    {comfort : J[n] → ℝ}
     (hu : u ∈ Icc lo hi) (hm : IsMaxOn (hamiltonian p₀ ω p q accel comfort) (Icc lo hi) u)
     (i : Fin n) : IsMaxOn (fun v => smoothPart p₀ ω p q accel comfort (Function.update u i v) -
       p₀ * |ω i| * |v|) (Icc (lo i) (hi i)) (u i) := by
@@ -87,7 +87,6 @@ theorem isMaxOn_joint {p₀ : ℝ} {ω p q u lo hi : J} {accel : J → J} {comfo
   have hbase := sum_update_coord (fun j z => p₀ * |ω j| * |z|) u i (u i)
   simp only [Function.update_eq_self] at hbase ⊢
   simp only [hamiltonian] at h
-  dsimp only at hsum hbase
   linarith
 
 -- Compare a maximizing torque u with the segment from u to an arbitrary feasible v.
@@ -116,8 +115,8 @@ private theorem linearized_le {S : ℝ → ℝ} {lo hi c u v ψ : ℝ} (hc : 0 �
     (hd'.comp 0 (dpath u v)).sub ((dpath |u| |v|).const_mul c)
   have ht : (1 : ℝ) ∈ posTangentConeAt (Icc 0 1) 0 := by
     simpa using sub_mem_posTangentConeAt_of_segment_subset
-      ((convex_Icc (0 : ℝ) 1 : Convex ℝ (Icc 0 1)).segment_subset (by norm_num) (by norm_num) :
-        segment ℝ 0 1 ⊆ Icc 0 1)
+      ((convex_Icc (0 : ℝ) 1 : Convex ℝ (Icc (0 : ℝ) 1)).segment_subset
+        (by norm_num) (by norm_num) : segment ℝ (0 : ℝ) 1 ⊆ Icc 0 1)
   have h := hF.isLocalMaxOn.hasFDerivWithinAt_nonpos dF.hasFDerivAt.hasFDerivWithinAt ht
   exact sub_nonpos.mp (by simpa using h)
 
@@ -131,13 +130,14 @@ theorem isMaxOn_iff_linearized {S : ℝ → ℝ} {lo hi p₀ ω u ψ : ℝ} (hp 
     (hu : u ∈ Icc lo hi) (hs : ConcaveOn ℝ (Icc lo hi) S) (hd : HasDerivAt S ψ u) :
     IsMaxOn (fun v => S v - p₀ * |ω| * |v|) (Icc lo hi) u ↔
     IsMaxOn (fun v => ψ * v - p₀ * |ω| * |v|) (Icc lo hi) u := by
-  rw [isMaxOn_iff] <;> constructor
+  constructor
   · intro hm
     apply isMaxOn_iff.mpr
     intro v hv
-    have h := linearized_le (mul_nonneg hp (abs_nonneg ω)) hu hv hd (isMaxOn_iff.mpr hm)
-    dsimp only; linarith
-  · intro hm v hv
+    linarith [linearized_le (mul_nonneg hp (abs_nonneg ω)) hu hv hd hm]
+  · intro hm
+    apply isMaxOn_iff.mpr
+    intro v hv
     have h := isMaxOn_iff.mp hm v hv
     have htan : S v - S u ≤ ψ * (v - u) := by
       rcases lt_trichotomy u v with huv | rfl | hvu
@@ -148,7 +148,7 @@ theorem isMaxOn_iff_linearized {S : ℝ → ℝ} {lo hi p₀ ω u ψ : ℝ} (hp 
       · have he := hs.le_slope_of_hasDerivAt hv hu hvu hd
         rw [slope_def_field] at he
         linarith [(le_div_iff₀ (sub_pos.mpr hvu)).mp he]
-    dsimp only at h ⊢; linarith
+    linarith only [h, htan]
 
 /-- Suppose zero and `u` lie in `[lo,hi]`, `p₀ ≥ 0`, and `S` is concave on `[lo,hi]`
 with derivative `ψ` at `u`. Then `u` maximizes `S(v) - p₀ |ω| |v|` precisely when its
@@ -238,9 +238,13 @@ theorem exists_inactive_interval {a b lo hi p₀ : ℝ} {ω ψ u : ℝ → ℝ} 
   have hci : c ∈ Ioo a b := by
     constructor
     · apply lt_of_le_of_ne hc.1; rintro rfl
-      rcases mul_neg_iff.mp hs with ⟨h, _⟩ | ⟨h, _⟩ <;> first | linarith [ha.1 h] | linarith [ha.2 h]
+      rcases mul_neg_iff.mp hs with ⟨h, _⟩ | ⟨h, _⟩
+      · linarith [ha.1 h]
+      · linarith [ha.2 h]
     · apply lt_of_le_of_ne hc.2; rintro rfl
-      rcases mul_neg_iff.mp hs with ⟨_, h⟩ | ⟨_, h⟩ <;> first | linarith [hb.1 h] | linarith [hb.2 h]
+      rcases mul_neg_iff.mp hs with ⟨_, h⟩ | ⟨_, h⟩
+      · linarith [hb.2 h]
+      · linarith [hb.1 h]
   have hnb := Icc_mem_nhds hci.1 hci.2
   have hevent : ∀ᶠ t in 𝓝 c, |ψ t| < p₀ * |ω t| :=
     ((hψ c hc).continuousAt hnb).abs.eventually_lt
@@ -257,13 +261,36 @@ theorem exists_inactive_interval {a b lo hi p₀ : ℝ} {ω ψ u : ℝ → ℝ} 
   exact torque_eq_zero_of_lt hp.le hz (hu t (Ioo_subset_Icc_self ht'))
     (hd t (Ioo_subset_Icc_self ht')) (hm t (Ioo_subset_Icc_self ht')) hgap
 
+/-- **Partial inactivation for a joint of a mechanical system.** On `[a,b]`, `a < b`,
+let `u(t)` lie in the fixed torque box `[lo,hi]` and maximize the full absolute-work
+Hamiltonian there at each `t`, with `p₀ > 0`. Assume that zero is feasible for joint `i`;
+that the smooth part, varying only its torque, has derivative `ψ(t)` at the applied torque;
+and that `ψ(t)` and `ωᵢ(t)` are continuous, with `ωᵢ(t)` nowhere zero on `[a,b]`.
+If `uᵢ(a) uᵢ(b) < 0`, then `uᵢ` is identically zero on a positive-length closed interval
+strictly inside `(a,b)`. Accelerations and comfort may depend on all of the joint torques.
+Sources: Berret et al., *The inactivation principle* (2008), Theorem 2, Eqs. (7), (17), (20),
+https://doi.org/10.1371/journal.pcbi.1000194; stated along a Hamiltonian-maximizing arc. -/
+theorem exists_inactive_joint_interval {n : ℕ} {a b p₀ : ℝ} {lo hi : J[n]}
+    {ω p q u : ℝ → J[n]} {A : ℝ → J[n] → J[n]} {g : ℝ → J[n] → ℝ} {ψ : ℝ → ℝ}
+    (i : Fin n) (hab : a < b) (hp : 0 < p₀) (hz : 0 ∈ Icc (lo i) (hi i))
+    (hu : ∀ t ∈ Icc a b, u t ∈ Icc lo hi)
+    (hm : ∀ t ∈ Icc a b, IsMaxOn (hamiltonian p₀ (ω t) (p t) (q t) (A t) (g t)) (Icc lo hi) (u t))
+    (hd : ∀ t ∈ Icc a b, HasDerivAt (fun v => smoothPart p₀ (ω t) (p t) (q t) (A t) (g t)
+      (Function.update (u t) i v)) (ψ t) (u t i))
+    (hψ : ContinuousOn ψ (Icc a b)) (hω : ContinuousOn (fun t => ω t i) (Icc a b))
+    (hn : ∀ t ∈ Icc a b, ω t i ≠ 0) (hs : u a i * u b i < 0) :
+    ∃ l r : ℝ, a < l ∧ l < r ∧ r < b ∧ ∀ t ∈ Icc l r, u t i = 0 :=
+  exists_inactive_interval hab hp hz (fun t ht => ⟨(hu t ht).1 i, (hu t ht).2 i⟩) hd
+    (fun t ht => isMaxOn_joint (hu t ht) (hm t ht) i) hψ hω hn hs
+
 /-- Hold the velocity `ω`, torque `u` and costates `p,q` fixed, and vary one position
 coordinate `s`. If each acceleration `A(s,u)ⱼ` and the comfort cost `g(s,u)` have
 derivatives `A'ⱼ` and `g'` at `s₀`, the position adjoint right-hand side `-∂H/∂s`
 is `p₀ g' - ∑ⱼ qⱼ A'ⱼ` there. No velocity sign restriction is needed.
 Sources: Berret et al., *The inactivation principle* (2008), Eqs. (6), (7), (17),
 https://doi.org/10.1371/journal.pcbi.1000194; expanded coordinate identity. -/
-theorem position_adjoint {p₀ s₀ dg : ℝ} {ω p q u dA : J} {A : ℝ → J → J} {g : ℝ → J → ℝ}
+theorem position_adjoint {n : ℕ} {p₀ s₀ dg : ℝ} {ω p q u dA : J[n]}
+    {A : ℝ → J[n] → J[n]} {g : ℝ → J[n] → ℝ}
     (hA : ∀ j, HasDerivAt (fun s => A s u j) (dA j) s₀)
     (hg : HasDerivAt (fun s => g s u) dg s₀) :
     -(deriv (fun s => hamiltonian p₀ ω p q (A s) (g s) u) s₀) =
@@ -281,7 +308,8 @@ value `ωᵢ`, holding the other velocities fixed. If `A(s,u)ⱼ` and `g(s,u)` h
 `-pᵢ - ∑ⱼ qⱼ A'ⱼ + p₀ (g' + sign(ωᵢ) |uᵢ|)`. No derivative at the speed kink is asserted.
 Sources: Berret et al., *The inactivation principle* (2008), Eqs. (6), (7), (17),
 https://doi.org/10.1371/journal.pcbi.1000194; expanded coordinate identity. -/
-theorem velocity_adjoint {p₀ dg : ℝ} {ω p q u dA : J} {A : ℝ → J → J} {g : ℝ → J → ℝ}
+theorem velocity_adjoint {n : ℕ} {p₀ dg : ℝ} {ω p q u dA : J[n]}
+    {A : ℝ → J[n] → J[n]} {g : ℝ → J[n] → ℝ}
     (i : Fin n) (hw : ω i ≠ 0) (hA : ∀ j, HasDerivAt (fun s => A s u j) (dA j) (ω i))
     (hg : HasDerivAt (fun s => g s u) dg (ω i)) :
     -(deriv (fun s => hamiltonian p₀ (Function.update ω i s) p q (A s) (g s) u) (ω i)) =
@@ -293,7 +321,7 @@ theorem velocity_adjoint {p₀ dg : ℝ} {ω p q u dA : J} {A : ℝ → J → J}
     simp only [hamiltonian, smoothPart, Finset.sum_add_distrib]
     rw [sum_update_coord (fun j z => p j * z), sum_update_coord (fun j z => p₀ * |z| * |u j|)]
   have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun j _ => (hA j).const_mul (q j)
-  have hb := (hasDerivAt_const_mul (p i) (ω i)).const_add B
+  have hb := (hasDerivAt_const_mul (x := ω i) (p i)).const_add B
   have hc := (((hasDerivAt_abs hw).const_mul p₀).mul_const |u i|).const_add C
   have h := (((hb.add hsum).sub (hg.const_mul p₀)).sub hc).deriv
   simp_rw [hform]
