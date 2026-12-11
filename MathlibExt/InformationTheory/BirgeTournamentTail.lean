@@ -28,8 +28,10 @@ away, of their probabilities of defeating the reference. The dictionary must be 
 inequality holds for unnormalized nonnegative observation masses.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §32.2.2, proof of Theorem 32.9, (32.33)–(32.35), p. 615, for the
-selection and comparison step before substituting Hellinger testing bounds.
+of August 16, 2024, §32.2.2, proof of Theorem 32.9, (32.33)–(32.35), p. 615, for selecting
+a minimum defeat radius and comparing it to the reference radius in Hellinger testing. The
+weighted union bound for symmetric dissimilarities, allowing both candidates to lose and any
+radius strictly above the cutoff, is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem birge_tournament_tail {J X : Type*} [Fintype J] [Nonempty J] [Fintype X]
     (d : J → J → ℝ) (sym : ∀ i j, d i j = d j i) (cut : ℝ) (hc : 0 ≤ cut)
