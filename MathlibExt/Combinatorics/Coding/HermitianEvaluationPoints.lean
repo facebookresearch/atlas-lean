@@ -53,12 +53,13 @@ private noncomputable def ordinateEquiv (h : finrank K E = 2) (x : E) :
 Let $E$ be a finite field of dimension two over a subfield $K$, and let $q=|K|$. For every
 $x\in E$, precisely $q$ ordinates satisfy $y^q+y=x^{q+1}$. The set of affine solutions is in
 bijection with $E\times K$ by a bijection preserving the first coordinate, and therefore has
-$q^3$ elements. The second index parametrizes a translate of the trace-zero line over $K$.
+$q^3$ elements.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(1), equation (5.5), p. 111. This allows any
-finite base field in place of the prime field in the exercise. -/
+version of August 26, 2025, §5.4, Exercise 5.23(1), equation (5.5), p. 111. The exercise asks for
+the total point count for a prime base field. The extension to arbitrary finite base fields,
+the vertical fiber count and the first-coordinate-preserving bijection are proved here. -/
 theorem hermitian_affine_grid (h : finrank K E = 2) :
     let q := Nat.card K
     let P := {p : E × E // p.2 ^ q + p.2 = p.1 ^ (q + 1)}
@@ -74,8 +75,7 @@ theorem hermitian_affine_grid (h : finrank K E = 2) :
 /-- **Horizontal fibers of the affine Hermitian equation.**
 Let $E/K$ be a quadratic extension of finite fields and $q=|K|$. At a prescribed ordinate
 $y\in E$, the number of $x\in E$ satisfying $y^q+y=x^{q+1}$ is one if the field trace of $y$
-is zero, and $q+1$ otherwise. In the trace-zero case $x=0$ is the only solution; the other
-fibers are multiplicative translates of the norm-one subgroup.
+is zero, and $q+1$ otherwise.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
