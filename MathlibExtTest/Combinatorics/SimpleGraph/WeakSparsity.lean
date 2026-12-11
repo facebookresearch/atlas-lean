@@ -26,8 +26,9 @@ private theorem contains_iff {V : Type*} [Fintype V] (G : SimpleGraph V) (s t : 
   · rintro ⟨A, B, hA, hB, h⟩
     exact ⟨A, B, hA, hB, Finset.disjoint_coe.mp h.disjoint, h⟩
 
--- The source allows t = 0. Since the empty biclique occurs in every graph, that witness
--- works only for the empty class, for which the positive witness 1 also works.
+-- Allowing t = 0 gives an equivalent criterion. Since the empty biclique occurs in every
+-- graph, that witness works only for the empty class, for which the positive witness 1
+-- also works.
 example (C : Set FinGraph) : FinGraph.IsWeaklySparse C ↔
     ∃ t : ℕ, ∀ H ∈ C, (completeBipartiteGraph (Fin t) (Fin t)).Free H.G := by
   constructor
