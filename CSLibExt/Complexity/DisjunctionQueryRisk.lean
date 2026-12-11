@@ -67,9 +67,10 @@ choosing the better constant answer if all are false. Repeating a query gives no
 information. In particular a predictor confined to $d$ fixed coordinates cannot do better.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §10.5, Example 10.45, p. 305; §8.6, Example 8.65, p. 231.
-The finite risk formula makes the biased-junta obstruction quantitative and includes
-adaptive bounded-query predictors. -/
+May 2021 edition, Example 10.45, p. 305, describes failure of approximation by small juntas
+for OR at its critical bias; Example 8.65, p. 231, states the optimal exact evaluation cost.
+The finite minimum prediction error for bounded adaptive queries at each bias, including
+endpoints, is proved here. -/
 theorem disjunction_query_risk {n d : ℕ} (hd : d ≤ n) (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     let budget := fun T : DecisionTree (Fin n) => ∀ x, (T.queried x).card ≤ d
     let risk := fun T : DecisionTree (Fin n) => expect (bernoulliWeight p) (fun x =>
