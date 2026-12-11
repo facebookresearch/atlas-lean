@@ -5,6 +5,7 @@
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
+- [Bounded harmonic modes in a half-strip](bounded-harmonic-modes-in-a-half-strip/README.md)
 
 ## Related topics
 
