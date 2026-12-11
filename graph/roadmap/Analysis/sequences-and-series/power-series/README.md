@@ -2,6 +2,7 @@
 
 Identities and transformations of power series and exponential-type series: Lagrange inversion and the tree function, Abel- and Jensen-type exponential series, coefficients of exp of a power series and Newton's identities for summable sequences, transformations of factorial series and Taylor-shift transformations, and Touchard / generalized Bell series.
 
+- [Radius of convergence from consecutive coefficient ratios](radius-of-convergence-from-consecutive-coefficient-ratios.md)
 - [Abel-type exponential series](abel-type-exponential-series/README.md)
 - [Lagrange inversion series](lagrange-inversion-series/README.md)
 - [Newton's identities for summable sequences](newton-s-identities-for-summable-sequences/README.md)
