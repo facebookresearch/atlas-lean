@@ -24,11 +24,9 @@ holds for orthonormal columns $u_r, v_r$ and diagonal $\Delta = \operatorname{di
 
 **Algorithm.** The problem is biconvex (Witten et al., Section 2.1): for fixed $v$ it is the problem of the theorem with $a = Xv$, and for fixed $u$ with $a = X^{\mathsf T}u$. Alternate $u\leftarrow S(Xv,\Delta_1)/\lVert S(Xv,\Delta_1)\rVert_2$ and $v\leftarrow S(X^{\mathsf T}u,\Delta_2)/\lVert S(X^{\mathsf T}u,\Delta_2)\rVert_2$ until convergence, with $\Delta_1$ and $\Delta_2$ found by binary search, then set $\delta = u^{\mathsf T}Xv$ (Witten et al., Section 2.3 and Algorithm 3; Cao et al., Section 3.2 and Algorithm 3). In protein-complex detection, "matrix U is decomposed into several clusters (protein complexes)" (Cao et al., Section 3.3), and predicted complexes are matched to reference complexes by an overlap score with a threshold of $0.2$ (Cao et al., Section 3.2, Eq. (8)).
 
-**The sources' formula.** Witten, Tibshirani and Hastie (2009), Lemma 2.2: "The solution satisfies $u = S(a,\Delta)/\lVert S(a,\Delta)\rVert_2$, with $\Delta = 0$ if this results in $\lVert u\rVert_1 \le c$; otherwise, $\Delta$ is chosen so that $\lVert u\rVert_1 = c$." Cao et al. (2018), Theorem 1: "The solution is $u = S(a,\Delta)/\lVert S(a,\Delta)\rVert_2$. If $\lVert u\rVert_1 \le c$, then $\Delta = 0$; otherwise, $\lVert u\rVert_1 = c$ s.t. $\Delta > 0$." Without the condition $c \ge \sqrt{m}$ this formula fails for $c < \sqrt{m}$ when the maximum of $|a_i|$ is attained more than once (see the Expansion).
+**The sources' formula.** Witten, Tibshirani and Hastie (2009), Lemma 2.2: "The solution satisfies $u = S(a,\Delta)/\lVert S(a,\Delta)\rVert_2$, with $\Delta = 0$ if this results in $\lVert u\rVert_1 \le c$; otherwise, $\Delta$ is chosen so that $\lVert u\rVert_1 = c$." Cao et al. (2018), Theorem 1: "The solution is $u = S(a,\Delta)/\lVert S(a,\Delta)\rVert_2$. If $\lVert u\rVert_1 \le c$, then $\Delta = 0$; otherwise, $\lVert u\rVert_1 = c$ s.t. $\Delta > 0$."
 
-## Expansion
-
-Derived here, not stated by the cited sources. For $a = (1, 1)$ and $c = 1$, so that $m = 2$ and $c < \sqrt{m}$, the maximizers are all $u \ge 0$ with $u_1 + u_2 = 1$, while $S(a, \Delta)/\lVert S(a, \Delta)\rVert_2 = (1, 1)/\sqrt{2}$, with $\lVert\cdot\rVert_1 = \sqrt{2} > c$, for every $0 \le \Delta < 1$, and $S(a, \Delta) = 0$ for $\Delta \ge 1$; so no $\Delta$ gives $\lVert u\rVert_1 = c$.
+As printed, the sources' formula omits the condition $c \ge \sqrt{m}$, without which it does not hold when the maximum of $|a_i|$ is attained more than once; the statement above includes it.
 
 ## Sources
 

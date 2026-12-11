@@ -14,6 +14,7 @@ the [law](../../../../../Probability/foundations/probability-measures/probabilit
 
 - [Reward–transition kernel](reward-and-transition-kernel-mdp.md)
 - [Next-state masses of a reward–transition kernel](../transition-prob.md)
+- [The next-state masses of a reward–transition kernel form a stochastic MDP](../transition-prob-stochastic.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Return-distribution function](return-distribution-function.md)
 - [Mixture of probability measures](../mixture.md)
