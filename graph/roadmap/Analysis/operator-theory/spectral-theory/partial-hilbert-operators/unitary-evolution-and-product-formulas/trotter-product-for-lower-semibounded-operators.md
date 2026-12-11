@@ -11,7 +11,7 @@ $$
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Sum of two partially defined Hilbert-space operators](operator-sum-on-the-common-domain.md)
+- [Sum of two partial semilinear maps](operator-sum-on-the-common-domain.md)
 - [Lower bound for a symmetric Hilbert-space operator](lower-bound-of-a-symmetric-operator.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
 
