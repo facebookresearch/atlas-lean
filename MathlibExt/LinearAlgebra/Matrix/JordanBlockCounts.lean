@@ -118,14 +118,16 @@ least $j$ is $\nu_j-\nu_{j-1}$, and the number of length exactly $j$ is
 $2\nu_j-\nu_{j-1}-\nu_{j+1}$.
 
 Source: E. Dummit, *Advanced Linear Algebra*, Math 4571 (Spring 2020), lecture 26,
-§4.3.2, “Jordan Basis, X,” PDF p. 19
-(https://dummit.cos.northeastern.edu/teaching_sp20_4571/4571_lecture_26_jordan_canonical_form.pdf),
-for the exact-size formula.
+§4.3.2, “Jordan Basis, IX–X,” PDF pp. 18–19
+(https://dummit.cos.northeastern.edu/teaching_sp20_4571/4571_lecture_26_jordan_canonical_form.pdf).
+The kernel extension on p. 18 gives the count at least $j$ (the subtraction printed there is
+reversed); p. 19 states the exact-size formula.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Chapter 9, §4.3, pp. 269–271
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for the nilpotent dot
-diagram and the removal of its first $j$ rows by the $j$th power. The nullity sum and its
-increasing difference for a prescribed labelled basis, including absent $a$, are derived here. -/
+The nilpotent case $j=1$, in which the number of chains equals the nullity, is posed as an
+exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §8C,
+exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0; author's version of 26 November 2026,
+https://linear.axler.net/LADR4e.pdf). The labelled-chain nullity sum over an arbitrary field
+and the absent-scalar case are proved here. -/
 theorem jordanBlockCounts_of_chainBasis [DecidableEq K]
     (T : Module.End K V) (d : ι → ℕ) (μ : ι → K) (b : Basis (Σ i, Fin (d i + 1)) K V)
     (h0 : ∀ i, T (b ⟨i, 0⟩) = μ i • b ⟨i, 0⟩)
