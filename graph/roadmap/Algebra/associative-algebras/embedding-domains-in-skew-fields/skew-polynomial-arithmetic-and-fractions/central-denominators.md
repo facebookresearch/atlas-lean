@@ -1,0 +1,35 @@
+# Central polynomial denominators suffice for skew rational functions
+
+Let $K$ be a field with a finite-order automorphism $\sigma$, let $r$ be its order, and let $F$ be its fixed field. In the skew polynomial ring $A=K[X;\sigma]$, put $Y=X^r$. The division ring of fractions of $A$ is obtained by inverting just the nonzero elements of the central polynomial ring $F[Y]$. Every skew rational function in it has a presentation
+
+$$
+D^{-1}P,\qquad P\in K[X;\sigma],\quad 0\ne D\in F[Y].
+$$
+
+This is also the division ring of fractions of the skew Laurent ring $K[X^{\pm1};\sigma]$.
+
+## Depends on
+
+- [Field](../../../rings-and-fields/field.md)
+- [Subfield](../../../rings-and-fields/subfield.md)
+- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Univariate skew-polynomial Ore ring](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/skew-polynomial-ore-ring.md)
+- [Left Ore condition and skew field of fractions](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md)
+- [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
+- [Centers for a twist of finite order](centers.md)
+
+## Proof depends on
+
+- [A skew Laurent polynomial has a common central multiple on both sides](central-multiple.md)
+- [Centers for a twist of finite order](centers.md)
+- [Left Ore condition and skew field of fractions](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+
+## Expansion
+
+To pass from the central-multiple lemma to the fraction model, Caruso constructs the inverse of a nonzero central-denominator fraction and checks the factorization of a map that inverts all nonzero elements. A full expansion needs both this central localization construction and the extension formula (6) in Theorem 1.2.1, not just existence of some Ore division ring.
+
+## Sources
+
+- Xavier Caruso, [*A theory of residues for skew rational functions*](https://doi.org/10.5802/jep.169), *Journal de l’École polytechnique — Mathématiques* 8 (2021), 1159–1192, §1.2, Theorem 1.2.1, its proof and the polynomial numerator and denominator convention immediately below the proof, p. 1163; the fraction-field universal property is on p. 1162.
