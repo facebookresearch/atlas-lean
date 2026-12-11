@@ -31,7 +31,7 @@ open Unitary
 namespace Matrix.IsHermitian
 
 /-- The trace of the square of a real symmetric matrix is the sum of the squares of its
-real eigenvalues, with multiplicity. -/
+real eigenvalues, with multiplicity. The rows and columns may be indexed by any finite set. -/
 theorem trace_sq_eq_sum_sq_eigenvalues {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (h : A.IsHermitian) :
     (A ^ 2).trace = ∑ i, h.eigenvalues i ^ 2 := by
