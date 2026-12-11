@@ -24,6 +24,22 @@ example {A : Matrix (Fin 1) (Fin 1) ℝ} (h : A ∈ noiseCovariances (fun _ => 1
 
 private def pair (r : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1, r; r, 1]
 
+private lemma pair_posDef {r : ℝ} (hr : r ∈ Ioo (-1 : ℝ) 1) : (pair r).PosDef := by
+  apply posDef_iff_dotProduct_mulVec.mpr
+  constructor
+  · apply Matrix.IsHermitian.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [pair]
+  · intro x hx
+    have hdet : 0 < 1 - r ^ 2 := by nlinarith [mul_pos (sub_pos.mpr hr.2) (sub_pos.mpr hr.1)]
+    have hsum : 0 < (x 0 + r * x 1) ^ 2 + (1 - r ^ 2) * (x 1) ^ 2 := by
+      by_cases h : x 1 = 0
+      · have h0 : x 0 ≠ 0 := fun hz => hx (by funext i; fin_cases i <;> assumption)
+        simpa [h] using sq_pos_of_ne_zero h0
+      · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos hdet (sq_pos_of_ne_zero h))
+    simp [pair, mulVec, dotProduct, Fin.sum_univ_two, star_trivial]
+    nlinarith only [hsum]
+
 private theorem pair_information {r : ℝ} (hr₁ : r ≠ 1) (hr₂ : r ≠ -1) :
     linearFisherInformation ![1, 1] (pair r) = 2 / (1 + r) := by
   have hn : 1 - r * r ≠ 0 := by
@@ -35,8 +51,21 @@ private theorem pair_information {r : ℝ} (hr₁ : r ≠ 1) (hr₂ : r ≠ -1) 
   have hp : 1 + r ≠ 0 := by intro h; apply hr₂; linarith
   simp [linearFisherInformation, pair, Matrix.inv_def, det_fin_two_of, adjugate_fin_two_of,
     Ring.inverse_eq_inv, mulVec, dotProduct, Fin.sum_univ_succ, Matrix.smul_apply]
-  field_simp
-  <;> ring
+  have hn' : 1 - r ^ 2 ≠ 0 := by simpa only [pow_two] using hn
+  field_simp [hn, hn', hp] <;> ring
+
+-- Approaching correlation −1 from above preserves positive definiteness. The determinant
+-- tends to zero while the information diverges; no inverse at the limiting matrix is needed.
+example {t : ℝ} (ht : t ∈ Ioo 0 1) : (pair (t - 1)).PosDef ∧
+    (pair (t - 1)).det = t * (2 - t) ∧
+    linearFisherInformation ![1, 1] (pair (t - 1)) = 2 / t := by
+  obtain ⟨h0, h1⟩ := ht
+  refine ⟨pair_posDef ⟨by linarith, by linarith⟩, ?_, ?_⟩
+  · simp [pair, det_fin_two_of]
+    ring
+  · rw [pair_information (by linarith) (by linarith)]
+    congr 1
+    ring
 
 -- Both signs, compared with independent noise. The endpoints are nonsingular.
 example : linearFisherInformation ![1, 1] (pair (-(1 / 2))) = 4 ∧

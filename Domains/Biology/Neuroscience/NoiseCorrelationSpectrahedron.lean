@@ -66,7 +66,8 @@ theorem isCompact_noiseCovariances {n : ℕ} (v : Fin n → ℝ) : IsCompact (no
   have hminor := (hA.1.submatrix ![i, j]).det_nonneg
   have hi : A i i = v i := congrFun hA.2 i
   have hj : A j j = v j := congrFun hA.2 j
-  simp [det_fin_two, submatrix, hi, hj, hs] at hminor
+  have hsq : 0 ≤ v i * v j - A i j * A i j := by
+    simpa [det_fin_two, submatrix, hi, hj, hs] using hminor
   change -(v i * v j + 1) ≤ A i j ∧ A i j ≤ v i * v j + 1
   constructor <;> nlinarith [sq_nonneg (A i j + 1), sq_nonneg (A i j - 1), sq_nonneg (A i j)]
 
