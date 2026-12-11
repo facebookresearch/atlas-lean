@@ -175,7 +175,7 @@ private theorem common_cut {X : Type*} {h g d : ℕ} {S : BalancedTree X h} {T :
   classical
   by_cases const : ∀ x ∈ A, ∀ y ∈ A, S.bit x d = S.bit y d
   · exact ⟨fun x => T.bit x d, fun x hx y hy hp => ⟨const x hx y hy, hp⟩⟩
-  push_neg at const
+  push Not at const
   obtain ⟨a, ha, b, hb, hab⟩ := const
   refine ⟨fun x => S.bit x d, ?_⟩
   intro x hx y hy hxy
@@ -220,5 +220,83 @@ private theorem count_blocks {X : Type*} {h g top : ℕ} {S : BalancedTree X h}
     have sum := Finset.card_filter_add_card_filter_not (s := A) (fun x => p x = true)
     rw [pow_succ]
     omega
+
+private def PaletteLaw {u k : ℕ} (e : Fin (u + (k + 1)) ≃ Word k) : Prop :=
+  ∀ r : Fin (u + (k + 1)), u ≤ r.val → ∀ i : Fin k, e r i = decide (r.val = u + i.val)
+
+private def center {u : ℕ} (b : Word u) (j : ℕ) : Bool := if hj : j < u then b ⟨j, hj⟩ else false
+
+private theorem raw_tail {u k : ℕ} {e : Fin (u + (k + 1)) ≃ Word k} (he : PaletteLaw e)
+    (a b : Word u) (r : Fin (u + (k + 1))) {j : ℕ} (hj : j < u + k) (hr : j ≤ r.val) :
+    raw e (a, b, r) (u + j) = flip (decide (r.val = j)) (center b j) := by
+  by_cases h : j < u
+  · simp [raw, center, h, show ¬ u + j < u by omega, show u + j < u + u by omega]
+  · have hr' : u ≤ r.val := by omega
+    have hd : u + j - (u + u) = j - u := by omega
+    simp [raw, center, h, show ¬ u + j < u by omega, show ¬ u + j < u + u by omega,
+      show u + j < u + u + k by omega, hd, he r hr', show u + (j - u) = j by omega, flip]
+
+private theorem cell_triple {u k : ℕ} (hu : u + (k + 1) = 2 ^ k)
+    {e : Fin (u + (k + 1)) ≃ Word k} (he : PaletteLaw e) (a b : Word u)
+    {p q r : Fin (u + (k + 1))} (hpq : p < q) (hqr : q < r) :
+    Displays (leftTree hu e) (a, b, q) (a, b, r) (a, b, p) := by
+  have pq : p.val < q.val := hpq
+  have qr : q.val < r.val := hqr
+  have later (v : Fin (u + (k + 1))) (j : ℕ) (hv : j < v.val) :
+      raw e (a, b, v) (u + j) = center b j := by
+    rw [raw_tail he a b v (by omega) (by omega)]
+    simp [flip, show v.val ≠ j by omega]
+  refine ⟨u + p.val, by omega, ?_, ?_, ?_⟩
+  · intro i hi
+    change raw e _ i = raw e _ i ∧ raw e _ i = raw e _ i
+    by_cases hh : i < u
+    · simp [raw, hh]
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hh)
+      rw [later q j (by omega), later r j (by omega), later p j (by omega)]
+      exact ⟨rfl, rfl⟩
+  · exact (later q p.val pq).trans (later r p.val (pq.trans qr)).symm
+  · change raw e _ (u + p.val) ≠ raw e _ (u + p.val)
+    rw [later q p.val pq, raw_tail he a b p (by omega) (by omega)]
+    cases center b p.val <;> decide +revert
+
+private theorem cell_cap {u k : ℕ} (hu : u + (k + 1) = 2 ^ k)
+    {e : Fin (u + (k + 1)) ≃ Word k} (he : PaletteLaw e) {Y : Finset (Labels u k)}
+    (ag : Agrees (leftTree hu e) (rightTree hu e) Y) {A : Finset (Labels u k)}
+    (sub : A ⊆ Y) (pre : CommonPrefix (leftTree hu e) (rightTree hu e) A u) : A.card ≤ 2 := by
+  have coords {x y : Labels u k} (hx : x ∈ A) (hy : y ∈ A) : x.1 = y.1 ∧ x.2.1 = y.2.1 := by
+    constructor
+    · funext i
+      simpa [leftTree, raw, i.isLt] using (pre x hx y hy i i.isLt).1
+    · funext i
+      simpa [rightTree, swap, raw, i.isLt] using (pre x hx y hy i i.isLt).2
+  have inj {x y : Labels u k} (hx : x ∈ A) (hy : y ∈ A) (hxy : x ≠ y) : x.2.2 ≠ y.2.2 := by
+    obtain ⟨h₁, h₂⟩ := coords hx hy
+    exact fun eq => hxy (Prod.ext h₁ (Prod.ext h₂ eq))
+  have forbid (x y z : Labels u k) (hx : x ∈ A) (hy : y ∈ A) (hz : z ∈ A)
+      (hxy : x.2.2 < y.2.2) (hyz : y.2.2 < z.2.2) : False := by
+    obtain ⟨a, b, p⟩ := x
+    obtain ⟨a', b', q⟩ := y
+    obtain ⟨a'', b'', r⟩ := z
+    obtain ⟨rfl, rfl⟩ := coords hx hy
+    obtain ⟨rfl, rfl⟩ := coords hx hz
+    have H := (ag _ (sub hy) _ (sub hz) _ (sub hx) (fun eq => hyz.ne (congrArg (·.2.2) eq))
+      (fun eq => hxy.ne' (congrArg (·.2.2) eq))
+      (fun eq => (hxy.trans hyz).ne' (congrArg (·.2.2) eq))).1 (cell_triple hu he _ _ hxy hyz)
+    obtain ⟨d, -, before, -, split⟩ := cell_triple hu he b a (Fin.rev_lt_rev.mpr hyz)
+      (Fin.rev_lt_rev.mpr hxy)
+    exact excludes (T := rightTree hu e) (fun j hj => (before j hj).1) split H
+  by_contra! h
+  obtain ⟨x, y, z, hx, hy, hz, xy, xz, yz⟩ := Finset.two_lt_card_iff.mp h
+  rcases lt_or_gt_of_ne (inj hx hy xy) with s | s
+  · rcases lt_or_gt_of_ne (inj hy hz yz) with t | t
+    · exact forbid x y z hx hy hz s t
+    · rcases lt_or_gt_of_ne (inj hx hz xz) with v | v
+      · exact forbid x z y hx hz hy v t
+      · exact forbid z x y hz hx hy v s
+  · rcases lt_or_gt_of_ne (inj hx hz xz) with t | t
+    · exact forbid y x z hy hx hz s t
+    · rcases lt_or_gt_of_ne (inj hy hz yz) with v | v
+      · exact forbid y z x hy hz hx v t
+      · exact forbid z y x hz hy hx v s
 
 end Phylogenetics.BalancedMAST
