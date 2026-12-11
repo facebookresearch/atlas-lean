@@ -1,6 +1,6 @@
 # When every cofactor family has gcd one
 
-Let $M$ be a commutative monoid with zero and normalized gcds, let $S\subseteq J$ be finite, and let $f,g:J\to M$. Write $d=\gcd_{i\in S}f(i)$. Suppose there is an index $i\in S$ with $f(i)\ne0$. If $f(j)=d\,g(j)$ for every $j\in S$, then
+Let $M$ be a commutative monoid with zero and normalized gcds. Assume multiplication by every nonzero element of $M$ is injective. Let $S\subseteq J$ be finite, and let $f,g:J\to M$. Write $d=\gcd_{i\in S}f(i)$. Suppose there is an index $i\in S$ with $f(i)\ne0$. If $f(j)=d\,g(j)$ for every $j\in S$, then
 
 $$\gcd_{j\in S}g(j)=1.$$
 

@@ -1,6 +1,6 @@
 # Common divisors of a finite family
 
-Let $M$ be a commutative monoid with zero equipped with normalized gcds, so a representative is chosen rather than just an associate class. Let $S$ be a finite subset of an index set $J$, and let $f:J\to M$. Write $d$ for the gcd of the entries $f(i)$ with $i\in S$. For every $a\in M$,
+Let $M$ be a commutative monoid with zero and normalized gcds, so each gcd is a chosen representative rather than just an associate class. Assume multiplication by every nonzero element of $M$ is injective. Let $S$ be a finite subset of an index set $J$, and let $f:J\to M$. Write $d$ for the gcd of the entries $f(i)$ with $i\in S$. For every $a\in M$,
 
 $$a\mid d\quad\Longleftrightarrow\quad \forall i\in S,\ a\mid f(i).$$
 

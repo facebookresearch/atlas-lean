@@ -1,6 +1,6 @@
 # Dividing the entries of a finite family by their gcd
 
-Let $M$ be a commutative monoid with zero and normalized gcds. Suppose it also has a division operation satisfying $(ab)/b=a$ whenever $b\ne0$. Let $S\subseteq J$ be finite, and let $f:J\to M$ have at least one nonzero entry on $S$.
+Let $M$ be a commutative monoid with zero and normalized gcds. Assume multiplication by every nonzero element of $M$ is injective. Suppose it also has a division operation satisfying $(ab)/b=a$ whenever $b\ne0$. Let $S\subseteq J$ be finite, and let $f:J\to M$ have at least one nonzero entry on $S$.
 
 If $d=\gcd_{i\in S}f(i)$, then dividing each selected entry by $d$ gives
 

@@ -1,6 +1,6 @@
 # Choosing cofactors with gcd one
 
-Let $M$ be a commutative monoid with zero and normalized gcds. Suppose $S$ is a **nonempty** finite subset of $J$. Given $f:J\to M$, put $d=\gcd_{i\in S}f(i)$. There exists a function $g:J\to M$ such that
+Let $M$ be a commutative monoid with zero and normalized gcds. Assume multiplication by every nonzero element of $M$ is injective. Suppose $S$ is a **nonempty** finite subset of $J$. Given $f:J\to M$, put $d=\gcd_{i\in S}f(i)$. There exists a function $g:J\to M$ such that
 
 $$f(i)=d\,g(i)\quad(i\in S),\qquad \gcd_{i\in S}g(i)=1.$$
 

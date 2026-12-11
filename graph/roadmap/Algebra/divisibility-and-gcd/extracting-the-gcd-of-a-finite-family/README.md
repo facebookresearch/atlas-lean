@@ -1,6 +1,6 @@
 # Extracting the gcd of a finite family
 
-In a commutative monoid with zero and normalized gcds, a nonempty finite family can be written as its gcd times a family whose gcd is one. There are two different assertions here: such cofactors can always be chosen, but proving that *every* choice has gcd one requires a nonzero entry. Division is an additional operation used only in the last result.
+Assume a commutative monoid with zero has normalized gcds and multiplication by each nonzero element is injective. A nonempty finite family can be written as its gcd times a family whose gcd is one. There are two different assertions here: such cofactors can always be chosen, but proving that *every* choice has gcd one requires a nonzero entry. Division is an additional operation used only in the last result.
 
 ## Identifying the gcd
 
