@@ -173,7 +173,12 @@ private theorem same_component {e f : G.Arc} (h : f.val.1 = e.val.1 ∨ f.val.2 
   · rw [he]
   exact SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj (G := G.zigZagGraph) ⟨he, h⟩
 
-private theorem local_congr {S T : Set G.Arc} {e : G.Arc}
+/-- Two arc sets agreeing throughout the zig-zag component of `e` satisfy the same
+admissibility constraints at `e`: both endpoint fibers lie entirely in that component.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, Lemma 4.3, https://doi.org/10.1137/19M1297403. -/
+theorem local_congr {S T : Set G.Arc} {e : G.Arc}
     (h : ∀ f, G.zigZagGraph.connectedComponentMk f = G.zigZagGraph.connectedComponentMk e →
       (f ∈ S ↔ f ∈ T)) : AdmissibleAt G S e ↔ AdmissibleAt G T e := by
   have hin (f : G.Arc) : (f ∈ S ∧ f.val.2 = e.val.2) ↔ (f ∈ T ∧ f.val.2 = e.val.2) :=
@@ -220,14 +225,17 @@ def subdivisionTreeEquiv [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X) :
       rwa [(C.mem_supp_iff e).mp hc] at he
     · intro he
       have hc := (F C).2.1 he
-      exact ⟨by simpa only [(C.mem_supp_iff e).mp hc] using he, hc⟩
+      refine ⟨?_, hc⟩
+      rw [(C.mem_supp_iff e).mp hc]
+      exact he
 
 /-- In a finite rooted binary network on `X` with root `r`, the number of distinct spanning
 subdivision-tree arc sets equals the product of the numbers of locally admissible arc sets
 on its maximal zig-zag components. Counts are of embedded trees, not isomorphism classes.
 
 Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
-implications for tree-based networks*, Corollary 5.7 (product), https://doi.org/10.1137/19M1297403. -/
+implications for tree-based networks*, Corollary 5.7 (product),
+https://doi.org/10.1137/19M1297403. -/
 theorem card_subdivisionTrees [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X)
     [Fintype G.zigZagGraph.ConnectedComponent] :
     Nat.card {S : Set G.Arc // IsSubdivisionTree G r X S} =

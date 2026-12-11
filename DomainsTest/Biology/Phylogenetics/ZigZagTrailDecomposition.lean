@@ -27,8 +27,12 @@ private theorem stem_binary : IsBinaryOn stem false {true} := by
   have ho₁ : stem.outgoing true = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun e he => by
     rw [only_edge e] at he
     contradiction
-  have hi₁ : stem.incoming true = {edge} := Set.ext fun e => by rw [only_edge e]; exact iff_of_true rfl rfl
-  have ho₀ : stem.outgoing false = {edge} := Set.ext fun e => by rw [only_edge e]; exact iff_of_true rfl rfl
+  have hi₁ : stem.incoming true = {edge} := Set.ext fun e => by
+    rw [only_edge e]
+    exact iff_of_true rfl rfl
+  have ho₀ : stem.outgoing false = {edge} := Set.ext fun e => by
+    rw [only_edge e]
+    exact iff_of_true rfl rfl
   refine ⟨?_, by simp, by simp [hi₀, ho₀], ?_, ?_⟩
   · apply Digraph.isAcyclic_iff_wellFounded.mpr
     exact Subrelation.wf (fun {a b} (h : stem.Adj a b) =>
