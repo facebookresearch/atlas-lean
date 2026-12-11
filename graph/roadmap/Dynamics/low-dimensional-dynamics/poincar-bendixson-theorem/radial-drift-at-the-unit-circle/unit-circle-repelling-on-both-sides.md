@@ -15,11 +15,13 @@ The unit circle is a repelling limit cycle. Every solution with initial radius s
 ## Proof depends on
 
 - [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): for $r>0$ the corresponding radius satisfies $\dot r=r(r^2-1)$ with the same clockwise angular velocity. The radius strictly decreases between zero and one and increases above one. Any possible positive interior limit or finite exterior limit would leave $|\dot r|$ bounded away from zero.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): nonzero interior orbits cannot cross the origin by uniqueness and stay bounded for all forward times. Exterior orbits cannot stop at a finite radius at a finite endpoint.
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the polynomial radial right-hand side is locally Lipschitz. Solutions meeting at a time agree locally in both time directions (apply the estimate with initial difference zero, also to the reversed equation), so a nonconstant radial solution cannot reach either equilibrium radius in finite time.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): A bounded interior trajectory continues for all forward times; an exterior trajectory cannot have finite radius limit at a finite maximal endpoint.
 
 ## Related topics
 
 - [A periodic unit circle that attracts only from the inside](unit-circle-attracting-only-from-inside.md): squaring the radial factor preserves the same orbit but reverses the direction of radial drift inside it.
+- [Quintic Hopf normal form and its bistable window](../../../../Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/noise-driven-multistability/quintic-hopf-phase-portrait.md): its cubic comparison at $\lambda=1$, $\beta=-1$ gives instability of the positive equilibrium of $r'=r^3-r$. This page also identifies the interior limit and the exterior behavior on the maximal interval.
 
 ## Sources
 

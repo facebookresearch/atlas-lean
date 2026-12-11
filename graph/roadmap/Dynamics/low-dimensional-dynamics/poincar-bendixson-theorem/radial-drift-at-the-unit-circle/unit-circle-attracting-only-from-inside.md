@@ -15,8 +15,13 @@ The unit circle is a periodic orbit, traced by $(\sin t,\cos t)$. A solution wit
 ## Proof depends on
 
 - [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the radial term points outward on either side: differentiating $r^2=x^2+y^2$ gives $\dot r=r(r^2-1)^2$ for $r>0$, while the tangential part has angular velocity $-1$. Inside, the increasing radius cannot have a limit strictly between $r_0$ and $1$, since its derivative would then stay bounded away from zero.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): smoothness gives local uniqueness, so a trajectory cannot cross the periodic orbit. A bounded orbit cannot end at a finite forward time; an exterior radius cannot have a finite limit above one by the same radial sign argument.
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the polynomial radial right-hand side is locally Lipschitz. Solutions meeting at a time agree locally in both time directions (apply the estimate with initial difference zero, also to the reversed equation), so a nonconstant radial solution cannot reach either equilibrium radius in finite time.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): A bounded forward trajectory on the whole plane cannot end at a finite forward time; an exterior radius cannot have a finite limit above one by the same radial sign argument.
 - [Poincaré–Bendixson theorem](../poincare-bendixson.md): the forward orbit from a nonzero interior point stays in a compact annulus with no zero of the field. The theorem applies there, not to an escaping exterior orbit.
+
+## Related topics
+
+- [Quintic Hopf normal form and its bistable window](../../../../Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/noise-driven-multistability/quintic-hopf-phase-portrait.md): at the fold parameters $\lambda=2$, $\beta=-1$, its radial field is $-r(r^2-1)^2$, the time reverse of this radial equation. Its forward unit circle attracts from outside rather than inside.
 
 ## Sources
 
