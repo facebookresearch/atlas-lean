@@ -14,8 +14,10 @@ import Mathlib.Analysis.Normed.Module.RCLike.Basic
 /-!
 # The gradient and steepest ascent
 
-The shortfall of a unit directional derivative from its maximum is proportional to the squared
-distance of the direction from the normalized gradient.
+Let $f$ be real-valued and differentiable at $x$ in a real Hilbert space. If $g=\nabla f(x)$ is
+nonzero, the shortfall of the directional derivative in a unit direction $u$ from its maximum is
+$\lVert g\rVert/2$ times the squared distance from $u$ to $g/\lVert g\rVert$. If $g=0$, every unit
+directional derivative is zero.
 -/
 
 public section
