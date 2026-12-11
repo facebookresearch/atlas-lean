@@ -14,7 +14,7 @@ $$
 Z_S((g_v)_v)=\int\prod_{v\in V}g_v(z_v)\,d\!\bigotimes_{p\in S}\mu_p,\qquad Y(N,A)=Z_{\mathcal P_N}\bigl(\mathcal L_{[N],\mathcal P_N,Q}1_A\bigr).
 $$
 
-The functional $Y(N,A)$ is as in the claimed preprint, (7.4) (p. 36). A single argument of $Z$ is used in every slot. The empty product space is a singleton with mass one. Write $\mathcal Y(N)$ for the maximum of $Y(N,A)$ over $A\subseteq[N]$ with no positive integer square difference, as in the claimed preprint, (9.2) (p. 44). Two further fixed parameters are $\tau=\beta\gamma/(1000(d+1))$ and $\sigma_0=\gamma\tau/4$.
+A single argument of $Z$ is used in every slot. The empty product space is a singleton with mass one. Write $\mathcal Y(N)$ for the maximum of $Y(N,A)$ over $A\subseteq[N]$ with no positive integer square difference. Two further fixed parameters are $\tau=\beta\gamma/(1000(d+1))$ and $\sigma_0=\gamma\tau/4$.
 
 This step follows the argument of a 2026 unrefereed preprint.
 
