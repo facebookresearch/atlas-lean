@@ -38,8 +38,10 @@ In particular no other permutation matches every position within that tolerance.
 recovers the renaming, not just equivalence of the tables.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §1.7, Exercise 1.30(a,d), p. 39; §3.4, Proposition 3.30, p. 80.
-The separated-estimate statement is a robust version of the distinct-singletons step. -/
+May 2021 edition, Exercise 1.30(a,d), p. 39, asks about permutation of coefficients and
+canonical forms with distinct singletons. Proposition 3.30, p. 80, estimates one Fourier
+coefficient of a sign function. The robust recovery criterion from separated estimates of real
+tables is proved here. -/
 theorem recover_coordinate_permutation {n : ℕ} (f g : BoolCube n → ℝ) (σ : Equiv.Perm (Fin n))
     (renamed : ∀ x, g x = f (x ∘ σ.symm)) (a b : Fin n → ℝ) (e : ℝ)
     (template : ∀ i, |a i - boolFourierCoeff n f {i}| ≤ e)
