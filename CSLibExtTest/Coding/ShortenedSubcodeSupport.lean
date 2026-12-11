@@ -32,9 +32,11 @@ open Cslib.CodingTheory Cslib.CodingTheory.ShortenedSubcodeSupport Module Finset
 Every binary length-sixteen code of dimension four contains a rank-two subcode supported on at
 most twelve positions. This applies the shortening result with intermediate dimension three.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(3), pp. 156–157 (specific diagnostic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(3), p. 156. The exercise asks for an asymptotic
+rate converse. The length-16, dimension-four binary calculation producing a rank-two support of
+size at most 12 is a test derived here. -/
 theorem binary_sixteen (C : LinearCode (ZMod 2) (Fin 16)) (hk : finrank (ZMod 2) C = 4) :
     ∃ D ≤ C, finrank (ZMod 2) D = 2 ∧ (active D).card ≤ 12 := by
   obtain ⟨D, hDC, hd, h⟩ := exists_small C (by decide : 0 < 2) (by decide : 2 ≤ 3) (by omega)

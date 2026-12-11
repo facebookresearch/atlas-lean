@@ -40,9 +40,10 @@ variable {F : Type*} [Field F] [Fintype F] {n : ℕ}
 For a linear code of finite length $n$, a coordinate is active if some codeword is nonzero there.
 Coordinates outside this set may be discarded without losing a codeword.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(3)–(4), pp. 156–157 (support convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.15, p. 156, defines a subcode’s support as the
+union of word supports. This is the active-coordinate set used here for shortening. -/
 @[expose] noncomputable def active (C : LinearCode F (Fin n)) : Finset (Fin n) := by
   classical exact univ.filter fun i ↦ ∃ x ∈ C, x i ≠ 0
 
@@ -164,9 +165,11 @@ There is an $r$-dimensional subcode of $C$ supported on at most
 $(n-k+s)(1-q^{-r})/(1-q^{-s})$ coordinates. In the integer form below, shorten first to
 dimension $s$ by imposing $k-s$ coordinate constraints; inactive coordinates remain zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(3), pp. 156–157 (finite shortening converse).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(3), p. 156. It asks for an asymptotic
+generalized-distance converse and suggests using a related code. The finite support bound after
+shortening to an intermediate dimension s is proved here.
 -/
 theorem exists_small {r s : ℕ} (C : LinearCode F (Fin n)) (hr : 0 < r) (hrs : r ≤ s)
     (hsk : s ≤ finrank F C) : let q := Fintype.card F
@@ -207,9 +210,10 @@ $s=\max(r,\lceil\log_q n\rceil)\le k$. Suppose every rank-$r$ subcode needs at l
 active coordinates (in particular take $d=d_r$). Then $k/n$ is at most
 $1-(d/n)q^r/(q^r-1)+(s+2)/n$. For fixed $q,r$ the displayed overhead tends to zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(3), pp. 156–157 (explicit finite overhead). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(3), p. 156. The requested rate bound has o(1)
+slack. Here the explicit (s+2)/n overhead is derived for s=max(r,⌈log_q n⌉)≤k. -/
 theorem rate_bound (C : LinearCode F (Fin n)) {r d : ℕ} (hn : 0 < n) (hr : 0 < r)
     (hsk : max r (Nat.clog (Fintype.card F) n) ≤ finrank F C)
     (hd : ∀ D ≤ C, finrank F D = r → d ≤ (active D).card) :
@@ -244,9 +248,10 @@ any list bound valid for all messages must be of order at least $1/\varepsilon$ 
 and $\varepsilon=1/m$. Positive-rate
 families satisfy the logarithmic dimension hypothesis at sufficiently large lengths.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(4), pp. 156–157 (integer reciprocal form). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(4), p. 157. It asks for Ω(1/ε) list size at
+positive rate. Here ε=1/m and k≥⌈log_q n⌉+2 yield the finite bounds L≥q^⌊log_q m⌋ and m<qL. -/
 theorem erasure_list (C : LinearCode F (Fin n)) {m L : ℕ} (hm : Fintype.card F ≤ m) (hmn : m ≤ n)
     (hk : Nat.clog (Fintype.card F) n + 2 ≤ finrank F C)
     (cap : ∀ E : Finset (Fin n), E.card * m ≤ n * (m - 1) →
