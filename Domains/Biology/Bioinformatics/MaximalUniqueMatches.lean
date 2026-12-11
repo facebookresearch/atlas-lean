@@ -14,11 +14,11 @@ public import Mathlib.Data.PNat.Basic
 /-!
 # Maximal unique matches
 
-We specialize `IsMaximalMatch` to the three MUMmer reporting modes, at a positive length
-threshold. Positions are zero-based. For strict MUMs one can exchange reference and query,
-so their number is bounded by the length of the shorter text. In contrast, for any positive
-threshold `L`, repeating a shared word of length at least `L` between different flanking letters
-produces a MEM for every pair of copies.
+MUMmer distinguishes three modes at a minimum length $L \ge 1$: report all maximal exact
+matches, only those unique in the reference, or only those unique in both texts. Matches unique
+in both texts remain so when the texts are exchanged, and their count is at most the shorter
+text length. Without uniqueness, a shared word framed by different letters gives a maximal exact
+match for every pair of copies.
 
 Sources: A. L. Delcher et al., *Alignment of whole genomes* (1999); G. Marçais et al.,
 *MUMmer4: A fast and versatile genome alignment system* (2018), Design and implementation.
@@ -35,18 +35,24 @@ open Cslib.Bioinformatics.Alignment.MaximalMatches
 
 variable {α : Type*}
 
-/-- An exact match consists of two equal, in-bounds, nonempty windows of length `k`
-starting at `i` and `j` (Marçais et al., 2018; zero-based positions). -/
+/-- Let $i$ and $j$ be zero-based starts in the reference $R$ and query $Q$, respectively.
+An exact match of length $k$ requires $k \ge 1$, $i+k \le |R|$, and $j+k \le |Q|$.
+The two windows agree letter for letter: $R[i+u]=Q[j+u]$ for every offset $0 \le u < k$
+(Marçais et al., 2018). -/
 def IsExactMatch (R Q : List α) (i j k : ℕ) : Prop :=
   0 < k ∧ i + k ≤ R.length ∧ j + k ≤ Q.length ∧ (R.drop i).take k = (Q.drop j).take k
 
-/-- For an in-bounds exact match, the left end is at a text boundary or the preceding letters
-differ (Marçais et al., 2018). -/
+/-- Consider equal, in-bounds windows starting at zero-based positions $i$ in the reference $R$
+and $j$ in the query $Q$. The match cannot extend one letter to the left if and only if $i=0$,
+$j=0$, or the preceding letters differ: $R[i-1] \ne Q[j-1]$. This tests only the left end
+(Marçais et al., 2018). -/
 def LeftMaximal (R Q : List α) (i j : ℕ) : Prop :=
   i = 0 ∨ j = 0 ∨ R[i - 1]? ≠ Q[j - 1]?
 
-/-- For an in-bounds exact match, the right end is at a text boundary or the following letters
-differ (Marçais et al., 2018). -/
+/-- Consider equal, in-bounds windows of length $k$ starting at zero-based positions $i$ in the
+reference $R$ and $j$ in the query $Q$. The match cannot extend one letter to the right if and
+only if $i+k=|R|$, $j+k=|Q|$, or the following letters differ: $R[i+k] \ne Q[j+k]$.
+This tests only the right end (Marçais et al., 2018). -/
 def RightMaximal (R Q : List α) (i j k : ℕ) : Prop :=
   i + k = R.length ∨ j + k = Q.length ∨ R[i + k]? ≠ Q[j + k]?
 
@@ -54,48 +60,43 @@ section MatchModes
 
 variable [DecidableEq α]
 
-/-- A MEM at positive threshold `L` is a maximal exact match of length at least `L`,
-without an occurrence restriction (Marçais et al., 2018). -/
+/-- Fix a minimum length $L \ge 1$. A maximal exact match (MEM) at zero-based positions $i$ in
+the reference $R$ and $j$ in the query $Q$ consists of equal, in-bounds windows of length
+$k \ge L$ that cannot extend together by even one letter to the left or right. The word may
+occur elsewhere in either text (Marçais et al., 2018). -/
 abbrev IsMEM (R Q : List α) (L : ℕ+) (i j k : ℕ) : Prop :=
   IsMaximalMatch [] R Q L i j k
 
-/-- A reference-unique MUM is a MEM whose matched word occurs at exactly one starting
-position in `R` (MUMmer4 default; Marçais et al., 2018). -/
+/-- Fix a minimum length $L \ge 1$. A reference-unique maximal match at zero-based positions $i$
+in the reference $R$ and $j$ in the query $Q$ consists of equal, in-bounds windows of length
+$k \ge L$ that cannot extend together to either side. The matched word starts only at $i$ in
+$R$, but may start elsewhere in $Q$; overlapping occurrences count. This is the default of
+MUMmer's `mummer` program (Marçais et al., 2018, Design and implementation). -/
 abbrev IsMUM (R Q : List α) (L : ℕ+) (i j k : ℕ) : Prop :=
   IsMaximalMatch [R] R Q L i j k
 
-/-- A strict MUM is a MEM whose matched word occurs at exactly one starting position in each
-of `R` and `Q` (Delcher et al., 1999; Marçais et al., 2018). -/
+/-- Fix a minimum length $L \ge 1$. A strict maximal unique match at zero-based positions $i$ in
+the reference $R$ and $j$ in the query $Q$ consists of equal, in-bounds windows of length
+$k \ge L$ that cannot extend together to either side. The matched word starts only at $i$ in
+$R$ and only at $j$ in $Q$, counting overlapping occurrences (Delcher et al., 1999;
+Marçais et al., 2018). -/
 abbrev IsStrictMUM (R Q : List α) (L : ℕ+) (i j k : ℕ) : Prop :=
   IsMaximalMatch [R, Q] R Q L i j k
 
-/-- A MEM is exactly a match meeting both maximality tests and the length threshold
-(Marçais et al., 2018). -/
+/-- For a reference $R$, a query $Q$, and a minimum length $L \ge 1$, the zero-based starts
+$i$ in $R$ and $j$ in $Q$ give a maximal exact match of length $k$ if and only if $k \ge L$,
+the two length-$k$ windows are in bounds and equal, and each end meets a text boundary or has
+unequal flanking letters. There is no uniqueness requirement (Marçais et al., 2018). -/
 theorem isMEM_iff (R Q : List α) (L : ℕ+) (i j k : ℕ) :
     IsMEM R Q L i j k ↔ IsExactMatch R Q i j k ∧ LeftMaximal R Q i j ∧
       RightMaximal R Q i j k ∧ (L : ℕ) ≤ k := by
   simp [IsMEM, IsMaximalMatch, IsExactMatch, LeftMaximal, RightMaximal, and_assoc]
 
-/-- Two reference-unique MUMs at the same query position agree in reference position and
-length (Marçais et al., 2018, reference-unique convention). -/
-theorem IsMUM.eq_of_query_start {R Q : List α} {L : ℕ+} {i i' j k k' : ℕ}
-    (h : IsMUM R Q L i j k) (h' : IsMUM R Q L i' j k') : i = i' ∧ k = k' :=
-  eq_and_eq_of_isMaximalMatch (by simp) h h'
-
-/-- Two strict MUMs at the same query position agree in reference position and length
-(Delcher et al., 1999, two-text uniqueness convention). -/
-theorem IsStrictMUM.eq_of_query_start {R Q : List α} {L : ℕ+} {i i' j k k' : ℕ}
-    (h : IsStrictMUM R Q L i j k) (h' : IsStrictMUM R Q L i' j k') : i = i' ∧ k = k' :=
-  eq_and_eq_of_isMaximalMatch (by simp) h h'
-
-/-- The number of reference-unique MUM triples is at most the query length
-(Marçais et al., 2018, reference-unique convention). -/
-theorem encard_mums_le (R Q : List α) (L : ℕ+) :
-    {t : ℕ × ℕ × ℕ | IsMUM R Q L t.1 t.2.1 t.2.2}.encard ≤ Q.length :=
-  encard_isMaximalMatch_le (U := [R]) (by simp) Q L
-
-/-- Exchanging the two texts and their starts preserves a strict MUM (Delcher et al., 1999,
-two-text uniqueness convention). -/
+/-- Derived here, this symmetry exchanges the reference $R$ and query $Q$ in a strict maximal
+unique match. Fix a minimum length $L \ge 1$. Suppose a word of length $k \ge L$ occurs only at
+zero-based position $i$ in $R$ and only at zero-based position $j$ in $Q$, and the two copies
+cannot extend together on either side. Then $(j,i,k)$ is a strict maximal unique match with
+$Q$ as reference and $R$ as query, at the same threshold $L$. -/
 theorem IsStrictMUM.swap {R Q : List α} {L : ℕ+} {i j k : ℕ}
     (h : IsStrictMUM R Q L i j k) : IsStrictMUM Q R L j i k := by
   obtain ⟨hk, hi, hj, hw, hl, hr, hL, hu⟩ := h
@@ -112,8 +113,10 @@ theorem IsStrictMUM.swap {R Q : List α} {L : ℕ+} {i j k : ℕ}
     rw [← hw]
     exact hu T (by simpa [or_comm] using hT)
 
-/-- The number of strict MUM triples is bounded by the shorter text length (Delcher et al.,
-1999, two-text uniqueness convention). -/
+/-- Derived here, the number of strict maximal unique matches between a reference $R$ and a
+query $Q$ at a fixed minimum length $L \ge 1$ is at most $\min(|R|,|Q|)$. Each match is a triple
+$(i,j,k)$: a word of length $k \ge L$ occurs only at zero-based start $i$ in $R$ and only at
+zero-based start $j$ in $Q$, and the two copies cannot extend together on either side. -/
 theorem encard_strictMums_le_min (R Q : List α) (L : ℕ+) :
     {t : ℕ × ℕ × ℕ | IsStrictMUM R Q L t.1 t.2.1 t.2.2}.encard ≤ ↑(min R.length Q.length) := by
   let S (r q : List α) := {t : ℕ × ℕ × ℕ | IsStrictMUM r q L t.1 t.2.1 t.2.2}
@@ -134,13 +137,15 @@ theorem encard_strictMums_le_min (R Q : List α) (L : ℕ+) :
 
 end MatchModes
 
-/-- `p` copies of a word `w`, each preceded and followed by the same delimiter `d`.
-Block construction for the repetitive MEM example of Marçais et al.'s matching convention. -/
+/-- Derived here, this construction concatenates $p$ copies of the block $dwd$, where $p$ is a
+nonnegative integer, $w$ is a word, and $d$ is a single delimiter letter. Each copy of $w$ has
+its own leading and trailing $d$; adjacent blocks do not share a delimiter. -/
 def framedRepeats (d : α) (w : List α) (p : ℕ) : List α :=
   (List.replicate p (d :: (w ++ [d]))).flatten
 
-/-- The length of `p` framed copies is `p * (w.length + 2)`, counting both delimiters
-in each copy. -/
+/-- Derived here, the concatenation of $p$ copies of a block $dwd$ has length $p(|w|+2)$.
+Here $p$ is a nonnegative integer, $w$ is a word of length $|w|$, and $d$ is one letter.
+Each block contributes both its leading and its trailing delimiter. -/
 theorem length_framedRepeats (d : α) (w : List α) (p : ℕ) :
     (framedRepeats d w p).length = p * (w.length + 2) := by
   induction p with
@@ -188,8 +193,12 @@ private theorem framed_mem (a b : α) (hab : a ≠ b) (r q w r' q' : List α) (L
   · simpa only [Nat.add_sub_cancel, hrl, hql, ne_eq, Option.some_inj] using hab
   · simpa only [hrr, hqr, ne_eq, Option.some_inj] using hab
 
-/-- When `a ≠ b` and `w` meets the positive threshold, the `s`-th `a`-framed copy and
-`t`-th `b`-framed copy give a MEM of length `w.length` (Marçais et al., 2018, MEM convention). -/
+/-- Derived here, a pair of framed copies gives a maximal exact match. Let $w$ be a word
+of length $k=|w|$ meeting a minimum length $L \ge 1$, so $k \ge L$. For distinct letters
+$a \ne b$, form a reference $R$ from $p$ copies of $awa$ and a query $Q$ from $q$ copies of
+$bwb$. For any zero-based block indices $0 \le s < p$ and $0 \le t < q$, the words at zero-based
+starts $i=s(k+2)+1$ in $R$ and $j=t(k+2)+1$ in $Q$ match for $k$ letters. They cannot extend
+together in either direction because the flanking letters differ on both sides. -/
 theorem isMEM_framedRepeats {a b : α} (hab : a ≠ b) (w : List α) (L : ℕ+)
     (hw : (L : ℕ) ≤ w.length) {s t p q : ℕ} (hs : s < p) (ht : t < q) :
     IsMEM (framedRepeats a w p) (framedRepeats b w q) L
@@ -199,9 +208,13 @@ theorem isMEM_framedRepeats {a b : α} (hab : a ≠ b) (w : List α) (L : ℕ+)
     framed_mem a b hab (framedRepeats a w s) (framedRepeats b w t) w
       (framedRepeats a w (p - (s + 1))) (framedRepeats b w (q - (t + 1))) L hw
 
-/-- For distinct delimiters and a common word of length at least `L`, `p` framed copies in
-the reference and `q` in the query yield at least `p * q` MEMs at threshold `L`
-(Marçais et al., 2018, MEM convention). -/
+/-- Derived here, unrestricted maximal exact matches can be quadratic in number. Let $w$ be a
+word of length $k=|w| \ge L$ for a minimum length $L \ge 1$, and let $a \ne b$ be distinct
+letters. Form a reference $R$ from $p$ copies of $awa$ and a query $Q$ from $q$ copies of $bwb$.
+Each pair of zero-based block indices $0 \le s < p$ and $0 \le t < q$ gives a different match
+triple $(i,j,k)$, with zero-based starts $i=s(k+2)+1$ in $R$ and $j=t(k+2)+1$ in $Q$. The
+flanking letters differ on both sides, so there are at least $pq$ maximal exact matches of
+length at least $L$, without any uniqueness requirement. -/
 theorem mul_le_encard_mems_framedRepeats {a b : α} (hab : a ≠ b) (w : List α) (L : ℕ+)
     (hw : (L : ℕ) ≤ w.length) (p q : ℕ) :
     ↑(p * q) ≤ {t : ℕ × ℕ × ℕ | IsMEM (framedRepeats a w p) (framedRepeats b w q) L
