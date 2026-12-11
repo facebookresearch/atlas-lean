@@ -101,9 +101,13 @@ theorem fourState_stickyKernel_embeddable_iff {p : Fin 4 → ℝ} (hp₀ : ∀ i
   contrapose! hdet
   nlinarith only [mul_nonpos_of_nonpos_of_nonneg hdet (sq_nonneg x)]
 
-/-- On a finite state space of at least two states, let `p` and `q` be probability rows
-(normalization suffices) and `k,l` real rates. If their equal-input generators have equal
-exponentials, the generators are equal, even when the common rate is zero.
+/-- On a finite state space with at least two states, let `p` and `q` be real rows each summing
+to one, and let `k` and `l` be arbitrary real scalars. Write `P` and `R` for the matrices with
+every row equal to `p` and `q`, respectively. If `k(P-I)` and `l(R-I)` have the same matrix
+exponential, then these matrices are equal. No sign assumption on the rows or scalars is needed.
+
+When `p` and `q` are probability rows and `k,l ≥ 0`, these are equal-input rate matrices: a
+transition matrix has at most one such generator, including the zero generator.
 
 Sources: Baake and Sumner, *Embedding of Markov matrices for d ≤ 4*, Corollary 5.1
 (four states); the finite-state version follows by subtracting two entries in one column. -/
