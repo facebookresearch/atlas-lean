@@ -33,10 +33,8 @@ $D\le4^{-m}$ and at most $2^c$ accepting leaves force $c\ge m$. The cover need n
 disjoint; the counting argument only uses its predicates, not their internal structure.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Theorem 5.12, p. 72, and the displayed deduction from Lemma 5.10
-on pp. 69–71.
-This is the deduction from a discrepancy estimate, not its multiparty induction. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem block_disjointness_witness {R L : Type*} [Fintype R] [Nonempty R] [Fintype L]
     (m b : ℕ) (site : R → Fin m → Fin b)
     (leaf : L → R → (Fin m → Fin b → Bool) → Bool) (D : ℝ) (d0 : 0 ≤ D) :
