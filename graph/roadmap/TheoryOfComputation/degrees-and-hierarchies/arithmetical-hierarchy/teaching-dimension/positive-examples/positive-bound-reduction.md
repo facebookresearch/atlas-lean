@@ -1,6 +1,6 @@
-# The reduction for a uniform positive teaching bound
+# Hardness for a uniform positive teaching bound
 
-The hardness construction in Theorem 18 translates an instance $e$ of a $\Sigma^0_5$ predicate into a uniformly c.e. family. Its intended test is whether one finite number bounds the size of a positive teaching sample for every member. A breakdown must specify each component of each coded set for arbitrary finite lists of triples and verify both directions of the reduction.
+The goal in the hardness direction of Theorem 18 is to find, for each $\Sigma^0_5$ predicate $P$, a total computable map $e\mapsto f(e)$ such that $P(e)$ holds exactly when a single finite bound on positive teaching samples works for every member of the uniformly c.e. family $\mathcal L_{f(e)}$. The proof obligation is to specify every component of the proposed family for every finite list of triples and to justify both directions of this equivalence.
 
 ## Depends on
 

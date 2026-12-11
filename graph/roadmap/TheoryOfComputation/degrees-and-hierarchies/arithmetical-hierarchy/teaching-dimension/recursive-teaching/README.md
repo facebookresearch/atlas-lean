@@ -6,12 +6,12 @@ A teaching plan removes one member at a time. A teaching sequence may remove a w
 
 - [Positive teaching plans](positive-teaching-plans.md)
 - [Positive plan orders for tagged disjoint unions](tagged-unions-of-plans.md)
-- [Recognizing a finite-order positive teaching plan](finite-positive-plan-order.md)
+- [Recognizing a finite-order positive teaching plan](finite-positive-plan-order.md). Beros, Gao and Zilles state $\Sigma^0_4$-completeness for the singleton-plan index set in Theorem 24. The linked obligation includes checking that a proposed plan exhausts the family.
 
 ## Sequences and effective witnesses
 
 - [Positive teaching sequences](positive-teaching-sequences.md)
-- [Uniformly c.e. witnesses for positive recursive teaching](effective-positive-teaching-sequences.md)
+- [Uniformly c.e. witnesses for positive recursive teaching](effective-positive-teaching-sequences.md). The authors state $\Sigma^0_5$-completeness in Theorem 29 for the index set with a uniformly c.e. witness, not for arbitrary positive teaching sequences. The linked obligation concerns what the code for that witness must certify.
 
 ## Sources
 

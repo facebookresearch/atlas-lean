@@ -17,7 +17,7 @@ A finite teaching sample singles out one target using its labels on finitely man
 - [Finite teaching dimension for every member is Π⁰₄-complete](every-member-teachable.md)
 - [A cofiniteness normal form for a Σ⁰₅ predicate](cofiniteness-normal-form.md)
 - [Finite teaching dimension of a uniformly c.e. family is Σ⁰₅-complete](uniform-teaching-bound.md)
-- [Teaching all but finitely many distinct members](almost-every-member.md)
+- [Teaching all but finitely many distinct members](almost-every-member.md). Beros, Gao and Zilles state $\Sigma^0_5$-completeness for this index set in Theorem 14; the linked proof obligation concerns the quantifier over distinct members.
 
 ## Other teaching models
 

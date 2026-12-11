@@ -1,16 +1,19 @@
 # Uniformly c.e. witnesses for positive recursive teaching
 
-Theorem 29 concerns codes for uniformly c.e. families $\mathcal L_e$ whose finite positive recursive teaching dimension is witnessed by a uniformly c.e. teaching sequence, not merely by an arbitrary partition. An expansion must specify an effective presentation of the parts and their order bounds, match it to the enumeration and partition test of Theorem 28, and identify the witnesses supplied by the hardness construction in Theorem 27.
+Theorem 29 concerns uniformly c.e. families whose finite positive recursive teaching dimension is witnessed by a uniformly c.e. teaching sequence. What must a code for such a witness describe?
+
+For parts $\mathcal F_i$ and bounds $d_i$, Definition 26 requires every target $L\in\mathcal F_i$ to have a positive teaching sample of **exactly** $d_i$ points among the members remaining at stage $i$. The test in Theorem 28 instead asks whether the minimum sample size for each such target is **at most** $d_i$. A proof must specify the effective coding, reconcile these conditions at the level of existence of a uniformly c.e. witness of finite order, and verify that the witnesses used for hardness in Theorem 27 satisfy the chosen coding.
 
 ## Depends on
 
 - [Coding uniformly computably enumerable families](../columns.md)
+- [Positive teaching dimension](../positive-examples/positive-teaching-dimension.md)
 - [Positive teaching sequences](positive-teaching-sequences.md)
 - [The arithmetical class $\Sigma^0_n$](../../is-sigma.md)
 
 ## Proof depends on
 
-None.
+- [A bound on one member’s positive teaching dimension is Σ⁰₃](../positive-examples/positive-column-bound.md)
 
 ## Sources
 

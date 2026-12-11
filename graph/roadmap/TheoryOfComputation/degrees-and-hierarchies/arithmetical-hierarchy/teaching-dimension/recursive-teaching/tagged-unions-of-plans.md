@@ -1,6 +1,6 @@
 # Positive plan orders for tagged disjoint unions
 
-For a sequence $(\mathcal F_i)_{i\in\mathbb N}$ of families of subsets of $\mathbb N$, form their tagged disjoint union $\mathcal F=\{F\oplus\{i\}:i\in\mathbb N,\ F\in\mathcal F_i\}$, where $A\oplus B=\{2x:x\in A\}\cup\{2y+1:y\in B\}$. Write $s=\sup_i\mathrm{RTD}^+_1(\mathcal F_i)$. If $s$ is finite, the minimum positive plan order of $\mathcal F$ lies between $s$ and $s+1$, inclusive; if $s=\infty$, then $\mathrm{RTD}^+_1(\mathcal F)=\infty$.
+For a sequence $(\mathcal F_i)_{i\in\mathbb N}$ of families of subsets of $\mathbb N$, form their tagged disjoint union $\mathcal F=\{F\oplus\{i\}:i\in\mathbb N,\ F\in\mathcal F_i\}$, where $A\oplus B=\{2x:x\in A\}\cup\{2y+1:y\in B\}$. Write $s=\sup_i\mathrm{RTD}^+_1(\mathcal F_i)$, where $\mathrm{RTD}^+_1$ is the infimum of the orders of positive teaching plans. The proof sought for Lemma 22 has two cases: establish both bounds $s\le\mathrm{RTD}^+_1(\mathcal F)\le s+1$ when $s$ is finite, and establish that no finite-order positive plan exists for $\mathcal F$ when $s$ is infinite.
 
 ## Depends on
 

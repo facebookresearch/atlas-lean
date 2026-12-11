@@ -8,8 +8,8 @@ A positive sample can show that a point belongs to a target, but cannot exclude 
 - [A bound on one member’s positive teaching dimension is Σ⁰₃](positive-column-bound.md)
 - [Finite positive teaching dimension for every member is Π⁰₄-complete](every-member-positive-teachable.md)
 - [A uniform positive teaching bound is a Σ⁰₅ condition](uniform-positive-teaching-bound.md)
-- [The reduction for a uniform positive teaching bound](positive-bound-reduction.md)
-- [Positively teaching all but finitely many distinct members](almost-every-member-positive.md)
+- [Hardness for a uniform positive teaching bound](positive-bound-reduction.md). The hardness direction of Theorem 18 is a proof obligation.
+- [Positively teaching all but finitely many distinct members](almost-every-member-positive.md). Beros, Gao and Zilles state $\Sigma^0_5$-completeness for this index set in Theorem 19; the linked obligation concerns exceptions counted as sets rather than indices.
 
 ## Sources
 
