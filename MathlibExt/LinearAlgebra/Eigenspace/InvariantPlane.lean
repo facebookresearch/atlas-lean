@@ -93,7 +93,7 @@ private theorem invariant_plane_of_no_eigenvalue (T : End K V) [Nontrivial V]
 has degree at most two. Every endomorphism of a finite-dimensional $K$-vector space of dimension
 at least two preserves a two-dimensional subspace.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 29, p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for real or complex
 vector spaces. The formulation in terms of irreducible degrees over $K$ is derived here. -/
 theorem exists_invariant_plane_of_irreducible_natDegree_le_two
