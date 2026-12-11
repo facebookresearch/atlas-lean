@@ -12,6 +12,7 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 
 ## Weight multiplicities, root vectors and tensor products
 
+- [Weights and multiplicities of a minuscule representation](orbit-character.md)
 - [Square-zero action of root vectors detects minuscule representations](root-sl2-test.md)
 - [Tensoring with a minuscule representation](tensor-rule.md)
 - [Adding boxes in distinct rows for an exterior-power tensor product](exterior-power-example.md)
@@ -19,3 +20,4 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 ## Cosets and simple types
 
 - [Dominant minuscule representatives modulo the root lattice](minuscule-cosets.md)
+- [Nonzero dominant minuscule weights by simple Lie type](minuscule-types.md)
