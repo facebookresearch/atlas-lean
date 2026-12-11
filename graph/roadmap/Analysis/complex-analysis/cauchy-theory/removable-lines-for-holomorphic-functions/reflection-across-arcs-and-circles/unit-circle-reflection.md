@@ -1,0 +1,28 @@
+# Meromorphic reflection of circle-valued boundary data
+
+Let $U\subseteq\mathbb C\setminus\{0\}$ be a domain invariant under $z\mapsto1/\bar z$. Suppose $f$ is continuous on $U\cap\overline{\mathbb D}$, holomorphic on $U\cap\mathbb D$, and has modulus one at every point of $U\cap\partial\mathbb D$. Then $f$ extends meromorphically to $U$. Its values outside the unit circle are
+
+$$F(z)=\frac{1}{\overline{f(1/\bar z)}}\qquad(z\in U,\ |z|>1),$$
+
+where a zero in the denominator corresponds to the value $\infty$ on the Riemann sphere. On the original closed inner side $F=f$.
+
+## Depends on
+
+- [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Meromorphic functions in the unit disc](../../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphic extension permits poles, not finite values assigned by division by zero.
+
+## Proof depends on
+
+- [A Möbius map from the unit disk onto the upper half-plane](../../../geometric-function-theory/bij-on-cayley-ball-upper-half-plane.md): the Cayley map provides local coordinates that straighten the circle away from its chart pole.
+- [Reflection from one real-analytic boundary arc to another](reflection-between-analytic-arcs.md): apply reflection locally along arcs of the circle, then use the exterior reciprocal formula.
+
+## Expansion
+
+Attach the matching through circle charts and the meromorphic interpretation at reflected zeros in the Cayley-transform proof left to Exercise 10.1.1, p. 223.
+
+## Sources
+
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §10.1, Corollary 10.1.4, exterior formula on p. 222, and Exercise 10.1.1, p. 223.
