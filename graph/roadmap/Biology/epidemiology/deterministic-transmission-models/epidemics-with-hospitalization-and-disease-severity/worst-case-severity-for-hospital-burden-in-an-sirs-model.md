@@ -6,23 +6,23 @@ $$\dot S=-\beta S(I+C)+\varepsilon R,\quad \dot I=(1-\theta)\beta S(I+C)-\gamma_
 
 $$\dot H=\gamma_CC-\gamma_HH,\qquad \dot R=\gamma_II+\gamma_HH-\varepsilon R,$$
 
-where $\theta\in[0,1]$ is the probability of a severe course, hospitalized individuals do not transmit, and immunity wanes slowly, $0<\varepsilon\ll\beta,\gamma_I,\gamma_C,\gamma_H$. Assume hospitalization is faster than recovery from a standard course, $\gamma_I\le\gamma_C$. The simplex is forward invariant.
+where $\theta\in[0,1]$ is the probability of a severe course, hospitalized individuals do not transmit, and immunity wanes slowly, $0<\varepsilon\ll\beta,\gamma_I,\gamma_C,\gamma_H$.
 
 **Thresholds.** The basic reproduction number is
 
 $$\mathcal R_0(\theta)=\beta\Big(\frac{1-\theta}{\gamma_I}+\frac{\theta}{\gamma_C}\Big),$$
 
-decreasing in $\theta$. The disease-free equilibrium is globally asymptotically stable if $\mathcal R_0<1$ (globally exponentially stable if $\beta<\gamma_I$) and unstable if $\mathcal R_0>1$, in which case the endemic equilibrium is locally asymptotically stable. If $\gamma_I<\beta<\gamma_C$, the epidemic exists exactly for $\theta<\theta^*=\frac{1/\gamma_I-1/\beta}{1/\gamma_I-1/\gamma_C}\in(0,1)$.
+nonincreasing in $\theta$ when $\gamma_I\le\gamma_C$. If $\gamma_I<\beta<\gamma_C$, a positive endemic equilibrium exists exactly for $\theta<\theta^*=\frac{1/\gamma_I-1/\beta}{1/\gamma_I-1/\gamma_C}\in(0,1)$.
 
-**Theorem (worst-case severity).** For long times the hospitalized fraction at the endemic equilibrium is, to leading order in $\varepsilon$, proportional to $f(\theta)=\theta\,(1-1/\mathcal R_0(\theta))$, so the long-run hospitalization cost $k\int_0^tH$ is maximized by maximizing $f$. Then $\tilde\theta=1$ if $\beta\ge\gamma_C^2/\gamma_I$, while if $\beta<\gamma_C^2/\gamma_I$ (and $\beta>\gamma_I$) the maximizer is
+**Theorem (worst-case severity).** For $k>0$, compare the endemic cost rates $kH$ for $\mathcal R_0(\theta)>1$ to leading order in $\varepsilon$, not the exact costs over a finite time interval. The leading term is proportional to $f(\theta)=\theta\,(1-1/\mathcal R_0(\theta))$, with a positive factor independent of $\theta$. Then, for $\gamma_I<\gamma_C$, $\tilde\theta=1$ if $\beta\ge\gamma_C^2/\gamma_I$, while if $\beta<\gamma_C^2/\gamma_I$ (and $\beta>\gamma_I$) the maximizer is
 
 $$\tilde\theta=\frac{\gamma_C}{\gamma_C-\gamma_I}\Big(1-\sqrt{\frac{\gamma_I}{\beta}}\Big)<1,$$
 
-which lies in $(0,\theta^*)$ when $\gamma_I<\beta<\gamma_C$. So a more severe disease can produce fewer total hospitalizations: removing severe cases from transmission suppresses spread. If $\gamma_I=\gamma_C$, $\mathcal R_0=\beta/\gamma$ and $\tilde\theta=1$. If instead $\gamma_I>\gamma_C$, $\mathcal R_0$ increases with $\theta$ and $\tilde\theta=1$ always.
+which lies in $(0,\theta^*)$ when $\gamma_I<\beta<\gamma_C$. If $\gamma_I=\gamma_C=\gamma$, then $\mathcal R_0=\beta/\gamma$, and $\tilde\theta=1$ when $\beta>\gamma_C$. If $\gamma_I>\gamma_C$, then $\mathcal R_0$ increases with $\theta$ and $\tilde\theta=1$ when $\beta>\gamma_C$. In both cases there is no positive endemic equilibrium for any severity if $\beta\le\gamma_C$.
 
 ## Expansion
 
-With $a=\beta/\gamma_I$ and $b=\beta/\gamma_C$, $\mathcal R_0=a-(a-b)\theta$ and $f'(\theta)=1-a/\mathcal R_0^2$, so the interior critical point solves $\mathcal R_0(\tilde\theta)=\sqrt a$, giving $\tilde\theta=(a-\sqrt a)/(a-b)$, which equals the stated formula and is below $1$ iff $b<\sqrt a$, i.e. $\beta<\gamma_C^2/\gamma_I$. The slow waning rate $\varepsilon$ makes the system two-timescale. Fast epidemic waves (with the constant of motion $\log S-\mathcal R_0(S+I+C)$ when $\gamma_I=\gamma_C$, giving final sizes $S_\infty\in(0,1/\mathcal R_0)$) alternate with slow replenishment of susceptibles, analyzed by geometric singular perturbation theory, including a delayed loss of stability. Simulations of the first wave show that its cost-maximizing severity is close to the equilibrium value $\tilde\theta$. The same model describes partial self-quarantine of symptomatic cases.
+With $a=\beta/\gamma_I$ and $b=\beta/\gamma_C$, $\mathcal R_0=a-(a-b)\theta$ and $f'(\theta)=1-a/\mathcal R_0^2$, so for $a>b$ and $a>1$ an interior critical point must satisfy $\mathcal R_0(\tilde\theta)=\sqrt a$, giving $\tilde\theta=(a-\sqrt a)/(a-b)$, which equals the stated formula and is below $1$ iff $b<\sqrt a$, i.e. $\beta<\gamma_C^2/\gamma_I$. The slow waning rate $\varepsilon$ makes the system two-timescale. For $\gamma_I=\gamma_C$, the $\varepsilon=0$ fast system with $S(0)>0$ and $I(0)+C(0)>0$ has the constant of motion $\log S-\mathcal R_0(S+I+C)$ and gives final sizes $S_\infty\in(0,1/\mathcal R_0)$. With slow waning, fast waves can alternate with replenishment of susceptibles. The analysis uses geometric singular perturbation theory and includes a delayed loss of stability. Simulations of the first wave show that its cost-maximizing severity is close to the equilibrium value $\tilde\theta$. The same model describes partial self-quarantine of symptomatic cases.
 
 ## Sources
 
