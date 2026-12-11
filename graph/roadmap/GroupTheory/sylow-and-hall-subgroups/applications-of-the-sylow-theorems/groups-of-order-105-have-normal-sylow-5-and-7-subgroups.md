@@ -14,6 +14,7 @@ Let $G$ be a group of order $105$. Then $G$ has a normal Sylow $5$-subgroup and 
 - [A finite group with k subgroups of prime order p has k(p − 1) elements of order p](count-of-elements-of-prime-order.md)
 - [The product of a subgroup and a normal subgroup](../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md) and [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for a subgroup $H$ of order $35$ made of a normal Sylow subgroup and a Sylow subgroup for the other prime
 - [A group action is a homomorphism to the symmetric group](../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [The kernel of the action on cosets is the normal core](../../permutation-groups/group-actions/kernel-of-action-on-cosets-is-normal-core.md)
 - [A group of order pq with p not dividing q − 1 is cyclic](groups-of-order-pq-with-p-not-dividing-q-minus-one-are-cyclic.md)
 - [A normal Sylow subgroup of a normal subgroup is normal](normal-sylow-subgroup-of-a-normal-subgroup-is-normal.md)
 - [A unique Sylow p-subgroup is normal](../sylow-theorems/a-unique-sylow-subgroup-is-normal.md) and [Sylow p-subgroups are conjugate](../sylow-theorems/sylow-subgroups-are-conjugate.md), for the equivalence between a normal Sylow subgroup and a unique subgroup of its order

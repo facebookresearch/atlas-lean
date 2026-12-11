@@ -13,6 +13,7 @@ Let $G$ be a group of order $45$. Then $G$ is abelian.
 - [A unique Sylow p-subgroup is normal](../sylow-theorems/a-unique-sylow-subgroup-is-normal.md)
 - [A group of order p² is abelian for a prime p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-group-of-order-p-squared-is-abelian.md) and [A group of prime order is cyclic](../../group-basics/cyclic-groups/group-of-prime-order-is-cyclic.md), so $P$ and $Q$ are abelian
 - [The product of a subgroup and a normal subgroup](../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
 - [Elements of two normal subgroups with trivial intersection commute](../../group-basics/products-and-standard-examples/commuting-elements-of-disjoint-normal-subgroups.md)
 
 ## Sources
