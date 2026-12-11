@@ -198,9 +198,11 @@ and let $V$ be any $K$-subspace of $E$. The function $x↦Z_V(x)$ is a $K$-linea
 $E$ to $E$ with kernel exactly $V$. Its value does not change when an element of $V$ is added
 to the argument.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.9(2)–(6), p. 266 (linear evaluation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.9(2)–(6), p. 266 asks for translation, linearity
+and the linearized polynomial form. Here evaluation is packaged as a linear map whose kernel is
+exactly the prescribed subspace, using the roots of the defining product. -/
 public theorem subspaceRootPolynomial_kernel (V : Submodule K E) :
     ∃ L : E →ₗ[K] E, (∀ x : E, L x = (subspaceRootPolynomial V).eval x) ∧ L.ker = V ∧
       ∀ (u : E), u ∈ V → ∀ x : E, L (u + x) = L x := by

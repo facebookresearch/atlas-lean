@@ -35,9 +35,11 @@ private lemma check_candidate {K : Type*} [Field K] [Fintype K] [Algebra K E]
 viewed over $\mathbb F_2$, the whole space gives $X^4-X$, with zero quadratic and cubic
 coefficients. The embedded prime field, a proper line, gives $X^2-X$ instead.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.9(2)–(6), p. 266 (quadratic-field examples). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.9(2)–(6), p. 266 asks for general
+subspace-polynomial identities. The examples $X^4-X$ and $X^2-X$ for the full field of four
+elements and its prime-field line are computed here. -/
 public theorem binary_quadratic_example :
     let F := GaloisField 2 2
     let Z := subspaceRootPolynomial (⊤ : Submodule (ZMod 2) F)
