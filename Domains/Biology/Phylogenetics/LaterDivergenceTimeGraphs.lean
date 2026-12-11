@@ -29,7 +29,7 @@ partitions; their first connection levels supply the dates of a gene tree.
 namespace Phylogenetics.LaterDivergence
 
 open Cslib.Bioinformatics.Phylogenetics.Splits
-open WantedExt.Biology.AhoTreeCharacterizationWanted (lcaCluster)
+open WantedExt.Biology.AhoTreeCharacterizationWanted (lcaCluster lca_spec)
 
 /-- A dated phylogenetic tree on a finite leaf type is its cluster hierarchy (including the
 full set and singletons) with real dates strictly increasing under proper cluster inclusion.
@@ -94,28 +94,6 @@ def colorTriples {V M : Type} (G : SimpleGraph V) (σ : V → M) : Set (Triplet 
 section Clusters
 
 variable {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
-
-private theorem lca_spec (hH : IsHierarchy Finset.univ H) (x y : V) :
-    lcaCluster H x y ∈ H ∧ x ∈ lcaCluster H x y ∧ y ∈ lcaCluster H x y ∧
-    ∀ C ∈ H, x ∈ C → y ∈ C → lcaCluster H x y ⊆ C := by
-  classical
-  have mem (v : V) : v ∈ lcaCluster H x y ↔ ∀ C ∈ H, x ∈ C → y ∈ C → v ∈ C := by
-    simp [lcaCluster]
-  have hne : (H.filter fun C => x ∈ C ∧ y ∈ C).Nonempty :=
-    ⟨Finset.univ, Finset.mem_filter.mpr ⟨hH.1, Finset.mem_univ _, Finset.mem_univ _⟩⟩
-  obtain ⟨C, hc, hm⟩ := Finset.exists_min_image _ Finset.card hne
-  obtain ⟨hcH, hx, hy⟩ := Finset.mem_filter.mp hc
-  have least (D) (hd : D ∈ H) (hxd : x ∈ D) (hyd : y ∈ D) : C ⊆ D := by
-    rcases hH.2.2.2 C hcH D hd with h | h | h
-    · exact h
-    · exact (Finset.eq_of_subset_of_card_le h
-        (hm D (Finset.mem_filter.mpr ⟨hd, hxd, hyd⟩))).ge
-    · exact (Finset.disjoint_left.mp h hx hxd).elim
-  have eqC : lcaCluster H x y = C := by
-    ext v
-    exact (mem v).trans ⟨fun h => h C hcH hx hy, fun hv D hd hxd hyd => least D hd hxd hyd hv⟩
-  rw [eqC]
-  exact ⟨hcH, hx, hy, least⟩
 
 private theorem lca_self (hH : IsHierarchy Finset.univ H) (x : V) : lcaCluster H x x = {x} := by
   obtain ⟨_, hx, _, hm⟩ := lca_spec hH x x

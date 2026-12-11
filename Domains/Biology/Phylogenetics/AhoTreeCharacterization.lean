@@ -161,6 +161,19 @@ private theorem lcaCluster_mem {α : Type*} [Fintype α] [DecidableEq α]
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun D hD hxD hyD => hCD D hD hxD hyD hz⟩
   exact heq.symm ▸ hCH
 
+/-- In a hierarchy on the full finite leaf set, the LCA cluster of two leaves belongs to
+that hierarchy, contains both leaves, and is contained in every cluster containing both.
+The two leaves need not be distinct.
+
+Sources: Schaller et al., *Indirect identification of horizontal gene transfer* (2021),
+Section 2, least-common-ancestor definition, https://doi.org/10.1007/s00285-021-01631-0. -/
+theorem lca_spec {α : Type*} [Fintype α] [DecidableEq α] {H : Finset (Finset α)}
+    (hH : IsHierarchy Finset.univ H) (x y : α) :
+    lcaCluster H x y ∈ H ∧ x ∈ lcaCluster H x y ∧ y ∈ lcaCluster H x y ∧
+      ∀ C ∈ H, x ∈ C → y ∈ C → lcaCluster H x y ⊆ C :=
+  ⟨lcaCluster_mem hH x y, left_mem_lcaCluster H x y, right_mem_lcaCluster H x y,
+    fun _ hC hx hy => lcaCluster_subset hC hx hy⟩
+
 private theorem displays_informativeTriples {α : Type*} [Fintype α] [DecidableEq α]
     {S : Type*} {H : Finset (Finset α)} {G : Digraph α} {σ : α → S}
     (hH : Explains H G σ) {t : Triplet α} (ht : t ∈ informativeTriples G σ) :
