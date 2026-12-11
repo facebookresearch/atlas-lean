@@ -7,12 +7,27 @@ base images have disjoint supports. It does not assume path independence.
 
 ## Proof
 
-In the modified weak cycle reduction each tile carries an arrow with both
-an entrance and an exit. A starting domino must match in edge color, exactly
-one tile must point to the other, and the tip of that arrow must meet the
-tail of the other. The rule puts the pointed tile immediately to the right
-of the pointing tile. The patterns admitting an image are paths or cycles
-with matching arrows; their images consist of non-overlapping cells.
+For a finite Wang tile set $T$, decorate each tile with an ordered pair of
+distinct sides: an entrance and an exit. All twelve pairs are used (four
+straight arrows and eight turns). The base image of each decorated tile is
+a single cell of the same type at the origin. Take **every** horizontal or
+vertical domino with matching edge colors in which exactly one tile points
+to the other and its exit meets the other's entrance across their common
+edge; take no other domino. The rule places the image of the pointed tile
+one unit to the right of the image of the pointing tile. Each tile has only
+one entrance and one exit:
+the patterns admitting an image are paths or cycles of matching arrows, and
+their images consist of non-overlapping cells.
+
+On a weakly tiled cycle, decorate each tile with the entrance from its
+predecessor and the exit toward its successor. A circuit of $k$ edges then
+has image vector $(k,0)\ne(0,0)$, so the [loop criterion](loop-criterion-for-consistency.md)
+gives inconsistency. Conversely, forget the entrances and retain the exit
+arrows. Each allowed step is still a rule step of the
+[four-arrow substitution](weak-cycles-and-inconsistent-substitutions.md),
+with the same displacement in either direction. A loop witnessing
+inconsistency therefore retains its nonzero image vector, and the four-arrow
+reduction gives a weakly tiled cycle for $T$.
 
 ## Depends on
 

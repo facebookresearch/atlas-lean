@@ -20,8 +20,9 @@ joined by such a path), the first condition is consistency on $P$.
 ## Proof
 
 Following one path and then the reverse of another compares their image
-vectors around a loop. A loop with nonzero image vector that repeats a cell
-can be split there into two shorter loops. Their image vectors add to the
+vectors around a loop. If a loop $(c_1,\ldots,c_n)$ with nonzero image vector
+repeats a cell before the closing step, say $c_i=c_j$ with $i<j<n$, it can
+be split at that repeat into two shorter loops. Their image vectors add to the
 original one, so one of them still has nonzero image vector. Repeating the
 split gives a simple loop with nonzero image vector.
 
