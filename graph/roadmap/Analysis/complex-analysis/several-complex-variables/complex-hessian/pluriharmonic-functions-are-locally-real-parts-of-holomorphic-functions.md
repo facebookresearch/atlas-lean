@@ -26,5 +26,5 @@ One can equivalently ask for $u$ to be the imaginary part of a local holomorphic
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=84), v4.5 (December 9, 2026), §2.4, [Definition 2.4.8, p. 83](https://www.jirka.org/scv/scv.pdf#page=83), and the prose immediately before Exercise 2.4.18, p. 84, which states the equivalence. Its proof is posed as Exercise 2.4.20 on p. 84; the local-primitive argument above verifies that direction independently.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=84), v4.5 (December 9, 2026), §2.4, [Definition 2.4.8, p. 83](https://www.jirka.org/scv/scv.pdf#page=83), and the prose immediately before Exercise 2.4.18, p. 84, which states the equivalence. Its proof is posed as an exercise in Exercise 2.4.20, p. 84; the local-primitive argument above verifies the converse direction independently.
 - Pinned Mathlib: [a real derivative which is the restriction of a complex-linear map is also a complex derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/RestrictScalars.lean#L87-L90).
