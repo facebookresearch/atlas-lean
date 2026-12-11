@@ -17,13 +17,14 @@ namespace WantedExt.Biology.ConnectomeFourier
 open MathlibExt.Analysis.InnerProductSpace.CourantFischer (rayleighForm)
 open scoped BigOperators
 
-/-- Let `A` be the adjacency matrix on `N` regions and `L` its symmetric normalized
-connectome Laplacian, `WeightedGraphSignal.normalized A`. Let `u` be an orthonormal
-basis of eigenvectors of `L` with nondecreasing eigenvalues `eigenvalue`, including
-multiplicities, first eigenvalue zero and last eigenvalue at most two. No connectivity
-or spectral gap is assumed. The spectral endpoint hypotheses from the connectome
-setting are not needed for the variational identities. In zero-based indices, for
-`1 ≤ K < N`, the retained modes are those at indices `0, …, K - 1`.
+/-- Let `A` be a symmetric nonnegative adjacency matrix on `N` regions with zero diagonal
+and positive degrees, and let `L` be its symmetric normalized connectome Laplacian,
+`WeightedGraphSignal.normalized A`. Let `u` be an orthonormal basis of eigenvectors of `L`
+with nondecreasing eigenvalues `eigenvalue`, including multiplicities, first eigenvalue zero
+and last eigenvalue at most two. No connectivity or spectral gap is assumed. The adjacency
+and spectral endpoint hypotheses record the connectome setting; the variational identities
+only use the ordered orthonormal eigenbasis. In zero-based indices, for `1 ≤ K < N`, the
+retained modes are those at indices `0, …, K - 1`.
 
 For any real activity vector `x`, `u.repr x` is its graph Fourier transform, the vector
 of inner products with the modes. Its norm equals that of `x`. Summing the first `K`
@@ -47,6 +48,8 @@ K. Fan's trace variational principle, *PNAS* 36 (1950), 31–35,
 inequalities”, arXiv:1108.1467v2, §3, for the splitting and the two subspace optima. -/
 public theorem_wanted graph_fourier_dirichlet_optimality {N K : ℕ}
     (hK : 1 ≤ K) (hKN : K < N) (A : Matrix (Fin N) (Fin N) ℝ)
+    (_hA : A.IsSymm) (_hw : ∀ i j, 0 ≤ A i j) (_hdiag : ∀ i, A i i = 0)
+    (_hd : ∀ i, 0 < WeightedGraphSignal.degree A i)
     (u : OrthonormalBasis (Fin N) ℝ (EuclideanSpace ℝ (Fin N)))
     (eigenvalue : Fin N → ℝ) (hOrder : Monotone eigenvalue)
     (hMode : ∀ i, (WeightedGraphSignal.normalized A).toEuclideanLin (u i) = eigenvalue i • u i)
