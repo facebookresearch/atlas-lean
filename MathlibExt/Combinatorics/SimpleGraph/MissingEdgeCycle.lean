@@ -109,7 +109,7 @@ theorem Walk.adj_of_mem_length_three {V : Type*} {G : SimpleGraph V} {a x y : V}
   | .cons _ .nil => simp at hl
   | .cons _ (.cons _ .nil) => simp at hl
   | .cons h₁ (.cons h₂ (.cons h₃ .nil)) =>
-    simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.mem_singleton] at hx hy
+    simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hx hy
     rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
       first | assumption | exact h₁.symm | exact h₂.symm | exact h₃.symm | exact (hxy rfl).elim
   | .cons _ (.cons _ (.cons _ (.cons _ _))) => simp only [Walk.length_cons] at hl; omega

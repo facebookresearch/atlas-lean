@@ -125,4 +125,14 @@ theorem hypercubeGraph_isHamiltonian {n : ℕ} (hn : 2 ≤ n) : (hypercubeGraph 
   simp only [p, Walk.length_ofSupport, gray_length]
   omega
 
+/-- The binary hypercube on all `n`-bit words is connected for every `n`, including `n = 0`.
+A walk through the reflected Gray ordering visits all vertices.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (Gray codes and hypercubes). -/
+theorem hypercubeGraph_connected (n : ℕ) : (hypercubeGraph n).Connected := by
+  let p := Walk.ofSupport _ (gray_ne_nil n) (gray_chain n)
+  have hall (x : Fin n → Bool) : x ∈ p.support := by
+    simpa only [p, Walk.support_ofSupport] using mem_gray n x
+  exact ⟨fun x y => p.reachable_of_mem_support (hall x) (hall y)⟩
+
 end SimpleGraph
