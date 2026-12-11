@@ -66,9 +66,12 @@ def Problem.restrict (P : Problem n) (a : {x // Feasible P x}) (e : Fin m ↪ Fi
 /-- **Pairwise consistency.** For each ordered pair of distinct creditors, reapplying the rule to
 their claims and their combined award returns their individual awards unchanged.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Definition 11.2.2. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§11.2, Definition 11.2.2, p. 200, compares each pair's two awards with the result of
+reapplying the rule to their combined award under the strict-bankruptcy convention of
+Definition 11.2.1, p. 198. Here injections encode ordered pairs and restrictions also admit
+payment of all claims. -/
 def PairwiseConsistent (F : Rule) : Prop := ∀ {n} (P : Problem n) (e : Fin 2 ↪ Fin n),
   (F (P.restrict (F P) e)).val = (F P).val ∘ e
 
@@ -146,9 +149,12 @@ awards capped at each half-claim. Above half the total, distribute the shortfall
 capped at each half-claim and subtract the losses from the claims. At exactly half the total
 both formulas give every creditor their half-claim.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Theorem 11.2.3. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§11.2, Theorem 11.2.3, pp. 200–201, uses capped equal awards on half-claims when $A\le C/2$
+and capped losses on half-claims when $C/2<A<C$, where $C$ is total claims. The extension to
+$A=C$, nonnegative feasible awards, and the agreement of the two threshold formulas at $A=C/2$
+are treated here. -/
 @[no_expose] noncomputable def talmud : Rule := fun P => ⟨_, (exists_shaped P).choose_spec.1⟩
 
 theorem talmud_formula (P : Problem n) :
