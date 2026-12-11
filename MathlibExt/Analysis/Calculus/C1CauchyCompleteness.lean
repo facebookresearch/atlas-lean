@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Cauchy
 
@@ -89,23 +90,8 @@ theorem exists_contDiffOn_tendstoUniformlyOn_of_cauchy {a b : ℝ} (hab : a < b)
   have hint : ∀ x ∈ s, Tendsto (fun n ↦ ∫ t in a..x, g n t) atTop (𝓝 (∫ t in a..x, G t)) := by
     intro x hx
     have hsub : uIcc a x ⊆ s := by rw [uIcc_of_le hx.1]; exact Icc_subset_Icc le_rfl hx.2
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    have hδ : 0 < ε / (|x - a| + 1) := by positivity
-    obtain ⟨N, hN⟩ := eventually_atTop.mp (Metric.tendstoUniformlyOn_iff.mp hGu _ hδ)
-    refine ⟨N, fun n hn ↦ ?_⟩
-    rw [Real.dist_eq, ← intervalIntegral.integral_sub
-      (((hgc n).mono hsub).intervalIntegrable) ((hGc.mono hsub).intervalIntegrable)]
-    have hb : ‖∫ t in a..x, (g n t - G t)‖ ≤ ε / (|x - a| + 1) * |x - a| := by
-      refine norm_integral_le_of_norm_le_const fun t ht ↦ ?_
-      have := hN n hn t (hsub (uIoc_subset_uIcc ht))
-      rw [Real.dist_eq, abs_sub_comm] at this
-      exact this.le
-    rw [Real.norm_eq_abs] at hb
-    calc |∫ t in a..x, (g n t - G t)| ≤ ε / (|x - a| + 1) * |x - a| := hb
-      _ < ε := by
-        rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-        nlinarith [abs_nonneg (x - a)]
+    exact (hGu.mono hsub).tendsto_intervalIntegral_of_continuousOn
+      (.of_forall fun n ↦ (hgc n).mono hsub)
   have hFeq : ∀ x ∈ s, F₀ x = F₀ a + ∫ t in a..x, G t := by
     intro x hx
     have h1 : Tendsto (fun n ↦ f n a + ∫ t in a..x, g n t) atTop
