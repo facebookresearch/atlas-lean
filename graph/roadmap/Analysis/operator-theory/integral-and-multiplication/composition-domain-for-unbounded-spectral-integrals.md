@@ -1,6 +1,6 @@
 # Exact domain of a composition of unbounded spectral integrals
 
-Let $P$ be a projection-valued measure on the real Borel sets acting on a separable complex Hilbert space $H$, and put $\mu_x(E)=\|P(E)x\|^2$. For a complex Borel function $h:\mathbb R\to\mathbb C$, write $P(h)=\int h\,dP$ on its maximal domain $D_h=\{x\in H:\int |h|^2\,d\mu_x<\infty\}$.
+Let $P$ be a projection-valued measure on the real Borel sets acting on a separable complex Hilbert space $H$, and put $\mu_x(E)=\|P(E)x\|^2$. For a complex Borel function $h:\mathbb R\to\mathbb C$, write $P(h)=\int h\,dP$ on its maximal domain $D_h=\{x\in H:\int |h|^2\,d\mu_x<\infty\}$: as in the real case of the linked spectral integration, $P(h)x$ is the norm limit of the bounded integrals $P(h_n)x$ with $h_n=h\,\mathbf 1_{\{|h|\le n\}}$, which are Cauchy because $\|P(h_n)x-P(h_m)x\|^2=\int|h_n-h_m|^2\,d\mu_x$ by multiplicativity and the adjoint rule of the bounded calculus.
 
 If $f$ and $g$ are two such functions, the product in which $P(g)$ acts first has exactly the domain
 
