@@ -88,6 +88,8 @@ example : (thresholdLaw 2).real {z | ∀ i, log 2 < consecutiveGap (orderStatist
     rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
       cdf_expMeasure_eq hr, ite_eq_left (log_nonneg (by norm_num)), sub_sub_cancel]
   rw [measureReal_def, Measure.pi_pi, ENNReal.toReal_prod, Fin.prod_univ_two]
+  rw [show ((0 : Fin 2) : ℕ) = 0 from rfl, show ((1 : Fin 2) : ℕ) = 1 from rfl]
+  norm_num only [Nat.reduceSub, Nat.cast_ofNat, Nat.cast_one]
   change (expMeasure 2).real (Ioi (log 2)) * (expMeasure 1).real (Ioi (log 2)) = _
   rw [htail _ (by norm_num), htail _ zero_lt_one, two_mul, one_mul, neg_add, exp_add,
     exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]
@@ -101,5 +103,8 @@ example (tail : RankedHistory 2) :
     0 ∈ ((splitHistory 1 h).1).val ∧
       0 ∉ ((splitHistory 1 (relabelHistory 3 (Equiv.swap 0 2) h)).1).val := by
   dsimp only
-  simp only [relabelHistory, Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.prodShear]
+  rw [relabelHistory]
+  simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
+  change (0 : Fin 3) ∈ ({0, 1} : Finset _) ∧
+    (0 : Fin 3) ∉ ({0, 1} : Finset (Fin 3)).map (Equiv.swap 0 2).toEmbedding
   decide

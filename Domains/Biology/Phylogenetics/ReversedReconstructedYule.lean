@@ -1063,7 +1063,7 @@ theorem relabelHistory_preserves (n : ℕ) (ρ : Equiv.Perm (Fin n)) :
   change ((randomJoining n).map e) {h} = randomJoining n {h}
   have hs : e ⁻¹' ({h} : Set _) = {e.symm h} := by
     ext x
-    exact e.apply_eq_iff_eq_symm_apply
+    exact e.eq_symm_apply.symm
   rw [Measure.map_apply hm (measurableSet_singleton _), hs]
   simp only [MathlibExt.Biology.PopulationGenetics.Coalescent.randomJoining_singleton]
 
