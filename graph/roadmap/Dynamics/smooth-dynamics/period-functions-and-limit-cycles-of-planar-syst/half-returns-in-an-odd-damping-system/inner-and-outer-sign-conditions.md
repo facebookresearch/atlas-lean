@@ -15,4 +15,4 @@ The extra monotonicity assumption for uniqueness is that $f$ is increasing on $x
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=227), AMS Graduate Studies in Mathematics 140, §6.1, p. 188, standing regularity convention; §7.2, p. 216, (7.26) and conditions (i)–(iv) following Theorem 7.5.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=227), AMS Graduate Studies in Mathematics 140, §6.2, p. 188, standing regularity convention after (6.7); §7.2, p. 216, (7.26) and conditions (i)–(iv) following Theorem 7.5.
