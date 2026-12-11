@@ -28,7 +28,7 @@ This compares a property of the two groups; it does not assert that they are iso
 
 ## Expansion
 
-The statement uses [Galois group of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/97363a790089ff04869726e313b749306a9a2fad/graph/roadmap/FieldTheory/galois-theory/solvability-by-radicals/cubic-and-quartic-galois-groups/galois-group-of-a-polynomial.md). Wilkins’s comparison through common splitting fields also uses [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md). These prerequisites are not yet statement pages in this base graph.
+The statement uses [Galois group of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/97363a790089ff04869726e313b749306a9a2fad/graph/roadmap/FieldTheory/galois-theory/solvability-by-radicals/cubic-and-quartic-galois-groups/galois-group-of-a-polynomial.md). Wilkins’s comparison through common splitting fields also uses [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md). The comparison also uses the [normal-subgroup and quotient criterion for solvability](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Solvable.lean#L224 "Group.isSolvable_iff_subgroup_quotient") (Wilkins, Proposition 4.48 and the proof of Lemma 4.51).
 
 ## Sources
 
