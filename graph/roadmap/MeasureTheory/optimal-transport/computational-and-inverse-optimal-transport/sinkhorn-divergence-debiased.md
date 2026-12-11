@@ -28,4 +28,5 @@ Then:
 
 ## Sources
 
-- J. Feydy, T. Séjourné, F.-X. Vialard, S.-i. Amari, A. Trouvé, and G. Peyré, [*Interpolating between optimal transport and MMD using Sinkhorn divergences*](https://proceedings.mlr.press/v89/feydy19a.html), Proc. AISTATS 2019, PMLR 89 (2019), 2681–2690: Theorem 1.
+- J. Feydy, T. Séjourné, F.-X. Vialard, S.-i. Amari, A. Trouvé, and G. Peyré, [*Interpolating between optimal transport and MMD using Sinkhorn divergences*](https://proceedings.mlr.press/v89/feydy19a.html), Proc. AISTATS 2019, PMLR 89 (2019), 2681–2690: Section 1.2 display (4) and Theorem 1.
+- A. Ramdas, N. García Trillos, and M. Cuturi, [*On Wasserstein two-sample testing and related families of nonparametric tests*](https://doi.org/10.3390/e19020047), Entropy 19(2) (2017), 47 (asymptotic interpolation limits between OT and MMD).
