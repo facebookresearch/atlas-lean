@@ -29,6 +29,7 @@ renewal equations. No claim is made about regularity of eigenvectors of the tran
 @[expose] public section
 
 open MeasureTheory Real Set Filter Topology EulerLotka
+open scoped ENNReal
 
 namespace CellAging
 
@@ -141,7 +142,9 @@ private theorem cumulative {a : ℝ} (ha : a ∈ Ico (0 : ℝ) 1) :
     (a := 0) (b := a) (f := fun x : ℝ => -log (1 - x ^ 2)) (f' := finiteAgeHazard)
     (fun x hx => by
       convert ((((hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).pow 2)).log
-        (den_pos (sub hx)).ne').neg) using 1 <;> simp [finiteAgeHazard] <;> ring)
+        (den_pos (sub hx)).ne').neg) using 1
+      · rfl
+      · simp [finiteAgeHazard]; ring)
     (show IntervalIntegrable finiteAgeHazard volume 0 a from
       (continuousOn_const.mul continuousOn_id |>.div
         (continuousOn_const.sub (continuousOn_id.pow 2))
@@ -167,7 +170,7 @@ theorem finiteAgeHazard_spec :
     rw [cumulative ha, neg_neg, exp_log (spec a ha)]
     exact div_mul_cancel₀ _ (spec a ha).ne'
   have ev : ∀ᶠ a in 𝓝[<] (1 : ℝ), a ∈ Ico 0 1 := by
-    filter_upwards [self_mem_nhdsWithin, (gt_mem_nhds (zero_lt_one : (0 : ℝ) < 1)).filter_mono
+    filter_upwards [self_mem_nhdsWithin, (lt_mem_nhds (zero_lt_one : (0 : ℝ) < 1)).filter_mono
       nhdsWithin_le_nhds] with a ha hb using ⟨hb.le, ha⟩
   refine ⟨?_, ?_, ?_⟩
   · intro a ha
@@ -183,13 +186,15 @@ theorem finiteAgeHazard_spec :
   · have lim : Tendsto (fun a : ℝ => 1 - a ^ 2) (𝓝[<] 1) (𝓝[>] 0) := by
       apply tendsto_nhdsWithin_iff.mpr
       refine ⟨?_, ev.mono fun a ha => spec a ha⟩
-      simpa using ((continuous_const.sub (continuous_id.pow 2)).continuousAt
-        (x := (1 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+      have hc : Continuous (fun a : ℝ => 1 - a ^ 2) := by fun_prop
+      simpa using (hc.continuousAt (x := 1)).tendsto.mono_left
+        (nhdsWithin_le_nhds (s := Iio 1))
     exact (tendsto_neg_atBot_atTop.comp (tendsto_log_nhdsGT_zero.comp lim)).congr'
       (ev.mono fun a ha => (cumulative ha).symm)
   · have lim : Tendsto (fun a : ℝ => 2 * a) (𝓝[<] 1) (𝓝 2) := by
-      simpa using (tendsto_nhdsWithin_of_tendsto_nhds
-        ((continuous_const.mul continuous_id).continuousAt (x := (1 : ℝ))).tendsto)
+      have hc : Continuous (fun a : ℝ => 2 * a) := by fun_prop
+      simpa using (hc.continuousAt (x := 1)).tendsto.mono_left
+        (nhdsWithin_le_nhds (s := Iio 1))
     exact lim.congr' (ev.mono fun a ha => (eqn a ha).symm)
 
 /-- The uniform speed law of density two on `[3/4, 5/4]`. Including or excluding endpoints
@@ -202,7 +207,7 @@ noncomputable def uniformSpeed : Measure ℝ :=
 open scoped ENNReal in
 private theorem uniform_prob : IsProbabilityMeasure uniformSpeed := by
   constructor
-  norm_num [uniformSpeed, Measure.smul_apply, Measure.restrict_apply, Real.volume_Ioc,
+  norm_num [uniformSpeed, smul_apply, Measure.restrict_apply, Real.volume_Ioc,
     ENNReal.ofReal_div_of_pos]
 
 private theorem speed_mem : ∀ᵐ v ∂uniformSpeed, v ∈ Icc (3 / 4 : ℝ) (5 / 4) :=
@@ -222,14 +227,15 @@ private theorem exp_recip_concave {c : ℝ} (hc : 0 < c) (hc' : c < 3 / 2) :
   let D (x : ℝ) := exp (-c / x) * (c / x ^ 2)
   have d {x : ℝ} (hx : 0 < x) : HasDerivAt (fun y : ℝ => exp (-c / y)) (D x) x := by
     convert (((hasDerivAt_const x (-c)).div (hasDerivAt_id x) hx.ne').exp) using 1
-    simp [D]
+    · rfl
+    · simp [D]
   apply strictConcaveOn_of_deriv2_neg (convex_Icc _ _)
-    ((continuousOn_const.div continuousOn_id fun x hx => ne_of_gt (by linarith [hx.1])).rexp)
+    ((continuousOn_const.div continuousOn_id fun x hx => ne_of_gt (show 0 < x by linarith [hx.1])).rexp)
   intro x hx
   rw [interior_Icc] at hx
   have hx' : 0 < x := by linarith [hx.1]
   have eq : deriv (fun y : ℝ => exp (-c / y)) =ᶠ[𝓝 x] D :=
-    (gt_mem_nhds hx').mono fun y hy => (d hy).deriv
+    (lt_mem_nhds hx').mono fun y hy => (d hy).deriv
   have d' : HasDerivAt D (exp (-c / x) * c * (c - 2 * x) / x ^ 4) x := by
     convert (d hx').mul ((hasDerivAt_const x c).div ((hasDerivAt_id x).pow 2)
       (pow_ne_zero _ hx'.ne')) using 1
@@ -240,5 +246,144 @@ private theorem exp_recip_concave {c : ℝ} (hc : 0 < c) (hc' : c < 3 / 2) :
   rw [eq.deriv_eq, d'.deriv]
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (mul_pos (exp_pos _) hc)
     (by linarith [hx.1])) (pow_pos hx' _)
+
+private theorem reference_test :
+    (∫ a in (0 : ℝ)..1, 2 * a * exp (-(log 4 * a))) < 1 / 2 := by
+  let f (a : ℝ) := 2 * a * exp (-(log 4 * a))
+  let g (a : ℝ) := 2 * a - (3 / 2) * a ^ 2
+  have hf : Continuous f := by dsimp [f]; fun_prop
+  have hg : Continuous g := by dsimp [g]; fun_prop
+  have gap : 0 < ∫ a in (0 : ℝ)..1, g a - f a := by
+    apply intervalIntegral.intervalIntegral_pos_of_pos_on
+      ((hg.sub hf).intervalIntegrable _ _) _ zero_lt_one
+    intro a ha
+    have hlog : 0 < log 4 := log_pos (by norm_num)
+    have ch := strictConvexOn_exp.2 (mem_univ (0 : ℝ)) (mem_univ (-log 4))
+      (show (0 : ℝ) ≠ -log 4 by linarith) (sub_pos.mpr ha.2) ha.1 (sub_add_cancel 1 a)
+    simp only [smul_eq_mul, mul_zero, zero_add, exp_zero, mul_one, exp_neg,
+      exp_log (by norm_num : (0 : ℝ) < 4)] at ch
+    rw [show a * -log 4 = -(log 4 * a) by ring] at ch
+    dsimp [g, f]
+    nlinarith [mul_pos ha.1 (sub_pos.mpr ch)]
+  rw [intervalIntegral.integral_sub (hg.intervalIntegrable _ _) (hf.intervalIntegrable _ _)] at gap
+  have val : (∫ a in (0 : ℝ)..1, g a) = 1 / 2 := by
+    dsimp [g]
+    rw [intervalIntegral.integral_sub ((continuous_const.mul continuous_id).intervalIntegrable _ _)
+      ((continuous_const.mul (continuous_id.pow 2)).intervalIntegrable _ _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_id,
+      integral_pow]
+    norm_num
+  rw [val] at gap
+  exact sub_pos.mp gap
+
+/-- With last age one, hazard `2a/(1-a²)`, and speeds uniform on `[3/4,5/4]`, the two binary
+Euler–Lotka equations using the hazard-derived density each have a unique positive root. The
+variable-speed root `q` is strictly smaller than the fixed-speed root `r` at the mean one,
+and `r < log 4`. This reverses the proposed increase under the displayed finite-age hypotheses.
+
+Sources: Counterexample derived here for Olivier, arXiv:1602.06970v2, Theorem 4(ii), p. 8,
+with equations (9)–(11). The global uniform continuity in §2.1 is not a finite-age hypothesis
+satisfied by this unbounded hazard. -/
+theorem finiteAge_counterexample :
+    let μ := volume.restrict (Ioc (0 : ℝ) 1)
+    let ψ := fun a => finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x))
+    ∃ q r : ℝ, 0 < q ∧ q < r ∧ r < log 4 ∧
+      (∀ s > 0, renewal μ ψ uniformSpeed s = 1 / 2 ↔ s = q) ∧
+      (∀ s > 0, renewal μ ψ (Measure.dirac 1) s = 1 / 2 ↔ s = r) := by
+  let μ := volume.restrict (Ioc (0 : ℝ) 1)
+  let w := fun a : ℝ => 2 * a
+  haveI := uniform_prob
+  have ha : ∀ᵐ a ∂μ, a ∈ Ioc (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioc
+  have ha₀ := ha.mono fun a h => h.1
+  have wi : Integrable w μ := (continuous_const.mul continuous_id).integrableOn_Ioc
+  have wn : 0 ≤ᵐ[μ] w := ha₀.mono fun a h => (mul_pos (by norm_num) h).le
+  have wm : (∫ a, w a ∂μ) = 1 := by
+    change (∫ a in Ioc (0 : ℝ) 1, 2 * a) = 1
+    rw [← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_const_mul,
+      integral_id]
+    norm_num
+  haveI : NeZero μ := ⟨fun h => by simp [h] at wm⟩
+  have hp : ∀ᵐ v ∂uniformSpeed, 0 < v := speed_mem.mono fun v h => by linarith [h.1]
+  have hv1 : ∀ᵐ v ∂Measure.dirac (1 : ℝ), 0 < v := by simp
+  have ref := renewal_roots wi wn wm ha₀ hv1
+  have mix := renewal_roots wi wn wm ha₀ hp
+  obtain ⟨r, ⟨hr, hrf⟩, hur⟩ := ref.2
+  obtain ⟨q, ⟨hq, hqf⟩, huq⟩ := mix.2
+  have hlog : 0 < log 4 := log_pos (by norm_num)
+  have atLog : renewal μ w (Measure.dirac 1) (log 4) < 1 / 2 := by
+    rw [fixed_eq wi wn ha₀ zero_lt_one hlog.le]
+    simpa only [div_one, μ, w, intervalIntegral.integral_of_le zero_le_one] using reference_test
+  have hr4 : r < log 4 := by
+    by_contra! ge
+    have h := ref.1.antitoneOn hlog.le hr.le ge
+    linarith
+  have hr3 : r < 3 / 2 := by
+    have log4 : log 4 = 2 * log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]; norm_num
+    linarith [Real.log_two_lt_d9]
+  have vi : Integrable id uniformSpeed := (integrable_const (2 : ℝ)).mono' (by fun_prop)
+    (speed_mem.mono fun v h => by change ‖v‖ ≤ 2; rw [Real.norm_of_nonneg (by linarith [h.1])];
+                                 linarith [h.2])
+  have nc : ¬id =ᵐ[uniformSpeed] fun _ => ∫ v, v ∂uniformSpeed := by
+    rw [uniformSpeed_mean]
+    intro he
+    have hn : ∀ᵐ v ∂uniformSpeed, v ≠ 1 :=
+      ae_smul_measure (ae_restrict_of_ae (volume.ae_ne (1 : ℝ))) (2 : ℝ≥0∞)
+    obtain ⟨v, heq, hne⟩ := (he.and hn).exists
+    exact hne heq
+  have atR : renewal μ w uniformSpeed r < renewal μ w (Measure.dirac 1) r := by
+    have hi := kernelInt wi wn ha₀ hp hr.le
+    rw [asProduct, integral_prod _ hi, fixed_eq wi wn ha₀ zero_lt_one hr.le]
+    simp only [div_one]
+    have hfi : Integrable (fun a => w a * exp (-(r * a))) μ :=
+      ((continuous_const.mul continuous_id).mul (continuous_const.mul continuous_id).neg.rexp
+        ).integrableOn_Ioc
+    have hlt : ∀ᵐ a ∂μ, (∫ v, w a * exp (-(r * a) / v) ∂uniformSpeed) <
+        w a * exp (-(r * a)) := by
+      filter_upwards [ha] with a ha'
+      have hc := mul_pos hr ha'.1
+      have hc' : r * a < 3 / 2 := (mul_le_of_le_one_right hr.le ha'.2).trans_lt hr3
+      let g (v : ℝ) := exp (-(r * a) / v)
+      have gc : ContinuousOn g (Icc (3 / 4 : ℝ) (5 / 4)) :=
+        (continuousOn_const.div continuousOn_id fun v h => ne_of_gt (show 0 < v by linarith [h.1])).rexp
+      have gi : Integrable (g ∘ id) uniformSpeed := (integrable_const (1 : ℝ)).mono'
+        ((Real.continuous_exp.measurable.comp (measurable_const.div measurable_id)
+          ).aestronglyMeasurable) (hp.mono fun v hv => by
+            change ‖exp (-(r * a) / v)‖ ≤ 1
+            rw [Real.norm_of_nonneg (exp_pos _).le]
+            exact exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hc.le) hv.le))
+      have gap := (exp_recip_concave hc hc').ae_eq_const_or_lt_map_average gc isClosed_Icc
+        speed_mem vi gi
+      simp only [average_eq_integral] at gap
+      have hh := gap.resolve_left nc
+      rw [integral_const_mul]
+      apply mul_lt_mul_of_pos_left _ (mul_pos (by norm_num) ha'.1)
+      simpa only [id_eq, uniformSpeed_mean, div_one] using hh
+    have hle := hlt.mono fun _ h => h.le
+    apply lt_of_le_of_ne (integral_mono_ae hi.integral_prod_left hfi hle)
+    intro he
+    obtain ⟨a, h, e⟩ := (hlt.and ((integral_eq_iff_of_ae_le hi.integral_prod_left hfi hle).mp
+      he)).exists
+    exact h.ne e
+  have hqr : q < r := by
+    by_contra! h
+    have h' := mix.1.antitoneOn hr.le hq.le h
+    linarith
+  have same (ρ : Measure ℝ) [IsProbabilityMeasure ρ] (s : ℝ) :
+      renewal μ (fun a => finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x))) ρ s =
+        renewal μ w ρ s := by
+    apply integral_congr_ae
+    have eq : ∀ᵐ a ∂μ, finiteAgeHazard a * exp (-(∫ x in 0..a, finiteAgeHazard x)) = w a := by
+      filter_upwards [ha, ae_restrict_of_ae (volume.ae_ne (1 : ℝ))] with a h hne
+      exact (finiteAgeHazard_spec.1 a ⟨h.1.le, lt_of_le_of_ne h.2 hne⟩).2.2.2.2
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae eq] with p he
+    exact congrArg (· * exp (-(s * (p.1 / p.2)))) he
+  refine ⟨q, r, hq, hqr, hr4, ?_, ?_⟩
+  · intro s hs
+    rw [same]
+    exact ⟨fun h => huq s ⟨hs, h⟩, fun h => h ▸ hqf⟩
+  · intro s hs
+    rw [same]
+    exact ⟨fun h => hur s ⟨hs, h⟩, fun h => h ▸ hrf⟩
 
 end CellAging
