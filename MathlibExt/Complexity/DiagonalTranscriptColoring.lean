@@ -27,9 +27,8 @@ coloring with $2^d$ colors. More quantitatively, the square of the vertex count 
 $2^d$ times the number of ordered nonadjacent vertex pairs, counting the diagonal among them.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Exercises 2.3–2.4, p. 44.
-The pair-count form uses the complement of the adjacency relation. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem diagonal_transcript_coloring {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj]
     (P : Protocol V V) (ok : P.Computes (fun x y => decide (G.Adj x y))) :
