@@ -18,12 +18,18 @@ import Mathlib.Tactic.NormNum
 On the path `0 - 1 - 2` with threshold `1/2`, the middle vertex alone is contagious under the
 progressive dynamics, while under the best-response dynamics it blinks: the adopters alternate
 between `{1}` and `{0, 2}`, so vertex `0` never adopts permanently. The equivalence still gives
-a finite set contagious under the best-response dynamics, here the whole path.
+a finite set contagious under the best-response dynamics (in the proof, the whole path).
+
+On a single edge with threshold `2`, both vertices together are contagious under the progressive
+dynamics, but no set is under the best-response dynamics, as no vertex with a neighbor adopts:
+the equivalence needs `q ≤ 1`.
 -/
 
 set_option autoImplicit false
 
-namespace MathlibExt.GameTheory.NetworkCoordination
+namespace MathlibExtTest.GameTheory.ContagionProgressiveEquivalence
+
+open MathlibExt.GameTheory.NetworkCoordination
 
 -- The path `0 - 1 - 2`.
 private def path3 : SimpleGraph (Fin 3) where
@@ -127,4 +133,31 @@ example : ∃ S : Finset (Fin 3), IsBestResponseContagious path3 (1 / 2) (S : Se
   rw [step_middle]
   fin_cases v <;> simp
 
-end MathlibExt.GameTheory.NetworkCoordination
+/-! ### The threshold `q ≤ 1` is needed -/
+
+-- On a single edge with `q = 2`, both vertices together are contagious under the progressive
+-- dynamics, but no finite set is under the best-response dynamics.
+example : (∃ S : Finset (Fin 2), IsContagious (⊤ : SimpleGraph (Fin 2)) 2 (S : Set (Fin 2))) ∧
+    ¬ ∃ S : Finset (Fin 2),
+      IsBestResponseContagious (⊤ : SimpleGraph (Fin 2)) 2 (S : Set (Fin 2)) := by
+  refine ⟨⟨Finset.univ, ?_⟩, ?_⟩
+  · rw [isContagious_iff_eventually_adopts]
+    exact fun v => ⟨0, by simp [adoptersAfter]⟩
+  · rintro ⟨S, hS⟩
+    obtain ⟨n, hn⟩ := hS 0
+    have h := hn (n + 1) (Nat.le_succ n)
+    change (2 : ℝ) * ((⊤ : SimpleGraph (Fin 2)).degree 0 : ℝ) ≤
+      neighborAdopters (⊤ : SimpleGraph (Fin 2)) (bestResponseAfter ⊤ 2 S n) 0 at h
+    have hdeg : (⊤ : SimpleGraph (Fin 2)).degree 0 = 1 := by decide
+    have hle : neighborAdopters (⊤ : SimpleGraph (Fin 2)) (bestResponseAfter ⊤ 2 S n) 0 ≤ 1 := by
+      classical
+      unfold neighborAdopters
+      calc _ ≤ ((⊤ : SimpleGraph (Fin 2)).neighborFinset 0).card := Finset.card_filter_le _ _
+        _ = 1 := by rw [SimpleGraph.card_neighborFinset_eq_degree, hdeg]
+    rw [hdeg] at h
+    have : (neighborAdopters (⊤ : SimpleGraph (Fin 2)) (bestResponseAfter ⊤ 2 S n) 0 : ℝ) ≤ 1 := by
+      exact_mod_cast hle
+    norm_num at h
+    linarith
+
+end MathlibExtTest.GameTheory.ContagionProgressiveEquivalence
