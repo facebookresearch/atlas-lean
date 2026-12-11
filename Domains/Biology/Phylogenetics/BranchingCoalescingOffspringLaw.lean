@@ -562,8 +562,9 @@ private theorem radius_bound (k : ℕ) (R : NNReal)
   have hs := (integrable_sum_dirac_iff (fun n : ℕ => measure_ne_top (r.offspring k).toMeasure
     {n})).mp hi
   apply (r.offspringSeries k).le_radius_of_summable
+  have hnorm (n : ℕ) : ‖(R : ℝ) ^ n‖ = (R : ℝ) ^ n := Real.norm_of_nonneg (pow_nonneg R.2 n)
   simpa only [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg, abs_pow, abs_of_nonneg R.2,
+    hnorm, Real.norm_of_nonneg ENNReal.toReal_nonneg,
     PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)] using hs
 
 /-- With positive death, coalescence and mutation rates the Taylor radius of the founding
@@ -641,6 +642,55 @@ theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
     | succ d ih => exact hstep k (ih (k + 1) (by omega))
   obtain ⟨F, hm, he⟩ := hdown K 0 (Nat.zero_add _)
   exact ⟨F, hm, fun z => (he z).trans (congrArg ((↑) : ℝ → ℂ) (r.pgf_eq_gen 0 z.2).symm)⟩
+
+private def markedComb : ℕ → Excursion
+  | 0 => .down false
+  | n + 1 => .up (.down true) (markedComb n)
+
+private theorem comb_marks (n : ℕ) : marks (markedComb n) = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [markedComb, marks, ih, Nat.add_comm]
+
+private theorem comb_lower (n : ℕ) : r.weight (.down false) 0 *
+    (r.weight (.down true) 1 / (1 + r.rho 0)) ^ n ≤ (r.offspring 0 n).toReal := by
+  have hw (j : ℕ) : r.weight (markedComb j) 0 = r.weight (.down false) 0 *
+      (r.weight (.down true) 1 / (1 + r.rho 0)) ^ j := by
+    induction j with
+    | zero => simp [markedComb]
+    | succ j ih => rw [markedComb, weight, ih, pow_succ]; ring
+  rw [← hw, ← ENNReal.toReal_ofReal (r.weight_nonneg (markedComb n) 0)]
+  apply (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top ((r.offspring 0).apply_ne_top n)).2
+  rw [offspring, PMF.map_apply]
+  have h := (CompleteLattice.summable (f := fun t : Excursion =>
+    if n = marks t then r.historyLaw 0 t else 0)).le_tsum' (markedComb n)
+  simpa only [comb_marks, ite_true] using h
+
+/-- For positive `α, β, μ`, the founding color's offspring power series has finite radius:
+a history consisting of `n` splits each followed by a mutation, then an unmarked final death,
+has probability bounded below by a positive constant times a positive geometric weight.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5; geometric lower bound derived
+here from the marked transition probabilities of §2.1. -/
+theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := by
+  let a := r.weight (.down false) 0
+  let q := r.weight (.down true) 1 / (1 + r.rho 0)
+  have ha : 0 < a := by
+    dsimp [a, weight]
+    simpa using div_pos r.death_pos (show 0 < 1 + r.rho 0 by linarith [r.rho_pos 0])
+  have hq : 0 < q := div_pos (div_pos r.mutation_pos (by linarith [r.rho_pos 1]))
+    (by linarith [r.rho_pos 0])
+  let R : NNReal := ⟨q⁻¹, (inv_pos.mpr hq).le⟩
+  apply lt_of_le_of_lt (b := (R : ℝ≥0∞)) _ ENNReal.coe_lt_top
+  by_contra! h
+  have hs := (r.offspringSeries 0).summable_norm_mul_pow h
+  have hge (n : ℕ) : a ≤ ‖r.offspringSeries 0 n‖ * (R : ℝ) ^ n := by
+    rw [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
+      Real.norm_of_nonneg ENNReal.toReal_nonneg]
+    calc
+      a = (a * q ^ n) * (q⁻¹) ^ n := by rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hq.ne', one_pow, mul_one]
+      _ ≤ _ := mul_le_mul_of_nonneg_right (r.comb_lower n) (pow_nonneg R.2 n)
+  exact (not_le.mpr ha) (ge_of_tendsto' hs.tendsto_atTop_zero hge)
 
 end Rates
 
