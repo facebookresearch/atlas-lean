@@ -2421,9 +2421,9 @@ theorem no_uniform_subset_bound : ¬ UniformSubsetBound := by
 
 end ErdosCounter
 
-/-- **Disproof of Erdős Problem 1 on distinct subset sums.** There is no real number $C > 0$
-such that for every natural number $N \ne 0$ and every finite set $A \subseteq \{1, \dots, N\}$
-whose distinct subsets have distinct sums, $C \cdot 2^{|A|} < N$. -/
+/-- **Negation of Erdős Problem 1 on distinct subset sums, as a statement.** There is no real number
+$C > 0$ such that for every natural number $N \ne 0$ and every finite set
+$A \subseteq \{1, \dots, N\}$ whose distinct subsets have distinct sums, $C \cdot 2^{|A|} < N$. -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
   apply ErdosCounter.no_uniform_subset_bound
