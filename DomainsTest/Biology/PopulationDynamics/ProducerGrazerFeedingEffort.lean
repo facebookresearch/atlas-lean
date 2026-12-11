@@ -70,6 +70,12 @@ example : HasDerivAt (model.effortRate 1 1 2 4 0) (7 / 25) 1 := by
     1 2 0 using 1
   norm_num [Parameters.gradient, Parameters.food, Parameters.saturationDenominator, model, min_def]
 
+-- Shifting the lower endpoint from one to two reverses the sign of the derivative.
+example : HasDerivAt (model.effortRate 1 2 3 4 0) (-(1 / 9)) 2 := by
+  convert model.hasDerivAt_effortRate_lower (x := 4) (l := 2) (by norm_num) (by norm_num)
+    1 3 0 using 1
+  norm_num [Parameters.gradient, Parameters.food, Parameters.saturationDenominator, model, min_def]
+
 -- Both endpoints are stationary for the effort equation, unlike an interior effort at extinction.
 example : model.effortRate 1 1 2 0 0 1 = 0 ∧ model.effortRate 1 1 2 0 0 2 = 0 ∧
     model.effortRate 1 1 2 0 0 (3 / 2) = -(1 / 4) := by

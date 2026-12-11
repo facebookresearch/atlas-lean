@@ -9,14 +9,14 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import Domains.Biology.Dynamics.Logistic
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.BandBarrier
@@ -251,7 +251,7 @@ theorem coexistence_equilibrium_iff (p : Parameters) {x y : ℝ} (hx : 0 < x) (h
       p.b * (1 - x / p.capacity y) = p.μ * z / p.saturationDenominator x z * y ∧
       p.e * min 1 (((p.P - p.θ * y) / x) / p.θ) * p.ingestion x z = z + p.d := by
   simp [biomassRates, Prod.ext_iff, producerFactor, p.fitness_eq hx, hx.ne', hy.ne',
-    sub_eq_zero, sub_eq_iff_eq_add, add_comm p.d]
+    sub_eq_iff_eq_add, add_comm p.d]
 
 private theorem linear_nonneg {a g : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hg : ContinuousOn g (Icc 0 T)) (ha : ∀ t ∈ Icc 0 T, HasDerivAt a (g t * a t) t)
@@ -721,7 +721,8 @@ private theorem grazer_decay {y g : ℝ → ℝ} {c : ℝ} (hc : c < 0)
     · simpa using (Real.tendsto_exp_atBot.comp
         (tendsto_id.const_mul_atTop_of_neg hc)).mul_const (y 0 ^ 2)
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
-  simpa [Function.comp_def, Real.norm_eq_abs] using (Real.continuous_sqrt.tendsto 0).comp hy2
+  simpa [Function.comp_def, Real.norm_eq_abs, Real.sqrt_sq_eq_abs] using
+    (Real.continuous_sqrt.tendsto 0).comp hy2
 
 /-- With fixed positive effort `z`, suppose the grazer's invasion fitness `G(k,0,z)` is negative
 at the producer-only equilibrium `k=min(K,P/q)`. It is locally asymptotically stable: for each
@@ -802,7 +803,7 @@ private theorem coordinate_linearization (L : (ℝ × ℝ) →L[ℝ] ℝ) {g : �
   have ht : Tendsto (fun w => |g w - g 0|) (𝓝 0) (𝓝 0) := by
     simpa using (hg.tendsto.sub_const (g 0)).abs
   filter_upwards [ht (gt_mem_nhds hc)] with w hw
-  simp only [zero_add, map_zero, zero_mul, sub_zero, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [zero_add, map_zero, zero_mul, sub_zero, smul_apply, smul_eq_mul]
   rw [show L w * g w - g 0 * L w = (g w - g 0) * L w by ring, norm_mul]
   exact mul_le_mul hw.le (hL w) (norm_nonneg _) hc.le
 
@@ -836,17 +837,17 @@ eigenvalues `b` and `-(z+d)`, with opposite signs. Thus the extinction state is 
 
 Sources: Oladepo and Peace (2025), Theorem 2 and its Jacobian calculation. -/
 theorem extinction_saddle (p : Parameters) {z : ℝ} (hz : 0 < z) :
-    (∀ λ₀ : ℝ, (fderiv ℝ (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z) 0).toLinearMap.HasEigenvalue λ₀
-      ↔ λ₀ = p.b ∨ λ₀ = -(z + p.d)) ∧ 0 < p.b ∧ -(z + p.d) < 0 := by
+    (∀ r : ℝ, (fderiv ℝ (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z) 0).toLinearMap.HasEigenvalue r
+      ↔ r = p.b ∨ r = -(z + p.d)) ∧ 0 < p.b ∧ -(z + p.d) < 0 := by
   refine ⟨?_, p.b_pos, neg_neg_of_pos (add_pos hz p.d_pos)⟩
   rw [(p.hasFDerivAt_extinction z).fderiv]
-  intro λ₀
+  intro r
   constructor
   · intro h
     obtain ⟨⟨x, y⟩, hmem, hn⟩ := h.exists_hasEigenvector
     have he := Module.End.mem_eigenspace_iff.mp hmem
-    have hx : p.b * x = λ₀ * x := congrArg Prod.fst he
-    have hy : -(z + p.d) * y = λ₀ * y := congrArg Prod.snd he
+    have hx : p.b * x = r * x := congrArg Prod.fst he
+    have hy : -(z + p.d) * y = r * y := congrArg Prod.snd he
     by_cases hx0 : x = 0
     · have hy0 : y ≠ 0 := fun hy0 => hn (by simp [hx0, hy0])
       exact Or.inr (mul_right_cancel₀ hy0 hy.symm)
