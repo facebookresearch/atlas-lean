@@ -1,5 +1,7 @@
 # Sturm–Liouville Dirichlet problem
 
+- [Sine expansion with a fixed value and a fixed slope](mixed-endpoint-sine-series/README.md)
+
 - [Existence for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-existence.md)
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
