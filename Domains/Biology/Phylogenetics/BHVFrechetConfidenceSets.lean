@@ -543,13 +543,13 @@ theorem sampleCov_tendsto {p : ℕ → Fin 3 → ℝ} (hp : Tendsto p atTop (�
     refine hh.congr' ?_
     filter_upwards [eventually_gt_atTop 1] with n hn
     have hpos : (1:ℝ) < n := by exact_mod_cast hn
-    field_simp
+    field_simp; ring
   apply tendsto_pi_nhds.mpr; intro i
   apply tendsto_pi_nhds.mpr; intro j
   have hs : Tendsto (fun n => ∑ k, p n k * (projected (fitted (p n)) k i - fitted (p n) i) *
       (projected (fitted (p n)) k j - fitted (p n) j)) atTop (𝓝 (logCov i j)) := by
     apply tendsto_finsetSum; intro k _
-    have hx (i : Fin 2) : (plane 1 1) i = 1 := by fin_cases i <;> rfl
+    have hx (i : Fin 2) : (![1, 1] : Fin 2 → ℝ) i = 1 := by fin_cases i <;> rfl
     simpa only [Function.comp_apply, EuclideanSpace.coe_proj, hx] using ((tendsto_pi_nhds.mp hp k).mul (((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp
       (hproj k)).sub ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hf))).mul
       (((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp (hproj k)).sub
@@ -756,7 +756,7 @@ private lemma fitted_linearize (p : Fin 3 → ℝ) (hs : ∑ k, p k = 1) (hp : �
   change _ = (1-c*√2/‖raw p‖) • (raw p - (1+c) • plane 1 1) + _
   have hb (j : Fin 2) : ((raw p - (1+c) • plane 1 1) : Plane) j = raw p j - (1+c) := by
     fin_cases j <;> simp [smul_eq_mul]
-  fold c
+  rw [← show c = 2 * p 2 from rfl]
   simp only [hb]
   rw [show c * ((raw p 0 - (1+c))*(raw p 0+1+c) + (raw p 1 - (1+c))*(raw p 1+1+c)) /
       (‖raw p‖*(‖raw p‖+(1+c)*√2)) = c/‖raw p‖ * (‖raw p‖ - (1+c)*√2) by
@@ -826,7 +826,7 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
       (multivariateGaussian (0 : Plane) transformedCov) := by
   let p := fun (n : ℕ) ω => frequencies (fun i => X i ω) n
   let s := fun (n : ℕ) ω => (√(n:ℝ))⁻¹ • ∑ i ∈ Finset.range n, adjScore (X i ω)
-  let f : Plane × Matrix (Fin 2) (Fin 2) ℝ → Plane := fun q => WithLp.toLp 2 (q.2 *ᵥ q.1)
+  let f : Plane × (Fin 2 → Fin 2 → ℝ) → Plane := fun q => WithLp.toLp 2 (q.2 *ᵥ q.1)
   have hF : Continuous f := by unfold f; fun_prop
   have hpm (n : ℕ) : AEMeasurable (p n) P := by
     apply aemeasurable_pi_lambda; intro k
@@ -835,19 +835,20 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
     exact Finset.aemeasurable_fun_sum _ fun i _ =>
       (measurable_of_finite (fun j : Fin 3 => if j = k then (1:ℝ) else 0)).comp_aemeasurable
         (hl i).aemeasurable
-  have hBm : Measurable interpolation := by unfold interpolation linearize back raw; fun_prop
+  have hBm : Measurable (fun r => (interpolation r : Fin 2 → Fin 2 → ℝ)) := by unfold interpolation linearize back raw; fun_prop
   have hB (n : ℕ) := hBm.comp_aemeasurable (hpm n)
   have ha := freq_slln hi hl
-  have hBt : TendstoInMeasure P (fun n ω => interpolation (p n ω)) atTop (fun _ => 1) := by
+  have hBt : TendstoInMeasure P (fun n ω => (interpolation (p n ω) : Fin 2 → Fin 2 → ℝ))
+      atTop (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hB n).aestronglyMeasurable)
     filter_upwards [ha] with ω hω
-    simpa only [interpolation_mass] using intp_cont.tendsto.comp hω
+    simpa only [interpolation_mass, p, Function.comp_def] using intp_cont.tendsto.comp hω
   have hS := score_clt hi hl
   have hjoint := hS.continuous_comp_prodMk_of_tendstoInMeasure_const hF hBt hB
-  have hid (z : Plane) : f (id z, 1) = z := by simp [f]
+  have hid (z : Plane) : f (id z, (1 : Matrix (Fin 2) (Fin 2) ℝ)) = z := by simp [f]
   have hlim : TendstoInDistribution (fun n ω => f (s n ω, interpolation (p n ω))) atTop id
       (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := by
-    simpa only [hid] using hjoint
+    simpa only [s, hid, id_eq] using hjoint
   let t := fun (n : ℕ) ω => √(n:ℝ) • (fitted (p n ω) - plane 1 1)
   have htm (n : ℕ) : AEMeasurable (t n) P := by
     have hf : Measurable fitted := by unfold fitted; fun_prop
@@ -858,7 +859,7 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   filter_upwards [ha] with ω hω
   have hraw : Tendsto (fun n => raw (p n ω)) atTop (𝓝 (plane 2 2)) := by
     have hc : Continuous raw := by unfold raw; fun_prop
-    simpa only [raw, same_weighted] using hc.continuousAt.tendsto.comp hω
+    simpa only [raw, same_weighted, p, Function.comp_def] using hc.continuousAt.tendsto.comp hω
   have hz : plane 2 2 ≠ 0 := by intro h; have := congrArg (fun z : Plane => z 0) h; norm_num at this
   apply tendsto_const_nhds.congr'
   filter_upwards [eventually_ne_atTop 0, hraw.eventually (isOpen_ne.mem_nhds hz)] with n hn hraw'
