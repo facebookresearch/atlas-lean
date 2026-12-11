@@ -36,7 +36,7 @@ private noncomputable abbrev f : ℤ[X] := X^3-X-1
 private abbrev R := AdjoinRoot f
 private noncomputable abbrev α := root f
 private abbrev F := ZMod 23
-private instance : Fact (Nat.Prime 23) := ⟨by decide⟩
+private instance spttInst1 : Fact (Nat.Prime 23) := ⟨by decide⟩
 private noncomputable abbrev I (r : ℤ) := Ideal.span {(23 : R),α-(r:R)}
 private noncomputable def red (r : ℤ) (h : (r : F) ^ 3 - r - 1 = 0) : R →+* F :=
   AdjoinRoot.lift (Int.castRingHom F) (r:F) (by simpa [f,eval₂_sub,eval₂_pow] using h)
