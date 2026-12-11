@@ -483,7 +483,8 @@ theorem suffixLength_eq_sup_children {G : Digraph V} [DecidableRel G.Adj] (dag :
           (mem_biUnion.mpr ⟨z, mem_univ _, tailmem⟩ : b :: l ∈ univ.biUnion (G.pathsBetween b))
       simp only [List.length_cons] at lo hm
       apply le_trans (show suffixLength G a ≤ suffixLength G b + 1 by omega)
-      exact Finset.le_sup (mem_filter.mpr ⟨mem_univ b, e⟩)
+      exact Finset.le_sup (f := fun v : V => suffixLength G v + 1) (b := b)
+        (mem_filter.mpr ⟨mem_univ b, e⟩)
 
 omit [Fintype V] in
 private theorem path_bound {G : Digraph V} {f : V → ℕ} (inc : ∀ a b, G.Adj a b → f a < f b) :
