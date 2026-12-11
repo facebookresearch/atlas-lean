@@ -105,9 +105,9 @@ private theorem sandwich_entry (X Y : Mat n) (i j a b : Fin n) (c : ℝ) :
 
 /-- For fixed fertility `F` and an invertible `1 - U`, put `N = (1 - U)⁻¹`. At offspring stage
 `a`, the mixed sensitivity of the diagonal next-generation entry `(F N)ₐₐ` to transition entries
-`(i,j)` and `(k,l)` is `(FN)ₐᵢ Nⱼₖ Nₗₐ + (FN)ₐₖ Nₗᵢ Nⱼₐ`. In the single-offspring-stage model
-this entry is the net reproductive rate. The matrix-entry identity itself needs no zero-row or
-positivity assumption on `F`.
+`(i,j)` and `(k,l)` is `(FN)ₐᵢ Nⱼₖ Nₗₐ + (FN)ₐₖ Nₗᵢ Nⱼₐ`. This is an entry identity,
+with no zero-row or positivity assumption on `F`; it makes no identification with the spectral
+radius under these unrestricted hypotheses.
 
 Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
 for ecology and evolution* (2014), equations (46), (48)–(54) and (58),
@@ -143,8 +143,8 @@ theorem single_stage_transition_hessian (F U : Matrix (Fin n) (Fin n) ℝ)
 
 /-- If offspring are produced only in stage zero, all rows of `F` except row zero vanish.
 For any fundamental matrix `N`, `(F N)₀₀` is a real eigenvalue; every real eigenvalue is
-zero or this value. In particular it is the spectral growth factor when this value is
-nonnegative. The conclusion about roots also holds if it is zero.
+zero or this value. This statement classifies real roots; it does not assume that the selected
+entry is nonnegative. The conclusion also holds if the entry is zero.
 
 Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
 for ecology and evolution* (2014), pp. 478–479, single-offspring case preceding (58),

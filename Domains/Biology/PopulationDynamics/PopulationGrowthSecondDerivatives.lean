@@ -118,11 +118,11 @@ private theorem on_entries (D : Matrix (Fin n) (Fin n) ℝ →L[ℝ] ℝ)
 right eigenvectors satisfy `vᵀ A = lam vᵀ`, `A w = lam w`, and `vᵀw = 1`. Put
 `Z = (lam I - A + w vᵀ)⁻¹ - w vᵀ`. There is a twice continuously differentiable local
 branch `L` of eigenvalues of `A + H`, with the stated entry gradient and mixed Hessian.
-For any twice continuously differentiable matrix increment `B` vanishing at a parameter `x`,
-the parameter Hessian on two directions is the entry Hessian on the first variations plus
-the sum of entry sensitivities times entry curvatures. If `lam > 0`, the invasion exponent
-has the indicated logarithmic Hessian. This applies to the dominant eigenvalue without
-assuming diagonalizability of the other modes.
+For a matrix increment `B` vanishing at `x`, differentiable nearby with its first derivative
+differentiable at `x`, the parameter Hessian on two directions is the entry Hessian on the first
+variations plus the sum of entry sensitivities times entry curvatures. If `lam > 0`, the logarithm
+of this eigenvalue branch has the indicated Hessian. Simplicity and positivity alone do not
+identify this branch with the demographic growth rate.
 
 Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
 for ecology and evolution* (2014), equations (12), (25), (38), (42) and (44),
@@ -140,7 +140,7 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
       (∀ i j k l, fderiv ℝ (fderiv ℝ L) 0 (Matrix.single i j 1) (Matrix.single k l 1) =
         v i * Z j k * w l + v k * Z l i * w j) ∧
       ∀ {s : ℕ} (B : (Fin s → ℝ) → Matrix (Fin n) (Fin n) ℝ) (x h k : Fin s → ℝ),
-        B x = 0 → ContDiffAt ℝ 2 B x →
+        B x = 0 → (∀ᶠ y in 𝓝 x, DifferentiableAt ℝ B y) → DifferentiableAt ℝ (fderiv ℝ B) x →
         fderiv ℝ (fderiv ℝ (L ∘ B)) x h k =
           fderiv ℝ (fderiv ℝ L) 0 (fderiv ℝ B x h) (fderiv ℝ B x k) +
             ∑ i, ∑ j, (fderiv ℝ (fderiv ℝ B) x h k) i j * (v i * w j) ∧
@@ -151,17 +151,25 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
   obtain ⟨L, W, hl, hw₀, hlreg, hwreg, heig, hd, hh⟩ :=
     entry_sensitivities A _ lam v w hw hn hz hvz
   refine ⟨L, W, hl, hw₀, hlreg, hwreg, heig, hd, hh, ?_⟩
-  intro s B x h k h0 hB
+  intro s B x h k h0 hB dB
   have hL : ContDiffAt ℝ 2 L (B x) := h0 ▸ hlreg
+  have ld : ∀ᶠ z in 𝓝 (B x), DifferentiableAt ℝ L z :=
+    (hL.eventually (by simp)).mono fun _ hz => hz.differentiableAt (by simp)
+  obtain ⟨dcomp, hcomp⟩ := SecondDifferential.comp_at hB dB ld
+    ((hL.fderiv_right (m := 1) (by norm_num)).differentiableAt_one)
   constructor
-  · rw [SecondDifferential.comp_apply hB hL, h0]
+  · rw [hcomp, h0]
     apply congrArg (_ + ·)
     have hsum := on_entries (fderiv ℝ L 0) (fderiv ℝ (fderiv ℝ B) x h k)
     simp only [hd] at hsum
     exact hsum
   · intro pos
-    simpa only [Function.comp_apply, h0, hl] using SecondDifferential.log_apply
-      (hL.comp x hB) (by simpa [h0, hl] using pos) h k
+    have cont : ContinuousAt B x := (show DifferentiableAt ℝ B x from mem_of_mem_nhds hB).continuousAt
+    have d : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (L ∘ B) y := by
+      filter_upwards [hB, cont ld] with y hdB hdL
+      exact (show DifferentiableAt ℝ L (B y) from hdL).comp y hdB
+    simpa only [Function.comp_apply, h0, hl] using
+      SecondDifferential.log_at d dcomp (by simpa [h0, hl] using pos) h k
 
 /-- For a simple real eigenvalue of a stage matrix with right and left eigenvectors at the
 base point satisfying `vᵀw = eᵀw = 1` (`e` is all ones), there are twice continuously

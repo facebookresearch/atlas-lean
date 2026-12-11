@@ -59,9 +59,12 @@ private theorem implicitCorrection (w : V) (v : V →L[ℝ] ℝ) (Z : V →L[ℝ
     ((Filter.EventuallyEq.fderiv_eq (𝕜 := ℝ) (f₁ := y)
       (f := fun H => H (w + Z (y H)) - v (y H) • Z (y H)) eqn).trans dh.fderiv)
 
-/-- Given a bounded operator `A`, a right eigenvector `w` at `lam`, and a functional `v` with
-`v w = 1`, suppose the reduced resolvent `Z` satisfies `(lam I - A) Z = I - w v` and `v Z = 0`.
-Near the zero perturbation there is a twice continuously differentiable eigenpair `(l,W)`
+/-- On a real Banach space `V`, let `A` and `Z` be bounded real-linear operators and `v` a
+bounded real-linear functional. Suppose `A w = lam • w`, `v w = 1`, and, for every `u` in `V`,
+`(lam I - A)(Z u) = u - (v u) • w` and `v (Z u) = 0`. Only these two one-sided identities
+are required of `Z`; no two-sided inverse or spectral isolation is assumed.
+Near the zero bounded-operator perturbation there is a twice continuously differentiable
+eigenpair `(l,W)`
 for `A + H`, with `v(W) = 1`, `l(0) = lam` and `W(0) = w`. Its first differentials are
 `Dl(H) = v(Hw)` and `DW(H) = ZHw` (the latter in this fixed-functional normalization).
 Its mixed second eigenvalue differential is `v(H Z K w) + v(K Z H w)`.
