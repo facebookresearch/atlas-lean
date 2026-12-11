@@ -3584,6 +3584,7 @@
 "BooleanCube.powersetEquivBoolCube_apply": "b001a8d51f20a444",
 "BooleanCube.powersetEquivIndicator": "3c3ff8dd6baffeb5",
 "BooleanCube.probability_condorcet_winner_eq_noiseStab": "14779982fe924eda",
+"BooleanCube.quotient_parity_test": "c050801fd958d660",
 "BooleanCube.random_multiset_is_small_bias": "e452d5c869486f7d",
 "BooleanCube.reindexFinset": "c7ea357e0374a51d",
 "BooleanCube.relevant_coordinate_learning": "22db06a8770ea400",
