@@ -29,4 +29,5 @@ Carathéodory's criterion or approximation from outside by open sets.
 
 ## Sources
 
-- S. Axler, *Measure, Integration & Real Analysis*, Definitions 2.1, 2.2, 2.70 and 2.73 (version read: the open-access PDF dated 12 June 2026).
+- Mathlib: [Lebesgue mass of a closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L87-L88) and [mass of a left-open, right-closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L111-L112).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
