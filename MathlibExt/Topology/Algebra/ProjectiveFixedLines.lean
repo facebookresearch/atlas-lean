@@ -21,10 +21,11 @@ import Mathlib.FieldTheory.IsRealClosed.Real
 /-!
 # Fixed lines of projective transformations
 
-An eigenvector gives a fixed projective point, not necessarily a fixed vector. In even vector
-dimension a linear rotation on pairs of real coordinates has no fixed line. Over the complex
-numbers a linear transformation always has an eigenline, but the conjugate-linear version of
-the paired rotation gives a fixed-point-free projective involution.
+An eigenvector gives a fixed projective point, not necessarily a fixed vector. In finite even
+real vector dimension, a quarter-turn on pairs of coordinates fixes no line. Every linear
+automorphism of a nonzero finite-dimensional complex vector space has an eigenline. Applying
+coordinatewise complex conjugation after the quarter-turn instead gives a fixed-point-free
+projective involution.
 
 ## References
 
