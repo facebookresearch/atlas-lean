@@ -1,24 +1,27 @@
 # The long exact sequence of continuous cohomology
 
-Let $G$ be a profinite group and let
+Let $G$ be a locally compact topological group (Neukirch–Schmidt–Wingberg state it for profinite $G$), let $k$ be
+a ring with a topology, and let
 
 $$
 0 \longrightarrow A \xrightarrow{\ \alpha\ } B \xrightarrow{\ \beta\ } C \longrightarrow 0
 $$
 
-be a short exact sequence of topological $G$-modules such that the topology of $A$ is induced by that of $B$ and
-$\beta$ has a continuous section, a continuous map $s \colon C \to B$ with $\beta \circ s = \mathrm{id}_C$, not
-necessarily a homomorphism. Then there are canonical connecting homomorphisms
-$\delta \colon H^n_{\mathrm{cts}}(G, C) \to H^{n+1}_{\mathrm{cts}}(G, A)$ of
-[continuous cohomology](continuous-cohomology.md), and the sequence
+be a short complex of topological representations of $G$ over $k$ such that $\alpha$ is a topological embedding (it
+is injective and the topology of $A$ is induced by that of $B$), the complex is exact at $B$, $\beta$ has a
+continuous section, a continuous map $s \colon C \to B$ with $\beta \circ s = \mathrm{id}_C$, not necessarily
+additive, and the action map $G \times B \to B$ is jointly continuous. Then there are connecting homomorphisms
+$\delta \colon H^n_{\mathrm{cts}}(G, C) \to H^{n+1}_{\mathrm{cts}}(G, A)$ of the underlying $k$-modules of
+[continuous cohomology](continuous-cohomology.md), and the sequence of $k$-modules
 
 $$
 0 \to A^G \to B^G \to C^G \xrightarrow{\delta} H^1_{\mathrm{cts}}(G, A) \to \cdots \to H^n_{\mathrm{cts}}(G, A)
 \to H^n_{\mathrm{cts}}(G, B) \to H^n_{\mathrm{cts}}(G, C) \xrightarrow{\delta} H^{n+1}_{\mathrm{cts}}(G, A) \to \cdots
 $$
 
-is exact. This applies in particular when $A$ is an open submodule of $B$ and $C = B/A$ carries the quotient
-topology, which is discrete.
+is exact, where $A^G$, $B^G$, $C^G$ are the $G$-invariants, the maps $A^G \to B^G \to C^G$ are the restrictions of
+$\alpha$ and $\beta$, and $C^G \to H^1_{\mathrm{cts}}(G, A)$ is $\delta$ in degree $0$ after the identification of
+$H^0_{\mathrm{cts}}(G, C)$ with $C^G$.
 
 ## Depends on
 
