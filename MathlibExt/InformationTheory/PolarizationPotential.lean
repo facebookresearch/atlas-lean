@@ -86,10 +86,11 @@ theorem split_le {x δ θ : ℝ} (hx : x ∈ Set.Icc 0 1) (hθ : 0 < θ)
 $X_j(u)\in[0,1]$. The two extensions by a bit have values $x\pm\delta$ in either order,
 where $x=X_j(u)$ and $\delta\ge\theta\min(x,1-x)$ may depend on the entire history.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.3, Lemmas 16.5.13–14, pp. 335–337 (fair branching and
-relative step-size hypotheses). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.5.3, Lemma 16.5.13 and (16.14), pp. 335–336. GRS derive a
+relative lower bound on the fair split from the polarizing process assumptions. Here that bound
+is taken directly as a hypothesis at each history of an arbitrary binary tree. -/
 structure FairSplit (X : (j : ℕ) → (Fin j → Bool) → ℝ) (θ : ℝ) : Prop where
   in_unit : ∀ j u, X j u ∈ Set.Icc 0 1
   split : ∀ j u, ∃ δ, θ * min (X j u) (1-X j u) ≤ δ ∧ ∃ b : Bool,
@@ -107,9 +108,12 @@ probability $1/2$. Write $c=1-\theta^2/16$ and $\phi(x)=\sqrt{\min\{x,1-x\}}$. A
 $j$ the mean of $\phi$ is at most $c^j$. For every $a>0$ the fraction of labels in $[a,1-a]$
 is at most $c^j/\sqrt a$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.3, Lemmas 16.5.13–14, pp. 335–337 (finite-depth estimates).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.5.3, proof of Lemma 16.5.14, pp. 336–337, iterates the
+potential bound and applies Markov’s inequality at the chosen exponential threshold. Here the
+middle-band estimate is stated for every positive cutoff $a$ at each depth of a fair tree
+satisfying the relative split condition.
 -/
 theorem tree_bounds {X : (j : ℕ) → (Fin j → Bool) → ℝ} {θ : ℝ}
     (h : FairSplit X θ) (hθ : θ ∈ Set.Ioc 0 1) (j : ℕ) :
