@@ -69,16 +69,27 @@ the rest) and $0 < x < 1$. -/
 def Feasible (q : Fin 3 → ℝ) : Prop :=
   0 ≤ q 0 ∧ 0 ≤ q 1 ∧ q 0 + q 1 ≤ 1 ∧ q 2 ∈ Ioo 0 1
 
-/-- The controlled outbreak and imitation dynamics at the state $(S, I, x)$ and effort $u$:
-$(-\beta S I - x S,\ \beta S I - \gamma I,\ k x (1 - x)(-r_v + r_i m I + f(u)))$. -/
+/-- For parameters with transmission rate $\beta$, recovery rate $\gamma$, strategy-sampling rate
+$k$, perceived vaccine morbidity risk $r_v$, infection morbidity risk $r_i$ and sensitivity $m$ to
+infection prevalence, an incentive $f \colon \mathbb R \to \mathbb R$, a state $q = (S, I, x)$ of
+susceptible and infected fractions and vaccinator fraction, and an effort $u$: the right-hand side
+
+$$F(q, u) = \bigl(-\beta S I - x S,\ \beta S I - \gamma I,
+  \ k x (1 - x)(-r_v + r_i m I + f(u))\bigr)$$
+
+of the controlled outbreak and imitation dynamics. -/
 noncomputable def field (p : Params) (f : ℝ → ℝ) (q : Fin 3 → ℝ) (u : ℝ) : Fin 3 → ℝ :=
   ![-p.beta * q 0 * q 1 - q 2 * q 0,
     p.beta * q 0 * q 1 - p.gamma * q 1,
     p.k * q 2 * (1 - q 2) * (-p.rv + p.ri * p.m * q 1 + f u)]
 
-/-- A measurable effort $u$ with $u(t) \in [0, u_{\max}]$ for $t \in [0, T]$, and a trajectory $q$,
-continuous and feasible on $[0, T]$, with integrable right-hand side and
-$q(t) = q_0 + \int_0^t \mathrm{field}(q(s), u(s))\,ds$ for $t \in [0, T]$. -/
+/-- For parameters with maximum effort $u_{\max}$, an incentive $f$, a horizon $T$ and an initial
+state $q_0$: an effort $u \colon \mathbb R \to \mathbb R$ and a path $q = (S, I, x)$ such that
+$u$ is measurable with $u(t) \in [0, u_{\max}]$ for $t \in [0, T]$; $q$ is continuous on
+$[0, T]$ with $S(t) \ge 0$, $I(t) \ge 0$, $S(t) + I(t) \le 1$ and $0 < x(t) < 1$ for
+$t \in [0, T]$; and, writing $F$ for the right-hand side of the controlled outbreak and imitation
+dynamics, $t \mapsto F(q(t), u(t))$ is integrable on $[0, T]$ and
+$q(t) = q_0 + \int_0^t F(q(s), u(s))\,ds$ for $t \in [0, T]$. -/
 def Trajectory (p : Params) (f : ℝ → ℝ) (T : ℝ) (q₀ : Fin 3 → ℝ)
     (u : ℝ → ℝ) (q : ℝ → Fin 3 → ℝ) : Prop :=
   Measurable u ∧ (∀ t ∈ Icc 0 T, u t ∈ Icc 0 p.uMax) ∧
@@ -86,19 +97,35 @@ def Trajectory (p : Params) (f : ℝ → ℝ) (T : ℝ) (q₀ : Fin 3 → ℝ)
     IntervalIntegrable (fun t => field p f (q t) (u t)) volume 0 T ∧
     ∀ t ∈ Icc 0 T, q t = q₀ + ∫ s in (0 : ℝ)..t, field p f (q s) (u s)
 
-/-- The total reward $\int_0^T (-c_I \beta S I - \eta u)\,dt$. -/
+/-- For parameters with transmission rate $\beta$, cost $c_I$ per new infection and cost $\eta$ per
+unit effort, a horizon $T$, an effort $u$ and a path $q = (S, I, x)$: the total reward
+$\int_0^T \bigl(-c_I \beta S(t) I(t) - \eta u(t)\bigr)\,dt$, an oriented integral (the negative of
+the integral over $[T, 0]$ when $T < 0$), taken to be $0$ when the integrand is not integrable. -/
 noncomputable def objective (p : Params) (T : ℝ) (u : ℝ → ℝ)
     (q : ℝ → Fin 3 → ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, -p.cI * p.beta * q t 0 * q t 1 - p.eta * u t
 
-/-- A feasible control and trajectory attaining the largest reward among all feasible pairs. -/
+/-- For parameters, an incentive $f$, a horizon $T$ and an initial state $q_0$: an admissible effort
+and path $(u, q)$ (a measurable effort with values in $[0, u_{\max}]$ on $[0, T]$ and a continuous
+path with feasible fractions on $[0, T]$ whose right-hand side is integrable on $[0, T]$ and that
+solves the integral equation of the controlled dynamics from $q_0$) whose total reward
+$\int_0^T (-c_I \beta S I - \eta u)\,dt$ is at least that of every admissible effort and path with
+the same parameters, $f$, $T$ and $q_0$. -/
 def Optimal (p : Params) (f : ℝ → ℝ) (T : ℝ) (q₀ : Fin 3 → ℝ)
     (u : ℝ → ℝ) (q : ℝ → Fin 3 → ℝ) : Prop :=
   Trajectory p f T q₀ u q ∧ ∀ v z, Trajectory p f T q₀ v z →
     objective p T v z ≤ objective p T u q
 
-/-- The normal Pontryagin Hamiltonian
-$-c_I \beta S I - \eta u + \sum_j \ell_j\, \mathrm{field}_j(q, u)$. -/
+/-- For parameters with transmission rate $\beta$, cost $c_I$ per new infection and cost $\eta$ per
+unit effort, an incentive $f$, a state $q = (S, I, x)$, multipliers
+$\ell = (\ell_1, \ell_2, \ell_3)$ and an effort $u$: the normal Pontryagin Hamiltonian
+
+$$H(q, \ell, u) = -c_I \beta S I - \eta u
+  + \ell_1 F_1(q, u) + \ell_2 F_2(q, u) + \ell_3 F_3(q, u),$$
+
+where $F = (F_1, F_2, F_3)$ is the right-hand side
+$\bigl(-\beta S I - x S,\ \beta S I - \gamma I,\ k x (1 - x)(-r_v + r_i m I + f(u))\bigr)$ of the
+controlled outbreak and imitation dynamics. -/
 noncomputable def hamiltonian (p : Params) (f : ℝ → ℝ) (q ℓ : Fin 3 → ℝ) (u : ℝ) : ℝ :=
   -p.cI * p.beta * q 0 * q 1 - p.eta * u + ∑ j, ℓ j * field p f q u j
 
@@ -107,8 +134,13 @@ noncomputable def stateGradient (p : Params) (f : ℝ → ℝ) (q ℓ : Fin 3 �
     (u : ℝ) (j : Fin 3) : ℝ :=
   deriv (fun a => hamiltonian p f (Function.update q j a) ℓ u) (q j)
 
-/-- Adjoint equations with zero terminal values, in integral and almost-everywhere
-derivative form. -/
+/-- For parameters, an incentive $f$, a horizon $T$, an effort $u$ and a path $q$: multipliers
+$\ell = (\ell_1, \ell_2, \ell_3)$, continuous on $[0, T]$, with $\ell(T) = 0$. Write $\partial_j H$
+for the derivative of the Hamiltonian $H(q, \ell, u)$ in the $j$-th state coordinate, taken to be
+$0$ where that derivative does not exist. Then each $t \mapsto \partial_j H(q(t), \ell(t), u(t))$ is
+integrable on $[0, T]$; $\ell_j(t) = \int_t^T \partial_j H(q(s), \ell(s), u(s))\,ds$ for
+$t \in [0, T]$; and $\ell_j'(t) = -\partial_j H(q(t), \ell(t), u(t))$ for almost every
+$t \in (0, T)$. -/
 def Adjoint (p : Params) (f : ℝ → ℝ) (T : ℝ) (u : ℝ → ℝ)
     (q ℓ : ℝ → Fin 3 → ℝ) : Prop :=
   ContinuousOn ℓ (Icc 0 T) ∧ ℓ T = 0 ∧
@@ -118,10 +150,11 @@ def Adjoint (p : Params) (f : ℝ → ℝ) (T : ℝ) (u : ℝ → ℝ)
     ∀ᵐ t ∂volume, t ∈ Ioo 0 T → ∀ j,
       HasDerivAt (fun s => ℓ s j) (-stateGradient p f (q t) (ℓ t) (u t) j) t
 
-/-- **Optimal public-health incentive for vaccination imitation dynamics.** For a finite positive
-horizon, nonnegative epidemiological rates and infection costs, positive sampling rate, effort cost
-and effort bound, and feasible initial fractions with `0 < x₀ < 1`, an increasing continuous concave
-incentive vanishing at zero admits an optimal measurable control. Every optimal pair has normal
+/-- **Optimal public-health incentive for vaccination imitation dynamics.** For $T > 0$,
+$\beta, \gamma, r_v, r_i, m, c_I \ge 0$, $k, \eta, u_{\max} > 0$, a feasible initial state
+$q_0 = (S_0, I_0, x_0)$ ($S_0, I_0 \ge 0$, $S_0 + I_0 \le 1$, $0 < x_0 < 1$) and an incentive
+$f$ that is nondecreasing, continuous and concave on $[0, u_{\max}]$ with $f(0) = 0$, an
+optimal measurable control exists. Every optimal pair has normal
 adjoints, zero terminal adjoints (free terminal state, no terminal reward), and maximizes its
 Hamiltonian almost everywhere. At a differentiable interior effort, the stationarity equation is
 `-η + ℓₓ k x (1-x) f'(u) = 0`; its quotient form requires a nonzero multiplier.
