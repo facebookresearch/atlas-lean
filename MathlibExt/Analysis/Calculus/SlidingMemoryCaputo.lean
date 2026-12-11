@@ -62,7 +62,7 @@ theorem periodic {f : ℝ → ℝ} {T : ℝ} (hp : Function.Periodic f T) (L α 
   intro t
   by_cases h : α = 1
   · simpa [caputo, h] using periodic_deriv hp t
-  simp only [caputo, if_neg h, lag_integral]
+  simp only [caputo, h, ↓reduceIte, lag_integral]
   congr 1
   apply intervalIntegral.integral_congr
   intro u _
@@ -119,18 +119,25 @@ theorem integral_period {T L α : ℝ} {f : ℝ → ℝ} (hT : 0 < T) (hL : 0 < 
       (hf a (a + T)).intervalIntegrable_deriv
   have hab : a ≤ a + T := by linarith
   have hi := integrable_rectangle hT hL h hp hf a
+  have hfrac (t : ℝ) : caputo L α f t = (Real.Gamma (1 - α))⁻¹ *
+      ∫ u in 0..L, u ^ (-α) * deriv f (t - u) := by simp [caputo, h.ne, lag_integral]
+  have inner (u : ℝ) : (∫ t in a..a + T, u ^ (-α) * deriv f (t - u)) = 0 := by
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_right,
+      (hf _ _).integral_deriv_eq_sub, show a + T - u = a - u + T by ring, hp]
+    simp
+  have hrect : IntegrableOn (fun p : ℝ × ℝ ↦ p.2 ^ (-α) * deriv f (p.1 - p.2))
+      (uIoc a (a + T) ×ˢ uIoc 0 L) := by
+    rwa [IntegrableOn, uIoc_of_le hab, uIoc_of_le hL.le, Measure.volume_eq_prod ℝ ℝ,
+      ← Measure.prod_restrict]
   constructor
   · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-    simpa only [caputo, if_neg h.ne, lag_integral, intervalIntegral.integral_of_le hL.le] using
+    change Integrable (fun t ↦ caputo L α f t) _
+    simpa only [hfrac, intervalIntegral.integral_of_le hL.le] using
       hi.integral_prod_left.const_mul (Real.Gamma (1 - α))⁻¹
-  · simp only [caputo, if_neg h.ne, lag_integral, intervalIntegral.integral_const_mul]
-    rw [intervalIntegral_intervalIntegral_swap]
-    · simp only [intervalIntegral.integral_const_mul,
-        intervalIntegral.integral_comp_sub_right (deriv f),
-        (hf _ _).integral_deriv_eq_sub, show ∀ u : ℝ, a + T - u = a - u + T by intro u; ring,
-        hp, sub_self, mul_zero, intervalIntegral.integral_zero]
-    · simpa only [IntegrableOn, uIoc_of_le hab, uIoc_of_le hL.le, Measure.volume_eq_prod,
-        ← Measure.prod_restrict, Function.uncurry] using hi
+  · simp_rw [hfrac]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral_intervalIntegral_swap hrect]
+    simp_rw [inner]
+    simp
 
 private theorem window_max_nonneg {t L α : ℝ} {f : ℝ → ℝ} (hL : 0 < L) (ha : 0 < α)
     (hf : ∀ a b, AbsolutelyContinuousOnInterval f a b) (hm : ∀ r, f r ≤ f t) :
@@ -146,7 +153,7 @@ private theorem window_max_nonneg {t L α : ℝ} {f : ℝ → ℝ} (hL : 0 < L) 
       exact Real.rpow_le_rpow_of_nonpos (he.trans_le (le_max_left _ _))
         (max_le_max_left _ (sub_le_sub_left hrs _)) (neg_nonpos.2 ha.le)
     obtain ⟨c, _, hc⟩ := exists_eq_const_mul_intervalIntegral_of_nonneg_of_monotoneOn
-      hab (f := w e) (Real.rpow_nonneg (he.le.trans (le_max_left _ _)) _) hmon.monotoneOn
+      hab (f := w e) (Real.rpow_nonneg (he.le.trans (le_max_left _ _)) _) (hmon.monotoneOn _)
       (hf (t - L) t).intervalIntegrable_deriv
     rw [hc, (hf c t).integral_deriv_eq_sub]
     exact mul_nonneg (Real.rpow_nonneg (he.le.trans (le_max_left _ _)) _) (sub_nonneg.2 (hm c))
@@ -181,7 +188,7 @@ arXiv:2508.01022, §2.2, using the second mean value theorem for integrals. -/
 theorem nonneg_at_max {t L α : ℝ} {f : ℝ → ℝ} (hL : 0 < L) (hα : α ∈ Ioo 0 1)
     (hf : ∀ a b, AbsolutelyContinuousOnInterval f a b) (hm : ∀ r, f r ≤ f t) :
     0 ≤ caputo L α f t := by
-  rw [caputo, if_neg hα.2.ne]
+  simp only [caputo, hα.2.ne, ↓reduceIte]
   exact mul_nonneg (inv_nonneg.2 (Real.Gamma_pos_of_pos (sub_pos.2 hα.2)).le)
     (window_max_nonneg hL hα.1 hf hm)
 
@@ -210,13 +217,15 @@ private theorem affine_sub_at {L α t : ℝ} {f g : ℝ → ℝ} (hα : α ≠ 1
     (hgi : IntervalIntegrable (fun r ↦ (t - r) ^ (-α) * deriv g r) volume (t - L) t)
     (A B : ℝ) : caputo L α (fun r ↦ A * f r + B - g r) t =
       A * caputo L α f t - caputo L α g t := by
-  simp only [caputo, if_neg hα]
+  simp only [caputo, hα, ↓reduceIte]
   have he : (∫ r in t - L..t, (t - r) ^ (-α) * deriv (fun v ↦ A * f v + B - g v) r) =
       ∫ r in t - L..t, A * ((t - r) ^ (-α) * deriv f r) - (t - r) ^ (-α) * deriv g r := by
     apply intervalIntegral.integral_congr_ae
     filter_upwards [hf.ae_differentiableAt, hg.ae_differentiableAt] with r hfr hgr hr
     have hr' := uIoc_subset_uIcc hr
-    rw [((((hfr hr').hasDerivAt.const_mul A).add_const B).sub (hgr hr').hasDerivAt).deriv]
+    have hd : HasDerivAt (fun v ↦ A * f v + B - g v) (A * deriv f r - deriv g r) r :=
+      (((hfr hr').hasDerivAt.const_mul A).add_const B).sub (hgr hr').hasDerivAt
+    rw [hd.deriv]
     ring
   rw [he, intervalIntegral.integral_sub (hfi.const_mul A) hgi, intervalIntegral.integral_const_mul]
   ring
@@ -269,6 +278,7 @@ theorem eq_zero_of_relaxation {T L α m : ℝ} {z k : ℝ → ℝ} (hT : 0 < T) 
   have hc := (hq a (a + T)).continuousOn
   have hh := intervalIntegral.integral_mono_ae hab.le (hc.intervalIntegrable.const_mul (2 * m))
     hqi.neg henergy
+  change (∫ t in a..a + T, (2 * m) * q t) ≤ (∫ t in a..a + T, -caputo L α q t) at hh
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_neg, hzero, neg_zero] at hh
   by_contra hne
   have hpos : 0 < ∫ t in a..a + T, q t := intervalIntegral.integral_pos hab
