@@ -4,7 +4,7 @@ Let $K$ be any field, $K_0$ its prime subfield, and $A$ a nonempty finite or cou
 
 ## Proof sketch
 
-Choose a letter $a\in A_0$. Its centralizer gives the polynomial ring $K[a]$ inside the free algebra, with membership expressed by $ua=au$. In characteristic zero the polynomial Pell equation interprets integer arithmetic in that ring. The negative answer to Hilbert’s tenth problem over the integers comes from the Davis–Putnam–Robinson–Matiyasevich theorem and an undecidable recursively enumerable halting set, with nonnegative integer witnesses represented by four squares. In positive characteristic the polynomial-ring problem is undecidable by Denef’s theorem; Kharlampovich and Myasnikov use an interpretation of the integers with addition and a divisibility relation, rather than the characteristic-zero Pell specialization.
+Choose a letter $a\in A_0$. Its centralizer gives the polynomial ring $K[a]$ inside the free algebra, with membership expressed by $ua=au$. In characteristic zero the polynomial Pell equation interprets integer arithmetic in that ring. The negative answer to Hilbert’s tenth problem over the integers comes from the Davis–Putnam–Robinson–Matiyasevich theorem and an undecidable recursively enumerable halting set, with nonnegative integer witnesses represented by four squares. In characteristic $p>0$, Garcia-Fritz and Pasten’s theorem gives undecidability directly for finite polynomial systems over $K[t]$ with coefficients in $\mathbb F_p[t]$.
 
 Interpretations compose, and their effective translations give finite systems. The degree-parity construction combines the translated system into one equation using the same letter $a$. For equations over a finite subalphabet the retraction that fixes its letters and sends the other letters to zero preserves solvability.
 
@@ -28,3 +28,4 @@ Interpretations compose, and their effective translations give finite systems. T
 ## Sources
 
 - O. Kharlampovich and A. Myasnikov, [“Equations in algebras”](https://doi.org/10.1142/S0218196718400064), *International Journal of Algebra and Computation* 28 (2018), 1517–1533; §1 (the prime-subfield coefficient convention); §2, Lemmas 2–4; §4, Lemma 6 and Theorems 5–6; and §6.1, proof of Theorem 10 (retraction onto a finite subalphabet) of [arXiv:1606.03617v2](https://arxiv.org/pdf/1606.03617v2).
+- N. Garcia-Fritz and H. Pasten, [“Uniform positive existential interpretation of the integers in rings of entire functions of positive characteristic”](https://doi.org/10.1016/j.jnt.2015.04.018), *Journal of Number Theory* 156 (2015), 368–393; [arXiv:1411.7109v1](https://arxiv.org/pdf/1411.7109v1), §1 and Theorem 1.4, for the positive-characteristic polynomial systems.

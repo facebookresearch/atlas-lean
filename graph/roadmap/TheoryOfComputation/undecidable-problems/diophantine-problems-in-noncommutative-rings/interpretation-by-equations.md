@@ -6,7 +6,8 @@ An *interpretation of $B$ by equations in $M$* is a surjection $\pi:D\to B$ from
 
 ## Depends on
 
-None.
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
+- [Evaluation of terms in a structure](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/evaluation-of-first-order-terms.md)
 
 ## Proof depends on
 
