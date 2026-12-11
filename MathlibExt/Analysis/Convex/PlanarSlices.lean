@@ -56,9 +56,9 @@ Suppose a convex subset $K$ of the plane contains $(a,u),(x,y),(b,v)$ with $a\le
 There is a continuous real function $s$ with $s(x)=y$ and $(t,s(t))\in K$ for every
 $t\in[a,b]$. Either subinterval may have length zero.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.2, p. 133. This interpolation lemma for arbitrary convex sets is derived here to prove
-continuity of slice endpoints. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.2, p. 133. This interpolation lemma for arbitrary convex sets is derived here
+to prove continuity of slice endpoints. -/
 theorem exists_continuous_section {K : Set (ℝ × ℝ)} (hK : Convex ℝ K) {a b x u v y : ℝ}
     (ha : (a, u) ∈ K) (hb : (b, v) ∈ K) (hp : (x, y) ∈ K) (hx : x ∈ Icc a b) :
     ∃ s : ℝ → ℝ, Continuous s ∧ s x = y ∧ ∀ t ∈ Icc a b, (t, s t) ∈ K := by
@@ -104,9 +104,9 @@ There are functions $l,u$ continuous on that closed interval such that there $l\
 $(x,y)\in K$ exactly when $a\le x\le b$ and $l(x)\le y\le u(x)$. The endpoints of the
 projected interval are included; vertical boundary segments and singleton projections are allowed.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.2, p. 133, and the graph descriptions on p. 129. The closed-set version, including
-degenerate slices, is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.2, p. 133, and the graph descriptions on p. 129. The closed-set version,
+including degenerate slices, is derived here. -/
 theorem exists_closed_vertical_strip {K : Set (ℝ × ℝ)} (hk : IsCompact K) (hc : Convex ℝ K)
     (hne : K.Nonempty) : ∃ (a b : ℝ) (l u : ℝ → ℝ), a ≤ b ∧ ContinuousOn l (Icc a b) ∧
     ContinuousOn u (Icc a b) ∧ (∀ x ∈ Icc a b, l x ≤ u x) ∧
@@ -217,9 +217,10 @@ functions $l,u$ on $[a,b]$ such that $(x,y)\in U$ exactly when $a<x<b$ and $l(x)
 There are also $c<d$ and continuous functions $h,k$ on $[c,d]$ such that membership is
 equivalent to $c<y<d$ and $h(y)<x<k(y)$. In both cases continuity is up to the two endpoints.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.2, p. 133, with the definition of the two graph descriptions on p. 129. The book assumes a
-piecewise smooth boundary; the two descriptions without that extra hypothesis are derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.2, p. 133, with the definition of the two graph descriptions on p. 129. The
+book assumes a piecewise smooth boundary; the two descriptions without that extra hypothesis are
+derived here. -/
 theorem exists_vertical_and_horizontal_strips {U : Set (ℝ × ℝ)} (ho : IsOpen U)
     (hb : Bornology.IsBounded U) (hc : Convex ℝ U) (hn : U.Nonempty) :
     (∃ (a b : ℝ) (l u : ℝ → ℝ), a < b ∧ ContinuousOn l (Icc a b) ∧ ContinuousOn u (Icc a b) ∧
