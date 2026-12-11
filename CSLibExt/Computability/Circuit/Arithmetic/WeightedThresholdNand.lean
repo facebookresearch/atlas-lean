@@ -204,9 +204,9 @@ and subtract $a_i$ when input $i$ is one. Designate the sign bit. The parameters
 wiring, not runtime inputs. Only binary NAND (negated conjunction) occurs; three gates derive
 both constant values from a data pin. Outside the representable signed range the word wraps.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.12, p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The accumulator and its width are implementation choices. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The signed accumulator and pure NAND
+realization of the fixed-parameter threshold are defined here. -/
 public def threshold {n : ℕ} (hn : 1 < n) (a : Fin n → ℤ) (b : ℤ) : Circuit Basis n 1 :=
   let w := 2 * n + 2
   let C := sumWord w b (Fin.natAdd n (0 : Fin 2)) (Fin.natAdd n (1 : Fin 2)) n a (Fin.castAdd 2)
@@ -240,9 +240,9 @@ $\sum_{i=0}^{n-1}a_i x_i>b$, reading false and true as $0$ and $1$. Equality ret
 The circuit has at most $61n^2$ binary NAND gates, including the gates producing its constant
 signals. Input positions and wires do not count. Parameters are fixed when the circuit is built.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.12, p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for a quartic upper bound; the quadratic estimate is for this construction. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the quadratic NAND budget
+under the displayed bounds on the weights and bias are proved here. -/
 public theorem threshold_spec {n : ℕ} (hn : 1 < n) (a : Fin n → ℤ) (b : ℤ)
     (ha : ∀ i, -(2 ^ n) ≤ a i ∧ a i ≤ 2 ^ n) (hb : -(2 ^ n) ≤ b ∧ b ≤ 2 ^ n) :
     (threshold hn a b).size ≤ 61 * n ^ 2 ∧
