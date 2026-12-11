@@ -5,6 +5,7 @@ On finite words there is an MSO formula with two free element variables, using t
 ## Depends on
 
 - [Monadic second-order logic over words](../../omega-automata-and-games/logic-and-tree-automata/monadic-second-order-logic-over-words.md)
+- [String-to-string interpretations with successor word models](successor-string-interpretations.md)
 
 ## Proof depends on
 

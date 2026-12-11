@@ -1,6 +1,6 @@
 # Polyregular functions
 
-In an [MSO string transduction](../automata-and-expressions/rational-relations-and-transductions/two-way-transducers-and-mso-transductions.md), each output position comes from a copy of one input position. In a string-to-string interpretation it can come from a tuple of positions, allowing polynomial rather than just linear output length. The representation of the output word matters: defining the order of all output positions and defining only their immediate successors give different classes of functions.
+In the edge-labelled model of [MSO string transductions](../automata-and-expressions/rational-relations-and-transductions/two-way-transducers-and-mso-transductions.md), a word of length $n$ is a path with $n+1$ vertices and one letter on each edge. Each output vertex is selected from a fixed finite number of copies of the input vertices. A string-to-string interpretation instead represents an output position by a tuple of input positions, allowing polynomial rather than just linear output length. The representation of the output word matters: defining the order of all output positions and defining only their immediate successors give different classes of functions.
 
 - [Monadic second-order logic on relational structures](mso-on-relational-structures.md)
 - [Fixed-dimensional MSO interpretations of relational structures](fixed-dimensional-mso-interpretations.md)

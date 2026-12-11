@@ -8,6 +8,7 @@ There are finite alphabets $\Sigma,\Gamma,\Delta$ and successor-MSO string-to-st
 
 ## Proof depends on
 
+- [MSO defines position order from word successor](input-order-from-word-successor.md)
 - [MSO-definable languages are regular](../mso-definable-languages-are-regular.md)
 - [The pumping criterion for non-regularity](../automata-and-expressions/the-pumping-lemma-for-regular-languages/not-is-regular-of-pumping.md)
 
