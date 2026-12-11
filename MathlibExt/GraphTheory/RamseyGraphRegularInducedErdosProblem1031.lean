@@ -50,7 +50,7 @@ namespace MathlibExt.GraphTheory.RamseyGraphRegularInducedErdosProblem1031Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1031, https://www.erdosproblems.com/1031 (status
-PROVED). UnsolvedMath record UM-30007136 (`EP-1031`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007136 (`EP-1031`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `log` is the natural logarithm (another base only rescales the constants). The statement is for all
 large `n`: for small `n` every graph satisfies the hypothesis while graphs on at most `3` vertices

@@ -248,19 +248,11 @@ private lemma abs_empiricalVar_sub_le {n : ℕ} (hn : 0 < n) (a b : ℕ → ℝ)
     simp only [ha, sum_add_distrib, mul_add]
   have hC : ((n : ℝ)⁻¹ * ∑ i ∈ range n, b i * d i) ^ 2 ≤
       ((n : ℝ)⁻¹ * ∑ i ∈ range n, b i ^ 2) * ((n : ℝ)⁻¹ * ∑ i ∈ range n, d i ^ 2) := by
-    have := sum_mul_sq_le_sq_mul_sq (range n) b d
-    calc _ = (n : ℝ)⁻¹ ^ 2 * (∑ i ∈ range n, b i * d i) ^ 2 := by ring
-      _ ≤ (n : ℝ)⁻¹ ^ 2 * ((∑ i ∈ range n, b i ^ 2) * ∑ i ∈ range n, d i ^ 2) :=
-        mul_le_mul_of_nonneg_left this (sq_nonneg _)
-      _ = _ := by ring
+    simpa [Finset.expect_eq_sum_div_card, div_eq_inv_mul] using
+      Finset.expect_mul_sq_le_sq_mul_sq (range n) b d
   have hD : ((n : ℝ)⁻¹ * ∑ i ∈ range n, d i) ^ 2 ≤ (n : ℝ)⁻¹ * ∑ i ∈ range n, d i ^ 2 := by
-    have := sum_mul_sq_le_sq_mul_sq (range n) d fun _ => 1
-    simp only [mul_one, one_pow, sum_const, card_range, nsmul_eq_mul] at this
-    rw [mul_comm] at this
-    calc _ = (n : ℝ)⁻¹ ^ 2 * (∑ i ∈ range n, d i) ^ 2 := by ring
-      _ ≤ (n : ℝ)⁻¹ ^ 2 * (n * ∑ i ∈ range n, d i ^ 2) :=
-        mul_le_mul_of_nonneg_left this (sq_nonneg _)
-      _ = _ := by field_simp
+    simpa [Finset.expect_eq_sum_div_card, div_eq_inv_mul, hn'] using
+      Finset.expect_mul_sq_le_sq_mul_sq (range n) (fun _ => (1 : ℝ)) d
   have hB₂ : 0 ≤ (n : ℝ)⁻¹ * ∑ i ∈ range n, b i ^ 2 :=
     mul_nonneg hni (sum_nonneg fun _ _ => sq_nonneg _)
   have hD₂ : 0 ≤ (n : ℝ)⁻¹ * ∑ i ∈ range n, d i ^ 2 :=
@@ -291,6 +283,14 @@ private lemma identDistrib_of_hasLaw (hlaw : ∀ i, HasLaw (O i) μ₁ P) (i : �
     IdentDistrib (O i) (O 0) P P :=
   ⟨(hlaw i).aemeasurable, (hlaw 0).aemeasurable, (hlaw i).map_eq.trans (hlaw 0).map_eq.symm⟩
 
+omit [IsProbabilityMeasure P] in
+/-- A measurable map `g` applied to each unit of an i.i.d. sample with unit law `μ₁` gives
+independent real variables `g ∘ O i`, each with the same distribution as `g ∘ O 0`. -/
+private lemma iid_comp {g : Ω₁ → ℝ} (hg : Measurable g) (hind : iIndepFun O P)
+    (hlaw : ∀ i, HasLaw (O i) μ₁ P) :
+    iIndepFun (fun i => g ∘ O i) P ∧ ∀ i, IdentDistrib (g ∘ O i) (g ∘ O 0) P P :=
+  ⟨hind.comp (fun _ => g) (fun _ => hg), fun i => (identDistrib_of_hasLaw hlaw i).comp hg⟩
+
 /-- **Oracle central limit theorem for the AIPW estimator.** With fixed nuisances `e, m₀, m₁`
 whose score `ψ = aipwScore T X Y e m₀ m₁` is square integrable under the unit law `μ₁`, and an
 i.i.d. sample with law `μ₁`, `√n (τ̂ₙ - τ) →ᵈ N(0, Var ψ)`, where `τ = E[ψ]`. -/
@@ -303,9 +303,7 @@ theorem tendstoInDistribution_aipwEstimator_oracle {e m₀ m₁ : 𝒳 → ℝ}
       (aipwEstimator O T X Y (fun _ _ _ => e) (fun _ _ _ => m₀) (fun _ _ _ => m₁) n ω - τ))
       atTop Z (fun _ => P) P' := by
   set ψ := aipwScore T X Y e m₀ m₁
-  have hindW : iIndepFun (fun i => ψ ∘ O i) P := hind.comp (fun _ => ψ) (fun _ => hψ)
-  have hident : ∀ i, IdentDistrib (ψ ∘ O i) (ψ ∘ O 0) P P :=
-    fun i => (identDistrib_of_hasLaw hlaw i).comp hψ
+  obtain ⟨hindW, hident⟩ := iid_comp hψ hind hlaw
   have hvar : Var[ψ ∘ O 0; P] = Var[ψ; μ₁] := by
     rw [← variance_map hψ.aemeasurable (hlaw 0).aemeasurable, (hlaw 0).map_eq]
   have hmean : P[ψ ∘ O 0] = τ := by
@@ -368,20 +366,16 @@ theorem tendstoInMeasure_aipwVarianceEstimator {e m₀ m₁ : 𝒳 → ℝ}
       fun _ => Var[aipwScore T X Y e m₀ m₁; μ₁] := by
   set ψ := aipwScore T X Y e m₀ m₁ with hψdef
   have : IsProbabilityMeasure μ₁ := (hlaw 0).isProbabilityMeasure_iff.1 inferInstance
-  have hg : Measurable fun x => ψ x ^ 2 := hψ.pow_const 2
-  have hident : ∀ i, IdentDistrib (ψ ∘ O i) (ψ ∘ O 0) P P :=
-    fun i => (identDistrib_of_hasLaw hlaw i).comp hψ
-  have hident2 : ∀ i, IdentDistrib ((fun x => ψ x ^ 2) ∘ O i) ((fun x => ψ x ^ 2) ∘ O 0) P P :=
-    fun i => (identDistrib_of_hasLaw hlaw i).comp hg
-  have hint : Integrable (ψ ∘ O 0) P := (hlaw 0).integrable_comp (hψ2.integrable one_le_two)
-  have hint2 : Integrable ((fun x => ψ x ^ 2) ∘ O 0) P :=
-    (hlaw 0).integrable_comp hψ2.integrable_sq
-  have h1 := strong_law_ae_real (fun i => ψ ∘ O i) hint
-    (fun i j hij => (hind.comp (fun _ => ψ) (fun _ => hψ)).indepFun hij) hident
-  have h2 := strong_law_ae_real (fun i => (fun x => ψ x ^ 2) ∘ O i) hint2
-    (fun i j hij => (hind.comp (fun _ => fun x => ψ x ^ 2) (fun _ => hg)).indepFun hij) hident2
-  rw [(hlaw 0).integral_comp hψ.aestronglyMeasurable] at h1
-  rw [(hlaw 0).integral_comp hg.aestronglyMeasurable] at h2
+  have hslln : ∀ g : Ω₁ → ℝ, Measurable g → Integrable g μ₁ → ∀ᵐ ω ∂P,
+      Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n, g (O i ω)) atTop (𝓝 (∫ x, g x ∂μ₁)) := by
+    intro g hg hgi
+    obtain ⟨hindg, hidentg⟩ := iid_comp hg hind hlaw
+    have h := strong_law_ae_real (fun i => g ∘ O i) ((hlaw 0).integrable_comp hgi)
+      (fun i j hij => hindg.indepFun hij) hidentg
+    rw [(hlaw 0).integral_comp hg.aestronglyMeasurable] at h
+    simpa only [Function.comp_apply, div_eq_inv_mul] using h
+  have h1 := hslln ψ hψ (hψ2.integrable one_le_two)
+  have h2 := hslln (fun x => ψ x ^ 2) (hψ.pow_const 2) hψ2.integrable_sq
   set m := ∫ x, ψ x ∂μ₁
   set E₂ := ∫ x, ψ x ^ 2 ∂μ₁
   have hv : Var[ψ; μ₁] = E₂ - m ^ 2 := by
@@ -394,7 +388,6 @@ theorem tendstoInMeasure_aipwVarianceEstimator {e m₀ m₁ : 𝒳 → ℝ}
     · exact (((Finset.aemeasurable_fun_sum _ fun i _ => (hb i).pow_const 2).const_mul _).prodMk
         ((Finset.aemeasurable_fun_sum _ fun i _ => hb i).const_mul _)).aestronglyMeasurable
     · filter_upwards [h1, h2] with ω hω1 hω2
-      simp only [Function.comp_apply, div_eq_inv_mul] at hω1 hω2
       exact hω2.prodMk_nhds hω1
   set G : (ℝ × ℝ) × ℝ → ℝ := fun p => |p.1.1 - p.1.2 ^ 2 - Var[ψ; μ₁]| +
     (2 * (√p.1.1 * √p.2) + 2 * p.2 + 2 * (|p.1.2| * √p.2)) with hGdef

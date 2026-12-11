@@ -111,53 +111,40 @@ private theorem ends_bounded (P : Composition n) {x : ℕ}
 private def Cofinal (xs ys : List ℕ) : Prop :=
   (∀ x ∈ xs, ∃ y ∈ ys, x ≤ y) ∧ (∀ y ∈ ys, ∃ x ∈ xs, y ≤ x)
 
+/-- If every element of `as` exceeds `x` and lies below some element of `x :: bs`, then it lies
+below some element of `bs`. -/
+private theorem exists_ge_of_cons {x : ℕ} {as bs : List ℕ} (hx : ∀ v ∈ as, x < v)
+    (h : ∀ v ∈ as, ∃ w ∈ x :: bs, v ≤ w) : ∀ v ∈ as, ∃ w ∈ bs, v ≤ w := by
+  intro v hv
+  obtain ⟨w, hw, hvw⟩ := h v hv
+  exact ⟨w, by grind, hvw⟩
+
 private theorem merge_spec (xs ys : List ℕ) (hs : xs.Pairwise (· < ·)) (ht : ys.Pairwise (· < ·))
     (hc : Cofinal xs ys) : (merge xs ys).ret.Pairwise (· < ·) ∧
       (∀ v, v ∈ (merge xs ys).ret ↔ v ∈ xs ∨ v ∈ ys) ∧
         (merge xs ys).time.2 = xs.length + ys.length := by
-  fun_induction merge with
-  | case1 ys =>
+  fun_induction merge
+  case case1 ys =>
     have he : ys = [] := by cases ys <;> simp_all [Cofinal]; grind
     simp [he]
-  | case2 xs _ =>
+  case case2 xs _ =>
     have he : xs = [] := by cases xs <;> simp_all [Cofinal]; grind
     simp [he]
-  | case3 x xs y ys h ih =>
+  case' case3 x xs y ys h ih =>
     have hxy := compare_lt_iff_lt.mp h
-    have htail : Cofinal xs (y :: ys) := by
-      rcases hc with ⟨hl, hr⟩
-      refine ⟨fun v hv ↦ hl v (List.mem_cons_of_mem _ hv), ?_⟩
-      intro v hv
-      obtain ⟨w, hw, hvw⟩ := hr v hv
-      refine ⟨w, ?_, hvw⟩
-      grind [List.pairwise_cons]
-    obtain ⟨a, b, c⟩ := ih (List.pairwise_cons.mp hs).2 ht htail
-    simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.ret_map, TimeM.time_map, TimeM.time_tick,
-      Prod.snd_add, List.pairwise_cons, List.mem_cons, List.length_cons] at *
-    grind
-  | case4 x xs y ys h ih =>
+    obtain ⟨a, b, c⟩ := ih (List.pairwise_cons.mp hs).2 ht
+      ⟨(List.forall_mem_cons.mp hc.1).2, exists_ge_of_cons (by grind [List.pairwise_cons]) hc.2⟩
+  case' case4 x xs y ys h ih =>
     have hxy := compare_eq_iff_eq.mp h
     subst y
-    have drop (as bs : List ℕ) (ha : (x :: as).Pairwise (· < ·))
-        (hab : ∀ v ∈ x :: as, ∃ w ∈ x :: bs, v ≤ w) : ∀ v ∈ as, ∃ w ∈ bs, v ≤ w := by
-      intro v hv
-      obtain ⟨w, hw, hvw⟩ := hab v (List.mem_cons_of_mem _ hv)
-      exact ⟨w, by grind [List.pairwise_cons], hvw⟩
     obtain ⟨a, b, c⟩ := ih (List.pairwise_cons.mp hs).2 (List.pairwise_cons.mp ht).2
-      ⟨drop xs ys hs hc.1, drop ys xs ht hc.2⟩
-    simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.ret_map, TimeM.time_map, TimeM.time_tick,
-      Prod.snd_add, List.pairwise_cons, List.mem_cons, List.length_cons] at *
-    grind
-  | case5 x xs y ys h ih =>
+      ⟨exists_ge_of_cons (List.pairwise_cons.mp hs).1 (List.forall_mem_cons.mp hc.1).2,
+        exists_ge_of_cons (List.pairwise_cons.mp ht).1 (List.forall_mem_cons.mp hc.2).2⟩
+  case' case5 x xs y ys h ih =>
     have hyx := compare_gt_iff_gt.mp h
-    have htail : Cofinal (x :: xs) ys := by
-      rcases hc with ⟨hl, hr⟩
-      refine ⟨?_, fun v hv ↦ hr v (List.mem_cons_of_mem _ hv)⟩
-      intro v hv
-      obtain ⟨w, hw, hvw⟩ := hl v hv
-      refine ⟨w, ?_, hvw⟩
-      grind [List.pairwise_cons]
-    obtain ⟨a, b, c⟩ := ih hs (List.pairwise_cons.mp ht).2 htail
+    obtain ⟨a, b, c⟩ := ih hs (List.pairwise_cons.mp ht).2
+      ⟨exists_ge_of_cons (by grind [List.pairwise_cons]) hc.1, (List.forall_mem_cons.mp hc.2).2⟩
+  all_goals
     simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.ret_map, TimeM.time_map, TimeM.time_tick,
       Prod.snd_add, List.pairwise_cons, List.mem_cons, List.length_cons] at *
     grind

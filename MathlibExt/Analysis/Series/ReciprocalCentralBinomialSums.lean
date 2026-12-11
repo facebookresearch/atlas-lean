@@ -86,88 +86,63 @@ private theorem beta_nat (a b : ℕ) :
     push_cast
     field_simp
 
+/-- `∫₀¹ dt / (t² - t + 1) = 2π / (3√3)`, by completing the square
+`4(t² - t + 1) = (√3)² + (2t - 1)²` and integrating `1 / ((√3)² + x²)` over `[-1, 1]`. -/
+private theorem integral_inv_sq_sub_add_one :
+    ∫ t in (0:ℝ)..1, (t ^ 2 - t + 1)⁻¹ = 2 * Real.pi / (3 * Real.sqrt 3) := by
+  have hq : ∀ t : ℝ, (t ^ 2 - t + 1)⁻¹ = 4 * (Real.sqrt 3 ^ 2 + (2 * t - 1) ^ 2)⁻¹ := by
+    intro t
+    rw [show Real.sqrt 3 ^ 2 + (2 * t - 1) ^ 2 = 4 * (t ^ 2 - t + 1) by
+      rw [Real.sq_sqrt (by norm_num)]; ring, mul_inv, mul_inv_cancel_left₀ four_ne_zero]
+  simp_rw [hq]
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_comp_mul_sub (fun x => (Real.sqrt 3 ^ 2 + x ^ 2)⁻¹) two_ne_zero 1,
+    integral_inv_sq_add_sq (by positivity)]
+  norm_num
+  rw [neg_div, Real.arctan_neg, one_div (Real.sqrt 3), Real.arctan_inv_sqrt_three]
+  ring
+
 /-- The rational integral behind the first sum. -/
 private theorem integral_sum1 :
     ∫ t in (0:ℝ)..1, (1 - t) / (t ^ 2 - t + 1) = Real.pi * Real.sqrt 3 / 9 := by
-  set s : ℝ := Real.sqrt 3 with hs
-  have hs2 : s ^ 2 = 3 := by rw [hs, Real.sq_sqrt]; norm_num
-  have hspos : 0 < s := by rw [hs]; positivity
-  set G : ℝ → ℝ := fun t => -(1/2) * Real.log (t ^ 2 - t + 1) + (1 / s) * Real.arctan
-      ((2 * t - 1) / s) with hG
   have hden : ∀ t : ℝ, 0 < t ^ 2 - t + 1 := by
     intro t; nlinarith [sq_nonneg (2 * t - 1)]
-  have hderiv : ∀ t ∈ Set.uIcc (0:ℝ) 1, HasDerivAt G ((1 - t) / (t ^ 2 - t + 1)) t := by
-    intro t _
-    have h1 : HasDerivAt (fun t : ℝ => Real.log (t ^ 2 - t + 1))
-        ((2 * t - 1) / (t ^ 2 - t + 1)) t := by
-      have : HasDerivAt (fun t : ℝ => t ^ 2 - t + 1) (2 * t - 1) t := by
-        have := (hasDerivAt_pow 2 t)
-        simpa using ((this.sub (hasDerivAt_id t)).add_const 1)
-      simpa [div_eq_mul_inv] using this.log (ne_of_gt (hden t))
-    have h2 : HasDerivAt (fun t : ℝ => Real.arctan ((2 * t - 1) / s))
-        ((1 / (1 + ((2 * t - 1) / s) ^ 2)) * (2 / s)) t := by
-      have hin : HasDerivAt (fun t : ℝ => (2 * t - 1) / s) (2 / s) t := by
-        have : HasDerivAt (fun t : ℝ => 2 * t - 1) 2 t := by
-          simpa using ((hasDerivAt_id t).const_mul 2).sub_const 1
-        simpa [div_eq_mul_inv] using this.div_const s
-      exact (Real.hasDerivAt_arctan _).comp t hin
-    have := ((h1.const_mul (-(1/2))).add (h2.const_mul (1 / s)))
-    have hd : (t ^ 2 - t + 1) ≠ 0 := ne_of_gt (hden t)
-    have hsne : s ≠ 0 := ne_of_gt hspos
-    have hs2pos : (0:ℝ) < s ^ 2 + (2 * t - 1) ^ 2 := by
-      nlinarith [sq_nonneg (2 * t - 1), hs2]
-    have hX : (1 : ℝ) / (1 + ((2 * t - 1) / s) ^ 2) = s ^ 2 / (s ^ 2 + (2 * t - 1) ^ 2) := by
-      rw [div_pow, div_eq_div_iff (by positivity) (ne_of_gt hs2pos)]
-      field_simp
-    have hterm : 1 / s * (1 / (1 + ((2 * t - 1) / s) ^ 2) * (2 / s))
-        = 1 / (2 * (t ^ 2 - t + 1)) := by
-      rw [show 1 / s * (1 / (1 + ((2 * t - 1) / s) ^ 2) * (2 / s))
-            = 2 / s ^ 2 * (1 / (1 + ((2 * t - 1) / s) ^ 2)) by ring, hX]
-      simp only [hs2]
-      rw [div_mul_div_comm, div_eq_div_iff (by positivity)
-        (ne_of_gt (mul_pos two_pos (hden t)))]
-      ring
-    convert this using 1
-    rw [hterm]
-    field_simp
-    ring
-  have hcont : ContinuousOn (fun t : ℝ => (1 - t) / (t ^ 2 - t + 1)) (Set.uIcc 0 1) := by
-    apply ContinuousOn.div
-    · fun_prop
-    · fun_prop
-    · intro t _; exact ne_of_gt (hden t)
-  rw [integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]
-  simp only [hG]
-  have e1 : (1:ℝ) ^ 2 - 1 + 1 = 1 := by norm_num
-  have e0 : (0:ℝ) ^ 2 - 0 + 1 = 1 := by norm_num
-  rw [e1, e0]
-  have a1 : Real.arctan ((2 * (1:ℝ) - 1) / s) = Real.pi / 6 := by
-    rw [show (2 * (1:ℝ) - 1) / s = (Real.sqrt 3)⁻¹ by rw [hs]; ring, Real.arctan_inv_sqrt_three]
-  have a0 : Real.arctan ((2 * (0:ℝ) - 1) / s) = -(Real.pi / 6) := by
-    rw [show (2 * (0:ℝ) - 1) / s = -(Real.sqrt 3)⁻¹ by rw [hs]; ring, Real.arctan_neg,
-      Real.arctan_inv_sqrt_three]
-  rw [a1, a0, Real.log_one]
-  rw [show -(1/2) * (0:ℝ) + 1 / s * (Real.pi / 6) - (-(1/2) * 0 + 1 / s * -(Real.pi / 6))
-      = Real.pi / (3 * s) by ring]
-  rw [div_eq_div_iff (mul_ne_zero (by norm_num) (ne_of_gt hspos)) (by norm_num : (9:ℝ) ≠ 0)]
-  linear_combination (-3 * Real.pi) * hs2
+  -- the reflection `t ↦ 1 - t` fixes `t ^ 2 - t + 1`
+  have hrefl : ∫ t in (0:ℝ)..1, (1 - t) / (t ^ 2 - t + 1)
+      = ∫ t in (0:ℝ)..1, t / (t ^ 2 - t + 1) := by
+    have := intervalIntegral.integral_comp_sub_left (fun t : ℝ => t / (t ^ 2 - t + 1))
+      (a := 0) (b := 1) 1
+    norm_num at this
+    rw [← this]
+    congr 1; funext t; ring
+  have hsum : (∫ t in (0:ℝ)..1, (1 - t) / (t ^ 2 - t + 1))
+      + ∫ t in (0:ℝ)..1, t / (t ^ 2 - t + 1) = ∫ t in (0:ℝ)..1, (t ^ 2 - t + 1)⁻¹ := by
+    rw [← intervalIntegral.integral_add (μ := volume)
+      ((by fun_prop (disch := exact fun t => (hden t).ne') :
+        Continuous fun t : ℝ => (1 - t) / (t ^ 2 - t + 1)).intervalIntegrable 0 1)
+      ((by fun_prop (disch := exact fun t => (hden t).ne') :
+        Continuous fun t : ℝ => t / (t ^ 2 - t + 1)).intervalIntegrable 0 1)]
+    simp only [← add_div, sub_add_cancel, one_div]
+  have hhalf : ∫ t in (0:ℝ)..1, (1 - t) / (t ^ 2 - t + 1)
+      = (∫ t in (0:ℝ)..1, (t ^ 2 - t + 1)⁻¹) / 2 := by
+    rw [← hsum, ← hrefl]; ring
+  have hs2 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  rw [hhalf, integral_inv_sq_sub_add_one]
+  field_simp
+  linear_combination -3 * hs2
 
 /-- The rational integral behind the second sum. -/
 private theorem integral_sum2 :
     ∫ t in (0:ℝ)..1, (2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1)
       = 1 / 3 + 2 * Real.pi / (9 * Real.sqrt 3) := by
-  set s : ℝ := Real.sqrt 3 with hs
-  have hs2 : s ^ 2 = 3 := by rw [hs, Real.sq_sqrt]; norm_num
-  have hspos : 0 < s := by rw [hs]; positivity
   have hden : ∀ t : ℝ, 0 < t ^ 2 - t + 1 := by
     intro t; nlinarith [sq_nonneg (2 * t - 1)]
-  set G : ℝ → ℝ := fun t => 2 * (2 * t - 1) / (3 * (t ^ 2 - t + 1))
-      + (2 / (3 * s)) * Real.arctan ((2 * t - 1) / s) + -t with hG
-  have hderiv : ∀ t ∈ Set.uIcc (0:ℝ) 1,
-      HasDerivAt G (2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1) t := by
+  set G : ℝ → ℝ := fun t => 2 * (2 * t - 1) / (3 * (t ^ 2 - t + 1)) + -t with hG
+  -- `G` is a primitive of the integrand minus one third of `(t ^ 2 - t + 1)⁻¹`
+  have hderiv : ∀ t ∈ Set.uIcc (0:ℝ) 1, HasDerivAt G
+      (2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1 - (t ^ 2 - t + 1)⁻¹ / 3) t := by
     intro t _
     have hd : (t ^ 2 - t + 1) ≠ 0 := ne_of_gt (hden t)
-    have hsne : s ≠ 0 := ne_of_gt hspos
     have hf : HasDerivAt (fun t : ℝ => 2 * t - 1) 2 t := by
       simpa using ((hasDerivAt_id t).const_mul 2).sub_const 1
     have hnum : HasDerivAt (fun t : ℝ => 2 * (2 * t - 1)) 4 t := by
@@ -179,50 +154,30 @@ private theorem integral_sum2 :
       exact hgD.const_mul 3
     have hne3 : (3 * (t ^ 2 - t + 1) : ℝ) ≠ 0 := by positivity
     have hp1 := hnum.div hden3 hne3
-    have hp2 : HasDerivAt (fun t : ℝ => (2 / (3 * s)) * Real.arctan ((2 * t - 1) / s))
-        ((2 / (3 * s)) * ((1 / (1 + ((2 * t - 1) / s) ^ 2)) * (2 / s))) t := by
-      have hin : HasDerivAt (fun t : ℝ => (2 * t - 1) / s) (2 / s) t := by
-        simpa [div_eq_mul_inv] using hf.div_const s
-      exact ((Real.hasDerivAt_arctan _).comp t hin).const_mul (2 / (3 * s))
     have hp3 : HasDerivAt (fun t : ℝ => -t) (-1) t := by
       simpa using (hasDerivAt_id t).const_mul (-1 : ℝ)
-    have := (hp1.add hp2).add hp3
-    have hs2pos : (0:ℝ) < s ^ 2 + (2 * t - 1) ^ 2 := by
-      nlinarith [sq_nonneg (2 * t - 1), hs2]
-    have hX : (1 : ℝ) / (1 + ((2 * t - 1) / s) ^ 2) = s ^ 2 / (s ^ 2 + (2 * t - 1) ^ 2) := by
-      rw [div_pow, div_eq_div_iff (by positivity) (ne_of_gt hs2pos)]
-      field_simp
-    have harc : (2 / (3 * s)) * ((1 / (1 + ((2 * t - 1) / s) ^ 2)) * (2 / s))
-        = 1 / (3 * (t ^ 2 - t + 1)) := by
-      rw [show (2 / (3 * s)) * ((1 / (1 + ((2 * t - 1) / s) ^ 2)) * (2 / s))
-            = (4 / (3 * s ^ 2)) * (1 / (1 + ((2 * t - 1) / s) ^ 2)) by ring, hX]
-      simp only [hs2]
-      rw [div_mul_div_comm, div_eq_div_iff (by positivity)
-        (ne_of_gt (mul_pos (by norm_num) (hden t)))]
-      ring
+    have := hp1.add hp3
     convert this using 1
-    rw [harc]
+    set q := t ^ 2 - t + 1 with hq
     field_simp
+    rw [hq]
     ring
-  have hcont : ContinuousOn (fun t : ℝ => 2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1)
-      (Set.uIcc 0 1) := by
-    refine ContinuousOn.sub (ContinuousOn.sub ?_ ?_) (by fun_prop)
-    · apply ContinuousOn.div (by fun_prop) (by fun_prop)
-      intro t _; exact pow_ne_zero 2 (ne_of_gt (hden t))
-    · apply ContinuousOn.div (by fun_prop) (by fun_prop)
-      intro t _; exact ne_of_gt (hden t)
-  rw [integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]
-  simp only [hG]
-  have e1 : (1:ℝ) ^ 2 - 1 + 1 = 1 := by norm_num
-  have e0 : (0:ℝ) ^ 2 - 0 + 1 = 1 := by norm_num
-  rw [e1, e0]
-  have a1 : Real.arctan ((2 * (1:ℝ) - 1) / s) = Real.pi / 6 := by
-    rw [show (2 * (1:ℝ) - 1) / s = (Real.sqrt 3)⁻¹ by rw [hs]; ring, Real.arctan_inv_sqrt_three]
-  have a0 : Real.arctan ((2 * (0:ℝ) - 1) / s) = -(Real.pi / 6) := by
-    rw [show (2 * (0:ℝ) - 1) / s = -(Real.sqrt 3)⁻¹ by rw [hs]; ring, Real.arctan_neg,
-      Real.arctan_inv_sqrt_three]
-  rw [a1, a0]
-  ring
+  have hcont : Continuous fun t : ℝ =>
+      2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1 - (t ^ 2 - t + 1)⁻¹ / 3 := by
+    fun_prop (disch := intro t; first | exact (hden t).ne' | exact pow_ne_zero 2 (hden t).ne')
+  calc ∫ t in (0:ℝ)..1, (2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1)
+      = ∫ t in (0:ℝ)..1, ((2 / (t ^ 2 - t + 1) ^ 2 - 1 / (t ^ 2 - t + 1) - 1
+          - (t ^ 2 - t + 1)⁻¹ / 3) + (t ^ 2 - t + 1)⁻¹ / 3) := by simp only [sub_add_cancel]
+    _ = (G 1 - G 0) + (∫ t in (0:ℝ)..1, (t ^ 2 - t + 1)⁻¹) / 3 := by
+      rw [intervalIntegral.integral_add (μ := volume) (hcont.intervalIntegrable 0 1)
+        ((by fun_prop (disch := exact fun t => (hden t).ne') :
+          Continuous fun t : ℝ => (t ^ 2 - t + 1)⁻¹ / 3).intervalIntegrable 0 1),
+        integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable 0 1),
+        intervalIntegral.integral_div]
+    _ = 1 / 3 + 2 * Real.pi / (9 * Real.sqrt 3) := by
+      rw [integral_inv_sq_sub_add_one]
+      norm_num [hG]
+      ring
 
 /-- Alternating Basel sum: `∑ₙ (-1)ⁿ/(n+1)² = π²/12`. -/
 private theorem altZeta : HasSum (fun n : ℕ => (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ 2)
@@ -412,21 +367,8 @@ private theorem hasSum_sum1 :
       = fun m : ℕ => 1 / (((m + 1 : ℕ) : ℝ) * (Nat.choose (2 * (m + 1)) (m + 1) : ℝ)) := by
     funext m
     rw [beta_nat m (m + 1)]
-    have hle : m + 1 ≤ 2 * (m + 1) := by omega
-    have hsub : 2 * (m + 1) - (m + 1) = m + 1 := by omega
-    have hC := Nat.choose_mul_factorial_mul_factorial hle
-    rw [hsub] at hC
-    have e : m + (m + 1) + 1 = 2 * (m + 1) := by omega
-    rw [e]
-    have hCr : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ)
-        * (Nat.factorial (m + 1)) * (Nat.factorial (m + 1)) = (Nat.factorial (2 * (m + 1))) := by
-      exact_mod_cast hC
-    rw [← hCr, Nat.factorial_succ m]
-    have hCpos : 0 < Nat.choose (2 * (m + 1)) (m + 1) := Nat.choose_pos hle
-    have h1 : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ) ≠ 0 := by exact_mod_cast hCpos.ne'
-    have h2 : (Nat.factorial (m + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-    have h3 : (Nat.factorial m : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-    have h4 : ((m : ℝ) + 1) ≠ 0 := by positivity
+    have e : m + (m + 1) + 1 = m + 1 + (m + 1) := by omega
+    rw [e, two_mul (m + 1), Nat.cast_add_choose ℝ, Nat.factorial_succ m]
     push_cast
     field_simp
   rw [integral_sum1] at hInt
@@ -504,20 +446,8 @@ private theorem hasSum_sum2 :
         = (2 * (m : ℝ) + 3) * (t ^ (m + 1) * (1 - t) ^ (m + 1)) := fun t => by ring
     simp_rw [hc]
     rw [intervalIntegral.integral_const_mul, beta_nat (m + 1) (m + 1)]
-    have hle : m + 1 ≤ 2 * (m + 1) := by omega
-    have hsub : 2 * (m + 1) - (m + 1) = m + 1 := by omega
-    have hC := Nat.choose_mul_factorial_mul_factorial hle
-    rw [hsub] at hC
-    have hCr : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ)
-        * (Nat.factorial (m + 1)) * (Nat.factorial (m + 1)) = (Nat.factorial (2 * (m + 1))) := by
-      exact_mod_cast hC
-    have e : (m + 1) + (m + 1) + 1 = 2 * (m + 1) + 1 := by omega
-    rw [e, Nat.factorial_succ (2 * (m + 1))]
-    have hCpos : 0 < Nat.choose (2 * (m + 1)) (m + 1) := Nat.choose_pos hle
-    have h1 : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ) ≠ 0 := by exact_mod_cast hCpos.ne'
-    have h2 : (Nat.factorial (m + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+    rw [two_mul (m + 1), Nat.cast_add_choose ℝ, Nat.factorial_succ (m + 1 + (m + 1))]
     push_cast
-    rw [← hCr]
     field_simp
     ring
   rw [integral_sum2] at hInt
@@ -577,21 +507,8 @@ private theorem hasSum_sum3 :
     rw [show (fun t : ℝ => t ^ m * (1 - t) ^ (m + 1) / ((m : ℝ) + 1))
         = fun t : ℝ => (1 / ((m : ℝ) + 1)) * (t ^ m * (1 - t) ^ (m + 1)) by funext t; ring]
     rw [intervalIntegral.integral_const_mul, beta_nat m (m + 1)]
-    have hle : m + 1 ≤ 2 * (m + 1) := by omega
-    have hsub : 2 * (m + 1) - (m + 1) = m + 1 := by omega
-    have hC := Nat.choose_mul_factorial_mul_factorial hle
-    rw [hsub] at hC
-    have e : m + (m + 1) + 1 = 2 * (m + 1) := by omega
-    rw [e]
-    have hCr : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ)
-        * (Nat.factorial (m + 1)) * (Nat.factorial (m + 1)) = (Nat.factorial (2 * (m + 1))) := by
-      exact_mod_cast hC
-    rw [← hCr, Nat.factorial_succ m]
-    have hCpos : 0 < Nat.choose (2 * (m + 1)) (m + 1) := Nat.choose_pos hle
-    have h1 : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ) ≠ 0 := by exact_mod_cast hCpos.ne'
-    have h2 : (Nat.factorial (m + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-    have h3 : (Nat.factorial m : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-    have h4 : ((m : ℝ) + 1) ≠ 0 := by positivity
+    have e : m + (m + 1) + 1 = m + 1 + (m + 1) := by omega
+    rw [e, two_mul (m + 1), Nat.cast_add_choose ℝ, Nat.factorial_succ m]
     push_cast
     field_simp
   rw [integral_sum3] at hInt

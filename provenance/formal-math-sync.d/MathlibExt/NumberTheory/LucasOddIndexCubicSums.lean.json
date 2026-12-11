@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LucasOddIndexCubicSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3308556451595ec65cc8ce8e96b6fc581238fb9f7a01bdd64c4abfde84fb8b88", "rationale": "Move the proved `tsum_lucas_cube_odd_index` from WantedExt/NumberTheory/GibonacciPolynomialPowerSumsWanted.lean, preserving its name, statement, and docstring. Also: Expose and reuse evaluation-at-one bridges for Fibonacci and Lucas polynomials. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
