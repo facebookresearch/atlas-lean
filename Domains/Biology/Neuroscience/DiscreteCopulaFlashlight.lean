@@ -267,12 +267,19 @@ theorem countPMF_eq_sum [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (F : ι
     exact (quantile_eq _ (h₀ i) (h₁ i) _).2 ⟨h' i, h i⟩
 
 /-- For finitely many neurons, any copula law and any nondecreasing count CDFs cofinal below
-one, the exact count masses sum to one over all natural vectors, including unbounded supports.
+one, the real alternating rectangle differences sum to one over all natural vectors,
+including unbounded supports.
 
 Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, “Model Fitting”; normalization
 derived here for the discrete model, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
-theorem countPMF_normalized [Finite ι] (C : CopulaLaw ι) (F : ι → CountMargin) :
-    ∑' n, C.countPMF F n = 1 := (C.countPMF F).tsum_coe
+theorem countPMF_normalized [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (F : ι → CountMargin) :
+    HasSum (fun n : ι → ℕ => ∑ T ∈ (Finset.univ : Finset ι).powerset,
+      (-1 : ℝ) ^ T.card *
+        C.cdf (fun i => if i ∈ T then (F i).lower (n i) else (F i).value (n i))) 1 := by
+  let p := C.countPMF F
+  have h := ENNReal.hasSum_toReal p.tsum_coe_ne_top
+  rw [← ENNReal.tsum_toReal_eq p.apply_ne_top, p.tsum_coe, ENNReal.toReal_one] at h
+  simpa only [p, countPMF_eq_sum] using h
 
 /-- For a set `S` of coordinates, reflect the selected entries of a unit-cube vector as `1 - zᵢ`
 and leave all the others fixed. This acts on the uniform inputs, not on observed counts.
@@ -456,6 +463,7 @@ theorem survival_clayton (C : CopulaLaw Bool) (a : Ioi (0 : ℝ))
         (-1 / (a : ℝ)) := by
   rw [survival_cdf_pair, hC _ (fun i => unitInterval.pos_iff_ne_zero.2
     (fun h => (hu i).ne (unitInterval.symm_eq_zero.1 h)))]
+  simp only [unitInterval.coe_symm_eq]
 
 /-- If a bivariate copula has the Gumbel–Hougaard CDF with parameter `a ≥ 1` on positive
 coordinates, its full reflection at `u,v < 1` is `u+v-1` plus
@@ -473,6 +481,7 @@ theorem survival_gumbel (C : CopulaLaw Bool) (a : Ici (1 : ℝ))
         (-Real.log (1 - (u true : ℝ))) ^ (a : ℝ)) ^ (1 / (a : ℝ)))) := by
   rw [survival_cdf_pair, hC _ (fun i => unitInterval.pos_iff_ne_zero.2
     (fun h => (hu i).ne (unitInterval.symm_eq_zero.1 h)))]
+  simp only [unitInterval.coe_symm_eq]
 
 /-- A finite mixture of copula laws on the same cube is a copula law: the law is the sum
 of the component measures scaled by nonnegative weights whose sum is one. The components may

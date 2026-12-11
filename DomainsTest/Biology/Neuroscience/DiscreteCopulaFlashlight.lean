@@ -34,7 +34,7 @@ private noncomputable def diagonal : CopulaLaw Bool where
     (by fun_prop)
 
 -- Perfect dependence: the joint zero-count CDF is one half, not one quarter.
-example : (diagonal.countPMF (fun _ => twoCounts)).toMeasure.real (Iic (fun _ => 0)) = 1 / 2 := by
+private theorem joint_zero : (diagonal.countPMF (fun _ => twoCounts)).toMeasure.real (Iic (fun _ => 0)) = 1 / 2 := by
   rw [countPMF_cdf]
   change (volume.map (fun u : I => fun _ : Bool => u)).real (Iic (fun _ => half)) = _
   rw [map_measureReal_apply (by fun_prop) (by exact measurableSet_Iic)]
@@ -43,6 +43,18 @@ example : (diagonal.countPMF (fun _ => twoCounts)).toMeasure.real (Iic (fun _ =>
     exact ⟨fun h => h true, fun h _ => h⟩
   rw [h, measureReal_def, unitInterval.volume_Iic, ENNReal.toReal_ofReal half.2.1]
   rfl
+
+-- The unbounded count vector space includes an atom at the all-zero vector.
+example : ((diagonal.countPMF (fun _ => twoCounts)) (fun _ => 0)).toReal = 1 / 2 := by
+  have h : Iic (fun _ : Bool => (0 : ℕ)) = {fun _ => 0} := by
+    ext n
+    constructor
+    · intro hn
+      exact funext fun i => Nat.eq_zero_of_le_zero (hn i)
+    · rintro rfl
+      exact le_rfl
+  simpa only [h, measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+    using joint_zero
 
 -- The left face before observing count zero is zero, not the CDF at zero.
 example : twoCounts.lower 0 = 0 ∧ twoCounts.value 0 = half ∧ twoCounts.lower 1 = half := by
