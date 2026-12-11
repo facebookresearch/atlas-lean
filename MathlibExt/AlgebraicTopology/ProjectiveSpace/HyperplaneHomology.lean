@@ -34,13 +34,8 @@ local notation "step(" n ")" => TopCat.ofHom (CellAttachment.skeletonInclusion n
 
 private abbrev data (n : ℕ) := CellAttachment.exists_isPushout_diskBoundaryInclusion n
 
-private lemma embedding (n : ℕ) : IsEmbedding (step(n)) := by
-  let sq := (data n).choose_spec.choose_spec
-  have : CompactSpace lines(n) := inferInstanceAs (CompactSpace (ℙ ℂ (Fin n → ℂ)))
-  have : T2Space lines(n + 1) := inferInstanceAs (T2Space (ℙ ℂ (Fin (n + 1) → ℂ)))
-  exact ((CellAttachment.skeletonInclusion n).continuous.isClosedEmbedding
-    (Types.pushoutCocone_inr_injective_of_isColimit (sq.flip.map (forget TopCat)).isColimit
-      (boundaryEmbedding (2 * n)).injective)).isEmbedding
+private lemma embedding (n : ℕ) : IsEmbedding (step(n)) :=
+  (isClosedEmbedding_oldStage (data n).choose_spec.choose_spec).isEmbedding
 
 /-- **The successive projective hyperplane pair.**
 For $n\ge0$, take the space of complex lines in $n+1$ coordinates relative to the embedded
@@ -92,7 +87,7 @@ def relativeIso (n k : ℕ) (G : AddCommGrpCat.{0}) :
         (fun h => one_ne_zero (congrFun h 0))⟩
       exact (isZero_relativeSingularHomologyZero_of_pathConnectedSpace _ G P hne).isoZero
     | succ k =>
-      refine sphereBoundaryIso sq (embedding _) G k ≪≫
+      refine sphereBoundaryIso sq G k ≪≫
         (reducedSingularHomologyFunctor _ G k).mapIso es ≪≫ ?_
       by_cases h : k = m
       · subst k; rw [ite_eq_left e.symm]; exact reducedSphereHomologyIso G m

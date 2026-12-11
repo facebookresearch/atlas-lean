@@ -99,6 +99,20 @@ private theorem project_fixed (p : I × D) (h : p ∈ B) : project p = p := by
       rw [scale, h]; exact max_eq_right (by linarith [p.1.2.1])
   apply Prod.ext <;> apply Subtype.ext <;> simp [project, he]
 
+-- Disk coordinate of the cylinder projection, also used for attaching neighborhoods.
+@[no_expose] noncomputable def radialPath : C(I × D, D) := ContinuousMap.snd.comp project
+
+lemma radialPath_zero (z : D) : radialPath (0, z) = z :=
+  congrArg Prod.snd (project_fixed (0, z) (Or.inl rfl))
+
+lemma radialPath_boundary (t : I) (z : D) (hz : ‖z.val‖ = 1) : radialPath (t, z) = z :=
+  congrArg Prod.snd (project_fixed (t, z) (Or.inr hz))
+
+lemma norm_radialPath (t : I) (z : D) :
+    ‖(radialPath (t, z)).val‖ = ‖z.val‖ / max (1 - (t : ℝ) / 2) ‖z.val‖ := by
+  change ‖(scale (t, z))⁻¹ • z.val‖ = ‖z.val‖ / scale (t, z)
+  rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos (scale_pos _), div_eq_inv_mul]
+
 variable (E)
 
 /-- **Deforming the disk cylinder onto its bottom and side.** Let $D$ be the closed unit ball

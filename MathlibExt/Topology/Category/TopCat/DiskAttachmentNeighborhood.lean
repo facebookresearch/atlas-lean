@@ -11,7 +11,7 @@ module
 public import Mathlib.Topology.Category.TopCat.Sphere
 public import Mathlib.Topology.Homotopy.Equiv
 public import MathlibExt.Topology.Category.TopCat.PushoutComplement
-import Mathlib.Analysis.Normed.Module.Convex
+import MathlibExt.Topology.Homotopy.DiskCylinderRetraction
 import Mathlib.Topology.CompactOpen
 
 /-!
@@ -42,53 +42,36 @@ private lemma norm_le (x : Disk d) : rho x ≤ 1 := mem_closedBall_zero_iff.mp x
 private lemma norm_boundary (b : Boundary d) : rho (TopCat.diskBoundaryInclusion d b) = 1 :=
   mem_sphere_zero_iff_norm.mp b.down.property
 
--- Divide by a positive radius between the old radius and 1. At the final time this
--- sends the open outer shell to the sphere without ever moving the center discontinuously.
-private def den (t : I) (x : Disk d) : ℝ := max (1 - t.val / 2) (rho x)
-private lemma den_pos (t : I) (x : Disk d) : 0 < den t x :=
-  lt_of_lt_of_le (by linarith [t.property.2] : 0 < 1 - t.val / 2) (le_max_left ..)
-private lemma den_le (t : I) (x : Disk d) : den t x ≤ 1 :=
-  max_le (by linarith [t.property.1]) (norm_le x)
+private def stretch (t : I) (x : Disk d) : Disk d :=
+  .up (Metric.UnitBallCylinder.radialPath (t, x.down))
 
-private def stretch (t : I) (x : Disk d) : Disk d := .up ⟨(den t x)⁻¹ • x.down.val, by
-  rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos (den_pos t x),
-    inv_mul_le_iff₀ (den_pos t x), mul_one]
-  exact le_max_right ..⟩
-
-private lemma stretch_zero (x : Disk d) : stretch 0 x = x := by
-  apply ULift.ext; apply Subtype.ext
-  change (max (1 - (0 : ℝ) / 2) (rho x))⁻¹ • x.down.val = x.down.val
-  simp [max_eq_left (norm_le x)]
+private lemma stretch_zero (x : Disk d) : stretch 0 x = x :=
+  ULift.ext (Metric.UnitBallCylinder.radialPath_zero x.down)
 
 private lemma stretch_boundary (t : I) (b : Boundary d) :
-    stretch t (TopCat.diskBoundaryInclusion d b) = TopCat.diskBoundaryInclusion d b := by
-  apply ULift.ext; apply Subtype.ext
-  change (max (1 - t.val / 2) (rho (TopCat.diskBoundaryInclusion d b)))⁻¹ • _ = _
-  rw [norm_boundary, max_eq_right (by linarith [t.property.1])]; simp
+    stretch t (TopCat.diskBoundaryInclusion d b) = TopCat.diskBoundaryInclusion d b :=
+  ULift.ext (Metric.UnitBallCylinder.radialPath_boundary _ _ (norm_boundary b))
 
-private lemma norm_stretch (t : I) (x : Disk d) : rho (stretch t x) = (den t x)⁻¹ * rho x := by
-  change ‖(den t x)⁻¹ • x.down.val‖ = _
-  rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos (den_pos t x)]
+private lemma norm_stretch (t : I) (x : Disk d) :
+    rho (stretch t x) = rho x / max (1 - (t : ℝ) / 2) (rho x) :=
+  Metric.UnitBallCylinder.norm_radialPath t x.down
 
 private lemma stretch_stays (t : I) (x : Disk d) (hx : 1 / 2 < rho x) :
     1 / 2 < rho (stretch t x) := by
-  rw [norm_stretch, lt_inv_mul_iff₀ (den_pos t x)]
-  nlinarith [den_le t x]
+  have hp := lt_of_lt_of_le (by linarith : 0 < rho x) (le_max_right (1 - (t : ℝ) / 2) _)
+  rw [norm_stretch, lt_div_iff₀ hp]
+  linarith [max_le (by linarith [t.2.1] : 1 - (t : ℝ) / 2 ≤ 1) (norm_le x)]
 
 private lemma stretch_finishes (x : Disk d) (hx : 1 / 2 < rho x) :
     stretch 1 x ∈ range (TopCat.diskBoundaryInclusion.{0} d) := by
-  have h : den 1 x = rho x := by
-    change max (1 - (1 : ℝ) / 2) _ = _; exact max_eq_right (by linarith)
-  have e : rho (stretch 1 x) = 1 := by rw [norm_stretch, h, inv_mul_cancel₀ (by linarith)]
+  have e : rho (stretch 1 x) = 1 := by
+    rw [norm_stretch, max_eq_right (by change 1 - (1 : ℝ) / 2 ≤ rho x; linarith),
+      div_self (by linarith)]
   exact ⟨.up ⟨_, mem_sphere_zero_iff_norm.mpr e⟩, rfl⟩
 
-private lemma continuous_stretch : Continuous (fun p : Disk d × I => stretch p.2 p.1) := by
-  have hv : Continuous (fun p : Disk d × I => p.1.down.val) :=
-    continuous_subtype_val.comp (continuous_uliftDown.comp continuous_fst)
-  have ht : Continuous (fun p : Disk d × I => p.2.val) := continuous_subtype_val.comp continuous_snd
-  have h : Continuous (fun p : Disk d × I => den p.2 p.1) :=
-    (continuous_const.sub (ht.div_const 2)).max hv.norm
-  exact continuous_uliftUp.comp ((h.inv₀ (fun p => (den_pos p.2 p.1).ne')).smul hv |>.subtype_mk _)
+private lemma continuous_stretch : Continuous (fun p : Disk d × I => stretch p.2 p.1) :=
+  continuous_uliftUp.comp (Metric.UnitBallCylinder.radialPath.continuous.comp
+    (continuous_snd.prodMk (continuous_uliftDown.comp continuous_fst)))
 
 variable (sq : IsPushout a (TopCat.diskBoundaryInclusion.{0} d) r c)
 
@@ -107,8 +90,8 @@ old stage together with the image of the part of the disk of norm greater than $
 Membership pulls back to every point of $X$ and precisely that outer shell of the disk.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, proof of Lemma 2.34(a), p. 137, for the good-pair step
-of the cellular calculation. The radius and the explicit neighborhood are chosen here. -/
+author's online edition, Appendix, pp. 522–523, Proposition A.5, for the radial neighborhoods
+of CW subcomplexes. Here the collar width is $1/2$ and the old space is arbitrary. -/
 def neighborhood : Set Y := (radius sq) ⁻¹' Ioi (1 / 2)
 
 lemma isOpen_neighborhood : IsOpen (neighborhood sq) :=
@@ -162,24 +145,51 @@ private lemma finishes (y : neighborhood sq) : trajectories sq y.val 1 ∈ range
   · obtain ⟨b, hb⟩ := stretch_finishes x ((disk_mem_neighborhood sq x).mp (hx.symm ▸ y.property))
     rw [← hx, paths_right, ← hb]; exact ⟨a b, ConcreteCategory.congr_hom sq.w b⟩
 
+universe u
+
+private theorem pushoutClosedEmbedding {A D X Y : TopCat.{u}}
+    {a : A ⟶ X} {i : A ⟶ D} {r : X ⟶ Y} {c : D ⟶ Y}
+    (sq : IsPushout a i r c) (hi : IsClosedEmbedding i) : IsClosedEmbedding r := by
+  let H := sq.flip.map (forget TopCat)
+  have hr : Function.Injective r :=
+    Types.pushoutCocone_inr_injective_of_isColimit H.isColimit hi.injective
+  refine IsClosedEmbedding.isClosedEmbedding_iff_continuous_injective_isClosedMap.mpr
+    ⟨r.hom.continuous, hr, ?_⟩
+  intro F hF
+  have hpre : c ⁻¹' (r '' F) = i '' (a ⁻¹' F) := by
+    ext y; constructor
+    · rintro ⟨x, hx, he⟩
+      obtain ⟨z, iz, az⟩ :=
+        (Types.pushoutCocone_inl_eq_inr_iff_of_isColimit H.isColimit hi.injective y x).mp he.symm
+      have e : a z = x := az
+      exact ⟨z, show a z ∈ F from e.symm ▸ hx, iz⟩
+    · rintro ⟨z, hz, rfl⟩; exact ⟨a z, hz, ConcreteCategory.congr_hom sq.w z⟩
+  apply (TopCat.isQuotientMap_sumElim_of_isPushout sq).isCoinducing.isClosed_preimage.mp
+  rw [isClosed_sum_iff]
+  change IsClosed (r ⁻¹' (r '' F)) ∧ IsClosed (c ⁻¹' (r '' F))
+  rw [hpre, Set.preimage_image_eq _ hr]
+  exact ⟨hF, hi.isClosedMap _ (hF.preimage a.hom.continuous)⟩
+
+-- The usual inclusion, with the concrete topology on the bundled disk and its boundary.
+lemma boundaryEmbedding (d : ℕ) : IsClosedEmbedding (TopCat.diskBoundaryInclusion.{0} d) := by
+  have : T2Space (TopCat.disk.{0} d) := inferInstanceAs (T2Space (ULift _))
+  exact (TopCat.diskBoundaryInclusion.{0} d).hom.continuous.isClosedEmbedding
+    ((TopCat.mono_iff_injective _).mp inferInstance)
+
 include sq in
-/-- **The old stage has closed image after attaching a disk.**
+/-- **The old stage is closed and embedded after attaching a disk.**
 In the pushout of a disk-boundary inclusion along any attaching map, the image of the
-old stage is closed. No Hausdorff assumption on either space is needed.
+old stage is closed, and its map into the pushout is an embedding. No Hausdorff assumption
+on either space is needed.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Chapter 0, pp. 5–7, for the attachment construction. Closedness
-of the old-stage image for an arbitrary attaching space is derived here. -/
-lemma isClosed_oldStage : IsClosed (range r) := by
-  have e : range r = (radius sq) ⁻¹' ({1} : Set ℝ) := by
-    ext y; constructor
-    · rintro ⟨x, rfl⟩; exact radius_left sq x
-    · intro hy; rcases covers sq y with ⟨x, rfl⟩ | ⟨x, rfl⟩
-      · exact mem_range_self x
-      · have h : rho x = 1 := (radius_right sq x).symm.trans hy
-        let b : TopCat.diskBoundary.{0} d := .up ⟨x.down.val, mem_sphere_zero_iff_norm.mpr h⟩
-        exact ⟨a b, ConcreteCategory.congr_hom sq.w b⟩
-  rw [e]; exact isClosed_singleton.preimage (radius sq).hom.continuous
+author's online edition, Chapter 0, pp. 5–7, for the attachment construction. Closed embeddedness
+of the old stage for an arbitrary attaching space is derived here. -/
+lemma isClosedEmbedding_oldStage : IsClosedEmbedding r :=
+  pushoutClosedEmbedding sq (boundaryEmbedding d)
+
+include sq in
+lemma isClosed_oldStage : IsClosed (range r) := (isClosedEmbedding_oldStage sq).isClosed_range
 
 -- Keep the inclusion, not just an unspecified homotopy equivalence between these spaces.
 abbrev oldInclusion : C(X, neighborhood sq) := ⟨fun x => ⟨r x, old_mem_neighborhood sq x⟩,
@@ -197,8 +207,9 @@ and finishes in that stage. This formulation concerns the image of the old stage
 not require it to be nonempty.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.1, p. 114, and §2.2, p. 137, for the good-pair property in the
-CW setting. The explicit neighborhood and deformation for this pushout are derived here. -/
+author's online edition, Appendix, pp. 522–523, Proposition A.5, for the radial deformation
+of neighborhoods of CW subcomplexes; §2.1, p. 114, for the good-pair application to nonempty
+subcomplexes. The deformation for one disk attached to an arbitrary old space is derived here. -/
 theorem exists_deformation : ∃ H : C(I × neighborhood sq, neighborhood sq),
     (∀ z, H (0, z) = z) ∧ (∀ x t, H (t, oldInclusion sq x) = oldInclusion sq x) ∧
       ∀ z, (H (1, z)).val ∈ range r :=
@@ -206,14 +217,15 @@ theorem exists_deformation : ∃ H : C(I × neighborhood sq, neighborhood sq),
     fun x t => Subtype.ext (paths_left sq x t), finishes sq⟩
 
 /-- **The old stage retracts from the outer shell.**
-If the old stage embeds in a space obtained by attaching a unit disk, its inclusion into
+In a space obtained by attaching a unit disk, the inclusion of the old stage into
 the open outer-shell neighborhood is a homotopy equivalence. Its forward map is the old-stage
 inclusion, not an unspecified equivalence of the two spaces.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Chapter 0, pp. 5–7, for disk attachments, and §2.2, p. 137, for
-successive CW skeleta forming a good pair. This particular radial deformation is derived here. -/
-def oldEquiv (hr : IsEmbedding r) : ContinuousMap.HomotopyEquiv X (neighborhood sq) := by
+author's online edition, Appendix, pp. 522–523, Proposition A.5, for radial retraction onto
+a CW subcomplex. The comparison for an arbitrary old space is derived here. -/
+def oldEquiv : ContinuousMap.HomotopyEquiv X (neighborhood sq) := by
+  let hr := (isClosedEmbedding_oldStage sq).isEmbedding
   let rep : C(neighborhood sq, range r) := ⟨fun y => ⟨trajectories sq y.val 1, finishes sq y⟩,
     ((continuous_eval_const (1 : I)).comp ((trajectories sq).hom.continuous.comp
       continuous_subtype_val)).subtype_mk _⟩
@@ -229,6 +241,6 @@ def oldEquiv (hr : IsEmbedding r) : ContinuousMap.HomotopyEquiv X (neighborhood 
             map_zero_left := fun y => Subtype.ext (starts sq y.val)
             map_one_left := fun y => Subtype.ext (eq y).symm }
 
-lemma oldEquiv_toFun (hr : IsEmbedding r) : (oldEquiv sq hr).toFun = oldInclusion sq := by rfl
+lemma oldEquiv_toFun : (oldEquiv sq).toFun = oldInclusion sq := by rfl
 
 end AlgebraicTopology.DiskAttachment
