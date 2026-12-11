@@ -9,7 +9,7 @@ Let $C$ be a nonempty, norm-closed, bounded convex subset of a Hilbert space $H$
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 - [Convex and strictly convex functions](convex-and-strictly-convex-functions.md)
-- [Norm and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
+- [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
 - [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 
 ## Proof depends on

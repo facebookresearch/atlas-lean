@@ -9,7 +9,7 @@ Let $K$ be a nonempty bounded subset of a Hilbert space $H$, closed in the weak 
 - [Weak convergence gives convergence under every functional](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/forall-tendsto-of-tendsto-weak-space.md)
 - [Convergence under every functional gives weak convergence](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-of-forall-tendsto.md)
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
-- [Norm and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
+- [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
 
 ## Expansion
 

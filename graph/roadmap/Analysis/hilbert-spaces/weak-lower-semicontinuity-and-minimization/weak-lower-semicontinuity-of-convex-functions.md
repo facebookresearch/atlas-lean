@@ -6,7 +6,7 @@ Every convex function $F:H\to\mathbb R$ on a Hilbert space that is lower semicon
 
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Convex and strictly convex functions](convex-and-strictly-convex-functions.md)
-- [Norm and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
+- [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
 - [Weak convergence gives convergence under every functional](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/forall-tendsto-of-tendsto-weak-space.md)
 - [Convergence under every functional gives weak convergence](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-of-forall-tendsto.md)
 
