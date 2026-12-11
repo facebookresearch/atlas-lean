@@ -87339,6 +87339,7 @@
 "InformationTheory.shannonEntropy_mul_log_two": "e4432d68d09ebbda",
 "InformationTheory.shannonEntropy_mul_log_two_eq_add_finiteConditionalEntropy_snd": "da9d72f712e2f828",
 "InformationTheory.shannonEntropy_pure": "e14ec33fccf19d83",
+"InformationTheory.shtarkov_individual_regret": "9fb512849ff84da6",
 "InformationTheory.strictAntiOn_oneHotJensenShannon": "8e41f685e629812c",
 "InformationTheory.strictMonoOn_oneHotSpecificity": "4dd96c4549601457",
 "InformationTheory.sum_mul_log_map": "b90512e46593a455",
