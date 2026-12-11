@@ -61,6 +61,6 @@ example : ¬ Relation.ReflTransGen NNI tripod.shape (tripod.expand 3 center_inte
   omega
 
 example : Triangle tripod.shape (tripod.expand 3 center_internal).shape :=
-  ⟨tripod, 3, center_internal, rfl, rfl⟩
+  triangle_expand tripod 3 center_internal
 
 end Phylogenetics.UnrootedNetworkTest

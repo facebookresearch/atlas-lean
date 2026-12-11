@@ -58,20 +58,20 @@ def expandToClique {V : Type*} (G : SimpleGraph V) (v : V) :
   symm := ⟨by rintro (x | i) (y | j) h <;> exact h.symm⟩
   loopless := ⟨by rintro (x | i); exacts [G.loopless.irrefl _, not_not_intro rfl]⟩
 
-/-- In a simple graph, expanding `v` into a clique preserves the number of neighbors of each
+/-- In a simple graph, expanding `v` into a clique gives a bijection of neighbor sets at each
 old vertex `x ≠ v`. Its edge to `v`, if any, now ends at the tip indexed by `x`.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
-theorem card_neighborSet_expandToClique_inl {V : Type*}
+noncomputable def neighborEquiv_expandToClique_inl {V : Type*}
     (G : SimpleGraph V) (v : V) (x : {z // z ≠ v}) :
-    Nat.card ((G.expandToClique v).neighborSet (.inl x)) = Nat.card (G.neighborSet x.val) := by
+    (G.expandToClique v).neighborSet (.inl x) ≃ G.neighborSet x.val := by
   let f : ((G.expandToClique v).neighborSet (.inl x)) → G.neighborSet x.val := fun w =>
     match w with
     | ⟨.inl y, h⟩ => ⟨y.val, h⟩
     | ⟨.inr j, h⟩ => ⟨v, by
         rw [show x.val = j.val from h]
         exact G.adj_symm j.property⟩
-  apply Nat.card_congr (Equiv.ofBijective f ⟨?_, ?_⟩)
+  refine Equiv.ofBijective f ⟨?_, ?_⟩
   · rintro ⟨y | i, hy⟩ ⟨z | j, hz⟩ he
     all_goals apply Subtype.ext; have hv := congrArg Subtype.val he
     · exact congrArg Sum.inl (Subtype.ext hv)
@@ -84,18 +84,28 @@ theorem card_neighborSet_expandToClique_inl {V : Type*}
       exact ⟨⟨.inr ⟨x.val, hy.symm⟩, rfl⟩, rfl⟩
     · exact ⟨⟨.inl ⟨y, h⟩, hy⟩, rfl⟩
 
-/-- Each tip of the clique replacing `v` has as many neighbors as `v` had: one old vertex and
+/-- In a simple graph, expanding `v` into a clique preserves the number of neighbors of each
+old vertex `x ≠ v`. Its edge to `v`, if any, now ends at the tip indexed by `x`.
+On infinite neighbor sets `Nat.card` is zero on both sides.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
+theorem card_neighborSet_expandToClique_inl {V : Type*}
+    (G : SimpleGraph V) (v : V) (x : {z // z ≠ v}) :
+    Nat.card ((G.expandToClique v).neighborSet (.inl x)) = Nat.card (G.neighborSet x.val) :=
+  Nat.card_congr (G.neighborEquiv_expandToClique_inl v x)
+
+/-- Each tip of the clique replacing `v` has a neighbor set in bijection with the neighbors of `v`: one old vertex and
 all tips except itself.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
-theorem card_neighborSet_expandToClique_inr {V : Type*}
+noncomputable def neighborEquiv_expandToClique_inr {V : Type*}
     (G : SimpleGraph V) (v : V) (i : G.neighborSet v) :
-    Nat.card ((G.expandToClique v).neighborSet (.inr i)) = Nat.card (G.neighborSet v) := by
+    (G.expandToClique v).neighborSet (.inr i) ≃ G.neighborSet v := by
   let f : ((G.expandToClique v).neighborSet (.inr i)) → G.neighborSet v := fun w =>
     match w.val with
     | .inl _ => i
     | .inr j => j
-  apply Nat.card_congr (Equiv.ofBijective f ⟨?_, ?_⟩)
+  refine Equiv.ofBijective f ⟨?_, ?_⟩
   · rintro ⟨x | j, hx⟩ ⟨y | k, hy⟩ h
     all_goals apply Subtype.ext
     · exact congrArg Sum.inl (Subtype.ext ((show i.val = x.val from hx).symm.trans hy))
@@ -107,6 +117,16 @@ theorem card_neighborSet_expandToClique_inr {V : Type*}
     · subst j
       exact ⟨⟨.inl ⟨i.val, i.property.ne.symm⟩, rfl⟩, rfl⟩
     · exact ⟨⟨.inr j, h⟩, rfl⟩
+
+/-- Each tip of the clique replacing `v` has as many neighbors as `v` had: one old vertex and
+all tips except itself.
+On infinite neighbor sets `Nat.card` is zero on both sides.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Figure 3; derived here for any degree. -/
+theorem card_neighborSet_expandToClique_inr {V : Type*}
+    (G : SimpleGraph V) (v : V) (i : G.neighborSet v) :
+    Nat.card ((G.expandToClique v).neighborSet (.inr i)) = Nat.card (G.neighborSet v) :=
+  Nat.card_congr (G.neighborEquiv_expandToClique_inr v i)
 
 /-- Expanding a vertex with at least one neighbor into a clique preserves connectedness of a
 connected simple graph.

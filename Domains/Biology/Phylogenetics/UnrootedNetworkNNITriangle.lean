@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.NetworkMoves
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Domains.Biology.Phylogenetics.NumberedNetworkSpace
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.Cyclomatic
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Basic.Finite.Sum
 
@@ -23,19 +25,17 @@ within every tier suffices for connectivity of the whole space.
 
 @[expose] public section
 
-universe u
-
 namespace Phylogenetics
 
 /-- An unrooted binary network on `X` is a finite connected simple graph with distinct leaves
 labelled by `X`, each labelled vertex of degree one and every unlabelled vertex of degree three.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
-structure UnrootedNetwork (X : Type u) where
+structure UnrootedNetwork (X : Type) where
   /-- The vertices, including both the taxa and the unlabelled vertices.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
-  Vertex : Type u
+  Vertex : Type
   /-- The vertex carrier is finite.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2. -/
@@ -69,25 +69,26 @@ namespace UnrootedNetwork
 `|E| + 1 - |V|`.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 (tier index, expressed as cycle rank). -/
-noncomputable def reticulation {X : Type u} (N : UnrootedNetwork X) : ℕ :=
-  Nat.card N.graph.edgeSet + 1 - Nat.card N.Vertex
+noncomputable def reticulation {X : Type} (N : UnrootedNetwork X) : ℕ :=
+  @StatMech.Lattice.cyclomaticNumber _ N.graph (Fintype.ofFinite _) (Fintype.ofFinite _)
 
 /-- A finite connected unrooted binary network has reticulation number zero exactly when its
 underlying graph is a tree.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, proof of Theorem 3 and §5 (tier zero). -/
-theorem reticulation_eq_zero_iff_isTree {X : Type u} (N : UnrootedNetwork X) :
+theorem reticulation_eq_zero_iff_isTree {X : Type} (N : UnrootedNetwork X) :
     N.reticulation = 0 ↔ N.graph.IsTree := by
-  rw [SimpleGraph.isTree_iff_connected_and_card, and_iff_right N.connected, reticulation]
-  have := N.connected.card_vert_le_card_edgeSet_add_one
-  omega
+  let := Fintype.ofFinite N.Vertex
+  let := Fintype.ofFinite N.graph.edgeSet
+  exact (StatMech.Lattice.cyclomaticNumber_eq_zero_iff_isAcyclic N.connected).trans
+    ⟨fun h => ⟨N.connected, h⟩, fun h => h.isAcyclic⟩
 
 /-- Every finite connected unrooted binary network on `X` satisfies
 `|V| + 2 = 2 (|X| + r)`, where `r = |E| + 1 - |V|` is its reticulation number.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5, `2(|X| - 1 + i)` vertices in tier `i`;
 the cycle-rank form follows from the degree sum. -/
-theorem card_vertex_add_two {X : Type u} (N : UnrootedNetwork X) :
+theorem card_vertex_add_two {X : Type} (N : UnrootedNetwork X) :
     Nat.card N.Vertex + 2 = 2 * (Nat.card X + N.reticulation) := by
   classical
   let := Fintype.ofFinite N.Vertex
@@ -111,20 +112,25 @@ theorem card_vertex_add_two {X : Type u} (N : UnrootedNetwork X) :
   have hs' : 2 * Fintype.card N.graph.edgeSet + Fintype.card X * 2 =
       Fintype.card N.Vertex * 3 := by exact_mod_cast hs
   have hc := N.connected.card_vert_le_card_edgeSet_add_one
-  simp only [reticulation, Nat.card_eq_fintype_card] at hc ⊢
+  have hr : N.reticulation = Nat.card N.graph.edgeSet + 1 - Nat.card N.Vertex := by
+    let := Fintype.ofFinite N.graph.edgeSet
+    simp [reticulation, StatMech.Lattice.cyclomaticNumber, SimpleGraph.edgeFinset_card,
+      Nat.card_eq_fintype_card]
+  rw [hr]
+  simp only [Nat.card_eq_fintype_card] at hc ⊢
   omega
 
 /-- Two unrooted binary networks with the same leaf set have the same vertex count exactly when
  their reticulation numbers agree.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 (tiers). -/
-theorem card_vertex_eq_iff {X : Type u} (N M : UnrootedNetwork X) :
+theorem card_vertex_eq_iff {X : Type} (N M : UnrootedNetwork X) :
     Nat.card N.Vertex = Nat.card M.Vertex ↔ N.reticulation = M.reticulation := by
   have := N.card_vertex_add_two
   have := M.card_vertex_add_two
   omega
 
-private theorem exists_internal {X : Type u} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) :
+private theorem exists_internal {X : Type} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) :
     ∃ v : N.Vertex, v ∉ Set.range N.leaf := by
   by_contra! h
   have eq := Nat.card_congr (Equiv.ofBijective N.leaf ⟨N.leaf.injective, h⟩)
@@ -136,7 +142,7 @@ three pairwise adjacent tips, attaching each old neighbor to its own tip. Every 
 on its old vertex. Distinct external neighbors make the inserted triangle isolated.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 3 (`Δ⁺`). -/
-def expand {X : Type u} (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
+def expand {X : Type} (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
     UnrootedNetwork X where
   Vertex := {w : N.Vertex // w ≠ v} ⊕ N.graph.neighborSet v
   finite := by
@@ -160,7 +166,7 @@ def expand {X : Type u} (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.r
 one to its reticulation number.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 and Figure 3. -/
-theorem reticulation_expand {X : Type u}
+theorem reticulation_expand {X : Type}
     (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
     (N.expand v hv).reticulation = N.reticulation + 1 := by
   classical
@@ -175,71 +181,222 @@ theorem reticulation_expand {X : Type u}
   have := N.card_vertex_add_two
   omega
 
-/-- The network space on `X` consists of networks modulo graph isomorphisms that preserve the
-leaf labelled by each `x : X`; internal vertex names carry no information.
+open WantedExt.Biology.NNIDiameterWanted
 
-Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5, network space. -/
-def Shape (X : Type u) := Quot (fun N M : UnrootedNetwork X =>
-  ∃ e : N.graph ≃g M.graph, ∀ x : X, e (N.leaf x) = M.leaf x)
+private noncomputable def numbering {X : Type} (N : UnrootedNetwork X) :
+    N.Vertex ≃ Fin (Nat.card N.Vertex) := by
+  let := Fintype.ofFinite N.Vertex
+  exact Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card.symm)
 
-/-- The point of network space represented by the finite leaf-labelled network `N`.
+/-- Numbering the vertices of a finite network gives a representative in the network model used
+for NNI diameter bounds. The graph is transported along the numbering and leaf labels are
+carried along the same bijection.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5; Francis et al.,
+*Bounds for phylogenetic network space metrics*, doi:10.1007/s00285-017-1171-0. -/
+noncomputable def numbered {X : Type} (N : UnrootedNetwork X) : Network X := by
+  classical
+  let G := N.graph.comap N.numbering.symm
+  let e := SimpleGraph.Iso.comap N.numbering.symm N.graph
+  have d (w : Fin (Nat.card N.Vertex)) : G.degree w = Nat.card (N.graph.neighborSet
+      (N.numbering.symm w)) := by
+    rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
+    exact Nat.card_congr (e.mapNeighborSet w)
+  let f (x : X) : {w // G.degree w = 1} :=
+    ⟨N.numbering (N.leaf x), by rw [d, Equiv.symm_apply_apply, N.leaf_degree]⟩
+  have hf : Function.Bijective f := by
+    refine ⟨fun x y h => N.leaf.injective (N.numbering.injective (congrArg Subtype.val h)), ?_⟩
+    rintro ⟨w, hw⟩
+    have h : N.numbering.symm w ∈ Set.range N.leaf := by
+      by_contra h
+      rw [d, N.internal_degree _ h] at hw
+      contradiction
+    obtain ⟨x, hx⟩ := h
+    exact ⟨x, Subtype.ext (N.numbering.apply_eq_iff_eq_symm_apply.mpr hx)⟩
+  refine ⟨Nat.card N.Vertex, G, N.connected.map e.symm.toHom e.symm.toEquiv.surjective,
+    Equiv.ofBijective f hf, fun w => ?_⟩
+  rw [d]
+  by_cases h : N.numbering.symm w ∈ Set.range N.leaf
+  · obtain ⟨x, hx⟩ := h
+    exact Or.inl (hx ▸ N.leaf_degree x)
+  · exact Or.inr (N.internal_degree _ h)
+
+/-- Forgetting the numbering keeps the same graph on `Fin N.vertexCount`, the same leaves, and
+all their labels. The degree dichotomy gives degree three off the labelled leaves.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2; Francis et al.,
+*Bounds for phylogenetic network space metrics*, doi:10.1007/s00285-017-1171-0. -/
+def ofNumbered {X : Type} (N : Network X) : UnrootedNetwork X where
+  Vertex := Fin N.vertexCount
+  graph := N.graph
+  connected := N.connected
+  leaf := N.label.toEmbedding.trans (Function.Embedding.subtype _)
+  leaf_degree x := by
+    rw [Nat.card_eq_fintype_card, SimpleGraph.card_neighborSet_eq_degree]
+    exact (N.label x).property
+  internal_degree w hw := by
+    rw [Nat.card_eq_fintype_card, SimpleGraph.card_neighborSet_eq_degree]
+    refine (N.binary w).resolve_left (fun h => hw ?_)
+    exact ⟨N.label.symm ⟨w, h⟩, congrArg Subtype.val (N.label.apply_symm_apply ⟨w, h⟩)⟩
+
+/-- The common network space is the diameter model's quotient of numbered graphs by
+isomorphisms preserving each taxon label.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5. -/
-def shape {X : Type u} (N : UnrootedNetwork X) : Shape X := Quot.mk _ N
+abbrev Shape (X : Type) := NetworkClass X
 
-/-- Two shapes differ by one NNI when they have representatives with the same vertices and
-leaf embedding whose graphs differ by a single path interchange. Choosing representatives
-allows internal vertices to be renamed, not leaf labels.
+/-- A network on an arbitrary finite vertex type determines the class of its numbered
+representative, up to leaf-label-preserving isomorphism.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5. -/
+noncomputable def shape {X : Type} (N : UnrootedNetwork X) : Shape X := Quot.mk _ N.numbered
+
+/-- Forgetting the numbering of a representative and taking its shape returns the original
+leaf-labelled isomorphism class. Thus all states of the diameter model are represented.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5; derived here for the numbered model. -/
+@[simp] theorem shape_ofNumbered {X : Type} (N : Network X) :
+    (ofNumbered N).shape = Quot.mk Network.Iso N := by
+  let e := (ofNumbered N).numbering
+  apply Quot.sound
+  refine ⟨SimpleGraph.Iso.comap e.symm N.graph, fun x => ?_⟩
+  exact e.symm_apply_apply (N.label x).val
+
+/-- A single NNI between two distinct shapes is adjacency in the diameter model's operation
+graph: remove the outer edges of a four-vertex path, insert the absent cross-edges, preserve
+all leaf labels, and identify isomorphic representatives.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
-def NNI {X : Type u} (s t : Shape X) : Prop :=
-  ∃ (N : UnrootedNetwork X) (H : SimpleGraph N.Vertex) (hc : H.Connected)
-    (hl : ∀ x, Nat.card (H.neighborSet (N.leaf x)) = 1)
-    (hi : ∀ w, w ∉ Set.range N.leaf → Nat.card (H.neighborSet w) = 3),
-    s = N.shape ∧ t = shape ⟨N.Vertex, H, hc, N.leaf, hl, hi⟩ ∧ N.graph.IsNNI H
+abbrev NNI {X : Type} : Shape X → Shape X → Prop := (operationGraph (@IsNNIStep X)).Adj
 
-/-- A single NNI on leaf-labelled network shapes is reversible.
+/-- A single NNI between distinct leaf-labelled shapes is reversible.
 
-Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
-theorem NNI.symm {X : Type u} {s t : Shape X} (h : NNI s t) : NNI t s := by
-  obtain ⟨N, H, hc, hl, hi, rfl, rfl, h⟩ := h
-  let M : UnrootedNetwork X := ⟨N.Vertex, H, hc, N.leaf, hl, hi⟩
-  exact ⟨M, N.graph, N.connected, N.leaf_degree, N.internal_degree, rfl, rfl, h.symm⟩
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1. -/
+theorem NNI.symm {X : Type} {a b : Shape X} (h : NNI a b) : NNI b a := SimpleGraph.Adj.symm h
 
-private noncomputable def order {X : Type u} (s : Shape X) : ℕ :=
-  Quot.lift (fun N : UnrootedNetwork X => Nat.card N.Vertex)
-    (fun _ _ ⟨e, _⟩ => Nat.card_congr e.toEquiv) s
+private noncomputable def order {X : Type} (s : Shape X) : ℕ :=
+  Quot.lift Network.vertexCount (fun A B ⟨e, _⟩ => by simpa using Fintype.card_congr e.toEquiv) s
 
-/-- A finite NNI path between two networks with the same leaf set preserves reticulation number.
+private theorem order_eq_of_step {X : Type} {A B : Network X} (h : IsNNIStep A B) :
+    A.vertexCount = B.vertexCount := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, e, _⟩ := h
+  simpa using Fintype.card_congr e.toEquiv
+
+private theorem order_eq_of_path {X : Type} {a b : Shape X} (p : Relation.ReflTransGen NNI a b) :
+    order a = order b := by
+  have one {s t : Shape X} (h : NNI s t) : order s = order t := by
+    rcases h.2 with ⟨A, B, rfl, rfl, step⟩ | ⟨A, B, rfl, rfl, step⟩
+    · exact order_eq_of_step step
+    · exact (order_eq_of_step step).symm
+  induction p with
+  | refl => rfl
+  | tail _ h ih => exact ih.trans (one h)
+
+/-- Any finite path of NNIs between networks on the same leaf set preserves cycle rank.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1, 5. -/
-theorem reticulation_eq_of_nni_path {X : Type u} {A B : UnrootedNetwork X}
-    (p : Relation.ReflTransGen NNI A.shape B.shape) : A.reticulation = B.reticulation := by
-  apply (A.card_vertex_eq_iff B).mp
-  change order A.shape = order B.shape
-  have inv {s t : Shape X} (q : Relation.ReflTransGen NNI s t) : order s = order t := by
-    induction q with
-    | refl => rfl
-    | tail _ h ih =>
-      obtain ⟨N, H, hc, hl, hi, rfl, rfl, _⟩ := h
-      exact ih
-  exact inv p
+theorem reticulation_eq_of_nni_path {X : Type} {A B : UnrootedNetwork X}
+    (p : Relation.ReflTransGen NNI A.shape B.shape) : A.reticulation = B.reticulation :=
+  (A.card_vertex_eq_iff B).mp (order_eq_of_path p)
 
-/-- A positive triangle step between two network shapes expands one unlabelled vertex of a
-representative of the first into a triangle, producing a representative of the second.
+/-- A positive triangle step is an expansion in the shared diameter model. Its inverse map
+has a three-vertex clique over one cubic vertex and singleton fibers elsewhere, recovers all
+adjacencies between distinct old vertices, and fixes all leaf labels.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1 and Figure 3. -/
+def Triangle {X : Type} (s t : Shape X) : Prop := ∃ A B : Network X,
+  Quot.mk Network.Iso A = s ∧ Quot.mk Network.Iso B = t ∧ IsTriangleExpansion A B
+
+private def collapse {V : Type} {G : SimpleGraph V} (v : V) :
+    {w : V // w ≠ v} ⊕ G.neighborSet v → V := Sum.elim Subtype.val (fun _ => v)
+
+private theorem collapse_adj {V : Type} (G : SimpleGraph V) (v x y : V) :
+    G.Adj x y ↔ x ≠ y ∧ ∃ a b, collapse (G := G) v a = x ∧ collapse v b = y ∧
+      (G.expandToClique v).Adj a b := by
+  constructor
+  · intro h
+    refine ⟨h.ne, ?_⟩
+    by_cases hx : x = v
+    · subst x
+      exact ⟨.inr ⟨y, h⟩, .inl ⟨y, h.ne.symm⟩, rfl, rfl, rfl⟩
+    by_cases hy : y = v
+    · subst y
+      exact ⟨.inl ⟨x, hx⟩, .inr ⟨x, h.symm⟩, rfl, rfl, rfl⟩
+    · exact ⟨.inl ⟨x, hx⟩, .inl ⟨y, hy⟩, rfl, rfl, h⟩
+  · rintro ⟨hne, a | j, b | k, rfl, rfl, hab⟩
+    · exact hab
+    · exact (show a.val = k.val from hab) ▸ G.adj_symm k.property
+    · exact (show j.val = b.val from hab) ▸ j.property
+    · exact (hne rfl).elim
+
+/-- Expanding any unlabelled vertex is one positive triangle step of the numbered-network model:
+collapsing its three tips recovers the original graph and all its taxon labels.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 3. -/
-def Triangle {X : Type u} (s t : Shape X) : Prop :=
-  ∃ (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf),
-    s = N.shape ∧ t = (N.expand v hv).shape
+theorem triangle_expand {X : Type} (N : UnrootedNetwork X) (v : N.Vertex)
+    (hv : v ∉ Set.range N.leaf) : Triangle N.shape (N.expand v hv).shape := by
+  classical
+  let M := N.expand v hv
+  let e := N.numbering
+  let d := M.numbering
+  let f (w : Fin (Nat.card M.Vertex)) := e (collapse (G := N.graph) v (d.symm w))
+  have fp (a : M.Vertex) : f (d a) = e (collapse (G := N.graph) v a) := by simp [f]
+  have hadj (a b : M.Vertex) : M.numbered.graph.Adj (d a) (d b) ↔ M.graph.Adj a b := by
+    change M.graph.Adj (d.symm (d a)) (d.symm (d b)) ↔ _
+    simp
+  refine ⟨N.numbered, M.numbered, rfl, rfl, e v, ?_, f, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
+    let iso := SimpleGraph.Iso.comap e.symm N.graph
+    have h := Nat.card_congr (iso.mapNeighborSet (e v))
+    change Nat.card (N.numbered.graph.neighborSet (e v)) =
+      Nat.card (N.graph.neighborSet (e.symm (e v))) at h
+    rwa [e.symm_apply_apply, N.internal_degree v hv] at h
+  · let g (j : N.graph.neighborSet v) : ↥(f ⁻¹' {e v}) := ⟨d (.inr j), fp _⟩
+    have bij : Function.Bijective g := by
+      refine ⟨fun i j h => Sum.inr.inj (d.injective (congrArg Subtype.val h)), ?_⟩
+      rintro ⟨z, hz⟩
+      obtain ⟨a | j, rfl⟩ := d.surjective z
+      · exact (a.property (e.injective ((fp _).symm.trans hz))).elim
+      · exact ⟨j, rfl⟩
+    exact (Nat.card_congr (Equiv.ofBijective g bij)).symm.trans (N.internal_degree v hv)
+  · intro w hw
+    obtain ⟨b, rfl⟩ := e.surjective w
+    have hb : b ≠ v := fun h => hw (congrArg e h)
+    refine ⟨d (.inl ⟨b, hb⟩), fp _, ?_⟩
+    intro z hz
+    obtain ⟨a | j, rfl⟩ := d.surjective z
+    · exact congrArg (fun x => d (Sum.inl x)) (Subtype.ext (e.injective ((fp _).symm.trans hz)))
+    · exact (hw (hz.symm.trans (fp _))).elim
+  · intro a b ha hb hab
+    obtain ⟨a | j, rfl⟩ := d.surjective a
+    · exact (a.property (e.injective ((fp _).symm.trans ha))).elim
+    obtain ⟨b | k, rfl⟩ := d.surjective b
+    · exact (b.property (e.injective ((fp _).symm.trans hb))).elim
+    exact (hadj _ _).mpr (show j ≠ k from fun h => hab (congrArg (fun i => d (Sum.inr i)) h))
+  · intro x y
+    obtain ⟨x, rfl⟩ := e.surjective x
+    obtain ⟨y, rfl⟩ := e.surjective y
+    change N.graph.Adj (e.symm (e x)) (e.symm (e y)) ↔ _
+    rw [e.symm_apply_apply, e.symm_apply_apply, collapse_adj N.graph v]
+    constructor
+    · rintro ⟨hne, a, b, ha, hb, h⟩
+      exact ⟨e.injective.ne hne, d a, d b, (fp a).trans (congrArg e ha),
+        (fp b).trans (congrArg e hb), (hadj a b).mpr h⟩
+    · rintro ⟨hne, a, b, ha, hb, h⟩
+      obtain ⟨a, rfl⟩ := d.surjective a
+      obtain ⟨b, rfl⟩ := d.surjective b
+      exact ⟨fun he => hne (congrArg e he), a, b, e.injective ((fp _).symm.trans ha),
+        e.injective ((fp _).symm.trans hb), (hadj _ _).mp h⟩
+  · intro x
+    exact fp (M.leaf x)
 
 /-- A network step is one NNI, one triangle expansion, or the inverse of one triangle expansion
 (the contraction of an isolated triangle).
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§1–2 and Figure 3. -/
-def Move {X : Type u} (s t : Shape X) : Prop := NNI s t ∨ Triangle s t ∨ Triangle t s
+def Move {X : Type} (s t : Shape X) : Prop := NNI s t ∨ Triangle s t ∨ Triangle t s
 
-private theorem reverseNNI {X : Type u} {s t : Shape X} (p : Relation.ReflTransGen NNI s t) :
+private theorem reverseNNI {X : Type} {s t : Shape X} (p : Relation.ReflTransGen NNI s t) :
     Relation.ReflTransGen NNI t s := by
   induction p with
   | refl => exact .refl
@@ -253,7 +410,7 @@ networks with equal vertex count. The proof inducts on their common reticulation
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorem 3, Observations 1–3 and the induction
 on pp. 15–16. -/
-theorem nni_connected_of_triangle_reductions {X : Type u}
+theorem nni_connected_of_triangle_reductions {X : Type}
     (trees : ∀ A B : UnrootedNetwork X, A.reticulation = 0 → B.reticulation = 0 →
       Relation.ReflTransGen NNI A.shape B.shape)
     (expose : ∀ A : UnrootedNetwork X, 0 < A.reticulation →
@@ -284,13 +441,12 @@ theorem nni_connected_of_triangle_reductions {X : Type u}
       rw [reticulation_expand] at hr hs
       have base := ih P Q (by omega) (by omega)
       obtain ⟨z, hz, lifted⟩ := liftPath base
-        (show Triangle P.shape (P.expand v hv).shape from ⟨P, v, hv, rfl, rfl⟩)
-      have last := slide _ _ _ hz (show Triangle Q.shape (Q.expand w hw).shape from
-        ⟨Q, w, hw, rfl, rfl⟩)
+        (triangle_expand P v hv)
+      have last := slide _ _ _ hz (triangle_expand Q w hw)
       exact pv.trans (lifted.trans (last.trans (reverseNNI qw)))
   exact aux N.reticulation N M rfl ((N.card_vertex_eq_iff M).mp h).symm
 
-private theorem pad {X : Type u} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) (k : ℕ) :
+private theorem pad {X : Type} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) (k : ℕ) :
     ∃ M : UnrootedNetwork X, M.reticulation = N.reticulation + k ∧
       Relation.ReflTransGen Triangle N.shape M.shape := by
   induction k with
@@ -298,7 +454,7 @@ private theorem pad {X : Type u} (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X)
   | succ k ih =>
     obtain ⟨M, hr, hp⟩ := ih
     obtain ⟨v, hv⟩ := M.exists_internal hX
-    refine ⟨M.expand v hv, ?_, hp.tail ⟨M, v, hv, rfl, rfl⟩⟩
+    refine ⟨M.expand v hv, ?_, hp.tail (triangle_expand M v hv)⟩
     rw [reticulation_expand, hr]
     omega
 
@@ -309,7 +465,7 @@ common tier and reverses the expansions at the other end.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorems 3–4 and §5; the implication via
 upward triangle expansions is derived here. -/
-theorem moves_connected_of_nni_connected {X : Type u} (hX : 3 ≤ Nat.card X)
+theorem moves_connected_of_nni_connected {X : Type} (hX : 3 ≤ Nat.card X)
     (htier : ∀ A B : UnrootedNetwork X, Nat.card A.Vertex = Nat.card B.Vertex →
       Relation.ReflTransGen NNI A.shape B.shape) (N M : UnrootedNetwork X) :
     Relation.ReflTransGen Move N.shape M.shape := by
