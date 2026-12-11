@@ -209,10 +209,10 @@ theorem exists_basis_section_iff :
     obtain ⟨s, hs⟩ := h1
     exact ⟨s, (basisAt_iff L R e s).mpr (hs ▸ isUnit_one)⟩
 
-/-- **A basis section of a local system.**
-For a system $F$ of modules over a commutative ring $R$ on a space $X$, a basis section is a
-family preserved by path transport such that, at every $y\in X$, taking scalar multiples of
-the section value gives a bijection $R\to F_y$.
+/-- **Existence of a basis section of a local system.**
+A system $F$ of modules over a commutative ring $R$ on a space $X$ admits a basis section
+if there exists a family $(s_y)_{y\in X}$ preserved by every path transport such that, for
+all $y\in X$, the map $a\mapsto a s_y$ is a bijection from $R$ to $F_y$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 235, for a section with generator values in the orientation system.
