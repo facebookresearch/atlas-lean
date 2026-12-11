@@ -35,9 +35,9 @@ $|h|<\sqrt{1+a^2}$, put $d=(a-i)^{-1}$, where $i^2=-1$. The real series with ter
 $\operatorname{Im}((-1)^n d^{n+1})h^n$, starting at $n=0$, sums to
 $1/(1+(a+h)^2)$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(a), p. 161,
-https://www.jirka.org/ra/. The coefficient formula and the explicit interval are derived
-here in answering the exercise. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.2(a), p. 161, https://www.jirka.org/ra/. The coefficient formula and the
+explicit interval are derived here in answering the exercise. -/
 theorem hasSum_inv_one_add_sq_at_center {a h : ℝ} (hh : |h| < √(1 + a ^ 2)) :
     HasSum (fun n : ℕ ↦ (((-1 : ℂ) ^ n * ((a : ℂ) - Complex.I)⁻¹ ^ (n + 1)).im * h ^ n))
       (1 + (a + h) ^ 2)⁻¹ := by
@@ -77,9 +77,10 @@ $a$, write $d=(a-i)^{-1}$, where $i^2=-1$. The power series with real coefficien
 $c_n=\operatorname{Im}((-1)^n d^{n+1})$, for $n\ge0$, has radius at least $\sqrt{1+a^2}$.
 It represents $x\mapsto 1/(1+x^2)$ about $a$ throughout $|x-a|<\sqrt{1+a^2}$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(a), p. 161,
-https://www.jirka.org/ra/. The exercise asks for an expansion at every real center; these
-coefficients and the stated interval of convergence are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.2(a), p. 161, https://www.jirka.org/ra/. The exercise asks for an expansion
+at every real center; these coefficients and the stated interval of convergence are derived
+here. -/
 theorem hasFPowerSeriesOnBall_inv_one_add_sq (a : ℝ) :
     HasFPowerSeriesOnBall (fun x : ℝ ↦ (1 + x ^ 2)⁻¹)
       (ofScalars ℝ fun n ↦ (((-1 : ℂ) ^ n) * ((a : ℂ) - Complex.I)⁻¹ ^ (n + 1)).im)
@@ -141,8 +142,9 @@ private lemma origin_hasSeries : HasFPowerSeriesOnBall (fun x : ℝ ↦ (1 + x ^
 /-- **Taylor radius of the reciprocal quadratic at zero.** Any real power series representing
 $x\mapsto 1/(1+x^2)$ on a neighborhood of zero and centered there has radius of convergence $1$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.2(b), p. 161,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.2(b), p. 161, https://www.jirka.org/ra/. The problem specifies the
+expansion at zero; the formulation for any series representing the same germ is derived here. -/
 theorem radius_eq_one_of_hasFPowerSeriesAt_inv_one_add_sq {p : FormalMultilinearSeries ℝ ℝ ℝ}
     (hp : HasFPowerSeriesAt (fun x : ℝ ↦ (1 + x ^ 2)⁻¹) p 0) : p.radius = 1 := by
   rw [hp.eq_formalMultilinearSeries origin_hasSeries.hasFPowerSeriesAt]
