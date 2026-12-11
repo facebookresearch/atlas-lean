@@ -280,7 +280,10 @@ theorem Column.invasionRate_iff_of_disjoint (m : Column) (i : Bool) (v : ℝ →
   unfold Column.InvasionRate
   have he (x : ℝ) : m.photons (!i) x (fun j => if j = i then ∫ y in 0..x, v y else 0) =
       m.photons (!i) x 0 := m.photons_eq_of_disjoint (!i) x h (by cases i <;> rfl)
-  simp only [Column.invasionPotential, Column.netGrowth, he]
+  have eqPot : m.invasionPotential i v = fun x => m.netGrowth (!i) x 0 := by
+    funext x
+    simp only [Column.invasionPotential, Column.netGrowth, he]
+  rw [eqPot]
 
 /-- A principal invasion eigenvalue `μ` gives a positive separated mode `U(t,x)=exp(-μt)φ(x)`
 for the invader equation linearized at the resident. Its spatial flux `J` is zero at both ends,
@@ -302,7 +305,8 @@ theorem Column.linearized_invader_mode {m : Column} {i : Bool} {v : ℝ → ℝ}
         HasDerivAt J ((-μ - m.invasionPotential i v x) * u t x) x := by
   obtain ⟨φ, ⟨_, F, hF, hF₀, hFL, hφ', hF'⟩, hφ⟩ := hμ.1
   refine ⟨φ, hφ, ?_⟩
-  intro t
+  intro u t
+  dsimp only [u]
   let c := Real.exp (-μ * t)
   refine ⟨fun x => c * F x, continuousOn_const.mul hF, by simp [hF₀], by simp [hFL], ?_, ?_⟩
   · intro x hx
