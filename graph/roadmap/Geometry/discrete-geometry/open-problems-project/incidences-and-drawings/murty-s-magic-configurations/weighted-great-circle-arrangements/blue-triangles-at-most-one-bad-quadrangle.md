@@ -11,7 +11,7 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles, 
 ## Proof depends on
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
-- [Four blue circles give the dual of the failed Fano configuration](failed-fano-four-blue-circles.md)
+- [Four blue great circles force the failed Fano dual](four-blue-circles-failed-fano-dual.md)
 
 ## Expansion
 
