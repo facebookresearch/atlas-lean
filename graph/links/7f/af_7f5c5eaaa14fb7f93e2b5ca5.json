@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/search-call-bound.md"}], "id": "af_7f5c5eaaa14fb7f93e2b5ca5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/search-call-bound.md"}], "id": "af_7f5c5eaaa14fb7f93e2b5ca5", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.RecursiveCallBoundWanted.recursive_call_bound"}}]}
