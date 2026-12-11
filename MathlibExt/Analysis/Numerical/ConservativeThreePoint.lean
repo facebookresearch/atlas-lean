@@ -57,8 +57,16 @@ private theorem summable_interfaceFlux {F : ℝ × ℝ → ℝ}
       exact max_le (le_add_of_nonneg_right (norm_nonneg _))
         (le_add_of_nonneg_left (norm_nonneg _))
 
-/-- On the integer grid, a locally Lipschitz flux vanishing at zero preserves the
-sum of a summable state. The interface flux is summable, and its differences sum to zero. -/
+/-- Let `u : ℤ → ℝ` be summable and let `F : ℝ × ℝ → ℝ` be locally Lipschitz with
+`F (0, 0) = 0`. For any `ratio : ℝ`, the interface flux `j ↦ F (u j, u (j + 1))`
+is summable, the sum of its outgoing-minus-incoming differences is zero, and one step
+`threePointUpdate F ratio u` is summable with the same sum as `u`.
+
+The flux-difference form and cancellation of shared interface fluxes are from R. J. LeVeque,
+[*Finite Volume Methods for Hyperbolic Problems*](https://doi.org/10.1017/CBO9780511791253)
+(2002), §4.1, (4.7)–(4.8), and §12.9
+(see the [errata for (4.8)](https://www.clawpack.org/fvmhp_materials/errata.html)).
+The summability of the interface flux and updated state on `ℤ` is established here. -/
 public theorem threePointUpdate_tsum_eq
     (F : ℝ × ℝ → ℝ) (ratio : ℝ) (u : ℤ → ℝ)
     (hlocal : LocallyLipschitz F) (hF0 : F (0, 0) = 0) (hu : Summable u) :
@@ -88,8 +96,16 @@ public theorem threePointUpdate_tsum_eq
   rw [hstep, hu.tsum_sub ((hg.sub hb).mul_left ratio), (hg.sub hb).tsum_mul_left,
     hz, mul_zero, sub_zero]
 
-/-- On a nonempty periodic grid, the flux differences telescope and one step preserves
-the sum of the state for any flux and any ratio. -/
+/-- On the periodic grid `ZMod N` with `N ≠ 0`, for every state `u : ZMod N → ℝ`,
+flux `F : ℝ × ℝ → ℝ`, and `ratio : ℝ`, the finite sum of outgoing-minus-incoming flux
+differences is zero, and one step `threePointUpdate F ratio u` has the same sum as `u`.
+
+The flux-difference form and cancellation of shared interface fluxes are from R. J. LeVeque,
+[*Finite Volume Methods for Hyperbolic Problems*](https://doi.org/10.1017/CBO9780511791253)
+(2002), §4.1, (4.7)–(4.8), and §12.9
+(see the [errata for (4.8)](https://www.clawpack.org/fvmhp_materials/errata.html)).
+Here the cancellation is applied on a finite periodic grid, where every interface is
+counted once in each direction. -/
 public theorem threePointUpdate_sum_eq
     (N : ℕ) [NeZero N] (F : ℝ × ℝ → ℝ) (ratio : ℝ) (u : ZMod N → ℝ) :
     (∑ j : ZMod N, (F (u j, u (j + 1)) - F (u (j - 1), u j))) = 0 ∧
@@ -126,7 +142,7 @@ The summability assertion on the integer grid is established here.
 
 Source for conservation form and telescoping: R. J. LeVeque,
 *Finite Volume Methods for Hyperbolic Problems*, Cambridge University
-Press, 2002, §4.1, pp. 64–67, and §12.9, pp. 237–239,
+Press, 2002, §4.1, pp. 64–66, and §12.9, pp. 237–239,
 https://doi.org/10.1017/CBO9780511791253. -/
 public theorem threePoint_mass_eq
     (f : ℝ → ℝ) (_hf : Continuous f)
