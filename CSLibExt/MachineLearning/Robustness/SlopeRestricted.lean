@@ -22,12 +22,11 @@ namespace Cslib.MachineLearning.Robustness
 
 open Matrix
 
-/-- **Slope-restricted function.** For real numbers $\alpha$ and $\beta$, a function
+/-- **Slope-restricted function.** For real $0 \le \alpha \le \beta$, a function
 $\phi : \mathbb{R} \to \mathbb{R}$ is slope-restricted on $[\alpha, \beta]$ if every difference
 quotient lies in $[\alpha, \beta]$: for all real $x \ne y$,
-$\alpha \le (\phi(x) - \phi(y))/(x - y) \le \beta$. The page fixes $0 \le \alpha \le \beta$; the
-predicate is defined for all real $\alpha$ and $\beta$, and no function satisfies it when
-$\alpha > \beta$.
+$\alpha \le (\phi(x) - \phi(y))/(x - y) \le \beta$. The bound proofs `_hα` and `_hαβ` fix the
+interval's domain; the difference-quotient test does not inspect them.
 
 Source: M. Fazlyab, A. Robey, H. Hassani, M. Morari and G. J. Pappas, *Efficient and accurate
 estimation of Lipschitz constants for deep neural networks*, NeurIPS 2019, §2.2, Definition 1,
@@ -35,21 +34,21 @@ p. 3,
 <https://proceedings.neurips.cc/paper_files/paper/2019/hash/95e1533eb1b20a97777749fb94fdb944-Abstract.html>.
 The source takes $0 \le \alpha < \beta < \infty$ and writes the quotient for all $x, y$; the
 page allows $\alpha = \beta$ and asks for distinct $x, y$. -/
-def SlopeRestricted (α β : ℝ) (φ : ℝ → ℝ) : Prop :=
+def SlopeRestricted (α β : ℝ) (_hα : 0 ≤ α) (_hαβ : α ≤ β) (φ : ℝ → ℝ) : Prop :=
   ∀ x y, x ≠ y → α ≤ (φ x - φ y) / (x - y) ∧ (φ x - φ y) / (x - y) ≤ β
 
 /-- **Quadratic sector condition.** For real $0 \le \alpha \le \beta$, a function
 $\phi : \mathbb{R} \to \mathbb{R}$ is slope-restricted on $[\alpha, \beta]$ if and only if
 $(\phi(x) - \phi(y) - \alpha(x - y))(\beta(x - y) - (\phi(x) - \phi(y))) \ge 0$ for all real
-$x$ and $y$, the case $x = y$ included. The hypothesis $0 \le \alpha$ is the page's and carries a
-leading underscore: the equivalence holds for every $\alpha \le \beta$.
+$x$ and $y$, the case $x = y$ included. The proof of $0 \le \alpha$ specifies the
+predicate's domain; the algebraic equivalence of the two inequalities uses only $\alpha \le \beta$.
 
 Source: Fazlyab et al., NeurIPS 2019, §2.2, Eqs. (6)–(7), p. 4, which write the slope condition
 as $((\phi(y) - \phi(x))/(y - x) - \alpha)((\phi(y) - \phi(x))/(y - x) - \beta) \le 0$ and, after
 multiplying through by $(y - x)^2$, as the quadratic form of `slopeRestricted_iff_quadraticForm`.
 The product form, with the case $x = y$, is derived here. -/
-theorem slopeRestricted_iff_sector {α β : ℝ} (_hα : 0 ≤ α) (hαβ : α ≤ β) {φ : ℝ → ℝ} :
-    SlopeRestricted α β φ ↔
+theorem slopeRestricted_iff_sector {α β : ℝ} (hα : 0 ≤ α) (hαβ : α ≤ β) {φ : ℝ → ℝ} :
+    SlopeRestricted α β hα hαβ φ ↔
       ∀ x y, 0 ≤ (φ x - φ y - α * (x - y)) * (β * (x - y) - (φ x - φ y)) := by
   constructor
   · intro h x y
@@ -93,17 +92,17 @@ v^\top \begin{bmatrix} -2\alpha\beta & \alpha + \beta \\
 \alpha + \beta & -2 \end{bmatrix} v \ge 0.
 $$
 
-The hypothesis $0 \le \alpha$ is the page's and carries a leading underscore: the equivalence
-holds for every $\alpha \le \beta$.
+The proof of $0 \le \alpha$ specifies the predicate's domain; the algebraic equivalence of the
+two inequalities uses only $\alpha \le \beta$.
 
 Source: Fazlyab et al., NeurIPS 2019, §2.2, Eq. (7), p. 4, obtained there from the quotient form
 for $x \ne y$; the case $x = y$, where $v = 0$, is derived here. -/
-theorem slopeRestricted_iff_quadraticForm {α β : ℝ} (_hα : 0 ≤ α) (hαβ : α ≤ β)
+theorem slopeRestricted_iff_quadraticForm {α β : ℝ} (hα : 0 ≤ α) (hαβ : α ≤ β)
     {φ : ℝ → ℝ} :
-    SlopeRestricted α β φ ↔ ∀ x y,
+    SlopeRestricted α β hα hαβ φ ↔ ∀ x y,
       0 ≤ ![x - y, φ x - φ y] ⬝ᵥ
         (!![-2 * α * β, α + β; α + β, -2] *ᵥ ![x - y, φ x - φ y]) := by
-  rw [slopeRestricted_iff_sector _hα hαβ]
+  rw [slopeRestricted_iff_sector hα hαβ]
   refine forall_congr' fun x => forall_congr' fun y => ?_
   have h : ![x - y, φ x - φ y] ⬝ᵥ (!![-2 * α * β, α + β; α + β, -2] *ᵥ ![x - y, φ x - φ y]) =
       2 * ((φ x - φ y - α * (x - y)) * (β * (x - y) - (φ x - φ y))) := by
@@ -114,7 +113,7 @@ theorem slopeRestricted_iff_quadraticForm {α β : ℝ} (_hα : 0 ≤ α) (hαβ
 
 /-- A monotone function that moves no two points further apart is slope-restricted on `[0, 1]`. -/
 private theorem slopeRestricted_zero_one_of {φ : ℝ → ℝ} (hmono : Monotone φ)
-    (hlip : ∀ x y, |φ x - φ y| ≤ |x - y|) : SlopeRestricted 0 1 φ := by
+    (hlip : ∀ x y, |φ x - φ y| ≤ |x - y|) : SlopeRestricted 0 1 le_rfl zero_le_one φ := by
   intro x y hxy
   have hd : x - y ≠ 0 := sub_ne_zero.mpr hxy
   constructor
@@ -129,8 +128,9 @@ private theorem slopeRestricted_zero_one_of {φ : ℝ → ℝ} (hmono : Monotone
 /-- A differentiable function whose derivative lies in `[α, β]` is slope-restricted on
 `[α, β]`, by the mean value theorem. -/
 private theorem slopeRestricted_of_hasDerivAt {α β : ℝ} {φ f' : ℝ → ℝ}
+    (hα : 0 ≤ α) (hαβ : α ≤ β)
     (hφ : ∀ x, HasDerivAt φ (f' x) x) (hlo : ∀ x, α ≤ f' x) (hhi : ∀ x, f' x ≤ β) :
-    SlopeRestricted α β φ := by
+    SlopeRestricted α β hα hαβ φ := by
   have key : ∀ a b, a < b → α ≤ (φ b - φ a) / (b - a) ∧ (φ b - φ a) / (b - a) ≤ β := by
     intro a b hab
     obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_slope φ f' hab
@@ -147,15 +147,15 @@ private theorem slopeRestricted_of_hasDerivAt {α β : ℝ} {φ f' : ℝ → ℝ
 /-- **ReLU is slope-restricted on `[0, 1]`.** The rectified linear unit
 $\mathrm{relu}(x) = \max(x, 0)$ is slope-restricted on $[0, 1]$.
 
-Source: Fazlyab et al., NeurIPS 2019, §2.2, p. 3. -/
-theorem slopeRestricted_relu : SlopeRestricted 0 1 DepthSeparation.relu :=
+Source: Fazlyab et al., NeurIPS 2019, §2.2, p. 4. -/
+theorem slopeRestricted_relu : SlopeRestricted 0 1 le_rfl zero_le_one DepthSeparation.relu :=
   slopeRestricted_zero_one_of (fun _ _ h => max_le_max h le_rfl)
     (fun x y => abs_max_sub_max_le_abs x y 0)
 
 /-- **The hyperbolic tangent is slope-restricted on `[0, 1]`.**
 
-Source: Fazlyab et al., NeurIPS 2019, §2.2, p. 3. -/
-theorem slopeRestricted_tanh : SlopeRestricted 0 1 Real.tanh := by
+Source: Fazlyab et al., NeurIPS 2019, §2.2, p. 4. -/
+theorem slopeRestricted_tanh : SlopeRestricted 0 1 le_rfl zero_le_one Real.tanh := by
   have hderiv : ∀ x, HasDerivAt Real.tanh (1 / Real.cosh x ^ 2) x := by
     intro x
     have h := (Real.hasDerivAt_sinh x).div (Real.hasDerivAt_cosh x) (Real.cosh_pos x).ne'
@@ -166,16 +166,17 @@ theorem slopeRestricted_tanh : SlopeRestricted 0 1 Real.tanh := by
     field_simp
     rw [Real.cosh_sq]
     ring
-  refine slopeRestricted_of_hasDerivAt hderiv (fun x => by positivity) (fun x => ?_)
+  refine slopeRestricted_of_hasDerivAt le_rfl zero_le_one hderiv
+    (fun x => by positivity) (fun x => ?_)
   rw [div_le_one (by positivity)]
   nlinarith [Real.one_le_cosh x]
 
 /-- **The logistic sigmoid is slope-restricted on `[0, 1]`.** The sigmoid
 $\sigma(x) = 1/(1 + e^{-x})$ is slope-restricted on $[0, 1]$.
 
-Source: Fazlyab et al., NeurIPS 2019, §2.2, p. 3. -/
-theorem slopeRestricted_sigmoid : SlopeRestricted 0 1 Real.sigmoid :=
-  slopeRestricted_of_hasDerivAt Real.hasDerivAt_sigmoid
+Source: Fazlyab et al., NeurIPS 2019, §2.2, p. 4. -/
+theorem slopeRestricted_sigmoid : SlopeRestricted 0 1 le_rfl zero_le_one Real.sigmoid :=
+  slopeRestricted_of_hasDerivAt le_rfl zero_le_one Real.hasDerivAt_sigmoid
     (fun x => mul_nonneg (Real.sigmoid_nonneg x) (sub_nonneg.mpr (Real.sigmoid_le_one x)))
     (fun x => by nlinarith [Real.sigmoid_nonneg x, Real.sigmoid_le_one x])
 
