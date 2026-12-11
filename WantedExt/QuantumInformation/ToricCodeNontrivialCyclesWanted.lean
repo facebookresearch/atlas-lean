@@ -56,8 +56,9 @@ the support is such a nonboundary cycle.
 Sources: E. Dennis, A. Kitaev, A. Landahl, and J. Preskill, *Topological quantum memory*,
 <https://arxiv.org/abs/quant-ph/0110143>, §III.A for the cycle/boundary and logical-operator
 correspondence on both lattices and for the shortest nontrivial length; §V.B before Eq. (55)
-for the length bound on a homologically nontrivial self-avoiding path. The all-slices parity
-formulation records the lattice argument for arbitrary mod-two edge sets. -/
+for the length bound on a homologically nontrivial self-avoiding path. The source does not prove
+the slice-parity conclusion: odd crossing parity at every slice in one direction, and at least
+`L` edges in that direction, for an arbitrary nonboundary cycle. -/
 public theorem_wanted nontrivialCycle_length_ge (L : ℕ) (hL : 2 ≤ L) (s : Finset (Edge L)) :
     letI : NeZero L := ⟨by omega⟩
     let m : Fin (2 * L ^ 2) → ZMod 2 := fun i => edgeBit s ((edgeEquiv L).symm i)
