@@ -17,6 +17,11 @@ import Mathlib.Tactic.Positivity
 
 Vertices index the rows and columns of a zero-one matrix, and edges its marked cells. The payoff
 is one if the chosen vertex belongs to the chosen edge and zero otherwise.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §3.2, pp. 59–62, describes the line-versus-marked-cell
+game and the cover and matching strategies. The finite bipartite vertex–edge incidence model
+is used here.
 -/
 
 public section
@@ -58,9 +63,10 @@ private theorem weak_duality [Finite V] {M : G.Subgraph} {C : Set V} (hm : M.IsM
 representing the marked entries of a zero-one matrix, any minimum vertex cover has as many
 vertices as any maximum matching has edges. This also holds for a matrix without marked cells.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
-December 13, 2016, Lemma 3.2.5. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Lemma 3.2.5, p. 62, states the matching–cover equality
+for a finite zero-one matrix. The finite bipartite graph formulation with specified
+extremizers, including edgeless graphs, is proved here. -/
 theorem cover_card_eq_matching_card [Finite V] (hb : G.IsBipartite)
     (C : Set V) (hc : G.IsVertexCover C) (hmin : ∀ D, G.IsVertexCover D → C.ncard ≤ D.ncard)
     (M : G.Subgraph) (hm : M.IsMatching) (hmax : ∀ N : G.Subgraph, N.IsMatching →
@@ -77,9 +83,11 @@ $C$ guarantees at least $1/|C|$ against any mixed hiding strategy. Uniform play 
 matching $M$ concedes at most $1/|M|$ against any mixed seeking strategy. Moreover $|C|=|M|$, so
 the two guarantees meet.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
-December 13, 2016, Lemma 3.2.5 and Corollary 3.2.6. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §3.2, p. 59, gives the reciprocal cover and matching
+guarantees; Lemma 3.2.5 and Corollary 3.2.6, p. 62, give equality of the sizes and
+optimality of uniform play. The graph-incidence sums against arbitrary mixed opponents, for
+a nonempty edge set, are verified here. -/
 theorem uniform_optimal [Fintype G.edgeSet] (hb : G.IsBipartite) (hne : G.edgeSet.Nonempty)
     (C : Set V) (hc : G.IsVertexCover C) (hmin : ∀ D, G.IsVertexCover D → C.ncard ≤ D.ncard)
     (M : G.Subgraph) (hm : M.IsMatching) (hmax : ∀ N : G.Subgraph, N.IsMatching →
