@@ -30,7 +30,7 @@ The other declarations are private.
 
 As `2^T ≤ N`, the actions can be labelled by the bit strings of length `T` so that every string is
 a label. For the string `w`, round `t < T` gives loss `1` to the actions whose label differs from
-`w` at `t`, and `0` to the others. The action labelled `w` loses nothing. The distribution that
+`w` at `t`, and `0` to the others. An action labelled `w` loses nothing. The distribution that
 the algorithm plays in round `t` depends only on the bits of `w` before `t`, so flipping the bit
 `t` of `w` keeps it and turns every loss `ℓ` of round `t` into `1 - ℓ`. The expected losses of
 round `t` for `w` and for `w` with its bit `t` flipped thus sum to `1`, and the mean over all `w`
@@ -149,8 +149,9 @@ $2^T \le N$. There is a family of sequences of loss vectors
 $\ell^w_0, \ell^w_1, \ldots \in \{0, 1\}^X$, indexed by the bit strings
 $w = (w_0, \dots, w_{T-1}) \in \{0, 1\}^T$, with the following properties.
 
-* For every $w$, some action $i$ has total loss $\sum_{t < T} \ell^w_t(i) = 0$, so the least total
-  loss $L_{\min}^T(\ell^w) = \min_{j \in X} \sum_{t < T} \ell^w_t(j)$ of a single action is $0$.
+* For every $w$, some action $i$ has total loss $\sum_{t < T} \ell^w_t(i) = 0$, and the least
+  total loss $L_{\min}^T(\ell^w) = \min_{j \in X} \sum_{t < T} \ell^w_t(j)$ of a single action is
+  $0$.
 * Let $H$ be a causal online algorithm, possibly randomized, which assigns to each round $t$ a
   probability distribution $p_t$ on $X$ determined by the loss vectors of the earlier rounds,
   and let $L_H^T(\ell) = \sum_{t < T} \sum_{i \in X} p_t(i)\, \ell_t(i)$ be its expected loss
@@ -177,7 +178,7 @@ theorem exists_losses_mean_expectedLoss_eq {T : ℕ} (hT : 2 ^ T ≤ Fintype.car
         (∑ w, externalRegret (fun (t : Fin T) i => (decision H (loss w) t.val).weights i)
             (fun t i => (loss w t.val i : ℝ))) / 2 ^ T = T / 2 := by
   obtain ⟨lab, hlab⟩ := exists_surjective_label hT
-  -- the action labelled `w` loses nothing over the first `T` rounds
+  -- an action labelled `w` loses nothing over the first `T` rounds
   have hzero : ∀ w, ∃ i, ∀ t < T, (stringLoss lab w t i : ℝ) = 0 := fun w => by
     obtain ⟨i, hi⟩ := hlab w
     exact ⟨i, fun t ht => by simp [stringLoss, ht, hi]⟩
