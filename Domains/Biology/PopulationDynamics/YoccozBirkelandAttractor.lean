@@ -703,17 +703,17 @@ private noncomputable def builtFlow (p : Model) : Flow ℝ≥0 p.State where
     · apply ContinuousMap.continuous_of_continuous_uncurry
       change Continuous fun q : (ℝ≥0 × p.State) × Icc (-p.A₁) (0 : ℝ) =>
         p.trajectory q.1.2 ((q.1.1 : ℝ) + q.2)
-      apply p.trajectory_continuous.comp
-      exact (continuous_snd.comp continuous_fst).prodMk
-        ((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).add
-          (continuous_subtype_val.comp continuous_snd))
+      apply p.trajectory_continuous.comp (f := fun q : (ℝ≥0 × p.State) × Icc (-p.A₁) (0 : ℝ) =>
+        (q.1.2, (q.1.1 : ℝ) + q.2))
+      fun_prop
   map_add' s t z := by
     apply Subtype.ext; apply Prod.ext
     · change z.1.1 + ↑((s : ℝ) + t) = z.1.1 + ↑(t : ℝ) + ↑(s : ℝ)
       rw [AddCircle.coe_add]; abel
     · ext u
       change p.trajectory z (((s : ℝ) + t) + u) = p.trajectory (p.evolve t z) (s + u)
-      rw [p.trajectory_shift z t (u.2.1.trans (le_add_of_nonneg_left s.2))]
+      refine Eq.trans ?_ (p.trajectory_shift z t (x := (s : ℝ) + u)
+        (u.2.1.trans (le_add_of_nonneg_left s.2))).symm
       congr 1; ring
   map_zero' z := by
     apply Subtype.ext; apply Prod.ext
@@ -804,8 +804,8 @@ theorem exists_trappingState (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < 
     exact intervalIntegral.integral_congr fun _ _ => mul_assoc ..
   have cont : ContinuousOn (fun v => B v - v) (Icc p.floor p.ceiling) := by
     simp_rw [eqB]
-    exact ((p.regular.continuousOn.mono fun _ hv => (p.floor_pos hg).le.trans hv.1).mul
-      continuousOn_const).sub continuousOn_id
+    have hsub : Icc p.floor p.ceiling ⊆ Ici 0 := fun _ hv => (p.floor_pos hg).le.trans hv.1
+    exact ((p.regular.continuousOn.mono hsub).mul continuousOn_const).sub continuousOn_id
   have lo := p.renewal_floor θ (ContinuousMap.const ℝ p.floor) (fun _ => (p.floor_pos hg).le)
     hy hg 0 (fun _ _ => ⟨le_rfl, bounds⟩)
   have hi := (p.renewal_mem_bounds θ (fun _ => p.ceiling) 0 (fun _ _ => p.ceiling_pos.le)).2
