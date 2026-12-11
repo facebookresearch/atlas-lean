@@ -22,6 +22,9 @@ Break this theorem into pages for the steps of its proof:
 ## Depends on
 
 - [Mating of trees: the boundary lengths of space-filling SLE on a $\gamma$-quantum cone form a correlated Brownian motion](mating-of-trees-boundary-length-brownian-motion.md)
+- [Quantum surfaces, $\alpha$-quantum cones, and $\alpha$-quantum wedges](quantum-wedge-and-quantum-cone.md)
+- [Conformal coordinate change for $\gamma$-Liouville quantum gravity measures](liouville-quantum-gravity-coordinate-change.md)
+- [Whole-plane space-filling $\mathrm{SLE}_{\kappa'}$ from $\infty$ to $\infty$](whole-plane-space-filling-sle.md)
 
 ## Proof depends on
 

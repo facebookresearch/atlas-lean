@@ -12,19 +12,19 @@ For $t \in \mathbb{R}$, the left boundaries of $\eta'((-\infty, t])$ and of $\et
 
 1. **Brownian motion.** The process $(L_t, R_t)_{t \in \mathbb{R}}$ is a correlated two-sided two-dimensional Brownian motion with $L_0 = R_0 = 0$. Up to a non-random linear reparameterization of time,
 
-$$
-\operatorname{var}(L_t) = \operatorname{var}(R_t) = |t|, \qquad \operatorname{cov}(L_t, R_t) = -\cos\Bigl(\frac{4\pi}{\kappa'}\Bigr)|t| = -\cos\Bigl(\frac{\pi\gamma^2}{4}\Bigr)|t| \qquad (t \in \mathbb{R}).
-$$
+    $$
+    \operatorname{var}(L_t) = \operatorname{var}(R_t) = |t|, \qquad \operatorname{cov}(L_t, R_t) = -\cos\Bigl(\frac{4\pi}{\kappa'}\Bigr)|t| = -\cos\Bigl(\frac{\pi\gamma^2}{4}\Bigr)|t| \qquad (t \in \mathbb{R}).
+    $$
 
-In particular $L$ and $R$ are independent when $\gamma = \sqrt{2}$ ($\kappa' = 8$), positively correlated when $\gamma \in (\sqrt{2}, 2)$ ($\kappa' \in (4, 8)$) and negatively correlated when $\gamma \in (0, \sqrt{2})$ ($\kappa' > 8$).
+    In particular $L$ and $R$ are independent when $\gamma = \sqrt{2}$ ($\kappa' = 8$), positively correlated when $\gamma \in (\sqrt{2}, 2)$ ($\kappa' \in (4, 8)$) and negatively correlated when $\gamma \in (0, \sqrt{2})$ ($\kappa' > 8$).
 
 2. **Stationarity.** The joint law of $(h, \eta')$ as a path-decorated quantum surface is invariant under shifting by $t$ units of $\gamma$-LQG area time and recentering: for each $t \in \mathbb{R}$,
 
-$$
-(h, \eta') \overset{d}{=} \bigl(h(\cdot + \eta'(t)),\ \eta'(\cdot + t) - \eta'(t)\bigr)
-$$
+    $$
+    (h, \eta') \overset{d}{=} \bigl(h(\cdot + \eta'(t)),\ \eta'(\cdot + t) - \eta'(t)\bigr)
+    $$
 
-as path-decorated quantum surfaces.
+    as path-decorated quantum surfaces.
 
 3. **Past and future.** The quantum surfaces parameterized by $\eta'([0, \infty))$ and by $\eta'((-\infty, 0])$ are independent quantum wedges, each of weight $2 - \frac{\gamma^2}{2}$ (opening angle $\theta = \pi$).
 
@@ -48,6 +48,7 @@ Break this theorem into pages for the steps of its proof:
 - [Liouville quantum gravity boundary length measure](lqg-boundary-length-measure.md)
 - [Whole-plane space-filling $\mathrm{SLE}_{\kappa'}$ from $\infty$ to $\infty$](whole-plane-space-filling-sle.md)
 - [Multidimensional Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

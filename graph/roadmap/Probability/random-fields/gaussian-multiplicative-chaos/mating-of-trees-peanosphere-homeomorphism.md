@@ -27,6 +27,9 @@ Break this theorem into pages for the steps of its proof:
 ## Depends on
 
 - [Mating of trees: the boundary lengths of space-filling SLE on a $\gamma$-quantum cone form a correlated Brownian motion](mating-of-trees-boundary-length-brownian-motion.md)
+- [Whole-plane space-filling $\mathrm{SLE}_{\kappa'}$ from $\infty$ to $\infty$](whole-plane-space-filling-sle.md)
+- [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
+- [Coinduced topology and the quotient topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 
 ## Proof depends on
 
