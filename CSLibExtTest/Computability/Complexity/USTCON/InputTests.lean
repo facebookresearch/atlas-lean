@@ -70,4 +70,9 @@ private def agrees (x : List Bool) : Bool :=
 
 #guard (List.range 13).all fun k => (strings k).all agrees
 
+-- Edge remainders have stride 2, on any input.
+#guard (List.range 4).all fun j =>
+  (edgeRest (bitEncode (α := ℕ × List (ℕ × ℕ) × ℕ × ℕ) (3, [(0, 1), (1, 2)], 0, 2)) j).stride == 2
+example (x : List Bool) (j : ℕ) : (edgeRest x j).stride = 2 := stride_edgeRest x j
+
 end Cslib.Complexity.USTCON.Tests

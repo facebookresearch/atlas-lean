@@ -117,7 +117,9 @@ theorem stride_sourceSpan (x : List Bool) : (sourceSpan x).stride = 2 := by
 theorem stride_targetSpan (x : List Bool) : (targetSpan x).stride = 1 := by
   simp [targetSpan, afterEdges, afterVertexCount, stride_rest, Span.whole]
 
-private theorem stride_edgeRest (x : List Bool) (j : ℕ) : (edgeRest x j).stride = 2 := by
+/-- **Stride of an edge remainder.** The remainder of the edge list span after $j$ blocks has
+stride $2$. -/
+theorem stride_edgeRest (x : List Bool) (j : ℕ) : (edgeRest x j).stride = 2 := by
   induction j with
   | zero => exact stride_edgesSpan x
   | succ j ih => rw [edgeRest, blocksFrom, stride_rest]; exact ih
