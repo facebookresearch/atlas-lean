@@ -126,6 +126,50 @@ theorem sum_mul_triDegree (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) :
     ∑ i, x i * triDegree A x i = triangleDensity A x := by
   sorry
 
+theorem triDegree_eq_sum_codegree (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i : Fin n) :
+    triDegree A x i = ∑ j, A i j * x j * codegree A x i j := by
+  sorry
+
+/-! ### Exact expansions under perturbations -/
+
+/-- The edge density is quadratic in the weights. -/
+theorem edgeDensity_add {A : Fin n → Fin n → ℝ} (hA : ∀ i j, A i j = A j i)
+    (x Δ : Fin n → ℝ) :
+    edgeDensity A (x + Δ) =
+      edgeDensity A x + 2 * ∑ i, Δ i * degree A x i + edgeDensity A Δ := by
+  sorry
+
+/-- The triangle density is cubic in the weights. -/
+theorem triangleDensity_add {A : Fin n → Fin n → ℝ} (hA : ∀ i j, A i j = A j i)
+    (x Δ : Fin n → ℝ) :
+    triangleDensity A (x + Δ) =
+      triangleDensity A x + 3 * ∑ i, Δ i * triDegree A x i +
+        3 * ∑ i, x i * triDegree A Δ i + triangleDensity A Δ := by
+  sorry
+
+/-- The matrix `A` with the symmetric pair of entries at `(p, q)` and `(q, p)` set to `b`. -/
+noncomputable def setPair (A : Fin n → Fin n → ℝ) (p q : Fin n) (b : ℝ) :
+    Fin n → Fin n → ℝ :=
+  fun i j => if (i = p ∧ j = q) ∨ (i = q ∧ j = p) then b else A i j
+
+theorem IsFractionalGraph.setPair {A : Fin n → Fin n → ℝ} (hA : IsFractionalGraph A)
+    {p q : Fin n} (hpq : p ≠ q) {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
+    IsFractionalGraph (setPair A p q b) := by
+  sorry
+
+/-- The edge density is affine in one symmetric pair of entries. -/
+theorem edgeDensity_setPair {A : Fin n → Fin n → ℝ} (hA : IsFractionalGraph A) {p q : Fin n}
+    (hpq : p ≠ q) (b : ℝ) (x : Fin n → ℝ) :
+    edgeDensity (setPair A p q b) x = edgeDensity A x + 2 * (b - A p q) * x p * x q := by
+  sorry
+
+/-- The triangle density is affine in one symmetric pair of entries. -/
+theorem triangleDensity_setPair {A : Fin n → Fin n → ℝ} (hA : IsFractionalGraph A)
+    {p q : Fin n} (hpq : p ≠ q) (b : ℝ) (x : Fin n → ℝ) :
+    triangleDensity (setPair A p q b) x =
+      triangleDensity A x + 6 * (b - A p q) * x p * x q * codegree A x p q := by
+  sorry
+
 /-! ### Deleting a vertex of weight zero -/
 
 theorem IsFractionalGraph.succAbove {A : Fin (n + 1) → Fin (n + 1) → ℝ}
