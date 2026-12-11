@@ -18,17 +18,19 @@ public import Mathlib.Data.Finset.Max
 
 namespace Domains.Economics.Preference.Focusing
 
-/-- **Consumption utility.** Welfare is the unweighted sum of the options' attribute utilities.
+/-- **Consumption utility.** For an option `c ∈ ℝ^K` (as `Fin K → ℝ`) and attribute utilities
+`u k : ℝ → ℝ`, the consumption utility is `U(c) = ∑ₖ u k (c k)`, the unweighted sum of the
+option's attribute utilities. By Assumption 2, welfare is consumption utility.
 
 Source: B. Kőszegi and A. Szeidl, *A model of focusing in economic choice*, QJE 128(1) (2013),
-§II.A, pp. 57–58, Assumption 2, <https://doi.org/10.1093/qje/qjs049>. -/
+§II.A, p. 57 (the definition of `U`), and p. 58, Assumption 2,
+<https://doi.org/10.1093/qje/qjs049>. -/
 def consumptionUtility {K : ℕ} (u : Fin K → ℝ → ℝ) (c : Fin K → ℝ) : ℝ :=
   ∑ k, u k (c k)
 
 open Classical in
 /-- **Attribute utility range.** For a finite nonempty menu `C`, the range `Δₖ(C)` is the maximum
-minus the minimum of the values `u k (c k)` for `c ∈ C`. In particular, a constant attribute
-utility has range zero. The result belongs to `[0, ∞)` because the minimum is at most the maximum.
+minus the minimum of the values `u k (c k)` for `c ∈ C`. Its value lies in `[0, ∞)`.
 
 Source: B. Kőszegi and A. Szeidl, *A model of focusing in economic choice*, QJE 128(1) (2013),
 §II.A, p. 57, Assumption 1, <https://doi.org/10.1093/qje/qjs049>. -/
