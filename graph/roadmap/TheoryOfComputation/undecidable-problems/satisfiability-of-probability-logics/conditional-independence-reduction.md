@@ -1,8 +1,8 @@
 # Undecidability of sequent satisfiability: the conditional independence argument
 
-Theorem 2 of Ibeling, Icard and Mossé concerns four decision problems: given a finite sequent in either the probabilistic language or its causal extension, is there a model satisfying it in the chosen class, $\mathcal M_{\mathrm{fin}}$ or $\mathcal M$? To establish undecidability is to rule out an algorithm that answers correctly on every such input. This node records the proof obligations for the authors’ lower bound.
+**Theorem (Ibeling, Icard and Mossé, Theorem 2).** For each of the languages $\mathcal L_{\mathrm{prob}}$ and $\mathcal L_{\mathrm{causal}}$, satisfiability of finite sequents is undecidable both over $\mathcal M_{\mathrm{fin}}$ and over $\mathcal M$. In each of these four cases no algorithm decides whether some model in the given class satisfies the input sequent. A model satisfies $\Gamma\Rightarrow\varphi$ when some premise is not valid in it or the conclusion is valid in it; validity in a model quantifies over all assignments to the free value variables. In $\mathcal M_{\mathrm{fin}}$ all endogenous ranges have one common finite size, unbounded across models; in $\mathcal M$ they may be countably infinite.
 
-## Proof route
+## Proof obligations
 
 The reduction takes as input finitely many triples $(U_i,V_i,W_i)$ of subsets of a finite list of jointly distributed random variables ($0\le i\le\ell$, with the three sets pairwise disjoint for each $i$). It must turn failure of the implication from the conditional independences indexed by $1,\ldots,\ell$ to the one indexed by $0$ into existence of a model satisfying a finite sequent, and conversely. The two cases to treat are finite supports of unbounded size and discrete supports that may be countably infinite. The target model classes are respectively $\mathcal M_{\mathrm{fin}}$ and $\mathcal M$.
 
@@ -20,6 +20,7 @@ An expansion must specify which sequent is the satisfiability instance, the two 
 
 - [Satisfiability of finite sequents with free value variables](finite-sequent-satisfiability.md)
 - [Evaluation on finite ranges](finite-range-evaluation.md)
+- [Conflicting intervention descriptions in the causal language](conflicting-intervention-descriptions.md)
 - [Summation over countably infinite value ranges](countably-infinite-range-sums.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

@@ -4,6 +4,7 @@ A range variable can be bound by summation or left free. With free variables, va
 
 - [Probability languages with value variables and summation](probability-languages-with-value-variables.md)
 - [Closed-world causal models and their range classes](closed-world-models-and-range-classes.md)
+- [Conflicting intervention descriptions](conflicting-intervention-descriptions.md)
 - [Evaluation of probability formulas on finite ranges](finite-range-evaluation.md)
 - [Summation over countably infinite value ranges](countably-infinite-range-sums.md)
 - [Satisfiability of finite sequents with free value variables](finite-sequent-satisfiability.md)

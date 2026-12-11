@@ -10,6 +10,7 @@ An expansion should identify a uniform decision procedure for the *specified ran
 
 - [Satisfiability of finite sequents with free value variables](finite-sequent-satisfiability.md)
 - [Evaluation on finite ranges](finite-range-evaluation.md)
+- [Conflicting intervention descriptions in the causal language](conflicting-intervention-descriptions.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
