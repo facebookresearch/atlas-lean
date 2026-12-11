@@ -36,11 +36,7 @@ not restated. The statement
 `max_primeFactor_lt_sqrt_radical_or_exists_pow_lt` is proved in
 `MathlibExt.NumberTheory.PrimitiveNondeficient`. Grün's bound is
 proved in `MathlibExt.NumberTheory.PrimitiveNondeficientGrun`. This module
-re-exports the proved statement
-`exists_pow_factorization_add_one_lt_two_mul_radical`, and any
-definitions that moved with it, from
-`MathlibExt.NumberTheory.PrimitiveNondeficientExistsPowFactorizationAddOneLtTwoMulRadical`,
-along with its other imports.
+states the remaining wanted lemmas.
 -/
 module
 

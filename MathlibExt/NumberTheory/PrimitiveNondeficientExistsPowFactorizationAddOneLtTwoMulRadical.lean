@@ -13,11 +13,11 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.PrimitiveNondeficient
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import MathlibExt.NumberTheory.PrimitiveNondeficientGrun
 import MathlibExt.NumberTheory.PrimitiveNondeficientPuchta
 
@@ -619,7 +619,10 @@ private theorem case_primeFactors_371319 (n : ℕ) (hn : IsPrimitiveNondeficient
   rw [sum_divisors_4164647056479] at hdef
   norm_num at hdef
 
-/-- Puchta's lemma yields the goal once the excess over twice the phi-product is large. -/
+/-- If `n` is primitive non-deficient with exactly four distinct prime factors, least prime
+factor 3, `2 < abundancySup n < 3`, radical `R ≥ 10` and
+`R − 2∏_{p ∣ n}(p − 1) ≥ 5`, then Puchta's bound with `α = abundancySup n − 2`
+gives a prime factor `p` with `p^(n.factorization p + 1) < 2R`. -/
 private theorem puchta_gives_goal (n : ℕ) (hn : IsPrimitiveNondeficient n)
     (hk4 : n.primeFactors.card = 4)
     (h3mem : 3 ∈ n.primeFactors) (h3min : ∀ q ∈ n.primeFactors, 3 ≤ q)
