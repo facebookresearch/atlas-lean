@@ -32,9 +32,9 @@ its bijection, and transport back from its head. Counting those labels gives the
 number of perfect solutions, including zero; the graph may have loops or parallel edges.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, permutation constraints and Unique Games, pp. 190–192; Exercise
-7.27, p. 200.
-This is the exact consistency and counting criterion, not a time-complexity statement. -/
+May 2021 edition, Exercise 7.27, p. 200, defines bijective constraints and asks for a
+polynomial-time exact-satisfiability algorithm. The root-transport consistency equivalence and
+count of perfect labelings on the stated connected graph are proved here. -/
 theorem perfect_permutation_labels {V E L : Type*} [Fintype V] [Fintype E] [Fintype L]
     (u v : E → V) (π : E → Equiv.Perm L) (r : V) (T : V → Equiv.Perm L) (root : T r = Equiv.refl L)
     (connected : ∀ x, ∀ H : V → Prop, H r →
