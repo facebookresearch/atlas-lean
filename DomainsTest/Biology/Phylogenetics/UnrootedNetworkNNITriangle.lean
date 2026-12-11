@@ -19,7 +19,7 @@ namespace Phylogenetics.UnrootedNetworkTest
 
 open UnrootedNetwork
 
-private def tripod : UnrootedNetwork (Fin 3) where
+private abbrev tripod : UnrootedNetwork (Fin 3) where
   Vertex := Fin 4
   graph := SimpleGraph.starGraph 3
   connected := SimpleGraph.connected_starGraph _
