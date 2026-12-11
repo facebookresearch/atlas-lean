@@ -9,19 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.LogReg.Basic
+public import Cslib.Computability.Circuit.Composition
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Logic.Function.Iterate
-public import Mathlib.Order.Fin.Basic
-public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Terms over a read-only input
 
 A first-order functional language whose terms denote natural numbers computed from a Boolean
 input word `x` and an environment of variables. It is the source language of the compiler to
-log-space register programs (`Cslib.Complexity.USTCON.Program.Tm.compile`): a term denotes a
-function, and the compiled program computes it with one register per variable, one per
-accumulator of each loop and a fixed number of scratch registers.
+log-space register programs (`Cslib.Complexity.LogReg.Tm.compile`, in `LogReg.TermCompile`): a
+term denotes a function, and the compiled program computes it with one register per variable,
+one per accumulator of each loop and a fixed number of scratch registers.
 
 A term `t : Tm n` has `n` free variables (de Bruijn indices `Fin n`). The constructors are
 variables, constants, the input length, the input symbol at a position (`LogReg.sym`),
@@ -36,20 +35,20 @@ register bound `B`.
 
 ## Main definitions
 
-* `Cslib.Complexity.USTCON.Program.Tm`, `Tm.eval`, `Tm.Bounded`.
-* `Tm.rename`, `Tm.app` (a term with `k` variables applied to `k` argument terms), `Tm.lett`.
+* `Cslib.Complexity.LogReg.Tm`, `Tm.eval`, `Tm.orbit`, `Tm.Bounded`.
+* `Tm.rename`, `Tm.app` (a term with `k` variables applied to `k` argument terms), `Tm.closed`
+  (a closed term in a context with `n` variables).
 
 ## Main results
 
 * `Tm.eval_lt`: the value of a bounded term is below the bound.
-* `Tm.eval_rename`, `Tm.bounded_rename`, `Tm.eval_app`, `Tm.bounded_app`, `Tm.eval_lett`.
+* `Tm.eval_rename`, `Tm.bounded_rename`, `Tm.eval_app`, `Tm.bounded_app`, `Tm.eval_closed`,
+  `Tm.bounded_closed`.
 -/
 
 @[expose] public section
 
-namespace Cslib.Complexity.USTCON.Program
-
-open Cslib.Complexity.LogReg
+namespace Cslib.Complexity.LogReg
 
 /-- **Terms over a read-only input** with `n` free variables: variables, constants `c`, the
 input length, the input symbol at the position given by a term, sums, truncated differences,
@@ -103,7 +102,7 @@ def v {n : ℕ} (i : ℕ) (h : i < n := by decide) : Tm n := var ⟨i, h⟩
 
 /-- **Entries of appended tuples.** Entry `i` of `Fin.append u w` is `u i` for `i < n` and
 `w (i - n)` otherwise. -/
-@[simp] theorem append_mk {α : Type*} {n m : ℕ} (u : Fin n → α) (w : Fin m → α) (i : ℕ)
+private theorem append_mk {α : Type*} {n m : ℕ} (u : Fin n → α) (w : Fin m → α) (i : ℕ)
     (h : i < n + m) :
     Fin.append u w ⟨i, h⟩ = if hi : i < n then u ⟨i, hi⟩ else w ⟨i - n, by omega⟩ := by
   simp only [Fin.append, Fin.addCases, Fin.castLT, Fin.subNat]
@@ -165,7 +164,8 @@ theorem orbit_succ {n m : ℕ} (init : Fin m → Tm n) (step : Fin m → Tm (n +
 /-- **Bounded evaluation.** `Bounded B x t env`: every value computed while evaluating `t` on
 input `x` with the variables `env` is below `B`: the values of variables, constants, the input
 length, symbols (`2 < B`), sums and comparison results (`1 < B`), in the branch that is taken
-and in every round of every loop that runs. -/
+and in every round of every loop that runs (the accumulators of round `s` are
+`orbit init step x env s`). -/
 def Bounded (B : ℕ) (x : List Bool) : {n : ℕ} → Tm n → (Fin n → ℕ) → Prop
   | _, var i, env => env i < B
   | _, const c, _ => c < B
@@ -178,12 +178,8 @@ def Bounded (B : ℕ) (x : List Bool) : {n : ℕ} → Tm n → (Fin n → ℕ) �
   | _, ite c a b, env => Bounded B x c env ∧
       (if eval c x env = 0 then Bounded B x b env else Bounded B x a env)
   | _, iter _ k init step body, env => Bounded B x k env ∧ (∀ j, Bounded B x (init j) env) ∧
-      (∀ s < eval k x env, ∀ j, Bounded B x (step j) (Fin.append env
-        ((fun acc j => eval (step j) x (Fin.append env acc))^[s]
-          (fun j => eval (init j) x env)))) ∧
-      Bounded B x body (Fin.append env
-        ((fun acc j => eval (step j) x (Fin.append env acc))^[eval k x env]
-          (fun j => eval (init j) x env)))
+      (∀ s < eval k x env, ∀ j, Bounded B x (step j) (Fin.append env (orbit init step x env s))) ∧
+      Bounded B x body (Fin.append env (orbit init step x env (eval k x env)))
 
 section Bounded
 
@@ -260,29 +256,6 @@ theorem eval_lt : ∀ {n : ℕ} {t : Tm n} {env : Fin n → ℕ},
   | _, iter _ k init step body, env, h => by
       simp only [Bounded] at h; simp only [eval]; exact eval_lt h.2.2.2
 
-/-- **Bounds are monotone.** If `Bounded B x t env` and `B ≤ B'`, then `Bounded B' x t env`. -/
-theorem Bounded.mono {B' : ℕ} (hB : B ≤ B') : ∀ {n : ℕ} (t : Tm n) {env : Fin n → ℕ},
-    Bounded B x t env → Bounded B' x t env
-  | _, var _, _, h => Nat.lt_of_lt_of_le h hB
-  | _, const _, _, h => Nat.lt_of_lt_of_le h hB
-  | _, len, _, h => Nat.lt_of_lt_of_le h hB
-  | _, read a, _, h => ⟨Bounded.mono hB a h.1, by have := h.2; omega⟩
-  | _, add a b, _, h =>
-      ⟨Bounded.mono hB a h.1, Bounded.mono hB b h.2.1, by have := h.2.2; omega⟩
-  | _, sub a b, _, h => ⟨Bounded.mono hB a h.1, Bounded.mono hB b h.2⟩
-  | _, half a, _, h => Bounded.mono hB a h
-  | _, ltb a b, _, h =>
-      ⟨Bounded.mono hB a h.1, Bounded.mono hB b h.2.1, by have := h.2.2; omega⟩
-  | _, ite c a b, env, h => by
-      refine ⟨Bounded.mono hB c h.1, ?_⟩
-      have h2 := h.2
-      split
-      · rename_i hc; simp only [hc, ite_true] at h2; exact Bounded.mono hB b h2
-      · rename_i hc; simp only [hc, ite_false] at h2; exact Bounded.mono hB a h2
-  | _, iter _ k init step body, env, h =>
-      ⟨Bounded.mono hB k h.1, fun j => Bounded.mono hB (init j) (h.2.1 j),
-        fun s hs j => Bounded.mono hB (step j) (h.2.2.1 s hs j), Bounded.mono hB body h.2.2.2⟩
-
 end Bounded
 
 /-! ### Renaming variables -/
@@ -358,29 +331,14 @@ theorem bounded_rename {B : ℕ} : ∀ {n n' : ℕ} (f : Fin n → Fin n') (t : 
       simp only [rename, Bounded, bounded_rename f a, bounded_rename f b, bounded_rename f c,
         eval_rename]
   | _, _, f, iter m k init step body, x, env => by
-      have hF : (fun (acc : Fin m → ℕ) j =>
-          eval (rename (liftRen m f) (step j)) x (Fin.append env acc)) =
-          fun acc j => eval (step j) x (Fin.append (env ∘ f) acc) := by
-        funext acc j
-        rw [eval_rename, append_comp_liftRen]
-      simp only [rename, Bounded, eval_rename f k, eval_rename f (init _), bounded_rename f k,
+      have ho : ∀ s, orbit (fun j => rename f (init j)) (fun j => rename (liftRen m f) (step j))
+          x env s = orbit init step x (env ∘ f) s := fun s => by
+        simp only [orbit, eval_rename, append_comp_liftRen]
+      simp only [rename, Bounded, ho, eval_rename f k, bounded_rename f k,
         bounded_rename f (init _), bounded_rename (liftRen m f) (step _),
         bounded_rename (liftRen m f) body, append_comp_liftRen]
-      rw [hF]
 
-/-- **Weakening.** A term with `n` variables as a term with `n + 1` variables, the last one
-unused. -/
-def weaken {n : ℕ} (t : Tm n) : Tm (n + 1) := rename Fin.castSucc t
-
-@[simp] theorem eval_weaken {n : ℕ} (t : Tm n) (x : List Bool) (env : Fin (n + 1) → ℕ) :
-    eval (weaken t) x env = eval t x (env ∘ Fin.castSucc) := eval_rename _ _ _ _
-
-/-! ### Application and local definitions -/
-
-theorem append_comp_natAdd {n k : ℕ} (env : Fin n → ℕ) (v : Fin k → ℕ) :
-    Fin.append env v ∘ Fin.natAdd n = v := by
-  funext j
-  simp [Fin.append_right]
+/-! ### Application and closed terms -/
 
 /-- **Application.** For a term `t` with `k` variables and `k` argument terms over `n`
 variables, the term over `n` variables whose value is the value of `t` at the values of the
@@ -391,7 +349,7 @@ def app {n k : ℕ} (t : Tm k) (args : Fin k → Tm n) : Tm n :=
 @[simp] theorem eval_app {n k : ℕ} (t : Tm k) (args : Fin k → Tm n) (x : List Bool)
     (env : Fin n → ℕ) : eval (app t args) x env = eval t x fun j => eval (args j) x env := by
   simp only [app, eval_iter, eval_const, orbit_zero, eval_rename]
-  rw [append_comp_natAdd]
+  rw [Fin.append_comp_natAdd]
 
 /-- **Bounds of applications.** `app t args` is bounded iff `0 < B`, every argument is bounded
 and `t` is bounded at the values of the arguments. -/
@@ -401,24 +359,25 @@ and `t` is bounded at the values of the arguments. -/
       Bounded B x t fun j => eval (args j) x env := by
   simp only [app, bounded_iter, bounded_const, eval_const, Nat.not_lt_zero, false_imp_iff,
     implies_true, true_and, orbit_zero, bounded_rename]
-  rw [append_comp_natAdd]
+  rw [Fin.append_comp_natAdd]
 
-/-- **Local definitions.** `lett a body`: the value of `body` with the value of `a` as its last
-variable. -/
-def lett {n : ℕ} (a : Tm n) (body : Tm (n + 1)) : Tm n :=
-  iter 1 (const 0) (fun _ => a) (fun _ => var (Fin.natAdd n 0)) body
+/-- **Closed terms in a context.** A term without variables as a term with `n` variables:
+`closed t = rename Fin.elim0 t`. -/
+def closed {n : ℕ} (t : Tm 0) : Tm n := rename Fin.elim0 t
 
-@[simp] theorem eval_lett {n : ℕ} (a : Tm n) (body : Tm (n + 1)) (x : List Bool)
-    (env : Fin n → ℕ) : eval (lett a body) x env = eval body x (Fin.snoc env (eval a x env)) := by
-  simp only [lett, eval_iter, eval_const, orbit_zero, Fin.append_right_eq_snoc]
+@[simp] theorem eval_closed {n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
+    eval (closed t) x env = eval t x Fin.elim0 := by
+  simp only [closed, eval_rename]
+  congr 1
+  funext i
+  exact i.elim0
 
-@[simp] theorem bounded_lett {B : ℕ} {n : ℕ} (a : Tm n) (body : Tm (n + 1)) (x : List Bool)
-    (env : Fin n → ℕ) :
-    Bounded B x (lett a body) env ↔ 0 < B ∧ Bounded B x a env ∧
-      Bounded B x body (Fin.snoc env (eval a x env)) := by
-  simp only [lett, bounded_iter, bounded_const, eval_const, Nat.not_lt_zero, false_imp_iff,
-    implies_true, true_and, orbit_zero, Fin.append_right_eq_snoc, forall_const]
+@[simp] theorem bounded_closed {B n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
+    Bounded B x (closed t) env ↔ Bounded B x t Fin.elim0 := by
+  simp only [closed, bounded_rename]
+  have : env ∘ Fin.elim0 = Fin.elim0 := by funext i; exact i.elim0
+  rw [this]
 
 end Tm
 
-end Cslib.Complexity.USTCON.Program
+end Cslib.Complexity.LogReg

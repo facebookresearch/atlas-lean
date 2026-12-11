@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Term
+public import CSLibExt.Computability.Complexity.LogReg.Term
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Fin.VecNotation
 
@@ -26,14 +26,16 @@ sufficient condition for its evaluation to stay below a bound (`bounded_*`).
 
 ## Main definitions
 
-* `Tm.notT`, `Tm.andT`, `Tm.orT`, `Tm.eqT`, `Tm.leT`: tests with values `0` and `1`.
+* `Cslib.Complexity.LogReg.Tm.notT`, `Tm.andT`, `Tm.orT`, `Tm.eqT`: tests with values `0` and
+  `1`.
 * `Tm.mulT`, `Tm.divT`, `Tm.modT`, `Tm.powT`, `Tm.clogT`.
+* `Tm.mul`, `Tm.div`, `Tm.mod`: products, quotients and remainders of two terms.
 * `Tm.table f N`: the value `f r` for an argument `r < N`, by `N` nested branches.
 -/
 
 @[expose] public section
 
-namespace Cslib.Complexity.USTCON.Program
+namespace Cslib.Complexity.LogReg
 
 namespace Tm
 
@@ -97,24 +99,9 @@ theorem bounded_eqT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : en
   by_cases h : env 0 < env 1 <;> by_cases h' : env 1 < env 0 <;>
     simp [eqT, h, h', ha, hb, h1, h0]
 
-/-- **Order test.** `1` if the first variable is at most the second, else `0`. -/
-def leT : Tm 2 := ite (ltb (v 1) (v 0)) (const 0) (const 1)
-
-@[simp] theorem eval_leT (env : Fin 2 → ℕ) :
-    eval leT x env = if env 0 ≤ env 1 then 1 else 0 := by
-  simp only [leT, eval_ite, eval_ltb, eval_const]
-  by_cases h : env 1 < env 0
-  · simp [h, Nat.not_le_of_lt h]
-  · simp [h, Nat.le_of_not_lt h]
-
-theorem bounded_leT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B) :
-    Bounded B x leT env := by
-  have h0 : 0 < B := by omega
-  by_cases h : env 1 < env 0 <;> simp [leT, h, ha, hb, h1, h0]
-
 /-! ### Multiplication -/
 
-/-- The update of `mulT`: the accumulator plus the first variable. -/
+/-- **The update of `mulT`.** The accumulator `v 2` plus the first variable `v 0`. -/
 def mulStep : Fin 1 → Tm (2 + 1) := fun _ => add (v 2) (v 0)
 
 /-- **Multiplication.** `a b`: `b` rounds adding `a` to an accumulator started at `0`. -/
@@ -147,15 +134,18 @@ theorem bounded_mulT {env : Fin 2 → ℕ} (ha : env 0 < B) (hb : env 1 < B)
     simp only [mulStep, bounded_add, bounded_v_append, eval_v_append]
     simp
     omega
-  · simp [Fin.mk_one]; rw [mul_comm]; exact hab
+  · simp only [lt_self_iff_false, ↓reduceDIte, eval_v, Fin.mk_one, Fin.isValue]
+    rw [mul_comm]; exact hab
 
 /-! ### Division and remainder -/
 
-/-- The step of the division loop: the remainder of the next number reaches the divisor. -/
+/-- **The carry test of the division loop.** `1` if the remainder `v 3` plus one equals the
+divisor `v 1`, else `0`: the next count carries into the quotient. -/
 def dmWrap : Tm (2 + 2) := app eqT ![add (v 3) (const 1), v 1]
 
-/-- The update of the division loop on the quotient `v 2` and the remainder `v 3` of a
-counter: count up, carrying into the quotient when the remainder reaches the divisor `v 1`. -/
+/-- **The update of the division loop.** On the quotient `v 2` and the remainder `v 3` of a
+counter: count up, carrying into the quotient when the remainder reaches the divisor `v 1`
+(`dmWrap`). -/
 def dmStep : Fin 2 → Tm (2 + 2) :=
   ![ite dmWrap (add (v 2) (const 1)) (v 2), ite dmWrap (const 0) (add (v 3) (const 1))]
 
@@ -166,8 +156,9 @@ def divT : Tm 2 := iter 2 (v 0) (fun _ => const 0) dmStep (v 2)
 `a`. -/
 def modT : Tm 2 := iter 2 (v 0) (fun _ => const 0) dmStep (v 3)
 
-/-- Quotient and remainder of a successor. -/
-theorem succ_div_mod (b s : ℕ) :
+/-- **Quotient and remainder of a successor.** `(s + 1) / b` and `(s + 1) % b` are
+`s / b + 1` and `0` if `s % b + 1 = b`, and `s / b` and `s % b + 1` otherwise. -/
+private theorem succ_div_mod (b s : ℕ) :
     ((s + 1) / b, (s + 1) % b) =
       if s % b + 1 = b then (s / b + 1, 0) else (s / b, s % b + 1) := by
   rcases Nat.eq_zero_or_pos b with rfl | hb
@@ -217,28 +208,43 @@ theorem bounded_dm {body : Tm (2 + 2)} {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : 
   have hq : s / env 1 ≤ s := Nat.div_le_self _ _
   have hr : s % env 1 ≤ s := Nat.mod_le _ _
   fin_cases j
-  · simp [dmStep, dmWrap]
+  · simp only [Nat.reduceAdd, dmStep, dmWrap, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero,
+        Nat.succ_eq_add_one, bounded_ite, bounded_app, Fin.forall_fin_two, bounded_add,
+        bounded_v_append, Nat.reduceLT, ↓reduceDIte, Nat.reduceSub, Fin.mk_one, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, bounded_const, eval_v_append, eval_const, Nat.one_lt_ofNat,
+        eval_app, eval_eqT, eval_add, ite_eq_right_iff, one_ne_zero, imp_false, lt_self_iff_false,
+        tsub_self, ite_not]
     refine ⟨⟨h0, ⟨⟨by omega, h1, by omega⟩, by simpa using hb⟩, bounded_eqT h1 ?_ ?_⟩, ?_⟩
     · simp; omega
     · simpa using hb
     · split <;> omega
-  · simp [dmStep, dmWrap]
+  · simp only [Nat.reduceAdd, dmStep, dmWrap, Fin.mk_one, Fin.isValue, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, Nat.succ_eq_add_one, bounded_ite, bounded_app, Fin.forall_fin_two,
+        Matrix.cons_val_zero, bounded_add, bounded_v_append, Nat.reduceLT, ↓reduceDIte,
+        Nat.reduceSub, bounded_const, eval_v_append, eval_const, Nat.one_lt_ofNat, eval_app,
+        eval_eqT, eval_add, ite_eq_right_iff, one_ne_zero, imp_false, ite_not]
     refine ⟨⟨h0, ⟨⟨by omega, h1, by omega⟩, by simpa using hb⟩, bounded_eqT h1 ?_ ?_⟩, ?_⟩
     · simp; omega
     · simpa using hb
     · split <;> omega
 
 theorem bounded_divT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B) :
-    Bounded B x divT env :=
-  bounded_dm h1 ha hb (by simp; exact lt_of_le_of_lt (Nat.div_le_self _ _) ha)
+    Bounded B x divT env := by
+  refine bounded_dm h1 ha hb ?_
+  simp only [Nat.reduceAdd, Fin.isValue, bounded_v_append, lt_self_iff_false, ↓reduceDIte,
+    tsub_self, Fin.zero_eta, Matrix.cons_val_zero]
+  exact lt_of_le_of_lt (Nat.div_le_self _ _) ha
 
 theorem bounded_modT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B) :
-    Bounded B x modT env :=
-  bounded_dm h1 ha hb (by simp; exact lt_of_le_of_lt (Nat.mod_le _ _) ha)
+    Bounded B x modT env := by
+  refine bounded_dm h1 ha hb ?_
+  simp only [Nat.reduceAdd, Fin.isValue, bounded_v_append, Nat.reduceLT, ↓reduceDIte,
+    Nat.reduceSub, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  exact lt_of_le_of_lt (Nat.mod_le _ _) ha
 
 /-! ### Powers -/
 
-/-- The update of `powT`: the accumulator times the first variable. -/
+/-- **The update of `powT`.** The accumulator `v 2` times the first variable `v 0`. -/
 def powStep : Fin 1 → Tm (2 + 1) := fun _ => app mulT ![v 2, v 0]
 
 /-- **Powers.** `a ^ b`: `b` rounds multiplying an accumulator started at `1` by `a`. -/
@@ -280,8 +286,8 @@ theorem bounded_powT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : e
 
 /-! ### Binary ceiling logarithm -/
 
-/-- The update of `clogT` on an exponent `v 1` and the power `v 2 = 2 ^ v 1`: double while the
-power is below the argument `v 0`. -/
+/-- **The update of `clogT`.** On an exponent `v 1` and the power `v 2 = 2 ^ v 1`: double
+while the power is below the argument `v 0`. -/
 def clogStep : Fin 2 → Tm (1 + 2) :=
   ![ite (ltb (v 2) (v 0)) (add (v 1) (const 1)) (v 1),
     ite (ltb (v 2) (v 0)) (add (v 2) (v 2)) (v 2)]
@@ -290,7 +296,8 @@ def clogStep : Fin 2 → Tm (1 + 2) :=
 found by doubling a power `N` times. -/
 def clogT : Tm 1 := iter 2 (v 0) ![const 0, const 1] clogStep (v 1)
 
-theorem clog_le_self (N : ℕ) : Nat.clog 2 N ≤ N :=
+/-- **Binary ceiling logarithms are at most the argument.** `Nat.clog 2 N ≤ N`. -/
+private theorem clog_le_self (N : ℕ) : Nat.clog 2 N ≤ N :=
   Nat.clog_le_of_le_pow Nat.lt_two_pow_self.le
 
 theorem orbit_clogT (env : Fin 1 → ℕ) (s : ℕ) :
@@ -309,7 +316,10 @@ theorem orbit_clogT (env : Fin 1 → ℕ) (s : ℕ) :
       split_ifs with h'
       · have := mt key.2 (by omega); omega
       · have := key.1 (by omega); omega
-    · simp [clogStep]
+    · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, clogStep, Fin.mk_one, Fin.isValue,
+          Matrix.cons_val_one, Matrix.cons_val_fin_one, eval_ite, eval_ltb, eval_v_append,
+          Nat.not_ofNat_lt_one, ↓reduceDIte, Nat.add_one_sub_one, zero_lt_one, Fin.zero_eta,
+          ite_eq_right_iff, one_ne_zero, imp_false, not_lt, eval_add]
       split_ifs with h'
       · have := mt key.2 (by omega); congr 1; omega
       · have := key.1 (by omega)
@@ -354,12 +364,21 @@ theorem bounded_clogT {env : Fin 1 → ℕ} (h1 : 1 < B) (hN : 2 * env 0 < B) :
   · have hs' : s < env 0 := by simpa using hs
     have hp := hpow _ (min_le_right s (Nat.clog 2 (env 0)))
     fin_cases j
-    · simp [clogStep]
+    · simp only [Nat.reduceAdd, clogStep, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero,
+          Nat.succ_eq_add_one, bounded_ite, bounded_ltb, bounded_v_append, Nat.not_ofNat_lt_one,
+          ↓reduceDIte, Nat.add_one_sub_one, Fin.mk_one, Matrix.cons_val_one,
+          Matrix.cons_val_fin_one, zero_lt_one, eval_ltb, eval_v_append, ite_eq_right_iff,
+          one_ne_zero, imp_false, not_lt, lt_self_iff_false, tsub_self, min_lt_iff, bounded_add,
+          bounded_const, eval_const]
       refine ⟨⟨hp, by omega, h1⟩, ?_⟩
       split
       · omega
       · have := key s (by omega); omega
-    · simp [clogStep]
+    · simp only [Nat.reduceAdd, clogStep, Fin.mk_one, Fin.isValue, Matrix.cons_val_one,
+          Matrix.cons_val_fin_one, Nat.succ_eq_add_one, bounded_ite, bounded_ltb, bounded_v_append,
+          Nat.not_ofNat_lt_one, ↓reduceDIte, Nat.add_one_sub_one, zero_lt_one, Fin.zero_eta,
+          eval_ltb, eval_v_append, ite_eq_right_iff, one_ne_zero, imp_false, not_lt, bounded_add,
+          and_self_left]
       refine ⟨⟨hp, by omega, h1⟩, ?_⟩
       split
       · exact hp
@@ -398,9 +417,81 @@ theorem bounded_table (f : ℕ → ℕ) {N : ℕ} {env : Fin 1 → ℕ} (h1 : 1 
     · simpa using h0
     · simp; omega
     · by_cases h : env 0 = N
-      · simp [h]; exact h ▸ hf (by omega)
-      · simp [h]; exact ih (by omega) fun hN' => hf (by omega)
+      · simp only [Fin.isValue, Matrix.cons_val_zero, eval_v, Fin.zero_eta, h, Matrix.cons_val_one,
+            Matrix.cons_val_fin_one, eval_const, ↓reduceIte, one_ne_zero]; exact h ▸ hf (by omega)
+      · simp only [Fin.isValue, Matrix.cons_val_zero, eval_v, Fin.zero_eta, Matrix.cons_val_one,
+            Matrix.cons_val_fin_one, eval_const, h, ↓reduceIte]
+        exact ih (by omega) fun hN' => hf (by omega)
+
+/-! ### Products, quotients and remainders of terms -/
+
+/-- **Products of terms.** `mul a b = app mulT ![a, b]`, with value `a * b`; irreducible, so
+that unification does not unfold it. -/
+@[irreducible] def mul {n : ℕ} (a b : Tm n) : Tm n := app mulT ![a, b]
+
+/-- **Quotients of terms.** `div a b = app divT ![a, b]`, with value `a / b`; irreducible, so
+that unification does not unfold it. -/
+@[irreducible] def div {n : ℕ} (a b : Tm n) : Tm n := app divT ![a, b]
+
+/-- **Remainders of terms.** `mod a b = app modT ![a, b]`, with value `a % b`; irreducible, so
+that unification does not unfold it. -/
+@[irreducible] def mod {n : ℕ} (a b : Tm n) : Tm n := app modT ![a, b]
+
+@[simp] theorem eval_mul {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
+    eval (mul a b) x env = eval a x env * eval b x env := by
+  simp [mul]
+
+@[simp] theorem eval_div {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
+    eval (div a b) x env = eval a x env / eval b x env := by
+  simp [div]
+
+@[simp] theorem eval_mod {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
+    eval (mod a b) x env = eval a x env % eval b x env := by
+  simp [mod]
+
+/-- **Bounds of binary applications.** If `a` and `c` are bounded and `t` is bounded at their
+values, then `app t ![a, c]` is bounded. -/
+private theorem bounded_app_two {n : ℕ} {t : Tm 2} {a c : Tm n} {env : Fin n → ℕ}
+    (ha : Bounded B x a env) (hc : Bounded B x c env)
+    (ht : Bounded B x t ![eval a x env, eval c x env]) : Bounded B x (app t ![a, c]) env := by
+  have e : (fun j => eval (![a, c] j) x env) = ![eval a x env, eval c x env] := by
+    funext j; fin_cases j <;> rfl
+  rw [bounded_app, e]
+  refine ⟨Nat.zero_lt_of_lt (eval_lt ha), fun j => ?_, ht⟩
+  fin_cases j
+  · exact ha
+  · exact hc
+
+/-- **Bounds of products.** `mul a b` is bounded iff `a` and `b` are and `a * b < B`. -/
+@[simp] theorem bounded_mul {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
+    Bounded B x (mul a b) env ↔
+      Bounded B x a env ∧ Bounded B x b env ∧ eval a x env * eval b x env < B := by
+  refine ⟨fun h => ?_, fun ⟨ha, hb, h⟩ => ?_⟩
+  · have := eval_lt h
+    rw [eval_mul] at this
+    unfold mul at h
+    rw [bounded_app] at h
+    exact ⟨h.2.1 0, h.2.1 1, this⟩
+  · unfold mul
+    exact bounded_app_two ha hb (bounded_mulT (by simpa using eval_lt ha)
+      (by simpa using eval_lt hb) (by simpa using h))
+
+/-- **Bounds of quotients.** If `a` and `b` are bounded and `1 < B`, then `div a b` is
+bounded. -/
+theorem bounded_div {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (div a b) env := by
+  unfold div
+  exact bounded_app_two ha hb (bounded_divT h1 (by simpa using eval_lt ha)
+    (by simpa using eval_lt hb))
+
+/-- **Bounds of remainders.** If `a` and `b` are bounded and `1 < B`, then `mod a b` is
+bounded. -/
+theorem bounded_mod {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (mod a b) env := by
+  unfold mod
+  exact bounded_app_two ha hb (bounded_modT h1 (by simpa using eval_lt ha)
+    (by simpa using eval_lt hb))
 
 end Tm
 
-end Cslib.Complexity.USTCON.Program
+end Cslib.Complexity.LogReg

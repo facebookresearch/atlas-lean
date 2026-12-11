@@ -9,22 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.LogReg.WP
-public import CSLibExt.Computability.Complexity.USTCON.Program.Term
+public import CSLibExt.Computability.Complexity.LogReg.Term
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Compiling terms to log-space register programs
 
-A compiler from the terms of `Program.Term` to the register programs of `LogReg.Basic`, and its
+A compiler from the terms of `LogReg.Term` to the register programs of `LogReg.Basic`, and its
 correctness: the compiled program of a closed term `t`, run on an input `x` with all registers
 `0`, ends with the value of `t` in its output register, by a run whose registers stay below any
 bound `B` for which the evaluation of `t` is bounded (`Tm.Bounded`).
 
 ## Design
 
-Registers are addressed by natural numbers, mapped into `Fin R` by `reg` (reduction modulo `R`);
-every address used is below `R`. `t.compile ρ o f` keeps variable `i` in register `ρ i`, writes
-the value of `t` to register `o` and uses the registers `f, f + 1, …, f + t.need - 1` as scratch.
+Registers are addressed by natural numbers, mapped into `Fin R` by `LogReg.reg` (reduction
+modulo `R`); every address used is below `R`. `t.compile ρ o f` keeps variable `i` in register
+`ρ i`, writes the value of `t` to register `o` and uses the registers `f, f + 1, …,
+f + t.need - 1` as scratch.
 The specification (`Tm.compile_spec`) has a frame condition: the compiled program changes no
 register below `f` other than `o`. A loop `iter m k init step body` keeps its counter in
 register `f`, a zero in `f + 1`, its accumulators in `f + 2 + j`, the new accumulator values of a
@@ -33,107 +35,21 @@ counting loop (`LogReg.forLoop`), whose correctness is the counting-loop rule `W
 
 ## Main definitions
 
-* `Cslib.Complexity.USTCON.Program.Tm.need`: the number of scratch registers of a term.
-* `Cslib.Complexity.USTCON.Program.Tm.compile`: the compiler.
+* `Cslib.Complexity.LogReg.Tm.need`: the number of scratch registers of a term.
+* `Cslib.Complexity.LogReg.Tm.compile`: the compiler.
 
 ## Main results
 
-* `Cslib.Complexity.USTCON.Program.Tm.compile_spec`: correctness of the compiler.
-* `Cslib.Complexity.USTCON.Program.Tm.exists_program`: every closed term is computed by a
+* `Cslib.Complexity.LogReg.Tm.compile_spec`: correctness of the compiler.
+* `Cslib.Complexity.LogReg.Tm.exists_program`: every closed term is computed by a
   register program within the bound of its evaluation.
 -/
 
 @[expose] public section
 
-namespace Cslib.Complexity.USTCON.Program
+namespace Cslib.Complexity.LogReg
 
-open Cslib.Complexity.LogReg Function
-
-/-! ### Registers by number -/
-
-/-- **Registers by number.** Register number `i` of a file of `R` registers: `i mod R`. -/
-def reg {R : ℕ} [NeZero R] (i : ℕ) : Fin R := Fin.ofNat R i
-
-section Reg
-
-variable {R : ℕ} [NeZero R]
-
-/-- **Numbers of registers.** If `i < R`, then `reg i` is register `i`. -/
-theorem reg_val {i : ℕ} (h : i < R) : (reg i : Fin R).val = i := by
-  simp [reg, Nat.mod_eq_of_lt h]
-
-/-- **Distinct registers.** If `i, j < R` and `i ≠ j`, then `reg i ≠ reg j`. -/
-theorem reg_ne {i j : ℕ} (hi : i < R) (hj : j < R) (h : i ≠ j) : (reg i : Fin R) ≠ reg j :=
-  fun e => h (by rw [← reg_val hi, ← reg_val hj, e])
-
-/-- **Updates of other registers.** If `i, j < R` and `j ≠ i`, then writing register `i` keeps
-register `j`. -/
-theorem update_reg_ne (σ : Regs R) {i j : ℕ} (hi : i < R) (hj : j < R) (h : j ≠ i) (v : ℕ) :
-    update σ (reg i) v (reg j) = σ (reg j) :=
-  update_of_ne (reg_ne hj hi h) _ _
-
-end Reg
-
-/-- **Input symbols are at most `2`.** -/
-theorem sym_le_two (x : List Bool) (j : ℕ) : sym x j ≤ 2 := by
-  unfold sym; split <;> omega
-
-/-! ### Sequences and constants -/
-
-/-- **Sequences of `m` statements.** `seqFin m s` runs `s 0`, `s 1`, …, `s (m - 1)` in order. -/
-def seqFin {R : ℕ} : (m : ℕ) → (Fin m → Stmt R) → Stmt R
-  | 0, _ => .skip
-  | m + 1, s => .seq (seqFin m fun j => s j.castSucc) (s (Fin.last m))
-
-/-- **Sequences with an indexed invariant.** If each `s j` leads from a state satisfying `I j`
-to one satisfying `I (j + 1)`, then `seqFin m s` leads from a bounded state satisfying `I 0` to
-one satisfying `I m`. -/
-theorem wp_seqFin {R : ℕ} {x : List Bool} {B : ℕ} (I : ℕ → Regs R → Prop) :
-    ∀ (m : ℕ) (s : Fin m → Stmt R) (σ : Regs R),
-      (∀ (j : Fin m) τ, I j τ → WP x B (s j) τ (I (j + 1))) → Bdd B σ → I 0 σ →
-        WP x B (seqFin m s) σ (I m)
-  | 0, _, _, _, hσ, h0 => WP.skip hσ h0
-  | m + 1, s, σ, h, hσ, h0 =>
-      WP.seq ((wp_seqFin I m (fun j => s j.castSucc) σ (fun j τ hτ => h j.castSucc τ hτ) hσ
-        h0).mono fun τ hτ => h (Fin.last m) τ hτ)
-
-/-- **Constants.** `constProg o c` writes `c` to register `o` in binary, most significant bit
-first: it writes `⌊c / 2⌋`, doubles it and adds the last bit. -/
-def constProg {R : ℕ} [NeZero R] (o : ℕ) (c : ℕ) : Stmt R :=
-  if h : c = 0 then .prim (.zero (reg o))
-  else if c % 2 = 1 then
-    .seq (constProg o (c / 2)) (.seq (.prim (.dbl (reg o))) (.prim (.inc (reg o))))
-  else .seq (constProg o (c / 2)) (.prim (.dbl (reg o)))
-termination_by c
-decreasing_by all_goals omega
-
-/-- **Correctness of constants.** If `Bdd B σ` and `c < B`, then `constProg o c` ends in
-`σ[o ↦ c]`. -/
-theorem constProg_spec {R : ℕ} [NeZero R] {x : List Bool} {B : ℕ} (o c : ℕ) :
-    ∀ σ : Regs R, Bdd B σ → c < B → WP x B (constProg o c) σ (· = update σ (reg o) c) := by
-  induction c using Nat.strong_induction_on with
-  | _ c ih =>
-  intro σ hσ hc
-  rw [constProg]
-  split_ifs with h0 hodd
-  · subst h0
-    exact WP.zero hσ rfl
-  all_goals have hh := ih (c / 2) (by omega) σ hσ (by omega)
-  all_goals have hb1 : Bdd B (update σ (reg o) (c / 2)) := hσ.update _ (by omega)
-  · refine WP.seq (hh.mono fun σ₁ h₁ => ?_)
-    subst h₁
-    refine WP.seq (WP.dbl hb1 (by rw [update_self]; omega) ?_)
-    simp only [update_self, update_idem]
-    refine WP.inc (hσ.update _ (by omega)) (by rw [update_self]; omega) ?_
-    simp only [update_self, update_idem]
-    congr 1
-    omega
-  · refine WP.seq (hh.mono fun σ₁ h₁ => ?_)
-    subst h₁
-    refine WP.dbl hb1 (by rw [update_self]; omega) ?_
-    simp only [update_self, update_idem]
-    congr 1
-    omega
+open Function
 
 /-! ### The compiler -/
 
@@ -141,8 +57,8 @@ namespace Tm
 
 /-- **Scratch registers of a term.** `need t` registers from `f` on suffice as scratch for
 `compile t ρ o f`: none for variables, constants and the length, one more than the operand for
-`read`, two more than the operands for `add`, `sub`, `ltb` and `ite`, and `2 m + 2` more than
-the subterms for a loop with `m` accumulators. -/
+`read`, as many as the operand for `half`, two more than the operands for `add`, `sub`, `ltb`
+and `ite`, and `2 m + 2` more than the subterms for a loop with `m` accumulators. -/
 def need : {n : ℕ} → Tm n → ℕ
   | _, var _ => 0
   | _, const _ => 0
@@ -211,7 +127,7 @@ def compile {R : ℕ} [NeZero R] : {n : ℕ} → Tm n → (Fin n → ℕ) → �
 from every bounded register file `σ` holding the environment `env` at `ρ` in which `t` is
 bounded, the compiled program ends with the value of `t` in `o` and every register below `f`
 other than `o` unchanged. -/
-def Spec (R : ℕ) [NeZero R] (x : List Bool) (B : ℕ) {n : ℕ} (t : Tm n) : Prop :=
+private def Spec (R : ℕ) [NeZero R] (x : List Bool) (B : ℕ) {n : ℕ} (t : Tm n) : Prop :=
   ∀ (ρ : Fin n → ℕ) (o f : ℕ) (env : Fin n → ℕ) (σ : Regs R), (∀ i, ρ i < f) →
     (∀ i, ρ i ≠ o) → o < f → f + t.need ≤ R → Bdd B σ → (∀ i, σ (reg (ρ i)) = env i) →
     t.Bounded B x env →
@@ -221,7 +137,7 @@ def Spec (R : ℕ) [NeZero R] (x : List Bool) (B : ℕ) {n : ℕ} (t : Tm n) : P
 variable {R : ℕ} [NeZero R] {x : List Bool} {B : ℕ}
 
 /-- **Variables.** `compile (var i)` copies register `ρ i` to `o`. -/
-theorem spec_var {n : ℕ} (i : Fin n) : Spec R x B (var i) := by
+private theorem spec_var {n : ℕ} (i : Fin n) : Spec R x B (var i) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
   simp only [need] at hR
@@ -230,7 +146,7 @@ theorem spec_var {n : ℕ} (i : Fin n) : Spec R x B (var i) := by
   exact update_reg_ne σ hoR (by omega) hro _
 
 /-- **Constants.** `compile (const c)` writes `c` to `o`. -/
-theorem spec_const {n : ℕ} (c : ℕ) : Spec R x B (const c : Tm n) := by
+private theorem spec_const {n : ℕ} (c : ℕ) : Spec R x B (const c : Tm n) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
   simp only [need] at hR
@@ -241,7 +157,7 @@ theorem spec_const {n : ℕ} (c : ℕ) : Spec R x B (const c : Tm n) := by
   exact ⟨by rw [update_self]; rfl, fun r hr hro => update_reg_ne σ hoR (by omega) hro _⟩
 
 /-- **The input length.** `compile len` writes `|x|` to `o`. -/
-theorem spec_len {n : ℕ} : Spec R x B (len : Tm n) := by
+private theorem spec_len {n : ℕ} : Spec R x B (len : Tm n) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
   simp only [need] at hR
@@ -251,7 +167,7 @@ theorem spec_len {n : ℕ} : Spec R x B (len : Tm n) := by
     ⟨by rw [update_self]; rfl, fun r hr hro => update_reg_ne σ hoR (by omega) hro _⟩
 
 /-- **Input symbols.** If `a` meets `Spec`, so does `read a`. -/
-theorem spec_read {n : ℕ} {a : Tm n} (ha : Spec R x B a) : Spec R x B (read a) := by
+private theorem spec_read {n : ℕ} {a : Tm n} (ha : Spec R x B a) : Spec R x B (read a) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
   simp only [need] at hR
@@ -266,7 +182,7 @@ theorem spec_read {n : ℕ} {a : Tm n} (ha : Spec R x B a) : Spec R x B (read a)
     exact hk r (by omega) (by omega)
 
 /-- **Sums.** If `a` and `b` meet `Spec`, so does `add a b`. -/
-theorem spec_add {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b) :
+private theorem spec_add {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b) :
     Spec R x B (add a b) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
@@ -290,7 +206,7 @@ theorem spec_add {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b)
       hk1 r (by omega) (by omega)]
 
 /-- **Truncated differences.** If `a` and `b` meet `Spec`, so does `sub a b`. -/
-theorem spec_sub {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b) :
+private theorem spec_sub {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b) :
     Spec R x B (sub a b) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
@@ -314,7 +230,7 @@ theorem spec_sub {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b)
       hk1 r (by omega) (by omega)]
 
 /-- **Halves.** If `a` meets `Spec`, so does `half a`. -/
-theorem spec_half {n : ℕ} {a : Tm n} (ha : Spec R x B a) : Spec R x B (half a) := by
+private theorem spec_half {n : ℕ} {a : Tm n} (ha : Spec R x B a) : Spec R x B (half a) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
   simp only [need] at hR
@@ -328,7 +244,7 @@ theorem spec_half {n : ℕ} {a : Tm n} (ha : Spec R x B a) : Spec R x B (half a)
     exact hk r hr hro
 
 /-- **Comparisons.** If `a` and `b` meet `Spec`, so does `ltb a b`. -/
-theorem spec_ltb {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b) :
+private theorem spec_ltb {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b) :
     Spec R x B (ltb a b) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
@@ -365,7 +281,7 @@ theorem spec_ltb {n : ℕ} {a b : Tm n} (ha : Spec R x B a) (hb' : Spec R x B b)
       exact hfr r hr hro
 
 /-- **Branches.** If `c`, `a` and `b` meet `Spec`, so does `ite c a b`. -/
-theorem spec_ite {n : ℕ} {c a b : Tm n} (hc' : Spec R x B c) (ha : Spec R x B a)
+private theorem spec_ite {n : ℕ} {c a b : Tm n} (hc' : Spec R x B c) (ha : Spec R x B a)
     (hb' : Spec R x B b) : Spec R x B (ite c a b) := by
   intro ρ o f env σ hρ hρo hof hR hσ henv hb
   simp only [compile]
@@ -406,7 +322,7 @@ theorem spec_ite {n : ℕ} {c a b : Tm n} (hc' : Spec R x B c) (ha : Spec R x B 
     · rw [hk3 r hr hro, hk2 r hr hro]
 
 /-- **Scratch space of the subterms of a loop.** -/
-theorem need_iter_le {n m : ℕ} {k : Tm n} {init : Fin m → Tm n} {step : Fin m → Tm (n + m)}
+private theorem need_iter_le {n m : ℕ} {k : Tm n} {init : Fin m → Tm n} {step : Fin m → Tm (n + m)}
     {body : Tm (n + m)} {f R : ℕ} (h : f + (iter m k init step body).need ≤ R) :
     f + 2 + 2 * m + k.need ≤ R ∧ (∀ j, f + 2 + 2 * m + (init j).need ≤ R) ∧
       (∀ j, f + 2 + 2 * m + (step j).need ≤ R) ∧ f + 2 + 2 * m + body.need ≤ R := by
@@ -430,7 +346,7 @@ theorem need_iter_le {n m : ℕ} {k : Tm n} {init : Fin m → Tm n} {step : Fin 
   · have := hs j; omega
 
 /-- **Registers of an extended placement are below a bound.** -/
-theorem append_lt {n m : ℕ} (ρ : Fin n → ℕ) (c g : ℕ) (h1 : ∀ i, ρ i < g) (h2 : c + m ≤ g) :
+private theorem append_lt {n m : ℕ} (ρ : Fin n → ℕ) (c g : ℕ) (h1 : ∀ i, ρ i < g) (h2 : c + m ≤ g) :
     ∀ i, Fin.append ρ (fun j : Fin m => c + (j : ℕ)) i < g := by
   intro i
   refine Fin.addCases (fun i => ?_) (fun j => ?_) i
@@ -438,7 +354,7 @@ theorem append_lt {n m : ℕ} (ρ : Fin n → ℕ) (c g : ℕ) (h1 : ∀ i, ρ i
   · rw [Fin.append_right]; have := j.isLt; omega
 
 /-- **Registers of an extended placement avoid a register.** -/
-theorem append_ne {n m : ℕ} (ρ : Fin n → ℕ) (c v : ℕ) (h1 : ∀ i, ρ i ≠ v)
+private theorem append_ne {n m : ℕ} (ρ : Fin n → ℕ) (c v : ℕ) (h1 : ∀ i, ρ i ≠ v)
     (h2 : ∀ j : Fin m, c + (j : ℕ) ≠ v) :
     ∀ i, Fin.append ρ (fun j : Fin m => c + (j : ℕ)) i ≠ v := by
   intro i
@@ -448,7 +364,7 @@ theorem append_ne {n m : ℕ} (ρ : Fin n → ℕ) (c v : ℕ) (h1 : ∀ i, ρ i
 
 /-- **Extended environments in registers.** If the registers `ρ` hold `env` and the registers
 `c + j` hold `a j`, then the extended placement holds `Fin.append env a`. -/
-theorem env_append {n m : ℕ} (ρ : Fin n → ℕ) (c : ℕ) (env : Fin n → ℕ) (a : Fin m → ℕ)
+private theorem env_append {n m : ℕ} (ρ : Fin n → ℕ) (c : ℕ) (env : Fin n → ℕ) (a : Fin m → ℕ)
     (τ : Regs R) (h1 : ∀ i, τ (reg (ρ i)) = env i) (h2 : ∀ j : Fin m, τ (reg (c + j)) = a j) :
     ∀ i, τ (reg (Fin.append ρ (fun j : Fin m => c + (j : ℕ)) i)) = Fin.append env a i := by
   intro i
@@ -459,7 +375,7 @@ theorem env_append {n m : ℕ} (ρ : Fin n → ℕ) (c : ℕ) (env : Fin n → �
 /-- **One round of a compiled loop.** From a bounded state whose accumulator registers
 `f + 2 + j` hold `a`, the round of the compiled loop ends with `step j` evaluated at `a` in the
 accumulators and the registers below `f + 2` unchanged. -/
-theorem spec_round {n m : ℕ} {step : Fin m → Tm (n + m)} (hstep : ∀ j, Spec R x B (step j))
+private theorem spec_round {n m : ℕ} {step : Fin m → Tm (n + m)} (hstep : ∀ j, Spec R x B (step j))
     {ρ : Fin n → ℕ} {o f : ℕ} {env : Fin n → ℕ} {σ : Regs R} (a : Fin m → ℕ)
     (hρ : ∀ i, ρ i < f) (hρo : ∀ i, ρ i ≠ o) (hN : ∀ j, f + 2 + 2 * m + (step j).need ≤ R)
     (hgR : f + 2 + 2 * m ≤ R) (hbs : ∀ j, Bounded B x (step j) (Fin.append env a))
@@ -515,7 +431,7 @@ theorem spec_round {n m : ℕ} {step : Fin m → Tm (n + m)} (hstep : ∀ j, Spe
 
 /-- **Loops.** If `k`, every `init j`, every `step j` and `body` meet `Spec`, so does
 `iter m k init step body`. -/
-theorem spec_iter {n m : ℕ} {k : Tm n} {init : Fin m → Tm n} {step : Fin m → Tm (n + m)}
+private theorem spec_iter {n m : ℕ} {k : Tm n} {init : Fin m → Tm n} {step : Fin m → Tm (n + m)}
     {body : Tm (n + m)} (hk : Spec R x B k) (hinit : ∀ j, Spec R x B (init j))
     (hstep : ∀ j, Spec R x B (step j)) (hbody : Spec R x B body) :
     Spec R x B (iter m k init step body) := by
@@ -589,7 +505,7 @@ theorem spec_iter {n m : ℕ} {k : Tm n} {init : Fin m → Tm n} {step : Fin m �
   · rw [hfr5 r (by omega) hro]; exact hfr4 r hr hro
 
 /-- **Correctness of the compiler, as a specification.** Every term satisfies `Spec`. -/
-theorem spec : ∀ {n : ℕ} (t : Tm n), Spec R x B t
+private theorem spec : ∀ {n : ℕ} (t : Tm n), Spec R x B t
   | _, var i => spec_var i
   | _, const c => spec_const c
   | _, len => spec_len
@@ -631,4 +547,4 @@ theorem Tm.exists_program (t : Tm 0) :
     (fun i => i.elim0) hb
   exact ⟨σ', he, hv⟩
 
-end Cslib.Complexity.USTCON.Program
+end Cslib.Complexity.LogReg

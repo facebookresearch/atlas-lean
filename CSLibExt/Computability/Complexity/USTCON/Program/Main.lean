@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Compile
+public import CSLibExt.Computability.Complexity.LogReg.TermCompile
 public import CSLibExt.Computability.Complexity.USTCON.Program.DeciderEval
 public import CSLibExt.Computability.Complexity.USTCON.Program.DeciderBound
 public import CSLibExt.Computability.Complexity.USTCON.Program.Dart
 public import CSLibExt.Computability.Complexity.USTCON.Program.Rotation
-public import CSLibExt.Computability.Complexity.USTCON.Program.Poly
+public import CSLibExt.Computability.Complexity.LogReg.PolyBound
 public import CSLibExt.Computability.Complexity.LogReg.LogSpace
 
 /-!
@@ -21,10 +21,11 @@ public import CSLibExt.Computability.Complexity.LogReg.LogSpace
 
 O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Article 17: for a
 `(d⁴, d, 1/16)`-graph `H` with `2 ≤ d`, the term `ustconT H` (the decider `mainT` with the input
-terms of `Program.Input` and `Program.Dart` and the rotation term of `Program.Rotation`) decides
-the decoded instances of undirected `s`-`t` connectivity, and all values it computes on an input
-of length `n` are below a bound polynomial in `n` (`totalBound`). Compiled to a register program
-(`Tm.exists_program`), it runs within the register bound `2 ^ (c ⌊log₂ (n + 1)⌋ + c)`.
+terms of `Program.InputCheck` and `Program.Dart` and the rotation term of `Program.Rotation`)
+decides the decoded instances of undirected `s`-`t` connectivity, and all values it computes on
+an input of length `n` are below a bound polynomial in `n` (`totalBound`). Compiled to a
+register program (`Tm.exists_program`), it runs within the register bound
+`2 ^ (c ⌊log₂ (n + 1)⌋ + c)`.
 
 ## Main definitions
 
@@ -43,7 +44,7 @@ of length `n` are below a bound polynomial in `n` (`totalBound`). Compiled to a 
 
 namespace Cslib.Complexity.USTCON.Program
 
-open Tm MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
+open Cslib.Complexity.LogReg Tm MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 open MetaMathlibExt.BitstringEncoding
 
 /-- **The decider term.** `mainT` with the input terms `wellFormedT`, `srcLtT`, `tgtLtT`,
@@ -59,31 +60,30 @@ def totalBound (d n : ℕ) : ℕ :=
   sizeBound d n + 32 * (n + 1) + (2 * n + 1) * (2 * d ^ 5) ^ (numLevels d 2 n + 1) + d * d + 1
 
 theorem logBound_numLevels (d : ℕ) : LogBound fun n => numLevels d 2 n :=
-  (LogBound.clog ((PolyBound.const (2 * d ^ 2)).mul
-    (((PolyBound.const 2).mul PolyBound.id).pow_const 2))).mul_left 4
+  (LogBound.clog ((PolynomiallyBounded.const (2 * d ^ 2)).mul
+    (((PolynomiallyBounded.const 2).mul PolynomiallyBounded.id).pow 2))).mul_left 4
 
 theorem logBound_walkLength (d : ℕ) : LogBound fun n => walkLength d 2 n :=
-  (LogBound.clog (((PolyBound.const 2).mul PolyBound.id).mul
-    (PolyBound.pow (d ^ 4) (logBound_numLevels d)))).add (LogBound.const 1)
+  (LogBound.clog (((PolynomiallyBounded.const 2).mul PolynomiallyBounded.id).mul
+    (LogBound.pow (d ^ 4) (logBound_numLevels d)))).add (LogBound.const 1)
 
 /-- **The total size bound is polynomial.** -/
-theorem polyBound_totalBound (d : ℕ) : PolyBound (totalBound d) := by
+theorem polyBound_totalBound (d : ℕ) : PolynomiallyBounded (totalBound d) := by
   have hℓ := logBound_numLevels d
   have hM := logBound_walkLength d
-  have hK := PolyBound.pow (d ^ 4) hℓ
-  have h2n := (PolyBound.const 2).mul PolyBound.id
-  have hS : PolyBound (sizeBound d) :=
-    (((((((((((PolyBound.const 8).mul ((PolyBound.const (2 * d ^ 2)).mul
-      (h2n.pow_const 2))).add ((PolyBound.const 8).mul (h2n.mul hK))).add
-      ((PolyBound.const 8).mul hK)).add (PolyBound.const (8 * d ^ 4))).add
-      (PolyBound.const (8 * d ^ 2))).add
-      ((PolyBound.const 16).mul (PolyBound.pow (d * d) (hM.add (LogBound.const 1))))).add
-      ((PolyBound.const 8).mul hℓ.polyBound)).add ((PolyBound.const 8).mul hM.polyBound)).add
-      ((PolyBound.const 16).mul PolyBound.id)).add (PolyBound.const 16))
-  exact (((hS.add ((PolyBound.const 32).mul (PolyBound.id.add (PolyBound.const 1)))).add
-    ((h2n.add (PolyBound.const 1)).mul
-      (PolyBound.pow (2 * d ^ 5) (hℓ.add (LogBound.const 1))))).add
-    (PolyBound.const (d * d))).add (PolyBound.const 1)
+  have hK := LogBound.pow (d ^ 4) hℓ
+  have hn := PolynomiallyBounded.id
+  have h2n := (PolynomiallyBounded.const 2).mul hn
+  have c := PolynomiallyBounded.const
+  have hS : PolynomiallyBounded (sizeBound d) :=
+    (((((((((((c 8).mul ((c (2 * d ^ 2)).mul (h2n.pow 2))).add ((c 8).mul (h2n.mul hK))).add
+      ((c 8).mul hK)).add (c (8 * d ^ 4))).add (c (8 * d ^ 2))).add
+      ((c 16).mul (LogBound.pow (d * d) (hM.add (LogBound.const 1))))).add
+      ((c 8).mul hℓ.polynomiallyBounded)).add ((c 8).mul hM.polynomiallyBounded)).add
+      ((c 16).mul hn)).add (c 16))
+  exact (((hS.add ((c 32).mul (hn.add (c 1)))).add
+    ((h2n.add (c 1)).mul (LogBound.pow (2 * d ^ 5) (hℓ.add (LogBound.const 1))))).add
+    (c (d * d))).add (c 1)
 
 /-- **The parameters of the decider meet their specification.** On every input `x` and for
 every `B ≥ totalBound d |x|`. -/
@@ -122,7 +122,7 @@ theorem deciderSpec_ustcon {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4
       srcEq_bdd := bounded_srcEqTgtT hB32
       fd_bdd := bounded_firstDartT hB32
       tg_bdd := fun y hy => bounded_targetT hB32 (by rw [hE]; exact hy)
-      rot := ⟨vtxNum (numLevels d 2 x.length),
+      exists_enc := ⟨vtxNum (numLevels d 2 x.length),
         { enc_mk := fun c => vtxNum_mk c _ _
           enc_base := fun w => val_base _ w
           enc_lt := fun w => vtxNum_lt _ w
@@ -143,7 +143,7 @@ theorem exists_program_ustcon {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d 
         | some i => decide (ustconSpec i)
         | none => false) = true ↔ σ' iOut ≠ 0) := by
   obtain ⟨R, p, iOut, hp⟩ := Tm.exists_program (ustconT H)
-  obtain ⟨c, hc⟩ := (polyBound_totalBound d).exists_le
+  obtain ⟨c, hc⟩ := (polyBound_totalBound d).exists_le_two_pow_log
   refine ⟨R, p, iOut, c, fun x => ?_⟩
   have hB := hc x.length
   have hs := deciderSpec_ustcon hd H x hB

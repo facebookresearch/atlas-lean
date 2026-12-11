@@ -17,6 +17,8 @@ eval lemmas reduce the terms to against the dart graph of the decoded instance. 
 
 namespace Cslib.Complexity.USTCON.Program.DartTests
 
+open Cslib.Complexity.LogReg
+
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.BitstringSpan Cslib.Complexity.USTCON
 open Cslib.Complexity.USTCON.Program Tm
 

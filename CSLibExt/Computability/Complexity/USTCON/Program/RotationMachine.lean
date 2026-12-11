@@ -119,7 +119,9 @@ theorem val_base : ∀ (t : ℕ) (v : ReingoldVertex (Fin N) (Fin (d ^ 4)) t),
 theorem val_labelEquiv (pq : (Fin d × Fin d) × (Fin d × Fin d)) :
     (labelEquiv d pq).val = labNum d pq.1 * d ^ 2 + labNum d pq.2 := by
   obtain ⟨⟨a, b⟩, ⟨c, e⟩⟩ := pq
-  simp [labelEquiv, labNum] ; ring
+  simp only [labelEquiv, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, finCongr_apply,
+    Fin.val_cast, finProdFinEquiv_apply_val, labNum]
+  ring
 
 theorem val_labelEquiv_mk (p q : Fin d × Fin d) :
     (labelEquiv d (p, q)).val = labNum d p * d ^ 2 + labNum d q :=
@@ -218,26 +220,26 @@ structure RotState where
   /-- The pending frames, in base `2 d⁴`. -/
   stk : ℕ
 
-/-- A call at level `0`: one base rotation, then return. -/
+/-- **A base call.** A call at level `0`: one base rotation, then return. -/
 def RotState.callBase (bf : ℕ → ℕ → ℕ × ℕ) (s : RotState) : RotState :=
   ⟨1, 0, (bf s.vtx s.lab).1, (bf s.vtx s.lab).2, s.stk⟩
 
-/-- A call at level `u + 1`: the first step in `H`, a frame `(0, i', j, q)` pushed and a call at
-level `u` with the label `p`. -/
+/-- **A recursive call.** A call at level `u + 1`: the first step in `H`, a frame `(0, i', j, q)`
+pushed and a call at level `u` with the label `p`. -/
 def RotState.callRec (d : ℕ) (hf : ℕ → ℕ) (s : RotState) : RotState :=
   ⟨0, s.lvl - 1, s.vtx / d ^ 4, hf (s.vtx % d ^ 4 * d + s.lab / d) / d / d ^ 2,
     s.stk * (2 * d ^ 4) + 2 * (hf (s.vtx % d ^ 4 * d + s.lab / d) / d % d ^ 2 +
       d ^ 2 * (s.lab % d + d * (hf (s.vtx % d ^ 4 * d + s.lab / d) % d)))⟩
 
-/-- A return below the top to a frame `(0, i', j, q)`: the frame becomes `(1, i', j, r₁)` and the
-machine calls the same level with the label `q`. -/
+/-- **A return to a first-phase frame.** A return below the top to a frame `(0, i', j, q)`: the
+frame becomes `(1, i', j, r₁)` and the machine calls the same level with the label `q`. -/
 def RotState.retPush (d : ℕ) (s : RotState) : RotState :=
   ⟨0, s.lvl, s.vtx, s.stk % (2 * d ^ 4) / 2 % d ^ 2,
     s.stk / (2 * d ^ 4) * (2 * d ^ 4) +
       (1 + 2 * (s.lab + d ^ 2 * (s.stk % (2 * d ^ 4) / 2 / d ^ 2)))⟩
 
-/-- A return below the top to a frame `(1, i', j, r₁)`: the frame is popped, the second step in
-`H` is taken and the machine returns at the level above. -/
+/-- **A return to a second-phase frame.** A return below the top to a frame `(1, i', j, r₁)`: the
+frame is popped, the second step in `H` is taken and the machine returns at the level above. -/
 def RotState.retPop (d : ℕ) (hf : ℕ → ℕ) (s : RotState) : RotState :=
   ⟨1, s.lvl + 1,
     s.vtx * d ^ 4 + hf ((s.lab * d ^ 2 + s.stk % (2 * d ^ 4) / 2 % d ^ 2) * d +

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Arith
+public import CSLibExt.Computability.Complexity.LogReg.TermArith
 
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
@@ -38,25 +38,11 @@ whether `checkT` is nonzero for some `u < (d²)^M`. Also the size parameters `le
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open Tm
 
 /-! ### Closed terms in any context -/
-
-/-- **Closed terms in a context.** A term without variables as a term with `n` variables. -/
-def Tm.closed {n : ℕ} (t : Tm 0) : Tm n := rename Fin.elim0 t
-
-@[simp] theorem Tm.eval_closed {n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
-    eval (closed t) x env = eval t x Fin.elim0 := by
-  simp only [closed, eval_rename]
-  congr 1
-  funext i
-  exact i.elim0
-
-@[simp] theorem Tm.bounded_closed {B n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
-    Bounded B x (closed t) env ↔ Bounded B x t Fin.elim0 := by
-  simp only [closed, bounded_rename]
-  have : env ∘ Fin.elim0 = Fin.elim0 := by funext i; exact i.elim0
-  rw [this]
 
 /-! ### Size parameters -/
 
@@ -90,12 +76,12 @@ theorem walkFold_succ (R : ℕ → ℕ → ℕ) (D u V s : ℕ) :
     walkFold R D u V (s + 1) = R (walkFold R D u V s) (u / D ^ s % D) := by
   simp [walkFold, List.range_succ]
 
-/-- The start of a walk: the power `1` and the vertex number `c (d⁴)^ℓ`, for the arguments
+/-- **Start of a walk.** The power `1` and the vertex number `c (d⁴)^ℓ`, for the arguments
 `ℓ, M, c, u`. -/
 def walkInit (d : ℕ) : Fin 2 → Tm 4 :=
   ![const 1, app mulT ![v 2, app powT ![const (d ^ 4), v 0]]]
 
-/-- One step of a walk: multiply the power `P = (d²)^i` by `d²`, and move the vertex number `V`
+/-- **One step of a walk.** Multiply the power `P = (d²)^i` by `d²`, and move the vertex number `V`
 by the rotation `rot` with the label number `⌊u / P⌋ mod d²`. -/
 def walkStep (d : ℕ) (rot : Tm 3) : Fin 2 → Tm (4 + 2) :=
   ![app mulT ![v 4, const (d * d)],
@@ -117,7 +103,8 @@ theorem orbit_walkT (d : ℕ) (rot : Tm 3) (x : List Bool) (env : Fin 4 → ℕ)
     fin_cases j
     · simp [walkStep, pow_succ]
     · simp only [walkStep, walkFold_succ]
-      simp
+      simp only [Nat.reduceAdd, Fin.mk_one, Fin.isValue, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, Nat.succ_eq_add_one, eval_app]
       congr 1
       funext i
       fin_cases i <;> simp
@@ -134,7 +121,7 @@ quotient of the end of the walk by `(d⁴)^ℓ` (the base dart). -/
 def checkT (d : ℕ) (tg : Tm 1) (rot : Tm 3) : Tm 4 :=
   app tg ![app divT ![app (walkT d rot) ![v 0, v 1, v 2, v 3], app powT ![const (d ^ 4), v 0]]]
 
-/-- One round of the search: the next number, and whether some number so far passed. -/
+/-- **One round of the search.** The next number, and whether some number so far passed `checkT`. -/
 def searchStep (d : ℕ) (tg : Tm 1) (rot : Tm 3) : Fin 2 → Tm (3 + 2) :=
   ![add (v 3) (const 1), app orT ![v 4, app (checkT d tg rot) ![v 0, v 1, v 2, v 3]]]
 
@@ -143,7 +130,7 @@ nonzero at some `u < (d²)^M`, else `0`. -/
 def searchT (d : ℕ) (tg : Tm 1) (rot : Tm 3) : Tm 3 :=
   iter 2 (app powT ![const (d * d), v 1]) ![const 0, const 0] (searchStep d tg rot) (v 4)
 
-/-- Whether `Q u ≠ 0` for some `u < s`, as `1` or `0`. -/
+/-- **The search flag.** `1` if `Q u ≠ 0` for some `u < s`, else `0`. -/
 def searchFound (Q : ℕ → ℕ) (s : ℕ) : ℕ := if ∃ u < s, Q u ≠ 0 then 1 else 0
 
 theorem searchFound_succ (Q : ℕ → ℕ) (s : ℕ) :
@@ -216,7 +203,8 @@ theorem bounded_levelsT {d B : ℕ} {x : List Bool} (hd : 1 ≤ d)
   have hd2 : 1 ≤ d ^ 2 := Nat.one_le_pow 2 d hd
   have hY : (2 * x.length) ^ 2 ≤ 2 * d ^ 2 * (2 * x.length) ^ 2 :=
     Nat.le_mul_of_pos_left _ (by omega)
-  have hc := clog_le_self (2 * d ^ 2 * (2 * x.length) ^ 2)
+  have hc : Nat.clog 2 (2 * d ^ 2 * (2 * x.length) ^ 2) ≤ 2 * d ^ 2 * (2 * x.length) ^ 2 :=
+    Nat.clog_le_of_le_pow Nat.lt_two_pow_self.le
   have h0 : 0 < B := by omega
   have h1 : 1 < B := by omega
   unfold levelsT
@@ -244,7 +232,8 @@ theorem bounded_walkLenT {d B : ℕ} {x : List Bool} (env : Fin 1 → ℕ)
     (hB : 8 * (2 * x.length * (d ^ 4) ^ env 0) + 8 * (d ^ 4) ^ env 0 + 8 * d ^ 4 + 8 * env 0 +
       8 * x.length + 16 < B) :
     Bounded B x (walkLenT d) env := by
-  have hc := clog_le_self (2 * x.length * (d ^ 4) ^ env 0)
+  have hc : Nat.clog 2 (2 * x.length * (d ^ 4) ^ env 0) ≤ 2 * x.length * (d ^ 4) ^ env 0 :=
+    Nat.clog_le_of_le_pow Nat.lt_two_pow_self.le
   have h0 : 0 < B := by omega
   have h1 : 1 < B := by omega
   unfold walkLenT
@@ -325,7 +314,10 @@ theorem bounded_walkT {d B : ℕ} {x : List Bool} (rot : Tm 3) (env : Fin 4 → 
           funext j; fin_cases j <;> simp
         rw [e]
         exact hR s hs'
-  · simp; exact hV _ le_rfl
+  · simp only [Nat.reduceAdd, Nat.succ_eq_add_one, eval_v, Fin.mk_one, Fin.isValue,
+      bounded_v_append, Nat.reduceLT, ↓reduceDIte, Nat.reduceSub, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+    exact hV _ le_rfl
 
 /-- **Bound for the test at the end of a walk.** -/
 theorem bounded_checkT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (env : Fin 4 → ℕ)
@@ -356,7 +348,8 @@ theorem bounded_checkT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (env
       · refine bounded_app_of h0 (fun j => ?_) (bounded_powT h1 ?_ ?_ ?_)
         · fin_cases j <;> simp <;> omega
         all_goals simp; omega
-    · simp
+    · simp only [Fin.isValue, Matrix.cons_val_zero, eval_app, eval_walkT, eval_v, Fin.zero_eta,
+        Matrix.cons_val, Fin.reduceFinMk, Matrix.cons_val_one, Fin.mk_one]
       exact hwv
     · simp; omega
   · have e : (fun j => eval ((![v 0, v 1, v 2, v 3] : Fin 4 → Tm 4) j) x env) = env := by
@@ -405,7 +398,10 @@ theorem bounded_searchT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (en
       · simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero,
           eval_app]
         rw [args_searchStep]; exact hcl
-  · simp; have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u])
-      ((d * d) ^ env 1); omega
+  · simp only [Nat.reduceAdd, Nat.succ_eq_add_one, eval_app, eval_powT, Fin.isValue,
+      Matrix.cons_val_zero, eval_const, Matrix.cons_val_one, Matrix.cons_val_fin_one, eval_v,
+      Fin.mk_one, bounded_v_append, Nat.reduceLT, ↓reduceDIte, Nat.reduceSub]
+    have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u]) ((d * d) ^ env 1)
+    omega
 
 end Cslib.Complexity.USTCON.Program

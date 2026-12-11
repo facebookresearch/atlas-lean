@@ -24,12 +24,10 @@ import Mathlib.Tactic.FinCases
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open Tm MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 open MetaMathlibExt.BitstringEncoding
-
-set_option hygiene false in
-/-- The number of levels of the decider on the input `x`. -/
-local notation "ℓ" => numLevels d 2 x.length
 
 /-- **Register bound of the decider.** If the parameters meet `DeciderSpec` on `x` with the
 bound `B` and `sizeBound d |x| < B`, then `mainT` is bounded by `B` on `x`. -/
@@ -51,8 +49,13 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
   simp only [Bool.toNat_true, Nat.one_ne_zero, ite_false]
   obtain ⟨⟨n, E, s, t⟩, hdec⟩ := wellFormed_iff.1 hw
   have hD := hs.decoded hdec
-  obtain ⟨enc, hR⟩ := hD.rot
+  set ℓ := numLevels d 2 x.length with hℓ
   set M := walkLength d 2 x.length with hMdef
+  obtain ⟨enc, hR⟩ := hD.exists_enc
+  have hmk : ∀ c : Fin (2 * E.length),
+      enc (ReingoldVertex.mk c ⟨0, pow_pos hd0 4⟩ ℓ) = c.val * (d ^ 4) ^ ℓ := hR.enc_mk
+  have hbase : ∀ w, (ReingoldVertex.base ℓ w).val = enc w / (d ^ 4) ^ ℓ := hR.enc_base
+  have henc : ∀ w, enc w < 2 * E.length * (d ^ 4) ^ ℓ := hR.enc_lt
   have hMeq : Nat.clog 2 (2 * x.length * (d ^ 4) ^ ℓ) + 1 = M := rfl
   have hD1 : 1 ≤ d * d := Nat.mul_pos hd0 hd0
   have hDM : (d * d) ^ M ≤ (d * d) ^ (M + 1) := Nat.pow_le_pow_right hD1 (by omega)
@@ -60,7 +63,7 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
     rw [← edgeCount_eq_of_bitDecode hdec]; exact edgeCount_le x
   have hargs : (fun i : Fin 2 => eval ((![levelsT d, app (walkLenT d) ![levelsT d]] :
       Fin 2 → Tm 0) i) x Fin.elim0) = ![ℓ, M] := by
-    funext i; fin_cases i <;> simp [← hMeq, numLevels]
+    funext i; fin_cases i <;> simp [← hMeq, hℓ, numLevels]
   refine bounded_app_of h0 (fun j => ?_) ?_
   · fin_cases j
     · exact bounded_levelsT hd1 (by omega)
@@ -84,10 +87,10 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
         enc (G.walkEnd (ReingoldVertex.mk ⟨c, hc⟩ ⟨0, pow_pos (by omega) 4⟩ ℓ)
           (digitLabels hd0 s' u)) := by
       intro s'
-      rw [← hR.enc_mk ⟨c, hc⟩]
+      rw [← hmk ⟨c, hc⟩]
       exact walkFold_enc hd0 G enc _ (fun w l => hR.rot_eq w l) u _ s'
     have hlt : ∀ w, enc w < B := fun w => by
-      have h1 := hR.enc_lt w
+      have h1 := henc w
       have h2 : 2 * E.length * (d ^ 4) ^ ℓ ≤ 2 * x.length * (d ^ 4) ^ ℓ :=
         Nat.mul_le_mul_right _ (by omega)
       omega
@@ -107,7 +110,7 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
       exact hlt _
     · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         Matrix.cons_val_two, Matrix.tail_cons, Matrix.cons_val_three, Fin.isValue]
-      rw [hwf M, ← hR.enc_base]
+      rw [hwf M, ← hbase]
       exact hD.tg_bdd _ (Fin.isLt _)
   have bS : Bounded B x (closed srcLt : Tm 2) ![ℓ, M] := by simpa using hD.srcLt_bdd
   have bT : Bounded B x (closed tgtLt : Tm 2) ![ℓ, M] := by simpa using hD.tgtLt_bdd
