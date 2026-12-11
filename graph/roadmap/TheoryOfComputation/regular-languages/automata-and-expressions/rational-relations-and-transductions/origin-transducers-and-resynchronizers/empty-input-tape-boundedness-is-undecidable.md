@@ -8,12 +8,16 @@ segment forever.
 
 No algorithm decides, from a finite description of $M$, whether $M\in\mathrm{BoundTape}$.
 
-The reduction starts with the halting problem on a blank tape. The usual machine-and-input
-instance can be started on a blank tape by first writing the given input. From a blank-tape
-machine, construct a simulator that keeps its entire computation history, appending a
-configuration at each simulated step. A halting computation leaves a finite history; an infinite
-computation writes an unbounded history, even when the simulated machine repeatedly visits the
-same configurations.
+The linked single-tape halting result fixes the machine and varies its input. Linz’s blank-tape
+reduction takes a machine $N$ and a word $w$ and effectively builds a machine $N_w$ that, on a
+blank tape, writes $w$ and starts $N$ on it. Thus $N_w$ halts on a blank tape exactly when $N$
+halts on $w$. This gives the blank-tape halting problem used by Kuperberg and Martens.
+
+Their reduction takes a blank-tape machine and simulates it while appending each successive
+configuration to a history on the simulator’s tape. A halting computation leaves a finite
+history. An infinite computation writes an unbounded history, even when the simulated machine
+repeats a configuration. Hence the simulator uses bounded tape exactly when the original machine
+halts.
 
 ## Depends on
 
@@ -26,4 +30,5 @@ same configurations.
 
 ## Sources
 
-- D. Kuperberg and J. Martens, [“Regular Resynchronizability of Origin Transducers Is Undecidable”](https://doi.org/10.4230/LIPIcs.MFCS.2020.58), *MFCS 2020*, LIPIcs 170, article 58. [Full version, arXiv:2002.07558v3](https://arxiv.org/abs/2002.07558v3), §5 (the decision problem); full version, Appendix A.7, Lemma 39.
+- D. Kuperberg and J. Martens, [“Regular Resynchronizability of Origin Transducers Is Undecidable”](https://doi.org/10.4230/LIPIcs.MFCS.2020.58), *MFCS 2020*, LIPIcs 170, article 58. [Full version, arXiv:2002.07558v3](https://arxiv.org/abs/2002.07558v3), §5 (the decision problem) and Appendix A.7, Lemma 39 (from blank-tape halting to tape boundedness).
+- P. Linz, *An Introduction to Formal Languages and Automata*, 6th ed., Jones & Bartlett Learning, chapter 12, Figure 12.3. The [chapter handout](https://www.cs.csustan.edu/~mmartin/teaching/CS4410F18/Linz_CH12.pdf#page=2), dated November 26, 2018, p. 2 (“The Blank-Tape Halting Problem”), gives the machine-and-input reduction.

@@ -8,7 +8,6 @@ Transducers with origin semantics, resynchronizers that move the origins of outp
 - [An MSO resynchronizer is bounded exactly when it has limited traversal](limited-traversal-characterizes-bounded-mso-resynchronizers.md)
 - [Uniform traversal characterizes containment up to bounded regular resynchronization](uniform-traversal-characterizes-regular-resynchronizability.md)
 - [Tape boundedness on empty input is undecidable](empty-input-tape-boundedness-is-undecidable.md)
-- [Matching domino prefixes follow the blank-tape computation](domino-prefixes-of-a-computation-history.md)
 - [Tape boundedness reduces to containment of the lower transducer in the upper](tape-boundedness-reduces-to-origin-containment.md)
 - [One-way origin containment is undecidable for classes containing all left shifts](one-way-origin-containment-for-shift-containing-classes.md)
 - [Containment up to bounded regular resynchronization is undecidable](two-way-regular-origin-containment-is-undecidable.md)
