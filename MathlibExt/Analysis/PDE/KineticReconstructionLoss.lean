@@ -76,7 +76,7 @@ private theorem coord_loss {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableE
   unfold coordDeriv
   simp only [pow_two]
   rw [((d.fun_mul d).const_mul (2 : ℝ)⁻¹).fderiv]
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply, smul_eq_mul]
+  simp only [_root_.smul_apply, _root_.add_apply, smul_eq_mul]
   ring
 
 /-- For finite real parameter and measurement spaces, suppose each measurement is
@@ -105,7 +105,7 @@ theorem hessian_loss_apply {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableE
   have d := ((h.self_of_nhds l).hasFDerivAt.sub_const (y l)).fun_mul (h' l).hasFDerivAt
   change fderiv ℝ (fun p => (M l p - y l) * coordDeriv (M l) j p) k (Pi.single i 1) = _
   rw [d.fderiv]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   change _ = fderiv ℝ (M l) k (Pi.single i 1) * coordDeriv (M l) j k +
     (M l k - y l) * fderiv ℝ (coordDeriv (M l) j) k (Pi.single i 1)
   ring
@@ -126,7 +126,7 @@ theorem det_hessian_eq_zero_of_repeated_gradient {κ : Type*} [Fintype κ] [Deci
     ext i j
     change hessian _ k i j = (Fintype.card κ : ℝ)⁻¹ * (Jᵀ * J) i j
     rw [hessian_loss_apply M _ k i j h (fun l => h' l j), Matrix.mul_apply]
-    simp [J]
+    simp only [sub_self, zero_mul, add_zero, Matrix.transpose_apply, J]
   rw [he, Matrix.det_smul, Matrix.det_mul, Matrix.det_transpose,
     Matrix.det_zero_of_row_eq hab (show J a = J b from funext heq)]
   simp

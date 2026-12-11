@@ -58,15 +58,6 @@ theorem_wanted exists_unique_mildDensity {R : ℕ} (hR : 0 < R) (a : Fin (R + 1)
     ∃ f, IsMildDensity a k φ T f ∧ ∀ g, IsMildDensity a k φ T g →
       ∀ t ∈ Icc 0 T, f t =ᵐ[volume] g t
 
-/-- The measurement is the velocity-summed observation at `T` of a mild solution for the
- specified mesh, rates and initial data. A solution is chosen independently of the test;
- outside the domain of existence the choice is unspecified. Equality of solution slices a.e.
- suffices for the observation to be independent of representatives.
-Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (1)–(5). -/
-def measurement {R : ℕ} (a : Fin (R + 1) → ℝ) (φ : ℝ → Bool → ℝ) (T : ℝ)
-    (μ : ℝ → ℝ) (k : Fin R × Bool → ℝ) : ℝ :=
-  observation μ ((Classical.epsilon (IsMildDensity a k φ T)) T)
-
 /-- In `U` the finite family of measurements is differentiable, every coordinate partial
  is differentiable, and all their coordinate Hessians have Frobenius norm at most `B`.
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Proposition 3.1. -/
@@ -80,8 +71,9 @@ def HessianBound {ι κ : Type*} [Fintype κ] [DecidableEq κ] (M : ι → (κ �
  is positive definite and the measurement Hessians exist and are uniformly Frobenius bounded in
  its parameter neighborhood. On a smaller open sup-norm ball the loss Hessian remains positive
  definite and its smallest eigenvalue differs from that at the center by at most a constant
- times the parameter distance. There the true parameter is the unique Tikhonov minimum and
- gradient descent with a suitable positive constant step converges to it from each start.
+ times the parameter distance. The constant depends only on `R`, `T`, and the four bounds.
+ There the true parameter is the unique Tikhonov minimum and gradient descent with a suitable
+ positive constant step converges to it from each start.
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (6)–(8),
 Definition 3.1, Proposition 3.1, (14), Theorem 3.2. -/
 theorem_wanted local_reconstruction {R : ℕ} (hR : 0 < R) (T CK Cφ Cμ B : ℝ) (hT : 0 < T) :

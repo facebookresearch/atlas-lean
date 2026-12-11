@@ -10,7 +10,6 @@ module
 
 import MathlibExt.Analysis.PDE.KineticReconstructionLoss
 import MathlibExt.Analysis.PDE.TwoVelocityTransport
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Boundary cells, gain/loss signs, and redundant observations -/

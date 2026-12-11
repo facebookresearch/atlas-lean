@@ -103,4 +103,43 @@ theorem abs_observation_le (μ : ℝ → ℝ) (hμ : Integrable μ) (f : ℝ →
   apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
   linarith [abs_add_le (f x false) (f x true), hx false, hx true]
 
+/-- The measurement is the velocity-summed observation at `T` of a mild solution for the
+ specified mesh, rates and initial data. A solution is chosen independently of the test;
+ outside the domain of existence the choice is unspecified.
+Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (1)–(5). -/
+def measurement {R : ℕ} (a : Fin (R + 1) → ℝ) (φ : ℝ → Bool → ℝ) (T : ℝ)
+    (μ : ℝ → ℝ) (k : Fin R × Bool → ℝ) : ℝ :=
+  observation μ ((Classical.epsilon (IsMildDensity a k φ T)) T)
+
+/-- If `f` is a mild density and every such density agrees with `f` almost everywhere at
+ the observation time, then the measurement equals the observation of `f` for every test.
+Sources: Derived here from (5) and mild-solution uniqueness in Appendix B of
+Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5. -/
+theorem measurement_eq_of_unique {R : ℕ} (a : Fin (R + 1) → ℝ) (k : Fin R × Bool → ℝ)
+    (φ : ℝ → Bool → ℝ) (T : ℝ) (f : ℝ → ℝ → Bool → ℝ) (hf : IsMildDensity a k φ T f)
+    (hu : ∀ g, IsMildDensity a k φ T g → g T =ᵐ[volume] f T) (μ : ℝ → ℝ) :
+    measurement a φ T μ k = observation μ (f T) := by
+  have h := hu _ (Classical.epsilon_spec (show ∃ g, IsMildDensity a k φ T g from ⟨f, hf⟩))
+  apply integral_congr_ae
+  filter_upwards [h] with x hx
+  simp only [hx]
+
+/-- For an integrable test `μ` and two profiles whose weighted densities are integrable,
+ suppose their difference is bounded in absolute value by `b` in both velocities a.e.
+ Then their observations differ by at most `2b ∫ |μ|`.
+Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Lemma 3.5,
+first inequality with `|V| = 2`. -/
+theorem abs_observation_sub_le (μ : ℝ → ℝ) (hμ : Integrable μ) (f g : ℝ → Bool → ℝ)
+    (hf : Integrable (fun x => (f x false + f x true) * μ x))
+    (hg : Integrable (fun x => (g x false + g x true) * μ x))
+    (b : ℝ) (hb : ∀ᵐ x, ∀ v, |f x v - g x v| ≤ b) :
+    |observation μ f - observation μ g| ≤ (2 * b) * ∫ x, |μ x| := by
+  have he : observation μ f - observation μ g = observation μ (fun x v => f x v - g x v) := by
+    unfold observation
+    rw [← integral_sub hf hg]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun x => by ring
+  rw [he]
+  exact abs_observation_le μ hμ _ b hb
+
 end KineticReconstruction
