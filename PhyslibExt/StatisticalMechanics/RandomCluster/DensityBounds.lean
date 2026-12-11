@@ -64,20 +64,14 @@ lemma edgeMarginalOpen_eq_closedFiber (p q : ℝ) (e : Sym2 V) :
   · intro ψ _; simp [setOpen]
   · intro ω hω
     simp only [Finset.mem_filter] at hω
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hω.2]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    rw [setOpen_setClosed]; exact Function.update_eq_self_iff.mpr hω.2.symm
   · intro ψ hψ
     simp only [Finset.mem_filter] at hψ
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hψ.2]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    rw [setClosed_setOpen]; exact Function.update_eq_self_iff.mpr hψ.2.symm
   · intro ω hω
     simp only [Finset.mem_filter] at hω
     congr 1
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hω.2]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    rw [setOpen_setClosed]; exact (Function.update_eq_self_iff.mpr hω.2.symm).symm
 
 lemma closedFiber_pairMass_eq_one {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (e : Sym2 V) :
@@ -93,9 +87,7 @@ lemma closedFiber_pairMass_eq_one {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0
     intro ψ hψ
     simp only [Finset.mem_filter] at hψ
     congr 1
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hψ.2]
-    · simp [setClosed_of_ne hx]
+    exact Function.update_eq_self_iff.mpr hψ.2.symm
   rw [hclosed]
   unfold edgeMarginalOpen
   rw [show (Finset.univ.filter (fun ω : ConfigSpace (Sym2 V) => ω e = false))
@@ -171,31 +163,33 @@ lemma edge_density_finiteEnergy {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 �
     (fun ψ => (finite_energy G hp hp1 hq e ψ).1)
     (fun ψ => (finite_energy G hp hp1 hq e ψ).2)
 
+/-- For `p ∈ (0, 1)`, `q ≥ 1` and an edge `e` of `G`, the conditional probability that `e` is
+open given all other edges lies in `[p / (p + q(1 - p)), p]`. -/
+private lemma condOpen_bounds_of_mem_edgeFinset {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
+    {e : Sym2 V} (he : e ∈ G.edgeFinset) (ψ : ConfigSpace (Sym2 V)) :
+    p / (p + q * (1 - p)) ≤ condOpen G p q e ψ ∧ condOpen G p q e ψ ≤ p := by
+  have hq0 : 0 < q := lt_of_lt_of_le one_pos hq
+  have hden : 0 < p + q * (1 - p) := by nlinarith
+  rw [condOpen_eq_weightRatio G hp hp1 hq0]
+  set W1 := fkWeight G p q (setOpen e ψ) with hW1
+  set W0 := fkWeight G p q (setClosed e ψ) with hW0
+  have hW1pos : 0 < W1 := fkWeight_pos G hp hp1 hq0 (setOpen e ψ)
+  have hW0pos : 0 < W0 := fkWeight_pos G hp hp1 hq0 (setClosed e ψ)
+  have hlo : (1 - p) * W1 ≤ p * W0 := fkWeight_lo G hp hp1 hq he ψ
+  have hhi : p * W0 ≤ q * (1 - p) * W1 := fkWeight_hi G hp hp1 hq he ψ
+  have hsum : 0 < W1 + W0 := by linarith
+  constructor
+  · rw [div_le_div_iff₀ hden hsum]; nlinarith
+  · rw [div_le_iff₀ hsum]; nlinarith
+
 /-- For `q ≥ 1`, every edge of `G` is open with probability between `p / (p + q(1 - p))` and `p`.
 -/
 lemma edge_density_bounds {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     {e : Sym2 V} (he : e ∈ G.edgeFinset) :
-    p / (p + q * (1 - p)) ≤ edgeMarginalOpen G p q e ∧ edgeMarginalOpen G p q e ≤ p := by
-  have hq0 : 0 < q := lt_of_lt_of_le one_pos hq
-  have hden : 0 < p + q * (1 - p) := by nlinarith
-  refine condInterval_sandwiches_marginal G hp hp1 hq0 e (fun ψ => ?_) (fun ψ => ?_)
-  · rw [condOpen_eq_weightRatio G hp hp1 hq0]
-    set W1 := fkWeight G p q (setOpen e ψ) with hW1
-    set W0 := fkWeight G p q (setClosed e ψ) with hW0
-    have hW1pos : 0 < W1 := fkWeight_pos G hp hp1 hq0 _
-    have hW0pos : 0 < W0 := fkWeight_pos G hp hp1 hq0 _
-    have hlo : (1 - p) * W1 ≤ p * W0 := fkWeight_lo G hp hp1 hq he ψ
-    have hhi : p * W0 ≤ q * (1 - p) * W1 := fkWeight_hi G hp hp1 hq he ψ
-    have hsum : 0 < W1 + W0 := by linarith
-    rw [div_le_div_iff₀ hden hsum]; nlinarith
-  · rw [condOpen_eq_weightRatio G hp hp1 hq0]
-    set W1 := fkWeight G p q (setOpen e ψ) with hW1
-    set W0 := fkWeight G p q (setClosed e ψ) with hW0
-    have hW1pos : 0 < W1 := fkWeight_pos G hp hp1 hq0 _
-    have hW0pos : 0 < W0 := fkWeight_pos G hp hp1 hq0 _
-    have hlo : (1 - p) * W1 ≤ p * W0 := fkWeight_lo G hp hp1 hq he ψ
-    have hsum : 0 < W1 + W0 := by linarith
-    rw [div_le_iff₀ hsum]; nlinarith
+    p / (p + q * (1 - p)) ≤ edgeMarginalOpen G p q e ∧ edgeMarginalOpen G p q e ≤ p :=
+  condInterval_sandwiches_marginal G hp hp1 (lt_of_lt_of_le one_pos hq) e
+    (fun ψ => (condOpen_bounds_of_mem_edgeFinset G hp hp1 hq he ψ).1)
+    (fun ψ => (condOpen_bounds_of_mem_edgeFinset G hp hp1 hq he ψ).2)
 
 end FK
 

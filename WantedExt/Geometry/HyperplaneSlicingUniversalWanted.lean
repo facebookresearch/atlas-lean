@@ -26,8 +26,8 @@ Source report: Mini-Workshop: Stochastic Analysis for Poisson Point Processes
 Stable identifier: [OWR-12337-001].
 UnsolvedMath record `OWR-12337-001`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-Klartag and Lehec prove the conjecture (Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
-Theorem 1.1), building on Guan's bound, an unrefereed preprint (arXiv:2412.09075v1);
+Klartag and Lehec give a proof of the conjecture (Geom. Funct. Anal. 35 (2025), no. 4,
+1147–1168, Theorem 1.1), building on Guan's bound;
 `conjecture_holds` states their theorem. It was moved here from
 `OpenConjectures/Geometry/HyperplaneSlicingUniversal`.
 
@@ -77,7 +77,7 @@ set $\{x : f(x) = t\}$ for a nonzero linear functional $f$ on $\mathbb{R}^n$ and
 $t \in \mathbb{R}$) and an isometry $\varphi \colon \mathbb{R}^{n-1} \to \mathbb{R}^n$ with image
 $H$ such that the $(n-1)$-dimensional Lebesgue volume of $\varphi^{-1}(K \cap H)$ is at least $c$.
 
-Klartag and Lehec (Geom. Funct. Anal. 2025) prove it:
+Klartag and Lehec (2025) give a proof:
 [Hyperplane slicing theorem](conjecture-holds.md).
 
 Source: *Mini-Workshop: Stochastic Analysis for Poisson Point Processes: Malliavin Calculus,
@@ -108,9 +108,8 @@ This is Bourgain's slicing problem, recorded as a proposition in
 
 Source: B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using
 Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
-<https://doi.org/10.1007/s00039-025-00718-w> (proves this as Theorem 1.1, building on Guan's
-bound, an unrefereed preprint (arXiv:2412.09075v1); Theorem 1.2 states that the isotropic
-constants are bounded).
+<https://doi.org/10.1007/s00039-025-00718-w> (Theorem 1.1, building on Guan's
+bound).
 -/
 public theorem_wanted conjecture_holds : conjecture
 
