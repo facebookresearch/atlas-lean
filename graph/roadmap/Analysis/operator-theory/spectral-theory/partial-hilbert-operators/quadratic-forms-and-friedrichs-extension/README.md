@@ -1,6 +1,6 @@
 # Quadratic forms and the Friedrichs extension
 
-Completing an operator domain in the form norm gives the space that singles out the Friedrichs extension. The bound for a quadratic form in the original Hilbert norm is a separate question.
+The pages here define the shifted norm, closability and closure of semibounded forms, relate the form completion to the Hilbert space, and give the Friedrichs extension and the boundedness criteria for forms and their operators.
 
 - [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
 - [Closability and closure of a semibounded quadratic form](closure-of-a-semibounded-form.md)
