@@ -9,3 +9,8 @@
 - [Lower bound by the model sine](model-sin-sq-mul-le-of-energy-inequality.md)
 - [Upper bound by the model sine](le-model-sin-sq-mul-of-mul-sub-mul-nonpo.md)
 - [Monotone ratio of integrals against the model sine](antitone-on-integral-div-integral-model.md)
+- [Oscillation at the infinite endpoint](oscillation-at-the-infinite-endpoint.md)
+- [Comparison of zeros for ordered potentials](comparison-of-zeros-for-ordered-potentials.md)
+- [Oscillation does not depend on the nonzero real solution](oscillation-does-not-depend-on-the-solution.md)
+- [Oscillation of the inverse-square model](oscillation-of-the-inverse-square-model.md)
+- [Kneser’s oscillation criterion at infinity](kneser-criterion-for-oscillation-at-infinity.md)
