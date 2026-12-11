@@ -238,6 +238,16 @@ theorem mem_levelHeckeSet_iff (Λ P : Submodule ℤ ℍ[ℚ, a, b]) (ℓ : ℕ)
         (h : ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ) - 1 ∈ Submodule.finiteAdeleBox P :=
   Iff.rfl
 
+/-- A finite idele `u` in the stabilizer of the finite adelic box `Λ̂` of a `ℤ`-submodule `Λ`
+of `ℍ[ℚ, a, b]` sends every `x ∈ Λ̂` to `u x ∈ Λ̂`. -/
+private theorem mul_mem_finiteAdeleBox_of_mem_finiteIdeleStabilizer
+    {Λ : Submodule ℤ ℍ[ℚ, a, b]} {u : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ}
+    (hu : u ∈ Submodule.finiteIdeleStabilizer Λ)
+    {x : ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ} (hx : x ∈ Submodule.finiteAdeleBox Λ) :
+    (u : ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ) * x ∈ Submodule.finiteAdeleBox Λ := by
+  rw [← SetLike.mem_coe, ← (Submodule.mem_finiteIdeleStabilizer_iff Λ u).mp hu]
+  exact Set.smul_mem_smul_set hx
+
 /-- **Congruence level.** For `ℤ`-submodules `Λ` and `P` of `B = ℍ[ℚ, a, b]` with finite adelic
 boxes `Λ̂` and `P̂`, the subgroup of finite ideles `u` with `u Λ̂ = Λ̂`, `u P̂ = P̂` and
 `u x - x ∈ P̂` for every `x ∈ Λ̂`. -/
@@ -250,13 +260,7 @@ def congruenceLevel (Λ P : Submodule ℤ ℍ[ℚ, a, b]) :
   mul_mem' := by
     rintro u v ⟨huΛ, huP, hu⟩ ⟨hvΛ, hvP, hv⟩
     refine ⟨mul_mem huΛ hvΛ, mul_mem huP hvP, fun x hx => ?_⟩
-    have h1 : (u : ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ) * ((v : _) * x - x) ∈
-        Submodule.finiteAdeleBox P := by
-      have hmem : (u : ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ) * ((v : _) * x - x) ∈
-          u • ((Submodule.finiteAdeleBox P : AddSubgroup _) :
-            Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)) :=
-        Set.smul_mem_smul_set (hv x hx)
-      rwa [(Submodule.mem_finiteIdeleStabilizer_iff P u).mp huP] at hmem
+    have h1 := mul_mem_finiteAdeleBox_of_mem_finiteIdeleStabilizer huP (hv x hx)
     have h2 := hu x hx
     have : ((u * v : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) :
           ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ) * x - x
@@ -267,13 +271,7 @@ def congruenceLevel (Λ P : Submodule ℤ ℍ[ℚ, a, b]) :
   inv_mem' := by
     rintro u ⟨huΛ, huP, hu⟩
     refine ⟨inv_mem huΛ, inv_mem huP, fun x hx => ?_⟩
-    have hy : ((u⁻¹ : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) : _) * x ∈
-        Submodule.finiteAdeleBox Λ := by
-      have hmem : ((u⁻¹ : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) : _) * x ∈
-          u⁻¹ • ((Submodule.finiteAdeleBox Λ : AddSubgroup _) :
-            Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)) :=
-        Set.smul_mem_smul_set hx
-      rwa [(Submodule.mem_finiteIdeleStabilizer_iff Λ u⁻¹).mp (inv_mem huΛ)] at hmem
+    have hy := mul_mem_finiteAdeleBox_of_mem_finiteIdeleStabilizer (inv_mem huΛ) hx
     have h := hu _ hy
     rw [← mul_assoc, Units.mul_inv, one_mul] at h
     rw [← neg_sub]
