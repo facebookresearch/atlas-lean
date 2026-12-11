@@ -483,13 +483,14 @@ theorem unique_optimal_heights {G : Digraph V} (hG : G.IsAcyclic) {s : ℕ}
   have sumlt := Finset.sum_lt_sum (fun w (_ : w ∈ univ) => le w) ⟨v, mem_univ _, hlt⟩
   exact (ne_of_lt sumlt) he
 
+omit [Fintype V] in
 /-- A longest-path certificate on a finite digraph: suppose an integer level is zero at `r`,
 strictly increases on every edge, and each other vertex has a parent of level exactly one
 less. Then the longest-path depth at every vertex equals its certified level.
 
 Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, depth in Definition 5;
 certificate characterization derived here. -/
-theorem rootDepth_eq_of_levels {G : Digraph V} {r : V} (f : V → ℕ) (h0 : f r = 0)
+theorem rootDepth_eq_of_levels [Finite V] {G : Digraph V} {r : V} (f : V → ℕ) (h0 : f r = 0)
     (inc : ∀ a b, G.Adj a b → f a < f b)
     (par : ∀ v, v ≠ r → ∃ a, G.Adj a v ∧ f v = f a + 1) (v : V) :
     rootDepth G r v = f v := by
@@ -565,7 +566,10 @@ private theorem layer_reach {h : HeightFunction X} {M : ℕ} (a b : Layer h M)
       have lp : lvl p = lvl b - 1 := rfl
       have prev : ReflTransGen (layerGraph h M).Adj a p :=
         ih p (show lvl p < lvl b by rw [lp]; omega) (by rw [lp]; omega) sub
-      exact prev.tail ⟨by change lvl b = lvl p + 1; rw [lp]; omega, Finset.Subset.refl _⟩
+      have one : 1 ≤ lvl b := Nat.lt_of_le_of_lt (Nat.zero_le _) lt
+      have unit : lvl b = lvl p + 1 := (Nat.sub_add_cancel one).symm
+      have edge : (layerGraph h M).Adj p b := ⟨unit, Finset.Subset.refl _⟩
+      exact prev.tail edge
 
 private theorem layer_from_root {h : HeightFunction X} {M : ℕ} (b : Layer h M) :
     ReflTransGen (layerGraph h M).Adj (top h M) b := by
