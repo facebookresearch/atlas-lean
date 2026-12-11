@@ -22,8 +22,8 @@ successor tables to choose the next vertex and switch tables at every step. The 
 the next $k$ vertices, not the initial vertex. A true initial turn selects the first table.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 8, construction in the proof of Theorem 8.5, pp. 101–102. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 def alternatingPointerPath {n : ℕ} (a b : Fin n → Fin n) (start : Fin n) :
     (k : ℕ) → Bool → (Fin k → Fin n)
   | 0, _ => Fin.elim0
@@ -39,8 +39,8 @@ each sequence of $k$ vertices from a finite set. At an AND level all child value
 true; at an OR level one true child suffices. Levels alternate; true selects AND at the root.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 8, construction in the proof of Theorem 8.5, pp. 101–102. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 noncomputable def alternatingPathFormula {n : ℕ} : (k : ℕ) → Bool → ((Fin k → Fin n) → Bool) → Bool
   | 0, _, v => v Fin.elim0
   | k+1, true, v => by
@@ -58,9 +58,8 @@ Alice writes zero and Bob writes one is the actual pointer path. Thus any soluti
 monotone search problem (find such a leaf) determines the entire path.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 8, construction in the proof of Theorem 8.5, pp. 101–102.
-This formalizes the reduction used for the depth hierarchy, not the pointer-chasing lower bound. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem pointer_chasing_monotone_search {n : ℕ} (start : Fin n) (k : ℕ) :
     ∃ (L R : (Fin n → Fin n) → (Fin k → Fin n) → Bool), ∀ a b,
       alternatingPathFormula k true (L a) = false ∧ alternatingPathFormula k true (R b) = true ∧
