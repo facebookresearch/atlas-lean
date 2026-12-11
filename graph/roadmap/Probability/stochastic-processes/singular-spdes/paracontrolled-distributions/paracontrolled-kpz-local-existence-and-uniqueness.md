@@ -54,10 +54,7 @@ The source's claims beyond the statement above:
 - "If $\mathbb X=\mathrm D\mathbb Y$, then $\mathbb X\in\mathcal X_{\mathrm{rbe}}$ and $u=\mathrm Dh\in\mathcal D_{\mathrm{rbe}}(T)$ solves the rough Burgers equation with data $\mathbb X$ and initial condition $u(0)=X(0)+\mathrm Dh_0$." (Theorem 4.2, p. 27)
 - "We analyze the one-dimensional periodic Kardar–Parisi–Zhang equation in the language of paracontrolled distributions, giving an alternative viewpoint on the seminal results of Hairer." (Abstract, p. 1)
 
-Two of these claims have pages of their own:
-
-- That one can take $T^*=\infty$ is the [global existence of paracontrolled solutions to the KPZ equation](global-existence-of-paracontrolled-kpz-solutions.md).
-- Hairer's rough-path solution of the periodic KPZ equation is the [rough-path solution map for the 1D KPZ equation](../../stochastic-heat-equation-and-kpz/hairer-kpz-regularity-and-renormalized-solution.md).
+That one can take $T^*=\infty$ is the [global existence of paracontrolled solutions to the KPZ equation](global-existence-of-paracontrolled-kpz-solutions.md). The results of Hairer that the abstract refers to are the [rough-path solution map for the 1D KPZ equation](../../stochastic-heat-equation-and-kpz/hairer-kpz-regularity-and-renormalized-solution.md).
 
 ## Sources
 
