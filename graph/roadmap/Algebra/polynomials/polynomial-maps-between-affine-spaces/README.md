@@ -13,3 +13,7 @@
 - [Associativity of composition of regular functions](comp-assoc.md)
 - [Evaluation of a regular function at a point](aeval.md)
 - [Evaluation respects composition](comp-aeval.md)
+
+## Polynomial functions on a residue ring
+
+- [Null polynomials and polynomial functions modulo an integer](null-polynomials-modulo-an-integer/README.md)
