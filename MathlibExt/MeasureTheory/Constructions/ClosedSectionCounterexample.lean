@@ -29,9 +29,7 @@ Suppose the diagonal of a measurable space $X$ belongs to the product σ-algebra
 For $A\subseteq X$, the set of pairs $(x,x)$ with $x\in A$ is product measurable exactly
 when $A$ is measurable in $X$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Exercises 2–3,
-p. 128, https://measure.axler.net/; the equivalence for spaces with measurable diagonal is
-derived here using the diagonal trace. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem measurableSet_diagonalImage_iff {X : Type*} [MeasurableSpace X] [MeasurableEq X]
     (A : Set X) : MeasurableSet ((fun x ↦ (x, x)) '' A) ↔ MeasurableSet A := by
   constructor
@@ -67,10 +65,7 @@ There exists a subset $E$ of the diagonal in $\mathbb R^2$ with Lebesgue outer m
 that is not Borel. For every $x\in\mathbb R$, both $\{y:(x,y)\in E\}$ and $\{y:(y,x)\in E\}$
 are closed subsets of the real line.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Exercise 3,
-p. 128, https://measure.axler.net/; the exercise asks for Borel sections of a non-product-Borel
-set. Closed sections and zero planar outer measure are obtained here by the diagonal
-construction. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_not_borel_closed_sections_volume_zero :
     ∃ E : Set (ℝ × ℝ), E ⊆ diagonal ℝ ∧ ¬MeasurableSet E ∧ volume E = 0 ∧
       ∀ x : ℝ, IsClosed (Prod.mk x ⁻¹' E) ∧ IsClosed ((fun y ↦ (y, x)) ⁻¹' E) := by
@@ -89,8 +84,7 @@ There is a set $E\subseteq\mathbb R\times\mathbb R$ outside the product Borel σ
 that for each $a\in\mathbb R$, the sets $\{y:(a,y)\in E\}$ and $\{y:(y,a)\in E\}$ both
 belong to the Borel σ-algebra on $\mathbb R$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Exercise 3,
-p. 128, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_not_measurableSet_measurable_sections :
     ∃ E : Set (ℝ × ℝ), ¬MeasurableSet E ∧ ∀ a : ℝ,
       MeasurableSet (Prod.mk a ⁻¹' E) ∧ MeasurableSet ((fun y ↦ (y, a)) ⁻¹' E) := by
@@ -102,9 +96,7 @@ There is a function $f:\mathbb R^2\to\mathbb R$ taking only the values $0,1$, bo
 one-variable sections are Borel measurable at every choice of the fixed coordinate. It is not
 Borel measurable on the plane, even though it equals zero Lebesgue-almost everywhere there.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Exercise 3,
-p. 128, https://measure.axler.net/; the function statement and almost-everywhere vanishing
-are derived here by taking the indicator of a null non-Borel set with closed sections. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_separately_measurable_not_measurable_ae_zero :
     ∃ f : ℝ × ℝ → ℝ, (∀ p, f p = 0 ∨ f p = 1) ∧ (∀ x : ℝ, Measurable (fun y ↦ f (x, y))) ∧
       (∀ x : ℝ, Measurable (fun y ↦ f (y, x))) ∧ ¬Measurable f ∧ f =ᵐ[volume] 0 := by
