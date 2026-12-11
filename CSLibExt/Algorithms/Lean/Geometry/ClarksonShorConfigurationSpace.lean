@@ -119,8 +119,7 @@ of elements in conflict with it. For $Q \subseteq X$, let $T(Q)$ be the set of c
 $\Delta$ with $D(\Delta) \subseteq Q$ and $K(\Delta) \cap Q = \emptyset$, the configurations
 active with respect to $Q$, and for $s \in Q$, let $\deg(s, Q)$ be the number of configurations
 of $T(Q)$ with $s$ in their defining set. Let $R \subseteq X$ and $y \in X \setminus R$. Then:
-1. the configurations in $T(R)$ that are not in conflict with $y$ are exactly the configurations
-   in $T(R \cup \{y\})$ that do not have $y$ in their defining set;
+1. $\{\Delta \in T(R) : y \notin K(\Delta)\} = \{\Delta \in T(R \cup \{y\}) : y \notin D(\Delta)\}$;
 2. $|T(R)| - |\{\Delta \in T(R) : y \in K(\Delta)\}| = |T(R \cup \{y\})| - \deg(y, R \cup \{y\})$.
 
 Source: *Computational Geometry*, lecture notes, ETH Zürich, autumn 2013 (the version read: the
