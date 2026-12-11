@@ -17,7 +17,7 @@ where a zero in the denominator corresponds to the value $\infty$ on the Riemann
 ## Proof depends on
 
 - [A Möbius map from the unit disk onto the upper half-plane](../../../geometric-function-theory/bij-on-cayley-ball-upper-half-plane.md): the Cayley map provides local coordinates that straighten the circle away from its chart pole.
-- [Reflection from one real-analytic boundary arc to another](reflection-between-analytic-arcs.md): apply reflection locally along arcs of the circle, then use the exterior reciprocal formula.
+- [Reflection from one real-analytic boundary arc to another](reflection-between-analytic-arcs.md): a possible way to fill in the circle argument; Lebl gives the exterior formula and hints at the Cayley transform, not a worked application of the preceding corollary.
 
 ## Expansion
 

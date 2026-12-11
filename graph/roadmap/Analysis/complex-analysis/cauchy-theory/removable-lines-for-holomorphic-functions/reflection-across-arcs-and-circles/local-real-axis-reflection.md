@@ -24,4 +24,4 @@ Attach the transformed Wirtinger derivative and the Morera argument on triangles
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §10.1, Theorem 10.1.1 and Figure 10.1, pp. 220–221.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §10.1, Theorem 10.1.1 and Figure 10.1, pp. 220–221. The lower-side Wirtinger calculation uses the conjugation identities and chain rule posed in Exercises 2.2.8 and 2.2.10, p. 34; the Morera argument across the axis is given on p. 221.
