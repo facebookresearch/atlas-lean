@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -129,6 +130,94 @@ theorem parameterCylinder_volume_pos {n : ℕ} (x : V n) {D : ℝ} (hD : 0 < D) 
   exact ENNReal.mul_pos (measure_ball_pos volume _ hD).ne' (by
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]; linarith)
 
+private theorem stimulusLaw_closedBall (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) :
+    (stimulusLaw n).real (closedBall 0 r) = r ^ n := by
+  rw [stimulusLaw_real, inter_eq_right.mpr (closedBall_subset_closedBall hr'),
+    Measure.addHaar_real_closedBall' volume (0 : V n) hr, finrank_euclideanSpace, Fintype.card_fin]
+  exact mul_div_cancel_right₀ _ (ENNReal.toReal_pos
+    (measure_closedBall_pos volume (0 : V n) one_pos).ne' measure_closedBall_lt_top.ne).ne'
+
+/-- Suppose `0 < D < 1/2`. For a relevant stimulus `x` drawn uniformly in the closed unit ball
+of dimension `n`, choose weights and threshold measurably as functions of `x` alone. Whenever
+`D < ‖x‖ ≤ 1` the chosen pair must belong to the parameter cylinder. The `M` background stimuli
+are independent uniform draws, independent also of `x`. The joint probability of detecting `x`
+and rejecting every background is at least the supremum over `0 < ε < 1 - 2D` of the shell
+probability `1 - (1 - ε)^n` times the bound `(1 - ρ^(n/2)/2)^M`, where
+`ρ = 1 - ((1 - ε - 2D)/(1 + D))²`. No maximizer in the open interval is required.
+Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1(2), (16)–(17) and Appendix B,
+https://doi.org/10.1007/s11538-018-0415-5; supremum form of the per-ε bound derived there. -/
+theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 < D) (hD' : D < 1 / 2)
+    (w : V n → V n) (θ : V n → ℝ) (hw : Measurable w) (hθ : Measurable θ)
+    (hchoice : ∀ x, D < ‖x‖ → ‖x‖ ≤ 1 → (w x, θ x) ∈ parameterCylinder x D) :
+    sSup ((fun ε : ℝ => (1 - (1 - ε) ^ n) *
+      (1 - (1 - ((1 - ε - 2 * D) / (1 + D)) ^ 2) ^ ((n : ℝ) / 2) / 2) ^ M) ''
+      Ioo 0 (1 - 2 * D)) ≤
+      ((stimulusLaw n).prod (Measure.pi fun _ : Fin M => stimulusLaw n)).real
+        {p | θ p.1 < ⟪w p.1, p.1⟫_ℝ ∧ ∀ i, ⟪w p.1, p.2 i⟫_ℝ ≤ θ p.1} := by
+  classical
+  let μ := stimulusLaw n
+  let ν := Measure.pi fun _ : Fin M => stimulusLaw n
+  let A : Set (V n × (Fin M → V n)) :=
+    {p | θ p.1 < ⟪w p.1, p.1⟫_ℝ ∧ ∀ i, ⟪w p.1, p.2 i⟫_ℝ ≤ θ p.1}
+  have hm : MeasurableSet A := (measurableSet_lt (hθ.comp measurable_fst)
+    ((hw.comp measurable_fst).inner measurable_fst)).inter (measurableSet_all fun i =>
+      measurableSet_le ((hw.comp measurable_fst).inner ((measurable_pi_apply i).comp measurable_snd))
+        (hθ.comp measurable_fst))
+  apply csSup_le ((Set.nonempty_Ioo.mpr (by linarith : 0 < 1 - 2 * D)).image _)
+  rintro _ ⟨ε, ⟨hε, hε'⟩, rfl⟩
+  let h := (1 - ε - 2 * D) / (1 + D)
+  have hnum : 0 < 1 - ε - 2 * D := by linarith
+  have hden : 0 < 1 + D := by positivity
+  have hh : 0 ≤ h := (div_pos hnum hden).le
+  have hh' : h ≤ 1 := (div_le_one hden).mpr (by linarith)
+  let b := (1 - (1 - h ^ 2) ^ ((n : ℝ) / 2) / 2) ^ M
+  let S := closedBall (0 : V n) 1 \ closedBall 0 (1 - ε)
+  have hS : MeasurableSet S := measurableSet_closedBall.diff measurableSet_closedBall
+  have hrad : 1 - ε ≤ 1 := by linarith
+  have hmass : μ.real S = 1 - (1 - ε) ^ n := by
+    rw [show μ.real S = _ from measureReal_sdiff (closedBall_subset_closedBall hrad)
+      measurableSet_closedBall (measure_ne_top μ _)]
+    simp only [μ, stimulusLaw_closedBall n zero_le_one le_rfl, one_pow,
+      stimulusLaw_closedBall n (by linarith : 0 ≤ 1 - ε) hrad]
+  have hfib (x : V n) (hx : x ∈ S) : b ≤ ν.real (Prod.mk x ⁻¹' A) := by
+    have hx1 : ‖x‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hx.1
+    have hx2 : 1 - ε < ‖x‖ := by simpa [Metric.mem_closedBall, dist_zero_right] using hx.2
+    have hxD : D < ‖x‖ := by linarith
+    have hp := hchoice x hxD hx1
+    have htarget := detects_of_mem_parameterCylinder hx1 hD hxD hp
+    have hw1 := norm_lt_of_mem_ball hp.1
+    change ‖w x‖ < ‖normalize x‖ + D at hw1
+    rw [norm_normalize (norm_pos_iff.mp (hD.trans hxD))] at hw1
+    have hth := hp.2.1
+    change ‖x‖ - 2 * D ≤ θ x at hth
+    have hcut : h * ‖w x‖ ≤ θ x := calc
+      _ ≤ h * (1 + D) := mul_le_mul_of_nonneg_left hw1.le hh
+      _ = 1 - ε - 2 * D := div_mul_cancel₀ _ hden.ne'
+      _ ≤ _ := by linarith
+    have hw0 : w x ≠ 0 := by
+      intro hz
+      rw [hz, zero_inner] at htarget
+      linarith
+    change b ≤ ν.real {xs | θ x < ⟪w x, x⟫_ℝ ∧ ∀ i, ⟪w x, xs i⟫_ℝ ≤ θ x}
+    simp only [htarget, true_and]
+    exact silent_probability M (w x) hw0 hh hh' hcut
+  have hbound : ENNReal.ofReal b * μ S ≤ μ.prod ν A := by
+    rw [← lintegral_indicator_const hS, Measure.prod_apply hm]
+    refine lintegral_mono fun x => ?_
+    by_cases hx : x ∈ S
+    · rw [Set.indicator_of_mem hx]
+      exact (ENNReal.ofReal_le_ofReal (hfib x hx)).trans_eq (ofReal_measureReal (measure_ne_top ν _))
+    · simp [hx]
+  have hr := ENNReal.toReal_mono (measure_ne_top (μ.prod ν) A) hbound
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by
+    have hhpow := Real.rpow_le_one (show 0 ≤ 1 - h ^ 2 by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hh') (by linarith : 0 ≤ 1 + h)])
+      (by linarith [sq_nonneg h] : 1 - h ^ 2 ≤ 1) (show 0 ≤ (n : ℝ) / 2 by positivity)
+    exact pow_nonneg (by linarith) M)] at hr
+  change b * μ.real S ≤ (μ.prod ν).real A at hr
+  rw [hmass, mul_comm] at hr
+  exact hr
+
 private theorem reliability_of_count_le {z φ : ℝ} (hz : 0 < z) (hz' : z < 1)
     (hφ : 0 < φ) {M : ℕ} (hM : (M : ℝ) ≤ -Real.log φ * ((1 - z) / z)) :
     φ ≤ (1 - z) ^ M := by
@@ -162,7 +251,7 @@ theorem capacity_lower_bound {n : ℕ} (w : V n) {θ φ : ℝ} (hθ : 0 < θ) (h
   have hs : 0 < ‖w‖ ^ 2 - θ ^ 2 := by nlinarith [mul_pos (sub_pos.mpr hw) (add_pos hw' hθ)]
   have hr : 0 < r := Real.sqrt_pos.2 hs
   have hrw : r < ‖w‖ := by
-    apply (Real.sqrt_lt (by positivity) hw').2
+    apply (Real.sqrt_lt hs.le hw'.le).2
     nlinarith [sq_pos_of_pos hθ]
   have hα := Real.log_pos ((one_lt_div hr).2 hrw)
   refine ⟨hα, fun M hM => ?_⟩
