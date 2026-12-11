@@ -40,7 +40,7 @@ In $R=\mathbb Z[\sqrt{-3}]$, let $x=(1+\sqrt{-3})/2$ in the fraction field of $R
 The principal fractional ideal $I=xR$ is not contained in $R$, but $I^3=R$, and its
 multiplicative order among fractional ideals is exactly three.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §2, Exercise 37, p. 27. -/
 public theorem minus_three_fractional_ideal_order_three :
     let A := Zsqrtd (-3)
