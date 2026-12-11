@@ -6,7 +6,7 @@ The proof obligation is to construct, from a deterministic two-counter machine $
 
 ## Expansion
 
-- Establish the entry condition for the [initial gadget](bounded-lu-af-entry-gadget.md): the first machine location must be unavoidable exactly for equal positive parameters. The [sink case](zero-lower-bound-allows-the-sink.md) addresses a zero lower bound. For $0<a^-<a^+$, the source's argument uses a delay in the intermediate location and the invariant at the exit.
+- The reduction needs to exclude every valuation outside $a^-=a^+>0$ as a witness to unavoidability of $q_{\rm halt}$. Figure 5(a) gives the proposed [initial gadget](bounded-lu-af-entry-gadget.md). The [sink lemma](zero-lower-bound-allows-the-sink.md) excludes $a^-=0$; enforcing equality of the two parameters is a separate requirement of the reduction.
 - Connect initialization to the one-parameter counter encoding from the proofs of Theorems 4.1 and 4.3. At machine locations with $x=0$, counter values $c_1,c_2$ are represented by $y=1-ac_1$ and $z=1-ac_2$, with $a$ the common positive parameter value.
 - Establish the simulation for maximal runs, not only reachability. The source splits the lower and upper tests in the [increment fragment](bounded-lu-af-increment-gadget.md) and uses the same approach for zero-test and decrement. The proof needs the invariants to bound delays and to exclude blocking along the simulated halting computation for a suitable common parameter value. In the reverse direction, unavoidability for a valuation must imply that the machine halts.
 

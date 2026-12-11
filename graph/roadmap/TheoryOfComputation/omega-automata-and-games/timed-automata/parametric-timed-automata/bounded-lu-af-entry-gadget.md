@@ -14,6 +14,10 @@ Clocks not named in a reset keep their values. The exit $q_0$ is the first machi
 
 - [Parametric timed automata](parametric-timed-automata.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - É. André, D. Lime and O. H. Roux, [“Reachability and liveness in parametric timed automata”](https://arxiv.org/pdf/2004.09171v4), *Logical Methods in Computer Science* 18(1):31 (2022), Definition 2.2 and Figure 5(a), p. 31:24, in the proof of Theorem 5.1.

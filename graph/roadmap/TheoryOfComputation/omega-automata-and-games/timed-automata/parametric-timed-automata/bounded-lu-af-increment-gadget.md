@@ -14,6 +14,10 @@ At $l_{i3}$ the invariant is $x\le 1$. The edge from $l_{i3}$ to $q_j$ tests $x=
 - [Parametric timed automata](parametric-timed-automata.md)
 - [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - É. André, D. Lime and O. H. Roux, [“Reachability and liveness in parametric timed automata”](https://arxiv.org/pdf/2004.09171v4), *Logical Methods in Computer Science* 18(1):31 (2022), §2.5, Figure 2(b), and the proof of Theorem 5.1, especially Figure 5(b), p. 31:24.
