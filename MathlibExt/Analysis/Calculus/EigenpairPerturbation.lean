@@ -84,9 +84,8 @@ theorem exists_branch (A Z : V →L[ℝ] V) (lam : ℝ) (w : V) (v : V →L[ℝ]
   have lreg : ContDiffAt ℝ 2 l 0 := by dsimp [l]; fun_prop
   have dW : ∀ H, fderiv ℝ W 0 H = Z (H w) := by
     intro H
-    exact (congrArg (fun L : (V →L[ℝ] V) →L[ℝ] V => L H)
-      (((Z.hasFDerivAt.comp 0 (hy.differentiableAt (by simp)).hasFDerivAt).const_add w).fderiv)).trans
-      (congrArg Z (dy H))
+    have d := ((Z.hasFDerivAt.comp 0 (hy.differentiableAt (by simp)).hasFDerivAt).const_add w)
+    exact (congrArg (fun L : (V →L[ℝ] V) →L[ℝ] V => L H) d.fderiv).trans (congrArg Z (dy H))
   refine ⟨l, W, by simp [l], W0, lreg, Wreg, ?_, ?_, ?_⟩
   · filter_upwards [eqn] with H hH
     have e : v (y H) = v (H (W H)) := by
@@ -104,7 +103,8 @@ theorem exists_branch (A Z : V →L[ℝ] V) (lam : ℝ) (w : V) (v : V →L[ℝ]
     simpa only [add_assoc, W] using congrArg (lam • w + ·) heig
   · intro H
     refine ⟨?_, dW H⟩
-    have hh := (hasFDerivAt_id (0 : V →L[ℝ] V)).clm_apply (Wreg.differentiableAt (by simp)).hasFDerivAt
+    have hh := (hasFDerivAt_id (0 : V →L[ℝ] V)).clm_apply
+      (Wreg.differentiableAt (by simp)).hasFDerivAt
     simpa [l, W0] using congrArg (fun L : (V →L[ℝ] V) →L[ℝ] ℝ => L H)
       (((v.hasFDerivAt.comp 0 hh).const_add lam).fderiv)
   · intro H K

@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
@@ -63,7 +64,8 @@ theorem fundamental_variations (U : Matrix (Fin n) (Fin n) ℝ) (hu : IsUnit (1 
   have ee : (fun X => fderiv ℝ fund X K) =ᶠ[𝓝 U] fun X => fund X * K * fund X := by
     have hn : ∀ᶠ X : Mat n in 𝓝 U, IsUnit (1 - X) :=
       (continuous_const.sub continuous_id).continuousAt (Units.isOpen.mem_nhds hu)
-    filter_upwards [hn] with X hx using congrArg (fun L : Mat n →L[ℝ] Mat n => L K) (dFund hx).fderiv
+    filter_upwards [hn] with X hx
+    exact congrArg (fun L : Mat n →L[ℝ] Mat n => L K) (dFund hx).fderiv
   have left := (reg.fderiv_right (m := 1) (by norm_num)).differentiableAt_one.hasFDerivAt.clm_apply
     (hasFDerivAt_const K U)
   have right := (d.mul_const' K).mul' d

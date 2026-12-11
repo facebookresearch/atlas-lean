@@ -14,4 +14,9 @@ import Mathlib.Tactic.NormNum
 
 example : fderiv ℝ (fderiv ℝ Real.log) 2 1 1 = -(1 / 4 : ℝ) := by
   have h := SecondDifferential.log_apply (f := id) (x := (2 : ℝ)) contDiffAt_id (by norm_num) 1 1
-  simpa [fderiv_id, fderiv_const_apply] using h
+  have d : fderiv ℝ (id : ℝ → ℝ) = fun _ => ContinuousLinearMap.id ℝ ℝ :=
+    funext fun _ => fderiv_id
+  change fderiv ℝ (fderiv ℝ (fun y : ℝ => Real.log (id y))) 2 1 1 = _
+  refine h.trans ?_
+  rw [d, fderiv_const_apply]
+  norm_num

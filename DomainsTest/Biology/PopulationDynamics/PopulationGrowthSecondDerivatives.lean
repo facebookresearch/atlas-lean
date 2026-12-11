@@ -1,0 +1,41 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.PopulationDynamics.PopulationGrowthSecondDerivatives
+import Mathlib.Data.Matrix.Notation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+/-! # A diagonal projection has nonzero mixed off-diagonal sensitivity -/
+
+open Matrix
+open scoped Matrix.Norms.Elementwise
+
+noncomputable section
+
+private abbrev A : Matrix (Fin 2) (Fin 2) ℝ := !![3, 0; 0, 1]
+private abbrev Z : Matrix (Fin 2) (Fin 2) ℝ := !![0, 0; 0, 1 / 2]
+private abbrev e : Fin 2 → ℝ := ![1, 0]
+
+example : ∃ L : Matrix (Fin 2) (Fin 2) ℝ → ℝ, L 0 = 3 ∧
+    fderiv ℝ L 0 (Matrix.single 0 0 1) = 1 ∧
+    fderiv ℝ (fderiv ℝ L) 0 (Matrix.single 0 1 1) (Matrix.single 1 0 1) = 1 / 2 := by
+  have hw : A *ᵥ e = (3 : ℝ) • e := by
+    ext i; fin_cases i <;> norm_num [A, e, mulVec, dotProduct, Fin.sum_univ_two]
+  have hn : e ⬝ᵥ e = 1 := by norm_num [e, dotProduct, Fin.sum_univ_two]
+  have hz : ((3 : ℝ) • 1 - A) * Z = 1 - vecMulVec e e := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      norm_num [A, Z, e, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+  have hv : e ᵥ* Z = 0 := by
+    ext i; fin_cases i <;> norm_num [Z, e, vecMul, dotProduct, Fin.sum_univ_two]
+  obtain ⟨L, _, hL, _, _, _, _, first, second⟩ :=
+    PopulationGrowth.entry_sensitivities A Z 3 e e hw hn hz hv
+  refine ⟨L, hL, ?_, ?_⟩
+  · simpa [e] using first 0 0
+  · simpa [Z, e] using second 0 1 1 0
