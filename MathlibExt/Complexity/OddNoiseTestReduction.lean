@@ -41,8 +41,10 @@ containing the coordinate, weighted by $r^{\max\{|S|-1,0\}}$) is no larger than 
 For sign-valued $f$ the score is the probability of unequal outputs at correlation $-r$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 11.74, proof, equations (11.37)–(11.38), pp. 366–367.
-Only the analytic comparison for the test is asserted, not the hardness conclusion. -/
+May 2021 edition, Equations (11.37)–(11.38), pp. 366–367, compare the negative-correlation
+score to positive stability of the odd part for interior correlations. The identity retaining
+the even-part correction, including both endpoints in the stated parametrization, is proved
+here. -/
 theorem odd_noise_test_reduction {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, |f x| ≤ 1)
     (r : ℝ) (hr : r ∈ Set.Icc 0 1) :
     let o := fun x => (f x-f (fun i => !x i))/2
