@@ -66,20 +66,22 @@ private def vertices : Tree ι α → List (ι ⊕ α)
   | .leaf a => [.inr a]
   | .fork v l r => .inl v :: (vertices l ++ vertices r)
 
-private def below [DecidableEq ι] [DecidableEq α] (v : ι) (y : ι ⊕ α) : Tree ι α → Bool
+private def hasDescendant [DecidableEq ι] [DecidableEq α] (v : ι) (y : ι ⊕ α) : Tree ι α → Bool
   | .leaf _ => false
-  | .fork w l r => (w == v && (vertices l ++ vertices r).contains y) || below v y l || below v y r
+  | .fork w l r => (w == v && (vertices l ++ vertices r).contains y) || hasDescendant v y l || hasDescendant v y r
 
 /-- Strict ancestry in a named tree: the target is in a child subtree of the source fork.
 A leaf is never the source of an arc. With unique vertex names this is a nonempty directed path.
 Sources: van Iersel et al. (2014), Preliminaries and Lemma 3, doi:10.1186/1471-2105-15-127. -/
-def Tree.above [DecidableEq ι] [DecidableEq α] (t : Tree ι α) : ι ⊕ α → ι ⊕ α → Bool
-  | .inl v, y => below v y t
+def Tree.above [DecidableEq ι] [DecidableEq α] (t : Tree ι α) : (ι ⊕ α) → (ι ⊕ α) → Bool
+  | .inl v, y => hasDescendant v y t
   | .inr _, _ => false
 
-private def flip (s : ι → Bool) : Tree ι α → Tree ι α
+/-- Redraw by interchanging the children of precisely those forks selected by `s`.
+Sources: `MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount`, `PlaneTree.Swap`. -/
+def Tree.redraw (s : ι → Bool) : Tree ι α → Tree ι α
   | .leaf a => .leaf a
-  | .fork v l r => if s v then .fork v (flip s r) (flip s l) else .fork v (flip s l) (flip s r)
+  | .fork v l r => if s v then .fork v (Tree.redraw s r) (Tree.redraw s l) else .fork v (Tree.redraw s l) (Tree.redraw s r)
 
 private abbrev Piece (ι α : Type*) := Option (Tree ι α) × List (Tree ι α)
 
@@ -116,7 +118,7 @@ inductive Displays (t : Tree ι α) : List (Tree ι α) → Prop where
   | whole : Displays t [t]
   | cut {M} (h : Displays t M) (c : ι → Bool → Tree ι α → Bool) : Displays t (cutForest c M)
   | perm {M N} (h : Displays t M) (p : M.Perm N) : Displays t N
-  | redraw {M} (h : Displays t M) (s : ι → Bool) : Displays t (M.map (flip s))
+  | redraw {M} (h : Displays t M) (s : ι → Bool) : Displays t (M.map (Tree.redraw s))
 
 /-- The same named forest is displayed by both input trees. Common names specify which
 forks are identified; each display cuts edges, cleans up, and disregards planar ordering.
@@ -127,7 +129,7 @@ def IsAgreement (t₁ t₂ : Tree ι α) (M : List (Tree ι α)) : Prop :=
 
 variable [DecidableEq ι] [DecidableEq α]
 
-private def graphOn (t₁ t₂ : Tree ι α) (keep : ι ⊕ α → Prop) : Digraph (ι ⊕ α) where
+private def graphOn (t₁ t₂ : Tree ι α) (keep : (ι ⊕ α) → Prop) : Digraph (ι ⊕ α) where
   Adj x y := keep x ∧ keep y ∧ (t₁.above x y || t₂.above x y) = true
 
 /-- An arc joins component roots when one is strictly above the other in either input tree.
@@ -188,7 +190,7 @@ private theorem keep_root {V : Finset ι} {M : List (Tree ι α)} {v : ι}
   have goodT := good_prune (P := fun w => w ∈ M.flatMap Tree.forks ∧ w ∉ V) V s
     (fun w hw hn => ⟨List.mem_flatMap.mpr ⟨s, hs, hw⟩, hn⟩) t hst
   cases t with
-  | leaf _ => contradiction
+  | leaf a => simp [Tree.root] at he
   | fork w l r =>
     have : w = v := Sum.inl.inj he
     exact goodT v (by simp [Tree.forks, this])
@@ -203,17 +205,21 @@ theorem deleteVertices_acyclic_of_feedback {t₁ t₂ : Tree ι α} {M : List (T
   refine ⟨⟨hm.1.cut _, hm.2.cut _⟩, ?_⟩
   let H := inheritanceGraph t₁ t₂ (deleteVertices V M)
   let G := residualGraph t₁ t₂ M V
-  let kept : ι ⊕ α → Prop := fun x => match x with
+  let kept : (ι ⊕ α) → Prop := fun x => match x with
     | .inl v => v ∈ M.flatMap Tree.forks ∧ v ∉ V
     | .inr _ => False
   have source {x y} (h : H.Adj x y) : kept x := by
+    change _ ∧ _ ∧ _ at h
     cases x with
     | inl v => exact keep_root h.1
     | inr a => simpa [Tree.above] using h.2.2
+  have edge {x y} (e : H.Adj x y) (hy : kept y) : G.Adj x y := by
+    change _ ∧ _ ∧ _ at e ⊢
+    exact ⟨source e, hy, e.2.2⟩
   have lift {x y} (p : Relation.TransGen H.Adj x y) : kept y → Relation.TransGen G.Adj x y := by
     induction p with
-    | single e => exact fun hy => .single ⟨source e, hy, e.2.2⟩
-    | tail _ e ih => exact fun hy => (ih (source e)).tail ⟨source e, hy, e.2.2⟩
+    | single e => exact fun hy => .single (edge e hy)
+    | tail _ e ih => exact fun hy => (ih (source e)).tail (edge e hy)
   intro x p
   obtain ⟨y, e, _⟩ := Relation.TransGen.head'_iff.mp p
   exact hf.2 x (lift p (source e))
@@ -238,7 +244,8 @@ def witnessTrees : Tree ℕ (Fin 5) × Tree ℕ (Fin 5) :=
 
 /-- The two-component forest `[(a,(b,c)),(d,e)]` on the five witness taxa, with its three
 forks named as in `witnessTrees`.
-Sources: example derived here for van Iersel et al. (2014), Lemma 3, doi:10.1186/1471-2105-15-127. -/
+Sources: example derived here for van Iersel et al. (2014), Lemma 3,
+doi:10.1186/1471-2105-15-127. -/
 def witnessForest : List (Tree ℕ (Fin 5)) :=
   [.fork 0 (.leaf 0) (.fork 2 (.leaf 1) (.leaf 2)), .fork 1 (.leaf 3) (.leaf 4)]
 
@@ -265,8 +272,12 @@ private theorem witness_acyclic {M : List (Tree ℕ (Fin 5))}
   have key {v w} (q : Relation.TransGen (inheritanceGraph witnessTrees.1 witnessTrees.2 M).Adj v w) :
       v = .inl 1 ∧ w ≠ .inl 1 := by
     induction q with
-    | single e => exact h _ e.1 _ e.2.1 e.2.2
-    | tail _ e ih => exact ⟨ih.1, (h _ e.1 _ e.2.1 e.2.2).2⟩
+    | single e =>
+      change _ ∧ _ ∧ _ at e
+      exact h _ e.1 _ e.2.1 e.2.2
+    | tail _ e ih =>
+      change _ ∧ _ ∧ _ at e
+      exact ⟨ih.1, (h _ e.1 _ e.2.1 e.2.2).2⟩
   exact (key p).2 (key p).1
 
 /-- For the two displayed five-taxon trees and their common forest, `{2}` does not hit the
@@ -288,15 +299,19 @@ theorem fiveLeaf_counterexample :
     ⟨⟨witness_display.1.cut _, witness_display.2.cut _⟩, ?_⟩⟩
   · intro hf
     let G := residualGraph witnessTrees.1 witnessTrees.2 witnessForest {2}
-    have e : G.Adj (.inl 0) (.inl 1) := by decide +revert
-    have f : G.Adj (.inl 1) (.inl 0) := by decide +revert
+    have e : G.Adj (.inl 0) (.inl 1) := by
+      dsimp [G, residualGraph, graphOn]
+      decide
+    have f : G.Adj (.inl 1) (.inl 0) := by
+      dsimp [G, residualGraph, graphOn]
+      decide
     exact hf.2 _ ((Relation.TransGen.single e).tail f)
   · apply witness_acyclic
-    change ∀ x ∈ [Sum.inr 0, .inl 2, .inl 1], ∀ y ∈ [Sum.inr 0, .inl 2, .inl 1], _
+    change ∀ x ∈ [(Sum.inr 0 : ℕ ⊕ Fin 5), .inl 2, .inl 1], ∀ y ∈ [Sum.inr 0, .inl 2, .inl 1], _
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl) <;> decide
   · apply witness_acyclic
-    change ∀ x ∈ [Sum.inr 0, .inr 1, .inr 2, .inl 1], ∀ y ∈ [Sum.inr 0, .inr 1, .inr 2, .inl 1], _
+    change ∀ x ∈ [(Sum.inr 0 : ℕ ⊕ Fin 5), .inr 1, .inr 2, .inl 1], ∀ y ∈ [Sum.inr 0, .inr 1, .inr 2, .inl 1], _
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro x (rfl | rfl | rfl | rfl) y (rfl | rfl | rfl | rfl) <;> decide
 
