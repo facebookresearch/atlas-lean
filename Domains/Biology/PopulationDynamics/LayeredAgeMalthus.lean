@@ -53,11 +53,11 @@ theorem layerTransform_zero {b : ℝ → ℝ} (hb : Continuous b) {d : ℝ} (hd 
   have hH : Tendsto H atTop atTop := by
     refine tendsto_atTop_mono' atTop ?_ (tendsto_id.const_mul_atTop hd)
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with a ha
-    have hle := intervalIntegral.integral_mono_on ha (continuous_const.intervalIntegrable 0 a)
-      (hb.intervalIntegrable 0 a) (fun u hu => hmin u hu.1)
+    have hle := intervalIntegral.integral_mono_on (μ := volume) ha
+      (continuous_const.intervalIntegrable 0 a) (hb.intervalIntegrable 0 a) (fun u hu => hmin u hu.1)
     simpa [H, mul_comm] using hle
   have hlim : Tendsto (fun a => -exp (-H a)) atTop (𝓝 0) := by
-    simpa using (tendsto_exp_atBot.comp hH.neg_atTop).neg
+    simpa [Function.comp_def] using (tendsto_exp_neg_atTop_nhds_zero.comp hH).neg
   have hder (a : ℝ) : HasDerivAt (fun u => -exp (-H u)) (divisionDensity b a) a := by
     have h := ((hb.integral_hasStrictDerivAt 0 a).hasDerivAt.neg.exp).neg
     convert h using 1
@@ -109,7 +109,6 @@ theorem eulerLotka_const {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
   have hneg : -(2 * p * d) < 0 := neg_lt_zero.mpr (by positivity)
   simp only [layerTransform, h, integral_const_mul, integral_exp_mul_Ioi hneg, mul_zero, exp_zero]
   field_simp
-  <;> ring
 
 /-- With a positive hazard on positive ages and positive staying probability `p`, any two real
 solutions of the layer's Euler–Lotka equation `2p F(r) = 1` are equal.
@@ -196,9 +195,10 @@ theorem ageProfile_solves {b : ℝ → ℝ} (hb : Continuous b) (r v : ℝ) :
   have h := (((hasDerivAt_const_mul (-r) (x := a)).sub
     (hb.integral_hasStrictDerivAt 0 a).hasDerivAt).exp).const_mul v
   convert h using 1
-  change -(r + b a) * (v * exp (-r * a - ∫ u in 0..a, b u)) =
-    v * (exp (-r * a - ∫ u in 0..a, b u) * (-r - b a))
-  ring
+  · rfl
+  · change -(r + b a) * (v * exp (-r * a - ∫ u in 0..a, b u)) =
+      v * (exp (-r * a - ∫ u in 0..a, b u) * (-r - b a))
+    ring
 
 /-- For any real hazard `b`, frequency `r` and newborn amplitude `v`, the integrated division
 flux of the separated profile is `v F(r)`. Both integrals use the zero convention outside
@@ -226,13 +226,15 @@ theorem ageProfile_eq_zero_before_leading {J : ℕ} {b : Fin J → ℝ → ℝ} 
   let M := newbornMatrix b p (l c)
   have hz (n : ℕ) : ∀ j : Fin J, j.val = n → j < c → v j = 0 := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro j hj hjc
       have hsum : ∑ k, M j k * v k = M j j * v j := by
         apply Finset.sum_eq_single j
         · intro k _ hkj
           rcases lt_or_gt_of_ne hkj with h | h
-          · rw [ih k.val (hj ▸ h) k rfl (h.trans hjc), mul_zero]
+          · have hvk := ih k.val (by simpa [← hj] using (show k.val < j.val from h)) k rfl
+                (h.trans hjc)
+            rw [hvk, mul_zero]
           · have hval : j.val < k.val := h
             simp [M, newbornMatrix, h.ne, show j.val ≠ k.val + 1 by omega]
         · simp
