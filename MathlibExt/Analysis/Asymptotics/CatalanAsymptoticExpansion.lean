@@ -1323,6 +1323,20 @@ public theorem _root_.Real.tendsto_pow_mul_sub_bernoulli_sum_of_log_diff
   simpa only [x, y, e, catalanExpBernoulliSum, catalanExpBernoulliCoeff,
     one_div_pow, Nat.add_assoc] using hresult
 
+/-- For `x > 0`, the logarithm of the Catalan model `C_n * (x * √(π x)) / 4 ^ n` is
+`log C_n + (3 / 2) log x + (log π) / 2 - n log 4`. -/
+private lemma catalanExp_log_model_eq (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    Real.log ((catalan n : ℝ) * (x * Real.sqrt (Real.pi * x)) / (4 : ℝ) ^ n) =
+      Real.log (catalan n : ℝ) + (3 / 2 : ℝ) * Real.log x + Real.log Real.pi / 2 -
+        n * Real.log 4 := by
+  have hC := catalanExp_catalan_pos n
+  have hP : 0 < Real.pi * x := mul_pos Real.pi_pos hx
+  have hsP : Real.sqrt (Real.pi * x) ≠ 0 := Real.sqrt_ne_zero'.mpr hP
+  rw [Real.log_div (mul_ne_zero hC.ne' (mul_ne_zero hx.ne' hsP)) (by positivity),
+    Real.log_mul hC.ne' (mul_ne_zero hx.ne' hsP), Real.log_mul hx.ne' hsP,
+    Real.log_sqrt hP.le, Real.log_mul Real.pi_ne_zero hx.ne', Real.log_pow]
+  ring
+
 private lemma catalanExp_shifted_log_eq (c : ℝ) (n : ℕ) (hn : 0 < n)
     (hx : 0 < (n : ℝ) + c) :
     Real.log ((catalan n : ℝ) *
@@ -1331,22 +1345,11 @@ private lemma catalanExp_shifted_log_eq (c : ℝ) (n : ℕ) (hn : 0 < n)
         ((n : ℝ) * Real.sqrt (Real.pi * n)) / (4 : ℝ) ^ n) +
         (3 / 2 : ℝ) * Real.log (((n : ℝ) + c) / n) := by
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hC := catalanExp_catalan_pos n
-  have hP : 0 < Real.pi * ((n : ℝ) + c) ^ 3 :=
-    mul_pos Real.pi_pos (pow_pos hx 3)
-  have hQ : 0 < Real.pi * (n : ℝ) := mul_pos Real.pi_pos hnR
-  have hF : (4 : ℝ) ^ n ≠ 0 := by positivity
-  have hsP : Real.sqrt (Real.pi * ((n : ℝ) + c) ^ 3) ≠ 0 :=
-    Real.sqrt_ne_zero'.mpr hP
-  have hsQ : Real.sqrt (Real.pi * (n : ℝ)) ≠ 0 :=
-    Real.sqrt_ne_zero'.mpr hQ
-  rw [Real.log_div (mul_ne_zero hC.ne' hsP) hF,
-    Real.log_div (mul_ne_zero hC.ne' (mul_ne_zero hnR.ne' hsQ)) hF,
-    Real.log_div hx.ne' hnR.ne', Real.log_mul hC.ne' hsP,
-    Real.log_mul hC.ne' (mul_ne_zero hnR.ne' hsQ),
-    Real.log_mul hnR.ne' hsQ, Real.log_sqrt hP.le, Real.log_sqrt hQ.le,
-    Real.log_mul Real.pi_ne_zero (pow_ne_zero 3 hx.ne'),
-    Real.log_mul Real.pi_ne_zero hnR.ne', Real.log_pow, Real.log_pow]
+  rw [show Real.pi * ((n : ℝ) + c) ^ 3 =
+      ((n : ℝ) + c) ^ 2 * (Real.pi * ((n : ℝ) + c)) by ring,
+    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hx.le,
+    catalanExp_log_model_eq n hx, catalanExp_log_model_eq n hnR,
+    Real.log_div hx.ne' hnR.ne']
   ring
 
 private theorem catalanExp_shifted_log_tendsto_zero (c : ℝ) :
@@ -1404,12 +1407,6 @@ private lemma catalanExp_base_log_step (n : ℕ) (hn : 0 < n) :
   have hn1R : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hC := catalanExp_catalan_pos n
   have hCs := catalanExp_catalan_pos (n + 1)
-  have hPn : 0 < Real.pi * (n : ℝ) := mul_pos Real.pi_pos hnR
-  have hPns : 0 < Real.pi * ((n : ℝ) + 1) := mul_pos Real.pi_pos hn1R
-  have hsPn : Real.sqrt (Real.pi * (n : ℝ)) ≠ 0 :=
-    Real.sqrt_ne_zero'.mpr hPn
-  have hsPns : Real.sqrt (Real.pi * ((n : ℝ) + 1)) ≠ 0 :=
-    Real.sqrt_ne_zero'.mpr hPns
   have hcatlog : Real.log (catalan (n + 1) : ℝ) -
       Real.log (catalan n : ℝ) =
       Real.log 4 + Real.log ((n : ℝ) + 1 / 2) -
@@ -1420,16 +1417,7 @@ private lemma catalanExp_base_log_step (n : ℕ) (hn : 0 < n) :
     rw [hrewrite, Real.log_mul (by norm_num) (by positivity),
       Real.log_div (by positivity) (by positivity)]
     ring
-  rw [Real.log_div (mul_ne_zero hCs.ne' (mul_ne_zero hn1R.ne' hsPns))
-      (by positivity),
-    Real.log_div (mul_ne_zero hC.ne' (mul_ne_zero hnR.ne' hsPn))
-      (by positivity),
-    Real.log_mul hCs.ne' (mul_ne_zero hn1R.ne' hsPns),
-    Real.log_mul hC.ne' (mul_ne_zero hnR.ne' hsPn),
-    Real.log_mul hn1R.ne' hsPns, Real.log_mul hnR.ne' hsPn,
-    Real.log_sqrt hPns.le, Real.log_sqrt hPn.le,
-    Real.log_mul Real.pi_ne_zero hn1R.ne',
-    Real.log_mul Real.pi_ne_zero hnR.ne', Real.log_pow, Real.log_pow]
+  rw [catalanExp_log_model_eq (n + 1) hn1R, catalanExp_log_model_eq n hnR]
   push_cast
   linear_combination hcatlog
 
@@ -1532,15 +1520,11 @@ private lemma catalanExp_sum_range_two_mul {R : Type*} [AddCommMonoid R]
     (f : ℕ → R) (m : ℕ) :
     ∑ k ∈ Finset.range (2 * m), f k =
       ∑ r ∈ Finset.range m, (f (2 * r) + f (2 * r + 1)) := by
-  induction m with
+  cases m with
   | zero => simp
-  | succ m ih =>
-      conv_lhs =>
-        rw [show 2 * (m + 1) = 2 * m + 2 by omega,
-          Finset.sum_range_succ, Finset.sum_range_succ]
-      conv_rhs => rw [Finset.sum_range_succ]
-      rw [ih]
-      simp only [add_assoc]
+  | succ m =>
+      rw [show 2 * (m + 1) = 2 * m + 2 by omega]
+      exact catalanExp_sum_range_even_odd f m
 
 private lemma catalanExp_second_sum_eq (E : ℕ → ℤ)
     (hE : E 0 = 1 ∧ ∀ n : ℕ, 0 < n →

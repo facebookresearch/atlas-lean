@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Torsion
-public import WantedExt.GroupTheory.FrobeniusGroupShared
+public import MathlibExt.GroupTheory.FrobeniusGroupShared
 
 @[expose] public section
 
