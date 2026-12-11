@@ -29,10 +29,13 @@ namespace MeasureTheory.ExponentialPlateau
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {g w : α → ℝ}
 
-private theorem integrable_tilt (hw : Integrable w μ) (hg : Measurable g)
+/-- For a measurable gap nonnegative almost everywhere, damping an integrable real weight by
+`exp (-g max(t,0))` gives an integrable function at every real time.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eq. (13); domination by `|w|` derived here. -/
+theorem integrable_tilt (hw : Integrable w μ) (hg : Measurable g)
     (hn : ∀ᵐ x ∂μ, 0 ≤ g x) (t : ℝ) :
     Integrable (fun x => w x * Real.exp (-g x * max t 0)) μ := by
-  refine hw.mono' (hw.aestronglyMeasurable.mul
+  refine hw.abs.mono' (hw.aestronglyMeasurable.mul
     ((hg.neg.mul_const (max t 0)).exp.aestronglyMeasurable)) ?_
   filter_upwards [hn] with x hx
   rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
@@ -82,7 +85,7 @@ theorem tendsto_tilt (hw : Integrable w μ) (hg : Measurable g) (hn : ∀ᵐ x �
     · exact hw.abs
     · filter_upwards [hn] with x hx
       by_cases h : g x = 0
-      · simp [s, f, h, tendsto_const_nhds]
+      · simp [s, f, h]
       · have ht : Tendsto (fun t : ℝ => max t 0) atTop atTop :=
           tendsto_atTop_mono (fun _ => le_max_left _ _) tendsto_id
         have he := Real.tendsto_exp_atBot.comp (ht.const_mul_atTop_of_neg
