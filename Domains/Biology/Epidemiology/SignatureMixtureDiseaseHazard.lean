@@ -43,7 +43,7 @@ structure Parameters (N D K T P : ℕ) where
   calibration : ℝ
   reference : Fin K → ℝ
   covariate : Fin N → Fin P → ℝ
-  prevalence : Fin D → Fin T → Set.Ioo (0 : ℝ) 1
+  prevalence : Fin D → Set.Ioo (0 : ℝ) 1
   association : Fin K → Fin D → ℝ
   effectSD : ℝ
   loadingAmplitude : ℝ
@@ -130,8 +130,9 @@ specification gives independent signature effect vectors `Γ_k ~ N(0, σ_γ² I)
 vectors, the loading-logit trajectory `λ_ik` on the age grid is Gaussian with constant mean
 `r_k + ∑ p, Γ_k p * g_i p`, where `r_k` is the signature reference and `g_i` contains the
 individual's polygenic scores, sex and genetic principal components. The signature–disease
-logit trajectory `φ_kd` is Gaussian with mean `log(p_dt / (1 - p_dt)) + ψ_kd`, where `p_dt`
-is the baseline prevalence in `(0, 1)` and `ψ_kd` is the time-independent association.
+logit trajectory `φ_kd` is Gaussian with constant mean `log(p_d / (1 - p_d)) + ψ_kd` at every
+age, where `p_d` is the disease's baseline prevalence in `(0, 1)` and `ψ_kd` is the
+time-independent association.
 The two Gaussian-process covariances on the grid have their own amplitude `α` and positive
 length scale `ℓ`, with entries `α² * exp (-(t-u)² / (2ℓ²))`. The age indices are zero-based;
 shifting them all by one leaves their differences unchanged.
@@ -148,7 +149,8 @@ independent age-indexed Bernoulli trials with the specified hazard, with the fin
 
 Source: S. M. Urbut, Y. Ding, T. Nakao et al., *A Bayesian framework for longitudinal EHR and
 genetic discovery*, Nature (2026), Methods overview, equations (1)–(4), and Methods, Mathematical
-formulation, doi:10.1038/s41586-026-10780-5. -/
+formulation, doi:10.1038/s41586-026-10780-5. This specification specializes the reference and
+prevalence baselines to constants over age. -/
 noncomputable def signatureMixtureDiseaseHazardWithGaussianProcessLoadings
     (p : Parameters N D K T P) : Laws N D K T P p.calibration where
   effectPrior := by
@@ -160,8 +162,8 @@ noncomputable def signatureMixtureDiseaseHazardWithGaussianProcessLoadings
     (WithLp.toLp 2 fun _ => p.reference k + ∑ j, Γ k j * p.covariate i j)
     (gridCovariance p.loadingAmplitude p.loadingLength)
   diseasePrior k d := gaussian
-    (WithLp.toLp 2 fun t =>
-      Real.log ((p.prevalence d t : ℝ) / (1 - (p.prevalence d t : ℝ))) + p.association k d)
+    (WithLp.toLp 2 fun _ =>
+      Real.log ((p.prevalence d : ℝ) / (1 - (p.prevalence d : ℝ))) + p.association k d)
     (gridCovariance p.diseaseAmplitude p.diseaseLength)
   conditionalHazard := hazard
   conditionalOnsets z i :=
