@@ -22,22 +22,24 @@ There also exist smooth, compactly supported functions $h_n$ on $\mathbb R$ with
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md): applied to real and imaginary parts for complex functions.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): take $n=1$ and $p=2$, componentwise for complex functions.
 - [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): applied to real and imaginary parts for complex tests.
-- [Partial derivative](../../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): ordinary differentiation in the single real variable, componentwise.
+- [Mixed partial derivative](../../../function-spaces/sobolev-embedding-theorem/mixed-deriv.md): in one dimension the multi-index $(j)$ gives the $j$th derivative, componentwise for complex functions.
 - [Mollifier Rescaled](../../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-rescaled.md)
-- [Mollification](../../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
+- [Mollification](../../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): use the real-valued kernel on the real and imaginary parts of the input.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): differentiation under the integral in (10.28).
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiating the smooth kernel gives (10.28).
+- [Affine precomposition of a test function](../../test-function-pullbacks/affine-precomp.md): for fixed $x$ the reflected translate $y\mapsto\rho_\varepsilon(x-y)$ is a test function for the weak derivative in Theorem 10.19.
 
 ## Expansion
 
-Attach strong convergence of the rescaled convolutions in $L^2(\mathbb R)$ (Theorem 10.16, p. 261) and convergence after multiplication by the expanding cutoffs in the proof of Theorem 10.19 (p. 263).
+Attach strong $L^2(\mathbb R)$ convergence of these rescaled convolutions (Theorem 10.16, p. 261) and the cutoff approximation in $H^k$ before mollification in the proof of Theorem 10.19 (p. 263).
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=17), World Scientific, 2001, §10.4, (10.27)–(10.28), p. 260 (kernel and classical derivatives); Theorem 10.16, p. 261; Definition 10.17, p. 262; Theorem 10.19 and its proof, p. 263.
+- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=17), World Scientific, 2001, §10.4, (10.27)–(10.28), p. 260, for convolution and differentiation of the kernel; Theorem 10.16, p. 261, for the strong $L^2$ limit; Definition 10.17 and the following paragraph, p. 262, for weak derivatives and $H^k$; Theorem 10.19 and its proof, p. 263, for the identity with mollified weak derivatives, convergence in $H^k$, and cutoff followed by mollification for compactly supported density.
 
 ## Related topics
 

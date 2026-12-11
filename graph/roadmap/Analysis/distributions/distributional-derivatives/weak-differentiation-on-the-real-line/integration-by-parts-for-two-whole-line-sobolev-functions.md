@@ -17,10 +17,8 @@ $$
 ## Proof depends on
 
 - [Whole-line mollification in the Sobolev norm](whole-line-mollification-in-the-sobolev-norm.md): compactly supported smooth approximation of both factors for $k=1$.
-
-## Expansion
-
-Attach classical integration by parts for compactly supported smooth functions and continuity of the $L^2$ pairing under norm convergence, as used in the proof of Proposition 10.20 (pp. 263–264).
+- [Integration by parts on `ℝⁿ`](../../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): use the one-dimensional identity on the real and imaginary parts of the smooth approximants; their compact support removes the boundary terms.
+- [Continuous right Inner](../../../not-yet-classified/right/continuous-right-inner.md): specialize joint continuity to the scalar Hilbert space $L^2(\mathbb R;\mathbb C)$, and conjugate the first factor to obtain continuity of the bilinear product integral.
 
 ## Sources
 
