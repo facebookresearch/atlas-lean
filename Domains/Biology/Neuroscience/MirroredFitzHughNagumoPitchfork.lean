@@ -351,7 +351,7 @@ theorem unfolding_directions :
   simp_rw [hQ]
   have h := critical_slope_derivative.comp criticalVoltage ((hasDerivAt_id _).const_sub (-1))
   exact (((h.pow 2).const_mul 2).const_sub 2).congr_deriv (by
-    simp [Function.comp_def, slope_one]; ring)
+    simp [slope_one]; ring)
 
 open Set Filter Topology in
 /-- At critical half-activation voltage and current `2/3`, fix any nonzero rate `ε`.
