@@ -25,8 +25,8 @@ private theorem rooted (α : Type) : (star α).IsRootedTree none := by
     exact ⟨none, ⟨rfl, hv⟩, fun _ h => h.1⟩
   · intro v
     cases v with
-    | none => exact .refl
-    | some a => exact .single ⟨rfl, by simp⟩
+    | none => exact Relation.ReflTransGen.refl
+    | some a => exact Relation.ReflTransGen.single ⟨rfl, by simp⟩
 
 private def sampledCherry : Input (Option Bool) (Option (Fin 3)) where
   geneFinite := inferInstance
@@ -85,7 +85,7 @@ example : sameSpecies ∈ History.candidates sampledCherry Set.univ := by
   classical
   constructor
   · intro p a b ha hb hab
-    refine ⟨Set.mem_univ _, Or.inl ⟨.refl, .refl, fun _ h _ => h, Or.inl ?_⟩⟩
+    refine ⟨Set.mem_univ _, Or.inl ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl, fun _ h _ => h, Or.inl ?_⟩⟩
     refine ⟨⟨some 0, ?_, ?_⟩, rfl⟩ <;>
       simp [History.inherited, sameSpecies, sampledCherry, star]
   · intro c p edge s
@@ -124,7 +124,7 @@ example : singleTransfer.TransferEdge none (some true) := by
 
 example : ¬singleTransfer.TransferEdge none (some false) := by
   rintro ⟨_, _, h, _⟩
-  exact h .refl
+  exact h Relation.ReflTransGen.refl
 
 -- A gene cherry with two different samples can resolve part of a trifurcation for free.
 private def coalescence : History splitSamples where
@@ -152,16 +152,16 @@ private theorem inheritedLeaf (b : Bool) :
       | some k => exact fromStarLeaf above
     · exact nomatch step.1.1
   · rintro rfl
-    exact ⟨⟨rfl, by simp [coalescence]⟩, some b, fun _ ht => nomatch ht.1, .refl, .refl⟩
+    exact ⟨⟨rfl, by simp [coalescence]⟩, some b, fun _ ht => nomatch ht.1, Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
 
 example : coalescence.LocalEvent none (some false) (some true) .deepCoalescence := by
   classical
-  refine Or.inl ⟨.single ⟨rfl, by decide⟩, .single ⟨rfl, by decide⟩, ?_,
+  refine Or.inl ⟨Relation.ReflTransGen.single ⟨rfl, by decide⟩, Relation.ReflTransGen.single ⟨rfl, by decide⟩, ?_,
     Or.inr ⟨?_, Or.inr ⟨?_, rfl⟩⟩⟩
   · rintro (_ | k) hl hr
-    · exact .refl
+    · exact Relation.ReflTransGen.refl
     · have h : (some (0 : Fin 3)) = some 1 := (fromStarLeaf hl).symm.trans (fromStarLeaf hr)
-      exact (by decide : (some (0 : Fin 3)) ≠ some 1) h |>.elim
+      exact ((by decide : (some (0 : Fin 3)) ≠ some 1) h).elim
   · rw [inheritedLeaf, inheritedLeaf]
     simp [coalescence]
   · let three : Finset (Option (Fin 3)) := {some 0, some 1, some 2}
