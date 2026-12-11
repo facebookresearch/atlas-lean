@@ -95,7 +95,28 @@ public theorem unit_distance_upper_bound :
     ∃ C : ℝ, 0 < C ∧
       ∀ P : Finset (EuclideanSpace ℝ (Fin 2)),
         (unitDist P : ℝ) ≤ C * (P.card : ℝ) ^ ((4 : ℝ) / 3) := by
-  sorry
+  obtain ⟨C, hC, hbound⟩ :=
+    MathlibExt.Geometry.UnitCircleIncidenceBoundWanted.unit_circle_incidence_bound
+  refine ⟨3 * C / 2, by positivity, fun P => ?_⟩
+  have hcount : ((P.product P).filter fun pair => dist pair.1 pair.2 = 1).card =
+      2 * unitDistNum P := by
+    convert MathlibExt.Geometry.OrderedUnorderedUnitDistances.ordered_unit_distance_count P
+  have h := hbound P P ((P.product P).filter fun pair => dist pair.1 pair.2 = 1)
+    (fun x hx => Finset.mem_filter.mpr (Finset.mem_filter.mp hx))
+  rw [hcount] at h
+  push_cast at h
+  have hexp : (2 : ℝ) / 3 + 2 / 3 = 4 / 3 := by norm_num
+  rw [← Real.rpow_add' (Nat.cast_nonneg P.card) (show (2 : ℝ) / 3 + 2 / 3 ≠ 0 by norm_num), hexp] at h
+  have hn : (P.card : ℝ) ≤ (P.card : ℝ) ^ ((4 : ℝ) / 3) := by
+    rcases Nat.eq_zero_or_pos P.card with h0 | h0
+    · rw [h0, Nat.cast_zero, Real.zero_rpow (by norm_num)]
+    · have h1 : (1 : ℝ) ≤ P.card := by exact_mod_cast h0
+      calc (P.card : ℝ) = (P.card : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
+        _ ≤ (P.card : ℝ) ^ ((4 : ℝ) / 3) :=
+          Real.rpow_le_rpow_of_exponent_le h1 (by norm_num)
+  have hCn := mul_le_mul_of_nonneg_left hn hC.le
+  change (unitDistNum P : ℝ) ≤ _
+  linarith
 
 end Combinatorics
 
