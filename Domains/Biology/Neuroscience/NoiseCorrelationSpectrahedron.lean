@@ -12,6 +12,8 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 import MathlibExt.LinearAlgebra.Matrix.MatrixFractionalConvex
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Sequences
 import Mathlib.Tactic.Module
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Algebra.Order.Star.Real
@@ -149,10 +151,10 @@ private theorem unitNoise_chord {n : ℕ} [Nontrivial (Fin n)] :
   · ext k l
     by_cases hki : k = i <;> by_cases hkj : k = j <;> by_cases hli : l = i <;>
       by_cases hlj : l = j <;> by_cases hkl : k = l <;>
-      simp_all [K, c, u, vecMulVec, diagonal_apply, one_apply]
+      simp_all [K, c, u, vecMulVec] <;> norm_num
   · intro heq
     have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M i j) heq
-    simpa [K, c, u, vecMulVec, diagonal_apply, one_apply, hij, hij.symm] using h
+    simp [K, c, u, vecMulVec, diagonal_apply, one_apply, hij, hij.symm] at h
 
 /-- The noise covariances with prescribed diagonal `v` and spectral floor `ε` are the real
 matrices `A` with diagonal `v` for which `A − ε I` is positive semidefinite. For nonnegative
@@ -193,7 +195,9 @@ theorem det_sub_floor_of_extremePoint {n : ℕ} [Nontrivial (Fin n)] {v : Fin n 
       simp only [one_apply_eq, show C i i = 1 from congrFun hC.2 i, mul_one, sub_add_cancel]
       exact congrFun hd i
     · have h := hgap.add (hC.1.smul ht.le)
-      convert h using 1 <;> dsimp [shift] <;> abel
+      convert h using 1
+      dsimp [shift]
+      abel
   have hseg : A ∈ openSegment ℝ (shift P) (shift Q) := by
     refine ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, ?_⟩
     calc
@@ -241,7 +245,9 @@ theorem exists_fisher_max_with_saturated_floor {n : ℕ} [Nontrivial (Fin n)] (d
     · funext i
       change a * A.diag i + b * B.diag i = v i
       rw [hA.1, hB.1, ← add_mul, hab, one_mul]
-    · convert (hA.2.smul ha).add (hB.2.smul hb) using 1
+    · replace hab : b = 1 - a := by linarith
+      subst b
+      convert (hA.2.smul ha).add (hB.2.smul hb) using 1
       module
   have hk : IsCompact S := by
     rw [show S = _ from floor_eq_image v ε]
@@ -251,8 +257,57 @@ theorem exists_fisher_max_with_saturated_floor {n : ℕ} [Nontrivial (Fin n)] (d
     exact ⟨diagonal _, PosSemidef.diagonal (fun i => sub_nonneg.mpr (hv i)), diag_diagonal _⟩
   have hpd (A) (hA : A ∈ S) : A.PosDef := by
     have h := (Matrix.PosDef.one (n := Fin n) (R := ℝ)).smul he
-    simpa only [add_sub_cancel] using h.add_posSemidef hA.2
+    convert h.add_posSemidef hA.2 using 1
+    abel
   obtain ⟨A, heA, hm⟩ := (linearFisherInformation_boundary_optimality d hc hk hne hpd).1
   exact ⟨A, heA, hm, det_sub_floor_of_extremePoint heA⟩
+
+open Filter Topology in
+/-- With at least two neurons, positive prescribed variances `v`, and arbitrary real tuning
+slopes `d`, there is a sequence of positive definite noise covariances with that diagonal
+converging to a singular feasible covariance. For each *fixed* positive definite feasible `B`,
+all sufficiently late sequence elements have information at least that of `B`. Thus the sequence
+approaches the supremum even when it is infinite; the inverse is never evaluated at the limit.
+
+Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014), Theorem 2 and
+Remark 4 for the positive definite region; the compactness and singular-limit argument is
+derived here using a decreasing positive spectral floor. -/
+theorem exists_singular_fisher_maximizing_sequence {n : ℕ} [Nontrivial (Fin n)]
+    (d v : Fin n → ℝ) (hv : ∀ i, 0 < v i) :
+    ∃ Z ∈ noiseCovariances v, Z.det = 0 ∧ ∃ A : ℕ → Matrix (Fin n) (Fin n) ℝ,
+      (∀ k, A k ∈ noiseCovariances v ∧ (A k).PosDef) ∧ Tendsto A atTop (𝓝 Z) ∧
+      ∀ B ∈ noiseCovariances v, B.PosDef →
+        ∀ᶠ k in atTop, linearFisherInformation d B ≤ linearFisherInformation d (A k) := by
+  obtain ⟨i, _, hi⟩ := Finset.exists_min_image Finset.univ v Finset.univ_nonempty
+  let ε (k : ℕ) := v i / ((k : ℝ) + 1)
+  have hε (k) : 0 < ε k := div_pos (hv i) (by positivity)
+  have hbound (k j) : ε k ≤ v j :=
+    (div_le_self (hv i).le (by simp)).trans (hi j (Finset.mem_univ _))
+  have hlim : Tendsto ε atTop (𝓝 0) := by
+    simpa only [ε, div_eq_mul_inv, one_mul, mul_zero] using
+      (tendsto_const_nhds (x := v i)).mul (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  choose A hx hm hd using fun k => exists_fisher_max_with_saturated_floor d v (hε k) (hbound k)
+  have hf k := extremePoints_subset (hx k)
+  have hp (k) : (A k).PosDef := by
+    have h := (Matrix.PosDef.one (n := Fin n) (R := ℝ)).smul (hε k)
+    convert h.add_posSemidef (hf k).2 using 1
+    abel
+  have hs (k) : A k ∈ noiseCovariances v := ⟨(hp k).posSemidef, (hf k).1⟩
+  obtain ⟨Z, hZ, φ, hφ, hconv⟩ := (isCompact_noiseCovariances v).tendsto_subseq hs
+  have h0 := hlim.comp hφ.tendsto_atTop
+  have hsub : Tendsto (fun k => A (φ k) - ε (φ k) • 1) atTop (𝓝 Z) := by
+    simpa only [Function.comp_apply, zero_smul, sub_zero] using
+      hconv.sub (h0.smul (tendsto_const_nhds (x := (1 : Matrix (Fin n) (Fin n) ℝ))))
+  have hsing : Z.det = 0 := tendsto_nhds_unique_of_forall
+    (continuous_id.matrix_det.continuousAt.tendsto.comp hsub) tendsto_const_nhds (fun k => hd (φ k))
+  refine ⟨Z, hZ, hsing, A ∘ φ, fun k => ⟨hs _, hp _⟩, hconv, ?_⟩
+  intro B hB hpd
+  obtain ⟨δ, hδ, hgap⟩ := positive_gap hpd
+  filter_upwards [h0.eventually_le_const hδ] with k hk
+  apply hm (φ k)
+  refine ⟨hB.2, ?_⟩
+  have hsmall := (Matrix.PosSemidef.one (n := Fin n) (R := ℝ)).smul (sub_nonneg.mpr hk)
+  convert hgap.add hsmall using 1
+  module
 
 end PopulationCode
