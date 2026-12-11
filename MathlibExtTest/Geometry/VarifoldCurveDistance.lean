@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Geometry.VarifoldCurveDistance
-
+import MathlibExt.Geometry.VarifoldCurveDistance.Parametrization
 /-! # Tests for oriented varifold distance -/
 
 open OrientedVarifold Metric
@@ -100,3 +99,20 @@ example (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSp
   obtain ⟨x, _, hx⟩ := hp
   have hbad := congrArg (fun z : ℝ × sphere (0 : ℝ) 1 => (z.2 : ℝ)) hx
   norm_num [unitT] at hbad
+
+-- The width-only distance itself (no supplied RKHS) distinguishes the two regular charts.
+open Set in
+example : 0 < gaussianDistance 1 1 0 1 id (fun s : ℝ => 1 - s) := by
+  let d : ℝ → ℝ := fun s => 1 - s
+  have hd' (s : ℝ) : deriv d s = -1 := by simp [d]
+  have hc₀ : ∀ t ∈ Icc (0 : ℝ) 1, deriv id t ≠ 0 := by simp
+  have hd₀ : ∀ t ∈ Icc (0 : ℝ) 1, deriv d t ≠ 0 := by simp [hd']
+  refine lt_of_le_of_ne (Real.sqrt_nonneg _) fun h => ?_
+  have he := oriented_image_eq_of_gaussianDistance_eq_zero zero_lt_one zero_lt_one zero_lt_one
+    id d contDiff_id.contDiffOn (by dsimp [d]; fun_prop) Function.injective_id.injOn
+    (fun s _ t _ e => by simpa [d] using e) hc₀ hd₀ h.symm
+  have hp : orientedSample id 0 1 hc₀ ⟨0, by simp⟩ ∈ range (orientedSample d 0 1 hd₀) :=
+    he ▸ mem_range_self _
+  obtain ⟨t, ht⟩ := hp
+  have bad := congrArg (fun z : ℝ × sphere (0 : ℝ) 1 => (z.2 : ℝ)) ht
+  norm_num [orientedSample, direction, NormedSpace.normalize, hd'] at bad

@@ -977,10 +977,10 @@ theorem support_liftedLength [SecondCountableTopology V] {S : Set V} (hs : IsCom
   · exact (mem_ae_map_iff hf.aemeasurable hclosed.measurableSet).2
       ((ae_restrict_mem hs.measurableSet).mono fun x hx => mem_image_of_mem f hx)
 
-/-- For compact connected images with at least two positions, measurable unit tangent fields
-continuous on their respective images, and finite lifted length, zero RKHS distance at positive
-Gaussian bandwidths forces equality of the embedded oriented images as sets of position/tangent
-pairs. These conditions include nondegenerate compact regular embedded oriented arcs.
+/-- In a finite-dimensional real inner product space, take two compact connected images with at
+least two positions each, finite lifted length, and measurable unit tangent fields continuous on
+their respective images. At positive Gaussian bandwidths, zero RKHS distance implies equality of
+the embedded oriented images as sets of position/tangent pairs, including for regular embedded arcs.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (5)–(6). -/
 theorem oriented_image_eq_of_dist_zero {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt)
