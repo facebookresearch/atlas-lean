@@ -389,11 +389,11 @@ private theorem measurableSet_support {n k : ℕ} (cap : ℕ+) :
       ({x | x.homoError ∈ Set.Icc 0 1} ∩ {x | x.mixedError ∈ Set.Icc 0 1})))
   refine MeasurableSet.inter ?_ (MeasurableSet.inter ?_
     ((measurable_homoError measurableSet_Icc).inter (measurable_mixedError measurableSet_Icc)))
-  · rw [Set.setOf_forall]
+  · rw [Set.ofPred_forall]
     exact MeasurableSet.iInter fun i => ((measurableSet_lt measurable_const
       ((measurable_pi_apply i).comp measurable_coi))).inter (measurableSet_le
         ((measurable_pi_apply i).comp measurable_coi) measurable_const)
-  · rw [Set.setOf_forall]
+  · rw [Set.ofPred_forall]
     exact MeasurableSet.iInter fun j =>
       ((measurable_pi_apply j).comp measurable_freq) measurableSet_Icc
 
