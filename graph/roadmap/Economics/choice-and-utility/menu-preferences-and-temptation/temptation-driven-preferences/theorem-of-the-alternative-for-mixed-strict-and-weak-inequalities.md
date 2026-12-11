@@ -9,11 +9,13 @@ Let $z_1, \dots, z_m \in \mathbb R^N$, $Z_1, \dots, Z_m \in \mathbb R$ and $1 \l
 
 **Variant with equations.** If some of the weak constraints $z_i \cdot y \le Z_i$ ($i > \ell$) are replaced by equations $z_i \cdot y = Z_i$, the same dichotomy holds once the sign restriction $\lambda_i \ge 0$ is dropped for those $i$. The page assumes that the system of weak inequalities and equations, $i > \ell$, has a solution.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 The statement is R. T. Rockafellar, *Convex Analysis* (1970), Theorem 22.2, pp. 198–199, from which Dekel, Lipman and Rustichini quote it.
 
