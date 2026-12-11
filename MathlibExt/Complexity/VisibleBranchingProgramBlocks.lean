@@ -50,10 +50,8 @@ so the simulation uses $tb$ bits. Each sender uses only the previous word and it
 inputs, and may be assigned more than one block.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 8, proof of Theorem 8.6, pp. 102–103.
-This proves simulation for a supplied visible partition; the theorem's combinatorial
-construction of an input embedding and a partition is not part of the claim. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem visible_block_simulation {V P : Type*} {t b w : ℕ} (start : Fin w) (size : w ≤ 2 ^ b)
     (hidden : V → P) (speaker : Fin t → P)
     (blocks : Fin t → List ((Fin w → V) × (Fin w → Bool → Fin w)))
