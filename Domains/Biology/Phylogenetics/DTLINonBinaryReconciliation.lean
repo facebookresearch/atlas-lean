@@ -10,7 +10,7 @@ module
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.Positivity
 
@@ -61,7 +61,7 @@ structure Input (G S : Type*) where
   branching : ∀ s, (∃ t, species.Adj s t) → ∃ a b, a ≠ b ∧ species.Adj s a ∧ species.Adj s b
   sample : {g // ∀ c, ¬gene.Adj g c} → {s // ∀ t, ¬species.Adj s t}
 
-variable {G S : Type*} [Fintype G] [Fintype S] {I : Input G S}
+variable {G S : Type*} {I : Input G S}
 
 /-- An annotation of a DTLI input assigns a species to each gene vertex, extending the sampled
 leaf map; a divergence label to each internal gene vertex; and a set of species-labeled losses
@@ -96,7 +96,7 @@ gene leaf reachable from `c` by a path containing no transfer edge (including a 
 zero). The formula also defines a set for arbitrary `p,c`; only gene arcs are used in the test.
 Sources: Stolzer et al. (2012), §2.1, Eq. (3),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-noncomputable def inherited (p c : G) : Finset S :=
+noncomputable def inherited [Fintype S] (p c : G) : Finset S :=
   if ∀ s, ¬I.species.Adj (R.location p) s then {R.location c}
   else univ.filter fun s => I.species.Adj (R.location p) s ∧
     ∃ l, (∀ d, ¬I.gene.Adj l d) ∧
@@ -108,7 +108,7 @@ children of a vertex, that the vertex is labeled duplication exactly when the tw
 species sets intersect. Overlap is computed from the mapped leaves and vertical paths.
 Sources: Stolzer et al. (2012), §2.1, Eqs. (2)–(3),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-def SatisfiesDuplicationTest : Prop :=
+def SatisfiesDuplicationTest [Fintype S] : Prop :=
   ∀ p a b (ha : I.gene.Adj p a), I.gene.Adj p b → a ≠ b →
     (R.event ⟨p, a, ha⟩ = .duplication ↔ ∃ s, s ∈ R.inherited p a ∧ s ∈ R.inherited p b)
 
@@ -119,7 +119,7 @@ ones give deep coalescence. The transfer alternatives put the parent in either d
 species, when the daughters' species are incomparable or equal with disjoint retained sets.
 Sources: Stolzer et al. (2012), §2.1, Algorithm 2.1.1, lines 11–21,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-def LocalEvent (p a b : G) (e : Event) : Prop :=
+def LocalEvent [Fintype S] (p a b : G) (e : Event) : Prop :=
   let below := ReflTransGen I.species.Adj
   let s := R.location p
   let l := R.location a
@@ -139,7 +139,7 @@ On a transfer between incomparable species there are no vertical intermediates b
 This is the edge loss-placement rule, not a claim that it minimizes losses over refinements.
 Sources: Stolzer et al. (2012), §2.1, Eq. (5), and supplementary traceback, `inferLosses`,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-def LossOn (p c : G) (edge : I.gene.Adj p c) (s : S) : Prop :=
+def LossOn [Fintype S] (p c : G) (edge : I.gene.Adj p c) (s : S) : Prop :=
   (R.location c ≠ R.location p ∧ I.species.Adj (R.location c) s ∧ s ∉ R.inherited c c) ∨
     (∃ t, TransGen I.species.Adj (R.location p) t ∧ TransGen I.species.Adj t (R.location c) ∧
       I.species.Adj t s ∧ ¬ReflTransGen I.species.Adj s (R.location c)) ∨
@@ -160,7 +160,7 @@ def candidates (I : Input G S) [Fintype S] (allowed : Set Event) : Set (History 
 and two distinct daughters have the same mapped species, the parent is a duplication.
 Sources: Derived here from Stolzer et al. (2012), §2.1, Eqs. (2)–(3),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem duplication_of_speciesLeaf (ok : R.SatisfiesDuplicationTest) {p a b : G}
+theorem duplication_of_speciesLeaf [Fintype S] (ok : R.SatisfiesDuplicationTest) {p a b : G}
     (ha : I.gene.Adj p a) (hb : I.gene.Adj p b) (hne : a ≠ b)
     (leaf : ∀ s, ¬I.species.Adj (R.location p) s) (same : R.location a = R.location b) :
     R.event ⟨p, a, ha⟩ = .duplication := by
@@ -173,7 +173,7 @@ open Classical in
 carrying that label. Leaves and edge losses make no contribution.
 Sources: Stolzer et al. (2012), §2.1, Eq. (1),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-noncomputable def eventCount (e : Event) : ℕ :=
+noncomputable def eventCount [Fintype G] (e : Event) : ℕ :=
   ∑ g : {g // ∃ c, I.gene.Adj g c}, if R.event g = e then 1 else 0
 
 open Classical in
@@ -181,28 +181,28 @@ open Classical in
 including zero when the gene tree is a single leaf.
 Sources: Derived here from Stolzer et al. (2012), §2.1,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem eventCount_partition : R.eventCount .duplication + R.eventCount .transfer +
+theorem eventCount_partition [Fintype G] : R.eventCount .duplication + R.eventCount .transfer +
     R.eventCount .speciation + R.eventCount .deepCoalescence =
       Fintype.card {g // ∃ c, I.gene.Adj g c} := by
   classical
   simp only [eventCount, ← sum_add_distrib, Fintype.card_eq_sum_ones]
   apply sum_congr rfl
   intro g _
-  cases h : R.event g <;> simp [h]
+  cases R.event g <;> simp
 
 open Classical in
 /-- The loss count is the sum over nonroot gene vertices of the numbers of species labels on
 their incoming edges. The same species on two different edges counts twice.
 Sources: Stolzer et al. (2012), §2.1, Eqs. (1), (5),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-noncomputable def lossCount : ℕ := ∑ g, (R.losses g).card
+noncomputable def lossCount [Fintype G] : ℕ := ∑ g, (R.losses g).card
 
 open Classical in
 /-- For any annotation, the sum of its edge loss counts equals the number of pairs consisting
 of a nonroot gene vertex and one of the species labels on its incoming edge.
 Sources: Derived here from Stolzer et al. (2012), §2.1,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem lossCount_eq_card_incidents : R.lossCount = (univ.sigma R.losses).card := by
+theorem lossCount_eq_card_incidents [Fintype G] : R.lossCount = (univ.sigma R.losses).card := by
   simp [lossCount]
 
 /-- The timing digraph of an annotated history uses the donor and recipient species of transfer
@@ -228,7 +228,7 @@ positions that puts the source of every strict timing constraint before its targ
 ordering exists exactly when the history's timing digraph has no directed cycle.
 Sources: Stolzer et al. (2012), §2.2,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem exists_timingOrder_iff :
+theorem exists_timingOrder_iff [Fintype S] :
     (∃ σ : S ≃ Fin (Fintype.card S), R.timingGraph.IsTopologicalOrder σ) ↔
       R.timingGraph.IsAcyclic := Digraph.isAcyclic_iff_exists_isTopologicalOrder.symm
 
@@ -236,7 +236,7 @@ theorem exists_timingOrder_iff :
 ordering, even if its species tree has polytomies.
 Sources: Derived here from Stolzer et al. (2012), §2.2,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem exists_timingOrder_of_noTransfer (h : ∀ g c, ¬R.TransferEdge g c) :
+theorem exists_timingOrder_of_noTransfer [Fintype S] (h : ∀ g c, ¬R.TransferEdge g c) :
     ∃ σ : S ≃ Fin (Fintype.card S), R.timingGraph.IsTopologicalOrder σ := by
   refine ⟨Fintype.equivFin S, ?_⟩
   intro x y hxy
@@ -247,19 +247,19 @@ weight times its event count; speciation and deep coalescence have zero weight. 
 extends to arbitrary weights; parsimony normally uses positive weights.
 Sources: Stolzer et al. (2012), §2.1, Eq. (1),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-noncomputable def cost (δ λ' τ : ℝ) : ℝ :=
-  δ * R.eventCount .duplication + λ' * R.lossCount + τ * R.eventCount .transfer
+noncomputable def cost [Fintype G] (δ κ τ : ℝ) : ℝ :=
+  δ * R.eventCount .duplication + κ * R.lossCount + τ * R.eventCount .transfer
 
 /-- For strictly positive real duplication, loss and transfer weights, a history has score zero
 exactly when it contains no duplications, no losses and no transfers. Either free divergence
 label is unrestricted.
 Sources: Derived here from Stolzer et al. (2012), §2.1, Eq. (1),
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem cost_eq_zero_iff {δ λ' τ : ℝ} (hd : 0 < δ) (hl : 0 < λ') (ht : 0 < τ) :
-    R.cost δ λ' τ = 0 ↔
+theorem cost_eq_zero_iff [Fintype G] {δ κ τ : ℝ} (hd : 0 < δ) (hl : 0 < κ) (ht : 0 < τ) :
+    R.cost δ κ τ = 0 ↔
       R.eventCount .duplication = 0 ∧ R.lossCount = 0 ∧ R.eventCount .transfer = 0 := by
   have hD : 0 ≤ δ * (R.eventCount .duplication : ℝ) := by positivity
-  have hL : 0 ≤ λ' * (R.lossCount : ℝ) := by positivity
+  have hL : 0 ≤ κ * (R.lossCount : ℝ) := by positivity
   have hT : 0 ≤ τ * (R.eventCount .transfer : ℝ) := by positivity
   simp [cost, add_eq_zero_iff_of_nonneg (add_nonneg hD hL) hT,
     add_eq_zero_iff_of_nonneg hD hL, hd.ne', hl.ne', ht.ne', and_assoc]
@@ -269,16 +269,16 @@ histories are members of `A` of least score among **all** members of `A`, whose 
 are acyclic. Thus filtering is after minimization; a costlier feasible history is not reported.
 Sources: Stolzer et al. (2012), §§2.1–2.2,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-def Reported (A : Set (History I)) (δ λ' τ : ℝ) : Prop :=
-  R ∈ A ∧ (∀ Q ∈ A, R.cost δ λ' τ ≤ Q.cost δ λ' τ) ∧ R.timingGraph.IsAcyclic
+def Reported [Fintype G] (A : Set (History I)) (δ κ τ : ℝ) : Prop :=
+  R ∈ A ∧ (∀ Q ∈ A, R.cost δ κ τ ≤ Q.cost δ κ τ) ∧ R.timingGraph.IsAcyclic
 
 /-- For the same candidate set and the same real weights, any two histories surviving both
 minimum-score selection and the feasibility check have equal score, not necessarily equal
 annotations or equal event counts.
 Sources: Derived here from Stolzer et al. (2012), §§2.1–2.2,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-theorem cost_eq_of_reported {A : Set (History I)} {Q : History I} {δ λ' τ : ℝ}
-    (hR : R.Reported A δ λ' τ) (hQ : Q.Reported A δ λ' τ) : R.cost δ λ' τ = Q.cost δ λ' τ :=
+theorem cost_eq_of_reported [Fintype G] {A : Set (History I)} {Q : History I} {δ κ τ : ℝ}
+    (hR : R.Reported A δ κ τ) (hQ : Q.Reported A δ κ τ) : R.cost δ κ τ = Q.cost δ κ τ :=
   le_antisymm (hR.2.1 Q hQ.1) (hQ.2.1 R hR.1)
 
 end History
