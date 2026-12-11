@@ -27,8 +27,10 @@ The same inequality between half-sums of absolute differences also holds for arb
 reference context weights.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §25.2, Proposition 25.7 and proof, pp. 501–502, for the joint-type
-conclusion. The finite-sample bound makes its fluctuation estimate explicit.
+of August 16, 2024, §25.2, Proposition 25.7 and proof, pp. 501–502, for asymptotic joint
+typicality in expected total variation under conditional sampling. The fixed-count bound with
+its explicit variance and alphabet-size terms, also valid for real reference weights, is
+proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem conditional_type_extension {A X : Type*} [Fintype A] [Fintype X] [DecidableEq X]
     (m : A → ℕ) {n : ℕ} (hn : 0 < n) (len : ∑ a, m a = n) (q : A → ℝ) (K : A → X → ℝ)
