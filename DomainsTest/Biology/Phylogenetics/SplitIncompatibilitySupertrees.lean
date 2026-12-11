@@ -36,6 +36,13 @@ example : (prune retained supertree ∆ inputTree).card = 2 := by decide
 example : (prune retained supertree ∆ star).card = 1 ∧
     conflictingInput retained supertree star = ∅ := by decide
 
+example : IsLeast (graftDistances false full retained supertree inputTree) 3 ∧
+    IsLeast (graftDistances true full retained supertree inputTree) 4 := by
+  have hs : IsBinaryHierarchy full supertree := by unfold IsBinaryHierarchy; decide
+  have hg : IsBinaryHierarchy retained inputTree := by unfold IsBinaryHierarchy; decide
+  have h := split_incompatibility_distances hs hg (by decide)
+  exact ⟨h.2.2.1, h.2.2.2⟩
+
 -- The contracted binary optimum need not recover a majority split. Every unrooted binary
 -- tree on five leaves has exactly two disjoint cherries, which determine it.
 private abbrev Cherries := Finset (Finset ℕ)

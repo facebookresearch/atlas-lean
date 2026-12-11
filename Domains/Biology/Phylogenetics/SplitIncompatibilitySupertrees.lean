@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 # Split incompatibility and majority-rule supertree distances
@@ -471,5 +472,25 @@ theorem equal_taxa_distances {X : Finset α} {S G : Finset (Finset α)}
       · exact IsBinaryHierarchy.isHierarchy hE
     rw [idOn hh] at heG
     rw [heG]
+
+/-- On a finite indexed profile of binary inputs and binary supertree views, with `Y i ⊆ X i`
+for every input in `I`, summing the pruned RF distances, the node-or-edge minima, and the
+edge-only minima gives the sums of `2C`, `B + C`, and `2B`, respectively. Each pair may use
+its own common orienting taxon; an input occurring at two indices contributes twice.
+
+Sources: A. Kupczok, *Split-based computation of majority-rule supertrees*, Results,
+“Score computation”, and Methods, Theorems 1–3, https://doi.org/10.1186/1471-2148-11-205. -/
+theorem profile_scores {ι : Type*} (I : Finset ι) (X Y : ι → Finset α)
+    (S G : ι → Finset (Finset α)) (hs : ∀ i ∈ I, IsBinaryHierarchy (X i) (S i))
+    (hg : ∀ i ∈ I, IsBinaryHierarchy (Y i) (G i)) (hy : ∀ i ∈ I, Y i ⊆ X i) :
+    let B := fun i => (conflictingSuper (Y i) (S i) (G i)).card
+    let C := fun i => (conflictingInput (Y i) (S i) (G i)).card
+    (∑ i ∈ I, (prune (Y i) (S i) ∆ G i).card) = ∑ i ∈ I, 2 * C i ∧
+    (∑ i ∈ I, sInf (graftDistances false (X i) (Y i) (S i) (G i))) = ∑ i ∈ I, (B i + C i) ∧
+    (∑ i ∈ I, sInf (graftDistances true (X i) (Y i) (S i) (G i))) = ∑ i ∈ I, 2 * B i := by
+  have h i (hi : i ∈ I) := split_incompatibility_distances (hs i hi) (hg i hi) (hy i hi)
+  exact ⟨Finset.sum_congr rfl fun i hi => (h i hi).2.1,
+    Finset.sum_congr rfl fun i hi => (h i hi).2.2.1.csInf_eq,
+    Finset.sum_congr rfl fun i hi => (h i hi).2.2.2.csInf_eq⟩
 
 end Biology.Phylogenetics.Supertree
