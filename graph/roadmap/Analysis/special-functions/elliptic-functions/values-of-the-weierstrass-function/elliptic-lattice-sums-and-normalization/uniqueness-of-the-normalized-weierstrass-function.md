@@ -1,0 +1,39 @@
+# Uniqueness of the normalized Weierstrass function
+
+Let $\Lambda=\mathbb Z\omega_1+\mathbb Z\omega_2\subset\mathbb C$, where $\omega_1$ and $\omega_2$ are linearly independent over $\mathbb R$. Write $\wp_\Lambda$ for the Weierstrass function given off $\Lambda$ by
+
+$$
+\wp_\Lambda(z)=\frac1{z^2}+\sum_{\lambda\in\Lambda\setminus\{0\}}\left(\frac1{(z-\lambda)^2}-\frac1{\lambda^2}\right).
+$$
+
+Among the nonconstant elliptic functions $f$ with full period lattice $\Lambda$ and degree two, $\wp_\Lambda$ is the unique one satisfying
+
+$$
+\lim_{z\to0}\left(f(z)-\frac1{z^2}\right)=0.
+$$
+
+Here the limit is punctured and degree counts poles with multiplicity in one period cell. The conclusion is equality as meromorphic functions, hence pointwise equality at every $z\notin\Lambda$.
+
+## Depends on
+
+- [Elliptic functions](../../is-elliptic-function.md): a nonconstant meromorphic function with two real-linearly independent periods is elliptic.
+- [Lattice-periodic functions](../../is-lattice-periodic.md): the full period lattice consists of all translations preserving the meromorphic function.
+- [Elliptic order](../../pole-sets-and-elliptic-order-of-meromorphic-elli/elliptic-order.md): degree counts poles with multiplicity in a half-open fundamental parallelogram for the full period lattice.
+
+## Proof depends on
+
+- [$\wp - c$ is elliptic](../is-elliptic-function-weierstrass-p-sub.md): put $c=0$ to use the periodicity of $\wp_\Lambda$ in translating its local behavior at zero.
+- [$\wp - c$ has a double pole at each lattice point](../meromorphic-order-at-weierstrass-p-sub-o.md): put $c=0$ to obtain the double poles of $\wp_\Lambda$ on the lattice.
+- [$\wp - c$ is analytic off the lattice](../analytic-at-weierstrass-p-sub.md): put $c=0$ for holomorphy of $\wp_\Lambda$ away from those poles.
+- [The translates of a fundamental parallelogram tile the plane](../../fundamental-parallelograms-of-complex-lattices/exists-unique-sub-mem-fundamental-parall.md): the double pole forced at zero accounts for the whole pole degree of the competing function.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../../complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md): the difference has a finite limit at zero and at its period translates, so it extends across those points.
+- [The normal form of a pole-free elliptic function is constant](../../elliptic-functions-without-poles-are-constant.md): the entire periodic difference is constant; the normalization fixes its value at zero.
+
+## Expansion
+
+Attach the vanishing limit of the regular part of $\wp_\Lambda$ at the origin from the last display on printed p. 98, used in Lemma 9.12 on p. 99.
+
+## Sources
+
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.4, “The Elliptic Functions of Weierstrass”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=14), Lemma 9.12 and proof, printed p. 99; regularized series on p. 97 and its normalization on p. 98.
+- Pinned Mathlib: [isolating one lattice summand](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L270) and [analyticity after that summand is omitted](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L775) apply to the regular part at zero.
