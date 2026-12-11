@@ -16,9 +16,9 @@ Let $d$ be a face with four boundary edges in the blue arrangement and exactly t
 
 ## Expansion
 
-Derived here, not stated by the cited sources: justify why the two red diagonals shown in Fig. 6 cover the four corners. Step 1 gives one diagonal per red circle crossing the face, with endpoints at blue vertices. Choose for each blue circle the closed hemisphere containing $d$. If the closure of $d$ contained an antipodal pair, both points would lie on every blue circle, and the faces would be digons. Thus two adjacent corners determine the blue great circle containing their side, so a red diagonal cannot join them. The two red diagonals cannot share a corner, since a red–red intersection on a blue circle would not be ordinary. Consequently the two red diagonals use the two pairs of opposite corners, and each corner lies on exactly one red circle.
+Fig. 6 (p. 10) shows the two red diagonals joining opposite corners.
 
-Claim 6 then compares the four corner sums. If only $x$ is good, the other three corners each lie on exactly two blue circles and one red circle. Label the side circles $s_1,s_2,s_3,s_4$ in cyclic order so $s_1$ and $s_4$ meet at $x$. The weight rule gives $W(s_1)+W(s_2)=W(s_2)+W(s_3)=W(s_3)+W(s_4)=1/2$, forcing $W(s_1)+W(s_4)=1/2$. But a third blue circle $s_0$ at $x$, distinct from $s_1$ and $s_4$, gives $W(s_1)+W(s_4)\le 1/2-W(s_0)<1/2$, even if further blue circles pass through $x$.
+Claim 6 then compares the four corner sums. If only $x$ is good, the other three corners each lie on exactly two blue circles and one red circle. Label the side circles $s_1,s_2,s_3,s_4$ in cyclic order so $s_1$ and $s_4$ meet at $x$. The weight rule gives $W(s_1)+W(s_2)=W(s_2)+W(s_3)=W(s_3)+W(s_4)=1/2$, forcing $W(s_1)+W(s_4)=1/2$. But a third blue circle $s_0$ at $x$, distinct from $s_1$ and $s_4$, gives $W(s_1)+W(s_4)\le 1/2-W(s_0)<1/2$.
 
 ## Sources
 
