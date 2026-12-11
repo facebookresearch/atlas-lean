@@ -44,3 +44,19 @@ The busy-waiting re-reads at L2 and L3 do not change the state and are omitted.
 ## Sources
 
 - L. Lamport, *A New Solution of Dijkstra's Concurrent Programming Problem*, Communications of the ACM 17(8), August 1974, 453–455: "The Algorithm" (conditions 1–3, the program, p. 454) and "Proof of Correctness" (Assertions 1–3, pp. 454–455).
+
+- [Trying process of the bakery algorithm over safe registers](is-trying.md)
+
+- [Label of a step of the bakery algorithm over safe registers](safe-bakery-label.md)
+
+- [Program counter of a bakery process over safe registers](safe-bakery-pc.md)
+
+- [State of the bakery algorithm over safe registers](safe-bakery-state.md)
+
+- [One step of the bakery algorithm over safe registers](safe-bakery-step.md)
+
+- [Waiting process of the bakery algorithm over safe registers](waiting-2.md)
+
+- [Initial state of the bakery algorithm over safe registers](safe-bakery-init.md)
+
+- [The bakery algorithm over safe registers as a CSLib labelled transition system](safe-bakery-lts.md)
