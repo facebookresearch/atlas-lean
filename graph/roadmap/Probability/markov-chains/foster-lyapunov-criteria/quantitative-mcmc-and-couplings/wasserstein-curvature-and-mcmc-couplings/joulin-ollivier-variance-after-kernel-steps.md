@@ -13,6 +13,7 @@ Here $P^k h(x)$ is the integral of $h$ against the $k$-step transition probabili
 - [Ollivier–Ricci coarse curvature of a Markov kernel](ollivier-ricci-coarse-curvature.md)
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
 - [Expectation under the chain started from a point](../../../construction-of-markov-chains/markov-expectation.md)
+- [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

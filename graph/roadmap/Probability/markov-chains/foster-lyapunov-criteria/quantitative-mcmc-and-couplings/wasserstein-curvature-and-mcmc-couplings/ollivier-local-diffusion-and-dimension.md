@@ -7,7 +7,7 @@ $$
 A(x)=\sup_{\varphi:\operatorname{supp}P_x\to\mathbb R,\ \|\varphi\|_{\mathrm{Lip}}\le1}\operatorname{Var}_{P_x}(\varphi).
 $$
 
-Here the Lipschitz seminorm uses the metric restricted to the support, and $\operatorname{Var}_{P_x}(\varphi)$ is $\int_E (\varphi-\int_E \varphi\,dP_x)^2\,dP_x$, possibly $+\infty$. When $0<\sigma(x)^2<\infty$, the **local dimension** is $n_x=\sigma(x)^2/A(x)\ge1$, with a positive numerator divided by zero read as $+\infty$. In bounds using $\sigma(x)^2/n_x$, use the variance scale $A(x)$ directly, in particular $A(x)=0$ for a point-mass transition. For a positive curvature lower bound $\kappa$, the corresponding local variance proxy is $D_x^2=A(x)/\kappa$.
+For the variance, regard $P_x$ as a probability law on $B_x=\operatorname{supp}P_x$ and use the metric restricted to $B_x$. Then $\operatorname{Var}_{P_x}(\varphi)$ is $\int_{B_x}(\varphi-\int_{B_x}\varphi\,dP_x)^2\,dP_x$, possibly $+\infty$. When $0<\sigma(x)^2<\infty$, the **local dimension** is $n_x=\sigma(x)^2/A(x)\ge1$, with a positive numerator divided by zero read as $+\infty$. In bounds using $\sigma(x)^2/n_x$, use the variance scale $A(x)$ directly, in particular $A(x)=0$ for a point-mass transition. For a positive curvature lower bound $\kappa$, the corresponding local variance proxy is $D_x^2=A(x)/\kappa$.
 
 ## Depends on
 

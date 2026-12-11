@@ -17,6 +17,7 @@ The displayed cutoff uses positive granularity. No curvature lower bound appears
 ## Proof depends on
 
 - [Local diffusion and dimension of a Markov kernel](ollivier-local-diffusion-and-dimension.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources
 

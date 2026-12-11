@@ -12,6 +12,7 @@ In particular, with no burn-in the first included state is $X_1$, not $X_0$. Wri
 
 - [Canonical Markov chain measure](../../../construction-of-markov-chains/markov-chain-measure.md)
 - [Expectation under the chain started from a point](../../../construction-of-markov-chains/markov-expectation.md)
+- [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
