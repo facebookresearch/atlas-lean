@@ -92134,6 +92134,8 @@
 "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.TensorFibre": "a3997994475e6362",
 "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.TensorMetric": "bd41c5cdc279d77c",
 "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.mapPoint": "55b0d83738e9a85d",
+"MathlibExt.AlgebraicGeometry.MilnorKGroupsWanted.milnorKRing": "a8a6ad435e536b79",
+"MathlibExt.AlgebraicGeometry.MilnorKGroupsWanted.milnorKRing_gradedRing": "5b6721f33d61e6ac",
 "MathlibExt.AlgebraicGeometry.MixedReducedPoincareKernels.BoundedCoh": "c40ffa648e5536b2",
 "MathlibExt.AlgebraicGeometry.MixedReducedPoincareKernels.MixedFourierMukaiEquivalence": "3f784eab407d1143",
 "MathlibExt.AlgebraicGeometry.MixedReducedPoincareKernels.ProductCoordinates": "f62d5724a1a24e1f",

@@ -8,6 +8,7 @@ Higher-rank Krull valuations, convex subgroups, composite valuations, Abhyankar'
 - [Zariski–Riemann space of valuation subrings](zariski-riemann-space.md)
 - [Zariski's quasi-compactness theorem and inverse-limit presentation of $\operatorname{ZR}(K/A)$](zariski-quasicompactness-of-zariski-riemann-space.md)
 - [Milnor $K$-groups of a field](milnor-k-groups-of-a-field.md)
+- [The Milnor K-ring is graded](milnor-kring-graded-ring.md)
 - [Steinberg symbol identities and graded-commutativity of $K_*^M(F)$](steinberg-symbol-identities-in-milnor-k-theory.md)
 - [Milnor residue homomorphism and tame symbol for discrete valuations](tame-symbol-and-milnor-residue-homomorphism.md)
 - [Milnor's exact sequence for $K_n^M(F(t))$](milnor-exact-sequence-for-rational-function-fields.md)
