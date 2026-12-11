@@ -197,8 +197,9 @@ theorem nextGeneration_eq (P : Parameters) (ha : P.a ≠ 0) (hq : P.q ≠ 0) (hs
     simp [transferMatrix, Fin.prod_univ_succ, ha, hq, hs, hi, hj]
   have hK : K * transferMatrix P = infectionMatrix P := by
     ext n m
+    rw [Matrix.mul_apply]
     fin_cases n <;> fin_cases m <;>
-      simp [K, infectionMatrix, transferMatrix, Matrix.mul_apply, Fin.sum_univ_succ, Rc,
+      simp [K, infectionMatrix, transferMatrix, Fin.sum_univ_succ, Rc,
         Parameters.otherWeight, Parameters.quarantineWeight, Parameters.symptomaticWeight] <;>
       field_simp [ha, hq, hs, hi, hj] <;> ring
   change _ = K
@@ -221,11 +222,12 @@ theorem R0_eq_abs_Rc (P : Parameters) (ha : P.a ≠ 0) (hq : P.q ≠ 0) (hs : P.
   have htri : (K.map (algebraMap ℝ ℂ)).IsUpperTriangular := by
     intro n m hmn
     have hn : n ≠ 0 := fun h => by subst n; exact Fin.not_lt_zero _ hmn
-    rw [entry, if_neg hn]
+    simp only [entry, hn, ↓reduceIte]
   have hchar : (K.map (algebraMap ℝ ℂ)).charpoly =
       (Polynomial.X - Polynomial.C (Rc P : ℂ)) * Polynomial.X ^ 4 := by
     rw [Matrix.charpoly_of_isUpperTriangular _ htri]
-    simp [entry, Fin.prod_univ_succ, pow_succ, mul_assoc]
+    simp [Fin.prod_univ_succ, pow_succ, mul_assoc]
+    simp [K, hK]
   have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {0, (Rc P : ℂ)} := by
     ext z
     rw [Matrix.mem_spectrum_iff_isRoot_charpoly, hchar]
