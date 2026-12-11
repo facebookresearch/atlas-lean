@@ -22,4 +22,4 @@ Missing proof prerequisite: determination of finite-dimensional complex represen
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, p. 142; §4.2, Corollary 4.2.4, p. 64.
+- P. Etingof et al., *Introduction to Representation Theory*, §5.25.4, p. 142; §4.2, Corollary 4.2.4, p. 64.
