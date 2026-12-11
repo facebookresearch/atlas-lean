@@ -108,7 +108,7 @@ Right ideals strictly between $D$ and $R$ correspond to lines in $\mathbb F_p^2$
 columns must reduce into the specified line. There are $p+1$ such ideals, each of additive
 index $p^2$ in $R$.
 
-Source: J. Voight, *Quaternion Algebras*, v1.0.7u, Exercise 13.9, p. 208,
+Source: posed as an exercise in J. Voight, *Quaternion Algebras*, v1.0.7u, Exercise 13.9, p. 208,
 <https://jvoight.github.io/quat-book.pdf>. The explicit column and index formulation of the
 solution is derived here. -/
 public theorem padic_matrix_prime_right_ideals (p : ℕ) [Fact p.Prime] :
