@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.StatisticalGenetics.RareVariantInference.BurdenSKAT
+public import MathlibExt.LinearAlgebra.Matrix.Equicorrelation
 public import MathlibExt.Probability.Distributions.DaviesFormula
 public import MathlibExt.Probability.Statistics.MultipleTesting.Basic
 import Domains.Biology.StatisticalGenetics.RareVariantInference.MultipleTesting
@@ -403,7 +404,7 @@ variable {n q m : Type*} [Fintype n] [DecidableEq n] [Fintype q] [DecidableEq q]
 
 /-- The SKAT-O matrix `R_ρ = (1 - ρ) I + ρ 𝟙 𝟙ᵀ`, with unit diagonal and off-diagonal entries `ρ`,
 defined for every real `ρ`; for `ρ ∈ [0, 1]` it is the correlation matrix of the variant effects. -/
-def skatOCorr (ρ : ℝ) : Matrix m m ℝ := (1 - ρ) • 1 + ρ • Matrix.of fun _ _ => 1
+abbrev skatOCorr (ρ : ℝ) : Matrix m m ℝ := RandomPolynomial.equicorrelationMatrix m ρ
 
 /-- The SKAT-O kernel `K_ρ = G diag(a) R_ρ diag(a) Gᵀ` (Lee, Wu and Lin 2012, §2). -/
 def skatOKernel (G : Matrix n m ℝ) (a : m → ℝ) (ρ : ℝ) : Matrix n n ℝ :=
@@ -448,7 +449,10 @@ theorem skatOKernel_eq (ρ : ℝ) :
         G * (diagonal a * (Matrix.of fun _ _ => (1 : ℝ) : Matrix m m ℝ) * diagonal a) by
           simp only [Matrix.mul_assoc], hJ, burdenKernel, mul_vecMulVec, vecMulVec_mul,
       vecMul_transpose]
-  simp only [skatOKernel, skatOCorr, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
+  have hcorr : (skatOCorr ρ : Matrix m m ℝ) = (1 - ρ) • 1 + ρ • Matrix.of fun _ _ => 1 := by
+    ext i j
+    by_cases hij : i = j <;> simp [skatOCorr, RandomPolynomial.equicorrelationMatrix, hij]
+  simp only [skatOKernel, hcorr, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
     Matrix.smul_mul, Matrix.mul_one, h1, h2]
 
 /-- `Q_K` is linear in the kernel, for arbitrary `X` and `V` (total inverses in `P`). -/
