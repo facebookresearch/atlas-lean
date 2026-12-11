@@ -39,7 +39,8 @@ of `B`.
 * `shortestCommonSupersequenceLength_mono`: it grows with the set, among finite sets.
 * `shortestCommonSupersequenceLength_empty`, `shortestCommonSupersequenceLength_singleton`: it is
   `0` for the empty set and the length of `S` for `{S}`.
-* `shortestCommonSupersequenceLength_of_infinite`: for an infinite set of words it is `0`.
+* `shortestCommonSupersequenceLength_of_infinite`: for an infinite set of words it is `0`, by
+  Lean's convention for an empty set of lengths.
 -/
 
 @[expose] public section
@@ -119,7 +120,10 @@ theorem not_exists_commonSupersequence_of_infinite {B : Set (List α)} (hB : B.I
   hB ((R.sublists.finite_toSet).subset fun S hS => List.mem_sublists.2 (hR S hS))
 
 /-- **Infinite sets.** For an infinite set $B$ of words, the length of a shortest common
-supersequence of $B$ is $0$. -/
+supersequence of $B$, as defined here, is $0$: no word has every word of $B$ as a subsequence
+(`not_exists_commonSupersequence_of_infinite`), so the set of lengths of common supersequences is
+empty, and its least element is taken to be $0$ by Lean's convention for an empty set of
+lengths. -/
 theorem shortestCommonSupersequenceLength_of_infinite {B : Set (List α)} (hB : B.Infinite) :
     shortestCommonSupersequenceLength B = 0 :=
   Nat.sInf_eq_zero.2 (Or.inr (Set.eq_empty_of_forall_notMem fun _ ⟨R, _, hR⟩ =>
