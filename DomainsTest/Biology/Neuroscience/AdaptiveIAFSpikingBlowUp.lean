@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Neuroscience.AdaptiveIAFSpikingBlowUp
+public import Domains.Biology.Neuroscience.AdaptiveIAFSpikingBlowUp
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -17,6 +18,9 @@ import Mathlib.Tactic.Ring
 /-! # Tests of the strict spiking zone and of the time interval of the current bound -/
 
 open AdaptiveIAF Set Filter Topology
+open scoped ContDiff
+
+@[expose] public section
 
 -- The upper equilibrium is excluded, even when the initial state lies on the adaptation nullcline.
 example : ¬ InSpikingZone (fun x ↦ x ^ 2) 1 0 1 1 := by

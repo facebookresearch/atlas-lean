@@ -140,8 +140,8 @@ theorem voltage_derivatives {v w F I : ℝ → ℝ} {a b I₀ s t x : ℝ} (hb :
 
 /-- Suppose `F` is continuous, `b ≥ 0`, `s ≤ t` and the initial state is in the strict spiking
 zone at input `I₀`. On `[s,t]`, let the current stay above `I₀` and let `v,w` solve the voltage
-and adaptation ODEs. If the reciprocal of `F(x) - b x + I₀` is integrable above `v s`, elapsed
-time is bounded by its tail integral. This is a uniform bound on every such interval, not a
+and adaptation ODEs. If eventually `F(z) ≥ α z^p` with `α > 0` and `p > 1`, elapsed
+time is bounded by the finite integral of `1/(F(z)-bz+I₀)` over `(v s,∞)`. This bounds every such interval, not a
 prediction of a spike after the lower bound on the current ceases to hold.
 
 Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
@@ -151,8 +151,12 @@ theorem spikingZone_elapsed_le {v w F I : ℝ → ℝ} {a b I₀ s t : ℝ} (hst
     (hI : ∀ x ∈ Icc s t, I₀ ≤ I x)
     (hv : ∀ x ∈ Icc s t, HasDerivAt v (F (v x) - w x + I x) x)
     (hw : ∀ x ∈ Icc s t, HasDerivAt w (a * (b * v x - w x)) x)
-    (hi : MeasureTheory.IntegrableOn (fun z ↦ (F z - b * z + I₀)⁻¹) (Ioi (v s))) :
+    {α p : ℝ} (hα : 0 < α) (hp : 1 < p) (hg : ∀ᶠ z in atTop, α * z ^ p ≤ F z) :
     t - s ≤ ∫ z in Ioi (v s), (F z - b * z + I₀)⁻¹ := by
+  have hInt := MathlibExt.Analysis.ODE.integrableOn_pow_div_affinePerturbation 0 hF h0.2 hα
+    (by simpa using hp) hg
+  have hi : MeasureTheory.IntegrableOn (fun z ↦ (F z - b * z + I₀)⁻¹) (Ioi (v s)) := by
+    simpa only [pow_zero, one_div] using hInt.mono_set Ioi_subset_Ici_self
   obtain ⟨hz, hm⟩ := spikingZone_invariant hb h0 hI hv hw
   exact MathlibExt.Analysis.ODE.elapsed_le_integral_inv_speed hst (by fun_prop) h0.2 hi
     (fun x hx ↦ hm.monotoneOn (left_mem_Icc.mpr hst) hx hx.1) hv
