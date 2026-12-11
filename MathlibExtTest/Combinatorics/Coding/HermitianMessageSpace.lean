@@ -25,9 +25,9 @@ with decidable equality and an enumeration, evaluating affine messages gives dim
 and all distinct words disagree on at least five points out of eight. Some nonzero image word
 has weight exactly five, so the bound is attained.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(4)–(6), p. 111 (binary-base instance). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(4)–(6), p. 111. The exercise asks for parameter
+bounds and gives no tight binary-base example. Here the eight-point affine code has dimension
+three and an exhibited weight-five word attains the lower bound. -/
 public theorem eight_point_code (K : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Algebra (ZMod 2) K] (hq : finrank (ZMod 2) K = 2) :
     let ev := encode K 2 1

@@ -31,9 +31,9 @@ open MvPolynomial Finset Module
 one). For natural bounds $p,ℓ$, allow the monomials $X^aY^b$ satisfying $a≤p$ and $a+b≤ℓ$.
 The resulting space is a linear subspace of the formal bivariate polynomial ring.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111. The exercise specifies the
+degree-bounded space over F_(p²) with prime p and ℓ≥1. Here the monomial subspace is defined
+for any field and natural bounds. -/
 @[expose] public noncomputable def messages (K : Type*) [Field K] (p ℓ : ℕ) :
     Submodule K (MvPolynomial (Fin 2) K) := restrictSupport K {d | d 0 ≤ p ∧ d 0 + d 1 ≤ ℓ}
 
@@ -41,9 +41,9 @@ version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111. -/
 bivariate polynomial is in the message space exactly when its $X$-degree is at most $p$ and
 its total degree is at most $ℓ$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111. It defines the space by two degree
+inequalities. Here their equivalence with the formal monomial-span definition is proved over
+any field. -/
 public theorem mem_messages {K : Type*} [Field K] {p ℓ : ℕ} (f : MvPolynomial (Fin 2) K) :
     f ∈ messages K p ℓ ↔ degreeOf 0 f ≤ p ∧ f.totalDegree ≤ ℓ := by
   have he (d : Fin 2 →₀ ℕ) : (d.sum fun _ i ↦ i) = d 0 + d 1 :=
@@ -68,9 +68,9 @@ $s=\min(p,ℓ)$. The message space has dimension $\sum_{a=0}^s(ℓ+1-a)$, or equ
 $(s+1)(ℓ+1)-s(s+1)/2$. The summands and the final subtraction are nonnegative. In particular,
 when $ℓ<p$ the full triangle contributes, rather than $p+1$ rows.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111 (dimension, with the two cutoffs).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(4), p. 111. It asks for the formula using p+1
+rows. Here the count uses s=min(p,ℓ) and gives the triangular count when ℓ<p, over any field
+and also at ℓ=0.
 -/
 public theorem dimension (K : Type*) [Field K] (p ℓ : ℕ) :
     let s := min p ℓ
@@ -92,9 +92,9 @@ public theorem dimension (K : Type*) [Field K] (p ℓ : ℕ) :
 ordered coordinate pairs $(x,y)$ over $K$ satisfying $y^p+y=x^{p+1}$. No projective point is
 included.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23, equation (5.5), p. 111. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23, (5.5), p. 111. The source takes affine
+solutions over F_(p²) for prime p; the coordinate type here uses the same equation over any
+field with any natural exponent. -/
 public abbrev Points (K : Type*) [Field K] (p : ℕ) :=
   {z : Fin 2 → K // z 1 ^ p + z 1 = z 0 ^ (p + 1)}
 
@@ -134,9 +134,9 @@ private lemma length_aux (F K : Type*) [Field F] [Field K] [Fintype F] [Finite K
 each message polynomial (total degree at most $ℓ$, $X$-degree at most $p$) at every affine
 point satisfying $y^p+y=x^{p+1}$. The image is a linear code over $K$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(5), p. 111 (evaluation encoder). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(3)–(5), p. 111. The exercise specifies
+evaluation on the affine Hermitian points over F_(p²). The linear evaluation map here is
+defined on the bounded message space over any field. -/
 @[expose] public noncomputable def encode (K : Type*) [Field K] (p ℓ : ℕ) :
     messages K p ℓ →ₗ[K] (Points K p → K) :=
   LinearMap.pi fun z ↦ (aeval z.val).toLinearMap.comp (messages K p ℓ).subtype
@@ -172,10 +172,10 @@ $0≤ℓ<p$. The affine Hermitian evaluation code has length $p^3$. Evaluation i
 on messages of total degree at most $ℓ$ and $X$-degree at most $p$, so its dimension is
 $\sum_{a=0}^{ℓ}(ℓ+1-a)$. Distinct image words have Hamming distance at least $p^2(p-ℓ)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(4)–(5), p. 111 (restricted range; the distance
-estimate here uses the whole affine grid rather than the sharper plane-intersection bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(1),(4)–(5), p. 111. For prime p the exercise
+asks for length p³ and designed distance ≥p³−ℓ(p+1). Here ℓ<p over a quadratic finite-field
+extension with base order p, the dimension is triangular, and the grid argument gives the
+weaker bound p²(p−ℓ). -/
 public theorem low_degree_parameters (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K]
     [DecidableEq K] [Algebra F K] (hK : finrank F K = 2) {ℓ : ℕ} (hℓ : ℓ < Fintype.card F) :
     let p := Fintype.card F
@@ -296,9 +296,9 @@ words in the Hermitian evaluation code disagree on at least $p^3-(p+1)$ affine p
 (the difference is nonnegative). A nonvertical line meets the curve in at most $p+1$ points
 by substitution into the equation; a vertical line meets it in at most $p$ points.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(5), p. 111 (degree-one case). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §5.4, Exercise 5.23(3),(5), p. 111. The exercise asks for distance
+at least p³−ℓ(p+1) for prime p. Here the ℓ=1 case is proved directly by line intersections for
+quadratic extensions of any finite base field. -/
 public theorem affine_distance (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K]
     [DecidableEq K] [Algebra F K] (hK : finrank F K = 2) :
     let p := Fintype.card F
