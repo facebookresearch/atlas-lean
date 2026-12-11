@@ -14,7 +14,7 @@ In each case the multiplied equation has a potential near each point of $D$. If 
 - [Partial derivative on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): $A'=P$ and $B'=Q$ are ordinary derivatives.
 - [Simply connected space](../../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Real Exp Solution](../../../stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the scalar exponential used to form the multiplier.
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the real exponential used to form the multiplier.
 
 ## Proof depends on
 
