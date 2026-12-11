@@ -25,7 +25,8 @@ import Mathlib.Tactic.Ring
 A normalized delay kernel disappears from the constant-solution equations, but not from the
 trajectory equation. Eliminating the recovered and susceptible coordinates gives the scalar
 balance `β * f(s, i) / i = k` for `i > 0`, with `s = (Λ − k i)/μ` and effective removal rate `k`.
-The left-hand side decreases strictly in `i` and crosses `k` exactly once above threshold.
+On the feasible interval `0 < i ≤ Λ/k`, the left-hand side decreases strictly in `i` and crosses
+`k` exactly once above threshold.
 
 Source: A. Elazzouzi, A. Lamrani Alaoui, M. Tilioua and D. F. M. Torres, *Analysis of a SIRI
 Epidemic Model with Distributed Delay and Relapse*, Stat. Optim. Inf. Comput. 7 (2019), 545–557,
