@@ -42,10 +42,10 @@ real sequence with extended limit inferior $-\infty$ and extended limit superior
 For any two real sequences $(a_k)$ and $(b_k)$, there is one strictly increasing index map
 $i:\mathbb N\to\mathbb N$ such that $x_{i(2k)}<a_k$ and $b_k<x_{i(2k+1)}$ for every $k\ge0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.13, p. 82, and Exercise
-2.3.20, p. 83, https://www.jirka.org/ra/. These exercises concern opposite infinite
-extremal limits and subsequences tending to infinity. The single interleaving with
-arbitrary prescribed thresholds is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.13, p. 82, and Exercise 2.3.20, p. 83, https://www.jirka.org/ra/. These
+exercises concern opposite infinite extremal limits and subsequences tending to infinity. The
+single interleaving with arbitrary prescribed thresholds is derived here. -/
 theorem exists_interleaved_excursions_of_infinite_extrema (x : ℕ → ℝ)
     (hlo : liminf (fun n ↦ (x n : EReal)) atTop = ⊥)
     (hhi : limsup (fun n ↦ (x n : EReal)) atTop = ⊤) (a b : ℕ → ℝ) :
@@ -69,9 +69,10 @@ a real sequence $(x_n)_{n\ge0}$ the extended limit inferior is $-\infty$ and the
 limit superior is $+\infty$ if and only if there is a strictly increasing map
 $i:\mathbb N\to\mathbb N$ such that $x_{i(2k)}\to-\infty$ and $x_{i(2k+1)}\to+\infty$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercises 2.3.13 and 2.3.20,
-pp. 82–83, https://www.jirka.org/ra/. The exercises motivate the separate subsequences;
-the joint characterization with the chosen order of visits is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercises 2.3.13 and 2.3.20, pp. 82–83, https://www.jirka.org/ra/. The exercises motivate
+the separate subsequences; the joint characterization with the chosen order of visits is derived
+here. -/
 theorem opposite_infinite_extrema_iff_interleaved_subsequence (x : ℕ → ℝ) :
     liminf (fun n ↦ (x n : EReal)) atTop = ⊥ ∧ limsup (fun n ↦ (x n : EReal)) atTop = ⊤ ↔
       ∃ i : ℕ → ℕ, StrictMono i ∧ Tendsto (fun k ↦ x (i (2 * k))) atTop atBot ∧
@@ -99,8 +100,8 @@ theorem opposite_infinite_extrema_iff_interleaved_subsequence (x : ℕ → ℝ) 
 extended limit inferior $-\infty$ and extended limit superior $+\infty$, then its terms,
 viewed in the extended real line, converge neither to a finite point nor to either infinity.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.13(a), p. 82,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.13(a), p. 82, https://www.jirka.org/ra/. -/
 theorem not_convergent_of_opposite_infinite_extrema (x : ℕ → ℝ)
     (hlo : liminf (fun n ↦ (x n : EReal)) atTop = ⊥)
     (hhi : limsup (fun n ↦ (x n : EReal)) atTop = ⊤) :
