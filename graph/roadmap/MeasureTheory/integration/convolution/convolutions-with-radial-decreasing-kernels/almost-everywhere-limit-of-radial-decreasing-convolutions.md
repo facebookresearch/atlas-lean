@@ -13,7 +13,7 @@ The multiplier is the kernel mass $\|K\|_1=\int_{\mathbb R^n}K(y)\,dy$; the kern
 
 - [Mollifier Rescaled](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollifier-rescaled.md)
 - [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Lebesgue integral](../../nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Bochner integral](../../nonnegative-lebesgue-integral/lebesgue-integral/integral.md): for real-valued integrable functions this is the signed Lebesgue integral.
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 - [Mollification](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
 

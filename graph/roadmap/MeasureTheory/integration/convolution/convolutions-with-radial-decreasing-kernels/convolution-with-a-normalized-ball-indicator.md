@@ -21,7 +21,7 @@ $$
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Indicator function of a set](../../../../Algebra/algebraic-identities/indicator-one.md)
-- [Lebesgue integral](../../nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Bochner integral](../../nonnegative-lebesgue-integral/lebesgue-integral/integral.md): for real-valued integrable functions this is the signed Lebesgue integral.
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 - [Mollification](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
 
@@ -29,10 +29,10 @@ $$
 
 - [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation and dilation identify the normalized kernel on the ball of radius $t$.
 - [Norm of an integral](../../nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bounds the absolute value of an average by the average of $|f|$.
-- [Integrability of the convolution integrand](../integrability-of-the-convolution-integrand/integrable-comp-sub-mul-of-integrable-fi.md): gives product integrability for the $L^1$ bound with the indicator kernel.
+- [Integrability of the convolution integrand](../integrability-of-the-convolution-integrand/integrable-comp-sub-mul-of-integrable-fi.md): for each fixed center the bounded indicator kernel times the integrable datum is absolutely integrable. The linked product-space result, applied to the absolute datum and the ball kernel, supplies joint integrability for the norm estimate.
 - [Product integral as an iterated integral](../../iterated-integrals/product-integral-as-an-iterated-integral.md): integration of the positive majorant gives the $L^1$ bound: each translate of the ball kernel has integral one.
 - [Lebesgue differentiation theorem for doubling measures](../../../differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md): centered ball averages converge almost everywhere; open and closed Euclidean balls have the same integrals since their boundary has Lebesgue measure zero.
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§3.2, Example 3.10, p. 64](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=67); [§3.1, Theorem 3.4, p. 60](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=63) and [§2.3, Theorem 2.24, p. 46](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=49).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§3.2, Example 3.10, p. 64](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=67); [§3.1, Theorem 3.4, p. 60](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=63) and [§2.3, Theorem 2.24, p. 46](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=49). For the open/closed-ball identification in that comparison, pinned Mathlib proves [nullity of a positive-radius sphere for additive Haar measure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean#L519-L525).

@@ -19,9 +19,10 @@ Here $0\cdot\infty=0$. At any scale where the signed convolution $(K_t*f)(x)=\in
 - [Mollifier Rescaled](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollifier-rescaled.md)
 - [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue integral](../../nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Bochner integral](../../nonnegative-lebesgue-integral/lebesgue-integral/integral.md): when $y\mapsto K_t(y)f(x-y)$ is absolutely integrable it gives the signed convolution; no totalized value is used for an undefined signed integral.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Mollification](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
+- [Mollification](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): on the whole space this gives the real-valued convolution formula at absolute convergence; the extended nonnegative integral above also covers infinite values.
 
 ## Proof depends on
 
