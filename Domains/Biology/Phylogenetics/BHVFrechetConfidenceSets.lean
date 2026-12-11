@@ -603,6 +603,8 @@ arXiv:1409.7602, Theorem 2. -/
 noncomputable def atomLaw : Measure (Fin 3) :=
   ∑ k, ENNReal.ofReal (mass k) • Measure.dirac k
 
+/-- The three Dirac masses have total mass one.
+Sources: normalization of the explicit finite law defined here. -/
 instance : IsProbabilityMeasure atomLaw := by
   constructor
   have hw := congrArg ENNReal.ofReal probability_weights.2
@@ -1052,5 +1054,88 @@ theorem limiting_undercoverage {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
   change GaussianWald.statistic _ (√(n:ℝ) • d (p n ω)) < (n:ℝ)*cutoff n ↔
     GaussianWald.statistic _ (d (p n ω)) < cutoff n
   rw [scale_statistic, Real.sq_sqrt (Nat.cast_nonneg n), mul_lt_mul_iff_right₀ (by exact_mod_cast hn : (0:ℝ)<n)]
+
+
+private lemma recover_tree {x y : ℝ≥0} (hx : 0 < x) (hy : 0 < y) {T : TreeSpace 4}
+    (h : fold (direction (plane x y)) T = plane x y) : T = onOrthant false x y := by
+  have hh (j : Fin 2) : T.val (edge false j) -
+      ‖coords true T‖ * (‖plane x y‖⁻¹ * (plane x y) j) = (plane x y) j := by
+    have hj := congrArg (fun u : Plane => u j) h
+    simpa [fold, direction, coords, smul_eq_mul] using hj
+  have hp (j : Fin 2) : 0 < T.val (edge false j) := by
+    have h' : 0 < (plane x y) j := by fin_cases j <;> assumption
+    linarith [hh j, mul_nonneg (norm_nonneg (coords true T))
+      (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) h'.le)]
+  have hzero : coords true T = 0 := by
+    ext j; apply le_antisymm _ (T.property.1 _)
+    exact le_of_not_gt fun hj => incompat_edge 0 j (T.property.2.2 _ _ (hp 0) hj)
+  have hh' (j : Fin 2) : T.val (edge false j) = (plane x y) j := by simpa [hzero] using hh j
+  apply Subtype.ext; funext C
+  rw [onOrthant_eval]
+  split_ifs with h₀ h₁
+  · subst C; exact hh' 0
+  · subst C; exact hh' 1
+  · apply le_antisymm _ (T.property.1 _); apply le_of_not_gt; intro hc
+    have hc' := baseTree_in_open_maximal_orthant.2 C (T.property.2.1 C hc)
+      (T.property.2.2 _ _ hc (hp 0)) (T.property.2.2 _ _ hc (hp 1))
+    exact hc'.elim h₀ h₁
+
+private lemma unique_from_center (p : Fin 3 → ℝ) (hp : ∀ k, 0 ≤ p k) (hs : ∑ k, p k = 1)
+    (x y : ℝ≥0) (hx : 0 < x) (hy : 0 < y) (hm : ∑ k, p k • projected (plane x y) k = plane x y)
+    (T : TreeSpace 4) (hmin : (∑ k, p k * bhvDist T (tree k)^2) ≤
+      ∑ k, p k * bhvDist (onOrthant false x y) (tree k)^2) : T = onOrthant false x y := by
+  let u := plane x y
+  let t := fold (direction u) T
+  have hu : u ≠ 0 := by
+    intro e; have he := congrArg (fun z : Plane => z 0) e
+    exact hx.ne' (show (x:ℝ) = 0 from he)
+  have hc (j : Fin 2) : ∑ k, p k * projected u k j = u j := by
+    simpa [Fin.sum_univ_succ, smul_eq_mul, u] using congrArg (fun z : Plane => z j) hm
+  have hv := coord_mean_min p (projected u) u t hs hc
+  have hL : ∑ k, p k * dist t (projected u k)^2 ≤ ∑ k, p k * bhvDist T (tree k)^2 := by
+    apply Finset.sum_le_sum; intro k _; apply mul_le_mul_of_nonneg_left _ (hp _)
+    apply pow_le_pow_left₀ dist_nonneg _ 2
+    rw [← fold_atom]; exact fold_lower _ (norm_direction hu) _ _
+  simp_rw [atom_dist x y hu] at hmin
+  have he : dist t u = 0 := by change _ ≤ ∑ k, p k * dist u (projected u k)^2 at hmin; nlinarith
+  exact recover_tree hx hy (dist_eq_zero.mp he)
+
+/-- Almost surely, eventually the chart estimator is the unique minimizer over the entire
+five-leaf tree space, its coordinates are strictly positive, and the empirical average of the
+actual fitted-base log projections equals those coordinates.
+Hypothesis: the atom indices are independent under a probability measure.
+Hypothesis: every atom index has the specified three-point law.
+Sources: Willis, arXiv:1607.08288v2, §3 and (3), and Barden, Le and Owen, arXiv:1409.7602,
+Lemma 3; uniqueness and eventual interiority for the example are derived here. -/
+theorem eventually_unique_sample_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : ℕ → Ω → Fin 3} (hi : iIndepFun X P) (hl : ∀ i, HasLaw (X i) atomLaw P) :
+    ∀ᵐ ω ∂P, ∀ᶠ n in atTop, let p := frequencies (fun i => X i ω) n; let x := fitted p
+      let T := onOrthant false (x 0).toNNReal (x 1).toNNReal
+      (∀ j, 0 < x j) ∧ (∑ k, p k • modifiedLog x (tree k) = x) ∧
+      (∀ U, ∑ k, p k * bhvDist T (tree k)^2 ≤ ∑ k, p k * bhvDist U (tree k)^2) ∧
+      ∀ U, (∑ k, p k * bhvDist U (tree k)^2) ≤ ∑ k, p k * bhvDist T (tree k)^2 → U = T := by
+  filter_upwards [freq_slln hi hl] with ω hω
+  let p := fun n => frequencies (fun i => X i ω) n
+  let G := fun v : Fin 3 → ℝ => 1-v 2*‖plane 2 2‖/‖raw v‖
+  have hraw : raw mass ≠ 0 := by rw [raw, same_weighted]; intro he; have hh := congrArg (fun u : Plane => u 0) he; norm_num at hh
+  have hG : ContinuousAt G mass := by unfold G raw; fun_prop (disch := exact norm_ne_zero_iff.mpr hraw)
+  have hG0 : 0 < G mass := by unfold G raw; rw [same_weighted, mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hraw)]; norm_num [mass]
+  have hf := continuousAt_fitted.tendsto.comp hω; rw [fitted_mass] at hf
+  have hpos (j : Fin 2) : ∀ᶠ n in atTop, 0 < fitted (p n) j :=
+    ((PiLp.continuous_apply 2 _ j).continuousAt.tendsto.comp hf).eventually (isOpen_Ioi.mem_nhds (by fin_cases j <;> norm_num))
+  have hr : Continuous raw := by unfold raw; fun_prop
+  filter_upwards [eventually_all.mpr hpos, (hG.tendsto.comp hω).eventually (isOpen_Ioi.mem_nhds hG0),
+    (hr.continuousAt.tendsto.comp hω).eventually (isOpen_ne.mem_nhds hraw), eventually_ne_atTop 0] with n hx hc ha hn
+  let x := fitted (p n)
+  have he : x = plane (x 0).toNNReal (x 1).toNNReal := by
+    ext i; fin_cases i <;> simp [Real.toNNReal_of_nonneg (hx _).le]
+  have hx0 : 0 < (x 0).toNNReal := Real.toNNReal_pos.mpr (hx 0)
+  have hx1 : 0 < (x 1).toNNReal := Real.toNNReal_pos.mpr (hx 1)
+  have hne : x ≠ 0 := by intro e; have hh := hx 0; change 0 < x 0 at hh; rw [e] at hh; exact lt_irrefl _ hh
+  have hm := raw_fitted_mean_eq (p n) hc ha
+  refine ⟨hx, ?_, fitted_is_frechet_mean (p n) (frequency_nonneg _ _) (frequency_sum _ hn) ha hc he (he ▸ hne), ?_⟩
+  · simpa only [modifiedLog_atom _ hx] using hm
+  · apply unique_from_center (p n) (frequency_nonneg _ _) (frequency_sum _ hn) _ _ hx0 hx1
+    simpa only [← he] using hm
 
 end BHVFrechetConfidence
