@@ -32,12 +32,7 @@ namespace Module.End
 /-- **The centralizer of a cyclic endomorphism is its polynomial algebra.** Let $T$ be a linear
 endomorphism over a commutative semiring. If the vectors $T^n v$ for $n\ge0$ span the whole
 semimodule for some $v$, then the endomorphisms commuting with $T$ form precisely the subalgebra
-of polynomials in $T$.
-
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
-[§5B, Exercise 19, p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for the dimension of
-the polynomial algebra of a finite-dimensional real or complex operator. Its identification with
-the centralizer under the cyclic-vector hypothesis, without a dimension bound, is derived here. -/
+of polynomials in $T$. -/
 theorem centralizer_eq_adjoin_of_span_pow_apply_eq_top {R V : Type*} [CommSemiring R]
     [AddCommMonoid V] [Module R V] (T : End R V) (v : V)
     (hv : span R (Set.range fun n : ℕ ↦ (T ^ n) v) = ⊤) :
