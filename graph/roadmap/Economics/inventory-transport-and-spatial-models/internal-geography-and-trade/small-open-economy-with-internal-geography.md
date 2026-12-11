@@ -9,11 +9,13 @@ Locations are indexed by their distance $\ell \in [0, \bar\ell]$ to the nearest 
 
 The *autarky price* is $p_A = a$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
