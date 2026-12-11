@@ -1,6 +1,6 @@
 # Right-finite TASEP Fredholm formula
 
-Consider rate-one right-jump TASEP with initial particle positions $X_0(k)$, labelled from the right, and $X_0(k)=+\infty$ for $k\le0$. Positions at infinity are inactive. Fix $t>0$, distinct positive integer labels $n_1,\ldots,n_m$, and real thresholds $a_1,\ldots,a_m$. Let $\overline\chi_a(n_j,z)=\mathbf1_{z\le a_j}$ act by multiplication on $\ell^2(\{n_1,\ldots,n_m\}\times\mathbb Z)$, with counting measure.
+Consider rate-one right-jump TASEP with initial particle positions $X_0(k)$, labelled from the right, and $X_0(k)=+\infty$ for $k\le0$. Positions at infinity are inactive. Fix $t\ge0$, distinct positive integer labels $n_1,\ldots,n_m$, and real thresholds $a_1,\ldots,a_m$. Let $\overline\chi_a(n_j,z)=\mathbf1_{z\le a_j}$ act by multiplication on $\ell^2(\{n_1,\ldots,n_m\}\times\mathbb Z)$, with counting measure.
 
 Let $Q(u,v)=2^{v-u}\mathbf1_{v<u}$ on $\mathbb Z\times\mathbb Z$, and let $B$ be the walk with this transition matrix, started at $B_0=u$. Put $\tau=\min\{k\ge0:B_k>X_0(k+1)\}$, with value $+\infty$ for no such $k$. For $n\ge1$ use the following kernels, where $\Gamma_0$ is a simple counterclockwise contour around $0$ not enclosing $1$, and $\mathrm i^2=-1$:
 

@@ -1,6 +1,6 @@
 # Spatial Hölder bound and tightness of rescaled TASEP
 
-Fix $t>0$ and $h_0\in\mathrm{UC}$. Let $h^\varepsilon$ be the linearly interpolated, 1:2:3 rescaled TASEP height with initial data depending on $\varepsilon>0$, with $h^\varepsilon(0,\cdot)$ converging in distribution to $h_0$ in the local hypograph topology on $\mathrm{UC}$. For real $M>0$ and $0\le\beta<1/2$ define
+Fix $t>0$ and $h_0\in\mathrm{UC}$. Let $h^\varepsilon$ be the linearly interpolated, 1:2:3 rescaled TASEP height with initial data depending on $\varepsilon>0$, with $h^\varepsilon(0,\cdot)$ converging in distribution to $h_0$ in the local hypograph topology on $\mathrm{UC}$. For real $M>0$ and $0<\beta<1/2$ define
 
 $$
 [f]_{\beta,[-M,M]}=\sup_{x,y\in[-M,M],\ x\ne y}\frac{|f(x)-f(y)|}{|x-y|^\beta}.
@@ -9,10 +9,10 @@ $$
 Then
 
 $$
-\lim_{A\to\infty}\limsup_{\varepsilon\downarrow0}\mathbb P\bigl([h^\varepsilon(t,\cdot)]_{\beta,[-M,M]}>A\bigr)=0.
+\lim_{A\to\infty}\limsup_{\varepsilon\downarrow0}\mathbb P\bigl([h^\varepsilon(t,\cdot)]_{\beta,[-M,M]}\ge A\bigr)=0.
 $$
 
-The positive-time laws are asymptotically tight on $\mathrm{UC}$ as $\varepsilon\downarrow0$: the infimum over compact $K\subset\mathrm{UC}$ of $\limsup_{\varepsilon\downarrow0}\mathbb P(h^\varepsilon(t,\cdot)\notin K)$ is zero.
+For this fixed $t$, the family of laws of $h^\varepsilon(t,\cdot)$ for $0<\varepsilon<1$ is tight in $\mathrm{UC}$, hence precompact in the topology of weak convergence of probability measures.
 
 ## Depends on
 
