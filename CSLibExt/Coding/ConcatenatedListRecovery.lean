@@ -15,9 +15,12 @@ import Mathlib.Tactic
 /-!
 # List recovery on inner Hamming balls
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.3(1), p. 299.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.3(1), p. 299, asks for an efficient binary
+decoder at radius $1/2-2\alpha$ and product rate. Here the block-list strategy is proved for
+finite alphabets and integer budgets, without deriving the printed fractional guarantee or
+efficiency.
 -/
 
 @[expose] public section
@@ -48,9 +51,11 @@ each block the list of symbols whose inner words have at most $e$ discrepancies 
 Retain outer words matching these lists except on at most $b$ blocks, and discard any whose
 concatenated word has more than $E$ discrepancies in total. The output lists outer words.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.3(1), p. 299 (blockwise list recovery). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.3(1), p. 299, suggests passing inner block lists
+to an efficient outer list-recovery routine. Enumerating finite outer words and filtering by
+their total distance is the decoder defined here. -/
 def decode (C : Finset (Fin N → A)) (f : A → Fin m → B) (z : Fin N → Fin m → B)
     (e b E : ℕ) : Finset (Fin N → A) :=
   (C.filter (fun c ↦ #{i | c i ∈ inner f z e i} + b ≥ N)).filter fun c ↦
@@ -79,10 +84,12 @@ fraction of missed lists is $b/N$.
 For every received table, block-list decoding returns exactly the outer words whose encodings
 have at most $E$ symbol discrepancies across all blocks. The list has size at most $L$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.3(1), p. 299. The finite product condition here
-specifies a sufficient radius for the list-recovery construction; no runtime is asserted. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.3(1), p. 299, asks for product rate and
+efficient binary decoding from $1/2-2\alpha$ errors when $1-\beta>\alpha$. Here the separate
+finite condition $E<(b+1)(e+1)$ proves exact membership and the list-size bound; no implication
+from the printed parameter condition or runtime bound is proved. -/
 theorem decode_spec (C : Finset (Fin N → A)) (f : A → Fin m → B) (hf : Function.Injective f)
     (z : Fin N → Fin m → B) {e b E ℓ L : ℕ} (hn : 0 < N)
     (hE : E < (b + 1) * (e + 1)) (hin : IsListDecodable (univ.image f) e ℓ)
