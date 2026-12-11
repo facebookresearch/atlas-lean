@@ -25,8 +25,8 @@ Enlarging a cube never inserts a new tuple before one already ranked. For pairs 
 instead use Mathlib's arithmetic pairing function directly.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(2–3), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise asks for bounded injections; the exact cube image is a strengthening.
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bounded shell-rank encoding and its
+image on each finite cube are proved here.
 -/
 
 public section
@@ -61,8 +61,8 @@ with equal maximum whose coordinate lists precede the input lexicographically. T
 the empty tuple is taken to be zero. The count uses finite enumeration.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(3), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The shell order is a choice of construction for the requested injection. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The maximum-first, lexicographic shell rank
+is defined here. -/
 def tupleShellRank (x : Fin k → ℕ) : ℕ := (predecessors x).card
 
 private theorem rank_lt_of_key_lt {x y : Fin k → ℕ} (h : shellKey x < shellKey y) :
@@ -76,7 +76,8 @@ private theorem rank_lt_of_key_lt {x y : Fin k → ℕ} (h : shellKey x < shellK
 natural-number ranks forces equality at every coordinate.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(3), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Injectivity of the shell rank at fixed arity
+is proved here. -/
 theorem tupleShellRank_injective (k : ℕ) : Function.Injective (tupleShellRank (k := k)) := by
   intro x y h
   rcases lt_trichotomy (shellKey x) (shellKey y) with hlt | heq | hgt
@@ -88,8 +89,8 @@ theorem tupleShellRank_injective (k : ℕ) : Function.Injective (tupleShellRank 
 strictly below `(h + 1) ^ k`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(3), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This estimate strengthens the bound required in the exercise. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The strict bound on the rank of a tuple in a
+finite cube is proved here. -/
 theorem tupleShellRank_lt_pow {x : Fin k → ℕ} {h : ℕ} (hx : ∀ i, x i ≤ h) :
     tupleShellRank x < (h + 1) ^ k := by
   rw [← card_cube]
@@ -105,8 +106,8 @@ the tuples with each coordinate in `{0, …, h}` gives precisely the first `(h +
 natural numbers, starting at zero.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(3), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exact image is an additional property of this construction. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact interval filled by a finite cube
+is proved here. -/
 theorem image_tupleShellRank_cube (k h : ℕ) :
     (Fintype.piFinset (fun _ : Fin k ↦ Finset.range (h + 1))).image tupleShellRank =
       Finset.range ((h + 1) ^ k) := by
@@ -122,7 +123,8 @@ theorem image_tupleShellRank_cube (k h : ℕ) :
 Arity zero is included.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(3), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The polynomially bounded injection with the
+displayed constants is proved here. -/
 theorem exists_injective_tuple_polynomial_bound (k : ℕ) :
     ∃ F : (Fin k → ℕ) → ℕ, Function.Injective F ∧
       ∀ x, F x ≤ 100 * ((∑ i, x i) + 100 * k) ^ k := by
@@ -142,7 +144,8 @@ theorem exists_injective_tuple_polynomial_bound (k : ℕ) :
 whose output at `(x, y)` is at most `100 * max(x, y)^2 + 100`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-Exercise 4.1(2), p. 180, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quadratic bound for an injection of
+natural pairs is proved here. -/
 theorem exists_injective_pair_quadratic_bound :
     ∃ F : ℕ × ℕ → ℕ, Function.Injective F ∧
       ∀ p, F p ≤ 100 * max p.1 p.2 ^ 2 + 100 := by
