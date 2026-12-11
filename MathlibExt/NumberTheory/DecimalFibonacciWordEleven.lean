@@ -28,7 +28,7 @@ namespace Nat
 obtained by concatenating the previous word and its predecessor, in that order. Digits are
 stored most significant first, and index $k$ denotes Stein's word $a_{k+1}$.
 
-Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
+Source: posed as an exercise in W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
 January 23, 2017, Exercise 2.9, p. 45. -/
 @[expose] public def decimalFibWord : ℕ → List ℕ
   | 0 => [0]
@@ -58,7 +58,7 @@ private theorem period (k : ℕ) : res (k + 6) = res k ∧ scale (k + 6) = scale
 $a_n$ be the decimal value of the $n$th word, counting the initial word $0$ as the first.
 Then $11\mid a_n$ if and only if $n\equiv1\pmod6$.
 
-Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
+Source: posed as an exercise in W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
 January 23, 2017, Exercise 2.9(b), p. 45, attributed to the 1998 Putnam Competition. -/
 public theorem eleven_dvd_decimalFibWord_iff {n : ℕ} (hn : 0 < n) :
     11 ∣ ofDigits 10 (decimalFibWord (n - 1)).reverse ↔ n % 6 = 1 := by
