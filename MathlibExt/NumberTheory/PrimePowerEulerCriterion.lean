@@ -28,8 +28,8 @@ parity of an exponent, even though the residue ring need not be a field.
 namespace MathlibExt.NumberTheory
 
 /-- **Euler's criterion at odd prime powers.** For $n=p^e$ with $p$ an odd prime and $e>0$,
-a unit modulo $n$ raised to $\varphi(n)/2$ is one exactly for square units, and is minus one
-exactly for nonsquare units.
+a unit modulo $n$ raised to $\varphi(n)/2$, where $\varphi$ is Euler's totient function, is one
+exactly for square units, and is minus one exactly for nonsquare units.
 
 Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
 §2.8.2, Theorem 2.27(i)–(iii), p. 40, <https://shoup.net/ntb/ntb-v2.pdf>. -/
