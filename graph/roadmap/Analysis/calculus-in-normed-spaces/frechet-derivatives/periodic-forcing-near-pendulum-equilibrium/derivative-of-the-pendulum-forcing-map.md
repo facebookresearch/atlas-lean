@@ -12,11 +12,6 @@ $$
 - [Fréchet derivative at a point](../derivative-at-a-point.md)
 - [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
 
-## Proof depends on
-
-- [Derivative of real sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean#L331 "Real.hasDerivAt_sin") and [cosine at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L597 "Real.cos_zero"): the scalar multiplier at rest is one.
-- [Derivative of a bounded linear map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Linear.lean#L61 "ContinuousLinearMap.hasFDerivAt"): the bounded second-derivative operator contributes itself.
-
 ## Expansion
 
 Attach differentiability of the pointwise sine term between the periodic function spaces and bounded linearity of the second-derivative term used in Example 13.21, p. 398.
@@ -24,6 +19,8 @@ Attach differentiability of the pointwise sine term between the periodic functio
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=21), World Scientific, §13.4, Example 13.21, p. 398, differentiability assertion and the derivative at the zero solution following (13.31).
+- Mathlib: [Derivative of real sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean#L331 "Real.hasDerivAt_sin") and [cosine at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L597 "Real.cos_zero"): the scalar multiplier at rest is one.
+- Mathlib: [Derivative of a bounded linear map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Linear.lean#L61 "ContinuousLinearMap.hasFDerivAt"): the bounded second-derivative operator contributes itself.
 
 ## Related topics
 
