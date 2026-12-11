@@ -9,6 +9,7 @@ There is no algorithm which, given a deterministic Turing machine with one head 
 
 ## Proof depends on
 
+- [Compiling an input word into an initially blank-tape machine](compile-an-input-word-into-a-blank-tape-machine.md)
 - [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Sources

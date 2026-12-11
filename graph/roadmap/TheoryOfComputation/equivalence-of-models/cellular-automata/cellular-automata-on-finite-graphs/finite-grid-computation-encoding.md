@@ -12,11 +12,12 @@ The finite-graph satisfiability argument uses MSO descriptions of grids carrying
 ## Proof depends on
 
 - [Halting on an initially empty tape](blank-tape-halting.md)
+- [Halting at the rightmost visited tape cell](halting-at-the-rightmost-visited-cell.md)
 - [From MSO to a local rule and an orbit formula on connected graphs](translate-mso-on-connected-graphs.md)
 
 ## Expansion
 
-Identify the finite grid and its boundary, specify the initial and halting configurations in the tiling, and check the fixed prefix signature in the reduction. Distinguish ordinary blank-tape halting from the halting condition imposed at the boundary of the rectangle.
+Identify the finite grid and its boundary, specify the initial and halting configurations in the tiling, and check the fixed prefix signature in the reduction. Establish an effective transformation taking each machine to one that halts at its rightmost ever visited cell on the empty tape if and only if the original machine halts on the empty tape.
 
 ## Sources
 

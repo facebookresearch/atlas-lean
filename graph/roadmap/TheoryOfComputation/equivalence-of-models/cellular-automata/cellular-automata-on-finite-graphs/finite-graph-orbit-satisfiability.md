@@ -11,6 +11,7 @@ There is a first-order sentence $\phi$ about cellular automaton orbits for which
 
 - [From MSO to a local rule and an orbit formula on connected graphs](translate-mso-on-connected-graphs.md)
 - [Turing computations on finite grids](finite-grid-computation-encoding.md)
+- [Ruling out spurious disconnected finite witnesses](disconnected-finite-witnesses.md)
 - [Halting on an initially empty tape](blank-tape-halting.md)
 
 ## Sources

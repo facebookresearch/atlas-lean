@@ -14,8 +14,11 @@ The finite-graph satisfiability problem varies the local rule and asks whether *
 
 ## Finite satisfiability
 
+- [Compiling an input word into an initially blank-tape machine](compile-an-input-word-into-a-blank-tape-machine.md)
 - [Halting on an initially empty tape](blank-tape-halting.md)
+- [Halting at the rightmost visited tape cell](halting-at-the-rightmost-visited-cell.md)
 - [Turing computations on finite grids](finite-grid-computation-encoding.md)
+- [Ruling out spurious disconnected finite witnesses](disconnected-finite-witnesses.md)
 - [Undecidability of finite-graph satisfiability for a fixed orbit sentence](finite-graph-orbit-satisfiability.md)
 
 ## Grid minors and fixed-graph model checking
