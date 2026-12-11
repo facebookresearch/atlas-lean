@@ -78,11 +78,10 @@ $(c, k, \dot k) \in F$ and $\dot k' \le \dot k$ imply $(c, k, \dot k') \in F$; a
 function $u$ on consumption flows, strictly increasing and concave on $c \ge 0$, and
 differentiable.
 
-Source's version: the source also assumes $F$ smooth.
-
-Source: G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts",
-Environmental and Resource Economics 25(2) (2003), 129–150 (the version read: the publisher's
-version): Section 2 (pp. 131–132). -/
+Source: introduced here, for the economies of the general capital model of G. B. Asheim, W. Buchholz
+and C. Withagen, "The Hartwick rule: myths and facts", Environmental and Resource Economics 25(2)
+(2003), 129–150 (the version read: the publisher's version): Section 2 (pp. 131–132), which are
+stated there with $F$ also smooth. -/
 structure Economy (m n : ℕ) where
   /-- The technology: the attainable triples `(c, k, k̇)`. -/
   F : Set ((Fin m → ℝ) × (Fin n → ℝ) × (Fin n → ℝ))
@@ -100,42 +99,46 @@ structure Economy (m n : ℕ) where
 variable {m n : ℕ}
 
 /-- **Feasible path.** In an economy of the general capital model, a path of consumption flows
-$c(t)$ and capital stocks $k(t)$, $t \ge 0$, is feasible from $k_0$ if $k(0) = k_0$ and
-$(c(t), k(t), \dot k(t)) \in F$ for all $t \ge 0$, where the investment flows $\dot k$ are the
-time derivative of $k$.
+$c(t)$ and capital stocks $k(t)$, $t \ge 0$, is feasible from $k_0$ if $k(0) = k_0$ and, for every
+$t \ge 0$, $k$ has a time derivative $\dot k(t)$ at $t$, a right derivative at $t = 0$, and
+$(c(t), k(t), \dot k(t)) \in F$; the investment flows are $\dot k$.
 
 Source: G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts",
 Environmental and Resource Economics 25(2) (2003), 129–150 (the version read: the publisher's
 version): Section 2 (p. 131). -/
 def Economy.IsFeasible (E : Economy m n) (k₀ : Fin n → ℝ) (c : ℝ → Fin m → ℝ)
     (k : ℝ → Fin n → ℝ) : Prop :=
-  k 0 = k₀ ∧ ∀ t, 0 ≤ t → (c t, k t, deriv k t) ∈ E.F
+  k 0 = k₀ ∧ ∀ t, 0 ≤ t →
+    DifferentiableWithinAt ℝ k (Ici 0) t ∧ (c t, k t, derivWithin k (Ici 0) t) ∈ E.F
 
 /-- **Competitive path.** In an economy of the general capital model, a path $(c, k)$ feasible
 from $k(0)$ is competitive during $(0, T)$ at discount factors $\mu(t)$ and present-value prices
-$p(t)$ of consumption flows and $q(t)$ of investment flows if, for every $t \in (0, T)$,
-$\mu(t) > 0$, $(p(t), q(t)) \ge 0$,
+$p(t)$ of consumption flows and $q(t)$ of investment flows if, for every $t \in (0, T)$, $q$ has a
+time derivative $\dot q(t)$ at $t$, $\mu(t) > 0$, $(p(t), q(t)) \ge 0$,
 1. $c(t)$ maximizes $\mu(t) u(c) - p(t) c$ over $c \ge 0$, and
 2. $(c(t), k(t), \dot k(t))$ maximizes $p(t) c + q(t) \dot k + \dot q(t) k$ over
    $(c, k, \dot k) \in F$,
 
-where $\dot k$ and $\dot q$ are time derivatives; $-\dot q(t)$ is the rental price of capital.
+where $\dot k(t)$ is the time derivative of $k$, which exists by feasibility; $-\dot q(t)$ is the
+rental price of capital.
 
-Source's version: the source states the first condition without a domain; here $c$ ranges over
-$c \ge 0$, where the consumption flows of $F$ lie.
-
-Source: G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts",
-Environmental and Resource Economics 25(2) (2003), 129–150 (the version read: the publisher's
-version): Section 2, Definition 1 with (1a) and (1b) (p. 132). -/
+Source: introduced here, for the competitive paths of G. B. Asheim, W. Buchholz and C. Withagen,
+"The Hartwick rule: myths and facts", Environmental and Resource Economics 25(2) (2003), 129–150
+(the version read: the publisher's version): Section 2, Definition 1 with (1a) and (1b) (p. 132),
+which are stated there with the first condition over all $c$. -/
 def Economy.IsCompetitive (E : Economy m n) (T : ℝ) (c : ℝ → Fin m → ℝ) (k : ℝ → Fin n → ℝ)
     (μ : ℝ → ℝ) (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) : Prop :=
-  E.IsFeasible (k 0) c k ∧ ∀ t ∈ Ioo 0 T, 0 < μ t ∧ 0 ≤ p t ∧ 0 ≤ q t ∧
+  E.IsFeasible (k 0) c k ∧ ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ q t ∧ 0 < μ t ∧ 0 ≤ p t ∧
+    0 ≤ q t ∧
     (∀ c', 0 ≤ c' → μ t * E.u c' - p t ⬝ᵥ c' ≤ μ t * E.u (c t) - p t ⬝ᵥ c t) ∧
     ∀ x ∈ E.F, p t ⬝ᵥ x.1 + q t ⬝ᵥ x.2.2 + deriv q t ⬝ᵥ x.2.1 ≤
       p t ⬝ᵥ c t + q t ⬝ᵥ deriv k t + deriv q t ⬝ᵥ k t
 
 -- The value of net investment (genuine saving) `q(t) k̇(t)` at time `t`, for capital stocks `k` and
--- present-value prices `q` of investment flows.
+-- present-value prices `q` of investment flows; the rules use it at `t > 0` along feasible paths,
+-- where `k` is differentiable. It has no docstring, and so no page of its own: the docstrings of
+-- the Hartwick investment rules state it.
+@[nolint docBlame]
 noncomputable def valueOfNetInvestment (q : ℝ → Fin n → ℝ) (k : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
   q t ⬝ᵥ deriv k t
 
@@ -191,7 +194,7 @@ private lemma fderiv_apply_eq_sum (L : (Fin m → ℝ) →L[ℝ] ℝ) (x : Fin m
 
 /-- **The Hartwick result and its converse.** In an economy of the general capital model, let
 $T > 0$, and let a path $(c, k)$ be competitive during $(0, T)$ at discount factors $\mu$ and
-prices $(p, q)$, with $c$, $k$, $\dot k$ and $q$ differentiable on $(0, T)$. Then:
+prices $(p, q)$, with $c$ and $\dot k$ differentiable on $(0, T)$. Then:
 1. on $(0, T)$, $\mu(t)\, \partial u(c(t))/\partial c_i = p_i(t)$ whenever $c_i(t) > 0$, and
    $p(t) \dot c(t) + \frac{d}{dt}\bigl(q(t) \dot k(t)\bigr) = 0$;
 2. if the Hartwick investment rule is followed during $(0, T)$, utility $u(c(t))$ is constant on
@@ -201,20 +204,15 @@ prices $(p, q)$, with $c$, $k$, $\dot k$ and $q$ differentiable on $(0, T)$. The
 4. if utility is constant on $(0, T)$, the generalized Hartwick investment rule is followed
    during $(0, T)$.
 
-Source's version: Asheim, Buchholz and Withagen take the paths differentiable as far as these
-arguments require; here $c$, $k$, $\dot k$ and $q$ are differentiable on $(0, T)$. The proofs
-follow theirs.
-
-Source: G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts",
-Environmental and Resource Economics 25(2) (2003), 129–150 (the version read: the publisher's
-version): Section 2, Lemma 1 and its proof (p. 132), and Section 3, Propositions 1 and 2
-(p. 134) and Proposition 3 (p. 135), with their proofs. -/
+Source: derived here, for Lemma 1 and Propositions 1–3 of G. B. Asheim, W. Buchholz and C. Withagen,
+"The Hartwick rule: myths and facts", Environmental and Resource Economics 25(2) (2003), 129–150
+(the version read: the publisher's version): Section 2, Lemma 1 (p. 132), and Section 3,
+Propositions 1 and 2 (p. 134) and Proposition 3 (p. 135), which are stated there for a smooth
+technology $F$ and paths differentiable as far as the arguments require. -/
 theorem Economy.hartwick_result (E : Economy m n) {T : ℝ} (hT : 0 < T) {c : ℝ → Fin m → ℝ}
     {k : ℝ → Fin n → ℝ} {μ : ℝ → ℝ} {p : ℝ → Fin m → ℝ} {q : ℝ → Fin n → ℝ}
     (hcomp : E.IsCompetitive T c k μ p q) (hc : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ c t)
-    (hk : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ k t)
-    (hk' : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ (deriv k) t)
-    (hq : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ q t) :
+    (hk' : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ (deriv k) t) :
     (∀ t ∈ Ioo 0 T, ∀ i, 0 < c t i → μ t * fderiv ℝ E.u (c t) (Pi.single i 1) = p t i) ∧
     (∀ t ∈ Ioo 0 T, p t ⬝ᵥ deriv c t + deriv (valueOfNetInvestment q k) t = 0) ∧
     (E.FollowsHartwickRule T c k μ p q →
@@ -224,12 +222,19 @@ theorem Economy.hartwick_result (E : Economy m n) {T : ℝ} (hT : 0 < T) {c : �
     ((∀ s ∈ Ioo 0 T, ∀ t ∈ Ioo 0 T, E.u (c s) = E.u (c t)) →
       E.FollowsGeneralizedHartwickRule T c k μ p q) := by
   have hF := hcomp.1.2
-  have hc0 : ∀ t, 0 < t → 0 ≤ c t := fun t ht => E.c_nonneg _ (hF t ht.le)
+  have hc0 : ∀ t, 0 < t → 0 ≤ c t := fun t ht => E.c_nonneg _ (hF t ht.le).2
+  -- at `t > 0` the feasible triple uses the two-sided derivative of `k`
+  have hFpos : ∀ s, 0 < s → (c s, k s, deriv k s) ∈ E.F := fun s hs => by
+    have h := (hF s hs.le).2
+    rwa [derivWithin_of_mem_nhds (Ici_mem_nhds hs)] at h
+  have hk : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ k t := fun t ht =>
+    (hF t ht.1.le).1.differentiableAt (Ici_mem_nhds ht.1)
+  have hq : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ q t := fun t ht => (hcomp.2 t ht).1
   -- item 1, the first-order conditions
   have h1 : ∀ t ∈ Ioo 0 T, ∀ i, 0 < c t i →
       μ t * fderiv ℝ E.u (c t) (Pi.single i 1) = p t i := by
     intro t ht i hci
-    have hmax := (hcomp.2 t ht).2.2.2.1
+    have hmax := (hcomp.2 t ht).2.2.2.2.1
     have hloc : IsLocalMax (fun x => μ t * E.u (Function.update (c t) i x) -
         p t ⬝ᵥ Function.update (c t) i x) (c t i) := by
       filter_upwards [Ioi_mem_nhds hci] with x hx
@@ -255,7 +260,7 @@ theorem Economy.hartwick_result (E : Economy m n) {T : ℝ} (hT : 0 < T) {c : �
     intro t ht
     have hloc : IsLocalMax (fun s => p t ⬝ᵥ c s + q t ⬝ᵥ deriv k s + deriv q t ⬝ᵥ k s) t := by
       filter_upwards [Ioi_mem_nhds ht.1] with s hs
-      exact (hcomp.2 t ht).2.2.2.2 _ (hF s hs.le)
+      exact (hcomp.2 t ht).2.2.2.2.2 _ (hFpos s hs)
     have hder := ((hasDerivAt_dotProduct (hasDerivAt_const t (p t)) (hc t ht).hasDerivAt).add
       (hasDerivAt_dotProduct (hasDerivAt_const t (q t)) (hk' t ht).hasDerivAt)).add
       (hasDerivAt_dotProduct (hasDerivAt_const t (deriv q t)) (hk t ht).hasDerivAt)
@@ -302,7 +307,7 @@ theorem Economy.hartwick_result (E : Economy m n) {T : ℝ} (hT : 0 < T) {c : �
     have h2x := h2 x hx
     rw [hdv, add_zero] at h2x
     rw [h2x] at this
-    exact (mul_eq_zero.1 this).resolve_left (hcomp.2 x hx).1.ne'
+    exact (mul_eq_zero.1 this).resolve_left (hcomp.2 x hx).2.1.ne'
   refine ⟨h1, h2, fun hH => hconst ⟨0, hH.2⟩, fun hG => hconst hG.2, fun hU => ⟨hcomp, ?_⟩⟩
   -- constant utility keeps the value of net investment constant
   have hmid : T / 2 ∈ Ioo 0 T := ⟨by linarith, by linarith⟩
