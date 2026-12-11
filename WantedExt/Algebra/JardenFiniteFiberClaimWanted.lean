@@ -39,6 +39,7 @@ Source: [AIM-LOGIC-0148] Question 36 (Jarden), AIM Problem Lists,
 Workshop: Extensions of Hilbert's tenth problem,
 `aim-logic-notes.json` notes[147],
 https://aimath.org/WWN/hilberts10th/hilberts10th.pdf
+UnsolvedMath record `AIM-LOGIC-0148`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Clause list (every item appears in the formal text below):
 - (C1) `m : ℕ`: number of variables `x₁, …, xₘ`; quantifier domain `Fin m → Complex`.

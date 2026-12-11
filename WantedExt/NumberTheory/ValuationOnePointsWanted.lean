@@ -125,8 +125,9 @@ public theorem valuationRankTwoTupleCount_one (f : MvPolynomial (Fin 2) ℤ) (p 
   unfold valuationRankTwoTupleCount
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   rintro P - ⟨h, -⟩
-  have := Matrix.rank_le_height (Matrix.of fun i j => valuationRow f p (P i) j)
-  omega
+  have hle := Matrix.rank_le_height (Matrix.of fun i j => valuationRow f p (P i) j)
+  rw [h] at hle
+  exact absurd hle (by decide)
 
 /-- **The common lift count is at most $p^2$.** For every $f \in \mathbb{Z}[x, y]$, all natural
 numbers $p$ and $k$ and every $k$-tuple $P$ of pairs of natural numbers, the common lift count of
