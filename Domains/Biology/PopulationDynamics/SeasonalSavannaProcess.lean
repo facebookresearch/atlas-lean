@@ -216,7 +216,8 @@ the sequence law is constructed here by Ionescu–Tulcea. -/
 noncomputable def jumpSequenceLaw {X : Type*} [MeasurableSpace X]
     (Q : Kernel X (ℝ≥0 × X)) [IsMarkovKernel Q] (x : X) : Measure (ℕ → ℝ≥0 × X) :=
   Kernel.trajMeasure (X := fun _ => ℝ≥0 × X) (Measure.dirac (0, x))
-    (fun n => Q.comap (fun h : Iic n → ℝ≥0 × X => (h ⟨n, le_rfl⟩).2) (by fun_prop))
+    (fun n => Q.comap (fun h : Finset.Iic n → ℝ≥0 × X => (h ⟨n, Finset.mem_Iic.mpr le_rfl⟩).2)
+      (by fun_prop))
 
 /-- The time of event `n` is the sum of the first `n` holding times (entry zero is the initial
 state, not a wait).
