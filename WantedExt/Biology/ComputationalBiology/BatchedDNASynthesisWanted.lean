@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Combinatorics.ShortestCommonSupersequence
 public import Domains.Biology.ComputationalBiology.ArrayDNASynthesis
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -22,9 +23,10 @@ public import Mathlib.Probability.UniformOn
 In array-based DNA synthesis a pool of `M` strands of `n` bases is printed in `k` batches of
 `M / k` strands. A batch grows along one reference strand, of which each of its strands must be a
 subsequence, so a batch costs the length of a shortest common supersequence of its strands
-(`shortestCommonSupersequenceLength`) and a partition of the pool into batches costs the sum of
-the costs of its batches (`totalCost`). The cost of the pool (`poolCost`) is the least cost of a
-partition into `k` batches of `M / k` strands (`IsEqualPartition`). The strands of the pool are
+(`shortestCommonSupersequenceLength`, from `CSLibExt.Combinatorics.ShortestCommonSupersequence`)
+and a partition of the pool into batches costs the sum of the costs of its batches
+(`totalCost`). The cost of the pool (`poolCost`) is the least cost of a partition into `k`
+batches of `M / k` strands. The strands of the pool are
 drawn independently and uniformly, either from all strands of `n` bases or from the strands
 without homopolymers (`strandsWithoutHomopolymers`); every set of bases is an event
 (`instMeasurableSpaceBase`), and the law of the pool is the product of the uniform probabilities.
@@ -60,6 +62,7 @@ doi:10.1109/TIT.2022.3184903; numbering as in arXiv:2011.14532v2: Section 1.1, T
 namespace WantedExt.Biology.ComputationalBiology.BatchedDNASynthesisWanted
 
 open MeasureTheory ProbabilityTheory
+open Cslib.Combinatorics.ShortestCommonSupersequence
 open Domains.Biology.ComputationalBiology.ArrayDNASynthesis
 open scoped List
 
@@ -67,27 +70,11 @@ open scoped List
 -- gives each event the proportion of the set's strands that it contains.
 instance instMeasurableSpaceBase : MeasurableSpace Base := ⊤
 
-/-- **Shortest common supersequence length.** The length of a shortest common supersequence of a
-set $B$ of words over an alphabet $\alpha$: the least length of a word $R$ over $\alpha$ such that
-every word of $B$ is a subsequence of $R$ (obtained from $R$ by deleting letters). It is $0$ when
-$B$ is empty or consists of the empty word, and also, by Lean's convention for an empty set of
-lengths, when no word has every word of $B$ as a subsequence, which happens exactly when $B$ is
-infinite. -/
-noncomputable def shortestCommonSupersequenceLength {α : Type*} (B : Set (List α)) : ℕ :=
-  sInf {m | ∃ R : List α, R.length = m ∧ ∀ S ∈ B, S <+ R}
-
 /-- **Strands without homopolymers.** The strands of $n$ bases without homopolymers: the maps
 $S$ from $\{0, \dots, n - 1\}$ to the bases $A, C, G, T$ with $S_i \ne S_{i+1}$ for every
 $i < n - 1$. -/
 def strandsWithoutHomopolymers (n : ℕ) : Set (Fin n → Base) :=
   {S | ∀ i j : Fin n, (j : ℕ) = i + 1 → S i ≠ S j}
-
-/-- **Partition into equal batches.** A map $\pi$ from the positions $\{0, \dots, M - 1\}$ of a
-pool of $M$ strands to $k$ batches $\{0, \dots, k - 1\}$ is a partition into $k$ equal batches
-when each batch receives exactly $M / k$ positions (natural-number division, so that such a map
-exists exactly when $k$ divides $M$). -/
-def IsEqualPartition {M k : ℕ} (π : Fin M → Fin k) : Prop :=
-  ∀ i : Fin k, (Finset.univ.filter fun j => π j = i).card = M / k
 
 /-- **Total cost of a batched synthesis.** For a pool of $M$ strands of $n$ bases, a map
 $j \mapsto S_j$ from the positions $\{0, \dots, M - 1\}$ to the strands, and a map $\pi$ from the
@@ -99,10 +86,13 @@ noncomputable def totalCost {n M k : ℕ} (pool : Fin M → Fin n → Base) (π 
 
 /-- **Cost of a pool of strands.** For a pool of $M$ strands of $n$ bases, a map from the
 positions $\{0, \dots, M - 1\}$ to the strands, the least total cost (`totalCost`) of a partition
-of the positions into $k$ equal batches (`IsEqualPartition`). It is $0$ when there is no such
-partition. -/
+of the positions into $k$ equal batches: a map $\pi$ from the positions to the batches
+$\{0, \dots, k - 1\}$ that sends exactly $M / k$ positions to each batch (natural-number
+division, so that such a map exists exactly when $k$ divides $M$). It is $0$ when there is no
+such partition. -/
 noncomputable def poolCost {n M : ℕ} (k : ℕ) (pool : Fin M → Fin n → Base) : ℕ :=
-  sInf {c | ∃ π : Fin M → Fin k, IsEqualPartition π ∧ totalCost pool π = c}
+  sInf {c | ∃ π : Fin M → Fin k,
+    (∀ i, (Finset.univ.filter fun j => π j = i).card = M / k) ∧ totalCost pool π = c}
 
 /-- **Batches sorted by cost.** For a pool of $M$ strands of $n$ bases, a map $j \mapsto S_j$
 from the positions $\{0, \dots, M - 1\}$ to the strands, a map $\pi$ from the positions to $k$
@@ -124,17 +114,17 @@ $M$ strands is a map from the positions $\{0, \dots, M - 1\}$ to the strands, dr
 independent uniform strands of $\mathcal U$: its law is the product (`Measure.pi`) of $M$ copies
 of the uniform probability on $\mathcal U$ (`uniformOn`), every set of strands being an event, and
 "with probability at least $p$" means that the event has probability at least $p$ under this law.
-A partition into $k$ equal batches sends the positions to $k$ batches, $M / k$ positions to each
-(`IsEqualPartition`). Its total cost (`totalCost`) is the sum over the batches of the length of a
-shortest common supersequence of the batch's strands, read as words of $n$ bases. The cost
-$\operatorname{cost}(\mathcal S)$ of the pool (`poolCost`) is the least total cost of a partition
-into $k$ equal batches. A partition is sorted by cost (`IsCostSorted`) when every strand of an
-earlier batch costs at most every strand of a later batch under the periodic reference
-$(ACGT)^*$, the cost of a strand being the length of the shortest prefix of $ACGTACGT\cdots$ of
-which it is a subsequence. Logarithms are natural, with Lean's conventions $\log 0 = 0$,
-$x / 0 = 0$ and $\sqrt x = 0$ for $x < 0$; under them each bound on $k$ below fails for every
-$M \le 2$, $\log \log M > 0$ for $M \ge 3$, and the condition $M \ge 10 n^2 \log n$ holds for
-every $M$ when $n \le 1$.
+A partition into $k$ equal batches is a map $\pi$ from the positions to the batches
+$\{0, \dots, k - 1\}$ that sends exactly $M / k$ positions to each batch. Its total cost
+(`totalCost`) is the sum over the batches of the length of a shortest common supersequence of the
+batch's strands, read as words of $n$ bases. The cost $\operatorname{cost}(\mathcal S)$ of the
+pool (`poolCost`) is the least total cost of a partition into $k$ equal batches. A partition is
+sorted by cost (`IsCostSorted`) when every strand of an earlier batch costs at most every strand
+of a later batch under the periodic reference $(ACGT)^*$, the cost of a strand being the length of
+the shortest prefix of $ACGTACGT\cdots$ of which it is a subsequence. Logarithms are natural,
+with Lean's conventions $\log 0 = 0$, $x / 0 = 0$ and $\sqrt x = 0$ for $x < 0$; under them each
+bound on $k$ below fails for every $M \le 2$, $\log \log M > 0$ for $M \ge 3$, and the condition
+$M \ge 10 n^2 \log n$ holds for every $M$ when $n \le 1$.
 
 There are real constants $C_1 > 0$, $C_2$, $c_1$, $c_2 > 0$ and $C$ and a natural number $n_0$
 such that, for all natural numbers $n$, $M$ and $k$ with $k \mid M$:
@@ -174,24 +164,28 @@ public theorem_wanted batched_synthesis_cost_random_strands :
       (∀ n M k : ℕ, n₀ ≤ n → 3 ≤ k → (k : ℝ) ≤ Real.sqrt (M / Real.log M) / 4 → k ∣ M →
         1 - 1 / (M : ℝ) ≤
           (Measure.pi fun _ : Fin M => uniformOn (strandsWithoutHomopolymers n)).real
-            {pool | ∀ π : Fin M → Fin k, IsEqualPartition π → IsCostSorted pool π →
+            {pool | ∀ π : Fin M → Fin k,
+              (∀ i, (Finset.univ.filter fun j => π j = i).card = M / k) → IsCostSorted pool π →
               (totalCost pool π : ℝ) ≤ 2 * n * k - C₁ * k * Real.sqrt n}) ∧
       (∀ n M k : ℕ, 3 ≤ k → (k : ℝ) ≤ Real.sqrt (M / Real.log M) / 4 → k ∣ M →
         1 - 1 / (M : ℝ) ≤
           (Measure.pi fun _ : Fin M => uniformOn (Set.univ : Set (Fin n → Base))).real
-            {pool | ∀ π : Fin M → Fin k, IsEqualPartition π → IsCostSorted pool π →
+            {pool | ∀ π : Fin M → Fin k,
+              (∀ i, (Finset.univ.filter fun j => π j = i).card = M / k) → IsCostSorted pool π →
               (totalCost pool π : ℝ) ≤ 5 / 2 * n * k + C₂ * Real.sqrt (n * Real.log M)}) ∧
       (∀ n M k : ℕ, 10 * (n : ℝ) ^ 2 * Real.log n ≤ M → 1 ≤ k →
         (k : ℝ) ≤ Real.sqrt (Real.log M / Real.log (Real.log M)) / 10 → k ∣ M →
         1 - c₁ / M ≤
           (Measure.pi fun _ : Fin M => uniformOn (strandsWithoutHomopolymers n)).real
-            {pool | ∀ π : Fin M → Fin k, IsEqualPartition π →
+            {pool | ∀ π : Fin M → Fin k,
+              (∀ i, (Finset.univ.filter fun j => π j = i).card = M / k) →
               2 * n * k - c₁ * k * Real.sqrt (n * Real.log k) ≤ (totalCost pool π : ℝ)}) ∧
       (∀ n M k : ℕ, 10 * (n : ℝ) ^ 2 * Real.log n ≤ M → (M : ℝ) ≤ Real.exp n → 1 ≤ k →
         (k : ℝ) ≤ Real.sqrt (Real.log M / Real.log (Real.log M)) / 10 → k ∣ M →
         1 - c₂⁻¹ / M ≤
           (Measure.pi fun _ : Fin M => uniformOn (Set.univ : Set (Fin n → Base))).real
-            {pool | ∀ π : Fin M → Fin k, IsEqualPartition π →
+            {pool | ∀ π : Fin M → Fin k,
+              (∀ i, (Finset.univ.filter fun j => π j = i).card = M / k) →
               5 / 2 * n * k + c₂ * Real.sqrt (n * Real.log M) ≤ (totalCost pool π : ℝ)}) ∧
       (∀ n M k : ℕ, n₀ ≤ n → 10 * (n : ℝ) ^ 2 * Real.log n ≤ M → 3 ≤ k →
         (k : ℝ) ≤ Real.sqrt (Real.log M / Real.log (Real.log M)) / 10 → k ∣ M →
