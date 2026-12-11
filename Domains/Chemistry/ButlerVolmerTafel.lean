@@ -105,8 +105,8 @@ exchange-current intercept); E. R. Cohen et al., *Quantities, Units and Symbols 
 Chemistry* (IUPAC Green Book), 3rd ed. (2007), §2.13, p. 72 (experimental Tafel slope at fixed
 concentrations, temperature and pressure; note 25 uses complementary transfer coefficients),
 [doi:10.1039/9781847557889](https://doi.org/10.1039/9781847557889). Neither cited passage proves
-the normalized-error limit for independently positive coefficients; it is stated here as a target
-of the model, not a formula quoted from Fig. 1. -/
+the normalized-error limit for independently positive coefficients; it is derived here, not a
+formula quoted from Fig. 1. -/
 public theorem butler_volmer_tafel_asymptotes {j₀ αₐ α_c f : ℝ} {n : ℕ}
     (hj : 0 < j₀) (ha : 0 < αₐ) (hc : 0 < α_c) (hn : 1 ≤ n) (hf : 0 < f) :
     let j : ℝ → ℝ := netCurrentDensity j₀ αₐ α_c (n : ℝ) f
