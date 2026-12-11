@@ -80,7 +80,8 @@ private lemma no_pos10 (z : Zsqrtd 10) : N z ≠ 2 ∧ N z ≠ 3 := by
 $2\cdot7$ and $(1+\sqrt{-13})(1-\sqrt{-13})$ are products of irreducibles. The factor $2$
 is not associated to either factor of the other product.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23, 2022, Chapter 1
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23,
+2022, Chapter 1
 §4, Exercise 1(a), p. 30, <https://sites.google.com/view/mattbakermath/publications>.
 The explicit factorizations and norm proof are derived here. -/
 public theorem neg_thirteen_two_products :
@@ -102,7 +103,8 @@ public theorem neg_thirteen_two_products :
 and $(4+\sqrt{10})(4-\sqrt{10})$ are products of irreducibles. The factor $2$ is not associated to
 either factor of the other product.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23, 2022, Chapter 1
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23,
+2022, Chapter 1
 §4, Exercise 1(b), p. 30, <https://sites.google.com/view/mattbakermath/publications>.
 The explicit factorizations and norm proof are derived here. -/
 public theorem ten_two_products :
