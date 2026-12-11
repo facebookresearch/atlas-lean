@@ -34,6 +34,10 @@ times arises because the condition for strategy success is expressed through coa
 random walks run backwards along ancestries, and $\tau_i$ is exactly the weight with which vertex
 $i$ enters that condition.
 
+## Related topics
+
+- [Simpson degree and effective degree of a weight matrix](../effective-degree.md)
+
 ## Sources
 
 - B. Allen, G. Lippner, M. A. Nowak, "Evolutionary games on isothermal graphs",

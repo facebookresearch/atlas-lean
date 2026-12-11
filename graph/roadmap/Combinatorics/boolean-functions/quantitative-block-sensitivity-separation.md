@@ -20,5 +20,5 @@ Separate construction and the two estimates, and show nonconstancy gives positiv
 
 ## Sources
 
-- [Comparator statement: `OAI.Paper320.quantitative_separation`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SensitivitySeparation.lean#L30-L37)
+- [Claimed statement: `OAI.Paper320.quantitative_separation`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SensitivitySeparation.lean#L30-L37)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/132.md)

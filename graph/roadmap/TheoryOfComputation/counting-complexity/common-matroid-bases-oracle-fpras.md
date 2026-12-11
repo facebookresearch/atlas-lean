@@ -19,7 +19,7 @@ Prove the common-base counting estimate separately from the finite register impl
 
 ## Sources
 
-- [Comparator statement: `OAI.common_bases_fpras`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CommonBasesFPRAS.lean#L128-L130)
+- [Claimed statement: `OAI.common_bases_fpras`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CommonBasesFPRAS.lean#L128-L130)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/114.md)
 - [Oracle semantics, stack machine, per-instruction charges and initial registers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CommonBasesFPRAS.lean#L7-L106)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/MatroidCounting/CommonBases.lean)
