@@ -11,7 +11,7 @@ $$
 =\left(\int_0^\infty f(\delta+y)U(y)\,dy\right)^2.
 $$
 
-In particular, the single ladder-height tail at zero is one: $\int_0^\infty f(y)U(y)\,dy=1$. The limit is a gap law, not a law of a maximum on an infinite trajectory.
+Here the integral is the ordinary Lebesgue integral. In particular, the single ladder-height tail at zero is one: $\int_0^\infty f(y)U(y)\,dy=1$. The limit is a gap law, not a law of a maximum on an infinite trajectory.
 
 ## Expansion
 
@@ -22,12 +22,15 @@ State the limiting finite-dimensional gap result via the two independent Feller 
 - [Order statistics and gaps of a one-dimensional random walk](order-statistics-and-gaps-of-random-walks.md)
 - [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
 - [Pollaczek–Spitzer transform of the ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
+- [Total variation distance between finite measures](../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Pollaczek–Spitzer transform of the ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
+- [Sparre Andersen universal survival theorem](../fluctuation-theory-and-sparre-andersen/sparre-andersen-universal-survival-theorem.md)
 
 ## Sources
 
-- J. Pitman and W. Tang, *Extreme order statistics of random walks*, Ann. Inst. H. Poincaré Probab. Statist. 59 (2023), 97–116, [arXiv:2007.13991v2](https://arxiv.org/abs/2007.13991v2), Theorem 1.3 and Corollary 1.4, pp. 3–4 of the authors' version, for total-variation convergence and the strict ascending/weak descending product. Under the continuous symmetric assumption the two ladder-height laws coincide.
+- J. Pitman and W. Tang, *Extreme order statistics of random walks*, Ann. Inst. H. Poincaré Probab. Statist. 59 (2023), 97–116, [arXiv:2007.13991v2](https://arxiv.org/abs/2007.13991v2), Theorem 1.1(i) and Corollary 1.4, Eq. (1.13), pp. 3–4 of the authors' version, for total-variation convergence and the strict ascending/weak descending product. Theorem 1.3 gives the independent Feller chains. Under the continuous symmetric assumption the two ladder-height laws coincide.
 - C. Godrèche and J.-M. Luck, *New insights into the distribution of the topmost gap in random walks and Lévy flights*, J. Stat. Mech. (2025), 073207, [arXiv:2502.18391v2](https://arxiv.org/abs/2502.18391v2), §2, Eqs. (3)–(4), (11)–(12), and (18), pp. 3–5 of the authors' version, for the symmetric minimum representation and the exact renewal integral.

@@ -8,7 +8,7 @@ $$
 U(y)=\sum_{j=0}^\infty\mathbb P(H_j\le y),\qquad y\ge0.
 $$
 
-An infinite ladder epoch contributes no mass at finite $y$. As a right-continuous cumulative function $U$ has $U(0^-)=0$ and $U(0)=1$, with the unit atom at the origin included in $dU$. For every $\lambda>0$,
+An infinite ladder epoch contributes no mass at finite $y$. Extend $U$ by zero at negative arguments. Its Lebesgue–Stieltjes measure $dU$ includes the jump from $U(0^-)=0$ to $U(0)=1$ as a unit atom at zero. For every $\lambda>0$,
 
 $$
 \int_{[0,\infty)} e^{-\lambda y}\,dU(y)
@@ -16,7 +16,7 @@ $$
 \frac{\log(1-\widehat f(k))}{\lambda^2+k^2}\,dk\right).
 $$
 
-The ordinary Laplace transform of $U(y)$ as a function is this same factor divided by $\lambda$.
+The ordinary Laplace transform of $U$ as a function is this same factor divided by $\lambda$. These transforms and the integral of the logarithm use the ordinary Lebesgue integral.
 
 ## Expansion
 
@@ -26,6 +26,10 @@ Separate the equality between the strict ladder renewal measure and the positive
 
 - [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
 - [Characteristic function of a finite measure](../../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [The one-sided Laplace transform](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
