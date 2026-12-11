@@ -44,10 +44,21 @@ example : Disjoint (compatibleShapes false (.fork (.leaf 1) (.leaf 3)))
 example : let t := Shape.root 0 ∅ .tip .tip
     t ∈ compatibleShapes true (.leaf 2) ∧ t ∉ compatibleShapes true (.leaf 3) := by
   intro t
-  have ht : t ∈ allShapes true 1 := by decide +revert +kernel
+  have ht : t ∈ allShapes true 1 := by
+    rw [show 1 = 0 + 1 by decide, allShapes]
+    apply Finset.mem_biUnion.mpr
+    refine ⟨0, Finset.mem_univ _, ?_⟩
+    change t ∈ (({∅} : Finset (Finset ℕ)) ×ˢ
+      sortedPairs (allShapes true 0) (allShapes true 0)).map (pack 0)
+    apply Finset.mem_map.mpr
+    refine ⟨(∅, Shape.tip, Shape.tip), Finset.mem_product.mpr ⟨by simp, ?_⟩, rfl⟩
+    have htip : Shape.tip ∈ allShapes true 0 := by rw [allShapes]; simp
+    exact Finset.mem_union_left _ <| Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨htip, htip⟩, le_rfl⟩
   rw [mem_compatibleShapes_iff_refines ht, mem_compatibleShapes_iff_refines ht]
-  change _ ∈ t.eraseRanks.coarsenings ∧ _ ∉ t.eraseRanks.coarsenings
-  decide +revert +kernel
+  change Phylogeny.leaf 2 ∈ (Phylogeny.fork (.leaf 1) (.leaf 1)).coarsenings ∧
+    Phylogeny.leaf 3 ∉ (Phylogeny.fork (.leaf 1) (.leaf 1)).coarsenings
+  decide
 
 -- Regardless of the ranking, a balanced four-tip topology cannot collapse to a 1+3 split.
 example {r t} (ht : t ∈ allShapes r 3)
