@@ -1700,6 +1700,18 @@ def test_retarget_links_retargets_a_definition_below_a_comment_opened_in_code() 
     assert (moved.text, moved.stale, moved.uncounted) == (source.replace("old.md", "new.md"), (), ())
 
 
+@pytest.mark.parametrize("definition", ["> [b]: b.md>", "- [b]: b.md>"])
+def test_retarget_links_retargets_a_definition_the_site_strips_angle_brackets_from(definition: str) -> None:
+    # The site drops the '>' after a definition's destination, so it shows a link to b.md, which the graph's readers
+    # count nowhere in a quote or a list item: the page is still read, and the definition rewritten.
+    source = f"See [B][b].\n\n{definition}\n"
+
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "b.md" else None)
+
+    assert [link.href for link in site_links(moved.text)] == ["new.md"]
+    assert (moved.text, moved.stale, moved.uncounted) == (source.replace("b.md", "new.md"), (), ())
+
+
 @pytest.mark.parametrize("source", ["[^1]: chapter's lemma is used here.\n", "[^1]: chapter(2) has it.\n"])
 def test_retarget_links_reads_a_definition_s_destination_up_to_its_first_blank(source: str) -> None:
     # As the loose reading reads one: a footnote's prose is no destination named up to a quote or a '(' in it.
@@ -1753,9 +1765,10 @@ def test_retarget_links_retargets_a_definition_whose_label_holds_a_quote_below_a
 @pytest.mark.parametrize(
     ("source", "text", "uncounted"),
     [
-        # A '](' that ends its line takes no destination past a blank line, or a line of quote markers and blanks alone,
-        # no-break or ideographic spaces among them, where the paragraph ends, nor from a definition on the next line,
-        # which the site reads as one: the definition is placed and rewritten, and the image's destination is named.
+        # A '](' that ends its line takes no destination past a blank line, or past a line of quote markers and blanks
+        # alone, no-break or ideographic spaces among them, past which the site reads none, nor from a definition on the
+        # next line, which the site reads as one: the definition is placed and rewritten, and the image's destination
+        # is named.
         ("See [A][o].\n\nSee [x](\n\n[o]: old.md\n", "See [A][o].\n\nSee [x](\n\n[o]: new.md\n", ()),
         ("See [A][o] and [x](\n[o]: old.md\n", "See [A][o] and [x](\n[o]: new.md\n", ()),
         ("- See [A][o] and ![x](\n  [o]: old.md\n", "- See [A][o] and ![x](\n  [o]: new.md\n", ()),
@@ -1994,7 +2007,8 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((8, "[o]:old.md"), (8, "old.md")),
             ((5, "old.md"),),
         ),
-        # A place whose only word names a tag would change the page however it was asked, so it is not asked: it is
+        # A place whose only word names the block-level tag that starts its line is asked with the name after it where
+        # that keeps the tag, as in <group/>, and else not at all, as in <math>: the readers read neither, so each is
         # uncounted, and the other places still tell.
         (
             "<div>\n[A][o]\n</div>\n\n[o]:\n[o]:old.md\n\nSee [the group notes](\n<group/>).\n",
@@ -2032,6 +2046,29 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((6, "math"),),
             ((10, "math"),),
         ),
+        (
+            "<div>\nSee [A][o] and [B][p].\n</div>\n\n[p]:\n  /div\n\n<div>\n[o]:\n</div>\n</div>\n",
+            {"/div": "../div"},
+            "<div>\nSee [A][o] and [B][p].\n</div>\n\n[p]:\n  /div\n\n<div>\n[o]:\n</div>\n</div>\n",
+            ((6, "/div"),),
+            ((10, "/div"),),
+        ),
+        # Where its line starts no raw HTML, a place whose only word follows its '<' is asked as any other: each link is
+        # named where the readers read its destination, beside one they read from a definition.
+        (
+            "<div>\nSee [A][o] and [B][p].\n</div>\n\n[p]: math\n\n[o]: <math>\n",
+            {"math": "../math"},
+            "<div>\nSee [A][o] and [B][p].\n</div>\n\n[p]: math\n\n[o]: <math>\n",
+            ((5, "math"), (7, "math")),
+            (),
+        ),
+        (
+            "<div>\nSee [B][p] and [A](\n<x>).\n</div>\n\n[p]: x\n",
+            {"x": "../x"},
+            "<div>\nSee [B][p] and [A](\n<x>).\n</div>\n\n[p]: x\n",
+            ((3, "x"), (6, "x")),
+            (),
+        ),
         # A place holding a link's text and label keeps them, so the readers read the link through its label's
         # definition, which is named, and not through the one its text would name.
         (
@@ -2060,7 +2097,8 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((2, "math/x.md"), (5, "math/x.md")),
             ((9, "math/x.md"),),
         ),
-        # A place whose words outside square brackets are all in a comment takes the name before the comment.
+        # A place whose words outside square brackets are all in a comment takes the name before the comment, inside the
+        # angle brackets it is written in, and after a '<' it ends with.
         (
             "See [A][o].\n\n<div>\n[o]: [[Note]]<!--TODO-->\n</div>\n",
             {"[[Note]]": "../a/[[Note]]", "[[Note]]<!--TODO-->": "../a/[[Note]]<!--TODO-->"},
@@ -2073,6 +2111,28 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             {"[[Note]]": "../a/[[Note]]", "[[Note]]<!--": "../a/[[Note]]<!--"},
             "<div>\nSee [A]([[Note]]<!-- c -->).\n</div>\n",
             ((2, "[[Note]]"),),
+            (),
+        ),
+        (
+            "<div>\nSee [A][o].\n</div>\n\n[o]: <[[Note]]<!--TODO-->>\n",
+            {"[[Note]]": "../a/[[Note]]", "<[[Note]]<!--TODO-->>": "../a/<[[Note]]<!--TODO-->>"},
+            "<div>\nSee [A][o].\n</div>\n\n[o]: <[[Note]]<!--TODO-->>\n",
+            ((5, "[[Note]]"),),
+            (),
+        ),
+        (
+            "<div>\nSee [A][o].\n</div>\n\n[o]: [[N]]<\n",
+            {"[[N]]<": "../a/[[N]]<"},
+            "<div>\nSee [A][o].\n</div>\n\n[o]: [[N]]<\n",
+            ((5, "[[N]]<"),),
+            (),
+        ),
+        # The readers read a destination only up to a code span in it: it is asked with its first word, and named there.
+        (
+            "<div>\nSee [A](\nx`y`.md) here.\n</div>\n",
+            {"x": "../x", "x`y`.md": "../x`y`.md"},
+            "<div>\nSee [A](\nx`y`.md) here.\n</div>\n",
+            ((3, "x"),),
             (),
         ),
     ],
