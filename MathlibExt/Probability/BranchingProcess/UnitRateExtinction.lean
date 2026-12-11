@@ -124,6 +124,7 @@ theorem IsFirstSplitLaw.survival_equation {ν : Measure ℕ} [IsProbabilityMeasu
     ring
   refine ⟨by simpa [hsurv] using sub_pos.mpr hlt, ?_⟩
   simp only [hsurv, sub_sub_cancel]
-  convert hD.const_sub 1 using 1 <;> ring
+  convert hD.const_sub 1 using 1
+  ring
 
 end MathlibExt.Probability.BranchingTime
