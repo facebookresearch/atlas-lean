@@ -45,10 +45,11 @@ $s>1$ is irreducible precisely when it divides $X^{q^s}-X$ and is coprime to $X^
 for each prime $p$ dividing $s$. In particular $s/p=1$ is a genuine test. No leading
 coefficient condition is needed in this divisibility formulation.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98 (corrected
-deterministic acceptance condition). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and preceding discussion, pp. 97–98. The
+printed loop excludes 1 and s. Here the corrected certificate checks s/p for every prime
+divisor p of s, including 1 when s is prime; the divisibility criterion needs no monicity. -/
 theorem irreducible_iff_prime_quotient [Finite F] (f : F[X]) (hs : 1 < f.natDegree) :
     Irreducible f ↔ f ∣ X ^ (Nat.card F ^ f.natDegree) - X ∧
       ∀ p ∈ f.natDegree.primeFactors, IsCoprime f (X ^ (Nat.card F ^ (f.natDegree / p)) - X) := by
@@ -68,10 +69,11 @@ theorem irreducible_iff_prime_quotient [Finite F] (f : F[X]) (hs : 1 < f.natDegr
 at the indeterminate. Each subsequent entry is the monic-division remainder of the $q$th
 power of the previous entry modulo $f$. The certificate uses this chain only for monic $f$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98 (modular form of its polynomial
-checks). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98. It tests gcds against Frobenius
+powers minus X; the iterated reduction modulo a monic candidate is the implementation defined
+here. -/
 @[expose] noncomputable def residue (f : F[X]) (q : ℕ) : ℕ → F[X]
   | 0 => X
   | n + 1 => (residue f q n ^ q) %ₘ f
@@ -97,9 +99,11 @@ field of size $q$. Check divisibility of the last residue minus $X$ by $f$. At e
 $s/p$ for a prime factor $p$ of $s$, compute the Euclidean gcd of $f$ and the residue minus
 $X$ and check that it is a unit (equivalently its monic normalization is one).
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98 (finite acceptance check). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1, p. 98. The printed proper-divisor loop
+omits index 1; this corrected modular test uses s/p for prime p dividing s and includes the
+linear-factor test. -/
 @[expose] noncomputable def accepts [DecidableEq F] (f : F[X]) : Bool :=
   let s := f.natDegree
   let q := Nat.card F
@@ -109,10 +113,11 @@ version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98 (finite accept
 /-- **Exact acceptance.** For a finite field with decidable equality and a monic candidate
 of degree greater than one, the modular test accepts exactly the irreducible candidates.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98 (candidate
-verification, without a bit-complexity bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98. The book
+describes Las Vegas sampling in expected polynomial time. Exact acceptance is proved here for
+the corrected prime-quotient test, not for the literal printed loop. -/
 theorem accepts_iff [Finite F] [DecidableEq F] (f : F[X]) (hf : f.Monic) (hs : 1 < f.natDegree) :
     accepts f = true ↔ Irreducible f := by
   rw [irreducible_iff_prime_quotient f hs]
@@ -127,10 +132,11 @@ theorem accepts_iff [Finite F] [DecidableEq F] (f : F[X]) (hf : f.Monic) (hs : 1
 coefficients below the leading term range freely. Adjoining $X^s$ gives a bijection from
 coefficient words to monic degree-$s$ polynomials.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98 (bounded
-restarts). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1, line 3, p. 98. It samples the lower
+coefficients uniformly over a finite field. The coefficient-word bijection is formalized here
+over any field; it is not a restart bound. -/
 @[expose] noncomputable def candidateEquiv (F : Type*) [Field F] (s : ℕ) :
     (Fin s → F) ≃ {f : F[X] // f.Monic ∧ f.natDegree = s} :=
   (degreeLTEquiv F s).symm.toEquiv.trans (monicEquivDegreeLT s).symm
@@ -148,10 +154,11 @@ version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98 (finite restar
 /-- **Soundness after restarts.** For a finite field with decidable equality and target degree
 $s>1$, any coefficient word returned from a finite batch gives a monic irreducible of degree $s$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98
-(correctness on return). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, p. 98. The source
+aims to return a monic irreducible by repeated sampling; soundness of the finite batch using
+the corrected candidate test is proved here. -/
 theorem firstPassing_sound [Finite F] [DecidableEq F] {s : ℕ} (hs : 1 < s)
     {xs : List (Fin s → F)} {a : Fin s → F} (h : firstPassing xs = some a) :
     Irreducible (candidateEquiv F s a).val :=
@@ -163,10 +170,11 @@ theorem firstPassing_sound [Finite F] [DecidableEq F] {s : ℕ} (hs : 1 < s)
 over a finite field with decidable equality. For degree $s>1$, the probability of obtaining no
 candidate equals the $N$th power of the one-draw reducibility probability.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98
-(independent restarts; no runtime claim). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98. The book
+repeats independent samples until success and gives expected running time. The exact Nth-power
+failure mass for a fixed batch is derived here. -/
 theorem restart_failure_mass [Fintype F] [DecidableEq F] (s N : ℕ) (hs : 1 < s) :
     let P := PMF.uniformFintype (Fin s → F)
     ((P.iidTuple N).map (fun w ↦ firstPassing (List.ofFn w))) none =
@@ -212,10 +220,11 @@ private theorem exists_good_word [Finite F] (s : ℕ) (hs : 1 < s) :
 uniform draws of the $s$ lower coefficients, the probability of exhausting a batch tends to
 zero as the number of draws grows. Every reported result passes the irreducibility check.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98
-(probabilistic correctness, without a complexity estimate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §§5.1.1–5.1.2, Theorem 5.1.9 and Corollary 5.1.11, pp. 97–98.
+The source discusses irreducible density and unbounded sampling. Convergence of the
+bounded-batch failure probability to zero for fixed degree is proved here. -/
 theorem tendsto_restart_failure_zero [Fintype F] [DecidableEq F] (s : ℕ) (hs : 1 < s) :
     let P := PMF.uniformFintype (Fin s → F)
     Filter.Tendsto (fun N ↦ ((P.iidTuple N).map (fun w ↦ firstPassing (List.ofFn w))) none)
