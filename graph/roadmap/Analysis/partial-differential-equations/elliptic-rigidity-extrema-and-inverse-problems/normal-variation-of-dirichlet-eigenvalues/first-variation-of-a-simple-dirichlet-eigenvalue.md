@@ -23,7 +23,7 @@ The eigenfunction need not be normalized. The integral uses the signed inward sp
 
 ## Expansion
 
-Attach the justification for differentiating a simple Dirichlet eigenpair under smooth domain motion in the first-order argument for Theorem 13.1.8, p. 363.
+Attach an independent justification of differentiability of a simple Dirichlet eigenpair under smooth domain motion; Ivrii’s proof of Theorem 13.1.8, p. 363, uses its first-order variation and does not establish that perturbation result.
 
 ## Related topics
 
