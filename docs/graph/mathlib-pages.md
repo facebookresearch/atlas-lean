@@ -2,9 +2,9 @@
 
 The full website, kept as the workflow's `blueprint-site-full` artifact for
 hosting outside GitHub Pages, has a page for every Mathlib module of the graph's
-[Mathlib layer](../mathlib-layer.md), grouped by the topics of
+[Mathlib layer](mathlib-layer.md), grouped by the topics of
 `scripts/taxonomy.json`, and links the ATLAS statements to the Mathlib
-declarations they use. `scripts/build_mathlib_pages.py` writes it from the built
+declarations they use. `scripts/website/build_mathlib_pages.py` writes it from the built
 website and the layer's `mathlib-graph` artifact of the same revision. These
 pages are build outputs, never committed: about 1 GB of HTML. GitHub Pages gets
 them too, stored gzipped ([The GitHub Pages
@@ -49,7 +49,7 @@ its exact name as the link's title:
 [double sums](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/BigOperators/Group/Finset/Sigma.lean#L120 "Finset.sum_comm")
 ```
 
-`python scripts/mathlib_link.py GRAPH NAME...` prints such links from the
+`python scripts/website/mathlib_link.py GRAPH NAME...` prints such links from the
 `mathlib-graph` artifact and refuses a name that is not a node. The address
 works on every website, with or without Mathlib pages. Do not link with a custom
 `mathlib:` scheme, which Autoform refuses to publish, or with the Mathlib
@@ -73,7 +73,7 @@ pin.
   per Mathlib page.
 
 The build reads ATLAS only from the built website, through its catalog
-`dependencies/index.json`, never from `blueprint/`: a page the website does not
+`dependencies/index.json`, never from `graph/`: a page the website does not
 publish is never named, credited or counted. `check` requires each changed ATLAS
 page to restore to its original bytes, and every link the Mathlib pages hold or
 the build adds to lead to an existing file and anchor.
@@ -114,7 +114,7 @@ Authors write rows and reviewers check them. This proposes a row, with a target
 traced by its modules, for each index route of the base that the checkout lacks:
 
 ```sh
-python scripts/build_mathlib_pages.py moves --base origin/main --graph mathlib-graph
+python scripts/website/build_mathlib_pages.py moves --base origin/main --graph mathlib-graph
 ```
 
 `--at <commit>` proposes across one commit of `main`, `--write <slug>` puts the
@@ -143,8 +143,8 @@ A target that shares no module with the row makes a plain notice. A refused row
 reserves nothing. Judging recomputes plans on the run's graph, so a new row
 whose commits have other universe inputs than the graph's is refused: the
 `mathlib` entry of `lake-manifest.json`, `lean-toolchain`,
-`scripts/dump_mathlib_dependencies.lean`, `scripts/extract_mathlib_graph.py` and
-`scripts/extract_v2_lean_dependencies.py`. What cannot be read leaves the row,
+`scripts/website/dump_mathlib_dependencies.lean`, `scripts/website/extract_mathlib_graph.py` and
+`scripts/graph/extract_v2_lean_dependencies.py`. What cannot be read leaves the row,
 and every row judged after it, unresolved, neither honoured nor refused.
 
 A pull request that changes only the record does not build the website, so its
@@ -152,7 +152,7 @@ description carries the receipt of this command for its exact head, which
 reviewers check against the pull request and the CI artifact:
 
 ```sh
-python scripts/build_mathlib_pages.py check-moves --base <base> --graph <graph>
+python scripts/website/build_mathlib_pages.py check-moves --base <base> --graph <graph>
 ```
 
 `check-moves` judges the head commit's tree, not the working tree. `--graph` is
@@ -188,9 +188,9 @@ fails `build`.
 After the website and the layer are built:
 
 ```sh
-python -m unittest scripts.test_build_mathlib_pages
-python scripts/build_mathlib_pages.py build site mathlib-graph site-full
-python scripts/build_mathlib_pages.py check site mathlib-graph site-full
+python -m unittest scripts.website.test_build_mathlib_pages
+python scripts/website/build_mathlib_pages.py build site mathlib-graph site-full
+python scripts/website/build_mathlib_pages.py check site mathlib-graph site-full
 ```
 
 `build` needs the website's MkDocs environment and refuses a layer of another

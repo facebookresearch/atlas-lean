@@ -98,6 +98,17 @@ private theorem mem_eqPowGrammar_rules {α : Type*} [DecidableEq α]
   · exact Finset.mem_insert_self _ _
   · exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
 
+/-- Wrapping the word $a^n b^n$ between a letter $a$ and a letter $b$ gives $a^{n+1} b^{n+1}$. -/
+private theorem singleton_append_eqPow_append_singleton {α : Type*} (a b : α) (n : ℕ) :
+    [a] ++ ((List.replicate n a ++ List.replicate n b) ++ [b]) =
+      List.replicate (n + 1) a ++ List.replicate (n + 1) b := by
+  calc [a] ++ ((List.replicate n a ++ List.replicate n b) ++ [b])
+      = ([a] ++ List.replicate n a) ++ (List.replicate n b ++ [b]) := by
+        simp only [List.append_assoc]
+    _ = List.replicate (n + 1) a ++ List.replicate (n + 1) b := by
+        rw [List.replicate_succ, List.replicate_succ']
+        rfl
+
 /-- **The grammar $S \to aSb \mid \varepsilon$ generates $a^n b^n$.** For letters $a$ and $b$ of an
 alphabet with decidable equality, the language of the context-free grammar with a single
 nonterminal $S$, its start symbol, and the two rules $S \to aSb$ and $S \to \varepsilon$ is the
@@ -123,17 +134,8 @@ theorem eqPowGrammar_language {α : Type*} [DecidableEq α] (a b : α) :
       rw [Language.mem_one] at hy₃
       subst hy₃
       refine ⟨n + 1, ?_⟩
-      have e1 : [a] ++ List.replicate n a = List.replicate (n + 1) a := by
-        rw [List.replicate_succ]; rfl
-      have e2 : List.replicate n b ++ [b] = List.replicate (n + 1) b :=
-        List.replicate_succ'.symm
-      calc [a] ++ ((List.replicate n a ++ List.replicate n b) ++
-              ([b] ++ []))
-          = ([a] ++ List.replicate n a) ++
-              (List.replicate n b ++ [b]) := by
-            simp only [List.append_assoc, List.append_nil]
-        _ = List.replicate (n + 1) a ++ List.replicate (n + 1) b := by
-            rw [e1, e2]
+      rw [List.append_nil]
+      exact singleton_append_eqPow_append_singleton a b n
     · intro w hw
       simp only [evalForm_nil] at hw
       have hw0 : w = [] := hw
@@ -150,22 +152,7 @@ theorem eqPowGrammar_language {α : Type*} [DecidableEq α] (a b : α) :
       | succ n ih =>
         have hform := (Yields.terminal a Yields.nil).append
           (ih.append (Yields.terminal b Yields.nil))
-        have e1 : [a] ++ List.replicate n a =
-            List.replicate (n + 1) a := by
-          rw [List.replicate_succ]; rfl
-        have e2 : List.replicate n b ++ [b] =
-            List.replicate (n + 1) b := List.replicate_succ'.symm
-        have eword : [a] ++ ((List.replicate n a ++
-              List.replicate n b) ++ [b]) =
-            List.replicate (n + 1) a ++ List.replicate (n + 1) b := by
-          calc [a] ++ ((List.replicate n a ++ List.replicate n b) ++
-                  [b])
-              = ([a] ++ List.replicate n a) ++
-                  (List.replicate n b ++ [b]) := by
-                simp only [List.append_assoc]
-            _ = List.replicate (n + 1) a ++ List.replicate (n + 1) b := by
-                rw [e1, e2]
-        rw [eword] at hform
+        rw [singleton_append_eqPow_append_singleton a b n] at hform
         exact yields_of_rule (mem_eqPowGrammar_rules a b).1 hform
     exact mem_language_iff_yields.mpr (hy n)
 
