@@ -25,6 +25,7 @@ extends to a continuous linear map on signed integrable spectra.
 
 ## ii. Key results
 
+* `TrichromaticModel.lo_lt_hi` shows that a model needs an interval of positive length.
 * `TrichromaticModel.response_apply` gives the three component integrals.
 * `TrichromaticModel.response_nonneg` gives nonnegativity for lights.
 * `TrichromaticModel.matches_add` and `TrichromaticModel.matches_scale` give the matching laws.
@@ -52,7 +53,9 @@ open scoped ENNReal NNReal BigOperators
 noncomputable section
 
 /-- The three cone sensitivity functions on `[lo, hi]`, taken up to equality almost everywhere
-for restricted Lebesgue measure. Nonnegativity and linear independence refer to these classes. -/
+for restricted Lebesgue measure. Nonnegativity and linear independence refer to these classes.
+Linear independence forces `lo < hi` (`TrichromaticModel.lo_lt_hi`): for `hi ≤ lo` the interval
+is Lebesgue-null and there is no model. -/
 structure TrichromaticModel (lo hi : ℝ) where
   /-- The three sensitivity functions (long, medium, short wavelength). -/
   sensitivity : Fin 3 → Lp ℝ ∞ (volume.restrict (Set.Icc lo hi))
@@ -89,6 +92,20 @@ end Light
 namespace TrichromaticModel
 
 /-! ## A. Spectra, responses and chromaticity -/
+
+/-- A model needs a wavelength interval of positive length: for `hi ≤ lo` the interval is
+Lebesgue-null, every sensitivity class vanishes, and three vanishing classes are not linearly
+independent (derived here). -/
+lemma lo_lt_hi (M : TrichromaticModel lo hi) : lo < hi := by
+  by_contra h
+  have hμ : volume.restrict (Set.Icc lo hi) = 0 := by
+    rw [Measure.restrict_eq_zero, Real.volume_Icc, ENNReal.ofReal_eq_zero]
+    linarith [not_lt.mp h]
+  have h0 : M.sensitivity 0 = 0 := by
+    apply Lp.ext
+    rw [Filter.EventuallyEq, ae_eq_bot.2 hμ]
+    exact Filter.eventually_bot
+  exact M.sensitivity_independent.ne_zero 0 h0
 
 /-- **Trichromatic linear model of color matching.** The signed response `r(I)` is the continuous
 linear map from `L¹` to `ℝ³` obtained by integrating the product of `I` and each of the three
@@ -128,16 +145,18 @@ lemma matches_add (M : TrichromaticModel lo hi) {I J : Light lo hi} (h : M.Match
   change M.response I.val = M.response J.val at h
   simp only [Matches, Light.add, map_add, h]
 
-/-- A match is preserved by common nonnegative rescaling. Grassmann (1853), as reported in
-[*Color mixture*, § "Conventional mixture of light"](http://www.scholarpedia.org/article/Color_mixture),
-records proportionality for positive scales; the zero scale follows from linearity. -/
+/-- A match is preserved by common nonnegative rescaling. H. Grassmann, *Zur Theorie der
+Farbenmischung*, Annalen der Physik 165 (1853) 69–84,
+[doi:10.1002/andp.18531650505](https://doi.org/10.1002/andp.18531650505), as reported by
+R. Kuehni, [*Color mixture*](http://www.scholarpedia.org/article/Color_mixture), Scholarpedia
+6(1):10686 (2011), § "Conventional mixture of light", records proportionality for positive
+scales. The case `c = 0` is derived here. -/
 lemma matches_scale (M : TrichromaticModel lo hi) {I J : Light lo hi} (h : M.Matches I J)
     (c : ℝ≥0) : M.Matches (I.scale c) (J.scale c) := by
   change M.response I.val = M.response J.val at h
   simp only [Matches, Light.scale, map_smul, h]
 
 /-- Chromaticity divides the response by its component sum, leaving the zero response undefined.
-The sum is positive for a nonzero response because all three components are nonnegative.
 Feynman et al., §35–4, describes the projection after common intensity normalization. -/
 noncomputable def chromaticity (M : TrichromaticModel lo hi) (I : Light lo hi) :
     Option (Fin 3 → ℝ) := by
