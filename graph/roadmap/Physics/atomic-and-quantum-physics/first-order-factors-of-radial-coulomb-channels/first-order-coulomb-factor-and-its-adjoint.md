@@ -22,8 +22,8 @@ The normalization is for the reduced radial measure $dr$.
 
 ## Expansion
 
-Attach the first-order maximal/minimal domain and endpoint product criterion used in (10.69)–(10.70), referred to Problem 9.3, p. 222, including existence of the two boundary limits.
+Attach the first-order maximal/minimal domain and endpoint product criterion used in (10.69)–(10.70), including existence of the two boundary limits; this criterion is posed as an exercise in Problem 9.3, p. 222.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=281), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.4, (10.69)–(10.72), pp. 269–270. The closedness and adjoint-domain description are stated on p. 269 with the first-order endpoint calculation referred to Problem 9.3, p. 222. The kernels and normalization are stated on p. 270.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=281), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.4, (10.69)–(10.72), pp. 269–270. The closedness and adjoint-domain description are stated on p. 269; the first-order endpoint calculation is posed as an exercise in Problem 9.3, p. 222. The kernels and normalization are stated on p. 270.
