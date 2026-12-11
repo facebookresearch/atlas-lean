@@ -99,7 +99,9 @@ example : ∃ B H : ℝ → ℝ, (colony 6 0 (by norm_num) (by norm_num)).IsSolu
     simp only [one_mul, integral_exp, Real.exp_zero, he]
     norm_num
   have hc : p.r * p.survival / (2 * Real.sqrt p.K) < p.dh := by
-    norm_num [p, Parameters.survival, colony, he]
+    have hs : Real.sqrt (4 : ℝ) = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    norm_num [p, Parameters.survival, colony, he, hs]
   obtain ⟨B, H, hsol, hB, hH, hlim⟩ := p.extinction_from_history hh hc
   have hz : (0 : ℝ) ∈ Set.Icc (-p.τ) 0 := ⟨neg_nonpos.mpr p.τ_pos.le, le_rfl⟩
   have hl : -p.τ ∈ Set.Icc (-p.τ) 0 := ⟨le_rfl, hz.1⟩
