@@ -2,25 +2,19 @@
 
 Minimizing $\mathrm{MFPT}(r) = (e^{\sqrt{r/D}\,x_0} - 1)/r$ in the dimensionless variable $z = \sqrt{r/D}\,x_0 > 0$ yields the exact transcendental equation $z/2 = 1 - e^{-z}$ with a unique positive solution $z^* \approx 1.593624$ giving the unique optimal resetting rate $r^* = (z^*)^2 D / x_0^2$.
 
-Fix diffusivity $D > 0$ and initial distance $x_0 > 0$, and introduce the dimensionless resetting parameter $z = \sqrt{r / D}\,x_0 > 0$ (so $r = D z^2 / x_0^2$). Then
+Fix diffusivity $D > 0$ and initial distance $x_0 > 0$. For a resetting rate $r > 0$, let $\mathrm{MFPT}(r)$ be the mean first-passage time to $0$ of a one-dimensional Brownian motion with diffusivity $D$ started at $x_0$ and subject to Poisson resetting to $x_0$ at rate $r$, and introduce the dimensionless resetting parameter $z = \sqrt{r / D}\,x_0 > 0$ (so $r = D z^2 / x_0^2$). Then
 
 $$
 \mathrm{MFPT}(r) = \frac{x_0^2}{D}\,g(z), \qquad g(z) = \frac{e^z - 1}{z^2} \quad (z > 0).
 $$
 
-Differentiating gives
-
-$$
-g'(z) = \frac{2 e^z}{z^3}\,h(z), \qquad h(z) = \frac{z}{2} - 1 + e^{-z} \quad (z > 0).
-$$
-
-Because $h(0) = 0$, $h'(z) = \frac{1}{2} - e^{-z}$ changes sign strictly once at $z = \ln 2$, $h''(z) = e^{-z} > 0$ (strict convexity), $h(\ln 2) = \frac{\ln 2 - 1}{2} < 0$, and $\lim_{z \to \infty} h(z) = +\infty$, the transcendental equation
+The transcendental equation
 
 $$
 \frac{z}{2} = 1 - e^{-z}
 $$
 
-has a unique strictly positive root $z^* \in (\ln 2, 2)$, given explicitly via the principal Lambert $W$ branch by $z^* = 2 + W_0(-2 e^{-2}) \approx 1.5936242600$. Moreover $g'(z) < 0$ on $(0, z^*)$ and $g'(z) > 0$ on $(z^*, \infty)$ with $g''(z^*) = \frac{2 e^{z^*}(\frac{1}{2} - e^{-z^*})}{(z^*)^3} > 0$. Therefore $r \mapsto \mathrm{MFPT}(r)$ attains its unique finite global minimum on $(0, \infty)$ at
+has a unique strictly positive root $z^* \in (\ln 2, 2)$, given explicitly via the principal Lambert $W$ branch by $z^* = 2 + W_0(-2 e^{-2}) \approx 1.5936242600$. Moreover $g'(z) < 0$ on $(0, z^*)$ and $g'(z) > 0$ on $(z^*, \infty)$ with $g''(z^*) = \frac{2 e^{z^*}(\frac{1}{2} - e^{-z^*})}{(z^*)^3} > 0$. The map $r \mapsto \mathrm{MFPT}(r)$ attains its unique finite global minimum on $(0, \infty)$ at
 
 $$
 r^* = \frac{(z^*)^2 D}{x_0^2} \approx 2.539638\,\frac{D}{x_0^2}, \qquad \mathrm{MFPT}(r^*) = \frac{x_0^2}{D}\,\frac{1}{z^*(2 - z^*)} \approx 1.544139\,\frac{x_0^2}{D}.
