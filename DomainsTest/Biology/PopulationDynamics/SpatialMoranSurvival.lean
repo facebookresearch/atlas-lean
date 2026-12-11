@@ -33,7 +33,8 @@ example : 1 - extinctionWithin 2 (StatMech.Lattice.candFinset 2 0) 1 {0} = 8 / 1
 
 -- At the same fitness two, biased-voter singleton survival is one half, not two fifths.
 example : 1 - (⨆ t, voterExtinctionWithin 2 t {(0 : StatMech.Lattice.Site 2)}) = 1 / 2 := by
-  simpa using voter_survival_singleton (d := 2) (by decide) (β := 1) (by norm_num) 0
+  simpa only [show (1 : ℝ) + 1 = 2 by norm_num] using
+    voter_survival_singleton (d := 2) (by decide) (β := 1) (by norm_num) 0
 
 -- The size reduction also applies to two sites separated by a gap.
 example : (⨆ t, voterExtinctionWithin 2 t
