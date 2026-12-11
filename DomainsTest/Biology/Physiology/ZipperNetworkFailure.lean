@@ -137,9 +137,7 @@ example (r p : Position) (cap : {h : ℝ // 0 < h}) :
   have path (n : ℕ) : annealPath tips r ∅ cap p (fun _ => restSweep p) n = some p := by
     induction n with
     | zero => rfl
-    | succ n ih =>
-      rw [annealPath, ih]
-      exact full
+    | succ n ih => simp only [annealPath, ih, Option.bind_some, full]
   refine ⟨by norm_num, 10, ⟨⟨le_rfl, ?_⟩, ?_⟩, path 10⟩
   · intro j
     exact ⟨p, p, path _, path _, by simp [he, QuietSweepChange]⟩
