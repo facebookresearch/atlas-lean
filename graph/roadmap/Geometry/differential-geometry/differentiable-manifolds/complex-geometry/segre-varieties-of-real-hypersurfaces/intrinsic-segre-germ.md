@@ -13,8 +13,8 @@ For a real-analytic hypersurface $M$ and $p\in M$, the local Segre representativ
 
 ## Expansion
 
-Attach the vanishing-on-the-complexification assertion and the resulting local equality of the two regular zero hypersurfaces before slicing (Proposition 3.2.8 and the discussion after its proof, pp. 112–114; §6.8, p. 199).
+Attach the vanishing assertion of Proposition 3.2.8, p. 113, whose proof is posed as an exercise in Exercise 3.2.7, p. 114, and the subsequent local equality of regular complexifications used before slicing on p. 199.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.8, pp. 198–199, discussion before Figure 6.11; §3.2, Proposition 3.2.8, pp. 112–114.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, §6.8, pp. 198–199](https://www.jirka.org/scv/scv.pdf#page=198), for independence of the germ. The last assertion of [§3.2, Proposition 3.2.8, pp. 112–114](https://www.jirka.org/scv/scv.pdf#page=112), states vanishing on the complexification; its proof is posed as an exercise in Exercise 3.2.7. The discussion on p. 114 gives equality of the regular complexified hypersurfaces locally.
