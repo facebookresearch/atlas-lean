@@ -33,5 +33,5 @@ For two normal intermediate fields, Mathlib proves that [restriction to the two 
 
 ## Sources
 
-- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 3, Proposition 3.21, pp. 41–42.
-- Keith Conrad, [*The Galois Correspondence at Work*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoiscorrthms.pdf), PDF of 5 April 2025, Theorem 2.1(b), p. 2, for the description of the image.
+- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 3, Proposition 3.21, pp. 41–42, for the Galois intersection and compositum and the restriction isomorphism.
+- Keith Conrad, [*The Galois Correspondence at Work*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoiscorrthms.pdf), Theorem 2.1(b), p. 2, for the condition that the two restrictions agree on the intersection.
