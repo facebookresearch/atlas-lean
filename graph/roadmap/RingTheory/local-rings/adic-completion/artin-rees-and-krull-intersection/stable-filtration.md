@@ -8,5 +8,5 @@ For the alternative characterization in Altman–Kleiman §20.11, see [the equiv
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, [September 3, 2012 version](https://web.mit.edu/18.705/www/12Nts.pdf), §20.11, p. 103.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, [September 3, 2012 version](https://web.mit.edu/18.705/www/12Nts.pdf), §20.11, p. 103, for filtrations with $F_0=M$; the definition here drops that condition, as Mathlib does.
 - Formal statement: [Ideal.Filtration.Stable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Filtration.lean#L172 "Ideal.Filtration.Stable").
