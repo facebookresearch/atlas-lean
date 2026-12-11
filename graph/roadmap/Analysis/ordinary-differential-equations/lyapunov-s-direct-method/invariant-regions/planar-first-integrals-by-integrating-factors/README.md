@@ -1,6 +1,6 @@
 # Planar first integrals by integrating factors
 
-A planar equation can have a potential after multiplication by a function of position. The pages below describe how to find such a factor and where it can be used.
+The pages here define exact planar equations and integrating factors, give the differential equation an integrating factor satisfies and the one-coordinate tests, and give an example where the factor excludes the zero solution.
 
 - [Exact first-order equation in the plane](exact-first-order-equation-in-the-plane.md)
 - [Integrating factor for a planar differential equation](planar-integrating-factor.md)
