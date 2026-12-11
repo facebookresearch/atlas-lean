@@ -14,11 +14,11 @@ The Artin–Mazur zeta functions $\zeta_h(z)=\exp\bigl(\sum_{n\ge1}\operatorname
 
 $$\zeta_{\sigma_t}(z)=\frac{\gamma}{(1-\gamma z)(\gamma+z)(1+z)},\qquad \zeta_f(z)=\frac{\gamma(1+z)(1-z)}{(1-\gamma z)(\gamma+z)}.$$
 
-**Five rectangles for $M=\begin{pmatrix}2&1\\1&1\end{pmatrix}$.** Benoist and Paulin (§12.3) cut $\mathbb T^2$ into two rectangles $S_0,S_1$ with sides parallel to the stable and unstable lines and on their projections, and take for $R_1,\dots,R_5$ the connected components of the sets $f_M^{-1}(\mathring S_i)\cap\mathring S_j$. These rectangles are not small. They satisfy a modified Markov condition: if $x\in\mathring R_\alpha$ and $f_M(x)\in\mathring R_\beta$, then $f_M(W^s_{R_\alpha}(x))=W^s_{R_\beta}(f_M(x))\cap f_M(R_\alpha)$ and $W^u_{R_\beta}(f_M(x))=f_M(W^u_{R_\alpha}(x))\cap R_\beta$. With their numbering, the incidence matrix is
+**Five rectangles for $M=\begin{pmatrix}2&1\\1&1\end{pmatrix}$.** Benoist and Paulin (§12.3) cut $\mathbb T^2$ into two rectangles $S_0,S_1$ with sides parallel to the stable and unstable lines and on their projections, and take for $R_1,\dots,R_5$ the closed rectangles whose interiors are the connected components of the sets $f_M^{-1}(\mathring S_i)\cap\mathring S_j$. These rectangles are not small. They satisfy a modified Markov condition: if $x\in\mathring R_\alpha$ and $f_M(x)\in\mathring R_\beta$, then $f_M(W^s_{R_\alpha}(x))=W^s_{R_\beta}(f_M(x))\cap f_M(R_\alpha)$ and $W^u_{R_\beta}(f_M(x))=f_M(W^u_{R_\alpha}(x))\cap R_\beta$. Here, for a rectangle $R$ and a point $x\in R$, $W^s_R(x)$ and $W^u_R(x)$ are the stable and unstable leaves of $x$ in $R$ (Benoist and Paulin, §12.2). With their numbering, the incidence matrix is
 
 $$A'=\begin{pmatrix}1&1&1&0&0\\1&1&1&0&0\\0&0&0&1&1\\1&1&1&0&0\\0&0&0&1&1\end{pmatrix}.$$
 
-The number of points of $\mathbb T^2$ fixed by $f_M^n$ is $k^{2n}+k^{-2n}-2$, where $k$ is the golden ratio.
+For every $n\ge1$, the number of points of $\mathbb T^2$ fixed by $f_M^n$ is $k^{2n}+k^{-2n}-2$, where $k$ is the golden ratio.
 
 ## Expansion
 
@@ -26,17 +26,17 @@ Compare the two transition matrices, their fixed-word counts, and the periodic p
 
 ## Depends on
 
-- [The torus as a product of circles](../../ergodic-theory/lax-approximation-theorem/torus.md)
-- [The bilateral full shift](../full-shift-and-cellular-automata/full-shift-space.md)
-- [The unit shift](../full-shift-and-cellular-automata/unit-shift.md)
-- [Subshifts specified by finite constraints](../decision-problems-for-subshifts-of-finite-type/subshifts-of-finite-type-on-groups.md)
+- [Torus](../../ergodic-theory/lax-approximation-theorem/torus.md)
+- [Full shift space](../full-shift-and-cellular-automata/full-shift-space.md)
+- [Unit shift](../full-shift-and-cellular-automata/unit-shift.md)
+- [Subshifts of finite type on a finitely generated group](../decision-problems-for-subshifts-of-finite-type/subshifts-of-finite-type-on-groups.md)
 
 ## Proof depends on
 
-- [Baire's theorem](../../../Topology/general-topology/baire-category-theorem.md)
-- [Smith normal form for a sublattice](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
+- [Baire category theorem for completely pseudometrizable spaces](../../../Topology/general-topology/baire-category-theorem.md)
+- [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 
 ## Sources
 
-- Université Paris-Saclay (Orsay), *Dynamical Systems 2026*, [TD 3: Hyperbolic maps, symbolic dynamics and zeta-functions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026.pdf), exercises 1 and 2, p. 1, with [solutions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026_corr.pdf), pp. 1–4: the three-rectangle coding for $A$, its transition matrix and eigenvalues, the periodic counts and the two zeta functions (pp. 1–2), and the horseshoe (pp. 2–4).
+- Université Paris-Saclay (Orsay), *Dynamical Systems 2026*, [TD 3: Hyperbolic maps, symbolic dynamics and zeta-functions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026.pdf), Exercise 1(a–d), p. 1, with [solutions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026_corr.pdf), pp. 1–2: the three-rectangle coding for $A$, its transition matrix and eigenvalues, the periodic counts and the two zeta functions.
 - Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.3, pp. 135–138, for the five rectangles, the modified condition and the incidence matrix (p. 138); exercises E.12.66 and E.12.67, p. 142, for the modified coding question and the count of fixed points of $f_M^n$.
