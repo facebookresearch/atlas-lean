@@ -23,7 +23,7 @@ one block for each distinct root $\alpha$ of the gcd, where $m_\alpha$ is its mu
 
 ## Expansion
 
-The proof needs the monomial-basis kernel description by derivative columns, polynomial gcd and root multiplicity, formal differentiation, and the matrix null space after extending scalars.
+The missing proof inputs are the monomial-basis kernel description in §3.1, Theorem 1, and the change-of-basis rule for derivative columns in §3.2, Lemma 1. If $\Phi(t)=(1,t,\ldots,t^{n-1})C$, the needed rule takes the monomial column of order-$j$ derivatives at $\alpha$ to the corresponding column for $\Phi$ by left multiplication by $C^{\mathsf T}$. The statement also needs polynomial gcd, root multiplicity, iterated formal differentiation, and the matrix kernel after extending scalars.
 
 ## Related results
 

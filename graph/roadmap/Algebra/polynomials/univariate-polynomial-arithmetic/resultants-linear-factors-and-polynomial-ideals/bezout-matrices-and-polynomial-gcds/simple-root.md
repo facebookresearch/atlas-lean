@@ -14,7 +14,6 @@ $$\alpha=\frac{\sum_i b_i u_i}{\sum_i a_i u_i}.$$
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 - [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
-- [Common roots and their multiplicities span the Bézout kernel](common-root-kernel.md)
 - [Linear map](../../../../modules/linear-map.md)
 
 ## Proof depends on

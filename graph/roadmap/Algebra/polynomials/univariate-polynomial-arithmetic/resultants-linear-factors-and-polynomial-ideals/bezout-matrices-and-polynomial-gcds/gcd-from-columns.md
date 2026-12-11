@@ -1,6 +1,6 @@
 # Recovering the monic gcd from trailing-column relations
 
-Let $P,Q_1,\ldots,Q_r\in K[t]$ over a field of characteristic zero, with $r\geq1$, $\deg P=n\geq1$ and $\deg Q_j\le n$. Form the vertically stacked Bézout matrix with columns $c_1,\ldots,c_n$ in the monomial basis $1,t,\ldots,t^{n-1}$. Suppose its rank is $n-k$ with $1\le k<n$. In the relations
+Let $P,Q_1,\ldots,Q_r\in K[t]$ over a field of characteristic zero, with $r\geq1$, $\deg P=n\geq1$ and $\deg Q_j\le n$. Form the vertically stacked Bézout matrix with columns $c_1,\ldots,c_n$ in the monomial basis $1,t,\ldots,t^{n-1}$. Suppose its rank is $n-k$ with $0\le k<n$. In the relations
 
 $$c_i=\sum_{j=k+1}^n h_{ji}c_j\qquad(1\le i\le k),$$
 
@@ -8,7 +8,7 @@ use the coefficients of $c_{k+1}$ to form the polynomial
 
 $$t^k+\sum_{i=1}^k h_{k+1,i}\,t^{i-1}.$$
 
-This polynomial is the monic greatest common divisor of $P,Q_1,\ldots,Q_r$.
+This polynomial is the monic greatest common divisor of $P,Q_1,\ldots,Q_r$; when $k=0$, the sum is empty and the polynomial is $1$.
 
 ## Depends on
 

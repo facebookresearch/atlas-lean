@@ -7,7 +7,6 @@ Let $P\in K[t]$ have degree $n\geq1$ over a field $K$ of characteristic zero, an
 - [Field](../../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
-- [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](stacked-rank.md)
 - [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [Submodule](../../../../modules/submodule.md)
 - [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)

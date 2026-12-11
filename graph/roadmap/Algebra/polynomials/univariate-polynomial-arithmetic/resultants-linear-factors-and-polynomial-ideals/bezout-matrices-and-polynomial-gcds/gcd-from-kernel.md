@@ -1,8 +1,10 @@
 # The monic gcd coefficients give a relation on a Bézout kernel basis
 
-Let $P,Q_1,\ldots,Q_r\in K[t]$ over a field of characteristic zero, with $r\geq1$, $\deg P=n\geq1$ and $\deg Q_j\le n$. Write the monic gcd as $D(t)=t^k+d_1t^{k-1}+\cdots+d_k$, with $1\le k<n$. In the monomial basis $1,t,\ldots,t^{n-1}$, stack the matrices $B(P,Q_j)$ vertically. Let the columns of $N\in K^{n\times k}$ be any basis of the kernel of this stack. If $Z$ consists of the first $k+1$ rows of $N$, then
+Let $P,Q_1,\ldots,Q_r\in K[t]$ over a field of characteristic zero, with $r\geq1$, $\deg P=n\geq1$ and $\deg Q_j\le n$. Write the monic gcd as $D(t)=t^k+d_1t^{k-1}+\cdots+d_k$, with $0\le k<n$. In the monomial basis $1,t,\ldots,t^{n-1}$, stack the matrices $B(P,Q_j)$ vertically. Let the columns of $N\in K^{n\times k}$ be any basis of the kernel of this stack. If $Z$ consists of the first $k+1$ rows of $N$, then
 
 $$ (d_k,d_{k-1},\ldots,d_1,1)Z=0.$$
+
+When $k=0$, the coefficient list before the final $1$ is empty and $Z$ has one row and no columns.
 
 ## Depends on
 
