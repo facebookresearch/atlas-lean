@@ -1004,6 +1004,117 @@ theorem reconstructed_hitting_times_law (p : Parameters) (n : ℕ) :
     p.inverseClock (prefixSum (consecutiveGap (orderStatistic z)) k)
   rw [inv]
 
+/-! ### Exchangeability of pendant edges -/
+
+/-- Split a ranked history on `n+2` lineages into its first unordered merger and the ranked
+history on the remaining `n+1` lineages, shifting the chronological coordinate by one.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1. -/
+def splitHistory (n : ℕ) :
+    RankedHistory (n + 2) ≃ LineagePair (n + 2) × RankedHistory (n + 1) :=
+  ((Fin.consEquiv (fun i : Fin (n + 1) => LineagePair (n + 2 - (i : ℕ)))).symm).trans
+    (Equiv.prodCongr (Equiv.cast (by simp)) (Equiv.piCongrRight fun i => Equiv.cast (by
+      congr 1
+      change n + 2 - (i.val + 1) = n + 1 - i.val
+      omega)))
+
+/-- Relabel an unordered merger pair by applying `π` to its two elements.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1. -/
+def permutePair {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (LineagePair n) :=
+  π.finsetCongr.subtypeEquiv (fun s => by simp)
+
+/-- Induced permutation after merging the two partners of `s`. In both labelings delete the
+larger of the two labels and retain the smaller as representative of the new lineage. If `π`
+reverses the partners' relative order, interchange their images before deleting the larger.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1; derived here using
+the smaller-label convention for ranked histories. -/
+def permAfterMerger {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) (s : LineagePair (n + 1)) :
+    Equiv.Perm (Fin n) := by
+  let larger (v : LineagePair (n + 1)) := v.val.max' (Finset.card_pos.mp (v.property ▸ by decide))
+  let a := larger s
+  let b := larger (permutePair π s)
+  let f := π.trans (Equiv.swap (π a) b)
+  have hab : f a = b := by simp [f]
+  let e : {x : Fin (n + 1) // x ≠ a} ≃ {y : Fin (n + 1) // y ≠ b} :=
+    f.subtypeEquiv (fun x => by rw [← hab, f.injective.ne_iff])
+  exact (finSuccAboveEquiv a).trans (e.trans (finSuccAboveEquiv b).symm)
+
+/-- Relabel every pair in a ranked merger history by a permutation of the initial tips. After
+mapping the first pair, keep the smaller partner as the representative in each labeling, delete
+the larger partner, and transport all subsequent choices by the resulting permutation on the
+remaining ranks. With fewer than two tips the history is empty.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.1.2, Algorithm 1; relabeling
+is derived here using the smaller-index convention for ranked histories. -/
+noncomputable def relabelHistory : (n : ℕ) → Equiv.Perm (Fin n) → Equiv.Perm (RankedHistory n)
+  | 0, _ => Equiv.refl _
+  | 1, _ => Equiv.refl _
+  | n + 2, π => (splitHistory n).trans ((Equiv.prodShear (permutePair π) fun s =>
+      relabelHistory (n + 1) (permAfterMerger π s)).trans (splitHistory n).symm)
+
+/-- Every permutation of the initial `n` tip labels preserves the law of the entire ranked
+random-joining history, including subsequent pair choices after the surviving ranks change.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.1.2, Algorithm 1; derived here
+from equal masses of ranked histories. -/
+theorem relabelHistory_preserves (n : ℕ) (π : Equiv.Perm (Fin n)) :
+    MeasurePreserving (relabelHistory n π) (randomJoining n) (randomJoining n) := by
+  let e := relabelHistory n π
+  have hm : Measurable e := Measurable.of_discrete
+  refine ⟨hm, Measure.ext_of_singleton fun h => ?_⟩
+  change ((randomJoining n).map e) {h} = randomJoining n {h}
+  rw [Measure.map_apply hm (measurableSet_singleton _), Equiv.preimage_singleton]
+  simp only [MathlibExt.Biology.PopulationGenetics.Coalescent.randomJoining_singleton]
+
+/-- The pendant CDF of a specified tip: interchange its label with zero in the actual merger
+history, then test whether zero is unmerged at the reconstructed count. The independent lineage
+count does not depend on these tip labels.
+Rates: `0 ≤ μ < λ`.
+Sampling: `0 < ψ ≤ 1`.
+Tag: `i` is one of the `n+1` initial tips; an ordinary pendant edge requires at least two tips.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.2.2, Proposition 3.1. -/
+noncomputable def taggedPendantCDF (p : Parameters) {n : ℕ} (i : Fin (n + 1)) (t : ℝ) : ℝ :=
+  1 - ((thresholdLaw (n + 1)).prod (randomJoining (n + 1))).real
+    {w | relabelHistory (n + 1) (Equiv.swap i 0) w.2 ∈
+      unmergedHistories (n + 1) (reconstructed p w.1 t)}
+
+/-- Every specified tip has the same pendant CDF as tip zero, for all `n+1` initial tips,
+as an equality of functions of time (the probability interpretation is for `t ≥ 0`).
+Rates: `0 ≤ μ < λ`.
+Sampling: `0 < ψ ≤ 1`.
+Tag: any `i : Fin (n+1)`.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.2.2, Proposition 3.1; the
+exchangeability step is derived here from random joining. -/
+theorem taggedPendantCDF_eq (p : Parameters) {n : ℕ} (i : Fin (n + 1)) :
+    taggedPendantCDF p i = pendantCDF p (n + 1) := by
+  funext t
+  let e := relabelHistory (n + 1) (Equiv.swap i 0)
+  have he := relabelHistory_preserves (n + 1) (Equiv.swap i 0)
+  let A : Set ((Fin (n + 1) → ℝ) × RankedHistory (n + 1)) :=
+    {w | w.2 ∈ unmergedHistories (n + 1) (reconstructed p w.1 t)}
+  have hA : MeasurableSet A :=
+    (((measurable_survivors (n + 1) (∫ x in (0 : ℝ)..t, p.rate x)).comp measurable_fst).prodMk
+      measurable_snd) (Set.to_countable {a : ℕ × RankedHistory (n + 1) |
+        a.2 ∈ unmergedHistories (n + 1) a.1}).measurableSet
+  have hM : MeasurePreserving (Prod.map (id : (Fin (n + 1) → ℝ) → _) e)
+      ((thresholdLaw (n + 1)).prod (randomJoining (n + 1)))
+      ((thresholdLaw (n + 1)).prod (randomJoining (n + 1))) :=
+    (MeasurePreserving.id _).prod he
+  exact congrArg (fun m : ENNReal => 1 - m.toReal) (hM.measure_preimage hA.nullMeasurableSet)
+
+/-- In a sample of `n+2` tips, the CDF averaged over a uniformly chosen tip has the pendant
+edge density of Proposition 3.1, `2ψλ(λ−μ)³ exp((λ−μ)t) / (ψλ exp((λ−μ)t)−μ+λ(1−ψ))³`.
+Rates: `0 ≤ μ < λ`.
+Sampling: `0 < ψ ≤ 1`.
+Time: `t ≥ 0`.
+Tip law: uniform on the initial tips, independently of the sampled tree.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Proposition 3.1. -/
+theorem uniform_pendant_density (p : Parameters) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s => (∑ i : Fin (n + 2), taggedPendantCDF p i s) / (n + 2 : ℕ))
+      (2 * p.sampledBirth * p.growth ^ 3 * exp (p.growth * t) /
+        (p.sampledBirth * exp (p.growth * t) - (p.death - p.birth * (1 - p.sampling))) ^ 3)
+      (Ici 0) t := by
+  simp_rw [taggedPendantCDF_eq p]
+  simpa [nsmul_eq_mul, Nat.cast_add, mul_div_cancel_left₀] using
+    (pendant_density p (n := n + 2) (by omega) ht)
+
 end Phylogenetics.Reconstructed
 
 end
