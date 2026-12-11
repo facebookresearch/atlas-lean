@@ -45,9 +45,11 @@ coordinate coefficient. The received table $x↦x_0x_1$ is at distance two from 
 $x↦x_1$, whose coefficients are respectively zero and one. Exactly two of the four face
 votes are one; the decoder's tie rule returns zero and so fails if $x_1$ was transmitted.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.9, p. 287 (strict threshold diagnostic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.4, Exercise 13.9, p. 287. It asks for recovery strictly below
+half the number of faces. The dimension-three received table at equality, its two tied
+coefficients and the decoder’s tie outcome are an example proved here. -/
 public theorem tie_at_half :
     let U : Finset (Fin 3) := {1}
     let y := fun x : Fin 3 → ZMod 2 ↦ x 0 * x 1
