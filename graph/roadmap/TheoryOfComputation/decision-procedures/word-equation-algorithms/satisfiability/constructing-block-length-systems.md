@@ -4,7 +4,7 @@ For a word equation $U=V$, a **prefix–suffix structure** specifies the first a
 
 A maximal block is a run of one letter that cannot be extended on either side by that letter. A block is visible if an occurrence is explicit in the equation, crosses a variable boundary in the substituted word, or is a prefix or suffix of a variable image. With only the prefix–suffix structure specified, the corresponding visible blocks are parametrized: their lengths are expressions $e_i$ formed from explicit letters and the lengths of variable prefixes and suffixes.
 
-Jeż's `WordtoDioph` takes this structure and partitions the parametrized visible maximal blocks, each part containing blocks of just one letter. For a part with lengths $e_{i_1},\ldots,e_{i_t}$ it adds the chain of equalities
+Jeż's `WordtoDioph` indexes the parametrized visible maximal block occurrences from left to right, then guesses a partition of those occurrences. Each part contains blocks of just one letter. Write the indices in each part in their inherited occurrence order, $i_1<\cdots<i_t$. For this part the system contains the chain
 
 $$
 e_{i_1}=e_{i_2},\quad e_{i_2}=e_{i_3},\quad \ldots,\quad e_{i_{t-1}}=e_{i_t}.
