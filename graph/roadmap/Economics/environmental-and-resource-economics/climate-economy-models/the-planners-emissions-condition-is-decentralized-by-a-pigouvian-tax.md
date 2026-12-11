@@ -17,11 +17,13 @@ Dividing by $e^{(n+g)t}\hat c^{\eta} > 0$ gives the claimed equivalence.
 
 So, along a path on which the planner's first-order conditions hold, the tax with $\lambda_S$ taken from that path aligns the firm's emissions choice with the planner's. The source's household problem of its Appendix A and its comparison of the household and planner rules are not reproduced here.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The cumulative-emissions climate–economy model and its first-order conditions](cumulative-emissions-model-and-hamiltonian-first-order-conditions.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the page linked under Depends on.
 
