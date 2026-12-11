@@ -24,7 +24,9 @@ word of type $s$ exactly $\lceil\log_2(K B_s)\rceil$ bits. In particular its ove
 $\log_2 B_s$ is less than $1+\log_2 K$, and $K\le(n+1)^{|A|}$ for alphabet $A$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §13.2, (13.6)–(13.7), pp. 246–247.
+of August 16, 2024, §13.2, (13.6)–(13.7), pp. 246–247, gives Fitingof’s type-class assignment and
+logarithmic overhead. Applying the binary prefix-length rule on p. 244 gives the ceiling here.
+This formalization proves the finite type-count bound and strict overhead for every blocklength.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem type_class_universal_prefix {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     (n : ℕ) : let K := Fintype.card (Sym A n)
