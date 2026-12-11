@@ -23,6 +23,8 @@ When $k_1=k_2=k$, the bound is $k-\min\{\mathrm{gap}(U),\mathrm{gap}(V)\}$, stil
 - [The monic polynomial attached to a finite-field subspace](root-product.md)
 - [Splitting with simple roots characterizes subspace polynomials](simple-splitting.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for the bijection sending a vector to its coordinates in a basis.
+- [Number of functions agreeing with a given one on a set](../../../Combinatorics/elementary-enumeration/functions-with-prescribed-values/card-filter-univ-eq-on.md), with no coordinates prescribed: $d$ basis coordinates in $\mathbb F_q$ give $q^d$ vectors.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Factoring off the common multiplicity of a linearized polynomial
 
-Let $q$ be a prime power and $2<k<n$. Let $L(X)=\sum_{j=0}^k a_jX^{q^j}$ be a nonzero linearized polynomial with leading coefficient $c\ne0$ and splitting field $F=\mathbb F_{q^n}$. If $V$ is its set of roots in $F$, then for some $t\geq0$,
+Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Let $L(X)=\sum_{j=0}^{k}a_jX^{q^j}\in F[X]$ be nonzero, with leading coefficient $c$, and suppose its splitting field over $F$ is $F$ itself. If $V$ is its root set in $F$, then for some $t\geq 0$,
 
 $$L(X)=c\left(\prod_{v\in V}(X-v)\right)^{q^t}.$$
 
@@ -8,7 +8,7 @@ Here $V$ is an $\mathbb F_q$-vector space, and $q^t$ is the ordinary power of th
 
 ## Depends on
 
-- [All roots of a nonzero linearized polynomial have the same multiplicity](root-space-and-multiplicity.md)
+- [A subspace polynomial relative to a finite field](subspace-polynomial.md), for the $q$-linearized form, not for a monicity assumption on $L$.
 - [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
 - [Submodule](../../modules/submodule.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
