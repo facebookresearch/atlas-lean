@@ -58,7 +58,7 @@ theorem isCompact_noiseCovariances {n : ℕ} (v : Fin n → ℝ) : IsCompact (no
   let bound (i j : Fin n) := v i * v j + 1
   let box := univ.pi fun i => univ.pi fun j => Icc (-bound i j) (bound i j)
   have hc : IsCompact box := isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
-  have hcl : IsClosed (noiseCovariances v) := Matrix.isClosed_setOfPred_posSemidef.inter
+  have hcl : IsClosed (noiseCovariances v) := IsClosed.inter isClosed_setOfPred_posSemidef
     (isClosed_eq continuous_matrix_diag continuous_const)
   apply hc.of_isClosed_subset hcl
   intro A hA i _ j _
@@ -119,7 +119,7 @@ theorem linearFisherInformation_boundary_optimality {n : ℕ} (d : Fin n → ℝ
       ∀ A ∈ R, IsMaxOn (linearFisherInformation d) R A →
         (∃ B ∈ R, linearFisherInformation d B < linearFisherInformation d A) →
           A ∈ intrinsicFrontier ℝ R := by
-  letI : LocallyConvexSpace ℝ (Matrix (Fin n) (Fin n) ℝ) :=
+  let : LocallyConvexSpace ℝ (Matrix (Fin n) (Fin n) ℝ) :=
     inferInstanceAs (LocallyConvexSpace ℝ (Fin n → Fin n → ℝ))
   have sub : R ⊆ {A | A.PosDef} := fun A hA => hpd A hA
   have hf := (convexOn_linearFisherInformation d).subset sub hR
