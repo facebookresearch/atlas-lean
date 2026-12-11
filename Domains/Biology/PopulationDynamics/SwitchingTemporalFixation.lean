@@ -389,7 +389,7 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
       sum_row_of_mem_rowStochastic (stoch (if b then B else A) hr), one_mul]
   have bounds (n : ℕ) : (fun _ _ => (0 : ℝ)) ≤ f n ∧ f n ≤ fun _ _ => 1 := by
     induction n with
-    | zero => constructor <;> intro b S <;> change _ ≤ _ <;> simp [f, g] <;> split <;> norm_num
+    | zero => constructor <;> intro b S <;> simp [f, g] <;> split <;> norm_num
     | succ n ih =>
       rw [next]
       exact ⟨by simpa only [constF] using monoF ih.1, by simpa only [constF] using monoF ih.2⟩
@@ -449,5 +449,31 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
       ((lim (!b) T).const_mul p)).const_mul _
   · rintro u ⟨hu, hb, hF⟩ b S
     exact le_of_tendsto' (lim b S) fun n => least u hu hb hF n b S
+
+/-- With uniformly random mutant vertex and uniformly random initial phase, the fixation value
+is the sum of the two phase-specific singleton fixation vectors over all vertices, divided by
+`2N`. This is a probability on a nonempty finite population, for positive fitness and switch
+probability in `[0,1]`. Elsewhere the expression uses total limits and total division.
+
+Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.4, Eq. (23). -/
+noncomputable def markovUniformFixation (A B : Network V) (r p : ℝ) : ℝ :=
+  (∑ v : V, (markovFixationFrom A B r p false {v} + markovFixationFrom A B r p true {v})) /
+    (2 * Fintype.card V)
+
+/-- When the stochastic process switches with certainty after every update, its fixation
+vector starting in `A` equals deterministic one-step alternation starting in `A`. The finite
+population is nonempty, fitness is positive, and the symmetric nonnegative graph weights have
+positive strengths and connected aggregate support.
+
+Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, Eqs. (5)–(7) and (18) at `p = 1`. -/
+theorem sure_switch_eq_period_one [Nonempty V] (A B : Network V) {r : ℝ} (hr : 0 < r)
+    (hc : JointlyConnected A B) :
+    markovFixationFrom A B r 1 false = fixationProbFrom (period A B r 1) := by
+  let f := markovFixationFrom A B r 1
+  obtain ⟨_, hb, hstep⟩ := (markov_fixation_system A B hr (p := 1) ⟨zero_le_one, le_rfl⟩).1
+  apply ((fastest_switching_iff A B hr hc (f false) (f true)).mpr ?_).1
+  refine ⟨(hb false).1, (hb false).2, funext fun S => ?_, funext fun S => ?_⟩
+  · simpa [markovStep, mulVec, dotProduct, f] using congrFun (congrFun hstep false) S
+  · simpa [markovStep, mulVec, dotProduct, f] using congrFun (congrFun hstep true) S
 
 end SwitchingTemporalFixation
