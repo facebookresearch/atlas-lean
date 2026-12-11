@@ -13,15 +13,15 @@ where $T_n$ has the uniform spanning tree law of $H_n$. The limiting law does no
 
 ## Depends on
 
-- [Connected exhaustion](free-spanning-forests/is-connected-exhaustion.md)
-- [Spanning trees of a finite subgraph](free-spanning-forests/spanning-trees.md)
-- [Finite cylinder](free-spanning-forests/edge-cylinder.md)
-- [Finite cylinder probability](free-spanning-forests/cylinder-probability.md)
+- [Connected exhaustion](../free-spanning-forests/is-connected-exhaustion.md)
+- [Spanning trees of a finite subgraph](../free-spanning-forests/spanning-trees.md)
+- [Finite cylinder](../free-spanning-forests/edge-cylinder.md)
+- [Finite cylinder probability](../free-spanning-forests/cylinder-probability.md)
 
 ## Proof depends on
 
 - [Spanning-tree inclusion probabilities decrease under network enlargement](spanning-tree-inclusion-under-network-enlargement.md)
-- [Kolmogorov extension theorem](../foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
+- [Kolmogorov extension theorem](../../foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
 
 ## Sources
 

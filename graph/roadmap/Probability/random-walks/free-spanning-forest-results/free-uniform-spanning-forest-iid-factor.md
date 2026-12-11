@@ -12,23 +12,26 @@ where the endpoints of $\tau e$ are sorted. For every connected locally finite g
 
 ## Depends on
 
-- [Free uniform spanning forest factor rule](free-spanning-forests/free-spanning-forest-cylinder-law.md)
-- [Graph code](free-spanning-forests/graph-code.md)
-- [Edge code](free-spanning-forests/edge-code.md)
-- [IID uniform vertex labels](free-spanning-forests/is-vertex-label-iid.md)
-- [Connected exhaustion](free-spanning-forests/is-connected-exhaustion.md)
-- [Finite cylinder probability](free-spanning-forests/cylinder-probability.md)
-- [Borel rule](free-spanning-forests/rule-borel.md)
-- [Equivariant rule](free-spanning-forests/rule-equivariant.md)
+- [Free uniform spanning forest factor rule](../free-spanning-forests/free-spanning-forest-cylinder-law.md)
+- [Graph code](../free-spanning-forests/graph-code.md)
+- [Edge code](../free-spanning-forests/edge-code.md)
+- [IID uniform vertex labels](../free-spanning-forests/is-vertex-label-iid.md)
+- [Connected exhaustion](../free-spanning-forests/is-connected-exhaustion.md)
+- [Finite cylinder probability](../free-spanning-forests/cylinder-probability.md)
+- [Borel rule](../free-spanning-forests/rule-borel.md)
+- [Equivariant rule](../free-spanning-forests/rule-equivariant.md)
 
 ## Proof depends on
 
 - [Existence and uniqueness of the free uniform spanning forest law](free-uniform-spanning-forest-law.md)
-- [Graph-uniform sampler construction for the free uniform spanning forest](free-uniform-spanning-forest-sampler.md)
+
+## Expansion
+
+Isolate graph-uniform noise on the space of possible edges, the Borel and relabelling properties of the posterior drift and assembled rule, and the law of its output. Specify the connection between the free law on actual edges and the cylinder law on possible edges, and keep pointwise covariance on tied label inputs.
 
 ## Remarks
 
-See also [Invariant determinantal IID factors](../point-processes/determinantal-and-rayleigh-laws/invariant-determinantal-iid-factor.md).
+See also [Invariant determinantal IID factors](../../point-processes/determinantal-and-rayleigh-laws/invariant-determinantal-iid-factor.md).
 
 The source's claims beyond the statement above. “If $\Gamma$ is amenable and $E=\Gamma$, then $\mathbf P^Q$ is isomorphic to a Bernoulli process” (Lyons, ICM 2014, §5.2, Theorem 5.5, for a $\Gamma$-equivariant positive contraction $Q$ on $\ell^2(E)$ and a sofic group $\Gamma$).
 
