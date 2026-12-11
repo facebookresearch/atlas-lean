@@ -14,7 +14,7 @@ import MathlibExt.Geometry.VarifoldCurveDistance
 
 open OrientedVarifold Metric
 
-private def unitT : sphere (0 : ℝ) 1 := ⟨1, by simp [mem_sphere]⟩
+private def unitT : sphere (0 : ℝ) 1 := ⟨1, by simp⟩
 private def sample (p : ℝ × sphere (0 : ℝ) 1) : ℝ := p.2.val
 
 private lemma density_one (f : ℝ × sphere (0 : ℝ) 1 → ℝ) (x : ℝ) :
@@ -38,3 +38,7 @@ example : arcIntegral (fun s : ℝ => 1 - s) 0 1 (fun _ => (1 : ℝ)) = 1 := by
 -- At one position the self-kernel is one but the opposite tangent gives exp(-4).
 example : gaussianKernel 1 1 ((0 : ℝ), unitT) (0, -unitT) = Real.exp (-4) := by
   norm_num [gaussianKernel, unitT, Real.norm_eq_abs]
+
+-- Zero speed has zero mass, even at different positions.
+example : gaussianDistance 1 1 0 1 (fun _ : ℝ => (3 : ℝ)) (fun _ => 8) = 0 := by
+  simp [gaussianDistance, arcIntegral, density]

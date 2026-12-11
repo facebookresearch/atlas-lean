@@ -250,6 +250,17 @@ theorem gaussianKernel_posDef (σx σt : ℝ) :
   exact (gaussian_gram_psd (fun i => (p i).1) σx).hadamard
     (gaussian_gram_psd (fun i => ((p i).2 : V)) σt)
 
+/-- The Gaussian varifold distance for two parametrizations on `[a,b]`, with real spatial and
+angular widths, is the square root of `K(c,c) - 2 K(c,d) + K(d,d)`, where `K` integrates the
+separable Gaussian against arc length on both lifted curves. This formula requires no choice of
+an RKHS. For general inputs it uses the totalized interval integral and real square root.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, equations (4)–(6). -/
+def gaussianDistance (σx σt : ℝ) (a b : ℝ) (c d : ℝ → V) : ℝ :=
+  let K (x y : ℝ → V) := arcIntegral y a b (fun q =>
+    arcIntegral x a b (fun p => gaussianKernel σx σt p q))
+  Real.sqrt (K c c - 2 * K c d + K d d)
+
 end Kernel
 
 section Hilbert
@@ -368,6 +379,26 @@ theorem inner_arcIntegral_gaussian (σx σt : ℝ)
   simpa only [hk] using inner_arcIntegral H c d a b u v
     (intervalIntegrable_density c a b _ hf hc hc' hc₀)
     (intervalIntegrable_density d u v _ hf hd hd' hd₀)
+
+/-- For two arcs with continuous positions and continuous nowhere-zero velocities on `[a,b]`,
+the double-integral Gaussian distance equals their dual norm distance in any real RKHS with the
+specified Gaussian kernel and real bandwidths.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, equations (5)–(6). -/
+theorem gaussianDistance_eq_dist (σx σt : ℝ)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (c d : ℝ → V) (a b : ℝ) (hc : ContinuousOn c (uIcc a b))
+    (hc' : ContinuousOn (deriv c) (uIcc a b)) (hc₀ : ∀ s ∈ uIcc a b, deriv c s ≠ 0)
+    (hd : ContinuousOn d (uIcc a b)) (hd' : ContinuousOn (deriv d) (uIcc a b))
+    (hd₀ : ∀ s ∈ uIcc a b, deriv d s ≠ 0) :
+    gaussianDistance σx σt a b c d = (pseudoMetric H a b).dist c d := by
+  dsimp only [gaussianDistance]
+  rw [← inner_arcIntegral_gaussian σx σt hk c c a b a b hc hc' hc₀ hc hc' hc₀,
+    ← inner_arcIntegral_gaussian σx σt hk c d a b a b hc hc' hc₀ hd hd' hd₀,
+    ← inner_arcIntegral_gaussian σx σt hk d d a b a b hd hd' hd₀ hd hd' hd₀,
+    real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, ← norm_sub_sq_real,
+    Real.sqrt_sq (norm_nonneg _), dist_eq_norm, varifold, varifold, ← map_sub,
+    LinearIsometryEquiv.norm_map]
 
 /-- For a Gaussian RKHS with fixed real bandwidths, squared varifold distance to any fixed arc
 is stable under perturbations of a regular arc on a compact interval. The perturbed positions
