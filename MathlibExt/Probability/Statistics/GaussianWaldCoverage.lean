@@ -164,7 +164,7 @@ theorem coverage_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι] [N
       (Measure.pi fun _ : ι => gaussianReal 0 1) := by
     refine ⟨?_, map_statistic_covariance_factor L hL⟩
     simp_rw [statistic_covariance_factor L hL]
-    fun_prop
+    exact (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).pow_const 2).aemeasurable
   rw [hl.measureReal_eq (p := fun s => s < chiSquareCriticalValue p α) measurableSet_Iio]
   change (chiSquareMeasure p).real (Iio _) = _
   rw [measureReal_congr Iio_ae_eq_Iic, ← cdf_eq_real, chiSquareCriticalValue]
