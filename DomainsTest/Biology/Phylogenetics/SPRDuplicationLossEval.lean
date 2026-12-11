@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Phylogenetics.SPRDuplicationLossEval
+public import Domains.Biology.Phylogenetics.SPRDuplicationLossEval
 
 /-!
 # Three-taxon SPR scores
@@ -21,7 +21,7 @@ Prune `R` from `(R,(A,B))`. The three targets in the remaining tree are its root
 namespace Phylogenetics.Reconciliation
 
 open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
-open PlaneTree (leaf node)
+open MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree (leaf node)
 
 private def red : PlaneTree Nat := leaf 0
 private def a : PlaneTree Nat := leaf 1
