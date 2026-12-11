@@ -16,7 +16,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Logic.Equiv.Finset
-import Mathlib.Tactic.DeriveEncodable
+public import Mathlib.Data.Nat.Pairing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -80,13 +80,31 @@ Sources: Palacios et al., arXiv:2108.04849, §§2.1 and 3; canonical representat
 inductive Shape where
   | tip
   | root (small : ℕ) (positions : Finset ℕ) (first second : Shape)
-  deriving DecidableEq, Encodable
 
-/-- A fixed total order on shape records, used solely to pick a representative of unordered pairs.
-It compares the natural encodings of the records.
-Sources: Representation convention for the unordered children in Palacios et al., §3.2. -/
-instance : LinearOrder Shape :=
-  LinearOrder.lift' Encodable.encode Encodable.encode_injective
+/-- A prefix code for a shape record: zero is a tip; a root is one plus the pairing of its
+encoded tags and its recursively encoded children. This is only a sorting key, not a tree count.
+Sources: Encoding convention derived here for the unordered pairs of arXiv:2108.04849, §3. -/
+def Shape.key : Shape → ℕ
+  | .tip => 0
+  | .root i s a b => Nat.pair (Nat.pair i (Encodable.encode s)) (Nat.pair a.key b.key) + 1
+
+private theorem key_injective : Function.Injective Shape.key := by
+  intro x y
+  induction x generalizing y with
+  | tip => cases y <;> simp [Shape.key]
+  | root i s a b iha ihb =>
+    cases y with
+    | tip => simp [Shape.key]
+    | root j t c d =>
+      intro h
+      simp only [Shape.key, Nat.add_right_cancel_iff, Nat.pair_eq_pair, Encodable.encode_inj] at h
+      obtain ⟨⟨rfl, rfl⟩, h₁, h₂⟩ := h
+      rw [iha h₁, ihb h₂]
+
+/-- Order records by their injective natural-number key to sort the two children of an
+unranked equal-size fork.
+Sources: Representation convention for Palacios et al., arXiv:2108.04849, §3.2. -/
+instance : LinearOrder Shape := LinearOrder.lift' Shape.key key_injective
 
 /-- Given two finite sets in a linear order, take the pairs with one member from each set,
 putting the smaller member first and retaining an equal pair once.
@@ -152,7 +170,7 @@ private theorem card_root_ranked (i j : ℕ) (A B : Finset Shape) :
   · subst j
     cases i with
     | zero => simp [rootShapes, card_sortedPairs]
-    | succ i => simp [rootShapes, card_oriented, card_powersetCard]
+    | succ i => simp [rootShapes, -product_union, card_oriented, card_powersetCard]
   · simp [rootShapes, h, card_powersetCard]
 
 /-- All canonical unlabeled binary shapes with `n` internal nodes (`n + 1` leaves), unranked
@@ -241,8 +259,7 @@ theorem unranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
   have he : p.weight.val - 1 = q.weight.val - 1 ↔ p.weight = q.weight := by
     constructor
     · intro he
-      apply PNat.coe_injective
-      omega
+      exact PNat.coe_injective (Nat.pred_inj hp hq (by simpa only [Nat.pred_eq_sub_one] using he))
     · rintro he
       rw [he]
   dsimp only
@@ -278,10 +295,12 @@ theorem ranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
         change allShapes true (w.val - 1) = _
         rw [ht, allShapes]
       | fork a b =>
-        have ha := a.weight.property
-        have hb := b.weight.property
+        have ha : 1 ≤ a.weight.val := a.weight.property
+        have hb : 1 ≤ b.weight.val := b.weight.property
+        exfalso
         change a.weight.val + b.weight.val - 1 = 0 at ht
-        omega
+        have hh : 2 ≤ a.weight.val + b.weight.val := Nat.add_le_add ha hb
+        exact (Nat.ne_of_gt (Nat.sub_pos_of_lt hh)) ht
     rw [one p hz, one q (he.symm.trans hz)]
     simp
   all_goals rfl
