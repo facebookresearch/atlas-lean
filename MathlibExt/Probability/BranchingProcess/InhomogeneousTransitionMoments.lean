@@ -240,6 +240,7 @@ private lemma transition_moments (hb : IntervalIntegrable b volume s t)
   have hsub : 1 - φ / (ψ + φ) = ψ / (ψ + φ) := by field_simp; ring
   rw [hsub] at h
   convert h using 1 <;> field_simp
+  ring
 
 /-- For any natural initial count `y`, integrable per-capita rates on the interval `s..t` and
 nonnegative birth integral `φ`, the first moment of the transition masses equals `y/exp(ρ)`.
@@ -349,11 +350,11 @@ private lemma coeff_family_pow (p q : ℝ) (k n : ℕ) :
   have hterm (u v : ℝ) (l j : ℕ) :
       (PowerSeries.C u * PowerSeries.X) ^ i * PowerSeries.C v ^ l * (j : PowerSeries ℝ) *
         G ^ (k + 1) = PowerSeries.C (u ^ i * v ^ l * j) * (PowerSeries.X ^ i * G ^ (k + 1)) := by
-    push_cast
     simp only [mul_pow, map_mul, map_natCast, map_pow]
     ring
   rw [hterm, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
-  split_ifs <;> simp [hgk] <;> ring
+  split_ifs <;> simp [hgk]
+  ring
 
 /-- For `k+1` founders and state `n`, with rates integrable on `s..t` and nonnegative birth
 integral `φ`, put `D = exp(ρ)+φ`, `p = 1/D`, `q = φ/D`. The coefficient is the sum over
