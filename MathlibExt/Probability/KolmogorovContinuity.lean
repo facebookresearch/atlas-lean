@@ -104,13 +104,20 @@ largest dyadic rational of denominator `2^k` that is `≤ q`. -/
 private noncomputable def approxPt (q : ℝ) (k : ℕ) : ℝ :=
   ((⌊q * (2 : ℝ) ^ k⌋ : ℤ) : ℝ) / (2 : ℝ) ^ k
 
+/-- For `0 ≤ q`, the floor `⌊q * 2^k⌋` is a natural number, so the level-`k`
+approximation of `q` is the grid point `⌊q * 2^k⌋.toNat / 2^k`. -/
+private lemma approxPt_eq_natCast_div {q : ℝ} (hq0 : 0 ≤ q) (k : ℕ) :
+    approxPt q k = ((⌊q * (2 : ℝ) ^ k⌋).toNat : ℝ) / (2 : ℝ) ^ k := by
+  have hx : 0 ≤ q * (2 : ℝ) ^ k := mul_nonneg hq0 (by positivity)
+  rw [approxPt, Int.floor_toNat, natCast_floor_eq_intCast_floor hx]
+
 /-- The dyadic approximation lies in `[0, 1]` whenever `q` does. -/
 private lemma approxPt_mem {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (k : ℕ) :
     0 ≤ approxPt q k ∧ approxPt q k ≤ 1 := by
   have hpos : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
   constructor
-  · apply div_nonneg _ hpos.le
-    exact_mod_cast Int.floor_nonneg.mpr (mul_nonneg hq0 hpos.le)
+  · rw [approxPt_eq_natCast_div hq0 k]
+    positivity
   · rw [approxPt, div_le_one hpos]
     calc ((⌊q * (2 : ℝ) ^ k⌋ : ℤ) : ℝ) ≤ q * (2 : ℝ) ^ k := Int.floor_le _
       _ ≤ (2 : ℝ) ^ k := mul_le_of_le_one_left hpos.le hq1
@@ -199,23 +206,15 @@ private lemma gridPath_bound {f : ℝ → ℝ} {γ D : ℝ}
     (m : ℕ) {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 2 ^ m) :
     |f ((b : ℝ) / (2 : ℝ) ^ m) - f ((a : ℝ) / (2 : ℝ) ^ m)| ≤
       ((b : ℝ) - a) * D * (2 : ℝ) ^ (-(m : ℝ) * γ) := by
-  have htel : f ((b : ℝ) / (2 : ℝ) ^ m) - f ((a : ℝ) / (2 : ℝ) ^ m)
-      = ∑ k ∈ Finset.Ico a b,
-        (f (((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m) - f ((k : ℝ) / (2 : ℝ) ^ m)) := by
-    have h := Finset.sum_Ico_sub (fun k => f ((k : ℝ) / (2 : ℝ) ^ m)) hab
-    rw [← h]
-  rw [htel]
-  calc |∑ k ∈ Finset.Ico a b,
-        (f (((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m) - f ((k : ℝ) / (2 : ℝ) ^ m))|
-      ≤ ∑ k ∈ Finset.Ico a b,
-        |f (((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m) - f ((k : ℝ) / (2 : ℝ) ^ m)| :=
-        Finset.abs_sum_le_sum_abs _ _
+  calc |f ((b : ℝ) / (2 : ℝ) ^ m) - f ((a : ℝ) / (2 : ℝ) ^ m)|
+      = dist (f ((a : ℝ) / (2 : ℝ) ^ m)) (f ((b : ℝ) / (2 : ℝ) ^ m)) := by
+        rw [dist_comm, Real.dist_eq]
     _ ≤ ∑ k ∈ Finset.Ico a b, D * (2 : ℝ) ^ (-(m : ℝ) * γ) := by
-        apply Finset.sum_le_sum
-        intro k hk
-        have hklt : k < 2 ^ m := lt_of_lt_of_le (Finset.mem_Ico.mp hk).2 hb
+        refine dist_le_Ico_sum_of_dist_le (f := fun k : ℕ => f ((k : ℝ) / (2 : ℝ) ^ m)) hab ?_
+        intro k _ hkb
+        have hklt : k < 2 ^ m := lt_of_lt_of_le hkb hb
         have hcast : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
-        rw [hcast]
+        rw [hcast, dist_comm, Real.dist_eq]
         exact hf m k hklt
     _ = ((b : ℝ) - a) * D * (2 : ℝ) ^ (-(m : ℝ) * γ) := by
         rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
@@ -256,14 +255,12 @@ private lemma approx_step_bound {f : ℝ → ℝ} {γ D : ℝ} (hD : 0 < D)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (k : ℕ) :
     |f (approxPt q (k + 1)) - f (approxPt q k)| ≤
       D * (2 : ℝ) ^ (-((k + 1 : ℕ) : ℝ) * γ) := by
-  rcases approxPt_step (q := q) (k := k) with h0 | ⟨hJ, hstep⟩
+  rcases approxPt_step (q := q) (k := k) with h0 | ⟨-, hstep⟩
   · rw [h0, sub_self, abs_zero]
     exact mul_nonneg hD.le (Real.rpow_pos_of_pos (by norm_num) _).le
   · have hj0 : 0 ≤ ⌊q * (2 : ℝ) ^ k⌋ :=
       Int.floor_nonneg.mpr (mul_nonneg hq0 (by positivity))
-    have hcast : (((⌊q * (2 : ℝ) ^ k⌋).toNat : ℕ) : ℝ)
-        = ((⌊q * (2 : ℝ) ^ k⌋ : ℤ) : ℝ) := by
-      rw [← Int.cast_natCast, Int.toNat_of_nonneg hj0]
+    have hA := approxPt_eq_natCast_div hq0 k
     have hle1 : approxPt q k < 1 := by
       have hlt : approxPt q (k + 1) ≤ 1 := (approxPt_mem hq0 hq1 (k + 1)).2
       rw [hstep] at hlt
@@ -276,17 +273,15 @@ private lemma approx_step_bound {f : ℝ → ℝ} {γ D : ℝ} (hD : 0 < D)
       exact_mod_cast hle1
     have hA1 : approxPt q (k + 1)
         = ((2 * (⌊q * (2 : ℝ) ^ k⌋).toNat + 1 : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1) := by
-      rw [approxPt, hJ]
-      rw [show ((2 * (⌊q * (2 : ℝ) ^ k⌋).toNat + 1 : ℕ) : ℝ)
-          = ((2 * ⌊q * (2 : ℝ) ^ k⌋ + 1 : ℤ) : ℝ) by
-        push_cast; rw [hcast]]
+      rw [hstep, hA, pow_succ]
+      field_simp
+      push_cast
+      ring
     have hA0 : approxPt q k
         = ((2 * (⌊q * (2 : ℝ) ^ k⌋).toNat : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1) := by
-      rw [approxPt, pow_succ]
-      have hpos : (0:ℝ) < (2 : ℝ) ^ k := by positivity
-      field_simp [hpos.ne']
+      rw [hA, pow_succ]
+      field_simp
       push_cast
-      rw [hcast]
       ring
     exact approx_step_bound_of_step hf k _ hj0 hjlt hA1 hA0
 
@@ -305,11 +300,6 @@ private lemma tail_bound {f : ℝ → ℝ} {γ D : ℝ} (hγ : 0 < γ) (hD : 0 <
   have hNn : n ≤ N := le_max_right _ _
   have hNm : m ≤ N := le_max_left _ _
   have hA : approxPt q N = q := approxPt_eq_of_dyadic hqeq hNn
-  have htel : f q - f (approxPt q m)
-      = ∑ k ∈ Finset.Ico m N, (f (approxPt q (k + 1)) - f (approxPt q k)) := by
-    have h := Finset.sum_Ico_sub (fun k => f (approxPt q k)) hNm
-    rw [hA] at h
-    exact h.symm
   have hρ0 : (0:ℝ) ≤ (2 : ℝ) ^ (-γ) := (Real.rpow_pos_of_pos (by norm_num) _).le
   have hρ1 : (2 : ℝ) ^ (-γ) < 1 :=
     Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
@@ -335,13 +325,13 @@ private lemma tail_bound {f : ℝ → ℝ} {γ D : ℝ} (hγ : 0 < γ) (hD : 0 <
       = (D * (2 : ℝ) ^ (-γ) / (1 - (2 : ℝ) ^ (-γ))) * (2 : ℝ) ^ (-(m : ℝ) * γ) := by
     rw [tsum_congr hgeq, tsum_mul_left, tsum_geometric_of_lt_one hρ0 hρ1, div_eq_mul_inv]
     ring
-  rw [htel]
-  calc |∑ k ∈ Finset.Ico m N, (f (approxPt q (k + 1)) - f (approxPt q k))|
-      ≤ ∑ k ∈ Finset.Ico m N, |f (approxPt q (k + 1)) - f (approxPt q k)| :=
-        Finset.abs_sum_le_sum_abs _ _
+  calc |f q - f (approxPt q m)|
+      = dist (f (approxPt q m)) (f (approxPt q N)) := by
+        rw [hA, dist_comm, Real.dist_eq]
     _ ≤ ∑ k ∈ Finset.Ico m N, D * (2 : ℝ) ^ (-((k + 1 : ℕ) : ℝ) * γ) := by
-        apply Finset.sum_le_sum
-        intro k _
+        refine dist_le_Ico_sum_of_dist_le (f := fun k => f (approxPt q k)) hNm ?_
+        intro k _ _
+        rw [dist_comm, Real.dist_eq]
         exact approx_step_bound hD hf hq0 hq1 k
     _ = ∑ j ∈ Finset.range (N - m),
         D * (2 : ℝ) ^ (-((m + j + 1 : ℕ) : ℝ) * γ) := by
@@ -387,25 +377,11 @@ private lemma dyadic_holder_of_le {f : ℝ → ℝ} {γ D : ℝ} (hγ : 0 < γ) 
   have htail_q := tail_bound hγ hD hf hq0 hq1 hq m
   have htail_r := tail_bound hγ hD hf hr0 hr1 hr m
   have hmid : |f (approxPt r m) - f (approxPt q m)| ≤ 4 * D * (2 : ℝ) ^ (-(m : ℝ) * γ) := by
-    have hja0 : 0 ≤ ⌊q * (2 : ℝ) ^ m⌋ :=
-      Int.floor_nonneg.mpr (mul_nonneg hq0 (by positivity))
-    have hjb0 : 0 ≤ ⌊r * (2 : ℝ) ^ m⌋ :=
-      Int.floor_nonneg.mpr (mul_nonneg hr0 (by positivity))
-    have hcastA : (((⌊q * (2 : ℝ) ^ m⌋).toNat : ℕ) : ℝ)
-        = ((⌊q * (2 : ℝ) ^ m⌋ : ℤ) : ℝ) := by
-      rw [← Int.cast_natCast, Int.toNat_of_nonneg hja0]
-    have hcastB : (((⌊r * (2 : ℝ) ^ m⌋).toNat : ℕ) : ℝ)
-        = ((⌊r * (2 : ℝ) ^ m⌋ : ℤ) : ℝ) := by
-      rw [← Int.cast_natCast, Int.toNat_of_nonneg hjb0]
     have hle : ⌊q * (2 : ℝ) ^ m⌋ ≤ ⌊r * (2 : ℝ) ^ m⌋ := Int.floor_mono (by
       have hpos : (0:ℝ) ≤ (2 : ℝ) ^ m := by positivity
       nlinarith [hqr, hpos])
-    have hA : approxPt q m
-        = ((⌊q * (2 : ℝ) ^ m⌋).toNat : ℝ) / (2 : ℝ) ^ m := by
-      rw [approxPt]; congr 1; exact hcastA.symm
-    have hB : approxPt r m
-        = ((⌊r * (2 : ℝ) ^ m⌋).toNat : ℝ) / (2 : ℝ) ^ m := by
-      rw [approxPt]; congr 1; exact hcastB.symm
+    have hA := approxPt_eq_natCast_div hq0 m
+    have hB := approxPt_eq_natCast_div hr0 m
     have hle' : (⌊q * (2 : ℝ) ^ m⌋).toNat ≤ (⌊r * (2 : ℝ) ^ m⌋).toNat := by omega
     have hub : (⌊r * (2 : ℝ) ^ m⌋).toNat ≤ 2 ^ m := by
       have hmem := (approxPt_mem hr0 hr1 m).2
