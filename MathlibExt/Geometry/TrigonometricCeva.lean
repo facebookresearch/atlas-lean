@@ -25,8 +25,6 @@ triangle, any two cevians meet, and no two cevian lines are parallel.
 
 * `MathlibExt.Geometry.TrigonometricCevaWanted.trigonometric_ceva`: the trigonometric form of
   Ceva's theorem.
-* `MathlibExt.Geometry.TrigonometricCevaWanted.trigonometric_ceva_of_sbtw`: the same
-  result with no dimension hypothesis.
 
 ## References
 
@@ -631,7 +629,7 @@ equal, with the same angle ranges, sine positivity, quotient form, closed-triang
 membership, pairwise meeting and nonparallelism conclusions as
 `MathlibExt.Geometry.TrigonometricCevaWanted.trigonometric_ceva`. No hypothesis on
 `Module.finrank ℝ V` is needed. -/
-public theorem trigonometric_ceva_of_sbtw
+private theorem trigonometric_ceva_of_sbtw
     {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P]
     (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
