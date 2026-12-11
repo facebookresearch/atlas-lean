@@ -64,7 +64,8 @@ For a positive integer $q$, every complex Dirichlet character modulo $q$ takes o
 values $0,1,-1$ on $\mathbb Z/q\mathbb Z$ if and only if $q$ divides $24$. The value on
 any nonunit residue is zero by convention.
 
-Source: N. Elkies, *Primes in arithmetic progressions: Dirichlet characters and L-functions*,
+Source: posed as an exercise in N. Elkies, *Primes in arithmetic progressions: Dirichlet characters
+and L-functions*,
 Exercise 6, p. 10, <https://people.math.harvard.edu/~elkies/M229.20/dirichlet.pdf>.
 The proof via the exponent of the unit group is derived here. -/
 public theorem all_real_iff_dvd_twenty_four (q : ℕ) (hq : 0 < q) :
