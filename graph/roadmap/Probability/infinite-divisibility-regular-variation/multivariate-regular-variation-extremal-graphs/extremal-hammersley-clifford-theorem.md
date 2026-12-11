@@ -2,7 +2,7 @@
 
 For a multivariate Pareto vector with a positive continuous density and a decomposable graph $G$, the pairwise and global extremal Markov properties relative to $G$ are equivalent and force $G$ to be connected, and they are equivalent to a factorization of the density over the cliques and separators of $G$ into marginals of the exponent measure density.
 
-Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : \|y\|_\infty > 1\}$. Let $Y$ follow a [multivariate Pareto distribution](multivariate-pareto-distribution.md) whose exponent measure $\Lambda$ is absolutely continuous, with [exponent measure density](exponent-measure-density.md) $\lambda$ and marginals $\lambda_I$, and suppose that $Y$ has a positive and continuous density $f_Y = \lambda / \Lambda(\mathcal{L})$ on $\mathcal{L}$. For $k \in V$, let $Y^{(k)}$ be $Y$ conditioned on $\{Y_k > 1\}$. Let $G = (V, E)$ be a [decomposable graph](decomposable-graph-running-intersection.md), and write $\perp_e$ for [extremal conditional independence](extremal-conditional-independence.md).
+Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : \|y\|_\infty > 1\}$. Let $Y$ follow a [multivariate Pareto distribution](multivariate-pareto-distribution.md) whose exponent measure $\Lambda$ is absolutely continuous, and suppose that $Y$ has a positive continuous density $f_Y$ on $\mathcal{L}$. Use the [pointwise exponent measure density](exponent-measure-density.md) $\lambda$ associated with $f_Y$ and its marginals $\lambda_I$. For $k \in V$, let $Y^{(k)}$ be $Y$ conditioned on $\{Y_k > 1\}$. Let $G = (V, E)$ be a [decomposable graph](decomposable-graph-running-intersection.md), and write $\perp_e$ for [extremal conditional independence](extremal-conditional-independence.md).
 
 - $Y$ satisfies the **pairwise Markov property** relative to $G$ if $Y_i \perp_e Y_j \mid Y_{V \setminus \{i, j\}}$ for all distinct non-adjacent $i, j \in V$, that is, if $Y$ is an extremal graphical model on $G$.
 - $Y$ satisfies the **global Markov property** relative to $G$ if $Y_A \perp_e Y_C \mid Y_B$ for all pairwise disjoint $A, B, C \subseteq V$ with $A$ and $C$ nonempty such that $B$ separates $A$ from $C$ in $G$; equivalently, if for every $k \in V$ and all such $A$, $B$ and $C$, $Y^{(k)}_A$ and $Y^{(k)}_C$ are conditionally independent given $Y^{(k)}_B$.
@@ -10,15 +10,13 @@ Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : 
 Then:
 
 1. $Y$ satisfies the pairwise Markov property relative to $G$ if and only if it satisfies the global Markov property relative to $G$, and in that case $G$ is connected.
-2. Let $G$ be connected, let $C_1, \dots, C_m$ be an ordering of its cliques with the running intersection property, and let $D_2, \dots, D_m$ be its separators. Then the Markov properties in item 1 are also equivalent to the factorization
+2. Let $G$ be connected, let $C_1, \dots, C_m$ be an ordering of its cliques with the running intersection property, and let $D_2, \dots, D_m$ be its nonempty separators. Then the Markov properties in item 1 are also equivalent to the factorization
 
     $$
-    f_Y(y) = \frac{1}{\Lambda(\mathcal{L})} \, \frac{\prod_{i = 1}^{m} \lambda_{C_i}(y_{C_i})}{\prod_{i = 2}^{m} \lambda_{D_i}(y_{D_i})} \qquad \text{for all } y \in \mathcal{L},
+    f_Y(y) = \frac{1}{\Lambda(\mathcal{L})} \, \frac{\prod_{i = 1}^{m} \lambda_{C_i}(y_{C_i})}{\prod_{i = 2}^{m} \lambda_{D_i}(y_{D_i})} \qquad \text{for all } y \in \mathcal{L} \cap (0,\infty)^d,
     $$
 
-    in which, for every nonempty $I \subseteq V$, the marginal $\lambda_I$ is positive, continuous and homogeneous of order $-(|I| + 1)$.
-
-When $G$ is complete, there are no non-adjacent pairs and no separating sets, $m = 1$, and the factorization reads $f_Y = \lambda / \Lambda(\mathcal{L})$.
+    in which, for every nonempty $I \subseteq V$, the marginal $\lambda_I$ is finite, positive, continuous and homogeneous of order $-(|I| + 1)$ on $[0,\infty)^{|I|}\setminus\{0\}$. The empty product of separator factors is $1$.
 
 ## Depends on
 
@@ -30,7 +28,7 @@ When $G$ is complete, there are no non-adjacent pairs and no separating sets, $m
 ## Proof depends on
 
 - [Extremal conditional independence as a factorization of the exponent measure density](extremal-conditional-independence-factorization.md)
-- [No extremal independence between complementary blocks under a positive density](no-extremal-independence-under-positive-density.md)
+- [No independence between complementary blocks of a single-exceedance vector](no-extremal-independence-under-positive-density.md)
 - [Densities of the single-exceedance vectors](single-exceedance-density.md)
 - [Homogeneity and normalisation of exponent measure densities](exponent-measure-density-homogeneity.md)
 - [Markov properties of positive densities on decomposable graphs](markov-properties-of-positive-densities.md)

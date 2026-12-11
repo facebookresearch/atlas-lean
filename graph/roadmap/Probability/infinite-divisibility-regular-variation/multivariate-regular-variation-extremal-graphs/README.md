@@ -16,7 +16,7 @@ Multivariate regular variation on $\mathbb{R}^d$, angular measures on $\mathbb{S
 - [Homogeneity and normalisation of exponent measure densities](exponent-measure-density-homogeneity.md)
 - [Densities of the single-exceedance vectors](single-exceedance-density.md)
 - [Extremal conditional independence as a factorization of the exponent measure density](extremal-conditional-independence-factorization.md)
-- [No extremal independence between complementary blocks under a positive density](no-extremal-independence-under-positive-density.md)
+- [No independence between complementary blocks of a single-exceedance vector](no-extremal-independence-under-positive-density.md)
 - [Extremal Hammersley–Clifford factorization theorem](extremal-hammersley-clifford-theorem.md)
 - [Density factorization of extremal tree models](extremal-tree-density-factorization.md)
 - [Precision-matrix characterization of Hüsler–Reiss extremal graphical models](husler-reiss-precision-matrix-characterization.md)

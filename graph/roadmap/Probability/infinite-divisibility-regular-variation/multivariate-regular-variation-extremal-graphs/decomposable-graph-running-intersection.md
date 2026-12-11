@@ -16,7 +16,11 @@ Let $G = (V, E)$ be an undirected graph without loops on a finite vertex set $V$
 
     is contained in $C_k$ for some $k < i$. The sets $D_2, \dots, D_m$ are the **separators** of the ordering. They need not be distinct, and they form a multiset.
 
-The empty set is complete, so a decomposition $(A, \emptyset, C)$ is one in which no path joins $A$ to $C$. A complete graph has the single clique $V$ and no separators.
+The separator $B$ in a decomposition may be empty. A complete graph has the single clique $V$ and no separators.
+
+## Depends on
+
+- [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
 
 ## Sources
 

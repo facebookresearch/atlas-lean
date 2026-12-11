@@ -4,8 +4,8 @@ Conditioning a multivariate Pareto vector with exponent measure density $\lambda
 
 Let $d \ge 2$ and $V = \{1, \dots, d\}$, and let $Y$ be a $d$-dimensional multivariate Pareto vector whose exponent measure $\Lambda$ is absolutely continuous, with [exponent measure density](exponent-measure-density.md) $\lambda$ and marginals $\lambda_I$. For $k \in V$, let $Y^{(k)}$ be $Y$ conditioned on the event $\{Y_k > 1\}$, as in [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md); it takes values in the product space $\mathcal{L}^{(k)} = \{y \in [0, \infty)^d : y_k > 1\}$. Then:
 
-1. $Y^{(k)}$ has the Lebesgue density $f^{(k)}(y) = \lambda(y)$ for $y \in \mathcal{L}^{(k)}$. In particular, the densities $f^{(1)}, \dots, f^{(d)}$ agree with $\lambda$ wherever their supports overlap.
-2. For every $I \subseteq V$ with $k \in I$, the marginal $Y^{(k)}_I = (Y^{(k)}_i)_{i \in I}$ has the density $\lambda_I(y_I)$ for $y_I \in \mathcal{L}^{(k)}_I = \{y_I \in [0, \infty)^{|I|} : y_k > 1\}$.
+1. A version of the Lebesgue density of $Y^{(k)}$ is $f^{(k)}(y) = \lambda(y)$ on $\mathcal{L}^{(k)}$. These versions $f^{(1)}, \dots, f^{(d)}$ use the same $\lambda$ on overlapping slices.
+2. For every $I \subseteq V$ with $k \in I$, a version of the density of $Y^{(k)}_I = (Y^{(k)}_i)_{i \in I}$ on $\mathcal{L}^{(k)}_I = \{y_I \in [0, \infty)^{|I|} : y_k > 1\}$ is $\lambda_I(y_I)$.
 
 ## Depends on
 
@@ -15,6 +15,7 @@ Let $d \ge 2$ and $V = \{1, \dots, d\}$, and let $Y$ be a $d$-dimensional multiv
 ## Proof depends on
 
 - [Homogeneity and normalisation of exponent measure densities](exponent-measure-density-homogeneity.md)
+- [Marginal of a measure with density on a finite product](../../../MeasureTheory/integration/products-of-measures-with-densities/map-remove-nth-with-density.md)
 
 ## Sources
 

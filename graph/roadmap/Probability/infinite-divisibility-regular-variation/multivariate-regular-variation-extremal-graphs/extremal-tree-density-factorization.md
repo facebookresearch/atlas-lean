@@ -2,7 +2,7 @@
 
 The density of a multivariate Pareto extremal graphical model on a tree is $1/\Lambda(\mathcal{L})$ times the product, over the edges, of the bivariate exponent measure densities divided by the univariate ones $y_i^{-2}$ and $y_j^{-2}$ at the ends of the edge, times $\prod_i y_i^{-2}$.
 
-Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : \|y\|_\infty > 1\}$, and let $T = (V, E)$ be a tree, a connected graph without cycles. Let $Y$ follow a [multivariate Pareto distribution](multivariate-pareto-distribution.md) whose exponent measure $\Lambda$ is absolutely continuous, with [exponent measure density](exponent-measure-density.md) $\lambda$ and bivariate marginals $\lambda_{ij} = \lambda_{\{i, j\}}$, and suppose that $Y$ has a positive and continuous density $f_Y$ on $\mathcal{L}$ and is an [extremal graphical model](extremal-conditional-independence.md) on $T$. Then
+Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : \|y\|_\infty > 1\}$, and let $T = (V, E)$ be a tree, a connected graph without cycles. Let $Y$ follow a [multivariate Pareto distribution](multivariate-pareto-distribution.md) whose exponent measure $\Lambda$ is absolutely continuous. Suppose that $Y$ has a positive continuous density $f_Y$ on $\mathcal{L}$ and is an [extremal graphical model](extremal-conditional-independence.md) on $T$. Use the [pointwise exponent measure density](exponent-measure-density.md) $\lambda$ associated with $f_Y$ and its bivariate marginals $\lambda_{ij} = \lambda_{\{i, j\}}$. Then
 
 $$
 f_Y(y) = \frac{1}{\Lambda(\mathcal{L})} \prod_{\{i, j\} \in E} \frac{\lambda_{ij}(y_i, y_j)}{y_i^{-2} \, y_j^{-2}} \prod_{i \in V} y_i^{-2}
@@ -15,6 +15,7 @@ for every $y \in \mathcal{L}$ with all coordinates positive.
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
 - [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md)
 - [Exponent measure density and its marginals](exponent-measure-density.md)
+- [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
 
 ## Proof depends on
 

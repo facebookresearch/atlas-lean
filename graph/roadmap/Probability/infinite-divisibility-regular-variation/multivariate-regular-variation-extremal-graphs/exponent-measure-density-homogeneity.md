@@ -1,6 +1,6 @@
 # Homogeneity and normalisation of exponent measure densities
 
-The density of the exponent measure of a $d$-dimensional multivariate Pareto distribution is homogeneous of order $-(d+1)$ and has unit marginal tails; its marginal on $|I|$ coordinates is homogeneous of order $-(|I|+1)$, and its univariate marginals are $y \mapsto y^{-2}$.
+The density of the exponent measure of a $d$-dimensional multivariate Pareto distribution is almost everywhere homogeneous of order $-(d+1)$ and has unit marginal tails. Its marginal on $|I|$ coordinates is almost everywhere homogeneous of order $-(|I|+1)$, and its univariate marginals agree almost everywhere with $y \mapsto y^{-2}$.
 
 Let $d \ge 2$ and $V = \{1, \dots, d\}$, and let $\Lambda$ be the exponent measure of a $d$-dimensional [multivariate Pareto distribution](multivariate-pareto-distribution.md), absolutely continuous with [exponent measure density](exponent-measure-density.md) $\lambda$ and marginals $\lambda_I$. Then:
 
@@ -14,6 +14,8 @@ Let $d \ge 2$ and $V = \{1, \dots, d\}$, and let $\Lambda$ be the exponent measu
 3. For every nonempty $I \subseteq V$ and every $t > 0$, $\lambda_I(t y_I) = t^{-(|I|+1)} \lambda_I(y_I)$ for Lebesgue-almost every $y_I \in [0, \infty)^{|I|} \setminus \{0\}$.
 4. For every $i \in V$, $\lambda_{\{i\}}(y_i) = y_i^{-2}$ for Lebesgue-almost every $y_i > 0$.
 
+For the [pointwise density convention](exponent-measure-density.md) when the Pareto density is positive and continuous, the homogeneity identities and the univariate density formula hold at every point of their stated punctured domains.
+
 ## Depends on
 
 - [Exponent measure density and its marginals](exponent-measure-density.md)
@@ -22,6 +24,12 @@ Let $d \ge 2$ and $V = \{1, \dots, d\}$, and let $\Lambda$ be the exponent measu
 ## Proof depends on
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
+- [Integrating against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
+- [Marginal of a measure with density on a finite product](../../../MeasureTheory/integration/products-of-measures-with-densities/map-remove-nth-with-density.md)
+
+## Expansion
+
+State the change of variables for a positive dilation of nonnegative Lebesgue integrals on the punctured cone and its coordinate projections, and the almost-everywhere identification of two densities defining the same measure there. Separate homogeneity for arbitrary representatives from pointwise homogeneity and normalisation for the continuous representatives of (L1) and (5).
 
 ## Sources
 
