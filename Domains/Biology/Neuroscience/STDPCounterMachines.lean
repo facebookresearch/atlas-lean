@@ -1533,17 +1533,22 @@ private theorem runs_tick {α β : Type} (f : α → β) (x : α) : Runs (tick f
 
 private theorem runs_serial {α β : Type} {p : Timed α} {q : α → Timed β} {x y i j}
     (hp : Runs p x i) (hq : Runs (q x) y j) : Runs (serial p q) y (i + j) := by
-  intro n; simp only [serial, Nat.add_assoc, hp, Option.bind_some]; exact hq n
+  intro n
+  unfold serial
+  rw [Nat.add_assoc, hp (j+n)]
+  exact hq n
 
 private theorem runs_parallel {α β : Type} {p : Timed α} {q : Timed β} {x y i j}
     (hp : Runs p x i) (hq : Runs q y j) : Runs (parallel p q) (x, y) (max i j) := by
   intro n
-  have ep : max i j + n = i + (max i j + n - i) := by omega
-  have eq : max i j + n = j + (max i j + n - j) := by omega
+  have pp := hp (max i j + n - i)
+  have qq := hq (max i j + n - j)
+  rw [show i + (max i j + n - i) = max i j + n by omega] at pp
+  rw [show j + (max i j + n - j) = max i j + n by omega] at qq
   unfold parallel
-  simp only [show p (max i j + n) = _ from ep ▸ hp (max i j + n - i),
-    show q (max i j + n) = _ from eq ▸ hq (max i j + n - j), Option.bind_some, pure]
-  congr 2 <;> omega
+  rw [pp, qq]
+  change some ((x,y), min (max i j + n - i) (max i j + n - j)) = some ((x,y), n)
+  rw [show min (max i j + n - i) (max i j + n - j) = n by omega]
 
 private theorem runs_ticks {α : Type} (f : α → α) (t : ℕ) (x : α) : Runs (ticks f t x) (f^[t] x) t := by
   induction t generalizing x with
@@ -1583,7 +1588,10 @@ def timedProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (
 
 private theorem runs_probe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :
     Runs (timedProbe M lo hi η x a) (clockedProbe M lo hi η x a) 6 :=
-  runs_serial (runs_ticks _ 6 _) (runs_wire _)
+  by
+    unfold timedProbe clockedProbe
+    apply runs_serial (runs_ticks _ 6 _)
+    exact runs_wire _
 
 /-- Charge the four input-module ticks of a regular read: assert the request, advance two
 steps to the readout lines, then advance to the settled next input state.
@@ -1594,7 +1602,100 @@ def timedRead (x : InputCells) : Timed (Option Bool × InputCells) :=
   serial (tick (inputTick 0 0 0 0) y) fun z =>
     wire (if y.c19 = 1 then some false else if y.c20 = 1 then some true else none, z)
 
-private theorem runs_read (x : InputCells) : Runs (timedRead x) (readPorts x) 4 :=
-  runs_serial (runs_tick _ _) (runs_serial (runs_ticks _ 2 _) (runs_serial (runs_tick _ _) (runs_wire _)))
+private theorem runs_read (x : InputCells) : Runs (timedRead x) (readPorts x) 4 := by
+  unfold timedRead readPorts
+  apply runs_serial (runs_tick _ _) (j := 3)
+  apply runs_serial (runs_ticks _ 2 _) (j := 1)
+  apply runs_serial (runs_tick _ _) (j := 0)
+  exact runs_wire _
+
+/-- Clock all `k` counter modules in parallel. On the first tick each receives the push, pop,
+or quiet port specified by its row; the next four ticks deliver zero to all ports.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 11, Algorithm 1, lines 32–38;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def timedCounters {m k : ℕ} (r : Row m k) (v : Fin k → CounterCells) :=
+  let first (j : Fin k) := match r.ops j with
+    | .push => counterTick 1 0 0 (v j)
+    | .pop => counterTick 0 1 0 (v j)
+    | .stay => counterTick 0 0 0 (v j)
+  serial (tick (fun () => first) ()) (ticks (fun f j => counterTick 0 0 0 (f j)) 4)
+
+private theorem runs_counters {m k : ℕ} (r : Row m k) (lo hi η : ℚ) (c : Config m k) (p : Bool)
+    (x : InputCells) : Runs (timedCounters r (snapshot lo η c p).counts)
+      (driveRow lo hi η (snapshot lo η c p) r x).counts 5 := by
+  unfold timedCounters
+  apply (show ∀ v, v = _ → Runs _ v 5 from fun v hv => hv ▸ runs_serial
+    (runs_tick _ _) (runs_ticks _ 4 _))
+  funext j
+  cases h : r.ops j <;>
+    simp [driveRow, snapshot, Function.iterate_succ_apply', h, counter_quiet]
+
+/-- Clock the state chain in parallel with the counter port bank and retain their actual
+outputs together with the current input cells. A longer state train does not add time to the
+counter update or vice versa.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9 and 11;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def timedDrive {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x : InputCells) :=
+  serial (parallel
+    (timedChain lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst) ⟨0, 0, s.control⟩)
+    (timedCounters r s.counts)) fun p => wire (⟨x, p.1.weight, p.2⟩ : Boundary k)
+
+private theorem runs_drive {m k : ℕ} (lo hi η : ℚ) (c : Config m k) (phase : Bool) (r : Row m k)
+    (x : InputCells) : Runs (timedDrive lo hi η (snapshot lo η c phase) r x)
+      (circuitDrive lo hi η (snapshot lo η c phase) r x) (max 5 (3 * trainLength m r.src r.dst)) := by
+  rw [max_comm]
+  exact runs_serial (runs_parallel (runs_chain _ _ _ _ _ _) (runs_counters r lo hi η c phase x))
+    (runs_wire _)
+
+/-- Budgeted execution of a tic block: one input-transmission tick, a six-tick ε probe, and
+on a miss four readout ticks and a six-tick regular probe. A fired detector drives the state and
+counter ports on the next tick. No detection returns a halt, not an executed ε transition.
+All neural computations consume budget where the corresponding circuit updates occur.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 6–14;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def timedBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    Timed (Option (Option Bool × Boundary k)) :=
+  let finish (a : Option Bool) (r : Row m k) (x : InputCells) :=
+    serial (timedDrive lo hi η s r x) fun y => wire (some (a,y))
+  serial (tick id s) fun start => serial (timedProbe M lo hi η start none) fun eps =>
+    match eps with
+    | [r] => serial (tick (inputTick 0 0 0 0) start.input) (finish none r)
+    | _ => serial (timedRead start.input) fun z => match z.1 with
+      | none => wire none
+      | some b => serial (timedProbe M lo hi η start (some b)) fun rows =>
+        serial (tick id z.2) fun x => match rows with
+          | [r] => finish (some b) r x
+          | _ => wire none
+
+private theorem runs_block {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (c : Config m k)
+    (phase : Bool) : let s := snapshot lo η c phase
+    Runs (timedBlock M lo hi η s) (circuitBlock M lo hi η s).1 (circuitBlock M lo hi η s).2 := by
+  let s := snapshot lo η c phase
+  change Runs (timedBlock M lo hi η s) (circuitBlock M lo hi η s).1 (circuitBlock M lo hi η s).2
+  unfold timedBlock circuitBlock
+  dsimp only
+  split
+  · rename_i r he
+    apply runs_serial (runs_tick id s)
+    apply runs_serial (runs_probe M lo hi η s none)
+    simp only [he]
+    exact runs_serial (runs_tick _ _) (runs_serial (runs_drive lo hi η c phase r _) (runs_wire _))
+  · rename_i other he
+    split
+    · apply runs_serial (runs_tick id s)
+      apply runs_serial (runs_probe M lo hi η s none)
+      simp_all only [id_eq]
+      apply runs_serial (runs_read s.input)
+      simp_all only
+      exact runs_wire _
+    · split <;> apply runs_serial (runs_tick id s) <;> apply runs_serial (runs_probe M lo hi η s none)
+      all_goals simp_all only [id_eq]
+      all_goals apply runs_serial (runs_read s.input)
+      all_goals simp_all only
+      all_goals apply runs_serial (runs_probe M lo hi η s (some _))
+      all_goals simp_all only
+      all_goals apply runs_serial (runs_tick id _)
+      · exact runs_serial (runs_drive lo hi η c phase _ _) (runs_wire _)
+      · exact runs_wire _
 
 end STDPCounterMachine
