@@ -26,7 +26,8 @@ where $S$ ranges over all subsets of coordinates and $\widehat f(S)$ is the unif
 Walsh coefficient.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §2.3, Proposition 2.37, pp. 51–52; §2.6, Exercise 2.20, p. 62. -/
+May 2021 arXiv edition, §2.6, Exercise 2.20, p. 62, which asks to show this identity with
+Proposition 2.37, pp. 51–52, as a hint; the proof is given here. -/
 theorem sensitivity_second_moment {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) :
     (𝔼 x, (((univ.filter fun i => f (flipCoord x i) ≠ f x).card : ℝ)^2)) =
       ∑ S : Finset (Fin n), (S.card : ℝ)^2 * boolFourierCoeff n f S ^ 2 := by
