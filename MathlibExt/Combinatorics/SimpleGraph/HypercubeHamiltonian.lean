@@ -98,7 +98,7 @@ private lemma gray_chain (n : ℕ) : (reflectedGrayWords n).IsChain (hypercubeGr
     apply (List.isChain_map_of_isChain _ (fun _ _ h => prefix_adj false h) ih).append
       (List.isChain_map_of_isChain _ (fun _ _ h => prefix_adj true h) hr)
     simp only [List.getLast?_map, List.head?_map, List.head?_reverse,
-      List.getLast?_eq_getLast (gray_ne_nil n), Option.map_some, Option.mem_some_iff]
+      List.getLast?_eq_some_getLast (gray_ne_nil n), Option.map_some, Option.mem_some_iff]
     rintro _ rfl _ rfl
     exact prefix_cross _
 
