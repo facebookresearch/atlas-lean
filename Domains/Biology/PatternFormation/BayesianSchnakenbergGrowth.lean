@@ -211,7 +211,9 @@ theorem measurable_physicalGrowthProfile {T R : ℝ} (hT : 0 < T) (hR : 0 < R) :
     have hc : Continuous (fun z : C(unitInterval, ℝ) × ℝ ↦ z.1 (projIcc 0 1 zero_le_one z.2)) := by
       fun_prop
     simp only [logPrimitive, intervalIntegral.intervalIntegral_eq_integral_uIoc]
-    exact measurable_const.smul
+    have hk : Measurable (fun _ : C(unitInterval, ℝ) ↦ (if 0 ≤ s then 1 else -1 : ℝ)) :=
+      measurable_const
+    exact hk.smul
       (hc.stronglyMeasurable.integral_prod_right' (ν := volume.restrict (uIoc 0 s))).measurable
   apply ContinuousMap.measurable_iff_eval.mpr
   intro t
