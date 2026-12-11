@@ -11,13 +11,13 @@ public import MathlibExt.Algebra.Homology.HomologicalComplex.ProjectiveSplitting
 public import MathlibExt.Algebra.Homology.CartanEilenberg.BoundaryFunctor
 
 /-!
-# Projective boundary kernels give an arbitrary-shape splitting
+# Splittings from projective boundary kernels and homology
 
 The actual incoming-image/kernel comparison converts projectivity of
-the native boundary kernels into projectivity of outgoing images at
-each allowed edge. At a terminal edge the differential and its image
-are zero. Main's arbitrary-shape projective-image/homology constructor
-then gives an actual splitting, with no integer-degree restriction.
+boundary kernels into projectivity of outgoing images at each allowed
+edge. At a terminal edge the differential and its image are zero.
+With projective homology objects as well, the arbitrary-shape constructor
+gives an actual splitting without an integer-degree restriction.
 -/
 
 @[expose] public noncomputable section
