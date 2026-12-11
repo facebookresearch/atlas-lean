@@ -13,7 +13,9 @@ public import Mathlib.Analysis.Normed.Module.Ball.Action
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Module.Normalize
+import Mathlib.Analysis.Normed.Module.Ball.RadialEquiv
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import Mathlib.Data.Set.Card
 import MathlibExt.Topology.Homotopy.SphereSimplyConnected
 
 /-!
@@ -44,28 +46,12 @@ private lemma sign_cases (r : Signs) : r = 1 ∨ r = -1 := by
   have h := (abs_eq (show (0 : ℝ) ≤ 1 by norm_num)).mp (mem_sphere_zero_iff_norm.mp r.2)
   exact h.imp (fun e ↦ Subtype.ext e) (fun e ↦ Subtype.ext e)
 
-private lemma neg_one_ne_one : (-1 : Signs) ≠ 1 := by
-  intro h
-  have e := congrArg Subtype.val h
-  norm_num at e
+private lemma card_signs : Nat.card Signs = 2 := by
+  change (sphere (0 : ℝ) 1).ncard = 2
+  rw [Real.sphere_eq_pair _ zero_le_one, Set.ncard_pair (by norm_num)]
 
-private def signEquiv : Signs ≃* Multiplicative (ZMod 2) where
-  toFun s := Multiplicative.ofAdd (if s = 1 then 0 else 1)
-  invFun z := if z.toAdd = 0 then 1 else -1
-  left_inv s := by rcases sign_cases s with rfl | rfl <;> simp [neg_one_ne_one]
-  right_inv z := by
-    apply Multiplicative.toAdd.injective
-    change (if (if z.toAdd = 0 then (1 : Signs) else -1) = 1 then (0 : ZMod 2) else 1) = z.toAdd
-    have hz : ∀ b : ZMod 2, b = 0 ∨ b = 1 := by decide
-    rcases hz z.toAdd with h | h <;> simp [h, neg_one_ne_one]
-  map_mul' r s := by
-    apply Multiplicative.toAdd.injective
-    change (if r * s = 1 then (0 : ZMod 2) else 1) =
-      (if r = 1 then 0 else 1) + (if s = 1 then 0 else 1)
-    have hm : (-1 : Signs) * -1 = 1 := Subtype.ext (by change (-1 : ℝ) * -1 = 1; norm_num)
-    have hz : (1 : ZMod 2) + 1 = 0 := by decide
-    rcases sign_cases r with rfl | rfl <;> rcases sign_cases s with rfl | rfl <;>
-      simp [hm, neg_one_ne_one, hz]
+private def signEquiv : Signs ≃* Multiplicative (ZMod 2) :=
+  mulEquivOfPrimeCardEq card_signs (show Nat.card (ZMod 2) = 2 by simp)
 
 variable {E : Type*} [NormedAddCommGroup E]
 
@@ -82,16 +68,13 @@ online edition, Example 0.4, p. 6, for a finite-dimensional Euclidean space. -/
   ⟨fun v ↦ mk ℝ v.val (ne_zero_of_mem_sphere one_ne_zero v), continuous_mk continuous_subtype_val _⟩
 
 private lemma quotient_sphereProjection : IsQuotientMap (sphereProjection (E := E)) := by
-  let N : {v : E // v ≠ 0} → sphere (0 : E) 1 := fun v ↦
-    ⟨normalize v.val, mem_sphere_zero_iff_norm.mpr (norm_normalize_eq_one_iff.mpr v.2)⟩
-  have hN : Continuous N := by
-    apply Continuous.subtype_mk
-    exact (continuous_subtype_val.norm.inv₀ (fun v ↦ norm_ne_zero_iff.mpr v.2)).smul
-      continuous_subtype_val
+  let N : {v : E // v ≠ 0} → sphere (0 : E) 1 := Prod.fst ∘ homeomorphUnitSphereProd E
+  have hN : Continuous N := continuous_fst.comp (homeomorphUnitSphereProd E).continuous
   apply IsQuotientMap.of_comp hN sphereProjection.continuous
   have h : sphereProjection ∘ N = mk' ℝ := by
     funext v
-    exact (mk_eq_mk_iff' ..).mpr ⟨‖v.val‖⁻¹, rfl⟩
+    apply (mk_eq_mk_iff' ..).mpr
+    exact ⟨‖v.val‖⁻¹, by change _ = (1 : ℝ) • ‖v.val‖⁻¹ • v.val; simp⟩
   rw [h]
   exact isQuotientMap_mk'
 
@@ -140,9 +123,7 @@ public theorem natCard_fiber_sphereProjection (x : ℙ ℝ E) :
     Nat.card ((sphereProjection (E := E)) ⁻¹' {x}) = 2 := by
   let h := isQuotientCoveringMap_sphereProjection (E := E)
   obtain ⟨v, hv⟩ := h.surjective x
-  rw [Nat.card_congr (h.fiberEquivGroup ⟨v, hv⟩), Nat.card_congr signEquiv.toEquiv]
-  change Nat.card (ZMod 2) = 2
-  simp
+  exact (Nat.card_congr (h.fiberEquivGroup ⟨v, hv⟩)).trans card_signs
 
 end
 
@@ -175,14 +156,16 @@ public theorem exists_fundamentalGroup_equiv_zmodTwo (hE : 2 < Module.rank ℝ E
     exact hz.trans (hp.isCoveringMap.monodromy_eq_apply_one hl rfl)
   change (signEquiv (((hp.fundamentalGroupEquiv e) _).unop)).toAdd = 1 ↔ _
   rw [hb]
-  change (if g = 1 then (0 : ZMod 2) else 1) = 1 ↔ _
+  change (signEquiv g).toAdd = 1 ↔ _
   rcases sign_cases g with h | h
   · rw [h, one_smul] at hg
     simp [h, ← hg, ne_neg_of_mem_unit_sphere ℝ (Γ 0)]
-  · rw [h, ite_eq_right neg_one_ne_one]
-    rw [h] at hg
-    have neg : (-1 : Signs) • Γ 0 = -Γ 0 := Subtype.ext (neg_one_smul ℝ _)
-    exact iff_of_true rfl (hg.symm.trans neg)
+  · have hne : g ≠ 1 := by
+      rw [h]; exact (ne_neg_of_mem_unit_sphere ℝ (1 : Signs)).symm
+    have hn : (signEquiv g).toAdd ≠ 0 :=
+      fun e => hne ((map_eq_one_iff signEquiv signEquiv.injective).mp e)
+    have h₁ := (show ∀ z : ZMod 2, z ≠ 0 → z = 1 by decide) _ hn
+    exact iff_of_true h₁ (show Γ 1 = -Γ 0 by rw [← hg, h]; exact Subtype.ext (neg_one_smul ℝ _))
 
 end Projectivization
 
