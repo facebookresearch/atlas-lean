@@ -391,7 +391,7 @@ private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
     have hmul := hi.mul ((co (p.b θ)).add ((co p.m).mul hi))
     have hsub := hmul.sub (co (p.a θ))
     apply (hsub.sub ((co p.d).div hi h.1.ne')).congr_deriv
-    dsimp only [id_eq, slopeDen]; ring
+    simp only [id_eq, slopeDen, Pi.add_apply, Pi.mul_apply]; ring
   have hf : HasStrictDerivAt f (-(p.slopeDen θ t) / ((1 + t) * p.H)) t := by
     apply ((co θ).sub (hd.div (((co 1).add hi).mul (co p.H)) (mul_pos h1 hh).ne')).congr_deriv
     change 0 - (_ * ((1 + t) * p.H) - p.residual θ t * _) / ((1 + t) * p.H) ^ 2 = _
@@ -400,7 +400,8 @@ private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
   have hpos : ∀ᶠ v in 𝓝 t, 0 < p.b (f v) + p.m * v := by
     have ca : ContinuousAt (fun v => p.b (f v) + p.m * v) t := by
       have := hf.hasDerivAt.continuousAt; dsimp only [b]; fun_prop
-    apply ca.eventually_gt; simpa only [hft] using h.2.1
+    apply ca.tendsto.eventually_const_lt
+    simpa only [hft] using h.2.1
   have hev : ∀ᶠ v in 𝓝 t, p.Root (f v) v := by
     filter_upwards [lt_mem_nhds h.1, hpos] with v hv hb
     refine ⟨hv, hb, ?_⟩
@@ -412,7 +413,7 @@ private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
       _ = 0 := by dsimp only [f]; field_simp [hp.ne', hh.ne']; ring
   have hinv := hf.to_local_left_inverse hn (hev.mono fun _ hv => p.ratio_of_root hv)
   rw [hft] at hinv
-  refine ⟨hinv.hasDerivAt.congr_deriv (by dsimp only [changeRate]; field_simp; ring), ?_⟩
+  refine ⟨hinv.hasDerivAt.congr_deriv (by dsimp only [changeRate]; field_simp), ?_⟩
   rw [← hft, ← hf.map_nhds_eq hn, eventually_map]
   exact hev.mono fun _ hv => (p.ratio_of_root hv).symm ▸ hv
 
@@ -526,7 +527,8 @@ private theorem residual_strictMono : StrictMono (fun k => p.residual k p.sRatio
 private theorem above {θ : ℝ} (hθ : θ ≤ 1) (hr : p.upperGrowth < p.effectiveGrowth) :
     p.residual θ p.sRatio < 0 := by
   apply (p.residual_strictMono.monotone hθ).trans_lt
-  rw [p.threshold_endpoint.2]; exact mul_neg_of_pos_of_neg (sub_pos.mpr p.sRatio_lt) (sub_neg.mpr hr)
+  rw [p.threshold_endpoint.2]
+  exact mul_neg_of_pos_of_neg (sub_pos.mpr p.sRatio_lt) (sub_neg.mpr hr)
 
 /-- Under positive dispersal, drift, common competition and budget, and weighted persistence
 `H(d+q) < d r₁ + (d+q)r₂`, total biomass on `[0,1]` is strictly decreasing above the upper
@@ -554,8 +556,10 @@ theorem biomass_shape (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r
     apply lt_of_lt_of_le _ (p.residual_strictMono.monotone hk'.1)
     rw [p.threshold_endpoint.1]; exact mul_pos (sub_pos.mpr p.sRatio_lt) (sub_pos.mpr hr)
   · intro hr
-    have he : Continuous (fun k => p.residual k p.sRatio) := by dsimp only [residual, a, b]; fun_prop
-    have hlow := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr p.sRatio_lt.le) (sub_nonpos.mpr hr.1)
+    have he : Continuous (fun k => p.residual k p.sRatio) := by
+      dsimp only [residual, a, b]; fun_prop
+    have hlow := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr p.sRatio_lt.le)
+      (sub_nonpos.mpr hr.1)
     have hupp := mul_nonneg (sub_nonneg.mpr p.sRatio_lt.le) (sub_nonneg.mpr hr.2)
     obtain ⟨k, hk, hz⟩ := intermediate_value_Icc zero_le_one he.continuousOn
       (show (0 : ℝ) ∈ Icc (p.residual 0 p.sRatio) (p.residual 1 p.sRatio) by
@@ -588,6 +592,111 @@ theorem biomass_shape (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r
         · exact False.elim ((hh.2.mp h).ne hz)
         · exact h
         · exact False.elim ((hh.1.mp h).ne' hz)
+
+private abbrev harvestFactor (θ t : ℝ) := θ * t + (1 - θ)
+
+private abbrev yieldRate (θ t : ℝ) := p.H / p.c *
+  ((t - 1 + θ * p.changeRate θ t) * (p.b θ + p.m * t) +
+    harvestFactor θ t * (p.H + p.m * p.changeRate θ t))
+
+private theorem yield_deriv {θ t : ℝ} (h : p.Root θ t) :
+    HasDerivAt p.harvestYield (p.yieldRate θ t) θ := by
+  obtain ⟨hd, hev⟩ := p.local_ratio h
+  have hc : p.harvestYield =ᶠ[𝓝 θ] fun s => p.H / p.c * harvestFactor s (p.ratio s) *
+      (p.b s + p.m * p.ratio s) := by
+    filter_upwards [hev] with s hs
+    rw [harvestYield, p.density_spec hs]; dsimp only [Prod.fst, Prod.snd, harvestFactor]; ring
+  have co (z : ℝ) := hasDerivAt_const θ z
+  have hi := hasDerivAt_id θ
+  have hf := (hi.mul hd).add ((co 1).sub hi)
+  have hb := ((co p.r₂).sub (((co 1).sub hi).mul (co p.H))).sub (co p.d)
+  apply HasDerivAt.congr_of_eventuallyEq _ hc
+  apply ((((co (p.H / p.c)).mul hf).mul (hb.add ((co p.m).mul hd)))).congr_deriv
+  simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply, id_eq, p.ratio_of_root h, yieldRate,
+    harvestFactor, b]; ring
+
+private theorem yield_negative {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 0 1)
+    (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁) (hcond : 2 * p.H ≤ p.q ∨ 1 / 2 ≤ θ) :
+    deriv p.harvestYield θ < 0 := by
+  let B := p.b θ + p.m * t
+  let D := p.slopeDen θ t
+  let Z := p.m - p.d / t ^ 2
+  let L := harvestFactor θ t
+  have hD : 0 < D := p.slopeDen_pos h
+  have hB : 0 < B := h.2.1
+  have hBD : B ≤ D := by
+    dsimp only [B, D, slopeDen]
+    linarith [mul_pos p.m_pos h.1, div_pos p.d_pos (sq_pos_of_pos h.1)]
+  have hh := p.H_pos
+  have hc := p.c_pos
+  have hmneg := (p.deriv_sign h).2.mpr (p.above hθ.2 ((p.effectiveGrowth_eq hr).symm ▸ hg))
+  rw [(p.biomass_deriv h).deriv] at hmneg
+  have hZ : 0 < Z := by
+    by_contra! hZ
+    have hrate : p.changeRate θ t ≤ 0 := div_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr (mul_pos (by linarith [h.1]) hh).le) hD.le
+    exact hmneg.not_ge (div_nonneg (mul_nonneg_of_nonpos_of_nonpos hZ hrate) hc.le)
+  have hL : 0 ≤ L := add_nonneg (mul_nonneg hθ.1 h.1.le) (sub_nonneg.mpr hθ.2)
+  have hbalance : (t - 1) * B = p.H * (1 - 2 * θ) - p.q - t * Z := by
+    have he := h.2.2
+    dsimp only [B, Z, b, a, m] at *
+    rw [hr] at he ⊢
+    linear_combination (norm := skip) he
+    field_simp [h.1.ne']; ring
+  have hscaled : p.yieldRate θ t * (p.c * D / p.H) =
+      (p.H * (1 - 2 * θ) - p.q) * D + p.H * (1 - 2 * θ) * B - Z * (t * D + p.H * L) := by
+    linear_combination (norm := skip) D * hbalance
+    dsimp only [yieldRate, changeRate, slopeDen, B, D, Z, L, harvestFactor] at *
+    field_simp [hD.ne', h.1.ne', hc.ne', hh.ne']; ring
+  have hcost : 0 ≤ 2 * θ * p.H := mul_nonneg (by linarith [hθ.1]) hh.le
+  have hbase : (p.H * (1 - 2 * θ) - p.q) * D + p.H * (1 - 2 * θ) * B ≤ 0 := by
+    rcases hcond with hq | hk
+    · have hfirst : p.H * (1 - 2 * θ) - p.q ≤ -p.H := by linarith
+      have hsecond : p.H * (1 - 2 * θ) ≤ p.H := by linarith
+      linarith [mul_le_mul_of_nonneg_right hfirst hD.le,
+        mul_le_mul_of_nonneg_right hsecond hB.le, mul_le_mul_of_nonneg_left hBD hh.le]
+    · have hs : p.H * (1 - 2 * θ) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hh.le (by linarith)
+      exact add_nonpos (mul_nonpos_of_nonpos_of_nonneg (by linarith [p.q_pos]) hD.le)
+        (mul_nonpos_of_nonpos_of_nonneg hs hB.le)
+  have hpen := mul_pos hZ (add_pos_of_pos_of_nonneg (mul_pos h.1 hD) (mul_nonneg hh.le hL))
+  rw [(p.yield_deriv h).deriv]
+  by_contra! hn
+  linarith [mul_nonneg hn (div_pos (mul_pos hc hD) hh).le]
+
+/-- With positive dispersal, drift, common competition and budget, equal intrinsic growth rates
+strictly above the upper biomass threshold, and weighted persistence, every yield maximizer has
+upstream share below one half, and such a maximizer exists. If drift is at least twice the
+budget, the downstream-only allocation maximizes both yield and biomass on `[0,1]`.
+Sources: Nguyen et al. (2026), §3.3, Theorem 3.12 and Corollary 3.13(a). -/
+theorem yield_maximizing_allocation (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁)
+    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
+    (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
+    (∀ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k → k < 1 / 2) ∧
+    (2 * p.H ≤ p.q → IsMaxOn p.harvestYield (Icc 0 1) 0 ∧ IsMaxOn p.biomass (Icc 0 1) 0) := by
+  have roots {k : ℝ} (hk : k ∈ Icc 0 1) := p.ratio_spec (p.feasible hk hp)
+  have cont : ContinuousOn p.harvestYield (Icc 0 1) :=
+    fun _ hk => (p.yield_deriv (roots hk)).continuousAt.continuousWithinAt
+  have half : (1 / 2 : ℝ) ∈ Icc 0 1 := ⟨by norm_num, by norm_num⟩
+  have sub : Icc (1 / 2 : ℝ) 1 ⊆ Icc 0 1 := Icc_subset_Icc_left half.1
+  refine ⟨isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.mpr zero_le_one⟩ cont, ?_, ?_⟩
+  · intro k hk hmax
+    by_contra! hn
+    have ha : StrictAntiOn p.harvestYield (Icc (1 / 2) 1) :=
+      strictAntiOn_of_deriv_neg (convex_Icc _ _) (cont.mono sub) fun s hs =>
+        p.yield_negative (roots (sub (interior_subset hs))) (sub (interior_subset hs)) hr hg
+          (Or.inr (interior_subset hs).1)
+    rcases hn.eq_or_lt with he | he
+    · subst k
+      have hz := (hmax.isLocalMax (Icc_mem_nhds (by norm_num) (by norm_num))).deriv_eq_zero
+      exact (p.yield_negative (roots half) half hr hg (Or.inr le_rfl)).ne hz
+    · exact (ha ⟨le_rfl, half.2⟩ ⟨hn, hk.2⟩ he).not_ge (hmax half)
+  · intro hq
+    have ha : StrictAntiOn p.harvestYield (Icc 0 1) :=
+      strictAntiOn_of_deriv_neg (convex_Icc _ _) cont fun s hs =>
+        p.yield_negative (roots (interior_subset hs)) (interior_subset hs) hr hg (.inl hq)
+    have hb := (p.biomass_shape hp).1 ((p.effectiveGrowth_eq hr).symm ▸ hg)
+    exact ⟨fun k hk => ha.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1,
+      fun k hk => hb.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1⟩
 
 end
 end Stream
