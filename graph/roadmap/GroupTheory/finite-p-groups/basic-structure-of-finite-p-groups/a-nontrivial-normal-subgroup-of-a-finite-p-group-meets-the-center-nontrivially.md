@@ -10,8 +10,8 @@ Let $p$ be a prime and let $G$ be a group of order $p^n$ with $n \ge 1$. Let $N$
 ## Proof depends on
 
 - [Conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md), for the partition of $N$ into conjugacy classes of $G$
-- [Class size times centralizer order](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md), so that each class of $G$ outside $Z(G)$ has size a positive power of $p$
-- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), so that $|N|$ is a positive power of $p$
+- [Class size times centralizer order](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
 
 ## Remarks
 

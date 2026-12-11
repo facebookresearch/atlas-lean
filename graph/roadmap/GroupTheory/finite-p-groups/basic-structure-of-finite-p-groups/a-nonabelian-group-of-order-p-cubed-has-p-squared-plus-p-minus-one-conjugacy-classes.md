@@ -10,9 +10,9 @@ Let $p$ be a prime and let $G$ be a nonabelian group of order $p^3$. Then $G$ ha
 ## Proof depends on
 
 - [Center and commutator subgroup of a nonabelian group of order p³](center-and-commutator-subgroup-of-a-nonabelian-group-of-order-p-cubed.md), for $|Z(G)| = p$
-- [Center of a group](../../group-basics/group-center.md), since the classes with one element are those of the central elements
-- [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md), since for $g \notin Z(G)$ the centralizer of $g$ contains $Z(G)$ and $g$ and is a proper subgroup, hence has order $p^2$
-- [Class size times centralizer order](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md), so that each class outside $Z(G)$ has $p$ elements
+- [Center of a group](../../group-basics/group-center.md)
+- [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
+- [Class size times centralizer order](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for the order of the centralizer
 
 ## Sources

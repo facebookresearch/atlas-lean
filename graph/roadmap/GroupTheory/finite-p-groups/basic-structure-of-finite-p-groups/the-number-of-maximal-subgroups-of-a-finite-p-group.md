@@ -15,9 +15,9 @@ Here a maximal subgroup of $G$ is a subgroup $M \ne G$ such that the only subgro
 
 ## Proof depends on
 
-- [The maximal subgroups of a finite p-group are normal of index p](the-maximal-subgroups-of-a-finite-p-group-are-normal-of-index-p.md), so that $G/\Phi(G)$ has exponent $p$
+- [The maximal subgroups of a finite p-group are normal of index p](the-maximal-subgroups-of-a-finite-p-group-are-normal-of-index-p.md)
 - [The Frattini quotient of a finite p-group is elementary abelian](../frattini-quotients-of-p-groups/frattini-quotient-elementary-abelian.md), for $G/\Phi(G) \cong (\mathbb{Z}/p\mathbb{Z})^n$
-- [Correspondence theorem for groups](../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md), since the maximal subgroups of $G$ all contain $\Phi(G)$ and correspond to those of $G/\Phi(G)$
+- [Correspondence theorem for groups](../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)
 
 ## Sources
 
