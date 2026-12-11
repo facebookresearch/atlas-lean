@@ -101,6 +101,107 @@ Additional source notices
     spells. Author: Kim Morrison.
   - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
     Kim Morrison and David Roe.
+- `thefundamentaltheor3m/Sphere-Packing-Lean`
+  (https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean, commit
+  5df95c5124ba691f0d377dbe8a54d6972276b0ef), the Lean formalization of the
+  sphere packing problem in dimensions 8 and 24, released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0); the copyright lines of its
+  files, where present, name Sidharth Hariharan, Gareth Ma, Bhavik Mehta,
+  Auguste Poiroux or the project's contributors. These modules adapt
+  parts of it, and each header names the source files it adapts:
+  - `MathlibExt/Analysis/Complex/RectangleDeformation.lean`
+  - `MathlibExt/Analysis/Complex/RightHalfPlane.lean`
+  - `MathlibExt/Analysis/Distribution/RadialSchwartzCutoff.lean`
+  - `MathlibExt/Analysis/Distribution/SchwartzFourierEven.lean`
+  - `MathlibExt/Analysis/SpecialFunctions/Gaussian/EvenDimFourier.lean`
+  - `MathlibExt/Analysis/SpecialFunctions/Trigonometric/HalfAngle.lean`
+  - `MathlibExt/Geometry/SpherePacking/Basic.lean`
+  - `MathlibExt/Geometry/SpherePacking/Dim24/MainTheorem.lean`
+  - `MathlibExt/Geometry/SpherePacking/Dim8/MainTheorem.lean`
+  - `MathlibExt/Geometry/SpherePacking/Dim8/UpperBound.lean`
+  - `MathlibExt/Geometry/SpherePacking/E8/Basic.lean`
+  - `MathlibExt/Geometry/SpherePacking/E8/Packing.lean`
+  - `MathlibExt/Geometry/SpherePacking/LinearProgrammingBound.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/a/Basic.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/a/Eigenfunction.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/a/FourierI12.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/a/FourierI5.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/a/IntegralEstimates.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/a/Schwartz.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/b/Eigenfunction.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/b/PsiBounds.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/b/Schwartz.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/AnalyticContinuation.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/AnotherIntegralA.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/AnotherIntegralB.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/Basic.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/FourierSign.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/LaplaceA.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/LaplaceAComplex.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/LaplaceAMain.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/LaplaceB.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/LaplaceBComplex.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/Realness.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/Signs.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim24/g/SpecialValues.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/a/Basic.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/a/Eigenfunction.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/a/IntegralEstimates.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/a/PolyFourierCoeffBound.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/a/Schwartz.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/a/SpecialValues.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/b/Eigenfunction.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/b/PsiBounds.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/b/Schwartz.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/g/Cancellation.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Dim8/g/IntegralLemmas.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/IntegralParametrisations.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/Measure.lean`
+  - `MathlibExt/Geometry/SpherePacking/MagicFunction/WedgeSetContour.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/Asymptotics.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/AsymptoticsQSeries.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/DivDiscSq.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/FGInequalities.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/HardInequality.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/HardInequalityAxis.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/JLemmas.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/LocalAntiSerre.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/MLDE.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/Phi.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim24/Psi.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim8/Basic.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim8/Inequalities.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim8/L10OverAsymptotics.lean`
+  - `MathlibExt/Geometry/SpherePacking/ModularForms/Dim8/Positivity.lean`
+  - `MathlibExt/Geometry/SpherePacking/Periodic.lean`
+  - `MathlibExt/Geometry/SpherePacking/PoissonLattice.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Discriminant/Basic.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Discriminant/QExpansionCoeffTwo.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ImaginaryAxis/AsymptoticsTools.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ImaginaryAxis/Restriction.lean`
+  - `MathlibExt/NumberTheory/ModularForms/QSeries/ExpImagAxis.lean`
+  - `MathlibExt/NumberTheory/ModularForms/QSeries/Multipliable.lean`
+  - `MathlibExt/NumberTheory/ModularForms/QSeries/SummableExp.lean`
+  - `MathlibExt/NumberTheory/ModularForms/QSeries/SummablePNat.lean`
+  - `MathlibExt/NumberTheory/ModularForms/QSeries/TsumDeriv.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Quasimodular/E2.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Quasimodular/E2E4E6.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Quasimodular/Eisenstein.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Quasimodular/PhiTransform.lean`
+  - `MathlibExt/NumberTheory/ModularForms/Quasimodular/PhiTransformLemmas.lean`
+  - `MathlibExt/NumberTheory/ModularForms/SerreDerivative/AntiSerreDerPos.lean`
+  - `MathlibExt/NumberTheory/ModularForms/SerreDerivative/Basic.lean`
+  - `MathlibExt/NumberTheory/ModularForms/SlashGenerators/Cusps.lean`
+  - `MathlibExt/NumberTheory/ModularForms/SlashGenerators/Generators.lean`
+  - `MathlibExt/NumberTheory/ModularForms/SlashGenerators/Helpers.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/Basic.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/JacobiIdentity.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/LevelOneTwoIdentities.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/Positivity.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/QExpansion.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/SerreDerivative.lean`
+  - `MathlibExt/NumberTheory/ModularForms/ThetaConstants/SlashActions.lean`
+  - `MathlibExt/Tactic/FunPropExt.lean`
 
 Enriched categories, functors, and Reedy structures
 
