@@ -71,12 +71,21 @@ def walkEnd (G : RotationMap V L) : V → List L → V
   | v, [] => v
   | v, i :: ls => G.walkEnd (G.rot (v, i)).1 ls
 
+/-- The empty walk ends where it starts. -/
 @[simp]
 theorem walkEnd_nil (G : RotationMap V L) (v : V) : G.walkEnd v [] = v := rfl
 
+/-- A walk `i :: ls` from `v` follows the edge `i`, then `ls`. -/
 @[simp]
 theorem walkEnd_cons (G : RotationMap V L) (v : V) (i : L) (ls : List L) :
     G.walkEnd v (i :: ls) = G.walkEnd (G.rot (v, i)).1 ls := rfl
+
+/-- **The endpoint of a walk as a left fold** over its labels. -/
+theorem walkEnd_eq_foldl (G : RotationMap V L) (u : V) (ls : List L) :
+    G.walkEnd u ls = ls.foldl (fun v l => (G.rot (v, l)).1) u := by
+  induction ls generalizing u with
+  | nil => rfl
+  | cons i ls ih => exact ih _
 
 /-- **Walks concatenate.** Following `ls ++ ms` from `v` is following `ls`, then `ms`. -/
 theorem walkEnd_append (G : RotationMap V L) (v : V) (ls ms : List L) :
@@ -235,10 +244,12 @@ def restrict (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) : RotationMap
     obtain ⟨⟨v, hv⟩, i⟩ := p
     refine Prod.ext (Subtype.ext ?_) ?_ <;> simp [G.rot_rot]
 
+/-- The restriction moves vertices as `G` does. -/
 @[simp]
 theorem coe_restrict_rot_fst (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (p : S × L) :
     (((G.restrict S hS).rot p).1 : V) = (G.rot (p.1, p.2)).1 := rfl
 
+/-- The restriction keeps the labels of `G`. -/
 @[simp]
 theorem restrict_rot_snd (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (p : S × L) :
     ((G.restrict S hS).rot p).2 = (G.rot (p.1, p.2)).2 := rfl
