@@ -11,6 +11,7 @@ Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definiti
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 - [Exponential Law](../../stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
 
 ## Proof depends on
