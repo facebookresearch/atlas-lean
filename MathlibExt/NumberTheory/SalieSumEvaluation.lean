@@ -67,7 +67,8 @@ $\chi(0)=0$. For $a,b\in\mathbb F_p$ with $b\ne0$, $\sum_{x\ne0}\chi(x)e(ax+b/x)
 $\chi(b)G\sum_{v^2=4ab}e(v)$, where $G=\sum_t\chi(t)e(t)$ and $t$ runs over $\mathbb F_p$. In
 particular an empty root set gives zero.
 
-Source: N. Elkies, *An application of Kloosterman sums*, Exercise 6, pp. 3–4,
+Source: posed as an exercise in N. Elkies, *An application of Kloosterman sums*, Exercise 6, pp.
+3–4,
 <https://people.math.harvard.edu/~elkies/M229.19/kloos.pdf>. The formula with this choice
 of additive character and Gauss-sum normalization is derived here. -/
 public theorem salie_sum_eq_root_sum (hp : p ≠ 2) (e : AddChar (ZMod p) ℂ) (he : e ≠ 1)
@@ -140,7 +141,8 @@ character of the field $\mathbb F_p$, $\chi$ the quadratic character of $\mathbb
 zero, and $a$ any field element. the sum $\sum_{x}\chi(x)e(ax)$ over $x\in\mathbb F_p$ equals
 $\chi(a)G$, where $G=\sum_x\chi(x)e(x)$ and $x$ ranges over the field.
 
-Source: N. Elkies, *An application of Kloosterman sums*, Exercise 6, pp. 3–4,
+Source: posed as an exercise in N. Elkies, *An application of Kloosterman sums*, Exercise 6, pp.
+3–4,
 <https://people.math.harvard.edu/~elkies/M229.19/kloos.pdf>. This boundary case is derived here. -/
 public theorem salie_sum_zero_inverse_frequency (hp : p ≠ 2) (e : AddChar (ZMod p) ℂ)
     (a : ZMod p) :
