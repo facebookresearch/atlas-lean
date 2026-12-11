@@ -11,9 +11,10 @@ For Lebesgue measure on $\mathbb R^n$, $n\ge1$, the constant function $1$ cannot
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
-## Expansion
+## Proof depends on
 
-Verify the obstruction outside a ball containing the support in Kinnunen’s warning after Theorem 1.57, p. 27.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the support fits inside a finite ball. Since $n\ge1$, a translated unit ball can be chosen entirely outside it.
+- [The Euclidean unit ball has positive volume](../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation preserves this positive volume. On that ball the compactly supported function is zero, so its essential-supremum distance from one is at least one.
 
 ## Sources
 

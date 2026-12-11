@@ -16,11 +16,7 @@ where the norms are essential-supremum norms.
 
 ## Proof depends on
 
-- [Lebesgue measure of a half-open interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md)
-
-## Expansion
-
-Verify the unit essential supremum of the difference on the shrinking ramp in Kinnunen, §1.5, Example 1.53, p. 26.
+- [Lebesgue measure of a half-open interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md): for $0<\varepsilon<1$, on $(0,\varepsilon/(2k)]$ the gap $1-kx$ is strictly greater than $1-\varepsilon$. This interval has positive length and the gap is nowhere greater than one.
 
 ## Sources
 
