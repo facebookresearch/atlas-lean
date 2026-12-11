@@ -10,8 +10,6 @@ $$
 
 The head starts on a blank in state $q_0$. The run halts on reaching an accepting state or a state and scanned symbol for which the table has no entry. Otherwise it changes state, writes the prescribed **nonblank** symbol and moves one cell in the prescribed direction. Halting includes stopping at an undefined entry outside $F$; it is not the same as accepting.
 
-To see why forbidding writes of the physical blank does not help decide halting, start with a standard deterministic machine on a two-sided blank tape, with left-or-right moves. Use a fresh nonblank letter to represent a *written* blank. Give a physical blank and that letter the same read rules, and replace every write of a blank by a write of the letter. Keep the head moves and states unchanged, including the halting states and undefined entries. Decoding the fresh letter as a blank identifies the initial tapes and preserves the scanned symbol at every step, so the new machine halts exactly when the original does.
-
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
