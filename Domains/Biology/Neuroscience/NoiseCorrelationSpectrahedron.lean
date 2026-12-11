@@ -148,7 +148,8 @@ private theorem unitNoise_chord {n : ℕ} [Nontrivial (Fin n)] :
     by_cases hi : k = i <;> by_cases hj : k = j <;>
       simp [K, diag, c, u, vecMulVec, hi, hj, hij.symm, hs]
   refine ⟨K 1, ⟨hp 1, hd 1 (by norm_num)⟩, K (-1), ⟨hp (-1), hd (-1) (by norm_num)⟩, ?_, ?_⟩
-  · ext k l
+  · clear hp hd hc
+    ext k l
     by_cases hki : k = i <;> by_cases hkj : k = j <;> by_cases hli : l = i <;>
       by_cases hlj : l = j <;> by_cases hkl : k = l <;>
       simp_all [K, c, u, vecMulVec] <;> norm_num
@@ -308,6 +309,7 @@ theorem exists_singular_fisher_maximizing_sequence {n : ℕ} [Nontrivial (Fin n)
   filter_upwards [h0.eventually_le_const hδ] with k hk
   apply hm (φ k)
   refine ⟨hB.2, ?_⟩
+  change ε (φ k) ≤ δ at hk
   have hsmall := (Matrix.PosSemidef.one (n := Fin n) (R := ℝ)).smul (sub_nonneg.mpr hk)
   convert hgap.add hsmall using 1
   module
