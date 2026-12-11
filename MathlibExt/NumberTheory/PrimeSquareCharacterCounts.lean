@@ -32,7 +32,7 @@ conductors take only the values $1,p,p^2$, with respective multiplicities $1,p-2
 The product of the finite conductors, over all characters including the trivial one, is
 $p^{p(2p-3)}$.
 
-Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Chapter V, Example 3.30 and Exercise 3.31, p. 165. This computes the character side of the exercise for the finite conductor, without using the conductor–discriminant theorem. -/
+Source: posed as an exercise in J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Chapter V, Example 3.30 and Exercise 3.31, p. 165. This computes the character side of the exercise for the finite conductor, without using the conductor–discriminant theorem. -/
 public theorem prime_square_dirichlet_conductor_counts (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
     let chars := Finset.univ (α := DirichletCharacter ℂ (p ^ 2))
     (chars.filter (fun χ => χ.conductor = 1)).card = 1 ∧
