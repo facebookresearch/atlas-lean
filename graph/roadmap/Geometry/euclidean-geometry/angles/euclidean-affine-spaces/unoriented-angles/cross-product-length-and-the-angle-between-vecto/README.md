@@ -1,17 +1,23 @@
 # Cross-product length and the angle between vectors
 
-For any two vectors in standard Euclidean three-space, the norm of their cross product is the product of their lengths and the sine of their unoriented angle. The identity includes zero vectors, with the angle then taken to be $\pi/2$.
+Let $u,v$ be vectors in a real inner product space, and let $\theta$ be their unoriented angle, with value $\pi/2$ if either vector vanishes. The product of their lengths and $\sin\theta$ is
+
+$$
+\sqrt{\langle u,u\rangle\langle v,v\rangle-\langle u,v\rangle^2}.
+$$
 
 ## Idea
 
-The formula separates the lengths of the two inputs from their relative direction: the two norms give the length factor and the sine carries the angle dependence.
+The same quantity can be read from lengths and an angle, or from inner products alone. In Euclidean three-space, the [cross-product norm formula](../../../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/norm-cross.md) identifies it as the length of the cross product.
 
-Source: [Mathlib, `InnerProductGeometry.norm_ofLp_crossProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/CrossProduct.lean#L29 "InnerProductGeometry.norm_ofLp_crossProduct").
+Sources:
+
+- [Mathlib, `InnerProductGeometry.sin_angle_mul_norm_mul_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean#L168 "InnerProductGeometry.sin_angle_mul_norm_mul_norm").
+- [Mathlib, `InnerProductGeometry.norm_ofLp_crossProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/CrossProduct.lean#L29 "InnerProductGeometry.norm_ofLp_crossProduct").
 
 ## Statements
 
-- [The sine formula for the norm of a cross product](the-sine-formula-for-the-norm-of-a-cross-product.md)
-- [The sine factor from inner products](the-sine-factor-from-inner-products.md) — Expresses the length–sine product using only inner products, in any dimension.
+- [The sine factor from inner products](the-sine-factor-from-inner-products.md)
 
 ## Background
 
