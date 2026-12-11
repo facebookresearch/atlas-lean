@@ -9,6 +9,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalAverage
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Probability.Process.HittingTime
 import MathlibExt.Analysis.Integration.LeibnizRectangle
@@ -251,6 +252,33 @@ Sources: Gong, He and Kiselev, arXiv:2107.02913v2, (1.1b). -/
 def chemotacticVelocity (φ : ℝ → ℝ) (χ : ℝ) (g : ℝ × ℝ) : ℝ × ℝ :=
   let r := Real.sqrt (g.1 ^ 2 + g.2 ^ 2)
   (φ (χ * r) * g.1 / r, φ (χ * r) * g.2 / r)
+
+/-- For any planar Euclidean gradient `g` and radial speed profile `Ψ`, the flux-limited
+velocity is zero at `g=0` and `(Ψ(‖g‖)/‖g‖) • g` elsewhere. No regularity of `Ψ` is required.
+Sources: An, Kiselev and Yao, *Reaction enhancement by flux-limited chemotaxis*,
+arXiv:2508.13704, §1.2; Gong, He and Kiselev, arXiv:2107.02913v2, (1.1b). -/
+def chemotaxisVelocity (Ψ : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  if ‖g‖ = 0 then 0 else (Ψ ‖g‖ / ‖g‖) • g
+
+/-- For every planar Euclidean gradient `g`, every real sensitivity `χ` and every limiter `φ`,
+the shear-search velocity evaluated at `(g₀,g₁)` is the coordinate pair of the flux-limited
+velocity with radial profile `Ψ(r)=φ(χr)`. Both are zero when `g=0`, even if `φ(0)≠0`.
+Sources: derived here from Gong, He and Kiselev, arXiv:2107.02913v2, (1.1b), and An, Kiselev
+and Yao, *Reaction enhancement by flux-limited chemotaxis*, arXiv:2508.13704, §1.2. -/
+theorem chemotacticVelocity_eq_fluxLimited_coordinates (φ : ℝ → ℝ) (χ : ℝ)
+    (g : EuclideanSpace ℝ (Fin 2)) :
+    let v := chemotaxisVelocity (fun r => φ (χ * r)) g
+    chemotacticVelocity φ χ (g 0, g 1) = (v 0, v 1) := by
+  have hr : Real.sqrt ((g 0) ^ 2 + (g 1) ^ 2) = ‖g‖ := by
+    have hs := EuclideanSpace.real_norm_sq_eq g
+    rw [Fin.sum_univ_two] at hs
+    rw [← hs, Real.sqrt_sq (norm_nonneg g)]
+  by_cases hz : ‖g‖ = 0
+  · simp [chemotacticVelocity, chemotaxisVelocity, hr, hz]
+  · simp only [chemotacticVelocity, chemotaxisVelocity, hr, ite_eq_right hz, PiLp.smul_apply,
+      smul_eq_mul, Prod.mk.injEq]
+    constructor <;> ring
 
 /-- For vertical chemical derivative `d`, the one-dimensional velocity is `φ(χ|d|) d/|d|`,
 with value zero when `d = 0` by the zero-denominator convention.
