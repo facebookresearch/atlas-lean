@@ -454,7 +454,7 @@ private lemma weighted_sum_le {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x) (hμ1
           calc r ^ (k + 1) * 2 ^ (∑ x, canonical F w Z (k + 1) x)
               ≤ r ^ (k + 1) * 2 ^ (2 * (k + 1)) :=
                 mul_le_mul_of_nonneg_left h2 (pow_nonneg hr0 _)
-            _ = (4 * r) ^ (k + 1) := by rw [pow_mul, mul_pow]; norm_num; ring
+            _ = (4 * r) ^ (k + 1) := by rw [pow_mul, mul_pow]; ring
       _ = (4 * r) ^ (k + 1) := by rw [← mul_sum, sum_multinomialMass, hμ1, one_pow, mul_one]
   calc ∑ W ∈ bad, multinomialMass μ M W * ∑ T ∈ fragments F w W, coverCost μ N T
       = ∑ p ∈ domain, multinomialMass μ M p.1 * coverCost μ N p.2 := by
@@ -498,7 +498,10 @@ size $K N$ has multinomial mass at least $1/2$ and each of its members satisfies
 $2 \sum_x \min(W(x), U(x)) w_U(x) < \sum_x U(x) w_U(x)$ for all $U \in \mathcal{F}$. Then there
 is a finite set $\mathcal{G}$ of multisets such that every member of $\mathcal{F}$ contains a
 member of $\mathcal{G}$ and
-$\sum_{G \in \mathcal{G}} \prod_x (e N \mu(x))^{G(x)} / G(x)! \le 1/2$. -/
+$\sum_{G \in \mathcal{G}} \prod_x (e N \mu(x))^{G(x)} / G(x)! \le 1/2$.
+
+This is the counting core of Park and Pham's Theorem 3.3 (Section 3.3), proved here by the
+minimum-fragment argument for multisets rather than through the paper's dyadic scales. -/
 public theorem exists_cheap_cover_of_bad_mass {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x)
     (hμ1 : ∑ x, μ x = 1) {N K : ℕ} (hN : 0 < N) (hK : 64 ≤ K) (F : Finset (Ω → ℕ))
     (w : (Ω → ℕ) → Ω → ℝ) (hw : ∀ U x, 0 ≤ w U x) (bad : Finset (Ω → ℕ))

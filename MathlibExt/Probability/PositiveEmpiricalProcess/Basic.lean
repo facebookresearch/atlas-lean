@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Order.Antidiag.Pi
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
