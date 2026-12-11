@@ -1,5 +1,5 @@
-# Thiele satisfaction
+# Thiele Satisfaction
 
-With real marginal weights $w_0,w_1,\ldots$, a voter with $r$
-approved representatives receives $\sum_{j=0}^{r-1} w_j$, including zero when $r=0$.
-This is the cumulative score of Aziz et al., §2.1, extended to arbitrary real weights.
+For any real marginal weights, satisfaction from `r` approved representatives is the sum of
+the first `r` weights, zero if `r = 0`. In Aziz et al.’s normalized rule these weights are
+nonnegative and the first is one.
