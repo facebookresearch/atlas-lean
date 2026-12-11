@@ -127,17 +127,21 @@ private theorem subclade {α : Type*} (t : FreeMagma α) {c : List α} (hc : c �
     · exact List.mem_append_left _ (hl h ha)
     · exact List.mem_append_right _ (hr h ha)
 
+private theorem separates_iff {α : Type*} [DecidableEq α] (a b c d : α) (xs : List α) :
+    separates (a, b, c, d) xs = true ↔
+    (a ∈ xs ∧ b ∈ xs ∧ c ∉ xs ∧ d ∉ xs) ∨ (c ∈ xs ∧ d ∈ xs ∧ a ∉ xs ∧ b ∉ xs) := by
+  simp [separates, and_assoc]
+
 private theorem displayed_pair {α : Type*} [DecidableEq α] {a b c d : α} {t : FreeMagma α}
     (h : shows (a, b, c, d) t = true) :
     (a ∈ taxa t ∧ b ∈ taxa t) ∨ (c ∈ taxa t ∧ d ∈ taxa t) := by
   obtain ⟨s, hs, sep⟩ := List.any_eq_true.mp h
-  simp [separates] at sep
-  rcases sep with ⟨⟨⟨ha, hb⟩, _⟩, _⟩ | ⟨⟨⟨hc, hd⟩, _⟩, _⟩
+  rcases (separates_iff a b c d s).mp sep with ⟨ha, hb, _, _⟩ | ⟨hc, hd, _, _⟩
   · exact Or.inl ⟨subclade t hs ha, subclade t hs hb⟩
   · exact Or.inr ⟨subclade t hs hc, subclade t hs hd⟩
 
 /-- Suppose two sibling subtrees of a binary constraint tree have disjoint leaf sets. Replace
-each by a rooted tree using only labels from that child’s leaf set. If the left child does not originally display
+each by a tree using only that child’s labels. If the left child does not originally display
 `ab|cd`, the two replacements cannot both display it. In particular two separate child
 subproblems cannot both earn new credit for the same quartet.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 1 and Theorem 1;
@@ -161,6 +165,37 @@ theorem not_both_sibling_displays {α : Type*} [DecidableEq α] (a b c d : α)
     have nb : b ∉ taxa l := fun h => hd h (hr b hb')
     exact nl (by simp [separates, hl c hc, hl d he, na, nb])
   · exact hd (hl c hc) (hr c hc')
+
+/-- Let `p` be the leaf set of a subtree attached to a cycle. Suppose the side `s` of a cut
+contains all of `p` or is disjoint from `p`, and separates `ab|cd`, but `p` itself does not.
+No tree whose leaves all lie in `p` can display that quartet. Thus a separating cut of a cycle
+cannot earn a second credit inside one of its hanging subtrees.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 1;
+separation argument for nested cycles derived here. -/
+theorem not_displays_inside_uncut_component {α : Type*} [DecidableEq α] (a b c d : α)
+    (s p : List α) (inner : FreeMagma α) (labels : ∀ x ∈ taxa inner, x ∈ p)
+    (whole : (∀ x ∈ p, x ∈ s) ∨ p.Disjoint s) (hs : separates (a, b, c, d) s = true)
+    (hp : separates (a, b, c, d) p = false) : ¬ shows (a, b, c, d) inner = true := by
+  intro hi
+  have np : ¬ separates (a, b, c, d) p = true := by simp [hp]
+  have n := fun h => np ((separates_iff a b c d p).mpr h)
+  have sp := (separates_iff a b c d s).mp hs
+  have pairs := displayed_pair hi
+  have la := labels a
+  have lb := labels b
+  have lc := labels c
+  have ld := labels d
+  rcases whole with ins | dis
+  · have ia := ins a
+    have ib := ins b
+    have ic := ins c
+    have id' := ins d
+    grind
+  · have da := @dis a
+    have db := @dis b
+    have dc := @dis c
+    have dd := @dis d
+    grind
 
 /-- Switch the incoming edge of the recipient of the ordered arc `(u,w)` in a binary tree:
 prune the subtree at `w` and regraft it above `u`. For a non-tree arc the endpoints are distinct
