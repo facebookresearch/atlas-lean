@@ -1,5 +1,17 @@
 # Descartes' rule of signs
 
+For a polynomial, sign changes are counted between successive nonzero coefficients. Over a commutative ring with a strict linear ring order, the count bounds the number of positive roots of a nonzero polynomial in that ring, counted with multiplicity. A related but different question asks which pairs of positive and negative root counts can be realized with a prescribed sign pattern.
+
+## Coefficient variations and the positive-root bound
+
+- [Sign variations of a polynomial with zero coefficients omitted](coefficient-sign-variation.md)
+- [How removing the leading term changes sign variation](deleting-the-leading-term.md)
+- [Left multiplication by a nonzero constant preserves sign variation](nonzero-constant-scaling.md)
+- [A monic linear factor with positive root increases coefficient sign variation](positive-linear-factor.md)
+- [Positive roots counted with multiplicity are bounded by coefficient sign variation](positive-root-count.md)
+
+## Prescribed sign patterns and realizability
+
 - [Number of sign changes of a sign pattern](sign-changes.md)
 - [Pairs admissible by Descartes' rule of signs](is-admissible.md)
 - [Pairs realizable for a sign pattern](is-realizable.md)
