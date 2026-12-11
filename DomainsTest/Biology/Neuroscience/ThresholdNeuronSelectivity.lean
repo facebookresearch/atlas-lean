@@ -10,7 +10,7 @@ module
 import Domains.Biology.Neuroscience.ThresholdNeuronSelectivity
 
 open MeasureTheory Metric NormedSpace Set ThresholdNeuron
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace
 
 -- Even at the upper threshold endpoint of the cylinder the response is strict.
 example {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (hx : ‖x‖ = 1) :

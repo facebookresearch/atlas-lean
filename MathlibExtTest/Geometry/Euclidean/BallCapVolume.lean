@@ -10,7 +10,7 @@ module
 import MathlibExt.Geometry.Euclidean.BallCapVolume
 
 open Metric MeasureTheory Set
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace
 
 -- Cutting the ball through the origin gives the dimension-independent factor one half.
 example {n : ℕ} (u : EuclideanSpace ℝ (Fin n)) (hu : ‖u‖ = 1) :
