@@ -51,12 +51,12 @@ theorem localSplit_zero (T : Tree n) (e : Sym2 (Fin n)) :
     localSplit T 0 e = e.map (fun x => ({x} : Set (Fin n))) := by
   have hz (u : Fin n) : side (T.val.deleteEdges {e}) 0 u = {u} := by
     ext x
-    change (_ ∧ _ ≤ 0) ↔ x = u
+    change ((T.val.deleteEdges {e}).Reachable u x ∧ (T.val.deleteEdges {e}).dist u x ≤ 0) ↔ x = u
     constructor
     · rintro ⟨h, hd⟩
-      exact (h.dist_eq_zero_iff.mp (Nat.le_zero.mp hd)).symm
+      exact (h.dist_eq_zero_iff.mp (by omega)).symm
     · rintro rfl
-      simp [Reachable.refl]
+      exact ⟨.rfl, by simp⟩
   exact congrArg (fun f => e.map f) (funext hz)
 
 private theorem side_eq_reachable (H : SimpleGraph (Fin n)) (u : Fin n) (k : ℕ)
@@ -85,11 +85,14 @@ theorem localSplit_sub_two (T : Tree n) {u v : Fin n} (h : T.val.Adj u v) :
     localSplit T (n - 2) s(u, v) =
       s({x | (T.val.deleteEdges {s(u, v)}).Reachable u x},
         {x | (T.val.deleteEdges {s(u, v)}).Reachable v x}) := by
-  have hsep := isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp T.property.isAcyclic h)
-  have hsep' : ¬(T.val.deleteEdges {s(u, v)}).Reachable v u := fun hx => hsep hx.symm
-  rw [localSplit, Sym2.map_mk,
-    side_eq_reachable _ u _ {v} (by simpa using hsep) (by simp [Nat.sub_sub]),
-    side_eq_reachable _ v _ {u} (by simpa using hsep') (by simp [Nat.sub_sub])]
+  let H := T.val.deleteEdges {s(u, v)}
+  have hsep : ¬H.Reachable u v :=
+    isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp T.property.isAcyclic h)
+  have hsep' : ¬H.Reachable v u := fun hx => hsep hx.symm
+  change s(side H (n - 2) u, side H (n - 2) v) = _
+  apply congrArg₂ Sym2.mk
+  · exact side_eq_reachable H u (n - 2) {v} (by simpa using hsep) (by simp [Nat.sub_sub])
+  · exact side_eq_reachable H v (n - 2) {u} (by simpa using hsep') (by simp [Nat.sub_sub])
 
 /-- For an edge `{u,v}` of a labelled tree on `n` vertices, suppose that after deletion
 `a ≠ u` is reachable from `u` and `b ≠ v` is reachable from `v`. Then the `(n - 3)`-local
@@ -115,9 +118,11 @@ theorem localSplit_sub_three_of_nonsingleton (T : Tree n) {u v a b : Fin n}
     rintro y (rfl | rfl) hy
     · exact hsep (hua.trans hy.symm)
     · exact hsep hy.symm
-  rw [localSplit_sub_two T h, localSplit, Sym2.map_mk,
-    side_eq_reachable H u _ {b, v} hu (by simp [hb]; omega),
-    side_eq_reachable H v _ {a, u} hv (by simp [ha]; omega)]
+  rw [localSplit_sub_two T h]
+  change s(side H (n - 3) u, side H (n - 3) v) = _
+  apply congrArg₂ Sym2.mk
+  · exact side_eq_reachable H u (n - 3) {b, v} hu (by simp [hb, Nat.sub_sub])
+  · exact side_eq_reachable H v (n - 3) {a, u} hv (by simp [ha, Nat.sub_sub])
 
 private lemma crossing_eq {G : SimpleGraph (Fin n)} {u v a b : Fin n} {k : ℕ}
     (hsep : ¬(G.deleteEdges {s(a, b)}).Reachable a b) (huv : G.Adj u v)
@@ -136,11 +141,17 @@ private lemma injOn_localSplit (T : Tree n) (k : ℕ) :
   have hsep := isBridge_iff.mp (isAcyclic_iff_forall_isBridge.mp T.property.isAcyclic hf)
   have hself (e : Sym2 (Fin n)) (x : Fin n) : x ∈ side (T.val.deleteEdges {e}) k x :=
     ⟨Reachable.refl _, by simp⟩
-  simp only [localSplit, Sym2.map_mk, Sym2.eq_iff]
-  rintro (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
-  · exact crossing_eq hsep (T.val.mem_edgeSet.mp he) (h₁ ▸ hself _ u) (h₂ ▸ hself _ v)
-  · rw [Sym2.eq_swap (a := u) (b := v)]
-    exact crossing_eq hsep (T.val.mem_edgeSet.mp he).symm (h₂ ▸ hself _ v) (h₁ ▸ hself _ u)
+  let U := side (T.val.deleteEdges {s(u, v)}) k
+  let A := side (T.val.deleteEdges {s(a, b)}) k
+  intro h
+  change s(U u, U v) = s(A a, A b) at h
+  change s(u, v) = s(a, b)
+  have hu : u ∈ U u := hself _ u
+  have hv : v ∈ U v := hself _ v
+  rcases Sym2.eq_iff.mp h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · exact crossing_eq hsep (T.val.mem_edgeSet.mp he) (h₁ ▸ hu) (h₂ ▸ hv)
+  · exact Sym2.eq_swap.trans (crossing_eq hsep (T.val.mem_edgeSet.mp he).symm
+      (h₂ ▸ hv) (h₁ ▸ hu))
 
 /-- For any labelled tree and natural radius, the finite set of local splits is the image of
 its edges under the unordered local-split map.
@@ -199,7 +210,8 @@ theorem rfDistance_eq (T T' : Tree n) (k : ℕ) :
   have h₂ := Finset.card_sdiff_add_card_inter (localSplits T' k) (localSplits T k)
   rw [Finset.inter_comm] at h₂
   rw [card_localSplits] at h₁ h₂
-  unfold rfDistance sharedSplits
+  change (localSplits T k \ localSplits T' k).card + (localSplits T' k \ localSplits T k).card =
+    2 * (n - 1) - 2 * (localSplits T k ∩ localSplits T' k).card
   omega
 
 end Phylogenetics.Cayley
