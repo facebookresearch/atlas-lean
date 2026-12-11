@@ -9,5 +9,4 @@
 
 ## Polynomial initial data
 
-- [Gaussian heat evolution does not increase polynomial degree](degree-bound-for-the-heat-evolution-of-a-polynomial.md)
-- [Heat evolution of a polynomial by iterated Laplacians](heat-evolution-of-a-polynomial-by-iterated-laplacians.md)
+- [Gaussian heat evolution of a polynomial on the line](gaussian-heat-evolution-of-a-polynomial-on-the-line.md)
