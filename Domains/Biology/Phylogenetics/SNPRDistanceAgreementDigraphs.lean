@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Data.Nat.Find
+public import Mathlib.Data.List.Sublists
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 # Agreement digraphs and weighted subnet prune and regraft
@@ -39,19 +40,36 @@ set consists of the endpoints together with `0` (root) and `1, …, n` (leaf lab
 Sources: Kelk, Linz and Semple, §§2–3, https://doi.org/10.37236/13976. -/
 abbrev Arcs := List (ℕ × ℕ)
 
-private def vertices (n : ℕ) (g : Arcs) : List ℕ :=
+/-- Root, all `n` taxon names, and all endpoints of arcs of `g`, each exactly once.
+
+Sources: Kelk, Linz and Semple, §§2–3, https://doi.org/10.37236/13976. -/
+def vertices (n : ℕ) (g : Arcs) : List ℕ :=
   ((List.range (n + 1)) ++ g.flatMap (fun (u, v) => [u, v])).eraseDups
 
-private def parents (g : Arcs) (v : ℕ) := (g.filter (fun e => e.2 == v)).map Prod.fst
-private def children (g : Arcs) (v : ℕ) := (g.filter (fun e => e.1 == v)).map Prod.snd
+/-- The tails of all arcs of `g` entering `v`, counting parallel arcs separately.
 
-private def shortPaths (g : Arcs) : ℕ → ℕ → Bool
+Sources: Kelk, Linz and Semple, §2, https://doi.org/10.37236/13976. -/
+def parents (g : Arcs) (v : ℕ) := (g.filter (fun e => e.2 == v)).map Prod.fst
+/-- The heads of all arcs of `g` leaving `v`, counting parallel arcs separately.
+
+Sources: Kelk, Linz and Semple, §2, https://doi.org/10.37236/13976. -/
+def children (g : Arcs) (v : ℕ) := (g.filter (fun e => e.1 == v)).map Prod.snd
+
+/-- `shortPaths g k v` tests that every directed walk from `v` has length at most `k`.
+
+Sources: Kelk, Linz and Semple, §2; bounded acyclicity test derived here, https://doi.org/10.37236/13976. -/
+def shortPaths (g : Arcs) : ℕ → ℕ → Bool
   | 0, v => (children g v).isEmpty
   | k + 1, v => (children g v).all (shortPaths g k)
 
-private def treeChild (vs : List ℕ) (g : Arcs) :=
-  vs.all fun v => let ws := children g v
-                   ws.isEmpty || ws.any fun w => (parents g w).length == 1
+/-- On a digraph with the binary degree patterns, every non-leaf in `vs` has a child
+of in-degree one (a tree vertex or a leaf).
+
+Sources: Kelk, Linz and Semple, §§2–3, https://doi.org/10.37236/13976. -/
+def treeChild (vs : List ℕ) (g : Arcs) :=
+  vs.all fun v =>
+    let ws := children g v
+    ws.isEmpty || ws.any fun w => (parents g w).length == 1
 
 /-- A rooted binary tree-child network on `1, …, n`: `n > 0`, there is no directed cycle,
 `0` has degrees `(0,1)`, every labelled leaf has degrees `(1,0)`, every other vertex has
@@ -67,17 +85,29 @@ def isNetwork (n : ℕ) (g : Arcs) : Bool :=
     if v == 0 then i == 0 && o == 1 else if v ≤ n then i == 1 && o == 0
     else (i == 1 && o == 2) || (i == 2 && o == 1)
 
-private def smooth (g : Arcs) (v : ℕ) : Arcs :=
+/-- Replace `a → v → b` by `a → b` if `v` has exactly one incoming and one outgoing
+arc. Otherwise leave `g` unchanged.
+
+Sources: Kelk, Linz and Semple, §§2–3, https://doi.org/10.37236/13976. -/
+def smooth (g : Arcs) (v : ℕ) : Arcs :=
   match parents g v, children g v with
   | [a], [b] => (a, b) :: ((g.erase (a, v)).erase (v, b))
   | _, _ => g
 
-private def reduced (n : ℕ) (g : Arcs) : Arcs :=
+/-- Suppress every unlabelled vertex of degrees `(1,1)` in an acyclic subgraph on `n`
+taxa; keep the root and taxon labels fixed.
+
+Sources: Kelk, Linz and Semple, §3, https://doi.org/10.37236/13976. -/
+def reduced (n : ℕ) (g : Arcs) : Arcs :=
   ((vertices n g).filter (fun v => n < v)).foldl smooth g
 
 -- Applied to a smoothed subgraph of a network (acyclicity is inherited). A connected
 -- component with no taxon is necessarily the isolated root: every other sink is a taxon.
-private def validShape (n : ℕ) (g : Arcs) : Bool :=
+/-- In a smoothed acyclic subgraph on `n` taxa, the root has degrees `(0,0)` or `(0,1)`,
+each taxon `(0,0)` or `(1,0)`, and each unlabelled vertex `(0,2)`, `(1,2)` or `(2,1)`.
+
+Sources: Kelk, Linz and Semple, §3, https://doi.org/10.37236/13976. -/
+def validShape (n : ℕ) (g : Arcs) : Bool :=
   (vertices n g).all fun v =>
     let i := (parents g v).length
     let o := (children g v).length
@@ -95,20 +125,74 @@ def canGrow (n : ℕ) (net g : Arcs) (e : ℕ × ℕ) : Bool :=
     ((parents g e.2).isEmpty || ((parents g e.2).length == 1 && (children g e.2).length == 1 &&
       (parents net e.2).length == 2))
 
-private def ungrow (n : ℕ) (net : Arcs) : ℕ → Arcs → List Arcs
+/-- Each permitted extension step adds exactly one vertex as well as its new arc: for an edge
+`e` of `net` that can grow the `n`-taxon subgraph `g`, the support size increases by one.
+
+Sources: Kelk, Linz and Semple, §3 (E1)/(E2) and proof of Proposition 7,
+https://doi.org/10.37236/13976. -/
+theorem card_vertices_grow {n : ℕ} {net g : Arcs} {e : ℕ × ℕ} (hg : canGrow n net g e = true) :
+    (vertices n (e :: g)).toFinset.card = (vertices n g).toFinset.card + 1 := by
+  have ht : e.1 ∉ vertices n g := by
+    intro hmem
+    have hn := (Bool.and_eq_true.mp (Bool.and_eq_true.mp (Bool.and_eq_true.mp hg).1).1).2
+    simpa only [List.contains_iff_mem.mpr hmem, Bool.not_true, Bool.false_eq_true] using hn
+  have hh : e.2 ∈ vertices n g := by
+    simpa only [List.contains_iff_mem] using (Bool.and_eq_true.mp (Bool.and_eq_true.mp hg).1).2
+  have hs : (vertices n (e :: g)).toFinset = insert e.1 (vertices n g).toFinset := by
+    ext v
+    have hv : v ∈ vertices n (e :: g) ↔ v = e.1 ∨ v = e.2 ∨ v ∈ vertices n g := by
+      simp [vertices, or_comm, or_left_comm, or_assoc]
+    simp only [List.mem_toFinset, Finset.mem_insert, hv]
+    aesop
+  rw [hs, Finset.card_insert_of_notMem (by simpa using ht)]
+
+/-- Starting with `g`, prepend the edges of `es` in order, requiring each to satisfy (E1) or
+(E2) in the subgraph already grown, for a fixed network `net` on `n` taxa.
+
+Sources: Kelk, Linz and Semple, §3, https://doi.org/10.37236/13976. -/
+def GrowsAlong (n : ℕ) (net : Arcs) : Arcs → Arcs → Prop
+  | _, [] => True
+  | g, e :: es => canGrow n net g e = true ∧ GrowsAlong n net (e :: g) es
+
+/-- Two growth sequences from the same embedded `n`-taxon subgraph `g` in `net` which reach
+equally many vertices omit equally many network edges, irrespective of the order and length
+of the sequences. In particular this applies when both extensions span the network.
+
+Sources: Kelk, Linz and Semple, §4, Proposition 7 (same-embedding case),
+https://doi.org/10.37236/13976. -/
+theorem cutSize_eq_of_equal_growth_support {n : ℕ} {net g p q : Arcs}
+    (hp : GrowsAlong n net g p) (hq : GrowsAlong n net g q)
+    (heq : (vertices n (p.reverse ++ g)).toFinset.card =
+      (vertices n (q.reverse ++ g)).toFinset.card) :
+    net.length - (p.reverse ++ g).length = net.length - (q.reverse ++ g).length := by
+  have counts (es a : Arcs) (he : GrowsAlong n net a es) :
+      (vertices n (es.reverse ++ a)).toFinset.card = (vertices n a).toFinset.card + es.length := by
+    induction es generalizing a with
+    | nil => simp
+    | cons e es ih =>
+      obtain ⟨he, hes⟩ := he
+      simpa only [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons,
+        Nat.add_right_comm, Nat.add_assoc, Nat.add_comm] using
+        (ih (e :: a) hes).trans (congrArg (· + es.length) (card_vertices_grow he))
+  rw [counts p g hp, counts q g hq] at heq
+  simp only [List.length_append, List.length_reverse]
+  omega
+
+/-- For a subgraph `g` of a network `net` on `n` taxa, list the valid smoothed digraphs
+obtained by reversing up to `k` extension steps. Each reverse step removes an arc from an
+unlabelled unary source, provided its re-insertion is an (E1) or (E2) step.
+
+Sources: Kelk, Linz and Semple, §3; reverse enumeration derived here, https://doi.org/10.37236/13976. -/
+def ungrow (n : ℕ) (net : Arcs) : ℕ → Arcs → List Arcs
   | 0, g => let d := reduced n g; if validShape n d then [d] else []
   | k + 1, g =>
     let d := reduced n g
     let here := if validShape n d then [d] else []
     here ++ g.flatMap fun e =>
       if e.1 ≤ n || !(parents g e.1).isEmpty || (children g e.1).length != 1 then []
-      else let prev := g.erase e
-           if canGrow n net prev e then ungrow n net k prev else []
-
-private def cutExactly {α : Type} : List α → ℕ → List (List α)
-  | xs, 0 => [xs]
-  | [], _ + 1 => []
-  | x :: xs, k + 1 => cutExactly xs k ++ (cutExactly xs (k + 1)).map (x :: ·)
+      else
+        let prev := g.erase e
+        if canGrow n net prev e then ungrow n net k prev else []
 
 /-- For a rooted binary network `net` on `n` taxa, enumerate embedded phylogenetic digraphs
 with cut size `k`, up to subdivision (possibly with repetitions). Their weak components give
@@ -119,15 +203,18 @@ its extension grows by (E1)/(E2) until neither applies and omits exactly `k` net
 
 Sources: Kelk, Linz and Semple, §§3–4, Proposition 7, https://doi.org/10.37236/13976. -/
 def displayedAtCut (n : ℕ) (net : Arcs) (k : ℕ) : List Arcs :=
-  (cutExactly net k).flatMap fun r =>
+  (net.sublistsLen k).flatMap fun cut =>
+    let r := cut.foldl List.erase net
     if net.any (canGrow n net r) then [] else ungrow n net r.length r
 
-private def sameArcs (g h : Arcs) : Bool :=
-  g.length == h.length && g.all fun e => g.count e == h.count e
+/-- Given two arc lists and an injective partial matching `f`, test whether it extends by
+bijecting the still-unmatched source and target vertices (two duplicate-free lists disjoint
+from the domain and range of `f`) and carries one arc multiset onto the other.
 
-private def assign (g h : Arcs) : List ℕ → List ℕ → List (ℕ × ℕ) → Bool
-  | [], bs, f => bs.isEmpty && sameArcs (g.map fun (u, v) =>
-      (f.lookup u |>.getD u, f.lookup v |>.getD v)) h
+Sources: Kelk, Linz and Semple, §2; bijection search derived here, https://doi.org/10.37236/13976. -/
+def assign (g h : Arcs) : List ℕ → List ℕ → List (ℕ × ℕ) → Bool
+  | [], bs, f => bs.isEmpty && List.isPerm (g.map fun (u, v) =>
+      ((f.lookup u).getD u, (f.lookup v).getD v)) h
   | u :: us, bs, f => bs.any fun v =>
     (parents g u).length == (parents h v).length &&
       (children g u).length == (children h v).length &&
@@ -140,18 +227,22 @@ only by degrees and edge multiplicities to already paired vertices.
 
 Sources: Kelk, Linz and Semple, §§2–3, https://doi.org/10.37236/13976. -/
 def labelledIso (n : ℕ) (g h : Arcs) : Bool :=
-  g.length == h.length && (sameArcs g h ||
+  g.length == h.length && (List.isPerm g h ||
     assign g h ((vertices n g).filter (n < ·)) ((vertices n h).filter (n < ·))
       ((List.range (n + 1)).map fun x => (x, x)))
 
-private def forward (g : Arcs) : ℕ → List ℕ → List ℕ
+/-- Starting from a duplicate-free vertex list, return the vertices reachable in at most
+the specified number of directed steps, including zero steps.
+
+Sources: Kelk, Linz and Semple, §2; bounded reachability test derived here, https://doi.org/10.37236/13976. -/
+def forward (g : Arcs) : ℕ → List ℕ → List ℕ
   | 0, vs => vs
   | k + 1, vs =>
     let ws := (vs ++ vs.flatMap (children g)).eraseDups
     if ws.length == vs.length then vs else forward g k ws
 
 /-- The extra condition that the weak component containing `0` has no other source, for an
-acyclic digraph on `n` taxa. Equivalently, the vertices reachable from `0` are closed under
+acyclic digraph with root `0`. Equivalently, the vertices reachable from `0` are closed under
 parents. This is **not** a condition on agreement digraphs in the paper.
 
 Sources: comparison with Kelk, Linz and Semple, §3, https://doi.org/10.37236/13976;
@@ -179,22 +270,19 @@ sizes when only the published root condition is imposed.
 Sources: Kelk, Linz and Semple, §3 and §5, https://doi.org/10.37236/13976; derived here. -/
 theorem agreementAtCuts_of_uniqueRootSource {n a b : ℕ} {g h : Arcs}
     (hw : agreementAtCuts n g h true a b = true) : agreementAtCuts n g h false a b = true := by
-  simp [agreementAtCuts, Bool.and_eq_true, List.any_eq_true] at hw ⊢
-  obtain ⟨d, hd, ⟨ht, _⟩, hr⟩ := hw
-  exact ⟨d, hd, ht, hr⟩
+  unfold agreementAtCuts at hw ⊢
+  obtain ⟨d, hd, hw⟩ := List.any_eq_true.mp hw
+  refine List.any_eq_true.mpr ⟨d, hd, ?_⟩
+  exact Bool.and_eq_true.mpr ⟨Bool.and_eq_true.mpr
+    ⟨(Bool.and_eq_true.mp (Bool.and_eq_true.mp hw).1).1, rfl⟩, (Bool.and_eq_true.mp hw).2⟩
 
-private def attainable (n : ℕ) (g h : Arcs) (strict : Bool) (w : ℕ) : Bool :=
+/-- For two binary tree-child networks on `n` taxa, test whether some agreement tree-child
+digraph has total cut size `w`, by considering every split `a + b = w`. Set `strict` only
+to require a unique source in the root component.
+
+Sources: Kelk, Linz and Semple, §§3–5, https://doi.org/10.37236/13976. -/
+def attainable (n : ℕ) (g h : Arcs) (strict : Bool) (w : ℕ) : Bool :=
   (List.range (w + 1)).any fun a => agreementAtCuts n g h strict a (w - a)
-
-private noncomputable def minimum (P : ℕ → Prop) : ℕ := by
-  classical
-  exact if ex : ∃ w, P w then Nat.find ex else 0
-
-private theorem minimum_eq {P : ℕ → Prop} {w : ℕ} (hw : P w) (lo : ∀ j < w, ¬P j) :
-    minimum P = w := by
-  classical
-  rw [minimum, dif_pos (show ∃ j, P j from ⟨w, hw⟩)]
-  exact (Nat.find_eq_iff _).2 ⟨hw, lo⟩
 
 /-- For two rooted binary tree-child networks on `n` taxa, the least cut-size sum among all
 agreement tree-child digraphs. `strict = false` gives `m_tc`; `true` restricts the root component
@@ -202,18 +290,40 @@ to a single source. The natural-valued minimum defaults to zero if the family is
 
 Sources: Kelk, Linz and Semple, §5, https://doi.org/10.37236/13976. -/
 noncomputable def agreementMinimum (n : ℕ) (g h : Arcs) (strict : Bool := false) : ℕ :=
-  minimum fun w => attainable n g h strict w = true
+  sInf {w | attainable n g h strict w = true}
 
-private def subdivide (g : Arcs) (e : ℕ × ℕ) (z : ℕ) : Arcs :=
+private theorem agreementMinimum_eq {n w : ℕ} {g h : Arcs} {strict : Bool}
+    (hw : attainable n g h strict w = true)
+    (hl : ∀ j < w, ¬attainable n g h strict j = true) : agreementMinimum n g h strict = w := by
+  let s : Set ℕ := {j | attainable n g h strict j = true}
+  have hmem : w ∈ s := hw
+  change sInf s = w
+  exact le_antisymm (Nat.sInf_le hmem) (Nat.le_of_not_gt fun hj =>
+    hl _ hj (Nat.sInf_mem ⟨w, hmem⟩))
+
+/-- For an edge `e` of `g` and a fresh vertex `z`, replace one occurrence of `e` by
+`e.1 → z → e.2`.
+
+Sources: Kelk, Linz and Semple, §5, https://doi.org/10.37236/13976. -/
+def subdivide (g : Arcs) (e : ℕ × ℕ) (z : ℕ) : Arcs :=
   (e.1, z) :: (z, e.2) :: g.erase e
 
 -- The inverse of SNPR− is SNPR+: subdivide two edges and add the new reticulation arc.
-private def deletesReticulation (n : ℕ) (g h : Arcs) : Prop :=
+/-- For binary tree-child networks `g,h` on `n` taxa, deleting a tree-to-reticulation
+arc of `g` and suppressing its two endpoints gives a graph isomorphic to `h`.
+
+Sources: Kelk, Linz and Semple, §5, SNPR⁻, https://doi.org/10.37236/13976. -/
+def DeletesReticulation (n : ℕ) (g h : Arcs) : Prop :=
   ∃ e ∈ g, (parents g e.1).length = 1 ∧ (children g e.1).length = 2 ∧
     (parents g e.2).length = 2 ∧ (children g e.2).length = 1 ∧
     labelledIso n (smooth (smooth (g.erase e) e.1) e.2) h = true
 
-private def movesTail (n : ℕ) (g h : Arcs) : Prop :=
+/-- For binary tree-child networks `g,h` on `n` taxa, prune an arc with tree-vertex tail,
+suppress the tail, subdivide an edge not descended from the pruned head, and connect the new
+vertex to that head, obtaining `h` up to labelled isomorphism.
+
+Sources: Kelk, Linz and Semple, §5, SNPR±, https://doi.org/10.37236/13976. -/
+def MovesTail (n : ℕ) (g h : Arcs) : Prop :=
   ∃ e ∈ g, (parents g e.1).length = 1 ∧ (children g e.1).length = 2 ∧
     let pruned := smooth (g.erase e) e.1
     ∃ f ∈ pruned, ∃ z, z ∉ vertices n pruned ∧
@@ -230,16 +340,16 @@ Sources: Kelk, Linz and Semple, §5 (SNPR⁻, SNPR⁺, SNPR±), https://doi.org/
 inductive Sequence (n : ℕ) (g : Arcs) : Arcs → ℕ → Prop where
   | nil {h} : isNetwork n g = true → labelledIso n g h = true → Sequence n g h 0
   | reticulation {h j w} : Sequence n g h w → isNetwork n j = true →
-      (deletesReticulation n h j ∨ deletesReticulation n j h) → Sequence n g j (w + 1)
+      (DeletesReticulation n h j ∨ DeletesReticulation n j h) → Sequence n g j (w + 1)
   | regraft {h j w} : Sequence n g h w → isNetwork n j = true →
-      movesTail n h j → Sequence n g j (w + 2)
+      MovesTail n h j → Sequence n g j (w + 2)
 
 /-- For rooted binary tree-child networks `g,h` on the same `n` taxa, the minimum total weight
 of a tree-child SNPR sequence from `g` to `h`; the natural-valued minimum defaults to zero
 when there is no such sequence.
 
 Sources: Kelk, Linz and Semple, §5, https://doi.org/10.37236/13976. -/
-noncomputable def distance (n : ℕ) (g h : Arcs) : ℕ := minimum (Sequence n g h)
+noncomputable def distance (n : ℕ) (g h : Arcs) : ℕ := sInf {w | Sequence n g h w}
 
 /-- The two five-leaf networks formed from the common digraph `0 → t → u → p`, `t → C`, `u → D`,
 `p → A,h`, `q → B,h`, `h → H`. For `false`, subdivide `u → p`; for `true`, subdivide `0 → t`.
@@ -265,12 +375,12 @@ theorem fiveLeaf_separation :
     agreementMinimum 5 (fiveLeafNetwork false) (fiveLeafNetwork true) false = 2 ∧
     agreementMinimum 5 (fiveLeafNetwork false) (fiveLeafNetwork true) true = 4 := by
   refine ⟨by decide, by decide, ?_, ?_⟩
-  · apply minimum_eq (w := 2)
+  · apply agreementMinimum_eq (w := 2)
     · decide +kernel
     · intro j hj
       have h : j = 0 ∨ j = 1 := by omega
       rcases h with rfl | rfl <;> decide +kernel
-  · apply minimum_eq (w := 4)
+  · apply agreementMinimum_eq (w := 4)
     · decide +kernel
     · intro j hj
       have h : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
