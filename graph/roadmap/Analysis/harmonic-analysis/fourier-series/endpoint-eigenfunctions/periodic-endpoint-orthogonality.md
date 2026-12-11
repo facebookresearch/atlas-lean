@@ -22,4 +22,4 @@ The endpoint expressions are equal by the two periodic conditions.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §4.1.2, equation (4.3), p. 190, and §4.1.3, Theorem 4.1.1 and its proof, p. 193, restricted here to the periodic endpoint problem.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.1.2, (4.3), p. 190, and §4.1.3, Theorem 4.1.1, p. 193. The theorem states periodic orthogonality and the proof gives the integrated identity. Checking the last boundary equality for the periodic case is posed as an exercise in Exercise 4.1.1, p. 193.
