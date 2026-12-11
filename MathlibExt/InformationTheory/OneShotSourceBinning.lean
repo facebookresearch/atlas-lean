@@ -23,7 +23,10 @@ symbol. The probability event is written as a strict threshold on atom mass, inc
 zero-mass symbols without assigning them a real logarithm.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §11.1, Theorem 11.5, (11.1), pp. 215–217.
+of 16 August 2024, §11.1, Theorem 11.5, (11.1), pp. 215–216, bounds optimal undetectable error
+for each positive threshold; see also Remark 11.1, pp. 213–214. The proof here uses one
+deterministic code for all thresholds, including at a zero-bit budget: it encodes injectively
+the atoms of mass at least the reciprocal of the codebook size.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem one_shot_source_compression {A : Type*} (p : PMF A) (k : ℕ) :
     ∃ (f : A → Fin (2^k)) (g : Fin (2^k) → A), ∀ τ : ℝ, 0 < τ →
