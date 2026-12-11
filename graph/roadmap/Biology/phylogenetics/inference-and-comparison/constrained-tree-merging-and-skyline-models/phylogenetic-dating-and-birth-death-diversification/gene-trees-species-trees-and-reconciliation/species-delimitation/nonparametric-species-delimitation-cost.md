@@ -18,13 +18,13 @@ Properties:
 - conflict grows linearly in the number of loci and the pairwise structure sum quadratically, so dividing the latter by $g$ puts both on the same scale;
 - a weight too low on structure favours lumping (conflicts move inside species and stop being counted), a weight too high favours splitting.
 
-## Depends on
-
-- [Number of delimited species trees](number-of-delimited-species-trees.md)
-
 ## Expansion
 
 Under neutral coalescence without structure each gene tree is an independent random draw, so triplet overlap between loci within a species should look like that of independent coalescent trees; the null distribution was tabulated by simulation for up to 50 samples per species (with an analytic approximation beyond), and $\pi$ is its upper tail. Taking reciprocals converts small tail probabilities (strong structure) into large costs, and subtracting $1$ makes the minimum zero. The conflict component is the classical duplication cost computed by a fast reconciliation algorithm; the minimum number of deep coalescences is the alternative that also charges each branch over which duplicate lineages persist.
+
+Statement prerequisites:
+
+- [Number of delimited species trees](number-of-delimited-species-trees.md)
 
 ## Sources
 
