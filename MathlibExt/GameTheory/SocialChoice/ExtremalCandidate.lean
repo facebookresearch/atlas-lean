@@ -22,8 +22,10 @@ open ArrowWanted
 it is strictly above every other candidate or strictly below every other candidate. The end
 of the ranking need not be the same for all voters.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §13.7, Lemma 13.7.1, p. 224. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §13.7, Lemma 13.7.1, p. 224, for strictly highest or strictly
+lowest rank. The predicate on an arbitrary relation, without order or finiteness hypotheses,
+is defined here. -/
 @[expose] def Extremal {A : Type*} (R : A → A → Prop) (b : A) : Prop :=
   (∀ a, a ≠ b → R b a) ∨ (∀ a, a ≠ b → R a b)
 
@@ -86,9 +88,11 @@ total preorders, respects unanimous strict preference and satisfies independence
 comparisons, then a candidate strictly first or strictly last for each voter must be strictly
 first or strictly last socially. No cardinal utility or tie-breaking convention is needed.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §13.7, p. 224, Lemma 13.7.1 and the preceding paragraph
-on rankings with ties. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §13.7, Lemma 13.7.1 and its introduction, p. 224, explicitly
+include ties; the notes on p. 230 describe total preorders. The version with an arbitrary
+alternative type containing at least three candidates and a finite nonempty electorate,
+and its deduction from the formal Arrow theorem, are proved here. -/
 theorem extremal_social_rank_with_ties {A V : Type} (E : Finset V) (hne : E.Nonempty)
     (three : ∃ a b c : A, a ≠ b ∧ a ≠ c ∧ b ≠ c)
     (F : (V → A → A → Prop) → A → A → Prop) :
