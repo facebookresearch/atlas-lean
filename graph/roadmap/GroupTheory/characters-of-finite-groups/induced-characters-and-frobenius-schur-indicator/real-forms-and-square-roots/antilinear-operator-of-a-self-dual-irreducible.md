@@ -1,6 +1,6 @@
 # The square of the antilinear operator of a self-dual irreducible
 
-Let $V$ be a finite-dimensional irreducible complex representation of a finite group $G$, of real or quaternionic type. Choose a nonzero $G$-invariant complex bilinear form $B$ and a $G$-invariant positive definite Hermitian form $h$, linear in its first argument. Define $J:V\to V$ by $B(v,w)=h(v,Jw)$. Then $J$ is conjugate-linear and $J^2=\lambda\,\mathrm{id}_V$ for a real scalar $\lambda$. The scalar is positive in real type and negative in quaternionic type. Rescaling $B$ allows $J^2$ to be normalized to $\mathrm{id}_V$ and $-\mathrm{id}_V$, respectively.
+Let $V$ be a finite-dimensional irreducible complex representation of a finite group $G$, of real or quaternionic type. Choose a nonzero $G$-invariant complex bilinear form $B$ and a $G$-invariant positive definite Hermitian form $h$, conjugate-linear in its first argument. Define $J:V\to V$ by $B(v,w)=h(Jv,w)$. Then $J$ is conjugate-linear and $J^2=\lambda\,\mathrm{id}_V$ for a real scalar $\lambda$. The scalar is positive in real type and negative in quaternionic type. Rescaling $h$ by a positive factor allows $J^2$ to be normalized to $\mathrm{id}_V$ and $-\mathrm{id}_V$, respectively.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 ## Expansion
 
-Prerequisites to attach: conjugate-linear endomorphisms, invariant positive definite Hermitian forms, and comparison with invariant bilinear forms (Etingof et al., Theorem 4.6.2 and the hint to Problem 5.1.2(a)).
+Attach the comparison between a nonzero invariant bilinear form and an invariant positive definite Hermitian form in Ganev, §3, p. 5.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.1, Problem 5.1.2(a), hint, pp. 93–94; §4.6, Definition 4.6.1 and Theorem 4.6.2, p. 71 (Hermitian form and convention).
+Source: I. Ganev, [*Real and Quaternionic Representations of Finite Groups*](https://ivganev.github.io/notes/files/RealQuatRepns.pdf), December 2011, §2, p. 3 (Hermitian convention), and §3, pp. 5–6 (construction from the two forms, sign of the scalar, and normalization).

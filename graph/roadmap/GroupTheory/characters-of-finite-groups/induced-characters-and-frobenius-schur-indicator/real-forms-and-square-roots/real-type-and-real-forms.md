@@ -19,4 +19,6 @@ Prerequisites to attach: $G$-equivariant conjugate-linear involutions and their 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.1, Problem 5.1.2(b), p. 94.
+Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §1, Theorem 3(1–3) and its proof, pp. 2–3, and §2, Definition 4 and Corollary 8(I), p. 4; applied to a finite group.
+
+Source: B. Conrad, [*Frobenius-Schur indicator*](https://math.stanford.edu/~conrad/210BPage/handouts/realrep.pdf), Math 210B, §§1–2, p. 1 (realization by scalar extension) and Theorem 2.1(ii), p. 2 (real type).

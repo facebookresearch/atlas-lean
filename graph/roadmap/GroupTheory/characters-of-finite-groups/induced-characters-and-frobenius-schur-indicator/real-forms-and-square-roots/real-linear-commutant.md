@@ -21,10 +21,10 @@ where $\mathbb H$ denotes Hamilton’s real quaternion algebra.
 ## Proof depends on
 
 - [Complexifying the underlying real representation](complexifying-the-underlying-real-representation.md)
-- [The square of the antilinear operator of a self-dual irreducible](antilinear-operator-of-a-self-dual-irreducible.md)
+- [Frobenius theorem on real division algebras](../../../../Algebra/associative-algebras/frobenius-real-division-algebra.md)
 - [Schur's lemma, dimension form](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
 - [Extension of scalars of homomorphisms of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/hom-equiv.md)
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.1, Problem 5.1.2(a) and its hint, pp. 93–94.
+Source: B. Conrad, [*Frobenius-Schur indicator*](https://math.stanford.edu/~conrad/210BPage/handouts/realrep.pdf), Math 210B, §2, Theorem 2.1(i–iii), p. 2, and its proof in §§2–3, pp. 3–4. The endomorphisms in this theorem are real-linear maps of the underlying representation.
