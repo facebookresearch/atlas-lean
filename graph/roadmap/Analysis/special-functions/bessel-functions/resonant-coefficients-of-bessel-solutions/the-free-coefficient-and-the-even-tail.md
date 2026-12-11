@@ -17,8 +17,8 @@ where $a_{2j}=(-1)^j n!/[4^j j!(n+j)!]$ belongs to $u_1$. Changing $b_{2n}$ adds
 
 ## Expansion
 
-Attach the division of the even tail recurrence (4.71) by its normalized homogeneous solution and the finite summation yielding (4.72), §4.2, p. 124.
+Attach a derivation of the stated Bessel tail (4.72) from (4.71) by dividing by the homogeneous solution and summing; Teschl identifies that solution on p. 124 and refers to Problem 4.9 for the general recurrence method.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=135), AMS Graduate Studies in Mathematics 140, §4.2, pp. 123–124, (4.64)–(4.66), (4.68) and (4.71)–(4.72), including the note on adding a multiple of the first solution.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=135), AMS GSM 140, §4.2, pp. 123–124, (4.64)–(4.68) and (4.71)–(4.72): the particular tail and the freedom to add a multiple of the first solution are stated. The general variation-of-constants calculation for a first-order difference equation is posed as an exercise in Problem 4.9, pp. 126–127.
