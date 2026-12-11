@@ -257,7 +257,7 @@ private theorem cell_triple {u k : ℕ} (hu : u + (k + 1) = 2 ^ k)
   · exact (later q p.val pq).trans (later r p.val (pq.trans qr)).symm
   · change raw e _ (u + p.val) ≠ raw e _ (u + p.val)
     rw [later q p.val pq, raw_tail he a b p (by omega) (by omega)]
-    cases center b p.val <;> decide +revert
+    cases center b p.val <;> simp [flip]
 
 private theorem cell_cap {u k : ℕ} (hu : u + (k + 1) = 2 ^ k)
     {e : Fin (u + (k + 1)) ≃ Word k} (he : PaletteLaw e) {Y : Finset (Labels u k)}
@@ -298,5 +298,84 @@ private theorem cell_cap {u k : ℕ} (hu : u + (k + 1) = 2 ^ k)
     · rcases lt_or_gt_of_ne (inj hy hz yz) with v | v
       · exact forbid y z x hy hz hx v t
       · exact forbid z y x hz hy hx v s
+
+private def diag {u k : ℕ} (hk : 0 < k) (x : Word u × Fin 2) : Labels u k :=
+  (x.1, x.1, ⟨x.2.val, by have := x.2.isLt; omega⟩)
+
+private theorem diag_injective {u k : ℕ} (hk : 0 < k) : Function.Injective (@diag u k hk) := by
+  intro x y h
+  exact Prod.ext (congrArg Prod.fst h) (Fin.ext (congrArg (fun z => z.2.2.val) h))
+
+private theorem diag_agrees {u k : ℕ} (hk : 0 < k) (hu : u + (k + 1) = 2 ^ k)
+    (e : Fin (u + (k + 1)) ≃ Word k) :
+    Agrees (leftTree hu e) (rightTree hu e) (Finset.univ.image (@diag u k hk)) := by
+  intro x hx y hy z hz hxy hxz hyz
+  obtain ⟨⟨a, p⟩, -, rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨⟨b, q⟩, -, rfl⟩ := Finset.mem_image.mp hy
+  obtain ⟨⟨c, r⟩, -, rfl⟩ := Finset.mem_image.mp hz
+  have dif : ¬ (a = b ∧ a = c) := by
+    rintro ⟨rfl, rfl⟩
+    have pq : p ≠ q := by rintro rfl; exact hxy rfl
+    have pr : p ≠ r := by rintro rfl; exact hxz rfl
+    have qr : q ≠ r := by rintro rfl; exact hyz rfl
+    omega
+  have top (x : Word u × Fin 2) (i : ℕ) (hi : i < u) :
+      (leftTree hu e).bit (diag hk x) i = (rightTree hu e).bit (diag hk x) i := by
+    simp [leftTree, rightTree, raw, swap, diag, hi]
+  constructor <;> rintro ⟨i, hi, hpre, heq, hne⟩
+  · have ht : i < u := by
+      by_contra! hu'
+      apply dif
+      exact ⟨funext (fun j => by simpa [leftTree, diag, raw, j.isLt] using
+        (hpre j (j.isLt.trans_le hu')).1), funext (fun j => by
+        simpa [leftTree, diag, raw, j.isLt] using (hpre j (j.isLt.trans_le hu')).2)⟩
+    exact ⟨i, hi, fun j hj => by simpa only [← top _ _ (hj.trans ht)] using hpre j hj,
+      by simpa only [← top _ _ ht] using heq, by simpa only [← top _ _ ht] using hne⟩
+  · have ht : i < u := by
+      by_contra! hu'
+      apply dif
+      exact ⟨funext (fun j => by simpa [rightTree, swap, diag, raw, j.isLt] using
+        (hpre j (j.isLt.trans_le hu')).1), funext (fun j => by
+        simpa [rightTree, swap, diag, raw, j.isLt] using (hpre j (j.isLt.trans_le hu')).2)⟩
+    exact ⟨i, hi, fun j hj => by simpa only [top _ _ (hj.trans ht)] using hpre j hj,
+      by simpa only [top _ _ ht] using heq, by simpa only [top _ _ ht] using hne⟩
+
+private theorem exact_mast {u k : ℕ} (hk : 0 < k) (hu : u + (k + 1) = 2 ^ k)
+    {e : Fin (u + (k + 1)) ≃ Word k} (he : PaletteLaw e) :
+    mast (leftTree hu e) (rightTree hu e) = 2 ^ u * 2 := by
+  classical
+  apply le_antisymm
+  · apply Finset.sup_le_iff.mpr
+    intro Y hY
+    have ag := (Finset.mem_filter.mp hY).2
+    exact count_blocks ag (top := u) (by omega) (fun _ hA hpre => cell_cap hu he ag hA hpre)
+      u 0 (by omega) Y (by rfl) (by intro x hx y hy i hi; omega)
+  · have mem : (Finset.univ.image (@diag u k hk)) ∈ Finset.univ.filter
+        (Agrees (leftTree hu e) (rightTree hu e)) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, diag_agrees hk hu e⟩
+    have hh := Finset.le_sup (f := Finset.card) mem
+    simpa [mast, Finset.card_image_of_injective _ (diag_injective hk), Word] using hh
+
+private theorem pow_bound (k : ℕ) : k + 1 ≤ 2 ^ k := by
+  induction k with
+  | zero => decide
+  | succ k ih => rw [pow_succ]; omega
+
+/-- For every positive integer `k`, some pair of balanced rooted binary trees on the same
+`2^(2^(k+1) - k - 2)` labels has maximum agreement subtree size exactly `2^(2^k - k)`.
+Sources: Bordewich, Linz, Owen, St. John, Semple and Wicke, arXiv:2005.07357, Theorem 4.6. -/
+theorem exists_exact_mast (k : ℕ) (hk : 0 < k) :
+    ∃ (X : Type) (F : Fintype X) (S T : BalancedTree X (2 ^ (k + 1) - k - 2)),
+      @Fintype.card X F = 2 ^ (2 ^ (k + 1) - k - 2) ∧
+      @mast X F _ _ S T = 2 ^ (2 ^ k - k) := by
+  let u := 2 ^ k - (k + 1)
+  have bound := pow_bound k
+  have hu : u + (k + 1) = 2 ^ k := by dsimp [u]; omega
+  have hh : 2 ^ (k + 1) - k - 2 = u + u + k := by rw [pow_succ]; omega
+  obtain ⟨e, he⟩ := palette u k hu
+  rw [hh]
+  refine ⟨Labels u k, inferInstance, leftTree hu e, rightTree hu e, ?_, ?_⟩
+  · simpa [Word] using Fintype.card_of_bijective (leftTree hu e).bijective
+  · rw [exact_mast hk hu he, show 2 ^ k - k = u + 1 by omega, pow_succ]
 
 end Phylogenetics.BalancedMAST
