@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.Physiology.ZipperNetworkFailure
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! # Boundary cases for the zipper network -/
 
@@ -36,7 +37,18 @@ private noncomputable def stretch (L : ℝ) : Position := fun v =>
 
 private theorem first_length (L : ℝ) (hL : 0 ≤ L) (i : Fin 10) :
     measure (stretch L) (.inl (.row i 0)) = L := by
-  simp [measure, Bond.ends, stretch, PiLp.dist_single_same, Real.dist_eq, abs_of_nonneg hL]
+  change dist (PiLp.single 2 (0 : Fin 2) (0 * L) : EuclideanSpace ℝ (Fin 2))
+    (PiLp.single 2 0 (1 * L)) = L
+  rw [PiLp.dist_single_same, Real.dist_eq]
+  simp [abs_of_nonneg hL]
+
+-- An isolated elastin spring stores 6(L−1)²/2, with no spurious torsional energy.
+example (L : ℝ) (hL : 0 ≤ L) :
+    energy tips (stretch 1) {Bond.row 1 0} (stretch L) = 3 * (L - 1)^2 := by
+  have hm : modes {Bond.row 1 0} = {Sum.inl (Bond.row 1 0)} := by decide
+  have hc : coefficient tips (.inl (.row 1 0)) = 6 := by rfl
+  rw [energy, hm, Finset.sum_singleton, first_length L hL, first_length 1 (by norm_num), hc]
+  ring
 
 -- A proteoglycan just at its 0.5% limit survives. Any further extension removes it.
 example (L : ℝ) (hL : 0 ≤ L) : Bond.row 0 0 ∈ survivors tips (stretch 1) (stretch L)

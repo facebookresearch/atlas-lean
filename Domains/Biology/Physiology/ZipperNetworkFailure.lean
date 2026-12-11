@@ -65,7 +65,7 @@ inductive Bond where
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
 theorem card_bond : Fintype.card Bond = 286 := by
   rw [← Fintype.card_congr Bond.proxyTypeEquiv]
-  simp [Bond.proxyType]
+  simp
 
 /-- Row bonds join consecutive columns. Between rows `2i` and `2i+1` the links are at columns
 `2j+1`; between `2i+1` and `2i+2` they are at columns `2j+2`. Thus neighboring hexagons share
@@ -109,7 +109,7 @@ theorem elastin_does_not_percolate (tips : Tips) (i j : Fin 10) :
       · have ht := (tips ⟨a.val - 1, by omega⟩).isLt
         by_cases ho : a.val % 2 = 1 <;>
           simp [Bond.isElastin, h, ho, leftSide, Bond.ends] at he ⊢ <;> omega
-      · simp only [Bond.isElastin, dif_neg h, Bool.false_eq_true] at he
+      · simp only [Bond.isElastin, dite_eq_right h, Bool.false_eq_true] at he
     | oddLink a b => simp [Bond.isElastin] at he
     | evenLink a b => simp [Bond.isElastin] at he
   intro path
