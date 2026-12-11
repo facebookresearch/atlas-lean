@@ -66,7 +66,8 @@ private noncomputable def Q (q : QuadraticDelay) (z : ℂ) : ℂ := q.c * z + q.
 
 private theorem norm_identity (q : QuadraticDelay) (ω : ℝ) :
     normSq (q.P (ω * I)) - normSq (q.Q (ω * I)) = q.frequencyPoly (ω ^ 2) := by
-  simp [P, Q, normSq_apply, sq, mul_re, mul_im, frequencyPoly] <;> ring
+  simp [P, Q, normSq_apply, sq, mul_re, mul_im, frequencyPoly]
+  ring
 
 private theorem phaseForm (q : QuadraticDelay) (τ : ℝ) (z : ℂ) :
     q.characteristic τ z = 0 ↔ q.P z * exp (z * τ) = -q.Q z := by
@@ -123,7 +124,7 @@ theorem imaginaryRoot_iff (q : QuadraticDelay) {ω τ : ℝ} (hω : 0 < ω) (hτ
   · intro h
     have hn : ‖q.P z‖ = ‖q.Q z‖ := by simpa [norm_mul, hnexp] using congrArg norm h
     have hp : q.P z ≠ 0 := norm_ne_zero_iff.mp (hn ▸ norm_ne_zero_iff.mpr hq)
-    have hex : exp (z * τ) = -q.Q z / q.P z := (eq_div_iff hp).2 (mul_comm .. ▸ h)
+    have hex : exp (z * τ) = -q.Q z / q.P z := (eq_div_iff hp).2 (by rwa [mul_comm])
     have hu : ‖-q.Q z / q.P z‖ = 1 := by rw [← hex, hnexp]
     have hangle := norm_mul_exp_arg_mul_I (-q.Q z / q.P z)
     rw [hu, ofReal_one, one_mul, ← q.phase_eq ω hp, ← hex, he] at hangle
@@ -181,7 +182,7 @@ private theorem inverseDelayDerivative (q : QuadraticDelay) {τ ω : ℝ} (hω :
   have he : ‖exp (z * τ)‖ = 1 := by rw [norm_exp]; simp [z, mul_re, mul_im]
   have hn : ‖q.P z‖ = ‖q.Q z‖ := by
     simpa [norm_mul, he] using congrArg norm ((q.phaseForm τ z).mp hr)
-  have hs : normSq (q.P z) = normSq (q.Q z) := by simpa [normSq_eq_norm_sq, hn]
+  have hs : normSq (q.P z) = normSq (q.Q z) := by simp [normSq_eq_norm_sq, hn]
   have hmul : v * z = (q.c : ℂ) / q.Q z - (2 * z + q.a) / q.P z - τ := div_mul_cancel₀ _ hz
   have him := congrArg Complex.im hmul
   simp only [div_im, sub_im, hs] at him
@@ -189,6 +190,7 @@ private theorem inverseDelayDerivative (q : QuadraticDelay) {τ ω : ℝ} (hω :
   field_simp [hm] at him
   simp [P, Q, z, pow_two, mul_re, mul_im] at him
   apply mul_left_cancel₀ hω.ne' (b := v.re * normSq (q.Q z))
+  dsimp only [Q, z]
   linear_combination him
 
 /-- For real delay `τ` and positive frequency `ω`, suppose `iω` is a root, `c iω + d ≠ 0`,
@@ -200,7 +202,7 @@ theorem exists_crossingBranch (q : QuadraticDelay) {τ ω : ℝ} (hω : 0 < ω)
     (hr : q.characteristic τ (ω * I) = 0) (hq : (q.c : ℂ) * (ω * I) + q.d ≠ 0)
     (hs : 2 * ω ^ 2 + (q.a ^ 2 - 2 * q.b - q.c ^ 2) ≠ 0) :
     ∃ (g : ℝ → ℂ) (v : ℝ), g τ = ω * I ∧ (∀ᶠ t in 𝓝 τ, q.characteristic t (g t) = 0) ∧
-      HasDerivAt (fun t => (g t).re) v τ ∧ 0 < v * (2 * ω ^ 2 + (q.a ^ 2 - 2 * q.b - q.c ^ 2)) := by
+      DifferentiableAt ℝ g τ ∧ HasDerivAt (fun t => (g t).re) v τ ∧ 0 < v * (2 * ω ^ 2 + (q.a ^ 2 - 2 * q.b - q.c ^ 2)) := by
   let z : ℂ := ω * I
   change q.Q z ≠ 0 at hq
   have hz : z ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hω.ne') I_ne_zero
@@ -213,17 +215,19 @@ theorem exists_crossingBranch (q : QuadraticDelay) {τ ω : ℝ} (hω : 0 < ω)
   have hR : R z = 1 := by simp [R, hq, hp]
   have hL : L z = τ := by simp [L, hR, hz, mul_div_cancel_left₀]
   have hP : HasStrictDerivAt q.P (2 * z + q.a) z := by
-    simpa [P] using (((hasStrictDerivAt_id z).fun_pow 2).add
+    unfold P
+    simpa using (((hasStrictDerivAt_id z).fun_pow 2).add
       ((hasStrictDerivAt_id z).const_mul (q.a : ℂ))).add_const (q.b : ℂ)
   have hQ : HasStrictDerivAt q.Q (q.c : ℂ) z := by
-    simpa [Q] using (((hasStrictDerivAt_id z).const_mul (q.c : ℂ)).add_const (q.d : ℂ))
+    unfold Q
+    simpa using (((hasStrictDerivAt_id z).const_mul (q.c : ℂ)).add_const (q.d : ℂ))
   have hdR : HasStrictDerivAt R s z := by
     refine ((hQ.div_const (q.Q z)).div (hP.div_const (q.P z)) (div_ne_zero hp hp)).congr_deriv ?_
     simp [s, hq, hp]
   have hslit : R z ∈ slitPlane := by simp [hR, mem_slitPlane_iff]
   have hd : HasStrictDerivAt L v z := by
     refine (((hdR.clog hslit).add_const (z * τ)).div (hasStrictDerivAt_id z) hz).congr_deriv ?_
-    simp [hR, v]; field_simp; ring
+    simp [hR, v]; field_simp
   have hre : v.re * normSq (q.Q z) = _ := q.inverseDelayDerivative hω hr hq
   have hvre : v.re ≠ 0 := fun h => hs (by rw [← hre, h, zero_mul])
   have hv : v ≠ 0 := fun h => hvre (h ▸ rfl)
@@ -232,7 +236,7 @@ theorem exists_crossingBranch (q : QuadraticDelay) {τ ω : ℝ} (hω : 0 < ω)
   have hdG := hd.to_localInverse hv
   rw [hL] at hdG
   have hdg : HasDerivAt (fun t : ℝ => G (t : ℂ)) v⁻¹ τ := hdG.hasDerivAt.comp_ofReal
-  refine ⟨fun t => G (t : ℂ), v⁻¹.re, hG, ?_,
+  refine ⟨fun t => G (t : ℂ), v⁻¹.re, hG, ?_, hdg.differentiableAt,
     Complex.reCLM.hasFDerivAt.comp_hasDerivAt τ hdg, ?_⟩
   · have hi := hd.eventually_right_inverse hv
     rw [hL] at hi
@@ -250,6 +254,7 @@ theorem exists_crossingBranch (q : QuadraticDelay) {τ ω : ℝ} (hω : 0 < ω)
     have hvL : (Complex.log (R w) + z * τ) / w = t := ht
     have heq : w * t = Complex.log (R w) + z * τ := by
       rw [div_eq_iff hw0] at hvL; linear_combination -hvL
+    change q.P w ≠ 0 at hwp
     have hR0 : R w ≠ 0 := div_ne_zero (div_ne_zero hwq hq) (div_ne_zero hwp hp)
     apply (q.phaseForm t w).mpr
     rw [heq, exp_add, exp_log hR0]

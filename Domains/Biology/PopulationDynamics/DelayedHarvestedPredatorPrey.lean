@@ -86,6 +86,15 @@ theorem zeroDelay_stability_iff (r a b c d x y : ℝ) :
   simpa [h, Polynomial.IsHurwitz] using Polynomial.isHurwitz_monicQuadratic_iff
     (q.a + q.c) (q.b + q.d)
 
+/-- For any real delay, zero cannot be a characteristic root when `a₂ + a₄ > 0`.
+
+Sources: J. A. Collera, arXiv:2009.12666v2, §2.2, argument following (12). -/
+theorem zero_not_root (r a b c d x y τ : ℝ) :
+    let q := coefficients r a b c d x y
+    0 < q.b + q.d → q.characteristic τ 0 ≠ 0 := by
+  intro q h
+  simpa [QuadraticDelay.characteristic, ← Complex.ofReal_add] using h.ne'
+
 private theorem delayed_ne (q : QuadraticDelay) {ω : ℝ} (hc : 0 < q.c) (hω : 0 < ω) :
     (q.c : ℂ) * (ω * I) + q.d ≠ 0 := by
   intro h
@@ -162,7 +171,7 @@ theorem crossingDirection (r a b c d x y : ℝ) {ω τ u : ℝ} (hax : 0 < a * x
     let q := coefficients r a b c d x y
     q.characteristic τ (ω * I) = 0 → q.frequencyPoly u = 0 →
       ∃ (g : ℝ → ℂ) (v : ℝ), g τ = ω * I ∧ (∀ᶠ t in 𝓝 τ, q.characteristic t (g t) = 0) ∧
-        HasDerivAt (fun t => (g t).re) v τ ∧ 0 < v * (ω ^ 2 - u) := by
+        DifferentiableAt ℝ g τ ∧ HasDerivAt (fun t => (g t).re) v τ ∧ 0 < v * (ω ^ 2 - u) := by
   intro q hr hu
   have hQ := delayed_ne q hax hω
   have hf := ((q.imaginaryRoot_iff hω hτ hQ).mp hr).1
