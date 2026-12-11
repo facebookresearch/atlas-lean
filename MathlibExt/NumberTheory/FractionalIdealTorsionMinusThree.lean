@@ -27,13 +27,13 @@ import Mathlib.Tactic.NormNum
 
 namespace MetaMathlibExt
 private abbrev R := Zsqrtd (-3)
-private instance : NoZeroDivisors R where
+private instance fitmtInst1 : NoZeroDivisors R where
   eq_zero_or_eq_zero_of_mul_eq_zero := by
     intro a b h
     have H := congrArg Zsqrtd.norm h; rw [Zsqrtd.norm_mul,Zsqrtd.norm_zero] at H
     exact (mul_eq_zero.mp H).imp (Zsqrtd.norm_eq_zero_iff (by decide) _).mp
       (Zsqrtd.norm_eq_zero_iff (by decide) _).mp
-private instance : IsDomain R := NoZeroDivisors.to_isDomain _
+private instance fitmtInst2 : IsDomain R := NoZeroDivisors.to_isDomain _
 
 /-- **A nonintegral principal fractional ideal of order three.**
 In $R=\mathbb Z[\sqrt{-3}]$, let $x=(1+\sqrt{-3})/2$ in the fraction field of $R$.
