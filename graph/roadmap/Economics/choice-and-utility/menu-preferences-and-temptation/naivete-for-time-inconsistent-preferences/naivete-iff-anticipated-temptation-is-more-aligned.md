@@ -4,7 +4,9 @@
 
 **Theorem.** If $(\succsim, \mathsf{ch})$ has a Strotz representation $(u, v, \hat v)$, then the individual is naive if and only if $\hat v \gg_u v$, and sophisticated if and only if $\hat v \approx v$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
