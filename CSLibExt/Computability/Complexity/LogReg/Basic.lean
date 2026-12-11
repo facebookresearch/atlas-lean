@@ -207,4 +207,8 @@ theorem det {σ₁ σ₂ : Regs R} (h₁ : Exec x B p σ σ₁) (h₂ : Exec x B
 
 end Exec
 
+/-- **Input symbols are at most `2`.** For every input `x` and position `j`, `sym x j ≤ 2`. -/
+theorem sym_le_two (x : List Bool) (j : ℕ) : sym x j ≤ 2 := by
+  unfold sym; split <;> omega
+
 end Cslib.Complexity.LogReg
