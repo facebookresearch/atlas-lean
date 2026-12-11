@@ -34,9 +34,11 @@ variable {n : ℕ} {M : Type*}
 parameter $p\in[0,1]$, the output coordinates are independent. At position $i$, the output is
 $x_i$ with probability $1-p$ and its opposite with probability $p$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§6.4–6.5, Exercise 6.5, pp. 128–129 (binary channel model). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.2, binary symmetric channel, p. 117, and §6.5, Exercise 6.5, p.
+129. The exercise asks about communication over the BSC. This definition realizes the
+independent flips as a finite product measure. -/
 noncomputable def outputLaw (p : unitInterval) (x : Fin n → Bool) : Measure (Fin n → Bool) :=
   Measure.pi fun i ↦ bernoulliMeasure (!x i) (x i) p
 
@@ -78,9 +80,11 @@ with encoded Hamming distance $d$ at blocklength $n$. For every deterministic de
 messagewise BSC error probabilities sum to at least $(2p)^d$. Even coincident encodings are
 allowed: when $d=0$ the lower bound is one, including at $p=0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§6.4–6.5, Exercise 6.5, pp. 128–129 (finite common-mass bound).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.5, p. 129, asks for positive relative distance
+from exponential maximum error. The two-message lower bound (2p)^d on the sum of errors is
+proved here for 0≤p≤1/2, including d=0.
 -/
 theorem pow_distance_le_add_error (p : unitInterval) (hp : (p : ℝ) ≤ 1 / 2)
     (enc : M → Fin n → Bool) (dec : (Fin n → Bool) → M) {a b : M} (hab : a ≠ b) :
@@ -124,9 +128,11 @@ fixed deterministic decoder for the BSC with crossover $p$. Then every distinct 
 has encoded distance at least $(\gamma n-1)/\log_2(1/(2p))$. The numerator is a real difference;
 it can be negative at short lengths. No injectivity or finiteness of the message type is assumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§6.4–6.5, Exercise 6.5, pp. 128–129 (quantitative converse). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.5, p. 129. The exercise asks for some positive
+relative distance; it gives no finite constant. Here the explicit bound (γn−1)/log₂(1/(2p)) is
+derived for 0<p<1/2. -/
 theorem distance_of_error_le (p : unitInterval) (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1 / 2)
     {γ : ℝ} (enc : M → Fin n → Bool) (dec : (Fin n → Bool) → M)
     (h : ∀ a, errorProb p enc dec a ≤ (2 : ℝ) ^ (-(γ * n))) {a b : M} (hab : a ≠ b) :
@@ -149,9 +155,11 @@ for every length $n\ge N$, every message type and every binary encoder and deter
 if the maximum messagewise error is at most $2^{-\gamma n}$, the distance of each distinct
 message pair is at least $\delta n$. The noiseless endpoint is excluded.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §§6.4–6.5, Exercise 6.5, pp. 128–129 (asymptotic consequence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.4, p. 128, and §6.5, Exercise 6.5, p. 129. The exercise asks for
+the qualitative converse. Here it is proved for all sufficiently large n with fixed γ>0 and
+0<p<1/2, excluding the noiseless case. -/
 theorem eventually_linear_distance (p : unitInterval) (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1 / 2) {γ : ℝ} (hγ : 0 < γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ N : ℕ, ∀ n ≥ N, ∀ (M : Type*) (enc : M → Fin n → Bool)
