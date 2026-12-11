@@ -38,8 +38,7 @@ gives the surjection onto $\varprojlim_n H^1(X_{\mathrm{et}}, \mathbb{Z}/\ell^n\
 kernel $R^1\varprojlim_n H^0(X_{\mathrm{et}}, \mathbb{Z}/\ell^n\mathbb{Z})$. By hypothesis the system
 $H^0(X_{\mathrm{et}}, \mathbb{Z}/\ell^n\mathbb{Z}) = \mathbb{Z}/\ell^n\mathbb{Z}$ has the reductions
 as transition maps, which are surjective, so its $R^1\varprojlim$ vanishes
-([Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md),
-item 3).
+([Mittag-Leffler inverse systems are acyclic for the limit](mittag-leffler-systems-are-acyclic-for-the-limit.md)).
 
 The exact sequence used for 2 is also Jannsen's (3.1), which he states for the continuous étale
 cohomology of any inverse system of abelian sheaves on the étale site of any scheme; with the
@@ -55,9 +54,8 @@ identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
 - [Continuous étale cohomology is pro-étale cohomology](continuous-etale-cohomology-as-pro-etale-cohomology.md),
   for Jannsen's continuous étale cohomology
   $H^1_{\mathrm{cont}}(X_{\mathrm{et}}, (\mathbb{Z}/\ell^n\mathbb{Z})_n)$
-- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md), for
+- [The derived limit of an inverse system of abelian groups is computed by the product complex](derived-limit-computed-by-the-product-complex.md), for
   $R\varprojlim$ and $R^1\varprojlim$
-
 ## Proof depends on
 
 - [The ℓ-adic pro-étale sheaf as a limit of constant sheaves](l-adic-sheaf-as-a-limit.md),
@@ -66,8 +64,8 @@ identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
   for the identification of 1
 - [The cohomology of a derived limit of complexes](milnor-sequences-for-derived-limits.md),
   for the short exact sequence of 2
-- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md),
-  for the vanishing of $R^1\varprojlim$ on a system with surjective transition maps (its item 3)
+- [Mittag-Leffler inverse systems are acyclic for the limit](mittag-leffler-systems-are-acyclic-for-the-limit.md),
+  for the vanishing of $R^1\varprojlim$ on a system with surjective transition maps
 
 ## Sources
 

@@ -20,7 +20,7 @@ vanishing questions; existence of an ordinary limit alone does not imply its exa
 
 ## Existing mathematical landmarks
 
-- [The derived-limit and product–difference results](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limits-of-abelian-groups.md)
+- [The derived-limit and product–difference results](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limit-computed-by-the-product-complex.md)
 - [The Milnor short exact sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 - [The tower cokernel construction](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 - [The Mittag-Leffler vanishing result](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
@@ -52,7 +52,7 @@ limit existence does not establish exactness.
 
 ## Proof depends on
 
-- [Derived limits of abelian groups](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limits-of-abelian-groups.md)
+- [Derived limits of abelian groups](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limit-computed-by-the-product-complex.md)
 - [Milnor sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 - [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
