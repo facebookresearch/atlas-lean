@@ -39,17 +39,39 @@ example : StrictMono (fun n : ℕ ↦ (n : ℝ)) ∧ Monotone (fun _ : ℕ ↦ (
     (fun _ ↦ le_rfl) hz (fun n ↦ by simp) (fun _ ↦ by simp)
   exact ⟨h.2.1, h.2.2.1⟩
 
--- The same quadratic field really does spike when the input lower bound persists.
+-- At the quadratic spike from (2,2), both state coordinates diverge at the same finite time.
 example : ∃ B > (0 : ℝ), ∃ v w : ℝ → ℝ, v 0 = 2 ∧ w 0 = 2 ∧
     (∀ t ∈ Ico 0 B, HasDerivAt v (v t ^ 2 - w t) t ∧ HasDerivAt w (v t - w t) t) ∧
-    Tendsto v (𝓝[<] B) atTop := by
+    Tendsto v (𝓝[<] B) atTop ∧ Tendsto w (𝓝[<] B) atTop := by
   have hz : InSpikingZone (fun x ↦ x ^ 2) 1 0 2 2 := by
     refine ⟨by norm_num, fun x hx ↦ ?_⟩
     nlinarith [sq_nonneg (x - 2)]
   have h := exists_finite_spike (F := fun x ↦ x ^ 2) (I := fun _ ↦ 0) (s := 0) (a := 1)
     (by fun_prop) continuous_const zero_le_one zero_le_one (fun _ _ ↦ le_rfl) hz
     (α := 1) (p := 2) zero_lt_one (by norm_num) (by simp)
-  simpa only [add_zero, one_mul] using h
+  obtain ⟨B, hB, v, w, hv0, hw0, hd, hl⟩ := h
+  have hz' : InSpikingZone (fun x ↦ x ^ 2) 1 0 (v 0) (w 0) := by rwa [hv0, hw0]
+  have hw := quadratic_adaptation_tendsto_at_spike (I := fun _ ↦ 0) (J := 0) hB
+    zero_lt_one zero_lt_one hz' (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl)
+    (fun t ht ↦ (hd t ht).1) (fun t ht ↦ (hd t ht).2) hl
+  exact ⟨B, hB, v, w, hv0, hw0, by simpa only [add_zero, one_mul] using hd, hl, hw⟩
+
+-- Switching the nonlinearity to the fourth power keeps the explosion but makes adaptation finite.
+example : ∃ B > (0 : ℝ), ∃ v w : ℝ → ℝ, v 0 = 2 ∧ w 0 = 2 ∧
+    (∀ t ∈ Ico 0 B, HasDerivAt v (v t ^ 4 - w t) t ∧ HasDerivAt w (v t - w t) t) ∧
+    Tendsto v (𝓝[<] B) atTop ∧ ∃ L : ℝ, Tendsto w (𝓝[<] B) (𝓝 L) := by
+  have hz : InSpikingZone (fun x ↦ x ^ 4) 1 0 2 2 := by
+    refine ⟨by norm_num, fun x hx ↦ ?_⟩
+    nlinarith [sq_nonneg (x ^ 2 - 1), sq_nonneg (x - 2)]
+  have hg : ∀ᶠ x : ℝ in atTop, 1 * x ^ (4 : ℝ) ≤ x ^ 4 := by simp
+  obtain ⟨B, hB, v, w, hv0, hw0, hd, hl⟩ := exists_finite_spike (I := fun _ ↦ 0)
+    (s := 0) (a := 1) (by fun_prop) continuous_const zero_le_one zero_le_one
+    (fun _ _ ↦ le_rfl) hz zero_lt_one (by norm_num) hg
+  have hz' : InSpikingZone (fun x ↦ x ^ 4) 1 0 (v 0) (w 0) := by rwa [hv0, hw0]
+  have hw := adaptation_limit_at_spike (I := fun _ ↦ 0) hB zero_le_one zero_le_one hz'
+    (fun _ _ ↦ le_rfl) (fun t ht ↦ (hd t ht).1) (fun t ht ↦ (hd t ht).2) hl
+    (by fun_prop) zero_lt_one (by norm_num) hg
+  exact ⟨B, hB, v, w, hv0, hw0, by simpa only [add_zero, one_mul] using hd, hl, hw⟩
 
 namespace AdaptiveIAFTest
 

@@ -402,6 +402,77 @@ theorem coordinates_at_spike {v w F I : ℝ → ℝ} {a b I₀ s B : ℝ} (hs : 
   simpa only [S, Function.comp_apply, hback] using
     And.intro (hT.hasDerivAt hn) (hW.hasDerivAt hn)
 
+private theorem adaptation_on_voltage_image {v w F I : ℝ → ℝ} {a b I₀ s B : ℝ} (hs : s < B)
+    (hb : 0 ≤ b) (h0 : InSpikingZone F b I₀ (v s) (w s)) (hI : ∀ x ∈ Ico s B, I₀ ≤ I x)
+    (hv : ∀ x ∈ Ico s B, HasDerivAt v (F (v x) - w x + I x) x)
+    (hw : ∀ x ∈ Ico s B, HasDerivAt w (a * (b * v x - w x)) x) (hl : Tendsto v (𝓝[<] B) atTop) :
+    let T := Function.invFunOn v (Ico s B)
+    let W := w ∘ T
+    Filter.map T atTop = 𝓝[<] B ∧ ∀ z, v s < z → T z ∈ Ico s B ∧ W z ≤ b * z ∧
+      0 < F z - W z + I (T z) ∧
+      HasDerivAt W (a * (b * z - W z) / (F z - W z + I (T z))) z := by
+  obtain ⟨himage, hmap, hd⟩ := coordinates_at_spike hs hb h0 hI hv hw hl
+  refine ⟨hmap, fun z hz ↦ ?_⟩
+  let T := Function.invFunOn v (Ico s B)
+  have hz' : z ∈ v '' Ico s B := by rw [himage]; exact hz.le
+  obtain ⟨ht, he⟩ : T z ∈ Ico s B ∧ v (T z) = z := Function.invFunOn_pos hz'
+  have hsub : Icc s (T z) ⊆ Ico s B := fun x hx ↦ ⟨hx.1, hx.2.trans_lt ht.2⟩
+  have hzone := (spikingZone_invariant hb h0 (fun x hx ↦ hI x (hsub hx))
+    (fun x hx ↦ hv x (hsub hx)) (fun x hx ↦ hw x (hsub hx))).1 (T z) (right_mem_Icc.mpr ht.1)
+  refine ⟨ht, ?_, ?_, (hd z hz).2⟩
+  · simpa only [he] using hzone.1.1
+  · simpa only [he] using hzone.2
+
+/-- Let `s < B`, `a,b ≥ 0`, and let `v,w` satisfy the voltage and adaptation ODEs on `[s,B)`
+with initial state in the strict spiking zone and `I(t) ≥ I₀` throughout. Suppose `v(t)` tends
+to positive infinity as `t` tends to `B` from below. If `F` is continuous and eventually
+`F(x) ≥ α x^p` for some `α > 0` and `p > 2`, then `w(t)` has a finite left limit at `B`.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, assumption (A2) and Theorem 2(ii). -/
+theorem adaptation_limit_at_spike {v w F I : ℝ → ℝ} {s B a b I₀ α p : ℝ} (hs : s < B)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (h0 : InSpikingZone F b I₀ (v s) (w s))
+    (hI : ∀ t ∈ Ico s B, I₀ ≤ I t) (hv : ∀ t ∈ Ico s B, HasDerivAt v (F (v t) - w t + I t) t)
+    (hw : ∀ t ∈ Ico s B, HasDerivAt w (a * (b * v t - w t)) t) (hl : Tendsto v (𝓝[<] B) atTop)
+    (hF : Continuous F) (hα : 0 < α) (hp : 2 < p) (hg : ∀ᶠ x in atTop, α * x ^ p ≤ F x) :
+    ∃ L : ℝ, Tendsto w (𝓝[<] B) (𝓝 L) := by
+  let T := Function.invFunOn v (Ico s B)
+  obtain ⟨hmap, h⟩ := adaptation_on_voltage_image hs hb h0 hI hv hw hl
+  -- Start strictly inside the voltage image so ordinary derivatives also give endpoint continuity.
+  let c := v s + 1
+  have hsc : v s < c := lt_add_one _
+  obtain ⟨L, hL⟩ := adaptation_limit (T := T) (W := w ∘ T) (c := c) ha hF
+    (fun x hx ↦ h0.2 x (hsc.le.trans hx)) (fun x hx ↦ (h x (hsc.trans hx)).2.1)
+    (fun x hx ↦ hI _ (h x (hsc.trans hx)).1)
+    (fun x hx ↦ (h x (hsc.trans_le hx)).2.2.2.continuousAt.continuousWithinAt)
+    (fun x hx ↦ (h x (hsc.trans hx)).2.2.2) hα hp hg
+  refine ⟨L, ?_⟩
+  rw [← hmap]
+  exact tendsto_map'_iff.mpr hL
+
+/-- Let `s < B` and `a,b > 0`. Suppose the quadratic model `F(x) = x²` starts in its strict
+spiking zone, `I₀ ≤ I(t) ≤ J` on `[s,B)`, and `v,w` satisfy the two model ODEs there. If
+`v(t)` tends to positive infinity as `t` tends to `B` from below, so does `w(t)`.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, §1 (quadratic model) and Theorem 2(ii). -/
+theorem quadratic_adaptation_tendsto_at_spike {v w I : ℝ → ℝ} {s B a b I₀ J : ℝ} (hs : s < B)
+    (ha : 0 < a) (hb : 0 < b) (h0 : InSpikingZone (fun x ↦ x ^ 2) b I₀ (v s) (w s))
+    (hI : ∀ t ∈ Ico s B, I₀ ≤ I t) (hJ : ∀ t ∈ Ico s B, I t ≤ J)
+    (hv : ∀ t ∈ Ico s B, HasDerivAt v (v t ^ 2 - w t + I t) t)
+    (hw : ∀ t ∈ Ico s B, HasDerivAt w (a * (b * v t - w t)) t) (hl : Tendsto v (𝓝[<] B) atTop) :
+    Tendsto w (𝓝[<] B) atTop := by
+  let T := Function.invFunOn v (Ico s B)
+  obtain ⟨hmap, h⟩ := adaptation_on_voltage_image hs hb.le h0 hI hv hw hl
+  let c := v s + 1
+  have hsc : v s < c := lt_add_one _
+  have hW := quadratic_adaptation_tendsto_atTop (T := T) (W := w ∘ T) (c := c) ha hb
+    (fun x hx ↦ (h x (hsc.trans_le hx)).2.2.2.continuousAt.continuousWithinAt)
+    (fun x hx ↦ (h x (hsc.trans hx)).2.1) (fun x hx ↦ (h x (hsc.trans hx)).2.2.1)
+    (fun x hx ↦ hJ _ (h x (hsc.trans hx)).1) (fun x hx ↦ (h x (hsc.trans hx)).2.2.2)
+  rw [← hmap]
+  exact tendsto_map'_iff.mpr hW
+
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :
     let V := v + h * (F v - w + i)
