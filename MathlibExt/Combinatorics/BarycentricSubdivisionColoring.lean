@@ -32,9 +32,11 @@ variable {V : Type u}
 /-- **Abstract barycentric subdivision.** A vertex represents a nonempty face of $K$, and the
 faces of the subdivision are the nonempty finite inclusion chains of these vertices.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.4, pp. 109–111, the face-chain incidence description
-of barycentric subdivision, without geometric realization. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, pp. 109–110. In the geometric simplex construction, vertices are barycenters and maximal
+chains of nested faces determine child simplices. Using all nonempty face chains of an arbitrary
+abstract complex as its subdivision is the definition made here. -/
 def barycentricSubdivision (K : AbstractSimplicialComplex V) :
     AbstractSimplicialComplex K.faces where
   faces := {s | s.Nonempty ∧ IsChain (· ≤ ·) (s : Set K.faces)}
@@ -45,9 +47,11 @@ def barycentricSubdivision (K : AbstractSimplicialComplex V) :
 face-chain complex of stage $m$. The vertex type is recorded together with each stage because
 a new vertex represents a whole face of the preceding stage.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.4, pp. 109–111, the combinatorial stages of the
-iterated subdivision used in Corollary 5.4.6. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Lemma 5.4.5 and Corollary 5.4.6, pp. 109–111, iterate subdivisions of a geometric simplex.
+The recursion on an arbitrary abstract complex, carrying its vertex type at each stage, is defined
+here. -/
 def iteratedBarycentricSubdivision (K : AbstractSimplicialComplex V) :
     ℕ → (Σ W : Type u, AbstractSimplicialComplex W)
   | 0 => ⟨V, K⟩
@@ -97,9 +101,11 @@ open scoped Classical in
 and $m$, the one-skeleton after $m$ barycentric subdivisions of the full simplex on $k$
 vertices has a coloring with $k$ colors that is injective on the vertices of every face.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.4, Corollary 5.4.6, p. 111. This is the abstract
-face-chain coloring; no metric or geometric realization is asserted. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Corollary 5.4.6, p. 111, colors the one-skeleton of an iteratively subdivided geometric
+simplex on $k$ vertices with $k$ colors. The face-chain version for all natural $k,m$, including
+the empty vertex type and the unsubdivided stage, is proved here without a realization theorem. -/
 theorem exists_coloring_iteratedBarycentricSubdivision_simplex (k m : ℕ) :
     let L := (⊤ : AbstractSimplicialComplex (Fin k)).iteratedBarycentricSubdivision m
     ∃ c : L.2.toPreAbstractSimplicialComplex.oneSkeleton.Coloring (Fin k),
