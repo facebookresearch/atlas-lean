@@ -22,12 +22,12 @@ import Mathlib.Tactic
 -/
 
 namespace ZMod
-private instance : Fact (Nat.Prime 43) := ⟨by decide⟩
+private instance fscftInst1 : Fact (Nat.Prime 43) := ⟨by decide⟩
 
 private abbrev F := ZMod 43
 private abbrev Q := F × F × F
 private def sqs (q : Q) : Prop := 1+q.2.1^2=2*q.1^2 ∧ q.1^2+q.2.2^2=2*q.2.1^2
-private instance (q : Q) : Decidable (sqs q) := by unfold sqs; infer_instance
+private instance fscftInst2 (q : Q) : Decidable (sqs q) := by unfold sqs; infer_instance
 private def cubic (w : Option (F × F)) : Prop := match w with
   | none => True
   | some (x,y) => y^2=x^3-x^2-4*x+4
