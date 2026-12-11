@@ -1,0 +1,27 @@
+# When the residue-field idealization is arithmetical
+
+Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak m$ its residue field, and $E$ a nonzero $k$-vector space. Form the idealization $R=A\ltimes E$ using the action of $A$ on $E$ through $k$. The ring $R$ is arithmetical if and only if $A$ is a field and $E$ has dimension one over $k$. In the field case the residue map identifies $k$ with $A$. An arithmetical ring is one in which each finitely generated ideal is locally principal. There is no assumption that $E$ is finite-dimensional before applying the test.
+
+## Depends on
+
+- [Idealization by a residue-field vector space](construction.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Local ring](../local-ring.md)
+- [Residue field of a local ring](../residue-field-local-ring.md)
+
+## Proof depends on
+
+- [Idealization by a residue-field vector space](construction.md)
+- [The maximal ideal in the residue-field idealization](maximal-ideal.md)
+- [Principal ideal ring and principal ideal domain](../../../factorization-domains/principal-ideal-ring.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+
+## Expansion
+
+Necessity uses principality of two-generator ideals in the local extension, first with a nonzero element of the maximal ideal and then with two nonzero vectors. For sufficiency the field idealized by a one-dimensional space is a principal ideal ring.
+
+## Sources
+
+- C. Bakkari, S. Kabbaj and N. Mahdou, [*Trivial extensions defined by Prüfer conditions*](https://arxiv.org/pdf/0808.0275v1), J. Pure Appl. Algebra 214 (2010), 53–60, [DOI](https://doi.org/10.1016/j.jpaa.2009.04.011); locators in arXiv:0808.0275v1: §3, Theorem 3.1(3) and proof, p. 7, for the equivalence, and §1, p. 1, for the meaning of arithmetical.
