@@ -50,4 +50,5 @@ lemma and the dominated convergence theorem.
 
 ## Sources
 
-- S. Axler, *Measure, Integration & Real Analysis*, Definition 3.3 with result 3.9, Definitions 3.18 and 6.21, and results 3.22 and 3.23 (version read: the open-access PDF dated 12 June 2026).
+- For the lower and Bochner integrals, see the Mathlib credits on [Lower Lebesgue integral](lintegral.md) and [Bochner integral](integral.md).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
