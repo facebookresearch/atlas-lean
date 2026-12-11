@@ -21,16 +21,17 @@ example : (⊤ : SimpleGraph Bool).IsIndegreeOrientation (fun v => if v then 1 e
   · unfold IsOrientation forward
     constructor <;> decide
   · obtain ⟨rfl, rfl⟩ := h
-    decide
+    exact Nat.zero_lt_one
   · intro v
     have he : arcPredecessors forward v = univ.filter (fun a : Bool => a = false ∧ v = true) := by
       ext a
-      simp [arcPredecessors, forward]
+      simp only [arcPredecessors, mem_filter, mem_univ, true_and, forward]
     rw [he]
     cases v <;> decide
 
 example : ¬∃ M C, (⊤ : SimpleGraph Bool).IsDegreeCut false (fun _ => 1) M C := by
   rintro ⟨M, C, hM, h⟩
   obtain ⟨v, hv⟩ := hM.1
-  have := h v hv
+  obtain ⟨hpos, hlt⟩ := h v hv
+  change (arcPredecessors C.Adj v).card < 1 at hlt
   omega

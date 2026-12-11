@@ -72,7 +72,11 @@ Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.
 theorem old_adj (N : RootEdgeNetwork X G) (u v : V) :
     N.subdivision.Adj (some u) (some v) ↔ G.Adj u v ∧ s(u,v) ≠ s(N.a,N.b) := by
   simp [subdivision, sup_adj, map_adj', edge_adj]
+  exact fun h _ _ => h.ne
 
+/-- Adjacency in the root subdivision of a finite phylogenetic network is decidable when vertex
+equality and adjacency in the original graph are decidable.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, Def. 1. -/
 instance (N : RootEdgeNetwork X G) [DecidableEq V] : DecidableRel N.subdivision.Adj := by
   intro u v
   cases u <;> cases v
@@ -100,24 +104,6 @@ private theorem subdiv_preconnected (N : RootEdgeNetwork X G) : N.subdivision.Pr
     | none => exact .rfl
     | some v => exact reach v
   exact fun u v => (all u).symm.trans (all v)
-
-private theorem subdiv_card (N : RootEdgeNetwork X G) [DecidableEq V] :
-    N.subdivision.edgeFinset.card = G.edgeFinset.card + 1 := by
-  classical
-  let H := G.deleteEdges {s(N.a, N.b)}
-  let K := H.map Function.Embedding.some
-  have fresh (v : V) : ¬K.Adj none (some v) := by simp [K, map_adj']
-  have bne : N.b ≠ N.a := N.rootEdge.ne.symm
-  have fresh' : ¬(K ⊔ edge none (some N.a)).Adj none (some N.b) := by
-    simp [sup_adj, fresh, edge_adj, bne]
-  have he : s(N.a, N.b) ∈ G.edgeFinset := G.mem_edgeFinset.mpr N.rootEdge
-  have erase : H.edgeFinset.card + 1 = G.edgeFinset.card := by
-    have edges := G.edgeFinset_deleteEdges ({s(N.a,N.b)} : Finset (Sym2 V))
-    simp only [coe_singleton, sdiff_singleton_eq_erase] at edges
-    exact (congrArg (fun t : Finset (Sym2 V) => t.card + 1) edges).trans (card_erase_add_one he)
-  change (K ⊔ edge none (some N.a) ⊔ edge none (some N.b)).edgeFinset.card = _
-  rw [card_edgeFinset_sup_edge _ fresh' (by simp), card_edgeFinset_sup_edge _ (fresh _) (by simp)]
-  simpa only [K, card_edgeFinset_map, erase]
 
 private theorem subdiv_degree_root (N : RootEdgeNetwork X G) [DecidableEq V] :
     N.subdivision.degree none = 2 := by
@@ -156,6 +142,14 @@ private theorem subdiv_degree_some (N : RootEdgeNetwork X G) [DecidableEq V] (v 
       | some x => simp [mem_neighborFinset, old_adj, ne_eq, not_or.mp hv |>.1,
                       not_or.mp hv |>.2]
     rw [← card_neighborFinset_eq_degree, eqn, card_map, card_neighborFinset_eq_degree]
+
+private theorem subdiv_card (N : RootEdgeNetwork X G) [DecidableEq V] :
+    N.subdivision.edgeFinset.card = G.edgeFinset.card + 1 := by
+  have hs := N.subdivision.sum_degrees_eq_twice_card_edges
+  rw [Fintype.sum_option, subdiv_degree_root] at hs
+  simp only [subdiv_degree_some] at hs
+  have hg := G.sum_degrees_eq_twice_card_edges
+  omega
 
 /-- A directed relation on the subdivision of a finite edge-rooted phylogenetic network is a
 constrained orientation for `d` when it is acyclic, directs every edge exactly once, gives the
