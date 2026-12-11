@@ -37,7 +37,7 @@ open scoped Topology
 step has rows `(α, -(1-α))` and `(a(1-β)α, β-a(1-β)(1-α))`, in voltage/current order.
 Sources: Baronig, Ferrand, Sabathiel & Legenstein, Nat. Commun. 16, 5776 (2025), Eq. (11),
 <https://doi.org/10.1038/s41467-025-60878-z>. -/
-def stepMatrix (α β a : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+noncomputable def stepMatrix (α β a : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![α, -(1 - α); a * (1 - β) * α, β - a * (1 - β) * (1 - α)]
 
 /-- For any real factors `α, β`, coupling `a`, voltage `u` and adaptation current `w`,
@@ -56,7 +56,7 @@ theorem stepMatrix_mulVec (α β a u w : ℝ) :
 `(α+β-a(1-α)(1-β))/2`.
 Sources: Baronig, Ferrand, Sabathiel & Legenstein, Nat. Commun. 16, 5776 (2025), Eq. (47),
 <https://doi.org/10.1038/s41467-025-60878-z>. -/
-def halfTrace (α β a : ℝ) : ℝ := (α + β - a * ((1 - α) * (1 - β))) / 2
+noncomputable def halfTrace (α β a : ℝ) : ℝ := (α + β - a * ((1 - α) * (1 - β))) / 2
 
 /-- For all real `α, β, a`, the homogeneous step has trace twice `halfTrace` and
 coupling-independent determinant `αβ`.
@@ -69,8 +69,7 @@ theorem trace_det (α β a : ℝ) : (stepMatrix α β a).trace = 2 * halfTrace �
 private theorem root_iff (α β a : ℝ) (z : ℂ) :
     ((stepMatrix α β a).map Complex.ofReal).charpoly.IsRoot z ↔
       z ^ 2 - ↑(2 * halfTrace α β a) * z + ↑(α * β) = 0 := by
-  let M := stepMatrix α β a
-  change (M.map Complex.ofRealHom).charpoly.IsRoot z ↔ _
+  change ((stepMatrix α β a).map Complex.ofRealHom).charpoly.IsRoot z ↔ _
   rw [Matrix.charpoly_map, Matrix.charpoly_fin_two, (trace_det α β a).1, (trace_det α β a).2]
   simp [Polynomial.IsRoot]
 
@@ -97,7 +96,8 @@ private theorem jury_inside {h d : ℝ} (hd : d < 1) (ht : -(1 + d) < 2 * h ∧ 
   rcases mul_eq_zero.mp hy with hr | hi
   · have he : z.re = h := sub_eq_zero.mp hr
     rw [← he] at hx
-    nlinarith only [hx, hn, hd, norm_nonneg z, sq_nonneg (‖z‖ - 1)]
+    have hab : ‖z‖ ^ 2 < (1 : ℝ) ^ 2 := by nlinarith only [hx, hn, hd]
+    simpa using (abs_lt_of_sq_lt_sq hab zero_le_one)
   · rw [hi] at hx hn
     have hp := real_root_lt_one hd ht.2 (x := z.re) (by nlinarith only [hx])
     have hm := real_root_lt_one hd (h := -h) (x := -z.re) (by linarith [ht.1])
@@ -122,14 +122,15 @@ private theorem exterior_root {h d : ℝ} (hd : 0 ≤ d)
       ((2 * h < -(1 + d) ∨ 1 + d < 2 * h) → 1 < ‖z‖) := by
   rcases ht with hl | hr
   · obtain ⟨x, hx, hb, hs⟩ := right_root (h := -h) (d := d) (by linarith)
-    have hnorm : ‖((-x : ℝ) : ℂ)‖ = x := by simp [abs_of_nonneg (show 0 ≤ x by linarith)]
-    refine ⟨((-x : ℝ) : ℂ), (root_parts ..).mpr ?_, hnorm ▸ hb, ?_⟩
+    have hnorm : ‖((-x : ℝ) : ℂ)‖ = x := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg (by linarith)]
+    refine ⟨((-x : ℝ) : ℂ), (root_parts ..).mpr ?_, hb.trans_eq hnorm.symm, ?_⟩
     · simp only [Complex.ofReal_re, Complex.ofReal_im, mul_zero, and_true]
       nlinarith only [hx]
     · rintro (hh | hh) <;> rw [hnorm] <;> apply hs <;> linarith
   · obtain ⟨x, hx, hb, hs⟩ := right_root hr
     have hnorm := Complex.norm_of_nonneg (show 0 ≤ x by linarith)
-    refine ⟨(x : ℂ), (root_parts ..).mpr ?_, hnorm ▸ hb, ?_⟩
+    refine ⟨(x : ℂ), (root_parts ..).mpr ?_, hb.trans_eq hnorm.symm, ?_⟩
     · simpa using hx
     · rintro (hh | hh) <;> rw [hnorm] <;> apply hs <;> linarith
 
@@ -160,7 +161,9 @@ theorem asymptoticallyStable_iff {α β : ℝ} (hα : α ∈ Ioo 0 1) (hβ : β 
   simp only [root_iff]
   rw [jury_iff ⟨(mul_pos hα.1 hβ.1).le, product_lt_one hα hβ⟩]
   have hk := scale_pos hα.2 hβ.2
-  rw [lt_div_iff₀ hk, ← mul_lt_mul_iff_of_pos_right hk (a := (-1 : ℝ)) (b := a)]
+  have hmul : -1 * ((1 - α) * (1 - β)) < a * ((1 - α) * (1 - β)) ↔ -1 < a :=
+    mul_lt_mul_iff_of_pos_right hk
+  rw [lt_div_iff₀ hk, ← hmul]
   unfold halfTrace
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith only [h₁, h₂]
 
@@ -187,7 +190,8 @@ theorem exists_expanding_mode {α β a : ℝ} (hα : α ∈ Ioo 0 1) (hβ : β �
 `(α+β-2√(αβ)c)/((1-α)(1-β))`. It represents an intrinsic angle for `0<α,β<1` and `-1≤c≤1`;
 outside those assumptions this is just the formula, with real division by zero equal to zero.
 Sources: Baronig, Ferrand, Sabathiel & Legenstein, Nat. Commun. 16, 5776 (2025), proof of
-Theorem 1.1, Eq. (69); inverse obtained by solving Eq. (47), <https://doi.org/10.1038/s41467-025-60878-z>. -/
+Theorem 1.1, Eq. (69); inverse obtained by solving Eq. (47),
+<https://doi.org/10.1038/s41467-025-60878-z>. -/
 noncomputable def couplingAtCos (α β c : ℝ) : ℝ :=
   (α + β - 2 * √(α * β) * c) / ((1 - α) * (1 - β))
 
@@ -233,13 +237,13 @@ private theorem pair_of_band {α β a : ℝ} (hd : 0 ≤ α * β)
   rw [Real.sq_sqrt hd] at hh
   have hy : y ^ 2 = α * β - h ^ 2 := Real.sq_sqrt (sub_nonneg.mpr hh)
   have hs : u + star u = ↑(2 * h) := by
-    apply Complex.ext <;> simp [u, upperMode, h, Complex.ext_iff, two_mul]
+    apply Complex.ext <;> simp [u, upperMode, h, two_mul]
+  have hn : Complex.normSq u = α * β := by
+    rw [Complex.normSq_apply]
+    change h * h + y * y = α * β
+    nlinarith only [hy]
   have hp : u * star u = ↑(α * β) := by
-    apply Complex.ext
-    · change h * h - y * (-y) = α * β
-      nlinarith only [hy]
-    · change h * (-y) + y * h = 0
-      ring
+    rw [Complex.star_def, Complex.mul_conj, hn]
   constructor
   · ext z
     rw [Matrix.mem_spectrum_iff_isRoot_charpoly, root_iff]
@@ -248,10 +252,7 @@ private theorem pair_of_band {α β a : ℝ} (hd : 0 ≤ α * β)
       ring
     rw [← hf, mul_eq_zero, sub_eq_zero, sub_eq_zero]
     rfl
-  · rw [Complex.norm_def, Complex.normSq_apply]
-    congr 1
-    change h * h + y * y = α * β
-    nlinarith only [hy]
+  · exact congrArg Real.sqrt hn
 
 /-- For `0<α,β<1` and a coupling in the closed interval from `couplingAtCos α β 1` to
 `couplingAtCos α β (-1)`, the complex spectrum is the upper mode and its conjugate, and the
@@ -304,7 +305,8 @@ private theorem mode_arg {α β a : ℝ} (hα : α ∈ Ioo 0 1) (hβ : β ∈ Io
 
 private theorem halfTrace_inverse {α β : ℝ} (hk : 0 < (1 - α) * (1 - β)) (c : ℝ) :
     halfTrace α β (couplingAtCos α β c) = √(α * β) * c := by
-  simp [halfTrace, couplingAtCos, hk.ne'] <;> ring
+  simp [halfTrace, couplingAtCos, hk.ne']
+  ring
 
 private theorem frequency_bijection {α β dt : ℝ} (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1)
     (hdt : 0 < dt) : BijOn (fun a => (upperMode α β a).arg / (2 * Real.pi * dt))
@@ -313,19 +315,22 @@ private theorem frequency_bijection {α β dt : ℝ} (hα : α ∈ Ioo 0 1) (hβ
   have hC : 0 < C := mul_pos (mul_pos (by norm_num) Real.pi_pos) hdt
   have hk := scale_pos hα.2 hβ.2
   have hr := Real.sqrt_pos.2 (mul_pos hα.1 hβ.1)
-  have hπ : 1 / (2 * dt) * C = Real.pi := by dsimp [C]; field_simp; ring
+  have hπ : 1 / (2 * dt) * C = Real.pi := by
+    dsimp [C]
+    field_simp
   have hc {a} (ha : a ∈ Icc (couplingAtCos α β 1) (couplingAtCos α β (-1))) :
       halfTrace α β a / √(α * β) ∈ Icc (-1) 1 := by
     obtain ⟨hl, hu⟩ := (band_iff hk).mp ha
     exact ⟨(le_div_iff₀ hr).mpr (by linarith), (div_le_iff₀ hr).mpr (by linarith)⟩
   refine ⟨fun a ha => ?_, fun a ha b hb hab => ?_, fun f hf => ?_⟩
-  · rw [mode_arg hα hβ ha]
+  · change (upperMode α β a).arg / C ∈ Icc 0 (1 / (2 * dt))
+    rw [mode_arg hα hβ ha]
     exact ⟨div_nonneg (Real.arccos_nonneg _) hC.le,
-      (div_le_iff₀ hC).mpr (hπ.symm ▸ Real.arccos_le_pi _)⟩
+      (div_le_iff₀ hC).mpr ((Real.arccos_le_pi _).trans_eq hπ.symm)⟩
   · change (upperMode α β a).arg / C = (upperMode α β b).arg / C at hab
     rw [mode_arg hα hβ ha, mode_arg hα hβ hb] at hab
-    have he := Real.arccos_injOn (hc ha) (hc hb) ((div_left_inj' hC.ne').mp hab)
-    have ht := (div_left_inj' hr.ne').mp he
+    have he := Real.arccos_injOn (hc ha) (hc hb) ((div_left_inj₀ hC.ne').mp hab)
+    have ht := (div_left_inj₀ hr.ne').mp he
     have he' : a * ((1 - α) * (1 - β)) = b * ((1 - α) * (1 - β)) := by
       unfold halfTrace at ht
       linarith only [ht]
