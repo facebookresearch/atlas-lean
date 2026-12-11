@@ -22,10 +22,9 @@ $x$ and meets the row sides of at most half the family, or its column side conta
 meets the column sides of at most half the family. Intersections are counted by index, so the
 rectangles within $\mathcal B$ need not be distinct or disjoint.
 
-Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft of 2016-02-22,
-<https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>, Chapter 1, Definition 1.10 and
-Claim 1.11, pp. 20–21, for a rectangle of a 0-cover and the rectangles of a 1-cover; the version
-for an arbitrary indexed family counted with multiplicity is proved here. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem rectangle_halving_choice {X Y ι : Type*} [Fintype ι] (f : X → Y → Bool)
     (R : Rectangle X Y) (B : ι → Rectangle X Y) {x : X} {y : Y} (hxy : (x, y) ∈ R.points)
     (h₀ : ∀ p ∈ R.points, f p.1 p.2 = false)
