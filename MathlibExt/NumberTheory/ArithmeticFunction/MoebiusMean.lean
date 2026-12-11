@@ -89,7 +89,8 @@ private lemma weighted_bound {x δ C : ℝ} (hx : 1 ≤ x) (hδ : 0 ≤ δ) (hC 
 private lemma weight_error {x : ℝ} (hx : 1 ≤ x) : |M x * Real.log x - N x| ≤ 2 * x := by
   have hx₀ := zero_le_one.trans hx
   have hf := Nat.floor_le hx₀
-  unfold M N
+  change |(∑ n ∈ Icc 1 ⌊x⌋₊, (μ n : ℝ)) * Real.log x -
+    ∑ n ∈ Icc 1 ⌊x⌋₊, (μ n : ℝ) * Real.log n| ≤ 2 * x
   rw [sum_mul, ← sum_sub_distrib]
   calc
     _ ≤ ∑ j ∈ Icc 1 ⌊x⌋₊, (Real.log x - Real.log j) := by
