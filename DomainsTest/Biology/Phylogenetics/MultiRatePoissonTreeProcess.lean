@@ -67,8 +67,9 @@ example : Delimitation.nodeSupport (T := tree) ∅ [] = 0 := by
   simp [Delimitation.nodeSupport]
 
 example : (Delimitation.stop (cherry 1)).correctedWeight = 0 := by
-  norm_num [Delimitation.correctedWeight, cherry, Delimitation.aicc, Delimitation.rateCount,
-    Delimitation.blocks, Delimitation.speciation, Delimitation.species, branchLengths]
+  rw [Delimitation.correctedWeight, Delimitation.aiccAtCount_rateCount]
+  norm_num [cherry, Delimitation.aicc, Delimitation.rateCount, Delimitation.blocks,
+    Delimitation.speciation, Delimitation.species, branchLengths]
 
 -- A singleton + cherry delimitation of three tips: four unit-length edges, three blocks,
 -- but just two identifiable rates. The criterion genuinely changes under block counting.
@@ -123,7 +124,8 @@ example : let root := Delimitation.stop triplet
   have a : allListed root = 2 := by
     simp [allListed, root, Delimitation.blocks, Delimitation.species]
   have hw : 0 < root.correctedWeight := by
-    simp [Delimitation.correctedWeight, Delimitation.aicc, k, n, Real.exp_pos]
+    rw [Delimitation.correctedWeight, Delimitation.aiccAtCount_rateCount]
+    simp [Delimitation.aicc, k, n, Real.exp_pos]
   have move : Delimitation.SplitMove root singletonCherry := .root
   obtain ⟨hp, hz⟩ := singletonCherry_weights
   refine ⟨?_, lt_min zero_lt_one (mul_pos (div_pos hp hw) (div_pos
