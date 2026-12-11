@@ -2014,11 +2014,11 @@ def card_warnings(side: Side, folder: str) -> list[str]:
     if statements is None:
         found.append("the card has no `## Statements` section listing its pages")
     else:
-        # Each item read as the sync reads one (masked_item), so that a bracket in a code span or a formula of its
-        # label, which the site reads before the link, ends no link's text.
+        # Each item read as the sync reads one (masked_item, OWN_ITEM), so that a bracket in a code span or a formula
+        # of its label, which the site reads before the link, or an escaped one ends no link's text.
         linked = [posixpath.normpath(posixpath.join(folder, unquote(line[match.start(1):match.end(1)])))
                   for line in statements.split("\n")
-                  if (match := re.match(r"- \[[^\]]*\]\(([^()\s#]+\.md)\)", sync.masked_item(line)))]
+                  if (match := re.match(r"- \[(?:\\.|[^\\\]])*\]\(([^()\s#]+\.md)\)", sync.masked_item(line)))]
         counts = Counter(linked)
         for page in sorted(set(pages) - set(counts)):
             found.append(f"the card's `## Statements` does not list {posixpath.basename(page)}")
