@@ -1128,6 +1128,15 @@ class Folders(Fixture):
             "warning: graph/roadmap/Algebra/groups/README.md: the card's `## Statements` does not list g.md "
             "[cards]"])
 
+    def test_a_card_statement_whose_label_holds_an_escaped_bracket_is_listed(self) -> None:
+        # As the sync reads a folder item (OWN_ITEM): an escaped "\\]" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On \\[a, b\\]](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
 
     def test_a_card_statement_whose_label_holds_a_bracket_in_a_formula_is_listed(self) -> None:
         # The check reads each item as the sync does (sync_wiki.masked_item): "]" in "$(0,1]$" ends no link's text.
