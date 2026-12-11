@@ -55,15 +55,24 @@ private noncomputable def cumulative (y : ℝ) : ℝ := (y / (1 + y)) ^ 2
 private theorem incubation_deriv {x : ℝ} (hx : 0 ≤ x) :
     HasDerivAt incubation ((2 - 4 * x) / (1 + x) ^ 4) x := by
   have hn : (1 + x) ^ 3 ≠ 0 := by positivity
-  convert (((hasDerivAt_const x (2 : ℝ)).mul (hasDerivAt_id x)).div
-    (((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)).pow 3) hn) using 1 <;>
-    (try dsimp [incubation]) <;> field_simp [show 1 + x ≠ 0 by positivity] <;> ring
+  have hd := ((hasDerivAt_const x (2 : ℝ)).mul (hasDerivAt_id x)).div
+    (((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x)).pow 3) hn
+  refine hd.congr_deriv ?_
+  change ((0 * x + 2 * 1) * (1 + x) ^ 3 - 2 * x * (3 * (1 + x) ^ 2 * (0 + 1))) /
+    ((1 + x) ^ 3) ^ 2 = (2 - 4 * x) / (1 + x) ^ 4
+  field_simp [show 1 + x ≠ 0 by positivity]
+  ring
 
 private theorem cumulative_deriv {x : ℝ} (hx : 0 ≤ x) :
     HasDerivAt cumulative (incubation x) x := by
   have hn : 1 + x ≠ 0 := by positivity
-  convert (((hasDerivAt_id x).div ((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x))
-    hn).pow 2) using 1 <;> (try dsimp [cumulative, incubation]) <;> field_simp [hn] <;> ring
+  have hd := ((hasDerivAt_id x).div ((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_id x))
+    hn).pow 2
+  refine hd.congr_deriv ?_
+  change 2 * (x / (1 + x)) ^ 1 * ((1 * (1 + x) - x * (0 + 1)) / (1 + x) ^ 2) =
+    2 * x / (1 + x) ^ 3
+  field_simp [hn]
+  ring
 
 private theorem prefix_eq {t : ℝ} (ht : 0 ≤ t) : detectionWeight incubation t = cumulative t := by
   have hsub : Icc 0 t ⊆ Ici (0 : ℝ) := fun _ hy => hy.1
@@ -146,7 +155,8 @@ example {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure �
       (incubation_deriv hx.1).continuousAt.continuousWithinAt
     exact hcont.intervalIntegrable_of_Icc (by norm_num)
   have hesc : escape μ (fun _ => incubation) (fun _ => 2) = 5 / 9 := by
-    simp [escape, prefix_eq (by norm_num : (0 : ℝ) ≤ 2), cumulative] <;> norm_num
+    simp [escape, prefix_eq (by norm_num : (0 : ℝ) ≤ 2), cumulative]
+    norm_num
   have hcross : ∀ᵐ _x ∂μ, SupportedCrossing incubation (4 / 27 * 1) 2 :=
     ae_of_all _ (fun _ => by simpa using supported_at_two)
   simpa using optimal_of_supportedCrossing (by norm_num : (0 : ℝ) < 4 / 27) hs ht hcross
