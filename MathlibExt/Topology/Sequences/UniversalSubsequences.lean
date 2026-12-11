@@ -35,9 +35,10 @@ topological space and $(u_n)_{n\ge0}$ a sequence in $X$. The set $\{u_k:k\ge N\}
 in $X$ for every $N\ge0$ if and only if, for each $a\in X$, there is a strictly increasing
 map $i:\mathbb N\to\mathbb N$ with $u_{i(k)}\to a$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.1, Exercise 2.1.17, p. 60,
-https://www.jirka.org/ra/. The exercise asks for a sequence with this subsequence property
-on the real line. The first-countable characterization by dense tails is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.1, Exercise 2.1.17, p. 60, https://www.jirka.org/ra/. The exercise asks for a sequence with
+this subsequence property on the real line. The first-countable characterization by dense tails
+is derived here. -/
 theorem dense_tails_iff_all_subsequential_limits (u : ℕ → X) :
     (∀ N : ℕ, Dense (u '' Ici N)) ↔
       ∀ a : X, ∃ i : ℕ → ℕ, StrictMono i ∧ Tendsto (u ∘ i) atTop (𝓝 a) := by
@@ -56,9 +57,9 @@ nonempty first-countable space $X$, the existence of a countable dense subset of
 equivalent to the existence of a sequence $(u_n)_{n\ge0}$ in $X$ such that, for every
 $a\in X$, some subsequence with strictly increasing indices converges to $a$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.1, Exercise 2.1.17, p. 60,
-https://www.jirka.org/ra/. Existence for $X=\mathbb R$ is the exercise. The equivalence for
-nonempty first-countable spaces is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.1, Exercise 2.1.17, p. 60, https://www.jirka.org/ra/. Existence for $X=\mathbb R$ is the
+exercise. The equivalence for nonempty first-countable spaces is derived here. -/
 theorem separableSpace_iff_exists_universal_subsequences [Nonempty X] :
     SeparableSpace X ↔ ∃ u : ℕ → X, ∀ a : X,
       ∃ i : ℕ → ℕ, StrictMono i ∧ Tendsto (u ∘ i) atTop (𝓝 a) := by
@@ -78,9 +79,9 @@ is a bijection $q:\mathbb N\to\mathbb Q$ such that for each real $a$ there is a 
 increasing $i:\mathbb N\to\mathbb N$ for which the real sequence $q(i(k))$ tends to $a$.
 Here the rational terms are viewed in $\mathbb R$ by the usual embedding.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.1, Exercise 2.1.17, p. 60,
-https://www.jirka.org/ra/. The exercise asks for a real sequence. The choice of a
-bijective enumeration of the rationals is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.1, Exercise 2.1.17, p. 60, https://www.jirka.org/ra/. The exercise asks for a real sequence.
+The choice of a bijective enumeration of the rationals is derived here. -/
 theorem exists_rat_enumeration_universal_subsequences :
     ∃ q : ℕ → ℚ, Function.Bijective q ∧ ∀ a : ℝ, ∃ i : ℕ → ℕ, StrictMono i ∧
       Tendsto (fun k ↦ (q (i k) : ℝ)) atTop (𝓝 a) := by
