@@ -81,6 +81,13 @@ there are only fictitious unit-rate self steps.
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §§1.2, 2.1. -/
 @[no_expose] def inputLaw (r : Rates) : Measure ClockInput := inputMeasure (jump r)
 
+/-- For positive `α, β, μ`, the independent jump and exponential-clock inputs have total
+probability one.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2; jump–hold representation. -/
+instance inputLaw_isProbabilityMeasure (r : Rates) : IsProbabilityMeasure (inputLaw r) :=
+  inferInstanceAs (IsProbabilityMeasure (inputMeasure (jump r)))
+
 /-- For positive `α, β, μ`, the population at nonnegative time `t` is the jump–hold path
 started from one color with one lineage, with rates `j`, `jμ`, `j(α + (j-1)β)` per color of
 size `j`. As in `JumpHold.path`, the initial state is returned on inputs with no jump time
@@ -97,9 +104,9 @@ color is `μ E[∫₀^∞ X(t) exp(-λt) dt]`, where `X(t)` is the count in the 
 The nonnegative extended integral allows infinity rather than assigning zero to divergence.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Propositions 2.8 and 2.9. -/
-@[no_expose] def discountedReproduction (r : Rates) (λ₀ : ℝ) : ℝ≥0∞ :=
+@[no_expose] def discountedReproduction (r : Rates) (lam : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal r.mutation * ∫⁻ ω, ∫⁻ t in Set.Ioi (0 : ℝ),
-    (founderCount (population r ω t) : ℝ≥0∞) * ENNReal.ofReal (Real.exp (-λ₀ * t))
+    (founderCount (population r ω t) : ℝ≥0∞) * ENNReal.ofReal (Real.exp (-lam * t))
       ∂volume ∂inputLaw r
 
 /-- For strictly positive `α, β, μ`, `Z(t)` is the number of coordinates of the population with
@@ -110,23 +117,23 @@ def livingColors (r : Rates) (ω : ClockInput) (t : ℝ≥0) : ℕ :=
   let x := population r ω t
   (Finset.univ.filter fun i : Fin x.1 => 0 < x.2 i).card
 
-private def scaledCount (r : Rates) (λ₀ : ℝ) (t : ℝ≥0) (ω : ClockInput) : ℝ :=
-  Real.exp (-λ₀ * t) * livingColors r ω t
+private def scaledCount (r : Rates) (lam : ℝ) (t : ℝ≥0) (ω : ClockInput) : ℝ :=
+  Real.exp (-lam * t) * livingColors r ω t
 
 /-- For strictly positive `α, β, μ`, there is exactly one real `λ` solving
 `μ E[∫₀^∞ X(t) exp(-λt) dt] = 1` for the founding color starting from one lineage.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Proposition 2.9. -/
-theorem_wanted malthusian_equation (r : Rates) : ∃! λ₀ : ℝ, discountedReproduction r λ₀ = 1
+theorem_wanted malthusian_equation (r : Rates) : ∃! lam : ℝ, discountedReproduction r lam = 1
 
 /-- For strictly positive `α, β, μ`, any real solution `λ` of the discounted reproduction
 equation has the sign of `E[M] - 1`, including equality at criticality. Here `M` has the
 founding color offspring law with the same rates.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Proposition 2.9. -/
-theorem_wanted malthusian_sign (r : Rates) (λ₀ : ℝ) (hλ : discountedReproduction r λ₀ = 1) :
+theorem_wanted malthusian_sign (r : Rates) (lam : ℝ) : discountedReproduction r lam = 1 →
   let m := MathlibExt.Probability.GaltonWatson.mean (r.offspring 0).toMeasure
-  (λ₀ < 0 ↔ m < 1) ∧ (λ₀ = 0 ↔ m = 1) ∧ (0 < λ₀ ↔ 1 < m)
+  (lam < 0 ↔ m < 1) ∧ (lam = 0 ↔ m = 1) ∧ (0 < lam ↔ 1 < m)
 
 /-- For positive `α, β, μ`, mean founding offspring `E[M] > 1`, and a real solution `λ` of the
 reproduction equation, Proposition 2.9(i) states that `exp(-λt) Z(t)` converges almost surely
@@ -135,14 +142,14 @@ survival (`Z(t) > 0` for all nonnegative times). This target records the source'
 normalization for the unmultiplied living-color count; it is neither assumed nor proved here.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Proposition 2.9(i), as stated. -/
-theorem_wanted supercritical_living_colors_limit (r : Rates) (λ₀ : ℝ)
-    (hλ : discountedReproduction r λ₀ = 1)
-    (hm : 1 < MathlibExt.Probability.GaltonWatson.mean (r.offspring 0).toMeasure) :
+theorem_wanted supercritical_living_colors_limit (r : Rates) (lam : ℝ) :
+    discountedReproduction r lam = 1 →
+    1 < MathlibExt.Probability.GaltonWatson.mean (r.offspring 0).toMeasure →
     ∃ W : ClockInput → ℝ, Measurable W ∧ MemLp W 2 (inputLaw r) ∧ (∫ ω, W ω ∂inputLaw r) = 1 ∧
       (∀ᵐ ω ∂inputLaw r, (∀ t : ℝ≥0, 0 < livingColors r ω t) → 0 < W ω) ∧
-      (∀ᵐ ω ∂inputLaw r, Tendsto (fun t => scaledCount r λ₀ t ω) atTop (𝓝 (W ω))) ∧
-      (∀ t : ℝ≥0, MemLp (scaledCount r λ₀ t) 2 (inputLaw r)) ∧
-      Tendsto (fun t => ∫⁻ ω, ENNReal.ofReal ((scaledCount r λ₀ t ω - W ω) ^ 2) ∂inputLaw r)
+      (∀ᵐ ω ∂inputLaw r, Tendsto (fun t => scaledCount r lam t ω) atTop (𝓝 (W ω))) ∧
+      (∀ t : ℝ≥0, MemLp (scaledCount r lam t) 2 (inputLaw r)) ∧
+      Tendsto (fun t => ∫⁻ ω, ENNReal.ofReal ((scaledCount r lam t ω - W ω) ^ 2) ∂inputLaw r)
         atTop (𝓝 0)
 
 /-- For strictly positive `α, β, μ` and `|z| < 1`, the zero-tail approximants of the complex
@@ -151,7 +158,7 @@ plus-sign convention its `k`th numerator is `-(α + kβ + μz)` and its `k`th de
 `1 + α + μ + kβ`, with zero head; the offspring PGF is the negative of this fraction.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5 and its proof. -/
-theorem_wanted complex_continued_fraction (r : Rates) (z : ℂ) (hz : ‖z‖ < 1) :
+theorem_wanted complex_continued_fraction (r : Rates) (z : ℂ) : ‖z‖ < 1 →
     let g : GenContFract ℂ := ⟨0, Stream'.Seq.ofStream fun k : ℕ =>
       ⟨-((r.death + k * r.coal : ℝ) + (r.mutation : ℂ) * z),
         ((1 + r.death + r.mutation + k * r.coal : ℝ) : ℂ)⟩⟩
