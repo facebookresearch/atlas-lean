@@ -92,7 +92,7 @@ private theorem fraction_bound {p w k : ℝ} (hp : p ∈ Ioo 0 1) (hw : w ∈ Io
   have h := Real.geom_mean_le_arith_mean2_weighted hw.1.le hy.le
     (div_nonneg hp.1.le hw.1.le) (div_nonneg hx.le hy.le) (by ring)
   rw [show w * (p / w) + (1 - w) * ((1 - p) / (1 - w)) = 1 by
-    field_simp [hw.1.ne', hy.ne'] <;> ring] at h
+    field_simp [hw.1.ne', hy.ne']; ring] at h
   have hh := Real.rpow_le_rpow (mul_nonneg (Real.rpow_nonneg (div_nonneg hp.1.le hw.1.le) _)
     (Real.rpow_nonneg (div_nonneg hx.le hy.le) _)) h hk
   rw [Real.one_rpow, Real.mul_rpow (Real.rpow_nonneg (div_nonneg hp.1.le hw.1.le) _)
@@ -123,7 +123,7 @@ theorem localDelay_minimum (n : ℕ) {vₛ β θ : ℝ} (hv : 0 < vₛ) (hβ : 0
   rw [show (1 - θ) / (1 + θ) * ((1 + θ) / 3) = (1 - θ) / 3 by
     field_simp [hsum.ne'],
     show (1 - (1 - θ) / (1 + θ)) * ((1 + θ) / 3) = 2 * θ / 3 by
-      field_simp [hsum.ne'] <;> ring] at h
+      field_simp [hsum.ne']; ring] at h
   rw [localDelay_factor n β θ hv hw, localDelay_factor n β θ hv hp]
   exact div_le_div_of_nonneg_left (by positivity)
     (mul_pos (Real.rpow_pos_of_pos hp.1 _) (Real.rpow_pos_of_pos (sub_pos.mpr hp.2) _)) h
@@ -149,10 +149,12 @@ theorem cable_scaling (n : ℕ) {vₛ β : ℝ} (hv : 0 < vₛ) (hβ : 0 < β) :
   refine ⟨hmin, ?_, ?_, ?_⟩
   · rw [localPathLength, mul_pow, ← Real.rpow_mul_natCast (Nat.cast_nonneg n),
       ← Real.rpow_mul_natCast hroot]
-    norm_num <;> ring
+    norm_num
+    ring
   · rw [localDiameter, mul_pow, ← Real.rpow_mul_natCast hroot,
       ← Real.rpow_mul_natCast (show 0 ≤ 1 - (1 / 3 : ℝ) by norm_num)]
-    norm_num <;> ring
+    norm_num
+    ring
   · have hp : (1 / 3 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
     rw [localDelay_factor n β (1 / 2) hv hp]
     norm_num
@@ -182,18 +184,18 @@ theorem delay_limits {ℓ : ℝ → ℝ} {a b β θ : ℝ} (ha : 0 < a) (hb : 0 
     rw [Real.rpow_sub hd, Real.rpow_one]
     field_simp [hd.ne', hβ.ne', (Real.rpow_pos_of_pos hd θ).ne'] <;> ring
   have he₀ : ∀ᶠ d in 𝓝[>] (0 : ℝ), 0 < d := self_mem_nhdsWithin
-  have he∞ := eventually_gt_atTop (0 : ℝ)
+  have heTop := eventually_gt_atTop (0 : ℝ)
   have ha' := hthin.div_const β
   have hb' := hthick.div_const β
   refine ⟨ha'.congr' ?_, hb'.congr' ?_, ?_, ?_⟩
   · filter_upwards [he₀] with d hd
     rw [small d hd, mul_div_cancel_right₀ _ (Real.rpow_pos_of_pos hd _).ne']
-  · filter_upwards [he∞] with d hd
+  · filter_upwards [heTop] with d hd
     rw [large d hd, mul_div_cancel_right₀ _ (Real.rpow_pos_of_pos hd _).ne']
   · have ht := tendsto_rpow_neg_nhdsGT_zero (neg_lt_zero.mpr hθ.1)
     exact (ha'.pos_mul_atTop (div_pos ha hβ) ht).congr' (he₀.mono fun d hd => (small d hd).symm)
   · exact (hb'.pos_mul_atTop (div_pos hb hβ) (tendsto_rpow_atTop (sub_pos.mpr hθ.2))).congr'
-      (he∞.mono fun d hd => (large d hd).symm)
+      (heTop.mono fun d hd => (large d hd).symm)
 
 /-- **Global conduction delay is independent of axon diameter.** For `N` neurons each sending
 one global axon, assume positive length `L`, diameter `D` and myelinated speed coefficient `B`.
