@@ -10,6 +10,8 @@ module
 
 public import Domains.Biology.Neuroscience.OttAntonsenDensity
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Algebra.BigOperators.Expect
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Analysis.Complex.Harmonic.Poisson
@@ -18,7 +20,6 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith
@@ -71,8 +72,8 @@ theorem integral_pulse (n : ℕ) : (∫ θ in (0 : ℝ)..2 * π, pulse n θ) = 2
   have h : 0 < ∫ θ in (0 : ℝ)..2 * π, (1 - Real.cos θ) ^ n := by
     apply intervalIntegral.integral_pos (by positivity) (by fun_prop)
     · exact fun x _ ↦ pow_nonneg (sub_nonneg.mpr (Real.cos_le_one x)) _
-    · exact ⟨π, ⟨Real.pi_pos.le, by linarith [Real.pi_pos]⟩, by simpa using
-        pow_pos (by norm_num : 0 < (1 : ℝ) - -1) n⟩
+    · refine ⟨π, ⟨Real.pi_pos.le, by linarith [Real.pi_pos]⟩, ?_⟩
+      simp
   simp only [pulse, intervalIntegral.integral_const_mul, pulseScale, div_mul_cancel₀ _ h.ne']
 
 /-- For real `A`, the ring coupling is the `2π`-periodic kernel `(1 + A cos x)/(2π)`.
@@ -105,6 +106,24 @@ def IsRingSolution {N : ℕ} (K : {f : ℝ → ℝ // Function.Periodic f (2 * �
     (κ : ℝ) (η : Fin N → ℝ) (θ : ℝ → Fin N → ℝ) : Prop :=
   0 < N ∧ ∀ t j, HasDerivAt (fun s ↦ θ s j)
     (1 - Real.cos (θ t j) + (1 + Real.cos (θ t j)) * (η j + κ * ringInput K n (θ t) j)) t
+
+/-- Given `N` ring phases and a finite neighborhood `s`, the empirical local order parameter is
+`|s|⁻¹ ∑ⱼ∈ₛ exp(iθⱼ)`. It is zero on the empty neighborhood by the finite-mean convention.
+
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5), local average of the unit phasors. -/
+def neighborhoodOrder {N : ℕ} (θ : Fin N → ℝ) (s : Finset (Fin N)) : ℂ :=
+  s.expect fun j ↦ exp (θ j * I)
+
+/-- For any finite neighborhood of any ring of `N` phases, its empirical order parameter has
+norm at most one. This includes a fully synchronized neighborhood and the empty neighborhood.
+
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); finite bound derived here. -/
+theorem norm_neighborhoodOrder_le_one {N : ℕ} (θ : Fin N → ℝ) (s : Finset (Fin N)) :
+    ‖neighborhoodOrder θ s‖ ≤ 1 := by
+  rw [neighborhoodOrder, Finset.expect_eq_sum_div_card, norm_div, norm_natCast]
+  apply div_le_one_of_le₀ _ (Nat.cast_nonneg _)
+  simpa only [norm_exp_ofReal_mul_I, Finset.sum_const, nsmul_eq_mul, mul_one] using
+    norm_sum_le s (fun j ↦ exp (θ j * I))
 
 /-- For a real angular density `ρ`, its local complex order parameter is the first moment
 `∫₀²π ρ(θ) exp(iθ) dθ`. It is a phase average when `ρ` is a probability density.
@@ -147,7 +166,7 @@ private theorem mode_circle (n : ℕ) (k : ℤ) (θ : ℝ) :
     | ofNat m => simp [Int.natAbs]
     | negSucc m =>
       simp only [Int.natAbs_negSucc, Nat.cast_succ, Int.cast_negSucc]
-      rw [show (-1 + -(m : ℝ)) * θ = -(((m : ℝ) + 1) * θ) by ring, Real.cos_neg]
+      rw [neg_mul, Real.cos_neg]
   | succ n ih =>
     simp only [pulseMode, sub_re, div_ofNat_re, add_re, ih, Int.cast_add, Int.cast_one,
       Int.cast_sub, add_mul, sub_mul, one_mul, Real.cos_add, Real.cos_sub, pow_succ]
@@ -204,7 +223,7 @@ private theorem scale_two : pulseScale 2 = 2 / 3 := by
         rw [← mul_assoc, mul_inv_cancel₀ hp, one_mul]
       _ = _ := by rw [h]
   rw [h']
-  field_simp <;> ring
+  field_simp
 
 /-- For every complex `z`, the quadratic pulse polynomial, viewed as a complex number, is
 `(2/3)[3/2 − (z + conj z) + (z² + conj(z)²)/4]`.
@@ -337,6 +356,30 @@ theorem firing_flux {z : ℂ} (hz : ‖z‖ < 1) :
   · field_simp
   · exact div_pos (by nlinarith [norm_nonneg z]) (sq_pos_of_pos (norm_pos_iff.mpr hn))
 
+/-- For a solution of the periodic disk-valued field with integrable coupling, real `κ,η₀` and
+positive `γ`, at any `(t,x)` with `z(t,x) ≠ −1`, the voltage coordinate has time derivative
+`γ + i[η₀ + κ(K ∗ Hₙ)(x) − W²]` (the QIF Riccati equation).
+
+Sources: Laing and Omel'chenko (2023), §1, Eqs. (4)–(5) and the coordinate `W`;
+transformed equation derived here. -/
+theorem rateVoltage_derivative {K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}} {n : ℕ}
+    {η₀ κ : ℝ} {γ : {r : ℝ // 0 < r}} {z : ℝ → ℝ → ℂ} (hs : IsFieldSolution K n η₀ κ γ z)
+    (t x : ℝ) (hz : z t x ≠ -1) : HasDerivAt (fun s ↦ rateVoltage (z s x))
+      (γ.val + I * (η₀ + κ * ringConvolution K (fun y ↦ meanPulse n (z t y)) x -
+        rateVoltage (z t x) ^ 2)) t := by
+  have hc : HasDerivAt (fun s ↦ (starRingEnd ℂ) (z s x))
+      ((starRingEnd ℂ) (field K n η₀ κ γ (z t) x)) t :=
+    conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t ((hs t).2 x).2.2
+  have hden : 1 + (starRingEnd ℂ) (z t x) ≠ 0 := by
+    intro h
+    have h' := congrArg (starRingEnd ℂ) h
+    simp only [map_add, map_one, conj_conj, map_zero] at h'
+    exact hz (by linear_combination h')
+  convert (hc.const_sub 1).div (hc.const_add 1) hden using 1
+  simp only [rateVoltage, field, map_add, map_div₀, map_sub, map_mul, map_pow, map_one,
+    map_ofNat, conj_ofReal, conj_I]
+  field_simp [hden] <;> ring
+
 private theorem phasor_voltage (v : ℝ) :
     exp (((2 * Real.arctan v : ℝ) : ℂ) * I) * (1 - v * I) = 1 + v * I := by
   have hs : Real.sin (Real.arctan v) = v * Real.cos (Real.arctan v) := by
@@ -404,11 +447,12 @@ theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
     simp only [q, U, add_re, mul_I_re, ofReal_im, neg_zero, zero_add, Complex.div_re,
       ofReal_re, conj_re, mul_I_im, add_im, conj_im, normSq_apply, zero_mul, zero_div, add_zero]
     ring
-  unfold voltageDensity poissonDensity
-  simp only [conj_conj, poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply,
-    herglotzRieszKernel_def, sub_zero]
-  change ((e + z) / (e - z)).re / (2 * π) * (2 / (1 + v ^ 2)) = _
-  rw [hr, cauchyPDFReal_def]
+  rw [cauchyPDFReal_def]
+  conv_lhs =>
+    unfold voltageDensity poissonDensity
+    simp only [conj_conj, poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply,
+      herglotzRieszKernel_def, sub_zero]
+  rw [hr]
   change _ = π⁻¹ * W.re * ((v - W.im) ^ 2 + W.re ^ 2)⁻¹
   field_simp [show 1 + v ^ 2 ≠ 0 by positivity] <;> ring
 
