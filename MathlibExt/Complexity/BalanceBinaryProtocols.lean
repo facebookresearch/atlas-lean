@@ -92,8 +92,11 @@ can be replaced by one with the same Boolean output on every input pair and dept
 $2\log_{3 / 2} L$. The conclusion concerns output preservation, not preservation of transcripts.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Theorem 1.3 and Lemma 1.4, p. 18. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+S. Lovett, [*Communication is bounded by root of rank*](https://arxiv.org/abs/1306.1877v2),
+October 2013, §4.1, p. 7, invokes balancing to obtain communication logarithmic in the number
+of leaves. The explicit depth constant, logarithm base and output-preserving construction are
+proved here. -/
 theorem balanced_protocol {X Y : Type*} (p : Protocol X Y) : ∃ q : Protocol X Y,
     q.eval = p.eval ∧ (q.depth : ℝ) ≤ 2 * Real.logb (3 / 2) p.leaves.card := by
   rw [count]
