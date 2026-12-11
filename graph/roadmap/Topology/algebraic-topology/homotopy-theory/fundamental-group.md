@@ -1,0 +1,8 @@
+# Fundamental group
+
+Let $X$ be a topological space and let $x \in X$. The *fundamental group* $\pi_1(X, x)$ is the set of arrows from $x$ to itself in the [fundamental groupoid](fundamental-groupoid.md) of $X$: the classes of [paths](paths-and-path-homotopies/path-topological-space.md) from $x$ to $x$, that is, loops at $x$, modulo homotopy fixing both endpoints. Its product is composition of arrows written in the reverse order: for loops $\alpha$ and $\beta$ at $x$, the product $[\alpha]\cdot[\beta]$ is the class of the loop that runs through $\beta$ and then through $\alpha$. The identity element is the class of the constant loop at $x$, and the inverse of $[\alpha]$ is the class of the reversed loop.
+
+## Sources
+
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`FundamentalGroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/FundamentalGroupoid/FundamentalGroup.lean#L34 "FundamentalGroup"), in `Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup`, with the order of the product given by [`FundamentalGroup.mul_def`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/FundamentalGroupoid/FundamentalGroup.lean#L44 "FundamentalGroup.mul_def").
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=35), the author's online edition, §1.1, p. 26 (the fundamental group of $X$ at a basepoint); Hatcher writes the product in the opposite order, $[\alpha][\beta]$ being the class of the loop that runs through $\alpha$ and then through $\beta$.

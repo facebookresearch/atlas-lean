@@ -11,6 +11,10 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 - [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 - [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): $\pi_1(X, x_0)$ is the group of its arrows from $x_0$ to itself, and a map induces homomorphisms of these groups.
 - [Path in a topological space](../homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Fundamental group](../homotopy-theory/fundamental-group.md)
+- [Homomorphism of fundamental groups induced by a map](../homotopy-theory/fundamental-group-map.md)
+- [Path-connected space](../../general-topology/connectedness/path-connected-space.md)
+- [Locally path-connected space](../../general-topology/connectedness/locally-path-connected-space.md)
 
 ## Proof depends on
 

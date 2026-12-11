@@ -7,6 +7,8 @@ Let $X$ be a path-connected and locally path-connected space, let $p\colon \wide
 - [Covering map](covering-map.md)
 - [Simply connected space](../simply-connected-spaces/simply-connected.md)
 - [Path in a topological space](../homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Path-connected space](../../general-topology/connectedness/path-connected-space.md)
+- [Locally path-connected space](../../general-topology/connectedness/locally-path-connected-space.md)
 
 ## Proof depends on
 
