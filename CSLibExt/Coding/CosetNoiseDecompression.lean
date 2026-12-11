@@ -15,9 +15,11 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
 /-!
 # Compression of additive noise by one uniform coset dither
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.11, p. 130.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.11, p. 130, asks for compression of iid Bernoulli
+noise from a constructive BSC code. The finite syndrome construction, exact dithered error
+identity and fixed-seed consequence are proved here; no running time is asserted.
 -/
 
 @[expose] public section
@@ -38,9 +40,11 @@ Then $k\le n$, and there is a linear compression map $H$ to $n-k$ bits with kern
 $E$'s image. There is a linear representative map $y$ with $H(y(s))=s$ for every syndrome
 $s$. Thus the subtraction in the width is nonnegative, including for the full-rate code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.11, p. 130 (finite compression width). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.11, p. 130, asks to turn coding rate
+$1-H(p)-\varepsilon$ into compression rate $H(p)+\varepsilon$. Here an injective finite encoder
+is given a syndrome of exact width $n-k$ and a linear section. -/
 theorem exists_exact_syndrome (E : (Bits k) →ₗ[B] (Bits n)) (hi : Function.Injective E) :
     k ≤ n ∧ ∃ (H : (Bits n) →ₗ[B] (Bits (n - k))) (y : (Bits (n - k)) →ₗ[B] (Bits n)),
       H.ker = E.range ∧ Function.RightInverse y H := by
@@ -60,9 +64,11 @@ $n$ to $k$ bits, and a representative map $y$ from $l$ to $n$ bits, form $v=y(s)
 the supplied syndrome $s$ and seed $m$. Output $v-E(D(v))$. Sampling $m$ uniformly gives the
 randomized decompressor; a fixed $m$ specifies a deterministic function of the syndrome alone.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.11, p. 130 (randomized decompression). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.11, p. 130, permits randomized decompression but
+does not prescribe this rule. Here a uniform message dither is added to a coset representative
+before invoking the given channel decoder. -/
 def ditherEstimate (E : (Bits k) →ₗ[B] (Bits n)) (D : (Bits n) → (Bits k))
     (y : (Bits l) → (Bits n)) (s : Bits l) (m : Bits k) : Bits n :=
   let v := y s + E m
@@ -88,9 +94,11 @@ bits from $n$ bits. For each fixed $n$-bit noise word $z$, the reconstruction la
 uniform $k$-bit seed gives mass to $z$ equal to the channel success probability at noise $z$
 under a uniform transmitted message. No symmetry of $D$ is assumed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.11, p. 130 (fixed-noise identity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.11, p. 130, asks about exponentially small error
+under iid Bernoulli noise. Here for each fixed additive noise word the dithered success equals
+uniform-message channel success, even with a non-equivariant decoder. -/
 theorem fixed_noise_success (E : (Bits k) →ₗ[B] (Bits n)) (hi : Function.Injective E)
     (H : (Bits n) →ₗ[B] (Bits l)) (hH : H.ker = E.range) (y : (Bits l) → (Bits n))
     (hy : ∀ z, H (y (H z)) = H z) (D : (Bits n) → (Bits k)) (z : Bits n) :
@@ -129,9 +137,12 @@ fixed to $m$, both averaged over $P$. Randomized decompression has error exactly
 average of $p_m$; a single fixed seed, used for all syndromes and noise draws, has no larger
 error. Thus a common per-message error bound transfers to a deterministic decompressor.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.11, p. 130 (finite error transfer). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.11, p. 130, asks for compression at the
+complementary rate for Bernoulli noise and allows a randomized decoder. Here for any
+independent additive-noise law the errors agree after averaging, and one common deterministic
+seed does no worse; this is not an efficient seed-finding result. -/
 theorem noise_error_transfer (E : (Bits k) →ₗ[B] (Bits n)) (hi : Function.Injective E)
     (H : (Bits n) →ₗ[B] (Bits l)) (hH : H.ker = E.range) (y : (Bits l) → (Bits n))
     (hy : ∀ z, H (y (H z)) = H z) (D : (Bits n) → (Bits k)) (P : PMF (Bits n)) :
