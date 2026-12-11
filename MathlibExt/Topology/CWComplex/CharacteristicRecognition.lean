@@ -190,8 +190,8 @@ The realization uses the given disk maps, including their boundary values, up to
 the cells in each dimension. No injectivity on the attaching spheres is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Appendix, Proposition A.2, p. 521. The disks here use maximum-norm coordinates
-for Mathlib's classical CW structure. -/
+online edition, Appendix, Proposition A.2, p. 521. Here each parameter disk is the closed
+unit ball for the maximum norm on $\mathbb R^n$. -/
 theorem realized_iff : Realized φ ↔ Conditions φ :=
   ⟨necessary φ, fun h ↦ ⟨ofConditions φ h, indexEquiv φ h, ofConditions_map φ h⟩⟩
 
@@ -224,11 +224,11 @@ private theorem weak_of_finite [_root_.Finite (Σ n, J n)]
     · intro h; obtain ⟨_, hx, _⟩ := mem_iUnion.mp h; exact hx
   rw [eq]; exact isClosed_iUnion_of_finite fun k ↦ hF k.1 k.2
 
-/-- **Finite characteristic families need no weak topology test.** For a finite family of
-continuous disk maps into a Hausdorff space, it suffices that their interiors embed and
-partition the space and that each attaching sphere maps into a finite union of open cells
-of lower dimension. There is no additional test for closed subsets of the space.
-The realized CW structure retains every given characteristic map on its entire disk.
+/-- **Finite characteristic families need no weak topology test.** A finite family of
+continuous disk maps into a Hausdorff space gives the characteristic maps of a CW structure
+if and only if the disk interiors embed with pairwise disjoint images covering the space and
+each attaching sphere maps into a finite union of lower-dimensional open cells. No separate
+closed-set test is needed, and the given maps are retained on the entire closed disks.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Appendix, paragraph following Proposition A.2, p. 521. -/
