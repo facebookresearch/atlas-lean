@@ -60,8 +60,9 @@ noncomputable def drift (d b x y : ℝ) : ℝ × ℝ :=
   let a := if 0 < x ∧ 0 < y then b else 0
   (a - d * x, a - d * y)
 
-/-- For positive death rate `d` and real coordinates `x,y`, equilibrium occurs exactly
-at the origin or when the types have equal positive density and their birth intensity is `dx`.
+/-- Equilibrium occurs exactly at the origin or when the types have equal positive density and
+the shared birth intensity is `dx`.
+Hypothesis: the death rate `d` is positive. The coordinates and birth intensity are real.
 Sources: Billiard and Tran, arXiv:1010.2984, (3.1), (3.7), (3.15); derived here for any `b`. -/
 theorem drift_eq_zero_iff {d b x y : ℝ} (hd : 0 < d) :
     drift d b x y = (0, 0) ↔ (x = 0 ∧ y = 0) ∨ (0 < x ∧ y = x ∧ b = d * x) := by
@@ -81,8 +82,9 @@ theorem drift_eq_zero_iff {d b x y : ℝ} (hd : 0 < d) :
       · exact h₀
       · exact (h ⟨h₁, h₁⟩).elim
 
-/-- With positive death rate `d` and positive densities `x,y`, Wright equilibria are exactly
-balanced states when `r=d`; fecundity-selection equilibria are balanced states when `r=2d`.
+/-- An interior Wright equilibrium is a balanced state with `r=d`; a fecundity-selection
+equilibrium in the interior is a balanced state with `r=2d`. Both characterizations are exact.
+Hypotheses: `d > 0`; both type densities `x,y` are positive.
 Sources: Billiard and Tran, arXiv:1010.2984, Corollary 3.2 and (3.15). -/
 theorem interior_equilibrium_iff (m : MatingLaw) {r d x y : ℝ} (hd : 0 < d)
     (hx : 0 < x) (hy : 0 < y) :
@@ -105,8 +107,8 @@ theorem interior_equilibrium_iff (m : MatingLaw) {r d x y : ℝ} (hd : 0 < d)
     apply (div_eq_iff (by positivity)).2
     ring
 
-/-- Wright's interior drift with real ovule and death rates `r,d` has total-density mode
-`(r-d)(x+y)` and imbalance mode `-d(x-y)` whenever both type densities are positive.
+/-- The sum and difference of the Wright drift components are `(r-d)(x+y)` and `-d(x-y)`.
+Hypotheses: `x > 0` and `y > 0`; the ovule and death rates `r,d` are real.
 Sources: Billiard and Tran, arXiv:1010.2984, (3.2)–(3.3). -/
 theorem wright_drift_modes (r d : ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     let v := drift d (interiorBirth .wright r x y) x y
@@ -130,9 +132,9 @@ private theorem density_pos {r t x y : ℝ} (d : ℝ) (hr : 0 ≤ r) (ht : 0 ≤
   nlinarith only [mul_pos hx (show 0 < 1 + Real.exp (-r * t) by linarith),
     mul_nonneg hy.le (sub_nonneg.mpr h')]
 
-/-- For positive initial densities `x,y`, nonnegative ovule rate `r` and time `t ≥ 0`, the
-explicit Wright coordinate starts at `x`, stays positive and has derivative equal to its
-coordinate of the Wright drift; exchanging `x,y` gives the other equation. Death rate `d` is real.
+/-- The explicit Wright coordinate starts at `x`, stays positive and has derivative equal to
+the first coordinate of the Wright drift. Exchanging `x,y` gives the second equation.
+Hypotheses: `r ≥ 0`, `t ≥ 0`, `x > 0`, and `y > 0`; the death rate `d` is real.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 3.1, (3.1)–(3.3). -/
 theorem wrightDensity_solves {r t x y : ℝ} (d : ℝ) (hr : 0 ≤ r) (ht : 0 ≤ t)
     (hx : 0 < x) (hy : 0 < y) :
@@ -142,16 +144,17 @@ theorem wrightDensity_solves {r t x y : ℝ} (d : ℝ) (hr : 0 ≤ r) (ht : 0 �
       HasDerivAt (wrightDensity r d x y) (drift d (interiorBirth .wright r u v) u v).1 t := by
   have hu := density_pos d hr ht hx hy
   have hv := density_pos d hr ht hy hx
-  refine ⟨by simp [wrightDensity]; ring, hu, ?_⟩
+  refine ⟨by simp [wrightDensity], hu, ?_⟩
   have he (a : ℝ) := ((hasDerivAt_id' t).const_mul a).exp
   apply (((he (r - d)).mul ((hasDerivAt_const t (x + y)).add
     ((he (-r)).const_mul (x - y)))).div_const 2).congr_deriv
   simp only [drift, ite_eq_left (And.intro hu hv)]
-  simp only [wrightDensity, interiorBirth]
+  simp only [wrightDensity, interiorBirth, Pi.add_apply]
   ring
 
-/-- When `r>0`, for any real `d,x,y`, the explicit Wright density divided by `exp((r-d)t)`
-tends to `(x+y)/2` as `t→∞`. The limit is the same for the second type, by exchange of `x,y`.
+/-- The explicit Wright coordinate divided by `exp((r-d)t)` tends to `(x+y)/2` as `t→∞`.
+This is also the limit for the second coordinate by exchange of `x,y`.
+Hypothesis: `r > 0`. The other parameters `d,x,y` are real.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 3.1. -/
 theorem wrightDensity_scaled_limit {r : ℝ} (hr : 0 < r) (d x y : ℝ) :
     Tendsto (fun t => wrightDensity r d x y t / Real.exp ((r - d) * t)) atTop
@@ -165,9 +168,9 @@ theorem wrightDensity_scaled_limit {r : ℝ} (hr : 0 < r) (d x y : ℝ) :
   unfold wrightDensity
   field_simp
 
-/-- On the positive diagonal `x=y` with `α,β,d>0` and `d<r<d(1+β)`, the dependence model's
-threshold `log(βd/(r-d))/α` is positive; drift of either type is positive exactly above it
-and zero exactly at it. This threshold is for balanced densities, not all compositions.
+/-- In the dependence model the diagonal threshold `log(βd/(r-d))/α` is positive. The drift
+components coincide, are positive exactly above the threshold, and vanish exactly at it.
+Hypotheses: the two densities are both `x > 0`; `d,α,β > 0`; `d < r < d(1+β)`.
 Sources: Billiard and Tran, arXiv:1010.2984, (2.7), (3.7), (3.11)–(3.12), Remark 3.7. -/
 theorem diagonal_allee_threshold {r d α β x : ℝ} (hd : 0 < d) (ha : 0 < α) (hb : 0 < β)
     (hr : d < r) (hr' : r < d * (1 + β)) (hx : 0 < x) :
@@ -270,22 +273,23 @@ private theorem hit_tendsto (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 <
   apply tendsto_atTop_ciSup (hit_mono m hr hd i j)
   exact ⟨1, by rintro _ ⟨n, rfl⟩; exact (hit_range m hr hd n i j).2⟩
 
-/-- For either law with nonnegative ovule rate and positive death rate, extinction probability
-belongs to `[0,1]`, including initial states on an axis.
+/-- The extinction probability lies in `[0,1]`, including for initial states on an axis.
+Hypotheses: `r ≥ 0` and `d > 0`; either mating law is allowed.
 Sources: Billiard and Tran, arXiv:1010.2984, §4.1.1; derived here from the jump probabilities. -/
 theorem extinction_mem_unit (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (i j : ℕ) :
     0 ≤ extinction m r d i j ∧ extinction m r d i j ≤ 1 :=
   ⟨ge_of_tendsto' (hit_tendsto m hr hd i j) (fun n => (hit_range m hr hd n i j).1),
    le_of_tendsto' (hit_tendsto m hr hd i j) (fun n => (hit_range m hr hd n i j).2)⟩
 
-/-- From any state on either axis a type is already lost, so the eventual hitting probability
-is one, for either law (the boundary convention does not depend on the rates).
+/-- The eventual axis-hitting probability is one for either mating law, independently of rates.
+Hypothesis: the initial counts satisfy `i=0` or `j=0`, so at least one type is already absent.
 Sources: Billiard and Tran, arXiv:1010.2984, (4.2). -/
 theorem extinction_axis (m : MatingLaw) (r d : ℝ) {i j : ℕ} (h : i = 0 ∨ j = 0) :
     extinction m r d i j = 1 := by simp [extinction, fun n => hit_axis m r d n h]
 
-/-- For either law with nonnegative ovule rate and positive death rate the eventual hitting
-probability solves the first-step equation everywhere (including the value one on both axes).
+/-- The eventual hitting probability for either law solves the first-step equation at every
+state, including the boundary value one on both axes.
+Hypotheses: `r ≥ 0` and `d > 0`.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.1(i), Figure 8. -/
 theorem extinction_firstStep (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (i j : ℕ) :
     extinction m r d i j = firstStep m r d (extinction m r d) i j := by
@@ -299,9 +303,9 @@ theorem extinction_firstStep (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 
     ((hit_tendsto m hr hd i (j - 1)).const_mul _)).add
     (((hit_tendsto m hr hd i (j + 1)).add (hit_tendsto m hr hd (i + 1) j)).const_mul _)).div_const _
 
-/-- At positive counts `i,j`, with `r ≥ 0` and `d > 0`, the Wright extinction probability equals
-its four neighboring values weighted by `di/((r+d)(i+j))`, `dj/((r+d)(i+j))`, and twice
-`r/(2(r+d))`, in the order west, south, north, east.
+/-- Wright's extinction probability is the sum of its west, south, north and east neighbors'
+values with weights `di/((r+d)(i+j))`, `dj/((r+d)(i+j))`, `r/(2(r+d))`, and `r/(2(r+d))`.
+Hypotheses: `r ≥ 0`, `d > 0`, and both initial counts `i,j` are positive.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.1(i), (4.3). -/
 theorem wright_recursion {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : ℕ}
     (hi : 0 < i) (hj : 0 < j) :
@@ -319,9 +323,10 @@ theorem wright_recursion {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : ℕ}
   field_simp
   ring
 
-/-- For either law with `r ≥ 0`, `d > 0`, any nonnegative function `g` above its first-step
-update (hence at least one on the axes) bounds extinction from above at every state. In
-particular the first-step solution `extinction` is the least nonnegative solution.
+/-- A nonnegative supersolution bounds extinction from above at every state. In particular,
+the hitting probability is the least nonnegative solution of the boundary-value problem.
+Hypotheses: `r ≥ 0`, `d > 0`, and `g(i,j) ≥ 0` for all counts.
+At every state `g` dominates its first-step update, so `g ≥ 1` on both axes.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.1(i); comparison derived here. -/
 theorem extinction_le_of_superharmonic (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
     {g : ℕ → ℕ → ℝ} (hg : ∀ i j, 0 ≤ g i j) (hs : ∀ i j, firstStep m r d g i j ≤ g i j)
@@ -446,8 +451,9 @@ private theorem fecundity_cap {r : ℝ} (hr : 0 ≤ r) (i j : ℕ) :
   apply (div_le_iff₀ hp).2
   nlinarith only [mul_nonneg hr (sq_nonneg ((i : ℝ) - j))]
 
-/-- In Wright's model with `r ≥ 0` and `d > 0`, if `r ≤ d` the chain hits an axis with
-probability one from every pair of counts, including at the critical rate `r=d`.
+/-- The Wright chain hits an axis with probability one from every pair of counts,
+including at the critical rate `r=d`.
+Hypotheses: `d > 0` and `0 ≤ r ≤ d`.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.2(i). -/
 theorem wright_extinction_of_le {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hle : r ≤ d) (i j : ℕ) :
     extinction .wright r d i j = 1 := by
@@ -455,8 +461,9 @@ theorem wright_extinction_of_le {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hle : r
   simpa using power_lower .wright hr hd hr (wright_cap r) zero_lt_one le_rfl
     (show r * 1 ≤ d by simpa using hle) i j
 
-/-- Under fecundity selection with `r ≥ 0` and `d > 0`, the chain hits an axis almost surely
-from all counts if `r ≤ 2d`, including equality.
+/-- The fecundity-selection chain hits an axis almost surely from every pair of counts,
+including at the critical rate `r=2d`.
+Hypotheses: `d > 0` and `0 ≤ r ≤ 2d`.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.6(i). -/
 theorem fecundity_extinction_of_le {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hle : r ≤ 2 * d)
     (i j : ℕ) : extinction .fecundity r d i j = 1 := by
@@ -464,8 +471,9 @@ theorem fecundity_extinction_of_le {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hle 
   simpa using power_lower .fecundity hr hd (by positivity) (fecundity_cap hr) zero_lt_one le_rfl
     (show r / 2 * 1 ≤ d by linarith) i j
 
-/-- Under fecundity selection with `r > 2d` and `d > 0`, the extinction probability from
-`(i,j)` is at least `(2d/r)^(i+j)`, in particular at least `(d/r)^(i+j)`.
+/-- The fecundity-selection extinction probability from counts `(i,j)` is at least
+`(2d/r)^(i+j)`, in particular at least `(d/r)^(i+j)`.
+Hypotheses: `d > 0` and `r > 2d`.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.6(ii); stronger lower bound derived here
 from the total birth-rate estimate in the proof of Proposition 4.6(i). -/
 theorem fecundity_lower_bound {r d : ℝ} (hd : 0 < d) (hr : 2 * d < r) (i j : ℕ) :
@@ -514,9 +522,9 @@ private theorem wright_upper {r d : ℝ} (hd : 0 < d) (hr : d < r) (i j : ℕ) :
       rw [hdq] at hdiff ⊢
       linarith only [hdiff]
 
-/-- In supercritical Wright populations (`0 < d < r`) started at positive counts `i,j`, the
-extinction probability lies between `(d/r)^(i+j)` and `(d/r)^i+(d/r)^j-(d/r)^(i+j)`;
-in particular survival has strictly positive probability.
+/-- Wright's extinction probability is between `(d/r)^(i+j)` and
+`(d/r)^i+(d/r)^j-(d/r)^(i+j)`, and the survival probability is strictly positive.
+Hypotheses: `0 < d < r` and both initial counts `i,j` are positive.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.2(ii), (4.4). -/
 theorem wright_extinction_bounds {r d : ℝ} (hd : 0 < d) (hr : d < r) {i j : ℕ}
     (hi : 0 < i) (hj : 0 < j) :
@@ -535,6 +543,16 @@ theorem wright_extinction_bounds {r d : ℝ} (hd : 0 < d) (hr : d < r) {i j : �
   · rw [pow_add] at hu
     nlinarith only [hu, mul_pos (sub_pos.mpr (pow_lt_one₀ hq.le hq' hi.ne'))
       (sub_pos.mpr (pow_lt_one₀ hq.le hq' hj.ne'))]
+
+/-- In Wright's model the embedded chain hits an axis almost surely exactly when `r ≤ d`.
+Hypotheses: `r ≥ 0`, `d > 0`, and the two initial counts are positive.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.2(i). -/
+theorem wright_extinction_iff {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : ℕ}
+    (hi : 0 < i) (hj : 0 < j) : extinction .wright r d i j = 1 ↔ r ≤ d := by
+  refine ⟨fun h => ?_, fun hle => wright_extinction_of_le hr hd hle i j⟩
+  by_contra! hs
+  have hp := (wright_extinction_bounds hd hs hi hj).2.2
+  linarith
 
 -- Above a cutoff the sequence (a+1)q^a decreases. This gives a superharmonic
 -- function on a translated quadrant without assuming that the smaller type is a birth–death walk.
@@ -630,8 +648,8 @@ private theorem fecundity_one_births {r d : ℝ} (hr : 0 < r) (hd : 0 < d) {i j 
   change p (i + 1) j = 1 ∧ p i (j + 1) = 1
   constructor <;> linarith only [hn, hu (i + 1) j, hu i (j + 1)]
 
-/-- Under fecundity selection with positive death rate, nonnegative ovule rate and both
-initial counts positive, axis extinction is almost sure exactly when `r ≤ 2d`.
+/-- Under fecundity selection, axis extinction is almost sure exactly when `r ≤ 2d`.
+Hypotheses: `r ≥ 0`, `d > 0`, and both initial counts `i,j` are positive.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.6; the supercritical case is derived
 here by comparison outside a finite strip, without using the upper bound in (4.14). -/
 theorem fecundity_extinction_iff {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : ℕ}
@@ -700,8 +718,8 @@ private theorem jump_average (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 
   dsimp only [D, b]
   ring
 
-/-- For either mating law, a nonnegative ovule rate and a positive death rate make each row of
-the stopped jump kernel a probability measure.
+/-- Each row of the stopped jump kernel is a probability measure, for either mating law.
+Hypotheses: the ovule rate `r` is nonnegative and the death rate `d` is positive.
 Sources: Billiard and Tran, arXiv:1010.2984, Figures 4 and 8; normalization derived here. -/
 theorem jumpKernel_isMarkov (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) :
     IsMarkovKernel (jumpKernel m r d) := by
@@ -731,9 +749,9 @@ private theorem jump_pow_axes (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0
     exact jump_average m hr hd _ (fun a b => (hit_range m hr hd n a b).1)
       (fun _ _ => hit_axis m r d n) i j
 
-/-- For either mating law with `r ≥ 0`, `d > 0` and initial counts `(i,j)`, `extinction i j` is
-the probability under the canonical embedded-chain path law that some finite jump index has
-first or second count zero. An initial point on an axis counts as a hit at index zero.
+/-- The eventual hitting probability from `(i,j)` equals the canonical embedded-chain path
+measure of the event that some finite jump index has a zero count, including index zero.
+Hypotheses: `r ≥ 0` and `d > 0`; either mating law and any initial counts are allowed.
 Sources: Billiard and Tran, arXiv:1010.2984, (2.25), §4.1.1 and Figure 8; path-law bridge
 derived here by continuity from below for the stopped chain. -/
 theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
@@ -775,8 +793,8 @@ theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r
       rw [hz] at haω
       simp [κ, jumpKernel, haω, show a = 0 ∨ b = 0 from haω, Measure.dirac_apply', hA.compl]
     have hm : μ.real (E n ∩ (E (n+1))ᶜ) = 0 := by
-      simpa only [f, setIntegral_indicator (hE _).compl, Pi.one_apply, setIntegral_one_eq_measureReal,
-        Set.inter_comm] using hz
+      simpa only [f, setIntegral_indicator (hE _).compl, Pi.one_apply,
+        setIntegral_one_eq_measureReal, Set.inter_comm] using hz
     rw [ae_iff]
     simpa only [Set.compl_ofPred, not_imp, Set.inter_def, Set.mem_compl_iff] using
       (measureReal_eq_zero_iff (measure_ne_top μ _)).1 hm
