@@ -109839,6 +109839,7 @@
 "MathlibExt.Combinatorics.ErdosProblem1130Wanted.conjecture_holds": "fffe29406de56f58",
 "MathlibExt.Combinatorics.ErdosProblem1130Wanted.extendedNode": "708b2896c9e2a147",
 "MathlibExt.Combinatorics.ErdosProblem146Wanted.DegenerateExtremalClaim_refuted": "57102e5451d84bed",
+"MathlibExt.Combinatorics.ErdosProblem146Wanted.DegenerateExtremalClaim_refuted.entropyWindow_spec": "68c47ed5e99faf04",
 "MathlibExt.Combinatorics.ErdosProblem146Wanted.EP146.DegenerateExtremalClaim": "9869d912f6e689ba",
 "MathlibExt.Combinatorics.ErdosProblem180Wanted.ContainsSubgraph": "cc08d027ecfaa2d8",
 "MathlibExt.Combinatorics.ErdosProblem180Wanted.SimpleFiniteGraph": "b47a456558a96ca8",

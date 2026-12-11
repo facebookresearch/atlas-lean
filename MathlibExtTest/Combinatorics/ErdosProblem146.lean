@@ -20,3 +20,10 @@ example (bound : ∀ (V : Type u) [Fintype V] (H : SimpleGraph V) (r : ℕ),
         (fun n : ℕ => (SimpleGraph.extremalNumber n H : ℝ))
         (fun n : ℕ => (n : ℝ) ^ ((2 : ℝ) - 1 / (r : ℝ)))) : False :=
   DegenerateExtremalClaim_refuted bound
+
+example : DegenerateExtremalClaim_refuted.entropyLowerEndpoint <
+      DegenerateExtremalClaim_refuted.midpointBeta ∧
+    0 < DegenerateExtremalClaim_refuted.exponentGain := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, hL, -, -, -, -, -, -, hg, -⟩ :=
+    DegenerateExtremalClaim_refuted.entropyWindow_spec
+  exact ⟨hL, hg⟩
