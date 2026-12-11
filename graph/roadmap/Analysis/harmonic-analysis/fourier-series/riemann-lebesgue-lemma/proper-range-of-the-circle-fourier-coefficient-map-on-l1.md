@@ -20,7 +20,7 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 
 ## Proof depends on
 
-- [Riemann–Lebesgue lemma on the circle](tendsto-fourier-coeff-cofinite.md)
+- [Fourier coefficients along an orthonormal family tend to $0$](../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-cofinite-zero.md): Bessel's inequality for square-integrable functions.
 - [A Fourier coefficient is bounded by the L¹ norm](norm-fourier-coeff-le-integral-norm.md)
 - [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
@@ -29,7 +29,7 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 
 ## Expansion
 
-Attach the separation of integrable functions by continuous test functions used for injectivity in Driver’s proof of Lemma 28.12 (p. 604; Lemma 11.7, p. 263).
+Attach the density of square-integrable functions in $L^1$ on the circle used for the $c_0$ property, and the separation of integrable functions by continuous test functions used for injectivity, in Driver’s proof of Lemma 28.12 (p. 604; Lemma 11.7, p. 263).
 
 ## Sources
 
@@ -37,4 +37,5 @@ Attach the separation of integrable functions by continuous test functions used 
 
 ## Related topics
 
+- [Riemann–Lebesgue lemma on the circle](tendsto-fourier-coeff-cofinite.md): the $c_0$ part, for the period-$T$ convention.
 - [Injectivity of the Fourier-coefficient map](../uniqueness-of-fourier-coefficients/fourier-coeff-injective.md): the result for continuous data, without the range assertion.
