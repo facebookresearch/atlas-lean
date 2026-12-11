@@ -23,7 +23,7 @@ import Mathlib.Tactic
 open Polynomial Module Set
 namespace FiniteField
 private abbrev k := ZMod 5
-private instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+private instance ff6fInst1 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 private abbrev L := GaloisField 5 4
 private noncomputable abbrev f (n : ℕ) : k[X] := X^(5^n)-X
 private noncomputable abbrev polys (d : ℕ) := {g : k[X] // g.Monic ∧ Irreducible g ∧ g.natDegree=d}
