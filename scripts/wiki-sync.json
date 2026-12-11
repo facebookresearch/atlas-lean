@@ -125332,6 +125332,7 @@
 "MathlibExt.GameTheory.SocialChoice.netPreference_self": "129adf33d22d8e4a",
 "MathlibExt.GameTheory.SocialChoice.no_cycle_backward": "309004d00d0e778b",
 "MathlibExt.GameTheory.SocialChoice.no_cycle_forward": "4ac30ae0724037a3",
+"MathlibExt.GameTheory.SocialChoice.notMem_bordaWinners_of_condorcetLoser": "2762d577c3782159",
 "MathlibExt.GameTheory.SocialChoice.not_below_both_of_singlePeaked": "80e9135e3769403a",
 "MathlibExt.GameTheory.SocialChoice.not_canControlByAddingCandidates": "ec7a809dc21d417e",
 "MathlibExt.GameTheory.SocialChoice.not_isCondorcetDomain_of_cyclic": "451bc1d46e90d337",
