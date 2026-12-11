@@ -5,7 +5,7 @@
 - [Adjoining an n-th root of a unit is finite étale when n is invertible](etale-and-finite-x-pow-sub-c-of-is-unit.md)
 - [Étale algebra maps from Galois-equivariant maps of geometric points](exists-unique-alg-hom-forall-comp-eq-of.md)
 - [Frobenius pushout square for an étale map](is-pushout-frobenius.md)
-- [Weakly étale ring maps](weakly-tale-ring-maps/README.md)
+- [Weakly étale ring maps](weakly-etale-ring-maps/README.md)
 - [Quotients by finite locally free equivalence relations](is-pushout-eq-locus-of-finite-locally-fr.md)
 - [Lifting standard étale algebras along a surjection](exists-is-standard-etale-tensor-product.md)
 - [The largest étale subalgebra of a finite algebra over a field](exists-subalgebra-etale-forall-le-forall.md)
