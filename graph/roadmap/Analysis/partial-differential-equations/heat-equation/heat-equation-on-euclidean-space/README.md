@@ -1,6 +1,6 @@
 # Heat equation on Euclidean space
 
-The Gaussian kernel gives solutions with prescribed initial data and forcing. A spatial growth bound controls what can enter from infinity: it yields a whole-space maximum principle, whereas smoothness alone does not imply uniqueness.
+The pages here give heat convolution and the Duhamel formula for data of Gaussian growth, the representation on a bounded cylinder, the whole-space maximum principle and uniqueness under a Gaussian growth bound, and Tychonoff’s nonuniqueness example.
 
 - [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
