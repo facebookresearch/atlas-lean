@@ -1288,4 +1288,73 @@ theorem stateRead {lo hi η w : ℚ} (h₀ : 0 < lo) (hl : lo ≤ w) (ht : w ≤
   have hf : ⌊w⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
   norm_num [stateTick, spike, statePlasticity, hw, hf, h]
 
+/-- The two state-comparison neurons and counter response lines feed a single threshold
+neuron with equal rational weights `1/(k+2)`. Dividing the count of active afferents by the
+length gives its potential. This function is used only on the nonempty list of `k+2` lines.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13 and Algorithm 1, lines 40–46;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def detectorOutput (lines : List Bool) : Bool := threshold ((lines.count true : ℚ) / lines.length)
+
+private theorem detectorOutput_spec (lines : List Bool) (hn : 0 < lines.length) :
+    detectorOutput lines = true ↔ ∀ b ∈ lines, b = true := by
+  simp only [detectorOutput, threshold, decide_eq_true_eq, le_div_iff₀ (Nat.cast_pos.mpr hn),
+    one_mul, Nat.cast_le]
+  rw [show lines.length ≤ lines.count true ↔ lines.count true = lines.length from
+    ⟨fun h => le_antisymm List.count_le_length h, fun h => h.ge⟩, List.count_eq_length]
+  exact forall_congr' fun _ => forall_congr' fun _ => eq_comm
+
+/-- Read the analog state output after its two-tick probe and the counter outputs after their
+four-tick probes. For each defined row form both comparator neurons, with its received input
+line either zero or one, and the selected zero/nonzero afferent of each counter; threshold
+their weighted sum. Returns all rows whose detection neuron spikes.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Fig. 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def circuitProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) (a : Option Bool) :=
+  let x := (stateTick lo hi η 0 0 (stateTick lo hi η 1 0 ⟨0,0,s.control⟩)).post
+  M.rows.filter fun r =>
+    let sel : ℚ := if r.label = a then 1 else 0
+    let v := lo + r.src.val * η
+    detectorOutput (threshold ((1-v)*sel + x) :: threshold ((1+v)*sel - x) :: List.ofFn fun j =>
+      let ct := (counterTick 0 0 0)^[3] (counterTick 0 0 1 (s.counts j))
+      threshold (if r.flags j then ct.nonzeroOut else ct.zeroOut))
+
+private theorem circuitProbe_spec {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (phase : Bool) (a : Option Bool) :
+    circuitProbe M lo hi η (snapshot lo η c phase) a = probeRows M lo η (snapshot lo η c phase) a := by
+  let w := lo + c.state.val * η
+  have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
+  have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  unfold circuitProbe probeRows
+  congr 1
+  funext r
+  let v := lo + r.src.val * η
+  let cs (j : Fin k) := (counterTick 0 0 0)^[3] (counterTick 0 0 1
+    (restingCounter (counterWeight (c.counters j))))
+  change detectorOutput (_ :: _ :: _) = decide (_ ∧ _ ∧ _ ∧ _)
+  apply Bool.eq_iff_iff.mpr
+  rw [detectorOutput_spec _ (by simp)]
+  simp only [List.mem_cons, List.mem_ofFn, forall_eq_or_imp, forall_exists_index,
+    forall_apply_eq_imp_iff, decide_eq_true_eq]
+  have read : (stateTick lo hi η 0 0 (stateTick lo hi η 1 0
+      ⟨0,0,(snapshot lo η c phase).control⟩)).post = w := (stateRead h₀ hl ht h₁).1
+  rw [read]
+  have flags (j : Fin k) : threshold (if r.flags j then (cs j).nonzeroOut else (cs j).zeroOut) =
+      true ↔ r.flags j = threshold (cs j).nonzeroOut := by
+    have hz : (cs j).zeroOut = _ := (counterTick_test (c.counters j)).1
+    have ho : (cs j).nonzeroOut = _ := (counterTick_test (c.counters j)).2.1
+    rw [hz,ho]
+    cases r.flags j <;> cases c.counters j <;> norm_num [threshold]
+  have ctr : ∀ j, threshold (if r.flags j then (cs j).nonzeroOut else (cs j).zeroOut) = true ↔
+      r.flags j = threshold (cs j).nonzeroOut := flags
+  by_cases ha : r.label = a
+  · simp only [ha, ↓reduceIte, mul_one, true_and, Bool.true_eq, Bool.eq_true_coe]
+    change (_ ∧ _ ∧ ∀ j, threshold (if r.flags j then (cs j).nonzeroOut else (cs j).zeroOut) = true) ↔ _
+    simp only [ctr]
+    rfl
+  · simp only [ha, ↓reduceIte, mul_zero, zero_add, zero_sub, false_and, iff_false]
+    intro h
+    have hw : threshold w = false := decide_eq_false (by linarith : ¬1 ≤ w)
+    simp_all
+
 end STDPCounterMachine
