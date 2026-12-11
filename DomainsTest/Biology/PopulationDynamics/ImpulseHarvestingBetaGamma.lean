@@ -1,0 +1,42 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.PopulationDynamics.ImpulseHarvestingBetaGamma
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.NormNum
+
+/-! # Boundary tests for a cubic continuation surplus -/
+
+@[expose] public section
+
+open ImpulseHarvesting
+
+private noncomputable def cubic (x : ℝ) : ℝ := x * (x - 3) ^ 2
+
+private theorem deriv_cubic (x : ℝ) : deriv cubic x = (x - 3) ^ 2 + x * (2 * (x - 3)) := by
+  simpa [cubic, mul_assoc] using
+    ((hasDerivAt_id x).mul (((hasDerivAt_id x).sub_const 3).pow 2)).deriv
+
+private theorem cubic_band : IsFittedBand cubic id 4 1 3 := by
+  norm_num [IsFittedBand, surplus, slope, deriv_cubic, cubic]
+
+-- Reversing the cost sign must not produce the same band.
+example : ¬ IsFittedBand cubic id (-4) 1 3 := by
+  norm_num [IsFittedBand, surplus, slope, deriv_cubic, cubic]
+
+-- At the trigger and above it, the initial reset is charged exactly once.
+example : candidate (fun x ↦ 2 * x) cubic id 3 3 = 6 ∧
+    candidate (fun x ↦ 2 * x) cubic id 3 5 = 10 ∧
+    candidate (fun x ↦ 2 * x) cubic id 3 2 = 6 := by
+  norm_num [candidate, surplus, slope, deriv_cubic, cubic]
+
+example : candidate (fun x ↦ 2 * x) cubic id 3 5 =
+    candidate (fun x ↦ 2 * x) cubic id 3 1 + (10 - 2) - 4 := by
+  simpa using candidate_reset (K := fun x ↦ 2 * x) cubic_band (x := 5) (by norm_num)
