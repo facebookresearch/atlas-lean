@@ -86,7 +86,7 @@ private theorem arc_mono {a E x : ℝ} (ha : 0 < a) (hx : x < E) : StrictMono (a
 private theorem arc_deriv {a : ℝ} (ha : 0 < a) (b u x t : ℝ) :
     HasDerivAt (arc a (b * u / a) x) (-a * arc a (b * u / a) x t + b * u) t := by
   let E := b * u / a
-  have hd := (((((hasDerivAt_id t).const_mul a).neg).exp.const_mul (E - x)).const_sub E
+  have hd := (((hasDerivAt_id t).const_mul a).neg.exp.const_mul (E - x)).const_sub E
   convert hd using 1 <;> dsimp [arc, E] <;> field_simp [ha.ne'] <;> ring
 
 private theorem voltage_left (p : TwoArc) (a b x : ℝ) {t : ℝ} (ht : t ≤ p.switch) :
@@ -122,10 +122,10 @@ theorem TwoArc.solves (p : TwoArc) {a : ℝ} (ha : 0 < a) (b x : ℝ) (hs : 0 �
     simp [arc_zero]
   · intro t ht
     rcases lt_or_gt_of_ne ht with h | h
-    · rw [voltage_left p a b x h.le, TwoArc.current, if_pos h]
+    · rw [voltage_left p a b x h.le, TwoArc.current, ite_eq_left h]
       apply (arc_deriv ha b p.left x t).congr_of_eventuallyEq
       filter_upwards [Iio_mem_nhds h] with z hz using voltage_left p a b x (le_of_lt hz)
-    · rw [voltage_right p a b x h.le, TwoArc.current, if_neg (not_lt.mpr h.le)]
+    · rw [voltage_right p a b x h.le, TwoArc.current, ite_eq_right (not_lt.mpr h.le)]
       have hd := (arc_deriv ha b p.right (arc a (b * p.left / a) x p.switch)
         (t - p.switch)).comp t ((hasDerivAt_id t).sub_const p.switch)
       rw [mul_one] at hd
@@ -137,7 +137,8 @@ private theorem arc_hit {a x θ E : ℝ} (ha : 0 < a) (hx : x < θ) (hE : θ < E
     0 < T ∧ arc a E x T = θ ∧ ∀ t : ℝ, 0 ≤ t → t < T → arc a E x t < θ := by
   have he (t : ℝ) : -t / (1 / a) = -(a * t) := by simp [div_eq_mul_inv, mul_comm]
   simpa only [arc, lifPeriod, he] using
-    (MathlibExt.Biology.Biophysics.IntegrateAndFire.FirstHit.lif_first_hit hx (one_div_pos.mpr ha) hE)
+    (MathlibExt.Biology.Biophysics.IntegrateAndFire.FirstHit.lif_first_hit hx
+      (one_div_pos.mpr ha) hE)
 
 /-- **Full-input first hit.** Suppose the two decay rates are positive, `0 ≤ U`, `x < θ < b₁ U/a₁`
 for the selected cell, and `y ≤ G` initially. Let `T = (1/a₁) log((b₁ U/a₁-x)/(b₁ U/a₁-θ))`.
@@ -148,22 +149,23 @@ guard hit). No assumption on the order of the second cell's initial and equilibr
 Sources: Nandi et al. (2017), doi:10.1186/s13408-017-0053-5, Eqs. (26), (28), (31). -/
 theorem fullInput_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hU : 0 ≤ U) (hx : x < θ) (hE : θ < b₁ * U / a₁)
-    (hy : y ≤ G) (hguard : arc a₂ (b₂ * U / a₂) y (lifPeriod (1/a₁) x θ (b₁ * U / a₁)) ≤ G) :
-    let T := lifPeriod (1/a₁) x θ (b₁ * U / a₁)
+    (hy : y ≤ G) (hguard : arc a₂ (b₂ * U / a₂) y (lifPeriod (1 / a₁) x θ (b₁ * U / a₁)) ≤ G) :
+    let T := lifPeriod (1 / a₁) x θ (b₁ * U / a₁)
     (TwoArc.mk T U U).SelectiveHit a₁ b₁ a₂ b₂ x y U G θ T := by
-  let T := lifPeriod (1/a₁) x θ (b₁ * U / a₁)
+  let T := lifPeriod (1 / a₁) x θ (b₁ * U / a₁)
   let p : TwoArc := ⟨T, U, U⟩
   change p.SelectiveHit _ _ _ _ _ _ _ _ _ T
   obtain ⟨hT, hend, hpre⟩ := arc_hit ha₁ hx hE
   refine ⟨hT.le, current_measurable p, ?_, (voltage_left p a₁ b₁ x le_rfl).trans hend, ?_⟩
   · intro t ht
-    refine ⟨by simpa only [p, TwoArc.current, ite_self] using (show U ∈ Icc 0 U from ⟨hU, le_rfl⟩), ?_⟩
-    rw [voltage_left p a₂ b₂ y ht.2]
-    by_cases h : y < b₂ * U / a₂
-    · exact ((arc_mono ha₂ h).monotone ht.2).trans hguard
-    · have he := exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg ha₂.le ht.1))
-      change b₂ * U / a₂ - (b₂ * U / a₂ - y) * exp (-(a₂ * t)) ≤ G
-      nlinarith [mul_nonneg (sub_nonneg.mpr (le_of_not_gt h)) (sub_nonneg.mpr he)]
+    refine ⟨?_, ?_⟩
+    · simpa only [p, TwoArc.current, ite_self] using (show U ∈ Icc 0 U from ⟨hU, le_rfl⟩)
+    · rw [voltage_left p a₂ b₂ y ht.2]
+      by_cases h : y < b₂ * U / a₂
+      · exact ((arc_mono ha₂ h).monotone ht.2).trans hguard
+      · have he := exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg ha₂.le ht.1))
+        change b₂ * U / a₂ - (b₂ * U / a₂ - y) * exp (-(a₂ * t)) ≤ G
+        nlinarith [mul_nonneg (sub_nonneg.mpr (le_of_not_gt h)) (sub_nonneg.mpr he)]
   · intro t ht
     exact (voltage_left p a₁ b₁ x ht.2.le).trans_lt (hpre t ht.1 ht.2)
 
@@ -216,11 +218,13 @@ theorem boundaryArc_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
   · intro t ht
     by_cases h : t < s
     · change (if t < s then U else c) ∈ Icc 0 U ∧ _
-      exact ⟨(if_pos h).symm ▸ ⟨hc.trans hcu.le, le_rfl⟩, (hleft t h ht.1).le⟩
+      exact ⟨(ite_eq_left h).symm ▸ ⟨hc.trans hcu.le, le_rfl⟩, (hleft t h ht.1).le⟩
     · change (if t < s then U else c) ∈ Icc 0 U ∧ _
-      exact ⟨(if_neg h).symm ▸ ⟨hc, hcu.le⟩, (hguard t (le_of_not_gt h)).le⟩
+      exact ⟨(ite_eq_right h).symm ▸ ⟨hc, hcu.le⟩, (hguard t (le_of_not_gt h)).le⟩
   · rw [voltage_right p a₁ b₁ x (show s ≤ s + d by linarith)]
-    simpa only [add_sub_cancel_left] using hend
+    change arc a₁ (b₁ * c / a₁) z (s + d - s) = θ
+    rw [add_sub_cancel_left]
+    exact hend
   · intro t ht
     by_cases h : t ≤ s
     · rw [voltage_left p a₁ b₁ x h]
@@ -230,9 +234,9 @@ theorem boundaryArc_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
   · intro t ht
     by_cases h : t < s
     · change (if t < s then U else c) = _
-      rw [if_pos h, if_pos (hleft t h ht.1)]
+      rw [ite_eq_left h, ite_eq_left (hleft t h ht.1)]
     · change (if t < s then U else c) = _
-      rw [if_neg h, hguard t (le_of_not_gt h), if_neg (lt_irrefl _)]
+      rw [ite_eq_right h, hguard t (le_of_not_gt h), ite_eq_right (lt_irrefl _)]
 
 private theorem decay_one_log {q : ℝ} (hq : 0 < q) : exp (-(1 * log q)) = q⁻¹ := by
   rw [one_mul, exp_neg, exp_log hq]
@@ -241,17 +245,17 @@ private theorem decay_two_log {q : ℝ} (hq : 0 < q) : exp (-(2 * log q)) = q⁻
   rw [show -(2 * log q) = -log q + -log q by ring, exp_add, exp_neg, exp_log hq]
 
 private theorem proposed_hit :
-    (TwoArc.mk (log (5/4)) 1 (1/2)).SelectiveHit 2 8 1 2 0 (3/4) 1 1 (7/4)
-      ((1/2) * log (7/2)) := by
-  have hs : lifPeriod (1 / 1) (3/4) 1 (2 * 1 / 1) = log (5/4) := by norm_num [lifPeriod]
-  have hz : arc 2 (8 * 1 / 2) 0 (lifPeriod (1 / 1) (3/4) 1 (2 * 1 / 1)) = 36/25 := by
-    rw [hs]; norm_num [arc, decay_two_log (show (0:ℝ) < 5/4 by norm_num)]
+    (TwoArc.mk (log (5 / 4)) 1 (1 / 2)).SelectiveHit 2 8 1 2 0 (3 / 4) 1 1 (7 / 4)
+      ((1 / 2) * log (7 / 2)) := by
+  have hs : lifPeriod (1 / 1) (3 / 4) 1 (2 * 1 / 1) = log (5 / 4) := by norm_num [lifPeriod]
+  have hz : arc 2 (8 * 1 / 2) 0 (lifPeriod (1 / 1) (3 / 4) 1 (2 * 1 / 1)) = 36 / 25 := by
+    rw [hs]; norm_num [arc, decay_two_log (show (0 : ℝ) < 5 / 4 by norm_num)]
   have h := boundaryArc_firstHit (a₁ := 2) (b₁ := 8) (a₂ := 1) (b₂ := 2) (x := 0)
-    (y := 3/4) (U := 1) (G := 1) (θ := 7/4) (by norm_num) (by norm_num) (by norm_num)
+    (y := 3 / 4) (U := 1) (G := 1) (θ := 7 / 4) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by rw [hz]; norm_num)
     (by norm_num)
-  have htime : log (5/4) + (1/2) * log (56/25) = (1/2) * log (7/2) := by
-    have hl := log_mul (x := ((5/4 : ℝ)^2)) (y := (56/25 : ℝ)) (by norm_num) (by norm_num)
+  have htime : log (5 / 4) + (1 / 2) * log (56 / 25) = (1 / 2) * log (7 / 2) := by
+    have hl := log_mul (x := ((5 / 4 : ℝ)^2)) (y := (56 / 25 : ℝ)) (by norm_num) (by norm_num)
     rw [log_pow] at hl
     norm_num1 at hl
     linarith
@@ -262,36 +266,36 @@ private theorem proposed_hit :
   exact hp
 
 private theorem faster_hit :
-    (TwoArc.mk (log (9/8)) 0 1).SelectiveHit 2 8 1 2 0 (3/4) 1 1 (7/4) (log (3/2)) := by
-  let s := log (9/8)
-  let T := log (3/2)
+    (TwoArc.mk (log (9 / 8)) 0 1).SelectiveHit 2 8 1 2 0 (3 / 4) 1 1 (7 / 4) (log (3 / 2)) := by
+  let s := log (9 / 8)
+  let T := log (3 / 2)
   let p : TwoArc := ⟨s, 0, 1⟩
-  change p.SelectiveHit 2 8 1 2 0 (3/4) 1 1 (7/4) T
-  have hd : T - s = log (4/3) := by
+  change p.SelectiveHit 2 8 1 2 0 (3 / 4) 1 1 (7 / 4) T
+  have hd : T - s = log (4 / 3) := by
     dsimp [T, s]; rw [← log_div (by norm_num) (by norm_num)]; norm_num
-  have hsT : s ≤ T := by linarith [show 0 < log (4/3:ℝ) from log_pos (by norm_num)]
+  have hsT : s ≤ T := by linarith [show 0 < log (4 / 3 : ℝ) from log_pos (by norm_num)]
   have h₁ (t : ℝ) : arc 2 (8 * p.left / 2) 0 t = 0 := by simp [p, arc]
-  have h₂ : arc 1 (2 * p.left / 1) (3/4) s = 2/3 := by
-    change arc 1 (2 * 0 / 1) (3/4) (log (9/8)) = 2/3
-    norm_num [arc, decay_one_log (show (0:ℝ) < 9/8 by norm_num), exp_neg, exp_log]
-  have end₁ : arc 2 (8 * p.right / 2) 0 (T - s) = 7/4 := by
-    rw [hd]; norm_num [p, arc, decay_two_log (show (0:ℝ) < 4/3 by norm_num)]
-  have end₂ : arc 1 (2 * p.right / 1) (2/3) (T - s) = 1 := by
-    rw [hd]; norm_num [p, arc, decay_one_log (show (0:ℝ) < 4/3 by norm_num), exp_neg, exp_log]
-  have hm₁ := arc_mono (a := (2:ℝ)) (E := 8 * p.right / 2) (x := 0) (by norm_num)
+  have h₂ : arc 1 (2 * p.left / 1) (3 / 4) s = 2 / 3 := by
+    change arc 1 (2 * 0 / 1) (3 / 4) (log (9 / 8)) = 2 / 3
+    norm_num [arc, decay_one_log (show (0 : ℝ) < 9 / 8 by norm_num), exp_neg, exp_log]
+  have end₁ : arc 2 (8 * p.right / 2) 0 (T - s) = 7 / 4 := by
+    rw [hd]; norm_num [p, arc, decay_two_log (show (0 : ℝ) < 4 / 3 by norm_num)]
+  have end₂ : arc 1 (2 * p.right / 1) (2 / 3) (T - s) = 1 := by
+    rw [hd]; norm_num [p, arc, decay_one_log (show (0 : ℝ) < 4 / 3 by norm_num), exp_neg, exp_log]
+  have hm₁ := arc_mono (a := (2 : ℝ)) (E := 8 * p.right / 2) (x := 0) (by norm_num)
     (by norm_num [p])
-  have hm₂ := arc_mono (a := (1:ℝ)) (E := 2 * p.right / 1) (x := 2/3) (by norm_num)
+  have hm₂ := arc_mono (a := (1 : ℝ)) (E := 2 * p.right / 1) (x := 2 / 3) (by norm_num)
     (by norm_num [p])
-  refine ⟨(log_pos (by norm_num : (1:ℝ) < 3/2)).le, current_measurable p, ?_, ?_, ?_⟩
+  refine ⟨(log_pos (by norm_num : (1 : ℝ) < 3 / 2)).le, current_measurable p, ?_, ?_, ?_⟩
   · intro t ht
     constructor
     · unfold TwoArc.current; split <;> norm_num [p]
     · by_cases h : t ≤ s
-      · rw [voltage_left p 1 2 (3/4) h]
+      · rw [voltage_left p 1 2 (3 / 4) h]
         have he : exp (-t) ≤ 1 := exp_le_one_iff.mpr (neg_nonpos.mpr ht.1)
         simp only [p, arc, mul_zero, zero_div, zero_sub, one_mul, neg_mul, neg_neg]
         linarith
-      · rw [voltage_right p 1 2 (3/4) (le_of_not_ge h), h₂]
+      · rw [voltage_right p 1 2 (3 / 4) (le_of_not_ge h), h₂]
         exact (hm₂.monotone (sub_le_sub_right ht.2 s)).trans end₂.le
   · rw [voltage_right p 2 8 0 hsT, h₁]
     exact end₁
@@ -311,13 +315,13 @@ interval. This compares two feasible schedules, without claiming the faster one 
 Sources: Nandi et al. (2017), doi:10.1186/s13408-017-0053-5, Problem 1 and Proposition 1
 (Eqs. (15)–(17)). The parameters and counterexample to optimality are derived here. -/
 theorem boundaryArc_not_timeOptimal :
-    (7/4:ℝ) / 1 < (8 * 1) / (2 * 2) ∧
-    (TwoArc.mk (log (5/4)) 1 (1/2)).SelectiveHit 2 8 1 2 0 (3/4) 1 1 (7/4)
-      ((1/2) * log (7/2)) ∧
-    (TwoArc.mk (log (9/8)) 0 1).SelectiveHit 2 8 1 2 0 (3/4) 1 1 (7/4) (log (3/2)) ∧
-    log (3/2) < (1/2) * log (7/2) := by
+    (7 / 4 : ℝ) / 1 < (8 * 1) / (2 * 2) ∧
+    (TwoArc.mk (log (5 / 4)) 1 (1 / 2)).SelectiveHit 2 8 1 2 0 (3 / 4) 1 1 (7 / 4)
+      ((1 / 2) * log (7 / 2)) ∧
+    (TwoArc.mk (log (9 / 8)) 0 1).SelectiveHit 2 8 1 2 0 (3 / 4) 1 1 (7 / 4) (log (3 / 2)) ∧
+    log (3 / 2) < (1 / 2) * log (7 / 2) := by
   refine ⟨by norm_num, proposed_hit, faster_hit, ?_⟩
-  have h := log_lt_log (x := ((3/2:ℝ)^2)) (y := (7/2:ℝ)) (by norm_num) (by norm_num)
+  have h := log_lt_log (x := ((3 / 2 : ℝ)^2)) (y := (7 / 2 : ℝ)) (by norm_num) (by norm_num)
   rw [log_pow] at h
   norm_num1 at h
   linarith
