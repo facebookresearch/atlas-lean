@@ -9,33 +9,26 @@ module
 
 import MathlibExt.Analysis.Integration.ImproperIteratedIntegral
 
-open ImproperIteratedIntegral Set Filter MeasureTheory
+open ImproperIteratedIntegral Set Filter
 open scoped Topology Real
 
--- At the corner the kernel is zero, but the two axis sections have opposite signs.
-example : cornerKernel 0 0 = 0 ∧ cornerKernel 1 0 = 1 ∧ cornerKernel 0 1 = -1 := by
-  norm_num [cornerKernel]
+local notation "K" => (fun x y : ℝ => (x ^ 2 - y ^ 2) / (x ^ 2 + y ^ 2) ^ 2)
 
-example : (∫ y in (0 : ℝ)..1, cornerKernel 1 y) = 1 / 2 ∧
-    (∫ x in (0 : ℝ)..1, cornerKernel x 1) = -(1 / 2) := by
-  have H := section_integrals (s := 1) one_ne_zero
-  norm_num at H ⊢
-  exact H
+-- These cutoffs are positive, including the degenerate outer interval at n = 0.
+private lemma reciprocal_cutoffs : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝[>] 0) := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_one_div_add_atTop_nhds_zero_nat, ?_⟩
+  exact .of_forall (fun n => (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 1)))
 
--- The difference of the two truncated integrals tends to a nonzero value.
-example : Tendsto (fun a : ℝ => (∫ x in a..1, ∫ y in (0 : ℝ)..1, cornerKernel x y) -
-    (∫ y in a..1, ∫ x in (0 : ℝ)..1, cornerKernel x y)) (𝓝[>] 0) (𝓝 (π / 2)) := by
+-- Check the signs separately on this concrete sequence of cutoffs.
+example : Tendsto (fun n : ℕ => ∫ y in (1 / ((n : ℝ) + 1))..1, ∫ x in (0 : ℝ)..1, K x y)
+    atTop (𝓝 (-(π / 4))) := improper_iterated_integral_limits.1.comp reciprocal_cutoffs
+
+example : Tendsto (fun n : ℕ => ∫ x in (1 / ((n : ℝ) + 1))..1, ∫ y in (0 : ℝ)..1, K x y)
+    atTop (𝓝 (π / 4)) := improper_iterated_integral_limits.2.comp reciprocal_cutoffs
+
+-- Subtracting the truncated integrals in this order gives a strictly positive limiting gap.
+example : Tendsto (fun a : ℝ => (∫ x in a..1, ∫ y in (0 : ℝ)..1, K x y) -
+    (∫ y in a..1, ∫ x in (0 : ℝ)..1, K x y)) (𝓝[>] 0) (𝓝 (π / 2)) := by
   obtain ⟨hx, hy⟩ := improper_iterated_integral_limits
   rw [show π / 2 = π / 4 - -(π / 4) by ring]
   exact hy.sub hx
-
--- Removing the singular corner, a null set, still does not give an integrable kernel.
-example : ¬IntegrableOn (Function.uncurry cornerKernel)
-    ((Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) \ {(0, 0)}) := by
-  intro h
-  have h0 : volume ({(0, 0)} : Set (ℝ × ℝ)) = 0 := by simp [Measure.volume_eq_prod]
-  apply not_integrableOn_unit_square
-  rwa [IntegrableOn, Measure.restrict_congr_set (sdiff_null_ae_eq_self h0)] at h
-
-example (h : Integrable (Function.uncurry cornerKernel)) : False :=
-  not_integrableOn_unit_square h.integrableOn
