@@ -36,6 +36,15 @@ example : 12 * spinalMean family 12 (fun _ y => 1 / (y * family.numLeaves)) = 1 
 -- With an endpoint split a zero-mass daughter contributes one to the count, zero to the spine.
 example : (0 : ℝ) * (1 / 0) + 1 * (1 / 1) ≠ 2 := by norm_num
 
+-- With two colonies the same zero driving paths isolate two distinct spinal drift corrections.
+example (p : Dynamics) :
+    ((flow p 0 1 [(true, fun _ => 1), (false, fun _ => 1)] (fun _ => 0)).map
+        (fun c => c.2 1)) =
+      [Real.exp (p.growth.val + p.noise.val ^ 2 - p.noise.val ^ 2 / 2),
+       Real.exp (p.growth.val + p.noise.val ^ 2 * p.environment.val ^ 2 /
+         (1 + p.environment.val ^ 2) - p.noise.val ^ 2 / 2)] := by
+  simp [flow, List.ofFn_succ]
+
 -- The zero-event probability detects the missing death clock of the marked colony.
 example (p : Dynamics) (W : Measure C(ℝ≥0, ℝ)) [IsProbabilityMeasure W] (t : ℝ≥0) :
     eventTerm p W (fun _ _ => 1) 0 0 t [(true, fun _ => 1)] (fun _ => 0) =

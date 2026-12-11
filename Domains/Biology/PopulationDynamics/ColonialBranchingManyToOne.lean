@@ -50,8 +50,7 @@ resource test has generator `(a−μ)x`. Each fission has zero net mass change, 
 Sources: Billiard, Medous & Smadi, doi:10.1016/j.spa.2026.104923, §4.2.1. -/
 theorem additiveGenerator_id (a μ lam σ R : ℝ) (q : Measure ℝ) (x : ℝ) :
     additiveGenerator a μ lam σ R q id x = (a - μ) * x := by
-  have h (θ : ℝ) : θ * x + (1 - θ) * x - x = 0 := by ring
-  simp [additiveGenerator, deriv_id', h, sub_mul]
+  simp [additiveGenerator, deriv_id', sub_mul]
 
 /-- For a finite collection `S` of real masses, every choice of real coefficients and split
 measure `q`, the sum of the individual resource drifts is `(a−μ)R` with `R = ∑ xᵢ`. This
@@ -129,6 +128,25 @@ theorem finite_manyToOne (T : BinaryTree (Set.Ioo (0 : ℝ) 1)) (x : ℝ) (hx : 
     simp only [leafSum, spinalMean]
     rw [ihl _ (mul_pos θ.property.1 hx), ihr _ (mul_pos (sub_pos.mpr θ.property.2) hx)]
     ring
+
+/-- For a nonempty finite founder set `S`, positive masses `xᵢ` on `S`, and one finite
+strictly interior fission tree per founder, sum any real test of founder, address and mass over
+all terminal colonies. The result is the total founder mass `R` times the single-spine mean of
+the test divided by terminal mass: first choose founder `i` with probability `xᵢ/R`, then
+choose a daughter in proportion to its mass at every split on the selected tree.
+Sources: Derived here from the founder and daughter rules (2.3)–(2.4) of Billiard, Medous &
+Smadi, doi:10.1016/j.spa.2026.104923; finite version of Corollary 2.2 without motion or death. -/
+theorem finite_forest_manyToOne {ι : Type*} (S : Finset ι) (hS : S.Nonempty)
+    (x : ι → ℝ) (hx : ∀ i ∈ S, 0 < x i) (T : ι → BinaryTree (Set.Ioo (0 : ℝ) 1))
+    (f : ι → List Bool → ℝ → ℝ) :
+    ∑ i ∈ S, leafSum (T i) (x i) (f i) =
+      (∑ j ∈ S, x j) * ∑ i ∈ S, x i / (∑ j ∈ S, x j) *
+        spinalMean (T i) (x i) (fun u y => f i u y / y) := by
+  have hR : (∑ j ∈ S, x j) ≠ 0 := (Finset.sum_pos hx hS).ne'
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [finite_manyToOne (T i) (x i) (hx i hi) (f i), ← mul_assoc, mul_comm (∑ j ∈ S, x j),
+    div_mul_cancel₀ _ hR]
 
 private theorem spinalMean_div (T : BinaryTree (Set.Ioo (0 : ℝ) 1)) (x c : ℝ)
     (f : List Bool → ℝ → ℝ) :
