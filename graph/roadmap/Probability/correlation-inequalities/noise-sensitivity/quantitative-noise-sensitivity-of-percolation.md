@@ -9,12 +9,12 @@ For a finite set of bits, a set $A$ of configurations and $\varepsilon > 0$, let
 
 ## Depends on
 
-- [Noise sensitivity of critical planar percolation crossings](noise-sensitivity-of-critical-planar-percolation.md)
+- [Fixed-noise sensitivity of critical planar percolation crossings](fixed-noise-sensitivity-of-planar-crossings.md)
 
 ## Proof depends on
 
 - [Bxp triangular of square](../../percolation/crossings/box-crossing-property-for-positively-associated/transferring-the-box-crossing-property-by-domina/bxp-triangular-of-square.md)
-- [Noise sensitivity of critical planar percolation crossings](noise-sensitivity-of-critical-planar-percolation.md)
+- [Fixed-noise sensitivity of critical planar percolation crossings](fixed-noise-sensitivity-of-planar-crossings.md)
 
 ## Sources
 
