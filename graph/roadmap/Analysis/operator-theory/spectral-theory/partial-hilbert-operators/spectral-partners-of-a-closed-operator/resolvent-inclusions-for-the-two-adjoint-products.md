@@ -1,6 +1,6 @@
 # Resolvent inclusions for the two adjoint products
 
-Let $H_0=A^*A$ and $H_1=AA^*$ for a densely defined closed $A$. Write $R_j(z)=(H_j-zI)^{-1}$. At every nonzero $z$ belonging to both resolvent sets,
+Let $A$ be a closed densely defined operator on a separable complex Hilbert space. Put $H_0=A^*A$, $H_1=AA^*$ on their natural domains. Write $R_j(z)=(H_j-zI)^{-1}$ when $H_j-zI:D(H_j)\to H$ is bijective with bounded inverse on $H$ (that is, $z$ belongs to its resolvent set), where $H$ denotes the ambient Hilbert space. At every nonzero $z$ in both resolvent sets,
 
 $$z^{-1}\big(A R_0(z) A^*-I\big)\ \subseteq\ R_1(z),\qquad z^{-1}\big(A^* R_1(z) A-I\big)\ \subseteq\ R_0(z).$$
 
@@ -8,12 +8,12 @@ The inclusions mean agreement on the natural domains of the displayed composites
 
 ## Depends on
 
-- [The two adjoint products and their zero modes](the-two-adjoint-products-and-their-zero-modes.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
 
 ## Proof depends on
 
+- [The two adjoint products and their zero modes](the-two-adjoint-products-and-their-zero-modes.md): identify the zero spectral subspaces in splitting off the terms where the resolvent acts by $-1/z$.
 - [Unitary equivalence off the two nullspaces](unitary-equivalence-off-the-two-nullspaces.md): transport the restriction to the orthogonal complement by the polar isometry.
 - [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md)
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md): split the target into its zero spectral subspace and its orthogonal complement.
