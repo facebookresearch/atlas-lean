@@ -1,6 +1,6 @@
 # Radial mollification gives a smooth plurisubharmonic majorant
 
-Let $U\subseteq\mathbb C^n$ be open and $u:U\to\mathbb R$ locally bounded and plurisubharmonic. Here plurisubharmonic means upper semicontinuous and subharmonic on every affine complex line where defined. For $\varepsilon>0$ put $U_\varepsilon=\{z\in U:\operatorname{dist}(z,\partial U)>\varepsilon\}$, with $U_\varepsilon=U$ when $U=\mathbb C^n$.
+Let $U\subseteq\mathbb C^n$ be open and $u:U\to\mathbb R$ locally bounded and plurisubharmonic. Here plurisubharmonic means upper semicontinuous ($\{u<c\}$ is open for every real $c$) and subharmonic on every affine complex line where defined: for all $a,b\in\mathbb C^n$, the function $v(\xi)=u(a+b\xi)$ on $\{\xi\in\mathbb C:a+b\xi\in U\}$ satisfies $v(\xi_0)\le\frac1{2\pi}\int_0^{2\pi}v(\xi_0+re^{i\theta})\,d\theta$ whenever the closed disc of radius $r$ about $\xi_0$ lies in that set. For $\varepsilon>0$ put $U_\varepsilon=\{z\in U:\operatorname{dist}(z,\partial U)>\varepsilon\}$, with $U_\varepsilon=U$ when $U=\mathbb C^n$.
 
 Let $\eta$ be the standard nonnegative radial Friedrichs mollifier of mass one in $\mathbb R^{2n}$, and let $\eta_\varepsilon(w)=\varepsilon^{-2n}\eta(w/\varepsilon)$. With $dV$ denoting ordinary volume in $\mathbb C^n$, define
 

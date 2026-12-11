@@ -1,6 +1,6 @@
 # Pointwise smooth majorants for extended-valued plurisubharmonic data
 
-Suppose $U\subseteq\mathbb C^n$ is open and $f:U\to\mathbb R\cup\{-\infty\}$ is upper semicontinuous and subharmonic on each affine complex line where defined. For every $\varepsilon>0$ there is a real-valued smooth plurisubharmonic $f_\varepsilon$ on the set $U_\varepsilon$ of points at distance greater than $\varepsilon$ from the boundary (all of $U$ when $U=\mathbb C^n$) such that
+Suppose $U\subseteq\mathbb C^n$ is open and $f:U\to\mathbb R\cup\{-\infty\}$ is upper semicontinuous ($\{f<c\}$ is open for every real $c$) and subharmonic on each affine complex line where defined: for all $a,b\in\mathbb C^n$, the function $v(\xi)=f(a+b\xi)$ satisfies $v(\xi_0)\le\frac1{2\pi}\int_0^{2\pi}v(\xi_0+re^{i\theta})\,d\theta$ whenever the closed disc of radius $r$ about $\xi_0$ lies in $\{\xi:a+b\xi\in U\}$, the integral taking values in $[-\infty,\infty)$. For every $\varepsilon>0$ there is a real-valued smooth plurisubharmonic $f_\varepsilon$ on the set $U_\varepsilon$ of points at distance greater than $\varepsilon$ from the boundary (all of $U$ when $U=\mathbb C^n$) such that
 
 $$ f_\varepsilon(z)\ge f(z)\quad(z\in U_\varepsilon),\qquad \lim_{\varepsilon\downarrow0} f_\varepsilon(z)=f(z)\quad(z\in U). $$
 
