@@ -6,7 +6,7 @@ $$
  \partial^\alpha(T*\varphi)=(\partial^\alpha T)*\varphi=T*(\partial^\alpha\varphi).
 $$
 
-On the left the derivative is classical; in the middle term it is the distributional derivative of $T$.
+On the left the derivative is classical; in the middle term it is the distributional derivative of $T$, the distribution with $\langle\partial^\alpha T,\psi\rangle=(-1)^{|\alpha|}\langle T,\partial^\alpha\psi\rangle$ for every $\psi\in C_c^\infty(\mathbb R^n;\mathbb C)$.
 
 ## Depends on
 
