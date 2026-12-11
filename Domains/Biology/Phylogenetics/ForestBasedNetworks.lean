@@ -47,8 +47,9 @@ def IsHybrid (D : Digraph V) (v : V) : Prop :=
   ∃ a b, a ≠ b ∧ D.Adj a v ∧ D.Adj b v
 
 /-- On a finite vertex type, a network on its sink set is a connected directed acyclic graph
-with at least one root, each root having two distinct children, and each hybrid having exactly two
-parents and exactly one child. Adjacency is a relation, so there are no parallel arcs.
+with at least one root. Except in the isolated one-vertex tree, each root has at least two
+distinct children. Each hybrid has exactly two parents and exactly one child. Adjacency is a
+relation, so there are no parallel arcs. The isolated taxon is both a root and a leaf.
 Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
 https://doi.org/10.1007/s11538-022-01081-9. -/
 structure IsNetwork (N : Digraph V) : Prop where
@@ -56,12 +57,13 @@ structure IsNetwork (N : Digraph V) : Prop where
   acyclic : N.IsAcyclic
   connected : (fromRel N.Adj).Connected
   root : ∃ r, IsRoot N r
-  rootBranches : ∀ r, IsRoot N r → ∃ a b, a ≠ b ∧ N.Adj r a ∧ N.Adj r b
+  rootBranches : ∀ r, IsRoot N r → (∀ v, v = r) ∨ ∃ a b, a ≠ b ∧ N.Adj r a ∧ N.Adj r b
   semiBinary : ∀ v, IsHybrid N v →
     (∃ a b, a ≠ b ∧ ∀ u, N.Adj u v ↔ u = a ∨ u = b) ∧ ∃! w, N.Adj v w
 
-/-- A phylogenetic network on a specified leaf set `X` is a finite network whose sinks are
-exactly the members of `X`; isolated singletons can occur in its subdivision forests.
+/-- A network on a specified leaf set `X` is a finite network whose sinks are exactly the
+members of `X`. It can have multiple roots; the source reserves “phylogenetic network” for a
+single-root network, including the isolated singleton tree.
 Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
 https://doi.org/10.1007/s11538-022-01081-9. -/
 structure NetworkOn (X : Set V) extends Digraph V where
@@ -399,11 +401,13 @@ theorem exists_supportTree {X : {s : Set V // s.Nontrivial}} (N : NetworkOn X.va
   let := N.valid.finite
   simpa only [N.leafSet] using support_tree hb.acyclic hr h
 
-/-- The cluster system on taxa `X` with designated leaf vertices `leaf` is the set of sets of taxa
-reachable by a directed path from a vertex, including paths of length zero. Repetitions are lost.
+/-- Given a network `N` and a bijection from taxa `X` to its sinks, the cluster of each vertex
+is the set of taxa whose labeled sinks it reaches, including by a path of length zero. The cluster
+system is the set of these clusters; repeated clusters count only once.
 Sources: Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §6,
 https://doi.org/10.1007/s11538-022-01081-9. -/
-def clusterSystem {X : Type*} (N : Digraph V) (leaf : X → V) : Set (Set X) :=
-  Set.range fun v => {x | ReflTransGen N.Adj v (leaf x)}
+def clusterSystem {X : Type*} (N : Digraph V) (leaf : X ≃ {v // IsSink N v}) :
+    Set (Set X) :=
+  Set.range fun v => {x | ReflTransGen N.Adj v (leaf x).val}
 
 end Domains.Biology.Phylogenetics.ForestBasedNetworks
