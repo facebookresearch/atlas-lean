@@ -23,7 +23,7 @@ each use two channels independently given their input pair. All transition proba
 strictly positive. Each experiment can choose its own input law, allowing dependence between
 its two inputs. The infimum of output divergence is the sum of the two single-use infima.
 Here $D_a(p\Vert q)=\log(\sum_y q_y(p_y/q_y)^a)/(a-1)$, in nats; the infima range over all
-input probability laws, not just point masses. Product input laws suffice for this infimum.
+input probability laws, not just point masses.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.12, Proposition 7.25, infimum identity (7.80), p. 146, for two uses
