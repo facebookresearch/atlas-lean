@@ -148,16 +148,17 @@ private theorem density_continuousAt (n : ℕ) {r t : ℝ} (hr : r ∈ Icc 0 1) 
     ContinuousAt (edelmanKostlanDensity (gameKernel n r)) t := by
   let L := fun x y ↦ Real.log (gameKernel n r x y)
   have hL : ContDiffAt ℝ 2 L.uncurry (t, t) := by
-    apply ContDiffAt.log _ (kernel_positive n hr ht ht).ne'
-    unfold gameKernel
-    fun_prop
+    have hk : ContDiffAt ℝ 2 (fun p : ℝ × ℝ ↦ gameKernel n r p.1 p.2) (t,t) := by
+      unfold gameKernel
+      fun_prop
+    exact hk.log (kernel_positive n hr ht ht).ne'
   have hDy : ContDiffAt ℝ 1 (fun p : ℝ × ℝ ↦ deriv (L p.1) p.2) (t, t) := by
     let F := fun (p : ℝ × ℝ) (y : ℝ) ↦ L p.1 y
     have hF : ContDiffAt ℝ 2 F.uncurry ((t, t), t) :=
-      hL.comp _ ((contDiffAt_fst.comp _ contDiffAt_fst).prodMk contDiffAt_snd)
+      hL.comp (f := fun q : (ℝ × ℝ) × ℝ ↦ (q.1.1, q.2)) ((t,t),t) (by fun_prop)
     exact (hF.fderiv (g := Prod.snd) contDiffAt_snd (m := 1) (by decide)).clm_apply contDiffAt_const
   let D := fun y x ↦ deriv (L x) y
-  have hD : ContDiffAt ℝ 1 D.uncurry (t, t) := hDy.comp _ (contDiffAt_snd.prodMk contDiffAt_fst)
+  have hD : ContDiffAt ℝ 1 D.uncurry (t, t) := hDy.comp (f := fun p : ℝ × ℝ ↦ (p.2,p.1)) (t,t) (by fun_prop)
   have hxy : ContDiffAt ℝ 0 (fun z ↦ deriv (D z) z) t :=
     (hD.fderiv (g := id) contDiffAt_id (m := 0) (by decide)).clm_apply contDiffAt_const
   exact hxy.continuousAt.sqrt.div_const _
@@ -201,8 +202,9 @@ theorem internalCount_eq_zero_ae_perfect (n : ℕ) :
   have hL (i) : MemLp (X i) 2 μ := IsGaussian.memLp_dual μ (EuclideanSpace.proj i) 2 (by simp)
   have hmean (i) : ∫ b, X i b ∂μ = 0 := by
     change ∫ b, (EuclideanSpace.proj i) b ∂μ = 0
-    rw [ContinuousLinearMap.integral_comp_id_comm _ IsGaussian.integrable_id]
-    simp [μ, payoffLaw]
+    rw [ContinuousLinearMap.integral_comp_id_comm]
+    · simp [μ, payoffLaw]
+    · exact IsGaussian.integrable_id
   have heq (i) : ∀ᵐ b ∂μ, X i b = X 0 b := by
     have hv : Var[X i - X 0; μ] = 0 := by
       rw [variance_sub (hL i) (hL 0)]
@@ -235,9 +237,9 @@ theorem internalCount_eq_zero_ae_perfect (n : ℕ) :
 private theorem linear_count (β : Fin 2 → ℝ) (hb : β 1 ≠ 0) :
     internalCount 1 β = if 0 < -(β 0) / β 1 then 1 else 0 := by
   have hP (y : ℝ) : gamePolynomial 1 β y = 0 ↔ y = -(β 0) / β 1 := by
-    simp only [gamePolynomial, Fin.sum_univ_two]
+    change (∑ i : Fin 2, ((Nat.choose 1 i : ℝ) * y ^ (i : ℕ)) * β i) = 0 ↔ _
+    rw [Fin.sum_univ_two, eq_div_iff hb]
     norm_num
-    rw [eq_div_iff hb]
     constructor <;> intro h <;> linarith
   unfold internalCount
   by_cases h : 0 < -(β 0) / β 1
@@ -290,7 +292,9 @@ theorem expected_internalCount_two_players {r : ℝ} (hr : r ∈ Icc 0 1) :
         not_lt.mpr (le_of_lt h₁)] <;> norm_num
   have hi (s : Set (EuclideanSpace ℝ (Fin 2))) (hs : MeasurableSet s) :
       Integrable (s.indicator (1 : EuclideanSpace ℝ (Fin 2) → ℝ)) μ := (integrable_const _).indicator hs
-  rw [integral_congr_ae he, integral_sub ((hi _ (hA 0)).add (hi _ (hA 1))) ((hi _ hB).const_mul 2),
+  have hsum : Integrable (fun b ↦ (A 0).indicator (1 : EuclideanSpace ℝ (Fin 2) → ℝ) b + (A 1).indicator 1 b) μ :=
+    (hi _ (hA 0)).add (hi _ (hA 1))
+  rw [integral_congr_ae he, integral_sub hsum ((hi _ hB).const_mul 2),
     integral_add (hi _ (hA 0)) (hi _ (hA 1)), integral_const_mul, integral_indicator_one (hA 0),
     integral_indicator_one (hA 1), integral_indicator_one hB, hhalf, hhalf, hboth,
     Real.arccos_eq_pi_div_two_sub_arcsin]
