@@ -8,3 +8,4 @@
 - [Undecidable problems for polynomial and algebraic ODEs](undecidable-problems-for-polynomial-odes/README.md)
 - [Riccati sub lt of neg](riccati-sub-lt-of-neg.md)
 - [Riccati lifespan le of neg](riccati-lifespan-le-of-neg.md)
+- [Waiting at a zero of a scalar field](waiting-at-a-zero-of-a-scalar-field/README.md)
