@@ -23,8 +23,11 @@ $|Z-a|\le r$ has probability no greater than $|Z|\le r$. Thus the expected loss
 $E[|Z-a|^q]$ is minimized at zero for every real $q>0$, including exponents below one.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §28.5, Lemma 28.5 and its proof, p. 570, for the scalar Gaussian
-centering inequality. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §28.5, Lemma 28.5 and its proof, p. 570, give scalar Gaussian centering by
+comparison of positive-radius intervals. In §28.6, Lemmas 28.9–28.10, p. 572, the bowl-shaped
+loss and symmetric convex set results also cover all positive powers and radius zero. The two
+inequalities are proved here for the standard real Gaussian.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_center_small_ball (a : ℝ) :
     let μ := gaussianReal 0 1
     (∀ r : ℝ, 0 ≤ r → μ {x | |x - a| ≤ r} ≤ μ {x | |x| ≤ r}) ∧
