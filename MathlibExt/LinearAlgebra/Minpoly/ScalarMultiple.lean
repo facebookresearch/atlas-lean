@@ -37,7 +37,7 @@ polynomial of $cT$ is the polynomial $c^d p(X/c)$, where $d$ is the degree of $p
 nonzero. If no nonzero polynomial annihilates $T$, the minimal polynomials of both operators
 are zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 18, p. 152](https://linear.axler.net/LADR4e.pdf#page=166), for finite-dimensional
 real or complex vector spaces. The extension to arbitrary fields and dimensions is derived here. -/
 theorem minpoly_smul_of_ne_zero {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
