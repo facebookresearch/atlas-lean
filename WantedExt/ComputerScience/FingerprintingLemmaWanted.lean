@@ -25,9 +25,9 @@ namespace Cslib.Crypto.Privacy
 /-- **Fingerprinting lemma.** Let `n ≥ 1` and let `f : {±1}ⁿ → [-1, 1]` be any function, where
 `{±1}` is the unit group `ℤˣ`. Draw `p` uniformly from `[-1, 1]` and then, given `p`, draw
 `c = (c₁, …, cₙ) ∈ {±1}ⁿ` with independent coordinates of mean `p`, so that `c` has probability
-`∏ᵢ (1 + cᵢ p) / 2`. Thus the expectation of `F(p, c)` over `p` and `c` is
-`𝔼[F] = (1/2) ∫_{[-1, 1]} ∑_c (∏ᵢ (1 + cᵢ p) / 2) F(p, c) dp`. Write `c̄ = (∑ᵢ cᵢ) / n` for the
-coordinate-wise mean of `c`. Then
+`∏ᵢ ((1 + cᵢ p) / 2)`. Thus the expectation of `F(p, c)` over `p` and `c` is
+`𝔼[F] = (1/2) ∫_{[-1, 1]} ∑_c (∏ᵢ ((1 + cᵢ p) / 2)) F(p, c) dp`. Write `c̄ = (∑ᵢ cᵢ) / n`
+for the coordinate-wise mean of `c`. Then
 `𝔼[f(c) ∑ᵢ (cᵢ - p) + 2 |f(c) - c̄|] ≥ 1/3`, and
 `𝔼[(f(c) - p) ∑ᵢ (cᵢ - p)] ≥ 1/3 - 𝔼[(f(c) - p)²]`.
 
