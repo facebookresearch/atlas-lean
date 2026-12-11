@@ -120,7 +120,8 @@ noncomputable def ideal (K : Type*) [Field K] (t : BinaryTree Unit) :
 coefficient field `K`, the binomial `Xₐ Xᵦ − X𝒸 X𝒹` vanishes in the CFN molecular clock model
 exactly when the two pairs use each state of each internal node equally often.
 
-Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.14; derived here from the monomial map. -/
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.14;
+derived here from the monomial map. -/
 theorem quadratic_mem_ideal_iff (K : Type*) [Field K] (t : BinaryTree Unit)
     (a b c d : {x // Realizes t x false}) :
     MvPolynomial.X a * MvPolynomial.X b - MvPolynomial.X c * MvPolynomial.X d ∈ ideal K t ↔
@@ -141,9 +142,14 @@ theorem square_relation_trivial (K : Type*) [Field K] (t : BinaryTree Unit)
     b = a ∧ c = a := by
   have e := (quadratic_mem_ideal_iff K t a a b c).mp h
   have each (v : Internal t) : b.val v = a.val v ∧ c.val v = a.val v := by
-    have hv := DFunLike.congr_fun e (v, a.val v)
+    have hv : (1 : ℕ) + 1 = (if b.val v = a.val v then 1 else 0) +
+        (if c.val v = a.val v then 1 else 0) := by
+      have hval := DFunLike.congr_fun e (v, a.val v)
+      change (if a.val v = a.val v then 1 else 0 : ℕ) + (if a.val v = a.val v then 1 else 0) =
+        (if b.val v = a.val v then 1 else 0) + (if c.val v = a.val v then 1 else 0) at hval
+      simpa only [if_pos rfl] using hval
     by_cases hb : b.val v = a.val v <;> by_cases hc : c.val v = a.val v <;>
-      simp_all [exponent]
+      simp [hb, hc] at hv ⊢
   exact ⟨Subtype.ext (funext fun i => (each i).1), Subtype.ext (funext fun i => (each i).2)⟩
 
 /-- Every coordinate of the CFN molecular clock polytope of a finite rooted binary tree lies
@@ -210,7 +216,8 @@ theorem polytope_cherry : polytope (.node () .nil .nil) = Set.Icc 0 1 := by
       · exact i.elim
       · exact i.elim
     subst i
-    simp [indicator]
+    change (1 - x none) * 0 + x none * 1 = x none
+    ring
   exact e ▸ h
 
 -- `none`: impossible; `some false`: closed only; `some true`: closed or open.
@@ -307,5 +314,127 @@ theorem ncard_extremePoints_polytope (t : BinaryTree Unit) :
     _ = _ := by
       rw [weighted_count t w rfl, t.numLeaves_eq_numNodes_succ, Nat.fib_add_two]
       simp [w]
+
+/-- A frontier in a rooted binary subtree stops at an internal node, or joins two frontiers at
+a fork. When placed below its parent, its joined forks form a connected set of nodes with three
+internal neighbours; its stops are exactly the neighbours below that set. With no joined fork,
+a single stop describes the edge inequality instead of a nonempty cluster.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9 and Corollary 4.13. -/
+inductive Frontier : BinaryTree Unit → Type where
+  /-- Stop at the internal root of a subtree.
+
+  Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9. -/
+  | stop (l r : BinaryTree Unit) : Frontier (.node () l r)
+  /-- Include the current fork and continue into both its internal children.
+
+  Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.9. -/
+  | join {l r : BinaryTree Unit} : Frontier l → Frontier r → Frontier (.node () l r)
+
+/-- Number of lower boundary nodes of a frontier. A stop contributes one and a join adds
+its two children's counts, so this is one more than the number of joined forks.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Corollary 4.13, proof. -/
+def Frontier.width {t : BinaryTree Unit} : Frontier t → ℕ
+  | .stop _ _ => 1
+  | .join c d => c.width + d.width
+
+private def restrictLeft (l r : BinaryTree Unit) :
+    (Internal (.node () l r) → ℝ) →ₗ[ℝ] (Internal l → ℝ) :=
+  LinearMap.pi fun i => LinearMap.proj (some (Sum.inl i))
+
+private def restrictRight (l r : BinaryTree Unit) :
+    (Internal (.node () l r) → ℝ) →ₗ[ℝ] (Internal r → ℝ) :=
+  LinearMap.pi fun i => LinearMap.proj (some (Sum.inr i))
+
+/-- The cluster linear form without its parent coordinate: coefficient two at each joined fork,
+one at each stop, and zero elsewhere in the subtree.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Corollary 4.13. -/
+noncomputable def Frontier.form {t : BinaryTree Unit} : Frontier t → (Internal t → ℝ) →ₗ[ℝ] ℝ
+  | .stop _ _ => LinearMap.proj none
+  | .join c d => (2 : ℝ) • LinearMap.proj none + c.form.comp (restrictLeft _ _) +
+      d.form.comp (restrictRight _ _)
+
+private lemma frontier_bound {t : BinaryTree Unit} (c : Frontier t) (x : Internal t → Bool)
+    (p : Bool) (h : Realizes t x p) :
+    c.form (indicator x) + (if p then 1 else 0) ≤ (c.width : ℝ) := by
+  induction c generalizing p with
+  | stop l r =>
+    obtain ⟨a, b, rfl, hab, -, -⟩ := h
+    change (if x none then 1 else 0 : ℝ) + (if a ^^ b then 1 else 0) ≤ 1
+    rw [← hab]
+    cases a <;> cases b <;> norm_num
+  | join c d hc hd =>
+    obtain ⟨a, b, rfl, hab, hl, hr⟩ := h
+    have e : 2 * indicator x none + (if a ^^ b then 1 else 0) =
+        (if a then 1 else 0 : ℝ) + (if b then 1 else 0) := by
+      unfold indicator
+      rw [← hab]
+      cases a <;> cases b <;> norm_num
+    change 2 * indicator x none + c.form (indicator fun i => x (some (.inl i))) +
+      d.form (indicator fun i => x (some (.inr i))) + _ ≤ ((c.width + d.width : ℕ) : ℝ)
+    rw [Nat.cast_add]
+    linarith [hc _ a hl, hd _ b hr]
+
+/-- In the CFN molecular clock polytope of a rooted binary tree, add the root coordinate to the
+frontier form of either child. The sum is at most the frontier width. For a single stop this
+is the adjacent-node inequality. For a nontrivial frontier below the root, it is twice the
+sum on its cluster plus the sum on its external neighbours, bounded by the cluster size plus one.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Corollary 4.13 (validity of the inequalities). -/
+theorem root_frontier_bounds (l r : BinaryTree Unit) {z : Internal (.node () l r) → ℝ}
+    (hz : z ∈ polytope (.node () l r)) :
+    (∀ c : Frontier l, z none + c.form (fun i => z (some (.inl i))) ≤ c.width) ∧
+      ∀ d : Frontier r, z none + d.form (fun i => z (some (.inr i))) ≤ d.width := by
+  constructor
+  · intro c
+    let f := LinearMap.proj (R := ℝ) (φ := fun _ : Internal (.node () l r) => ℝ) none +
+      c.form.comp (restrictLeft l r)
+    apply convexHull_min (t := f ⁻¹' Set.Iic (c.width : ℝ)) _ ((convex_Iic _).linear_preimage f) hz
+    rintro _ ⟨x, ⟨a, b, -, hab, hl, -⟩, rfl⟩
+    have h := frontier_bound c _ a hl
+    change indicator x none + c.form _ ≤ _
+    have e : indicator x none ≤ (if a then 1 else 0 : ℝ) := by
+      unfold indicator
+      rw [← hab]
+      cases a <;> cases b <;> norm_num
+    linarith
+  · intro d
+    let f := LinearMap.proj (R := ℝ) (φ := fun _ : Internal (.node () l r) => ℝ) none +
+      d.form.comp (restrictRight l r)
+    apply convexHull_min (t := f ⁻¹' Set.Iic (d.width : ℝ)) _ ((convex_Iic _).linear_preimage f) hz
+    rintro _ ⟨x, ⟨a, b, -, hab, -, hr⟩, rfl⟩
+    have h := frontier_bound d _ b hr
+    change indicator x none + d.form _ ≤ _
+    have e : indicator x none ≤ (if b then 1 else 0 : ℝ) := by
+      unfold indicator
+      rw [← hab]
+      cases a <;> cases b <;> norm_num
+    linarith
+
+private lemma realizes_closed {t : BinaryTree Unit} {x : Internal t → Bool} {p : Bool}
+    (h : Realizes t x p) : Realizes t x false := by
+  rw [realizes_iff] at h ⊢
+  cases state t x <;> simp_all [allows]
+
+/-- The restriction of a point in the CFN molecular clock polytope of a fork to the internal
+coordinates of either child belongs to that child's polytope. Hence inequalities at the root
+of a subtree also apply to those coordinates in the full tree.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, §5 (restriction of a path system to a subtree);
+the convex-hull statement is derived here. -/
+theorem mem_child_polytopes (l r : BinaryTree Unit) {z : Internal (.node () l r) → ℝ}
+    (hz : z ∈ polytope (.node () l r)) :
+    (fun i => z (some (.inl i))) ∈ polytope l ∧ (fun i => z (some (.inr i))) ∈ polytope r := by
+  constructor
+  · apply convexHull_min (t := restrictLeft l r ⁻¹' polytope l) _
+      ((convex_convexHull ℝ _).linear_preimage _) hz
+    rintro _ ⟨x, ⟨a, b, -, -, hl, -⟩, rfl⟩
+    exact subset_convexHull ℝ _ ⟨_, realizes_closed hl, rfl⟩
+  · apply convexHull_min (t := restrictRight l r ⁻¹' polytope r) _
+      ((convex_convexHull ℝ _).linear_preimage _) hz
+    rintro _ ⟨x, ⟨a, b, -, -, -, hr⟩, rfl⟩
+    exact subset_convexHull ℝ _ ⟨_, realizes_closed hr, rfl⟩
 
 end CFNMolecularClock
