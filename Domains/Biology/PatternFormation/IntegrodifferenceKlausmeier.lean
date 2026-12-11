@@ -185,9 +185,9 @@ private theorem taylor_bound {f : ℝ → ℝ} (hf : f.HasTemperateGrowth) (x : 
   · have hz : s * z = 0 := by linarith
     rcases mul_eq_zero.mp hz with rfl | rfl
     · simp [quadraticPart]
-    · calc
-        _ = 0 := by simp [quadraticPart]
-        _ ≤ _ := by positivity
+    · have hz₀ : f (x - s * 0) - quadraticPart f x s 0 = 0 := by simp [quadraticPart]
+      rw [hz₀, abs_zero]
+      positivity
   obtain ⟨y, hy, ht⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 2) he
     (hf.1.of_le (by norm_num) |>.contDiffOn)
   let I := uIcc x (x - s * z)
