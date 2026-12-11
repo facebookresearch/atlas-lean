@@ -22,7 +22,7 @@ Here the essential spectrum omits isolated eigenvalues of finite multiplicity. S
 
 ## Expansion
 
-Attach the unbounded perturbation results: relative compactness gives relative bound zero (Lemma 6.22, p. 173); Kato–Rellich and the free core give self-adjointness, lower semiboundedness and the core (Theorem 6.4, p. 159; Lemma 7.19, p. 199); Weyl’s resolvent theorem preserves the free essential spectrum (Theorem 6.19, pp. 171–172; Theorem 7.17, p. 198).
+Attach the unbounded perturbation results: relative compactness gives relative bound zero (Lemma 6.22, p. 173); Kato–Rellich and the free core give self-adjointness, lower semiboundedness and the core (Theorem 6.4, p. 159; Lemma 7.19, p. 199); Weyl’s resolvent theorem preserves the free essential spectrum (Theorem 6.19, pp. 171–172; Theorem 7.17, p. 198). The momentum-space kernel uses the Fourier-multiplier realization of $H_0$ on $H^2$, (7.31)–(7.32), p. 198.
 
 ## Sources
 

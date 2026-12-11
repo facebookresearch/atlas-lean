@@ -19,6 +19,10 @@ The gradient is not the high-order norm: the first term uses the free Laplacian 
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): approximate the integrable amplitude in $L^1$ by smooth compactly supported functions. The absolute-integral bound makes their inverse transforms converge uniformly.
 - [Fourier transform on the Schwartz space](../../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md): the inverse transforms of these Schwartz amplitudes are Schwartz and therefore continuous and vanishing at infinity; their uniform limit has both properties.
 
+## Expansion
+
+Attach the Fourier-multiplier realization of the free Laplacian on $H^2(\mathbb R^n)$, (7.31)–(7.32), p. 198: for $u\in H^2(\mathbb R^n)$ the Fourier transform of $H_0u$ is $|p|^2\widehat u$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=269), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.1, Lemma 10.1 and (10.2), p. 257; the Fourier multiplier realization is (7.31)–(7.32), p. 198, and the Fourier decay input is Lemma 7.7, (7.13), p. 191.
