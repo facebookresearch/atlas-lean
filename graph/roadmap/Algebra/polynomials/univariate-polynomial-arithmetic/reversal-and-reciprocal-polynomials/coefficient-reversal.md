@@ -9,5 +9,5 @@ The coefficient list is reversed through the polynomial’s own degree, not thro
 ## Sources
 
 - Michael Filaseta, [*An Example Concerning the Irreducibility of $x^n+g(x)$*](https://people.math.sc.edu/filaseta/seminars/MSRI2002/MSRILecture12002.pdf), MSRI 2002, Lecture 1, p. 1, “Definitions and Notation,” for the reciprocal of a nonzero complex polynomial.
-- Zhengjun Cao and Hanyue Cao, [*Note on fast division algorithm for polynomials using Newton iteration*](https://arxiv.org/pdf/1112.4014v1), arXiv:1112.4014v1 (2011), §2, p. 2, definition after equation (1), for reversing through the degree over a commutative ring. The definition here extends to arbitrary unital semirings.
+- Zhengjun Cao and Hanyue Cao, [*Note on fast division algorithm for polynomials using Newton iteration*](https://arxiv.org/pdf/1112.4014v1), arXiv:1112.4014v1 (2011), §2, p. 2, for reversal through the degree of a nonzero polynomial over a commutative ring. The unital-semiring setting and the choice of reversal length zero for the zero polynomial are the conventions of this page.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.reverse](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Reverse.lean#L216 "Polynomial.reverse").
