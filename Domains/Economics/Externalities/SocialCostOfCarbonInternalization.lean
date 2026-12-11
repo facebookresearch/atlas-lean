@@ -9,11 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Externalities.SocialCostOfCarbon
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -26,8 +33,9 @@ internalize the global one, `A = ∑ᵢ α i`.
 
 Moving from the Nash to the efficient emissions changes country `i`'s net benefit by the avoided
 damages of the other countries' reductions, which are positive, and the net private cost of its own
-reduction, which is negative. With identical countries every country gains. In general the gains
-add up to a positive total, and balanced transfers can make every country gain. A country that
+reduction, which is negative. With identical countries every country gains; with heterogeneous ones
+a country can lose. In general the gains add up to a positive total, and balanced transfers can make
+every country gain. A country that
 conjectures that the others' emissions respond to its own with slope `γ i` internalizes
 `α i * (1 + γ i)`, the global social cost of carbon exactly when `γ i = (A - α i) / α i`; when every
 country holds that conjecture, emissions are efficient.
@@ -35,7 +43,8 @@ country holds that conjecture, emissions are efficient.
 ## Main results
 
 * `netBenefit_efficient_sub_nash`: the change in each country's net benefit from the Nash to the
-  efficient emissions, its value for identical countries, and balanced transfers.
+  efficient emissions, its value for identical countries, balanced transfers, and two heterogeneous
+  countries one of which loses.
 * `conjecturalVariations_globalSocialCostOfCarbon`: conjectural variations that make
   internalizing the global social cost of carbon rational.
 
@@ -59,6 +68,64 @@ namespace MathlibExt.Economics.SocialCostOfCarbon
 
 variable {ι : Type*} [Fintype ι]
 
+/-- Two countries with benefits `6 log x` and `12 log x` and marginal damages `1` and `2`: the Nash
+equilibrium `(6, 6)`, the efficient emissions `(2, 4)`, and the changes of the net benefits. -/
+private theorem netBenefit_example :
+    (∃ σ₀ : ∀ _ : Fin 2, Ioi (0 : ℝ), (∀ j, (σ₀ j : ℝ) = 6) ∧
+      (emissionsGame (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2]
+        (fun _ => Ioi 0) fun _ => nonempty_Ioi).IsNash σ₀) ∧
+    IsMaxOn (surplus (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2])
+      (univ.pi fun _ => Ioi 0) ![2, 4] ∧
+    netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 0 ![2, 4] -
+        netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 0 ![6, 6] =
+      6 * (1 - Real.log 3) ∧ 6 * (1 - Real.log 3) < 0 ∧
+    netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 1 ![2, 4] -
+        netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 1 ![6, 6] =
+      12 * (1 - Real.log (3 / 2)) ∧ 0 < 12 * (1 - Real.log (3 / 2)) := by
+  set B : Fin 2 → ℝ → ℝ := fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y with hBdef
+  have hderiv : ∀ i {y : ℝ}, 0 < y → deriv (B i) y = (![6, 12] : Fin 2 → ℝ) i / y :=
+    fun i y hy => by
+      rw [((Real.hasDerivAt_log hy.ne').const_mul _).deriv, div_eq_mul_inv]
+  have hcpos : ∀ i, (0 : ℝ) < (![6, 12] : Fin 2 → ℝ) i := fun i => by
+    fin_cases i <;> norm_num
+  have hdiff : ∀ i, DifferentiableOn ℝ (B i) (Ioi 0) := fun i y hy =>
+    ((Real.hasDerivAt_log (ne_of_gt hy)).const_mul _).differentiableAt.differentiableWithinAt
+  have hanti : ∀ i, StrictAntiOn (deriv (B i)) (Ioi 0) := fun i y hy z hz hyz => by
+    rw [hderiv i hy, hderiv i hz]
+    exact div_lt_div_of_pos_left (hcpos i) hy hyz
+  have hmain := efficient_and_nash_emissions (B := B) (α := ![1, 2]) (U := fun _ => Ioi 0)
+    (fun _ => isOpen_Ioi) (fun _ => convex_Ioi 0) (fun _ => nonempty_Ioi) hdiff hanti
+  have hA : globalSocialCostOfCarbon (![1, 2] : Fin 2 → ℝ) = 3 := by
+    norm_num [globalSocialCostOfCarbon, Fin.sum_univ_two]
+  have hx : (![2, 4] : Fin 2 → ℝ) ∈ univ.pi fun _ => Ioi (0 : ℝ) := fun i _ => by
+    fin_cases i <;> norm_num
+  have hlog6 : Real.log 6 = Real.log 2 + Real.log 3 := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    norm_num
+  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  have hlog32 : Real.log (3 / 2) = Real.log 3 - Real.log 2 :=
+    Real.log_div (by norm_num) (by norm_num)
+  have hlog3 : 1 < Real.log 3 := by
+    rw [Real.lt_log_iff_exp_lt (by norm_num)]
+    linarith [Real.exp_one_lt_d9]
+  have hlog32' : Real.log (3 / 2) < 1 := by
+    rw [Real.log_lt_iff_lt_exp (by norm_num)]
+    linarith [Real.exp_one_gt_d9]
+  refine ⟨⟨fun _ => ⟨6, by norm_num⟩, fun _ => rfl, (hmain.2.2.1.1 _).2 fun i => ?_⟩,
+    (hmain.1 _ hx).2 fun i => ?_, ?_, by linarith, ?_, by linarith⟩
+  · rw [hderiv i (by norm_num)]
+    fin_cases i <;> norm_num
+  · rw [hderiv i (hx i (mem_univ i)), hA]
+    fin_cases i <;> norm_num
+  · simp only [netBenefit, B, Fin.sum_univ_two]
+    norm_num
+    linear_combination (-6) * hlog6
+  · simp only [netBenefit, B, Fin.sum_univ_two]
+    norm_num
+    linear_combination 12 * hlog4 - 12 * hlog6 + 12 * hlog32
+
 /-- **Moving from Nash to efficient emissions can make a country worse off without transfers.**
 Let at least two countries $i$ choose emissions in nonempty open intervals $U_i$, let each benefit
 $B_i$ be differentiable on $U_i$ with a strictly decreasing derivative $B_i'$ there, and let the
@@ -76,14 +143,20 @@ countries other than $i$. Then:
    and the same amount $\hat x$ in the Nash equilibrium, and, with $n$ the number of countries,
    $$v^* - \hat v = \alpha n(\hat x - x^*) - \int_{x^*}^{\hat x} B'(z)\, dz > 0;$$
 3. $\sum_i (v_i^* - \hat v_i) > 0$, and there are transfers $\tau_i$ with $\sum_i \tau_i = 0$ and
-   $v_i^* - \hat v_i + \tau_i > 0$ for every $i$.
+   $v_i^* - \hat v_i + \tau_i > 0$ for every $i$;
+4. the sign of $v_i^* - \hat v_i$ can go either way for heterogeneous countries: for two countries
+   with benefits $B_1(x) = 6\log x$ and $B_2(x) = 12\log x$ on $x > 0$ and marginal damages
+   $\alpha_1 = 1$ and $\alpha_2 = 2$, the emissions $(6, 6)$ are a Nash equilibrium, $(2, 4)$ are
+   efficient emissions, and
+   $$v_1^* - \hat v_1 = 6(1 - \log 3) < 0 < 12\bigl(1 - \log\tfrac32\bigr) = v_2^* - \hat v_2.$$
 
-Source: derived here, for equations (5)–(8) and the transfers of M. J. Kotchen, "Which social cost
-of carbon? A theoretical perspective", *Journal of the Association of Environmental and Resource
-Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page):
-Section 3 (pp. 679–680), which are stated there for benefits with $B_i' > 0$ and $B_i'' < 0$ and
-interior solutions, and with transfers that leave every country at least as well off as in the
-Nash equilibrium and one strictly better off. -/
+Source: equations (5)–(8), the remark after (8) that its sign may go either way, and the transfers
+of M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
+Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
+published article, on the author's page): Section 3 (pp. 679–680), which are stated there for
+benefits with $B_i' > 0$ and $B_i'' < 0$ and interior solutions, with transfers that leave every
+country at least as well off as in the Nash equilibrium and one strictly better off, and with no
+example for the sign; the example of item 4 is derived here. -/
 theorem netBenefit_efficient_sub_nash [DecidableEq ι] [Nontrivial ι] {B : ι → ℝ → ℝ}
     {α : ι → ℝ} {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hUc : ∀ i, Convex ℝ (U i))
     (hUn : ∀ i, (U i).Nonempty) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
@@ -103,7 +176,18 @@ theorem netBenefit_efficient_sub_nash [DecidableEq ι] [Nontrivial ι] {B : ι �
         0 < a * Fintype.card ι * ((σ i : ℝ) - x i) - ∫ z in x i..(σ i : ℝ), deriv B₀ z) ∧
     (0 < ∑ i, (netBenefit B α i x - netBenefit B α i (fun j => σ j)) ∧
       ∃ τ : ι → ℝ, ∑ i, τ i = 0 ∧
-        ∀ i, 0 < netBenefit B α i x - netBenefit B α i (fun j => σ j) + τ i) := by
+        ∀ i, 0 < netBenefit B α i x - netBenefit B α i (fun j => σ j) + τ i) ∧
+    ((∃ σ₀ : ∀ _ : Fin 2, Ioi (0 : ℝ), (∀ j, (σ₀ j : ℝ) = 6) ∧
+      (emissionsGame (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2]
+        (fun _ => Ioi 0) fun _ => nonempty_Ioi).IsNash σ₀) ∧
+    IsMaxOn (surplus (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2])
+      (univ.pi fun _ => Ioi 0) ![2, 4] ∧
+    netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 0 ![2, 4] -
+        netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 0 ![6, 6] =
+      6 * (1 - Real.log 3) ∧ 6 * (1 - Real.log 3) < 0 ∧
+    netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 1 ![2, 4] -
+        netBenefit (fun j y => (![6, 12] : Fin 2 → ℝ) j * Real.log y) ![1, 2] 1 ![6, 6] =
+      12 * (1 - Real.log (3 / 2)) ∧ 0 < 12 * (1 - Real.log (3 / 2))) := by
   have hmain := efficient_and_nash_emissions (α := α) hUo hUc hUn hB hB'
   have hxi : ∀ i, x i ∈ U i := fun i => hx i (mem_univ i)
   have hdx : ∀ i, deriv (B i) (x i) = globalSocialCostOfCarbon α := (hmain.1 x hx).1 hxmax
@@ -168,7 +252,8 @@ theorem netBenefit_efficient_sub_nash [DecidableEq ι] [Nontrivial ι] {B : ι �
     have hdi : deriv (B i) (σ i) = globalSocialCostOfCarbon α := hd i
     rw [hdσ i] at hdi
     linarith
-  refine ⟨fun i => ⟨h1 i, h1pos i, h1neg i⟩, fun B₀ a U₀ hBi hαi hUi => ?_, hG, ?_⟩
+  refine ⟨fun i => ⟨h1 i, h1pos i, h1neg i⟩, fun B₀ a U₀ hBi hαi hUi => ?_, ⟨hG, ?_⟩,
+    netBenefit_example⟩
   · -- item 2, identical countries
     obtain ⟨i₀⟩ := (inferInstance : Nonempty ι)
     have hanti : StrictAntiOn (deriv B₀) U₀ := by
@@ -240,12 +325,13 @@ $B_i(x_i) - \alpha_i x_i - \alpha_i(\gamma_i x_i + \kappa_i)$ over $U_i$. Then:
    $\gamma_i = A_{-i}/\alpha_i$;
 3. if $\gamma_i = A_{-i}/\alpha_i$ for every $i$, emissions chosen by every country are efficient.
 
-Source: derived here, for equation (9), the knife-edge result after it and footnote 11 of
-M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
-Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-published article, on the author's page): Section 4.1 (p. 683), which are stated there for
-$n \ge 2$ countries, conjectures with $\gamma_i > 0$ and benefits with $B_i' > 0$ and
-$B_i'' < 0$, with (9) as the condition that the solution of the country's problem satisfies. -/
+Source: equation (9), the knife-edge result after it and footnote 11 of M. J. Kotchen, "Which
+social cost of carbon? A theoretical perspective", *Journal of the Association of Environmental and
+Resource Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's
+page): Section 4.1 (p. 683), which are stated there for $n \ge 2$ countries, conjectures with
+$\gamma_i > 0$ and benefits with $B_i' > 0$ and $B_i'' < 0$, with (9) as the condition that the
+solution of the country's problem satisfies; the equivalences, for every real $\gamma_i$, are
+derived here. -/
 theorem conjecturalVariations_globalSocialCostOfCarbon {B : ι → ℝ → ℝ}
     {α : ι → ℝ} {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hUc : ∀ i, Convex ℝ (U i))
     (hUn : ∀ i, (U i).Nonempty) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
