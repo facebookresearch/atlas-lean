@@ -31,10 +31,8 @@ of $b$ bits, sent by the matrix holder, suffices for all inputs exactly when $hw
 The receiver need not report the answer back. Zero input or output dimension is allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, span problem, Claim 1.21 and Theorem 1.22, pp. 24–25.
-This is the one-way graph-subspace family; the source considers general subspaces and
-two-way asymmetric protocols. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem one_way_subspace_graphs (h w b : ℕ) :
     (∃ (send : Matrix (Fin h) (Fin w) (ZMod 2) → Fin b → Bool)
       (recv : (Fin b → Bool) → (Fin w → ZMod 2) → (Fin h → ZMod 2) → Bool),
