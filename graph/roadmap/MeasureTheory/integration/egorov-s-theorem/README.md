@@ -21,3 +21,15 @@ $\varepsilon 2^{-k}$, gives the result.
 ## Statements
 
 - [Egorov's theorem on the real line under integrable domination](exists-measure-lt-tendsto-uniformly-on-c.md)
+- [Egorov convergence on a finite measure space](finite-measure-almost-uniform.md): gives almost uniform convergence when the whole space has finite measure.
+- [Egorov convergence on a finite-measure region](finite-region-measurable-errors.md): localizes the theorem to a finite-measure set without requiring finite total measure.
+- [Large-error tail at a fixed tolerance](large-error-tail.md): records where at least one later error exceeds a specified tolerance.
+- [Measurability of a large-error tail](measurable-large-error-tail.md): makes the exceptional sets measurable from measurability of the errors.
+- [Persistent large errors form a null set](persistent-large-errors.md): identifies the negligible set on which a fixed error persists arbitrarily late.
+- [Decay of the measure of large-error tails](large-error-tail-measure-limit.md): shows that delaying the cutoff makes the exceptional mass tend to zero.
+- [A cutoff for a geometric exceptional-set budget](geometric-tail-budget.md): chooses how late each tail must start for a prescribed error budget.
+
+## Sources
+
+- For the real-line statement, see [Egorov's theorem on the real line under integrable domination](exists-measure-lt-tendsto-uniformly-on-c.md). The [finite-measure theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L264-L271) is from Mathlib.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
