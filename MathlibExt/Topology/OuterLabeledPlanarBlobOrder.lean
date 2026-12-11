@@ -44,16 +44,20 @@ private theorem square_crossing (p q : I → I × I) (hp : Continuous p) (hq : C
     (by dsimp [F, s, t]; fun_prop)
     (fun w h ↦ by
       have hs : s w = 0 := Subtype.ext h
-      simpa only [F, hs, hp₀, sub_nonpos] using (q (t w)).1.property.1)
+      simp only [F, hs, hp₀, Icc.coe_zero, sub_nonpos]
+      exact (q (t w)).1.property.1)
     (fun w h ↦ by
       have hs : s w = 1 := Subtype.ext h
-      simpa only [F, hs, hp₁, sub_nonneg] using (q (t w)).1.property.2)
+      simp only [F, hs, hp₁, Icc.coe_one, sub_nonneg]
+      exact (q (t w)).1.property.2)
     (fun w h ↦ by
       have ht : t w = 0 := Subtype.ext h
-      simpa only [F, ht, hq₀, sub_nonpos] using (p (s w)).2.property.1)
+      simp only [F, ht, hq₀, Icc.coe_zero, sub_nonpos]
+      exact (p (s w)).2.property.1)
     (fun w h ↦ by
       have ht : t w = 1 := Subtype.ext h
-      simpa only [F, ht, hq₁, sub_nonneg] using (p (s w)).2.property.2)
+      simp only [F, ht, hq₁, Icc.coe_one, sub_nonneg]
+      exact (p (s w)).2.property.2)
   exact ⟨s w, t w, Prod.ext (Subtype.ext (sub_eq_zero.mp (congrArg Prod.fst hw)))
     (Subtype.ext (sub_eq_zero.mp (congrArg Prod.snd hw)).symm)⟩
 
