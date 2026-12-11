@@ -63,10 +63,8 @@ image under the return coordinate of the joint law
 `∑ (x', a'), w x a (x', a') • (δ_(x', a') ⊗ Z(x', a'))`: the law of a return drawn from
 `Z(X', A')` with `X' ∼ P(· | x, a)` and `A' ∼ π(· | X')`.
 
-The operator is that of Bellemare, Dabney and Munos (§3.3, equation (4)); this sampling form is
-an elementary consequence of its mixture formula, since taking the image commutes with finite
-convex combinations and the image of `δ_(x', a') ⊗ Z(x', a')` under the return coordinate is
-`Z(x', a')`. -/
+This sampling form is equation (4) of Bellemare, Dabney and Munos (§3.3, p. 451), which defines
+the transition operator as the law of `Z(X', A')` with `X' ∼ P(· | x, a)` and `A' ∼ π(· | X')`. -/
 public theorem_wanted transitionOperator_eq_map_snd
     {X A : Type*} [Fintype X] [Nonempty X] [Fintype A] [Nonempty A]
     [MeasurableSpace X] [MeasurableSingletonClass X]
