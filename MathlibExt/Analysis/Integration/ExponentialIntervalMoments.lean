@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import MathlibExt.Analysis.Integration.LeibnizRectangle
+import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
 # Exponential moments on the unit interval
@@ -34,22 +34,19 @@ at every real $t$ with derivative $\int_0^1x^{n+1}e^{tx}\,dx$, including at $t=0
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Theorem 9.1.1,
 pp. 65–66, gives differentiation under the integral. Exercise 9.1.4, p. 68, asks to use it to
-compute the moments at parameter one. The displayed parameter family is derived here. -/
+compute the moments at parameter one. The derivative here specializes Mathlib’s exponential-moment
+derivative to the identity function with Lebesgue measure restricted to the unit interval. -/
 theorem hasDerivAt_moment (n : ℕ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => ∫ x in (0 : ℝ)..1, x ^ n * exp (s * x))
       (∫ x in (0 : ℝ)..1, x ^ (n + 1) * exp (t * x)) t := by
-  let f := fun x s : ℝ => x ^ n * exp (s * x)
-  let g := fun x s : ℝ => x ^ (n + 1) * exp (s * x)
-  have h₁ : Continuous f.uncurry := by unfold f Function.uncurry; fun_prop
-  have h₂ : Continuous g.uncurry := by unfold g Function.uncurry; fun_prop
-  have hD (x s : ℝ) : HasDerivAt (f x) (g x s) s := by
-    have H := (((hasDerivAt_id' s).mul_const x).exp).const_mul (x ^ n)
-    convert H using 1; dsimp [g]; ring
-  have hl : t - 1 < t := by linarith
-  have hr : t < t + 1 := by linarith
-  exact (intervalIntegral.hasDerivWithinAt_integral_on_rectangle (f := f) (p := g) zero_le_one
-    h₁.continuousOn h₂.continuousOn (fun x _ s _ => (hD x s).hasDerivWithinAt)
-    (show t ∈ Icc (t - 1) (t + 1) from ⟨hl.le, hr.le⟩)).hasDerivAt (Icc_mem_nhds hl hr)
+  let μ := MeasureTheory.volume.restrict (Ioc (0 : ℝ) 1)
+  have hu : ProbabilityTheory.integrableExpSet id μ = univ := by
+    apply eq_univ_of_forall; intro s
+    change MeasureTheory.IntegrableOn (fun x : ℝ => exp (s * x)) (Ioc 0 1)
+    exact ((show Continuous (fun x : ℝ => exp (s * x)) by fun_prop).intervalIntegrable 0 1).1
+  have ht : t ∈ interior (ProbabilityTheory.integrableExpSet id μ) := by simp [hu]
+  simpa only [intervalIntegral.integral_of_le zero_le_one, id_eq] using
+    ProbabilityTheory.hasDerivAt_integral_pow_mul_exp_real ht n
 
 /-- **Recurrence for moments of a parameter-dependent exponential.**
 Write $M_n(t)=\int_0^1 x^n e^{tx}\,dx$. For every real $t$ and nonnegative integer $n$,
