@@ -1056,7 +1056,6 @@ theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
       · intro hf; exact ⟨c.state, hf, rfl⟩
     rw [he, hf, acceptingHalt]
     cases machineStep M c <;> simp
-
   constructor
   · rintro ⟨i,s,hs,ha⟩
     obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
@@ -1236,6 +1235,70 @@ def circuitDrive {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x 
       (chainTicks lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst)
         ⟨0, 0, s.control⟩).weight }
 
+/-- The transient state of a transition probe: the input pulse and its four delayed labels,
+the counter test port, the two state cells, the counter circuits, and the detector outputs.
+An absent pulse differs from a pulse on the ε line. The first detector cell is the fourth delay.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 8, 9, 11, 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+structure ProbeFrame (m k : ℕ) where
+  pulse : Option (Option Bool)
+  d₁ : Option (Option Bool)
+  d₂ : Option (Option Bool)
+  d₃ : Option (Option Bool)
+  d₄ : Option (Option Bool)
+  test : ℚ
+  state : StateCells
+  counters : Fin k → CounterCells
+  upper : Row m k → Bool
+  lower : Row m k → Bool
+  out : Row m k → Bool
+
+/-- One parallel microstep of the probe: shift the input delays, test counters one tick after
+the pulse, drive the state pre-cell from the second delay, compare the analog post-cell with
+the fourth delay, and threshold the two comparator lines and `k` counter lines at the detector.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, lines 15–23 and 40–46;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def probeTick {m k : ℕ} (lo hi η : ℚ) (s : ProbeFrame m k) : ProbeFrame m k :=
+  let select (r : Row m k) : ℚ := if s.d₄ = some r.label then 1 else 0
+  ⟨none, s.pulse, s.d₁, s.d₂, s.d₃, if s.pulse.isSome then 1 else 0,
+    stateTick lo hi η (if s.d₂.isSome then 1 else 0) 0 s.state,
+    fun j => counterTick 0 0 s.test (s.counters j),
+    fun r => threshold ((1 - (lo + r.src.val * η)) * select r + s.state.post),
+    fun r => threshold ((1 + (lo + r.src.val * η)) * select r - s.state.post),
+    fun r => detectorOutput (s.upper r :: s.lower r :: List.ofFn fun j =>
+      threshold (if r.flags j then (s.counters j).nonzeroOut else (s.counters j).zeroOut))⟩
+
+/-- From a quiet boundary, inject a pulse on either a regular or ε input-transmission line,
+advance six synchronous probe ticks, then read every instantiated detector output.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 8, 11 and 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def clockedProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :=
+  let s : ProbeFrame m k := ⟨some a, none, none, none, none, 0, ⟨0, 0, x.control⟩, x.counts,
+    fun _ => false, fun _ => false, fun _ => false⟩
+  M.rows.filter (((probeTick lo hi η)^[6] s).out)
+
+private lemma state_quiet {lo hi η w : ℚ} (h₀ : lo ≤ w) (h₁ : w ≤ hi) :
+    stateTick lo hi η 0 0 ⟨0, 0, w⟩ = ⟨0, 0, w⟩ := by
+  norm_num [stateTick, statePlasticity, min_eq_right h₁, max_eq_right h₀]
+
+private lemma counter_quiet (w : ℚ) : counterTick 0 0 0 (restingCounter w) = restingCounter w := by
+  norm_num [counterTick, restingCounter, counterPlasticity]
+
+private theorem clockedProbe_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (a : Option Bool) :
+    clockedProbe M lo hi η (snapshot lo η c b) a = circuitProbe M lo hi η (snapshot lo η c b) a := by
+  have hl : lo ≤ lo + c.state.val * η := le_add_of_nonneg_right (by positivity)
+  have ht : lo + c.state.val * η ≤ hi := le_trans (by gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  simp only [clockedProbe, circuitProbe, Function.iterate_succ_apply', Function.iterate_zero,
+    id_eq, probeTick, snapshot, Option.isSome_some, Option.isSome_none, Bool.false_eq_true,
+    ↓reduceIte, counter_quiet, state_quiet hl ht, Option.some.injEq]
+  congr 1
+  funext r
+  by_cases h : a = r.label
+  · simp only [h, ↓reduceIte]
+  · simp only [h, Ne.symm h, ↓reduceIte]
+
+
 /-- One sampled transition of the corrected circuit. The ε probe and, if necessary, the
 input-read and regular probe are followed by the selected state and counter pulse trains.
 The count returned is the occupied number of clock slots: 8 before an ε update, 18 before a
@@ -1248,11 +1311,11 @@ def circuitBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k)
   let update (a : Option Bool) (r : Row m k) x :=
     (some (a, circuitDrive lo hi η s r x),
       (if a.isSome then 18 else 8) + max 5 (3 * trainLength m r.src r.dst))
-  match circuitProbe M lo hi η s none with
+  match clockedProbe M lo hi η s none with
   | [r] => update none r (inputTick 0 0 0 0 s.input)
   | _ => match readPorts s.input with
     | (none, _) => (none, 11)
-    | (some b, x) => match circuitProbe M lo hi η s (some b) with
+    | (some b, x) => match clockedProbe M lo hi η s (some b) with
       | [r] => update (some b) r x
       | _ => (none, 18)
 
@@ -1270,7 +1333,7 @@ private theorem circuit_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ 
     (hη : 0 < η) (hh : lo + m * η ≤ hi) (c : Config m k) (phase : Bool) :
     (circuitBlock M lo hi η (snapshot lo η c phase)).1 =
       blockStep M lo hi η (snapshot lo η c phase) := by
-  simp only [circuitBlock, blockStep, circuitProbe_spec M h₀ h₁ hη hh,
+  simp only [circuitBlock, blockStep, clockedProbe_eq M hη hh, circuitProbe_spec M h₀ h₁ hη hh,
     drive_eq h₀ h₁ hη hh]
   split <;> try rfl
   split <;> try rfl
@@ -1382,65 +1445,5 @@ theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀
   · simpa only [reached_eq M h₀ h₁ hη hh w i s hs] using ht
   · rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht
 
-/-- The transient state of a transition probe: the input pulse and its four delayed labels,
-the counter test port, the two state cells, the counter circuits, and the detector outputs.
-An absent pulse differs from a pulse on the ε line. The first detector cell is the fourth delay.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 8, 9, 11, 13;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
-structure ProbeFrame (m k : ℕ) where
-  pulse : Option (Option Bool)
-  d₁ : Option (Option Bool)
-  d₂ : Option (Option Bool)
-  d₃ : Option (Option Bool)
-  d₄ : Option (Option Bool)
-  test : ℚ
-  state : StateCells
-  counters : Fin k → CounterCells
-  upper : Row m k → Bool
-  lower : Row m k → Bool
-  out : Row m k → Bool
-
-/-- One parallel microstep of the probe: shift the input delays, test counters one tick after
-the pulse, drive the state pre-cell from the second delay, compare the analog post-cell with
-the fourth delay, and threshold the two comparator lines and `k` counter lines at the detector.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, lines 15–23 and 40–46;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
-def probeTick {m k : ℕ} (lo hi η : ℚ) (s : ProbeFrame m k) : ProbeFrame m k :=
-  let select (r : Row m k) : ℚ := if s.d₄ = some r.label then 1 else 0
-  ⟨none, s.pulse, s.d₁, s.d₂, s.d₃, if s.pulse.isSome then 1 else 0,
-    stateTick lo hi η (if s.d₂.isSome then 1 else 0) 0 s.state,
-    fun j => counterTick 0 0 s.test (s.counters j),
-    fun r => threshold ((1 - (lo + r.src.val * η)) * select r + s.state.post),
-    fun r => threshold ((1 + (lo + r.src.val * η)) * select r - s.state.post),
-    fun r => detectorOutput (s.upper r :: s.lower r :: List.ofFn fun j =>
-      threshold (if r.flags j then (s.counters j).nonzeroOut else (s.counters j).zeroOut))⟩
-
-/-- From a quiet boundary, inject a pulse on either a regular or ε input-transmission line,
-advance six synchronous probe ticks, then read every instantiated detector output.
-Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 8, 11 and 13;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
-def clockedProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :=
-  let s : ProbeFrame m k := ⟨some a, none, none, none, none, 0, ⟨0, 0, x.control⟩, x.counts,
-    fun _ => false, fun _ => false, fun _ => false⟩
-  M.rows.filter (((probeTick lo hi η)^[6] s).out)
-
-private lemma state_quiet {lo hi η w : ℚ} (h₀ : lo ≤ w) (h₁ : w ≤ hi) :
-    stateTick lo hi η 0 0 ⟨0, 0, w⟩ = ⟨0, 0, w⟩ := by
-  norm_num [stateTick, statePlasticity, min_eq_right h₁, max_eq_right h₀]
-
-private lemma counter_quiet (w : ℚ) : counterTick 0 0 0 (restingCounter w) = restingCounter w := by
-  norm_num [counterTick, restingCounter, counterPlasticity]
-
-private theorem clockedProbe_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
-    (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (a : Option Bool) :
-    clockedProbe M lo hi η (snapshot lo η c b) a = circuitProbe M lo hi η (snapshot lo η c b) a := by
-  have hl : lo ≤ lo + c.state.val * η := le_add_of_nonneg_right (by positivity)
-  have ht : lo + c.state.val * η ≤ hi := le_trans (by gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
-  simp only [clockedProbe, circuitProbe, Function.iterate_succ_apply', Function.iterate_zero,
-    id_eq, probeTick, snapshot, Option.isSome_some, Option.isSome_none, Bool.false_eq_true,
-    ↓reduceIte, counter_quiet, state_quiet hl ht, Option.some.injEq]
-  congr 1
-  funext r
-  by_cases h : a = r.label <;> simp [h, eq_comm]
 
 end STDPCounterMachine
