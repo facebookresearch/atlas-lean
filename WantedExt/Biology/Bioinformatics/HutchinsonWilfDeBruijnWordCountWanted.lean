@@ -35,8 +35,8 @@ def kmerAdjacency {α ι : Type*} [DecidableEq α] (k : ℕ) (s : List α) (v : 
     Matrix ι ι ℕ :=
   Matrix.of fun i j => (deBruijnEdges k s).count (v i, v j)
 
-/-- The number of visits to `u` on a trail ending at `t`: the sum of row `u` of the
-edge-multiplicity matrix `A`, plus one when `u = t`. -/
+/-- The number of visits to `u` on an Eulerian trail ending at `t` in the multigraph with
+edge-multiplicity matrix `A`: the sum of row `u` of `A`, plus one when `u = t`. -/
 def terminalVisits {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℕ) (t u : ι) : ℕ :=
   (∑ v, A u v) + if u = t then 1 else 0
 
@@ -57,8 +57,9 @@ of an Eulerian trail. This allows every vertex of a balanced graph and just the 
 of an open trail. Every indexed vertex is incident to an edge. Put `rᵤ = d⁺(u) + [u = t]`;
 all these visit counts are positive. If `W` is the set of consistent words ending at `t`, then
 `|W| ∏ᵤᵥ Aᵤᵥ! = det(diag(r) - A) ∏ᵤ (rᵤ - 1)!`, including loops in the product over ordered
-pairs. This is equation (1) of Hutchinson–Wilf (1975) in the form of Kingsford–Schatz–Pop
-(2010), Theorem 1.
+pairs. The denominator follows Hutchinson–Wilf (1975), Eq. (1): each ordered pair contributes
+$a_{uv}!$. Kingsford–Schatz–Pop (2010), Theorem 1, p. 5, Eq. (1), prints $a_{uu}!$ instead of
+$a_{uv}!$ under the product over $(u,v)$.
 
 In the balanced case, take one lap (one letter per edge) of each rooted word. If no such lap
 is fixed by a nonidentity rotation, the set `C` of these laps up to rotation satisfies
