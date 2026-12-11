@@ -4,7 +4,7 @@ Let $F$ be a plane forest with $k\ge1$ ordered roots, each vertex having finitel
 
 $$S_0=k,\qquad S_j=k+\sum_{h=1}^j(x_h-1)$$
 
-on the domain of the exploration, including its last step if it terminates. After $j$ removals $S_j$ is the number of discovered vertices still in the queue. The first time $S_j=0$ is $N$, with $\inf\varnothing=\infty$. For $N<\infty$ the queue interpretation ends at step $N$, with an empty queue; no queue-count identity is asserted for an extension of the walk past that step.
+on the domain of the exploration, including its last step if it terminates. The first time $S_j=0$ is $N$, with $\inf\varnothing=\infty$.
 
 ## Depends on
 
@@ -21,4 +21,3 @@ State the deterministic joint breadth-first enumeration of a locally finite orde
 ## Sources
 
 - L. Chaumont, [*Breadth first search coding of multitype forests with application to Lamperti representation*](https://doi.org/10.1007/978-3-319-18585-9_24), in *Séminaire de Probabilités XLVII*, Lecture Notes in Mathematics 2137, Springer, 2015. In the [author's version](https://chaumont.pages.math.cnrs.fr/rpdfiles/ch7.pdf), §3.1 and Fig. 2 (pp. 7–8) specify the common root-first order; §3.2, (7), (10)–(12), Definition 3 and Theorem 4 with its proof (pp. 8–12) give the coding and first passage, including the infinite case, specialized here to one type.
-- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://rhofstad.win.tue.nl/NotesRGCN.pdf), §3.3, (3.3.1)–(3.3.2), Fig. 3.4, and the paragraph before Lemma 3.6, pp. 90–92, for the active-vertex interpretation and its stopping convention with one ancestor.
