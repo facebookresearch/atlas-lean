@@ -35,7 +35,7 @@ private theorem lucas_large {n : ℕ} (hn : 6 ≤ n) : 12 < lucasNumber n := by
 $F_1=F_2=L_1^2$. Both indices may range over all nonnegative integers.
 
 Source: A. Daşdemir and A. Emin, [*Fibonacci or Lucas numbers that are products of two Lucas numbers or two Fibonacci numbers*](https://arxiv.org/pdf/2312.02577v1#page=8),
-Corollary 2, p. 8. The zero indices add no solution. -/
+Corollary 2, p. 8 (positive indices). The zero-index cases are proved here. -/
 public theorem fib_eq_lucasNumber_sq_iff (m n : ℕ) :
     Nat.fib m = lucasNumber n ^ 2 ↔ (m = 1 ∨ m = 2) ∧ n = 1 := by
   constructor
@@ -57,7 +57,7 @@ public theorem fib_eq_lucasNumber_sq_iff (m n : ℕ) :
 with $L_1=F_1^2=F_2^2$ and $L_3=F_3^2$.
 
 Source: A. Daşdemir and A. Emin, [*Fibonacci or Lucas numbers that are products of two Lucas numbers or two Fibonacci numbers*](https://arxiv.org/pdf/2312.02577v1#page=8),
-Corollary 3, p. 8. The zero indices add no solution. -/
+Corollary 3, p. 8 (positive indices). The zero-index cases are proved here. -/
 public theorem lucasNumber_eq_fib_sq_iff (m n : ℕ) :
     lucasNumber m = Nat.fib n ^ 2 ↔ (m = 1 ∧ (n = 1 ∨ n = 2)) ∨ (m = 3 ∧ n = 3) := by
   constructor
