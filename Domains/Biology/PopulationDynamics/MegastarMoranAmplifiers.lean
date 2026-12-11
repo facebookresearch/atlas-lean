@@ -16,9 +16,10 @@ import MathlibExt.Probability.MarkovChain.AbsorptionComparison
 /-!
 # The Moran process on megastars
 
-We use the birth-death transition matrix on directed unit-weight arcs. The two absorbing
-probabilities add to one from every mutant set. The general digraph bound on extinction
-also gives the obstruction for *every* choice of megastar parameters. For the particular
+We use the birth-death transition matrix on directed unit-weight arcs. When the megastar
+parameters `k, ℓ, m` and the mutant fitness `r` are positive, the fixation and extinction
+probabilities add to one from every mutant set. For positive `k, ℓ, m` and `r > 1`, the general
+digraph extinction bound gives the inverse-square-root obstruction. For the particular
 family in Definition 5, we give the analytic implication from the quantitative estimate to
 strong amplification; the quantitative estimate itself is a separate target.
 -/
@@ -159,10 +160,7 @@ Sources: Galanis et al., *Amplifiers for the Moran Process*, arXiv:1512.05632v2,
 theorem reproductionWeight (r : ℝ) (S : Finset (Vertex k ℓ m)) (u v : Vertex k ℓ m) :
     bdWeight (adjWeight Adj) r S u v = if Adj u v then
       fitness r S u / ((∑ w, fitness r S w) * (outNeighbors u).card) else 0 := by
-  rw [bdWeight, sum_weight]
-  by_cases h : Adj u v
-  · simp [adjWeight, h, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
-  · simp [adjWeight, h]
+  simpa [Adj] using (bdWeight_adjWeight (adj := Adj) (r := r) S u v)
 
 private theorem row_pos (hk : 0 < k) (hℓ : 0 < ℓ) (hm : 0 < m) (u : Vertex k ℓ m) :
     0 < ∑ v, adjWeight Adj u v := by
