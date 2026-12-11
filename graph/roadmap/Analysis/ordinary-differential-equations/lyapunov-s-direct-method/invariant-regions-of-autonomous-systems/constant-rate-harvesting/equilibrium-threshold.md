@@ -1,0 +1,24 @@
+# Equilibrium threshold for constant logistic harvesting
+
+For $x'=kx(M-x)-h$ with $k,M>0$ and $h\ge0$, let $h_*=kM^2/4$. The real equilibria are classified by comparing the removal rate with $h_*$:
+
+- If $h<h_*$, there are two distinct equilibria, $\displaystyle \frac{M-\sqrt{M^2-4h/k}}{2}$ and $\displaystyle \frac{M+\sqrt{M^2-4h/k}}{2}$.
+- If $h=h_*$, there is one equilibrium, $M/2$.
+- If $h>h_*$, there is no real equilibrium.
+
+## Depends on
+
+- [Logistic equation with a constant removal rate](constant-removal-equation.md)
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): the displayed roots are real only for nonnegative radicand.
+
+## Expansion
+
+Attach the real quadratic root and discriminant calculation for $ks(M-s)-h=0$ used in Lebl, §1.6, p. 53.
+
+## Related topics
+
+- [Schaefer maximum sustainable yield and the Gordon bionomic equilibrium](../../../../../Biology/population-dynamics/logistic-growth-equation/schaefer-maximum-sustainable-yield-rk-4-at-k-2-and-gordon-bionomic-equ.md): that model varies fishing effort and maximizes an equilibrium yield; here the removal rate is fixed independently of the stock.
+
+## Sources
+
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §1.6, p. 53, displayed equilibrium quadratic and formulas for $A$ and $B$ immediately before Exercise 1.6.2; the note in that exercise distinguishes the distinct, coincident and nonreal cases.
