@@ -1,6 +1,9 @@
 # Logical structure of graph classes
 
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md): colour the input, interpret adjacency, then take an induced subgraph.
+- [Half-graphs transduce disjoint unions of cliques](half-graphs-transduce-disjoint-unions-of-cliques.md)
+- [Once-subdivided cliques transduce all finite graphs](once-subdivided-cliques-transduce-all-graphs.md). In contrast, cliques without subdivision do not transduce all graphs ([Dreier, Mählmann and Toruńczyk, §1](https://doi.org/10.1145/3618260.3649739)).
+- [First-order transductions by atomic operations](atomic-operations-for-first-order-transductions.md): a convention for structures that also permits copying.
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 - [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
 - [The Flipper game and monadic stability](flipper-game-stability/README.md)

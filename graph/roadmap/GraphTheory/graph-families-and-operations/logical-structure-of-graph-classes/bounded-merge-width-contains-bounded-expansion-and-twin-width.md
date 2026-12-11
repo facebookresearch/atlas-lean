@@ -7,7 +7,7 @@ Bounded [merge-width](merge-width.md) contains the classes of bounded twin-width
 1. Every graph class of bounded twin-width has bounded merge-width.
 2. Every graph class of bounded expansion has bounded merge-width.
 3. Every class of bounded merge-width has bounded [flip-width](flip-width.md).
-4. If $\mathcal{C}$ has bounded merge-width and $\varphi(x, y)$ is a first-order formula, then the class $\{\varphi(G) : G \in \mathcal{C}\}$ of [interpretations](first-order-transduction-of-graph-classes.md) has bounded merge-width, where $\varphi(G)$ has vertex set $V(G)$ and an edge between distinct $u, v$ when $G \models \varphi(u, v) \vee \varphi(v, u)$.
+4. If $\mathcal{C}$ has bounded merge-width and $\varphi(x, y)$ is a first-order formula, then the class $\{\varphi(G) : G \in \mathcal{C}\}$ of [interpretations](first-order-graph-transductions.md) has bounded merge-width, where $\varphi(G)$ has vertex set $V(G)$ and an edge between distinct $u, v$ when $G \models \varphi(u, v) \vee \varphi(v, u)$.
 
 In item 4 the source joins an unordered pair $\{u, v\}$ when $G \models \varphi(u, v)$, which is the same graph when $\varphi$ is symmetric; for an arbitrary $\varphi$ the symmetrized form above is obtained by applying the source's statement to the first-order formula $\varphi(x, y) \vee \varphi(y, x)$.
 
@@ -23,7 +23,7 @@ In item 4 the source joins an unordered pair $\{u, v\}$ when $G \models \varphi(
 - [Merge-width](merge-width.md)
 - [Flip-width](flip-width.md)
 - [Classes of bounded expansion, clique-width or twin-width have bounded flip-width](bounded-flip-width-contains-bounded-expansion-and-twin-width.md)
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md)
 
 ## Proof depends on
 

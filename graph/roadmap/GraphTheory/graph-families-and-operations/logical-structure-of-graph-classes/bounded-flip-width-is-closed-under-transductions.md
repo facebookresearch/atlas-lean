@@ -6,7 +6,7 @@ Classes of bounded flip-width are closed under all first-order redefinitions of 
 
 $$\mathrm{fw}_r(\varphi(G)) \le T_q\big(\mathrm{fw}_{r'}(G) \cdot c\big),$$
 
-where $\varphi(G)$ is the [interpretation](first-order-transduction-of-graph-classes.md) of $G$ via $\varphi$, with the symmetrized edge formula $\varphi(u, v) \vee \varphi(v, u)$; moreover $T_0(k) = k$. In particular, if $\mathcal{C}$ has bounded [flip-width](flip-width.md), so does $\varphi(\mathcal{C})$.
+where $\varphi(G)$ is the [interpretation](first-order-graph-transductions.md) of $G$ via $\varphi$, with the symmetrized edge formula $\varphi(u, v) \vee \varphi(v, u)$; moreover $T_0(k) = k$. In particular, if $\mathcal{C}$ has bounded [flip-width](flip-width.md), so does $\varphi(\mathcal{C})$.
 
 **Corollaries.** If a class of bounded flip-width transduces a class $\mathcal{D}$, then $\mathcal{D}$ has bounded flip-width, since flip-width is monotone under induced subgraphs. Since the class of all graphs has unbounded flip-width, a class of bounded flip-width does not transduce the class of all graphs; in the transduction phrasing of [monadic dependence](monadically-stable-and-monadically-dependent-classes.md), classes of bounded flip-width are monadically dependent.
 
@@ -15,13 +15,13 @@ where $\varphi(G)$ is the [interpretation](first-order-transduction-of-graph-cla
 ## Depends on
 
 - [Flip-width](flip-width.md)
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 
 ## Proof depends on
 
 - [Flip-width](flip-width.md)
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 
 ## Expansion
