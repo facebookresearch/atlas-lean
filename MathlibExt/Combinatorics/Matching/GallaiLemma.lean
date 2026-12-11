@@ -122,7 +122,13 @@ private theorem not_three (hm : M.IsMatching) (hn : N.IsMatching)
   have := Set.ncard_union_le A.edgeSet B.edgeSet
   omega
 
-private theorem exchange (hm : IsMaximumMatching G M) (hn : IsMaximumMatching G N)
+/-- **Exchange of exposed vertices.** If one maximum matching misses two distinct vertices
+$x,y$ and another misses $z$, a maximum matching misses $z$ and at least one of $x,y$.
+
+Source: D. B. West, *A short proof of the Berge–Tutte Formula and the Gallai–Edmonds Structure
+Theorem*, [Theorem 5, pp. 3–4](https://dwest.web.illinois.edu/pubs/galledm.pdf#page=3), for the
+maximum-matching structure; the local exchange statement is proved by exchanging components. -/
+theorem exchange_missed_vertices (hm : IsMaximumMatching G M) (hn : IsMaximumMatching G N)
     {x y z : V} (hx : x ∉ M.verts) (hy : y ∉ M.verts) (hxy : x ≠ y) (hz : z ∉ N.verts) :
     ∃ P : G.Subgraph, IsMaximumMatching G P ∧ z ∉ P.verts ∧ (x ∉ P.verts ∨ y ∉ P.verts) := by
   let H := M.spanningCoe ⊔ N.spanningCoe
@@ -138,18 +144,29 @@ private theorem exchange (hm : IsMaximumMatching G M) (hn : IsMaximumMatching G 
   · exact alt.imp (fun hc h ↦ h.elim (fun h ↦ hx h.1) (fun h ↦ hc h.2))
       (fun hc h ↦ h.elim (fun h ↦ hy h.1) (fun h ↦ hc h.2))
 
-private theorem not_missed_pair (hD : ∀ v, v ∈ gallaiD G) {u v : V} (p : G.Walk u v) :
-    ∀ (M : G.Subgraph), IsMaximumMatching G M → u ∉ M.verts → v ∉ M.verts → u ≠ v → False := by
+/-- **Exposed vertices in a connected region of $D$.** A maximum matching cannot miss two
+distinct endpoints of a walk all of whose vertices can each be missed by a maximum matching.
+
+Source: D. B. West, *A short proof of the Berge–Tutte Formula and the Gallai–Edmonds Structure
+Theorem*, [Theorem 5(b), p. 3](https://dwest.web.illinois.edu/pubs/galledm.pdf#page=3), for the
+near-perfect restriction to each $D$-component. -/
+theorem not_missed_pair_on_walk {u v : V} (p : G.Walk u v) :
+    (∀ w ∈ p.support, w ∈ gallaiD G) → ∀ M : G.Subgraph,
+      IsMaximumMatching G M → u ∉ M.verts → v ∉ M.verts → u ≠ v → False := by
   induction p with
-  | nil => exact fun _ _ _ _ h ↦ h rfl
+  | nil => exact fun _ _ _ _ _ h ↦ h rfl
   | @cons x y z he p ih =>
-    intro M hm hx hz hxz
+    intro hD M hm hx hz hxz
     by_cases hyz : y = z
     · exact not_adj_missed hm hx hz (hyz ▸ he)
-    obtain ⟨N, hn, hy⟩ := hD y
-    obtain ⟨P, hP, hyP, hxP | hzP⟩ := exchange hm hn hx hz hxz hy
+    obtain ⟨N, hn, hy⟩ := hD y (List.mem_cons_of_mem _ p.start_mem_support)
+    obtain ⟨P, hP, hyP, hxP | hzP⟩ := exchange_missed_vertices hm hn hx hz hxz hy
     · exact not_adj_missed hP hxP hyP he
-    · exact ih P hP hyP hzP hyz
+    · exact ih (fun w hw ↦ hD w (List.mem_cons_of_mem _ hw)) P hP hyP hzP hyz
+
+private theorem not_missed_pair (hD : ∀ v, v ∈ gallaiD G) {u v : V} (p : G.Walk u v) :
+    ∀ (M : G.Subgraph), IsMaximumMatching G M → u ∉ M.verts → v ∉ M.verts → u ≠ v → False :=
+  not_missed_pair_on_walk p (fun w _ ↦ hD w)
 
 private theorem lift_deletion {v : V} {R : (G.induce {v}ᶜ).Subgraph}
     (hR : IsMaximumMatching _ R) (he : matchingNum (G.induce {v}ᶜ) = matchingNum G) :
