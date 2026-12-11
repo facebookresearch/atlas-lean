@@ -4,7 +4,7 @@ Let $R$ be a unital ring, not necessarily commutative. For any $a,s\in R$, the p
 
 $$S_s(X-a)=X-a s.$$
 
-Both $a$ and $a s$ denote constant coefficients. The product on the right is in this order; no inverse of $s$ is assumed.
+Here $a$ and $as$ are viewed as constant polynomials via $R\to R[X]$. The factors in $as$ occur in this order; no inverse of $s$ is assumed.
 
 ## Sources
 
