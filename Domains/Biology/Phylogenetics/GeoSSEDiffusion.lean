@@ -97,7 +97,7 @@ noncomputable def channel {R : Type*} [DecidableEq R] (r : Rates R) (n : Range R
       ⟨n p * r.dispersal k l, fun i => if i = p then -1 else
         if i.val = insert l p.val then 1 else 0⟩ else inactive
   | .split s => if s.Nonempty ∧ s ⊂ p.val then
-      ⟨n p * r.vicariance s(s, p.val \ s) / 2, fun i => if i = p then -1 else
+      ⟨n p * r.vicariance (Sym2.mk s (p.val \ s)) / 2, fun i => if i = p then -1 else
         if i.val = s ∨ i.val = p.val \ s then 1 else 0⟩ else inactive
 
 section Counts
@@ -131,7 +131,7 @@ noncomputable def countCov (c : E → Channel S) : Matrix S S ℝ :=
 
 /-- For any finite channel family at `x`, the generator on a coordinate and on a centered
 product of coordinates gives the drift and the full covariance entry, respectively.
-Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.2; joint identity derived here. -/
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.2; joint case derived here. -/
 theorem generator_moments (c : E → Channel S) (x : S → ℝ) (i j : S) :
     generator c x (fun y => y i) = countDrift c i ∧
     generator c x (fun y => (y i - x i) * (y j - x j)) = countCov c i j := by
@@ -148,25 +148,32 @@ theorem count_moments (c : E → Channel S) (i : S) :
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro e _
-    cases h : (c e).jump i <;> simp [h]
-  · change (∑ e, _ * _ * _) = _
+    cases (c e).jump i <;> norm_num
+  · change (∑ e, (c e).intensity * ((c e).jump i : ℝ) * ((c e).jump i : ℝ)) = _
     unfold signRate
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro e _
-    cases h : (c e).jump i <;> simp [h]
+    cases (c e).jump i <;> norm_num
 
 /-- For any finite set of states and finite family of nonnegative-intensity channels, the full
 count covariance is positive semidefinite, even when its off-diagonal entries are negative.
-Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by Gram factorization. -/
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by factorization. -/
 theorem countCov_posSemidef [Fintype S] (c : E → Channel S) : (countCov c).PosSemidef := by
   classical
   let D : Matrix S E ℝ := Matrix.of fun i e => ((c e).jump i : ℝ)
   let r : E → ℝ := fun e => (c e).intensity
   have h : (Matrix.diagonal r).PosSemidef := .diagonal fun e => (c e).intensity.coe_nonneg
-  convert h.mul_mul_conjTranspose_same D using 1
-  ext i j
-  simp [countCov, Matrix.mul_apply, Matrix.mul_diagonal, D, r, mul_comm, mul_left_comm]
+  have hD : countCov c = D * Matrix.diagonal r * Dᴴ := by
+    ext i j
+    rw [Matrix.mul_apply]
+    simp only [countCov, Matrix.of_apply, Matrix.mul_diagonal, Matrix.conjTranspose_apply,
+      star_trivial, D, r]
+    apply Finset.sum_congr rfl
+    intro e _
+    ring
+  rw [hD]
+  exact h.mul_mul_conjTranspose_same D
 
 end Counts
 
@@ -200,13 +207,11 @@ theorem frequency_simplex (x : LivingPopulation S) :
 
 variable [DecidableEq S]
 
-private def indicator (i j : S) : ℝ := if i = j then 1 else 0
-
 /-- For finite states with decidable equality and nonnegative counts of positive total `N`,
 the normalization Jacobian has entries `(δᵢⱼ − Πᵢ)/N`.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3. -/
 noncomputable def jacobian (x : LivingPopulation S) : Matrix S S ℝ :=
-  Matrix.of fun i j => (indicator i j - frequency x i) / total x
+  Matrix.of fun i j => ((if i = j then (1 : ℝ) else 0) - frequency x i) / total x
 
 /-- For finite states with decidable equality and nonnegative counts of positive total `N`,
 the `(j,k)` entry of the Hessian of frequency `i` is `−(Jᵢⱼ + Jᵢₖ)/N`.
@@ -227,14 +232,15 @@ theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
   dsimp only
   have hn : total x ≠ 0 := x.property.ne'
   have hd := (hasDerivAt_id (0 : ℝ)).const_add (total x)
-  have hu := ((hasDerivAt_id (0 : ℝ)).mul_const (indicator i k)).const_add (x.val i : ℝ)
+  have hu := ((hasDerivAt_id (0 : ℝ)).mul_const (if i = k then (1 : ℝ) else 0)).const_add
+    (x.val i : ℝ)
   have h := hu.fun_div hd (by simpa using hn)
-  have h₁ : HasDerivAt (fun t : ℝ => ((x.val i : ℝ) + t * indicator i k) / (total x + t))
+  have h₁ : HasDerivAt (fun t : ℝ => ((x.val i : ℝ) + t * (if i = k then (1 : ℝ) else 0)) / (total x + t))
       (jacobian x i k) 0 := by
     convert h using 1 <;> simp [jacobian, frequency, id] <;> field_simp <;> ring
   refine ⟨h₁, ?_⟩
-  convert (h₁.const_sub (indicator i j)).fun_div hd (by simpa using hn) using 1 <;>
-    simp [hessian, jacobian, frequency, id, indicator] <;> field_simp <;> ring
+  convert (h₁.const_sub ((if i = j then (1 : ℝ) else 0))).fun_div hd (by simpa using hn) using 1 <;>
+    simp [hessian, jacobian, frequency, id] <;> field_simp <;> ring
 
 /-- At nonnegative counts of positive total, the frequency drift obtained from count drift `μ`
 and count covariance `C` is `Σⱼ Jᵢⱼ μⱼ + (1/2)Σⱼₖ Hᵢⱼₖ Cⱼₖ` on a finite state space.
@@ -253,7 +259,7 @@ noncomputable def frequencyCov (x : LivingPopulation S) (C : Matrix S S ℝ) : M
 
 /-- For nonnegative counts of positive total on finitely many states, positive semidefiniteness
 of the count covariance implies positive semidefiniteness of the frequency covariance.
-Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 3; matrix consequence derived here. -/
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 3; matrix result derived here. -/
 theorem frequencyCov_posSemidef (x : LivingPopulation S) {C : Matrix S S ℝ} (hC : C.PosSemidef) :
     (frequencyCov x C).PosSemidef := by
   simpa only [frequencyCov, Matrix.conjTranspose_eq_transpose_of_trivial] using
@@ -262,7 +268,7 @@ theorem frequencyCov_posSemidef (x : LivingPopulation S) {C : Matrix S S ℝ} (h
 private theorem jacobian_dot (x : LivingPopulation S) (i : S) (a : S → ℝ) :
     ∑ j, jacobian x i j * a j = (a i - frequency x i * ∑ j, a j) / total x := by
   simp only [jacobian, Matrix.of_apply, div_mul_eq_mul_div, sub_mul, ← Finset.sum_div,
-    Finset.sum_sub_distrib, ← Finset.mul_sum, indicator, ite_mul, one_mul, zero_mul,
+    Finset.sum_sub_distrib, ← Finset.mul_sum, ite_mul, one_mul, zero_mul,
     Finset.sum_ite_eq, Finset.mem_univ, if_true]
 
 /-- On a finite state space, at nonnegative counts with positive total `N` and for any count
@@ -294,13 +300,13 @@ theorem diagonal_frequency_coefficients (x : LivingPopulation S) (μ σ : S → 
         apply Finset.sum_congr rfl
         intro j _
         rw [Matrix.mul_diagonal, Matrix.transpose_apply]
-        by_cases h : i = j <;> simp [jacobian, indicator, h] <;> ring
+        by_cases h : i = j <;> simp [jacobian, h] <;> ring
       _ = _ := by
         rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
         simp <;> ring
 
 private theorem sum_jacobian (x : LivingPopulation S) (j : S) : ∑ i, jacobian x i j = 0 := by
-  simp [jacobian, indicator, ← Finset.sum_div, Finset.sum_sub_distrib, (frequency_simplex x).2]
+  simp [jacobian, ← Finset.sum_div, Finset.sum_sub_distrib, (frequency_simplex x).2]
 
 private theorem sum_hessian (x : LivingPopulation S) (j k : S) : ∑ i, hessian x i j k = 0 := by
   simp [hessian, ← Finset.sum_div, Finset.sum_neg_distrib, Finset.sum_add_distrib, sum_jacobian]
