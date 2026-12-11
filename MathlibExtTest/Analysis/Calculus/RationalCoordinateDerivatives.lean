@@ -8,8 +8,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Calculus.RationalCoordinateDerivatives
+import Mathlib.Analysis.Analytic.Polynomial
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 open Set MvPolynomial MetaMathlibExt RationalCoordinateDerivatives
+
+-- Source: C¹ regularity for a denominator not identically zero is posed in Jiří Lebl,
+-- Basic Analysis II, v6.3, §8.4, Exercise 8.4.7, p. 50 (https://www.jirka.org/ra/).
+-- Mathlib proves this directly; the zero-denominator case has empty domain.
+private theorem contDiffOn_quotient {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) :
+    IsOpen {x | eval x q ≠ 0} ∧
+      ContDiffOn ℝ 1 (fun x => eval x p / eval x q) {x | eval x q ≠ 0} := by
+  have hp : ContDiff ℝ 1 (fun x => eval x p) := (AnalyticOnNhd.eval_mvPolynomial p).contDiff
+  have hq : ContDiff ℝ 1 (fun x => eval x q) := (AnalyticOnNhd.eval_mvPolynomial q).contDiff
+  exact ⟨isOpen_ne_fun hq.continuous continuous_const,
+    hp.contDiffOn.div hq.contDiffOn (fun _ h => h)⟩
 
 -- A genuine pole: the open domain of x₀/x₁ excludes the entire line x₁=0.
 example : IsOpen {x : Fin 2 → ℝ | x 1 ≠ 0} ∧
