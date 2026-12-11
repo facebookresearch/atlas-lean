@@ -34,13 +34,19 @@ its register bound (`DeciderBound.lean`).
 
 ## Main definitions
 
-* `Cslib.Complexity.USTCON.Program.walkT`, `searchT`, `mainT`.
-* `Cslib.Complexity.USTCON.Program.DeciderSpec`: what the parameters compute on one input.
+* `Cslib.Complexity.USTCON.Program.coreT`: the decision after the size parameters `ℓ`, `M`.
+* `Cslib.Complexity.USTCON.Program.mainT`: the decider.
+* `Cslib.Complexity.USTCON.Program.RotSpec`, `DecodedSpec`, `DeciderSpec`: what the parameters
+  compute on one input.
+* `Cslib.Complexity.USTCON.Program.sizeBound`: the bound on the other numbers the decider
+  computes.
 
 ## Main results
 
-* `Cslib.Complexity.USTCON.Program.eval_mainT`: the value of `mainT` is that of
-  `reingoldSearch` on the decoded instance, and `0` on inputs that do not decode.
+* `Cslib.Complexity.USTCON.Program.walkFold_enc`: numeric walks follow the walks of a rotation
+  map through a vertex numbering.
+
+The walk and search terms `walkT`, `checkT`, `searchT` are in `Program.Search`.
 -/
 
 @[expose] public section
@@ -52,8 +58,9 @@ open MetaMathlibExt.BitstringEncoding
 
 /-! ### The decider -/
 
-/-- The decision after the size parameters `ℓ, M`: `s < n`, `t < n`, and `s = t` or a successful
-search from the first dart of `s` (the value of `fd` minus one, if it is nonzero). -/
+/-- **The decision after the size parameters.** For the arguments `ℓ, M`: `s < n`, `t < n`, and
+`s = t` or a successful search (`searchT`) from the first dart of `s` (the value of `fd` minus one,
+if it is nonzero). -/
 def coreT (d : ℕ) (srcLt tgtLt srcEq fd : Tm 0) (tg : Tm 1) (rot : Tm 3) : Tm 2 :=
   app andT ![closed srcLt, app andT ![closed tgtLt, app orT ![closed srcEq,
     ite (closed fd) (app (searchT d tg rot) ![v 0, v 1, sub (closed fd) (const 1)])
@@ -101,7 +108,7 @@ structure DecodedSpec {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
   srcEq_bdd : Bounded B x srcEq Fin.elim0
   fd_bdd : Bounded B x fd Fin.elim0
   tg_bdd : ∀ y < 2 * E.length, Bounded B x tg ![y]
-  rot : ∃ enc, RotSpec hd H rot x B n E enc
+  exists_enc : ∃ enc, RotSpec hd H rot x B n E enc
 
 /-- **Specification of the parameters of the decider on one input.** On the input `x`: `wf`
 computes `wellFormed x` within the bound `B`, and on decodable inputs the other parameters meet
@@ -121,7 +128,9 @@ theorem toNat_and (p q : Bool) : (if p.toNat ≠ 0 ∧ q.toNat ≠ 0 then 1 else
 theorem toNat_or (p q : Bool) : (if p.toNat = 0 ∧ q.toNat = 0 then 0 else 1) = (p || q).toNat := by
   cases p <;> cases q <;> rfl
 
-/-- Walks of the family through vertex numbers. -/
+/-- **Walks through vertex numbers.** If `R` computes the rotation of `G` on the vertex numbers
+`enc` and the label numbers `num`, folding `R` over the label numbers of `ls` from `enc w` gives
+`enc` of the end of the walk from `w` along `ls`. -/
 theorem foldl_enc {V L : Type*} (G : RotationMap V L) (enc : V → ℕ) (R : ℕ → ℕ → ℕ)
     (num : L → ℕ) (hR : ∀ w l, R (enc w) (num l) = enc (G.rot (w, l)).1) :
     ∀ (ls : List L) (w : V), (ls.map num).foldl R (enc w) = enc (G.walkEnd w ls)
@@ -129,7 +138,9 @@ theorem foldl_enc {V L : Type*} (G : RotationMap V L) (enc : V → ℕ) (R : ℕ
   | l :: ls, w => by
     rw [List.map_cons, List.foldl_cons, hR, foldl_enc G enc R num hR ls, walkEnd_cons]
 
-/-- Walks along the label sequence of a number through vertex numbers. -/
+/-- **Numeric walks through vertex numbers.** If `R` computes the rotation of `G` on the vertex
+numbers `enc` and the label numbers `labNum d`, then `walkFold R (d * d) u (enc w) s` is `enc` of
+the end of the walk from `w` along the label sequence `digitLabels hd0 s u`. -/
 theorem walkFold_enc {d : ℕ} {V : Type*} (hd0 : 0 < d) (G : RotationMap V (Fin d × Fin d))
     (enc : V → ℕ) (R : ℕ → ℕ → ℕ) (hR : ∀ w l, R (enc w) (labNum d l) = enc (G.rot (w, l)).1)
     (u : ℕ) (w : V) (s : ℕ) :

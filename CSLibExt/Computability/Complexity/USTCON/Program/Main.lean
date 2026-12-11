@@ -21,10 +21,11 @@ public import CSLibExt.Computability.Complexity.LogReg.LogSpace
 
 O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Article 17: for a
 `(d⁴, d, 1/16)`-graph `H` with `2 ≤ d`, the term `ustconT H` (the decider `mainT` with the input
-terms of `Program.Input` and `Program.Dart` and the rotation term of `Program.Rotation`) decides
-the decoded instances of undirected `s`-`t` connectivity, and all values it computes on an input
-of length `n` are below a bound polynomial in `n` (`totalBound`). Compiled to a register program
-(`Tm.exists_program`), it runs within the register bound `2 ^ (c ⌊log₂ (n + 1)⌋ + c)`.
+terms of `Program.InputCheck` and `Program.Dart` and the rotation term of `Program.Rotation`)
+decides the decoded instances of undirected `s`-`t` connectivity, and all values it computes on
+an input of length `n` are below a bound polynomial in `n` (`totalBound`). Compiled to a
+register program (`Tm.exists_program`), it runs within the register bound
+`2 ^ (c ⌊log₂ (n + 1)⌋ + c)`.
 
 ## Main definitions
 
@@ -122,7 +123,7 @@ theorem deciderSpec_ustcon {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4
       srcEq_bdd := bounded_srcEqTgtT hB32
       fd_bdd := bounded_firstDartT hB32
       tg_bdd := fun y hy => bounded_targetT hB32 (by rw [hE]; exact hy)
-      rot := ⟨vtxNum (numLevels d 2 x.length),
+      exists_enc := ⟨vtxNum (numLevels d 2 x.length),
         { enc_mk := fun c => vtxNum_mk c _ _
           enc_base := fun w => val_base _ w
           enc_lt := fun w => vtxNum_lt _ w

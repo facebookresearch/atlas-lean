@@ -27,19 +27,6 @@ namespace Cslib.Complexity.USTCON.Program
 open Tm MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 open MetaMathlibExt.BitstringEncoding
 
-set_option hygiene false in
-/-- The number of levels of the decider on the input `x`. -/
-local notation "ℓ" => numLevels d 2 x.length
-
-set_option hygiene false in
-/-- The length of the walks of the decider on the input `x`. -/
-local notation "M" => walkLength d 2 x.length
-
-set_option hygiene false in
-/-- The start vertex of the walks from the dart `c`. -/
-local notation "v₀" => ReingoldVertex.mk (⟨c, hc⟩ : Fin (2 * E.length))
-  (⟨0, pow_pos (by omega) 4⟩ : Fin (d ^ 4)) ℓ
-
 /-- **Value of the decider.** If the parameters meet `DeciderSpec` on `x`, the value of
 `mainT` on `x` is `reingoldSearch H hd (numLevels d 2 |x|) (walkLength d 2 |x|) i` (as `0` or
 `1`) if `x` decodes to the instance `i`, and `0` otherwise. -/
@@ -62,42 +49,40 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
   have h3 := hD.srcEq_eq
   have h4 := hD.fd_eq
   have h5 := hD.tg_eq
-  obtain ⟨enc, hR⟩ := hD.rot
-  have hmk := hR.enc_mk
-  have hbase := hR.enc_base
-  have hrot := hR.rot_eq
+  have hd0 : 0 < d := by omega
+  have hd4 : 0 < d ^ 4 := pow_pos hd0 4
+  set ℓ := numLevels d 2 x.length with hℓ
+  set M := walkLength d 2 x.length
+  set G := reingoldFamily (dartGraph n E (lab0 hd) (lab1 hd)) H (labelEquiv d) ℓ
+  obtain ⟨enc, hR⟩ := hD.exists_enc
+  have hmk : ∀ c : Fin (2 * E.length), enc (ReingoldVertex.mk c ⟨0, hd4⟩ ℓ) = c.val * (d ^ 4) ^ ℓ :=
+    hR.enc_mk
+  have hbase : ∀ w, (ReingoldVertex.base ℓ w).val = enc w / (d ^ 4) ^ ℓ := hR.enc_base
+  have hrot : ∀ w l, eval rot x ![ℓ, enc w, labNum d l] = enc (G.rot (w, l)).1 := hR.rot_eq
   have hM : Nat.clog 2 (2 * x.length * (d ^ 4) ^ ℓ) + 1 = M := rfl
   -- The search part.
   have hsearch : ∀ c (hc : c < 2 * E.length),
       eval (searchT d tg rot) x ![ℓ, M, c] =
         ((labelLists (allLabels d) M).any fun ls =>
-          let y := ReingoldVertex.base ℓ
-            ((reingoldFamily (dartGraph n E (lab0 hd) (lab1 hd)) H (labelEquiv d) ℓ).walkEnd
-              v₀ ls)
+          let y := ReingoldVertex.base ℓ (G.walkEnd (ReingoldVertex.mk ⟨c, hc⟩ ⟨0, hd4⟩ ℓ) ls)
           dartValid n E y && dartValue E y == t).toNat := by
     intro c hc
-    have hd0 : 0 < d := by omega
-    set G := reingoldFamily (dartGraph n E (lab0 hd) (lab1 hd)) H (labelEquiv d) ℓ
-    have hK : 0 < (d ^ 4) ^ ℓ := pow_pos (pow_pos hd0 4) ℓ
+    set w₀ := ReingoldVertex.mk (⟨c, hc⟩ : Fin (2 * E.length)) (⟨0, hd4⟩ : Fin (d ^ 4)) ℓ
+      with hw₀
     have hcheck : ∀ u, eval (checkT d tg rot) x ![ℓ, M, c, u] =
-        (dartValid n E (ReingoldVertex.base ℓ (G.walkEnd v₀ (digitLabels hd0 M u))).val &&
-          dartValue E (ReingoldVertex.base ℓ (G.walkEnd v₀ (digitLabels hd0 M u))).val ==
+        (dartValid n E (ReingoldVertex.base ℓ (G.walkEnd w₀ (digitLabels hd0 M u))).val &&
+          dartValue E (ReingoldVertex.base ℓ (G.walkEnd w₀ (digitLabels hd0 M u))).val ==
             t).toNat := by
       intro u
-      have hdig : ((List.range M).map fun i =>
-          u / (d * d) ^ i % (d * d)) =
-          (digitLabels hd0 M u).map (labNum d) := by
-        simp only [digitLabels, List.map_map]
-        refine List.map_congr_left fun i _ => ?_
-        simp only [Function.comp_apply]
-        rw [labNum_labOfNum hd0 (Nat.mod_lt _ (Nat.mul_pos hd0 hd0))]
       have hwalk : walkFold (fun V L => eval rot x ![ℓ, V, L]) (d * d) u (c * (d ^ 4) ^ ℓ)
-          M = enc (G.walkEnd v₀ (digitLabels hd0 M u)) := by
-        rw [walkFold, hdig, ← foldl_enc G enc (fun V L => eval rot x ![ℓ, V, L]) (labNum d)
-          (fun w l => hrot w l), hmk]
-      have hy := (ReingoldVertex.base ℓ (G.walkEnd v₀ (digitLabels hd0 M u))).2
+          M = enc (G.walkEnd w₀ (digitLabels hd0 M u)) := by
+        rw [← hmk ⟨c, hc⟩]
+        exact walkFold_enc hd0 G enc _ (fun w l => hrot w l) u w₀ M
+      have hy := (ReingoldVertex.base ℓ (G.walkEnd w₀ (digitLabels hd0 M u))).2
       simp only [checkT, eval_app]
-      simp
+      simp only [Matrix.cons_val_fin_one, eval_app, eval_divT, Fin.isValue, Matrix.cons_val_zero,
+        eval_walkT, eval_v, Fin.zero_eta, Matrix.cons_val, Fin.reduceFinMk, Matrix.cons_val_one,
+        Fin.mk_one, eval_powT, eval_const]
       rw [hwalk, ← hbase]
       refine (congrArg (fun f => eval tg x f) ?_).trans (h5 _ hy)
       funext j
@@ -105,12 +90,12 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
       rfl
     rw [eval_searchT']
     have key := any_labelLists_iff hd0 M fun ls =>
-      let y := ReingoldVertex.base ℓ (G.walkEnd v₀ ls)
+      let y := ReingoldVertex.base ℓ (G.walkEnd w₀ ls)
       dartValid n E y && dartValue E y == t
     by_cases hex : ∃ u < (d * d) ^ M,
         eval (checkT d tg rot) x ![ℓ, M, c, u] ≠ 0
     · have hany : ((labelLists (allLabels d) M).any fun ls =>
-          let y := ReingoldVertex.base ℓ (G.walkEnd v₀ ls)
+          let y := ReingoldVertex.base ℓ (G.walkEnd w₀ ls)
           dartValid n E y && dartValue E y == t) = true := by
         obtain ⟨u, hu, h⟩ := hex
         refine key.2 ⟨u, hu, ?_⟩
@@ -119,7 +104,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
       rw [ite_eq_left hex, hany]
       rfl
     · have hany : ((labelLists (allLabels d) M).any fun ls =>
-          let y := ReingoldVertex.base ℓ (G.walkEnd v₀ ls)
+          let y := ReingoldVertex.base ℓ (G.walkEnd w₀ ls)
           dartValid n E y && dartValue E y == t) = false := by
         rw [← Bool.not_eq_true, key]
         rintro ⟨u, hu, h⟩
@@ -137,9 +122,8 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
         | some c =>
           if hc : c < 2 * E.length then
             (labelLists (allLabels d) M).any fun ls =>
-              let y := ReingoldVertex.base ℓ
-                ((reingoldFamily (dartGraph n E (lab0 hd) (lab1 hd)) H (labelEquiv d) ℓ).walkEnd
-                  v₀ ls)
+              let y := ReingoldVertex.base ℓ (G.walkEnd
+                (ReingoldVertex.mk (⟨c, hc⟩ : Fin (2 * E.length)) (⟨0, hd4⟩ : Fin (d ^ 4)) ℓ) ls)
               dartValid n E y && dartValue E y == t
           else false).toNat := by
     rcases hf : firstDart n E s with _ | c
@@ -158,7 +142,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
   have hargs : (fun i : Fin 2 =>
       eval ((![levelsT d, app (walkLenT d) ![levelsT d]] : Fin 2 → Tm 0) i)
       x Fin.elim0) = ![ℓ, M] := by
-    funext i; fin_cases i <;> simp [← hM, numLevels]
+    funext i; fin_cases i <;> simp [← hM, hℓ, numLevels]
   rw [hargs]
   simp only [coreT, eval_app, eval_andT, eval_orT, Matrix.cons_val_zero, Matrix.cons_val_one,
     eval_closed, h1, h2, h3, hfirst]
