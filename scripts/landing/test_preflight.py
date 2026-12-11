@@ -829,11 +829,73 @@ class GitHubReadTests(unittest.TestCase):
                    {"sha": "c" * 40, "author": {"login": "bob"}, "committer": None}]
         self.assertEqual(preflight.commit_writers(commits), {"writers": ["Alice", "bob", "web-flow"],
                                                              "unattributed": ["b" * 40, "c" * 40],
-                                                             "listed_in_part": False})
+                                                             "listed_in_part": False, "listed_none": False})
         many = [{"sha": f"{n:040x}", "author": {"login": "a"}, "committer": {"login": "a"}}
                 for n in range(preflight.LISTED_COMMITS)]
         self.assertTrue(preflight.commit_writers(many)["listed_in_part"])  # GitHub lists no more: maybe not all
         self.assertFalse(preflight.commit_writers(many[1:])["listed_in_part"])
+        # No commit listed is never "nobody wrote it": a pull request has at least one.
+        self.assertEqual(preflight.commit_writers([]), {"writers": [], "unattributed": [], "listed_in_part": False,
+                                                        "listed_none": True})
+
+    def test_co_authors_count_as_writers(self):
+        # A Co-authored-by line names a writer: by the noreply address of a GitHub account, that account's login (with
+        # or without its id, in any case); by any other address, no one preflight can name: the commit is unattributed.
+        def commit(sha: str, *trailers: str) -> dict:
+            return {"sha": sha * 40, "author": {"login": "alice"}, "committer": {"login": "alice"},
+                    "commit": {"message": "Prove it\n\nThe proof.\n\n" + "\n".join(trailers) + "\n"}}
+
+        commits = [commit("a", "Co-authored-by: Bob <123+bob-b@users.noreply.github.com>"),
+                   commit("b", "co-authored-by:Carol <carol@Users.NoReply.GitHub.com>"),
+                   commit("c", "Co-authored-by: Dan <dan@example.org>"),
+                   commit("d", "Co-authored-by: Eve <eve@users.noreply.github.com.example.org>"),
+                   commit("e", "Signed-off-by: Fay <fay@example.org>")]
+        self.assertEqual(preflight.commit_writers(commits), {"writers": ["alice", "bob-b", "carol"],
+                                                             "unattributed": ["c" * 40, "d" * 40],
+                                                             "listed_in_part": False, "listed_none": False})
+        # A co-author's approval is set aside, as an author's is.
+        approval = {"id": 6, "user": {"login": "Bob-B"}, "state": "APPROVED", "commit_id": self.head,
+                    "submitted_at": "2026-11-23T16:00:00Z", "author_association": "MEMBER"}
+        summary = preflight.summarize_reviews([approval], self.head, "alice", ["bob-b"])
+        self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
+                         ([], ["Bob-B wrote one of its commits"]))
+
+    def test_a_co_author_line_in_any_other_form_leaves_its_commit_unattributed(self):
+        # A line that names a co-author, however it is spaced or ended, is read: one in any form but the noreply address
+        # of a GitHub account names no one preflight can tell, so its commit is unattributed, never a co-author ignored.
+        def commit(sha: str, message: str) -> dict:
+            return {"sha": sha * 40, "author": {"login": "alice"}, "committer": {"login": "alice"},
+                    "commit": {"message": message}}
+
+        for sha, message in (("1", "Prove it\r\n\r\nCo-authored-by: Dan <dan@example.org>\r\n"),  # CRLF line ends
+                             ("2", "Prove it\r\rCo-authored-by: Dan <dan@example.org>\r"),  # CR line ends
+                             ("3", "Prove it\n\nCo-authored-by: Dan\n"),  # no address
+                             ("4", "Prove it\n\n Co-authored-by: Dan <dan@example.org>\n"),  # a space before it
+                             ("5", "Prove it\n\n\tco-authored-by:Dan <dan@example.org>\n"),  # a tab before it
+                             ("6", "Prove it\n\nCo-authored-by\t: Dan <dan@example.org>\n"),  # a tab before the colon
+                             ("7", "Prove it\n\nCo-authored-by Dan <dan@example.org>\n"),  # no colon
+                             ("8", "Prove it\n\nCo-authored-by: Dan <>\n"),  # an empty address
+                             ("9", "Prove it\n\nCo-authored-by: Dan dan@example.org\n"),  # no angle brackets
+                             # Two co-authors on one line, the second by a noreply address.
+                             ("a", "Prove it\n\nCo-authored-by: Dan <dan@example.org>, "
+                                   "Bob <bob@users.noreply.github.com>"),
+                             # A bot's noreply address, whose login is no person's.
+                             ("b", "Prove it\n\nCo-authored-by: d <1+dependabot[bot]@users.noreply.github.com>\n")):
+            with self.subTest(message=message):
+                self.assertEqual(preflight.commit_writers([commit(sha, message)])["unattributed"], [sha * 40])
+        # By the noreply address of a GitHub account, such a line names that account, however it is spaced or ended.
+        for message in ("Prove it\r\n\r\nCo-authored-by: Bob <bob@users.noreply.github.com>\r\n",
+                        "Prove it\n\n Co-authored-by: Bob <bob@users.noreply.github.com>\n",
+                        "Prove it\n\nCO-AUTHORED-BY\t:\tBob\t< 123+bob@users.noreply.github.com >  \n"):
+            with self.subTest(message=message):
+                self.assertEqual(preflight.commit_writers([commit("c", message)]),
+                                 {"writers": ["alice", "bob"], "unattributed": [], "listed_in_part": False,
+                                  "listed_none": False})
+        # A line that only mentions the trailer, or another key, names no co-author.
+        for message in ("Read Co-authored-by: trailers too\n", "> Co-authored-by: Dan <dan@example.org>\n",
+                        "Signed-off-by: Dan <dan@example.org>\n"):
+            with self.subTest(message=message):
+                self.assertEqual(preflight.commit_writers([commit("d", message)])["unattributed"], [])
 
     def test_change_requests_and_approvals(self):
         head = self.head
@@ -3585,7 +3647,7 @@ class GitTests(unittest.TestCase):
         self.assertEqual(facts["reviews"], {"change_requests": [], "approvals": [
             {"id": 1, "state": "APPROVED", "commit": self.head, "submitted_at": "2026-11-23T17:00:00Z",
              "login": "reviewer", "association": "MEMBER"}], "set_aside": [], "writers": ["author"],
-            "unattributed": [], "listed_in_part": False})
+            "unattributed": [], "listed_in_part": False, "listed_none": False})
         result = preflight.evaluate(facts, NOW)
         failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
         self.assertEqual(result["verdict"], "NOT READY")
@@ -3774,13 +3836,13 @@ class EvaluateTests(unittest.TestCase):
         facts["reviews"].update(approvals=[], set_aside=[{"login": "x", "why": "x wrote one of its commits"}])
         self.assertTrue(self.failed(facts)["reviews"]["detail"].endswith("writers of its commits; x wrote one of its "
                                                                          "commits"))
-        for unknown in ({"unattributed": ["5" * 40]}, {"listed_in_part": True}):  # who wrote a commit, unknown
+        for unknown, said in (({"unattributed": ["5" * 40]}, "5555555555"),  # who wrote a commit, unknown
+                              ({"listed_in_part": True}, "the commits after the first 250, which GitHub does not list"),
+                              ({"listed_none": True}, "its commits, of which GitHub lists none")):
             facts = ready_facts()
             facts["reviews"].update(unknown)
             failed = self.failed(facts)["reviews"]
-            self.assertIn("reviewer approved 1111111111, but preflight cannot tell who wrote "
-                          + ("5555555555" if "unattributed" in unknown
-                             else "the commits after the first 250, which GitHub does not list"), failed["detail"])
+            self.assertIn(f"reviewer approved 1111111111, but preflight cannot tell who wrote {said}", failed["detail"])
             self.assertIn("that reviewer, who approved 1111111111, wrote none of", failed["hand_check"])
             self.assertTrue(preflight.evaluate(facts, NOW)["next"].startswith("only hand checks remain"))
         facts = ready_facts()
