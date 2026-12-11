@@ -14,7 +14,8 @@ open MeasureTheory ProbabilityTheory
 -- Unequal variances, and a nonzero displacement.
 example : ∫ z : ℝ, gaussianPDFReal z 2 5 * gaussianPDFReal 1 1 z =
     gaussianPDFReal 1 3 5 := by
-  simpa using integral_gaussianPDFReal_transition (u := 1) (v := 2) (by norm_num) (by norm_num) 5 1
+  rw [integral_gaussianPDFReal_transition (u := 1) (v := 2) (by norm_num) (by norm_num)]
+  norm_num
 
 -- A zero-variance Lebesgue density cannot be treated like a positive-variance transition.
 example : (∫ z : ℝ, gaussianPDFReal z 0 0 * gaussianPDFReal 0 1 z) < gaussianPDFReal 0 1 0 := by

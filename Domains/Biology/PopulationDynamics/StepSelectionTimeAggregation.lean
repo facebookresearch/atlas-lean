@@ -72,15 +72,16 @@ private theorem pow_step {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
         by_cases hy : w y = 0
         · simp [hy]
         · field_simp [hz, hy, hc]
-          <;> ring
       _ = _ := by rw [integral_mul_const, integral_gaussianPDFReal_transition hkv hv, hvar]; ring
 
 private theorem affine_normalizer (a b : ℝ) (v : ℝ≥0) (y : ℝ) :
     normalizer (fun x => a * x + b) v y = a * y + b := by
   have hi : Integrable (fun z : ℝ => z) (gaussianReal y v) :=
     (memLp_id_gaussianReal 1).integrable (by norm_num)
-  simp [normalizer, integral_add (hi.const_mul a) (integrable_const b),
-    integral_const_mul, integral_id_gaussianReal]
+  unfold normalizer
+  rw [integral_add (hi.const_mul a) (integrable_const b), integral_const_mul a (fun z : ℝ => z),
+    integral_id_gaussianReal, integral_const]
+  simp
 
 private theorem scale_sq (k : ℕ) (σ : ℝ≥0) :
     (NNReal.sqrt (k + 1) * σ) ^ 2 = ((k + 1 : ℕ) : ℝ≥0) * σ ^ 2 := by
@@ -110,7 +111,7 @@ theorem affine_aggregation (a b : ℝ) {σ : ℝ≥0} (hσ : σ ≠ 0) (k : ℕ)
     by_cases ha : a = 0
     · simpa [ha] using (Filter.Eventually.of_forall (p := fun _ : ℝ => a * y + b ≠ 0)
           (f := ae volume) fun _ => hy)
-    · filter_upwards [ae_ne (μ := (volume : Measure ℝ)) (-b / a)] with z hz h
+    · filter_upwards [volume.ae_ne (-b / a)] with z hz h
       apply hz
       apply (eq_div_iff ha).2
       linarith only [h, mul_comm a z]
@@ -124,7 +125,7 @@ private theorem exp_normalizer (C a b : ℝ) (v : ℝ≥0) (y : ℝ) :
   have hm := congrFun (mgf_fun_id_gaussianReal (μ := y) (v := v)) a
   change (∫ z, Real.exp (a * z) ∂gaussianReal y v) = _ at hm
   simp only [normalizer, Real.exp_add, integral_const_mul, integral_mul_const, hm]
-  rw [Real.exp_add, mul_comm y a]
+  rw [mul_comm y a]
   ring
 
 /-- The `k+1`-step exponential habitat-selection density is one step at standard deviation
@@ -142,6 +143,7 @@ theorem exponential_aggregation {C : ℝ} (hC : 0 < C) (a b : ℝ) {σ : ℝ≥0
     (Real.exp_ne_zero _) (exp_normalizer C a b (σ ^ 2)), step, scale_sq, exp_normalizer,
     ← Real.exp_nat_mul]
   push_cast
-  congr 3 <;> ring
+  congr 3
+  ring
 
 end StepSelection
