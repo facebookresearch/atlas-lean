@@ -31,10 +31,11 @@ at the matching negative endpoint they are almost surely complements. In particu
 strict attenuation for `0 < |ρ| < 1` and for identical liabilities at different thresholds.
 
 For fixed thresholds, `r` is continuous and strictly increasing on `[-1, 1]`. Every observed
-correlation in `[r (-1), r 1]` has a unique inverse on `[-1, 1]`. For any closed interval on the
-observed scale, the inverse maps its intersection with the attainable range onto exactly the
-liability correlations whose observed values fall in the interval. This specifies the inverse
-used for bisection; it is not a numerical error guarantee for Monte Carlo evaluation.
+correlation in `[r (-1), r 1]` has a unique inverse on `[-1, 1]`. For an observed interval `[a,b]`,
+put `lo = max a (r (-1))` and `hi = min b (r 1)`. The liability correlations whose observed values
+are in `[a,b]` form the empty set if `hi < lo`; otherwise they form the closed interval from
+`inv lo` to `inv hi`, where `inv` is the inverse on the attainable observed range. This specifies
+the inverse used for bisection; it is not a numerical error guarantee for Monte Carlo evaluation.
 
 Sources: P.-R. Loh, G. Bhatia, A. Gusev et al., “Contrasting genetic architectures of schizophrenia
 and other complex diseases using fast variance-components analysis”, *Nature Genetics* 47
@@ -43,8 +44,9 @@ disease liabilities”, https://doi.org/10.1038/ng.3431, for attenuation and the
 S. H. Lee, N. R. Wray, M. E. Goddard and P. M. Visscher, “Estimating missing heritability for
 disease from genome-wide association studies”, *American Journal of Human Genetics* 88 (2011),
 294–305, “Liability Threshold Model”, https://doi.org/10.1016/j.ajhg.2011.02.002, for the
-threshold convention. The sources do not prove the complete equality classification or the
-continuous, strictly monotone inverse on the closed attainable range. -/
+threshold convention. The source does not prove the complete equality classification, the
+continuous, strictly monotone inverse on the closed attainable range, or the exact endpoint
+formula with its empty-intersection case. -/
 public theorem_wanted liability_threshold_correlation (z₁ z₂ : ℝ) :
     let law := fun ρ : ℝ => multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2))
       (fun i j => if i = j then 1 else ρ)
@@ -63,6 +65,12 @@ public theorem_wanted liability_threshold_correlation (z₁ z₂ : ℝ) :
     ContinuousOn r L ∧ StrictMonoOn r L ∧
     ∃ inv : P ≃ L, (∀ y : P, r (inv y : ℝ) = (y : ℝ)) ∧
       ∀ a b : ℝ,
-        (fun y : P => (inv y : ℝ)) '' {y : P | (y : ℝ) ∈ Icc a b} = L ∩ r ⁻¹' Icc a b
+        let lo := max a (r (-1))
+        let hi := min b (r 1)
+        L ∩ r ⁻¹' Icc a b =
+          if h : lo ≤ hi then
+            Icc (inv ⟨lo, le_max_right _ _, h.trans (min_le_right _ _)⟩ : ℝ)
+              (inv ⟨hi, (le_max_right _ _).trans h, min_le_right _ _⟩ : ℝ)
+          else ∅
 
 end WantedExt.Biology.StatisticalGenetics.LiabilityThresholdCorrelationWanted
