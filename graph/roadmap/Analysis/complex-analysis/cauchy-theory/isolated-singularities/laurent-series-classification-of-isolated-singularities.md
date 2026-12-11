@@ -25,4 +25,4 @@ be its [Laurent series](../laurent-expansion.md) centred at $z_0$, converging to
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 9.1.10 with its proof, §9.1, pp. 142–143 (Laurent series: Definition 8.3.1, §8.3, p. 128).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §8.3, Definition 8.3.1, p. 128, and §9.1, Proposition 9.1.10, pp. 142–143, for the classification and pole order. In part (b) the proof takes a nonzero leading negative-power coefficient. Its inputs are the pole factorization (Corollary 9.1.7, p. 141), the open-disc Taylor expansion (Theorem 8.1.8, p. 123), and one-variable Laurent uniqueness (Corollary 8.3.7, p. 131).
