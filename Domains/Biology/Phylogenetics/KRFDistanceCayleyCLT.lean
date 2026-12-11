@@ -1,0 +1,205 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
+# Local Robinson–Foulds distances on vertex-labelled trees
+
+The two sides of a local split are unordered. They need not cover all the vertices:
+only the portion of each component within the specified radius is retained.
+-/
+
+@[expose] public section
+
+namespace Phylogenetics.Cayley
+
+open SimpleGraph
+
+/-- A Cayley tree on `n` distinct labels is a connected acyclic simple graph on `Fin n`.
+All vertices, not just leaves, carry labels; trees are not taken modulo isomorphism.
+
+Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
+abbrev Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
+
+variable {n : ℕ}
+
+private def side (H : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n) : Set (Fin n) :=
+  {x | H.Reachable u x ∧ H.dist u x ≤ k}
+
+/-- For a labelled tree `T`, radius `k` and unordered pair `e`, delete `e` and take the
+unordered pair of sets of vertices reachable within `k` steps from the respective endpoints.
+Only actual edges are used in the split collection. The formula also defines the pair for
+nonedges and for radii beyond the usual range `0 ≤ k ≤ n - 2`.
+
+Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
+noncomputable def localSplit (T : Tree n) (k : ℕ) (e : Sym2 (Fin n)) : Sym2 (Set (Fin n)) :=
+  e.map (side (T.val.deleteEdges {e}) k)
+
+/-- At radius zero the two sides are the singleton endpoints, for every labelled tree and
+unordered pair (in particular for every edge).
+
+Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
+theorem localSplit_zero (T : Tree n) (e : Sym2 (Fin n)) :
+    localSplit T 0 e = e.map (fun x => ({x} : Set (Fin n))) := by
+  have hz (u : Fin n) : side (T.val.deleteEdges {e}) 0 u = {u} := by
+    ext x
+    change (_ ∧ _ ≤ 0) ↔ x = u
+    constructor
+    · rintro ⟨h, hd⟩
+      exact (h.dist_eq_zero_iff.mp (Nat.le_zero.mp hd)).symm
+    · rintro rfl
+      simp [Reachable.refl]
+  exact congrArg (fun f => e.map f) (funext hz)
+
+private theorem side_eq_reachable (H : SimpleGraph (Fin n)) (u : Fin n) (k : ℕ)
+    (away : Finset (Fin n)) (hdis : ∀ y ∈ away, ¬H.Reachable u y)
+    (hk : n - away.card - 1 ≤ k) : side H k u = {x | H.Reachable u x} := by
+  classical
+  ext x
+  change (H.Reachable u x ∧ _) ↔ H.Reachable u x
+  refine ⟨And.left, fun hr => ⟨hr, ?_⟩⟩
+  obtain ⟨p, hp, hlen⟩ := hr.exists_path_of_dist
+  have hsub : p.support.toFinset ⊆ Finset.univ \ away := by
+    intro y hy
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, fun ha => ?_⟩
+    exact hdis y ha (p.reachable_of_mem_support p.start_mem_support (List.mem_toFinset.mp hy))
+  have hcard := Finset.card_le_card hsub
+  rw [List.toFinset_card_of_nodup hp.support_nodup, p.length_support,
+    Finset.card_sdiff_of_subset (Finset.subset_univ away), Finset.card_univ,
+    Fintype.card_fin, hlen] at hcard
+  omega
+
+/-- For an edge `{u,v}` of a labelled tree on `n` vertices, radius `n - 2` gives the full
+ordinary split: its sides are exactly the components of the two endpoints after deletion.
+
+Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
+theorem localSplit_sub_two (T : Tree n) {u v : Fin n} (h : T.val.Adj u v) :
+    localSplit T (n - 2) s(u, v) =
+      s({x | (T.val.deleteEdges {s(u, v)}).Reachable u x},
+        {x | (T.val.deleteEdges {s(u, v)}).Reachable v x}) := by
+  have hsep := isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp T.property.isAcyclic h)
+  have hsep' : ¬(T.val.deleteEdges {s(u, v)}).Reachable v u := fun hx => hsep hx.symm
+  rw [localSplit, Sym2.map_mk,
+    side_eq_reachable _ u _ {v} (by simpa using hsep) (by simp [Nat.sub_sub]),
+    side_eq_reachable _ v _ {u} (by simpa using hsep') (by simp [Nat.sub_sub])]
+
+/-- For an edge `{u,v}` of a labelled tree on `n` vertices, suppose that after deletion
+`a ≠ u` is reachable from `u` and `b ≠ v` is reachable from `v`. Then the `(n - 3)`-local
+split is the ordinary `(n - 2)`-local split: neither nonsingleton side is truncated.
+
+Sources: Fuchs and Steel, §4, before Lemma 12, https://doi.org/10.1089/cmb.2025.0093. -/
+theorem localSplit_sub_three_of_nonsingleton (T : Tree n) {u v a b : Fin n}
+    (h : T.val.Adj u v) (ha : a ≠ u) (hb : b ≠ v)
+    (hua : (T.val.deleteEdges {s(u, v)}).Reachable u a)
+    (hvb : (T.val.deleteEdges {s(u, v)}).Reachable v b) :
+    localSplit T (n - 3) s(u, v) = localSplit T (n - 2) s(u, v) := by
+  classical
+  let H := T.val.deleteEdges {s(u, v)}
+  have hsep : ¬H.Reachable u v :=
+    isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp T.property.isAcyclic h)
+  have hu : ∀ y ∈ ({b, v} : Finset _), ¬H.Reachable u y := by
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    rintro y (rfl | rfl) hy
+    · exact hsep (hy.trans hvb.symm)
+    · exact hsep hy
+  have hv : ∀ y ∈ ({a, u} : Finset _), ¬H.Reachable v y := by
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    rintro y (rfl | rfl) hy
+    · exact hsep (hua.trans hy.symm)
+    · exact hsep hy.symm
+  rw [localSplit_sub_two T h, localSplit, Sym2.map_mk,
+    side_eq_reachable H u _ {b, v} hu (by simp [hb]; omega),
+    side_eq_reachable H v _ {a, u} hv (by simp [ha]; omega)]
+
+private lemma crossing_eq {G : SimpleGraph (Fin n)} {u v a b : Fin n} {k : ℕ}
+    (hsep : ¬(G.deleteEdges {s(a, b)}).Reachable a b) (huv : G.Adj u v)
+    (hu : u ∈ side (G.deleteEdges {s(a, b)}) k a)
+    (hv : v ∈ side (G.deleteEdges {s(a, b)}) k b) : s(u, v) = s(a, b) := by
+  by_contra hne
+  have hrem : (G.deleteEdges {s(a, b)}).Adj u v :=
+    deleteEdges_adj.mpr ⟨huv, by simpa using hne⟩
+  exact hsep ((hu.1.trans hrem.reachable).trans hv.1.symm)
+
+private lemma injOn_localSplit (T : Tree n) (k : ℕ) :
+    Set.InjOn (localSplit T k) T.val.edgeSet := by
+  intro e he f hf
+  obtain ⟨⟨u, v⟩, rfl⟩ := Sym2.mk_surjective e
+  obtain ⟨⟨a, b⟩, rfl⟩ := Sym2.mk_surjective f
+  have hsep := isBridge_iff.mp (isAcyclic_iff_forall_isBridge.mp T.property.isAcyclic hf)
+  have hself (e : Sym2 (Fin n)) (x : Fin n) : x ∈ side (T.val.deleteEdges {e}) k x :=
+    ⟨Reachable.refl _, by simp⟩
+  simp only [localSplit, Sym2.map_mk, Sym2.eq_iff]
+  rintro (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
+  · exact crossing_eq hsep (T.val.mem_edgeSet.mp he) (h₁ ▸ hself _ u) (h₂ ▸ hself _ v)
+  · rw [Sym2.eq_swap (a := u) (b := v)]
+    exact crossing_eq hsep (T.val.mem_edgeSet.mp he).symm (h₂ ▸ hself _ v) (h₁ ▸ hself _ u)
+
+/-- For any labelled tree and natural radius, the finite set of local splits is the image of
+its edges under the unordered local-split map.
+
+Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
+noncomputable def localSplits (T : Tree n) (k : ℕ) : Finset (Sym2 (Set (Fin n))) := by
+  classical exact T.val.edgeFinset.image (localSplit T k)
+
+/-- Every labelled tree on `n` vertices has exactly `n - 1` distinct local splits at every
+natural radius. Indeed the original edge is the unique tree edge crossing its two sides.
+
+Sources: Fuchs and Steel, §1.1 and (1), https://doi.org/10.1089/cmb.2025.0093. -/
+theorem card_localSplits (T : Tree n) (k : ℕ) : (localSplits T k).card = n - 1 := by
+  classical
+  have hinj : Set.InjOn (localSplit T k) (↑T.val.edgeFinset) := by
+    simpa using injOn_localSplit T k
+  rw [localSplits, Finset.card_image_of_injOn hinj]
+  have h := T.property.card_edgeFinset
+  rw [Fintype.card_fin] at h
+  omega
+
+/-- For two labelled trees on the same vertex set and natural radius `k`, `sharedSplits` is the
+number of unordered `k`-local splits present in both trees.
+
+Sources: Fuchs and Steel, §1.1, equation (1), https://doi.org/10.1089/cmb.2025.0093. -/
+noncomputable def sharedSplits (T T' : Tree n) (k : ℕ) : ℕ := by
+  classical exact ((localSplits T k) ∩ (localSplits T' k)).card
+
+/-- For two labelled trees on the same vertex set, count the shared ordinary splits that have a
+singleton side. Each unordered split counts only once, even on the two-vertex tree.
+
+Sources: Fuchs and Steel, §2, Proposition 1, https://doi.org/10.1089/cmb.2025.0093. -/
+noncomputable def sharedLeafSplits (T T' : Tree n) : ℕ := by
+  classical
+  exact (((localSplits T (n - 2)) ∩ (localSplits T' (n - 2))).filter
+    (fun s => ∃ v : Fin n, ({v} : Set (Fin n)) ∈ s)).card
+
+/-- For two labelled trees on the same `n` vertices, the `k`-RF distance counts splits in one
+but not the other, in both directions. The definition extends to every natural radius `k`.
+
+Sources: Fuchs and Steel, §1.1, equation (1), https://doi.org/10.1089/cmb.2025.0093. -/
+noncomputable def rfDistance (T T' : Tree n) (k : ℕ) : ℕ := by
+  classical
+  let A := localSplits T k
+  let B := localSplits T' k
+  exact (A \ B).card + (B \ A).card
+
+/-- For any two labelled trees on `n` vertices and any radius `k` (in particular `n - 2` and
+`n - 3`), the RF distance is `2(n - 1) - 2S`, where `S` is their shared local-split count.
+
+Sources: Fuchs and Steel, §1.1, equation (1), https://doi.org/10.1089/cmb.2025.0093. -/
+theorem rfDistance_eq (T T' : Tree n) (k : ℕ) :
+    rfDistance T T' k = 2 * (n - 1) - 2 * sharedSplits T T' k := by
+  classical
+  have h₁ := Finset.card_sdiff_add_card_inter (localSplits T k) (localSplits T' k)
+  have h₂ := Finset.card_sdiff_add_card_inter (localSplits T' k) (localSplits T k)
+  rw [Finset.inter_comm] at h₂
+  rw [card_localSplits] at h₁ h₂
+  unfold rfDistance sharedSplits
+  omega
+
+end Phylogenetics.Cayley
