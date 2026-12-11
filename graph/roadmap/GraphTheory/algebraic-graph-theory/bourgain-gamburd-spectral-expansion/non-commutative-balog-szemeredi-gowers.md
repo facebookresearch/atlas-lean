@@ -14,14 +14,6 @@ and some left translate $g H$ ($g \in G$) intersects $A$ in at least $C_2^{-1} K
 
 This non-commutative extension of Balog–Szemerédi–Gowers and Ruzsa's triangle calculus enables converting slow $\ell^2$-norm decay of $\mu * \mu$ on $\mathrm{SL}_2(\mathbb{F}_p)$ into a genuine approximate subgroup.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Tao, *Product set estimates for non-commutative groups*, Combinatorica 28(5) (2008), 547–594, Theorem 5.4, [DOI: 10.1007/s00493-008-2271-7](https://doi.org/10.1007/s00493-008-2271-7).
