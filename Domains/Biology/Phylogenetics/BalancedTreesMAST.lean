@@ -583,4 +583,145 @@ theorem exists_mast_lt_mul_sqrt (c : ℝ) (hc : 0 < c) :
   push_cast
   exact (div_lt_iff₀ (by positivity)).mp ((exact_mast_ratio k hk).trans_lt hratio)
 
+/-- Replacing each leaf of a balanced tree of height `h` on `X` by the same balanced tree
+of height `k` on `Y` gives a balanced tree of height `h+k` on pairs: concatenate the addresses.
+Sources: construction derived here using the balanced-tree definition of Bordewich et al.,
+arXiv:2005.07357, §1. -/
+def graft {X Y : Type*} {h k : ℕ} (S : BalancedTree X h) (U : BalancedTree Y k) :
+    BalancedTree (X × Y) (h + k) where
+  bit p i := if i < h then S.bit p.1 i else U.bit p.2 (i - h)
+  padded p i hi := by simp [show ¬ i < h by omega, U.padded _ _ (by omega : k ≤ i - h)]
+  bijective := by
+    constructor
+    · intro x y eq
+      apply Prod.ext
+      · apply S.bijective.1
+        funext i
+        simpa [i.isLt] using congrFun eq ⟨i.val, by omega⟩
+      · apply U.bijective.1
+        funext i
+        simpa [show ¬ h + i.val < h by omega] using congrFun eq ⟨h + i.val, by omega⟩
+    · intro w
+      obtain ⟨x, hx⟩ := S.bijective.2 (fun i => w ⟨i.val, by omega⟩)
+      obtain ⟨y, hy⟩ := U.bijective.2 (fun i => w ⟨h + i.val, by omega⟩)
+      refine ⟨(x, y), funext (fun i => ?_)⟩
+      by_cases hi : i.val < h
+      · simpa [hi] using congrFun hx ⟨i.val, hi⟩
+      · simpa [hi, Nat.add_sub_of_le (Nat.le_of_not_gt hi)] using
+          congrFun hy ⟨i.val - h, by omega⟩
+
+private theorem outer_triple {X Y : Type*} {h k : ℕ} (S : BalancedTree X h) (U : BalancedTree Y k)
+    (x y z : X × Y) (xy : x.1 ≠ y.1) :
+    Displays (graft S U) x y z ↔ Displays S x.1 y.1 z.1 := by
+  constructor
+  · rintro ⟨i, -, bef, eq, ne⟩
+    have hi : i < h := by
+      by_contra! hh
+      apply xy (S.bijective.1 _)
+      funext j
+      simpa [graft, j.isLt] using (bef j (j.isLt.trans_le hh)).1
+    exact ⟨i, hi, fun j hj => by simpa [graft, hj.trans hi] using bef j hj,
+      by simpa [graft, hi] using eq, by simpa [graft, hi] using ne⟩
+  · rintro ⟨i, hi, bef, eq, ne⟩
+    exact ⟨i, by omega, fun j hj => by simpa [graft, hj.trans hi] using bef j hj,
+      by simpa [graft, hi] using eq, by simpa [graft, hi] using ne⟩
+
+private theorem inner_triple {X Y : Type*} {h k : ℕ} (S : BalancedTree X h) (U : BalancedTree Y k)
+    (a : X) (x y z : Y) : Displays (graft S U) (a, x) (a, y) (a, z) ↔ Displays U x y z := by
+  constructor
+  · rintro ⟨i, hi, bef, eq, ne⟩
+    by_cases hh : i < h
+    · simp [graft, hh] at ne
+    · refine ⟨i - h, by omega, ?_, by simpa [graft, hh] using eq, by simpa [graft, hh] using ne⟩
+      intro j hj
+      simpa [graft, show ¬ h + j < h by omega] using bef (h + j) (by omega)
+  · rintro ⟨i, hi, bef, eq, ne⟩
+    refine ⟨h + i, by omega, ?_, by simpa [graft] using eq, by simpa [graft] using ne⟩
+    intro j hj
+    by_cases hh : j < h
+    · simp [graft, hh]
+    · simpa [graft, hh] using bef (j - h) (by omega)
+
+/-- For two outer balanced trees on finite labels `X` and two inner balanced trees on finite
+labels `Y`, the MAST of the two grafts is at most the product of the two MAST sizes. The
+occupied outer labels agree, and the labels used in each occupied fiber agree independently.
+Sources: derived here from agreement by restriction (Bordewich et al., arXiv:2005.07357, §1). -/
+theorem mast_graft_le {X Y : Type*} [Fintype X] [Fintype Y] {h g k l : ℕ}
+    (S : BalancedTree X h) (T : BalancedTree X g) (U : BalancedTree Y k) (V : BalancedTree Y l) :
+    mast (graft S U) (graft T V) ≤ mast S T * mast U V := by
+  classical
+  apply Finset.sup_le_iff.mpr
+  intro A hm
+  have ag := (Finset.mem_filter.mp hm).2
+  have proj : Agrees S T (A.image Prod.fst) := by
+    intro x hx y hy z hz xy xz yz
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hz
+    simpa only [outer_triple S U p q r xy, outer_triple T V p q r xy] using
+      ag p hp q hq r hr (fun eq => xy (congrArg Prod.fst eq))
+        (fun eq => xz (congrArg Prod.fst eq)) (fun eq => yz (congrArg Prod.fst eq))
+  have fiber (a : X) : (A.filter (fun p => p.1 = a)).card ≤ mast U V := by
+    let B := A.filter (fun p => p.1 = a)
+    have inj : Set.InjOn Prod.snd (B : Set (X × Y)) := by
+      intro p hp q hq he
+      exact Prod.ext ((Finset.mem_filter.mp hp).2.trans (Finset.mem_filter.mp hq).2.symm) he
+    have hl {y : Y} (hy : y ∈ B.image Prod.snd) : (a, y) ∈ A := by
+      obtain ⟨⟨b, z⟩, hz, rfl⟩ := Finset.mem_image.mp hy
+      obtain ⟨hh, he⟩ := Finset.mem_filter.mp hz
+      change b = a at he
+      simpa only [← he] using hh
+    have inner : Agrees U V (B.image Prod.snd) := by
+      intro x hx y hy z hz xy xz yz
+      simpa only [inner_triple] using ag _ (hl hx) _ (hl hy) _ (hl hz)
+        (fun eq => xy (congrArg Prod.snd eq)) (fun eq => xz (congrArg Prod.snd eq))
+        (fun eq => yz (congrArg Prod.snd eq))
+    calc
+      B.card = (B.image Prod.snd).card := (Finset.card_image_of_injOn inj).symm
+      _ ≤ mastOn U V Finset.univ := le_on (Finset.subset_univ _) inner
+      _ = _ := mastOn_univ U V
+  have outer : (A.image Prod.fst).card ≤ mast S T :=
+    (le_on (Finset.subset_univ _) proj).trans_eq (mastOn_univ S T)
+  calc
+    A.card ≤ mast U V * (A.image Prod.fst).card := A.card_le_mul_card_image _ (fun a _ => fiber a)
+    _ ≤ mast U V * mast S T := Nat.mul_le_mul_left _ outer
+    _ = _ := Nat.mul_comm _ _
+
+/-- At every positive integer power `m` there exist balanced trees on `n = 2048^m` leaves
+with MAST size at most `32^m = n^(5/11)`. This uses iterated grafts of the 2,048-leaf
+example, a different family from Theorem 4.6.
+Sources: Bordewich et al., arXiv:2005.07357, §3 and Theorem 4.6 (`m = 1`); iteration derived here. -/
+theorem exists_graft_power_mast (m : ℕ) (hm : 0 < m) :
+    ∃ (X : Type) (F : Fintype X) (h : ℕ) (S T : BalancedTree X h),
+      @Fintype.card X F = 2048 ^ m ∧ @mast X F _ _ S T ≤ 32 ^ m ∧
+      (32 : ℝ) ^ m = (@Fintype.card X F : ℝ) ^ (5 / 11 : ℝ) := by
+  obtain ⟨B, FB, S₀, T₀, n₀, M₀⟩ := exists_exact_mast 3 (by decide)
+  letI : Fintype B := FB
+  change Fintype.card B = 2048 at n₀
+  change mast S₀ T₀ = 32 at M₀
+  have build : ∀ j : ℕ, ∃ (X : Type) (F : Fintype X) (h : ℕ) (S T : BalancedTree X h),
+      @Fintype.card X F = 2048 ^ (j + 1) ∧ @mast X F _ _ S T ≤ 32 ^ (j + 1) := by
+    intro j
+    induction j with
+    | zero => exact ⟨B, FB, _, S₀, T₀, by simpa using n₀, by simpa using M₀.le⟩
+    | succ j ih =>
+      obtain ⟨X, F, h, S, T, n, M⟩ := ih
+      letI : Fintype X := F
+      refine ⟨X × B, inferInstance, _, graft S S₀, graft T T₀, ?_, ?_⟩
+      · rw [Fintype.card_prod, n, n₀, pow_succ _ (j + 1)]
+      · exact (mast_graft_le S T S₀ T₀).trans (by
+          rw [M₀, pow_succ _ (j + 1)]
+          exact Nat.mul_le_mul_right _ M)
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hm)
+  obtain ⟨X, F, h, S, T, n, M⟩ := build j
+  refine ⟨X, F, h, S, T, n, M, ?_⟩
+  rw [n, Nat.cast_pow]
+  norm_num only [Nat.cast_ofNat]
+  rw [show (2048 : ℝ) = 2 ^ 11 by norm_num, show (32 : ℝ) = 2 ^ 5 by norm_num,
+    ← pow_mul, ← pow_mul, ← Real.rpow_natCast, ← Real.rpow_natCast (2 : ℝ),
+    ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  congr 1
+  push_cast
+  ring
+
 end Phylogenetics.BalancedMAST
