@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.UniformCycleLengthSeries
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
+public import MathlibExt.Combinatorics.Enumerative.CircularLongCycleEGF
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
@@ -104,37 +105,6 @@ public theorem_wanted exp_circularPermEGF_eq_permEGF {R : Type*} [CommRing R] [A
         (permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1)
         (PowerSeries.exp R) =
       permExcedanceCycleEGF (fun _ _ => True) x 1
-
-/-- **Excedance generating function of circular permutations of more than $r$ objects.** Let $R$
-be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$, and work with formal power series
-in $u$ over $R$. For a permutation $\sigma$ let $e(\sigma)$ be its number of excedances (indices
-$i$ with $\sigma(i) > i$). For $j \ge 0$ let $A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over
-all permutations $\sigma$ of $j$ objects, and let $A(x,u) = \sum_{n \ge 0} A_n(x)\, u^n/n!$. Let
-$C^{r+}(x,u) = \sum_{n \ge r+1} \sum_{\sigma} x^{e(\sigma)} u^n/n!$, where the inner sum runs over
-the circular permutations $\sigma$ of $n$ objects (those with a single cycle through all $n$
-points). Then
-$$\exp C^{r+}(x,u) =
-A(x,u) \exp\Bigl(-u - x \sum_{i=1}^{r-1} A_i(x)\, \frac{u^{i+1}}{(i+1)!}\Bigr).$$
-
-This is the identity
-$C^{r+}(x,u) = \ln\bigl(A(x,u) \exp(-u - x \sum_{i=1}^{r-1} A_i(x)\, u^{i+1}/(i+1)!)\bigr)$
-written in exponential form.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 9 (`jis-2025-25.5.7-thm-9`). -/
-public theorem_wanted exp_circularRPlusPermEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (r : ℕ) (hr : 2 ≤ r) :
-    PowerSeries.subst
-        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ r + 1 ≤ n) x 1)
-        (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1 *
-        PowerSeries.subst
-          (-(PowerSeries.X + ∑ i ∈ Finset.Icc 1 (r - 1),
-            PowerSeries.C ((((i + 1).factorial : ℚ)⁻¹) •
-              (x * ∑ σ : Equiv.Perm (Fin i), x ^ excedanceCount i σ)) *
-              PowerSeries.X ^ (i + 1)))
-          (PowerSeries.exp R)
 
 /-- **Logarithm of the generating function of permutations with short cycles.** Let $R$ be a
 commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$ an integer, and work with formal power
