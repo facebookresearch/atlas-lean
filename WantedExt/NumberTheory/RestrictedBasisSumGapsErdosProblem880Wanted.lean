@@ -9,7 +9,10 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.RestrictedBasisSumGapsErdosProblem880
-public import WantedExt.Combinatorics.SumsetPartitionErdosProblem741Wanted
+public import Mathlib.Order.CompletePartialOrder
+public import MathlibExt.Combinatorics.Additive.Basis
+public import MathlibExt.Combinatorics.Additive.UpperDensitySumsetPartition
+public import MathlibExt.Combinatorics.SumsetPartitionErdosProblem741
 
 /-!
 # Gaps between sums of distinct elements of a basis (Erdős Problem 880)
