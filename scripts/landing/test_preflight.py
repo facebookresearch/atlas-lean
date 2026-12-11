@@ -776,6 +776,16 @@ class CheckCodeTests(unittest.TestCase):
             data_naming_other_files(records, reader)
         self.assertEqual(read.count("one"), 2)
 
+    def test_nothing_in_the_engine_is_data(self):
+        # AutoformBot's engine is code, its Markdown prompts and its Lean probes included.
+        for path in ("autoform/autoform_cli/work_loop/prompts/author.md", "autoform/autoform_cli/probes/x.lean",
+                     "autoform/autoform_cli/work_loop/statement_facts.lean", "autoform/README.md",
+                     "autoform/autoform_cli/graph.py"):
+            with self.subTest(path=path):
+                self.assertFalse(preflight.is_data(path))
+        self.assertTrue(preflight.is_data("docs/graph/rules.md"))
+        self.assertTrue(preflight.is_data("MathlibExt/Foo.lean"))
+
     def test_the_repositorys_data_is_data(self):
         """The files that change with nearly every merge on main are data, and the checkers that the
         required workflows run are code, at this repository's own HEAD."""

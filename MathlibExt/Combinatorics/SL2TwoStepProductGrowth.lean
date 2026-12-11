@@ -249,11 +249,8 @@ private lemma exists_eigenvector_unip [hp : Fact p.Prime] [FiniteDimensional ℂ
   have hxeq : A (x : V) = ζ • (x : V) := by
     simpa using congrArg Subtype.val hx.apply_eq_smul
   have hx0 : (x : V) ≠ 0 := fun h => hx.2 (Subtype.ext h)
-  have hpow : ∀ k : ℕ, (A ^ k) (x : V) = ζ ^ k • (x : V) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hxeq, map_smul, ih, smul_smul, ← pow_succ']
+  have hxA : Module.End.HasEigenvector A ζ (x : V) :=
+    ⟨Module.End.mem_eigenspace_iff.mpr hxeq, hx0⟩
   refine ⟨ζ, ?_, ?_, x, hW'W x.2, hx0, hxeq⟩
   · rintro rfl
     obtain ⟨y, -, hyx⟩ := x.2
@@ -275,7 +272,7 @@ private lemma exists_eigenvector_unip [hp : Fact p.Prime] [FiniteDimensional ℂ
     rcases smul_eq_zero.mp h2 with h3 | h3
     · exact hp.out.ne_zero (by exact_mod_cast h3)
     · exact hx0 h3
-  · have h := hpow p
+  · have h := hxA.pow_apply p
     rw [hAp, one_apply_eq_self] at h
     have h2 : (ζ ^ p - 1) • (x : V) = 0 := by
       rw [sub_smul, ← h, one_smul, sub_self]
@@ -327,11 +324,8 @@ private theorem half_pred_le_finrank [hp : Fact p.Prime] [FiniteDimensional ℂ 
     exact hfix v hv fun g => fixed_of_unip_fixed ρ W hW h g v hv
   obtain ⟨ζ, hζ1, hζp, x, hxW, hx0, hxeq⟩ := exists_eigenvector_unip ρ W hW w hwW hw
   have hprim : IsPrimitiveRoot ζ p := IsPrimitiveRoot.iff_orderOf.mpr (orderOf_eq_prime hζp hζ1)
-  have hpowx : ∀ k : ℕ, (ρ (unip p 1) ^ k) x = ζ ^ k • x := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hxeq, map_smul, ih, smul_smul, ← pow_succ']
+  have hxA : Module.End.HasEigenvector (ρ (unip p 1)) ζ x :=
+    ⟨Module.End.mem_eigenspace_iff.mpr hxeq, hx0⟩
   set S := (Finset.univ.filter (fun a : ZMod p => a ≠ 0)).image (· ^ 2) with hS
   have hroot : ∀ q : S, ∃ a : ZMod p, ∃ ha : a ≠ 0, a ^ 2 = (q : ZMod p) := by
     intro q
@@ -353,7 +347,7 @@ private theorem half_pred_le_finrank [hp : Fact p.Prime] [FiniteDimensional ℂ 
         rw [haq q, ← unip_natCast, ZMod.natCast_zmod_val]
       simp only [B, v, μ, LinearMap.coe_restrict_apply, SetLike.val_smul]
       rw [← mul_apply_eq_comp, ← map_mul, unip_mul_diagInv, map_mul, mul_apply_eq_comp, hu,
-        map_pow, hpowx, map_smul]
+        map_pow, hxA.pow_apply, map_smul]
     · intro h
       apply hx0
       have h' := congrArg Subtype.val h

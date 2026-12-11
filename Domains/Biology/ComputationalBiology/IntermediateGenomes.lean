@@ -337,6 +337,30 @@ private theorem mem_of_reachable_of_closed {G : SimpleGraph V} {S : V → Prop}
   | nil => exact hu
   | cons hab _ ih => exact ih (hS _ _ hab hu)
 
+section Pair
+
+variable [DecidableEq V] {A B : V → V} {p : V}
+
+-- For genomes `A` and `B` covering all vertices, `{p, A p}` is a whole cycle of
+-- `A ∪ dcj B p (A p)`.
+theorem mem_pair_of_reachable_dcj (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hp : A p ≠ B p) {u w : V}
+    (h : (breakpointGraph A (dcj B p (A p))).Reachable u w) (hu : u = p ∨ u = A p) :
+    w = p ∨ w = A p := by
+  have hpq : p ≠ A p := (hAf p).symm
+  have hB'inv := dcj_involutive hB (hBf p) (hBf (A p)) hpq hp.symm
+  refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = A p) ?_ h hu
+  intro a b hab ha
+  rw [breakpointGraph_adj hA hB'inv] at hab
+  obtain ⟨-, h⟩ := hab
+  rcases ha with rfl | rfl <;> rcases h with h | h
+  · exact Or.inr h.symm
+  · exact Or.inr ((dcj_apply_left B a (A a)).symm.trans h).symm
+  · exact Or.inl (by rw [← h, hA])
+  · exact Or.inl ((dcj_apply_right hpq).symm.trans h).symm
+
+end Pair
+
 section Count
 
 variable [DecidableEq V]
@@ -466,18 +490,8 @@ theorem numCycles_dcj_split (hX : Function.Involutive X) (hY : Function.Involuti
     (reachable_right (X := X) (Y := Y) p).symm.trans
       ((reachable_left (X := X) (Y := Y) p).trans (reachable_right (X := X) (Y := Y) q))
   -- `{p, q}` is a whole cycle of `X ∪ Y'`
-  have hclosed : ∀ w, G'.Reachable p w → w = p ∨ w = q := by
-    intro w hw
-    refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = q) ?_ hw (Or.inl rfl)
-    intro a b hab ha
-    rw [hG'] at hab
-    obtain ⟨_, h | h⟩ := hab
-    · rcases ha with rfl | rfl
-      · exact Or.inr h.symm
-      · exact Or.inl (hqp.symm.trans h).symm
-    · rcases ha with rfl | rfl
-      · exact Or.inr (e1.symm.trans h).symm
-      · exact Or.inl (e2.symm.trans h).symm
+  have hclosed : ∀ w, G'.Reachable p w → w = p ∨ w = q := fun w hw =>
+    mem_pair_of_reachable_dcj hX hXf hY hYf hpq.symm hw (Or.inl rfl)
   have hnr : ¬ G'.Reachable p (Y p) := by
     intro h
     rcases hclosed _ h with h1 | h1
@@ -636,6 +650,17 @@ def IsICSIntermediate (A B M : V → V) : Prop :=
   ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
     (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
 
+/-- For a finite type `V` with decidable equality and fixed-point-free involutions `X` and `Y` on
+`V`, a chain of `numCycles Y Y - numCycles X Y` DCJs leads from `X` to `Y`. -/
+private theorem exists_chain_numCycles (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
+    ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
+      l.length = numCycles Y Y - numCycles X Y := by
+  have hle := numCycles_le_numCycles_self X Y
+  obtain ⟨l, hc, hl, hlen, -⟩ := exists_chain ⊤ hY hYf (fun _ => reachable_top)
+    (numCycles Y Y - numCycles X Y) X hX hXf (fun _ => reachable_top) (by omega)
+  exact ⟨l, hc.imp fun _ _ h => h.isDCJ, hl, hlen⟩
+
 -- For genomes `X` and `Y` covering all vertices, the DCJ distance formula on the circular
 -- breakpoint graph, `d(X, Y) = n - c(X, Y)`: the case
 -- without paths of the formula `d = N - (C + I/2)` of Bergeron, Mixtacki and Stoye (2006), as
@@ -644,13 +669,6 @@ theorem dcjDist_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
     dcjDist X Y = Nat.card V / 2 - numCycles X Y := by
   have h2 := two_mul_numCycles_self hY hYf
-  have hle := numCycles_le_numCycles_self X Y
-  have htop : ∀ u v : V, (⊤ : SimpleGraph V).Reachable u v := fun u v => by
-    by_cases h : u = v
-    · subst h; rfl
-    · exact ((top_adj u v).2 h).reachable
-  obtain ⟨l, hl1, hl2, hl3, -⟩ := exists_chain ⊤ hY hYf (fun v => htop _ _)
-    (numCycles Y Y - numCycles X Y) X hX hXf (fun v => htop _ _) (by omega)
   have hS : ∀ k ∈ {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
       l.length = k}, numCycles Y Y - numCycles X Y ≤ k := by
     rintro k ⟨l', h1, h2, rfl⟩
@@ -658,7 +676,7 @@ theorem dcjDist_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     omega
   have hmem : numCycles Y Y - numCycles X Y ∈ {k | ∃ l : List (V → V),
       (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧ l.length = k} :=
-    ⟨l, hl1.imp (fun _ _ h => h.isDCJ), hl2, hl3⟩
+    exists_chain_numCycles hX hXf hY hYf
   have : dcjDist X Y = numCycles Y Y - numCycles X Y :=
     le_antisymm (Nat.sInf_le hmem) (le_csInf ⟨_, hmem⟩ hS)
   omega
@@ -870,6 +888,27 @@ theorem mem_arc_of_reachable (hA : Function.Involutive A) (hB : Function.Involut
     · rw [← h3, hB] at e1; subst e1
       refine ⟨k', ?_, by omega, rfl⟩
       by_contra hk; exact h1 (Or.inl (by rw [show k' = a by omega]))
+
+/-- For fixed-point-free involutions `A` and `B` and a map `M` with `NoncrossingChords A B M`, let
+`a < b < c < 2 halfLen A B v` be steps of the walk from `v` with `M` moving the vertices at `a` and
+`b`, and the vertex at `c` equal to `M` of the vertex at `a`. Then `M` of the vertex at `b` is the
+vertex at some step strictly between `a` and `c`. -/
+private theorem exists_mem_arc_of_noncrossingChords (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) {M : V → V}
+    (hNC : NoncrossingChords A B M) {a b c : ℕ} (hMa : M (walk A B v a) ≠ walk A B v a)
+    (hMb : M (walk A B v b) ≠ walk A B v b) (hab : a < b) (hbc : b < c)
+    (hc : c < 2 * halfLen A B v) (hw : walk A B v c = M (walk A B v a)) :
+    ∃ j, a < j ∧ j < c ∧ walk A B v j = M (walk A B v b) := by
+  have hyx : walk A B v b ≠ walk A B v a := fun h => by
+    have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
+  have hyMx : walk A B v b ≠ M (walk A B v a) := fun h => by
+    rw [← hw] at h
+    have := walk_injOn hA hAf hB hBf (by omega) hc h; omega
+  have hxy : (breakpointGraph A B).Reachable (walk A B v a) (walk A B v b) :=
+    (reachable_walk hAf hBf a).symm.trans (reachable_walk hAf hBf b)
+  have h := hNC _ _ hMa hMb hyx hyMx hxy
+  rw [← hw] at h
+  exact mem_arc_of_reachable hA hB h ⟨b, hab, hbc, rfl⟩
 
 -- For genomes `A` and `B` covering all vertices, deleting the two ends of an adjacency `{p, A p}`
 -- that is not one of `B` leaves the rest of its cycle connected: `B p` and `B (A p)` stay
@@ -1096,24 +1135,6 @@ theorem delGraph_comm (X Y : V → V) (W : V → Prop) : delGraph X Y W = delGra
 omit [DecidableEq V] in
 theorem noncrossingChords_comm : NoncrossingChords A B M ↔ NoncrossingChords B A M := by
   simp only [NoncrossingChords, breakpointGraph_comm A B, delGraph_comm A B]
-
--- For genomes `A` and `B` covering all vertices, `{p, A p}` is a whole cycle of
--- `A ∪ dcj B p (A p)`.
-theorem mem_pair_of_reachable_dcj (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
-    (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hp : A p ≠ B p) {u w : V}
-    (h : (breakpointGraph A (dcj B p (A p))).Reachable u w) (hu : u = p ∨ u = A p) :
-    w = p ∨ w = A p := by
-  have hpq : p ≠ A p := (hAf p).symm
-  have hB'inv := dcj_involutive hB (hBf p) (hBf (A p)) hpq hp.symm
-  refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = A p) ?_ h hu
-  intro a b hab ha
-  rw [breakpointGraph_adj hA hB'inv] at hab
-  obtain ⟨-, h⟩ := hab
-  rcases ha with rfl | rfl <;> rcases h with h | h
-  · exact Or.inr h.symm
-  · exact Or.inr ((dcj_apply_left B a (A a)).symm.trans h).symm
-  · exact Or.inl (by rw [← h, hA])
-  · exact Or.inl ((dcj_apply_right hpq).symm.trans h).symm
 
 -- For genomes `A` and `B` covering all vertices, contracting a chord `{p, A p} = {p, M p}` of `M`
 -- that is not an adjacency of `B` keeps the adjacencies of `M` within cycles.
@@ -1396,17 +1417,8 @@ theorem exists_short_chord [Finite V] {A B M : V → V} (hA : Function.Involutiv
         rcases Nat.mod_two_eq_zero_or_one i with hi | hi
         · left; rw [← hw, walk_succ_of_even hi]
         · right; rw [← hw, walk_succ_of_odd hi]
-      · have hyx : walk A B v (i + 1) ≠ walk A B v i := fun h => by
-          have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
-        have hyMx : walk A B v (i + 1) ≠ M (walk A B v i) := fun h => by
-          rw [← hw] at h
-          have := walk_injOn hA hAf hB hBf (by omega) (by omega) h; omega
-        have hxy : (breakpointGraph A B).Reachable (walk A B v i) (walk A B v (i + 1)) :=
-          (reachable_walk hAf hBf i).symm.trans (reachable_walk hAf hBf (i + 1))
-        have h := hNC _ _ (hMf _) (hMf _) hyx hyMx hxy
-        rw [← hw] at h
-        obtain ⟨j', hj'1, hj'2, hj'3⟩ :=
-          mem_arc_of_reachable (a := i) (c := j) hA hB h ⟨i + 1, by omega, by omega, rfl⟩
+      · obtain ⟨j', hj'1, hj'2, hj'3⟩ := exists_mem_arc_of_noncrossingChords hA hAf hB hBf hNC
+          (hMf _) (hMf _) (Nat.lt_succ_self i) (by omega) hj hw
         have hj'b : j' ≠ i + 1 := fun h' => hMf (walk A B v (i + 1)) (by rw [← hj'3, h'])
         exact ih (j' - (i + 1)) (by omega) (i + 1) j' (by omega) (by omega) rfl hj'3
   obtain ⟨j, hj, hwj⟩ := exists_walk_of_reachable hA hB (hin v)
@@ -1883,17 +1895,8 @@ theorem isNCMatching_of_isChordDiagramOn [Finite V] (hA : Function.Involutive A)
     simp only [ha, ite_true] at hb ⊢
     have hbL : b < L := by have := (hp a).1; omega
     simp only [hbL, ite_true]
-    have hyx : walk A B v b ≠ walk A B v a := fun h => by
-      have := walk_injOn hA hAf hB hBf hbL ha h; omega
-    have hyMx : walk A B v b ≠ N (walk A B v a) := fun h => by
-      rw [← (hp a).2] at h
-      have := walk_injOn hA hAf hB hBf hbL (hp a).1 h; omega
-    have hxy : G.Reachable (walk A B v a) (walk A B v b) :=
-      (reachable_walk hAf hBf a).symm.trans (reachable_walk hAf hBf b)
-    have h := hNC _ _ (hne a) (hne b) hyx hyMx hxy
-    rw [← (hp a).2] at h
-    obtain ⟨j, hj1, hj2, hj3⟩ := mem_arc_of_reachable (a := a)
-      (c := pos A B v (N (walk A B v a))) hA hB h ⟨b, hab, hb, rfl⟩
+    obtain ⟨j, hj1, hj2, hj3⟩ := exists_mem_arc_of_noncrossingChords hA hAf hB hBf hNC (hne a)
+      (hne b) hab hb (hp a).1 (hp a).2
     rw [← hj3, pos_walk hA hAf hB hBf (by have := (hp a).1; omega)]
     exact ⟨hj1, hj2⟩
   · simp only [show ¬ i < L by omega, ite_false]
@@ -2034,15 +2037,9 @@ theorem exists_chain_dcjDist [Finite V] (hX : Function.Involutive X) (hXf : ∀ 
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) :
     ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
       l.length = dcjDist X Y := by
-  have htop : ∀ u v : V, (⊤ : SimpleGraph V).Reachable u v := fun u v => by
-    by_cases h : u = v
-    · subst h; rfl
-    · exact ((top_adj u v).2 h).reachable
   have h2 := two_mul_numCycles_self hY hYf
-  have hle := numCycles_le_numCycles_self X Y
-  obtain ⟨l, hc, hl, hlen, -⟩ := exists_chain ⊤ hY hYf (fun v => htop _ _)
-    (numCycles Y Y - numCycles X Y) X hX hXf (fun v => htop _ _) (by omega)
-  refine ⟨l, hc.imp fun _ _ h => h.isDCJ, hl, ?_⟩
+  obtain ⟨l, hc, hl, hlen⟩ := exists_chain_numCycles hX hXf hY hYf
+  refine ⟨l, hc, hl, ?_⟩
   rw [hlen, dcjDist_eq hX hXf hY hYf]
   omega
 

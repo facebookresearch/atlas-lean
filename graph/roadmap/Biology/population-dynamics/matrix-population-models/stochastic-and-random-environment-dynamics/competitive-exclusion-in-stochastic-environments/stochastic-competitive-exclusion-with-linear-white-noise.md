@@ -28,16 +28,6 @@ The source's claims beyond the statement above. Hening and Nguyen's Theorem 4.1 
 
 ## Expansion
 
-(Derived, not stated in the source; a conjectured sharpening.) The death rates $\alpha_i$ may have any sign. With $c$ as above, set $K := \big|\sum_{i=1}^n c_i(\alpha_i + \sigma_{ii}/2)\big| > 0$ and replace $c$ by $-c$ if needed so that $\sum_i c_i(\alpha_i + \sigma_{ii}/2) = K$. Then $\sum_{i : c_i > 0} c_i > 0$, and for every $x(0) \in (0, \infty)^n$, almost surely $\limsup_{t \to \infty} t^{-1}\ln \min_i x_i(t) \le -\alpha$ with $\alpha = K / \sum_{i : c_i > 0} c_i > 0$, independent of $x(0)$, so that at least one species goes extinct in the sense of Definition 3.1. The bound concerns the minimum density; it does not say which species is lost, which can depend on the path.
-
-Derived here, following the source's Appendix A, which concludes only that the limit superior is negative; the explicit rate is derived. Since $n > m$, there is a nonzero $c \in \mathbb{R}^n$ with $\sum_i c_i b_{ij} = 0$ for every resource $j$. By Itô's formula, with $g_i \equiv 1$,
-
-$$d \sum_i c_i \ln x_i = -\sum_i c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big)dt + \sum_i c_i\, dE_i,$$
-
-so the resource terms cancel exactly and $\sum_i c_i \ln x_i(t)$ is a Brownian motion with constant drift $-K$, whence $t^{-1}\sum_i c_i \ln x_i(t) \to -K$ almost surely. The growth conditions on $R_j$ and $b_{ij}$ give a Lyapunov bound that keeps the process from escaping to infinity, $\limsup_{t\to\infty} t^{-1}\ln\|x(t)\| \le 0$ almost surely (Appendix A, equation (A.2), via Hening and Nguyen 2018). Hence $\sum_{c_i > 0} c_i \ln x_i(t) \le -Kt + \sum_{c_i < 0} |c_i| \ln x_i(t) \le -Kt + o(t)$; in particular some $c_i$ is positive, and since $\ln \min_k x_k \le \ln x_i$ for each $i$, $\big(\sum_{c_i > 0} c_i\big)\ln \min_k x_k(t) \le -Kt + o(t)$, which is the stated bound. The noise raises each effective death rate from $\alpha_i$ to $\alpha_i + \sigma_{ii}/2$, but leaves the linear dependence on resources intact, which is what makes exclusion survive. The deterministic version ($\Sigma = 0$, with the same nondegeneracy $\sum_i c_i \alpha_i \ne 0$) is the classical principle that $n$ species cannot coexist on $m < n$ resources.
-
-(Derived, not stated in the source.) The nondegeneracy $K > 0$ cannot be dropped. For $n = 2$, $m = 1$, $R = 2 - x_1 - x_2$, $\alpha_i = 0$, $b_{i1} = 1$ and $\Sigma = 0$, the null vector is $c = (1, -1)$, $K = 0$, and $(1, 1)$ is a positive equilibrium (every point of $x_1 + x_2 = 2$ is one): neither species disappears.
-
 (The source's Example 4.1, in our words, not a quote.) Linear noise can still change which species wins. For two species on one resource $R = \bar R - a_1x_1 - a_2x_2$ with $a_j, b_i > 0$, $\mu_i = -\alpha_i + b_i \bar R$, $\beta_{ij} = b_i a_j$ and $\Sigma = \operatorname{diag}(\sigma_1^2, \sigma_2^2)$, $\mu_i > \sigma_i^2/2$, species 1 wins and species 2 goes extinct almost surely when $\frac{\mu_1}{b_1}\big(1 - \frac{\sigma_1^2}{2\mu_1}\big) > \frac{\mu_2}{b_2}\big(1 - \frac{\sigma_2^2}{2\mu_2}\big)$, and the reverse holds when the inequality is reversed; noise can thus overturn the deterministic winner $\mu_1/b_1 > \mu_2/b_2$.
 
 ## Sources

@@ -16,10 +16,6 @@ The source's claims beyond the statement above. Ketkar, Klappenecker, Kumar and 
 
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 
-## Expansion
-
-For $q = 2$ these are the qubit Pauli operators $X^a Z^b$ up to phase. When $p = 2$ the phases $\omega^c = \pm 1$ do not suffice to build stabilizers: for $n = 1$ and $q = 2$ the vector $(1, 1)$ lifts only to $\pm XZ$, which square to $-I$. Stabilizer codes in characteristic $2$ therefore use the extension $\tilde G_n$ of $G_n$ by the phases $i^c$, which contains $iXZ = Y$; this extension is a convention of this page, not part of Ketkar et al.'s definition of $G_n$ (derived, not stated in the source).
-
 ## Sources
 
 - A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070, Section II (Section 2 of the arXiv copy), the definitions of $X(a)$ and $Z(b)$, Lemma 1, Corollary 4 and Lemma 5.
