@@ -8,10 +8,10 @@ Here the second derivative is taken in each coordinate. In the mass–spring not
 
 ## Depends on
 
-- [Matrix Operator](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/matrix-operator.md): a real matrix acts on the displacement or force column.
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md): the mass matrix is invertible.
-- [Stiffness matrix of a finite spring network](../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/stiffness-matrix.md): the linked stiffness matrix has the opposite sign to Lebl’s $K$, since here $Kx$ is the restoring force on the right.
+- [Matrix Operator](../../linear-systems-and-fundamental-matrices/matrix-operator.md): a real matrix acts on the displacement or force column.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md): the mass matrix is invertible.
+- [Stiffness matrix of a finite spring network](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/stiffness-matrix.md): the linked stiffness matrix has the opposite sign to Lebl’s $K$, since here $Kx$ is the restoring force on the right.
 
 ## Sources
 
