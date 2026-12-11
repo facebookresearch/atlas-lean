@@ -27,8 +27,9 @@ namespace RealSeries
 /-- **Spikes at the cubes.** At index $j=k^3$ the real sequence has value $k$, and at every
 noncube it has value zero. Indices $j,k$ are nonnegative integers, so the initial value is zero.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.11(c), p. 111. This is the partial-sum sequence obtained from the stated terms. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.11(c), p. 111. This is the
+partial-sum sequence obtained from the stated terms. -/
 noncomputable def cubeSpike (j : ℕ) : ℝ :=
   if (Nat.nthRoot 3 j) ^ 3 = j then (Nat.nthRoot 3 j : ℝ) else 0
 
@@ -37,8 +38,8 @@ where $s_{k^3}=k$ for $k\ge 0$ and all other $s_j$ are zero. Thus the term with 
 index $j$ is the difference between the spike values at $j+1$ and $j$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.11(c), p. 111, gives $+k$ at the positive cubes $k^3$ and $-k$ one place later;
-the definition here records the same terms by differences. -/
+Exercise 2.6.11(c) (posed as an exercise), p. 111, gives $+k$ at the positive cubes $k^3$ and $-k$
+one place later; the definition here records the same terms by differences. -/
 noncomputable def cubeSpikeTerm (j : ℕ) : ℝ := cubeSpike (j + 1) - cubeSpike j
 
 private theorem spike_cube (k : ℕ) : cubeSpike (k ^ 3) = k := by
@@ -73,8 +74,9 @@ private theorem before_cube {k : ℕ} (hk : 0 < k) : cubeSpike (k ^ 3 - 1) = 0 :
 the first $N$ terms of the series with $+k$ at $k^3$ and $-k$ at $k^3+1$ for positive $k$ is
 $k$ if $N=k^3$, and zero otherwise (including the empty sum at $N=0$).
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.11(c), p. 111. The partial-sum formula is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.11(c), p. 111. The
+partial-sum formula is derived here. -/
 theorem sum_range_cubeSpikeTerm (N : ℕ) : ∑ k ∈ range N, cubeSpikeTerm k = cubeSpike N := by
   simp only [cubeSpikeTerm, sum_range_sub, spike_zero, sub_zero]
 
@@ -82,8 +84,9 @@ theorem sum_range_cubeSpikeTerm (N : ℕ) : ∑ k ∈ range N, cubeSpikeTerm k =
 $+k$ at $k^3$ and $-k$ at $k^3+1$ for positive integers $k$ are unbounded above, as are its
 ordered partial sums. The partial sums do not have a finite real limit.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.11(c), p. 111. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.11(c), p. 111. The stronger
+assertion of unboundedness above is derived here. -/
 private theorem cubeSpikeTerm_unbounded_and_divergent : ¬ BddAbove (Set.range cubeSpikeTerm) ∧
     ¬ BddAbove (Set.range fun N => ∑ k ∈ range N, cubeSpikeTerm k) ∧
     ¬ ∃ L : ℝ, Tendsto (fun N => ∑ k ∈ range N, cubeSpikeTerm k) atTop (𝓝 L) := by
@@ -132,8 +135,8 @@ private theorem mass_le (N : ℕ) : (∑ j ∈ range (N + 1), cubeSpike j) ≤
 $k^3$, $-k$ at $k^3+1$ for positive integers $k$, and zero elsewhere, write $s_j$ for the sum
 of the first $j$ terms. The means $(s_1+\cdots+s_N)/N$ tend to zero as $N\to\infty$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.11(c), p. 111. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.11(c), p. 111. -/
 private theorem tendsto_cesaroMean_cubeSpikeTerm :
     Tendsto (cesaroMean (fun j => ∑ k ∈ range (j+1), cubeSpikeTerm k)) atTop (𝓝 0) := by
   let R (n : ℕ) := Nat.nthRoot 3 (n+1)
@@ -167,7 +170,8 @@ and $s_N$ has no finite real limit. Nevertheless $(s_1+\cdots+s_N)/N$ tends to z
 $N\to\infty$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.11(c), p. 111, states unboundedness; the spikes exhibit unboundedness above. -/
+Exercise 2.6.11(c) (posed as an exercise), p. 111, asks for unboundedness; unboundedness above is
+derived here from the spikes. -/
 theorem cubeSpikeTerm_divergent_cesaro_zero :
     ¬ BddAbove (Set.range cubeSpikeTerm) ∧
     ¬ BddAbove (Set.range fun N => ∑ k ∈ range N, cubeSpikeTerm k) ∧
