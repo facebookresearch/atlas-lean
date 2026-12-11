@@ -20,13 +20,16 @@ import MathlibExt.Analysis.ODE.GatedOrthantInvariance
 import MathlibExt.Analysis.ODE.RectangularInvariant
 
 /-!
-# Multitype birth–death branching and the backward master equations
+# Multitype birth–death no-sample and tree-edge ODEs
 
-Time in the differential equations below is **age before the present**, `u = T - t`:
-`d/du` is the paper's `-d/dt`. The no-sample probability is not the probability
-that the population dies out. A sample rules out the no-sample event even if the
-lineage survives sampling. The companion unknown is a density, not a probability;
-it has an invariant nonnegative orthant, not an invariant unit box.
+Time is **age before the present**, `u = T - t`, so `d/du` is the paper's `-d/dt`.
+On each constant-rate epoch, the no-sample field is a polynomial in the state `p`;
+its directional derivative in `g` is the tree-edge field. The unit box is invariant for
+solutions `p`, whereas nonnegativity, not a unit upper bound, is preserved for `g`.
+
+These are results about the deterministic ODEs. Evaluating the marked generator gives
+the right-hand side of equation (2). This does not construct a law on branching paths or
+prove that the probability of leaving no sampled descendants solves that equation.
 
 Sources: D. Kühnert, T. Stadler, T. G. Vaughan and A. J. Drummond,
 “Phylodynamics with Migration: A Computational Framework to Quantify Population Structure
@@ -148,10 +151,11 @@ def Rates.noSampleField [Fintype ι] (R : Rates ι) (p : ι → ℝ) (i : ι) : 
   -(R.totalRate i) * p i + (∑ j, (R.birth i j : ℝ) * p i * p j) +
     (∑ j, (R.migration i j : ℝ) * p j) + R.death i
 
-/-- On a finite type space, applying the marked generator to the product of descendant
-no-sample weights for an unmarked jump, and zero for a marked jump, gives equation (2)
-for every real weight vector and every removal probability. In particular the removal
-probability cancels even though the sampling intensity remains in the total rate.
+/-- On a finite type space, let `p` be any real weight vector and let the removal probability
+lie in `[0,1]`. The marked lineage generator on the product of child weights for an unmarked
+jump (zero for a marked jump) equals the polynomial on the right-hand side of equation (2).
+The removal probability cancels; the sampling rate remains in the total rate. This algebraic
+identity uses no time-dependent trajectory or stochastic path law.
 
 Sources: Kühnert et al. (2016), first-step argument for equation (2), doi:10.1093/molbev/msw064. -/
 theorem Rates.generator_noSample [Fintype ι] (R : Rates ι) (r : Icc (0 : ℝ) 1)
@@ -242,18 +246,28 @@ theorem EdgeEnd.boundary_nonneg [Fintype ι] [DecidableEq ι] (e : EdgeEnd ι) (
       (add_nonneg (mul_nonneg (v i).coe_nonneg (w j).coe_nonneg)
         (mul_nonneg (v j).coe_nonneg (w i).coe_nonneg))
 
-/-- For finitely many types, combine the root-edge density `g` with root-type weights `h`
-by `∑ᵢ hᵢ gᵢ`. The weights are nonnegative and sum to one; the density supplied here is
-evaluated at the age of the origin. Uniform or nonuniform root-type laws are allowed.
+/-- Given finitely many types, nonnegative weights `h` summing to one, and arbitrary real
+values `g`, the root-weighted sum is `∑ᵢ hᵢ gᵢ`. For nonnegative root-edge densities at the
+age of the origin, this is the root mixture; the definition alone imposes no sign on `g`.
 
 Sources: Kühnert et al. (2016), “The Probability Density f of a Tree”, doi:10.1093/molbev/msw064. -/
-def rootDensity [Fintype ι] (h : {w : ι → ℝ≥0 // ∑ i, w i = 1}) (g : ι → ℝ) : ℝ :=
+def rootWeightedSum [Fintype ι] (h : {w : ι → ℝ≥0 // ∑ i, w i = 1}) (g : ι → ℝ) : ℝ :=
   ∑ i, (h.val i : ℝ) * g i
 
-/-- A no-sample trajectory on a finite-type skyline starts at age zero with coordinates
-`1 - ρᵢ` (one if there is no present sampling). In each closed age interval its within-interval
-derivative is equation (2). The same trajectory on both sides of each knot enforces matching
-values, but not matching derivatives, when the rates change.
+/-- For finitely many types with nonnegative root-type weights summing to one, the root
+mixture is nonnegative if the supplied root-edge value is nonnegative for every type.
+
+Sources: derived here from Kühnert et al. (2016), “The Probability Density f of a Tree”,
+doi:10.1093/molbev/msw064. -/
+theorem rootDensity_nonneg [Fintype ι] (h : {w : ι → ℝ≥0 // ∑ i, w i = 1}) {g : ι → ℝ}
+    (hg : ∀ i, 0 ≤ g i) : 0 ≤ rootWeightedSum h g :=
+  Finset.sum_nonneg fun i _ => mul_nonneg (h.val i).coe_nonneg (hg i)
+
+/-- A real-vector trajectory `p` satisfies the deterministic no-sample ODE on a finite-type
+skyline if its coordinates at age zero are `1 - ρᵢ` (one without present sampling) and its
+derivative within each closed age interval equals the field in equation (2). Using one function
+at every knot matches its values, not necessarily its derivatives. This predicate is an ODE
+condition, not a claim that `p` is a probability under a branching-process law.
 
 Sources: Kühnert et al. (2016), equation (2), doi:10.1093/molbev/msw064; `1-ρᵢ` is the
 complement of present sampling, generalizing the printed terminal value one. -/

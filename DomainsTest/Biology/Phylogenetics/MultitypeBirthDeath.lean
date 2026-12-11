@@ -63,4 +63,15 @@ example : (EdgeEnd.sampledAncestor (0 : Fin 2) (fun _ => 7)).boundary twoTypes 1
     (fun _ => 0) (fun _ => 0) 0 = 0 := by
   norm_num [EdgeEnd.boundary]
 
+-- The root mixture of (0, 4) with type weights (1/4, 3/4) is 3, not a probability.
+example : rootWeightedSum (ι := Fin 2)
+    ⟨fun i => if i = 0 then 1 / 4 else 3 / 4, by norm_num [Fin.sum_univ_two]⟩
+    (fun i => if i = 0 then 0 else 4) = 3 := by
+  norm_num [rootWeightedSum, Fin.sum_univ_two]
+
+-- The edge boundary supplies the exact sign hypothesis for the root mixture.
+example (h : {w : Fin 2 → ℝ≥0 // ∑ i, w i = 1}) :
+    0 ≤ rootWeightedSum h ((EdgeEnd.serialLeaf 0).boundary twoTypes 1 (fun _ => 0) (fun _ => 0)) :=
+  rootDensity_nonneg h ((EdgeEnd.serialLeaf 0).boundary_nonneg twoTypes 1 (fun _ => 0) (fun _ => 0))
+
 end MultitypeBirthDeathTest
