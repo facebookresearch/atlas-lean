@@ -29,10 +29,10 @@ variable {α : Type*}
 letters $x_i,y_i$, such that $x_1\cdots x_n$ is in the first language and $y_1\cdots y_n$ in the
 second.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4 (Nondeterministic Automata), p. 19 (PDF p. 78), Exercise 7(d),
-for the binary alphabet. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 7(d), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise defines alternating interleaving on equal-length binary words and asks for closure.
+The operation on arbitrary alphabets is defined here. -/
 def perfectShuffle (L K : Language α) : Language α :=
   {w | ∃ x ∈ L, ∃ y ∈ K, x.length = y.length ∧ x.interleave y = w}
 
@@ -143,10 +143,10 @@ theorem IsRegular.perfectShuffle {L K : Language α} (hL : L.IsRegular) (hK : K.
 whose subsequence of letters in positions $2,4,6,\ldots$ belongs to $L$ form a regular language.
 The words may have even or odd length.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4 (Nondeterministic Automata), p. 19 (PDF p. 78), Exercise 6(o),
-for finite alphabets; the arbitrary-alphabet closure is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(o), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of the inverse image of even-position projection. The proof here
+works on arbitrary alphabets, including odd-length inputs. -/
 theorem IsRegular.evenPositions_preimage {L : Language α} (hL : L.IsRegular) :
     Language.IsRegular (evenPositions ⁻¹' L) := by
   have h : evenPositions ⁻¹' L = (selector false Set.univ).preimage L := by
@@ -196,10 +196,10 @@ private theorem projectionNFA_spec {σ : Type*} (M : DFA α σ) (S : Set σ) (v 
 $2,4,6,\ldots$ of the words of a regular language form a regular language, including the projections
 of words of odd length.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4 (Nondeterministic Automata), p. 19 (PDF p. 78), Exercise 6(n),
-for finite alphabets; the arbitrary-alphabet closure is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(n), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of the even-position image. The proof here works on arbitrary
+alphabets and includes odd-length inputs. -/
 theorem IsRegular.evenPositions_image {L : Language α} (hL : L.IsRegular) :
     Language.IsRegular (evenPositions '' L) := by
   classical
