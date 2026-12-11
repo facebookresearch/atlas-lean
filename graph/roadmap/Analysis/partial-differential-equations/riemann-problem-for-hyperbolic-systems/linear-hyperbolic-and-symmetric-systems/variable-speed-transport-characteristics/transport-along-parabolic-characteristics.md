@@ -22,4 +22,4 @@ For prescribed initial values $u(x,0)=f(x)$ with $f\in C^1(\mathbb R)$ the uniqu
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=38), University of Toronto APM346 textbook, §2.1.1, (2.1.1)–(2.1.2), printed p. 27, and §2.1.3, Example 2.1.1, p. 28; the final comparison of initial lines in Example 2.1.2, p. 29.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=38), University of Toronto APM346 textbook, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.1, (2.1.1)–(2.1.2), printed p. 27, and §2.1.3, Example 2.1.1, p. 28; the final comparison of initial lines in Example 2.1.2, p. 29.
