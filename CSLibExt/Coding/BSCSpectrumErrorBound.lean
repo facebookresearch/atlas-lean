@@ -23,9 +23,16 @@ probability $f\in[0,1]$ has conditional block error at most the sum of $A(w)\bet
 weights, where $A(w)$ counts codewords of weight $w$ and $\beta=2\sqrt{f(1-f)}$. The bound holds for
 every transmitted codeword and for every resolution of likelihood ties.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
-Version 7.2, fourth printing March 28, 2005, §§13.8–13.9, (13.24)–(13.25), pp. 215–216.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003).
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Exercise IV.31(a), p. 469, asks for an average-error bound summed over
+ordered pairs of distinct codewords, using the Bhattacharyya distance. Here the bound is
+conditional on each transmitted word. Its weight-spectrum form for a binary linear code covers
+all crossover probabilities and all maximum-likelihood tie choices.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+The statement and proof here are this formalization’s own. -/
 public theorem bsc_spectrum_error_bound {n : ℕ} (C : LinearCode (ZMod 2) (Fin n))
     [Fintype C] (f : ℝ) (hf : f ∈ Set.Icc 0 1) (d : (Fin n → ZMod 2) → C) (c : C) :
     let k := fun a b : ZMod 2 => if a = b then 1-f else f
