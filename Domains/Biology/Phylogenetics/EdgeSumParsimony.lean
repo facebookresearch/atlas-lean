@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Fin.Rev
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.ConditionallyCompleteLattice.Indexed
+import Mathlib.Data.Fintype.Order
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -277,8 +277,9 @@ Sources: Kannan and Wheeler (2012), “Maximum Parsimony”, criterion P₁. -/
 noncomputable def softwiredCost (C : S → S → ℝ) (x : ∀ v, N.State χ v) : ℝ :=
   ⨅ s, ∑ e ∈ N.displayedEdges s, C (x e.1).val (x e.2).val
 
-/-- For a finite nonempty alphabet the softwired score is the minimum of `P₁(x)` over all
-extensions `x` of the leaf character, using the real substitution costs `C`.
+/-- The real infimum of `P₁(x)` over extensions `x` of the leaf character using costs `C`.
+It is an attained minimum on finite nonempty alphabets; otherwise this is the totalized real
+infimum, not a claim that an optimum exists.
 
 Sources: Kannan and Wheeler (2012), “Maximum Parsimony”, optimization of P₁. -/
 noncomputable def softwiredScore (C : S → S → ℝ) : ℝ := ⨅ x, N.softwiredCost χ C x
@@ -298,24 +299,32 @@ Sources: Kannan and Wheeler (2012), “Maximum Parsimony”, criterion P₂. -/
 noncomputable def hardwiredCost (C : S → S → ℝ) (x : ∀ v, N.State χ v) : ℝ :=
   N.splitCost χ C x fun r => (x (some r.val)).val
 
-/-- For a finite nonempty alphabet the hardwired parsimony score is the minimum of the
-all-edge sum `P₂(x)` over extensions `x` of the given leaf character, for real costs `C`.
+/-- The real infimum of the all-edge sum `P₂(x)` over extensions of the leaf character for
+real costs `C`. It is an attained minimum on finite nonempty alphabets; otherwise this uses
+the totalized real infimum without asserting attainment.
 
 Sources: Kannan and Wheeler (2012), “Maximum Parsimony”, optimization of P₂. -/
 noncomputable def hardwiredScore (C : S → S → ℝ) : ℝ := ⨅ x, N.hardwiredCost χ C x
-
-private lemma min_le {I : Type*} [Finite I] (f : I → ℝ) (i : I) : (⨅ j, f j) ≤ f i := by
-  let : Nonempty I := ⟨i⟩
-  obtain ⟨a, ha⟩ := Finite.exists_min f
-  exact ciInf_le ⟨f a, by rintro _ ⟨j, rfl⟩; exact ha j⟩ i
 
 local notation "argminₛ " f:arg => Classical.choose (Finite.exists_min f)
 
 private lemma min_eq_pick {I : Type*} [Finite I] [Nonempty I] (f : I → ℝ) :
     (⨅ j, f j) = f (argminₛ f) :=
-  le_antisymm (min_le f _) (le_ciInf (Finite.exists_min f).choose_spec)
+  le_antisymm (Finite.ciInf_le f _) (le_ciInf (Finite.exists_min f).choose_spec)
 
 variable [Finite S] [Nonempty S] (C : S → S → ℝ)
+
+/-- For finite nonempty alphabets the softwired and hardwired scores are both attained by
+extensions of the leaf character; the minimizing extensions may differ. For the softwired
+minimizer, a switching attains its displayed-tree edge sum as well.
+
+Sources: Kannan and Wheeler (2012), “Maximum Parsimony”; attainment by finiteness. -/
+theorem parsimony_minima_attained :
+    (∃ x s, N.softwiredScore χ C = N.softwiredCost χ C x ∧
+      N.softwiredCost χ C x = ∑ e ∈ N.displayedEdges s, C (x e.1).val (x e.2).val) ∧
+      ∃ y, N.hardwiredScore χ C = N.hardwiredCost χ C y := by
+  let x := argminₛ (N.softwiredCost χ C)
+  exact ⟨⟨x, _, min_eq_pick _, min_eq_pick _⟩, ⟨_, min_eq_pick _⟩⟩
 
 /-- Post-order Sankoff table at an admissible state `i` of `v`. For a designated child minimize
 `C i j + S_child(j)` over its admissible states; for every other outgoing edge minimize `C i j`
@@ -380,10 +389,10 @@ private lemma local_le (x : ∀ v, N.State χ v) (d : N.retic → S) (v : Option
   apply add_le_add <;> apply Finset.sum_le_sum
   · rintro ⟨w, hw⟩ _
     subst v
-    exact min_le _ (x (some w))
+    exact Finite.ciInf_le _ (x (some w))
   · rintro ⟨r, hr⟩ _
     subst v
-    exact min_le _ (d r)
+    exact Finite.ciInf_le _ (d r)
 
 omit [Nonempty S] in
 /-- For every extension `x` and independent second states `d` at the reticulations, the
@@ -393,7 +402,7 @@ alphabet. In particular the same holds for a single state at each reticulation.
 Sources: Kannan and Wheeler (2012), Lemma 1, equations (3)–(4). -/
 theorem lowerBound_le_splitCost (x : ∀ v, N.State χ v) (d : N.retic → S) :
     N.lowerBound χ C ≤ N.splitCost χ C x d := by
-  apply (min_le (N.sankoff χ C none) (x none)).trans
+  apply (Finite.ciInf_le (N.sankoff χ C none) (x none)).trans
   apply sub_nonneg.mp
   change 0 ≤ N.splitCost χ C x d - N.potential χ C x none
   rw [← N.gap χ C x d]
@@ -440,7 +449,7 @@ alphabet, for every real cost matrix `C`.
 Sources: Kannan and Wheeler (2012), Lemma 1 and Algorithm 2. -/
 theorem sankoff_bounds (x : ∀ v, N.State χ v) :
     N.lowerBound χ C ≤ N.hardwiredScore χ C ∧ N.hardwiredScore χ C ≤ N.hardwiredCost χ C x :=
-  ⟨le_ciInf fun y => N.lowerBound_le_splitCost χ C y _, min_le _ x⟩
+  ⟨le_ciInf fun y => N.lowerBound_le_splitCost χ C y _, Finite.ciInf_le _ x⟩
 
 /-- For a finite nonempty alphabet, the exact hardwired cost of the designated-parent
 traceback equals `S` plus the sum of `C i' j - C i' j'` over reticulations, where `i'` is the
@@ -537,8 +546,8 @@ theorem unit_switching_bounds [DecidableEq S] (s : N.retic → Bool) :
         ∑ r : N.retic, c (x (if s r then N.parent r else N.other r)).val (x (some r.val)).val := by
   intro c m
   obtain ⟨x, hx⟩ := Finite.exists_min (N.switchingCost χ c s)
-  have hm : m = N.switchingCost χ c s x := le_antisymm (min_le _ x) (le_ciInf hx)
-  refine ⟨x, hm.symm, le_ciInf (fun y => (min_le _ y).trans ?_), ?_⟩
+  have hm : m = N.switchingCost χ c s x := le_antisymm (Finite.ciInf_le _ x) (le_ciInf hx)
+  refine ⟨x, hm.symm, le_ciInf (fun y => (Finite.ciInf_le _ y).trans ?_), ?_⟩
   · rw [N.hardwiredCost_eq_switching_add χ c s]
     apply le_add_of_nonneg_right
     have hn (i j : S) : 0 ≤ c i j := by
@@ -546,7 +555,7 @@ theorem unit_switching_bounds [DecidableEq S] (s : N.retic → Bool) :
       split <;> norm_num
     exact Finset.sum_nonneg fun _ _ => hn _ _
   · rw [hm, ← N.hardwiredCost_eq_switching_add]
-    exact min_le _ x
+    exact Finite.ciInf_le _ x
 
 end Network
 end Phylogenetics.EdgeSumParsimony

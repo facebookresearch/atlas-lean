@@ -96,6 +96,7 @@ theorem IsRootedTree.suppressThrough {r : V} (h : G.IsRootedTree r) (kr : K r) :
   · intro v ne
     obtain hvr | ⟨p, _, e⟩ := (allReach v).cases_tail
     · exact (ne hvr).elim
-    · exact ⟨p, e, fun q eq => Subtype.ext (segment_source_unique G K uniq q.property p.property eq e)⟩
+    · refine ⟨p, e, fun q eq => Subtype.ext ?_⟩
+      exact segment_source_unique G K uniq q.property p.property eq e
 
 end Digraph
