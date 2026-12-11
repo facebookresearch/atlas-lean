@@ -25,7 +25,7 @@ pure second derivatives. Matrices act on column vectors; `v` represents a row fu
 @[expose] public section
 
 open Matrix Filter ContinuousLinearMap
-open scoped Matrix.Norms.Operator Topology
+open scoped Matrix.Norms.Elementwise Topology
 
 namespace PopulationGrowth
 
@@ -78,14 +78,20 @@ theorem entry_sensitivities (A Z : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w 
   have hW' : ContDiffAt ℝ 2 W (T 0) := by simpa using hW
   refine ⟨l ∘ T, W ∘ T, by simpa using l0, by simpa using W0,
     hl'.comp 0 T.contDiff.contDiffAt, hW'.comp 0 T.contDiff.contDiffAt, ?_, ?_, ?_⟩
-  · have tend : Tendsto T (𝓝 0) (𝓝 0) := by simpa using T.continuous.continuousAt (x := 0)
-    exact tend eqn
+  · have tend : Tendsto T (𝓝 0) (𝓝 0) := by simpa using (T.continuousAt (x := 0))
+    filter_upwards [tend eqn] with H hH
+    change (T (A + H)) (W (T H)) = l (T H) • W (T H) ∧ p (W (T H)) = 1
+    rw [map_add]
+    exact hH
   · intro i j
-    rw [fderiv_comp 0 (hl'.differentiableAt (by simp)) T.differentiableAt]
-    simpa [p, T.fderiv, pair_single] using (first (T (Matrix.single i j 1))).1.trans
-      (pair_single v w i j)
+    have dx := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ →L[ℝ] ℝ => M (Matrix.single i j 1))
+      ((hl'.differentiableAt (by simp)).hasFDerivAt.comp 0 T.hasFDerivAt).fderiv
+    refine dx.trans ?_
+    simpa only [ContinuousLinearMap.comp_apply, map_zero] using
+      ((first (T (Matrix.single i j 1))).1.trans (pair_single v w i j))
   · intro i j k l'
-    rw [SecondDifferential.comp_apply T.contDiff.contDiffAt hl']
+    refine (SecondDifferential.comp_apply (f := ⇑T) T.contDiff.contDiffAt hl'
+      (Matrix.single i j 1) (Matrix.single k l' 1)).trans ?_
     simp only [T.fderiv, map_zero, fderiv_const_apply, zero_apply, add_zero, second]
     exact congrArg₂ (· + ·) (pair_two v w Z i j k l') (pair_two v w Z k l' i j)
 
