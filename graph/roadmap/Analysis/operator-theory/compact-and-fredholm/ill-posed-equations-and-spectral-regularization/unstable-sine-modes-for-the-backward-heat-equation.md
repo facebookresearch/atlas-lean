@@ -29,7 +29,7 @@ Yet for every fixed $t>0$, $\sup_{x\in\mathbb R}|u_m(x,t)|\to\infty$ as $m\to\in
 
 ## Expansion
 
-Attach the exponential domination of every fixed power of the frequency in the initial derivative estimates of Hunter, §5.1.3, Example 5.6, p. 132.
+Attach the exponential domination of every fixed power of the frequency in the initial derivative estimates. Cited passage: Hunter, §5.1.3, Example 5.6, printed p. 132.
 
 ## Sources
 

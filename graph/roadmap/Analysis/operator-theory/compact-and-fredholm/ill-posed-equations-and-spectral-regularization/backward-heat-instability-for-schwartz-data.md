@@ -21,7 +21,7 @@ converge to zero in the Schwartz space $\mathcal S(\mathbb R)$ and give an examp
 
 ## Expansion
 
-Attach the initial Schwartz-seminorm bounds and the instability estimates for the Gaussian-weighted data in Hunter’s Example 5.6 (§5.1.3, p. 132; seminorms in §5.A, (5.72), p. 166).
+Attach the initial Schwartz-seminorm bounds and the instability estimates for Gaussian-weighted data. Cited passage: Hunter, §5.1.3, Example 5.6, printed p. 132; §5.A, (5.72), printed p. 166.
 
 ## Sources
 
