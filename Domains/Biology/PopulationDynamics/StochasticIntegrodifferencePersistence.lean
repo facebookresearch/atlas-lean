@@ -71,9 +71,9 @@ theorem linearized_mass_growth [Nonempty X] [μ.IsOpenPosMeasure]
     (u.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) hu hx
   have hV : 0 < μ.real univ := ENNReal.toReal_pos (isOpen_univ.measure_pos μ univ_nonempty).ne'
     (measure_ne_top _ _)
-  refine tendsto_integral_forwardProduct μ hV _ (mul_pos hs hk)
-    (mul_pos (hs.trans_le ((hR (e 0)).1.trans (hR (e 0)).2)) (hk.trans_le ?_)) ?_ hr hu hI
-  · exact ((hK (e 0) (x, x)).1.trans (hK (e 0) (x, x)).2)
+  have hS := hs.trans_le ((hR (e 0)).1.trans (hR (e 0)).2)
+  have hB := hk.trans_le ((hK (e 0) (x, x)).1.trans (hK (e 0) (x, x)).2)
+  refine tendsto_integral_forwardProduct μ hV _ (mul_pos hs hk) (mul_pos hS hB) ?_ hr hu hI
   · intro t v hv y
     let i := e t
     have hm : 0 ≤ ∫ z, v z ∂μ := integral_nonneg fun z => hv z
@@ -102,25 +102,25 @@ theorem log_growth (K : ℕ → C(X × X, ℝ)) (R : ℕ → ℝ) {r : ℝ} (hr 
   filter_upwards [eventually_ge_atTop 1] with n hn
   let a := ‖forwardProduct (fun t => R t • integralOperator μ (K t)) n‖
   change Real.log (a ^ (n : ℝ)⁻¹) = Real.log a / n
-  rcases (norm_nonneg _ : 0 ≤ a).eq_or_lt with hz | hp
-  · have hne : (n : ℝ)⁻¹ ≠ 0 := by positivity
-    simp [← hz, Real.zero_rpow hne]
-  · rw [Real.log_rpow hp, div_eq_inv_mul]
+  by_cases hz : a = 0
+  · have hne : (n : ℝ)⁻¹ ≠ 0 := inv_ne_zero (Nat.cast_ne_zero.mpr (by omega))
+    rw [hz, Real.zero_rpow hne, Real.log_zero, zero_div]
+  · rw [Real.log_rpow (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)), div_eq_inv_mul]
 
 /-- For two alternating dispersal steps on a compact finite-measure habitat with measurable
 opens, suppose both continuous kernels are nonnegative and each row integrates to at most
 one. For nonnegative annual multipliers `R₁,R₂`, if their two-stage linear product has a
-nonzero eigenprofile with nonnegative eigenvalue `λ`, then `λ ≤ R₁R₂` and its annualized
-growth `√λ` is at most `√(R₁R₂)`. This includes a positive principal eigenprofile; it is
+nonzero eigenprofile with nonnegative eigenvalue `ρ`, then `ρ ≤ R₁R₂` and its annualized
+growth `√ρ` is at most `√(R₁R₂)`. This includes a positive principal eigenprofile; it is
 not an identity for products of randomly chosen kernels.
 
 Sources: Jacobsen, Jin and Lewis, J. Math. Biol. 70 (2015), equations (26)–(28),
 https://doi.org/10.1007/s00285-014-0774-y. -/
 theorem two_stage_geometric_bound (K₁ K₂ : C(X × X, ℝ)) (h₁ : 0 ≤ K₁) (h₂ : 0 ≤ K₂)
     (hrow₁ : ∀ x, (∫ y, K₁ (x, y) ∂μ) ≤ 1) (hrow₂ : ∀ x, (∫ y, K₂ (x, y) ∂μ) ≤ 1)
-    {R₁ R₂ λ : ℝ} (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hλ : 0 ≤ λ) {u : C(X, ℝ)} (hu : u ≠ 0)
-    (heig : R₂ • (integralOperator μ K₂ (R₁ • integralOperator μ K₁ u)) = λ • u) :
-    λ ≤ R₁ * R₂ ∧ Real.sqrt λ ≤ Real.sqrt (R₁ * R₂) := by
+    {R₁ R₂ ρ : ℝ} (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hρ : 0 ≤ ρ) {u : C(X, ℝ)} (hu : u ≠ 0)
+    (heig : R₂ • (integralOperator μ K₂ (R₁ • integralOperator μ K₁ u)) = ρ • u) :
+    ρ ≤ R₁ * R₂ ∧ Real.sqrt ρ ≤ Real.sqrt (R₁ * R₂) := by
   have contract (K : C(X × X, ℝ)) (hK : 0 ≤ K) (hrow : ∀ x, (∫ y, K (x, y) ∂μ) ≤ 1)
       (v : C(X, ℝ)) : ‖integralOperator μ K v‖ ≤ ‖v‖ := by
     apply (ContinuousMap.norm_le _ (norm_nonneg _)).2
@@ -134,8 +134,8 @@ theorem two_stage_geometric_bound (K₁ K₂ : C(X × X, ℝ)) (h₁ : 0 ≤ K�
          _ ≤ ‖v‖ := by
            rw [integral_mul_const]
            simpa using mul_le_mul_of_nonneg_right (hrow x) (norm_nonneg v)
-  have bound : λ * ‖u‖ ≤ (R₁ * R₂) * ‖u‖ := by
-    calc λ * ‖u‖ = ‖λ • u‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hλ]
+  have bound : ρ * ‖u‖ ≤ (R₁ * R₂) * ‖u‖ := by
+    calc ρ * ‖u‖ = ‖ρ • u‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hρ]
          _ = _ := congrArg norm heig.symm
          _ ≤ R₂ * ‖R₁ • integralOperator μ K₁ u‖ := by
            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hR₂]
@@ -145,7 +145,8 @@ theorem two_stage_geometric_bound (K₁ K₂ : C(X × X, ℝ)) (h₁ : 0 ≤ K�
            exact mul_le_mul_of_nonneg_left
              (mul_le_mul_of_nonneg_left (contract K₁ h₁ hrow₁ u) hR₁) hR₂
          _ = _ := by ring
-  have h := (mul_le_mul_iff_left₀ (norm_pos_iff.mpr hu)).mp bound
+  have h : ρ ≤ R₁ * R₂ := le_of_not_gt fun hlt =>
+    (not_lt_of_ge bound) (mul_lt_mul_of_pos_right hlt (norm_pos_iff.mpr hu))
   exact ⟨h, Real.sqrt_le_sqrt h⟩
 
 /-- On a compact habitat with a finite measure and measurable opens, suppose the continuous
