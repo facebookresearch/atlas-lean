@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/NewtonInequalitiesRealRoots.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae70c221d15d77e6fdb27cfd5b48a576779ae8d0663da55e1485ac22e7915f8f", "rationale": "Prove newton_inequality_of_real_roots and move it from WantedExt/Combinatorics/Enumerative/FixedPointsKPermutationsWanted.lean, preserving its name, statement and docstring. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/FixedPointsKPermutationsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

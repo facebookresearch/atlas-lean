@@ -61,9 +61,9 @@ namespace MetaMathlibExt
 
 /-! ### Super pseudoprimes and examples from Section 3
 
-The super pseudoprime predicate (Definition 3.13 of the source), the rank of appearance and the
-other pseudoprime notions are imported from `MathlibExt`; this section keeps only the examples and
-the remaining wanted statements. -/
+The super pseudoprime predicate (generalising Definition 3.13 of the source), the rank of
+appearance and the other pseudoprime notions are imported from `MathlibExt`; this section keeps
+only the examples and the remaining wanted statements. -/
 
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime

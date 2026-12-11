@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/RectangularTorusHalfTurnEvenOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "08df96644417fad407d3c7bef94b6e55527008adfa4a241d63b9349a75221539", "rationale": "Prove rectangularTorus_r2_even_odd and move it from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean with its original name, statement, and docstring. Also: Update the reference to the renamed even-modulus reflection solution count."}
-  ]
-}

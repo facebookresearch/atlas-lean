@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/JustInfiniteIntermediateGrowthBranchKourovka15Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31aa1911df28a8137f9a85151ad032808326dc30f054cd22b1426df2a87a224c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_commit": "cfb30f9d489a58290923c9b0bcdf91933b6cf870", "upstream_sha256": "7bd0545e839b948b9080fb9031bc80656d026c8df4347823d9c8b04adef07590"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/NoWanderingDomainsRationalMapsAMR22Problem2062Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9afd6b2cf52e25cf5dfc3998f009a403986b4c48240e8217caae83f784a8a39", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e842dd2a1a10f8316b78c0a23b3feb6434b2406932f4c45fee978a06d75b85cc"}
-  ]
-}

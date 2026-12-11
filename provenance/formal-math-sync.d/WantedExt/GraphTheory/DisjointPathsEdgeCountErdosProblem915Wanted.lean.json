@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/DisjointPathsEdgeCountErdosProblem915Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e94c7ab110be61b4115d5d853fbf8c83a99dbdf8d4d60d4fa426fbe8b4b480bf", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "be7f00de47d46ecaa3e481d1e54e5271a08a643623595827cd0c9e21788fc8f2"}
-  ]
-}

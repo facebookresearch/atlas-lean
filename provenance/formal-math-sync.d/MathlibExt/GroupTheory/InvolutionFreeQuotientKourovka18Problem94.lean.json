@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/InvolutionFreeQuotientKourovka18Problem94.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "085c82022a99d5ad0c1f10989c440ec282b3c67d8405842a5ac30af588572ad2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: moved from WantedExt/GroupTheory/InvolutionFreeQuotientKourovka18Problem94Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict.", "upstream_sha256": "a2ce2303895ba55307ee7e36d38cc31c40cde0232556ca38e8edecb4af55dcac"}
-  ]
-}

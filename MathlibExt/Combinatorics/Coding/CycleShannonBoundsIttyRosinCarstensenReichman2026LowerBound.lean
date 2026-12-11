@@ -15,7 +15,8 @@ public import MathlibExt.Combinatorics.Coding.CycleCode
 
 The explicit length-ten code consists of a 359-by-359 product and two families of
 8-by-367 words. Kernel-checked separation certificates for its five-coordinate components
-prove independence; its cardinality gives the tenth-root capacity bound.
+prove independence (`ittyRosinCarstensenReichman2026Construction`); its cardinality gives
+the tenth-root capacity bound.
 
 Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, exact tenth-root rate.
 The base words are the Polak--Schrijver fifth-power 367-word construction,
@@ -176,8 +177,13 @@ private theorem encode_injective : Function.Injective encode := by
     exact Or.inl (by simpa only [encode, Fin.append_right] using congrFun h (Fin.natAdd 5 i))
 @[irreducible] private instance : Fintype Slot := inferInstance
 @[irreducible] private def slots : Finset Slot := Finset.univ
-private theorem construction :
-    ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ A.card = 134753 := by
+/-- **Itty–Rosin–Carstensen–Reichman code of dimension 10 for the 7-cycle.** There is a finite
+set $A$ of words of length $10$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
+$7$-cycle and has exactly $134753$ elements.
+
+Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, tenth-power construction. -/
+public theorem ittyRosinCarstensenReichman2026Construction :
+  ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ A.card = 134753 := by
   classical
   refine ⟨slots.map ⟨encode, encode_injective⟩, ?_, ?_⟩
   · apply isCycleCode_iff_eq_of_confusable.mpr
@@ -212,6 +218,7 @@ Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, exact tenth-root ra
 public theorem ittyRosinCarstensenReichman2026LowerBound :
   ENNReal.rpow 134753 ((10 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
     := by
-  exact cycleConstruction_implies_lowerBound 7 10 134753 (by decide) construction
+  exact cycleConstruction_implies_lowerBound 7 10 134753 (by decide)
+    ittyRosinCarstensenReichman2026Construction
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

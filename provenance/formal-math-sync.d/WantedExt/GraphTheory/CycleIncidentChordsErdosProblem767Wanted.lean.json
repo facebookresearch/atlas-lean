@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/CycleIncidentChordsErdosProblem767Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "641dd4711d694c32b664620334ad80450438b364b8d4182dec07b7c477bc8610", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6d4ac0c309f17fffab422af0ef0f1f1db345d2bedf80c63545758eede393fd6a"}
-  ]
-}

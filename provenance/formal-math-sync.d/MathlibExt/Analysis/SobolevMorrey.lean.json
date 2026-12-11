@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/SobolevMorrey.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "da5a53352096f70185d986f39c3de545c22826ea6dada754b1cb19a493060163", "rationale": "Moved from WantedExt/Analysis/SobolevMorreyWanted.lean when the wanted theorem was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/SobolevMorreyWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

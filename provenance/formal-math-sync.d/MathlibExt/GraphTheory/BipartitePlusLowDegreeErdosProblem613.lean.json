@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GraphTheory/BipartitePlusLowDegreeErdosProblem613.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62c90016acdf021656b93ea78d2fa02d14f348b82792451c45646e5862bfd205", "rationale": "Move the decomposition definition and prove its refutation using Pikhurko’s 16-vertex witness, preserving both names. Also: give the docstring of `bipartitePlusLowDegreeDecomposition_refuted` a neutral bold title naming the statement. Also: state the negated proposition in the docstring of `bipartitePlusLowDegreeDecomposition_refuted` before Pikhurko's instance."}
-  ]
-}

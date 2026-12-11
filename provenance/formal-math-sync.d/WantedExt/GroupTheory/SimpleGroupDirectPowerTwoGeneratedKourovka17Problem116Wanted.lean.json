@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SimpleGroupDirectPowerTwoGeneratedKourovka17Problem116Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1f35129f6b42fad7139be6c8b4872924090beadce0fc6a699e5f03e8914aa6ad", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "97dc2740a6a891e2bda3422ee8bab70be8bf58041ed62ef881a77bcdc39ce986"}
-  ]
-}

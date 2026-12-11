@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Spherical/SphericalLawOfCosines.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49a701607ddb5951a86ffe75b90a01493214de7bfd352da4ca3255d3242b0f0b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f9177ba1d15022d8ad5fed17f72eaff1aee7f769635022f95e9b6b60d3f4f51a"}
-  ]
-}

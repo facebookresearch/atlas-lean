@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.PathSizeRamseyLinearOWR1386Problem007Wanted
 /-!
 Source: Y. Kohayakawa (with V. Rödl and E. Tengan), in Combinatorics, Probability and Computing,
 Oberwolfach Reports 3 (2006), no. 48, p. 2914, Problem 1, DOI 10.4171/OWR/2006/48. UnsolvedMath
-record UM-30000603 (`OWR-1386-007`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-30000603 (`OWR-1386-007`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `r̂(P_n)` is the least number of edges of a graph `G` with `G → (P_n)₂`; the two limits are stated
 without it: `r̂(P_n)/n → ∞` says that for every `C` and all large `n` every graph arrowing `P_n` has
