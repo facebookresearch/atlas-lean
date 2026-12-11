@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import PhyslibExt.FluidDynamics.Hydraulics.PoiseuilleScaling
@@ -41,15 +40,13 @@ private def Model (L D α H₀ ΔP : ℝ) (μ : ℝ → ℝ → ℝ) (F Fstar : 
       let inlet (j : Vessel) (t : ℝ) := H j 0 t
       let outlet (j : Vessel) (t : ℝ) := H j L t
       let flux (j : Vessel) (t : ℝ) := Q j t * outlet j t
-      (∀ j x, x ∈ Icc 0 L → H j x 0 = inlet j 0) ∧
+      (∀ j x, x ∈ Icc 0 L → H j x 0 = outlet j 0) ∧
       (∀ j t, t ∈ time →
         IntervalIntegrable (velocity j) volume 0 t ∧
-        ((∫ u in 0..t, velocity j u) < L → outlet j t = outlet j 0) ∧
-        (L ≤ (∫ u in 0..t, velocity j u) → ∃ τ, 0 ≤ τ ∧ τ ≤ t ∧
-          (∫ u in t - τ..t, velocity j u) = L ∧ outlet j t = inlet j (t - τ))) ∧
-      (∀ j x t, x ∈ Ioo 0 L → t ∈ time → 0 < t → ∃ Ht Hx : ℝ,
-        HasDerivWithinAt (H j x) Ht time t ∧ HasDerivAt (fun y ↦ H j y t) Hx x ∧
-          Ht + velocity j t * Hx = 0) ∧
+        ∀ x ∈ Icc 0 L,
+          ((∫ u in 0..t, velocity j u) < x → H j x t = H j x 0) ∧
+          (x ≤ (∫ u in 0..t, velocity j u) → ∃ τ, 0 ≤ τ ∧ τ ≤ t ∧
+            (∫ u in t - τ..t, velocity j u) = x ∧ H j x t = inlet j (t - τ))) ∧
       (∀ t, t ∈ time →
         (∀ x ∈ Icc 0 L, H 0 x t = H₀ ∧ H 1 x t = H₀) ∧
         p 0 t - p 5 t = ΔP ∧ p 1 t - p 5 t = ΔP ∧
@@ -64,48 +61,56 @@ private def Model (L D α H₀ ΔP : ℝ) (μ : ℝ → ℝ → ℝ) (F Fstar : 
           p 2 t = (K 0 * p 0 t + K 2 * p 3 t + K 3 * p 4 t) / (K 0 + K 2 + K 3) ∧
           p 3 t = (K 1 * p 1 t + K 2 * p 2 t + K 4 * p 4 t) / (K 1 + K 2 + K 4) ∧
           p 4 t = (K 3 * p 2 t + K 4 * p 3 t + K 5 * p 5 t) / (K 3 + K 4 + K 5) ∧
-          Q 3 t + Q 4 t = Q 5 t ∧ inlet 5 t = (flux 3 t + flux 4 t) / Q 5 t ∧
+          Q 3 t + Q 4 t = Q 5 t ∧
+          (0 < t → inlet 5 t = (flux 3 t + flux 4 t) / Q 5 t) ∧
           if fromSecond then
             let f := F (Q 2 t / Q 1 t)
-            Q 0 t + Q 2 t = Q 3 t ∧ Q 1 t = Q 2 t + Q 4 t ∧ f ∈ Icc 0 1 ∧
-              inlet 3 t = (flux 0 t + flux 2 t) / Q 3 t ∧
-              inlet 2 t = flux 1 t / Q 2 t * f ∧
-              inlet 4 t = flux 1 t / Q 4 t * (1 - f)
+            Q 0 t + Q 2 t = Q 3 t ∧ Q 1 t = Q 2 t + Q 4 t ∧
+              (0 < t → f ∈ Icc 0 1 ∧
+                inlet 3 t = (flux 0 t + flux 2 t) / Q 3 t ∧
+                inlet 2 t = flux 1 t / Q 2 t * f ∧
+                inlet 4 t = flux 1 t / Q 4 t * (1 - f))
           else
             let f := Fstar (Q 2 t / Q 0 t)
-            Q 1 t + Q 2 t = Q 4 t ∧ Q 0 t = Q 2 t + Q 3 t ∧ f ∈ Icc 0 1 ∧
-              inlet 4 t = (flux 1 t + flux 2 t) / Q 4 t ∧
-              inlet 2 t = flux 0 t / Q 2 t * f ∧
-              inlet 3 t = flux 0 t / Q 3 t * (1 - f)) }
+            Q 1 t + Q 2 t = Q 4 t ∧ Q 0 t = Q 2 t + Q 3 t ∧
+              (0 < t → f ∈ Icc 0 1 ∧
+                inlet 4 t = (flux 1 t + flux 2 t) / Q 4 t ∧
+                inlet 2 t = flux 0 t / Q 2 t * f ∧
+                inlet 3 t = flux 0 t / Q 3 t * (1 - f))) }
 
 /-- The fixed-direction, six-vessel hematocrit transport model. The common length `L`, base
 diameter `D` and diameter ratio `α` are positive; vessels 1 and 4 have diameter `α * D`, and
 the others have diameter `D`. The two inlet vessels carry `H₀`, and each inlet is at the same
 constant pressure difference `ΔP` from the outlet. The time horizon `tEnd` may be infinite.
 
-Use `0` for the entrance coordinate of each vessel and `L` for its end. Enumerate the nodes in
-this order: first inlet, second inlet, the junction of 1–3–4, the junction of 2–3–5, the
-junction of 4–5–6, and the outlet. Vessels 1 and 2 enter the first two junctions from their
-respective inlets; 4 and 5 go from those junctions to the third, and 6 joins the third to the
-outlet. The orientation parameter is true when vessel 3 runs from the 2–3–5 junction to the
-1–3–4 junction. It stays fixed, and all six flows in these oriented coordinates are positive.
+Use `0` for the entrance coordinate of each vessel and `L` for its end. Vessel `k` is
+index `k - 1`. Enumerate the nodes in this order: first inlet, second inlet, the junction
+of 1–3–4, the junction of 2–3–5, the junction of 4–5–6, and the outlet. Vessels 1 and 2
+enter the first two junctions from their respective inlets; 4 and 5 go from those junctions
+to the third, and 6 joins the third to the outlet. The orientation parameter is true when
+vessel 3 runs from the 2–3–5 junction to the 1–3–4 junction. It stays fixed, and all six flows
+in these oriented coordinates are positive.
 
 At every time considered the pressure drop is `R * Q`, using Poiseuille resistance at radius
-half the diameter and viscosity equal to the spatial average of the given positive apparent
-viscosity `μ(H, diameter)`. The viscosity and velocity must be integrable on the intervals used
-in their formulas. At positive times in the spatial interior, the two partial derivatives
-satisfy `∂ₜH + U * ∂ₓH = 0`, with `U = 4 * Q / (π * diameter²)`.
-Each vessel starts with uniform hematocrit. Until the distance travelled since time zero reaches
-`L`, the outlet carries the initial value; once it reaches `L`, the outlet carries the inlet
-value at `t - τ`, where `0 ≤ τ ≤ t` and the distance travelled from `t - τ` to `t` is `L`.
+half the diameter and viscosity equal to the spatial average of the apparent viscosity
+`μ(H, diameter)`, required to be positive at the hematocrit and diameter values taken by the
+solution. The viscosity and velocity must be integrable on the intervals used in their formulas.
 
-At the three junctions, signed volume flows and red-cell fluxes balance. Pressure is the mean
-of the three neighboring pressures weighted by the reciprocal vessel resistances. At a merge,
-the entrance hematocrit is total incoming red-cell flux divided by outgoing volume flow. At
-the junction from which vessel 3 leaves, its fraction of the parent's red-cell flux is `F`
-if the parent is vessel 2, and `Fstar` if the parent is vessel 1. The argument is the ratio
-of vessel 3's flow to the parent's flow, and the other daughter receives the complementary
-fraction. The fractions lie in `[0, 1]` at the ratios used by the model.
+Each vessel starts with spatially uniform hematocrit, not determined by the junction rules at
+time zero. At every position `x ∈ [0, L]` and time `t` under consideration, let the travelled
+distance be the integral of `U = 4 * Q / (π * diameter²)` from `0` to `t`. If it is less than
+`x`, the hematocrit at `x` is its initial value. Otherwise, the hematocrit is the entrance value
+at `t - τ`, where `0 ≤ τ ≤ t` and the integral of `U` from `t - τ` to `t` is `x`. The outlet
+rule is the case `x = L`. No classical derivative is required at a transported discontinuity.
+
+The three junctions balance volume flow at every time considered. Pressure is the mean of the
+three neighboring pressures weighted by the reciprocal vessel resistances. The entrance rules
+for red-cell flux at the junctions apply only at positive times. At a merge, the entrance
+hematocrit is total incoming red-cell flux divided by outgoing volume flow. At the junction
+from which vessel 3 leaves, its fraction of the parent's red-cell flux is `F` if the parent is
+vessel 2, and `Fstar` if the parent is vessel 1. The argument is the ratio of vessel 3's flow
+to the parent's flow, and the other daughter receives the complementary fraction. The fractions
+lie in `[0, 1]` at the ratios used by the model.
 
 Source: Y. Ben-Ami, G. W. Atkinson, J. M. Pitt-Francis, P. K. Maini and H. M. Byrne,
 “Structural features of microvascular networks trigger blood flow oscillations”, *Bulletin of
