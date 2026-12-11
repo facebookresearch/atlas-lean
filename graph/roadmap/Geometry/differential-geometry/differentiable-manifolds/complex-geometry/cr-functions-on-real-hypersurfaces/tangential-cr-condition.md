@@ -9,8 +9,8 @@ A smooth complex-valued function $f$ on a smooth real hypersurface $M\subseteq\m
 
 ## Expansion
 
-Attach the independence of the tangential derivative from the chosen smooth extension left in Exercise 3.2.3 and used immediately in Definition 3.2.3, p. 111.
+Attach well-defined differentiation on the hypersurface. Independence for real tangent vectors is posed as an exercise in Exercise 3.2.3, p. 111; the text immediately following gives the resulting rule for complexified tangent vectors.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §3.2, Definition 3.2.1, p. 110; p. 111, Exercise 3.2.3, the paragraph following it, and Definition 3.2.3.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §3.2, Definition 3.2.1, p. 110; the paragraph following Exercise 3.2.3 and Definition 3.2.3, p. 111. The proof of independence for real tangent vectors is posed as an exercise in Exercise 3.2.3.

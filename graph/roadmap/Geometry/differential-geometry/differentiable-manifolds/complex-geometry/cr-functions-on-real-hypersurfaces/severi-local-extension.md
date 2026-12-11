@@ -11,8 +11,8 @@ Suppose $M$ is a real-analytic real hypersurface in $\mathbb C^n$ and $f:M\to\ma
 
 ## Expansion
 
-Attach the analytic complexification in Proposition 3.1.5 (p. 107) and the local graph, tangent basis and uniqueness of complexification in Proposition 3.2.8 (pp. 112–114) that remove the independent barred variables in Severi’s proof, p. 115.
+Attach complexification (Proposition 3.1.5, p. 107) and the graph and tangent basis of Proposition 3.2.8, pp. 112–114. Its final vanishing assertion is used in Severi’s proof on p. 115; the proof of that assertion is posed as an exercise in Exercise 3.2.7, p. 114.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §3.2, Theorem 3.2.9 (Severi), p. 115; Proposition 3.2.8, pp. 112–114, for the complexified graph and its tangential vector fields.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §3.2, Theorem 3.2.9 (Severi) and proof, p. 115, using Proposition 3.2.8, pp. 112–114. The proof of the final complexification-vanishing assertion in that proposition is posed as an exercise in Exercise 3.2.7, p. 114.
