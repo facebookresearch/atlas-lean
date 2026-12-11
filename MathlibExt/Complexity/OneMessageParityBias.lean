@@ -32,9 +32,8 @@ square is at most $|M|/2^n$. An encoder choosing a largest coefficient for each 
 the maximum bias, the mean of those maxima, for these fixed receiver tables.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, Lemma 5.5 and Theorem 5.6, pp. 66–67.
-This one-way calculation specializes the orthogonality argument for the inner-product bound. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem one_message_parity_bias {n : ℕ} {M : Type*} [Fintype M] [Nonempty M]
     (g : M → BoolCube n → ℝ) (sg : ∀ m x, g m x = 1 ∨ g m x = -1) :
     let bias := fun send : Finset (Fin n) → M =>
