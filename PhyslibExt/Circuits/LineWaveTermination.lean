@@ -157,37 +157,34 @@ lemma characteristicImpedance_sq (L C : ℝ) (hL : 0 < L) (hC : 0 < C) :
   unfold characteristicImpedance
   exact Real.sq_sqrt (le_of_lt (div_pos hL hC))
 
+/-- For `L, C > 0` the characteristic impedance is `sqrt(L * C) / C`. -/
+private lemma characteristicImpedance_eq_sqrt_mul_div (L C : ℝ) (hL : 0 < L) (hC : 0 < C) :
+    characteristicImpedance L C = Real.sqrt (L * C) / C := by
+  have hL' : 0 ≤ L := le_of_lt hL
+  have hsC : Real.sqrt C ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hC)
+  have hCne : C ≠ 0 := ne_of_gt hC
+  unfold characteristicImpedance
+  rw [Real.sqrt_div hL', Real.sqrt_mul hL', div_eq_div_iff hsC hCne,
+    mul_assoc, Real.mul_self_sqrt (le_of_lt hC)]
+
 /-- For `L, C > 0` speed times impedance is `1 / C`. -/
 lemma waveSpeed_mul_characteristicImpedance (L C : ℝ) (hL : 0 < L)
     (hC : 0 < C) :
     waveSpeed L C * characteristicImpedance L C = 1 / C := by
-  have hZ : characteristicImpedance L C = Real.sqrt (L * C) / C := by
-    have hL' : 0 ≤ L := le_of_lt hL
-    have hsC : Real.sqrt C ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hC)
-    have hCne : C ≠ 0 := ne_of_gt hC
-    unfold characteristicImpedance
-    rw [Real.sqrt_div hL', Real.sqrt_mul hL', div_eq_div_iff hsC hCne,
-      mul_assoc, Real.mul_self_sqrt (le_of_lt hC)]
-  rw [hZ, ← mul_div_assoc, waveSpeed_mul_sqrt L C hL hC]
+  rw [characteristicImpedance_eq_sqrt_mul_div L C hL hC, ← mul_div_assoc,
+    waveSpeed_mul_sqrt L C hL hC]
 
 /-- For `L, C > 0` impedance divided by speed is `L`. -/
 lemma characteristicImpedance_div_waveSpeed (L C : ℝ) (hL : 0 < L)
     (hC : 0 < C) :
     characteristicImpedance L C / waveSpeed L C = L := by
-  have hZ : characteristicImpedance L C = Real.sqrt (L * C) / C := by
-    have hL' : 0 ≤ L := le_of_lt hL
-    have hsC : Real.sqrt C ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hC)
-    have hCne : C ≠ 0 := ne_of_gt hC
-    unfold characteristicImpedance
-    rw [Real.sqrt_div hL', Real.sqrt_mul hL', div_eq_div_iff hsC hCne,
-      mul_assoc, Real.mul_self_sqrt (le_of_lt hC)]
   have hs2 : Real.sqrt (L * C) ^ 2 = L * C :=
     Real.sq_sqrt (le_of_lt (mul_pos hL hC))
   have hsne : Real.sqrt (L * C) ≠ 0 :=
     ne_of_gt (Real.sqrt_pos.mpr (mul_pos hL hC))
   have hCne : C ≠ 0 := ne_of_gt hC
   have hvne : waveSpeed L C ≠ 0 := ne_of_gt (waveSpeed_pos L C hL hC)
-  rw [hZ, div_eq_iff hvne]
+  rw [characteristicImpedance_eq_sqrt_mul_div L C hL hC, div_eq_iff hvne]
   unfold waveSpeed
   rw [div_eq_iff hCne]
   have hring : L * (1 / Real.sqrt (L * C)) * C
@@ -220,6 +217,34 @@ lemma currentPhasor_at_zero (Aplus Aminus : ℂ) (Z0 β : ℝ) :
   unfold currentPhasor
   simp
 
+/-- The forward wave `Aplus * exp (-i * beta * y)` has derivative
+`Aplus * exp (-i * beta * x) * (-i * beta)` at `x`, and the backward wave
+`Aminus * exp (i * beta * y)` has derivative `Aminus * exp (i * beta * x) * (i * beta)` at `x`. -/
+private lemma hasDerivAt_waves (Aplus Aminus : ℂ) (β x : ℝ) :
+    HasDerivAt (fun y : ℝ => Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
+        (Aplus * (Complex.exp (↑(-(β * x)) * Complex.I) * (-(β : ℂ) * Complex.I))) x ∧
+      HasDerivAt (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I))
+        (Aminus * (Complex.exp (↑(β * x) * Complex.I) * ((β : ℂ) * Complex.I))) x := by
+  have hexp_gen : ∀ c : ℂ, HasDerivAt (fun y : ℝ => Complex.exp (↑y * c))
+      (Complex.exp (↑x * c) * c) x := by
+    intro c
+    have hinner : HasDerivAt (fun z : ℂ => z * c) c (↑x) := hasDerivAt_mul_const c
+    have hexpC := hinner.cexp
+    simpa using hexpC.comp_ofReal
+  have hpt1 : ∀ y : ℝ, (↑(-(β * y)) * Complex.I : ℂ)
+      = ↑y * (-(β : ℂ) * Complex.I) := by
+    intro y
+    push_cast
+    ring
+  have hpt2 : ∀ y : ℝ, (↑(β * y) * Complex.I : ℂ)
+      = ↑y * ((β : ℂ) * Complex.I) := by
+    intro y
+    push_cast
+    ring
+  simp only [hpt1, hpt2]
+  exact ⟨(hexp_gen (-(β : ℂ) * Complex.I)).const_mul Aplus,
+    (hexp_gen ((β : ℂ) * Complex.I)).const_mul Aminus⟩
+
 /-- Phasor telegrapher equation for voltage: for `L, C > 0`, `beta = omega * sqrt(L * C)` and
 `Z0 = sqrt(L / C)`, the spatial derivative of the voltage phasor is `-i * omega * L` times the
 current phasor. -/
@@ -239,59 +264,14 @@ theorem voltagePhasor_deriv (Aplus Aminus : ℂ) (L C ω Z0 β x : ℝ)
     unfold phaseConstant characteristicImpedance
     rw [mul_assoc, hmul]
   have hβZ0c : (β : ℂ) * (Z0 : ℂ) = (ω : ℂ) * (L : ℂ) := by exact_mod_cast hβZ0
-  have hZ0pos : 0 < Z0 := by
+  have hZ0ne : (Z0 : ℂ) ≠ 0 := by
     rw [hZ]
-    exact characteristicImpedance_pos L C hL hC
-  have hZ0ne : (Z0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hZ0pos)
-  have hexp_gen : ∀ c : ℂ, HasDerivAt (fun y : ℝ => Complex.exp (↑y * c))
-      (Complex.exp (↑x * c) * c) x := by
-    intro c
-    have hinner : HasDerivAt (fun z : ℂ => z * c) c (↑x) := hasDerivAt_mul_const c
-    have hexpC := hinner.cexp
-    simpa using hexpC.comp_ofReal
-  have hpt1 : ∀ y : ℝ, (↑(-(β * y)) * Complex.I : ℂ)
-      = ↑y * (-(β : ℂ) * Complex.I) := by
-    intro y
-    push_cast
-    ring
-  have hpt2 : ∀ y : ℝ, (↑(β * y) * Complex.I : ℂ)
-      = ↑y * ((β : ℂ) * Complex.I) := by
-    intro y
-    push_cast
-    ring
-  have hF : HasDerivAt (fun y : ℝ => Complex.exp (↑(-(β * y)) * Complex.I))
-      (Complex.exp (↑x * (-(β : ℂ) * Complex.I)) * (-(β : ℂ) * Complex.I)) x := by
-    simp only [hpt1]
-    exact hexp_gen _
-  have hB : HasDerivAt (fun y : ℝ => Complex.exp (↑(β * y) * Complex.I))
-      (Complex.exp (↑x * ((β : ℂ) * Complex.I)) * ((β : ℂ) * Complex.I)) x := by
-    simp only [hpt2]
-    exact hexp_gen _
-  have h1 : HasDerivAt (fun y : ℝ => Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-      (Aplus * (Complex.exp (↑x * (-(β : ℂ) * Complex.I))
-        * (-(β : ℂ) * Complex.I))) x :=
-    HasDerivAt.const_mul Aplus hF
-  have h2 : HasDerivAt (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I))
-      (Aminus * (Complex.exp (↑x * ((β : ℂ) * Complex.I))
-        * ((β : ℂ) * Complex.I))) x :=
-    HasDerivAt.const_mul Aminus hB
-  have hsum : HasDerivAt
-      ((fun y : ℝ => Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-        + (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I)))
-      (Aplus * (Complex.exp (↑x * (-(β : ℂ) * Complex.I)) * (-(β : ℂ) * Complex.I))
-        + Aminus * (Complex.exp (↑x * ((β : ℂ) * Complex.I))
-          * ((β : ℂ) * Complex.I))) x :=
-    h1.add h2
-  have hFsum_eq : (fun y : ℝ => Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-        + (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I))
-      = fun y : ℝ => voltagePhasor Aplus Aminus β y := by
-    ext y
-    simp [voltagePhasor, Pi.add_apply]
-  rw [← hFsum_eq, hsum.deriv]
-  unfold currentPhasor
-  rw [hpt1 x, hpt2 x, ← mul_div_assoc, eq_div_iff hZ0ne]
-  linear_combination (Complex.I * (Aminus * Complex.exp (↑x * ((β : ℂ) * Complex.I))
-    - Aplus * Complex.exp (↑x * (-(β : ℂ) * Complex.I)))) * hβZ0c
+    exact_mod_cast ne_of_gt (characteristicImpedance_pos L C hL hC)
+  obtain ⟨hf, hb⟩ := hasDerivAt_waves Aplus Aminus β x
+  unfold voltagePhasor currentPhasor
+  rw [(hf.fun_add hb).deriv, ← mul_div_assoc, eq_div_iff hZ0ne]
+  linear_combination (Complex.I * (Aminus * Complex.exp (↑(β * x) * Complex.I)
+    - Aplus * Complex.exp (↑(-(β * x)) * Complex.I))) * hβZ0c
 
 /-- Phasor telegrapher equation for current: for `L, C > 0`, `beta = omega * sqrt(L * C)` and
 `Z0 = sqrt(L / C)`, the spatial derivative of the current phasor is `-i * omega * C` times the
@@ -301,82 +281,22 @@ theorem currentPhasor_deriv (Aplus Aminus : ℂ) (L C ω Z0 β x : ℝ)
     (hβ : β = phaseConstant L C ω) (hZ : Z0 = characteristicImpedance L C) :
     deriv (fun y : ℝ => currentPhasor Aplus Aminus Z0 β y) x
       = -(Complex.I * (ω : ℂ) * (C : ℂ)) * voltagePhasor Aplus Aminus β x := by
-  have hZdiv : characteristicImpedance L C = Real.sqrt (L * C) / C := by
-    have hL' : 0 ≤ L := le_of_lt hL
-    have hsC : Real.sqrt C ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hC)
-    have hCne : C ≠ 0 := ne_of_gt hC
-    unfold characteristicImpedance
-    rw [Real.sqrt_div hL', Real.sqrt_mul hL', div_eq_div_iff hsC hCne,
-      mul_assoc, Real.mul_self_sqrt (le_of_lt hC)]
   have hCne : C ≠ 0 := ne_of_gt hC
   have hCs : C * (Real.sqrt (L * C) / C) = Real.sqrt (L * C) := by
     rw [mul_comm, div_mul_cancel₀ _ hCne]
   have hβeq : β = ω * C * Z0 := by
-    rw [hβ, hZ, hZdiv]
+    rw [hβ, hZ, characteristicImpedance_eq_sqrt_mul_div L C hL hC]
     unfold phaseConstant
     rw [mul_assoc, hCs]
   have hβc : (β : ℂ) = (ω : ℂ) * (C : ℂ) * (Z0 : ℂ) := by exact_mod_cast hβeq
-  have hZ0pos : 0 < Z0 := by
+  have hZ0ne : (Z0 : ℂ) ≠ 0 := by
     rw [hZ]
-    exact characteristicImpedance_pos L C hL hC
-  have hZ0ne : (Z0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hZ0pos)
-  have hexp_gen : ∀ c : ℂ, HasDerivAt (fun y : ℝ => Complex.exp (↑y * c))
-      (Complex.exp (↑x * c) * c) x := by
-    intro c
-    have hinner : HasDerivAt (fun z : ℂ => z * c) c (↑x) := hasDerivAt_mul_const c
-    have hexpC := hinner.cexp
-    simpa using hexpC.comp_ofReal
-  have hpt1 : ∀ y : ℝ, (↑(-(β * y)) * Complex.I : ℂ)
-      = ↑y * (-(β : ℂ) * Complex.I) := by
-    intro y
-    push_cast
-    ring
-  have hpt2 : ∀ y : ℝ, (↑(β * y) * Complex.I : ℂ)
-      = ↑y * ((β : ℂ) * Complex.I) := by
-    intro y
-    push_cast
-    ring
-  have hF : HasDerivAt (fun y : ℝ => Complex.exp (↑(-(β * y)) * Complex.I))
-      (Complex.exp (↑x * (-(β : ℂ) * Complex.I)) * (-(β : ℂ) * Complex.I)) x := by
-    simp only [hpt1]
-    exact hexp_gen _
-  have hB : HasDerivAt (fun y : ℝ => Complex.exp (↑(β * y) * Complex.I))
-      (Complex.exp (↑x * ((β : ℂ) * Complex.I)) * ((β : ℂ) * Complex.I)) x := by
-    simp only [hpt2]
-    exact hexp_gen _
-  have h1 : HasDerivAt (fun y : ℝ => Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-      (Aplus * (Complex.exp (↑x * (-(β : ℂ) * Complex.I))
-        * (-(β : ℂ) * Complex.I))) x :=
-    HasDerivAt.const_mul Aplus hF
-  have h2 : HasDerivAt (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I))
-      (Aminus * (Complex.exp (↑x * ((β : ℂ) * Complex.I))
-        * ((β : ℂ) * Complex.I))) x :=
-    HasDerivAt.const_mul Aminus hB
-  have hsub : HasDerivAt
-      ((fun y : ℝ => Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-        - (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I)))
-      (Aplus * (Complex.exp (↑x * (-(β : ℂ) * Complex.I)) * (-(β : ℂ) * Complex.I))
-        - Aminus * (Complex.exp (↑x * ((β : ℂ) * Complex.I))
-          * ((β : ℂ) * Complex.I))) x :=
-    h1.sub h2
-  have hdiv : HasDerivAt (fun y : ℝ => (((fun y : ℝ =>
-      Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-        - (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I))) y / (Z0 : ℂ)))
-      ((Aplus * (Complex.exp (↑x * (-(β : ℂ) * Complex.I)) * (-(β : ℂ) * Complex.I))
-        - Aminus * (Complex.exp (↑x * ((β : ℂ) * Complex.I))
-          * ((β : ℂ) * Complex.I))) / (Z0 : ℂ)) x :=
-    hsub.div_const _
-  have hFdiv_eq : (fun y : ℝ => (((fun y : ℝ =>
-      Aplus * Complex.exp (↑(-(β * y)) * Complex.I))
-        - (fun y : ℝ => Aminus * Complex.exp (↑(β * y) * Complex.I))) y / (Z0 : ℂ)))
-      = fun y : ℝ => currentPhasor Aplus Aminus Z0 β y := by
-    ext y
-    simp [currentPhasor, Pi.sub_apply]
-  rw [← hFdiv_eq, hdiv.deriv]
-  unfold voltagePhasor
-  rw [hpt1 x, hpt2 x, div_eq_iff hZ0ne]
-  linear_combination (-(Complex.I * (Aplus * Complex.exp (↑x * (-(β : ℂ) * Complex.I))
-    + Aminus * Complex.exp (↑x * ((β : ℂ) * Complex.I))))) * hβc
+    exact_mod_cast ne_of_gt (characteristicImpedance_pos L C hL hC)
+  obtain ⟨hf, hb⟩ := hasDerivAt_waves Aplus Aminus β x
+  unfold currentPhasor voltagePhasor
+  rw [((hf.fun_sub hb).div_const (Z0 : ℂ)).deriv, div_eq_iff hZ0ne]
+  linear_combination (-(Complex.I * (Aplus * Complex.exp (↑(-(β * x)) * Complex.I)
+    + Aminus * Complex.exp (↑(β * x) * Complex.I)))) * hβc
 
 /-! ## D. Load termination and reflection -/
 

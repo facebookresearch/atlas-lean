@@ -641,8 +641,8 @@ private lemma plane_no_order :
   · simpa only [H, V, map_inv] using factors_map flipPlane habi
 
 /--
-**Boundary-fixing homeomorphisms of the disc are not right-orderable.** Let
-$I^2 = [0, 1] \times [0, 1]$ be the closed square, a model of the closed disc, and let
+**Negation of right-orderability of boundary-fixing homeomorphisms of the disc, as a statement.**
+Let $I^2 = [0, 1] \times [0, 1]$ be the closed square, a model of the closed disc, and let
 $\mathrm{Homeo}(I^2; \partial I^2)$ be the group of homeomorphisms of $I^2$ that fix every point of
 the boundary $\partial I^2$. There is no linear order $\le$ on $\mathrm{Homeo}(I^2; \partial I^2)$
 such that $a \le b$ implies $ac \le bc$ for all $a, b, c$; that is, this group is not

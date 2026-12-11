@@ -38,10 +38,10 @@ numerically on their first instances.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.NumberTheory.ExponentialDiophantine
+public import MathlibExt.NumberTheory.ExponentialDiophantineLegendreDifference
 public import MathlibExt.NumberTheory.PowAddPowEqSqOddPrimes
 
 set_option autoImplicit false
@@ -49,28 +49,5 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.ExponentialDiophantineWanted
-
-/-- **Theorem 8**: let `p ≡ -1 (mod 4)`, `p ≠ 3`, and
-`p + a` be primes with `a ≡ 2 (mod 4)` (so `a > 0`),
-`a ≡ ±1 (mod p)` and `(a/p) = -1`. Then the only
-solutions of `(p + a)^x - p^y = z^2`, written
-`(p + a)^x = p^y + z^2`, in non-negative integers are the
-trivial `(0, 0, 0)` and `(1, 0, √(p + a - 1))` when
-`p + a - 1` is a perfect square (a negative `z` gives the
-same `z^2`); stated as an equivalence (both listed cases
-are solutions).
-
-Source: Shalini Choudhury and Naba Kanta Sarma, "On the
-Diophantine Equations `(p+a)^x + p^y = z^2` and
-`(p+a)^x - p^y = z^2` where `p` and `p+a` Are Odd
-Primes", INTEGERS 26 (2026), Article A87, Theorem 8 (`integers-2026-A87-thm-8`). -/
-theorem_wanted pow_sub_pow_eq_sq_iff_of_legendreSym (p a : ℕ)
-    [Fact p.Prime] (hp4 : p % 4 = 3) (hp3 : p ≠ 3)
-    (hpa : (p + a).Prime) (ha4 : a % 4 = 2)
-    (hap : a % p = 1 ∨ a % p = p - 1)
-    (hleg : legendreSym p a = -1) (x y z : ℕ) :
-    (p + a) ^ x = p ^ y + z ^ 2 ↔
-      (x = 0 ∧ y = 0 ∧ z = 0) ∨
-        (x = 1 ∧ y = 0 ∧ z ^ 2 = p + a - 1)
 
 end MathlibExt.NumberTheory.ExponentialDiophantineWanted

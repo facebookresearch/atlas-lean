@@ -1,0 +1,24 @@
+# Orbit sums form a basis of the invariant subspace
+
+Let $H$ be a finite group acting on a finite set $X$, and let $k$ be a field. In the permutation module $k[X]$ with basis $(e_x)_{x\in X}$, form the vector $s_O=\sum_{x\in O}e_x$ for each $H$-orbit $O$. The vectors $s_O$, one per orbit, are a basis of the subspace fixed by every element of $H$.
+
+## Depends on
+
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
+- [Orbit of a point under a group action](../../../permutation-groups/group-actions/orbit.md)
+- [Action of a group on functions on a permutation set](../../../../RepresentationTheory/finite-group-representations/loewy-series-of-permutation-modules/perm-act.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+
+## Proof depends on
+
+- [The orbits of a group action partition the set acted on](../../../permutation-groups/group-actions/orbits-partition.md)
+
+## Expansion
+
+Prerequisite to attach: the invariant line of a transitive permutation module (Webb, Chapter 6, Exercise 8(b), p. 98, cited in the proof of Lemma 12.5.3(1)).
+
+## Sources
+
+- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245.
+- A. Singh, [*Representation Theory of Finite Groups*](https://arxiv.org/pdf/1001.0462v2), revised November 2022, Exercise 12.14(1), p. 61 (invariant functions on a finite set).
