@@ -67,6 +67,10 @@ private lemma deriv_exp_path : deriv (fun t : ℝ => fun _ : Fin 1 => Real.exp t
   funext t
   exact (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).deriv
 
+private lemma hasDerivAt_exp_path (t : ℝ) :
+    HasDerivAt (fun t : ℝ => fun _ : Fin 1 => Real.exp t) (fun _ => Real.exp t) t :=
+  hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t
+
 private lemma hasDerivAt_price (t : ℝ) :
     HasDerivAt (fun t : ℝ => fun _ : Fin 1 => Real.exp (-2 * t)) (fun _ => -2 * Real.exp (-2 * t))
       t := by
@@ -85,9 +89,10 @@ private lemma deriv_price : deriv (fun t : ℝ => fun _ : Fin 1 => Real.exp (-2 
 theorem exp_path_isCompetitive : akEconomy.IsCompetitive 1 (fun t _ => Real.exp t)
     (fun t _ => Real.exp t) (fun t => Real.exp (-2 * t)) (fun t _ => Real.exp (-2 * t))
     (fun t _ => Real.exp (-2 * t)) := by
-  refine ⟨⟨rfl, fun t _ => ?_⟩, fun t _ => ⟨Real.exp_pos _, fun _ => (Real.exp_pos _).le,
-    fun _ => (Real.exp_pos _).le, fun c' _ => ?_, fun x hx => ?_⟩⟩
-  · rw [deriv_exp_path]
+  refine ⟨⟨rfl, fun t ht => ⟨(hasDerivAt_exp_path t).differentiableAt.differentiableWithinAt, ?_⟩⟩,
+    fun t _ => ⟨(hasDerivAt_price t).differentiableAt, Real.exp_pos _,
+      fun _ => (Real.exp_pos _).le, fun _ => (Real.exp_pos _).le, fun c' _ => ?_, fun x hx => ?_⟩⟩
+  · rw [(hasDerivAt_exp_path t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Ici 0 t ht)]
     refine ⟨(Real.exp_pos t).le, (Real.exp_pos t).le, ?_⟩
     show Real.exp t + Real.exp t ≤ 2 * Real.exp t
     linarith
@@ -109,11 +114,8 @@ example : (fun _ : Fin 1 => Real.exp (-2 * (1 / 2))) ⬝ᵥ
       (fun t => Real.exp (-2 * t)) (fun t _ => Real.exp (-2 * t))
       (fun t _ => Real.exp (-2 * t)) := by
   have h := akEconomy.hartwick_result one_pos exp_path_isCompetitive
-    (fun t _ => (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).differentiableAt)
-    (fun t _ => (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).differentiableAt)
-    (fun t _ => by rw [deriv_exp_path]; exact
-      (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).differentiableAt)
-    (fun t _ => (hasDerivAt_price t).differentiableAt)
+    (fun t _ => (hasDerivAt_exp_path t).differentiableAt)
+    (fun t _ => by rw [deriv_exp_path]; exact (hasDerivAt_exp_path t).differentiableAt)
   refine ⟨h.2.1 (1 / 2) ⟨by norm_num, by norm_num⟩, fun hG => ?_⟩
   have := h.2.2.2.1 hG (1 / 4) ⟨by norm_num, by norm_num⟩ (1 / 2) ⟨by norm_num, by norm_num⟩
   simp only [akEconomy] at this
@@ -125,11 +127,8 @@ example : ∀ t ∈ Ioo (0 : ℝ) 1, Real.exp (-2 * t) *
     fderiv ℝ akEconomy.u ((fun t (_ : Fin 1) => Real.exp t) t) (Pi.single 0 1) =
     Real.exp (-2 * t) := by
   have h := akEconomy.hartwick_result one_pos exp_path_isCompetitive
-    (fun t _ => (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).differentiableAt)
-    (fun t _ => (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).differentiableAt)
-    (fun t _ => by rw [deriv_exp_path]; exact
-      (hasDerivAt_pi.2 fun _ => Real.hasDerivAt_exp t).differentiableAt)
-    (fun t _ => (hasDerivAt_price t).differentiableAt)
+    (fun t _ => (hasDerivAt_exp_path t).differentiableAt)
+    (fun t _ => by rw [deriv_exp_path]; exact (hasDerivAt_exp_path t).differentiableAt)
   exact fun t ht => h.1 t ht 0 (Real.exp_pos t)
 
 /-- The stationary path `c = 2`, `k = 1` follows the Hartwick rule during `(0, 1)` at discount
@@ -140,9 +139,12 @@ theorem stationary_followsHartwickRule : akEconomy.FollowsHartwickRule 1 (fun _ 
   have hk : deriv (fun _ : ℝ => fun _ : Fin 1 => (1 : ℝ)) = fun _ => 0 := by
     funext t
     exact deriv_const t _
-  refine ⟨⟨⟨rfl, fun t _ => ?_⟩, fun t _ => ⟨Real.exp_pos _, fun _ => (Real.exp_pos _).le,
-    fun _ => (Real.exp_pos _).le, fun c' _ => ?_, fun x hx => ?_⟩⟩, fun t _ => ?_⟩
-  · rw [hk]
+  refine ⟨⟨⟨rfl, fun t _ => ⟨differentiableWithinAt_const _, ?_⟩⟩,
+    fun t _ => ⟨(hasDerivAt_price t).differentiableAt, Real.exp_pos _,
+      fun _ => (Real.exp_pos _).le, fun _ => (Real.exp_pos _).le, fun c' _ => ?_, fun x hx => ?_⟩⟩,
+    fun t _ => ?_⟩
+  · rw [show derivWithin (fun _ : ℝ => fun _ : Fin 1 => (1 : ℝ)) (Ici 0) t = 0 from
+      (hasDerivWithinAt_const t (Ici 0) _).derivWithin (uniqueDiffOn_Ici 0 t ‹_›)]
     refine ⟨?_, ?_, ?_⟩
     · show (0 : ℝ) ≤ 2
       norm_num
@@ -164,12 +166,11 @@ example : ∀ s ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioo (0 : ℝ) 1,
     akEconomy.u ((fun _ _ => 2 : ℝ → Fin 1 → ℝ) s) =
       akEconomy.u ((fun _ _ => 2 : ℝ → Fin 1 → ℝ) t) :=
   (akEconomy.hartwick_result one_pos stationary_followsHartwickRule.1
-    (fun _ _ => differentiableAt_const _) (fun _ _ => differentiableAt_const _)
+    (fun _ _ => differentiableAt_const _)
     (fun t _ => by
       have : deriv (fun _ : ℝ => fun _ : Fin 1 => (1 : ℝ)) = fun _ => 0 :=
         funext fun t => deriv_const t _
       rw [this]
-      exact differentiableAt_const _)
-    (fun t _ => (hasDerivAt_price t).differentiableAt)).2.2.1 stationary_followsHartwickRule
+      exact differentiableAt_const _)).2.2.1 stationary_followsHartwickRule
 
 end DomainsTest.Economics.HartwickRule
