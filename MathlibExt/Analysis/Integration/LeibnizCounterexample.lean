@@ -34,7 +34,7 @@ local notation "B₁" => (Box.mk (ι := Fin 1) 0 1 (fun _ => zero_lt_one))
 For real $x,y$ set $F(x,y)=xy^3/(x^2+y^2)^2$ off the origin, and put $F(0,0)=0$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.6, p. 69. -/
+9.1.6, p. 69, where this function and its value at the origin are specified. -/
 noncomputable def cubicParameterKernel (x y : ℝ) : ℝ := x * y ^ 3 / (x ^ 2 + y ^ 2) ^ 2
 
 private theorem continuous_section (y : ℝ) : Continuous (fun x => cubicParameterKernel x y) := by
@@ -80,8 +80,9 @@ For each real parameter $y$, the tagged Riemann integral of $F(x,y)$ in $x$ over
 interval exists and equals $y/(2(y^2+1))$. Here $F(x,y)=xy^3/(x^2+y^2)^2$ with value zero
 at the origin, and the tags are taken in the closed subintervals with ordinary length weights.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.6(a), p. 69. The tagged Riemann formulation uses length weights rather than Darboux sums. -/
+Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.6(a), p. 69, which gives the integral value. The tagged Riemann formulation
+is derived here. -/
 theorem hasIntegral_section (y : ℝ) :
     HasIntegral B₁ IntegrationParams.Riemann (fun x => cubicParameterKernel (x 0) y)
       BoxAdditiveMap.volume (y / (2 * (y ^ 2 + 1))) := by
@@ -94,8 +95,9 @@ local notation "G" => (fun y : ℝ => BoxIntegral.integral B₁ IntegrationParam
 Write $G(y)=\int_0^1 F(x,y)\,dx$ for the Riemann integral of the cubic-parameter kernel. Then
 $G$ has a continuous derivative on the real line, and $G'(y)=(1-y^2)/(2(y^2+1)^2)$ at every $y$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.6(a), p. 69. -/
+Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.6(a), p. 69, which gives the derivative formula and states its continuity.
+The version for the tagged Riemann integral is derived here. -/
 theorem derivative_of_integrated_sections : Continuous (deriv G) ∧
     ∀ y : ℝ, HasDerivAt G ((1 - y ^ 2) / (2 * (y ^ 2 + 1) ^ 2)) y := by
   have he : G = fun y : ℝ => y / (2 * (y ^ 2 + 1)) :=
@@ -117,8 +119,9 @@ For all real $x,y$, differentiating $F(x,y)=xy^3/(x^2+y^2)^2$ in $y$ gives
 $xy^2(3x^2-y^2)/(x^2+y^2)^3$. The integrand and this formula both take the value zero at the
 origin; the derivative there is an actual derivative of the constant zero parameter section.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.6(b), p. 69. The formula is the requested computation. -/
+Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.6(b), p. 69. Existence and computation of the parameter derivative are
+requested there; the explicit formula is derived here. -/
 theorem hasDerivAt_parameter (x y : ℝ) : HasDerivAt (cubicParameterKernel x)
     (x * y ^ 2 * (3 * x ^ 2 - y ^ 2) / (x ^ 2 + y ^ 2) ^ 3) y := by
   rcases eq_or_ne x 0 with rfl | hx
@@ -136,8 +139,9 @@ For each real $y$, the function $x\mapsto\partial_y F(x,y)$ is Riemann integrabl
 unit interval. Nevertheless, the derivative at zero of $G(y)=\int_0^1 F(x,y)\,dx$ is $1/2$,
 while $\int_0^1 \partial_y F(x,0)\,dx=0$. In particular these two quantities differ.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.6(c), p. 69. Both integrals here use the tagged Riemann convention. -/
+Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.6(c), p. 69, which asks for integrability and inequality at zero. The exact
+values on both sides and the tagged Riemann formulation are derived here. -/
 theorem failure_at_zero :
     (∀ y : ℝ, BoxIntegral.Integrable B₁ IntegrationParams.Riemann
       (fun x => deriv (cubicParameterKernel (x 0)) y) BoxAdditiveMap.volume) ∧
