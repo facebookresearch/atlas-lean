@@ -1,6 +1,6 @@
 # Trading generators for dimension in matrix mortality
 
-The two-generator construction takes as input $k$ integer matrices of size $d\times d$. Its target is a pair of integer matrices of size $kd\times kd$. In each problem the question is whether some nonempty product, with repetitions allowed, equals the zero matrix.
+For positive integers $k$ and $d$, the two-generator construction takes as input $k$ integer matrices of size $d\times d$. Its target is a pair of integer matrices of size $kd\times kd$. In each problem the question is whether some nonempty product, with repetitions allowed, equals the zero matrix.
 
 ## Expansion
 
@@ -9,6 +9,10 @@ Specify the two matrices in terms of the input generators. Identify the products
 ## Depends on
 
 - [The matrix mortality problem](the-matrix-mortality-problem.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

@@ -4,7 +4,7 @@ Given a set $E$ of exactly six $3\times 3$ integer matrices, no algorithm decide
 
 ## Proof sketch
 
-Neary starts with a set of five pairs of binary words for which one must decide whether a nonempty sequence of pairs gives equal concatenations. Applying the reduction of Halava and Harju to the instances in Neary's Theorem 11 gives the six-matrix bound. This improves the [earlier bound of seven matrices in dimension three](mortality-and-freeness-bounds-from-claus.md), obtained from a seven-pair correspondence problem.
+Neary constructs five pairs of binary words from a simulated computation. Their concatenations match along some nonempty sequence of indices if and only if the simulated tag system halts on its prescribed input. Thus matching is undecidable on the very family to which Neary applies the reduction of Halava and Harju. This gives the six-matrix bound, improving the [earlier bound of seven matrices in dimension three](mortality-and-freeness-bounds-from-claus.md) obtained from a seven-pair correspondence problem.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ Neary starts with a set of five pairs of binary words for which one must decide 
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable for five pairs of words](../../post-correspondence-problem/the-post-correspondence-problem-is-undecidable-f.md)
+- [Matching is undecidable on Neary's five-pair family](neary-five-pair-matching.md)
 - [From five word pairs to mortality tests in dimension three](five-pair-mortality-reduction.md)
 
 ## See also

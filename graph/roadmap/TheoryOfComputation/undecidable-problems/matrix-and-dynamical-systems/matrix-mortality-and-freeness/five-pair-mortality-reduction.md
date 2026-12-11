@@ -4,12 +4,17 @@ Neary's five pairs are pairs of binary words. A match uses the same nonempty seq
 
 ## Expansion
 
-Describe the matrices used for the instances in Neary's Theorem 11. Account for the six generators in a mortality test, and spell out how the answers to the matrix tests determine whether the word pairs have a match.
+Describe the matrices used for the [five-pair instances that encode Neary's tag computations](neary-five-pair-matching.md). Account for the six generators in a mortality test, and spell out how the answers to the matrix tests determine whether an instance in that family has a match.
 
 ## Depends on
 
 - [The Post correspondence problem](../../post-correspondence-problem/pcp.md)
+- [The five-pair family in Neary's simulation](neary-five-pair-matching.md)
 - [The matrix mortality problem](the-matrix-mortality-problem.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
