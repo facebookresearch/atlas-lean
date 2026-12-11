@@ -225,10 +225,10 @@ theorem hasDerivWithinAt_tilt (hw : Integrable w μ) (hg : Measurable g)
     simpa only [G, tilt, h, f, max_eq_left hs, mul_assoc] using
       (integrable_tilt (integrable_gap_weight hw hg hgap) hg hn s).coeFn_toL1
   have hfd (x : α) (r : ℝ) : HasDerivAt (f x) (-g x * f x r) r := by
-    convert (((hasDerivAt_id r).const_mul (-g x)).exp).const_mul (w x) using 1
-    change -g x * (w x * Real.exp (-g x * r)) = _
-    simp only [id_eq, mul_one]
-    ring
+    have hh := (((hasDerivAt_id r).const_mul (-g x)).exp).const_mul (w x)
+    change HasDerivAt (fun y => w x * Real.exp (-g x * y))
+      (-g x * (w x * Real.exp (-g x * r))) r
+    simpa only [id_eq, mul_one, mul_assoc, mul_comm, mul_left_comm] using hh
   let l := 𝓝[Ici 0 \ {s}] s
   let H (r : ℝ) (x : α) := dist (slope (f x) s r) (h x)
   have hlim : Tendsto (fun r => ∫ x, H r x ∂μ) l (𝓝 0) := by
@@ -238,8 +238,8 @@ theorem hasDerivWithinAt_tilt (hw : Integrable w μ) (hg : Measurable g)
       intro r
       have hm (q : ℝ) : AEStronglyMeasurable (fun x => f x q) μ :=
         hw.aestronglyMeasurable.mul ((hg.neg.mul_const q).exp.aestronglyMeasurable)
-      simp only [H, slope_def_field, h]
-      exact (((hm r).sub (hm s)).div aestronglyMeasurable_const).dist
+      simp only [H, slope_def_field, div_eq_mul_inv, h]
+      exact (((hm r).sub (hm s)).mul_const _).dist
         (hg.neg.aestronglyMeasurable.mul (hm s))
     · filter_upwards [self_mem_nhdsWithin (s := Ici 0 \ {s})] with r hr
       filter_upwards [hgap] with x hx

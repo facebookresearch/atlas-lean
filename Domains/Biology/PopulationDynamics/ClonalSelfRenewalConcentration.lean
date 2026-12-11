@@ -12,6 +12,8 @@ public import MathlibExt.MeasureTheory.Measure.Lebesgue.SmithVolterraCantor
 public import MathlibExt.MeasureTheory.Integral.ExponentialPlateau
 public import Domains.Biology.PopulationDynamics.ClonalFeedbackEnergy
 import Mathlib.Tactic.Module
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Linarith
@@ -299,5 +301,86 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
   dsimp only
   rw [← hFeq]
   exact ⟨hm, hul, hvl⟩
+
+/-- Let `a` be measurable with `0 ≤ a ≤ A < 1` almost everywhere on `Ω` and let `p > 0`.
+On forward times let a clock `J` start at zero and have derivative `q` in `[0,2p]`.
+If an `L¹(Ω)` trajectory starts from the integrable weight `w` and has `L¹` derivative
+represented by `(a q - p)u`, then its density at each forward time is represented almost
+everywhere by `w exp(a J - p t)`. No point evaluation of a norm derivative is used.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (3), (13); strong-space
+justification via a dominated derivative and uniqueness. -/
+theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : ℝ}
+    (ha : Measurable a) (ha₁ : A < 1) (hp : 0 < p)
+    (hgap : ∀ᵐ x ∂volume.restrict Ω, a x ∈ Icc 0 A) (hw : Integrable w (volume.restrict Ω))
+    (hJ₀ : J 0 = 0) (hq : ∀ t ∈ Ici 0, q t ∈ Icc 0 (2 * p))
+    (hJ : ∀ t ∈ Ici 0, HasDerivWithinAt J (q t) (Ici 0) t)
+    {u du : ℝ → ℝ →₁[volume.restrict Ω] ℝ} (hu₀ : ⇑(u 0) =ᵐ[volume.restrict Ω] w)
+    (hu : ∀ t ∈ Ici 0, HasDerivWithinAt u (du t) (Ici 0) t)
+    (heq : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω, du t x = (a x * q t - p) * u t x) :
+    ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω, u t x = w x * Real.exp (a x * J t - p * t) := by
+  let μ := (volume : Measure ℝ).restrict Ω
+  let g x := A - a x
+  have hg : Measurable g := measurable_const.sub ha
+  have h01 : ∀ᵐ x ∂μ, g x ∈ Icc 0 1 := hgap.mono fun x hx =>
+    ⟨sub_nonneg.mpr hx.2, by dsimp [g]; linarith [hx.1]⟩
+  let hn := h01.mono fun _ h => h.1
+  let T := ExponentialPlateau.tilt hw hg hn
+  let V := ExponentialPlateau.tilt (ExponentialPlateau.integrable_gap_weight hw hg h01) hg hn
+  let E t := Real.exp (A * J t - p * t)
+  let U t := E t • T (J t)
+  let D t := (E t * (A * q t - p)) • T (J t) + E t • q t • V (J t)
+  have hmon := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+    (fun t ht => (hJ t ht).continuousWithinAt)
+    (fun t ht => (hJ t (interior_subset ht)).mono interior_subset)
+    (fun t ht => (hq t (interior_subset ht)).1)
+  have hpos (t : ℝ) (ht : 0 ≤ t) : 0 ≤ J t := by simpa [hJ₀] using hmon le_rfl ht ht
+  have hU (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt U (D t) (Ici 0) t := by
+    have hT := (ExponentialPlateau.hasDerivWithinAt_tilt hw hg h01 (hpos t ht)).scomp
+      t (hJ t ht) hpos
+    have hE : HasDerivWithinAt E (E t * (A * q t - p)) (Ici 0) t := by
+      simpa [E] using (((hJ t ht).const_mul A).sub
+        ((hasDerivWithinAt_id t (Ici 0)).const_mul p)).exp
+    simpa only [D, U, add_comm] using hE.smul hT
+  have hvals (t : ℝ) (ht : 0 ≤ t) : ∀ᵐ x ∂μ,
+      U t x = w x * Real.exp (a x * J t - p * t) ∧ D t x = (a x * q t - p) * U t x := by
+    filter_upwards [Lp.coeFn_smul (E t) (T (J t)),
+      Lp.coeFn_add ((E t * (A * q t - p)) • T (J t)) (E t • q t • V (J t)),
+      Lp.coeFn_smul (E t * (A * q t - p)) (T (J t)), Lp.coeFn_smul (E t) (q t • V (J t)),
+      Lp.coeFn_smul (q t) (V (J t)), (ExponentialPlateau.integrable_tilt hw hg hn (J t)).coeFn_toL1,
+      (ExponentialPlateau.integrable_tilt (ExponentialPlateau.integrable_gap_weight hw hg h01)
+        hg hn (J t)).coeFn_toL1] with x h₀ h₁ h₂ h₃ h₄ h₅ h₆
+    change T (J t) x = _ at h₅
+    change V (J t) x = _ at h₆
+    simp only [U, D, h₀, h₁, Pi.smul_apply, Pi.add_apply, smul_eq_mul, h₂, h₃, h₄, h₅, h₆,
+      max_eq_left (hpos t ht)]
+    constructor
+    · dsimp only [E]
+      rw [mul_left_comm, ← Real.exp_add]
+      congr 2; dsimp [g]; ring
+    · dsimp only [g]; ring
+  have h0 : u 0 = U 0 := by
+    apply Lp.ext
+    exact hu₀.trans (by simpa [hJ₀] using ((hvals 0 le_rfl).mono fun _ h => h.1).symm)
+  have hnorm (t : ℝ) (ht : 0 ≤ t) : ‖du t - D t‖ ≤ p * ‖u t - U t‖ := by
+    rw [L1.norm_eq_integral_norm, L1.norm_eq_integral_norm, ← integral_const_mul]
+    apply integral_mono_ae (L1.integrable_coeFn _).norm ((L1.integrable_coeFn _).norm.const_mul _)
+    filter_upwards [heq t ht, hvals t ht, Lp.coeFn_sub (du t) (D t),
+      Lp.coeFn_sub (u t) (U t), hgap] with x h₁ h₂ h₃ h₄ h₅
+    rw [h₃, h₄, Pi.sub_apply, Pi.sub_apply, h₁, h₂.2, ← mul_sub, Real.norm_eq_abs,
+      abs_mul, Real.norm_eq_abs]
+    apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
+    apply abs_le.mpr
+    constructor
+    · linarith only [mul_nonneg h₅.1 (hq t ht).1]
+    · have h := mul_le_of_le_one_left (hq t ht).1 (h₅.2.trans ha₁.le)
+      linarith only [h, (hq t ht).2]
+  intro t ht
+  have hzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
+    (f := fun s => u s - U s) (f' := fun s => du s - D s) (a := 0) (b := t)
+    (fun s hs => ((hu s hs.1).sub (hU s hs.1)).continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun s hs => ((hu s hs.1).sub (hU s hs.1)).mono (Ici_subset_Ici.mpr hs.1))
+    (sub_eq_zero.mpr h0) (fun s hs => hnorm s hs.1) t (right_mem_Icc.mpr ht)
+  rw [sub_eq_zero.mp hzero]
+  exact (hvals t ht).mono fun _ h => h.1
 
 end ClonalSelfRenewal
