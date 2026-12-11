@@ -11,6 +11,8 @@ module
 import Domains.Biology.Neuroscience.ThetaNeuronOttAntonsen
 import Mathlib.Tactic.NormNum
 
+@[expose] public section
+
 open Complex MeasureTheory
 open scoped Real
 open Domains.Biology.Neuroscience.ThetaNeuronOttAntonsen
@@ -18,7 +20,7 @@ open Domains.Biology.Neuroscience.ThetaNeuronOttAntonsen
 -- One cell at rest sees its own phase through the kernel at zero.
 example (A θ : ℝ) : ringInput (cosineKernel A) 1 (fun _ : Fin 1 ↦ θ) 0 =
     (1 + A) * pulse 1 θ := by
-  simp [ringInput, cosineKernel, Fin.sum_univ_one]
+  simp [ringInput, cosineKernel]
   field_simp
 
 -- Nonreal input distinguishes the two conjugation conventions in the voltage.
@@ -36,7 +38,8 @@ example (b x : ℝ) : ringConvolution (cosineKernel 0) (fun _ ↦ b) x = b := by
 -- At z = −1 the input and heterogeneity vanish from the order drift, not the drift itself.
 example (A η₀ κ : ℝ) (γ : {r : ℝ // 0 < r}) (n : ℕ) (x : ℝ) :
     field (cosineKernel A) n η₀ κ γ (fun _ ↦ -1) x = -2 * I := by
-  norm_num [field] <;> ring
+  norm_num [field]
+  ring
 
 -- Computing the neighborhood mean over one cell recovers that cell's phasor.
 example (θ : Fin 3 → ℝ) (j : Fin 3) :
