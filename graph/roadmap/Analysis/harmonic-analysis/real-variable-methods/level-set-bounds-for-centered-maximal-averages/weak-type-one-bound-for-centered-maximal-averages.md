@@ -18,9 +18,14 @@ The bars around the set denote Lebesgue measure. This is a weak $L^1$ estimate, 
 
 ## Proof depends on
 
-- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): fix $k$ and choose a witnessing ball for each point of the strict superlevel set in $B(0,k)$. Its volume is bounded by $\|f\|_1/\lambda$, so the radii are bounded. A disjoint subfamily covers the points after fivefold dilation; subadditivity bounds the covered volume by the sum of the dilated volumes.
-- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): Lebesgue volume scales by $5^n$ under these dilations. On each original ball its volume is bounded by $\lambda^{-1}$ times its absolute input mass; disjointness lets the masses sum to at most $\|f\|_1$.
+- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): choose a witnessing ball at each point of the strict superlevel set inside $B(0,k)$. Its volume is at most $\|f\|_1/\lambda$, so the radii are uniformly bounded; the centers are bounded too, hence the union is bounded. After selecting disjoint balls whose fivefold dilates cover these points, subadditivity bounds the covered volume by the sum of the dilated volumes.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): dilation about a ball's center by five has determinant $5^n$, so the enlarged ball has $5^n$ times its original Lebesgue volume.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): sum the input masses on the disjoint selected balls, using the increasing finite unions. The sum is at most $\|f\|_1$.
 - [Continuity from below for increasing families of sets](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/tendsto-measure-i-union-at-top.md): let $k$ tend to infinity to recover the entire superlevel set. It is open: a witnessing ball can have its radius enlarged slightly while its original mass still exceeds $\lambda$ times the enlarged volume; nearby centers with the enlarged radius contain the original ball.
+
+## Expansion
+
+Attach the countable disjoint selection of open balls whose fivefold dilates cover the original bounded union, as used in Kinnunen, *Real Analysis*, Theorem 2.15, pp. 41–42, and the proof of Theorem 2.17, pp. 43–44.
 
 ## Sources
 
