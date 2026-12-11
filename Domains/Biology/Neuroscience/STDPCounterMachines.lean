@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Data.Rat.Floor
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -96,5 +97,107 @@ theorem counterPlasticity_spec (c : ℕ) :
       norm_num [counterPlasticity]
       rw [max_eq_left (by linarith [(weight_bounds c).1])]
       ring
+
+/-- A binary stack, top bit first, is encoded in base four using digit one for `false` and
+three for `true`. The empty stack has code zero.
+Sources: https://doi.org/10.1371/journal.pone.0223451, “Stack encoding” and Fig. 6;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def stackWeight : List Bool → ℚ
+  | [] => 0
+  | b :: w => (stackWeight w + (if b then 3 else 1)) / 4
+
+private theorem stack_bounds (w : List Bool) : 0 ≤ stackWeight w ∧ stackWeight w < 1 := by
+  induction w with
+  | nil => norm_num [stackWeight]
+  | cons b w ih => cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte] <;>
+      constructor <;> linarith [ih.1, ih.2]
+
+private def sigmoid (v : ℚ) := max 0 (min 1 v)
+
+private def topSignal (v : ℚ) := sigmoid (4 * v - 2)
+
+private def popSignal (v : ℚ) := sigmoid (4 * v - 2 * topSignal v - 1)
+
+private theorem top_pop (b : Bool) (w : List Bool) :
+    topSignal (stackWeight (b :: w)) = (if b then 1 else 0) ∧
+      popSignal (stackWeight (b :: w)) = stackWeight w := by
+  obtain ⟨h₀, h₁⟩ := stack_bounds w
+  have ht : topSignal (stackWeight (b :: w)) = (if b then 1 else 0) := by
+    cases b <;> simp only [stackWeight, topSignal, sigmoid, Bool.false_eq_true, ↓reduceIte]
+    · rw [min_eq_right (by linarith), max_eq_left (by linarith)]
+    · rw [min_eq_left (by linarith), max_eq_right (by norm_num)]
+  refine ⟨ht, ?_⟩
+  unfold popSignal
+  rw [ht]
+  cases b <;> simp only [stackWeight, sigmoid, Bool.false_eq_true, ↓reduceIte] <;>
+    rw [min_eq_right (by linarith), max_eq_right (by linarith)] <;> ring
+
+/-- Starting at `w`, the remaining `r` triples of the activated state chain apply Eq. (2)
+`r` times. Each triple drives pre then post if `up` is true, and post then pre otherwise;
+the quiet step separating adjacent pairs has zero spike product.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (2), Figs. 9–10;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `trigger_pattern_module`. -/
+def stateTrain (lo hi η : ℚ) (up : Bool) : ℕ → ℚ → ℚ
+  | 0, w => w
+  | r + 1, w => stateTrain lo hi η up r (if up then statePlasticity lo hi η w 1 0 0 1
+      else statePlasticity lo hi η w 0 1 1 0)
+
+private theorem train_up (lo hi η : ℚ) (hη : 0 < η) (r i : ℕ)
+    (hhi : lo + (i + r : ℕ) * η ≤ hi) :
+    stateTrain lo hi η true r (lo + i * η) = lo + (i + r : ℕ) * η := by
+  induction r generalizing i with
+  | zero => simp [stateTrain]
+  | succ r ih =>
+    have h : lo + (i + 1 : ℕ) * η ≤ hi := le_trans (by gcongr <;> omega) hhi
+    have h' : lo ≤ lo + i * η + η := by nlinarith [Nat.cast_nonneg (α := ℚ) i]
+    have he : lo + i * η + η = lo + (i + 1 : ℕ) * η := by push_cast; ring
+    simp only [stateTrain, ↓reduceIte]
+    unfold statePlasticity
+    norm_num only [Int.floor_one, Int.floor_zero, one_mul, zero_mul, sub_zero, Int.cast_one,
+      mul_one]
+    rw [he, min_eq_right h, max_eq_right (he ▸ h'), ih]
+    · congr 2 <;> omega
+    · convert hhi using 3 <;> omega
+
+private theorem train_down (lo hi η : ℚ) (hη : 0 < η) (r j : ℕ)
+    (hhi : lo + (j + r : ℕ) * η ≤ hi) :
+    stateTrain lo hi η false r (lo + (j + r : ℕ) * η) = lo + j * η := by
+  induction r with
+  | zero => simp [stateTrain]
+  | succ r ih =>
+    have h : lo + (j + r : ℕ) * η ≤ hi := le_trans (by gcongr <;> omega) hhi
+    have h' : lo ≤ lo + (j + r : ℕ) * η := by positivity
+    have he : lo + (j + (r + 1) : ℕ) * η + η * (-1) = lo + (j + r : ℕ) * η := by
+      push_cast
+      ring
+    simp only [stateTrain, Bool.false_eq_true, ↓reduceIte]
+    unfold statePlasticity
+    norm_num only [Int.floor_one, Int.floor_zero, one_mul, zero_mul, zero_sub, Int.cast_neg,
+      Int.cast_one]
+    rw [he, min_eq_right h, max_eq_right h', ih h]
+
+private def trainLength (m i j : ℕ) := (3 * m + 1 - triggerIndex m i j) / 3
+
+/-- For any `i, j ≤ m`, positive step `η` and upper bound `lo + m * η ≤ hi`, triggering the
+corrected chain at its entry cell changes the encoded weight `lo + i * η` to `lo + j * η`.
+Equal states require no trigger. The sign chooses the chain and the suffix determines its length.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (2), Fig. 9 and Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `aut_two_counter2net`. -/
+theorem stateTrain_spec {m i j : ℕ} (hi : i ≤ m) (hj : j ≤ m) {lo top η : ℚ}
+    (hη : 0 < η) (hhi : lo + m * η ≤ top) :
+    stateTrain lo top η (decide (i < j)) (trainLength m i j) (lo + i * η) = lo + j * η := by
+  rcases lt_trichotomy i j with h | rfl | h
+  · have hd := (triggerIndex_spec hi hj h.ne).2.2
+    rw [trainLength, hd, Nat.dist_eq_sub_of_le h.le, Nat.mul_div_cancel_left _ (by decide : 0 < 3),
+      decide_eq_true h, train_up lo top η hη, Nat.add_sub_of_le h.le]
+    rw [Nat.add_sub_of_le h.le]
+    exact le_trans (by gcongr) hhi
+  · simp [trainLength, triggerIndex, stateTrain]
+  · have hd := (triggerIndex_spec hi hj h.ne').2.2
+    rw [trainLength, hd, Nat.dist_eq_sub_of_le_right h.le,
+      Nat.mul_div_cancel_left _ (by decide : 0 < 3), decide_eq_false (by omega : ¬ i < j)]
+    have e : j + (i - j) = i := by omega
+    have hh : lo + (j + (i - j) : ℕ) * η ≤ top := e ▸ le_trans (by gcongr) hhi
+    simpa only [e] using train_down lo top η hη (i - j) j hh
 
 end STDPCounterMachine
