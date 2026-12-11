@@ -38,7 +38,7 @@ private theorem pell_six_even {x y : ℕ} (h : x ^ 2 = 6 * y ^ 2 + 1) : y % 2 = 
 is a bijection from positive solutions of $P_m=k^2$ to positive solutions of $x^2-6y^2=1$
 with $x\equiv5\pmod6$. Its inverse is $(x,y)\mapsto((x+1)/6,y/2)$.
 
-Source: K. Conrad, [*Pell's Equation, I*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn1.pdf#page=4),
+Source: posed as an exercise in K. Conrad, [*Pell's Equation, I*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn1.pdf#page=4),
 §3, exercise after Example 3.2, p. 4. -/
 @[expose] public def squarePentagonalPellEquiv :
     {p : ℕ × ℕ // 0 < p.1 ∧ 0 < p.2 ∧ polygonalNumber 5 p.1 = p.2 ^ 2} ≃
