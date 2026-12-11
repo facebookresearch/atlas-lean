@@ -8,19 +8,23 @@ I_{i+1}^j &= I_i^j + \sum_{k=1}^{p} \beta_{jk} \frac{I_i^k}{N^j} S_i^j - (\gamma
 R_{i+1}^j &= R_i^j + \gamma_j I_i^j - d_j R_i^j + u_i^j S_i^j .
 \end{aligned}$$
 
+Here $p$ and $N$ are natural numbers, and a region $j$ is fixed. Its initial state satisfies $S_0^j + I_0^j + R_0^j = N^j$. Initial compartment values, prescribed infectives, demographic and recovery rates, and population parameters range over $\mathbb{R}$, subject to this initial-total identity; real division is total, with $a/0 = 0$. No additional state inequality constraints are imposed.
+
 Summing the three equations shows that $N^j$ is constant in time.
 
 **Control problem.** For a region $j$, with the infectives $I_i^k$ of the other regions $k \ne j$ taken as given, and for weights $\alpha_j^I, \alpha_j^R, A_j > 0$, minimize
 
 $$J_j(u^j) = \alpha_j^I I_N^j - \alpha_j^R R_N^j + \sum_{i=1}^{N-1} \Bigl( \alpha_j^I I_i^j - \alpha_j^R R_i^j + \frac{A_j}{2} (u_i^j)^2 \Bigr)$$
 
-over admissible sequences $u^j = (u_0^j, \dots, u_{N-1}^j)$. Because the state space is finite-dimensional and the control set compact, an optimal control exists.
+over admissible sequences $u^j = (u_0^j, \dots, u_{N-1}^j)$. The interval is nonempty: $u_{\min}^j \le u_{\max}^j$. In this regional problem, $I_i^k = e_i^k$ for $k \ne j$, while $I_i^j$ is the current regional infective state; any supplied $e_i^j$ is ignored. Controls and costates are represented by sequences on $\mathbb{N}$, with constraints only at the displayed times. Ranges $1 \le i < N$ and the running sum are empty when $N \le 1$.
+
+Because the state space is finite-dimensional and the control set compact, an optimal control exists.
 
 **Necessary conditions.** With the Hamiltonian, for $i = 1, \dots, N - 1$,
 
 $$H_i^j = \alpha_j^I I_i^j - \alpha_j^R R_i^j + \frac{A_j}{2} (u_i^j)^2 + \zeta_{1,i+1}^j S_{i+1}^j + \zeta_{2,i+1}^j I_{i+1}^j + \zeta_{3,i+1}^j R_{i+1}^j ,$$
 
-where $S_{i+1}^j, I_{i+1}^j, R_{i+1}^j$ stand for the right-hand sides of region $j$'s equations, with the other regions' infectives given, an optimal $(u^{j\ast}, S^{j\ast}, I^{j\ast}, R^{j\ast})$ admits costates $\zeta_{k,i}^j$, $i = 1, \dots, N$, satisfying the backward recursions
+where $S_{i+1}^j, I_{i+1}^j, R_{i+1}^j$ stand for the right-hand sides of region $j$'s equations, with the other regions' infectives given, every optimal $(u^{j\ast}, S^{j\ast}, I^{j\ast}, R^{j\ast})$ admits costates $\zeta_{k,i}^j$, $i = 1, \dots, N$, satisfying the backward recursions
 
 $$\zeta_{1,i}^j = \frac{\partial H_i^j}{\partial S_i^j}, \qquad \zeta_{2,i}^j = \frac{\partial H_i^j}{\partial I_i^j}, \qquad \zeta_{3,i}^j = \frac{\partial H_i^j}{\partial R_i^j}, \qquad i = 1, \dots, N - 1,$$
 
@@ -28,11 +32,7 @@ with transversality conditions $\zeta_{1,N}^j = 0$, $\zeta_{2,N}^j = \alpha_j^I$
 
 $$u_i^{j\ast} = \min\Bigl\{ \max\Bigl\{ u_{\min}^j,\ \frac{(\zeta_{1,i+1}^j - \zeta_{3,i+1}^j)\, S_i^{j\ast}}{A_j} \Bigr\},\ u_{\max}^j \Bigr\}, \qquad i = 1, \dots, N - 1 .$$
 
-## Remarks
-
-The source poses the problem for one region: "We are interested in controlling the population of region $\Omega_j$" (Section 3.2), minimizing (7) "along with the state Eqs. (4)–(6)", region $j$'s equations (Theorem 3.2.1), so the other regions' infectives enter as given; its costate equations (9)–(11) write them as $I_i^{\Omega_k *}$.
-
-The source's objective (7) sums its running cost from $i = 1$, so that $u_0^j$ carries no cost, while its Hamiltonian (8) carries $\frac{A_j}{2}(u_i^j)^2$ at every $i$ and its Theorem 3.2.2 states the control formula (12) for "$i=0,\ldots,N-1$" (Section 3.2); at $i = 0$ this fails, see the Expansion.
+The population parameter $N^j$ is held fixed in these partial derivatives. The costate equations are (9)–(11) with the sign that makes (12) the first-order condition of (7), $\zeta_i = \partial H_i/\partial x_i$, where the source prints $\zeta_i = -\partial H_i/\partial x_i$.
 
 ## Expansion
 
