@@ -12,7 +12,7 @@ Then $u_1$ has a zero in $(c,d)$ unless $u_1$ and $u_0$ are proportional on $(c,
 
 ## Expansion
 
-Attach the comparison of the two Prüfer angles in Lemma 5.19 and their values at zeros in (5.87), as used to prove Theorem 5.20, §5.5, pp. 168–171.
+Attach the Prüfer-angle values at zeros in (5.87), p. 167, and the angle comparison in Lemma 5.19, p. 170, used to prove Theorem 5.20, §5.5, pp. 170–171.
 
 ## Sources
 
