@@ -74,8 +74,8 @@ private lemma wedge_lt :
     · change (-2 < p.1 ∧ p.1 < -1) ∧ 0 < p.2 ∧ p.2 < 1 / 2 at hb
       exact ⟨by change p.1 < 0; linarith [hb.1.2], hb.2.1⟩
   have hle := measureReal_mono (μ := P) hsub
-  rw [measureReal_union hdis (measurableSet_Ioo.prod measurableSet_Ioo), measureReal_prod_prod,
-    positiveHalfMass] at hle
+  rw [measureReal_union hdis (measurableSet_Ioo.prod measurableSet_Ioo),
+    measureReal_prod_prod (Iio (0 : ℝ)) (Ioi (0 : ℝ)), positiveHalfMass] at hle
   change P.real A < _
   linarith
 
