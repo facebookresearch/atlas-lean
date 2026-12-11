@@ -84,7 +84,9 @@ $\mathbb C$, there is a subspace $M$ of the Hilbert space $\ell^2$ with $M\ne\el
 $M^\perp=\{0\}$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.4, p. 215, https://bass.math.uconn.edu/. The example is derived here. -/
+5.0, Exercise 19.4, p. 215, https://bass.math.uconn.edu/; its hint on p. 452 points to Example
+19.8, p. 200, the finitely supported sequences in $\ell^2$, which is the subspace used here. The
+computation of its orthogonal complement and the Lean proof are derived here. -/
 theorem exists_ne_top_orthogonal_eq_bot :
     ∃ M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2), M ≠ ⊤ ∧ Mᗮ = ⊥ :=
   ⟨finSpan 𝕜, fun h ↦ harmonic_not_mem 𝕜 (h ▸ mem_top), orthogonal_finSpan 𝕜⟩
@@ -94,7 +96,9 @@ $\mathbb R$ or $\mathbb C$, there is a subspace $M$ of the Hilbert space $\ell^2
 $(M^\perp)^\perp\ne M$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.3, p. 215, https://bass.math.uconn.edu/. The counterexample is derived here. -/
+5.0, Exercise 19.3, p. 215, https://bass.math.uconn.edu/; its hint on p. 452 names Example 19.8,
+p. 200, the finitely supported sequences in $\ell^2$, as the counterexample. The Lean proof is
+derived here. -/
 theorem exists_orthogonal_orthogonal_ne :
     ∃ M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2), Mᗮᗮ ≠ M := by
   refine ⟨finSpan 𝕜, fun h ↦ harmonic_not_mem 𝕜 ?_⟩
