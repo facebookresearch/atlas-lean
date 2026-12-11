@@ -28249,6 +28249,7 @@
   "WantedExt/ComputerScience/NaorReingoldWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/NatarajanLemmaWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "WantedExt/ComputerScience/NegacyclicExponentExtractionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
+  "WantedExt/ComputerScience/NeuralTangentKernelInfiniteWidthWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Two-layer neural networks and Barron space"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/OneInclusionGraphWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "WantedExt/ComputerScience/OneWayAndUnpredictabilityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "ElGamal encryption"},

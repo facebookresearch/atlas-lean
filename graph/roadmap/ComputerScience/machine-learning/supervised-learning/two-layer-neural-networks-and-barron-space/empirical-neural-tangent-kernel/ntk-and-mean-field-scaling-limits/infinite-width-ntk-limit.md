@@ -18,11 +18,13 @@ $$
 
 where for $(u, v) \sim \mathcal{N}(0, \Sigma^{(\ell)}|_{x, x'})$, $\Sigma^{(\ell+1)}(x, x') = \mathbb{E}[\sigma(u)\sigma(v)] + \beta^2$ and $\dot{\Sigma}^{(\ell+1)}(x, x') = \mathbb{E}[\sigma'(u)\sigma'(v)]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Empirical neural tangent kernel](../ntk.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Empirical neural tangent kernel](../ntk.md)
 
