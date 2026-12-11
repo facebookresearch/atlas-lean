@@ -11,3 +11,4 @@
 - [Bijectivity of the evaluation homomorphism](sep-closed-tensor-hom-bijective.md)
 - [Splitting of a separable extension over a separably closed field](sep-closed-alg-equiv.md)
 - [The splitting isomorphism on pure tensors](sep-closed-alg-equiv-apply.md)
+- [Roots of unity in separably closed fields](roots-of-unity-in-separably-closed-fields/README.md)
