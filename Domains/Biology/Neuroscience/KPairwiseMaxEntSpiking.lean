@@ -361,7 +361,9 @@ theorem likelihood_max_iff_match (f : Pattern n → ι → ℝ) (g : ι → ℝ)
     have hloc : IsLocalMax (fun t : ℝ => criterion p (z + t • v)) 0 := by
       apply Filter.Eventually.of_forall
       intro t
-      simpa only [line, zero_smul, add_zero, z] using h (g + t • Pi.single i 1)
+      change criterion p (z + t • v) ≤ criterion p (z + (0 : ℝ) • v)
+      rw [zero_smul, add_zero, ← line t]
+      exact h (g + t • Pi.single i 1)
     have hlin := Real.hasDerivAt_line_of_hasFDerivAt (Real.hasFDerivAt_dotProduct p z) v
     exact sub_eq_zero.mp (hloc.hasDerivAt_eq_zero (hlin.sub (Real.hasDerivAt_logSumExp_line z v)))
   · intro hm v
@@ -517,7 +519,7 @@ theorem strictConvexOn_logPartition (f : Pattern n → ι → ℝ)
           by_cases hx : criterion q (z x) = criterion q (z r)
           · have hy := lt_of_le_of_ne (opt y)
               (fun he => hxy ((unique x hx).symm.trans (unique y he)))
-            rw [hx]; exact add_lt_add_left (mul_lt_mul_of_pos_left hy hb) _
+            rw [hx]; exact add_lt_add_of_le_of_lt le_rfl (mul_lt_mul_of_pos_left hy hb)
           · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (lt_of_le_of_ne (opt x) hx) ha)
               (mul_le_mul_of_nonneg_left (opt y) hb.le)
       _ = _ := by rw [← add_mul, hab, one_mul]
@@ -587,5 +589,71 @@ theorem kPairwiseLikelihood_max_iff (h : Fin n → ℝ) (J : CellPair n → ℝ)
   constructor
   · intro hall; exact eqv.mp (fun g => hall _ _ _)
   · intro hm h' J' V'; exact eqv.mpr hm (pack h' J' V')
+
+/-- For a population of any finite size, if the single-cell and pairwise firing probabilities
+are realized by positive pattern masses `p` summing to one, some pairwise model matches them.
+No constraint on the fitted population-count distribution is imposed.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(4), (19);
+full-support fitting conclusion derived here; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem exists_pairwiseLaw_fit (p : Pattern n → ℝ) (hp : ∀ s, 0 < p s) (hs : ∑ s, p s = 1) :
+    ∃ h J, MatchPairwise p (pairwiseLaw h J) := by
+  let f (s : Pattern n) : Fin n ⊕ CellPair n → ℝ := Sum.elim
+    (fun i => stats s (.inl i)) (fun e => stats s (.inr (.inl e)))
+  obtain ⟨g,hg⟩ := exists_featureLaw_fit f p hp hs
+  have law : featureLaw f g = pairwiseLaw (fun i => g (.inl i)) (fun e => g (.inr e)) := by
+    unfold featureLaw pairwiseLaw kPairwiseLaw
+    congr 1; funext s
+    simp [energy, pairwiseScore, dotProduct, Fintype.sum_sum_type, stats, f, mul_ite]
+  rw [law] at hg
+  refine ⟨_, _, fun i => ?_, fun e => ?_⟩
+  · simpa only [f, stats, Sum.elim_inl, dotProduct, ite_mul, one_mul, zero_mul, sum_filter] using
+      hg (.inl i)
+  · simpa only [f, stats, Sum.elim_inr, Sum.elim_inl, dotProduct, ite_mul, one_mul, zero_mul,
+      sum_filter] using hg (.inr e)
+
+/-- For `n` cells, two pairwise laws with the same single-cell and distinct-pair firing
+probabilities have identical real fields and unordered-pair couplings. There is no count
+potential in this assertion. Silence anchors the constant score, and singleton and two-cell
+patterns identify the remaining coefficients, including for populations with no pairs.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, after Eq. (4) and Eq. (19);
+identification in 0/1 coordinates derived here; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem pairwise_parameters_eq {h u : Fin n → ℝ} {J W : CellPair n → ℝ}
+    (hm : MatchPairwise (pairwiseLaw h J) (pairwiseLaw u W)) : h = u ∧ J = W := by
+  have hm' : MatchPairwise (pairwiseLaw u W) (pairwiseLaw h J) :=
+    ⟨fun i => (hm.1 i).symm, fun e => (hm.2 e).symm⟩
+  have a := pairwiseLaw_maxEntropy u W (pairwiseLaw h J) (fun s => (kPairwiseLaw_pos _ _ _ s).le)
+    (sum_kPairwiseLaw _ _ _) hm
+  have b := pairwiseLaw_maxEntropy h J (pairwiseLaw u W) (fun s => (kPairwiseLaw_pos _ _ _ s).le)
+    (sum_kPairwiseLaw _ _ _) hm'
+  have he := a.2.mp (le_antisymm a.1 b.1)
+  have shift (s : Pattern n) := congrArg Real.log (congrFun he s)
+  simp only [pairwiseLaw, kPairwiseLaw, Real.log_softmax, energy, neg_neg, add_zero] at shift
+  have anchor := shift ∅
+  have empty (h : Fin n → ℝ) (J : CellPair n → ℝ) : pairwiseScore h J ∅ = 0 := by
+    simp [pairwiseScore]
+  rw [empty, empty] at anchor
+  have score (s : Pattern n) : pairwiseScore h J s = pairwiseScore u W s := by
+    linarith [shift s]
+  have one (h : Fin n → ℝ) (J : CellPair n → ℝ) (i : Fin n) : pairwiseScore h J {i} = h i := by
+    have noPair (e : CellPair n) :
+        ¬(e.val.1 ∈ ({i} : Pattern n) ∧ e.val.2 ∈ ({i} : Pattern n)) := by
+      simp only [mem_singleton]; intro ⟨h₁,h₂⟩; exact (ne_of_lt e.property) (h₁.trans h₂.symm)
+    simp only [pairwiseScore, sum_singleton, if_neg (noPair _), sum_const_zero, add_zero]
+  have fields : h = u := funext fun i => by simpa only [one] using score {i}
+  refine ⟨fields, funext fun e => ?_⟩
+  have active (t : CellPair n) : (t.val.1 ∈ ({e.val.1, e.val.2} : Pattern n) ∧
+      t.val.2 ∈ ({e.val.1, e.val.2} : Pattern n)) ↔ t = e := by
+    simp only [mem_insert, mem_singleton]
+    constructor
+    · rintro ⟨hx,hy⟩
+      have he' := e.property
+      have ht := t.property
+      apply Subtype.ext
+      apply Prod.ext <;> grind
+    · rintro rfl; simp
+  have both := score {e.val.1, e.val.2}
+  simpa only [pairwiseScore, active, Fintype.sum_ite_eq', fields, add_right_inj] using both
 
 end NeuralSpiking
