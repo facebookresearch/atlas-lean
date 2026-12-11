@@ -10,6 +10,7 @@ module
 public import Domains.Biology.PopulationDynamics.AgeStructuredPatchThreshold
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.ODE.CooperativeComparison
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -297,9 +298,10 @@ private lemma integral_sandwich {x : ι → ℝ} (hx : 0 ≤ x) :
              (neg_nonpos.mpr (mul_nonneg hz.le hM)))
            have hy := (P.flow_nonneg x hx a ha' i).trans (P.flow_le_linear x hx a ha' i)
            have h' := (mul_le_mul_of_nonneg_right he (mul_nonneg hz.le hy)).trans hl
-           exact (by dsimp [f]; linarith only [mul_le_mul_of_nonneg_left h'
-             (P.fertility_nonneg a ha' i), show exp (-(z*M)*P.B)*z*(P.m a i*(P.Y a).mulVec x i) =
-               P.m a i*(exp (-(z*M)*P.B)*(z*(P.Y a).mulVec x i)) by ring])
+           calc (exp (-(z * M) * P.B) * z) * f a =
+                   P.m a i * (exp (-(z * M) * P.B) * (z * (P.Y a).mulVec x i)) := by
+                       dsimp [f]; ring
+                _ ≤ _ := mul_le_mul_of_nonneg_left h' (P.fertility_nonneg a ha' i)
   · calc newbornReturn P.B P.m P.Φ (z • x) i ≤ ∫ a in Ioo 0 P.B, f a * z := by
            apply setIntegral_mono_on (P.newborn_int hzx i) (hf.mul_const z) measurableSet_Ioo
            intro a ha
@@ -374,7 +376,8 @@ private lemma fertile_pos {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0)
   have hzero : (∫ a in Ioo 0 P.B, P.m a i * (P.Y a).mulVec x i) = 0 := by
     calc _ = ∫ _ : ℝ in Ioo 0 P.B, (0 : ℝ) := by
            apply setIntegral_congr_fun measurableSet_Ioo; intro a ha
-           rcases (P.fertility_nonneg a (Ioo_subset_Icc_self ha) i).eq_or_lt with h | h
+           change P.m a i * (P.Y a).mulVec x i = 0
+           rcases (show (0 : ℝ) ≤ P.m a i from P.fertility_nonneg a (Ioo_subset_Icc_self ha) i).eq_or_lt with h | h
            · rw [← h, zero_mul]
            · have hφ := hf a ha h
              have hlow := (hM 1 zero_lt_one a (Ioo_subset_Icc_self ha) i).1
@@ -385,6 +388,192 @@ private lemma fertile_pos {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0)
              rw [this, mul_zero]
          _ = 0 := by simp
   exact H.ne' hzero
+
+private lemma int_lt {f g : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 P.B))
+    (hg : ContinuousOn g (Icc 0 P.B)) (hle : ∀ a ∈ Ioc 0 P.B, f a ≤ g a)
+    (hex : ∃ a ∈ Icc 0 P.B, f a < g a) :
+    (∫ a in Ioo 0 P.B, f a) < ∫ a in Ioo 0 P.B, g a := by
+  have hB := P.alpha_pos.trans P.alpha_lt
+  simpa only [intervalIntegral.integral_of_le hB.le, integral_Ioc_eq_integral_Ioo] using
+    intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hB hf hg hle hex
+
+private lemma return_scale [Nonempty ι] (hK : ∀ i j, 0 < nextGeneration P.B P.m P.Y i j)
+    (x : ι → ℝ) (hx : ∀ i, 0 < x i) (i : ι) : StrictAntiOn
+      (fun t : ℝ => newbornReturn P.B P.m P.Φ (t • x) i / t) (Ioi 0) := by
+  intro s hs t ht hst
+  change 0 < s at hs; change 0 < t at ht
+  let k := t / s
+  have hk : 1 < k := (one_lt_div hs).mpr hst
+  let v := s • x
+  have hv (j : ι) : 0 < v j := mul_pos hs (hx j)
+  have hv0 : v ≠ 0 := by intro he; obtain ⟨j⟩ := ‹Nonempty ι›; simpa [he] using hv j
+  have hkv : k • v = t • x := by simp [v, k, smul_smul, div_mul_cancel₀ _ hs.ne']
+  have htx : 0 ≤ t • x := fun j => (mul_pos ht (hx j)).le
+  have hvn : 0 ≤ v := fun j => (hv j).le
+  obtain ⟨a, ha, hma, hφ⟩ := P.fertile_pos hvn hv0 hK i
+  have hcomp (z : ℝ) (hz : z ∈ Icc 0 P.B) : P.Φ z (t • x) i ≤ k * P.Φ z v i := by
+    simpa only [hkv, Pi.smul_apply, smul_eq_mul] using P.scale_weak hvn hk z hz i
+  have hstrict := P.scale_strict_at hvn hk ha i hφ
+  rw [hkv] at hstrict
+  have H := P.int_lt ((P.fertility_cont i).mul (P.flow_cont _ htx i))
+    (continuousOn_const.mul ((P.fertility_cont i).mul (P.flow_cont _ hvn i)))
+    (f := fun a => P.m a i * P.Φ a (t • x) i) (g := fun a => k * (P.m a i * P.Φ a v i)) (by
+      intro z hz; have hz' : z ∈ Icc 0 P.B := ⟨hz.1.le, hz.2⟩
+      linarith only [mul_le_mul_of_nonneg_left (hcomp z hz') (P.fertility_nonneg z hz' i),
+        show P.m z i * (k * P.Φ z v i) = k * (P.m z i * P.Φ z v i) by ring])
+    ⟨a, Ioo_subset_Icc_self ha, by
+      linarith only [mul_lt_mul_of_pos_left hstrict hma,
+        show P.m a i * (k * P.Φ a v i) = k * (P.m a i * P.Φ a v i) by ring]⟩
+  rw [integral_const_mul] at H
+  change newbornReturn P.B P.m P.Φ (t • x) i / t < newbornReturn P.B P.m P.Φ v i / s
+  rw [div_lt_div_iff₀ ht hs]
+  have HH := mul_lt_mul_of_pos_right H hs
+  have hc (z : ℝ) : k * z * s = z * t := by dsimp [k]; field_simp; ring
+  simpa only [hc, newbornReturn] using HH
+
+private lemma threshold_of_positive_matrix [Nonempty ι] (hK : ∀ i j, 0 < nextGeneration P.B P.m P.Y i j) :
+    let F := newbornReturn P.B P.m P.Φ
+    let r := spectralRadius ℂ ((nextGeneration P.B P.m P.Y).map Complex.ofReal)
+    F 0 = 0 ∧ (r ≤ 1 → ∀ x, 0 ≤ x → F x = x → x = 0) ∧
+      ((∃! x, 0 ≤ x ∧ x ≠ 0 ∧ F x = x) ↔ 1 < r) ∧
+      (∀ x, 0 ≤ x → x ≠ 0 → F x = x → ∀ i, 0 < x i) := by
+  apply stationary_newborn_threshold P.B P.m P.Y P.Φ hK
+  · have hzero (a : ℝ) (ha : a ∈ Icc 0 P.B) : P.Φ a 0 = 0 := le_antisymm (by
+      simpa using P.flow_le_linear 0 le_rfl a ha) (P.flow_nonneg 0 le_rfl a ha)
+    funext i
+    change (∫ a in Ioo 0 P.B, P.m a i * P.Φ a 0 i) = 0
+    calc _ = ∫ _ : ℝ in Ioo 0 P.B, (0 : ℝ) := setIntegral_congr_fun measurableSet_Ioo
+           fun a ha => by simp [hzero a (Ioo_subset_Icc_self ha)]
+         _ = 0 := by simp
+  · intro x hx hn i
+    obtain ⟨M, h⟩ := P.integral_sandwich hx
+    have hl := (h 1 zero_lt_one i).1
+    simp only [one_mul, one_smul, div_one] at hl
+    exact (mul_pos (exp_pos _) (P.positive_linear_return hK hx hn i)).trans_le hl
+  · intro x hx y hy hxy i
+    apply setIntegral_mono_on (P.newborn_int hx i) (P.newborn_int hy i) measurableSet_Ioo
+    exact fun a ha => mul_le_mul_of_nonneg_left (P.flow_mono hx hy hxy a (Ioo_subset_Icc_self ha) i)
+      (P.fertility_nonneg a (Ioo_subset_Icc_self ha) i)
+  · let H := exp (P.C * P.B) / (P.δ * P.α)
+    refine ⟨fun i => ∫ a in Ioo 0 P.B, P.m a i * H, fun x hx i => ?_⟩
+    apply setIntegral_mono_on (P.newborn_int hx i) ((P.int_fun (P.fertility_cont i)).mul_const H)
+      measurableSet_Ioo
+    intro a ha
+    by_cases he : P.α ≤ a
+    · exact mul_le_mul_of_nonneg_left (P.flow_cap x hx ⟨he,ha.2.le⟩ i)
+        (P.fertility_nonneg a (Ioo_subset_Icc_self ha) i)
+    · simp [P.fertility_early a ⟨ha.1.le, lt_of_not_ge he⟩]
+  · exact P.return_scale hK
+  · intro x hx i
+    obtain ⟨M, h⟩ := P.integral_sandwich (fun i => (hx i).le)
+    let R := (nextGeneration P.B P.m P.Y).mulVec x i
+    have hcont : ContinuousAt (fun z : ℝ => exp (-(z * M) * P.B) * R) 0 := by fun_prop
+    have hlim : Tendsto (fun z : ℝ => exp (-(z * M) * P.B) * R) (𝓝[>] 0) (𝓝 R) := by
+      simpa only [zero_mul, neg_zero, exp_zero, one_mul] using
+        hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds
+    · filter_upwards [self_mem_nhdsWithin] with z hz using (h z hz i).1
+    · filter_upwards [self_mem_nhdsWithin] with z hz using (h z hz i).2
+
+private lemma linear_weight_mono {x : ι → ℝ} (hx : 0 ≤ x) (i : ι) :
+    MonotoneOn (fun a => exp (P.C * a) * (P.Y a).mulVec x i) (Icc 0 P.B) := by
+  classical
+  let y (a : ℝ) := (P.Y a).mulVec x
+  let E (a : ℝ) := exp (P.C * a)
+  have hd (a : ℝ) : HasDerivAt E (P.C * E a) a := by
+    convert (((hasDerivAt_id a).const_mul P.C).exp) using 1 <;> dsimp [E]; ring
+  apply monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun a => P.C * E a * y a i +
+    E a * (P.G a).mulVec (y a) i) (convex_Icc _ _)
+    ((continuous_iff_continuousAt.mpr fun s => (hd s).continuousAt).continuousOn.mul
+      (P.linear_cont x i))
+  · intro a ha
+    rw [interior_Icc] at ha
+    exact ((hd a).mul (P.linear_deriv x a ⟨ha.1,ha.2.le⟩ i)).hasDerivWithinAt
+  · intro a ha; rw [interior_Icc] at ha
+    have ha' := Ioo_subset_Icc_self ha
+    have h : 0 ≤ ((P.G a + P.C • (1 : Matrix ι ι ℝ)).mulVec (y a)) i := by
+      apply Finset.sum_nonneg; intro j _
+      apply mul_nonneg _ (P.lin_nonneg hx ha' j)
+      by_cases he : i = j
+      · subst j; simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq,
+          smul_eq_mul, mul_one]; linarith [P.diag_le a ha' i]
+      · simpa [Matrix.one_apply,he] using P.metzler a ha' i j he
+    simp only [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul] at h
+    linarith only [mul_nonneg (exp_pos _ : 0 < E a).le h,
+      show E a * ((P.G a).mulVec (y a) i + P.C * y a i) =
+        P.C * E a * y a i + E a * (P.G a).mulVec (y a) i by ring]
+
+private lemma positive_entry (i j : ι) {β z : ℝ} (hβ : β ∈ Ioo 0 P.B)
+    (hz : z ∈ Ioo β P.B) (hmz : 0 < P.m z i)
+    (hr : ∀ l, Relation.ReflTransGen (fun k l => 0 < P.G β k l) i l) :
+    0 < nextGeneration P.B P.m P.Y i j := by
+  classical
+  let x : ι → ℝ := Pi.single j 1
+  have hx : 0 ≤ x := by intro k; simp [x, Pi.single_apply]; split <;> norm_num
+  let y (a : ℝ) := (P.Y a).mulVec x
+  have hβ' := Ioo_subset_Icc_self hβ
+  have hB := P.alpha_pos.trans P.alpha_lt
+  have hnn (a : ℝ) (ha : a ∈ Icc 0 P.B) : 0 ≤ y a := P.lin_nonneg hx ha
+  have hkeep {l : ι} {s t : ℝ} (hs : s ∈ Icc 0 P.B) (ht : t ∈ Icc 0 P.B)
+      (hst : s ≤ t) (hp : 0 < y s l) : 0 < y t l := by
+    have h := P.linear_weight_mono hx l hs ht hst
+    exact pos_of_mul_pos_right ((mul_pos (exp_pos _) hp).trans_le h) (exp_pos _).le
+  have hj : 0 < y β j := hkeep ⟨le_rfl, hB.le⟩ hβ' hβ.1.le (by simp [y, P.linear_zero, x])
+  have hi : 0 < y β i := by
+    apply lt_of_le_of_ne (hnn β hβ' i)
+    intro hzero
+    have propagate (k l : ι) (hk : 0 = y β k) (hkl : 0 < P.G β k l) : 0 = y β l := by
+      have hmin : IsLocalMin (fun a => y a k) β := by
+        filter_upwards [Icc_mem_nhds hβ.1 hβ.2] with a ha
+        change y β k ≤ y a k; rw [← hk]; exact hnn a ha k
+      have he := hmin.hasDerivAt_eq_zero (P.linear_deriv x β ⟨hβ.1,hβ.2.le⟩ k)
+      have hs (v : ι) : 0 ≤ P.G β k v * y β v := by
+        by_cases h : k = v
+        · subst v; rw [← hk, mul_zero]
+        · exact mul_nonneg (P.metzler β hβ' k v h) (hnn β hβ' v)
+      have hsl := Finset.single_le_sum (f := fun v => P.G β k v * y β v)
+        (fun v (_ : v ∈ Finset.univ) => hs v) (Finset.mem_univ l)
+      change P.G β k l * y β l ≤ (P.G β).mulVec (y β) k at hsl
+      rw [he] at hsl
+      exact le_antisymm (hnn β hβ' l) (nonpos_of_mul_nonpos_right hsl hkl)
+    have H (l : ι) (path : Relation.ReflTransGen (fun k l => 0 < P.G β k l) i l) : 0 = y β l := by
+      induction path with
+      | refl => exact hzero
+      | tail _ h ih => exact propagate _ _ ih h
+    exact hj.ne (H j (hr j))
+  have hz' : z ∈ Icc 0 P.B := ⟨(hβ.1.trans hz.1).le,hz.2.le⟩
+  have hp := hkeep hβ' hz' hz.1.le hi
+  have h := P.int_lt (f := fun _ => 0) (g := fun a => P.m a i * y a i) continuousOn_const
+    ((P.fertility_cont i).mul (P.linear_cont x i)) (fun a ha => mul_nonneg
+      (P.fertility_nonneg a ⟨ha.1.le,ha.2⟩ i) (hnn a ⟨ha.1.le,ha.2⟩ i)) ⟨z,hz',mul_pos hmz hp⟩
+  simpa [y, x, Matrix.mulVec_single_one, nextGeneration] using h
+
+/-- For connected finite patches with logistic within-age competition, the fertility-weighted
+characteristic equation has only the zero nonnegative newborn vector at or below unit net
+reproduction, and exactly one nonzero nonnegative newborn vector above it. Every coordinate of
+any such nonzero vector is strictly positive. The net reproductive rate is the spectral radius of
+the complexification of the matrix of fertility-weighted linear age responses.
+Hypotheses: the patch set is finite and nonempty.
+Hypotheses: `P` is a logistic fertility window as defined in `LogisticWindow`: bounded Metzler
+ row sums, diagonal bounded below, quadratic mortality uniformly bounded above and away from zero
+ on the fertile window, continuous nonnegative fertility zero before positive age `α`, and the
+ nonnegative logistic and linear age characteristics solving their respective initial problems.
+Hypotheses: for every patch `i` there are ages `0 < β < z < B` with `mᵢ(z) > 0`, such that every
+ patch is reachable from `i` in the row graph of positive entries of `G(β)`.
+Sources: Kozlov, Radosavljevic, Tkachev and Wennergren, doi:10.1007/s00285-021-01701-3,
+ §§2.1–2.2, (H6), (8), Theorem B; arXiv:1608.04492v1, §3, (7), Theorem 1. -/
+theorem stationary_dichotomy [Nonempty ι] (haccess : ∀ i, ∃ β ∈ Ioo 0 P.B,
+    ∃ z ∈ Ioo β P.B, 0 < P.m z i ∧ ∀ j, Relation.ReflTransGen (fun k l => 0 < P.G β k l) i j) :
+    let F := newbornReturn P.B P.m P.Φ
+    let r := spectralRadius ℂ ((nextGeneration P.B P.m P.Y).map Complex.ofReal)
+    F 0 = 0 ∧ (r ≤ 1 → ∀ x, 0 ≤ x → F x = x → x = 0) ∧
+      ((∃! x, 0 ≤ x ∧ x ≠ 0 ∧ F x = x) ↔ 1 < r) ∧
+      (∀ x, 0 ≤ x → x ≠ 0 → F x = x → ∀ i, 0 < x i) := by
+  apply P.threshold_of_positive_matrix
+  intro i j
+  obtain ⟨β, hβ, z, hz, hm, hr⟩ := haccess i
+  exact P.positive_entry i j hβ hz hm hr
 
 end LogisticWindow
 end AgeStructuredPatch
