@@ -8,17 +8,20 @@ $$
 
 Fix a run $\pi$ from $(p_0,u_0)=(q_0,\mathbf 0)$ with successive instructions $\delta_1,\ldots,\delta_n$ and configurations $(p_i,u_i)$ after instruction $\delta_i$. Its set $\operatorname{Enc}(\pi)$ of reversal-encodings consists of the data words satisfying the following conditions:
 
-1. Erasing the atoms gives the finite word
+**Finite projection.** Erasing the atoms gives the finite word
 
-    $$
-    p_n\delta_n\operatorname{enc}(u_n)\cdots p_1\delta_1\operatorname{enc}(u_1)p_0\operatorname{enc}(u_0).
-    $$
-2. Within each entire valuation block $\operatorname{enc}(u_i)$, all atoms are distinct.
-3. For each instruction $\delta_i$ and each counter $c$, compare occurrences of $c$ in blocks $i$ and $i-1$. A match is an occurrence of $c$ carrying the same atom in block $i-1$.
-   - If $\delta_i$ increments $c$, every occurrence of $c$ in block $i$ except the last must have a match.
-   - If it decrements $c$, every occurrence of $c$ in block $i$ must have a match that is **not** the last occurrence of $c$ in block $i-1$.
-   - If it tests $c$ for zero, neither block contains $c$.
-   - If it acts on another counter, every occurrence of $c$ in block $i$ must have a match.
+$$
+p_n\delta_n\operatorname{enc}(u_n)\cdots p_1\delta_1\operatorname{enc}(u_1)p_0\operatorname{enc}(u_0).
+$$
+
+**Distinctness.** Within each entire valuation block $\operatorname{enc}(u_i)$, all atoms are distinct.
+
+**Matching.** For each instruction $\delta_i$ and each counter $c$, compare occurrences of $c$ in blocks $i$ and $i-1$. A match is an occurrence of $c$ carrying the same atom in block $i-1$.
+
+- If $\delta_i$ increments $c$, every occurrence of $c$ in block $i$ except the last must have a match.
+- If it decrements $c$, every occurrence of $c$ in block $i$ must have a match that is **not** the last occurrence of $c$ in block $i-1$.
+- If it tests $c$ for zero, neither block contains $c$.
+- If it acts on another counter, every occurrence of $c$ in block $i$ must have a match.
 
 The language $L_M$ of reversal-encodings is the union of $\operatorname{Enc}(\pi)$ over all runs $\pi$ from the initial configuration of $M$.
 
