@@ -12,7 +12,7 @@ Compare the travelling tangent with a frame that does not spin within the surfac
 - [Total signed geodesic curvature with corners](total-signed-geodesic-curvature.md)
 - [Signed geodesic curvature on an oriented surface](signed-geodesic-curvature.md)
 - [Parallel tangent field along a surface path](parallel-tangent-field.md)
-- [Parallel transport along a surface path](parallel-transport.md) — the parallel field through each initial vector, which the loop theorem transports.
+- [Parallel transport along a smooth surface curve](parallel-transport.md) — gives the transported vector on each smooth arc of the loop.
 - [Tangent angle in a parallel frame along a smooth arc](turn-on-a-smooth-arc.md)
 
 ## Sources

@@ -1,10 +1,8 @@
-# Parallel transport along a surface path
+# Parallel transport along a smooth surface curve
 
-Consider a connected smooth surface $\Sigma\subset\mathbb R^3$ and a path $\gamma:[a,b]\to\Sigma$ made of finitely many smooth regular arcs. Write $p=\gamma(a)$ and $q=\gamma(b)$. Prescribing $w\in T_p\Sigma$ determines exactly one parallel tangent field $W$ on this path, with $W(a)=w$. Transport along $\gamma$ is the endpoint assignment $\iota_\gamma(w)=W(b)\in T_q\Sigma$.
+Let $S\subset\mathbb R^3$ be a connected smooth surface, locally given by regular parametrizations. Let $\gamma:I\to S$ be a smooth curve on a real interval $I$ containing $0$, and put $p=\gamma(0)$. Each vector $v\in T_pS$ is the value at $0$ of exactly one parallel tangent field $V$ along $\gamma$ on $I$.
 
-Here smoothness of the surface means that each point has a neighbourhood which becomes a smooth graph in suitable Euclidean coordinates. The field takes one common value at a joint; its ordinary derivative on each smooth arc has zero tangential component.
-
-Source: Petrunin and Zamora Barrera, [Proposition–Definition 16.2, p. 134](https://arxiv.org/pdf/2012.11814v7#page=134), with the finite-arc convention in [§4A, p. 41](https://arxiv.org/pdf/2012.11814v7#page=41).
+If $\gamma$ runs from $p$ at time $0$ to $q$ at time $b$, parallel translation along $\gamma$ sends $v$ to $V(b)\in T_qS$.
 
 ## Depends on
 
@@ -13,8 +11,8 @@ Source: Petrunin and Zamora Barrera, [Proposition–Definition 16.2, p. 134](htt
 
 ## Proof depends on
 
-- [Continuation of solutions of locally Lipschitz ODEs at a finite endpoint](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
 ## Sources
 
-- A. Petrunin and S. Zamora Barrera, *What is differential geometry?: curves and surfaces*, [arXiv:2012.11814v7, Proposition–Definition 16.2, p. 134](https://arxiv.org/pdf/2012.11814v7#page=134). [§1D, p. 13](https://arxiv.org/pdf/2012.11814v7#page=13) gives the regularity convention for smooth arcs, and [§4A, pp. 40–41](https://arxiv.org/pdf/2012.11814v7#page=40) defines piecewise smoothness by finite concatenation; §8B, p. 76, defines a smooth surface. See also the [discussion and proof sketch on p. 135](https://arxiv.org/pdf/2012.11814v7#page=135), which use Exercise 16.1(a), p. 134, and the ODE theorem A.29, p. 183.
+- Theodore Shifrin, [*Differential Geometry: A First Course in Curves and Surfaces*](https://drive.google.com/file/d/1D9A1-rnQS5Ozqfd3CV76tY_l4xIFbOV1/view?usp=drive_link), October 2026, linked from [Shifrin’s University of Georgia page](https://www.math.uga.edu/directory/people/theodore-shifrin). See [Ch. 2, §4, Proposition 4.1 and the definition of the parallel translate, p. 68 (PDF p. 70)](https://drive.usercontent.google.com/download?id=1D9A1-rnQS5Ozqfd3CV76tY_l4xIFbOV1&export=download#page=70). For the surface convention see [Ch. 2, §1, p. 35 (PDF p. 37)](https://drive.usercontent.google.com/download?id=1D9A1-rnQS5Ozqfd3CV76tY_l4xIFbOV1&export=download#page=37). The proof uses [Appendix, §3, Theorem 3.2, p. 119 (PDF p. 121)](https://drive.usercontent.google.com/download?id=1D9A1-rnQS5Ozqfd3CV76tY_l4xIFbOV1&export=download#page=121).
