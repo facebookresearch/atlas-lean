@@ -68,8 +68,9 @@ baselines `μ` and signed transfer functions `K`, this predicate requires a prob
 measurable stopped count vectors. In their joint natural filtration, each intensity given by the
 full-history formula up to `T` (zero afterwards) is predictable, almost surely nonnegative and
 time-integrable on `[0,T]`, and the stopped count minus its integrated intensity is a martingale.
-Counts include events at the query time; the intensity uses the strict past. Events beyond `T`
-are ignored. This is the integrable counting-process formulation; no stationarity is required.
+Counts include events at the query time; the intensity uses the strict past. The window is
+unseeded: no channel has an atom at time zero almost surely. Events beyond `T` are ignored.
+This is the integrable counting-process formulation; no stationarity is required.
 
 Sources: Wang and Shojaie (2021), §§2.1–2.2, Eqs. (1)–(3), (8); Andersen, Borgan, Gill and
 Keiding, *Statistical Models Based on Counting Processes* (1993), §II.4. -/
@@ -78,7 +79,7 @@ noncomputable def IsConfoundedHawkes {O H Ω : Type*} [Fintype O] [Fintype H] [M
     (K : O ⊕ H → O ⊕ H → ℝ≥0 → ℝ) : Prop :=
   let N (t : ℝ≥0) (w : Ω) (i : O ⊕ H) : ℝ := ((S w i).filter (· ≤ min t T)).card
   let rate (i : O ⊕ H) (t : ℝ≥0) (w : Ω) := if t ≤ T then intensity μ K (S w) i t else 0
-  IsProbabilityMeasure P ∧ ∃ hN : ∀ t, StronglyMeasurable (N t),
+  IsProbabilityMeasure P ∧ (∀ᵐ w ∂P, ∀ i, 0 ∉ S w i) ∧ ∃ hN : ∀ t, StronglyMeasurable (N t),
     let F := Filtration.natural N hN
     ∀ i, IsStronglyPredictable F (rate i) ∧
       (∀ᵐ w ∂P, (∀ t, 0 ≤ rate i t w) ∧
