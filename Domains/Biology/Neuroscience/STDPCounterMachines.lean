@@ -1910,11 +1910,12 @@ private lemma residualPost_nonneg {m k : ℕ} (M : Machine m k) (lo hi η : ℚ)
   cases a with
   | none => exact le_rfl
   | some a =>
-    unfold residualPost
-    split
-    · rename_i r _
-      exact driveTap_nonneg lo hi η s.control r
-    · exact le_rfl
+    cases he : clockedProbe M lo hi η s a with
+    | nil => simp [residualPost, he]
+    | cons r rs =>
+      cases rs with
+      | nil => simpa [residualPost, he] using driveTap_nonneg lo hi η s.control r
+      | cons t ts => simp [residualPost, he]
 
 /-- Enter the padding phase without altering the registered upper comparator. `u` may be
 true on the final tick of a state update, even when the boundary state cells are silent.
@@ -1993,6 +1994,51 @@ private lemma handoff_eq {k : ℕ} (m : ℕ) (post : ℚ) (s : Boundary k) (hp :
     handoffFrame m post s = upperStart m (threshold post) s := by
   have h : threshold (-post) = false := decide_eq_false (by linarith : ¬1 ≤ -post)
   simp only [handoffFrame, h]; rfl
+
+/-- Assume `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`. When the state weight encodes
+the source of the firing row, the first projection of its tapped drive is exactly the silent
+state pair with the destination weight. Thus retaining the delayed comparator input uses
+the same state and plasticity evolution, including any ticks waiting for the counter ports.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (1)–(2), Fig. 9 and Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem driveTap_state {m k : ℕ} {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1)
+    (hη : 0 < η) (hh : lo + m * η ≤ hi) (r : Row m k) :
+    (driveTap lo hi η (lo + r.src.val * η) r).1 = ⟨0, 0, lo + r.dst.val * η⟩ := by
+  have bounded (i : Fin (m + 1)) : lo ≤ lo + i.val * η ∧ lo + i.val * η ≤ hi :=
+    ⟨le_add_of_nonneg_right (by positivity),
+      le_trans (by gcongr; exact Nat.le_of_lt_succ i.isLt) hh⟩
+  let target : StateCells := ⟨0, 0, lo + r.dst.val * η⟩
+  have hold (n : ℕ) (z : StateCells × ℚ) (hz : z.1 = target) :
+      ((tappedTick lo hi η 0 0)^[n] z).1 = target := by
+    induction n generalizing z with
+    | zero => exact hz
+    | succ n ih =>
+      rw [Function.iterate_succ_apply]
+      apply ih
+      change stateTick lo hi η 0 0 z.1 = target
+      rw [hz]
+      exact state_quiet (bounded _).1 (bounded _).2
+  unfold driveTap
+  apply hold
+  rw [tappedChain_fst, chain_eval h₀ h₁ _ _ _ (bounded _).1 (bounded _).2]
+  change (⟨0, 0, stateTrain lo hi η (decide (r.src < r.dst))
+    (trainLength m r.src r.dst) (lo + r.src.val * η)⟩ : StateCells) = target
+  rw [stateTrain_spec (Nat.le_of_lt_succ r.src.isLt) (Nat.le_of_lt_succ r.dst.isLt) hη hh]
+
+/-- From a physical padding boundary with any residual upper signal `u`, inject any first
+pulse (quiet, regular, or ε). The entire subsequent probe frame, including all registered
+detector outputs and state/counter cells, equals the normalized probe for every subsequent
+input sequence. At time zero their projected input, weights and detector outputs already agree.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13 and Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem handoff_future {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (u : Bool) :
+    let physical := upperStart m u s
+    let cleared := quietStart m s
+    (quietBoundary physical = quietBoundary cleared ∧ physical.probe.out = cleared.probe.out) ∧
+      ∀ p ps, probeRun lo hi η (p :: ps) physical.probe =
+        probeRun lo hi η (p :: ps) cleared.probe := by
+  refine ⟨⟨rfl, rfl⟩, ?_⟩
+  exact (residual_upper_future lo hi η (quietStart m s).probe (fun _ => u) (fun _ => rfl)).2
 
 /-- Run an entire fixed period of `18 + max 5 (3m)` ticks. Retain the actual detector label
 (`none` at halt, `some none` for ε), clock input storage concurrently during the occupied
