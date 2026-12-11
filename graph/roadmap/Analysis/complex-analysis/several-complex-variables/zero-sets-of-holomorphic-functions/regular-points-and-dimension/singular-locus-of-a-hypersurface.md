@@ -11,12 +11,12 @@ Suppose $X$ is an analytic subvariety of pure codimension one in an open subset 
 ## Proof depends on
 
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): use a local reduced equation and prepare it after a linear change of variables.
-- [Rouché's theorem on a disc](../../../cauchy-theory/rouch-s-theorem/rouche-closed-ball.md): near the tilted vertical line, the simple intersections persist on neighboring slices.
+- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the total multiplicity stays fixed under a small tilt, and counting on disjoint small circles preserves one intersection per circle near a slice with simple roots (p. 191).
 
 ## Expansion
 
-Attach the reduced local generator, the tilted-line discriminants detecting regular points (Exercise 6.6.7, p. 192), and the exclusion of dimension $n-1$ at the end of Theorem 6.6.5, pp. 191–192.
+Attach the local generator of Theorem 6.6.1, the generic tilt assigned in Exercise 6.6.7 (p. 192), and the dimension exclusion using Exercise 6.6.4 (p. 190) at the end of Theorem 6.6.5.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.6, Theorem 6.6.5 and proof, pp. 191–192, including Figure 6.7; Theorem 6.6.1 on p. 188 provides the local generator.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.6, Theorem 6.6.5 and proof, pp. 191–192, including Figure 6.7; Theorem 6.6.1 on p. 188 provides the local generator. The generator assertion is part of Theorem 6.6.1; its proof is assigned in Exercise 6.6.3, p. 190.
