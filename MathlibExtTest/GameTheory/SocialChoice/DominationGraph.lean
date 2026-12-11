@@ -25,6 +25,8 @@ $a \succ c \succ b$ and $b \succ a \succ c$.
 * The bijection $0 \mapsto 1$, $1 \mapsto 3$, $2 \mapsto 2$, $3 \mapsto 0$ satisfies
   $a \succeq_v \mathrm{top}(\pi(v))$ for every voter $v$, so the domination graph of $a$ has a
   perfect matching.
+* Conversely, every perfect matching of the domination graph of $a$ matches the voters by a
+  bijection $\pi$, which sends voter $1$ to a voter other than $1$.
 -/
 
 namespace MathlibExt.GameTheory.SocialChoice.MetricDistortion
@@ -79,5 +81,16 @@ example : ∃ M : (dominationGraph figure 0).Subgraph, M.IsPerfectMatching := by
       rw [topChoice_figure, lt_figure]
       fin_cases v <;> simp [π, ranks]
   exact ⟨M, hM⟩
+
+/-- Every perfect matching of the domination graph of $a$ matches the voters by a bijection
+$\pi$, which sends voter $1$ to a voter other than $1$. -/
+example (M : (dominationGraph figure 0).Subgraph) (hM : M.IsPerfectMatching) :
+    ∃ π : Fin 4 ≃ Fin 4, π 1 ≠ 1 ∧ M.Adj (.inl 1) (.inr (π 1)) := by
+  obtain ⟨π, hπ, hadj⟩ :=
+    (exists_equiv_of_isPerfectMatching_and_exists_isPerfectMatching figure 0).1 M hM
+  refine ⟨π, fun h => ?_, (hadj 1 (π 1)).2 rfl⟩
+  have h1 := hπ 1
+  rw [h, topChoice_figure, lt_figure] at h1
+  exact absurd h1 (by decide)
 
 end MathlibExt.GameTheory.SocialChoice.MetricDistortion
