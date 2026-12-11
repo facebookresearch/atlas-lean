@@ -62,17 +62,102 @@ doi:10.1371/journal.pcbi.1009229. -/
 def compressionWeight [DecidableEq α] (x y : Fin L → α) (s : Fin L) : ℕ :=
   3 * (mismatchSites x y s).card + s.val
 
+/-- An oriented alignment label consists of the reference read of length `L`, its shift `s < L`,
+the removed prefix and appended suffix, and the overlap substitutions `(position, old, new)`.
+The other endpoint is the target. The data produced by `alignmentLabel` refer to overlap-relative
+zero-based positions.
+Sources: Liu and Li (2021), Introduction, Fig. 1 and Overview, doi:10.1371/journal.pcbi.1009229. -/
+structure AlignmentLabel (α : Type*) (L : ℕ) where
+  reference : Fin L → α
+  offset : Fin L
+  removed : List α
+  appended : List α
+  substitutions : Finset (ℕ × α × α)
+  deriving DecidableEq
+
+/-- For length-`L` reads with decidable symbol equality and `s < L`, describe the alignment
+from `x` to `y` by removing the first `s` bases of `x`, substituting exactly its mismatching
+overlap bases, and appending the final `s` bases of `y`.
+Sources: Liu and Li (2021), Introduction and Fig. 1, doi:10.1371/journal.pcbi.1009229. -/
+def alignmentLabel [DecidableEq α] (x y : Fin L → α) (s : Fin L) : AlignmentLabel α L where
+  reference := x
+  offset := s
+  removed := List.ofFn fun j : Fin s.val => x ⟨j.val, by omega⟩
+  appended := List.ofFn fun j : Fin s.val => y ⟨L - s.val + j.val, by omega⟩
+  substitutions := (mismatchSites x y s).map
+    ⟨fun j => (j.val, x ⟨s.val + j.val, by omega⟩, y ⟨j.val, by omega⟩),
+      fun _ _ h => Fin.ext (congrArg Prod.fst h)⟩
+
+/-- An oriented alignment label with offset `s` and `m` substitution triples has compression
+weight `3m+s`.
+Sources: Liu and Li (2021), Overview, doi:10.1371/journal.pcbi.1009229. -/
+def AlignmentLabel.weight (a : AlignmentLabel α L) : ℕ := 3 * a.substitutions.card + a.offset.val
+
+/-- For two equal-length reads with decidable symbol equality and a fitting offset, the weight
+computed from the actual substitution labels equals the compression weight of the alignment.
+Sources: Liu and Li (2021), Overview, doi:10.1371/journal.pcbi.1009229. -/
+theorem weight_alignmentLabel [DecidableEq α] (x y : Fin L → α) (s : Fin L) :
+    (alignmentLabel x y s).weight = compressionWeight x y s := by
+  simp [AlignmentLabel.weight, alignmentLabel, compressionWeight]
+
+/-- For length-`L` reads with decidable symbol equality, take the labels from `x` to `y` of
+all offsets `s < L` for which the shift distance is at most the natural threshold `d`.
+Sources: Liu and Li (2021), Introduction and Overview, doi:10.1371/journal.pcbi.1009229. -/
+def qualifyingLabels [DecidableEq α] (d : ℕ) (x y : Fin L → α) : Finset (AlignmentLabel α L) :=
+  (univ.filter fun s => shiftDistance x y s ≤ d).image (alignmentLabel x y)
+
+/-- A labeled read graph is a simple graph on the distinct reads in a multiset `R` of
+length-`L` reads, together with a multiplicity at each vertex and a set of oriented alignment
+labels at each unordered pair. Adjacency is equivalent to the label set being nonempty.
+Sources: Liu and Li (2021), Introduction, doi:10.1371/journal.pcbi.1009229;
+retaining all alignment witnesses is the representation used here. -/
+structure LabeledReadGraph (R : Multiset (Fin L → α)) extends SimpleGraph {x // x ∈ R} where
+  multiplicity : {x // x ∈ R} → ℕ
+  labels : {x // x ∈ R} → {x // x ∈ R} → Finset (AlignmentLabel α L)
+  labels_comm : ∀ x y, labels x y = labels y x
+  adj_iff_labels : ∀ x y, Adj x y ↔ (labels x y).Nonempty
+
+/-- On an edge of a labeled graph of length-`L` reads, return the smallest compression weight
+of any of its qualifying alignment labels. No weight is assigned to a nonedge.
+Sources: Liu and Li (2021), Overview and Construction of minimum spanning forests,
+doi:10.1371/journal.pcbi.1009229; taking the minimum collapses parallel alignment choices. -/
+def LabeledReadGraph.edgeWeight {R : Multiset (Fin L → α)} (G : LabeledReadGraph R)
+    (x y : {r // r ∈ R}) (h : G.Adj x y) : ℕ :=
+  ((G.labels x y).image AlignmentLabel.weight).min' (((G.adj_iff_labels x y).mp h).image _)
+
+/-- For an adjacent pair of vertices in a labeled read graph, the edge weight occurs as a
+qualifying label weight and is at most every such weight.
+Sources: Liu and Li (2021), Overview and Construction of minimum spanning forests,
+doi:10.1371/journal.pcbi.1009229; the minimum characterization is derived here. -/
+theorem LabeledReadGraph.isLeast_edgeWeight {R : Multiset (Fin L → α)} (G : LabeledReadGraph R)
+    (x y : {r // r ∈ R}) (h : G.Adj x y) :
+    IsLeast (↑((G.labels x y).image AlignmentLabel.weight) : Set ℕ) (G.edgeWeight x y h) :=
+  Finset.isLeast_min' _ _
+
 /-- For a multiset `R` of reads of length `L` over an alphabet with decidable equality and a
-natural distance threshold `d`, the vertices are the distinct reads occurring in `R` (the label
-of vertex `x` is its multiplicity `R.count x`). Distinct reads are adjacent exactly when some
-offset `s < L` in either direction costs at most `d` in substitutions plus shifted bases.
-Sources: Liu and Li (2021), Introduction,
+natural distance threshold `d`, use each distinct read as a vertex labeled by its multiplicity.
+A pair of distinct vertices carries every oriented label with offset plus mismatches at most `d`;
+these are precisely the adjacent pairs. A single compression weight uses their lightest label.
+Sources: Liu and Li (2021), Introduction, Overview and Construction of minimum spanning forests,
 doi:10.1371/journal.pcbi.1009229. -/
 def hammingShiftingGraph [DecidableEq α] (R : Multiset (Fin L → α)) (d : ℕ) :
-    SimpleGraph {x // x ∈ R} where
+    LabeledReadGraph R where
   Adj x y := x ≠ y ∧ ∃ s, shiftDistance x.val y.val s ≤ d ∨ shiftDistance y.val x.val s ≤ d
   symm := ⟨fun _ _ ⟨h, s, hs⟩ => ⟨h.symm, s, hs.symm⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
+  multiplicity x := R.count x.val
+  labels x y := if x = y then ∅ else
+    qualifyingLabels d x.val y.val ∪ qualifyingLabels d y.val x.val
+  labels_comm x y := by
+    by_cases h : x = y
+    · subst y; rfl
+    · rw [if_neg h, if_neg h.symm, union_comm]
+  adj_iff_labels x y := by
+    by_cases h : x = y
+    · subst y; simp
+    · simp only [h, ne_eq, not_false_eq_true, true_and, if_false, union_nonempty, qualifyingLabels,
+        image_nonempty, filter_nonempty_iff, mem_univ]
+      grind
 
 /-- For any reads of the same positive length `L` over an alphabet with decidable equality,
 allowing no displacement gives exactly their ordinary Hamming distance.
@@ -244,16 +329,105 @@ theorem alignedFraction_antitone [DecidableEq α] (x y : Fin L → α) (s : Fin 
     _ = (B.card + 1) * N := (Nat.succ_mul _ _).symm
     _ ≤ A.card * N := Nat.mul_le_mul_right _ hlt)
 
-/-- For two length-`L` reads with decidable equality, an offset `s < L`, a fitting width `k`,
-injective codes in a linear order and a common random permutation, suppose each read's selected
-key occurs in the other with marginal probability equal to the aligned fraction `(N-(s+t))/N`.
-If these two occurrence events are independent, the probability of the same bucket is that
-fraction squared. The marginal hypotheses distinguish matching positions from common word values.
+private theorem aligned_window_iff [DecidableEq α] {x y : Fin L → α} {s : Fin L}
+    {i j : Fin (L + 1 - k)} (hal : i.val = s.val + j.val) :
+    qGram x k i = qGram y k j ↔ j.val ∈ matchingStarts x y s k := by
+  simp only [matchingStarts, mem_filter, mem_range]
+  constructor
+  · intro he
+    refine ⟨by omega, fun m hm => ?_⟩
+    by_contra! h
+    let v : Fin k := ⟨m.val - j.val, by omega⟩
+    have hj : j.val + v.val = m.val := by dsimp [v]; omega
+    have hi : i.val + v.val = s.val + m.val := by omega
+    have hv := congrFun he v
+    exact (mem_filter.mp hm).2 (by simpa only [qGram, hi, hj] using hv)
+  · rintro ⟨hj, hw⟩
+    funext v
+    let m : Fin (L - s.val) := ⟨j.val + v.val, by omega⟩
+    have hg : m ∉ mismatchSites x y s := by
+      intro hm
+      have hh := hw m hm
+      dsimp [m] at hh
+      omega
+    have he : x ⟨s.val + m.val, by omega⟩ = y ⟨m.val, by omega⟩ := by
+      simpa [mismatchSites] using hg
+    simpa only [qGram, m, hal, Nat.add_assoc] using he
+
+private theorem shared_key_count [DecidableEq α] [DecidableEq U]
+    (code : (Fin k → α) ↪ U) (x y : Fin L → α) (s : Fin L)
+    (hy : Function.Injective (qGram y k)) (hal : ∀ i j, qGram x k i = qGram y k j →
+      i.val = s.val + j.val) :
+    (readKeys code x ∩ readKeys code y).card = (matchingStarts x y s k).card := by
+  have fits {b} (hb : b ∈ matchingStarts x y s k) : b < L + 1 - (s.val + k) :=
+    mem_range.mp (mem_filter.mp hb).1
+  let idx (b : ℕ) (hb : b ∈ matchingStarts x y s k) : Fin (L + 1 - k) :=
+    ⟨b, by have := fits hb; omega⟩
+  symm
+  apply card_bij (fun b hb => code (qGram y k (idx b hb)))
+  · intro b hb
+    let i : Fin (L + 1 - k) := ⟨s.val + b, by have := fits hb; omega⟩
+    have he : qGram x k i = qGram y k (idx b hb) := (aligned_window_iff (s := s) rfl).2 hb
+    exact mem_inter.mpr ⟨mem_image.mpr ⟨i, mem_univ _, congrArg code he⟩,
+      mem_image_of_mem _ (mem_univ (idx b hb))⟩
+  · intro a ha b hb hab
+    exact congrArg Fin.val (hy (code.injective hab))
+  · intro z hz
+    obtain ⟨hu, hv⟩ := mem_inter.mp hz
+    obtain ⟨i, _, hi⟩ := mem_image.mp hu
+    obtain ⟨j, _, hj⟩ := mem_image.mp hv
+    have he := code.injective (hi.trans hj.symm)
+    have hj' := (aligned_window_iff (hal i j he)).1 he
+    exact ⟨j.val, hj', hj⟩
+
+private theorem uniform_key_mem [LinearOrder U] [MeasurableSpace U] [MeasurableSingletonClass U]
+    [MeasurableSpace Ω] {μ : Measure Ω} {X : Ω → U} {A : Finset U} (B : Finset U)
+    (hu : HasLaw X (uniformOn (A : Set U)) μ) :
+    μ.real {ω | X ω ∈ B} = ((A ∩ B).card : ℝ) / A.card := by
+  rw [hu.measureReal_eq (p := fun z => z ∈ B) B.measurableSet]
+  change (uniformOn (A : Set U)).real (B : Set U) = _
+  rw [measureReal_def, uniformOn_apply_finset, ENNReal.toReal_div, ENNReal.toReal_natCast,
+    ENNReal.toReal_natCast]
+
+/-- For two length-`L` reads with decidable symbol equality, fitting width `k`, offset `s < L`
+(first read shifted past `s` letters), and injective word codes in a linearly ordered measurable
+key space with measurable singletons, suppose neither read repeats a `k`-mer, and equal windows
+at positions `i` and `j` always have `i = s+j`. Suppose each read's selected key under the common
+random permutation is uniform among its keys. Then *both* common-key marginals are the fraction
+of unmodified aligned windows. No independence between the selections is assumed.
+Sources: Liu and Li (2021), Hypothesis 1 and the count before Corollary 1,
+doi:10.1371/journal.pcbi.1009229; the hypotheses on shared occurrences are explicit here. -/
+theorem uniform_occurrence_marginals [DecidableEq α] [LinearOrder U] [MeasurableSpace U]
+    [MeasurableSingletonClass U] [MeasurableSpace Ω] {μ : Measure Ω} (code : (Fin k → α) ↪ U)
+    (π : Ω → Equiv.Perm U) (hk : k ≤ L) (x y : Fin L → α) (s : Fin L)
+    (hx : Function.Injective (qGram x k)) (hy : Function.Injective (qGram y k))
+    (hal : ∀ i j, qGram x k i = qGram y k j → i.val = s.val + j.val)
+    (ux : HasLaw (fun ω => bucketKey code (π ω) hk x) (uniformOn (readKeys code x : Set U)) μ)
+    (uy : HasLaw (fun ω => bucketKey code (π ω) hk y) (uniformOn (readKeys code y : Set U)) μ) :
+    μ.real {ω | bucketKey code (π ω) hk x ∈ readKeys code y} = alignedFraction x y s k ∧
+      μ.real {ω | bucketKey code (π ω) hk y ∈ readKeys code x} = alignedFraction x y s k := by
+  have hc := shared_key_count code x y s hy hal
+  have key_count (r : Fin L → α) (hr : Function.Injective (qGram r k)) :
+      (readKeys code r).card = L + 1 - k := by
+    unfold readKeys
+    rw [card_image_of_injective _ (code.injective.comp hr), card_univ, Fintype.card_fin]
+  rw [uniform_key_mem _ ux, uniform_key_mem _ uy, inter_comm (readKeys code y), hc,
+    key_count x hx, key_count y hy]
+  exact ⟨rfl, rfl⟩
+
+/-- On a probability space, for two length-`L` reads with decidable equality, an offset `s < L`,
+a fitting width `k`, injective codes in a linear order and a common random permutation, suppose
+the measurable event that each read's selected key occurs in the other has probability equal to
+the aligned fraction `(N-(s+t))/N`. If the two events are independent, the probability of the
+same bucket is that fraction squared. `uniform_occurrence_marginals` gives sufficient conditions
+for those marginals; a shared random order alone does not imply independence.
 Sources: Liu and Li (2021), Hypothesis 1 and Corollary 1, doi:10.1371/journal.pcbi.1009229;
 the within-round independence condition is made explicit here. -/
 theorem shared_minimizer_probability [DecidableEq α] [LinearOrder U] [MeasurableSpace Ω]
-    {μ : Measure Ω} (code : (Fin k → α) ↪ U) (π : Ω → Equiv.Perm U) (hk : k ≤ L)
-    (x y : Fin L → α) (s : Fin L) (hind : IndepSet
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (code : (Fin k → α) ↪ U) (π : Ω → Equiv.Perm U)
+    (hk : k ≤ L) (x y : Fin L → α) (s : Fin L)
+    (hmx : MeasurableSet {ω | bucketKey code (π ω) hk x ∈ readKeys code y})
+    (hmy : MeasurableSet {ω | bucketKey code (π ω) hk y ∈ readKeys code x}) (hind : IndepSet
       {ω | bucketKey code (π ω) hk x ∈ readKeys code y}
       {ω | bucketKey code (π ω) hk y ∈ readKeys code x} μ)
     (hx : μ.real {ω | bucketKey code (π ω) hk x ∈ readKeys code y} = alignedFraction x y s k)
@@ -264,7 +438,8 @@ theorem shared_minimizer_probability [DecidableEq α] [LinearOrder U] [Measurabl
       {ω | bucketKey code (π ω) hk x ∈ readKeys code y} ∩
       {ω | bucketKey code (π ω) hk y ∈ readKeys code x} :=
     Set.ext fun ω => bucketKey_eq_iff code (π ω) hk x y
-  rw [he, measureReal_def, hind.measure_inter_eq_mul, ENNReal.toReal_mul]
+  rw [he, measureReal_def, (indepSet_iff_measure_inter_eq_mul hmx hmy μ).1 hind,
+    ENNReal.toReal_mul]
   change μ.real _ * μ.real _ = _
   rw [hx, hy, pow_two]
 

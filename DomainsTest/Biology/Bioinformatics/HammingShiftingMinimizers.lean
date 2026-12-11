@@ -74,5 +74,43 @@ example [MeasurableSpace (Equiv.Perm (Fin 3))] [MeasurableSingletonClass (Equiv.
     show (readKeys letterCode ab ∪ readKeys letterCode ac).card = 3 by decide]
   norm_num
 
+-- Uniform order on the same two keys always collides. For AC and CA the best alignment is
+-- shifted by one, so only one of the two positions is an aligned unchanged width-one word.
+private def ca (i : Fin 2) : Fin 3 := if i = 0 then 2 else 0
+
+example : shiftDistance ac ca 0 = 2 ∧ shiftDistance ac ca 1 = 1 := by decide
+
+example [MeasurableSpace (Equiv.Perm (Fin 3))] [MeasurableSingletonClass (Equiv.Perm (Fin 3))] :
+    ProbabilityTheory.uniformOn Set.univ {π | bucketKey letterCode π (by decide) ac =
+      bucketKey letterCode π (by decide) ca} = 1 ∧ alignedFraction ac ca 1 1 ^ 2 = 1 / 4 := by
+  constructor
+  · rw [uniform_shared_minimizer]
+    rw [show (readKeys letterCode ac ∩ readKeys letterCode ca).card = 2 by decide,
+      show (readKeys letterCode ac ∪ readKeys letterCode ca).card = 2 by decide]
+    norm_num
+  · unfold alignedFraction
+    rw [show (matchingStarts ac ca 1 1).card = 1 by decide]
+    norm_num
+
+-- Both orientations and all qualifying offsets are visible on the graph. With AA as reference,
+-- AC can be described by one substitution (weight 3) or by an offset only (weight 1).
+private def aa : Fin 2 → Fin 3 := fun _ => 0
+private def pair : Multiset (Fin 2 → Fin 3) := {aa, aa, ac}
+private def va : {r // r ∈ pair} := ⟨aa, by simp [pair]⟩
+private def vc : {r // r ∈ pair} := ⟨ac, by simp [pair]⟩
+private theorem pair_edge : (hammingShiftingGraph pair 1).Adj va vc := by
+  refine ⟨?_, 0, Or.inl ?_⟩
+  · intro h
+    exact (by decide : aa 1 ≠ ac 1) (congrArg (fun v : {r // r ∈ pair} => v.val 1) h)
+  · decide
+
+example : (hammingShiftingGraph pair 1).multiplicity va = 2 ∧
+    alignmentLabel aa ac 0 ∈ (hammingShiftingGraph pair 1).labels va vc ∧
+    alignmentLabel aa ac 1 ∈ (hammingShiftingGraph pair 1).labels va vc ∧
+    (alignmentLabel aa ac 0).substitutions = {(1, 0, 2)} ∧
+    (alignmentLabel aa ac 1).removed = [0] ∧ (alignmentLabel aa ac 1).appended = [2] ∧
+    (alignmentLabel aa ac 0).weight = 3 ∧ (alignmentLabel aa ac 1).weight = 1 ∧
+    (hammingShiftingGraph pair 1).edgeWeight va vc pair_edge = 1 := by decide
+
 -- Independent rounds with minimum hit probability 0.15 give more than 0.961 after 20 rounds.
 example : (961 / 1000 : ℝ) < 1 - (1 - 15 / 100) ^ 20 := by norm_num
