@@ -4,7 +4,7 @@ Let $E$ be a finite-dimensional real normed vector space, let $I$ be a model wit
 
 ## Idea
 
-The dimension of the Euclidean target is not prescribed. The finite bump covering gives a map that separates both points and tangent directions; in the compact case the image also carries the original topology and is closed.
+The Euclidean coordinates distinguish points of the manifold, and their differentials distinguish tangent vectors at each point. The theorem does not prescribe how many coordinates are needed.
 
 ## Statements
 
