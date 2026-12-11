@@ -18,10 +18,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Social optima of the local connection game
 
-On a finite vertex set with `n` vertices and edge price `α`, every graph has network cost at
-least `α|E| + 2n(n - 1) - 2|E|`, with equality exactly for the graphs of diameter at most `2`.
-The complete graph is the unique optimum for `α < 2`, the stars are the optima for `α > 2`, and
-the connected graphs of diameter at most `2` are the optima for `α = 2`.
+On a nonempty finite vertex set with `n` vertices and edge price `α`, every graph has network
+cost at least `α|E| + 2n(n - 1) - 2|E|`, with equality exactly for the graphs of diameter at
+most `2`. The complete graph is the unique optimum for `α < 2`, the stars are the optima for
+`α > 2`, and the connected graphs of diameter at most `2` are the optima for `α = 2`.
 
 ## Main results
 
@@ -71,14 +71,11 @@ private theorem pairBound_le_edist (G : SimpleGraph V) (u v : V) :
   · simp
   · rw [edist_eq_one_iff_adj.mpr h2]
     simp
-  · have h0 : G.edist u v ≠ 0 := fun h => h1 (edist_eq_zero_iff.mp h)
-    have h1' : G.edist u v ≠ 1 := fun h => h2 (edist_eq_one_iff_adj.mp h)
-    generalize G.edist u v = x at h0 h1' ⊢
-    induction x using ENat.recTopCoe with
-    | top => exact le_top
-    | coe k =>
-      norm_cast at h0 h1' ⊢
-      omega
+  · have h : 1 < G.edist u v :=
+      not_le.mp fun h => (edist_le_one_iff_adj_or_eq.mp h).elim h2 h1
+    have h' := Order.add_one_le_of_lt h
+    norm_num at h' ⊢
+    exact h'
 
 section Bound
 
@@ -262,25 +259,10 @@ section Star
 
 private theorem exists_adj_adj_of_edist_le_two {G : SimpleGraph V} {u v : V}
     (h : G.edist u v ≤ 2) (huv : u ≠ v) (hadj : ¬G.Adj u v) : ∃ w, G.Adj u w ∧ G.Adj w v := by
-  have h0 : G.edist u v ≠ 0 := fun h => huv (edist_eq_zero_iff.mp h)
-  have h1 : G.edist u v ≠ 1 := fun h => hadj (edist_eq_one_iff_adj.mp h)
-  have h2 : G.edist u v = (2 : ℕ) := by
-    generalize G.edist u v = x at h h0 h1 ⊢
-    induction x using ENat.recTopCoe with
-    | top => exact absurd h (by decide)
-    | coe k =>
-      norm_cast at h h0 h1 ⊢
-      omega
-  obtain ⟨p, hp⟩ := exists_walk_of_edist_eq_coe h2
-  cases p with
-  | nil => simp at hp
-  | cons h₁ p =>
-    cases p with
-    | nil => simp at hp
-    | cons h₂ p =>
-      cases p with
-      | nil => exact ⟨_, h₁, h₂⟩
-      | cons h₃ p => simp at hp
+  obtain ⟨w, hw⟩ : (G.commonNeighbors u v).Nonempty := Set.nonempty_iff_ne_empty.mpr fun he =>
+    (not_lt.mpr h) (two_lt_edist_iff.mpr ⟨huv, hadj, he⟩)
+  rw [mem_commonNeighbors] at hw
+  exact ⟨w, hw.1, hw.2.symm⟩
 
 private theorem not_reachable_deleteEdges {G : SimpleGraph V} (hG : G.IsAcyclic) {a b : V}
     (h : G.Adj a b) : ¬(G.deleteEdges {s(a, b)}).Reachable a b :=
