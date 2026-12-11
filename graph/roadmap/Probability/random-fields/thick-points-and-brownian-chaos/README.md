@@ -20,4 +20,5 @@ Multifractal thick points of planar Brownian occupation time (Dembo–Peres–Ro
 - [Identification of the exit-conditioned Brownian chaos measures](jego-exit-conditioned-chaos-identification.md)
 - [Thick-point carrier of subcritical Brownian multiplicative chaos](jego-brownian-chaos-thick-point-carrier.md)
 - [Conformal covariance of subcritical Brownian multiplicative chaos](jego-brownian-chaos-conformal-covariance.md)
+- [Weak convergence of the multipoint Brownian chaos approximations](jego-multipoint-brownian-chaos-convergence.md)
 - [Axiomatic characterization of multipoint Brownian multiplicative chaos](jego-multipoint-brownian-chaos-characterization.md)
