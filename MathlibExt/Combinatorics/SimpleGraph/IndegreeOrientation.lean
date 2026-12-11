@@ -61,7 +61,9 @@ def IsDegreeCut (G : SimpleGraph V) (root : V) (d : V → ℕ) (M : Finset V)
 
 private theorem indegree_as_sum (D : V → V → Prop) [DecidableRel D] (v : V) :
     (arcPredecessors D v).card = ∑ u, if D u v then 1 else 0 := by
-  classical simp [arcPredecessors, Finset.sum_boole]
+  rw [Finset.sum_boole]
+  exact congrArg Finset.card (Finset.ext fun u => by simp only [mem_pred, mem_filter, mem_univ,
+    true_and])
 
 private theorem total_indegree {G : SimpleGraph V} [DecidableRel G.Adj] {D : V → V → Prop}
     (h : G.IsOrientation D) : ∑ v, (arcPredecessors D v).card = G.edgeFinset.card := by
@@ -71,9 +73,11 @@ private theorem total_indegree {G : SimpleGraph V} [DecidableRel G.Adj] {D : V �
     simp only [indegree_as_sum, D']
     exact Finset.sum_comm
   have hdeg (v : V) : G.degree v = (arcPredecessors D v).card + (arcPredecessors D' v).card := by
-    rw [← G.card_neighborFinset_eq_degree, G.neighborFinset_eq_filter]
+    have eqn : G.neighborFinset v = arcPredecessors (fun u w => G.Adj w u) v := by
+      ext u
+      simp [G.mem_neighborFinset]
+    rw [← G.card_neighborFinset_eq_degree, eqn]
     simp only [indegree_as_sum, D', ← Finset.sum_add_distrib]
-    rw [← Finset.sum_boole]
     apply Finset.sum_congr rfl
     intro u _
     by_cases a : G.Adj v u
@@ -111,7 +115,7 @@ theorem IsIndegreeOrientation.unique {G : SimpleGraph V} {d : V → ℕ} {D T : 
   apply propext
   simpa only [mem_pred] using (show u ∈ arcPredecessors D v ↔ u ∈ arcPredecessors T v by rw [eqP])
 
-private def exterior (G : SimpleGraph V) (S : Finset V) (v : V) : Finset V := by
+private noncomputable def exterior (G : SimpleGraph V) (S : Finset V) (v : V) : Finset V := by
   classical exact univ.filter fun u => G.Adj u v ∧ u ∉ S
 
 @[simp] private theorem mem_exterior {G : SimpleGraph V} {S : Finset V} {v u : V} :
@@ -146,7 +150,8 @@ private theorem peel_ranks {G : SimpleGraph V} {d : V → ℕ} (h : Peelable G d
       by_cases hxv : x = v
       · subst x
         have : y ∉ S.erase v := (hz y).1 (he ▸ fv)
-        simpa [Finset.mem_erase, hy] using this
+        by_contra hne
+        exact this (mem_erase.mpr ⟨Ne.symm hne, hy⟩)
       · by_cases hyv : y = v
         · subst y
           exact False.elim ((hz x).1 (he.trans fv) (mem_erase.mpr ⟨hxv, hx⟩))
@@ -226,7 +231,7 @@ private theorem peelable_of_no_cut {G : SimpleGraph V} (conn : G.Preconnected) {
   let M := S.filter fun x => (exterior G S x).Nonempty
   let C : SimpleGraph V := {
     Adj := fun u v => G.Adj u v ∧ (u ∈ S ↔ v ∉ S)
-    symm := fun {u v} ⟨a, b⟩ => ⟨a.symm, by tauto⟩
+    symm := ⟨fun u v ⟨a, b⟩ => ⟨a.symm, by tauto⟩⟩
     loopless := ⟨fun x h => G.loopless.irrefl x h.1⟩ }
   have mark {u : V} : u ∈ M ↔ u ∈ S ∧ (exterior G S u).Nonempty := mem_filter
   have endpoint {u v : V} (hu : u ∈ S) (hv : v ∉ S) (a : G.Adj v u) : u ∈ M :=
