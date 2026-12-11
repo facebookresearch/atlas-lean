@@ -27,7 +27,9 @@ $3\delta-10\delta^2+8\delta^3$. The distance is to the specified parity, which n
 closest one.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §1.7, Exercise 1.28(a,b), p. 38. -/
+May 2021 edition, Exercise 1.28(a–b), p. 38, asks for the coefficient estimate away from a
+specified parity and the resulting BLR lower bound $3\delta-10\delta^2+8\delta^3$. The
+rejection estimate is proved here. -/
 theorem blr_reject_ge_cubic {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
     (S : Finset (Fin n)) : let δ := boolDist f (cubeChi n S)
     3 * δ - 10 * δ ^ 2 + 8 * δ ^ 3 ≤ 1 - blrAcceptProb f := by
