@@ -168,24 +168,6 @@ def flat (B : Branching V (Option X)) (r : V) : Network V X where
 
 end Network
 
-private noncomputable def subNext {L : Type*} (r : Shape L) (p : {s // r.Below s}) :
-    Multiset {s // r.Below s} := p.val.children.attach.map fun c => ⟨c.val, p.property.tail c.property⟩
-
-private theorem subNext_val {L : Type*} (r : Shape L) (p : {s // r.Below s}) :
-    (subNext r p).map Subtype.val = p.val.children := by
-  simp [subNext, Multiset.map_map, Function.comp_def]
-
-private noncomputable def shapeBranch {X : Type*} (r : Shape (Option X)) :
-    Branching {s // r.Below s} (Option X) where
-  label p := p.val.rootLabel
-  next := subNext r
-  wf := Subrelation.wf (r := fun q p => q ∈ subNext r p) (s := fun q p => sizeOf q.val < sizeOf p.val)
-    (by
-      intro q p h
-      apply Shape.sizeOf_lt_of_mem_children
-      rw [← subNext_val r p]
-      exact Multiset.mem_map_of_mem _ h) (measure (fun p : {s // r.Below s} => sizeOf p.val)).wf
-
 /-- The fold-up of a canonically ordered MUL-tree `r` (in particular an `unfolding`). The tree
 vertices are the distinct pendant shapes occurring below `r`. From each shape, retain exactly
 one outgoing arc per child, with its multiplicity; insert one terminal reticulation above each
@@ -193,7 +175,7 @@ multiply entered shape. Leaf labels and the root are inherited. No binary assump
 Sources: Huber et al. (2016), §3, quotient and subdivision description of `F`,
 https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def foldCanonical {X : Type*} (r : Shape (Option X)) : Network {s // r.Below s} X :=
-  Network.flat (shapeBranch r) ⟨r, .refl⟩
+  Network.flat r.foldedBranching ⟨r, .refl⟩
 
 namespace Network
 
@@ -218,30 +200,12 @@ private theorem inj_iff_irreducible (hr : N.Rooted) : Function.Injective N.dag.u
   · intro h v w _ _ he
     exact h he
   · intro h v w he
-    have largest (a : V) (ha : a ≠ N.root) : sizeOf (N.dag.unfold a) < sizeOf N.unfolding := by
-      have weak {b c : V} (p : Relation.ReflTransGen (fun x y => y ∈ N.dag.next x) b c) :
-          sizeOf (N.dag.unfold c) ≤ sizeOf (N.dag.unfold b) := by
-        induction p with
-        | refl => exact le_rfl
-        | tail _ hs ih =>
-          apply le_trans _ ih
-          apply Nat.le_of_lt (Shape.sizeOf_lt_of_mem_children _)
-          rw [N.dag.children_unfold]
-          exact Multiset.mem_map_of_mem _ hs
-      obtain hp | ⟨b, hb, hba⟩ := (hr a).cases_head
-      · exact (ha hp.symm).elim
-      · apply lt_of_le_of_lt (weak hba)
-        apply Shape.sizeOf_lt_of_mem_children
-        rw [unfolding, N.dag.children_unfold]
-        exact Multiset.mem_map_of_mem _ hb
     by_cases hv : v = N.root
     · subst v
-      by_contra hw
-      have hs := largest w (Ne.symm hw)
-      exact (Nat.ne_of_lt hs) (congrArg sizeOf he.symm)
+      exact N.dag.eq_of_reachable_unfold_eq (hr w) he
     by_cases hw : w = N.root
     · subst w
-      exact ((Nat.ne_of_lt (largest v hv)) (congrArg sizeOf he)).elim
+      exact (N.dag.eq_of_reachable_unfold_eq (hr v) he.symm).symm
     exact h v w hv hw he
 
 /-- For a finite rooted routed network (all tree vertices reachable), fold-up of its unfolding
@@ -263,15 +227,17 @@ theorem stable_iff_compressed_irreducible [Finite V] (hr : N.Rooted) :
     let e := Equiv.ofBijective (N.project hr) ⟨fun _ _ he => inj (congrArg Subtype.val he),
       N.project_onto hr⟩
     let g (t : V) : N.stack t ≃ PEmpty :=
-      ⟨fun h => (hc t).false h |>.elim, PEmpty.elim, fun h => ((hc t).false h).elim, PEmpty.elim⟩
+      ⟨fun h => ((hc t).false h).elim, PEmpty.elim, fun h => ((hc t).false h).elim,
+        by intro z; cases z⟩
     refine ⟨e, g, Subtype.ext rfl, ?_, ?_, ?_, ?_⟩
     · intro t
       change N.dag.label t = (N.dag.unfold t).rootLabel
       rw [N.dag.unfold_eq]; rfl
     · intro t
       apply Multiset.map_injective (f := Subtype.val) Subtype.val_injective
-      change ((N.dag.next t).map e).map Subtype.val = (subNext _ (e t)).map Subtype.val
-      rw [subNext_val, Multiset.map_map]
+      change ((N.dag.next t).map e).map Subtype.val =
+        (N.unfolding.subChildren (e t)).map Subtype.val
+      rw [Shape.subChildren_val, Multiset.map_map]
       exact (N.dag.children_unfold t).symm
     · intro t h
       exact ((hc t).false h).elim
@@ -328,26 +294,12 @@ private theorem separated_iff (h : N.IsPhylogenetic) (hc : N.Compressed) :
     apply N.dag.unfold_injective_of_local
     intro v w he hs
     have lab := ((N.dag.unfold_eq_iff v w).1 he).1
-    have distinctRoot (a b : V) (e : N.dag.unfold a = N.dag.unfold b) (ha : a = N.root) : a = b := by
-      subst a
-      have path := h.rooted b
-      induction path with
-      | refl => rfl
-      | @tail p q _ edge ih =>
-        have step : sizeOf (N.dag.unfold q) < sizeOf (N.dag.unfold p) := by
-          apply Shape.sizeOf_lt_of_mem_children
-          rw [N.dag.children_unfold]; exact Multiset.mem_map_of_mem _ edge
-        have bounded (x : V) : sizeOf (N.dag.unfold x) ≤ sizeOf (N.dag.unfold N.root) := by
-          induction h.rooted x with
-          | refl => exact le_rfl
-          | tail _ hy hx =>
-            refine le_trans (le_of_lt (Shape.sizeOf_lt_of_mem_children ?_)) hx
-            rw [N.dag.children_unfold]; exact Multiset.mem_map_of_mem _ hy
-        exact ((Nat.ne_of_lt (lt_of_lt_of_le step (bounded p))) (congrArg sizeOf e.symm)).elim
     by_cases vr : v = N.root
-    · exact distinctRoot v w he vr
+    · subst v
+      exact N.dag.eq_of_reachable_unfold_eq (h.rooted w) he
     by_cases wr : w = N.root
-    · exact (distinctRoot w v he.symm wr).symm
+    · subst w
+      exact (N.dag.eq_of_reachable_unfold_eq (h.rooted v) he.symm).symm
     cases lv : N.dag.label v with
     | some x => exact ((h.taxa x).unique lv (lab.symm.trans lv))
     | none => exact sep v w vr wr lv (lab.symm.trans lv) ((N.sameChildren_compressed hc v w).2 hs)
@@ -364,7 +316,7 @@ Sources: Huber, Moulton, Steel and Wu, *Folding and unfolding phylogenetic trees
 qualification used by the published proof explicit. -/
 theorem stable_characterization (h : N.SemiResolved) :
     (N.Stable ↔ N.Compressed ∧ N.Irreducible) ∧ (N.Stable ↔ N.Compressed ∧ N.Separated) := by
-  letI := h.finiteTree
+  let _ := h.finiteTree
   have first := N.stable_iff_compressed_irreducible h.rooted
   exact ⟨first, first.trans ⟨fun ⟨c, i⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).1 i⟩,
     fun ⟨c, s⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).2 s⟩⟩⟩

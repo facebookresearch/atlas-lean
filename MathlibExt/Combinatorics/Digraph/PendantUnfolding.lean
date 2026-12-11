@@ -61,7 +61,8 @@ def Shape.Below {L : Type*} (r t : Shape L) : Prop :=
 
 /-- A child tree of any finite labelled tree has strictly smaller size than its parent.
 Sources: Derived here by the recursive representation of a finite rooted tree. -/
-theorem Shape.sizeOf_lt_of_mem_children {L : Type*} {t s : Shape L} (h : s ∈ t.children) :
+theorem Shape.sizeOf_lt_of_mem_children {L : Type*} [SizeOf L] {t s : Shape L}
+    (h : s ∈ t.children) :
     sizeOf s < sizeOf t := by
   cases t with
   | node l cs =>
@@ -174,4 +175,55 @@ theorem unfold_injective_of_local (resolve : ∀ v w, G.unfold v = G.unfold w �
       exact ih y hvy hyx ▸ hvy
 
 end Branching
+
+/-- When `p` is a pendant shape of `r`, every child of `p` is also a pendant shape of `r`.
+This multiset of child shapes retains the multiplicity of every outgoing arc.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def Shape.subChildren {L : Type*} (r : Shape L) (p : {s // r.Below s}) :
+    Multiset {s // r.Below s} :=
+  p.val.children.attach.map fun c => ⟨c.val, p.property.tail c.property⟩
+
+/-- Forgetting the reachability witnesses in the child multiset of any pendant shape `p` of `r`
+returns exactly its original child multiset.
+Sources: Derived here from Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Shape.subChildren_val {L : Type*} (r : Shape L) (p : {s // r.Below s}) :
+    (r.subChildren p).map Subtype.val = p.val.children := by
+  simp [Shape.subChildren, Multiset.map_map]
+
+/-- The multigraph of distinct pendant shapes below `r`, with inherited root labels and as many
+arcs from `p` to `q` as occurrences of `q` among the immediate children of `p`. When all nodes
+use `unorderedNode`, equality of pendant shapes is unordered, label-preserving isomorphism.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def Shape.foldedBranching {L : Type*} (r : Shape L) :
+    Branching {s // r.Below s} L where
+  label p := p.val.rootLabel
+  next := r.subChildren
+  wf := by
+    apply Subrelation.wf _ (measure (fun p : {s // r.Below s} => sizeOf p.val)).wf
+    intro q p h
+    apply Shape.sizeOf_lt_of_mem_children
+    rw [← r.subChildren_val p]
+    exact Multiset.mem_map_of_mem _ h
+
+/-- In a well-founded, finitely branching labelled multigraph, the unfolding of a vertex `r`
+cannot equal the unfolding of any proper descendant `a`. The length-zero path permits equality
+only at `r` itself.
+Sources: Derived here from the root-path construction of Huber et al. (2016), §3,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Branching.eq_of_reachable_unfold_eq {V L : Type*} (G : Branching V L) {r a : V}
+    (hr : Relation.ReflTransGen (fun x y => y ∈ G.next x) r a) (he : G.unfold r = G.unfold a) :
+    r = a := by
+  have step {b c : V} (h : c ∈ G.next b) : sizeOf (G.unfold c) < sizeOf (G.unfold b) := by
+    apply Shape.sizeOf_lt_of_mem_children
+    rw [G.children_unfold]
+    exact Multiset.mem_map_of_mem _ h
+  have weak {b c : V} (p : Relation.ReflTransGen (fun x y => y ∈ G.next x) b c) :
+      sizeOf (G.unfold c) ≤ sizeOf (G.unfold b) := by
+    induction p with
+    | refl => exact le_rfl
+    | tail _ h ih => exact le_trans (step h).le ih
+  obtain h | ⟨b, hb, hba⟩ := hr.cases_head
+  · exact h
+  · exact ((Nat.ne_of_lt (lt_of_le_of_lt (weak hba) (step hb))) (congrArg sizeOf he.symm)).elim
+
 end DAGUnfolding
