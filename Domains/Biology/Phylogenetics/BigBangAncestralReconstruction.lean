@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.DownstreamDisjointness
-public import Mathlib.Data.Real.Archimedean
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Data.Finset.Card
@@ -119,6 +119,6 @@ theorem singleton_consistent_without_bigBang :
     fun _ => measurable_const, ?_⟩
   intro root
   cases root
-  simpa using (tendsto_const_nhds (x := (1 : ENNReal)) (f := (atTop : Filter ℕ)))
+  simp
 
 end Phylogenetics.AncestralReconstruction

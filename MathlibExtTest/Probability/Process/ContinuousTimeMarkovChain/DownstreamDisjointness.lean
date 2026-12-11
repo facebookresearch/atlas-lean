@@ -19,7 +19,7 @@ open ProbabilityTheory ProbabilityTheory.RootReconstruction
 -- Distinct states in the two-state zero-rate chain cannot reach one another.
 example : (1 : Fin 2) ∉ reachableStates (0 : Matrix (Fin 2) (Fin 2) ℝ) 0 := by
   rintro ⟨t, -, ht⟩
-  simpa [ctmcTransition, Matrix.one_apply] using ht
+  simp [ctmcTransition, Matrix.one_apply] at ht
 
 -- With two candidate states and communication between every pair, disjointness fails.
 example {Q : Matrix (Fin 2) (Fin 2) ℝ} (h : IsRegularDiscrete Q) :
