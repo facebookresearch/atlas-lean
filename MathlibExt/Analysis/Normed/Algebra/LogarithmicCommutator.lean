@@ -31,12 +31,11 @@ without any global assertion about the Baker–Campbell–Hausdorff series.
 
 open Filter Topology Asymptotics NormedSpace
 namespace NormedSpace
-variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
 
 open scoped ENNReal NNReal
 
-omit [CompleteSpace A] in
-private lemma logRadius : 0 < (logSeries ℝ A).radius := by
+private lemma logRadius {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] :
+    0 < (logSeries ℝ A).radius := by
   apply lt_of_lt_of_le (show (0 : ℝ≥0∞) < (1 : ℝ≥0) by norm_num)
   apply (logSeries ℝ A).le_radius_of_eventually_le 1
   filter_upwards [Filter.eventually_ge_atTop 1] with n hn
@@ -45,7 +44,8 @@ private lemma logRadius : 0 < (logSeries ℝ A).radius := by
   simp only [norm_div, norm_pow, norm_neg, norm_one, one_pow, Real.norm_natCast]
   exact (div_le_one (by positivity)).2 (by exact_mod_cast hn)
 
-private lemma strictLog : HasStrictFDerivAt (log : A → A) (1 : A →L[ℝ] A) 1 := by
+private lemma strictLog {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] : HasStrictFDerivAt (log : A → A) (1 : A →L[ℝ] A) 1 := by
   have hp := ((logSeries ℝ A).hasFPowerSeriesOnBall logRadius).hasFPowerSeriesAt.hasStrictFDerivAt
   have hd : HasStrictFDerivAt (logSeries ℝ A).sum (1 : A →L[ℝ] A) 0 := by
     convert! hp
@@ -61,7 +61,8 @@ private lemma strictLog : HasStrictFDerivAt (log : A → A) (1 : A →L[ℝ] A) 
 /-- The Mercator series converges to the algebra logarithm throughout a neighborhood of one.
 Hypothesis: The ambient algebra is a complete real normed algebra.
 Sources: Derived here from the defining logarithm power series. -/
-theorem eventually_hasSum_logSeries : ∀ᶠ x : A in 𝓝 1,
+theorem eventually_hasSum_logSeries {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] : ∀ᶠ x : A in 𝓝 1,
     HasSum (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • (x - 1) ^ n) (log x) := by
   have ht : Tendsto (fun x : A => x - 1) (𝓝 1) (𝓝 0) := by
     simpa using (tendsto_id (x := 𝓝 (1 : A))).sub_const (1 : A)
@@ -69,7 +70,8 @@ theorem eventually_hasSum_logSeries : ∀ᶠ x : A in 𝓝 1,
   simpa [log_eq_logSeries_sum ℝ, logSeries_apply_eq] using
     ((logSeries ℝ A).hasFPowerSeriesOnBall logRadius).hasSum hx
 
-private lemma logSwap {ι : Type*} {l : Filter ι} {u v : ι → A} {s : ι → ℝ} {b : A}
+private lemma logSwap {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] {ι : Type*} {l : Filter ι} {u v : ι → A} {s : ι → ℝ} {b : A}
     (hu : Tendsto u l (𝓝 1)) (hv : Tendsto v l (𝓝 1)) (hs : ∀ᶠ i in l, s i ≠ 0)
     (hb : Tendsto (fun i => (s i)⁻¹ • (u i - v i)) l (𝓝 b)) :
     Tendsto (fun i => (s i)⁻¹ • (log (u i) - log (v i))) l (𝓝 b) := by
@@ -80,16 +82,20 @@ private lemma logSwap {ι : Type*} {l : Filter ι} {u v : ι → A} {s : ι → 
     ((strictLog (A := A)).isLittleO.comp_tendsto (hu.prodMk_nhds hv)).trans_isBigO hO
   simpa [smul_sub] using he.tendsto_inv_smul_nhds_zero.add hb
 
-private lemma expSlope (a : A) : Tendsto (fun t : ℝ => t⁻¹ • (exp (t • a) - 1))
+private lemma expSlope {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] (a : A) : Tendsto (fun t : ℝ => t⁻¹ • (exp (t • a) - 1))
     (𝓝[>] 0) (𝓝 a) := by
   simpa using (hasDerivAt_exp_smul_const a (0 : ℝ)).tendsto_slope_zero_right
 
-private lemma expProdDeriv (a b : A) : HasDerivAt (fun t : ℝ => exp (t • a) * exp (t • b))
+private lemma expProdDeriv {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] (a b : A) :
+    HasDerivAt (fun t : ℝ => exp (t • a) * exp (t • b))
     (a + b) 0 := by
   simpa [Pi.mul_def] using
     (hasDerivAt_exp_smul_const a (0 : ℝ)).mul (hasDerivAt_exp_smul_const b (0 : ℝ))
 
-private lemma expCommSlope (a b : A) : Tendsto
+private lemma expCommSlope {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] (a b : A) : Tendsto
     (fun t : ℝ => (t ^ 2)⁻¹ •
       (exp (t • a) * exp (t • b) - exp (t • b) * exp (t • a))) (𝓝[>] 0) (𝓝 (a * b - b * a)) := by
   apply ((expSlope a).mul (expSlope b) |>.sub ((expSlope b).mul (expSlope a))).congr'
@@ -102,9 +108,10 @@ private lemma expCommSlope (a b : A) : Tendsto
 Hypothesis: The ambient algebra is a complete real normed algebra.
 Hypothesis: The two generators are arbitrary; the time parameter approaches zero from above.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, Theorem 2.4, doi:10.1017/S1446181117000359.
+ANZIAM J. 59 (2017), 240–246, Theorem 2.4.
 First-order limit in the forward implication, generalized here. -/
-theorem tendsto_inv_smul_log_exp_mul_exp (a b : A) :
+theorem tendsto_inv_smul_log_exp_mul_exp {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] (a b : A) :
     Tendsto (fun t : ℝ => t⁻¹ • log (exp (t • a) * exp (t • b))) (𝓝[>] 0) (𝓝 (a + b)) := by
   have hd := expProdDeriv a b
   have hlog := (strictLog (A := A)).hasFDerivAt
@@ -116,9 +123,10 @@ theorem tendsto_inv_smul_log_exp_mul_exp (a b : A) :
 Hypothesis: The ambient algebra is a complete real normed algebra.
 Hypothesis: Both generators are arbitrary and time approaches zero from above.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, Theorem 2.4, doi:10.1017/S1446181117000359.
+ANZIAM J. 59 (2017), 240–246, Theorem 2.4.
 Antisymmetrized local limit derived here. -/
-theorem tendsto_inv_sq_smul_log_exp_swap (a b : A) :
+theorem tendsto_inv_sq_smul_log_exp_swap {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [CompleteSpace A] (a b : A) :
     Tendsto (fun t : ℝ => (t ^ 2)⁻¹ • (log (exp (t • a) * exp (t • b)) -
       log (exp (t • b) * exp (t • a)))) (𝓝[>] 0) (𝓝 (a * b - b * a)) := by
   apply logSwap (s := fun t : ℝ => t ^ 2) _ _ _ (expCommSlope a b)
@@ -126,14 +134,13 @@ theorem tendsto_inv_sq_smul_log_exp_swap (a b : A) :
   · simpa using (expProdDeriv b a).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
   · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t) using pow_ne_zero 2 ht.ne'
 
-omit [CompleteSpace A] in
-set_option maxHeartbeats 800000 in
 /-- On an idempotent direction, the Mercator series reduces to the real logarithm.
 Hypothesis: The ambient algebra is a real normed algebra.
 Hypothesis: The element `e` satisfies `e * e = e`.
 Hypothesis: The real scalar `d` satisfies `|1 - d| < 1`.
 Sources: Derived here from the real Mercator series, `Real.hasSum_pow_div_log_of_abs_lt_one`. -/
-theorem hasSum_log_on_idempotent {e : A} (he : IsIdempotentElem e) {d : ℝ}
+theorem hasSum_log_on_idempotent {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    {e : A} (he : IsIdempotentElem e) {d : ℝ}
     (hd : |1 - d| < 1) :
     HasSum (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • ((d - 1) • e) ^ n)
       (Real.log d • e) := by

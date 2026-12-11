@@ -47,15 +47,15 @@ The converse for the global Mercator series fails on a single exponential of a t
 namespace Domains.Biology.Phylogenetics.LieMarkovClosure
 open Matrix Set Filter Topology NormedSpace
 open scoped Matrix.Norms.Operator
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- A column-zero polynomial locus is the set of matrices with zero column sums that satisfy
 a single finite family of real polynomial equations in their entries.
 Hypothesis: The state set is finite.
 Hypothesis: The candidate locus `R` is a set of real square matrices.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, doi:10.1017/S1446181117000359, Property 2.1. -/
-def AlgebraicLocus (R : Set (Matrix ι ι ℝ)) : Prop :=
+ANZIAM J. 59 (2017), 240–246, Property 2.1. -/
+def AlgebraicLocus {ι : Type*} [Fintype ι]
+    (R : Set (Matrix ι ι ℝ)) : Prop :=
   ∃ F : Finset (MvPolynomial (ι × ι) ℝ), ∀ X, X ∈ R ↔
     (∀ j, ∑ i, X i j = 0) ∧ ∀ p ∈ F, MvPolynomial.eval (fun ij => X ij.1 ij.2) p = 0
 
@@ -65,8 +65,9 @@ exponentials of the candidate rates; divergence imposes no condition.
 Hypothesis: The state set is finite, with decidable equality when forming matrix products.
 Hypothesis: `C` and `R` are sets of real square matrices.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, doi:10.1017/S1446181117000359, Property 2.3. -/
-def LogClosed (C R : Set (Matrix ι ι ℝ)) : Prop :=
+ANZIAM J. 59 (2017), 240–246, Property 2.3. -/
+def LogClosed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (C R : Set (Matrix ι ι ℝ)) : Prop :=
   ∀ M ∈ Submonoid.closure (exp '' C), ∀ L, HasSum
     (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • (M - 1) ^ n) L → ∀ s : ℝ, 0 ≤ s → s • L ∈ R
 
@@ -76,8 +77,9 @@ row convention for rate matrices to the column convention.
 Hypothesis: The state set is finite.
 Hypothesis: `C` and `R` are sets of real square matrices.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, doi:10.1017/S1446181117000359, Property 2.1. -/
-def MinimalRateModel (C R : Set (Matrix ι ι ℝ)) : Prop :=
+ANZIAM J. 59 (2017), 240–246, Property 2.1. -/
+def MinimalRateModel {ι : Type*} [Fintype ι]
+    (C R : Set (Matrix ι ι ℝ)) : Prop :=
   AlgebraicLocus R ∧ (∀ X, X ∈ C ↔ X ∈ R ∧ ProbabilityTheory.IsRateMatrix X.transpose) ∧
     ∀ S ⊆ R, AlgebraicLocus S → C ⊆ S → R ⊆ S
 
@@ -98,9 +100,11 @@ private lemma polynomial_line {σ : Type*} (p : MvPolynomial σ ℝ) (u v : σ �
     (fun s hs => (ev s).trans (h s hs)))
   rw [← ev, hq, Polynomial.eval_zero]
 
-private lemma linear_polynomial (f : Matrix ι ι ℝ →ₗ[ℝ] ℝ) :
+private lemma linear_polynomial {ι : Type*}
+    [Finite ι] (f : Matrix ι ι ℝ →ₗ[ℝ] ℝ) :
     ∃ p : MvPolynomial (ι × ι) ℝ, ∀ X, MvPolynomial.eval (fun ij => X ij.1 ij.2) p = f X := by
   classical
+  let := Fintype.ofFinite ι
   refine ⟨∑ ij : ι × ι, MvPolynomial.X ij * MvPolynomial.C (f (Matrix.single ij.1 ij.2 1)), ?_⟩
   intro X
   have he : (∑ ij : ι × ι, X ij.1 ij.2 • Matrix.single ij.1 ij.2 1) = X := by
@@ -109,8 +113,8 @@ private lemma linear_polynomial (f : Matrix ι ι ℝ →ₗ[ℝ] ℝ) :
   simpa only [map_sum, map_smul, smul_eq_mul, MvPolynomial.eval_mul,
     MvPolynomial.eval_X, MvPolynomial.eval_C] using congrArg f he
 
-omit [DecidableEq ι] in
-private lemma locus_closed {R : Set (Matrix ι ι ℝ)} (hR : AlgebraicLocus R) : IsClosed R := by
+private lemma locus_closed {ι : Type*} [Fintype ι]
+    {R : Set (Matrix ι ι ℝ)} (hR : AlgebraicLocus R) : IsClosed R := by
   obtain ⟨F, hF⟩ := hR
   have hp (p : MvPolynomial (ι × ι) ℝ) : Continuous
       (fun X : Matrix ι ι ℝ => MvPolynomial.eval (fun ij => X ij.1 ij.2) p) :=
@@ -124,7 +128,8 @@ private lemma locus_closed {R : Set (Matrix ι ι ℝ)} (hR : AlgebraicLocus R) 
   · simp only [Set.ofPred_forall]
     exact isClosed_iInter fun p => isClosed_iInter fun _ => isClosed_eq (hp p) continuous_const
 
-private lemma subset_span {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R) :
+private lemma subset_span {ι : Type*} [Fintype ι]
+    {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R) :
     R ⊆ Submodule.span ℝ C := by
   classical
   intro x hx
@@ -140,7 +145,8 @@ private lemma subset_span {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel 
   exact hf ((hm.2.2 S Set.inter_subset_left hS (fun y hy =>
     ⟨((hm.2.1 y).mp hy).1, hker (Submodule.subset_span hy)⟩) hx).2)
 
-private lemma eventual_product_log {C R : Set (Matrix ι ι ℝ)}
+private lemma eventual_product_log {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {C R : Set (Matrix ι ι ℝ)}
     (scale : ∀ X ∈ C, ∀ t : ℝ, 0 ≤ t → t • X ∈ C) (hl : LogClosed C R)
     {a b : Matrix ι ι ℝ} (ha : a ∈ C) (hb : b ∈ C) : ∀ᶠ t : ℝ in 𝓝[>] 0,
       ∀ s : ℝ, 0 ≤ s → s • log (exp (t • a) * exp (t • b)) ∈ R := by
@@ -155,7 +161,8 @@ private lemma eventual_product_log {C R : Set (Matrix ι ι ℝ)}
   · exact Submonoid.subset_closure ⟨_, scale a ha t ht.le, rfl⟩
   · exact Submonoid.subset_closure ⟨_, scale b hb t ht.le, rfl⟩
 
-private lemma add_in_cone {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R)
+private lemma add_in_cone {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R)
     (scale : ∀ X ∈ C, ∀ t : ℝ, 0 ≤ t → t • X ∈ C) (hl : LogClosed C R)
     {a b : Matrix ι ι ℝ} (ha : a ∈ C) (hb : b ∈ C) : a + b ∈ C := by
   apply (hm.2.1 _).2
@@ -169,7 +176,8 @@ private lemma add_in_cone {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel 
       simpa [Matrix.transpose_apply, Finset.sum_add_distrib] using
         congrArg₂ (· + ·) (hA.sum_row i) (hB.sum_row i)⟩
 
-private lemma span_subset {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R)
+private lemma span_subset {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R)
     (scale : ∀ X ∈ C, ∀ t : ℝ, 0 ≤ t → t • X ∈ C) (hl : LogClosed C R) :
     (Submodule.span ℝ C : Set (Matrix ι ι ℝ)) ⊆ R := by
   have zeroR : (0 : Matrix ι ι ℝ) ∈ R := by
@@ -214,8 +222,9 @@ Hypothesis: The stochastic rates are closed under multiplication by every nonneg
 Hypothesis: Nonnegative multiples of all convergent Mercator logarithms in the generated monoid
 belong to the polynomial locus.
 Sources: J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
-ANZIAM J. 59, 240–246, doi:10.1017/S1446181117000359, Theorem 2.4 (forward implication). -/
-theorem multiplicativeClosure_lie {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R)
+ANZIAM J. 59 (2017), 240–246, Theorem 2.4 (forward implication). -/
+theorem multiplicativeClosure_lie {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRateModel C R)
     (scale : ∀ X ∈ C, ∀ t : ℝ, 0 ≤ t → t • X ∈ C) (hl : LogClosed C R) :
     R = (Submodule.span ℝ C : Set (Matrix ι ι ℝ)) ∧
       ∀ a ∈ Submodule.span ℝ C, ∀ b ∈ Submodule.span ℝ C, a * b - b * a ∈ Submodule.span ℝ C := by
@@ -244,25 +253,29 @@ theorem multiplicativeClosure_lie {C R : Set (Matrix ι ι ℝ)} (hm : MinimalRa
 /-- The three-cycle matrix with ones in positions (0,1), (1,2), (2,0) and zeros elsewhere.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 def cyclePermutation : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 0, 0, 1; 1, 0, 0]
 
 /-- The rate generator `P - 1` of the directed three-cycle, where `P` is its permutation matrix.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 noncomputable def cycleGenerator : Matrix (Fin 3) (Fin 3) ℝ := cyclePermutation - 1
 
 /-- The three-state averaging projector, whose nine entries all equal one third.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 noncomputable def meanProjector : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun _ _ => 1 / 3
 
 /-- The time `4π/√3` at which the two nonconstant modes complete a full turn.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 noncomputable def periodTime : ℝ := 4 * Real.pi / Real.sqrt 3
 
 private noncomputable def D : Matrix (Fin 3) (Fin 3) ℝ := 1 - meanProjector
@@ -278,7 +291,8 @@ private lemma eqs : meanProjector * cycleGenerator = 0 ∧
 /-- The half-line of all nonnegative real multiples of the directed three-cycle generator.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 def cycleCone : Set (Matrix (Fin 3) (Fin 3) ℝ) :=
   {X | ∃ s : ℝ, 0 ≤ s ∧ X = s • cycleGenerator}
 
@@ -321,7 +335,8 @@ private lemma algebraic_line : AlgebraicLocus (Set.range fun s : ℝ => s • cy
 the line is cut out by finitely many polynomial equations and is minimal among such loci.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycleModel_minimal :
     MinimalRateModel cycleCone (Set.range fun s : ℝ => s • cycleGenerator) := by
   refine ⟨algebraic_line, fun X => ⟨?_, ?_⟩, ?_⟩
@@ -340,7 +355,8 @@ theorem cycleModel_minimal :
 /-- The real span of the nonnegative ray through the three-cycle generator is its real line.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycleCone_span : Submodule.span ℝ cycleCone = ℝ ∙ cycleGenerator := by
   apply le_antisymm
   · refine Submodule.span_le.mpr ?_
@@ -353,7 +369,8 @@ theorem cycleCone_span : Submodule.span ℝ cycleCone = ℝ ∙ cycleGenerator :
 Hypothesis: `X` lies in the real span of the three-cycle rate cone.
 Hypothesis: `Y` lies in the same real span.
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycleCone_abelian {X Y : Matrix (Fin 3) (Fin 3) ℝ}
     (hX : X ∈ Submodule.span ℝ cycleCone) (hY : Y ∈ Submodule.span ℝ cycleCone) :
     X * Y - Y * X = 0 := by
@@ -405,7 +422,8 @@ private lemma positive_period : 0 < periodTime := by unfold periodTime; positivi
 the three coordinates.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycle_exp_at_period : exp (periodTime • cycleGenerator) =
     meanProjector + Real.exp (-3 * periodTime / 2) • (1 - meanProjector) := by
   let f (s : ℝ) := meanProjector + u s • D + v s • K
@@ -426,7 +444,8 @@ theorem cycle_exp_at_period : exp (periodTime • cycleGenerator) =
 converges to `(-3t/2) • (1 - E)`, not merely to an unspecified matrix logarithm.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycle_log_hasSum : HasSum
     (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • (exp (periodTime • cycleGenerator) - 1) ^ n)
     ((-3 * periodTime / 2) • (1 - meanProjector)) := by
@@ -447,7 +466,8 @@ theorem cycle_log_hasSum : HasSum
 three-cycle rates: its (0,2) entry is nonzero, whereas that entry vanishes on the line.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycle_log_not_mem_span : (-3 * periodTime / 2) • (1 - meanProjector) ∉
     Submodule.span ℝ cycleCone := by
   rw [cycleCone_span, Submodule.mem_span_singleton]
@@ -460,7 +480,8 @@ theorem cycle_log_not_mem_span : (-3 * periodTime / 2) • (1 - meanProjector) �
 Hypothesis: The matrix `X` belongs to the three-cycle rate cone.
 Hypothesis: The real scale `t` is nonnegative.
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycleCone_scale {X : Matrix (Fin 3) (Fin 3) ℝ} (h : X ∈ cycleCone) (t : ℝ) (ht : 0 ≤ t) :
     t • X ∈ cycleCone := by
   obtain ⟨s, hs, rfl⟩ := h
@@ -469,7 +490,8 @@ theorem cycleCone_scale {X : Matrix (Fin 3) (Fin 3) ℝ} (h : X ∈ cycleCone) (
 /-- The three-cycle model fails global logarithmic closure, even for a single transition.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycle_not_logClosed :
     ¬ LogClosed cycleCone (Set.range fun s : ℝ => s • cycleGenerator) := by
   intro hl
@@ -483,7 +505,8 @@ theorem cycle_not_logClosed :
 and has abelian real span; it is not closed under all convergent matrix-logarithm series.
 
 Sources: Three-cycle example derived here for the global Mercator-series condition in
-Sumner, doi:10.1017/S1446181117000359, Property 2.3 and Theorem 2.4. -/
+J. G. Sumner, “Multiplicatively closed Markov models must form Lie algebras”,
+ANZIAM J. 59 (2017), 240–246, Property 2.3 and Theorem 2.4. -/
 theorem cycleCounterexample :
     MinimalRateModel cycleCone (Submodule.span ℝ cycleCone : Set (Matrix (Fin 3) (Fin 3) ℝ)) ∧
     (∀ X ∈ cycleCone, ∀ t : ℝ, 0 ≤ t → t • X ∈ cycleCone) ∧
