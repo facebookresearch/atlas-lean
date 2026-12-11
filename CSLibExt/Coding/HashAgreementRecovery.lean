@@ -111,9 +111,11 @@ input successful when its stored state gives the correct hash on more than a
 $(1+\varepsilon)/2$ fraction of keys. Storage restricted to the successful inputs is
 injective.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §20.4, Theorem 20.4.1, pp. 399–401 (finite-state consequence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §20.4, Theorem 20.4.1 and Algorithm 20.4.3, pp. 400–401, recover an
+input above strict agreement $(1+\varepsilon)/2$ by minimum-distance decoding. Injectivity of
+deterministic storage on the successful inputs is deduced here, not a bit-length bound. -/
 theorem store_injOn_success [Finite Input] [Nonempty Input] {H : Key → Input → Output} {ε : ℝ}
     (hH : IsBoundedUniversal H ε) (A : State → Key → Output) (store : Input → State) :
     Set.InjOn store {x | (1 + ε) / 2 < acceptance H A (store x) x} := by
