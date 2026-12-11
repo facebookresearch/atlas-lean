@@ -26,9 +26,10 @@ namespace CSLibExt.Computability.OneTapeMachine
 passes. The pairs `4,5` and `7,8` carry a bit rightward; `6` and `9` return to the cursor.
 State `10` seeks the left edge. Symbols `3,4` mark the cursor and `5,6` tag the middle copy.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(a),
-printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Our table uses the integer-indexed tape with blank `0` and bit symbols `1,2`. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 6, Exercise 2(a), p. 16,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a semi-infinite one-tape machine computing $w \mapsto www$. The two-pass
+transition table on an integer-indexed tape is defined here. -/
 def wordTriplicator : Machine where
   extraStates := 8
   extraSymbols := 4
@@ -207,9 +208,10 @@ private theorem pass {w} (f : Bool) (x : List Bool) {p r : List Sym} (hr : Clean
 reaches the accepting state with the head at the origin. Its entire tape then agrees with the
 initial tape for `w ++ w ++ w`, so every cell outside the three copies is blank.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(a),
-printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-We use concatenation, not bitwise repetition, and identify output by literal tape equality. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 6, Exercise 2(a), p. 16,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks to triplicate a binary word, not for a particular table or cleanup proof. The
+exact final tape, accepting state and return to the origin for this machine are proved here. -/
 theorem wordTriplicator_correct (w : List Bool) :
     ∃ t, run wordTriplicator w t = {initial wordTriplicator (w ++ w ++ w) with state := 1} := by
   have start : At w 0 0 (tape (w.map bit)) := ⟨0, by simp [run, initial, tape_bits]⟩
