@@ -960,8 +960,7 @@ private theorem not_parent_edge_of_long_cycle (hN : N.IsLevelOne) {a}
   have qr := N.undirected_adj (N.switched_le t (N.switched_incoming t r))
   let d := Walk.cons pq (.cons qr (.cons pr.symm .nil))
   have hd : d.IsCycle := by
-    simp [d, Walk.isCycle_def, Walk.isTrail_def, Sym2.eq_iff, pq.ne, pq.ne.symm, pr.ne,
-      pr.ne.symm, qr.ne, qr.ne.symm]
+    simp [d, Walk.isCycle_def, Walk.isTrail_def, pq.ne, pq.ne.symm, pr.ne, pr.ne.symm, qr.ne]
   have hr' : N.vertex r.1 ∈ d.support := by simp [d]
   have hs : d.edgeSet = c.edgeSet := Set.ext (hN.2 d c hd hc ⟨_, hr', hr⟩)
   have hl := (hd.isTrail.ncard_edgeSet.symm.trans (congrArg Set.ncard hs)).trans
@@ -997,13 +996,15 @@ private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimple
   have hqC := N.mem_cycle_parent hN hc hr t
   obtain he | ⟨a, hpa, haq⟩ := hreach.cases_tail
   · exact (hpq he.symm).elim
-  have hap : a ≠ p := fun he => N.not_parent_edge_of_long_cycle hN hc hlen r hr s t (he ▸ haq)
+  have hap : a ≠ p := fun he => N.not_parent_edge_of_long_cycle hN hc hlen r hr s t
+    ((congrArg (fun k => N.toDigraph.Adj k q) he).mp haq)
   have aC := N.cycle_prev_mem hN hc hpC hqC hpa haq
   have hqr := N.switched_le t (N.switched_incoming t r)
   have hqr' := N.switched_ne (N.switched_incoming t r)
   have har : a ≠ r.1 := by
-    rintro rfl
-    exact N.acyclic a ((Relation.TransGen.single haq).tail hqr)
+    intro he
+    exact N.acyclic a ((Relation.TransGen.single haq).tail
+      ((congrArg (fun k => N.toDigraph.Adj q k) he).mpr hqr))
   have aTree := N.nonretic_of_mem_cycle hN hc r hr aC har
   have qTree := N.nonretic_of_mem_cycle hN hc r hr hqC hqr'
   obtain ⟨b, hab, hbq⟩ := N.different_child hN haq aTree
@@ -1013,7 +1014,8 @@ private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimple
     have eq := N.retic_of_cycle_child hN hc r ⟨b, hbr⟩ hr ⟨f, hf'⟩
       ((congrArg (fun v => N.vertex v ∈ c.support) hf).mpr aC)
     have hbr' : b = r.1 := (congrArg Subtype.val eq).symm
-    have haqr : a ≠ q := fun h => N.acyclic q (.single (h ▸ haq))
+    have haqr : a ≠ q := fun h => N.acyclic q (.single
+      ((congrArg (fun k => N.toDigraph.Adj k q) h).mp haq))
     exact (N.parent_cases s t hst (show N.toDigraph.Adj a r.1 from ⟨f, hf, hf'.trans hbr'⟩)).elim
       hap haqr
   have av := N.fixed_arc hab bTree
@@ -1028,7 +1030,9 @@ private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimple
     rcases h.cases_tail with he | ⟨w, haw, hw⟩
     · exact har he.symm
     · have he := N.unique_entering hw (N.switched_incoming s r)
-      exact hap (N.full_antisymm (he ▸ N.ancestor_full haw) hpa)
+      exact hap (N.full_antisymm
+        ((congrArg (fun k => Relation.ReflTransGen N.toDigraph.Adj a k) he).mp (N.ancestor_full haw))
+        hpa)
   exact ⟨a, aC, q, hqC, x, z, y, (hx s).head (av s),
     Set.disjoint_left.mp (N.siblings_disjoint (av t) (aq t) hbq) (hx t),
     fun h => (N.ancestors_comparable s h (hz s)).elim ha_not_r hr_not_a,
