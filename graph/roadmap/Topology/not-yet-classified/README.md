@@ -435,3 +435,5 @@ Topics added since this subject's fields were last revised.
 - [Parametrized Additive Cochains](parametrized-additive-cochains/README.md)
 - [Pseudomanifold](pseudomanifold/README.md)
 - [Ward Continuity](ward-continuity/README.md)
+- [The compactly generated CW product topology](compactly-generated-prod-eq.md)
+- [Weak Hausdorffness after collapsing a closed subspace](weak-hausdorff-space-of-collapse.md)
