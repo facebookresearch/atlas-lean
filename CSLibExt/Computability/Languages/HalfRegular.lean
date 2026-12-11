@@ -36,7 +36,10 @@ def half (L : Language α) : Language α := {w | w ++ w ∈ L}
 
 /-- **Recognizing words whose double lies in a language.** If a monoid morphism $φ$
 recognizes $L$ with accepting set $P$, then $φ$ recognizes the half of $L$ with
-accepting set $\{s : s^2 \in P\}$. -/
+accepting set $\{s : s^2 \in P\}$.
+
+Source: Proved here for any recognizing monoid by testing the square of the image of the word. No
+finite monoid is required for this identity. -/
 theorem Recognizes.half {M : Type*} [Monoid M] {L : Language α} {φ : FreeMonoid α →* M}
     {P : Set M} (h : Recognizes L φ P) : Recognizes (half L) φ {s | s * s ∈ P} := by
   intro w
@@ -45,9 +48,11 @@ theorem Recognizes.half {M : Type*} [Monoid M] {L : Language α} {φ : FreeMonoi
 /-- **The half of a regular language is regular.** If $L$ is regular, the language of
 words $w$ satisfying $ww\in L$ is regular.
 
-Source: J. Erickson, [*Models of
-Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf), Spring
-2018 notes, last updated December 28, 2018, Lecture 4, Lemma 4.5, pp. 14–15. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Lemma 4.5, pp. 14–15,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lemma proves
+regularity of the double-word preimage for a finite alphabet using a guessed halfway state. Here a
+finite recognizing monoid gives the result for any alphabet. -/
 theorem IsRegular.half {L : Language α} (hL : L.IsRegular) : (half L).IsRegular := by
   let _ := finite_syntacticMonoid_of_isRegular hL
   exact (isRegular_iff_finite_syntacticMonoid _).2
