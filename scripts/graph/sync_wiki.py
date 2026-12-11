@@ -2158,24 +2158,25 @@ def blocks(text: str) -> list[str]:
 def masked_item(block: str) -> str:
     """*block*, an item of a folder page, with its code spans (without_code) and then its formulas
     (generate_wiki.title_spans) made plain text of their length: the site reads both before any link, so a bracket in
-    them, such as the one of "$(0, 1]$" that a title's label keeps (generate_wiki.link_text), ends no link's text."""
+    them, such as the one of "$(0, 1]$" that a title's label keeps (generate_wiki.link_text), ends no link's text.
+    own_page and simple_item read an item so."""
     plain = without_code(block) or block
     if "$" not in plain and "\\(" not in plain:
         return plain
     return "".join("x" * len(part) if kind == "math" else part for kind, part in wiki.title_spans(plain))
 
 
-def without_code(row: str, strict: bool = False) -> str | None:
+def without_code(row: str) -> str | None:
     """*row* with each inline code span made plain text of its length, as CommonMark pairs backtick runs: a run of n
     backticks opens a span that the next run of exactly n closes. None when a run is left open or a backslash comes
-    before a backtick, and, if *strict*, when a span holds a bracket or anything else that is not plain (see PLAIN)."""
+    before a backtick."""
     if "\\`" in row:
         return None
     runs, out, at = list(re.finditer(r"`+", row)), [], 0
     while runs:
         opening = runs.pop(0)
         closing = next((run for run in runs if len(run.group()) == len(opening.group())), None)
-        if closing is None or strict and not re.fullmatch(f"(?:{PLAIN}|`)*", row[opening.end():closing.start()]):
+        if closing is None:
             return None
         out += [row[at:opening.start()], "x" * (closing.end() - opening.start())]
         at, runs = closing.end(), runs[runs.index(closing) + 1:]
@@ -2184,10 +2185,12 @@ def without_code(row: str, strict: bool = False) -> str | None:
 
 def simple_item(block: str, code: bool = False) -> re.Match | None:
     """The match of a simple item (see SIMPLE_ITEM), whose second group is its page; with *code*, also of one whose
-    texts hold inline code spans that hide nothing of the link (see without_code), read with them made plain. An
-    "unclear" page (see destination) is not simple: it could lead back into the folder."""
-    plain = without_code(block, strict=True) if code else block
-    item = plain and SIMPLE_ITEM.fullmatch(plain)
+    texts hold inline code spans or formulas, read as the site reads them, before any link, and made plain (see
+    masked_item), whatever brackets they hold: a title's label keeps those of its code and its formulas
+    (generate_wiki.link_text). An "unclear" page (see destination) is not simple: it could lead back into the
+    folder."""
+    plain = masked_item(block) if code else block
+    item = SIMPLE_ITEM.fullmatch(plain)
     page = item and block[item.start(2):item.end(2)]
     return item if item and page == item.group(2) and destination(page) != "unclear" else None
 

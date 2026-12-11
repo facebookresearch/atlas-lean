@@ -93,6 +93,10 @@ class TitleLead(unittest.TestCase):
             self.assertEqual(sync.without_title_lead(title, body), body, body)
 
 
+# A title whose formula holds brackets and a LaTeX environment, as on a page of NumberTheory/modular-forms-q-series.
+HECKE = r"Agreement of $[\Gamma_0(N) \begin{pmatrix}1 & 0\\ 0 & p\end{pmatrix} \Gamma_0(N)]_k$"
+
+
 class MaskedItems(unittest.TestCase):
     def test_a_bracket_in_a_formula_or_a_code_span_ends_no_label(self) -> None:
         # The site reads a label's code spans and formulas before its link (masked_item), and so does own_page.
@@ -104,6 +108,20 @@ class MaskedItems(unittest.TestCase):
             self.assertEqual(sync.own_page(item), page, item)
         # A dollar sign that opens no formula leaves the item as written.
         self.assertEqual(sync.masked_item("- [Costs $5 and $6](costs.md)"), "- [Costs $5 and $6](costs.md)")
+
+    def test_an_item_whose_formulas_or_code_hold_brackets_is_simple(self) -> None:
+        # simple_item reads an item as own_page does (masked_item): a folder page whose labels keep the brackets of
+        # their formulas and code stays a page the sync edits within. Read as written (a part list's copy), with no
+        # code read, such an item is still no simple one.
+        items = ["- [On $(0,1]$](half.md)", "- [Below $[0, n)$](open.md)", f"- [{HECKE}](hecke.md)",
+                 "- [In `C([0,1])`](code.md)", "- [Plain](plain.md)"]
+        self.assertTrue(sync.simple_page("# Topic\n\nProse.\n\n" + "\n".join(items), code=True))
+        self.assertEqual([sync.simple_item(item, code=True).group(2) for item in items],
+                         ["half.md", "open.md", "hecke.md", "code.md", "plain.md"])
+        self.assertEqual([bool(sync.simple_item(item)) for item in items], [False, False, False, False, True])
+        # A backtick run left open, or a backslash before a backtick, still keeps an item from being simple.
+        for item in ("- [On `(0,1]](half.md)", "- [On \\`$(0,1]$`](half.md)"):
+            self.assertIsNone(sync.simple_item(item, code=True), item)
 
 
 class CitationKeys(unittest.TestCase):
@@ -2011,6 +2029,29 @@ class Declarations(Vault):
         self.assertEqual(sync.apply_declarations(targets, index)["added"], [])
         self.assertEqual({path: path.read_bytes() for path in sorted(wiki.VAULT.rglob("*")) if path.is_file()}, written)
 
+    def test_a_folder_page_whose_labels_keep_brackets_takes_a_new_item_in_order(self) -> None:
+        # Labels keep the brackets of their formulas and code (generate_wiki.link_text), and the page stays simple
+        # (simple_item): a new page's item goes in source order among them, not at the page's end for an editor.
+        readme = ("# Groups\n\nProse.\n\n- [On $(0,1]$](half.md)\n- [In `C([0,1])`](code.md)\n"
+                  f"- [{HECKE}](hecke.md)\n")
+        self.page("Algebra/groups/README.md", readme)
+        self.page("Algebra/README.md", "# Algebra\n\n- [Groups](groups/README.md)\n")
+        names = ("half", "code", "hecke")
+        for name in names:
+            self.page(f"Algebra/groups/{name}.md", f"# {name}\n\nText.\n")
+        self.annotate([self.about("Algebra/README.md"), self.about("Algebra/groups/README.md"),
+                       *(self.about(f"Algebra/groups/{name}.md", object=[{"location": {"declaration": f"Ext.{name}"}}])
+                         for name in names)])
+        targets = [declaration("Ext.half", "half", "On $(0,1]$", "Text."),
+                   declaration("Ext.new", "new", "Below $[0, n)$", "A statement."),
+                   declaration("Ext.code", "code", "In `C([0,1])`", "Text."),
+                   declaration("Ext.hecke", "hecke", HECKE, "Text.")]
+        index = SimpleNamespace(declarations={target.lean: None for target in targets})
+        report = sync.apply_declarations(targets, index)
+        self.assertEqual((report["added"], report["appended"]), (["Ext.new -> Algebra/groups/new.md"], []))
+        self.assertEqual((wiki.ROADMAP / "Algebra" / "groups" / "README.md").read_text(),
+                         readme.replace("- [In `C", "- [Below $[0, n)$](new.md)\n- [In `C"))
+
     def test_a_new_page_never_joins_a_card(self) -> None:
         # A card holds only the statements its editors placed in it (docs/graph/cards.md): a new declaration whose module's
         # pages sit in a card goes beside the card, and the run lists it for an editor.
@@ -2901,12 +2942,12 @@ class Declarations(Vault):
         self.assertEqual((groups / "README.md").read_text(), text)
 
     def test_a_page_that_is_not_simple_takes_a_new_page_at_its_end(self) -> None:
-        # A code span hiding a bracket, a backtick left open, a note after one blank line or several, a loose item, or
-        # another kind of list item: the page is never edited within; the new page goes at its end, after "Related
-        # topics", where it is a list item of its own, and is reported for an editor to place.
+        # A backtick left open, a note after one blank line or several, a loose item, or another kind of list item: the
+        # page is never edited within; the new page goes at its end, after "Related topics", where it is a list item of
+        # its own, and is reported for an editor to place. (A code span holding a bracket hides nothing of the link,
+        # as own_page reads it: see test_a_folder_page_whose_labels_keep_brackets_takes_a_new_item_in_order.)
         related = "## Related topics\n\n- [Rings](../rings/README.md): rings.\n"
-        for name, listed in (("code span hiding a bracket", "- [`a]b`](old.md)\n- [Late](late.md)\n"),
-                             ("backtick left open", "- [The ` sign](old.md)\n"),
+        for name, listed in (("backtick left open", "- [The ` sign](old.md)\n"),
                              ("note after a blank line", "- [Old](old.md)\n\n  Note about Old.\n"),
                              ("note after several blank lines", "- [Old](old.md)\n\n\n\n  Note belonging to Old.\n"),
                              ("loose item", "- [Old](old.md): first\n\n  second with [Late](late.md)\n"),
