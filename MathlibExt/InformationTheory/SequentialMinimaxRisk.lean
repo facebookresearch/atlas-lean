@@ -58,7 +58,10 @@ the true and the estimated distribution. -/
 
 /-- **Cumulative minimax risk.** $C_n$ is the infimum, over sequential randomized rules for $n$
 stages, of the worst case over the parameter of the sum of the stages' risks. For $i < n$, stage
-$i + 1$ reads exactly the first $i$ observations.
+$i + 1$ reads exactly the first $i$ observations. As for the risk of a prediction rule, the
+observation alphabet is finite, $(P_\theta)$ is a family of probability distributions on it, the
+loss takes values in $[0, \infty]$, and under parameter $\theta$ the observations are independent
+draws from $P_\theta$.
 
 Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
@@ -164,19 +167,21 @@ private theorem cumulative_le_sum (P : Θ → PMF Z) (loss : Θ → A → Z → 
 
 /-- **Comparison of minimax prediction values.** Let $(P_\theta)_{\theta \in \Theta}$ be probability
 distributions on a finite observation alphabet, and let the loss, with values in $[0, \infty]$,
-depend on the parameter, the action and the observation. For $t \ge 1$ let $R_t$ be the individual
-minimax risk of predicting observation $t$ from $t - 1$ past observations, and for $t \ge 0$ let
-$C_t$ be the cumulative minimax risk of $t$ sequential predictions. For every $N \ge 1$,
-$N R_N \le C_N \le C_{N-1} + R_N \le \sum_{t=1}^{N} R_t$. Each decision can be randomized, with no
-requirement that a minimizing strategy exist.
+depend on the parameter, the action and the observation. Under parameter $\theta$, the
+observations, including the one being predicted, are independent draws from $P_\theta$. For
+$t \ge 1$ let $R_t$ be the individual minimax risk of predicting observation $t$ from $t - 1$ past
+observations, and for $t \ge 0$ let $C_t$ be the cumulative minimax risk of $t$ sequential
+predictions. For every $N \ge 1$, $N R_N \le C_N \le C_{N-1} + R_N \le \sum_{t=1}^{N} R_t$. Each
+decision can be randomized, with no requirement that a minimizing strategy exist.
 
 Source: adapted from Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
 prepublication version of August 16, 2024, §32.1.4, Proposition 32.7, (32.25), p. 611, which states
 it for estimators with values in distributions on the observation space and a loss of the true and
 the estimated distribution with values in the extended reals; here the observation alphabet is
-finite, the loss takes values in $[0, \infty]$ and the rules return probability mass functions on
-actions. -/
+finite, the action set is arbitrary, the loss is a function of the parameter, the action and the
+predicted observation with values in $[0, \infty]$, and the rules return probability mass functions
+on actions. -/
 theorem minimax_prediction_chain (P : Θ → PMF Z) (loss : Θ → A → Z → ℝ≥0∞) (n : ℕ) :
     let R := individualRisk P loss
     let C := cumulativeRisk P loss
