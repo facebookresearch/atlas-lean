@@ -1286,9 +1286,11 @@ private lemma counter_quiet (w : ℚ) : counterTick 0 0 0 (restingCounter w) = r
 
 private theorem clockedProbe_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
     (hh : lo + m * η ≤ hi) (c : Config m k) (b : Bool) (a : Option Bool) :
-    clockedProbe M lo hi η (snapshot lo η c b) a = circuitProbe M lo hi η (snapshot lo η c b) a := by
+    clockedProbe M lo hi η (snapshot lo η c b) a =
+      circuitProbe M lo hi η (snapshot lo η c b) a := by
   have hl : lo ≤ lo + c.state.val * η := le_add_of_nonneg_right (by positivity)
-  have ht : lo + c.state.val * η ≤ hi := le_trans (by gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
+  have ht : lo + c.state.val * η ≤ hi :=
+    le_trans (by gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
   simp only [clockedProbe, circuitProbe, Function.iterate_succ_apply', Function.iterate_zero,
     id_eq, probeTick, snapshot, Option.isSome_some, Option.isSome_none, Bool.false_eq_true,
     ↓reduceIte, counter_quiet, state_quiet hl ht, Option.some.injEq]
@@ -1445,5 +1447,39 @@ theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀
   · simpa only [reached_eq M h₀ h₁ hη hh w i s hs] using ht
   · rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht
 
+
+/-- Every deterministic binary counter machine admits rational state codes strictly between
+zero and one: use lower bound `1/4`, upper bound `3/4` and spacing `1/(4(m+1))` for `m+1` states.
+On every input the corrected sampled network preserves every configuration (terminal included),
+all labels on executed transitions and accepting halts. One input-independent budget suffices
+for both regular and ε blocks.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (2)–(8) and the corrected Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem exists_simulating_circuit {m k : ℕ} (M : Machine m k) :
+    ∃ lo hi η : ℚ, 0 < lo ∧ lo < hi ∧ hi < 1 ∧ 0 < η ∧ lo + m * η ≤ hi ∧
+      ∀ w : List Bool,
+        let f := circuitStep M lo hi η
+        let s₀ := initialNetwork k lo w
+        let run := sample (machineStep M) (initial m k w)
+        (∀ i, (sample f s₀ i).map observe = (run i).map (encode lo η)) ∧
+          (∀ i c, run i = some c → ∃ s, sample f s₀ i = some s ∧
+            (f s).map Prod.fst = (machineStep M c).map Prod.fst) ∧
+          (∀ s, (circuitBlock M lo hi η s).2 ≤ 18 + max 5 (3 * m)) ∧
+          ((∃ i s, sample f s₀ i = some s ∧ f s = none ∧ s.input.c14 = 0 ∧
+            ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
+            ∃ i c, run i = some c ∧ acceptingHalt M c) := by
+  let η : ℚ := 1 / (4 * (m + 1))
+  have hη : 0 < η := by dsimp [η]; positivity
+  have bound : 1 / 4 + m * η ≤ (3 / 4 : ℚ) := by
+    have hp : (0 : ℚ) < 4 * (m + 1) := by positivity
+    have he : (m : ℚ) * η ≤ 1/2 := by
+      dsimp [η]
+      rw [mul_one_div, div_le_iff₀ hp]
+      linarith [Nat.cast_nonneg (α := ℚ) m]
+    linarith
+  refine ⟨1/4, 3/4, η, by norm_num, by norm_num, by norm_num, hη, bound, ?_⟩
+  intro w
+  obtain ⟨hc,ht,hb⟩ := circuit_simulates M (by norm_num) (by norm_num) hη bound w
+  exact ⟨hc, ht, hb, circuit_accepts_iff M (by norm_num) (by norm_num) hη bound w⟩
 
 end STDPCounterMachine
