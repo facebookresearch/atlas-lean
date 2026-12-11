@@ -1,6 +1,6 @@
 # Recognizing a finite-measure Borel transform
 
-Let $F$ be a Herglotz–Nevanlinna function on $\mathbb C_+$. There is a finite positive Borel measure $\mu$ on $\mathbb R$ for which
+Let $F$ be a Herglotz–Nevanlinna function on $\mathbb C_+$. There is a positive Borel measure $\mu$ on $\mathbb R$ with $\mu(\mathbb R)<\infty$ for which
 
 $$
 F(z)=\int_{\mathbb R}\frac{1}{\lambda-z}\,d\mu(\lambda)\qquad (z\in\mathbb C_+)

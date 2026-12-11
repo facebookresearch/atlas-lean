@@ -12,13 +12,14 @@ $$
 F(z)=a+bz+\int_{\mathbb R}\left(\frac{1}{\lambda-z}-\frac{\lambda}{1+\lambda^2}\right)d\mu(\lambda).
 $$
 
-The difference inside the integral is a single integrand; the total mass of $\mu$ is not assumed finite.
+The first integral is the nonnegative Lebesgue integral, with values in $[0,\infty]$. The complex integral uses the compensated difference as a single integrable function, without assuming that $\mu(\mathbb R)$ is finite.
 
 ## Depends on
 
 - [Herglotz–Nevanlinna functions on the upper half-plane](herglotz-nevanlinna-functions.md)
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): the weighted mass condition requires this nonnegative integral to be finite.
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Sources
