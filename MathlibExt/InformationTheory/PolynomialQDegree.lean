@@ -15,10 +15,12 @@ import Mathlib.Algebra.Ring.GeomSum
 /-!
 # Digit-sum degree of univariate polynomials
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3, Definition 13.3.9, p. 284, and Proposition
-13.3.10(1)–(3), pp. 285–286.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Definition 13.3.9 and Proposition 13.3.10(1)–(3), pp.
+284–286. The book treats digit-sum degree over the extension field. Here the first two
+inequalities are proved over semirings and the reduction bound over nontrivial commutative
+rings.
 -/
 
 @[expose] public section
