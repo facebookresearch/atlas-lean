@@ -39,8 +39,9 @@ example : fiveExpected 2 1 (91/256) (1/10) 0 1 2 3 4 = 5124899 / 5120000 ∧
     fiveExpected 2 2 (91/256) (1/10) 0 1 2 3 4 = 46085816200981 / 26214400000000 ∧
     fiveExpected 2 2 (91/256) (1/10) 4 2 1 3 0 = 11446769392093 / 6553600000000 ∧
     fiveExpected 2 2 (91/256) (1/10) 0 3 4 1 2 = 11446769392093 / 6553600000000 := by
-  simp only [fiveExpected_eq_fiveTaxonBlockScore]
-  exact_mod_cast fiveTaxonPairScore_witness
+  obtain ⟨h₁, h₂, h₃, h₆⟩ := fiveTaxonPairScore_witness
+  simp only [fiveExpected_eq_fiveTaxonBlockScore, h₁, h₂, h₃, h₆]
+  norm_num
 
 -- All four alphabet-size/block-length combinations from Theorems 2 and 3 are interior cases.
 example (r k : ℕ) (hr : r = 2 ∨ r = 4) (hk : k = 2 ∨ k = 3) :

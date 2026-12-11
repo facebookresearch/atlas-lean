@@ -385,11 +385,12 @@ private theorem sumBlocks_eq (k : ℕ) (f : (Fin k → Fin 5 → Fin 2) → ℕ)
     simp only [sumBlocks, Fintype.sum_unique, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
     exact congrArg f (Subsingleton.elim _ _)
   | succ k ih =>
+    let g (s : Fin 5 → Fin 2) := leafNumerator s * sumBlocks k (fun x => f (Fin.cons s x))
     calc
-      _ = ∑ s : Fin 5 → Fin 2, leafNumerator s * sumBlocks k (fun x => f (Fin.cons s x)) := by
-        rw [sumBlocks, Fin.sum_ofFn]
-        exact siteCodes.sum_comp _
+      _ = ∑ n : Fin 32, g (siteCodes n) := Fin.sum_ofFn (fun n => g (siteCodes n))
+      _ = ∑ s : Fin 5 → Fin 2, g s := siteCodes.sum_comp g
       _ = _ := by
+        dsimp only [g]
         rw [← (Fin.consEquiv (fun _ : Fin (k + 1) => Fin 5 → Fin 2)).sum_comp,
           Fintype.sum_prod_type]
         simp only [ih, Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
