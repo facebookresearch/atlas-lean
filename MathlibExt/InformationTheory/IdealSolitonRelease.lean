@@ -31,9 +31,10 @@ For every higher degree still possible after this step, the count retained at th
 plus the influx from the next degree is exactly the ideal count for $m-1$ packets. In the
 natural-number indexing below, subtraction denotes $\max\{m-1,0\}$.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §50.3, (50.2) and the accompanying
-peeling calculation, p. 592. <https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). For the specified degree law and mean-count update, normalization,
+the harmonic-number formula for the expected degree and the one-release recurrence are proved
+here. The statement and proof here are this formalization’s own. -/
 public theorem ideal_soliton_release (m : ℕ) (hm : 0 < m) :
     let ρ := fun (n d : ℕ) => if d = 1 then 1 / (n : ℝ) else 1 / (d * ((d : ℝ) - 1))
     let h := fun (n d : ℕ) => n * ρ n d
