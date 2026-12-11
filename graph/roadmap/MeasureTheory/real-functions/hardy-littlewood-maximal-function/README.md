@@ -2,3 +2,4 @@
 
 - [The maximal function of a singular measure is infinite almost everywhere for that measure](maximal-function-of-a-singular-measure/README.md)
 - [Maximal functions of bounded a.e.-null sequences tend to zero almost everywhere](maximal-functions-of-null-sequences/README.md)
+- [A boundary gap for centered maximal averages of a ball indicator](boundary-gap-for-maximal-averages-of-a-ball-indicator.md)
