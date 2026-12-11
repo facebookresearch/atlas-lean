@@ -1,6 +1,6 @@
 # Unitary evolution and operator product formulas
 
-The infinitesimal generator describes the derivative of a unitary orbit. The first group of pages concerns that derivative, the Schrödinger initial value problem and cores for the generator. The product formulas describe evolution for an operator sum.
+The pages here define the infinitesimal generator of a unitary group, the unitary exponential, operator sums and lower bounds, relate cores to invariant dense subspaces, and give uniqueness for the abstract Schrödinger problem and the Trotter product formulas.
 
 - [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md)
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
