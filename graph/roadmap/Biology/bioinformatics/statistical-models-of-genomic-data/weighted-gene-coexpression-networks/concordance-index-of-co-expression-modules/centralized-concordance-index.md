@@ -14,7 +14,7 @@ It satisfies $0 < \mathrm{CCI} \le 1$, with $\mathrm{CCI} = 1$ iff every pair of
 
 ## Expansion
 
-If $|\rho(g_i, g_1)| = 1$ then $g_i = \alpha_i g_1 + \beta_i \mathbf{1}^{\mathsf T}$, so $G = a\, g_1 + b\, \mathbf{1}^{\mathsf T}$ for column vectors $a, b$, a sum of two rank-one matrices; subadditivity of rank gives Proposition 1, and $\|G\|_F^2 = \sum_k S_{kk}^2$ gives $R_{12} = 1$. Centring removes the $\mathbf{1}^{\mathsf T}$ component and scaling makes the inner products of rows equal to correlations, which gives Proposition 2. Since $\hat S_{11}^2$ is the top eigenvalue of the correlation matrix, whose trace is $n$, it lies in $[n/\operatorname{rank}\hat G, n]$; it equals $n$ iff the correlation matrix has rank one, which for unit diagonal forces all off-diagonal entries to be $\pm 1$. Unlike average-correlation module density, CCI is driven by the dominant common direction and is less sensitive to a few outlier genes or to an interfering second module.
+If $|\rho(g_i, g_1)| = 1$ then $g_i = \alpha_i g_1 + \beta_i \mathbf{1}^{\mathsf T}$, so $G = a\, g_1 + b\, \mathbf{1}^{\mathsf T}$ for column vectors $a, b$, a sum of two rank-one matrices; subadditivity of rank gives Proposition 1, and $\|G\|_F^2 = \sum_k S_{kk}^2$ gives $R_{12} = 1$. Centring removes the $\mathbf{1}^{\mathsf T}$ component and scaling makes the inner products of rows equal to correlations, which gives Proposition 2 (these steps as the source does: Methods, Eqs. (2)–(11) and Propositions 1–2).
 
 ## Sources
 

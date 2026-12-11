@@ -14,10 +14,6 @@ Equivalently, prey $2$ is taken iff $p_1 < p_1^\ast = \dfrac{e_2\tau_s}{e_1h_2 -
 
 **Game-theoretic reading.** Treat each decision node of the foraging decision tree as a virtual player whose payoff is the common rate $R$. A strategy pair $(q_1^\ast, q_2^\ast)$ is a Nash equilibrium if $R(q_1, q_2^\ast)\le R(q_1^\ast, q_2^\ast)$ and $R(q_1^\ast, q_2)\le R(q_1^\ast, q_2^\ast)$ for all $q_1, q_2$. Every optimal foraging strategy is a Nash equilibrium. In this two-prey model attacking prey $1$ strictly dominates, and the Nash equilibria are exactly the zero-one rule above; at the critical encounter rate the equilibria form a whole segment (a Nash equilibrium component). In larger decision trees (for example with costly prey recognition) suboptimal Nash equilibria can exist.
 
-## Expansion
-
-$R$ is a ratio of affine functions of $q_2$ with positive denominator, so $\partial R/\partial q_2$ has the sign of $e_2(\tau_s + p_1q_1h_1) - h_2p_1q_1e_1$, independent of $q_2$; this forces a corner solution except at the threshold. The same sign argument applied to $q_1$, using $e_1/h_1 > e_2/h_2$ and $R < e_1/h_1$, shows attacking the most profitable prey always raises the rate. The threshold is the classical statement that a prey type enters the diet iff its profitability exceeds the intake rate achievable without it.
-
 ## Sources
 
 - R. Cressman, V. Křivan, J. S. Brown, J. Garay, *Game-theoretic methods for functional response and optimal foraging behavior*, PLoS ONE 9 (2014), e88773, sections "Decision trees and functional response for two prey types" and "Decision trees and extensive form games" (Eqs. 1–4). <https://doi.org/10.1371/journal.pone.0088773> (PMCID: PMC3938838)

@@ -25,3 +25,8 @@
 - [All-orders Sobolev Euler solutions on a time interval](local-euler-sobolev-class.md)
 - [Breakdown in the global smooth Euler energy class](breakdown-in-the-global-smooth-energy-class.md)
 - [Compact smooth Euler data with a finite singular lifespan](compact-smooth-euler-singularity.md)
+
+## Vorticity growth, active scalars, and convex integration
+
+- [Vorticity growth and self-similar blow-up](vorticity-growth-and-self-similar-blowup/README.md)
+- [Active scalars and Onsager convex integration](active-scalars-and-onsager-convex-integration/README.md)

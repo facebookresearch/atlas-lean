@@ -70,7 +70,7 @@ Source: Sela Fried, "Proofs of Several Conjectures From
 the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountEq_two_one_one : latticeCountEq 2 1 1 = 4 := by
-  decide +kernel
+  decide
 
 /-- `a_{1,1}^{(3)} = 7`: the origin and the six unit
 vectors `±e_i`.
@@ -79,7 +79,7 @@ Source: Sela Fried, "Proofs of Several Conjectures From
 the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountLe_three_one_one : latticeCountLe 3 1 1 = 7 := by
-  decide +kernel
+  decide
 
 /-- Source-local helper for Theorem 8, not a general
 median API (it lives in this paper's namespace; the

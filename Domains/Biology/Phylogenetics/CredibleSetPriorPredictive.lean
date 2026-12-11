@@ -65,6 +65,8 @@ For every `n`, independent replicates with this joint law have a coverage count 
 endpoints are `90` and `99`: each quantile is the smallest natural number whose cumulative
 probability reaches respectively `1 / 40` and `39 / 40`.
 
+This generalises the coverage statement of Mendes et al. 2025 (stated there for credible intervals).
+
 Source: F. K. Mendes, R. Bouckaert, L. M. Carvalho and A. J. Drummond,
 "How to validate a Bayesian evolutionary model", Systematic Biology 74(1) (2025),
 158–175, coverage-validation section, Figure 3 and Table 2,
