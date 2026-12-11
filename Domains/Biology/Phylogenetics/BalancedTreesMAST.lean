@@ -108,7 +108,7 @@ private theorem palette (u k : ℕ) (hu : u + (k + 1) = 2 ^ k) :
   intro r hr i
   let j : Fin (k + 1) := ⟨r.val - u, by omega⟩
   have hj : r = Fin.natAdd u j := Fin.ext (by dsimp [j]; omega)
-  subst r
+  rw [hj]
   simp [e, star, spike, finSumFinEquiv_symm_apply_natAdd, Equiv.Set.sumCompl,
     Equiv.sumCompl, Equiv.ofInjective, Equiv.ofLeftInverse]
 
@@ -161,5 +161,64 @@ private def rightTree {u k : ℕ} (hu : u + (k + 1) = 2 ^ k) (e : Fin (u + (k + 
   bit x := raw e (swap x)
   bijective := (leftTree hu e).bijective.comp (Function.bijective_iff_has_inverse.mpr
     ⟨swap, swap_swap, swap_swap⟩)
+
+private def CommonPrefix {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
+    (A : Finset X) (d : ℕ) : Prop :=
+  ∀ x ∈ A, ∀ y ∈ A, ∀ i < d, S.bit x i = S.bit y i ∧ T.bit x i = T.bit y i
+
+/-- On a pair of prefix blocks, at most two of the four next joint bit values are occupied. -/
+private theorem common_cut {X : Type*} {h g d : ℕ} {S : BalancedTree X h} {T : BalancedTree X g}
+    {Y A : Finset X} (agree : Agrees S T Y) (sub : A ⊆ Y) (hs : d < h)
+    (pre : CommonPrefix S T A d) :
+    ∃ p : X → Bool, ∀ x ∈ A, ∀ y ∈ A, p x = p y →
+      S.bit x d = S.bit y d ∧ T.bit x d = T.bit y d := by
+  classical
+  by_cases const : ∀ x ∈ A, ∀ y ∈ A, S.bit x d = S.bit y d
+  · exact ⟨fun x => T.bit x d, fun x hx y hy hp => ⟨const x hx y hy, hp⟩⟩
+  push_neg at const
+  obtain ⟨a, ha, b, hb, hab⟩ := const
+  refine ⟨fun x => S.bit x d, ?_⟩
+  intro x hx y hy hxy
+  refine ⟨hxy, ?_⟩
+  by_contra hne
+  obtain ⟨z, hz, hxz⟩ : ∃ z ∈ A, S.bit x d ≠ S.bit z d := by
+    by_cases hh : S.bit x d = S.bit a d
+    · exact ⟨b, hb, hh ▸ hab⟩
+    · exact ⟨a, ha, hh⟩
+  have yes : Displays S x y z := ⟨d, hs, fun j hj =>
+    ⟨(pre x hx y hy j hj).1, (pre x hx z hz j hj).1⟩, hxy, hxz⟩
+  have no := excludes (T := T) (fun j hj => (pre x hx z hz j hj).2) hne
+  exact no ((agree x (sub hx) y (sub hy) z (sub hz) (fun hh => hne (hh ▸ rfl))
+    (fun hh => hxz (hh ▸ rfl)) (fun hh => hxz (hxy.trans (hh ▸ rfl)))).1 yes)
+
+private theorem count_blocks {X : Type*} {h g top : ℕ} {S : BalancedTree X h}
+    {T : BalancedTree X g} {Y : Finset X} (agree : Agrees S T Y) (ht : top ≤ h)
+    (base : ∀ A ⊆ Y, CommonPrefix S T A top → A.card ≤ 2) :
+    ∀ m d, m + d = top → ∀ A ⊆ Y, CommonPrefix S T A d → A.card ≤ 2 ^ m * 2 := by
+  classical
+  intro m
+  induction m with
+  | zero =>
+    intro d hd A hA pre
+    simpa using base A hA (by simpa [← hd] using pre)
+  | succ m ih =>
+    intro d hd A hA pre
+    obtain ⟨p, hp⟩ := common_cut agree hA (show d < h by omega) pre
+    have piece (q : X → Prop) [DecidablePred q] (hc : ∀ x y, q x → q y → p x = p y) :
+        (A.filter q).card ≤ 2 ^ m * 2 := by
+      apply ih (d + 1) (by omega) _ (fun _ hx => hA (Finset.mem_filter.mp hx).1)
+      intro x hx y hy i hi
+      obtain ⟨hxA, hxq⟩ := Finset.mem_filter.mp hx
+      obtain ⟨hyA, hyq⟩ := Finset.mem_filter.mp hy
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
+      · exact pre x hxA y hyA i hi
+      · exact hp x hxA y hyA (hc x y hxq hyq)
+    have h₁ := piece (fun x => p x = true) (fun _ _ hx hy => hx.trans hy.symm)
+    have h₂ := piece (fun x => ¬ p x = true) (by
+      intro x y hx hy
+      cases px : p x <;> cases py : p y <;> simp_all)
+    have sum := Finset.card_filter_add_card_filter_not (s := A) (fun x => p x = true)
+    rw [pow_succ]
+    omega
 
 end Phylogenetics.BalancedMAST
