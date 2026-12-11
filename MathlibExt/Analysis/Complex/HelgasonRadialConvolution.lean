@@ -7,9 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.Complex.DiscPlaneWave
+public import MathlibExt.Analysis.Complex.DiscBoundaryChart
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Tactic.FieldSimp
@@ -33,53 +32,6 @@ open MeasureTheory Complex Matrix
 open scoped UpperHalfPlane MatrixGroups
 
 namespace Complex.UnitDisc
-
-private theorem add_I_ne (z : ℍ) : (z : ℂ) + I ≠ 0 := by
-  intro h
-  have hi := congrArg Complex.im h
-  simp only [add_im, I_im, zero_im, UpperHalfPlane.coe_im] at hi
-  linarith [z.im_pos]
-
-/-- The upper half-plane chart of the disc that sends `i` to zero and infinity to the chosen
-unit boundary point `b` sends a half-plane point `z` to `b(z−i)/(z+i)`.
-Sources: the Cayley transform, S. Helgason, *Groups and Geometric Analysis* (2000), Ch. I;
-curvature convention as in P. Chossat (2020), §5.1, doi:10.1186/s13408-020-0079-y. -/
-def boundaryChart (b : Circle) (z : ℍ) : UnitDisc :=
-  mk ((b : ℂ) * (((z : ℂ) - I) / (z + I))) <| by
-    rw [norm_mul, Circle.norm_coe, one_mul, norm_div, div_lt_one (norm_pos_iff.mpr (add_I_ne z))]
-    have h : normSq ((z : ℂ) - I) < normSq ((z : ℂ) + I) := by
-      simp only [normSq_apply, sub_re, sub_im, add_re, add_im, I_re, I_im, UpperHalfPlane.coe_im]
-      nlinarith [z.im_pos]
-    simp only [normSq_eq_norm_sq] at h
-    nlinarith [norm_nonneg ((z : ℂ) - I), norm_nonneg ((z : ℂ) + I)]
-
-/-- For a point `z` of the upper half-plane and unit boundary point `b`, the unit-disc
-Poisson kernel at the image of `z` under the boundary chart, evaluated at `b`, is `Im z`.
-Sources: derived here from the Cayley transform and the unit-disc Poisson kernel formula;
-P. Chossat (2020), §5.1, doi:10.1186/s13408-020-0079-y (horocyclic height). -/
-theorem poissonKernel_boundaryChart (b : Circle) (z : ℍ) :
-    poissonKernel 0 (boundaryChart b z) b = z.im := by
-  let p : ℂ := boundaryChart b z
-  have hb : (b : ℂ) ≠ p := fun h ↦ (boundaryChart b z).norm_ne_one
-    ((congrArg norm h).symm.trans (Circle.norm_coe b))
-  have he : p * ((z : ℂ) + I) = (b : ℂ) * (z - I) := by
-    change ((b : ℂ) * (_ / _)) * _ = _
-    rw [mul_assoc, div_mul_cancel₀ _ (add_I_ne z)]
-  have hk : ((b : ℂ) + p) / (b - p) = -I * z := by
-    apply (div_eq_iff (sub_ne_zero.mpr hb)).2
-    linear_combination -I * he + (p + (b : ℂ)) * I_sq
-  rw [poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply, herglotzRieszKernel]
-  simp only [sub_zero]
-  change (((b : ℂ) + p) / (b - p)).re = z.im
-  rw [hk]
-  simp [mul_re]
-
-/-- The boundary wave in a chart directed at `b` is `exp((iρ+1/2) log(Im z))`, for every
-complex parameter `ρ`, unit point `b` and upper half-plane point `z`.
-Sources: P. Chossat (2020), Eq. (23) and §5.1, doi:10.1186/s13408-020-0079-y. -/
-theorem horocyclicWave_boundaryChart (ρ : ℂ) (b : Circle) (z : ℍ) :
-    horocyclicWave ρ b (boundaryChart b z) = exp ((I * ρ + 1 / 2) * Real.log z.im) := by
-  rw [horocyclicWave, poissonKernel_boundaryChart]
 
 private def affineMove (p : ℍ) : GL (Fin 2) ℝ :=
   .mkOfDetNeZero !![p.im, p.re; 0, 1] (by simp [p.im_ne_zero])
