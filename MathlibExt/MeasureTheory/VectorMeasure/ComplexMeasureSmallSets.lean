@@ -34,9 +34,7 @@ be a positive measure on the same measurable space. The vector measure vanishes 
 measurable $\mu$-null set if and only if its total variation is absolutely continuous with
 respect to $\mu$. Neither measure is required to be finite.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 10(a,b),
-p. 279, https://measure.axler.net/; the book treats complex measures. The normed-group version
-is derived here using the measurable-subset criterion for zero variation. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem VectorMeasure.absolutelyContinuous_iff_variation_ac {V : Type*} [NormedAddCommGroup V]
     (v : VectorMeasure X V) (μ : Measure X) : v ≪ᵥ μ.toENNRealVectorMeasure ↔ v.variation ≪ μ := by
   constructor
@@ -56,8 +54,7 @@ following conditions are equivalent: $\nu\ll\mu$; $|\nu|\ll\mu$; and both the re
 imaginary signed parts of $\nu$ are absolutely continuous with respect to $\mu$.
 Here $|\nu|$ denotes the total variation measure.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 10,
-p. 279, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem ComplexMeasure.absolutelyContinuous_variation_parts_tfae (ν : ComplexMeasure X)
     (μ : Measure X) : List.TFAE [ν ≪ᵥ μ.toENNRealVectorMeasure, ν.variation ≪ μ,
       ν.re ≪ᵥ μ.toENNRealVectorMeasure ∧ ν.im ≪ᵥ μ.toENNRealVectorMeasure] := by
@@ -72,8 +69,7 @@ $\varepsilon>0$ there exists $\delta>0$ such that measurable $E$ with $\mu(E)<\d
 satisfy $|\nu(E)|<\varepsilon$; and the same small-set test holds with the total variation
 $|\nu|(E)$ in place of the modulus of the complex mass. Both thresholds are finite reals.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 14,
-p. 279, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem ComplexMeasure.absolutelyContinuous_small_sets_tfae (ν : ComplexMeasure X)
     (μ : Measure X) [SigmaFinite μ] : List.TFAE [ν ≪ᵥ μ.toENNRealVectorMeasure,
       ∀ ε : ℝ≥0, 0 < ε → ∃ δ : ℝ≥0, 0 < δ ∧
