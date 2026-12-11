@@ -314,7 +314,7 @@ theorem exists_finite_spike {F I : ℝ → ℝ} {a b I₀ s v₀ w₀ α p : ℝ
         obtain ⟨C, U, hU, hL⟩ := hH.locallyLipschitz z.2
         refine ⟨C, Prod.snd ⁻¹' U, continuous_snd.continuousAt hU, ?_⟩
         intro t x y hx hy
-        simpa only [f, dist_add_right] using hL.dist_le_mul hx.1 hy.1)
+        simpa only [f, dist_add_right] using hL.dist_le_mul x hx.1 y hy.1)
   let v (t : ℝ) := (X t).1
   let w (t : ℝ) := (X t).2
   have hvs : v s = v₀ := congrArg Prod.fst hinit
@@ -335,8 +335,9 @@ theorem exists_finite_spike {F I : ℝ → ℝ} {a b I₀ s v₀ w₀ α p : ℝ
     exact (show t ≤ s + A by linarith only [hlen]).trans (le_max_right ..)
   let B := sSup J
   have hlt (t : ℝ) (ht : t ∈ J) : t < B := by
-    have hnear : J ∈ 𝓝[>] t := nhdsWithin_le_nhds (hJ.mem_nhds ht)
-    obtain ⟨y, hyJ, hty⟩ := (hnear.and (self_mem_nhdsWithin (s := Ioi t))).exists
+    have hnear : ∀ᶠ y in 𝓝[>] t, y ∈ J := nhdsWithin_le_nhds (hJ.mem_nhds ht)
+    have hright : ∀ᶠ y in 𝓝[>] t, t < y := self_mem_nhdsWithin
+    obtain ⟨y, hyJ, hty⟩ := (hnear.and hright).exists
     exact lt_of_lt_of_le hty (le_csSup hbdd hyJ)
   have hsubJ (t : ℝ) (ht : t ∈ Ico s B) : t ∈ J := by
     obtain ⟨r, hr, htr⟩ := (lt_csSup_iff hbdd ⟨s, hsJ⟩).mp ht.2

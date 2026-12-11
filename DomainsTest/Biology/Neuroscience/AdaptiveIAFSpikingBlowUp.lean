@@ -39,6 +39,18 @@ example : StrictMono (fun n : ℕ ↦ (n : ℝ)) ∧ Monotone (fun _ : ℕ ↦ (
     (fun _ ↦ le_rfl) hz (fun n ↦ by simp) (fun _ ↦ by simp)
   exact ⟨h.2.1, h.2.2.1⟩
 
+-- The same quadratic field really does spike when the input lower bound persists.
+example : ∃ B > (0 : ℝ), ∃ v w : ℝ → ℝ, v 0 = 2 ∧ w 0 = 2 ∧
+    (∀ t ∈ Ico 0 B, HasDerivAt v (v t ^ 2 - w t) t ∧ HasDerivAt w (v t - w t) t) ∧
+    Tendsto v (𝓝[<] B) atTop := by
+  have hz : InSpikingZone (fun x ↦ x ^ 2) 1 0 2 2 := by
+    refine ⟨by norm_num, fun x hx ↦ ?_⟩
+    nlinarith [sq_nonneg (x - 2)]
+  have h := exists_finite_spike (F := fun x ↦ x ^ 2) (I := fun _ ↦ 0) (s := 0) (a := 1)
+    (by fun_prop) continuous_const zero_le_one zero_le_one (fun _ _ ↦ le_rfl) hz
+    (α := 1) (p := 2) zero_lt_one (by norm_num) (by simp [Real.rpow_two])
+  simpa only [add_zero, one_mul] using h
+
 namespace AdaptiveIAFTest
 
 /-- For `F(x) = x²`, `a = b = 1` and `I₀ = 1/2`, there exist a smooth current, a global solution
