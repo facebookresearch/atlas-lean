@@ -126,7 +126,7 @@ private theorem clock_unbounded {J q : ℝ → ℝ} {c : ℝ} (hc : 0 < c)
   obtain ⟨T, hT⟩ := eventually_atTop.mp ((hq.eventually_const_lt (half_lt_self hc)).and
     (eventually_gt_atTop (0 : ℝ)))
   have hc₂ := half_pos hc
-  apply tendsto_atTop.mpr
+  apply Filter.tendsto_atTop.mpr
   intro N
   filter_upwards [eventually_gt_atTop T, eventually_ge_atTop (T + (N - J T) / (c / 2))] with t ht hN
   have hT₀ := (hT T le_rfl).2
@@ -175,7 +175,7 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
   let F := ExponentialPlateau.plateau hw hg
   let m := L1.integral F
   let T := ExponentialPlateau.tilt hw hg hn
-  have hs : {x | g x = 0} = {x | a x = A} := by ext x; simp [g, eq_comm]
+  have hs : {x | g x = 0} = {x | a x = A} := by ext x; simp [g, sub_eq_zero, eq_comm]
   have hmeas : MeasurableSet {x | a x = A} := measurableSet_eq_fun ha measurable_const
   obtain ⟨hm, ht⟩ := ExponentialPlateau.plateau_mass_bounds hw hg hn hwp (by
     change 0 < μ {x | g x = 0}; rw [hs, Measure.restrict_apply hmeas]; exact hM)
@@ -224,11 +224,13 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
     (hwp.mono fun _ h => h.le) hgap (hJp t ht₀)
   have hz' (t : ℝ) (ht₀ : t ∈ Ici 0) : HasDerivWithinAt z (e t * z t) (Ici 0) t := by
     have hzn := (hm.trans_le (hz t ht₀)).ne'
-    simpa only [z, e, div_mul_cancel₀ _ hzn, q, Function.comp_def, Z, Z'] using
-      (hZ t ht₀).1.comp_hasDerivWithinAt (hJ t ht₀)
+    have hh : HasDerivAt Z (Z' (J t)) (J t) := (hZ t ht₀).1
+    exact (hh.comp_hasDerivWithinAt t (hJ t ht₀)).congr_deriv (by
+      change Z' (J t) * q t = Z' (J t) * q t / z t * z t
+      rw [div_mul_cancel₀ _ hzn])
   have hS' (t : ℝ) (ht₀ : t ∈ Ici 0) : HasDerivWithinAt (fun s => X s + Y s)
       (p * X t - d * Y t) (Ici 0) t := by
-    have hi := (L1.integralCLM (μ := μ) (E := ℝ)).hasFDerivAt.comp_hasDerivWithinAt (hS t ht₀)
+    have hi := (L1.integralCLM (μ := μ) (E := ℝ)).hasFDerivAt.comp_hasDerivWithinAt t (hS t ht₀)
     simpa only [Function.comp_def, map_add, map_sub, map_smul, smul_eq_mul, X, Y,
       L1.integral_eq] using hi
   obtain ⟨hXlim, hYlim⟩ := feedback_mass_limits hp hd hK hA hA₁ hm (X := X) (Y := Y)
@@ -262,6 +264,7 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
     ((eventually_ge_atTop 0).mono fun t ht₀ => hTmass t ht₀)
   have hElim : Tendsto E atTop (𝓝 (P / m)) := (hXlim.div hzlim hm.ne').congr' (by
     filter_upwards [eventually_ge_atTop 0] with t ht₀
+    change X t / z t = E t
     rw [hXform t ht₀, mul_div_cancel_right₀ _ (hm.trans_le (hz t ht₀)).ne'])
   let U := (P / m) • F
   have hul : Tendsto u atTop (𝓝 U) := (hElim.smul htl).congr'
@@ -274,16 +277,25 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
     filter_upwards [eventually_gt_atTop 0] with t ht₀
     convert ((hS t ht₀.le).hasDerivAt (Ici_mem_nhds ht₀)).sub_const S₀ using 1
     dsimp only [S₀]
+    rw [smul_sub d, smul_smul, show d * (1 + p / d) = p + d by field_simp; ring]
     module)
   have hvl : Tendsto v atTop (𝓝 ((R / m) • F)) := by
     have hh := (hsl.add_const S₀).sub hul
     convert hh using 1
     · funext t; abel
-    · dsimp [S₀, U, P]; module
+    · congr 1
+      rw [zero_add]
+      change (R / m) • F = (1 + p / d) • ((P / m) • F) - (P / m) • F
+      rw [smul_smul, ← sub_smul]
+      congr 1
+      dsimp [P]
+      field_simp
+      ring
   have hFeq : F = (hw.indicator hmeas).toL1 _ := by
     apply Lp.ext
-    exact (show ⇑F =ᵐ[μ] {x | g x = 0}.indicator w from Integrable.coeFn_toL1 _).trans
-      (hs ▸ (hw.indicator hmeas).coeFn_toL1.symm)
+    have hh : ⇑F =ᵐ[μ] {x | g x = 0}.indicator w := Integrable.coeFn_toL1 _
+    rw [hs] at hh
+    exact hh.trans (hw.indicator hmeas).coeFn_toL1.symm
   dsimp only
   rw [← hFeq]
   exact ⟨hm, hul, hvl⟩

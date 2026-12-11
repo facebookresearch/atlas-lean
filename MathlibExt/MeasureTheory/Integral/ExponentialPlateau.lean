@@ -200,6 +200,7 @@ theorem integrable_gap_weight (hw : Integrable w μ) (hg : Measurable g)
     (hgap : ∀ᵐ x ∂μ, g x ∈ Icc 0 1) : Integrable (fun x => -g x * w x) μ := by
   apply hw.abs.mono' (hg.neg.aestronglyMeasurable.mul hw.aestronglyMeasurable)
   filter_upwards [hgap] with x hx
+  change ‖-g x * w x‖ ≤ |w x|
   simp only [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg hx.1]
   exact mul_le_of_le_one_left (abs_nonneg _) hx.2
 
@@ -225,7 +226,9 @@ theorem hasDerivWithinAt_tilt (hw : Integrable w μ) (hg : Measurable g)
       (integrable_tilt (integrable_gap_weight hw hg hgap) hg hn s).coeFn_toL1
   have hfd (x : α) (r : ℝ) : HasDerivAt (f x) (-g x * f x r) r := by
     convert (((hasDerivAt_id r).const_mul (-g x)).exp).const_mul (w x) using 1
-    dsimp [f]; ring
+    change -g x * (w x * Real.exp (-g x * r)) = _
+    simp only [id_eq, mul_one]
+    ring
   let l := 𝓝[Ici 0 \ {s}] s
   let H (r : ℝ) (x : α) := dist (slope (f x) s r) (h x)
   have hlim : Tendsto (fun r => ∫ x, H r x ∂μ) l (𝓝 0) := by
@@ -236,7 +239,8 @@ theorem hasDerivWithinAt_tilt (hw : Integrable w μ) (hg : Measurable g)
       have hm (q : ℝ) : AEStronglyMeasurable (fun x => f x q) μ :=
         hw.aestronglyMeasurable.mul ((hg.neg.mul_const q).exp.aestronglyMeasurable)
       simp only [H, slope_def_field, h]
-      exact (((hm r).sub (hm s)).div_const _).dist (hg.neg.aestronglyMeasurable.mul (hm s))
+      exact (((hm r).sub (hm s)).div aestronglyMeasurable_const).dist
+        (hg.neg.aestronglyMeasurable.mul (hm s))
     · filter_upwards [self_mem_nhdsWithin (s := Ici 0 \ {s})] with r hr
       filter_upwards [hgap] with x hx
       have hbd (q : ℝ) (hq : 0 ≤ q) : ‖-g x * f x q‖ ≤ |w x| := by
@@ -260,6 +264,7 @@ theorem hasDerivWithinAt_tilt (hw : Integrable w μ) (hg : Measurable g)
       intro x
       have hh := (hasDerivWithinAt_iff_tendsto_slope.mp ((hfd x s).hasDerivWithinAt (s := Ici 0)))
       simpa only [H, h, dist_self] using hh.dist (tendsto_const_nhds (x := -g x * f x s))
+  change HasDerivWithinAt F G (Ici 0) s
   rw [hasDerivWithinAt_iff_tendsto_slope, tendsto_iff_dist_tendsto_zero]
   apply hlim.congr'
   filter_upwards [self_mem_nhdsWithin (s := Ici 0 \ {s})] with r hr
