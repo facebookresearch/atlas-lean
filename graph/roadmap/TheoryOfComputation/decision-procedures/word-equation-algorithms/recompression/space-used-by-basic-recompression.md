@@ -2,7 +2,7 @@
 
 Let $n=|U|+|V|$ be the input length of a satisfiable word equation, with nonempty images for the occurring variables. In the basic `WordEqSat` procedure the lengths of runs popped by `BlockComp` are stored explicitly as numbers. For suitable nondeterministic choices the successful computation stores equations of length $O(n)$ and uses $O(n^2)$ additional bits of space.
 
-Here equation length counts symbols, not bits. The one-phase equation-length estimate bounds the number of stored symbols; the exponent-of-periodicity bound for a length-minimal solution bounds the bit cost of the popped block lengths.
+Here equation length counts symbols, not bits. The one-phase equation-length estimate bounds the number of stored symbols; the exponent-of-periodicity bound for a length-minimal solution bounds the bit cost of the popped block lengths. Both space estimates must hold throughout the **same run** on which the tracked solution progresses to acceptance.
 
 ## Depends on
 
@@ -12,6 +12,7 @@ Here equation length counts symbols, not bits. The one-phase equation-length est
 
 ## Proof depends on
 
+- [Proof obligation: progress along an accepting recompression run](solution-progress-in-basic-recompression.md)
 - [Change in equation length during one phase](change-in-equation-length-per-phase.md)
 - [Exponential bound on the exponent of periodicity](../minimal-solutions/exponential-bound-on-exponent-of-periodicity.md)
 
