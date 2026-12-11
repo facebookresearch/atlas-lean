@@ -66,9 +66,8 @@ that law is at most $\varepsilon<1/2$ has worst-case communication cost at least
 $\log_2((1-2\varepsilon)/\gamma)$. Input coordinates need not be independent or uniform.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, Theorem 5.2, pp. 63–64.
-This is the two-party rectangle case, averaging also over finite protocol randomness. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem distributional_discrepancy_bound {X Y : Type*} [Fintype X] [Fintype Y]
     (μ : StdSimplex ℝ (X × Y)) (f : X → Y → Bool) (P : RandomizedProtocol X Y) {ε γ : ℝ}
     (hγ : 0 < γ) (he : ε < 1 / 2) (herr : P.weights.sum (fun p w => w * distError μ p f) ≤ ε)
