@@ -5,7 +5,7 @@ deciding whether $\mathrm{val}(v) \ge x$ is in [NP](../../complexity-classes/the
 [coNP](../../complexity-classes/the-classes-p-np-and-conp/co-np.md). A certificate for either answer is a positional optimal strategy of the
 corresponding player, checked in polynomial time by solving the minimum (or maximum) cycle mean problem on the cyclic components
 of the one-player game it leaves that are reachable from $v$. No polynomial-time algorithm is known; see
-[polynomial-time solvability of mean-payoff games](../polynomial-time-solvability-of-mean-payoff-games.md).
+[the worst-case polynomial-time winning-region question](../smoothed-mean-payoff-games/worst-case-winning-region.md).
 
 ## Depends on
 
