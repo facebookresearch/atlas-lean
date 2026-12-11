@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
@@ -62,11 +62,9 @@ private def coefficientSequence (m : ℕ) : ShortComplex AddCommGrpCat.{0} :=
 private lemma coefficientSequence_exact (m : ℕ) [NeZero m] :
     (coefficientSequence m).ShortExact where
   exact := by
-    apply ((coefficientSequence m).ab_exact_iff).mpr
-    change ∀ b : ℤ, (b : ZMod m) = 0 → ∃ a : ℤ, m • a = b
-    intro b hb
-    obtain ⟨a, ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd b m).mp hb
-    exact ⟨a, by simpa only [nsmul_eq_mul] using ha.symm⟩
+    apply ShortComplex.ab_exact_iff_range_eq_ker.mpr
+    change (nsmulAddMonoidHom (α := ℤ) m).range = (Int.castAddHom (ZMod m)).ker
+    rw [Int.range_nsmulAddMonoidHom, ZMod.ker_intCastAddHom]
   mono_f := (AddCommGrpCat.mono_iff_injective _).mpr (by
     change Function.Injective (fun a : ℤ ↦ m • a)
     intro a b h
@@ -188,31 +186,11 @@ private lemma cyclic_counts (m d : ℕ) [NeZero m] : Nat.card (quotientN m (ZMod
       rw [h]
       simp
   · let : NeZero d := ⟨hd⟩
-    let g := mulN m (ZMod d)
-    have hr : g.range = AddSubgroup.zmultiples (m : ZMod d) := by
-      ext x
-      constructor
-      · rintro ⟨y, rfl⟩
-        obtain ⟨a, rfl⟩ := ZMod.intCast_surjective y
-        refine ⟨a, ?_⟩
-        change a • (m : ZMod d) = m • (a : ZMod d)
-        simp [zsmul_eq_mul, nsmul_eq_mul, mul_comm]
-      · rintro ⟨k, rfl⟩
-        refine ⟨(k : ZMod d), ?_⟩
-        change m • (k : ZMod d) = k • (m : ZMod d)
-        simp [nsmul_eq_mul, zsmul_eq_mul, mul_comm]
-    have hc : Nat.card g.range = d / d.gcd m := by
-      rw [hr, Nat.card_zmultiples, ZMod.addOrderOf_coe m hd]
-    have hpos : 0 < Nat.card g.range := Nat.card_pos
-    have hmul : Nat.card g.range * d.gcd m = d := by
-      rw [hc, Nat.div_mul_cancel (Nat.gcd_dvd_left ..)]
-    have hq := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup g.range
-    have hk := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup g.ker
-    rw [Nat.card_zmod] at hq hk
-    rw [Nat.card_congr (QuotientAddGroup.quotientKerEquivRange g).toEquiv] at hk
-    refine ⟨Nat.mul_right_cancel hpos (hq.symm.trans (hmul.symm.trans (mul_comm ..))), ?_⟩
-    simp only [hd, ite_false]
-    exact Nat.mul_left_cancel hpos (hk.symm.trans hmul.symm)
+    constructor
+    · exact (IsAddCyclic.index_nsmulAddMonoidHom_range (ZMod d) m).trans
+        (congrArg (fun c ↦ c.gcd m) (Nat.card_zmod d))
+    · simpa only [hd, ite_false, Nat.card_zmod] using
+        IsAddCyclic.card_nsmulAddMonoidHom_ker (ZMod d) m
 
 private def quotientProduct {A : Type*} [AddCommGroup A] {ι : Type*} [Fintype ι] (B : ι → Type*)
     [∀ i, AddCommGroup (B i)] (e : A ≃+ ∀ i, B i) (m : ℕ) :
@@ -221,18 +199,9 @@ private def quotientProduct {A : Type*} [AddCommGroup A] {ι : Type*} [Fintype �
   let P (i : ι) := (mulN m (B i)).range.toIntSubmodule
   refine (QuotientAddGroup.congr _ (Submodule.pi Set.univ P).toAddSubgroup e ?_).trans
     (Submodule.quotientPi P).toAddEquiv
-  ext x
-  constructor
-  · rintro ⟨_, ⟨z, rfl⟩, rfl⟩ i _
-    change e (m • z) i ∈ (mulN m (B i)).range
-    rw [map_nsmul]
-    exact ⟨e z i, rfl⟩
-  · intro hx
-    choose z hz using fun i ↦ (show x i ∈ (mulN m (B i)).range from hx i (Set.mem_univ i))
-    refine ⟨m • e.symm z, ⟨e.symm z, rfl⟩, ?_⟩
-    change e (m • e.symm z) = x
-    rw [map_nsmul, e.apply_symm_apply]
-    exact funext hz
+  rw [AddEquiv.map_range_nsmulAddMonoidHom]
+  apply SetLike.coe_injective
+  exact Set.range_piMap (fun i ↦ (mulN m (B i) : B i → B i))
 
 private def torsionProduct {A : Type*} [AddCommGroup A] {ι : Type*} (B : ι → Type*)
     [∀ i, AddCommGroup (B i)] (e : A ≃+ ∀ i, B i) (m : ℕ) :
