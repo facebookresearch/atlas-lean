@@ -1,0 +1,29 @@
+# Binomial rings, integer-valued polynomials and big Witt vectors
+
+A classical binomial ring is a commutative ring $A$ with identity whose additive group is torsion-free and for which $a(a-1)\cdots(a-n+1)/n!$ belongs to $A\subseteq A\otimes_{\mathbb Z}\mathbb Q$ for every $a\in A$ and $n\geq 1$ (Horel, [Definition 1.1 and Notation 1.2, p. 3](https://arxiv.org/pdf/2211.02349v1), arXiv:2211.02349v1). This uses falling factorials of elements, not ordinary powers of elements of a specified ideal. The Witt-vector construction below uses every big Witt Frobenius, not a single prime-typical one.
+
+## Binomial operations
+
+- [Binomial structure from rising factorials](binomial-structure.md)
+- [The binomial coefficient operation on a binomial structure](binomial-coefficient-operation.md)
+- [Vandermonde’s identity for commuting binomial arguments](vandermonde-for-commuting-elements.md)
+- [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
+- [Identity Frobenius modulo every prime characterizes classical binomial rings](frobenius-criterion-for-binomial-rings.md)
+
+## Integer-valued polynomials
+
+- [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
+- [Binomial polynomials form an integral basis in one variable](binomial-polynomial-basis.md)
+- [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
+- [Integer identities transfer to commutative binomial rings](the-binomial-transfer-principle.md)
+
+## The big Witt construction
+
+- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Frobenius maps shift the big Witt ghost indices](frobenius-maps-for-big-witt-vectors.md)
+- [The simultaneous Frobenius fixed ring is right adjoint to binomial-ring inclusion](frobenius-fixed-witt-vectors.md)
+
+## Related factorial-divisibility results
+
+- [Divided-power ideal](../../../../Algebra/polynomials/deep-power-sum-congruences/is-divided-power-ideal.md)
+- [Ideals with divided powers are divided-power ideals](../../../../Algebra/polynomials/deep-power-sum-congruences/is-divided-power-ideal-2.md)

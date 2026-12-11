@@ -1,0 +1,29 @@
+# Frobenius maps shift the big Witt ghost indices
+
+Let $S$ be a divisor-closed set of positive integers, let $n\geq1$, and put $S/n=\{d\geq1:nd\in S\}$. There is a unique ring homomorphism
+
+$$
+F_n:W_S(A)\longrightarrow W_{S/n}(A)
+$$
+
+natural in the commutative ring $A$ with identity and satisfying $w_d(F_n(a))=w_{nd}(a)$ for all $d\in S/n$ and $a\in W_S(A)$.
+
+## Depends on
+
+- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+
+## Proof depends on
+
+- [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
+- [Torsion-free abelian group](../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
+
+## Expansion
+
+The universal construction uses the ghost-image test on a polynomial ring and specializes its Frobenius polynomials to the coefficient ring (Hesselholt, proof of Lemma 1.4, p. 7); injectivity of ghosts over the particular coefficient ring is not a hypothesis.
+
+## Sources
+
+- L. Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1, §1, the set $S/n$ on p. 6 and Lemma 1.4 with proof on p. 7.
