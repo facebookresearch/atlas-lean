@@ -6,13 +6,11 @@ There exist absolute constants $C_1, C_2 > 0$ such that the following holds for 
 
 $$E_\times(A) = |\{(a_1, a_2, a_3, a_4) \in A^4 : a_1 a_2 = a_3 a_4\}|.$$
 
-If $E_\times(A) \ge |A|^3 / K$, then there exists a finite symmetric $C_1 K^{C_1}$-approximate subgroup $H \subseteq G$ (meaning $H^{-1} = H$ and $H \cdot H$ is covered by at most $C_1 K^{C_1}$ left translates of $H$) such that
+If $E_\times(A) \ge |A|^3 / K$, then there exists a finite symmetric $C_1 K^{C_1}$-approximate subgroup $H \subseteq G$ (meaning $H^{-1} = H$, and $H \cdot H \subseteq X \cdot H$ for a symmetric $X \subseteq H \cdot H$ with $|X| \le C_1 K^{C_1}$) such that
 
 $$|H| \le C_2 K^{C_2} |A|$$
 
-and some left translate $g H$ ($g \in G$) intersects $A$ in at least $C_2^{-1} K^{-C_2} |A|$ elements. In particular, the approximate subgroup $H$ obeys the iterated product bound $|H \cdot H \cdot H| \le (C_1 K^{C_1})^2 |H|$.
-
-This non-commutative extension of Balog–Szemerédi–Gowers and Ruzsa's triangle calculus enables converting slow $\ell^2$-norm decay of $\mu * \mu$ on $\mathrm{SL}_2(\mathbb{F}_p)$ into a genuine approximate subgroup.
+and some left translate $g H$ ($g \in G$) intersects $A$ in at least $C_2^{-1} K^{-C_2} |A|$ elements.
 
 ## Sources
 
