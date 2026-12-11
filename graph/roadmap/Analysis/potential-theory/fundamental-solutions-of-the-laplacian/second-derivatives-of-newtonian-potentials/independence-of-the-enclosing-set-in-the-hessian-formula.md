@@ -7,7 +7,9 @@ $$
  -(2\pi)^{-1}\log |z|,&n=2,\\
  |z|^{2-n}/[n(n-2)v_n],&n\ge3.
 \end{cases}
-$$ Let $f\in C_c^\infty(\mathbb R^n;\mathbb R)$, let $x\in\mathbb R^n$ and fix coordinate indices $i,j$. For a bounded smooth open set $V$ containing $\operatorname{supp} f$, define
+$$
+
+Let $f\in C_c^\infty(\mathbb R^n;\mathbb R)$, let $x\in\mathbb R^n$ and fix coordinate indices $i,j$. For a bounded smooth open set $V$ containing $\operatorname{supp} f$, define
 
 $$
 Q_{ij}(V;x)=
