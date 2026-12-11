@@ -13,7 +13,7 @@ For integers $m,n>1$, let $G_{m,n}=\langle a,b\mid a^m=b^n\rangle$. Its center i
 
 - [Killing the common power in a cyclic amalgam](quotient-by-the-common-power.md)
 - [The free product of two nontrivial groups has trivial center](center-of-a-binary-free-product.md)
-- [Higgins–Serre normal form theorem for graphs of groups](../../../../geometric-group-theory/bass-serre-theory/normal-form-graph-of-groups.md), for injectivity of a cyclic vertex group in the amalgam.
+- [Higgins–Serre normal form theorem for graphs of groups](../../../../../Geometry/geometric-group-theory/bass-serre-theory/normal-form-graph-of-groups.md), for injectivity of a cyclic vertex group in the amalgam.
 
 ## Sources
 

@@ -12,7 +12,7 @@ Let $G$ be a group and $\phi:G\to G$ an automorphism. Use the stable letter $t$ 
 ## Proof depends on
 
 - [A group with a normal subgroup and a complement is a semidirect product](../../../../extensions-and-cohomology/semidirect-products-and-split-extensions/a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md)
-- [Higgins–Serre normal form theorem for graphs of groups](../../../../geometric-group-theory/bass-serre-theory/normal-form-graph-of-groups.md)
+- [Higgins–Serre normal form theorem for graphs of groups](../../../../../Geometry/geometric-group-theory/bass-serre-theory/normal-form-graph-of-groups.md)
 
 ## Sources
 
