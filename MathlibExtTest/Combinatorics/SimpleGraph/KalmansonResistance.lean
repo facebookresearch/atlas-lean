@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.KalmansonResistance
+import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -45,6 +46,8 @@ private noncomputable def color (z : I × I) : Fin 4 :=
   if z.1 = 0 then (if z.2 = 0 then 1 else 0) else (if z.2 = 0 then 2 else 3)
 
 private noncomputable def square : (underlyingGraph id next).SquareDrawing := by
+  have : PathConnectedSpace I := isPathConnected_iff_pathConnectedSpace.mp
+    ((convex_Icc (𝕜 := ℝ) (0 : ℝ) 1).isPathConnected ⟨0, le_rfl, zero_le_one⟩)
   have vert (x s t : I) : JoinedIn {z : I × I | z.1 = x} (x, s) (x, t) :=
     ⟨(Path.refl x).prod (PathConnectedSpace.somePath s t), fun _ => rfl⟩
   have horiz (y s t : I) : JoinedIn {z : I × I | z.2 = y} (s, y) (t, y) :=
