@@ -13,7 +13,7 @@ import MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization
 # Triangle area after projective normalization checks
 
 Concrete consumers of
-`MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization.triangleAreaAfterProjectiveNormalization`:
+`WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted.triangleAreaAfterProjectiveNormalization`:
 the area formula and the lower bound on two non-degenerate triangles, one with unit
 weights and one with weights `1, 2, 3`.
 
@@ -42,7 +42,7 @@ the unsigned area is `2`. -/
 example : |orientedTriangleArea ((WithLp.toLp 2 ![(0 : ℝ) / 1, 0 / 1]) : ℝ²)
     ((WithLp.toLp 2 ![(2 : ℝ) / 1, 0 / 1]) : ℝ²)
     ((WithLp.toLp 2 ![(0 : ℝ) / 1, 2 / 1]) : ℝ²)| = 2 := by
-  have heq := (MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization.triangleAreaAfterProjectiveNormalization
+  have heq := (WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted.triangleAreaAfterProjectiveNormalization
     (0 : ℝ) 0 1 2 0 1 0 2 1 zero_lt_one zero_lt_one zero_lt_one).1
   rw [heq]
   simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,
@@ -54,7 +54,7 @@ the unsigned area is `3`. -/
 example : |orientedTriangleArea ((WithLp.toLp 2 ![(0 : ℝ) / 1, 0 / 1]) : ℝ²)
     ((WithLp.toLp 2 ![(4 : ℝ) / 2, 0 / 2]) : ℝ²)
     ((WithLp.toLp 2 ![(0 : ℝ) / 3, 9 / 3]) : ℝ²)| = 3 := by
-  have heq := (MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization.triangleAreaAfterProjectiveNormalization
+  have heq := (WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted.triangleAreaAfterProjectiveNormalization
     (0 : ℝ) 0 1 4 0 2 0 9 3 zero_lt_one (by positivity) (by positivity)).1
   rw [heq]
   simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,
@@ -66,7 +66,7 @@ example : (4 : ℝ) / (2 * 1 ^ 3) ≤ |orientedTriangleArea
     ((WithLp.toLp 2 ![(0 : ℝ) / 1, 0 / 1]) : ℝ²)
     ((WithLp.toLp 2 ![(2 : ℝ) / 1, 0 / 1]) : ℝ²)
     ((WithLp.toLp 2 ![(0 : ℝ) / 1, 2 / 1]) : ℝ²)| := by
-  have hle := (MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization.triangleAreaAfterProjectiveNormalization
+  have hle := (WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted.triangleAreaAfterProjectiveNormalization
     (0 : ℝ) 0 1 2 0 1 0 2 1 zero_lt_one zero_lt_one zero_lt_one).2
   refine hle 1 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
   simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,
@@ -78,7 +78,7 @@ example : (2 : ℝ) / 3 ≤ |orientedTriangleArea
     ((WithLp.toLp 2 ![(0 : ℝ) / 1, 0 / 1]) : ℝ²)
     ((WithLp.toLp 2 ![(4 : ℝ) / 2, 0 / 2]) : ℝ²)
     ((WithLp.toLp 2 ![(0 : ℝ) / 3, 9 / 3]) : ℝ²)| := by
-  have hle := (MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization.triangleAreaAfterProjectiveNormalization
+  have hle := (WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted.triangleAreaAfterProjectiveNormalization
     (0 : ℝ) 0 1 4 0 2 0 9 3 zero_lt_one (by positivity) (by positivity)).2
   have h := hle 3 36 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by
     simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,

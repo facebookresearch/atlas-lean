@@ -21,33 +21,37 @@ is at most `K` and `0 ≤ τ ≤ |det M|`, the area is at least `τ / (2 * K^3)`
 
 The unsigned area is the absolute value of `EuclideanGeometry.orientedTriangleArea`,
 which `EuclideanGeometry.orientedTriangleArea_eq_det` writes as a `3 × 3` determinant
-with last row `(1, 1, 1)`. Scaling each column (`Matrix.det_updateCol_smul`) shows
-`det M` is the product of the weights times the normalized determinant; the lower
+with last row `(1, 1, 1)`. Applying `Matrix.det_mul_column` to the transposed
+normalized matrix and using `Matrix.det_transpose` shows that `det M` is the product
+of the weights times the normalized determinant; the lower
 bound follows by cross-multiplication (`div_le_div_iff₀`) from `τ ≤ |det M|` and
 `w₁ * w₂ * w₃ ≤ K^3`.
 
 ## ii. Key results
 
-- `triangleAreaAfterProjectiveNormalization`: the area formula and the lower bound.
+- `triangleAreaAfterProjectiveNormalization` in namespace
+  `WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted`:
+  the area formula and the lower bound.
 
 ## iii. References
 
 - Atlas, “Triangle area after projective normalization”, using
   [`orientedTriangleArea_eq_det`](https://github.com/facebookresearch/atlas-lean/blob/d87e011873a4372df7f55abb975e29a11306ac29/MathlibExt/Geometry/TwoD.lean#L201-L222)
   and Mathlib's
-  [`Matrix.det_updateCol_smul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L429-L432).
+  [`Matrix.det_mul_column`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L306-L310).
 -/
 
 @[expose] public section
 
-namespace MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization
+namespace WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted
 
 open EuclideanGeometry
 open scoped EuclideanGeometry EuclideanSpace
 
 /-- The determinant of the homogeneous matrix `M` is the product of the weights
 times the determinant of the normalized matrix with last row `(1, 1, 1)`. Each column
-is scaled with `Matrix.det_updateCol_smul`, then the scaled matrix is identified with `M`. -/
+is scaled by applying `Matrix.det_mul_column` to the transposed normalized matrix
+and using `Matrix.det_transpose`. -/
 private theorem det_homogeneous_eq_weights_mul_det_normalized
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 : ℝ)
     (hw1 : 0 < w1) (hw2 : 0 < w2) (hw3 : 0 < w3) :
@@ -55,35 +59,22 @@ private theorem det_homogeneous_eq_weights_mul_det_normalized
       = w1 * w2 * w3 * Matrix.det !![x1 / w1, x2 / w2, x3 / w3;
                                      y1 / w1, y2 / w2, y3 / w3;
                                      (1 : ℝ), 1, 1] := by
-  have e1 : w1 ≠ 0 := ne_of_gt hw1
-  have e2 : w2 ≠ 0 := ne_of_gt hw2
-  have e3 : w3 ≠ 0 := ne_of_gt hw3
-  set N : Matrix (Fin 3) (Fin 3) ℝ :=
+  let N : Matrix (Fin 3) (Fin 3) ℝ :=
     !![x1 / w1, x2 / w2, x3 / w3;
        y1 / w1, y2 / w2, y3 / w3;
-       (1 : ℝ), 1, 1] with hN
-  set c0 : Fin 3 → ℝ := fun i => N i 0 with hc0
-  set M1 : Matrix (Fin 3) (Fin 3) ℝ := N.updateCol 0 (w1 • c0) with hM1
-  set c1 : Fin 3 → ℝ := fun i => M1 i 1 with hc1
-  set M2 : Matrix (Fin 3) (Fin 3) ℝ := M1.updateCol 1 (w2 • c1) with hM2
-  set c2 : Fin 3 → ℝ := fun i => M2 i 2 with hc2
-  set M3 : Matrix (Fin 3) (Fin 3) ℝ := M2.updateCol 2 (w3 • c2) with hM3
-  have h1 : M1.det = w1 * N.det := by
-    rw [hM1, hc0, Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
-  have h2 : M2.det = w2 * M1.det := by
-    rw [hM2, hc1, Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
-  have h3 : M3.det = w3 * M2.det := by
-    rw [hM3, hc2, Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
-  have hM3 : M3 = !![x1, x2, x3; y1, y2, y3; w1, w2, w3] := by
+       (1 : ℝ), 1, 1]
+  have hM : Matrix.of (fun i j => (![w1, w2, w3] : Fin 3 → ℝ) i * N.transpose i j) =
+      (!![x1, x2, x3; y1, y2, y3; w1, w2, w3] : Matrix (Fin 3) (Fin 3) ℝ).transpose := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [hM3, hM2, hM1, hc2, hc1, hc0, hN,
+      simp [N, Matrix.of_apply, Matrix.transpose_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.tail_cons, smul_eq_mul,
-        mul_div_cancel₀ _ e1, mul_div_cancel₀ _ e2, mul_div_cancel₀ _ e3,
-        Matrix.vecHead, Pi.smul_apply, mul_one]
-  rw [← hM3, h3, h2, h1]
-  ring
+        mul_div_cancel₀ _ (ne_of_gt hw1), mul_div_cancel₀ _ (ne_of_gt hw2),
+        mul_div_cancel₀ _ (ne_of_gt hw3)]
+  simpa only [hM, Matrix.det_transpose, Fin.prod_univ_three,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons] using
+    Matrix.det_mul_column ![w1, w2, w3] N.transpose
 
 /-- The unsigned area of the normalized triangle `p_j = (x_j / w_j, y_j / w_j)` is
 `|det M| / (2 * w₁ * w₂ * w₃)`. The area formula with last row `(1, 1, 1)` and the
@@ -147,7 +138,7 @@ least `τ / (2 * K^3)`. These conditions imply `K > 0`; degenerate triangles are
 Source: Atlas, “Triangle area after projective normalization”, using
 [`orientedTriangleArea_eq_det`](https://github.com/facebookresearch/atlas-lean/blob/d87e011873a4372df7f55abb975e29a11306ac29/MathlibExt/Geometry/TwoD.lean#L201-L222)
 and Mathlib's
-[`Matrix.det_updateCol_smul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L429-L432).
+[`Matrix.det_mul_column`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L306-L310).
 -/
 public theorem triangleAreaAfterProjectiveNormalization
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 : ℝ)
@@ -166,4 +157,4 @@ public theorem triangleAreaAfterProjectiveNormalization
       div_le_abs_orientedTriangleArea x1 y1 w1 x2 y2 w2 x3 y3 w3 K τ
         hw1 hw2 hw3 hw1K hw2K hw3K hτdet⟩
 
-end MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization
+end WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted
