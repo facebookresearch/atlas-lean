@@ -22,13 +22,12 @@ For $m$ real components the $L^p$ product norm is $(\sum_{j=1}^m\|F_j\|_{L^p(\Om
 
 ## Proof depends on
 
-- [Completeness of Sobolev spaces on open domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): every subsequence admits a further weakly convergent Sobolev subsequence in the interior exponent range.
 - [Mazur's lemma, explicit finite convex combinations](../../../../Analysis/banach-spaces/duality-and-weak-topologies/mazur-s-lemma/exists-finite-convex-combination-norm-su.md): convex combinations of tails converge in norm to the extracted weak limit. In the almost-everywhere case their first components also have the prescribed pointwise limit almost everywhere.
 - [Convergence under every functional gives weak convergence](../../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-of-forall-tendsto.md): apply the subsequence criterion to each scalar test pairing to pass back to the whole sequence.
 
 ## Expansion
 
-Supply the identification of the extracted function and its gradient, including almost-everywhere extraction from the norm-convergent convex combinations and preservation of the zero-boundary subspace, as in Theorem 2.24 (pp. 45–46).
+Supply the weak sequential compactness of bounded sequences in $W^{1,p}(\Omega)$, $1<p<\infty$ (Theorem 2.20, pp. 42–43), the identification of the extracted function and its gradient, including almost-everywhere extraction from the norm-convergent convex combinations, and preservation of the zero-boundary subspace, as in Theorem 2.24 (pp. 45–46).
 
 ## Sources
 
