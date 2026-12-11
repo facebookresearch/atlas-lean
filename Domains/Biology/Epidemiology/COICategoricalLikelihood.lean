@@ -11,8 +11,9 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.PNat.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -40,11 +41,15 @@ namespace Domains.Biology.Epidemiology.COICategoricalLikelihood
 from Chang et al., “Categorical method”. -/
 inductive Call where
   | minor | mixed | major
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance instFintypeCall : Fintype Call where
+  elems := {.minor, .mixed, .major}
+  complete c := by cases c <;> simp
 
 private theorem sum_call {R : Type*} [AddCommMonoid R] (f : Call → R) :
     ∑ c, f c = f .minor + f .mixed + f .major := by
-  rw [show (Finset.univ : Finset Call) = {.minor, .mixed, .major} by decide]
+  change ∑ c ∈ ({.minor, .mixed, .major} : Finset Call), f c = _
   simp [add_assoc]
 
 /-- For `m ≥ 1` independent lineages and major-allele frequency `p ∈ [0,1]`, the true
@@ -141,8 +146,11 @@ theorem likelihood_nonneg {n k : ℕ} (M : Fin n → ℕ+) {P : Fin k → ℝ} {
   unfold likelihood
   rw [← Fintype.prod_sum (fun i (row : Fin k → Call) =>
     ∏ j, observedProb (M i) (P j) e₁ e₂ (row j))]
-  simp_rw [← Fintype.prod_sum (fun j b => observedProb _ (P j) e₁ e₂ b)]
-  simp
+  have row_sum (i : Fin n) : (∑ row : Fin k → Call,
+      ∏ j, observedProb (M i) (P j) e₁ e₂ (row j)) = 1 := by
+    rw [← Fintype.prod_sum (fun j b => observedProb (M i) (P j) e₁ e₂ b)]
+    simp
+  simp [row_sum]
 
 @[simp] theorem observedProb_zero_errors (m : ℕ+) (p : ℝ) (o : Call) :
     observedProb m p 0 0 o = trueProb m p o := by
@@ -155,7 +163,7 @@ theorem observedProb_one_lineage (p e₁ e₂ : ℝ) (o : Call) :
       | .mixed => e₁
       | .major => (1 - e₁) * p := by
   rw [observedProb_eq]
-  cases o <;> simp [trueProb] <;> ring
+  cases o <;> simp [trueProb]
 
 @[simp] theorem observedProb_freq_zero (m : ℕ+) (e₁ e₂ : ℝ) (o : Call) :
     observedProb m 0 e₁ e₂ o = callError e₁ e₂ .minor o := by
