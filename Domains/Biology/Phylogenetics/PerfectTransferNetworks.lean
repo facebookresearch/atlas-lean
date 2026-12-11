@@ -101,14 +101,13 @@ theorem explains_iff (σ : N.leaves → Set C) (l : V → Set C) :
       ((SimpleGraph.fromRel H.Adj).Connected ∧ ∃! a, ∀ u, ¬ H.Adj u a) ∧
         (s = Set.univ ∨ N.root ∈ sᶜ ∧ (SimpleGraph.fromRel
           (N.support.vertexInduced sᶜ).Adj).Connected) := by
-  letI := N.finite
+  let := N.finite
   constructor
   · rintro ⟨hσ, hLoss, hOrigin⟩
     refine ⟨hσ, fun c ↦ ⟨((N.acyclic.vertexInduced _).existsUnique_reachesAll_iff).1
       (hOrigin c), ?_⟩⟩
-    have h := (N.tree.parentClosed_iff {v | c ∉ l v}).1
+    have h := (N.tree.parentClosed_iff ({v | c ∈ l v}ᶜ : Set V)).1
       (fun u v e hv hu ↦ hv (hLoss u v e hu))
-    change {v | c ∈ l v}ᶜ = ∅ ∨ _ at h
     simpa only [Set.compl_empty_iff] using h
   · rintro ⟨hσ, h⟩
     refine ⟨hσ, ?_, fun c ↦ ((N.acyclic.vertexInduced _).existsUnique_reachesAll_iff).2 (h c).1⟩
@@ -166,8 +165,10 @@ theorem exists_explains_iff (σ : N.leaves → Set C) :
     let inc (x : {v | c ∈ l v}) : N.admissible σ c := ⟨x.val, mem x⟩
     obtain ⟨a, ha, -⟩ := hOrigin c
     refine ⟨inc a, fun w hw ↦ ?_⟩
-    let x : {v | c ∈ l v} := ⟨w.val, (hσ w).symm ▸ hw⟩
-    exact ⟨mem x, (ha x).lift inc (fun _ _ e ↦ e)⟩
+    let x : {v | c ∈ l v} := ⟨w.val, show c ∈ l w.val by rwa [hσ]⟩
+    refine ⟨mem x, ?_⟩
+    exact ReflTransGen.lift (p := (N.graph.vertexInduced (N.admissible σ c)).Adj)
+      inc (fun _ _ e ↦ e) a x (ha x)
   · intro h
     choose o ho using h
     let H (c : C) := N.graph.vertexInduced (N.admissible σ c)
@@ -176,8 +177,11 @@ theorem exists_explains_iff (σ : N.leaves → Set C) :
     refine ⟨l, ?_, ?_, ?_⟩
     · intro w
       ext c
-      exact ⟨fun ⟨hw, -⟩ ↦ (N.admissible_leaf σ c w).1 hw, ho c w⟩
-    · intro u v e c ⟨hu, p⟩
+      constructor
+      · rintro ⟨hw, _⟩
+        exact (N.admissible_leaf σ c w).1 hw
+      · exact ho c w
+    · rintro u v e c ⟨hu, p⟩
       have hv : v ∈ N.admissible σ c := fun w q ↦ hu w (q.head e)
       exact ⟨hv, p.tail (show (H c).Adj ⟨u, hu⟩ ⟨v, hv⟩ from N.support_le e)⟩
     · intro c
@@ -187,7 +191,8 @@ theorem exists_explains_iff (σ : N.leaves → Set C) :
       have ha (v : {v | c ∈ l v}) :
           ReflTransGen (N.graph.vertexInduced {w | c ∈ l w}).Adj a v := by
         obtain ⟨hv, p⟩ := v.property
-        exact (path_in_cone p).lift inc (fun _ _ e ↦ e)
+        exact ReflTransGen.lift (p := (N.graph.vertexInduced {w | c ∈ l w}).Adj)
+          inc (fun _ _ e ↦ e) _ _ (path_in_cone (H := H c) p)
       refine ⟨a, ha, fun b hb ↦ ?_⟩
       rcases Relation.reflTransGen_iff_eq_or_transGen.mp (ha b) with he | hp
       · exact he
