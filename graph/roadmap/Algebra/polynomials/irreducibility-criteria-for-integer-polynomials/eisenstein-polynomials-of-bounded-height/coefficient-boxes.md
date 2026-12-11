@@ -1,0 +1,25 @@
+# The two coefficient boxes for counting Eisenstein polynomials
+
+Fix integers $d\ge2$ and $H\ge1$. For $f(X)=a_dX^d+\cdots+a_0\in\mathbb Z[X]$ of degree $d$, a prime $p$ is an Eisenstein witness if $p\nmid a_d$, $p\mid a_i$ for $0\le i<d$, and $p^2\nmid a_0$. Count polynomials having at least one such witness in each of the following boxes:
+
+- $E_d(H)$ counts the monic ones: $a_d=1$ and $|a_i|\le H$ for $0\le i<d$.
+- $F_d(H)$ counts those with $|a_i|\le H$ for all $0\le i\le d$, with $a_d\ne0$ but not required to equal $1$.
+
+These are counts of polynomials, not counts of witnesses. In particular the second box includes the monic polynomials.
+
+## Depends on
+
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8, for Eisenstein’s coefficient test.
+
+## Proof depends on
+
+None; this is a definition.
+
+## Expansion
+
+Specify the coefficient-height bounds and the existential prime condition independently. Only in the first count is the leading coefficient fixed.
+
+## Sources
+
+- R. Heyman and I. E. Shparlinski, [*On the Number of Eisenstein Polynomials of Bounded Height*](https://arxiv.org/pdf/1302.6094v1), Appl. Algebra Engrg. Comm. Comput. 24 (2013), 149–156; locators in arXiv:1302.6094v1, §1, equation (1), conditions (i)–(iii) and the definitions preceding Theorems 1 and 2, pp. 1–2.
