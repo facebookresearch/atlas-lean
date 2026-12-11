@@ -187,7 +187,7 @@ private theorem bandRowFrom_eq (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) (P T :
       omega
 
 -- The band of the empty string is the first band row.
-private theorem bandRowFrom_zero [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
+private theorem bandRowFrom_zero [BEq α] (t : List α) (d : ℕ) :
     bandRowFrom t.length d (fun _ => 1) 0 0 (List.replicate (2 * d + 1) (d + 1)) (d + 1) =
       ⟨(List.range (2 * d + 1)).map (bandTarget t d []), 2 * d + 1⟩ := by
   have h := bandRowFrom_eq t.length d (fun _ => 1) 0 (fun _ => d + 1) (bandTarget t d []) ?_
