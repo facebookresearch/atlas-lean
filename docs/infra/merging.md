@@ -98,4 +98,4 @@ it today. It tests each entry on top of `main` and the entries ahead of it, and
 lands it only if the required checks pass on that tree. If it is used again,
 follow the [atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md)
 skill.
-`.github/workflows/auto-merge.yml` and `merge-queue-retry.yml` serve it.
+`.github/workflows/auto-merge.yml` serves it.

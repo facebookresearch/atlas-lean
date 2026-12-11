@@ -231,7 +231,7 @@ theorem denote_weaken (t : Tm Γ A) (η : Env Γ) (b : Ty.dom B) :
     denote (weaken (B := B) t) ((η, b) : Env (B :: Γ)) = denote t η := by
   rw [weaken, denote_rename]
   congr 1
-  exact (Env.ofFun_congr fun _ => rfl).trans (Env.ofFun_lookup η)
+  exact Env.ofFun_lookup η
 
 /-- **PCF denotation of a substituted term.** Let $\sigma$ be a type-preserving substitution
 assigning to each variable of a context $\Gamma$ a PCF term in a context $\Delta$, let $t$ be a
@@ -268,7 +268,7 @@ theorem denote_instantiate (body : Tm (A :: Γ) B) (a : Tm Γ A) (η : Env Γ) :
   rw [instantiate, denote_subst]
   congr 1
   refine Prod.ext ?_ rfl
-  exact (Env.ofFun_congr fun _ => rfl).trans (Env.ofFun_lookup η)
+  exact Env.ofFun_lookup η
 
 end Tm
 

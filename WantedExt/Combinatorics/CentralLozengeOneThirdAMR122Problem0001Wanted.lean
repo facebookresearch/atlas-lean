@@ -27,7 +27,8 @@ namespace MathlibExt.Combinatorics.CentralLozengeOneThirdAMR122Problem0001Wanted
 
 /-!
 Source: J. Propp, Twenty open problems in enumeration of matchings (1998), arXiv:math/9801060,
-Problem 1. UnsolvedMath record UM-00800330 (`AMR-122-0001`), dataset ulamai/UnsolvedMath v1.8.0.
+Problem 1. UnsolvedMath record UM-00800330 (`AMR-122-0001`), dataset ulamai/UnsolvedMath v1.8.0, CC
+BY 4.0.
 
 The `a, b, c` semiregular hexagon has side lengths `a, b, c, a, b, c` (Propp); it is placed in the
 triangular lattice with vertices `0, a e₁, a e₁ + b e₂, (a - c) e₁ + (b + c) e₂, -c e₁ + (b + c) e₂,

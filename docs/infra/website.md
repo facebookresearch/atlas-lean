@@ -10,20 +10,21 @@ python3 -m venv .venv
 python -m pip install -r scripts/requirements-blueprint.txt \
   "git+https://github.com/facebookresearch/autoform-bot@$(cat .github/autoform-ref)"
 python -m unittest \
-  scripts.test_generate_wiki_navigation \
-  scripts.test_generate_wiki_docstrings \
-  scripts.test_sync_wiki \
-  scripts.test_graph_batch \
-  scripts.test_import_mathgraph \
-  scripts.test_extract_v2_lean_dependencies \
-  scripts.test_extract_mathlib_graph \
-  scripts.test_check_blueprint_site_navigation \
-  scripts.test_site_chrome \
-  scripts.test_blueprint_workflow \
-  scripts.test_blueprint_taxonomy \
-  scripts.test_card_pages \
-  scripts.test_cards \
-  scripts.test_check_pages
+  scripts.graph.test_generate_wiki_navigation \
+  scripts.graph.test_generate_wiki_docstrings \
+  scripts.graph.test_sync_wiki \
+  scripts.graph.test_graph_batch \
+  scripts.graph.test_check_mathgraph_map \
+  scripts.graph.test_extract_v2_lean_dependencies \
+  scripts.website.test_extract_mathlib_graph \
+  scripts.website.test_check_blueprint_site_navigation \
+  scripts.website.test_site_chrome \
+  scripts.website.test_blueprint_workflow \
+  scripts.graph.test_blueprint_taxonomy \
+  scripts.website.test_card_pages \
+  scripts.graph.test_cards \
+  scripts.graph.test_check_pages \
+  scripts.graph.test_regroup_folder
 ```
 
 Render from a dedicated checkout. Install the Python environment above in it,
@@ -37,24 +38,24 @@ lake build MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes
 lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
 lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
 
-scripts/list_v2_modules.sh v2-modules.txt
-python scripts/sync_wiki.py mathlib-names build/mathlib-names.txt
-lake env lean --run scripts/dump_v2_dependencies.lean v2-modules.txt \
+scripts/checks/list_v2_modules.sh v2-modules.txt
+python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
   build/mathlib-names.txt > v2-dependencies.jsonl
-python scripts/extract_v2_lean_dependencies.py \
+python scripts/graph/extract_v2_lean_dependencies.py \
   v2-dependencies.jsonl build/lean-dependencies.json \
   --registry build/mathlib-registry.json --names build/mathlib-names.txt
-python scripts/sync_wiki.py lean-facts build/lean-dependencies.json \
+python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
   --registry build/mathlib-registry.json
-autoform check blueprint --lean-root .
-python scripts/cards.py moves build/card-moves.json
-python scripts/cards.py rollup build/cards.json \
+autoform check graph --lean-root .
+python scripts/graph/cards.py moves build/card-moves.json
+python scripts/graph/cards.py rollup build/cards.json \
   --dependencies build/lean-dependencies.json \
   --registry build/mathlib-registry.json
-autoform render blueprint --output site-src --lean-root . \
+autoform render graph --output site-src --lean-root . \
   --require-declarations --ileans .lake/build/lib/lean
 mkdocs build --strict --config-file website/mkdocs.yml
-python scripts/check_blueprint_site.py site-src site
+python scripts/website/check_blueprint_site.py site-src site
 )
 ```
 
@@ -63,7 +64,7 @@ python scripts/check_blueprint_site.py site-src site
 
 ### Checking a pull request's pages
 
-`scripts/check_pages.py` checks what a change does to the pages, annotation
+`scripts/graph/check_pages.py` checks what a change does to the pages, annotation
 rows, move-ledger fragments and linked Lean declarations it touches, in seconds
 to minutes, with no Lean build. It reads both commits from Git's objects, runs
 nothing of them, and reports only what the change introduces. It reads rows
@@ -74,7 +75,7 @@ commits: it refuses a partial clone.
 On your branch, once your work is committed:
 
 ```sh
-python3 scripts/check_pages.py --base "$(git merge-base origin/main HEAD)"
+python3 scripts/graph/check_pages.py --base "$(git merge-base origin/main HEAD)"
 ```
 
 A reviewer runs it from an up-to-date checkout of `main` over the pull
@@ -82,7 +83,7 @@ request's merge commit:
 
 ```sh
 git fetch https://github.com/facebookresearch/atlas-lean.git "pull/<number>/merge"
-python3 scripts/check_pages.py --base FETCH_HEAD^1 --head FETCH_HEAD
+python3 scripts/graph/check_pages.py --base FETCH_HEAD^1 --head FETCH_HEAD
 ```
 
 `--files PATH...` (or `--files -` for paths on standard input) limits it to the
@@ -103,7 +104,7 @@ compiled Lean stays theirs.
 
 The `graph sync` job also runs it, with the change's own copy of the script,
 and keeps its report as `check-pages.json` and `check-pages.txt` in the
-`graph-sync` artifact. On a pull request that edits `scripts/check_pages.py` or
+`graph-sync` artifact. On a pull request that edits `scripts/graph/check_pages.py` or
 a script it imports, a reviewer runs `main`'s copy as above instead.
 
 ## Page chrome
@@ -172,7 +173,7 @@ The jobs:
 - Deployment publishes the `build the wiki` job's website. Then, if the
   Mathlib pages job succeeded, `publish the full site` publishes its full
   website. Both are packed for GitHub Pages
-  ([The GitHub Pages copy](#the-github-pages-copy)), and `scripts/pages_size.sh`
+  ([The GitHub Pages copy](#the-github-pages-copy)), and `scripts/website/pages_size.sh`
   refuses an archive over 950 MB.
 - Only the two deployment jobs can write, and they run no Lean or Python
   package code. Each publishes only if the commit GitHub Pages serves is the
@@ -206,17 +207,17 @@ GitHub Pages publishes at most 1 GB, and serves a stored `.gz` file without
 GitHub Pages therefore stores each page under `mathlib/` and `roadmap/`
 gzipped, in one bundle per folder (`packed-N.bin`), and leaves a small page at
 each address.
-That page loads `javascripts/pages-packing.js` (`scripts/pages_packing.js`),
+That page loads `javascripts/pages-packing.js` (`scripts/website/pages_packing.js`),
 which fetches the page's gzip member, checks it, inflates it and opens it in
 place. The map's and the explorer's data, the catalog
 `dependencies/index.json` and `publication.json` are stored as `.gz` files too
 (`publication.json` is published at `publication.json.gz`). `tasks.json`, the
 map's `index.json` and every other file are published as built.
-`scripts/pack_pages_site.py` describes the format.
+`scripts/website/pack_pages_site.py` describes the format.
 
 ```sh
-python scripts/pack_pages_site.py pack site-full site-pages
-python scripts/pack_pages_site.py check site-full site-pages
+python scripts/website/pack_pages_site.py pack site-full site-pages
+python scripts/website/pack_pages_site.py check site-full site-pages
 ```
 
 `pack` writes the copy; `check` requires every file of the website to come back
