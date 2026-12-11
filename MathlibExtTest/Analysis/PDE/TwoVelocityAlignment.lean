@@ -40,7 +40,7 @@ example : deriv (fun ε : ℝ => collision (1 / 2) (2 + ε * 2) (2 - ε * 2)) 0 
 
 example (F : Bool → C(𝕋, ℝ)) (t : ℝ) (x : 𝕋) :
     transportedMass F false t x = F false (x + (t : 𝕋)) + F true (x + (t : 𝕋)) := by
-  simp [transportedMass, velocity, AddCircle.coe_neg]
+  simp [transportedMass, velocity]
 
 example {F : Bool → C(𝕋, ℝ)} (hF : F true = 0) :
     IsInitialLayer 2 F false (fun _ => 0) := by

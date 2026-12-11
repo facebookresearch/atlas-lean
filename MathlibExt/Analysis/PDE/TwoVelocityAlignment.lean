@@ -57,8 +57,10 @@ Sources: Banasiak and Lachowicz, arXiv:1207.2643, §2 after equation (3). -/
 @[simp] theorem collision_one (a b : ℝ) : collision 1 a b = 0 := by
   simp [collision, mul_comm]
 
-/-- For strictly positive densities `a,b` and any real `γ`, the collision term factors as
-`ab (a^(γ-1) - b^(γ-1))/(a^γ + b^γ)`.
+/-- The collision term factors as `ab (a^(γ-1) - b^(γ-1))/(a^γ + b^γ)`.
+* `a > 0` is the density in the selected direction.
+* `b > 0` is the opposite density.
+The algebraic identity for arbitrary real `γ` is derived here.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equation (57). -/
 theorem collision_factor {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (γ : ℝ) :
@@ -68,8 +70,11 @@ theorem collision_factor {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (γ : ℝ) :
   congr 1
   field_simp
 
-/-- For nonnegative densities `a,b` and positive sensitivity `γ ≠ 1`, the collision term
-vanishes exactly at equal densities or on either axis. This includes the vacuum at the origin.
+/-- The collision term vanishes exactly at equal densities or on either axis, including vacuum.
+* `γ > 0` is the sensitivity.
+* `γ ≠ 1` excludes the free-streaming case.
+* `a ≥ 0` is the density in the selected direction.
+* `b ≥ 0` is the opposite density.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equations (4)–(6), including vacuum by (3). -/
 theorem collision_eq_zero_iff {γ a b : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≠ 1)
@@ -83,8 +88,10 @@ theorem collision_eq_zero_iff {γ a b : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≠ 1)
   simp [div_eq_zero_iff, hd.ne', ha.ne', hb.ne', sub_eq_zero,
     Real.rpow_left_inj ha.le hb.le (sub_ne_zero.mpr hγ₁)]
 
-/-- At positive densities `a,b`, for sensitivity greater than one the `a`-component gains
-mass exactly when it is the majority, `b < a`.
+/-- The `a`-component gains mass exactly when it is the majority, `b < a`.
+* `γ > 1` is the sensitivity.
+* `a > 0` is the density in the selected direction.
+* `b > 0` is the opposite density.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equations (3), (8), (9) and (57). -/
 theorem collision_pos_iff_of_one_lt {γ a b : ℝ} (hγ : 1 < γ) (ha : 0 < a) (hb : 0 < b) :
@@ -94,8 +101,10 @@ theorem collision_pos_iff_of_one_lt {γ a b : ℝ} (hγ : 1 < γ) (ha : 0 < a) (
     mul_pos_iff_of_pos_left (mul_pos ha hb), sub_pos,
     Real.rpow_lt_rpow_iff hb.le ha.le (sub_pos.mpr hγ)]
 
-/-- At positive densities `a,b` and sensitivity below one, the `a`-component gains mass
-exactly when it is the minority, `a < b`. The algebra also holds outside `0 < γ < 1` for `γ < 1`.
+/-- The `a`-component gains mass exactly when it is the minority, `a < b`.
+* `γ < 1` is the exponent; the extension from the physical range `0 < γ < 1` is derived here.
+* `a > 0` is the density in the selected direction.
+* `b > 0` is the opposite density.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equations (3), (10) and (57). -/
 theorem collision_pos_iff_of_lt_one {γ a b : ℝ} (hγ : γ < 1) (ha : 0 < a) (hb : 0 < b) :
@@ -105,8 +114,11 @@ theorem collision_pos_iff_of_lt_one {γ a b : ℝ} (hγ : γ < 1) (ha : 0 < a) (
     mul_pos_iff_of_pos_left (mul_pos ha hb), sub_pos,
     Real.rpow_lt_rpow_iff_of_neg hb ha (sub_neg.mpr hγ)]
 
-/-- If each homogeneous component has time derivative equal to its collision term within
-`[0,T]`, their sum at any `t ∈ [0,T]` equals its initial value. No positivity is needed.
+/-- The total density of a spatially homogeneous trajectory equals its initial value.
+* `t ∈ [0,T]` is the observation time.
+* `a` has derivative `Q(a,b)` within `[0,T]` at every point of that interval.
+* `b` has derivative `Q(b,a)` within `[0,T]` at every point of that interval.
+The extension without sign restrictions on the densities or on `γ` is derived here.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equation (7). -/
 theorem homogeneous_mass {γ T t : ℝ} {a b : ℝ → ℝ} (ht : t ∈ Icc 0 T)
@@ -119,8 +131,10 @@ theorem homogeneous_mass {γ T t : ℝ} {a b : ℝ → ℝ} (ht : t ∈ Icc 0 T)
   have h := norm_image_sub_le_of_norm_deriv_le_segment' hz (C := 0) (by simp) t ht
   simpa only [zero_mul, norm_le_zero_iff, sub_eq_zero, Pi.add_apply] using h
 
-/-- On the fixed positive mass line `(w,ρ-w)`, for `γ > 1` the minority collision term
-has derivative `-1` at the aligned state `w = 0`.
+/-- On the fixed-mass line `(w,ρ-w)`, the minority collision term has derivative `-1`
+at the aligned state `w = 0`.
+* `γ > 1` is the sensitivity.
+* `ρ > 0` is the total density.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, (24) and the expansion following (40). -/
 theorem hasDerivAt_collision_aligned {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ) :
@@ -139,8 +153,10 @@ theorem hasDerivAt_collision_aligned {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ)
   simp [Pi.mul_apply, Pi.sub_apply, Pi.add_apply, Real.zero_rpow (zero_lt_one.trans hγ).ne']
   field_simp [(Real.rpow_pos_of_pos hρ γ).ne']
 
-/-- For `ρ > 0` and `γ > 1`, the first-order aligned Chapman–Enskog balance has no
-minority correction: the derivative of `ε ↦ Q(ε w₁,ρ-ε w₁)` vanishes at zero iff `w₁ = 0`.
+/-- The first-order aligned Chapman–Enskog balance has no minority correction:
+the derivative of `ε ↦ Q(ε w₁,ρ-ε w₁)` vanishes at zero iff `w₁ = 0`.
+* `γ > 1` is the sensitivity.
+* `ρ > 0` is the total density.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, §4 following equation (40). -/
 theorem aligned_first_order_iff {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ) (w₁ : ℝ) :
@@ -151,8 +167,10 @@ theorem aligned_first_order_iff {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ) (w�
   simp only [Function.comp_def, one_mul, neg_one_mul] at he
   rw [he, neg_eq_zero]
 
-/-- At a positive isotropic state `(m,m)`, the derivative of the first collision component
-in the kinetic direction `(1,-1)` is `γ-1`, for every real exponent `γ`.
+/-- At the isotropic state `(m,m)`, the derivative of the first collision component in the
+kinetic direction `(1,-1)` is `γ-1`.
+* `m > 0` is the density of each component.
+The formula for arbitrary real `γ` is derived here.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equation (23). -/
 theorem hasDerivAt_collision_isotropic {m : ℝ} (hm : 0 < m) (γ : ℝ) :
@@ -173,9 +191,11 @@ theorem hasDerivAt_collision_isotropic {m : ℝ} (hm : 0 < m) (γ : ℝ) :
   field_simp [hm.ne', (Real.rpow_pos_of_pos hm γ).ne', hd]
   ring
 
-/-- For `m > 0` and `γ ≠ 1`, the isotropic first-order kinetic balance `L(z,-z)₊ = p/2`
-for a total-density gradient `p` is equivalent to the diffusive flux law `2z = -p/(1-γ)`.
-Here `L(z,-z)₊` is the directional derivative of the actual collision operator.
+/-- The isotropic first-order kinetic balance `L(z,-z)₊ = p/2` for a total-density gradient
+`p` is equivalent to the flux law `2z = -p/(1-γ)`. Here `L(z,-z)₊` is the directional
+derivative of the actual collision operator.
+* `m > 0` is the density of each component at the isotropic state.
+* `γ ≠ 1` makes the kinetic linearization invertible; the full algebraic range is derived here.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equations (23), (32), (34)–(35). -/
 theorem isotropic_flux_iff {m γ : ℝ} (hm : 0 < m) (hγ : γ ≠ 1) (p z : ℝ) :
@@ -224,10 +244,13 @@ def IsMildSolution (γ ε T : ℝ) (F : Bool → C(𝕋, ℝ)) (f : Bool → ℝ
       let rate := fun s => collision γ (f j s (z s)) (f (!j) s (z s)) / ε
       IntervalIntegrable rate volume 0 t ∧ f j t (z t) = F j x + ∫ s in (0 : ℝ)..t, rate s
 
-/-- Purely aligned data give an exact traveling mild solution, with no initial layer. For
-`γ, ε > 0`, any real horizon `T`, either direction `k`, and continuous profiles `F` with
-`F(-k) = 0` and `F(k) ≥ 0`, translate the total density in direction `k` and keep the other
-component zero.
+/-- Purely aligned data give an exact traveling mild solution, with no initial layer:
+translate the total density in direction `k` and keep the other component zero.
+* `γ > 0` is the sensitivity.
+* `ε > 0` is the Knudsen number.
+* `F(-k) = 0` is the zero profile on the unit torus.
+* `F(k) ≥ 0` pointwise.
+The initial profiles are continuous. Either direction and any real horizon `T` are allowed.
 
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equations (12), (16) and (36). -/
 theorem isMildSolution_traveling {γ ε : ℝ} (hγ : 0 < γ) (hε : 0 < ε) (T : ℝ)
