@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.Algebra.Algebra.Prod
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Topology.Algebra.Module.FiniteDimension
@@ -258,6 +259,57 @@ theorem aeval_ofBlocks [Field K] [CharZero K] (U V : Matrix (Fin n) (Fin n) K) (
   apply congrArg (blockHom K n)
   exact Prod.ext (aeval_algHom_apply (AlgHom.fst K _ _) (U, V) p).symm
     (aeval_algHom_apply (AlgHom.snd K _ _) (U, V) p).symm
+
+/-- For an order-`n` matrix over a semiring, conjugation by the anti-diagonal exchange matrix
+fixes the matrix exactly when simultaneous reversal fixes every entry.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.2. -/
+theorem exchange_conj_iff [Semiring K] (M : Matrix (Fin n) (Fin n) K) :
+    Fin.revPerm.permMatrix K * M * Fin.revPerm.permMatrix K = M ↔
+      ∀ i j : Fin n, M i.rev j.rev = M i j := by
+  change J K n * M * J K n = M ↔ _
+  rw [Matrix.ext_iff]
+  simp only [J_right, J_left]
+
+open scoped Matrix.Norms.Operator in
+/-- In every order `n`, if simultaneous index reversal fixes a real or complex matrix `M`,
+then it also fixes its matrix exponential.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, §5.2; derived here
+by applying the exponential to the reversal automorphism. -/
+theorem exp_reversal [RCLike K] (M : Matrix (Fin n) (Fin n) K)
+    (h : ∀ i j : Fin n, M i.rev j.rev = M i j) (i j : Fin n) : (exp M) i.rev j.rev = exp M i j := by
+  let e := reindexAlgEquiv K K (@Fin.revPerm n)
+  have he : e M = M := Matrix.ext h
+  have hx := NormedSpace.map_exp e e.toLinearMap.continuous_of_finiteDimensional M
+  exact congrFun (congrFun (hx.trans (congrArg exp he)) i) j
+
+/-- For any order `n` and any polynomial `p` over a field, if simultaneous reversal fixes
+`M`, it fixes `p(M)`; in particular this applies to the common interpolating polynomial
+representing a primary function at `M`.
+Sources: Higham, *Functions of Matrices* (2008), Definition 1.4; applied here to the
+reversal symmetry in Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, §5.2. -/
+theorem aeval_reversal [Field K] (M : Matrix (Fin n) (Fin n) K) (p : K[X])
+    (h : ∀ i j : Fin n, M i.rev j.rev = M i j) (i j : Fin n) :
+    aeval M p i.rev j.rev = aeval M p i j := by
+  let e := reindexAlgEquiv K K (@Fin.revPerm n)
+  have he : e M = M := Matrix.ext h
+  have hx := (aeval_algHom_apply e M p).symm.trans (congrArg (fun x => aeval x p) he)
+  exact congrFun (congrFun hx i) j
+
+/-- Over the real or complex numbers, a matrix reconstructed from size-`n` blocks `X,Y` is
+a primary logarithm of the matrix reconstructed from `U,V` exactly when `exp X = U`,
+`exp Y = V`, and a single polynomial represents `X` on `U` and `Y` on `V`.
+Sources: derived here from Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2,
+Theorems 5.8 and 5.11, using Higham, *Functions of Matrices* (2008), Definition 1.4. -/
+theorem primary_log_iff [RCLike K] (U V X Y : Matrix (Fin n) (Fin n) K) :
+    (exp (ofBlocks X Y) = ofBlocks U V ∧
+      ∃ p : K[X], aeval (ofBlocks U V) p = ofBlocks X Y) ↔
+      exp X = U ∧ exp Y = V ∧ ∃ p : K[X], aeval U p = X ∧ aeval V p = Y := by
+  simp only [exp_ofBlocks, aeval_ofBlocks]
+  constructor
+  · rintro ⟨he, p, hp⟩
+    exact ⟨(blocks_inj he).1, (blocks_inj he).2, p, blocks_inj hp⟩
+  · rintro ⟨he, hf, p, hp, hq⟩
+    exact ⟨congrArg₂ ofBlocks he hf, p, congrArg₂ ofBlocks hp hq⟩
 
 /-- Over the complex numbers, `πi [[1,-1],[-1,1]]` is a centrosymmetric logarithm of the
 identity of size two but is not a polynomial in that identity, hence is not primary. Its
