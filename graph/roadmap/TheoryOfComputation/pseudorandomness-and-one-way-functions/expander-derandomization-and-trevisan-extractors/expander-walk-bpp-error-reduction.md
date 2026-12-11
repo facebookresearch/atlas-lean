@@ -16,11 +16,13 @@ $$
 
 for $t = \lceil c k \rceil$ with a sufficiently large absolute constant $c > 0$. Choosing the initial vertex $v_1$ uses $r$ uniform bits and each of the $t - 1$ steps samples a uniform neighbor in $[2^b]$ using $b = \log_2 D = O(1)$ bits, for $r + O(k)$ random bits in total.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Chernoff bound for expander walks](../../../GraphTheory/graph-families-and-operations/expander-graphs/chernoff-bound-expander-walk.md)
 - [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
