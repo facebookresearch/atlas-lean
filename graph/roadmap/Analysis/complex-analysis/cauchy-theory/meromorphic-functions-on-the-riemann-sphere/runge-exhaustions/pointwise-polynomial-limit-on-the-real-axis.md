@@ -10,7 +10,7 @@ There are polynomials $P_n$ in one complex variable such that $P_n(z)\to1$ for e
 
 ## Proof depends on
 
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the real segment and the two closed caps in $|z|\le n$, $|\operatorname{Im}z|\ge1/n$, form a compact union with pairwise disjoint neighborhoods. Each point of either intervening open strip can escape horizontally to $|z|>n$, so the complement is connected.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the real segment and the two closed caps in $|z|\le n$, $|\operatorname{Im}z|\ge1/n$, form a compact union with pairwise disjoint neighborhoods.
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): a compact-uniform limit of these polynomials would be continuous, but the prescribed pointwise limit is discontinuous on the real axis.
 
 ## Expansion
