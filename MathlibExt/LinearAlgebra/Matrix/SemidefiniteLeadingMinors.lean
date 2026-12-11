@@ -20,8 +20,9 @@ last Schur complement is a scalar with the same sign as the full determinant.
 
 ## Main results
 
-- `Matrix.IsHermitian.posSemidef_of_pos_proper_leading_minors`: strict positivity of every proper
-  nonempty leading minor and nonnegativity of the full determinant imply positive semidefiniteness.
+- `Matrix.IsHermitian.posSemidef_of_pos_proper_leading_minors`: for a complex Hermitian matrix,
+  strict positivity of every proper nonempty leading principal minor and nonnegativity of the full
+  determinant imply positive semidefiniteness.
 -/
 
 public section
