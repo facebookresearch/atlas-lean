@@ -17,7 +17,7 @@ The order-zero member $P_n=P_n^0$ is the ordinary Legendre polynomial. Equivalen
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, the two formulas for the Legendre functions and the convention for order zero.
-- Hunter and Nachtergaele, [*Applied Analysis*, Chapter 6](https://www.math.ucdavis.edu/~hunter/book/ch6.pdf#page=22), §6.6, Exercise 6.12, p. 145, specifies the unshifted polynomial convention also used in the chapter 10 example.
+- Victor Ivrii, [*Partial Differential Equations*, §8.1.1, (8.1.11) and (8.1.13), p. 271](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=281), 7 June 2021 snapshot. These formulas specify the unshifted ordinary polynomial and the sign and normalization of its associated functions.
 
 ## Related topics
 

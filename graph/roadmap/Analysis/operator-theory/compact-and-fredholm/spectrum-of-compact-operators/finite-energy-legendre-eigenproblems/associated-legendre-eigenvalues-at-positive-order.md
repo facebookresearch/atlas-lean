@@ -1,13 +1,13 @@
 # Associated Legendre eigenvalues at positive order
 
-Fix an integer $m\ge1$, set $J=(-1,1)$ and $p(x)=1-x^2$, and use Lebesgue measure $dx$. For this order the energy space consists of $L^2(J,dx)$ classes with a locally absolutely continuous representative satisfying the integral condition below. Consider the eigenproblem
+Fix an integer $m\ge1$ and put $p(x)=1-x^2$ on $(-1,1)$. For the differential equation and finite-energy condition
 
 $$
 -(pu')'+\frac{m^2}{p}u=\lambda u\quad(-1<x<1),\qquad
 \int_{-1}^{1}\left(p(x)|u'(x)|^2+\frac{|u(x)|^2}{p(x)}\right)dx<\infty,
 $$
 
-the eigenvalues are $n(n+1)$ for the integers $n=m,m+1,\ldots$. The corresponding eigenfunctions are the associated Legendre functions $P_n^m$. Here an eigenfunction is a nonzero member of the indicated space with a $C^2(J)$ representative solving the differential equation on $J$.
+the eigenvalues are $n(n+1)$ for $n=m,m+1,\ldots$, with corresponding eigenfunctions $P_n^m$.
 
 ## Depends on
 
