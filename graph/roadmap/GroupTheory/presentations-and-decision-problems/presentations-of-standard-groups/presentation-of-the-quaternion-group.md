@@ -1,6 +1,6 @@
 # Presentation of the quaternion group
 
-Let $\mathbb{H}=\mathbb{R}1\oplus\mathbb{R}i\oplus\mathbb{R}j\oplus\mathbb{R}k$ be Hamilton's quaternions, with the multiplication determined by $i^2=j^2=-1$ and $ij=k=-ji$, and let $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$ be the group formed by these eight elements under this multiplication. Then the assignment $a\mapsto i$, $b\mapsto j$ defines an isomorphism
+Let $\mathbb{H}=\mathbb{R}1\oplus\mathbb{R}i\oplus\mathbb{R}j\oplus\mathbb{R}k$ be Hamilton's quaternions, with the multiplication determined by $i^2=j^2=-1$ and $ij=k=-ji$, and let $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$ be the group formed by these eight elements under this multiplication. We use the standard coordinates $i=(0,1,0,0)$, $j=(0,0,1,0)$ and $k=(0,0,0,1)$, and realize $Q_8$ as the subgroup of $\mathbb{H}^{\times}$ whose underlying quaternion values are exactly these eight elements. Then the assignment $a\mapsto i$, $b\mapsto j$ defines an isomorphism
 
 $$
 \langle a,b\mid a^4=1,\ b^2=a^2,\ b^{-1}ab=a^{-1}\rangle\ \cong\ Q_8 ,
@@ -8,12 +8,14 @@ $$
 
 where a relation $w=w'$ stands for the relator $w\,w'^{-1}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group given by generators and relations](../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 
