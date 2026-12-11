@@ -36,9 +36,12 @@ otherwise. It equals `icc ((B - W) / n₀) W`, the intraclass correlation of the
 `(B - W) / n₀` and `W` of the genotype and residual variance components, and it is negative
 when `B < W`. If all measurements are equal, then `B = W = 0`, so the estimate is not defined.
 With equal group sizes `n i = m`, `n₀ = m`. It is read as an estimate of the intraclass
-correlation `icc σ_g² σ_e²` of a one-way random-intercept model `Y_ij = μ + G_i + e_ij` with
-genotype variance `σ_g²` and residual variance `σ_e²`; that model is not part of this
-declaration.
+correlation `icc σ_g² σ_e² = σ_g² / (σ_g² + σ_e²)` of a one-way random-intercept model
+`Y_ij = μ + G_i + e_ij` with genotype variance `σ_g²` and residual variance `σ_e²`, which is the
+population target only when `σ_g² + σ_e² > 0`. With no phenotypic variance there is no variance
+fraction to interpret, even though `icc 0 0 = 0` by the convention `x / 0 = 0`. This condition on
+the population variances is separate from the condition `B + (n₀ - 1) W > 0` on the sample mean
+squares, which defines the estimate. The model is not part of this declaration.
 
 Sources: C. M. Lessells and P. T. Boag, "Unrepeatable repeatabilities: a common mistake",
 The Auk 104 (1987), 116–121, https://doi.org/10.2307/4087240. With the mean squares
