@@ -32,8 +32,9 @@ that retained sum. Thus the omitted mass is the exact minimum error, even for re
 measurements or an empty sketch.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.2, Propositions 3.11–3.12, pp. 72–73; §3.3, Poisson summation, p. 78.
-This states the projection and its error for a supplied sketch, not adaptive query cost. -/
+May 2021 edition, Propositions 3.11–3.12, pp. 72–73, and the Poisson summation formula, p. 78,
+give Fourier formulas for subspaces and affine restrictions. The least-squares
+characterization and exact error for the supplied parity measurements are proved here. -/
 theorem parity_sketch_projection {n m : ℕ} (A : Fin m → Finset (Fin n)) (f : BoolCube n → ℝ) :
     let obs := fun (x : BoolCube n) (j : Fin m) => cubeChi n (A j) x
     let keep := fun S : Finset (Fin n) => ∀ z, (∀ j, obs z j=1) → cubeChi n S z=1
