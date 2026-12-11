@@ -19,7 +19,7 @@ if and only if the global fractional sharp maximal function $f^{\#}_\beta$ belon
 
 - [Two-point bound from local mean oscillations](two-point-bound-from-local-mean-oscillations.md): outside a null set each truncated sharp function is bounded by the essential bound for the global one, giving a Hölder estimate there.
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md): every nonempty open ball has positive Lebesgue measure, so the good set is dense; the Hölder estimate makes its values Cauchy along any sequence approaching a missing point, and taking real limits preserves that estimate.
-- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): conversely average $v(y)-v(z)$ in $z$ and then in $y$ on one ball; two points in the ball of radius $r$ are at distance at most $2r$.
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): conversely average $v(y)-v(z)$ in $z$ and then in $y$ on one ball; two points in the ball of radius $r$ are at distance at most $2r$. The sharp function is measurable: at each fixed radius the scaled mean oscillation is continuous in the center, so its strict superlevel sets after taking the supremum are unions of open sets.
 
 ## Sources
 

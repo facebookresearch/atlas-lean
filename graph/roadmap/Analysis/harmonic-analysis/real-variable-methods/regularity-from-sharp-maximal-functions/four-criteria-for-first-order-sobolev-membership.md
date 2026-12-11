@@ -18,19 +18,18 @@ Here $u_B$ is the average of $u$ on $B$. The witnesses $g$ in the two conditions
 
 ## Proof depends on
 
+- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md): on each bounded ball, $u$ and its weak gradient are integrable under condition 1.
+- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): use exponent one on the unit ball and pull back $u$ by $z\mapsto x+rz$. This bounds the mean oscillation on $B(x,r)$ by $C(n)r$ times the mean of $|\nabla u|$ there. Consequently $u^{\#}_1\le C(n)M(|\nabla u|)$; Lemma 5.48 gives condition 2 with this maximal majorant as witness once the strong maximal inequality is applied.
 - [Two-point bound from local mean oscillations](two-point-bound-from-local-mean-oscillations.md): with $\beta=1$, the global sharp function controls a two-point difference outside a single null set.
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): integrating the two-point estimate twice over one ball bounds its mean oscillation by four times its radius times the mean of the witness.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for fixed $r>0$ the signed mean and the mean absolute oscillation depend continuously on the center. Indeed, for centers tending to $x$, the ball indicators converge off the null sphere about $x$; all balls lie eventually in one compact ball where $|u|$ is integrable. The means converge first, and their local bound then dominates the absolute-deviation integrands by $|u|$ plus a constant on that ball. Thus the supremum of the scaled oscillations is lower semicontinuous and measurable. Taking the supremum in condition 3 now gives $u^{\#}_1\le CMg$, so the strong maximal bound yields condition 4.
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md): Lebesgue measure on the additive group is translation invariant, so translating the witness does not change its norm and a translated exceptional set remains null.
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): for each fixed $h$, the two-point estimate gives $\|u(\cdot+h)-u\|_p\le2|h|\,\|g\|_p$.
 
 ## Expansion
 
-Attach the two-point Sobolev estimate (Theorem 5.37), the strong maximal bound (Theorem 5.3(2), used both for the witness $C M(|\nabla u|)$ and for $u^{\#}_1\le C M g$ from condition 3), and the integrated difference-quotient criterion (Theorem 2.32) used in Theorem 5.57, pp. 151–152.
+Attach the strong centered Hardy–Littlewood maximal bound (Theorem 5.3(2)) used for the witnesses and the whole-space converse difference-quotient criterion (Theorem 2.32(3)) used in Theorem 5.57, pp. 151–152.
 
 ## Sources
 
-- Juha Kinnunen, [*Sobolev Spaces*, §5.5, “Pointwise estimates”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=154), Department of Mathematics, Aalto University, 2026, Theorem 5.57 and proof, printed pp. 151–152, using §5.4, Theorem 5.37, pp. 144–145, for the pointwise Sobolev estimate.
-
-## Related topics
-
-- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): the domain inequality starts with Sobolev regularity, whereas the ball condition here is also a membership criterion.
+- Juha Kinnunen, [*Sobolev Spaces*, §5.5, “Pointwise estimates”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=154), Department of Mathematics, Aalto University, 2026, Theorem 5.57 and proof, printed pp. 151–152, using §5.4, Theorem 5.37, pp. 144–145, for the pointwise Sobolev estimate. The same forward estimate is obtained in §5.5 from (5.52) and Corollary 5.53 at $\alpha=0$, p. 150.
