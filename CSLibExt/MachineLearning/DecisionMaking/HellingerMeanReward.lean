@@ -15,19 +15,22 @@ public import MathlibExt.Probability.TotalVariationTestFunctions
 /-!
 # Hellinger distance controls differences of mean rewards
 
-In decision making with structured observations, a model assigns each decision a law on pairs of a
-real reward and an observation. When the reward lies in `[0, 1]` under the laws of two models at a
-decision, their mean rewards differ by at most the total variation distance between the two laws,
+For two laws of pairs of a real reward and an observation under which the reward lies in
+`[0, 1]`, the mean rewards differ by at most the total variation distance between the two laws,
 and the total variation distance is at most `√2` times the Hellinger distance, the unnormalized
-Hellinger distance `D_H`.
+Hellinger distance `D_H`. In decision making with structured observations, a model assigns each
+decision such a law, so the bound applies to the mean rewards of two models at a decision.
 
 ## Main results
 
-* `abs_meanReward_sub_le_totalVariationDist_and_le`: for two models whose rewards lie in `[0, 1]`
-  almost surely at a decision, the mean rewards differ by at most the total variation distance
-  between their laws, which is at most `√2` times the Hellinger distance.
+* `abs_integral_fst_sub_le_and_abs_meanReward_sub_le`: for two probability laws of
+  reward–observation pairs under which the reward lies in `[0, 1]` almost surely, the mean rewards
+  differ by at most the total variation distance, which is at most `√2` times the Hellinger
+  distance; in particular, for two models whose rewards lie in `[0, 1]` almost surely at a
+  decision, the mean rewards differ by at most `√2` times the Hellinger distance between their
+  laws.
 
-The other declaration is a private lemma.
+The other declarations are private lemmas.
 
 ## Implementation notes
 
@@ -90,19 +93,34 @@ private theorem abs_integral_sub_le_totalVariationDist {Ω : Type*} [MeasurableS
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Hellinger distance controls differences of mean rewards.** In decision making with structured
-observations, let $M$ and $M'$ be models and $\pi$ a decision such that the reward lies in $[0, 1]$
-almost surely under the laws $P = M(\pi)$ and $Q = M'(\pi)$ of the reward–observation pairs. Then
-the mean rewards satisfy $|f^M(\pi) - f^{M'}(\pi)| \le d_{\mathrm{TV}}(P, Q)$, and
-$d_{\mathrm{TV}}(P, Q) \le D_H(P, Q)$.
+-- For probability laws of reward–observation pairs under which the reward lies in `[0, 1]`
+-- almost surely, the mean rewards differ by at most the total variation distance, which is at
+-- most `√2` times the Hellinger distance.
+private theorem abs_integral_fst_sub_le_and_le {P Q : Measure (ℝ × O)} [IsProbabilityMeasure P]
+    [IsProbabilityMeasure Q] (hP : ∀ᵐ x ∂P, x.1 ∈ Set.Icc (0 : ℝ) 1)
+    (hQ : ∀ᵐ x ∂Q, x.1 ∈ Set.Icc (0 : ℝ) 1) :
+    |∫ x, x.1 ∂P - ∫ x, x.1 ∂Q| ≤ totalVariationDist P Q ∧
+      totalVariationDist P Q ≤ √2 * hellingerDist P Q := by
+  refine ⟨abs_integral_sub_le_totalVariationDist measurable_fst hP hQ, ?_⟩
+  have h := totalVariationDist_div_sqrt_two_le_hellingerDist P Q
+  rw [div_le_iff₀ (Real.sqrt_pos.mpr two_pos)] at h
+  linarith
 
-Here a model $M$ assigns each decision $\pi$ a probability law $M(\pi)$ on pairs $(r, o)$ of a real
-reward $r$ and an observation $o$; the mean reward $f^M(\pi)$ is the mean of $r$ under $P$, and
-$f^{M'}(\pi)$ the mean of $r$ under $Q$; $d_{\mathrm{TV}}(P, Q)$ is the total variation distance,
-the supremum of $|P(B) - Q(B)|$ over the measurable sets $B$; and
-$D_H(P, Q) = \sqrt 2\, d_{\mathrm{Hell}}(P, Q)$ is the unnormalized Hellinger distance, with
-$d_{\mathrm{Hell}}$ the Hellinger distance and
-$D_H^2(P, Q) = \int (\sqrt{dP/d\nu} - \sqrt{dQ/d\nu})^2 \, d\nu$ for $\nu = P + Q$.
+/-- **Hellinger distance controls differences of mean rewards.** Let $P$ and $Q$ be probability
+laws of pairs $(r, o)$ of a real reward $r$ and an observation $o$, under which the reward lies in
+$[0, 1]$ almost surely. Then the means $\mathbb{E}_P[r]$ and $\mathbb{E}_Q[r]$ of the reward
+satisfy $|\mathbb{E}_P[r] - \mathbb{E}_Q[r]| \le d_{\mathrm{TV}}(P, Q)$, and
+$d_{\mathrm{TV}}(P, Q) \le D_H(P, Q)$. In particular, in decision making with structured
+observations, for models $M$ and $M'$ and a decision $\pi$ such that the reward lies in $[0, 1]$
+almost surely under $M(\pi)$ and under $M'(\pi)$, the mean rewards satisfy
+$|f^M(\pi) - f^{M'}(\pi)| \le D_H(M(\pi), M'(\pi))$.
+
+Here $d_{\mathrm{TV}}(P, Q)$ is the total variation distance, the supremum of $|P(B) - Q(B)|$ over
+the measurable sets $B$; $D_H(P, Q) = \sqrt 2\, d_{\mathrm{Hell}}(P, Q)$ is the unnormalized
+Hellinger distance, with $d_{\mathrm{Hell}}$ the Hellinger distance and
+$D_H^2(P, Q) = \int (\sqrt{dP/d\nu} - \sqrt{dQ/d\nu})^2 \, d\nu$ for $\nu = P + Q$; a model $M$
+assigns each decision $\pi$ a probability law $M(\pi)$ on pairs $(r, o)$; and the mean reward
+$f^M(\pi)$ is the mean of $r$ under $M(\pi)$.
 
 Source: derived here, from Lemma 7.1 and Eq. (7.9) of D. J. Foster and A. Rakhlin, "Foundations of
 reinforcement learning and interactive decision making", lecture notes, arXiv:2312.16730v2,
@@ -111,16 +129,17 @@ $Q$, and $d_{\mathrm{TV}}(P, Q)$ as the supremum of $|\int g \, dP - \int g \, d
 functions $g$ with values in $[0, 1]$.
 
 Source: A. B. Tsybakov, *Introduction to Nonparametric Estimation*, Springer (2009), Section 2.4
-(not read), which the page cites for the same inequalities. -/
-theorem abs_meanReward_sub_le_totalVariationDist_and_le {M M' : Model D O} {π : D}
-    (hM : ∀ᵐ x ∂M.kernel π, x.1 ∈ Set.Icc (0 : ℝ) 1)
-    (hM' : ∀ᵐ x ∂M'.kernel π, x.1 ∈ Set.Icc (0 : ℝ) 1) :
-    |M.meanReward π - M'.meanReward π| ≤ totalVariationDist (M.kernel π) (M'.kernel π) ∧
-      totalVariationDist (M.kernel π) (M'.kernel π) ≤
-        √2 * hellingerDist (M.kernel π) (M'.kernel π) := by
-  refine ⟨abs_integral_sub_le_totalVariationDist measurable_fst hM hM', ?_⟩
-  have h := totalVariationDist_div_sqrt_two_le_hellingerDist (M.kernel π) (M'.kernel π)
-  rw [div_le_iff₀ (Real.sqrt_pos.mpr two_pos)] at h
-  linarith
+(not read). -/
+theorem abs_integral_fst_sub_le_and_abs_meanReward_sub_le (P Q : Measure (ℝ × O))
+    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (hP : ∀ᵐ x ∂P, x.1 ∈ Set.Icc (0 : ℝ) 1)
+    (hQ : ∀ᵐ x ∂Q, x.1 ∈ Set.Icc (0 : ℝ) 1) :
+    (|∫ x, x.1 ∂P - ∫ x, x.1 ∂Q| ≤ totalVariationDist P Q ∧
+      totalVariationDist P Q ≤ √2 * hellingerDist P Q) ∧
+    ∀ (M M' : Model D O) (π : D), (∀ᵐ x ∂M.kernel π, x.1 ∈ Set.Icc (0 : ℝ) 1) →
+      (∀ᵐ x ∂M'.kernel π, x.1 ∈ Set.Icc (0 : ℝ) 1) →
+        |M.meanReward π - M'.meanReward π| ≤ √2 * hellingerDist (M.kernel π) (M'.kernel π) := by
+  refine ⟨abs_integral_fst_sub_le_and_le hP hQ, fun M M' π hM hM' => ?_⟩
+  have h := abs_integral_fst_sub_le_and_le hM hM'
+  exact h.1.trans h.2
 
 end Cslib.MachineLearning.DecisionMaking
