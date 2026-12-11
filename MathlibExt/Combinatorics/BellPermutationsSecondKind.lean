@@ -207,41 +207,35 @@ private theorem qq_succ {n : ℕ} (f : Fin n → Fin n) {m : ℕ} (h : m < n) :
   unfold qq
   rw [hdrop, List.map_cons, List.prod_cons]
 
+/-- Descent along the suffix products `qq f k y`: let `m ≤ m0 ≤ n`. If `P` holds at
+`qq f m0 y` and is preserved by the swap `swap k (f k)` for every `k` with `m ≤ k < m0`,
+then `P` holds at `qq f m y`. -/
+private theorem qq_descend {n : ℕ} (f : Fin n → Fin n) (y : Fin n) (P : Fin n → Prop)
+    {m m0 : ℕ} (hm : m ≤ m0) (hm0 : m0 ≤ n) (hz : P (qq f m0 y))
+    (step : ∀ (k : ℕ) (_ : m ≤ k) (hk : k < m0) (w : Fin n), P w →
+      P (Equiv.swap ⟨k, by omega⟩ (f ⟨k, by omega⟩) w)) :
+    P (qq f m y) := by
+  refine Nat.decreasingInduction (motive := fun k _ => m ≤ k → P (qq f k y))
+    ?_ (fun _ => hz) hm le_rfl
+  intro k hk ih hmk
+  rw [qq_succ f (by omega), Equiv.Perm.mul_apply]
+  exact step k hmk hk _ (ih (by omega))
+
 private theorem qq_fix {n : ℕ} (f : Fin n → Fin n) (y : Fin n) :
     ∀ d m : ℕ, n - m ≤ d → (∀ i : Fin n, m ≤ i.val → y ≠ i ∧ y ≠ f i) → qq f m y = y := by
-  intro d
-  induction d with
-  | zero => intro m hm _; rw [qq_ge f (by omega)]; rfl
-  | succ d ih =>
-    intro m hm H
-    by_cases hmn : n ≤ m
-    · rw [qq_ge f hmn]; rfl
-    · rw [not_le] at hmn
-      rw [qq_succ f hmn, Equiv.Perm.mul_apply]
-      have hrec : qq f (m+1) y = y := ih (m+1) (by omega) (fun i hi => H i (by omega))
-      rw [hrec]
-      obtain ⟨h1, h2⟩ := H ⟨m, hmn⟩ (le_refl m)
-      exact Equiv.swap_apply_of_ne_of_ne h1 h2
+  intro _ m _ H
+  by_cases hmn : n ≤ m
+  · rw [qq_ge f hmn]; rfl
+  · refine qq_descend f y (· = y) (by omega) le_rfl (by rw [qq_ge f le_rfl]; rfl) ?_
+    rintro k hk _ w rfl
+    exact Equiv.swap_apply_of_ne_of_ne (H _ hk).1 (H _ hk).2
 
 private theorem qq_lower_const {n : ℕ} (f : Fin n → Fin n) (y z : Fin n) (m0 : ℕ) (hm0 : m0 < n)
     (hz : qq f m0 y = z) (Hfix : ∀ i : Fin n, i.val < m0 → z ≠ i ∧ z ≠ f i) :
     qq f 0 y = z := by
-  have key : ∀ d m, m0 - m ≤ d → m ≤ m0 → qq f m y = z := by
-    intro d
-    induction d with
-    | zero =>
-      intro m h1 h2
-      obtain rfl : m = m0 := by omega
-      exact hz
-    | succ d ih =>
-      intro m h1 h2
-      rcases eq_or_lt_of_le h2 with heq | hlt
-      · subst heq; exact hz
-      · have hmn : m < n := by omega
-        rw [qq_succ f hmn, Equiv.Perm.mul_apply, ih (m+1) (by omega) (by omega)]
-        obtain ⟨ha, hb⟩ := Hfix ⟨m, hmn⟩ hlt
-        exact Equiv.swap_apply_of_ne_of_ne ha hb
-  exact key m0 0 (by omega) (by omega)
+  refine qq_descend f y (· = z) (Nat.zero_le m0) hm0.le hz ?_
+  rintro k _ hk w rfl
+  exact Equiv.swap_apply_of_ne_of_ne (Hfix _ hk).1 (Hfix _ hk).2
 
 private theorem sigma_ge_of_value {n : ℕ} {f : Fin n → Fin n} (hf : Subdiag f) (v : Fin n)
     (hv : ∃ j, f j = v) : v ≤ bellPerm f v := by
@@ -298,27 +292,14 @@ private theorem sigma_lt_of_novalue {n : ℕ} {f : Fin n → Fin n} (x : Fin n)
     have hxx : (⟨x.val, hxn⟩ : Fin n) = x := Fin.ext rfl
     rw [hxx, Equiv.swap_apply_left]
     exact Hlt x
-  have key : ∀ d m, x.val - m ≤ d → m ≤ x.val → (qq f m x).val < x.val := by
-    intro d
-    induction d with
-    | zero =>
-      intro m h1 h2
-      obtain rfl : m = x.val := by omega
-      exact hbase
-    | succ d ih =>
-      intro m h1 h2
-      rcases eq_or_lt_of_le h2 with heq | hlt
-      · rw [heq]; exact hbase
-      · have hmn : m < n := by omega
-        rw [qq_succ f hmn, Equiv.Perm.mul_apply]
-        have hw : (qq f (m+1) x).val < x.val := ih (m+1) (by omega) (by omega)
-        rcases eq_or_ne (qq f (m+1) x) ⟨m, hmn⟩ with h | h
-        · rw [h, Equiv.swap_apply_left]; exact Hlt _
-        rcases eq_or_ne (qq f (m+1) x) (f ⟨m, hmn⟩) with h' | h'
-        · rw [h', Equiv.swap_apply_right]; exact hlt
-        · rw [Equiv.swap_apply_of_ne_of_ne h h']; exact hw
-  have := key x.val 0 (by omega) (by omega)
-  rwa [qq_zero] at this
+  rw [← qq_zero]
+  refine qq_descend f x (fun w => w.val < x.val) (Nat.zero_le _) x.isLt.le hbase ?_
+  intro k _ hk w hw
+  rcases eq_or_ne w ⟨k, by omega⟩ with h | h
+  · rw [h, Equiv.swap_apply_left]; exact Hlt _
+  rcases eq_or_ne w (f ⟨k, by omega⟩) with h' | h'
+  · rw [h', Equiv.swap_apply_right]; exact hk
+  · rw [Equiv.swap_apply_of_ne_of_ne h h']; exact hw
 
 private theorem rgf_novalue_lt {n : ℕ} {f : Fin n → Fin n} (hf : IsRGF f) (x : Fin n)
     (hx : ∀ j, f j ≠ x) : ∀ j, (f j).val < x.val := by
