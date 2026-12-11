@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ErdosFuchsPairRepresentationsErdosProblem763Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0329c0e2747568010762397dde9c97370fd74ddfb0b0b26a0bb21767688cc7c", "rationale": "Re-export the original qualified proposition and its proved bounded-error Erdős–Fuchs refutation from the reusable additive-combinatorics module while preserving the legacy imports.", "upstream_sha256": "b37cd057ef56d53e1d8449a66702ebbfd7c4e001d19dae99b618d2ac7538dc5f"}
-  ]
-}

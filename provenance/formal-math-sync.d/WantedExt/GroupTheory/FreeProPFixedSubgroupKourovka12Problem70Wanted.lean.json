@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeProPFixedSubgroupKourovka12Problem70Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b5088ed3d054cad04854f1b3bf2cb31374c16e3d76984f86445643f3b6224892", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5fa1105baaf08559217e6f562c6abedd7d5627db14686dc1c78f8f760231597b"}
-  ]
-}

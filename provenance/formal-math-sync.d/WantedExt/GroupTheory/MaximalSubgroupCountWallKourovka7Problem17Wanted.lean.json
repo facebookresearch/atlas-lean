@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MaximalSubgroupCountWallKourovka7Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad0d327aa2d65633c8805ead92c005e89aa15331e4c8b6e120b2aee39a95ade3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3302a158cb694bdd1e95198cc8c784c28bdce98b62ed04157b6dc14c8668801a"}
-  ]
-}
