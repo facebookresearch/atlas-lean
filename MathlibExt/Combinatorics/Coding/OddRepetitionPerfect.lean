@@ -13,9 +13,11 @@ public import MathlibExt.InformationTheory.HammingBall
 /-!
 # Perfect binary repetition codes of odd length
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.24, p. 49.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.24, p. 49. The exercise asks for attainment of the
+Hamming bound by binary repetition at odd lengths. Here the two decoding balls are shown to
+partition the cube.
 -/
 
 public section
@@ -55,9 +57,11 @@ theorem existsUnique_repetition_ball (t : ℕ) (y : Fin (2 * t + 1) → Bool) :
 radius-$t$ balls of the repetition code account for $2^n$ words in total:
 $2\sum_{j=0}^t\binom{n}{j}=2^n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.24, p. 49. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.24, p. 49. The exercise asks to show equality in
+the Hamming bound for odd binary repetition. Here the sphere-packing equality is proved as
+twice the lower-half binomial sum at length 2t+1. -/
 theorem repetition_sphere_packing_eq (t : ℕ) :
     2 * (∑ j ∈ range (t + 1), (2 * t + 1).choose j) = 2 ^ (2 * t + 1) := by
   let B (b : Bool) := ball (fun _ : Fin (2 * t + 1) ↦ b) t
