@@ -1,6 +1,6 @@
 # Cellular automata do not increase pattern entropy
 
-Let $G$ be a countable group with a [right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md) $\mathcal F=(F_n)$, let $A,B$ be finite nonempty alphabets, and let $\tau:A^G\to B^G$ be a [cellular automaton](../group-foundations/cellular-automata-on-groups.md). For every nonempty subset $X\subseteq A^G$,
+Let $G$ be a countable group with a [right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/right-folner-sequences.md) $\mathcal F=(F_n)$, let $A,B$ be finite nonempty alphabets, and let $\tau:A^G\to B^G$ be a [cellular automaton](../group-foundations/cellular-automata-on-groups.md). For every nonempty subset $X\subseteq A^G$,
 
 $$
 h_{\mathcal F}(\tau(X))\le h_{\mathcal F}(X).
@@ -25,7 +25,7 @@ Take logarithms, divide by $|F_n|$, and use negligible finite thickening before 
 
 ## Proof depends on
 
-- [Finite thickening is negligible along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
+- [Finite thickening is negligible along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
 
 ## Sources
 

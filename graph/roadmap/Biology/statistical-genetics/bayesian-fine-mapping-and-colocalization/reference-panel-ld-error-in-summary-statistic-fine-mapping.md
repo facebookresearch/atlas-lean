@@ -12,13 +12,13 @@ with $\tilde R$ the $2 \times 2$ correlation matrix built from $\tilde\rho$.
 
 $$2\log \frac{\Pr(\gamma_{10} \mid D)}{\Pr(\gamma_{11} \mid D)} \approx \log n - \frac{n}{d}\, \frac{\lambda_C^2\, \varepsilon^2}{1 - \rho^2},$$
 
-and the expectation of the right-hand side over $\varepsilon \sim N(0, 1 - \rho^2)$ is
+and the expectation of the right-hand side over $\varepsilon \sim N(0, 1 - \rho^2)$, which is integrable, is exactly
 
 $$\log n - \frac{n}{d}\lambda_C^2 .$$
 
 The factor $2$ follows the source's Equations A1–A3 and corrects its omission in the printed A4–A5.
 
-Hence, within this regime and for $\lambda_C \ne 0$, if $(n/d)\lambda_C^2$ grows faster than $\log n$, that is $(n/d)/\log n \to \infty$, the false configuration with two causal variants is on average favoured, while if $d$ grows proportionally to $n$ the evidence for the true configuration grows like $\log n$. At zero reference error ($\tilde\rho=\rho$), the log posterior odds divided by $\log n$ tend to $\tfrac12$, and $\log n$ minus the log odds tends to $+\infty$.
+Hence, within this regime: if $\lambda_C \ne 0$ and $(n/d)/\log n \to \infty$, the expectation above tends to $-\infty$, so the approximation on average favours the false configuration with two causal variants; if $d/n \to c$ for some $c > 0$, the expectation divided by $\log n$ tends to $1$ (so the expectation tends to $+\infty$), and so does twice the exact log posterior odds divided by $\log n$, for every fixed $\varepsilon$. At zero reference error ($\tilde\rho=\rho$), the log posterior odds divided by $\log n$ tend to $\tfrac12$, and $\log n$ minus the log odds tends to $+\infty$.
 
 ## Remarks
 

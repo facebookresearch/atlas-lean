@@ -296,21 +296,26 @@ private theorem tsum_sub_succ_eq {c : ℕ → VolterraSpace} (hc : Summable c)
     simpa using Filter.Tendsto.sub tendsto_const_nhds hc0
   exact ((hdiff.hasSum_iff_tendsto_nat).mpr hlim).tsum_eq
 
+/-- Norm bound for a scaled power of the Volterra operator: for all `k n : ℕ`, `z : ℝ` and
+`g : VolterraSpace`, `‖z⁻¹ ^ k • (V ^ n) g‖ ≤ |z|⁻¹ ^ k / n! * ‖g‖`. -/
+private theorem norm_smul_pow_volterraOperator_le (k n : ℕ) (z : ℝ) (g : VolterraSpace) :
+    ‖(z⁻¹ : ℝ) ^ k • (volterraOperator ^ n) g‖
+      ≤ (|z|⁻¹) ^ k / (Nat.factorial n : ℝ) * ‖g‖ := by
+  calc ‖(z⁻¹ : ℝ) ^ k • (volterraOperator ^ n) g‖
+      = (|z|⁻¹) ^ k * ‖(volterraOperator ^ n) g‖ := by
+        rw [norm_smul, Real.norm_eq_abs, abs_pow, abs_inv]
+    _ ≤ (|z|⁻¹) ^ k * ((1 / (Nat.factorial n : ℝ)) * ‖g‖) :=
+        mul_le_mul_of_nonneg_left
+          (ContinuousLinearMap.le_of_opNorm_le (volterraOperator ^ n)
+            (norm_volterraOperator_pow_le n) g)
+          (by positivity)
+    _ = (|z|⁻¹) ^ k / (Nat.factorial n : ℝ) * ‖g‖ := by ring
+
 /-- Pointwise norm bound for the Neumann-series terms. -/
 private theorem norm_neumann_term_le (n : ℕ) (z : ℝ) (g : VolterraSpace) :
     ‖(z⁻¹ : ℝ) ^ n • (volterraOperator ^ n) g‖
-      ≤ (|z|⁻¹) ^ n / (Nat.factorial n : ℝ) * ‖g‖ := by
-  calc ‖(z⁻¹ : ℝ) ^ n • (volterraOperator ^ n) g‖
-      = (|z|⁻¹) ^ n * ‖(volterraOperator ^ n) g‖ := by
-        rw [norm_smul, Real.norm_eq_abs, abs_pow, abs_inv]
-    _ ≤ (|z|⁻¹) ^ n * (‖volterraOperator ^ n‖ * ‖g‖) := by
-        apply mul_le_mul_of_nonneg_left
-          (ContinuousLinearMap.le_opNorm _ _) (by positivity)
-    _ ≤ (|z|⁻¹) ^ n * ((1 / (Nat.factorial n : ℝ)) * ‖g‖) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right (norm_volterraOperator_pow_le n) (norm_nonneg g))
-          (by positivity)
-    _ = (|z|⁻¹) ^ n / (Nat.factorial n : ℝ) * ‖g‖ := by ring
+      ≤ (|z|⁻¹) ^ n / (Nat.factorial n : ℝ) * ‖g‖ :=
+  norm_smul_pow_volterraOperator_le n n z g
 
 /-- The Neumann-series terms are summable. -/
 private theorem summable_neumann_terms (z : ℝ) (g : VolterraSpace) :
@@ -336,30 +341,14 @@ private noncomputable def volterraNeumann (z : ℝ) (g : VolterraSpace) : Volter
 /-- Pointwise norm bound for the shifted Neumann-series terms. -/
 private theorem norm_neumann_term_succ_le (n : ℕ) (z : ℝ) (g : VolterraSpace) :
     ‖(z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g‖
-      ≤ (|z|⁻¹) ^ (n + 1) / (Nat.factorial n : ℝ) * ‖g‖ := by
-  calc ‖(z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g‖
-      = (|z|⁻¹) ^ (n + 1) * ‖(volterraOperator ^ n) g‖ := by
-        rw [norm_smul, Real.norm_eq_abs, abs_pow, abs_inv]
-    _ ≤ (|z|⁻¹) ^ (n + 1) * (‖volterraOperator ^ n‖ * ‖g‖) := by
-        apply mul_le_mul_of_nonneg_left
-          (ContinuousLinearMap.le_opNorm _ _) (by positivity)
-    _ ≤ (|z|⁻¹) ^ (n + 1) * ((1 / (Nat.factorial n : ℝ)) * ‖g‖) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right (norm_volterraOperator_pow_le n) (norm_nonneg g))
-          (by positivity)
-    _ = (|z|⁻¹) ^ (n + 1) / (Nat.factorial n : ℝ) * ‖g‖ := by ring
+      ≤ (|z|⁻¹) ^ (n + 1) / (Nat.factorial n : ℝ) * ‖g‖ :=
+  norm_smul_pow_volterraOperator_le (n + 1) n z g
 
 /-- The Neumann series is summable. -/
 private theorem summable_volterraNeumann (z : ℝ) (g : VolterraSpace) :
     Summable (fun n => (z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g) := by
-  refine Summable.of_norm_bounded (E := VolterraSpace)
-    (f := fun n => (z⁻¹ : ℝ) ^ (n + 1) • (volterraOperator ^ n) g)
-    (g := fun n => (|z|⁻¹) ^ (n + 1) / (Nat.factorial n : ℝ) * ‖g‖) ?_ ?_
-  · have h0 := (Real.summable_pow_div_factorial |z|⁻¹).mul_right (|z|⁻¹ * ‖g‖)
-    refine h0.congr (fun n => ?_)
-    rw [pow_succ]
-    ring
-  · exact fun n => norm_neumann_term_succ_le n z g
+  refine ((summable_neumann_terms z g).const_smul (z⁻¹ : ℝ)).congr (fun n => ?_)
+  rw [smul_smul, pow_succ']
 
 /-- Applying `V` shifts the Neumann series: `V ((V^n) g) = (V^(n+1)) g`. -/
 private theorem volterraOperator_apply_pow_succ (n : ℕ) (g : VolterraSpace) :

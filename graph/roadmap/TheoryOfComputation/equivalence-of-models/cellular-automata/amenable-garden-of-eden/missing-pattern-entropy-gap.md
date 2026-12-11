@@ -1,6 +1,6 @@
 # A missing pattern on each tile forces an entropy gap
 
-Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite alphabet with $|A|\ge2$, and let $\varnothing\ne X\subseteq A^G$. Suppose $E\subseteq G$ is finite and nonempty and $T$ is an [$E$-tiling](../../../../GroupTheory/geometric-group-theory/amenable-groups/separated-covering-sets.md) such that
+Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite alphabet with $|A|\ge2$, and let $\varnothing\ne X\subseteq A^G$. Suppose $E\subseteq G$ is finite and nonempty and $T$ is an [$E$-tiling](../../../../Geometry/geometric-group-theory/amenable-groups/separated-covering-sets.md) such that
 
 $$
 X_{tE}\subsetneq A^{tE}\quad\text{for every }t\in T.
@@ -22,11 +22,11 @@ Let $c=-\log(1-|A|^{-|E|})>0$. After normalization, the logarithm is at most $\l
 ## Depends on
 
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
-- [$E$-tilings of groups](../../../../GroupTheory/geometric-group-theory/amenable-groups/separated-covering-sets.md)
+- [$E$-tilings of groups](../../../../Geometry/geometric-group-theory/amenable-groups/separated-covering-sets.md)
 
 ## Proof depends on
 
-- [Interior tiles have positive density along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/positive-density-of-tiles.md)
+- [Interior tiles have positive density along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/positive-density-of-tiles.md)
 
 ## Sources
 

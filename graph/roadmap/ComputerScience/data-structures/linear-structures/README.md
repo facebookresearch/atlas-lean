@@ -3,6 +3,7 @@
 Sequential containers and their amortized costs: linked lists (singly, doubly, sentinel), stacks with multipop, queues, deques, dynamic tables, binary counters, LRU caches, and generic list operations (ordered insertion, splitting, chunking, inclusive prefixes) that support them.
 
 - [Binary counter](binary-counter/README.md)
+- [Braun-tree arrays](braun-tree-arrays/README.md)
 - [Double-ended queue](double-ended-queue/README.md)
 - [Doubly linked list](doubly-linked-list/README.md)
 - [Dynamic table](dynamic-table/README.md)

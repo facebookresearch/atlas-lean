@@ -61,8 +61,9 @@ alone, and reports it for an editor to place. It never puts a new page in a card
 
 A folder page takes its sibling folders' navigation.
 
-Changing AutoformBot needs a reviewed `.github/autoform-ref` update and passing
-tests.
+Changing AutoformBot is a reviewed change to `autoform/` whose tests pass: the
+required check `repository integrity` runs them on the pull requests that
+change it.
 
 ### Held declarations
 
