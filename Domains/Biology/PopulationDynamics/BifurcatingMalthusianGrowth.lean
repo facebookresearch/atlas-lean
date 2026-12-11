@@ -48,7 +48,8 @@ def BirthStationary [MeasurableSpace Ω] (T : List Bool → Ω → ℝ) (μ : Me
 
 /-- **Population at a nonnegative time.** For a binary genealogy with positive lifetimes,
 start with one root and add one per mother divided by `t`, i.e. per first daughter born by `t`.
-The series takes values in the extended nonnegative reals (infinity is not counted as zero).
+A finite count is the number of living cells. Infinitely many divisions by `t` give infinity,
+not a real-valued sum defaulting to zero.
 Sources: Louhichi and Ycart, arXiv:1307.0343, Lemma 2.1, equations (2.2)–(2.3). -/
 noncomputable def population (T : List Bool → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ≥0∞ :=
   1 + ∑' n : ℕ, ∑ v : Fin n → Bool,
