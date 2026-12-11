@@ -58,11 +58,17 @@ No incidence or global embedding condition is needed for the facewise test.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Model discretization and Fig. 5A. -/
 structure Mesh (V T : Type*) where
-  /-- Planar positions of the cortical vertices. -/
+  /-- Planar positions of the cortical vertices.
+
+  Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 5A. -/
   u : V → ℂ
-  /-- Ordered vertex indices of a triangular face. -/
+  /-- Ordered vertex indices of a triangular face.
+
+  Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S3 Text, Eq. (S1). -/
   corner : T → Fin 3 → V
-  /-- Each source face has counterclockwise, noncollinear vertices. -/
+  /-- Each source face has counterclockwise, noncollinear vertices.
+
+  Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2. -/
   positive : ∀ t, 0 < (edgeFrame (u ∘ corner t)).toLinearMap.det
 
 namespace Mesh
@@ -126,7 +132,8 @@ Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216,
 Fig. 2 and S3 Text, Eq. (S1). -/
 theorem det_target (M : Mesh V T) (v : V → ℂ) (t : T) :
     (edgeFrame (v ∘ M.corner t)).toLinearMap.det =
-      (M.faceDifferential v t).toLinearMap.det * (edgeFrame (M.u ∘ M.corner t)).toLinearMap.det := by
+      (M.faceDifferential v t).toLinearMap.det *
+        (edgeFrame (M.u ∘ M.corner t)).toLinearMap.det := by
   rw [← LinearMap.det_comp]
   congr 1
   ext z
@@ -137,8 +144,14 @@ its image is flipped (negative signed area) exactly when its coefficient has nor
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2. -/
 theorem flipped_iff (M : Mesh V T) (v : V → ℂ) (t : T) (ha : dz (M.faceDifferential v t) ≠ 0) :
-    (edgeFrame (v ∘ M.corner t)).toLinearMap.det < 0 ↔ 1 < ‖coefficient (M.faceDifferential v t)‖ := by
-  rw [M.det_target, mul_neg_iff_of_pos_right (M.positive t), det_neg_iff ha]
+    (edgeFrame (v ∘ M.corner t)).toLinearMap.det < 0 ↔
+      1 < ‖coefficient (M.faceDifferential v t)‖ := by
+  rw [M.det_target, ← det_neg_iff ha]
+  constructor
+  · intro h
+    by_contra! hnonneg
+    exact h.not_ge (mul_nonneg hnonneg (M.positive t).le)
+  · exact fun h => mul_neg_of_neg_of_pos h (M.positive t)
 
 /-- On a finite collection of positively oriented source faces, admissible visual coordinates
 have a defined coefficient on every face and maximum coefficient norm strictly below one.
@@ -165,7 +178,8 @@ theorem admissible_iff [Fintype T] (M : Mesh V T) (v : V → ℂ) :
     exact mul_pos ((det_pos_iff _).2 ⟨ha t, hμ t⟩) (M.positive t)
   · intro h
     have hd (t : T) := h t
-    have hc (t : T) : dz (M.faceDifferential v t) ≠ 0 ∧ ‖coefficient (M.faceDifferential v t)‖ < 1 :=
+    have hc (t : T) : dz (M.faceDifferential v t) ≠ 0 ∧
+        ‖coefficient (M.faceDifferential v t)‖ < 1 :=
       (det_pos_iff _).1 ((mul_pos_iff_of_pos_right (M.positive t)).1 (M.det_target v t ▸ hd t))
     exact ⟨fun t => (hc t).1, fun t => (hc t).2⟩
 

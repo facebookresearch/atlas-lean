@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Mathlib.LinearAlgebra.Complex.Determinant
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -57,7 +58,8 @@ Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S
 theorem apply_eq (L : ℂ →L[ℝ] ℂ) (z : ℂ) : L z = dz L * z + dbar L * conj z := by
   have hz : z.re • (1 : ℂ) + z.im • I = z := by simp [real_smul]
   calc
-    L z = z.re • L 1 + z.im • L I := by rw [← map_smul, ← map_smul, ← map_add, hz]
+    L z = L (z.re • 1 + z.im • I) := congrArg L hz.symm
+    _ = z.re • L 1 + z.im • L I := by rw [map_add, map_smul, map_smul]
     _ = _ := by
       apply Complex.ext <;>
         simp [dz, dbar, mul_re, mul_im, smul_re, smul_im, smul_eq_mul] <;> ring
@@ -85,8 +87,9 @@ doi:10.1371/journal.pcbi.1009216, Eqs. (3), (5). -/
 theorem det_eq (L : ℂ →L[ℝ] ℂ) :
     L.toLinearMap.det = ‖dz L‖ ^ 2 - ‖dbar L‖ ^ 2 := by
   rw [← LinearMap.det_toMatrix basisOneI, Matrix.det_fin_two]
-  simp [LinearMap.toMatrix_apply, Complex.sq_norm, normSq_apply, dz, dbar]
-  <;> ring
+  rw [Complex.sq_norm, Complex.sq_norm, normSq_apply, normSq_apply]
+  simp [LinearMap.toMatrix_apply, dz, dbar]
+  ring
 
 /-- If `∂f ≠ 0`, the real Jacobian determinant equals `|∂f|² (1 - |μ|²)`.
 
@@ -94,7 +97,7 @@ Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, E
 theorem det_eq_mul_one_sub {L : ℂ →L[ℝ] ℂ} (ha : dz L ≠ 0) :
     L.toLinearMap.det = ‖dz L‖ ^ 2 * (1 - ‖coefficient L‖ ^ 2) := by
   rw [det_eq, coefficient, norm_div]
-  field_simp [norm_ne_zero_iff.mpr ha] <;> ring
+  field_simp [norm_ne_zero_iff.mpr ha]
 
 /-- A real differential has positive determinant exactly when its Beltrami coefficient
 is defined (`dz L ≠ 0`) and has magnitude strictly less than one.
@@ -104,7 +107,7 @@ nondegeneracy and the equivalence are derived here. -/
 theorem det_pos_iff (L : ℂ →L[ℝ] ℂ) :
     0 < L.toLinearMap.det ↔ dz L ≠ 0 ∧ ‖coefficient L‖ < 1 := by
   by_cases ha : dz L = 0
-  · simp [det_eq, ha, sq_nonneg]
+  · simp [det_eq, ha]
   · rw [det_eq_mul_one_sub ha, mul_pos_iff_of_pos_left (sq_pos_of_pos (norm_pos_iff.mpr ha)),
       sub_pos, sq_lt_one_iff₀ (norm_nonneg _)]
     simp [ha]
@@ -114,8 +117,15 @@ theorem det_pos_iff (L : ℂ →L[ℝ] ℂ) :
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2 and Eq. (5). -/
 theorem det_neg_iff {L : ℂ →L[ℝ] ℂ} (ha : dz L ≠ 0) :
     L.toLinearMap.det < 0 ↔ 1 < ‖coefficient L‖ := by
-  rw [det_eq_mul_one_sub ha, mul_neg_iff_of_pos_left (sq_pos_of_pos (norm_pos_iff.mpr ha)),
-    sub_neg, one_lt_sq_iff₀ (norm_nonneg _)]
+  rw [det_eq_mul_one_sub ha]
+  calc
+    _ ↔ 1 - ‖coefficient L‖ ^ 2 < 0 := by
+      constructor
+      · intro h
+        by_contra! hnonneg
+        exact h.not_ge (mul_nonneg (sq_nonneg _) hnonneg)
+      · exact mul_neg_of_pos_of_neg (sq_pos_of_pos (norm_pos_iff.mpr ha))
+    _ ↔ _ := by rw [sub_neg, one_lt_sq_iff₀ (norm_nonneg _)]
 
 /-- If `f` has strict real derivative `L` at `x`, `dz L ≠ 0` and `|μ| < 1`, an open
 partial homeomorphism with underlying map `f` contains `x` in its source.
@@ -127,8 +137,10 @@ theorem exists_local_inverse {f : ℂ → ℂ} {x : ℂ} {L : ℂ →L[ℝ] ℂ}
     ∃ e : OpenPartialHomeomorph ℂ ℂ, (e : ℂ → ℂ) = f ∧ x ∈ e.source := by
   let e := (LinearMap.equivOfIsUnitDet (isUnit_iff_ne_zero.mpr
     ((det_pos_iff L).2 ⟨ha, hμ⟩).ne')).toContinuousLinearEquiv
-  have he : (e : ℂ →L[ℝ] ℂ) = L := by ext z; exact LinearMap.equivOfIsUnitDet_apply _ _
-  have hf' : HasStrictFDerivAt f (e : ℂ →L[ℝ] ℂ) x := he ▸ hf
+  have he : (e : ℂ →L[ℝ] ℂ) = L := by
+    ext1 z
+    exact LinearMap.equivOfIsUnitDet_apply _ _
+  have hf' : HasStrictFDerivAt f (e : ℂ →L[ℝ] ℂ) x := by rwa [he]
   exact ⟨hf'.toOpenPartialHomeomorph f, rfl, hf'.mem_toOpenPartialHomeomorph_source⟩
 
 private theorem recover {L : ℂ →L[ℝ] ℂ} {a b : ℂ}
@@ -158,7 +170,7 @@ theorem coefficient_comp {G F : ℂ →L[ℝ] ℂ} (hF : dz F ≠ 0) (hG : dz G 
   obtain ⟨ha, hb⟩ := comp_parts G F
   rw [coefficient, ha, hb, ← div_div_div_cancel_right₀ (mul_ne_zero hG hF)]
   congr 1 <;> simp only [coefficient, map_div₀] <;>
-    field_simp [hF, hG, map_ne_zero conj hF] <;> ring
+    field_simp [hF, hG, (map_ne_zero conj).2 hF] <;> ring
 
 /-- The dilatation of an orientation-preserving differential is `(1+|μ|)/(1-|μ|)`;
 outside that domain the displayed real quotient is just a totalized expression.
@@ -173,7 +185,8 @@ private theorem dilatation_eq {L : ℂ →L[ℝ] ℂ} (h : 0 < L.toLinearMap.det
   have hsub := (sub_pos.mpr hμ).ne'
   rw [coefficient, norm_div] at hsub
   rw [dilatation, coefficient, norm_div, div_eq_div_iff hsub h.ne', det_eq]
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 /-- Positive real Jacobians for `F` and `G` imply that their composite has defined
 coefficient of norm below one and `K(G ∘ F) ≤ K(G) K(F)`.
