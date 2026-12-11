@@ -32,7 +32,8 @@ namespace Cslib.Planning.MotionPlanning
 
 /-- A global continuous motion planner on `X` is a continuous map from pairs of points to the
 free path space `C(I, X)`, with its compact-open topology. Its value on `(a,b)` must underlie a
-`Path a b`, that is, it must evaluate to `a` at zero and `b` at one. Source: Farber (2003), §2. -/
+`Path a b`, that is, it must evaluate to `a` at zero and `b` at one.
+Source: Farber (2003), §1, p. 212. -/
 def HasContinuousMotionPlanner (X : Type*) [TopologicalSpace X] : Prop :=
   ∃ s : C(X × X, C(I, X)), ∀ a b : X, ∃ p : Path a b, p.toContinuousMap = s (a, b)
 
