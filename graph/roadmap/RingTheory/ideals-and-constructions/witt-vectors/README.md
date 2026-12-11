@@ -1,4 +1,5 @@
 # Witt vectors
+- [The first nonzero coordinate of a Witt vector](first-nonzero-coordinate-of-a-witt-vector/README.md)
 
 - [Ghost components determine Witt vector coefficients](coeff-eq-coeff-of-forall-ghost-component.md)
 - [Ghost data compatible with a Frobenius lift come from a Witt vector](exists-forall-ghost-component-eq-of-sub.md)
