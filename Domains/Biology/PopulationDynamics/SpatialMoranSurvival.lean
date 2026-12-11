@@ -155,8 +155,11 @@ private theorem singleton_weight (r : ℝ) (D : Finset V) (x : V) :
       simp [hv, h]
   simp only [neighborWeight, aux, sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, sum_ite_eq']
 
-/-- In positive lattice dimension `d`, starting with a single mutant at the origin of fitness
-`r > 0`, the probability of surviving the first change is `2dr/((2d-1)+(2d+1)r)`.
+/-- For a singleton mutant at the origin, the probability of surviving the first change is
+`2dr/((2d-1)+(2d+1)r)`.
+
+* `d ≥ 1` is the dimension of the integer lattice.
+* `r > 0` is the mutant fitness; resident fitness and the death rate are one.
 
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.2, equation (6.3).
 -/
@@ -419,10 +422,15 @@ theorem survival_selection_limits (a : ℤ) :
 
 open MeasureTheory
 
-/-- On a finite measure space, let the adapted process `X` have the one-step conditional law of
-the interval-size walk (zero absorbing, up probability `2r/(1+3r)` at one and `r/(1+r)` above
-one) for every test function bounded in absolute value by one. For `r > 1`, the extinction
-probability from an interval of the current size is a martingale, for any initial distribution.
+/-- The extinction probability from an interval of the current size is a martingale, with no
+restriction on the initial distribution.
+
+* The measure is finite.
+* `r > 1` is the mutant fitness.
+* The size process `X` is adapted to the given discrete-time filtration.
+* For every test function bounded in absolute value by one, its one-step conditional mean is the
+  interval-size transition average: zero absorbs, with up probability `2r/(1+3r)` at one and
+  `r/(1+r)` above one.
 
 Sources: derived here from Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§4.3–4.4,
 and the harmonic-function martingale principle (Durrett, *Probability: Theory and Examples*).
