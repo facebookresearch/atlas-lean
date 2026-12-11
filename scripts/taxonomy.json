@@ -28433,6 +28433,7 @@
   "WantedExt/EarthScience/DifferentialLevelingRunWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/FixedAreaTallyWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Forestry and forest inventory", "folder": "forest-inventory"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
+  "WantedExt/GameTheory/CohesiveGroupWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "MathlibExt/GameTheory/Matching/ReserveSystems": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
   "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
