@@ -10,7 +10,7 @@ Games in which two players alternately choose matrices whose product determines 
 
 ## Comparison with the joint spectral radius
 
-When Adam can choose only the identity matrix, the game value is the joint spectral radius of Eve's set $\mathcal E$. Already for finite sets of non-negative rational square matrices, Blondel and Tsitsiklis proved that it is undecidable whether this radius is **at most** $1$. Thus even in this one-player case there is no algorithm for deciding $V\le\alpha$ given a positive rational threshold $\alpha$ and a game of value $V$. This is an exact comparison: the joint spectral radius can still be approximated to any prescribed positive error. Asarin and coauthors reported in 2016 that the decidability of the **strict** comparison with $1$ was unknown.
+When Adam can choose only the identity matrix and Eve's move set $\mathcal E$ is finite and nonempty, the game value is the joint spectral radius of $\mathcal E$. Already for finite sets of non-negative rational square matrices, Blondel and Tsitsiklis proved that it is undecidable whether this radius is **at most** $1$. Thus even in this one-player case there is no algorithm for deciding $V\le\alpha$ given a positive rational threshold $\alpha$ and a game of value $V$. This is an exact comparison: the joint spectral radius can still be approximated to any prescribed positive error. Asarin and coauthors reported in 2016 that the decidability of the **strict** comparison with $1$ was unknown.
 
 ## Sources
 
