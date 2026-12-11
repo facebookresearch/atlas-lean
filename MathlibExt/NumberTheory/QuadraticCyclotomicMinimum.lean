@@ -38,7 +38,7 @@ open NumberField IntermediateField Module Nat ZMod Polynomial
 open scoped IntermediateField
 
 private noncomputable abbrev cyc (n : ℕ) := ℚ⟮Complex.exp (2*Real.pi*Complex.I/n)⟯
-private instance (n : ℕ) [NeZero n] : IsCyclotomicExtension {n} ℚ (cyc n) :=
+private instance qcmInst1 (n : ℕ) [NeZero n] : IsCyclotomicExtension {n} ℚ (cyc n) :=
   (Complex.isPrimitiveRoot_exp n (NeZero.ne n)).intermediateField_adjoin_isCyclotomicExtension ℚ
 
 private def Root (E : IntermediateField ℚ ℂ) (d : ℤ) := ∃ x : E, x^2=d
