@@ -15,9 +15,12 @@ import Mathlib.Tactic.TFAE
 /-!
 # Single-symbol repair from a fixed set of coordinates
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §19.6, Exercise 19.2(1)–(2), pp. 387–388.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §19.6, Exercise 19.2(1)–(2), pp. 387–388. The exercise asks for a
+dual check and a linear recovery rule for a finite-field locally recoverable code. Here
+determination, a supported dual check and linear repair are equivalent for one fixed set over
+any field.
 -/
 
 public section
