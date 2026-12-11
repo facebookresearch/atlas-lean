@@ -9,18 +9,19 @@ Here $\phi$ acts by multiplication, preserves $D(H_0)$, and $H_0\phi R_0(z)$ is 
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): at $k=p=2$, apply the weak-derivative definition to the real and imaginary parts for complex $L^2$.
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 
 ## Proof depends on
 
 - [Almost everywhere bound for a multiplication operator](../../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-apply-le-of-ae-bound.md): multiplication by a smooth cutoff or its complement is bounded by the essential supremum.
-- [Closedness of a partial linear map](../../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): the free operator is closed and $\phi R_0(z)$ is bounded with range in its domain; use the closed graph theorem on the composite.
+- [Closedness of a partial linear map](../../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): if $v_k\to v$ and $H_0 Bv_k\to w$ with $B=\phi R_0(z)$ bounded, then $Bv_k\to Bv$ and closedness of $H_0$ gives $H_0Bv=w$.
+- [Bounded inverse theorem](../../../bounded-operators/bounded-inverse-theorem.md): projection from the closed graph of $H_0\phi R_0(z)$ onto its first coordinate is a bounded bijection of Banach spaces. Its inverse is bounded; taking the second coordinate bounds the composite.
 
 ## Expansion
 
-Attach preservation of the free $H^2$ domain by a smooth compact cutoff and the closed-graph boundedness argument for $H_0\phi R_0(z)$ in the proof of Lemma 11.5, p. 281 (Theorem 2.9, p. 75).
+Attach the smooth-cutoff preservation of the free $H^2$ domain used in the proof of Lemma 11.5, p. 281.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=293), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.2, proof of Lemma 11.5, cutoff, displayed estimate and boundedness argument, pp. 280–281; relative bound (6.1), p. 157, and free domain (7.31), p. 198.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=293), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.2, proof of Lemma 11.5, cutoff, displayed estimate and boundedness argument, pp. 280–281; relative bound (6.1), p. 157, and free domain (7.31), p. 198. For closedness of a closed operator composed on the right with a bounded operator, the proof invokes the result posed as Problem 2.9, p. 76; the closed graph theorem itself is Theorem 2.9, pp. 75–76.
