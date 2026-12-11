@@ -42,8 +42,9 @@ and the variance is Mathlib's `evariance` of the representative of `f`.
 Source: G. F. Lawler and A. D. Sokal, *Bounds on the L² spectrum for Markov chains and Markov
 processes: a generalization of Cheeger's inequality*, Trans. Amer. Math. Soc. 309 (1988),
 557–580, Theorem 2.1, as reported by M.-F. Chen and F.-Y. Wang, *Cheeger's inequalities for
-general symmetric forms and existence criteria for spectral gap*, arXiv:math/9804150v1, the
-theorem of Lawler and Sokal in §1, (1.2), (1.4) and (1.7), for the jump kernel `P`. -/
+general symmetric forms and existence criteria for spectral gap*, arXiv:math/9804150v1, §1, the
+theorem of Lawler and Sokal, inequality (1.7) with `J(dx, dy) = π(dx) P(x, dy)`, no killing
+measure and `M = 1`; their `λ₁` and `k` are (1.2) and (1.4). -/
 public theorem_wanted cheeger_inequality {X : Type*} [MeasurableSpace X] (π : Measure X)
     [IsProbabilityMeasure π] (P : Kernel X X) [IsMarkovKernel P] (hP : P.IsReversible π) :
     let dirichletForm : (X → ℝ) → ℝ≥0∞ := fun f =>
