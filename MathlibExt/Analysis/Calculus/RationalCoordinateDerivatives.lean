@@ -9,8 +9,6 @@ module
 
 public import MathlibExt.Analysis.Calculus.HigherPartials
 public import MathlibExt.Analysis.Calculus.MvPolynomial
-import Mathlib.Analysis.Analytic.Polynomial
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -32,20 +30,6 @@ namespace RationalCoordinateDerivatives
 
 variable {n : ℕ}
 local notation "P" => MvPolynomial (Fin n) ℝ
-
-/-- **Continuous differentiability off the zero set of the denominator.**
-For real multivariate polynomials $p,q$, the set where $q$ does not vanish is open, and there
-$p/q$ is continuously differentiable.
-
-Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.4, Exercise 8.4.7, p. 50, for a denominator not identically zero. Openness and the empty-domain
-case of a zero denominator polynomial are included here as derived conclusions. -/
-theorem contDiffOn_quotient (p q : P) : IsOpen {x | eval x q ≠ 0} ∧
-    ContDiffOn ℝ 1 (fun x => eval x p / eval x q) {x | eval x q ≠ 0} := by
-  have hp : ContDiff ℝ 1 (fun x => eval x p) := (AnalyticOnNhd.eval_mvPolynomial p).contDiff
-  have hq : ContDiff ℝ 1 (fun x => eval x q) := (AnalyticOnNhd.eval_mvPolynomial q).contDiff
-  exact ⟨isOpen_ne_fun hq.continuous continuous_const,
-    hp.contDiffOn.div hq.contDiffOn (fun _ h => h)⟩
 
 private theorem axis (p : P) (x : Fin n → ℝ) (i : Fin n) :
     HasDerivAt (fun t : ℝ => eval (x + t • Pi.single i (1 : ℝ)) p) (eval x (pderiv i p)) 0 := by
