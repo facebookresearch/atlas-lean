@@ -20,6 +20,7 @@ There is no nondegeneracy hypothesis on the individual coordinates; the bounds i
 
 - [Strongly Rayleigh generating polynomials and determinantal cylinder laws](binary-law-generating-models.md)
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Expectation under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/expectation.md)
 - [Covariance under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/covariance.md)
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Covariance derivative of a finite exponential tilt](finite-external-field-response.md): the exponential tilt and its moments.
