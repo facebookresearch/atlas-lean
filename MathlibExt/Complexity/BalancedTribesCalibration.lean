@@ -52,9 +52,9 @@ $\log(2)/2$ and $1+\log(2)$, and rejection exceeds one half by less than $p/(2(1
 The logarithm is natural.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 4.11, p. 96, and Proposition 4.12, p. 97.
-This quantifies the block-count and imbalance estimates; it does not state every asymptotic
-comparison in the proposition. -/
+May 2021 edition, Definition 4.11, p. 96, chooses the largest tribe count giving acceptance at
+most one half. Proposition 4.12, p. 97, states asymptotic size and imbalance estimates. The
+exact floor formula and the finite deficit and imbalance inequalities are proved here. -/
 theorem balanced_tribes_calibration (w : ℕ) (hw : 0 < w) :
     let p := 1/(2:ℝ)^w
     let s := ⌊log 2 / (-log (1-p))⌋₊
