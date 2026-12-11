@@ -57,9 +57,11 @@ positions. Fix $s$ erased positions and any symbol assignment on the rest. Write
 $a=\max\{q-1,0\}$. If $as<qd$, the number $M$ of compatible codewords satisfies
 $M\max\{qd-as,0\}\le qd$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.17, p. 157, using Theorem 4.4.1(2). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.17, p. 157, asks for the relative erasure-list
+bound and suggests the Plotkin bound (Theorem 4.4.1(2)). Here applying it to compatible words
+on the erased positions yields the integer inequality with gap $qd-(q-1)s$. -/
 theorem card_mul_gap_le [Fintype A] (C : Finset (Fin n → A)) (E : Finset (Fin n)) (y : Fin n → A)
     (hdist : ∀ w ∈ C, ∀ v ∈ C, w ≠ v → d ≤ hammingDist w v)
     (hgap : (Fintype.card A - 1) * E.card < Fintype.card A * d) :
