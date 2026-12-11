@@ -14,4 +14,4 @@ Let $R$ be a commutative ring with identity and $R'$ an $R$-algebra, that is, a 
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Proposition (10.23), p. 63, for conditions (1) to (4), whose proof of (4) ⇒ (1) applies the Determinant Trick, Theorem (10.2), p. 60; Definition (10.21), p. 63, for equations of integral dependence; (4.4), p. 18, for faithful modules.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Proposition (10.23), p. 63, for conditions (1) to (4), whose proof of (4) ⇒ (1) applies the Determinant Trick, Theorem (10.2), p. 60; Definition (10.21), p. 63, for equations of integral dependence; (4.4), p. 18, for faithful modules.
