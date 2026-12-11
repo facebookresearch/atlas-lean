@@ -80,9 +80,9 @@ theorem rescaledField_eq_smul {c : ℝ} (hc : 0 < c) (α β : ℝ) (f g : ℝ �
     field_simp [hc.ne', (sub_pos.mpr hw).ne']; ring
   · simp [rescaledField, physicalField, Pi.smul_apply, smul_eq_mul]
     field_simp [hc.ne', (sub_pos.mpr hw).ne']; ring
-  · change (1 - x 2 / c) * _ = (1 - x 2 / c) * _
-    congr 1
-    ring
+  · change (1 - x 2 / c) * (α * x 1 + (g (x 0) - β) * x 2) =
+      (1 - x 2 / c) * ((g (x 0) - β) * x 2 + α * x 1)
+    rw [add_comm (α * x 1)]
 
 private theorem sum_field (c α β : ℝ) (f g : ℝ → ℝ) (x : Fin 3 → ℝ) :
     rescaledField c α β f g x 0 + rescaledField c α β f g x 1 + rescaledField c α β f g x 2 =
@@ -164,7 +164,8 @@ private lemma inward {c α β M : ℝ} (hc : 0 < c) (ha : 0 ≤ α) (hb : 0 ≤ 
   · have hz : x 2 = c := he
     simp [faces, rescaledField, hz, hc.ne']
   · change x 0 + x 1 + x 2 = M at he
-    change rescaledField c α β f g x 0 + rescaledField c α β f g x 1 + rescaledField c α β f g x 2 ≤ 0
+    change rescaledField c α β f g x 0 + rescaledField c α β f g x 1 +
+      rescaledField c α β f g x 2 ≤ 0
     rw [sum_field]; linarith
 
 private lemma field_lipschitz {c α β : ℝ} {f g : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
@@ -172,7 +173,7 @@ private lemma field_lipschitz {c α β : ℝ} {f g : ℝ → ℝ} (hf : ContDiff
   apply ContDiff.locallyLipschitz (𝕂 := ℝ)
   apply contDiff_pi.2
   intro i
-  fin_cases i <;> simp [rescaledField] <;> fun_prop
+  fin_cases i <;> dsimp [rescaledField] <;> fun_prop
 
 /-- Suppose `c > 0`, `α,β ≥ 0` and `f,g : ℝ → ℝ` are continuously differentiable, zero at
 zero and nonnegative at one. Every initial triple in `0 ≤ S ≤ 1`, `u ≥ 0`, `0 ≤ w ≤ c`
@@ -195,7 +196,7 @@ theorem exists_unique_forward {c α β : ℝ} (hc : 0 < c) (ha : 0 ≤ α) (hb :
   have hbd := inward hc ha hb (le_max_left (1 + c) (x₀ 0 + x₀ 1 + x₀ 2)) hf0 hg0 hf1 hg1
   have hL := field_lipschitz (c := c) (α := α) (β := β) hf hg
   have hB : Bornology.IsBounded (polyhedron faces (bounds c M)) := by
-    apply (isBounded_Icc (a := (0 : Fin 3 → ℝ)) (b := fun _ ↦ M)).subset
+    apply (isCompact_Icc : IsCompact (Icc (0 : Fin 3 → ℝ) (fun _ ↦ M))).isBounded.subset
     intro z hz
     obtain ⟨⟨h0, _, h1, h2, _⟩, hsum⟩ := mem_cut.mp hz
     constructor <;> intro i <;> fin_cases i <;> simp <;> linarith
@@ -222,15 +223,18 @@ theorem finite_clock_of_clogging {c α β : ℝ} (hc : 0 < c) {f g : ℝ → ℝ
   have hu : Tendsto (fun s ↦ x s 1) atTop (𝓝 0) := tendsto_pi_nhds.mp hlim 1
   have hw : Tendsto (fun s ↦ x s 2) atTop (𝓝 c) := tendsto_pi_nhds.mp hlim 2
   have hlimA : Tendsto a atTop (𝓝 (g 1 - β)) := by
-    simpa [a, hc.ne'] using ((hu.const_mul α).add (((hg.tendsto.comp hS).sub_const β).mul hw)).div_const c
+    simpa [a, hc.ne'] using
+      ((hu.const_mul α).add (((hg.tendsto.comp hS).sub_const β).mul hw)).div_const c
   let k := (g 1 - β) / 2
   have hk : 0 < k := by dsimp [k]; linarith
-  have hevent : ∀ᶠ s in atTop, k < a s := hlimA (Ioi_mem_nhds (show k < g 1 - β by dsimp [k]; linarith))
+  have hevent : ∀ᶠ s in atTop, k < a s :=
+    hlimA (Ioi_mem_nhds (show k < g 1 - β by dsimp [k]; linarith))
   apply exists_clock_limit_of_speed_decay (q := q) (v := fun s ↦ -a s * q s) hk
   filter_upwards [hevent, eventually_ge_atTop (0 : ℝ)] with s hs hs0
   have hq : 0 ≤ q s := sub_nonneg.mpr ((div_le_one hc).2 (hΩ s hs0).2.2.2.2)
   refine ⟨hclock s hs0, ?_, hq, mul_le_mul_of_nonneg_right (neg_le_neg hs.le) hq⟩
-  convert ((((hasDerivAt_pi.mp (hx s hs0) 2).div_const c).const_sub 1)) using 1 <;>
-    simp [q, a, rescaledField] <;> ring
+  convert (((hasDerivAt_pi.mp (hx s hs0) 2).div_const c).const_sub 1) using 1
+  dsimp [q, a, rescaledField]
+  ring
 
 end BiofilmChemostat
