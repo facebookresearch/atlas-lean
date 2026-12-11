@@ -85,7 +85,7 @@ triple whose three leaves lie in that subset. Vertices outside it are isolated. 
 def ahoGraph {α : Type*} [DecidableEq α] (R : Set (Triplet α)) (C : Finset α) :
     SimpleGraph α :=
   SimpleGraph.fromRel fun x y =>
-    x ∈ C ∧ y ∈ C ∧ ∃ t ∈ R, t.x = x ∧ t.y = y ∧ t.z ∈ C
+    {x, y} ⊆ C ∧ ∃ t ∈ R, t.x = x ∧ t.y = y ∧ t.z ∈ C
 
 /-- All connected components of the restricted Aho graph, with duplicates removed. -/
 noncomputable def ahoComponents {α : Type*} [DecidableEq α]
@@ -381,7 +381,8 @@ private theorem ahoGraph_adj_of_informative {α : Type*} [DecidableEq α]
     (ahoGraph (informativeTriples G σ) C).Adj x b := by
   have hne : x ≠ b := fun heq => hcolour (congrArg σ heq)
   have hxyn : x ≠ y := fun heq => hcolour ((congrArg σ heq).trans hcol.symm)
-  rw [ahoGraph, SimpleGraph.fromRel_adj]
+  simp only [ahoGraph, SimpleGraph.fromRel_adj, Finset.insert_subset_iff,
+    Finset.singleton_subset_iff, and_assoc]
   exact ⟨hne, Or.inl ⟨hx, hb,
     ⟨⟨x, b, y⟩, ⟨hne, hxyn, hby, hcolour, hcol, hxb, hxy⟩, rfl, rfl, hy⟩⟩⟩
 
@@ -458,7 +459,8 @@ private theorem ahoGraph_edge_child {α : Type*} [Fintype α] [DecidableEq α]
     (hD : D ∈ childClusters H C) {x y : α}
     (hxy : (ahoGraph (informativeTriples G σ) C).Adj x y) (hxD : x ∈ D) : y ∈ D := by
   classical
-  rw [ahoGraph, SimpleGraph.fromRel_adj] at hxy
+  simp only [ahoGraph, SimpleGraph.fromRel_adj, Finset.insert_subset_iff,
+    Finset.singleton_subset_iff, and_assoc] at hxy
   rcases hxy.2 with ⟨hxC, _, t, ht, htx, hty, htz⟩ | ⟨_, hxC, t, ht, htx, hty, htz⟩
   · obtain ⟨E, hE, hxE, hyE, hzE⟩ := displays_informativeTriples hEx ht
     exact same_child_of_display_cluster hEx.1 hC hD hE hxC htz
@@ -547,15 +549,14 @@ private theorem subclusters_split {α : Type*} [DecidableEq α]
 private theorem build_eq_subclusters {α : Type*} [Fintype α] [DecidableEq α]
     {S : Type*} {H : Finset (Finset α)} {G : Digraph α} {σ : α → S}
     (hL : LeastResolved H G σ) (k : ℕ) {C : Finset α}
-    (hC : C ∈ H) (hbudget : C.card ≤ k) :
+    (hC : C ∈ H) (hne : C.Nonempty) (hbudget : C.card ≤ k) :
     build k (informativeTriples G σ) C = some (H.filter fun D => D ⊆ C) := by
   classical
   induction k generalizing C with
   | zero =>
-    have hpos := (hL.1.1.2.1 C hC).1.card_pos
+    have hpos := hne.card_pos
     omega
   | succ k ih =>
-    have hne := (hL.1.1.2.1 C hC).1
     by_cases hsingle : C.card = 1
     · rw [subclusters_singleton hL.1.1 hC hsingle]
       simp only [build, ite_eq_left hne, ite_eq_left hsingle]
@@ -567,7 +568,7 @@ private theorem build_eq_subclusters {α : Type*} [Fintype α] [DecidableEq α]
         rw [hparts] at hD
         obtain ⟨hDH, hDC, _⟩ := mem_childClusters.mp hD
         have hlt := Finset.card_lt_card hDC
-        exact ih hDH (by omega)
+        exact ih hDH (hL.1.1.2.1 D hDH).1 (by omega)
       have hsuccess : 1 < (ahoComponents (informativeTriples G σ) C).card ∧
           ∀ D ∈ ahoComponents (informativeTriples G σ) C,
             (build k (informativeTriples G σ) D).isSome := by
@@ -589,10 +590,11 @@ private theorem build_eq_subclusters {α : Type*} [Fintype α] [DecidableEq α]
       rw [hbi, hparts]
       exact subclusters_split hC
 
-private theorem ahoTree_eq_of_leastResolved {α : Type*} [Fintype α] [DecidableEq α]
+private theorem ahoTree_eq_of_leastResolved {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     {S : Type*} {H : Finset (Finset α)} {G : Digraph α} {σ : α → S}
     (hL : LeastResolved H G σ) : ahoTree (informativeTriples G σ) = some H := by
-  simpa [ahoTree] using build_eq_subclusters hL (Fintype.card α) hL.1.1.1 (by simp)
+  simpa [ahoTree] using
+    build_eq_subclusters hL (Fintype.card α) hL.1.1.1 Finset.univ_nonempty (by simp)
 
 /-- A finite nonempty vertex-coloured digraph with exactly `n` used colours is an
 `n`-coloured best match graph if and only if BUILD succeeds on its informative triples
