@@ -30,9 +30,11 @@ private abbrev stopRule : ContextFreeRule Bool Bool := ⟨true, []⟩
 /-- **Binary blocks with a half-open length constraint.** A word has an initial block of $n$
 zeros followed by $m$ ones, where $2m\le n<3m$; `false` denotes zero.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(k), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(k), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar for the two-block language with $2m≤n<3m$. The binary-list
+language is defined here. -/
 def intervalBlockLanguage : Language Bool :=
   {w | ∃ n m : ℕ, 2 * m ≤ n ∧ n < 3 * m ∧ w = List.replicate n false ++ List.replicate m true}
 
@@ -114,9 +116,11 @@ private theorem outer_gen (r s : ℕ) : Gen false (blocks (3*r + 2*(s+1)) (r+s+1
 /-- **Exact language of the interval-block grammar.** Its terminal words are precisely
 $0^n1^m$ with $2m\le n<3m$, including the lower endpoint but not the upper one.
 
-Source: Grammar chosen here for Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(k), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(k), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar subject to the half-open length constraint. The displayed
+productions and their soundness and completeness proof are supplied here. -/
 theorem intervalBlockGrammar_language : intervalBlockGrammar.language = intervalBlockLanguage := by
   apply le_antisymm (language_le_of_valuation phase_sound)
   rintro _ ⟨n, m, hlo, hhi, rfl⟩
@@ -130,18 +134,22 @@ theorem intervalBlockGrammar_language : intervalBlockGrammar.language = interval
 /-- **Two blocks in the specified length interval form a context-free language.** There is
 an ordinary CFG generating exactly $0^n1^m$ for $2m\le n<3m$.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(k), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(k), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar for this interval of block lengths. Context-freeness is proved
+here with the explicit grammar. -/
 theorem intervalBlockLanguage_isContextFree : intervalBlockLanguage.IsContextFree :=
   ⟨intervalBlockGrammar, intervalBlockGrammar_language⟩
 
 /-- **Endpoint test for ordered binary blocks.** The word $0^n1^m$ belongs to the interval-block
 language exactly if $2m\le n$ and $n<3m$.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(k), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(k), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise specifies the lower-inclusive, upper-exclusive length constraint and asks for a
+grammar. The membership test for ordered blocks is proved here. -/
 theorem mem_intervalBlockLanguage_iff (n m : ℕ) :
     List.replicate n false ++ List.replicate m true ∈ intervalBlockLanguage ↔
       2 * m ≤ n ∧ n < 3 * m := by
