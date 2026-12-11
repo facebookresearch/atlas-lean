@@ -149,16 +149,18 @@ theorem length_eq_card_add_weight {S : Finset α} {F G : Drawing α} {xs : List 
   | last => simp
   | delete hx _ _ ih =>
     have hc := Finset.card_erase_add_one hx
-    simp only [List.length_cons, List.countP_cons, Bool.false_eq_true, ↓reduceIte] at *
+    simp [List.countP_cons]
     omega
   | cut _ _ _ ih =>
-    simp only [List.length_cons, List.countP_cons, ↓reduceIte] at *
+    simp [List.countP_cons]
     omega
 
+omit [DecidableEq α] in
 private theorem labels_glue (l r : Option (PlaneTree α)) :
     labels (asForest (glue l r)) = labels (asForest l) + labels (asForest r) := by
   cases l <;> cases r <;> simp [labels, asForest, glue, PlaneTree.leaves]
 
+omit [DecidableEq α] in
 private theorem labels_keep (P : α → Prop) [DecidablePred P] (t : PlaneTree α) :
     labels (asForest (keep P t)) = t.leaves.filter P := by
   induction t with
@@ -178,9 +180,12 @@ private theorem labels_erase {F : Drawing α} {S : Finset α} (h : labels F = S.
 private theorem labels_cutPendant {F : Drawing α} {S : Finset α} (h : labels F = S.val)
     {x : α} (hx : x ∈ S) : labels (cutPendant F x) = S.val := by
   change (.leaf x ::ₘ eraseLeaf F x).bind PlaneTree.leaves = S.val
-  rw [Multiset.cons_bind, PlaneTree.leaves, Multiset.singleton_add, labels_erase h, Finset.erase_val]
+  rw [Multiset.cons_bind, PlaneTree.leaves, Multiset.singleton_add]
+  change x ::ₘ labels (eraseLeaf F x) = S.val
+  rw [labels_erase h, Finset.erase_val]
   exact Multiset.cons_erase hx
 
+omit [DecidableEq α] in
 private theorem leaf_of_singleton {t : PlaneTree α} {x : α} (h : t.leaves = {x}) :
     t = .leaf x := by
   cases t with
@@ -192,6 +197,7 @@ private theorem leaf_of_singleton {t : PlaneTree α} {x : α} (h : t.leaves = {x
     simp only [PlaneTree.leaves, Multiset.card_add, Multiset.card_singleton] at hc
     omega
 
+omit [DecidableEq α] in
 private theorem forest_eq_zero {F : Drawing α} (h : labels F = 0) : F = 0 := by
   by_contra hn
   obtain ⟨t, ht⟩ := Multiset.exists_mem_of_ne_zero hn
@@ -199,6 +205,7 @@ private theorem forest_eq_zero {F : Drawing α} (h : labels F = 0) : F = 0 := by
   have hm : x ∈ labels F := Multiset.mem_bind.mpr ⟨t, ht, hx⟩
   simp [h] at hm
 
+omit [DecidableEq α] in
 private theorem forest_of_singleton {F : Drawing α} {x : α} (h : labels F = {x}) :
     F = {.leaf x} := by
   have hx : x ∈ labels F := h ▸ Multiset.mem_singleton_self x
@@ -215,6 +222,7 @@ private theorem forest_of_singleton {F : Drawing α} {x : α} (h : labels F = {x
   simp [labels] at h
   simp [leaf_of_singleton h]
 
+omit [DecidableEq α] in
 private theorem pair_below (t : PlaneTree α) (h : t.leaves.Nodup) :
     (∃ x, t = .leaf x) ∨ ∃ x y, x ≠ y ∧ x ∈ t.leaves ∧ y ∈ t.leaves ∧
       ∃ p, t.subtreeAt p = some (.node (.leaf x) (.leaf y)) := by
@@ -224,7 +232,7 @@ private theorem pair_below (t : PlaneTree α) (h : t.leaves.Nodup) :
     obtain ⟨h₁, h₂, hd⟩ := Multiset.nodup_add.mp h
     rcases hl h₁ with ⟨a, rfl⟩ | ⟨a, b, hn, ha, hb, p, hp⟩
     · rcases hr h₂ with ⟨b, rfl⟩ | ⟨a', b, hn, ha, hb, p, hp⟩
-      · exact .inr ⟨a, b, fun hab => by simpa [hab, PlaneTree.leaves] using hd,
+      · exact .inr ⟨a, b, fun hab => by simp [hab, PlaneTree.leaves] at hd,
           by simp [PlaneTree.leaves], by simp [PlaneTree.leaves], [], rfl⟩
       · exact .inr ⟨a', b, hn, Multiset.mem_add.mpr (.inr ha), Multiset.mem_add.mpr (.inr hb),
           true :: p, hp⟩
@@ -237,7 +245,8 @@ private theorem isolated_or_cherry {F : Drawing α} {S : Finset α} (h : labels 
   have hm : w ∈ labels F := h ▸ hw
   obtain ⟨t, ht, _⟩ := Multiset.mem_bind.mp hm
   obtain ⟨R, rfl⟩ := Multiset.exists_cons_of_mem ht
-  have hd : (t.leaves + labels R).Nodup := by simpa [labels] using h.symm ▸ S.nodup
+  have hlabels : (labels (t ::ₘ R)).Nodup := h.symm ▸ S.nodup
+  have hd : (t.leaves + labels R).Nodup := by simpa [labels] using hlabels
   rcases pair_below t (Multiset.nodup_add.mp hd).1 with ⟨x, rfl⟩ | ⟨x, y, hn, hx, hy, p, hp⟩
   · exact .inl ⟨x, Multiset.mem_cons_self ..⟩
   · exact .inr ⟨x, y, hn, t, Multiset.mem_cons_self .., hx, hy, p, _, hp,
@@ -251,6 +260,7 @@ private theorem cherry_mem {F : Drawing α} {x y : α} (h : IsCherry F x y) : x 
   obtain ⟨_, t, ht, hx, _⟩ := h
   exact Multiset.mem_bind.mpr ⟨t, ht, hx⟩
 
+omit [DecidableEq α] in
 private theorem isolated_mem {F : Drawing α} {x : α} (h : isolated F x) : x ∈ labels F :=
   Multiset.mem_bind.mpr ⟨_, h, Multiset.mem_singleton_self x⟩
 
@@ -264,8 +274,8 @@ theorem exists_picking (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
   classical
   by_cases hcard : S.card = 1
   · obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp hcard
-    exact ⟨[], x, forest_of_singleton hf ▸ forest_of_singleton hg ▸ Picking.last x⟩
-  have rec (x : α) (hx : x ∈ S) (F' G' : Drawing α)
+    exact ⟨[], x, by rw [forest_of_singleton hf, forest_of_singleton hg]; exact .last x⟩
+  have shrink (x : α) (hx : x ∈ S) (F' G' : Drawing α)
       (hf' : labels F' = S.val) (hg' : labels G' = S.val) := by
     have hsize := Finset.card_erase_add_one hx
     have hpos := Finset.card_pos.mpr hne
@@ -274,7 +284,7 @@ theorem exists_picking (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
       (labels_erase hf' x) (labels_erase hg' x)
   have del (x : α) (hx : x ∈ S) (ha : (∃ y, IsCherry F x y ∧ IsCherry G x y) ∨
       isolated F x ∨ isolated G x) : ∃ xs z, Picking S F G xs z := by
-    obtain ⟨xs, z, tail⟩ := rec x hx F G hf hg
+    obtain ⟨xs, z, tail⟩ := shrink x hx F G hf hg
     exact ⟨_, z, .delete hx ha tail⟩
   by_cases hi : ∃ x, isolated F x ∨ isolated G x
   · obtain ⟨x, hx⟩ := hi
@@ -288,7 +298,7 @@ theorem exists_picking (S : Finset α) (F G : Drawing α) (hne : S.Nonempty)
   have doCut (a b : α) (hab : IsCherry F a b) (ha : conflict G a b ∨ unpaired G a b) :
       ∃ xs z, Picking S F G xs z := by
     have hx : a ∈ S := hf ▸ cherry_mem hab
-    obtain ⟨xs, z, tail⟩ := rec a hx (cutPendant F a) G (labels_cutPendant hf hx) hg
+    obtain ⟨xs, z, tail⟩ := shrink a hx (cutPendant F a) G (labels_cutPendant hf hx) hg
     have cut : CherryCut F G a (cutPendant F a) G := ⟨b, hab, .inl ⟨ha, rfl, .inl rfl⟩⟩
     exact ⟨_, z, .cut hx (.inl cut) (.delete hx (.inr (.inl (Multiset.mem_cons_self ..))) tail)⟩
   by_cases hcx : inCherry G x
