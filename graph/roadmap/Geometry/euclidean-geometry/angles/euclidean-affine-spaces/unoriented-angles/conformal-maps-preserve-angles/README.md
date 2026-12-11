@@ -2,6 +2,12 @@
 
 Let a map between real inner product spaces have real Fréchet derivative $L$ at $x$. If the map is conformal there, meaning its derivative is a nonzero real multiple of a linear isometry into the target, then $L$ preserves the unoriented angle between any two input vectors, including zero vectors.
 
+## Idea
+
+At a point, the derivative tells us where the two input vectors go. The angle to compare is the one between these two derivative images, not between the images of three separated points.
+
+Source: [Mathlib, `InnerProductGeometry.ConformalAt.preserves_angle`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/Conformal.lean#L33 "InnerProductGeometry.ConformalAt.preserves_angle").
+
 ## Statements
 
 - [The derivative of a conformal map preserves angles](the-derivative-of-a-conformal-map-preserves-angles.md)
