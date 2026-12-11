@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.MultivaluedDependencies
-import Mathlib.Tactic
 
 /-!
 # Project-join normal form implies fourth normal form, which implies BCNF
@@ -39,7 +38,8 @@ and private lemmas are helpers, with `--` comments.
 
 * Implication is that of `ImpliesFD` and `ImpliesJD`: over the relations over `U` with values in
   a type `D` that satisfy `F` on `U` and every join dependency of `J`. When `D` has at most one
-  value every functional dependency is implied, and both normal forms hold trivially.
+  value, every functional dependency with both sides in `U` is implied once every join dependency
+  of `J` is over `U`, and fourth normal form then holds.
 * Boyce–Codd normal form is stated twice: as the source's condition on the implied functional
   dependencies, which is the first clause of `IsFourthNF`, and as `IsBCNF` for the set of implied
   functional dependencies with both sides in `U`.
@@ -143,8 +143,9 @@ finite set of attributes and $\Sigma$ a set of dependencies over $U$: a finite s
 functional dependencies and a finite set $J$ of join dependencies over $U$, multivalued
 dependencies entering $J$ as binary join dependencies. Write $\Sigma \models \sigma$ when the
 dependency $\sigma$, with its attributes in $U$, holds in every relation over $U$ with values in a
-fixed type $D$ that satisfies $F$ on $U$ and every join dependency of $J$, and call $X \subseteq U$
-a *superkey* when $\Sigma \models X \to U$. Then:
+fixed type $D$ that satisfies $F$ on $U$ (every functional dependency derivable from $F$ with both
+sides in $U$ holds in it) and every join dependency of $J$, and call $X \subseteq U$ a *superkey*
+when $\Sigma \models X \to U$. Then:
 
 1. if $(U, \Sigma)$ is in project-join normal form, that is, every join dependency over $U$
    implied by $\Sigma$ holds in every relation over $U$ with values in $D$ that satisfies every
