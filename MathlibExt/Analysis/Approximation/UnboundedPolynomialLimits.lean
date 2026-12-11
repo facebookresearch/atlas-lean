@@ -10,6 +10,7 @@ module
 public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Topology.MetricSpace.UniformConvergence
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Uniform polynomial approximation on unbounded real sets
@@ -87,12 +88,11 @@ theorem uniform_polynomial_limit_iff_eqOn_unbounded {s : Set ℝ} (hs : ¬ IsBou
     refine ⟨fun _ => q, Metric.tendstoUniformlyOn_iff.mpr fun ε hε => ?_⟩
     exact Eventually.of_forall fun _ x hx => by simpa only [hq hx, dist_self] using hε
 
-/-- **The real exponential is not a uniform polynomial limit on the real line.**
-There is no sequence of real polynomials that converges uniformly to $x\mapsto e^x$ on all of
-$\mathbb R$.
+/-- **Real-coefficient polynomials cannot approximate the exponential uniformly on the line.**
+No sequence of real polynomials converges uniformly to $x\mapsto e^x$ on $\mathbb R$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.2, p. 189. -/
+Exercise 11.7.2, p. 189, restricted here to real coefficients. -/
 theorem not_exists_tendstoUniformly_polynomial_exp :
     ¬ ∃ p : ℕ → ℝ[X], TendstoUniformly (fun n => (p n).eval) Real.exp atTop := by
   rintro ⟨p, hp⟩
@@ -108,5 +108,32 @@ theorem not_exists_tendstoUniformly_polynomial_exp :
   have h1 : Real.exp 1 = q.eval 1 := he (mem_univ (1 : ℝ))
   rw [hC, eval_C] at h0 h1
   exact zero_ne_one (Real.exp_injective (h0.trans h1.symm))
+
+private theorem real_part_poly (p : ℂ[X]) :
+    ∃ q : ℝ[X], ∀ x : ℝ, q.eval x = (p.eval (x : ℂ)).re := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq =>
+    obtain ⟨r, hr⟩ := hp
+    obtain ⟨s, hs⟩ := hq
+    exact ⟨r + s, fun x => by simp [hr, hs]⟩
+  | monomial n z =>
+    exact ⟨monomial n z.re, fun x => by simp [eval_monomial, ← Complex.ofReal_pow, Complex.mul_re]⟩
+
+/-- **Complex polynomials cannot approximate the exponential uniformly on the real line.**
+No sequence of polynomials with complex coefficients, evaluated at real $x$, converges uniformly
+on all of $\mathbb R$ to $x\mapsto e^x$, viewed as a complex-valued function.
+
+Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
+Exercise 11.7.2, p. 189; see p. 184 for the complex polynomial algebra on a real interval. -/
+theorem not_exists_tendstoUniformly_complex_polynomial_exp :
+    ¬ ∃ p : ℕ → ℂ[X], TendstoUniformly (fun n (x : ℝ) => (p n).eval (x : ℂ))
+      (fun x : ℝ => (Real.exp x : ℂ)) atTop := by
+  rintro ⟨p, hp⟩
+  choose q hq using fun n => real_part_poly (p n)
+  apply not_exists_tendstoUniformly_polynomial_exp
+  refine ⟨q, ?_⟩
+  have h := Complex.reCLM.uniformContinuous.comp_tendstoUniformly hp
+  change TendstoUniformly (fun n (x : ℝ) => ((p n).eval (x : ℂ)).re) Real.exp atTop at h
+  simpa only [← hq] using h
 
 end Polynomial

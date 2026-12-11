@@ -34,3 +34,11 @@ example {p : ℕ → ℝ[X]} (h : TendstoUniformlyOn (fun n => (p n).eval) abs a
 -- In particular, increasing the degree at every step does not help on the entire line.
 example : ¬ TendstoUniformly (fun n : ℕ => ((X : ℝ[X]) ^ n).eval) Real.exp atTop :=
   fun h => not_exists_tendstoUniformly_polynomial_exp ⟨_, h⟩
+
+-- The nonzero imaginary coefficient persists even if its size tends to zero. The inputs
+-- to the polynomials are real; no assertion about convergence on the complex plane is needed.
+example : ¬ TendstoUniformly (fun (n : ℕ) (x : ℝ) =>
+    ((X : ℂ[X]) ^ (n + 1) + C (Complex.I / (n + 1 : ℂ))).eval (x : ℂ))
+    (fun x : ℝ => (Real.exp x : ℂ)) atTop :=
+  fun h => not_exists_tendstoUniformly_complex_polynomial_exp
+    ⟨fun n => X ^ (n + 1) + C (Complex.I / (n + 1 : ℂ)), h⟩
