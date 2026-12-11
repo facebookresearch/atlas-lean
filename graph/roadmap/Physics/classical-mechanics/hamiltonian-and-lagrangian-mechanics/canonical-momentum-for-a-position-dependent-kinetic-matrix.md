@@ -13,11 +13,12 @@ The inverse matrix acts on the difference $p-A(q)$, not on the canonical momentu
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md): both $q$ and the velocity coordinates are real $n$-tuples; $p$ and $A$ are the corresponding covector coordinates.
+- [Quadratic form of a matrix](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/15-and-290-theorems/eval-q-2.md): at fixed $q$ the kinetic term is half the real quadratic form of $G(q)$; positive definiteness means $w^{\mathsf T}G(q)w>0$ for every nonzero $w$.
 - [Legendre transform and hyperregular Lagrangians](variational-mechanics-and-noether-theory/legendre-transform-and-hyperregular-lagrangian.md): the canonical momentum is the derivative with respect to velocity at fixed position. The Hamiltonian is $p^{\mathsf T}v-L$ evaluated at the velocity with that momentum.
 
 ## Proof depends on
 
-- [Coordinate Derivative](coordinate-derivative.md): differentiate at fixed $q$ in the velocity direction $e_j$. The two terms obtained from the quadratic form agree by symmetry of $G(q)$, giving $(G(q)v)_j$; the linear term adds $A_j(q)$.
+- [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): hold $q$ fixed and differentiate $v_i v_k$ in the velocity coordinate $v_j$. The quadratic term contributes $\tfrac12[(Gv)_j+(G^{\mathsf T}v)_j]=(Gv)_j$ by symmetry, and the linear term contributes $A_j$. No derivative of $G$ with respect to $q$ occurs.
 - [A positive definite operator is invertible](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/likelihood-inference-with-a-vector-parameter/is-unit-of-inner-self-pos.md): positive definiteness makes the kinetic matrix invertible at each $q$. Insert $v=G(q)^{-1}(p-A(q))$ into the Legendre transform; the linear velocity term cancels against its contribution to $p^{\mathsf T}v$.
 
 ## Sources
@@ -26,4 +27,4 @@ The inverse matrix acts on the difference $p-A(q)$, not on the canonical momentu
 
 ## Related topics
 
-- [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](charged-particle-in-an-electromagnetic-field.md): for a Cartesian charged particle, the kinetic matrix is $mI$. That page also allows time-dependent electromagnetic potentials and treats the resulting motion; here the kinetic matrix may vary with position and need not be diagonal.
+- [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](charged-particle-in-an-electromagnetic-field.md): in the time-independent Cartesian case the correspondence is $G=mI$, $A=eA_{\rm em}$ and $V=e\phi$. That page also treats time-dependent fields and the resulting motion; here the kinetic matrix may vary with position.
