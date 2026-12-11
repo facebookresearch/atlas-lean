@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.PiecewiseContractionIFNetwork
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the piecewise contraction of integrate-and-fire networks -/
@@ -27,6 +28,32 @@ private def passive : Network 1 where
   integrable_g := fun _ _ => intervalIntegrable_const
   leak_le := by simp
   integrable_input := by simp
+
+private def spikeCurrent (h : List (Fin 1 → Bool)) (k : Fin 1) : ℝ :=
+  match h with
+  | [] => 0
+  | b :: _ => if b k then 1 else 0
+
+private def spikeDriven : Network 1 :=
+  { passive with
+    i := fun h k _ => spikeCurrent h k
+    integrable_input := by
+      intro h k
+      change IntervalIntegrable
+        (fun s : ℝ => spikeCurrent h k * Real.exp (-(∫ _ in s..1, (1 : ℝ)))) volume 0 1
+      simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one, neg_sub]
+      exact (continuous_const.mul (Real.continuous_exp.comp
+        (continuous_id.sub continuous_const))).intervalIntegrable _ _ }
+
+-- At threshold the new firing bit switches the unit current on, even though the past is empty.
+-- The initial voltage is erased but the weighted input has strictly positive mass.
+example : (spikeDriven.run (fun _ => 1) 1).2 0 = 1 - Real.exp (-1) ∧
+    0 < (spikeDriven.run (fun _ => 1) 1).2 0 := by
+  have hv : (spikeDriven.run (fun _ => 1) 1).2 0 = 1 - Real.exp (-1) := by
+    simp [Network.run, Network.step, Network.factor, Network.input, firing, spikeDriven,
+      passive, spikeCurrent, neg_sub]
+  rw [hv]
+  exact ⟨rfl, sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))⟩
 
 -- A reset retains the current of this very step, with no assumption that the input vanishes.
 example (D : Network 1) (h : List (Fin 1 → Bool)) (x : Fin 1 → ℝ) (hx : x 0 = D.θ) :

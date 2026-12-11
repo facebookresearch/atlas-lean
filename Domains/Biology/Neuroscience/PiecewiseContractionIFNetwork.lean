@@ -200,6 +200,25 @@ theorem Network.existsUnique_atom (lo hi : ℝ) (n : ℕ) (x : Fin N → ℝ)
   rintro h ⟨ht, hm⟩
   simpa only [ht] using ((D.mem_atom_iff _ _ _ _).mp hm).2.symm
 
+/-- Suppose the threshold-selected step keeps a voltage in `[lo,hi]ᴺ` whenever its pair of
+past history and present voltage is reached from that box and the present voltage is in the
+box. Then the box is compact and every finite-time flow preserves it. No condition is imposed
+on a voltage paired with a history it cannot have at that time.
+
+Sources: Cessac and Viéville (2008), §2 (phase space) and Eqs. (26)–(27),
+doi:10.3389/neuro.10.002.2008; the reachable-step criterion is derived here. -/
+theorem Network.compact_invariant_box_of_reachable_steps (lo hi : ℝ)
+    (hstep : ∀ h v, (∃ x ∈ Icc (fun _ => lo) (fun _ => hi), ∃ n, D.run x n = (h, v)) →
+      v ∈ Icc (fun _ => lo) (fun _ => hi) →
+      D.step h (firing D.θ v) v ∈ Icc (fun _ => lo) (fun _ => hi)) :
+    IsCompact (Icc (fun _ : Fin N => lo) (fun _ => hi)) ∧
+      ∀ n, MapsTo (fun x => (D.run x n).2) (Icc (fun _ => lo) (fun _ => hi))
+        (Icc (fun _ => lo) (fun _ => hi)) := by
+  refine ⟨isCompact_Icc, fun n x hx => ?_⟩
+  induction n with
+  | zero => exact hx
+  | succ n ih => exact hstep _ _ ⟨x, hx, n, rfl⟩ ih
+
 /-- If each threshold-selected step preserves the voltage box for every past history, then
 the box is compact and every finite-time flow takes the box into itself.
 
@@ -210,11 +229,8 @@ theorem Network.compact_invariant_box (lo hi : ℝ)
       (Icc (fun _ => lo) (fun _ => hi)) (Icc (fun _ => lo) (fun _ => hi))) :
     IsCompact (Icc (fun _ : Fin N => lo) (fun _ => hi)) ∧
       ∀ n, MapsTo (fun x => (D.run x n).2) (Icc (fun _ => lo) (fun _ => hi))
-        (Icc (fun _ => lo) (fun _ => hi)) := by
-  refine ⟨isCompact_Icc, fun n x hx => ?_⟩
-  induction n with
-  | zero => exact hx
-  | succ n ih => exact hstep _ ih
+        (Icc (fun _ => lo) (fun _ => hi)) :=
+  D.compact_invariant_box_of_reachable_steps lo hi fun h _ _ hv => hstep h hv
 
 /-- The branch multiplier in direction `k` is the product of the successive one-step factors,
 starting with one for the empty prefix. Any spike of `k` contributes a zero factor.
@@ -443,9 +459,11 @@ def Network.meanLog (ω : ℕ → Fin N → Bool) (k : Fin N) (t : ℕ) : ℝ :=
   (∑ s ∈ Finset.range (t + 1), Real.log (D.gamma (rasterPrefix ω (s + 1)) k)) / (t + 1 : ℝ)
 
 /-- If `k` never fires along `ω`, its finite-time normalized log Jacobian multiplier is exactly
-the mean of the one-step log attenuations, including at time zero.
+the mean of the one-step log attenuations. Silence includes step zero: a spike then makes the
+first factor zero and hence every subsequent product from the initial state zero.
 
-Sources: Cessac and Viéville (2008), Proposition 2(2), doi:10.3389/neuro.10.002.2008. -/
+Sources: Cessac and Viéville (2008), Eq. (25) and Proposition 2(2), doi:10.3389/neuro.10.002.2008.
+The zero-inclusive finite-time identity is derived here from the product. -/
 theorem Network.log_gain_of_silent (ω : ℕ → Fin N → Bool) (k : Fin N)
     (hs : ∀ s, ω s k = false) (t : ℕ) :
     Real.log (D.gain (rasterPrefix ω (t + 1)) k) / (t + 1 : ℝ) = D.meanLog ω k t := by
@@ -453,13 +471,14 @@ theorem Network.log_gain_of_silent (ω : ℕ → Fin N → Bool) (k : Fin N)
   rw [Real.log_prod fun s _ => (D.gamma_bounds _ k).1.ne']
   rfl
 
-/-- If a neuron is silent at every time and `λ` is any accumulation value of its normalized
+/-- If a neuron is silent from step zero and `λ` is any accumulation value of its normalized
 log Jacobian multipliers, then `liminf meanLog ≤ λ ≤ limsup meanLog ≤ log K = -1/τ < 0`.
-Extended reals allow divergence to negative infinity; no existence of an ordinary limit is
-assumed. In particular the bound holds for the directional Lyapunov exponent when it exists.
+A spike at step zero would erase that neuron's initial voltage in every nonempty prefix of its
+raster. Extended reals allow divergence to negative infinity; no ordinary limit is assumed.
+In particular the bound holds for the directional Lyapunov exponent when it exists.
 
 Sources: Cessac and Viéville (2008), Eqs. (15), (23), Proposition 2(2),
-doi:10.3389/neuro.10.002.2008. -/
+doi:10.3389/neuro.10.002.2008; the extended-real accumulation-value formulation is derived here. -/
 theorem Network.silent_exponent_bounds (ω : ℕ → Fin N → Bool) (k : Fin N)
     (hs : ∀ s, ω s k = false) {l : EReal}
     (hl : MapClusterPt l atTop (fun t : ℕ =>
