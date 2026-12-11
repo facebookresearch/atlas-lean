@@ -180868,7 +180868,7 @@
 "ProbabilityTheory.KolmogorovThreeSeries.truncationFun_eq_zero_of_abs_gt": "67281685618d7c91",
 "ProbabilityTheory.KolmogorovThreeSeries.truncationFun_nonneg_of_nonneg": "441be7922b041164",
 "ProbabilityTheory.KolmogorovThreeSeries.variance_truncatedRV_le": "47d992bdccb1327e",
-"ProbabilityTheory.Lamperti.persistence_rate": "002487363662e1bf",
+"ProbabilityTheory.Lamperti.persistence_rate": "1e27016d6e6aae74",
 "ProbabilityTheory.LindebergConditionTriangular": "4ee102a18564c8ee",
 "ProbabilityTheory.LocalSimilarity.abs_score": "752001d3612d7b00",
 "ProbabilityTheory.LocalSimilarity.abs_sum_sub_normalTailEstimate_le": "123dd787863249ff",
