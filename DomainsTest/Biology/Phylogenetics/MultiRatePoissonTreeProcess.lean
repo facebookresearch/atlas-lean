@@ -90,14 +90,15 @@ example : 0 < (Delimitation.stop tree).proposal cut ∧ 0 < cut.proposal (.stop 
 -- A positive-weight proposal on the four-tip tree can actually be accepted.
 example : 0 < (Delimitation.stop tree).acceptance cut := by
   have n : (branchLengths tree).card = 6 := by norm_num [tree, cherry, branchLengths]
-  have weight (d : Delimitation tree) (hk : d.rateCount .multi + 1 < 6) : 0 < d.correctedWeight := by
+  have weight (d : Delimitation tree) (hk : d.rateCount .multi + 1 < 6) :
+      0 < d.correctedWeight := by
     simp [Delimitation.correctedWeight, Delimitation.aicc, n, hk, Real.exp_pos]
   have hw₁ : 0 < (Delimitation.stop tree).correctedWeight := weight _ (by
     norm_num [tree, cherry, Delimitation.rateCount, Delimitation.blocks, Delimitation.speciation,
       Delimitation.species, branchLengths])
   have hw₂ : 0 < cut.correctedWeight := weight _ (by
-    norm_num [cut, tree, cherry, Delimitation.rateCount, Delimitation.blocks, Delimitation.speciation,
-      Delimitation.species, branchLengths])
+    norm_num [cut, tree, cherry, Delimitation.rateCount, Delimitation.blocks,
+      Delimitation.speciation, Delimitation.species, branchLengths])
   exact lt_min zero_lt_one (mul_pos (div_pos hw₂ hw₁) (div_pos
     (Delimitation.proposal_pos_of_neighbor (.inr .root))
     (Delimitation.proposal_pos_of_neighbor (.inl .root))))
@@ -124,7 +125,7 @@ example : let root : Delimitation (cherry 1) := .stop _
     | right _ h => cases h
   have hne : o ≠ z := by intro h; cases h
   norm_num [Delimitation.proposal, Delimitation.moveMass, Delimitation.moveTargets, hall,
-    Finset.filter_insert, hzz, hoz, hzo, hoo, hne, Ne.symm hne]
+    Finset.filter_insert, Finset.filter_singleton, hzz, hoz, hzo, hoo, hne, Ne.symm hne]
 
 -- No moves exist at a single tip: the entire row mass stays there.
 example (a : Unit) : (Delimitation.stop (.leaf a)).proposal (.stop _) = 1 := by
