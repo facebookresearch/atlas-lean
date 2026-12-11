@@ -1,0 +1,135 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.ProbabilityGeneratingFunction
+public import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+/-!
+# Lamperti's power-law offspring generating function
+
+The finite-mean law of exponent between one and two is specified by its PGF on the unit
+interval. Generalized binomial coefficients describe its expansion at zero.
+-/
+
+@[expose] public section
+
+open MeasureTheory Set Filter Real
+open scoped Topology
+
+namespace MathlibExt.Probability
+
+/-- The Lamperti PGF condition for a measure $\nu$ on offspring counts: $1<\gamma<2$,
+$0<C$, $\mu-1<C<\mu/\gamma$ and $\int z^k\,d\nu(k)=1-\mu(1-z)+C(1-z)^\gamma$ for
+$0\le z\le1$. The condition is used with a probability measure; positivity of $C$ excludes
+the affine, finite-variance case.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Model 2. -/
+structure HasLampertiPGF (ν : Measure ℕ) (μ C γ : ℝ) : Prop where
+  exponent : γ ∈ Ioo 1 2
+  coefficient_pos : 0 < C
+  coefficient_lower : μ - 1 < C
+  coefficient_upper : C < μ / γ
+  pgf_eq : EqOn (pgf id ν) (fun z => 1 - μ * (1 - z) + C * (1 - z) ^ γ) (Icc 0 1)
+
+/-- For a measure with Lamperti PGF ($1<\gamma<2$, $C>0$, $\mu-1<C<\mu/\gamma$), the real
+mass of zero offspring is $1-\mu+C$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, equation (2). -/
+theorem HasLampertiPGF.mass_zero {ν : Measure ℕ} {μ C γ : ℝ} (h : HasLampertiPGF ν μ C γ) :
+    ν.real {0} = 1 - μ + C := by
+  have he := h.pgf_eq (show (0 : ℝ) ∈ Icc 0 1 by simp)
+  simpa [pgf_zero id ν measurable_id] using he
+
+/-- For real $\mu,C,\gamma$ and $|z|<1$, the series whose $n$-th coefficient is
+$(1-\mu)\mathbf1_{n=0}+\mu\mathbf1_{n=1}+C(-1)^n\binom{\gamma}{n}$ sums at $z$ to
+$1-\mu(1-z)+C(1-z)^\gamma$. This power-series identity needs no probability assumptions.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, equation (2);
+generalized binomial-series form derived here. -/
+theorem lamperti_binomial_series (μ C γ : ℝ) {z : ℝ} (hz : |z| < 1) :
+    HasSum (fun n : ℕ => ((if n = 0 then 1 - μ else 0) + (if n = 1 then μ else 0) +
+      C * (-1) ^ n * Ring.choose γ n) * z ^ n) (1 - μ * (1 - z) + C * (1 - z) ^ γ) := by
+  have he : -z ∈ Metric.eball (0 : ℝ) 1 := by simpa [eNorm_eq_nnNorm] using! hz
+  have hb := (Real.one_add_rpow_hasFPowerSeriesOnBall_zero (a := γ)).hasSum he
+  have h₀ : HasSum (fun n : ℕ => (if n = 0 then 1 - μ else 0) * z ^ n) (1 - μ) := by
+    simpa using (hasSum_single (f := fun n : ℕ => (if n = 0 then 1 - μ else 0) * z ^ n) 0
+      (fun n hn => by simp [hn]))
+  have h₁ : HasSum (fun n : ℕ => (if n = 1 then μ else 0) * z ^ n) (μ * z) := by
+    simpa using (hasSum_single (f := fun n : ℕ => (if n = 1 then μ else 0) * z ^ n) 1
+      (fun n hn => by simp [hn]))
+  convert (h₀.add h₁).add (hb.mul_left C) using 1
+  · ext n
+    simp [binomialSeries, FormalMultilinearSeries.ofScalars_apply_eq, Pi.add_apply,
+      neg_eq_neg_one_mul, mul_pow, smul_eq_mul]
+    ring
+  · simp only [zero_add, ← sub_eq_add_neg]
+    ring
+
+/-- For a probability measure on offspring counts with Lamperti PGF ($1<\gamma<2$, $C>0$,
+$\mu-1<C<\mu/\gamma$), the squared offspring count is not integrable. In particular the
+second moment is not finite. The proof bounds the squared geometric difference $1-z^k$
+by $k(1-z)$ before taking $z\uparrow1$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Model 2. -/
+theorem HasLampertiPGF.not_integrable_sq {ν : Measure ℕ} [IsProbabilityMeasure ν]
+    {μ C γ : ℝ} (h : HasLampertiPGF ν μ C γ) : ¬ Integrable (fun k : ℕ => (k : ℝ) ^ 2) ν := by
+  intro hM
+  let M := ∫ k : ℕ, (k : ℝ) ^ 2 ∂ν
+  have bound (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 1) (k : ℕ) : 1 - z ^ k ≤ k * (1 - z) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ, Nat.cast_succ]
+      nlinarith [mul_nonneg (sub_nonneg.mpr (pow_le_one₀ hz.1 hz.2 k)) (sub_nonneg.mpr hz.2)]
+  have main (z : ℝ) (hz : z ∈ Ioo (0 : ℝ) 1) :
+      C * ((1 + z) ^ γ - 2) ≤ (M - μ) * (1 - z) ^ (2 - γ) := by
+    have hz' : z ∈ Icc (0 : ℝ) 1 := ⟨hz.1.le, hz.2.le⟩
+    have hw : 0 < 1 - z := sub_pos.mpr hz.2
+    have hz₂ : z ^ 2 ∈ Icc (0 : ℝ) 1 := ⟨sq_nonneg _, pow_le_one₀ hz'.1 hz'.2 _⟩
+    have hzI := integrable_pow_of_abs_le_one (μ := ν) measurable_id
+      (by rwa [abs_of_nonneg hz'.1] : |z| ≤ 1)
+    have hzI₂ := integrable_pow_of_abs_le_one (μ := ν) measurable_id
+      (by rwa [abs_of_nonneg hz₂.1] : |z ^ 2| ≤ 1)
+    have he (k : ℕ) : (1 - z ^ k) ^ 2 = 1 - 2 * z ^ id k + (z ^ 2) ^ id k := by
+      simp only [id_eq, ← pow_mul, mul_comm 2 k, pow_mul z k 2]; ring
+    have hi := ((integrable_const (μ := ν) (1 : ℝ)).sub (hzI.const_mul 2)).add hzI₂
+    have hle := integral_mono hi (hM.mul_const ((1 - z) ^ 2)) (fun k => by
+      change 1 - 2 * z ^ id k + (z ^ 2) ^ id k ≤ (k : ℝ) ^ 2 * (1 - z) ^ 2
+      rw [← he, ← mul_pow]
+      exact pow_le_pow_left₀ (sub_nonneg.mpr (pow_le_one₀ hz'.1 hz'.2 k)) (bound z hz' k) 2)
+    change (∫ k : ℕ, (1 - 2 * z ^ id k) + (z ^ 2) ^ id k ∂ν) ≤ _ at hle
+    rw [integral_add ((integrable_const _).sub (hzI.const_mul 2)) hzI₂,
+      integral_sub (integrable_const _) (hzI.const_mul 2), integral_const_mul, integral_const,
+      integral_mul_const] at hle
+    change _ - 2 * pgf id ν z + pgf id ν (z ^ 2) ≤ M * (1 - z) ^ 2 at hle
+    rw [h.pgf_eq hz', h.pgf_eq hz₂] at hle
+    simp only [measureReal_univ_eq_one, one_smul] at hle
+    rw [show 1 - z ^ 2 = (1 - z) * (1 + z) by ring,
+      Real.mul_rpow hw.le (by linarith [hz.1] : 0 ≤ 1 + z)] at hle
+    apply (le_of_mul_le_mul_right (a := (1 - z) ^ γ) _ (Real.rpow_pos_of_pos hw γ))
+    rw [mul_assoc, Real.rpow_sub hw, div_mul_cancel₀ _ (Real.rpow_pos_of_pos hw γ).ne',
+      Real.rpow_two]
+    nlinarith
+  have hpow : (2 : ℝ) < 2 ^ γ := by
+    simpa using Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) h.exponent.1
+  have hz : Tendsto (fun x : ℝ => x) (𝓝[<] (1 : ℝ)) (𝓝 1) := tendsto_id.mono_left nhdsWithin_le_nhds
+  have hpos : 0 < 2 - γ := sub_pos.mpr h.exponent.2
+  have hl := ((tendsto_const_nhds.add hz).rpow_const (p := γ)
+    (Or.inl (by norm_num : (1 + 1 : ℝ) ≠ 0))).sub (tendsto_const_nhds (x := (2 : ℝ)))
+  have hr : Tendsto (fun x : ℝ => (1 - x) ^ (2 - γ)) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
+    apply Filter.Tendsto.rpow_const_nhds_zero _ hpos
+    simpa using (tendsto_const_nhds.sub hz : Tendsto _ _ (𝓝 ((1 : ℝ) - 1)))
+  have hh := le_of_tendsto_of_tendsto (hl.const_mul C) (hr.const_mul (M - μ))
+    (Filter.eventually_of_mem (Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1)) (fun x hx => main x hx))
+  norm_num at hh
+  nlinarith [mul_pos h.coefficient_pos (sub_pos.mpr hpow)]
+
+end MathlibExt.Probability

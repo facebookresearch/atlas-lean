@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.BranchingProcess.LampertiOffspring
 public import MathlibExt.Probability.BranchingProcess.UnitRateExtinction
 public import MathlibExt.Probability.BranchingProcess.PowerBranching
 public import Mathlib.Probability.ProductMeasure
@@ -30,19 +31,6 @@ open Set Real Filter PowerBranching
 open scoped ENNReal NNReal Topology
 
 namespace PopulationDynamics.InfiniteVarianceBranching
-
-/-- Parameters and generating function of Lamperti branching. The offspring measure $\nu$ has
-unit mass in the probability model; $1<\gamma<2$, $C>0$, $\mu-1<C<\mu/\gamma$, and for
-$0\le z\le1$ its generating function is $1-\mu(1-z)+C(1-z)^\gamma$.
-The positive $C$ distinguishes the infinite-variance law from an affine PGF.
-
-Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Model 2. -/
-structure HasLampertiPGF (ν : Measure ℕ) (μ C γ : ℝ) : Prop where
-  exponent : γ ∈ Ioo 1 2
-  coefficient_pos : 0 < C
-  coefficient_lower : μ - 1 < C
-  coefficient_upper : C < μ / γ
-  pgf_eq : EqOn (pgf id ν) (fun z => 1 - μ * (1 - z) + C * (1 - z) ^ γ) (Icc 0 1)
 
 private theorem extinction_data {ν : Measure ℕ} [IsProbabilityMeasure ν]
     {H : Measure ℝ≥0∞} [IsProbabilityMeasure H] {μ C γ : ℝ}
@@ -149,15 +137,14 @@ theorem extinction_supercritical_limit {ν : Measure ℕ} [IsProbabilityMeasure 
   apply hr.congr'
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [extinction_tail_noncritical hν hH hμ.ne' ht]
-  change ((1 - C / b) * exp (-(d * b) * t) + C / b)⁻¹ ^ d⁻¹ = _
   have ha : 1 - μ = -b := by dsimp [b]; ring
   rw [ha]
   change _ = (exp (-d * -b * t) / (1 + C / -b * (1 - exp (-d * -b * t)))) ^ d⁻¹
   congr 1
   rw [neg_mul_neg, ← inv_div]
-  congr 1
   rw [show -(d * b) * t = -(d * b * t) by ring, exp_neg, div_neg]
-  field_simp [(exp_pos (d * b * t)).ne'] <;> ring
+  field_simp [(exp_pos (d * b * t)).ne']
+  ring
 
 /-- For any real $k,C$, the normalized inverse-square profile $p(x)=(1+kx)^{-2}$ satisfies
 $p''(0)/2=C$ exactly when $3k^2=C$.
@@ -170,13 +157,27 @@ theorem binary_profile_scale_iff (k C : ℝ) :
   norm_num
   ring_nf
 
-private abbrev Marks := List ℕ → ℝ × ℕ × C(ℝ≥0, ℝ)
+/-- A marking assigns a real lifetime, a natural offspring count, and a continuous displacement
+path on nonnegative times to each finite word of natural child indices. Words are reversed:
+$j::v$ denotes child $j$ of $v$. Only marks of born particles affect the tree.
 
-private def born (m : Marks) : List ℕ → Prop
+Sources: Model of Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3; tree encoding derived here. -/
+abbrev Marks := List ℕ → ℝ × ℕ × C(ℝ≥0, ℝ)
+
+/-- Given any marking, the root (empty word) is born; $j::v$ is born exactly when its parent
+$v$ is born and $j$ is below that parent's offspring count (zero-based indices).
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, one-ancestor branching model. -/
+def born (m : Marks) : List ℕ → Prop
   | [] => True
   | j :: v => born m v ∧ j < (m v).2.1
 
-private noncomputable def displacement (m : Marks) : List ℕ → ℝ
+/-- For a tree marking and any word, add its ancestors' terminal displacements, starting at zero
+for the root. Each path is evaluated at its lifetime clamped to nonnegative times. The recursion
+is defined even for words that are not born.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, descendant starting positions. -/
+noncomputable def displacement (m : Marks) : List ℕ → ℝ
   | [] => 0
   | _ :: v => displacement m v + (m v).2.2 (m v).1.toNNReal
 
@@ -223,7 +224,8 @@ theorem SpatialEquation.critical_spread {p : ℝ → ℝ} {C γ x : ℝ} (h : Sp
   have hd : 0 < (γ - 1) / 2 := by linarith
   have he := critical_solution hd.ne' h.starts h.positive
     (C := 2 * sqrt (C / (γ + 1))) (fun t ht => by simpa using h.firstIntegral t ht) hx
-  convert he using 2 <;> ring
+  rw [he, inv_div]
+  congr 2 <;> ring
 
 /-- If $a,C>0$, $1<\gamma$ and $p$ satisfies the positive normalized stationary equation and
 decreasing first integral on $[0,\infty)$ with $p(\infty)=0$, then $e^{\sqrt{2a}x}p(x)$
