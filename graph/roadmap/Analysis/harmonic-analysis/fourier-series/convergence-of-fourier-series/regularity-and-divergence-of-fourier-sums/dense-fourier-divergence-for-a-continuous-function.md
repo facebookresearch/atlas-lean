@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Symmetric Fourier partial sums](../fourier-partial-sum.md)
+- [Symmetric Fourier partial sums](../fourier-partial-sum.md): for this interval convention, periodize the restriction to $[-\pi,\pi)$ to compute the coefficients. Changing a value at an endpoint does not affect the integral, and the trigonometric partial sums themselves have the same value at $-\pi$ and $\pi$.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Countable subsets of a set](../../../../../SetTheory/infinitary-combinatorics/clubs-stationary-sets-and-normal-ideals/countable-subsets-of-a-set.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

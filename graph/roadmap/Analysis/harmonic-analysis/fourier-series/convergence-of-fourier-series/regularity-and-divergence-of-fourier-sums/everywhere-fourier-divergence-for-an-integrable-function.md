@@ -11,7 +11,7 @@ For each $x\in[-\pi,\pi]$, the sequence $(S_N f(x))_{N\ge0}$ has no finite limit
 
 ## Depends on
 
-- [Symmetric Fourier partial sums](../fourier-partial-sum.md)
+- [Symmetric Fourier partial sums](../fourier-partial-sum.md): for this interval convention, periodize the restriction to $[-\pi,\pi)$ to compute the coefficients. Changing a value at an endpoint does not affect the integral, and the trigonometric partial sums themselves have the same value at $-\pi$ and $\pi$.
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
