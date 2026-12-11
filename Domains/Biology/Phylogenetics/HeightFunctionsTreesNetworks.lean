@@ -361,6 +361,61 @@ Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, the con
 def Feasible {V : Type*} (G : Digraph V) (s : ℕ) (f : V → ℕ) : Prop :=
   (∀ a, 0 < f a ∧ f a ≤ s) ∧ ∀ a b, G.Adj a b → f a < f b
 
+/-- For finite rooted trees, in a displayed triplet `ij|k` both cross heights are equal
+and the cherry height is strictly smaller. `Displays` requires pairwise distinct leaves.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 3 and the
+constraints preceding IP; equality of the cross heights is derived from the ancestor chains. -/
+theorem tree_heights_of_display [DecidableEq V] {G : Digraph V} {r i j k : V}
+    (hT : G.IsRootedTree r) (h : Displays G r i j k) :
+    height G r {i,j} < height G r {i,k} ∧ height G r {i,k} = height G r {j,k} := by
+  obtain ⟨hij, hik, hjk, hi, hj, hk, T, sub, tr, a, ai, aj, ak⟩ := h
+  obtain rfl := tree_edges hT tr sub
+  have below {x c} (ax : ReflTransGen T.Adj a x) (cx : ReflTransGen T.Adj c x)
+      (ck : ReflTransGen T.Adj c k) : ReflTransGen T.Adj c a := by
+    rcases comparable hT x ax cx with h | h
+    · exact False.elim (ak (h.trans ck))
+    · exact h
+  have eq : commonAncestors T {i,k} = commonAncestors T {j,k} := by
+    ext c
+    simp only [mem_common, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]
+    exact ⟨fun ⟨ci, ck⟩ => ⟨(below ai ci ck).trans aj, ck⟩,
+      fun ⟨cj, ck⟩ => ⟨(below aj cj ck).trans ai, ck⟩⟩
+  have eqh : height T r {i,k} = height T r {j,k} := by simp only [height, eq]
+  have dis : Displays T r i j k :=
+    ⟨hij, hik, hjk, hi, hj, hk, T, fun _ _ e => e, hT, a, ai, aj, ak⟩
+  exact ⟨((tree_displays_iff_height_lt hT hij hik hjk hi hj hk).mp dis).elim id
+    (fun lt => lt.trans_eq eqh.symm), eqh⟩
+
+/-- If a finite rooted tree displays every input triplet on injectively labelled vertices,
+its heights on unordered label pairs are IP-feasible at the longest root-path length. Each
+reported triplet has three distinct labelled leaves. No density or binarity is required.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 3 and the
+two inequalities used to define IP. -/
+theorem tree_feasible {X : Type*} [DecidableEq X] [DecidableEq V] {G : Digraph V} {r : V}
+    (hT : G.IsRootedTree r) (lab : X ↪ V) (τ : X → X → X → Prop)
+    (input : ∀ i j k, τ i j k → Displays G r (lab i) (lab j) (lab k)) :
+    Feasible (precedence τ) (univ.sup (rootDepth G r)) (fun p => height G r (p.1.map lab)) := by
+  constructor
+  · intro p
+    obtain ⟨i, j, hne, he⟩ := card_eq_two.mp p.2
+    obtain ⟨c, hc, hm⟩ := deepest hT.1 hT.2.2.2 (p.1.map lab)
+    have pos {v : V} (hv : v ∈ p.1.map lab) (hn : v ≠ c) :
+        rootDepth G r c < univ.sup (rootDepth G r) := by
+      obtain h | h := reflTransGen_iff_eq_or_transGen.mp (hc.1 v hv)
+      · exact False.elim (hn h)
+      · exact (depth_lt_path hT.1 hT.2.2.2 h).trans_le (Finset.le_sup (mem_univ v))
+    have gap : rootDepth G r c < univ.sup (rootDepth G r) := by
+      by_cases h : lab i = c
+      · exact pos (by simp [he]) (fun e => hne (lab.injective (h.trans e.symm)))
+      · exact pos (by simp [he]) h
+    exact ⟨by simpa only [height, hm] using Nat.sub_pos_of_lt gap, Nat.sub_le _ _⟩
+  · rintro p q ⟨i, j, k, mem, hp, hq | hq⟩
+    · simpa [hp, hq] using (tree_heights_of_display hT (input i j k mem)).1
+    · obtain ⟨lt, eq⟩ := tree_heights_of_display hT (input i j k mem)
+      simpa [hp, hq] using lt.trans_eq eq
+
 /-- The longest number of edges on a simple directed path starting at a given vertex of a
 finite digraph. A sink has length zero, from its one-vertex path.
 
@@ -398,6 +453,37 @@ private theorem suffix_lt_edge {G : Digraph V} (hG : G.IsAcyclic) {a b : V} (e :
     change _ < (univ.biUnion (G.pathsBetween a)).sup _
     simp only [List.length_cons] at bound hm
     omega
+
+/-- In a finite DAG a sink has suffix length zero. At every vertex the suffix length is
+the maximum of one plus the suffix lengths of its children (empty maximum zero). Thus
+removing sinks in rounds assigns round `suffixLength + 1`, starting at round one.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 4;
+longest-path recurrence for the sink rounds derived here. -/
+theorem suffixLength_eq_sup_children {G : Digraph V} [DecidableRel G.Adj] (dag : G.IsAcyclic)
+    (a : V) : suffixLength G a = (univ.filter (G.Adj a)).sup (fun b => suffixLength G b + 1) := by
+  classical
+  apply le_antisymm _ (Finset.sup_le fun b hb => suffix_lt_edge dag (mem_filter.mp hb).2)
+  obtain ⟨z, p, hp, hm⟩ := suffix_witness G a
+  obtain ⟨hc, _, hh, hl⟩ := Digraph.mem_pathsBetween.mp hp
+  cases p with
+  | nil => simp at hh
+  | cons x l =>
+    have eq : x = a := by simpa using hh
+    subst x
+    cases l with
+    | nil => simp [hm]
+    | cons b l =>
+      obtain ⟨e, hc⟩ := List.isChain_cons_cons.mp hc
+      have tailmem : b :: l ∈ G.pathsBetween b z :=
+        Digraph.mem_pathsBetween.mpr ⟨hc, dag.nodup_of_isChain hc, rfl, by simpa using hl⟩
+      have lo : (b :: l).length - 1 ≤ suffixLength G b :=
+        Finset.le_sup (f := fun q : List V => q.length - 1)
+          (mem_biUnion.mpr ⟨z, mem_univ _, tailmem⟩ : b :: l ∈ univ.biUnion (G.pathsBetween b))
+      have hi := Finset.le_sup (f := fun v => suffixLength G v + 1)
+        (mem_filter.mpr ⟨mem_univ b, e⟩ : b ∈ univ.filter (G.Adj a))
+      simp only [List.length_cons] at lo hm
+      omega
 
 omit [Fintype V] in
 private theorem path_bound {G : Digraph V} {f : V → ℕ} (inc : ∀ a b, G.Adj a b → f a < f b) :
