@@ -55,8 +55,8 @@ private theorem mem_forkTips {n : ℕ} {p : List ℕ} :
 /-- Each tree in the unit-edge fork family restricts to every earlier tree on its old tips;
 it has exactly `n + 1` tips at stage `n`, each of depth at most two. Within any stage no tip
 is a proper prefix of another.
-Sources: Derived here for the example `forkTips`, using Fan and Roch, Electron. J. Probab.
-23 (2018), §1.1, Definition 2 (restriction to old leaves). -/
+Sources: Derived here for the example `forkTips`, using Fan and Roch, arXiv:1707.05702v3,
+§1.1, Definition 2 (restriction to old leaves). -/
 theorem forkTips_geometry : Monotone forkTips ∧ ∀ n,
     (forkTips n).card = n + 1 ∧ (∀ p ∈ forkTips n, p.length ≤ 2) ∧
       ∀ p ∈ forkTips n, ∀ q ∈ forkTips n, p.IsPrefix q → p = q := by
@@ -110,7 +110,7 @@ is concentrated on the unique configuration; the estimator is measurable and doe
 the root as input. This is only the single-state boundary case, not a claim about chains with
 two or more states.
 Sources: Boundary case derived here from Ho and Dinh, Theor. Popul. Biol. 148 (2022), §2 and
-Theorem 1; cf. the downstream-disjointness alternative of Fan and Roch (2018), Theorem 1(a). -/
+Theorem 1; cf. Fan and Roch, arXiv:1707.05702v3, Theorem 1(a) (downstream disjointness). -/
 theorem singleton_consistent_without_bigBang :
     IsRegularDiscrete (0 : Matrix Unit Unit ℝ) ∧ ¬ UnitEdgeBigBang forkTips ∧
       ∃ F : (n : ℕ) → (↥(forkTips n) → Unit) → Unit,

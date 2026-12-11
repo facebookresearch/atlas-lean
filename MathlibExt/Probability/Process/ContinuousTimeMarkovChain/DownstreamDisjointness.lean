@@ -27,7 +27,7 @@ namespace ProbabilityTheory.RootReconstruction
 entry of `exp (t Q)` is strictly positive for some strictly positive time `t`.
 For a rate matrix these are the positive-probability transitions.
 Sources: Fan and Roch, *Necessary and sufficient conditions for consistent root reconstruction
-in Markov models on trees*, Electron. J. Probab. 23 (2018), §1.1, after Definition 4. -/
+in Markov models on trees*, arXiv:1707.05702v3, §1.1, after Definition 4. -/
 noncomputable def reachableStates {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Q : Matrix ι ι ℝ) (i : ι) : Set ι :=
   {j | ∃ t : ℝ, 0 < t ∧ 0 < ctmcTransition Q t i j}
@@ -41,11 +41,12 @@ def IsRegularDiscrete {ι : Type*} [Fintype ι] [DecidableEq ι] (Q : Matrix ι 
   IsRateMatrix Q ∧ (∀ t : ℝ, 0 ≤ t → Function.Injective (ctmcTransition Q t)) ∧
     ∀ i j, j ∈ reachableStates Q i
 
-/-- If every ordered pair of states is connected by a positive entry of `exp (t Q)` at some
-positive time, the downstream sets of candidate states in `s` are pairwise disjoint exactly
-when `s` contains at most one state. This applies also to an empty `s`.
+/-- For a real matrix `Q` on a finite state space, suppose each ordered pair `(i, j)` has
+positive `(i, j)` entry in `exp (t Q)` for some `t > 0`. The downstream sets of candidate
+states in `s` are then pairwise disjoint exactly when `s` contains at most one state.
+This includes the empty set.
 Sources: Derived here from Fan and Roch, *Necessary and sufficient conditions for consistent
-root reconstruction in Markov models on trees*, Electron. J. Probab. 23 (2018), Theorem 1(a). -/
+root reconstruction in Markov models on trees*, arXiv:1707.05702v3, Theorem 1(a). -/
 theorem pairwiseDisjoint_reachableStates_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     {Q : Matrix ι ι ℝ} (hReach : ∀ i j, j ∈ reachableStates Q i) (s : Set ι) :
     s.PairwiseDisjoint (reachableStates Q) ↔ s.Subsingleton := by
