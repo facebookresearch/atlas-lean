@@ -278,6 +278,26 @@ private theorem gotohAux_nil_right : ∀ (m : ℕ) (xs : List α) (prev : GapSta
           rw [hstep, ih xs .gapX (by omega)]
           exact gapRunCost_succ gapOpen gapExtend prev .gapX xs.length
 
+/-- **Valid alignments with a given first column.** Let $c$ be a column other than the column of
+two gaps, $A$ an alignment and $x$, $y$ sequences. The alignment with first column $c$ followed by
+the columns of $A$ is a valid alignment of $x$ and $y$ if and only if there are sequences $x'$ and
+$y'$ such that $A$ is a valid alignment of $x'$ and $y'$, $x$ is $x'$ preceded by the first entry
+of $c$ (if that entry is not a gap) and $y$ is $y'$ preceded by the second entry of $c$ (if that
+entry is not a gap). -/
+private theorem isAlignment_cons_iff {c : Option α × Option α} (hc : c ≠ (none, none))
+    {A : Alignment α} {xs ys : List α} :
+    IsAlignment (c :: A) xs ys ↔
+      ∃ xs' ys', IsAlignment A xs' ys' ∧ xs = c.1.toList ++ xs' ∧ ys = c.2.toList ++ ys' := by
+  have hrows : (c :: A).filterMap Prod.fst = c.1.toList ++ A.filterMap Prod.fst ∧
+      (c :: A).filterMap Prod.snd = c.2.toList ++ A.filterMap Prod.snd := by
+    constructor <;> simp only [List.filterMap_eq_flatMap_toList, List.flatMap_cons]
+  simp only [IsAlignment, List.forall_mem_cons, hrows.1, hrows.2]
+  constructor
+  · rintro ⟨⟨_, h1⟩, rfl, rfl⟩
+    exact ⟨A.filterMap Prod.fst, A.filterMap Prod.snd, ⟨h1, rfl, rfl⟩, rfl, rfl⟩
+  · rintro ⟨xs', ys', ⟨h1, rfl, rfl⟩, rfl, rfl⟩
+    exact ⟨⟨hc, h1⟩, rfl, rfl⟩
+
 /-- **Removing a leading match column from a valid alignment.** Let $a$ and $b$ be elements,
 let $xs$ and $ys$ be sequences, and let $A$ be an alignment. If the alignment whose first column
 is the match column $(a, b)$, followed by the columns of $A$, is a valid alignment of the
@@ -285,14 +305,9 @@ sequence $a$ followed by $xs$ and the sequence $b$ followed by $ys$, then $A$ is
 alignment of $xs$ and $ys$. -/
 theorem isAlignment_of_cons_match {a b : α} {A : Alignment α} {xs ys : List α}
     (h : IsAlignment ((some a, some b) :: A) (a :: xs) (b :: ys)) : IsAlignment A xs ys := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨fun c hc => h1 c (List.mem_cons_of_mem _ hc), ?_, ?_⟩
-  · have h2' := h2
-    rw [List.filterMap_cons] at h2'
-    simpa using h2'
-  · have h3' := h3
-    rw [List.filterMap_cons] at h3'
-    simpa using h3'
+  obtain ⟨xs', ys', hA, hx, hy⟩ := (isAlignment_cons_iff (by simp)).1 h
+  simp at hx hy
+  rwa [hx, hy]
 
 /-- **Removing a leading column with a gap in the second sequence.** Let $A$ be an alignment, $a$
 an element and $x$, $y$ sequences. If prepending to $A$ the column that pairs $a$ with a gap gives
@@ -300,14 +315,9 @@ a valid alignment of $a x$ (the sequence $x$ with $a$ prepended) and $y$, then $
 alignment of $x$ and $y$. -/
 theorem isAlignment_of_cons_gapX {a : α} {A : Alignment α} {xs ys : List α}
     (h : IsAlignment ((some a, none) :: A) (a :: xs) ys) : IsAlignment A xs ys := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨fun c hc => h1 c (List.mem_cons_of_mem _ hc), ?_, ?_⟩
-  · have h2' := h2
-    rw [List.filterMap_cons] at h2'
-    simpa using h2'
-  · have h3' := h3
-    rw [List.filterMap_cons] at h3'
-    simpa using h3'
+  obtain ⟨xs', ys', hA, hx, hy⟩ := (isAlignment_cons_iff (by simp)).1 h
+  simp at hx hy
+  rwa [hx, hy]
 
 /-- **Removing a leading column with a gap in the first sequence.** Let $A$ be an alignment, $b$
 an element and $x$, $y$ sequences. If prepending to $A$ the column that pairs a gap with $b$ gives
@@ -315,59 +325,33 @@ a valid alignment of $x$ and $b y$ (the sequence $y$ with $b$ prepended), then $
 alignment of $x$ and $y$. -/
 theorem isAlignment_of_cons_gapY {b : α} {A : Alignment α} {xs ys : List α}
     (h : IsAlignment ((none, some b) :: A) xs (b :: ys)) : IsAlignment A xs ys := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨fun c hc => h1 c (List.mem_cons_of_mem _ hc), ?_, ?_⟩
-  · have h2' := h2
-    rw [List.filterMap_cons] at h2'
-    simpa using h2'
-  · have h3' := h3
-    rw [List.filterMap_cons] at h3'
-    simpa using h3'
+  obtain ⟨xs', ys', hA, hx, hy⟩ := (isAlignment_cons_iff (by simp)).1 h
+  simp at hx hy
+  rwa [hx, hy]
 
 /-- **Prepending a match column.** If $A$ is a valid alignment of sequences $x$ and $y$, then for
 all elements $a$ and $b$, the alignment obtained by prepending to $A$ the column that pairs $a$
 with $b$ is a valid alignment of $a x$ and $b y$ (the sequences $x$ and $y$ with $a$ and $b$
 prepended). -/
 theorem isAlignment_cons_match {a b : α} {A : Alignment α} {xs ys : List α}
-    (h : IsAlignment A xs ys) : IsAlignment ((some a, some b) :: A) (a :: xs) (b :: ys) := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro c hc
-    rcases List.mem_cons.mp hc with rfl | hc
-    · simp
-    · exact h1 c hc
-  · simp [List.filterMap_cons, h2]
-  · simp [List.filterMap_cons, h3]
+    (h : IsAlignment A xs ys) : IsAlignment ((some a, some b) :: A) (a :: xs) (b :: ys) :=
+  (isAlignment_cons_iff (by simp)).2 ⟨xs, ys, h, rfl, rfl⟩
 
 /-- **Prepending a column with a gap in the second sequence.** If $A$ is a valid alignment of
 sequences $x$ and $y$, then for every element $a$, the alignment obtained by prepending to $A$ the
 column that pairs $a$ with a gap is a valid alignment of $a x$ (the sequence $x$ with $a$
 prepended) and $y$. -/
 theorem isAlignment_cons_gapX {a : α} {A : Alignment α} {xs ys : List α}
-    (h : IsAlignment A xs ys) : IsAlignment ((some a, none) :: A) (a :: xs) ys := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro c hc
-    rcases List.mem_cons.mp hc with rfl | hc
-    · simp
-    · exact h1 c hc
-  · simp [List.filterMap_cons, h2]
-  · simp [List.filterMap_cons, h3]
+    (h : IsAlignment A xs ys) : IsAlignment ((some a, none) :: A) (a :: xs) ys :=
+  (isAlignment_cons_iff (by simp)).2 ⟨xs, ys, h, rfl, rfl⟩
 
 /-- **Prepending a column with a gap in the first sequence.** If $A$ is a valid alignment of
 sequences $x$ and $y$, then for every element $b$, the alignment obtained by prepending to $A$ the
 column that pairs a gap with $b$ is a valid alignment of $x$ and $b y$ (the sequence $y$ with $b$
 prepended). -/
 theorem isAlignment_cons_gapY {b : α} {A : Alignment α} {xs ys : List α}
-    (h : IsAlignment A xs ys) : IsAlignment ((none, some b) :: A) xs (b :: ys) := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro c hc
-    rcases List.mem_cons.mp hc with rfl | hc
-    · simp
-    · exact h1 c hc
-  · simp [List.filterMap_cons, h2]
-  · simp [List.filterMap_cons, h3]
+    (h : IsAlignment A xs ys) : IsAlignment ((none, some b) :: A) xs (b :: ys) :=
+  (isAlignment_cons_iff (by simp)).2 ⟨xs, ys, h, rfl, rfl⟩
 
 /-- One DP step on two nonempty sequences, in terms of the three continuation values. -/
 private theorem gotohAux_cons_cons (a b : α) (xs ys : List α) (prev : GapState) :
@@ -431,69 +415,30 @@ private theorem affineScoreAux_le_gotohAux : ∀ (A : Alignment α) (xs ys : Lis
       simp [affineScoreAux, gotohAux]
   | cons c A' ih =>
       intro xs ys prev h
-      obtain ⟨c1, c2⟩ := c
-      cases c1 with
-      | none =>
-          cases c2 with
-          | none => exact absurd rfl (h.1 _ List.mem_cons_self)
-          | some b =>
-              -- Head column is `(none, some b)`: it consumes `b` from `ys` only.
-              have hy : ys = b :: A'.filterMap Prod.snd := by
-                simpa [List.filterMap_cons] using h.2.2.symm
-              subst hy
-              cases xs with
-              | nil =>
-                  have hA' := isAlignment_of_cons_gapY h
-                  have hIH := ih _ _ .gapY hA'
-                  rw [gotohAux_nil_cons]
-                  show gapCost gapOpen gapExtend prev .gapY +
-                      affineScoreAux σ gapOpen gapExtend A' .gapY ≤ _
-                  exact le_trans (add_le_add_right hIH (gapCost gapOpen gapExtend prev .gapY))
-                    le_rfl
-              | cons a xs =>
-                  have hA' := isAlignment_of_cons_gapY h
-                  have hIH := ih _ _ .gapY hA'
-                  rw [gotohAux_cons_cons]
-                  show gapCost gapOpen gapExtend prev .gapY +
-                      affineScoreAux σ gapOpen gapExtend A' .gapY ≤ _
-                  exact le_trans (add_le_add_right hIH (gapCost gapOpen gapExtend prev .gapY))
-                    (le_max_of_le_right (le_max_of_le_right le_rfl))
-      | some a =>
-          cases c2 with
-          | none =>
-              -- Head column is `(some a, none)`: it consumes `a` from `xs` only.
-              have hx : xs = a :: A'.filterMap Prod.fst := by
-                simpa [List.filterMap_cons] using h.2.1.symm
-              subst hx
-              cases ys with
-              | nil =>
-                  have hA' := isAlignment_of_cons_gapX h
-                  have hIH := ih _ _ .gapX hA'
-                  rw [gotohAux_cons_nil]
-                  show gapCost gapOpen gapExtend prev .gapX +
-                      affineScoreAux σ gapOpen gapExtend A' .gapX ≤ _
-                  exact le_trans (add_le_add_right hIH (gapCost gapOpen gapExtend prev .gapX))
-                    le_rfl
-              | cons b ys =>
-                  have hA' := isAlignment_of_cons_gapX h
-                  have hIH := ih _ _ .gapX hA'
-                  rw [gotohAux_cons_cons]
-                  show gapCost gapOpen gapExtend prev .gapX +
-                      affineScoreAux σ gapOpen gapExtend A' .gapX ≤ _
-                  exact le_trans (add_le_add_right hIH (gapCost gapOpen gapExtend prev .gapX))
-                    (le_max_of_le_right (le_max_of_le_left le_rfl))
-          | some b =>
-              have hx : xs = a :: A'.filterMap Prod.fst := by
-                simpa [List.filterMap_cons] using h.2.1.symm
-              have hy : ys = b :: A'.filterMap Prod.snd := by
-                simpa [List.filterMap_cons] using h.2.2.symm
-              subst hx
-              subst hy
-              have hA' := isAlignment_of_cons_match h
-              have hIH := ih _ _ .none hA'
-              rw [gotohAux_cons_cons]
-              show σ a b + affineScoreAux σ gapOpen gapExtend A' .none ≤ _
-              exact le_trans (add_le_add_right hIH (σ a b)) (le_max_of_le_left le_rfl)
+      have hc : c ≠ (none, none) := h.1 c List.mem_cons_self
+      obtain ⟨xs, ys, hA', rfl, rfl⟩ := (isAlignment_cons_iff hc).1 h
+      rcases c with ⟨_ | a, _ | b⟩ <;>
+        simp only [Option.toList_some, Option.toList_none, List.nil_append, List.singleton_append]
+      · exact absurd rfl hc
+      · -- Head column is `(none, some b)`: it consumes `b` from `ys` only.
+        refine le_trans
+          (add_le_add_right (ih xs ys .gapY hA') (gapCost gapOpen gapExtend prev .gapY)) ?_
+        cases xs with
+        | nil => exact (gotohAux_nil_cons σ gapOpen gapExtend b ys prev).ge
+        | cons a xs =>
+            rw [gotohAux_cons_cons]
+            exact le_max_of_le_right (le_max_of_le_right le_rfl)
+      · -- Head column is `(some a, none)`: it consumes `a` from `xs` only.
+        refine le_trans
+          (add_le_add_right (ih xs ys .gapX hA') (gapCost gapOpen gapExtend prev .gapX)) ?_
+        cases ys with
+        | nil => exact (gotohAux_cons_nil σ gapOpen gapExtend a xs prev).ge
+        | cons b ys =>
+            rw [gotohAux_cons_cons]
+            exact le_max_of_le_right (le_max_of_le_left le_rfl)
+      · refine le_trans (add_le_add_right (ih xs ys .none hA') (σ a b)) ?_
+        rw [gotohAux_cons_cons]
+        exact le_max_of_le_left le_rfl
 
 /-- **Gotoh is attained**: some valid alignment achieves the DP. -/
 private theorem exists_affineScore_eq_gotohAux : ∀ (n : ℕ) (xs ys : List α) (prev : GapState),

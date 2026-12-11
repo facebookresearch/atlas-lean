@@ -17,7 +17,7 @@ Separate feasibility (including zero bounds), counting reduction, and finite-tap
 
 ## Sources
 
-- [Comparator statement: `OAI.ContingencyTables.counting`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L216-L218)
+- [Claimed statement: `OAI.ContingencyTables.counting`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L216-L218)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/115.md)
 - [Input and exact halted output conventions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L106-L143)
 - [Bounded table count, tick budget and accuracy events](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L176-L207)

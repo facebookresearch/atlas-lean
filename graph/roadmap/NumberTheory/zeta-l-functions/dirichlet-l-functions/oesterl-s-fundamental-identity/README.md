@@ -47,9 +47,9 @@
 
 - [Oesterlé's Euler factors with vanishing high coefficients](euler-factor-eq-of-euler-factor-coeff-eq.md)
 
-## Oesterlé's (3.5.2): the partial Euler product at `s = 1`
+## Oesterlé's lower bound for the partial Euler product at `s = 1`
 
-- [Oesterlé's (3.5.2)](norm-partial-euler-one-ge.md)
+- [Oesterlé's lower bound for the partial Euler product at 1](norm-partial-euler-one-ge.md)
 
 ## Oesterlé's parameter `U`
 
