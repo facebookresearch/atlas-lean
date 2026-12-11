@@ -12,5 +12,5 @@ import MathlibExt.NumberTheory.Conics.IntegralLocalGlobal
 
 local instance : Fact (Nat.Prime 11) := ⟨by decide⟩
 
-example : ∃ x y : ℤ_[11], x ^ 2 + 11 * y ^ 2 = 3 := by
-  exact (Rat.integral_local_global_counterexamples.2.2.2.2 11).1
+example : ∃ x y : ℤ_[11], 2 * x ^ 2 + 7 * y ^ 2 = 1 := by
+  exact Rat.integral_local_global_counterexample.2.2 11

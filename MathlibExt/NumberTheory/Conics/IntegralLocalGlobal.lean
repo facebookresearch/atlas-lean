@@ -13,11 +13,12 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
 /-!
-# Exhibit two conics soluble over every p-adic integer ring but not over the integers
+# Exhibit a conic soluble over every p-adic integer ring but not over the integers
 
 ## References
 
-* K. Conrad, [*The local-global principle*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf), §3, Examples 3.1–3.2, p. 4.
+* A. Jorza, Notre Dame Math 40520 (Fall 2018), Homework 2, Problem 6, p. 1,
+  <https://academicweb.nd.edu/~ajorza/courses/2018f-m40520/homework/h02.pdf>.
 -/
 
 namespace Rat
@@ -30,28 +31,18 @@ private theorem local_of_point {p : ℕ} [Fact p.Prime] {a b c : ℤ} {u v : ℚ
   change (a : ℚ_[p]) * (u : ℚ_[p])^2 + (b : ℚ_[p]) * (v : ℚ_[p])^2 = c
   exact_mod_cast h
 
-/-- **Integral points need not satisfy the local–global principle.** The equations
-$x^2+11y^2=3$ and $2x^2+7y^2=1$ have rational points and points over $\mathbb Z_p$ for
-every prime $p$, but neither has an integral point.
+/-- **Integral points need not satisfy the local–global principle.** The equation
+$2x^2+7y^2=1$ has rational points and points over $\mathbb Z_p$ for every prime $p$, but it has
+no integral point.
 
-Source: K. Conrad, [*The local-global
-principle*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf), §3, Examples 3.1–3.2,
-p. 4. The rational points, and the local solubility via two rational points with coprime
-denominators, are derived here. -/
-public theorem integral_local_global_counterexamples :
-    (¬∃ x y : ℤ, x^2 + 11*y^2 = 3) ∧ (¬∃ x y : ℤ, 2*x^2 + 7*y^2 = 1) ∧
-    (∃ x y : ℚ, x^2 + 11*y^2 = 3) ∧ (∃ x y : ℚ, 2*x^2 + 7*y^2 = 1) ∧
-    ∀ (p : ℕ) [Fact p.Prime], (∃ x y : ℤ_[p], x^2 + 11*y^2 = 3) ∧
-      (∃ x y : ℤ_[p], 2*x^2 + 7*y^2 = 1) := by
-  refine ⟨?_, ?_, ⟨1/2,1/2,by norm_num⟩, ⟨1/3,1/3,by norm_num⟩, ?_⟩
-  · rintro ⟨x,y,h⟩
-    have hy : y = 0 := by
-      by_contra! hn
-      have hypos := sq_pos_of_ne_zero hn
-      nlinarith [sq_nonneg x]
-    rw [hy] at h
-    have hx : -2 ≤ x ∧ x ≤ 2 := by constructor <;> nlinarith [sq_nonneg (x+2), sq_nonneg (x-2)]
-    obtain ⟨_,_⟩ := hx; interval_cases x <;> norm_num at h
+Source: A. Jorza, Notre Dame Math 40520 (Fall 2018), Homework 2, Problem 6(a,b), p. 1,
+<https://academicweb.nd.edu/~ajorza/courses/2018f-m40520/homework/h02.pdf>, which states that the equation has no integer
+solution, has the rational point $(1/3,1/3)$, and is soluble modulo every $n$ prime to $3$.
+Solubility over every $\mathbb Z_p$ is derived here, using the point $(3/5,1/5)$ at $p=3$. -/
+public theorem integral_local_global_counterexample :
+    (¬∃ x y : ℤ, 2*x^2 + 7*y^2 = 1) ∧ (∃ x y : ℚ, 2*x^2 + 7*y^2 = 1) ∧
+    ∀ (p : ℕ) [Fact p.Prime], ∃ x y : ℤ_[p], 2*x^2 + 7*y^2 = 1 := by
+  refine ⟨?_, ⟨1/3,1/3,by norm_num⟩, ?_⟩
   · rintro ⟨x,y,h⟩
     have hy : y = 0 := by
       by_contra! hn
@@ -61,22 +52,13 @@ public theorem integral_local_global_counterexamples :
   · intro p hp
     have nd (q : ℕ) (hq : q.Prime) (h : p ≠ q) : ¬p ∣ q := fun hd ↦
       h ((Nat.prime_dvd_prime_iff_eq hp.out hq).mp hd)
-    constructor
-    · by_cases h : p = 2
-      · subst p
-        simpa using local_of_point (p := 2) (a := 1) (b := 11) (c := 3)
-          (u := 4/3) (v := 1/3) (by decide +kernel) (by decide +kernel) (by norm_num)
-      · have hu : ¬ p ∣ (1/2 : ℚ).den := by
-          rw [show (1/2 : ℚ).den = 2 by decide +kernel]; exact nd 2 Nat.prime_two h
-        simpa using local_of_point (p := p) (a := 1) (b := 11) (c := 3)
-          (u := 1/2) (v := 1/2) hu hu (by norm_num)
-    · by_cases h : p = 3
-      · subst p
-        simpa using local_of_point (p := 3) (a := 2) (b := 7) (c := 1)
-          (u := 3/5) (v := 1/5) (by decide +kernel) (by decide +kernel) (by norm_num)
-      · have hu : ¬ p ∣ (1/3 : ℚ).den := by
-          rw [show (1/3 : ℚ).den = 3 by decide +kernel]; exact nd 3 Nat.prime_three h
-        simpa using local_of_point (p := p) (a := 2) (b := 7) (c := 1)
-          (u := 1/3) (v := 1/3) hu hu (by norm_num)
+    by_cases h : p = 3
+    · subst p
+      simpa using local_of_point (p := 3) (a := 2) (b := 7) (c := 1)
+        (u := 3/5) (v := 1/5) (by decide +kernel) (by decide +kernel) (by norm_num)
+    · have hu : ¬ p ∣ (1/3 : ℚ).den := by
+        rw [show (1/3 : ℚ).den = 3 by decide +kernel]; exact nd 3 Nat.prime_three h
+      simpa using local_of_point (p := p) (a := 2) (b := 7) (c := 1)
+        (u := 1/3) (v := 1/3) hu hu (by norm_num)
 
 end Rat
