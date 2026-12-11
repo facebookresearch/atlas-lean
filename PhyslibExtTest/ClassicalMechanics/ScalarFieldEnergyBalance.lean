@@ -22,11 +22,10 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 For the traveling field `φ(t, x) = (t + x)²`, with `c = 1` and `ω₀ = 0`, the example
 checks the field equation, both canonical current components, local conservation, and
 an energy derivative of `8t + 4` on the nonempty interval `[0, 1]`.
-For jointly `C²` solutions with `c = -2` and `ω₀ = 3`, the second example applies
-`PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen`
-and derives the
-quadratic current, strictly positive energy density wherever the field is nonzero,
-and the explicit boundary-flux formula for the energy derivative on `[0, 1]`.
+For jointly `C²` solutions with `c = 2` and `ω₀ = 3`, the second example applies the
+frozen theorem `PhyslibExt.Physics.scalar_field_energy_balance` on the whole line and derives
+the quadratic current, strictly positive energy density wherever the field is nonzero, and the
+explicit boundary-flux formula for the energy derivative on `[0, 1]`.
 
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
@@ -124,10 +123,10 @@ example (φ : ℝ × ℝ → ℝ) (hφ : ContDiff ℝ 2 φ)
   let e : ℝ × ℝ → ℝ := fun p => (timeTranslationCurrent φ L p).1
   let j : ℝ × ℝ → ℝ := fun p => (timeTranslationCurrent φ L p).2
   have h :=
-    PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance.scalar_field_energy_balance_of_isOpen
-      0 1 (by norm_num) univ isOpen_univ (-2) 3 φ univ isOpen_univ
-    (subset_univ _) hφ.contDiffOn (fun p _ => by
-      simpa only [show (-2 : ℝ) ^ 2 = 4 by norm_num, show (3 : ℝ) ^ 2 = 9 by norm_num]
+    PhyslibExt.Physics.scalar_field_energy_balance
+      0 1 (by norm_num) univ isOpen_univ Set.ordConnected_univ 2 3 (by norm_num) φ univ
+    isOpen_univ (subset_univ _) hφ.contDiffOn (fun p _ => by
+      simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num, show (3 : ℝ) ^ 2 = 9 by norm_num]
         using hEL p)
   norm_num only at h
   change (∀ p ∈ (univ : Set (ℝ × ℝ)),
