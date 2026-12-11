@@ -1,6 +1,6 @@
 # Bifurcation point of a parametrized zero set
 
-Let $X,Y$ be real Banach spaces and $F:X\times\mathbb R\to Y$ smooth. A **solution branch** on an open interval $I\subseteq\mathbb R$ is a smooth function $b:I\to X$ satisfying $F(b(\mu),\mu)=0$ for every $\mu\in I$. A parameter $\mu_*\in I$ is a **bifurcation point from this branch** if there are states $x_j\in X$ and parameters $\mu_j\in I$ such that
+Let $X,Y$ be complete real normed spaces, $F:X\times\mathbb R\to Y$ smooth, and $b:I\to X$ a given smooth branch of zeros on an open interval $I\subseteq\mathbb R$, meaning $F(b(\mu),\mu)=0$ throughout $I$. A parameter $\mu_*\in I$ is a **bifurcation point from this branch** if there are states $x_j\in X$ and parameters $\mu_j\in I$ such that
 
 $$
 F(x_j,\mu_j)=0,\qquad x_j\ne b(\mu_j),\qquad \mu_j\to\mu_*,\qquad \|x_j-b(\mu_*)\|\to0.

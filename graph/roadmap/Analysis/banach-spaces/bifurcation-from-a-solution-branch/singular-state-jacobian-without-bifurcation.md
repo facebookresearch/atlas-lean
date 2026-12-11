@@ -18,7 +18,6 @@ To eliminate the parameter, multiply the first equation by $y$ and the second by
 ## Proof depends on
 
 - [The Jacobian is the matrix of the derivative](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-eq-to-matrix-fderiv.md): in the state variables the derivative at the origin has matrix $\operatorname{diag}(-\mu,\mu)$. It is invertible for $\mu\ne0$ and is the zero map otherwise.
-- [Bifurcation point of a parametrized zero set](bifurcation-point-of-a-parametrized-zero-set.md): uniqueness of the zero state rules out every off-branch sequence.
 
 ## Sources
 
