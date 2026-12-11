@@ -1,6 +1,6 @@
 # Triangle inequality with a finite first leg
 
-Let $A,B,C$ be subsets of a pseudometric space. If the [extended Hausdorff distance](extended-distance.md) $D(A,B)$ is finite, then the [real-valued Hausdorff distance](real-distance.md) satisfies
+Let $A,B,C$ be subsets of a pseudometric space. If the [Extended Hausdorff distance](extended-distance.md) $D(A,B)$ is finite, then the [Real-valued Hausdorff distance](real-distance.md) satisfies
 
 $$H(A,C)\le H(A,B)+H(B,C).$$
 

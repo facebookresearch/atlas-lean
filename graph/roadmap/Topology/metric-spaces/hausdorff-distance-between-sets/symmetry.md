@@ -1,6 +1,6 @@
 # Symmetry of the Hausdorff distance
 
-For any two subsets $A,B$ of a pseudometric space, $H(A,B)=H(B,A)$, where $H$ is the [real-valued Hausdorff distance](real-distance.md) with infinite extended distances assigned the value zero. This includes empty and unbounded sets.
+For any two subsets $A,B$ of a pseudometric space, $H(A,B)=H(B,A)$, where $H$ is the [Real-valued Hausdorff distance](real-distance.md) with infinite extended distances assigned the value zero. This includes empty and unbounded sets.
 
 ## Sources
 

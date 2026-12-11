@@ -1,6 +1,6 @@
 # Zero Hausdorff distance and equality of closures
 
-Let $A$ and $B$ be subsets of a pseudometric space whose [extended Hausdorff distance](extended-distance.md) is finite. Their [real-valued Hausdorff distance](real-distance.md) vanishes if and only if they have the same closure in the ambient space:
+Let $A$ and $B$ be subsets of a pseudometric space whose [Extended Hausdorff distance](extended-distance.md) is finite. Their [Real-valued Hausdorff distance](real-distance.md) vanishes if and only if they have the same closure in the ambient space:
 
 $$H(A,B)=0\quad\Longleftrightarrow\quad\overline A=\overline B.$$
 

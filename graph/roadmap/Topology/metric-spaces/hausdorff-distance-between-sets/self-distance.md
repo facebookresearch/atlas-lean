@@ -1,6 +1,6 @@
 # Hausdorff distance from a set to itself
 
-For any subset $A$ of a pseudometric space, the [real-valued Hausdorff distance](real-distance.md) satisfies $H(A,A)=0$. No boundedness or nonemptiness assumption is needed.
+For any subset $A$ of a pseudometric space, the [Real-valued Hausdorff distance](real-distance.md) satisfies $H(A,A)=0$. No boundedness or nonemptiness assumption is needed.
 
 ## Sources
 

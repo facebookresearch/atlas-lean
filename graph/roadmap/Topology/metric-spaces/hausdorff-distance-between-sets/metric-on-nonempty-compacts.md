@@ -1,6 +1,6 @@
 # The Hausdorff metric on nonempty compact sets
 
-Let $(X,d)$ be a metric space. Its collection of nonempty compact subsets is a metric space with distance between $K$ and $L$ given by their [real-valued Hausdorff distance](real-distance.md). In particular, the separation axiom of this metric is $H(K,L)=0$ if and only if $K=L$.
+Let $(X,d)$ be a metric space. Its collection of nonempty compact subsets is a metric space with distance between $K$ and $L$ given by their [Real-valued Hausdorff distance](real-distance.md). In particular, the separation axiom of this metric is $H(K,L)=0$ if and only if $K=L$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Separation of closed sets at finite Hausdorff distance
 
-Let $A$ and $B$ be **closed** subsets of a pseudometric space. Assume their [extended Hausdorff distance](extended-distance.md) is finite. Then their [real-valued Hausdorff distance](real-distance.md) is zero if and only if $A=B$.
+Let $A$ and $B$ be **closed** subsets of a pseudometric space. Assume their [Extended Hausdorff distance](extended-distance.md) is finite. Then their [Real-valued Hausdorff distance](real-distance.md) is zero if and only if $A=B$.
 
 ## Sources
 
