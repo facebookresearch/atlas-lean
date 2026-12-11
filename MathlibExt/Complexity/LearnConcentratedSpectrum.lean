@@ -50,9 +50,10 @@ uniform examples to estimate every coefficient in $F$ by its sample mean. Predic
 of their weighted parity sum, breaking ties positively. If $m\varepsilon\ge20|F|$, the chance
 that its fraction of wrong predictions exceeds $\varepsilon$ is at most $1/10$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.4, Theorem 3.29, pp. 79–81.
-The frequency family is supplied; its discovery time is not asserted. -/
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
+2021 arXiv edition, §3.4, Theorem 3.29, pp. 79–81. The source gives a polynomial-time learner once
+the frequency family is known. The explicit shared-sample bound $m\varepsilon\ge20|F|$ is derived
+here; no time bound for finding $F$ is asserted. -/
 theorem learn_concentrated_spectrum {n m : ℕ} (hm : 0 < m) (F : Finset (Finset (Fin n)))
     (f : BoolCube n → ℝ) (sign : ∀ x, f x = 1 ∨ f x = -1) {ε : ℝ} (hp : 0 < ε)
     (tail : (∑ S ∈ Fᶜ, boolFourierCoeff n f S ^ 2) ≤ ε / 2) (count : 20 * (F.card : ℝ) ≤ m * ε) :
