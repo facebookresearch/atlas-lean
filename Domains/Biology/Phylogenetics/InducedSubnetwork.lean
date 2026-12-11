@@ -131,8 +131,10 @@ private theorem arc_skip {p : Route} {a v b : ℕ} (h : p.Arc a v) (k : p.Arc v 
   obtain ⟨ht, ht'⟩ := (keep_vertices ..).1 ht
   rcases lt_trichotomy t v with hl | rfl | hr
   · exact h.2.2.2 _ ht hat hl
-  · simp only [ne_eq, ne_self_iff_false, decide_false, Bool.false_eq_true, or_false] at ht'
-    omega
+  · rcases ht' with hz | he | hn
+    · omega
+    · omega
+    · exact (of_decide_eq_true hn) rfl
   · exact k.2.2.2 _ ht hr htb
 
 private theorem interior_of_between {p : Route} {v t : ℕ} (ht : t ∈ p.vertices)
@@ -269,7 +271,7 @@ private theorem reroot_suppressed_common {F : Family} {v : ℕ} (hp : Present F 
       h₁.2.2.2 t (by simp [Route.vertices, ht]) h.1 h.2
     by_cases h : v < t
     · simp [h, h.ne', hav.trans h]
-    · by_cases ht' : t = v <;> simp_all <;> omega
+    · by_cases ht' : t = v <;> simp_all; omega
   by_cases ha : a = 0
   · subst a
     have hz (G : Family) : cut G 0 = G :=
@@ -442,7 +444,7 @@ Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Mathematica
 theorem taxa_restrict (F : Finset Route) (Y : Finset ℕ) : taxa (restrict F Y) = taxa F ∩ Y :=
   (taxa_steps (nf_spec (select F Y)).1).trans (taxa_select F Y)
 
-private def stableSet (F : Family) : Finset ℕ := by
+private noncomputable def stableSet (F : Family) : Finset ℕ := by
   classical exact insert 0 ((support F).filter (Common F))
 
 private theorem stable_mem {F : Family} {v : ℕ} :
@@ -470,7 +472,7 @@ theorem lowestStableAncestor_eq_iff (F : Finset Route) (Y : Finset ℕ) (v : ℕ
       ∀ w, (∀ p ∈ select F Y, w ∈ p.inside) → w ≤ v := by
   obtain ⟨p, hp⟩ := hne
   have h (w : ℕ) : w ∈ stableSet (select F Y) ↔ w = 0 ∨ Common (select F Y) w := by
-    rw [stable_mem]; exact or_congr_right fun _ => ⟨And.right, fun h => ⟨⟨p, hp, h p hp⟩, h⟩⟩
+    rw [stable_mem]; exact or_congr_right ⟨And.right, fun h => ⟨⟨p, hp, h p hp⟩, h⟩⟩
   apply (Finset.max'_eq_iff (stableSet (select F Y)) _ v).trans
   rw [h v]
   constructor
@@ -648,8 +650,9 @@ theorem mem_belowLSA {F : Finset Route} {Y : Finset ℕ} {q : Route} : q ∈ bel
     exact ⟨p, hp₀, ht, rfl, by simp [Route.keep]⟩
   · rintro ⟨p, hp, hY, ht, hi⟩
     refine Finset.mem_image.mpr ⟨p, Finset.mem_filter.mpr ⟨hp, hY⟩, ?_⟩
-    apply Route.ext ht.symm
-    simp [Route.keep, hi]
+    apply Route.ext
+    · exact ht.symm
+    · simp [Route.keep, hi]
 
 /-- A **single suppression** on finite path families removes an occurring internal vertex
 `v` that is not a taxon and has the same predecessor `a` and successor `b` on every path
@@ -736,7 +739,7 @@ theorem restrict_eq_iff {F G : Finset Route} {Y : Finset ℕ} : restrict F Y = G
     exact ⟨(suppressions_of_steps (nf_spec _).1 hR).1, fun H hh =>
       (nf_spec _).2 H (hthin hh)⟩
   · rintro ⟨hs, hstop⟩
-    have hsteps : Steps (belowLSA F Y) G := hs.mono fun _ _ h => hthin h
+    have hsteps : Steps (belowLSA F Y) G := Relation.ReflTransGen.mono (fun _ _ h => hthin h) _ _ hs
     have hr := (suppressions_of_steps hsteps hR).2
     apply nf_unique (hS.trans hsteps)
     intro H h
