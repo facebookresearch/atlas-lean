@@ -113,10 +113,12 @@ eaten. At a state $(t, P)$, let $R$ be the set of the types $a$ that are not yet
 $\sum_i P_{i,a} < q_a$. Agent $i$ eats from his favorite type in $R$, the type $a \in R$ with
 $a \succ_i b$ for every other $b \in R$, and $n_a$ is the number of agents who eat from $a$; if $R$
 is empty, no agent eats. The step lasts
+
 $$
 \Delta = \min\Bigl(\{1 - t\} \cup \Bigl\{\frac{q_a - \sum_i P_{i,a}}{n_a} : a \in R,\
   n_a > 0\Bigr\}\Bigr),
 $$
+
 until time $1$ or until the first type that some agent eats runs out, every agent eating at unit
 speed, and it leads to the state $(t + \Delta, P')$, where $P'_{i,a} = P_{i,a} + \Delta$ if agent
 $i$ eats from $a$ and $P'_{i,a} = P_{i,a}$ otherwise.
