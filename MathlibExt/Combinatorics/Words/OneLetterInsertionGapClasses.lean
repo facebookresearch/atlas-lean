@@ -1,0 +1,138 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.List.Basic
+import Mathlib.Tactic
+
+/-! # Equal outputs at different single-symbol insertion gaps -/
+
+@[expose] public section
+namespace GapInsertion
+
+/-- **Insert the supplied letter at a numbered gap, starting with the gap before the word.**
+There are $n+1$ legal choices for a word of length $n$. An index beyond the word defaults
+to the final gap; the equivalence theorem below uses legal indices only.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§2.10, subsequence by deletion, p. 77,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Deleting this one
+chosen occurrence recovers the original word. -/
+def put {A : Type*} (a : A) : List A → Nat → List A
+  | [],_ => [a] | b::w,0 => a::b::w | b::w,i+1 => b::put a w i
+
+/-- **Enumerate distinct insertion outputs without generating duplicate positions.**
+Keep an initial insertion or move it past the current letter. If the letter matches,
+the initial insertion already occurs in the moved list. Retaining the last gap of every
+such run gives each possible word once.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§2.10, subsequence by deletion, p. 77,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This records only the
+distinct words, not all possible deletion witnesses. -/
+def images {A : Type*} [DecidableEq A] (a : A) : List A → List (List A)
+  | [] => [[a]]
+  | b::w => (if a=b then [] else [a::b::w]) ++ (images a w).map (b::·)
+
+/-- **Two insertion gaps coincide in output exactly across an uninterrupted run of the letter.**
+For ordered legal gaps $i,j$, equality requires every symbol in the intervening slice
+to equal the inserted symbol. The duplicate-free enumeration contains exactly the legal
+outputs, and its length is one plus the number of nonmatching letters. In particular,
+choosing either end of each equality class gives one representative per distinct word.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§2.10, subsequence by deletion, p. 77,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book defines
+subsequences by deleting letters. This is a classification of the positions where the inverse
+single-letter insertion has equal outcomes. -/
+theorem gaps {A : Type*} [DecidableEq A] (a : A) (w : List A) :
+    (∀ i j, i≤j → j≤w.length → (put a w i=put a w j ↔
+      ∀ b ∈ (w.drop i).take (j-i), b=a)) ∧ (images a w).Nodup ∧
+    (images a w).length=1+w.countP (·!=a) ∧
+    ∀ z, z ∈ images a w ↔ ∃ i≤w.length, put a w i=z := by
+  have slide (s : List A) (j : Nat) (h : j≤s.length) :
+      a::s=put a s j ↔ ∀ b ∈ s.take j, b=a := by
+    induction s generalizing j with
+    | nil => simp_all [put]
+    | cons c s ih => cases j with
+      | zero => simp [put]
+      | succ j => have le : j≤s.length := by simpa using h
+                  by_cases e : a=c <;> simp_all [put,eq_comm]; grind
+  have eqs (s : List A) (i j : Nat) (ord : i≤j) (lim : j≤s.length) : put a s i=put a s j ↔
+      ∀ b ∈ (s.drop i).take (j-i), b=a := by
+    induction s generalizing i j with
+    | nil => simp_all [put]
+    | cons c s ih => cases i with
+      | zero => simpa [put] using slide (c::s) j lim
+      | succ i => cases j with
+        | zero => omega
+        | succ j => simpa [put] using ih i j (by omega) (by simpa using lim)
+  have contents (s : List A) : (images a s).Nodup ∧ (images a s).length=1+s.countP (·!=a) ∧
+      ∀ z, z ∈ images a s ↔ ∃ i≤s.length, put a s i=z := by
+    induction s with
+    | nil => simp [images,put,eq_comm]
+    | cons c s ih =>
+      obtain ⟨dn,sz,mem⟩ := ih
+      have occupied : a::s ∈ images a s := (mem _).2 ⟨0,by omega,by cases s <;> rfl⟩
+      refine ⟨?_,?_,?_⟩
+      · have d := dn.map (List.cons_injective (a:=c))
+        by_cases e : a=c
+        · simpa only [images,ite_eq_left e,List.nil_append] using d
+        · simp [images,e,d,Ne.symm e]
+      · by_cases e : a=c
+        · subst c; simp [images,sz]
+        · simp [images,e,sz,Ne.symm e]; omega
+      · have liftGap (v : List A) (hv : v ∈ images a s) :
+            ∃ i≤(c::s).length, put a (c::s) i=c::v := by
+          obtain ⟨i,le,eq⟩ := (mem _).1 hv; exact ⟨i+1,by simp [le],by simp [put,eq]⟩
+        intro z; constructor
+        · intro hz; rw [images,List.mem_append] at hz
+          rcases hz with initial|later
+          · by_cases e : a=c <;> simp [e] at initial
+            exact ⟨0,by omega,initial.symm⟩
+          · obtain ⟨v,hv,rfl⟩ := List.mem_map.mp later; exact liftGap v hv
+        · rintro ⟨i,le,rfl⟩; rw [images,List.mem_append]; cases i with
+          | zero => by_cases e : a=c
+                    · right; rw [put,e]; exact List.mem_map.mpr ⟨_,e ▸ occupied,rfl⟩
+                    · left; simp [e,put]
+          | succ i => right; exact List.mem_map.mpr ⟨_,(mem _).2 ⟨i,by simpa using le,rfl⟩,rfl⟩
+  exact ⟨eqs w,contents w⟩
+
+/-- **The first representative of a gap class is initial or follows a nonmatching symbol.**
+A gap is earliest for its output when no smaller insertion index gives the same list.
+This test needs only the predecessor of that gap, not all the previous outputs.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§2.10, subsequence by deletion, p. 77,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This local
+representative test refines the deletion-based comparison. -/
+theorem earliest {A : Type*} (a : A) (w : List A) (j : Nat) (lim : j ≤ w.length) :
+    (∀ i<j, put a w i≠put a w j) ↔ j=0 ∨ w[j-1]?≠some a := by
+  have init (v : List A) : put a v 0=a::v := by cases v <;> rfl
+  induction w generalizing j with
+  | nil => have e : j=0 := by simpa using lim
+           simp [e]
+  | cons b w ih => cases j with
+    | zero => simp
+    | succ j => cases j with
+      | zero => simp [put,init,eq_comm]
+      | succ k =>
+        have le : k+1≤w.length := by simpa using lim
+        have tail := ih (k+1) le
+        simp only [Nat.add_one_ne_zero, false_or, Nat.add_sub_cancel,List.getElem?_cons_succ]
+        constructor
+        · intro h
+          apply tail.mp (fun i hi eq => h (i+1) (by omega) (congrArg (b::·) eq)) |>.resolve_left
+          omega
+        · intro bound i hi eq; have old := tail.mpr (Or.inr bound); cases i with
+          | zero => have e := List.cons.inj eq; apply old 0 (by omega)
+                    rw [init,e.1]; simpa only [←e.1] using e.2
+          | succ i => exact old i (by omega) (List.cons.inj eq).2
+
+end GapInsertion
