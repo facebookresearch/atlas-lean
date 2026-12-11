@@ -79,8 +79,9 @@ section Balance
 
 variable [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
-/-- For flows of equal balances, adding a potential difference to each cost leaves the
-cost gap unchanged. No feasibility inequalities or sign conditions are needed here. -/
+/-- **The cost gap of flows with equal balances in reduced costs.** For flows of equal balances,
+adding a potential difference to each cost leaves the cost gap unchanged. No feasibility
+inequalities or sign conditions are needed here. -/
 theorem cost_sub_eq_sum_reducedCost (tail head : E → V) (c f g : E → ℝ) (π : V → ℝ)
     (hbal : (incidenceMatrix tail head) *ᵥ g = (incidenceMatrix tail head) *ᵥ f) :
     c ⬝ᵥ g - c ⬝ᵥ f = ∑ e, (c e + π (tail e) - π (head e)) * (g e - f e) := by
@@ -96,8 +97,9 @@ theorem cost_sub_eq_sum_reducedCost (tail head : E → V) (c f g : E → ℝ) (�
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun e _ => by ring
 
-/-- On finite vertex and arc sets, a feasible flow admitting a residual potential minimizes real
-arc cost among all flows with the same bounds and balances. -/
+/-- **A residual potential certifies a minimum-cost flow.** On finite vertex and arc sets, a
+feasible flow admitting a residual potential minimizes real arc cost among all flows with the same
+bounds and balances. -/
 theorem minimumCost_of_residualPotential {tail head : E → V} {b : V → ℝ} {c : E → ℝ}
     {π : V → ℝ} (hf : l ≤ f ∧ f ≤ u ∧ (incidenceMatrix tail head) *ᵥ f = b)
     (hπ : IsResidualPotential tail head l u f c π) :
@@ -180,10 +182,10 @@ private theorem exists_least_walk [Finite E]
 
 end Walks
 
-/-- Suppose the original arc set is finite. If no elementary directed cycle in the
-positive-capacity residual network has negative cost, there is a potential with nonnegative
-reduced cost on every residual arc. The vertex type need not be finite, and no single source
-need reach every vertex. -/
+/-- **No negative residual cycle gives a residual potential.** Suppose the original arc set is
+finite. If no elementary directed cycle in the positive-capacity residual network has negative cost,
+there is a potential with nonnegative reduced cost on every residual arc. The vertex type need not
+be finite, and no single source need reach every vertex. -/
 theorem exists_residualPotential_of_no_negative_cycle [Finite E] {tail head : E → V} {c : E → ℝ}
     (hc : ∀ v (p : List (ResidualArc l u f)),
       IsElementaryCycle (ResidualArc.tail tail head) (ResidualArc.head tail head) v p →
