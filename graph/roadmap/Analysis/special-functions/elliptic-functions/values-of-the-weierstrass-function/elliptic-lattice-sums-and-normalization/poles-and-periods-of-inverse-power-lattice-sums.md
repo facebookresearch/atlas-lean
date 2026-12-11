@@ -17,13 +17,14 @@ This absolutely convergent sum defines a meromorphic function on the plane whose
 
 ## Proof depends on
 
+- [The Epstein zeta function of $Q_w$ as a series](../../../../../NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-the-rankin-selberg-continuation/epstein-series.md): choose a positively oriented period basis and put $w=\omega_2/\omega_1$. At $s=k/2>1$ the positive Epstein series differs from $\sum_{0\ne\lambda\in\Lambda}|\lambda|^{-k}$ by a fixed positive factor. This supplies the summable majorant for the tail.
 - [A dominated series of holomorphic functions is holomorphic](../../../../complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md): on $|z|<R$ the terms indexed by $|\lambda|\ge2R$ are bounded by $2^k|\lambda|^{-k}$, giving a holomorphic tail.
 - [The order of a periodic function is periodic](../meromorphic-order-at-add.md): any additional period would send the pole at zero to another pole, hence to a lattice point.
 - [The translates of a fundamental parallelogram tile the plane](../../fundamental-parallelograms-of-complex-lattices/exists-unique-sub-mem-fundamental-parall.md): the lattice poles constitute one coset, with one representative in each half-open period cell.
 
 ## Expansion
 
-Attach the lattice majorant and translation reindexing in §9.4, printed p. 97, together with the isolation of the single singular summand at each lattice point used there.
+Attach the reindexing by lattice translations and the local separation of the one singular summand from the holomorphic remainder in the inverse-power construction on printed p. 97.
 
 ## Sources
 
