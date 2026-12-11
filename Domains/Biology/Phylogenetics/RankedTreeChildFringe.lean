@@ -362,10 +362,28 @@ theorem trident_transition {k : ℕ} (h : History k) :
     change v p ≤ j + 1 ∧ j ≤ v p + 1 at this
     omega
   have drift (p) : (v p : ℝ) = j + U p - D p := by
-    rcases cases' p with e | e | e <;> simp [U, D, e, show ¬ (v p = j + 1 ∧ v p + 1 = j) by omega]
-    all_goals grind
+    rcases cases' p with e | e | e
+    · have ed : v p + 1 ≠ j := by omega
+      simp only [U, D, if_pos e, if_neg ed, sub_zero]
+      exact_mod_cast e
+    · have eu : v p ≠ j + 1 := by omega
+      simp only [U, D, if_neg eu, if_pos e, add_zero]
+      have he : (v p : ℝ) + 1 = j := by exact_mod_cast e
+      linarith
+    · have eu : v p ≠ j + 1 := by omega
+      have ed : v p + 1 ≠ j := by omega
+      simp only [U, D, if_neg eu, if_neg ed, add_zero, sub_zero, e]
   have total (p) : S p = 1 - U p - D p := by
-    rcases cases' p with e | e | e <;> simp [S, U, D, e] <;> grind
+    rcases cases' p with e | e | e
+    · have es : v p ≠ j := by omega
+      have ed : v p + 1 ≠ j := by omega
+      simp only [S, U, D, if_neg es, if_pos e, if_neg ed, sub_self, sub_zero]
+    · have es : v p ≠ j := by omega
+      have eu : v p ≠ j + 1 := by omega
+      simp only [S, U, D, if_neg es, if_neg eu, if_pos e, sub_self, sub_zero]
+    · have eu : v p ≠ j + 1 := by omega
+      have ed : v p + 1 ≠ j := by omega
+      simp only [S, U, D, if_pos e, if_neg eu, if_neg ed, sub_zero]
   have hm := step_average h
   change (𝔼 p, (v p : ℝ)) = (1 - 3 / n) ^ 2 * j + (1 - 1 / n) at hm
   simp_rw [drift] at hm
