@@ -24,7 +24,9 @@ $$f \succsim_Q g \iff \min_{p \in \Delta}\Big\{\int u(f)\, dp + \min_{q \in Q} c
 
 Moreover $u$ is unique up to positive affine transformations and, given $u$, $c$ is unique.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
