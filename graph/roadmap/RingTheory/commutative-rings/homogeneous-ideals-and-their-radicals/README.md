@@ -7,3 +7,7 @@
 - [Quotient Decompose](quotient-decompose.md)
 - [Graded Algebra](graded-algebra.md)
 - [Decompose mk](decompose-mk.md)
+
+## Graded maps
+
+- [Extension and contraction of homogeneous ideals](extension-and-contraction-of-homogeneous-ideals/README.md)
