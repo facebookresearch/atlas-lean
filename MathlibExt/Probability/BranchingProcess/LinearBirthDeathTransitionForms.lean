@@ -155,10 +155,10 @@ write $\alpha$ for `extinctionProb b d t` and $\beta$ for `geomRatio b d t` (for
 Kendall's extinction probability and geometric ratio):
 $\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and $\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ if
 $b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ if $b = d$. For integers $n \ge 1$ and $m \ge 0$, the
-$n$-fold convolution $p(n \to m, t)$, `transitionProb b d t n m`, of Kendall's law (for
-$b, d, t \ge 0$, the transition probability from $n$ to $m$ individuals in time $t$ of the linear
-birth–death process with per-capita birth rate $b$ and death rate $d$, as the branching property
-gives it) is
+value $p(n \to m, t)$ = `transitionProb b d t n m` at $m$ of the $n$-fold convolution of Kendall's
+law $p_0 = \alpha$, $p_k = (1 - \alpha)(1 - \beta)\beta^{k-1}$ for $k \ge 1$ (for $b, d, t \ge 0$,
+the transition probability from $n$ to $m$ individuals in time $t$ of the linear birth–death
+process with per-capita birth rate $b$ and death rate $d$, as the branching property gives it) is
 
 $$p(n \to m, t) = \sum_{j=0}^{\min(m,n)} \binom{n}{j}\binom{n+m-j-1}{n-1}
 \alpha^{n-j}\beta^{m-j}(1-\alpha-\beta)^j .$$
@@ -199,10 +199,10 @@ $\alpha$ for `extinctionProb b d t` and $\beta$ for `geomRatio b d t` (for $b, d
 Kendall's extinction probability and geometric ratio):
 $\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and $\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ if
 $b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ if $b = d$. For integers $n \ge 0$ and $m \ge 1$, the
-$n$-fold convolution $p(n \to m, t)$, `transitionProb b d t n m`, of Kendall's law (for
-$b, d, t \ge 0$, the transition probability from $n$ to $m$ individuals in time $t$ of the linear
-birth–death process with per-capita birth rate $b$ and death rate $d$, as the branching property
-gives it) is
+value $p(n \to m, t)$ = `transitionProb b d t n m` at $m$ of the $n$-fold convolution of Kendall's
+law $p_0 = \alpha$, $p_k = (1 - \alpha)(1 - \beta)\beta^{k-1}$ for $k \ge 1$ (for $b, d, t \ge 0$,
+the transition probability from $n$ to $m$ individuals in time $t$ of the linear birth–death
+process with per-capita birth rate $b$ and death rate $d$, as the branching property gives it) is
 
 $$p(n \to m, t) = \sum_{j=1}^{\min(n,m)} \binom{m-1}{j-1}\binom{n}{j}
 \alpha^{n-j}\beta^{m-j}(1-\alpha)^j(1-\beta)^j .$$
@@ -262,8 +262,9 @@ theorem transitionProb_eq_sum_choose_mul_survivors (n : ℕ) {m : ℕ} (hm : 1 �
 /-- **Transition probabilities for distinct rates.** For real numbers $b \ne d$ and $t$, write
 $E = e^{(b-d)t}$, $A = d(E - 1)/(bE - d)$ and $B = b(E - 1)/(bE - d)$ (for $b, d, t \ge 0$,
 Kendall's extinction probability and geometric ratio; when $bE = d$, which needs $b < 0$ or $t < 0$,
-both are $0$ by the convention $x / 0 = 0$). For integers $n, m \ge 1$, the $n$-fold convolution
-$p(n \to m, t)$, `transitionProb b d t n m`, of Kendall's law (for $b, d, t \ge 0$, the transition
+both are $0$ by the convention $x / 0 = 0$). For integers $n, m \ge 1$, the value
+$p(n \to m, t)$ = `transitionProb b d t n m` at $m$ of the $n$-fold convolution of Kendall's law
+$p_0 = A$, $p_k = (1 - A)(1 - B)B^{k-1}$ for $k \ge 1$ (for $b, d, t \ge 0$, the transition
 probability from $n$ to $m$ individuals in time $t$ of the linear birth–death process with
 per-capita birth rate $b$ and death rate $d$, as the branching property gives it) is
 
