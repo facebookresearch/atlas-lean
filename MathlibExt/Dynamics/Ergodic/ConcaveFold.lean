@@ -1,0 +1,110 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Dynamics.Ergodic.ExtremalFoldGraphs
+
+/-!
+# Lyapunov gap at a concave fold
+
+The input is geometric: ordered, parameter-monotone extremal invariant graphs in a closed strip
+and regularity of the time maps. In particular neither an exponent sign nor convergence of an
+invariant graph is part of the hypotheses. The smooth case uses precritical signs on *both*
+branches; equality of the critical graphs alone would not imply neutrality.
+-/
+
+@[expose] public section
+
+open Filter MeasureTheory Set Topology
+
+namespace SkewProduct
+
+/-- Regular extremal branches of a scalar fold with sampled time `t₁`. The base preserves `μ`;
+ the fibre strip is closed a.e.; at each time the fibre maps are jointly continuous in parameter
+ and state a.e. The measurable lower and upper sections are invariant in that strip just below
+ and at `c`; every critical invariant section lies between them. Almost everywhere the branches
+ (extended constantly outside the parameter interval) are respectively increasing and decreasing
+ in the weak sense and they are strictly ordered a.e. before `c`. At the sampled time the maps
+ are strictly concave between the graphs, differentiable with positive derivatives at the two
+ endpoints; the derivatives are jointly continuous there at `c`. The endpoint log derivatives
+ are measurable and dominated in absolute value by one integrable envelope near and at `c`.
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+ early-warning signals in population dynamics*, Theorems 2.2, 2.5 and proof of 4.1,
+ arXiv:1904.06507v2. -/
+structure FoldBranches {Ω τ : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : τ → Ω → Ω)
+    (f : ℝ → τ → Ω → ℝ → ℝ) (t₁ : τ) (I : Ω → Set ℝ) (c : ℝ) (lo hi : ℝ → Ω → ℝ) : Prop where
+  preserves : ∀ t, MeasurePreserving (T t) μ μ
+  closedStrip : ∀ᵐ θ ∂μ, IsClosed (I θ)
+  continuousFibre : ∀ t, ∀ᵐ θ ∂μ, Continuous (fun p : ℝ × ℝ ↦ f p.1 t θ p.2)
+  monotoneBranches : ∀ᵐ θ ∂μ, Monotone (fun b ↦ lo b θ) ∧ Antitone (fun b ↦ hi b θ)
+  extremal : ∀ ψ, IsInvariantGraphIn μ T (f c) I ψ → ∀ᵐ θ ∂μ, lo c θ ≤ ψ θ ∧ ψ θ ≤ hi c θ
+  separatedBefore : ∀ᶠ b in 𝓝[<] c, ∀ᵐ θ ∂μ, lo b θ < hi b θ
+  regular : ∃ B : Ω → ℝ, Integrable B μ ∧ ∀ᶠ b in 𝓝[≤] c,
+    IsInvariantGraphIn μ T (f b) I (lo b) ∧ IsInvariantGraphIn μ T (f b) I (hi b) ∧
+    Measurable (lo b) ∧ Measurable (hi b) ∧
+    (∀ φ ∈ ({lo b, hi b} : Set (Ω → ℝ)),
+      AEStronglyMeasurable (fun θ ↦ Real.log (deriv (f b t₁ θ) (φ θ))) μ ∧
+      ∀ᵐ θ ∂μ, |Real.log (deriv (f b t₁ θ) (φ θ))| ≤ B θ) ∧
+    ∀ᵐ θ ∂μ, StrictConcaveOn ℝ (Icc (lo b θ) (hi b θ)) (f b t₁ θ) ∧
+      DifferentiableAt ℝ (f b t₁ θ) (lo b θ) ∧ DifferentiableAt ℝ (f b t₁ θ) (hi b θ) ∧
+      0 < deriv (f b t₁ θ) (lo b θ) ∧ 0 < deriv (f b t₁ θ) (hi b θ)
+  continuousDerivative : ∀ φ ∈ ({lo c, hi c} : Set (Ω → ℝ)), ∀ᵐ θ ∂μ,
+    ContinuousAt (fun p : ℝ × ℝ ↦ deriv (f p.1 t₁ θ) p.2) (c, φ θ)
+
+/-- For regular extremal branches in the sense of `FoldBranches` over a probability base,
+ both sampled log-derivative means converge from below to their critical values. At a
+ non-smooth collision with a.e. distinct ordered critical graphs the upper exponent is strictly
+ negative and the lower strictly positive. If the critical graphs agree a.e., both are zero.
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+ early-warning signals in population dynamics*, Theorem 4.1 and (39), arXiv:1904.06507v2. -/
+theorem FoldBranches.lyapunovGap {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {T : τ → Ω → Ω} {f : ℝ → τ → Ω → ℝ → ℝ} {t₁ : τ}
+    {I : Ω → Set ℝ} {c : ℝ} {lo hi : ℝ → Ω → ℝ} (h : FoldBranches μ T f t₁ I c lo hi) :
+    let λs := fun b ↦ graphExponent μ (f b t₁) (hi b)
+    let λu := fun b ↦ graphExponent μ (f b t₁) (lo b)
+    Tendsto λs (𝓝[<] c) (𝓝 (λs c)) ∧ Tendsto λu (𝓝[<] c) (𝓝 (λu c)) ∧
+      ((∀ᵐ θ ∂μ, lo c θ < hi c θ) → λs c < 0 ∧ 0 < λu c) ∧
+      (lo c =ᵐ[μ] hi c → λs c = 0 ∧ λu c = 0) := by
+  dsimp only
+  obtain ⟨B, hB, hr⟩ := h.regular
+  have hrc := mem_of_mem_nhdsWithin (show c ∈ Iic c from le_rfl) hr
+  have hr' := hr.filter_mono (nhdsWithin_mono c Iio_subset_Iic_self)
+  have hG := tendsto_extremal_graphs h.preserves h.closedStrip (hr'.mono fun _ a ↦ ⟨a.1, a.2.1⟩)
+    h.continuousFibre h.monotoneBranches h.extremal
+  have hE (φ : ℝ → Ω → ℝ) (hφ : ∀ b, φ b ∈ ({lo b, hi b} : Set (Ω → ℝ)))
+      (hL : ∀ᵐ θ ∂μ, Tendsto (fun b ↦ φ b θ) (𝓝[<] c) (𝓝 (φ c θ)))
+      (hn : ∀ᵐ θ ∂μ, 0 < deriv (f c t₁ θ) (φ c θ)) :=
+    tendsto_graphExponent (f := fun b ↦ f b t₁) (φ := φ) (c := c) (l := 𝓝[<] c)
+      (tendsto_id.mono_left nhdsWithin_le_nhds) hL (h.continuousDerivative _ (hφ c))
+      (hn.mono fun _ hx ↦ hx.ne') (hr'.mono fun b a ↦ (a.2.2.2.2.1 _ (hφ b)).1)
+      (hr'.mono fun b a ↦ (a.2.2.2.2.1 _ (hφ b)).2) hB
+  have hs := hE hi (by simp) (hG.mono fun _ a ↦ a.2) (hrc.2.2.2.2.2.mono fun _ a ↦ a.2.2.2.2)
+  have hu := hE lo (by simp) (hG.mono fun _ a ↦ a.1) (hrc.2.2.2.2.2.mono fun _ a ↦ a.2.2.2.1)
+  have signs : ∀ᶠ b in 𝓝[≤] c, (∀ᵐ θ ∂μ, lo b θ < hi b θ) →
+      graphExponent μ (f b t₁) (hi b) < 0 ∧ 0 < graphExponent μ (f b t₁) (lo b) := by
+    filter_upwards [hr] with b r
+    intro hlt
+    obtain ⟨hl, hh, ml, mh, hlog, hd⟩ := r
+    apply graphExponent_signs_of_strictConcave (h.preserves t₁) ml mh
+    · exact (hl.2.2 t₁).and (hh.2.2 t₁)
+    · filter_upwards [hlt, hd] with θ hx ⟨hc, dl, du, _, hp⟩ using ⟨hx, hc, dl, du, hp⟩
+    · have hlogl := hlog (lo b) (by simp)
+      exact hB.mono' hlogl.1 (by simpa only [Real.norm_eq_abs] using hlogl.2)
+    · have hlogu := hlog (hi b) (by simp)
+      exact hB.mono' hlogu.1 (by simpa only [Real.norm_eq_abs] using hlogu.2)
+  refine ⟨hs, hu, mem_of_mem_nhdsWithin (show c ∈ Iic c from le_rfl) signs, fun heq ↦ ?_⟩
+  have hs' := signs.filter_mono (nhdsWithin_mono c Iio_subset_Iic_self)
+  have hpre := (hs'.and h.separatedBefore).mono fun _ a ↦ a.1 a.2
+  have he : graphExponent μ (f c t₁) (lo c) = graphExponent μ (f c t₁) (hi c) :=
+    integral_congr_ae (heq.mono fun θ hx ↦ by dsimp only; rw [hx])
+  have hpos := ge_of_tendsto hu (hpre.mono fun _ a ↦ a.2.le)
+  have hneg := le_of_tendsto hs (hpre.mono fun _ a ↦ a.1.le)
+  exact ⟨le_antisymm hneg (he ▸ hpos), le_antisymm (he.trans_le hneg) hpos⟩
+
+end SkewProduct

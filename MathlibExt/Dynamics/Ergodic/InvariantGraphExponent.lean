@@ -86,12 +86,14 @@ private theorem integral_coboundary {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
       (fun n ↦ ((hmT n).sub (hi n)).aestronglyMeasurable) hd.abs
     · intro n
       filter_upwards with x
-      simp only [Real.norm_eq_abs, clip]
+      change |clip n (g (T x)) - clip n (g x)| ≤ |g (T x) - g x|
+      dsimp only [clip]
       generalize g (T x) = a, g x = b
       grind [abs_le, le_abs_self, neg_abs_le]
     · filter_upwards with x
       apply tendsto_const_nhds.congr'
       filter_upwards [hev (g (T x)), hev (g x)] with n h1 h2
+      change g (T x) - g x = clip n (g (T x)) - clip n (g x)
       rw [h1, h2]
   simpa only [hz] using (tendsto_nhds_unique hc (by simpa only [hz] using
     (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0 : ℝ)) atTop (𝓝 0))))
@@ -137,7 +139,8 @@ theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
   have hgdiff : Integrable (fun θ ↦ g (T θ) - g θ) μ := by
     apply (hlint.abs.add huint.abs).mono' ((hg.comp hT.measurable).sub hg).aestronglyMeasurable
     filter_upwards [hcmp] with θ ⟨h₁, h₂⟩
-    simp only [Real.norm_eq_abs, Pi.add_apply, abs_le]
+    change |g (T θ) - g θ| ≤ |Real.log (deriv (f θ) (lo θ))| + |Real.log (deriv (f θ) (hi θ))|
+    rw [abs_le]
     constructor <;> linarith [le_abs_self (Real.log (deriv (f θ) (lo θ))),
       neg_abs_le (Real.log (deriv (f θ) (hi θ))), abs_nonneg (Real.log (deriv (f θ) (lo θ))),
       abs_nonneg (Real.log (deriv (f θ) (hi θ)))]
