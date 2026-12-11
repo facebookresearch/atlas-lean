@@ -13,12 +13,12 @@ While every compact embedded constant-mean-curvature (CMC) hypersurface in $\mat
 ## Depends on
 
 - [First and second variation of hypersurface area and the Jacobi operator](../mean-curvature-flow/first-and-second-variation-of-hypersurface-area.md)
-- [Mean curvature of the unit sphere](../../level-set-mean-curvature-sphere.md)
+- [Mean curvature of the unit sphere](../../curvature-of-regular-level-sets/level-set-mean-curvature-sphere.md)
 
 ## Proof depends on
 
 - [First and second variation of hypersurface area and the Jacobi operator](../mean-curvature-flow/first-and-second-variation-of-hypersurface-area.md)
-- [Mean curvature of the unit sphere](../../level-set-mean-curvature-sphere.md)
+- [Mean curvature of the unit sphere](../../curvature-of-regular-level-sets/level-set-mean-curvature-sphere.md)
 
 ## Expansion
 

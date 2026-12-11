@@ -13,7 +13,7 @@ Let $V\subset\mathbb R^3$ be a bounded solid including its boundary, where $\par
 ## Depends on
 
 - [Inradius as a supremum of enclosed-ball radii](../brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
-- [The second form on tangent directions at a regular defining level](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [The second form on tangent directions at a regular defining level](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 
 ## Sources
 
