@@ -213,6 +213,31 @@ theorem nicheIndex_eq_one_iff {a b : ℝ → ℝ} (ha : Integrable a visible) (h
     filter_upwards [h] with l hl
     rcases hl with hl | hl <;> simp [hl]
 
+/-- Absorption is effectively separated when almost every visible wavelength is dark or is
+unused by at least one of the two species. The spectra may overlap on a dark band of positive
+measure, so their unweighted niche index need not be one.
+
+Hypotheses: the incident intensity and both absorption spectra are evaluated on `[400,700]`.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, equations (2)–(3); the illuminated-band
+form of the decoupling argument in Corollary 4.2 is derived here. -/
+def Column.OpticallySeparated (m : Column) : Prop :=
+  ∀ᵐ l ∂visible, m.incident l = 0 ∨ m.absorb false l = 0 ∨ m.absorb true l = 0
+
+/-- In an effectively separated column, changing only the competitor's biomass cannot change
+the focal species' photon flux, even when both absorption spectra are positive on a dark band.
+
+Hypotheses: at almost every wavelength, the incident intensity or one absorption vanishes.
+The biomass vectors agree in the focal coordinate.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, equations (2)–(3) and proof of Corollary 4.2;
+the case of overlap on dark wavelengths is derived here. -/
+theorem Column.photons_eq_of_opticallySeparated (m : Column) (i : Bool) (x : ℝ) {p q : Bool → ℝ}
+    (h : m.OpticallySeparated) (hi : p i = q i) : m.photons i x p = m.photons i x q := by
+  apply integral_congr_ae
+  filter_upwards [h] with l hl
+  rcases hl with hI | hk
+  · simp [Column.light, hI]
+  · cases i <;> rcases hk with hk | hk <;> simp [Column.light, hk, hi]
+
 /-- If the two spectra have disjoint support almost everywhere on the visible band, changing
 only the competitor's cumulative biomass leaves the focal species' absorbed flux unchanged, at
 any depth. This identity holds for arbitrary real intensities and cumulative biomasses.
@@ -222,20 +247,18 @@ The two biomass vectors agree in the focal component.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, proof of Corollary 4.2. -/
 theorem Column.photons_eq_of_disjoint (m : Column) (i : Bool) (x : ℝ) {p q : Bool → ℝ}
     (h : ∀ᵐ l ∂visible, m.absorb false l = 0 ∨ m.absorb true l = 0) (hi : p i = q i) :
-    m.photons i x p = m.photons i x q := by
-  apply integral_congr_ae
-  filter_upwards [h] with l hl
-  cases i <;> rcases hl with hl | hl <;> simp [Column.light, hl, hi]
+    m.photons i x p = m.photons i x q :=
+  m.photons_eq_of_opticallySeparated i x (h.mono fun _ hl => Or.inr hl) hi
 
 /-- For depth `L`, diffusivity `D`, drift `α`, and potential `h`, a nonzero Robin eigenmode at
 `μ` is a profile `φ`, nonzero somewhere in `[0,L]`, whose flux `J=Dφ'-αφ` is continuous, zero at
 both ends, and satisfies `J'=-(h+μ)φ` in the interior. The derivative of `φ` is taken within
-`[0,L]`; writing it as `(J+αφ)/D` is intended for `D>0`.
+`[0,L]`. Positive diffusivity is part of the definition, so `(J+αφ)/D` is well-defined.
 
-Hypotheses: no sign test in the definition; the intended physical diffusivity is positive.
+Hypotheses: `D > 0` is required of every Robin mode.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 3.1, equation (7). -/
 def RobinMode (L D α : ℝ) (h : ℝ → ℝ) (μ : ℝ) (φ : ℝ → ℝ) : Prop :=
-  (∃ x ∈ Icc 0 L, φ x ≠ 0) ∧ ∃ J : ℝ → ℝ, ContinuousOn J (Icc 0 L) ∧ J 0 = 0 ∧ J L = 0 ∧
+  0 < D ∧ (∃ x ∈ Icc 0 L, φ x ≠ 0) ∧ ∃ J : ℝ → ℝ, ContinuousOn J (Icc 0 L) ∧ J 0 = 0 ∧ J L = 0 ∧
     (∀ x ∈ Icc 0 L, HasDerivWithinAt φ ((J x + α * φ x) / D) (Icc 0 L) x) ∧
     ∀ x ∈ Ioo 0 L, HasDerivAt J (-(h x + μ) * φ x) x
 
@@ -267,23 +290,34 @@ def Column.InvasionRate (m : Column) (i : Bool) (v : ℝ → ℝ) (μ : ℝ) : P
   IsPrincipal m.L (m.diffusion (!i)) (m.drift (!i))
     (m.invasionPotential i v) μ
 
-/-- With almost-everywhere disjoint absorption spectra, an invader's principal eigenvalue
+/-- With almost-everywhere separation on illuminated wavelengths, an invader's principal eigenvalue
 in the presence of *any* resident profile is precisely its empty-column eigenvalue. In
 particular, a negative empty-column eigenvalue remains negative in the resident's presence.
 
-Hypotheses: at almost every visible wavelength, one species has zero absorption.
-Sources: Heggerud, Lam and Wang, arXiv:2109.02634, proof of Corollary 4.2. -/
-theorem Column.invasionRate_iff_of_disjoint (m : Column) (i : Bool) (v : ℝ → ℝ) (μ : ℝ)
-    (h : ∀ᵐ l ∂visible, m.absorb false l = 0 ∨ m.absorb true l = 0) :
+Hypotheses: at almost every illuminated wavelength, one species has zero absorption.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, proof of Corollary 4.2; the extension to
+spectral overlap on dark wavelengths is derived here. -/
+theorem Column.invasionRate_iff_of_opticallySeparated (m : Column) (i : Bool) (v : ℝ → ℝ) (μ : ℝ)
+    (h : m.OpticallySeparated) :
     m.InvasionRate i v μ ↔ IsPrincipal m.L (m.diffusion (!i)) (m.drift (!i))
       (fun x => m.netGrowth (!i) x 0) μ := by
   unfold Column.InvasionRate
   have he (x : ℝ) : m.photons (!i) x (fun j => if j = i then ∫ y in 0..x, v y else 0) =
-      m.photons (!i) x 0 := m.photons_eq_of_disjoint (!i) x h (by cases i <;> rfl)
+      m.photons (!i) x 0 := m.photons_eq_of_opticallySeparated (!i) x h (by cases i <;> rfl)
   have eqPot : m.invasionPotential i v = fun x => m.netGrowth (!i) x 0 := by
     funext x
     simp only [Column.invasionPotential, Column.netGrowth, he]
   rw [eqPot]
+
+/-- An invader into a resident with disjoint visible absorption has the empty-column eigenvalue.
+
+Hypotheses: at almost every visible wavelength one species' absorption is zero.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, proof of Corollary 4.2. -/
+theorem Column.invasionRate_iff_of_disjoint (m : Column) (i : Bool) (v : ℝ → ℝ) (μ : ℝ)
+    (h : ∀ᵐ l ∂visible, m.absorb false l = 0 ∨ m.absorb true l = 0) :
+    m.InvasionRate i v μ ↔ IsPrincipal m.L (m.diffusion (!i)) (m.drift (!i))
+      (fun x => m.netGrowth (!i) x 0) μ :=
+  m.invasionRate_iff_of_opticallySeparated i v μ (h.mono fun _ hl => Or.inr hl)
 
 /-- A principal invasion eigenvalue `μ` gives a positive separated mode `U(t,x)=exp(-μt)φ(x)`
 for the invader equation linearized at the resident. Its spatial flux `J` is zero at both ends,
@@ -303,7 +337,7 @@ theorem Column.linearized_invader_mode {m : Column} {i : Bool} {v : ℝ → ℝ}
         ((J x + m.drift (!i) * u t x) / m.diffusion (!i)) (Icc 0 m.L) x) ∧
       ∀ x ∈ Ioo 0 m.L, HasDerivAt (fun s => u s x) (-μ * u t x) t ∧
         HasDerivAt J ((-μ - m.invasionPotential i v x) * u t x) x := by
-  obtain ⟨φ, ⟨_, F, hF, hF₀, hFL, hφ', hF'⟩, hφ⟩ := hμ.1
+  obtain ⟨φ, ⟨_, _, F, hF, hF₀, hFL, hφ', hF'⟩, hφ⟩ := hμ.1
   refine ⟨φ, hφ, ?_⟩
   intro u t
   dsimp only [u]
@@ -326,15 +360,15 @@ theorem Column.linearized_invader_mode {m : Column} {i : Bool} {v : ℝ → ℝ}
 integral `∫₀ᴸ exp((α/D)x) h(x) dx` is positive, every principal Robin eigenvalue is negative.
 The no-flux boundary condition cancels the endpoint terms in the logarithmic derivative.
 
-Hypotheses: the column length and diffusivity are strictly positive.
+Hypotheses: the column length is strictly positive; the principal mode has positive diffusivity.
 The potential is continuous on the closed column.
 The given number is a principal Robin eigenvalue.
 The exponentially weighted integral of the potential is positive.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Lemma A.1(i) and Corollary 3.3. -/
 theorem IsPrincipal.neg_of_weighted_integral_pos {L D α μ : ℝ} {h : ℝ → ℝ}
-    (hm : IsPrincipal L D α h μ) (hL : 0 < L) (hD : 0 < D) (hh : ContinuousOn h (Icc 0 L))
+    (hm : IsPrincipal L D α h μ) (hL : 0 < L) (hh : ContinuousOn h (Icc 0 L))
     (hpos : 0 < ∫ x in 0..L, Real.exp (α / D * x) * h x) : μ < 0 := by
-  obtain ⟨φ, ⟨_, J, hJ, hJ₀, hJL, hφ', hJ'⟩, hφ⟩ := hm.1
+  obtain ⟨φ, ⟨hD, _, J, hJ, hJ₀, hJL, hφ', hJ'⟩, hφ⟩ := hm.1
   let w := fun x : ℝ => Real.exp (α / D * x)
   have hw : Continuous w := Real.continuous_exp.comp (continuous_const.mul continuous_id)
   have hc : ContinuousOn φ (Icc 0 L) := fun x hx => (hφ' x hx).continuousWithinAt
@@ -366,7 +400,7 @@ theorem IsPrincipal.neg_of_weighted_integral_pos {L D α μ : ℝ} {h : ℝ → 
 on the column or solves the zero-eigenvalue, zero-flux equation with the potential equal to
 its net growth in the light field shaded by the two cumulative density profiles.
 
-Hypotheses: no sign conditions on coefficients are built into the stationary equation.
+Hypotheses: the stationary mode of each nonzero species requires positive diffusivity.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, equations (1), (3), (6) at steady state. -/
 def Column.Equilibrium (m : Column) (v : Bool → ℝ → ℝ) : Prop :=
   (∀ i x, x ∈ Icc 0 m.L → 0 ≤ v i x) ∧ ∀ i, EqOn (v i) 0 (Icc 0 m.L) ∨
@@ -444,16 +478,63 @@ structure Column.Regular (m : Column) : Prop where
   self_shading : ∀ i x p, x ∈ Icc 0 m.L → 0 ≤ p → ∀ s, 0 ≤ s → ∃ v < 0,
     HasDerivWithinAt (fun r => m.netGrowth i x (Function.update p i r)) v (Ici 0) s
 
+/-- The strict part of condition (H) for a regular column: for each focal species the depth
+partial and the partial with respect to the *other* species' cumulative biomass are negative
+throughout the physical domain. Regularity already requires the negative own-biomass partial.
+In particular, overlap only at dark wavelengths cannot supply the required cross-effect.
+
+Hypotheses: derivatives within the respective closed physical intervals are used at endpoints.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, condition (H) after equation (6). -/
+def Column.StrictInteraction (m : Column) : Prop := ∀ i x p, x ∈ Icc 0 m.L → 0 ≤ p →
+  (∃ d < 0, HasDerivWithinAt (fun y => m.netGrowth i y p) d (Icc 0 m.L) x) ∧
+    ∃ d < 0, HasDerivWithinAt (fun r => m.netGrowth i x (Function.update p (!i) r))
+      d (Ici 0) (p (!i))
+
+/-- Effective optical separation rules out the strict cross derivative in condition (H): at
+fixed own biomass the net growth is constant as a function of the other biomass. This remains
+true even if the two absorption spectra overlap on a set of positive measure.
+
+Hypotheses: the column depth is nonnegative.
+Almost every visible wavelength has zero incident light or zero absorption by one species.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, equations (2)–(6) and condition (H);
+the incompatibility for overlap only on dark wavelengths is derived here. -/
+theorem Column.OpticallySeparated.not_strictInteraction {m : Column} (hs : m.OpticallySeparated)
+    (hL : 0 ≤ m.L) : ¬m.StrictInteraction := by
+  intro hH
+  let p : Bool → ℝ := fun _ => 1
+  have hp : 0 ≤ p := fun _ => zero_le_one
+  obtain ⟨d, hd, hder⟩ := (hH false 0 p ⟨le_rfl, hL⟩ hp).2
+  have hconst : (fun r => m.netGrowth false 0 (Function.update p (!false) r)) =
+      fun _ => m.netGrowth false 0 p := by
+    funext r
+    unfold Column.netGrowth
+    rw [m.photons_eq_of_opticallySeparated false 0 hs (by simp)]
+  rw [hconst] at hder
+  have h₁ : HasDerivAt (fun _ : ℝ => m.netGrowth false 0 p) d 1 :=
+    hder.hasDerivAt (Ici_mem_nhds zero_lt_one)
+  exact hd.ne (h₁.unique (hasDerivAt_const 1 _))
+
+/-- A regular column's net growth in the absence of both species is continuous in depth.
+
+Hypotheses: the coefficient data are regular, in particular the net rate is continuously
+differentiable on the physical domain.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 3.1 and equation (6). -/
+theorem Column.Regular.continuousOn_emptyGrowth {m : Column} (hm : m.Regular) (i : Bool) :
+    ContinuousOn (fun x => m.netGrowth i x 0) (Icc 0 m.L) :=
+  (hm.rate_smooth i).continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
+    (fun _ hx => ⟨hx, le_rfl⟩)
+
 /-- The two-species solution relation: each nonnegative density is jointly continuous on the
 closed forward cylinder. At positive times its continuous spatial flux `J=D∂ₓu-αu` vanishes
 at `0,L` (one-sided spatial derivatives there). In the interior `∂ₜu=J'+fu`, where `f` uses
 both cumulative profiles from the surface to the current depth. The values at time zero are
 the initial conditions; no equation is imposed there.
 
-Hypotheses: the defining conditions are regularity, nonnegativity, zero flux and the PDE.
+Hypotheses: both diffusivities are strictly positive.
+Densities are nonnegative and meet the regularity, zero-flux and evolution conditions.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, system (1) and equations (3), (6). -/
 def Column.Solution (m : Column) (u : ℝ → Bool → ℝ → ℝ) : Prop := ∀ i,
-  ContinuousOn (fun z : ℝ × ℝ => u z.1 i z.2) (Ici 0 ×ˢ Icc 0 m.L) ∧
+  0 < m.diffusion i ∧ ContinuousOn (fun z : ℝ × ℝ => u z.1 i z.2) (Ici 0 ×ˢ Icc 0 m.L) ∧
   (∀ t ≥ 0, ∀ x ∈ Icc 0 m.L, 0 ≤ u t i x) ∧ ∀ t > 0, ∃ J : ℝ → ℝ,
     ContinuousOn J (Icc 0 m.L) ∧ J 0 = 0 ∧ J m.L = 0 ∧
     (∀ x ∈ Icc 0 m.L, HasDerivWithinAt (u t i)
@@ -478,6 +559,17 @@ Proposition 3.11 (convergence in the continuous-profile space). -/
 def Approaches (L : ℝ) (u : ℝ → Bool → ℝ → ℝ) (v : Bool → ℝ → ℝ) : Prop :=
   ∀ ε > 0, ∀ᶠ t in atTop, ∀ i x, x ∈ Icc 0 L → |u t i x - v i x| < ε
 
+/-- Each axis has a unique nonzero nonnegative equilibrium profile (equality on the water
+column). It is strictly positive and attracts all nonzero solutions starting on that axis.
+
+Hypotheses: profiles and uniform convergence are restricted to the closed column `[0,L]`.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Proposition 3.2 and Corollary 3.3. -/
+def Column.HasMonocultureAttractor (m : Column) (i : Bool) : Prop :=
+  ∃ v, (∀ x ∈ Icc 0 m.L, 0 < v x) ∧ m.Equilibrium (monoculture i v) ∧
+    (∀ w, m.Equilibrium (monoculture i w) → (∃ x ∈ Icc 0 m.L, w x ≠ 0) → EqOn w v (Icc 0 m.L)) ∧
+    ∀ u, m.Solution u → (∃ x ∈ Icc 0 m.L, 0 < u 0 i x) → EqOn (u 0 (!i)) 0 (Icc 0 m.L) →
+      Approaches m.L u (monoculture i v)
+
 /-- Both species persist uniformly in total biomass: one positive lower bound, independent of
 the solution, bounds the liminf of the lesser biomass whenever each component is initially
 nonzero somewhere in the column. There is also an equilibrium positive at every depth for both
@@ -499,6 +591,24 @@ def Column.PersistentCoexistence (m : Column) : Prop :=
     ∃ δ > 0, ∀ u, m.Solution u → (∀ i x, x ∈ Icc 0 m.L → |u 0 i x - v i x| < δ) →
       Approaches m.L u v
 
+/-- Maximal unweighted niche differentiation implies effective optical separation. The converse
+is not required: the source index compares absorption even at wavelengths with no incident light.
+
+Hypotheses: both spectra are integrable and nonnegative almost everywhere on the visible band.
+The preprint's spectral niche index equals one.
+Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 4.1 and Corollary 4.2. -/
+theorem Column.opticallySeparated_of_index_one {m : Column}
+    (hi : ∀ i, Integrable (m.absorb i) visible) (hk : ∀ i, ∀ᵐ l ∂visible, 0 ≤ m.absorb i l)
+    (hs : nicheIndex (m.absorb false) (m.absorb true) = 1) : m.OpticallySeparated := by
+  have hd : 0 < (∫ l, |m.absorb false l| ∂visible) + ∫ l, |m.absorb true l| ∂visible := by
+    apply lt_of_le_of_ne (add_nonneg (integral_nonneg fun _ => abs_nonneg _)
+      (integral_nonneg fun _ => abs_nonneg _))
+    intro h
+    simp [nicheIndex, ← h] at hs
+  have hdis := (nicheIndex_eq_one_iff (hi _) (hi _) (hk _)
+    (hk _) hd).1 hs
+  exact hdis.mono fun _ hl => Or.inr hl
+
 /-- If the regular column has two viable species and niche index one, each invader has a
 negative principal eigenvalue in the presence of *every* resident profile. This proves the
 spectral step of disjoint-niche coexistence without invoking a persistence theorem.
@@ -510,14 +620,8 @@ Sources: Heggerud, Lam and Wang, arXiv:2109.02634, proof of Corollary 4.2. -/
 theorem Column.mutual_invasion_of_index_one {m : Column} (hm : m.Regular) (hp : m.Viable)
     (hs : nicheIndex (m.absorb false) (m.absorb true) = 1) (i : Bool) (v : ℝ → ℝ) :
     ∃ μ < 0, m.InvasionRate i v μ := by
-  have hd : 0 < (∫ l, |m.absorb false l| ∂visible) + ∫ l, |m.absorb true l| ∂visible := by
-    apply lt_of_le_of_ne (add_nonneg (integral_nonneg fun _ => abs_nonneg _)
-      (integral_nonneg fun _ => abs_nonneg _))
-    intro h
-    simp [nicheIndex, ← h] at hs
-  have hdis := (nicheIndex_eq_one_iff (hm.absorb_int _) (hm.absorb_int _) (hm.absorb_nonneg _)
-    (hm.absorb_nonneg _) hd).1 hs
   obtain ⟨μ, hμ, he⟩ := hp (!i)
-  exact ⟨μ, hμ, (m.invasionRate_iff_of_disjoint i v μ hdis).2 he⟩
+  exact ⟨μ, hμ, (m.invasionRate_iff_of_opticallySeparated i v μ
+    (m.opticallySeparated_of_index_one hm.absorb_int hm.absorb_nonneg hs)).2 he⟩
 
 end PhytoplanktonLightSpectrum
