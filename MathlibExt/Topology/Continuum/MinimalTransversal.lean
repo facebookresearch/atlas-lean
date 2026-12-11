@@ -106,7 +106,7 @@ is contained in `F j`, and on `t`, in `F k`. Then any compact set minimal among 
 meeting every `F j` is connected.
 
 Sources: Bauer, Broom and Alonso, Proc. R. Soc. A 475 (2019), 20190355, Appendix B, Lemma B.4
-and Corollary B.5; the local patching property is abstracted here. -/
+(used in Proposition B.5); the local patching property is abstracted here. -/
 theorem connected_of_minimal_meeting_of_patch {A J : Type*} [TopologicalSpace A]
     [Nonempty J] (F : J → Set A)
     (patch : ∀ s t : Set A, IsCompact s → IsCompact t → Disjoint s t →

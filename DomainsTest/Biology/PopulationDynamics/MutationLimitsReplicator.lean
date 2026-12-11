@@ -16,12 +16,15 @@ open Convexity PopulationDynamics.ReplicatorMutator
 
 private abbrev Profile := Unit → StdSimplex ℝ Bool
 
--- The last frequency is reconstructed before computing the payoff mean: with two types
--- and payoffs (1,0), the first coordinate of the reduced field is p(1-p).
-example (v : (Σ _ : Unit, Fin 1) → ℝ) :
-    reducedField (fun _ : Unit => 1) (fun _ _ h => if h = 0 then 1 else 0) v ⟨(), 0⟩ =
-      v ⟨(), 0⟩ * (1 - v ⟨(), 0⟩) := by
-  simp [reducedField]
+-- Only the omitted strategy earns a payoff. Its reconstructed frequency of 1/2 makes the
+-- first coordinate -1/4; incorrectly dropping its contribution to the mean would give zero.
+example : reducedField (fun _ : Unit => 1) (fun _ _ h => if h = 0 then 0 else 1)
+    (fun _ => 1 / 2) ⟨(), 0⟩ = -(1 / 4 : ℝ) := by
+  norm_num [reducedField]
+  change 1 / 2 * (∑ h : Fin 2, if h = 0 then 0 else
+    Fin.snoc (α := fun _ : Fin 2 => ℝ) (fun _ => 1 / 2) (1 / 2) h) = 1 / 4
+  rw [Fin.sum_univ_two]
+  norm_num [Fin.snoc]
 
 example (c : Profile) (m : ℝ) : IsForwardOrbit (fun _ _ _ => 0) c m (fun _ => c) := by
   intro t _ i h
