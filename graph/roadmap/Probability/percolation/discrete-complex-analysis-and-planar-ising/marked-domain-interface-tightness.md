@@ -19,6 +19,7 @@ Here the driver is for the image in the upper half-plane with endpoints $0,\inft
 - [Tight family of probability measures](../../convergence-of-measures/tightness-of-probability-measures/is-tight-family.md)
 - [Solution of the Loewner equation on a set of times](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-loewner-solution-on.md)
 - [Half-plane capacity](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/has-half-plane-capacity.md)
+- [Hölder continuity on a set](../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/holder-on.md)
 
 ## Proof depends on
 

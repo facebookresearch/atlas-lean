@@ -14,6 +14,7 @@ The product in the expectation is zero when the interface does not visit $z$.
 
 - [Smirnov's fermionic Ising observables](smirnov-fermionic-ising-observable.md)
 - [Martingale](../../martingales/martingales-submartingales-and-supermartingales/martingale.md)
+- [Conditional expectation given a σ-field](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Random-cluster probability with a boundary wiring](../../../StatisticalMechanics/random-cluster-model/fkg-inequality-and-monotonicity-of-random-cluste/bc-prob.md)
 
 ## Proof depends on

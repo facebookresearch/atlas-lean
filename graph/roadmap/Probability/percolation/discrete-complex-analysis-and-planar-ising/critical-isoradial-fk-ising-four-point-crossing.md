@@ -13,6 +13,7 @@ $$
 
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
 - [Random-cluster probability with a boundary wiring](../../../StatisticalMechanics/random-cluster-model/fkg-inequality-and-monotonicity-of-random-cluste/bc-prob.md)
+- [Harmonic measure](../../../Analysis/potential-theory/perron-method-and-harmonic-measure/is-harmonic-measure.md)
 
 ## Proof depends on
 
