@@ -1,0 +1,26 @@
+# Graph estimate on a common domain
+
+Let $A_n$ and $A$ be self-adjoint operators on a separable complex Hilbert space, with $D(A_n)=D(A)$ for all $n$. For a nonreal $z$ write $R_B(z)=(B-zI)^{-1}$. Suppose there are nonnegative $a_n,b_n\to0$ such that
+
+$$\|(A_n-A)u\|\le a_n\|u\|+b_n\|Au\|\qquad(u\in D(A)).$$
+
+Then $A_n$ converges to $A$ in norm resolvent sense; at $i$ the proof gives $\|R_{A_n}(i)-R_A(i)\|\le a_n+b_n$. In particular bounded self-adjoint operators converging in operator norm converge in norm resolvent sense.
+
+## Depends on
+
+- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md)
+
+## Proof depends on
+
+- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): at $i$ the absolute values of the spectral multipliers for $R_A(i)$ and $AR_A(i)$ are at most one.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): apply the graph estimate to $R_A(i)x$, then the bound for $R_{A_n}(i)$.
+
+## Expansion
+
+Attach the second resolvent identity (6.5), p. 159, on the common operator domain, used in the proof of Lemma 6.34, p. 180.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=192), 2nd ed., AMS Graduate Studies in Mathematics 157, §6.6, definition (6.49), p. 179, Lemma 6.34, (6.52) and its proof, p. 180, and Corollary 6.35, p. 181; §2.4, (2.69)–(2.71), p. 83.
