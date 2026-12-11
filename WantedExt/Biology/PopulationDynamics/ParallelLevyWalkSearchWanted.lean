@@ -116,8 +116,7 @@ independent exponent-three walks by `C ℓ²` is at most `exp(-A log ℓ)`, with
 Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
 arXiv:2004.01562v6, Thm. 1.5(b). -/
 theorem_wanted critical_parallel (k : ℕ → ℕ) (hk : Dominates k (fun n => Real.log n ^ 5)) :
-    Fast 3 k (fun n => (n : ℝ) ^ 2) := by
-  obtain ⟨C, hC, c, hc, h⟩ := ❰critical_single❱
+    Fast 3 k (fun n => (n : ℝ) ^ 2) := (❰critical_single❱).elim fun C ⟨hC, c, hc, h⟩ => by
   refine ⟨C, hC, parallel_overwhelming_of_single (fun _ => 3) (fun n => Real.log n ^ 4)
     _ k hc ?_ h ?_⟩
   · filter_upwards [eventually_ge_atTop 2] with n hn
@@ -182,7 +181,7 @@ a fixed multiple of `(ℓ²/k) log⁷ ℓ + ℓ log³ ℓ` steps suffices with m
 
 Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*,
 arXiv:2004.01562v6, Thm. 1.6. -/
-theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n in atTop,
+theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ (n : ℕ) in atTop,
     ∀ k : ℕ, Real.log n ^ 8 ≤ (k : ℝ) → ∀ z, Shell n z →
       randomMiss z ⌊C * (((n : ℝ) ^ 2 / k) * Real.log n ^ 7 + n * Real.log n ^ 3)⌋₊ k ≤
         Real.exp (-(A * Real.log n))
