@@ -33,8 +33,8 @@ are represented by `0, …, m - 1` and whose addition is addition modulo `m`. A 
 `t : ℤ_m × ℤ_m → D` is a tiling of the square torus `ℤ_m × ℤ_m` by the domino system when, for
 all `i, j ∈ ℤ_m`, `D_H (t (i, j)) (t (i + 1, j))` and `D_V (t (i, j)) (t (i, j + 1))`.
 
-The finiteness of `D` (the argument `_hD`) is part of the definition of a domino system in both
-sources; the tiling condition does not use it.
+The finiteness of `D` (the argument `_hD`) is part of the definition of a domino system in
+Börger, Grädel and Gurevich, Definition 3.1.2; the tiling condition does not use it.
 
 Sources: E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997,
 Definition 3.1.2, p. 89; J. Michaliszyn, J. Otop and P. Witkowski, *Satisfiability vs. Finite
