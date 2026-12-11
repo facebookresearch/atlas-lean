@@ -10,10 +10,10 @@ Localization and reduction answer different questions. Finite generation can be 
 
 ## Lifting from residue modules
 
-- [Simultaneous reduction of module elements at comaximal ideals](simultaneous-reduction.md)
-- [The kernel of simultaneous reduction on a module](kernel-of-simultaneous-reduction.md)
-- [Recognizing a basis of a finite flat module over a local ring](lifting-a-local-basis.md)
-- [A common residue dimension gives a global basis over a semilocal ring](free-of-common-fiber-dimension.md)
+- [Simultaneous reduction of module elements at comaximal ideals](../../../commutative-rings/products-and-powers-of-ideals/simultaneous-reduction.md)
+- [The kernel of simultaneous reduction on a module](../../../commutative-rings/products-and-powers-of-ideals/kernel-of-simultaneous-reduction.md)
+- [Recognizing a basis of a finite flat module over a local ring](../../../modules/free-locus-and-rank-of-a-module/lifting-a-local-basis.md)
+- [A common residue dimension gives a global basis over a semilocal ring](../../../modules/free-locus-and-rank-of-a-module/free-of-common-fiber-dimension.md)
 
 ## Related reading
 
