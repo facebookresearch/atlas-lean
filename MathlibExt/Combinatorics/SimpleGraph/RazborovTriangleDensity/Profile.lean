@@ -28,7 +28,8 @@ the complete `(s + 1)`-partite graphon whose `s` largest parts have size `u`, an
 density is Razborov's function `h` of its edge density (`triangleDensity_profile_eq`). Every edge
 density in `[0, 1)` is attained by such a profile (`exists_profile`).
 
-We also record that `h` is nonnegative and continuous from the left on `[0, 1)`.
+We also record that `h` is nonnegative and has no downward jump from the left on `(-∞, 1]`
+(`razborovTriangleDensity_lowerSemicontinuous_left`).
 -/
 
 @[expose] public section
@@ -41,18 +42,24 @@ open Finset MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleFunction
 noncomputable def profile (s : ℕ) (u v : ℝ) : Fin (s + 1) → ℝ :=
   fun i => if i = Fin.last s then v else u
 
-private theorem sum_profile (s : ℕ) (u v : ℝ) (f : ℝ → ℝ) :
+/-- A sum over the profile weights: `∑ i, f (profile s u v i) = s f(u) + f(v)`. -/
+theorem sum_profile (s : ℕ) (u v : ℝ) (f : ℝ → ℝ) :
     ∑ i, f (profile s u v i) = s * f u + f v := by
   rw [Fin.sum_univ_castSucc]
   simp [profile, Fin.castSucc_ne_last]
+
+/-- The profile weights sum to `s u + v`. -/
+theorem sum_profile_id (s : ℕ) (u v : ℝ) : ∑ i, profile s u v i = s * u + v :=
+  sum_profile s u v fun y => y
 
 private theorem sum_profile_self {s : ℕ} {u v : ℝ} (hsum : (s : ℝ) * u + v = 1) :
     ∑ i, profile s u v i = 1 :=
   (sum_profile s u v fun y => y).trans hsum
 
 private theorem edgeDensity_profile {s : ℕ} {u v : ℝ} (hsum : (s : ℝ) * u + v = 1) :
-    edgeDensity completeGraph (profile s u v) = 1 - (s * u ^ 2 + v ^ 2) := by
-  rw [edgeDensity_completeGraph (sum_profile_self hsum)]
+    edgeDensity ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) (profile s u v) =
+      1 - (s * u ^ 2 + v ^ 2) := by
+  rw [edgeDensity_adjMatrix_top (sum_profile_self hsum)]
   rw [sum_profile s u v fun y => y ^ 2]
 
 /-- The weights `(u, …, u, v)` with `u, v ≥ 0` and `s u + v = 1` form a probability vector. -/
@@ -135,13 +142,15 @@ private theorem razborov_eq_of_piece {t : ℕ} (ht : 2 ≤ t) {a : ℝ} (h1 : 1 
       linarith
   rw [razborov_eq_razF hhalf hlt1, hceil, Nat.add_sub_cancel]
 
-/-- The weighted complete graph with weights `(u, …, u, v)`, `0 < v ≤ u`, attains Razborov's
-bound. -/
+/-- The weighted complete graph with weights `(u, …, u, v)` (`s` entries `u`), where
+`0 < v ≤ u` and `s u + v = 1`, has triangle density `h(e)`, where `e` is its edge density and `h`
+is `razborovTriangleDensity`: it attains Razborov's bound. -/
 theorem triangleDensity_profile_eq {s : ℕ} {u v : ℝ} (hv : 0 < v) (hvu : v ≤ u)
     (hsum : (s : ℝ) * u + v = 1) :
-    triangleDensity completeGraph (profile s u v) =
-      razborovTriangleDensity (edgeDensity completeGraph (profile s u v)) := by
-  rw [triangleDensity_completeGraph (sum_profile_self hsum), edgeDensity_profile hsum,
+    triangleDensity ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) (profile s u v) =
+      razborovTriangleDensity
+        (edgeDensity ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) (profile s u v)) := by
+  rw [triangleDensity_adjMatrix_top (sum_profile_self hsum), edgeDensity_profile hsum,
     sum_profile s u v fun y => y ^ 2, sum_profile s u v fun y => y ^ 3]
   have hu : 0 < u := hv.trans_le hvu
   rcases Nat.lt_or_ge s 2 with hs | hs
@@ -182,11 +191,11 @@ theorem triangleDensity_profile_eq {s : ℕ} {u v : ℝ} (hv : 0 < v) (hvu : v �
   · have : 1 / ((s : ℝ) + 1) ≤ P := by rw [div_le_iff₀ (by positivity)]; linarith
     linarith
 
-/-- Every edge density in `[0, 1)` is the edge density of a weighted complete graph with weights
-`(u, …, u, v)`, `0 < v ≤ u`. -/
+/-- Every `e ∈ [0, 1)` is the edge density of a weighted complete graph with weights
+`(u, …, u, v)` (`s` entries `u`), where `0 < v ≤ u` and `s u + v = 1`. -/
 theorem exists_profile {e : ℝ} (he0 : 0 ≤ e) (he1 : e < 1) :
     ∃ (s : ℕ) (u v : ℝ), 0 < v ∧ v ≤ u ∧ (s : ℝ) * u + v = 1 ∧
-      edgeDensity completeGraph (profile s u v) = e := by
+      edgeDensity ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) (profile s u v) = e := by
   rcases he0.eq_or_lt with rfl | he0'
   · exact ⟨0, 1, 1, one_pos, le_rfl, by simp, by rw [edgeDensity_profile (by simp)]; simp⟩
   rcases le_or_gt e (1 / 2) with hle | hgt
@@ -237,14 +246,14 @@ theorem razborovTriangleDensity_nonneg (a : ℝ) : 0 ≤ razborovTriangleDensity
   rcases lt_or_ge a 1 with ha1 | ha1
   · obtain ⟨s, u, v, hv, hvu, hsum, he⟩ := exists_profile ha ha1
     rw [← he, ← triangleDensity_profile_eq hv hvu hsum]
-    exact triangleDensity_nonneg isFractionalGraph_completeGraph
+    exact triangleDensity_nonneg isFractionalGraph_adjMatrix_top
       (isProbVec_profile (hv.le.trans hvu) hv.le hsum)
   · unfold razborovTriangleDensity
     rw [ite_eq_right (by linarith), ite_eq_left ha1]
     norm_num
 
-/-- Razborov's function is continuous from the left at every `a < 1`. -/
-theorem razborovTriangleDensity_left_continuous {a : ℝ} (ha1 : a < 1) {ε : ℝ} (hε : 0 < ε) :
+private theorem razborovTriangleDensity_lsc_left_of_lt_one {a : ℝ} (ha1 : a < 1) {ε : ℝ}
+    (hε : 0 < ε) :
     ∃ δ > 0, ∀ b, a - δ < b → b ≤ a →
       razborovTriangleDensity a - ε < razborovTriangleDensity b := by
   rcases le_or_gt a (1 / 2) with ha | ha
@@ -264,5 +273,33 @@ theorem razborovTriangleDensity_left_continuous {a : ℝ} (ha1 : a < 1) {ε : �
   have := hδa b (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith)
   rw [Real.dist_eq, abs_lt] at this
   linarith [this.1]
+
+/-- Razborov's function is lower semicontinuous from the left at every `a ≤ 1`: for every
+`ε > 0` there is `δ > 0` with `h(a) - ε < h(b)` whenever `a - δ < b ≤ a`. -/
+theorem razborovTriangleDensity_lowerSemicontinuous_left {a : ℝ} (ha1 : a ≤ 1) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ δ > 0, ∀ b, a - δ < b → b ≤ a →
+      razborovTriangleDensity a - ε < razborovTriangleDensity b := by
+  rcases ha1.lt_or_eq with ha1 | rfl
+  · exact razborovTriangleDensity_lsc_left_of_lt_one ha1 hε
+  · have h1 : razborovTriangleDensity 1 = 1 := by
+      unfold razborovTriangleDensity
+      norm_num
+    set d : ℝ := min (1 / 2) (ε / 3) with hd
+    have hd0 : 0 < d := by positivity
+    have hd1 : d ≤ 1 / 2 := min_le_left _ _
+    have hd2 : d ≤ ε / 3 := min_le_right _ _
+    refine ⟨d, hd0, fun b hb hb1 => ?_⟩
+    rw [h1]
+    rcases hb1.lt_or_eq with hb1 | rfl
+    · have hb0 : 0 ≤ b := by linarith
+      obtain ⟨s, u, v, hv, hvu, hsum, hed⟩ := exists_profile hb0 hb1
+      have hg := edgeDensity_mul_le_triangleDensity isFractionalGraph_adjMatrix_top
+        (isProbVec_profile (hv.le.trans hvu) hv.le hsum)
+      rw [triangleDensity_profile_eq hv hvu hsum, hed] at hg
+      nlinarith [mul_pos (sub_pos.2 hb) (by linarith : (0 : ℝ) < 3 - 4 * d), sq_nonneg d,
+        sq_nonneg (b - (1 - d))]
+    · rw [h1]
+      linarith
 
 end MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleDensity

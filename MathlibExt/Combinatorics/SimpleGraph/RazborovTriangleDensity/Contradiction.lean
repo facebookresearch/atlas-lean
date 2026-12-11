@@ -15,10 +15,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleDensity.Struc
 # No extremal counterexample exists
 
 Following Nikiforov (Trans. Amer. Math. Soc. 363 (2011), 1599-1618, arXiv:0710.2305), the graph
-of an extremal configuration is complete: otherwise its complement contains an induced `4`-cycle
-(Claim 2.10), which for triangles contradicts the second-order condition of Claim 2.11. A
+of an extremal configuration is complete: otherwise the graph itself contains an induced
+`4`-cycle (Claim 2.10), which for triangles contradicts the second-order condition of Claim 2.11. A
 complete extremal configuration contradicts Razborov's bound for weighted complete graphs
-(`razborovTriangleDensity_le_triangleDensity_completeGraph`).
+(`razborovTriangleDensity_le_triangleDensity_adjMatrix_top`).
 -/
 
 @[expose] public section
@@ -28,24 +28,6 @@ namespace MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleDensity
 open Finset MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleFunction
 
 variable {n : ℕ}
-
-private theorem codegree_comm' (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i j : Fin n) :
-    codegree A x i j = codegree A x j i := by
-  unfold codegree
-  exact Finset.sum_congr rfl fun k _ => by ring
-
-private theorem edgeDensity_mul_weights (A : Fin n → Fin n → ℝ) (c : ℝ) (y : Fin n → ℝ) :
-    edgeDensity A (fun a => c * y a) = c ^ 2 * edgeDensity A y := by
-  unfold edgeDensity
-  simp only [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
-private theorem triangleDensity_mul_weights (A : Fin n → Fin n → ℝ) (c : ℝ) (y : Fin n → ℝ) :
-    triangleDensity A (fun a => c * y a) = c ^ 3 * triangleDensity A y := by
-  unfold triangleDensity
-  simp only [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
-    Finset.sum_congr rfl fun k _ => by ring
 
 private theorem sum_mul_triDegree_eq {A : Fin n → Fin n → ℝ} (hA : ∀ i j, A i j = A j i)
     (x Δ : Fin n → ℝ) :
@@ -234,8 +216,9 @@ private theorem Extremal.false_of_forall_adj {e : ℝ} {A : Fin n → Fin n → 
   obtain ⟨s, u, v', hv', hvu, hsu, hEz⟩ :=
     exists_profile (edgeDensity_nonneg hBf hyP) (edgeDensity_lt_one hBf hyP)
   obtain ⟨z, hzP, hEz', hTz'⟩ : ∃ z : Fin (s + 1) → ℝ, IsProbVec z ∧
-      edgeDensity completeGraph z = edgeDensity B y ∧
-      triangleDensity completeGraph z = razborovTriangleDensity (edgeDensity B y) :=
+      edgeDensity ((⊤ : SimpleGraph (Fin (s + 1))).adjMatrix ℝ) z = edgeDensity B y ∧
+      triangleDensity ((⊤ : SimpleGraph (Fin (s + 1))).adjMatrix ℝ) z =
+        razborovTriangleDensity (edgeDensity B y) :=
     ⟨profile s u v', isProbVec_profile (hv'.le.trans hvu) hv'.le hsu, hEz,
       by rw [triangleDensity_profile_eq hv' hvu hsu, hEz]⟩
   obtain ⟨z', hz0, hzs⟩ : ∃ z' : Fin (s + 1 + 1) → ℝ, z' 0 = x w ∧ ∀ a, z' a.succ = m * z a :=
@@ -249,32 +232,38 @@ private theorem Extremal.false_of_forall_adj {e : ℝ} {A : Fin n → Fin n → 
       simp only [hzs]
       rw [← Finset.mul_sum, hzP.sum_eq_one]
       linarith
-  have hK0 : ∀ a, completeGraph (0 : Fin (s + 1 + 1)) ((0 : Fin (s + 1 + 1)).succAbove a) = 1 :=
+  have hK0 : ∀ a, (⊤ : SimpleGraph (Fin (s + 1 + 1))).adjMatrix ℝ 0
+      ((0 : Fin (s + 1 + 1)).succAbove a) = 1 :=
     fun a => by
       rw [Fin.succAbove_zero]
-      unfold completeGraph
+      simp only [adjMatrix_top_apply]
       simp [(Fin.succ_ne_zero a).symm]
-  have hKB : ∀ a b : Fin (s + 1), completeGraph a b =
-      completeGraph ((0 : Fin (s + 1 + 1)).succAbove a) ((0 : Fin (s + 1 + 1)).succAbove b) :=
+  have hKB : ∀ a b : Fin (s + 1), (⊤ : SimpleGraph (Fin (s + 1))).adjMatrix ℝ a b =
+      (⊤ : SimpleGraph (Fin (s + 1 + 1))).adjMatrix ℝ ((0 : Fin (s + 1 + 1)).succAbove a)
+        ((0 : Fin (s + 1 + 1)).succAbove b) :=
     fun a b => by
       rw [Fin.succAbove_zero]
-      unfold completeGraph
+      simp only [adjMatrix_top_apply]
       simp only [Fin.succ_inj]
   have hzy : ∀ a, m * z a = z' ((0 : Fin (s + 1 + 1)).succAbove a) := fun a => by
     rw [Fin.succAbove_zero, hzs]
-  have hK00 : completeGraph (0 : Fin (s + 1 + 1)) 0 = 0 := by simp [completeGraph]
-  have hEK : edgeDensity completeGraph z' = e := by
-    rw [edgeDensity_eq_of_forall_adj isFractionalGraph_completeGraph.symm hK00 hK0 hKB z'
-      (y := fun a => m * z a) hzy, edgeDensity_mul_weights, hEz', ← Finset.mul_sum,
+  have hK00 : (⊤ : SimpleGraph (Fin (s + 1 + 1))).adjMatrix ℝ 0 0 = 0 := by
+    simp
+  have hEK : edgeDensity ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) z' = e := by
+    rw [edgeDensity_eq_of_forall_adj isFractionalGraph_adjMatrix_top.symm hK00 hK0 hKB z'
+      (y := fun a => m * z a) hzy,
+      edgeDensity_mul_weights ((⊤ : SimpleGraph (Fin (s + 1))).adjMatrix ℝ), hEz', ← Finset.mul_sum,
       hzP.sum_eq_one, hz0, ← hE, hEA]
     ring
-  have hTK : triangleDensity completeGraph z' ≤ triangleDensity A x := by
-    rw [triangleDensity_eq_of_forall_adj isFractionalGraph_completeGraph.symm hK00 hK0 hKB z'
-      (y := fun a => m * z a) hzy, edgeDensity_mul_weights, triangleDensity_mul_weights, hEz',
+  have hTK : triangleDensity ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) z' ≤ triangleDensity A x := by
+    rw [triangleDensity_eq_of_forall_adj isFractionalGraph_adjMatrix_top.symm hK00 hK0 hKB z'
+      (y := fun a => m * z a) hzy,
+      edgeDensity_mul_weights ((⊤ : SimpleGraph (Fin (s + 1))).adjMatrix ℝ),
+      triangleDensity_mul_weights ((⊤ : SimpleGraph (Fin (s + 1))).adjMatrix ℝ), hEz',
       hTz', hz0, hTA]
     have := mul_le_mul_of_nonneg_left hmin (pow_nonneg hm.le 3)
     linarith
-  have hb := razborovTriangleDensity_le_triangleDensity_completeGraph hz'P
+  have hb := razborovTriangleDensity_le_triangleDensity_adjMatrix_top hz'P
   rw [hEK] at hb
   linarith [h.lt]
 
@@ -406,8 +395,8 @@ private theorem Extremal.false_of_inducedCycle {e : ℝ} {A : Fin n → Fin n �
     rw [hΔ' (fun q => α * (A q i * codegree A x q i - A q k * codegree A x q k) +
       β * (A q j * codegree A x q j - A q l * codegree A x q l))]
     simp only [hii, hik, hijA, hil, hki, hkk, hkj, hklA, hji, hjk, hjj, hjl, hli, hlk, hlj, hll]
-    rw [codegree_comm' A x j i, codegree_comm' A x k j, codegree_comm' A x l i,
-      codegree_comm' A x l k]
+    rw [codegree_comm A x j i, codegree_comm A x k j, codegree_comm A x l i,
+      codegree_comm A x l k]
     ring
   have hcase : ∀ p, Δ p = 0 ∨ p = i ∨ p = j ∨ p = k ∨ p = l := by
     intro p
@@ -476,7 +465,11 @@ private theorem Extremal.false_of_inducedCycle {e : ℝ} {A : Fin n → Fin n �
   rw [hTy] at hlt
   nlinarith
 
-/-- **No extremal counterexample.** -/
+/-- **No extremal counterexample.** No weighted fractional graph is an `Extremal` configuration:
+by the minimality of the number of vertices and of the triangle density, its graph would be
+complete, and then Razborov's bound for weighted complete graphs
+(`razborovTriangleDensity_le_triangleDensity_adjMatrix_top`) would hold for it (Nikiforov,
+Trans. Amer. Math. Soc. 363 (2011), 1599-1618, arXiv:0710.2305, proof of Theorem 1.2). -/
 theorem Extremal.false {e : ℝ} {A : Fin n → Fin n → ℝ} {x : Fin n → ℝ}
     (h : Extremal n e A x) : False := by
   obtain ⟨hA, hx, hE⟩ := h.feasible
@@ -535,13 +528,13 @@ theorem Extremal.false {e : ℝ} {A : Fin n → Fin n → ℝ} {x : Fin n → �
     by_cases hpU : p ∈ U
     · rw [hA.symm x0 p, hxU p hpU]; ring
     · rw [hA.symm y0 p, hyU p hpU]; ring
-  · have hK : A = completeGraph := by
+  · have hK : A = ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) := by
       funext p q
-      unfold completeGraph
+      simp only [adjMatrix_top_apply]
       split_ifs with hpq
       · rw [hpq]; exact hA.diag q
       · exact (h01 p q).resolve_left fun h0 => hnc ⟨p, q, hpq, h0⟩
-    have hb := razborovTriangleDensity_le_triangleDensity_completeGraph hx
+    have hb := razborovTriangleDensity_le_triangleDensity_adjMatrix_top hx
     rw [← hK, hE] at hb
     exact absurd h.lt (not_lt.2 hb)
 

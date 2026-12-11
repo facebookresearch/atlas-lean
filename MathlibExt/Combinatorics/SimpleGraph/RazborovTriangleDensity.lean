@@ -35,18 +35,21 @@ namespace MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleDensity
 
 open Finset MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleFunction
 
-/-- **Razborov's bound for weighted fractional graphs.** Every vertex-weighted fractional graph
-with edge density `e` has triangle density at least `h(e)`. -/
-theorem razborovTriangleDensity_le_triangleDensity :
-    ∀ (n : ℕ) (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ), IsFractionalGraph A → IsProbVec x →
-      razborovTriangleDensity (edgeDensity A x) ≤ triangleDensity A x := by
-  intro n
+/-- **Razborov's bound for weighted fractional graphs.** Let `A` be a symmetric real matrix on
+`Fin n` with zero diagonal and entries in `[0, 1]`, and `x` a probability vector of vertex weights.
+Then the triangle density `∑ i j k, A i j A j k A i k x i x j x k` is at least `h(e)`, where
+`e = ∑ i j, A i j x i x j` is the edge density and `h` is `razborovTriangleDensity` (Nikiforov,
+Trans. Amer. Math. Soc. 363 (2011), 1599-1618, arXiv:0710.2305, Theorem 1.2 for `r = 3`, whose
+`L₂` and `L₃` are `e / 2` and `t / 6`). -/
+theorem razborovTriangleDensity_le_triangleDensity {n : ℕ} {A : Fin n → Fin n → ℝ}
+    {x : Fin n → ℝ} (hA : IsFractionalGraph A) (hx : IsProbVec x) :
+    razborovTriangleDensity (edgeDensity A x) ≤ triangleDensity A x := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    intro A x hA hx
     by_contra hlt
     rw [not_le] at hlt
-    obtain ⟨B, y, hB⟩ := exists_extremal ih hA hx hlt
+    obtain ⟨B, y, hB⟩ :=
+      exists_extremal (fun k hk B y hB hy => ih k hk hB hy) hA hx hlt
     exact hB.false
 
 /-- **Razborov's bound, monotone form.** If a vertex-weighted fractional graph has edge density
@@ -61,35 +64,9 @@ theorem razborovTriangleDensity_le_triangleDensity_of_le {n : ℕ} {A : Fin n �
   · have he : 0 < edgeDensity A x := ha0.trans_le ha
     have hα1 : a / edgeDensity A x ≤ 1 := div_le_one_of_le₀ ha he.le
     have hα0 : 0 ≤ a / edgeDensity A x := by positivity
-    have key := razborovTriangleDensity_le_triangleDensity n _ x (hA.smul hα0 hα1) hx
+    have key := razborovTriangleDensity_le_triangleDensity (hA.smul hα0 hα1) hx
     rw [edgeDensity_smul, div_mul_cancel₀ _ he.ne', triangleDensity_smul] at key
     exact key.trans (mul_le_of_le_one_left hT (pow_le_one₀ hα0 hα1))
-
-/-- Razborov's function is continuous from the left at every `a ≤ 1`. -/
-theorem razborovTriangleDensity_left_continuous' {a : ℝ} (ha1 : a ≤ 1) {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ > 0, ∀ b, a - δ < b → b ≤ a →
-      razborovTriangleDensity a - ε < razborovTriangleDensity b := by
-  rcases ha1.lt_or_eq with ha1 | rfl
-  · exact razborovTriangleDensity_left_continuous ha1 hε
-  · have h1 : razborovTriangleDensity 1 = 1 := by
-      unfold razborovTriangleDensity
-      norm_num
-    set d : ℝ := min (1 / 2) (ε / 3) with hd
-    have hd0 : 0 < d := by positivity
-    have hd1 : d ≤ 1 / 2 := min_le_left _ _
-    have hd2 : d ≤ ε / 3 := min_le_right _ _
-    refine ⟨d, hd0, fun b hb hb1 => ?_⟩
-    rw [h1]
-    rcases hb1.lt_or_eq with hb1 | rfl
-    · have hb0 : 0 ≤ b := by linarith
-      obtain ⟨s, u, v, hv, hvu, hsum, hed⟩ := exists_profile hb0 hb1
-      have hg := edgeDensity_mul_le_triangleDensity isFractionalGraph_completeGraph
-        (isProbVec_profile (hv.le.trans hvu) hv.le hsum)
-      rw [triangleDensity_profile_eq hv hvu hsum, hed] at hg
-      nlinarith [mul_pos (sub_pos.2 hb) (by linarith : (0 : ℝ) < 3 - 4 * d), sq_nonneg d,
-        sq_nonneg (b - (1 - d))]
-    · rw [h1]
-      linarith
 
 /-- **Razborov's minimum triangle density theorem.** For every edge density `a ∈ [0, 1]` and
 every `ε > 0` there is `N` such that every simple graph on `n ≥ N` vertices with at least
@@ -103,7 +80,7 @@ theorem razborov_minimum_triangle_density (a : ℝ) (_ha₀ : 0 ≤ a) (ha₁ : 
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
       a * (n.choose 2 : ℝ) ≤ (#G.edgeFinset : ℝ) →
         (razborovTriangleDensity a - ε) * (n.choose 3 : ℝ) ≤ (#(G.cliqueFinset 3) : ℝ) := by
-  obtain ⟨δ, hδ, hcont⟩ := razborovTriangleDensity_left_continuous' ha₁ hε
+  obtain ⟨δ, hδ, hcont⟩ := razborovTriangleDensity_lowerSemicontinuous_left ha₁ hε
   obtain ⟨N, hN⟩ := exists_nat_gt (1 / δ)
   refine ⟨N, fun n hn G _ hE => ?_⟩
   have hNn : (N : ℝ) ≤ n := by exact_mod_cast hn
@@ -123,7 +100,7 @@ theorem razborov_minimum_triangle_density (a : ℝ) (_ha₀ : 0 ≤ a) (ha₁ : 
   have hba : b ≤ a := by
     have : 0 ≤ a / n := by positivity
     linarith
-  have hE' : b ≤ edgeDensity (adjMatrix G) (fun _ => (n : ℝ)⁻¹) := by
+  have hE' : b ≤ edgeDensity (G.adjMatrix ℝ) (fun _ => (n : ℝ)⁻¹) := by
     have hE2 := hE
     rw [Nat.cast_choose_two] at hE2
     rw [edgeDensity_adjMatrix_uniform, le_div_iff₀ (by positivity)]

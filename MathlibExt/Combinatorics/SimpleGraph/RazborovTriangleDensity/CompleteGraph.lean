@@ -112,10 +112,6 @@ private lemma sum_replace_three {n : ℕ} (y : Fin n → ℝ) {i j k : Fin n} (h
         · simp [hi, hj, hk]
   simp only [h, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
 
-private lemma sum_profile (s : ℕ) (u v : ℝ) : ∑ t, profile s u v t = s * u + v := by
-  rw [Fin.sum_univ_castSucc]
-  simp [profile, Fin.castSucc_ne_last]
-
 /-- The power-sum form of the bound: `h(1 - p₂) ≤ 1 - 3 p₂ + 2 p₃`. -/
 private lemma razborov_powerSum :
     ∀ (n : ℕ) (x : Fin n → ℝ), IsProbVec x →
@@ -216,18 +212,23 @@ private lemma razborov_powerSum :
       rw [← hprof]
       exact Equiv.sum_comp (Equiv.swap j0 (Fin.last m)) (fun t => g (y t))
     have hp1 : ∑ t, profile m (y k0) (y j0) t = 1 := by rw [← hy1]; exact hsum id
-    have hsu : (m : ℝ) * y k0 + y j0 = 1 := by rw [← sum_profile, hp1]
+    have hsu : (m : ℝ) * y k0 + y j0 = 1 := by rw [← sum_profile_id, hp1]
     have hpe := triangleDensity_profile_eq (hpos j0) (hj0 k0 (Finset.mem_univ _)) hsu
     have hp2 : ∑ t, profile m (y k0) (y j0) t ^ 2 = ∑ t, y t ^ 2 := hsum (· ^ 2)
     have hp3 : ∑ t, profile m (y k0) (y j0) t ^ 3 = ∑ t, y t ^ 3 := hsum (· ^ 3)
-    rw [edgeDensity_completeGraph hp1, triangleDensity_completeGraph hp1, hp2, hp3, hy2] at hpe
+    rw [edgeDensity_adjMatrix_top hp1, triangleDensity_adjMatrix_top hp1, hp2, hp3, hy2] at hpe
     linarith
 
-/-- **Razborov's bound for weighted complete graphs.** -/
-theorem razborovTriangleDensity_le_triangleDensity_completeGraph {x : Fin n → ℝ}
+/-- **Razborov's bound for weighted complete graphs.** For every probability vector `x` on
+`Fin n`, the complete graph with vertex weights `x` (the complete multipartite graphon with part
+sizes `x`) has triangle density at least `h(e)`, where `e` is its edge density and `h` is
+`razborovTriangleDensity` (Nikiforov, Trans. Amer. Math. Soc. 363 (2011), 1599-1618,
+arXiv:0710.2305, Claim 2.12 and the end of the proof of Theorem 1.2). -/
+theorem razborovTriangleDensity_le_triangleDensity_adjMatrix_top {x : Fin n → ℝ}
     (hx : IsProbVec x) :
-    razborovTriangleDensity (edgeDensity completeGraph x) ≤ triangleDensity completeGraph x := by
-  rw [edgeDensity_completeGraph hx.sum_eq_one, triangleDensity_completeGraph hx.sum_eq_one]
+    razborovTriangleDensity (edgeDensity ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) x) ≤
+      triangleDensity ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) x := by
+  rw [edgeDensity_adjMatrix_top hx.sum_eq_one, triangleDensity_adjMatrix_top hx.sum_eq_one]
   exact razborov_powerSum n x hx
 
 end MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleDensity

@@ -25,7 +25,7 @@ namespace MathlibExtTest.Combinatorics.SimpleGraph.RazborovTriangleDensity
 
 /-- `K₃` with uniform weights has edge density `2/3`. -/
 example :
-    edgeDensity (adjMatrix (⊤ : SimpleGraph (Fin 3))) (fun _ => ((3 : ℕ) : ℝ)⁻¹) = 2 / 3 := by
+    edgeDensity ((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ) (fun _ => ((3 : ℕ) : ℝ)⁻¹) = 2 / 3 := by
   rw [edgeDensity_adjMatrix_uniform]
   have h : #(⊤ : SimpleGraph (Fin 3)).edgeFinset = 3 := by decide
   rw [h]
@@ -33,7 +33,7 @@ example :
 
 /-- `K₃` with uniform weights has triangle density `2/9`. -/
 example :
-    triangleDensity (adjMatrix (⊤ : SimpleGraph (Fin 3))) (fun _ => ((3 : ℕ) : ℝ)⁻¹) =
+    triangleDensity ((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ) (fun _ => ((3 : ℕ) : ℝ)⁻¹) =
       2 / 9 := by
   rw [triangleDensity_adjMatrix_uniform]
   have h : #((⊤ : SimpleGraph (Fin 3)).cliqueFinset 3) = 1 := by decide
@@ -49,9 +49,9 @@ example : razborovTriangleDensity (2 / 3) = 2 / 9 := by
 /-- The weighted bound applied to `K₃` with uniform weights. -/
 example :
     razborovTriangleDensity
-        (edgeDensity (adjMatrix (⊤ : SimpleGraph (Fin 3))) (fun _ => ((3 : ℕ) : ℝ)⁻¹)) ≤
-      triangleDensity (adjMatrix (⊤ : SimpleGraph (Fin 3))) (fun _ => ((3 : ℕ) : ℝ)⁻¹) :=
-  razborovTriangleDensity_le_triangleDensity 3 _ _ (isFractionalGraph_adjMatrix _)
+        (edgeDensity ((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ) (fun _ => ((3 : ℕ) : ℝ)⁻¹)) ≤
+      triangleDensity ((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ) (fun _ => ((3 : ℕ) : ℝ)⁻¹) :=
+  razborovTriangleDensity_le_triangleDensity (isFractionalGraph_adjMatrix _)
     (isProbVec_uniform (by norm_num))
 
 /-- The finite form at edge density `2/3` and tolerance `1/10`. -/

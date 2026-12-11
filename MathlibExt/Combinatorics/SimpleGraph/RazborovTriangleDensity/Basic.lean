@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Combinatorics.SimpleGraph.RazborovTriangleFunction
 import MathlibExt.Combinatorics.SimpleGraph.GoodmanTriangleBound
@@ -76,32 +77,29 @@ noncomputable def triDegree (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i
 noncomputable def codegree (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i j : Fin n) : ℝ :=
   ∑ k, A i k * A j k * x k
 
-/-- The adjacency matrix of the complete graph on `Fin n`. -/
-noncomputable def completeGraph : Fin n → Fin n → ℝ := fun i j => if i = j then 0 else 1
-
-/-- The real adjacency matrix of a simple graph on `Fin n`. -/
-noncomputable def adjMatrix (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    Fin n → Fin n → ℝ :=
-  fun i j => if G.Adj i j then 1 else 0
+/-- The real adjacency matrix of the complete graph on `Fin n` has zero diagonal and all other
+entries `1`. -/
+theorem adjMatrix_top_apply (i j : Fin n) :
+    (⊤ : SimpleGraph (Fin n)).adjMatrix ℝ i j = if i = j then 0 else 1 := by
+  rw [SimpleGraph.adjMatrix_apply]
+  by_cases h : i = j <;> simp [h]
 
 /-! ### Basic properties -/
 
-/-- The complete graph is a fractional graph. -/
-theorem isFractionalGraph_completeGraph : IsFractionalGraph (completeGraph (n := n)) := by
-  refine ⟨fun i => by simp [completeGraph], fun i j => ?_, fun i j => ?_, fun i j => ?_⟩ <;>
-    unfold completeGraph
-  · simp only [eq_comm]
-  · split_ifs <;> norm_num
-  · split_ifs <;> norm_num
-
 /-- The adjacency matrix of a simple graph is a fractional graph. -/
 theorem isFractionalGraph_adjMatrix (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    IsFractionalGraph (adjMatrix G) := by
-  refine ⟨fun i => by simp [adjMatrix], fun i j => ?_, fun i j => ?_, fun i j => ?_⟩ <;>
-    unfold adjMatrix
+    IsFractionalGraph (G.adjMatrix ℝ) := by
+  refine ⟨fun i => by simp [SimpleGraph.adjMatrix_apply], fun i j => ?_, fun i j => ?_,
+    fun i j => ?_⟩ <;>
+    simp only [SimpleGraph.adjMatrix_apply]
   · simp only [G.adj_comm]
   · split_ifs <;> norm_num
   · split_ifs <;> norm_num
+
+/-- The adjacency matrix of the complete graph is a fractional graph. -/
+theorem isFractionalGraph_adjMatrix_top :
+    IsFractionalGraph ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) :=
+  isFractionalGraph_adjMatrix ⊤
 
 /-- The uniform weights on a nonempty vertex set form a probability vector. -/
 theorem isProbVec_uniform (hn : 0 < n) : IsProbVec (fun _ : Fin n => (n : ℝ)⁻¹) := by
@@ -140,11 +138,12 @@ theorem triangleDensity_nonneg {A : Fin n → Fin n → ℝ} {x : Fin n → ℝ}
     mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (hA.nonneg i j) (hA.nonneg j k))
       (hA.nonneg i k)) (hx.nonneg i)) (hx.nonneg j)) (hx.nonneg k)
 
-private theorem edgeDensity_completeGraph_aux (x : Fin n → ℝ) :
-    edgeDensity completeGraph x = (∑ i, x i) ^ 2 - ∑ i, x i ^ 2 := by
-  have h : ∀ i j, completeGraph i j * x i * x j = x i * x j - if i = j then x i ^ 2 else 0 := by
+private theorem edgeDensity_adjMatrix_top_aux (x : Fin n → ℝ) :
+    edgeDensity ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) x = (∑ i, x i) ^ 2 - ∑ i, x i ^ 2 := by
+  have h : ∀ i j, (⊤ : SimpleGraph (Fin n)).adjMatrix ℝ i j * x i * x j =
+      x i * x j - if i = j then x i ^ 2 else 0 := by
     intro i j
-    unfold completeGraph
+    simp only [adjMatrix_top_apply]
     split_ifs with h
     · subst h; ring
     · ring
@@ -154,10 +153,10 @@ private theorem edgeDensity_completeGraph_aux (x : Fin n → ℝ) :
 /-- The edge density of a weighted fractional graph is less than `1`. -/
 theorem edgeDensity_lt_one {A : Fin n → Fin n → ℝ} {x : Fin n → ℝ} (hA : IsFractionalGraph A)
     (hx : IsProbVec x) : edgeDensity A x < 1 := by
-  have hle : edgeDensity A x ≤ edgeDensity completeGraph x := by
+  have hle : edgeDensity A x ≤ edgeDensity ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) x := by
     refine sum_le_sum fun i _ => sum_le_sum fun j _ => ?_
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (hx.nonneg i)) (hx.nonneg j)
-    unfold completeGraph
+    simp only [adjMatrix_top_apply]
     split_ifs with h
     · subst h; rw [hA.diag]
     · exact hA.le_one i j
@@ -168,7 +167,7 @@ theorem edgeDensity_lt_one {A : Fin n → Fin n → ℝ} {x : Fin n → ℝ} (hA
       have : ∑ i, x i ≤ 0 := sum_nonpos fun i hi => h i hi
       linarith [hx.sum_eq_one]
     exact lt_of_lt_of_le (by positivity) (single_le_sum (fun j _ => sq_nonneg (x j)) (mem_univ i))
-  rw [edgeDensity_completeGraph_aux, hx.sum_eq_one] at hle
+  rw [edgeDensity_adjMatrix_top_aux, hx.sum_eq_one] at hle
   linarith
 
 /-- Euler's identity for the edge density. -/
@@ -188,6 +187,27 @@ theorem triDegree_eq_sum_codegree (A : Fin n → Fin n → ℝ) (x : Fin n → �
     triDegree A x i = ∑ j, A i j * x j * codegree A x i j := by
   simp only [triDegree, codegree, Finset.mul_sum]
   exact sum_congr rfl fun j _ => sum_congr rfl fun k _ => by ring
+
+/-- The codegree is symmetric in its two vertices. -/
+theorem codegree_comm (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i j : Fin n) :
+    codegree A x i j = codegree A x j i := by
+  unfold codegree
+  exact Finset.sum_congr rfl fun k _ => by ring
+
+/-- Scaling the weights by `c` scales the edge density by `c ^ 2`. -/
+theorem edgeDensity_mul_weights (A : Fin n → Fin n → ℝ) (c : ℝ) (y : Fin n → ℝ) :
+    edgeDensity A (fun a => c * y a) = c ^ 2 * edgeDensity A y := by
+  unfold edgeDensity
+  simp only [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+/-- Scaling the weights by `c` scales the triangle density by `c ^ 3`. -/
+theorem triangleDensity_mul_weights (A : Fin n → Fin n → ℝ) (c : ℝ) (y : Fin n → ℝ) :
+    triangleDensity A (fun a => c * y a) = c ^ 3 * triangleDensity A y := by
+  unfold triangleDensity
+  simp only [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => by ring
 
 /-! ### Exact expansions under perturbations -/
 
@@ -456,20 +476,23 @@ theorem edgeDensity_mul_le_triangleDensity {A : Fin n → Fin n → ℝ} {x : Fi
 /-! ### Complete graphs -/
 
 /-- The edge density of a weighted complete graph: `1 - ∑ i, x i ^ 2`. -/
-theorem edgeDensity_completeGraph {x : Fin n → ℝ} (hx : ∑ i, x i = 1) :
-    edgeDensity completeGraph x = 1 - ∑ i, x i ^ 2 := by
-  rw [edgeDensity_completeGraph_aux, hx, one_pow]
+theorem edgeDensity_adjMatrix_top {x : Fin n → ℝ} (hx : ∑ i, x i = 1) :
+    edgeDensity ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) x = 1 - ∑ i, x i ^ 2 := by
+  rw [edgeDensity_adjMatrix_top_aux, hx, one_pow]
 
 /-- The triangle density of a weighted complete graph:
 `1 - 3 ∑ i, x i ^ 2 + 2 ∑ i, x i ^ 3`. -/
-theorem triangleDensity_completeGraph {x : Fin n → ℝ} (hx : ∑ i, x i = 1) :
-    triangleDensity completeGraph x = 1 - 3 * ∑ i, x i ^ 2 + 2 * ∑ i, x i ^ 3 := by
-  have h : ∀ i j k, completeGraph i j * completeGraph j k * completeGraph i k * x i * x j * x k =
+theorem triangleDensity_adjMatrix_top {x : Fin n → ℝ} (hx : ∑ i, x i = 1) :
+    triangleDensity ((⊤ : SimpleGraph (Fin n)).adjMatrix ℝ) x =
+      1 - 3 * ∑ i, x i ^ 2 + 2 * ∑ i, x i ^ 3 := by
+  have h : ∀ i j k, (⊤ : SimpleGraph (Fin n)).adjMatrix ℝ i j *
+      (⊤ : SimpleGraph (Fin n)).adjMatrix ℝ j k * (⊤ : SimpleGraph (Fin n)).adjMatrix ℝ i k *
+      x i * x j * x k =
       x i * x j * x k - (if i = j then x i ^ 2 * x k else 0) -
         (if j = k then x i * x j ^ 2 else 0) - (if i = k then x i ^ 2 * x j else 0) +
         (if i = j then (if j = k then 2 * x i ^ 3 else 0) else 0) := by
     intro i j k
-    unfold completeGraph
+    simp only [adjMatrix_top_apply]
     split_ifs <;> subst_vars <;> first | (exfalso; contradiction) | ring
   simp only [triangleDensity, h, Finset.sum_add_distrib, Finset.sum_sub_distrib,
     Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
@@ -481,9 +504,9 @@ theorem triangleDensity_completeGraph {x : Fin n → ℝ} (hx : ∑ i, x i = 1) 
 /-- The edge density of a simple graph with uniform weights is `2 m / n ^ 2`, where `m` is the
 number of edges. -/
 theorem edgeDensity_adjMatrix_uniform (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    edgeDensity (adjMatrix G) (fun _ => (n : ℝ)⁻¹) = 2 * (#G.edgeFinset : ℝ) / (n : ℝ) ^ 2 := by
-  have h : ∑ i, ∑ j, adjMatrix G i j = 2 * (#G.edgeFinset : ℝ) := by
-    simp only [adjMatrix, Finset.sum_boole, ← G.neighborFinset_eq_filter,
+    edgeDensity (G.adjMatrix ℝ) (fun _ => (n : ℝ)⁻¹) = 2 * (#G.edgeFinset : ℝ) / (n : ℝ) ^ 2 := by
+  have h : ∑ i, ∑ j, G.adjMatrix ℝ i j = 2 * (#G.edgeFinset : ℝ) := by
+    simp only [SimpleGraph.adjMatrix_apply, Finset.sum_boole, ← G.neighborFinset_eq_filter,
       G.card_neighborFinset_eq_degree]
     exact_mod_cast G.sum_degrees_eq_twice_card_edges
   simp only [edgeDensity, ← Finset.sum_mul]
@@ -493,9 +516,9 @@ theorem edgeDensity_adjMatrix_uniform (G : SimpleGraph (Fin n)) [DecidableRel G.
 /-- The triangle density of a simple graph with uniform weights is `6 T / n ^ 3`, where `T` is
 the number of triangles. -/
 theorem triangleDensity_adjMatrix_uniform (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    triangleDensity (adjMatrix G) (fun _ => (n : ℝ)⁻¹) =
+    triangleDensity (G.adjMatrix ℝ) (fun _ => (n : ℝ)⁻¹) =
       6 * (#(G.cliqueFinset 3) : ℝ) / (n : ℝ) ^ 3 := by
-  have h : ∑ i, ∑ j, ∑ k, adjMatrix G i j * adjMatrix G j k * adjMatrix G i k =
+  have h : ∑ i, ∑ j, ∑ k, G.adjMatrix ℝ i j * G.adjMatrix ℝ j k * G.adjMatrix ℝ i k =
       (#(GoodmanTriangleBound.orderedTriangles G) : ℝ) := by
     rw [GoodmanTriangleBound.orderedTriangles, Finset.card_filter]
     push_cast
@@ -504,7 +527,7 @@ theorem triangleDensity_adjMatrix_uniform (G : SimpleGraph (Fin n)) [DecidableRe
     rw [← univ_product_univ, sum_product]
     refine sum_congr rfl fun j _ => sum_congr rfl fun k _ => ?_
     by_cases h1 : G.Adj i j <;> by_cases h2 : G.Adj j k <;> by_cases h3 : G.Adj i k <;>
-      simp [adjMatrix, h1, h2, h3]
+      simp [SimpleGraph.adjMatrix_apply, h1, h2, h3]
   have h6 : (#(GoodmanTriangleBound.orderedTriangles G) : ℝ) = 6 * #(G.cliqueFinset 3) := by
     exact_mod_cast GoodmanTriangleBound.card_orderedTriangles_eq_six_mul G
   simp only [triangleDensity, ← Finset.sum_mul]

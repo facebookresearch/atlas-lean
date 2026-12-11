@@ -362,10 +362,6 @@ private lemma Extremal.no_triangle (h : Extremal n e A x)
   · exact h.no_triangle_aux hT hvw huv.symm huw.symm h3 h1' h2' a3 a2
   · exact h.no_triangle_aux hT hvw.symm huw.symm huv.symm h3' h2' h1' a3 a1
 
-private lemma codegree_comm (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i j : Fin n) :
-    codegree A x i j = codegree A x j i := by
-  simp only [codegree, mul_comm (A i _)]
-
 /-- An edge `ij` and a vertex `k` adjacent to neither, with `degree j < degree k < degree i`,
 contradict extremality when the codegree of `ij` is less than the Lagrange multiplier. -/
 private lemma Extremal.edge_aux (h : Extremal n e A x)

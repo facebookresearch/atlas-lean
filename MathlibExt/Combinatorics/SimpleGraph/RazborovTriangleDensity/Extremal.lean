@@ -356,11 +356,6 @@ private theorem continuous_codegree_setPair (A : Fin n → Fin n → ℝ) (x : F
   exact ((continuous_setPair_apply A p q i k a c).mul
     (continuous_setPair_apply A p q j k a c)).mul continuous_const
 
-private theorem codegree_comm (A : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (i j : Fin n) :
-    codegree A x i j = codegree A x j i := by
-  unfold codegree
-  exact Finset.sum_congr rfl fun _ _ => by ring
-
 /-- Shifting edge weight between two fractional pairs is first-order neutral, so all fractional
 pairs have the same codegree. -/
 private theorem Extremal.codegree_eq_of_frac {e : ℝ} {A : Fin n → Fin n → ℝ} {x : Fin n → ℝ}
@@ -560,16 +555,16 @@ private theorem triDegree_eq_of_complete {A : Fin n → Fin n → ℝ} {x : Fin 
     (hA : IsFractionalGraph A) (hx : IsProbVec x) (hall : ∀ i j, i ≠ j → A i j = 1)
     (hdeg : ∀ i j, degree A x i = degree A x j) (p q : Fin n) :
     triDegree A x p = triDegree A x q := by
-  have hAc : A = completeGraph := by
+  have hAc : A = ((⊤ : SimpleGraph (Fin _)).adjMatrix ℝ) := by
     funext i j
     by_cases hij : i = j
-    · subst hij; simp [completeGraph, hA.diag]
-    · simp [completeGraph, hij, hall i j hij]
+    · subst hij; simp [hA.diag]
+    · simp [hij, hall i j hij]
   have hdeg' : ∀ i, degree A x i = 1 - x i := by
     intro i
     rw [hAc, ← hx.sum_eq_one, ← Finset.sum_erase_add _ _ (Finset.mem_univ i),
       add_sub_cancel_right]
-    simp only [degree, completeGraph, ite_mul, zero_mul, one_mul]
+    simp only [degree, adjMatrix_top_apply, ite_mul, zero_mul, one_mul]
     rw [Finset.sum_ite, Finset.sum_const_zero, zero_add]
     congr 1
     ext j
@@ -581,7 +576,7 @@ private theorem triDegree_eq_of_complete {A : Fin n → Fin n → ℝ} {x : Fin 
   set σ : Equiv.Perm (Fin n) := Equiv.swap p q
   have hAσ : ∀ a b, A (σ a) (σ b) = A a b := by
     intro a b
-    simp [hAc, completeGraph, σ.injective.eq_iff]
+    simp [hAc, σ.injective.eq_iff]
   have hxσ : ∀ a, x (σ a) = x a := by
     intro a
     rcases eq_or_ne a p with rfl | hap
