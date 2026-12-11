@@ -14,7 +14,7 @@ For a bounded simply connected domain $\Omega\subseteq\mathbb C$ and a conformal
 
 ## Proof depends on
 
-- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md): each representative has a definite limit on the unit circle. If two different accesses had the same limit, the two image arcs would bound a Jordan region with that common endpoint.
+- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md): each access has a definite limit. As in the proof on p. 22, choose simple representatives starting at the same interior point and otherwise disjoint in the domain. If their unit-circle limits coincide, the closures of their images then form a Jordan curve and bound a region inside the disc.
 
 ## Expansion
 

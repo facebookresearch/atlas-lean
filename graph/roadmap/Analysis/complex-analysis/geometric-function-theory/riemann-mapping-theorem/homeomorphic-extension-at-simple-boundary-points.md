@@ -20,7 +20,7 @@ Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jord
 
 ## Expansion
 
-Attach the Jordan-boundary continuity argument by monotonicity of the argument; the details following Theorem 2.6.6 are left to the reader.
+Attach the step from the access values to a continuous boundary map onto the whole unit circle in Beliaev’s Theorem 2.6.6: injectivity follows from separation, but the continuity argument by monotonicity of argument and the passage to the full boundary correspondence still need graph inputs; the proof details are left to the reader.
 
 ## Sources
 
