@@ -22,7 +22,9 @@ subtracting the corresponding scalar operators.
 
 ## Main results
 
-* `Commute.exists_sup_range_sub_smul_ne_top`: two scalar shifts have ranges whose sum is proper.
+* `Commute.exists_sup_range_sub_smul_ne_top`: for commuting operators on a nonzero
+  finite-dimensional vector space over an algebraically closed field, two scalar shifts have
+  ranges whose sum is a proper subspace.
 -/
 
 public section
@@ -33,8 +35,8 @@ namespace Commute
 
 /-- **Scalar shifts of commuting operators with nonspanning ranges.** Let $S$ and $T$ commute on
 a nonzero finite-dimensional vector space $V$ over an algebraically closed field $K$. There are
-scalars $a,b\in K$ such that the sum of the ranges of $S-aI$ and $T-bI$ is a proper subspace
-of $V$.
+scalars $a,b\in K$ such that the sum of the ranges of $S-aI$ and $T-bI$, where $I$ is the
+identity of $V$, is a proper subspace of $V$.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5E, Exercise 6, p. 180](https://linear.axler.net/LADR4e.pdf#page=194), for complex vector spaces.
