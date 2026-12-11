@@ -57,7 +57,8 @@ def children (g : Arcs) (v : ℕ) := (g.filter (fun e => e.1 == v)).map Prod.snd
 
 /-- `shortPaths g k v` tests that every directed walk from `v` has length at most `k`.
 
-Sources: Kelk, Linz and Semple, §2; bounded acyclicity test derived here, https://doi.org/10.37236/13976. -/
+Sources: Kelk, Linz and Semple, §2; bounded acyclicity test derived here,
+https://doi.org/10.37236/13976. -/
 def shortPaths (g : Arcs) : ℕ → ℕ → Bool
   | 0, v => (children g v).isEmpty
   | k + 1, v => (children g v).all (shortPaths g k)
@@ -134,7 +135,8 @@ theorem card_vertices_grow {n : ℕ} {net g : Arcs} {e : ℕ × ℕ} (hg : canGr
     (vertices n (e :: g)).toFinset.card = (vertices n g).toFinset.card + 1 := by
   have ht : e.1 ∉ vertices n g := by
     intro hmem
-    have hn := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hg).1).1).2
+    have ⟨hpre, _⟩ := Bool.and_eq_true_iff.mp hg
+    have hn := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hpre).1).2
     rw [List.contains_iff_mem.mpr hmem] at hn
     exact Bool.noConfusion hn
   have hh : e.2 ∈ vertices n g := by
@@ -183,7 +185,8 @@ theorem cutSize_eq_of_equal_growth_support {n : ℕ} {net g p q : Arcs}
 obtained by reversing up to `k` extension steps. Each reverse step removes an arc from an
 unlabelled unary source, provided its re-insertion is an (E1) or (E2) step.
 
-Sources: Kelk, Linz and Semple, §3; reverse enumeration derived here, https://doi.org/10.37236/13976. -/
+Sources: Kelk, Linz and Semple, §3; reverse enumeration derived here,
+https://doi.org/10.37236/13976. -/
 def ungrow (n : ℕ) (net : Arcs) : ℕ → Arcs → List Arcs
   | 0, g => let d := reduced n g; if validShape n d then [d] else []
   | k + 1, g =>
@@ -212,7 +215,8 @@ def displayedAtCut (n : ℕ) (net : Arcs) (k : ℕ) : List Arcs :=
 bijecting the still-unmatched source and target vertices (two duplicate-free lists disjoint
 from the domain and range of `f`) and carries one arc multiset onto the other.
 
-Sources: Kelk, Linz and Semple, §2; bijection search derived here, https://doi.org/10.37236/13976. -/
+Sources: Kelk, Linz and Semple, §2; bijection search derived here,
+https://doi.org/10.37236/13976. -/
 def assign (g h : Arcs) : List ℕ → List ℕ → List (ℕ × ℕ) → Bool
   | [], bs, f => bs.isEmpty && List.isPerm (g.map fun (u, v) =>
       ((f.lookup u).getD u, (f.lookup v).getD v)) h
@@ -235,7 +239,8 @@ def labelledIso (n : ℕ) (g h : Arcs) : Bool :=
 /-- Starting from a duplicate-free vertex list, return the vertices reachable in at most
 the specified number of directed steps, including zero steps.
 
-Sources: Kelk, Linz and Semple, §2; bounded reachability test derived here, https://doi.org/10.37236/13976. -/
+Sources: Kelk, Linz and Semple, §2; bounded reachability test derived here,
+https://doi.org/10.37236/13976. -/
 def forward (g : Arcs) : ℕ → List ℕ → List ℕ
   | 0, vs => vs
   | k + 1, vs =>
@@ -274,8 +279,8 @@ def IsAgreementDigraph (n : ℕ) (g h d : Arcs) : Prop :=
   (∃ b, (displayedAtCut n h b).any (labelledIso n d) = true)
 
 /-- For rooted binary networks on `n` taxa, a specified agreement digraph is tree-child if
-in the smoothed digraph itself every non-leaf has a tree or leaf child. The presence of a
-unary subdivision in an embedding does not make its suppressed parent tree-child.
+in the smoothed digraph itself every non-leaf has a tree or leaf child. This tests the given
+digraph, not one of its subdivisions inside either network.
 
 Sources: Kelk, Linz and Semple, §§3 and 5, https://doi.org/10.37236/13976. -/
 def IsAgreementTreeChildDigraph (n : ℕ) (g h d : Arcs) : Prop :=
@@ -293,9 +298,9 @@ theorem exists_agreement_of_agreementAtCuts {n a b : ℕ} {g h : Arcs} {strict :
   have hrefl : labelledIso n d d = true := by simp [labelledIso, hi]
   exact ⟨d, ⟨⟨a, List.any_eq_true.mpr ⟨d, hd, hrefl⟩⟩, b, hr⟩, (Bool.and_eq_true_iff.mp hc).1⟩
 
-/-- For two rooted binary tree-child networks on `n` taxa, every agreement tree-child digraph
-with cut sizes `a,b` and a unique source in its root component is admitted with the same cut
-sizes when only the published root condition is imposed.
+/-- If two arc lists admit a tree-child agreement at cut sizes `a,b` with a unique source
+in the root component, the same witness passes the published test at those cut sizes.
+This implication of tests does not need a separate network-validity hypothesis.
 
 Sources: Kelk, Linz and Semple, §3 and §5, https://doi.org/10.37236/13976; derived here. -/
 theorem agreementAtCuts_of_uniqueRootSource {n a b : ℕ} {g h : Arcs}
@@ -303,8 +308,9 @@ theorem agreementAtCuts_of_uniqueRootSource {n a b : ℕ} {g h : Arcs}
   unfold agreementAtCuts at hw ⊢
   obtain ⟨d, hd, hw⟩ := List.any_eq_true.mp hw
   refine List.any_eq_true.mpr ⟨d, hd, ?_⟩
-  exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr
-    ⟨(Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hw).1).1, rfl⟩, (Bool.and_eq_true_iff.mp hw).2⟩
+  obtain ⟨hc, hr⟩ := Bool.and_eq_true_iff.mp hw
+  exact Bool.and_eq_true_iff.mpr
+    ⟨Bool.and_eq_true_iff.mpr ⟨(Bool.and_eq_true_iff.mp hc).1, rfl⟩, hr⟩
 
 /-- For two binary tree-child networks on `n` taxa, test whether some agreement tree-child
 digraph has total cut size `w`, by considering every split `a + b = w`. Set `strict` only
@@ -368,9 +374,19 @@ below the pruned head (weight two). All comparisons fix the root and leaf labels
 
 Sources: Kelk, Linz and Semple, §5 (SNPR⁻, SNPR⁺, SNPR±), https://doi.org/10.37236/13976. -/
 inductive Sequence (n : ℕ) (g : Arcs) : Arcs → ℕ → Prop where
+  /-- A tree-child starting network and a label-preserving isomorphism give weight zero.
+
+Sources: Kelk, Linz and Semple, §5, https://doi.org/10.37236/13976. -/
   | nil {h} : isNetwork n g = true → labelledIso n g h = true → Sequence n g h 0
+  /-- Extend a sequence by one reticulation deletion or its inverse, ending in another
+  tree-child network and increasing the weight by one.
+
+Sources: Kelk, Linz and Semple, §5, https://doi.org/10.37236/13976. -/
   | reticulation {h j w} : Sequence n g h w → isNetwork n j = true →
       (DeletesReticulation n h j ∨ DeletesReticulation n j h) → Sequence n g j (w + 1)
+  /-- Extend a sequence by a single tail move to a tree-child network, adding two to its weight.
+
+Sources: Kelk, Linz and Semple, §5, https://doi.org/10.37236/13976. -/
   | regraft {h j w} : Sequence n g h w → isNetwork n j = true →
       MovesTail n h j → Sequence n g j (w + 2)
 

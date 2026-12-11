@@ -23,8 +23,9 @@ denominator two: no rounding of a natural-number half is involved.
 namespace Phylogenetics.SNPR
 
 /-- **SNPR distance bounds via agreement digraphs.**
-For two rooted binary tree-child networks `g,h` on the same nonempty finite set of `n` taxa,
-half the minimum sum of cut sizes of an agreement tree-child digraph is at most their weighted
+`g` is a rooted binary tree-child network on the nonempty finite set of `n` taxa.
+`h` is a rooted binary tree-child network on those same taxa.
+Half the minimum sum of cut sizes of an agreement tree-child digraph is at most their weighted
 tree-child SNPR distance, and the distance is at most that minimum. Every intermediate network
 is tree-child. Reticulation insertion and deletion have weight one; prune-and-regraft has weight
 two. The first inequality is multiplied by two, not rounded.
