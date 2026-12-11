@@ -26,6 +26,24 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction
 
+/-- If $f$ is a complex-valued multiplicative arithmetic function with $f(q^s) = q^{2s}$ for
+every prime $q < p$ and every natural exponent $s \ge 1$, then $f(n) = n^2$ for every natural
+number $n$ such that every prime divisor of $n$ is less than $p$. -/
+private lemma eq_sq_of_forall_prime_dvd_lt (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
+    {p : ℕ} (hind : ∀ q s : ℕ, q.Prime → q < p → 1 ≤ s → f (q ^ s) = (q : ℂ) ^ (2 * s))
+    (n : ℕ) (hn : ∀ q : ℕ, q.Prime → q ∣ n → q < p) : f n = (n : ℂ) ^ 2 := by
+  rcases eq_or_ne n 0 with rfl | hn0
+  · simp
+  rw [hf.multiplicative_factorization f hn0,
+    Nat.multiplicative_factorization (fun m : ℕ => (m : ℂ) ^ 2)
+      (fun a b _ => by rw [Nat.cast_mul, mul_pow]) (by simp) hn0]
+  refine Finset.prod_congr rfl fun q hq => ?_
+  rw [Nat.support_factorization, Nat.mem_primeFactors] at hq
+  obtain ⟨hqp, hqn, -⟩ := hq
+  dsimp only
+  rw [hind q _ hqp (hn q hqp hqn) (hqp.factorization_pos_of_dvd hn0 hqn), Nat.cast_pow,
+    ← pow_mul, mul_comm (n.factorization q)]
+
 /-- **Parallelogram induction: the value at p² + 1.**
 Let $f$ be a complex-valued multiplicative arithmetic function
 (so $f(0) = 0$) such that $f(m^2 + n^2) + f(m^2 - n^2) = 2f(m^2) + 2f(n^2)$ for all integers
@@ -49,21 +67,9 @@ public theorem parallelogram_multiplicative_sq_add_one (f : ArithmeticFunction �
     (hp2 : p ≠ 2) (hfp : f p = (p : ℂ) ^ 2) :
     f (p ^ 2 + 1) = ((p ^ 2 + 1 : ℕ) : ℂ) ^ 2 := by
   -- Extend the prime-power hypothesis to squares with base below p.
-  have hsq (n : ℕ) : n < p → f (n ^ 2) = (n : ℂ) ^ 4 := by
-    induction n using Nat.recOnPosPrimePosCoprime with
-    | prime_pow q s hq hs =>
-      intro hlt
-      have hqp := (Nat.le_self_pow hs.ne' q).trans_lt hlt
-      rw [← pow_mul, hind q (s * 2) hq hqp (by omega), Nat.cast_pow, ← pow_mul]
-      congr 1
-      omega
-    | zero => simp
-    | one => simp [hf]
-    | coprime a b ha hb hab iha ihb =>
-      intro hlt
-      have ha' := (Nat.le_mul_of_pos_right a (by omega : 0 < b)).trans_lt hlt
-      have hb' := (Nat.le_mul_of_pos_left b (by omega : 0 < a)).trans_lt hlt
-      rw [mul_pow, hf.map_mul_of_coprime (hab.pow 2 2), iha ha', ihb hb', Nat.cast_mul, mul_pow]
+  have hsq (n : ℕ) (hn : 0 < n) (hlt : n < p) : f (n ^ 2) = (n : ℂ) ^ 4 := by
+    rw [eq_sq_of_forall_prime_dvd_lt f hf hind (n ^ 2)
+      fun q hq h => (Nat.le_of_dvd hn (hq.dvd_of_dvd_pow h)).trans_lt hlt, Nat.cast_pow, ← pow_mul]
   obtain ⟨k, hpk⟩ := hp.odd_of_ne_two hp2
   have hpgt := hp.two_le
   have hk : 0 < k := by omega
@@ -75,7 +81,7 @@ public theorem parallelogram_multiplicative_sq_add_one (f : ArithmeticFunction �
     rw [hpk]
     ring
   have hsum := hpar (k + 1) k hk (Nat.lt_succ_self k)
-  rw [hdiff, hfp, hsq (k + 1) (by omega), hsq k (by omega)] at hsum
+  rw [hdiff, hfp, hsq (k + 1) (by omega) (by omega), hsq k hk (by omega)] at hsum
   have hcop : Nat.Coprime 2 ((k + 1) ^ 2 + k ^ 2) :=
     Nat.coprime_two_left.mpr ⟨k ^ 2 + k, by ring⟩
   have hfactor : p ^ 2 + 1 = 2 * ((k + 1) ^ 2 + k ^ 2) := by
@@ -170,16 +176,7 @@ public theorem parallelogram_multiplicative_add_two (f : ArithmeticFunction ℂ)
     exact h
   have hpgt : 3 < p := lt_of_le_of_ne hp3 (Ne.symm hthree)
   -- Multiplicativity extends the induction hypothesis to numbers with only smaller prime factors.
-  have hsmooth (n : ℕ) (hn : ∀ q : ℕ, q.Prime → q ∣ n → q < p) : f n = (n : ℂ) ^ 2 := by
-    induction n using Nat.recOnPosPrimePosCoprime with
-    | zero => simp
-    | one => simp [hf]
-    | prime_pow q s hq hs =>
-      rw [hind q s hq (hn q hq (dvd_pow_self q hs.ne')) hs, Nat.cast_pow, ← pow_mul, mul_comm s]
-    | coprime a b _ _ hab iha ihb =>
-      rw [hf.map_mul_of_coprime hab, Nat.cast_mul, mul_pow,
-        iha (fun q hq h => hn q hq (dvd_mul_of_dvd_left h b)),
-        ihb (fun q hq h => hn q hq (dvd_mul_of_dvd_right h a))]
+  have hsmooth := eq_sq_of_forall_prime_dvd_lt f hf hind
   have hpow (n k : ℕ) (hn : ∀ q : ℕ, q.Prime → q ∣ n → q < p) :
       f (n ^ k) = (n : ℂ) ^ (k * 2) := by
     rw [hsmooth _ (fun q hq h => hn q hq (hq.dvd_of_dvd_pow h)), Nat.cast_pow, ← pow_mul]
