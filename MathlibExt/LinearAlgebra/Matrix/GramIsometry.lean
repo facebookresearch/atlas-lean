@@ -32,12 +32,7 @@ namespace Matrix
 /-- **Equal Gram matrices characterize linear isometry of the spans.** Let $(u_i)$ and $(v_i)$
 be families with the same labels in two real or two complex inner product spaces. Their
 Gram matrices are equal if and only if a linear isometric isomorphism between their algebraic
-spans takes $u_i$ to $v_i$ for every $i$. Neither family need be linearly independent.
-
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
-[§6A, Exercise 7, p. 192](https://linear.axler.net/LADR4e.pdf#page=206), for the norm identity
-under swapping two vectors with real coefficients. The classification of arbitrarily indexed
-families by their full real or complex Gram matrices is derived here. -/
+spans takes $u_i$ to $v_i$ for every $i$. Neither family need be linearly independent. -/
 theorem gram_eq_iff_exists_linearIsometryEquiv_span {𝕜 ι E F : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
     (u : ι → E) (v : ι → F) : gram 𝕜 u = gram 𝕜 v ↔
