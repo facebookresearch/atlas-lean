@@ -1,5 +1,5 @@
 # Has Infection Density
 
-`μ` has the infection density `ρ x = (Λ - h x + dS * h'' x) / η x` on the open
-interval `(a, b)`: `ρ` is nonnegative and integrable on `(a, b)`, and
-`μ B = ENNReal.ofReal (∫ x in B, ρ x)` for every measurable `B ⊆ (a, b)`.
+$\mu$ has the infection density $\rho(x) = (\Lambda - h(x) + d_S\, h''(x)) / \eta(x)$ on the
+open interval $(a, b)$: $\rho$ is nonnegative and integrable on $(a, b)$, and $\mu(B)$ is
+`ENNReal.ofReal` of $\int_B \rho(x)\, dx$ for every measurable $B \subseteq (a, b)$.
