@@ -73,9 +73,11 @@ vectors by $\varphi$, call $u\ne0$ bad if $(\varphi(a),\varphi(ua))$ has at most
 bits for some $a\ne0$. At any integer radius $e\ge0$, the fraction of bad multipliers among
 the units is at most $\max\{V-1,0\}/\max\{2^k-1,0\}$, where $V=\sum_{j=0}^e\binom{2k}{j}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.3, Theorem 10.3.1, pp. 193–194 (binary counting argument). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.3, proof of Theorem 10.3.1, p. 194. A low-weight nonzero word
+witnesses at most one bad multiplier. Here the argument gives the explicit binary bound
+(V−1)/(2^k−1) at every inclusive integer radius. -/
 theorem wozencraft_bad_fraction_le_volume (φ : F ≃+ (Fin k → ZMod 2)) (e : ℕ) :
     ((badMultipliers φ e).card : ℝ) / Fintype.card Fˣ ≤
       (((∑ j ∈ range (e+1), (2 * k).choose j) - 1 : ℕ) : ℝ) / ((2^k-1 : ℕ) : ℝ) := by
@@ -88,9 +90,11 @@ multiplier $u$ is bad when $(\varphi(a),\varphi(ua))$ has at most $e$ nonzero bi
 $a\ne0$. The fraction of bad units is at most $2\exp[-k(\ln2-2h(\rho))]$, with $h$ binary
 entropy in nats.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.3, Theorem 10.3.1, pp. 193–194 (binary entropy estimate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.3, Theorem 10.3.1 and (10.5)–(10.7), pp. 193–194. The source
+estimates q-ary bad codes asymptotically. The binary prefactor 2 and the finite exponent −k(ln
+2−2h(ρ)), with h in nats, are derived here. -/
 theorem wozencraft_bad_fraction_le_exp (φ : F ≃+ (Fin k → ZMod 2)) {e : ℕ} {ρ : ℝ}
     (hρ : ρ ∈ Set.Icc 0 (1 / 2)) (he : (e : ℝ) ≤ ρ * (2 * k)) :
     ((badMultipliers φ e).card : ℝ) / Fintype.card Fˣ ≤
