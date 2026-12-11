@@ -123,7 +123,7 @@ example : ¬ Realized (disks 1) := by
 private inductive CircleCell : ℕ → Type
   | vertex : CircleCell 0
   | loop : CircleCell 1
-private instance : Fact (0 < (2 : ℝ)) := ⟨by norm_num⟩
+private instance instFactPosCirclePeriod : Fact (0 < (2 : ℝ)) := ⟨by norm_num⟩
 private abbrev Circle := AddCircle (2 : ℝ)
 private abbrev pole : Circle := ((-1 : ℝ) : Circle)
 private def circleMaps : ∀ n, CircleCell n → C(Disk n, Circle)
