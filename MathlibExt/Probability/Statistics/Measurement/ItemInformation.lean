@@ -55,8 +55,7 @@ private theorem twoPL_density_pos {ι : Type*} [Fintype ι] [DecidableEq ι]
   intro i _
   split
   · exact Real.sigmoid_pos _
-  · have h1 := Real.sigmoid_lt_one (a i * (θ - b i))
-    linarith
+  · exact sub_pos.2 (Real.sigmoid_lt_one _)
 
 /-- Private helper: the 2PL density at `θ` is measurable (the outcome
 type `ι → Bool` is finite and discrete). -/
@@ -106,11 +105,13 @@ private theorem twoPL_score_memLp {ι : Type*} [Fintype ι] [DecidableEq ι]
       (MathlibExt.Probability.Statistics.FisherInformation.lawOf
         Measure.count (fun t Y => (twoPLPMF a b t Y).toReal) θ) := by
   rw [twoPL_lawOf_eq_toMeasure]
-  refine MemLp.of_bound Measurable.of_discrete.aestronglyMeasurable
-    (∑ Z, ‖MathlibExt.Probability.Statistics.VectorInference.score
-      (fun t Y => (twoPLPMF a b t Y).toReal) θ Z‖) ?_
-  filter_upwards with Y
-  exact Finset.single_le_sum (fun Z _ => norm_nonneg _) (Finset.mem_univ Y)
+  exact MemLp.of_discrete
+
+/-- Private helper: the logistic variance factor `σ x * (1 - σ x)` is
+strictly positive for every real `x`. -/
+private theorem sigmoid_mul_one_sub_pos (x : ℝ) :
+    0 < Real.sigmoid x * (1 - Real.sigmoid x) :=
+  mul_pos (Real.sigmoid_pos x) (sub_pos.2 (Real.sigmoid_lt_one x))
 
 /-- **Test information of the two-parameter logistic model.**
 
@@ -161,12 +162,8 @@ theorem vector_fisherInformation_twoPL {ι : Type*} [Fintype ι] [DecidableEq ι
     have hinner : ∀ s : ℝ, ⟪s, (1 : ℝ)⟫ = s := fun s => by simp
     simp only [hinner, twoPL_score_eq_sum]
     have hmaster : ∀ f : (ι → Bool) → ℝ,
-        Integrable f (twoPLPMF a b θ).toMeasure := by
-      intro f
-      refine Integrable.of_bound Measurable.of_discrete.aestronglyMeasurable
-        (∑ Z, ‖f Z‖) ?_
-      filter_upwards with Y
-      exact Finset.single_le_sum (fun Z _ => norm_nonneg _) (Finset.mem_univ Y)
+        Integrable f (twoPLPMF a b θ).toMeasure :=
+      fun _ => Integrable.of_finite
     have hmom1 : ∀ i : ι, ∫ Y, (if Y i then (1 : ℝ) else 0)
         ∂(twoPLPMF a b θ).toMeasure
         = Real.sigmoid (a i * (θ - b i)) := fun i =>
@@ -295,24 +292,14 @@ theorem vector_fisherInformation_twoPL {ι : Type*} [Fintype ι] [DecidableEq ι
       exact hcomp.deriv.trans (mul_one _)
     rw [hderiv]
     simp only [zero_smul, add_zero]
-  · apply Finset.sum_nonneg
-    intro j _
-    apply mul_nonneg (sq_nonneg _)
-    apply mul_nonneg (le_of_lt (Real.sigmoid_pos _))
-    have h1lt := Real.sigmoid_lt_one (a j * (θ - b j))
-    linarith
+  · exact Finset.sum_nonneg fun j _ =>
+      mul_nonneg (sq_nonneg _) (sigmoid_mul_one_sub_pos _).le
   · constructor
     · intro hex
       obtain ⟨j0, hj0⟩ := hex
       refine Finset.sum_pos' (fun j _ => ?_) ⟨j0, Finset.mem_univ j0, ?_⟩
-      · apply mul_nonneg (sq_nonneg _)
-        apply mul_nonneg (le_of_lt (Real.sigmoid_pos _))
-        have h1lt := Real.sigmoid_lt_one (a j * (θ - b j))
-        linarith
-      · apply mul_pos (sq_pos_of_ne_zero hj0)
-        apply mul_pos (Real.sigmoid_pos _)
-        have h1lt := Real.sigmoid_lt_one (a j0 * (θ - b j0))
-        linarith
+      · exact mul_nonneg (sq_nonneg _) (sigmoid_mul_one_sub_pos _).le
+      · exact mul_pos (sq_pos_of_ne_zero hj0) (sigmoid_mul_one_sub_pos _)
     · intro hpos
       by_contra hcon
       push_neg at hcon
