@@ -2,7 +2,8 @@
 
 - [A unique determinantal law for a countable positive-contraction kernel](countable-positive-contraction-law.md)
 - [Finite positive-contraction determinantal laws are strongly Rayleigh](finite-positive-contraction-law.md)
-- [Finite strongly Rayleigh response and a uniform Lipschitz bound](finite-rayleigh-response.md)
+- [Positive external fields preserve the strongly Rayleigh property](strongly-rayleigh-external-field.md)
+- [Covariance row sums of strongly Rayleigh laws](strongly-rayleigh-covariance-rows.md)
 - [Covariance derivative of a finite exponential tilt](finite-external-field-response.md)
 - [Conditional covering for finite strongly Rayleigh laws](strongly-rayleigh-conditional-covering.md)
 - [An invariant determinantal law is an equivariant IID factor, as a statement](invariant-determinantal-iid-factor.md)
