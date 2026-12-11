@@ -55,8 +55,11 @@ theorem binary_transition_counts (a : Bool) (w : List Bool) :
 zero-to-one changes and the number of one-to-zero changes. Words shorter than two letters
 satisfy the test because they have no adjacent pair.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercises 1(l) and 4(y),
-pp. 21 and 23, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercises 1(l) and
+4(y), pp. 21 and 23 (PDF pp. 56 and 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercises ask for a DFA and a regularity classification for equal counts of the two binary
+transitions. The list-based language, including words with no transitions, is defined here. -/
 def balancedTransitions : Language Bool :=
   {w | (occurrences [false, true] w).length = (occurrences [true, false] w).length}
 
