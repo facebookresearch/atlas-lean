@@ -152,10 +152,9 @@ theorem transcript_eq_simulate {g : G} (hg : g ^ q = 1) (x : ZMod q) :
       right_inv := fun rs => by simp [respond] }
   have hcomp : honestTranscript g x = simTranscript g (gpow g x) ∘ e := by
     funext kr
-    simp only [honestTranscript, simTranscript, Function.comp, e, Equiv.coe_fn_mk, respond]
+    simp only [honestTranscript, simTranscript, Function.comp, e, Equiv.coe_fn_mk]
     congr 1
-    rw [gpow_add hg, mul_comm kr.2 x, gpow_mul hg, mul_comm, ← mul_assoc, inv_mul_cancel,
-      one_mul]
+    exact (accepts_honest hg x kr.1 kr.2).symm
   rw [transcript, simulate, hcomp, ← PMF.map_comp, Cslib.Probability.PMF.uniformOfFintype_map_equiv]
 
 end ZeroKnowledge

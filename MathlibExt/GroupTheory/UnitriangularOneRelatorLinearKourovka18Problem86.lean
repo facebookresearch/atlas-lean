@@ -370,10 +370,10 @@ private theorem representation_injective : Function.Injective representation := 
 end
 
 /--
-**The one-relator group of Kourovka Problem 18.86 is linear.** Let $G$ be the group with generators
-$a, b$ and the single defining relation $[[a, b], b] = 1$, where $[x, y] = x^{-1} y^{-1} x y$. Then
-$G$ is linear: there are a field $K$, a natural number $n$ and an injective group homomorphism
-$G \to \mathrm{GL}_n(K)$.
+**Linearity of the one-relator group of Kourovka Problem 18.86, as a statement.** Let $G$ be the
+group with generators $a, b$ and the single defining relation $[[a, b], b] = 1$, where
+$[x, y] = x^{-1} y^{-1} x y$. Then $G$ is linear: there are a field $K$, a natural number $n$ and an
+injective group homomorphism $G \to \mathrm{GL}_n(K)$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory:
 The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem

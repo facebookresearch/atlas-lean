@@ -141,4 +141,18 @@ theorem limitFunction_one_ne : limitFunction (1 / 3) 1 ≠ 1 := by
   rw [h] at this
   norm_num at this
 
+
+-- A single initial individual and a negative index exercise the boundary and the integer power.
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) :
+    (∀ᵐ ω ∂μ, limitFunction (1 / 2) ((1 + 1 / 2) ^ (-1 : ℤ) * linearLimit (1 / 2) U 1 ω) <
+      limitFunction (1 / 2) ((1 + 1 / 2) ^ (0 : ℤ) * linearLimit (1 / 2) U 1 ω)) ∧
+      (∀ x : ℝ, μ {ω | limitFunction (1 / 2) ((1 + 1 / 2) ^ (-1 : ℤ) *
+        linearLimit (1 / 2) U 1 ω) = x} = 0) ∧
+      0 < Var[fun ω => limitFunction (1 / 2) ((1 + 1 / 2) ^ (-1 : ℤ) *
+        linearLimit (1 / 2) U 1 ω); μ] := by
+  obtain ⟨hmono, hentry⟩ := limitSequence_continuous hU (v := 1 / 2) (by norm_num) (by norm_num)
+    (z₀ := 1) le_rfl
+  exact ⟨hmono.mono (fun _ h => h (show (-1 : ℤ) < 0 by norm_num)), hentry (-1)⟩
+
 end DomainsTest.Biology.Biochemistry.PCRObservabilityThreshold

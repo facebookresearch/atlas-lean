@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ConsecutiveLcmReversalErdosProblem678Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "03b2297476aec9cf295e610b6dcdb2d5758770482c80348c36dda4f383f0a815", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "327fca05e3ddedf7cd6e3bd8709fdca9326835000b9edab0626ce25996ca5b85"}
-  ]
-}

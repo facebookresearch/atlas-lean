@@ -24,12 +24,13 @@ Let `A` be an abelian scheme over a field `k`, `K/k` an extension, `A_K` the bas
   `n_{A_K}` along the unit section.
 
 Multiplication by `n` is the `n`-th power of the identity in the commutative group of
-endomorphisms (`AbelianScheme.multiplication`); the instance that it is a homomorphism of group
-objects is proved here. So `A[n]`, the pullback of `n_{A_K}` along the unit section, is the
-identity fibre `CategoryTheory.Grp.homKernel` of `n_{A_K}` as a homomorphism of group objects, and
-`CategoryTheory.Grp.kernelPairIso` gives the isomorphism `A_K ⊗ A[n] ≅ A_K ×_{n, A_K, n} A_K`,
-`(g, x) ↦ (g x, g)`, used towards item 1 of the page "Multiplication by n as a Galois covering";
-this file does not state that item.
+endomorphisms (`AbelianScheme.multiplication`); the instance `isMonHom_multiplication`, proved
+here, says that `n_{A_K}`, multiplication by `n` on the base change `A_K`
+(`A.baseChange (fieldMap k K)`), is a homomorphism of group objects. So `A[n]`, the pullback of
+`n_{A_K}` along the unit section, is the identity fibre `CategoryTheory.Grp.homKernel` of `n_{A_K}`
+as a homomorphism of group objects, and `CategoryTheory.Grp.kernelPairIso` gives the isomorphism
+`A_K ⊗ A[n] ≅ A_K ×_{n, A_K, n} A_K`, `(g, x) ↦ (g x, g)`, used towards item 1 of the page
+"Multiplication by n as a Galois covering"; this file does not state that item.
 -/
 
 @[expose] public noncomputable section
