@@ -17,7 +17,8 @@ import Mathlib.Tactic.Ring
 
 ## References
 
-* A. Hildebrand, *Introduction to Analytic Number Theory*, §1.7, Theorem 1.10(iv).
+* E. D. Schwab, *Characterizations of some class of formal power series via Möbius categories of
+  full binomial type*, Theorem 1.1, <https://arxiv.org/pdf/math/0501271>.
 -/
 
 namespace ArithmeticFunction
@@ -39,10 +40,10 @@ commutative semiring satisfies $h(mn)=h(m)h(n)$ for every $m,n$ if and only if p
 multiplication by $h$ preserves every Dirichlet product. This equivalence does not assume
 $h(1)=1$ and includes the zero function.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, §1.7, Theorem 1.10(iv) and Remark (iii), p. 34. The unnormalized convention here also
-admits the zero function. Remark (iii) states the converse without proof; the argument here is
-derived. -/
+Source: E. D. Schwab, *Characterizations of some class of formal power series via Möbius
+categories of full binomial type*, Theorem 1.1, (1)⇔(2), p. 1 (Lambek's characterization),
+<https://arxiv.org/pdf/math/0501271>. The version for an arbitrary commutative semiring, without
+imposing $h(1)=1$ and including $h=0$, is derived here. -/
 public theorem completelyMultiplicative_iff_distributes {R : Type*} [CommSemiring R]
     (h : ArithmeticFunction R) : h.IsCompletelyMultiplicative ↔
       ∀ f g : ArithmeticFunction R, h.pmul (f*g) = h.pmul f * h.pmul g := by
