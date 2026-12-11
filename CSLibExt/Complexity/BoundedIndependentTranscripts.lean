@@ -42,10 +42,9 @@ answers. For an empty seed type the generator averages are taken as zero. Settin
 $\varepsilon=0$ gives exactly the fair transcript law.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.2, Proposition 3.16, p. 74; §6.1, Corollary 6.14, p. 147, and §6.3,
-p. 154.
-The stated event bound transfers the source's bounded-coordinate marginal condition to the
-leaves of an adaptive tree. -/
+May 2021 edition, Proposition 3.16, p. 74, gives spectral bounds for decision trees; Corollary
+6.14, p. 147, characterizes exact bounded-coordinate uniformity. The finite transcript-event
+bound for adaptive queries, including repeated inspections, is proved here. -/
 theorem bounded_independent_transcripts {n d : ℕ} {R : Type*} [Fintype R]
     (gen : R → Fin n → Bool) (T : DecisionTree (Fin n)) (budget : ∀ x, (T.queried x).card ≤ d)
     (ε : ℝ)
