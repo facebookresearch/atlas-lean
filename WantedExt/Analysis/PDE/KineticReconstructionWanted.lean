@@ -119,8 +119,9 @@ theorem_wanted vanishing_curvature {R : ℕ} (hR : 0 < R) (a : Fin (R + 1) → �
  of the closed intervals of half-width `0 < w ≤ d` centered at `cᵣ ± T`. Assume a strictly
  increasing mesh, `d < lengthᵣ/4`, the local kernel bound and the common initial and test bounds.
  For `T > 0`, `δ=(d+w)/T < exp(-2 T CK)`, and `T` strictly less than both
- `(1-δ)·0.09/(2 CK)` and every `lengthᵣ/4-d/2`, each measurement depends only on its cell's
- two rates. The Hessian is block diagonal on the neighborhood and each two-by-two diagonal
+ `(1-δ)·0.09/(2 CK)` and every `lengthᵣ/4-d/2`, nonnegative kernels agreeing on the two
+ rates in a cell give the same measurements there. The Hessian is block diagonal on the
+ neighborhood and each two-by-two diagonal
  block is positive definite at the true parameter. If the measurement Hessians there are
  uniformly bounded in Frobenius norm on a neighborhood, the exact-data loss is locally
  Tikhonov well-posed.
@@ -144,7 +145,8 @@ theorem_wanted decoupled_reconstruction {R : ℕ} (hR : 0 < R) (a : Fin (R + 1) 
     (d + w) / T < Real.exp (-T * 2 * CK) →
     T < (1 - (d + w) / T) * (0.09 / (CK * 2)) →
     (∀ r : Fin R, T < (a r.succ - a r.castSucc) / 4 - d / 2) →
-    (∀ r v p q, (∀ u, p (r, u) = q (r, u)) → M (r, v) p = M (r, v) q) ∧
+    (∀ r v p q, (∀ i, 0 ≤ p i) → (∀ i, 0 ≤ q i) →
+      (∀ u, p (r, u) = q (r, u)) → M (r, v) p = M (r, v) q) ∧
     (∀ p ∈ U, ∀ i j : Fin R × Bool, i.1 ≠ j.1 → hessian F p i j = 0) ∧
     (∀ r : Fin R, ((hessian F k).submatrix (fun v => (r, v)) (fun v => (r, v))).PosDef) ∧
     ((∃ V ∈ 𝓝 k, ∃ B, HessianBound M V B) → ∃ r > 0, TikhonovAt F (Metric.ball k r) k)
