@@ -53,7 +53,7 @@ theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)
       apply hi.mono' (by dsimp [F]; fun_prop)
       filter_upwards [mem] with a ha'
       dsimp [F]
-      rw [Real.norm_of_nonneg (mul_nonneg (hn a ha') (exp_pos _).le)]
+      rw [abs_of_nonneg (mul_nonneg (hn a ha') (exp_pos _).le)]
       exact mul_le_of_le_one_right (hn a ha') (exp_le_one_iff.mpr (by positivity))
     have hdiff := hasDerivAt_integral_of_dominated_loc_of_deriv_le
       (F := F) (F' := D) (μ := volume.restrict (Ioi 0))
@@ -64,7 +64,7 @@ theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)
         have hx₀ : 0 < x := by linarith
         have hψ := hn a ha'
         dsimp [D]
-        rw [Real.norm_of_nonneg (by positivity)]
+        rw [abs_of_nonneg (by positivity)]
         apply (div_le_div_of_nonneg_right _ hx₀.le).trans
           (div_le_div_of_nonneg_left hψ (by positivity) hx'.le)
         apply mul_le_of_le_one_right hψ
@@ -76,7 +76,7 @@ theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)
     rw [← changeVar]
     apply integral_congr_ae (.of_forall fun t => ?_)
     dsimp [K, D]
-    rw [show -(r * (v * t)) / v = -(r * t) by field_simp; ring]
+    rw [show -(r * (v * t)) / v = -(r * t) by field_simp]
     field_simp
     <;> ring
   have kit {v : ℝ} (hv : 0 < v) : IntegrableOn (fun t => K t * ψ (v * t)) (Ioi 0) := by
