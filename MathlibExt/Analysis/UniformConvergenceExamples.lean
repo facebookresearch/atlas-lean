@@ -29,8 +29,9 @@ namespace Real
 /-- **Pointwise limit of e^{x/n}/n.** For every real $x$, $e^{x/n}/n\to0$ as $n\to\infty$, the
 sequence being indexed by $n\ge1$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.2(a), p. 232,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.1.2(a), p. 232, https://www.jirka.org/ra/. The problem asks to find the limit; its value zero is
+derived here. -/
 theorem tendsto_exp_div_nat_div_nat (x : ℝ) :
     Tendsto (fun n : ℕ ↦ exp (x / ((n : ℝ) + 1)) / ((n : ℝ) + 1)) atTop (𝓝 0) := by
   have h1 : Tendsto (fun n : ℕ ↦ exp (x / ((n : ℝ) + 1))) atTop (𝓝 1) := by
@@ -44,8 +45,8 @@ theorem tendsto_exp_div_nat_div_nat (x : ℝ) :
 /-- **The convergence of e^{x/n}/n is not uniform on the real line.** The functions
 $e^{x/n}/n$, indexed by $n\ge1$, do not converge to $0$ uniformly on $\mathbb R$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.2(b), p. 232,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.1.2(b), p. 232, https://www.jirka.org/ra/. -/
 theorem not_tendstoUniformly_exp_div_nat_div_nat :
     ¬ TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ exp (x / ((n : ℝ) + 1)) / ((n : ℝ) + 1)) 0
       atTop := by
@@ -60,8 +61,8 @@ theorem not_tendstoUniformly_exp_div_nat_div_nat :
 /-- **The convergence of e^{x/n}/n is uniform on the unit interval.** The functions
 $e^{x/n}/n$, indexed by $n\ge1$, converge to $0$ uniformly on $[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.2(c), p. 232,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.1.2(c), p. 232, https://www.jirka.org/ra/. -/
 theorem tendstoUniformlyOn_exp_div_nat_div_nat_Icc :
     TendstoUniformlyOn (fun (n : ℕ) (x : ℝ) ↦ exp (x / ((n : ℝ) + 1)) / ((n : ℝ) + 1)) 0
       atTop (Icc 0 1) := by
@@ -83,8 +84,9 @@ sequences $f_n\to f$ and $g_n\to g$ converging uniformly on $\mathbb R$ such tha
 converge uniformly to $fg$ on $\mathbb R$; for instance $f_n(x)=g_n(x)=x+1/n$ and
 $f(x)=g(x)=x$, indexed by $n\ge1$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.6, p. 232,
-https://www.jirka.org/ra/; the witness follows the hint of the exercise. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.1.6, p. 232, https://www.jirka.org/ra/; the witness follows the hint of the exercise. The hint
+specifies the common identity limit, not the explicit perturbation by 1/n, which is derived here. -/
 theorem exists_tendstoUniformly_not_tendstoUniformly_mul :
     ∃ (f g : ℕ → ℝ → ℝ) (F G : ℝ → ℝ), TendstoUniformly f F atTop ∧
       TendstoUniformly g G atTop ∧
