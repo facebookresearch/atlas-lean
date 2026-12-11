@@ -145,10 +145,12 @@ $G(n,1/2,S)$ satisfies $\Pr[\lVert W\rVert_{2\to2}>C(\sqrt n+t)]\le 4e^{-t^2}$. 
 and its $S\times S$ block are zero; every other entry is $+1$ for an edge and $-1$ for a nonedge.
 In particular, $\Pr[\lVert W\rVert_{2\to2}>2C\sqrt n]\le 4e^{-n}$.
 
-Source: R. Vershynin, *High-Dimensional Probability*, 1st ed., Cambridge University Press (2018),
-[Corollary 4.4.8, p. 92 of the author's first-edition text](https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-1.pdf#page=100).
-The corollary treats symmetric matrices with independent centered sub-Gaussian entries on and
-above the diagonal; the specialization to the masked signed planted graph is proved here. -/
+Source: A. S. Bandeira and R. van Handel, *Sharp nonasymptotic bounds on the norm of random
+matrices with independent entries*, [Corollary 3.12, p. 20 of the authors' reprint](https://arxiv.org/pdf/1408.6185#page=20).
+For a symmetric matrix with independent, symmetrically distributed upper-triangular entries,
+the corollary gives a Gaussian norm tail with prefactor $n$, in terms of the largest row sum of
+entry variances and a uniform entry bound. The masked planted-clique specialization, the stated
+normalization of its tail, and the choice $C=18$ are not stated there and are proved here. -/
 public theorem plantedCliqueModel_noise_spectral_tail :
     ∃ C > (0 : ℝ), ∀ (n : ℕ), 1 ≤ n → ∀ S : Finset (Fin n),
       let μ := ((plantedCliqueModel n).conditionalLaw S).toMeasure
