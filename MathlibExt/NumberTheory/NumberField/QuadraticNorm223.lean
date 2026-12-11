@@ -66,7 +66,8 @@ private lemma not_eleven (b : ℕ) (a : ℕ) : |(a : ℤ)^2 - 223*(b : ℤ)^2| �
 $|x^2-223y^2|=11^k$ has an integral solution precisely when $k\ne1$. Solutions need not be
 primitive. In particular the absolute values $11^3$ and $11^{19}$ occur, while $11$ does not.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, revised February 23, 2022, Chapter 3
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, revised February
+23, 2022, Chapter 3
 §3, Exercise 11(a)–(c), p. 85, <https://sites.google.com/view/mattbakermath/publications>.
 The all-exponents criterion and the descent proof are derived here. -/
 public theorem norm_223_power_eleven_iff (k : ℕ) :
