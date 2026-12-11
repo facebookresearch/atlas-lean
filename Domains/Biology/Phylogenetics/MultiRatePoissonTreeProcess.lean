@@ -30,7 +30,8 @@ species, or the speciation block of a root stop) contribute likelihood one and i
 
 The likelihoods are densities for positive branch lengths in expected substitutions per site.
 The optimization below is exact **for a fixed delimitation**: it does not assert that a greedy
-search finds the best cut. The default penalty counts only nonempty blocks; an explicit parameter count can instead charge
+search finds the best cut. The default penalty counts only nonempty blocks; an explicit count
+can instead charge
 for singleton species even though their lengths identify no rate. Section 2.1 does not specify
 this choice. The §2.2 proposal below holds when its chosen move type has no eligible node;
 that boundary convention is also explicit rather than attributed to the article. The
@@ -531,10 +532,14 @@ noncomputable def moveTargets (d : Delimitation T) (forward : Bool) : Finset (De
 
 private theorem targets_nonempty (d : Delimitation T) (b : Bool) : (d.moveTargets b).Nonempty := by
   classical
-  unfold moveTargets
+  let s := (allCuts T).filter (fun e => if b then SplitMove d e else SplitMove e d)
+  change (if s.Nonempty then s else {d}).Nonempty
   split <;> simp_all
 
-private noncomputable def moveMass (s : Finset (Delimitation T)) (e : Delimitation T) : ℝ := by
+/-- Conditional proposal mass for a finite target set: the reciprocal of its size on the set
+and zero elsewhere. The move-target sets are always nonempty, including at a boundary.
+Sources: Kapli et al. (2017), §2.2, random choice among the eligible roots. -/
+noncomputable def moveMass (s : Finset (Delimitation T)) (e : Delimitation T) : ℝ := by
   classical
   exact if e ∈ s then (s.card : ℝ)⁻¹ else 0
 
@@ -596,10 +601,17 @@ theorem proposal_eq_zero_of_non_neighbor {d e : Delimitation T} (hne : e ≠ d)
     (hf : ¬ SplitMove d e) (hr : ¬ SplitMove e d) : d.proposal e = 0 := by
   classical
   have hm (b : Bool) : e ∉ d.moveTargets b := by
-    unfold moveTargets
-    split
-    · cases b <;> simp [hf, hr]
-    · simpa using hne
+    let s := (allCuts T).filter (fun f => if b then SplitMove d f else SplitMove f d)
+    have hn : e ∉ s := by
+      intro he
+      have hx := (Finset.mem_filter.mp he).2
+      cases b
+      · exact hr hx
+      · exact hf hx
+    change e ∉ if s.Nonempty then s else {d}
+    by_cases hs : s.Nonempty
+    · simpa only [ite_eq_left hs] using hn
+    · simpa only [ite_eq_right hs, Finset.mem_singleton] using hne
   simp [proposal, moveMass, hm]
 
 /-- Unnormalized corrected likelihood `exp(−AICc/2)` for an admissible multi-rate cut.
