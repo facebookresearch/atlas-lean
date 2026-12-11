@@ -27,12 +27,14 @@ Here the first condition says that $g$ is the weak derivative of $f$; the primes
 
 ## Proof depends on
 
-- [Whole-line mollification in the Sobolev norm](whole-line-mollification-in-the-sobolev-norm.md)
-
-## Expansion
-
-Attach the closedness of whole-line weak differentiation and its agreement with classical differentiation for smooth functions with square-integrable derivative (§10.4, (10.29)–(10.30) and Proposition 10.18, pp. 261–262).
+- [Whole-line mollification in the Sobolev norm](whole-line-mollification-in-the-sobolev-norm.md): at $k=1$ it approximates the function and its prescribed weak derivative together.
+- [Integration by parts on `ℝⁿ`](../../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): apply in dimension one, with the test function as the compactly supported factor, to the real and imaginary parts. The smooth approximants need not themselves have compact support.
+- [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): use the derivative-limit assertion for $U=\mathbb R$, $k=1$, $p=2$, componentwise, to identify $g$ as the weak derivative of $f$.
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=19), World Scientific, 2001, §10.4, (10.29)–(10.30), pp. 261–262; Definition 10.17, Proposition 10.18 and the smooth-sequence characterization immediately before Theorem 10.19, pp. 262–263.
+- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=19), World Scientific, 2001, §10.4, (10.29)–(10.30), pp. 261–262, for the classical and test identities; Definition 10.17 and Proposition 10.18, p. 262, for the weak derivative and its closed graph; the paragraph spanning pp. 262–263 for the smooth-sequence equivalence, with Theorem 10.19, p. 263, for approximation.
+
+## Related topics
+
+- [Meyers–Serrin theorem (H = W)](../../../function-spaces/sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): the general completion interpretation of smooth Sobolev approximation.
