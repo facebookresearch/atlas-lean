@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import MathlibExt.Analysis.ODE.AdjointMoment
+public import MathlibExt.Analysis.PDE.ScreenedNeumann
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -143,5 +145,32 @@ theorem elliptic_initial_compatibility {E : Type*} [NormedAddCommGroup E] [Inner
   apply tendsto_nhds_unique hlim
   apply tendsto_const_nhds.congr'
   filter_upwards [Ioo_mem_nhdsGT hT] with t ht using (heq t ht).symm
+
+/-- **A common shift of both sensitivities leaves the flux unchanged for matched signals.**
+On an open bounded `Ω ⊆ ℝⁿ`, let `u` be a continuous population profile. Suppose the `C¹`
+fields `v,w` both solve `-Δs + b s = u` with the same constant `b > 0` in the weak Neumann
+sense: their screened pairings against every ambient `C¹` test `φ` equal `∫_Ω u φ`.
+For any real sensitivities `χ,ξ` and shift `c`, the net flux `(ξu)∇w - (χu)∇v` agrees on
+`Ω` with the flux for `(χ+c,ξ+c)`. This statement compares fluxes, not just constant states.
+
+Sources: Y. Li, H. Liu and C. W. K. Lo, arXiv:2509.04850v1, (1.18), `τ=0`,
+https://arxiv.org/abs/2509.04850v1. The shift invariance for identical production and decay
+is derived here. -/
+theorem flux_eq_of_matched_signal_kinetics {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    (hopen : IsOpen Ω) (hbdd : Bornology.IsBounded Ω) {b : ℝ} (hb : 0 < b)
+    (u : C(EuclideanSpace ℝ (Fin n), ℝ)) {v w : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hv : ContDiff ℝ 1 v) (hw : ContDiff ℝ 1 w)
+    (hvEq : ∀ φ : EuclideanSpace ℝ (Fin n) → ℝ, ContDiff ℝ 1 φ →
+      ScreenedNeumann.pairing Ω b v φ = ∫ x in Ω, u x * φ x)
+    (hwEq : ∀ φ : EuclideanSpace ℝ (Fin n) → ℝ, ContDiff ℝ 1 φ →
+      ScreenedNeumann.pairing Ω b w φ = ∫ x in Ω, u x * φ x) (χ ξ c : ℝ) :
+    EqOn (fun x => ((ξ + c) * u x) • gradient w x - ((χ + c) * u x) • gradient v x)
+      (fun x => (ξ * u x) • gradient w x - (χ * u x) • gradient v x) Ω := by
+  have heq := ScreenedNeumann.eqOn_of_pairing_eq hopen hbdd hb hv hw
+    (fun φ hφ => (hvEq φ hφ).trans (hwEq φ hφ).symm)
+  intro x hx
+  have hloc : v =ᶠ[𝓝 x] w := by filter_upwards [hopen.mem_nhds hx] with y hy using heq hy
+  simp only [hloc.gradient_eq, add_mul, add_smul]
+  abel
 
 end AttractionRepulsion
