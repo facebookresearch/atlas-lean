@@ -16,8 +16,7 @@ import Mathlib.Tactic.NormNum
 
 open MeasureTheory Set SkewProduct
 
-/-- On the unit interval the logistic fibre `2x - x²` has endpoint derivatives `2` and `0`;
- replacing it by `(3x - x²)/2` keeps both multipliers positive, so both exponents are finite. -/
+-- The fixed endpoints of this concave quadratic have nonzero multipliers `3/2` and `1/2`.
 private noncomputable def fibre (x : ℝ) := (3 * x - x ^ 2) / 2
 
 private theorem fibre_deriv (x : ℝ) : deriv fibre x = (3 - 2 * x) / 2 := by

@@ -29,8 +29,9 @@ namespace SkewProduct
 Each base time map preserves `μ`.
 The fibre strip is closed a.e.
 For each time, the fibre map is jointly continuous at each critical strip point a.e.
-The lower and upper sections have parameter-monotone versions, increasing and decreasing
-respectively in the weak sense, including their values at `c`.
+On one common set of full `μ`-measure, for every pair of real parameters `b ≤ b'`, the chosen
+sections satisfy `lo b θ ≤ lo b' θ` and `hi b' θ ≤ hi b θ`. The null set does not depend on
+either parameter; this includes comparisons at `c`.
 Every critical invariant section in the strip lies a.e. between them.
 The lower section is strictly below the upper a.e. for parameters sufficiently close below `c`.
 On a left neighborhood including `c`, both sections are measurable and invariant in the strip;

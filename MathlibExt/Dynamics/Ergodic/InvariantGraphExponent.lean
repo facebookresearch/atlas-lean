@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Mathlib.Tactic.Linarith
+import MathlibExt.Dynamics.Ergodic.SemiflowInvariantMeasures
 
 /-!
 # Exponents of ordered invariant graphs
@@ -32,8 +33,9 @@ open scoped NNReal
 namespace SkewProduct
 
 /-- The one-step graph exponent is the integral of `log |∂ₓ f(θ, φ(θ))|` against `μ`.
-For an arbitrary fibre map and section this is a totalized integral: the dynamical interpretation
-requires an invariant graph over a stationary base and an integrable log derivative.
+The finite dynamical interpretation requires an invariant graph over a stationary base,
+a fibre derivative that is nonzero almost everywhere on the graph, and an integrable log modulus.
+Without these assumptions this is a totalized integral; in particular, `Real.log 0 = 0`.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, §2.1, (18), arXiv:1904.06507. -/
 noncomputable def graphExponent {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -63,46 +65,6 @@ theorem tendsto_graphExponent {Ω P : Type*} [MeasurableSpace Ω] [TopologicalSp
     exact (Real.continuousAt_log hnθ).tendsto.comp (hdθ.tendsto.comp (hc.prodMk_nhds hθ))
   · simpa only [Real.norm_eq_abs] using hb
 
-private theorem integral_coboundary {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsFiniteMeasure μ] {T : Ω → Ω} (hT : MeasurePreserving T μ μ) {g : Ω → ℝ}
-    (hg : Measurable g) (hd : Integrable (fun x ↦ g (T x) - g x) μ) :
-    ∫ x, (g (T x) - g x) ∂μ = 0 := by
-  let clip (n : ℕ) (x : ℝ) := max (-(n : ℝ)) (min (n : ℝ) x)
-  have hm (n : ℕ) : Measurable (fun x ↦ clip n (g x)) :=
-    measurable_const.max (measurable_const.min hg)
-  have hi (n : ℕ) : Integrable (fun x ↦ clip n (g x)) μ := by
-    apply (integrable_const (n : ℝ)).mono' (hm n).aestronglyMeasurable
-    filter_upwards with x
-    simp only [clip, Real.norm_eq_abs, abs_le]
-    constructor <;> grind
-  have hmT (n : ℕ) : Integrable (fun x ↦ clip n (g (T x))) μ :=
-    hT.integrable_comp_of_integrable (hi n)
-  have hz (n : ℕ) : ∫ x, (clip n (g (T x)) - clip n (g x)) ∂μ = 0 := by
-    rw [integral_sub (hmT n) (hi n), ← integral_map hT.measurable.aemeasurable
-      ((hm n).aestronglyMeasurable (μ := μ.map T)), hT.map_eq, sub_self]
-  have hev (a : ℝ) : ∀ᶠ n : ℕ in atTop, clip n a = a := by
-    obtain ⟨N, hN⟩ := exists_nat_ge |a|
-    filter_upwards [eventually_ge_atTop N] with n hn
-    have h := hN.trans (Nat.cast_le.mpr hn : (N : ℝ) ≤ n)
-    simp only [clip, min_eq_right (abs_le.mp h).2, max_eq_right (abs_le.mp h).1]
-  have hc : Tendsto (fun n ↦ ∫ x, (clip n (g (T x)) - clip n (g x)) ∂μ) atTop
-      (𝓝 (∫ x, (g (T x) - g x) ∂μ)) := by
-    apply tendsto_integral_of_dominated_convergence (fun x ↦ |g (T x) - g x|)
-      (fun n ↦ ((hmT n).sub (hi n)).aestronglyMeasurable) hd.abs
-    · intro n
-      filter_upwards with x
-      change |clip n (g (T x)) - clip n (g x)| ≤ |g (T x) - g x|
-      dsimp only [clip]
-      generalize g (T x) = a, g x = b
-      grind [abs_le, le_abs_self, neg_abs_le]
-    · filter_upwards with x
-      apply tendsto_const_nhds.congr'
-      filter_upwards [hev (g (T x)), hev (g x)] with n h1 h2
-      change g (T x) - g x = clip n (g (T x)) - clip n (g x)
-      rw [h1, h2]
-  simpa only [hz] using (tendsto_nhds_unique hc (by simpa only [hz] using
-    (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0 : ℝ)) atTop (𝓝 0))))
-
 private theorem integral_strict {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [NeZero μ]
     {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ) (h : ∀ᵐ x ∂μ, f x < g x) :
     (∫ x, f x ∂μ) < ∫ x, g x ∂μ := by
@@ -119,8 +81,8 @@ Assume the fibre map is strictly concave on the interval between the endpoints a
 Assume differentiability at both endpoints and positivity of the upper derivative a.e.
 Assume both endpoint log derivatives are integrable.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
- early-warning signals in population dynamics*, Theorems 2.2 and 2.5 (critical signs);
- the secant and truncation argument is given here. arXiv:1904.06507. -/
+ early-warning signals in population dynamics*, Theorems 2.2 and 2.5 (critical signs),
+ arXiv:1904.06507v2. The secant argument uses the integrable-coboundary theorem. -/
 theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
     {f : Ω → ℝ → ℝ} {lo hi : Ω → ℝ} (hl : Measurable lo) (hu : Measurable hi)
@@ -151,7 +113,7 @@ theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
     constructor <;> linarith [le_abs_self (Real.log (deriv (f θ) (lo θ))),
       neg_abs_le (Real.log (deriv (f θ) (hi θ))), abs_nonneg (Real.log (deriv (f θ) (lo θ))),
       abs_nonneg (Real.log (deriv (f θ) (hi θ)))]
-  have hz := integral_coboundary hT hg hgdiff
+  have hz := MathlibExt.Dynamics.Ergodic.integral_coboundary_eq_zero hT hg hgdiff
   exact ⟨(integral_strict huint hgdiff (hcmp.mono fun _ h ↦ h.1)).trans_eq hz,
     hz ▸ integral_strict hgdiff hlint (hcmp.mono fun _ h ↦ h.2)⟩
 
