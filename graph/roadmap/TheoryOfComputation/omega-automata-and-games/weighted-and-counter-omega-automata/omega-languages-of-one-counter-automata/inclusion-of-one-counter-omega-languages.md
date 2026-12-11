@@ -17,6 +17,7 @@ Both problems are also $\Pi^1_2$-complete for Büchi pushdown automata (Corollar
 
 ## Proof depends on
 
+- [Arithmetical accepting-run codes](arithmetical-one-counter-run-codes.md)
 - [Universality for real-time Büchi one-counter automata is Π¹₂-complete](one-counter-universality-index-set.md)
 
 ## Expansion

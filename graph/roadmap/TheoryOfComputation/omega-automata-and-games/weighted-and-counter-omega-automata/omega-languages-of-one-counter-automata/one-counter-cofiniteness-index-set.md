@@ -17,6 +17,7 @@ is $\Pi^1_2$-complete under total computable injective reductions. Cofiniteness 
 
 ## Proof depends on
 
+- [The pairing function is computable](../../../degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md)
 - [Arithmetical accepting-run codes](arithmetical-one-counter-run-codes.md)
 - [The Turing-machine cofiniteness input](turing-machine-index-problem-proofs.md)
 - [The three machine constructions in the one-counter coding](one-counter-coding-constructions.md)
