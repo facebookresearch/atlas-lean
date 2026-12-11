@@ -12,4 +12,4 @@ holds in $\mathbb C[[z_1,\dots,z_d]]$.
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.3, the coefficient computation of $Q F_Z$ defining $K$ and $U$, printed pp. 50–51, and Lemma 2.16 (the identity $QF_Z=K-U$), printed p. 51. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.3, printed pp. 50–51, for the coefficient calculation with nonzero valley. Lemma 2.16, printed p. 51, states the identity for its separated nonnegative shift set. The identity for any existing solution in the boundary setup stated here, including zero valley and without a separation assumption, is derived here from the coefficient calculation. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
