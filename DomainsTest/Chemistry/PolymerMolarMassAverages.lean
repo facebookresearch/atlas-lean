@@ -22,7 +22,7 @@ classes share one molar mass has dispersity one, whatever the masses of its empt
 
 namespace DomainsTest.Chemistry.PolymerMolarMassAverages
 
-open WantedExt.Chemistry Domains.Chemistry
+open WantedExt.Chemistry Domains.Chemistry.PolymerMolarMassAverages
 
 -- Equal numbers of chains of molar masses `1` and `3`: `Mn = 2`, `Mw = 5/2`, `D = 5/4`.
 example : (molarMassAverages ![1, 1] ![(1 : ℝ), 3] (by decide)
