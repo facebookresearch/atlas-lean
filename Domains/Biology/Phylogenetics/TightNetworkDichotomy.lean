@@ -89,13 +89,13 @@ def IsRelabeling (M N : Network) : Prop :=
     ∃ e : Fin M.vertices ≃ Fin N.vertices, e p.root = q.root ∧
       ∀ a b, (a, b) ∈ p.edges ↔ (e a, e b) ∈ q.edges
 
-/-- A single suppression replaces the two incident edges of a vertex with unique predecessor
-and successor by the edge between them. Taking the union as a relation coalesces double edges.
-The suppressed vertex is then isolated in the original vertex numbering.
+/-- A single suppression replaces the edges `u → x → w` by `u → w`, where `u` is the unique
+predecessor of `x`, `w` its unique successor, and both differ from `x`. Taking the union as a
+relation coalesces double edges. The suppressed vertex is isolated in the original numbering.
 
 Sources: Fuchs and Steel (2025), §1.2 and Fig. 3, https://doi.org/10.1007/s11538-025-01536-9. -/
 def Suppresses {V : Type*} (A B : V → V → Prop) : Prop :=
-  ∃ u x w, (∀ a, A a x ↔ a = u) ∧ (∀ b, A x b ↔ b = w) ∧
+  ∃ u x w, x ≠ u ∧ x ≠ w ∧ (∀ a, A a x ↔ a = u) ∧ (∀ b, A x b ↔ b = w) ∧
     ∀ a b, B a b ↔ (A a b ∧ a ≠ x ∧ b ≠ x) ∨ (a = u ∧ b = w)
 
 /-- `M` is a leaf restriction of `N` if its taxa are a subset of those of `N` and its graph is

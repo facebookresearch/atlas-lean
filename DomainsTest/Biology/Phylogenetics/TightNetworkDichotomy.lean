@@ -114,7 +114,8 @@ example : IsLeafRestriction tipNetwork cherryNetwork := by
   refine ⟨hs, singleLeaf, cherry, rfl, rfl, B, e, ?_, rfl, ?_, ?_⟩
   · change Relation.ReflTransGen Suppresses P B
     rw [hP]
-    exact .single ⟨0, 1, 2, by decide, by decide, by decide⟩
+    apply Relation.ReflTransGen.single
+    refine ⟨0, 1, 2, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
   · intro i
     exact (hlabel i).symm
   · change ∀ a b : Fin 4, B a b ↔ ∃ u w : Fin 2, (u, w) ∈ singleLeaf.edges ∧ e u = a ∧ e w = b
@@ -123,7 +124,12 @@ example : IsLeafRestriction tipNetwork cherryNetwork := by
 -- Suppressing the middle of a directed triangle coalesces the two copies of its shortcut.
 example : Suppresses (fun a b : Fin 3 => (a, b) ∈ ({(0, 1), (1, 2), (0, 2)} : Finset _))
     (fun a b => (a, b) = (0, 2)) := by
-  refine ⟨0, 1, 2, ?_, ?_, ?_⟩ <;> decide
+  refine ⟨0, 1, 2, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+
+-- A self-loop on the only vertex does not admit any suppression, even back to itself.
+example (B : Unit → Unit → Prop) : ¬ Suppresses (fun _ _ => True) B := by
+  rintro ⟨u, x, _, hxu, _⟩
+  exact hxu (Subsingleton.elim x u)
 
 -- Restricting and relabeling cannot increase the number of vertices. The two-vertex bound gives
 -- a nonempty class satisfying all three closure conditions.
