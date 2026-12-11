@@ -40,7 +40,15 @@ variable {ι : Type*} [Fintype ι]
 private abbrev complexify : Matrix ι ι ℝ →ₗ[ℝ] Matrix ι ι ℂ :=
   Complex.ofRealAm.toLinearMap.mapMatrix
 
-private def zeroColumns (ι : Type*) [Fintype ι] : Submodule ℝ (Matrix ι ι ℝ) where
+/-- The **general rate space** over a semiring `R` on a finite state set `ι` consists of all
+square matrices over `R` whose columns sum to zero. The real and complex instances give the
+two ambient spaces for the stochastic cone; nonnegativity is not imposed on either space.
+
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, equation (1), for `ℝ` and `ℂ`;
+the zero-column-sum definition is extended here to semirings. -/
+def generalRateSpace (R : Type*) (ι : Type*) [Semiring R] [Fintype ι] : Submodule R (Matrix ι ι R) where
   carrier := {Q | ∀ j, ∑ i, Q i j = 0}
   zero_mem' := by
     intro j
@@ -63,17 +71,20 @@ private abbrev offDiagEntry (p : offDiag ι) : Module.Dual ℝ (Matrix ι ι ℝ
 `L ∩ L⁺_GM`, represented in real matrices by requiring the entrywise complexification to lie
 in `L`, all column sums to vanish, and all off-diagonal entries to be nonnegative.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams, *Lie Markov models with purine/pyrimidine
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams, *Lie Markov models with purine/pyrimidine
 symmetry*, [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, Definition 2.3. -/
 noncomputable def stochasticCone (L : Submodule ℂ (Matrix ι ι ℂ)) : PointedCone ℝ (Matrix ι ι ℝ) :=
-  PointedCone.ofSubmodule (((L.restrictScalars ℝ).comap complexify) ⊓ zeroColumns ι) ⊓
-    PointedCone.dual LinearMap.id (Set.range (offDiagEntry (ι := ι)))
+  PointedCone.ofSubmodule ((L.restrictScalars ℝ).comap Complex.ofRealAm.toLinearMap.mapMatrix ⊓
+    generalRateSpace ℝ ι) ⊓ PointedCone.dual LinearMap.id
+      (Set.range fun p : {p : ι × ι // p.1 ≠ p.2} => Matrix.entryLinearMap ℝ ℝ p.val.1 p.val.2)
 
 /-- On a finite state set, a real matrix `Q` belongs to the stochastic cone of the complex
 matrix subspace `L` iff its entrywise complexification belongs to `L` and its transpose is a
 rate matrix (nonnegative off-diagonal entries and zero row sums of the transpose).
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, equation (1) and Definition 2.3. -/
 theorem mem_stochasticCone {L : Submodule ℂ (Matrix ι ι ℂ)} {Q : Matrix ι ι ℝ} :
@@ -82,7 +93,8 @@ theorem mem_stochasticCone {L : Submodule ℂ (Matrix ι ι ℂ)} {Q : Matrix ι
     ∀ ⦃f⦄, f ∈ Set.range offDiagEntry → 0 ≤ f Q) ↔ _
   constructor
   · rintro ⟨⟨hL, hsum⟩, hpos⟩
-    exact ⟨hL, fun i j hij => hpos ⟨⟨(j, i), hij.symm⟩, rfl⟩, hsum⟩
+    exact ⟨hL, fun i j hij => hpos (Set.mem_range_self (f := offDiagEntry) ⟨(j, i), hij.symm⟩),
+      hsum⟩
   · rintro ⟨hL, hQ⟩
     refine ⟨⟨hL, hQ.sum_row⟩, ?_⟩
     rintro _ ⟨p, rfl⟩
@@ -92,22 +104,26 @@ theorem mem_stochasticCone {L : Submodule ℂ (Matrix ι ι ℂ)} {Q : Matrix ι
 complex-linearly independent subset of its real stochastic rate matrices (embedded in complex
 matrices entrywise) spans the whole subspace over `ℂ`. Zero rates are allowed.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, paragraph preceding Definition 2.1 and Remark 1. -/
 def HasStochasticBasis (L : Submodule ℂ (Matrix ι ι ℂ)) : Prop :=
   ∃ b ⊆ (fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) '' (stochasticCone L : Set (Matrix ι ι ℝ)),
     LinearIndepOn ℂ id b ∧ span ℂ b = L
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-- A complex matrix Lie subalgebra `L` on a finite state set is a **Lie Markov model** when
 its matrices have zero column sums and it has a complex basis of real rate matrices with
 nonnegative off-diagonal entries. The Lie bracket is the matrix commutator.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, Definition 2.1. -/
 def IsLieMarkovModel [DecidableEq ι] (L : LieSubalgebra ℂ (Matrix ι ι ℂ)) : Prop :=
-  (∀ Q ∈ L, ∀ j, ∑ i, Q i j = 0) ∧ HasStochasticBasis L.toSubmodule
+  L.toSubmodule ≤ generalRateSpace ℂ ι ∧ HasStochasticBasis L.toSubmodule
 
 -- A subspace is cut out by the coordinates on its quotient, with both signs.
 private theorem subspace_dualFG {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -193,13 +209,14 @@ private theorem span_finrank_complexify [Finite ι] (s : Set (Matrix ι ι ℝ))
     ext y
     exact ⟨fun ⟨k, hk⟩ => ⟨k, k.property, hk⟩, fun ⟨k, hk, e⟩ => ⟨⟨k, hk⟩, e⟩⟩
   rw [he] at hc
-  simpa only [Set.range_val] using hr.trans hc.symm
+  simpa only [Subtype.range_val] using hr.trans hc.symm
 
 /-- On a finite state set a complex matrix subspace `L` has a stochastic basis if and only
 if it is generated over `ℂ` by its real stochastic rate matrices, embedded entrywise. No
 independence is required of this generating set.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, Remark 1. -/
 theorem hasStochasticBasis_iff_span (L : Submodule ℂ (Matrix ι ι ℂ)) :
     HasStochasticBasis L ↔ span ℂ ((fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) ''
@@ -211,7 +228,7 @@ theorem hasStochasticBasis_iff_span (L : Submodule ℂ (Matrix ι ι ℂ)) :
     exact (mem_stochasticCone.mp hQ).1
   constructor
   · rintro ⟨b, hb, _, he⟩
-    exact le_antisymm hle (he ▸ span_mono hb)
+    exact le_antisymm hle (he.ge.trans (span_mono hb))
   · intro he
     obtain ⟨b, hb, hspan, hi⟩ := exists_linearIndependent ℂ s
     exact ⟨b, hb, hi, hspan.trans he⟩
@@ -223,7 +240,8 @@ inequalities. The dimension of its real span is at most the complex dimension of
 equality exactly when `L` has a stochastic basis (equivalently, a stochastic generating set).
 The statement applies in particular to every subspace of the general rate-matrix space.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+Sources:
+Fernández-Sánchez, Sumner, Jarvis & Woodhams,
 [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, Theorem 2.2 and Remark 1. -/
 theorem stochasticCone_theorem (L : Submodule ℂ (Matrix ι ι ℂ)) :
