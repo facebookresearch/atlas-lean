@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Propositional.HeytingSemantics
-public import WantedExt.Logic.IntuitionisticNaturalDeductionWanted
+public import MathlibExt.Logic.IntuitionisticNaturalDeduction
 
 /-!
 # Heyting algebra completeness of intuitionistic propositional logic
