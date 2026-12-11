@@ -23,7 +23,7 @@ Proof inputs to attach: the description of the integral span of the cyclic permu
 
 ## Sources
 
-Source: T.-Y. Lam, [*Induction theorems for Grothendieck groups and Whitehead groups of finite groups*](https://www.numdam.org/item/ASENS_1968_4_1_1_91_0.pdf), Ann. Sci. École Norm. Sup. (4) 1 (1968), Chapter 2, Theorem 1, formula (*), p. 104.
+Source: T.-Y. Lam, *Induction theorems for Grothendieck groups and Whitehead groups of finite groups*, Ann. Sci. École Norm. Sup. (4) 1 (1968), Chapter 2, Theorem 1, formula (*), p. 104.
 
 Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §4.3, Example 4.3.4, p. 56, for the permutation representation on the left cosets; §4.7, Exercise 18(c), pp. 71–72, for the distinction between general complex characters and characters of rational modules.
 
