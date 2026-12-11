@@ -15,7 +15,8 @@ open MeasureTheory Set PopulationDynamics.BirthDeath
 example : IsAbsorbedBirthDeathTransition (fun _ => 0) (fun _ => 0) (fun _ n => PMF.pure n) := by
   refine ⟨fun _ => rfl, fun _ _ => rfl, by simp, ?_⟩
   intro n j t _
-  simp
+  simp only [zero_mul, add_zero]
+  exact hasDerivWithinAt_const _ _ _
 
 -- A law already concentrated at zero is not a quasi-stationary law.
 example (P : ℝ → ℕ → PMF ℕ) : ¬ IsExtinctionQSD P (PMF.pure 0) := by
@@ -27,4 +28,4 @@ example (P : ℝ → ℕ → PMF ℕ) : ¬ IsExtinctionQSD P (PMF.pure 0) := by
 example (ν : PMF ℕ) : ¬ IsExtinctionQSD (fun _ _ => PMF.pure 0) ν := by
   intro h
   have hp := (h.2 1 zero_lt_one).1
-  simpa [PMF.toMeasure_pure, Measure.real, Measure.dirac_apply' _ measurableSet_Ioi] using hp
+  simp [PMF.toMeasure_pure, Measure.real, Measure.dirac_apply' _ measurableSet_Ioi] at hp

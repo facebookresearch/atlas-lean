@@ -10,7 +10,8 @@ module
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Layercake
@@ -42,6 +43,29 @@ def IsAbsorbedBirthDeathTransition (birth death : ℕ → ℝ) (P : ℝ → ℕ 
   ∀ n j, ∀ t ≥ 0, HasDerivWithinAt (fun s => (P s (n + 1) j).toReal)
     (birth (n + 1) * ((P t (n + 2) j).toReal - (P t (n + 1) j).toReal) +
       death (n + 1) * ((P t n j).toReal - (P t (n + 1) j).toReal)) (Ici 0) t
+
+/-- The extinction barrier `∫₀ˣˢᵗᵃʳ log(b/d)` is strictly positive if `xstar > 0`, the
+per-capita rates `b,d` are continuous and positive on `[0,xstar]`, `b(0) > d(0)`, the rates
+agree at `xstar`, and `log(d/b)` is nondecreasing on the interval. Positivity at the left
+endpoint suffices; strict monotonicity and transversality are not needed.
+Sources: Chazottes, Collet and Méléard, arXiv:1406.1742v2, §3.2, equation (3.4). -/
+theorem extinctionBarrier_pos {b d : ℝ → ℝ} {xstar : ℝ} (hx : 0 < xstar)
+    (hb : ContinuousOn b (Icc 0 xstar)) (hd : ContinuousOn d (Icc 0 xstar))
+    (hbpos : ∀ x ∈ Icc 0 xstar, 0 < b x) (hdpos : ∀ x ∈ Icc 0 xstar, 0 < d x)
+    (hzero : d 0 < b 0) (heq : b xstar = d xstar)
+    (hmono : MonotoneOn (fun x => Real.log (d x / b x)) (Icc 0 xstar)) :
+    0 < ∫ x in (0 : ℝ)..xstar, Real.log (b x / d x) := by
+  have hxmem : xstar ∈ Icc 0 xstar := ⟨hx.le, le_rfl⟩
+  have hlog : Real.log (d xstar / b xstar) = 0 := by
+    rw [heq, div_self (hdpos _ hxmem).ne', Real.log_one]
+  apply intervalIntegral.integral_pos hx
+    ((hb.div hd fun x h => (hdpos x h).ne').log fun x h =>
+      (div_pos (hbpos x h) (hdpos x h)).ne')
+  · intro x h
+    have hle := hmono (show x ∈ Icc 0 xstar from ⟨h.1.le, h.2⟩) hxmem h.2
+    rw [← inv_div (d x) (b x), Real.log_inv]
+    exact neg_nonneg.mpr (hle.trans_eq hlog)
+  · exact ⟨0, ⟨le_rfl, hx.le⟩, Real.log_pos ((one_lt_div₀ (hdpos 0 ⟨le_rfl, hx.le⟩)).2 hzero)⟩
 
 /-- The law `ν` is quasi-stationary for the transition rows `P` killed at zero if it is
 concentrated on positive populations and, at each strictly positive time, has positive
