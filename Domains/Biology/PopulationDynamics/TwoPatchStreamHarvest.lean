@@ -371,6 +371,147 @@ theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
   exact ⟨fun hh => hc.elim id (·.trans (hi hh.le)), fun hh => hc.elim (·.trans (lo hh.le)) id,
     fun hh => ⟨hc.elim id (·.trans (hi hh.ge)), le_antisymm (lo hh.le) (hi hh.ge)⟩⟩
 
+private abbrev slopeDen (θ t : ℝ) := p.b θ + p.m * t + p.m * t + p.d / t ^ 2
+private abbrev changeRate (θ t : ℝ) := -((1 + t) * p.H) / p.slopeDen θ t
+
+private theorem slopeDen_pos {θ t : ℝ} (h : p.Root θ t) : 0 < p.slopeDen θ t :=
+  add_pos (add_pos h.2.1 (mul_pos p.m_pos h.1)) (div_pos p.d_pos (sq_pos_of_pos h.1))
+
+private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
+    HasDerivAt p.ratio (p.changeRate θ t) θ ∧ ∀ᶠ s in 𝓝 θ, p.Root s (p.ratio s) := by
+  let f (v : ℝ) := θ - p.residual θ v / ((1 + v) * p.H)
+  have hh := p.H_pos
+  have h1 : 0 < 1 + t := by linarith [h.1]
+  have hden := p.slopeDen_pos h
+  have hz : p.residual θ t = 0 := h.2.2
+  have hft : f t = θ := by simp [f, hz]
+  have hi := hasStrictDerivAt_id t
+  have co (z : ℝ) := hasStrictDerivAt_const t z
+  have hd : HasStrictDerivAt (p.residual θ) (p.slopeDen θ t) t := by
+    apply ((((hi.mul ((co (p.b θ)).add ((co p.m).mul hi))).sub (co (p.a θ))).sub
+      ((co p.d).div hi h.1.ne')).congr_deriv
+    dsimp only [id_eq, slopeDen]; ring
+  have hf : HasStrictDerivAt f (-(p.slopeDen θ t) / ((1 + t) * p.H)) t := by
+    apply ((co θ).sub (hd.div (((co 1).add hi).mul (co p.H)) (mul_pos h1 hh).ne')).congr_deriv
+    change 0 - (_ * ((1 + t) * p.H) - p.residual θ t * _) / ((1 + t) * p.H) ^ 2 = _
+    rw [hz]; field_simp [h1.ne', hh.ne']; ring
+  have hn := (div_neg_of_neg_of_pos (neg_neg_of_pos hden) (mul_pos h1 hh)).ne
+  have hpos : ∀ᶠ v in 𝓝 t, 0 < p.b (f v) + p.m * v := by
+    have ca : ContinuousAt (fun v => p.b (f v) + p.m * v) t := by
+      have := hf.hasDerivAt.continuousAt; dsimp only [b]; fun_prop
+    apply ca.eventually_gt; simpa only [hft] using h.2.1
+  have hev : ∀ᶠ v in 𝓝 t, p.Root (f v) v := by
+    filter_upwards [lt_mem_nhds h.1, hpos] with v hv hb
+    refine ⟨hv, hb, ?_⟩
+    have hp : 0 < 1 + v := by linarith
+    have he := p.residual_shift (f v) θ v
+    change p.residual (f v) v = 0
+    calc
+      _ = p.residual θ v + (f v - θ) * ((1 + v) * p.H) := by linarith
+      _ = 0 := by dsimp only [f]; field_simp [hp.ne', hh.ne']; ring
+  have hinv := hf.to_local_left_inverse hn (hev.mono fun _ hv => p.ratio_of_root hv)
+  rw [hft] at hinv
+  refine ⟨hinv.hasDerivAt.congr_deriv (by dsimp only [changeRate]; field_simp; ring), ?_⟩
+  rw [← hft, ← hf.map_nhds_eq hn, eventually_map]
+  exact hev.mono fun _ hv => (p.ratio_of_root hv).symm ▸ hv
+
+private theorem biomass_deriv {θ t : ℝ} (h : p.Root θ t) :
+    HasDerivAt p.biomass ((p.m - p.d / t ^ 2) * p.changeRate θ t / p.c) θ := by
+  obtain ⟨hd, hev⟩ := p.local_ratio h
+  have hev' : p.biomass =ᶠ[𝓝 θ] fun s => (p.K + p.m * p.ratio s + p.d / p.ratio s) / p.c := by
+    filter_upwards [hev] with s hs
+    apply (eq_div_iff p.c_pos.ne').2
+    rw [mul_comm]; exact p.mass_eq hs
+  have co (z : ℝ) := hasDerivAt_const θ z
+  apply HasDerivAt.congr_of_eventuallyEq _ hev'
+  apply ((((co p.K).add ((co p.m).mul hd)).add ((co p.d).div hd
+    (p.ratio_of_root h ▸ h.1.ne'))).div_const p.c).congr_deriv
+  dsimp only; rw [p.ratio_of_root h]; ring
+
+private abbrev sRatio := Real.sqrt p.d / Real.sqrt p.m
+
+private theorem sRatio_pos : 0 < p.sRatio :=
+  div_pos (Real.sqrt_pos.2 p.d_pos) (Real.sqrt_pos.2 p.m_pos)
+
+private theorem sRatio_lt : p.sRatio < 1 := by
+  apply (div_lt_one (Real.sqrt_pos.2 p.m_pos)).2
+  exact Real.sqrt_lt_sqrt p.d_pos.le (lt_add_of_pos_right _ p.q_pos)
+
+private theorem sRatio_sq : p.m * p.sRatio ^ 2 = p.d := by
+  dsimp only [sRatio]; rw [div_pow, Real.sq_sqrt p.d_pos.le, Real.sq_sqrt p.m_pos.le]; field_simp
+
+/-- The upper growth threshold is `2d+q+H√(d+q)/(√(d+q)-√d)` for positive `d`, `q` and `H`.
+Sources: Nguyen et al. (2026), Theorem 3.5(a). -/
+noncomputable def upperGrowth : ℝ :=
+  2 * p.d + p.q + Real.sqrt (p.d + p.q) / (Real.sqrt (p.d + p.q) - Real.sqrt p.d) * p.H
+
+/-- The lower growth threshold is `2d+q-H√d/(√(d+q)-√d)` for positive `d`, `q` and `H`.
+Sources: Nguyen et al. (2026), Theorem 3.5(b). -/
+noncomputable def lowerGrowth : ℝ :=
+  2 * p.d + p.q - Real.sqrt p.d / (Real.sqrt (p.d + p.q) - Real.sqrt p.d) * p.H
+
+/-- For positive dispersal and drift the effective growth is the weighted difference
+`(r₁√(d+q)-r₂√d)/(√(d+q)-√d)`, equal to the common growth when `r₁ = r₂`.
+Sources: Nguyen et al. (2026), Theorem 3.5 and Corollary 3.7. -/
+noncomputable def effectiveGrowth : ℝ :=
+  (p.r₁ * Real.sqrt (p.d + p.q) - p.r₂ * Real.sqrt p.d) /
+    (Real.sqrt (p.d + p.q) - Real.sqrt p.d)
+
+private theorem sqrt_diff_pos : 0 < Real.sqrt p.m - Real.sqrt p.d :=
+  sub_pos.mpr (Real.sqrt_lt_sqrt p.d_pos.le (lt_add_of_pos_right _ p.q_pos))
+
+/-- If the two intrinsic growth rates coincide, their effective growth is the common rate.
+Sources: Nguyen et al. (2026), Corollary 3.7. -/
+theorem effectiveGrowth_eq (hr : p.r₂ = p.r₁) : p.effectiveGrowth = p.r₁ := by
+  unfold effectiveGrowth; rw [hr]; apply (div_eq_iff p.sqrt_diff_pos.ne').2; ring
+
+private theorem threshold_endpoint :
+    p.residual 0 p.sRatio = (1 - p.sRatio) * (p.lowerGrowth - p.effectiveGrowth) ∧
+    p.residual 1 p.sRatio = (1 - p.sRatio) * (p.upperGrowth - p.effectiveGrowth) := by
+  have hs := p.sRatio_sq
+  have hs' := p.sRatio_pos
+  have hr := Real.sqrt_pos.2 p.m_pos
+  have he : p.d / p.sRatio = p.m * p.sRatio := by
+    apply (div_eq_iff hs'.ne').2; linarith only [hs]
+  have formula (k : ℝ) : p.residual k p.sRatio =
+      (1 - p.sRatio) * (p.m + p.d) + k * p.H - p.sRatio * (1 - k) * p.H -
+      (p.r₁ - p.sRatio * p.r₂) := by
+    dsimp only [residual, a, b]; rw [he]; nlinarith only [hs]
+  rw [formula, formula]
+  have hdiff := p.sqrt_diff_pos
+  dsimp only [sRatio, upperGrowth, lowerGrowth, effectiveGrowth, m] at *
+  constructor <;> field_simp [hr.ne', hdiff.ne'] <;> ring
+
+private theorem deriv_sign {θ t : ℝ} (h : p.Root θ t) :
+    (0 < deriv p.biomass θ ↔ 0 < p.residual θ p.sRatio) ∧
+    (deriv p.biomass θ < 0 ↔ p.residual θ p.sRatio < 0) := by
+  have hs := p.sRatio_pos
+  have hrate : p.changeRate θ t < 0 :=
+    div_neg_of_neg_of_pos (neg_neg_of_pos (mul_pos (by linarith [h.1]) p.H_pos)) (p.slopeDen_pos h)
+  have hp : 0 < p.b θ + p.m * t + p.m * p.sRatio + p.d / (t * p.sRatio) :=
+    add_pos (add_pos h.2.1 (mul_pos p.m_pos hs)) (div_pos p.d_pos (mul_pos h.1 hs))
+  rw [(p.biomass_deriv h).deriv, show p.residual θ p.sRatio = _ from p.probe h hs]
+  have hfac : (p.m - p.d / t ^ 2) * t ^ 2 = (t - p.sRatio) * (p.m * (t + p.sRatio)) := by
+    field_simp [h.1.ne']; nlinarith only [p.sRatio_sq]
+  have ht2 := sq_pos_of_pos h.1
+  have hfac' := mul_pos p.m_pos (add_pos h.1 hs)
+  rcases lt_trichotomy t p.sRatio with hh | hh | hh
+  · have hk := mul_neg_of_neg_of_pos (sub_neg.mpr hh) hfac'
+    rw [← hfac] at hk
+    have hneg : p.m - p.d / t ^ 2 < 0 := by exact lt_of_mul_neg_right hk ht2.le
+    have hp' := div_pos (mul_pos_of_neg_of_neg hneg hrate) p.c_pos
+    have hq' := mul_pos (sub_pos.mpr hh) hp
+    simp [hp', hq', hp'.not_gt, hq'.not_gt]
+  · subst t; have hz : p.m - p.d / p.sRatio ^ 2 = 0 := by
+      apply sub_eq_zero.mpr; apply (eq_div_iff ht2.ne').2; exact p.sRatio_sq
+    simp [hz]
+  · have hk := mul_pos (sub_pos.mpr hh) hfac'
+    rw [← hfac] at hk
+    have hpos : 0 < p.m - p.d / t ^ 2 := (mul_pos_iff_of_pos_right ht2).mp hk
+    have hn := div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hpos hrate) p.c_pos
+    have hn' := mul_neg_of_neg_of_pos (sub_neg.mpr hh) hp
+    simp [hn, hn', hn.not_gt, hn'.not_gt]
+
 end
 end Stream
 end TwoPatchStreamHarvest
