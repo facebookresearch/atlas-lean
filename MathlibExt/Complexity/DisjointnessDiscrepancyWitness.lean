@@ -27,9 +27,8 @@ a rectangle (both sets contain $i$) with absolute disjointness discrepancy at le
 The disjointness function is true when the sets do not intersect.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, opening of Lower bounds for Disjointness in the
-Number-on-Forehead model, p. 68. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem exists_coordinate_discrepancy {n : ℕ} (hn : 0 < n)
     (μ : StdSimplex ℝ ((Fin n → Bool) × (Fin n → Bool))) :
     let q := ∑ z, if disjFn n z.1 z.2 then μ.weights z else 0
