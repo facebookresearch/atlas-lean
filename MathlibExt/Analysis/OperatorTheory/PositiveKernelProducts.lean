@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.Topology.ContinuousMap.Ordered
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Tactic.Positivity
@@ -149,20 +150,24 @@ theorem tendsto_integral_forwardProduct [Nonempty X] (hV : 0 < μ.real univ)
   have pos (n : ℕ) {v : C(X, ℝ)} (hv : 0 ≤ v) : 0 ≤ T n v := fun x =>
     (mul_nonneg ha.le (integral_nonneg fun y => hv y)).trans (hT n v hv x).1
   have mono (n : ℕ) : Monotone (T n) := fun v w h => by
-    have h' := pos n (sub_nonneg.mpr h)
-    rwa [map_sub, sub_nonneg] at h'
+    have h' := pos n (v := w - v) (fun y => sub_nonneg.mpr (h y))
+    intro x
+    have hx := h' x
+    rw [map_sub] at hx
+    exact sub_nonneg.mp hx
   have monP (n : ℕ) : Monotone (P n) := by
     induction n with
     | zero => exact monotone_id
     | succ n ih => exact (mono n).comp ih
-  have pone (n : ℕ) : 0 ≤ P n 1 := by simpa using monP n (zero_le_one : (0 : C(X, ℝ)) ≤ 1)
+  have onePos : (0 : C(X, ℝ)) ≤ 1 := fun _ => zero_le_one
+  have pone (n : ℕ) : 0 ≤ P n 1 := by simpa using monP n onePos
   have pu (n : ℕ) : 0 ≤ P n u := by simpa using monP n hu
   have first (n : ℕ) : s • P (n + 1) 1 ≤ P (n + 1) u := by
     induction n with
     | zero =>
       intro x
       change s * T 0 1 x ≤ T 0 u x
-      have hB : T 0 1 x ≤ b * V := by simpa [V] using (hT 0 1 zero_le_one x).2
+      have hB : T 0 1 x ≤ b * V := by simpa [V] using (hT 0 1 onePos x).2
       calc s * T 0 1 x ≤ s * (b * V) := mul_le_mul_of_nonneg_left hB hs.le
            _ = a * I := div_mul_cancel₀ _ (mul_pos hb hV).ne'
            _ ≤ T 0 u x := (hT 0 u hu x).1
@@ -196,7 +201,7 @@ theorem tendsto_integral_forwardProduct [Nonempty X] (hV : 0 < μ.real univ)
            (fun y => ((P n u).apply_le_norm y).trans ((P n).le_opNorm u))
          _ = _ := by simp only [integral_const, smul_eq_mul, d, V]; ring
   have hm : Tendsto (fun n => m n ^ (n : ℝ)⁻¹) atTop (𝓝 r) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (f := fun n : ℕ => c ^ (n : ℝ)⁻¹ *
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun n : ℕ => c ^ (n : ℝ)⁻¹ *
       ‖P n‖ ^ (n : ℝ)⁻¹) (h := fun n : ℕ => d ^ (n : ℝ)⁻¹ * ‖P n‖ ^ (n : ℝ)⁻¹)
     · simpa using (const_root hc).mul hr
     · simpa using (const_root hd).mul hr
@@ -208,6 +213,8 @@ theorem tendsto_integral_forwardProduct [Nonempty X] (hV : 0 < μ.real univ)
         rw [← Real.mul_rpow hd.le (norm_nonneg _)]
         exact Real.rpow_le_rpow (hmn n) (hhigh n) (by positivity)
   refine ⟨hm, ?_⟩
-  simpa only [Real.div_rpow (hmn _) hI.le, div_one] using hm.div (const_root hI) one_ne_zero
+  change Tendsto (fun n => (m n / ∫ y, u y ∂μ) ^ (n : ℝ)⁻¹) atTop (𝓝 r)
+  simp_rw [Real.div_rpow (hmn _) hI.le]
+  simpa only [div_one] using hm.div (const_root hI) one_ne_zero
 
 end ContinuousKernel
