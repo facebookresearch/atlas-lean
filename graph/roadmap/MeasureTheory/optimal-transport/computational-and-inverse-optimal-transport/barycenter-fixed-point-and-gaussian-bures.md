@@ -32,5 +32,5 @@ $$
 
 ## Sources
 
-- M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Section 6, Theorem 6.1.
-- P. C. Álvarez-Esteban, E. del Barrio, J. A. Cuesta-Albertos, and C. Matrán, [*A fixed-point approach to barycenters in Wasserstein space*](https://doi.org/10.1016/j.jmaa.2016.04.045), J. Math. Anal. Appl. 441(2) (2016), 744–762: Section 3.
+- M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Section 6, Theorem 6.1 (centered case).
+- P. C. Álvarez-Esteban, E. del Barrio, J. A. Cuesta-Albertos, and C. Matrán, [*A fixed-point approach to barycenters in Wasserstein space*](https://doi.org/10.1016/j.jmaa.2016.04.045), J. Math. Anal. Appl. 441(2) (2016), 744–762: Section 2, Theorem 2.4, and Section 3, Proposition 3.3.

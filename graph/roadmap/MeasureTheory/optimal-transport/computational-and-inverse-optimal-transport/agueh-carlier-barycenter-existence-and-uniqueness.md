@@ -27,4 +27,4 @@ $$
 
 ## Sources
 
-- M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Propositions 2.3, 3.5 and Theorem 5.1.
+- M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Propositions 2.3 and 3.5, Theorem 5.1, and Remark 5.2.

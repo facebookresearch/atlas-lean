@@ -40,5 +40,5 @@ Because $C \mapsto \mathrm{OT}_\varepsilon(a, b; C) = \min_{P \in U(a, b)} (\lan
 ## Sources
 
 - A. Galichon and B. Salanié, [*Cupid's invisible hand: social surplus and identification in matching models*](https://doi.org/10.1093/restud/rdab090), Rev. Econ. Stud. 89(5) (2022), 2600–2629: Section 3.
-- A. M. Stuart and M.-T. Wolfram, [*Inverse optimal transport*](https://doi.org/10.1137/19M1261122), SIAM J. Appl. Math. 80(1) (2020), 599–619: Sections 2 and 3.
-- A. Dupuy, A. Galichon, and Y. Sun, [*Estimating matching affinity matrices under low-rank constraints*](https://doi.org/10.1093/imaiai/iaz015), Inf. Inference 8(4) (2019), 677–689: Section 2.
+- A. M. Stuart and M.-T. Wolfram, [*Inverse optimal transport*](https://doi.org/10.1137/19M1261122), SIAM J. Appl. Math. 80(1) (2020), 599–619: Sections 2 and 3 (entropic inverse OT formulation).
+- A. Dupuy, A. Galichon, and Y. Sun, [*Estimating matching affinity matrices under low-rank constraints*](https://doi.org/10.1093/imaiai/iaz015), Inf. Inference 8(4) (2019), 677–689: Section 3.1, Proposition 1.
