@@ -38,7 +38,7 @@ open Combinatorics.HoneycombBridge Filter Topology
 vertices are adjacent. -/
 def IsSAWList (l : List HoneycombVertex) : Prop := l.Nodup ∧ l.IsChain Adjacent
 
-/-- The `n`-step self-avoiding walks from the origin, as lists of `n + 1` vertices. -/
+/-- The $n$-step self-avoiding walks from the origin, as lists of $n + 1$ vertices. -/
 def SAW (n : ℕ) : Type :=
   {l : List HoneycombVertex // l.length = n + 1 ∧ l.head? = some origin ∧ IsSAWList l}
 
@@ -147,7 +147,7 @@ theorem finite_SAW (n : ℕ) : Finite (SAW n) :=
 
 instance (n : ℕ) : Finite (SAW n) := finite_SAW n
 
-/-- The number of `n`-step self-avoiding walks from the origin. -/
+/-- The number of $n$-step self-avoiding walks from the origin. -/
 noncomputable def sawCount (n : ℕ) : ℕ := Nat.card (SAW n)
 
 /-! ### A walk of every length -/
@@ -232,7 +232,7 @@ theorem isSAWList_rebase {l : List HoneycombVertex} (hl : IsSAWList l) :
   ⟨hl.1.map (recenter_injective _),
     (List.isChain_map _).2 (hl.2.imp fun _ _ h ↦ adjacent_recenter _ h)⟩
 
-/-- Splits an `(m + n)`-step walk after its first `m` steps; the second piece is moved back to
+/-- Splits an $(m + n)$-step walk after its first $m$ steps; the second piece is moved back to
 the origin. -/
 def splitWalk (m n : ℕ) (s : SAW (m + n)) : SAW m × SAW n :=
   (⟨s.1.take (m + 1), by rw [List.length_take, s.2.1]; omega,
@@ -294,8 +294,8 @@ theorem tendsto_sawCount_rpow_exp_lim :
     (subadditive_log_sawCount.tendsto_lim bddBelow_log_sawCount_div)).congr
     fun n ↦ (sawCount_rpow_eq_exp n).symm
 
-/-- The connective constant: the infimum over `n ≥ 1` of `sawCount n ^ (1 / n)`, which is also
-the limit of these roots (Fekete's lemma). -/
+/-- The connective constant: the infimum over $n \ge 1$ of $c_n^{1/n}$, where $c_n$ is
+`sawCount n`. By `tendsto_sawCount_rpow` it is also the limit of these roots (Fekete's lemma). -/
 noncomputable def connectiveConstant : ℝ :=
   ⨅ n : ℕ, (sawCount (n + 1) : ℝ) ^ (1 / (n + 1 : ℝ))
 

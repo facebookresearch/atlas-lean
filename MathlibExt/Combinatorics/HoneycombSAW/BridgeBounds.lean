@@ -156,6 +156,9 @@ private theorem BridgePath.ext' {h : ℕ} {p q : BridgePath h} (hpq : p.vertices
     p = q := by
   cases p; cases q; cases hpq; rfl
 
+/-- **Critical bridge mass is at most one.** For every height $h \ge 1$, the critical weights
+of the bridges of height $h$ are summable, and their total `stripMass h` is at most $1$.
+Derived here from `boundary_identity`. -/
 theorem bridge_bound {h : ℕ} (hh : 1 ≤ h) : Summable (weight (h := h)) ∧ stripMass h ≤ 1 := by
   classical
   have hnn : 0 ≤ weight (h := h) := fun p => pow_nonneg criticalActivity_pos.le _
@@ -619,6 +622,9 @@ private theorem rec_step {m K t bT b' : ℝ} (hm : 0 < m) (hK : 0 < K) (hKm : K 
     nlinarith
   nlinarith
 
+/-- **Divergence at the critical activity.** With $c_n$ = `sawCount n` and
+$x_c = (2\cos(\pi/8))^{-1}$, the series $\sum_n c_n x_c^n$ does not converge. Derived here from
+`boundary_identity`, following Duminil-Copin and Smirnov, Section 3. -/
 theorem not_summable_sawCount_critical :
     ¬ Summable fun n ↦ (sawCount n : ℝ) * criticalActivity ^ n := by
   classical
