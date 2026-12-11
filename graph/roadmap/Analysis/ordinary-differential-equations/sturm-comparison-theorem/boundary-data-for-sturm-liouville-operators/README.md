@@ -1,6 +1,6 @@
 # Boundary data for Sturm–Liouville operators
 
-Boundary values of a function and its derivative need not exist separately at a singular endpoint. The limiting Wronskian on the maximal domain provides the boundary pairing: its vanishing for every pair distinguishes the limit-point case.
+The pages here define the Sturm–Liouville expression with locally integrable coefficients, its maximal domain, modified and endpoint Wronskians, and limit-circle, limit-point and regular endpoints, relate them through the Lagrange identities and the Plücker relation, and give the Wronskian characterization of the limit-point case and the one-Wronskian boundary test.
 
 - [Sturm–Liouville expression with locally integrable coefficients](sturm-liouville-expression-with-locally-integrable-coefficients.md)
 - [Maximal domain of the Sturm–Liouville expression](maximal-domain-in-the-weighted-square-integrable-space.md)
