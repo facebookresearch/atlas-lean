@@ -10,12 +10,13 @@ Suppose that a smooth real hypersurface $M\subseteq\mathbb C^n$ contains a smoot
 
 ## Proof depends on
 
-- [Regular level sets are locally graphs](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-graph.md): after $X$ is straightened to $w=0$, rotate $w$ so that $M$ is tangent to $\operatorname{Im}w=0$. The real graph step writes $M$ in the form $\operatorname{Im}w=\rho(z,\bar z,\operatorname{Re}w)$. The real level-set statement is not the biholomorphic straightening of $X$.
+- [Surjective differential gives a submersion between finite-dimensional manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/submersion-at-of-surjective-mfderiv.md): apply this over $\mathbb C$ to a local holomorphic defining function for $X$. Its nonzero complex-linear differential onto a one-dimensional target is surjective. In holomorphic submersion charts centered at the point and its image, the zero fiber is $w=0$.
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md): after rotating $w$ so that $T_0M=\{\operatorname{Im}w=0\}$, a real defining function has nonzero derivative in the $\operatorname{Im}w$ direction. Solving for this coordinate gives the smooth graph $\operatorname{Im}w=\rho(z,\bar z,\operatorname{Re}w)$ with $d\rho(0)=0$.
 - [Real Hessian](real-hessian.md): containment gives $\rho(z,\bar z,0)=0$. In the resulting defining equation the pure tangential second derivatives in the real and imaginary $z$-coordinates vanish at the origin, hence so do all mixed complex tangential entries.
 
 ## Expansion
 
-Attach the holomorphic implicit function theorem that straightens $X$ (Theorem 1.3.8, p. 32) and the invariance of vanishing of the restricted Levi form under the resulting biholomorphic coordinate change (Theorem 2.3.8, p. 72).
+Attach invariance of the restricted Levi form’s vanishing under a local biholomorphism carrying the chosen side to its image (Lebl, Theorem 2.3.8, p. 72).
 
 ## Sources
 
