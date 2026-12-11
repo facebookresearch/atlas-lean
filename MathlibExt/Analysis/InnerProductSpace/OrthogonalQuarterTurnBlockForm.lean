@@ -32,13 +32,16 @@ linear isometry $U$ of $E$ onto $E^\perp$ for which $J(x+y)=-U^*y+Ux$ whenever $
 $y\in E^\perp$. Thus the diagonal blocks of $J$ vanish and the off-diagonal blocks are $-U^*$
 and $U$ in the orthogonal decomposition $V=E\oplus E^\perp$.
 
-Source: M. Wimmer, *Algorithm 923: Efficient numerical computation of the Pfaffian for dense
+Source: posed as an exercise in A. Cannas da Silva, *Lectures on Symplectic Geometry*,
+Lecture Notes in Mathematics 1764, Springer, author's January 2006 revision, Homework 8,
+Exercise 3(a)–(b), p. 73 (https://people.math.ethz.ch/~acannas/Papers/lsg.pdf#page=81). For a
+compatible complex structure and a Lagrangian subspace $L$, part (a) asks to show $JL=L^\perp$
+in the induced inner product, and part (b) asks for the equivalent adapted symplectic basis.
+Starting from the given orthogonal $J$, the choice of half-dimensional $E$, the isometry $U$
+and its negative-adjoint block formula, including dimension zero, are proved here.
+See also M. Wimmer, *Algorithm 923: Efficient numerical computation of the Pfaffian for dense
 and banded skew-symmetric matrices*, ACM Transactions on Mathematical Software 38 (2012),
-article 30 (https://doi.org/10.1145/2331130.2331138), read in arXiv:1102.3440v2, §I.B,
-(11)–(12), and §I.C, p. 3 (https://arxiv.org/pdf/1102.3440v2#page=3), gives the two-plane
-block form for skew-symmetric matrices and describes the real orthogonal similarity form. The
-specialization to an orthogonal map squaring to $-I$, the half-dimensional subspace and the
-pointwise isometry formula, including dimension zero, are derived here.
+article 30.
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 5, §8. -/
 theorem exists_half_dimensional_block_form_of_sq_neg_id (J : V ≃ₗᵢ[ℝ] V)
     (hJ : ∀ v, J (J v) = -v) :
