@@ -10,6 +10,7 @@ module
 public import MathlibExt.LinearAlgebra.Matrix.Centrosymmetric
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -190,5 +191,56 @@ theorem oddPositive_isRateMatrix (M : Matrix ((Fin n ⊕ Unit) ⊕ Fin n) ((Fin 
   · exact add_nonneg (h.nonneg_of_ne (fun e => hij (Sum.inl.inj e)))
       (h.nonneg_of_ne (by simp))
   · exact h.nonneg_of_ne (fun e => hij (Sum.inl.inj e))
+
+private theorem trace_exp_rate_two {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (card : Fintype.card ι = 2) (Q : Matrix ι ι ℝ) (hQ : IsRateMatrix Q) :
+    1 < (NormedSpace.exp Q).trace := by
+  let e := Fintype.equivFinOfCardEq card
+  let T := NormedSpace.exp Q
+  let B := T.reindex e e
+  have hs : T ∈ rowStochastic ℝ ι := by
+    simpa [T, ctmcTransition] using hQ.ctmcTransition_mem_rowStochastic (by norm_num : 0 ≤ (1 : ℝ))
+  have hb : B ∈ rowStochastic ℝ (Fin 2) := reindex_mem_rowStochastic hs
+  have hd : 0 < B.det := (det_reindex_self e T).symm ▸ real_det_exp_pos Q
+  have h0 := sum_row_of_mem_rowStochastic hb 0
+  have h1 := sum_row_of_mem_rowStochastic hb 1
+  simp only [Fin.sum_univ_two] at h0 h1
+  have htrace : B.trace = T.trace := Equiv.sum_comp e.symm (fun i => T i i)
+  change 1 < T.trace
+  rw [← htrace, trace_fin_two]
+  rw [det_fin_two, show B 0 1 = 1 - B 0 0 by linarith, show B 1 0 = 1 - B 1 1 by linarith] at hd
+  linarith
+
+/-- For a centrosymmetric real rate matrix `Q` of order three, its exponential `A` satisfies
+`A₁₁ + A₁₃ + A₂₂ > 1` (one-based indices). The positive block is a two-state exponential.
+Sources: derived here for order three from Ardiyansyah, Kosta and Roca-Lacostena,
+arXiv:2202.05889v2, Lemmas 5.6 and 5.12; the result does not assert a bound in every order. -/
+theorem trace_bound_three (Q : Matrix ((Fin 1 ⊕ Unit) ⊕ Fin 1) ((Fin 1 ⊕ Unit) ⊕ Fin 1) ℝ)
+    (hQ : IsRateMatrix Q) (hs : ∀ i j, Q (oddReflect i) (oddReflect j) = Q i j) :
+    let A := NormedSpace.exp Q
+    1 < A (.inl (.inl 0)) (.inl (.inl 0)) + A (.inl (.inl 0)) (.inr 0) +
+      A (.inl (.inr ())) (.inl (.inr ())) := by
+  have ht := trace_exp_rate_two (by decide) _ (oddPositive_isRateMatrix Q hQ)
+  rw [← oddPositive_exp Q hs] at ht
+  simpa [trace, diag, Fintype.sum_sum_type, oddPositive, Fin.rev] using ht
+
+/-- For a centrosymmetric real rate matrix `Q` of order four, its exponential `A` satisfies
+`A₁₁ + A₁₄ + A₂₂ + A₂₃ > 1` (one-based indices). The positive block is a two-state exponential.
+Sources: derived here for order four from Ardiyansyah, Kosta and Roca-Lacostena,
+arXiv:2202.05889v2, Lemmas 5.6 and 5.12; the result does not assert a bound in every order. -/
+theorem trace_bound_four (Q : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
+    (hQ : IsRateMatrix Q) (hs : ∀ i j, Q (reflect i) (reflect j) = Q i j) :
+    let A := NormedSpace.exp Q
+    1 < A (.inl 0) (.inl 0) + A (.inl 0) (.inr 1) +
+      A (.inl 1) (.inl 1) + A (.inl 1) (.inr 0) := by
+  obtain ⟨X, Y, rfl⟩ := (exists_blocks_iff Q).mpr hs
+  have hY : (Y.submatrix Fin.rev Fin.rev).submatrix Fin.rev Fin.rev = Y := by ext; simp
+  have hr : IsRateMatrix (substitutionMatrix X (Y.submatrix Fin.rev Fin.rev)) := by
+    simpa only [substitutionMatrix, hY] using hQ
+  have ht := trace_exp_rate_two (by decide) X ((isRateMatrix_iff _ _).mp hr).1
+  rw [trace_fin_two] at ht
+  dsimp only
+  rw [exp_ofBlocks]
+  convert ht using 1 <;> norm_num [ofBlocks, Fin.rev] <;> ring
 
 end Matrix.Centrosymmetric

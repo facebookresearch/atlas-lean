@@ -24,3 +24,10 @@ example (v : ℝ) :
     simpa using h 0 0
   · intro h
     exact ⟨⟨by simp, by simp⟩, fun i j hn => (hn (Subsingleton.elim i j)).elim, by simpa⟩
+
+-- For an order-three matrix, the fixed middle state contributes twice to its paired column
+-- if the two entries in that row agree; its diagonal entry is not doubled.
+example (M : Matrix ((Fin 1 ⊕ Unit) ⊕ Fin 1) ((Fin 1 ⊕ Unit) ⊕ Fin 1) ℝ) :
+    oddPositive M (.inr ()) (.inl 0) =
+      M (.inl (.inr ())) (.inl (.inl 0)) + M (.inl (.inr ())) (.inr 0) ∧
+      oddPositive M (.inr ()) (.inr ()) = M (.inl (.inr ())) (.inl (.inr ())) := ⟨rfl, rfl⟩

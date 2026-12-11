@@ -452,24 +452,30 @@ private theorem odd_left [Field K] (c : K) (M : Matrix OddIdx OddIdx K) (i j : O
       | .inl (.inl a) => c * (M (topIdx a) j + M (botIdx a.rev) j)
       | .inl (.inr _) => M midIdx j
       | .inr a => c * (M (topIdx a.rev) j - M (botIdx a) j) := by
+  rw [Matrix.mul_apply]
   rcases i with (a | ⟨⟩) | a <;>
-    simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, ite_mul, mul_add, sub_eq_add_neg]
+    simp [Fintype.sum_sum_type, oddParityMatrix, ite_mul, mul_add, sub_eq_add_neg]
 
 private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : OddIdx) :
     (M * oddParityMatrix (n := n) c) i j = match j with
       | .inl (.inl a) => (M i (topIdx a) + M i (botIdx a.rev)) * c
       | .inl (.inr _) => M i midIdx
       | .inr a => (M i (topIdx a.rev) - M i (botIdx a)) * c := by
+  rw [Matrix.mul_apply]
   rcases j with (a | ⟨⟩) | a <;>
-    simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, mul_ite, Fin.rev_eq_iff,
+    simp [Fintype.sum_sum_type, oddParityMatrix, mul_ite, Fin.rev_eq_iff,
       add_mul, sub_eq_add_neg]
 
 private theorem odd_inverse [Field K] [CharZero K] (a b : K) (h : 2 * a * b = 1) :
     oddParityMatrix (n := n) a * oddParityMatrix b = 1 := by
+  have hab : a * (b + b) = 1 := by linear_combination h
   ext i j
-  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
-    simp only [odd_left] <;> simp [oddParityMatrix, Matrix.one_apply, Fin.rev_eq_iff] <;>
-    split_ifs <;> first | linear_combination h | (ring_nf <;> simp)
+  rw [odd_left]
+  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j
+  all_goals first
+    | solve | simp [oddParityMatrix, one_apply, hab, Fin.rev_eq_iff]
+    | by_cases h₁ : i = j <;> by_cases h₂ : i = j.rev <;>
+        simp [oddParityMatrix, one_apply, h₁, h₂, Fin.rev_eq_iff, hab]
 
 private def oddUnit (K : Type*) [Field K] [CharZero K] (m : ℕ) :
     (Matrix ((Fin m ⊕ Unit) ⊕ Fin m) ((Fin m ⊕ Unit) ⊕ Fin m) K)ˣ where
@@ -582,6 +588,18 @@ theorem odd_exists_log_iff [RCLike K] (M : Matrix OddIdx OddIdx K)
   · rintro ⟨⟨X, hx⟩, ⟨Y, hy⟩⟩
     refine ⟨ofOddBlocks X Y, odd_symmetric X Y, ?_⟩
     rw [exp_ofOddBlocks, hx, hy, odd_reconstruct M h]
+
+/-- For a real or complex odd-order matrix fixed by simultaneous reversal, taking the positive
+Fourier block commutes with matrix exponentiation.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, proof of Theorem 5.8. -/
+theorem oddPositive_exp [RCLike K] (M : Matrix OddIdx OddIdx K)
+    (h : ∀ i j, M (oddReflect i) (oddReflect j) = M i j) :
+    oddPositive (exp M) = exp (oddPositive M) := by
+  have he : ofOddBlocks (exp (oddPositive M)) (exp (oddNegative M)) = exp M := by
+    rw [← exp_ofOddBlocks, odd_reconstruct M h]
+  have hs : ∀ i j, exp M (oddReflect i) (oddReflect j) = exp M i j := by
+    rw [← he]; exact odd_symmetric _ _
+  exact (odd_blocks_inj ((odd_reconstruct (exp M) hs).trans he.symm)).1
 
 end Odd
 
