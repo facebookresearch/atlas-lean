@@ -67,11 +67,11 @@ Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcatio
 theorem FoldBranches.lyapunovGap {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {T : τ → Ω → Ω} {f : ℝ → τ → Ω → ℝ → ℝ} {t₁ : τ}
     {I : Ω → Set ℝ} {c : ℝ} {lo hi : ℝ → Ω → ℝ} (h : FoldBranches μ T f t₁ I c lo hi) :
-    let λs := fun b ↦ graphExponent μ (f b t₁) (hi b)
-    let λu := fun b ↦ graphExponent μ (f b t₁) (lo b)
-    Tendsto λs (𝓝[<] c) (𝓝 (λs c)) ∧ Tendsto λu (𝓝[<] c) (𝓝 (λu c)) ∧
-      ((∀ᵐ θ ∂μ, lo c θ < hi c θ) → λs c < 0 ∧ 0 < λu c) ∧
-      (lo c =ᵐ[μ] hi c → λs c = 0 ∧ λu c = 0) := by
+    let rateS := fun b ↦ graphExponent μ (f b t₁) (hi b)
+    let rateU := fun b ↦ graphExponent μ (f b t₁) (lo b)
+    Tendsto rateS (𝓝[<] c) (𝓝 (rateS c)) ∧ Tendsto rateU (𝓝[<] c) (𝓝 (rateU c)) ∧
+      ((∀ᵐ θ ∂μ, lo c θ < hi c θ) → rateS c < 0 ∧ 0 < rateU c) ∧
+      (lo c =ᵐ[μ] hi c → rateS c = 0 ∧ rateU c = 0) := by
   dsimp only
   obtain ⟨B, hB, hr⟩ := h.regular
   have hrc := mem_of_mem_nhdsWithin (show c ∈ Iic c from le_rfl) hr

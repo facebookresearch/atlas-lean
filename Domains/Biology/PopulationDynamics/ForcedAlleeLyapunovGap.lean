@@ -93,7 +93,8 @@ def IsForcing {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : ℝ≥0 �
  base semigroup `T`, either forcing of (3)–(4), and a nonnegative-state solution cocycle `ξ`:
  `ξ₀(x)=x`, `ξₛ₊ₜ(ω,x)=ξₜ(Tₛω,ξₛ(ω,x))`, and its time derivative on `[0,∞)` is the velocity
  (2) at the current forcing and population. The fibre maps are defined on real inputs, with
- only nonnegative initial populations constrained. The equations hold pathwise almost surely.
+ only nonnegative initial populations constrained by the ODE. The signal and each fixed-time
+ fibre map are measurable. The equations hold pathwise almost surely.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
  early-warning signals in population dynamics*, (2)–(4), (14)–(16), arXiv:1904.06507v2. -/
 structure System (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) (r K S κ : ℝ) where
@@ -104,6 +105,8 @@ structure System (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) (r K S κ :
   add_base : ∀ s t ω, base (s + t) ω = base t (base s ω)
   preserves : ∀ t, MeasurePreserving (base t) μ μ
   forcing : IsForcing μ base signal
+  measurable_signal : Measurable signal
+  measurable_fibre : ∀ b t, Measurable (Function.uncurry (fibre b t))
   zero_fibre : ∀ᵐ ω ∂μ, ∀ b x, 0 ≤ x → fibre b 0 ω x = x
   nonneg_fibre : ∀ᵐ ω ∂μ, ∀ b t x, 0 ≤ x → 0 ≤ fibre b t ω x
   add_fibre : ∀ᵐ ω ∂μ, ∀ b s t x, 0 ≤ x →
@@ -126,11 +129,11 @@ theorem System.lyapunovGap {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [
     {r K S κ c : ℝ} (M : System Ω μ r K S κ) {lo hi : ℝ → Ω → ℝ}
     (h : ∃ l u, FoldBranches μ M.base M.fibre 1 (fun _ ↦ Icc ((K + S) / 3) (2 * (K + S) / 3))
       c l u ∧ ∀ᶠ b in 𝓝[≤] c, l b =ᵐ[μ] lo b ∧ u b =ᵐ[μ] hi b) :
-    let λs := fun b ↦ graphExponent μ (M.fibre b 1) (hi b)
-    let λu := fun b ↦ graphExponent μ (M.fibre b 1) (lo b)
-    Tendsto λs (𝓝[<] c) (𝓝 (λs c)) ∧ Tendsto λu (𝓝[<] c) (𝓝 (λu c)) ∧
-      ((∀ᵐ θ ∂μ, lo c θ < hi c θ) → λs c < 0 ∧ 0 < λu c) ∧
-      (lo c =ᵐ[μ] hi c → λs c = 0 ∧ λu c = 0) := by
+    let rateS := fun b ↦ graphExponent μ (M.fibre b 1) (hi b)
+    let rateU := fun b ↦ graphExponent μ (M.fibre b 1) (lo b)
+    Tendsto rateS (𝓝[<] c) (𝓝 (rateS c)) ∧ Tendsto rateU (𝓝[<] c) (𝓝 (rateU c)) ∧
+      ((∀ᵐ θ ∂μ, lo c θ < hi c θ) → rateS c < 0 ∧ 0 < rateU c) ∧
+      (lo c =ᵐ[μ] hi c → rateS c = 0 ∧ rateU c = 0) := by
   obtain ⟨l, u, hg, he⟩ := h
   obtain ⟨hs, hu, hn, hz⟩ := hg.lyapunovGap
   have ec := mem_of_mem_nhdsWithin (show c ∈ Iic c from le_rfl) he

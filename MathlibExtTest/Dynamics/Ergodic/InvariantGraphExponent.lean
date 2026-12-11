@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Dynamics.Ergodic.InvariantGraphExponent
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.NormNum
 
 @[expose] public section
@@ -25,7 +26,8 @@ private theorem fibre_deriv (x : ℝ) : deriv fibre x = (3 - 2 * x) / 2 := by
   convert hd.deriv using 1 <;> simp <;> ring
 
 example : graphExponent (Measure.dirac ()) (fun _ ↦ fibre) (fun _ ↦ 1) = Real.log (1 / 2) := by
-  simp [graphExponent, fibre_deriv]
+  rw [graphExponent, integral_dirac, fibre_deriv]
+  congr 1
   norm_num
 
 example : graphExponent (Measure.dirac ()) (fun _ ↦ fibre) (fun _ ↦ 0) = Real.log (3 / 2) := by
