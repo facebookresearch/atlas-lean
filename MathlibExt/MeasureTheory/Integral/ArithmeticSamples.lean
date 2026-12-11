@@ -16,8 +16,8 @@ import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
 # Sampling integrable functions along arithmetic progressions
 
 Integrating the sum of the sampled norms over a cell unfolds it to the integral over the
-whole line. The resulting almost-everywhere statement depends on the chosen representative:
-a periodic function equal to zero almost everywhere can spoil sampling on a prescribed null set.
+whole line. The almost-everywhere conclusion is independent of the representative, but individual
+exceptional starting points are not: a periodic representative of zero can prescribe them.
 -/
 
 public section
@@ -95,12 +95,12 @@ theorem exists_ae_zero_with_prescribed_arithmetic_samples {B : Set ℝ} (hB : Me
   let U : Set ℝ := Int.fract ⁻¹' B
   have hu : MeasurableSet U := measurable_fract hB
   have hz : volume U = 0 := by
-    have hs : U ⊆ ⋃ k : ℤ, (fun x : ℝ ↦ (k : ℝ) + x) ⁻¹' B := by
-      intro x hx
-      refine mem_iUnion.mpr ⟨-⌊x⌋, ?_⟩
-      simpa only [mem_preimage, Int.cast_neg, neg_add_eq_sub, Int.fract, U] using hx
-    exact measure_mono_null hs (measure_iUnion_null fun k ↦
-      (measure_preimage_add volume (k : ℝ) B).trans hnull)
+    change volume (Int.fract ⁻¹' B) = 0
+    rw [Int.preimage_fract]
+    apply measure_iUnion_null
+    intro k
+    simpa only [sub_eq_add_neg, measure_preimage_add_right] using
+      measure_mono_null (inter_subset_left (s := B) (t := Ico 0 1)) hnull
   let f := U.indicator (fun _ ↦ (1 : ℝ))
   have he : f =ᵐ[volume] 0 := (measure_eq_zero_iff_ae_notMem.mp hz).mono fun x hx ↦
     indicator_of_notMem hx _
