@@ -11,7 +11,7 @@
 - [TOPP 30: Generalized thrackle drawing in the plane](generalized-plane-thrackle-drawing.md)
 - [TOPP 30: Graph embeddings in the plane and projective plane](graph-embeddings-in-the-two-planes.md)
 - [TOPP 30: Parity embedding in the projective plane](projective-plane-parity-embedding.md)
-- [TOPP 30: Generalized thrackles and parity embeddings](generalized-thrackles-and-parity-embeddings.md)
+- [TOPP 30: Generalized thrackles and parity embeddings](thrackle-parity-embeddings/README.md)
 - [TOPP 30: Face size in a graph embedding](face-size-in-a-graph-embedding.md)
 - [TOPP 30: Facial corners in a rotation scheme](facial-corners-in-a-rotation-scheme.md)
 - [TOPP 30: A thrackleable graph contains no four-cycle](thrackles-have-no-four-cycle.md)
