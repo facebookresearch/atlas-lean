@@ -1,0 +1,37 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Neuroscience.ThetaNeuronOttAntonsen
+import Mathlib.Tactic.NormNum
+
+open Complex MeasureTheory
+open scoped Real
+open Domains.Biology.Neuroscience.ThetaNeuronOttAntonsen
+
+-- One cell at rest sees its own phase through the kernel at zero.
+example (A θ : ℝ) : ringInput (cosineKernel A) 1 (fun _ : Fin 1 ↦ θ) 0 =
+    (1 + A) * pulse 1 θ := by
+  simp [ringInput, cosineKernel, Fin.sum_univ_one]
+  field_simp
+
+-- Nonreal input distinguishes the two conjugation conventions in the voltage.
+example : (rateVoltage (I / 2)).re = 3 / 5 ∧ (rateVoltage (I / 2)).im = 4 / 5 := by
+  norm_num [rateVoltage, Complex.div_re, Complex.div_im, Complex.normSq_apply]
+
+-- Synchronized neurons at zero phase have no input for a positive pulse exponent.
+example (n : ℕ) : meanPulse (n + 1) 1 = 0 := by
+  simpa [pulse] using meanPulse_on_circle (n + 1) 0
+
+-- Each q = 2 term matters off the axes; z = i gives H₂ = 2/3.
+example : meanPulse 2 I = 2 / 3 := by
+  have h := congrArg Complex.re (meanPulse_two I)
+  norm_num [Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im, Complex.normSq_apply,
+    pow_two] at h ⊢
+  linarith
