@@ -10,7 +10,7 @@ A pull request joins a batch when:
 
 - it comes from an onboarded contributor and is not a draft;
 - it has a GitHub approval at its exact current head from someone other than
-  its author: a code owner, or the maintainers' review account;
+  its author that counts under [Who may approve](#who-may-approve);
 - each file whose code owner must be a maintainer (workflows, files that the
   required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
   has that code owner's approval;
@@ -89,9 +89,9 @@ agent account whose approval names the maintainer who runs it; not a
 workflow's or other shared login), by a maintainer, someone with write access,
 an agent one of them runs, or a reviewer the maintainers have vetted for it.
 An approval counts for the merge queue when it is at the exact head and its
-author is a code owner (CODEOWNERS at the PR's base) of every changed path; a
-changed path that no CODEOWNERS line covers counts as owned by the
-repository's maintainers (VivienCabannes).
+approver is a code owner (CODEOWNERS at the PR's base) of every changed path
+that CODEOWNERS covers; for a pull request that changes no covered path, any
+approval allowed above counts.
 
 - Its approver authored and committed none of its commits and is on no side
   that did (a person and the agents acting for them count as one side).
