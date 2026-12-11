@@ -142,8 +142,8 @@ those $P\in F[X]$ for which division of $Q$ by $Y-P(X)$ leaves remainder zero.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Theorem D.7.9, pp. 541–542 (exact root list;
-cardinality from the outer degree). -/
+version of August 26, 2025, Appendix D, §D.7, Theorem D.7.9, pp. 541–542 (exact root list).
+The cardinality bound from the outer degree is proved here. -/
 theorem extract_spec [Finite F] {Q : F[X][Y]} (hne : Q ≠ 0) (hQ : WeightedDegLE 1 D Q) :
     (∀ P, P ∈ extract D Q ↔ Y - C P ∣ Q) ∧ (extract D Q).card ≤ D := by
   let h := exists_modulus F D
