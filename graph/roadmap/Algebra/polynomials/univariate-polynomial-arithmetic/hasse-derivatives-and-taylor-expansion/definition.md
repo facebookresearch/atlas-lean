@@ -10,5 +10,5 @@ Only finitely many coefficients are nonzero. The binomial coefficient acts by re
 
 ## Sources
 
-- Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Definition and first assertion of the following theorem, for polynomials over a unital ring. The definition here also allows semirings without additive inverses.
-- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.hasseDeriv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L59 "Polynomial.hasseDeriv").
+- Felix Fontein, *The Hasse derivative* (2009), Definition and Theorem, assertion 1.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.hasseDeriv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L59 "Polynomial.hasseDeriv"); the binomial formula is [proved here](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L62 "Polynomial.hasseDeriv_apply").

@@ -10,5 +10,5 @@ On the left the operator is applied $k$ times, with the identity as its zeroth i
 
 ## Sources
 
-- Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Theorem, assertion 2, for polynomials over a ring. The semiring statement is the identity after multiplication by the factorial, not a formula that divides by it.
-- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.factorial_smul_hasseDeriv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L134 "Polynomial.factorial_smul_hasseDeriv").
+- Felix Fontein, *The Hasse derivative* (2009), Theorem, assertion 2.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [proved here](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L134 "Polynomial.factorial_smul_hasseDeriv").
