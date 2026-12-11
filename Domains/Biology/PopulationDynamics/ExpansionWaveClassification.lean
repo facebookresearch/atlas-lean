@@ -256,13 +256,14 @@ noncomputable def cubicProfile (k z : ℝ) : ℝ := Real.sigmoid (-(k * z))
 private lemma profile_deriv (k z : ℝ) : HasDerivAt (cubicProfile k)
     (-k * cubicProfile k z * (1 - cubicProfile k z)) z := by
   have hlin : HasDerivAt (fun t : ℝ => -(k * t)) (-k) z := by
-    simpa using ((hasDerivAt_id z).const_mul k).neg
-  simpa only [cubicProfile, Function.comp_def, mul_assoc, mul_comm, mul_left_comm] using
+    simpa only [← neg_mul, mul_one] using! (hasDerivAt_id' z).const_mul (-k)
+  unfold cubicProfile
+  simpa only [Function.comp_def, mul_assoc, mul_comm, mul_left_comm] using!
     (Real.hasDerivAt_sigmoid (-(k * z))).comp z hlin
 
 private lemma cubic_speedFactor {D : ℝ} (hD : 0 < D) (g : ℝ) :
     √(g * D / 2) = D * √(g / (2 * D)) := by
-  rw [show g * D / 2 = D ^ 2 * (g / (2 * D)) by field_simp; ring,
+  rw [show g * D / 2 = D ^ 2 * (g / (2 * D)) by field_simp,
     sqrt_mul (sq_nonneg D), sqrt_sq hD.le]
 
 /-- With `D,g > 0` and any relative Allee threshold `θ = n∗/N`, the cubic profile
@@ -327,7 +328,7 @@ theorem classifyCubic_eq {D g θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hθ : θ < 1 
       mul_lt_mul_iff_right₀ (mul_pos hD hk)]
     constructor <;> intro h <;> linarith
   by_cases hp : θ ≤ -(1 / 2)
-  · simp [classifyCubic, hD, hg, hθ, hp]
+  · simp only [classifyCubic, hD, hg, hθ, hp, true_and, ↓reduceIte]
   · simp only [classifyCubic, hD, hg, hθ, hp, true_and, ↓reduceIte, ← hcut]
     split <;> rfl
 
