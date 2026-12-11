@@ -137,9 +137,11 @@ theorem Column.monod_critical_flux (m : Column) (i : Bool) (x : ℝ) (p : Bool �
   have he : mmRate V K c = m.death i x := mmRate_steadyConc (hd.trans_lt hV) hK hV
   have hm := mmRate_strictMono (hd.trans_lt hV) hK
   rw [Column.netGrowth, hg, sub_pos, sub_eq_zero]
-  exact ⟨by simpa only [he] using hm.lt_iff_lt (show c ∈ Ici 0 from hc) hs,
-    ⟨fun h => eq_steadyConc_of_mmRate_eq hK hV hs h,
-      fun h => h ▸ he⟩⟩
+  have hi := hm.lt_iff_lt (show c ∈ Ici 0 from hc) (show m.photons i x p ∈ Ici 0 from hs)
+  rw [he] at hi
+  have hc_eq : c = m.death i x * K / (V - m.death i x) := rfl
+  rw [← hc_eq]
+  exact ⟨hi, ⟨fun h => eq_steadyConc_of_mmRate_eq hK hV hs h, fun h => h ▸ he⟩⟩
 
 /-- Spectral niche differentiation: the visible-band integral of `|a-b|` divided by the sum of
 the integrals of `|a|` and `|b|`. The ecological index uses integrable spectra and a positive
@@ -176,7 +178,7 @@ theorem nicheIndex_eq_zero_iff {a b : ℝ → ℝ} (ha : Integrable a visible) (
     (hden : 0 < (∫ l, |a l| ∂visible) + ∫ l, |b l| ∂visible) :
     nicheIndex a b = 0 ↔ a =ᵐ[visible] b := by
   rw [nicheIndex, div_eq_zero_iff, or_iff_left hden.ne', integral_eq_zero_iff_of_nonneg
-    (fun _ => abs_nonneg _) (ha.sub hb).abs]
+    (f := fun l => |a l - b l|) (fun _ => abs_nonneg _) (ha.sub hb).abs]
   constructor <;> intro h <;> filter_upwards [h] with l hl
   · exact sub_eq_zero.mp (abs_eq_zero.mp hl)
   · simp [hl]
@@ -194,7 +196,8 @@ theorem nicheIndex_eq_one_iff {a b : ℝ → ℝ} (ha : Integrable a visible) (h
     (hden : 0 < (∫ l, |a l| ∂visible) + ∫ l, |b l| ∂visible) :
     nicheIndex a b = 1 ↔ ∀ᵐ l ∂visible, a l = 0 ∨ b l = 0 := by
   rw [nicheIndex, div_eq_one_iff_eq hden.ne', ← integral_add ha.abs hb.abs,
-    integral_eq_iff_of_ae_le (ha.sub hb).abs (ha.abs.add hb.abs)
+    integral_eq_iff_of_ae_le (f := fun l => |a l - b l|) (g := fun l => |a l| + |b l|)
+      (ha.sub hb).abs (ha.abs.add hb.abs)
       (Eventually.of_forall fun l => abs_sub (a l) (b l))]
   constructor
   · intro h
@@ -299,7 +302,7 @@ theorem IsPrincipal.neg_of_weighted_integral_pos {L D α μ : ℝ} {h : ℝ → 
     apply (((h₃.mul h₂).div h₁ (hφ x (Ioo_subset_Icc_self hx)).ne').neg).congr_deriv
     dsimp only [R, Pi.mul_apply]
     field_simp [hD.ne', (hφ x (Ioo_subset_Icc_self hx)).ne']
-    <;> ring
+    ring
   by_contra! hμ
   have hle := intervalIntegral.integral_le_sub_of_hasDeriv_right_of_le hL.le hF
     (fun x hx => (hF' x hx).hasDerivWithinAt) ((hw.continuousOn.mul hh).integrableOn_Icc)
