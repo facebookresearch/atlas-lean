@@ -252,7 +252,7 @@ private theorem pair_of_band {α β a : ℝ} (hd : 0 ≤ α * β)
       ring
     rw [← hf, mul_eq_zero, sub_eq_zero, sub_eq_zero]
     rfl
-  · exact congrArg Real.sqrt hn
+  · exact (Complex.norm_def u).trans (congrArg Real.sqrt hn)
 
 /-- For `0<α,β<1` and a coupling in the closed interval from `couplingAtCos α β 1` to
 `couplingAtCos α β (-1)`, the complex spectrum is the upper mode and its conjugate, and the

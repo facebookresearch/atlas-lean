@@ -37,10 +37,12 @@ example : (upperMode (1 / 2) (1 / 2) 8).arg = Real.pi := by
 -- loss-of-stability endpoint, excluded by the strict Jury inequality.
 example : ∀ v : Fin 2 → ℝ,
     Tendsto (fun n : ℕ => ((stepMatrix (1 / 2) (1 / 2) 8) ^ n).mulVec v) atTop (𝓝 0) := by
-  apply (asymptoticallyStable_iff (by norm_num [mem_Ioo]) (by norm_num [mem_Ioo]) _).2
+  apply (asymptoticallyStable_iff (α := 1 / 2) (β := 1 / 2)
+    (by norm_num [mem_Ioo]) (by norm_num [mem_Ioo]) _).2
   norm_num
 
 example : ¬ ∀ v : Fin 2 → ℝ,
     Tendsto (fun n : ℕ => ((stepMatrix (1 / 2) (1 / 2) 9) ^ n).mulVec v) atTop (𝓝 0) := by
-  rw [asymptoticallyStable_iff (by norm_num [mem_Ioo]) (by norm_num [mem_Ioo])]
+  rw [asymptoticallyStable_iff (α := 1 / 2) (β := 1 / 2)
+    (by norm_num [mem_Ioo]) (by norm_num [mem_Ioo])]
   norm_num
