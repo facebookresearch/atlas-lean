@@ -30,8 +30,7 @@ namespace Real
 this form when there exists a finite family of pairwise disjoint intervals $(a_i,b_i)$,
 with real endpoints $a_i<b_i$, whose union is $G$. The family can be empty.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 6,
-p. 60, https://measure.axler.net/; the predicate names the class used in the exercise. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 @[expose]
 def IsFiniteDisjointOpenIntervalUnion (G : Set ℝ) : Prop :=
   ∃ J : Finset (Set ℝ), (∀ I ∈ J, ∃ a b : ℝ, a < b ∧ I = Ioo a b) ∧
@@ -66,9 +65,7 @@ private lemma component_interval {W : Set ℝ} {x : ℝ} (hW : IsOpen W) (hx : x
 $K\subseteq U\subseteq\mathbb R$, $K$ is compact, and $U$ is open, there is a finite union
 $G$ of disjoint bounded open intervals with $K\subseteq G\subseteq U$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 6,
-p. 60, https://measure.axler.net/; the compact separation used to solve the exercise is
-derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_finiteDisjointOpenIntervalUnion_between {K U : Set ℝ} (hk : IsCompact K)
     (ho : IsOpen U) (hKU : K ⊆ U) : ∃ G, IsFiniteDisjointOpenIntervalUnion G ∧ K ⊆ G ∧ G ⊆ U := by
   classical
@@ -105,8 +102,7 @@ positive tolerance $\varepsilon$ admits a finite union $G$ of disjoint bounded o
 for which $A\setminus G$ and $G\setminus A$ have outer measures summing to less than
 $\varepsilon$. The error parameter may also be $+\infty$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 6,
-p. 60, https://measure.axler.net/; the infinite error parameter is included here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem nullMeasurableSet_iff_finiteDisjointOpenIntervalUnion {A : Set ℝ} (hf : volume A ≠ ∞) :
     NullMeasurableSet A volume ↔ ∀ ε : ℝ≥0∞, ε ≠ 0 → ∃ G, IsFiniteDisjointOpenIntervalUnion G ∧
       volume (A \ G) + volume (G \ A) < ε := by
