@@ -21,4 +21,4 @@ Attach the extension from the specific Hartogs figure contained in the negative 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Theorem 2.3.11 (tomato can principle), pp. 75–76 and Figure 2.9, p. 77; §2.1, Theorem 2.1.4, pp. 49–50.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Theorem 2.3.11 (tomato can principle), pp. 75–76 and Figure 2.9, p. 77, which states that every holomorphic function on $U$ extends to a neighborhood of $p$, through the hull of a Hartogs figure $H\subset U$ fixed in the proof; §2.1, Theorem 2.1.4, pp. 49–50. The choice of $W$ independent of $f$ (from the fixed $H$) and agreement on all of $W\cap U$ rather than on $H$ are derived here.
