@@ -17,8 +17,9 @@ open MeasureTheory MathlibExt.Probability.BayesianInverse
 example (y : ℝ) : posterior (Measure.dirac (0 : ℝ)) (fun p ↦ ‖y - p‖ ^ 2) = Measure.dirac 0 := by
   ext s hs
   by_cases h : (0 : ℝ) ∈ s <;>
-    simp [posterior, normalizer, withDensity_apply, hs, Measure.restrict_dirac, h, Real.exp_ne_zero]
+    simp [posterior, normalizer, withDensity_apply, hs, Measure.restrict_dirac, h]
 
 example : IsProbabilityMeasure (posterior (Measure.dirac (0 : ℝ)) (fun _ ↦ ‖(2 : ℝ) - 0‖ ^ 2)) :=
   ((gaussian_squaredMisfit_wellPosed (Measure.dirac (0 : ℝ)) (G := fun _ ↦ (0 : ℝ))
-    (fun _ _ ↦ ⟨0, fun _ ↦ by simp⟩) (fun _ _ ↦ ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩)).1 2).2
+    (fun _ _ ↦ ⟨0, fun _ ↦ by simpa only [norm_zero] using (Real.exp_pos _).le⟩)
+    (fun _ _ ↦ ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩)).1 2).2

@@ -36,7 +36,8 @@ Turing Systems on Stationary and Evolving Domains* (2019), Theorem 1, fixed-data
 theorem posterior_probability_and_density {P : Type*} [MeasurableSpace P] (μ : Measure P)
     [IsProbabilityMeasure μ] {Φ : P → ℝ} (hΦ : Measurable Φ) (hZ : 0 < normalizer μ Φ) :
     IsProbabilityMeasure (posterior μ Φ) ∧ posterior μ Φ ≪ μ ∧
-      (posterior μ Φ).rnDeriv μ =ᵐ[μ] fun p ↦ ENNReal.ofReal (Real.exp (-Φ p) / normalizer μ Φ) := by
+      (posterior μ Φ).rnDeriv μ =ᵐ[μ]
+        fun p ↦ ENNReal.ofReal (Real.exp (-Φ p) / normalizer μ Φ) := by
   have hi : Integrable (fun p ↦ Real.exp (-Φ p)) μ := by
     by_contra h
     exact hZ.ne' (integral_undef h)
@@ -83,7 +84,8 @@ theorem hellingerDist_squaredMisfit_of_integrable {P Y : Type*} [TopologicalSpac
     refine ((integrable_const (μ := μ) (1 + 8 * r ^ 2)).add (hi.const_mul 8)).mono'
       ((continuous_const.mul (continuous_const.add (hM.pow 2))).aestronglyMeasurable) ?_
     refine .of_forall fun p ↦ ?_
-    simp only [Real.exp_zero, one_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ 1 + M p ^ 2)]
+    simp only [Real.exp_zero, one_mul, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity : 0 ≤ 1 + M p ^ 2)]
     dsimp [M, A]
     nlinarith [sq_nonneg (r - ‖G p‖)]
   let W := ∫ p, Real.exp (0 : ℝ) * (1 + M p ^ 2) ∂μ

@@ -19,6 +19,7 @@ public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 public import Mathlib.Topology.Order.ProjIcc
 public import Mathlib.Topology.UnitInterval
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
@@ -53,7 +54,7 @@ theorem laplacian_dilation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
     Laplacian.laplacian f (s • x) = Laplacian.laplacian (fun z ↦ f (s • z)) x / s ^ 2 := by
   rw [eq_div_iff (pow_ne_zero 2 hs.ne')]
   simp only [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
-    iteratedFDeriv_comp_const_smul s hf, ContinuousMultilinearMap.smul_apply, smul_eq_mul,
+    iteratedFDeriv_comp_const_smul s hf, smul_apply, smul_eq_mul,
     ← Finset.mul_sum, mul_comm _ (s ^ 2)]
 
 /-- In dimension `m`, at a time when the isotropic scale has derivative `v` and positive value
@@ -69,7 +70,12 @@ theorem relativeVolumeRate (m : ℕ) {ρ : ℝ → ℝ} {t v : ℝ} (h : HasDeri
     simp only [Nat.add_sub_cancel, pow_succ]
     field_simp [hp.ne']
 
-private def logPrimitive (q : C(unitInterval, ℝ)) (s : ℝ) : ℝ :=
+/-- For a continuous log-rate coordinate on `[0,1]`, `Q(s)` integrates its constant extension
+from `0` to `s` (with the oriented interval convention).
+Sources: derived here to parametrize the fixed endpoint sizes of Campillo-Funollet, Venkataraman
+and Madzvamuse (2019), Proposition 2.
+-/
+def logPrimitive (q : C(unitInterval, ℝ)) (s : ℝ) : ℝ :=
   ∫ z in (0 : ℝ)..s, q (projIcc 0 1 zero_le_one z)
 
 /-- For horizon `T` and terminal size `R`, let `s = t/T` and `Q(s) = ∫₀ˢ q` for a continuous
@@ -102,7 +108,7 @@ theorem growthScale_admissible {T R : ℝ} (hT : 0 < T) (hR : 0 < R) (q : C(unit
     q.continuous.comp continuous_projIcc
   have hprim : ContDiff ℝ 1 (logPrimitive q) := by
     apply contDiff_one_iff_deriv.mpr
-    refine ⟨fun s ↦ (hq.integral_hasStrictDerivAt 0 s).differentiableAt, ?_⟩
+    refine ⟨fun s ↦ (hq.integral_hasStrictDerivAt 0 s).hasDerivAt.differentiableAt, ?_⟩
     have hd : deriv (logPrimitive q) = fun s ↦ q (projIcc 0 1 zero_le_one s) :=
       funext fun s ↦ (hq.integral_hasStrictDerivAt 0 s).hasDerivAt.deriv
     rwa [hd]
@@ -112,7 +118,42 @@ theorem growthScale_admissible {T R : ℝ} (hT : 0 < T) (hR : 0 < R) (q : C(unit
   · simp [growthScale, logPrimitive]
   · simp [growthScale, hT.ne', Real.exp_log hR]
 
-local notation "Space" m => EuclideanSpace ℝ (Fin m)
+/-- Every positive `C¹` scale on `[0,T]` with `T > 0`, initial value one and final size `R`
+is represented on the whole interval by a continuous log-rate coordinate. This is surjectivity
+onto the physical profiles, not uniqueness of the coordinate (adding a constant does not change
+the scale).
+Sources: derived here by integrating the derivative of the logarithm; the admissible profiles
+are those of Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 2, with `C¹`
+regularity up to the endpoints.
+-/
+theorem exists_growthScale_eqOn {T R : ℝ} (hT : 0 < T) {ρ : ℝ → ℝ}
+    (hρ : ContDiffOn ℝ 1 ρ (Icc 0 T)) (hp : ∀ t ∈ Icc 0 T, 0 < ρ t)
+    (h₀ : ρ 0 = 1) (h₁ : ρ T = R) :
+    ∃ q : C(unitInterval, ℝ), EqOn (growthScale T R q) ρ (Icc 0 T) := by
+  let L := fun s : ℝ ↦ Real.log (ρ (T * s))
+  have hm : MapsTo (fun s : ℝ ↦ T * s) unitInterval (Icc 0 T) := fun s hs ↦
+    ⟨mul_nonneg hT.le hs.1, (mul_le_mul_of_nonneg_left hs.2 hT.le).trans_eq (mul_one _)⟩
+  have hL : ContDiffOn ℝ 1 L unitInterval :=
+    (hρ.comp (contDiff_const.mul contDiff_id).contDiffOn hm).log fun s hs ↦ (hp _ (hm hs)).ne'
+  have hu : UniqueDiffOn ℝ unitInterval := uniqueDiffOn_Icc zero_lt_one
+  let q : C(unitInterval, ℝ) := ⟨_, (hL.continuousOn_derivWithin hu le_rfl).continuous_restrict⟩
+  have hq := q.continuous.comp (continuous_projIcc (a := (0 : ℝ)) (b := 1) (h := zero_le_one))
+  have hQ (s : ℝ) (hs : s ∈ unitInterval) : logPrimitive q s = L s - L 0 := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1
+      (hL.continuousOn.mono (Icc_subset_Icc_right hs.2)) _ (hq.intervalIntegrable _ _)
+    intro x hx
+    have hxi : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans_le hs.2⟩
+    have hxn : unitInterval ∈ 𝓝 x := Icc_mem_nhds hxi.1 hxi.2
+    have hxc : x ∈ unitInterval := ⟨hxi.1.le, hxi.2.le⟩
+    rw [projIcc_of_mem _ hxc]
+    exact ((hL.differentiableOn one_ne_zero x hxc).hasDerivWithinAt).hasDerivAt hxn
+  refine ⟨q, fun t ht ↦ ?_⟩
+  have hs : t / T ∈ unitInterval := ⟨div_nonneg ht.1 hT.le, (div_le_one hT).mpr ht.2⟩
+  have ht' : T * (t / T) = t := by field_simp
+  simp [growthScale, hQ (t / T) hs, hQ 1 unitInterval.one_mem, L, ht', h₀, h₁,
+    Real.exp_log (hp t ht)]
+
+local notation:max "Space" m:arg => EuclideanSpace ℝ (Fin m)
 
 /-- With `Ω` a reference region in `ℝᵐ`, `ρ` the dilation, `D` the diffusion coefficient, and
 `F` the full reaction term, this is the zero-flux balance for a scalar concentration `w` on
@@ -184,7 +225,7 @@ theorem terminalPattern_posterior {m : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin m
       (hM p) (norm_nonneg _) (Real.exp_pos _).le).trans_eq (mul_comm _ _)
   · intro r hr
     obtain ⟨K, hK⟩ := hl r hr
-    exact ⟨_, B.lipschitz.comp_lipschitzOnWith hK⟩
+    exact ⟨_, B.lipschitzWith.comp_lipschitzOnWith hK⟩
 
 end
 
