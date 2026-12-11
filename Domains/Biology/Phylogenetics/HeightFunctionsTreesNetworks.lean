@@ -11,6 +11,8 @@ public import MathlibExt.Combinatorics.Digraph.PathsBetween
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.Chain
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.Prod
 
 /-!
 # Pair heights and rooted triplets
@@ -543,6 +545,15 @@ private theorem layer_ext {h : HeightFunction X} {M : ℕ} {a b : Layer h M}
 private theorem zero_top {h : HeightFunction X} {M : ℕ} {v : Layer h M} (hv : lvl v = 0) :
     v = top h M := layer_ext hv (v.2.1 hv)
 
+private def earlier {h : HeightFunction X} {M : ℕ} (b : Layer h M) (n : ℕ)
+    (hn : 0 < n) (hb : n ≤ lvl b) : Layer h M := by
+  refine ⟨(⟨n, lt_of_le_of_lt hb b.1.1.isLt⟩, cl b), ?_, ?_⟩
+  · exact fun hz => False.elim ((Nat.ne_of_gt hn) hz)
+  · intro _
+    obtain one | ⟨two, lim⟩ := b.2.2 (lt_of_lt_of_le hn hb)
+    · exact Or.inl one
+    · exact Or.inr ⟨two, le_trans (Nat.add_le_add_right hb _) lim⟩
+
 private theorem layer_reach {h : HeightFunction X} {M : ℕ} (a b : Layer h M)
     (lt : lvl a < lvl b) (sub : cl b ⊆ cl a) : ReflTransGen (layerGraph h M).Adj a b := by
   induction b using (measure (fun v : Layer h M => lvl v)).wf.induction with
@@ -550,19 +561,11 @@ private theorem layer_reach {h : HeightFunction X} {M : ℕ} (a b : Layer h M)
     by_cases eq : lvl b = lvl a + 1
     · exact .single ⟨eq, sub⟩
     · have pos : 0 < lvl b - 1 := by omega
-      have bnd := b.1.1.isLt
-      change lvl b < M + 1 at bnd
-      let p : Layer h M := ⟨(⟨lvl b - 1, by omega⟩, cl b), ⟨fun z => by omega, fun _ => by
-        rcases b.2.2 (by change 0 < lvl b; omega) with one | ⟨two, htwo⟩
-        · exact Or.inl one
-        · refine Or.inr ⟨two, ?_⟩
-          change lvl b + (h ⟨cl b,two⟩ + 1) ≤ M at htwo
-          change lvl b - 1 + (h ⟨cl b,two⟩ + 1) ≤ M
-          omega⟩⟩
+      let p := earlier b (lvl b - 1) pos (Nat.sub_le ..)
       have lp : lvl p = lvl b - 1 := rfl
-      have cp : cl p = cl b := rfl
-      have prev := ih p (show lvl p < lvl b by omega) (by omega) (cp ▸ sub)
-      exact prev.tail ⟨by omega, cp ▸ Finset.Subset.refl _⟩
+      have prev : ReflTransGen (layerGraph h M).Adj a p :=
+        ih p (show lvl p < lvl b by rw [lp]; omega) (by rw [lp]; omega) sub
+      exact prev.tail ⟨by change lvl b = lvl p + 1; rw [lp]; omega, Finset.Subset.refl _⟩
 
 private theorem layer_from_root {h : HeightFunction X} {M : ℕ} (b : Layer h M) :
     ReflTransGen (layerGraph h M).Adj (top h M) b := by
@@ -581,6 +584,7 @@ private theorem layer_dag (h : HeightFunction X) (M : ℕ) : (layerGraph h M).Is
     (fun {a b} (e : (layerGraph h M).Adj a b) => show lvl a < lvl b by have := e.1; omega)
     (measure (fun v : Layer h M => lvl v)).wf)
 
+omit [Fintype X] in
 /-- Every height function on unordered distinct pairs of a **nonempty finite** taxon set is
 realized, after adding one to every pair height, by a finite rooted DAG whose sinks are
 bijectively labelled by the taxa. Unary vertices and nonbinary degrees are allowed. Nonemptiness
@@ -589,16 +593,17 @@ asserted for the realizing graph.
 
 Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Proposition 1 and the
 qualification immediately following it; the construction here uses one track per pair. -/
-theorem exists_network_height_succ [Nonempty X] (h : HeightFunction X) :
+theorem exists_network_height_succ [Finite X] [Nonempty X] (h : HeightFunction X) :
     ∃ (W : Type u) (fw : Fintype W) (G : Digraph W) (r : W) (lab : X ↪ W),
       G.IsAcyclic ∧ (∀ v, ReflTransGen G.Adj r v) ∧
       (∀ v, (∀ w, ¬ G.Adj v w) ↔ v ∈ Set.range lab) ∧
       ∀ p, @height W fw G r (p.1.map lab) = h p + 1 := by
   classical
+  let _ := Fintype.ofFinite X
   let M := (univ : Finset {s : Finset X // s.card = 2}).sup h + 1
   have hM : 0 < M := Nat.zero_lt_succ _
   let W := Layer h M
-  letI : Fintype W := Fintype.ofFinite W
+  let _ : Fintype W := Fintype.ofFinite W
   let G := layerGraph h M
   let r := top h M
   let lab : X ↪ W := ⟨tip h hM, fun x y he => Finset.singleton_injective
@@ -608,7 +613,7 @@ theorem exists_network_height_succ [Nonempty X] (h : HeightFunction X) :
   have ub (v : W) : lvl v ≤ M := Nat.le_of_lt_succ v.1.1.isLt
   have inc (a b : W) (e : G.Adj a b) : lvl a < lvl b := by have := e.1; omega
   have dr (v : W) : rootDepth G r v = lvl v := by
-    apply rootDepth_eq_of_levels _ (by rfl) inc _ v
+    refine rootDepth_eq_of_levels _ (by rfl) inc ?_ v
     intro w hn
     obtain he | ⟨a, _, e⟩ := (layer_from_root w).cases_tail
     · exact False.elim (hn he)
