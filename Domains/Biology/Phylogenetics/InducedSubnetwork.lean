@@ -764,7 +764,7 @@ structure Route.Matches (e : ℕ ≃ ℕ) (p q : Route) : Prop where
 private theorem matches_vertices {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) (h0 : e 0 = 0)
     (v : ℕ) : e v ∈ q.vertices ↔ v ∈ p.vertices := by
   simp only [Route.vertices, Finset.mem_insert, h.inside, h.tip, e.injective.eq_iff]
-  rw [show e v = 0 ↔ v = 0 from h0 ▸ e.injective.eq_iff]
+  rw [show e v = 0 ↔ v = 0 from ⟨fun hv => e.injective (hv.trans h0.symm), fun hv => hv ▸ h0⟩]
 
 private theorem matches_symm {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) (h0 : e 0 = 0) :
     q.Matches e.symm p := by
@@ -813,7 +813,7 @@ private structure Tracks (e : ℕ ≃ ℕ) (F G : Family) : Prop where
   back : ∀ q ∈ G, ∃ p ∈ F, p.Matches e q
 
 private theorem Tracks.reverse {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) : Tracks e.symm G F := by
-  refine ⟨by rw [← h.root, e.symm_apply_apply], ?_, ?_⟩
+  refine ⟨by simpa only [h.root] using e.symm_apply_apply 0, ?_, ?_⟩
   · intro q hq; obtain ⟨p, hp, hm⟩ := h.back q hq; exact ⟨p, hp, matches_symm hm h.root⟩
   · intro p hp; obtain ⟨q, hq, hm⟩ := h.forth p hp; exact ⟨q, hq, matches_symm hm h.root⟩
 
@@ -856,7 +856,8 @@ private theorem Tracks.step {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F 
       simp only [decide_eq_decide]
       exact (hh.order c (by simp [Route.vertices, hc p hp]) v (by simp [Route.vertices, hv])).symm
 
-private theorem Tracks.steps {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) (hs : Steps F F') :
+private theorem Tracks.steps {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G)
+    (hs : Steps F F') :
     ∃ G', Steps G G' ∧ Tracks e F' G' := by
   induction hs with
   | refl => exact ⟨G, .refl, h⟩
