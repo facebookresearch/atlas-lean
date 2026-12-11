@@ -185,7 +185,7 @@ theorem binary_extinction_comparison {ν : Measure ℕ} [IsProbabilityMeasure ν
   · intro hμ t ht
     have he := critical_solution (d := 1) one_ne_zero h0 hp (C := p₂)
       (fun x hx => by simpa [μ, hμ] using hD x hx) ht
-    simpa using he
+    simpa [Real.rpow_neg_one] using he
   · intro hμ
     have ha : 0 < 1 - μ := sub_pos.mpr hμ
     have hd : 0 < 1 + p₂ / (1 - μ) := by positivity
@@ -199,7 +199,7 @@ theorem binary_extinction_comparison {ν : Measure ℕ} [IsProbabilityMeasure ν
     have he := noncritical_solution ha.ne' (d := 1) one_ne_zero h0 hp hD ht
     change _ = exp ((1 - μ) * t) * S t
     rw [he]
-    simp only [neg_one_mul, inv_one, Real.rpow_one, neg_mul, exp_neg, div_eq_mul_inv]
+    simp only [inv_one, Real.rpow_one, neg_mul, exp_neg, div_eq_mul_inv]
     field_simp [(exp_pos ((1 - μ) * t)).ne']
 
 /-- For any real $k,C$, the normalized inverse-square profile $p(x)=(1+kx)^{-2}$ satisfies

@@ -18,7 +18,7 @@ open scoped ENNReal
 
 -- The guaranteed survival of a single, never-dying line is represented by an atom at infinity.
 example (t : ℝ) : BranchingTime.finiteCDF (Measure.dirac (⊤ : ℝ≥0∞)) t = 0 := by
-  simp [BranchingTime.finiteCDF, Measure.real, Measure.dirac_apply, ENNReal.ofReal_ne_top]
+  simp [BranchingTime.finiteCDF, Measure.real, ENNReal.ofReal_ne_top]
 
 -- A binary law has an integrable square and cannot have a genuinely Lamperti PGF.
 example (μ C γ : ℝ) : ¬ HasLampertiPGF (Measure.dirac (2 : ℕ)) μ C γ := by

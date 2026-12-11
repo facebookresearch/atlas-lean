@@ -12,6 +12,7 @@ public import MathlibExt.Probability.ProbabilityGeneratingFunction
 public import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -49,6 +50,19 @@ theorem HasLampertiPGF.mass_zero {ν : Measure ℕ} {μ C γ : ℝ} (h : HasLamp
     ν.real {0} = 1 - μ + C := by
   have he := h.pgf_eq (show (0 : ℝ) ∈ Icc 0 1 by simp)
   simpa [pgf_zero id ν measurable_id] using he
+
+/-- At the right endpoint of $[0,1]$ the derivative from within the interval of a Lamperti
+PGF is $\mu$, assuming $1<\gamma<2$, $C>0$, $\mu-1<C<\mu/\gamma$ and the defining PGF
+identity on that interval.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Model 2. -/
+theorem HasLampertiPGF.derivative_one {ν : Measure ℕ} {μ C γ : ℝ} (h : HasLampertiPGF ν μ C γ) :
+    HasDerivWithinAt (pgf id ν) μ (Icc 0 1) 1 := by
+  have hd : HasDerivAt (fun z : ℝ => 1 - z) (-1) 1 := (hasDerivAt_id 1).const_sub 1
+  have hpow := hd.rpow_const (p := γ) (Or.inr h.exponent.1.le)
+  have he := ((hd.const_mul μ).const_sub 1).add (hpow.const_mul C)
+  refine (he.hasDerivWithinAt.congr (fun _ hx => h.pgf_eq hx) (h.pgf_eq (by simp))).congr_deriv ?_
+  simp [Real.zero_rpow (sub_ne_zero.mpr h.exponent.1.ne')]
 
 /-- For real $\mu,C,\gamma$ and $|z|<1$, the series whose $n$-th coefficient is
 $(1-\mu)\mathbf1_{n=0}+\mu\mathbf1_{n=1}+C(-1)^n\binom{\gamma}{n}$ sums at $z$ to
