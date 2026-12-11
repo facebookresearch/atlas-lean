@@ -1,14 +1,12 @@
 # Containment up to bounded regular resynchronization is undecidable
 
-Given two two-way nondeterministic transducers $T_1,T_2$ over common input and output alphabets,
-it is undecidable whether $T_1\preceq T_2$. That is, no algorithm decides whether there exists
-one bounded regular resynchronizer $R$ such that, on all nonempty inputs, every origin graph of
-$T_1$ is the result of applying $R$ to some origin graph of $T_2$ with the same input and
-output.
+Theorem 20 of Kuperberg and Martens states the following. Given two two-way nondeterministic
+transducers $T_1,T_2$ over common input and output alphabets, it is undecidable whether
+$T_1\preceq T_2$. That is, no algorithm decides whether there exists one bounded regular
+resynchronizer $R$ such that, on all nonempty inputs, every origin graph of $T_1$ is the result
+of applying $R$ to some origin graph of $T_2$ with the same input and output.
 
-The one-way containment problem already gives this obstruction: a two-way transducer can
-simulate the one-way steps while preserving origins. The resynchronizer is not given as part of
-the instance.
+The resynchronizer is not given as part of the instance.
 
 ## Depends on
 
@@ -18,6 +16,15 @@ the instance.
 ## Proof depends on
 
 - [One-way origin containment is undecidable for classes containing all left shifts](one-way-origin-containment-for-shift-containing-classes.md)
+
+## Expansion
+
+To deduce the two-way claim by the source’s one-way reduction, account for the first left move
+on an initially blank tape before using unbounded tape to exclude bounded regular witnesses. For
+the proof through the restricted one-way result, the positive direction must supply
+one left shift that works on every input, not merely some bounded regular witness. This shift
+requirement belongs to that proof route; the two-way decision problem itself quantifies over all
+bounded regular resynchronizers.
 
 ## Sources
 

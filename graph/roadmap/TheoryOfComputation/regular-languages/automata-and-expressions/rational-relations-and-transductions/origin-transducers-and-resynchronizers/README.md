@@ -1,6 +1,9 @@
 # Origin transducers and resynchronizers
 
-Transducers with origin semantics, resynchronizers that move the origins of output positions, and the undecidability of resynchronizability and resynchronizer synthesis.
+Origin semantics records which input position produced each output letter. The traversal pages
+characterize containment up to bounded regular resynchronization. The lower-to-upper reduction
+and the four results that use it have expansion notes about simulating the first move on a blank
+tape and obtaining a uniform left-shift witness.
 
 - [Origin semantics of transducers and bounded regular resynchronizers](origin-semantics-of-transducers-and-bounded-regu.md)
 - [Bounded traversal of a pair of origin graphs](traversal-of-origin-graphs.md)
