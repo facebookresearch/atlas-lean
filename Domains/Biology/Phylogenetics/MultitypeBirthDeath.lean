@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.ODE.Basic
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Topology.UnitInterval
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -169,6 +169,32 @@ def Rates.densityField [Fintype ι] (R : Rates ι) (p g : ι → ℝ) (i : ι) :
   -(R.totalRate i) * g i + (∑ j, (R.migration i j : ℝ) * g j) +
     (∑ j, (R.birth i j : ℝ) * p j * g i) + (∑ j, (R.birth i j : ℝ) * p i * g j)
 
+/-- On a finite type space, at every real state `p` and in every real direction `g`,
+the directional derivative of the no-sample field is precisely the tip-typed edge field.
+Both assignments of the continuing lineage at a birth arise from differentiating the product.
+
+Sources: derived here by comparing Kühnert et al. (2016), equations (1)–(2),
+doi:10.1093/molbev/msw064. -/
+theorem Rates.hasDerivAt_noSampleField_line [Fintype ι] (R : Rates ι) (p g : ι → ℝ) :
+    HasDerivAt (fun h : ℝ => R.noSampleField (fun i => p i + h * g i)) (R.densityField p g) 0 := by
+  have hP (j : ι) : HasDerivAt (fun h : ℝ => p j + h * g j) (g j) 0 := by
+    simpa using (((hasDerivAt_id (0 : ℝ)).mul_const (g j)).const_add (p j))
+  apply hasDerivAt_pi.mpr
+  intro i
+  have hB (j : ι) : HasDerivAt
+      (fun h : ℝ => (R.birth i j : ℝ) * (p i + h * g i) * (p j + h * g j))
+      ((R.birth i j : ℝ) * p j * g i + R.birth i j * p i * g j) 0 := by
+    apply (((hP i).const_mul (R.birth i j : ℝ)).mul (hP j)).congr_deriv
+    simp only [zero_mul, add_zero]
+    ring
+  have hD := ((((hP i).const_mul (-(R.totalRate i))).add
+    (HasDerivAt.fun_sum (u := Finset.univ) (fun j _ => hB j))).add
+    (HasDerivAt.fun_sum (u := Finset.univ) (fun j _ => (hP j).const_mul (R.migration i j : ℝ))))
+    |>.add_const (R.death i : ℝ)
+  apply hD.congr_deriv
+  simp only [Rates.densityField, Finset.sum_add_distrib]
+  ring
+
 /-- The four possible younger ends of an edge of a tip-typed tree: a serial leaf, a
 sampled ancestor with a continuing edge, a present leaf, or a binary split. Samples carry
 an observed type; an entering child-edge density is a nonnegative weight for each type.
@@ -206,12 +232,11 @@ theorem EdgeEnd.boundary_nonneg [Fintype ι] [DecidableEq ι] (e : EdgeEnd ι) (
   have hr := sub_nonneg.mpr r.property.2
   cases e with
   | serialLeaf j =>
-    exact ite_nonneg (fun _ => mul_nonneg (R.sampling i).coe_nonneg
-      (add_nonneg r.property.1 (mul_nonneg hr (p i).property.1))) (fun _ => le_rfl)
+    exact ite_nonneg (mul_nonneg (R.sampling i).coe_nonneg
+      (add_nonneg r.property.1 (mul_nonneg hr (p i).property.1))) le_rfl
   | sampledAncestor j v =>
-    exact ite_nonneg (fun _ => mul_nonneg (mul_nonneg (R.sampling i).coe_nonneg hr)
-      (v i).coe_nonneg) (fun _ => le_rfl)
-  | presentLeaf j => exact ite_nonneg (fun _ => (ρ i).property.1) (fun _ => le_rfl)
+    exact ite_nonneg (mul_nonneg (mul_nonneg (R.sampling i).coe_nonneg hr) (v i).coe_nonneg) le_rfl
+  | presentLeaf j => exact ite_nonneg (ρ i).property.1 le_rfl
   | split v w =>
     exact Finset.sum_nonneg fun j _ => mul_nonneg (R.birth i j).coe_nonneg
       (add_nonneg (mul_nonneg (v i).coe_nonneg (w j).coe_nonneg)
@@ -252,6 +277,28 @@ private theorem noSample_inward [Fintype ι] (R : Rates ι) (p : ι → ℝ)
     simp only [Rates.noSampleField, Rates.totalRate, hi, mul_one, Finset.sum_add_distrib]
     linarith [(R.sampling i).coe_nonneg]
 
+private lemma noSample_locallyLipschitz [Fintype ι] (R : Rates ι) :
+    LocallyLipschitz R.noSampleField := by
+  have hC : ContDiff ℝ 1 R.noSampleField := by
+    refine contDiff_pi.mpr fun i => ?_
+    unfold Rates.noSampleField
+    fun_prop
+  exact hC.locallyLipschitz
+
+/-- For a finite type space, any constant nonnegative rates, starting age `a` and starting
+vector in the unit box, there exists a no-sample solution at all ages at least `a`, which
+remains in the box. The solution is for the original quadratic field.
+
+Sources: derived here from Kühnert et al. (2016), equation (2), doi:10.1093/molbev/msw064. -/
+theorem Rates.exists_noSample_solution [Fintype ι] (R : Rates ι) (a : ℝ) {p₀ : ι → ℝ}
+    (h₀ : p₀ ∈ Icc (0 : ι → ℝ) 1) :
+    ∃ p : ℝ → ι → ℝ, p a = p₀ ∧ (∀ t ∈ Ici a, p t ∈ Icc (0 : ι → ℝ) 1) ∧
+      ∀ t ∈ Ici a, HasDerivAt p (R.noSampleField (p t)) t := by
+  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_Icc : IsCompact (Icc (0 : ι → ℝ) 1)) (noSample_locallyLipschitz R).locallyLipschitzOn
+  exact MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc (fun _ => zero_le_one)
+    hK (noSample_inward R) a h₀
+
 /-- On any closed age interval, every integral curve of the finite-type no-sample field
 starting in the coordinatewise unit box stays in that box. Rates are nonnegative, and the
 field is evaluated without clamping the solution or assuming that later values are probabilities.
@@ -260,13 +307,8 @@ Sources: derived here from Kühnert et al. (2016), equation (2), doi:10.1093/mol
 theorem Rates.noSample_mem_unitBox [Fintype ι] (R : Rates ι) {a b : ℝ} {p : ℝ → ι → ℝ}
     (hp : IsIntegralCurveOn p (fun _ => R.noSampleField) (Icc a b))
     (ha : p a ∈ Icc (0 : ι → ℝ) 1) : MapsTo p (Icc a b) (Icc (0 : ι → ℝ) 1) := by
-  have hC : ContDiff ℝ 1 R.noSampleField := by
-    apply contDiff_pi.mpr
-    intro i
-    unfold Rates.noSampleField
-    fun_prop
   exact MathlibExt.Analysis.ODE.mapsTo_Icc_of_inward (fun _ => zero_le_one)
-    hC.locallyLipschitz (noSample_inward R) hp ha
+    (noSample_locallyLipschitz R) (noSample_inward R) hp ha
 
 /-- For a finite-type skyline, every solution of the backward no-sample equation stays in
 `[0,1]` coordinatewise from the present through the origin, including every rate-change knot.
@@ -353,7 +395,7 @@ theorem Rates.singleType_fields [Fintype ι] [Unique ι] (R : Rates ι) (p g : �
       ((R.birth i i : ℝ) + R.death i + R.sampling i)) * g i := by
   have hi : i = default := Subsingleton.elim _ _
   subst i
-  simp [Rates.noSampleField, Rates.densityField, Rates.totalRate, R.migration_self,
-    Finset.univ_unique] <;> ring
+  constructor <;> simp [Rates.noSampleField, Rates.densityField, Rates.totalRate,
+    R.migration_self, Finset.univ_unique] <;> ring
 
 end Domains.Biology.Phylogenetics.MultitypeBirthDeath

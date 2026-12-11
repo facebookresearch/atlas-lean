@@ -48,4 +48,19 @@ example : (EdgeEnd.split (fun i : Fin 2 => if i = 0 then 2 else 3)
       58 := by
   norm_num [EdgeEnd.boundary, twoTypes, Fin.sum_univ_two]
 
+-- Removal after a sample affects the removal intensity but not the serial sampling fraction.
+example : twoTypes.reproductionRatio 1 0 1 = some (1 / 2) ∧
+    twoTypes.samplingFraction 0 = some (3 / 4) := by
+  norm_num [Rates.reproductionRatio, Rates.removalIntensity, Rates.samplingFraction, twoTypes]
+
+-- The present-day boundary is a point mass at the recorded type when its sampling is certain.
+example : (EdgeEnd.presentLeaf (1 : Fin 2)).boundary twoTypes 0 (fun _ => 1) (fun _ => 0) 1 = 1 ∧
+    (EdgeEnd.presentLeaf (1 : Fin 2)).boundary twoTypes 0 (fun _ => 1) (fun _ => 0) 0 = 0 := by
+  norm_num [EdgeEnd.boundary]
+
+-- At certain removal a sampled ancestor cannot have a continuing edge, even at positive weight.
+example : (EdgeEnd.sampledAncestor (0 : Fin 2) (fun _ => 7)).boundary twoTypes 1
+    (fun _ => 0) (fun _ => 0) 0 = 0 := by
+  norm_num [EdgeEnd.boundary]
+
 end MultitypeBirthDeathTest
