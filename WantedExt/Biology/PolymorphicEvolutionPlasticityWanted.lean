@@ -13,6 +13,11 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.EventJump
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Topology.Order.LeftRightLim
 
 /-!
 # The polymorphic evolution sequence with phenotypic plasticity
@@ -39,8 +44,10 @@ variable {G P : Type*} [Fintype G] [Fintype P]
 
 /-- In the environment `n` of a finite trait space, take the mutant `y`'s switching class and
 freeze its effective death and switch rates there. Its extinction coordinate is the infimum of
-the coordinates at `y` of the unit-cube zeros of the branching polynomial. For a resident
-equilibrium these are the coordinates of the least zero, i.e. the branching extinction vector.
+the coordinates at `y` of the unit-cube zeros of the branching polynomial. At a nonnegative
+resident equilibrium, this is the mutant branching extinction probability when the class is
+closed under effective switching, as ensured by Assumptions 1–2. Without closure, the
+restricted polynomial omits descendants that switch out of the class.
 
 Sources: Baar and Bovier, §3.1, (3.8)–(3.10), https://doi.org/10.1214/18-EJP194. -/
 def extinctionCoordinate (a : Rates G P) (n : G × P → ℝ) (y : G × P) : ℝ := by
@@ -67,21 +74,13 @@ def IsInvasionAttractor (a : Rates G P) (n : G × P → ℝ) (y : G × P) (w : G
       (∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt z (restrictedField a s (z t)) (Set.Ici 0) t) →
       Tendsto z atTop (𝓝 dest)
 
-/-- For a model on finite traits, the three switching and invasion assumptions: zero natural
-rates have zero induction at every inducing phenotype; for each genotype every directed path
-of positive natural switches has a return path (all classes in the finite chain are recurrent);
-and for any coexisting residents every possible mutant outside their support with positive
-branching survival has a unique stable attracting equilibrium of the enlarged system.
+/-- At each genotype, if the natural switching rate along a directed edge vanishes then every
+induced switching coefficient along that edge vanishes, regardless of the inducing phenotype.
+Thus zero versus positive switching does not depend on the nonnegative population environment.
 
-Sources: Baar and Bovier, Assumptions 1–3 and the sentence following Assumption 3,
-https://doi.org/10.1214/18-EJP194. -/
-def EvolutionHypotheses (a : Rates G P) : Prop :=
-  (∀ g p q, a.natural g p q = 0 → ∀ h, a.induced g p q h = 0) ∧
-  (∀ g p q, Relation.ReflTransGen (fun i j => 0 < a.natural g i j) p q →
-    Relation.ReflTransGen (fun i j => 0 < a.natural g i j) q p) ∧
-  ∀ r n, Coexist a r n → ∀ y ∉ residentTraits a r,
-    (∃ x ∈ residentTraits a r, 0 < a.mutation x.1 * a.kernel x y) →
-    0 < 1 - extinctionCoordinate a n y → ∃! w, IsInvasionAttractor a n y w
+Sources: Baar and Bovier, Assumption 1, https://doi.org/10.1214/18-EJP194. -/
+def EnvironmentIndependentEdges (a : Rates G P) : Prop :=
+  ∀ g p q, a.natural g p q = 0 → ∀ h, a.induced g p q h = 0
 
 /-- Starting at the ambient resident equilibrium `n`, read a finite history of successful mutant
 traits from oldest to newest (the newest is at the head). Each invader moves to the unique
@@ -106,6 +105,24 @@ def invasionRate (a : Rates G P) (n : G × P → ℝ) (x y : G × P) : ℝ≥0 :
   if 0 < n y then 0 else Real.toNNReal
     ((a.mutation x.1 : ℝ) * a.birth x.2 * n x * (1 - extinctionCoordinate a n y) * a.kernel x y)
 
+/-- On finite traits, switching edges are environment-independent, all directed paths of
+positive natural switches have return paths at the same genotype, and every positive-rate
+invasion from a reachable resident state has a unique stable attracting equilibrium. Reachable
+means obtainable from any initially coexisting community by zero or more positive-rate
+invasions followed by ecological attraction. No minimum number of survivors is imposed on
+intermediate states: in particular the next invasion from a singleton needs an attractor too.
+
+Sources: Baar and Bovier, Assumptions 1–3 and the iteration of (3.12)–(3.13) in Theorem 3.3,
+https://doi.org/10.1214/18-EJP194. The invasion hypothesis is explicitly imposed at every
+reachable equilibrium for the iterated process. -/
+def EvolutionHypotheses (a : Rates G P) : Prop :=
+  EnvironmentIndependentEdges a ∧
+  (∀ g p q, Relation.ReflTransGen (fun i j => 0 < a.natural g i j) p q →
+    Relation.ReflTransGen (fun i j => 0 < a.natural g i j) q p) ∧
+  ∀ r n, Coexist a r n → ∀ old, Relation.ReflTransGen
+    (fun u w => ∃ x y, 0 < invasionRate a u x y ∧ IsInvasionAttractor a u y w) n old →
+    ∀ x y, 0 < invasionRate a old x y → ∃! w, IsInvasionAttractor a old y w
+
 /-- Four microscopic event labels: a clonal birth at `x`, a mutant birth from `x` to `y`, a death
 at `x`, or a phenotype switch from `x` to `p` with genotype unchanged.
 
@@ -113,25 +130,33 @@ Sources: Baar and Bovier, §2, (2.3), https://doi.org/10.1214/18-EJP194. -/
 abbrev PopulationEvent (G P : Type*) :=
   (G × P) ⊕ (((G × P) × (G × P)) ⊕ ((G × P) ⊕ ((G × P) × P)))
 
+/-- For each microscopic event give its source trait, its rate per individual at that source,
+and its signed count increment. With nonnegative densities `n` and mutation scale `u ∈ [0,1]`,
+a clonal birth at `x` has rate `b(x₂)(1−u m(x₁))`, a mutant birth of `y` has rate
+`b(x₂) u m(x₁) M(x,y)`, death has the effective death rate, and a switch has the effective
+switch rate. The respective increments are `δₓ`, `δᵧ`, `−δₓ`, and `δ_(x₁,q)−δₓ`.
+
+Sources: Baar and Bovier, §2, (2.3)–(2.4), https://doi.org/10.1214/18-EJP194. -/
+def eventProfile (a : Rates G P) (u : ℝ≥0) (n : G × P → ℝ) :
+    PopulationEvent G P → (G × P) × ℝ≥0 × (G × P → ℤ) := by
+  classical
+  exact fun e => match e with
+    | .inl x => (x, a.birth x.2 * (1 - u * a.mutation x.1), Pi.single x 1)
+    | .inr (.inl (x, y)) => (x, a.birth x.2 * u * a.mutation x.1 * a.kernel x y, Pi.single y 1)
+    | .inr (.inr (.inl x)) => (x, (deathRate a n x.2).toNNReal, -Pi.single x 1)
+    | .inr (.inr (.inr (x, q))) =>
+      (x, (switchRate a n x.1 x.2 q).toNNReal, Pi.single (x.1, q) 1 - Pi.single x 1)
+
 /-- In the finite microscopic model with capacity `K > 0`, mutation scale `u ∈ [0,1]` and counts
-`N`, the event gives its rate and successor. Multiply the parent count by the clonal or mutant
-birth rate, the effective death rate or the switch rate; evaluate competition and induction at
-`N/K`. Birth adds one newborn, death removes one individual, and switching moves one individual
-without changing genotype. At an empty source the rate is zero; truncated natural subtraction
-also defines its unused successor. The formula uses nonnegative subtraction for `1−u m(g)`.
+`N`, multiply the event's per-individual rate at density `N/K` by the size of its source
+population and add its signed increment to `N`. A negative count at an impossible, zero-rate
+successor is set to zero.
 
 Sources: Baar and Bovier, §2, (2.3), https://doi.org/10.1214/18-EJP194. -/
-def populationEvent (a : Rates G P) (K : ℕ) (u : ℝ≥0) (N : G × P → ℕ) :
-    PopulationEvent G P → ℝ≥0 × (G × P → ℕ) := by
-  classical
-  let n : G × P → ℝ := fun x => (N x : ℝ) / K
-  exact fun e => match e with
-    | .inl x => (N x * a.birth x.2 * (1 - u * a.mutation x.1), N + Pi.single x 1)
-    | .inr (.inl (x, y)) =>
-      (N x * a.birth x.2 * u * a.mutation x.1 * a.kernel x y, N + Pi.single y 1)
-    | .inr (.inr (.inl x)) => (N x * (deathRate a n x.2).toNNReal, N - Pi.single x 1)
-    | .inr (.inr (.inr (x, q))) =>
-      (N x * (switchRate a n x.1 x.2 q).toNNReal, N - Pi.single x 1 + Pi.single (x.1, q) 1)
+def populationEvent (a : Rates G P) (K : ℕ) (u : ℝ≥0) (N : G × P → ℕ) (e : PopulationEvent G P) :
+    ℝ≥0 × (G × P → ℕ) :=
+  let (x, h, δ) := eventProfile a u (fun y => (N y : ℝ) / K) e
+  (N x * h, fun y => ((N y : ℤ) + δ y).toNat)
 
 /-- In a finite event model with nonnegative rates and given successors on a measurable state
 space, the driving law draws independent unit exponential clocks and random transition maps.
@@ -182,22 +207,62 @@ def mutationField (a : Rates G P) (n : G × P → ℝ) (x : G × P) : ℝ :=
   ecologicalField a n x - n x * a.mutation x.1 * a.birth x.2 +
     ∑ y, n y * a.mutation y.1 * a.birth y.2 * a.kernel y x
 
-/-- **Fixed-time large-population limit.** On a finite trait space take unit mutation scale,
-positive capacities `K = k+1` and random initial counts and jump inputs on a probability space.
-For each capacity the inputs have the microscopic jump law independently of the initial counts.
-Suppose the initial densities converge almost surely to a deterministic nonnegative vector `v`.
-For every `T > 0` there is a continuous nonnegative solution of (2.6) on `[0,T]` starting at `v`,
-unique there, and the density paths converge to it almost surely uniformly in total variation
-(the sum of the absolute differences of finite atom masses).
+/-- The shared birth, death and switching noises on a probability space: one measurable random
+measure for each event label, with intensity `dt × counting × dθ` on nonnegative times and
+thresholds. Counts on finite-intensity measurable sets have the corresponding Poisson law;
+counts on disjoint sets are jointly independent. The event measures are mutually independent
+and their whole family is independent of the entire initial-count sequence `N`. Splitting the
+mutation and switch target marks into separate labels gives the paper's counting mark law.
+There is no capacity index on the noises.
 
-Sources: Baar and Bovier, Theorem 2.1, (2.5)–(2.6), https://doi.org/10.1214/18-EJP194;
-arXiv:1708.01528, §2. -/
-theorem_wanted populationLawOfLargeNumbers (a : Rates G P)
+Sources: Baar and Bovier, §2.1(i)–(v), https://doi.org/10.1214/18-EJP194. -/
+def SharedPopulationNoise {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (N : ℕ → Ω → G × P → ℕ) (η : PopulationEvent G P → Ω → Measure (ℝ × ℕ × ℝ)) : Prop :=
+  let dt := (volume : Measure ℝ).restrict (Set.Ici 0)
+  let ν := dt.prod ((Measure.count : Measure ℕ).prod dt)
+  (∀ e, Measurable (η e)) ∧ ProbabilityTheory.iIndepFun η μ ∧
+    ProbabilityTheory.IndepFun (fun ω k => N k ω) (fun ω e => η e ω) μ ∧
+    (∀ e B, MeasurableSet B → ν B ≠ ⊤ → ProbabilityTheory.HasLaw (fun ω => η e ω B)
+      ((ProbabilityTheory.poissonMeasure (ν B).toNNReal).map (fun m : ℕ => (m : ENNReal))) μ) ∧
+    ∀ e (l : ℕ) (B : Fin l → Set (ℝ × ℕ × ℝ)), (∀ i, MeasurableSet (B i)) →
+      Pairwise (fun i j => Disjoint (B i) (B j)) →
+      ProbabilityTheory.iIndepFun (fun i ω => η e ω (B i)) μ
+
+/-- With unit mutation scale and capacity `K > 0`, the count path `c` is right-continuous with
+left limits on nonnegative time. Its count at `t` equals its initial count plus the signed
+event increments integrated against the point measures on `(0,t]`. A mark `(s,i,θ)` is used
+only if the zero-based label `i` is below the source count just before `s` and `θ` is between
+zero and the per-individual rate evaluated at `c(s−)/K`.
+
+Sources: Baar and Bovier, §2.1, equation (2.4), https://doi.org/10.1214/18-EJP194. -/
+def DrivenCounts (a : Rates G P) (K : ℕ) (N : G × P → ℕ)
+    (η : PopulationEvent G P → Measure (ℝ × ℕ × ℝ)) (c : ℝ → G × P → ℕ) : Prop :=
+  (∀ t ≥ (0 : ℝ), ContinuousWithinAt c (Set.Ici t) t) ∧
+    (∀ t > (0 : ℝ), ∃ v, Tendsto c (𝓝[<] t) (𝓝 v)) ∧ c 0 = N ∧
+    ∀ t ≥ (0 : ℝ), ∀ x, (c t x : ℝ) = N x + ∑ e, ∫ m : ℝ × ℕ × ℝ,
+      let pre := Function.leftLim c m.1
+      let (p, h, δ) := eventProfile a 1 (fun y => (pre y : ℝ) / K) e
+      if m.1 ∈ Set.Ioc 0 t ∧ m.2.1 < pre p ∧ m.2.2 ∈ Set.Icc 0 (h : ℝ) then (δ x : ℝ)
+      else 0 ∂(η e)
+
+/-- **Fixed-time large-population limit.** On a finite trait space assume a vanishing natural
+switch rate has zero induction at every phenotype. Take unit mutation scale, capacities
+`K = k+1`, and measurable initial counts whose densities converge almost surely to a
+deterministic nonnegative vector `v`. On one probability space use the same independent
+Poisson event measures at every capacity, independent of the entire sequence of initial counts.
+The count paths are measurable at every time and solve the thinned point-measure equation (2.4)
+almost surely. For every `T > 0` there is a continuous nonnegative solution of (2.6) on `[0,T]`
+starting at `v`, unique there, and the density paths converge to it almost surely uniformly in
+total variation (the sum of the absolute differences of finite atom masses).
+
+Sources: Baar and Bovier, Assumption 1, §2.1 and Theorem 2.1, (2.4)–(2.6),
+https://doi.org/10.1214/18-EJP194; arXiv:1708.01528, §2. -/
+theorem_wanted populationLawOfLargeNumbers (a : Rates G P) (hedges : EnvironmentIndependentEdges a)
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (N : ℕ → Ω → G × P → ℕ) (noise : ℕ → Ω → ℕ → ((G × P → ℕ) → (G × P → ℕ)) × ℝ)
-    (hmeas : ∀ k, Measurable (fun ω => (N k ω, noise k ω)))
-    (hlaw : ∀ k, μ.map (fun ω => (N k ω, noise k ω)) =
-      (μ.map (N k)).prod (eventInput (populationEvent a (k + 1) 1)))
+    (N : ℕ → Ω → G × P → ℕ) (hN : ∀ k, Measurable (N k))
+    (η : PopulationEvent G P → Ω → Measure (ℝ × ℕ × ℝ)) (hlaw : SharedPopulationNoise μ N η)
+    (C : ℕ → Ω → ℝ → G × P → ℕ) (hmeas : ∀ k t, Measurable (fun ω => C k ω t))
+    (hpath : ∀ᵐ ω ∂μ, ∀ k, DrivenCounts a (k + 1) (N k ω) (fun e => η e ω) (C k ω))
     (v : G × P → ℝ) (hv : ∀ x, 0 ≤ v x)
     (hinit : ∀ᵐ ω ∂μ, Tendsto (fun k x => (N k ω x : ℝ) / (k + 1 : ℕ)) atTop (𝓝 v))
     (T : ℝ) (hT : 0 < T) :
@@ -206,13 +271,13 @@ theorem_wanted populationLawOfLargeNumbers (a : Rates G P)
       ∀ t ∈ I, HasDerivWithinAt z (mutationField a (z t)) I t
     ∃ z, solves z ∧ ContinuousOn z I ∧ (∀ t ∈ I, ∀ x, 0 ≤ z t x) ∧
       (∀ w, solves w → Set.EqOn w z I) ∧ ∀ᵐ ω ∂μ, ∀ ε > (0 : ℝ), ∀ᶠ k in atTop,
-        ∀ t ∈ I, ∑ x, |(eventPath (populationEvent a (k + 1) 1) (N k ω) (noise k ω) t x : ℝ) /
-          (k + 1 : ℕ) - z t x| < ε
+        ∀ t ∈ I, ∑ x, |(C k ω t x : ℝ) / (k + 1 : ℕ) - z t x| < ε
 
 /-- **Polymorphic evolution sequence with phenotypic plasticity.** On finite discrete genotype
 and phenotype sets suppose switching edges are environment-independent, all switching classes
-are recurrent, and each possible surviving invasion from coexisting residents has a unique
-locally strictly stable attracting equilibrium. Start with coexisting residents at `n`; at each
+are recurrent, and each positive-rate invasion from every reachable equilibrium, including a
+singleton, has a unique locally strictly stable attracting equilibrium. Start with coexisting
+residents at `n`; at each
 positive capacity the random counts have exactly their switching closure as support and their
 rescaled vectors tend almost surely to `n`. Mutation probabilities have scale `u(K) ∈ [0,1]`,
 eventually positive, with `exp(−VK)/u(K) → 0` for every `V > 0` and `K log(K) u(K) → 0`.
