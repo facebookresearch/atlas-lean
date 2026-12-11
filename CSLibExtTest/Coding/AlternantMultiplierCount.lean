@@ -24,9 +24,11 @@ multiplier vectors put $(0,1,1)$ in the degree-below-two binary intersection cod
 $(0,0,1)$ in that code. Thus the free multiplier at a zero position matters, but two zero
 positions force the evaluating polynomial to vanish identically.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.12(3), p. 106 (example at the bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.12, p. 106. Part (3) asks for an upper bound, not
+this example. Here enumeration over the field of order four gives exactly nine of 27 multiplier
+choices for (0,1,1) and none for (0,0,1). -/
 public theorem sharp_count_over_four : ∃ α : Fin 3 → GaloisField 2 2,
     Function.Injective α ∧
     Nat.card {v : Fin 3 → (GaloisField 2 2)ˣ // ![0, 1, 1] ∈ binaryCode α 2 v} = 9 ∧
