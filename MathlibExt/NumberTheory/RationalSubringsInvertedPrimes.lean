@@ -57,7 +57,7 @@ private lemma inv_den {A : Subring ℚ} {x : ℚ} (hx : x ∈ A) : (x.den:ℚ)�
 Let $R$ be a unital subring of $\mathbb Q$. A rational number $x$ belongs to $R$ if and only
 if $1/p\in R$ for every prime divisor $p$ of the positive denominator of $x$ in lowest terms.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §1, Exercise 33, p. 13. The membership test is derived here using Bézout's identity. -/
 public theorem rat_subring_prime_denominator_iff (R : Subring ℚ) (x : ℚ) :
     x ∈ R ↔ ∀ p : ℕ, p.Prime → p ∣ x.den → (p : ℚ)⁻¹ ∈ R := by
@@ -85,7 +85,7 @@ The unital subrings $R$ of $\mathbb Q$, ordered by inclusion, are order-isomorph
 positive rational primes, ordered by inclusion. The forward map sends $R$ to the primes $p$
 with $1/p\in R$; the inverse allows exactly those primes in reduced denominators.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §1, Exercise 33, p. 13. The order-isomorphism formulation is derived here. -/
 public theorem rat_subrings_inverted_primes :
     ∃ e : Subring ℚ ≃o Set {p : ℕ // p.Prime}, (∀ R p, p ∈ e R ↔ (p.val : ℚ)⁻¹ ∈ R) ∧
