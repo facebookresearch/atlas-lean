@@ -56,31 +56,31 @@ most `exp(-∫₀ᵗ ρ(Iₛ) ds) ‖x-y‖`. Rates need not be nonnegative.
 
 Sources: Cloez et al., arXiv:1706.09163v1, §1.3, (1.5); the integrated norm estimate
 is derived here by applying an integrating factor to the squared distance. -/
-theorem synchronous_distance_le [Fintype ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
+theorem synchronous_distance_le [Finite ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {V : ι → E → E} {ρ : ι → ℝ} {I : ℝ → ι} (hm : Measurable I)
     (hr : ∀ s, 0 ≤ s → ∀ᶠ u in 𝓝[≥] s, I u = I s)
     (hV : ∀ i u v, ⟪u - v, V i u - V i v⟫_ℝ ≤ -ρ i * ‖u - v‖ ^ 2)
     {x y : E} {X Y : ℝ → E} (hX : IsTrajectory V I x X) (hY : IsTrajectory V I y Y)
     {t : ℝ} (ht : 0 ≤ t) :
     ‖X t - Y t‖ ≤ Real.exp (-(∫ s in 0..t, ρ (I s))) * ‖x - y‖ := by
+  let := Fintype.ofFinite ι
   let A (s : ℝ) := ∫ u in 0..s, ρ (I u)
   have hm' : Measurable fun s => ρ (I s) := (measurable_of_finite ρ).comp hm
   have hi := intervalIntegrable_bounded hm' (B := ∑ i, ‖ρ i‖) (fun s =>
     Finset.single_le_sum (fun i _ => norm_nonneg (ρ i)) (Finset.mem_univ (I s)))
   have hA : Continuous A := intervalIntegral.continuous_primitive hi 0
   have hd (s : ℝ) (hs : 0 ≤ s) : HasDerivWithinAt A (ρ (I s)) (Ici s) s := by
-    apply intervalIntegral.integral_hasDerivWithinAt_right (t := Ici s) (hi 0 s)
+    apply intervalIntegral.integral_hasDerivWithinAt_right (t := Ioi s) (hi 0 s)
       hm'.aestronglyMeasurable.stronglyMeasurableAtFilter
-    exact continuousWithinAt_const.congr_of_eventuallyEq ((hr s hs).mono fun _ h => congrArg ρ h)
-      rfl
+    exact (continuousWithinAt_const.congr_of_eventuallyEq
+      ((hr s hs).mono fun _ h => congrArg ρ h) rfl).mono Ioi_subset_Ici_self
   let G (s : ℝ) := Real.exp (2 * A s) * ‖X s - Y s‖ ^ 2
-  have hG : ContinuousOn G (Icc 0 t) := (hA.continuousOn.const_mul 2).exp.mul
+  have hG : ContinuousOn G (Icc 0 t) := (hA.continuousOn.const_mul 2).rexp.mul
     (((hX.2.1.sub hY.2.1).mono Icc_subset_Ici_self).norm.pow 2)
   let D (s : ℝ) := Real.exp (2 * A s) * (2 * ρ (I s)) * ‖X s - Y s‖ ^ 2 +
     Real.exp (2 * A s) * (2 * ⟪X s - Y s, V (I s) (X s) - V (I s) (Y s)⟫_ℝ)
   have hD (s : ℝ) (hs : s ∈ Ico 0 t) : HasDerivWithinAt G (D s) (Ici s) s := by
-    simpa only [G, D, mul_comm, mul_left_comm, mul_assoc, add_comm] using
-      (((hd s hs.1).const_mul 2).exp.mul ((hX.2.2 s hs.1).sub (hY.2.2 s hs.1)).norm_sq)
+    exact (((hd s hs.1).const_mul 2).exp.mul ((hX.2.2 s hs.1).sub (hY.2.2 s hs.1)).norm_sq)
   have hle (s : ℝ) (_ : s ∈ Ico 0 t) : D s ≤ 0 := by
     dsimp [D]
     nlinarith [mul_le_mul_of_nonneg_left (hV (I s) (X s) (Y s)) (Real.exp_pos (2 * A s)).le]
@@ -109,12 +109,12 @@ private theorem path_right (Q : Matrix ι ι ℝ) (i : ι) (ω : ℕ → (ι →
     have heq : Nat.find hu' = Nat.find h := le_antisymm (Nat.find_min' hu' hu)
       (Nat.find_min' h ((ENNReal.ofReal_le_ofReal hsu).trans_lt (Nat.find_spec hu')))
     simp only [ENNReal.ofReal] at h hu' heq
-    simp only [ctmcPath, dif_pos hu', dif_pos h, heq]
+    simp only [ctmcPath, dite_eq_left hu', dite_eq_left h, heq]
   · filter_upwards [self_mem_nhdsWithin] with u hsu
     have hu : ¬ ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) :=
       fun ⟨n, hn⟩ => h ⟨n, (ENNReal.ofReal_le_ofReal hsu).trans_lt hn⟩
     simp only [ENNReal.ofReal] at hu h
-    simp only [ctmcPath, dif_neg hu, dif_neg h]
+    simp only [ctmcPath, dite_eq_right hu, dite_eq_right h]
 
 private theorem mesh_limit {f : ℝ → ℝ} (hm : Measurable f) {B : ℝ} (hb : ∀ x, ‖f x‖ ≤ B)
     (hr : ∀ s, 0 ≤ s → ContinuousWithinAt f (Ici s) s) {t : ℝ} (ht : 0 < t) :
@@ -241,7 +241,8 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
     (integrable_const _) (fun n => .of_forall fun ω => by
       rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_exp]
       by_cases hn : n = 0
-      · subst n; simp [S, δ, B] <;> positivity
+      · subst n
+        simpa [S, δ] using mul_nonneg t.2 (Finset.sum_nonneg fun j _ => norm_nonneg (a j))
       have hd : (δ n : ℝ) * (n : ℝ) = t := by simp [δ, hn]
       calc S n ω ≤ (δ n : ℝ) * ∑ _ : Fin n, B := by
               apply mul_le_mul_of_nonneg_left _ (δ n).2
