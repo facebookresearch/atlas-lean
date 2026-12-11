@@ -4,16 +4,12 @@ For distinct real numbers $x_0, \dots, x_n$ and a real function $f$ defined at t
 
 $$f[x_0, \dots, x_n] = \sum_{j=0}^{n} \frac{f(x_j)}{\prod_{k \ne j} (x_j - x_k)}.$$
 
-In particular it is a symmetric function of $x_0, \dots, x_n$: it does not depend on the order of the points. It is the [coefficient formula of Lagrange interpolation](coefficient-of-a-polynomial-from-its-values.md), proved in Mathlib for every field, applied to the interpolating polynomial $Q$ of $f$ at the nodes: by definition the divided difference is the coefficient of $x^n$ in $Q$, $\deg Q \le n$, and $Q(x_j) = f(x_j)$, also when $\deg Q < n$.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-- [Divided differences](divided-differences.md)
-
-## Proof depends on
-
-- [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
-- [Coefficient of index m − 1 of a polynomial of degree below m from its values at m distinct nodes](coefficient-of-a-polynomial-from-its-values.md)
+- "One important property of any divided difference is that it is a symmetric function of its arguments. This means that if we assume that $y_0, \dots, y_n$ is any permutation of $x_0, \dots, x_n$, then $f[y_0, \dots, y_n] = f[x_0, \dots, x_n]$." (Levy, Section 3.6, p. 30)
+- "Since the order of the points does not change the value of the divided difference, we can assume, without any loss of generality, that $x_0 < x_1$." (Levy, Section 3.7, p. 32)
 
 ## Sources
 
