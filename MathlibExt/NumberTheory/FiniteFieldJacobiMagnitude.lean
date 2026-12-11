@@ -35,10 +35,10 @@ private lemma jnorm {χ φ : MulChar F ℂ} (hχ : χ ≠ 1) (hφ : φ ≠ 1) (h
   rw [← hr, Complex.normSq_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
 
 open scoped Classical in
-/-- **Magnitude of a Jacobi sum.** Over a finite field of size $q$, extend both multiplicative
-characters to zero by zero. If both are trivial, the magnitude is $q-2$. If at least one is
-nontrivial but either one character or their product is trivial, the magnitude is one. In all
-other cases it is $\sqrt q$.
+/-- **Magnitude of a Jacobi sum.** Over a finite field of size $q$, extend both complex-valued
+multiplicative characters to zero by zero. If both are trivial, the magnitude is $q-2$. If at
+least one is nontrivial but either one character or their product is trivial, the magnitude is
+one. In all other cases it is $\sqrt q$.
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf), §2, Corollary 2.5 and Theorem 2.6, pp. 3–4. -/
 public theorem norm_jacobiSum_cases (χ φ : MulChar F ℂ) :
@@ -63,8 +63,9 @@ public theorem norm_jacobiSum_cases (χ φ : MulChar F ℂ) :
         simp [hχ, he, jacobiSum_nontrivial_inv hχ, hn]
       · simp [hχ, hφ, hp, jnorm hχ hφ hp]
 
-/-- **Zero locus of Jacobi sums.** The Jacobi sum of two complex multiplicative characters of
-a finite field vanishes exactly when the field has two elements and both characters are trivial.
+/-- **Zero locus of Jacobi sums.** Let both complex multiplicative characters of a finite field
+be extended by zero at zero, including the trivial character. Their Jacobi sum vanishes exactly
+when the field has two elements and both characters are trivial.
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf), §2, observation following Theorem 2.6, p. 4. -/
 public theorem jacobiSum_eq_zero_iff (χ φ : MulChar F ℂ) :
