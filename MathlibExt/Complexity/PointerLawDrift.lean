@@ -54,9 +54,8 @@ $re+\mathbb E_i b_i$, averaging over uniform addresses. No independence among di
 entries of the fresh table is needed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Theorem 6.16, pp. 88–89, the random-index replacement step.
-This is the conditional random-index comparison, not the communication lower bound. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem pointer_law_drift {I Y : Type*} [Fintype I] [Fintype Y] [Nonempty I]
     (p : I → ℝ) (K : I → Y → ℝ) (hp : ∀ i, 0 ≤ p i) (mass : ∑ i, p i = 1)
     (hK : ∀ i y, 0 ≤ K i y) (rowMass : ∀ i, ∑ y, K i y = 1) (e r : ℝ) (b : I → ℝ)
