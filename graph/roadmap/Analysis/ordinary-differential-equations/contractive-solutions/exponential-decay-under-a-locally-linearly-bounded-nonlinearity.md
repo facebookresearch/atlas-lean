@@ -1,10 +1,10 @@
 # Exponential decay under a locally linearly bounded nonlinear perturbation
 
-Consider $x'=A(t)x+g(t,x)$ in $\mathbb R^n$, starting at $x(0)=x_0$. Here $A:[0,\infty)\to\mathbb R^{n\times n}$ is continuous. Work on the region $t\ge0$, $|x|<\delta$, where $0<\delta\le\infty$, with local existence and the usual continuation property: a solution can be extended past a finite terminal time if its time–state graph stays in a compact subset of the field’s domain. Write $\Phi(t,s)$ for the principal matrix of $y'=A(t)y$, normalized by $\Phi(s,s)=I$. Suppose there are $C,\alpha>0$ and $b_0\ge0$ with
+Consider $x'=A(t)x+g(t,x)$ in $\mathbb R^n$, starting at $x(0)=x_0$. Here $A:[0,\infty)\to\mathbb R^{n\times n}$ is continuous. Assume $g$ is continuous on the forward region $t\ge0$, $|x|<\delta$, where $0<\delta\le\infty$. Assume local forward existence and the compact-set continuation property there: a solution extends past a finite terminal time if its time–state graph stays in a compact subset of the field’s domain. Write $\Phi(t,s)$ for the principal matrix of $y'=A(t)y$, normalized by $\Phi(s,s)=I$. Suppose there are $C,\alpha>0$ and $b_0\ge0$ with
 
 $$\|\Phi(t,s)\|\le Ce^{-\alpha(t-s)}\quad(t\ge s\ge0),\qquad |g(t,x)|\le b_0|x|\quad(t\ge0,\ |x|<\delta).$$
 
-If $Cb_0<\alpha$, there is a constant $D>0$ such that for each $|x_0|<\delta/C$ the solution continues forward and satisfies
+If $Cb_0<\alpha$, there is a constant $D>0$ such that for each $|x_0|<\delta/C$ every maximal forward solution from $x_0$ is defined for all $t\ge0$ and satisfies
 
 $$|x(t)|\le D e^{-(\alpha-Cb_0)t}|x_0|\qquad(t\ge0).$$
 
@@ -22,7 +22,7 @@ The first bound is uniform in **both** times, not only a decay statement from th
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bound the norm of that integral by the integral of the norms, and apply the two stated bounds to the integrand.
 - [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md): with $y(t)=e^{\alpha t}|x(t)|$ one obtains $y(t)\le C|x_0|+Cb_0\int_0^t y(r)\,dr$. The resulting bound loses $Cb_0$ from the unperturbed decay rate. In particular, before a first exit one has $|x(t)|\le C|x_0|<\delta$, excluding an exit by continuity.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): the time interval up to a finite endpoint times the closed state ball is compact in finite dimensions.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): at a putative finite terminal time, the closed ball of radius $C|x_0|$ remains inside the field’s domain. It is compact in finite dimensions, so the solution continues in the standard local IVP setting.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): apply the assumed continuation property on the compact set $[0,T]\times\overline B(0,C|x_0|)$ at a hypothetical finite terminal time $T$. The linked theorem supplies this property in the continuous, locally state-Lipschitz IVP setting; the size bound alone does not supply it.
 
 ## Related topics
 
