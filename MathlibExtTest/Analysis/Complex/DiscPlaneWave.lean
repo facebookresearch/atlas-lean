@@ -28,7 +28,7 @@ example (b : Circle) (z : UnitDisc) :
 
 example : ((specialUnitaryMap (5 / 3) (4 / 3) (by norm_num [normSq_apply, div_re, div_im]) 0 :
     UnitDisc) : ℂ) = 4 / 5 := by
-  norm_num [specialUnitaryMap]
+  norm_num [specialUnitaryMap, map_ofNat]
 
 example (k : ℝ → ℂ) (ρ : ℂ) (b₁ b₂ : Circle) :
     helgasonTransform (fun z ↦ k (poincareDistance 0 z)) ρ b₁ =
