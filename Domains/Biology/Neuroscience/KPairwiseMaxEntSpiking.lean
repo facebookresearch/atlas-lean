@@ -1,0 +1,281 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Data.Fintype.Powerset
+
+/-!
+# Pairwise and K-pairwise laws for spiking patterns
+
+A pattern is the set of cells firing in one bin. We use indicators `xᵢ ∈ {0,1}`, rather
+than the spins `sᵢ = 2xᵢ − 1` of Tkačik et al. In these coordinates the spin sum is `2K − n`;
+its potential is reindexed, fields and couplings are reparameterized, and an additive constant
+in the energy cancels in the normalized law. Each unordered pair is counted once.
+
+The entropy results are for fitted parameters: any competitor sharing the specified moments
+has at most the model entropy, with equality only for the same law. The competitor may have
+zero masses. No identifiability or existence of a finite fit for arbitrary data is assumed.
+-/
+
+@[expose] public section
+
+namespace NeuralSpiking
+
+open Finset
+
+/-- For a population of `n` cells, a binary spike pattern is the subset of `Fin n` that fires
+in one time bin. The empty subset is silence, also when `n = 0`.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, introduction to Eq. (1);
+https://doi.org/10.1371/journal.pcbi.1003408. -/
+abbrev Pattern (n : ℕ) := Finset (Fin n)
+
+/-- Pairs of distinct cells in a population of size `n` are indexed once each by `(i,j)` with
+`i < j`. There are no diagonal terms or independent reversed couplings.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eq. (19), with symmetric
+couplings summed once per unordered pair; https://doi.org/10.1371/journal.pcbi.1003408. -/
+abbrev CellPair (n : ℕ) := {ij : Fin n × Fin n // ij.1 < ij.2}
+
+variable {n : ℕ}
+
+/-- For a pattern `s` of `n` cells, its population spike count is its cardinality, an integer
+from zero through `n` inclusive.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (14)–(17),
+with the spin sum recoded as `2K − n`; https://doi.org/10.1371/journal.pcbi.1003408. -/
+def spikeCount (s : Pattern n) : Fin (n + 1) :=
+  ⟨s.card, Nat.lt_succ_of_le (by simpa using s.card_le_univ)⟩
+
+/-- For real fields `h`, real unordered-pair couplings `J`, and active set `s` in a population
+of `n` cells, the pairwise score is the sum of `hᵢ` over firing cells plus the sum of `Jᵢⱼ`
+over pairs `i < j` whose cells both fire. The score is minus the pairwise energy.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eq. (19), in spike-indicator
+coordinates; https://doi.org/10.1371/journal.pcbi.1003408. -/
+noncomputable def pairwiseScore (h : Fin n → ℝ) (J : CellPair n → ℝ) (s : Pattern n) : ℝ :=
+  (∑ i ∈ s, h i) + ∑ e : CellPair n, if e.val.1 ∈ s ∧ e.val.2 ∈ s then J e else 0
+
+/-- For real fields `h`, unordered-pair couplings `J`, and a real potential `V` on counts
+`0,…,n`, the energy of an active set `s` is minus the pairwise score minus `V(|s|)`.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eq. (20), in spike-indicator
+coordinates; https://doi.org/10.1371/journal.pcbi.1003408. -/
+noncomputable def energy (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ)
+    (s : Pattern n) : ℝ := -(pairwiseScore h J s + V (spikeCount s))
+
+/-- For `n` cells with real fields `h`, pair couplings `J` and count potential `V`, the
+partition function is the sum of `exp(−E(s))` over all subsets of the cells, including silence.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(3), (20);
+https://doi.org/10.1371/journal.pcbi.1003408. -/
+noncomputable def partition (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) : ℝ :=
+  ∑ s : Pattern n, Real.exp (-energy h J V s)
+
+/-- For every finite population and real fields `h`, unordered-pair couplings `J`, and count
+potential `V`, the K-pairwise mass of pattern `s` is `exp(−E(s))/Z`, where
+`−E(s) = ∑ᵢ∈ₛ hᵢ + ∑ᵢ<ⱼ∈ₛ Jᵢⱼ + V(|s|)` and `Z` sums this exponential over all patterns.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(4), (20),
+in spike-indicator coordinates; https://doi.org/10.1371/journal.pcbi.1003408. -/
+noncomputable def kPairwiseLaw (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :
+    Pattern n → ℝ := Real.softmax (fun s => -energy h J V s)
+
+/-- For `n` cells with real fields `h` and unordered-pair couplings `J`, the pairwise law is
+the K-pairwise law with zero count potential: the mass is proportional to the exponential of
+the sum of the fields of active cells and the couplings of coactive pairs.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eq. (19), in spike-indicator
+coordinates; https://doi.org/10.1371/journal.pcbi.1003408. -/
+noncomputable def pairwiseLaw (h : Fin n → ℝ) (J : CellPair n → ℝ) : Pattern n → ℝ :=
+  kPairwiseLaw h J (fun _ => 0)
+
+/-- For any `n` and real parameters `h,J,V`, the partition function is strictly positive.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (3), (20);
+positivity derived here; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem partition_pos (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :
+    0 < partition h J V := Real.sum_exp_pos _
+
+/-- For any `n`, real parameters `h,J,V`, and pattern `s`, its K-pairwise mass is positive.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1), (20);
+positivity derived here; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem kPairwiseLaw_pos (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ)
+    (s : Pattern n) : 0 < kPairwiseLaw h J V s := Real.softmax_pos _ _
+
+/-- For any `n` and real parameters `h,J,V`, the K-pairwise masses sum to one over all patterns.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(3), (20);
+https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem sum_kPairwiseLaw (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :
+    ∑ s, kPairwiseLaw h J V s = 1 := Real.sum_softmax _
+
+/-- For any real pattern weights `p,q` on `n` cells, this means that the total weights of
+patterns containing `i` agree for every cell `i`, and those containing both ends of `e` agree
+for every pair `e`. For probability laws these are the first and second spike-indicator moments.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (4), (19), in
+spike-indicator coordinates; https://doi.org/10.1371/journal.pcbi.1003408. -/
+def MatchPairwise (p q : Pattern n → ℝ) : Prop :=
+  (∀ i : Fin n, (∑ s : Pattern n with i ∈ s, p s) = ∑ s : Pattern n with i ∈ s, q s) ∧
+    ∀ e : CellPair n, (∑ s : Pattern n with e.val.1 ∈ s ∧ e.val.2 ∈ s, p s) =
+      ∑ s : Pattern n with e.val.1 ∈ s ∧ e.val.2 ∈ s, q s
+
+/-- For any real weights `p` on the patterns of `n` cells and count `k ∈ {0,…,n}`, the count
+mass is the sum of `p(s)` over patterns of size `k`. For a probability law it is `P(K = k)`.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (14)–(17), (20);
+https://doi.org/10.1371/journal.pcbi.1003408. -/
+noncomputable def countMass (p : Pattern n → ℝ) (k : Fin (n + 1)) : ℝ :=
+  ∑ s : Pattern n with spikeCount s = k, p s
+
+/-- For any `n` and any real pattern weights `p`, the mass at count zero is the weight of
+the empty (all-silent) pattern, with no normalization assumption.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Results, “The entropy
+of network states”, Eqs. (30)–(31); https://doi.org/10.1371/journal.pcbi.1003408. -/
+@[simp] theorem countMass_zero (p : Pattern n → ℝ) : countMass p 0 = p ∅ := by
+  have hz (s : Pattern n) : spikeCount s = 0 ↔ s = ∅ := by
+    rw [Fin.ext_iff]; exact Finset.card_eq_zero
+  simp [countMass, Finset.sum_filter, hz]
+
+private theorem mean_indicators {α β : Type*} [Fintype α] [Fintype β] (p : α → ℝ)
+    (A : β → α → Prop) [∀ i, DecidablePred (A i)] (w : β → ℝ) :
+    ∑ s, p s * (∑ i, if A i s then w i else 0) = ∑ i, (∑ s with A i s, p s) * w i := by
+  simp only [mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  rw [sum_mul, sum_filter]
+  refine sum_congr rfl fun s _ => ?_
+  split_ifs <;> simp
+
+private theorem mean_pairwiseScore (h : Fin n → ℝ) (J : CellPair n → ℝ)
+    {p q : Pattern n → ℝ} (hm : MatchPairwise p q) :
+    ∑ s, p s * pairwiseScore h J s = ∑ s, q s * pairwiseScore h J s := by
+  have fields (s : Pattern n) : (∑ i ∈ s, h i) = ∑ i, if i ∈ s then h i else 0 :=
+    (Fintype.sum_ite_mem s h).symm
+  simp only [pairwiseScore, fields, mul_add, sum_add_distrib]
+  rw [mean_indicators p (fun i s => i ∈ s) h, mean_indicators q (fun i s => i ∈ s) h,
+    mean_indicators p (fun (e : CellPair n) s => e.val.1 ∈ s ∧ e.val.2 ∈ s) J,
+    mean_indicators q (fun (e : CellPair n) s => e.val.1 ∈ s ∧ e.val.2 ∈ s) J]
+  simp only [hm.1, hm.2]
+
+private theorem mean_countPotential (V : Fin (n + 1) → ℝ) {p q : Pattern n → ℝ}
+    (hc : ∀ k, countMass p k = countMass q k) :
+    ∑ s, p s * V (spikeCount s) = ∑ s, q s * V (spikeCount s) := by
+  have expand (s : Pattern n) : V (spikeCount s) = ∑ k, if spikeCount s = k then V k else 0 :=
+    (Fintype.sum_ite_eq _ V).symm
+  simp only [expand, mean_indicators p (fun k s => spikeCount s = k) V,
+    mean_indicators q (fun k s => spikeCount s = k) V, ← countMass, hc]
+
+private theorem entropy_of_matching_score {α : Type*} [Fintype α] [Nonempty α] (z p : α → ℝ)
+    (hp : ∀ s, 0 ≤ p s) (hs : ∑ s, p s = 1)
+    (hm : ∑ s, p s * z s = ∑ s, Real.softmax z s * z s) :
+    (∑ s, Real.negMulLog (p s)) ≤ ∑ s, Real.negMulLog (Real.softmax z s) ∧
+      ((∑ s, Real.negMulLog (p s)) = ∑ s, Real.negMulLog (Real.softmax z s) ↔
+        p = Real.softmax z) := by
+  have h := Real.softmax_minimizes_entropyRegularizedCost zero_lt_one (fun s => -z s) p hp hs
+  simp only [neg_neg, div_one, Real.entropyRegularizedCost, one_mul, mul_neg,
+    sum_add_distrib, sum_neg_distrib, hm] at h
+  simp only [Real.negMulLog_eq_neg, sum_neg_distrib]
+  exact ⟨by linarith [h.1], fun he => h.2.mp (by linarith), fun he => by rw [he]⟩
+
+/-- For any `n` and real `h,J,V`, let `q` be the K-pairwise law. If real pattern masses `p`
+are nonnegative, sum to one, and match `q` in all single-cell firing probabilities, all distinct
+pair co-firing probabilities, and all count masses `P(K=k)` for `0 ≤ k ≤ n`, then `H(p) ≤ H(q)`
+with equality exactly when `p = q`. Entropy is in nats, with zero-mass terms zero; `p` need
+not have full support. The conclusion concerns the law, not uniqueness of its parameters.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(4), (20);
+equality case derived by Gibbs' inequality; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem kPairwiseLaw_maxEntropy (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ)
+    (p : Pattern n → ℝ) (hp : ∀ s, 0 ≤ p s) (hs : ∑ s, p s = 1)
+    (hm : MatchPairwise p (kPairwiseLaw h J V))
+    (hc : ∀ k, countMass p k = countMass (kPairwiseLaw h J V) k) :
+    (∑ s, Real.negMulLog (p s)) ≤ ∑ s, Real.negMulLog (kPairwiseLaw h J V s) ∧
+      ((∑ s, Real.negMulLog (p s)) = ∑ s, Real.negMulLog (kPairwiseLaw h J V s) ↔
+        p = kPairwiseLaw h J V) := by
+  apply entropy_of_matching_score _ _ hp hs
+  simpa only [kPairwiseLaw, energy, neg_neg, mul_add, sum_add_distrib] using
+    congrArg₂ (· + ·) (mean_pairwiseScore h J hm) (mean_countPotential V hc)
+
+/-- For `n` cells with real fields `h` and real unordered-pair couplings `J`, a nonnegative
+pattern law `p` of total mass one matching the pairwise law's single-cell and pair firing
+probabilities has no greater entropy in nats. Equality holds exactly at the pairwise law,
+without any synchrony-count constraint or strict positivity hypothesis on `p`.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(4), (19);
+equality case derived by Gibbs' inequality; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem pairwiseLaw_maxEntropy (h : Fin n → ℝ) (J : CellPair n → ℝ) (p : Pattern n → ℝ)
+    (hp : ∀ s, 0 ≤ p s) (hs : ∑ s, p s = 1) (hm : MatchPairwise p (pairwiseLaw h J)) :
+    (∑ s, Real.negMulLog (p s)) ≤ ∑ s, Real.negMulLog (pairwiseLaw h J s) ∧
+      ((∑ s, Real.negMulLog (p s)) = ∑ s, Real.negMulLog (pairwiseLaw h J s) ↔
+        p = pairwiseLaw h J) := by
+  apply entropy_of_matching_score _ _ hp hs
+  simpa only [energy, neg_neg, add_zero, pairwiseLaw, kPairwiseLaw] using mean_pairwiseScore h J hm
+
+/-- For any `n`, real `h,J,V`, and real `a,b`, replacing `V(k)` by `V(k) + a k + b`
+and every field `hᵢ` by `hᵢ − a` leaves the normalized K-pairwise law unchanged at every
+pattern. A linear shift of the potential alone is not asserted to preserve the law.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Methods, “Parametrization
+of the K-pairwise model”, affine part in 0/1 coordinates;
+https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem kPairwiseLaw_affine_gauge (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ)
+    (a b : ℝ) : kPairwiseLaw (fun i => h i - a) J (fun k => V k + a * (k.val : ℝ) + b) =
+      kPairwiseLaw h J V := by
+  have shift (s : Pattern n) :
+      -energy (fun i => h i - a) J (fun k => V k + a * (k.val : ℝ) + b) s =
+      -energy h J V s + b := by
+    simp only [energy, neg_neg, pairwiseScore, sum_sub_distrib, sum_const, nsmul_eq_mul, spikeCount]
+    ring
+  funext s
+  simpa only [kPairwiseLaw, shift] using Real.softmax_add_const (fun t => -energy h J V t) b s
+
+/-- Fix `n`, real fields, real pair couplings and a real count potential. If `i` is not in the
+set `s` of firing cells among its neighbors, the conditional probability that `i` fires given
+all the other cells is `q(s∪{i}) / (q(s∪{i}) + q(s))`. It is the logistic function of `hᵢ`
+plus the couplings from `i` to cells in `s`, plus `V(|s|+1) − V(|s|)`. With `V = 0` this
+reduces to the pairwise effective field. The other cells' states are fixed, not marginalized.
+
+Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (19)–(20), (25)–(26);
+log odds derived here in 0/1 coordinates; https://doi.org/10.1371/journal.pcbi.1003408. -/
+theorem conditional_spike_probability (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ)
+    (i : Fin n) (s : Pattern n) (hi : i ∉ s) :
+    kPairwiseLaw h J V (insert i s) / (kPairwiseLaw h J V (insert i s) + kPairwiseLaw h J V s) =
+      Real.sigmoid (h i + (∑ e : CellPair n, if (e.val.1 = i ∧ e.val.2 ∈ s) ∨
+        (e.val.1 ∈ s ∧ e.val.2 = i) then J e else 0) + V (spikeCount (insert i s)) -
+        V (spikeCount s)) := by
+  let incident (e : CellPair n) : ℝ := if (e.val.1 = i ∧ e.val.2 ∈ s) ∨
+    (e.val.1 ∈ s ∧ e.val.2 = i) then J e else 0
+  have splitPair (e : CellPair n) :
+      (if e.val.1 ∈ insert i s ∧ e.val.2 ∈ insert i s then J e else 0) =
+        (if e.val.1 ∈ s ∧ e.val.2 ∈ s then J e else 0) + incident e := by
+    have hne : e.val.1 ≠ e.val.2 := ne_of_lt e.property
+    simp only [incident, mem_insert]
+    split_ifs <;> first | rfl | simp_all | grind
+  let d := h i + (∑ e, incident e) + V (spikeCount (insert i s)) - V (spikeCount s)
+  have hd : energy h J V s - energy h J V (insert i s) = d := by
+    simp only [energy, pairwiseScore, sum_insert hi, splitPair, sum_add_distrib, d]
+    ring
+  let q := kPairwiseLaw h J V
+  have hq (t : Pattern n) : 0 < q t := kPairwiseLaw_pos h J V t
+  have odds : q s / q (insert i s) = Real.exp (-d) := by
+    rw [← Real.exp_log (div_pos (hq s) (hq (insert i s))),
+      Real.log_div (hq s).ne' (hq (insert i s)).ne']
+    congr 1
+    simp only [q, kPairwiseLaw, Real.log_softmax]
+    linarith [hd]
+  change q (insert i s) / (q (insert i s) + q s) = Real.sigmoid d
+  rw [Real.sigmoid_def, ← odds]
+  field_simp [(hq (insert i s)).ne', (add_pos (hq (insert i s)) (hq s)).ne']
+
+end NeuralSpiking
