@@ -15,9 +15,11 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Linear erasure completion by eliminating erased columns
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.16, p. 47.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.16, p. 47 asks for an $O(n^3)$ algorithm for fewer
+than $d$ erasures over a finite field. Here correctness of a parity-check elimination solver is
+proved, not its running time.
 -/
 
 public section
@@ -120,10 +122,11 @@ pivot row. A column with no pivot is assigned zero. Back-substitute, add the cor
 $S$, and check every row of $H$. Return the corrected word only if its syndrome is zero, and
 otherwise return `none`. The field need not be finite; the algorithm never enumerates its values.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.16, p. 47 (completion and inconsistency
-detection). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.16, p. 47 asks for completion or failure below
+distance $d$. First-pivot column elimination, assignment of free variables to zero, and the
+final syndrome check specify the solver used here over a general field. -/
 def decode (H : Matrix (Fin m) (Fin n) F) (S : Finset (Fin n)) (v : Fin n → F) :
     Option (Fin n → F) :=
   let w := v + correction H S v
@@ -163,9 +166,11 @@ the number of erased columns in $S$ is less than the minimum Hamming distance of
 code. Then the columns indexed by $S$ form a linearly independent family. Indeed, a relation
 would extend by zero to a codeword supported on the erased coordinates.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.16, p. 47 (erasure uniqueness criterion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.16, p. 47 notes uniqueness below the minimum
+distance. Here that fact is expressed through independence of the erased columns of the
+parity-check matrix. -/
 theorem independent_of_short (H : Matrix (Fin m) (Fin n) F) (S : Finset (Fin n))
     (hs : (S.card : ℕ∞) < (ofParityCheck H).minDist) :
     LinearIndependent F (H.submatrix id (Subtype.val : S → Fin n)).col := by
@@ -187,9 +192,12 @@ returns `none` exactly when no completion exists, and every returned word is a c
 If $|S|$ is less than the minimum distance of the kernel code, the solver returns any proposed
 word exactly when it is a completion. The entries of $v$ on $S$ may be arbitrary placeholders.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.16, p. 47 (correctness, not an operation count).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.16, p. 47 asks for finite-field decoding with
+fewer than $d$ erasures in cubic time. Here the solver detects inconsistency for any mask over
+any field with decidable equality; below distance it returns the unique completion. No
+operation count is proved.
 -/
 theorem decode_spec (H : Matrix (Fin m) (Fin n) F) (S : Finset (Fin n)) (v : Fin n → F) :
     let ok (w : Fin n → F) := w ∈ ofParityCheck H ∧ ∀ i ∉ S, w i = v i
