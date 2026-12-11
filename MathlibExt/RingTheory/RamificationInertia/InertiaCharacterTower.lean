@@ -46,8 +46,13 @@ of `B`.
 
 With `B = 𝒪_M` and `C = 𝒪_L` for complete discretely valued fields `L ⊇ M ⊇ K`, `G = Gal(L/K)`
 and `H = Gal(M/K)` acting on `𝒪_L` and `𝒪_M`, and `φ` the restriction `s ↦ s|_M`, this is the
-first assertion of the Stacks Project, Lemma 15.114.11 (Tag 0BU7), that restriction maps `G_0`
-into `G'_0`; the statement for local rings and any compatible `φ` is derived here. -/
+first assertion of the page: restriction maps `G_0` into `G'_0`.
+
+Source: the Stacks Project, Lemma 15.114.11 (Tag 0BU7) and its proof, for a discrete valuation
+ring `A` with fraction field `K` and a tower `M/L/K` with `M/K` and `L/K` finite Galois (the
+source's `M/L/K` being `L/M/K` here): the canonical surjection `Gal(M/K) → Gal(L/K)` maps the
+inertia group `I'` into the inertia group `I`. The statement for a local homomorphism of local
+rings, any groups acting by ring automorphisms and any compatible `φ` is derived here. -/
 theorem map_mem_ramificationGroup_zero {B C : Type*} [CommRing B] [IsLocalRing B]
     [CommRing C] [IsLocalRing C] [Algebra B C] [IsLocalHom (algebraMap B C)]
     {G H : Type*} [Group G] [Group H] [MulSemiringAction G C] [MulSemiringAction H B]
@@ -74,10 +79,18 @@ inertia group `H_0` of `B` (`Ideal.map_mem_ramificationGroup_zero`),
 With `A = 𝒪_K`, `B = 𝒪_M` and `C = 𝒪_L` for complete discretely valued fields `L ⊇ M ⊇ K`
 whose residue fields are perfect of characteristic `p > 0`, with `L/K` and `M/K` finite Galois,
 `G = Gal(L/K)` and `H = Gal(M/K)` acting on `𝒪_L` and `𝒪_M`, and `φ` the restriction
-`s ↦ s|_M`, this is `θ_0^{M/K}(s|_M) = θ_0^{L/K}(s) ^ (e(L/K) / e(M/K))` in `k_L ⊇ k_M`: the
-case of the Stacks Project, Lemma 15.114.11 (Tag 0BU7), for complete discretely valued fields,
-the source's `M/L/K` being `L/M/K` here. The statement without completeness, perfect residue
-fields, the Galois and finiteness hypotheses, and for any compatible `φ`, is derived here. -/
+`s ↦ s|_M`, this is the page's statement `θ_0^{M/K}(s|_M) = θ_0^{L/K}(s) ^ (e(L/K) / e(M/K))` in
+`k_L ⊇ k_M`.
+
+Source: the Stacks Project, Lemma 15.114.11 (Tag 0BU7) and its proof, for a discrete valuation
+ring `A` with fraction field `K` and a tower `M/L/K` with `M/K` and `L/K` finite Galois (the
+source's `M/L/K` being `L/M/K` here): the second diagram commutes, so for `σ'` in the inertia
+group `I'` and its restriction `σ` in `I`, `θ(σ) = θ'(σ') ^ (e'/e)`, where `e'` and `e` are the
+ramification indices of `A → C_𝔪'` and `A → B_𝔪`; the characters `θ'` and `θ`, sending `σ` to
+the residue of `σ(π)/π` for a uniformizer `π`, are defined in the proof of Lemma 15.114.5
+(Tag 09EE). The statement for a tower of discrete valuation rings without fraction fields, the
+Galois and finiteness hypotheses, for any groups acting by ring automorphisms and any compatible
+`φ`, is derived here. -/
 theorem residueFieldMap_ramificationGroupZeroResidueHom_eq_pow
     {A B C : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
     [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
