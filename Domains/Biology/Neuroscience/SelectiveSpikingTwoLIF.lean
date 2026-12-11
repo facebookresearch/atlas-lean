@@ -65,14 +65,16 @@ noncomputable def TwoArc.voltage (p : TwoArc) (a b x t : ℝ) : ℝ :=
   if t ≤ p.switch then v t else arc a (b * p.right / a) (v p.switch) (t - p.switch)
 
 /-- For two cells with rates `a₁,a₂`, sensitivities `b₁,b₂`, initial voltages `x,y`, and the
-same schedule `p`, a selective first hit at `T` means: `T ≥ 0`, the input is measurable and
-in `[0,U]` throughout `[0,T]`, the second voltage stays at most `G` throughout `[0,T]`,
-and the first voltage equals `θ` at `T` and is strictly below `θ` on `[0,T)`. For `G < θ`
-this rules out the second cell spiking, including at the terminal time.
+same schedule `p`, a selective first hit at `T` requires `p.switch ≥ 0` and `T ≥ 0`.
+The input is measurable and in `[0,U]` throughout `[0,T]`, the second voltage stays at most `G`
+throughout `[0,T]`, and the first voltage equals `θ` at `T` and is strictly below `θ` on `[0,T)`.
+For `G < θ` the second cell stays below threshold up to and including the pre-impulse value at `T`.
+No synaptic kick is modeled here. For post-kick safety, Eq. (10) instead takes
+`G < θ - supₜ ρ_syn(t)`, where the supremum bounds the voltage jump in the second cell.
 
-Sources: Nandi et al. (2017), doi:10.1186/s13408-017-0053-5, Problem 1, Eqs. (7)–(11). -/
+Sources: Nandi et al. (2017), doi:10.1186/s13408-017-0053-5, Problem 1, Eqs. (7), (10)–(11). -/
 def TwoArc.SelectiveHit (p : TwoArc) (a₁ b₁ a₂ b₂ x y U G θ T : ℝ) : Prop :=
-  0 ≤ T ∧ Measurable p.current ∧
+  0 ≤ p.switch ∧ 0 ≤ T ∧ Measurable p.current ∧
     (∀ t ∈ Icc 0 T, p.current t ∈ Icc 0 U ∧ p.voltage a₂ b₂ y t ≤ G) ∧
     p.voltage a₁ b₁ x T = θ ∧ ∀ t ∈ Ico 0 T, p.voltage a₁ b₁ x t < θ
 
@@ -161,7 +163,7 @@ theorem fullInput_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
   let p : TwoArc := ⟨T, U, U⟩
   change p.SelectiveHit _ _ _ _ _ _ _ _ _ T
   obtain ⟨hT, hend, hpre⟩ := arc_hit ha₁ hx hE
-  refine ⟨hT.le, current_measurable p, ?_, (voltage_left p a₁ b₁ x le_rfl).trans hend, ?_⟩
+  refine ⟨hT.le, hT.le, current_measurable p, ?_, (voltage_left p a₁ b₁ x le_rfl).trans hend, ?_⟩
   · intro t ht
     refine ⟨?_, ?_⟩
     · simpa only [p, TwoArc.current, ite_self] using (show U ∈ Icc 0 U from ⟨hU, le_rfl⟩)
@@ -219,7 +221,7 @@ theorem boundaryArc_firstHit {a₁ b₁ a₂ b₂ x y U G θ : ℝ}
     rw [hgs, heq]; simp [arc]
   have hleft (t : ℝ) (ht : t < s) (h0 : 0 ≤ t) : p.voltage a₂ b₂ y t < G :=
     (voltage_left p a₂ b₂ y ht.le).trans_lt (hbefore t h0 ht)
-  refine ⟨⟨by linarith, current_measurable p, ?_, ?_, ?_⟩, hguard, ?_⟩
+  refine ⟨⟨hs.le, add_nonneg hs.le hd.le, current_measurable p, ?_, ?_, ?_⟩, hguard, ?_⟩
   · intro t ht
     by_cases h : t < s
     · change (if t < s then U else c) ∈ Icc 0 U ∧ _
@@ -291,7 +293,8 @@ private theorem faster_hit :
     (by norm_num [p])
   have hm₂ := arc_mono (a := (1 : ℝ)) (E := 2 * p.right / 1) (x := 2 / 3) (by norm_num)
     (by norm_num [p])
-  refine ⟨(log_pos (by norm_num : (1 : ℝ) < 3 / 2)).le, current_measurable p, ?_, ?_, ?_⟩
+  have hs₀ : 0 ≤ p.switch := (log_pos (by norm_num : (1 : ℝ) < 9 / 8)).le
+  refine ⟨hs₀, (log_pos (by norm_num : (1 : ℝ) < 3 / 2)).le, current_measurable p, ?_, ?_, ?_⟩
   · intro t ht
     constructor
     · unfold TwoArc.current; split <;> norm_num [p]
