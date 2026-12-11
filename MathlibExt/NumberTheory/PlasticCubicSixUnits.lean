@@ -50,7 +50,7 @@ is positive at a real embedding of $K$. The six numbers $t,t-1,t^2-1,t^3-1,(t-2)
 and $(2t-1)^2/(t+5)$ are powers of the unit $t$ with respective exponents $1,-4,-1,1,-8,-3$.
 They generate precisely its cyclic subgroup of integral units, which excludes $-1$.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §5, Exercise 23, p. 64. The formulation in any containing number field is derived here. -/
 public theorem plastic_cubic_six_units {K : Type*} [Field K] [NumberField K]
     (t : 𝓞 K) (ht : t ^ 3 = t + 1) (σ : K →+* ℝ) (hpos : 0 < σ (t : K)) :
