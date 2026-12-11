@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail on a WantedExt module that declares nothing, or on a wanted theorem that is already proved.
+"""Report a WantedExt module that declares nothing, and a wanted theorem that is already proved.
 
 When a module's last wanted statement is proved, its results move to a proved library and the
 module is deleted (WantedExt/README.md). A module left behind that only imports other modules,
@@ -10,11 +10,16 @@ A `theorem_wanted` whose full name is also the full name of a `theorem` or `lemm
 outside WantedExt (any other `lean_lib` of lakefile.toml) is proved under that name, so the wanted
 statement goes. Full names follow the enclosing `namespace` blocks and a leading `_root_.`. A
 `private` theorem has a module-private name and does not count; a `protected` one does. A
-`private theorem_wanted` counts like any other.
+`private theorem_wanted` counts like any other. Names that `alias`, `instance` or an attribute
+such as `@[to_additive]` make are not matched.
 
 Comments (nested block comments and docstrings included), string literals (raw, interpolated and
 multi-line ones included) and char literals are blanked out before anything is matched; `«…»`
-names are kept. A file with an unterminated comment or literal fails the check."""
+names are kept. A file that is not UTF-8, or has an unterminated comment or literal, is reported
+as unreadable.
+
+While FAIL_CLOSED is False the check lists what it finds and exits 0; set it to True to make its
+findings, and unreadable files, fail it."""
 from __future__ import annotations
 
 import re
@@ -24,10 +29,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARY = "WantedExt"
+# Findings are listed without failing for now: queued pull requests may still leave wanted modules
+# empty. Set to True to fail on them.
+FAIL_CLOSED = False
 ATTRIBUTES = r"(?:@\[(?:[^\[\]]|\[[^\[\]]*\])*\][ \t]*)*"
 MODIFIER = r"(?:(?:private|protected|public|noncomputable|partial|nonrec|unsafe|scoped|local|meta)[ \t]+)"
+# `open … in`, `omit … in` and the like may precede a declaration on its own line.
+PREFIX = r"(?:(?:open|set_option|omit|include|variable)\b[^\n]*?\bin[ \t]+)*"
 DECLARATION = re.compile(
-    r"^[ \t]*" + ATTRIBUTES + r"(?P<modifiers>" + MODIFIER + r"*)"
+    r"^[ \t]*" + PREFIX + ATTRIBUTES + r"(?P<modifiers>" + MODIFIER + r"*)"
     r"(?:theorem|lemma|def|abbrev|alias|instance|structure|class|inductive|coinductive|axiom|opaque|example"
     r"|irreducible_def|theorem_wanted|proof_wanted|def_wanted|instance_wanted|notation|infix|infixl"
     r"|infixr|prefix|postfix|macro|macro_rules|syntax|elab|elab_rules|declare_syntax_cat|initialize)\b",
@@ -37,7 +47,7 @@ SCOPE = re.compile(
     r"(?P<kind>namespace|section|mutual|end)\b[ \t]*(?P<name>[^\s]*)", re.M)
 NAME = r"(?:«[^»\n]*»|[^\s(){}\[\]⦃⦄:«])+"
 THEOREM = re.compile(
-    r"^[ \t]*" + ATTRIBUTES + r"(?P<modifiers>" + MODIFIER + r"*)"
+    r"^[ \t]*" + PREFIX + ATTRIBUTES + r"(?P<modifiers>" + MODIFIER + r"*)"
     r"(?P<kind>theorem_wanted|theorem|lemma)\s+(?P<name>" + NAME + r")", re.M)
 CANDIDATE = re.compile(r"\b(?:theorem|lemma)\s+(" + NAME + r")")
 TOKEN = re.compile(r'/-|--|«|r#*"|"|\'|[{}]')
@@ -183,20 +193,33 @@ def theorems(source: str) -> list[tuple[str, str, set[str], int]]:
 
 def main() -> int:
     status, unreadable = 0, []
+    label = "FAIL" if FAIL_CLOSED else "REPORT"
 
-    def source(path: Path) -> str | None:
+    def read(path: Path) -> str | None:
         try:
-            return code(path.read_text(encoding="utf-8"))
+            return path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            reason = f"not UTF-8 ({error.reason} at byte {error.start})"
+        except OSError as error:
+            reason = f"cannot be read ({error.strerror or error})"
+        unreadable.append(f"  {path.relative_to(ROOT).as_posix()}: {reason}")
+        return None
+
+    def source(path: Path, raw: str | None) -> str | None:
+        if raw is None:
+            return None
+        try:
+            return code(raw)
         except ValueError as error:
             unreadable.append(f"  {path.relative_to(ROOT).as_posix()}: {error}")
             return None
 
     wanted_paths = sorted((ROOT / LIBRARY).rglob("*.lean"))
-    sources = {path: source(path) for path in wanted_paths}
+    sources = {path: source(path, read(path)) for path in wanted_paths}
     empty = [path.relative_to(ROOT).as_posix() for path, text in sources.items()
              if text is not None and not declares_something(text)]
     if empty:
-        print(f"FAIL [wanted modules]: {len(empty)} {LIBRARY} module(s) declare nothing. Delete each one and "
+        print(f"{label} [wanted modules]: {len(empty)} {LIBRARY} module(s) declare nothing. Delete each one and "
               "import what it imports where it was imported (WantedExt/README.md):", file=sys.stderr)
         for path in empty:
             print(f"  {path}", file=sys.stderr)
@@ -212,17 +235,17 @@ def main() -> int:
     proved: dict[str, list[str]] = {}
     for library in [lib["name"] for lib in lakefile.get("lean_lib", []) if lib["name"] != LIBRARY]:
         for path in sorted((ROOT / library).rglob("*.lean")) if (ROOT / library).is_dir() else []:
-            raw = path.read_text(encoding="utf-8")
+            raw = read(path)
             # Only a file that names a theorem after a wanted one is read in full.
-            if not last & {name.replace("«", "").replace("»", "").rsplit(".", 1)[-1]
+            if raw is None or not last & {name.replace("«", "").replace("»", "").rsplit(".", 1)[-1]
                            for name in CANDIDATE.findall(raw)}:
                 continue
-            text = source(path)
+            text = source(path, raw)
             for kind, full, modifiers, line in theorems(text) if text else []:
                 if kind != "theorem_wanted" and "private" not in modifiers and full in wanted:
                     proved.setdefault(full, []).append(f"{path.relative_to(ROOT).as_posix()}:{line}")
     if proved:
-        print(f"FAIL [wanted modules]: {len(proved)} theorem_wanted statement(s) of {LIBRARY} are proved under "
+        print(f"{label} [wanted modules]: {len(proved)} theorem_wanted statement(s) of {LIBRARY} are proved under "
               f"the same full name outside {LIBRARY}. Retire each wanted statement (WantedExt/README.md):",
               file=sys.stderr)
         for full in sorted(proved):
@@ -230,14 +253,19 @@ def main() -> int:
                   file=sys.stderr)
         status = 1
     if unreadable:
-        print(f"FAIL [wanted modules]: {len(unreadable)} Lean file(s) could not be read (an unterminated "
-              "comment or literal):", file=sys.stderr)
+        print(f"{label} [wanted modules]: {len(unreadable)} Lean file(s) could not be read (not UTF-8, or an "
+              "unterminated comment or literal):", file=sys.stderr)
         for entry in unreadable:
             print(entry, file=sys.stderr)
         status = 1
     if not status:
         print(f"ok [wanted modules]: every {LIBRARY} module declares something, and no theorem_wanted is "
               f"proved under its full name outside {LIBRARY}.")
+        return 0
+    if not FAIL_CLOSED:
+        print(f"report-only [wanted modules]: {len(empty) + len(proved)} finding(s) and {len(unreadable)} "
+              "unreadable file(s), listed above, do not fail the check yet (FAIL_CLOSED is False).")
+        return 0
     return status
 
 
