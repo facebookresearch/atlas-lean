@@ -87,6 +87,49 @@ example : 0 < (Delimitation.stop tree).proposal cut ∧ 0 < cut.proposal (.stop 
   ⟨Delimitation.proposal_pos_of_neighbor (.inl .root),
     Delimitation.proposal_pos_of_neighbor (.inr .root)⟩
 
+-- A positive-weight proposal on the four-tip tree can actually be accepted.
+example : 0 < (Delimitation.stop tree).acceptance cut := by
+  have n : (branchLengths tree).card = 6 := by norm_num [tree, cherry, branchLengths]
+  have weight (d : Delimitation tree) (hk : d.rateCount .multi + 1 < 6) : 0 < d.correctedWeight := by
+    simp [Delimitation.correctedWeight, Delimitation.aicc, n, hk, Real.exp_pos]
+  have hw₁ : 0 < (Delimitation.stop tree).correctedWeight := weight _ (by
+    norm_num [tree, cherry, Delimitation.rateCount, Delimitation.blocks, Delimitation.speciation,
+      Delimitation.species, branchLengths])
+  have hw₂ : 0 < cut.correctedWeight := weight _ (by
+    norm_num [cut, tree, cherry, Delimitation.rateCount, Delimitation.blocks, Delimitation.speciation,
+      Delimitation.species, branchLengths])
+  exact lt_min zero_lt_one (mul_pos (div_pos hw₂ hw₁) (div_pos
+    (Delimitation.proposal_pos_of_neighbor (.inr .root))
+    (Delimitation.proposal_pos_of_neighbor (.inl .root))))
+
+-- A two-tip tree has just two cuts. Each has one legal move and one unavailable move type.
+example : let root : Delimitation (cherry 1) := .stop _
+    let full : Delimitation (cherry 1) := .split (.stop _) (.stop _)
+    root.proposal full = 1 / 2 ∧ root.proposal root = 1 / 2 ∧
+      full.proposal root = 1 / 2 ∧ full.proposal full = 1 / 2 := by
+  classical
+  dsimp only
+  let z : Delimitation (cherry 1) := .stop _
+  let o : Delimitation (cherry 1) := .split (.stop _) (.stop _)
+  change z.proposal o = _ ∧ z.proposal z = _ ∧ o.proposal z = _ ∧ o.proposal o = _
+  have hall : Delimitation.allCuts (cherry 1) = {z, o} := by
+    simp [cherry, Delimitation.allCuts, z, o]
+  have hzz : ¬ z.SplitMove z := by intro h; cases h
+  have hoz : ¬ o.SplitMove z := by intro h; cases h
+  have hzo : z.SplitMove o := .root
+  have hoo : ¬ o.SplitMove o := by
+    intro h
+    cases h with
+    | left _ h => cases h
+    | right _ h => cases h
+  have hne : o ≠ z := by intro h; cases h
+  norm_num [Delimitation.proposal, Delimitation.moveMass, Delimitation.moveTargets, hall,
+    Finset.filter_insert, hzz, hoz, hzo, hoo, hne, Ne.symm hne]
+
+-- No moves exist at a single tip: the entire row mass stays there.
+example (a : Unit) : (Delimitation.stop (.leaf a)).proposal (.stop _) = 1 := by
+  simpa [Delimitation.allCuts] using (Delimitation.proposal_stochastic (.stop (.leaf a))).2
+
 -- Skipping the intermediate cut and splitting a grandchild too is not a single move.
 private def twoSplits : Delimitation tree := .split (.split (.stop _) (.stop _)) (.stop _)
 
