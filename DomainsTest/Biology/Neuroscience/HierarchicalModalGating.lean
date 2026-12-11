@@ -31,3 +31,22 @@ example : generator top (fun _ => kinetics) entry ⟨false, 0, 1⟩ ⟨false, 0,
 example : generator top (fun _ => kinetics) entry ⟨false, 0, 0⟩ ⟨false, 0, 0⟩ = -5 := by
   norm_num [generator, withinMode, top, kinetics, Matrix.one_apply, Matrix.kronecker_apply,
     Matrix.submatrix]
+
+-- A within-mode change of top phase leaves the gating state alone. A change of mode
+-- restarts it even when the destination has a different number of gating states.
+private def phases : Bool → ℕ := fun i => if i then 1 else 2
+private def gates : Bool → ℕ := fun i => if i then 2 else 1
+
+private def phaseRates : Matrix (Σ i, Fin (phases i)) (Σ i, Fin (phases i)) ℚ :=
+  fun x y => if x = y then -2 else 1
+
+private def reset : (i : Bool) → Fin (gates i) → ℚ
+  | false, _ => 1
+  | true, l => if l = 0 then 1/3 else 2/3
+
+example : generator phaseRates (fun _ => 0) reset ⟨false, 0, 0⟩ ⟨false, 1, 0⟩ = 1 := by
+  norm_num [generator, withinMode, Matrix.one_apply, Matrix.submatrix, phaseRates, phases, gates,
+    Matrix.kronecker_apply]
+
+example : blockProduct (m := phases) (fun _ => (1/3 : ℚ)) reset ⟨true, 0, 1⟩ = 2/9 := by
+  norm_num [blockProduct, reset]

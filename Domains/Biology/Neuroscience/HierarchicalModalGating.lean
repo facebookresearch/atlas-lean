@@ -52,7 +52,8 @@ nonnegative rows of mass one.
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Definition 2.5,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
 def generator [DecidableEq ι] [Semiring K] (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) K)
-    (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K) : Matrix (Σ i, Fin (m i) × Fin (n i)) (Σ i, Fin (m i) × Fin (n i)) K :=
+    (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K) :
+    Matrix (Σ i, Fin (m i) × Fin (n i)) (Σ i, Fin (m i) × Fin (n i)) K :=
   fun ⟨i, x⟩ ⟨j, y⟩ => if h : j = i then
     withinMode (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i) x (h ▸ y)
   else M ⟨i, x.1⟩ ⟨j, y.1⟩ * p j y.2
@@ -63,7 +64,8 @@ nonnegative and separately normalized. Multiplication alone suffices for this fo
 
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Definition 2.6,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
-def blockProduct [Mul K] (v : (Σ i, Fin (m i)) → K) (w : ∀ i, Fin (n i) → K) : (Σ i, Fin (m i) × Fin (n i)) → K :=
+def blockProduct [Mul K] (v : (Σ i, Fin (m i)) → K) (w : ∀ i, Fin (n i) → K) :
+    (Σ i, Fin (m i) × Fin (n i)) → K :=
   fun x => v ⟨x.1, x.2.1⟩ * w x.1 x.2.2
 
 section Algebra
@@ -93,7 +95,8 @@ private theorem within_row {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
 variable [Fintype ι] [DecidableEq ι] (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) K)
     (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K)
 
-private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 = 0) (v : (Σ i, Fin (m i)) → K) :
+private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 = 0)
+    (v : (Σ i, Fin (m i)) → K) :
     generator M Q p *ᵥ (fun x : (Σ i, Fin (m i) × Fin (n i)) => v ⟨x.1, x.2.1⟩) =
       fun x : (Σ i, Fin (m i) × Fin (n i)) => (M *ᵥ v) ⟨x.1, x.2.1⟩ := by
   funext ⟨i, x⟩
@@ -102,15 +105,17 @@ private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 
   intro j _
   by_cases h : j = i
   · subst j
-    simpa [generator, mulVec, dotProduct, hQ, submatrix] using
-      (within_col (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i)
-        (fun b => v ⟨i,b⟩) 1 x)
+    have e := within_col (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i)
+      (fun b => v ⟨i,b⟩) 1 x
+    rw [hQ] at e
+    simpa [generator, mulVec, dotProduct, submatrix] using e
   · simp only [generator, dite_eq_right h, Fintype.sum_prod_type]
     apply Finset.sum_congr rfl
     intro b _
     simp_rw [mul_right_comm (M _ _) (p j _) (v _), ← Finset.mul_sum, hp, mul_one]
 
-private theorem product_row (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, p i ᵥ* Q i = 0) (v : (Σ i, Fin (m i)) → K) :
+private theorem product_row (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, p i ᵥ* Q i = 0)
+    (v : (Σ i, Fin (m i)) → K) :
     blockProduct v p ᵥ* generator M Q p = blockProduct (v ᵥ* M) p := by
   funext ⟨j, y⟩
   simp only [blockProduct, vecMul, dotProduct, Fintype.sum_sigma, Finset.sum_mul]
@@ -161,7 +166,6 @@ theorem lift_rightEigenvector (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *�
   · funext ⟨i,a⟩
     have hi : Nonempty (Fin (n i)) := by
       by_contra! hempty
-      haveI := hempty
       simpa using hp i
     exact congrFun hz ⟨i, a, hi.some⟩
   · rw [lift_col M Q p hp hQ, he]
@@ -195,7 +199,8 @@ theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ η : K} (hη : η �
     have e := dotProduct_mulVec w (Q i) (1 : Fin (n i) → K)
     rw [hQ, ew] at e
     simpa [dotProduct, Pi.smul_apply, ← Finset.mul_sum, hη] using e.symm
-  let z : (Σ i, Fin (m i) × Fin (n i)) → K := fun ⟨j,y⟩ => if h : j = i then u (h ▸ y.1) * w (h ▸ y.2) else 0
+  let z : (Σ i, Fin (m i) × Fin (n i)) → K := fun ⟨j,y⟩ =>
+    if h : j = i then u (h ▸ y.1) * w (h ▸ y.2) else 0
   refine (spectrum_iff_left _ _).mpr ⟨z, ?_, ?_⟩
   · obtain ⟨a, ha⟩ := Function.ne_iff.mp hu
     obtain ⟨k, hk⟩ := Function.ne_iff.mp hw
@@ -207,7 +212,7 @@ theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ η : K} (hη : η �
       · subst j
         have e := within_row (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i) u w y
         rw [eu, ew] at e
-        simpa [z, generator, vecMul, dotProduct, add_mul, mul_assoc, mul_left_comm] using e
+        simpa [z, generator, vecMul, dotProduct, add_mul, mul_add, mul_assoc, mul_left_comm] using e
       · simp only [z, generator, dite_eq_left rfl, dite_eq_right h, Pi.smul_apply, smul_zero,
           Fintype.sum_prod_type]
         apply Finset.sum_eq_zero
@@ -307,8 +312,12 @@ theorem evolve_blockProduct (hp : ∀ i, ∑ k, p i k = 1) (hQ : ∀ i, p i ᵥ*
   have e := exp_lift (generator M Q p)ᵀ Mᵀ
     (fun x : (Σ i, Fin (m i) × Fin (n i)) => (⟨x.1,x.2.1⟩ : Σ i, Fin (m i)))
     (fun x => p x.1 x.2.2)
-    (fun z => by simpa only [blockProduct, mulVec_transpose] using product_row M Q p hp hQ z) v t
-  simpa only [← transpose_smul, exp_transpose, mulVec_transpose, blockProduct] using e
+    (fun z => by
+      have hz := product_row M Q p hp hQ z
+      unfold blockProduct at hz
+      simpa only [mulVec_transpose] using hz) v t
+  unfold blockProduct
+  simpa only [← transpose_smul, exp_transpose, mulVec_transpose] using e
 
 /-- For finite real matrices, assume the top row `v` is nonnegative, has sum one and
 satisfies `v M = 0`; each restart row `pᵢ` is nonnegative, has sum one and satisfies
@@ -318,7 +327,8 @@ annihilates the full generator on the left. Uniqueness is not asserted.
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.4,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
 theorem stationary_blockProduct (hp₀ : ∀ i k, 0 ≤ p i k) (hp : ∀ i, ∑ k, p i k = 1)
-    (hQ : ∀ i, p i ᵥ* Q i = 0) (v : (Σ i, Fin (m i)) → ℝ) (hv₀ : ∀ a, 0 ≤ v a)
+    (hQ : ∀ i, p i ᵥ* Q i = 0)
+    (v : (Σ i, Fin (m i)) → ℝ) (hv₀ : ∀ a, 0 ≤ v a)
     (hv : ∑ a, v a = 1) (hM : v ᵥ* M = 0) :
     (∀ x, 0 ≤ blockProduct v p x) ∧ (∑ x, blockProduct v p x = 1) ∧
       blockProduct v p ᵥ* generator M Q p = 0 := by
