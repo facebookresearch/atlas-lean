@@ -1,6 +1,6 @@
 # Winding number and null homology for a planar cycle
 
-A chain in an open set $U\subseteq\mathbb C$ is a finite integer combination of piecewise $C^1$ paths in $U$, with integrals taken by the same integer combination. Chains are equivalent if they have equal integrals against every continuous complex-valued function on $U$. A cycle is a chain equivalent to a sum of closed paths with integer coefficients. For a point $a$ off the trace of the cycle $\Gamma$ its index is
+A chain in an open set $U\subseteq\mathbb C$ is a finite integer combination of continuous paths in $U$ on compact intervals, each $C^1$ on finitely many closed pieces with nowhere-zero velocity on each piece (one-sided at its endpoints), with integrals taken by the same integer combination. Chains are equivalent if they have equal integrals against every continuous complex-valued function on $U$. A cycle is a chain equivalent to a sum of closed paths with integer coefficients. For a point $a$ off the trace of the cycle $\Gamma$ its index is
 
 $$n(\Gamma;a)=\frac{1}{2\pi i}\int_\Gamma\frac{dz}{z-a}.$$
 
@@ -14,4 +14,4 @@ The cycle is homologous to zero **in $U$** when this index is zero for every $a\
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §3.1.4, Definition 3.1.9, pp. 58–59; §3.2, Definition 3.2.5, p. 61; §§4.1–4.2, Definitions 4.1.1 and 4.2.1, pp. 94, 96.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §3.1.4, Definition 3.1.9, pp. 58–59; §3.2, Definition 3.2.5, p. 61; §§4.1–4.2, Definitions 4.1.1 and 4.2.1, pp. 94, 96. The regularity convention is Definition 3.1.1, pp. 52–53.

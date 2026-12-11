@@ -1,6 +1,6 @@
 # The argument principle with a holomorphic weight and signed indices
 
-Let $\Gamma$ be a cycle homologous to zero in an open set $U\subseteq\mathbb C$. Let $f$ be meromorphic on $U$, with isolated zeros and poles, and neither zero nor infinite on the trace. For a holomorphic function $h$ on $U$,
+Let $\Gamma$ be a cycle homologous to zero in an open set $U\subseteq\mathbb C$. Let $f$ be meromorphic on $U$, with neither a zero nor a pole on the trace. For a holomorphic function $h$ on $U$,
 
 $$\frac1{2\pi i}\int_\Gamma h(z)\frac{f'(z)}{f(z)}\,dz=\sum_a n(\Gamma;a)\,h(a)\,\operatorname{ord}_a f.$$
 
@@ -19,7 +19,7 @@ Sum over the zeros and poles with nonzero index; there are only finitely many su
 
 ## Expansion
 
-Attach the finite reduction for nonzero-index singularities and the residue theorem with arbitrary signed cycle indices used in Theorem 5.4.1, pp. 136–137 (Theorem 5.3.2, p. 132).
+Attach the finite-set reduction stated before the proof of Theorem 5.4.1: finiteness at nonzero index and passage to a smaller open set are posed as Exercises 5.4.1–2 (p. 138); Theorem 5.3.2 (p. 132) gives the signed-cycle residue sum on the reduced set.
 
 ## Related topics
 
@@ -27,4 +27,4 @@ Attach the finite reduction for nonzero-index singularities and the residue theo
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §5.4, Theorem 5.4.1 and the discussion and proof on pp. 136–137; §5.3, Theorem 5.3.2, p. 132.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §5.4, Theorem 5.4.1 and the discussion and proof on pp. 136–137; §5.3, Theorem 5.3.2, p. 132. The proofs of the two reductions are assigned in Exercises 5.4.1–2, p. 138.
