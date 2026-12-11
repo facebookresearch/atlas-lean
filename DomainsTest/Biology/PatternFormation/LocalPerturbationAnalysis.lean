@@ -115,7 +115,8 @@ example :
   let J : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; -3, -2]
   have hW : W = fun x => J *ᵥ x := by
     funext x i
-    fin_cases i <;> simp [W, J, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    fin_cases i <;> simp [W, J, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
   have hF : F = fun x => pulseBlock J 1 1 *ᵥ x := by
     funext x i
     fin_cases i <;>
