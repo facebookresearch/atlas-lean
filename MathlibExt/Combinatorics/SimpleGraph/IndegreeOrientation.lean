@@ -36,7 +36,10 @@ Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.
 noncomputable def arcPredecessors (D : V → V → Prop) (v : V) : Finset V := by
   classical exact univ.filter fun u => D u v
 
-@[simp] private theorem mem_pred {D : V → V → Prop} {u v : V} :
+/-- For a relation on a finite vertex type, membership in the predecessor finset of `v` means
+there is an arc to `v` from the given vertex.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, §3. -/
+@[simp] theorem mem_arcPredecessors {D : V → V → Prop} {u v : V} :
     u ∈ arcPredecessors D v ↔ D u v := by classical simp [arcPredecessors]
 
 /-- On a finite simple graph, `D` directs exactly its edges, is acyclic (well-founded on the
@@ -68,7 +71,7 @@ def IsDegreeCut (G : SimpleGraph V) (root : V) (d : V → ℕ) (M : Finset V)
 private theorem indegree_as_sum (D : V → V → Prop) [DecidableRel D] (v : V) :
     (arcPredecessors D v).card = ∑ u, if D u v then 1 else 0 := by
   rw [Finset.sum_boole]
-  exact congrArg Finset.card (Finset.ext fun u => by simp only [mem_pred, mem_filter, mem_univ,
+  exact congrArg Finset.card (Finset.ext fun u => by simp only [mem_arcPredecessors, mem_filter, mem_univ,
     true_and])
 
 /-- For any orientation of a finite decidable simple graph, the degree of each vertex is its
@@ -105,6 +108,28 @@ private theorem total_indegree {G : SimpleGraph V} [DecidableRel G.Adj] {D : V �
   rw [Finset.sum_add_distrib, hswap] at hh
   omega
 
+/-- In a marked edge cut of a finite simple graph, each deleted edge has exactly one marked
+endpoint, so summing cut degrees over the marked set gives the number of deleted edges.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4,
+Definition 1; the incidence count is derived here. -/
+theorem IsMarkedEdgeCut.sum_cut_degrees {G C : SimpleGraph V} {root : V} {M : Finset V}
+    (h : G.IsMarkedEdgeCut root M C) :
+    ∑ v ∈ M, (arcPredecessors C.Adj v).card = C.edgeSet.ncard := by
+  classical
+  let D u v := C.Adj u v ∧ v ∈ M
+  have ho : C.IsOrientation D := by
+    refine ⟨fun _ _ p => p.1, ?_⟩
+    intro u v a
+    have e := h.2.2.2 u v a
+    by_cases hv : v ∈ M
+    · exact Or.inl ⟨⟨a, hv⟩, fun rev => e.mp rev.2 hv⟩
+    · exact Or.inr ⟨⟨a.symm, e.mpr hv⟩, fun fwd => hv fwd.2⟩
+  have deg (v) : arcPredecessors D v = if v ∈ M then arcPredecessors C.Adj v else ∅ := by
+    ext u
+    by_cases hv : v ∈ M <;> simp [D, hv]
+  rw [← C.coe_edgeFinset, Set.ncard_coe_finset, ← total_indegree ho]
+  simp [deg]
+
 /-- For a finite simple graph, two acyclic orientations prescribing the same indegrees at
 every vertex direct every edge the same way.
 Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4,
@@ -117,18 +142,18 @@ theorem IsIndegreeOrientation.unique {G : SimpleGraph V} {d : V → ℕ} {D T : 
     | h v ih =>
       apply eq_of_subset_of_card_le _ (by simp only [h.2.2, k.2.2, le_refl])
       intro u hu
-      have huv := mem_pred.mp hu
+      have huv := mem_arcPredecessors.mp hu
       have a := h.1.1 _ _ huv
       rcases k.1.2 _ _ a with q | q
-      · exact mem_pred.mpr q.1
-      · have hv : v ∈ arcPredecessors T u := mem_pred.mpr q.1
+      · exact mem_arcPredecessors.mpr q.1
+      · have hv : v ∈ arcPredecessors T u := mem_arcPredecessors.mpr q.1
         rw [← ih u huv] at hv
         rcases h.1.2 _ _ a with z | z
-        · exact False.elim (z.2 (mem_pred.mp hv))
+        · exact False.elim (z.2 (mem_arcPredecessors.mp hv))
         · exact False.elim (z.2 huv)
   funext u v
   apply propext
-  simpa only [mem_pred] using (show u ∈ arcPredecessors D v ↔ u ∈ arcPredecessors T v by rw [eqP])
+  simpa only [mem_arcPredecessors] using (show u ∈ arcPredecessors D v ↔ u ∈ arcPredecessors T v by rw [eqP])
 
 private noncomputable def exterior (G : SimpleGraph V) (S : Finset V) (v : V) : Finset V := by
   classical exact univ.filter fun u => G.Adj u v ∧ u ∉ S
@@ -145,7 +170,7 @@ private theorem peelable_of_orientation {G : SimpleGraph V} {d : V → ℕ} {D :
   obtain ⟨v, hv, hm⟩ := h.2.1.has_min (S : Set V) hs
   refine ⟨v, hv, (h.2.2 v) ▸ card_le_card ?_⟩
   intro u hu
-  exact mem_exterior.mpr ⟨h.1.1 u v (mem_pred.mp hu), fun hS => hm u hS (mem_pred.mp hu)⟩
+  exact mem_exterior.mpr ⟨h.1.1 u v (mem_arcPredecessors.mp hu), fun hS => hm u hS (mem_arcPredecessors.mp hu)⟩
 
 private theorem peel_ranks {G : SimpleGraph V} {d : V → ℕ} (h : Peelable G d) (S : Finset V) :
     ∃ f : V → ℕ, (∀ v, f v = 0 ↔ v ∉ S) ∧ (S : Set V).InjOn f ∧
@@ -177,11 +202,11 @@ private theorem peel_ranks {G : SimpleGraph V} {d : V → ℕ} (h : Peelable G d
         apply hd.trans (card_le_card ?_)
         intro u hu
         obtain ⟨a, hu⟩ := mem_exterior.mp hu
-        exact mem_pred.mpr ⟨a, by simp [g, hu, hv]⟩
+        exact mem_arcPredecessors.mpr ⟨a, by simp [g, hu, hv]⟩
       · apply (hdeg x (mem_erase.mpr ⟨hxv, hx⟩)).trans (card_le_card ?_)
         intro u hu
-        obtain ⟨a, lt⟩ := mem_pred.mp hu
-        exact mem_pred.mpr ⟨a, by by_cases hu : u ∈ S <;> simp [g, hx, hu, lt]⟩
+        obtain ⟨a, lt⟩ := mem_arcPredecessors.mp hu
+        exact mem_arcPredecessors.mpr ⟨a, by by_cases hu : u ∈ S <;> simp [g, hx, hu, lt]⟩
 
 private theorem exists_of_peelable {G : SimpleGraph V} [DecidableRel G.Adj] {d : V → ℕ}
     (h : Peelable G d) (total : ∑ v, d v = G.edgeFinset.card) :
@@ -219,7 +244,7 @@ private theorem cut_not_peelable {G : SimpleGraph V} {root : V} {d : V → ℕ} 
     exact huS (sub ((inc _ _ (cross v hv u huS a)).2 hvm))
   have hsub : exterior G S v ⊆ arcPredecessors C.Adj v := by
     intro w hw
-    exact mem_pred.mpr (cross v hv w (mem_exterior.mp hw).2 (mem_exterior.mp hw).1)
+    exact mem_arcPredecessors.mpr (cross v hv w (mem_exterior.mp hw).2 (mem_exterior.mp hw).1)
   exact (not_lt_of_ge (hdeg.trans (card_le_card hsub))) (deg v hmark).2
 
 private theorem crossing_exists {G : SimpleGraph V} (conn : G.Preconnected) {S : Finset V}
@@ -264,7 +289,7 @@ private theorem peelable_of_no_cut {G : SimpleGraph V} (conn : G.Preconnected) {
     obtain ⟨hvs, ext⟩ := mark.mp hvm
     have eqn : arcPredecessors C.Adj v = exterior G S v := by
       ext u
-      simp only [mem_pred, mem_exterior]
+      simp only [mem_arcPredecessors, mem_exterior]
       change (G.Adj u v ∧ (u ∈ S ↔ v ∉ S)) ↔ _
       simp [hvs]
     rw [eqn]

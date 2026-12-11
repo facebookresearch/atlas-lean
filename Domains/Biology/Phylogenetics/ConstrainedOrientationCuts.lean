@@ -12,6 +12,8 @@ public import MathlibExt.Combinatorics.SimpleGraph.IndegreeOrientation
 public import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+import Mathlib.SetTheory.Ordinal.Rank
 
 /-!
 # Constrained orientation of undirected phylogenetic networks
@@ -71,8 +73,9 @@ remain adjacent exactly when they were adjacent and their pair was not the disti
 Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, Def. 1. -/
 theorem old_adj (N : RootEdgeNetwork X G) (u v : V) :
     N.subdivision.Adj (some u) (some v) ↔ G.Adj u v ∧ s(u,v) ≠ s(N.a,N.b) := by
-  simp [subdivision, sup_adj, map_adj', edge_adj]
-  exact fun h _ _ => h.ne
+  by_cases e : u = v
+  · subst v; simp
+  · simp [subdivision, sup_adj, map_adj', edge_adj, e]
 
 /-- Adjacency in the root subdivision of a finite phylogenetic network is decidable when vertex
 equality and adjacency in the original graph are decidable.
@@ -222,6 +225,16 @@ def IsReticulationCut (N : RootEdgeNetwork X G) (R : Finset V) (M : Finset (Opti
   N.subdivision.IsMarkedEdgeCut none M C ∧ M ⊆ R.map Function.Embedding.some ∧
     ∀ v ∈ M, (arcPredecessors C.Adj v).card = 1
 
+/-- In any reticulation cut of an edge-rooted finite phylogenetic network, the number of marks
+equals the number of deleted edges, since each mark meets one edge and each edge meets one mark.
+Sources: Huber et al., *Rooting for phylogenetic networks*, arXiv:1906.07430v1, Definition 2;
+*Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, Definitions 1–2. -/
+theorem IsReticulationCut.card_eq {N : RootEdgeNetwork X G} {R : Finset V}
+    {M : Finset (Option V)} {C : SimpleGraph (Option V)} (h : N.IsReticulationCut R M C) :
+    M.card = C.edgeSet.ncard := by
+  rw [← h.1.sum_cut_degrees]
+  exact (Finset.sum_congr rfl (fun v hv => h.2.2 v hv) |>.trans (by simp)).symm
+
 private theorem binary_cut_iff (N : RootEdgeNetwork X G) [DecidableEq V] (R : Finset V)
     (M : Finset (Option V)) (C : SimpleGraph (Option V)) :
     N.subdivision.IsDegreeCut none (Option.elim' 0 fun v => if v ∈ R then 2 else 1) M C ↔
@@ -302,6 +315,61 @@ theorem existsUnique_binaryOrientation_iff (N : RootEdgeNetwork X G) [DecidableE
         dsimp only [d]
         split <;> omega
     exact ⟨D, constrained_of_legal N legal hd, fun _ k => uniq _ k.1⟩
+
+/-- In a finite phylogenetic network with a fixed root edge and a constrained orientation,
+deleting every original vertex of prescribed indegree at least two leaves an undirected forest.
+This is a statement about the original graph, before subdivision of the root edge.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4,
+Proposition 1(iii) and Proposition 2(iii). -/
+theorem IsConstrainedOrientation.isAcyclic_induce {N : RootEdgeNetwork X G} {d : V → ℕ}
+    {D : Option V → Option V → Prop} (h : N.IsConstrainedOrientation d D) :
+    (G.induce {v | d v < 2}).IsAcyclic := by
+  classical
+  let : WellFounded D := h.1.2.1
+  intro start p cycle
+  let f (v : {v // d v < 2}) := WellFounded.rank D (some v.val)
+  obtain ⟨z, hz, peak⟩ := p.support.toFinset.exists_max_image f
+    ⟨start, List.mem_toFinset.mpr p.start_mem_support⟩
+  have two := cycle.ncard_neighborSet_toSubgraph_eq_two (List.mem_toFinset.mp hz)
+  obtain ⟨u, hu, v, hv, ne⟩ := Set.one_lt_ncard.mp (by omega : 1 < (p.toSubgraph.neighborSet z).ncard)
+  let lift (w : {v // d v < 2}) : Option V :=
+    if s(z.val, w.val) = s(N.a, N.b) then none else some w.val
+  have lift_inj : Function.Injective lift := by
+    intro x y eqn
+    apply Subtype.ext
+    by_cases hx : s(z.val, x.val) = s(N.a, N.b) <;> by_cases hy : s(z.val, y.val) = s(N.a, N.b)
+    · exact Sym2.congr_right.mp (hx.trans hy.symm)
+    · simp [lift, hx, hy] at eqn
+    · simp [lift, hx, hy] at eqn
+    · simpa [lift, hx, hy] using eqn
+  have parent (w : {v // d v < 2}) (hw : w ∈ p.toSubgraph.neighborSet z) :
+      lift w ∈ arcPredecessors D (some z.val) := by
+    apply mem_arcPredecessors.mpr
+    have adj : G.Adj z.val w.val := p.toSubgraph.adj_sub hw
+    by_cases e : s(z.val, w.val) = s(N.a, N.b)
+    · rw [show lift w = none by simp [lift, e]]
+      have a := (root_adj N z.val).2 ((Sym2.eq_iff.mp e).imp And.left And.left)
+      rcases h.1.1.2 _ _ a with q | q
+      · exact q.1
+      · have pos := Finset.card_pos.mpr ⟨some z.val, mem_arcPredecessors.mpr q.1⟩
+        rw [h.1.2.2] at pos
+        exact False.elim ((Nat.not_lt_zero _) pos)
+    · rw [show lift w = some w.val by simp [lift, e]]
+      have a := (old_adj N z.val w.val).2 ⟨adj, e⟩
+      rcases h.1.1.2 _ _ a with q | q
+      · have mem := p.mem_support_of_adj_toSubgraph (p.toSubgraph.symm hw)
+        exact False.elim ((not_lt_of_ge (peak w (List.mem_toFinset.mpr mem)))
+          (WellFounded.rank_lt_of_rel q.1))
+      · exact q.1
+  have le : ({lift u, lift v} : Finset (Option V)) ⊆ arcPredecessors D (some z.val) := by
+    intro w hw
+    simp only [mem_insert, mem_singleton] at hw
+    rcases hw with rfl | rfl
+    · exact parent _ hu
+    · exact parent _ hv
+  have cnt := card_le_card le
+  rw [card_pair (lift_inj.ne ne), h.1.2.2] at cnt
+  exact (not_lt_of_ge cnt) z.property
 
 /-! ### An orientable network satisfying the cardinality-only cut condition -/
 

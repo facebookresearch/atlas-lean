@@ -25,7 +25,8 @@ example : (⊤ : SimpleGraph Bool).IsIndegreeOrientation (fun v => if v then 1 e
   · intro v
     have he : arcPredecessors forward v = univ.filter (fun a : Bool => a = false ∧ v = true) := by
       ext a
-      simp only [arcPredecessors, mem_filter, mem_univ, true_and, forward]
+      rw [mem_arcPredecessors, mem_filter]
+      exact (and_iff_right (mem_univ a)).symm
     rw [he]
     cases v <;> decide
 
