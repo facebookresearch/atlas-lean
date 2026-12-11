@@ -18,5 +18,18 @@ example : step (fun x => x) 1 1 (-1) < 0 := by
 -- Three steps with a nonconstant, strictly positive habitat weight.
 example (y x : ℝ) : successive (step (fun z => 2 * Real.exp (z + 3)) 1) 2 y x =
     step (fun z => 2 * Real.exp (z + 3)) 3 y x := by
-  simpa [mul_pow, NNReal.sq_sqrt] using
-    exponential_aggregation (C := 2) (by norm_num) 1 3 (σ := 1) one_ne_zero 2 y x
+  have h := exponential_aggregation (C := 2) (by norm_num) 1 3 (σ := 1) one_ne_zero 2 y x
+  norm_num [mul_pow, NNReal.sq_sqrt] at h
+  exact h
+
+-- A smooth unbounded weight tests that the general result needs only a lower weight bound.
+example : ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ τ : NNReal, 0 < τ → (τ : ℝ) < ε → ∀ y x : ℝ,
+    |successive (step (fun z => z ^ 2 + 1) τ) 1 y x /
+      step (fun z => z ^ 2 + 1) (2 * τ) y x - 1| ≤ C * τ := by
+  have hw : deriv (fun z : ℝ => z ^ 2 + 1) = fun z => 2 * z := by
+    ext z
+    simpa using (((hasDerivAt_pow 2 z).add_const 1).deriv)
+  simpa only [one_mul, mul_pow, NNReal.sq_sqrt] using
+    two_step_asymptotic_robustness (w := fun z => z ^ 2 + 1) (by fun_prop)
+      (by rw [hw]; fun_prop) (M := 2) (L := 1) (by intro t; rw [hw]; simp)
+      (by norm_num) (by intro z; nlinarith [sq_nonneg z]) (ω := 1) one_pos

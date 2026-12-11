@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.GaussianTransitionBridge
+import MathlibExt.Probability.Distributions.GaussianCdf
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -276,6 +277,147 @@ theorem two_step_asymptotic_robustness {w : ℝ → ℝ} (hw : Differentiable �
   change _ ≤ B * ((ω : ℝ) * τ) at h
   calc
     _ ≤ B * ((ω : ℝ) * τ) := h
-    _ ≤ _ := by nlinarith [τ.2]
+    _ ≤ _ := by rw [← mul_assoc, add_mul, one_mul]; exact le_add_of_nonneg_right τ.2
+
+/-- At nonzero variance and a nonzero Gaussian mean weight at the starting point, the
+full-line step density has integral one, including when the weight takes both signs.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14). -/
+theorem step_integral {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) {y : ℝ}
+    (hy : normalizer w v y ≠ 0) : ∫ x, step w v y x = 1 := by
+  have h := integral_gaussianReal_eq_integral_smul (μ := y) (f := w) hv
+  change normalizer w v y = ∫ z, gaussianPDFReal y v z * w z at h
+  simp only [step, integral_div, ← h, div_self hy]
+
+/-- For a nonzero variance and an affine weight nonzero at the start `y`, the full-line
+normalized density is nonnegative everywhere exactly when the slope is zero.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, discussion of equation (23);
+the characterization on the whole line is derived here. -/
+theorem affine_nonnegative_iff {a b y : ℝ} {v : ℝ≥0} (hv : v ≠ 0) (hy : a * y + b ≠ 0) :
+    (∀ x, 0 ≤ step (fun t => a * t + b) v y x) ↔ a = 0 := by
+  constructor
+  · intro h
+    by_contra ha
+    let x := (-(a * y + b) - b) / a
+    have hx : a * x + b = -(a * y + b) := by dsimp [x]; field_simp; ring
+    have hf := h x
+    rw [step, affine_normalizer, hx, mul_neg, neg_div, mul_div_cancel_right₀ _ hy] at hf
+    linarith [gaussianPDFReal_pos y v x hv]
+  · rintro rfl x
+    have hb : b ≠ 0 := by simpa using hy
+    simpa [step, affine_normalizer, hb] using gaussianPDFReal_nonneg y v x
+
+private def positivePart (z : ℝ) := max z 0
+
+private theorem positivePart_le_mean (y : ℝ) (v : ℝ≥0) :
+    positivePart y ≤ normalizer positivePart v y := by
+  have hi : Integrable (fun z : ℝ => z) (gaussianReal y v) :=
+    (memLp_id_gaussianReal 1).integrable (by norm_num)
+  apply max_le
+  · rw [← integral_id_gaussianReal (μ := y) (v := v)]
+    change _ ≤ ∫ z, positivePart z ∂gaussianReal _ _
+    convert integral_mono hi hi.pos_part (fun z => le_max_left z 0) using 1
+    simp
+  · exact integral_nonneg fun z => le_max_right z 0
+
+private theorem positivePart_normalizer_shift (y : ℝ) (v : ℝ≥0) :
+    normalizer positivePart v y = ∫ z, positivePart (z + y) ∂gaussianReal 0 v := by
+  have h : gaussianReal y v = (gaussianReal 0 v).map (· + y) := by
+    rw [gaussianReal_map_add_const, zero_add]
+  rw [normalizer, h, integral_map (by fun_prop) (by dsimp [positivePart]; fun_prop)]
+
+private theorem positivePart_normalizer_two {y : ℝ} (hy : 0 ≤ y) :
+    normalizer positivePart 2 y ≤ Real.sqrt 2 * normalizer positivePart 1 y := by
+  let s := Real.sqrt 2
+  have hs : 0 < s := Real.sqrt_pos.2 (by norm_num)
+  have hs1 : 1 ≤ s := Real.one_le_sqrt.2 (by norm_num)
+  have hs2 : s ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hmap : (gaussianReal 0 1).map (s * ·) = gaussianReal 0 2 := by
+    rw [gaussianReal_map_const_mul, mul_zero, mul_one]
+    congr 1
+    exact Subtype.ext hs2
+  rw [positivePart_normalizer_shift, positivePart_normalizer_shift, ← hmap,
+    integral_map (by fun_prop) (by dsimp [positivePart]; fun_prop), ← integral_const_mul]
+  have hi : Integrable (fun z : ℝ => z) (gaussianReal 0 1) :=
+    (memLp_id_gaussianReal 1).integrable (by norm_num)
+  refine integral_mono (((hi.const_mul s).add (integrable_const y)).pos_part)
+    ((hi.add (integrable_const y)).pos_part.const_mul s) (fun z => ?_)
+  change max (s * z + y) 0 ≤ s * max (z + y) 0
+  rw [mul_max_of_nonneg _ _ hs.le, mul_zero]
+  exact max_le_max_right 0 (by nlinarith [mul_le_mul_of_nonneg_right hs1 hy])
+
+private theorem bridge_positive_mass :
+    (gaussianReal (1/16) (1/2)).real (Set.Ioi 0) ≤ 5/8 := by
+  have hbound t : ‖gaussianPDFReal 0 1 t‖ ≤ 1 := by
+    rw [Real.norm_eq_abs, abs_of_nonneg (gaussianPDFReal_nonneg ..), gaussianPDFReal]
+    have h₁ : 1 ≤ Real.sqrt (2 * Real.pi * ((1 : ℝ≥0) : ℝ)) :=
+      Real.one_le_sqrt.mpr (by norm_num; linarith [Real.two_le_pi])
+    exact mul_le_one₀ (inv_le_one_of_one_le₀ h₁) (Real.exp_pos _).le
+      (Real.exp_le_one_iff.mpr (by positivity))
+  have hl (t : ℝ) : |cdf (gaussianReal 0 1) t - 1/2| ≤ |t| := by
+    have hc : Convex ℝ (Set.univ : Set ℝ) := convex_univ
+    have h := hc.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun z _ => (hasDerivAt_stdNormal_cdf z).hasDerivWithinAt) (fun z _ => hbound z)
+      (Set.mem_univ 0) (Set.mem_univ t)
+    simpa [cdf_gaussianReal_zero, Real.norm_eq_abs] using h
+  rw [← Set.compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+    cdf_gaussianReal_eq_std _ _ (by norm_num)]
+  norm_num only [NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat, zero_sub]
+  have hs : (1/2 : ℝ) ≤ Real.sqrt (1/2) := by
+    nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (1/2 : ℝ)), Real.sqrt_nonneg (1/2)]
+  have h := hl (-(1/16) / Real.sqrt (1/2))
+  rw [abs_div, abs_neg, abs_of_nonneg (by norm_num : 0 ≤ (1/16 : ℝ)),
+    abs_of_nonneg (Real.sqrt_nonneg _)] at h
+  have ht : (1/16 : ℝ) / Real.sqrt (1/2) ≤ 1/8 := by
+    apply (div_le_iff₀ (by positivity)).2
+    linarith
+  linarith [(abs_le.mp (h.trans ht)).1]
+
+/-- On the positive half-line with `w(x)=x` and standard deviation one, two steps need not
+agree with one step at standard deviation `√2`. At the positive start and endpoint `1/16`,
+the two-step density is strictly smaller. Extending the weight by zero on the nonpositive
+half-line implements both the restricted normalizer and the restricted intermediate integral.
+This refutes the specified rescaling, not every possible reparameterization.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14) for the model and
+Appendix A, equations (24)–(28) for the full-line calculation. This half-line counterexample
+is derived here, not asserted by that calculation. -/
+theorem positive_half_line_not_closed :
+    successive (step (fun z : ℝ => max z 0) 1) 1 (1/16) (1/16) <
+      step (fun z : ℝ => max z 0) 2 (1/16) (1/16) := by
+  let y : ℝ := 1/16
+  have hy : 0 < y := by norm_num [y]
+  have hw : 0 < positivePart y := hy.trans_le (le_max_left ..)
+  have hZ (v : ℝ≥0) := hw.trans_le (positivePart_le_mean y v)
+  let μ := gaussianReal y (1/2)
+  let r (z : ℝ) := positivePart z / normalizer positivePart 1 z
+  have hr {z : ℝ} : 0 ≤ r z := div_nonneg (le_max_right ..)
+    ((le_max_right ..).trans (positivePart_le_mean z 1))
+  have hI : ∫ z, r z ∂μ ≤ μ.real (Set.Ioi 0) := by
+    rw [← integral_indicator_one (μ := μ) measurableSet_Ioi]
+    refine integral_mono_of_nonneg (.of_forall fun _ => hr)
+      ((integrable_const (1 : ℝ)).indicator measurableSet_Ioi) (.of_forall fun z => ?_)
+    by_cases hz : 0 < z
+    · rw [Set.indicator_of_mem hz, Pi.one_apply]
+      exact (div_le_one (hz.trans_le ((le_max_left ..).trans (positivePart_le_mean z 1)))).2
+        (positivePart_le_mean z 1)
+    · simp [r, positivePart, max_eq_right (le_of_not_gt hz), Set.indicator_of_notMem hz]
+  have he := density_ratio (w := positivePart) (v := 1) one_ne_zero y y hw.ne'
+    (hZ 1).ne' (hZ _).ne'
+  norm_num [← two_mul] at he
+  change successive (step positivePart 1) 1 y y / step positivePart 2 y y =
+    _ * ∫ z, r z ∂μ at he
+  have hQ : normalizer positivePart 2 y / normalizer positivePart 1 y ≤ 3/2 := by
+    apply (div_le_iff₀ (hZ 1)).2
+    exact (positivePart_normalizer_two hy.le).trans (mul_le_mul_of_nonneg_right
+      (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩) (hZ 1).le)
+  have hcoarse : 0 < step positivePart 2 y y :=
+    div_pos (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) hw) (hZ 2)
+  apply (div_lt_one hcoarse).mp
+  rw [he]
+  refine lt_of_le_of_lt (mul_le_mul hQ (hI.trans bridge_positive_mass)
+    (integral_nonneg fun _ => hr) (by norm_num)) ?_
+  norm_num
 
 end StepSelection
