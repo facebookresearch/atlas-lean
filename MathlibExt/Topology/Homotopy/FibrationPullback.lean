@@ -214,19 +214,19 @@ from $f(x)$ to $b$. The forward map sends a fiber point to itself with the const
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.3, Proposition 4.65, p. 408, for the fiber comparison. -/
-def fiberHomotopyEquiv (hf : ∀ W : TopCat.{u}, HasLiftingProperty (ι₀ (X := W)) f) (b : B) :
+def fiberEquivHomotopyFiber (hf : ∀ W : TopCat.{u}, HasLiftingProperty (ι₀ (X := W)) f) (b : B) :
     HomotopyEquiv (f ⁻¹' {b}) (homotopyFiber f b) :=
   (strictFiberHomeo f b).toHomotopyEquiv.trans (pullbackHomotopyEquiv f (fiberPoint b) hf)
 
-@[simp] theorem fiberHomotopyEquiv_total (hf) (b : B) (x : f ⁻¹' {b}) :
-    homotopyFiberToTotal f b (fiberHomotopyEquiv f hf b x) = x.val := by
+@[simp] theorem fiberEquivHomotopyFiber_total (hf) (b : B) (x : f ⁻¹' {b}) :
+    homotopyFiberToTotal f b (fiberEquivHomotopyFiber f hf b x) = x.val := by
   change homotopyPullbackLeft f (fiberPoint b)
     (pullbackHomotopyEquiv f (fiberPoint b) hf (strictFiberHomeo f b x)) = _
   rw [pullbackHomotopyEquiv_apply, pullbackToHomotopyPullback_left]
   exact pullbackIsoProdSubtype_inv_fst_apply f (fiberPoint b) _
 
-@[simp] theorem fiberHomotopyEquiv_path (hf) (b : B) (x : f ⁻¹' {b}) :
-    homotopyFiberPath f b (fiberHomotopyEquiv f hf b x) = ContinuousMap.const I b := by
+@[simp] theorem fiberEquivHomotopyFiber_path (hf) (b : B) (x : f ⁻¹' {b}) :
+    homotopyFiberPath f b (fiberEquivHomotopyFiber f hf b x) = ContinuousMap.const I b := by
   change homotopyPullbackPath f (fiberPoint b)
     (pullbackHomotopyEquiv f (fiberPoint b) hf (strictFiberHomeo f b x)) = _
   rw [pullbackHomotopyEquiv_apply, pullbackToHomotopyPullback_path]
