@@ -6,11 +6,9 @@ $$P^\pi Z(x, a) = \sum_{x' \in \mathcal{X}} \sum_{a' \in \mathcal{A}} P(x' \mid 
 
 the [law](../../../../../Probability/foundations/probability-measures/probability-measure-map.md) of a draw from $Z(X', A')$ with $X' \sim P(\cdot \mid x, a)$ and $A' \sim \pi(\cdot \mid X')$.
 
-## Remarks
+## Expansion
 
-*The source.* Bellemare, Dabney and Munos write: "We view the reward function as a random vector $R \in \mathcal{Z}$, and define the transition operator $P^\pi : \mathcal{Z} \to \mathcal{Z}$, $P^\pi Z(x, a) :\overset{D}{=} Z(X', A')$, $X' \sim P(\cdot \mid x, a)$, $A' \sim \pi(\cdot \mid X')$, (4) where we use capital letters to emphasize the random nature of the next state-action pair $(X', A')$." (Section 3.3, p. 451).
-
-## Depends on
+Statement prerequisites:
 
 - [Reward–transition kernel](reward-and-transition-kernel-mdp.md)
 - [Next-state masses of a reward–transition kernel](../transition-prob.md)
@@ -19,10 +17,6 @@ the [law](../../../../../Probability/foundations/probability-measures/probabilit
 - [Return-distribution function](return-distribution-function.md)
 - [Mixture of probability measures](../mixture.md)
 - [Law of a random element](../../../../../Probability/foundations/probability-measures/probability-measure-map.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
