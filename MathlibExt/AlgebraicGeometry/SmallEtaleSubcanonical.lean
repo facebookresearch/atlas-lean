@@ -43,7 +43,9 @@ file deduces the same for the étale topologies:
 * `AlgebraicGeometry.Scheme.Etale.isSheaf_overHom` and
   `AlgebraicGeometry.Scheme.Etale.isSheaf_hom`: more generally, for every scheme `T` over `X` the
   presheaf `U ↦ Hom_X(U, T)` on the small étale site is a sheaf, and so is `U ↦ Hom(U, T)` for
-  every scheme `T`.
+  every scheme `T`;
+* `AlgebraicGeometry.Scheme.smallEtaleSite_subcanonical`: the three statements above together,
+  the étale topology and the small étale site being subcanonical and the sheaves of morphisms.
 
 The proof follows Mathlib's treatment of the small pro-étale site
 (`AlgebraicGeometry.Scheme.ProEt.topology`).
@@ -117,5 +119,27 @@ lemma isSheaf_hom (T : Scheme.{u}) :
     (etaleTopology.yoneda.obj T)
 
 end Etale
+
+/-- **The small étale site is subcanonical.** Let `X` be a scheme.
+
+1. The étale topology on the category of schemes is subcanonical: every representable presheaf
+   `Hom(-, T)` is a sheaf.
+2. The small étale topology on the category of schemes étale over `X` is subcanonical.
+3. For every scheme `T` over `X`, the presheaf `U ↦ Hom_X(U, T)` on the small étale site of `X`
+   is a sheaf; and for every scheme `T`, so is `U ↦ Hom(U, T)`.
+
+Source: the Stacks Project, Lemma 35.13.7 (Tag 023Q) and Lemma 59.15.8 (Tag 03O3), that
+representable presheaves on schemes satisfy the sheaf condition for the fpqc topology, and
+Section 34.4 (Tag 0214), the étale topology. The three items are derived here: item 1 from the
+étale topology being coarser than the pro-étale topology, which Mathlib proves subcanonical, and
+items 2 and 3 by restricting along the fully faithful, continuous inclusion of the small étale
+site into schemes over `X`. -/
+theorem smallEtaleSite_subcanonical :
+    etaleTopology.{u}.Subcanonical ∧ X.smallEtaleTopology.Subcanonical ∧
+      (∀ T : Over X,
+        Presheaf.IsSheaf X.smallEtaleTopology ((Etale.forget X).op ⋙ yoneda.obj T)) ∧
+      ∀ T : Scheme.{u}, Presheaf.IsSheaf X.smallEtaleTopology
+        ((Etale.forget X ⋙ Over.forget X).op ⋙ yoneda.obj T) :=
+  ⟨inferInstance, inferInstance, Etale.isSheaf_overHom X, Etale.isSheaf_hom X⟩
 
 end AlgebraicGeometry.Scheme
