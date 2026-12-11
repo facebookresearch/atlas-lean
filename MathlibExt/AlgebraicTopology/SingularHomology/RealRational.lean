@@ -152,7 +152,8 @@ $H_0(\mathbb Q;\mathbb Z)$ has coefficient $1$ at $q$, coefficient $-1$ at zero,
 other nonzero coefficients.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Exercise 18, p. 132, for the problem of finding a basis. -/
+online edition, §2.1, Exercise 18, p. 132, for the problem of finding a basis.
+The boundary formula is derived here. -/
 theorem realRationalRelativeH1Basis_boundary (q : {r : ℚ // r ≠ 0}) :
     ((TopCat.of ℚ).singularHomology₀Iso (of ℤ)).hom
         (((relativeSingularBoundary _ (of ℤ) 0).app realRationalPair)
