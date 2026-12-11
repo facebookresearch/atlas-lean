@@ -4,7 +4,7 @@ Restricting three-dimensional Euler interactions to a single helical sign makes 
 
 **Theorem (Waleffe).** Let $k + p + q = 0$ be a wavevector triad ordered by $0 < |k| < |p| < |q|$, and let $(s_k, s_p, s_q) \in \{\pm 1\}^3$ be the helical signs of the interacting modes in the Waleffe decomposition ($E(k) = \frac{1}{2}(|u_+(k)|^2 + |u_-(k)|^2)$ and $\mathcal{H}(k) = |k|(|u_+(k)|^2 - |u_-(k)|^2)$).
 
-1. **Homochiral sign-definite constraint and instability:** When the flow is projected onto a single chirality sector (all modes have $s = +1$, so only homochiral triads $+++$ interact), the spectral helicity density obeys $\mathcal{H}(k) = 2|k| E(k) \ge 0$ identically. In any steady forced-dissipative balance with energy injection $P_f > 0$ at shell $k_f$ (helicity injection $H_f = 2 k_f P_f$), infrared dissipation in $k \le k_- < k_f$ ($P_-, H_- \le 2 k_- P_-$), and ultraviolet dissipation in $k \ge k_+ > k_f$ ($P_+, H_+ \ge 2 k_+ P_+$), conservation forces
+1. **Homochiral sign-definite constraint and instability:** When the flow is projected onto a single chirality sector (all modes have $s = +1$, so only homochiral triads $+++$ interact), the spectral helicity density obeys $\mathcal{H}(k) = 2|k| E(k) \ge 0$ identically. In any steady forced-dissipative balance with energy injection $P_f > 0$ at shell $k_f$ (helicity injection $H_f = 2 k_f P_f$), infrared dissipation in $k \le k_- < k_f$ ($P_- \ge 0$, $0 \le H_- \le 2 k_- P_-$), and ultraviolet dissipation in $k \ge k_+ > k_f$ ($P_+ \ge 0$, $H_+ \ge 2 k_+ P_+$), conservation forces
 
 $$
 \frac{P_+}{P_f} \le \frac{k_f}{k_+}, \qquad \frac{H_-}{H_f} \le \frac{k_-}{k_f},
