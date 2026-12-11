@@ -1,6 +1,6 @@
 # Triangular color codes have transversal Clifford gates
 
-On every [triangular color code](color-code.md), the transversal Hadamard $H^{\otimes n}$ preserves the code and acts as
+On every [triangular color code](color-code-on-a-closed-surface.md), the transversal Hadamard $H^{\otimes n}$ preserves the code and acts as
 the logical Hadamard, and the transversal CNOT between two identical code blocks acts as the logical CNOT; these hold
 because the stabilizer has the same $X$- and $Z$-type generators and $\bar X$, $\bar Z$ are transversal. If moreover every
 plaquette has a number of qubits divisible by $4$ (as on the 4.8.8 lattice, whose plaquettes have $4$ and $8$ qubits, which gives triangular codes of every odd distance, the smallest beyond Steane's being $[[17, 1, 5]]$),
@@ -12,7 +12,8 @@ without addressing individual qubits.
 
 ## Depends on
 
-- [Color code](color-code.md)
+- [Color code on a closed surface](color-code-on-a-closed-surface.md)
+- [Triangular code](triangular-code.md)
 - [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 - [Transversal gate](../fault-tolerant-gates/transversal-gate.md)
 

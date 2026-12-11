@@ -21,7 +21,8 @@ threshold error rate below which decoding succeeds with probability tending to o
 - [The probability that a fixed cycle lies in the error plus the correction](probability-that-a-fixed-cycle-lies-in-the-error-plus-the-correction.md)
 - [Counting self-avoiding walks on the square lattice](counting-self-avoiding-walks-on-the-square-lattice.md)
 - [Minimum-weight decoding fails only on a homologically nontrivial cycle](minimum-weight-decoding-fails-only-on-a-nontrivial-cycle.md)
-- [Color code](color-code.md)
+- [Color code on a closed surface](color-code-on-a-closed-surface.md)
+- [Triangular code](triangular-code.md)
 - [Triangular color codes have transversal Clifford gates](triangular-color-codes-have-transversal-clifford-gates.md)
 - [Lattice surgery](lattice-surgery.md)
 
