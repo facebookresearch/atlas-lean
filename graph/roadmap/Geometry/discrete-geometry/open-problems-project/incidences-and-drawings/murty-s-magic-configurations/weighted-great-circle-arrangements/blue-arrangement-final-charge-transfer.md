@@ -10,7 +10,8 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 ## Proof depends on
 
-- [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
+- [Exactly the evil triangles have negative charge before Step 4](blue-arrangement-charge-before-step-four.md)
+- [Nonnegative quadrangle charges after Step 2](nonnegative-charge-on-blue-quadrangles.md), for the exact charge remaining on quadrangles with no red diagonals.
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
 - [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
 - [Levi's three-triangle bound for a projective line](levi-triangles-on-projective-lines.md)
