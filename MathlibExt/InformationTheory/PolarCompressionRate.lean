@@ -102,20 +102,27 @@ private lemma iid_entropy (p : PMF Bool) (n : ℕ) : shannonEntropy (p.iidTuple 
     rw [← shannonEntropy_map_equiv (p.iidTuple (n + 1)) e.symm, split, Nat.cast_succ]
     linarith
 
-/-- **Entropy budget under invertible encoding.** Suppose an $n$-tuple has independent bits
-of common law $p$, and $T$ bijects binary words of that length. For $W=T(Z)$ the sum of its
-prefix-conditioned entropies is $n h_2(p(1))$. Endpoint biases are allowed.
+/-- **Entropy budget under invertible encoding.** Let $p$ be a law on bits and let
+$Z = (Z_0, \ldots, Z_{n-1})$ have independent bits, each with law $p$. Let $T$ be a bijection
+of the binary words of length $n$ and let $W = T(Z)$. Then
+$\sum_{i=0}^{n-1} H(W_i \mid W_0, \ldots, W_{i-1}) = n\,h_2(p(1))$, where $H$ is conditional
+Shannon entropy in bits, the condition is empty at $i = 0$, $p(1)$ is the probability of the
+bit $1$, and $h_2(q) = -q \log_2 q - (1-q) \log_2 (1-q)$ with $0 \log_2 0 = 0$. The cases
+$p(1) = 0$ and $p(1) = 1$ are included.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3, equation (16.5), p. 315. -/
+version of August 26, 2025, §16.3, equations (16.5)–(16.6), pp. 315–316, which state it for
+$T(Z) = ZP$ with $P$ an invertible matrix over $\mathbb{F}_2$. -/
 theorem sum_prefixBitEntropy_iid (p : PMF Bool) (n : ℕ) (T : (Fin n → Bool) ≃ (Fin n → Bool)) :
     ∑ i, prefixBitEntropy ((p.iidTuple n).map T) i = n * (binEntropy (p true).toReal / log 2) := by
   rw [sum_prefixBitEntropy, shannonEntropy_map_equiv, iid_entropy,
     shannonEntropy_eq_binEntropy_div_log_two]
 
-/-- **Stored coordinates.** For a law $W$ on $n$ bits and real threshold $\tau$, keep the
-positions $i$ satisfying $H(W_i\mid W_{<i})\ge\tau$, including ties.
+/-- **Stored coordinates.** For a law of a binary word $W = (W_0, \ldots, W_{n-1})$ and a real
+threshold $\tau$, the stored coordinates are the positions $i$ with
+$H(W_i \mid W_0, \ldots, W_{i-1}) \ge \tau$, ties included, where $H$ is conditional Shannon
+entropy in bits and the condition is empty at $i = 0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -123,14 +130,17 @@ version of August 26, 2025, §16.3, equations (16.5)–(16.6), pp. 315–316. -/
 @[expose] noncomputable def storedCoordinates {n : ℕ} (W : PMF (Fin n → Bool)) (τ : ℝ) :=
   univ.filter (fun i ↦ τ ≤ prefixBitEntropy W i)
 
-/-- **Threshold source compressor.** Given a binary source law $P$, a bijection $T$ of the
-$n$-bit words and a threshold $\tau$, output the bits of $T(z)$ indexed by the stored set for
-$T_*P$. Thus the output length is the cardinality of that set, independently of $z$.
+/-- **Threshold source compressor.** Let $P$ be a law on the binary words of length $n$, let $T$
+be a bijection of these words and let $\tau$ be real. Let $S$ be the set of positions $i$ with
+$H(Y_i \mid Y_0, \ldots, Y_{i-1}) \ge \tau$, where $Y = T(X)$ for a word $X$ with law $P$ and
+$H$ is conditional Shannon entropy in bits. The compressor maps each input word $z$ to the bits
+$T(z)_i$ for $i \in S$: one output bit for each position of $S$, whatever $z$ is.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.3 and Proposition 16.4.4, p. 321
-(fixed-length output). -/
+version of August 26, 2025, §16.3.2, Algorithm 16.3.1, p. 316, and §16.4.1, Definition 16.4.3,
+p. 321, which define this compressor for $T(z) = zP$ with $P$ an invertible matrix over
+$\mathbb{F}_2$ (Definition 16.4.3: the basic polarizing matrix and the threshold $n^{-2}$). -/
 @[expose] noncomputable def compress {n : ℕ} (P : PMF (Fin n → Bool))
     (T : (Fin n → Bool) ≃ (Fin n → Bool))
     (τ : ℝ) (z : Fin n → Bool) : storedCoordinates (P.map T) τ → Bool := fun i ↦ T z i.val
@@ -140,14 +150,18 @@ private lemma bit_bounds {n : ℕ} (W : PMF (Word n)) (i : Fin n) :
   refine ⟨finiteConditionalEntropy_nonneg _, (finiteConditionalEntropy_le _).trans ?_⟩
   exact (shannonEntropy_le_logb_card _).trans_eq (by simp)
 
-/-- **Entropy omitted below threshold.** Let $W$ be any law on $n$ binary positions. With
-threshold $\tau$ and stored set $S$, the total entropy is at most the sum of the stored
-conditional entropies plus $(n-|S|)\tau$. Here the subtraction is in $\mathbb R$; it is
-nonnegative because $S$ is a set of positions.
+/-- **Entropy omitted below threshold.** Let $W = (W_0, \ldots, W_{n-1})$ be a binary word with
+any law, let $\tau$ be real, and let $S$ be the set of positions $i$ with
+$H(W_i \mid W_0, \ldots, W_{i-1}) \ge \tau$, where $H$ is Shannon entropy in bits and the
+condition is empty at $i = 0$. Then
+$H(W) \le \sum_{i \in S} H(W_i \mid W_0, \ldots, W_{i-1}) + (n - |S|)\,\tau$, with $n - |S|$
+computed in $\mathbb{R}$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3, equation (16.6), p. 316. -/
+version of August 26, 2025, §16.3, equation (16.6), p. 316, which states it for $W = ZP$ with
+$Z$ a word of independent identically distributed bits and $P$ an invertible matrix over
+$\mathbb{F}_2$. -/
 theorem entropy_le_stored_sum_add {n : ℕ} (W : PMF (Fin n → Bool)) (τ : ℝ) :
     shannonEntropy W ≤ (∑ i ∈ storedCoordinates W τ, prefixBitEntropy W i) +
       (n - ((storedCoordinates W τ).card : ℝ)) * τ := by
@@ -187,14 +201,18 @@ private lemma count_bounds {n : ℕ} (h : Fin n → ℝ) (hh : ∀ i, h i ∈ Se
     B, C] at H J
   exact ⟨H, J⟩
 
-/-- **Rate lower bound without polarization.** Sample $n>0$ independent bits of law $p$,
-apply any word bijection $T$, and keep positions with prefix-conditioned entropy at least
-$0\le\tau<1$. Even without any hypothesis about intermediate entropies, the stored fraction
-is at least $(h_2(p(1))-\tau)/(1-\tau)$.
+/-- **Rate lower bound without polarization.** Let $n > 0$, let $Z$ be a word of $n$ independent
+bits, each with law $p$, let $T$ be a bijection of the binary words of length $n$, let
+$W = T(Z)$ and let $0 \le \tau < 1$. Let $S$ be the set of positions $i$ with
+$H(W_i \mid W_0, \ldots, W_{i-1}) \ge \tau$, where $H$ is conditional Shannon entropy in bits.
+With no further hypothesis, $|S|/n \ge (h_2(p(1)) - \tau)/(1 - \tau)$, where $p(1)$ is the
+probability of the bit $1$ and $h_2(q) = -q \log_2 q - (1-q) \log_2 (1-q)$ with $0 \log_2 0 = 0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3, equations (16.5)–(16.8), pp. 315–316 (finite lower bound).
+version of August 26, 2025, §16.3, equations (16.5)–(16.8), pp. 315–316, which conclude
+$|S| \ge n\,h_2(p(1)) - n\tau$ for $T(Z) = ZP$ with $P$ an invertible matrix over
+$\mathbb{F}_2$.
 -/
 theorem iid_threshold_rate_lower {n : ℕ} (hn : 0 < n) (p : PMF Bool)
     (T : (Fin n → Bool) ≃ (Fin n → Bool)) {τ : ℝ} (hτ : 0 ≤ τ) (hlt : τ < 1) :
@@ -209,16 +227,21 @@ theorem iid_threshold_rate_lower {n : ℕ} (hn : 0 < n) (p : PMF Bool)
   rw [div_le_div_iff₀ (by linarith) (by exact_mod_cast hn)]
   nlinarith only [h]
 
-/-- **Finite threshold rate bounds.** Let $n>0$ and let $T$ biject $n$-bit words sampled from
-an iid Bernoulli source with one-bit entropy $H$. Keep transformed coordinates with conditional
-entropy at least $0\le\tau<1$. If at most $\delta n$ coordinates fall in the closed middle
-band $[\tau,1-\tau]$, the stored fraction lies between $(H-\tau)/(1-\tau)$ and
-$\delta+H/(1-\tau)$. The lower estimate does not use the middle-band hypothesis.
+/-- **Finite threshold rate bounds.** Let $n > 0$, let $Z$ be a word of $n$ independent bits,
+each with law $p$, let $T$ be a bijection of the binary words of length $n$, let $W = T(Z)$,
+and let $\tau$ and $\delta$ be real with $0 \le \tau < 1$. Write
+$H_i = H(W_i \mid W_0, \ldots, W_{i-1})$ for the conditional Shannon entropy in bits, $S$ for
+the set of positions $i$ with $H_i \ge \tau$, $p(1)$ for the probability of the bit $1$ and
+$h_2(q) = -q \log_2 q - (1-q) \log_2 (1-q)$ with $0 \log_2 0 = 0$. If at most $\delta n$
+positions satisfy $\tau \le H_i \le 1 - \tau$, then
+$(h_2(p(1)) - \tau)/(1 - \tau) \le |S|/n \le \delta + h_2(p(1))/(1 - \tau)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.3, equations (16.5)–(16.6), pp. 315–316, and §16.4,
-Proposition 16.4.4, p. 321 (finite rate from an intermediate-band bound). -/
+Proposition 16.4.4, p. 321, which, for $0 < p(1) < 1/2$ and $\varepsilon > 0$, bounds the rate
+of the basic polar code of Definition 16.4.3 with parameters $p(1)$ and $\varepsilon$ by
+$h_2(p(1)) + \varepsilon$; the cited passages do not state these finite bounds. -/
 theorem iid_threshold_rate {n : ℕ} (hn : 0 < n) (p : PMF Bool)
     (T : (Fin n → Bool) ≃ (Fin n → Bool)) {τ δ : ℝ} (hτ : 0 ≤ τ) (hlt : τ < 1) :
     let W := (p.iidTuple n).map T
@@ -237,15 +260,21 @@ theorem iid_threshold_rate {n : ℕ} (hn : 0 < n) (p : PMF Bool)
   rw [div_le_iff₀ nn, add_mul, div_mul_eq_mul_div, ← sub_le_iff_le_add', le_div_iff₀ den]
   nlinarith only [hu, mul_le_mul_of_nonneg_left hm den.le]
 
-/-- **Rate within a prescribed slack.** Take $n>0$ iid binary symbols of law $p$ followed
-by any invertible word transform. Suppose $0\le\tau\le1/2$ and the fraction in the closed
-middle band is at most $\delta$. If $\delta+2\tau\le\varepsilon$, the threshold compressor
-uses at most $h_2(p(1))+\varepsilon$ output bits per input bit.
+/-- **Rate within a prescribed slack.** Let $n > 0$, let $Z$ be a word of $n$ independent bits,
+each with law $p$, let $T$ be a bijection of the binary words of length $n$, let $W = T(Z)$,
+and let $\tau$, $\delta$ and $\varepsilon$ be real with $0 \le \tau \le 1/2$ and
+$\delta + 2\tau \le \varepsilon$. Write $H_i = H(W_i \mid W_0, \ldots, W_{i-1})$ for the
+conditional Shannon entropy in bits and $S$ for the set of positions $i$ with $H_i \ge \tau$.
+If at most $\delta n$ positions satisfy $\tau \le H_i \le 1 - \tau$, then
+$|S|/n \le h_2(p(1)) + \varepsilon$, where $p(1)$ is the probability of the bit $1$ and
+$h_2(q) = -q \log_2 q - (1-q) \log_2 (1-q)$ with $0 \log_2 0 = 0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Proposition 16.4.4, p. 321 (explicit finite sufficient
-conditions; not a polarization theorem). -/
+version of August 26, 2025, §16.4, Proposition 16.4.4, p. 321, which, for $0 < p(1) < 1/2$ and
+$\varepsilon > 0$, bounds the rate of the basic polar code of Definition 16.4.3 with parameters
+$p(1)$ and $\varepsilon$ by $h_2(p(1)) + \varepsilon$; the cited passage does not state these
+finite sufficient conditions. -/
 theorem iid_threshold_rate_le_entropy_add {n : ℕ} (hn : 0 < n) (p : PMF Bool)
     (T : (Fin n → Bool) ≃ (Fin n → Bool)) {τ δ ε : ℝ} (hτ : 0 ≤ τ) (ht : τ ≤ 1 / 2)
     (hslack : δ + 2 * τ ≤ ε) :
