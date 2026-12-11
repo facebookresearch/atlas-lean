@@ -16,8 +16,10 @@ import Mathlib.Data.Nat.Factorial.BigOperators
 /-!
 # Brégman’s permanent bound by random-order entropy
 
-Reference: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-§8.3, Theorem 8.4 and Lemma 8.5, pp. 162–164.
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §8.3, pp. 161–164, Theorem 8.4 and Lemma 8.5. The book presents
+Brégman’s permanent bound using Radhakrishnan’s random-order entropy proof.
 -/
 
 @[expose] public section
@@ -305,7 +307,8 @@ $r_i=0$ is read as $1$ (the exponent $1/0$ is taken to be $0$).
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §8.3, Theorem 8.4, pp. 162–164. -/
+version of August 16, 2024, §8.3, Theorem 8.4, pp. 162–164. The source sets aside the
+zero-permanent case; the value 1 for a zero-row factor is the convention used here. -/
 theorem permanent_le_prod_factorial_rpow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (hA : ∀ i j, A i j = 0 ∨ A i j = 1) :
     let r (i : Fin n) := ∑ j, A i j
