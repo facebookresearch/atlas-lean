@@ -1,12 +1,10 @@
 # Taylor coefficients of an injective disc map with finite image area
 
-Let $D=\{z\in\mathbb C:|z|<1\}$ and let $g:D\to\mathbb C$ be injective and holomorphic, with Taylor expansion $g(z)=\sum_{n=0}^{\infty}a_n z^n$. Its image area is given by the radial limit
+Suppose $g(z)=\sum_{n\ge0} a_n z^n$ is holomorphic and injective on the open unit disc $D$ and $g(D)$ has finite planar area. Use normalized planar area $dA=dx\,dy/\pi$. Then
 
-$$
-\operatorname{area}(g(D))=\lim_{\rho\uparrow1}\pi\sum_{n=1}^{\infty}n\,|a_n|^2\rho^{2n}.
-$$
+$$\sum_{n=1}^{\infty}n|a_n|^2=\int_D |g'(z)|^2\,dA(z)=A(g(D))<\infty.$$
 
-If this area is finite, then $\sum_{n=1}^{\infty}n\,|a_n|^2<\infty$.
+No multiplicity factor is needed for the image because the map is one-to-one. Finiteness of the area does not require boundedness of the image.
 
 ## Depends on
 
@@ -20,19 +18,16 @@ If this area is finite, then $\sum_{n=1}^{\infty}n\,|a_n|^2<\infty$.
 
 ## Proof depends on
 
-- [Area of the image of an open subset of the unit disc](area-of-the-image-of-an-open-subset-of-the-disc.md): applied to the whole open unit disc.
-- [Weierstrass convergence theorem for derivatives](../../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/tendsto-locally-uniformly-on-fderiv.md): applied to the partial sums on compact subdiscs.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): uniform convergence on each circle strictly inside the disc.
-- [Integral of a Fourier character](../../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): the character integral is normalized on the circle; for ordinary angular measure on a full turn, the diagonal terms contribute $2\pi$ and the others vanish.
-- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): apply it with counting measure to the nonnegative weighted coefficients as the radius increases to one.
+- [Area of the image of an open subset of the unit disc](area-of-the-image-of-an-open-subset-of-the-disc.md): use the identity on the entire disc with normalized area on both sides.
+- [Integral of a Fourier character](../../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): the coefficient calculation uses orthogonality of the angular Fourier modes.
 
 ## Expansion
 
-Attach the polar-coordinate area formula on the disc and the termwise angular integration of the squared Taylor expansion on interior circles used in Ash–Novinger’s calculation on pp. 25–26.
+Attach the Fourier-coefficient calculation for the Dirichlet seminorm in §2.1, equation (2) of the survey.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.3, Theorem 5.3.10, p. 26, with the calculation from equation (1) on p. 25 to the theorem on p. 26. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Nicola Arcozzi, Richard Rochberg, Eric T. Sawyer and Brett D. Wick, [*The Dirichlet Space: A Survey*](https://www.dm.unibo.it/~arcozzi/rafrot_nyjm.pdf#page=3), author-hosted manuscript, §2.1, equations (1), (2) and (4), printed pp. 2–3, and the finite-area conformal-map example continuing onto p. 4. Equation (4) counts area with multiplicities, so for a univalent map it is area counted once.
 
 ## Related topics
 

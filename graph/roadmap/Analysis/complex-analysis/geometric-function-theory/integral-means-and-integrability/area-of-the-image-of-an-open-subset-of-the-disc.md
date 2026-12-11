@@ -24,12 +24,12 @@ $$
 
 ## Expansion
 
-Attach the Cauchy–Riemann identification of the real Jacobian determinant with the squared derivative modulus and the nonnegative change-of-variables formula used in Lemma 5.3.7 (p. 23) and equation (1) (p. 25).
+Attach the complex Jacobian calculation on p. 36 of Lebl and the nonnegative image-measure formula in item (38) of Kinnunen; the finite-integral change of variables is only the corresponding integrable case.
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.3, equation (1) and the sentence identifying its value after Theorem 5.3.9, p. 25; Lemma 5.3.7, p. 23, for the Jacobian calculation. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), revised June 18, 2014, §1.11, Theorem 1.44, printed p. 17: the Lebesgue change-of-variables formula for a nonnegative integrand, here the constant one.
+- Juha Kinnunen, [*Partial Differential Equations*](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=199), 2025 notes, ch. 7, item (38), printed p. 196: the image-measure formula for a measurable subset under a $C^1$ diffeomorphism, specialized here to an open subset of a disc.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=36), version 1.10 (November 5, 2026), §2.2, Jacobian calculation immediately before Theorem 2.2.8, p. 36; §5.6, Theorem 5.6.3, p. 147, on the nonzero derivative and holomorphic inverse.
 
 ## Related topics
 
