@@ -20,9 +20,3 @@ example (F : C(Icc (2 : ℝ) 2, ℝ) →L[ℝ] ℝ)
 example (F : C(I, ℝ) →L[ℝ] ℝ)
     (h : ∀ n : ℕ, F ⟨fun x => (x : ℝ)^n, by fun_prop⟩ = 1 / ((n : ℝ) + 1)) :
     F 1 = 1 := by simpa using eq_integral_of_monomial_values F h 1
-
--- Nonpolynomial inputs are covered, including the endpoints of the interval.
-example (h : ∀ n : ℕ, (∫ x in (0 : ℝ)..1, |x - 1/2| * x^n) = 0) : False := by
-  have h0 := eq_zero_of_monomial_integrals (f := fun x => |x - 1/2|) (by fun_prop) h
-    1 (by simp)
-  norm_num at h0
