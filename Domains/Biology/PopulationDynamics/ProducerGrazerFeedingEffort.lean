@@ -499,5 +499,178 @@ theorem hasDerivAt_effortRate_lower (p : Parameters) {x l : ℝ} (hx : 0 ≤ x) 
   have hf := (((hasDerivAt_id l).const_sub u).const_mul v).mul ((hasDerivAt_id l).sub_const l)
   exact (hf.mul hd.hasDerivAt).congr_deriv (by simp)
 
+private theorem faces {f : ℝ → ℝ} {a d ε : ℝ} (hε : 0 < ε) (h : HasDerivAt f d a)
+    (hd : d < 0) (h0 : f a = 0) : ∃ r ∈ Ioo 0 ε, 0 < f (a - r) ∧ f (a + r) < 0 := by
+  have ev := h.tendsto_slope_zero (gt_mem_nhds hd)
+  obtain ⟨s, hs, hsub⟩ := Metric.mem_nhdsWithin_iff.mp ev
+  let r := min ε s / 2
+  have hr : 0 < r := half_pos (lt_min hε hs)
+  have hr' : r < min ε s := half_lt_self (lt_min hε hs)
+  have hrs := hr'.trans_le (min_le_right ε s)
+  have hn := hsub (a := -r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr] using hrs)
+  have hp := hsub (a := r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr] using hrs)
+  refine ⟨r, ⟨hr, hr'.trans_le (min_le_left _ _)⟩, ?_, ?_⟩
+  · have hmul : (-r)⁻¹ * f (a - r) < 0 := by simpa [h0, sub_eq_add_neg] using hn
+    exact (mul_neg_iff.mp hmul).resolve_left (by simp [hr.le]) |>.2
+  · have hmul : r⁻¹ * f (a + r) < 0 := by simpa [h0] using hp
+    exact (mul_neg_iff.mp hmul).resolve_right (by simp [hr.le]) |>.2
+
+private theorem tube {J : Set ℝ} (hJ : IsCompact J) {Q : ℝ → ℝ → Prop}
+    (h : ∀ z ∈ J, ∀ᶠ w : ℝ × ℝ in 𝓝 (z, 0), Q w.1 w.2) :
+    ∃ ρ > 0, ∀ z ∈ J, ∀ y : ℝ, |y| ≤ ρ → Q z y := by
+  let S := {w : ℝ × ℝ | Q w.1 w.2}
+  have hS : S ∈ (𝓝ˢ J) ×ˢ 𝓝 (0 : ℝ) := hJ.mem_nhdsSet_prod_of_forall (fun z hz => by
+    rw [← nhds_prod_eq]; exact h z hz)
+  obtain ⟨V, hV, W, hW, hsub⟩ := Filter.mem_prod_iff.mp hS
+  obtain ⟨ρ, hρ, hB⟩ := Metric.nhds_basis_closedBall.mem_iff.mp hW
+  exact ⟨ρ, hρ, fun z hz y hy => hsub ⟨subset_of_mem_nhdsSet hV hz,
+    hB (by simpa [Metric.mem_closedBall, Real.dist_eq] using hy)⟩⟩
+
+private theorem strict_faces {a : ℝ → ℝ} {l u t d : ℝ} (ht : 0 < t) (da : HasDerivAt a d t)
+    (ha : ∀ s ∈ Ico 0 t, a s ∈ Ioo l u) (h₁ : a t = l → 0 < d) (h₂ : a t = u → d < 0) :
+    a t ∈ Ioo l u := by
+  have hc := closedAtHit ht da.continuousAt ha
+  refine ⟨hc.1.lt_of_ne (fun he => ?_), hc.2.lt_of_ne (fun he => ?_)⟩
+  · have hn := MathlibExt.Analysis.ODE.BandBarrier.deriv_nonneg_of_first_hit ht da.neg
+      (fun s hs => neg_lt_neg (ha s hs).1) (congrArg Neg.neg he.symm)
+    linarith [h₁ he.symm]
+  · exact (h₂ he).not_ge (MathlibExt.Analysis.ODE.BandBarrier.deriv_nonneg_of_first_hit ht da
+      (fun s hs => (ha s hs).2) he)
+
+private theorem in_band {a c r : ℝ} : a ∈ Ioo (c - r) (c + r) ↔ |a - c| < r := by
+  rw [abs_lt]; constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
+
+private theorem closed_band {a c r : ℝ} (h : a ∈ Icc (c - r) (c + r)) : |a - c| ≤ r := by
+  rw [abs_le]; constructor <;> linarith [h.1, h.2]
+
+-- Choose the widths in the order effort, producer, grazer. The producer-only flow does not
+-- depend on effort, and the compact effort interval permits a single grazer width on both faces.
+private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z₀ d ε : ℝ}
+    (hz₀ : 0 < z₀) (hg : p.fitness (p.capacity 0) 0 z₀ < 0) (hε : 0 < ε)
+    (hcA : ∀ z, 0 < z → ContinuousAt (fun w : ℝ × ℝ => A w.1 w.2 z) (p.capacity 0, 0))
+    (hA : A (p.capacity 0) 0 z₀ = 0) (dA : HasDerivAt (A (p.capacity 0) 0) d z₀) (hd : d < 0) :
+    ∃ δ > 0, ∀ x y z : ℝ → ℝ, ∀ T ≥ 0,
+      (∀ s ∈ Icc 0 T, HasDerivAt x (p.biomassRates (x s) (y s) (z s)).1 s) →
+      (∀ s ∈ Icc 0 T, HasDerivAt y (p.biomassRates (x s) (y s) (z s)).2 s) →
+      (∀ s ∈ Icc 0 T, HasDerivAt z (A (x s) (y s) (z s)) s) →
+      |x 0 - p.capacity 0| < δ → |y 0| < δ → |z 0 - z₀| < δ →
+      |x T - p.capacity 0| < ε ∧ |y T| < ε ∧ |z T - z₀| < ε ∧
+        p.fitness (x T) (y T) (z T) < p.fitness (p.capacity 0) 0 z₀ / 2 := by
+  let k := p.capacity 0
+  have hk : 0 < k := p.capacity_zero_pos
+  have hden := (p.den_pos hk.le hz₀.le).ne'
+  have cG : ContinuousAt (fun w : ℝ × ℝ × ℝ => p.fitness w.1 w.2.1 w.2.2) (k, 0, z₀) := by
+    unfold fitness food saturationDenominator at *
+    fun_prop (disch := exact hden)
+  obtain ⟨R, hR, hGR⟩ := Metric.nhds_basis_closedBall.mem_iff.mp
+    (cG (gt_mem_nhds (show p.fitness k 0 z₀ < p.fitness k 0 z₀ / 2 by linarith [hg])))
+  obtain ⟨a, ha, hAl, hAu⟩ := faces (lt_min (lt_min hε hR) hz₀) dA hd hA
+  have al := ha.2.trans_le (min_le_right _ _)
+  have aR := ha.2.trans_le (min_le_left _ _) |>.trans_le (min_le_right _ _)
+  have aε := ha.2.trans_le (min_le_left _ _) |>.trans_le (min_le_left _ _)
+  have evA := ((hcA (z₀ - a) (by linarith)) (lt_mem_nhds hAl)).and
+    ((hcA (z₀ + a) (by linarith [ha.1])) (gt_mem_nhds hAu))
+  obtain ⟨B, hB, hAB⟩ := Metric.nhds_basis_closedBall.mem_iff.mp evA
+  let b := min (min B k) (min R ε) / 2
+  have hb : 0 < b := half_pos (lt_min (lt_min hB hk) (lt_min hR hε))
+  have hb' : b < min (min B k) (min R ε) := half_lt_self (lt_min (lt_min hB hk) (lt_min hR hε))
+  have bB := hb'.trans_le (min_le_left _ _) |>.trans_le (min_le_left _ _)
+  have bk := hb'.trans_le (min_le_left _ _) |>.trans_le (min_le_right _ _)
+  have bR := hb'.trans_le (min_le_right _ _) |>.trans_le (min_le_left _ _)
+  have bε := hb'.trans_le (min_le_right _ _) |>.trans_le (min_le_right _ _)
+  let J := Icc (z₀ - a) (z₀ + a)
+  have cx (X : ℝ) (hX : 0 < X) (z : ℝ) (hz : z ∈ J) :
+      ContinuousAt (fun w : ℝ × ℝ => (p.biomassRates X w.2 w.1).1) (z, 0) := by
+    have hz' : 0 ≤ z := by linarith [hz.1]
+    have hd' := (p.den_pos hX.le hz').ne'
+    have hc : ContinuousAt (fun w : ℝ × ℝ => p.capacity w.2) (z, 0) := by unfold capacity; fun_prop
+    unfold biomassRates producerFactor
+    dsimp only
+    have hn : ContinuousAt (fun w : ℝ × ℝ => p.saturationDenominator X w.1) (z, 0) := by
+      unfold saturationDenominator; fun_prop
+    fun_prop (disch := first | exact hd' | exact hk.ne')
+  have sl (z : ℝ) : 0 < (p.biomassRates (k - b) 0 z).1 := by
+    simp only [biomassRates, producerFactor, mul_zero, sub_zero]
+    exact mul_pos (sub_pos.mpr bk) (mul_pos p.b_pos (sub_pos.mpr ((div_lt_one hk).mpr (by linarith))))
+  have su (z : ℝ) : (p.biomassRates (k + b) 0 z).1 < 0 := by
+    simp only [biomassRates, producerFactor, mul_zero, sub_zero]
+    exact mul_neg_of_pos_of_neg (by linarith) (mul_neg_of_pos_of_neg p.b_pos
+      (sub_neg.mpr ((one_lt_div hk).mpr (by linarith))))
+  obtain ⟨C, hC, hXC⟩ := tube (J := J) isCompact_Icc (Q := fun z y =>
+    0 < (p.biomassRates (k - b) y z).1 ∧ (p.biomassRates (k + b) y z).1 < 0) (fun z hz =>
+      ((cx _ (by linarith) z hz) (lt_mem_nhds (sl z))).and
+        ((cx _ (by linarith) z hz) (gt_mem_nhds (su z))))
+  let c := min b C
+  have hcp : 0 < c := lt_min hb hC
+  have cb : c ≤ b := min_le_left _ _
+  have cC : c ≤ C := min_le_right _ _
+  refine ⟨min a c, lt_min ha.1 hcp, ?_⟩
+  intro x y z T hT dx dy dz hxi hyi hzi
+  let U := Ioo (k - b) (k + b) ×ˢ (Ioo (0 - c) (0 + c) ×ˢ Ioo (z₀ - a) (z₀ + a))
+  let w := fun t => (x t, y t, z t)
+  have hGbox {X Y Z : ℝ} (hX : |X - k| ≤ b) (hY : |Y| ≤ c) (hZ : |Z - z₀| ≤ a) :
+      p.fitness X Y Z < p.fitness k 0 z₀ / 2 := by
+    apply hGR (a := (X, Y, Z))
+    simpa [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq] using
+      And.intro (hX.trans bR.le) ⟨hY.trans (cb.trans bR.le), hZ.trans aR.le⟩
+  have hInit : w 0 ∈ U := ⟨in_band.mpr ((lt_min_iff.mp hxi).2.trans_le cb),
+    in_band.mpr (by simpa using (lt_min_iff.mp hyi).2), in_band.mpr (lt_min_iff.mp hzi).1⟩
+  have cw : ContinuousOn w (Icc 0 T) := fun s hs =>
+    ((dx s hs).prodMk ((dy s hs).prodMk (dz s hs))).continuousAt.continuousWithinAt
+  have ht := firstExit (U := U) (w := w) (isOpen_Ioo.prod (isOpen_Ioo.prod isOpen_Ioo)) hT cw hInit
+    (by
+      intro t ht before
+      have mem : t ∈ Icc 0 T := ⟨ht.1.le, ht.2⟩
+      have bx := fun s hs => (before s hs).1
+      have by' := fun s hs => (before s hs).2.1
+      have bz := fun s hs => (before s hs).2.2
+      have xb := closed_band (closedAtHit ht.1 (dx t mem).continuousAt bx)
+      have yb : |y t| ≤ c := by simpa using closed_band (closedAtHit ht.1 (dy t mem).continuousAt by')
+      have zb := closedAtHit ht.1 (dz t mem).continuousAt bz
+      have sg := (hGbox xb yb (closed_band zb)).trans (half_neg hg)
+      have sx := hXC (z t) zb (y t) (yb.trans cC)
+      have sz := hAB (a := (x t, y t)) (by
+        simpa [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq] using
+          And.intro (xb.trans bB.le) (yb.trans (cb.trans bB.le)))
+      refine ⟨strict_faces ht.1 (dx t mem) bx (fun he => he ▸ sx.1) (fun he => he ▸ sx.2),
+        strict_faces ht.1 (dy t mem) by' ?_ ?_,
+        strict_faces ht.1 (dz t mem) bz (fun he => he ▸ sz.1) (fun he => he ▸ sz.2)⟩
+      · intro he
+        exact mul_pos_of_neg_of_neg (by linarith only [he, hcp]) sg
+      · intro he
+        exact mul_neg_of_pos_of_neg (by linarith only [he, hcp]) sg)
+  have hxt := in_band.mp ht.1
+  have hyt : |y T| < c := by simpa using in_band.mp ht.2.1
+  have hzt := in_band.mp ht.2.2
+  exact ⟨hxt.trans bε, hyt.trans_le cb |>.trans bε, hzt.trans aε, hGbox hxt.le hyt.le hzt.le⟩
+
+/-- A grazer-free adaptive equilibrium at `(k,0,z)`, `k=min(K,P/q)`, `z>0`, is stable:
+for every positive tolerance there is a positive initial tolerance such that solutions on any
+`[0,T]`, `T ≥ 0`, starting closer in all three coordinates stay within the given tolerance.
+Assume `G(k,0,z)<0`, zero effort rate and a negative derivative of the effort rate at `z`.
+This is the derivative of `vH`; for positive genetic variance it has the sign of `∂H/∂z`.
+
+Sources: Oladepo and Peace (2025), Theorem 6, using the derivative of System (13c). -/
+theorem adaptiveGrazerFree_stable (p : Parameters) {z₀ v l u d : ℝ} (hz : 0 < z₀)
+    (hg : p.fitness (p.capacity 0) 0 z₀ < 0) (he : p.effortRate v l u (p.capacity 0) 0 z₀ = 0)
+    (hd : HasDerivAt (p.effortRate v l u (p.capacity 0) 0) d z₀) (hneg : d < 0) :
+    ∀ ε > 0, ∃ δ > 0, ∀ x y z : ℝ → ℝ, ∀ T ≥ 0,
+      (∀ s ∈ Icc 0 T, HasDerivAt x (p.biomassRates (x s) (y s) (z s)).1 s) →
+      (∀ s ∈ Icc 0 T, HasDerivAt y (p.biomassRates (x s) (y s) (z s)).2 s) →
+      (∀ s ∈ Icc 0 T, HasDerivAt z (p.effortRate v l u (x s) (y s) (z s)) s) →
+      |x 0 - p.capacity 0| < δ → |y 0| < δ → |z 0 - z₀| < δ →
+      |x T - p.capacity 0| < ε ∧ |y T| < ε ∧ |z T - z₀| < ε := by
+  intro ε hε
+  have hc (z : ℝ) (hz' : 0 < z) : ContinuousAt
+      (fun w : ℝ × ℝ => p.effortRate v l u w.1 w.2 z) (p.capacity 0, 0) := by
+    have hn := (p.den_pos p.capacity_zero_pos.le hz'.le).ne'
+    unfold effortRate gradient food saturationDenominator at *
+    fun_prop (disch := first | exact hn | exact pow_ne_zero _ hn)
+  obtain ⟨δ, hδ, h⟩ := p.trapping hz hg hε hc he hd hneg
+  refine ⟨δ, hδ, ?_⟩
+  intro x y z T hT dx dy dz hx hy hz'
+  obtain ⟨a, b, c, -⟩ := h x y z T hT dx dy dz hx hy hz'
+  exact ⟨a, b, c⟩
+
 end Parameters
 end ProducerGrazer
