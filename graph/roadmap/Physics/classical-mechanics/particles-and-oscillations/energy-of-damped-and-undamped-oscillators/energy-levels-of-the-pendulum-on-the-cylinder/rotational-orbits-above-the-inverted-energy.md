@@ -13,7 +13,7 @@ For $E>2$, the pendulum level $H^{-1}(E)$ on the phase cylinder consists of two 
 
 ## Expansion
 
-Attach the separation into nonvanishing positive and negative velocity branches and the return on each branch after a whole turn, as used in the supercritical case on p. 205.
+Attach a proof of the two directions: by (6.45) the energy level for $E>2$ has the disjoint graphs $v=\pm\sqrt{2(E-1+\cos\theta)}$, each bounded away from zero. Following either graph through one turn gives the return. Teschl states closedness on the cylinder in §6.7, p. 205; the signed-graph argument spells out that assertion.
 
 ## Sources
 
