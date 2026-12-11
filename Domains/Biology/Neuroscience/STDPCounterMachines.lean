@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Data.Rat.Floor
@@ -527,5 +528,71 @@ theorem registerAcceptance_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h
     exact ⟨hs, hw, h ▸ hf⟩
   · rintro ⟨hs, hw, hf⟩
     exact ⟨hs, hw, c.state, hf, rfl⟩
+
+/-- State of the nine internal and output cells of the counter module, apart from its three
+input ports. The last coordinate is the plastic weight from `pre` to `post`.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 11 and Eq. (3);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `counter_module`. -/
+structure CounterCells where
+  pre : ℚ
+  post : ℚ
+  zeroOut : ℚ
+  nonzeroOut : ℚ
+  d₁ : ℚ
+  d₂ : ℚ
+  d₃ : ℚ
+  d₄ : ℚ
+  d₅ : ℚ
+  weight : ℚ
+
+/-- At rest all Boolean cells are silent and the synapse retains the rational weight `w`.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 11;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `counter_module`. -/
+def restingCounter (w : ℚ) : CounterCells := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, w⟩
+
+/-- A hard-threshold output as a rational activation: one at inputs at least one, zero below.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (1);
+https://doi.org/10.1371/journal.pone.0223451.s001, `RNN_simulator.py`. -/
+def spike (v : ℚ) : ℚ := if 1 ≤ v then 1 else 0
+
+/-- One synchronous step of Fig. 11 with the current push, pop and test port activations.
+The pre/post cells are thresholded using the *old* weight. Only then is the new plastic value
+computed from old and new spikes; the remaining seven cells update in parallel.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (1), (3), Fig. 11;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `counter_module`. -/
+def counterTick (push pop test : ℚ) (s : CounterCells) : CounterCells :=
+  let p := spike (push + s.post + test - s.d₂)
+  let q := spike (s.weight * s.pre + pop + s.d₁ + s.d₅ / 2)
+  ⟨p, q, spike (s.d₃ - s.d₂), spike ((s.pre + s.d₃) / 2), spike push,
+    spike (s.post + s.d₁), spike s.d₄, spike s.d₅, spike test,
+    counterPlasticity s.weight s.pre s.post p q⟩
+
+private theorem silent_lt (v : ℚ) (h : v < 1) : spike v = 0 := if_neg h.not_ge
+
+private theorem active_ge (v : ℚ) (h : 1 ≤ v) : spike v = 1 := if_pos h
+
+/-- Starting with the counter module at rest at `1 - 2⁻ᶜ`, one push pulse and four quiet
+steps restore quiescence with counter `c+1`; one pop pulse does so with `c-1` (truncated).
+These are clock steps of the threshold circuit, not applications of the counter instructions.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 11, Eqs. (1), (3);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `counter_module`. -/
+theorem counterTick_push_pop (c : ℕ) :
+    (counterTick 0 0 0)^[4] (counterTick 1 0 0 (restingCounter (counterWeight c))) =
+      restingCounter (counterWeight (c + 1)) ∧
+    (counterTick 0 0 0)^[4] (counterTick 0 1 0 (restingCounter (counterWeight c))) =
+      restingCounter (counterWeight (c - 1)) := by
+  have u : counterWeight c + (1 - counterWeight c) / 2 = counterWeight (c + 1) := by
+    rw [counterWeight_succ]; ring
+  have d : max (counterWeight c - (1 - counterWeight c)) 0 = counterWeight (c - 1) := by
+    simpa [counterPlasticity] using (counterPlasticity_spec c).2
+  have hmin := (weight_bounds c).1
+  have hmax := (weight_bounds c).2
+  have hp := (weight_bounds (c + 1)).2
+  have hd := (weight_bounds (c - 1)).2
+  have a : spike (counterWeight c + 1) = 1 := active_ge _ (by linarith)
+  have b : spike (counterWeight c) = 0 := silent_lt _ hmax
+  have e : spike (counterWeight (c - 1)) = 0 := silent_lt _ hd
+  norm_num [Function.iterate_succ_apply', counterTick, restingCounter, counterPlasticity,
+    a, b, e, u, d, spike, not_le.mpr hmax, not_le.mpr hd, not_le.mpr hp, hmin]
 
 end STDPCounterMachine
