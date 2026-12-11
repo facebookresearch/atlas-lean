@@ -49,9 +49,8 @@ expectation identities for every real statistic of the mark and input, before di
 the respective probabilities $3/4$ and $1/4$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 6, proof of Theorem 6.13, pp. 85–87, especially the
-conditioning before equation (6.3). -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem planted_disjointness_conditioning {n : ℕ} [NeZero n]
     (F : Fin n → (Fin n → Bool × Bool) → ℝ) :
     let legal := fun j : Fin 3 => (decide (j=2),decide (j=1))
