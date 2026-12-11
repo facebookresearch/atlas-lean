@@ -96,7 +96,8 @@ def topCoeffs : List ℚ := [1, -6, 15, -20, 15, -6, 1]
 
 private theorem topPoly : Polynomial.ofCoeffList topCoeffs = (1 - Polynomial.X) ^ 6 := by
   norm_num [topCoeffs, Polynomial.ofCoeffList_cons, Polynomial.ofCoeffList_nil,
-    Polynomial.C_ofNat] <;> ring
+    Polynomial.C_ofNat]
+  ring
 
 /-- For a planarity flag and structural class, the coefficients of the rational kernel
 `(1-X)⁶/(1-XQ(X))`, computed from the feedback polynomial.

@@ -11,6 +11,7 @@ public import Domains.Biology.Phylogenetics.LevelTwoNetworkEnumeration
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -140,6 +141,8 @@ theorem criticalSide_exists (outer : Bool) (f : Family) :
   let a : ℝ := lowerIndex outer f / 10 ^ 8
   let b : ℝ := (lowerIndex outer f + 1 : ℝ) / 10 ^ 8
   obtain ⟨ha, hb⟩ := bracket outer f
+  change criticalLoad outer f a < 1 at ha
+  change 1 < criticalLoad outer f b at hb
   have hab : a ≤ b := by dsimp [a, b]; gcongr <;> linarith
   have hc : Continuous (criticalLoad outer f) := by unfold criticalLoad; fun_prop
   obtain ⟨w, ⟨hw₁, hw₂⟩, he⟩ := intermediate_value_Icc hab hc.continuousOn ⟨ha.le, hb.le⟩
