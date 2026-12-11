@@ -64,9 +64,9 @@ noncomputable def qsc (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) (x :
       ENNReal.ofReal_one])
 
 /-- **Single-symbol transition probabilities.**
-With $q\ge2$ letters and decidable alphabet equality, fix a crossover probability $p\in[0,1]$.
-Given input $x$, the probability of a specified output $y$ is $1-p$ when $x=y$, and $p/(q-1)$
-otherwise.
+Consider the $q$-ary symmetric channel on an alphabet of $q\ge2$ letters with decidable equality and
+total crossover probability $p\in[0,1]$. Given input $x$, the probability of a specified output $y$
+is $1-p$ when $x=y$, and $p/(q-1)$ otherwise.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -86,8 +86,8 @@ version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (postproce
   qsc hq ⟨1, by constructor <;> norm_num⟩ y
 
 /-- **Crossover after replacement.**
-For an alphabet size $q\ge2$ and a probability $0\le p\le1$, the new error probability is
-$1-p/(q-1)$, again in the unit interval.
+For the $q$-ary symmetric channel with $q\ge2$ and $p\in[0,1]$, replacing the received letter
+uniformly by a different letter gives total crossover probability $1-p/(q-1)\in[0,1]$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -108,9 +108,9 @@ private lemma bind_real {B : Type*} (P : PMF A) (W : A → PMF B) (z : B) :
   simp only [ENNReal.toReal_mul]
 
 /-- **Exact composition with different-letter replacement.**
-For $q\ge2$, $p\in[0,1]$ and any input symbol $x$, passing the received symbol through a
-uniform different-letter channel gives exactly the symmetric row at crossover $1-p/(q-1)$.
-No high-noise assumption is needed for this equality of PMFs.
+Send $x$ through the $q$-ary symmetric channel with $q\ge2$ and crossover $p\in[0,1]$, then replace
+its output uniformly by a different letter. The resulting row is exactly the symmetric channel row
+at crossover $1-p/(q-1)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -151,8 +151,8 @@ theorem reverseParam_lt {q : ℕ} (hq : 2 ≤ q) (p : Set.Icc (0 : ℝ) 1)
   exact (sub_lt_sub_left h 1).trans_eq he
 
 /-- **Uniform output at the crossover threshold.**
-On a finite alphabet of size $q\ge2$, if $p=(q-1)/q$, every output symbol has probability
-$1/q$ regardless of which input symbol was sent.
+For the $q$-ary symmetric channel with $q\ge2$ and crossover $p=(q-1)/q$, each output symbol has
+probability $1/q$ for every input symbol.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -186,10 +186,11 @@ theorem block_replace (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) {n :
   rw [← bind_real, bind_replace]
 
 /-- **Messagewise decoding success is preserved.**
-Fix any length-$n$ encoder and deterministic decoder on a finite alphabet with $q\ge2$ symbols,
-a crossover probability $p\in[0,1]$, and one transmitted message $m$. The success probability
-after the $p$-channel and independent different-letter replacements equals the success of the
-same encoder and decoder on the channel with crossover $1-p/(q-1)$. No message prior is needed.
+Fix any length-$n$ encoder and deterministic decoder on a finite alphabet with $q\ge2$ symbols, a
+crossover probability $p\in[0,1]$, and one transmitted message $m$. Using the memoryless $q$-ary
+symmetric channel at crossover $p$ and independently replacing each received letter uniformly by a
+different letter gives the same success probability for $m$ as using the same encoder and decoder on
+the memoryless $q$-ary symmetric channel at crossover $1-p/(q-1)$. No message prior is needed.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
