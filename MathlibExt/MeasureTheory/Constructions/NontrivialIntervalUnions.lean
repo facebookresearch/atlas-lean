@@ -73,8 +73,7 @@ be real intervals indexed by an arbitrary set, each containing two distinct poin
 a countable set of indices $C$ with $\bigcup_{j\in C}I_j=\bigcup_j I_j$; boundedness and
 any particular endpoint convention are unnecessary.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 4(a),
-p. 60, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_countable_subfamily_iUnion_intervals {ι : Type*} (I : ι → Set ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hn : ∀ i, (I i).Nontrivial) :
     ∃ C : Set ι, C.Countable ∧ ⋃ i ∈ C, I i = ⋃ i, I i := by
@@ -97,8 +96,7 @@ theorem exists_countable_subfamily_iUnion_intervals {ι : Type*} (I : ι → Set
 is an interval of the real line containing two distinct points, then $\bigcup_j I_j$ belongs
 to the Borel σ-algebra, even when the indexing set is uncountable.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 4(b),
-p. 60, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem measurableSet_iUnion_nontrivial_intervals {ι : Type*} (I : ι → Set ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hn : ∀ i, (I i).Nontrivial) : MeasurableSet (⋃ i, I i) := by
   obtain ⟨C, hc, he⟩ := exists_countable_subfamily_iUnion_intervals I hI hn
@@ -107,8 +105,7 @@ theorem measurableSet_iUnion_nontrivial_intervals {ι : Type*} (I : ι → Set �
 /-- **A union of degenerate closed intervals need not be Borel.** There exists a subset $S$
 of the real line such that $\bigcup_{x\in S}[x,x]$ is not Borel measurable.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 4(c),
-p. 60, https://measure.axler.net/; the use of singletons is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_not_measurableSet_biUnion_singleton_intervals :
     ∃ S : Set ℝ, ¬MeasurableSet (⋃ x ∈ S, Icc x x) := by
   obtain ⟨S, hs⟩ := vitali_nonmeasurable
