@@ -87,8 +87,10 @@ variable {x} {y : Y}
 induces a continuous map of reduced suspensions by $[t,z]\mapsto[t,f(z)]$.
 
 Source: J. P. May, [*A Concise Course in Algebraic
-Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 11, §2,
-p. 85, for smashing with the identity on the circle. -/
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 8, §7, p. 63,
+for naturality in based maps of compactly generated spaces; Chapter 11, §2, p. 85, for the
+circle-smash formula on sphere representatives. The ordinary cylinder-quotient formula here
+applies to all based spaces. -/
 def map (f : C(X, Y)) (h : f x = y) : C(ReducedSuspension x, ReducedSuspension y) := by
   let g : ReducedSuspension x → ReducedSuspension y := Quotient.map (Prod.map id f) (by
     rintro a b (rfl | ⟨ha, hb⟩)
@@ -163,14 +165,6 @@ theorem suspensionHom_natural (n : ℕ) (f : C(X, Y)) (h : f x = y) (a : π_ (n 
     simp only [suspensionHom_mk, mapOfEq_mk]
     apply congrArg Quotient.mk'; exact GenLoop.ext _ _ fun v ↦ map_proj f h (v 0) _
 
-private def splitCube (n : ℕ) : (I^(Fin (n + 1))) ≃ₜ I × (I^(Fin n)) where
-  toFun v := (v 0, v ∘ Fin.succ)
-  invFun p := Fin.cons p.1 p.2
-  left_inv v := Fin.cons_self_tail v
-  right_inv p := by apply Prod.ext <;> dsimp <;> simp
-  continuous_toFun := (continuous_apply 0).prodMk (continuous_pi fun i ↦ continuous_apply i.succ)
-  continuous_invFun := continuous_fst.finCons (A := fun _ ↦ I) continuous_snd
-
 private theorem boundary_split {n : ℕ} (v : I^(Fin (n + 1))) :
     v ∈ Cube.boundary _ ↔ v 0 = 0 ∨ v 0 = 1 ∨ v ∘ Fin.succ ∈ Cube.boundary _ := by
   constructor
@@ -197,16 +191,19 @@ theorem suspendCube_quotient {n : ℕ} (p : Ω^ (Fin n) X x) (hp : IsQuotientMap
     IsQuotientMap (suspendCube p) ∧ (∀ v, suspendCube p v = point x ↔ v ∈ Cube.boundary _) ∧
       ∀ v w, suspendCube p v = suspendCube p w ↔
         v = w ∨ v ∈ Cube.boundary _ ∧ w ∈ Cube.boundary _ := by
+  let split : (I^(Fin (n + 1))) ≃ₜ I × (I^(Fin n)) :=
+    (Cube.splitAt (0 : Fin (n + 1))).trans ((Homeomorph.refl I).prodCongr
+      (Homeomorph.piCongrLeft (Y := fun _ ↦ I) (finSuccAboveEquiv (0 : Fin (n + 1)))).symm)
   refine ⟨?_, fun v ↦ ?_, fun v w ↦ ?_⟩
-  · have he : (⇑(suspendCube p)) = proj x ∘ (Prod.map id (⇑p)) ∘ (splitCube n) :=
+  · have he : (⇑(suspendCube p)) = proj x ∘ (Prod.map id (⇑p)) ∘ split :=
       funext (suspendCube_apply p)
-    rw [he]; exact (isQuotientMap_proj x).comp (hp.prodMap_right.comp (splitCube n).isQuotientMap)
+    rw [he]; exact (isQuotientMap_proj x).comp (hp.prodMap_right.comp split.isQuotientMap)
   · rw [suspendCube_apply, proj_eq_point_iff, hb, boundary_split]
   · rw [suspendCube_apply, suspendCube_apply, proj_eq_iff, Prod.mk.injEq, hk, hb, hb,
       boundary_split v, boundary_split w]
     constructor
     · rintro (⟨ht, hvw | h⟩ | h)
-      · left; exact (splitCube n).injective (Prod.ext ht hvw)
+      · left; exact split.injective (Prod.ext ht hvw)
       · tauto
       · tauto
     · rintro (rfl | h)
@@ -214,11 +211,6 @@ theorem suspendCube_quotient {n : ℕ} (p : Ω^ (Fin n) X x) (hp : IsQuotientMap
       · exact .inr h
 
 private abbrev wrap (t : I) : UnitAddCircle := ((t : ℝ) : UnitAddCircle)
-
-private theorem wrap_surjective : Function.Surjective wrap := by
-  have : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
-  intro c; obtain ⟨v, hv, he⟩ := AddCircle.eq_coe_Ico c
-  exact ⟨⟨v, hv.1, hv.2.le⟩, he⟩
 
 private theorem wrap_zero_iff (t : I) : wrap t = 0 ↔ t = 0 ∨ t = 1 := by
   have : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
@@ -256,7 +248,10 @@ theorem exists_circleSmashProjection (x : X) :
   let f : C(I × X, UnitAddCircle × X) := ⟨Prod.map wrap id,
     ((AddCircle.continuous_mk' _).comp continuous_subtype_val).prodMap continuous_id⟩
   have hf : IsQuotientMap f := IsQuotientMap.prodMap_left_of_compact_to_t2
-    ((AddCircle.continuous_mk' _).comp continuous_subtype_val) wrap_surjective
+    ((AddCircle.continuous_mk' _).comp continuous_subtype_val) (by
+      have : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+      apply Set.range_eq_univ.mp
+      simpa only [zero_add, Set.image_eq_range] using AddCircle.coe_image_Icc_eq (1 : ℝ) 0)
   let g : C(I × X, ReducedSuspension x) := ⟨proj x, (isQuotientMap_proj x).continuous⟩
   have hg : Function.FactorsThrough g f := by
     rintro ⟨t, a⟩ ⟨s, b⟩ h
