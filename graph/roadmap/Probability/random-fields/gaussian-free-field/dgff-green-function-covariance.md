@@ -8,15 +8,17 @@ $$
 \operatorname{Cov}\bigl(h(x), h(y)\bigr) = G_{V_0}(x, y) \qquad \text{for all } x, y \in V_0.
 $$
 
-## Depends on
+More precisely, give each edge a positive symmetric conductance and let $A=-\Delta_G|_{V_0}$ be the interior block of the negative conductance Laplacian. Suppose the law on the interior coordinates has density proportional to $\exp(-\mathcal E(\tilde h)/2)$ with respect to Lebesgue measure, where $\tilde h$ extends $h$ by zero on the boundary. For $x,y\in V_0$ the killed heat kernel entry $t\mapsto (e^{-tA})(x,y)$ is integrable on $(0,\infty)$, and
 
-- [Discrete Gaussian free field on a finite graph with Dirichlet boundary](discrete-gaussian-free-field.md)
+$$
+\operatorname{Cov}(h(x),h(y))=A^{-1}(x,y)=\int_0^\infty (e^{-tA})(x,y)\,dt.
+$$
 
-## Proof depends on
+## Expansion
 
-- [Discrete Gaussian free field on a finite graph with Dirichlet boundary](discrete-gaussian-free-field.md)
+The [zero-boundary discrete Gaussian free field](discrete-gaussian-free-field.md) can be defined by its Green covariance. Here the density assumption gives that covariance for any probability law with the indicated density.
 
 ## Sources
 
 - S. Sheffield, *Gaussian free fields for mathematicians*, Probab. Theory Related Fields 139 (2007), 521–541, [Springer](https://doi.org/10.1007/s00440-006-0050-1), Section 4.1.
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering as in arXiv:2404.16642v2, Chapter 1, Section 1.1, Definition 1.5 and Theorem 1.8.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering as in arXiv:2404.16642v2, Chapter 1, Section 1.1, Proposition 1.2(1) and (1.2), pp. 12–14, for the integrated heat kernel, Definition 1.5, p. 15, for Green covariance and Theorem 1.8, p. 17, for the density.
