@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.MeasureTheory.Measure.Lebesgue.SmithVolterraCantor
+public import MathlibExt.MeasureTheory.Integral.ExponentialPlateau
+public import Domains.Biology.PopulationDynamics.ClonalFeedbackEnergy
+import Mathlib.Tactic.Module
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Linarith
@@ -116,5 +119,173 @@ theorem smithVolterraCantor_counterexample :
   have hzero := (zero_mass_of_boundary_support ho.measurableSet hd hu hs).2
   have := tendsto_nhds_unique hzero hmass
   norm_num at this
+
+private theorem clock_unbounded {J q : ℝ → ℝ} {c : ℝ} (hc : 0 < c)
+    (hq : Tendsto q atTop (𝓝 c)) (hJ : ∀ t ∈ Ici 0, HasDerivWithinAt J (q t) (Ici 0) t) :
+    Tendsto J atTop atTop := by
+  obtain ⟨T, hT⟩ := eventually_atTop.mp ((hq.eventually_const_lt (half_lt_self hc)).and
+    (eventually_gt_atTop (0 : ℝ)))
+  have hc₂ := half_pos hc
+  apply tendsto_atTop.mpr
+  intro N
+  filter_upwards [eventually_gt_atTop T, eventually_ge_atTop (T + (N - J T) / (c / 2))] with t ht hN
+  have hT₀ := (hT T le_rfl).2
+  obtain ⟨s, hs, he⟩ := exists_hasDerivAt_eq_slope J q ht
+    (fun s hs => (hJ s (hT₀.le.trans hs.1)).continuousWithinAt.mono
+      (fun _ h => hT₀.le.trans h.1))
+    (fun s hs => (hJ s (hT₀.le.trans hs.1.le)).hasDerivAt (Ici_mem_nhds (hT₀.trans hs.1)))
+  have hh := ((div_le_iff₀ hc₂).mp (show (N - J T) / (c / 2) ≤ t - T by linarith))
+  have hmul := (eq_div_iff (sub_pos.mpr ht).ne').mp he
+  nlinarith only [hh, hmul, mul_le_mul_of_nonneg_right (hT s hs.1.le).1.le (sub_nonneg.mpr ht.le)]
+
+/-- Let the trait measure be Lebesgue measure restricted to `Ω`. Assume a measurable fitness
+`a` bounded between zero and `A` almost everywhere there, `1/2 < A < 1`, and positive
+rates `p,d,K`. Assume the integrable initial dividing density `w` is strictly positive a.e.
+and `{a=A} ∩ Ω` has positive Lebesgue measure. Let the two `L¹` compartments satisfy the
+integrated dividing equation `u(t,x)=w(x) exp(a(x) J(t)-pt)`, the feedback clock equation
+`J'=2p/(1+K∫v)` starting at zero, and the sum of the two compartment equations
+`(u+v)' = p u - d v`, with nonnegative mature mass at forward times. Derivatives at zero
+are right derivatives. Both densities converge strongly to multiples of the *dividing*
+initial density restricted to the plateau; their respective masses are `(d/p)R` and `R`,
+where `R=(2A-1)/K`. Neither convergence of the clock nor convergence of the masses is assumed.
+Sources: Busse, Gwiazda and Marciniak-Czochra, *Mass concentration in a nonlocal model of
+clonal selection* (2016), Eqs. (3), (13), Theorem 1(ii) and Corollary 2; positive-plateau
+condition and mature-cell profile corrected here. -/
+theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d K A : ℝ}
+    (ha : Measurable a) (hp : 0 < p) (hd : 0 < d) (hK : 0 < K) (hA : 1 / 2 < A) (hA₁ : A < 1)
+    (hwa : ∀ᵐ x ∂volume.restrict Ω, a x ∈ Icc 0 A) (hw : Integrable w (volume.restrict Ω))
+    (hwp : ∀ᵐ x ∂volume.restrict Ω, 0 < w x) (hM : 0 < volume ({x | a x = A} ∩ Ω))
+    {u v : ℝ → ℝ →₁[volume.restrict Ω] ℝ} (hJ₀ : J 0 = 0)
+    (hY : ∀ t ∈ Ici 0, 0 ≤ L1.integral (v t))
+    (hJ : ∀ t ∈ Ici 0, HasDerivWithinAt J (2 * p / (1 + K * L1.integral (v t))) (Ici 0) t)
+    (hu : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω,
+      u t x = w x * Real.exp (a x * J t - p * t))
+    (hS : ∀ t ∈ Ici 0, HasDerivWithinAt (fun s => u s + v s) (p • u t - d • v t) (Ici 0) t) :
+    let W := (hw.indicator (measurableSet_eq_fun ha measurable_const :
+      MeasurableSet {x | a x = A})).toL1 _
+    let R := (2 * A - 1) / K
+    0 < L1.integral W ∧ Tendsto u atTop (𝓝 ((d / p * R / L1.integral W) • W)) ∧
+      Tendsto v atTop (𝓝 ((R / L1.integral W) • W)) := by
+  let μ := (volume : Measure ℝ).restrict Ω
+  let g x := A - a x
+  have hg : Measurable g := measurable_const.sub ha
+  have hgap : ∀ᵐ x ∂μ, g x ∈ Icc 0 1 := hwa.mono fun x hx =>
+    ⟨sub_nonneg.mpr hx.2, by dsimp [g]; linarith [hx.1]⟩
+  have hn := hgap.mono fun _ hx => hx.1
+  let F := ExponentialPlateau.plateau hw hg
+  let m := L1.integral F
+  let T := ExponentialPlateau.tilt hw hg hn
+  have hs : {x | g x = 0} = {x | a x = A} := by ext x; simp [g, eq_comm]
+  have hmeas : MeasurableSet {x | a x = A} := measurableSet_eq_fun ha measurable_const
+  obtain ⟨hm, ht⟩ := ExponentialPlateau.plateau_mass_bounds hw hg hn hwp (by
+    change 0 < μ {x | g x = 0}; rw [hs, Measure.restrict_apply hmeas]; exact hM)
+  let X t := L1.integral (u t)
+  let Y t := L1.integral (v t)
+  let q t := 2 * p / (1 + K * Y t)
+  let R := (2 * A - 1) / K
+  let P := d / p * R
+  have hden (t : ℝ) (ht : t ∈ Ici 0) : 0 < 1 + K * Y t := by
+    have := hY t ht; dsimp [Y]; positivity
+  have hqp (t : ℝ) (ht : t ∈ Ici 0) : 0 < q t := div_pos (by positivity) (hden t ht)
+  have hq₂ (t : ℝ) (ht : t ∈ Ici 0) : q t ≤ 2 * p := (div_le_iff₀ (hden t ht)).mpr (by
+    nlinarith only [mul_nonneg hp.le (mul_nonneg hK.le (hY t ht))])
+  have hJp (t : ℝ) (ht : t ∈ Ici 0) : 0 ≤ J t := by
+    have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+      (fun s hs => (hJ s hs).continuousWithinAt)
+      (fun s hs => (hJ s (interior_subset hs)).mono interior_subset)
+      (fun s hs => (hqp s (interior_subset hs)).le)
+    simpa [hJ₀] using hmono (show 0 ∈ Ici (0 : ℝ) from le_rfl) ht ht
+  let E t := Real.exp (A * J t - p * t)
+  let Z r := ∫ x, w x * Real.exp (-g x * r) ∂μ
+  let Z' r := ∫ x, w x * Real.exp (-g x * r) * -g x ∂μ
+  let z t := Z (J t)
+  let e t := Z' (J t) * q t / z t
+  have hTmass (t : ℝ) (ht₀ : t ∈ Ici 0) : L1.integral (T (J t)) = z t := by
+    rw [L1.integral_eq_integral]
+    apply integral_congr_ae
+    simpa only [T, ExponentialPlateau.tilt, max_eq_left (hJp t ht₀), z, Z] using
+      (ExponentialPlateau.integrable_tilt hw hg hn (J t)).coeFn_toL1
+  have hz (t : ℝ) (ht₀ : t ∈ Ici 0) : m ≤ z t := (ht (J t)).trans_eq (hTmass t ht₀)
+  have huform (t : ℝ) (ht₀ : t ∈ Ici 0) : u t = E t • T (J t) := by
+    apply Lp.ext
+    filter_upwards [hu t ht₀, Lp.coeFn_smul (E t) (T (J t)),
+      (ExponentialPlateau.integrable_tilt hw hg hn (J t)).coeFn_toL1] with x hx hsm hwx
+    rw [hx, hsm]
+    change _ = E t * (T (J t) x)
+    change T (J t) x = _ at hwx
+    rw [hwx, max_eq_left (hJp t ht₀)]
+    dsimp only [E]
+    rw [mul_left_comm, ← Real.exp_add]
+    congr 2
+    dsimp [g]; ring
+  have hXform (t : ℝ) (ht₀ : t ∈ Ici 0) : X t = E t * z t := by
+    simp only [X, huform t ht₀, L1.integral_smul, smul_eq_mul, hTmass t ht₀]
+  have hZ (t : ℝ) (ht₀ : t ∈ Ici 0) := ExponentialPlateau.hasDerivAt_tilt_mass hw hg
+    (hwp.mono fun _ h => h.le) hgap (hJp t ht₀)
+  have hz' (t : ℝ) (ht₀ : t ∈ Ici 0) : HasDerivWithinAt z (e t * z t) (Ici 0) t := by
+    have hzn := (hm.trans_le (hz t ht₀)).ne'
+    simpa only [z, e, div_mul_cancel₀ _ hzn, q, Function.comp_def, Z, Z'] using
+      (hZ t ht₀).1.comp_hasDerivWithinAt (hJ t ht₀)
+  have hS' (t : ℝ) (ht₀ : t ∈ Ici 0) : HasDerivWithinAt (fun s => X s + Y s)
+      (p * X t - d * Y t) (Ici 0) t := by
+    have hi := (L1.integralCLM (μ := μ) (E := ℝ)).hasFDerivAt.comp_hasDerivWithinAt (hS t ht₀)
+    simpa only [Function.comp_def, map_add, map_sub, map_smul, smul_eq_mul, X, Y,
+      L1.integral_eq] using hi
+  obtain ⟨hXlim, hYlim⟩ := feedback_mass_limits hp hd hK hA hA₁ hm (X := X) (Y := Y)
+    (fun t ht₀ => (hXform t ht₀) ▸ mul_pos (Real.exp_pos _) (hm.trans_le (hz t ht₀))) hY hz
+    (B := 2 * p) (e := e) (by
+      intro t ht₀
+      have hpos := hm.trans_le (hz t ht₀)
+      have hl : -z t ≤ Z' (J t) := (hZ t ht₀).2.1
+      have hr : Z' (J t) ≤ 0 := (hZ t ht₀).2.2
+      refine ⟨(le_div_iff₀ hpos).mpr ?_, div_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonpos_of_nonneg hr (hqp t ht₀).le) hpos.le⟩
+      nlinarith only [mul_le_mul_of_nonneg_right hl (hqp t ht₀).le,
+        mul_le_mul_of_nonneg_right (hq₂ t ht₀) hpos.le]) hz' (by
+      intro t ht₀
+      have he' : HasDerivWithinAt E (E t * (A * q t - p)) (Ici 0) t := by
+        simpa [E, q] using (((hJ t ht₀).const_mul A).sub
+          ((hasDerivWithinAt_id t (Ici 0)).const_mul p)).exp
+      have ht' := (he'.mul (hz' t ht₀)).congr_of_mem hXform ht₀
+      convert ht' using 1
+      rw [hXform t ht₀]
+      dsimp only [q]
+      ring) hS'
+  have hR : 0 < R := div_pos (by linarith) hK
+  have hq := (tendsto_const_nhds (x := 2 * p)).div
+    ((hYlim.const_mul K).const_add 1) (by dsimp [R] at hR; positivity : 1 + K * R ≠ 0)
+  have hclock := clock_unbounded (div_pos (by positivity : 0 < 2 * p)
+    (by positivity : 0 < 1 + K * R)) hq hJ
+  have htl : Tendsto (fun t => T (J t)) atTop (𝓝 F) :=
+    (ExponentialPlateau.tendsto_tilt hw hg hn).comp hclock
+  have hzlim : Tendsto z atTop (𝓝 m) := ((L1.continuous_integral.tendsto F).comp htl).congr'
+    ((eventually_ge_atTop 0).mono fun t ht₀ => hTmass t ht₀)
+  have hElim : Tendsto E atTop (𝓝 (P / m)) := (hXlim.div hzlim hm.ne').congr' (by
+    filter_upwards [eventually_ge_atTop 0] with t ht₀
+    rw [hXform t ht₀, mul_div_cancel_right₀ _ (hm.trans_le (hz t ht₀)).ne'])
+  let U := (P / m) • F
+  have hul : Tendsto u atTop (𝓝 U) := (hElim.smul htl).congr'
+    ((eventually_ge_atTop 0).mono fun t ht₀ => (huform t ht₀).symm)
+  let S₀ := (1 + p / d) • U
+  have hvforce : Tendsto (fun t => (p + d) • (u t - U)) atTop (𝓝 0) := by
+    simpa only [sub_self, smul_zero] using (hul.sub_const U).const_smul (p + d)
+  have hsl := LinearRelaxation.tendsto_zero_of_input_tendsto_zero hd hvforce
+    (f := fun t => u t + v t - S₀) (by
+    filter_upwards [eventually_gt_atTop 0] with t ht₀
+    convert ((hS t ht₀.le).hasDerivAt (Ici_mem_nhds ht₀)).sub_const S₀ using 1
+    dsimp only [S₀]
+    module)
+  have hvl : Tendsto v atTop (𝓝 ((R / m) • F)) := by
+    have hh := (hsl.add_const S₀).sub hul
+    convert hh using 1
+    · funext t; abel
+    · dsimp [S₀, U, P]; module
+  have hFeq : F = (hw.indicator hmeas).toL1 _ := by
+    apply Lp.ext
+    exact (show ⇑F =ᵐ[μ] {x | g x = 0}.indicator w from Integrable.coeFn_toL1 _).trans
+      (hs ▸ (hw.indicator hmeas).coeFn_toL1.symm)
+  dsimp only
+  rw [← hFeq]
+  exact ⟨hm, hul, hvl⟩
 
 end ClonalSelfRenewal

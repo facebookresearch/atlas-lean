@@ -227,7 +227,7 @@ theorem feedback_mass_limits {p d K A m B : ℝ} (hp : 0 < p) (hd : 0 < d) (hK :
       ring) (by
       intro t ht
       have hY' := ((hS' t ht).sub (hX' t ht)).congr_of_mem
-        (f₁ := Y) (fun s _ => by ring) ht
+        (f₁ := Y) (fun s _ => by simp) ht
       convert (((hY'.const_mul K).const_add 1).sub_const A).div_const A using 1
       rw [dv]
       dsimp [v, x, P, R, b]
@@ -253,6 +253,6 @@ theorem feedback_mass_limits {p d K A m B : ℝ} (hp : 0 < p) (hd : 0 < d) (hK :
       ring)
   convert hsl.sub hyl using 1
   · funext t; ring
-  · dsimp [P]; field_simp; ring
+  · field_simp; ring
 
 end ClonalSelfRenewal
