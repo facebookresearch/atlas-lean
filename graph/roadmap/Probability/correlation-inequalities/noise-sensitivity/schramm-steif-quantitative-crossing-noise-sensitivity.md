@@ -28,7 +28,7 @@ For triangular sites, choose $\eta>0$ with $2\gamma+\eta<1/4$ and use the reveal
 
 ## Related results
 
-- [Qualitative noise sensitivity of critical planar crossings](noise-sensitivity-of-critical-planar-percolation.md)
+- [Fixed-noise sensitivity of critical planar percolation crossings](fixed-noise-sensitivity-of-planar-crossings.md)
 - [Sharp noise sensitivity threshold for percolation crossings](sharp-noise-sensitivity-threshold-for-percolation-crossings.md)
 
 ## Sources
