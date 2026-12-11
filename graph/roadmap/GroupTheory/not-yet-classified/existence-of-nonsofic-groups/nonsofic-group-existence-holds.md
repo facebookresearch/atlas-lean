@@ -1,7 +1,8 @@
 # A nonsofic group in every type universe, as a statement
 
-In each universe there is a group
-$G$ that is not sofic in the sense of `IsSofic`; no countability of $G$ is required.
+This is the statement that in each
+universe there is a group $G$ that is not sofic in the sense of `IsSofic`; no countability of $G$ is
+required.
 
 Pestov (2008) asked "Is every group sofic?" (Open question 3.8) and wrote that "it is still
 unknown if every group is hyperlinear and/or sofic" (abstract).
