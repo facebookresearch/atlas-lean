@@ -534,8 +534,110 @@ private lemma decompose_counts (t : BinaryTree Unit) (m : ℕ) (k : Internal t �
     refine ⟨fun j => forkEquiv l r (x j, y j, decide (j ∈ u ∩ v)), fun j =>
       ⟨_, _, flip j, by simp [forkEquiv, Finset.mem_inter], hx j, hy j⟩, ?_⟩
     rintro (_ | (i | i))
-    · simpa [forkEquiv] using huv
+    · refine Eq.trans (congrArg Finset.card ?_) huv
+      ext j
+      simp [forkEquiv]
     · exact nx i
     · exact ny i
+
+/-- The CFN inequalities, recursively at every fork of a finite rooted binary tree: its root
+coordinate is in `[0,1]`; adding it to any frontier form of either child gives at most that
+frontier's width; and the restrictions satisfy the same inequalities. The coordinate upper
+bounds are retained here, including the essential upper endpoint for the two-leaf tree.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Proposition 4.3 and Corollary 4.13. -/
+def ClusterBounds : (t : BinaryTree Unit) → (Internal t → ℝ) → Prop
+  | .nil, _ => True
+  | .node _ l r, z => (0 ≤ z none ∧ z none ≤ 1) ∧
+      ((∀ c : Frontier l, z none + c.form (fun i => z (some (.inl i))) ≤ c.width) ∧
+        (∀ d : Frontier r, z none + d.form (fun i => z (some (.inr i))) ≤ d.width)) ∧
+      ClusterBounds l (fun i => z (some (.inl i))) ∧ ClusterBounds r (fun i => z (some (.inr i)))
+
+private lemma bounds_of_mem {t : BinaryTree Unit} {z : Internal t → ℝ} (h : z ∈ polytope t) :
+    ClusterBounds t z := by
+  induction t with
+  | nil => trivial
+  | node v l r hl hr =>
+    cases v
+    have cube := polytope_subset_unitCube _ h
+    have child := mem_child_polytopes _ _ h
+    exact ⟨⟨cube.1 none, cube.2 none⟩, root_frontier_bounds l r h, hl child.1, hr child.2⟩
+
+private lemma bounds_nonneg {t : BinaryTree Unit} {z : Internal t → ℝ} (h : ClusterBounds t z) :
+    ∀ i, 0 ≤ z i := by
+  induction t with
+  | nil => exact Empty.elim
+  | node v l r hl hr =>
+    rintro (_ | (i | i))
+    · exact h.1.1
+    · exact hl h.2.2.1 i
+    · exact hr h.2.2.2 i
+
+private lemma cost_le {t : BinaryTree Unit} (c : Frontier t) {k : Internal t → ℕ}
+    {z : Internal t → ℝ} {m : ℝ} (hk : ∀ i, (k i : ℝ) ≤ m * z i) :
+    (cost c k : ℝ) ≤ m * c.form z := by
+  induction c with
+  | stop l r => exact hk none
+  | join c d hc hd =>
+    change ((2 * k none + cost c (fun i => k (some (.inl i))) +
+      cost d (fun i => k (some (.inr i))) : ℕ) : ℝ) ≤ m *
+        (2 * z none + c.form (fun i => z (some (.inl i))) + d.form (fun i => z (some (.inr i))))
+    push_cast
+    linarith only [hk none, hc (fun i => hk (some (.inl i))), hd (fun i => hk (some (.inr i)))]
+
+private lemma rows_of_le {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ} {z : Internal t → ℝ}
+    (hz : ClusterBounds t z) (hk : ∀ i, (k i : ℝ) ≤ m * z i) : rows m t k := by
+  induction t with
+  | nil => trivial
+  | node v l r hl hr =>
+    cases v
+    have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg _
+    refine ⟨?_, ?_, ?_, hl hz.2.2.1 (fun i => hk (some (.inl i))),
+      hr hz.2.2.2 (fun i => hk (some (.inr i)))⟩
+    · exact_mod_cast (hk none).trans (by simpa using mul_le_mul_of_nonneg_left hz.1.2 hm)
+    · intro c
+      have hc := cost_le c (fun i => hk (some (.inl i)))
+      have h := mul_le_mul_of_nonneg_left (hz.2.1.1 c) hm
+      exact_mod_cast (show (k none : ℝ) + _ ≤ (m : ℝ) * (c.width : ℝ) by
+        linarith only [hc, h, hk none])
+    · intro d
+      have hd := cost_le d (fun i => hk (some (.inr i)))
+      have h := mul_le_mul_of_nonneg_left (hz.2.1.2 d) hm
+      exact_mod_cast (show (k none : ℝ) + _ ≤ (m : ℝ) * (d.width : ℝ) by
+        linarith only [hd, h, hk none])
+
+private lemma room_zero {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ} (hk : rows m t k) :
+    room m k 0 := by
+  refine ⟨Nat.zero_le _, fun c => ?_⟩
+  cases c with
+  | stop l r => simpa [cost, Frontier.width] using hk.1
+  | join c d =>
+    have a := hk.2.1 c
+    have b := hk.2.2.1 d
+    simp only [cost, Frontier.width, Nat.mul_add, Nat.add_zero]
+    omega
+
+/-- For a finite rooted binary tree `t` and any natural dilation factor `m`, each integer point
+`z` in `m` times the CFN molecular clock polytope is a sum of `m` realizable top-vectors.
+At `m = 0` the empty family sums to the zero vector. This is the integer decomposition property.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Corollary 5.16 and §6; the proof here distributes
+strands among the `m` path systems recursively instead of using a triangulation. -/
+theorem integer_decomposition (t : BinaryTree Unit) (m : ℕ) (z : Internal t → ℤ)
+    (hz : (fun i => (z i : ℝ)) ∈ (fun x : Internal t → ℝ => (m : ℝ) • x) '' polytope t) :
+    ∃ x : Fin m → {u // Realizes t u false},
+      ∀ i, z i = ((Finset.univ.filter fun j => (x j).val i = true).card : ℤ) := by
+  obtain ⟨u, hu, e⟩ := hz
+  let k (i : Internal t) := (z i).toNat
+  have pos (i : Internal t) : 0 ≤ z i := by
+    have he : (m : ℝ) * u i = z i := congrFun e i
+    exact_mod_cast (he ▸ mul_nonneg (Nat.cast_nonneg m) (bounds_nonneg (bounds_of_mem hu) i) :
+      (0 : ℝ) ≤ (z i : ℝ))
+  have ek (i : Internal t) : (k i : ℤ) = z i := Int.toNat_of_nonneg (pos i)
+  have hk : rows m t k := rows_of_le (bounds_of_mem hu) fun i => by
+    have a : (k i : ℝ) = (z i : ℝ) := by exact_mod_cast ek i
+    exact a.le.trans (congrFun e i).symm.le
+  obtain ⟨x, hx, nx⟩ := decompose_counts t m k hk ∅ (by simpa using room_zero hk)
+  exact ⟨fun j => ⟨x j, by simpa using hx j⟩, fun i => by simpa [nx i] using (ek i).symm⟩
 
 end CFNMolecularClock
