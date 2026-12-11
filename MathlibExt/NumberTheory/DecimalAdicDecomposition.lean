@@ -41,7 +41,7 @@ Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6,
   mul_mem' hx hy i j h := (map_mul _ _ _).trans (congrArg₂ (·*·) (hx i j h) (hy i j h))
   neg_mem' hx i j h := (map_neg _ _).trans (congrArg Neg.neg (hx i j h))
 
-private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+private instance dadInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private noncomputable abbrev D := decimalAdicIntegers
 private noncomputable def level (n : ℕ) : D →+* ZMod (10 ^ n) :=
   (Pi.evalRingHom _ n).comp decimalAdicIntegers.subtype
