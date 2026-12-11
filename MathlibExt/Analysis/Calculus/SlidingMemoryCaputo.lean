@@ -74,7 +74,7 @@ Sources: Derived here from Elgindy, Al Nuwairan and Ching, arXiv:2508.01022, §2
 @[simp] theorem caputo_const (L α c t : ℝ) : caputo L α (fun _ ↦ c) t = 0 := by
   by_cases h : α = 1 <;> simp [caputo, h]
 
-private theorem integrable_rectangle {T L α : ℝ} {f : ℝ → ℝ} (hT : 0 < T) (hL : 0 < L)
+private theorem integrable_rectangle {T L α : ℝ} {f : ℝ → ℝ} (hT : 0 < T)
     (ha : α < 1) (hp : Function.Periodic f T)
     (hf : ∀ a b, AbsolutelyContinuousOnInterval f a b) (a : ℝ) :
     Integrable (fun p : ℝ × ℝ ↦ p.2 ^ (-α) * deriv f (p.1 - p.2))
@@ -115,10 +115,11 @@ theorem integral_period {T L α : ℝ} {f : ℝ → ℝ} (hT : 0 < T) (hL : 0 < 
     IntervalIntegrable (caputo L α f) volume a (a + T) ∧
       (∫ t in a..a + T, caputo L α f t) = 0 := by
   rcases hα.2.eq_or_lt with h | h
-  · simpa [caputo, h, (hf a (a + T)).integral_deriv_eq_sub, hp a] using
-      (hf a (a + T)).intervalIntegrable_deriv
+  · have heq : caputo L α f = deriv f := funext fun t ↦ by simp [caputo, h]
+    rw [heq, (hf a (a + T)).integral_deriv_eq_sub, hp a, sub_self]
+    exact ⟨(hf a (a + T)).intervalIntegrable_deriv, rfl⟩
   have hab : a ≤ a + T := by linarith
-  have hi := integrable_rectangle hT hL h hp hf a
+  have hi := integrable_rectangle (L := L) hT h hp hf a
   have hfrac (t : ℝ) : caputo L α f t = (Real.Gamma (1 - α))⁻¹ *
       ∫ u in 0..L, u ^ (-α) * deriv f (t - u) := by simp [caputo, h.ne, lag_integral]
   have inner (u : ℝ) : (∫ t in a..a + T, u ^ (-α) * deriv f (t - u)) = 0 := by
@@ -135,7 +136,8 @@ theorem integral_period {T L α : ℝ} {f : ℝ → ℝ} (hT : 0 < T) (hL : 0 < 
     simpa only [hfrac, intervalIntegral.integral_of_le hL.le] using
       hi.integral_prod_left.const_mul (Real.Gamma (1 - α))⁻¹
   · simp_rw [hfrac]
-    rw [intervalIntegral.integral_const_mul, intervalIntegral_intervalIntegral_swap hrect]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral_intervalIntegral_swap
+      (F := fun t u : ℝ ↦ u ^ (-α) * deriv f (t - u)) hrect]
     simp_rw [inner]
     simp
 
@@ -198,7 +200,7 @@ private theorem ae_history {T L α : ℝ} {f : ℝ → ℝ} (hT : 0 < T) (hL : 0
   have hloc (a : ℝ) : ∀ᵐ t, t ∈ Ioc a (a + T) →
       IntervalIntegrable (fun r ↦ (t - r) ^ (-α) * deriv f r) volume (t - L) t := by
     apply (ae_restrict_iff' measurableSet_Ioc).mp
-    filter_upwards [(integrable_rectangle hT hL ha hp hf a).prod_right_ae] with t ht
+    filter_upwards [(integrable_rectangle (L := L) hT ha hp hf a).prod_right_ae] with t ht
     have hu := (intervalIntegrable_iff_integrableOn_Ioc_of_le hL.le).2 ht
     simpa using (hu.comp_sub_left t).symm
   have hall := (ae_all_iff.mpr fun n : ℤ ↦ hloc ((n : ℝ) * T - T))
