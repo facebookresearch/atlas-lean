@@ -34,9 +34,9 @@ Let $F_i:X\to Y$ be maps between metric spaces. If for some $C\ge0$ and $r>0$ ev
 satisfies $d(F_i(x),F_i(y))\le C d(x,y)^r$ for all $x,y$, then the family is uniformly
 equicontinuous.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.3, p. 176; this equicontinuity criterion for arbitrary index sets and metric
-targets is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.3, p. 176; this
+equicontinuity criterion for arbitrary index sets and metric targets is derived here. -/
 theorem uniformEquicontinuous_of_common_holder_bound {ι : Type*} {F : ι → X → Y} {C : ℝ≥0} {r : ℝ}
     (hr : 0 < r) (h : ∀ i x y, dist (F i x) (F i y) ≤ C * dist x y ^ r) :
     UniformEquicontinuous F := by
@@ -52,8 +52,8 @@ Fix $p\in X$, $q\in Y$, $C\ge0$ and $r>0$. The bounded continuous maps $f:X\to Y
 $f(p)=q$ and $d(f(x),f(y))\le C d(x,y)^r$ for all $x,y$ form a compact set in the uniform metric.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.3, p. 176, gives the subsequence problem for complex-valued functions anchored at
-zero; the compact-set formulation for proper metric targets is derived here. -/
+Exercise 11.6.3 (posed as an exercise), p. 176, gives the subsequence problem for complex-valued
+functions anchored at zero; the compact-set formulation for proper metric targets is derived here. -/
 theorem isCompact_anchored_holder [CompactSpace X] [ProperSpace Y] (p : X) (q : Y)
     (C : ℝ≥0) {r : ℝ} (hr : 0 < r) :
     IsCompact {f : X →ᵇ Y | f p = q ∧ ∀ x y, dist (f x) (f y) ≤ C * dist x y ^ r} := by
@@ -80,8 +80,8 @@ vanishes at $p$ and satisfies $|f_n(x)-f_n(y)|\le C d(x,y)^r$ for all $x,y$ and 
 Some subsequence converges uniformly to a function $g$ with $g(p)=0$ and
 $|g(x)-g(y)|\le C d(x,y)^r$ for all $x,y$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.3, p. 176. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.3, p. 176. -/
 theorem exists_uniform_subsequence_anchored_holder [CompactSpace X] (p : X) {C r : ℝ}
     (hC : 0 < C) (hr : r ∈ Ioc (0 : ℝ) 1) (F : ℕ → X → ℂ) (hp : ∀ n, F n p = 0)
     (h : ∀ n x y, ‖F n x - F n y‖ ≤ C * dist x y ^ r) :
