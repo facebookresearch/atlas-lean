@@ -20,6 +20,9 @@ The integral is along an interior curve from the reference boundary point, taken
 ## Depends on
 
 - [Thurston’s integer domino height](thurston-dimer-height-function.md)
+- [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Jordan curves in the plane](../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md)
 - [Asymptotics of Kenyon’s inverse Kasteleyn coupling function](kenyon-discrete-harmonic-coupling-function-asymptotics.md) (the normalized Jordan-domain kernels)
 
 ## Proof depends on

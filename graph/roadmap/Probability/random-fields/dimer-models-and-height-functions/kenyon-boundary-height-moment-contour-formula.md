@@ -14,6 +14,8 @@ $$
 ## Depends on
 
 - [Thurston’s integer domino height](thurston-dimer-height-function.md)
+- [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 
