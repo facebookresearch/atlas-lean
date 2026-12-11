@@ -1,7 +1,6 @@
 # Pseudorandom Generator Attacks and Transformations
 
 - [XOR of independently seeded generators is pseudorandom if one is](xor-of-independently-seeded-generators.md)
-- [Multi Output](multi-output.md)
 - [Linear congruential generator](linear-congruential-generator.md)
 - [Step](step.md)
 - [Output](output.md)
