@@ -234,4 +234,217 @@ theorem gaussian_undercoverage :
   have hπ : (2.5 : ℝ) < √(2 * π) := (Real.lt_sqrt (by norm_num)).2 (by linarith [pi_gt_d2])
   linarith
 
+
+private lemma onOrthant_eval (s : Bool) (x y : ℝ≥0) (C : Clade) :
+    (onOrthant s x y).val C = if C = edge s 0 then x.val else if C = edge s 1 then y.val else 0 :=
+  rfl
+
+private def starTree : TreeSpace 4 := ⟨0, by simp, by simp, by simp⟩
+
+private lemma same_star (T : TreeSpace 4) : SameOrthant T starTree := by
+  intro C D hC hD
+  exact T.property.2.2 C D (hC.resolve_right (by simp [starTree]))
+    (hD.resolve_right (by simp [starTree]))
+
+private lemma same_symm {T U : TreeSpace 4} (h : SameOrthant T U) : SameOrthant U T :=
+  fun C D hC hD => h C D hC.symm hD.symm
+
+private lemma same_chart (s : Bool) (x y a b : ℝ≥0) :
+    SameOrthant (onOrthant s x y) (onOrthant s a b) := by
+  have supp (C : Clade) {u v : ℝ≥0} (h : 0 < (onOrthant s u v).val C) : ∃ i, C = edge s i := by
+    rw [onOrthant_eval] at h
+    split_ifs at h with h₀ h₁
+    · exact ⟨0, h₀⟩
+    · exact ⟨1, h₁⟩
+    · exact (lt_irrefl _ h).elim
+  intro C D hC hD
+  obtain ⟨i, rfl⟩ := hC.elim supp supp
+  obtain ⟨j, rfl⟩ := hD.elim supp supp
+  exact compat_edge s i j
+
+private lemma segment_chart (s : Bool) (x y a b : ℝ≥0) :
+    segmentLength (onOrthant s x y) (onOrthant s a b) =
+      dist (plane x y) (plane a b) := by
+  rw [segmentLength, dist_eq_norm, EuclideanSpace.norm_eq]
+  congr 1
+  let S : Finset Clade := {edge s 0, edge s 1}
+  have he := edge_ne s
+  rw [← Finset.sum_subset (Finset.subset_univ S) (fun C _ hC => by
+    have h₀ : C ≠ edge s 0 := fun h => hC (by simp [S, h])
+    have h₁ : C ≠ edge s 1 := fun h => hC (by simp [S, h])
+    simp [onOrthant_eval, h₀, h₁])]
+  simp [S, he, Ne.symm he, onOrthant_eval, Fin.sum_univ_two, plane, Real.norm_eq_abs, sq_abs]
+
+private lemma star_eq (s : Bool) : starTree = onOrthant s 0 0 := by
+  apply Subtype.ext; funext C; simp [onOrthant_eval, starTree]
+
+private abbrev paths (T U : TreeSpace 4) : Set ℝ := {L | ∃ (k : ℕ) (p : Fin (k + 1) → TreeSpace 4),
+  p 0 = T ∧ p (Fin.last k) = U ∧ (∀ i : Fin k, SameOrthant (p i.castSucc) (p i.succ)) ∧
+    L = ∑ i : Fin k, segmentLength (p i.castSucc) (p i.succ)}
+
+private lemma via_star (T U : TreeSpace 4) :
+    segmentLength T starTree + segmentLength starTree U ∈ paths T U := by
+  refine ⟨2, ![T, starTree, U], rfl, rfl, ?_, ?_⟩
+  · intro i; fin_cases i
+    · exact same_star T
+    · exact same_symm (same_star U)
+  · simp [Fin.sum_univ_two]
+
+private lemma lowerBound_paths (T U : TreeSpace 4) : BddBelow (paths T U) := by
+  refine ⟨0, ?_⟩
+  rintro L ⟨k,p,_,_,_,rfl⟩
+  exact Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _
+
+private lemma dist_le_seg {T U : TreeSpace 4} (h : SameOrthant T U) :
+    bhvDist T U ≤ segmentLength T U := by
+  apply csInf_le (lowerBound_paths T U)
+  refine ⟨1, ![T, U], rfl, rfl, ?_, ?_⟩
+  · intro i; fin_cases i; exact h
+  · simp
+
+private lemma proj_le (s : Bool) (T U : TreeSpace 4) :
+    dist (coords s T) (coords s U) ≤ segmentLength T U := by
+  rw [dist_eq_norm, EuclideanSpace.norm_eq, segmentLength]
+  apply Real.sqrt_le_sqrt
+  let S : Finset Clade := {edge s 0, edge s 1}
+  have h := Finset.sum_le_sum_of_subset_of_nonneg (s := S) (t := Finset.univ)
+    (f := fun C : Clade => (T.val C - U.val C)^2) (Finset.subset_univ _) (fun _ _ _ => sq_nonneg _)
+  simpa [S, edge_ne, Fin.sum_univ_two, coords, Real.norm_eq_abs, sq_abs] using h
+
+private def fold (u : Plane) (T : TreeSpace 4) : Plane :=
+  coords false T - ‖coords true T‖ • u
+
+private lemma fold_chart (u : Plane) (s : Bool) (x y : ℝ≥0) :
+    fold u (onOrthant s x y) = if s then -(‖plane x y‖ • u) else plane x y := by
+  have hcoords (b : Bool) : coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
+    ext i; cases b <;> cases s <;> fin_cases i <;>
+      norm_num [coords, plane, onOrthant_eval, edge, Finset.ext_iff]
+  cases s <;> simp [fold, hcoords]
+
+private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
+    (h : SameOrthant T U) : dist (fold u T) (fold u U) ≤ segmentLength T U := by
+  by_cases hp : ∃ i, 0 < T.val (edge false i) ∨ 0 < U.val (edge false i)
+  · obtain ⟨i, hi⟩ := hp
+    have hzero (j : Fin 2) := (incompat_edge i j) ∘ (h (edge false i) (edge true j) hi)
+    have ht : coords true T = 0 := by
+      ext j; exact le_antisymm (le_of_not_gt fun h' => hzero j (Or.inl h')) (T.property.1 _)
+    have hv : coords true U = 0 := by
+      ext j; exact le_antisymm (le_of_not_gt fun h' => hzero j (Or.inr h')) (U.property.1 _)
+    simpa [fold, ht, hv] using proj_le false T U
+  · have ht : coords false T = 0 := by
+      ext i; exact le_antisymm (le_of_not_gt fun h' => hp ⟨i, Or.inl h'⟩) (T.property.1 _)
+    have hv : coords false U = 0 := by
+      ext i; exact le_antisymm (le_of_not_gt fun h' => hp ⟨i, Or.inr h'⟩) (U.property.1 _)
+    calc dist (fold u T) (fold u U) = |‖coords true T‖ - ‖coords true U‖| := by
+           simp [fold, ht, hv, dist_eq_norm, ← sub_smul, norm_smul, hu, Real.norm_eq_abs,
+             norm_sub_rev]
+         _ ≤ dist (coords true T) (coords true U) := abs_norm_sub_norm_le_dist _ _
+         _ ≤ _ := proj_le true T U
+
+private lemma chain_lower {E : Type*} [PseudoMetricSpace E] (k : ℕ) (p : Fin (k+1) → E) :
+    dist (p 0) (p (Fin.last k)) ≤ ∑ i : Fin k, dist (p i.castSucc) (p i.succ) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Fin.sum_univ_castSucc]
+    exact (dist_triangle _ _ _).trans (add_le_add_right (ih (fun j => p j.castSucc)) _)
+
+private lemma fold_lower (u : Plane) (hu : ‖u‖ = 1) (T U : TreeSpace 4) :
+    dist (fold u T) (fold u U) ≤ bhvDist T U := by
+  apply le_csInf ⟨_, via_star T U⟩
+  rintro _ ⟨k,p,rfl,rfl,hp,rfl⟩
+  exact (chain_lower k (fold u ∘ p)).trans (Finset.sum_le_sum fun i _ => fold_segment u hu (hp i))
+
+private lemma norm_plane_zero : plane 0 0 = 0 := by ext i; fin_cases i <;> rfl
+
+private noncomputable def direction (x : Plane) : Plane := ‖x‖⁻¹ • x
+
+private lemma norm_direction {x : Plane} (hx : x ≠ 0) : ‖direction x‖ = 1 := by
+  simp [direction, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), hx]
+
+private lemma dist_radial {x : Plane} (hx : x ≠ 0) (r : ℝ) (hr : 0 ≤ r) :
+    dist x (-(r • direction x)) = ‖x‖ + r := by
+  have h : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  rw [dist_eq_norm, sub_neg_eq_add, direction, smul_smul, ← one_add_smul,
+    norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  field_simp
+
+private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : Bool) :
+    bhvDist (onOrthant false x y) (onOrthant s a b) =
+      dist (plane x y) (fold (direction (plane x y)) (onOrthant s a b)) := by
+  have hlow := fold_lower _ (norm_direction hx) (onOrthant false x y) (onOrthant s a b)
+  rw [fold_chart] at hlow
+  simp only [Bool.false_eq_true, ↓reduceIte] at hlow
+  apply le_antisymm _ hlow
+  cases s
+  · simpa [fold_chart, segment_chart] using dist_le_seg (same_chart false x y a b)
+  · have h := csInf_le (lowerBound_paths _ _) (via_star (onOrthant false x y) (onOrthant true a b))
+    change bhvDist _ _ ≤ _ at h
+    rw [fold_chart, if_pos rfl, dist_radial hx _ (norm_nonneg _)]
+    convert h using 1
+    rw [show segmentLength (onOrthant false x y) starTree = ‖plane x y‖ by
+      rw [star_eq false, segment_chart, norm_plane_zero, dist_zero_right], star_eq true,
+      segment_chart, norm_plane_zero, dist_zero_left]
+
+
+private lemma fold_atom (x : Plane) (k : Fin 3) :
+    fold (direction x) (tree k) = projected x k := by
+  fin_cases k <;> simp [tree, fold_chart, projected, coords, plane, onOrthant_eval, edge,
+    direction, div_eq_mul_inv, smul_smul, neg_smul]
+
+private lemma atom_dist (x y : ℝ≥0) (hx : plane x y ≠ 0) (k : Fin 3) :
+    bhvDist (onOrthant false x y) (tree k) = dist (plane x y) (projected (plane x y) k) := by
+  rw [← fold_atom]; fin_cases k <;> apply chart_dist_exact <;> exact hx
+
+/-- The weighted mean squared BHV distance from a candidate tree to the three atoms.
+Inputs: `T` is an arbitrary five-leaf tree, with no restriction to the support orthants.
+Sources: Willis, arXiv:1607.08288v2, §3, Theorem 1, definition of the Fréchet function. -/
+noncomputable def frechet (T : TreeSpace 4) : ℝ := ∑ k, mass k * bhvDist T (tree k) ^ 2
+
+private lemma dist_plane_sq (x y : Plane) : dist x y ^ 2 =
+    (x 0 - y 0)^2 + (x 1 - y 1)^2 := by
+  rw [dist_eq_norm, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; rfl
+
+/-- The tree with internal lengths `(1,1)` globally minimizes expected squared BHV distance,
+including against candidates in all the other orthants.
+Inputs: `T` is any five-leaf tree.
+Sources: the minimization criterion is Willis, arXiv:1607.08288v2, §3, Theorem 1;
+the metric comparison for this example is derived directly from segmented paths. -/
+theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ frechet T := by
+  have hx : plane 1 1 ≠ 0 := by intro h; have h' := congrArg (fun p : Plane => p 0) h; norm_num [plane] at h'
+  let t := fold (direction (plane 1 1)) T
+  have hlow (k : Fin 3) : dist t (projected (plane 1 1) k) ≤ bhvDist T (tree k) := by
+    rw [← fold_atom]; exact fold_lower _ (norm_direction hx) _ _
+  have hupper : (∑ k, mass k * dist t (projected (plane 1 1) k)^2) ≤ frechet T :=
+    Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ dist_nonneg (hlow k) 2) (probability_weights.1 k).le
+  apply le_trans _ hupper
+  unfold frechet baseTree
+  simp_rw [atom_dist 1 1 hx, projected_base, dist_plane_sq]
+  norm_num [mass, plane, Fin.sum_univ_succ]
+  nlinarith [sq_nonneg (t 0 - 1), sq_nonneg (t 1 - 1)]
+
+/-- For each support tree its modified log coordinates are continuous as the positive base
+converges to `(1,1)`. In particular the assertion applies path by path to convergent random bases.
+Inputs: `k` is any of the three atoms.
+Sources: Willis, arXiv:1607.08288v2, Proposition 1; this finite-support chart case is derived here. -/
+theorem projected_continuousAt (k : Fin 3) : ContinuousAt (fun x => projected x k) (plane 1 1) := by
+  by_cases h : k = 2
+  · simp only [projected, h, ↓reduceIte]
+    apply ContinuousAt.smul _ continuousAt_id
+    exact continuousAt_const.div continuous_norm.continuousAt (by rw [norm_diag 1 (by norm_num)]; positivity)
+  · simpa only [projected, h, ↓reduceIte] using (continuousAt_const (c := coords false (tree k)))
+
+/-- The unstructured confidence set for a sample represented in its fitted chart is the inverse
+image of the open sample-covariance Wald ellipsoid, with Hotelling's finite-sample cutoff.
+Inputs: `n` is the sample size, `φ` maps candidate trees to coordinate pairs, `z` is the vector
+of mean projected coordinates, `S` is the sample covariance, and `α` is the upper tail level.
+The statistical interpretation uses `2 < n`, `0 < α < 1`, and nonsingular `S`; the formula
+itself is total. This defines the set without asserting its nominal coverage.
+Sources: Willis, arXiv:1607.08288v2, §4, (4), with `m = 2`. -/
+noncomputable def confidenceSet (n : ℕ) (φ : TreeSpace 4 → Plane) (z : Plane)
+    (S : Matrix (Fin 2) (Fin 2) ℝ) (α : ℝ) : Set (TreeSpace 4) :=
+  {T | GaussianWald.statistic S (z - φ T) <
+    2 * ((n : ℝ) - 1) / ((n : ℝ) * (n - 2 : ℝ)) * cdfQuantile (snedecorFMeasure 2 (n-2)) (1-α)}
+
 end BHVFrechetConfidence

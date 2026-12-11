@@ -50,6 +50,8 @@ theorem snd_sq_div_le {a b d : ℝ} (hd : 0 < d) (hdet : 0 < a * d - b ^ 2)
     ge_iff_le]
   have hdet' : 0 < d * a - b ^ 2 := by simpa only [mul_comm d a] using hdet
   field_simp [hd, hdet, hdet', hne]
+  change z 1 ^ 2 * (d * a - b ^ 2) ≤ d *
+    (z 0 * (d * z 0 + -(b * z 1)) + z 1 * (-(z 0 * b) + a * z 1))
   nlinarith [sq_nonneg (d * z 0 - b * z 1)]
 
 private theorem exp_neg_quadratic_bound (u : ℝ) (hu : 0 ≤ u) :
@@ -76,7 +78,8 @@ theorem std_normal_interval_upper {r : ℝ} (hr : 0 ≤ r) :
     simp [gaussianPDFReal]
   have hle : (∫ x in (-r)..r, exp (-x ^ 2 / 2)) ≤
       ∫ x in (-r)..r, (1 - x ^ 2 / 2 + x ^ 4 / 8) := by
-    apply intervalIntegral.integral_mono_on hab <;> try exact Continuous.intervalIntegrable (by fun_prop) _ _
+    apply intervalIntegral.integral_mono_on hab <;>
+      try exact Continuous.intervalIntegrable (by fun_prop) _ _
     intro x _
     convert exp_neg_quadratic_bound (x ^ 2 / 2) (by positivity) using 1 <;> ring_nf
   have hint : (∫ x in (-r)..r, (1 - x ^ 2 / 2 + x ^ 4 / 8)) =
