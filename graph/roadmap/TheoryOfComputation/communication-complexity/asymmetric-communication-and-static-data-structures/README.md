@@ -1,6 +1,6 @@
 # Asymmetric Communication and Static Data-Structure Lower Bounds
 
-- [Asymmetric $\[a, b\]$-protocols](asymmetric-protocol.md)
+- [Deterministic $\[a, b\]$-protocol](asymmetric-protocol.md)
 - [Lopsided set disjointness](lopsided-set-disjointness.md)
 - [Richness lemma](richness-lemma.md)
 - [Static cell-probe structures yield asymmetric protocols](cell-probe-to-asymmetric-protocol.md)
