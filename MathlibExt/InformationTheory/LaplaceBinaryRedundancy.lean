@@ -24,7 +24,10 @@ is $\log(n+1)-H(B)$ and therefore at most $\log(n+1)$. Equality is attained by a
 source. In particular the worst-case redundancy is exactly $\log(n+1)$ at every blocklength.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §13.5, Remark 13.5 and (13.30)–(13.31), p. 254, using ideal log lengths.
+of August 16, 2024, §13.5, Remark 13.5 and (13.30)–(13.31), p. 254, gives the binary Laplace
+assignment, the add-one rule, the ideal-length redundancy and its endpoint values in bits. This
+formalization rewrites the redundancy using binomial entropy in nats and proves the exact maximum
+at every blocklength.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem laplace_binary_redundancy (n : ℕ) :
     let Q := fun n w : ℕ => 1 / (((n:ℝ)+1)*n.choose w)
