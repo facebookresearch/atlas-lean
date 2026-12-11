@@ -71,13 +71,14 @@ theorem fourState_stickyKernel_embeddable_iff {p : Fin 4 → ℝ} (hp₀ : ∀ i
     rw [stickyKernel, rankOne, det_add_vecMulVec, det_smul, adjugate_smul, adjugate_one,
       smul_mulVec, one_mulVec, dotProduct]
     simp only [Fintype.card_fin, det_one, mul_one, Pi.smul_apply, smul_eq_mul]
-    simp_rw [mul_assoc, mul_one, ← mul_assoc (1 - x), mul_comm (p _) (x ^ (4 - 1 : ℕ)),
-      ← mul_assoc]
+    simp only [Pi.one_apply, mul_one]
+    have ht (i : Fin 4) : (1 - x) * p i * x ^ (4 - 1 : ℕ) = ((1-x)*x^3) * p i := by ring
+    simp_rw [ht]
     rw [← Finset.mul_sum, hp]
     ring
   rw [hd] at hdet
   contrapose! hdet
-  exact pow_nonpos_of_odd_of_nonpos (by decide) hdet
+  nlinarith only [mul_nonpos_of_nonpos_of_nonneg hdet (sq_nonneg x)]
 
 /-- On a finite state space of at least two states, let `p` and `q` be probability rows
 (normalization suffices) and `k,l` real rates. If their equal-input generators have equal
@@ -93,7 +94,7 @@ theorem equalInputRate_eq_of_exp_eq {ι : Type*} [Fintype ι] [DecidableEq ι] [
   obtain ⟨i, j, hij⟩ := exists_pair_ne ι
   have h1 := congrArg (fun M : Matrix ι ι ℝ => M i i) he
   have h2 := congrArg (fun M : Matrix ι ι ℝ => M j i) he
-  simp only [stickyKernel_apply, if_pos rfl, if_neg hij.symm, mul_one, mul_zero, zero_add] at h1 h2
+  simp [stickyKernel_apply, hij.symm] at h1 h2
   have hkl : Real.exp (-k) = Real.exp (-l) := by linarith
   have : k = l := neg_injective (Real.exp_injective hkl)
   subst l
@@ -108,7 +109,7 @@ theorem equalInputRate_eq_of_exp_eq {ι : Type*} [Fintype ι] [DecidableEq ι] [
   funext a
   obtain ⟨b, hb⟩ := exists_ne a
   have hh := congrArg (fun M : Matrix ι ι ℝ => M b a) he
-  simp only [stickyKernel_apply, if_neg hb, mul_zero, zero_add] at hh
+  simp [stickyKernel_apply, hb] at hh
   exact mul_left_cancel₀ hc hh
 
 /-- For `a,b ∈ [0,1]` the two-state Markov matrix with off-diagonal entries `a,b` has a
@@ -139,10 +140,69 @@ theorem twoState_embeddable_iff {a b : ℝ} (ha : a ∈ Set.Icc 0 1) (hb : b ∈
       refine ⟨Q, hQ, he.trans ?_⟩
       ext i j; fin_cases i <;> fin_cases j <;> simp [stickyKernel_apply, p] <;> field_simp <;> ring
   · rw [hd, Matrix.trace, Fin.sum_univ_two]
-    simp [Matrix.diag]
+    change 0 < 1 - (a + b) ↔ 1 < (1 - a) + (1 - b)
     constructor <;> intro h <;> linarith
 
-private noncomputable def perturbation (t : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+private theorem exp_diagonal_real {ι : Type*} [Fintype ι] [DecidableEq ι] (v : ι → ℝ) :
+    exp (diagonal v) = diagonal (fun i => Real.exp (v i)) := by
+  rw [Matrix.exp_diagonal]
+  congr 1
+  funext i
+  simpa only [Pi.evalRingHom_apply, Real.exp_eq_exp_ℝ] using
+    (NormedSpace.map_exp (Pi.evalRingHom (fun _ : ι => ℝ) i) (continuous_apply i) v)
+
+private theorem diagonal_log_of_exp {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {d : ι → ℝ} (hd : Function.Injective d) {L : Matrix ι ι ℝ} (hL : exp L = diagonal d) :
+    (∀ i, 0 < d i) ∧ L = diagonal (fun i => Real.log (d i)) := by
+  have hcomm : Commute L (diagonal d) := hL ▸ (Commute.refl L).exp_right
+  have hdiag : L = diagonal (fun i => L i i) := by
+    ext i j
+    by_cases h : i = j
+    · subst j; simp
+    · rw [diagonal_apply_ne _ h]
+      have hh := congr_fun (congr_fun hcomm.eq i) j
+      rw [mul_diagonal, diagonal_mul] at hh
+      exact (mul_eq_zero.mp (show L i j * (d j - d i) = 0 by linear_combination hh)).resolve_right
+        (sub_ne_zero.mpr (hd.ne h.symm))
+  have hex (i : ι) : Real.exp (L i i) = d i := by
+    have h := (congrArg exp hdiag).symm.trans hL
+    rw [exp_diagonal_real] at h
+    exact (by simpa using congr_fun (congr_fun h i) i)
+  refine ⟨fun i => hex i ▸ Real.exp_pos _, hdiag.trans ?_⟩
+  congr 1
+  funext i
+  rw [← hex, Real.log_exp]
+
+/-- Let a real matrix have a real eigenbasis `U` and pairwise distinct eigenvalues `d i`.
+It has a rate-matrix logarithm iff all eigenvalues are positive and conjugating the diagonal
+of their real logarithms by `U` gives a rate matrix. This includes the real simple-spectrum
+cases in dimensions three and four; repeated eigenvalues are not covered.
+
+Sources: Baake and Sumner, *Embedding of Markov matrices for d ≤ 4*, Proposition 3.10
+and Proposition 4.8 (real simple spectrum); the dimension-independent formulation is derived here. -/
+theorem simpleRealSpectrum_embeddable_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (U : (Matrix ι ι ℝ)ˣ) {d : ι → ℝ} (hd : Function.Injective d) :
+    (∃ Q, IsRateMatrix Q ∧ exp Q = ↑U * diagonal d * ↑U⁻¹) ↔
+      (∀ i, 0 < d i) ∧ IsRateMatrix (↑U * diagonal (fun i => Real.log (d i)) * ↑U⁻¹) := by
+  constructor
+  · rintro ⟨Q, hQ, he⟩
+    have h := Matrix.exp_units_conj' U Q
+    rw [he] at h
+    simp only [mul_assoc, Units.inv_mul_cancel_left, Units.inv_mul, mul_one] at h
+    obtain ⟨hp, hl⟩ := diagonal_log_of_exp hd h
+    refine ⟨hp, ?_⟩
+    rw [← hl]
+    simpa only [mul_assoc, Units.mul_inv_cancel_left, Units.mul_inv, mul_one] using hQ
+  · rintro ⟨hp, hQ⟩
+    refine ⟨_, hQ, ?_⟩
+    rw [Matrix.exp_units_conj, exp_diagonal_real]
+    simp only [Real.exp_log (hp _)]
+
+/-- For real `t`, the twist `tuvᵀ - t⁻¹vuᵀ`, with `u=(1,-1,0,0)ᵀ`, `v=(0,0,1,-1)ᵀ`
+and the totalized real inverse.
+
+Sources: derived here for the counterexample to Baake and Sumner, Corollary 5.1. -/
+noncomputable def fourStateTwist (t : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 0, t, -t; 0, 0, -t, t; -t⁻¹, t⁻¹, 0, 0; t⁻¹, -t⁻¹, 0, 0]
 
 /-- For real `t`, put `u=(1,-1,0,0)ᵀ`, `v=(0,0,1,-1)ᵀ`, and let `P` have every entry `1/4`.
@@ -151,7 +211,7 @@ This matrix is `Q(t) = 12π(P-I) + π(tuvᵀ - t⁻¹vuᵀ)` (inverse totalized 
 Sources: construction derived here for the equal-input setting of Baake and Sumner,
 *Embedding of Markov matrices for d ≤ 4*, Corollary 5.1. -/
 noncomputable def fourStateGenerator (t : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  equalInputRate (fun _ => 1 / 4) (12 * Real.pi) + Real.pi • perturbation t
+  equalInputRate (fun _ => 1 / 4) (12 * Real.pi) + Real.pi • fourStateTwist t
 
 private theorem uniform_sum : ∑ _i : Fin 4, (1 / 4 : ℝ) = 1 := by norm_num
 
@@ -166,13 +226,13 @@ theorem isRateMatrix_fourStateGenerator {t : ℝ} (ht : t ∈ Set.Icc 1 2) :
   have hpi := Real.pi_pos
   constructor
   · intro i j hij
-    have hj : -2 ≤ perturbation t i j := by
-      fin_cases i <;> fin_cases j <;> simp [perturbation] <;> linarith [ht.1, ht.2, inv_pos.mpr hpos]
+    have hj : -2 ≤ fourStateTwist t i j := by
+      fin_cases i <;> fin_cases j <;> simp [fourStateTwist] <;> linarith [ht.1, ht.2, inv_pos.mpr hpos]
     simp [fourStateGenerator, equalInputRate, Matrix.sub_apply, hij]
     nlinarith [mul_le_mul_of_nonneg_left hj hpi.le]
   · intro i
-    have hb : ∑ j, perturbation t i j = 0 := by
-      fin_cases i <;> simp [perturbation, Fin.sum_univ_succ] <;> ring
+    have hb : ∑ j, fourStateTwist t i j = 0 := by
+      fin_cases i <;> simp [fourStateTwist, Fin.sum_univ_succ] <;> ring
     simpa [fourStateGenerator, Finset.sum_add_distrib, ← Finset.mul_sum, hb] using
       (isRateMatrix_equalInputRate (fun _ : Fin 4 => by norm_num : ∀ _ : Fin 4, 0 ≤ (1/4 : ℝ))
         uniform_sum (show 0 ≤ 12 * Real.pi by positivity)).sum_row i
@@ -203,27 +263,28 @@ private theorem exp_full_turn {ι : Type*} [Fintype ι] [DecidableEq ι]
     simp [x, Real.cos_two_pi] at h
     convert h using 1
     funext n
-    simp only [f, smul_pow, he, smul_smul, Pi.neg_apply, pow_succ (-1 : ℝ)]
-    rw [show 2*(n+1) = 2*n+1+1 by omega]
+    simp only [f, smul_pow, he, smul_smul, pow_succ (-1 : ℝ)]
+    rw [show 2*(n+1) = 2*n+1+1 by omega, ← neg_smul]
     congr 1
+    dsimp [x]
     ring
   have ht : HasSum (fun n => f (n+1)) (0+0) := hs.even_add_odd hc
   have h := ht.zero_add (f := f)
   simpa [exp_eq_tsum ℝ, f, x] using h.tsum_eq
 
-private theorem exp_perturbation {t : ℝ} (ht : t ≠ 0) : exp (Real.pi • perturbation t) = 1 := by
-  let J := (1/2 : ℝ) • perturbation t
+private theorem exp_fourStateTwist {t : ℝ} (ht : t ≠ 0) : exp (Real.pi • fourStateTwist t) = 1 := by
+  let J := (1/2 : ℝ) • fourStateTwist t
   let D : Matrix (Fin 4) (Fin 4) ℝ := !![-2,2,0,0; 2,-2,0,0; 0,0,-2,2; 0,0,2,-2]
-  have hs : perturbation t ^ 2 = D := by
+  have hs : fourStateTwist t ^ 2 = D := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [pow_two, perturbation, D, Matrix.mul_apply, Fin.sum_univ_succ, ht] <;> ring
+      simp [pow_two, fourStateTwist, D, Matrix.mul_apply, Fin.sum_univ_succ, ht] <;> ring
   have h3 : J ^ 3 = -J := by
-    change ((1/2 : ℝ) • perturbation t)^3 = _
-    rw [smul_pow, pow_succ (perturbation t) 2, hs]
+    change ((1/2 : ℝ) • fourStateTwist t)^3 = _
+    rw [smul_pow, pow_succ (fourStateTwist t) 2, hs]
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [J, D, Matrix.mul_apply, perturbation, Fin.sum_univ_succ] <;> ring
+      simp [J, D, fourStateTwist] <;> ring
   have h := exp_full_turn J h3
-  simpa [J, smul_smul, mul_assoc] using h
+  simpa only [J, smul_smul, show 2 * Real.pi * (1/2) = Real.pi by ring] using h
 
 /-- For `1 ≤ t ≤ 2`, `Q(t)` exponentiates to `x I + (1-x)P`, where `P` has every entry `1/4`
 and `x = exp(-12π)`. Thus the transition matrix is independent of `t`.
@@ -232,12 +293,12 @@ Sources: derived here as a counterexample to the finiteness clause of Baake and 
 *Embedding of Markov matrices for d ≤ 4*, Corollary 5.1. -/
 theorem exp_fourStateGenerator {t : ℝ} (ht : t ∈ Set.Icc 1 2) :
     exp (fourStateGenerator t) = stickyKernel (fun _ => 1 / 4) (Real.exp (-(12 * Real.pi))) := by
-  have hP : Commute (equalInput (fun _ : Fin 4 => 1 / 4)) (perturbation t) := by
-    show _ * _ = _ * _
+  have hP : Commute (equalInput (fun _ : Fin 4 => 1 / 4)) (fourStateTwist t) := by
+    change _ * _ = _ * _
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_succ, perturbation] <;> ring
+      simp [Matrix.mul_apply, Fin.sum_univ_succ, fourStateTwist]
   have hC := ((hP.sub_left (Commute.one_left _)).smul_left (12 * Real.pi)).smul_right Real.pi
-  rw [fourStateGenerator, Matrix.exp_add_of_commute _ _ hC, exp_perturbation (by linarith [ht.1]),
+  rw [fourStateGenerator, Matrix.exp_add_of_commute _ _ hC, exp_fourStateTwist (by linarith [ht.1]),
     mul_one, exp_equalInputRate uniform_sum]
 
 /-- The four-state generator family indexed by a real parameter is injective: the entry in its
@@ -247,8 +308,8 @@ Sources: derived here for the counterexample to Baake and Sumner, Corollary 5.1.
 theorem fourStateGenerator_injective : Function.Injective fourStateGenerator := by
   intro t s h
   have he := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M 0 2) h
-  simp [fourStateGenerator, perturbation, equalInputRate, Matrix.sub_apply] at he
-  exact mul_left_cancel₀ Real.pi_ne_zero (add_left_cancel he)
+  simp [fourStateGenerator, fourStateTwist, equalInputRate, Matrix.sub_apply] at he
+  first | exact he | exact mul_left_cancel₀ Real.pi_ne_zero he | exact mul_left_cancel₀ Real.pi_ne_zero (add_left_cancel he)
 
 /-- The four-state matrix `x I + (1-x)P`, with `P` uniform and `x = exp(-12π)`, has
 uncountably many distinct rate-matrix logarithms, although its equal-input generator is unique.
