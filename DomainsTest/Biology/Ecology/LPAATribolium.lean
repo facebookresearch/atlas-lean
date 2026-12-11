@@ -13,8 +13,9 @@ public import Domains.Biology.Ecology.LPAATribolium
 /-! Tests for the LPAA model of flour beetle populations. With $b = 4$, mortalities $1/2$ and
 $c_1 = c_2 = 1$, one step sends $(1, 2, 3, 0)$ to $(0, 1/2, 1, 3)$, $R_0 = 2$, the extinction
 state is not Lyapunov stable, the positive equilibrium has $A_2^* = \ln 2 / 2$ and is locally
-asymptotically stable. With $b = 1$ instead, $R_0 = 1/2$ and the extinction state is locally
-asymptotically stable and attracts every nonnegative orbit. The invariant box needs its
+asymptotically stable, and the orbit of $(1, 0, 0, 0)$ tends to it. With $b = 1$ instead,
+$R_0 = 1/2$ and the extinction state is locally asymptotically stable and attracts every
+nonnegative orbit. The invariant box needs its
 nonnegativity condition: with $b = 4e$, mortalities $1/2$, $c_1 = c_2 = 1$ and $K = 0$ the state
 $(0, 0, 1, -4)$ meets the four upper bounds, and its image does not. -/
 
@@ -77,6 +78,24 @@ example : IsLocallyAsymptoticallyStableOn (lpaaMap 4 (1 / 2) (1 / 2) (1 / 2) 1 1
   rw [show (1 : ℝ) + 1 / 1 = 2 by norm_num, show (1 - 1 / 2 : ℝ) / (1 / 2) * 2 = 2 by norm_num,
     min_self]
   exact h2
+
+/-- With $b = 4$, $1 < R_0 = 2 < e = \min\{e, e c_1 (1 - \mu_a) / (c_2 \mu_a)\}$, and the orbit of
+$(1, 0, 0, 0)$ tends to the positive equilibrium. -/
+example : Tendsto (fun n : ℕ => (lpaaMap 4 (1 / 2) (1 / 2) (1 / 2) 1 1)^[n] ![1, 0, 0, 0]) atTop
+    (𝓝 ![4 * (log 2 / 2) * exp (-(1 * (log 2 / 2))),
+      (1 - 1 / 2) * (4 * (log 2 / 2) * exp (-(1 * (log 2 / 2)))),
+      1 / 2 * (log 2 / 2) * exp (1 * (log 2 / 2)), log 2 / 2]) := by
+  have h2 : (2 : ℝ) < exp 1 := by linarith [add_one_lt_exp (one_ne_zero' ℝ)]
+  refine (lpaaMap_global_stability (R₀ := 2) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ (by norm_num)).2
+    ![1, 0, 0, 0] ?_ ?_
+  · rw [show exp 1 * 1 * (1 - 1 / 2) / (1 * (1 / 2)) = exp 1 by field_simp; ring, min_self]
+    exact h2
+  · intro i
+    fin_cases i <;> simp
+  · intro h
+    have := congrFun h 0
+    simp at this
 
 /-- The invariant box needs nonnegativity: with $b = 4e$, mortalities $1/2$, $c_1 = c_2 = 1$ and
 $K = 0$, the bounds are $\hat L = 4$, $\hat P = 2$, $\hat A_1 = 1$ and $2$ for $A_2$; the state
