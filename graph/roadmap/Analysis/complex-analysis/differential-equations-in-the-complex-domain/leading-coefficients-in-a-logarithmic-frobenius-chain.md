@@ -37,4 +37,4 @@ Attach the matrix power of a Jordan block in (4.91) and the logarithmic coeffici
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.3, (4.91), p. 132; §4.4, (4.96), (4.99)–(4.106) and the order comparison after (4.107), pp. 134–135; (4.109) and its two cases, p. 136.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §4.3, (4.91), p. 132; §4.4, (4.96), (4.99)–(4.106) and the order comparison after (4.107), pp. 134–135; (4.109) and the two cases immediately below it, p. 136. The text normalizes $U(0)\ne0$; here a common power of $z$ may also be absorbed into the matrix exponent as in (4.94), p. 133.
