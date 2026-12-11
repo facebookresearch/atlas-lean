@@ -7,14 +7,16 @@ Let $U \subseteq \mathbb{R}^n$ be a bounded open set and let $T > 0$. Let $L(t) 
 1. $\langle u''(t), v \rangle_{H^{-1}, H^1_0} + B[u(t), v; t] = (f(t), v)_{L^2(U)}$ for every $v \in H^1_0(U)$ and almost every $t \in (0, T)$;
 2. $u(0) = g$ in $L^2(U)$ and $u'(0) = h$ in $H^{-1}(U)$ (using the continuous representatives of $u$ and $u'$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Space-time cylinder](../../weak-solutions-of-parabolic-equations/cylinder.md)
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [Weak solution of a divergence-form elliptic equation](../../weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
 - [Class `L^q(0, T; W^{k,p}(U))`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-lq-sobolev.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak solution of a divergence-form elliptic equation](../../weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)

@@ -25558,6 +25558,7 @@
   "WantedExt/Analysis/HelmholtzLerayWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "WantedExt/Analysis/HermanProblem290Wanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Linearization of circle diffeomorphisms"},
   "WantedExt/Analysis/HessianEstimatesWanted": {"to": "Analysis/partial-differential-equations", "title": "Hessian estimates for the σ₂ equation"},
+  "WantedExt/Analysis/HyperbolicWeakFormulationWanted": {"to": "Analysis/partial-differential-equations", "title": "Riemann problem for hyperbolic systems"},
   "WantedExt/Analysis/IsingPhaseTransitionWanted": {"to": "StatisticalMechanics/exact-solutions", "title": "Onsager's solution of the two-dimensional Ising model"},
   "WantedExt/Analysis/KadisonSingerPureStateExtensionOWR4807Problem001Wanted": {"to": "Analysis/operator-algebras", "title": "Kadison–Singer problem"},
   "WantedExt/Analysis/KatoTempleWanted": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
