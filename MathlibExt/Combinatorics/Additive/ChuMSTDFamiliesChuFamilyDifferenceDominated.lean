@@ -197,85 +197,82 @@ private def differenceExceptions (a : ℤ) : Finset ℤ :=
 private def commonSums (a : ℤ) : Finset ℤ :=
   grid (6 * a) 1 ∪ grid (6 * a) 2 ∪ grid (6 * a) 3
 
+/-- Let `X Y E : Finset ℤ`. Suppose every sum `x + y` with `x ∈ X` and `y ∈ Y` either lies in
+`E` or satisfies `0 ≤ x + y ≤ 24 * a + 2` and `x + y ≡ 2 [ZMOD 4]`, and every element of `E` lies
+in `X + Y`. Then `grid (6 * a) 2 ∪ (X + Y) = grid (6 * a) 2 ∪ E`. -/
+private theorem grid_union_add_eq (a : ℤ) (X Y E : Finset ℤ)
+    (hcover : ∀ x ∈ X, ∀ y ∈ Y,
+      x + y ∈ E ∨ (0 ≤ x + y ∧ x + y ≤ 24 * a + 2 ∧ (x + y) % 4 = 2))
+    (hE : E ⊆ X + Y) :
+    grid (6 * a) 2 ∪ (X + Y) = grid (6 * a) 2 ∪ E := by
+  refine subset_antisymm (Finset.union_subset Finset.subset_union_left ?_)
+    (Finset.union_subset_union_right hE)
+  intro z hz
+  obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp hz
+  rcases hcover x hx y hy with h | ⟨h0, h1, h2⟩
+  · exact Finset.mem_union_right _ h
+  · exact Finset.mem_union_left _
+      ((mem_grid _ _ _).mpr ⟨(x + y - 2) / 4, by omega, by omega, by omega⟩)
+
 private theorem exceptional_add (a : ℤ) (ha : 3 ≤ a) :
     grid (6 * a) 2 ∪ (exceptional a + exceptional a) =
       grid (6 * a) 2 ∪ sumExceptions a := by
-  ext z
-  simp only [Finset.mem_union]
-  constructor
-  · rintro (hz | hz)
-    · exact Or.inl hz
-    · obtain ⟨x, hx, y, hy, he⟩ := Finset.mem_add.mp hz
-      simp only [exceptional, Finset.mem_insert, Finset.mem_singleton] at hx hy
-      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      all_goals first
-        | (right; simp only [sumExceptions, Finset.mem_insert, Finset.mem_singleton]; omega)
-        | (left; apply (mem_grid _ _ _).mpr;
-            refine ⟨(z - 2) / 4, ?_, ?_, ?_⟩ <;> omega)
-  · rintro (hz | hz)
-    · exact Or.inl hz
-    · right
-      simp only [Finset.mem_add, exceptional, sumExceptions, Finset.mem_insert,
-        Finset.mem_singleton, or_and_right, exists_or, exists_eq_left] at hz ⊢
-      omega
+  apply grid_union_add_eq
+  · intro x hx y hy
+    simp only [exceptional, sumExceptions, Finset.mem_insert, Finset.mem_singleton] at hx hy ⊢
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+  · intro z hz
+    simp only [Finset.mem_add, exceptional, sumExceptions, Finset.mem_insert,
+      Finset.mem_singleton, or_and_right, exists_or, exists_eq_left] at hz ⊢
+    omega
 
 private theorem reflected_add (a : ℤ) (ha : 3 ≤ a) :
     grid (6 * a) 2 ∪ (exceptional a + reflected a) =
       grid (6 * a) 2 ∪ differenceExceptions a := by
-  ext z
-  simp only [Finset.mem_union]
-  constructor
-  · rintro (hz | hz)
-    · exact Or.inl hz
-    · obtain ⟨x, hx, y, hy, he⟩ := Finset.mem_add.mp hz
-      simp only [exceptional, Finset.mem_insert, Finset.mem_singleton] at hx
-      simp only [reflected, Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      all_goals first
-        | (right; simp only [differenceExceptions, Finset.mem_insert, Finset.mem_singleton]; omega)
-        | (left; apply (mem_grid _ _ _).mpr;
-            refine ⟨(z - 2) / 4, ?_, ?_, ?_⟩ <;> omega)
-  · rintro (hz | hz)
-    · exact Or.inl hz
-    · right
-      simp only [Finset.mem_add, exceptional, reflected, differenceExceptions,
-        Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or,
-        exists_eq_left] at hz ⊢
-      omega
+  apply grid_union_add_eq
+  · intro x hx y hy
+    simp only [exceptional, Finset.mem_insert, Finset.mem_singleton] at hx
+    simp only [reflected, differenceExceptions, Finset.mem_insert, Finset.mem_singleton] at hy ⊢
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+  · intro z hz
+    simp only [Finset.mem_add, exceptional, reflected, differenceExceptions,
+      Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or,
+      exists_eq_left] at hz ⊢
+    omega
 
 private theorem merge_shared (P Q R S T : Prop) (h : Q ∨ S ↔ Q ∨ T) :
     ((Q ∨ P ∨ R) ∨ (P ∨ R) ∨ S) ↔ ((P ∨ Q) ∨ R) ∨ T := by
   tauto
 
+/-- Let `0 ≤ a`. If `X + grid (3 * a) 1` and `Y + grid (3 * a) 1` both equal
+`grid (6 * a) 1 ∪ grid (6 * a) 3`, and `grid (6 * a) 2 ∪ (X + Y) = grid (6 * a) 2 ∪ E`,
+then `(grid (3 * a) 1 ∪ X) + (grid (3 * a) 1 ∪ Y) = commonSums a ∪ E`. -/
+private theorem union_add_union_eq (a : ℤ) (ha : 0 ≤ a) (X Y E : Finset ℤ)
+    (hX : X + grid (3 * a) 1 = grid (6 * a) 1 ∪ grid (6 * a) 3)
+    (hY : Y + grid (3 * a) 1 = grid (6 * a) 1 ∪ grid (6 * a) 3)
+    (hXY : grid (6 * a) 2 ∪ (X + Y) = grid (6 * a) 2 ∪ E) :
+    (grid (3 * a) 1 ∪ X) + (grid (3 * a) 1 ∪ Y) = commonSums a ∪ E := by
+  rw [Finset.union_add, Finset.add_union, Finset.add_union,
+    grid_add _ _ _ (by omega), add_comm (grid (3 * a) 1) Y, hY, hX]
+  simp only [show 2 * (3 * a) = 6 * a by omega, show (1 + 1 : ℤ) = 2 by decide]
+  ext z
+  have hez := Finset.ext_iff.mp hXY z
+  simp only [commonSums, Finset.mem_union] at hez ⊢
+  exact merge_shared _ _ _ _ _ hez
+
 private theorem sum_decomposition (a : ℤ) (ha : 3 ≤ a) :
     (grid (3 * a) 1 ∪ exceptional a) + (grid (3 * a) 1 ∪ exceptional a) =
-      commonSums a ∪ sumExceptions a := by
-  rw [Finset.union_add, Finset.add_union, Finset.add_union,
-    grid_add _ _ _ (by omega), add_comm (grid (3 * a) 1) (exceptional a),
-    exceptional_mixed a ha]
-  simp only [show 2 * (3 * a) = 6 * a by omega, show (1 + 1 : ℤ) = 2 by decide]
-  have he := exceptional_add a ha
-  ext z
-  have hez := Finset.ext_iff.mp he z
-  simp only [Finset.mem_union] at hez
-  simp only [commonSums, Finset.mem_union]
-  exact merge_shared _ _ _ _ _ hez
+      commonSums a ∪ sumExceptions a :=
+  union_add_union_eq a (by omega) (exceptional a) (exceptional a) (sumExceptions a)
+    (exceptional_mixed a ha) (exceptional_mixed a ha) (exceptional_add a ha)
 
 private theorem difference_decomposition (a : ℤ) (ha : 3 ≤ a) :
     (grid (3 * a) 1 ∪ exceptional a) + (grid (3 * a) 1 ∪ reflected a) =
-      commonSums a ∪ differenceExceptions a := by
-  rw [Finset.union_add, Finset.add_union, Finset.add_union,
-    grid_add _ _ _ (by omega), add_comm (grid (3 * a) 1) (reflected a),
-    reflected_mixed a ha, exceptional_mixed a ha]
-  simp only [show 2 * (3 * a) = 6 * a by omega, show (1 + 1 : ℤ) = 2 by decide]
-  have he := reflected_add a ha
-  ext z
-  have hez := Finset.ext_iff.mp he z
-  simp only [Finset.mem_union] at hez
-  simp only [commonSums, Finset.mem_union]
-  exact merge_shared _ _ _ _ _ hez
+      commonSums a ∪ differenceExceptions a :=
+  union_add_union_eq a (by omega) (exceptional a) (reflected a) (differenceExceptions a)
+    (exceptional_mixed a ha) (reflected_mixed a ha) (reflected_add a ha)
 
 private theorem reflection_eq (a : ℤ) (ha : 3 ≤ a) :
     (grid (3 * a) 1 ∪ exceptional a).image (fun x => 12 * a + 2 - x) =

@@ -27,9 +27,11 @@ so by the existence part of the Schur–Zassenhaus theorem (Mathlib's
 `Subgroup.exists_right_complement'_of_coprime`) it has a complement `C` in `G_0`. The complement
 maps isomorphically onto `G_0 / G_1`, so it is cyclic of order prime to `p`, and `G_0` is the
 semidirect product of `G_1` and `C`. As an extension of the cyclic group `G_0 / G_1` by the
-nilpotent group `G_1`, the inertia group `G_0` is solvable. This is Fontaine–Ouyang, *Theory of
-p-adic Galois Representations*, §1.3.1, p. 23, Proposition 1.64 (3) and Remark 1.65 (b), first
-assertion.
+nilpotent group `G_1`, the inertia group `G_0` is solvable. This is the version for a finite group
+acting faithfully on a discrete valuation ring, under the hypothesis on `ϖ` above, of
+Fontaine–Ouyang, *Theory of p-adic Galois Representations*, §1.3.1, p. 23, Proposition 1.64 (3)
+and Remark 1.65 (b), first assertion, which are stated for the Galois group of a finite Galois
+extension `L` of a local field `K`.
 
 ## Main results
 

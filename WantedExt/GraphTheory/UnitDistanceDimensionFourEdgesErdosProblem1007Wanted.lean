@@ -25,7 +25,8 @@ namespace MathlibExt.GraphTheory.UnitDistanceDimensionFourEdgesErdosProblem1007W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1007, https://www.erdosproblems.com/1007 (status
-SOLVED (LEAN)). UnsolvedMath record UM-30007121 (`EP-1007`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED (LEAN)). UnsolvedMath record UM-30007121 (`EP-1007`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Graphs are finite (vertex type `Fin n`). An embedding is an injective map into `EuclideanSpace ℝ
 (Fin n)` with edges of length `1`; distances between non-adjacent vertices are unconstrained, as in

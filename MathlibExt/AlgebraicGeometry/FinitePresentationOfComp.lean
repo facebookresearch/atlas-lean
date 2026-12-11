@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -49,45 +49,21 @@ public theorem locallyOfFinitePresentation_of_comp_of_locallyOfFiniteType
     {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     (h : LocallyOfFinitePresentation (f ≫ g))
     (hg : LocallyOfFiniteType g) : LocallyOfFinitePresentation f := by
-  have : HasRingHomProperty (affineLocally RingHom.FinitePresentation)
-      RingHom.FinitePresentation :=
-    ⟨RingHom.finitePresentation_isLocal, rfl⟩
-  have : HasRingHomProperty (affineLocally RingHom.FiniteType) RingHom.FiniteType :=
-    ⟨RingHom.finiteType_isLocal, rfl⟩
-  rw [HasRingHomProperty.eq_affineLocally @LocallyOfFinitePresentation] at h ⊢
-  rw [HasRingHomProperty.eq_affineLocally @LocallyOfFiniteType] at hg
-  wlog hZ : IsAffine Z generalizing X Y Z
-  · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top
-      (P := affineLocally RingHom.FinitePresentation) _
-      (g.iSup_preimage_eq_top (iSup_affineOpens_eq_top Z))]
-    intro U
-    have H := IsZariskiLocalAtTarget.restrict
-      (P := affineLocally RingHom.FinitePresentation) h U.1
-    rw [morphismRestrict_comp] at H
-    exact this H (IsZariskiLocalAtTarget.restrict
-      (P := affineLocally RingHom.FiniteType) hg U.1) inferInstance
-  wlog hY : IsAffine Y generalizing X Y
-  · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top
-      (P := affineLocally RingHom.FinitePresentation) _
-      (iSup_affineOpens_eq_top Y)]
-    intro U
-    have H := HasRingHomProperty.comp_of_isOpenImmersion
-      (affineLocally RingHom.FinitePresentation) (f ⁻¹ᵁ U.1).ι (f ≫ g) h
-    rw [← morphismRestrict_ι_assoc] at H
-    exact this H (HasRingHomProperty.comp_of_isOpenImmersion
-      (affineLocally RingHom.FiniteType) U.1.ι g hg) inferInstance
-  wlog hX : IsAffine X generalizing X
-  · rw [IsZariskiLocalAtSource.iff_of_iSup_eq_top
-      (P := affineLocally RingHom.FinitePresentation) _
-      (iSup_affineOpens_eq_top X)]
-    intro U
-    have H := HasRingHomProperty.comp_of_isOpenImmersion
-      (affineLocally RingHom.FinitePresentation) U.1.ι (f ≫ g) h
-    rw [← Category.assoc] at H
-    exact this H inferInstance
-  rw [HasRingHomProperty.iff_of_isAffine
-    (P := affineLocally RingHom.FinitePresentation)] at h ⊢
-  rw [HasRingHomProperty.iff_of_isAffine (P := affineLocally RingHom.FiniteType)] at hg
-  exact RingHom.FinitePresentation.of_comp_finiteType _ h hg
+  rw [HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFinitePresentation)
+    (RingHom.finitePresentation_stableUnderComposition.stableUnderCompositionWithLocalizationAway
+      RingHom.finitePresentation_holdsForLocalizationAway).left]
+  intro x
+  obtain ⟨U, hU, hgx, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Z.isBasis_affineOpens
+    (TopologicalSpace.Opens.mem_top (g (f x)))
+  obtain ⟨V, hV, hfx, eV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
+    (show f x ∈ g ⁻¹ᵁ U from hgx)
+  obtain ⟨W, hW, hx, eW⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
+    (show x ∈ f ⁻¹ᵁ V from hfx)
+  refine ⟨⟨V, hV⟩, ⟨W, hW⟩, hx, eW, ?_⟩
+  have hfg := HasRingHomProperty.appLE @LocallyOfFinitePresentation (f ≫ g) h
+    ⟨U, hU⟩ ⟨W, hW⟩ (eW.trans (f.preimage_mono eV))
+  rw [← Scheme.Hom.appLE_comp_appLE f g U V W eV eW, CommRingCat.hom_comp] at hfg
+  exact RingHom.FinitePresentation.of_comp_finiteType _ hfg
+    (HasRingHomProperty.appLE @LocallyOfFiniteType g hg ⟨U, hU⟩ ⟨V, hV⟩ eV)
 
 end AlgebraicGeometry

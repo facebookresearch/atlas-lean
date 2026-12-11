@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ErdosProblem193Wanted
 
-/-! Source record `UM-00001985-Q001`, checked against erdosproblems.com/193.
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-193`),
+CC BY 4.0, checked against erdosproblems.com/193.
 
 Erdős Problem 193 (Gerver–Ramsey: every infinite-range finite-step `ℤ³`-walk
 contains three distinct collinear points) was reported disproved in September 2026:

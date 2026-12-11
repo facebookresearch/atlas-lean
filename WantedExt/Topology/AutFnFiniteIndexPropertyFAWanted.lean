@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # Property FA for finite-index subgroups of Aut(Fₙ) [AMR-109-0276]
 
+UnsolvedMath record `AMR-109-0276`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 Source: Farb, Problems on Mapping Class Groups and Related Topics,
 Question 2.8, PDF p. 331.
 -/

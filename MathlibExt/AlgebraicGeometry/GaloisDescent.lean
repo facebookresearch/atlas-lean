@@ -10,8 +10,9 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `ZInQKernel/Contrib/TwistDescent/GaloisDescent.lean` (Deicyde/diophantine-z-q,
-commit 933d94b977a97380b61b507ddacc3200ffa0bfff):
-Copyright 2026 the contributors to Deicyde/diophantine-z-q.
+commit 933d94b977a97380b61b507ddacc3200ffa0bfff; licence and NOTICE from commit
+5c7d9ba7a7f3afbf419ec881d8bdaeea04f8c277):
+Copyright 2026 the contributors to Deicyde/diophantine-z-q
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Jack McCarthy
 -/

@@ -69,9 +69,10 @@ All results assume admissible parameters.
   `β₀ > 𝒟₀`, such a solution has `limsup I ≤ (μ + d) (β₀ - 𝒟₀) / (𝒟₀ β₀)`; by
   `permanenceBound_le` this bound increases with `β₀`.
 
-Nonnegativity of solutions, the permanence of the infection (Theorem 1.6, lower bounds) and the
-linear stability of the endemic equilibrium without delay (Theorem 1.5) are stated in
-`WantedExt.Biology.Epidemiology.DelayedHIVEducationWanted`.
+Nonnegativity of solutions is proved in
+`Domains.Biology.Epidemiology.DelayedHIVEducationNonnegOfInPhaseSet`. The permanence of the
+infection (Theorem 1.6, lower bounds) and the linear stability of the endemic equilibrium without
+delay (Theorem 1.5) are stated in `WantedExt.Biology.Epidemiology.DelayedHIVEducationWanted`.
 
 ## References
 

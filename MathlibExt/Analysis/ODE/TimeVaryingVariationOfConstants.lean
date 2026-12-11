@@ -83,6 +83,72 @@ private theorem homogeneous_unique {A : ℝ → Matrix (Fin n) (Fin n) ℝ} {t�
   obtain ⟨_, _, _, _, unique⟩ := h (f t₀)
   exact (unique f rfl hf).trans (unique g h₀.symm hg).symm
 
+private theorem solution_unique_on_Icc {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
+    {w f g : ℝ → Fin n → ℝ} {a b t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b)
+    (hA : ContinuousOn A (Icc a b)) (h₀ : f t₀ = g t₀)
+    (hf : ∀ t ∈ Icc a b, HasDerivWithinAt f ((A t).mulVec (f t) + w t) (Icc a b) t)
+    (hg : ∀ t ∈ Icc a b, HasDerivWithinAt g ((A t).mulVec (g t) + w t) (Icc a b) t) :
+    EqOn f g (Icc a b) := by
+  obtain ⟨r, _, hr⟩ := isCompact_Icc.exists_isMaxOn ⟨t₀, ht₀⟩ hA.norm
+  have hLip (t : ℝ) (ht : t ∈ Icc a b) :
+      LipschitzOnWith ‖A r‖₊ (fun x => (A t).mulVec x + w t) univ := by
+    apply LipschitzOnWith.of_dist_le_mul
+    intro x _ y _
+    simp only [dist_eq_norm, add_sub_add_right_eq_sub, ← Matrix.mulVec_sub]
+    exact (Matrix.linfty_opNorm_mulVec _ _).trans
+      (mul_le_mul_of_nonneg_right (hr ht) (norm_nonneg _))
+  have hleft : Icc a t₀ ⊆ Icc a b := Icc_subset_Icc_right ht₀.2
+  have hright : Icc t₀ b ⊆ Icc a b := Icc_subset_Icc_left ht₀.1
+  have hl : EqOn f g (Icc a t₀) :=
+    ODE_solution_unique_of_mem_Icc_left (fun t ht => hLip t (hleft (Ioc_subset_Icc_self ht)))
+      (fun t ht => ((hf t (hleft ht)).mono hleft).continuousWithinAt)
+      (fun t ht => ((hf t (hleft (Ioc_subset_Icc_self ht))).mono hleft).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsLE_of_mem ht)) (fun _ _ => mem_univ _)
+      (fun t ht => ((hg t (hleft ht)).mono hleft).continuousWithinAt)
+      (fun t ht => ((hg t (hleft (Ioc_subset_Icc_self ht))).mono hleft).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsLE_of_mem ht)) (fun _ _ => mem_univ _) h₀
+  have hr' : EqOn f g (Icc t₀ b) :=
+    ODE_solution_unique_of_mem_Icc_right (fun t ht => hLip t (hright (Ico_subset_Icc_self ht)))
+      (fun t ht => ((hf t (hright ht)).mono hright).continuousWithinAt)
+      (fun t ht => ((hf t (hright (Ico_subset_Icc_self ht))).mono hright).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE_of_mem ht)) (fun _ _ => mem_univ _)
+      (fun t ht => ((hg t (hright ht)).mono hright).continuousWithinAt)
+      (fun t ht => ((hg t (hright (Ico_subset_Icc_self ht))).mono hright).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE_of_mem ht)) (fun _ _ => mem_univ _) h₀
+  intro t ht
+  rcases le_total t t₀ with h | h
+  · exact hl ⟨ht.1, h⟩
+  · exact hr' ⟨h, ht.2⟩
+
+/-- **Independence of the fundamental matrix on an interval.** If two matrix solutions of the
+same continuous homogeneous equation on `[a,b]` are invertible at `s`, they have the same
+transition from `s` to every `t` in `[a,b]`. Only derivatives within the interval are needed. -/
+theorem _root_.ControlTheory.transition_eq_of_fundamental_on_Icc
+    {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ}
+    {a b s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hA : ContinuousOn A (Icc a b))
+    (hX : ∀ q ∈ Icc a b, HasDerivWithinAt X (A q * X q) (Icc a b) q)
+    (hY : ∀ q ∈ Icc a b, HasDerivWithinAt Y (A q * Y q) (Icc a b) q)
+    (hiX : IsUnit (X s).det) (hiY : IsUnit (Y s).det) : transition X t s = transition Y t s := by
+  let _ := Matrix.invertibleOfIsUnitDet (X s) hiX
+  let _ := Matrix.invertibleOfIsUnitDet (Y s) hiY
+  have hd (Z : ℝ → Matrix (Fin n) (Fin n) ℝ)
+      (hZ : ∀ q ∈ Icc a b, HasDerivWithinAt Z (A q * Z q) (Icc a b) q)
+      (v : Fin n → ℝ) (r : ℝ) (hr : r ∈ Icc a b) :
+      HasDerivWithinAt (fun q => (transition Z q s).mulVec v)
+        ((A r).mulVec ((transition Z r s).mulVec v) + 0) (Icc a b) r := by
+    let w := (Z s)⁻¹.mulVec v
+    let L : Matrix (Fin n) (Fin n) ℝ →L[ℝ] Fin n → ℝ :=
+      ((Matrix.mulVecBilin ℝ ℝ).flip w).toContinuousLinearMap
+    have h := L.hasFDerivAt.comp_hasDerivWithinAt r (hZ r hr)
+    change HasDerivWithinAt (fun q => (Z q).mulVec w) ((A r * Z r).mulVec w) (Icc a b) r at h
+    simpa only [w, transition, Matrix.mulVec_mulVec, Matrix.mul_assoc, add_zero] using h
+  ext i j
+  have hcol := solution_unique_on_Icc (w := fun _ => 0) hs hA
+    (f := fun q => (transition X q s).mulVec (Pi.single j 1))
+    (g := fun q => (transition Y q s).mulVec (Pi.single j 1))
+    (by rw [transition_self, transition_self]) (hd X hX _) (hd Y hY _) ht
+  simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using congrFun hcol i
+
 /-- **Independence of the fundamental matrix.** If `X` and `Y` solve the same continuous
 homogeneous matrix equation and both are invertible at the starting time `s`, then
 `X(t) X(s)⁻¹ = Y(t) Y(s)⁻¹` for every `t`. -/
@@ -90,20 +156,9 @@ theorem _root_.ControlTheory.transition_eq_of_fundamental {A X Y : ℝ → Matri
     (hA : Continuous A) (hX : ∀ t, HasDerivAt X (A t * X t) t)
     (hY : ∀ t, HasDerivAt Y (A t * Y t) t) (s t : ℝ)
     (hiX : IsUnit (X s).det) (hiY : IsUnit (Y s).det) : transition X t s = transition Y t s := by
-  let _ := Matrix.invertibleOfIsUnitDet (X s) hiX
-  let _ := Matrix.invertibleOfIsUnitDet (Y s) hiY
-  have h (Z : ℝ → Matrix (Fin n) (Fin n) ℝ) (hZ : ∀ t, HasDerivAt Z (A t * Z t) t)
-      (v : Fin n → ℝ) (r : ℝ) :
-      HasDerivAt (fun q => (transition Z q s).mulVec v)
-        ((A r).mulVec ((transition Z r s).mulVec v)) r := by
-    simpa only [Matrix.mulVec_mulVec, Matrix.mulVec_zero, add_zero] using
-      hasDerivAt_mulVec (transition_hasDerivAt Z A r s (hZ r)) (hasDerivAt_const r v)
-  ext i j
-  have hcol := homogeneous_unique hA
-    (f := fun q => (transition X q s).mulVec (Pi.single j 1))
-    (g := fun q => (transition Y q s).mulVec (Pi.single j 1))
-    (by rw [transition_self, transition_self]) (h X hX _) (h Y hY _)
-  simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using congrFun (congrFun hcol t) i
+  exact transition_eq_of_fundamental_on_Icc (a := min s t) (b := max s t)
+    ⟨min_le_left s t, le_max_left s t⟩ ⟨min_le_right s t, le_max_right s t⟩ hA.continuousOn
+    (fun q _ => (hX q).hasDerivWithinAt) (fun q _ => (hY q).hasDerivWithinAt) hiX hiY
 
 /-- **Variation of constants on the real line.** For continuous `A`, `B` and `u`, and any
 invertible fundamental matrix `X` of `x' = A(t)x`, `variationOfConstants X B u t₀ x₀`
@@ -178,43 +233,6 @@ theorem exists_variationOfConstants (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     LinearSystemFundamentalMatrixWanted.fundamental_matrix_linear_system A t₀ hA
   exact ⟨X, h₀, hd, hi, variationOfConstants_isSolution hA hB hu hd hi t₀⟩
 
-private theorem solution_unique_on_Icc {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
-    {w f g : ℝ → Fin n → ℝ} {a b t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b)
-    (hA : ContinuousOn A (Icc a b)) (h₀ : f t₀ = g t₀)
-    (hf : ∀ t ∈ Icc a b, HasDerivWithinAt f ((A t).mulVec (f t) + w t) (Icc a b) t)
-    (hg : ∀ t ∈ Icc a b, HasDerivWithinAt g ((A t).mulVec (g t) + w t) (Icc a b) t) :
-    EqOn f g (Icc a b) := by
-  obtain ⟨r, _, hr⟩ := isCompact_Icc.exists_isMaxOn ⟨t₀, ht₀⟩ hA.norm
-  have hLip (t : ℝ) (ht : t ∈ Icc a b) :
-      LipschitzOnWith ‖A r‖₊ (fun x => (A t).mulVec x + w t) univ := by
-    apply LipschitzOnWith.of_dist_le_mul
-    intro x _ y _
-    simp only [dist_eq_norm, add_sub_add_right_eq_sub, ← Matrix.mulVec_sub]
-    exact (Matrix.linfty_opNorm_mulVec _ _).trans
-      (mul_le_mul_of_nonneg_right (hr ht) (norm_nonneg _))
-  have hleft : Icc a t₀ ⊆ Icc a b := Icc_subset_Icc_right ht₀.2
-  have hright : Icc t₀ b ⊆ Icc a b := Icc_subset_Icc_left ht₀.1
-  have hl : EqOn f g (Icc a t₀) :=
-    ODE_solution_unique_of_mem_Icc_left (fun t ht => hLip t (hleft (Ioc_subset_Icc_self ht)))
-      (fun t ht => ((hf t (hleft ht)).mono hleft).continuousWithinAt)
-      (fun t ht => ((hf t (hleft (Ioc_subset_Icc_self ht))).mono hleft).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsLE_of_mem ht)) (fun _ _ => mem_univ _)
-      (fun t ht => ((hg t (hleft ht)).mono hleft).continuousWithinAt)
-      (fun t ht => ((hg t (hleft (Ioc_subset_Icc_self ht))).mono hleft).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsLE_of_mem ht)) (fun _ _ => mem_univ _) h₀
-  have hr' : EqOn f g (Icc t₀ b) :=
-    ODE_solution_unique_of_mem_Icc_right (fun t ht => hLip t (hright (Ico_subset_Icc_self ht)))
-      (fun t ht => ((hf t (hright ht)).mono hright).continuousWithinAt)
-      (fun t ht => ((hf t (hright (Ico_subset_Icc_self ht))).mono hright).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsGE_of_mem ht)) (fun _ _ => mem_univ _)
-      (fun t ht => ((hg t (hright ht)).mono hright).continuousWithinAt)
-      (fun t ht => ((hg t (hright (Ico_subset_Icc_self ht))).mono hright).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsGE_of_mem ht)) (fun _ _ => mem_univ _) h₀
-  intro t ht
-  rcases le_total t t₀ with h | h
-  · exact hl ⟨ht.1, h⟩
-  · exact hr' ⟨h, ht.2⟩
-
 /-- **Variation of constants on a compact interval.** Let `A`, `B` and `u` be continuous on
 `[a,b]` and let `t₀` belong to that interval. There is an invertible fundamental matrix of the
 homogeneous equation on `[a,b]`, normalized at `t₀`. For every `x₀`, `variationOfConstants`
@@ -269,35 +287,6 @@ theorem exists_variationOfConstants_on_Icc (A : ℝ → Matrix (Fin n) (Fin n) �
       rw [hzx ht] at hd
       simpa only [Abar, Bbar, ubar, Function.comp_apply, hcid t ht] using hd
     exact ⟨hx₀, hx, fun y hy₀ hy => solution_unique_on_Icc ht₀ hA (hy₀.trans hx₀.symm) hy hx⟩
-
-/-- **Independence of the fundamental matrix on an interval.** If two matrix solutions of the
-same continuous homogeneous equation on `[a,b]` are invertible at `s`, they have the same
-transition from `s` to every `t` in `[a,b]`. Only derivatives within the interval are needed. -/
-theorem _root_.ControlTheory.transition_eq_of_fundamental_on_Icc
-    {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ}
-    {a b s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hA : ContinuousOn A (Icc a b))
-    (hX : ∀ q ∈ Icc a b, HasDerivWithinAt X (A q * X q) (Icc a b) q)
-    (hY : ∀ q ∈ Icc a b, HasDerivWithinAt Y (A q * Y q) (Icc a b) q)
-    (hiX : IsUnit (X s).det) (hiY : IsUnit (Y s).det) : transition X t s = transition Y t s := by
-  let _ := Matrix.invertibleOfIsUnitDet (X s) hiX
-  let _ := Matrix.invertibleOfIsUnitDet (Y s) hiY
-  have hd (Z : ℝ → Matrix (Fin n) (Fin n) ℝ)
-      (hZ : ∀ q ∈ Icc a b, HasDerivWithinAt Z (A q * Z q) (Icc a b) q)
-      (v : Fin n → ℝ) (r : ℝ) (hr : r ∈ Icc a b) :
-      HasDerivWithinAt (fun q => (transition Z q s).mulVec v)
-        ((A r).mulVec ((transition Z r s).mulVec v) + 0) (Icc a b) r := by
-    let w := (Z s)⁻¹.mulVec v
-    let L : Matrix (Fin n) (Fin n) ℝ →L[ℝ] Fin n → ℝ :=
-      ((Matrix.mulVecBilin ℝ ℝ).flip w).toContinuousLinearMap
-    have h := L.hasFDerivAt.comp_hasDerivWithinAt r (hZ r hr)
-    change HasDerivWithinAt (fun q => (Z q).mulVec w) ((A r * Z r).mulVec w) (Icc a b) r at h
-    simpa only [w, transition, Matrix.mulVec_mulVec, Matrix.mul_assoc, add_zero] using h
-  ext i j
-  have hcol := solution_unique_on_Icc (w := fun _ => 0) hs hA
-    (f := fun q => (transition X q s).mulVec (Pi.single j 1))
-    (g := fun q => (transition Y q s).mulVec (Pi.single j 1))
-    (by rw [transition_self, transition_self]) (hd X hX _) (hd Y hY _) ht
-  simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using congrFun hcol i
 
 /-- **Variation of constants for a prescribed fundamental matrix on an interval.** Let `A`,
 `B` and `u` be continuous on `[a,b]`, let `t₀` lie in that interval, and let `X` be any

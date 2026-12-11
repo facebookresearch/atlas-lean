@@ -1,0 +1,26 @@
+# Strain-level quantification from unique and doubly-unique substrings
+
+Identification and abundance estimation of closely related microbial genomes from reads using substrings that occur in one or two reference genomes.
+
+- [The L-mer of a genome at an offset](lmer.md)
+- [Number of L-mers of a genome](num-lmers.md)
+- [Word unique to a reference genome](is-unique-to.md)
+- [L-mers are substrings of their genome](lmer-is-infix.md)
+- [Number of offsets holding a unique L-mer](unique-lmer-count.md)
+- [Proportion of unique L-mers](unique-fraction.md)
+- [Reads assigned to a sample genome](assigned-reads.md)
+- [Abundance estimate from unique L-mers](abundance-estimate.md)
+- [Smallest proportion of unique L-mers](min-unique-fraction.md)
+- [Normalizing constant of the read law](lmer-mass.md)
+- [Unnormalized abundance](unnormalized-abundance.md)
+- [Smallest unnormalized abundance](min-unnormalized-abundance.md)
+- [Law of one read](read-law.md)
+- [Probability of a set of reads](read-law-real-apply.md)
+- [The read law is a probability measure](is-probability-measure-read-law.md)
+- [Probability that a read is assigned to a sample genome](read-law-real-is-unique-to.md)
+- [Error of the abundance estimates](sum-abs-abundance-estimate-sub-le.md)
+- [Every sample genome is identified (Theorem 1 (i))](measure-real-forall-assigned-reads-pos.md)
+- [Sample size for an L¹ error at most ε (Theorem 1 (ii))](measure-real-sum-abs-abundance-estimate.md)
+- [Error bound for a given number of reads (Theorem 1 (iii))](measure-real-sum-abs-abundance-estimate-2.md)
+- [Sample-size bound for unique-$L$-mer abundance estimation](sample-size-bound-for-unique-l-mer-abundance-estimation.md)
+- [Uniform-coverage integer program for abundance with doubly-unique substrings](uniform-coverage-ilp-for-abundance-with-doubly-unique-substrings.md)

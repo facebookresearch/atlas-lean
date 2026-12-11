@@ -27,8 +27,9 @@ namespace MathlibExt.NumberTheory.CurvePointsHeightDegreeAIMAlgebraicNumberTheor
 /-!
 Source: AIM workshop Rational and integral points on higher dimensional varieties (2002), problem
 list, https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 27 (D. R. Heath-Brown).
-UnsolvedMath record UM-20000460 (`AIM-ALGEBRAIC_NUMBER_THEORY-0112`), dataset ulamai/UnsolvedMath
-v1.8.0.
+UnsolvedMath record UM-20000460 (`AIM-ALGEBRAIC_NUMBER_THEORY-0112`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Curves are affine plane curves `P(x, y) = 0` with `P ∈ ℚ[x, y]` irreducible of total degree `d` (an
 integral curve of degree `d`), the setting of Binyamini, Cluckers and Novikov, Theorem 2.

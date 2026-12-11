@@ -37,7 +37,7 @@ a cyclic-interval argument for `n < 2 * k`.
 
 Source: D. Mubayi, in Combinatorics, Probability and Computing, Oberwolfach Reports 3 (2006), no.
 48, p. 2922, Conjecture 3, DOI 10.4171/OWR/2006/48. UnsolvedMath record UM-30000604
-(`OWR-1386-011`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-1386-011`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `K(d)`-family (source's definition): any `d` distinct members with union of size at most `2k` have
 a common element. `[n]` is `Fin n`; `d` distinct members are an injective map from `Fin d`.
@@ -1292,24 +1292,23 @@ private theorem card_le_of_no_arc_cover {r d : ℕ} (hr : 0 < r) (hrn : r < n)
     exact mem_map.mpr ⟨x - a, hx, sub_add_cancel _ _⟩
   simpa [T] using selected_compl_card_le hr hrn hd hn T h0 hT
 
+omit [NeZero n] in
+/-- For `r ≤ n`, summing a constant `m` over all permutations of `Fin n` gives
+`m * n.choose r * (r! * (n - r)!)`, since `n! = n.choose r * r! * (n - r)!`. -/
+private theorem sum_perm_const {r : ℕ} (hr : r ≤ n) (m : ℕ) :
+    ∑ _p : Equiv.Perm (Fin n), m = m * n.choose r * (r.factorial * (n - r).factorial) := by
+  rw [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, smul_eq_mul,
+    ← Nat.choose_mul_factorial_mul_factorial hr]
+  ring
+
 private theorem card_le_of_max_selected {r m : ℕ} (hr : r ≤ n)
     {G : Finset (Finset (Fin n))} (hG : ∀ A ∈ G, A.card = r)
     (hmax : ∀ p, (selected r G p).card ≤ m) :
     n * G.card ≤ m * n.choose r := by
   have hsum : (∑ p : Equiv.Perm (Fin n), (selected r G p).card) ≤
       ∑ _p : Equiv.Perm (Fin n), m := sum_le_sum fun p _ ↦ hmax p
-  rw [sum_selected_card hr G hG] at hsum
-  simp only [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul] at hsum
-  have hfact := Nat.choose_mul_factorial_mul_factorial hr
-  have hpos : 0 < r.factorial * (n - r).factorial :=
-    Nat.mul_pos (Nat.factorial_pos _) (Nat.factorial_pos _)
-  apply Nat.le_of_mul_le_mul_right _ hpos
-  have hrhs : m * n.choose r * (r.factorial * (n - r).factorial) = n.factorial * m := by
-    calc
-      _ = m * (n.choose r * r.factorial * (n - r).factorial) := by ring
-      _ = _ := by rw [hfact, mul_comm]
-  rw [hrhs]
-  simpa only [mul_assoc, Nat.cast_id] using hsum
+  rw [sum_selected_card hr G hG, ← mul_assoc, sum_perm_const hr] at hsum
+  exact Nat.le_of_mul_le_mul_right hsum (by positivity)
 
 private theorem card_eq_of_card_eq_weight {r m : ℕ} (hr : r ≤ n)
     {G : Finset (Finset (Fin n))} (hG : ∀ A ∈ G, A.card = r)
@@ -1320,14 +1319,8 @@ private theorem card_eq_of_card_eq_weight {r m : ℕ} (hr : r ≤ n)
   have hsum : (∑ p : Equiv.Perm (Fin n), (selected r G p).card) <
       ∑ _p : Equiv.Perm (Fin n), m :=
     sum_lt_sum (fun q _ ↦ hmax q) ⟨p, mem_univ _, lt_of_le_of_ne (hmax p) hne⟩
-  rw [sum_selected_card hr G hG, ← mul_assoc, he] at hsum
-  simp only [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul,
-    Nat.cast_id] at hsum
-  have hf := Nat.choose_mul_factorial_mul_factorial hr
-  have hfalse : m * (n.choose r * r.factorial * (n - r).factorial) < m * n.factorial := by
-    simpa only [mul_assoc, mul_left_comm, mul_comm] using hsum
-  rw [hf] at hfalse
-  exact (lt_irrefl _) hfalse
+  rw [sum_selected_card hr G hG, ← mul_assoc, he, sum_perm_const hr] at hsum
+  exact (lt_irrefl _) hsum
 
 private theorem no_arc_cover_of_no_cover {r d : ℕ} (G : Finset (Finset (Fin n)))
     (hno : ∀ C : Finset (Finset (Fin n)), C ⊆ G → C.card ≤ d → C.biUnion id ≠ univ)
@@ -1364,16 +1357,18 @@ private theorem val_sub_ite (x a : Fin n) :
     change ¬ a.val ≤ x.val at ha
     omega
 
+/-- For `n ≠ 0` and `r ≤ n`, the two length-`r` arcs in `Fin n` are disjoint if and only if the
+arcs obtained by translating both starting points by the same `b` are disjoint. -/
+private theorem disjoint_arc_add_right_iff {r : ℕ} (hr : r ≤ n) (u v b : Fin n) :
+    Disjoint (arc r (u + b)) (arc r (v + b)) ↔ Disjoint (arc r u) (arc r v) := by
+  rw [← arc_rotate hr, ← arc_rotate hr, disjoint_map]
+
 private theorem arc_disjoint_iff {r : ℕ} (hr : 0 < r) (hrn : 2 * r ≤ n)
     (a b : Fin n) :
     Disjoint (arc r a) (arc r b) ↔ r ≤ (b - a).val ∧ (b - a).val ≤ n - r := by
   have hle : r ≤ n := by omega
   have h : Disjoint (arc r a) (arc r b) ↔ Disjoint (arc r 0) (arc r (b - a)) := by
-    have h₁ : (arc r a).map (Equiv.addRight (-a)).toEmbedding = arc r 0 := by
-      rw [arc_rotate hle, add_neg_cancel]
-    have h₂ : (arc r b).map (Equiv.addRight (-a)).toEmbedding = arc r (b - a) := by
-      rw [arc_rotate hle, sub_eq_add_neg]
-    rw [← h₁, ← h₂, disjoint_map]
+    rw [← disjoint_arc_add_right_iff hle 0 (b - a) a, zero_add, sub_add_cancel]
   rw [h]
   set c := b - a
   constructor
@@ -1633,8 +1628,7 @@ private theorem common_point_of_max_arcs {r : ℕ} (hr : 0 < r) (hrn : 2 * r < n
       ¬ Disjoint (arc r u) (arc r v) := by
     obtain ⟨u', hu', rfl⟩ := mem_map.mp hu
     obtain ⟨v', hv', rfl⟩ := mem_map.mp hv
-    change ¬ Disjoint (arc r (u' + -a)) (arc r (v' + -a))
-    simpa only [← arc_rotate hrle, disjoint_map] using hpair u' hu' v' hv'
+    exact (disjoint_arc_add_right_iff hrle u' v' (-a)).not.mpr (hpair u' hu' v' hv')
   obtain ⟨z, hz⟩ := common_point_of_max_arcs_zero hr hrn T hTc h0 hpairT
   refine ⟨z + a, fun u hu ↦ ?_⟩
   have h := hz (u + -a) (mem_map.mpr ⟨u, hu, rfl⟩)
@@ -2020,12 +2014,19 @@ private theorem kd_eq_in_dense_range {n k d : ℕ} {G : Finset (Finset (Fin n))}
   exact (mem_sdiff.mp (hx _ (hsized _ ha) (mem_compl.mpr hxA))).2 ha
 
 /--
-**Mubayi's Erdős–Ko–Rado conjecture for $K(d)$-families holds.** For all natural numbers $n$, $k$
-and $d$ with $3 \le d \le k$ and $n \ge dk/(d - 1)$, every $K(d)$-family $G$ of $k$-subsets of
-$[n] = \{0, 1, \dots, n - 1\}$ satisfies $|G| \le \binom{n-1}{k-1}$, and if
-$|G| = \binom{n-1}{k-1}$ then some element of $[n]$ lies in every member of $G$.
+**Mubayi's Erdős–Ko–Rado conjecture for $K(d)$-families with $3 \le d \le k$, as a statement.** For
+all natural numbers $n$, $k$ and $d$ with $3 \le d \le k$ and $n \ge dk/(d - 1)$, every
+$K(d)$-family $G$ of $k$-subsets of $[n] = \{0, 1, \dots, n - 1\}$ satisfies
+$|G| \le \binom{n-1}{k-1}$, and if $|G| = \binom{n-1}{k-1}$ then some element of $[n]$ lies in every
+member of $G$.
 
 Currier proved the bound for $2 \le d \le k$, with the equality case for $d \ge 3$.
+
+As of 7 December 2026, the Lean statement `kdFamilyErdosKoRado_holds` is proved in this library
+(Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The published proof is G. Currier, On the d-cluster generalization of Erdős–Ko–Rado, J. Combin.
+Theory Ser. A 182 (2021), 105464, doi 10.1016/j.jcta.2021.105464.
 
 Source: D. Mubayi, in Combinatorics, Probability and Computing, Oberwolfach Reports 3
 (2006), no. 48, p. 2922, Conjecture 3, DOI 10.4171/OWR/2006/48; resolution: G. Currier, On the

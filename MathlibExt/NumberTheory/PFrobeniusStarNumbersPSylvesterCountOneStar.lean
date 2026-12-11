@@ -398,6 +398,21 @@ private theorem exists_canonical (n y z : ℕ) (hn : 6 ≤ n) (hy : y < 2 * n + 
     · omega
     · rfl
 
+/-- For `6 ≤ n`, a pair `(y, z)` whose weight is congruent modulo `star n` to the weight of the
+canonical pair of `c` either equals `canonicalPair n c`, or satisfies `2 * n + 1 ≤ y` (a left
+reduction applies), or `3 * n + 1 ≤ z` (a right reduction applies), or `2 * n - 10 ≤ y` and
+`2 * n + 1 ≤ z` (a middle reduction applies). -/
+private theorem eq_canonicalPair_or_reducible (n : ℕ) (hn : 6 ≤ n) (c : Canonical n) (y z : ℕ)
+    (hm : pairWeight n (y, z) ≡ pairWeight n (canonicalPair n c) [MOD star n]) :
+    (y, z) = canonicalPair n c ∨ 2 * n + 1 ≤ y ∨ 3 * n + 1 ≤ z ∨
+      (2 * n - 10 ≤ y ∧ 2 * n + 1 ≤ z) := by
+  refine or_iff_not_imp_right.mpr fun h => ?_
+  obtain ⟨q, hq⟩ := exists_canonical n y z hn (by omega) (by omega) (by omega)
+  have hqc : q = c := weightResidue_injective n hn (Fin.ext (by
+    change pairWeight n (canonicalPair n q) ≡ pairWeight n (canonicalPair n c) [MOD star n]
+    rwa [hq]))
+  rw [← hq, hqc]
+
 private theorem canonical_minimum (n : ℕ) (hn : 6 ≤ n) (p : Canonical n)
     (y z : ℕ) (hm : pairWeight n (y, z) ≡ pairWeight n (canonicalPair n p) [MOD star n]) :
     pairWeight n (canonicalPair n p) ≤ pairWeight n (y, z) ∧
@@ -426,10 +441,8 @@ private theorem canonical_minimum (n : ℕ) (hn : 6 ≤ n) (p : Canonical n)
           omega
         have hmr : pairWeight n (yr, zr) ≡ pairWeight n (canonicalPair n p)
             [MOD star n] := by
-          have hstep : pairWeight n (yr, zr) ≡ w [MOD star n] := by
-            rw [← he]
-            simp [Nat.ModEq, Nat.add_mod]
-          exact hstep.trans (hw ▸ hm)
+          rw [← Nat.add_mul_modulus_modEq_iff (b := d), he, ← hw]
+          exact hm
         have hr := ih _ hlt yr zr rfl hmr
         constructor
         · omega
@@ -440,33 +453,24 @@ private theorem canonical_minimum (n : ℕ) (hn : 6 ≤ n) (p : Canonical n)
             omega
           · have h := hr.2 hp
             omega
-      by_cases hy : 2 * n + 1 ≤ y
+      rcases eq_canonicalPair_or_reducible n hn p y z hm with hq | hy | hz | hcorner
+      · rw [← hq]
+        exact ⟨hw.le, fun h => (h rfl).elim⟩
       · apply advance (y - (2 * n + 1)) (z + n) (n + 1)
           ((reduce_left n y z hn hy).trans hw) (by omega)
         intro hp
         have hpz : (canonicalPair n p).2 = z + n := (congrArg Prod.snd hp).symm
         simp [secondGap, hpz]
-      by_cases hz : 3 * n + 1 ≤ z
       · apply advance (y + 11) (z - (3 * n + 1)) (3 * n + 2)
           ((reduce_right n y z hn hz).trans hw) (by omega)
         intro hp
         have hpy : (canonicalPair n p).1 = y + 11 := (congrArg Prod.fst hp).symm
         simp only [secondGap, hpy]
         split_ifs <;> omega
-      by_cases hcorner : 2 * n - 10 ≤ y ∧ 2 * n + 1 ≤ z
       · apply advance (y - (2 * n - 10)) (z - (2 * n + 1)) (4 * n + 3)
           ((reduce_middle n y z hn hcorner.1 hcorner.2).trans hw) (by omega)
         intro _
         exact secondGap_le _ _ _
-      obtain ⟨q, hq⟩ := exists_canonical n y z hn (by omega) (by omega) (by omega)
-      have hpq : q = p := weightResidue_injective n hn (Fin.ext (by
-        change pairWeight n (canonicalPair n q) % star n =
-          pairWeight n (canonicalPair n p) % star n
-        rw [hq]
-        exact hm))
-      subst q
-      rw [← hq] at hw ⊢
-      exact ⟨hw.le, fun h => (h rfl).elim⟩
   exact main _ y z rfl hm
 
 private def leftPair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
@@ -526,6 +530,23 @@ private theorem secondWeight_lt (n : ℕ) (p : Canonical n) :
     pairWeight n (canonicalPair n p) < secondWeight n p :=
   Nat.lt_add_of_pos_right (Nat.mul_pos (secondGap_pos n _ _) (star_pos n))
 
+private theorem pairWeight_of_rep {n N : ℕ} (u : StarRepresentation n N) :
+    pairWeight n u.val.2 ≤ N ∧ pairWeight n u.val.2 ≡ N [MOD star n] := by
+  rcases u with ⟨⟨x, y, z⟩, hu⟩
+  change pairWeight n (y, z) ≤ N ∧ pairWeight n (y, z) ≡ N [MOD star n]
+  have he : N = pairWeight n (y, z) + x * star n := by
+    dsimp [pairWeight] at *
+    omega
+  rw [he, Nat.modEq_add_mul_modulus_iff]
+  exact ⟨Nat.le_add_right _ _, Nat.ModEq.refl _⟩
+
+private theorem exists_rep_of_pair {n N : ℕ} {q : ℕ × ℕ} (hle : pairWeight n q ≤ N)
+    (hm : pairWeight n q ≡ N [MOD star n]) : ∃ u : StarRepresentation n N, u.val.2 = q := by
+  obtain ⟨x, hx⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hm
+  refine ⟨⟨(x, q), ?_⟩, rfl⟩
+  simpa only [pairWeight, Nat.mul_comm (star n) x, Nat.add_left_comm, Nat.add_comm,
+    Nat.add_assoc] using hx.symm
+
 private theorem rep_le_one_iff_secondWeight (n N : ℕ) (hn : 6 ≤ n) (p : Canonical n)
     (hm : N ≡ pairWeight n (canonicalPair n p) [MOD star n]) :
     starRepCount n N ≤ 1 ↔ N < secondWeight n p := by
@@ -537,7 +558,6 @@ private theorem rep_le_one_iff_secondWeight (n N : ℕ) (hn : 6 ≤ n) (p : Cano
       have hle := Nat.le_add_right (pairWeight n (canonicalPair n p))
         (secondGap n (canonicalPair n p).1 (canonicalPair n p).2 * star n)
       exact hle.trans hlarge
-    obtain ⟨x, hx⟩ := (Nat.modEq_iff_exists_eq_add hle0).mp hm.symm
     let q := secondPair n p
     have hq : pairWeight n q = secondWeight n p := secondPair_weight n hn p
     have hmq : pairWeight n q ≡ N [MOD star n] := by
@@ -546,33 +566,19 @@ private theorem rep_le_one_iff_secondWeight (n N : ℕ) (hn : 6 ≤ n) (p : Cano
         pairWeight n (canonicalPair n p) +
           secondGap n (canonicalPair n p).1 (canonicalPair n p).2 * star n ≡
             pairWeight n (canonicalPair n p) [MOD star n]).trans hm.symm
-    obtain ⟨x', hx'⟩ :=
-      (Nat.modEq_iff_exists_eq_add (hq.le.trans hlarge)).mp hmq
-    have hu : x * star n + (canonicalPair n p).1 * star (n + 1) +
-        (canonicalPair n p).2 * star (n + 2) = N := by
-      rw [Nat.mul_comm (star n) x] at hx
-      dsimp [pairWeight] at hx
-      omega
-    have hv : x' * star n + q.1 * star (n + 1) + q.2 * star (n + 2) = N := by
-      rw [Nat.mul_comm (star n) x'] at hx'
-      dsimp [pairWeight] at hx'
-      omega
-    have he := h (x, (canonicalPair n p).1, (canonicalPair n p).2) (x', q.1, q.2) hu hv
-    have hpair := congrArg (fun u : ℕ × ℕ × ℕ => u.2) he
-    have hweight : pairWeight n (canonicalPair n p) = pairWeight n q :=
-      congrArg (pairWeight n) hpair
+    obtain ⟨u, hu⟩ := exists_rep_of_pair hle0 hm.symm
+    obtain ⟨v, hv⟩ := exists_rep_of_pair (hq.le.trans hlarge) hmq
+    have hweight : pairWeight n (canonicalPair n p) = pairWeight n q := by
+      rw [← hu, ← hv, h u.val v.val u.property v.property]
     exact (secondWeight_lt n p).ne (hweight.trans hq)
   · intro hN u v hu hv
     have canonical (t : ℕ × ℕ × ℕ)
         (ht : t.1 * star n + t.2.1 * star (n + 1) + t.2.2 * star (n + 2) = N) :
         t.2 = canonicalPair n p := by
-      have hweight : pairWeight n t.2 ≤ N := by dsimp [pairWeight]; omega
-      have hmt : pairWeight n t.2 ≡ pairWeight n (canonicalPair n p) [MOD star n] := by
-        have h0 : pairWeight n t.2 ≡ N [MOD star n] := by
-          have he : N = pairWeight n t.2 + t.1 * star n := by dsimp [pairWeight]; omega
-          rw [he]
-          simp [Nat.ModEq]
-        exact h0.trans hm
+      obtain ⟨hweight, h0⟩ : pairWeight n t.2 ≤ N ∧ pairWeight n t.2 ≡ N [MOD star n] :=
+        pairWeight_of_rep ⟨t, ht⟩
+      have hmt : pairWeight n t.2 ≡ pairWeight n (canonicalPair n p) [MOD star n] :=
+        h0.trans hm
       by_contra hne
       have h := (canonical_minimum n hn p t.2.1 t.2.2 hmt).2 hne
       change secondWeight n p ≤ pairWeight n t.2 at h
@@ -874,23 +880,6 @@ private theorem weight_le_of_threshold_sub_lt {w M N a : ℕ} (hw : w ≤ M) (hN
   by_contra! hlt
   exact hlt.ne' (hm.eq_of_abs_lt (by rw [abs_of_nonpos (by omega)]; omega))
 
-private theorem pairWeight_of_rep {n N : ℕ} (u : StarRepresentation n N) :
-    pairWeight n u.val.2 ≤ N ∧ pairWeight n u.val.2 ≡ N [MOD star n] := by
-  rcases u with ⟨⟨x, y, z⟩, hu⟩
-  change pairWeight n (y, z) ≤ N ∧ pairWeight n (y, z) ≡ N [MOD star n]
-  have he : N = pairWeight n (y, z) + x * star n := by
-    dsimp [pairWeight] at *
-    omega
-  rw [he, Nat.modEq_add_mul_modulus_iff]
-  exact ⟨Nat.le_add_right _ _, Nat.ModEq.refl _⟩
-
-private theorem exists_rep_of_pair {n N : ℕ} {q : ℕ × ℕ} (hle : pairWeight n q ≤ N)
-    (hm : pairWeight n q ≡ N [MOD star n]) : ∃ u : StarRepresentation n N, u.val.2 = q := by
-  obtain ⟨x, hx⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hm
-  refine ⟨⟨(x, q), ?_⟩, rfl⟩
-  simpa only [pairWeight, Nat.mul_comm (star n) x, Nat.add_left_comm, Nat.add_comm,
-    Nat.add_assoc] using hx.symm
-
 private theorem repCount_ge_of_pairs {n N k : ℕ} (q : Fin k → ℕ × ℕ)
     (hi : Function.Injective q) (h : ∀ i, pairWeight n (q i) ≤ N ∧
       pairWeight n (q i) ≡ N [MOD star n]) : k ≤ starRepCount n N := by
@@ -984,7 +973,8 @@ private theorem pair_eq_or_left_of_weight_lt (n : ℕ) (hn : 6 ≤ n) (c : Canon
         have hmul := Nat.mul_le_mul_right (star n) hd
         change pairWeight n r ≤ pairWeight n s at hlo
         omega
-      by_cases hy : 2 * n + 1 ≤ y
+      rcases eq_canonicalPair_or_reducible n hn c y z hmod with hr | hy | hz | hcorner
+      · exact Or.inl hr
       · let s := (y - (2 * n + 1), z + n)
         have he : pairWeight n s + (n + 1) * star n = w :=
           (reduce_left n y z hn hy).trans hw
@@ -1000,16 +990,9 @@ private theorem pair_eq_or_left_of_weight_lt (n : ℕ) (hn : 6 ≤ n) (c : Canon
         · have hz := congrArg Prod.snd hr
           change z + n = r.2 - n at hz
           omega
-      by_cases hz : 3 * n + 1 ≤ z
       · exact (no_large_step _ _ le_rfl ((reduce_right n y z hn hz).trans hw)).elim
-      by_cases hcorner : 2 * n - 10 ≤ y ∧ 2 * n + 1 ≤ z
       · exact (no_large_step _ _ (by omega)
           ((reduce_middle n y z hn hcorner.1 hcorner.2).trans hw)).elim
-      obtain ⟨s, hs⟩ := exists_canonical n y z hn (by omega) (by omega) (by omega)
-      have hsr : s = c := weightResidue_injective n hn (Fin.ext (by
-        change pairWeight n (canonicalPair n s) ≡ pairWeight n r [MOD star n]
-        rwa [hs]))
-      exact Or.inl (hs.symm.trans (congrArg (canonicalPair n) hsr))
   exact main _ q.1 q.2 rfl hm hlt
 
 private theorem star_le_frobeniusThreshold (n p : ℕ) (hn : 10 ≤ n) :

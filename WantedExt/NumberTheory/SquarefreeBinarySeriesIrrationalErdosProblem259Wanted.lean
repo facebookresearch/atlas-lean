@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.SquarefreeBinarySeriesIrrationalErdosProblem25
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #259, https://www.erdosproblems.com/259 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006796 (`EP-259`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006796 (`EP-259`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `μ` is `ArithmeticFunction.moebius`; the sum runs over `n ∈ ℕ`, and the `n = 0` term vanishes
 because `μ 0 = 0`. Compared with the formal-conjectures statement `ErdosProblems/259.lean`

@@ -139,3 +139,23 @@ example :
     (∫ x in (0 : ℝ)..π, (Real.cos x : ℂ) ^ (3 : ℕ) * (Real.sin x : ℂ) ^ ((-1 + I) / 2)) = 0 := by
   have hv : -1 < (((-1 + I) / 2 : ℂ)).re := by norm_num [Complex.div_ofNat_re]
   simpa only [ite_eq_right (by decide : ¬ Even (3 : ℕ))] using integral_cos_pow_mul_sin_cpow 3 _ hv
+
+-- The degree-two case contains both endpoints and a genuinely weighted middle term.
+example : (∑ k ∈ Finset.range 3,
+    ((2 : ℕ).choose k : ℂ) * gammaBinom (2 * k) k * gammaBinom (4 - 2 * k) (2 - k) *
+      (gammaBinom 2 k)⁻¹) = 16 := by
+  have h := sum_choose_gammaBinom_convolution 2 0 (by norm_num)
+  norm_num [Finset.sum_range_succ, gammaBinom] at h ⊢
+
+-- Negative fractional exponents remain in the range of the integral proof.
+example : (∑ k ∈ Finset.range 2,
+    ((1 : ℕ).choose k : ℂ) * gammaBinom (2 * k - 1 / 2) ((2 * k - 1 / 2) / 2) *
+      gammaBinom (2 - 2 * k - 1 / 2) ((2 - 2 * k - 1 / 2) / 2) *
+      (gammaBinom (1 / 2) ((2 * k - 1 / 2) / 2))⁻¹) =
+    4 * gammaBinom (-1 / 2) (-1 / 4) := by
+  convert sum_choose_gammaBinom_convolution 1 (-1 / 2) (by norm_num) using 1
+  · apply Finset.sum_congr rfl
+    intro k _
+    push_cast
+    ring_nf
+  · norm_num

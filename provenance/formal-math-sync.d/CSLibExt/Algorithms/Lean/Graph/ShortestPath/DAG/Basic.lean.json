@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/ShortestPath/DAG/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73607e7a996b4cc86eb13ff0959b2652f13239fed30316a3c90b3dad43fef6c7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "42490d5dbdedbec12b9db7aa14a4269ef43c45da", "upstream_sha256": "f977eecc11f5a8a3e74ccc6ba50e3d92d63c4fdf450566312908c9fabc7447e7"}
-  ]
-}

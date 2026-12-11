@@ -141,18 +141,11 @@ lemma triHexTorus_topologicalCorrection_log_bound
     |Real.log (q ^ triHexTorusEulerDefect L
         (FK.openSub (triangularTorusGraph L) omega))| ≤
       2 * Real.log q := by
-  have hlog : 0 ≤ Real.log q := Real.log_nonneg hq
-  rcases triHexTorusDefect_openSub_classified L omega with h | h | h
-  · rw [h]
-    rw [zpow_zero, Real.log_one, abs_zero]
-    exact mul_nonneg (by norm_num) hlog
-  · rw [h]
-    rw [zpow_one, abs_of_nonneg hlog]
-    linarith
-  · rw [h]
-    rw [zpow_ofNat, Real.log_pow]
-    rw [abs_of_nonneg (mul_nonneg (by norm_num) hlog)]
-    norm_num
+  obtain ⟨h1, h2⟩ := triHexTorus_topologicalCorrection_bounds L omega hq
+  rw [abs_of_nonneg (Real.log_nonneg h1)]
+  calc Real.log (q ^ triHexTorusEulerDefect L (FK.openSub (triangularTorusGraph L) omega))
+      ≤ Real.log (q ^ 2) := Real.log_le_log (zero_lt_one.trans_le h1) h2
+    _ = 2 * Real.log q := by rw [Real.log_pow, Nat.cast_ofNat]
 
 /-- `|log q ^ defect| / L²` on the torus of side `L = n + 3`, for a chosen configuration on each
 torus. -/
@@ -246,6 +239,29 @@ lemma triHexTorusDefectWeightedDualPartitionSum_eq_sectorSum
 
 /-! ## D. Duality of partition functions and numerators -/
 
+/-- Shared proof of torus numerator duality: for `L > 2`, `0 < p < 1`, `q > 0` and
+`p* = dualParam p q`, the triangular numerator of `F` at `(p, q)` times `q ^ (|E| + 1)` equals
+`(p / (1 - p*)) ^ |E| q ^ |V|` times the defect-weighted hexagonal numerator of `F` at `(p*, q)`. -/
+private lemma triHexTorus_numerator_duality_aux
+    (L : ℕ) [Fact (2 < L)]
+    (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)
+    {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
+    triHexTorusPrimalNumerator L p q F *
+        q ^ ((triangularTorusGraph L).edgeFinset.card + 1) =
+      (p / (1 - BeffaraDC.dualParam p q)) ^
+          (triangularTorusGraph L).edgeFinset.card *
+        q ^ Nat.card (TorusSite L) *
+        triHexTorusDefectWeightedDualNumerator L
+          (BeffaraDC.dualParam p q) q F := by
+  classical
+  unfold triHexTorusPrimalNumerator
+  unfold triHexTorusDefectWeightedDualNumerator
+  rw [Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro omega homega
+  have h := triHexTorus_fkWeight_duality L omega hp hp1 hq
+  linear_combination F (triHexTorusDualConfig L omega) * h
+
 /-- Duality of torus partition functions: on the triangular/hexagonal torus (`L > 2`), for
 `0 < p < 1`, `q > 0` and `p* = dualParam p q`, the triangular partition function at `(p, q)` times
 `q ^ (|E| + 1)` equals `(p / (1 - p*)) ^ |E| q ^ |V|` times the defect-weighted hexagonal partition
@@ -260,36 +276,9 @@ lemma triHexTorus_partition_duality_defectWeighted
         q ^ Nat.card (TorusSite L) *
         triHexTorusDefectWeightedDualPartitionSum L
           (BeffaraDC.dualParam p q) q := by
-  classical
-  unfold triHexTorusPrimalPartitionSum
-  unfold triHexTorusDefectWeightedDualPartitionSum
-  rw [Finset.sum_mul]
-  calc
-    ∑ omega, FK.fkWeight (triangularTorusGraph L) p q omega *
-        q ^ ((triangularTorusGraph L).edgeFinset.card + 1) =
-      ∑ omega,
-        (p / (1 - BeffaraDC.dualParam p q)) ^
-            (triangularTorusGraph L).edgeFinset.card *
-          q ^ Nat.card (TorusSite L) *
-          (FK.fkWeight (hexagonalTorusGraph L)
-              (BeffaraDC.dualParam p q) q
-              (triHexTorusDualConfig L omega) *
-            q ^ triHexTorusEulerDefect L
-              (FK.openSub (triangularTorusGraph L) omega)) := by
-        apply Finset.sum_congr rfl
-        intro omega homega
-        have h := triHexTorus_fkWeight_duality L omega hp hp1 hq
-        linarith
-    _ = (p / (1 - BeffaraDC.dualParam p q)) ^
-          (triangularTorusGraph L).edgeFinset.card *
-        q ^ Nat.card (TorusSite L) *
-        (∑ omega,
-          FK.fkWeight (hexagonalTorusGraph L)
-              (BeffaraDC.dualParam p q) q
-              (triHexTorusDualConfig L omega) *
-          q ^ triHexTorusEulerDefect L
-              (FK.openSub (triangularTorusGraph L) omega)) := by
-      rw [Finset.mul_sum]
+  simpa [triHexTorusPrimalNumerator, triHexTorusPrimalPartitionSum,
+    triHexTorusDefectWeightedDualNumerator, triHexTorusDefectWeightedDualPartitionSum] using
+    triHexTorus_numerator_duality_aux L (fun _ => 1) hp hp1 hq
 
 /-- Duality of torus expectation numerators: on the triangular/hexagonal torus (`L > 2`), for
 `0 < p < 1`, `q > 0` and `p* = dualParam p q`, and every function `F` of hexagonal configurations,
@@ -307,103 +296,14 @@ lemma triHexTorus_numerator_duality_defectWeighted
         q ^ Nat.card (TorusSite L) *
         triHexTorusDefectWeightedDualNumerator L
           (BeffaraDC.dualParam p q) q F := by
-  classical
-  unfold triHexTorusPrimalNumerator
-  unfold triHexTorusDefectWeightedDualNumerator
-  rw [Finset.sum_mul]
-  calc
-    ∑ omega,
-        (F (triHexTorusDualConfig L omega) *
-          FK.fkWeight (triangularTorusGraph L) p q omega) *
-          q ^ ((triangularTorusGraph L).edgeFinset.card + 1) =
-      ∑ omega,
-        (p / (1 - BeffaraDC.dualParam p q)) ^
-            (triangularTorusGraph L).edgeFinset.card *
-          q ^ Nat.card (TorusSite L) *
-          (F (triHexTorusDualConfig L omega) *
-            FK.fkWeight (hexagonalTorusGraph L)
-              (BeffaraDC.dualParam p q) q
-              (triHexTorusDualConfig L omega) *
-            q ^ triHexTorusEulerDefect L
-              (FK.openSub (triangularTorusGraph L) omega)) := by
-        apply Finset.sum_congr rfl
-        intro omega homega
-        have h := triHexTorus_fkWeight_duality L omega hp hp1 hq
-        calc
-          (F (triHexTorusDualConfig L omega) *
-              FK.fkWeight (triangularTorusGraph L) p q omega) *
-              q ^ ((triangularTorusGraph L).edgeFinset.card + 1) =
-            F (triHexTorusDualConfig L omega) *
-              (FK.fkWeight (triangularTorusGraph L) p q omega *
-                q ^ ((triangularTorusGraph L).edgeFinset.card + 1)) := by ring
-          _ = F (triHexTorusDualConfig L omega) *
-              ((p / (1 - BeffaraDC.dualParam p q)) ^
-                  (triangularTorusGraph L).edgeFinset.card *
-                q ^ Nat.card (TorusSite L) *
-                FK.fkWeight (hexagonalTorusGraph L)
-                  (BeffaraDC.dualParam p q) q
-                  (triHexTorusDualConfig L omega) *
-                q ^ triHexTorusEulerDefect L
-                  (FK.openSub (triangularTorusGraph L) omega)) := by rw [h]
-          _ = (p / (1 - BeffaraDC.dualParam p q)) ^
-                (triangularTorusGraph L).edgeFinset.card *
-              q ^ Nat.card (TorusSite L) *
-              (F (triHexTorusDualConfig L omega) *
-                FK.fkWeight (hexagonalTorusGraph L)
-                  (BeffaraDC.dualParam p q) q
-                  (triHexTorusDualConfig L omega) *
-                q ^ triHexTorusEulerDefect L
-                  (FK.openSub (triangularTorusGraph L) omega)) := by ring
-    _ = (p / (1 - BeffaraDC.dualParam p q)) ^
-          (triangularTorusGraph L).edgeFinset.card *
-        q ^ Nat.card (TorusSite L) *
-        (∑ omega,
-          F (triHexTorusDualConfig L omega) *
-            FK.fkWeight (hexagonalTorusGraph L)
-              (BeffaraDC.dualParam p q) q
-              (triHexTorusDualConfig L omega) *
-            q ^ triHexTorusEulerDefect L
-              (FK.openSub (triangularTorusGraph L) omega)) := by
-      rw [Finset.mul_sum]
+  exact triHexTorus_numerator_duality_aux L F hp hp1 hq
 
 /-! ## E. Removing the topological weight -/
 
-/-- For `L > 2`, `0 < p < 1` and `q ≥ 1` the defect-weighted hexagonal partition function at
-`dualParam p q` is between `Z` and `q² Z`, where `Z` is the plain one. -/
-lemma triHexTorus_defectWeighted_partition_bounds
-    (L : ℕ) [Fact (2 < L)] {p q : ℝ}
-    (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
-    triHexTorusDualPartitionSum L (BeffaraDC.dualParam p q) q ≤
-        triHexTorusDefectWeightedDualPartitionSum L
-          (BeffaraDC.dualParam p q) q ∧
-      triHexTorusDefectWeightedDualPartitionSum L
-          (BeffaraDC.dualParam p q) q ≤
-        q ^ 2 *
-          triHexTorusDualPartitionSum L (BeffaraDC.dualParam p q) q := by
-  classical
-  have hq0 : 0 < q := lt_of_lt_of_le zero_lt_one hq
-  have hpDual0 := BeffaraDC.dualParam_pos hp hp1 hq0
-  have hpDual1 := BeffaraDC.dualParam_lt_one hp hp1 hq0
-  constructor
-  · unfold triHexTorusDualPartitionSum
-    unfold triHexTorusDefectWeightedDualPartitionSum
-    apply Finset.sum_le_sum
-    intro omega homega
-    have hw := FK.fkWeight_nonneg (hexagonalTorusGraph L)
-      hpDual0 hpDual1 hq0 (triHexTorusDualConfig L omega)
-    have hd := (triHexTorus_topologicalCorrection_bounds L omega hq).1
-    nlinarith
-  · unfold triHexTorusDualPartitionSum
-    unfold triHexTorusDefectWeightedDualPartitionSum
-    rw [Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro omega homega
-    have hw := FK.fkWeight_nonneg (hexagonalTorusGraph L)
-      hpDual0 hpDual1 hq0 (triHexTorusDualConfig L omega)
-    have hd := (triHexTorus_topologicalCorrection_bounds L omega hq).2
-    nlinarith
-
-lemma triHexTorus_defectWeighted_numerator_bounds
+/-- Shared proof of the defect-weight bounds: for `L > 2`, `0 < p < 1`, `q ≥ 1` and `F ≥ 0`
+pointwise, the defect-weighted hexagonal numerator of `F` at `dualParam p q` lies between the
+plain numerator `N` and `q² N`. -/
+private lemma triHexTorus_defectWeighted_numerator_bounds_aux
     (L : ℕ) [Fact (2 < L)]
     (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)
     (hF : ∀ eta, 0 ≤ F eta) {p q : ℝ}
@@ -419,34 +319,50 @@ lemma triHexTorus_defectWeighted_numerator_bounds
   have hq0 : 0 < q := lt_of_lt_of_le zero_lt_one hq
   have hpDual0 := BeffaraDC.dualParam_pos hp hp1 hq0
   have hpDual1 := BeffaraDC.dualParam_lt_one hp hp1 hq0
-  constructor
-  · unfold triHexTorusDualNumerator
-    unfold triHexTorusDefectWeightedDualNumerator
-    apply Finset.sum_le_sum
-    intro omega homega
-    have hw := FK.fkWeight_nonneg (hexagonalTorusGraph L)
-      hpDual0 hpDual1 hq0 (triHexTorusDualConfig L omega)
+  unfold triHexTorusDualNumerator
+  unfold triHexTorusDefectWeightedDualNumerator
+  rw [Finset.mul_sum]
+  refine ⟨Finset.sum_le_sum fun omega _ => ?_, Finset.sum_le_sum fun omega _ => ?_⟩
+  all_goals
     have hFw : 0 ≤ F (triHexTorusDualConfig L omega) *
         FK.fkWeight (hexagonalTorusGraph L)
           (BeffaraDC.dualParam p q) q
           (triHexTorusDualConfig L omega) :=
-      mul_nonneg (hF _) hw
-    have hd := (triHexTorus_topologicalCorrection_bounds L omega hq).1
-    nlinarith
-  · unfold triHexTorusDualNumerator
-    unfold triHexTorusDefectWeightedDualNumerator
-    rw [Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro omega homega
-    have hw := FK.fkWeight_nonneg (hexagonalTorusGraph L)
-      hpDual0 hpDual1 hq0 (triHexTorusDualConfig L omega)
-    have hFw : 0 ≤ F (triHexTorusDualConfig L omega) *
-        FK.fkWeight (hexagonalTorusGraph L)
-          (BeffaraDC.dualParam p q) q
-          (triHexTorusDualConfig L omega) :=
-      mul_nonneg (hF _) hw
-    have hd := (triHexTorus_topologicalCorrection_bounds L omega hq).2
-    nlinarith
+      mul_nonneg (hF _) (FK.fkWeight_nonneg (hexagonalTorusGraph L)
+        hpDual0 hpDual1 hq0 (triHexTorusDualConfig L omega))
+    have hd := triHexTorus_topologicalCorrection_bounds L omega hq
+    nlinarith [hd.1, hd.2]
+
+/-- For `L > 2`, `0 < p < 1` and `q ≥ 1` the defect-weighted hexagonal partition function at
+`dualParam p q` is between `Z` and `q² Z`, where `Z` is the plain one. -/
+lemma triHexTorus_defectWeighted_partition_bounds
+    (L : ℕ) [Fact (2 < L)] {p q : ℝ}
+    (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
+    triHexTorusDualPartitionSum L (BeffaraDC.dualParam p q) q ≤
+        triHexTorusDefectWeightedDualPartitionSum L
+          (BeffaraDC.dualParam p q) q ∧
+      triHexTorusDefectWeightedDualPartitionSum L
+          (BeffaraDC.dualParam p q) q ≤
+        q ^ 2 *
+          triHexTorusDualPartitionSum L (BeffaraDC.dualParam p q) q := by
+  simpa [triHexTorusDualNumerator, triHexTorusDualPartitionSum,
+    triHexTorusDefectWeightedDualNumerator, triHexTorusDefectWeightedDualPartitionSum] using
+    triHexTorus_defectWeighted_numerator_bounds_aux L (fun _ => 1) (fun _ => zero_le_one)
+      hp hp1 hq
+
+lemma triHexTorus_defectWeighted_numerator_bounds
+    (L : ℕ) [Fact (2 < L)]
+    (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)
+    (hF : ∀ eta, 0 ≤ F eta) {p q : ℝ}
+    (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
+    triHexTorusDualNumerator L (BeffaraDC.dualParam p q) q F ≤
+        triHexTorusDefectWeightedDualNumerator L
+          (BeffaraDC.dualParam p q) q F ∧
+      triHexTorusDefectWeightedDualNumerator L
+          (BeffaraDC.dualParam p q) q F ≤
+        q ^ 2 * triHexTorusDualNumerator L
+          (BeffaraDC.dualParam p q) q F := by
+  exact triHexTorus_defectWeighted_numerator_bounds_aux L F hF hp hp1 hq
 
 /-- For `L > 2`, `0 < p < 1`, `q ≥ 1` and `F ≥ 0`, if the plain hexagonal partition function at
 `dualParam p q` is positive, the defect-weighted hexagonal expectation of `F` is within a factor

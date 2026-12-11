@@ -133,6 +133,18 @@ private lemma catalan_succ_Q (k : ℕ) :
   rw [eq_div_iff hne2]
   linear_combination c2 + hA
 
+/-- For `1 ≤ k`, the Catalan recurrence solved for the predecessor:
+`C (k - 1) = C k * (k + 1) / (2 * (2 * k - 1))`. -/
+private lemma catalan_pred_Q (k : ℕ) (hk : 1 ≤ k) :
+    ((catalan (k - 1) : ℕ) : ℚ)
+      = ((catalan k : ℕ) : ℚ) * (((k + 1 : ℕ)) : ℚ) / (2 * (((2 * k - 1 : ℕ)) : ℚ)) := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  have h2j : 2 * (j + 1) - 1 = 2 * j + 1 := by omega
+  rw [Nat.add_sub_cancel, h2j, catalan_succ_Q j]
+  push_cast
+  field_simp
+  ring
+
 private lemma choose_succ_Q (m k : ℕ) (h : 2 * k ≤ m + 1) :
     ((Nat.choose (m + 2) (2 * k) : ℕ) : ℚ)
       = ((Nat.choose (m + 1) (2 * k) : ℕ) : ℚ) * ((m + 2 : ℕ) : ℚ) /
@@ -204,27 +216,11 @@ private lemma t_pred_ratio (m k : ℕ) (hk1 : 1 ≤ k) (h2k : 2 * k ≤ m + 1) :
   have hstep := choose_step2_Q (m + 1) (2 * k) hKle hk2
   have hKsub : 2 * k - 2 = 2 * (k - 1) := by omega
   rw [hKsub] at hstep
-  have hcat := catalan_succ_Q (k - 1)
-  have hk_eq : (k - 1) + 1 = k := by omega
-  rw [hk_eq] at hcat
-  have hk1eq : (k - 1) + 2 = k + 1 := by omega
-  have h2k1 : 2 * (k - 1) + 1 = 2 * k - 1 := by omega
-  rw [hk1eq, h2k1] at hcat
   have hNK1 : m + 1 - 2 * k + 2 = m + 3 - 2 * k := by omega
   have hNK2 : m + 1 - 2 * k + 1 = m + 2 - 2 * k := by omega
   rw [hNK1, hNK2] at hstep
-  have hneC : (2 : ℚ) * (((2 * k - 1 : ℕ)) : ℚ) ≠ 0 := by
-    have : 0 < 2 * k - 1 := by omega
-    have hpos : (0 : ℚ) < (((2 * k - 1 : ℕ)) : ℚ) := by exact_mod_cast this
-    positivity
-  have hneD : ((((k + 1 : ℕ))) : ℚ) ≠ 0 := by positivity
-  have hcat' : ((catalan (k - 1) : ℕ) : ℚ)
-      = ((catalan k : ℕ) : ℚ) * (((k + 1 : ℕ)) : ℚ) / (2 * (((2 * k - 1 : ℕ)) : ℚ)) := by
-    rw [eq_div_iff hneC]
-    rw [eq_div_iff hneD] at hcat
-    linear_combination -hcat
   unfold t
-  rw [hstep, hcat']
+  rw [hstep, catalan_pred_Q k hk1]
   have hneA : (((m + 3 - 2 * k : ℕ)) : ℚ) ≠ 0 := by
     have : 0 < m + 3 - 2 * k := by omega
     positivity
@@ -289,9 +285,6 @@ private lemma per_k_main (m k : ℕ) (hk1 : 1 ≤ k) (h2k : 2 * k ≤ m + 1) :
   have e3 := t_pred_ratio m k hk1 h2k
   rw [H_succ, H_pred (m + 1) k hk1]
   rw [e1, e2, e3]
-  have hk1c : ((((k - 1 : ℕ))) : ℚ) = (k : ℚ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ k)]
-    simp
   have hm1c : ((((m + 1 - 2 * k : ℕ))) : ℚ) = (m : ℚ) + 1 - 2 * (k : ℚ) := by
     have h : 2 * k ≤ m + 1 := h2k
     rw [Nat.cast_sub h]
@@ -307,7 +300,7 @@ private lemma per_k_main (m k : ℕ) (hk1 : 1 ≤ k) (h2k : 2 * k ≤ m + 1) :
     rw [Nat.cast_sub h]
     push_cast
     ring
-  rw [hk1c, hm1c, hm2c, hm3c]
+  rw [Nat.cast_pred (by omega : 0 < k), hm1c, hm2c, hm3c]
   push_cast
   have hA : (m : ℚ) + 2 - 2 * (k : ℚ) ≠ 0 := by
     have hpos : (0 : ℚ) < (m : ℚ) + 2 - 2 * (k : ℚ) := by
@@ -324,13 +317,23 @@ private lemma per_k_main (m k : ℕ) (hk1 : 1 ≤ k) (h2k : 2 * k ≤ m + 1) :
     exact ne_of_gt hpos
   field_simp
   ring
+
+/-- For `m + 2 ≤ 2 * k`, the terms `t (m + 1) k` and `t m k` vanish, so the per-`k` identity
+follows from `(m + 4) * t (m + 2) k = -H (m + 1) k`. -/
+private lemma per_k_of_top_term (m k : ℕ) (h : m + 2 ≤ 2 * k)
+    (htop : ((m + 4 : ℕ) : ℚ) * t (m + 2) k = -H (m + 1) k) :
+    ((m + 4 : ℕ) : ℚ) * t (m + 2) k - ((2 * m + 5 : ℕ) : ℚ) * t (m + 1) k
+      - ((3 * (m + 1) : ℕ) : ℚ) * t m k
+      = H (m + 1) (k + 1) - H (m + 1) k := by
+  rw [H_succ, t_eq_zero_of_lt (by omega : m + 1 < 2 * k), t_eq_zero_of_lt (by omega : m < 2 * k)]
+  simp only [mul_zero, sub_zero, zero_sub]
+  exact htop
+
 private lemma per_k_mid (m k : ℕ) (h : 2 * k = m + 2) :
     ((m + 4 : ℕ) : ℚ) * t (m + 2) k - ((2 * m + 5 : ℕ) : ℚ) * t (m + 1) k
       - ((3 * (m + 1) : ℕ) : ℚ) * t m k
       = H (m + 1) (k + 1) - H (m + 1) k := by
   have hk1 : 1 ≤ k := by omega
-  have hC0 : Nat.choose (m + 1) (2 * k) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-  have hC0m : Nat.choose m (2 * k) = 0 := Nat.choose_eq_zero_of_lt (by omega)
   have hC1 : Nat.choose (m + 2) (2 * k) = 1 := by
     have : 2 * k = m + 2 := h
     rw [this]
@@ -339,44 +342,27 @@ private lemma per_k_mid (m k : ℕ) (h : 2 * k = m + 2) :
   have hCm1 : Nat.choose (m + 1) (2 * (k - 1)) = m + 1 := by
     rw [h2km]
     exact Nat.choose_succ_self_right m
-  have ht1 : t (m + 1) k = 0 := by unfold t; rw [hC0]; simp
-  have htm : t m k = 0 := by unfold t; rw [hC0m]; simp
-  rw [ht1, htm]
-  simp only [mul_zero, sub_zero]
-  have hH1 : H (m + 1) (k + 1) = 0 := by
-    unfold H
-    simp [ht1]
-  rw [hH1, zero_sub]
+  apply per_k_of_top_term m k (by omega)
   rw [H_pred (m + 1) k hk1]
   have htm2 : t (m + 2) k = ((catalan k : ℕ) : ℚ) := by
     unfold t; rw [hC1]; simp
   have htpred : t (m + 1) (k - 1) = ((catalan (k - 1) : ℕ) : ℚ) * (((m + 1 : ℕ)) : ℚ) := by
     unfold t; rw [hCm1]
   rw [htm2, htpred]
-  have hcat := catalan_succ_Q (k - 1)
-  have hk_eq : (k - 1) + 1 = k := by omega
-  rw [hk_eq] at hcat
-  have hk1eq : (k - 1) + 2 = k + 1 := by omega
-  have h2k1 : 2 * (k - 1) + 1 = 2 * k - 1 := by omega
-  rw [hk1eq, h2k1] at hcat
-  have hk1c : ((((k - 1 : ℕ))) : ℚ) = (k : ℚ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ k)]
-    simp
   have hm_rel : (m : ℚ) = 2 * (k : ℚ) - 2 := by
     have hcast : ((2 * k : ℕ) : ℚ) = (((m + 2 : ℕ)) : ℚ) := by rw [h]
     push_cast at hcast
     linarith [hcast]
-  rw [hk1c]
-  rw [hcat]
-  have hneD : ((((k + 1 : ℕ))) : ℚ) ≠ 0 := by positivity
-  have hne2k : (((2 * k - 1 : ℕ)) : ℚ) ≠ 0 := by
-    have : 0 < 2 * k - 1 := by omega
-    positivity
+  rw [Nat.cast_pred (by omega : 0 < k), catalan_pred_Q k hk1]
   have h2kcast : (((2 * k - 1 : ℕ)) : ℚ) = 2 * (k : ℚ) - 1 := by
     have : 1 ≤ 2 * k := by omega
     rw [Nat.cast_sub this]
     push_cast
     ring
+  have hne2k : 2 * (k : ℚ) - 1 ≠ 0 := by
+    rw [← h2kcast]
+    have : 0 < 2 * k - 1 := by omega
+    positivity
   rw [h2kcast]
   push_cast
   field_simp
@@ -388,51 +374,22 @@ private lemma per_k_big (m k : ℕ) (h : m + 3 ≤ 2 * k) :
       - ((3 * (m + 1) : ℕ) : ℚ) * t m k
       = H (m + 1) (k + 1) - H (m + 1) k := by
   have hk1 : 1 ≤ k := by omega
-  have h1 : m + 2 < 2 * k := by omega
-  have h2 : m + 1 < 2 * k := by omega
-  have h3 : m < 2 * k := by omega
-  have ht2 : t (m + 2) k = 0 := by
-    unfold t
-    have hz : Nat.choose (m + 2) (2 * k) = 0 := Nat.choose_eq_zero_of_lt h1
-    rw [hz]; simp
-  have ht1 : t (m + 1) k = 0 := by
-    unfold t
-    have hz : Nat.choose (m + 1) (2 * k) = 0 := Nat.choose_eq_zero_of_lt h2
-    rw [hz]; simp
-  have htm : t m k = 0 := by
-    unfold t
-    have hz : Nat.choose m (2 * k) = 0 := Nat.choose_eq_zero_of_lt h3
-    rw [hz]; simp
-  rw [ht2, ht1, htm]
-  simp only [mul_zero, sub_zero]
-  have hH1 : H (m + 1) (k + 1) = 0 := by
-    rw [H_succ]
-    rw [ht1]
-    simp
-  rw [hH1, zero_sub]
-  rw [H_pred (m + 1) k hk1]
+  apply per_k_of_top_term m k (by omega)
+  rw [t_eq_zero_of_lt (by omega : m + 2 < 2 * k), H_pred (m + 1) k hk1]
   rcases eq_or_lt_of_le h with heq | hlt
-  · have hk1c : ((((k - 1 : ℕ))) : ℚ) = (k : ℚ) - 1 := by
-      rw [Nat.cast_sub (by omega : 1 ≤ k)]
-      simp
-    have hm_rel : (m : ℚ) + 3 - 2 * (k : ℚ) = 0 := by
+  · have hm_rel : (m : ℚ) + 3 - 2 * (k : ℚ) = 0 := by
       have hcast : ((2 * k : ℕ) : ℚ) = (((m + 3 : ℕ)) : ℚ) := by
         have : 2 * k = m + 3 := by omega
         rw [this]
       push_cast at hcast
       linarith [hcast]
-    rw [hk1c]
+    rw [Nat.cast_pred (by omega : 0 < k)]
     have hcoeff : (((m + 1 : ℕ)) : ℚ) - 2 * ((k : ℚ) - 1) = 0 := by
       push_cast
       linarith [hm_rel]
     rw [hcoeff]
     simp
-  · have h4 : m + 1 < 2 * (k - 1) := by omega
-    have htz : t (m + 1) (k - 1) = 0 := by
-      unfold t
-      have hz : Nat.choose (m + 1) (2 * (k - 1)) = 0 := Nat.choose_eq_zero_of_lt h4
-      rw [hz]; simp
-    rw [htz]
+  · rw [t_eq_zero_of_lt (by omega : m + 1 < 2 * (k - 1))]
     simp
 
 private lemma per_k (m k : ℕ) :

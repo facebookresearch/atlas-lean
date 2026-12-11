@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.MetabelianHomologyFiniteRankKourovka10Problem37
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.37 (G. A.
-Noskov). UnsolvedMath record UM-00700652 (`KOU-10.37`), dataset ulamai/UnsolvedMath v1.8.0.
+Noskov). UnsolvedMath record UM-00700652 (`KOU-10.37`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Metabelian is `G'' = 1` (`Subgroup.derivedSeries G 2 = ⊥`). Integral homology is Mathlib's
 `groupHomology` of the trivial representation `ℤ`, and finitely generated means `Module.Finite ℤ`.

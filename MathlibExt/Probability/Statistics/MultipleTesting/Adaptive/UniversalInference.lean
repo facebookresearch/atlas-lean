@@ -101,13 +101,13 @@ instance (ref : Measure X₀) [SFinite ref] (p : Θ → X₀ → ℝ) (θ : Θ) 
   unfold lawOf
   infer_instance
 
-/-- The **split likelihood ratio** with denominator `L`: at `z = (D₀, D₁)` it is
-`p_{θ̂₁(D₁)}(D₀) / L(D₀)`, the likelihood of the inference split at the estimate fitted on the
-estimation split, divided by `L(D₀)`. The split LRT takes `L(D₀)` to be the maximized null
-likelihood (`splitLRT`); `L = p θ` gives the statistic `Tₙ(θ)` of the universal confidence set.
-Real division makes the ratio `0` where `L(D₀) = 0`.
+/-- **Split likelihood ratio.** For a family of real-valued functions $p_\theta$, an estimator
+$\hat\theta_1$ fitted on the estimation split $D_1$ and a real-valued denominator $L$ on the
+inference split $D_0$, the split likelihood ratio at $z = (D_0, D_1)$ is
+$p_{\hat\theta_1(D_1)}(D_0)/L(D_0)$ (with value $0$ where $L(D_0) = 0$).
 
-Source: Wasserman, Ramdas and Balakrishnan (2020), eq. (3). -/
+Source: Wasserman, Ramdas and Balakrishnan (2020), eq. (3), use $L(D_0) = p_\theta(D_0)$. The
+arbitrary denominator and the value zero on its zero set are conventions of the definition above. -/
 noncomputable def splitLR (p : Θ → X₀ → ℝ) (θ₁ : X₁ → Θ) (L : X₀ → ℝ) (z : X₀ × X₁) : ℝ :=
   p (θ₁ z.2) z.1 / L z.1
 
@@ -126,19 +126,20 @@ Source: Wasserman, Ramdas and Balakrishnan (2020), eq. (9). -/
 noncomputable def splitLRT (p : Θ → X₀ → ℝ) (θ₁ : X₁ → Θ) (θ₀ : X₀ → Θ) : X₀ × X₁ → ℝ :=
   splitLR p θ₁ fun x => p (θ₀ x) x
 
-/-- The rejection region of the level-`α` split LRT, `T > 1 / α`, in cross-multiplied form
-`L₀(θ̂₀) < α · L₀(θ̂₁)`. Where the null likelihood `L₀(θ̂₀)` is positive and `α > 0`, this is
-`α⁻¹ < splitLRT p θ₁ θ₀ z` (`mem_splitLRTRejects_iff`); where it vanishes, the test rejects
-exactly when `L₀(θ̂₁) > 0` (for `α > 0`).
+/-- **Rejection region of the split likelihood-ratio test.** The level-$\alpha$ split
+likelihood-ratio rejection region consists of the observations $z = (D_0, D_1)$ satisfying
+$p_{\hat\theta_0(D_0)}(D_0) < \alpha\,p_{\hat\theta_1(D_1)}(D_0)$. The companion result
+`mem_splitLRTRejects_iff` gives its ratio form.
 
-Source: Wasserman, Ramdas and Balakrishnan (2020), eq. (9). -/
+Source: Wasserman, Ramdas and Balakrishnan (2020), eq. (9), state the rule $U_n > 1/\alpha$. The
+cross-product convention at a zero denominator is part of the definition above. -/
 def splitLRTRejects (p : Θ → X₀ → ℝ) (θ₁ : X₁ → Θ) (θ₀ : X₀ → Θ) (α : ℝ) : Set (X₀ × X₁) :=
   {z | p (θ₀ z.1) z.1 < α * p (θ₁ z.2) z.1}
 
-/-- The boundary-inclusive variant `T ≥ 1 / α` of the split-LRT rejection region, with the real
-ratio. This is not the cited test: it also rejects on the boundary `T = 1 / α`, and for `α > 0`
-it never rejects where the null likelihood vanishes (there the real ratio is `0`). It is the
-event that Markov's inequality bounds directly (`measure_splitLRTRejectsClosed_le`). -/
+/-- **Boundary-inclusive split likelihood-ratio rejection region.** The boundary-inclusive variant
+of the split likelihood-ratio test rejects when $T \ge 1/\alpha$: its rejection region is
+$\{z : 1/\alpha \le T(z)\}$, using real division with $x/0 = 0$ both for the threshold and for $T$
+(so $T = 0$ where the null likelihood vanishes). -/
 def splitLRTRejectsClosed (p : Θ → X₀ → ℝ) (θ₁ : X₁ → Θ) (θ₀ : X₀ → Θ) (α : ℝ) :
     Set (X₀ × X₁) :=
   {z | α⁻¹ ≤ splitLRT p θ₁ θ₀ z}
@@ -196,11 +197,17 @@ theorem measurable_splitLR {p : Θ → X₀ → ℝ} {θ₁ : X₁ → Θ} {L : 
     Measurable (splitLR p θ₁ L) :=
   hnum.div (hL.comp measurable_fst)
 
-/-- **Conditional validity of the split likelihood ratio.** Fix the estimation split `y`. If
-the denominator `L` dominates the true density `p θ⋆`, then the split likelihood ratio, as a
-function of the inference split, is an e-value under the law of `D₀` at `θ⋆`.
+/-- **Conditional validity of the split likelihood ratio.** Let $p_\theta$ be nonnegative functions
+(total mass at most $1$, not necessarily normalized) with respect to a reference measure on the
+inference-split space, the data split as $z = (D_0, D_1)$ with $D_0$ the inference split and $D_1$
+the estimation split, $\hat\theta_1(D_1)$ any estimator fitted on $D_1$. For a denominator $L$,
+write $T_L(z) = p_{\hat\theta_1(D_1)}(D_0)/L(D_0)$ for the split likelihood ratio, set to $0$ where
+$L(D_0) = 0$ and assumed measurable. If $L \ge p_{\theta^*}$ pointwise and $p_{\theta^*}$ is
+measurable, then for every fixed estimation split $D_1$, $D_0 \mapsto T_L(D_0, D_1)$ is an e-value
+under $P_{\theta^*}$.
 
-Source: Wasserman, Ramdas and Balakrishnan (2020), proof of Theorem 1, eq. (6). -/
+Source: Wasserman, Ramdas and Balakrishnan (2020), proof of Theorem 1, eq. (6), for the true-density
+denominator; here the denominator may be any pointwise majorant of the true density. -/
 theorem isEValue_splitLR_section {ref : Measure X₀} {p : Θ → X₀ → ℝ} {θ₁ : X₁ → Θ}
     {L : X₀ → ℝ} {θstar : Θ} (hp : ∀ θ x, 0 ≤ p θ x)
     (hdens : ∀ θ, ∫⁻ x, ENNReal.ofReal (p θ x) ∂ref ≤ 1) (hpstar : Measurable (p θstar))
@@ -217,11 +224,19 @@ theorem isEValue_splitLR_section {ref : Measure X₀} {p : Θ → X₀ → ℝ} 
     rw [← ENNReal.ofReal_mul (hp _ _)]
     exact ENNReal.ofReal_le_ofReal (mul_div_le_of_le (hp _ _) (hp _ _) (hdom x))
 
-/-- **The split likelihood ratio is an e-value** under the joint law `P_{θ⋆} ⊗ ν` of the two
-independent splits, whenever its denominator dominates the true density `p θ⋆`. The law `ν` of
-the estimation split is arbitrary.
+/-- **The split likelihood ratio is an e-value.** Let $p_\theta$ be nonnegative functions (total
+mass at most $1$, not necessarily normalized) with respect to a reference measure on the
+inference-split space, the data split as $z = (D_0, D_1)$ with $D_0$ the inference split and $D_1$
+the estimation split, $\hat\theta_1(D_1)$ any estimator fitted on $D_1$, and the joint law
+$P_{\theta^*} \otimes \nu$ with $\nu$ an arbitrary probability law of $D_1$ (and the reference
+measure s-finite). For a denominator $L$, write $T_L(z) = p_{\hat\theta_1(D_1)}(D_0)/L(D_0)$ for the
+split likelihood ratio, set to $0$ where $L(D_0) = 0$ and assumed measurable. If
+$L \ge p_{\theta^*}$ pointwise and $p_{\theta^*}$ is measurable, then $T_L$ is an e-value under
+$P_{\theta^*} \otimes \nu$.
 
-Source: Wasserman, Ramdas and Balakrishnan (2020), proofs of Theorems 1 and 3. -/
+Source: Wasserman, Ramdas and Balakrishnan (2020), proofs of Theorems 1 and 3, for the true and
+null-MLE likelihoods; the formulation with an arbitrary dominating $L$ and an independent estimation
+law $\nu$ is a generalization. -/
 theorem isEValue_splitLR {ref : Measure X₀} [SFinite ref] {ν : Measure X₁}
     [IsProbabilityMeasure ν] {p : Θ → X₀ → ℝ} {θ₁ : X₁ → Θ} {L : X₀ → ℝ} {θstar : Θ}
     (hp : ∀ θ x, 0 ≤ p θ x) (hdens : ∀ θ, ∫⁻ x, ENNReal.ofReal (p θ x) ∂ref ≤ 1)
@@ -237,11 +252,20 @@ theorem isEValue_splitLR {ref : Measure X₀} [SFinite ref] {ν : Measure X₁}
           (isEValue_splitLR_section hp hdens hpstar hT hdom y).lintegral_le_one
       _ = 1 := by simp
 
-/-- **Universal inference: the split LRT is an e-value under every null parameter.** If `θ̂₀`
-is a null MLE on the inference split and `θ⋆ ∈ Θ₀`, then `T = L₀(θ̂₁) / L₀(θ̂₀)` is an e-value
-under `P_{θ⋆} ⊗ ν`, whatever the estimator `θ̂₁` fitted on the estimation split.
+/-- **Universal inference: the split likelihood-ratio statistic is an e-value.** Let $p_\theta$ be
+nonnegative functions (total mass at most $1$, not necessarily normalized) with respect to a
+reference measure on the inference-split space, the data split as $z = (D_0, D_1)$ with $D_0$ the
+inference split and $D_1$ the estimation split, $\hat\theta_1(D_1)$ any estimator fitted on $D_1$,
+and the joint law $P_{\theta^*} \otimes \nu$ with $\nu$ an arbitrary probability law of $D_1$ (and
+the reference measure s-finite). Let $\hat\theta_0$ be a null maximum-likelihood estimator over
+$\Theta_0$ on the inference split, $\theta^* \in \Theta_0$ with $p_{\theta^*}$ measurable, and
+$T = p_{\hat\theta_1(D_1)}(D_0)/p_{\hat\theta_0(D_0)}(D_0)$ the split likelihood-ratio statistic,
+set to $0$ where its denominator is $0$ and assumed measurable. Then $T$ is an e-value under
+$P_{\theta^*} \otimes \nu$, whatever the estimator $\hat\theta_1$.
 
-Source: Wasserman, Ramdas and Balakrishnan (2020), proof of Theorem 3. -/
+Source: Wasserman, Ramdas and Balakrishnan (2020), proof of Theorem 3, for the expectation
+comparison in their likelihood model. Here the mass bound is at most $1$ and the independent
+estimation-split law is arbitrary. -/
 theorem isEValue_splitLRT {ref : Measure X₀} [SFinite ref] {ν : Measure X₁}
     [IsProbabilityMeasure ν] {p : Θ → X₀ → ℝ} {θ₁ : X₁ → Θ} {θ₀ : X₀ → Θ} {Θ₀ : Set Θ}
     {θstar : Θ} (hp : ∀ θ x, 0 ≤ p θ x) (hdens : ∀ θ, ∫⁻ x, ENNReal.ofReal (p θ x) ∂ref ≤ 1)
@@ -250,8 +274,9 @@ theorem isEValue_splitLRT {ref : Measure X₀} [SFinite ref] {ν : Measure X₁}
     IsEValue ((lawOf ref p θstar).prod ν) (splitLRT p θ₁ θ₀) :=
   isEValue_splitLR hp hdens hpstar hT fun x => hmle.le_max x θstar hstar
 
-/-- A denominator that dominates the true density `p θ⋆` vanishes with probability zero under
-`P_{θ⋆} ⊗ ν`. -/
+/-- **A dominating denominator vanishes on a null set.** Suppose $p_\theta(x) \ge 0$ for every
+$\theta$ and $x$, $p_{\theta^*}$ is measurable, $\nu$ is s-finite and $L \ge p_{\theta^*}$
+pointwise. Then $\{z : L(D_0) = 0\}$ has $(P_{\theta^*} \otimes \nu)$-measure zero. -/
 theorem measure_setOf_denom_eq_zero {ref : Measure X₀} {ν : Measure X₁}
     [SFinite ν] {p : Θ → X₀ → ℝ} {L : X₀ → ℝ} {θstar : Θ} (hp : ∀ θ x, 0 ≤ p θ x)
     (hpstar : Measurable (p θstar)) (hdom : ∀ x, p θstar x ≤ L x) :
@@ -295,11 +320,23 @@ theorem measure_setOf_lt_mul_le {ref : Measure X₀} [SFinite ref] {ν : Measure
         rw [measure_setOf_denom_eq_zero hp hpstar hdom, add_zero]
         exact hM
 
-/-- **Finite-sample type-I error control of the split LRT.** For every null parameter
-`θ⋆ ∈ Θ₀` and every `α > 0`, the test rejecting when `T > 1 / α` has
-`P_{θ⋆} (reject) ≤ α`.
+/-- **Finite-sample type I error control of the split likelihood-ratio test.** Let $p_\theta$ be
+nonnegative functions (total mass at most $1$, not necessarily normalized) with respect to a
+reference measure on the inference-split space, the data split as $z = (D_0, D_1)$ with $D_0$ the
+inference split and $D_1$ the estimation split, $\hat\theta_1(D_1)$ any estimator fitted on $D_1$,
+and the joint law $P_{\theta^*} \otimes \nu$ with $\nu$ an arbitrary probability law of $D_1$ (and
+the reference measure s-finite). Let $\hat\theta_0$ be a null maximum-likelihood estimator over
+$\Theta_0$ on the inference split, $\theta^* \in \Theta_0$ with $p_{\theta^*}$ measurable, and
+$T = p_{\hat\theta_1(D_1)}(D_0)/p_{\hat\theta_0(D_0)}(D_0)$ the split likelihood-ratio statistic,
+set to $0$ where its denominator is $0$ and assumed measurable. Then for every $\alpha > 0$ the
+rejection event $p_{\hat\theta_0(D_0)}(D_0) < \alpha\,p_{\hat\theta_1(D_1)}(D_0)$ has
+$(P_{\theta^*} \otimes \nu)$-measure at most $\alpha$; it is $T > 1/\alpha$ where the null
+likelihood is positive, and it counts a positive fitted likelihood over a zero null likelihood as a
+rejection. This is a probability bound when $p_{\theta^*}$ has mass $1$.
 
-Source: Wasserman, Ramdas and Balakrishnan (2020), Theorem 3. -/
+Source: Wasserman, Ramdas and Balakrishnan (2020), Theorem 3, give the type I bound for the split
+LRT in their sampling model. The statement here allows subdensities and an arbitrary independent
+estimation-split law. -/
 theorem measure_splitLRTRejects_le {ref : Measure X₀} [SFinite ref] {ν : Measure X₁}
     [IsProbabilityMeasure ν] {p : Θ → X₀ → ℝ} {θ₁ : X₁ → Θ} {θ₀ : X₀ → Θ} {Θ₀ : Set Θ}
     {θstar : Θ} (hp : ∀ θ x, 0 ≤ p θ x) (hdens : ∀ θ, ∫⁻ x, ENNReal.ofReal (p θ x) ∂ref ≤ 1)
