@@ -132,10 +132,11 @@ is at most $m$ times the original cost. On an input of original error $e$ the ne
 at most $e(1-e)/(m\gamma^2)$, hence at most $1/(4m\gamma^2)$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 3, discussion of repeated trials on p. 48; opening of the
-proof of Theorem 6.13, p. 85.
-The explicit second-moment bound supplies the constant-error amplification used in the proof. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+T. Roughgarden, [*Communication Complexity (for Algorithm
+Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §2.2, pp. 21–22, describes
+majority amplification of constant two-sided success with constant communication overhead. The
+finite repetition bounds, strict majority and tie convention are proved here. -/
 theorem public_coin_majority_amplification {X Y R : Type*} [Fintype R] [Nonempty R]
     (P : PublicCoinProtocol X Y R) (f : X → Y → Bool) (γ : ℝ) (hg : 0 < γ)
     (ok : ∀ x y, (P.errorProb f x y : ℝ) ≤ 1 / 2 - γ) (m : ℕ) (hm : 0 < m) :
