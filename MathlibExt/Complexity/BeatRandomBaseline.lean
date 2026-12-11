@@ -65,8 +65,9 @@ private lemma square_mass {I : Type*} [Fintype I] (g : I → ℝ)
 on uniform $n$-bit assignments. Suppose its parity expansion has degree at most $d$ and its
 variance is positive. The probability that a random assignment scores strictly above the
 mean is at least $1/(4\cdot9^d)$. With $m$ independent tries, the probability that none
-beats the mean is at most $(1-1/(4\cdot9^d))^m$. In particular this applies to any
-nonconstant weighted sum of Boolean predicates with at most $d$ variables per predicate.
+beats the mean is at most $(1-1/(4\cdot9^d))^m$. For a weighted sum of Boolean predicates
+with at most $d$ variables per predicate and positive variance,
+`local_constraints_beat_baseline` proves the first bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Theorem 9.7, pp. 251–252, gives a two-sided deviation bound; Theorem 9.24,
