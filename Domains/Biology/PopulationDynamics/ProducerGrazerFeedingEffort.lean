@@ -189,8 +189,8 @@ theorem hasDerivAt_fitness (p : Parameters) {x z : ℝ} (hx : 0 ≤ x) (hz : 0 �
       (p.e * (p.μ * p.food x y / (p.saturationDenominator x z) ^ 2) - 1) z := by
   have hn := (((hasDerivAt_id z).const_mul p.μ).mul_const (p.food x y))
   have hd := ((((hasDerivAt_id z).const_mul p.μ).mul_const p.τ).mul_const x).const_add 1
-  have h := ((((hn.div hd (p.den_pos hx hz).ne').const_mul p.e).sub (hasDerivAt_id z))
-      .sub_const p.d)
+  have h₁ := ((hn.div hd (p.den_pos hx hz).ne').const_mul p.e).sub (hasDerivAt_id z)
+  have h := h₁.sub_const p.d
   convert h using 1 <;> first | rfl | (dsimp [saturationDenominator]; ring)
 
 /-- At variance `v`, effort bounds `l,u`, biomasses `x,y`, and effort `z`, the adaptive rate is
@@ -357,9 +357,8 @@ theorem adaptive_invariant (p : Parameters) {x y z : ℝ → ℝ} {v l u T : ℝ
           unfold saturationDenominator
           fun_prop
         have cf : ContinuousOn (fun s => p.food (x s) (y s)) (Icc 0 t) := by unfold food; fun_prop
-        have hf := continuousOn_const.mul (((continuousOn_const.mul zs).mul cf).div cd hden)
-        exact (hf.sub zs).sub
-          continuousOn_const
+        exact ((continuousOn_const.mul
+          (((continuousOn_const.mul zs).mul cf).div cd hden)).sub zs).sub continuousOn_const
       have yzero := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc cf
         (fun s hs => (dy s (sub hs)).congr_deriv (mul_comm _ _))
         (right_mem_Icc.mpr ht.1.le) he.symm 0 (left_mem_Icc.mpr ht.1.le)
@@ -426,8 +425,9 @@ private theorem logistic_escape (p : Parameters) {r : ℝ} (hr : 0 < r) :
   have hk := p.capacity_zero_pos
   have ha : 0 < a₀ := lt_min (half_pos hr) (half_pos hk)
   have hinit := logistic_zero (r := p.b) a₀ hk.ne'
-  refine ⟨logistic p.b (p.capacity 0) a₀, hinit ▸ ha, hinit ▸ ?_, ?_, ?_⟩
-  · exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hr)
+  refine ⟨logistic p.b (p.capacity 0) a₀, by rwa [hinit], ?_, ?_, ?_⟩
+  · rw [hinit]
+    exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hr)
   · intro t ht
     exact hasDerivAt_logistic hk.ne'
       (logistic_denom_pos hk ha (Or.inl (mul_nonneg p.b_pos.le ht))).ne'
@@ -448,10 +448,10 @@ theorem extinction_unstable (p : Parameters) (z : ℝ) :
   refine ⟨fun s => (a s, 0), ?_, ?_, t, ht, ?_⟩
   · intro s hs
     exact ((da s hs).prodMk (hasDerivAt_const s (0 : ℝ))).congr_deriv (by
-      simp [biomassRates, producerFactor, mul_comm p.b])
-  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ha] using har
+      simp [biomassRates, producerFactor]; ring)
+  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ha, hr] using har
   · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ((half_pos p.capacity_zero_pos).trans hesc)]
-      using hesc.le
+      using (Or.inl hesc.le : p.capacity 0 / 2 ≤ a t ∨ p.capacity 0 / 2 ≤ 0)
 
 /-- Write the adaptive vector field at `(x,y,z)` as the two biomass rates followed by
 `v(u-z)(z-l)∂G/∂z`, where `G` is grazer fitness and `v,l,u` are the variance and bounds.
@@ -471,7 +471,7 @@ theorem adaptiveExtinction_unstable (p : Parameters) {v l u z : ℝ} (hv : v ≠
     ¬ IsLyapunovStable (p.adaptiveRates v l u) (0, 0, z) := by
   have hm : 0 ≤ p.P / p.θ := (div_pos p.P_pos p.θ_pos).le
   have hz : u = z ∨ z = l := by
-    simpa [effortRate, gradient, food, min_eq_left hm, hv, mul_eq_zero] using heq
+    simpa [effortRate, gradient, food, min_eq_left hm, hv, mul_eq_zero, sub_eq_zero] using heq
   apply not_isLyapunovStable_of_escape (half_pos p.capacity_zero_pos)
   intro r hr
   obtain ⟨a, ha, har, da, t, ht, hesc⟩ := p.logistic_escape hr
@@ -479,11 +479,11 @@ theorem adaptiveExtinction_unstable (p : Parameters) {v l u z : ℝ} (hv : v ≠
   · intro s hs
     apply ((da s hs).prodMk ((hasDerivAt_const s (0 : ℝ)).prodMk
       (hasDerivAt_const s z))).congr_deriv
-    rcases hz with rfl | rfl <;> simp [adaptiveRates, biomassRates, producerFactor, effortRate,
-      mul_comm p.b]
-  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ha] using har
+    rcases hz with rfl | rfl <;> simp [adaptiveRates, biomassRates, producerFactor, effortRate] <;>
+      ring
+  · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ha, hr] using har
   · simpa [Prod.norm_def, Real.norm_eq_abs, abs_of_pos ((half_pos p.capacity_zero_pos).trans hesc)]
-      using hesc.le
+      using (Or.inl hesc.le : p.capacity 0 / 2 ≤ a t ∨ p.capacity 0 / 2 ≤ 0)
 
 /-- At the lower endpoint `l ≥ 0` and nonnegative producer biomass `x`, the effort derivative
 of the adaptive rate is `v (u-l) (∂G/∂z)(x,y,l)`. No derivative of the food-quality minimum
