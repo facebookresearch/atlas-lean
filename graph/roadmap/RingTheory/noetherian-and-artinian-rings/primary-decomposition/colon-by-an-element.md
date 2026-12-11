@@ -16,4 +16,4 @@ need only be a commutative monoid.
 
 ## Sources
 
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), §19, notation just before Lemma 19.9, p. 90.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, §19, notation just before Lemma 19.9, p. 90 (the colon by one element in a commutative ring).

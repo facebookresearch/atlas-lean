@@ -14,4 +14,4 @@ Here $M$ may be a commutative monoid under addition.
 
 ## Sources
 
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Definition 19.7, p. 90.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Definition 19.7, p. 90 (the finite set of primary ideals and the two minimality conditions).

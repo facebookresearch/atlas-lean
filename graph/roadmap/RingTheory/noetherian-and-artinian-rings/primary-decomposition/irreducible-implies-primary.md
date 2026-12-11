@@ -13,4 +13,4 @@ The ring need not itself be Noetherian in this module statement.
 
 ## Sources
 
-- Alireza Salehi Golsefidy, [*MATH 200C, Lecture 10*](https://mathweb.ucsd.edu/~asalehig/math200c-19-s-lecture10.pdf), Spring 2019 (PDF of May 3, 2019), Lemma 3, pp. 1–2.
+- Alireza Salehi Golsefidy, [*MATH 200C, Lecture 10*](https://mathweb.ucsd.edu/~asalehig/math200c-19-s-lecture10.pdf), Spring 2019, Lemma 3, pp. 1–2 (proper ideals of a Noetherian ring).

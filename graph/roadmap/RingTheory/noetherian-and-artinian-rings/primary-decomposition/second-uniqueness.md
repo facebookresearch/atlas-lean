@@ -19,4 +19,4 @@ intersection of the selected components. Neither the ring nor the module is assu
 
 ## Sources
 
-- Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern 2013/14 notes (PDF of April 2, 2026), Proposition 8.34, p. 78.
+- Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern 2013/14 notes, Proposition 8.34, p. 78 (contraction at a single minimal prime over the ideal).
