@@ -30,7 +30,7 @@ So, in the two-state case, a Markov matrix with positive determinant is embeddab
 
 ## Expansion
 
-$\det$ is a homomorphism $\mathcal G \to \mathbb R^\times$ whose sign separates the two components; the matrices with negative determinant form the coset of any reflection-like element. A $2\times2$ Markov generator $Q$ has eigenvalues $0$ and $-(\alpha + \beta)$, so $\det e^Q = e^{-(\alpha+\beta)} > 0$, and conversely solving $e^Q = M$ by diagonalization works whenever $\det M > 0$. For a path-connected matrix group with discrete centre, non-discrete normal subgroups correspond to nonzero ideals of the Lie algebra; computing the bracket $[L_1, L_2]$ in the two-dimensional algebra shows that $\langle L_1 - L_2 \rangle$ is the only proper ideal, and exponentiating it gives $\mathcal H$. The factorization picks, in each coset of $\mathcal H$, the unique symmetric representative with the same determinant.
+Sumner's own steps (arXiv:1212.5311v1, Section 1): the sign of the determinant is a homomorphism $\mathcal G \to \{1,-1\}$ with kernel $\mathcal G^0$, and $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ represents the other coset (p. 3); $\mathcal G$ has trivial centre, and by the theorem he quotes from Stillwell (Theorem 1.1, p. 3) a non-discrete normal subgroup of $\mathcal G^0$ has as tangent space a nonzero ideal of its Lie algebra; from $[L_1, L_2] = L_1 - L_2$ (p. 2) he finds that a one-dimensional ideal is spanned by $L_1 - L_2$ (pp. 3–4); since $(L_1 - L_2)^2 = 0$, $e^{(L_1 - L_2)s} = h_s$, which gives $\mathcal H$ (p. 4); and the factorization takes the binary-symmetric generator $Q = \tfrac12\begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}$ in the cosets $e^{Qt}\mathcal H$ (p. 4).
 
 ## Sources
 
