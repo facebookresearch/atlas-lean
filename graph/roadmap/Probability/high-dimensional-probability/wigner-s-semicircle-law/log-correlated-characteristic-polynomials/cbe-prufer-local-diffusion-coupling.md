@@ -48,7 +48,7 @@ The coupling prerequisites from §§5–7 are identified below.
 
 ## Expansion
 
-State the coefficient event (2.8), the Brownian coupling estimates of §5 and their comparison to the varying and flat initial phases in §§6–7. Separate the construction of the noise family from the conditional uniform approximation and the spatial separation statement.
+State the coefficient event (2.8), the Brownian coupling estimates of §5 and their comparison to the varying and flat initial phases in §§6–7. Separate the construction of the noise family from the conditional uniform approximation and the spatial separation statement. State and link strong existence and pathwise uniqueness for the stochastic differential equation (2.43), p. 31, which the paper solves as a (strong) solution on $[T_-,T_+]$ for every $u$, from the initial condition above and the same Brownian motion $\mathfrak W^j$. The page [Strong solutions of SDEs with Lipschitz coefficients](../../../stochastic-calculus/sde-lipschitz-exists-unique.md) states only the case of a real equation with time-independent coefficients.
 
 ## Sources
 

@@ -44,7 +44,9 @@ State and link the almost-sure positivity of the real-part derivative mass, reco
 
 ## Remarks
 
-See the [Fyodorov–Hiary–Keating maximum conjecture](fyodorov-hiary-keating-maximum-conjecture.md) for the proposed identification of the limit in the unitary case and the [Wigner maximum theorem](gue-and-wigner-characteristic-polynomial-maximum.md) for the Hermitian setting. Theorem 1.1 specifies the law in terms of the derivative mass, not a separate law for the logarithmic shift. Remark 1.2 of the same paper anticipates a further Gumbel identification but does not prove it.
+See the [Fyodorov–Hiary–Keating maximum conjecture](fyodorov-hiary-keating-maximum-conjecture.md) for the proposed identification of the limit in the unitary case and the [Wigner maximum theorem](gue-and-wigner-characteristic-polynomial-maximum.md) for the Hermitian setting.
+
+The source's claims beyond the statement above. Paquette and Zeitouni, Remark 1.2, p. 3: “It is possible (and even anticipated, especially in light of [CN19]) but not proved that the distribution of $\mathcal B_\infty$ is also Gumbel. If true (even if only for $\beta = 2$), Theorem 1.1 would then yield a proof of the random matrix side of the Fyodorov-Hiary-Keating conjecture [FHK12b].”
 
 ## Sources
 

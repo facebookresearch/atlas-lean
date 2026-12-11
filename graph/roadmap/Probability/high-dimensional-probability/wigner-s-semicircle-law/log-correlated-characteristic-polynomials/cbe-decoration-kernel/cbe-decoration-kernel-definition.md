@@ -51,6 +51,10 @@ Here $\Xi$ is a single uniform phase on $[0,2\pi)$, independent of the diffusion
 
 None: this page defines the kernel.
 
+## Expansion
+
+State and link strong existence and pathwise uniqueness for the stochastic differential equation (2.52), p. 35, on $[T_-,T_+]$ in $\mathbb C$, solved for every $u\in[-2\pi k_1,0]$ from the same complex Brownian motion. The paper introduces this diffusion on p. 35 as one that solves (2.43) after $T_\dagger$, and it defines the diffusions of (2.43) as the (strong) solution of that equation, p. 31. The page [Strong solutions of SDEs with Lipschitz coefficients](../../../../stochastic-calculus/sde-lipschitz-exists-unique.md) states only the case of a real equation with time-independent coefficients.
+
 ## Sources
 
 - E. Paquette and O. Zeitouni, *The extremal landscape for the $\mathrm C\beta\mathrm E$ ensemble*, Forum Math. Sigma 13 (2025), e1, [DOI](https://doi.org/10.1017/fms.2024.129). Equation (1.18), p. 6, and Table 1, p. 16, give the scales; (2.45), p. 32, gives the two barrier functions; (2.52)–(2.55), pp. 35–36, give the diffusion, shifted barrier and interpolated law; and (2.78), p. 48, gives the phase average. The order and suppressed parameters are in §1.3, p. 5, Table 2, p. 17, and Proposition 2.15, p. 33.
