@@ -31,14 +31,22 @@ Source: I. Dillig, *Invariant Inference: Part II*, UT Austin CS 389L, slides 6�
 def candidateConjunction (p : C → Set Store) (A : Finset C) : Set Store :=
   {s | ∀ i ∈ A, s ∈ p i}
 
-/-- **Inductiveness of a candidate conjunction.** The conjunction of the active names in `A` is
-inductive from the entry set `I` if it is inductive for the loop-head transition that takes a
-normally completed body step `T s t` only when the guard holds at the source `s`. The transition
-uses a single label. Inductiveness here does not assert termination or absence of body faults.
+/-- **Inductiveness of a candidate conjunction.** Fix a type `Store` of stores, a finite set `C`
+of candidate names, an interpretation `p i : Set Store` of each name `i` in `C`, a set `A` of
+active names in `C`, a set `I` of entry stores, a loop guard `G` and a relation `T s t` for a
+normally completed body step from `s` to `t`. The conjunction $J_A$ of the active candidates
+(`candidateConjunction p A`) is inductive when it is inductive from `I` (`LTS.InductiveFrom`) for
+the loop-head transition system with a single label whose steps are the pairs `(s, t)` with
+`s ∈ G` and `T s t`. These are exactly two obligations: initiation, every store in `I` satisfies
+$J_A$; and preservation, every normally completed body step from a store that satisfies the whole
+conjunction $J_A$ and the guard ends in $J_A$. Inductiveness here asserts neither termination nor
+the absence of faults in the body.
 
 Source: I. Dillig, *Invariant Inference: Part II*, UT Austin CS 389L, slides 6–9,
-<https://www.cs.utexas.edu/~isil/cs389L/houdini-6up.pdf>. The loop-head relation and
-normal-completion convention are made explicit here. -/
+<https://www.cs.utexas.edu/~isil/cs389L/houdini-6up.pdf>, for the initiation and preservation
+checks. Representing the candidates by a finite set of names with interpretations, and the loop
+head by a one-label transition system of guarded, normally completed body steps, are modeling
+choices made here. -/
 def IsInductiveConjunction (p : C → Set Store) (A : Finset C)
     (I G : Set Store) (T : Store → Store → Prop) : Prop :=
   let loopHead : LTS Store Unit := ⟨fun s _ t => s ∈ G ∧ T s t⟩
