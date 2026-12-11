@@ -37,7 +37,7 @@ namespace Module.End
 endomorphism of a finite-dimensional complex inner product space. If $T$ does not increase the
 norm of any vector and every eigenvalue of $T$ equals $1$, then $T$ fixes every vector.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 17, p. 209](https://linear.axler.net/LADR4e.pdf#page=223), when $1$ is the only
 eigenvalue. The formulation also covers the zero space, as derived here. -/
 theorem eq_one_of_forall_eigenvalue_eq_one_of_norm_le {V : Type*} [NormedAddCommGroup V]
