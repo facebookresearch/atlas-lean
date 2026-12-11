@@ -24,9 +24,25 @@ open scoped BigOperators
 
 namespace FusionRingAndRules
 
-/-- The integer-coordinate fusion-ring specification: the ring operations, categorical duality
-and coefficient identities, and the left regular matrix representation. The coefficients are
-natural-number Hom dimensions, with the monoidal unit at index zero. -/
+/-- The specification returned by `fusionRingAndRules`. For representatives `X` and
+`N a b c = dim Hom (X a ⊗ X b) (X c)`, its values are a ring structure on `Fin r → ℤ`, where
+`r = Fusion.Rank F C`, an index map `dual` and a ring homomorphism `represent` into integer
+matrices, subject to these conditions:
+
+- The Hom dimensions between representatives are Kronecker deltas.
+- `N a b c` is also the dimension of `Hom (X c) (X a ⊗ X b)` and the multiplicity of `X c` in a
+  biproduct decomposition of `X a ⊗ X b`.
+- The ring has coordinatewise zero, addition and negation, the index-zero basis vector as unit,
+  and the bilinear product with coefficients `N`.
+- `X (dual a)` is isomorphic to the left and the right dual of `X a`, `dual` is involutive, and
+  reindexing coordinates by `dual` reverses products.
+- `N` satisfies the associativity identity, the three duality equalities, the unit laws at index
+  zero, and `N a b 0 = δ_{a, dual b}`.
+- `represent` sends each basis vector `a` to its fusion matrix, with row `c`, column `b` entry
+  `N a b c`, and acts by left multiplication.
+
+Index zero is only the ring's unit index here; that the representative there is the monoidal unit
+is the hypothesis `hUnit` of `fusionRingAndRules`. -/
 abbrev Data (F : Type*) [Field F] (C : Type*) [Category C] [Fusion F C]
     (hRank : 1 ≤ Fusion.Rank F C) (X : Fin (Fusion.Rank F C) → C) : Type _ :=
     let I := Fin (Fusion.Rank F C)
