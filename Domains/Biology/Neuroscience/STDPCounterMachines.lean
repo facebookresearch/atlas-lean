@@ -823,7 +823,9 @@ private lemma rev_next (b : Bool) (w acc : List Bool) (h : ℚ) (hh : h < 1) :
     have e := (top_pop b w).2
     unfold popSignal at e
     rw [(top_pop b w).1] at e
-    convert e using 2 <;> unfold bitVal <;> ring
+    convert e using 2
+    unfold bitVal
+    ring
   have step₁ : unstack (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h) =
       revMiddle b (stackWeight w) a := by
     cases b <;> norm_num [unstack, revPhase, revMiddle, inputTick, bitVal, signalTop,
@@ -849,9 +851,69 @@ private lemma reverse_scan (w acc : List Bool) (h : ℚ) (hh : h < 1) :
     obtain ⟨v, hv, hr⟩ := ih (b :: acc) (stackWeight acc) (stack_bounds acc).2
     refine ⟨v, hv, ?_⟩
     rw [List.length_cons, Nat.mul_add, Nat.mul_one, Function.iterate_add_apply]
-    change (unstack^[2 * w.length]) (unstack^[2] _) = _
     rw [show unstack^[2] (reverseScan (b :: w) (stackWeight acc) h) =
         reverseScan w (stackWeight (b :: acc)) (stackWeight acc) from rev_next b w acc h hh]
     simpa using hr
+
+private def readyInput (v : ℚ) (phase : Bool) : InputCells :=
+  ⟨0,0,1,1,0,0,0,0,0,0,0,if phase then 0 else v,if phase then v else 0,v,0,0,0,0,0,0⟩
+
+private lemma idleForms (w : List Bool) :
+    sigmoid (stackWeight w - 1) = 0 ∧ sigmoid (4 * stackWeight w - 5) = 0 ∧
+    spike (stackWeight w - 1/4) = 0 := by
+  have h := (stack_bounds w).2
+  exact ⟨clip_below (by linarith), clip_below (by linarith), silent_lt _ (by linarith)⟩
+
+private theorem ready_quiet (w : List Bool) (b : Bool) :
+    unstack (readyInput (stackWeight w) b) = readyInput (stackWeight w) (!b) := by
+  obtain ⟨h₁, h₂, h₃⟩ := idleForms w
+  cases b <;> norm_num [unstack, inputTick, readyInput, sp_code, h₁, h₂, h₃]
+
+private theorem finish_reverse (w : List Bool) (h : ℚ) (hh : h < 1) :
+    unstack^[2] (reverseScan [] (stackWeight w) h) = readyInput (stackWeight w) true := by
+  have a : sigmoid (4*h-5) = 0 := clip_below (by linarith)
+  have b : sigmoid (h-1) = 0 := clip_below (by linarith)
+  have d : spike (h-1/4) = 0 := silent_lt _ (by linarith)
+  obtain ⟨h₁, h₂, h₃⟩ := idleForms w
+  norm_num [Function.iterate_succ_apply', unstack, inputTick, reverseScan, revPhase,
+    stackWeight, signalTop, hasBit, readyInput, sp_code, a, b, d, h₁, h₂, h₃]
+
+/-- Drive Fig. 6 from all cells silent by successive bits, one end pulse, and `2|w|+3`
+quiet steps. Return the entire twenty-cell state, without preloading a stack code.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 6;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def inputFromWord (w : List Bool) : InputCells :=
+  let s := w.foldl (fun t b => inputTick (if b then 0 else 1) (if b then 1 else 0) 0 0 t)
+    ⟨0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
+  (inputTick 0 0 0 0)^[2 * w.length + 3] (inputTick 0 0 1 0 s)
+
+private lemma fold_send (w : List Bool) (s : InputCells) :
+    w.foldl (fun t b => inputTick (if b then 0 else 1) (if b then 1 else 0) 0 0 t) s =
+      sendBits w s := by
+  induction w generalizing s with
+  | nil => rfl
+  | cons b w ih => cases b <;> exact ih _
+
+private lemma fromWord_ready (w : List Bool) :
+    inputFromWord w = readyInput (stackWeight w) true := by
+  unfold inputFromWord
+  rw [fold_send]
+  change unstack^[2 * w.length + 3] (inputTick 0 0 1 0 (sendBits w (loading (stackWeight [])))) = _
+  rw [send_bits, List.append_nil]
+  have e : 2 * w.length + 3 = 2 + (2 * w.reverse.length + 1) := by simp; omega
+  rw [e, Function.iterate_add_apply, Function.iterate_add_apply]
+  change unstack^[2] (unstack^[2 * w.reverse.length] (unstack (inputTick 0 0 1 0 _))) = _
+  rw [end_load]
+  obtain ⟨h, hh, hr⟩ := reverse_scan w.reverse [] 0 (by norm_num)
+  change unstack^[2] (unstack^[2 * w.reverse.length] (reverseScan w.reverse (stackWeight []) 0)) = _
+  rw [hr, List.reverse_reverse, List.append_nil, finish_reverse w h hh]
+
+/-- After loading any finite binary word from silence, cell 14 contains its base-four
+code in the original reading order, including zero for the empty word.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 6 and “Stack encoding”;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+theorem inputFromWord_code (w : List Bool) : (inputFromWord w).c14 = stackWeight w := by
+  rw [fromWord_ready]
+  rfl
 
 end STDPCounterMachine
