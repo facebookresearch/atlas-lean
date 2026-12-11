@@ -25,8 +25,9 @@ equality function is the identity matrix on `Fin n → Bool`, so its rank is `2 
 
 * E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
   1997, Section 1.4.
-* A. Rao and A. Yehudayoff, *Communication Complexity and Applications*, Cambridge
-  University Press, 2020, Chapter 2.
+* A. Rao and A. Yehudayoff, *Communication Complexity* (early draft), Chapter 2, Equality
+  example after Theorem 2.11, <https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>,
+  which states it over the reals; the form over every field is proved here.
 -/
 
 @[expose] public section
@@ -42,8 +43,9 @@ $I_{2^n}$, and hence has rank $2^n$.
 
 Sources: E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
 1997, Section 1.4, https://doi.org/10.1017/CBO9780511574948; A. Rao and A. Yehudayoff,
-*Communication Complexity and Applications*, Cambridge University Press, 2020, Chapter 2,
-https://doi.org/10.1017/9781108671644. -/
+*Communication Complexity* (early draft), Chapter 2, Equality example after Theorem 2.11,
+<https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>, which states that the matrix is the
+identity, of rank $2^n$ over the reals; the statement over every field $K$ is proved here. -/
 theorem commMatrix_eqFn (n : ℕ) (K : Type*) [Field K] :
     commMatrix K (eqFn n) = 1 ∧ (commMatrix K (eqFn n)).rank = 2 ^ n := by
   have h : commMatrix K (eqFn n) = 1 := by
