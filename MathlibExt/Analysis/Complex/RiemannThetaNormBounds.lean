@@ -106,14 +106,16 @@ private theorem intCast_eq_residue (r : ℕ) [NeZero r] (a : Fin g → ℤ) :
   push_cast
   ring
 
-/-- **The points `e(a, b)` represent `(1/r)(ℤ^g + τℤ^g)` for the theta norm**: for `τ ∈ 𝔖_g`,
-`r > 0` and `a, b ∈ ℤ^g`, the point `(1/r)(τa + b)` has the same theta norm as
-`e(a', b') = (1/r)(τa' + b')` (`Siegel.torsionPoint`) for some `a', b' ∈ {0, …, r-1}^g`, namely
-the residues of `a, b` modulo `r`: the two points differ by an element of `ℤ^g + τℤ^g`
-(`Siegel.thetaNorm_add_lattice`). So the maximum of the theta norm over `(1/r)(ℤ^g + τℤ^g)` is
-its maximum over the points `e(a, b)`. This does not say that distinct `a', b'` give distinct
-classes of `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`; that identification, which would make a sum
-over `Z_r(τ)` the sum over the points `e(a, b)`, is not proved here. -/
+/-- **The points $e(a, b)$ represent $(1/r)(\mathbb Z^g + \tau \mathbb Z^g)$ for the theta norm**:
+for $\tau \in \mathfrak S_g$, $r > 0$ and $a, b \in \mathbb Z^g$, the point $(1/r)(\tau a + b)$ has
+the same theta norm as $e(a', b') = (1/r)(\tau a' + b')$ (`Siegel.torsionPoint`) for some
+$a', b' \in \{0, \dots, r-1\}^g$, namely the residues of $a, b$ modulo $r$: the two points differ by
+an element of $\mathbb Z^g + \tau\mathbb Z^g$ (`Siegel.thetaNorm_add_lattice`). So the maximum of
+the theta norm over $(1/r)(\mathbb Z^g + \tau\mathbb Z^g)$ is its maximum over the points $e(a, b)$.
+This does not say that distinct $a', b'$ give distinct classes of
+$Z_r(\tau) = (1/r)(\mathbb Z^g + \tau\mathbb Z^g) / (\mathbb Z^g + \tau\mathbb Z^g)$; that
+identification, which would make a sum over $Z_r(\tau)$ the sum over the points $e(a, b)$, is not
+proved here. -/
 theorem exists_thetaNorm_eq_thetaNorm_torsionPoint {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) (r : ℕ) [NeZero r] (a b : Fin g → ℤ) :
     ∃ a' b' : Fin g → Fin r,
@@ -129,10 +131,11 @@ theorem exists_thetaNorm_eq_thetaNorm_torsionPoint {τ : Matrix (Fin g) (Fin g) 
     abel
   rw [key, thetaNorm_add_lattice hτ _ (fun i ↦ a i / r) (fun i ↦ b i / r)]
 
-/-- **A lower bound for the norm of the theta function at an `r`-torsion point**: for `τ ∈ 𝔖_g`
-and `r > 0` even, some `a, b ∈ {0, …, r-1}^g` have `‖θ‖²(τ, e(a, b)) ≥ (det Im τ)^{1/2}`, with
-`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`). This is
-`Siegel.exists_det_rpow_le_thetaNorm_sq` with `a, b` read in `Fin r`.
+/-- **A lower bound for the norm of the theta function at an $r$-torsion point**: for
+$\tau \in \mathfrak S_g$ and $r > 0$ even, some $a, b \in \{0, \dots, r-1\}^g$ have
+$\|\theta\|^2(\tau, e(a, b)) \ge (\det \operatorname{Im} \tau)^{1/2}$, with
+$e(a, b) = (1/r)(\tau a + b)$ (`Siegel.torsionPoint`). This is
+`Siegel.exists_det_rpow_le_thetaNorm_sq` with $a, b$ read in `Fin r`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 (i), p. 18, and its proof, p. 19. -/
@@ -168,12 +171,13 @@ theorem det_rpow_le_sup'_thetaNorm_sq {τ : Matrix (Fin g) (Fin g) ℂ}
   exact h.trans (Finset.le_sup' (fun p : (Fin g → Fin r) × (Fin g → Fin r) ↦
     thetaNorm τ (torsionPoint τ r p.1 p.2) ^ 2) (Finset.mem_univ (a, b)))
 
-/-- **The sum of the squared theta norms at the points `e(a, b)` is at least
-`(det Im τ)^{1/2}`**: for `τ ∈ 𝔖_g` and `r > 0` even,
-`∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b)) ≥ (det Im τ)^{1/2}`, with `e(a, b) = (1/r)(τa + b)`
-(`Siegel.torsionPoint`). It bounds one term (`Siegel.exists_det_rpow_le_thetaNorm_sq_torsionPoint`).
-These points represent the classes of `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, each exactly
-once, so the sum is Pazuki's sum over `Z_r(τ)`; that identification is not proved here.
+/-- **The sum of the squared theta norms at the points $e(a, b)$ is at least
+$(\det \operatorname{Im} \tau)^{1/2}$**: for $\tau \in \mathfrak S_g$ and $r > 0$ even, $\sum_{a, b
+\in \{0, \dots, r-1\}^g} \|\theta\|^2(\tau, e(a, b)) \ge (\det \operatorname{Im} \tau)^{1/2}$, with
+$e(a, b) = (1/r)(\tau a + b)$ (`Siegel.torsionPoint`). It bounds one term
+(`Siegel.exists_det_rpow_le_thetaNorm_sq_torsionPoint`). These points represent the classes of
+$Z_r(\tau) = (1/r)(\mathbb Z^g + \tau\mathbb Z^g) / (\mathbb Z^g + \tau\mathbb Z^g)$, each exactly
+once, so the sum is Pazuki's sum over $Z_r(\tau)$; that identification is not proved here.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5, p. 19 (the lower bound in its "in
@@ -193,14 +197,14 @@ theorem det_rpow_le_sum_thetaNorm_sq {τ : Matrix (Fin g) (Fin g) ℂ}
           (f := fun a' ↦ ∑ b' : Fin g → Fin r, thetaNorm τ (torsionPoint τ r a' b') ^ 2)
           (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ a)
 
-/-- **The sum of the squared theta norms at the points `e(a, b)` on `𝔉_g`**: for `τ ∈ 𝔉_g` and
-every natural number `r`, the sum over the two index functions `a, b : Fin g → Fin r` satisfies
-`∑_{a, b} ‖θ‖²(τ, e(a, b)) ≤ r^{2g} c_D(g) (det Im τ)^{1/2}`, with `e(a, b) = (1/r)(τa + b)`
-(`Siegel.torsionPoint`) and the constant `c_D(g)` of the unconditional bound
-(`Siegel.davidThetaConst`). Each of the `r^{2g}` terms is bounded by
-`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`. For `r = 0` and `g ≥ 1` the sum is empty. For `r > 0`
-the points `e(a, b)` represent the classes of the `r`-torsion `Z_r(τ)`, each exactly once, so the
-sum is Pazuki's sum over `Z_r(τ)`; that identification is not proved here.
+/-- **The sum of the squared theta norms at the points $e(a, b)$ on $\mathfrak F_g$**: for
+$\tau \in \mathfrak F_g$ and every natural number $r$, the sum over the two index functions
+`a, b : Fin g → Fin r` satisfies $\sum_{a, b} \|\theta\|^2(\tau, e(a, b)) \le r^{2g} c_D(g) (\det
+\operatorname{Im} \tau)^{1/2}$, with $e(a, b) = (1/r)(\tau a + b)$ (`Siegel.torsionPoint`) and the
+constant $c_D(g)$ of the unconditional bound (`Siegel.davidThetaConst`). Each of the $r^{2g}$ terms
+is bounded by `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`. For $r = 0$ and $g \ge 1$ the sum is empty.
+For $r > 0$ the points $e(a, b)$ represent the classes of the $r$-torsion $Z_r(\tau)$, each exactly
+once, so the sum is Pazuki's sum over $Z_r(\tau)$; that identification is not proved here.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5, p. 19 (the upper bound in its "in
@@ -221,17 +225,19 @@ theorem sum_thetaNorm_sq_le {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ fund
         push_cast
         ring
 
-/-- **Pazuki's two-sided bound for the theta norms at the points `e(a, b)`**: for
-`τ ∈ 𝔉_g` and `r > 0` even, with `Y = Im τ` and `S = ∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b))`,
-where `e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`),
-`(g/4) log 2 ≤ ½ log(2^{g/2} S) - ¼ log det Y ≤ ½ log c_D(g) + (g/4) log 2 + g log r`, with
-the constant `c_D(g)` of the unconditional bound (`Siegel.davidThetaConst`). It follows from
-`(det Y)^{1/2} ≤ S ≤ r^{2g} c_D(g) (det Y)^{1/2}` (`Siegel.det_rpow_le_sum_thetaNorm_sq`,
+/-- **Pazuki's two-sided bound for the theta norms at the points $e(a, b)$**: for
+$\tau \in \mathfrak F_g$ and $r > 0$ even, with $Y = \operatorname{Im} \tau$ and
+$S = \sum_{a, b \in \{0, \dots, r-1\}^g} \|\theta\|^2(\tau, e(a, b))$, where
+$e(a, b) = (1/r)(\tau a + b)$ (`Siegel.torsionPoint`), $(g/4) \log 2 \le \tfrac12 \log(2^{g/2} S) -
+\tfrac14 \log \det Y \le \tfrac12 \log c_D(g) + (g/4) \log 2 + g \log r$, with the constant $c_D(g)$
+of the unconditional bound (`Siegel.davidThetaConst`). It follows from
+$(\det Y)^{1/2} \le S \le r^{2g} c_D(g) (\det Y)^{1/2}$ (`Siegel.det_rpow_le_sum_thetaNorm_sq`,
 `Siegel.sum_thetaNorm_sq_le`).
 
-Pazuki states it for the sum over `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, which the points
-`e(a, b)` represent, each class exactly once (an identification not proved here), and states the
-upper bound with his constant `c(g)` in place of `c_D(g)`.
+Pazuki states it for the sum over
+$Z_r(\tau) = (1/r)(\mathbb Z^g + \tau\mathbb Z^g) / (\mathbb Z^g + \tau\mathbb Z^g)$, which the
+points $e(a, b)$ represent, each class exactly once (an identification not proved here), and states
+the upper bound with his constant $c(g)$ in place of $c_D(g)$.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5, "in particular", p. 19. -/

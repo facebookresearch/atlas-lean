@@ -48,6 +48,19 @@ open Real Filter Topology
 
 namespace MathlibExt.Biology.Biophysics.Pharmacodynamics
 
+private theorem pd_hillFrac_lt {A u v : ℝ} (hA : 0 < A) (hu : 0 ≤ u) (huv : u < v) :
+    u / (A + u) < v / (A + v) := by
+  have hv : 0 ≤ v := le_of_lt (lt_of_le_of_lt hu huv)
+  have h1 : 0 < A + u := by linarith
+  have h2 : 0 < A + v := by linarith
+  have hmul : u * A < v * A := mul_lt_mul_of_pos_right huv hA
+  have key : u * (A + v) < v * (A + u) := by
+    calc u * (A + v) = u * A + u * v := by ring
+      _ < v * A + u * v := add_lt_add_left hmul _
+      _ = v * (A + u) := by ring
+  rw [lt_div_iff₀ h2, div_mul_eq_mul_div, div_lt_iff₀ h1]
+  exact key
+
 /-- The baseline-plus-increment pharmacodynamic response: baseline `E0` plus maximal increment
 `Emax` times the normalized Hill fraction with half-saturation `K` and Hill coefficient `h`. With
 real powers and the conventions `x / 0 = 0`, `x ^ 0 = 1`, `0 ^ t = 0` for `t ≠ 0` and
@@ -63,29 +76,9 @@ theorem response_eq (E0 Emax K h C : ℝ) :
 
 private theorem pd_hillFrac_le {A u v : ℝ} (hA : 0 < A) (hu : 0 ≤ u) (huv : u ≤ v) :
     u / (A + u) ≤ v / (A + v) := by
-  have hv : 0 ≤ v := le_trans hu huv
-  have h1 : 0 < A + u := by linarith
-  have h2 : 0 < A + v := by linarith
-  have hmul : u * A ≤ v * A := mul_le_mul_of_nonneg_right huv (le_of_lt hA)
-  have key : u * (A + v) ≤ v * (A + u) := by
-    calc u * (A + v) = u * A + u * v := by ring
-      _ ≤ v * A + u * v := add_le_add_left hmul _
-      _ = v * (A + u) := by ring
-  rw [le_div_iff₀ h2, div_mul_eq_mul_div, div_le_iff₀ h1]
-  exact key
-
-private theorem pd_hillFrac_lt {A u v : ℝ} (hA : 0 < A) (hu : 0 ≤ u) (huv : u < v) :
-    u / (A + u) < v / (A + v) := by
-  have hv : 0 ≤ v := le_of_lt (lt_of_le_of_lt hu huv)
-  have h1 : 0 < A + u := by linarith
-  have h2 : 0 < A + v := by linarith
-  have hmul : u * A < v * A := mul_lt_mul_of_pos_right huv hA
-  have key : u * (A + v) < v * (A + u) := by
-    calc u * (A + v) = u * A + u * v := by ring
-      _ < v * A + u * v := add_lt_add_left hmul _
-      _ = v * (A + u) := by ring
-  rw [lt_div_iff₀ h2, div_mul_eq_mul_div, div_lt_iff₀ h1]
-  exact key
+  rcases huv.eq_or_lt with rfl | hlt
+  · exact le_rfl
+  · exact (pd_hillFrac_lt hA hu hlt).le
 
 /-- **Normalized pharmacodynamic response.** For `E(C) = E0 + Emax *
 (C^h / (K^h + C^h))` with `K > 0`, `h > 0`, `Emax ≥ 0` and `C ≥ 0`:

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/AmenableLargeGrowthRateKourovka15Problem4.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a10e09a92d3ebf6ef1a859d3a1588e06bbec063f2a430c59ac93b74976a522b", "rationale": "Move the definitions and refutation of Kourovka Problem 15.4 from WantedExt/GroupTheory/AmenableLargeGrowthRateKourovka15Problem4Wanted.lean when proved, preserving the original statement, namespace, and ATLAS docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}
