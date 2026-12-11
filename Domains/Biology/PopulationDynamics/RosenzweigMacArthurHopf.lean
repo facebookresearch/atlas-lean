@@ -50,12 +50,14 @@ namespace Domains.Biology.PopulationDynamics.RosenzweigMacArthur
 /-- For real half-saturation `h` and carrying capacity `b`, the capacity–predation number is
 `H = h/b` (zero at `b = 0` by convention; biologically both parameters are positive).
 
+Hypotheses: `h,b ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (2.5). -/
 def capacityPredation (h b : ℝ) : ℝ := h / b
 
 /-- For real `H, r, k` and `x = (u,v)`, the dimensionless field is
 `(u(1-u) - u v/(u+H), k (u/(u+H)-r) v)`. A quotient with zero denominator is zero.
 
+Hypotheses: `H,r,k ∈ ℝ`, and `x` is any real two-coordinate state.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.1)–(4.2). -/
 def field (H r k : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 * (1 - x 0) - x 0 / (x 0 + H) * x 1, k * (x 0 / (x 0 + H) - r) * x 1]
@@ -65,6 +67,7 @@ predator density `V`), the velocity in `u=U/b`, `v=Vγ/(αb)`, `t=αT` is `field
 with `H=h/b`, `r=μ/(κγ)`, `k=κγ/α`. In the dimensional model's notation `α=p.γ`, `b=p.K`,
 `h=p.a`, `γ=p.m/p.y`, `κ=p.y`, and `μ=p.D₀`.
 
+Hypotheses: All six dimensional parameters are positive, `U ≥ 0`, and `V ∈ ℝ`.
 Sources: Feng and Li, arXiv:1104.4355v2, (2.5), (3.1)–(3.2), (4.1)–(4.2). -/
 theorem rescale_field (p : Ecology.RosenzweigMacArthur.Params) {U : ℝ} (hU : 0 ≤ U) (V : ℝ) :
     field (capacityPredation p.a p.K) (p.D₀ / p.m) (p.m / p.γ)
@@ -84,25 +87,29 @@ theorem rescale_field (p : Ecology.RosenzweigMacArthur.Params) {U : ℝ} (hU : 0
 /-- For any real `H, r`, the coexistence prey coordinate is `u* = r H/(1-r)`
 (the total quotient is zero at `r=1`).
 
+Hypotheses: `H,r ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.3). -/
 def preyStar (H r : ℝ) : ℝ := r * H / (1 - r)
 
 /-- For real `H, r`, the candidate coexistence point is `(u*, (1-u*)(u*+H))`, where
 `u*=rH/(1-r)`. The definition does not assert that the two coordinates are positive.
 
+Hypotheses: `H,r ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.3). -/
 def coexistence (H r : ℝ) : Fin 2 → ℝ :=
   ![preyStar H r, (1 - preyStar H r) * (preyStar H r + H)]
 
 /-- For real `r`, the critical value is `Hc = (1-r)/(1+r)`, with the quotient zero at `r=-1`.
 
+Hypotheses: `r ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.5), (7.6). -/
 def hopfThreshold (r : ℝ) : ℝ := (1 - r) / (1 + r)
 
 private theorem balance {H r : ℝ} (hr : r < 1) :
     r * (preyStar H r + H) = preyStar H r := by
   unfold preyStar
-  field_simp [(sub_pos.mpr hr).ne'] <;> ring
+  field_simp [(sub_pos.mpr hr).ne']
+  ring
 
 private theorem prey_pos {H r : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
     0 < preyStar H r := div_pos (mul_pos hr hH) (sub_pos.mpr hr')
@@ -115,6 +122,7 @@ private theorem prey_lt_one {H r : ℝ} (hr : 0 < r) (hr' : r < 1) :
 /-- For `H > 0` and `0 < r < 1`, both coordinates of the coexistence point are positive
 exactly when `H < (1-r)/r`; equality is the collision with the prey-only equilibrium.
 
+Hypotheses: `H > 0` and `0 < r < 1`.
 Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.3); the strict equivalence is derived here. -/
 theorem coexistence_pos_iff {H r : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
     (0 < coexistence H r 0 ∧ 0 < coexistence H r 1) ↔ H < (1 - r) / r := by
@@ -134,6 +142,7 @@ private theorem field_star {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
 field are exactly the origin, the prey-only state, and the point `(u*, (1-u*)(u*+H))`.
 The last point can have nonpositive predator density outside the coexistence regime.
 
+Hypotheses: `H,k > 0`, `0 < r < 1`, and `x₀ ≥ 0`.
 Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.1)–(4.3); exhaustiveness derived here. -/
 theorem equilibrium_iff {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (hk : 0 < k)
     {x : Fin 2 → ℝ} (hu : 0 ≤ x 0) : field H r k x = 0 ↔
@@ -169,9 +178,30 @@ theorem equilibrium_iff {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (h
     · funext i; fin_cases i <;> simp [field]
     · exact field_star hH hr hr'
 
+/-- There is exactly one strictly positive equilibrium if and only if `H < (1-r)/r`.
+
+Hypotheses: `H > 0`, `0 < r < 1`, and `k > 0`.
+Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.3); uniqueness derived from (4.1)–(4.2). -/
+theorem unique_coexistence_iff {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
+    (hk : 0 < k) : (∃! x : Fin 2 → ℝ, (0 < x 0 ∧ 0 < x 1) ∧ field H r k x = 0) ↔
+      H < (1 - r) / r := by
+  have classify {x : Fin 2 → ℝ} (hx : 0 < x 0 ∧ 0 < x 1) (he : field H r k x = 0) :
+      x = coexistence H r := by
+    rcases (equilibrium_iff hH hr hr' hk hx.1.le).1 he with h | h | h
+    · have := hx.2; simp [h] at this
+    · have := hx.2; simp [h] at this
+    · exact h
+  constructor
+  · rintro ⟨x, ⟨hx, he⟩, _⟩
+    exact (coexistence_pos_iff hH hr hr').1 (classify hx he ▸ hx)
+  · intro hc
+    exact ⟨coexistence H r, ⟨(coexistence_pos_iff hH hr hr').2 hc, field_star hH hr hr'⟩,
+      fun _ hx => classify hx.1 hx.2⟩
+
 /-- For real `H,r,k` and state `(u,v)`, put `q=u/(u+H)` and `d=H/(u+H)²`. The matrix is
 `[[1-2u-dv,-q],[kdv,k(q-r)]]`; a quotient by zero is zero. It is the derivative where `u+H ≠ 0`.
 
+Hypotheses: `H,r,k ∈ ℝ` and `x=(u,v) ∈ ℝ²`.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.1)–(4.2), (7.1)–(7.2), differentiated here. -/
 def jacobian (H r k : ℝ) (x : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let q := x 0 / (x 0 + H)
@@ -181,13 +211,15 @@ def jacobian (H r k : ℝ) (x : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 /-- For real `H,r,k` and any state with `u+H ≠ 0`, the Fréchet derivative of the dimensionless
 vector field acts by the displayed Jacobian matrix.
 
+Hypotheses: `H,r,k ∈ ℝ`, `x=(u,v) ∈ ℝ²`, and `u+H ≠ 0`.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.1)–(4.2); derivative proved here. -/
 theorem hasFDerivAt_field (H r k : ℝ) (x : Fin 2 → ℝ) (hd : x 0 + H ≠ 0) :
     HasFDerivAt (field H r k) (LinearMap.toContinuousLinearMap (toLin' (jacobian H r k x))) x := by
   have hu := hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 2) x
   have hv := hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 2) x
   have hdq : HasDerivAt (fun u : ℝ => u / (u + H)) (H / (x 0 + H) ^ 2) (x 0) := by
-    convert (hasDerivAt_id (x 0)).div ((hasDerivAt_id (x 0)).add_const H) hd using 1 <;> simp
+    apply ((hasDerivAt_id (x 0)).fun_div ((hasDerivAt_id (x 0)).add_const H) hd).congr_deriv
+    simp
   have hq := hdq.comp_hasFDerivAt x hu
   apply hasFDerivAt_pi'.2
   intro i
@@ -213,6 +245,7 @@ theorem hasFDerivAt_field (H r k : ℝ) (x : Fin 2 → ℝ) (hd : x 0 + H ≠ 0)
 /-- For `H,k,r > 0` the origin is a linear saddle. The prey-only equilibrium is a stable node
 if `1/r-1 < H`, a saddle if `H < 1/r-1`, and degenerate at equality.
 
+Hypotheses: `H,r,k > 0`.
 Sources: Feng and Li, arXiv:1104.4355v2, §4 preceding (4.3); equality derived here. -/
 theorem boundary_types {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hk : 0 < k) :
     let J₀ := jacobian H r k ![0, 0]
@@ -274,6 +307,7 @@ private theorem jacobian_star {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r <
 /-- For `H>0` and `0<r<1`, the true Jacobian at coexistence has trace `r(1-2u*-H)` and
 determinant `kr(1-r)(1-u*)`, with no sign assumption on `k` needed for the identities.
 
+Hypotheses: `H > 0`, `0 < r < 1`, and `k ∈ ℝ`.
 Sources: Feng and Li, arXiv:1104.4355v2, displayed linearization after (4.3) and (7.5) at zero
 spatial frequency; the factor `r` follows from `u*/(u*+H)=r`. -/
 theorem trace_det_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) :
@@ -295,6 +329,7 @@ private theorem trace_factor {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 
 Its Jacobian is Hurwitz exactly when `Hc<H`, and every eigenvalue has positive real part when
 `H<Hc`. Here `Hc=(1-r)/(1+r)` and the nullcline vertex is reached exactly at `H=Hc`.
 
+Hypotheses: `0 < r < 1`, `k > 0`, and `0 < H < (1-r)/r`.
 Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.3)–(4.5); matrix tests derived here. -/
 theorem enrichment_switch {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (hk : 0 < k)
     (hco : H < (1 - r) / r) :
@@ -328,6 +363,7 @@ theorem enrichment_switch {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) 
 eigenvalue is nonzero and purely imaginary, and the trace as a function of `H` has derivative
 `-r(1+r)/(1-r)`, strictly negative. This is the transverse spectral crossing.
 
+Hypotheses: `0 < r < 1` and `k > 0`.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.5), (7.5)–(7.6); transversality derived here. -/
 theorem hopf_crossing {r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k) :
     let c := hopfThreshold r
@@ -356,6 +392,7 @@ theorem hopf_crossing {r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k) :
 /-- For positive `h,b` and `0<r<1`, `h/b<Hc` exactly when `b>h(1+r)/(1-r)`.
 Increasing `b` and decreasing `h` strictly decrease the same capacity–predation number.
 
+Hypotheses: `h,b > 0` and `0 < r < 1`.
 Sources: Feng and Li, arXiv:1104.4355v2, (2.5), §4 after (4.5); capacity threshold derived here. -/
 theorem enrichment_iff {h b r : ℝ} (hh : 0 < h) (hb : 0 < b) (hr : 0 < r) (hr' : r < 1) :
     (capacityPredation h b < hopfThreshold r ↔ h * (1 + r) / (1 - r) < b) ∧
@@ -370,6 +407,7 @@ theorem enrichment_iff {h b r : ℝ} (hh : 0 < h) (hb : 0 < b) (hr : 0 < r) (hr'
 /-- For `H>0`, `0<r<1` and real `k`, the two complex eigenvalues at the coexistence candidate
 are `r(A±√(A²-B))`, where `A=(1-2u*-H)/2` and `B=kH(1-u*)/u*`.
 
+Hypotheses: `H > 0`, `0 < r < 1`, `k ∈ ℝ`, and `z ∈ ℂ`.
 Sources: Feng and Li, arXiv:1104.4355v2, the linearization following (4.3) and (7.5) at zero
 spatial frequency. The factor `r` in the roots is derived here from that linearization. -/
 theorem eigenvalues_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1) (z : ℂ) :
@@ -428,6 +466,7 @@ private theorem stable_of_matrix {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {e : Fi
 all forward solutions starting sufficiently near it decay exponentially to it, and a forward
 solution exists for every sufficiently near initial condition.
 
+Hypotheses: `0 < r < 1`, `k > 0`, and `(1-r)/(1+r) < H < (1-r)/r`.
 Sources: Feng and Li, arXiv:1104.4355v2, §4; nonlinear exponential estimate and local existence
 derived here by Lyapunov's indirect method. -/
 theorem stable_coexistence {H r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k)
@@ -444,6 +483,7 @@ theorem stable_coexistence {H r k : ℝ} (hr : 0 < r) (hr' : r < 1) (hk : 0 < k)
 field has exponentially attracting coexistence, and every sufficiently near initial
 condition has a forward solution for that reversed field.
 
+Hypotheses: `0 < r < 1`, `k > 0`, and `0 < H < (1-r)/(1+r)`.
 Sources: Feng and Li, arXiv:1104.4355v2, §4 and proof of Theorem 6.1; reverse-time exponential
 estimate derived here by Lyapunov's indirect method. -/
 theorem repelling_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
@@ -463,6 +503,44 @@ theorem repelling_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r <
       simp [J, toLin'_apply])
   · apply (isHurwitz_iff_trace_neg_and_det_pos _).2
     exact ⟨by simpa using htr, by simpa [J, Matrix.det_neg] using hdet⟩
+
+/-- Below the threshold the nonlinear system is unstable in forward time: some fixed `ε > 0`
+is reached by a solution segment starting within any prescribed `δ > 0` of coexistence.
+
+Hypotheses: `H > 0`, `0 < r < 1`, `k > 0`, and `H < (1-r)/(1+r)`.
+Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.5); derived here by reversing an attracting
+trajectory of the negative field. -/
+theorem unstable_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
+    (hk : 0 < k) (h : H < hopfThreshold r) :
+    ∃ ε > 0, ∀ δ > 0, ∃ T ≥ 0, ∃ x : ℝ → Fin 2 → ℝ,
+      ‖x 0 - coexistence H r‖ < δ ∧ (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field H r k (x t)) t) ∧
+        ε ≤ ‖x T - coexistence H r‖ := by
+  let e := coexistence H r
+  obtain ⟨⟨ρ, C, α, hρ, _, hα, decay⟩, η, hη, existsSol⟩ :=
+    repelling_coexistence hH hr hr' hk h
+  let d := min ρ η / 2
+  have hmin := lt_min hρ hη
+  have hd : 0 < d := half_pos hmin
+  let q : Fin 2 → ℝ := e + fun _ => d
+  have hq : ‖q - e‖ = d := by simp [q, Real.norm_eq_abs, abs_of_pos hd]
+  have hdρ : d < ρ := (half_lt_self hmin).trans_le (min_le_left _ _)
+  have hdη : d < η := (half_lt_self hmin).trans_le (min_le_right _ _)
+  obtain ⟨y, hy, hsol⟩ := existsSol q (hq ▸ hdη)
+  have hstart : ‖y 0 - e‖ = d := hy ▸ hq
+  have hlim : Tendsto (fun t : ℝ => C * Real.exp (-(α * t)) * d) atTop (𝓝 0) := by
+    have hpos : Tendsto (fun t : ℝ => α * t) atTop atTop := tendsto_id.const_mul_atTop hα
+    simpa using ((Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hpos)).const_mul C
+      |>.mul_const d)
+  refine ⟨d, hd, fun δ hδ => ?_⟩
+  obtain ⟨T, hT, hsmall⟩ := ((eventually_ge_atTop (0 : ℝ)).and (hlim.eventually_lt_const hδ)).exists
+  refine ⟨T, hT, fun t => y (T - t), ?_, ?_, ?_⟩
+  · have hle := decay y hsol (hstart ▸ hdρ) T hT
+    rw [hstart] at hle
+    simpa using hle.trans_lt hsmall
+  · intro t ht
+    have hrev : HasDerivAt (fun s : ℝ => T - s) (-1) t := (hasDerivAt_id t).const_sub T
+    simpa [Function.comp_def] using (hsol (T - t) (sub_nonneg.mpr ht.2)).scomp t hrev
+  · simpa [e] using hstart.ge
 
 end Domains.Biology.PopulationDynamics.RosenzweigMacArthur
 

@@ -38,6 +38,11 @@ example : let J := jacobian (1 / 3) (1 / 2) 1 (coexistence (1 / 3) (1 / 2))
     J.trace = 0 ∧ J.det = 1 / 6 := by
   norm_num [jacobian, coexistence, preyStar, Matrix.trace_fin_two, Matrix.det_fin_two]
 
+-- At the collision H = 1, no strictly positive equilibrium survives.
+example : ¬ ∃! x : Fin 2 → ℝ, (0 < x 0 ∧ 0 < x 1) ∧ field 1 (1 / 2) 1 x = 0 := by
+  rw [unique_coexistence_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
 -- At the other boundary coexistence hits the prey axis, with zero determinant.
 example : coexistence 1 (1 / 2) = ![1, 0] ∧ (jacobian 1 (1 / 2) 1 ![1, 0]).det = 0 := by
   norm_num [coexistence, preyStar, jacobian, Matrix.det_fin_two]
