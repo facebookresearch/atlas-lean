@@ -205,7 +205,8 @@ variable {K : Type*} [Field K] [NumberField K]
 $\theta^3-2\theta+3=0$, the integer ring is $\mathbb Z[\theta]$ and the field discriminant is
 $-211$.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23, 2022, Exercise
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23,
+2022, Exercise
 2.8(a), p. 36, <https://sites.google.com/view/mattbakermath/publications>. The explicit
 solution is derived here. -/
 public theorem cubic_minus_211_integral_basis (θ : K) (hg : ℚ⟮θ⟯ = ⊤)
@@ -217,7 +218,8 @@ public theorem cubic_minus_211_integral_basis (θ : K) (hg : ℚ⟮θ⟯ = ⊤)
 $\theta^3-\theta-4=0$, put $\beta=(\theta^2+\theta)/2$. Then $\theta=\beta^2-\beta-2$,
 $\beta^3-\beta^2-3\beta-2=0$, and the full integer ring is $\mathbb Z[\beta]$.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23, 2022, Exercise
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23,
+2022, Exercise
 2.8(b), p. 36, <https://sites.google.com/view/mattbakermath/publications>. The generator,
 its polynomial and the field discriminant are derived here. -/
 public theorem cubic_minus_107_integral_basis (θ : K) (hg : ℚ⟮θ⟯ = ⊤)
