@@ -57,9 +57,9 @@ theorem velocity_deriv_two (r K S β κ z x : ℝ) :
     (r / K ^ 2)).sub_const (β + κ * z)
   exact h.deriv.trans (by dsimp; ring)
 
-/-- For `r > 0` and `0 < K`, any threshold, mortality, forcing amplitude and forcing value,
- the Allee velocity is strictly concave on the closed half-line starting at `(K+S)/3`.
- Its second derivative vanishes at that endpoint and is strictly negative in the interior.
+/-- The Allee velocity is strictly concave on the closed half-line starting at `(K+S)/3`.
+Assume the growth rate `r` is positive.
+Assume the capacity `K` is positive. Threshold, mortality, amplitude and forcing value are real.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, §2.3, arXiv:1904.06507v2. -/
 theorem strictConcaveOn_velocity {r K : ℝ} (hr : 0 < r) (hK : 0 < K) (S β κ z : ℝ) :
@@ -116,14 +116,15 @@ structure System (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) (r K S κ :
     HasDerivWithinAt (fun u : ℝ ↦ fibre b u.toNNReal ω x)
       (velocity r K S b κ (signal (base t ω)) (fibre b t ω x)) (Ici 0) (t : ℝ)
 
-/-- For the Allee time-one maps on a probability base, suppose the lower and upper graphs
- have regular extremal representatives on the positive strip `[(K+S)/3, 2(K+S)/3]`, agreeing
- a.e. for each parameter sufficiently close to the critical parameter `c` from the left,
- including `c`. Both graph exponents converge from below. Distinct ordered critical sections
- a.e. give strictly negative stable and strictly positive unstable limits; identical critical
- sections a.e. give two zero limits. The representative hypothesis is geometric, requires
- strictly concave fibres and domination as in `SkewProduct.FoldBranches`, and assumes neither
- exponent signs nor convergence. The parameter window locates the fold, not this implication.
+/-- The time-one exponents of the forced Allee branches converge to their critical values
+as the parameter tends to `c` from below.
+Assume `M` is a forced Allee system over a probability base.
+Assume regular extremal representatives in the strip `[(K+S)/3, 2(K+S)/3]` in the sense of
+`SkewProduct.FoldBranches` (order, invariance, strict concavity, regularity and domination).
+Assume each original section agrees a.e. with its representative, for each parameter in a
+left neighborhood including `c`; the exceptional set may vary with the parameter.
+If the critical densities are strictly ordered a.e., the stable limit is strictly negative and
+the unstable limit strictly positive. If they agree a.e., both limits are zero.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorems 1 and 4.1, arXiv:1904.06507v2. -/
 theorem System.lyapunovGap {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

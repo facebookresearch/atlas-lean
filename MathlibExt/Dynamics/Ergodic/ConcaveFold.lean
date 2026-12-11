@@ -25,16 +25,19 @@ open Filter MeasureTheory Set Topology
 
 namespace SkewProduct
 
-/-- Regular extremal branches of a scalar fold with sampled time `t₁`. The base preserves `μ`;
- the fibre strip is closed a.e.; at each time the fibre maps are jointly continuous in parameter
- and state at critical strip points a.e. The measurable lower and upper sections are invariant in
- that strip just below
- and at `c`; every critical invariant section lies between them. Almost everywhere the branches
- (extended constantly outside the parameter interval) are respectively increasing and decreasing
- in the weak sense and they are strictly ordered a.e. before `c`. At the sampled time the maps
- are strictly concave between the graphs, differentiable with positive derivatives at the two
- endpoints; the derivatives are jointly continuous there at `c`. The endpoint log derivatives
- are measurable and dominated in absolute value by one integrable envelope near and at `c`.
+/-- Regular extremal branches of a scalar fold at `c`, sampled at time `t₁`, satisfy:
+Each base time map preserves `μ`.
+The fibre strip is closed a.e.
+For each time, the fibre map is jointly continuous at each critical strip point a.e.
+The lower and upper sections have parameter-monotone versions, increasing and decreasing
+respectively in the weak sense, including their values at `c`.
+Every critical invariant section in the strip lies a.e. between them.
+The lower section is strictly below the upper a.e. for parameters sufficiently close below `c`.
+On a left neighborhood including `c`, both sections are measurable and invariant in the strip;
+the sampled maps are a.e. strictly concave between them and differentiable with positive
+endpoint derivatives. Both endpoint log derivatives are a.e. strongly measurable there and
+bounded in absolute value a.e. by a common integrable envelope.
+The sampled derivative is jointly continuous at each critical graph point a.e.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorems 2.2, 2.5 and proof of 4.1,
  arXiv:1904.06507v2. -/
@@ -59,10 +62,13 @@ structure FoldBranches {Ω τ : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T
   continuousDerivative : ∀ φ ∈ ({lo c, hi c} : Set (Ω → ℝ)), ∀ᵐ θ ∂μ,
     ContinuousAt (fun p : ℝ × ℝ ↦ deriv (f p.1 t₁ θ) p.2) (c, φ θ)
 
-/-- For regular extremal branches in the sense of `FoldBranches` over a probability base,
- both sampled log-derivative means converge from below to their critical values. At a
- non-smooth collision with a.e. distinct ordered critical graphs the upper exponent is strictly
- negative and the lower strictly positive. If the critical graphs agree a.e., both are zero.
+/-- The upper and lower sampled exponents converge to their critical values as `b` tends to `c`
+from below. Their critical values distinguish the two geometries.
+Assume the base carries a probability measure.
+Assume `FoldBranches`: monotone extremal invariant sections in a closed strip, regular
+strictly concave fibre maps and integrably dominated logarithmic endpoint derivatives.
+If the lower graph is strictly below the upper a.e. at `c`, the upper exponent is strictly
+negative and the lower strictly positive. If they coincide a.e., both exponents are zero.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorem 4.1 and (39), arXiv:1904.06507v2. -/
 theorem FoldBranches.lyapunovGap {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}

@@ -26,17 +26,20 @@ open Filter MeasureTheory Set SkewProduct Topology
 
 namespace ForcedAllee
 
-/-- **Regular branches at a forced Allee fold.** On a probability base take the Allee solution
- cocycle for either forcing (3) or (4), with `r > 0`, `0 < S < K`, `κ ≥ 0`, and
- `κ < b(1-γ)`, where `b=(r/K²)((K-S)/2)²` and `γ=((K+S)/(K-S))²/9`. Suppose a fold occurs
- at `c ∈ [b(1-γ),b+1]` in the closed positive strip `[(K+S)/3,2(K+S)/3]`: the two specified
- sections are invariant and extremal just below and at `c`, uniformly separated a.e. for each
- nearby subcritical parameter, and there is no invariant graph just above `c`. At the critical
- parameter they either agree a.e. or are strictly ordered a.e. and measurably pinched (each
- positive gap tolerance is met on a set of positive measure). Then the sections have versions
- agreeing a.e. parameter by parameter on a left neighborhood including `c`, with the order,
- regularity, invariance and domination properties of `SkewProduct.FoldBranches` at time one.
- This construction is the deferred input, not the exponent comparison or its limits.
+/-- **Regular representatives at a forced Allee fold.**
+Assume a probability base and the solution cocycle for the Allee equation with forcing (3) or (4).
+Assume `r > 0`, `0 < S < K`, and `κ ≥ 0`.
+Put `b=(r/K²)((K-S)/2)²` and `γ=((K+S)/(K-S))²/9`. Assume `κ < b(1-γ)`.
+Assume the critical parameter `c` lies in `[b(1-γ),b+1]`.
+Assume that just below and at `c` the specified lower and upper graphs are invariant and extremal
+among invariant graphs in the positive strip `[(K+S)/3,2(K+S)/3]`.
+Assume they are uniformly separated a.e. for each nearby subcritical parameter.
+Assume no invariant graph exists in the strip for parameters sufficiently close above `c`.
+Assume the critical graphs agree a.e., or are strictly ordered a.e. and measurably pinched:
+each positive gap tolerance is met on a set of positive measure.
+Then there are regular extremal versions that agree a.e. with the respective sections at each
+parameter in a left neighborhood including `c`, as in `SkewProduct.FoldBranches` at time one.
+The target constructs these versions; it does not assume exponent signs or convergence.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (2)–(9), §§2.1–2.4 and proof of Theorem 4.1,
  arXiv:1904.06507v2; Nonlinearity 35 (2022), 6485–6527, doi:10.1088/1361-6544/ac98ee. -/

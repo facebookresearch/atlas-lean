@@ -60,13 +60,14 @@ private theorem graph_limit_mem {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measu
     (hv.mono_right nhdsWithin_le_nhds).prodMk_nhds hθ
   exact tendsto_nhds_unique ((hcθ _ hmemθ).tendsto.comp hp) (hTθ.congr (fun n ↦ (heq n).symm))
 
-/-- Lower and upper monotone extremal branches converge pointwise a.e. from the left. The base
- maps preserve `μ`, the fibre sets are closed a.e., and for each time the fibre maps are jointly
- jointly continuous in parameter and state at each critical strip point a.e. Both branches are
- invariant in the strip just below `c`.
- Use versions extended monotonically in the parameter: a.e. the lower increases and the upper
- decreases, including their values at `c`. Every invariant graph in the critical strip lies
- between the two critical sections a.e. No continuity of the branches is assumed.
+/-- The lower and upper extremal branches tend a.e. to their critical sections from the left.
+Assume each base time map preserves `μ`.
+Assume the fibre sets are closed a.e.
+Assume both branches are invariant in the strip for parameters sufficiently close below `c`.
+Assume joint parameter/state continuity at each critical strip point a.e. for each time map.
+Assume the lower sections are nondecreasing and the upper nonincreasing in parameter a.e.,
+including the critical values (use monotone extensions outside the interval of interest).
+Assume every invariant critical graph in the strip lies a.e. between the critical sections.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, proof of Theorem 4.1, arXiv:1904.06507v2. -/
 theorem tendsto_extremal_graphs {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}

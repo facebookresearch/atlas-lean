@@ -28,4 +28,4 @@ example (β κ z : ℝ) : deriv (deriv (velocity 4 4 1 β κ z)) (5 / 3) = 0 := 
 
 example (β κ z : ℝ) : StrictConcaveOn ℝ (Ici (5 / 3)) (velocity 4 4 1 β κ z) := by
   convert strictConcaveOn_velocity (r := 4) (K := 4) (by norm_num) (by norm_num) 1 β κ z using 1
-  <;> norm_num
+  norm_num

@@ -39,11 +39,13 @@ Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcatio
 noncomputable def graphExponent {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (f : Ω → ℝ → ℝ) (φ : Ω → ℝ) : ℝ := ∫ θ, Real.log (deriv (f θ) (φ θ)) ∂μ
 
-/-- Along a parameter filter with a countable basis, the one-step exponents converge to that of
- the limiting graph. Assume pointwise almost-everywhere convergence of the graphs, joint
- continuity of the fibre derivative at the limiting parameter and graph point almost everywhere,
- and nonvanishing there. The log derivatives along the approaching graphs must eventually be
- a.e. strongly measurable and bounded in absolute value a.e. by a common integrable function.
+/-- The one-step exponents converge to that of the limiting graph.
+Assume a countably generated parameter filter converges to `c`.
+Assume the graph values converge to the critical section pointwise almost everywhere.
+Assume the fibre derivative is jointly continuous at the critical parameter and graph point a.e.
+Assume that critical derivative does not vanish a.e.
+Assume eventual a.e. strong measurability of the log derivatives along the graphs.
+Assume their absolute values are eventually bounded a.e. by one integrable function.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, proof of Theorem 4.1, arXiv:1904.06507. -/
 theorem tendsto_graphExponent {Ω P : Type*} [MeasurableSpace Ω] [TopologicalSpace P]
@@ -109,11 +111,13 @@ private theorem integral_strict {Ω : Type*} [MeasurableSpace Ω] {μ : Measure 
   obtain ⟨x, hx, h'x⟩ := (h.and ((integral_eq_iff_of_ae_le hf hg hle).mp heq)).exists
   exact hx.ne h'x
 
-/-- Two a.e. strictly ordered measurable invariant graphs have exponents of opposite signs:
- the upper one is negative and the lower one positive. The base map preserves a probability
- measure. Almost every fibre map is strictly concave on a set containing both graph points and
- differentiable at both, with positive derivative at the upper point. Both endpoint log
- derivatives are integrable. No uniform lower bound on the graph separation is needed.
+/-- The exponent of the upper graph is negative; that of the lower graph is positive.
+Assume the base map preserves a probability measure.
+Assume both sections are measurable and invariant almost everywhere.
+Assume the lower section is strictly below the upper a.e.; no uniform separation is needed.
+Assume the fibre map is strictly concave on the interval between the endpoints a.e.
+Assume differentiability at both endpoints and positivity of the upper derivative a.e.
+Assume both endpoint log derivatives are integrable.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorems 2.2 and 2.5 (critical signs);
  the secant and truncation argument is given here. arXiv:1904.06507. -/
@@ -151,11 +155,13 @@ theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
   exact ⟨(integral_strict huint hgdiff (hcmp.mono fun _ h ↦ h.1)).trans_eq hz,
     hz ▸ integral_strict hgdiff hlint (hcmp.mono fun _ h ↦ h.2)⟩
 
-/-- The stationary one-step mean is the asymptotic exponent (18) whenever that continuous-time
- limit exists. The time-one base map preserves `μ` and the graph; its fibre derivative is
- nonzero a.e. along the graph and its logarithm is integrable. For each positive integer time
- the next fibre agrees locally at the graph, a.e., with one step followed by the remaining
- steps over the shifted base. These local identities suffice: no global inverse is needed.
+/-- The stationary one-step mean equals the continuous-time asymptotic exponent (18).
+Assume the time-one base map preserves `μ`.
+Assume the section is invariant almost everywhere at time one.
+Assume its time-one fibre derivative is nonzero a.e. and its logarithm is integrable.
+Assume that for each positive integer `n`, the time-`n+1` fibre agrees locally at the graph,
+a.e., with one step followed by `n` steps over the shifted base.
+Assume the normalized continuous-time integral of the log derivative tends to `a`.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (14)–(18), arXiv:1904.06507v2. -/
 theorem graphExponent_eq_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
