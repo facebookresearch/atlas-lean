@@ -10,6 +10,7 @@
 - [Adic completion preserves Krull dimension at least two](two-le-ring-krull-dim-adic-completion-of.md)
 - [Finite modules over a complete Noetherian ring are complete](of-module-finite.md)
 - [Finite local extensions of adically complete rings are complete](is-adic-complete-of-module-finite.md)
+- [Maximal ideals and residue fields in completions](maximal-ideals-and-residue-fields-in-completions/README.md)
 - [Adic completeness at a nilpotent ideal](of-is-nilpotent.md)
 - [Adic completion of a Noetherian ring is Noetherian](is-noetherian-ring-of-is-noetherian-ring.md)
 - [Adic completeness of multivariate power series](is-adic-complete-maximal-ideal.md)
