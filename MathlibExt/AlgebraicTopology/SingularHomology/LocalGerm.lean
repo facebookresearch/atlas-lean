@@ -105,9 +105,10 @@ $H_k(Y,Y\setminus\{f(x)\};G)$ by restricting to a sheet, then including its imag
 No global injectivity or continuity away from $x$ is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 126, for integral local homology and open neighborhoods; §3.3,
-p. 234, for transport through a sheet of the orientation covering. The germ construction
-with abelian coefficients is derived here. -/
+online edition, §2.1, p. 126, for restriction of integral local homology to open neighborhoods
+in spaces with closed points; §3.3, p. 234, for transport through a sheet of the orientation
+cover. The germ isomorphism for abelian coefficients with only the marked points closed is
+derived here. -/
 def transport (f : X → Y) (x : X) (hf : IsLocalHomeomorphOn f {x})
     (cx : IsClosed ({x} : Set X)) (cy : IsClosed ({f x} : Set Y)) :
     localSingularHomology G n X x ≅ localSingularHomology G n Y (f x) :=
@@ -157,8 +158,9 @@ homology comparison: restrict to the source neighborhood, transport to the targe
 and include it in $Y$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 126, for the integral local homology comparison through homeomorphic
-open neighborhoods. The compatibility for germs and abelian coefficients is derived here. -/
+online edition, §2.1, p. 126, for restriction of integral local homology to open neighborhoods
+in spaces with closed points. Compatibility for germs with arbitrary abelian coefficients and
+only the marked points closed is derived here. -/
 theorem transport_eq_neighborhoodIso (e : OpenPartialHomeomorph X Y) (x : X) (hx : x ∈ e.source)
     (cx : IsClosed ({x} : Set X)) (cy : IsClosed ({e x} : Set Y)) :
     transport G n e x (fun z (hz : z = x) => ⟨e, hz ▸ hx, rfl⟩) cx cy =
@@ -178,7 +180,8 @@ after identifying the identical target point. The source and target points must 
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, p. 126, for dependence on an open neighborhood in integral local
-homology. Independence of the representing function, with abelian coefficients, is derived here. -/
+homology in spaces with closed points. Independence of the representing function for arbitrary
+abelian coefficients and only the marked points closed is derived here. -/
 theorem transport_congr {f g : X → Y} (x : X) (hf : IsLocalHomeomorphOn f {x})
     (hg : IsLocalHomeomorphOn g {x}) (h : f =ᶠ[𝓝 x] g) (cx : IsClosed ({x} : Set X))
     (cy : IsClosed ({g x} : Set Y)) :
@@ -220,8 +223,9 @@ on local homology for their composite is the composite of their transports. The 
 point is also required to be closed. The coefficient group is any abelian group.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 126, and §3.3, p. 234, for integral local homology and the use of
-open-sheet comparisons. The composition law for these germs is derived here. -/
+online edition, §2.1, p. 126, for restriction of integral local homology to open neighborhoods
+in spaces with closed points; §3.3, p. 234, for the orientation-cover sheet comparison.
+The composition law for abelian coefficients and only the marked points closed is derived here. -/
 theorem transport_comp (f : X → Y) (g : Y → Z) (x : X) (hf : IsLocalHomeomorphOn f {x})
     (hg : IsLocalHomeomorphOn g {f x}) (cx : IsClosed ({x} : Set X))
     (cy : IsClosed ({f x} : Set Y)) (cz : IsClosed ({g (f x)} : Set Z)) :

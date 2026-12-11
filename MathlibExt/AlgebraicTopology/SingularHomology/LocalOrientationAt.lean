@@ -37,17 +37,27 @@ universe u
 
 namespace AlgebraicTopology
 
-/-- **Local orientation of a manifold at a point.**
-For a Hausdorff topological $n$-manifold $M$ and $x\in M$, an integral local orientation at
-$x$ is an element $a$ of $H_n(M,M\setminus\{x\};\mathbb Z)$ whose integer multiples exhaust
-that group. The same set of generators is defined for any space, marked point and degree;
-without the manifold hypothesis it need not have two elements.
+/-- **Integral generators of local homology at a point.**
+For a space $M$, a point $x$ and a degree $n\ge0$, take the elements of the integral group
+$H_n(M,M\setminus\{x\};\mathbb Z)$ whose integer multiples exhaust that group.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 234, for local orientations on a manifold. The same generator
 condition on other pointed spaces is used here. -/
 abbrev LocalOrientationAt (n : ℕ) (M : TopCat.{u}) (x : M) :=
   {a : localSingularHomology singularIntegralCoefficients n M x // AddSubgroup.zmultiples a = ⊤}
+
+/-- **Local orientation of a manifold at a point.**
+Let $M$ be a Hausdorff topological $n$-manifold without boundary, with $n\ge0$. A local
+orientation at $x\in M$ is a class in $H_n(M,M\setminus\{x\};\mathbb Z)$ whose integer
+multiples form the whole group. The Hausdorff and locally Euclidean hypotheses specify the
+domain of the definition.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §3.3, p. 231 for the manifold convention and p. 234 for local orientations. -/
+abbrev ManifoldLocalOrientationAt (n : ℕ) (M : TopCat.{u}) [_hausdorff : T2Space M]
+    [_charts : ChartedSpace (EuclideanSpace ℝ (Fin n)) M] (x : M) :=
+  LocalOrientationAt n M x
 
 namespace LocalOrientationAt
 
