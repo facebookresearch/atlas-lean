@@ -1,0 +1,23 @@
+# Mass-scaled profile for linear Airy evolution
+
+For $u_t=u_{xxx}$ on the line at $t>0$, use the similarity form $u(x,t)=t^{-1/3}\phi(\xi)$ with $\xi=xt^{-1/3}$. This is the normalization in which the spatial dilation and amplitude have the same weight. A sufficiently differentiable profile satisfies
+
+$$\phi'''=-\tfrac13(\xi\phi)'.$$
+
+With the integration constant set to zero, its second-order equation is $\phi''=-\xi\phi/3$. This does not impose the zero constant on every possible similarity solution.
+
+## Depends on
+
+- [Space-time point](../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+
+## Proof depends on
+
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiate the amplitude and similarity variable at fixed $x$, and take three spatial derivatives at fixed $t$.
+- [Product rule for the diffusion term](../../ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/deriv-mul-deriv.md): expand the derivative of the product of the profile with its argument.
+- [Zero derivative within a closed interval gives a constant function](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): integrate the derivative identity on intervals before selecting the zero integration constant.
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=127), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.B, Example 3.B.2, (3.B.6) and the two profile equations immediately following it, p. 117, with the dilation convention introduced in Example 3.B.1 on p. 116.
