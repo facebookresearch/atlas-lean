@@ -59,10 +59,11 @@ private theorem block_spec {P : ℕ → ℕ → Prop} {m n : ℕ} :
 the integral-quotient test exactly when $n>0$ and $n\mid m$. The positive-denominator condition is
 our convention.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
-Lecture 3, “Finite-State Machines”, Exercise 3(k), printed p. 22 (PDF p. 57),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the integral-quotient criterion;
-the denominator is taken to be positive here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 3, Exercise 3(k), p. 22,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+nonregularity of the integral-quotient language. This membership lemma is proved here with
+positive denominator and zero numerator permitted. -/
 @[simp] theorem mem_divisibleBlocks {m n : ℕ} :
     List.replicate m false ++ List.replicate n true ∈ divisibleBlocks ↔ 0 < n ∧ n ∣ m :=
   block_spec (P := fun i j ↦ 0 < j ∧ j ∣ i)
@@ -70,9 +71,11 @@ the denominator is taken to be positive here. -/
 /-- **Membership in the coprime block language.** For natural $m,n$, the word $0^m1^n$ belongs to
 the coprime block language exactly when $\gcd(m,n)=1$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
-Lecture 3, “Finite-State Machines”, Exercise 3(l), printed p. 22 (PDF p. 57),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 3, Exercise 3(l), p. 22,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+nonregularity of the relatively-prime block language. This membership lemma includes zero lengths
+using the natural-number gcd. -/
 @[simp] theorem mem_coprimeBlocks {m n : ℕ} :
     List.replicate m false ++ List.replicate n true ∈ coprimeBlocks ↔ m.Coprime n :=
   block_spec (P := Nat.Coprime)
@@ -92,10 +95,11 @@ private theorem prime_prefix_collision {L : Language Bool} (h : L.IsRegular) :
 exactly the binary words $0^m1^n$ with $m,n\in\mathbb N$, $n>0$ and $n\mid m$. Excluding zero
 denominators is our convention.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
-Lecture 3, “Finite-State Machines”, Exercise 3(k), printed p. 22 (PDF p. 57),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the integral-quotient criterion;
-the denominator is taken to be positive here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 3, Exercise 3(k), p. 22,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks to
+prove nonregularity for integral quotients of the block lengths. The proof here excludes
+denominators of zero. -/
 theorem not_isRegular_divisibleBlocks : ¬divisibleBlocks.IsRegular := by
   intro h
   obtain ⟨p, q, hpq, hmem⟩ := prime_prefix_collision h
@@ -106,9 +110,10 @@ theorem not_isRegular_divisibleBlocks : ¬divisibleBlocks.IsRegular := by
 /-- **The coprime block language is not regular.** No finite automaton recognizes exactly the
 binary words $0^m1^n$ with $m,n\in\mathbb N$ and $\gcd(m,n)=1$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
-Lecture 3, “Finite-State Machines”, Exercise 3(l), printed p. 22 (PDF p. 57),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 3, Exercise 3(l), p. 22,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks to
+prove nonregularity for coprime block lengths. The proof here includes the cases of zero lengths. -/
 theorem not_isRegular_coprimeBlocks : ¬coprimeBlocks.IsRegular := by
   intro h
   obtain ⟨p, q, hpq, hmem⟩ := prime_prefix_collision h
