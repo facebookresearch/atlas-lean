@@ -157,7 +157,8 @@ theorem nextGeneration_R0_eq (p : Rates) :
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [K, r, newInfectionMatrix, transferMatrix, diseaseFree, reproductionNumber,
-        Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp [hA.ne', hI.ne', hS₀.ne'] <;> ring
+        Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp [hA.ne', hI.ne', hS₀.ne']
+    all_goals ring
   have hK : newInfectionMatrix p * (transferMatrix p)⁻¹ = K := by
     rw [← hKV, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hdet, Matrix.mul_one]
   have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {0, (r : ℂ)} := by
