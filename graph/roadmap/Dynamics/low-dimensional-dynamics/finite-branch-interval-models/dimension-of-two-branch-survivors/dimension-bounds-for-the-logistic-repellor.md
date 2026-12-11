@@ -10,7 +10,7 @@ The second regime gives a strictly positive dimension less than one. These are b
 
 - [Logistic Map](../../../smooth-dynamics/logistic-map-bifurcation/logistic-map.md)
 - [Forward orbit](../../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md)
-- [Hausdorff measure](../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
+- [Hausdorff measure](../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md): for this bounded set the Hausdorff dimension is $\inf\{s\ge0:\mathcal H^s(K_\mu)=0\}$.
 
 ## Proof depends on
 
