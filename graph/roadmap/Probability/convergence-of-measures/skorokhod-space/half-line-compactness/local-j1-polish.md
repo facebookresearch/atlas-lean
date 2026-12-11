@@ -1,10 +1,10 @@
-# Completeness and separability of half-line Skorokhod space
+# Half-line Skorokhod space with Euclidean values is Polish
 
-Let $(E,r)$ be a metric space. If $E$ is separable then $D_E[0,\infty)$ in the local $J_1$ topology is separable. If $r$ is complete then $D_E[0,\infty)$ is complete for the Ethier–Kurtz metric $d$. Thus for a complete separable $(E,r)$, this metric gives a Polish path space.
+Let $d\ge1$ be an integer and let $D^d=D([0,\infty),\mathbb R^d)$ denote the space of càdlàg paths, with $\mathbb R^d$ carrying the maximum norm. There exists a complete metric inducing the local $J_1$ topology on $D^d$, and $D^d$ is separable in that topology. Thus this is a Polish space. This is a statement about existence of a compatible complete metric, not completeness of every compatible metric.
 
 ## Depends on
 
-- [Skorokhod J1 metric on the half-line](local-j1-metric.md)
+- [Local Skorokhod J1 topology on the half-line](local-j1-metric.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
@@ -14,8 +14,8 @@ None.
 
 ## Expansion
 
-Link the density of step paths with rational jump times and values in a countable dense set, and the summable-time-change construction used for completeness.
+State a compatible complete metric and a countable dense class of paths, and identify the metric’s topology with local $J_1$.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Theorem 5.6 and its proof, pp. 121–122.
+- R. J. Williams, [*Summary of results on path spaces and convergence in distribution for stochastic processes*](https://mathweb.ucsd.edu/~williams/courses/m28917/pathspaceconv.pdf), October 2, 2017, §A, (1), p. 3, and §C.1, first paragraph, p. 4.

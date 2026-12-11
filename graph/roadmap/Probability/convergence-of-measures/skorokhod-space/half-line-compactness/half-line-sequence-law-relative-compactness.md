@@ -1,41 +1,34 @@
-# Relative compactness of a sequence of half-line Skorokhod laws
+# Tightness of sequences of Euclidean-valued half-line Skorokhod laws
 
-Let $(E,r)$ be complete and separable, and let $(X_m)_{m\ge1}$ be a sequence of processes with paths in $D_E[0,\infty)$. Their path laws have compact closure in the weak topology on local $J_1$ Borel probability measures if and only if:
+Let $d\ge1$ be an integer and let $(\mu_n)_{n\ge1}$ be Borel probability measures on $D^d=D([0,\infty),\mathbb R^d)$ with the local $J_1$ topology. Write $|\cdot|$ for the maximum norm, $\|x\|_S=\sup_{0\le t\le S}|x(t)|$, and $w'$ for the half-line oscillation modulus. The sequence is tight if and only if for every $S,\eta>0$,
 
-1. For every $\eta>0$ and rational $t\ge0$, some compact $\Gamma_{\eta,t}\subseteq E$ satisfies
+$$
+\lim_{K\to\infty}\limsup_{n\to\infty}\mu_n\{x:\|x\|_S\ge K\}=0,
+\qquad
+\lim_{\delta\downarrow0}\limsup_{n\to\infty}\mu_n\{x:w'(x,\delta,S)\ge\eta\}=0.
+$$
 
-    $$
-    \liminf_{m\to\infty}\mathbb P\bigl(X_m(t)\in\Gamma_{\eta,t}^{\eta}\bigr)\ge1-\eta,
-    $$
-
-    where $\Gamma^{\eta}=\{x\in E:\inf_{y\in\Gamma}r(x,y)<\eta\}$ is the open $\eta$-neighbourhood of a set $\Gamma\subseteq E$.
-
-2. For every $\eta>0$ and $S>0$, some $\delta>0$ satisfies
-
-    $$
-    \limsup_{m\to\infty}\mathbb P\bigl(w'_{\rm EK}(X_m,\delta,S)\ge\eta\bigr)\le\eta.
-    $$
+In place of the first limit one may require, for each rational $t\in[0,S]$, that $\lim_{K\to\infty}\limsup_{n\to\infty}\mu_n\{x:|x(t)|\ge K\}=0$.
 
 ## Depends on
 
-- [Skorokhod J1 metric on the half-line](local-j1-metric.md)
-- [Ethier–Kurtz half-line oscillation modulus](half-line-oscillation-modulus.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
-- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Local Skorokhod J1 topology on the half-line](local-j1-metric.md)
+- [Half-line oscillation modulus for Euclidean-valued paths](half-line-oscillation-modulus.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
-- [Weak topology on probability measures](../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md) (the topology in its opening definition)
+- [Prokhorov’s theorem: tight sets of probability measures are relatively compact](../../prokhorov-theorem-on-a-polish-space.md) (the definition of tightness)
 
 ## Proof depends on
 
-- [Relative compactness of families of laws on half-line Skorokhod space](half-line-family-law-relative-compactness.md)
-- [Regularity of the half-line oscillation modulus](half-line-modulus-regularity.md)
+- [Half-line Skorokhod space with Euclidean values is Polish](local-j1-polish.md)
+- [Vanishing and measurability of the Euclidean half-line oscillation modulus](half-line-modulus-regularity.md)
+- [Relative compactness of Euclidean-valued path families on the half-line](half-line-path-relative-compactness.md)
+- [Prokhorov’s theorem: tight sets of probability measures are relatively compact](../../prokhorov-theorem-on-a-polish-space.md)
 
 ## Expansion
 
-Link tightness of the individual coordinate laws and the finite-initial-segment reduction from the sequence conditions to the uniform family conditions.
+State the compact-set construction from the asymptotic probability bounds, the treatment of a finite initial segment of the laws, and the compact-to-tight direction of Prokhorov’s theorem.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Corollary 7.4, (7.13)–(7.14), pp. 129–130; §1, (1.2), for the notation $\Gamma^{\eta}$.
+- R. J. Williams, [*Summary of results on path spaces and convergence in distribution for stochastic processes*](https://mathweb.ucsd.edu/~williams/courses/m28917/pathspaceconv.pdf), October 2, 2017, §C.1, (4), p. 4, §D.1, Definition D.3 and Theorem D.4, p. 7, and §D.2, Theorem D.7 and its following remark, p. 8. Williams refers to Billingsley (1999), Theorem 16.8, for the proof; the displayed form here is Williams’s.

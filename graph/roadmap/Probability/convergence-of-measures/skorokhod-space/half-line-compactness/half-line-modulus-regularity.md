@@ -1,17 +1,11 @@
-# Regularity of the half-line oscillation modulus
+# Vanishing and measurability of the Euclidean half-line oscillation modulus
 
-Let $(E,r)$ be a metric space. For each $x\in D_E[0,\infty)$ and $S>0$, the function $\delta\mapsto w'_{\rm EK}(x,\delta,S)$ is right-continuous on $(0,\infty)$ and tends to $0$ as $\delta\downarrow0$. If $x_n\to x$ in local $J_1$, then for every $\delta,S,\varepsilon>0$,
-
-$$
-\limsup_{n\to\infty} w'_{\rm EK}(x_n,\delta,S)\le w'_{\rm EK}(x,\delta,S+\varepsilon).
-$$
-
-For each $\delta,S>0$, the map $x\mapsto w'_{\rm EK}(x,\delta,S)$ is Borel measurable in the local $J_1$ topology.
+Let $d\ge1$ be an integer, and give $D([0,\infty),\mathbb R^d)$ the local $J_1$ topology, with the maximum norm on $\mathbb R^d$. For each path $x$ and each $S>0$, the half-line oscillation modulus satisfies $\lim_{\delta\downarrow0}w'(x,\delta,S)=0$. For each $\delta,S>0$, the map $x\mapsto w'(x,\delta,S)$ to $\mathbb R$ is Borel measurable.
 
 ## Depends on
 
-- [Skorokhod J1 metric on the half-line](local-j1-metric.md)
-- [Ethier–Kurtz half-line oscillation modulus](half-line-oscillation-modulus.md)
+- [Local Skorokhod J1 topology on the half-line](local-j1-metric.md)
+- [Half-line oscillation modulus for Euclidean-valued paths](half-line-oscillation-modulus.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
@@ -20,8 +14,8 @@ None.
 
 ## Expansion
 
-Link the small-oscillation partitions for a single càdlàg path, the time-change characterization of local convergence and its partition transport estimate, and the measurable passage from the one-sided horizon bounds.
+State the small-oscillation partition lemma for a single càdlàg path and the measurability of the infimum over admissible partitions.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Lemma 6.2(a)–(c), (6.4)–(6.6), p. 123.
+- R. J. Williams, [*Summary of results on path spaces and convergence in distribution for stochastic processes*](https://mathweb.ucsd.edu/~williams/courses/m28917/pathspaceconv.pdf), October 2, 2017, §C.2, Proposition C.2, p. 6.

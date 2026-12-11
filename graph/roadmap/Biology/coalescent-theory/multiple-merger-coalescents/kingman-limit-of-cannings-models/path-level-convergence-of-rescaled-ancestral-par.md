@@ -16,7 +16,7 @@ Proof of the bound:
 
 - [Under Möhle–Sagitov, transition matrices converge to Kingman's](tendsto-ancestral-matrix-pow.md)
 - [Finite-dimensional distributions](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
-- [Skorokhod J1 metric on the half-line](../../../../Probability/convergence-of-measures/skorokhod-space/half-line-compactness/local-j1-metric.md)
+- [Local Skorokhod J1 topology on the half-line](../../../../Probability/convergence-of-measures/skorokhod-space/half-line-compactness/local-j1-metric.md)
 
 ## Proof depends on
 
@@ -30,5 +30,5 @@ Proof of the bound:
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), <https://doi.org/10.1002/9780470316658> (Skorokhod convergence of jump processes).
+- N. Freeman and J. M. Swart, [*Skorokhod’s topologies on path space*](https://alea.impa.br/articles/v23/23-34.pdf), ALEA 23 (2026), 919–961, §1.7, Lemma 1.17, for the local Skorokhod topology.
 - M. Möhle and S. Sagitov, A classification of coalescent processes for haploid exchangeable population models, *Ann. Probab.* 29 (2001), 1547–1562, <https://doi.org/10.1214/aop/1015345761> (limit).

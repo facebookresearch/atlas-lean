@@ -1,33 +1,27 @@
-# Relative compactness of path families on the half-line
+# Relative compactness of Euclidean-valued path families on the half-line
 
-Let $(E,r)$ be a complete metric space and $A\subseteq D_E[0,\infty)$. The closure of $A$ in the local $J_1$ topology is compact if and only if both conditions hold:
+Let $d\ge1$ be an integer and give $D^d=D([0,\infty),\mathbb R^d)$ the local $J_1$ topology. Write $|\cdot|$ for the maximum norm and $\|x\|_S=\sup_{0\le t\le S}|x(t)|$. For $A\subseteq D^d$, its closure is compact if and only if for every $S>0$ both conditions hold:
 
-1. For every rational $t\ge0$, there is a compact $\Gamma_t\subseteq E$ such that $x(t)\in\Gamma_t$ for every $x\in A$.
-2. For every $S>0$,
+1. $\sup_{x\in A}\|x\|_S<\infty$.
+2. $\lim_{\delta\downarrow0}\sup_{x\in A}w'(x,\delta,S)=0$.
 
-    $$
-    \lim_{\delta\downarrow0}\sup_{x\in A} w'_{\rm EK}(x,\delta,S)=0.
-    $$
-
-The supremum here is of nonnegative oscillations, with value zero for an empty family. The criterion is for the half-line modulus, not the [endpoint-aware modulus](../endpoint-aware-modulus-w-t-of-finite-valued-cadl.md), whose last interval is closed at a prescribed terminal time.
+In condition 1 one may instead require that $\sup_{x\in A}|x(t)|<\infty$ for each rational $t\in[0,S]$. Suprema here are of nonnegative quantities, with value zero for the empty family. Condition 2 uses the [half-open half-line modulus](half-line-oscillation-modulus.md), not the [endpoint-aware modulus](../endpoint-aware-modulus-w-t-of-finite-valued-cadl.md) whose last interval is closed at a prescribed terminal time.
 
 ## Depends on
 
-- [Skorokhod J1 metric on the half-line](local-j1-metric.md)
-- [Ethier–Kurtz half-line oscillation modulus](half-line-oscillation-modulus.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+- [Local Skorokhod J1 topology on the half-line](local-j1-metric.md)
+- [Half-line oscillation modulus for Euclidean-valued paths](half-line-oscillation-modulus.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
-- [Completeness and separability of half-line Skorokhod space](local-j1-polish.md)
-- [Compact closure of step paths with uniformly separated jumps](half-line-separated-step-compactness.md)
-- [Regularity of the half-line oscillation modulus](half-line-modulus-regularity.md)
+- [Half-line Skorokhod space with Euclidean values is Polish](local-j1-polish.md)
+- [Vanishing and measurability of the Euclidean half-line oscillation modulus](half-line-modulus-regularity.md)
 
 ## Expansion
 
-Link the compact containment of the values of a compact path family (Remark 6.4 and Problem 16), and the approximation in the half-line metric by the separated step classes with coefficients sampled at rational times.
+State the compact step-path approximation with values in a bounded region, and the estimates for the rational-time version of the boundedness hypothesis.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986; 2005 reprint), Chapter 3, Theorem 6.3, (6.7), and proof, pp. 123–124.
+- R. J. Williams, [*Summary of results on path spaces and convergence in distribution for stochastic processes*](https://mathweb.ucsd.edu/~williams/courses/m28917/pathspaceconv.pdf), October 2, 2017, §C.1, (4), p. 4, and §C.2, Proposition C.3 and its following remark, p. 6.

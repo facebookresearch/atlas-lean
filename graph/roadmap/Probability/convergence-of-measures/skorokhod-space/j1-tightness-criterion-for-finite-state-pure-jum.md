@@ -12,19 +12,20 @@ The jump-separation condition cannot be dropped. The deterministic pulses $x_m=\
 
 ## Depends on
 
-- [Skorokhod J1 metric on the half-line](half-line-compactness/local-j1-metric.md)
+- [Local Skorokhod J1 topology on the half-line](half-line-compactness/local-j1-metric.md)
 - [Endpoint-aware modulus for finite-valued càdlàg paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 
 ## Proof depends on
 
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../prokhorov-theorem-on-a-polish-space.md)
-- [Relative compactness of a sequence of half-line Skorokhod laws](half-line-compactness/half-line-sequence-law-relative-compactness.md)
+- [Tightness of sequences of Euclidean-valued half-line Skorokhod laws](half-line-compactness/half-line-sequence-law-relative-compactness.md)
 
 ## Expansion
 
-A proof page must establish: tightness from the jump-separation condition; Prokhorov's theorem on the Polish space $D([0,\infty),E)$, so that every subsequence has a further subsequence converging in law to some $Y$; equality of the finite-dimensional distributions of $Y$ and $X$ at the times of $T_0$ that are not fixed discontinuities of $Y$, which are dense; determination of the law by those times, where the cited determination on $[0,T]$ must be transferred to $[0,\infty)$ through restriction maps; and the three counterexamples.
+State the finite-state embedding into real-valued half-line path space and the endpoint-aware tightness transfer. State the limit-identification argument from the given dense set of times, including how to handle fixed discontinuities of a subsequential limit, and the determination of half-line path laws by finite-dimensional distributions. Formalize the separating examples.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), Chapter 3 (Skorokhod topology; convergence in distribution in $D_E[0,\infty)$).
+- N. Freeman and J. M. Swart, [*Skorokhod’s topologies on path space*](https://alea.impa.br/articles/v23/23-34.pdf), ALEA 23 (2026), 919–961, §1.7, Lemma 1.17, for the local topology.
+- R. J. Williams, [*Summary of results on path spaces and convergence in distribution for stochastic processes*](https://mathweb.ucsd.edu/~williams/courses/m28917/pathspaceconv.pdf), October 2, 2017, §§C.1 and D.2, pp. 4–5 and 8, for the Euclidean path-law setup and tightness ingredient.
