@@ -1,20 +1,15 @@
 # Cyclic compositions with an even or odd number of parts
 
-For a set $A$ of allowed
-part sizes, write $J(x)=\sum_{j\in A,\ j>0}x^j$. The cyclic compositions, counted up to
-rotation, with an even or odd number of parts have respective generating functions
+Let $A \subseteq \mathbb{N}$ and let $j_A(x) = \sum_{a \in A,\, a \ge 1} x^a \in \mathbb{Q}[[x]]$ and $L_{2,s}(y) = \sum_{r \ge 1,\ r \equiv s \pmod 2} y^r / r \in \mathbb{Q}[[y]]$. Let $d_A(2, q; n)$ be the number of cyclic compositions of $n$ with all parts in $A$ and a number of parts congruent to $q$ modulo $2$, and let $\varphi$ be Euler's totient function. For every natural number $n$, in $\mathbb{Q}$, with $k$ running over positive divisors of $n$,
 
-$$h^A_{2,0}(x)=\tfrac12\sum_{k\ge1}\frac{\varphi(k)}k\log\frac1{1-J(x^k)^2}
-+\tfrac12\sum_{r\ge1}\frac{\varphi(2r)}{2r}\log\frac{1+J(x^{2r})}{1-J(x^{2r})},$$
+$$d_A(2, 0; n) = \frac{1}{2} \sum_{k \mid n} \frac{\varphi(k)}{k} \cdot 2\, [x^{n/k}]\, L_{2,0}\bigl(j_A(x)\bigr) + \frac{1}{2} \sum_{\substack{k \mid n \\ k \text{ even}}} \frac{\varphi(k)}{k} \cdot 2\, [x^{n/k}]\, L_{2,1}\bigl(j_A(x)\bigr)$$
 
+and
 
+$$d_A(2, 1; n) = \frac{1}{2} \sum_{\substack{k \mid n \\ k \text{ odd}}} \frac{\varphi(k)}{k} \cdot 2\, [x^{n/k}]\, L_{2,1}\bigl(j_A(x)\bigr).$$
 
-$$h^A_{2,1}(x)=\tfrac12\sum_{r\ge0}\frac{\varphi(2r+1)}{2r+1}
-\log\frac{1+J(x^{2r+1})}{1-J(x^{2r+1})}.$$
-
-At degree $n$ these are divisor sums, with $\log(1/(1-y^2))=2L_{2,0}(y)$ and
-$\log((1+y)/(1-y))=2L_{2,1}(y)$. Both counts at $n=0$ vanish.
+Since $2 L_{2,0}(y) = \log \frac{1}{1 - y^2}$ and $2 L_{2,1}(y) = \log \frac{1 + y}{1 - y}$, these are the coefficients of Bowman's logarithmic generating functions for cyclic compositions with an even and with an odd number of parts. For $n = 0$ all sums are empty and both counts are $0$.
 
 ## Sources
 
-- J. P. Bowman, *Compositions with an Odd Number of Parts, and Other Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6, [Corollary 6, p. 11](https://cs.uwaterloo.ca/journals/JIS/VOL27/Bowman/bowman4.pdf#page=11); Theorem 3 and Remark 4, p. 9, give the residue series.
+- Joshua P. Bowman, *Compositions with an Odd Number of Parts, and Other Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6, Corollary 6.
