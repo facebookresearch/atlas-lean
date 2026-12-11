@@ -15,9 +15,11 @@ public import Mathlib.FieldTheory.Perfect
 /-!
 # Duality between subfield subcodes and trace codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.3(1), p. 263.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.3(1), p. 263. For finite fields the exercise
+asks to identify the dual of the subfield subcode with the trace of the dual. Here that
+equality is proved for any finite separable extension of fields.
 -/
 
 public section
