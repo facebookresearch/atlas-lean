@@ -26,7 +26,9 @@ all centered real statistics $h,g$ under $pW$. Thus the smallest contraction con
 smallest squared-correlation bound, including when all input or output statistics are constant.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Theorem 33.12(c) and its proof, p. 640, for full-support marginals.
+of August 16, 2024, Theorem 33.12(c) and its proof, p. 640, identify the finite-alphabet Pearson
+contraction coefficient with the supremum of squared correlations. This formalization gives the
+division-free bound for each nonnegative constant and includes zero-variance statistics.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem chi_square_maximal_correlation {X Y : Type*} [Fintype X] [Fintype Y]
     (p : X → ℝ) (W : X → Y → ℝ) (hp : ∀ x, 0 < p x) (pn : ∑ x, p x = 1)
