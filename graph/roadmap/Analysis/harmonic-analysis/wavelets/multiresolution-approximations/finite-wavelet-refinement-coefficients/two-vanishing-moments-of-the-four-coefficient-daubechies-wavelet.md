@@ -16,13 +16,13 @@ $$\int_{\mathbb R}\psi(x)\,dx=0,\qquad \int_{\mathbb R}x\psi(x)\,dx=0.$$
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
-## Proof depends on
+## Expansion
 
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the scaling function has compact support. With $d_k=(-1)^k c_{1-k}$, substituting $y=2x-k$ in the finite sum reduces the two checks to $\sum_k d_k=0$ and $\sum_k k d_k=0$. Both follow by inserting the four listed coefficients.
+Attach a justification of the two vanishing moments asserted for the four-coefficient choice following (7.62), §7.6, p. 181.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=34), §7.6, (7.58), p. 180, and (7.62) with the four coefficients and the choice $p=2$, printed p. 181. Compact support of the scaling function is stated in the last paragraph of p. 181; the two finite-sum checks above spell out the stated moment property.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=34), §7.6, (7.58), p. 180, and (7.62) with the four coefficients and the choice $p=2$, printed p. 181. The text states that this choice has two vanishing moments; it does not work out the moment calculation there.
 
 ## Related topics
 
