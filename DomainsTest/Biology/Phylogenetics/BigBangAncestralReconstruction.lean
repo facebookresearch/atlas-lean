@@ -22,5 +22,5 @@ example : (∑ i : Fin 2, Real.cos (Real.pi * (fun _ : Fin 2 ↦ (0 : ℝ)) i) /
 example (δ : ℝ) (hδ : 0 < δ) :
     ∃ d : ℝ → Ioo (0 : ℝ) 1, Measurable d ∧
       ∀ x (ρ : Ioo (0 : ℝ) 1), dist (d x : ℝ) ρ ≤ 2 * dist x ρ + 3 * δ := by
-  letI : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num⟩⟩
+  let : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num⟩⟩
   exact exists_measurable_score_decoder Subtype.val hδ

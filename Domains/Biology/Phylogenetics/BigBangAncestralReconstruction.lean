@@ -13,6 +13,9 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Tactic
 
@@ -163,6 +166,150 @@ theorem boundedBrownian_positiveProbability_outside (k : ℕ) :
       (by nlinarith [mul_lt_mul_of_pos_left (show x i < 1 by linarith [(hxi i).2]) Real.pi_pos])]
     field_simp
   simp only [heq] at hmem
-  exact (not_le_of_gt (one_lt_boundedBrownian_correctedMean x fun i ↦ ⟨(hxi i).1.le, (hxi i).2⟩)) hmem.2
+  have hgt := one_lt_boundedBrownian_correctedMean x fun i ↦ ⟨(hxi i).1.le, (hxi i).2⟩
+  exact hgt.not_ge hmem.2
+
+open scoped ProbabilityTheory ENNReal
+
+/-- A bounded nested rooted phylogeny in lineage coordinates. Tree `n` contains the first `n`
+leaves. `path i s` is the point on lineage `i` at depth `min s (height i)` and is the leaf
+itself past its tip. Distinct lineages agree up to and including their last common depth
+`split i j`, which is nonnegative and strictly below both tips. Heights are bounded by `H`.
+
+Sources: Vu et al., Section 2 and Definition 2.1, doi:10.1007/s00285-023-01922-8. -/
+structure LineageTree (V : Type*) where
+  /-- Uniform upper bound on root-to-tip distances. -/
+  H : ℝ
+  /-- Distance from the common root to a labelled leaf. -/
+  height : ℕ → ℝ
+  /-- Distance from the root to the last common point of two lineages. -/
+  split : ℕ → ℕ → ℝ
+  /-- Points of the root-to-tip path, held at the tip after reaching it. -/
+  path : ℕ → ℝ → V
+  /-- Depth of each point in the geometric tree. -/
+  depth : V → ℝ
+  height_pos : ∀ i, 0 < height i
+  height_le : ∀ i, height i ≤ H
+  split_nonneg : ∀ i j, 0 ≤ split i j
+  split_comm : ∀ i j, split i j = split j i
+  split_lt : ∀ {i j}, i ≠ j → split i j < height i
+  depth_path : ∀ i s, 0 ≤ s → depth (path i s) = min s (height i)
+  stopped : ∀ i s, height i ≤ s → path i s = path i (height i)
+  same_path : ∀ {i j}, i ≠ j → ∀ s, 0 ≤ s → (path i s = path j s ↔ s ≤ split i j)
+
+variable {V S Ω : Type*}
+
+/-- In a nested lineage tree, the big bang condition means that, at each fixed positive
+cut depth `s`, the number of distinct truncated endpoints among the first `n` leaves tends
+to infinity as `n → ∞`. A leaf shorter than `s` counts as its own truncated endpoint.
+
+Sources: Vu et al., Definition 2.1, doi:10.1007/s00285-023-01922-8. -/
+noncomputable def LineageTree.BigBang (T : LineageTree V) : Prop := by
+  classical
+  exact ∀ s : ℝ, 0 < s → Tendsto
+    (fun n ↦ ((Finset.range n).image (fun i ↦ T.path i s)).card) atTop atTop
+
+private theorem cut_growth_iff (f : ℕ → V) [DecidableEq V] :
+    Tendsto (fun n ↦ ((Finset.range n).image f).card) atTop atTop ↔ (range f).Infinite := by
+  classical
+  constructor
+  · intro h hf
+    obtain ⟨n, hn⟩ := ((tendsto_atTop.1 h) (hf.toFinset.card + 1)).exists
+    have hle : (Finset.image f (Finset.range n)).card ≤ hf.toFinset.card := by
+      apply Finset.card_le_card
+      intro v hv
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hv
+      exact hf.mem_toFinset.mpr (mem_range_self _)
+    omega
+  · intro h
+    rw [tendsto_atTop]
+    intro k
+    obtain ⟨a, ha, hk⟩ := h.exists_subset_card_eq k
+    let pick (v : V) : ℕ := if hv : v ∈ range f then hv.choose else 0
+    have hp {v} (hv : v ∈ a) : f (pick v) = v := by simp [pick, ha hv, (ha hv).choose_spec]
+    obtain ⟨N, hN⟩ := (a.image pick).exists_nat_subset_range
+    filter_upwards [eventually_ge_atTop N] with n hn
+    rw [← hk]
+    apply Finset.card_le_card
+    intro v hv
+    exact Finset.mem_image.mpr ⟨pick v, Finset.range_mono hn (hN (Finset.mem_image_of_mem _ hv)),
+      hp hv⟩
+
+/-- For a nested lineage tree, root-indexed laws `P` on a common sample space and observed
+node states `Y`, a consistent reconstruction is one measurable function of the first `n`
+leaf states for each `n`. Under each root `ρ` its output must converge in measure to `ρ`;
+the same functions are used for all roots. The sample at `n = 0` is immaterial.
+
+Sources: Vu et al., Section 2 and Definition 3.1, doi:10.1007/s00285-023-01922-8. -/
+def LineageTree.Reconstructible [MeasurableSpace Ω] [MeasurableSpace S] [MetricSpace S]
+    (T : LineageTree V) (P : S → Measure Ω) (Y : V → Ω → S) : Prop :=
+  ∃ d : (n : ℕ) → (Fin n → S) → S, (∀ n, Measurable (d n)) ∧ ∀ ρ,
+    TendstoInMeasure (P ρ) (fun n ω ↦ d n (fun i ↦ Y (T.path i (T.height i)) ω)) atTop
+      (fun _ ↦ ρ)
+
+/-- On a nested tree, assume that whenever the union of the cut endpoints at a positive
+height is finite, its joint state laws for two distinct roots are not mutually singular.
+Assume also that at every such cut the first `n` leaf states are obtained from the cut states
+by a Markov kernel independent of the root. For probability laws `P` and measurable node
+states `Y` in a metric Borel state space, the existence of a consistent estimator then
+implies the big bang condition. Nonsingularity is the positive common-density-mass
+interpretation of overlap in (A2); intersecting topological supports alone do not express it.
+
+Sources: Vu et al., Theorem 3.2 and formula (3.1), doi:10.1007/s00285-023-01922-8. -/
+theorem LineageTree.bigBang_of_reconstructible [MeasurableSpace Ω] [MetricSpace S]
+    [MeasurableSpace S] [BorelSpace S] (T : LineageTree V) (P : S → Measure Ω)
+    [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : V → Ω → S) (hY : ∀ v, Measurable (Y v))
+    (hcut : ∀ s : ℝ, 0 < s → (range (fun i ↦ T.path i s)).Finite →
+      let C := range (fun i ↦ T.path i s)
+      let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
+      (∃ a b : S, a ≠ b ∧ ¬ (Q a).MutuallySingular (Q b)) ∧
+        ∀ n, ∃ K : Kernel (C → S) (Fin n → S), IsMarkovKernel K ∧ ∀ ρ,
+          (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω) = K ∘ₘ Q ρ)
+    (h : T.Reconstructible P Y) : T.BigBang := by
+  classical
+  obtain ⟨d, hd, hlim⟩ := h
+  intro s hs
+  apply (cut_growth_iff _).mpr
+  intro hfin
+  obtain ⟨⟨a, b, hab, hns⟩, hK⟩ := hcut s hs hfin
+  let C := range (fun i ↦ T.path i s)
+  let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
+  have hqm : Measurable (fun ω (v : C) ↦ Y v ω) := measurable_pi_lambda _ fun v ↦ hY v
+  haveI (ρ : S) : IsProbabilityMeasure (Q ρ) := Measure.isProbabilityMeasure_map hqm.aemeasurable
+  let ν := Q a ⊓ Q b
+  have hn : ν ≠ 0 := fun he ↦ hns (Measure.mutuallySingular_iff_disjoint.mpr (disjoint_iff.mpr he))
+  haveI : IsFiniteMeasure ν := isFiniteMeasure_of_le (Q a) inf_le_left
+  haveI : NeZero ν := ⟨hn⟩
+  let ε := dist a b / 2
+  have hε : 0 < ε := half_pos (dist_pos.mpr hab)
+  let err (ρ : S) (n : ℕ) := {z : Fin n → S | ε ≤ dist (d n z) ρ}
+  have hme (ρ : S) (n : ℕ) : MeasurableSet (err ρ n) := measurableSet_le measurable_const
+    ((hd n).dist measurable_const)
+  let leaf (n : ℕ) := fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω
+  have hm (n : ℕ) : Measurable (leaf n) := measurable_pi_lambda _ fun i ↦ hY _
+  have bound (n : ℕ) : ν univ ≤ P a (leaf n ⁻¹' err a n) + P b (leaf n ⁻¹' err b n) := by
+    obtain ⟨K, hK₁, hmap⟩ := hK n
+    letI := hK₁
+    have dom (ρ : S) (hle : ν ≤ Q ρ) :
+        (K ∘ₘ ν) (err ρ n) ≤ P ρ (leaf n ⁻¹' err ρ n) := by
+      rw [← Measure.map_apply (hm n) (hme ρ n), hmap,
+        Measure.bind_apply (hme ρ n) K.aemeasurable, Measure.bind_apply (hme ρ n) K.aemeasurable]
+      exact lintegral_mono' hle (fun _ ↦ le_rfl)
+    have cover : univ ⊆ err a n ∪ err b n := by
+      intro z _
+      by_contra! hz
+      have ha : dist (d n z) a < ε := lt_of_not_ge (fun h ↦ hz (Or.inl h))
+      have hb : dist (d n z) b < ε := lt_of_not_ge (fun h ↦ hz (Or.inr h))
+      dsimp [ε] at ha hb
+      linarith [dist_triangle a (d n z) b, dist_comm a (d n z)]
+    calc
+      ν univ = (K ∘ₘ ν) univ := by simp [Measure.bind_apply MeasurableSet.univ K.aemeasurable]
+      _ ≤ (K ∘ₘ ν) (err a n ∪ err b n) := measure_mono cover
+      _ ≤ _ := (measure_union_le _ _).trans (add_le_add (dom a inf_le_left) (dom b inf_le_right))
+  have herr (ρ : S) : Tendsto (fun n ↦ P ρ (leaf n ⁻¹' err ρ n)) atTop (𝓝 0) :=
+    tendstoInMeasure_iff_dist.mp (hlim ρ) ε hε
+  have hzero : ν univ ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds
+    (by simpa using (herr a).add (herr b)) bound
+  exact (measure_univ_pos (μ := ν)).not_ge hzero
 
 end Phylogenetics.AncestralState
