@@ -777,8 +777,7 @@ private theorem matches_vertices {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches 
   rw [show e v = 0 ↔ v = 0 from
     ⟨fun hv => e.injective (hv.trans h.root.symm), fun hv => hv ▸ h.root⟩]
 
-private theorem matches_symm {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) :
-    q.Matches e.symm p := by
+private theorem matches_symm {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) : q.Matches e.symm p := by
   refine ⟨by simpa only [h.root] using e.symm_apply_apply 0, by simp [h.tip], ?_, ?_⟩
   · intro v; obtain ⟨t, rfl⟩ := e.surjective v; simpa using (h.inside t).symm
   · intro a ha b hb
@@ -852,8 +851,7 @@ private theorem Tracks.step {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F 
       exact (hh.order c (by simp [Route.vertices, hc p hp]) v (by simp [Route.vertices, hv])).symm
 
 private theorem Tracks.steps {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G)
-    (hs : Steps F F') :
-    ∃ G', Steps G G' ∧ Tracks e F' G' := by
+    (hs : Steps F F') : ∃ G', Steps G G' ∧ Tracks e F' G' := by
   induction hs with
   | refl => exact ⟨G, .refl, h⟩
   | tail _ hstep ih =>
@@ -874,11 +872,11 @@ private theorem Tracks.restrict {F G : Family} {e : ℕ ≃ ℕ} (i : Tracks e F
       obtain ⟨p, hp, hh⟩ := i.back q hq₀
       exact ⟨p, Finset.mem_filter.mpr ⟨hp, (hYZ _).mpr (hh.tip ▸ ht)⟩, hh⟩
   obtain ⟨H, hs, hi⟩ := h.steps (nf_spec _).1
-  have hnorm : Normal H := by
-    intro K hK
+  have hnorm : Normal H := fun K hK => by
     obtain ⟨_, hh, _⟩ := hi.reverse.step hK
     exact (nf_spec _).2 _ hh
-  exact (nf_unique hs hnorm).symm ▸ hi
+  change Tracks e (nf (select F Y)) (nf (select G Z))
+  rwa [nf_unique hs hnorm]
 
 /-- The directed graph of a finite path presentation has as vertices exactly the coordinates
 occurring on a path (including root and tips), and as arcs the consecutive pairs on paths.
@@ -982,16 +980,10 @@ Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lem
 @[no_expose] noncomputable def LeafIsomorphism.restrictTo {X : Type*} {N M : LabelledNetwork X}
     (i : LeafIsomorphism N M) (Y : Finset X) (hY : Y.Nonempty) :
     LeafIsomorphism (N.induce Y hY) (M.induce Y hY) := by
-  let A := Y.image (fun x => (N.label x).val)
-  let B := Y.image (fun x => (M.label x).val)
-  have hAB (v : ℕ) : v ∈ A ↔ i.vertex v ∈ B := by
-    constructor
-    · intro hv; obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hv
-      exact Finset.mem_image.mpr ⟨x, hx, (i.leaves x).symm⟩
-    · intro hv; obtain ⟨x, hx, he⟩ := Finset.mem_image.mp hv
-      exact Finset.mem_image.mpr ⟨x, hx, i.vertex.injective ((i.leaves x).trans he)⟩
-  have tr : Tracks i.vertex N.paths M.paths := ⟨i.root, i.forth, i.back⟩
-  have hr := tr.restrict hAB
+  have hAB (v : ℕ) : v ∈ Y.image (fun x => (N.label x).val) ↔
+      i.vertex v ∈ Y.image (fun x => (M.label x).val) := by
+    simp only [Finset.mem_image, ← i.leaves, i.vertex.injective.eq_iff]
+  have hr := (show Tracks i.vertex N.paths M.paths from ⟨i.root, i.forth, i.back⟩).restrict hAB
   exact ⟨i.vertex, i.root, fun x => i.leaves x.val, hr.forth, hr.back⟩
 
 /-- Two networks on the same taxon type are network-equivalent when their restrictions to
