@@ -9,3 +9,4 @@
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](mem-sobolev-wk.md)
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](mem-holder.md)
 - [Sobolev embedding theorem (Morrey regime)](sobolev-embedding.md)
+- [Lipschitz representatives and gradient length](lipschitz-representatives-and-gradient-length/README.md)
