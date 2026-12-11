@@ -546,7 +546,7 @@ private theorem reachable_of_le {a b : L} (hab : a ≠ b) {x : Fin (2 * E.length
     rcases Nat.eq_or_lt_of_le hxk with hxk | hxk
     · have : x = ⟨k, hk⟩ := Fin.ext hxk
       rw [this]
-      exact Reachable.refl _
+      exact Reachable.refl _ _
     · obtain ⟨j, hj, hxj⟩ := exists_findDown_eq_some (p := sameClass n E k)
         (sameClass_eq_true.2 ⟨hx, hkval.symm⟩) hxk
       have hj' : prevDart n E k = some j := hj

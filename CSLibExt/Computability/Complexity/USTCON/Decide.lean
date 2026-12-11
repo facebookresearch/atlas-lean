@@ -23,13 +23,13 @@ vertex whose base is a valid dart of value `t`.
 * `reingoldDecideAux H hd c₀ B`: the procedure with the size parameters `ℓ = numLevels d c₀ B`
   and `M = walkLength d c₀ B` computed from a bound `B` on the number of edges and the constant
   `c₀` of the spectral-gap bound for connected graphs; `reingoldDecide` takes `B = |E|`.
-* `reingoldDecideAux_iff`: for every `B ≥ |E|`, the procedure accepts exactly the yes-instances
-  (`ustconSpec`).
+* `reingoldDecideAux_iff`: for every `c₀ ≥ 2` and `B ≥ |E|`, the procedure accepts exactly the
+  yes-instances (`ustconSpec`); `reingoldDecide_iff` is the case `B = |E|`.
 
 Everything the procedure stores is a dart index below `2 |E|`, `ℓ` digits below `d⁴` and a label
 sequence of `M` labels below `d²`; instance numbers are only compared (`dartValid`,
-`dartValue`), never stored. The two spectral facts of the argument are hypotheses of
-`reingoldDecideAux_iff` (see `exists_walkEnd_reingoldFamily`).
+`dartValue`), never stored. The constant `c₀` of the parameters must be at least `2`, the constant
+of the spectral-gap bound `isNDLambdaGraph_of_reachable_of_loop`.
 -/
 
 @[expose] public section
@@ -112,19 +112,11 @@ def reingoldDecide (H : RotationMap (Fin (d ^ 4)) (Fin d)) (hd : 2 ≤ d) (c₀ 
   reingoldDecideAux H hd c₀ i.2.1.length i
 
 /-- **Correctness of Reingold's procedure.** Let `H` be a `(d⁴, d, 1/16)`-graph with `2 ≤ d` and
-`c₀ > 0` a constant for which the spectral facts `hconn` and `hwalk` hold (stated as in
-`exists_walkEnd_reingoldFamily`). Then for every instance `i = (n, E, s, t)` and every
-`B ≥ |E|`, `reingoldDecideAux H hd c₀ B i = true` iff `ustconSpec i`. -/
+`c₀ ≥ 2`. Then for every instance `i = (n, E, s, t)` and every `B ≥ |E|`,
+`reingoldDecideAux H hd c₀ B i = true` iff `ustconSpec i` (O. Reingold, J. ACM 55 (2008),
+Article 17, Theorem 4.1, without the space bound). -/
 theorem reingoldDecideAux_iff (H : RotationMap (Fin (d ^ 4)) (Fin d)) (hd : 2 ≤ d)
-    (hH : H.IsNDLambdaGraph (1 / 16)) {c₀ : ℕ} (hc₀ : 0 < c₀)
-    (hconn : ∀ {W : Type} [Fintype W] [Nonempty W] [DecidableEq W]
-      (G : RotationMap W (Fin d × Fin d)), (∀ a b, G.Reachable a b) →
-        (∀ w, ∃ l, G.rot (w, l) = (w, l)) →
-          G.IsNDLambdaGraph
-            (1 - 1 / ((c₀ * Fintype.card (Fin d × Fin d) * Fintype.card W ^ 2 : ℕ) : ℝ)))
-    (hwalk : ∀ {W : Type} [Fintype W] [DecidableEq W] (G : RotationMap W (Fin d × Fin d))
-      (lam : ℝ) (m : ℕ), G.IsNDLambdaGraph lam → lam ^ m * Fintype.card W < 1 →
-        ∀ a b, ∃ ls : List (Fin d × Fin d), ls.length = m ∧ G.walkEnd a ls = b)
+    (hH : H.IsNDLambdaGraph (1 / 16)) {c₀ : ℕ} (hc₀ : 2 ≤ c₀)
     (i : ℕ × List (ℕ × ℕ) × ℕ × ℕ) {B : ℕ} (hB : i.2.1.length ≤ B) :
     reingoldDecideAux H hd c₀ B i = true ↔ ustconSpec i := by
   obtain ⟨n, E, s, t⟩ := i
@@ -150,11 +142,11 @@ theorem reingoldDecideAux_iff (H : RotationMap (Fin (d ^ 4)) (Fin d)) (hd : 2 �
   · rintro ⟨x, hx, y, hy, hyt, hr⟩
     simp only [hx, x.2, ↓reduceDIte]
     have hm : 2 * E.length ≤ 2 * B := by omega
-    have hN : c₀ * Fintype.card (Fin d × Fin d) * Fintype.card (Fin (2 * E.length)) ^ 2 ≤
+    have hN : 2 * Fintype.card (Fin d × Fin d) * Fintype.card (Fin (2 * E.length)) ^ 2 ≤
         c₀ * d ^ 2 * (2 * B) ^ 2 := by
       simp only [Fintype.card_prod, Fintype.card_fin]
       rw [← sq]
-      exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hm 2)
+      exact Nat.mul_le_mul (Nat.mul_le_mul_right _ hc₀) (Nat.pow_le_pow_left hm 2)
     have hM : Fintype.card (Fin (2 * E.length)) * Fintype.card (Fin (d ^ 4)) ^ numLevels d c₀ B <
         2 ^ walkLength d c₀ B := by
       simp only [Fintype.card_fin, walkLength]
@@ -165,10 +157,17 @@ theorem reingoldDecideAux_iff (H : RotationMap (Fin (d ^ 4)) (Fin d)) (hd : 2 �
         _ < 2 ^ (Nat.clog 2 (2 * B * (d ^ 4) ^ numLevels d c₀ B) + 1) :=
           Nat.pow_lt_pow_right (by norm_num) (by omega)
     obtain ⟨ls, hlen, hls⟩ := exists_walkEnd_reingoldFamily (e := labelEquiv d) hH le_rfl
-      (fun v => ⟨_, dartGraph_rot_loop (lab0_ne_lab1 hd) v⟩) hc₀ hconn hwalk
+      (fun v => ⟨_, dartGraph_rot_loop (lab0_ne_lab1 hd) v⟩)
       (N := c₀ * d ^ 2 * (2 * B) ^ 2) (t := numLevels d c₀ B) (m := walkLength d c₀ B) hN le_rfl
       hM hr ⟨0, pow_pos (by omega) 4⟩
     refine List.any_eq_true.2 ⟨ls, mem_labelLists mem_allLabels hlen, ?_⟩
     simp only [Fin.eta, hls, ReingoldVertex.base_mk, hy, hyt, beq_self_eq_true, Bool.and_self]
+
+/-- **Correctness of Reingold's procedure with `B = |E|`.** For a `(d⁴, d, 1/16)`-graph `H` with
+`2 ≤ d` and `c₀ ≥ 2`, `reingoldDecide H hd c₀ i = true` iff `ustconSpec i`. -/
+theorem reingoldDecide_iff (H : RotationMap (Fin (d ^ 4)) (Fin d)) (hd : 2 ≤ d)
+    (hH : H.IsNDLambdaGraph (1 / 16)) {c₀ : ℕ} (hc₀ : 2 ≤ c₀) (i : ℕ × List (ℕ × ℕ) × ℕ × ℕ) :
+    reingoldDecide H hd c₀ i = true ↔ ustconSpec i :=
+  reingoldDecideAux_iff H hd hH hc₀ i le_rfl
 
 end Cslib.Complexity.USTCON
