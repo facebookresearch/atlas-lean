@@ -51,10 +51,12 @@ private lemma pool_sum (p : Finset I) (updates : List (I × ℕ)) :
     simp only [List.map_cons, List.sum_cons, ih, freq, sum_add_distrib]
     by_cases h : ju.1 ∈ p <;> simp [h]
 
-/-- **Counter invariant.** Given finite item pools $P_r$ indexed by a type $R$ and a list of
-nonnegative integer updates to items with decidable equality, the counter for test $r$ equals
-the sum of the frequencies of its items. An item's frequency is the sum of the weights of all
-updates bearing its identifier.
+/-- **Counter invariant.** Let $I$ be an item type with decidable equality and let $R$ index
+tests, each test $r$ having a finite pool $P_r\subseteq I$. Given a list of updates $(j,u)$,
+each an item $j$ with a natural-number weight $u$, let the counters $C_r$ start at zero and let
+each update add $u$ to every $C_r$ with $j\in P_r$. Write $f_i$ for the frequency of item $i$,
+the sum of the weights of all updates bearing identifier $i$. Then, after all updates,
+$C_r=\sum_{i\in P_r} f_i$ for every test $r$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -73,9 +75,9 @@ theorem poolCounters_eq (P : R → Finset I) (updates : List (I × ℕ)) (r : R)
 
 omit [DecidableEq I] in
 /-- **Thresholded counters are Boolean group tests.** On a finite item type, let $f_i$ be
-nonnegative integer frequencies, $T$ a natural threshold, and $P$ a finite pool. Call an item
-heavy when $f_i>T$. Suppose all nonheavy frequencies together sum
-to at most $T$. Then the pool counter exceeds $T$ exactly when $P$ contains a heavy item.
+nonnegative integer frequencies, $T$ a natural threshold, and $P$ a finite set of items (a pool).
+Call an item heavy when $f_i>T$. Suppose all nonheavy frequencies together sum to at most $T$.
+Then $\sum_{i\in P} f_i>T$ exactly when $P$ contains a heavy item.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -112,7 +114,9 @@ set of at most $d$ items, each outside item lies in some pool avoiding that set.
 of nonnegative integer updates, write $f_i$ for each item's accumulated weight and put
 $T=\lfloor(\sum_i f_i)/d\rfloor$. Suppose the light items, those with $f_i\le T$, have total
 frequency at most $T$.
-Then $f_i>T$ exactly for the items whose every containing pool finishes above $T$.
+Let $C_r$ be the counter of test $r$ after the stream: it starts at zero, and each update
+$(j,u)$ adds $u$ to it when $j\in P_r$. Then, for every item $i$, $f_i>T$ exactly when
+$C_r>T$ for every test $r$ with $i\in P_r$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
