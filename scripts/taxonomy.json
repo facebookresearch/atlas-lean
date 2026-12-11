@@ -2711,6 +2711,7 @@
   "WantedExt/Physics/RCWeightedIntegratedSquaredVoltageGainWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
   "WantedExt/Physics/RadialConductionResistanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Cylindrical insulation"},
   "WantedExt/Physics/RankineHugoniotWanted": {"to": "Physics/fluid-mechanics", "title": "Oblique shock waves"},
+  "WantedExt/Physics/RayleighInflectionPointCriterionWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/ReactionWheelArrayWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control", "folder": "spacecraft-attitude-dynamics-and-control"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/RefractiveIndexDiluteMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},

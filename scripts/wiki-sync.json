@@ -204647,6 +204647,7 @@
 "WantedExt.Physics.radialConductionResistance": "f58e487dce20aac6",
 "WantedExt.Physics.radialConductionResistance_spec": "f7e4a0944d77e610",
 "WantedExt.Physics.rankine_hugoniot_jump_condition": "426b6252f6282660",
+"WantedExt.Physics.rayleigh_inflection_point_criterion": "f88ac979ee77c2e2",
 "WantedExt.Physics.rcWeightedIntegratedSquaredVoltageGain": "fcbb7c85c37770ce",
 "WantedExt.Physics.reactionWheelArray_dynamics": "a30acd3605cb6406",
 "WantedExt.Physics.reduced_mass_isotope_shift": "04fabc4625958e73",
