@@ -126,8 +126,8 @@ private theorem subdiv_degree_some (N : RootEdgeNetwork X G) [DecidableEq V] (v 
   · let w := if v = N.a then N.b else N.a
     have hw : w ∈ G.neighborFinset v := by
       rcases hv with h | h
-      · simpa only [h, w, if_pos rfl, mem_neighborFinset] using N.rootEdge
-      · simpa only [h, w, if_neg N.rootEdge.ne.symm, mem_neighborFinset] using N.rootEdge.symm
+      · subst v; simpa [w] using N.rootEdge
+      · subst v; simpa [w, N.rootEdge.ne.symm] using N.rootEdge.symm
     have eqn : N.subdivision.neighborFinset (some v) =
         insert none (((G.neighborFinset v).erase w).map Function.Embedding.some) := by
       ext x
@@ -136,8 +136,8 @@ private theorem subdiv_degree_some (N : RootEdgeNetwork X G) [DecidableEq V] (v 
       | some x =>
         simp only [mem_neighborFinset, old_adj, mem_insert, reduceCtorEq, false_or, mem_map,
           Function.Embedding.some_apply, Option.some.injEq, exists_eq_right, mem_erase]
-        rw [Sym2.eq_iff]
-        rcases hv with h | h <;> simp_all [w, N.rootEdge.ne, N.rootEdge.ne.symm, and_comm]
+        simp only [ne_eq, Sym2.eq_iff]
+        rcases hv with h | h <;> subst v <;> simp [w, N.rootEdge.ne, N.rootEdge.ne.symm, and_comm]
     rw [← card_neighborFinset_eq_degree, eqn, card_insert_of_notMem (by simp), card_map]
     exact card_erase_add_one hw
   · have eqn : N.subdivision.neighborFinset (some v) =
@@ -145,7 +145,7 @@ private theorem subdiv_degree_some (N : RootEdgeNetwork X G) [DecidableEq V] (v 
       ext x
       cases x with
       | none => simp [mem_neighborFinset, N.subdivision.adj_comm (some v) none, root_adj, hv]
-      | some x => simp [mem_neighborFinset, old_adj, Sym2.eq_iff, not_or.mp hv |>.1,
+      | some x => simp [mem_neighborFinset, old_adj, ne_eq, Sym2.eq_iff, not_or.mp hv |>.1,
                       not_or.mp hv |>.2]
     rw [← card_neighborFinset_eq_degree, eqn, card_map, card_neighborFinset_eq_degree]
 
@@ -234,7 +234,7 @@ private theorem binary_cut_iff (N : RootEdgeNetwork X G) [DecidableEq V] (R : Fi
       | some v =>
         by_cases mem : v ∈ R
         · exact mem_map.mpr ⟨v, mem, rfl⟩
-        · simp only [Option.elim', if_neg mem] at hi
+        · simp only [Option.elim', ite_eq_right mem] at hi
           omega
     · intro v hv
       obtain ⟨lo, hi⟩ := deg v hv
@@ -246,7 +246,7 @@ private theorem binary_cut_iff (N : RootEdgeNetwork X G) [DecidableEq V] (R : Fi
     obtain ⟨w, hw, rfl⟩ := mem_map.mp (sub hv)
     change 0 < (arcPredecessors C.Adj (some w)).card ∧
       (arcPredecessors C.Adj (some w)).card < (if w ∈ R then 2 else 1)
-    rw [one (some w) hv, if_pos hw]
+    rw [one (some w) hv, ite_eq_left hw]
     decide
 
 /-- In a finite binary phylogenetic network with a specified root edge, let `R` be any set of
@@ -263,7 +263,9 @@ theorem existsUnique_binaryOrientation_iff (N : RootEdgeNetwork X G) [DecidableE
   classical
   let d (v : V) := if v ∈ R then 2 else 1
   have pos (v : Option V) (hv : v ≠ none) : 0 < Option.elim' 0 d v := by
-    cases v <;> simp_all [Option.elim', d] <;> split <;> decide
+    cases v with
+    | none => exact False.elim (hv rfl)
+    | some v => change 0 < (if v ∈ R then 2 else 1); split <;> decide
   have hgeneric := existsUnique_indegreeOrientation_iff N.subdiv_preconnected none
     (Option.elim' 0 d) rfl pos
   have sums : ∑ v, d v = Fintype.card V + R.card := by
@@ -290,14 +292,100 @@ theorem existsUnique_binaryOrientation_iff (N : RootEdgeNetwork X G) [DecidableE
       rw [subdiv_degree_some, hd.2.2] at deg
       change G.degree v = d v + _ at deg
       rcases binary v with h | h
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         have hpos := pos (some v) (by simp)
         change 0 < d v at hpos
         omega
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         dsimp only [d]
         split <;> omega
     exact ⟨D, constrained_of_legal N legal hd, fun _ k => uniq _ k.1⟩
+
+/-! ### An orientable network satisfying the cardinality-only cut condition -/
+
+private abbrev Ten := Fin 10
+
+private def tenEdges : List (Ten × Ten) :=
+  [(0, 1), (1, 2), (1, 4), (2, 3), (2, 4), (4, 5), (5, 6), (5, 8), (6, 7), (6, 8), (8, 9)]
+
+private abbrev tenGraph : SimpleGraph Ten := fromRel fun u v => (u, v) ∈ tenEdges
+
+private theorem ten_connected : tenGraph.Preconnected := by
+  have prev : ∀ v : Ten, v ≠ 0 → ∃ u : Ten, u.val < v.val ∧ tenGraph.Adj u v := by decide
+  have reach (v : Ten) : tenGraph.Reachable 0 v := by
+    induction v using (measure Fin.val).wf.induction with
+    | h v ih =>
+      by_cases e : v = 0
+      · subst v; exact .rfl
+      · obtain ⟨u, lt, adj⟩ := prev v e
+        exact (ih u lt).trans adj.reachable
+  exact fun u v => (reach u).symm.trans (reach v)
+
+private def tenNetwork : RootEdgeNetwork {v // tenGraph.degree v = 1} tenGraph where
+  a := 0
+  b := 1
+  rootEdge := by decide
+  connected := ten_connected
+  noTwo := by decide
+  labels := Equiv.refl _
+  taxaNonempty := ⟨⟨0, by decide⟩⟩
+
+private abbrev retics : Finset Ten := {4, 8}
+
+private abbrev demand (v : Ten) : ℕ := if v ∈ retics then 2 else 1
+
+private abbrev topo : Option Ten → ℕ := Option.elim' 0 fun v => v.val + 1
+
+private abbrev forward (u v : Option Ten) : Prop := tenNetwork.subdivision.Adj u v ∧ topo u < topo v
+
+private theorem pred_count {W : Type*} [Fintype W] (D : W → W → Prop) [DecidableRel D] (v : W) :
+    (arcPredecessors D v).card = (univ.filter fun u => D u v).card := by
+  congr 1
+  ext u
+  simp [arcPredecessors]
+
+private theorem ten_oriented : tenNetwork.IsConstrainedOrientation demand forward := by
+  apply constrained_of_legal tenNetwork (by decide)
+  refine ⟨?_, Subrelation.wf (fun {_ _} h => h.2) (measure topo).wf, ?_⟩
+  · unfold IsOrientation
+    decide
+  · simp only [pred_count]
+    decide
+
+private abbrev cutGraph : SimpleGraph (Option Ten) :=
+  edge (some 1) (some 4) ⊔ edge (some 2) (some 4)
+
+/-- There is a binary phylogenetic network on ten vertices with eleven edges, a root edge and
+two prescribed reticulations whose rooted acyclic orientation exists uniquely. Nevertheless,
+two deleted edges separate both reticulations from the root, each meeting exactly one marked
+reticulation. One of the two marks meets no deleted edge. Thus equality of the two cardinalities
+does not replace the per-reticulation incidence clause. The witness is constructed here.
+Sources: Huber et al., *Rooting for phylogenetic networks*, arXiv:1906.07430v1, Definition 2.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4,
+Definition 2 and Theorem 3 (the edge-incidence and cardinality-only formulation tested here). -/
+theorem exists_orientable_with_cardinality_cut :
+    ∃ (H : SimpleGraph (Fin 10)) (dec : DecidableRel H.Adj),
+      letI := dec
+      ∃ (N : RootEdgeNetwork {v // H.degree v = 1} H) (R : Finset (Fin 10))
+        (C : SimpleGraph (Option (Fin 10))),
+        (∀ v, H.degree v = 1 ∨ H.degree v = 3) ∧ H.edgeFinset.card = 11 ∧ R.card = 2 ∧
+        (∃! D, N.IsConstrainedOrientation (fun v => if v ∈ R then 2 else 1) D) ∧
+        N.subdivision.IsMarkedEdgeCut none (R.map Function.Embedding.some) C ∧
+        C.edgeSet.ncard = R.card ∧ ∃ r ∈ R, (arcPredecessors C.Adj (some r)).card = 0 := by
+  refine ⟨tenGraph, inferInstance, tenNetwork, retics, cutGraph, by decide, ?_, by decide,
+    ⟨forward, ten_oriented, fun _ h => h.1.unique ten_oriented.1⟩, ?_, ?_, ?_⟩
+  · have sum : ∑ v, tenGraph.degree v = 22 := by decide
+    have hh := tenGraph.sum_degrees_eq_twice_card_edges
+    omega
+  · refine ⟨⟨some 4, by decide⟩, ?_, ?_, ?_⟩
+    · intro u v
+      exact (by decide : ∀ u v, cutGraph.Adj u v → tenNetwork.subdivision.Adj u v) u v
+    · refine ⟨({some 4, some 5, some 6, some 7, some 8, some 9} : Finset (Option Ten)),
+        by decide, by decide, by decide⟩
+    · decide
+  · rw [← cutGraph.coe_edgeFinset, Set.ncard_coe_finset]
+    decide
+  · exact ⟨8, by decide, by rw [pred_count]; decide⟩
 
 end RootEdgeNetwork
 
