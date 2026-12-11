@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.RotationMapExpansion
 public import MathlibExt.Combinatorics.RotationMapWalk
 
 import Mathlib.Tactic.FieldSimp
@@ -18,10 +19,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Spectral gap of a connected regular graph with loops
 
-O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Lemma 2.9 (citing
-N. Alon and V. Milman and others): a connected `D`-regular graph on `N` vertices with a loop at
-every vertex is an `(N, D, λ)`-graph with `λ ≤ 1 - 1 / (D N²)` up to a constant. This file proves
-the bound `λ ≤ 1 - 1 / (2 D N²)` for rotation maps:
+O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Lemma 2.5 (cf. N. Alon
+and B. Sudakov, 2000): a connected non-bipartite `D`-regular graph on `N` vertices is an
+`(N, D, λ)`-graph with `λ ≤ 1 - 1 / (D N²)`. This file proves the special case of rotation maps
+with a loop at every vertex, with the weaker bound `λ ≤ 1 - 1 / (2 D N²)`, by a path and
+Cauchy–Schwarz argument:
 
 * the upper side of the spectrum: for `x ⊥ 1`,
   `D ‖x‖² - ⟨x, A x⟩ = ½ ∑_{(v, i)} (x v - x w)²`, summed over all darts with `w = (Rot (v, i)).1`;
@@ -30,7 +32,10 @@ the bound `λ ≤ 1 - 1 / (2 D N²)` for rotation maps:
 * the lower side: `D ‖x‖² + ⟨x, A x⟩ = ½ ∑_{(v, i)} (x v + x w)² ≥ 2 ‖x‖²`, from the loops alone.
 
 `isSpectralBound_of_abs_dotProduct_le` turns the two-sided quadratic-form bound into the norm
-bound of `IsNDLambdaGraph`.
+bound of `IsNDLambdaGraph`. The consequences for the walk parameter `walkLambda`
+(`walkLambda_le_of_reachable_of_half_loops`, `walkLambda_sq_le_of_reachable_of_loop`,
+`walkLambda_le_of_reachable_of_loop`) are the inverse-polynomial gaps that start Reingold's
+algorithm.
 -/
 
 @[expose] public section
@@ -40,10 +45,12 @@ open Finset Matrix
 namespace MathlibExt.Combinatorics.RotationMap
 
 open MathlibExt.Combinatorics.SpectralExpander
+open scoped BigOperators
 
 variable {V L : Type*} [Fintype V] [Fintype L] [DecidableEq V]
 
-/-- The rows-sum-to-degree identity in summed form: `∑ (A x) = |L| ∑ x`. -/
+/-- **Summing the adjacency operator.** `∑ (A x) = |L| ∑ x`: the adjacency matrix is symmetric
+and its rows sum to `|L|`, so its columns do too. -/
 theorem sum_adjMatrix_mulVec_eq (G : RotationMap V L) (x : V → ℝ) :
     ∑ i, (G.adjMatrix *ᵥ x) i = Fintype.card L * ∑ i, x i := by
   have : ∑ i, (G.adjMatrix *ᵥ x) i = (1 : V → ℝ) ⬝ᵥ (G.adjMatrix *ᵥ x) := by
@@ -155,8 +162,11 @@ theorem dotProduct_self_le_sum_sub_sq (G : RotationMap V L) (hconn : ∀ u v, G.
 /-- **Spectral gap of a connected regular graph with loops.** If every vertex of the rotation
 map `G` is reachable from every other and every vertex carries a loop (a label `i` with
 `Rot (v, i) = (v, i)`), then `G` is an `(N, D, 1 - 1 / (2 D N²))`-graph, where `N = |V|` and
-`D = |L|` (O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Lemma 2.9, with
-the explicit constant `2`). -/
+`D = |L|`. This is the special case, for graphs with a loop at every vertex and with the weaker
+constant `1 / (2 D N²)`, of O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008),
+Lemma 2.5 (cf. N. Alon and B. Sudakov, 2000), which gives `λ ≤ 1 - 1 / (D N²)` for connected
+non-bipartite `D`-regular graphs; the proof here bounds the Dirichlet form along a path and uses
+the loops for the bottom of the spectrum. -/
 theorem isNDLambdaGraph_of_reachable_of_loop (G : RotationMap V L)
     (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
     G.IsNDLambdaGraph (1 - 1 / (2 * Fintype.card L * Fintype.card V ^ 2)) := by
@@ -209,5 +219,173 @@ theorem isNDLambdaGraph_of_reachable_of_loop (G : RotationMap V L)
     rw [h2, sum_add_sq_eq, ← hD] at h1
     nlinarith
   exact abs_le.2 ⟨hlow, hup⟩
+
+/-! ### The walk parameter -/
+
+/-- **Rotation maps on at most one vertex.** If `|V| ≤ 1`, then `G` is an `(N, D, 0)`-graph: the
+only vector orthogonal to the constants is zero. -/
+theorem isNDLambdaGraph_zero_of_card_le_one (G : RotationMap V L) (hV : Fintype.card V ≤ 1) :
+    G.IsNDLambdaGraph 0 := by
+  refine ⟨le_rfl, fun x hx => ?_⟩
+  have hx0 : x = 0 := by
+    funext v
+    have hall : ∀ w, w = v := fun w => Fintype.card_le_one_iff.1 hV w v
+    have hs : ∑ w, x w = x v :=
+      Finset.sum_eq_single v (fun w _ hw => absurd (hall w) hw) (by simp)
+    simpa [hs] using hx
+  subst hx0
+  simp
+
+/-- **Walk parameter from an `(N, D, λ)` bound.** For `c ≥ 0`, if `G` is an `(N, D, c)`-graph
+whenever it has a label, then `walkLambda G ≤ c`; without labels the normalized walk is zero. -/
+theorem walkLambda_le_of_isNDLambdaGraph (G : RotationMap V L) {c : ℝ} (hc : 0 ≤ c)
+    (h : Nonempty L → G.IsNDLambdaGraph c) : G.walkLambda ≤ c := by
+  rcases isEmpty_or_nonempty L with hL | hL
+  · refine G.walkLambda_le_of_bound ⟨hc, fun f _ => ?_⟩
+    have h0 : (𝔼 v, (G.normalizedWalk f v) ^ 2) = 0 := by simp [normalizedWalk]
+    rw [h0, Fintype.expect_eq_sum_div_card]
+    exact mul_nonneg (sq_nonneg c)
+      (div_nonneg (Finset.sum_nonneg fun v _ => sq_nonneg (f v)) (Nat.cast_nonneg _))
+  · exact G.walkLambda_le_of_bound ((G.isWalkBound_iff_isNDLambdaGraph c).2 (h hL))
+
+omit [DecidableEq V] in
+/-- The walk parameter is nonnegative. -/
+private lemma walkLambda_nonneg' (G : RotationMap V L) : 0 ≤ G.walkLambda := by
+  unfold walkLambda
+  exact Real.sInf_nonneg fun _ h => h.1
+
+omit [DecidableEq V] in
+/-- **A connected regular multigraph with half its edges self-loops has an inverse-polynomial
+spectral gap.** Let `G` be a rotation map on `N = |V|` vertices with labels `L`, `D = |L|`, in
+which every vertex is reachable from every other. If at least half of the labels at every vertex
+are self-loops (`D ≤ 2 · #{i | Rot (v, i) = (v, i)}`), then
+`walkLambda G ≤ 1 - 1 / (2 N² D²)` (O. Reingold, *Undirected connectivity in log-space*, J. ACM
+55 (2008); the proof here goes through `isNDLambdaGraph_of_reachable_of_loop`, which gives the
+stronger `1 - 1 / (2 D N²)`). -/
+theorem walkLambda_le_of_reachable_of_half_loops (G : RotationMap V L)
+    (hconn : ∀ u v, G.Reachable u v)
+    (hloop : ∀ v, Fintype.card L ≤ 2 * Nat.card {i : L // G.rot (v, i) = (v, i)}) :
+    G.walkLambda ≤ 1 - 1 / (2 * Fintype.card V ^ 2 * Fintype.card L ^ 2) := by
+  classical
+  have hc0 : 0 ≤ 1 - 1 / (2 * (Fintype.card V : ℝ) ^ 2 * (Fintype.card L : ℝ) ^ 2) := by
+    rcases Nat.eq_zero_or_pos (Fintype.card V) with h | h
+    · simp [h]
+    rcases Nat.eq_zero_or_pos (Fintype.card L) with h' | h'
+    · simp [h']
+    have hN : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast h
+    have hD : (1 : ℝ) ≤ Fintype.card L := by exact_mod_cast h'
+    have h1 : (1 : ℝ) ≤ (Fintype.card V : ℝ) ^ 2 * (Fintype.card L : ℝ) ^ 2 :=
+      one_le_mul_of_one_le_of_one_le (one_le_pow₀ hN) (one_le_pow₀ hD)
+    rw [sub_nonneg, div_le_one (by linarith)]
+    linarith
+  refine G.walkLambda_le_of_isNDLambdaGraph hc0 fun hL => ?_
+  have hl : ∀ v, ∃ i, G.rot (v, i) = (v, i) := by
+    intro v
+    by_contra hne
+    simp only [not_exists] at hne
+    have h0 : Nat.card {i : L // G.rot (v, i) = (v, i)} = 0 := by
+      rw [Nat.card_eq_zero]
+      exact Or.inl ⟨fun p => hne p.1 p.2⟩
+    have h1 := hloop v
+    have h2 : 0 < Fintype.card L := Fintype.card_pos
+    omega
+  refine (G.isNDLambdaGraph_of_reachable_of_loop hconn hl).mono ?_
+  rcases isEmpty_or_nonempty V with hV | hV
+  · simp
+  have hN : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast Fintype.card_pos
+  have hD : (1 : ℝ) ≤ Fintype.card L := by exact_mod_cast Fintype.card_pos
+  generalize (Fintype.card V : ℝ) = N at *
+  generalize (Fintype.card L : ℝ) = D at *
+  have hN0 : 0 < N := by linarith
+  have hD0 : 0 < D := by linarith
+  have hp : 0 < 2 * N ^ 2 * D := mul_pos (mul_pos two_pos (pow_pos hN0 2)) hD0
+  have hm := mul_le_mul_of_nonneg_left hD hp.le
+  have hle : 1 / (2 * N ^ 2 * D ^ 2) ≤ 1 / (2 * D * N ^ 2) :=
+    one_div_le_one_div_of_le (mul_pos (mul_pos two_pos hD0) (pow_pos hN0 2)) (by nlinarith)
+  linarith
+
+omit [DecidableEq V] in
+/-- **A connected regular multigraph with self-loops has an inverse-polynomial spectral gap.**
+Let `G` be a rotation map on `N = |V|` vertices with labels `L`, `D = |L|`, in which every vertex
+is reachable from every other and every vertex carries at least one self-loop. Then
+`walkLambda G ^ 2 ≤ 1 - 1 / (D N³)` (O. Reingold, *Undirected connectivity in log-space*, J. ACM
+55 (2008); derived here from `isNDLambdaGraph_of_reachable_of_loop`; for `N = 1` the walk
+parameter is `0`). -/
+theorem walkLambda_sq_le_of_reachable_of_loop (G : RotationMap V L)
+    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
+    G.walkLambda ^ 2 ≤ 1 - 1 / (Fintype.card L * Fintype.card V ^ 3) := by
+  classical
+  have h0 := G.walkLambda_nonneg'
+  rcases isEmpty_or_nonempty V with hV | hV
+  · have h1 := G.walkLambda_le_of_isNDLambdaGraph zero_le_one fun _ => G.isNDLambdaGraph_one
+    have e : (1 : ℝ) - 1 / (Fintype.card L * Fintype.card V ^ 3) = 1 := by simp
+    rw [e]
+    nlinarith
+  have : Nonempty L := ⟨(hloop (Classical.arbitrary V)).choose⟩
+  have hN1 : 1 ≤ Fintype.card V := Fintype.card_pos
+  have hD : (1 : ℝ) ≤ Fintype.card L := by exact_mod_cast Fintype.card_pos
+  rcases hN1.eq_or_lt with hN | hN
+  · have h1 := G.walkLambda_le_of_isNDLambdaGraph le_rfl fun _ =>
+      G.isNDLambdaGraph_zero_of_card_le_one hN.symm.le
+    have hz : G.walkLambda = 0 := le_antisymm h1 h0
+    rw [hz, ← hN, Nat.cast_one, one_pow, mul_one]
+    have := div_le_one_of_le₀ hD (by linarith)
+    nlinarith
+  have hN2 : (2 : ℝ) ≤ Fintype.card V := by exact_mod_cast hN
+  have hμ0 : 0 ≤ 1 - 1 / (2 * (Fintype.card L : ℝ) * (Fintype.card V : ℝ) ^ 2) := by
+    rw [sub_nonneg, div_le_one (mul_pos (mul_pos two_pos (by linarith)) (pow_pos (by linarith) 2))]
+    nlinarith
+  have hμ := G.walkLambda_le_of_isNDLambdaGraph hμ0 fun _ =>
+    G.isNDLambdaGraph_of_reachable_of_loop hconn hloop
+  have hsq := pow_le_pow_left₀ h0 hμ 2
+  generalize G.walkLambda = lam at *
+  generalize (Fintype.card V : ℝ) = N at *
+  generalize (Fintype.card L : ℝ) = D at *
+  have hN0 : N ≠ 0 := by linarith
+  have hD0 : D ≠ 0 := by linarith
+  have hDN : 0 < D * N ^ 3 := mul_pos (by linarith) (pow_pos (by linarith) 3)
+  set t := 1 / (D * N ^ 3) with ht
+  have ht0 : 0 < t := div_pos one_pos hDN
+  have htm : t * (D * N ^ 3) = 1 := by rw [ht]; exact one_div_mul_cancel hDN.ne'
+  have hrw : 1 / (2 * D * N ^ 2) = N * t / 2 := by
+    rw [ht]; field_simp
+  rw [hrw] at hsq
+  have h1 : N ^ 2 * t ≤ 1 := by
+    calc N ^ 2 * t = N ^ 2 * t * 1 := by ring
+      _ ≤ N ^ 2 * t * (D * N) := mul_le_mul_of_nonneg_left (by nlinarith)
+          (mul_nonneg (sq_nonneg N) ht0.le)
+      _ = t * (D * N ^ 3) := by ring
+      _ = 1 := htm
+  nlinarith [mul_nonneg ht0.le (sub_nonneg.2 h1),
+    mul_nonneg ht0.le (by linarith : (0 : ℝ) ≤ N - 2)]
+
+omit [DecidableEq V] in
+/-- **A connected regular multigraph with self-loops has an inverse-polynomial spectral gap,
+unsquared form.** Under the hypotheses of `walkLambda_sq_le_of_reachable_of_loop`,
+`walkLambda G ≤ 1 - 1 / (8 D N³)` (O. Reingold, *Undirected connectivity in log-space*, J. ACM
+55 (2008)). -/
+theorem walkLambda_le_of_reachable_of_loop (G : RotationMap V L)
+    (hconn : ∀ u v, G.Reachable u v) (hloop : ∀ v, ∃ i, G.rot (v, i) = (v, i)) :
+    G.walkLambda ≤ 1 - 1 / (8 * Fintype.card L * Fintype.card V ^ 3) := by
+  classical
+  rcases isEmpty_or_nonempty V with hV | hV
+  · have hc : Fintype.card V = 0 := Fintype.card_eq_zero_iff.2 hV
+    simpa [hc] using G.walkLambda_le_of_isNDLambdaGraph zero_le_one fun _ => G.isNDLambdaGraph_one
+  have : Nonempty L := ⟨(hloop (Classical.arbitrary V)).choose⟩
+  have hN : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast Fintype.card_pos
+  have hD : (1 : ℝ) ≤ Fintype.card L := by exact_mod_cast Fintype.card_pos
+  have hμ0 : 0 ≤ 1 - 1 / (2 * (Fintype.card L : ℝ) * (Fintype.card V : ℝ) ^ 2) := by
+    rw [sub_nonneg, div_le_one (mul_pos (mul_pos two_pos (by linarith)) (pow_pos (by linarith) 2))]
+    nlinarith
+  have hμ := G.walkLambda_le_of_isNDLambdaGraph hμ0 fun _ =>
+    G.isNDLambdaGraph_of_reachable_of_loop hconn hloop
+  generalize G.walkLambda = lam at *
+  generalize (Fintype.card V : ℝ) = N at *
+  generalize (Fintype.card L : ℝ) = D at *
+  have hpos : 0 < 2 * D * N ^ 2 := mul_pos (mul_pos two_pos (by linarith)) (pow_pos (by linarith) 2)
+  have hle : 1 / (8 * D * N ^ 3) ≤ 1 / (2 * D * N ^ 2) :=
+    one_div_le_one_div_of_le hpos
+      (by nlinarith [mul_le_mul_of_nonneg_left (by linarith : (1 : ℝ) ≤ 4 * N) hpos.le])
+  linarith
 
 end MathlibExt.Combinatorics.RotationMap
