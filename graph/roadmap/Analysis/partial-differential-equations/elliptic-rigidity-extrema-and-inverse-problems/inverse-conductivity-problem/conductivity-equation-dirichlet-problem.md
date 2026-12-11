@@ -12,13 +12,15 @@ meaning that $\int_\Omega \gamma(x) \nabla u(x) \cdot \nabla \varphi(x)\, dx = 0
 
 **Proof sketch.** Writing $u = F + w$ with $w \in H_0^1(\Omega)$ reduces the PDE to the variational problem $B_\gamma(w, \varphi) = -\int_\Omega \gamma \nabla F \cdot \nabla \varphi\, dx$ for all $\varphi \in H_0^1(\Omega)$, where $B_\gamma(w, \varphi) := \int_\Omega \gamma \nabla w \cdot \nabla \varphi\, dx$ is bounded and coercive on $H_0^1(\Omega)$ by Poincaré's inequality and $\gamma \ge \gamma_{\min} > 0$. The Lax–Milgram theorem yields unique existence and continuous dependence on $F$ and hence on $f$; symmetry of $B_\gamma$ gives the energy minimization property.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sobolev space $H^1(U)$](../../weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [Weak solution of a divergence-form elliptic equation](../../weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Sobolev space $H^1(U)$](../../weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
