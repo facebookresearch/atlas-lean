@@ -83,7 +83,8 @@ theorem eqOn_of_pairing_eq {n : ℕ} {Ω : Set (Space n)} (hopen : IsOpen Ω)
     rw [show gradient (v - w) x = gradient v x - gradient w x from hg x]
     ring
   have hnon : 0 ≤ fun x => term v x - term w x := fun x => by
-    rw [energy]
+    change 0 ≤ term v x - term w x
+    rw [energy x]
     exact add_nonneg (sq_nonneg _) (mul_nonneg hb.le (sq_nonneg _))
   have hae := (integral_eq_zero_iff_of_nonneg hnon ((hterm hv).sub (hterm hw))).mp hzero
   apply Measure.eqOn_open_of_ae_eq (μ := volume) _ hopen hv.continuous.continuousOn

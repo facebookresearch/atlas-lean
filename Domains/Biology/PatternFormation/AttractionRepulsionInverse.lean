@@ -22,8 +22,10 @@ import Mathlib.Tactic.Ring
 With elliptic signals, a spatially constant population trace solves the logistic ODE.
 We prove the variations of its reaction term, the first-order adjoint moment in the constant
 spatial mode, and recovery of its two growth coefficients from a nonconstant trace. The
-elliptic equation also imposes a compatibility condition at the initial time. These results
-do not identify all five coefficient functions from the general spatial measurement map.
+elliptic equation also imposes a compatibility condition at the initial time. If both signals
+have identical linear production and positive decay, shifting both sensitivities together
+leaves the net flux unchanged. These results do not assert recovery of all five parameters
+of the general spatial measurement map.
 -/
 
 @[expose] public section
