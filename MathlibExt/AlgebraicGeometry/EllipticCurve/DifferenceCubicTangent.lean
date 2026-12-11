@@ -32,9 +32,9 @@ through $(r,s)$ has parametrization $(r+s^2t,s+r^2t)$. Substitution gives a doub
 a third intersection at $t=-3rs/(r^3+s^3)$, with coordinates $u=r(r^3-2s^3)/(r^3+s^3)$ and
 $v=s(s^3-2r^3)/(r^3+s^3)$. If $rs=0$ the third point coincides with the original point.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf),
-problem 5, p. 1. The general factorization and coordinates are derived here from its tangent
-construction at $(2,1)$. -/
+Source: posed as an exercise in F. Lemmermeyer,
+[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1, via the tangent
+at $(2,1)$. The general factorization and coordinates are derived here. -/
 public theorem difference_cubic_tangent_third_point {K : Type*} [Field K] [CharZero K]
     (r s : K) (_hN : r ^ 3 - s ^ 3 ≠ 0) (hD : r ^ 3 + s ^ 3 ≠ 0) :
     let N := r^3-s^3
@@ -55,8 +55,9 @@ public theorem difference_cubic_tangent_third_point {K : Type*} [Field K] [CharZ
 On the rational cubic $x^3-y^3=7$, the tangent at $(2,1)$ has third point
 $(4/3,-5/3)$, yielding the positive-cube representation $7=(4/3)^3+(5/3)^3$.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf),
-problem 5, p. 1; the explicit coordinates are derived here. -/
+Source: posed as an exercise in F. Lemmermeyer,
+[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1; the tangent point
+and the representation are derived here. -/
 public theorem seven_positive_rational_cubes :
     (2:ℚ) + 1^2*(-3*2*1/(2^3+1^3)) = 4/3 ∧
       (1:ℚ) + 2^2*(-3*2*1/(2^3+1^3)) = -5/3 ∧ (4/3:ℚ)^3+(5/3:ℚ)^3=7 := by norm_num
