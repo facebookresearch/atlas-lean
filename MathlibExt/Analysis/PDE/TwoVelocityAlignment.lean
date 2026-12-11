@@ -63,10 +63,11 @@ Sources: Banasiak and Lachowicz, arXiv:1207.2643, §2 after equation (3). -/
 Sources: Banasiak and Lachowicz, arXiv:1207.2643, equation (57). -/
 theorem collision_factor {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (γ : ℝ) :
     collision γ a b = a * b * (a ^ (γ - 1) - b ^ (γ - 1)) / (a ^ γ + b ^ γ) := by
-  rw [collision, if_pos (add_pos ha hb), Real.rpow_sub_one ha.ne', Real.rpow_sub_one hb.ne']
+  simp only [collision, add_pos ha hb, ↓reduceIte, Real.rpow_sub_one ha.ne',
+    Real.rpow_sub_one hb.ne']
   congr 1
   field_simp
-  <;> ring
+  ring
 
 /-- For nonnegative densities `a,b` and positive sensitivity `γ ≠ 1`, the collision term
 vanishes exactly at equal densities or on either axis. This includes the vacuum at the origin.
@@ -134,10 +135,10 @@ theorem hasDerivAt_collision_aligned {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ)
   have hd : (0 : ℝ) ^ γ + (ρ - 0) ^ γ ≠ 0 := by
     simpa [Real.zero_rpow (zero_lt_one.trans hγ).ne'] using (Real.rpow_pos_of_pos hρ γ).ne'
   have hsum (w : ℝ) : w + (ρ - w) = ρ := by ring
-  simp only [collision, hsum, if_pos hρ]
+  simp only [collision, hsum, hρ, ↓reduceIte]
   convert ((hm.mul hp).sub (hi.mul hq)).fun_div (hp.add hq) hd using 1
   simp [Pi.mul_apply, Pi.sub_apply, Pi.add_apply, Real.zero_rpow (zero_lt_one.trans hγ).ne']
-  <;> field_simp [(Real.rpow_pos_of_pos hρ γ).ne'] <;> ring
+  field_simp [(Real.rpow_pos_of_pos hρ γ).ne']
 
 /-- For `ρ > 0` and `γ > 1`, the first-order aligned Chapman–Enskog balance has no
 minority correction: the derivative of `ε ↦ Q(ε w₁,ρ-ε w₁)` vanishes at zero iff `w₁ = 0`.
@@ -148,9 +149,10 @@ theorem aligned_first_order_iff {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ) (w�
   have h := (hasDerivAt_id' (0 : ℝ)).mul_const w₁
   have h' : HasDerivAt (fun w : ℝ => collision γ w (ρ - w)) (-1) (0 * w₁) := by
     simpa only [zero_mul] using hasDerivAt_collision_aligned hγ hρ
-  rw [show deriv (fun ε : ℝ => collision γ (ε * w₁) (ρ - ε * w₁)) 0 =
-    -1 * (1 * w₁) from (h'.comp 0 h).deriv]
-  simp
+  have hd := h'.comp_of_eq 0 h (show 0 * w₁ = (fun ε : ℝ => ε * w₁) 0 from rfl)
+  have he := hd.deriv
+  simp only [Function.comp_def, one_mul, neg_one_mul] at he
+  rw [he, neg_eq_zero]
 
 /-- At a positive isotropic state `(m,m)`, the derivative of the first collision component
 in the kinetic direction `(1,-1)` is `γ-1`, for every real exponent `γ`.
@@ -167,11 +169,12 @@ theorem hasDerivAt_collision_isotropic {m : ℝ} (hm : 0 < m) (γ : ℝ) :
     simpa only [add_zero, sub_zero] using (add_pos (Real.rpow_pos_of_pos hm γ)
       (Real.rpow_pos_of_pos hm γ)).ne'
   have hsum (w : ℝ) : 0 < m + w + (m - w) := by linarith
-  simp only [collision, if_pos (hsum _)]
+  simp only [collision, hsum, ↓reduceIte]
   convert ((hb.mul hp).sub (ha.mul hq)).fun_div (hp.add hq) hd using 1
   simp only [Pi.mul_apply, Pi.sub_apply, Pi.add_apply, add_zero, sub_zero, one_mul, neg_one_mul,
     Real.rpow_sub_one hm.ne']
-  field_simp [hm.ne', (Real.rpow_pos_of_pos hm γ).ne', hd] <;> ring
+  field_simp [hm.ne', (Real.rpow_pos_of_pos hm γ).ne', hd]
+  ring
 
 /-- For `m > 0` and `γ ≠ 1`, the isotropic first-order kinetic balance `L(z,-z)₊ = p/2`
 for a total-density gradient `p` is equivalent to the diffusive flux law `2z = -p/(1-γ)`.
@@ -184,9 +187,11 @@ theorem isotropic_flux_iff {m γ : ℝ} (hm : 0 < m) (hγ : γ ≠ 1) (p z : ℝ
   have h := (hasDerivAt_id' (0 : ℝ)).mul_const z
   have h' : HasDerivAt (fun w : ℝ => collision γ (m + w) (m - w)) (γ - 1) (0 * z) := by
     simpa only [zero_mul] using hasDerivAt_collision_isotropic hm γ
-  rw [show deriv (fun ε : ℝ => collision γ (m + ε * z) (m - ε * z)) 0 =
-    (γ - 1) * (1 * z) from (h'.comp 0 h).deriv, eq_div_iff (sub_ne_zero.mpr hγ.symm)]
-  constructor <;> intro he <;> linarith
+  have hd := h'.comp_of_eq 0 h (show 0 * z = (fun ε : ℝ => ε * z) 0 from rfl)
+  have he := hd.deriv
+  simp only [Function.comp_def, one_mul] at he
+  rw [he, eq_div_iff (sub_ne_zero.mpr hγ.symm)]
+  constructor <;> intro hbal <;> linarith
 
 /-- The velocity of the `true` orientation is `+1`; that of `false` is `-1`.
 
@@ -242,7 +247,7 @@ theorem isMildSolution_traveling {γ ε : ℝ} (hγ : 0 < γ) (hε : 0 < ε) (T 
   refine ⟨hε, fun j => ?_⟩
   by_cases hj : j = k
   · subst j
-    simp only [if_pos rfl, Bool.not_eq_self, if_false]
+    simp only [Bool.not_eq_self, ite_false]
     refine ⟨hc.continuousOn, fun t _ x => ?_⟩
     constructor
     · simpa [transportedMass, hF] using hp (x - ((velocity k * t : ℝ) : 𝕋))
