@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.Probability.UniformOn
 import MathlibExt.Combinatorics.SimpleGraph.Cayley
 
 /-!
@@ -289,5 +291,51 @@ theorem rfDistance_eq (T T' : Tree n) (k : ℕ) :
   change (localSplits T k \ localSplits T' k).card + (localSplits T' k \ localSplits T k).card =
     2 * (n - 1) - 2 * (localSplits T k ∩ localSplits T' k).card
   omega
+
+open MeasureTheory ProbabilityTheory
+
+open scoped Classical in
+private theorem sharedSplits_power_sum (n k m : ℕ) :
+    (∑ p : Tree n × Tree n, (sharedSplits p.1 p.2 k) ^ m) =
+      ∑ s : Fin m → Sym2 (Set (Fin n)),
+        (Nat.card {T : Tree n // ∀ i, s i ∈ localSplits T k}) ^ 2 := by
+  classical
+  let C (p : Tree n × Tree n) := localSplits p.1 k ∩ localSplits p.2 k
+  let F (s : Fin m → Sym2 (Set (Fin n))) := {T : Tree n // ∀ i, s i ∈ localSplits T k}
+  let e : (Σ p : Tree n × Tree n, Fin m → ↥(C p)) ≃
+      (Σ s : Fin m → Sym2 (Set (Fin n)), F s × F s) :=
+    { toFun := fun ⟨p, t⟩ => ⟨fun i => (t i).1,
+        ⟨p.1, fun i => (Finset.mem_inter.mp (t i).2).1⟩,
+        ⟨p.2, fun i => (Finset.mem_inter.mp (t i).2).2⟩⟩
+      invFun := fun ⟨s, a, b⟩ => ⟨(a.1, b.1), fun i => ⟨s i,
+        Finset.mem_inter.mpr ⟨a.2 i, b.2 i⟩⟩⟩
+      left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
+      right_inv := fun ⟨_, ⟨_, _⟩, ⟨_, _⟩⟩ => rfl }
+  simpa only [Nat.card_sigma, Nat.card_fun, Nat.card_fin, Nat.card_eq_finsetCard, Nat.card_prod,
+    sq, sharedSplits, C, F] using Nat.card_congr e
+
+open scoped Classical in
+/-- For two independent uniform trees on `n ≥ 2` labels, the `m`th raw moment of their shared
+`k`-split count is the sum, over ordered `m`-tuples of possible splits, of the squared number
+of individual trees displaying the tuple, divided by `n^(2(n-2))`. Repetitions are allowed.
+At `m = 1` this gives the exact mean; at `m = 2` it gives the uncentered second moment.
+
+Sources: Derived here by double counting, as in Fuchs and Steel, §2, proof of Theorem 2,
+https://doi.org/10.1089/cmb.2025.0093. -/
+theorem sharedSplits_rawMoment (hn : 2 ≤ n) (k m : ℕ) :
+    (∫ p : Tree n × Tree n, (sharedSplits p.1 p.2 k : ℝ) ^ m
+      ∂(@uniformOn (Tree n × Tree n) ⊤ Set.univ)) =
+      ((∑ s : Fin m → Sym2 (Set (Fin n)),
+        (Nat.card {T : Tree n // ∀ i, s i ∈ localSplits T k}) ^ 2 : ℕ) : ℝ) /
+        (n ^ (2 * (n - 2)) : ℕ) := by
+  classical
+  letI : MeasurableSpace (Tree n × Tree n) := ⊤
+  have hvol : (Measure.count (Set.univ : Set (Tree n × Tree n))).toReal =
+      (n ^ (2 * (n - 2)) : ℕ) := by
+    change Measure.count.real Set.univ = _
+    rw [Measure.count_real_univ, card_treePairs hn]
+  rw [uniformOn, cond, Measure.restrict_univ, integral_smul_measure, integral_count,
+    ENNReal.toReal_inv, hvol, ← sharedSplits_power_sum n k m]
+  simp [div_eq_mul_inv, mul_comm]
 
 end Phylogenetics.Cayley

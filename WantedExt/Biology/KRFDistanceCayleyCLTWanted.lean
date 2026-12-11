@@ -55,7 +55,8 @@ shared ordinary splits or just those having a singleton side. As `n` tends to in
 Sources: M. Fuchs and M. Steel, Proposition 1(ii), https://doi.org/10.1089/cmb.2025.0093. -/
 theorem_wanted sharedSplits_moments (leavesOnly : Bool) :
     let X := fun (n : ℕ) (p : Tree n × Tree n) =>
-      ((if leavesOnly then sharedSingletonSplits p.1 p.2 (n - 2) else sharedSplits p.1 p.2 (n - 2)) : ℝ)
+      ((if leavesOnly then sharedSingletonSplits p.1 p.2 (n - 2)
+        else sharedSplits p.1 p.2 (n - 2)) : ℝ)
     ((fun n => ∫ p, X n p ∂P[n]) ~[atTop] (fun n : ℕ => (n : ℝ) * Real.exp (-2))) ∧
       ((fun n => variance (X n) P[n]) ~[atTop]
         (fun n : ℕ => (n : ℝ) * (Real.exp (-2) - 3 * Real.exp (-4))))
