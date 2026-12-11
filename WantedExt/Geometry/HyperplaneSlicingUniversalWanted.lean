@@ -26,8 +26,8 @@ Source report: Mini-Workshop: Stochastic Analysis for Poisson Point Processes
 Stable identifier: [OWR-12337-001].
 UnsolvedMath record `OWR-12337-001`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-Klartag and Lehec prove the conjecture (Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
-Theorem 1.1), building on Guan's bound;
+Klartag and Lehec give a proof of the conjecture (Geom. Funct. Anal. 35 (2025), no. 4,
+1147–1168, Theorem 1.1), building on Guan's bound;
 `conjecture_holds` states their theorem. It was moved here from
 `OpenConjectures/Geometry/HyperplaneSlicingUniversal`.
 
