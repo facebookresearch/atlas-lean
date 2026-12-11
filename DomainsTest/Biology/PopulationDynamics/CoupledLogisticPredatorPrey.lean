@@ -30,11 +30,16 @@ example : coexistence 2 2 2 1 = (0, 1 / 2) ∧
   refine ⟨by norm_num [coexistence], fun r => ?_⟩
   convert spectrum_preyFree (b := 2) (by norm_num) 2 2 1 r using 1 <;> norm_num
 
--- At the same collision, the interior critical eigenvalue really crosses, with slope −1.
-example : ∃ e : ℝ → ℝ, e 2 = 1 ∧ HasDerivAt e (-1) 2 := by
-  obtain ⟨_, e, he, hd, _⟩ := preyFree_transcritical (b := 2) (c := 2) (d := 1)
-    (by norm_num) (by norm_num) (by norm_num)
-  exact ⟨e, by norm_num at he; exact he, by norm_num at hd; exact hd⟩
+-- The same multiplier has slope −1, stays in the coexistence spectrum near the collision,
+-- and crosses from above 1 to below 1 as a increases through 2.
+open Filter Topology in
+example : ∃ e : ℝ → ℝ, e 2 = 1 ∧ HasDerivAt e (-1) 2 ∧
+    ∀ᶠ a in 𝓝 (2 : ℝ),
+      e a ∈ spectrum ℝ (jacobian a 2 2 1 (coexistence a 2 2 1).1 (coexistence a 2 2 1).2) ∧
+      0 < e a ∧ (e a < 1 ↔ 2 < a) ∧ (1 < e a ↔ a < 2) := by
+  have ht : ((2 : ℝ) * 2 + 2 - 2) / 2 = 2 := by norm_num
+  simpa only [ht] using (preyFree_transcritical (b := 2) (c := 2) (d := 1)
+    (by norm_num) (by norm_num) (by norm_num)).2
 
 -- At these positive parameters the two terms in the last display of the proof of Theorem 10
 -- agree: the spectral threshold holds, but its cubic nondegeneracy test gives zero.

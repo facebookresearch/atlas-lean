@@ -241,10 +241,10 @@ private theorem branch_relations {a b c d : ℝ} (h : a * b + c * d ≠ 0) :
   · rw [← mul_div_assoc, ← mul_div_assoc, ← sub_div, div_eq_iff h]
     ring
 
-/-- For `ab+cd ≠ 0`, the continuation of the coexistence branch is fixed. For nonzero
-`a` and `b`, its predator coordinate is `a(b-(a+d-ad)/a)/(ab+cd)` and its prey coordinate
-is `b(a-(bc+b-c)/b)/(ab+cd)`. Thus at positive parameters each coordinate crosses its axis
-with the sign of the corresponding parameter displacement.
+/-- Assume `ab+cd ≠ 0`, `a ≠ 0`, and `b ≠ 0`. The continued coexistence point is fixed.
+Its predator coordinate is `a(b-(a+d-ad)/a)/(ab+cd)` and its prey coordinate is
+`b(a-(bc+b-c)/b)/(ab+cd)`. At positive parameters each coordinate has the sign of the
+corresponding parameter displacement.
 
 Sources: Al-Kaff et al., doi:10.1038/s41598-024-62439-8, (1) and Theorems 7 and 9;
 the factorizations are derived here. -/
