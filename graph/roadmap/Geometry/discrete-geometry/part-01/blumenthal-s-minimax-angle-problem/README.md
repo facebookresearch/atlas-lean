@@ -1,7 +1,7 @@
 # Blumenthal's minimax angle problem
 
 These pages give the planar minimax angle and its values, then treat the minimax angle in
-arbitrary Euclidean dimension and the size of its gap from $\pi$.
+Euclidean dimensions $d\geq 2$ and the size of its gap from $\pi$.
 
 ## In the plane
 
