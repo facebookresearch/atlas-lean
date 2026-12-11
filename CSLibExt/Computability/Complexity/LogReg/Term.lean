@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.LogReg.Basic
-public import Cslib.Computability.Circuit.Composition
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Logic.Function.Iterate
+
+import Cslib.Computability.Circuit.Composition
 
 /-!
 # Terms over a read-only input
