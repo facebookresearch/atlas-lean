@@ -16,10 +16,12 @@ import Mathlib.Tactic
 /-!
 # Systematic binary Hamming encoding using column labels
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.4, Definition 2.4.1, p. 40; §2.7, Exercise 2.17(c), p. 47 and
-Exercise 2.26, p. 50.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.4, Definition 2.4.1, p. 40; §2.7, Exercises 2.17(c), p. 47, and
+2.26, p. 50. The book defines the Hamming check and asks for a generator and linear-time
+message extraction. Here the systematic generator and coordinate extraction are verified
+without a runtime model.
 -/
 
 @[expose] public section
@@ -31,18 +33,23 @@ open Finset LinearCode Matrix Module
 those nonzero $r$-bit columns which are not unit vectors. The missing unit columns will carry
 the parity bits of a systematic encoding.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.17(c), p. 47 (choice of message positions). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.4, Definition 2.4.1, p. 40, and §2.7, Exercise 2.17(c), p. 47.
+The definition uses all nonzero check labels, and the exercise asks for a generator. Here
+nonzero nonunit labels are chosen as message positions and unit labels as parity positions. -/
 abbrev Data (r : ℕ) := {v : Fin r → ZMod 2 // v ≠ 0 ∧ ∀ i, v ≠ Pi.single i 1}
 
 /-- **Reindexing the columns of the binary Hamming check.** With $r$ check bits, label a message
 position by its own nonzero nonunit binary column, and label parity position $i$ by the unit
 vector $e_i$. The two sorts of positions are kept disjoint.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.4, Definition 2.4.1, p. 40, and §2.7, Exercise 2.17(c), p. 47. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.4, Definition 2.4.1, p. 40, and §2.7, Exercise 2.17(c), p. 47.
+The book labels check columns by nonzero binary vectors. Here the columns are reordered into
+the message labels followed by the individual unit vectors to implement the systematic
+construction. -/
 def label (r : ℕ) : Data r ⊕ Fin r → {v : Fin r → ZMod 2 // v ≠ 0}
   | .inl v => ⟨v, v.prop.1⟩
   | .inr i => ⟨Pi.single i 1, fun h ↦ (by decide : (1 : ZMod 2) ≠ 0) (by simpa using congrFun h i)⟩
@@ -51,9 +58,12 @@ def label (r : ℕ) : Data r ⊕ Fin r → {v : Fin r → ZMod 2 // v ≠ 0}
 the message and parity labels together give exactly one occurrence of each nonzero $r$-bit
 vector. There are $r$ parity positions and $\max\{2^r-1-r,0\}$ message positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.4, Definition 2.4.1, p. 40, and §2.7, Exercise 2.17(c), p. 47. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.4, Definition 2.4.1, p. 40, and §2.7, Exercise 2.17(c), p. 47.
+The definition gives the usual Hamming length and dimension for positive r. Here the individual
+coordinate types are counted and proved to cover the nonzero labels exactly, including the
+natural-subtraction boundary conventions. -/
 theorem labels_spec (r : ℕ) : Function.Bijective (label r) ∧
     Fintype.card (Data r) + r + 1 = 2 ^ r := by
   have bij : Function.Bijective (label r) := by
@@ -85,9 +95,11 @@ theorem labels_spec (r : ℕ) : Function.Bijective (label r) ∧
 row for each nonzero nonunit column $v$. In the message block it has only the bit at $v$ set;
 in the parity block its entries are the bits of $v$ in order.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.17(c), p. 47. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.17(c), p. 47. The exercise asks for a Hamming
+generator. Here its rows have an identity message block and a parity block recording the bits
+of the nonunit column label. -/
 def generator (r : ℕ) : Matrix (Data r) (Data r ⊕ Fin r) (ZMod 2) :=
   fromCols 1 (fun v i ↦ v.val i)
 
@@ -96,9 +108,11 @@ matrix whose columns are the nonzero $r$-bit labels, ordered with data before pa
 kernel equals the row space of the generator $[I\mid A]$ in which row $v$ of $A$ is the
 nonzero nonunit vector $v$ itself.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.17(c), p. 47. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.17(c), p. 47. The exercise requests a generator
+derived from the checks. Here the row space of the displayed systematic matrix is proved
+exactly equal to the reordered check kernel. -/
 theorem generator_spec (r : ℕ) : ofGenerator (generator r) =
     ofParityCheck (fun i j ↦ (label r j).val i) := by
   let A : Matrix (Data r) (Fin r) (ZMod 2) := fun v i ↦ v.val i
