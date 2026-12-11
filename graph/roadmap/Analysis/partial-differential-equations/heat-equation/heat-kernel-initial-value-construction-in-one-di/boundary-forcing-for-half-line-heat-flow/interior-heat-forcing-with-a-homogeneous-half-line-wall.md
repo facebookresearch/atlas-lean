@@ -15,12 +15,13 @@ The elapsed time in the source kernel is $t-\tau$, and both spatial integrals us
 
 ## Proof depends on
 
-- [Heat Duhamel](../../../heat-kernel-duhamel-integral/heat-duhamel.md): evolve each time slice of the forcing for its remaining time.
+- [Heat Duhamel](../../../heat-kernel-duhamel-integral/heat-duhamel.md): the whole-line operator integrates the heat evolution of each signed source slice for the remaining time; this definition by itself is not a representation or regularity theorem.
 - [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
+- [The heat solution at positive times](../heat-solution-of-pos.md) and [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md): in the whole-line Gaussian convolution, split at zero and reflect the negative half. For signed integrable data apply the substitution to positive and negative parts. The reflected source contributes with a minus sign in the odd case and a plus sign in the even case; the same split applies to the initial data.
 
 ## Expansion
 
-Attach the odd or even continuation of the source in the whole-line Duhamel representation (3.1.20) to obtain Theorem 3.2.1 on the half-line, pp. 105, 107, 110.
+Justify the half-line Duhamel step in Theorem 3.2.1, p. 110, for the stated continuous sub-Gaussian forcing, including odd continuation when the source does not vanish at the wall.
 
 ## Sources
 

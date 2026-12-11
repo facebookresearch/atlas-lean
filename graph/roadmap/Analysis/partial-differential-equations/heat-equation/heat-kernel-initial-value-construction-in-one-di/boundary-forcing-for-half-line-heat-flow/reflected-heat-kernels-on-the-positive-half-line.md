@@ -11,6 +11,10 @@ The sign distinguishes odd continuation of the initial datum for zero Dirichlet 
 - [Heat data at the left end of a half-line](heat-data-at-the-left-end-of-a-half-line.md)
 - [Fundamental solution of the heat equation](../../heat-kernel.md)
 
+## Related topics
+
+- [Brownian transition density killed at a barrier](../../../../../Probability/stochastic-calculus/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md): taking the barrier at zero, reflecting both spatial coordinates and using Brownian time $2ks$ gives the same Dirichlet kernel in the interior. It does not give the Neumann sum or the forced boundary terms.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=117), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.1, (3.2.1)–(3.2.5) and the continuation convention preceding (3.2.4), pp. 106–107.
