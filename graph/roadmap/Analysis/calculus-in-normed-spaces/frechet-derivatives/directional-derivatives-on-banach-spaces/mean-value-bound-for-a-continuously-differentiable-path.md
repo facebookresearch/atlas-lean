@@ -14,7 +14,9 @@ $$\|g(b)-g(a)\|\le (b-a)\sup_{a\le t\le b}\|g'(t)\|.$$
 ## Proof depends on
 
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the endpoint difference is the integral of the continuous derivative.
-- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): integrate the scalar bound on the derivative norm.
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous function $t\mapsto\|g'(t)\|$ has a finite maximum $M$ on the nonempty compact interval.
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): the norm of the integral of $g'$ is at most the integral of $\|g'\|$.
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md) and [Integral of a constant](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md): on the interval with restricted Lebesgue measure compare $\|g'\|$ with $M$ and integrate the constant to get $(b-a)M$.
 
 ## Sources
 
