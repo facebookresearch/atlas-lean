@@ -187,8 +187,9 @@ theorem survive_first_jump (d : ℕ) (hd : 0 < d) {r : ℝ} (hr : 0 < r) :
   have hm : m * (1 / m) = 1 := by rw [one_div, mul_inv_cancel₀ hD.ne']
   have hs : 0 < m - 1 + (m + 1) * r := by dsimp [m]; nlinarith
   have ht : m * (r / (m - 1 + r) + 1 / m) = (m - 1 + (m + 1) * r) / (m - 1 + r) := by
-    apply (eq_div_iff hw.ne').2
-    rw [mul_add, hm, add_mul, mul_assoc, div_mul_cancel₀ _ hw.ne', one_mul]
+    rw [mul_add m (r / (m - 1 + r)) (1 / m), hm]
+    apply (eq_div_iff (show m - 1 + r ≠ 0 from hw.ne')).2
+    rw [add_mul, one_mul, mul_assoc m, div_mul_cancel₀ _ hw.ne']
     ring
   rw [hm, ht, one_div_div]
   apply (eq_div_iff hs.ne').2
