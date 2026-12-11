@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.NoDivisorOfLargerSumErdosProblem13Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #13, https://www.erdosproblems.com/13 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006680 (`EP-13`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006680 (`EP-13`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `b = c` is allowed in the forbidden configuration, as in the source; the constant is absolute.
 Compared with the formal-conjectures statement `ErdosProblems/13.lean` (equivalent; no code

@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.SimpleGroupDirectPowerTwoGeneratedKourovka17Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.116 (A.
-Erfanian, J. Wiegold). UnsolvedMath record UM-00701417 (`KOU-17.116`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Erfanian, J. Wiegold). UnsolvedMath record UM-00701417 (`KOU-17.116`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The problem concerns non-abelian simple groups: for `G` cyclic of prime order `p`, `Gⁿ` is
 2-generated only for `n ≤ 2 < √p` when `p ≥ 5`. The target is the stronger bound of the resolution,

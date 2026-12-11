@@ -1,0 +1,34 @@
+# Equality in the Kaplan–Yorke bound when the entropy equals the positive exponent (planar case)
+
+For an ergodic measure of a dissipative planar diffeomorphism with one positive Lyapunov exponent, the Hausdorff dimension equals the Kaplan–Yorke dimension when the entropy equals the positive exponent.
+
+## Statement
+
+Let $T$ be a $C^2$ diffeomorphism of the [Euclidean plane](../entropy-dimension-and-lyapunov-exponents/euc-plane.md) $\mathbb{R}^2$, that is, a $C^2$ map with a $C^2$ two-sided inverse. Let $K \subseteq \mathbb{R}^2$ be a compact set with $T(K) = K$, and let $\mu$ be an ergodic $T$-invariant Borel probability measure on $\mathbb{R}^2$ with $\mu(\mathbb{R}^2 \setminus K) = 0$. Let $\lambda_1$ and $\lambda_2$ be the $\mu$-integrals of the [upper](../entropy-dimension-and-lyapunov-exponents/lyapunov-upper-at.md) and the [lower](../entropy-dimension-and-lyapunov-exponents/lyapunov-lower-at.md) Lyapunov exponent of $T$, and suppose $\lambda_1 > 0 > \lambda_2$ and $\lambda_1 + \lambda_2 < 0$, so that the [Kaplan–Yorke dimension](kaplan-yorke-lyapunov-dimension.md) of $(\lambda_1, \lambda_2)$ is $D_{\mathrm{KY}} = 1 + \lambda_1 / |\lambda_2|$. Write $\dim(\mu)$ for the [Hausdorff dimension of $\mu$](../entropy-dimension-and-lyapunov-exponents/dim-measure.md). Write $h_\mu(T)$ for the [Kolmogorov–Sinai entropy](../entropy-dimension-and-lyapunov-exponents/kolmogorov-sinai-entropy.md) of $T$ with respect to $\mu$.
+
+Then
+
+$$
+h_\mu(T) = \lambda_1 \quad\Longrightarrow\quad \dim(\mu) = 1 + \frac{\lambda_1}{|\lambda_2|}.
+$$
+
+## Proof idea
+
+By [Young's entropy–dimension–Lyapunov formula](../entropy-dimension-and-lyapunov-exponents/entropy-dimension-lyapunov.md), $\dim(\mu) = \frac{h_\mu(T)}{\lambda_1}\left(1 + \frac{\lambda_1}{|\lambda_2|}\right)$, which is $1 + \lambda_1 / |\lambda_2|$ when $h_\mu(T) = \lambda_1$.
+
+## Depends on
+
+- [Kaplan–Yorke (Lyapunov) dimension](kaplan-yorke-lyapunov-dimension.md)
+- [Euclidean plane](../entropy-dimension-and-lyapunov-exponents/euc-plane.md)
+- [Hausdorff dimension of a measure](../entropy-dimension-and-lyapunov-exponents/dim-measure.md)
+- [Kolmogorov–Sinai entropy](../entropy-dimension-and-lyapunov-exponents/kolmogorov-sinai-entropy.md)
+- [Upper Lyapunov exponent](../entropy-dimension-and-lyapunov-exponents/lyapunov-upper-at.md)
+- [Lower Lyapunov exponent](../entropy-dimension-and-lyapunov-exponents/lyapunov-lower-at.md)
+
+## Proof depends on
+
+- [Young's entropy–dimension–Lyapunov formula (planar case)](../entropy-dimension-and-lyapunov-exponents/entropy-dimension-lyapunov.md)
+
+## Sources
+
+- L.-S. Young, ["Dimension, entropy and Lyapunov exponents"](https://doi.org/10.1017/S0143385700009615), *Ergodic Theory and Dynamical Systems* 2 (1982), no. 1, 109–124, Corollary 5.4 (p. 123), stated for a $C^2$ diffeomorphism of a compact surface.

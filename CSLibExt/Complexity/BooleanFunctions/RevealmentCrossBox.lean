@@ -196,14 +196,10 @@ theorem subset_snd_xbStep (endU endV : E → V) (o : V) (s : XState V) (e : E) (
 omit [Fintype E] [DecidableEq E] in
 theorem subset_snd_runState (endU endV : E → V) (o : V) (ω : ConfigSpace E)
     (l : List E) (s : XState V) :
-    s.2 ⊆ (runState (xbGuard endU endV) (xbStep endU endV o) ω l s).2 := by
-  induction l generalizing s with
-  | nil => simp [runState]
-  | cons e rest ih =>
-      simp only [runState]
-      by_cases hg : xbGuard endU endV s e = true
-      · rw [ite_eq_left hg]; exact subset_trans (subset_snd_xbStep endU endV o s e (ω e)) (ih _)
-      · rw [ite_eq_right hg]; exact ih _
+    s.2 ⊆ (runState (xbGuard endU endV) (xbStep endU endV o) ω l s).2 :=
+  runState_inv (xbGuard endU endV) (xbStep endU endV o) (fun t => s.2 ⊆ t.2) ω
+    (fun σ e hσ _ => subset_trans hσ (subset_snd_xbStep endU endV o σ e (ω e))) l s
+    (Finset.Subset.refl _)
 
 omit [Fintype E] [DecidableEq E] in
 theorem snd_sub_fst_xbStep (endU endV : E → V) (o : V) (s : XState V) (e : E) (b : Bool)
@@ -227,14 +223,9 @@ omit [Fintype E] [DecidableEq E] in
 theorem snd_sub_fst_runState (endU endV : E → V) (o : V) (ω : ConfigSpace E)
     (l : List E) (s : XState V) (hs : s.2 ⊆ s.1) :
     (runState (xbGuard endU endV) (xbStep endU endV o) ω l s).2
-      ⊆ (runState (xbGuard endU endV) (xbStep endU endV o) ω l s).1 := by
-  induction l generalizing s with
-  | nil => simpa [runState] using hs
-  | cons e rest ih =>
-      simp only [runState]
-      by_cases hg : xbGuard endU endV s e = true
-      · rw [ite_eq_left hg]; exact ih _ (snd_sub_fst_xbStep endU endV o s e (ω e) hs)
-      · rw [ite_eq_right hg]; exact ih s hs
+      ⊆ (runState (xbGuard endU endV) (xbStep endU endV o) ω l s).1 :=
+  runState_inv (xbGuard endU endV) (xbStep endU endV o) (fun t => t.2 ⊆ t.1) ω
+    (fun σ e hσ _ => snd_sub_fst_xbStep endU endV o σ e (ω e) hσ) l s hs
 
 /-- The reachability invariant of the box-crossing machine. -/
 def reach0Inv (endU endV : E → V) (ω : ConfigSpace E) (o : V) (s : XState V) : Prop :=
@@ -282,14 +273,9 @@ theorem reach0Inv_xbStep (endU endV : E → V) (ω : ConfigSpace E) (o : V) (s :
 omit [Fintype E] [DecidableEq E] in
 theorem reach0Inv_runState (endU endV : E → V) (ω : ConfigSpace E) (o : V)
     (l : List E) (s : XState V) (hInv : reach0Inv endU endV ω o s) :
-    reach0Inv endU endV ω o (runState (xbGuard endU endV) (xbStep endU endV o) ω l s) := by
-  induction l generalizing s with
-  | nil => simpa [runState] using hInv
-  | cons e rest ih =>
-      simp only [runState]
-      by_cases hg : xbGuard endU endV s e = true
-      · rw [ite_eq_left hg]; exact ih _ (reach0Inv_xbStep endU endV ω o s e hInv)
-      · rw [ite_eq_right hg]; exact ih s hInv
+    reach0Inv endU endV ω o (runState (xbGuard endU endV) (xbStep endU endV o) ω l s) :=
+  runState_inv (xbGuard endU endV) (xbStep endU endV o) (reach0Inv endU endV ω o) ω
+    (fun σ e hσ _ => reach0Inv_xbStep endU endV ω o σ e hσ) l s hInv
 
 /-- The seed invariant of the box-crossing machine: the origin is seeded. -/
 def oSeedInv (o : V) (s : XState V) : Prop := o ∈ s.1 → o ∈ s.2
@@ -306,14 +292,9 @@ theorem oSeedInv_xbStep (endU endV : E → V) (o : V) (s : XState V) (e : E) (b 
 omit [Fintype E] [DecidableEq E] in
 theorem oSeedInv_runState (endU endV : E → V) (o : V) (ω : ConfigSpace E)
     (l : List E) (s : XState V) (hs : oSeedInv o s) :
-    oSeedInv o (runState (xbGuard endU endV) (xbStep endU endV o) ω l s) := by
-  induction l generalizing s with
-  | nil => simpa [runState] using hs
-  | cons e rest ih =>
-      simp only [runState]
-      by_cases hg : xbGuard endU endV s e = true
-      · rw [ite_eq_left hg]; exact ih _ (oSeedInv_xbStep endU endV o s e (ω e))
-      · rw [ite_eq_right hg]; exact ih s hs
+    oSeedInv o (runState (xbGuard endU endV) (xbStep endU endV o) ω l s) :=
+  runState_inv (xbGuard endU endV) (xbStep endU endV o) (oSeedInv o) ω
+    (fun σ e _ _ => oSeedInv_xbStep endU endV o σ e (ω e)) l s hs
 
 omit [Fintype E] [DecidableEq E] in
 theorem mem_snd_runState_of_open_edge (endU endV : E → V) (o : V) (ω : ConfigSpace E)
@@ -374,72 +355,21 @@ theorem pairFixpoint_iterate {W : Type*} [DecidableEq W]
     (hb2 : ∀ s, s.1 ⊆ U → s.2 ⊆ U → (f s).2 ⊆ U)
     (s₀ : Finset W × Finset W) (h01 : s₀.1 ⊆ U) (h02 : s₀.2 ⊆ U) :
     f (f^[2 * U.card] s₀) = f^[2 * U.card] s₀ := by
-  set m : (Finset W × Finset W) → ℕ := fun s => s.1.card + s.2.card with hm
-  have hbound : ∀ n, (f^[n] s₀).1 ⊆ U ∧ (f^[n] s₀).2 ⊆ U := by
-    intro n; induction n with
-    | zero => simpa using ⟨h01, h02⟩
-    | succ k ih =>
-        rw [Function.iterate_succ', Function.comp_apply]
-        exact ⟨hb1 _ ih.1 ih.2, hb2 _ ih.1 ih.2⟩
-  have hmle : ∀ n, m (f^[n] s₀) ≤ 2 * U.card := by
-    intro n; have h := hbound n
-    have h1 := Finset.card_le_card h.1
-    have h2 := Finset.card_le_card h.2
-    simp only [hm]; omega
-  have hminfl : ∀ s, m s ≤ m (f s) := by
-    intro s
-    have h1 := Finset.card_le_card (hinfl1 s)
-    have h2 := Finset.card_le_card (hinfl2 s)
-    simp only [hm]; omega
-  have hfix_of_m : ∀ s, m (f s) ≤ m s → f s = s := by
-    intro s hle
-    have h1 := hinfl1 s
-    have h2 := hinfl2 s
-    have hc1 := Finset.card_le_card h1
-    have hc2 := Finset.card_le_card h2
-    have hcards : (f s).1.card = s.1.card ∧ (f s).2.card = s.2.card := by
-      simp only [hm] at hle; omega
-    have e1 : (f s).1 = s.1 := (Finset.eq_of_subset_of_card_le h1 (le_of_eq hcards.1)).symm
-    have e2 : (f s).2 = s.2 := (Finset.eq_of_subset_of_card_le h2 (le_of_eq hcards.2)).symm
-    exact Prod.ext e1 e2
-  have habsorb : ∀ k j, f (f^[k] s₀) = f^[k] s₀ → f^[k + j] s₀ = f^[k] s₀ := by
-    intro k j hk; induction j with
-    | zero => rfl
-    | succ i ih =>
-        have hstep : f^[k + (i + 1)] s₀ = f (f^[k + i] s₀) := by
-          rw [show k + (i + 1) = (k + i) + 1 from by ring, Function.iterate_succ',
-            Function.comp_apply]
-        rw [hstep, ih, hk]
-  by_contra hcon
-  have hnofix : ∀ k, k ≤ 2 * U.card → f (f^[k] s₀) ≠ f^[k] s₀ := by
-    intro k hk hfk; apply hcon
-    obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le hk
-    rw [hj, habsorb k j hfk, hfk]
-  have hstrict : ∀ k, k < 2 * U.card → m (f^[k] s₀) < m (f^[k + 1] s₀) := by
-    intro k hk
-    have hne := hnofix k (le_of_lt hk)
-    have heq : f^[k + 1] s₀ = f (f^[k] s₀) := by rw [Function.iterate_succ', Function.comp_apply]
-    rw [heq]
-    rcases lt_or_eq_of_le (hminfl (f^[k] s₀)) with h | h
-    · exact h
-    · exact absurd (hfix_of_m _ (le_of_eq h.symm)) hne
-  have hge : ∀ k, k ≤ 2 * U.card → k ≤ m (f^[k] s₀) := by
-    intro k hk; induction k with
-    | zero => exact Nat.zero_le _
-    | succ j ih =>
-        exact Nat.lt_of_le_of_lt (ih (le_of_lt (Nat.lt_of_succ_le hk)))
-          (hstrict j (Nat.lt_of_succ_le hk))
-  have hne := hnofix (2 * U.card) le_rfl
-  have heq : f^[2 * U.card + 1] s₀ = f (f^[2 * U.card] s₀) := by
-    rw [Function.iterate_succ', Function.comp_apply]
-  have hstr : m (f^[2 * U.card] s₀) < m (f^[2 * U.card + 1] s₀) := by
-    rw [heq]
-    rcases lt_or_eq_of_le (hminfl (f^[2 * U.card] s₀)) with h | h
-    · exact h
-    · exact absurd (hfix_of_m _ (le_of_eq h.symm)) hne
-  have h1 : 2 * U.card ≤ m (f^[2 * U.card] s₀) := hge _ le_rfl
-  have hle : m (f^[2 * U.card + 1] s₀) ≤ 2 * U.card := hmle _
-  omega
+  -- Encode a pair of sets as one set in `W ⊕ W`, whose cardinality is the sum of the two,
+  -- and apply the single-set fixpoint bound `fixpoint_iterate_card` to the encoded map.
+  let decode : Finset (W ⊕ W) ≃o Finset W × Finset W := Finset.sumEquiv
+  let g : Finset (W ⊕ W) → Finset (W ⊕ W) := fun D => decode.symm (f (decode D))
+  have hsemi : Function.Semiconj decode.symm f g := fun s => by
+    simp only [g, decode.apply_symm_apply]
+  have hinfl : ∀ D, D ⊆ g D := fun D =>
+    subset_disjSum.mpr ⟨hinfl1 (decode D), hinfl2 (decode D)⟩
+  have hbound : ∀ D ⊆ U.disjSum U, g D ⊆ U.disjSum U := fun D hD => by
+    obtain ⟨hD1, hD2⟩ := subset_disjSum.mp hD
+    exact disjSum_mono (hb1 (decode D) hD1 hD2) (hb2 (decode D) hD1 hD2)
+  have key := fixpoint_iterate_card g (U.disjSum U) hinfl hbound (decode.symm s₀)
+    (disjSum_mono h01 h02)
+  rw [card_disjSum, ← two_mul, ← (hsemi.iterate_right _) s₀, ← hsemi] at key
+  simpa only [decode.apply_symm_apply] using congrArg (fun D => decode D) key
 
 def xbPass (endU endV : E → V) (o : V) (ω : ConfigSpace E) (l : List E) :
     XState V → XState V :=
@@ -479,69 +409,24 @@ theorem snd_runState_subset (endU endV : E → V) (o : V) (ω : ConfigSpace E)
   | nil => intro x hx; simp only [runState] at hx; exact Finset.mem_union_left _ (Finset.mem_union_left _ hx)
   | cons e rest ih =>
       simp only [runState]
-      by_cases hg : xbGuard endU endV s e = true
-      · rw [ite_eq_left hg]
-        refine subset_trans (ih (xbStep endU endV o s e (ω e))) ?_
-        intro x hx
-        rw [Finset.mem_union, Finset.mem_union] at hx
-        rcases hx with (hstep | hrest) | hocase
-        · rw [snd_xbStep_eq] at hstep
-          by_cases ho : o ∈ geomStep endU endV s.1 e (ω e)
-          · rw [ite_eq_left ho] at hstep
-            rw [Finset.mem_insert] at hstep
-            rcases hstep with rfl | hstep
-            · exact Finset.mem_union_right _ (Finset.mem_singleton_self _)
-            · by_cases hc : (ω e) = true ∧ (endU e ∈ s.2 ∨ endV e ∈ s.2)
-              · rw [ite_eq_left hc] at hstep
-                rw [Finset.mem_insert, Finset.mem_insert] at hstep
-                rcases hstep with rfl | rfl | hd
-                · refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
-                  unfold endpointsFinset
-                  exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨e, by simp [List.mem_toFinset], rfl⟩)
-                · refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
-                  unfold endpointsFinset
-                  exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨e, by simp [List.mem_toFinset], rfl⟩)
-                · exact Finset.mem_union_left _ (Finset.mem_union_left _ hd)
-              · rw [ite_eq_right hc] at hstep
-                exact Finset.mem_union_left _ (Finset.mem_union_left _ hstep)
-          · rw [ite_eq_right ho] at hstep; simp only [id] at hstep
-            by_cases hc : (ω e) = true ∧ (endU e ∈ s.2 ∨ endV e ∈ s.2)
-            · rw [ite_eq_left hc] at hstep
-              rw [Finset.mem_insert, Finset.mem_insert] at hstep
-              rcases hstep with rfl | rfl | hd
-              · refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
-                unfold endpointsFinset
-                exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨e, by simp [List.mem_toFinset], rfl⟩)
-              · refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
-                unfold endpointsFinset
-                exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨e, by simp [List.mem_toFinset], rfl⟩)
-              · exact Finset.mem_union_left _ (Finset.mem_union_left _ hd)
-            · rw [ite_eq_right hc] at hstep
-              exact Finset.mem_union_left _ (Finset.mem_union_left _ hstep)
-        · refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
-          unfold endpointsFinset at hrest ⊢
-          rw [Finset.mem_union] at hrest ⊢
-          rcases hrest with hu | hv
-          · exact Or.inl (by rw [Finset.mem_image] at hu ⊢; obtain ⟨a, ha, rfl⟩ := hu
-                             exact ⟨a, by simp only [List.mem_toFinset, List.mem_cons]; exact Or.inr (List.mem_toFinset.mp ha), rfl⟩)
-          · exact Or.inr (by rw [Finset.mem_image] at hv ⊢; obtain ⟨a, ha, rfl⟩ := hv
-                             exact ⟨a, by simp only [List.mem_toFinset, List.mem_cons]; exact Or.inr (List.mem_toFinset.mp ha), rfl⟩)
-        · exact Finset.mem_union_right _ hocase
-      · rw [ite_eq_right hg]
-        refine subset_trans (ih s) ?_
-        intro x hx
-        rw [Finset.mem_union, Finset.mem_union] at hx
-        rcases hx with (hd | hrest) | hocase
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ hd)
-        · refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
-          unfold endpointsFinset at hrest ⊢
-          rw [Finset.mem_union] at hrest ⊢
-          rcases hrest with hu | hv
-          · exact Or.inl (by rw [Finset.mem_image] at hu ⊢; obtain ⟨a, ha, rfl⟩ := hu
-                             exact ⟨a, by simp only [List.mem_toFinset, List.mem_cons]; exact Or.inr (List.mem_toFinset.mp ha), rfl⟩)
-          · exact Or.inr (by rw [Finset.mem_image] at hv ⊢; obtain ⟨a, ha, rfl⟩ := hv
-                             exact ⟨a, by simp only [List.mem_toFinset, List.mem_cons]; exact Or.inr (List.mem_toFinset.mp ha), rfl⟩)
-        · exact Finset.mem_union_right _ hocase
+      have hrest : endpointsFinset endU endV rest ⊆ endpointsFinset endU endV (e :: rest) := by
+        intro x; simp only [endpointsFinset, List.toFinset_cons, Finset.image_insert,
+          Finset.mem_union, Finset.mem_insert]; tauto
+      -- It suffices that the state entering `rest` stays within the bound.
+      have hrun : ∀ σ : XState V, σ.2 ⊆ s.2 ∪ endpointsFinset endU endV (e :: rest) ∪ {o} →
+          (runState (xbGuard endU endV) (xbStep endU endV o) ω rest σ).2
+            ⊆ s.2 ∪ endpointsFinset endU endV (e :: rest) ∪ {o} := fun σ hσ =>
+        (ih σ).trans (Finset.union_subset (Finset.union_subset hσ
+          (hrest.trans (Finset.subset_union_right.trans Finset.subset_union_left)))
+          Finset.subset_union_right)
+      split_ifs
+      · -- The step at `e` adds to the boundary set at most `endU e`, `endV e` and `o`.
+        refine hrun _ fun x hx => ?_
+        rw [snd_xbStep_eq] at hx
+        simp only [endpointsFinset, List.toFinset_cons, Finset.image_insert, Finset.mem_union,
+          Finset.mem_insert, Finset.mem_singleton]
+        split_ifs at hx <;> simp only [id, Finset.mem_insert] at hx <;> tauto
+      · exact hrun s (Finset.subset_union_left.trans Finset.subset_union_left)
 
 def xbUniverse (endU endV : E → V) (o : V) (l : List E) (disc₀ : Finset V) : Finset V :=
   disc₀ ∪ endpointsFinset endU endV l ∪ {o}

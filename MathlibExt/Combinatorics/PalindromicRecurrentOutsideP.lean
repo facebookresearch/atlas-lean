@@ -24,6 +24,9 @@ fixed point that no nonidentity morphism conjugate to class P generates.
 The proof uses the binary substitution and palindrome recursion from
 Labbé, *A counterexample to a question of Hof, Knill and Simon*,
 [arXiv:1307.1589v1](https://arxiv.org/abs/1307.1589v1).
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `OWR-4425-004`), CC BY 4.0.
 -/
 
 namespace MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted

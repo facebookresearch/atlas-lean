@@ -31,7 +31,7 @@ Source: R. Benedetto, P. Ingram, R. Jones, M. Manes, J. H. Silverman, T. J. Tuck
 and open problems in arithmetic dynamics, Bull. Amer. Math. Soc. 56 (2019), 611-685,
 arXiv:1806.04980, section 'Dynamical Degrees of Rational Maps', Conjecture (Integrality Conjecture),
 Conjecture 13.17 of the published version. UnsolvedMath record UM-00800403 (`AMR-126-0026`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Rational self-maps of `ℙᴺ` are given by tuples of `N + 1` forms over `ℚ` of a common degree;
 dominance is algebraic independence of the forms (dominance of the cone map `𝔸ᴺ⁺¹ → 𝔸ᴺ⁺¹`). `fⁿ` is

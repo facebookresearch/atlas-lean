@@ -313,27 +313,32 @@ private theorem addWork_le (f g : Formula) : addWork f g ≤ 8 * (weight f + wei
   unfold addWork weight
   omega
 
-/-- One round increases the weight by at most a factor of 64. -/
-theorem weight_round (f : Formula) : weight (round f) ≤ 64 * weight f := by
-  let s := multiply f f
-  let c := multiply s f
-  let q := multiply s s
-  let l := multiply fourChoices c
-  let r := multiply threeChoices q
-  have hs : weight s ≤ 2 * weight f := by dsimp only [s]; simpa [two_mul] using weight_multiply f f
-  have hc := weight_multiply s f
-  have hq := weight_multiply s s
-  have hl := weight_multiply fourChoices c
-  have hr := weight_multiply threeChoices q
-  have hsum := weight_add l r
+/-- Weight bounds, as multiples of `weight f`, for the two constant formulas and for the
+five products built in one round: the square, cube and fourth power of `f`, four choices
+times the cube, and three choices times the fourth power. -/
+private theorem round_weights_le (f : Formula) :
+    weight fourChoices ≤ 3 * weight f ∧ weight threeChoices ≤ 5 * weight f ∧
+      weight (multiply f f) ≤ 2 * weight f ∧
+      weight (multiply (multiply f f) f) ≤ 3 * weight f ∧
+      weight (multiply (multiply f f) (multiply f f)) ≤ 4 * weight f ∧
+      weight (multiply fourChoices (multiply (multiply f f) f)) ≤ 6 * weight f ∧
+      weight (multiply threeChoices (multiply (multiply f f) (multiply f f))) ≤ 9 * weight f := by
+  have hs := weight_multiply f f
+  have hc := weight_multiply (multiply f f) f
+  have hq := weight_multiply (multiply f f) (multiply f f)
+  have hl := weight_multiply fourChoices (multiply (multiply f f) f)
+  have hr := weight_multiply threeChoices (multiply (multiply f f) (multiply f f))
   have h4 : weight fourChoices = 3 := rfl
   have h3 : weight threeChoices = 5 := rfl
   have hp : 1 ≤ weight f := by unfold weight; omega
-  change weight c ≤ weight s + weight f at hc
-  change weight q ≤ weight s + weight s at hq
-  change weight l ≤ weight fourChoices + weight c at hl
-  change weight r ≤ weight threeChoices + weight q at hr
-  change weight (add l r) ≤ _
+  omega
+
+/-- One round increases the weight by at most a factor of 64. -/
+theorem weight_round (f : Formula) : weight (round f) ≤ 64 * weight f := by
+  obtain ⟨-, -, -, -, -, hl, hr⟩ := round_weights_le f
+  have hsum := weight_add (multiply fourChoices (multiply (multiply f f) f))
+    (multiply threeChoices (multiply (multiply f f) (multiply f f)))
+  dsimp only [round]
   omega
 
 /-- Constructor work charged for all six operations used in one amplification round. -/
@@ -345,27 +350,17 @@ def roundWork (f : Formula) : ℕ :=
     multiplyWork threeChoices q + addWork (multiply fourChoices c) (multiply threeChoices q)
 
 private theorem roundWork_le (f : Formula) : roundWork f ≤ 256 * weight f := by
-  let s := multiply f f
-  let c := multiply s f
-  let q := multiply s s
-  let l := multiply fourChoices c
-  let r := multiply threeChoices q
-  have hs : weight s ≤ weight f + weight f := weight_multiply f f
-  have hc : weight c ≤ weight s + weight f := weight_multiply s f
-  have hq : weight q ≤ weight s + weight s := weight_multiply s s
-  have hl : weight l ≤ weight fourChoices + weight c := weight_multiply fourChoices c
-  have hr : weight r ≤ weight threeChoices + weight q := weight_multiply threeChoices q
-  have h4 : weight fourChoices = 3 := rfl
-  have h3 : weight threeChoices = 5 := rfl
-  have hp : 1 ≤ weight f := by unfold weight; omega
+  obtain ⟨h4, h3, hs, hc, hq, hl, hr⟩ := round_weights_le f
+  dsimp only [roundWork]
+  set s := multiply f f
+  set c := multiply s f
+  set q := multiply s s
   have hff := multiplyWork_le f f
   have hsf := multiplyWork_le s f
   have hss := multiplyWork_le s s
   have hfc := multiplyWork_le fourChoices c
   have htq := multiplyWork_le threeChoices q
-  have hlr := addWork_le l r
-  change multiplyWork f f + multiplyWork s f + multiplyWork s s + multiplyWork fourChoices c +
-    multiplyWork threeChoices q + addWork l r ≤ _
+  have hlr := addWork_le (multiply fourChoices c) (multiply threeChoices q)
   omega
 
 /-- A unit-cost constructor charge for the intermediate formulas in `r` rounds.

@@ -18,9 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.KernelWanted
+public import CSLibExt.Complexity.NPComplete.KPathFreeDominatingSetDefs
 
 @[expose] public section
 
@@ -42,10 +40,11 @@ every `k` (`k ≥ 2`) the existence problem of a solution which satisfies (1.1) 
 NP-complete". For `k = 2` the condition says that no arc joins two vertices of `K`, and the
 problem is KERNEL (`KernelWanted`) with all arcs reversed.
 
-The digraph is that of `KernelWanted` (vertices `Fin n`, given by an arc list with no repeated
-arcs and no loops; the instance type, the digraph and `WellFormed` are reused). A path with `k`
-vertices in `K` is an injective map `p : Fin k → Fin n` into `K` with an arc `p j → p (j + 1)`
-for every `j + 1 < k`. The number `k` is a parameter of the problem, not part of the instance.
+The digraph is that of `CSLibExt.Complexity.NPComplete.KernelDefs` (vertices `Fin n`, given by an
+arc list with no repeated arcs and no loops; the instance type, the digraph and `WellFormed` are
+reused). A path with `k` vertices in `K` is an injective map `p : Fin k → Fin n` into `K` with an
+arc `p j → p (j + 1)` for every `j + 1 < k`. The number `k` is a parameter of the problem, not part
+of the instance.
 
 Membership in NP: the certificate is `K`; for fixed `k`, the absence of a simple path with `k`
 vertices in the subdigraph induced by `K` is checked by trying the `O(n^k)` vertex sequences.
@@ -61,25 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `S` contains a (simple, directed) path with `k` vertices: distinct vertices
-`p 0, …, p (k - 1)` of `S` with an arc `p j → p (j + 1)` for every `j + 1 < k`. -/
-def HasPathIn {V : Type*} (G : Digraph V) (S : Finset V) (k : ℕ) : Prop :=
-  ∃ p : Fin k → V, Function.Injective p ∧ (∀ j, p j ∈ S) ∧
-    ∀ (j : Fin k) (h : j.val + 1 < k), G.Adj (p j) (p ⟨j.val + 1, h⟩)
-
-/-- A `k`-path-free dominating set: a vertex set `S` such that every vertex `y ∉ S` has an arc
-`x → y` from some `x ∈ S`, and `S` contains no path with `k` vertices. -/
-def KPathFreeDominatingSetFeasible (k : ℕ) (i : KernelInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), (∀ y ∉ S, ∃ x ∈ S, (Graph i).Adj x y) ∧ ¬ HasPathIn (Graph i) S k
-
-open Classical in
-/-- k-PATH-FREE DOMINATING SET, for the fixed `k`, as a decision problem over bitstrings. -/
-noncomputable def kPathFreeDominatingSetDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := KernelInstance) x with
-  | some i => decide (WellFormed i ∧ KPathFreeDominatingSetFeasible k i)
-  | none => false
 
 /-- **k-PATH-FREE DOMINATING SET belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

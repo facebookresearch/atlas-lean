@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Domains.Biology.Dynamics.TuringPatterns
+public import Domains.Biology.Dynamics.WaveInstability
 
 /-!
 # Wave instability needs at least three components
@@ -23,15 +24,16 @@ stable without diffusion when `J` is Hurwitz. A *wave (neutral) mode* is a `μ >
 has a nonreal pair of eigenvalues with positive real part. Eigenvalues are the complex
 eigenvalues of the real matrix, the spectrum of its complexification as in `Matrix.IsHurwitz`.
 
-For two components neither occurs. For three components both occur as soon as some
-`2 × 2` principal submatrix of `J` has positive trace and positive determinant, and such
-stable three-component Jacobians exist, so three is the least number of components that allows
-a wave instability.
+The wanted theorem below states that neither occurs for two components, that both occur for three
+components as soon as some `2 × 2` principal submatrix of `J` has positive trace and positive
+determinant, and that three is the least number of components that allows a wave instability.
 
 ## References
 
-* E. Villar-Sepúlveda and A. R. Champneys, *General conditions for Turing and wave instabilities
-  in reaction–diffusion systems*, J. Math. Biol. 86 (2023), 39, Section 3.
+* E. Villar-Sepúlveda and A. R. Champneys, *General conditions for Turing and wave instabilities in
+  reaction–diffusion systems*, J. Math. Biol. 86 (2023), 39, Section 3: Lemma 8 (two components) and
+  Proposition 1 (three components, where its proof finds the neutral mode); the source does not
+  prove the nonreal pair with positive real part for three components.
 -/
 
 @[expose] public section
@@ -40,31 +42,10 @@ namespace WantedExt.Biology.WaveInstabilityWanted
 
 open MathlibExt.Biology.Dynamics.TuringPatterns
 
-/-- A real square matrix `M` has a pair `±iω`, `ω ≠ 0`, of nonzero purely imaginary complex
-eigenvalues. For `M = J - μ D` this says that `μ` is a wave (neutral) mode. -/
-def HasImaginaryPair {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∃ ω : ℝ, ω ≠ 0 ∧ (ω : ℂ) * Complex.I ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ∧
-    -((ω : ℂ) * Complex.I) ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ))
-
-/-- A real square matrix `M` has a nonreal pair `z, z̄` of complex eigenvalues with positive real
-part. For `M = J - μ D` this says that `μ` is a wave instability. -/
-def HasUnstableNonrealPair {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∃ z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)), z.im ≠ 0 ∧ 0 < z.re ∧
-    starRingEnd ℂ z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ))
-
-/-- An `n`-component reaction–diffusion system has a wave instability around an equilibrium
-that is stable without diffusion: there are a Hurwitz Jacobian `J`, diffusion rates
-`D₁, …, Dₙ ≥ 0` and `μ > 0` such that `J - μ diag(D₁, …, Dₙ)` has a nonreal pair of eigenvalues
-with positive real part. -/
-def HasWaveInstability (n : ℕ) : Prop :=
-  ∃ J : Matrix (Fin n) (Fin n) ℝ, J.IsHurwitz ∧
-    ∃ d : Fin n → ℝ, (∀ i, 0 ≤ d i) ∧
-      ∃ μ : ℝ, 0 < μ ∧ HasUnstableNonrealPair (J - μ • Matrix.diagonal d)
-
-/-- **Wave instability needs at least three components.** Let `J` be the Jacobian of the
-kinetics at a homogeneous equilibrium `P` that is stable without diffusion (`J` is Hurwitz), and
-let the Fourier mode with `|k|² = μ > 0` evolve under `J - μ D` for a diagonal diffusion matrix
-`D ≥ 0`.
+/-- The statement that a wave instability needs at least three components, in the form (i)–(iii)
+below, where `J` is the Jacobian of the kinetics at a homogeneous equilibrium `P` that is stable
+without diffusion (`J` is Hurwitz) and the Fourier mode with `|k|² = μ > 0` evolves under `J - μ D`
+for a diagonal diffusion matrix `D ≥ 0`.
 
 (i) For two components, `D = diag(d_u, d_v)` with `d_u, d_v ≥ 0` and `μ = k²` with `k ≠ 0`, the
 matrix `J - μ D` (`modeMatrix J d_u d_v k`) has neither a pair `±iω`, `ω ≠ 0`, of eigenvalues
@@ -77,16 +58,20 @@ principal minor `det J[{i₁, i₂}] > 0`, then there are diffusion rates `D₁,
 `J - μ* D` has eigenvalues `±iω` with `ω ≠ 0`, and there are `μ > μ*` arbitrarily close to `μ*`
 at which `J - μ D` has a nonreal pair of eigenvalues with positive real part.
 
-(iii) Hence three is the minimal number of components for a wave instability: three is the least
-`n` for which some Hurwitz `n × n` Jacobian, some diagonal `D ≥ 0` and some `μ > 0` make
-`J - μ D` have a nonreal pair of eigenvalues with positive real part. (No such `J` exists for
-`n ≤ 1`, where every eigenvalue is real, nor for `n = 2` by (i); for `n = 3`, (ii) applies for
-instance to `J = [[1, 0, 1], [0, 2, 1], [8, -27, -6]]`, whose characteristic polynomial is
-`(z + 1)³`, with `i₁, i₂` the first two indices.)
+(iii) Three is the minimal number of components for a wave instability: three is the least `n` for
+which some Hurwitz `n × n` Jacobian, some diagonal `D ≥ 0` and some `μ > 0` make `J - μ D` have a
+nonreal pair of eigenvalues with positive real part.
+
+The source proves (i) (Lemma 8) and the neutral-mode part of (ii) (Proposition 1 and its proof,
+which take `D_{i₁} = D_{i₂} = 0` and find the neutral mode (a root of the source's `q` below its
+`μ*`) with Lemmas 9 and 11 and the intermediate value theorem), and it states (Proposition 1) that,
+in its sense of a wave instability (a pure imaginary pair), three is the minimal number of
+components. The source does not prove the crossing in (ii), nor, for `n = 3` in (iii), the nonreal
+pair with positive real part (its Section 4, p. 20, reads Proposition 1 that way, without proof).
 
 Source: E. Villar-Sepúlveda and A. R. Champneys, "General conditions for Turing and wave
-instabilities in reaction–diffusion systems", J. Math. Biol. 86 (2023), 39, Section 3,
-Lemmas 8–11 and Proposition 1, https://doi.org/10.1007/s00285-023-01870-3. -/
+instabilities in reaction–diffusion systems", J. Math. Biol. 86 (2023), 39, Section 3, Lemmas 8–11,
+Proposition 1 and its proof (pp. 13–16), https://doi.org/10.1007/s00285-023-01870-3. -/
 public theorem_wanted waveInstability_needs_three_components :
     (∀ J : Matrix (Fin 2) (Fin 2) ℝ, J.IsHurwitz →
       ∀ du dv k : ℝ, 0 ≤ du → 0 ≤ dv → k ≠ 0 →

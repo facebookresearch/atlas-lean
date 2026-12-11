@@ -518,6 +518,21 @@ private theorem lteVal_fib_mulPrime (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 
       ≤ padicValNat p (Nat.fib d) + padicValNat p q := by
   exact le_of_eq (padicValNat_fib_mul p hp2 d hd hdiv q hq.one_lt.le)
 
+/-- N6 auxiliary: if a prime `p` divides `5 * F_1 * ⋯ * F_{n-1}` in `ℤ`, then `p ∣ 5` or
+`p ∣ F_k` for some `1 ≤ k < n`. -/
+private theorem dvd_five_or_dvd_fib_of_dvd_prod (n p : ℕ) (hp : p.Prime)
+    (h : (p : ℤ) ∣ 5 * ∏ k ∈ Finset.Ico 1 n, (Nat.fib k : ℤ)) :
+    p ∣ 5 ∨ ∃ k, 1 ≤ k ∧ k < n ∧ p ∣ Nat.fib k := by
+  have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  rcases hprime.dvd_or_dvd h with h5 | hprod
+  · left
+    have h5nat : (p : ℤ) ∣ ((5 : ℕ) : ℤ) := by simpa using h5
+    exact Int.natCast_dvd_natCast.mp h5nat
+  · right
+    obtain ⟨k, hk, hkdvd⟩ := (hprime.dvd_finsetProd_iff _).mp hprod
+    have hk12 : 1 ≤ k ∧ k < n := Finset.mem_Ico.mp hk
+    exact ⟨k, hk12.1, hk12.2, Int.natCast_dvd_natCast.mp hkdvd⟩
+
 /-- N6: a proper divisor absorbing the valuation growth. -/
 private theorem properDivisor_valLe (n : ℕ) (hn : 7 ≤ n) (p : ℕ) (hp : p.Prime)
     (hnot : ¬ LucasSequence.IsPrimitiveDivisor (fun k => (Nat.fib k : Int)) 5 n p) :
@@ -573,21 +588,9 @@ private theorem properDivisor_valLe (n : ℕ) (hn : 7 ≤ n) (p : ℕ) (hp : p.P
             apply hnot
             simp only [LucasSequence.IsPrimitiveDivisor]
             refine ⟨by omega, hp, Int.natCast_dvd_natCast.mpr hdiv, hc⟩
-          have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-          have hp5int : ¬ ((p : ℤ) ∣ 5) := by
-            intro hdvd
-            have hndvd : p ∣ 5 := Int.natCast_dvd_natCast.mp (by simpa using hdvd)
-            have heq : p = 5 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp hndvd
-            exact hp5 heq
-          have hprod : (p : ℤ)
-              ∣ ∏ k ∈ Finset.Ico 1 n, ((fun k => (Nat.fib k : Int)) k) := by
-            rcases hprime.dvd_or_dvd h4 with h | h
-            · exact absurd h hp5int
-            · exact h
-          obtain ⟨k, hk, hkdvd⟩ := (hprime.dvd_finsetProd_iff _).mp hprod
-          have hk12 : 1 ≤ k ∧ k < n := Finset.mem_Ico.mp hk
-          have hkdvd' : (p : ℤ) ∣ ((Nat.fib k : ℕ) : ℤ) := hkdvd
-          exact ⟨k, hk12.1, hk12.2, Int.natCast_dvd_natCast.mp hkdvd'⟩
+          rcases dvd_five_or_dvd_fib_of_dvd_prod n p hp h4 with h5 | hk
+          · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h5) hp5
+          · exact hk
       obtain ⟨k, hk1, hkn, hkfib⟩ := hexk
       have hgdvd : Nat.gcd k n ∣ n := Nat.gcd_dvd_right k n
       have hgpos : 0 < Nat.gcd k n := Nat.gcd_pos_of_pos_right k (by omega : 0 < n)
@@ -668,6 +671,18 @@ private def fibMoebiusPos (n : ℕ) : ℕ :=
 private def fibMoebiusNeg (n : ℕ) : ℕ :=
   ∏ x ∈ n.divisorsAntidiagonal, Nat.fib x.2 ^ (-ArithmeticFunction.moebius x.1).toNat
 
+/-- N7 auxiliary: for `1 ≤ n`, a prime `p` and exponents `g`, the exponent of `p` in
+`∏ (d, e) ∈ n.divisorsAntidiagonal, F_e ^ g (d, e)` is `∑ g (d, e) * v_p(F_e)`. -/
+private theorem factorization_prod_fib_pow (n : ℕ) (hn : 1 ≤ n) (p : ℕ) (hp : p.Prime)
+    (g : ℕ × ℕ → ℕ) :
+    (∏ x ∈ n.divisorsAntidiagonal, Nat.fib x.2 ^ g x).factorization p
+      = ∑ x ∈ n.divisorsAntidiagonal, g x * padicValNat p (Nat.fib x.2) := by
+  have hfact : Fact (Nat.Prime p) := ⟨hp⟩
+  rw [Nat.factorization_prod_apply
+    (fun x hx => (pow_pos (Nat.fib_pos.mpr (antidiag_snd_pos n hn x hx)) _).ne')]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Nat.factorization_def _ hp, Nat.multiplicity_pow, Nat.padicValNat_def]
+
 /-- N7: no primitive divisor forces A(n) ∣ 2·n·B(n). -/
 private theorem fibDiv_le (n : ℕ) (hn : 7 ≤ n)
     (hno : ∀ p, ¬ LucasSequence.IsPrimitiveDivisor (fun k => (Nat.fib k : Int)) 5 n p) :
@@ -693,18 +708,9 @@ private theorem fibDiv_le (n : ℕ) (hn : 7 ≤ n)
   have hN3 := moebiusVal_le n (by omega) p d hd hdn
   have hA : (fibMoebiusPos n).factorization p
       = ∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) := by
-    have e1 : (fibMoebiusPos n).factorization p
-        = ∑ x ∈ n.divisorsAntidiagonal,
-          (Nat.fib x.2 ^ (ArithmeticFunction.moebius x.1).toNat).factorization p :=
-      Nat.factorization_prod_apply (fun x hx => ne_of_gt (pow_pos (hfibpos x hx) _))
-    have e2 : ∀ x ∈ n.divisorsAntidiagonal,
-        (Nat.fib x.2 ^ (ArithmeticFunction.moebius x.1).toNat).factorization p
-          = (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) := by
-      intro x _
-      rw [Nat.factorization_def _ hp, Nat.multiplicity_pow, Nat.padicValNat_def]
-    rw [e1]
-    exact Finset.sum_congr rfl e2
+        (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) :=
+    factorization_prod_fib_pow n (by omega) p hp
+      (fun x => (ArithmeticFunction.moebius x.1).toNat)
   have hR : (2 * n * fibMoebiusNeg n).factorization p
       = padicValNat p (2 * n)
         + ∑ x ∈ n.divisorsAntidiagonal,
@@ -714,19 +720,9 @@ private theorem fibDiv_le (n : ℕ) (hn : 7 ≤ n)
       rw [Nat.factorization_mul (by omega) hBpos.ne', Finsupp.add_apply]
     have e2 : (fibMoebiusNeg n).factorization p
         = ∑ x ∈ n.divisorsAntidiagonal,
-          (-ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) := by
-      have f1 : (fibMoebiusNeg n).factorization p
-          = ∑ x ∈ n.divisorsAntidiagonal,
-            (Nat.fib x.2 ^ (-ArithmeticFunction.moebius x.1).toNat).factorization p :=
-        Nat.factorization_prod_apply (fun x hx => ne_of_gt (pow_pos (hfibpos x hx) _))
-      have f2 : ∀ x ∈ n.divisorsAntidiagonal,
-          (Nat.fib x.2 ^ (-ArithmeticFunction.moebius x.1).toNat).factorization p
-            = (-ArithmeticFunction.moebius x.1).toNat
-              * padicValNat p (Nat.fib x.2) := by
-        intro x _
-        rw [Nat.factorization_def _ hp, Nat.multiplicity_pow, Nat.padicValNat_def]
-      rw [f1]
-      exact Finset.sum_congr rfl f2
+          (-ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) :=
+      factorization_prod_fib_pow n (by omega) p hp
+        (fun x => (-ArithmeticFunction.moebius x.1).toNat)
     rw [e1, e2, Nat.factorization_def _ hp, Nat.padicValNat_def]
   have hcomb : ((∑ x ∈ n.divisorsAntidiagonal,
         (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) : ℕ) : ℤ)
@@ -1094,33 +1090,11 @@ private theorem cube_le_sixteen_mul_totient_pow_four (n : ℕ) (hn : 1 ≤ n) :
         have hq4 : 0 ≤ q ^ 4 := by positivity
         nlinarith [hq3, hq4, sq_nonneg (q ^ 2), sq_nonneg q, Nat.zero_le q]
   have hU : ∏ p ∈ S, (if p = 2 then (8:ℕ) else 1) ≤ 8 := by
-    by_cases h2 : (2:ℕ) ∈ S
-    · have herase : ∏ p ∈ S.erase 2, (if p = 2 then (8:ℕ) else 1) = 1 :=
-        Finset.prod_eq_one (fun p hp => ite_eq_right (Finset.ne_of_mem_erase hp))
-      have hsplit : 8 * ∏ p ∈ S.erase 2, (if p = 2 then (8:ℕ) else 1)
-          = ∏ p ∈ S, (if p = 2 then (8:ℕ) else 1) :=
-        Finset.mul_prod_erase S (fun p => (if p = 2 then (8:ℕ) else 1)) h2
-      rw [herase, mul_one] at hsplit
-      exact le_of_eq hsplit.symm
-    · have hone : ∏ p ∈ S, (if p = 2 then (8:ℕ) else 1) = 1 :=
-        Finset.prod_eq_one (fun p hp =>
-          ite_eq_right (by intro hcon; subst hcon; exact h2 hp))
-      rw [hone]
-      norm_num
+    rw [Finset.prod_ite_eq']
+    split_ifs <;> norm_num
   have hV : ∏ p ∈ S, (if p = 3 then (2:ℕ) else 1) ≤ 2 := by
-    by_cases h3 : (3:ℕ) ∈ S
-    · have herase : ∏ p ∈ S.erase 3, (if p = 3 then (2:ℕ) else 1) = 1 :=
-        Finset.prod_eq_one (fun p hp => ite_eq_right (Finset.ne_of_mem_erase hp))
-      have hsplit : 2 * ∏ p ∈ S.erase 3, (if p = 3 then (2:ℕ) else 1)
-          = ∏ p ∈ S, (if p = 3 then (2:ℕ) else 1) :=
-        Finset.mul_prod_erase S (fun p => (if p = 3 then (2:ℕ) else 1)) h3
-      rw [herase, mul_one] at hsplit
-      exact le_of_eq hsplit.symm
-    · have hone : ∏ p ∈ S, (if p = 3 then (2:ℕ) else 1) = 1 :=
-        Finset.prod_eq_one (fun p hp =>
-          ite_eq_right (by intro hcon; subst hcon; exact h3 hp))
-      rw [hone]
-      norm_num
+    rw [Finset.prod_ite_eq']
+    split_ifs <;> norm_num
   have h1 : P ^ 3 ≤ 16 * Q ^ 4 := by
     have hUV : (∏ p ∈ S, ((if p = 2 then (8:ℕ) else 1)
         * (if p = 3 then (2:ℕ) else 1))) ≤ 16 := by
@@ -1199,17 +1173,11 @@ private theorem primDiv_of_witness (n m : ℕ) (hn : 0 < n) (hm1 : m ≠ 1)
     Int.natCast_dvd_natCast.mpr hpfib
   refine ⟨p, hn, hpprime, hterm, ?_⟩
   intro hcon
-  have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hpprime
-  rcases hprime.dvd_or_dvd hcon with h5dvd | hproddvd
-  · have h5nat : (p : ℤ) ∣ ((5 : ℕ) : ℤ) := by simpa using h5dvd
-    have hpdvd5 : p ∣ 5 := Int.natCast_dvd_natCast.mp h5nat
-    have hcop5 : Nat.Coprime p 5 := h5.coprime_dvd_left hpm
+  rcases dvd_five_or_dvd_fib_of_dvd_prod n p hpprime hcon with
+    hpdvd5 | ⟨k, hk1, hkn, hkdvd_nat⟩
+  · have hcop5 : Nat.Coprime p 5 := h5.coprime_dvd_left hpm
     exact (hpprime.coprime_iff_not_dvd.mp hcop5) hpdvd5
-  · obtain ⟨k, hk, hkdvd⟩ := (hprime.dvd_finsetProd_iff _).mp hproddvd
-    have hk12 : 1 ≤ k ∧ k < n := Finset.mem_Ico.mp hk
-    have hkdvd' : (p : ℤ) ∣ ((Nat.fib k : ℕ) : ℤ) := hkdvd
-    have hkdvd_nat : p ∣ Nat.fib k := Int.natCast_dvd_natCast.mp hkdvd'
-    rcases hcop k hk12.2 with h0 | hgcd
+  · rcases hcop k hkn with h0 | hgcd
     · omega
     · have hpdvd : p ∣ Nat.gcd m (Nat.fib k) := Nat.dvd_gcd hpm hkdvd_nat
       rw [hgcd] at hpdvd

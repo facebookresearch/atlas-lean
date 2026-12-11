@@ -77,6 +77,11 @@ private theorem sum_range_getD (as : List ℕ) :
     simp only [List.length_cons, Finset.sum_range_succ', List.getD_cons_succ,
       List.getD_cons_zero, List.sum_cons, ih, Nat.add_comm]
 
+/-- For `j < as.length`, job `j + 1` of the gadget is `[0, as.getD j 0, 0]`. -/
+private theorem gadget_job_getD (as : List ℕ) (b : ℕ) {j : ℕ} (hj : j < as.length) :
+    (gadget as b).1.getD (j + 1) [] = [0, as.getD j 0, 0] := by
+  simp [gadget, hj]
+
 private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     (h : FlowShopFeasible (gadget as b)) :
     ∃ s : List ℕ, s.Sublist as ∧ s.sum = b := by
@@ -86,11 +91,6 @@ private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b
   let middle := (start.getD 0 []).getD 1 0
   have hd : (gadget as b).1.length = as.length + 1 := by simp [gadget]
   have hd₀ : (gadget as b).1.getD 0 [] = [b, 0, b] := rfl
-  have hd' (j : ℕ) (hj : j < as.length) :
-      (gadget as b).1.getD (j + 1) [] = [0, a j, 0] := by
-    simp only [gadget, List.getD_cons_succ]
-    rw [← List.getElem_eq_getD [] (h := by simpa using hj), List.getElem_map,
-      List.getElem_eq_getD 0]
   have hb : middle = b := by
     obtain ⟨h₀, h₁, h₂⟩ := hjob 0 (by omega)
     dsimp [middle]
@@ -99,20 +99,20 @@ private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b
   have hsplit (j : ℕ) (hj : j < as.length) :
       t j + a j ≤ b ∨ b ≤ t j := by
     have hh := hmachine 1 (by decide) 0 (by omega) (j + 1) (by omega) (by omega)
-    rw [hd₀, hd' j hj] at hh
+    rw [hd₀, gadget_job_getD as b hj] at hh
     change middle + 0 ≤ t j ∨ t j + a j ≤ middle at hh
     rw [hb] at hh
     exact (by simpa using hh.symm)
   have hdeadline (j : ℕ) (hj : j < as.length) : t j + a j ≤ 2 * b := by
     obtain ⟨_, h₁, h₂⟩ := hjob (j + 1) (by omega)
-    rw [hd' j hj] at h₁ h₂
+    rw [gadget_job_getD as b hj] at h₁ h₂
     change t j + a j ≤ (start.getD (j + 1) []).getD 2 0 at h₁
     change (start.getD (j + 1) []).getD 2 0 + 0 ≤ 2 * b at h₂
     omega
   have hsep (j : ℕ) (hj : j < as.length) (k : ℕ) (hk : k < as.length) (hjk : j < k) :
       t j + a j ≤ t k ∨ t k + a k ≤ t j := by
     have hh := hmachine 1 (by decide) (j + 1) (by omega) (k + 1) (by omega) (by omega)
-    rw [hd' j hj, hd' k hk] at hh
+    rw [gadget_job_getD as b hj, gadget_job_getD as b hk] at hh
     exact hh
   let before (j : ℕ) := t j + a j ≤ b
   let all := Finset.range as.length
@@ -210,20 +210,13 @@ private theorem gadget_forward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
   have hjobs : (gadget as b).1.length = as.length + 1 := by simp [gadget]
   have hrow (j : ℕ) (hj : j < as.length) :
       start.getD (j + 1) [] = [0, t.getD j 0, 2 * b] := by
-    simp only [start, List.getD_cons_succ]
-    rw [← List.getElem_eq_getD [] (h := by simpa [ht] using hj), List.getElem_map,
-      List.getElem_eq_getD 0]
-  have hjob (j : ℕ) (hj : j < as.length) :
-      (gadget as b).1.getD (j + 1) [] = [0, as.getD j 0, 0] := by
-    simp only [gadget, List.getD_cons_succ]
-    rw [← List.getElem_eq_getD [] (h := by simpa using hj), List.getElem_map,
-      List.getElem_eq_getD 0]
+    simp [start, ht, hj]
   refine ⟨start, by simp [start, gadget, ht], by simp [start], ?_, ?_⟩
   · rintro (_ | j) hj
     · change 0 + b ≤ b ∧ b + 0 ≤ b ∧ b + b ≤ 2 * b
       omega
     · have hj' : j < as.length := by omega
-      rw [hrow j hj', hjob j hj']
+      rw [hrow j hj', gadget_job_getD as b hj']
       change 0 + 0 ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ 2 * b ∧
         2 * b + 0 ≤ 2 * b
       rcases hwin j hj' with h | h <;> omega
@@ -231,7 +224,7 @@ private theorem gadget_forward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     rintro (_ | j) hj (_ | m) hm hjm
     · omega
     · have hm' : m < as.length := by omega
-      rw [hrow m hm', hjob m hm']
+      rw [hrow m hm', gadget_job_getD as b hm']
       change [0, b, b].getD k 0 + [b, 0, b].getD k 0 ≤ [0, t.getD m 0, 2 * b].getD k 0 ∨
         [0, t.getD m 0, 2 * b].getD k 0 + [0, as.getD m 0, 0].getD k 0 ≤ [0, b, b].getD k 0
       interval_cases k <;> simp only [List.getD_cons_zero, List.getD_cons_succ] <;>
@@ -239,7 +232,7 @@ private theorem gadget_forward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     · omega
     · have hj' : j < as.length := by omega
       have hm' : m < as.length := by omega
-      rw [hrow j hj', hjob j hj', hrow m hm', hjob m hm']
+      rw [hrow j hj', gadget_job_getD as b hj', hrow m hm', gadget_job_getD as b hm']
       interval_cases k
       · simp
       · simpa using hpair j hj' m hm' (by omega)

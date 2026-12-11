@@ -111,27 +111,27 @@ lemma PeriodicPlaneEmbedding.shift_image_rectVertices
 /-! ## B. Translating boundary sets -/
 
 omit [Countable V] in
+/-- The vertex `P.shift z x` has a neighbour whose `i`-th coordinate satisfies `r` iff `x` has a
+neighbour whose `i`-th coordinate, increased by `z i`, satisfies `r`. -/
+private lemma PeriodicPlaneEmbedding.exists_adj_shift_iff
+    (E : PeriodicPlaneEmbedding P) (z : Site 2) (x : V) (i : Fin 2) (r : Real → Prop) :
+    (∃ y, P.graph.Adj (P.shift z x) y ∧ r (E.vertexCoord y i)) ↔
+      ∃ y, P.graph.Adj x y ∧ r (E.vertexCoord y i + (z i : Real)) := by
+  have hshift : Function.Surjective (P.shift z) :=
+    fun y => ⟨P.shift (-z) y, P.shift_shift_neg z y⟩
+  rw [hshift.exists (p := fun y => P.graph.Adj (P.shift z x) y ∧ r (E.vertexCoord y i))]
+  simp only [P.shift_adj, E.vertexCoord_shift]
+
+omit [Countable V] in
 /-- Translation commutes with the bottom boundary vertex set (membership form). -/
 lemma PeriodicPlaneEmbedding.shift_mem_rectBottomBoundaryVertices
     (E : PeriodicPlaneEmbedding P) (z : Site 2) (a b c d : Real) (x : V) :
     P.shift z x ∈ E.rectBottomBoundaryVertices
         (a + (z 0 : Real)) (b + (z 0 : Real))
         (c + (z 1 : Real)) (d + (z 1 : Real)) ↔
-      x ∈ E.rectBottomBoundaryVertices a b c d := by
-  constructor
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).1 hx,
-      P.shift (-z) y, ?_, ?_⟩
-    · simpa using (P.shift_adj (-z) (P.shift z x) y).2 hxy
-    · rw [E.vertexCoord_shift]
-      change E.vertexCoord y 1 < c + (z 1 : Real) at hy
-      simp only [Pi.neg_apply, Int.cast_neg]
-      linarith
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).2 hx,
-      P.shift z y, (P.shift_adj z x y).2 hxy, ?_⟩
-    rw [E.vertexCoord_shift]
-    linarith
+      x ∈ E.rectBottomBoundaryVertices a b c d :=
+  and_congr (E.shift_mem_rectVertices z a b c d x)
+    ((E.exists_adj_shift_iff z x 1 (· < c + (z 1 : Real))).trans (by simp))
 
 omit [Countable V] in
 /-- Translation commutes with the top boundary vertex set (membership form). -/
@@ -140,21 +140,9 @@ lemma PeriodicPlaneEmbedding.shift_mem_rectTopBoundaryVertices
     P.shift z x ∈ E.rectTopBoundaryVertices
         (a + (z 0 : Real)) (b + (z 0 : Real))
         (c + (z 1 : Real)) (d + (z 1 : Real)) ↔
-      x ∈ E.rectTopBoundaryVertices a b c d := by
-  constructor
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).1 hx,
-      P.shift (-z) y, ?_, ?_⟩
-    · simpa using (P.shift_adj (-z) (P.shift z x) y).2 hxy
-    · rw [E.vertexCoord_shift]
-      change d + (z 1 : Real) < E.vertexCoord y 1 at hy
-      simp only [Pi.neg_apply, Int.cast_neg]
-      linarith
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).2 hx,
-      P.shift z y, (P.shift_adj z x y).2 hxy, ?_⟩
-    rw [E.vertexCoord_shift]
-    linarith
+      x ∈ E.rectTopBoundaryVertices a b c d :=
+  and_congr (E.shift_mem_rectVertices z a b c d x)
+    ((E.exists_adj_shift_iff z x 1 (d + (z 1 : Real) < ·)).trans (by simp))
 
 omit [Countable V] in
 /-- Translation commutes with the left boundary vertex set (membership form). -/
@@ -163,21 +151,9 @@ lemma PeriodicPlaneEmbedding.shift_mem_rectLeftBoundaryVertices
     P.shift z x ∈ E.rectLeftBoundaryVertices
         (a + (z 0 : Real)) (b + (z 0 : Real))
         (c + (z 1 : Real)) (d + (z 1 : Real)) ↔
-      x ∈ E.rectLeftBoundaryVertices a b c d := by
-  constructor
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).1 hx,
-      P.shift (-z) y, ?_, ?_⟩
-    · simpa using (P.shift_adj (-z) (P.shift z x) y).2 hxy
-    · rw [E.vertexCoord_shift]
-      change E.vertexCoord y 0 < a + (z 0 : Real) at hy
-      simp only [Pi.neg_apply, Int.cast_neg]
-      linarith
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).2 hx,
-      P.shift z y, (P.shift_adj z x y).2 hxy, ?_⟩
-    rw [E.vertexCoord_shift]
-    linarith
+      x ∈ E.rectLeftBoundaryVertices a b c d :=
+  and_congr (E.shift_mem_rectVertices z a b c d x)
+    ((E.exists_adj_shift_iff z x 0 (· < a + (z 0 : Real))).trans (by simp))
 
 omit [Countable V] in
 /-- Translation commutes with the right boundary vertex set (membership form). -/
@@ -186,21 +162,9 @@ lemma PeriodicPlaneEmbedding.shift_mem_rectRightBoundaryVertices
     P.shift z x ∈ E.rectRightBoundaryVertices
         (a + (z 0 : Real)) (b + (z 0 : Real))
         (c + (z 1 : Real)) (d + (z 1 : Real)) ↔
-      x ∈ E.rectRightBoundaryVertices a b c d := by
-  constructor
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).1 hx,
-      P.shift (-z) y, ?_, ?_⟩
-    · simpa using (P.shift_adj (-z) (P.shift z x) y).2 hxy
-    · rw [E.vertexCoord_shift]
-      change b + (z 0 : Real) < E.vertexCoord y 0 at hy
-      simp only [Pi.neg_apply, Int.cast_neg]
-      linarith
-  · rintro ⟨hx, y, hxy, hy⟩
-    refine ⟨(E.shift_mem_rectVertices z a b c d x).2 hx,
-      P.shift z y, (P.shift_adj z x y).2 hxy, ?_⟩
-    rw [E.vertexCoord_shift]
-    linarith
+      x ∈ E.rectRightBoundaryVertices a b c d :=
+  and_congr (E.shift_mem_rectVertices z a b c d x)
+    ((E.exists_adj_shift_iff z x 0 (b + (z 0 : Real) < ·)).trans (by simp))
 
 omit [Countable V] in
 /-- The image of the bottom boundary set under `P.shift z` is the bottom boundary set of the

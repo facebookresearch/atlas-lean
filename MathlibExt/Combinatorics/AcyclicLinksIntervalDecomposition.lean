@@ -25,7 +25,7 @@ that (a) `dim F' - dim F = j + 2` and (b) the bottom elements `F` form a subcomp
 
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 5 (interval decompositions of complexes with acyclic links). UnsolvedMath record UM-00801178
-(`AMR-156-0004`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-156-0004`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Written with `k = j + 2 ≥ 1` (Doolittle–Goeckner's "`k`-fold acyclic": the link of every face with
 fewer than `k` vertices is acyclic); `j = -1` is Stanley's theorem on acyclic complexes. Complexes,
@@ -345,19 +345,29 @@ private theorem acyclic_link (f : Face) (hf : f ∈ complex) (hsize : f.card < 2
     simp
 
 /--
-**Stanley's interval-decomposition conjecture for complexes with acyclic links is false.** It is
-not true that for every integer $k \ge 1$ and every finite simplicial complex $K$ on the vertex set
-$\mathbb{N}$ (a finite family of finite subsets of $\mathbb{N}$ closed under taking subsets) such
-that the link $\mathrm{lk}_K(F) = \{G \in K : G \cap F = \emptyset,\ G \cup F \in K\}$ of every
-face $F \in K$ with fewer than $k$ vertices is acyclic over $\mathbb{Q}$ (all of its reduced
-rational homology vanishes), there are a family $B$ of finite subsets of $\mathbb{N}$, closed under
-taking subsets, and faces $\mathrm{top}(F) \in K$ for $F \in B$ with $F \subseteq \mathrm{top}(F)$
-and $|\mathrm{top}(F)| = |F| + k$, such that every face of $K$ lies in the interval
+**Negation of Stanley's interval-decomposition conjecture for complexes with acyclic links, as a
+statement.** It is not true that for every integer $k \ge 1$ and every finite simplicial complex $K$
+on the vertex set $\mathbb{N}$ (a finite family of finite subsets of $\mathbb{N}$ closed under
+taking subsets) such that the link
+$\mathrm{lk}_K(F) = \{G \in K : G \cap F = \emptyset,\ G \cup F \in K\}$ of every face $F \in K$
+with fewer than $k$ vertices is acyclic over $\mathbb{Q}$ (all of its reduced rational homology
+vanishes), there are a family $B$ of finite subsets of $\mathbb{N}$, closed under taking subsets,
+and faces $\mathrm{top}(F) \in K$ for $F \in B$ with $F \subseteq \mathrm{top}(F)$ and
+$|\mathrm{top}(F)| = |F| + k$, such that every face of $K$ lies in the interval
 $[F, \mathrm{top}(F)]$ for exactly one $F \in B$.
 
 Doolittle and Goeckner constructed a complex with $k = 2$ (a $2$-fold acyclic complex) that cannot
 be partitioned into intervals $[F, F']$ with $|F'| = |F| + 2$ at all; the case $k = 1$ is
 Stanley's theorem.
+
+As of 7 December 2026, the Lean statement `acyclicLinksIntervalDecomposition_refuted` is proved in
+this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). J. Doolittle and B. Goeckner, Resolving Stanley's
+conjecture on k-fold acyclic complexes, Combinatorial Theory 1 (2021), doi 10.5070/C61055379, write
+in the abstract of arXiv:1811.08518v3: "Stanley further conjectured that complexes with a higher
+notion of acyclicity could be decomposed in a similar way using boolean intervals of higher rank. We
+provide an explicit counterexample to this conjecture."
 
 Source: R. P. Stanley,
 Positivity Problems and Conjectures in Algebraic Combinatorics (1999), Problem 5 (interval

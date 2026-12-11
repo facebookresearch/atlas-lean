@@ -112,25 +112,27 @@ private lemma continuousWithinAt_weibull_antideriv {k l t : ℝ} (hk : 0 < k) :
   ((((continuous_id.div_const l).continuousAt.rpow_const (Or.inr hk.le)).neg).rexp.neg
     ).continuousWithinAt
 
+/-- The Weibull density is nonnegative, for all `k`, `l` and `x`. -/
+private lemma weibullPDFReal_nonneg (k l x : ℝ) : 0 ≤ weibullPDFReal k l x := by
+  unfold weibullPDFReal
+  split_ifs with h
+  · obtain ⟨hk, hl, hx⟩ := h
+    positivity
+  · exact le_rfl
+
 /-- **Weibull survival function**, as a Bochner integral of the density. -/
 private lemma integral_weibullPDFReal_Ioi {k l t : ℝ} (hk : 0 < k) (hl : 0 < l) (ht : 0 ≤ t) :
     ∫ x in Ioi t, weibullPDFReal k l x = exp (-(t / l) ^ k) := by
   rw [integral_Ioi_of_hasDerivAt_of_nonneg (continuousWithinAt_weibull_antideriv hk)
     (fun x hx => hasDerivAt_weibull_antideriv hk hl (ht.trans_lt hx))
-    (fun x hx => ?_) (tendsto_weibull_antideriv hk hl)]
-  · ring
-  · rw [weibullPDFReal_of_pos hk hl (ht.trans_lt hx)]
-    have : 0 < x / l := div_pos (ht.trans_lt hx) hl
-    positivity
+    (fun x _ => weibullPDFReal_nonneg k l x) (tendsto_weibull_antideriv hk hl)]
+  ring
 
 private lemma integrableOn_weibullPDFReal_Ioi {k l t : ℝ} (hk : 0 < k) (hl : 0 < l)
     (ht : 0 ≤ t) : IntegrableOn (weibullPDFReal k l) (Ioi t) := by
-  refine integrableOn_Ioi_deriv_of_nonneg (continuousWithinAt_weibull_antideriv hk)
+  exact integrableOn_Ioi_deriv_of_nonneg (continuousWithinAt_weibull_antideriv hk)
     (fun x hx => hasDerivAt_weibull_antideriv hk hl (ht.trans_lt hx))
-    (fun x hx => ?_) (tendsto_weibull_antideriv hk hl)
-  rw [weibullPDFReal_of_pos hk hl (ht.trans_lt hx)]
-  have : 0 < x / l := div_pos (ht.trans_lt hx) hl
-  positivity
+    (fun x _ => weibullPDFReal_nonneg k l x) (tendsto_weibull_antideriv hk hl)
 
 /-- **Weibull survival function**: `P(X > t) = exp(-(t / l)^k)` for `t ≥ 0`. -/
 theorem weibullMeasure_Ioi {k l t : ℝ} (hk : 0 < k) (hl : 0 < l) (ht : 0 ≤ t) :
@@ -138,10 +140,7 @@ theorem weibullMeasure_Ioi {k l t : ℝ} (hk : 0 < k) (hl : 0 < l) (ht : 0 ≤ t
   rw [weibullMeasure_of_pos hk hl, withDensity_apply _ measurableSet_Ioi,
     ← ofReal_integral_eq_lintegral_ofReal (integrableOn_weibullPDFReal_Ioi hk hl ht),
     integral_weibullPDFReal_Ioi hk hl ht]
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-  rw [weibullPDFReal_of_pos hk hl (ht.trans_lt hx)]
-  have : 0 < x / l := div_pos (ht.trans_lt hx) hl
-  positivity
+  exact ae_of_all _ (weibullPDFReal_nonneg k l)
 
 /-- The Weibull law puts no mass on `(-∞, 0]`. -/
 theorem weibullMeasure_Iic_zero (k l : ℝ) : weibullMeasure k l (Iic 0) = 0 := by

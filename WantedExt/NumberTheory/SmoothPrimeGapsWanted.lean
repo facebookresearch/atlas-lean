@@ -10,7 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.SmoothPrimeGaps
-public import WantedExt.NumberTheory.PrimeGapBoundsHypotheses
+public import MathlibExt.NumberTheory.PrimeGapBoundsHypothesesDefs
 public import MathlibExt.NumberTheory.SmoothPrimeGapsInfinitePrimeTuplesSmoothGaps
 
 /-!

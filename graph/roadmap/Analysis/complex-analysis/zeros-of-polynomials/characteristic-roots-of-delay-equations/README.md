@@ -1,0 +1,18 @@
+# Characteristic roots of delay equations
+
+- [Shifted-exponential characteristic function](char-fun.md)
+- [Critical frequency](critical-frequency.md)
+- [Critical delay](critical-delay.md)
+- [Real and imaginary parts of the characteristic equation](char-fun-eq-zero-iff.md)
+- [Square of the critical frequency](critical-frequency-sq.md)
+- [Defining equation of the critical frequency](critical-frequency-sq-mul.md)
+- [Positivity of the critical frequency](critical-frequency-pos.md)
+- [The critical frequency is less than `γ`](critical-frequency-lt.md)
+- [Arctangent form of the critical delay](critical-delay-eq-arctan.md)
+- [Characteristic roots for delays shorter than the critical delay](re-neg-of-char-fun-eq-zero.md)
+- [Characteristic roots without shift](re-neg-of-char-fun-zero-eq-zero.md)
+- [Purely imaginary root at the critical delay](char-fun-critical-delay-i-mul.md)
+- [Conjugate imaginary root at the critical delay](char-fun-critical-delay-neg-i-mul.md)
+- [Monotonicity of the critical delay](critical-delay-strict-mono-on.md)
+- [Small-`δ` limit of the critical delay](tendsto-critical-delay-zero.md)
+- [Large-`δ` limit of the critical delay](tendsto-critical-delay-at-top.md)

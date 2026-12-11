@@ -29,23 +29,23 @@ noncomputable section
 /-! This module combines the existing Brennan conjecture entry with
 Optimization Problems record 67a at frozen commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`. The numerical history from the
-record is retained as source-reported claims; its Hu–Chen reference was
-withdrawn in 2026 for an incorrect theorem statement and is not used as
-current-status evidence. -/
+record is retained as source-reported claims; its Hu–Chen reference (arXiv:1509.00270) was
+withdrawn (v2, 13 August 2026) and is not used as current-status evidence. -/
 
 /-- The boundary of `Omega` in the one-point compactification of the complex
 plane, so a boundary point at infinity is retained. -/
 def extendedBoundary (Omega : Set ℂ) : Set (OnePoint ℂ) :=
   frontier ((fun z : ℂ => (z : OnePoint ℂ)) '' Omega)
 
-/-- A source-admissible domain: open, simply connected, and with at least two
-distinct boundary points in the extended complex plane. -/
+/-- The domain is open and simply connected, with at least two distinct boundary points in the
+extended complex plane. -/
 def AdmissibleDomain (Omega : Set ℂ) : Prop :=
   IsOpen Omega ∧ IsSimplyConnected Omega ∧
     ∃ a ∈ extendedBoundary Omega, ∃ b ∈ extendedBoundary Omega, a ≠ b
 
-/-- A holomorphic conformal bijection from a source-admissible domain onto the
-open unit disk. The global function is constrained only on `Omega`. -/
+/-- A holomorphic conformal bijection from an open, simply connected `Omega ⊆ ℂ` with at least two
+distinct boundary points in the extended complex plane (`AdmissibleDomain`) onto the open unit disk.
+The global function is constrained only on `Omega`. -/
 def IsConformalEquivToUnitDisk (Omega : Set ℂ) (phi : ℂ → ℂ) : Prop :=
   AdmissibleDomain Omega ∧
     BijOn phi Omega (ball 0 1) ∧
@@ -59,13 +59,17 @@ def derivativePowerIntegral (Omega : Set ℂ) (phi : ℂ → ℂ) (p : ℝ) : �
 def DerivativeIntegrable (Omega : Set ℂ) (phi : ℂ → ℂ) (p : ℝ) : Prop :=
   derivativePowerIntegral Omega phi p < ∞
 
-/-- Integrability at `p` for every source-admissible domain and conformal map. -/
+/-- Integrability at `p` for every open, simply connected `Omega ⊆ ℂ` with at least two distinct
+boundary points in the extended complex plane and every conformal map of `Omega` onto the open unit
+disk. -/
 def UniversalIntegrability (p : ℝ) : Prop :=
   ∀ (Omega : Set ℂ) (phi : ℂ → ℂ),
     IsConformalEquivToUnitDisk Omega phi → DerivativeIntegrable Omega phi p
 
-/-- Brennan's conjecture: the derivative of a conformal map from a simply connected planar
-domain onto the unit disk is `p`-integrable throughout the conjectured sharp range. -/
+/-- Brennan's conjecture: for every `p` with `4 / 3 < p < 4`, the derivative of every conformal map
+from an open, simply connected `Omega ⊆ ℂ` with at least two distinct boundary points in the
+extended complex plane onto the open unit disk is `p`-integrable over `Omega`
+(`UniversalIntegrability p`). -/
 def conjecture : Prop :=
   ∀ p : ℝ, 4 / 3 < p → p < 4 → UniversalIntegrability p
 
@@ -94,23 +98,31 @@ def brennanHistoricalRange : Prop :=
 def brennanHistoricalLowerBound : Prop :=
   B_Bre > (3 : EReal)
 
-/-- The source-reported historical Bertilsson range, with a threshold strictly
-above the exact rational `3.422 = 1711 / 500`. -/
+/-- A range of universal integrability `4 / 3 < p < p0` for some `p0 > 1711 / 500`.
+
+Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
+the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
+range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
 def bertilssonHistoricalRange : Prop :=
   ∃ p0 : ℝ, 1711 / 500 < p0 ∧
     ∀ p : ℝ, 4 / 3 < p → p < p0 → UniversalIntegrability p
 
-/-- The source-reported Bertilsson threshold `B_Bre > 3.422`, with the
-terminating decimal represented exactly as `1711 / 500`. -/
+/-- The lower bound `B_Bre > 1711 / 500`, the decimal `3.422` written exactly.
+
+Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
+the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
+range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
 def bertilssonHistoricalLowerBound : Prop :=
   B_Bre > ((1711 / 500 : ℝ) : EReal)
 
-/-- The conjectural endpoint equality `B_Bre = 4`. -/
+/-- The endpoint equality `B_Bre = 4`. -/
 def conjecturalEndpointEquality : Prop :=
   B_Bre = (4 : EReal)
 
-/-- The change-of-variables identity behind the source's trivial `p = 2`
-row: the derivative-square area integral equals the area `pi` of the disk. -/
+/-- The change-of-variables identity behind the source's trivial `p = 2` row: for every open, simply
+connected `Omega ⊆ ℂ` with at least two distinct boundary points in the extended complex plane and
+every conformal map `phi` of `Omega` onto the open unit disk (`IsConformalEquivToUnitDisk`), the
+derivative-square area integral over `Omega` equals the area `pi` of the disk. -/
 def conformalDerivativeSquareIntegral : Prop :=
   ∀ (Omega : Set ℂ) (phi : ℂ → ℂ),
     IsConformalEquivToUnitDisk Omega phi →
@@ -120,220 +132,159 @@ def conformalDerivativeSquareIntegral : Prop :=
 def trivialLowerBound : Prop :=
   (2 : EReal) ≤ C67
 
-/-- The source's non-strict upper bound `C67 ≤ 4`. The equality at four is
-conjectural, but the upper direction is recorded separately. -/
+/-- The source's non-strict upper bound `C67 ≤ 4`. -/
 def upperBoundFour : Prop :=
   C67 ≤ (4 : EReal)
 
 end
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): replayed Brennan challenge (domain-form integrability for
-4/3<s<4). Source: OpenAI, "Brennan's conjecture and sharp inverse-square integral means" (Sep 24
-2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+`conjecture` in full, as a statement: for every `p` with `4 / 3 < p < 4`, every open, simply
+connected `Omega ⊆ ℂ` with at least two distinct boundary points in the extended complex plane
+(`AdmissibleDomain`) and every conformal map `phi` of `Omega` onto the unit disk
+(`IsConformalEquivToUnitDisk`), the area integral of `‖deriv phi‖ ^ p` over `Omega` is finite
+(`UniversalIntegrability`). This is Brennan's conjecture.
+
+Optimization Problems record 67a (at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`, 26 September
+2026) calls `B_Bre = 4` "the conjectural endpoint". Brennan posed the conjecture and extended the
+known range to `4 / 3 < p < p0` for some `p0 > 3`, as Bertilsson's thesis reports (§1.1, p. 5); the
+same page credits the close-to-convex case to Dahlberg and Lewis (integrability for
+`4 / 3 < p < 4`), and the thesis gives the range `4 / 3 < p < 3.421` (§7.3, p. 101). OpenAI's
+preprint "Brennan's conjecture and sharp inverse-square integral means" (24 September 2026, released
+in the openai/math repository, unrefereed) claims the conjecture, and the preprint of Binder, Ivrii,
+Prause and Smirnov (16 October 2026, unrefereed) claims a shorter proof of a stronger statement.
+
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
+integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261, and §7.3, p. 101; Optimization Problems record
+67a (`optimizationproblems/constants/67a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
+description; OpenAI, Brennan's conjecture and sharp inverse-square integral means (preprint, 24
+September 2026),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
+I. Binder, O. Ivrii, I. Prause and S. Smirnov, Brennan's conjecture and the universal integral means
+spectrum, arXiv:2610.23853 (16 October 2026), abstract.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): take p0=4, from conjecture. Source: OpenAI, "Brennan's conjecture
-and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that, for some `p0 > 3`, every `p` with `4 / 3 < p < p0` satisfies
+`UniversalIntegrability p` (`brennanHistoricalRange`).
+
+Bertilsson's thesis reports the range `4 / 3 < q < 3` as following from a result of Feng and
+MacGregor and the distortion estimate, and that Brennan, using a harmonic-measure argument of
+Carleson, increased its upper end to `3 + ε`. The thesis (§1.1, p. 5) also credits the
+close-to-convex case to Dahlberg and Lewis (integrability for `4 / 3 < q < 4`).
+
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
+integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261; Optimization Problems record 67a
+(`optimizationproblems/constants/67a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
+description.
 -/
 public theorem_wanted brennanHistoricalRange_holds : brennanHistoricalRange
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): p=3.5 is universal, so sSup > 3. Source: OpenAI, "Brennan's
-conjecture and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that `B_Bre > 3`, a lower bound (`brennanHistoricalLowerBound`).
+
+Optimization Problems record 67a gives `B_Bre > 3` from Brennan's range `4 / 3 < p < p0` with
+`p0 > 3`.
+
+Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's conjecture
+in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1,
+p. 5, which cites J. E. Brennan, The integrability of the derivative in conformal mapping, J. London
+Math. Soc. (2) 18 (1978), no. 2, 261–272, https://doi.org/10.1112/jlms/s2-18.2.261.
 -/
 public theorem_wanted brennanHistoricalLowerBound_holds : brennanHistoricalLowerBound
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): take p0=4 > 1711/500. Source: OpenAI, "Brennan's conjecture and
-sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that, for some `p0 > 1711 / 500`, every `p` with `4 / 3 < p < p0` satisfies
+`UniversalIntegrability p` (`bertilssonHistoricalRange`).
+
+Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
+the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
+range `4 / 3 < q < 3.421`.
+
+Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's
+conjecture in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH),
+Stockholm, 1999, §7.3, p. 101; J. Hu and S. Chen, A better lower bound estimation of Brennan's
+conjecture, arXiv:1509.00270, withdrawn (v2, 13 August 2026).
 -/
 public theorem_wanted bertilssonHistoricalRange_holds : bertilssonHistoricalRange
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): p=3.5 > 1711/500 is universal. Source: OpenAI, "Brennan's
-conjecture and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that `B_Bre > 1711 / 500`, a lower bound (`bertilssonHistoricalLowerBound`).
+
+Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
+the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
+range `4 / 3 < q < 3.421`.
+
+Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's
+conjecture in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH),
+Stockholm, 1999, §7.3, p. 101; J. Hu and S. Chen, A better lower bound estimation of Brennan's
+conjecture, arXiv:1509.00270, withdrawn (v2, 13 August 2026).
 -/
 public theorem_wanted bertilssonHistoricalLowerBound_holds : bertilssonHistoricalLowerBound
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): lower bound from conjecture; B_Bre <= 4 since the Koebe domain
-fails for every p>=4 (replayed BrennanSharp endpoint plus classical computation). Source:
-OpenAI, "Brennan's conjecture and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that `B_Bre = 4`, the endpoint equality (`conjecturalEndpointEquality`).
+
+Optimization Problems record 67a (at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`, 26 September
+2026) calls `B_Bre = 4` "the conjectural endpoint". OpenAI's preprint "Brennan's conjecture and
+sharp inverse-square integral means" (24 September 2026, released in the openai/math repository,
+unrefereed) claims Brennan's conjecture. For the Koebe function the integral diverges when `q ≥ 4`,
+as Bertilsson's thesis notes.
+
+Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's conjecture in
+conformal mapping, doctoral thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1,
+p. 5, which cites J. E. Brennan, The integrability of the derivative in conformal mapping, J. London
+Math. Soc. (2) 18 (1978), no. 2, 261–272, https://doi.org/10.1112/jlms/s2-18.2.261; OpenAI,
+Brennan's conjecture and sharp inverse-square integral means (preprint, 24 September 2026),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf.
 -/
 public theorem_wanted conjecturalEndpointEquality_holds : conjecturalEndpointEquality
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): classical area formula: int_Omega |phi'|^2 dA = area(disk) = pi
-for injective holomorphic phi onto the disk. Source: OpenAI, "Brennan's conjecture and sharp
-inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that, for every open, simply connected `Omega ⊆ ℂ` with at least two distinct boundary
+points in the extended complex plane and every conformal map `phi` of `Omega` onto the unit disk,
+`derivativePowerIntegral Omega phi 2 = ENNReal.ofReal Real.pi`
+(`conformalDerivativeSquareIntegral`).
+
+Optimization Problems record 67a gives this change of variables, the area `π` of the unit disk,
+as the reason for its trivial lower bound `2`.
+
+Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of lower bounds.
 -/
 public theorem_wanted conformalDerivativeSquareIntegral_holds : conformalDerivativeSquareIntegral
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): p=2 is universal by the area formula. Source: OpenAI, "Brennan's
-conjecture and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that `2 ≤ C67`, a lower bound (`trivialLowerBound`).
+
+Optimization Problems record 67a lists `2` as the trivial lower bound, by change of variables.
+
+Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of lower bounds.
 -/
 public theorem_wanted trivialLowerBound_holds : trivialLowerBound
 
 /--
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): Koebe domain fails at p>=4. Source: OpenAI, "Brennan's conjecture
-and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that `C67 ≤ 4`, an upper bound (`upperBoundFour`).
+
+For the Koebe function the integral diverges when `q ≥ 4`, as Bertilsson's thesis notes;
+Optimization Problems record 67a lists `4` as the conjectured endpoint.
+
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
+integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261; Optimization Problems record 67a
+(`optimizationproblems/constants/67a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
+description and table of upper bounds.
 -/
 public theorem_wanted upperBoundFour_holds : upperBoundFour
 
