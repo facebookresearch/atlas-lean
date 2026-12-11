@@ -540,7 +540,7 @@ private theorem pair_avoid_mass (m : ℕ) (x : Fin m) :
   have hcard : A.ncard = (m - 1).choose 2 := by
     calc A.ncard = Fintype.card A := Nat.card_eq_fintype_card
          _ = Fintype.card ↥B := Fintype.card_congr e
-         _ = _ := by simp [B, Finset.card_erase_of_mem]
+         _ = _ := by rw [Fintype.card_coe B]; simp [B]
   change (uniformOn Set.univ).real A = _
   rw [measureReal_def, uniformOn_univ, Measure.count_apply_finite A (Set.toFinite _),
     ← Set.ncard_eq_toFinset_card, hcard, ENNReal.toReal_div, ENNReal.toReal_natCast,
@@ -559,7 +559,8 @@ private theorem pairFactor_prod (j n : ℕ) :
     | succ m =>
       change (∏ i : Fin (m + 1), pairFactor j (m + 2 - (i : ℕ))) = _
       rw [Fin.prod_univ_succ]
-      simp only [Fin.val_zero, Nat.sub_zero, Fin.val_succ, Nat.add_sub_add_right]
+      have hsub (i : Fin m) : m + 2 - (i.val + 1) = m + 1 - i.val := by omega
+      simp only [Fin.val_zero, Nat.sub_zero, Fin.val_succ, hsub]
       change pairFactor j (m + 2) * (∏ i : Fin m, pairFactor j (m + 1 - (i : ℕ))) = _
       rw [show (∏ i : Fin m, pairFactor j (m + 1 - (i : ℕ))) = pendantUnmerged j (m + 1) from ih]
       by_cases h : j < m + 2
@@ -585,7 +586,7 @@ private theorem unmergedHistories_mass (n j : ℕ) :
   intro i _
   by_cases h : j < n - (i : ℕ)
   · simp only [ite_eq_left h, pairFactor]
-    exact pair_avoid_mass _ _
+    exact pair_avoid_mass (n - (i : ℕ)) ⟨0, by have := i.isLt; omega⟩
   · simp [h, pairFactor]
 
 /-- The tagged pendant-edge CDF is one minus the probability that the marked tip is
