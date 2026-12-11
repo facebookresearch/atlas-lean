@@ -34,36 +34,36 @@ namespace CSLibExtTest.MachineLearning.GeneralizationBounds
 
 /-! ### The hull of a single function -/
 
-private def one : Unit → ℝ := fun _ => 1
+private def oneFun : Unit → ℝ := fun _ => 1
 
-private theorem one_ne_zero' : one ≠ 0 := fun h => by
-  simpa [one] using congrFun h ()
+private theorem oneFun_ne_zero : oneFun ≠ 0 := fun h => by
+  simpa [oneFun] using congrFun h ()
 
-example : (fun _ => (1 / 2 : ℝ)) ∈ starHull {one} (singleton_nonempty one) := by
-  refine ⟨1 / 2, ⟨by norm_num, by norm_num⟩, one, rfl, ?_⟩
+example : (fun _ => (1 / 2 : ℝ)) ∈ starHull {oneFun} (singleton_nonempty oneFun) := by
+  refine ⟨1 / 2, ⟨by norm_num, by norm_num⟩, oneFun, rfl, ?_⟩
   funext x
-  simp [one]
+  simp [oneFun]
 
-example : (fun _ => (2 : ℝ)) ∉ starHull {one} (singleton_nonempty one) := by
+example : (fun _ => (2 : ℝ)) ∉ starHull {oneFun} (singleton_nonempty oneFun) := by
   rintro ⟨a, ⟨-, ha⟩, f, rfl, h⟩
   have := congrFun h ()
-  simp [one] at this
+  simp [oneFun] at this
   linarith
 
-example : starHull {one} (singleton_nonempty one) ≠ {one} := by
+example : starHull {oneFun} (singleton_nonempty oneFun) ≠ {oneFun} := by
   intro h
-  have h0 : (0 : Unit → ℝ) ∈ starHull {one} (singleton_nonempty one) :=
-    ⟨0, ⟨le_rfl, zero_le_one⟩, one, rfl, zero_smul ℝ one⟩
+  have h0 : (0 : Unit → ℝ) ∈ starHull {oneFun} (singleton_nonempty oneFun) :=
+    ⟨0, ⟨le_rfl, zero_le_one⟩, oneFun, rfl, zero_smul ℝ oneFun⟩
   rw [h, mem_singleton_iff] at h0
-  exact one_ne_zero' h0.symm
+  exact oneFun_ne_zero h0.symm
 
-example : ¬ StarConvex ℝ 0 ({one} : Set (Unit → ℝ)) := by
-  rw [← starHull_eq_self_iff (singleton_nonempty one)]
+example : ¬ StarConvex ℝ 0 ({oneFun} : Set (Unit → ℝ)) := by
+  rw [← starHull_eq_self_iff (singleton_nonempty oneFun)]
   intro h
-  have h0 : (0 : Unit → ℝ) ∈ starHull {one} (singleton_nonempty one) :=
-    ⟨0, ⟨le_rfl, zero_le_one⟩, one, rfl, zero_smul ℝ one⟩
+  have h0 : (0 : Unit → ℝ) ∈ starHull {oneFun} (singleton_nonempty oneFun) :=
+    ⟨0, ⟨le_rfl, zero_le_one⟩, oneFun, rfl, zero_smul ℝ oneFun⟩
   rw [h, mem_singleton_iff] at h0
-  exact one_ne_zero' h0.symm
+  exact oneFun_ne_zero h0.symm
 
 /-! ### Star-shaped classes -/
 
@@ -71,11 +71,11 @@ example : starHull (univ : Set (Unit → ℝ)) ⟨0, mem_univ _⟩ = univ :=
   starHull_eq_self_of_convex convex_univ (mem_univ _)
 
 /-- The union of the two coordinate axes of `Bool → ℝ`. -/
-private def axes : Set (Bool → ℝ) := {f | f false * f true = 0}
+private def crossAxes : Set (Bool → ℝ) := {f | f false * f true = 0}
 
-private theorem zero_mem_axes : (0 : Bool → ℝ) ∈ axes := by simp [axes]
+private theorem zero_mem_crossAxes : (0 : Bool → ℝ) ∈ crossAxes := by simp [crossAxes]
 
-example : starHull axes ⟨0, zero_mem_axes⟩ = axes := by
+example : starHull crossAxes ⟨0, zero_mem_crossAxes⟩ = crossAxes := by
   refine (starHull_eq_self_iff _).2 (starConvex_zero_iff.2 ?_)
   intro f hf a _ _
   change (a • f) false * (a • f) true = 0
@@ -84,10 +84,10 @@ example : starHull axes ⟨0, zero_mem_axes⟩ = axes := by
   calc a * f false * (a * f true) = a * a * (f false * f true) := by ring
     _ = 0 := by rw [hf', mul_zero]
 
-example : ¬ Convex ℝ axes := by
+example : ¬ Convex ℝ crossAxes := by
   intro h
-  have he₁ : (fun b : Bool => if b then (1 : ℝ) else 0) ∈ axes := by simp [axes]
-  have he₂ : (fun b : Bool => if b then (0 : ℝ) else 1) ∈ axes := by simp [axes]
+  have he₁ : (fun b : Bool => if b then (1 : ℝ) else 0) ∈ crossAxes := by simp [crossAxes]
+  have he₂ : (fun b : Bool => if b then (0 : ℝ) else 1) ∈ crossAxes := by simp [crossAxes]
   have hmid := h he₁ he₂ (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num)
   change ((1 / 2 : ℝ) • (fun b : Bool => if b then (1 : ℝ) else 0) +
