@@ -48,6 +48,5 @@ example : -(deriv (fun s : ℝ => hamiltonian 2 (Function.update ![-3] 0 s) ![5]
   have h := velocity_adjoint (p₀ := 2) (dg := 0) (ω := ![-3]) (p := ![5]) (q := ![0])
     (u := ![4]) (dA := fun _ => 0) (A := fun _ _ _ => 0) (g := fun _ _ => 0) 0 (by norm_num)
     (fun _ => hasDerivAt_const _ _) (hasDerivAt_const _ _)
-  have hsign := SignType.sign_neg (show (-3 : ℝ) < 0 by norm_num)
-  norm_num [hsign] at h
+  norm_num [sign_apply] at h
   linarith only [h]
