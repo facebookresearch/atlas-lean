@@ -41,8 +41,8 @@ positions, then concatenate those results in that order. Positions are counted f
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 1, “Strings”, Exercise 19, p. 13 (PDF p. 18), gives this recurrence for
-words over a finite alphabet. Here the letters may belong to any type. -/
+Spring 2018, Lecture 1, “Strings”, Exercise 19, p. 13 (PDF p. 18), defines this recurrence for words
+over a finite alphabet; the definition here allows letters of any type. -/
 def bitReverse (w : List α) : List α :=
   if w.length ≤ 1 then w
   else (take_nths 0 1 w).bitReverse ++ (take_nths 1 1 w).bitReverse
@@ -54,8 +54,8 @@ bit reversal produces a word with exactly as many letters as $w$.
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 1, “Strings”, Exercise 19(a), p. 13 (PDF p. 18), asks for length preservation
-for words over a finite alphabet. Here the alphabet need not be finite. -/
+Spring 2018, Lecture 1, “Strings”, Exercise 19(a), p. 13 (PDF p. 18), poses length preservation as
+an exercise, for words over a finite alphabet; the extension to any alphabet is proved here. -/
 @[simp] theorem length_bitReverse (w : List α) : w.bitReverse.length = w.length := by
   induction w using bitReverse.induct with
   | case1 w h => rw [bitReverse, ite_eq_left h]
@@ -113,8 +113,9 @@ letters for a natural number $n$, applying bit reversal twice returns the origin
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 1, “Strings”, Exercise 19(b), p. 13 (PDF p. 18), asks for this identity at
-power-of-two lengths over a finite alphabet. Here the alphabet need not be finite. -/
+Spring 2018, Lecture 1, “Strings”, Exercise 19(b), p. 13 (PDF p. 18), poses this identity as an
+exercise, at power-of-two lengths over a finite alphabet; the extension to any alphabet is proved
+here. -/
 theorem bitReverse_bitReverse {w : List α} {n : ℕ} (hw : w.length = 2 ^ n) :
     w.bitReverse.bitReverse = w := by
   induction n generalizing w with
