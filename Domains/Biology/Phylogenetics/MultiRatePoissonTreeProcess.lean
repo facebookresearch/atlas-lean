@@ -445,7 +445,7 @@ noncomputable def aiccAtCount (d : Delimitation T) (m : RateModel) (k : ℕ) : O
 /-- The default corrected score is exactly the explicit-count score with one parameter per
 nonempty block, including when both scores are undefined for lack of observations.
 Sources: Kapli et al. (2017), §2.1; equality for the stated counting convention derived here. -/
-theorem aiccAtCount_rateCount (d : Delimitation T) (m : RateModel) :
+@[simp] theorem aiccAtCount_rateCount (d : Delimitation T) (m : RateModel) :
     d.aiccAtCount m (d.rateCount m) = d.aicc m := rfl
 
 /-- On one cut, mPTP has lower AICc exactly when its gain in profile score exceeds the
@@ -466,11 +466,13 @@ theorem aicc_multi_lt_single_iff (d : Delimitation T) {s m : ℝ}
 
 /-- **Best corrected delimitation.** Among the supplied candidates on one tree, a cut is
 selected if it belongs to the set, has a defined multi-rate AICc score, and that score is
-no larger than any other defined candidate score. Ties are allowed.
+no larger than any other defined candidate score. The same count rule supplies `K` for
+every candidate; by default only nonempty blocks count. Ties are allowed.
 Sources: Kapli et al. (2017), §2.1, selection among root entries by smallest AICc. -/
-def IsBest (candidates : Set (Delimitation T)) (d : Delimitation T) : Prop :=
-  d ∈ candidates ∧ ∃ s, d.aicc .multi = some s ∧
-    ∀ e ∈ candidates, ∀ s', e.aicc .multi = some s' → s ≤ s'
+def IsBest (candidates : Set (Delimitation T)) (d : Delimitation T)
+    (count : Delimitation T → ℕ := fun e => e.rateCount .multi) : Prop :=
+  d ∈ candidates ∧ ∃ s, d.aiccAtCount .multi (count d) = some s ∧
+    ∀ e ∈ candidates, ∀ s', e.aiccAtCount .multi (count e) = some s' → s ≤ s'
 
 /-- A node address is a list of child choices from the root (`false` left, `true` right).
 A cut assigns a *branching event* there to speciation exactly when it splits there; no node
@@ -615,28 +617,32 @@ theorem proposal_eq_zero_of_non_neighbor {d e : Delimitation T} (hne : e ≠ d)
   simp [proposal, moveMass, hm]
 
 /-- Unnormalized corrected likelihood `exp(−AICc/2)` for an admissible multi-rate cut.
-Set the weight to zero when the small-sample score is undefined. A common positive factor
-in these weights cancels on normalization and in ratios.
+Use `K = count d` for this cut; the default counts nonempty blocks. Set the weight to zero
+when the small-sample score is undefined.
 Sources: Kapli et al. (2017), §2.2; Burnham and Anderson (2002), ch. 2, Akaike weights. -/
-noncomputable def correctedWeight (d : Delimitation T) : ℝ :=
-  (d.aicc .multi).elim 0 fun s => Real.exp (-s / 2)
+noncomputable def correctedWeight (d : Delimitation T)
+    (count : Delimitation T → ℕ := fun e => e.rateCount .multi) : ℝ :=
+  (d.aiccAtCount .multi (count d)).elim 0 fun s => Real.exp (-s / 2)
 
 /-- On a finite candidate set with positive total corrected weight, support for a speciation
 branching event at an address is the sum of weights of the cuts that split there divided by
-the sum over all candidates. With zero total weight, real division gives zero by convention.
+the sum over all candidates. Both sums use the same count rule (nonempty blocks by default).
+With zero total weight, real division gives zero by convention.
 Sources: Kapli et al. (2017), §2.2, sum of Akaike weights for node support. -/
-noncomputable def nodeSupport (candidates : Finset (Delimitation T)) (p : List Bool) : ℝ :=
-  (∑ d ∈ candidates.filter (fun d => d.splitsAt p), d.correctedWeight) /
-    ∑ d ∈ candidates, d.correctedWeight
+noncomputable def nodeSupport (candidates : Finset (Delimitation T)) (p : List Bool)
+    (count : Delimitation T → ℕ := fun e => e.rateCount .multi) : ℝ :=
+  (∑ d ∈ candidates.filter (fun d => d.splitsAt p), d.correctedWeight count) /
+    ∑ d ∈ candidates, d.correctedWeight count
 
 /-- The support for an addressed speciation event is in `[0,1]` for every finite candidate
-set, including the zero-total convention (in particular the empty set).
+set and every parameter-count rule, including the zero-total convention (e.g. the empty set).
 Sources: Kapli et al. (2017), §2.2, normalized Akaike support; bounds derived here. -/
-theorem nodeSupport_mem_unitInterval (candidates : Finset (Delimitation T)) (p : List Bool) :
-    nodeSupport candidates p ∈ Set.Icc 0 1 := by
-  have h (d : Delimitation T) : 0 ≤ d.correctedWeight := by
+theorem nodeSupport_mem_unitInterval (candidates : Finset (Delimitation T)) (p : List Bool)
+    (count : Delimitation T → ℕ := fun e => e.rateCount .multi) :
+    nodeSupport candidates p count ∈ Set.Icc 0 1 := by
+  have h (d : Delimitation T) : 0 ≤ d.correctedWeight count := by
     unfold correctedWeight
-    cases d.aicc .multi with
+    cases d.aiccAtCount .multi (count d) with
     | none => exact le_rfl
     | some s => exact (Real.exp_pos _).le
   have hn := Finset.sum_nonneg (s := candidates.filter (fun d => d.splitsAt p)) (fun d _ => h d)
@@ -646,18 +652,22 @@ theorem nodeSupport_mem_unitInterval (candidates : Finset (Delimitation T)) (p :
   exact ⟨div_nonneg hn hd, div_le_one_of_le₀ hle hd⟩
 
 /-- Metropolis–Hastings acceptance using the concrete split/merge proposal `g = proposal`
-and corrected likelihood `w`: `min 1 ((w(e)/w(d)) (g(e,d)/g(d,e)))`. For a chain step the
-current weight must be positive; off the forward support the totalized ratio is zero.
+and corrected likelihood `w`: `min 1 ((w(e)/w(d)) (g(e,d)/g(d,e)))`. Both weights use the same
+parameter-count rule, which by default counts nonempty blocks. For a chain step the current
+weight must be positive; off the forward support the totalized ratio is zero.
 Sources: Kapli et al. (2017), §2.2, displayed acceptance ratio under the uniform prior. -/
-noncomputable def acceptance (d e : Delimitation T) : ℝ :=
-  min 1 (e.correctedWeight / d.correctedWeight * (e.proposal d / d.proposal e))
+noncomputable def acceptance (d e : Delimitation T)
+    (count : Delimitation T → ℕ := fun f => f.rateCount .multi) : ℝ :=
+  min 1 (e.correctedWeight count / d.correctedWeight count * (e.proposal d / d.proposal e))
 
-/-- A proposed jump to a distinct cut that is neither a split nor a merge is not accepted.
+/-- A proposed jump to a distinct cut that is neither a split nor a merge is not accepted
+under any parameter-count rule.
 Hypothesis: The proposed cut differs from the current cut.
 Hypothesis: Neither direction is a single split.
 Sources: Kapli et al. (2017), §2.2, acceptance on the move graph; derived here. -/
 theorem acceptance_eq_zero_of_non_neighbor {d e : Delimitation T} (hne : e ≠ d)
-    (h : ¬ SplitMove d e ∧ ¬ SplitMove e d) : d.acceptance e = 0 := by
+    (h : ¬ SplitMove d e ∧ ¬ SplitMove e d)
+    (count : Delimitation T → ℕ := fun f => f.rateCount .multi) : d.acceptance e count = 0 := by
   simp [acceptance, proposal_eq_zero_of_non_neighbor hne h.1 h.2]
 
 end Delimitation
