@@ -14,9 +14,11 @@ public import Mathlib.Algebra.Field.ZMod
 /-!
 # Changing coordinates in additive-folded Reed–Solomon words
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a)–(c), pp. 368–369.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a)–(c), pp. 368–369, asks for the prime-field
+folding equivalence at prescribed starts. Here an explicit recursive coordinate change is
+developed for general regular starts; the later decoding tasks are not claimed.
 -/
 
 public section
@@ -30,9 +32,10 @@ Over any field $F$, define $L(f)$ by multiplying $X$ by the increment $f(X+1)-f(
 operator is linear over $F$, so its $t$th power is an endomorphism too; power zero means the
 identity.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, defines $L(f)=X(f(X+1)-f(X))$ over
+the prime field. Here the same formula defines a linear endomorphism over any field. -/
 @[expose] noncomputable def op (F : Type*) [Field F] : Module.End F F[X] where
   toFun f := X * (f.comp (X + 1) - f)
   map_add' f g := by simp only [add_comp]; ring
@@ -43,9 +46,10 @@ For a field $F$, a polynomial $f$ over $F$ and $x\in F$, evaluating $L(f)$ at $x
 $f(x)$ and $f(x+1)$; the weight multiplying their difference is $x$. Here $L(f)$ is $X$ times
 the increment $f(X+1)-f(X)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, defines the polynomial operator
+over the prime field. Here its evaluation identity is recorded over an arbitrary field. -/
 theorem eval_op {F : Type*} [Field F] (f : F[X]) (x : F) :
     ((op F) f).eval x = x * (f.eval (x + 1) - f.eval x) := by simp [op, eval_comp]
 
@@ -53,9 +57,11 @@ theorem eval_op {F : Type*} [Field F] (f : F[X]) (x : F) :
 For $a$ in a field and width $m$, require $a+j\ne0$ whenever $j+1<m$. Thus the weight at the
 last sample need not be invertible, and widths zero and one have no conditions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368 (sufficient nonzero weights). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, uses integer starts $1\le a\le
+p-m$ over the prime field. The condition that just the adjacent weights be nonzero is
+introduced here, including vacuous small widths. -/
 @[expose] def Regular {F : Type*} [Field F] (a : F) (m : ℕ) : Prop :=
   ∀ j : ℕ, j + 1 < m → a + j ≠ 0
 
@@ -101,9 +107,11 @@ transform the shorter block of weighted differences. The inverse recovers each n
 the preceding sample by adding its recovered difference divided by $a+j$. A start is regular
 when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368 (recursive realization). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, asks for existence of an
+invertible linear map at the specified prime-field starts. The recursive map and division-based
+inverse at any regular field start are constructed here. -/
 noncomputable def blockEquiv {F : Type*} [Field F] (a : F) :
     (m : ℕ) → Regular a m → (Fin m → F) ≃ₗ[F] (Fin m → F)
   | 0, _ => LinearEquiv.refl F _
@@ -118,9 +126,11 @@ word, invert the shorter transform on its tail. Its recovered differences togeth
 first output determine all input samples by the displayed one-step recurrence. A start is
 regular when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368 (constructive block inversion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, asks for an invertible map, not a
+recursion. Here the two recurrences are proved on arbitrary input and output blocks at regular
+starts. -/
 theorem block_recursion {F : Type*} [Field F] (a : F) (m : ℕ) (h : Regular a (m + 1))
     (x z : Fin (m + 1) → F) :
     let B := blockEquiv a m (fun j hj ↦ h j (by omega))
@@ -140,9 +150,11 @@ transformed block of values $f(a+j)$ has entry $(L^t f)(a)$. No degree restricti
 needed. A start is regular when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in
 its block.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, asks that one map send prime-field
+sample vectors to iterates for every polynomial. The proof here works over any field at a
+regular start. -/
 theorem blockEquiv_eval {F : Type*} [Field F] (a : F) (m : ℕ) (h : Regular a m) (f : F[X])
     (t : Fin m) : blockEquiv a m h (fun j ↦ f.eval (a + j.val)) t = ((op F ^ t.val) f).eval a := by
   induction m generalizing f with
@@ -167,9 +179,11 @@ blocks, apply the local linear equivalence separately at every start. This map a
 act on all received words, not only polynomial evaluations. A start is regular when $a+j\ne0$
 for every adjacent pair of sample positions $j,j+1$ in its block.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(b), p. 368. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(b), p. 368, defines the coordinatewise
+transformation on the specified prime-field schedule. Here it is a linear equivalence on all
+words for arbitrary regular starts. -/
 noncomputable def wordEquiv {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m : ℕ)
     (h : ∀ i, Regular (a i) m) : (Fin N → Fin m → F) ≃ₗ[F] (Fin N → Fin m → F) :=
   LinearEquiv.piCongrRight (fun i ↦ blockEquiv (a i) m (h i))
@@ -180,9 +194,11 @@ $x,y$ of $N$ blocks, the block Hamming distance is unchanged by the coordinate c
 contributes one mismatch regardless of how many entries in it disagree. A start is regular when
 $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(b), p. 368. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(b), p. 368, asks for equality of block Hamming
+distances under the prime-field map. Here it is proved for arbitrary regular starts over a
+field. -/
 theorem hammingDist_wordEquiv {F : Type*} [Field F] [DecidableEq F] {N : ℕ} (a : Fin N → F)
     (m : ℕ) (h : ∀ i, Regular (a i) m) (x y : Fin N → Fin m → F) :
     hammingDist (wordEquiv a m h x) (wordEquiv a m h y) = hammingDist x y := by
@@ -195,9 +211,11 @@ Over a field $F$, let $a_i$ be $N$ starts, $m$ the block width, and $k$ a strict
 degree limit. Fold ordinary Reed–Solomon evaluations at points $a_i+j$, $0\le j<m$; the result
 is a linear subspace of the block-word space. The definition permits repeated points.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a)–(c), pp. 368–369. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5, p. 368, defines additive folding at the
+disjoint blocks of the nonzero prime-field elements, with $1\le k<p$. The subspace defined here
+also permits general fields and repeated evaluation points. -/
 noncomputable def evaluationCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m k : ℕ) :=
   (ReedSolomon.code (fun t : Fin (N * m) ↦ a t.divNat + t.modNat.val) k).map
     FoldedReedSolomon.foldWord.toLinearMap
@@ -207,9 +225,11 @@ Over a field $F$, for $N$ starts $a_i$, block width $m$ and strict degree limit 
 $L^t f$ at $a_i$ for $0\le t<m$ and $\deg f<k$. These words form a linear subspace. Here $L(f)$
 is $X$ times the increment $f(X+1)-f(X)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(c), p. 369. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(c), p. 369, defines the iterated-difference
+encoding at the prescribed prime-field starts. Here its image is defined as a linear subspace
+with arbitrary starts and degree cutoff. -/
 noncomputable def operatorCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m k : ℕ) :=
   (degreeLT F k).map (LinearMap.pi (fun i : Fin N ↦ LinearMap.pi (fun t : Fin m ↦
     (aeval (a i)).toLinearMap.comp (op F ^ t.val))))
@@ -221,9 +241,11 @@ starts and degree bound. This is an equality of linear subspaces. A start is reg
 $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block. Here $L(f)$ is $X$
 times the increment $f(X+1)-f(X)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(c), p. 369. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(c), p. 369, asks to prove $C′=M\circ C$ for
+the prime-field schedule. Here equality of image subspaces is proved over any field with
+regular starts. -/
 theorem map_evaluationCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m k : ℕ)
     (h : ∀ i, Regular (a i) m) :
     (evaluationCode a m k).map (wordEquiv a m h).toLinearMap = operatorCode a m k := by
@@ -268,9 +290,11 @@ distance on all received words and maps the additive-folded polynomial code onto
 iterated-$L$ code. Here $\max\{p-1,0\}$ is an exact natural subtraction. The equivalence itself
 works for every $k$. Here $L(f)$ is $X$ times the increment $f(X+1)-f(X)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a)–(c), pp. 368–369 (code equivalence only).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a)–(c), pp. 368–369, asks for equivalence when
+$m\mid(p-1)$ and $1\le k<p$. Here the standard-schedule isometry and code-image result allow
+arbitrary degree cutoff; list decoding to capacity is not asserted.
 -/
 theorem prime_schedule_equivalence {p m : ℕ} [Fact p.Prime] (hm : m ∣ p - 1) (k : ℕ) :
     let a (i : Fin ((p - 1) / m)) : ZMod p := ((1 + m * i.val : ℕ) : ZMod p)
