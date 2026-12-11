@@ -1,6 +1,6 @@
 # Data processing through a Gaussian block
 
-Let $d\ge1$, $m$ and $r$ be natural numbers, let $U$ and $V$ be nonempty standard Borel spaces, and let $S^{d-1}\subset\mathbb R^d$ be the unit sphere. Let $P$ be a probability law of a pair $(S,U)$ on $S^{d-1}\times U$, and let $\kappa$ be a Markov kernel from $U\times(\mathbb R^d)^m\times\mathbb R^m$ to $V$. Draw $m$ independent standard Gaussian rows $X=(X_1,\dots,X_m)$ in $\mathbb R^d$, independent of $(S,U)$; then draw $V$ from $\kappa(U,X,XS)$, where $XS=(\langle X_i,S\rangle)_{i\le m}$; then draw $r$ independent standard Gaussian rows $Z$, independent of $(S,V,X)$. Let $(X,Z)$ be the $(m+r)$-row array that lists the rows of $X$ and then those of $Z$. Then
+Let $d\ge1$, $m$ and $r$ be natural numbers ($m$ or $r$ may be zero), let $U$ and $V$ be nonempty standard Borel spaces, and let $S^{d-1}\subset\mathbb R^d$ be the unit sphere. Let $P$ be a probability law of a pair $(S,U)$ on $S^{d-1}\times U$, and let $\kappa$ be a Markov kernel from $U\times(\mathbb R^d)^m\times\mathbb R^m$ to $V$. Draw $m$ independent standard Gaussian rows $X=(X_1,\dots,X_m)$ in $\mathbb R^d$, independent of $(S,U)$; then draw $V$ from $\kappa(U,X,XS)$, where $XS=(\langle X_i,S\rangle)_{i\le m}$; then draw $r$ independent standard Gaussian rows $Z$, independent of $(S,V,X)$. Let $(X,Z)$ be the $(m+r)$-row array that lists the rows of $X$ and then those of $Z$. Then
 
 $$
 I(S;V\mid (X,Z),(X,Z)S)\le I_{m+r}(P).
