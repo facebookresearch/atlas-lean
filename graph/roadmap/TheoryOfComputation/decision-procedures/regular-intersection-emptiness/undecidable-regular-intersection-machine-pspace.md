@@ -12,9 +12,9 @@ For a machine $M$ with input alphabet $\Sigma$, Wolf uses the regular language o
 
 ## Proof depends on
 
-- [Nonemptiness of the language of an encoded Turing machine is undecidable](nonemptiness-of-an-encoded-machine-language.md)
+- [Nonemptiness for encoded nondeterministic Turing machines](nonemptiness-of-an-encoded-machine-language.md)
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Kleene's theorem](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Computing an encoded DFA from a regular expression](effective-regular-expression-to-encoded-dfa.md)
 
 ## Sources
 

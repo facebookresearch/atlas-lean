@@ -1,12 +1,12 @@
-# Nonemptiness of the language of an encoded Turing machine is undecidable
+# Nonemptiness for encoded nondeterministic Turing machines
 
-Given the description $\langle M\rangle$ of a nondeterministic Turing machine, no algorithm decides whether $M$ accepts at least one input word. In Wolf’s notation the undecidable language is
+Wolf takes as the starting problem for Theorems 1 and 2 the following language of machine descriptions:
 
 $$
-L_{\ne\varnothing}=\{\langle M\rangle : L(M)\ne\varnothing\},
+L_{\ne\varnothing}=\{\langle M\rangle : M\text{ is an NTM and }L(M)\ne\varnothing\}.
 $$
 
-where $L(M)$ is the set of words accepted by $M$.
+Here $L(M)$ is the set of words accepted by the nondeterministic Turing machine $M$. The prerequisite is undecidability of this problem on machine descriptions.
 
 ## Depends on
 
@@ -15,7 +15,11 @@ where $L(M)$ is the set of words accepted by $M$.
 
 ## Proof depends on
 
-- [Rice's theorem for languages](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-language.md)
+None.
+
+## Expansion
+
+Give the undecidability proof for the fixed encoding of nondeterministic Turing machines: the input to the proposed decider is the description of $M$, and the tested property is acceptance of at least one input word. A proof in another machine model needs an effective translation preserving nonemptiness.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 No algorithm decides, given a deterministic finite automaton $A$, whether $L(A)\cap L_{\mathrm{NL}}\ne\varnothing$, where $L_{\mathrm{NL}}$ is the machine language for NL.
 
-For a machine $M$ with input alphabet $\Sigma$, Wolf uses the regular language of words $\langle M\rangle\diamond x\diamond a^n$ with $x\in\Sigma^*$ and $n\ge 0$. It meets $L_{\mathrm{NL}}$ if and only if $M$ accepts some input word.
+For a machine $M$ with input alphabet $\Sigma$, Wolf uses the regular language of words $\langle M\rangle\diamond x\diamond a^n$ with $x\in\Sigma^*$ and $n\ge 0$. This is the candidate language of the reduction, not a convention for membership of a word with an empty unary field in the filter.
 
 ## Depends on
 
@@ -12,9 +12,9 @@ For a machine $M$ with input alphabet $\Sigma$, Wolf uses the regular language o
 
 ## Proof depends on
 
-- [Nonemptiness of the language of an encoded Turing machine is undecidable](nonemptiness-of-an-encoded-machine-language.md)
+- [Nonemptiness for encoded nondeterministic Turing machines](nonemptiness-of-an-encoded-machine-language.md)
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Kleene's theorem](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Computing an encoded DFA from a regular expression](effective-regular-expression-to-encoded-dfa.md)
 
 ## Sources
 

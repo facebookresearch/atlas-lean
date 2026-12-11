@@ -13,7 +13,7 @@ No algorithm decides, given a deterministic finite automaton $A$, whether $A$ ac
 - [The Post correspondence problem is undecidable](../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [A regular family of bounds for a Post correspondence instance](regular-padding-of-a-pcp-instance.md)
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Kleene's theorem](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Computing an encoded DFA from a regular expression](effective-regular-expression-to-encoded-dfa.md)
 
 ## Sources
 

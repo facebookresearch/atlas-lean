@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-Describe the conversion to a machine with the distinguished accepting configuration, the corresponding tile types, and the regular family of boundary words used in Theorem 2. Distinguish that square construction from the use in Corollary 1, where the regular family encodes only the top and bottom boundaries.
+Describe the conversion to a machine with the distinguished accepting configuration, the corresponding tile types, and how rows of a valid tiling represent successive configurations. In the corridor simulation distinguish the prescribed top and bottom boundaries from the white side boundaries in the square construction.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # A regular family of bounds for a Post correspondence instance
 
-Let $(a_1,b_1),\ldots,(a_n,b_n)$, with $n\ge 1$, be a Post correspondence instance over a finite alphabet. Let $R$ be the language described by the regular expression
+Let $(a_1,b_1),\ldots,(a_n,b_n)$, with $n\ge 1$, be a Post correspondence instance over a finite alphabet $\Sigma$. Use distinct fresh separator symbols $\#$ and $\diamond$ outside $\Sigma$, neither of them a binary digit of the bound. Let $R$ be the language described by the regular expression
 
 $$
 a_1\#\cdots\#a_n(\#a_n)^*\diamond b_1\#\cdots\#b_n(\#b_n)^*\diamond\{0,1\}^*.

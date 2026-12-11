@@ -12,7 +12,7 @@ $$
 a_{i_1}\cdots a_{i_k}=b_{i_1}\cdots b_{i_k}.
 $$
 
-The symbols $\#$ and $\diamond$ separate entries and fields, respectively; $\diamond$ denotes the source’s dollar-sign separator. The last field is the binary representation of $K$.
+The distinct separators $\#$ and $\diamond$ are fresh symbols outside the domino alphabet $\Sigma$ and distinct from the binary digits in the bound. They separate entries and fields, respectively; $\diamond$ denotes the source’s dollar-sign separator. The last field is the binary representation of $K$.
 
 ## Depends on
 

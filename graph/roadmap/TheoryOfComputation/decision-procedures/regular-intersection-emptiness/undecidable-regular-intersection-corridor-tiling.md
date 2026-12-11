@@ -1,21 +1,20 @@
 # Regular intersection emptiness for corridor tiling is undecidable
 
-No algorithm decides, given a deterministic finite automaton $A$, whether $A$ accepts a word encoding a tile set and top and bottom colorings that admit a corridor tiling of some finite height.
-
-Wolf reduces machine-language nonemptiness using the tiling simulation. In the regular family for the corridor problem only the bottom and top boundaries are encoded; the left and right boundaries of the square construction are not part of the input.
+For the corridor tiling encoding used in Wolf’s Corollary 1, no algorithm decides whether a given deterministic finite automaton accepts some word encoding a tileable corridor instance. The top and bottom colorings have the same width; the height may be any finite height that admits a tiling.
 
 ## Depends on
 
-- [The corridor tiling filter](corridor-tiling-filter.md)
+- [Tileability of a corridor with prescribed top and bottom colors](corridor-tileability.md)
+- [Word encoding of corridor tiling instances](corridor-tiling-filter.md)
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Nonemptiness of the language of an encoded Turing machine is undecidable](nonemptiness-of-an-encoded-machine-language.md)
+- [Nonemptiness for encoded nondeterministic Turing machines](nonemptiness-of-an-encoded-machine-language.md)
 - [Encoding accepting computations by tilings](machine-computations-in-tiling-instances.md)
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Kleene's theorem](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Computing an encoded DFA from a regular expression](effective-regular-expression-to-encoded-dfa.md)
 
 ## Sources
 

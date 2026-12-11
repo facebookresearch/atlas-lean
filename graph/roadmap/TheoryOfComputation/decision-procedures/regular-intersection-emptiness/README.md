@@ -3,6 +3,7 @@
 Whether a regular set of encoded instances, given by a finite automaton, contains a positive instance of a fixed problem; undecidable already for some problems in LOGSPACE, NP and PSPACE.
 
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
+- [Computing an encoded DFA from a regular expression](effective-regular-expression-to-encoded-dfa.md)
 - [Mem regular Intersection Emptiness iff](mem-regular-intersection-emptiness-iff.md)
 - [Regular Intersection Emptiness congr](regular-intersection-emptiness-congr.md)
 - [Regular Intersection Emptiness mono](regular-intersection-emptiness-mono.md)
@@ -14,7 +15,7 @@ On single instances, the machine languages $L_{\mathrm{NL}}$, $L_{\mathrm{NP}}$ 
 ## Machine languages
 
 - [Encoded nondeterministic machines and their resource bounds](encoded-machines-and-resource-bounds.md)
-- [Nonemptiness of the language of an encoded Turing machine is undecidable](nonemptiness-of-an-encoded-machine-language.md)
+- [Nonemptiness for encoded nondeterministic Turing machines](nonemptiness-of-an-encoded-machine-language.md)
 - [The machine language for NL](machine-filter-nl.md)
 - [Regular intersection emptiness for the NL machine language is undecidable](undecidable-regular-intersection-machine-nl.md)
 - [The machine language for NP](machine-filter-np.md)
@@ -25,9 +26,11 @@ On single instances, the machine languages $L_{\mathrm{NL}}$, $L_{\mathrm{NP}}$ 
 ## Square and corridor tilings
 
 - [Tile-set codes and boundary color lists](tile-set-and-boundary-codes.md)
+- [Tileability of a corridor with prescribed top and bottom colors](corridor-tileability.md)
 - [The bounded tiling filter](bounded-tiling-filter.md)
-- [The corridor tiling filter](corridor-tiling-filter.md)
+- [Word encoding of corridor tiling instances](corridor-tiling-filter.md)
 - [Encoding accepting computations by tilings](machine-computations-in-tiling-instances.md)
+- [Regular boundary words for the bounded tiling reduction](regular-boundary-language-for-bounded-tiling.md)
 - [Regular intersection emptiness for bounded tiling is undecidable](undecidable-regular-intersection-bounded-tiling.md)
 - [Regular intersection emptiness for corridor tiling is undecidable](undecidable-regular-intersection-corridor-tiling.md)
 

@@ -1,15 +1,19 @@
-# The corridor tiling filter
+# Word encoding of corridor tiling instances
 
-An instance consists of an encoded finite tile set $T$ over a finite color set, a top edge coloring and a bottom edge coloring, each of the same length $n$. It belongs to the corridor tiling language exactly when there is a finite height $h$ and a tiling $f:[n]\times[h]\to T$ with matching colors on shared edges and with those top and bottom colors. Here $[m]=\{1,\ldots,m\}$. The width is specified by the two colorings; neither the height nor a left or right boundary coloring is supplied.
+Wolf’s corridor instance consists of a tile set and two boundary colorings of equal length. Corollary 1 concerns their encoding as words, with top and bottom but no left or right boundary fields.
 
 ## Depends on
 
+- [Tileability of a corridor with prescribed top and bottom colors](corridor-tileability.md)
 - [Tile-set codes and boundary color lists](tile-set-and-boundary-codes.md)
-- [Wang tiles and valid tilings](../../undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 
 ## Proof depends on
 
 None.
+
+## Expansion
+
+Specify the word alphabet and serialization of the tile set and the two color lists. Identify the positive words by decoding them to tileable triples; specify which words do not encode a triple. Definition 4 states the predicate on the data, not a word grammar.
 
 ## Sources
 

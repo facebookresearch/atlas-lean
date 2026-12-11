@@ -2,8 +2,6 @@
 
 No algorithm decides, given a deterministic finite automaton $A$, whether $A$ accepts a word encoding a tileable square with its four prescribed boundary colorings.
 
-Wolf reduces machine-language nonemptiness to this question. The regular language fixes the machine’s tile set but allows different input words and amounts of padding in the boundary colorings. It contains a positive bounded tiling instance if and only if the machine accepts some word.
-
 ## Depends on
 
 - [The bounded tiling filter](bounded-tiling-filter.md)
@@ -12,10 +10,11 @@ Wolf reduces machine-language nonemptiness to this question. The regular languag
 
 ## Proof depends on
 
-- [Nonemptiness of the language of an encoded Turing machine is undecidable](nonemptiness-of-an-encoded-machine-language.md)
+- [Nonemptiness for encoded nondeterministic Turing machines](nonemptiness-of-an-encoded-machine-language.md)
 - [Encoding accepting computations by tilings](machine-computations-in-tiling-instances.md)
+- [Regular boundary words for the bounded tiling reduction](regular-boundary-language-for-bounded-tiling.md)
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Kleene's theorem](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Computing an encoded DFA from a regular expression](effective-regular-expression-to-encoded-dfa.md)
 
 ## Sources
 
