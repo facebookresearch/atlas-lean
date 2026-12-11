@@ -108,7 +108,7 @@ noncomputable def lengthOn (T : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) : �
 
 /-- Every edge on either observed pair has length three under both true trees.
 Hypotheses: any locus of the alternating schedule, either parameter, and any restricted edge.
-Sources: explicit path sum for the three-leaf construction; Dinh and Ho (2021), §2. -/
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2; explicit path sum. -/
 theorem lengthOn_alternating (b : Bool) (i : ℕ) (j : edgeSet (alternatingPairs i)) :
     lengthOn (tripod b) (alternatingPairs i) j = 3 := by
   have ha : ({0, 1} : Finset (Fin 3)) ≠ univ := by decide
@@ -197,7 +197,7 @@ theorem edgeDensity_regular {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4
 /-- The two-bin law has exactly `edgeDensity` relative to the sum of Lebesgue measures on the two
 unit intervals. This includes the cut point in the first interval only.
 Hypotheses: any real parameter; on `[0,4]` both coefficients are strictly positive.
-Sources: density calculation for the construction above, Dinh and Ho (2021), §2. -/
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2; explicit density calculation. -/
 theorem edgeLaw_eq_withDensity (s : ℝ) : edgeLaw s =
     (volume.restrict (Ioc (0:ℝ) 1) + volume.restrict (Ioc 1 2)).withDensity
       (fun y => ENNReal.ofReal (edgeDensity s y)) := by
@@ -269,7 +269,7 @@ private instance restriction_prob (T : Tripod) (L : Finset (Fin 3)) :
 /-- No estimator sequence is consistent in probability at both tripods, even at error radius `1/2`.
 Hypotheses: each estimate is a function of the first `k` observed pair trees, with values in the
 bounded tripod space. No measurability assumption is needed for the outer-probability bound.
-Sources: two-point argument for the examples above; Dinh and Ho (2021), §2 and Corollary 1. -/
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2 and Corollary 1; two-point argument. -/
 theorem not_consistent (E : (k : ℕ) → ((i : Fin k) → edgeSet (alternatingPairs i) → ℝ) → Tripod) :
     ¬ ∀ b : Bool, Tendsto (fun k => (sampleLaw (tripod b) k).real
       {x | 1/2 ≤ dist (E k x) (tripod b)}) atTop (𝓝 0) := by
@@ -517,7 +517,8 @@ theorem splitTripod_bhv : (splitTripod false).bhv (splitTripod true) = Real.sqrt
       (splitTripod true).val A)^2) = 6 := by
     rw [hall]
     simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton]
-    norm_num [splitTripod, tripod, Fin.sum_univ_succ] <;> decide +revert
+    simp (disch := decide) only [splitTripod, tripod, Fin.sum_univ_succ, Finset.sum_empty, WithLp.ofLp_toLp, ite_eq_left, ite_eq_right]
+    norm_num
   rw [hsum]
   norm_num
 
@@ -564,8 +565,7 @@ theorem sum_kl_path_lower {X : Type} [Fintype X] [DecidableEq X] (hn : 4 ≤ Fin
       rw [mul_comm D C]
       apply hpath.trans
       dsimp [C]
-      gcongr
-      exact (L i).card_le_univ
+      gcongr <;> first | norm_num | exact (L i).card_le_univ
     refine (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ ha)).trans (hKL _)
     exact Real.rpow_le_rpow (div_nonneg (abs_nonneg _) hcp.le) hratio hm
   calc
