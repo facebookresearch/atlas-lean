@@ -39,9 +39,9 @@ Let $p$ be a power series in one variable over a nontrivially normed field with
 coefficients $c_n$ in a normed vector space. For any $k\ge0$, the series whose coefficient
 of degree $n$ is $c_{n+k}$ has the same convergence radius as $p$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.7, p. 162,
-https://www.jirka.org/ra/. The exercise requires preservation of radius one when factoring
-out a zero. The assertion for every shift and radius is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.7, p. 162, https://www.jirka.org/ra/. The exercise requires preservation of
+radius one when factoring out a zero. The assertion for every shift and radius is derived here. -/
 theorem radius_iterate_fslope (p : FormalMultilinearSeries 𝕜 𝕜 E) (k : ℕ) :
     (fslope^[k] p).radius = p.radius := by
   induction k with
@@ -56,9 +56,10 @@ starting at that coefficient has unchanged radius, represents a function $g$ on 
 ball, and satisfies $g(a)\ne0$ and $f(x)=(x-a)^k g(x)$ there, with scalar multiplication
 on the target.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.7, p. 162,
-https://www.jirka.org/ra/. The general center, radius, normed field and complete normed
-target, and the explicit identification of the shifted series, are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.7, p. 162, https://www.jirka.org/ra/. The general center, radius, normed
+field and complete normed target, and the explicit identification of the shifted series, are
+derived here. -/
 theorem exists_factor_onBall_at_order [CompleteSpace E] {p : FormalMultilinearSeries 𝕜 𝕜 E}
     {a : 𝕜} {f : 𝕜 → E} (hp : HasFPowerSeriesOnBall f p a p.radius) (hz : f a = 0)
     (hnz : ∃ x ∈ Metric.eball a p.radius, f x ≠ 0) :
@@ -100,9 +101,9 @@ zero but not identically in the open unit ball. There are a positive integer $k$
 power series of radius one representing a function $g$ on that ball such that $g(0)\ne0$
 and $f(z)=z^k g(z)$ for all $|z|<1$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.7, p. 162,
-https://www.jirka.org/ra/. The complex statement applies in particular to the unit disc;
-the version over a complete nontrivially normed field also covers real intervals. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.7, p. 162, https://www.jirka.org/ra/. The exercise uses the complex unit
+disc. The formulation over a complete nontrivially normed field is derived here. -/
 theorem exists_factor_on_unit_ball [CompleteSpace 𝕜] {p : FormalMultilinearSeries 𝕜 𝕜 𝕜}
     {f : 𝕜 → 𝕜} (hr : p.radius = 1) (hp : HasFPowerSeriesOnBall f p 0 1) (hz : f 0 = 0)
     (hn : ∃ x ∈ Metric.eball (0 : 𝕜) 1, f x ≠ 0) : ∃ k : ℕ, 0 < k ∧
