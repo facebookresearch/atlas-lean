@@ -54,10 +54,9 @@ private lemma card_nonzero_eigenvalues_le_range (T : End K V) (k : ℕ) :
 Let $T$ act on an $n$-dimensional vector space over a field, with $n\ge 2$. If the kernels of
 $T^{n-2}$ and $T^{n-1}$ differ, then $T$ has at most two distinct eigenvalues in the field.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8B, exercise 4, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for real or complex
-spaces under the nonzero-space assumption on p. 297. The extension to arbitrary fields is
-derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8B, Exercise 4, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for real or complex
+spaces of dimension at least two. The extension to arbitrary fields is derived here. -/
 public theorem card_eigenvalues_le_two_of_kernel_growth (T : End K V) (hn : 2 ≤ finrank K V)
     (hg : ker (T ^ (finrank K V - 2)) ≠ ker (T ^ (finrank K V - 1))) :
     Fintype.card T.Eigenvalues ≤ 2 := by
