@@ -30,11 +30,19 @@ example : probability (⊥ : SimpleGraph (Fin 2)) (flat 0) = probability ⊥ (fl
     simp only [probability, h]
   · norm_num [flat]
 
+-- On the edgeless graph, equal laws still recover the species-plus-site field everywhere.
+example {n : ℕ} {L : Type*} [Fintype L] {p q : Parameters n L}
+    (h : probability (⊥ : SimpleGraph (Fin n)) p = probability ⊥ q) (l : L) (i : Fin n) :
+    p.species i + p.site l = q.species i + q.site l := by
+  have hd : (⊥ : SimpleGraph (Fin n)).degree i = 0 := by
+    rw [SimpleGraph.degree, SimpleGraph.neighborFinset_bot, card_empty]
+  simpa only [hd, Nat.cast_zero, mul_zero, add_zero] using (identifiableFields ⊥ h l i).2
+
 -- With the single edge present, the very same parameter change is detectable.
 example : probability (⊤ : SimpleGraph (Fin 2)) (flat 0) ≠ probability ⊤ (flat 1) := by
   intro h
   have he : (⊤ : SimpleGraph (Fin 2)).Adj 0 1 := by decide
-  have eq := (identifiableCombinations ⊤ ⟨0, 1, he⟩ h ()).1
+  have eq := identifiableCouplingSum ⊤ ⟨0, 1, he⟩ h ()
   norm_num [flat] at eq
 
 -- On the three-species star the degrees are unequal. Nonzero simultaneous shifts preserve

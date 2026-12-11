@@ -139,21 +139,16 @@ private theorem fields [Fintype L] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj
   simpa only [sum_singleton, block, SimpleGraph.adjMatrix_apply, G.irrefl,
     ite_false, zero_div, mul_zero, add_zero] using hc
 
-/-- **Identifiable combinations at each site.**
+/-- **Identifiable coupling at each site.**
 For a finite simple species graph with decidable adjacency and at least one edge, finite independent
 locations, and two parameter tuples without covariates inducing the same joint law, the sums
-`βₗᵖ + βₗᵃ` agree at every location. At every species and location both fields
-`aᵢ + aₗ − βₗᵃ deg(i)` and `aᵢ + aₗ + βₗᵖ deg(i)` also agree.
+`βₗᵖ + βₗᵃ` agree at every location.
 
-Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Proposition 1, (S.2)–(S.3);
-the proof on p. 23 states the edge hypothesis for (S.2). -/
-theorem identifiableCombinations [Fintype L] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Proposition 1, (S.2);
+the proof on p. 23 states the edge hypothesis. -/
+theorem identifiableCouplingSum [Fintype L] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (he : ∃ i j, G.Adj i j) {p q : Parameters n L} (h : probability G p = probability G q)
-    (l : L) : p.presence l + p.absence l = q.presence l + q.absence l ∧
-      ∀ i, p.species i + p.site l - p.absence l * G.degree i =
-          q.species i + q.site l - q.absence l * G.degree i ∧
-        p.species i + p.site l + p.presence l * G.degree i =
-          q.species i + q.site l + q.presence l * G.degree i := by
+    (l : L) : p.presence l + p.absence l = q.presence l + q.absence l := by
   obtain ⟨i, j, hij⟩ := he
   have hc := (Real.prod_softmax_eq_iff_sub_eq (logWeight G p) (logWeight G q) ∅).1
     (congrFun h) l {i, j}
@@ -165,9 +160,28 @@ theorem identifiableCombinations [Fintype L] (G : SimpleGraph (Fin n)) [Decidabl
     norm_num
   simp only [hp, mul_one, sum_insert (by simpa using hij.ne : i ∉ ({j} : Finset _)),
     sum_singleton, fields G h l i, fields G h l j] at hc
-  have hk : p.presence l + p.absence l = q.presence l + q.absence l := by linarith
-  refine ⟨hk, fun k => ⟨fields G h l k, ?_⟩⟩
-  linear_combination fields G h l k + (G.degree k : ℝ) * hk
+  linarith only [hc]
+
+/-- **Identifiable single-species fields.**
+For any finite simple species graph with decidable adjacency, finite independent locations, and
+two no-covariate parameter tuples with equal joint laws, both `aᵢ + aₗ − βₗᵃ deg(i)` and
+`aᵢ + aₗ + βₗᵖ deg(i)` agree for each species `i` and location `l`. No edge is required:
+for an isolated species the two fields are both `aᵢ + aₗ`.
+
+Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Proposition 1, (S.3). -/
+theorem identifiableFields [Fintype L] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    {p q : Parameters n L} (h : probability G p = probability G q) (l : L) (i : Fin n) :
+    p.species i + p.site l - p.absence l * G.degree i =
+        q.species i + q.site l - q.absence l * G.degree i ∧
+      p.species i + p.site l + p.presence l * G.degree i =
+        q.species i + q.site l + q.presence l * G.degree i := by
+  have hf := fields G h l i
+  refine ⟨hf, ?_⟩
+  by_cases hi : G.degree i = 0
+  · simpa only [hi, Nat.cast_zero, mul_zero, sub_zero, add_zero] using hf
+  · obtain ⟨j, hij⟩ := (G.degree_pos_iff_exists_adj i).1 (Nat.pos_of_ne_zero hi)
+    have hk := identifiableCouplingSum G ⟨i, j, hij⟩ h l
+    linear_combination hf + (G.degree i : ℝ) * hk
 
 private theorem edge_of_degrees (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hd : ∃ i j, G.degree i ≠ G.degree j) : ∃ i j, G.Adj i j := by
@@ -199,7 +213,7 @@ theorem identifiableDifferences [Fintype L] (G : SimpleGraph (Fin n)) [Decidable
     nlinarith only [fields G h l i, fields G h k i, fields G h l j, fields G h k j]
   have ha := sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hij')
   refine ⟨ha, ?_, ?_⟩
-  · linarith only [ha, (identifiableCombinations G he h l).1, (identifiableCombinations G he h k).1]
+  · linarith only [ha, identifiableCouplingSum G he h l, identifiableCouplingSum G he h k]
   · linear_combination fields G h l i - fields G h k i + (G.degree i : ℝ) * ha
 
 /-- **Two-parameter change of representative.**
@@ -239,7 +253,7 @@ theorem probability_eq_iff_shift [Fintype L] [Nonempty L] (G : SimpleGraph (Fin 
       linarith only [(identifiableDifferences G hd h l k).2.2]
     · funext l
       change q.presence l = p.presence l - γ
-      have hk := (identifiableCombinations G (edge_of_degrees G hd) h k).1
+      have hk := identifiableCouplingSum G (edge_of_degrees G hd) h k
       linarith only [hk, (identifiableDifferences G hd h l k).2.1]
     · funext l
       change q.absence l = p.absence l + γ
