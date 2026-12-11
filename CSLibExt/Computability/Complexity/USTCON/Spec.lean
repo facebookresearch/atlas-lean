@@ -223,6 +223,22 @@ theorem exists_findUp_eq_some {p : ℕ → Bool} {a c i : ℕ} (hi : p i = true)
         exact hpa hi
       exact ih (by omega) (by omega)
 
+/-- **The upward search fails exactly without hits.** `findUp p a c = none` iff `p i` fails for
+all $a \le i < a + c$. -/
+theorem findUp_eq_none_iff {p : ℕ → Bool} {a c : ℕ} :
+    findUp p a c = none ↔ ∀ i, a ≤ i → i < a + c → p i = false := by
+  constructor
+  · intro h i h1 h2
+    by_contra hp
+    obtain ⟨j, hj, -⟩ := exists_findUp_eq_some (p := p) (by simpa using hp) h1 h2
+    rw [h] at hj; cases hj
+  · intro h
+    rcases hf : findUp p a c with _ | j
+    · rfl
+    · obtain ⟨h1, h2, h3, -⟩ := findUp_eq_some_iff.1 hf
+      have := h j h1 h2
+      simp [h3] at this
+
 /-- **The downward search finds the greatest hit.** `findDown p b = some j` iff $j < b$, `p j`
 holds and `p i` fails for all $j < i < b$. -/
 theorem findDown_eq_some_iff {p : ℕ → Bool} {b j : ℕ} :

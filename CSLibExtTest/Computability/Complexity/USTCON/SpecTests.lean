@@ -80,4 +80,10 @@ theorem ustconDecCopy_eq (x : List Bool) :
 
 #print axioms ustconDecCopy_eq
 
+-- The upward search fails exactly when nothing in its range is a hit.
+#guard findUp (· == 7) 2 5 = none
+#guard findUp (· == 6) 2 5 = some 6
+example : findUp (· == 7) 2 5 = none :=
+  findUp_eq_none_iff.2 fun i _ hi => by simp; omega
+
 end Cslib.Complexity.USTCON.Tests
