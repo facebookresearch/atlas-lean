@@ -6,7 +6,7 @@ $$
 \widehat f(j)=\frac1{2\pi}\int_{-\pi}^{\pi} f(t)e^{-ijt}\,dt,\qquad j\in\mathbb Z.
 $$
 
-The constant coefficient is $50$. For $j\ne0$ the coefficient is $100(1-(-1)^j)/(2\pi i j)$, so only odd frequencies contribute beyond the constant term. At $z=re^{i\theta}$ in the open disc, the harmonic steady temperature is
+The constant coefficient is $50$. For $j\ne0$ the coefficient is $100(1-(-1)^j)/(2\pi i j)$, so only odd frequencies contribute beyond the constant term. The Poisson integral of these boundary data is a harmonic steady temperature. At $z=re^{i\theta}$ in the open disc it is given by
 
 $$
  u(r,\theta)=50+\frac{200}{\pi}\sum_{k=0}^{\infty}
@@ -25,6 +25,7 @@ In particular, the center has temperature $50\,^\circ\mathrm C$.
 ## Proof depends on
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): integration of each nonconstant exponential reduces the coefficient to its endpoint values on the hot semicircle.
+- [The Poisson integral is harmonic](harmonic-on-nhd-poisson-integral.md): the bounded step datum is integrable on the circle, regardless of how its two junction values are filled in, so its Poisson integral is harmonic in the open disc.
 
 ## Expansion
 
