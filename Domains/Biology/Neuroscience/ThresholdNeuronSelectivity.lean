@@ -260,8 +260,8 @@ private theorem reliability_of_count_le {z φ : ℝ} (hz : 0 < z) (hz' : z < 1)
   rw [mul_neg, ← mul_div_assoc]
   linarith [(div_le_iff₀ h1).2 hc]
 
-/-- Write `α = log (‖w‖ / sqrt (‖w‖² - θ²))`. Then `α > 0`, and for every natural number of background
-stimuli up to `floor (-log φ * (2 exp (α n) - 1))`, the lower bound in (15) is at least `φ`.
+/-- Write `α = log (‖w‖ / sqrt (‖w‖² - θ²))`. Then `α > 0`, and for every natural number of
+background stimuli up to `floor (-log φ * (2 exp (α n) - 1))`, the bound (15) is at least `φ`.
 The threshold `θ` is positive.
 The threshold is strictly below the weight norm `‖w‖`.
 The desired reliability `φ` is positive.
