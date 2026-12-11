@@ -12,7 +12,7 @@ public import MathlibExt.Combinatorics.RotationMapConnectedGap
 
 @[expose] public section
 
-open MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
+open Matrix MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 
 namespace MathlibExtTest.Combinatorics.RotationMapConnectedGap
 
@@ -42,5 +42,33 @@ theorem edgeWithLoops_isNDLambdaGraph : edgeWithLoops.IsNDLambdaGraph (15 / 16) 
     simp only [Fintype.card_bool, Fintype.card_fin]
     norm_num
   rwa [e] at h
+
+/-- The Poincaré-type inequality on this graph. -/
+example (x : Fin 2 → ℝ) (hx : ∑ v, x v = 0) :
+    x ⬝ᵥ x ≤ (Fintype.card (Fin 2) : ℝ) ^ 2 *
+      ∑ d : Fin 2 × Bool, (x d.1 - x (edgeWithLoops.rot d).1) ^ 2 :=
+  dotProduct_self_le_sum_sub_sq _ edgeWithLoops_reachable x hx
+
+/-- The walk-parameter bounds for a connected graph with a loop at every vertex. -/
+example : edgeWithLoops.walkLambda ^ 2 ≤
+    1 - 1 / (Fintype.card Bool * Fintype.card (Fin 2) ^ 3) :=
+  walkLambda_sq_le_of_reachable_of_loop _ edgeWithLoops_reachable edgeWithLoops_loop
+
+example : edgeWithLoops.walkLambda ≤
+    1 - 1 / (8 * Fintype.card Bool * Fintype.card (Fin 2) ^ 3) :=
+  walkLambda_le_of_reachable_of_loop _ edgeWithLoops_reachable edgeWithLoops_loop
+
+/-- Half of the labels at every vertex of this graph are self-loops. -/
+theorem edgeWithLoops_half (v : Fin 2) :
+    Fintype.card Bool ≤ 2 * Nat.card {i : Bool // edgeWithLoops.rot (v, i) = (v, i)} := by
+  have : Nonempty {i : Bool // edgeWithLoops.rot (v, i) = (v, i)} := ⟨⟨false, rfl⟩⟩
+  have h := Nat.card_pos (α := {i : Bool // edgeWithLoops.rot (v, i) = (v, i)})
+  rw [Fintype.card_bool]
+  omega
+
+/-- The half-loops case of the spectral-gap theorem on this graph. -/
+example : edgeWithLoops.walkLambda ≤
+    1 - 1 / (2 * Fintype.card (Fin 2) ^ 2 * Fintype.card Bool ^ 2) :=
+  (walkLambda_spectralGap_of_reachable _ edgeWithLoops_reachable).1 edgeWithLoops_half
 
 end MathlibExtTest.Combinatorics.RotationMapConnectedGap

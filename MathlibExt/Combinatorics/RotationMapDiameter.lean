@@ -17,10 +17,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Walks of every length in an expander
 
-O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Lemma 2.4 (a standard fact
-about expanders): if a `D`-regular graph on `N` vertices is an `(N, D, λ)`-graph and
-`λ^m N < 1`, then between every two vertices there is a walk of length exactly `m`; in particular
-the diameter is `O(log N / log (1/λ))`.
+If a `D`-regular multigraph on `N` vertices is an `(N, D, λ)`-graph and `λ^m N < 1`, then
+between every two vertices there is a walk of length exactly `m`; in particular the diameter is
+`O(log N / log (1/λ))` (O. Reingold, *Undirected ST-connectivity in log-space*, ECCC TR04-094
+(2004), Proposition 2.2, proved there through vertex expansion; S. Vadhan, *Pseudorandomness*
+(2012), Problem 4.2 (3)). This is the rotation-map version of
+`SpectralExpander.exists_walk_length_eq_of_pow_mul_lt` in
+`MathlibExt.Combinatorics.SimpleGraph.ExpanderWalk`, which is stated for simple graphs; rotation
+maps allow loops and parallel edges.
 
 The proof follows the vector `A^m e_v`, where `e_v` is the indicator of `v`: a positive entry
 at `u` gives a walk of length `m` from `u` to `v` (`exists_walk_of_adjMatrix_pow_mulVec_pos`).
@@ -60,7 +64,7 @@ theorem exists_walk_of_adjMatrix_pow_mulVec_pos (G : RotationMap V L) (v : V) (m
     obtain ⟨ls, hl, hend⟩ := ih _ hi
     exact ⟨i :: ls, by simp [hl], hend⟩
 
-/-- `A^m 1 = D^m 1`. -/
+/-- **Powers of the adjacency matrix on constants.** `A^m 1 = D^m 1`. -/
 theorem adjMatrix_pow_mulVec_one (G : RotationMap V L) (m : ℕ) :
     G.adjMatrix ^ m *ᵥ (1 : V → ℝ) = ((Fintype.card L : ℝ) ^ m) • (1 : V → ℝ) := by
   induction m with
@@ -90,8 +94,10 @@ theorem IsNDLambdaGraph.pow_mulVec {G : RotationMap V L} {lam : ℝ} (h : G.IsND
 
 /-- **Walks of every length in an expander.** If the rotation map `G` with at least one label is
 an `(N, D, λ)`-graph and `λ^m N < 1`, then between every two vertices `u` and `v` there is a walk
-of length exactly `m` (O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008),
-Lemma 2.4, in the form for walks of a prescribed length). -/
+of length exactly `m` (O. Reingold, *Undirected ST-connectivity in log-space*, ECCC TR04-094
+(2004), Proposition 2.2, proved there through vertex expansion; S. Vadhan, *Pseudorandomness*
+(2012), Problem 4.2 (3); the simple-graph version is
+`SpectralExpander.exists_walk_length_eq_of_pow_mul_lt`). -/
 theorem exists_walk_of_isNDLambdaGraph [Nonempty L] {G : RotationMap V L} {lam : ℝ} {m : ℕ}
     (h : G.IsNDLambdaGraph lam) (hlen : lam ^ m * Fintype.card V < 1) (u v : V) :
     ∃ ls : List L, ls.length = m ∧ G.walkEnd u ls = v := by

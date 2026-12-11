@@ -10,11 +10,10 @@ module
 
 public import MathlibExt.Combinatorics.ZigZagExpanderFamily
 
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Walks in rotation maps, closed vertex sets and restriction
+# Walks in rotation maps, invariant vertex sets and restriction
 
 A rotation map `G` on `V` with labels `L` (O. Reingold, S. Vadhan and A. Wigderson, *Entropy
 waves, the zig-zag graph product, and new constant-degree expanders*, Ann. of Math. 155 (2002),
@@ -29,9 +28,9 @@ provides that bookkeeping.
   `RotationMap.walkBack`.
 * `RotationMap.exists_walkEnd_eq_nodup`: every walk can be shortened to one whose starting
   vertices are pairwise distinct.
-* `RotationMap.IsClosed`, `RotationMap.restrict`: vertex sets closed under every edge and the
-  rotation map they carry; the classes of `Reachable` are closed
-  (`RotationMap.isClosed_setOf_reachable`).
+* `RotationMap.IsInvariant`, `RotationMap.restrict`: vertex sets invariant under every edge and the
+  rotation map they carry; the classes of `Reachable` are invariant
+  (`RotationMap.isInvariant_setOf_reachable`).
 * `RotationMap.mapVertices` and `RotationMap.isNDLambdaGraph_mapVertices_iff`: renaming the
   vertices keeps the `(N, D, λ)` property.
 * `RotationMap.restrict_square`, `RotationMap.restrict_relabel`, `RotationMap.restrict_zigzag`:
@@ -71,11 +70,11 @@ def walkEnd (G : RotationMap V L) : V → List L → V
   | v, [] => v
   | v, i :: ls => G.walkEnd (G.rot (v, i)).1 ls
 
-/-- The empty walk ends where it starts. -/
+/-- **The empty walk ends where it starts.** -/
 @[simp]
 theorem walkEnd_nil (G : RotationMap V L) (v : V) : G.walkEnd v [] = v := rfl
 
-/-- A walk `i :: ls` from `v` follows the edge `i`, then `ls`. -/
+/-- **Following one more label.** A walk `i :: ls` from `v` follows the edge `i`, then `ls`. -/
 @[simp]
 theorem walkEnd_cons (G : RotationMap V L) (v : V) (i : L) (ls : List L) :
     G.walkEnd v (i :: ls) = G.walkEnd (G.rot (v, i)).1 ls := rfl
@@ -124,14 +123,14 @@ def walkDarts (G : RotationMap V L) : V → List L → List (V × L)
   | _, [] => []
   | v, i :: ls => (v, i) :: G.walkDarts (G.rot (v, i)).1 ls
 
-/-- The darts of a walk are as many as its labels. -/
+/-- **Number of darts of a walk.** The darts of a walk are as many as its labels. -/
 theorem length_walkDarts (G : RotationMap V L) (v : V) (ls : List L) :
     (G.walkDarts v ls).length = ls.length := by
   induction ls generalizing v with
   | nil => rfl
   | cons i ls ih => simp [walkDarts, ih]
 
-/-- The darts of a concatenated walk are the darts of its two parts. -/
+/-- **Darts of a concatenated walk.** They are the darts of its two parts. -/
 theorem walkDarts_append (G : RotationMap V L) (v : V) (ls ms : List L) :
     G.walkDarts v (ls ++ ms) = G.walkDarts v ls ++ G.walkDarts (G.walkEnd v ls) ms := by
   induction ls generalizing v with
@@ -150,7 +149,8 @@ theorem sub_walkEnd_eq_sum {R : Type*} [AddCommGroup R] (G : RotationMap V L) (x
     rw [← ih]
     abel
 
-/-- A vertex visited by a walk splits it into a prefix ending at that vertex and the rest. -/
+/-- **Splitting a walk at a visited vertex.** A vertex at which a step of the walk starts splits
+the walk into a prefix ending at that vertex and the rest. -/
 theorem exists_append_of_mem_walkDarts (G : RotationMap V L) {w u : V} {ls : List L}
     (h : u ∈ (G.walkDarts w ls).map Prod.fst) :
     ∃ ls₁ ls₂, ls = ls₁ ++ ls₂ ∧ G.walkEnd w ls₁ = u := by
@@ -165,7 +165,7 @@ theorem exists_append_of_mem_walkDarts (G : RotationMap V L) {w u : V} {ls : Lis
 
 /-- **Shortening a walk.** Every walk from `u` can be replaced by a walk from `u` to the same
 endpoint, no longer, whose starting vertices (the first components of its darts) are pairwise
-distinct; in particular its length is at most the number of vertices. -/
+distinct. -/
 theorem exists_walkEnd_eq_nodup (G : RotationMap V L) (u : V) (ls : List L) :
     ∃ ms : List L, G.walkEnd u ms = G.walkEnd u ls ∧ ms.length ≤ ls.length ∧
       ((G.walkDarts u ms).map Prod.fst).Nodup := by
@@ -193,7 +193,7 @@ theorem exists_walkEnd_eq_nodup (G : RotationMap V L) (u : V) (ls : List L) :
 def Reachable (G : RotationMap V L) (u v : V) : Prop :=
   ∃ ls : List L, G.walkEnd u ls = v
 
-/-- Every vertex is reachable from itself by the empty walk. -/
+/-- **Reachability is reflexive**, by the empty walk. -/
 theorem Reachable.refl (G : RotationMap V L) (u : V) : G.Reachable u u := ⟨[], rfl⟩
 
 /-- **Reachability is symmetric**, by the reverse walk `walkBack`. -/
@@ -213,62 +213,64 @@ theorem Reachable.trans {G : RotationMap V L} {u v w : V} (h₁ : G.Reachable u 
 theorem reachable_equivalence (G : RotationMap V L) : Equivalence G.Reachable :=
   ⟨Reachable.refl G, Reachable.symm, Reachable.trans⟩
 
-/-- The endpoint of every edge at `v` is reachable from `v`. -/
+/-- **Neighbours are reachable.** The endpoint of every edge at `v` is reachable from `v`. -/
 theorem reachable_rot (G : RotationMap V L) (v : V) (i : L) : G.Reachable v (G.rot (v, i)).1 :=
   ⟨[i], rfl⟩
 
-/-! ### Closed sets and restriction -/
+/-! ### Invariant sets and restriction -/
 
-/-- **Closed vertex set.** `S` is closed under `G` when every edge at a vertex of `S` ends in
+/-- **Invariant vertex set.** `S` is invariant under `G` when every edge at a vertex of `S` ends in
 `S`. -/
-def IsClosed (G : RotationMap V L) (S : Set V) : Prop :=
+def IsInvariant (G : RotationMap V L) (S : Set V) : Prop :=
   ∀ v ∈ S, ∀ i, (G.rot (v, i)).1 ∈ S
 
-/-- Walks from a closed set stay in it. -/
-theorem IsClosed.walkEnd_mem {G : RotationMap V L} {S : Set V} (hS : G.IsClosed S) {v : V}
+/-- **Walks stay in an invariant set.** -/
+theorem IsInvariant.walkEnd_mem {G : RotationMap V L} {S : Set V} (hS : G.IsInvariant S) {v : V}
     (hv : v ∈ S) (ls : List L) : G.walkEnd v ls ∈ S := by
   induction ls generalizing v with
   | nil => exact hv
   | cons i ls ih => exact ih (hS v hv i)
 
-/-- **Reachability classes are closed.** -/
-theorem isClosed_setOf_reachable (G : RotationMap V L) (u : V) :
-    G.IsClosed {v | G.Reachable u v} :=
+/-- **Reachability classes are invariant.** -/
+theorem isInvariant_setOf_reachable (G : RotationMap V L) (u : V) :
+    G.IsInvariant {v | G.Reachable u v} :=
   fun v hv i => Reachable.trans hv (G.reachable_rot v i)
 
-/-- **Restriction to a closed set.** On a closed set `S` the rotation map of `G` restricts to a
-rotation map on `S` with the same labels: `Rot (v, i) = (w, j)` with `(w, j) = Rot_G (v, i)`. -/
-def restrict (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) : RotationMap S L where
+/-- **Restriction to an invariant set.** On an invariant set `S` the rotation map of `G`
+restricts to a rotation map on `S` with the same labels: `Rot (v, i) = (w, j)` with
+`(w, j) = Rot_G (v, i)`. -/
+def restrict (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) : RotationMap S L where
   rot p := (⟨(G.rot (p.1.1, p.2)).1, hS _ p.1.2 _⟩, (G.rot (p.1.1, p.2)).2)
   rot_rot p := by
     obtain ⟨⟨v, hv⟩, i⟩ := p
     refine Prod.ext (Subtype.ext ?_) ?_ <;> simp [G.rot_rot]
 
-/-- The restriction moves vertices as `G` does. -/
+/-- **Vertices of the restricted rotation.** The restriction moves vertices as `G` does. -/
 @[simp]
-theorem coe_restrict_rot_fst (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (p : S × L) :
+theorem coe_restrict_rot_fst (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) (p : S × L) :
     (((G.restrict S hS).rot p).1 : V) = (G.rot (p.1, p.2)).1 := rfl
 
-/-- The restriction keeps the labels of `G`. -/
+/-- **Labels of the restricted rotation.** The restriction keeps the labels of `G`. -/
 @[simp]
-theorem restrict_rot_snd (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (p : S × L) :
+theorem restrict_rot_snd (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) (p : S × L) :
     ((G.restrict S hS).rot p).2 = (G.rot (p.1, p.2)).2 := rfl
 
-/-- A loop of `G` at a vertex of `S` is a loop of the restriction, and conversely. -/
-theorem restrict_rot_eq_self_iff (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (v : S)
+/-- **Loops of the restriction.** A loop of `G` at a vertex of `S` is a loop of the restriction,
+and conversely. -/
+theorem restrict_rot_eq_self_iff (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) (v : S)
     (i : L) : (G.restrict S hS).rot (v, i) = (v, i) ↔ G.rot ((v : V), i) = ((v : V), i) := by
   rw [Prod.ext_iff, Prod.ext_iff, Subtype.ext_iff]
   exact Iff.rfl
 
 /-- **Walks in the restriction are walks in `G`.** -/
-theorem coe_walkEnd_restrict (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (v : S)
+theorem coe_walkEnd_restrict (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) (v : S)
     (ls : List L) : ((G.restrict S hS).walkEnd v ls : V) = G.walkEnd v ls := by
   induction ls generalizing v with
   | nil => rfl
   | cons i ls ih => exact ih _
 
 /-- **Reachability in the restriction is reachability in `G`.** -/
-theorem reachable_restrict_iff (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (u v : S) :
+theorem reachable_restrict_iff (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) (u v : S) :
     (G.restrict S hS).Reachable u v ↔ G.Reachable u v := by
   constructor
   · rintro ⟨ls, h⟩
@@ -279,7 +281,7 @@ theorem reachable_restrict_iff (G : RotationMap V L) (S : Set V) (hS : G.IsClose
 /-- **The restriction to a reachability class is connected.** -/
 theorem reachable_restrict_setOf_reachable (G : RotationMap V L) (u : V)
     (a b : {v | G.Reachable u v}) :
-    (G.restrict _ (G.isClosed_setOf_reachable u)).Reachable a b :=
+    (G.restrict _ (G.isInvariant_setOf_reachable u)).Reachable a b :=
   (reachable_restrict_iff _ _ _ a b).2 (Reachable.trans (Reachable.symm a.2) b.2)
 
 /-! ### Renaming vertices -/
@@ -292,7 +294,7 @@ def mapVertices (G : RotationMap V L) (e : V ≃ W) : RotationMap W L where
     obtain ⟨w, i⟩ := p
     simp [G.rot_rot]
 
-/-- Walks in the renamed rotation map are the renamed walks. -/
+/-- **Walks after renaming vertices.** Walks in the renamed rotation map are the renamed walks. -/
 theorem walkEnd_mapVertices (G : RotationMap V L) (e : V ≃ W) (w : W) (ls : List L) :
     (G.mapVertices e).walkEnd w ls = e (G.walkEnd (e.symm w) ls) := by
   induction ls generalizing w with
@@ -301,7 +303,7 @@ theorem walkEnd_mapVertices (G : RotationMap V L) (e : V ≃ W) (w : W) (ls : Li
     rw [walkEnd_cons, ih]
     simp [mapVertices]
 
-/-- The adjacency operator of the renamed rotation map is the renamed adjacency operator. -/
+/-- **Adjacency operator after renaming vertices.** It is the renamed adjacency operator. -/
 theorem adjMatrix_mapVertices_mulVec [Fintype V] [Fintype W] [Fintype L] [DecidableEq V]
     [DecidableEq W] (G : RotationMap V L) (e : V ≃ W) (x : W → ℝ) (w : W) :
     ((G.mapVertices e).adjMatrix *ᵥ x) w = (G.adjMatrix *ᵥ (x ∘ e)) (e.symm w) := by
@@ -344,33 +346,35 @@ theorem IsNDLambdaGraph.mapVertices [Fintype V] [Fintype W] [Fintype L] [Decidab
 
 /-! ### Restriction commutes with squaring, relabelling and the zig-zag product -/
 
-/-- A set closed under `G` is closed under `G²`. -/
-theorem IsClosed.square {G : RotationMap V L} {S : Set V} (hS : G.IsClosed S) :
-    G.square.IsClosed S :=
+/-- **Invariance under the square.** A set invariant under `G` is invariant under `G²`. -/
+theorem IsInvariant.square {G : RotationMap V L} {S : Set V} (hS : G.IsInvariant S) :
+    G.square.IsInvariant S :=
   fun v hv p => hS _ (hS v hv p.1) p.2
 
-/-- A set closed under `G` is closed under every relabelling of `G`. -/
-theorem IsClosed.relabel {G : RotationMap V L} {S : Set V} (hS : G.IsClosed S) (e : L ≃ L') :
-    (G.relabel e).IsClosed S :=
+/-- **Invariance under relabelling.** A set invariant under `G` is invariant under every
+relabelling of `G`. -/
+theorem IsInvariant.relabel {G : RotationMap V L} {S : Set V} (hS : G.IsInvariant S) (e : L ≃ L') :
+    (G.relabel e).IsInvariant S :=
   fun v hv _ => hS v hv _
 
-/-- If `S` is closed under `G`, then the clouds over `S`, `{p | p.1 ∈ S}`, are closed under
+/-- **Invariance under the zig-zag product.** If `S` is invariant under `G`, then the clouds over
+`S`, `{p | p.1 ∈ S}`, are invariant under
 `G ⓩ H`. -/
-theorem IsClosed.zigzag {G : RotationMap V K} {S : Set V} (hS : G.IsClosed S)
-    (H : RotationMap K L) : (G.zigzag H).IsClosed {p | p.1 ∈ S} :=
+theorem IsInvariant.zigzag {G : RotationMap V K} {S : Set V} (hS : G.IsInvariant S)
+    (H : RotationMap K L) : (G.zigzag H).IsInvariant {p | p.1 ∈ S} :=
   fun _ hp _ => hS _ hp _
 
 /-- **Restriction commutes with squaring.** -/
-theorem restrict_square (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) :
+theorem restrict_square (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) :
     G.square.restrict S hS.square = (G.restrict S hS).square := by
   ext ⟨v, i, j⟩ <;> rfl
 
 /-- **Restriction commutes with relabelling.** -/
-theorem restrict_relabel (G : RotationMap V L) (S : Set V) (hS : G.IsClosed S) (e : L ≃ L') :
+theorem restrict_relabel (G : RotationMap V L) (S : Set V) (hS : G.IsInvariant S) (e : L ≃ L') :
     (G.relabel e).restrict S (hS.relabel e) = (G.restrict S hS).relabel e := by
   ext ⟨v, i⟩ <;> rfl
 
-/-- The canonical bijection between the clouds `{p : V × K | p.1 ∈ S}` and `S × K`. -/
+/-- **Clouds over a set.** The canonical bijection between `{p : V × K | p.1 ∈ S}` and `S × K`. -/
 def cloudEquiv (S : Set V) (K : Type*) : ({p : V × K | p.1 ∈ S} : Set (V × K)) ≃ S × K where
   toFun p := (⟨p.1.1, p.2⟩, p.1.2)
   invFun q := ⟨(q.1.1, q.2), q.1.2⟩
@@ -378,37 +382,37 @@ def cloudEquiv (S : Set V) (K : Type*) : ({p : V × K | p.1 ∈ S} : Set (V × K
   right_inv _ := rfl
 
 /-- **Restriction commutes with the zig-zag product.** Restricting `G ⓩ H` to the clouds over a
-closed set `S` gives `(G restricted to S) ⓩ H`, with the vertices renamed along
+invariant set `S` gives `(G restricted to S) ⓩ H`, with the vertices renamed along
 `S × K ≃ {p : V × K | p.1 ∈ S}`. -/
 theorem restrict_zigzag (G : RotationMap V K) (H : RotationMap K L) (S : Set V)
-    (hS : G.IsClosed S) :
+    (hS : G.IsInvariant S) :
     (G.zigzag H).restrict {p | p.1 ∈ S} (hS.zigzag H) =
       ((G.restrict S hS).zigzag H).mapVertices (cloudEquiv S K).symm := by
   ext ⟨q, i, j⟩ <;> rfl
 
-/-- **Squaring the restriction.** If `G` restricted to the closed set `S` is an
+/-- **Squaring the restriction.** If `G` restricted to the invariant set `S` is an
 `(N, D, λ)`-graph, then `G²` restricted to `S` is an `(N, D², λ²)`-graph. -/
 theorem IsNDLambdaGraph.restrict_square [Fintype L] [DecidableEq V]
-    {G : RotationMap V L} {S : Set V} {hS : G.IsClosed S} {lam : ℝ}
+    {G : RotationMap V L} {S : Set V} {hS : G.IsInvariant S} {lam : ℝ}
     [Fintype S] (h : (G.restrict S hS).IsNDLambdaGraph lam) :
     (G.square.restrict S hS.square).IsNDLambdaGraph (lam ^ 2) := by
   rw [_root_.MathlibExt.Combinatorics.RotationMap.restrict_square]
   exact h.square
 
 /-- **Relabelling the restriction.** Relabelling keeps the `(N, D, λ)` property of the
-restriction to a closed set. -/
+restriction to an invariant set. -/
 theorem IsNDLambdaGraph.restrict_relabel [Fintype L] [Fintype L'] [DecidableEq V]
-    {G : RotationMap V L} {S : Set V} {hS : G.IsClosed S} {lam : ℝ} [Fintype S]
+    {G : RotationMap V L} {S : Set V} {hS : G.IsInvariant S} {lam : ℝ} [Fintype S]
     (h : (G.restrict S hS).IsNDLambdaGraph lam) (e : L ≃ L') :
     ((G.relabel e).restrict S (hS.relabel e)).IsNDLambdaGraph lam := by
   rw [_root_.MathlibExt.Combinatorics.RotationMap.restrict_relabel]
   exact h.relabel e
 
-/-- **Zig-zag product of the restriction.** If `G` restricted to the closed set `S` is an
+/-- **Zig-zag product of the restriction.** If `G` restricted to the invariant set `S` is an
 `(N₁, D₁, λ₁)`-graph and `H` a `(D₁, D₂, λ₂)`-graph, then `G ⓩ H` restricted to the clouds over
 `S` is an `(N₁ D₁, D₂², λ₁ + λ₂ + λ₂²)`-graph (`IsNDLambdaGraph.zigzag`). -/
 theorem IsNDLambdaGraph.restrict_zigzag [Fintype K] [Fintype L] [DecidableEq V] [DecidableEq K]
-    {G : RotationMap V K} {H : RotationMap K L} {S : Set V} {hS : G.IsClosed S}
+    {G : RotationMap V K} {H : RotationMap K L} {S : Set V} {hS : G.IsInvariant S}
     {lam₁ lam₂ : ℝ} [Fintype S] [Fintype ({p : V × K | p.1 ∈ S} : Set (V × K))]
     (hG : (G.restrict S hS).IsNDLambdaGraph lam₁) (hH : H.IsNDLambdaGraph lam₂) :
     ((G.zigzag H).restrict {p | p.1 ∈ S} (hS.zigzag H)).IsNDLambdaGraph
@@ -416,12 +420,12 @@ theorem IsNDLambdaGraph.restrict_zigzag [Fintype K] [Fintype L] [DecidableEq V] 
   rw [_root_.MathlibExt.Combinatorics.RotationMap.restrict_zigzag]
   exact (hG.zigzag hH).mapVertices _
 
-/-- **Zig-zag product of the restriction, spectral-gap form.** If `G` restricted to the closed
+/-- **Zig-zag product of the restriction, spectral-gap form.** If `G` restricted to the invariant
 set `S` is an `(N₁, D₁, λ₁)`-graph and `H` a `(D₁, D₂, λ₂)`-graph with `λ₂ ≤ 1`, then `G ⓩ H`
 restricted to the clouds over `S` is an `(N₁ D₁, D₂², 1 - (1 - λ₁)(1 - λ₂)²)`-graph
 (`IsNDLambdaGraph.zigzag_gap`). -/
 theorem IsNDLambdaGraph.restrict_zigzag_gap [Fintype K] [Fintype L] [DecidableEq V]
-    [DecidableEq K] {G : RotationMap V K} {H : RotationMap K L} {S : Set V} {hS : G.IsClosed S}
+    [DecidableEq K] {G : RotationMap V K} {H : RotationMap K L} {S : Set V} {hS : G.IsInvariant S}
     {lam₁ lam₂ : ℝ} [Fintype S] [Fintype ({p : V × K | p.1 ∈ S} : Set (V × K))]
     (hG : (G.restrict S hS).IsNDLambdaGraph lam₁) (hH : H.IsNDLambdaGraph lam₂)
     (h₂ : lam₂ ≤ 1) :
@@ -443,7 +447,7 @@ theorem walkEnd_square (G : RotationMap V L) (v : V) (ls : List (L × L)) :
     rfl
 
 /-- The flattened label list of a walk in the square has twice its length. -/
-theorem length_flatMap_pair (ls : List (L × L)) :
+private theorem length_flatMap_pair (ls : List (L × L)) :
     (ls.flatMap fun p => [p.1, p.2]).length = 2 * ls.length := by
   induction ls with
   | nil => rfl
@@ -458,7 +462,7 @@ theorem exists_walkEnd_of_square (G : RotationMap V L) {u v : V} {ls : List (L �
     ∃ ms : List L, ms.length = 2 * ls.length ∧ G.walkEnd u ms = v :=
   ⟨_, length_flatMap_pair ls, by rw [← walkEnd_square, h]⟩
 
-/-- Reachability in `G²` implies reachability in `G`. -/
+/-- **Reachability in the square.** Reachability in `G²` implies reachability in `G`. -/
 theorem Reachable.of_square {G : RotationMap V L} {u v : V} (h : G.square.Reachable u v) :
     G.Reachable u v := by
   obtain ⟨ls, h⟩ := h
@@ -474,7 +478,7 @@ theorem walkEnd_relabel (G : RotationMap V L) (e : L ≃ L') (v : V) (ls : List 
     rw [walkEnd_cons, ih]
     rfl
 
-/-- Reachability in a relabelling implies reachability in `G`. -/
+/-- **Reachability in a relabelling.** It implies reachability in `G`. -/
 theorem Reachable.of_relabel {G : RotationMap V L} {e : L ≃ L'} {u v : V}
     (h : (G.relabel e).Reachable u v) : G.Reachable u v := by
   obtain ⟨ls, h⟩ := h
@@ -492,14 +496,15 @@ theorem exists_walkEnd_fst_of_zigzag (G : RotationMap V K) (H : RotationMap K L)
     obtain ⟨ms, hlen, h⟩ := ih ((G.zigzag H).rot (p, ij)).1
     exact ⟨(H.rot (p.2, ij.1)).1 :: ms, by simp [hlen], h⟩
 
-/-- Reachability in `G ⓩ H` implies reachability in `G` between the first components. -/
+/-- **Reachability in the zig-zag product.** Reachability in `G ⓩ H` implies reachability in `G`
+between the first components. -/
 theorem Reachable.fst_of_zigzag {G : RotationMap V K} {H : RotationMap K L} {p q : V × K}
     (h : (G.zigzag H).Reachable p q) : G.Reachable p.1 q.1 := by
   obtain ⟨ls, rfl⟩ := h
   obtain ⟨ms, -, hms⟩ := G.exists_walkEnd_fst_of_zigzag H p ls
   exact ⟨ms, hms⟩
 
-/-- Reachability after renaming the vertices is reachability before renaming. -/
+/-- **Reachability after renaming vertices.** It is reachability before renaming. -/
 theorem reachable_mapVertices_iff (G : RotationMap V L) (e : V ≃ W) (u v : W) :
     (G.mapVertices e).Reachable u v ↔ G.Reachable (e.symm u) (e.symm v) := by
   simp only [Reachable, walkEnd_mapVertices]
