@@ -27,4 +27,4 @@ The equalities are equalities of operators on their natural composition domains;
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), 2nd ed., AMS Graduate Studies in Mathematics 157, §4.3, (4.30)–(4.33), p. 138; Theorem 4.10, (4.35), its proof and Corollary 4.11, p. 139. The adjoint and transported-modulus formulas are stated in the corollary, not just requested in a problem. The proof of Theorem 4.10 invokes Problem 2.3, p. 76, for the adjoint of a product with a bounded left factor.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), 2nd ed., AMS Graduate Studies in Mathematics 157, §4.3, (4.30)–(4.33), p. 138; Theorem 4.10, (4.35), its proof and Corollary 4.11, p. 139. Corollary 4.11 states the adjoint and transported-modulus formulas. The adjoint identity for a product with a bounded left factor, used in the proof of Theorem 4.10, is posed as an exercise in Problem 2.3, p. 76.
