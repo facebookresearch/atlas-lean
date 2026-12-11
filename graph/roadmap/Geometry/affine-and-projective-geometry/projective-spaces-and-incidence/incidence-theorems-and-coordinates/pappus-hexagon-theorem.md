@@ -12,12 +12,12 @@ are collinear.
 
 ## Depends on
 
-- [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)
-- [Synthetic projective plane](synthetic-projective-plane.md)
+- [Projective space of a vector space over a division ring](../projective-space-of-a-vector-space.md)
+- [Synthetic projective plane](../synthetic-projective-plane.md)
 
 ## Proof depends on
 
-- [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)
+- [Projective space of a vector space over a division ring](../projective-space-of-a-vector-space.md)
 
 ## Sources
 
