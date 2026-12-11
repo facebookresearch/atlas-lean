@@ -23,7 +23,8 @@ mixture lies between $D(p\Vert q)-\log\max_j s_j$ and $D(p\Vert q)$ in nats. In 
 zero gap certifies global optimality, even when some mixing weights vanish.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §5.6, (5.31)–(5.32), p. 104, for fixed component laws on finite alphabets.
+of August 16, 2024, §5.6, (5.31)–(5.32), pp. 103–104, for the mixture objective, update and gap
+bound. The finite certificate here allows zero mixing weights and does not assert convergence.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem mixture_likelihood_gap {X J : Type*} [Fintype X] [Fintype J] [Nonempty J]
     (p : X → ℝ) (K : J → X → ℝ) (hp : ∀ x, 0 ≤ p x) (pn : ∑ x, p x = 1)

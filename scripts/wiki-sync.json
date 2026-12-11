@@ -87290,6 +87290,7 @@
 "InformationTheory.mem_macBlockAchievableRates_iff": "f29838d6bea44164",
 "InformationTheory.mem_macCapacityRegion_iff": "c395da79f29b65b6",
 "InformationTheory.midpointPMF": "a322c5ac40918d89",
+"InformationTheory.mixture_likelihood_gap": "f53ca351b815b764",
 "InformationTheory.mutualInfo": "333e69678c79fb58",
 "InformationTheory.mutualInfo_eq_finiteMutualInformation": "7fa45ec5a5e21799",
 "InformationTheory.mutualInfo_eq_sum": "fe3c070f8619ff4f",
