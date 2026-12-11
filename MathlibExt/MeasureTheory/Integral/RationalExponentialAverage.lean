@@ -109,7 +109,8 @@ $n e^{-nx}$. The resulting sequence converges to one as the positive integer $n$
 
 Source: the limit question is posed as an exercise in Richard F. Bass, *Real Analysis for
 Graduate Students*, version 5.0, §7.5, Exercise 7.16, p. 65, https://bass.math.uconn.edu/.
-The value one is obtained here. -/
+The hint headed “Exercise 7.15” on p. 426 treats this integrand: it splits at a positive
+cutoff and obtains the limit one. The proof by exponential moments is derived here. -/
 theorem tendsto_rational_exponential_average : Tendsto (fun n : ℕ ↦ A n) atTop (𝓝 1) := by
   have hv := tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)
   have hw : Tendsto (fun n : ℕ ↦ 2 / (n : ℝ) ^ 2) atTop (𝓝 0) := by
