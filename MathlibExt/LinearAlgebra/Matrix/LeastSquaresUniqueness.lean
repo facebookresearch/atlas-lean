@@ -33,9 +33,14 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n
 right-hand side $b$, there is exactly one vector $x$ minimizing the Euclidean norm of $b-Ax$
 if and only if $A^*A$ is invertible.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 5, §4.1.2, p. 137
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for real or complex
-matrices. The empty row and column cases are derived here. -/
+Sheldon Axler, *Linear Algebra Done Right*, 4th ed., §6C, 6.61 (p. 217), identifies the unique
+nearest point in a finite-dimensional subspace; 6.70(a) (p. 222) describes the minimizing inputs
+as a translate of the kernel. For the identity $\ker(T^*T)=\ker T$, see §7E, 7.64(b) (p. 270).
+The Gram-invertibility criterion for uniqueness of the coefficient vector is proved here for
+arbitrary finite row and column labels, including empty ones.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 5, §4.1.2.
+-/
 theorem existsUnique_leastSquares_iff_isUnit_gram (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m) :
     (∃! x : EuclideanSpace 𝕜 n, ∀ z, ‖b - A.toEuclideanLin x‖ ≤ ‖b - A.toEuclideanLin z‖) ↔
       IsUnit (Aᴴ * A) := by
