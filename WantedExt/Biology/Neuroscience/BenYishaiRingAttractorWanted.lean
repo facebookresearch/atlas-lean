@@ -35,15 +35,25 @@ plus `max (recurrent θ t + external θ t) 0`. The recurrent input integrates
 
 The order parameters are the mean `m₀ t` and the first complex moment `z t = m₁(t) exp(i ψ(t))`,
 obtained by integrating `m η t` and `m η t * exp(i η)` respectively. The recurrent input
-reduces to `-J₀ * m₀ t + J₂ * Re (exp(-i θ) * z t)`, derived here by the cosine difference
-identity. For spatially uniform input (which may vary in time), shifts `θ ↦ θ + a` and
-reflections `θ ↦ a - θ` preserve and reflect satisfaction of the equation. These equivalences
-express the `O(2)` symmetry and are derived here from the kernel and circle measure.
+reduces to `-J₀ * m₀ t + J₂ * Re (exp(-i θ) * z t)`, the recurrent part of Hansel and
+Sompolinsky's Eq. (13.15) in doubled angles and with the inhibitory sign convention above.
+For spatially uniform input (which may vary in time), shifts `θ ↦ θ + a` and reflections
+`θ ↦ a - θ` preserve and reflect satisfaction of the equation. These equivalences express
+the `O(2)` symmetry and are derived here from the kernel and circle measure.
 
-Source: R. Ben-Yishai, R. L. Bar-Or, and H. Sompolinsky, *Theory of orientation tuning in visual
-cortex*, PNAS 92(9) (1995), 3844–3848, Eqs. (1)–(5),
-<https://doi.org/10.1073/pnas.92.9.3844>. This form uses the `2π` angular convention;
-the complex moment packages the sine and cosine moments. -/
+Sources:
+* R. Ben-Yishai, R. L. Bar-Or, and H. Sompolinsky, *Theory of orientation tuning in visual
+  cortex*, PNAS 92(9) (1995), 3844–3848, Eqs. (1)–(4) and the gain after Eq. (4) (p. 3845),
+  <https://doi.org/10.1073/pnas.92.9.3844>. The gain in that paper saturates at 1.
+* D. Hansel and H. Sompolinsky, *Modeling feature selectivity in local cortical circuits*,
+  in *Methods in Neuronal Modeling*, 2nd ed., MIT Press (1998), ch. 13, “One-Population Rate
+  Model,” pp. 507–508. Eqs. (13.11)–(13.12) give the threshold-linear rate equation with
+  gain `[I − T]₊`. Eqs. (13.13)–(13.17) give the kernel, stimulus, input reduction, and
+  time-dependent order parameters.
+
+Both sources use orientations modulo `π` with measure `dθ′/π`, a kernel in `cos 2(θ − θ′)`,
+and a stimulus `C (1 − ε + ε cos 2(θ − θ₀))`. Derived here: double the angle and absorb the
+threshold into the general external input `external θ t`, leaving the gain `max h 0`. -/
 def_wanted satisfiesRingEquation (τ J₀ J₂ : ℝ) (_hτ : 0 < τ) (_hJ₀ : 0 ≤ J₀)
     (_hJ₂ : 0 < J₂) (external : AddCircle (2 * Real.pi) → ℝ → ℝ) :
     let Ring := AddCircle (2 * Real.pi)
