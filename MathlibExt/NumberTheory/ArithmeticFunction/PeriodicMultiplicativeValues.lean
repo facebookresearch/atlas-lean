@@ -26,9 +26,8 @@ namespace ArithmeticFunction
 multiplicative with values in a field and has positive period $q$ on the positive integers,
 then every nonzero value of $f$ is a root of unity. In fact $(f(n))^{q!}=1$ whenever $f(n)\ne0$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, exercise 1.12, p. 40 (complex-valued case). The common factorial exponent follows here
-by counting residues of powers. -/
+Source: posed as an exercise in A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531
+lecture notes, version 2013.01.07, exercise 1.12, p. 40. The proof is derived here. -/
 public theorem IsCompletelyMultiplicative.pow_factorial_of_periodic {R : Type*} [Field R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) {q : ℕ} (hq : 0 < q)
     (hper : ∀ a > 0, f (a + q) = f a) (n : ℕ) (hn : f n ≠ 0) : (f n) ^ q.factorial = 1 := by
