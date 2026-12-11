@@ -22,6 +22,9 @@ undecidability of whether a self-affine attractor has empty interior.
 
 - [The prefix Post correspondence problem is undecidable](prefix-post-correspondence-undecidable.md)
 - [The three-state automaton of a prefix correspondence instance](prefix-correspondence-automaton.md)
+
+## Informally uses
+
 - [The blocking argument and the accepting strategy for state universality](prefix-solution-iff-nonuniversal.md)
 
 ## Expansion

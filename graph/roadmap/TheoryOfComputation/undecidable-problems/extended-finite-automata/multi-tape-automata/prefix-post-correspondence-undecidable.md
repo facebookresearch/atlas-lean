@@ -10,7 +10,7 @@ $$
 (\#D(u_i),\;\#D(v_i)\ast),\qquad (\ast D(u_i),\;D(v_i)\ast).
 $$
 
-There is also one terminal pair $(\ast\#,\#)$. An ordinary solution uses the starting pair for its first index, continuation pairs for the rest, and then the terminal pair. Conversely, the markers force a prefix solution of this form: the terminal pair ends both index words at the same position. Removing the markers gives a solution with identical index words in the original instance.
+There is also one terminal pair $(\ast\#,\#)$. An ordinary solution uses the starting pair for its first index, continuation pairs for the rest, and then the terminal pair. Conversely, if a prefix solution exists, one can choose one of this form. In that solution the terminal pair ends both index words at the same position. Removing the markers gives a solution with identical index words in the original instance.
 
 ## Depends on
 
