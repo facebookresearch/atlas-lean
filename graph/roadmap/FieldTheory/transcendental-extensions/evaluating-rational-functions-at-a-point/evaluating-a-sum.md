@@ -8,5 +8,5 @@ The nonvanishing assumptions concern the two input denominators, not the values 
 
 ## Sources
 
-- A. Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern, 2013/14, Remark 6.1(b), p. 51, Lemma and Definition 6.2(b), p. 52, and Exercise 6.12, p. 55, for evaluation where denominators are invertible and the sum law on this domain. The pinned statement tests the reduced input denominators after the chosen field map.
+- A. Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern, 2013/14, Remark 6.1(b), p. 51, for fractions whose denominator does not vanish at a point, and Lemma and Definition 6.2(b), p. 52, for the sum of fraction representatives. The universal property of localization is posed as an exercise in Exercise 6.12, p. 55. Additivity of evaluation at a common regular point is not stated there; it is the pinned result.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [RatFunc.eval_add](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/AsPolynomial.lean#L183 "RatFunc.eval_add").

@@ -24,5 +24,5 @@ A fraction can have a denominator that vanishes at a point even though the ratio
 
 ## Sources
 
-- A. Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern, 2013/14, Remark 6.1(b), p. 51, and Exercise 6.12, p. 55, for fractions regular at a point and the localization mapping property.
+- A. Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern, 2013/14, Remark 6.1(b), p. 51, for fractions regular at a point; the universal property of localization is posed as an exercise in Exercise 6.12, p. 55.
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), proof of Lemma 9.24, p. 118, for coprime polynomial representatives.
