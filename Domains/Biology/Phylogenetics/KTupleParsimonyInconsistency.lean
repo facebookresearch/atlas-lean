@@ -341,9 +341,49 @@ theorem fiveExpected_eq_fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) :
     Rat.cast_sum, Rat.cast_mul, Rat.cast_prod, Rat.cast_natCast, cast_siteWeight, Rat.cast_div,
     Rat.cast_ofNat]
 
+-- Keep the arithmetic in the finite witness integral until the final division. Reindexing a
+-- block by its base-32 digits also avoids enumerating a function-valued finite type in the kernel.
+private def completeNumerator (s : Fin 8 → Fin 2) : ℕ :=
+  let edge (same change : ℕ) (i j : Fin 8) := if s i = s j then same else change
+  edge 165 91 5 0 * edge 9 1 5 1 * edge 9 1 5 6 * edge 9 1 6 2 * edge 9 1 6 7 *
+    edge 165 91 7 3 * edge 9 1 7 4
+
+private theorem weight_eq_num (s : Fin 8 → Fin 2) :
+    fiveSiteWeight 2 (91 / 256 : ℚ) (1 / 10) s = (completeNumerator s : ℚ) / 13107200000 := by
+  unfold fiveSiteWeight completeNumerator
+  dsimp only
+  split_ifs <;> norm_num
+
+private def hiddenCodes : Fin 8 ≃ (Fin 3 → Fin 2) := finFunctionFinEquiv.symm
+
+private def leafNumerator (s : Fin 5 → Fin 2) : ℕ :=
+  ∑ n : Fin 8, completeNumerator (Fin.append s (hiddenCodes n))
+
+private theorem marginal_eq_num (s : Fin 5 → Fin 2) :
+    (∑ h : Fin 3 → Fin 2, fiveSiteWeight 2 (91 / 256 : ℚ) (1 / 10) (Fin.append s h)) =
+      (leafNumerator s : ℚ) / 13107200000 := by
+  rw [← hiddenCodes.sum_comp]
+  simp only [weight_eq_num, leafNumerator, Nat.cast_sum, sum_div]
+
+private def blockCodes (k : ℕ) : Fin (32 ^ k) ≃ (Fin k → Fin 5 → Fin 2) :=
+  finFunctionFinEquiv.symm.trans (Equiv.piCongrRight fun _ => finFunctionFinEquiv.symm)
+
+private def blockNumerator (k : ℕ) (a b c d e : Fin 5) : ℕ :=
+  (List.ofFn fun n : Fin (32 ^ k) =>
+    (∏ i, leafNumerator (blockCodes k n i)) * fiveLeafCost a b c d e (fun j i => blockCodes k n i j)
+    ).sum
+
+private theorem score_eq_num (k : ℕ) (a b c d e : Fin 5) :
+    fiveTaxonBlockScore k a b c d e = (blockNumerator k a b c d e : ℚ) / 13107200000 ^ k := by
+  unfold fiveTaxonBlockScore
+  rw [← (blockCodes k).sum_comp]
+  simp only [marginal_eq_num, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin, div_mul_eq_mul_div, blockNumerator, Fin.sum_ofFn, Nat.cast_sum, Nat.cast_mul,
+    Nat.cast_prod, sum_div]
+
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1600000 in
--- Kernel evaluation adds the weights of all 1024 ordered pairs of leaf patterns on each tree.
+-- Kernel evaluation adds the scaled weights of all 1024 ordered pairs of leaf patterns per tree.
 /-- In the binary model on `12|3|45`, leaves 1 and 4 have long pendant branches (`p = 91/256`);
 all other edges have `q = 1/10`. The generating tree's expected score is `5124899/5120000` for
 one site and `46085816200981/26214400000000` for two-site blocks. For two-site blocks on each
@@ -355,7 +395,12 @@ theorem fiveTaxonPairScore_witness :
     fiveTaxonBlockScore 1 0 1 2 3 4 = 5124899 / 5120000 ∧
     fiveTaxonBlockScore 2 0 1 2 3 4 = 46085816200981 / 26214400000000 ∧
     fiveTaxonBlockScore 2 4 2 1 3 0 = 11446769392093 / 6553600000000 ∧
-    fiveTaxonBlockScore 2 0 3 4 1 2 = 11446769392093 / 6553600000000 := by decide +kernel
+    fiveTaxonBlockScore 2 0 3 4 1 2 = 11446769392093 / 6553600000000 := by
+  have h₀ : blockNumerator 1 0 1 2 3 4 = 13119741440 := by decide +kernel
+  have h₁ : blockNumerator 2 0 1 2 3 4 = 302028005054749081600 := by decide +kernel
+  have h₃ : blockNumerator 2 4 2 1 3 0 = 300070191552082739200 := by decide +kernel
+  have h₆ : blockNumerator 2 0 3 4 1 2 = 300070191552082739200 := by decide +kernel
+  norm_num [score_eq_num, h₀, h₁, h₃, h₆]
 
 /-- For two independent sites on five taxa in the symmetric binary model on `12|3|45`, with
 `p = 91/256` on leaves 1 and 4 and `q = 1/10` elsewhere, both `53|2|41` and `14|5|23` have
