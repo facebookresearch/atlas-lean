@@ -1,6 +1,6 @@
 # Contour integrals and antiderivatives
 
-- [Circle integrals of the exponential divided by sine](circle-integrals-of-the-exponential-divided-by-sine/README.md)
+- [Circle integrals of the exponential over sine](circle-integrals-of-the-exponential-over-sine/README.md)
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md)
 - [ML estimate for contour integrals](norm-contour-integral-le.md)
 - [Change of variables in a complex line integral](curve-integral-map-eq-comp-mul-deriv.md)
