@@ -8,16 +8,18 @@ for all smooth tests compactly supported on the closed quadrant. A test nonzero 
 
 ## Depends on
 
-- [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
+- [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md): the linked encoding puts time first; here the ordered coordinates of the plane are written $(x,t)$, with space first.
 - [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Green identity for waves on the space-time quadrant](green-identity-for-waves-on-the-spacetime-quadrant.md): for zero Neumann and initial data only the volume test and the $-u v_x$ wall term remain; the trace of this example is one on the open wall.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): after integration over the wedge, evaluating this diagonal derivative leaves the corner value.
 - [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): integrate the time derivative over $t>x$ and the spatial derivative over $0<x<t$.
 - [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): on the diagonal the derivative of $v(s,s)$ is $v_x(s,s)+v_t(s,s)$.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): compact support removes the endpoint at infinity. The residual is nonzero when the test is nonzero at the corner.
+- [Extension lemma for smooth functions](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): take a smooth function equal to one on a small closed ball about the origin, with support in a larger bounded ball in the plane, and restrict it to the quadrant. This gives an admissible Neumann test nonzero at the corner.
+- [The graph of a measurable function is a null set](../../../../../MeasureTheory/lebesgue-measure/null-sets/graphs-of-measurable-functions/measurable-set-and-volume-eq-zero-graph.md): apply this to the identity function on the line. Changing a bulk value on the diagonal leaves the integral unchanged; the open spatial wall does not meet that diagonal.
 
 ## Sources
 
