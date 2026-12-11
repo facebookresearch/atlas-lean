@@ -19,5 +19,4 @@ Prerequisite to attach: double transitivity of the natural action of the alterna
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §5.2, Example 5.2.4, p. 78; the actions of the symmetric and alternating groups before Lemma 5.2.2, p. 77.
-- For the coordinate model of the summand: A. Singh, [*Representation Theory of Finite Groups*](https://arxiv.org/pdf/1001.0462v2), revised November 2022, Example 12.10, p. 59.
 - For irreducibility of a representation: [`Representation.IsIrreducible`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Irreducible.lean#L28 "Representation.IsIrreducible"), mathlib4 at the pinned revision.
