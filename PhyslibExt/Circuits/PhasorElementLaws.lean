@@ -177,65 +177,50 @@ lemma resistor_law_iff_phasor (R : ℝ) (hR : 0 ≤ R) {ω : ℝ} (hω : 0 < ω)
     rw [hv t, hi t, h]
     exact rmsWaveform_real_scale R I ω t
 
-/-- **Inductor.** For `L > 0` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`, the law
-`v = L di/dt` at every time is equivalent to the phasor equation `V = i ω L I`. -/
-lemma inductor_law_iff_phasor (L : ℝ) (hL : 0 < L) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
-    (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
-    (∀ t, v t = L * deriv i t) ↔ V = Complex.I * (ω : ℂ) * (L : ℂ) * I := by
-  have hfun : i = rmsWaveform I ω := funext hi
-  have hder : ∀ t, deriv i t = rmsWaveform (Complex.I * (ω : ℂ) * I) ω t := by
+/-- At `ω > 0`, if `x` and `y` are the RMS waveforms of the phasors `X` and `Y`, then for any
+real `k` the law `y = k dx/dt` at every time is equivalent to the phasor equation
+`Y = i ω k X`. -/
+private theorem deriv_law_iff_phasor (k : ℝ) {ω : ℝ} (hω : 0 < ω) (X Y : ℂ)
+    (x y : ℝ → ℝ) (hx : ∀ t, x t = rmsWaveform X ω t) (hy : ∀ t, y t = rmsWaveform Y ω t) :
+    (∀ t, y t = k * deriv x t) ↔ Y = Complex.I * (ω : ℂ) * (k : ℂ) * X := by
+  have hfun : x = rmsWaveform X ω := funext hx
+  have hder : ∀ t, deriv x t = rmsWaveform (Complex.I * (ω : ℂ) * X) ω t := by
     intro t
     rw [hfun]
-    exact (hasDerivAt_rmsWaveform I ω t).deriv
-  have hscale : ∀ t, L * rmsWaveform (Complex.I * (ω : ℂ) * I) ω t
-      = rmsWaveform (Complex.I * (ω : ℂ) * (L : ℂ) * I) ω t := by
+    exact (hasDerivAt_rmsWaveform X ω t).deriv
+  have hscale : ∀ t, k * rmsWaveform (Complex.I * (ω : ℂ) * X) ω t
+      = rmsWaveform (Complex.I * (ω : ℂ) * (k : ℂ) * X) ω t := by
     intro t
-    have h := rmsWaveform_real_scale L (Complex.I * (ω : ℂ) * I) ω t
-    have hring : (L : ℂ) * (Complex.I * (ω : ℂ) * I)
-        = Complex.I * (ω : ℂ) * (L : ℂ) * I := by ring
+    have h := rmsWaveform_real_scale k (Complex.I * (ω : ℂ) * X) ω t
+    have hring : (k : ℂ) * (Complex.I * (ω : ℂ) * X)
+        = Complex.I * (ω : ℂ) * (k : ℂ) * X := by ring
     rw [hring] at h
     exact h.symm
   constructor
   · intro h
-    have hfun' : rmsWaveform V ω
-        = rmsWaveform (Complex.I * (ω : ℂ) * (L : ℂ) * I) ω := by
+    have hfun' : rmsWaveform Y ω
+        = rmsWaveform (Complex.I * (ω : ℂ) * (k : ℂ) * X) ω := by
       funext t
       have ht := h t
-      rw [hv t, hder t, hscale t] at ht
+      rw [hy t, hder t, hscale t] at ht
       exact ht
     exact (rmsWaveform_eq_iff (ne_of_gt hω) _ _).mp hfun'
   · intro h t
-    rw [hv t, hder t, hscale t, h]
+    rw [hy t, hder t, hscale t, h]
+
+/-- **Inductor.** For `L > 0` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`, the law
+`v = L di/dt` at every time is equivalent to the phasor equation `V = i ω L I`. -/
+lemma inductor_law_iff_phasor (L : ℝ) (hL : 0 < L) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
+    (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
+    (∀ t, v t = L * deriv i t) ↔ V = Complex.I * (ω : ℂ) * (L : ℂ) * I :=
+  deriv_law_iff_phasor L hω I V i v hi hv
 
 /-- **Capacitor.** For `C > 0` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`, the
 law `i = C dv/dt` at every time is equivalent to the phasor equation `I = i ω C V`. -/
 lemma capacitor_law_iff_phasor (C : ℝ) (hC : 0 < C) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
     (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
-    (∀ t, i t = C * deriv v t) ↔ I = Complex.I * (ω : ℂ) * (C : ℂ) * V := by
-  have hfun : v = rmsWaveform V ω := funext hv
-  have hder : ∀ t, deriv v t = rmsWaveform (Complex.I * (ω : ℂ) * V) ω t := by
-    intro t
-    rw [hfun]
-    exact (hasDerivAt_rmsWaveform V ω t).deriv
-  have hscale : ∀ t, C * rmsWaveform (Complex.I * (ω : ℂ) * V) ω t
-      = rmsWaveform (Complex.I * (ω : ℂ) * (C : ℂ) * V) ω t := by
-    intro t
-    have h := rmsWaveform_real_scale C (Complex.I * (ω : ℂ) * V) ω t
-    have hring : (C : ℂ) * (Complex.I * (ω : ℂ) * V)
-        = Complex.I * (ω : ℂ) * (C : ℂ) * V := by ring
-    rw [hring] at h
-    exact h.symm
-  constructor
-  · intro h
-    have hfun' : rmsWaveform I ω
-        = rmsWaveform (Complex.I * (ω : ℂ) * (C : ℂ) * V) ω := by
-      funext t
-      have ht := h t
-      rw [hi t, hder t, hscale t] at ht
-      exact ht
-    exact (rmsWaveform_eq_iff (ne_of_gt hω) _ _).mp hfun'
-  · intro h t
-    rw [hi t, hder t, hscale t, h]
+    (∀ t, i t = C * deriv v t) ↔ I = Complex.I * (ω : ℂ) * (C : ℂ) * V :=
+  deriv_law_iff_phasor C hω V I v i hv hi
 
 /-- **Phasor element laws.** Under `R ≥ 0`, `L, C > 0`, `ω > 0` and the RMS
 `exp (+i ω t)` representation of `v` and `i`, the real resistor, inductor and capacitor laws
@@ -256,44 +241,21 @@ lemma phasor_element_laws (R L C : ℝ) (hR : 0 ≤ R) (hL : 0 < L) (hC : 0 < C)
 lemma resistor_phasor_iff_admittance (R : ℝ) (hR : 0 < R) (V I : ℂ) :
     V = (R : ℂ) * I ↔ I = V / (R : ℂ) := by
   have hR' : (R : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hR
-  rw [eq_div_iff_mul_eq hR']
-  constructor
-  · intro h
-    rw [h]
-    ring
-  · intro h
-    rw [← h]
-    ring
+  rw [eq_comm (a := I) (b := V / (R : ℂ)), div_eq_iff hR', mul_comm I (R : ℂ)]
 
 /-- Inductor admittance form `I = V / (i ω L)`, valid for `ω > 0` and `L > 0`. -/
 lemma inductor_phasor_iff_admittance (L : ℝ) (hL : 0 < L) {ω : ℝ} (hω : 0 < ω) (V I : ℂ) :
     V = Complex.I * (ω : ℂ) * (L : ℂ) * I ↔ I = V / (Complex.I * (ω : ℂ) * (L : ℂ)) := by
-  have hc : Complex.I * (ω : ℂ) * (L : ℂ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero Complex.I_ne_zero (by exact_mod_cast ne_of_gt hω))
-      (by exact_mod_cast ne_of_gt hL)
-  rw [eq_div_iff_mul_eq hc]
-  constructor
-  · intro h
-    rw [h]
-    ring
-  · intro h
-    rw [← h]
-    ring
+  have hc : Complex.I * (ω : ℂ) * (L : ℂ) ≠ 0 := by simp [hω.ne', hL.ne']
+  rw [eq_comm (a := I) (b := V / (Complex.I * (ω : ℂ) * (L : ℂ))), div_eq_iff hc,
+    mul_comm I (Complex.I * (ω : ℂ) * (L : ℂ))]
 
 /-- Capacitor impedance form `V = I / (i ω C)`, valid for `ω > 0` and `C > 0`. -/
 lemma capacitor_phasor_iff_impedance (C : ℝ) (hC : 0 < C) {ω : ℝ} (hω : 0 < ω) (V I : ℂ) :
     I = Complex.I * (ω : ℂ) * (C : ℂ) * V ↔ V = I / (Complex.I * (ω : ℂ) * (C : ℂ)) := by
-  have hc : Complex.I * (ω : ℂ) * (C : ℂ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero Complex.I_ne_zero (by exact_mod_cast ne_of_gt hω))
-      (by exact_mod_cast ne_of_gt hC)
-  rw [eq_div_iff_mul_eq hc]
-  constructor
-  · intro h
-    rw [h]
-    ring
-  · intro h
-    rw [← h]
-    ring
+  have hc : Complex.I * (ω : ℂ) * (C : ℂ) ≠ 0 := by simp [hω.ne', hC.ne']
+  rw [eq_comm (a := V) (b := I / (Complex.I * (ω : ℂ) * (C : ℂ))), div_eq_iff hc,
+    mul_comm V (Complex.I * (ω : ℂ) * (C : ℂ))]
 
 /-! ### Validation: quadrature, `R = 0`, and DC -/
 
