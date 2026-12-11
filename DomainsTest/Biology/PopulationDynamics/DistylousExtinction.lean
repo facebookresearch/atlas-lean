@@ -27,5 +27,8 @@ example : hitWithin .wright 0 1 2 2 2 = 1 / 3 := by
 example : drift 1 (interiorBirth .wright 1 0 4) 0 4 = (0, -4) := by
   norm_num [drift]
 
+example : hitWithin .fecundity 18 1 1 1 2 = 1 / 27 := by
+  norm_num [hitWithin, firstStep, interiorBirth]
+
 example : drift 1 (interiorBirth .fecundity 2 3 3) 3 3 = (0, 0) := by
   norm_num [drift, interiorBirth]

@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import MathlibExt.Probability.CanonicalMarkovChain
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.FieldSimp
@@ -111,6 +113,57 @@ theorem wright_drift_modes (r d : ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     v.1 + v.2 = (r - d) * (x + y) ∧ v.1 - v.2 = -d * (x - y) := by
   simp only [drift, ite_eq_left (And.intro hx hy), interiorBirth]
   constructor <;> ring
+
+/-- The first genotype density in the explicit interior Wright trajectory with real rates `r,d`,
+initial densities `x,y`, and time `t`: `exp((r-d)t)((x+y)+(x-y)exp(-rt))/2`. Exchanging `x,y`
+gives the other coordinate. The interior interpretation requires positive initial densities.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 3.1, (3.3), factored form. -/
+noncomputable def wrightDensity (r d x y t : ℝ) : ℝ :=
+  Real.exp ((r - d) * t) * ((x + y) + (x - y) * Real.exp (-r * t)) / 2
+
+private theorem density_pos {r t x y : ℝ} (d : ℝ) (hr : 0 ≤ r) (ht : 0 ≤ t)
+    (hx : 0 < x) (hy : 0 < y) : 0 < wrightDensity r d x y t := by
+  have h := Real.exp_pos (-r * t)
+  have h' := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hr) ht)
+  unfold wrightDensity
+  apply div_pos (mul_pos (Real.exp_pos _) _) (by norm_num)
+  nlinarith only [mul_pos hx (show 0 < 1 + Real.exp (-r * t) by linarith),
+    mul_nonneg hy.le (sub_nonneg.mpr h')]
+
+/-- For positive initial densities `x,y`, nonnegative ovule rate `r` and time `t ≥ 0`, the
+explicit Wright coordinate starts at `x`, stays positive and has derivative equal to its
+coordinate of the Wright drift; exchanging `x,y` gives the other equation. Death rate `d` is real.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 3.1, (3.1)–(3.3). -/
+theorem wrightDensity_solves {r t x y : ℝ} (d : ℝ) (hr : 0 ≤ r) (ht : 0 ≤ t)
+    (hx : 0 < x) (hy : 0 < y) :
+    let u := wrightDensity r d x y t
+    let v := wrightDensity r d y x t
+    wrightDensity r d x y 0 = x ∧ 0 < u ∧
+      HasDerivAt (wrightDensity r d x y) (drift d (interiorBirth .wright r u v) u v).1 t := by
+  have hu := density_pos d hr ht hx hy
+  have hv := density_pos d hr ht hy hx
+  refine ⟨by simp [wrightDensity]; ring, hu, ?_⟩
+  have he (a : ℝ) := ((hasDerivAt_id' t).const_mul a).exp
+  apply (((he (r - d)).mul ((hasDerivAt_const t (x + y)).add
+    ((he (-r)).const_mul (x - y)))).div_const 2).congr_deriv
+  simp only [drift, ite_eq_left (And.intro hu hv), wrightDensity, interiorBirth, id_eq]
+  ring
+
+/-- When `r>0`, for any real `d,x,y`, the explicit Wright density divided by `exp((r-d)t)`
+tends to `(x+y)/2` as `t→∞`. The limit is the same for the second type, by exchange of `x,y`.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 3.1. -/
+theorem wrightDensity_scaled_limit {r : ℝ} (hr : 0 < r) (d x y : ℝ) :
+    Tendsto (fun t => wrightDensity r d x y t / Real.exp ((r - d) * t)) atTop
+      (𝓝 ((x + y) / 2)) := by
+  have hE : Tendsto (fun t : ℝ => Real.exp (-r * t)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hr))
+  have hlim := ((tendsto_const_nhds (x := x + y)).add (hE.const_mul (x - y))).div_const 2
+  simp only [mul_zero, add_zero] at hlim
+  apply hlim.congr
+  intro t
+  unfold wrightDensity
+  field_simp
+  ring
 
 /-- On the positive diagonal `x=y` with `α,β,d>0` and `d<r<d(1+β)`, the dependence model's
 threshold `log(βd/(r-d))/α` is positive; drift of either type is positive exactly above it
@@ -601,5 +654,150 @@ theorem fecundity_extinction_iff {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : 
   have hmul := mul_le_mul_of_nonneg_left hsum hc.le
   have hlast := (lt_div_iff₀ (by positivity)).1 hN
   linarith
+
+open MeasureTheory ProbabilityTheory MathlibExt.Probability.MarkovChainConstruction
+open scoped ENNReal
+
+/-- The transition kernel on the two genotype counts: on an axis it stays put; otherwise the
+four Dirac masses west, south, north and east have weights proportional to `di,dj,b,b`, where
+`b` is the interior birth intensity of either type. The Markov interpretation requires `r ≥ 0`
+and `d > 0`; real weights are embedded in the extended nonnegative reals.
+Sources: Billiard and Tran, arXiv:1010.2984, Figures 4 and 8. -/
+noncomputable def jumpKernel (m : MatingLaw) (r d : ℝ) : Kernel (ℕ × ℕ) (ℕ × ℕ) where
+  toFun := fun (i, j) => if i = 0 ∨ j = 0 then Measure.dirac (i, j) else
+    let b := interiorBirth m r i j
+    let w := fun u : ℝ => ENNReal.ofReal (u / (d * (i + j) + 2 * b))
+    w (d * i) • Measure.dirac (i - 1, j) + w (d * j) • Measure.dirac (i, j - 1) +
+      w b • Measure.dirac (i, j + 1) + w b • Measure.dirac (i + 1, j)
+  measurable' := Measurable.of_discrete
+
+private theorem jump_average (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
+    (f : ℕ → ℕ → ℝ) (hf : ∀ i j, 0 ≤ f i j) (ha : ∀ i j, i = 0 ∨ j = 0 → f i j = 1)
+    (i j : ℕ) : (∫⁻ z, ENNReal.ofReal (f z.1 z.2) ∂jumpKernel m r d (i, j)) =
+      ENNReal.ofReal (firstStep m r d f i j) := by
+  by_cases h : i = 0 ∨ j = 0
+  · simp [jumpKernel, firstStep, h, ha i j h]
+  have hb := birth_nonneg m hr i j
+  let b := interiorBirth m r i j
+  let D := d * (i + j) + 2 * b
+  have hD : 0 ≤ D := by dsimp [D, b]; positivity
+  have h₁ : 0 ≤ d * i / D := by positivity
+  have h₂ : 0 ≤ d * j / D := by positivity
+  have h₃ : 0 ≤ b / D := div_nonneg hb hD
+  simp only [jumpKernel, h, ite_false, Kernel.coe_mk, lintegral_add_measure,
+    lintegral_smul_measure, lintegral_dirac, smul_eq_mul, firstStep]
+  change ENNReal.ofReal (d * i / D) * _ + ENNReal.ofReal (d * j / D) * _ +
+    ENNReal.ofReal (b / D) * _ + ENNReal.ofReal (b / D) * _ = _
+  rw [← ENNReal.ofReal_mul h₁, ← ENNReal.ofReal_mul h₂, ← ENNReal.ofReal_mul h₃,
+    ← ENNReal.ofReal_mul h₃]
+  have hw := mul_nonneg h₁ (hf (i - 1) j)
+  have hs := mul_nonneg h₂ (hf i (j - 1))
+  have hn := mul_nonneg h₃ (hf i (j + 1))
+  have he := mul_nonneg h₃ (hf (i + 1) j)
+  rw [← ENNReal.ofReal_add hw hs, ← ENNReal.ofReal_add (add_nonneg hw hs) hn,
+    ← ENNReal.ofReal_add (add_nonneg (add_nonneg hw hs) hn) he]
+  congr 1
+  dsimp only [D, b]
+  ring
+
+/-- For either mating law, a nonnegative ovule rate and a positive death rate make each row of
+the stopped jump kernel a probability measure.
+Sources: Billiard and Tran, arXiv:1010.2984, Figures 4 and 8; normalization derived here. -/
+theorem jumpKernel_isMarkov (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) :
+    IsMarkovKernel (jumpKernel m r d) := by
+  refine ⟨fun ⟨i,j⟩ => ⟨?_⟩⟩
+  have H := jump_average m hr hd (fun _ _ => 1) (by intros; norm_num) (by intros; rfl) i j
+  have he : firstStep m r d (fun _ _ => 1) i j = 1 := by
+    by_cases h : i = 0 ∨ j = 0
+    · simp [firstStep, h]
+    · exact step_const m hr hd (not_or.mp h).1 1 (not_or.mp h).2
+  simpa [he] using H
+
+private def axes : Set (ℕ × ℕ) := {z | z.1 = 0 ∨ z.2 = 0}
+
+private theorem jump_pow_axes (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
+    (n i j : ℕ) : ((jumpKernel m r d ^ n) (i, j)) axes =
+      ENNReal.ofReal (hitWithin m r d n i j) := by
+  let κ := jumpKernel m r d
+  induction n generalizing i j with
+  | zero =>
+    change Measure.dirac (i, j) axes = _
+    by_cases h : i = 0 ∨ j = 0 <;> simp [Measure.dirac_apply', axes, h, hitWithin]
+  | succ n ih =>
+    rw [show n + 1 = 1 + n by omega, Kernel.pow_add_apply_eq_lintegral _ _ _ _ (.of_discrete),
+      pow_one]
+    have H : (fun z : ℕ × ℕ => ((jumpKernel m r d ^ n) z) axes) =
+        fun z => ENNReal.ofReal (hitWithin m r d n z.1 z.2) := funext fun ⟨a,b⟩ => ih a b
+    rw [H, Nat.add_comm 1 n]
+    exact jump_average m hr hd _ (fun a b => (hit_range m hr hd n a b).1)
+      (fun _ _ => hit_axis m r d n) i j
+
+/-- For either mating law with `r ≥ 0`, `d > 0` and initial counts `(i,j)`, `extinction i j` is
+the probability under the canonical embedded-chain path law that some finite jump index has
+first or second count zero. An initial point on an axis counts as a hit at index zero.
+Sources: Billiard and Tran, arXiv:1010.2984, (2.25), §4.1.1 and Figure 8; path-law bridge
+derived here by continuity from below for the stopped chain. -/
+theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
+    (i j : ℕ) :
+    letI := jumpKernel_isMarkov m hr hd
+    extinction m r d i j = (markovChainMeasure (jumpKernel m r d) (Measure.dirac (i,j))).real
+      {ω | ∃ n, (ω n).1 = 0 ∨ (ω n).2 = 0} := by
+  let κ := jumpKernel m r d
+  letI : IsMarkovKernel κ := jumpKernel_isMarkov m hr hd
+  let μ := markovChainMeasure κ (Measure.dirac (i,j))
+  let X (n : ℕ) (ω : ℕ → ℕ × ℕ) := ω n
+  let E (n : ℕ) := X n ⁻¹' axes
+  have hX := isMarkovChain_markovChainMeasure κ (Measure.dirac (i,j))
+  have hA : MeasurableSet axes := .of_discrete
+  have hE (n : ℕ) : MeasurableSet (E n) := (measurable_pi_apply n) hA
+  have hmass (n : ℕ) : μ.real (E n) = hitWithin m r d n i j := by
+    have hn := hX.map_eq_bind_pow 0 n
+    simp only [zero_add, markovChainMeasure_initial_distribution,
+      Measure.dirac_bind (κ ^ n).measurable] at hn
+    have hm := congrArg (fun ν : Measure (ℕ × ℕ) => ν axes) hn
+    rw [Measure.map_apply (measurable_pi_apply n) hA, jump_pow_axes m hr hd] at hm
+    exact (congrArg ENNReal.toReal hm).trans (ENNReal.toReal_ofReal (hit_range m hr hd n i j).1)
+  have hstay (n : ℕ) : ∀ᵐ ω ∂μ, ω ∈ E n → ω ∈ E (n + 1) := by
+    let f : (ℕ → ℕ × ℕ) → ℝ := (E (n+1))ᶜ.indicator 1
+    have hf : Integrable f μ := (integrable_const 1).indicator (hE _).compl
+    have hf' : (axesᶜ.indicator (fun _ => (1 : ℝ))) ∘ X (n+1) = f := by
+      funext ω; by_cases h : X (n+1) ω ∈ axes <;> simp [f, E, h, Function.comp_def]
+    have hcond := hX.markov_prop n _ hA.compl
+    change μ[(axesᶜ.indicator (fun _ => (1 : ℝ))) ∘ X (n+1) | Filtration.piLE n] =ᵐ[μ] _ at hcond
+    rw [hf'] at hcond
+    have ha : MeasurableSet[Filtration.piLE n] (E n) := hX.adapted n hA
+    have hz : ∫ ω in E n, f ω ∂μ = 0 := by
+      rw [← setIntegral_condExp (Filtration.piLE.le n) hf ha,
+        setIntegral_congr_ae (hE n) (hcond.mono fun _ h _ => h)]
+      apply setIntegral_eq_zero_of_forall_eq_zero
+      intro ω hω
+      have haω : ω n ∈ axes := hω
+      rcases hz : ω n with ⟨a,b⟩
+      rw [hz] at haω
+      simp [κ, jumpKernel, haω, show a = 0 ∨ b = 0 from haω, hz, Measure.dirac_apply', hA.compl]
+    have hm : μ.real (E n ∩ (E (n+1))ᶜ) = 0 := by
+      simpa only [f, setIntegral_indicator (hE _).compl, setIntegral_one_eq_measureReal,
+        Set.inter_comm] using hz
+    rw [ae_iff]
+    simpa only [Set.compl_setOf, not_imp, Set.inter_def, Set.mem_compl_iff] using
+      (measureReal_eq_zero_iff (measure_ne_top μ _)).1 hm
+  have hall := ae_all_iff.2 hstay
+  have hacc (n : ℕ) : Set.accumulate E n =ᵐ[μ] E n := by
+    filter_upwards [hall] with ω h
+    constructor
+    · intro hmem
+      obtain ⟨k, hk, hkω⟩ := Set.mem_accumulate.1 hmem
+      induction n, hk using Nat.le_induction with
+      | base => exact hkω
+      | succ n _ ih => exact h n ih
+    · exact fun hn => Set.mem_accumulate.2 ⟨n, le_rfl, hn⟩
+  have hlim := tendsto_measure_iUnion_atTop (μ := μ) (Set.monotone_accumulate (s := E))
+  rw [Set.iUnion_accumulate] at hlim
+  have hu : (⋃ n, E n) = {ω | ∃ n, (ω n).1 = 0 ∨ (ω n).2 = 0} := by ext; simp [E, X, axes]
+  change extinction m r d i j = μ.real _
+  rw [← hu]
+  apply tendsto_nhds_unique (hit_tendsto m hr hd i j)
+  refine ((ENNReal.tendsto_toReal (measure_ne_top μ _)).comp hlim).congr fun n => ?_
+  simpa only [Function.comp_apply, measure_congr (hacc n)] using hmass n
 
 end Distylous
