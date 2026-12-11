@@ -87299,6 +87299,7 @@
 "InformationTheory.mutualInfo_swap": "bb2a8b3fac6e7b8f",
 "InformationTheory.negLogb_le_shannonEntropy": "ee9c715c558e6116",
 "InformationTheory.neg_sum_div_mul_log_div_eq": "8e9ccb256f540870",
+"InformationTheory.normalized_qaryEntropy_le_one_sub_quadratic": "155369c01c8c49d7",
 "InformationTheory.oneHotJensenShannon": "f07f66a07c1d4841",
 "InformationTheory.oneHotJensenShannon_one": "11fbcfbc151f2e13",
 "InformationTheory.oneHotJensenShannon_zero": "67032c9633f9e02c",
