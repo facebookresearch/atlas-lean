@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # The input layer as terms
 
-Terms of `Cslib.Complexity.USTCON.Program.Tm` that compute the position-level view of the
+Terms of `Cslib.Complexity.LogReg.Tm` that compute the position-level view of the
 instance encoding (`Cslib.Complexity.USTCON.Input`): spans, searches, block scans, block
 remainders and the spans of the layout of an instance. They only read the input bit by bit;
 they never decode a number. The comparisons of numerals, the edge count and well-formedness
@@ -111,17 +111,6 @@ theorem bounded_mapSpan {n : ℕ} {T : Fin 3 → Tm 3} {f : Fin 3 → Tm n} {env
 
 /-! ### Small helpers -/
 
-/-- **Accumulator variables.** Variable `n + j` of a loop body over `n` outer variables. -/
-def accV {n m : ℕ} (j : Fin m) : Tm (n + m) := var (Fin.natAdd n j)
-
-@[simp] theorem eval_accV {n m : ℕ} (j : Fin m) (x : List Bool) (env : Fin n → ℕ)
-    (acc : Fin m → ℕ) : eval (accV j : Tm (n + m)) x (Fin.append env acc) = acc j := by
-  simp [accV, Fin.append_right]
-
-@[simp] theorem bounded_accV {n m : ℕ} (j : Fin m) (env : Fin n → ℕ) (acc : Fin m → ℕ) :
-    Bounded B x (accV j : Tm (n + m)) (Fin.append env acc) ↔ acc j < B := by
-  simp [accV, Fin.append_right]
-
 /-- **Span variables.** The first three variables of a loop body over a span. -/
 def spanVars {m : ℕ} (j : Fin 3) : Tm (3 + m) := var (Fin.castAdd m j)
 
@@ -137,120 +126,7 @@ theorem evalSpan_spanVars {m : ℕ} (f : Span) (acc : Fin m → ℕ) :
     evalSpan (spanVars : Fin 3 → Tm (3 + m)) x (Fin.append (spanEnv f) acc) = f := by
   simp only [evalSpan, eval_spanVars, spanEnv_zero, spanEnv_one, spanEnv_two]
 
-/-- **Local definitions.** `letT a body`: `body` with the value of `a` as one more variable. -/
-def letT {n : ℕ} (a : Tm n) (body : Tm (n + 1)) : Tm n :=
-  Tm.iter 1 (const 0) (fun _ => a) (fun j => accV j) body
-
-@[simp] theorem eval_letT {n : ℕ} (a : Tm n) (body : Tm (n + 1)) (x : List Bool)
-    (env : Fin n → ℕ) :
-    eval (letT a body) x env = eval body x (Fin.append env fun _ => eval a x env) := by
-  simp only [letT, eval_iter, eval_const, orbit_zero]
-
-theorem bounded_letT {n : ℕ} {a : Tm n} {body : Tm (n + 1)} {env : Fin n → ℕ}
-    (ha : Bounded B x a env) (hb : Bounded B x body (Fin.append env fun _ => eval a x env)) :
-    Bounded B x (letT a body) env := by
-  have h0 : 0 < B := Nat.zero_lt_of_lt (eval_lt ha)
-  simp only [letT, bounded_iter, bounded_const, eval_const, orbit_zero]
-  exact ⟨h0, fun _ => ha, fun s hs => absurd hs (Nat.not_lt_zero _), hb⟩
-
-/-- **Conjunction of terms.** -/
-def andAt {n : ℕ} (a b : Tm n) : Tm n := app andT ![a, b]
-
-theorem eval_andAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} {p q : Bool}
-    (ha : eval a x env = p.toNat) (hb : eval b x env = q.toNat) :
-    eval (andAt a b) x env = (p && q).toNat := by
-  simp only [andAt, eval_app, eval_andT]
-  change (if eval a x env ≠ 0 ∧ eval b x env ≠ 0 then 1 else 0) = _
-  rw [ha, hb]; cases p <;> cases q <;> simp
-
-theorem bounded_andAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (andAt a b) env := by
-  rw [andAt, bounded_app]
-  refine ⟨by omega, fun j => ?_, bounded_andT h1 (eval_lt ha) (eval_lt hb)⟩
-  fin_cases j
-  · exact ha
-  · exact hb
-
-/-- **Disjunction of terms.** -/
-def orAt {n : ℕ} (a b : Tm n) : Tm n := app orT ![a, b]
-
-theorem eval_orAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} {p q : Bool}
-    (ha : eval a x env = p.toNat) (hb : eval b x env = q.toNat) :
-    eval (orAt a b) x env = (p || q).toNat := by
-  simp only [orAt, eval_app, eval_orT]
-  change (if eval a x env = 0 ∧ eval b x env = 0 then 0 else 1) = _
-  rw [ha, hb]; cases p <;> cases q <;> simp
-
-theorem bounded_orAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (orAt a b) env := by
-  rw [orAt, bounded_app]
-  refine ⟨by omega, fun j => ?_, bounded_orT h1 (eval_lt ha) (eval_lt hb)⟩
-  fin_cases j
-  · exact ha
-  · exact hb
-
-/-- **Equality test of terms.** -/
-def eqAt {n : ℕ} (a b : Tm n) : Tm n := app eqT ![a, b]
-
-@[simp] theorem eval_eqAt {n : ℕ} (a b : Tm n) (x : List Bool) (env : Fin n → ℕ) :
-    eval (eqAt a b) x env = (decide (eval a x env = eval b x env)).toNat := by
-  simp only [eqAt, eval_app, eval_eqT]
-  change (if eval a x env = eval b x env then 1 else 0) = _
-  by_cases h : eval a x env = eval b x env <;> simp [h]
-
-theorem bounded_eqAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (hb : Bounded B x b env) (h1 : 1 < B) : Bounded B x (eqAt a b) env := by
-  rw [eqAt, bounded_app]
-  refine ⟨by omega, fun j => ?_, bounded_eqT h1 (eval_lt ha) (eval_lt hb)⟩
-  fin_cases j
-  · exact ha
-  · exact hb
-
-/-- **Negation of a term.** -/
-def notAt {n : ℕ} (a : Tm n) : Tm n := app notT ![a]
-
-theorem eval_notAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} {p : Bool}
-    (ha : eval a x env = p.toNat) : eval (notAt a) x env = (!p).toNat := by
-  simp only [notAt, eval_app, eval_notT]
-  change (if eval a x env = 0 then 1 else 0) = _
-  rw [ha]; cases p <;> simp
-
-theorem bounded_notAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (h1 : 1 < B) : Bounded B x (notAt a) env := by
-  rw [notAt, bounded_app]
-  refine ⟨by omega, fun j => ?_, bounded_notT h1 (eval_lt ha)⟩
-  fin_cases j
-  exact ha
-
-theorem eval_ltb_bool {n : ℕ} (a b : Tm n) (x : List Bool) (env : Fin n → ℕ) :
-    eval (ltb a b) x env = (decide (eval a x env < eval b x env)).toNat := by
-  rw [eval_ltb]; by_cases h : eval a x env < eval b x env <;> simp [h]
-
 /-! ### Reading bits -/
-
-theorem sym_bit (x : List Bool) (a : ℕ) :
-    (if sym x a / 2 = 0 then sym x a else 0) = (x.getD a false).toNat := by
-  unfold sym
-  rw [List.getD_eq_getElem?_getD]
-  cases x[a]? with
-  | none => rfl
-  | some b => cases b <;> rfl
-
-/-- **An input bit.** The bit of `x` at the position given by the variable, as `0` or `1`
-(`0` past the end). -/
-def bitT : Tm 1 := Tm.ite (half (Tm.read (var 0))) (const 0) (Tm.read (var 0))
-
-@[simp] theorem eval_bitT (x : List Bool) (env : Fin 1 → ℕ) :
-    eval bitT x env = (x.getD (env 0) false).toNat :=
-  sym_bit x (env 0)
-
-theorem bounded_bitT {env : Fin 1 → ℕ} (h : env 0 < B) (h2 : 2 < B) :
-    Bounded B x bitT env := by
-  simp only [bitT, bounded_ite, bounded_half, bounded_read, bounded_var, bounded_const]
-  refine ⟨⟨h, h2⟩, ?_⟩
-  split_ifs
-  · exact ⟨h, h2⟩
-  · omega
 
 /-- **A bit of a span.** Bit `k` of the span `f`, as `0` or `1`. -/
 def spanBitAt {n : ℕ} (f : Fin 3 → Tm n) (k : Tm n) : Tm n :=
@@ -497,32 +373,6 @@ theorem bounded_findDownT {n : ℕ} {P : Tm (n + 2)} {b : Tm n} {p : ℕ → Boo
     simp only [↓reduceIte]; omega
 
 
-/-! ### Bounds of branches -/
-
-theorem bounded_ite_of {n : ℕ} {c t e : Tm n} {env : Fin n → ℕ} (hc : Bounded B x c env)
-    (ht : eval c x env ≠ 0 → Bounded B x t env) (he : eval c x env = 0 → Bounded B x e env) :
-    Bounded B x (Tm.ite c t e) env := by
-  rw [bounded_ite]
-  refine ⟨hc, ?_⟩
-  split_ifs with h
-  · exact he h
-  · exact ht h
-
-theorem bounded_ite_ltb {n : ℕ} {a b t e : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (hb : Bounded B x b env) (h1 : 1 < B)
-    (ht : eval a x env < eval b x env → Bounded B x t env)
-    (he : ¬eval a x env < eval b x env → Bounded B x e env) :
-    Bounded B x (Tm.ite (ltb a b) t e) env := by
-  refine bounded_ite_of (by rw [bounded_ltb]; exact ⟨ha, hb, h1⟩) (fun h => ?_) (fun h => ?_)
-  · rw [eval_ltb] at h
-    by_cases h' : eval a x env < eval b x env
-    · exact ht h'
-    · simp [h'] at h
-  · rw [eval_ltb] at h
-    by_cases h' : eval a x env < eval b x env
-    · simp [h'] at h
-    · exact he h'
-
 /-! ### Block scans -/
 
 /-- **Stop test of the block scan.** The block scan of `f` stops at index `k` unless
@@ -734,10 +584,6 @@ theorem evalSpan_restT (f : Span) : evalSpan restT x (spanEnv f) = rest x f := b
     have e : 2 * optEnc (some k) - 1 = 2 * k + 1 := by simp; omega
     rw [e] at ho
     apply Span.ext <;> simp [evalSpan, restT, h, ho, Span.sub]
-
-theorem eval_payloadT_apply (f : Span) (i : Fin 3) :
-    eval (payloadT i) x (spanEnv f) = spanEnv (payload x f) i := by
-  rw [← evalSpan_payloadT f, ← fun_eval_eq_spanEnv]
 
 theorem eval_restT_apply (f : Span) (i : Fin 3) :
     eval (restT i) x (spanEnv f) = spanEnv (rest x f) i := by
