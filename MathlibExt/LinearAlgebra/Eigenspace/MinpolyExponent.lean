@@ -29,9 +29,10 @@ an eigenvalue. The multiplicity of $a$ in the minimal polynomial is the first in
 $\ker((T-aI)^m)$ reaches the maximal generalized eigenspace at $a$. It is the least positive
 integer $m$ for which $(T-aI)^m$ kills that entire subspace.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8B, exercise 6, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for nonzero real or
-complex spaces (chapter assumptions, p. 297). The extension to arbitrary fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8B, Exercise 6, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for an eigenvalue on a
+nonzero real or complex space. The arbitrary-field extension and the formulation by the kernel
+stabilization index are derived here. -/
 public theorem maxGenEigenspaceIndex_eq_rootMultiplicity_minpoly (T : End K V) (a : K)
     (ha : T.HasEigenvalue a) :
     let r := (minpoly K T).rootMultiplicity a
