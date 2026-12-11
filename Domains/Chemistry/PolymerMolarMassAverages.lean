@@ -21,20 +21,21 @@ The number-average molar mass $M_n$, the weight-average molar mass $M_w$ and the
 $D = M_w / M_n$ of finitely many polymer chain classes
 (`WantedExt.Chemistry.molarMassAverages`), and the inequality $D \ge 1$, with equality exactly
 when all occupied classes share one molar mass
-(`Domains.Chemistry.molarMassAverages_one_le_dispersity_and_eq_one_iff`).
+(`Domains.Chemistry.PolymerMolarMassAverages.molarMassAverages_one_le_dispersity_and_eq_one_iff`).
 
 ## Main results
 
 * `WantedExt.Chemistry.molarMassAverages`: the triple $(M_n, M_w, D)$ with its defining
   equations and the positivity of its entries.
-* `Domains.Chemistry.molarMassAverages_one_le_dispersity_and_eq_one_iff`: $M_n \le M_w$,
-  $D \ge 1$, and $D = 1$ exactly when the occupied classes share one molar mass.
+* `Domains.Chemistry.PolymerMolarMassAverages.molarMassAverages_one_le_dispersity_and_eq_one_iff`:
+  $M_n \le M_w$, $D \ge 1$, and $D = 1$ exactly when the occupied classes share one molar mass.
 
 ## Implementation notes
 
 * `molarMassAverages` keeps the name, the statement and the docstring of the placeholder it
-  realizes, so that its page keeps its link. It lives here, beside the theorem, because a proved
-  library cannot import `WantedExt`.
+  realizes, so that its page keeps its link; the new theorem is in this module's own namespace.
+  The definition lives here, beside the theorem, because a proved library cannot import
+  `WantedExt`.
 * The theorem uses only the defining equations of the triple. With
   $S_0 = \sum_i N_i$, $S_1 = \sum_i N_i M_i$ and $S_2 = \sum_i N_i M_i^2$, the double sum
   $\sum_{i,j} N_i N_j (M_i - M_j)^2$ equals $2 (S_0 S_2 - S_1^2)$; it is nonnegative, and it
@@ -97,7 +98,7 @@ noncomputable def molarMassAverages {I : Type*} [Fintype I] (N : I → ℕ) (M :
 
 end WantedExt.Chemistry
 
-namespace Domains.Chemistry
+namespace Domains.Chemistry.PolymerMolarMassAverages
 
 open WantedExt.Chemistry
 
@@ -189,4 +190,4 @@ theorem molarMassAverages_one_le_dispersity_and_eq_one_iff {I : Type*} [Fintype 
       simp only [hS0, hS1, hS2] at hkey ⊢
       linarith
 
-end Domains.Chemistry
+end Domains.Chemistry.PolymerMolarMassAverages
