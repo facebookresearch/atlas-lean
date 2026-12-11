@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SetFamily/SixPointsThreeTriples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f91b052e6f50289d9766f6539b71e74b4a5019a0d4445134aef17b72dd929682", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Moved from WantedExt/Combinatorics/SixPointsThreeTriplesErdosProblem716Wanted.lean when the wanted statement was proved, with the same declaration names, statements, and definition bodies. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

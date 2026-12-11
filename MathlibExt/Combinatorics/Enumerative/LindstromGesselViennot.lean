@@ -187,6 +187,24 @@ private theorem lgv_prod_eq_of_two {R : Type*} [CommRing R] {n : ℕ} (f g : Fin
   obtain ⟨hkj, hk'⟩ := Finset.mem_erase.mp hk
   exact hfg k (Finset.mem_erase.mp hk').1 hkj
 
+/-- Tail swap at a shared vertex. If the `E`-chain `A₁ ++ v :: B₁` has head `s` and the
+`E`-chain `A₂ ++ v :: B₂` has last vertex `t`, then `A₁ ++ v :: B₂` is an `E`-chain with head
+`s` and last vertex `t`. -/
+private theorem lgv_tailSwap {V : Type*} (E : V → V → Prop) {s t : V}
+    (A₁ B₁ A₂ B₂ : List V) (v : V)
+    (hs : (A₁ ++ v :: B₁).head? = some s) (ht : (A₂ ++ v :: B₂).getLast? = some t)
+    (h₁ : (A₁ ++ v :: B₁).IsChain E) (h₂ : (A₂ ++ v :: B₂).IsChain E) :
+    (A₁ ++ v :: B₂).head? = some s ∧ (A₁ ++ v :: B₂).getLast? = some t ∧
+      (A₁ ++ v :: B₂).IsChain E := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases A₁ <;> exact hs
+  · rw [List.getLast?_append_of_ne_nil _ (List.cons_ne_nil v B₂)] at ht ⊢
+    exact ht
+  · have h := List.IsChain.append_overlap (lgv_chain_prefix E A₁ v B₁ h₁)
+      (lgv_chain_suffix E A₂ v B₂ h₂) (List.cons_ne_nil v [])
+    rw [List.append_assoc] at h
+    exact h
+
 /-- **Weighted Lindström–Gessel–Viennot lemma, noncrossing form.** Let `E` be an acyclic
 relation on `V` (witnessed by a rank function increasing along edges), with edge weights
 `wt : V → V → R` in a commutative ring, sources `A 0, …, A (n-1)` and sinks
@@ -429,79 +447,21 @@ theorem lindstrom_gessel_viennot_weighted
           P k ((c.1 * Equiv.swap (i c hc) (j c hc)) k) := by
       intro c hc k hk
       subst hk
-      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-      have hFi := ((hPath (i c hc) (c.1 (i c hc)) ((c.2 (i c hc)).1)).mp
-        (c.2 (i c hc)).2)
-      have hFj := ((hPath (j c hc) (c.1 (j c hc)) ((c.2 (j c hc)).1)).mp
-        (c.2 (j c hc)).2)
-      rw [hsplit_i c hc] at hFi
-      rw [hsplit_j c hc] at hFj
-      rw [hPath]
-      refine ⟨?_, ?_, ?_⟩
-      · have hhead : (Ai c hc ++ v c hc :: Bj c hc).head? =
-            (Ai c hc ++ v c hc :: Bi c hc).head? := by
-          cases Ai c hc <;> rfl
-        rw [hhead]
-        exact hFi.1
-      · have hg : ∃ g, (v c hc :: Bj c hc).getLast? = some g := by
-          cases h : (v c hc :: Bj c hc).getLast? with
-          | none => rw [List.getLast?_eq_none_iff] at h; simp at h
-          | some g => exact ⟨g, rfl⟩
-        obtain ⟨g, hg⟩ := hg
-        have e1 : (Ai c hc ++ v c hc :: Bj c hc).getLast? = some g := by
-          simp [List.getLast?_append, hg]
-        have e2 : (Aj c hc ++ v c hc :: Bj c hc).getLast? = some g := by
-          simp [List.getLast?_append, hg]
-        rw [e1]
-        have hFj' : some g = some (B (c.1 (j c hc))) := by
-          rw [← e2]; exact hFj.2.1
-        exact hFj'
-      · have hP := lgv_chain_prefix E (Ai c hc) (v c hc) (Bi c hc)
-          (hsplit_i c hc ▸ hch _ _ _ (c.2 (i c hc)).2)
-        have hS := lgv_chain_suffix E (Aj c hc) (v c hc) (Bj c hc)
-          (hsplit_j c hc ▸ hch _ _ _ (c.2 (j c hc)).2)
-        have h := List.IsChain.append_overlap hP hS (by simp : [v c hc] ≠ [])
-        rw [List.append_assoc] at h
-        exact h
+      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left, hPath]
+      have hFi := hsplit_i c hc ▸ (hPath _ _ _).mp (c.2 (i c hc)).2
+      have hFj := hsplit_j c hc ▸ (hPath _ _ _).mp (c.2 (j c hc)).2
+      exact lgv_tailSwap E (Ai c hc) (Bi c hc) (Aj c hc) (Bj c hc) (v c hc)
+        hFi.1 hFj.2.1 hFi.2.2 hFj.2.2
     have hmem_j : ∀ c (hc : Coll c) (k : Fin n) (_ : k = j c hc),
         Aj c hc ++ v c hc :: Bi c hc ∈
           P k ((c.1 * Equiv.swap (i c hc) (j c hc)) k) := by
       intro c hc k hk
       subst hk
-      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_right]
-      have hFi := ((hPath (i c hc) (c.1 (i c hc)) ((c.2 (i c hc)).1)).mp
-        (c.2 (i c hc)).2)
-      have hFj := ((hPath (j c hc) (c.1 (j c hc)) ((c.2 (j c hc)).1)).mp
-        (c.2 (j c hc)).2)
-      rw [hsplit_i c hc] at hFi
-      rw [hsplit_j c hc] at hFj
-      rw [hPath]
-      refine ⟨?_, ?_, ?_⟩
-      · have hhead : (Aj c hc ++ v c hc :: Bi c hc).head? =
-            (Aj c hc ++ v c hc :: Bj c hc).head? := by
-          cases Aj c hc <;> rfl
-        rw [hhead]
-        exact hFj.1
-      · have hg : ∃ g, (v c hc :: Bi c hc).getLast? = some g := by
-          cases h : (v c hc :: Bi c hc).getLast? with
-          | none => rw [List.getLast?_eq_none_iff] at h; simp at h
-          | some g => exact ⟨g, rfl⟩
-        obtain ⟨g, hg⟩ := hg
-        have e1 : (Aj c hc ++ v c hc :: Bi c hc).getLast? = some g := by
-          simp [List.getLast?_append, hg]
-        have e2 : (Ai c hc ++ v c hc :: Bi c hc).getLast? = some g := by
-          simp [List.getLast?_append, hg]
-        rw [e1]
-        have hFi' : some g = some (B (c.1 (i c hc))) := by
-          rw [← e2]; exact hFi.2.1
-        exact hFi'
-      · have hP := lgv_chain_prefix E (Aj c hc) (v c hc) (Bj c hc)
-          (hsplit_j c hc ▸ hch _ _ _ (c.2 (j c hc)).2)
-        have hS := lgv_chain_suffix E (Ai c hc) (v c hc) (Bi c hc)
-          (hsplit_i c hc ▸ hch _ _ _ (c.2 (i c hc)).2)
-        have h := List.IsChain.append_overlap hP hS (by simp : [v c hc] ≠ [])
-        rw [List.append_assoc] at h
-        exact h
+      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_right, hPath]
+      have hFi := hsplit_i c hc ▸ (hPath _ _ _).mp (c.2 (i c hc)).2
+      have hFj := hsplit_j c hc ▸ (hPath _ _ _).mp (c.2 (j c hc)).2
+      exact lgv_tailSwap E (Aj c hc) (Bj c hc) (Ai c hc) (Bi c hc) (v c hc)
+        hFj.1 hFi.2.1 hFj.2.2 hFi.2.2
     have hmem_k : ∀ c (hc : Coll c) (k : Fin n) (_ : ¬ k = i c hc) (_ : ¬ k = j c hc),
         (c.2 k).1 ∈ P k ((c.1 * Equiv.swap (i c hc) (j c hc)) k) := by
       intro c hc k hk1 hk2

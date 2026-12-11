@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/ScottishBook74.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "63f4587bf6a774cdea6edb3930f9aa30a406641a983e3d3ec4bb0b74d5714ec0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992); move the definitions and their docstrings from WantedExt and prove the coefficient bound by centered forward differences. Also: a dated status line records that the Lean statement is proved in this library."}
-  ]
-}

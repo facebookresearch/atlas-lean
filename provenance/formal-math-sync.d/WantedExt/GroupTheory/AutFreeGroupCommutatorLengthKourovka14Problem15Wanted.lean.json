@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AutFreeGroupCommutatorLengthKourovka14Problem15Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f939047efd1ae0f4bed3d6c7c8dba4350f23c70d123e8253c61b8e16bddc848", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "40709401c450a5a025a6af0436806f67275b0c60843e93d2b0dd69bdb59c5573"}
-  ]
-}

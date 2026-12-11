@@ -123,17 +123,16 @@ def IsSampLossCount {G S : Type*} [Fintype G] [Fintype S]
       IsCompletion TS TG lab TG' lab' →
         IsReconciliation TG' TS lab' M' → v ≤ gl TG' TS M'
 
-/-- **Standard loss count of an incomplete gene tree under taxon sampling** (Bayzid and Warnow
-2018, Theorem 1). For a rooted binary gene tree `gt` with leaf labels in the rooted binary
-species tree `ST`, LCA map `M`, and restriction `ST(gt)` with restriction-level LCA map `MR`:
-the LCA map minimizes duplications among reconciliations into `ST`, and losses and the
-duplication-plus-loss sum among reconciliations into `ST(gt)` (the `lca_optimal` conclusions);
-its duplication count is below every completion's, for LCA maps and for arbitrary
-reconciliations; the standard loss count is the sampling loss count
-(`L_std(gt, ST) = L_samp(gt, ST)`); the LCA duplication-plus-loss score is below every
-completion's score; and some completion `t*` with LCA map attains simultaneously the minimum
-number of duplications and of losses, with exactly the LCA duplication count and the standard
-loss count.
+/-- **LCA optimality and the sampling loss count for incomplete gene trees.** (Bayzid and Warnow
+2018, Theorem 1). For a rooted binary gene tree `gt` with leaf labels in the rooted binary species
+tree `ST`, LCA map `M`, and restriction `ST(gt)` with restriction-level LCA map `MR`: the LCA map
+minimizes duplications among reconciliations into `ST`, and losses and the duplication-plus-loss sum
+among reconciliations into `ST(gt)` (the `lca_optimal` conclusions); its duplication count is below
+every completion's, for LCA maps and for arbitrary reconciliations; the standard loss count is the
+sampling loss count (`L_std(gt, ST) = L_samp(gt, ST)`); the LCA duplication-plus-loss score is below
+every completion's score; and some completion `t*` with LCA map attains simultaneously the minimum
+number of duplications and of losses, with exactly the LCA duplication count and the standard loss
+count.
 
 Source: M. S. Bayzid and T. Warnow, Algorithms for Molecular Biology 13:1 (2018),
 Theorem 1 and Eq. (1), doi:10.1186/s13015-017-0120-1. -/
