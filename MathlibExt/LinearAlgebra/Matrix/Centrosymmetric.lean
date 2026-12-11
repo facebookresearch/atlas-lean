@@ -73,9 +73,9 @@ theorem exists_blocks_iff [Field K] [CharZero K]
     let B : Matrix (Fin n) (Fin n) K := of fun i j => M (.inl i) (.inr j.rev)
     refine ⟨A + B, A - B, ?_⟩
     ext (i | i) (j | j)
-    all_goals simp [ofBlocks, A, B, toBlocks₁₁]
-    all_goals first | (solve | ring) | (rw [← h (.inr i) (.inl j)]; simp [reflect]; ring) |
-      (rw [← h (.inr i) (.inr j)]; simp [reflect]; ring)
+    all_goals simp [ofBlocks, A, B, toBlocks₁₁] <;> ring_nf
+    · exact h (.inr i) (.inl j)
+    · exact h (.inr i) (.inr j)
 
 private theorem blocks_inj [Field K] [CharZero K] {A B C D : Matrix (Fin n) (Fin n) K}
     (h : ofBlocks A B = ofBlocks C D) : A = C ∧ B = D := by
@@ -86,8 +86,8 @@ private theorem blocks_inj [Field K] [CharZero K] {A B C D : Matrix (Fin n) (Fin
     have h₂ := congrArg (fun X : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K =>
       X (.inl i) (.inr j.rev)) h
     simp [ofBlocks] at h₁ h₂
-  · linear_combination h₁ + h₂
-  · linear_combination h₁ - h₂
+  · linear_combination (h₁ + h₂) / 2
+  · linear_combination (h₁ - h₂) / 2
 
 private abbrev J (K : Type*) [Zero K] [One K] (n : ℕ) :=
   (@Fin.revPerm n).permMatrix K
@@ -131,7 +131,7 @@ private theorem basis_conj [Field K] [CharZero K] (U V : Matrix (Fin n) (Fin n) 
   change basisMatrix K n * _ * ((2 : K)⁻¹ • (basisMatrix K n)ᵀ) = _
   rw [Matrix.mul_smul]
   simp only [basisMatrix, fromBlocks_transpose, transpose_one, transpose_neg, J_transpose,
-    fromBlocks_multiply, mul_zero, zero_mul, one_mul, mul_one, zero_add, add_zero,
+    fromBlocks_multiply, mul_zero, one_mul, mul_one, zero_add, add_zero,
     neg_mul, mul_neg, neg_neg, fromBlocks_smul]
   ext (i | i) (j | j) <;> simp [ofBlocks, J_left, J_right, div_eq_mul_inv] <;> ring
 
@@ -153,7 +153,7 @@ Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 
 theorem fourier_orthogonal (n : ℕ) :
     (fourier n)ᵀ * fourier n = 1 ∧ fourier n * (fourier n)ᵀ = 1 := by
   constructor <;> simp only [fourier_eq, transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
-    smul_smul, norm_factor, basis_square.1, basis_square.2] <;> norm_num [smul_smul]
+    smul_smul, basis_square.1, basis_square.2] <;> rw [← mul_assoc, norm_factor] <;> norm_num
 
 /-- For a real matrix invariant under simultaneous reflection in even order `2n`, orthogonal
 Fourier conjugation has blocks `A + JB` and `A - JB`, where `A` and `B` are its upper-left
@@ -292,7 +292,8 @@ theorem identity_nonprimary_log :
         rw [hx, ← Complex.exp_eq_exp_ℂ]
         fin_cases i <;> simp [d, Complex.exp_two_pi_mul_I]
       rw [hd]; exact diagonal_one
-    simp [he]
+    rw [he, mul_one]
+    exact u.val_inv
   · rintro ⟨p, hp⟩
     have hscalar : aeval (1 : Matrix (Fin 2) (Fin 2) ℂ) p = algebraMap ℂ _ (p.eval 1) := by
       simpa using aeval_algebraMap_apply_eq_algebraMap_eval
