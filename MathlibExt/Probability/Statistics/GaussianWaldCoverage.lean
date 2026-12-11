@@ -243,9 +243,10 @@ private theorem prob_open_cut_tendsto {Ω Ω' : Type*} [MeasurableSpace Ω] [Mea
   have he : (P'.map Z) (frontier (Iio (0:ℝ))) = 0 := by
     rw [frontier_Iio, Measure.map_apply_of_aemeasurable h.aemeasurable_limit (measurableSet_singleton _)]
     exact h0
-  have hprob := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto (E := Iio (0 : ℝ)) h.tendsto he
+  have hprob := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' (E := Iio (0 : ℝ)) h.tendsto he
   have hfin : (P'.map Z) (Iio 0) ≠ ⊤ := by
-    have := isProbabilityMeasure_map h.aemeasurable_limit; exact measure_ne_top _ _
+    exact lt_top_iff_ne_top.mp ((measure_mono (subset_univ _)).trans_lt (by
+      rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit MeasurableSet.univ]; simp))
   have hr := (ENNReal.continuousAt_toReal hfin).tendsto.comp hprob
   simpa only [ProbabilityMeasure.ennreal_coeFn_eq_coeFn_toMeasure, Function.comp_def,
     Measure.map_apply_of_aemeasurable (h.forall_aemeasurable _) measurableSet_Iio,
@@ -276,10 +277,16 @@ theorem coverage_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsP
   have hestm (n : ℕ) : AEMeasurable (est n) P := (hm.comp_aemeasurable (hS n)).prodMk aemeasurable_const
   have hi : ContinuousAt (fun B : Matrix (Fin 2) (Fin 2) ℝ => fun i j => B⁻¹ i j) V := by
     have hd : V 0 0 * V 1 1 - V 0 1 * V 1 0 ≠ 0 := by simpa [Matrix.det_fin_two] using hdet
-    simp only [Matrix.inv_def, Ring.inverse_eq_inv, Matrix.det_fin_two, Matrix.adjugate_fin_two]
+    have el (i j : Fin 2) : ContinuousAt (fun B : Matrix (Fin 2) (Fin 2) ℝ => B i j) V :=
+      (continuous_apply_apply i j).continuousAt
+    have hd' := (((el 0 0).mul (el 1 1)).sub ((el 0 1).mul (el 1 0))).inv₀ hd
     apply continuousAt_pi.mpr; intro i; apply continuousAt_pi.mpr; intro j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.smul_apply, smul_eq_mul] <;>
-      fun_prop (disch := exact hd)
+    fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.inv_def, Matrix.det_fin_two, Ring.inverse_eq_inv, Matrix.adjugate_fin_two,
+        Matrix.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one] <;>
+      first | exact hd'.mul (el 1 1) | exact hd'.mul (el 0 1).neg |
+        exact hd'.mul (el 1 0).neg | exact hd'.mul (el 0 0)
   have he : TendstoInMeasure P est atTop (fun _ => lim) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hestm n).aestronglyMeasurable)
     filter_upwards [hconv] with ω hω
