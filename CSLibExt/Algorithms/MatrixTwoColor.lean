@@ -189,7 +189,7 @@ Input addresses are indexed, so a single matrix lookup costs one probe.
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
 29 August 2024, §6.2, pp. 201–203, Figure 6.2,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book gives linear
-time in the simple graph’s matrix length. The reduced scan omitting discharged columns and its
+time in the adjacency-matrix length $n=m^2$. The reduced scan omitting discharged columns and its
 probe counter are defined here. -/
 @[no_expose] def scan {m : ℕ} (E : Fin m → Fin m → Bool) : Bool × ℕ := loop E m [] (List.finRange m)
 
@@ -201,7 +201,8 @@ The counter charges actual entry probes, not physical machine time for an arbitr
 
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
 29 August 2024, §6.2, pp. 201–203, Figure 6.2,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source gives $O(m^2)$ indexed time for simple graphs. The
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source gives
+$O(m^2)$ time for a graph given by its adjacency matrix. The
 triangular probe bound, equality on acceptance and loop handling are proved here for this scan. -/
 theorem scan_spec {m : ℕ} (E : Fin m → Fin m → Bool) (sym : ∀ u v, E u v = E v u) :
     ((scan E).1 = true ↔ ∃ c : Fin m → Bool, ∀ i j, E i j = true → c i ≠ c j) ∧
