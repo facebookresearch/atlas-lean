@@ -88,10 +88,11 @@ theorem norm_chopped_lt_one_iff (ε : {r : ℝ // 0 < r}) (μ : ℂ) :
     ‖chopped ε μ‖ < 1 ↔ ‖μ‖ ≠ 1 := by
   by_cases h : 1 < ‖μ‖
   · have hd := add_pos_of_nonneg_of_pos (norm_nonneg μ) ε.property
-    rw [chopped, if_pos h, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hd,
-      div_lt_one hd]
+    have hμ : chopped ε μ = μ / ((‖μ‖ + ε.val : ℝ) : ℂ) := by simp [chopped, h]
+    rw [hμ, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hd, div_lt_one hd]
     exact iff_of_true (lt_add_of_pos_right _ ε.property) h.ne'
-  · rw [chopped, if_neg h]
+  · have hμ : chopped ε μ = μ := by simp [chopped, h]
+    rw [hμ]
     exact ⟨ne_of_lt, lt_of_le_of_ne (le_of_not_gt h)⟩
 
 namespace Mesh
@@ -169,6 +170,8 @@ theorem det_target (M : Mesh V T) (v : V → ℂ) (t : T) :
 /-- For a positively ordered source face with nonzero complex-linear differential part,
 its image is flipped (negative signed area) exactly when its coefficient has norm above one.
 
+Hypotheses: the source face has positive signed area and its differential has `dz ≠ 0`.
+
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2. -/
 theorem flipped_iff (M : Mesh V T) (v : V → ℂ) (t : T) (ha : dz (M.faceDifferential v t) ≠ 0) :
     (edgeFrame (v ∘ M.corner t)).toLinearMap.det < 0 ↔
@@ -194,6 +197,8 @@ def Admissible [Fintype T] (M : Mesh V T) (v : V → ℂ) : Prop :=
 constraint is equivalent to every image triangle having strictly positive signed area.
 This is a facewise statement, not global injectivity of the mesh map.
 
+Hypotheses: the set of faces is finite and all source faces have positive signed area.
+
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eqs. (4)–(5) and Fig. 2. -/
 theorem admissible_iff [Fintype T] (M : Mesh V T) (v : V → ℂ) :
     M.Admissible v ↔ ∀ t, 0 < (edgeFrame (v ∘ M.corner t)).toLinearMap.det := by
@@ -213,7 +218,8 @@ theorem admissible_iff [Fintype T] (M : Mesh V T) (v : V → ℂ) :
 /-- On a finite mesh, sum over face triangles the area integral of `w |f-data|² + s |∇f|²`
 for the affine fit `f` determined by the proposed visual vertices `v`. Here `|∇f|²` is the
 sum of squared norms along the two unit coordinate directions, `w` is a nonnegative confidence
-weight, and `s` is strictly positive. The nonnegative integral allows infinite energies.
+weight, and `s` is strictly positive. For measurable data and weights this is the nonnegative
+area integral; it may be infinite. For other inputs `∫⁻` denotes the lower integral.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4) and S3 Text. -/
 def energy [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ≥0) (s : {r : ℝ // 0 < r})
@@ -236,6 +242,8 @@ def IsSmoothing [Fintype T] (M : Mesh V T) (data : ℂ → ℂ) (w : ℂ → ℝ
 /-- For finite positively oriented source faces, any finite-energy constrained minimizer
 for the specified visual data, nonnegative confidence and positive smoothing weight has
 positive signed image area on every triangle.
+
+Hypotheses: `M` has finitely many positively oriented faces and `v` is a constrained minimizer.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (4) and Fig. 2. -/
 theorem IsSmoothing.no_flip [Fintype T] {M : Mesh V T} {data : ℂ → ℂ} {w : ℂ → ℝ≥0}

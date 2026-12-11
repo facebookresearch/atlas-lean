@@ -30,6 +30,10 @@ example : coefficient (ofRealCLM.comp reCLM) = 1 ∧ (ofRealCLM.comp reCLM).toLi
   · rw [det_eq]
     simp [dz, dbar]
 
+-- A reflected, unequal stretch has a defined coefficient strictly outside the unit disk.
+example : coefficient (reCLM.smulRight (3 : ℂ) - imCLM.smulRight I) = 2 := by
+  norm_num [coefficient, dz, dbar, I_mul_I]
+
 -- Positive anisotropic stretching has nonzero coefficient, unlike a similarity.
 private def stretch : ℂ →L[ℝ] ℂ := reCLM.smulRight (3 : ℂ) + imCLM.smulRight I
 

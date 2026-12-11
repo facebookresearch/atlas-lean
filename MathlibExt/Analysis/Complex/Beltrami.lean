@@ -67,6 +67,8 @@ theorem apply_eq (L : ℂ →L[ℝ] ℂ) (z : ℂ) : L z = dz L * z + dbar L * c
 /-- A defined coefficient is zero precisely when the differential is multiplication by
 its nonzero complex-linear coefficient, an orientation-preserving similarity.
 
+Hypothesis: `dz L ≠ 0`.
+
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2 and S2 Text. -/
 theorem coefficient_eq_zero_iff {L : ℂ →L[ℝ] ℂ} (ha : dz L ≠ 0) :
     coefficient L = 0 ↔ ∀ z, L z = dz L * z := by
@@ -91,7 +93,9 @@ theorem det_eq (L : ℂ →L[ℝ] ℂ) :
   simp [LinearMap.toMatrix_apply, dz, dbar]
   ring
 
-/-- If `∂f ≠ 0`, the real Jacobian determinant equals `|∂f|² (1 - |μ|²)`.
+/-- The real Jacobian determinant equals `|∂f|² (1 - |μ|²)`.
+
+Hypothesis: `dz L ≠ 0`.
 
 Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eq. (5). -/
 theorem det_eq_mul_one_sub {L : ℂ →L[ℝ] ℂ} (ha : dz L ≠ 0) :
@@ -112,7 +116,9 @@ theorem det_pos_iff (L : ℂ →L[ℝ] ℂ) :
       sub_pos, sq_lt_one_iff₀ (norm_nonneg _)]
     simp [ha]
 
-/-- If `∂f ≠ 0`, a face differential reverses orientation exactly when `1 < |μ|`.
+/-- A planar differential reverses orientation exactly when `1 < |μ|`.
+
+Hypothesis: `dz L ≠ 0`.
 
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Fig. 2 and Eq. (5). -/
 theorem det_neg_iff {L : ℂ →L[ℝ] ℂ} (ha : dz L ≠ 0) :
@@ -129,6 +135,8 @@ theorem det_neg_iff {L : ℂ →L[ℝ] ℂ} (ha : dz L ≠ 0) :
 
 /-- If `f` has strict real derivative `L` at `x`, `dz L ≠ 0` and `|μ| < 1`, an open
 partial homeomorphism with underlying map `f` contains `x` in its source.
+
+Hypotheses: `HasStrictFDerivAt f L x`, `dz L ≠ 0`, and `‖coefficient L‖ < 1`.
 
 Sources: Derived here by the inverse function theorem from the sign criterion in
 Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, Eqs. (3), (5). -/
@@ -162,6 +170,8 @@ private theorem comp_parts (G F : ℂ →L[ℝ] ℂ) :
 is `(μF + μG r)/(1 + conj(μF) μG r)` where `r = conj(∂F)/∂F`. For differentials of
 functions, `G` is evaluated at the image point. The quotients on both sides are totalized.
 
+Hypotheses: `dz F ≠ 0` and `dz G ≠ 0`.
+
 Sources: Tu et al. (2021), doi:10.1371/journal.pcbi.1009216, S2 Text, Eq. (S2). -/
 theorem coefficient_comp {G F : ℂ →L[ℝ] ℂ} (hF : dz F ≠ 0) (hG : dz G ≠ 0) :
     coefficient (G.comp F) =
@@ -191,6 +201,8 @@ private theorem dilatation_eq {L : ℂ →L[ℝ] ℂ} (h : 0 < L.toLinearMap.det
 /-- Positive real Jacobians for `F` and `G` imply that their composite has defined
 coefficient of norm below one and `K(G ∘ F) ≤ K(G) K(F)`.
 
+Hypotheses: both real determinants are strictly positive.
+
 Sources: Derived here from Tu et al. (2021), doi:10.1371/journal.pcbi.1009216,
 S2 Text, Eq. (S2) and Fig. A. -/
 theorem dilatation_comp_le {G F : ℂ →L[ℝ] ℂ} (hG : 0 < G.toLinearMap.det)
@@ -212,6 +224,8 @@ theorem dilatation_comp_le {G F : ℂ →L[ℝ] ℂ} (hG : 0 < G.toLinearMap.det
 
 /-- On any two orientation-preserving planar differentials, the composite obeys the sharp
 coefficient bound `|μ(G∘F)| ≤ (|μG|+|μF|)/(1+|μG| |μF|)`.
+
+Hypotheses: both real determinants are strictly positive.
 
 Sources: Derived here from the dilatation formula in Tu et al. (2021),
 doi:10.1371/journal.pcbi.1009216, S2 Text, Eq. (S2) and Fig. A. -/
