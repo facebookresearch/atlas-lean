@@ -7,13 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Phylogenetics.CentrosymmetricMarkovLog
+import MathlibExt.LinearAlgebra.Matrix.CentrosymmetricMarkov
 
 /-! # Same-index cross-half transitions -/
 
 @[expose] public section
 
-open Matrix Phylogenetics.Centrosymmetric ProbabilityTheory
+open Matrix.Centrosymmetric ProbabilityTheory
 
 example (v : ℝ) :
     IsRateMatrix (substitutionMatrix (0 : Matrix (Fin 1) (Fin 1) ℝ) (of fun _ _ => v)) ↔

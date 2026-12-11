@@ -25,9 +25,9 @@ indices agree.
 
 @[expose] public section
 
-namespace Phylogenetics.Centrosymmetric
+namespace Matrix.Centrosymmetric
 
-open Matrix Matrix.Centrosymmetric ProbabilityTheory
+open Matrix ProbabilityTheory
 
 variable {n : ℕ}
 
@@ -159,4 +159,36 @@ theorem missing_cross_entry :
     have h' := h.nonneg_of_ne (i := Sum.inl 0) (j := Sum.inr 0) (by simp)
     norm_num [substitutionMatrix, ofBlocks, Fin.rev] at h'
 
-end Phylogenetics.Centrosymmetric
+private theorem odd_sum (M : Matrix ((Fin n ⊕ Unit) ⊕ Fin n) ((Fin n ⊕ Unit) ⊕ Fin n) ℝ)
+    (i : Fin n ⊕ Unit) : ∑ j, oddPositive M i j = ∑ j, M (.inl i) j := by
+  have h := Equiv.sum_comp Fin.revPerm (fun a : Fin n => M (.inl i) (.inr a))
+  simp only [Fin.revPerm_apply] at h
+  simp [Fintype.sum_sum_type, oddPositive, Finset.sum_add_distrib, h, add_right_comm]
+
+/-- For any real row-stochastic matrix of order `2n+1`, aggregating reflected columns in each
+representative row, including the center row, gives a row-stochastic matrix of size `n+1`.
+Under reversal symmetry this is the positive Fourier block.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.6;
+the inheritance proof without symmetry for the row aggregation is derived here. -/
+theorem oddPositive_rowStochastic (M : Matrix ((Fin n ⊕ Unit) ⊕ Fin n) ((Fin n ⊕ Unit) ⊕ Fin n) ℝ)
+    (h : M ∈ rowStochastic ℝ _) : oddPositive M ∈ rowStochastic ℝ _ := by
+  obtain ⟨hp, hs⟩ := mem_rowStochastic_iff_sum.mp h
+  refine mem_rowStochastic_iff_sum.mpr ⟨?_, fun i => (odd_sum M i).trans (hs _)⟩
+  rintro i (j | ⟨⟩)
+  · exact add_nonneg (hp _ _) (hp _ _)
+  · exact hp _ _
+
+/-- For any real rate matrix of order `2n+1`, aggregating reflected columns in each
+representative row, including the center row, gives a rate matrix of size `n+1`.
+Under reversal symmetry this is the positive Fourier block.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.6;
+the inheritance proof without symmetry for the row aggregation is derived here. -/
+theorem oddPositive_isRateMatrix (M : Matrix ((Fin n ⊕ Unit) ⊕ Fin n) ((Fin n ⊕ Unit) ⊕ Fin n) ℝ)
+    (h : IsRateMatrix M) : IsRateMatrix (oddPositive M) := by
+  refine ⟨?_, fun i => (odd_sum M i).trans (h.sum_row _)⟩
+  rintro i (j | ⟨⟩) hij
+  · exact add_nonneg (h.nonneg_of_ne (fun e => hij (Sum.inl.inj e)))
+      (h.nonneg_of_ne (by simp))
+  · exact h.nonneg_of_ne (fun e => hij (Sum.inl.inj e))
+
+end Matrix.Centrosymmetric

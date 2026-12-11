@@ -358,6 +358,67 @@ theorem identity_nonprimary_log :
     have h := congrArg (fun X : Matrix (Fin 2) (Fin 2) ℂ => X 0 1) (hscalar.symm.trans hp)
     simp [Algebra.algebraMap_eq_smul_one] at h
 
+/-- For a nonempty finite order, let `L` be a complex logarithm of a reversal-invariant
+matrix `A`, given by one polynomial in `A`. For each integer `k`, adding `2πik I` to `L`
+gives a primary reversal-invariant logarithm of `A`; distinct integers give distinct matrices.
+Sources: compatible-branch family derived here from the construction of Ardiyansyah,
+Kosta and Roca-Lacostena, arXiv:2202.05889v2, Theorem 5.11, and the scalar exponential period. -/
+theorem primary_log_integer_shifts [NeZero n] (A L : Matrix (Fin n) (Fin n) ℂ)
+    (hA : ∀ i j : Fin n, A i.rev j.rev = A i j) (he : exp L = A)
+    (hp : ∃ p : ℂ[X], aeval A p = L) :
+    let F := fun k : ℤ => L + algebraMap ℂ (Matrix (Fin n) (Fin n) ℂ) (k * (2 * Real.pi * Complex.I))
+    Function.Injective F ∧ ∀ k, exp (F k) = A ∧ (∀ i j : Fin n, F k i.rev j.rev = F k i j) ∧
+      ∃ p : ℂ[X], aeval A p = F k := by
+  obtain ⟨p, hL⟩ := hp
+  let t := fun k : ℤ => (k : ℂ) * (2 * Real.pi * Complex.I)
+  let f := algebraMap ℂ (Matrix (Fin n) (Fin n) ℂ)
+  change Function.Injective (fun k => L + f (t k)) ∧ _
+  constructor
+  · intro k j h
+    have hs := f.injective (add_left_cancel h)
+    have hk : (k : ℂ) = j := mul_right_cancel₀ (by simp [Real.pi_ne_zero]) hs
+    exact_mod_cast hk
+  · intro k
+    have hpk : aeval A (p + C (t k)) = L + f (t k) := by rw [map_add, aeval_C, hL]
+    refine ⟨?_, ?_, ⟨_, hpk⟩⟩
+    · change exp (L + f (t k)) = A
+      rw [Matrix.exp_add_of_commute _ _ (Algebra.commutes (t k) L).symm, he]
+      open scoped Matrix.Norms.Operator in
+      have hf : exp (f (t k)) = f (exp (t k)) := (algebraMap_exp_comm (t k)).symm
+      rw [hf, ← Complex.exp_eq_exp_ℂ, Complex.exp_int_mul_two_pi_mul_I, map_one, mul_one]
+    · intro i j
+      change (L + f (t k)) i.rev j.rev = (L + f (t k)) i j
+      rw [← hpk]
+      exact aeval_reversal A _ hA i j
+
+/-- The determinant of the exponential of any real matrix indexed by a finite decidable type
+is strictly positive: the exponential is the square of the invertible half-time exponential.
+Sources: derived here for the real-logarithm obstruction in Ardiyansyah, Kosta and
+Roca-Lacostena, arXiv:2202.05889v2, §5.2. -/
+theorem real_det_exp_pos {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) :
+    0 < (exp A).det := by
+  let H := (1 / 2 : ℝ) • A
+  have hh : H + H = A := by dsimp [H]; rw [← add_smul]; norm_num
+  have he : exp A = exp H * exp H := hh ▸ Matrix.exp_add_of_commute H H (.refl H)
+  have hn := ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.isUnit_exp H)).ne_zero
+  rw [he, det_mul]
+  exact mul_self_pos.mpr hn
+
+/-- The exchange matrix `[[0,1],[1,0]]` of order two has determinant `-1` and hence has
+no real matrix logarithm, centrosymmetric or otherwise.
+Sources: the order-two real obstruction is derived here from determinant positivity,
+clarifying the scalar field in Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, §5.2. -/
+theorem exchange_two_no_real_log :
+    let E : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
+    E.det = -1 ∧ ¬ ∃ L : Matrix (Fin 2) (Fin 2) ℝ, exp L = E := by
+  dsimp only
+  have hd : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).det = -1 := by norm_num [det_fin_two]
+  refine ⟨hd, ?_⟩
+  rintro ⟨L, he⟩
+  have h := real_det_exp_pos L
+  rw [he, hd] at h
+  norm_num at h
+
 section Odd
 
 local notation "OddIdx" => ((Fin n ⊕ Unit) ⊕ Fin n)
@@ -392,7 +453,7 @@ private theorem odd_left [Field K] (c : K) (M : Matrix OddIdx OddIdx K) (i j : O
       | .inl (.inr _) => M midIdx j
       | .inr a => c * (M (topIdx a.rev) j - M (botIdx a) j) := by
   rcases i with (a | ⟨⟩) | a <;>
-    simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, ite_mul, mul_add, mul_sub, sub_eq_add_neg]
+    simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, ite_mul, mul_add, sub_eq_add_neg]
 
 private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : OddIdx) :
     (M * oddParityMatrix (n := n) c) i j = match j with
@@ -401,14 +462,14 @@ private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : 
       | .inr a => (M i (topIdx a.rev) - M i (botIdx a)) * c := by
   rcases j with (a | ⟨⟩) | a <;>
     simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, mul_ite, Fin.rev_eq_iff,
-      add_mul, sub_mul, sub_eq_add_neg]
+      add_mul, sub_eq_add_neg]
 
 private theorem odd_inverse [Field K] [CharZero K] (a b : K) (h : 2 * a * b = 1) :
     oddParityMatrix (n := n) a * oddParityMatrix b = 1 := by
   ext i j
   rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
     simp only [odd_left] <;> simp [oddParityMatrix, Matrix.one_apply, Fin.rev_eq_iff] <;>
-    split_ifs <;> first | linear_combination h | ring
+    split_ifs <;> first | linear_combination h | (ring_nf <;> simp)
 
 private def oddUnit (K : Type*) [Field K] [CharZero K] (m : ℕ) :
     (Matrix ((Fin m ⊕ Unit) ⊕ Fin m) ((Fin m ⊕ Unit) ⊕ Fin m) K)ˣ where
@@ -464,7 +525,7 @@ def ofOddBlocks [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin 
 private theorem odd_symmetric [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin n) K)
     (i j : OddIdx) : ofOddBlocks U V (oddReflect i) (oddReflect j) = ofOddBlocks U V i j := by
   rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
-    simp only [ofOddBlocks, oddReflect, odd_right, odd_left] <;> simp <;> ring
+    simp only [ofOddBlocks, oddReflect, odd_right, odd_left] <;> simp <;> ring_nf <;> simp
 
 private theorem odd_reconstruct [Field K] [CharZero K] (M : Matrix OddIdx OddIdx K)
     (h : ∀ i j, M (oddReflect i) (oddReflect j) = M i j) :
