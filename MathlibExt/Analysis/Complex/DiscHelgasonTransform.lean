@@ -83,8 +83,10 @@ private theorem rotate_chart (s : Circle) (z : ℍ) :
 /-- The hyperbolic area integral of a complex function `f` on the disc is the integral of
 `f((u−i)/(u+i))` over the upper half-plane with its invariant area `dx dy/y²`. This fixes the
 normalization independent of any boundary parameter and uses totalized Bochner integration.
-Sources: P. Chossat (2020), §§4–5, metric before Prop. 1 and hyperbolic area in Def. 3,
-doi:10.1186/s13408-020-0079-y; computed here in the isometric upper half-plane chart. -/
+Sources: P. Chossat (2020), §§4–5, doi:10.1186/s13408-020-0079-y. The curvature `−1` metric
+before Proposition 1 gives the disc area `4 dx dy / (1−|z|²)²`. The surface element printed
+after Eq. (16) instead has exponent `−1` on `1−|z|²`. This definition uses the metric-derived
+normalization via the upper half-plane chart, not that printed exponent. -/
 def discAreaIntegral (f : UnitDisc → ℂ) : ℂ := ∫ u : ℍ, f (boundaryChart 1 u)
 
 /-- For any unit boundary point `b` and disc function `f`, the same hyperbolic area integral
