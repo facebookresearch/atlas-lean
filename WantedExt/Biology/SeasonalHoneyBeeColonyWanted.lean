@@ -34,7 +34,8 @@ Let the mean egg-laying rate `r₀`, adult mortality `d`, half-saturation consta
 season length `γ` (in days) be positive, and let the peak phase `ψ` be real. A colony's
 nonnegative rescaled adult population solves `u' = r(t) f(u) - d u` for `t ≥ 0`, with
 `r(t) = r₀(1 + ε cos(2π(t - ψ)/γ))` and `f(u) = u²/(K + u²)`. Derivatives at zero are
-right derivatives. Write `R = 2d√K` and `u±(r) = (r ± √(r² - 4d²K))/(2d)` for `r ≥ R`.
+right derivatives. Write `R = 2d√K`. For `r ≥ R`, the two roots of `d u² - r u + dK = 0` are
+exactly `u±(r) = (r ± √(r² - 4d²K))/(2d)`.
 
 For constant laying (`ε = 0`), if `r₀ < R` every solution converges to zero. If `r₀ > R`,
 `u₋(r₀)` and `u₊(r₀)` are the two ordered positive equilibria, and solutions below
@@ -46,13 +47,13 @@ If `r_M ≤ R`, every solution converges to zero. If `r_m ≥ R` and `u(0) > u�
 `u₋(r_m) < liminf u ≤ limsup u < u₊(r_M)` as `t → ∞`. Liminf and limsup are taken in the
 extended reals, so the strict upper bound implies finiteness. When `r₀ < R`, the critical
 intensity `ε_c = R/r₀ - 1` is positive and `ε ≤ ε_c` is equivalent to `r_M ≤ R`.
-When `r₀ > R`, `ε ≤ 1 - R/r₀` is equivalent to `r_m ≥ R`. If neither rate condition applies,
-`r_m < R < r_M`; the comparison criteria do not decide persistence, and `γ` and `ψ` remain
-parameters of the equation. These intensity comparisons follow by rearranging the rate bounds.
+When `r₀ > R`, `ε ≤ 1 - R/r₀` is equivalent to `r_m ≥ R`. The source does not prove these
+comparisons.
 
 For a positive `γ`-periodic solution `u*`, let `B = ∫₀^γ (r(t) f'(u*(t)) - d) dt`,
-where `f'(u) = 2Ku/(K + u²)²`. The solution is Lyapunov stable if `B < 0` and is not
-Lyapunov stable if `B > 0`, with nearby solutions starting in the same phase at time zero.
+where `f'(u) = 2Ku/(K + u²)²` is the derivative of `f`. The solution is Lyapunov stable if
+`B < 0` and is not Lyapunov stable if `B > 0`, with nearby solutions starting in the same phase
+at time zero.
 For the coupled model, subtract `g(u)v` from the bee equation and set
 `v' = (g(u) - d_m)v`, with `g(u) = ωu/(1+u)` and real coefficients `ω` and `d_m`.
 The mite-free solution `(u*, 0)` has the same period and is Lyapunov stable among
@@ -60,9 +61,12 @@ nonnegative bee and mite populations if both `B < 0` and `∫₀^γ (g(u*(t))-d_
 
 Sources: J. Chen, J. O. Rodriguez Rincon, G. DeGrandi-Hoffman, J. Fewell, J. Harrison and
 Y. Kang, *Impacts of seasonality and parasitism on honey bee population dynamics*,
-J. Math. Biol. 87 (2023), article 19, doi:10.1007/s00285-023-01952-2, Appendix A, proofs of
-Proposition 1 and Theorems 2, 3 and 6. In the authors' arXiv:2306.13300 copy, see Models (3)–(4)
-(p. 6), Proposition 1 (p. 6), and Theorems 2 (p. 8), 3 (p. 9), and 6 (p. 13). -/
+J. Math. Biol. 87 (2023), article 19, doi:10.1007/s00285-023-01952-2, Proposition 1 and
+Theorems 2, 3 and 6, with their proofs in Appendix A. In the authors' arXiv:2306.13300 copy, see
+Models (3)–(4) and the displayed roots (p. 6), Proposition 1 (p. 6), and Theorems 2 (p. 8),
+3 (p. 9), and 6 (p. 13). The source does not prove the cases `r_M = R` and `r_m = R`, or the
+strict lower bound on `liminf u`. The source does not prove the mite clause for negative `ω` or
+`d_m`. -/
 theorem_wanted allee_threshold_and_seasonal_persistence (p : Parameters)
     (hr : 0 < p.meanRate) (hd : 0 < p.mortality) (hK : 0 < p.halfSaturation)
     (hγ : 0 < p.seasonLength) :
@@ -91,7 +95,6 @@ theorem_wanted allee_threshold_and_seasonal_persistence (p : Parameters)
       (p.meanRate < R →
         0 < R / p.meanRate - 1 ∧ (p.intensity ≤ R / p.meanRate - 1 ↔ peak ≤ R)) ∧
       (R < p.meanRate → (p.intensity ≤ 1 - R / p.meanRate ↔ R ≤ trough)) ∧
-      (¬ peak ≤ R → ¬ R ≤ trough → trough < R ∧ R < peak) ∧
       (∀ u, IsBeeSolution p u → (∀ t ≥ 0, 0 < u t) → Function.Periodic u p.seasonLength →
         let B := ∫ t in (0 : ℝ)..p.seasonLength,
           layingRate p t * recruitmentSlope p.halfSaturation (u t) - p.mortality
