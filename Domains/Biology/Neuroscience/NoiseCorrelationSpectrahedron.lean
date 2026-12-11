@@ -10,7 +10,9 @@ module
 public import MathlibExt.Analysis.Convex.MaximumOnExtremePoints
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import MathlibExt.LinearAlgebra.Matrix.MatrixFractionalConvex
-import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Tactic.Module
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Algebra.Order.Star.Real
 
@@ -126,5 +128,131 @@ theorem linearFisherInformation_boundary_optimality {n : ℕ} (d : Fin n → ℝ
   have hf := (convexOn_linearFisherInformation d).subset sub hR
   exact ⟨hf.exists_isMaxOn_extremePoint ((continuousOn_fisher d).mono sub) hk hne,
     fun _ hA hm hn => hf.isMaxOn_mem_intrinsicFrontier hA hm hn⟩
+
+private theorem unitNoise_chord {n : ℕ} [Nontrivial (Fin n)] :
+    ∃ P ∈ noiseCovariances (fun _ : Fin n => 1), ∃ Q ∈ noiseCovariances (fun _ => 1),
+      P + Q = (2 : ℝ) • 1 ∧ P ≠ 1 := by
+  obtain ⟨i, j, hij⟩ := exists_pair_ne (Fin n)
+  let u (s : ℝ) (k : Fin n) : ℝ := if k = i then 1 else if k = j then s else 0
+  let c (k : Fin n) : ℝ := if k = i ∨ k = j then 0 else 1
+  let K (s : ℝ) := diagonal c + vecMulVec (u s) (u s)
+  have hc : (diagonal c).PosSemidef := PosSemidef.diagonal fun k => by
+    dsimp [c]
+    split <;> norm_num
+  have hp (s : ℝ) : (K s).PosSemidef := hc.add (by
+    simpa only [star_trivial] using posSemidef_vecMulVec_self_star (u s))
+  have hd (s : ℝ) (hs : s * s = 1) : (K s).diag = fun _ => 1 := by
+    funext k
+    by_cases hi : k = i <;> by_cases hj : k = j <;>
+      simp [K, diag, c, u, vecMulVec, hi, hj, hs]
+  refine ⟨K 1, ⟨hp 1, hd 1 (by norm_num)⟩, K (-1), ⟨hp (-1), hd (-1) (by norm_num)⟩, ?_, ?_⟩
+  · ext k l
+    by_cases hki : k = i <;> by_cases hkj : k = j <;> by_cases hli : l = i <;>
+      by_cases hlj : l = j <;> by_cases hkl : k = l <;>
+      simp_all [K, c, u, vecMulVec, diagonal_apply, one_apply]
+  · intro heq
+    have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M i j) heq
+    simpa [K, c, u, vecMulVec, diagonal_apply, one_apply, hij, hij.symm] using h
+
+/-- The noise covariances with prescribed diagonal `v` and spectral floor `ε` are the real
+matrices `A` with diagonal `v` for which `A − ε I` is positive semidefinite. For nonnegative
+`ε` these are covariances; at `ε = 0` this is the full fixed-variance spectrahedron.
+
+Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014), Theorem 2 and
+Remark 4 (restriction to allowed regions); the explicit spectral-floor family is derived here. -/
+def noiseCovariancesWithFloor {n : ℕ} (v : Fin n → ℝ) (ε : ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
+  {A | A.diag = v ∧ (A - ε • 1).PosSemidef}
+
+open scoped MatrixOrder Matrix.Norms.L2Operator in
+private theorem positive_gap {n : ℕ} [Nonempty (Fin n)] {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.PosDef) : ∃ t > (0 : ℝ), (A - t • 1).PosSemidef := by
+  obtain ⟨t, ht, hle⟩ := (CFC.exists_pos_algebraMap_le_iff A hA.isHermitian).2
+    (fun x hx => hA.isStrictlyPositive.spectrum_pos hx)
+  exact ⟨t, ht, by simpa only [Algebra.algebraMap_eq_smul_one] using Matrix.le_iff.mp hle⟩
+
+/-- In a finite population with at least two neurons, fix real variances `v` and a real floor `ε`.
+At every extreme point `A` of the fixed-diagonal set `A − ε I ⪰ 0`, the shifted covariance
+`A − ε I` is singular. In particular the extreme points at floor zero are singular. The result
+concerns the full fixed-diagonal set, not its intersection with further constraints.
+
+Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014), “Optimal
+correlations lie on boundaries”; the shifted determinant conclusion is derived here. -/
+theorem det_sub_floor_of_extremePoint {n : ℕ} [Nontrivial (Fin n)] {v : Fin n → ℝ} {ε : ℝ}
+    {A : Matrix (Fin n) (Fin n) ℝ} (he : A ∈ (noiseCovariancesWithFloor v ε).extremePoints ℝ) :
+    (A - ε • 1).det = 0 := by
+  obtain ⟨hd, hps⟩ := extremePoints_subset he
+  by_contra hn
+  obtain ⟨t, ht, hgap⟩ := positive_gap (hps.posDef_iff_det_ne_zero.mpr hn)
+  obtain ⟨P, hP, Q, hQ, hsum, hne⟩ := unitNoise_chord (n := n)
+  let shift (C : Matrix (Fin n) (Fin n) ℝ) := A - t • 1 + t • C
+  have hshift {C : Matrix (Fin n) (Fin n) ℝ} (hC : C ∈ noiseCovariances (fun _ => 1)) :
+      shift C ∈ noiseCovariancesWithFloor v ε := by
+    refine ⟨?_, ?_⟩
+    · funext i
+      change A i i - t * (1 : Matrix (Fin n) (Fin n) ℝ) i i + t * C i i = v i
+      simp only [one_apply_eq, show C i i = 1 from congrFun hC.2 i, mul_one, sub_add_cancel]
+      exact congrFun hd i
+    · have h := hgap.add (hC.1.smul ht.le)
+      convert h using 1 <;> dsimp [shift] <;> abel
+  have hseg : A ∈ openSegment ℝ (shift P) (shift Q) := by
+    refine ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, ?_⟩
+    calc
+      _ = A - t • 1 + (t / 2) • (P + Q) := by dsimp [shift]; module
+      _ = A := by rw [hsum]; module
+  have heq : shift P = A := he.2 (hshift hP) (hshift hQ) hseg
+  apply hne
+  have hc : t • P = t • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    change A - t • 1 + t • P = A at heq
+    exact add_left_cancel (heq.trans (sub_add_cancel A (t • 1)).symm)
+  exact (smul_right_injective _ ht.ne') hc
+
+private theorem floor_eq_image {n : ℕ} (v : Fin n → ℝ) (ε : ℝ) :
+    noiseCovariancesWithFloor v ε = (fun B => B + ε • 1) ''
+      noiseCovariances (fun i => v i - ε) := by
+  ext A
+  constructor
+  · rintro ⟨hd, hp⟩
+    refine ⟨A - ε • 1, ⟨hp, ?_⟩, sub_add_cancel ..⟩
+    funext i
+    simp [diag, ← congrFun hd i]
+  · rintro ⟨B, ⟨hp, hd⟩, rfl⟩
+    refine ⟨?_, by simpa using hp⟩
+    funext i
+    change B.diag i + ε * (1 : Matrix (Fin n) (Fin n) ℝ) i i = v i
+    rw [hd, one_apply_eq, mul_one]
+    exact sub_add_cancel ..
+
+/-- For at least two neurons with fixed variances `v` and slopes `d`, impose a positive spectral
+floor `ε` not exceeding any variance. Linear Fisher information attains its maximum at an extreme
+point `A` of this entire region, and there `det (A − ε I) = 0`: the floor is an eigenvalue of
+`A`, not a zero eigenvalue of `A` itself.
+
+Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014), Theorem 2,
+Remark 4 and Eq. (5); the spectral-floor attainment and saturation are derived here. -/
+theorem exists_fisher_max_with_saturated_floor {n : ℕ} [Nontrivial (Fin n)] (d v : Fin n → ℝ)
+    {ε : ℝ} (he : 0 < ε) (hv : ∀ i, ε ≤ v i) :
+    ∃ A ∈ (noiseCovariancesWithFloor v ε).extremePoints ℝ,
+      IsMaxOn (linearFisherInformation d) (noiseCovariancesWithFloor v ε) A ∧
+        (A - ε • 1).det = 0 := by
+  let S := noiseCovariancesWithFloor v ε
+  have hc : Convex ℝ S := by
+    intro A hA B hB a b ha hb hab
+    refine ⟨?_, ?_⟩
+    · funext i
+      change a * A.diag i + b * B.diag i = v i
+      rw [hA.1, hB.1, ← add_mul, hab, one_mul]
+    · convert (hA.2.smul ha).add (hB.2.smul hb) using 1
+      module
+  have hk : IsCompact S := by
+    rw [show S = _ from floor_eq_image v ε]
+    exact (isCompact_noiseCovariances _).image (continuous_id.add continuous_const)
+  have hne : S.Nonempty := by
+    rw [show S = _ from floor_eq_image v ε, Set.image_nonempty]
+    exact ⟨diagonal _, PosSemidef.diagonal (fun i => sub_nonneg.mpr (hv i)), diag_diagonal _⟩
+  have hpd (A) (hA : A ∈ S) : A.PosDef := by
+    have h := (Matrix.PosDef.one (n := Fin n) (R := ℝ)).smul he
+    simpa only [add_sub_cancel] using h.add_posSemidef hA.2
+  obtain ⟨A, heA, hm⟩ := (linearFisherInformation_boundary_optimality d hc hk hne hpd).1
+  exact ⟨A, heA, hm, det_sub_floor_of_extremePoint heA⟩
 
 end PopulationCode

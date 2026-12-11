@@ -24,6 +24,26 @@ example {A : Matrix (Fin 1) (Fin 1) ℝ} (h : A ∈ noiseCovariances (fun _ => 1
 
 private def pair (r : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1, r; r, 1]
 
+-- The one-neuron floor need not be saturated: its region is the singleton unit covariance.
+example : let S := noiseCovariancesWithFloor (fun _ : Fin 1 => 1) (1 / 2)
+    (1 : Matrix (Fin 1) (Fin 1) ℝ) ∈ S.extremePoints ℝ ∧
+      ((1 : Matrix (Fin 1) (Fin 1) ℝ) - (1 / 2 : ℝ) • 1).det = 1 / 2 := by
+  dsimp only
+  have hshift : (1 : Matrix (Fin 1) (Fin 1) ℝ) - (1 / 2 : ℝ) • 1 = (1 / 2 : ℝ) • 1 := by module
+  have heq : noiseCovariancesWithFloor (fun _ : Fin 1 => 1) (1 / 2) = {1} := by
+    ext A
+    constructor
+    · intro h
+      apply Set.mem_singleton_iff.mpr
+      ext i j
+      fin_cases i
+      fin_cases j
+      simpa using congrFun h.1 0
+    · rintro rfl
+      exact ⟨by simp, hshift ▸ Matrix.PosSemidef.one.smul (by norm_num)⟩
+  rw [heq, Set.extremePoints_singleton, hshift, det_fin_one]
+  norm_num
+
 private lemma pair_posDef {r : ℝ} (hr : r ∈ Ioo (-1 : ℝ) 1) : (pair r).PosDef := by
   apply posDef_iff_dotProduct_mulVec.mpr
   constructor
@@ -52,7 +72,8 @@ private theorem pair_information {r : ℝ} (hr₁ : r ≠ 1) (hr₂ : r ≠ -1) 
   simp [linearFisherInformation, pair, Matrix.inv_def, det_fin_two_of, adjugate_fin_two_of,
     Ring.inverse_eq_inv, mulVec, dotProduct, Fin.sum_univ_succ, Matrix.smul_apply]
   have hn' : 1 - r ^ 2 ≠ 0 := by simpa only [pow_two] using hn
-  field_simp [hn, hn', hp] <;> ring
+  field_simp [hn, hn', hp]
+  ring
 
 -- Approaching correlation −1 from above preserves positive definiteness. The determinant
 -- tends to zero while the information diverges; no inverse at the limiting matrix is needed.
