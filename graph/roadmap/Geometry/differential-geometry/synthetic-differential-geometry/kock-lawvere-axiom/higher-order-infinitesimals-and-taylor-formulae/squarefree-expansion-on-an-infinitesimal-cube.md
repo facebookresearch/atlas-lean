@@ -15,8 +15,13 @@ $$
 The empty product is $1$, so $a_{\varnothing}$ is the constant term in the disk coordinates.
 The equality is one of maps on $T\times D^n$.
 
-Source: Anders Kock, [*Synthetic Differential Geometry*, 2nd ed.](https://users-math.au.dk/kock/sdg99.pdf#page=24),
-§I.4, equation (4.2) and Proposition 4.1, p. 12.
+Sources:
+
+- Anders Kock, [*Taylor series calculus for ring objects of line type*](https://tildeweb.au.dk/au76680/TSCROLT.pdf#page=9),
+  *Journal of Pure and Applied Algebra* 12 (1978), §2, equation (2.5), p. 279. The displayed
+  isomorphism is induced by the first-order comparison; its exponential adjoint evaluates the
+  monomials indexed by subsets.
+- Anders Kock, *Synthetic Differential Geometry*, 2nd ed. (2006), §I.4, Proposition 4.1, p. 12.
 
 ## Depends on
 
