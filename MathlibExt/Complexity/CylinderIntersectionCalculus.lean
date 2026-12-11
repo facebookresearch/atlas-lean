@@ -23,9 +23,12 @@ variable {k : ℕ}
 specified by one constraint for each party, using only the coordinates other than that party's.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Definition 4.3 and the two-party observation, p. 56;
-Fact 4.4, p. 57. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+S. Arora and B. Barak, [*Computational Complexity: A Modern
+Approach*](https://theory.cs.princeton.edu/complexity/book.pdf), January 2007 web draft,
+§12.3, p. 228, defines a cylinder by invariance under changing one input and a cylinder
+intersection by one such constraint per player. The formal encoding on finite tuples is given
+here. -/
 def IsCylinderIntersection (X : Fin k → Type*) (S : Set ((i : Fin k) → X i)) : Prop :=
   ∃ C : (i : Fin k) → Set ((j : {j // j ≠ i}) → X j.val),
     ∀ x, x ∈ S ↔ ∀ i, (fun j : {j : Fin k // j ≠ i} => x j.val) ∈ C i
@@ -34,9 +37,8 @@ def IsCylinderIntersection (X : Fin k → Type*) (S : Set ((i : Fin k) → X i))
 same product of input spaces gives another cylinder intersection.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Definition 4.3 and the two-party observation, p. 56;
-Fact 4.4, p. 57. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem cylinder_intersection_closed {X : Fin k → Type*} {S T : Set ((i : Fin k) → X i)}
     (hS : IsCylinderIntersection X S) (hT : IsCylinderIntersection X T) :
     IsCylinderIntersection X (S ∩ T) := by
@@ -50,9 +52,8 @@ of a set independent of the first input and a set independent of the second inpu
 combinatorial rectangle. This includes the empty rectangle even when an input type is empty.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Definition 4.3 and the two-party observation, p. 56;
-Fact 4.4, p. 57. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem two_cylinders_iff_rectangle {X Y : Type*} (S : Set (X × Y)) :
     (∃ C D : Set (X × Y), S = C ∩ D ∧
       (∀ x x' y, (x,y) ∈ C ↔ (x',y) ∈ C) ∧ (∀ x y y', (x,y) ∈ D ↔ (x,y') ∈ D)) ↔
