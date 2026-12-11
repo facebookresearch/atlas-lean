@@ -12,6 +12,8 @@ import Domains.Biology.Phylogenetics.KTupleParsimonyInconsistency
 
 /-! # Quartet score comparisons for blocks of sites -/
 
+@[expose] public section
+
 open Cslib.Bioinformatics.Phylogenetics.FelsensteinZone
 open Domains.Biology.Phylogenetics.KTupleParsimony
 

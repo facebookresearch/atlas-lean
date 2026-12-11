@@ -42,11 +42,9 @@ private theorem cost_difference (a b c d : Fin 4) (s : Fin 4 → S) :
     (quartetCost a b c d s : ℝ) - quartetCost a c b d s =
       (if s a = s c ∧ s b = s d then 1 else 0) -
       (if s a = s b ∧ s c = s d then 1 else 0) := by
-  simp only [quartetCost, fitch]
-  generalize s a = A, s b = B, s c = C, s d = D
-  by_cases h₁ : A = B <;> by_cases h₂ : A = C <;> by_cases h₃ : A = D <;>
-    by_cases h₄ : B = C <;> by_cases h₅ : B = D <;> by_cases h₆ : C = D <;>
-    simp_all [Finset.Nonempty, and_or_left, or_and_right, eq_comm]
+  by_cases h₁ : s a = s b <;> by_cases h₂ : s a = s c <;> by_cases h₃ : s a = s d <;>
+    by_cases h₄ : s b = s c <;> by_cases h₅ : s b = s d <;> by_cases h₆ : s c = s d <;>
+    simp_all [quartetCost, fitch, Finset.Nonempty, and_or_left, or_and_right, eq_comm]
 
 private theorem weighted_difference {ι : Type*} [Fintype ι] (w : ι → ℝ) (s : ι → Fin 4 → S)
     (a b c d : Fin 4) :
@@ -115,8 +113,9 @@ theorem blockScore_lt_iff {w : (Fin 4 → S) → ℝ} (hw : ∀ s, 0 ≤ w s) {k
     split_ifs <;> simp [hw]
   have h := weighted_difference w id a b c d
   change _ - _ = pairMass w a c b d - pairMass w a b c d at h
+  simp only [id_eq] at h
   rw [← sub_neg, blockScore_sub, sub_neg, pow_lt_pow_iff_left₀ (hnn a c b d) (hnn a b c d) hk.ne']
-  constructor <;> intro hlt <;> linarith
+  rw [← sub_neg (a := ∑ s, w s * quartetCost a b c d s), h, sub_neg]
 
 /-- In the symmetric binary quartet `01|23`, put change probability `P ∈ [0,1/2]` on branches
 0 and 2, and `0 ≤ Q < 1/2` on the others. If `Q (1−Q) < P²`, then for every positive block

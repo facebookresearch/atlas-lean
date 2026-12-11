@@ -38,6 +38,6 @@ theorem sum_prod_ite_forall {α R : Type*} [Fintype α] [CommSemiring R] (w : α
   by_cases h : ∀ i, E (x i)
   · simp [h]
   · obtain ⟨i, hi⟩ := not_forall.mp h
-    rw [if_neg h, Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])]
+    rw [ite_eq_right h, Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])]
 
 end Fintype
