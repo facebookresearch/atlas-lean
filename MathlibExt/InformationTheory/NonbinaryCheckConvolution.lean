@@ -26,9 +26,10 @@ symbols sum to $z-hx$. These masses sum to one. For every complex additive chara
 message is the product of the single-position transforms $\sum_y p_i(y)C(a_i y)$. This
 factorization uses the additive group of the field, not a presumed cyclic alphabet.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §47.6, (47.15) and Algorithm 47.16,
-p. 568. <https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Normalization of the finite-field check message and the product
+identity for every additive character are proved here. The statement and proof here are this
+formalization’s own. -/
 public theorem nonbinary_check_convolution {I F : Type*} [Fintype I] [DecidableEq I]
     [Field F] [Fintype F] [DecidableEq F] (a : I → F) (h z : F) (hh : h ≠ 0) (p : I → F → ℝ)
     (hp : ∀ i y, 0 ≤ p i y) (pn : ∀ i, ∑ y, p i y = 1) :
