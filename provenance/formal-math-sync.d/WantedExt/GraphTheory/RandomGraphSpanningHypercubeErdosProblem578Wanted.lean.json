@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/RandomGraphSpanningHypercubeErdosProblem578Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5979e0437fa96437f2a488f0238cb4f77f76f9bdd01d66e52b51378873d32240", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bdbaa99f6b71ef5a71565160e6bb2cf38004747deec4822ebf370a947a708a6b"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ResiduallyFiniteLocallyNormalEmbeddingKourovka6Problem8Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd51b25425d95df2ee047344b219eeeb0bdab16388cc15d5bcf2db061bde6349", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change e1c5ef545 (Label the 6.8 and 8.18 entries as variants; state the 9.62 embedding question). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a380fb5b4b395c2fca74f9e35d6c6627b43539cb5cc52aeb7958106890809a04"}
-  ]
-}

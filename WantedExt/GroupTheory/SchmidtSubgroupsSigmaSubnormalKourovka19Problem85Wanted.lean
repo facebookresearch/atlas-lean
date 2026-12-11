@@ -17,7 +17,7 @@ then there is a normal `σ`-nilpotent subgroup `N ≤ G` such that `G / N` is cy
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 public import WantedExt.GroupTheory.SchmidtSubgroupsPrimeSubnormalKourovka18Problem30Wanted
 
 @[expose] public section
@@ -39,7 +39,7 @@ nilpotent (`IsSchmidtSubgroup` of the Kourovka 18.30 entry, reused here); a fini
 `σ`-nilpotent when it is a direct product of `σ`-primary groups (an internal direct product of
 finitely many normal `σ`-primary subgroups). `G / N` cyclic is written as `G = ⋃ₖ gᵏ N` for some
 `g`. Every partition `σ` is quantified. The `σ`-definitions are the shared ones in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SignedInversionSequenceLength2FirstBarCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6576051acf68d658c891f6c5a8e82d4af5f29bffd05cc10f82f0951582781bae", "rationale": "Moved the first-bar counting theorem from WantedExt/Combinatorics/Enumerative/SignedInversionSequenceLength2Wanted.lean when proved, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
