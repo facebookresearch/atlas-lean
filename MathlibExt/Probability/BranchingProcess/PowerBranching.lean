@@ -40,7 +40,8 @@ private theorem negative_power_deriv {y : ℝ → ℝ} {a C d x : ℝ}
     HasDerivWithinAt (fun s => y s ^ (-d)) (d * (a * y x ^ (-d) + C)) (Ici 0) x := by
   convert (hy.rpow_const (p := -d) (Or.inl hx.ne')) using 1
   rw [Real.rpow_sub hx, Real.rpow_add hx, Real.rpow_one, Real.rpow_neg hx.le]
-  field_simp [hx.ne', (Real.rpow_pos_of_pos hx d).ne'] <;> ring
+  field_simp [hx.ne', (Real.rpow_pos_of_pos hx d).ne']
+  ring
 
 /-- A positive function $y$ on $[0,\infty)$ with $y(0)=1$ and right-domain derivative
 $-C y^{d+1}$ has $y(t)=(1+dCt)^{-1/d}$ for every $t\ge0$, whenever $d\ne0$.
@@ -55,8 +56,7 @@ theorem critical_solution {y : ℝ → ℝ} {C d : ℝ} (hd : d ≠ 0) (h0 : y 0
   have h (x : ℝ) (hx : x ∈ Ici (0 : ℝ)) := negative_power_deriv (a := 0)
     (hpos x hx) (by simpa using hy x hx)
   have hk := const_on_halfLine (f := fun x => y x ^ (-d) - d * C * x) (fun x hx => by
-    convert (h x hx).sub (((hasDerivAt_id x).const_mul (d * C)).hasDerivWithinAt) using 1
-    simp) ht
+    simpa [Pi.sub_def] using (h x hx).sub (((hasDerivAt_id x).const_mul (d * C)).hasDerivWithinAt)) ht
   simp only [h0, Real.one_rpow, mul_zero, sub_zero] at hk
   have hu : y t ^ (-d) = 1 + d * C * t := by linarith
   rw [← hu, ← Real.rpow_mul (hpos t ht).le, neg_mul_neg, mul_inv_cancel₀ hd, Real.rpow_one]
@@ -78,7 +78,8 @@ theorem noncritical_solution {y : ℝ → ℝ} {a C d : ℝ} (ha : a ≠ 0) (hd 
       simpa [E] using ((hasDerivAt_id x).const_mul (-d * a)).exp
     convert he.hasDerivWithinAt.mul ((negative_power_deriv (hpos x hx) (hy x hx)).add_const
       (C / a)) using 1
-    field_simp [ha] <;> ring) ht
+    field_simp [ha]
+    ring) ht
   change E t * (y t ^ (-d) + C / a) = E 0 * (y 0 ^ (-d) + C / a) at hk
   simp only [E, h0, mul_zero, Real.exp_zero, Real.one_rpow, one_mul] at hk
   let D := 1 + C / a * (1 - E t)
@@ -86,7 +87,7 @@ theorem noncritical_solution {y : ℝ → ℝ} {a C d : ℝ} (ha : a ≠ 0) (hd 
   have hpow : y t ^ d = E t / D := by
     rw [hD, Real.rpow_neg (hpos t ht).le]
     field_simp [(Real.exp_pos (-d * a * t)).ne', (Real.rpow_pos_of_pos (hpos t ht) d).ne']
-    all_goals simp [E]
+    simp [E]
   change y t = (E t / D) ^ d⁻¹
   rw [← hpow, Real.rpow_rpow_inv (hpos t ht).le hd]
 
