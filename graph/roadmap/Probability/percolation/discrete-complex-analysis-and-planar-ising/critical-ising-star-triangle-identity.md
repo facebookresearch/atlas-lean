@@ -18,7 +18,9 @@ $$
 ## Depends on
 
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
+- [Degree of a vertex](../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md)
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

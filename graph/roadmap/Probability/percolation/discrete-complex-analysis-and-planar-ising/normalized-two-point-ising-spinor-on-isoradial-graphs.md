@@ -2,7 +2,7 @@
 
 The normalized critical order–disorder fermion with two interior branch points converges, uniformly away from the branch points and the boundary, to the solution of a holomorphic boundary value problem.
 
-Let $\Omega$ be a bounded simply connected planar domain with $C^1$ boundary. Let the discrete domains $\Omega_\delta$ approximate it on $\delta$-isoradial lattices with the same bounded-angles parameter $\eta>0$, and assume that the Hausdorff distance between their boundaries and $\partial\Omega$ is $O(\delta)$. Give the face spins critical couplings $e^{-2\beta J_e}=\tan(\theta_e/2)$, where $\theta_e$ is the rhombus half-angle at the primal endpoints of $e$, and impose wired boundary conditions, identifying the boundary spins. Let $v_\delta$ be a primal vertex tending to $v\in\Omega$, let $w_\delta$ be a face center tending to $w\in\Omega\setminus\{v\}$, and take a face center $u_\delta$ adjacent to $v_\delta$.
+Let $\Omega$ be a bounded simply connected planar domain with $C^1$ boundary. Let the discrete domains $\Omega_\delta$ approximate it on $\delta$-isoradial lattices with the same bounded-angles parameter $\eta>0$, and assume that each boundary is within Euclidean distance $C\delta$ of the other, for a fixed $C$ and all small $\delta$. Give the face spins critical couplings $e^{-2\beta J_e}=\tan(\theta_e/2)$, where $\theta_e$ is the rhombus half-angle at the primal endpoints of $e$, and impose wired boundary conditions, identifying the boundary spins. Let $v_\delta$ be a primal vertex tending to $v\in\Omega$, let $w_\delta$ be a face center tending to $w\in\Omega\setminus\{v\}$, and take a face center $u_\delta$ adjacent to $v_\delta$.
 
 Use the normalized real corner spinor
 
@@ -17,7 +17,7 @@ $$
 \exp\!\left(-2\beta\sum_{e\in\gamma} J_e\sigma_{a(e)}\sigma_{b(e)}\right),
 $$
 
-where $a(e),b(e)$ are the two faces separated by $e$. The Gibbs partition function in that expectation is unchanged. The sign of the mixed correlation is tracked on the double cover of the medial corner graph ramified at every face except the two corresponding to $v_\delta,w_\delta$. On this cover $X_\delta=1$ at the chosen lift of the corner joining $v_\delta$ to $u_\delta$.
+where $a(e),b(e)$ are the two faces separated by $e$. For a spin configuration satisfying the boundary identification, the original unnormalized Gibbs weight is $\exp(\beta\sum_e J_e\sigma_{a(e)}\sigma_{b(e)})$, with the sum over interaction edges. The partition function is the sum of these original weights, and is unchanged in the disorder insertion. A spinor changes sign under sheet exchange. The sign of the mixed correlation is tracked on the double cover of the medial corner graph ramified at every face except the two corresponding to $v_\delta,w_\delta$. On this cover $X_\delta=1$ at the chosen lift of the corner joining $v_\delta$ to $u_\delta$.
 
 The unit phase $\eta_c=e^{i\pi/4}e^{-i\arg(v(c)-u(c))/2}$ is a spinor on the double cover of the same corner graph ramified at every face, including those two. The product $\eta_c X_\delta(c)$ is read on the cover ramified only over $v_\delta,w_\delta$: a lift there is represented by a pair of lifts of the same corner on the two covers, with simultaneous sheet exchange identifying the pairs. For a lift of a rhombus center on this product cover, use the four incident corner lifts adjacent to it. The critical complex observable $F_\delta$ has projection $\delta^{-1/2}\eta_c X_\delta(c)$ onto $\eta_c\mathbb R$ at each of those corners.
 
@@ -41,6 +41,16 @@ State the corner-cover order–disorder observable and its propagation identity,
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
 - [Spin-holomorphic (s-holomorphic) functions on isoradial graphs](s-holomorphic-functions-on-isoradial-graphs.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
+- [Ising partition function](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): the sum of the original weights, here with the edge-dependent couplings above.
+- [Expectation under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/expectation.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability in local coordinates on the punctured cover.
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 

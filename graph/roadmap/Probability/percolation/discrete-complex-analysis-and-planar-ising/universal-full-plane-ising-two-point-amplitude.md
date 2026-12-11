@@ -8,7 +8,7 @@ $$
 \mathbb E_\Lambda[\sigma_u\sigma_w]\sim C_\sigma^2|u-w|^{-1/4}\qquad (|u-w|\to\infty).
 $$
 
-The relative error tends to zero uniformly over the lattices with this fixed angle bound and over such pairs of sites, with no restriction on the direction of $u-w$.
+The relative error tends to zero uniformly over the lattices with this fixed angle bound and over such pairs of sites, with no restriction on the direction of $u-w$. Here $\zeta'(-1)$ is the derivative at $-1$ of the analytic continuation of the zeta Dirichlet series, not a derivative of the series evaluated there.
 
 ## Expansion
 
@@ -18,6 +18,8 @@ State the fixed-lattice thermodynamic limit of the critical two-point function, 
 
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
+- [Expectation under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/expectation.md)
+- [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): for $\zeta'(-1)$, specialize to the complex derivative.
 - [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
@@ -28,3 +30,4 @@ State the fixed-lattice thermodynamic limit of the critical two-point function, 
 ## Sources
 
 - D. Chelkak, K. Izyurov, and R. Mahfouf, *Universality of spin correlations in the Ising model on isoradial graphs*, Ann. Probab. 51 (2023), 840–898, [arXiv:2104.12858v1](https://arxiv.org/abs/2104.12858v1), §1.2 for critical weights and the thermodynamic limit after Remark 1.2, §2.3 for the critical full-plane limit via FK-Ising connectivity and Eq. (2.10) for finite-volume comparison; Theorem 1.1 at $m=0$, Remark 1.2, and Theorem 4.13, Eq. (4.24), pp. 3–4, 13 and 36–38 of the authors' version.
+- NIST, [*Handbook of Mathematical Functions*, §25.2(i), Eq. (25.2.1)](https://dlmf.nist.gov/25.2.i), for the Dirichlet-series definition and analytic continuation of $\zeta$.

@@ -2,7 +2,7 @@
 
 With plus boundary conditions, every rescaled critical spin correlation on bounded-angle isoradial approximations has the square-lattice continuum limit, with one common spin-normalization constant per insertion.
 
-Let $\Omega\subset\mathbb C$ be a bounded simply connected domain. As $\delta\downarrow0$, take simply connected discrete domains $\Omega_\delta$ on $\delta$-isoradial graphs whose boundaries converge to $\partial\Omega$ in Hausdorff distance. The graphs have the same angle bound $\theta_e\in[\eta,\pi/2-\eta]$ for some $\eta>0$. The face spins have critical couplings $e^{-2\beta J_e}=\tan(\theta_e/2)$, using the half-angle at the primal endpoints of $e$. Fix the exterior spin to $+1$. For $n\ge1$ and interior face centers $a_1^\delta,\ldots,a_n^\delta$ converging to distinct points $a_1,\ldots,a_n\in\Omega$, one has
+Let $\Omega\subset\mathbb C$ be a bounded simply connected domain. As $\delta\downarrow0$, take simply connected discrete domains $\Omega_\delta$ on $\delta$-isoradial graphs whose boundaries converge to $\partial\Omega$ in Hausdorff distance: for each $\varepsilon>0$, both boundaries lie in the other's Euclidean $\varepsilon$-neighborhood for all sufficiently small $\delta$. The graphs have the same angle bound $\theta_e\in[\eta,\pi/2-\eta]$ for some $\eta>0$. The face spins have critical couplings $e^{-2\beta J_e}=\tan(\theta_e/2)$, using the half-angle at the primal endpoints of $e$. Fix the exterior spin to $+1$. For $n\ge1$ and interior face centers $a_1^\delta,\ldots,a_n^\delta$ converging to distinct points $a_1,\ldots,a_n\in\Omega$, one has
 
 $$
 \delta^{-n/8}\,\mathbb E^+_{\Omega_\delta}\!\left[\prod_{k=1}^n\sigma_{a_k^\delta}\right]
@@ -18,7 +18,9 @@ S_{\mathbb H}^+(a_1,\ldots,a_n)
 \prod_{1\le k<m\le n}\left|\frac{a_k-a_m}{a_k-\overline{a_m}}\right|^{\mu_k\mu_m/2}\right)^{1/2}.
 $$
 
-For a conformal bijection $\varphi:\Omega\to\Omega'$, it satisfies
+where $\mathbb H=\{z\in\mathbb C:\operatorname{Im}z>0\}$, and the empty pair product for $n=1$ is $1$.
+
+For a conformal bijection $\varphi:\Omega\to\Omega'$ (a holomorphic bijection), it satisfies
 
 $$
 S_\Omega^+(a_1,\ldots,a_n)
@@ -36,8 +38,14 @@ State the multi-point branched-spinor convergence and its local logarithmic deri
 
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
+- [Expectation under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/expectation.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Universal full-plane critical Ising two-point amplitude on isoradial graphs](universal-full-plane-ising-two-point-amplitude.md)
 - [Normalized Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
+- [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): for $\varphi'$, specialize to a complex-linear derivative on $\mathbb C$.
+- [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 

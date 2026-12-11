@@ -2,7 +2,7 @@
 
 Ratios of two wired critical spin correlations converge to the corresponding continuum ratios without a lattice normalization constant.
 
-Let $\Omega$ be a bounded simply connected planar domain with $C^1$ boundary and let $\Omega_\delta$ be critical isoradial approximations with a common bounded-angles parameter and boundary Hausdorff error $O(\delta)$, as in the [two-point spinor theorem](normalized-two-point-ising-spinor-on-isoradial-graphs.md). Use wired boundary conditions. For $a,b\in\Omega$ with $a\ne b$, write $S_\Omega^{\mathrm w}(a,b)$ for the continuum two-point function of Eq. (4.21): it is the exponential of a primitive of the real differential
+Let $\Omega$ be a bounded simply connected planar domain with $C^1$ boundary and let $\Omega_\delta$ be critical isoradial approximations with a common bounded-angles parameter and the mutual $C\delta$ boundary approximation of the [two-point spinor theorem](normalized-two-point-ising-spinor-on-isoradial-graphs.md). Use wired boundary conditions. For $a,b\in\Omega$ with $a\ne b$, write $S_\Omega^{\mathrm w}(a,b)$ for the continuum two-point function of Eq. (4.21): it is the exponential of a primitive of the real differential
 
 $$
 \operatorname{Re}\bigl(A_\Omega(a,b)\,da+A_\Omega(b,a)\,db\bigr),
@@ -27,7 +27,14 @@ State the closedness and periods of the real logarithmic differential on the con
 
 - [Convergence of the normalized two-point Ising spinor on isoradial graphs](normalized-two-point-ising-spinor-on-isoradial-graphs.md)
 - [Local logarithmic derivative of the critical Ising two-point function](critical-ising-two-point-logarithmic-derivative.md)
+- [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
+- [Expectation under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/expectation.md)
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): for the real differential on the open set of distinct pairs.
 - [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
