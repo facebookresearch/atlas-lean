@@ -29,9 +29,11 @@ has a limit as the input block grows; these rates increase to the binary entropy
 
 ## References
 
-* Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
-  §§9.1 and 9.4, pp. 166–171, equation (9.1) and Lemmas 9.4–9.5.
-  [Author draft](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf).
+* Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of 16
+August 2024, pp. 166–171: the pair rule, the Peres recursion from depth one, even-block fairness
+(Lemma 9.5), and the rate recursion (9.1). The depth-zero convention and the all-block-length
+convergence of expected rates are established here.
+  <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 @[expose] public section
@@ -58,9 +60,11 @@ def splitPairs : List Bool → List Bool × List Bool × List Bool
 direct output, followed by the depth-$t$ outputs for the inequality flags and the equal-pair bits,
 in that order.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §9.4, Lemmas 9.4–9.5. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of 16 August 2024, §9.4, p. 169, defines the recursion starting at depth one, with the direct,
+flag and equal-pair outputs in that order. The empty output at depth zero is this definition’s
+convention.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 def peres : ℕ → List Bool → List Bool
   | 0, _ => []
   | t + 1, xs =>
@@ -770,10 +774,11 @@ private theorem peresRate_eq (t : ℕ) (θ : unitInterval) : peresRate t θ = ra
 /-- **Fixed-depth mean rate.** As the block length grows, the expected depth-$t$ output length
 per input bit converges to the extraction rate for every Bernoulli bias $θ∈[0,1]$.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §9.4, (9.1) and the following rate discussion, p.
-171. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of 16 August 2024, §9.4, p. 171, derives (9.1) from normalized random lengths on even blocks.
+The fixed-depth limit of normalized expected lengths along all block sizes, including
+deterministic biases, is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem tendsto_peresMeanLength_div (t : ℕ) (θ : unitInterval) :
     Tendsto (fun n : ℕ ↦ peresMeanLength t θ n / n) atTop (𝓝 (peresRate t θ)) := by
   rw [peresRate_eq]; exact tendsto_mean_aux t θ
