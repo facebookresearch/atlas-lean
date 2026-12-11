@@ -25,7 +25,9 @@ cross-determinant; the least nonzero absolute value for this determinant is one.
 ## References
 
 * A. Hatcher, *Topology of Numbers*, September 2024 revision, §1.2, Ford Circles, pp. 32–33,
-  <https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>.
+  <https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>,
+  for the radii and the tangency computation; the separation of circles at non-neighbouring
+  rationals is proved here.
 -/
 
 namespace Farey
@@ -46,9 +48,9 @@ public noncomputable def fordCenter (x : ℚ) : ℂ := ⟨x, fordRadius x⟩
 private lemma det_pos {x y : ℚ} (h : x < y) : 0 < y.num * (x.den : ℤ) - x.num * (y.den : ℤ) := by
   rw [Rat.lt_iff] at h; omega
 
-/-- **Ford separation and tangency.** For $a/b<c/d$ in lowest terms the two Ford disks have
-disjoint interiors. The distance between centers equals the sum of the radii exactly when
-$bc-ad=1$.
+/-- **Ford separation and tangency.** For $a/b<c/d$ in lowest terms with $b,d>0$ the two Ford
+disks have disjoint interiors. The distance between centers equals the sum of the radii exactly
+when $bc-ad=1$.
 
 Source: A. Hatcher, *Topology of Numbers*, September 2024 revision, §1.2, Ford Circles, pp. 32–33,
 <https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>. The disjointness of interiors and the
@@ -88,8 +90,9 @@ public theorem ford_separation_tangency {x y : ℚ} (h : x < y) :
 are externally tangent if and only if $x,y$ are neighbors at some Farey order.
 
 Source: A. Hatcher, *Topology of Numbers*, §1.2, pp. 32–33,
-<https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>; the converse (tangency implies a Farey
-edge) is derived here. -/
+<https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf>, for the tangency of the Ford circles at
+the two ends of a Farey edge; that Farey neighbors span such an edge is
+`IsFareyNeighbor.det_eq_one`, and the converse (tangency implies a Farey edge) is derived here. -/
 public theorem ford_tangent_iff_farey {x y : ℚ} (hx : 0 ≤ x) (h : x < y) (hy : y ≤ 1) :
     dist (fordCenter x) (fordCenter y) = fordRadius x + fordRadius y ↔
       ∃ n, IsFareyNeighbor n x y := by
