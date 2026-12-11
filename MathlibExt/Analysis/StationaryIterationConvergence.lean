@@ -18,14 +18,15 @@ import MathlibExt.LinearAlgebra.Matrix.MatrixPowersDecay
 /-!
 # Convergence of stationary iterations
 
-`MathlibExt.Analysis.StationaryIterationConvergence.stationary_iteration_convergence`
-proves the spectral-radius criterion for affine stationary iterations and nonsingular
-splittings, the exact error identity, and the bound by every complex algebra norm.
+`WantedExt.Analysis.StationaryIterationConvergenceWanted.stationary_iteration_convergence`,
+declared in this module under its full name, proves the spectral-radius criterion for affine
+stationary iterations and nonsingular splittings, the exact error identity, and the bound by every
+complex algebra norm.
 The matrix index set may be empty.
 
 ## Main results
 
-* `MathlibExt.Analysis.StationaryIterationConvergence.stationary_iteration_convergence`
+* `WantedExt.Analysis.StationaryIterationConvergenceWanted.stationary_iteration_convergence`
 
 ## References
 
@@ -147,6 +148,12 @@ private theorem converse {ι : Type*} [Fintype ι]
     Pi.zero_apply, Matrix.zero_apply] using
     (tendsto_pi_nhds.mp (hv (Pi.single j 1)) i)
 
+end MathlibExt.Analysis.StationaryIterationConvergence
+
+namespace WantedExt.Analysis.StationaryIterationConvergenceWanted
+
+open MathlibExt.Analysis.StationaryIterationConvergence
+
 /-- **Convergence of stationary iterations.** Let $G$ be a finite square complex matrix.
 If its spectral radius is less than one, then $I-G$ is invertible. For every vector $f$,
 the map $x\mapsto Gx+f$ has a unique fixed point $x^*$. For every initial vector $x_0$,
@@ -214,4 +221,4 @@ public theorem stationary_iteration_convergence
   · rintro ⟨p, hp⟩
     exact (algebra_norm_bound G p).trans_lt (ENNReal.ofReal_lt_one.mpr hp)
 
-end MathlibExt.Analysis.StationaryIterationConvergence
+end WantedExt.Analysis.StationaryIterationConvergenceWanted
