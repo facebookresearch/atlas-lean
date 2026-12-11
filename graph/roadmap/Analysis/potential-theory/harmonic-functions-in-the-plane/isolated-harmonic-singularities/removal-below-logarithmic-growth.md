@@ -16,6 +16,7 @@ then there exists a harmonic function on $U$ agreeing with $f$ on $U\setminus\{p
 
 - [Dirichlet problem on a disc](../../poisson-integral-formula-on-a-disc/dirichlet-problem-poisson-extension.md): solve for the harmonic function taking the given boundary values on a small circle.
 - [The logarithm of the norm is harmonic on the punctured plane](../../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md): use the logarithm of distance from the puncture as a harmonic comparison function.
+- [Harmonic functions composed with holomorphic maps are harmonic](../../comp-analytic-at.md): translate and scale a closed disc inside $U$ to the unit disc, where the comparison function $-\log|z|$ is zero on the outer circle.
 - [Linear combinations of harmonic functions are harmonic](../laplacian-linear-combination-eq-zero.md): subtract the harmonic replacement and compare the difference to scaled logarithms.
 - [Weak maximum principle for harmonic functions](../../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md): on an annulus the upper bound transfers from the two boundary circles to the interior.
 - [Weak minimum principle for harmonic functions](../../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-min-on-of-harmoni.md): the lower bound transfers as well; the coefficient in the comparison can be arbitrarily small.
