@@ -35,11 +35,14 @@ binary strings of length `h`. The two symbols order the children only to name th
 For `h = 0` the only address is the empty string.
 Sources: Bordewich et al., arXiv:2005.07357, §1, definition of a balanced tree. -/
 structure BalancedTree (X : Type*) (h : ℕ) where
-  /-- Binary choices along a label's path; only coordinates below the height are used.
-  Sources: Bordewich et al., arXiv:2005.07357, §1. -/
+  /-- The binary path to each label, padded with false beyond its last edge.
+Sources: Bordewich et al., arXiv:2005.07357, §1; zero padding is an encoding convention. -/
   bit : X → ℕ → Bool
+  /-- All coordinates at or beyond the height are false, so they carry no additional data.
+Sources: Bordewich et al., arXiv:2005.07357, §1; zero padding is an encoding convention. -/
+  padded : ∀ x i, h ≤ i → bit x i = false
   /-- Each binary address of length `h` belongs to exactly one label.
-  Sources: Bordewich et al., arXiv:2005.07357, §1. -/
+Sources: Bordewich et al., arXiv:2005.07357, §1. -/
   bijective : Function.Bijective (fun x (i : Fin h) => bit x i)
 
 /-- For a balanced tree and labels `x,y,z`, the paths display `xy|z` when, at their first
@@ -52,7 +55,7 @@ def Displays {X : Type*} {h : ℕ} (S : BalancedTree X h) (x y z : X) : Prop :=
 /-- Two balanced trees on the same labels agree on `Y` when all rooted triples on distinct
 members of `Y` coincide. This compares the restricted trees without ordering their children
 or retaining unary vertices. Empty, singleton and two-label sets always agree.
-Sources: Bordewich et al., arXiv:2005.07357, §§1–2; Semple and Steel, *Phylogenetics*, §6.3. -/
+Sources: Bordewich et al., arXiv:2005.07357, §§1–2; Semple and Steel, *Phylogenetics* (2003), rooted triples. -/
 def Agrees {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
     (Y : Finset X) : Prop :=
   ∀ x ∈ Y, ∀ y ∈ Y, ∀ z ∈ Y, x ≠ y → x ≠ z → y ≠ z → (Displays S x y z ↔ Displays T x y z)
@@ -152,6 +155,8 @@ private theorem raw_injective {u k : ℕ} (e : Fin (u + (k + 1)) ≃ Word k) :
 private def leftTree {u k : ℕ} (hu : u + (k + 1) = 2 ^ k) (e : Fin (u + (k + 1)) ≃ Word k) :
     BalancedTree (Labels u k) (u + u + k) where
   bit := raw e
+  padded x i hi := by
+    simp [raw, show ¬ i < u by omega, show ¬ i < u + u by omega, Nat.not_lt.mpr hi]
   bijective := by
     apply (Fintype.bijective_iff_injective_and_card _).2
     exact ⟨raw_injective e, by simp [Labels, Word, hu, pow_add, Nat.mul_assoc]⟩
@@ -159,6 +164,7 @@ private def leftTree {u k : ℕ} (hu : u + (k + 1) = 2 ^ k) (e : Fin (u + (k + 1
 private def rightTree {u k : ℕ} (hu : u + (k + 1) = 2 ^ k) (e : Fin (u + (k + 1)) ≃ Word k) :
     BalancedTree (Labels u k) (u + u + k) where
   bit x := raw e (swap x)
+  padded x := (leftTree hu e).padded (swap x)
   bijective := (leftTree hu e).bijective.comp (Function.bijective_iff_has_inverse.mpr
     ⟨swap, swap_swap, swap_swap⟩)
 
@@ -287,9 +293,11 @@ private theorem join_parts {X : Type*} [DecidableEq X] {h g : ℕ} {S : Balanced
   intro x hx y hy z hz xy xz yz
   by_cases same : S.bit x 0 = S.bit y 0 ∧ S.bit x 0 = S.bit z 0
   · cases hh : S.bit x 0 with
-    | false => exact agU x ((side x hx).1 hh) y ((side y hy).1 (same.1.symm.trans hh)) z
+    | false =>
+      exact agU x ((side x hx).1 hh) y ((side y hy).1 (same.1.symm.trans hh)) z
         ((side z hz).1 (same.2.symm.trans hh)) xy xz yz
-    | true => exact agV x ((side x hx).2 hh) y ((side y hy).2 (same.1.symm.trans hh)) z
+    | true =>
+      exact agV x ((side x hx).2 hh) y ((side y hy).2 (same.1.symm.trans hh)) z
         ((side z hz).2 (same.2.symm.trans hh)) xy xz yz
   · have rel {x y : X} (hx : x ∈ U ∪ V) (hy : y ∈ U ∪ V) :
         T.bit x 0 = T.bit y 0 ↔ S.bit x 0 = S.bit y 0 := by
@@ -321,8 +329,8 @@ theorem mastOn_recurrence {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : Ba
   have low (b : Bool) : M (cell false b) + M (cell true (!b)) ≤ M A := by
     obtain ⟨U, hU, agU, eqU⟩ := attained S T (cell false b)
     obtain ⟨V, hV, agV, eqV⟩ := attained S T (cell true (!b))
-    have hu := fun x hx => (Finset.mem_filter.mp (hU (a := x) hx)).2
-    have hv := fun x hx => (Finset.mem_filter.mp (hV (a := x) hx)).2
+    have hu := fun x hx => (Finset.mem_filter.mp (hU (x := x) hx)).2
+    have hv := fun x hx => (Finset.mem_filter.mp (hV (x := x) hx)).2
     have dis : Disjoint U V := Finset.disjoint_left.mpr fun x hx hy => Bool.false_ne_true
       ((hu x hx).1.symm.trans (hv x hy).1)
     calc
@@ -340,7 +348,7 @@ theorem mastOn_recurrence {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : Ba
       (S.bit h.choose 0, T.bit h.choose 0) else (false, false)
     have vp (x : X) (hx : x ∈ Y) : v (p x) = (S.bit x 0, T.bit x 0) := by
       have hex : ∃ z ∈ Y, p z = p x := ⟨x, hx, rfl⟩
-      dsimp only [v, dif_pos hex]
+      simp only [v, dite_true, hex, ↓reduceDIte]
       exact Prod.ext (hp _ hex.choose_spec.1 x hx hex.choose_spec.2).1
         (hp _ hex.choose_spec.1 x hx hex.choose_spec.2).2
     rcases classify v with ⟨b, hb⟩ | ⟨b, hb⟩ | ⟨b, hb⟩
