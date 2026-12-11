@@ -26,8 +26,9 @@ open Convexity
 number of internal nodes visited before reaching its output. A repeated query counts again.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, Definitions 8.61–8.62 and Example 8.64, pp. 230–231.
-The proof allows repeated queries, which the source's tree convention does not need. -/
+May 2021 arXiv edition, Definition 3.13, p. 73, and §8.6, Definitions 8.61–8.62 and Example 8.64,
+pp. 230–231. The source's decision trees never query a coordinate twice on a root-to-leaf path;
+this definition also accepts trees that do, and counts each repeated query again. -/
 def queriesOn {E : Type*} : DecisionTree E → (E → Bool) → ℕ
   | .leaf _, _ => 0
   | .node i t f, x => 1 + if x i then t.queriesOn x else f.queriesOn x
