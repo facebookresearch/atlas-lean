@@ -13,3 +13,8 @@
 
 - [Constant fibre rank at the maximal ideals gives a projective module](projective-of-is-jacobson-ring-of-finran.md)
 - [Milne, *Algebraic Geometry*, Proposition 13.1, ring form](projective-of-finrank-quotient-smul-top.md)
+
+## Bases over local and semilocal rings
+
+- [Recognizing a basis of a finite flat module over a local ring](lifting-a-local-basis.md)
+- [A common residue dimension gives a global basis over a semilocal ring](free-of-common-fiber-dimension.md)
