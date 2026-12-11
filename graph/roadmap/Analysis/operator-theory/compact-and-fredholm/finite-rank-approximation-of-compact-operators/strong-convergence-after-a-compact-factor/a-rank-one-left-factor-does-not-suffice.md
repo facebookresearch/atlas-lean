@@ -10,9 +10,11 @@ Thus placing a compact operator *after* the strongly convergent operators does n
 
 ## Depends on
 
+- [The sequence space $\ell^2(\mathbb{N}, \mathbb{K})$](../../../integral-and-multiplication/ces-ro-operator/cesaro-space.md): take complex scalars and label the first coordinate by $1$.
 - [Backward shift](../../../shift-toeplitz-hankel/unilateral-shift/backward-clm.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): $P$ is the orthogonal projection onto the span of the first coordinate vector.
 
 ## Proof depends on
 
