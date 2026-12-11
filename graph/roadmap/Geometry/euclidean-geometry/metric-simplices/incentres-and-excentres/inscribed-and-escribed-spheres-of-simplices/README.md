@@ -4,6 +4,12 @@ Let $A_0,\ldots,A_n$ be the affinely independent vertices of an $n$-simplex, $n\
 
 When $H\ne 0$, the sphere for $J$ has as its centre the point with barycentric coordinates $u_i/H$ and as its radius $1/|H|$. The insphere is the choice $J=\varnothing$. When $H=0$, the construction returns a sphere of radius zero centred at a fixed default point; it does not specify a geometric excentre.
 
+## Idea
+
+The vertex heights give one list of lengths for the simplex. Choosing an excentre changes which reciprocal heights enter the weights with a minus sign, not the lengths themselves.
+
+Source: Mathlib, [signed weights before normalisation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L82 "Affine.Simplex.excenterWeightsUnnorm").
+
 ## Statements
 
 - [The sphere determined by signed reciprocal heights](sphere-from-signed-heights.md)
@@ -11,7 +17,7 @@ When $H\ne 0$, the sphere for $J$ has as its centre the point with barycentric c
 - [The inradius from the simplex heights](inradius-from-heights.md)
 - [An excentre exists opposite each vertex](excentre-opposite-a-vertex.md)
 - [When two choices of signs give the same excentre](same-excentre.md)
-- [Excentres are exactly the points equidistant from the facet spans](equidistant-from-facets.md)
+- [Equidistant points in the affine span of a simplex](equidistant-from-facets.md)
 
 ## In Mathlib
 

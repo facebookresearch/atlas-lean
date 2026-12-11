@@ -1,4 +1,4 @@
-# Excentres are exactly the points equidistant from the facet spans
+# Equidistant points in the affine span of a simplex
 
 Let $A_0,\ldots,A_n$ be the affinely independent vertices of an $n$-simplex, $n\ge 1$, in an affine space whose metric comes from a real inner product on its translation space. For each $i$, let $F_i$ be the affine span of all vertices except $A_i$, and let $h_i$ be the distance from $A_i$ to $F_i$. Fix a point $p$ in the affine span of the whole simplex.
 
