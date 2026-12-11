@@ -1,5 +1,7 @@
 # Integral along concatenated contours
 
+A path $\gamma:[a,b]\to\mathbb C$ is piecewise smooth when it is continuous and some partition $a=c_0<c_1<\cdots<c_k=b$ makes it differentiable with continuous nonzero derivative on each $[c_{j-1},c_j]$, one-sided at the partition points. For $f$ continuous on its image, $\int_\gamma f(z)\,dz=\sum_{j=1}^{k}\int_{c_{j-1}}^{c_j}f(\gamma(t))\,\gamma'(t)\,dt$.
+
 Let $\gamma_1$ and $\gamma_2$ be piecewise smooth paths in $\mathbb C$, with the endpoint of $\gamma_1$ equal to the starting point of $\gamma_2$. Suppose $f$ is complex-valued and continuous on their images. If $\gamma$ traverses $\gamma_1$ and then $\gamma_2$, then
 
 $$
@@ -12,9 +14,7 @@ $$
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the parameter determines the direction of traversal.
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): each path is continuous and has a finite partition into pieces on whose interiors the velocity is continuous and nonzero, with finite one-sided limits at their ends.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): continuity on the indicated domain with its subspace topology.
-- [Curve integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean#L125 "curveIntegral"): for a scalar integrand $h$, the one-form sends a tangent vector $v$ at $z$ to $h(z)v$.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): each piece contributes the integral over its parameter interval of the integrand along the path times the velocity.
-- [Concatenation of paths](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Path.lean#L277 "Path.trans"): the endpoint of the first path is the starting point of the second.
 
 ## Proof depends on
 
