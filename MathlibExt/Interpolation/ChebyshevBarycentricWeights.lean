@@ -10,16 +10,18 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
 public import Mathlib.LinearAlgebra.Lagrange
+public import MathlibExt.Analysis.Polynomial.InterpolationError
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 import MathlibExt.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Nodal
 
 /-!
-# Barycentric weights for Chebyshev points
+# Barycentric weights and interpolation error at Chebyshev points
 
 The first-kind calculation uses the roots of `T_(n+1)`. The second-kind calculation
-uses the extrema of `T_n`, including its two endpoints.
+uses the extrema of `T_n`, including its two endpoints. The same first-kind nodal
+polynomial gives the interpolation error bound for a function with continuous derivatives.
 -/
 
 open Finset Polynomial Real
@@ -202,3 +204,59 @@ public theorem chebyshev_barycentric_weights (n : ℕ) (hn : 1 ≤ n) :
     exact ⟨nodalWeight_interval n x₁ hj, nodalWeight_interval n x₂ hj⟩
 
 end Lagrange
+
+namespace WantedExt.Analysis.ChebyshevInterpolationErrorWanted
+
+/-- **Interpolation error at the Chebyshev points.**
+Let $n$ be a natural number and let $f$ have $n+1$ continuous derivatives on $[-1,1]$.
+Let $Q_n$ be its Lagrange interpolant of degree at most $n$ at the nodes
+$x_j=\cos((2j+1)\pi/(2n+2))$ for $j=0,\ldots,n$.
+Let $M$ be the supremum of $|f^{(n+1)}|$ on $[-1,1]$, with derivatives taken within the interval.
+Then $|f(x)-Q_n(x)|\le M/(2^n(n+1)!)$ for every $x\in[-1,1]$.
+
+Source: D. Levy, *Introduction to Numerical Analysis*, University of Maryland,
+4 January 2021, §3.8, Theorem 3.13, equation (3.38),
+<https://www.math.umd.edu/~dlevy/resources/notes.pdf>. -/
+public theorem abs_sub_evalInterpolant_chebyshev_le {n : ℕ} {f : ℝ → ℝ}
+    (hf : ContDiffOn ℝ (n + 1 : ℕ) f (Set.Icc (-1 : ℝ) 1)) :
+    let nodes : Fin (n + 1) → ℝ := fun j =>
+      Real.cos ((2 * (j : ℝ) + 1) * Real.pi / (2 * (n : ℝ) + 2))
+    let M : ℝ := sSup ((fun ξ : ℝ =>
+      |iteratedDerivWithin (n + 1) f (Set.Icc (-1 : ℝ) 1) ξ|) '' Set.Icc (-1 : ℝ) 1)
+    ∀ x ∈ Set.Icc (-1 : ℝ) 1,
+      |f x - Lagrange.evalInterpolant nodes f x| ≤
+        M / ((2 : ℝ) ^ n * ((n + 1).factorial : ℝ)) := by
+  classical
+  intro nodes M x hx
+  have hnodes (i : Fin (n + 1)) : nodes i ∈ Set.Icc (-1 : ℝ) 1 :=
+    ⟨neg_one_le_cos _, cos_le_one _⟩
+  have hinj : Function.Injective nodes := by
+    have h := (range (n + 1)).nodup_map_iff_injOn.mp (Chebyshev.roots_T_real_nodup (n + 1))
+    intro i j he
+    apply Fin.ext (h (mem_range.mpr i.isLt) (mem_range.mpr j.isLt) ?_)
+    simpa only [Nat.cast_succ, mul_add, mul_one] using he
+  obtain ⟨ξ, hξ, he⟩ := MathlibExt.Analysis.Numerical.exists_lagrange_interpolation_error_eq
+    (by norm_num) hf nodes hinj hnodes hx
+  have hu := uniqueDiffOn_Icc (by norm_num : (-1 : ℝ) < 1)
+  have hc := (hf.continuousOn_iteratedDerivWithin (le_refl _) hu).abs
+  have hξ' := Set.Ioo_subset_Icc_self hξ
+  have hd : |iteratedDeriv (n + 1) f ξ| ≤ M := by
+    rw [← iteratedDerivWithin_eq_iteratedDeriv hu ((hf ξ hξ').contDiffAt
+      (Icc_mem_nhds hξ.1 hξ.2)) hξ']
+    exact le_csSup (isCompact_Icc.image_of_continuousOn hc).bddAbove ⟨ξ, hξ', rfl⟩
+  have hp : (2 : ℝ) ^ n * (∏ j, (x - nodes j)) = (Chebyshev.T ℝ (n + 1 : ℕ)).eval x := by
+    rw [Lagrange.firstKind_poly_eq, eval_mul, eval_C, Lagrange.eval_nodal]
+    exact congrArg ((2 : ℝ) ^ n * ·) (Fin.prod_univ_eq_prod_range
+      (fun j => x - cos (Lagrange.rootAngle n j)) (n + 1))
+  have hw : |∏ j, (x - nodes j)| ≤ ((2 : ℝ) ^ n)⁻¹ := by
+    have hb := Chebyshev.abs_eval_T_real_le_one (n + 1 : ℕ) (abs_le.mpr hx)
+    rw [← hp, abs_mul, abs_of_pos (by positivity : 0 < (2 : ℝ) ^ n)] at hb
+    simpa only [mul_one] using (le_inv_mul_iff₀ (by positivity : 0 < (2 : ℝ) ^ n)).mpr hb
+  rw [he, abs_mul, abs_div, abs_of_pos (by positivity : (0 : ℝ) < (n + 1).factorial)]
+  calc
+    _ ≤ (M / (n + 1).factorial) * ((2 : ℝ) ^ n)⁻¹ :=
+      mul_le_mul (div_le_div_of_nonneg_right hd (by positivity)) hw (abs_nonneg _)
+        (div_nonneg ((abs_nonneg _).trans hd) (by positivity))
+    _ = _ := by ring
+
+end WantedExt.Analysis.ChebyshevInterpolationErrorWanted
