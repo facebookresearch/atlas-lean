@@ -584,6 +584,27 @@ private lemma hagenRothe_nat (N T : ℕ) (R : ℝ) (M : ℕ) :
       have hpas := gchoose_pascal R t
       linarith [hA, hB, hpas]
 
+private noncomputable def expSeries_Bpoly (n : ℝ) (k : ℕ) : Polynomial ℝ :=
+  match k with
+  | 0 => 1
+  | j + 1 =>
+    Polynomial.X * (∏ i ∈ Finset.range j,
+      (Polynomial.X + Polynomial.C (((j + 1 : ℕ) : ℝ) * n - 1 - (i : ℝ))))
+      * Polynomial.C (((Nat.factorial (j + 1) : ℝ))⁻¹)
+
+private lemma expSeries_Bpoly_eval (m n : ℝ) (k : ℕ) :
+    Polynomial.eval m (expSeries_Bpoly n k) = abelB m n k := by
+  cases k with
+  | zero => simp [expSeries_Bpoly, abelB_zero]
+  | succ j =>
+    simp only [expSeries_Bpoly, abelB_succ, Polynomial.eval_mul, Polynomial.eval_X,
+      Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_C, div_eq_mul_inv]
+    congr 1
+    congr 1
+    apply Finset.prod_congr rfl
+    intro i _
+    ring
+
 private noncomputable def BpolyM (N k : ℕ) : Polynomial ℝ :=
   match k with
   | 0 => 1
@@ -595,17 +616,8 @@ private noncomputable def BpolyM (N k : ℕ) : Polynomial ℝ :=
 private lemma BpolyM_eval (N k : ℕ) (M : ℝ) :
     Polynomial.eval M (BpolyM N k) = abelB M (N : ℝ) k := by
   cases k with
-  | zero =>
-    simp only [BpolyM, abelB_zero, Polynomial.eval_one]
-  | succ j =>
-    simp only [BpolyM, abelB_succ, Polynomial.eval_mul, Polynomial.eval_X,
-      Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_C,
-      div_eq_mul_inv]
-    congr 1
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
+  | zero => exact expSeries_Bpoly_eval M (N : ℝ) 0
+  | succ j => exact expSeries_Bpoly_eval M (N : ℝ) (j + 1)
 
 private noncomputable def GpolyM (N T : ℕ) (R : ℝ) (k : ℕ) :
     Polynomial ℝ :=
@@ -636,47 +648,37 @@ private lemma GpolyM_eval (N T : ℕ) (R M : ℝ) (k : ℕ) :
     intro i _
     ring
 
+/-- Two real polynomials that agree at every natural number `N ≥ 1` agree at every real `x`. -/
+private lemma poly_eval_eq_of_nat (P Q : Polynomial ℝ)
+    (h : ∀ N : ℕ, 1 ≤ N → P.eval (N : ℝ) = Q.eval (N : ℝ)) (x : ℝ) :
+    P.eval x = Q.eval x := by
+  have hinj : Function.Injective (fun N : ℕ => (((N + 1 : ℕ)) : ℝ)) := by
+    intro a b hab
+    have : a + 1 = b + 1 := Nat.cast_injective hab
+    omega
+  have hmem : ∀ N : ℕ, (((N + 1 : ℕ)) : ℝ) ∈
+      {x : ℝ | Polynomial.eval x P = Polynomial.eval x Q} :=
+    fun N => h (N + 1) (by omega)
+  rw [Polynomial.eq_of_infinite_eval_eq P Q (Set.infinite_of_injective_forall_mem hinj hmem)]
+
 private lemma hagenRothe_realM (N T : ℕ) (R M : ℝ) :
     ∑ k ∈ Finset.range (T + 1),
         abelB M (N : ℝ) k * gchoose (R - M - (N : ℝ) * (k : ℝ)) (T - k)
       = gchoose R T := by
   set P : Polynomial ℝ :=
     ∑ k ∈ Finset.range (T + 1), BpolyM N k * GpolyM N T R k with hP
-  set Q : Polynomial ℝ := Polynomial.C (gchoose R T) with hQdef
-  have hPQ : P = Q := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    have hsub : Set.range ((Nat.cast : ℕ → ℝ))
-        ⊆ {x | Polynomial.eval x P = Polynomial.eval x Q} := by
-      intro x hx
-      obtain ⟨Mn, rfl⟩ := hx
-      simp only [Set.mem_ofPred_eq]
-      have hsum : Polynomial.eval ((Mn : ℕ) : ℝ) P
-          = ∑ k ∈ Finset.range (T + 1),
-            abelB ((Mn : ℕ) : ℝ) (N : ℝ) k
-              * gchoose (R - ((Mn : ℕ) : ℝ) - (N : ℝ) * (k : ℝ)) (T - k) := by
-        rw [hP]
-        simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
-          BpolyM_eval, GpolyM_eval]
-      have hQ : Polynomial.eval ((Mn : ℕ) : ℝ) Q = gchoose R T := by
-        rw [hQdef]
-        simp only [Polynomial.eval_C]
-      rw [hsum, hQ]
-      exact hagenRothe_nat N T R Mn
-    have hinf : (Set.range ((Nat.cast : ℕ → ℝ))).Infinite :=
-      Set.infinite_range_of_injective Nat.cast_injective
-    exact Set.Infinite.mono hsub hinf
-  have hPeval : Polynomial.eval M P
+  have hPeval : ∀ x : ℝ, Polynomial.eval x P
       = ∑ k ∈ Finset.range (T + 1),
-        abelB M (N : ℝ) k * gchoose (R - M - (N : ℝ) * (k : ℝ)) (T - k) := by
+        abelB x (N : ℝ) k * gchoose (R - x - (N : ℝ) * (k : ℝ)) (T - k) := by
+    intro x
     rw [hP]
     simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
       BpolyM_eval, GpolyM_eval]
-  have hQeval : Polynomial.eval M Q = gchoose R T := by
-    rw [hQdef]
-    simp only [Polynomial.eval_C]
-  have heval : Polynomial.eval M P = Polynomial.eval M Q := by
-    rw [hPQ]
-  rw [hPeval, hQeval] at heval
+  have heval := poly_eval_eq_of_nat P (Polynomial.C (gchoose R T))
+    (fun Mn _ => by
+      rw [hPeval, Polynomial.eval_C]
+      exact hagenRothe_nat N T R Mn) M
+  rw [hPeval, Polynomial.eval_C] at heval
   exact heval
 
 private noncomputable def BpolyN (M : ℝ) (k : ℕ) : Polynomial ℝ :=
@@ -739,41 +741,18 @@ private lemma hagenRothe_realMN (T : ℕ) (R M N : ℝ) :
       = gchoose R T := by
   set P : Polynomial ℝ :=
     ∑ k ∈ Finset.range (T + 1), BpolyN M k * GpolyN M T R k with hP
-  set Q : Polynomial ℝ := Polynomial.C (gchoose R T) with hQdef
-  have hPQ : P = Q := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    have hsub : Set.range ((Nat.cast : ℕ → ℝ))
-        ⊆ {x | Polynomial.eval x P = Polynomial.eval x Q} := by
-      intro x hx
-      obtain ⟨Nn, rfl⟩ := hx
-      simp only [Set.mem_ofPred_eq]
-      have hsum : Polynomial.eval ((Nn : ℕ) : ℝ) P
-          = ∑ k ∈ Finset.range (T + 1),
-            abelB M ((Nn : ℕ) : ℝ) k
-              * gchoose (R - M - ((Nn : ℕ) : ℝ) * (k : ℝ)) (T - k) := by
-        rw [hP]
-        simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
-          BpolyN_eval, GpolyN_eval]
-      have hQ : Polynomial.eval ((Nn : ℕ) : ℝ) Q = gchoose R T := by
-        rw [hQdef]
-        simp only [Polynomial.eval_C]
-      rw [hsum, hQ]
-      exact hagenRothe_realM Nn T R M
-    have hinf : (Set.range ((Nat.cast : ℕ → ℝ))).Infinite :=
-      Set.infinite_range_of_injective Nat.cast_injective
-    exact Set.Infinite.mono hsub hinf
-  have hPeval : Polynomial.eval N P
+  have hPeval : ∀ x : ℝ, Polynomial.eval x P
       = ∑ k ∈ Finset.range (T + 1),
-        abelB M N k * gchoose (R - M - N * (k : ℝ)) (T - k) := by
+        abelB M x k * gchoose (R - M - x * (k : ℝ)) (T - k) := by
+    intro x
     rw [hP]
     simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
       BpolyN_eval, GpolyN_eval]
-  have hQeval : Polynomial.eval N Q = gchoose R T := by
-    rw [hQdef]
-    simp only [Polynomial.eval_C]
-  have heval : Polynomial.eval N P = Polynomial.eval N Q := by
-    rw [hPQ]
-  rw [hPeval, hQeval] at heval
+  have heval := poly_eval_eq_of_nat P (Polynomial.C (gchoose R T))
+    (fun Nn _ => by
+      rw [hPeval, Polynomial.eval_C]
+      exact hagenRothe_realM Nn T R M) N
+  rw [hPeval, Polynomial.eval_C] at heval
   exact heval
 
 private lemma expSeries_abelB_conv_nat (M L : ℕ) (hM : 1 ≤ M) (hL : 1 ≤ L)
@@ -887,27 +866,6 @@ private lemma expSeries_abelB_conv_nat (M L : ℕ) (hM : 1 ≤ M) (hL : 1 ≤ L)
   simp only [R, G] at hweighted
   nlinarith
 
-private noncomputable def expSeries_Bpoly (n : ℝ) (k : ℕ) : Polynomial ℝ :=
-  match k with
-  | 0 => 1
-  | j + 1 =>
-    Polynomial.X * (∏ i ∈ Finset.range j,
-      (Polynomial.X + Polynomial.C (((j + 1 : ℕ) : ℝ) * n - 1 - (i : ℝ))))
-      * Polynomial.C (((Nat.factorial (j + 1) : ℝ))⁻¹)
-
-private lemma expSeries_Bpoly_eval (m n : ℝ) (k : ℕ) :
-    Polynomial.eval m (expSeries_Bpoly n k) = abelB m n k := by
-  cases k with
-  | zero => simp [expSeries_Bpoly, abelB_zero]
-  | succ j =>
-    simp only [expSeries_Bpoly, abelB_succ, Polynomial.eval_mul, Polynomial.eval_X,
-      Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_C, div_eq_mul_inv]
-    congr 1
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
-
 private lemma expSeries_abelB_conv_of_posNat (m n : ℝ) (T : ℕ)
     (h : ∀ N : ℕ, 1 ≤ N →
       (∑ p ∈ Finset.antidiagonal T,
@@ -930,21 +888,9 @@ private lemma expSeries_abelB_conv_of_posNat (m n : ℝ) (T : ℕ)
     intro x
     rw [hQ, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
       Polynomial.eval_C, expSeries_Bpoly_eval]
-  have hPQ : P = Q := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    have hinj : Function.Injective (fun N : ℕ => (((N + 1 : ℕ)) : ℝ)) := by
-      intro a b hab
-      have : a + 1 = b + 1 := Nat.cast_injective hab
-      omega
-    have hmem : ∀ N : ℕ, (((N + 1 : ℕ)) : ℝ) ∈
-        {x : ℝ | Polynomial.eval x P = Polynomial.eval x Q} := by
-      intro N
-      change Polynomial.eval (((N + 1 : ℕ)) : ℝ) P =
-        Polynomial.eval (((N + 1 : ℕ)) : ℝ) Q
-      rw [hevalP, hevalQ]
-      exact h (N + 1) (by omega)
-    exact Set.infinite_of_injective_forall_mem hinj hmem
-  have hfin := congrArg (Polynomial.eval t) hPQ
+  have hfin := poly_eval_eq_of_nat P Q (fun N hN => by
+    rw [hevalP, hevalQ]
+    exact h N hN) t
   rw [hevalP, hevalQ] at hfin
   exact hfin
 

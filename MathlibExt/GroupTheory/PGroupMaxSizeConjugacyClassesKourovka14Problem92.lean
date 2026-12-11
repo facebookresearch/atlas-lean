@@ -684,8 +684,9 @@ private theorem witness_class_count : numMaxSizeConjClasses Witness = 2 := by
 end oddPGroupWithPredMaxSizeConjClasses_holds
 
 /--
-**Some odd $p$-group has exactly $p - 1$ conjugacy classes of maximum size.** There exist an odd
-prime $p$ and a finite $p$-group with exactly $p - 1$ conjugacy classes of maximum size.
+**Kourovka 14.92 on odd $p$-groups with $p - 1$ classes of maximum size, as a statement.** There
+exist an odd prime $p$ and a finite $p$-group with exactly $p - 1$ conjugacy classes of maximum
+size.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.92 (G.

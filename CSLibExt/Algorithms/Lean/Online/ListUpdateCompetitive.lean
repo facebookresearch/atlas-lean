@@ -108,6 +108,19 @@ private theorem mtfListAfter_perm {α : Type*} [DecidableEq α]
           (h y (List.mem_cons.mpr (Or.inr hy)))
       exact (ih (mtf M x) hσ).trans hperm
 
+/-- If every item of `past ++ r :: σ` lies in `M`, then the move-to-front list after `past` is a
+permutation of `M` containing `r`, and every item of `(past ++ [r]) ++ σ` lies in `M`. -/
+private theorem mtfListAfter_perm_mem_and_legal_snoc {α : Type*} [DecidableEq α]
+    (M past σ : List α) (r : α) (h : ∀ x ∈ past ++ r :: σ, x ∈ M) :
+    (mtfListAfter M past).Perm M ∧ r ∈ mtfListAfter M past ∧
+      ∀ y ∈ (past ++ [r]) ++ σ, y ∈ M := by
+  have hrM : r ∈ M := h r
+    (List.mem_append.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl))))
+  have hcur := mtfListAfter_perm M past
+    (fun y hy => h y (List.mem_append.mpr (Or.inl hy)))
+  refine ⟨hcur, (List.Perm.mem_iff hcur.symm).mp hrM, ?_⟩
+  rwa [← List.append_cons]
+
 private theorem mtfListAfter_append_singleton {α : Type*} [DecidableEq α]
     (M past : List α) (r : α) :
     mtfListAfter M (past ++ [r]) = mtf (mtfListAfter M past) r := by
@@ -153,19 +166,10 @@ private theorem runFrom_mtf_perm {α : Type*} [DecidableEq α] (M past : List α
           rw [hhead]
           change (mtfStrategy M (past ++ [r])).Perm M
           rw [mtfStrategy_append_singleton]
-          have hrM : r ∈ M := h r
-            (List.mem_append.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl))))
-          have hpast : ∀ y ∈ past, y ∈ M :=
-            fun y hy => h y (List.mem_append.mpr (Or.inl hy))
-          have hcur := mtfListAfter_perm M past hpast
-          have hrmem : r ∈ mtfListAfter M past :=
-            (List.Perm.mem_iff hcur.symm).mp hrM
+          obtain ⟨hcur, hrmem, -⟩ := mtfListAfter_perm_mem_and_legal_snoc M past σ r h
           exact (mtf_perm hrmem).trans hcur
       | inr htail =>
-          have h' : ∀ y ∈ (past ++ [r]) ++ σ, y ∈ M := by
-            intro y hy
-            rw [List.append_assoc] at hy
-            exact h y hy
+          obtain ⟨-, -, h'⟩ := mtfListAfter_perm_mem_and_legal_snoc M past σ r h
           exact ih (past ++ [r]) h' p htail
 
 theorem mtfStrategy_feasible {α : Type*} [DecidableEq α] (M : List α) :
@@ -182,10 +186,8 @@ theorem mtfStrategy_feasible {α : Type*} [DecidableEq α] (M : List α) :
     exact hσ' p.1 hmem
 
 private theorem min_getD_zero_of_mem (l : List ℕ) (hmem : 0 ∈ l) :
-    l.min?.getD 0 = 0 := by
-  have h : l.min? = some 0 :=
-    List.min?_eq_some_iff.mpr ⟨hmem, fun b _ => Nat.zero_le b⟩
-  simp [h]
+    l.min?.getD 0 = 0 :=
+  Nat.le_zero.mp (List.min?_getD_le_of_mem hmem)
 
 private theorem findIdx_go_ge {α : Type*} (p : α → Bool) (l : List α)
     (n : ℕ) : n ≤ List.findIdx.go p l n := by
@@ -256,19 +258,9 @@ private theorem traceCost_runFrom_mtf {α : Type*} [DecidableEq α]
       intro h
       simp only [runFrom, traceCost, mtfCost]
       rw [mtfStrategy_append_singleton]
-      have hrM : r ∈ M := h r
-        (List.mem_append.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl))))
-      have hpast : ∀ y ∈ past, y ∈ M :=
-        fun y hy => h y (List.mem_append.mpr (Or.inl hy))
-      have hcur := mtfListAfter_perm M past hpast
-      have hrmem : r ∈ mtfListAfter M past :=
-        (List.Perm.mem_iff hcur.symm).mp hrM
-      rw [stepCost_mtf _ _ hrmem, ← mtfListAfter_append_singleton]
-      have h' : ∀ y ∈ (past ++ [r]) ++ σ, y ∈ M := by
-        intro y hy
-        rw [List.append_assoc] at hy
-        exact h y hy
-      rw [ih (past ++ [r]) h']
+      obtain ⟨-, hrmem, h'⟩ := mtfListAfter_perm_mem_and_legal_snoc M past σ r h
+      rw [stepCost_mtf _ _ hrmem, ← mtfListAfter_append_singleton,
+        ih (past ++ [r]) h']
 
 theorem algCost_mtfStrategy {α : Type*} [DecidableEq α] (M : List α)
     (σ : List α) (hσ : ∀ x ∈ σ, x ∈ M) :
@@ -327,18 +319,8 @@ private theorem scheduleTrace_feasible {α : Type*} [DecidableEq α]
 
 private theorem getD_min_le_of_mem (f : ℕ → ℕ) (n j : ℕ)
     (hj : j ∈ List.range (n + 1)) :
-    ((List.range (n + 1)).map f).min?.getD 0 ≤ f j := by
-  have hmem : f j ∈ ((List.range (n + 1)).map f) :=
-    List.mem_map.mpr ⟨j, hj, rfl⟩
-  cases hm : (((List.range (n + 1)).map f).min?) with
-  | none =>
-      have hempty := List.min?_eq_none_iff.mp hm
-      rw [hempty] at hmem
-      simp at hmem
-  | some a =>
-      have hall := (List.min?_eq_some_iff.mp hm).2
-      simp only [Option.getD_some]
-      exact hall (f j) hmem
+    ((List.range (n + 1)).map f).min?.getD 0 ≤ f j :=
+  List.min?_getD_le_of_mem (List.mem_map.mpr ⟨j, hj, rfl⟩)
 
 private theorem findIdx_go_le_length {α : Type*} (p : α → Bool) (l : List α)
     (n : ℕ) : List.findIdx.go p l n ≤ n + l.length := by
@@ -470,19 +452,10 @@ private theorem argmin_exists {α : Type*} [DecidableEq α]
       ((List.range (B.length + 1)).map fun j =>
         inv (freeMove B x j) L') :=
     List.mem_map.mpr ⟨0, h0mem, rfl⟩
-  cases hm : ((((List.range (B.length + 1)).map fun j =>
-      inv (freeMove B x j) L')).min?) with
-  | none =>
-      have hempty := List.min?_eq_none_iff.mp hm
-      rw [hempty] at hmem
-      simp at hmem
-  | some a =>
-      have hmem2 : a ∈ ((List.range (B.length + 1)).map fun j =>
-          inv (freeMove B x j) L') :=
-        (List.min?_eq_some_iff.mp hm).1
-      obtain ⟨j0, -, rfl⟩ := List.mem_map.mp hmem2
-      refine ⟨j0, ?_⟩
-      simp [minTerm, hm]
+  obtain ⟨a, hm⟩ := Option.isSome_iff_exists.mp (List.isSome_min?_of_mem hmem)
+  obtain ⟨j0, -, rfl⟩ := List.mem_map.mp (List.min?_mem hm)
+  refine ⟨j0, ?_⟩
+  simp [minTerm, hm]
 
 private theorem exists_aligned {α : Type*} [DecidableEq α] {M : List α}
     (B : List α) (hB : B.Perm M) (τ : List (α × List α)) :
@@ -708,9 +681,7 @@ private theorem cost_le_traceCost {α : Type*} [DecidableEq α] {M : List α}
         (List.mem_append.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl))))
       rw [dite_eq_left hxM]
       have hσ' : ∀ y ∈ (h ++ [x]) ++ σ, y ∈ M := by
-        intro y hy
-        rw [List.append_assoc] at hy
-        exact hσ y hy
+        rwa [← List.append_cons]
       have hh'h : ∀ y ∈ h ++ [x], y ∈ M :=
         fun y hy => hσ' y (List.mem_append.mpr (Or.inl hy))
       have hIH := ih (h ++ [x]) hh'h hσ'
