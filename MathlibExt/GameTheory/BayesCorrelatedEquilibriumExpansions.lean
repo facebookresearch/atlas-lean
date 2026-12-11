@@ -21,7 +21,8 @@ information structure $S$ as the behavior of the Bayes Nash equilibria of $G$ un
 of $S$: the information structures whose signals are pairs of a signal of $S$ and an extra signal,
 with the signals of $S$ distributed as in $S$. A Bayes Nash equilibrium of an expansion induces a
 decision rule of $(G, S)$, the distribution of its actions given the signals of $S$ and the state,
-and the decision rules so induced are exactly the Bayes correlated equilibria of $(G, S)$.
+and the decision rules induced in this way are exactly the Bayes correlated equilibria of
+$(G, S)$.
 
 ## Main results
 
@@ -33,7 +34,7 @@ and the decision rules so induced are exactly the Bayes correlated equilibria of
 * Combinations, expansions, behavioral strategy profiles, Bayes Nash equilibria and induced
   decision rules are helpers (`IsCombination`, `IsExpansion`, `IsStrategyProfile`, `IsBayesNash`,
   `Induces`); the theorem's docstring defines them. A signal of a combination of `S₁` and `S₂` is
-  a pair `(t₁ i, t₂ i)`, so its signal profiles are the dependent functions
+  a pair `(t₁ i, t₂ i)`, and its signal profiles are the dependent functions
   `fun i => (t₁ i, t₂ i)`.
 * As in `IsObedient`, the sums over the other players' actions and signals in a Bayes Nash
   condition run over the action and signal profiles whose `i`-th entries are the given ones.
@@ -399,9 +400,9 @@ and actions of the players other than $i$, $(t_i, t_{-i})$ and $(a_i, a_{-i})$ a
 they form with $t_i$ and $a_i$, and $(a_i', a_{-i})$ replaces $a_i$ by $a_i'$.
 
 An information structure $S^* = (T^*, \pi^*)$ is a combination of $S^1 = (T^1, \pi^1)$ and
-$S^2 = (T^2, \pi^2)$ if $T_i^* = T_i^1 \times T_i^2$ for every player $i$, so that a signal
-profile of $S^*$ is a pair $(t^1, t^2)$ of signal profiles $t^1 = (t_j^1)_j$ of $S^1$ and
-$t^2 = (t_j^2)_j$ of $S^2$, player $j$'s signal being $(t_j^1, t_j^2)$, and $\pi^*$ has the
+$S^2 = (T^2, \pi^2)$ if $T_i^* = T_i^1 \times T_i^2$ for every player $i$, writing a signal
+profile of $S^*$ as a pair $(t^1, t^2)$ of signal profiles $t^1 = (t_j^1)_j$ of $S^1$ and
+$t^2 = (t_j^2)_j$ of $S^2$ (player $j$'s signal being $(t_j^1, t_j^2)$), and $\pi^*$ has the
 marginals $\pi^1$ and $\pi^2$: $\sum_{t^2 \in T^2} \pi^*(t^1, t^2 \mid \theta) =
 \pi^1(t^1 \mid \theta)$ and $\sum_{t^1 \in T^1} \pi^*(t^1, t^2 \mid \theta) =
 \pi^2(t^2 \mid \theta)$ for all $t^1 \in T^1$, $t^2 \in T^2$ and $\theta \in \Theta$; it is an
