@@ -1,6 +1,6 @@
 # $L^2$ Fourier transforms as limits of integrals over balls
 
-Let $f\in L^2(\mathbb R^n;\mathbb C)$ and let $dm$ denote ordinary Lebesgue measure. Write $\mathcal F_2$ and $\mathcal F_2^{-1}$ for the continuous $L^2$ extensions of the forward and inverse Fourier integrals with phases $e^{-ix\cdot\xi}$ and $e^{ix\cdot\xi}$, respectively, and prefactor $(2\pi)^{-n/2}$. For $R>0$ define
+Let $dm$ be ordinary Lebesgue measure on $\mathbb R^n$, and let $f\in L^2(\mathbb R^n,dm;\mathbb C)$. Write $\mathcal F_2$ and $\mathcal F_2^{-1}$ for the mutually inverse linear isometries obtained by extending the Fourier integrals from Schwartz functions (smooth functions all of whose derivatives, including order zero, decay faster than every inverse power). The forward and inverse integrals have phases $e^{-ix\cdot\xi}$ and $e^{ix\cdot\xi}$, respectively, and prefactor $(2\pi)^{-n/2}$. For $R>0$ define
 
 $$
 I_R^\pm(\xi)=(2\pi)^{-n/2}\int_{\{x\in\mathbb R^n:\,|x|\le R\}}
@@ -31,15 +31,16 @@ $$
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Mollification](../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): Driver smooths the truncated input with a compactly supported approximate identity.
 - [L¹ integral upper bound of a character Fourier value](../continuous-character-fourier-integrals/norm-fourier-integral-le-integral-norm.md)
+- [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md): the ordinary transform on the dense test class from which the forward map is extended, after the frequency normalization is matched.
 - [Plancherel inner-product identity on $L^2$](plancherel-inner-product-identity.md): the $L^2$ isometry gives continuity of the two transforms after matching the frequency convention.
 
 ## Expansion
 
-Attach the simultaneous $L^1$ and $L^2$ approximation by smooth compactly supported convolutions that identifies the transform of the truncated input with its ordinary integral in Driver’s proof of Corollary 32.13(2), p. 690.
+Attach Driver’s simultaneous $L^1$ and $L^2$ mollification of the ball cutoff and the almost-everywhere identification of its integral transform with the $L^2$ transform by comparing the uniform and $L^2$ limits of the transformed mollifications (§32.3, proof of Corollary 32.13(2), p. 690).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=704), UC San Diego lecture notes, June 9, 2003, §32.3, Corollary 32.13(1)–(2), equations (32.14)–(32.15) and proof of item 2, printed p. 690; Notation 32.1, p. 683, and §32.1, Definition 32.2, equations (32.2)–(32.3), p. 684.
+- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=704), UC San Diego lecture notes, June 9, 2003, §32.3, Corollary 32.13(1)–(2), equations (32.14)–(32.15) and proof of item 2, printed p. 690; Notation 32.1, p. 683, and §32.1, Definition 32.2, equations (32.2)–(32.3), p. 684. For Schwartz functions see §32.2, Definitions 32.5–32.6, p. 687.
 
 ## Related topics
 
