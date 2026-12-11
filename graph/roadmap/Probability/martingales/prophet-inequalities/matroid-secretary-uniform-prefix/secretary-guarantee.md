@@ -12,6 +12,8 @@ The maximum includes the empty independent set. No independence condition is imp
 
 ## Depends on
 
+- [Matroids](../../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
+- [Probability measures](../../../foundations/probability-measures/is-probability-measure.md)
 - [Secretary rule](../secretary-rule.md)
 - [Secretary experiment](../experiment.md)
 - [Same prefix](../same-prefix.md)
