@@ -22,14 +22,15 @@ import Mathlib.Tactic.Ring
 # Control reproduction number in the SEQAIJR model
 
 The infected coordinates are `(E,Q,A,I,J)`. Their nonlinear incidence differs from
-its disease-free linearization by the susceptible fraction `S/N`. Solving `K V = F`
-gives a next-generation matrix with only one nonzero row, so only its first diagonal
-entry contributes to the spectral radius. Differentiating this entry yields both
-intervention thresholds. No positivity assumption on the quarantine threshold is required.
+its disease-free linearization by the susceptible fraction `S/N`. When the five exit rates are
+nonzero, solving `K V = F` gives a next-generation matrix whose only potentially nonzero row is
+the first. Its spectral radius is the absolute value of its first diagonal entry, `Rc`.
+Differentiating this entry yields both intervention thresholds. No positivity assumption on
+the quarantine threshold is required.
 
 Source: S. S. Nadim, I. Ghosh and J. Chattopadhyay, *Short-term predictions and
-prevention strategies for COVID-19: A model based study*, arXiv:2003.08150,
-system (2.1), §§3.2 and 3.5, <https://arxiv.org/abs/2003.08150>.
+prevention strategies for COVID-19: A model based study*, arXiv:2003.08150v3, p. 7,
+system (2.8); see §§3.2 and 3.5 for the thresholds, <https://arxiv.org/abs/2003.08150v3>.
 -/
 
 @[expose] public section
@@ -38,7 +39,7 @@ namespace Domains.Biology.Epidemiology.SEQAIJRControlReproduction
 
 open Matrix MathlibExt.Biology.Epidemiology
 
-/-- Parameters of system (2.1): recruitment `Λ`, mortality `μ`, transmission `β`, relative
+/-- Parameters of system (2.8): recruitment `Λ`, mortality `μ`, transmission `β`, relative
 infectiousness `rQ,rA,rJ`, quarantine and isolation rates `γ₁,γ₂`, progression rates `k₁,k₂`,
 asymptomatic fraction `p`, recovery rates `σ₁,…,σ₄`, and excess mortality `δ` in isolation.
 The data are real; hypotheses on their values are imposed at the results that use them. -/
@@ -78,7 +79,7 @@ end Parameters
 /-- Infected coordinates `(E,Q,A,I,J)` of a state ordered `(S,E,Q,A,I,J,R)`. -/
 def infected (x : Fin 7 → ℝ) : Fin 5 → ℝ := ![x 1, x 2, x 3, x 4, x 5]
 
-/-- System (2.1), ordered `(S,E,Q,A,I,J,R)`. The incidence is
+/-- System (2.8), ordered `(S,E,Q,A,I,J,R)`. The incidence is
 `L = β S (I + rQ Q + rA A + rJ J)/N`, where `N` sums all seven coordinates. The rates are
 `Λ-L-μS`, `L-aE`, `γ₁E-qQ`, `p k₁E-sA`, `(1-p)k₁E-iI`, `k₂Q+γ₂I-jJ`,
 `σ₁Q+σ₂A+σ₃I+σ₄J-μR`. Division is totalized at zero; the model uses `N > 0`. -/
@@ -171,7 +172,8 @@ end Parameters
 
 /-- The control reproduction formula of §3.2, grouped by paths out of `E`:
 `β [γ₁ (rQ + k₂ rJ/j)/q + p k₁ rA/s + (1-p) k₁ (1+γ₂ rJ/j)/i]/a`.
-Its equality to the next-generation spectral radius is proved below. -/
+With all five exit rates `a,q,s,i,j` nonzero, the next-generation spectral radius is `|Rc|`;
+it equals `Rc` when `Rc ≥ 0`. -/
 noncomputable def Rc (P : Parameters) := P.β * ((P.γ₁ * P.quarantineWeight + P.otherWeight) / P.a)
 
 /-- The five contributions in the order of the source: `Q,A,I`, then the two paths to `J`. -/
@@ -182,8 +184,9 @@ theorem Rc_five_terms (P : Parameters) : Rc P = P.β / P.a *
     div_eq_mul_inv, _root_.mul_inv_rev]
   ring
 
-/-- `F V⁻¹` has only one potentially nonzero row: its entries for `E,Q,A,I,J` are
-`Rc`, `β (rQ+k₂ rJ/j)/q`, `β rA/s`, `β (1+γ₂ rJ/j)/i` and `β rJ/j`. -/
+/-- When all five exit rates `a,q,s,i,j` are nonzero, only the first row of `F V⁻¹` can be
+nonzero. Its entries for `E,Q,A,I,J` are `Rc`, `β (rQ+k₂ rJ/j)/q`, `β rA/s`,
+`β (1+γ₂ rJ/j)/i` and `β rJ/j`. -/
 theorem nextGeneration_eq (P : Parameters) (ha : P.a ≠ 0) (hq : P.q ≠ 0) (hs : P.s ≠ 0)
     (hi : P.i ≠ 0) (hj : P.j ≠ 0) :
     infectionMatrix P * (transferMatrix P)⁻¹ = fun n => if n = 0 then
@@ -256,8 +259,8 @@ theorem R0_eq_Rc (P : Parameters) (ha : 0 < P.a) (hq : 0 < P.q) (hs : 0 < P.s)
 noncomputable def quarantineThreshold (P : Parameters) :=
   P.q / (P.k₁ + P.μ) * P.otherWeight - P.k₂ * (P.rJ / P.j)
 
-/-- The expanded quarantine threshold displayed in §3.5. Its second bracket is a difference,
-not a sum; cancellation of `q` and `k₁+μ` recovers the factored threshold. -/
+/-- When `q ≠ 0` and `k₁ + μ ≠ 0`, the factored quarantine threshold equals the expanded
+formula in §3.5. Its second bracket is a difference, not a sum. -/
 theorem quarantineThreshold_eq (P : Parameters) (hq : P.q ≠ 0) (hb : P.k₁ + P.μ ≠ 0) :
     quarantineThreshold P = P.q / (P.k₁ + P.μ) *
       (P.rA * P.p * P.k₁ / P.s + (1 - P.p) * P.k₁ / P.i) +
