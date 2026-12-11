@@ -10,7 +10,7 @@ on every closed disc centered at $p$ and contained in $U$, with uniform absolute
 
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the plane this means that $u$ is twice continuously real differentiable and its two pure second partial derivatives sum to zero.
 - [Closed Disc](../../not-yet-classified/amr22-problem7040/closed-disc.md): each radius is tested only when the entire closed disc lies in the open set.
-- [Harmonic conjugate](harmonic-conjugate.md): a harmonic conjugate supplies the imaginary part of a holomorphic function with real part $u$.
+- [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform absolute convergence means that the partial sums of the absolute values of the displayed summands are uniformly Cauchy on the closed disc. Equivalently, the supremum over that disc of each such tail tends to zero as its lower index tends to infinity, uniformly in the upper index.
 
 ## Proof depends on
 
@@ -23,5 +23,5 @@ on every closed disc centered at $p$ and contained in $U$, with uniform absolute
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=167), v1.10 (November 5, 2026), §7.1, Proposition 7.1.3(ii), printed p. 167; Definition 7.1.1, p. 165, Proposition 7.1.2 and the real-part calculation on p. 166, and Proposition 7.1.3(i), p. 167.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=167), v1.10 (November 5, 2026), §7.1, Proposition 7.1.3(ii), printed p. 167; Definition 7.1.1, p. 165, Proposition 7.1.2 and the real-part calculation on p. 166, and Proposition 7.1.3(i), p. 167. For uniform absolute convergence see also [§2.3, discussion preceding Proposition 2.3.4, p. 44](https://www.jirka.org/ca/ca.pdf#page=44).
 - Pinned Mathlib: [harmonic functions as real parts on balls](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Harmonic/Analytic.lean#L71-L77), [the complex Taylor expansion on a ball](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/TaylorSeries.lean#L43-L49), and [real analyticity at a harmonic point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Harmonic/Analytic.lean#L139-L144). Real analyticity alone does not assert the displayed pairing or its converse.
