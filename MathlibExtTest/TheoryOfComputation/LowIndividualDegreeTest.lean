@@ -177,7 +177,6 @@ example : ∃ S : (x : Question (ZMod 2) 2) → Answer 1 1 x,
   obtain ⟨S, _, hSaxis, _, _⟩ := hcomplete gtest hdegree_test
   refine ⟨S, ?_⟩
   have h := hSaxis u1 0 0
-  have hχ0 : χtest 0 = 0 := by simp [χtest]
   have hres : lineRestriction (gtest 0) u1 (axisDirection (χtest 0)) =
       Polynomial.C (u1 0) + Polynomial.C ((axisDirection (χtest 0)) 0) * Polynomial.X := by
     simp [lineRestriction, gtest]
