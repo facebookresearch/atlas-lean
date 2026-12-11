@@ -16,6 +16,7 @@ public import MathlibExt.Algebra.Homology.HomCochainComplex
 import MathlibExt.AlgebraicTopology.SingularHomology.SmallChains.TwoSetQuasiIso
 import MathlibExt.AlgebraicTopology.SingularHomology.Subspace.Basic
 import MathlibExt.Algebra.Homology.HomCochainComplexQuasiIso
+import MathlibExt.Algebra.Homology.ShortComplex.ProjectiveSplitting
 import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 
 /-!
@@ -98,16 +99,16 @@ private lemma smallExact : (seq A B).ShortExact := by
 set_option backward.isDefEq.respectTransparency false in
 private lemma union_retraction (S : Set X) (n : ℕ) : Nonempty (SplitMono ((incl S).f n)) := by
   let e := subspaceChainIsoSubcomplex S singularIntegralCoefficients.{u}
-  let r := smallChainProjection singularIntegralCoefficients.{u} (fun _ : Unit => S) n
   let i := smallChainInclusion singularIntegralCoefficients.{u} (fun _ : Unit => S)
   have h : (incl S).f n = e.hom.f n ≫ i.f n :=
     (congrArg (fun f : singularIntegralChainFunctor.obj (TopCat.of S) ⟶
       singularIntegralChainFunctor.obj X => f.f n)
         (subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion S
           singularIntegralCoefficients)).symm
-  refine ⟨⟨r ≫ e.inv.f n, ?_⟩⟩
-  rw [h, Category.assoc, ← Category.assoc (i.f n), smallChainInclusion_comp_projection,
-    Category.id_comp, ← comp_f, e.hom_inv_id, id_f]
+  rw [h]
+  have : IsSplitMono (i.f n) := smallChainInclusion_f_isSplitMono ..
+  have : IsIso (e.hom.f n) := inferInstance
+  exact (inferInstance : IsSplitMono (e.hom.f n ≫ i.f n)).exists_splitMono
 
 -- The cokernel of a split injection is a retract of the middle term.
 private lemma projective_third {S : ShortComplex (ChainComplex AddCommGrpCat.{u} ℕ)}
@@ -116,9 +117,8 @@ private lemma projective_third {S : ShortComplex (ChainComplex AddCommGrpCat.{u}
   let T := S.map (eval AddCommGrpCat (.down ℕ) n)
   have hT : T.ShortExact := hs.map_of_exact _
   let _ : Projective T.X₂ := ht
-  let t := ShortComplex.Splitting.ofExactOfRetraction T hT.exact hr.some.retraction hr.some.id
-    hT.epi_g
-  exact (show Retract T.X₃ T.X₂ from ⟨t.s, T.g, t.s_g⟩).projective
+  have : IsSplitMono T.f := ⟨hr⟩
+  exact hT.projective_X₃
 
 private lemma absProj (n : ℕ) : Projective ((singularIntegralChainFunctor.obj X).X n) :=
   inferInstanceAs (Projective (∐ fun _ : (TopCat.toSSet.obj X) _⦋n⦌ =>
@@ -151,8 +151,7 @@ theorem isIso_cohomology_comparison (hA : IsOpen A) (hB : IsOpen B) (G : AddComm
   have h₁ (k : ℕ) : Projective ((smallRelativeChains A B).X k) := by
     apply projective_third (smallExact A B) k (absProj k)
     let t := (union_retraction (A ∪ B) k).some
-    exact ⟨SplitMono.comp (show SplitMono ((small A B).f k) from
-      ⟨smallChainProjection _ _ k, smallChainInclusion_comp_projection ..⟩) t⟩
+    exact ⟨SplitMono.comp ((smallChainInclusion_f_isSplitMono _ _ k).exists_splitMono.some) t⟩
   have h₂ (k : ℕ) : Projective (((relativeSingularChainFunctor AddCommGrpCat.{u}
     singularIntegralCoefficients.{u}).obj (TopPair.ofSubset (A ∪ B))).X k) :=
     projective_third hf k (absProj k)
@@ -280,7 +279,9 @@ front $p$-face by the value of $b$ on its back $q$-face, in that order. Neither 
 associativity of the coefficient multiplication is needed for this cochain formula.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, p. 206 for the simplex formula and p. 209 for its two-support target. -/
+online edition, §3.2, pp. 206–207 for the simplex formula and the role of a unit, and p. 209
+for its two-support target. Hatcher uses associative ring coefficients; the same cochain formula
+without associativity is derived here. -/
 def cup (a : (relativeChains A).X p ⟶ AddCommGrpCat.of R)
     (b : (relativeChains B).X q ⟶ AddCommGrpCat.of R) :
     (smallRelativeChains A B).X (p + q) ⟶ AddCommGrpCat.of R :=
@@ -343,9 +344,8 @@ abbrev awayLeft (Y : TopCat.{u}) : Set (TopCat.of (X × Y)) := Prod.fst ⁻¹' {
 abbrev awayRight (X : TopCat.{u}) : Set (TopCat.of (X × Y)) := Prod.snd ⁻¹' {y}ᶜ
 
 lemma away_union : awayLeft x Y ∪ awayRight y X = ({(x, y)}ᶜ : Set (X × Y)) := by
-  ext z
-  change z.1 ≠ x ∨ z.2 ≠ y ↔ z ≠ (x, y)
-  exact (not_and_or).symm.trans (not_congr (Prod.ext_iff (x := z) (y := (x, y))).symm)
+  simpa only [Set.singleton_prod_singleton, Set.prod_univ, Set.univ_prod] using
+    (Set.compl_prod_eq_union ({x} : Set X) ({y} : Set Y)).symm
 
 private def projectPair {D T : TopCat.{u}} (f : D ⟶ T) (S : Set T) :
     TopPair.ofSubset (X := D) (f ⁻¹' S) ⟶ TopPair.ofSubset S :=
@@ -355,12 +355,14 @@ private def projectPair {D T : TopCat.{u}} (f : D ⟶ T) (S : Set T) :
 topological spaces. For ring-valued cochains of degrees $p,q$ on the pairs
 $(X,X\setminus\{x\})$ and $(Y,Y\setminus\{y\})$, pull back along the projections and take
 the cup cochain. This gives a degree-$(p+q)$ cochain on $X\times Y$ modulo the chains in
-$(X\setminus\{x\})\times Y$ and those in $X\times(Y\setminus\{y\})$.
+$(X\setminus\{x\})\times Y$ and those in $X\times(Y\setminus\{y\})$. The coefficient
+multiplication need not be unital or associative.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, pp. 209–210 for relative products and proof of Theorem 3.19, p. 221,
-for the local product in the coordinate chart. The cochain formula for pointed spaces is
-derived here. -/
+online edition, §3.2, pp. 209–210 for relative cup products, p. 218 for the relative exterior
+product on cohomology of CW pairs, and proof of Theorem 3.19, p. 221, for the local product in
+the coordinate chart. The cochain formula for arbitrary punctured pairs with possibly
+nonassociative coefficients is derived here. -/
 def localCross (a : (relativeChains ({x}ᶜ : Set X)).X p ⟶ AddCommGrpCat.of R)
     (b : (relativeChains ({y}ᶜ : Set Y)).X q ⟶ AddCommGrpCat.of R) :
     (smallRelativeChains (awayLeft x Y) (awayRight y X)).X (p + q) ⟶ AddCommGrpCat.of R :=
