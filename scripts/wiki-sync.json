@@ -186064,6 +186064,7 @@
 "SimpleGraph.IsPerfectEliminationOrder": "759824a76a07a6a4",
 "SimpleGraph.IsPhiCenter": "49134272b686a706",
 "SimpleGraph.IsPlanar": "cca73dd488139802",
+"SimpleGraph.IsPlanar.degree_sum_bounds": "73e32bde2925d68a",
 "SimpleGraph.IsQuasiTree": "68c49028044d4ba8",
 "SimpleGraph.IsRainbow": "2853debd2112ebd9",
 "SimpleGraph.IsRamanujan": "4b447594f594e346",
