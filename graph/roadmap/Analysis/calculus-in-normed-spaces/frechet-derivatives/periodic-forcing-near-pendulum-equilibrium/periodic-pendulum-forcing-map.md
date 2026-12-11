@@ -11,6 +11,9 @@ $$
 - [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): for each continuous function or derivative here, the supremum on $[0,T]$ is finite.
+- [Periodic function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Periodic.lean#L43 "Function.Periodic"): $T$ is a period, not necessarily the least one.
+- [Real sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L73 "Real.sin"): applied pointwise to the real angle.
 
 ## Sources
 

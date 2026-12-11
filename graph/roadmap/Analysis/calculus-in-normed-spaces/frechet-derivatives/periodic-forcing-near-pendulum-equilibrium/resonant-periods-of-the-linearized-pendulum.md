@@ -17,10 +17,12 @@ Here isomorphism means that the bounded linear map is bijective and has a bounde
 
 - [Nonresonant forced oscillator](../../../ordinary-differential-equations/exists-unique-periodic-solution-and-is-b.md): this is the nonresonant direction after changing the period to $2\pi$; it does not assert the resonant obstruction.
 - [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): at $m=k=A=1$, cosine is a nonzero homogeneous solution.
+- [Periodicity of real cosine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L312 "Real.cos_periodic") and [natural multiples of a period](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Periodic.lean#L129 "Function.Periodic.nat_mul"): this same solution lies in the kernel for every excluded $T$.
 
 ## Expansion
 
-Attach the change from period $T$ to period $2\pi$ for the nonresonant linear equation, and the periodic homogeneous solutions at the excluded periods in Example 13.21, p. 398.
+Attach the period-rescaling step for the nonresonant direction of Example 13.21, p. 398, and the completeness of its periodic spaces with the interval norms of Examples 5.3–5.4, p. 92.
 
 ## Sources
 
