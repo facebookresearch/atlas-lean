@@ -10,6 +10,8 @@ $$
 
 - [Mass-weighted kernel potential](mass-weighted-potential.md)
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

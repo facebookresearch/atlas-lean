@@ -19,6 +19,13 @@ $$
 ## Depends on
 
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Standard Gaussian test matrix](../../../../LinearAlgebra/matrix-decompositions/randomized-range-finder/frobenius-error/gaussian-matrix-law.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
 
 ## Proof depends on
 

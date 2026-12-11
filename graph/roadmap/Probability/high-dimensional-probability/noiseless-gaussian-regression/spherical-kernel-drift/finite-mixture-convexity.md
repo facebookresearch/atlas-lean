@@ -11,6 +11,8 @@ Zero weights are allowed.
 ## Depends on
 
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Expansion
 

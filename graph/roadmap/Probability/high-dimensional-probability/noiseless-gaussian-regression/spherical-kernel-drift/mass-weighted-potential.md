@@ -11,6 +11,7 @@ where $t_{\mathbb R}$ is the real projection of an extended nonnegative real $t$
 ## Depends on
 
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 
 ## Sources
 

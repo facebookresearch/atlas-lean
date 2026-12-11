@@ -1,6 +1,6 @@
 # Spherical kernel-potential drift for actual Gaussian rows
 
-For every sufficiently large dimension $d$, a block of $\lfloor d/16\rfloor$ standard Gaussian rows with their exact labels, processed by any measurable finite-state transition rule into $N\ge1$ states with $\log N\le d^2$, raises the state-averaged [spherical kernel potential](../models/gaussian-block-spherical-potential.md) of a signal–state law with spherical signal marginal by at most $Cd$, for an absolute $C$.
+For every sufficiently large dimension $d$, let the joint probability law of the signal and the incoming state have spherical signal marginal. If both state spaces have at most $N\ge1$ states with $\log N\le d^2$, then a fresh block of $\lfloor d/16\rfloor$ independent standard Gaussian rows, independent of the signal and incoming state, together with its exact labels, raises the state-averaged [spherical kernel potential](../models/gaussian-block-spherical-potential.md) by at most $Cd$ under any measurable randomized transition rule using the incoming state, rows and labels. The constant $C$ is absolute.
 
 ## Idea
 

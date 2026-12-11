@@ -6,6 +6,9 @@ Use block rules from the [spherical potential model](../models/gaussian-block-sp
 
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
 - [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Standard Gaussian test matrix](../../../../LinearAlgebra/matrix-decompositions/randomized-range-finder/frobenius-error/gaussian-matrix-law.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 

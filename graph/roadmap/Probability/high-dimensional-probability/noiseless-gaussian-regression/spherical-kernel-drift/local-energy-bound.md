@@ -13,6 +13,9 @@ where $\log(1/a)$ is read as $0$ when $a=0$.
 - [Mass-weighted kernel potential](mass-weighted-potential.md)
 - [Row-averaged response of a local transition rule](row-averaged-response.md)
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Expansion
 

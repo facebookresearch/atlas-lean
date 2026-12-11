@@ -6,6 +6,12 @@ Use the outgoing law $\mu'$ of a block rule from the [spherical potential model]
 
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
 - [Row slices of a block rule](row-slice.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+
+## Proof depends on
+
+- [State Component apply](../state-component-apply.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Sources
 

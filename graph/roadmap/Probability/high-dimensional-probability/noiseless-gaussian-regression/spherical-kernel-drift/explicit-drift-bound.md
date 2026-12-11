@@ -13,6 +13,9 @@ No bound on $N$ in terms of $d$ is assumed.
 ## Depends on
 
 - [Spherical kernel potential and outgoing posterior laws](../models/gaussian-block-spherical-potential.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
