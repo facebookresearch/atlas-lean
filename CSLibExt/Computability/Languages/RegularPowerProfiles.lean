@@ -27,9 +27,11 @@ $\mathcal F$ be any family of subsets of the natural numbers. The words $w$ for 
 $\{k\ge 0:w^k\in L\}$ belongs to $\mathcal F$ form a regular language. The zeroth power
 of a word is the empty word. There is no effectiveness assumption on $\mathcal F$.
 
-Source: J. Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 10(a–f), pp. 20–21, for the specified conditions on
-exponents over a finite alphabet; the arbitrary family and alphabet are proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 10(a–f), pp. 20–21,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity for six particular conditions on the exponents over a finite alphabet. Quantification
+over an arbitrary family of exponent profiles and arbitrary alphabet is proved here. -/
 theorem IsRegular.power_profile {α : Type*} {L : Language α} (h : L.IsRegular)
     (F : Set (Set ℕ)) :
     Language.IsRegular {w : List α | {k : ℕ | ((FreeMonoid.ofList w) ^ k).toList ∈ L} ∈ F} := by
@@ -52,9 +54,11 @@ theorem IsRegular.power_profile {α : Type*} {L : Language α} (h : L.IsRegular)
 and a fixed set $N$ of nonnegative integers, the language of words $w$ for which $w^k\in L$
 for at least one $k\in N$ is regular. The set $N$ need not be finite or computable.
 
-Source: J. Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 10(f), p. 21, for finite alphabets; the general form is
-proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 10(f), p. 21,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for a
+regular root language for every fixed set of nonnegative exponents and explicitly does not require
+an effective automaton construction. The arbitrary-alphabet proof is given here. -/
 theorem IsRegular.exists_power_mem {α : Type*} {L : Language α} (h : L.IsRegular) (N : Set ℕ) :
     Language.IsRegular {w : List α | ∃ k ∈ N, ((FreeMonoid.ofList w) ^ k).toList ∈ L} :=
   IsRegular.power_profile h {S | ∃ k ∈ N, k ∈ S}
