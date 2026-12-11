@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.ODE.SublinearExtinction
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.NormNum
 
 open MathlibExt.Analysis.ODE Set
@@ -35,5 +36,5 @@ example : ∃ T ∈ Ioc (0 : ℝ) 1, (1 - T) ^ 2 = 0 ∧ ∀ s ∈ Ico 0 T, 0 < 
       refine ⟨_, ((hasDerivAt_id t).const_sub 1).pow 2, ?_⟩
       rw [← Real.sqrt_eq_rpow, Real.sqrt_sq (sub_nonneg.mpr ht.le)]
       exact le_of_eq (by ring))
-  norm_num at h
+  norm_num at h ⊢
   exact h

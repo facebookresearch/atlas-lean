@@ -28,7 +28,11 @@ open Set
 namespace MathlibExt.Analysis.ODE
 
 /-- **Power estimate before the first zero.**
-For `r < 1`, real `c` and `t > 0`, let `x` be continuous and strictly positive on `[0,t]`.
+Let `c` be real.
+Assume `r < 1`.
+Assume `t > 0`.
+Suppose `x` is continuous on `[0,t]`.
+Suppose `x` is strictly positive on `[0,t]`.
 At each interior time suppose `x` has a derivative `v ≤ -c x^r`.
 Then `x(t)^(1-r) ≤ x(0)^(1-r) - (1-r)c t`.
 
@@ -64,10 +68,13 @@ theorem rpow_le_of_deriv_le_neg_mul_rpow {x : ℝ → ℝ} {r c t : ℝ} (hr : r
   linarith
 
 /-- **Existence and explicit deadline for the first zero.**
-Suppose `r < 1`, `c > 0`, `x(0) > 0`, and `x` is continuous on the nonnegative half-line.
-At any `t > 0` for which `x` has been strictly positive on `[0,t]`, suppose `x` has a
-derivative `v ≤ -c x(t)^r`. Then some `0 < T ≤ x(0)^(1-r)/((1-r)c)` is the first
-zero: `x(T)=0` and `x(s)>0` for `0 ≤ s < T`.
+Assume `r < 1`.
+Assume `c > 0`.
+Assume `x(0) > 0`.
+Suppose `x` is continuous on the nonnegative half-line.
+At each `t > 0` for which `x` is strictly positive throughout `[0,t]`, suppose it has a
+derivative `v ≤ -c x(t)^r`. Then there is a first zero `0 < T ≤ x(0)^(1-r)/((1-r)c)`:
+`x(T)=0` and `x(s)>0` for `0 ≤ s < T`.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, *Aggregation as a Double-Edged Sword: Fear,
 Allee Effects, and Finite-Time Collapse*, arXiv:2606.17586v1, Theorem 6.2;
@@ -111,7 +118,9 @@ theorem exists_first_zero_of_deriv_le_neg_mul_rpow {x : ℝ → ℝ} {r c : ℝ}
 
 /-- **Strict decrease of the extinction deadline with the loss coefficient.**
 Let `u > 0` be the initial value.
-Suppose `r < 1` and `0 < c₁ < c₂`.
+Assume `r < 1`.
+Assume `c₁ > 0`.
+Suppose `c₁ < c₂`.
 Then `u^(1-r)/((1-r)c₂)` is strictly smaller than the deadline with coefficient `c₁`.
 
 Sources: derived from the bound of K. Antwi-Fordjour and E. M. Takyi,
@@ -123,8 +132,11 @@ theorem sublinear_deadline_lt_of_lt_coefficient {u r c₁ c₂ : ℝ} (hu : 0 < 
     (mul_lt_mul_of_pos_left h (sub_pos.mpr hr))
 
 /-- **Strict increase of the extinction deadline with the exponent at low density.**
-Let the initial value satisfy `0 < u ≤ 1`.
-Suppose `c > 0` and `r₁ < r₂ < 1`.
+Let `0 < u` be the initial value.
+Assume `u ≤ 1`.
+Assume `c > 0`.
+Suppose `r₁ < r₂`.
+Suppose `r₂ < 1`.
 Then `u^(1-r₁)/((1-r₁)c)` is strictly smaller than the deadline for `r₂`.
 
 Sources: derived from the bound of K. Antwi-Fordjour and E. M. Takyi,

@@ -68,9 +68,11 @@ structure Parameters where
   r_lt_one : r < 1
 
 /-- **Fear–Allee vector field.**
-For model parameters and real inputs `(s,i,p)`, set `B = b s(1-(s+i)/K)(s-L)/(1+k₁p)`,
-`F = e s i/(1+k₂p)`. The three rates are `B-d₀s^r p-F`, `F-d₁ip-a₁i`, and
-`d₂s^r p+d₃ip-a₂p`. Their biological domain is the nonnegative orthant.
+Fix model parameters (strictly positive rates and capacity, `0 < r < 1`, and real `L`).
+For real inputs `(s,i,p)`, set `B = b s(1-(s+i)/K)(s-L)/(1+k₁p)` and `F = e s i/(1+k₂p)`.
+The three rates are `B-d₀s^r p-F`, `F-d₁ip-a₁i`, and `d₂s^r p+d₃ip-a₂p`.
+On the biological nonnegative orthant the denominators are positive; outside it division is
+Lean's totalized real division and `s^r` is its real power.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104, equation (2.1). -/
 noncomputable def rates (q : Parameters) (s i p : ℝ) : ℝ × ℝ × ℝ :=
@@ -99,8 +101,11 @@ private theorem nonneg_coordinate {x v : ℝ → ℝ} (hd : ∀ t, 0 ≤ t → H
   simpa using h
 
 /-- **Nonnegative orthant invariance.**
-For model parameters and a solution with all three coordinates initially nonnegative,
-all three coordinates remain nonnegative at every `t ≥ 0`.
+Fix model parameters and a solution of the positive-part extension of (2.1).
+Assume `S(0) ≥ 0`.
+Assume `I(0) ≥ 0`.
+Assume `P(0) ≥ 0`.
+At every `t ≥ 0`, all three coordinates are nonnegative.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104, Theorem 2.1. -/
 theorem nonneg {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution q S I P)
@@ -122,9 +127,16 @@ private theorem den_pos {k p : ℝ} (hk : 0 < k) (hp : 0 ≤ p) : 0 < 1 + k * p 
   add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le hp)
 
 /-- **Finite-time extinction of susceptible prey under sustained predator pressure.**
-For model parameters and a solution let `S(0)>0`, `I(0),P(0)≥0` and `p₀>0`.
-As long as `S` has remained positive on `[0,t]`, suppose `S(t)<L`, `S(t)+I(t)≤K`, and
-`P(t)≥p₀`. There is a first zero `0<T≤S(0)^(1-r)/((1-r)d₀p₀)`; `S` is positive on `[0,T)`.
+Fix model parameters and a solution of the positive-part extension of (2.1).
+Assume `S(0) > 0`.
+Assume `I(0) ≥ 0`.
+Assume `P(0) ≥ 0`.
+Fix `p₀ > 0`.
+For every `t ≥ 0` at which `S` has remained positive on `[0,t]`, assume:
+* `S(t) < L`;
+* `S(t) + I(t) ≤ K`;
+* `P(t) ≥ p₀`.
+There is a first zero `0 < T ≤ S(0)^(1-r)/((1-r)d₀p₀)`; `S` is positive on `[0,T)`.
 No lower bound on predator density is imposed after that first zero.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, *Aggregation as a Double-Edged Sword: Fear,
@@ -168,10 +180,17 @@ private lemma birth_le {q : Parameters} {s i p : ℝ} (hs : 0 ≤ s) (hi : 0 ≤
        _ = _ := by ring
 
 /-- **Weak-Allee bounds for arbitrary nonnegative initial densities.**
-For a solution with nonnegative initial state, `L ≤ 0`, `d₂ ≤ d₀`, `d₃ ≤ d₁`, and
-`0 < μ ≤ min(a₁,a₂)`, put `B=max(S(0),K)` and take `M` to be the supremum of
-`b s(s-L) max(1-s/K,0)+μs` on `[0,B]`. At every `t≥0`, `S(t)≤B` and
-`S(t)+I(t)+P(t)≤max(S(0)+I(0)+P(0),M/μ)`.
+Fix model parameters and a solution of the positive-part extension of (2.1).
+Assume `S(0) ≥ 0`.
+Assume `I(0) ≥ 0`.
+Assume `P(0) ≥ 0`.
+Assume `L ≤ 0`.
+Assume `d₂ ≤ d₀`.
+Assume `d₃ ≤ d₁`.
+Let `μ > 0`.
+Assume `μ ≤ min(a₁,a₂)`.
+At every `t ≥ 0`, `S(t) ≤ B` and `S(t)+I(t)+P(t) ≤ max(S(0)+I(0)+P(0), M/μ)`, where
+`B=max(S(0),K)` and `M` is the supremum of `b s(s-L) max(1-s/K,0)+μs` on `[0,B]`.
 
 Sources: derived here from equation (2.1) of K. Antwi-Fordjour and E. M. Takyi,
 doi:10.3934/mbe.2026104. Compare arXiv:2606.17586v1, Theorem 2.2; this estimate uses `L≤0`
@@ -235,10 +254,12 @@ theorem susceptibleAxis_equilibria (q : Parameters) (s : ℝ) :
   simp [rates, mul_eq_zero, q.b_pos.ne', hk, sub_eq_zero, or_assoc]
 
 /-- **Nullclines for equilibria off the susceptible-only axis.**
-For model parameters, real `s,i` and `p≥0`, all rates vanish precisely when
-birth equals the two susceptible losses, `i=0` or `s=(d₁p+a₁)(1+k₂p)/e`, and `p=0` or
-`s^r=(a₂-d₃i)/d₂`. This description includes the predator-free, infectious-free and
-coexistence cases without dividing by a population that may vanish.
+Fix model parameters and real `s,i,p`.
+Assume `p ≥ 0`.
+All three rates vanish precisely when birth equals the two susceptible losses,
+`i=0` or `s=(d₁p+a₁)(1+k₂p)/e`, and `p=0` or `s^r=(a₂-d₃i)/d₂`.
+This includes the predator-free, infectious-free and coexistence cases without dividing by a
+population that may vanish.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104, equations (3.1)–(3.3);
 the factorized characterization is derived here. -/
@@ -292,8 +313,13 @@ private theorem absorbed {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution 
     linarith only [hcomp, hi, hp]
 
 /-- **Cascade after susceptible extinction.**
-For model parameters, a solution with nonnegative initial coordinates, and `T≥0` with `S(T)=0`,
-`S(t)=0` for every `t≥T`, while both `I(t)` and `P(t)` tend to zero as `t→∞`.
+Fix model parameters and a solution of the positive-part extension of (2.1).
+Assume `S(0) ≥ 0`.
+Assume `I(0) ≥ 0`.
+Assume `P(0) ≥ 0`.
+Let `T ≥ 0`.
+Suppose `S(T)=0`.
+Then `S(t)=0` for every `t≥T`, while both `I(t)` and `P(t)` tend to zero as `t→∞`.
 These last two limits are asymptotic, not assertions of finite-time extinction.
 
 Sources: K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104, Theorem 4.1,
@@ -328,10 +354,13 @@ theorem cascade_after_first_zero {q : Parameters} {S I P : ℝ → ℝ} (h : IsS
     linarith only [hx]
 
 /-- **An unbounded solution on the predator-free face.**
-For model parameters with `L=K+Ke/b` and `eK>a₁`, and any `i₀>0`, the trajectories
-`S(t)=K`, `I(t)=i₀ exp((eK-a₁)t)`, `P(t)=0` solve the system, and `I` tends to infinity.
-In particular, strong-Allee boundedness for arbitrary nonnegative data does not follow from
-attack and conversion rate inequalities. The initial prey sum here exceeds capacity.
+Fix model parameters.
+Suppose `L=K+Ke/b`.
+Suppose `eK>a₁`.
+Choose `i₀>0`.
+The trajectories `S(t)=K`, `I(t)=i₀ exp((eK-a₁)t)`, `P(t)=0` solve the system, and `I`
+tends to infinity. Thus the weak-Allee bound cannot in general be extended to strong Allee
+effects and arbitrary nonnegative initial data. The initial prey sum here exceeds capacity.
 
 Sources: derived here from K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104,
 equation (2.1); the example is outside the initial-data hypothesis of published Theorem 2.2. -/
@@ -352,11 +381,12 @@ theorem unbounded_predatorFree_solution (q : Parameters) (hL : q.L = q.K + q.K *
     refine ⟨(hasDerivAt_const t q.K).congr_deriv ?_, ?_, (hasDerivAt_const t 0).congr_deriv ?_⟩
     · rw [hL]
       field_simp [q.K_pos.ne', q.b_pos.ne']
-      <;> ring
+      ring
     · apply ((((hasDerivAt_id t).const_mul g).exp).const_mul i₀).congr_deriv
       dsimp [I, g]
       ring
     · ring
-  · exact (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop (sub_pos.mpr hg))).const_mul_atTop hi
+  · exact (Real.tendsto_exp_atTop.comp
+      (tendsto_id.const_mul_atTop (sub_pos.mpr hg))).const_mul_atTop hi
 
 end FearAlleeSIP
