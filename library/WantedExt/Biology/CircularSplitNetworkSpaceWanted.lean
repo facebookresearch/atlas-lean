@@ -51,13 +51,6 @@ theorem_wanted kalmanson_iff_splitDistance {n : ℕ} (π : CircularOrder n)
     IsKalmanson π d ↔ ∃ w : Split n → ℝ,
       (∀ s, 0 ≤ w s ∧ (0 < w s → Displays π s.val)) ∧ d = splitDistance w
 
-/-- For at least three taxa, the chamber of any order has exactly the number of
-internal diagonals of its polygon.
-
-Source: Devadoss and Petti, <https://arxiv.org/abs/1607.06978v1>, §3.2 and Proposition 4. -/
-theorem_wanted card_chamber {n : ℕ} (hn : 2 ≤ n) (π : CircularOrder n) :
-    (chamber π).card = diagonalCount n
-
 /-- With at least four taxa the normalized network space is path connected. It is
 realized by the simplicial complex whose nonempty faces are the images of circular
 split sets in the standard basis. The largest face size is the diagonal count, so
