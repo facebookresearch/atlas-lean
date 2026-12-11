@@ -17,7 +17,7 @@ where $0^0 = 1$, so that for an equation without variables the bound reads $2^{q
 ## Proof depends on
 
 - [Soundness and completeness of recompression](../recompression/recompression-is-sound-and-complete.md)
-- [Size of minimal natural solutions of linear Diophantine systems](minimal-solutions-of-linear-diophantine-systems.md)
+- [Coefficient bound for minimal positive solutions](coefficient-bound-for-minimal-positive-solutions.md)
 
 ## Expansion
 

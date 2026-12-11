@@ -18,7 +18,7 @@ Equivalently, every word equation of size $n$ that has a nonerasing solution has
 ## Proof depends on
 
 - [p-stable normal form of a word](p-stable-normal-form.md)
-- [Size of minimal natural solutions of linear Diophantine systems](minimal-solutions-of-linear-diophantine-systems.md)
+- [Coefficient bound for minimal positive solutions](coefficient-bound-for-minimal-positive-solutions.md)
 
 ## Expansion
 
