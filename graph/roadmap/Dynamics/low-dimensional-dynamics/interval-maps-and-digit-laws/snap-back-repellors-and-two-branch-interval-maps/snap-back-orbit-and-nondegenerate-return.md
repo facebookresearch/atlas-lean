@@ -1,12 +1,13 @@
 # Snap-back orbit and nondegenerate return
 
-Let $p$ be a hyperbolic repellor of $f:I\to I$ and choose a closed expanding neighborhood $W$ with inverse branch $g:f(W)\to W$ fixing $p$. A snap-back return is specified by a point $q\in W$, distinct from $p$, and a positive integer $\ell$ such that $f^\ell(q)=p$. Its homoclinic orbit consists of the forward iterates $f^j(q)$ for $j\ge0$ and the chosen preimages $g^j(q)$ for $j\ge1$. The return is nondegenerate when $(f^\ell)'(q)\ne0$.
+Let $p$ be a hyperbolic repellor of $f:I\to I$. Take a closed interval neighborhood $W$ of $p$ on which $|f'|\ge\alpha>1$, with $W\subseteq f(W)$, and write $g:f(W)\to W$ for the inverse of $f|_W$. A snap-back return to $p$ is specified by $q\in W\setminus\{p\}$ and an integer $\ell\ge1$ with $f^\ell(q)=p$. Its orbit uses the forward iterates of $q$ under $f$ and the points $g^j(q)$ for $j\ge1$ on the backward branch. The return is nondegenerate if $(f^\ell)'(q)\ne0$.
 
 ## Depends on
 
 - [Hyperbolic repellor of an interval map](hyperbolic-repellor-of-an-interval-map.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Contracting map](../../../../Analysis/fixed-point-theory/banach-contraction-principle/contracting-with.md)
+- [Forward orbit](../../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md): iterates of the self-map include the starting point; the backward part here uses the chosen inverse branch.
 
 ## Sources
 

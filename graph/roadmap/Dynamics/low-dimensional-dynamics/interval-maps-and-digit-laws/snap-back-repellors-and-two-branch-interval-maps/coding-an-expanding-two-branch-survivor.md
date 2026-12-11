@@ -18,10 +18,11 @@ $$
 ## Proof depends on
 
 - [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): in a fixed compact branch interval the nested nonempty closed itinerary intervals have nonempty intersection, by applying the finite-subcover property to their complements.
 
 ## Expansion
 
-Attach the nested inverse intervals with diameters tending to zero and the resulting continuity of the itinerary and its inverse, as in the proof of Theorem 11.23, §11.7, pp. 312–313, referring back to the coding argument in §11.4, p. 301.
+Attach the inverse-branch cylinders for finite words, their shrinking diameters giving uniqueness of the point in each intersection, and the continuity of coding and decoding from finite prefixes (§11.7, pp. 312–313; §11.4, p. 301).
 
 ## Sources
 
