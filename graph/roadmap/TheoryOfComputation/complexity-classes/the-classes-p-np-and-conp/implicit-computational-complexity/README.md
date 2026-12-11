@@ -23,4 +23,5 @@
 - [A machine move permutes a complete six-block window](safe-transition-on-encoded-configurations.md)
 - [Iterating a safe step by the length of a normal input](linear-safe-iteration-of-machine-transitions.md)
 - [Numeric output of an encoded final configuration](extracting-a-binary-output-from-a-configuration.md)
+- [Realizing the encoded Turing-machine simulation in BC±](realizing-the-encoded-machine-simulation-in-bc-plus-minus.md)
 - [BC± characterizes unary polynomial-time functions](unary-polynomial-time-characterization-by-bc-plus-minus.md)
