@@ -127,9 +127,9 @@ operation whose depth is at most the depth of that output. Keep the relative ord
 operations and reconnect their arguments and the output using their new indices. This need
 not delete an unused gate on a shallow layer.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.15, p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The construction here works over an arbitrary gate signature. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pruning by the depth of the designated
+output wire is defined here. -/
 public def Circuit.pruneToOutput (c : Circuit σ n 1) : Circuit σ n 1 :=
   let s := cut (c.outputDepths 0) c.program
   ⟨s.program, fun _ => s.wire (c.outputs 0) le_rfl⟩
@@ -139,9 +139,9 @@ trimmed circuit uses at most as many gates. Its output keeps its original depth,
 maximum over *all* remaining gate depths equals that depth. Both circuits evaluate identically
 on every input for any interpretation of their common signature.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 3.15, p. 157, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The Boolean exercise is the special case of Boolean gates with their usual interpretation. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Preservation of the computed function and
+output depth under pruning, with the stated size and depth bounds, is proved here. -/
 public theorem Circuit.pruneToOutput_spec (c : Circuit σ n 1) (I : Interpretation σ U) :
     c.pruneToOutput.size ≤ c.size ∧ c.pruneToOutput.eval I = c.eval I ∧
     c.pruneToOutput.outputDepths 0 = c.outputDepths 0 ∧
