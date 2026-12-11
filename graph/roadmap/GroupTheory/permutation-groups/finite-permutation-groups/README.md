@@ -14,6 +14,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Poles of group actions](poles-of-group-actions/README.md)
 - [Regular orbits of linear groups](regular-orbits-of-linear-groups/README.md)
 - [Suborbits of primitive groups](suborbits-of-primitive-groups/README.md)
+- [Wreath products and primitive actions](wreath-products-primitive-actions/README.md)
 - [A subgroup stabilizing a subset has order dividing its size](card-stabilizer-dvd-card.md)
 - [Burnside's lemma with a uniform fixed-point count](card-add-mul-card-sub-one-eq-card-orbits.md)
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)
@@ -21,5 +22,4 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 
 ## In Mathlib
 
-- [Burnside's lemma: counting orbits by fixed points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L267 "MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group")
 - [Class formula for a finite group acting on a finite set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/CardCommute.lean#L48 "MulAction.card_eq_sum_card_group_div_card_stabilizer'")

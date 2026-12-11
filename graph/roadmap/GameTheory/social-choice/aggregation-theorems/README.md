@@ -9,6 +9,7 @@ Theorems on aggregating many individual inputs into one collective outcome: the 
 - [Judgement aggregation in many-valued logic](judgement-aggregation-in-many-valued-logic/README.md)
 - [Majority cycles in large electorates](majority-cycles-in-large-electorates/README.md)
 - [Inductive reduction of Arrow's theorem](arrow-inductive-reduction/README.md)
+- [The probability that a random coalition wins, as a finite sum](win-prob-eq-sum.md)
 - [Formula](formula.md)
 - [Literal](literal.md)
 - [Atoms](atoms.md)

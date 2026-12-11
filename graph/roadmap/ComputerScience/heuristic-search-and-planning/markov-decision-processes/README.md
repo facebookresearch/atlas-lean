@@ -57,6 +57,8 @@ Markov decision processes and the algorithms that solve them, including finite-h
 - [Marginal consistency](sum-law-succ-to-real.md)
 - [Marginal consistency](map-fst-law-succ.md)
 - [Stationary deterministic policies embed with their values](discounted-value-of-stationary.md)
+- [Law of the infinite trajectory of a history-dependent policy](trajectory-measure.md)
+- [Finite-dimensional marginals of the law of the infinite trajectory](trajectory-measure-of-trajectory-eq.md)
 - [Markov decision process with state rewards](state-reward-mdp.md)
 - [State reward](state-reward.md)
 - [Deterministic state-history scheduler](scheduler.md)
