@@ -193,7 +193,7 @@ theorem exact_system {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
     simp only [jump_apply, ↓reduceIte, hi, ite_eq_left hk, sum_mix] at row
     exact row
   · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (false, ix m (k + 1))
-    simp only [jump_apply, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ, ite_true,
+    simp only [jump_apply, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ,
       Nat.add_sub_cancel, sum_mix] at row
     exact row
 
@@ -304,10 +304,10 @@ private theorem flip_error {z x a d B : ℝ} (hz : 0 < z) (hx : x ∈ Set.Icc (0
   let W := 1 - z + x * (z * a)
   let D := 1 + z * d
   let A := 1 + z * a
-  have eA : |A - 1| ≤ B * z := by simpa [A, abs_mul, abs_of_pos hz, mul_comm] using
-    mul_le_mul_of_nonneg_right ha hz.le
-  have eD : |D - 1| ≤ B * z := by simpa [D, abs_mul, abs_of_pos hz, mul_comm] using
-    mul_le_mul_of_nonneg_right hd hz.le
+  have eA : |A - 1| ≤ B * z := by
+    simpa [A, abs_mul, abs_of_pos hz, mul_comm] using (mul_le_mul_of_nonneg_right ha hz.le)
+  have eD : |D - 1| ≤ B * z := by
+    simpa [D, abs_mul, abs_of_pos hz, mul_comm] using (mul_le_mul_of_nonneg_right hd hz.le)
   have eW : |W - 1| ≤ (B + 1) * z := by
     have he : W - 1 = -z + x * (z * a) := by dsimp [W]; ring
     have h := abs_add_le (-z) (x * (z * a))
@@ -376,7 +376,7 @@ differs from `f(k/N)+g(k/N)/N` by at most `C/N`. Fitnesses are `1+ψᵢ/N`, henc
 sufficiently large `N`. The bound is simultaneous in state and centre type, i.e. in sup norm.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, Theorem 1; the discrete stability proof
 here also covers continuous profiles. -/
-theorem uniform_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
+private theorem eventual_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
     (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ m : ℕ in atTop,
       ∀ k ≤ m, ∀ b, let z := mesh m; let x := (k : ℝ) * z
         |fixation ψ₁ ψ₂ m b k - (leading z b x + z * corrector ψ₁ ψ₂ z b x)| ≤ C * z := by
@@ -452,6 +452,61 @@ theorem uniform_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn �
     -(z * corrector ψ₁ ψ₂ z b (k * z)) by ring, abs_neg, abs_mul, abs_of_pos hz] at ht
   nlinarith [mul_le_mul_of_nonneg_left (hg z ⟨hz.le, hz1⟩ _ (grid hk) b) hz.le]
 
+/-- **Uniform ODE approximation for the death-birth fixation vector on a star.**
+Fix real birth and death selection profiles continuous on `[0,1]` (in particular, smooth profiles
+as in the source). There is a single `C>0` for every star size `N=m+1` for which both relative
+fitnesses `1+ψᵢ(t)/N` are positive on `[0,1]`. For every `k≤m`, in either centre state, the
+absolute error between the exact fixation probability and `f(k/N)+g(k/N)/N` is at most `C/N`.
+Thus the estimate holds in the sup norm over all `2N` states. Here `f` and `g` are the explicit
+boundary-value solutions in `backward_ode`.
+Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, Theorem 1 and Appendix A; proved here by
+a coupled finite-difference estimate which only requires continuity of the selection profiles. -/
+theorem uniform_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
+    (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) : ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ,
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < 1 + mesh m * ψ₁ t ∧ 0 < 1 + mesh m * ψ₂ t) →
+      ∀ k ≤ m, ∀ b, let z := mesh m; let x := (k : ℝ) * z
+        |fixation ψ₁ ψ₂ m b k - (leading z b x + z * corrector ψ₁ ψ₂ z b x)| ≤ C * z := by
+  obtain ⟨C, hC, h⟩ := eventual_approximation h₁ h₂
+  obtain ⟨M, hM⟩ := eventually_atTop.1 h
+  obtain ⟨G, hG, hg⟩ := corrector_bound h₁ h₂
+  refine ⟨max C ((M + 1 : ℝ) * (3 + G)), hC.trans_le (le_max_left ..), ?_⟩
+  intro m hpos k hk b
+  dsimp only
+  have hz := mesh_pos m
+  by_cases hm : M ≤ m
+  · exact (hM m hm k hk b).trans (mul_le_mul_of_nonneg_right (le_max_left ..) hz.le)
+  have hlast := last_mesh m
+  have hz₁ : mesh m ≤ 1 := by nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hz.le]
+  let x := (k : ℝ) * mesh m
+  have hx : x ∈ Set.Icc (0 : ℝ) 1 := by
+    refine ⟨mul_nonneg (Nat.cast_nonneg _) hz.le, ?_⟩
+    exact (mul_le_mul_of_nonneg_right (show (k : ℝ) ≤ m by exact_mod_cast hk) hz.le).trans
+      (by linarith only [hlast, hz])
+  have he : |fixation ψ₁ ψ₂ m b k| ≤ 1 := by
+    obtain ⟨h₀, h₁'⟩ := (exact_system hpos).2.2.1 b k
+    rwa [abs_of_nonneg h₀]
+  have hf : |leading (mesh m) b x| ≤ 2 := by
+    have hd : 0 < 2 - mesh m := by linarith
+    cases b <;> simp only [leading, Bool.false_eq_true, ↓reduceIte, abs_div, abs_of_pos hd]
+    · rw [abs_of_nonneg hx.1, div_le_iff₀ hd]; linarith [hx.2]
+    · rw [abs_of_nonneg (by linarith [hx.1] : 0 ≤ 1 + x), div_le_iff₀ hd]; linarith [hx.2]
+  have hc : |mesh m * corrector ψ₁ ψ₂ (mesh m) b x| ≤ G := by
+    rw [abs_mul, abs_of_pos hz]
+    exact (mul_le_mul_of_nonneg_left (hg _ ⟨hz.le, hz₁⟩ x hx b) hz.le).trans
+      ((mul_le_mul_of_nonneg_right hz₁ hG).trans_eq (one_mul G))
+  have hn : 1 ≤ (M + 1 : ℝ) * mesh m := by
+    unfold mesh; rw [← div_eq_mul_one_div, le_div_iff₀ (by positivity), one_mul]
+    exact add_le_add_right (by exact_mod_cast (Nat.le_of_lt (lt_of_not_ge hm))) 1
+  have hb : 3 + G ≤ ((M + 1 : ℝ) * (3 + G)) * mesh m := by
+    nlinarith [mul_le_mul_of_nonneg_right hn (show 0 ≤ 3 + G by linarith)]
+  refine le_trans (b := 3 + G) ?_
+    (hb.trans (mul_le_mul_of_nonneg_right (le_max_right ..) hz.le))
+  have ht := abs_sub_le (fixation ψ₁ ψ₂ m b k) 0
+    (leading (mesh m) b x + mesh m * corrector ψ₁ ψ₂ (mesh m) b x)
+  rw [sub_zero, zero_sub, abs_neg] at ht
+  change |fixation ψ₁ ψ₂ m b k - (leading (mesh m) b x + _)| ≤ _
+  linarith [abs_add_le (leading (mesh m) b x) (mesh m * corrector ψ₁ ψ₂ (mesh m) b x)]
+
 /-- **Single-mutant placements for the death-birth star.**
 Fix continuous real birth and death selection profiles on `[0,1]`. With `N=m+1` vertices,
 there exists a constant `C>0` such that for every sufficiently large `N` the fixation probability
@@ -462,7 +517,7 @@ theorem single_mutant_bounds {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ
     (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ m : ℕ in atTop,
       |fixation ψ₁ ψ₂ m true 0 - 1 / 2| ≤ C * mesh m ∧
       |fixation ψ₁ ψ₂ m false 1| ≤ C * mesh m := by
-  obtain ⟨C, hC, h⟩ := uniform_approximation h₁ h₂
+  obtain ⟨C, hC, h⟩ := eventual_approximation h₁ h₂
   obtain ⟨G, hG, hg⟩ := corrector_bound h₁ h₂
   refine ⟨C + G + 1, by linarith, ?_⟩
   filter_upwards [h, eventually_ge_atTop 1] with m hm hm₁

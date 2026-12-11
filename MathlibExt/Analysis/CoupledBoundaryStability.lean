@@ -74,7 +74,7 @@ theorem coupled_boundary_stability {m : ℕ} {z E : ℝ} (hz : 0 ≤ z) (hE : 0 
       convert hd i hi using 1
       dsimp [t]
       push_cast
-      ring
+      ring_nf
     have h := accumulate hstep hj
     have he : t j - t 0 = f j - f 0 - j * z * u 0 := by simp [t]; ring
     rw [he] at h
