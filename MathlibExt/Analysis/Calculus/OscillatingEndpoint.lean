@@ -28,9 +28,10 @@ namespace Real
 /-- **Derivative of the logarithmically oscillating product.** At every $x>0$ the function
 $t\mapsto t\sin(\log t)$ has derivative $\sin(\log x)+\cos(\log x)$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.14(b), p. 170. This derivative formula on the positive axis is derived here for a
-witness suggested by the exercise's hint. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. This
+derivative formula on the positive axis is derived here for a witness suggested by the exercise's
+hint. -/
 theorem hasDerivAt_mul_sin_log {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ => t * sin (log t)) (sin (log x) + cos (log x)) x := by
   convert (hasDerivAt_id x).fun_mul ((hasDerivAt_sin (log x)).comp x (hasDerivAt_log hx.ne'))
@@ -39,8 +40,9 @@ theorem hasDerivAt_mul_sin_log {x : ℝ} (hx : 0 < x) :
 /-- **A bounded derivative on the open unit interval.** For $0<x<1$, the absolute value of the
  derivative at $x$ of $t\mapsto t\sin(\log t)$ is at most $2$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.14(b), p. 170. The explicit bound is derived here for this witness. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. The explicit
+bound is derived here for this witness. -/
 theorem abs_deriv_mul_sin_log_le_two {x : ℝ} (hx : x ∈ Ioo 0 1) :
     |deriv (fun t : ℝ => t * sin (log t)) x| ≤ 2 := by
   rw [(hasDerivAt_mul_sin_log hx.1).deriv]
@@ -50,8 +52,9 @@ theorem abs_deriv_mul_sin_log_le_two {x : ℝ} (hx : x ∈ Ioo 0 1) :
 $x\mapsto x\sin(\log x)$ on $(0,1)$ by the value zero at $0$ gives a continuous function on
 $[0,1)$. The formula at zero is interpreted with $\log 0=0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.14(b), p. 170. The particular continuous extension is constructed here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. The particular
+continuous extension is constructed here. -/
 theorem continuousOn_mul_sin_log_Ico : ContinuousOn (fun t : ℝ => t * sin (log t)) (Ico 0 1) := by
   intro x hx
   rcases eq_or_lt_of_le hx.1 with rfl | hpos
@@ -78,9 +81,9 @@ private theorem sin_log_limit_eq {L : ℝ} (h : Tendsto (fun x => sin (log x)) (
 with $x\mapsto x\sin(\log x)$ for $0<x<1$, then $g$ is not differentiable at $0$ relative to
 $[0,1)$. No choice of $g(0)$ repairs the right derivative.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.14(b), p. 170. Ruling out every agreeing extension is a strengthening of the
-exercise's counterexample, derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. Ruling out
+every agreeing extension is a strengthening of the exercise's counterexample, derived here. -/
 theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
     (heq : EqOn g (fun t : ℝ => t * sin (log t)) (Ioo 0 1)) :
     ¬ DifferentiableWithinAt ℝ g (Ico 0 1) 0 := by
@@ -111,8 +114,9 @@ theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
 function $f$ differentiable on $(0,1)$ with $|f'(x)|\le 2$ there, continuous on $[0,1)$, but
 not differentiable at $0$ relative to $[0,1)$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.14(b), p. 170; the bound two is furnished by the chosen witness. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170; the bound two
+is furnished by the chosen witness. -/
 theorem exists_bounded_deriv_not_differentiableWithinAt_endpoint :
     ∃ f : ℝ → ℝ, DifferentiableOn ℝ f (Ioo 0 1) ∧ (∀ x ∈ Ioo 0 1, |deriv f x| ≤ 2) ∧
       ContinuousOn f (Ico 0 1) ∧ ¬ DifferentiableWithinAt ℝ f (Ico 0 1) 0 := by
