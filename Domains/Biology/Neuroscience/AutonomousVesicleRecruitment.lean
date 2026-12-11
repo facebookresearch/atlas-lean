@@ -67,6 +67,23 @@ theorem siteFlux_eq {n : ℕ} (f : Fin n → ℝ) (α β : Fin n → ℝ≥0)
   rw [Finset.sum_sub_distrib, ← hv, meanRate_mul_mass _ _ (fun i => sub_nonneg.mpr (hf i).2),
     meanRate_mul_mass _ _ (fun i => (hf i).1)]
 
+/-- For a binary configuration with the finite set `full` of occupied sites, a release
+probability `pᵢ ∈ [0,1]` at each site, and nonnegative stimulation frequency `ν`, the mean
+unitary release rate over occupied sites times their number equals `ν` times the sum of their
+release probabilities per spike. An empty occupied set gives zero on both sides.
+Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined Readily
+Releasable Pool with Fixed Capacity for Storing Vesicles at Calyx of Held”, PLoS Computational
+Biology 12 (2016), Results, Eq. 1, Fig. 6B and Methods, Lemma 2,
+https://doi.org/10.1371/journal.pcbi.1004855. -/
+theorem bulkRelease_per_spike {n : ℕ} (full : Finset (Fin n))
+    (p : Fin n → Set.Icc (0 : ℝ≥0) 1) (ν : ℝ≥0) :
+    meanRate (fun i => if i ∈ full then 1 else 0) (fun i => (p i).1 * ν) * full.card =
+      (∑ i ∈ full, ((p i).1 : ℝ)) * ν := by
+  have hm : (∑ i : Fin n, if i ∈ full then (1 : ℝ) else 0) = full.card := by simp
+  rw [← hm, meanRate_mul_mass (fun i : Fin n => if i ∈ full then 1 else 0) _
+    (fun i => by split <;> simp), Finset.sum_mul]
+  simp [mul_ite]
+
 /-- At time `t`, suppose each of `n` sites has full-state probability `fᵢ(t) ∈ [0,1]` and
 satisfies the two-state forward equation `fᵢ′(t) = αᵢ(1 − fᵢ(t)) − βᵢ fᵢ(t)` with nonnegative
 instantaneous rates. Then the derivative of the total mean occupancy `∑ fᵢ(t)` is the mean
@@ -181,7 +198,8 @@ theorem restRecovery {N : ℕ} {α : ℝ≥0} {x : ℝ → ℝ} {t : ℝ} (ht : 
     have he : HasDerivAt (fun u : ℝ => (α : ℝ) * u) (α : ℝ) s := by
       simpa using (hasDerivAt_id s).const_mul (α : ℝ)
     have h := ((hd s hs).const_sub (N : ℝ)).mul he.exp
-    convert h using 1 <;> ring
+    convert h using 1
+    ring
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hg hg'
     (intervalIntegrable_const : IntervalIntegrable (fun _ => (0 : ℝ)) volume 0 t)
   have hconst : g t = g 0 := sub_eq_zero.mp (by simpa using h.symm)
@@ -192,8 +210,8 @@ theorem restRecovery {N : ℕ} {α : ℝ≥0} {x : ℝ → ℝ} {t : ℝ} (ht : 
 /-- Starting full with zero vacancy and recruitment, `segmentState R a Δ n` is the pair
 `(Vₙ,Qₙ)` for bin `n` (first bin `0`). Its update first sets `Vₙ₊₁ = Vₙ + Rₙ − Qₙ`, then
 `Qₙ₊₁ = Vₙ₊₁ aₙ Δ`. The nonnegative inputs are observed release per bin, the unitary rate
-sampled for the update, and the bin duration. No physical bound on arbitrary input sequences
-is presumed. Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined
+sampled at the preceding bin's midpoint, and the bin duration. Arbitrary inputs need not
+be physically admissible. Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined
 Readily Releasable Pool with Fixed Capacity for Storing Vesicles at Calyx of Held”, PLoS
 Computational Biology 12 (2016), Methods, “MATLAB code for estimating” recruitment from Eq. 1,
 https://doi.org/10.1371/journal.pcbi.1004855. -/
