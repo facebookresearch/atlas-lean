@@ -84,10 +84,9 @@ States are `z = (p, x)`, stored as `![z 0, z 1]` in `Fin 2 → ℝ` with the sup
 * `opinion_pos_of_pos`, `opinion_neg_of_neg`: for `δ ≥ 0`, `τ_x > 0` and `k_p, k_x, u_0 ≥ 0`,
   the sign of the opinion is preserved along forward solutions in `Ω` (Corollary IV.1 ii)).
 
-The second transcritical bifurcation at `β̄ = β̄*` (Theorem IV.3) is stated in
-`WantedExt.Biology.Epidemiology.OpinionDrivenSISWanted`. The convergence of every solution
-starting in `(0, 1) × (0, 1)` to `OEE⁺` (Corollary IV.1 ii)) is proved in
-`Domains.Biology.Epidemiology.OpinionDrivenSISTendstoOeeOfPos`.
+The second transcritical bifurcation at `β̄ = β̄*` (Theorem IV.3) and the convergence of every
+solution starting in `(0, 1) × (0, 1)` to `OEE⁺` (Corollary IV.1 ii)) are stated in
+`WantedExt.Biology.Epidemiology.OpinionDrivenSISWanted`.
 
 ## References
 

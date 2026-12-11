@@ -18,9 +18,8 @@ public import Domains.Biology.Epidemiology.OpinionDrivenSISTendstoOeeOfPos
 The opinion-driven SIS model, its equilibria, the threshold behaviour at `β̄ = δ`, the SIS
 equivalence for weak urgency, the opinionated roots of `f₂` and the count of four equilibria
 above the second threshold `β̄* = δ k_p / (k_p - 1 + u_0)` are in
-`Domains.Biology.Epidemiology.OpinionDrivenSIS`. `tendsto_oee_of_pos` is proved in
-`Domains.Biology.Epidemiology.OpinionDrivenSISTendstoOeeOfPos`. One result that needs deeper
-tools is stated in this file:
+`Domains.Biology.Epidemiology.OpinionDrivenSIS`. Two results that need deeper tools are
+stated in this file:
 
 * `transcritical_at_betaStar`: if `δ > 0`, `τ_x > 0`, `0 ≤ k_x < 1 / 3`, `0 ≤ u_0 < 1`,
   `k_p + u_0 > 1`, `β̄* < 1` and, for the parameter set's own `β̄`, the roots of `f₂` in
@@ -28,6 +27,10 @@ tools is stated in this file:
   equilibria are the IEE and one opinionated branch `x = x_b(β̄)`, with `x_b > 0` for `β̄ < β̄*`
   (unstable) and `x_b < 0` for `β̄ > β̄*` (locally asymptotically stable); this needs the implicit
   function theorem and a local saddle analysis.
+* `tendsto_oee_of_pos`: if `δ > 0`, `τ_x > 0`, `k_p > 0`, `0 ≤ k_x < 1 / 3`, `0 ≤ u_0 < 1`,
+  `k_p + u_0 > 1`, `β̄* < β̄`, `β̄* < 1` and the roots of `f₂` in `(-1, 1) \ {0}` are exactly
+  `x*₋ ≤ x*₊`, then every forward solution starting in `(0, 1) × (0, 1)` converges to `OEE⁺`;
+  this needs convergence of bounded trajectories of planar cooperative systems.
 -/
 
 @[expose] public section
