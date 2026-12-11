@@ -31,3 +31,15 @@ example : 0 < (1 : ℝ) + 1 * Real.log (1 - 1 / 2) ∧
     linarith [Real.log_lt_sub_one_of_pos (by norm_num : 0 < (2 : ℝ)) (by norm_num)]
   · rintro ⟨a, ha, h⟩
     exact no_uniform_grassDrift 1 1 (1/2) (1/2) ha.1 h
+
+-- On a nonconstant sequence, the first entry's time is a dummy, not the first holding time.
+example (s₀ s₁ : ℝ≥0) (x : Biomass) :
+    jumpTime (fun n => (if n = 0 then s₀ else s₁, x)) 2 = 2 * s₁ := by
+  simp [jumpTime, Finset.sum_range_succ, two_mul]
+
+-- At the deterministic boundary the full event law is supported at the opposite season, age zero.
+example {m : Model} {b : Bool} (F : SeasonFlow m b) (x : State m b) {t : ℝ≥0}
+    (ht : x.2.val.1 + t = m.length x.2.val.2) :
+    postJumpLaw F x t {y | y.2.val.1 = 0 ∧ y.2.val.2 = !x.2.val.2} = 1 := by
+  rw [postJumpLaw_boundary F x ht]
+  exact MeasureTheory.Measure.dirac_apply_of_mem (by simp)

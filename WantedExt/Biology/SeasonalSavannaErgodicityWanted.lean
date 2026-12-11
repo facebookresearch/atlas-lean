@@ -52,6 +52,7 @@ theorem_wanted seasonal_meanErgodicity (m : Model) (b : Bool) (F : SeasonFlow m 
     ∀ (Q : Kernel (State m b) (ℝ≥0 × State m b)) [IsMarkovKernel Q], IsSeasonalStep F Q →
       let P := jumpSequenceLaw Q
       let φ := trajectory F
+      Measurable (Function.uncurry φ) ∧
       (∀ x, ∀ᵐ ω ∂P x, Tendsto (jumpTime ω) atTop atTop) ∧
       (∃ K : ℝ≥0 → Kernel (State m b) (State m b),
         (∀ t, IsMarkovKernel (K t)) ∧

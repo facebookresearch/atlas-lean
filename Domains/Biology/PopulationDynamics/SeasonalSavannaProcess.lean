@@ -122,11 +122,12 @@ noncomputable def advance {m : Model} {b : Bool} (F : SeasonFlow m b) (x : State
   else x
 
 /-- Given the holding time, a jump before the boundary burns the evolved vegetation with the mark
-law at its current clock and leaves animals unchanged. At the boundary the evolved populations are
+law at its current clock and leaves animals unchanged. At the boundary the evolved populations
 are unchanged, the clock resets, and the season switches. The formula extends beyond the boundary,
 where the holding-time law puts zero mass.
 
-Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, (3.2), (4.4)–(4.6). -/
+Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, (3.2),
+(4.4)–(4.6). -/
 noncomputable def postJumpLaw {m : Model} {b : Bool} (F : SeasonFlow m b) (x : State m b)
     (t : ℝ≥0) : Measure (State m b) :=
   if x.2.val.1 + t < m.length x.2.val.2 then
@@ -169,7 +170,7 @@ the sequence law is constructed here by Ionescu–Tulcea. -/
 noncomputable def jumpSequenceLaw {X : Type*} [MeasurableSpace X]
     (Q : Kernel X (ℝ≥0 × X)) [IsMarkovKernel Q] (x : X) : Measure (ℕ → ℝ≥0 × X) :=
   Kernel.trajMeasure (X := fun _ => ℝ≥0 × X) (Measure.dirac (0, x))
-    (fun n => Q.comap (fun h => (h ⟨n, le_rfl⟩).2) (measurable_pi_apply _).snd)
+    (fun n => Q.comap (fun h : Iic n → ℝ≥0 × X => (h ⟨n, le_rfl⟩).2) (by fun_prop))
 
 /-- The time of event `n` is the sum of the first `n` holding times (entry zero is the initial
 state, not a wait).

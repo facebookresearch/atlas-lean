@@ -10,6 +10,7 @@ module
 public import MathlibExt.Probability.Kernel.MarkedUpdate
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import MathlibExt.Analysis.ODE.ThresholdBarrier
 import Mathlib.Tactic.FieldSimp
@@ -209,5 +210,34 @@ Sources: derived here from Klimasara and Tyran-Kamińska, *A Model of Seasonal S
 theorem burn_same_ratio (x : Biomass) (m : Ioo (0 : ℝ) 1) :
     (burn x (m, m)).1.val / (burn x (m, m)).2.val = x.1.val / x.2.val := by
   exact mul_div_mul_left _ _ (sub_pos.mpr m.property.2).ne'
+
+/-- With constant woody loss fractions in `(0,1)` and positive woody log growth
+`rwᵢ + rateᵢ log(1-mᵢ) > 0` in each of the two seasons, there is one common exponent
+`0 < a ≤ 1` with `rateᵢ ((1-mᵢ)⁻ᵃ - 1) - a rwᵢ < 0` in both seasons.
+
+Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, arXiv:2211.05859v1,
+first inequality in the proof of Corollary 4.2. -/
+theorem exists_woodDrift_exponent (rw rate : Bool → ℝ) (m : Bool → Ioo (0 : ℝ) 1)
+    (h : ∀ i, 0 < rw i + rate i * Real.log (1 - (m i).val)) :
+    ∃ a ∈ Ioc (0 : ℝ) 1, ∀ i, rate i * ((1 - (m i).val) ^ (-a) - 1) - a * rw i < 0 := by
+  have hev (i : Bool) : ∀ᶠ a in 𝓝[>] (0 : ℝ),
+      rate i * ((1 - (m i).val) ^ (-a) - 1) - a * rw i < 0 := by
+    let c := 1 - (m i).val
+    have hc : 0 < c := sub_pos.mpr (m i).property.2
+    let F := fun a : ℝ => rate i * (c ^ (-a) - 1) - a * rw i
+    have hd : HasDerivAt F (-(rw i + rate i * Real.log c)) 0 := by
+      have hd' := (((((hasDerivAt_id (0 : ℝ)).neg.const_rpow hc).sub_const 1).const_mul
+        (rate i)).sub ((hasDerivAt_id (0 : ℝ)).mul_const (rw i)))
+      apply hd'.congr_deriv
+      simp only [id_eq, neg_zero, Real.rpow_zero]
+      ring
+    have hneg : -(rw i + rate i * Real.log c) < 0 := neg_lt_zero.mpr (h i)
+    filter_upwards [hd.tendsto_slope_zero_right.eventually (Iio_mem_nhds hneg),
+      self_mem_nhdsWithin] with a hs ha
+    have hscaled : a⁻¹ * F a < 0 := by simpa [F, smul_eq_mul] using hs
+    exact (mul_neg_iff_of_pos_left (inv_pos.mpr ha)).mp hscaled
+  obtain ⟨a, hab, h₀, h₁⟩ := ((Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), a ∈ Ioo (0 : ℝ) 1).and ((hev false).and (hev true))).exists
+  exact ⟨a, ⟨hab.1, hab.2.le⟩, fun i => by cases i <;> assumption⟩
 
 end SeasonalSavanna
