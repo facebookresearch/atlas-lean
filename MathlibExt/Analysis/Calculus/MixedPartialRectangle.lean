@@ -18,8 +18,7 @@ A mixed partial integrates to an alternating sum over the corners. Computing thi
 both orders and comparing integrals on small squares gives equality of continuous mixed
 partials, without requiring either pure second partial to exist.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §5C, result 5.48 and its proof,
-p. 143 (https://measure.axler.net/).
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 -/
 
 public section
@@ -41,9 +40,9 @@ private lemma integral_Icc_partial {g g' : ℝ → ℝ} (hab : a ≤ b)
 /-- **Corner formula for a mixed partial.** Let $R=[a,b]\times[c,d]$ with $a\le b$ and
 $c\le d$. Suppose $f,p,u:\mathbb R^2\to\mathbb R$ satisfy $\partial_x f=p$ and
 $\partial_y p=u$ at every point of $R$, and $p,u$ are continuous on $R$. Then the Lebesgue
-integral of $u$ on $R$ is $f(b,d)-f(a,d)-(f(b,c)-f(a,c))$. This rectangle form is derived
-here from the square computation in Axler, *Measure, Integration & Real Analysis*, §5C,
-proof of 5.48, p. 143. -/
+integral of $u$ on $R$ is $f(b,d)-f(a,d)-(f(b,c)-f(a,c))$.
+
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem integral_mixedPartial_eq_corner_sub (hab : a ≤ b) (hcd : c ≤ d)
     (hp : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)
     (hu : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun y ↦ p (z.1, y)) (u z) z.2)
@@ -70,8 +69,8 @@ theorem integral_mixedPartial_eq_corner_sub (hab : a ≤ b) (hcd : c ≤ d)
 $a\le b$ and $c\le d$, suppose $f:\mathbb R^2\to\mathbb R$ has first partials $p=\partial_x f$
 and $q=\partial_y f$ and mixed partials $u=\partial_y p$ and $v=\partial_x q$ at every
 point; all four are continuous on $R$. Then $\int_R u=\int_R v$ for planar Lebesgue measure.
-Derived here for rectangles from Axler's square identity in *Measure, Integration & Real
-Analysis*, §5C, proof of 5.48, p. 143. -/
+
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem integral_mixedPartial_comm (hab : a ≤ b) (hcd : c ≤ d)
     (hp : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)
     (hq : ∀ z ∈ Icc a b ×ˢ Icc c d, HasDerivAt (fun y ↦ f (z.1, y)) (q z) z.2)
@@ -118,8 +117,9 @@ private lemma not_lt_of_eq_square_integrals {G : Set (ℝ × ℝ)} (hG : IsOpen 
 /-- **Commutation of continuous mixed partials on an open plane set.** Let $G$ be open in
 $\mathbb R^2$. Suppose $f:\mathbb R^2\to\mathbb R$ has first partials $p=\partial_x f$ and
 $q=\partial_y f$ on $G$, and that $u=\partial_y p$ and $v=\partial_x q$ exist there. If
-$p,q,u,v$ are continuous on $G$, then $u=v$ on $G$. See Axler, *Measure, Integration & Real
-Analysis*, §5C, result 5.48, p. 143. -/
+$p,q,u,v$ are continuous on $G$, then $u=v$ on $G$.
+
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem mixedPartial_comm_of_continuousOn {G : Set (ℝ × ℝ)} (hG : IsOpen G)
     (hp : ∀ z ∈ G, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)
     (hq : ∀ z ∈ G, HasDerivAt (fun y ↦ f (z.1, y)) (q z) z.2)
