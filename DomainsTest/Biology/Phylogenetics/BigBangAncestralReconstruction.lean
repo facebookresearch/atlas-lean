@@ -24,3 +24,47 @@ example (δ : ℝ) (hδ : 0 < δ) :
       ∀ x (ρ : Ioo (0 : ℝ) 1), dist (d x : ℝ) ρ ≤ 2 * dist x ρ + 3 * δ := by
   let : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num⟩⟩
   exact exists_measurable_score_decoder Subtype.val hδ
+
+-- Equal-length branches issuing either from the root or from a common positive stem.
+private def stemStar (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) : LineageTree (ℝ × ℕ) where
+  H := 1
+  height _ := 1
+  split i j := if i = j then 1 else b
+  path i s := (min s 1, if min s 1 ≤ b then 0 else i + 1)
+  depth := Prod.fst
+  height_pos _ := zero_lt_one
+  height_le _ := le_rfl
+  split_nonneg _ _ := by split <;> first | exact hb | norm_num
+  split_self _ := by simp
+  split_comm i j := by simp [eq_comm]
+  split_lt h := by simpa [h] using hb₁
+  depth_path _ _ _ := rfl
+  stopped _ _ h := by simp [min_eq_right h]
+  same_path hij s _ := by
+    by_cases hs : s ≤ b
+    · simp [min_le_of_left_le hs, hs, hij]
+    · have hmin : ¬min s 1 ≤ b := not_le.mpr (lt_min (lt_of_not_ge hs) hb₁)
+      simp [hmin, hs, hij]
+
+example : (stemStar 0 le_rfl zero_lt_one).BigBang := by
+  classical
+  intro s hs
+  have hi : Function.Injective (fun i ↦ (stemStar 0 le_rfl zero_lt_one).path i s) := by
+    intro i j h
+    have hmin : ¬min s 1 ≤ 0 := not_le.mpr (lt_min hs zero_lt_one)
+    simpa [stemStar, hmin] using congrArg Prod.snd h
+  simpa only [Finset.card_image_of_injective _ hi, Finset.card_range] using
+    (Filter.tendsto_id : Filter.Tendsto (fun n : ℕ ↦ n) Filter.atTop Filter.atTop)
+
+example : ¬(stemStar (1 / 2) (by norm_num) (by norm_num)).BigBang := by
+  classical
+  intro h
+  obtain ⟨n, hn⟩ := ((Filter.tendsto_atTop.mp (h (1/2) (by norm_num))) 2).exists
+  have hsub : ((Finset.range n).image (fun i ↦
+      (stemStar (1/2) (by norm_num) (by norm_num)).path i (1/2))) ⊆ {(1/2, 0)} := by
+    intro z hz
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
+    norm_num [stemStar]
+  have hle := Finset.card_le_card hsub
+  simp only [Finset.card_singleton] at hle
+  omega

@@ -17,7 +17,12 @@ public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Range correction for ancestral-state reconstruction
@@ -191,6 +196,7 @@ structure LineageTree (V : Type*) where
   height_pos : ∀ i, 0 < height i
   height_le : ∀ i, height i ≤ H
   split_nonneg : ∀ i j, 0 ≤ split i j
+  split_self : ∀ i, split i i = height i
   split_comm : ∀ i j, split i j = split j i
   split_lt : ∀ {i j}, i ≠ j → split i j < height i
   depth_path : ∀ i s, 0 ≤ s → depth (path i s) = min s (height i)
@@ -456,17 +462,22 @@ private theorem fork_score_covariance [MeasurableSpace Ω] [MetricSpace S] [Meas
   have hbL := A.square_integrable _ hb ρ
   have hFL : MemLp F 2 (A.K b ρ) := (hbL.const_mul _).add (memLp_const _)
   have hGL : MemLp G 2 (A.K b ρ) := (hbL.const_mul _).add (memLp_const _)
+  have El (z : S) : (∫ y, A.φ y ∂A.K (T.height i - T.split i j) z) = F z := A.mean _ hl z
+  have Er (z : S) : (∫ y, A.φ y ∂A.K (T.height j - T.split i j) z) = G z := A.mean _ hr z
   have hprod : (∫ ω, A.φ (L i ω) * A.φ (L j ω) ∂P ρ) = ∫ z, F z * G z ∂A.K b ρ := by
-    simpa only [F, G, A.mean _ hl, A.mean _ hr] using h.2 ρ i j hij A.φ A.φ hiL hjL
+    simpa only [El, Er] using h.2 ρ i j hij A.φ A.φ hiL hjL
   have hmeanl : (∫ ω, A.φ (L i ω) ∂P ρ) = ∫ z, F z ∂A.K b ρ := by
-    simpa [F, A.mean _ hl] using h.2 ρ i j hij A.φ (fun _ ↦ 1) hiL (memLp_const _)
+    simpa [El] using h.2 ρ i j hij A.φ (fun _ ↦ 1) hiL (memLp_const _)
   have hmeanr : (∫ ω, A.φ (L j ω) ∂P ρ) = ∫ z, G z ∂A.K b ρ := by
-    simpa [G, A.mean _ hr] using h.2 ρ i j hij (fun _ ↦ 1) A.φ (memLp_const _) hjL
+    simpa [Er] using h.2 ρ i j hij (fun _ ↦ 1) A.φ (memLp_const _) hjL
   change covariance (A.φ ∘ L i) (A.φ ∘ L j) (P ρ) = _
   rw [covariance_eq_sub ((h.1 ρ i).memLp_comp hiL) ((h.1 ρ j).memLp_comp hjL)]
   change (∫ ω, A.φ (L i ω) * A.φ (L j ω) ∂P ρ) -
     (∫ ω, A.φ (L i ω) ∂P ρ) * (∫ ω, A.φ (L j ω) ∂P ρ) = _
-  rw [hprod, hmeanl, hmeanr, ← covariance_eq_sub hFL hGL]
+  rw [hprod, hmeanl, hmeanr]
+  have hid := covariance_eq_sub hFL hGL
+  simp only [Pi.mul_apply] at hid
+  rw [← hid]
   simp only [F, G, covariance_add_const_left ((hbL.integrable (by norm_num)).const_mul _),
     covariance_add_const_right ((hbL.integrable (by norm_num)).const_mul _),
     covariance_const_mul_left, covariance_const_mul_right, covariance_self hbL.aemeasurable]
@@ -540,8 +551,9 @@ theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace
   have hE : 0 ≤ E := div_nonneg (mul_nonneg (mul_nonneg hM hM) (A.C_nonneg ρ)) (sq_nonneg m)
   have hv (i) : variance (W i) (P ρ) ≤ D := by
     change variance (fun ω ↦ ((A.φ ∘ L i) ω - A.v (T.height i)) / A.u (T.height i)) _ ≤ _
-    simp only [div_eq_mul_inv, variance_mul_const, variance_sub_const (hraw i).aestronglyMeasurable,
-      rawvar, inv_pow, ← div_eq_mul_inv]
+    simp only [div_eq_mul_inv]
+    rw [variance_mul_const, variance_sub_const (hraw i).aestronglyMeasurable, rawvar,
+      ← inv_pow, ← div_eq_mul_inv]
     apply div_le_div₀ (mul_nonneg (A.C_nonneg ρ) hH)
     · exact (A.var_bound _ (hh i) ρ).trans
         (mul_le_mul_of_nonneg_left (T.height_le i) (A.C_nonneg ρ))
@@ -605,21 +617,21 @@ theorem LineageTree.reconstructible_iff_bigBang [MeasurableSpace Ω] [MetricSpac
     (hcut : ∀ s : ℝ, 0 < s → (range (fun i ↦ T.path i s)).Finite →
       let C := range (fun i ↦ T.path i s)
       let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
-      (∃ (a b : S) (λ₀ : Measure (C → S)) (f g : (C → S) → ℝ≥0∞),
-        a ≠ b ∧ Q a = λ₀.withDensity f ∧ Q b = λ₀.withDensity g ∧
-        0 < ∫⁻ z, min (f z) (g z) ∂λ₀) ∧
+      (∃ (a b : S) (base : Measure (C → S)) (f g : (C → S) → ℝ≥0∞),
+        a ≠ b ∧ Q a = base.withDensity f ∧ Q b = base.withDensity g ∧
+        0 < ∫⁻ z, min (f z) (g z) ∂base) ∧
         ∀ n, ∃ K : Kernel (C → S) (Fin n → S), IsMarkovKernel K ∧ ∀ ρ,
           (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω) = K ∘ₘ Q ρ) :
     T.Reconstructible P Y ↔ T.BigBang := by
   refine ⟨T.bigBang_of_reconstructible P Y hY ?_, T.reconstructible_of_bigBang A P Y hfork⟩
   intro s hs hfin
-  obtain ⟨⟨a, b, λ₀, f, g, hab, ha, hb, hov⟩, hscreen⟩ := hcut s hs hfin
+  obtain ⟨⟨a, b, base, f, g, hab, ha, hb, hov⟩, hscreen⟩ := hcut s hs hfin
   refine ⟨⟨a, b, hab, ?_⟩, hscreen⟩
   rw [ha, hb, Measure.mutuallySingular_iff_disjoint]
   intro hd
-  let ν := λ₀.withDensity (fun z ↦ min (f z) (g z))
-  have h₁ : ν ≤ λ₀.withDensity f := withDensity_mono (ae_of_all _ fun _ ↦ min_le_left _ _)
-  have h₂ : ν ≤ λ₀.withDensity g := withDensity_mono (ae_of_all _ fun _ ↦ min_le_right _ _)
+  let ν := base.withDensity (fun z ↦ min (f z) (g z))
+  have h₁ : ν ≤ base.withDensity f := withDensity_mono (ae_of_all _ fun _ ↦ min_le_left _ _)
+  have h₂ : ν ≤ base.withDensity g := withDensity_mono (ae_of_all _ fun _ ↦ min_le_right _ _)
   have hz : ν = 0 := le_antisymm (hd h₁ h₂) bot_le
   have : 0 < ν univ := by simpa [ν, withDensity_apply] using hov
   simpa [hz] using this
