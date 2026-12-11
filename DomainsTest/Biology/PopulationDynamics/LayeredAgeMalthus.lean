@@ -68,7 +68,8 @@ example : firstMass 0 = 1 ∧ secondMass 0 = 0 ∧ ∀ t,
   have h₁ := (hasDerivAt_const_mul (1 / 2 : ℝ) (x := t)).exp
   have h₂ := (hasDerivAt_const_mul (-1 / 2 : ℝ) (x := t)).exp
   constructor
-  · simpa only [firstMass, mul_comm (1 / 2 : ℝ) (exp _)] using h₁
+  · change HasDerivAt (fun x : ℝ => exp ((1 / 2) * x)) ((1 / 2) * exp ((1 / 2) * t)) t
+    rwa [mul_comm (1 / 2 : ℝ) (exp _)]
   · unfold firstMass secondMass
     convert ((h₁.sub h₂).div_const 2) using 1 <;> first | rfl | ring
 

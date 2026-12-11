@@ -251,8 +251,8 @@ theorem next_newborn_amplitude {n : ℕ} {b : Fin (n + 1) → ℝ → ℝ} {p v 
       apply Fin.ext
       change i.val + 1 = k.val + 1 at he
       exact (Nat.add_right_cancel he).symm
-    simp only [newbornMatrix, Matrix.of_apply, if_neg (Ne.symm hk), if_neg hn, zero_mul,
-      if_neg hk, if_neg hk', add_zero]
+    simp only [newbornMatrix, Matrix.of_apply, ite_eq_right (Ne.symm hk), ite_eq_right hn,
+      zero_mul, ite_eq_right hk, ite_eq_right hk', add_zero]
   have hrow : ∑ k, newbornMatrix b p r i.succ k * v k = 0 := congrFun hv i.succ
   simp_rw [hterm] at hrow
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hrow
