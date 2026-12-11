@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Quantum.Shor.OutcomeBound
 public import CSLibExt.Computability.Complexity.QuantumGates.QFTCircuit
+public import MathlibExt.QuantumInformation.Finite.SingleQubitEuler
 
 @[expose] public section
 
@@ -19,6 +20,7 @@ open scoped BigOperators Kronecker Matrix
 namespace MathlibExt.QuantumInformation.SemiclassicalInverseQFT
 
 open Finite.QuantumFourierTransform
+open SingleQubitEuler (rotationZ)
 open Cslib.Complexity.Classes (qBit)
 open Cslib.Complexity.Classes.QuantumGates
 
@@ -37,9 +39,7 @@ private noncomputable def recycledStage {ι : Type*} [Fintype ι] [DecidableEq �
   let θ := feedbackAngle x s
   let turned := (U ^ (2 ^ (m - 1 - s))) *ᵥ v
   fun t => ∑ b : Fin 2,
-    H (outcomeBit x s) b *
-      Complex.exp (((if b = 0 then θ / 2 else -(θ / 2)) : ℝ) * Complex.I) * H b 0 *
-      (if b = 0 then v t else turned t)
+    H (outcomeBit x s) b * rotationZ θ b b * H b 0 * (if b = 0 then v t else turned t)
 
 private noncomputable def recycledTarget {ι : Type*} [Fintype ι] [DecidableEq ι]
     {m : ℕ} (U : Matrix ι ι ℂ) (ψ : ι → ℂ) (x : Fin (2 ^ m)) : ι → ℂ :=
@@ -59,8 +59,10 @@ control qubit. The coherent branch at input label $y$ carries $U^y\psi/\sqrt q$.
 
 Number stages from zero: at stage $s$, start the control in $|+\rangle$, use the controlled
 power $U^{2^{m-1-s}}$, apply $R_Z(-\theta_s)$ where
-$\theta_s=\pi\sum_{i<s}x_i/2^{s-i}$, then apply the Hadamard and measure. The measured bit is
-$x_s$, with bit zero least significant in $x$. This is the bit order after accounting for the
+$\theta_s=\pi\sum_{i<s}x_i/2^{s-i}$, then apply the Hadamard and measure. In the sign convention
+of `SingleQubitEuler.rotationZ`, `rotationZ θ` has diagonal entries $e^{i\theta/2}$ and
+$e^{-i\theta/2}$ and is the rotation denoted here by $R_Z(-\theta)$. The measured bit is $x_s$,
+with bit zero least significant in $x$. This is the bit order after accounting for the
 final wire reversal: the first stage uses the highest power and yields the lowest output bit.
 Each stage starts its control afresh at $|0\rangle$ before the preparation Hadamard. The target
 branch vectors are not renormalized; their final squared coordinate norms sum to the probability
@@ -91,7 +93,7 @@ public theorem_wanted recycledControl_outcome :
       ∀ (U : Matrix.unitaryGroup ι ℂ) (ψ : ι → ℂ) (f : ℕ → ι),
         (∀ y : Fin (2 ^ (2 * n)), ((U : Matrix ι ι ℂ) ^ y.val) *ᵥ ψ = Pi.single (f y.val) 1) →
         ∀ x : Fin (2 ^ (2 * n)),
-          (∑ t, ‖Cslib.Shor.transformedState (2 ^ (2 * n)) f (x, t)‖ ^ 2) =
+          (∑ t, Cslib.Shor.outcomeProb (2 ^ (2 * n)) f x t) =
             ∑ t, ‖recycledTarget (U : Matrix ι ι ℂ) ψ x t‖ ^ 2)
 
 end MathlibExt.QuantumInformation.SemiclassicalInverseQFT
