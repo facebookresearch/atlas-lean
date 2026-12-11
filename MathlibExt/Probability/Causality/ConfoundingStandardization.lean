@@ -315,24 +315,17 @@ private theorem weighted_sum_pos {ι : Type*} [Fintype ι]
     obtain ⟨c, hc⟩ := hw
     exact ⟨c, Finset.mem_univ _, mul_pos hc (hr c)⟩
 
-/-- The aggregate ratio is bounded below by the least corrected stratum ratio. -/
-theorem strataStandardizedRR_ge_min {ι : Type*} [Fintype ι] [Nonempty ι] {n : ι → ℕ}
-    (w : Convexity.StdSimplex ℝ ι) (m : (c : ι) → FiniteRiskModel (n c)) :
-    Finset.univ.inf' Finset.univ_nonempty (fun c =>
-      (m c).observedRR /
-        confoundingBoundingFactor (m c).exposureConfounderRR (m c).confounderOutcomeRR) ≤
-      strataStandardizedRR w m := by
-  let r : ι → ℝ := fun c => (m c).observedRR /
-    confoundingBoundingFactor (m c).exposureConfounderRR (m c).confounderOutcomeRR
-  let α := Finset.univ.inf' Finset.univ_nonempty r
-  have hArm (c : ι) : α * (m c).standardizedRisk false ≤ (m c).standardizedRisk true := by
-    have hc : α ≤ (m c).standardizedRR :=
-      (Finset.inf'_le r (Finset.mem_univ c)).trans
-        (m c).observedRR_div_boundingFactor_le_standardizedRR
-    exact (le_div_iff₀ ((m c).standardizedRisk_pos false)).mp hc
+/-- For simplex weights on finitely many strata with a finite risk model in each
+stratum, if every stratum's standardized risk ratio is at least `α`, then the
+aggregate standardized risk ratio is at least `α`. -/
+private theorem le_strataStandardizedRR_of_forall_le {ι : Type*} [Fintype ι] {n : ι → ℕ}
+    (w : Convexity.StdSimplex ℝ ι) (m : (c : ι) → FiniteRiskModel (n c)) {α : ℝ}
+    (h : ∀ c, α ≤ (m c).standardizedRR) :
+    α ≤ strataStandardizedRR w m := by
+  have hArm (c : ι) : α * (m c).standardizedRisk false ≤ (m c).standardizedRisk true :=
+    (le_div_iff₀ ((m c).standardizedRisk_pos false)).mp (h c)
   apply (le_div_iff₀ (weighted_sum_pos w (fun c => (m c).standardizedRisk false)
     (fun c => (m c).standardizedRisk_pos false))).mpr
-  change α * (∑ c, w.weights c * (m c).standardizedRisk false) ≤ _
   calc
     α * (∑ c, w.weights c * (m c).standardizedRisk false) =
         ∑ c, w.weights c * (α * (m c).standardizedRisk false) := by
@@ -340,6 +333,17 @@ theorem strataStandardizedRR_ge_min {ι : Type*} [Fintype ι] [Nonempty ι] {n :
       exact Finset.sum_congr rfl fun _ _ => by ring
     _ ≤ ∑ c, w.weights c * (m c).standardizedRisk true :=
       Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_left (hArm c) (w.weights_nonneg c)
+
+/-- The aggregate ratio is bounded below by the least corrected stratum ratio. -/
+theorem strataStandardizedRR_ge_min {ι : Type*} [Fintype ι] [Nonempty ι] {n : ι → ℕ}
+    (w : Convexity.StdSimplex ℝ ι) (m : (c : ι) → FiniteRiskModel (n c)) :
+    Finset.univ.inf' Finset.univ_nonempty (fun c =>
+      (m c).observedRR /
+        confoundingBoundingFactor (m c).exposureConfounderRR (m c).confounderOutcomeRR) ≤
+      strataStandardizedRR w m :=
+  le_strataStandardizedRR_of_forall_le w m fun c =>
+    (Finset.inf'_le _ (Finset.mem_univ c)).trans
+      (m c).observedRR_div_boundingFactor_le_standardizedRR
 
 /-- If the standardized effect is common across strata, the aggregate ratio
 is bounded below by the greatest corrected stratum ratio. -/
@@ -350,20 +354,7 @@ theorem strataStandardizedRR_ge_max_of_common {ι : Type*} [Fintype ι] [Nonempt
       (m c).observedRR /
         confoundingBoundingFactor (m c).exposureConfounderRR (m c).confounderOutcomeRR) ≤
       strataStandardizedRR w m := by
-  have hArm (c : ι) : (m c).standardizedRisk true = β * (m c).standardizedRisk false :=
-    (div_eq_iff ((m c).standardizedRisk_pos false).ne').mp (hCommon c)
-  have hSum : (∑ c, w.weights c * (m c).standardizedRisk true) =
-      β * ∑ c, w.weights c * (m c).standardizedRisk false := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [hArm c]
-    ring
-  have hAggregate : strataStandardizedRR w m = β := by
-    unfold strataStandardizedRR
-    rw [hSum, mul_div_cancel_right₀ _
-      (weighted_sum_pos w (fun c => (m c).standardizedRisk false)
-        (fun c => (m c).standardizedRisk_pos false)).ne']
-  rw [hAggregate]
+  refine le_trans ?_ (le_strataStandardizedRR_of_forall_le w m fun c => (hCommon c).ge)
   exact Finset.sup'_le Finset.univ_nonempty _ fun c _ =>
     (m c).observedRR_div_boundingFactor_le_standardizedRR.trans (le_of_eq (hCommon c))
 
