@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.Normed.Group.BallSphere
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 public import MathlibExt.Probability.KernelMeanEmbedding
 
@@ -25,14 +26,14 @@ pseudometric on parametrizations, since even distinct parametrizations can repre
 ## References
 
 * E. Maignant, T. Conrad and C. von Tycowicz, *Tree inference with varifold distances*, GSI 2025,
-  290–299, §3, equations (3)–(6), <https://doi.org/10.1007/978-3-032-03921-7_30>.
+  290–299, §3, equations (3)–(7), <https://doi.org/10.1007/978-3-032-03921-7_30>.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Set MeasureTheory Metric NormedSpace
+open Set MeasureTheory Metric NormedSpace Filter
 open MathlibExt.Analysis.InnerProductSpace.PositiveDefiniteKernel
 open MathlibExt.Probability.KernelMeanEmbedding
 open scoped RealInnerProductSpace Topology
@@ -63,7 +64,7 @@ Sources: derived from Maignant, Conrad and von Tycowicz, *Tree inference with va
 theorem density_unit (f : E × sphere (0 : E) 1 → F) (x : E) (t : sphere (0 : E) 1) :
     density f x t = f (x, t) := by
   classical
-  have ht : ‖(t : E)‖ = 1 := by simpa [mem_sphere] using t.property
+  have ht : ‖(t : E)‖ = 1 := by simp
   have hn : (t : E) ≠ 0 := by intro h; simp [h] at ht
   have he : direction (t : E) hn = t := Subtype.ext (normalize_eq_self_of_norm_eq_one ht)
   simp [density, hn, he, ht]
@@ -148,6 +149,18 @@ theorem arcIntegral_append (c : ℝ → E) (a b d : ℝ) (f : E × sphere (0 : E
     arcIntegral c a b f + arcIntegral c b d f = arcIntegral c a d f :=
   intervalIntegral.integral_add_adjacent_intervals hab hbd
 
+/-- Two parametrizations that agree on the open interval between `a` and `b` have equal
+varifold integrals there, for every test. Endpoint values and velocities need not agree.
+Sources: derived from Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, equation (3). -/
+theorem arcIntegral_congr (c d : ℝ → E) {a b : ℝ} (h : EqOn c d (uIoo a b))
+    (f : E × sphere (0 : E) 1 → F) : arcIntegral c a b f = arcIntegral d a b f := by
+  apply intervalIntegral.integral_congr_uIoo
+  intro s hs
+  have he : c =ᶠ[nhds s] d := Filter.mem_of_superset (isOpen_Ioo.mem_nhds hs) h
+  change density f (c s) (deriv c s) = density f (d s) (deriv d s)
+  rw [h hs, he.deriv_eq]
+
 /-- A continuous test along an arc has integrable arc-length density on a compact parameter
 interval if its position and velocity are continuous there and its velocity never vanishes there.
 The test takes values in a real normed space.
@@ -203,7 +216,7 @@ private theorem exp_entrywise_psd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (h 
   let S (m : ℕ) := ((m.factorial : ℝ)⁻¹) • P m
   have hS (m : ℕ) : (S m).PosSemidef := (hP m).smul (by positivity : 0 ≤ (m.factorial : ℝ)⁻¹)
   apply isClosed_setOfPred_posSemidef.mem_of_tendsto
-    (f := fun N : ℕ => ∑ m ∈ Finset.range N, S m) (b := Matrix.of fun i j => Real.exp (A i j))
+    (f := fun N : ℕ => ∑ m ∈ Finset.range N, S m) (b := Filter.atTop)
   · apply tendsto_pi_nhds.mpr
     intro i
     apply tendsto_pi_nhds.mpr
@@ -297,6 +310,35 @@ theorem dist_eq_norm (a b : ℝ) (c d : ℝ → E) :
     (pseudoMetric (E := E) H a b).dist c d = ‖varifold H c a b - varifold H d a b‖ :=
   dist_eq_norm_sub (varifold H c a b) (varifold H d a b)
 
+/-- When both kernel-section densities are interval integrable, zero pseudodistance between
+two parametrized arcs is equivalent to equality of their arc-length integrals on every RKHS test.
+Sources: derived from Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (3) and (6). -/
+theorem dist_eq_zero_iff (a b : ℝ) (c d : ℝ → E)
+    (hc : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume a b)
+    (hd : IntervalIntegrable (fun s => density (featureMap H) (d s) (deriv d s)) volume a b) :
+    (pseudoMetric H a b).dist c d = 0 ↔
+      ∀ w : H, arcIntegral c a b (fun p => w p) = arcIntegral d a b (fun p => w p) := by
+  rw [dist_eq_norm, norm_eq_zero, sub_eq_zero]
+  simp only [← varifold_apply H c a b _ hc, ← varifold_apply H d a b _ hd]
+  exact ⟨fun h w => DFunLike.congr_fun h w, fun h => ContinuousLinearMap.ext h⟩
+
+/-- A common initial arc cancels from the dual norm distance. The parametrizations agree between
+`a` and `b`, and both kernel-section densities are integrable on each of `[a,b]` and `[b,e]`.
+Endpoint velocities need not agree at the branching point.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (3)–(6). -/
+theorem dist_cancel_initial (a b e : ℝ) (c d : ℝ → E) (heq : EqOn c d (uIoo a b))
+    (hc₁ : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume a b)
+    (hc₂ : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume b e)
+    (hd₁ : IntervalIntegrable (fun s => density (featureMap H) (d s) (deriv d s)) volume a b)
+    (hd₂ : IntervalIntegrable (fun s => density (featureMap H) (d s) (deriv d s)) volume b e) :
+    (pseudoMetric H a e).dist c d = (pseudoMetric H b e).dist c d := by
+  rw [dist_eq_norm, dist_eq_norm]
+  simp only [varifold, ← arcIntegral_append c a b e _ hc₁ hc₂,
+    ← arcIntegral_append d a b e _ hd₁ hd₂, arcIntegral_congr c d heq, map_add,
+    add_sub_add_left_eq_sub]
+
 end Hilbert
 
 section GaussianPairing
@@ -326,6 +368,59 @@ theorem inner_arcIntegral_gaussian (σx σt : ℝ)
   simpa only [hk] using inner_arcIntegral H c d a b u v
     (intervalIntegrable_density c a b _ hf hc hc' hc₀)
     (intervalIntegrable_density d u v _ hf hd hd' hd₀)
+
+/-- For a Gaussian RKHS with fixed real bandwidths, squared varifold distance to any fixed arc
+is stable under perturbations of a regular arc on a compact interval. The perturbed positions
+and velocities are continuous, with nonvanishing velocities. Positions converge pointwise and
+velocities converge uniformly to the continuous nonvanishing velocity of the limit curve.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (7);
+the criterion in terms of parametrized velocities is derived here. -/
+theorem tendsto_dist_sq_gaussian (σx σt : ℝ)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (c : ℕ → ℝ → V) (d x : ℝ → V) (a b : ℝ)
+    (hc : ∀ n, ContinuousOn (c n) (uIcc a b)) (hv : ∀ n, ContinuousOn (deriv (c n)) (uIcc a b))
+    (hr : ∀ n s, s ∈ uIcc a b → deriv (c n) s ≠ 0)
+    (hd : ContinuousOn (deriv d) (uIcc a b)) (hd₀ : ∀ s ∈ uIcc a b, deriv d s ≠ 0)
+    (hp : ∀ s ∈ uIcc a b, Filter.Tendsto (fun n => c n s) Filter.atTop (𝓝 (d s)))
+    (hu : TendstoUniformlyOn (fun n => deriv (c n)) (deriv d) Filter.atTop (uIcc a b)) :
+    Filter.Tendsto (fun n => ((pseudoMetric H a b).dist x (c n)) ^ 2) Filter.atTop
+      (𝓝 (((pseudoMetric H a b).dist x d) ^ 2)) := by
+  classical
+  have hf : Continuous (featureMap H : V × sphere (0 : V) 1 → H) := by
+    apply continuous_featureMap_of_continuous_kernelValue
+    simp only [hk, gaussianKernel]
+    fun_prop
+  have hnorm (p : V × sphere (0 : V) 1) : ‖featureMap H p‖ = 1 := by
+    simp [norm_featureMap, hk, gaussianKernel]
+  have hI : Filter.Tendsto (fun n => arcIntegral (c n) a b (featureMap H)) Filter.atTop
+      (𝓝 (arcIntegral d a b (featureMap H))) := by
+    apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+      (fun s => ‖deriv d s‖ + 1)
+    · exact Filter.Eventually.of_forall fun n => (intervalIntegrable_density (c n) a b _ hf
+        (hc n) (hv n) (hr n)).aestronglyMeasurable_restrict_uIoc
+    · filter_upwards [Metric.tendstoUniformlyOn_iff.mp hu 1 zero_lt_one] with n hn
+      apply Filter.Eventually.of_forall
+      intro s hs
+      have hsc := uIoc_subset_uIcc hs
+      simpa [density, hr n s hsc, norm_smul, hnorm] using
+        (norm_le_norm_add_const_of_dist_le ((dist_comm _ _).trans_le (hn s hsc).le) :
+          ‖deriv (c n) s‖ ≤ ‖deriv d s‖ + 1)
+    · exact (hd.norm.add continuousOn_const).intervalIntegrable
+    · apply Filter.Eventually.of_forall
+      intro s hs
+      have hsc := uIoc_subset_uIcc hs
+      have hvel := hu.tendsto_at hsc
+      have ht : Filter.Tendsto (fun n => direction (deriv (c n) s) (hr n s hsc)) Filter.atTop
+          (𝓝 (direction (deriv d s) (hd₀ s hsc))) := by
+        apply tendsto_subtype_rng.mpr
+        exact (hvel.norm.inv₀ (norm_ne_zero_iff.mpr (hd₀ s hsc))).smul hvel
+      simpa [density, hr _ s hsc, hd₀ s hsc, Function.comp_def] using
+        hvel.norm.smul (hf.continuousAt.tendsto.comp ((hp s hsc).prodMk_nhds ht))
+  have hμ : Filter.Tendsto (fun n => varifold H (c n) a b) Filter.atTop
+      (𝓝 (varifold H d a b)) :=
+    (InnerProductSpace.toDual ℝ H).continuous.continuousAt.tendsto.comp hI
+  simpa only [dist_eq_norm] using
+    ((tendsto_const_nhds (x := varifold H x a b)).sub hμ).norm.pow 2
 
 end GaussianPairing
 
