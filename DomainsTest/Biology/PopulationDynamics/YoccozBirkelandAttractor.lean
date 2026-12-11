@@ -73,3 +73,12 @@ example : exampleModel.floor = 9 / 8 ∧ exampleModel.ceiling = 12 := by
 
 example : exampleModel.zeroState 0 ∉ exampleModel.trappingSet :=
   exampleModel.zeroState_not_mem example_growth 0
+
+open scoped NNReal in
+example : (⋂ n : ℕ, exampleModel.semiflow (n : ℝ≥0) '' exampleModel.trappingSet).Nonempty :=
+  (exampleModel.trappingSet_and_attractor (by norm_num [exampleModel]) example_growth).2.2.1
+
+open scoped NNReal in
+example (s : ℝ≥0) : exampleModel.semiflow s (exampleModel.zeroState 0) =
+    exampleModel.zeroState ↑(s : ℝ) := by
+  simpa using exampleModel.map_zeroState exampleModel.generates_semiflow 0 s

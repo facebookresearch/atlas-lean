@@ -881,6 +881,35 @@ theorem map_zeroState (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates
   ext u
   exact ((tr s).2 u).trans (hn _ (u.2.1.trans (le_add_of_nonneg_left s.2)))
 
+/-- If at every point of a compatible initial history either the population or the seasonal
+factor vanishes, then every generating semiflow carries it to a zero history by time `A₁`.
+This includes nonzero histories supported wholly in the winter closure of reproduction.
+
+Sources: Derived here from Arlot, Marmi and Papini, §2, equations (2.1)–(2.2). -/
+theorem map_eq_zeroState_of_season_null (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates φ)
+    {z : p.State} (hz : ∀ u, z.1.2 u * p.season (z.1.1 + ↑(u : ℝ)) = 0)
+    (s : ℝ≥0) (hs : p.A₁ ≤ (s : ℝ)) : φ s z = p.zeroState (z.1.1 + ↑(s : ℝ)) := by
+  obtain ⟨N, _, eqN, tr⟩ := hφ z
+  let P (u : ℝ) := N u * p.season (z.1.1 + ↑u) = 0
+  have renew (t : ℝ) (H : ∀ a ∈ Icc p.A₀ p.A₁, P (t - a)) : p.renewal z.1.1 N t = 0 := by
+    refine Eq.trans (b := ∫ _ in p.A₀..p.A₁, (0 : ℝ)) ?_ intervalIntegral.integral_zero
+    apply intervalIntegral.integral_congr
+    intro a ha
+    rw [uIcc_of_le p.ages.le] at ha
+    rcases mul_eq_zero.mp (H a ha) with hx | hx <;> simp [hx]
+  have allP := p.methodSteps (P := P) (fun t ht => by
+    have h : z.1.2 ⟨t, ht⟩ = N t := by simpa using (tr 0).2 ⟨t, ht⟩
+    change N t * _ = 0
+    rw [← h]; exact hz ⟨t, ht⟩) (fun t ht H => by
+      change N t * _ = 0
+      rw [eqN t ht, renew t H, zero_mul])
+  have extinct (t : ℝ) (ht : 0 ≤ t) : N t = 0 :=
+    (eqN t ht).trans (renew t fun a ha => allP _ (by linarith [ha.2]))
+  apply Subtype.ext
+  apply Prod.ext (tr s).1
+  ext u
+  exact ((tr s).2 u).trans (extinct _ (by linarith only [hs, (u.2.1 : -p.A₁ ≤ (u : ℝ))]))
+
 /-- If `c₀ m₀ > 2`, the intersection of the integer-time images of `K` does not attract
 every compatible history under a generated renewal semiflow: an open set containing the
 intersection misses the entire orbit of the zero history at each starting phase. Thus the
