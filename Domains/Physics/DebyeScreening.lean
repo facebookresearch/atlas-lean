@@ -50,8 +50,8 @@ has Debye length `D` (the prerequisite's `debye`), exponential profiles
   `C * exp (-t / D)` are `C²` (`ContDiff ℝ 2`); their derivatives are computed inline, and
   decaying-exponential derivatives reuse
   `Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.hasDerivAt_diffusePotential`.
-* Private remainder helpers: a mean-value polynomial bound (if `F 0 = 0`, `F` has derivative
-  `F' t` at every `t`, and `|F' t| ≤ K * |t| ^ n` on `|t| ≤ 1`, then
+* Private remainder helpers: a mean-value polynomial bound (if `0 ≤ K`, `F 0 = 0`,
+  `F` has derivative `F' t` at every `t`, and `|F' t| ≤ K * |t| ^ n` on `|t| ≤ 1`, then
   `|F u| ≤ K * |u| ^ (n + 1)` on `|u| ≤ 1`, by Mathlib's mean value inequality), a bound
   `|cosh t| ≤ exp 1` on `|t| ≤ 1`, and the cubic `sinh` bound behind the `O (φ ^ 3)`
   remainder.
@@ -66,7 +66,7 @@ open WantedExt.Biology.Biophysics.GouyChapmanWanted
 
 namespace Domains.Physics
 
-/-- Mean-value polynomial bound: if `F 0 = 0`, `F` has derivative `F'` everywhere, and
+/-- Mean-value polynomial bound: if `0 ≤ K`, `F 0 = 0`, `F` has derivative `F'` everywhere, and
 `|F' t| ≤ K * |t| ^ n` whenever `|t| ≤ 1`, then `|F u| ≤ K * |u| ^ (n + 1)` whenever
 `|u| ≤ 1`, by the mean value inequality on `[-|u|, |u|]`
 (`Convex.norm_image_sub_le_of_norm_hasDerivWithin_le`). -/
