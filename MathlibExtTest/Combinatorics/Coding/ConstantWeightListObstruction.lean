@@ -45,9 +45,11 @@ example : let T : Finset (Fin 3 → ternary) := {![1, 1, 0], ![0, 2, 2]}
 The length-six binary words of weight four form a code of size fifteen. The distinct-subset
 estimate forces two of these words to have at least three common ones.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (finite diagnostic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The exercise asks for a general
+obstruction, not this layer count. Here the binary weight-four layer of length six has fifteen
+words and supplies a pair with at least three shared ones. -/
 theorem weight_four : let C := univ.filter (fun x : Fin 6 → Fin 2 ↦ hammingNorm x = 4)
     C.card = 15 ∧ ∃ T ∈ C.powersetCard 2, 3 ≤ (shared T).card := by
   intro C

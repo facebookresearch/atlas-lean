@@ -20,9 +20,12 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Shared supports force large Hamming lists
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The exercise asks for a cardinality
+obstruction for an exactly prescribed weight fraction and suggests using a large common
+intersection. Here finite distinct-word sampling and explicit centers prove a version with an
+inequality on that fraction.
 -/
 
 set_option linter.style.whitespace true
@@ -54,9 +57,11 @@ coordinates are nonzero on every word, some center is within Hamming distance $e
 in $T$. Disjoint blocks of $w-e$ coordinates copy the respective words, even over a nonbinary
 alphabet; changing the zero center anywhere in the common support never adds a disagreement.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (ball certificate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The hint concerns common support.
+Here a center for nonbinary words is constructed by copying disjoint groups of w−e coordinates,
+without assuming their nonzero symbols agree. -/
 theorem exists_center (T : Finset (Fin n → A)) (hw : ∀ x ∈ T, hammingNorm x = w)
     (h : T.card * (w - e) ≤ (shared T).card) : ∃ y, ∀ x ∈ T, hammingDist y x ≤ e := by
   classical
@@ -98,9 +103,11 @@ If length-$n$ binary words of weight $w$ have at least $w-e$ common ones, for $e
 single radius-$e$ ball contains all of them. Here the same $w-e$ positions can serve every word,
 because the sole nonzero binary symbol is one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (binary certificate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The exercise asks for the
+constant-weight bound over q letters. Here in the binary case only w−e common one-positions are
+needed because the same nonzero symbol serves every word. -/
 theorem binary_center (T : Finset (Fin n → Fin 2)) (hw : ∀ x ∈ T, hammingNorm x = w)
     (h : w - e ≤ (shared T).card) : ∃ y, ∀ x ∈ T, hammingDist y x ≤ e := by
   obtain ⟨B, hB, hb⟩ := exists_subset_card_eq h
@@ -137,9 +144,11 @@ The sum of the common support sizes over all $L$-element subsets of $C$ equals
 $\sum_i\binom{b_i}{L}$. For $L\le|C|$, dividing by $\binom{|C|}{L}$ gives the expectation
 for a uniformly chosen subset without replacement. No common-weight assumption is needed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (finite incidence identity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The hint gives a
+common-intersection existence argument. Here counting all distinct L-subsets yields exactly the
+sum over positions of binom(b_i,L), without assuming equal weights. -/
 theorem total_shared (C : Finset (Fin n → A)) (L : ℕ) :
     (∑ S ∈ C.powersetCard L, (shared S).card) = ∑ i, (#{x ∈ C | x i ≠ 0}).choose L := by
   classical
@@ -159,9 +168,11 @@ Let $C$ contain $M>0$ distinct words of length $n>0$, all of weight $w$. For $1\
 some $L$-element subset has at least $n(w/n)^L-n\binom L2/M$ common nonzero positions. Each
 coordinate of degree $b$ contributes $\binom bL$ subsets, so no repeated word can be a witness.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (distinct-subset estimate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The exercise suggests forcing a
+common intersection. Here sampling without replacement gives a finite bound n(w/n)^L−n
+binom(L,2)/M for some L distinct words. -/
 theorem large_shared (C : Finset (Fin n → A)) (hw : ∀ x ∈ C, hammingNorm x = w)
     (hn : 0 < n) (hL : 0 < L) (hM : L ≤ C.card) :
     ∃ T ∈ C.powersetCard L,
@@ -225,9 +236,11 @@ Let $M$ distinct words have length $n>0$, common weight $w$, and $1\le L\le M$. 
 if $L(w-e)+n\binom L2/M\le n(w/n)^L$, then some closed radius-$e$ ball contains at least $L$
 words from the family. Words with equal support but different labels remain distinct.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (finite list criterion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The exercise asks for the final
+cardinality obstruction. Here an explicit inequality on n,w,e,M,L is proved sufficient to build
+one closed ball containing L distinct words, also when nonbinary words have the same support. -/
 theorem force_list (C : Finset (Fin n → A)) (hw : ∀ x ∈ C, hammingNorm x = w)
     (hn : 0 < n) (hL : 0 < L) (hM : L ≤ C.card) (he : e ≤ w)
     (h : (L : ℝ) * (w - (e : ℝ)) + n * (L.choose 2 : ℝ) / C.card ≤ n * (w / n : ℝ) ^ L) :
@@ -248,10 +261,11 @@ an integer. For $L\ge1$, assume $\lambda\le\rho+\rho^L/(2L)$, including equality
 exercise. If every radius-$e$ Hamming ball meets $C$ in at most $L-1$ words, then
 $|C|<2L^2/\lambda^L$. No asymptotic rate bound is asserted.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157 (constant-weight cardinality
-bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.19(1), p. 157. The exercise asks for |C|<2L²/λ^L
+at λ=ρ+ρ^L/(2L). Here the same strict cardinality bound is proved at integral error radius for
+0<λ≤ρ+ρ^L/(2L) and list cap L−1; the asymptotic claims of parts (2)–(3) are not asserted. -/
 theorem card_bound (C : Finset (Fin n → A)) (hw : ∀ x ∈ C, hammingNorm x = w)
     (hn : 0 < n) (hwpos : 0 < w) (hwn : w ≤ n) (he : e ≤ w) (hL : 0 < L)
     (hgap : (w / n : ℝ) ≤ (e / n : ℝ) + (e / n : ℝ) ^ L / (2 * L))
