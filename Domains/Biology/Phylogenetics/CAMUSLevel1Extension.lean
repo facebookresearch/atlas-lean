@@ -89,19 +89,78 @@ def taxa {α : Type*} : FreeMagma α → List α
   | .of a => [a]
   | .mul l r => taxa l ++ taxa r
 
+/-- The descendant leaf lists of the vertices of a full binary tree, including the root and
+leaves. Each nonroot list is one side of the cut at its incoming edge.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1;
+clade representation of edge cuts derived here. -/
+def clades {α : Type*} (t : FreeMagma α) : List (List α) :=
+  match t with
+  | .of a => [[a]]
+  | .mul l r => taxa (.mul l r) :: (clades l ++ clades r)
+
+/-- The taxon list is one side of a cut displaying `ab|cd` when it contains both of one
+pair and neither of the other. The quartet interpretation uses four distinct taxa.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1. -/
+def separates {α : Type*} [DecidableEq α] (q : α × α × α × α) (xs : List α) : Bool :=
+  let (a, b, c, d) := q
+  (xs.contains a && xs.contains b && !xs.contains c && !xs.contains d) ||
+    (xs.contains c && xs.contains d && !xs.contains a && !xs.contains b)
+
 /-- Test for a clade containing both of the first two labels and neither of the last two, or
 vice versa. For four distinct taxa of a distinctly leaf-labelled binary tree, this is the
 unrooted resolution `ab|cd`.
-Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
-Definition 1. -/
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1. -/
 def shows {α : Type*} [DecidableEq α] (q : α × α × α × α) (t : FreeMagma α) : Bool :=
-  let (a, b, c, d) := q
-  let xs := taxa t
-  let ab := xs.contains a && xs.contains b && !xs.contains c && !xs.contains d
-  let cd := xs.contains c && xs.contains d && !xs.contains a && !xs.contains b
-  ab || cd || match t with
-    | .of _ => false
-    | .mul l r => shows q l || shows q r
+  (clades t).any (separates q)
+
+private theorem taxa_mem_clades {α : Type*} (t : FreeMagma α) : taxa t ∈ clades t := by
+  cases t <;> simp [taxa, clades]
+
+private theorem subclade {α : Type*} (t : FreeMagma α) {c : List α} (hc : c ∈ clades t)
+    {a : α} (ha : a ∈ c) : a ∈ taxa t := by
+  induction t using FreeMagma.recOn generalizing c with
+  | of x => simp_all [clades, taxa]
+  | mul l r hl hr =>
+    rcases List.mem_cons.mp hc with rfl | h
+    · exact ha
+    rcases List.mem_append.mp h with h | h
+    · exact List.mem_append_left _ (hl h ha)
+    · exact List.mem_append_right _ (hr h ha)
+
+private theorem displayed_pair {α : Type*} [DecidableEq α] {a b c d : α} {t : FreeMagma α}
+    (h : shows (a, b, c, d) t = true) :
+    (a ∈ taxa t ∧ b ∈ taxa t) ∨ (c ∈ taxa t ∧ d ∈ taxa t) := by
+  obtain ⟨s, hs, sep⟩ := List.any_eq_true.mp h
+  simp [separates] at sep
+  rcases sep with ⟨⟨⟨ha, hb⟩, _⟩, _⟩ | ⟨⟨⟨hc, hd⟩, _⟩, _⟩
+  · exact Or.inl ⟨subclade t hs ha, subclade t hs hb⟩
+  · exact Or.inr ⟨subclade t hs hc, subclade t hs hd⟩
+
+/-- Suppose two sibling subtrees of a binary constraint tree have disjoint leaf sets. Replace
+each by a rooted tree using only labels from that child’s leaf set. If the left child does not originally display
+`ab|cd`, the two replacements cannot both display it. In particular two separate child
+subproblems cannot both earn new credit for the same quartet.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 1 and Theorem 1;
+disjoint-sibling case derived here. -/
+theorem not_both_sibling_displays {α : Type*} [DecidableEq α] (a b c d : α)
+    (l r l' r' : FreeMagma α) (hd : (taxa l).Disjoint (taxa r))
+    (hl : ∀ x ∈ taxa l', x ∈ taxa l) (hr : ∀ x ∈ taxa r', x ∈ taxa r)
+    (h₁ : shows (a, b, c, d) l = false) :
+    ¬ (shows (a, b, c, d) l' = true ∧ shows (a, b, c, d) r' = true) := by
+  rintro ⟨hl', hr'⟩
+  have nl : ¬ separates (a, b, c, d) (taxa l) = true := fun h => by
+    have hh : shows (a, b, c, d) l = true := List.any_eq_true.mpr ⟨_, taxa_mem_clades l, h⟩
+    simp [h₁] at hh
+  rcases displayed_pair hl' with ⟨ha, hb⟩ | ⟨hc, he⟩ <;>
+    rcases displayed_pair hr' with ⟨ha', hb'⟩ | ⟨hc', he'⟩
+  · exact hd (hl a ha) (hr a ha')
+  · have nc : c ∉ taxa l := fun h => hd h (hr c hc')
+    have nd : d ∉ taxa l := fun h => hd h (hr d he')
+    exact nl (by simp [separates, hl a ha, hl b hb, nc, nd])
+  · have na : a ∉ taxa l := fun h => hd h (hr a ha')
+    have nb : b ∉ taxa l := fun h => hd h (hr b hb')
+    exact nl (by simp [separates, hl c hc, hl d he, na, nb])
+  · exact hd (hl c hc) (hr c hc')
 
 /-- Switch the incoming edge of the recipient of the ordered arc `(u,w)` in a binary tree:
 prune the subtree at `w` and regraft it above `u`. For a non-tree arc the endpoints are distinct
@@ -249,7 +308,7 @@ def bestTable (f : Arc → Nat) (next : Path → List Row) (vs : List Path) (x :
   ((fill vs).lookup x).getD []
 where
   /-- Store the arc assignment at a vertex once so later transitions can look it up.
-  Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, §2.2. -/
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, §2.2. -/
   fill : List Path → List (Path × Plan)
     | [] => []
     | v :: rest =>
