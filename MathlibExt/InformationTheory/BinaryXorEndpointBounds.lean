@@ -15,9 +15,12 @@ import MathlibExt.InformationTheory.Pinsker
 /-!
 # Binary XOR entropy at low and high entropy
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.10(3)–(4), p. 331; §16.6.2, pp. 340–341.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.5.2, Lemma 16.5.10(3)–(4), p. 331, and §16.6.2, pp. 340–341.
+The book proves endpoint inequalities for the binary entropy of the XOR of independent bits
+under ordered-parameter and threshold hypotheses. Here the same constants are used on the
+broader domains specified in the two theorems.
 -/
 
 namespace InformationTheory
@@ -62,10 +65,12 @@ private lemma deficit_bounds {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
 write $h(x)=\operatorname{binEntropy}(x)/\log 2$ for entropy in bits, and suppose
 $1-h(p)≤τ$. For $s=p(1-q)+q(1-p)$ one has $1-h(s)≤20τ(1-h(q))$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.10(4), p. 331; §16.6.2, p. 341 (the inequality
-here does not require a cutoff on $τ$ or an ordering of the parameters). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.5.2, Lemma 16.5.10(3)–(4), p. 331, and §16.6.2, pp. 340–341.
+Part (4) gives the coefficient 20 for ordered parameters in [0,1/2], both entropies near one,
+and τ≤1−H(1/4). The deficit estimate here allows p,q in [0,1] and assumes only that the first
+bit has deficit at most τ, with entropy measured in bits. -/
 public theorem one_sub_binEntropy_xor_le {p q τ : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
     (hq : q ∈ Icc (0 : ℝ) 1) (hτ : 1 - binEntropy p / log 2 ≤ τ) :
     1 - binEntropy (p * (1 - q) + q * (1 - p)) / log 2 ≤ 20 * τ * (1 - binEntropy q / log 2) := by
