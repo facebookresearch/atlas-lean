@@ -28,9 +28,12 @@ restores work cells on its way left, then starts another round at an input tally
 output pass at a blank. Symbols `3`, `4`, and `5` distinguish unprocessed work, processed work,
 and copies made in the current round.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(c), printed
-p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This transition table uses `0` for blank and `2` for a literal one. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 2(c), p. 16 (PDF p. 117),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a standard semi-infinite-tape machine mapping a unary tally of length $n$
+to one of length $2^n$. The register states and work-symbol table for the integer-indexed tape
+are defined here. -/
 def unaryPowerWriter : Machine where
   extraSymbols := 3
   extraStates := 7
@@ -197,9 +200,12 @@ private theorem initialTape (n : ℕ) : (initial M (List.replicate n true)).tape
 at cell zero. Its entire tape then matches the blank-padded unary word of length `2 ^ n`; in
 particular an empty input produces one bit, not an empty word.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(c), printed
-p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exponent measures the output length; the output is not a binary numeral. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 2(c), p. 16 (PDF p. 117),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise requests unary-to-unary exponentiation on the standard semi-infinite tape. Exact
+blank-padded output, the final head position and the empty-input case for the machine defined
+here are proved here. -/
 theorem unaryPowerWriter_correct (n : ℕ) :
     ∃ t, run unaryPowerWriter (List.replicate n true) t =
       {initial unaryPowerWriter (List.replicate (2 ^ n) true) with state := 1} := by
