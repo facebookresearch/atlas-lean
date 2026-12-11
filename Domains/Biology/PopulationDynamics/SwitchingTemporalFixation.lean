@@ -427,7 +427,11 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
   have least (u : Bool → Finset V → ℝ) (hu : 0 ≤ u)
       (hb : ∀ b, u b ∅ = 0 ∧ u b univ = 1) (hF : F u = u) (n : ℕ) : f n ≤ u := by
     induction n with
-    | zero => intro b S; by_cases h : S = univ <;> simp [f, g, h, (hb b).2, hu b S]
+    | zero =>
+      intro b S
+      by_cases h : S = univ
+      · simp [f, g, h, (hb b).2]
+      · simpa [f, g, h] using (show (0 : ℝ) ≤ u b S from hu b S)
     | succ n ih => rw [next, ← hF]; exact monoF ih
   refine ⟨⟨fun b S => ge_of_tendsto' (lim b S) (fun n => (bounds n).1 b S), fun b => ⟨?_, ?_⟩,
     ?_⟩, ?_⟩
