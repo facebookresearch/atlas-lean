@@ -4,6 +4,7 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 
 - [Harmonics and combination tones of a quadratic response](harmonics-and-combination-tones-of-a-quadratic-response.md)
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
+- [Diagonal boundary modes on a right triangular membrane](diagonal-boundary-modes-on-a-right-triangular-membrane.md)
 - [Quadratic Response Lines](quadratic-response-lines.md)
 - [Quadratic Response Spectrum](quadratic-response-spectrum.md)
 
