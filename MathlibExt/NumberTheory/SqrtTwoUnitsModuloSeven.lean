@@ -28,7 +28,7 @@ Reduction at the two roots of two modulo seven detects the sign and the exponent
 namespace Zsqrtd
 
 private abbrev R := Zsqrtd 2
-private instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+private instance stumsInst1 : Fact (Nat.Prime 7) := ⟨by decide⟩
 private abbrev F := ZMod 7
 private def ep : Rˣ := ⟨⟨1,1⟩,⟨-1,1⟩,by decide,by decide⟩
 private def fu := Pell.Solution₁.mk (d := 2) 3 2 (by decide)
