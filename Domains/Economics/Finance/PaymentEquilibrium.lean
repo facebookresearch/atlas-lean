@@ -38,14 +38,14 @@ equilibria with senior debt and costly liquidation, which the theorem's docstrin
 
 ## Implementation notes
 
-* **Existence.** The repayment of bank `j` to bank `i ≠ j` lies in the segment `[0, y i j]`,
-  written here as `y i j` times the second of two weights `(1 - t, t)` of a simplex. The map
+* **Existence.** The repayment of bank $j$ to bank $i \ne j$ lies in the segment $[0, y_{ij}]$,
+  written here as $y_{ij}$ times the second of two weights $(1 - t, t)$ of a simplex. The map
   sending repayments to those that the liquidation and repayment equations then give is
   continuous and maps the product of these segments to itself, so Brouwer's theorem for
   products of simplices gives a fixed point, which is a payment equilibrium.
-* **Clearing vectors.** With `v = A = 0` no bank liquidates, and the repayments of bank `j` add
-  up to `[min {y_j, h_j}]⁺`, which is the clearing condition of the network in which bank `j`
-  owes bank `i` the amount `y i j`.
+* **Clearing vectors.** With $v = A = 0$ no bank liquidates, and the repayments of bank $j$ add
+  up to $[\min\{y_j, h_j\}]^+$, which is the clearing condition of the network in which bank $j$
+  owes bank $i$ the amount $y_{ij}$.
 
 ## References
 
@@ -87,7 +87,11 @@ $j \ne i$ the nominal amount $\bar p_{ij}$; its total nominal obligation is
 $\bar p_i = b_i + \sum_{j \ne i} \bar p_{ij}$. The relative liabilities are
 $a_{ij} = \bar p_{ij} / \bar p_i$ for $j \ne i$, read as $0$ when $\bar p_i = 0$, and
 $a_{ii} = 0$. For a shock $x$, a clearing vector is a vector $p$ with $p_i \ge 0$ and
-$$p_i = \min\Big(\bar p_i,\ \Big(c_i - x_i + \sum_j a_{ji} p_j\Big)^+\Big)$$
+
+$$
+p_i = \min\Big(\bar p_i,\ \Big(c_i - x_i + \sum_j a_{ji} p_j\Big)^+\Big)
+$$
+
 for every $i$, where $t^+ = \max(t, 0)$: $p_i$ is the total payment of institution $i$, of which
 $a_{ij} p_i$ goes to institution $j$.
 
@@ -284,8 +288,12 @@ the face value $y_{ij} \ge 0$, and $y_j = \sum_{i \ne j} y_{ij}$. Given repaymen
 each bank $s$ to each bank $j \ne s$, bank $j$ has the funds
 $h_j = c_j + z_j + \sum_{s \ne j} x_{js}$. A payment equilibrium is a collection of repayments
 $x_{ij}$, for banks $i \ne j$, and liquidations $\ell_j$ with
-$$\ell_j = \Big[\min\Big\{\frac{v + y_j - h_j}{\zeta},\ A\Big\}\Big]^+, \qquad
-  x_{ij} = \frac{y_{ij}}{y_j}\Big[\min\{y_j,\ h_j + \zeta \ell_j - v\}\Big]^+$$
+
+$$
+\ell_j = \Big[\min\Big\{\frac{v + y_j - h_j}{\zeta},\ A\Big\}\Big]^+, \qquad
+  x_{ij} = \frac{y_{ij}}{y_j}\Big[\min\{y_j,\ h_j + \zeta \ell_j - v\}\Big]^+
+$$
+
 for every bank $j$ and every bank $i \ne j$, where $[t]^+ = \max\{t, 0\}$, and where
 $y_{ij} / y_j$ is read as $0$ when $y_j = 0$ and $(v + y_j - h_j) / \zeta$ as $0$ when
 $\zeta = 0$.
