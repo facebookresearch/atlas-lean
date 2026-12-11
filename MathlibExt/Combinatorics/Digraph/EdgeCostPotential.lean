@@ -1,0 +1,42 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Algebra.BigOperators.Option
+public import Mathlib.Data.Fintype.Option
+import Mathlib.Tactic.Abel
+
+/-!
+# Cancellation of vertex potentials in a rooted edge sum
+
+Index the vertices by `Option V`, with root `none`. Each non-root vertex has one distinguished
+incoming edge. Further edges may be charged at their tails without carrying a potential.
+-/
+
+@[expose] public section
+
+namespace Digraph
+
+/-- On finite types `V` of non-root vertices and `E` of additional edges, let `p` and `q` give
+respectively the tails of the distinguished incoming edges and the additional edges. For costs
+`a, b` and a vertex potential `f` in an additive commutative group, sum at each vertex the
+outgoing costs plus the potentials of its distinguished children, minus its own potential.
+The result is the total edge cost minus the root potential. Acyclicity is not needed.
+
+Sources: Derived here by finite-sum cancellation, motivated by Kannan and Wheeler,
+*Maximum Parsimony on Phylogenetic networks* (2012), equations (1) and (3). -/
+theorem sum_outgoing_sub_potential {V E A : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    [AddCommGroup A] (p : V → Option V) (q : E → Option V) (a : V → A) (b : E → A)
+    (f : Option V → A) :
+    (∑ v, ((∑ w : {w // p w = v}, (a w + f (some w.val))) +
+      (∑ e : {e // q e = v}, b e) - f v)) = (∑ w, a w) + (∑ e, b e) - f none := by
+  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Fintype.sum_fiberwise]
+  rw [show ∑ v, f v = f none + ∑ w, f (some w) from Finset.sum_insertNone f Finset.univ]
+  abel
+
+end Digraph

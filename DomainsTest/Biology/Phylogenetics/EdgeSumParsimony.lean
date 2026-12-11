@@ -1,0 +1,55 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.Phylogenetics.EdgeSumParsimony
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+/-! A diamond network: the two parents of the reticulation have different states. -/
+
+open Phylogenetics.EdgeSumParsimony
+
+private def diamond : Network (Fin 4) where
+  parent := ![none, none, some 0, some 2]
+  retic := {2}
+  other := fun _ => some 1
+  different := by rintro ⟨r, hr⟩; simp at hr; subst r; decide
+  rank := fun v => v.elim 0 (fun w => w.succ)
+  parent_lt := by intro w; fin_cases w <;> decide
+  other_lt := by rintro ⟨r, hr⟩; simp at hr; subst r; decide
+
+private def labeling (v : Option (Fin 4)) : Bool := v == some 1
+private def character (l : {v // diamond.IsLeaf v}) : Bool := labeling l.val
+private def extension (v : Option (Fin 4)) : diamond.State character v := ⟨labeling v, fun _ => rfl⟩
+private def cost (a b : Bool) : ℝ := if a = b then 0 else if a then 7 else 2
+
+-- The two edges into vertex 2 charge from their respective parents. A wrong orientation changes
+-- the answer. Giving the second parent a separate copy drops its charge from seven to zero.
+example : diamond.hardwiredCost character cost extension = 9 := by
+  classical
+  norm_num [Network.hardwiredCost, Network.splitCost, diamond, cost, extension, labeling,
+    Fin.sum_univ_four, Finset.sum_subtype]
+
+example : diamond.splitCost character cost extension (fun _ => true) = 2 := by
+  classical
+  norm_num [Network.splitCost, diamond, cost, extension, labeling, Fin.sum_univ_four,
+    Finset.sum_subtype]
+
+-- Selecting the second incoming edge changes the parent in the spanning tree.
+example : diamond.switchedParent (fun _ => true) 2 = some 1 := by decide
+example : diamond.switchedParent (fun _ => false) 2 = some 0 := by decide
+
+-- A network with no reticulations has no conflicts, regardless of the real costs.
+example {V S : Type*} [Fintype V] [DecidableEq V] [Finite S] [Nonempty S]
+    (N : Network V) (h : N.retic = ∅) (χ : {v // N.IsLeaf v} → S) (C : S → S → ℝ) :
+    N.lowerBound χ C = N.hardwiredScore χ C := by
+  apply (N.optimal_of_no_conflict χ C ?_).1
+  intro r
+  have := r.property
+  simp [h] at this
