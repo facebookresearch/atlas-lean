@@ -14,9 +14,12 @@ import Mathlib.FieldTheory.ChevalleyWarning
 /-!
 # Single-erasure recovery on a Reed–Muller evaluation grid
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.4, Exercise 13.7, p. 287.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.4, Exercise 13.7, p. 287. For total degree below $s(q-1)$ over
+the field of order $q$, the exercise asks to express the origin value as the negative sum over
+the rest of the grid. Here the formula is proved at every point and yields unique completion
+when the unerased entries agree with a codeword.
 -/
 
 public section
