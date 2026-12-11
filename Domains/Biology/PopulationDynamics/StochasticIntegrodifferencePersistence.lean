@@ -129,7 +129,8 @@ theorem two_stage_geometric_bound (K₁ K₂ : C(X × X, ℝ)) (h₁ : 0 ≤ K�
     calc _ ≤ ∫ y, K (x, y) * ‖v‖ ∂μ := norm_integral_le_of_norm_le
            (((K.curry x).continuous.integrable_of_hasCompactSupport
              (HasCompactSupport.of_compactSpace _)).mul_const _) (.of_forall fun y => by
-               rw [norm_mul, Real.norm_eq_abs (K _), abs_of_nonneg (hK _)]
+               have hk : 0 ≤ K (x, y) := hK _
+               rw [norm_mul, Real.norm_eq_abs (K _), abs_of_nonneg hk]
                exact mul_le_mul_of_nonneg_left (v.norm_coe_le_norm y) (hK _))
          _ ≤ ‖v‖ := by
            rw [integral_mul_const]

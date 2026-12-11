@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationDynamics.StochasticIntegrodifferencePersistence
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-! # Nonlinear updates are chronological and absorb the zero population -/
 

@@ -45,7 +45,7 @@ such initial profile, both the unnormalized and initial-mass-normalized linear t
 have nth-root limit `r`. No sign test is asserted at `r = 1`. Steps are indexed from zero.
 
 Sources: J. Jacobsen, Y. Jin and M. A. Lewis, “Integrodifference models for persistence in
- temporally varying river environments”, J. Math. Biol. 70 (2015), 549–590, equations
+temporally varying river environments”, J. Math. Biol. 70 (2015), 549–590, equations
 (44)–(48), assumptions (C1)–(C3), Theorems 1–2, Appendices A.3–A.4,
 https://doi.org/10.1007/s00285-014-0774-y. -/
 public theorem_wanted persistence_threshold {A W : Type*} [MeasurableSpace A] [MeasurableSpace W]

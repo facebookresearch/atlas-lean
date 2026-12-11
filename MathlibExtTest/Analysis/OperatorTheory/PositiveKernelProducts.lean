@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.OperatorTheory.PositiveKernelProducts
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-! # Kernel evaluation on an atomic habitat and product order -/
 
