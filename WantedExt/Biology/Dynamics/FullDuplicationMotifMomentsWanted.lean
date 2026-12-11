@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
-public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
@@ -56,8 +55,8 @@ factorial quotient. If `n ≥ k²`, it lies between `n^k / (m+k-1)_k` and that s
 The variance vanishes exactly when `m = 1`, `m = n`, or `k = m = n-1`; in the last case,
 the unique part of size two makes the motif count two in every composition.
 
-The assumptions `_hm`, `_hmn` and `_hk` record the ranges from the problem. The type can be
-formed without their proofs: the duplication law is defined even for `m = 0`, natural
+The hypotheses `_hm`, `_hmn` and `_hk` state the ranges `1 ≤ m ≤ n` and `1 ≤ k`; the type
+does not use their proofs, since the duplication law is defined even for `m = 0`, natural
 subtraction is total when `n < m`, and the empty motif product is defined when `k = 0`.
 The proof `hkm` is used to embed the `k` motif families into the `m` available families.
 
@@ -65,7 +64,7 @@ Source: A. Scruse, J. Arnold and R. Robinson, “Counting Subnetworks Under Gene
 in Genetic Regulatory Networks”, *Bulletin of Mathematical Biology* 88(3) (2026), 31,
 Proposition 1, Theorems 1–2 and Corollaries 1–2, https://doi.org/10.1007/s11538-025-01592-1.
 The source does not prove the exact variance-zero classification with the `k = m = n - 1`
-case; that classification is stated here for the positive-composition law above. -/
+case, nor the shape of the compositions and the motif count in that case. -/
 public theorem_wanted fullDuplication_motifMoments (m n : ℕ) (_hm : 1 ≤ m) (_hmn : m ≤ n) :
     let law := fullDuplicationLaw m (n - m)
     let compositions := (Finset.Nat.antidiagonalTuple m n).filter (fun c ↦ ∀ i, 0 < c i)
@@ -73,14 +72,13 @@ public theorem_wanted fullDuplication_motifMoments (m n : ℕ) (_hm : 1 ≤ m) (
     compositions.card = numCompositions ∧
       (∀ c, law c = if c ∈ compositions then (numCompositions : ℝ≥0∞)⁻¹ else 0) ∧
       (∀ (k : ℕ) (_hk : 1 ≤ k) (hkm : k ≤ m),
-        let count (c : Fin m → ℕ) := Fintype.card (∀ i : Fin k, Fin (c (i.castLE hkm)))
+        let count (c : Fin m → ℕ) : ℕ := ∏ i : Fin k, c (i.castLE hkm)
         let mean : ℝ := ∑ c ∈ compositions, (law c).toReal * count c
         let second : ℝ := ∑ c ∈ compositions, (law c).toReal * (count c : ℝ) ^ 2
         let variance := second - mean ^ 2
         let fallingDenom : ℝ := (m + k - 1).descFactorial k
         let bound : ℝ := (n : ℝ) ^ k / fallingDenom
-        (∀ c, count c = ∏ i : Fin k, c (i.castLE hkm)) ∧
-          mean = ((n + k - 1).choose (m + k - 1) : ℝ) / numCompositions ∧
+        mean = ((n + k - 1).choose (m + k - 1) : ℝ) / numCompositions ∧
           mean = Real.Gamma ((n : ℝ) + k) * Real.Gamma m /
             (Real.Gamma n * Real.Gamma ((m : ℝ) + k)) ∧
           mean = ((n + k - 1).descFactorial k : ℝ) / fallingDenom ∧
