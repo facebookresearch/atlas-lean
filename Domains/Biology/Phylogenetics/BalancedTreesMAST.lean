@@ -91,12 +91,12 @@ private theorem spike_injective (k : ℕ) : Function.Injective (@spike k) := by
 
 /-- Complete the last `k+1` prescribed words (the zero word and the unit words) to a
 bijection. The earlier ranks can use the remaining words in any order. -/
-private theorem palette (u k : ℕ) (hu : u + (k+1) = 2^k) :
-    ∃ e : Fin (u + (k+1)) ≃ Word k,
-      ∀ (r : Fin (u + (k+1))), u ≤ r.val → ∀ i : Fin k, e r i = decide (r.val = u + i.val) := by
+private theorem palette (u k : ℕ) (hu : u + (k + 1) = 2 ^ k) :
+    ∃ e : Fin (u + (k + 1)) ≃ Word k,
+      ∀ (r : Fin (u + (k + 1))), u ≤ r.val → ∀ i : Fin k, e r i = decide (r.val = u + i.val) := by
   classical
   let A : Set (Word k) := Set.range (@spike k)
-  let star : Fin (k+1) ≃ A := Equiv.ofInjective _ (spike_injective k)
+  let star : Fin (k + 1) ≃ A := Equiv.ofInjective _ (spike_injective k)
   have hc : Fintype.card (↥Aᶜ : Type) = u := by
     rw [Fintype.card_compl_set, ← Fintype.card_congr star]
     simp [Word]
@@ -106,38 +106,38 @@ private theorem palette (u k : ℕ) (hu : u + (k+1) = 2^k) :
     ((Equiv.sumComm _ _).trans (Equiv.Set.sumCompl A)))
   refine ⟨e, ?_⟩
   intro r hr i
-  let j : Fin (k+1) := ⟨r.val-u, by omega⟩
+  let j : Fin (k + 1) := ⟨r.val - u, by omega⟩
   have hj : r = Fin.natAdd u j := Fin.ext (by dsimp [j]; omega)
   subst r
   simp [e, star, spike, finSumFinEquiv_symm_apply_natAdd, Equiv.Set.sumCompl,
     Equiv.sumCompl, Equiv.ofInjective, Equiv.ofLeftInverse]
 
-private abbrev Labels (u k : ℕ) := Word u × Word u × Fin (u + (k+1))
+private abbrev Labels (u k : ℕ) := Word u × Word u × Fin (u + (k + 1))
 
 private def flip (s b : Bool) : Bool := if s then !b else b
 
 private theorem flip_cancel (s : Bool) : Function.Injective (flip s) := by
   cases s <;> decide
 
-private def raw {u k : ℕ} (e : Fin (u+(k+1)) ≃ Word k) (x : Labels u k) (i : ℕ) : Bool :=
+private def raw {u k : ℕ} (e : Fin (u + (k + 1)) ≃ Word k) (x : Labels u k) (i : ℕ) : Bool :=
   if h₀ : i < u then x.1 ⟨i, h₀⟩
-  else if h₁ : i < u+u then
-    flip (decide (x.2.2.val = i-u)) (x.2.1 ⟨i-u, by omega⟩)
-  else if h₂ : i < u+u+k then e x.2.2 ⟨i-(u+u), by omega⟩
+  else if h₁ : i < u + u then
+    flip (decide (x.2.2.val = i - u)) (x.2.1 ⟨i - u, by omega⟩)
+  else if h₂ : i < u + u + k then e x.2.2 ⟨i - (u + u), by omega⟩
   else false
 
 private def swap {u k : ℕ} (x : Labels u k) : Labels u k := (x.2.1, x.1, x.2.2.rev)
 
 private theorem swap_swap {u k : ℕ} (x : Labels u k) : swap (swap x) = x := by simp [swap]
 
-private theorem raw_injective {u k : ℕ} (e : Fin (u+(k+1)) ≃ Word k) :
-    Function.Injective (fun x (i : Fin (u+u+k)) => raw e x i) := by
+private theorem raw_injective {u k : ℕ} (e : Fin (u + (k + 1)) ≃ Word k) :
+    Function.Injective (fun x (i : Fin (u + u + k)) => raw e x i) := by
   rintro ⟨a,b,r⟩ ⟨a',b',r'⟩ h
   have hr : r = r' := by
     apply e.injective
     funext i
-    have he := congrFun h ⟨u+u+i.val, by omega⟩
-    simpa [raw, show ¬u+u+i.val<u by omega, show ¬u+u+i.val<u+u by omega] using he
+    have he := congrFun h ⟨u + u + i.val, by omega⟩
+    simpa [raw, show ¬u + u + i.val < u by omega, show ¬u + u + i.val < u + u by omega] using he
   subst r'
   congr 1
   · funext i
@@ -145,19 +145,19 @@ private theorem raw_injective {u k : ℕ} (e : Fin (u+(k+1)) ≃ Word k) :
     simpa [raw, i.isLt] using he
   · congr 1
     funext i
-    have he := congrFun h ⟨u+i.val, by omega⟩
+    have he := congrFun h ⟨u + i.val, by omega⟩
     apply flip_cancel (decide (r.val = i.val))
-    simpa [raw, show ¬ u+i.val<u by omega, show u+i.val<u+u by omega] using he
+    simpa [raw, show ¬ u + i.val < u by omega, show u + i.val < u + u by omega] using he
 
-private def leftTree {u k : ℕ} (hu : u+(k+1) = 2^k) (e : Fin (u+(k+1)) ≃ Word k) :
-    BalancedTree (Labels u k) (u+u+k) where
+private def leftTree {u k : ℕ} (hu : u + (k + 1) = 2 ^ k) (e : Fin (u + (k + 1)) ≃ Word k) :
+    BalancedTree (Labels u k) (u + u + k) where
   bit := raw e
   bijective := by
     apply (Fintype.bijective_iff_injective_and_card _).2
     exact ⟨raw_injective e, by simp [Labels, Word, hu, pow_add, Nat.mul_assoc]⟩
 
-private def rightTree {u k : ℕ} (hu : u+(k+1) = 2^k) (e : Fin (u+(k+1)) ≃ Word k) :
-    BalancedTree (Labels u k) (u+u+k) where
+private def rightTree {u k : ℕ} (hu : u + (k + 1) = 2 ^ k) (e : Fin (u + (k + 1)) ≃ Word k) :
+    BalancedTree (Labels u k) (u + u + k) where
   bit x := raw e (swap x)
   bijective := (leftTree hu e).bijective.comp (Function.bijective_iff_has_inverse.mpr
     ⟨swap, swap_swap, swap_swap⟩)
