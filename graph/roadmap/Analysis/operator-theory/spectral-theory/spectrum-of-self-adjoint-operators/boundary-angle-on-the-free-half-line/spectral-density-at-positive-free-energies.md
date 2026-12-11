@@ -17,7 +17,7 @@ This formula describes the restricted measure on $(0,\infty)$; it does not speci
 
 - [The decaying mode and its boundary coefficient](the-decaying-mode-and-its-boundary-coefficient.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): for $z=\lambda+i\eta$, $\lambda>0$ and $\eta\downarrow0$, the argument of $-z$ tends to $-\pi$, giving $\sqrt{-z}\to-i\sqrt\lambda$.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on a compact interval of positive energies the explicit quotient has bounded, uniformly convergent imaginary parts, so the limit passes through the interval integral.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the boundary-limit passage on compact positive-energy intervals; the estimates it needs belong to the Stieltjes inversion step in the Expansion.
 
 ## Expansion
 
