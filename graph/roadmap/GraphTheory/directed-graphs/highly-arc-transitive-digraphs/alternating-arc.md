@@ -1,3 +1,10 @@
 # Alternating arc of a vertex sequence
 
-For a sequence $v_0, v_1, \dots$ of vertices and a Boolean $b$, the $j$-th alternating arc is the pair $(v_j, v_{j+1})$ when $j$ is even and $b$ is true or $j$ is odd and $b$ is false, and the reversed pair $(v_{j+1}, v_j)$ otherwise: arcs traversed alternately forwards and backwards, starting forwards when $b$ is true.
+Given $v_0,v_1,\ldots$ and a choice of initial
+orientation, the $j$-th arc is $(v_j,v_{j+1})$ if $j$ is even and the initial orientation
+is forward, or if $j$ is odd and the initial orientation is backward. Otherwise it is
+$(v_{j+1},v_j)$.
+
+## Sources
+
+- Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs), for alternation of the orientations. The initial orientation is made explicit here.
