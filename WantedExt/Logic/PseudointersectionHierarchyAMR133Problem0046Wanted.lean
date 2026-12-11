@@ -27,7 +27,7 @@ namespace MathlibExt.Logic.PseudointersectionHierarchyAMR133Problem0046Wanted
 /-!
 Source: B. Tsaban, Selection principles and special sets of reals, in Open Problems in Topology II
 (E. Pearl, ed.), Elsevier 2007, 91-108; revised version arXiv:math/0609601, Problem 11.4.
-UnsolvedMath record UM-00800620 (`AMR-133-0046`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00800620 (`AMR-133-0046`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A centered family is a family of infinite subsets of `ℕ` all of whose finite subfamilies have
 infinite intersection; a pseudo-intersection of `𝓕` is an infinite `B` with `B \ A` finite for all

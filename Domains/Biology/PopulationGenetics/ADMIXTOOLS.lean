@@ -638,21 +638,6 @@ theorem integral_sampleExpect_abba_eq_baba {P1 P2 P3 O : P}
   rw [integral_sub hbaba habba] at h0
   linarith
 
-/-- **qpAdm model equation in the drift model**: if the lineage weights of `T` are an affine
-combination `∑ k, w k • weight (S k)` of those of the sources (`∑ k, w k = 1`, weights of any
-sign), then `f4 T X Y Z = ∑ k, w k * f4 (S k) X Y Z`. -/
-theorem f4_affine_combination {ι : Type*} [Fintype ι] {T X Y Z : P} (S : ι → P) (w : ι → ℝ)
-    (hT : M.weight T = ∑ k, w k • M.weight (S k)) (hw : ∑ k, w k = 1) :
-    f4 μ M.freq T X Y Z = ∑ k, w k * f4 μ M.freq (S k) X Y Z := by
-  simp_rw [M.f4_freq, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  have : M.weight T e - M.weight X e = ∑ k, w k * (M.weight (S k) e - M.weight X e) := by
-    rw [hT]
-    simp [Finset.sum_apply, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw]
-  rw [this, Finset.sum_mul, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun k _ => by ring
-
 /-- Zero private drift in a drift model, frequency form: if the lineage
 weights of `T` are the affine combination `∑ k, w k • weight (S k)` of the
 sources' weights (`∑ k, w k = 1`), with no extra private-edge term, then the
@@ -675,5 +660,14 @@ theorem freq_eq_sum_of_weight_eq_sum {ι : Type*} [Fintype ι] {T : P} (S : ι �
     rw [mul_add, Finset.mul_sum]
   simp only [freq, hTe, e1, e2]
   rw [Finset.sum_comm, Finset.sum_add_distrib, ← Finset.sum_mul, hw, one_mul]
+
+/-- **qpAdm model equation in the drift model**: if the lineage weights of `T` are an affine
+combination `∑ k, w k • weight (S k)` of those of the sources (`∑ k, w k = 1`, weights of any
+sign), then `f4 T X Y Z = ∑ k, w k * f4 (S k) X Y Z`. -/
+theorem f4_affine_combination {ι : Type*} [Fintype ι] {T X Y Z : P} (S : ι → P) (w : ι → ℝ)
+    (hT : M.weight T = ∑ k, w k • M.weight (S k)) (hw : ∑ k, w k = 1) :
+    f4 μ M.freq T X Y Z = ∑ k, w k * f4 μ M.freq (S k) X Y Z :=
+  MathlibExt.Biology.PopulationGenetics.ADMIXTOOLS.f4_affine_combination M.memLp_freq S w hw
+    (M.freq_eq_sum_of_weight_eq_sum S w hw hT)
 
 end MathlibExt.Biology.PopulationGenetics.FStatistics.DriftModel

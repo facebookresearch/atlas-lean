@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.NilpotentSubgroupsTrivialIntersectionKourovka15
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.40 (E. P. Vdovin). UnsolvedMath record
-UM-00701128 (`KOU-15.40`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701128 (`KOU-15.40`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Simple groups are non-abelian, as in the resolution: for `G` of prime order, `N = G` is a
 counterexample. The target is the stronger two-subgroup form proved by Burness and Huang (for

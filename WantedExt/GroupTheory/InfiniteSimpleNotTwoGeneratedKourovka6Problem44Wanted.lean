@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.InfiniteSimpleNotTwoGeneratedKourovka6Problem44
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.44 (J.
-Wiegold). UnsolvedMath record UM-00700387 (`KOU-6.44`), dataset ulamai/UnsolvedMath v1.8.0.
+Wiegold). UnsolvedMath record UM-00700387 (`KOU-6.44`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 'Construct' is read as existence. Simple is Mathlib's `IsSimpleGroup`.
 -/

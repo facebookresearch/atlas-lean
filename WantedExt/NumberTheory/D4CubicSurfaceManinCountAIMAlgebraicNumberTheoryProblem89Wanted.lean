@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.D4CubicSurfaceManinCountAIMAlgebraicNumberTheo
 /-!
 Source: AIM workshop Rational and integral points on higher dimensional varieties (2002), problem
 list, https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 5 (Y. Tschinkel). UnsolvedMath
-record UM-20000437 (`AIM-ALGEBRAIC_NUMBER_THEORY-0089`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20000437 (`AIM-ALGEBRAIC_NUMBER_THEORY-0089`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Points are primitive vectors `(x₀, x₁, x₂, x₃) ∈ ℤ⁴` with `x₀ (x₁ + x₂ + x₃)² = x₁ x₂ x₃` (the
 source's `t = x₀`). The lines of the surface are `x₀ = xᵢ = 0` and `x₁ + x₂ + x₃ = xᵢ = 0` for `i =

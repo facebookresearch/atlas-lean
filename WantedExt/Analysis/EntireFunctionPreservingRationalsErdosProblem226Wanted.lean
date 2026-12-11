@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.EntireFunctionPreservingRationalsErdosProblem226Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #226, https://www.erdosproblems.com/226 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006778 (`EP-226`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006778 (`EP-226`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Non-linear means not of the form `z ↦ a z + b`; `f(x)` is rational when it is the image of a
 rational number in `ℂ`. Compared with the formal-conjectures statement `ErdosProblems/226.lean`

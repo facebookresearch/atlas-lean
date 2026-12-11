@@ -27,9 +27,10 @@ of Theorem 1.3 were verified on exact examples
 Lemmas 4 and 5 are stated from the journal PDF, with
 the setup of `g₁, g₂` (Section 3) as hypotheses and
 the reciprocal `ũ(x) = x^{deg u} u(1/x)` as
-`Polynomial.reverse`. Not stated: the root-theoretic
-equivalents in Theorem 1.2 (only its polynomial
-reducibility equivalence is stated).
+`Polynomial.reverse`. Not stated here: the root-theoretic
+equivalents in Theorem 1.2. The theorem
+`not_irreducible_comp_pow_iff` is proved in
+`MathlibExt.Algebra.PalindromicZeroOneNotIrreducibleCompPowIff`.
 -/
 module
 
@@ -43,6 +44,7 @@ public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneEvenOdd
 public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneFirstOddExponent
 public import MathlibExt.Algebra.Polynomial.ZeroOneFourthComposition
 public import MathlibExt.Algebra.Polynomial.ZeroOneSquareComposition
+public import MathlibExt.Algebra.PalindromicZeroOneNotIrreducibleCompPowIff
 
 set_option autoImplicit false
 
@@ -65,22 +67,6 @@ theorem_wanted irreducible_comp_pow_two_pow_of_card_lt (f : ℤ[X])
     (hrec : IsReciprocalPoly f) (hnc : IsNoncyclotomic f)
     (hcard : f.support.card < 15) (n : ℕ) :
     Irreducible (f.comp (X ^ (2 ^ n)))
-
-/-- **Capelli's theorem for $f(x^r)$.** Let $f \in \mathbb{Z}[x]$ be irreducible in
-$\mathbb{Z}[x]$ and let $r \ge 2$ be an integer. Then $f(x^r)$ is reducible if and only if
-either $f(x^p)$ is reducible for some prime $p$ dividing $r$, or $4$ divides $r$ and
-$f(x^4)$ is reducible. Here reducible means not irreducible in $\mathbb{Z}[x]$.
-
-Source: Pradipto Banerjee and Amit Kundu, "On an
-Irreducibility Question Concerning Palindromic
-Non-cyclotomic 0,1-Polynomials", Theorem 1.2 (Capelli;
-the root-theoretic equivalents stated there are
-omitted). -/
-theorem_wanted not_irreducible_comp_pow_iff (f : ℤ[X]) (r : ℕ)
-    (hirr : Irreducible f) (hr : 2 ≤ r) :
-    ¬ Irreducible (f.comp (X ^ r)) ↔
-      (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ ¬ Irreducible (f.comp (X ^ p))) ∨
-        (4 ∣ r ∧ ¬ Irreducible (f.comp (X ^ 4)))
 
 /-- **Lemma 4**: in the setting of Section 3, let
 `f(x^2) = g(x) g(-x)` with

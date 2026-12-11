@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.TotientIncreasingSetErdosProblem49Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #49, https://www.erdosproblems.com/49 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006698 (`EP-49`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006698 (`EP-49`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `(1 + o(1)) π(N)` is unfolded as "for every `ε > 0` and all large `N`, `|A| ≤ (1 + ε) π(N)`". It
 implies `|A| = o(N)`. Whether the primes are exactly optimal is not part of the target. Compared

@@ -83,6 +83,16 @@ noncomputable def weightedTransBoxMass
       (betaParams (transBoxCoupling K m v) beta) q)
     (flc_transEdges v N t m hNm)
 
+/-- Pulling the event that every edge of `t` (a set of edges of the box of radius `N`) is open
+  back along the restriction from the box of radius `m ≥ N` gives the event that every edge of
+  `t`, relabelled as an edge of the box of radius `m`, is open. -/
+private lemma boxMultiOpenEvent_preimage_eq_generic (N m : Nat) (hNm : N <= m)
+    (t : Finset (Sym2 (boxVerts d N))) :
+    ocd_innerRestrict (flc_incl (box_mono d hNm)) ⁻¹' cdc_boxMultiOpenEvent N t =
+      med_genericMultiOpenEvent (t.image (innerEdgeLE d hNm)) := by
+  rw [med_boxMultiOpenEvent_eq N t]
+  exact ocd_innerRestrict_preimage_multiOpenEvent (flc_incl_injective (box_mono d hNm)) t
+
 lemma weightedPhaseFiniteMeasure_relabel
     {P : Type*}
     (J : Sym2 (Site d) -> Real) (phase : Site d -> P)
@@ -103,21 +113,7 @@ lemma weightedPhaseFiniteMeasure_relabel
   let sigma := fvs_transEquiv d m (y - x)
   let event : Set (ConfigSpace (Sym2 (boxVerts d m))) :=
     med_genericMultiOpenEvent (t.image (innerEdgeLE d hNm))
-  have hevent :
-      ocd_innerRestrict (flc_incl (box_mono d hNm)) ⁻¹'
-          cdc_boxMultiOpenEvent N t = event := by
-    ext omega
-    simp only [event, Set.mem_preimage, cdc_boxMultiOpenEvent,
-      med_genericMultiOpenEvent, Set.mem_ofPred_eq, Finset.mem_image,
-      forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
-    constructor
-    · intro h e he
-      simpa [ocd_innerRestrict, ocd_innerEdge, flc_incl, innerEdgeLE,
-        boxVertInclLE, show flc_incl (box_mono d hNm) = boxVertInclLE d hNm from rfl] using h e he
-    · intro h e he
-      simpa [ocd_innerRestrict, ocd_innerEdge, flc_incl, innerEdgeLE,
-        boxVertInclLE, show flc_incl (box_mono d hNm) = boxVertInclLE d hNm from rfl] using h e he
-  rw [hevent]
+  rw [boxMultiOpenEvent_preimage_eq_generic N m hNm t]
   have hparam : forall e : Sym2 (boxVerts d m),
       betaParams (transBoxCoupling (phaseJ (phase x)) m (y - x)) beta
           (Sym2.map sigma e) =
@@ -176,22 +172,54 @@ lemma weightedPhaseFiniteMeasure_eq_med
         (t.image (innerEdgeLE d hNR)) := by
   rw [weightedPhaseFiniteMeasure_multiOpen_eq d N R hNR phaseJ a hJ
     q beta hq hbeta t ht]
-  unfold med_multiMassProb
-  apply Finset.sum_congr rfl
-  intro omega homega
-  congr 1
-  by_cases h : omega ∈ ocd_innerRestrict
-      (flc_incl (box_mono d hNR)) ⁻¹' cdc_boxMultiOpenEvent N t
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem]
-    simpa [med_genericMultiOpenEvent, cdc_boxMultiOpenEvent,
-      ocd_innerRestrict, ocd_innerEdge, flc_incl, innerEdgeLE,
-      boxVertInclLE, show flc_incl (box_mono d hNR) = boxVertInclLE d hNR from rfl] using h
-  · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem]
-    intro hm
-    apply h
-    simpa [med_genericMultiOpenEvent, cdc_boxMultiOpenEvent,
-      ocd_innerRestrict, ocd_innerEdge, flc_incl, innerEdgeLE,
-      boxVertInclLE, show flc_incl (box_mono d hNR) = boxVertInclLE d hNR from rfl] using hm
+  rw [boxMultiOpenEvent_preimage_eq_generic N R hNR t]
+  rfl
+
+/-- Inclusion domination for multi-open events. Let `Sin ⊆ Sout` be finite regions, with
+  `bdryOut` a decidable boundary predicate on `Sout` holding at no site of `Sin`, and `bdryIn` a
+  decidable boundary predicate on `Sin` holding at every site of `Sin` with a lattice neighbour
+  outside `Sin`. For positive couplings `K`, `beta > 0` and `q ≥ 1`, the random-cluster
+  probability on `Sout` wired along `bdryOut` (edge parameters `1 - exp(-beta K_e)`, cluster
+  weight `q`) that every edge of `E` (a set of edges of `Sin`), viewed as an edge of `Sout`, is
+  open is at most the probability on `Sin` wired along `bdryIn` that every edge of `E` is open. -/
+private lemma wiredMultiMassProb_le_of_subset
+    {Sin Sout : Set (Site d)} [Fintype Sin] [Fintype Sout] (hsub : Sin ⊆ Sout)
+    (bdryOut : Sout -> Prop) [DecidablePred bdryOut]
+    (bdryIn : Sin -> Prop) [DecidablePred bdryIn]
+    (hmargin : forall x, ¬ bdryOut (flc_incl hsub x))
+    (hbdry : forall (x : Sin) (z : Site d), NearestNeighbour d x z -> z ∉ Sin -> bdryIn x)
+    (K : Sym2 (Site d) -> Real) (hK : forall e, 0 < K e)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) (E : Finset (Sym2 Sin)) :
+    med_multiMassProb
+        (bcProbW (SimpleGraph.comap Subtype.val (hypercubicLattice d))
+          (boundaryCliqueGraph bdryOut)
+          (betaParams (fun e : Sym2 Sout => K (Sym2.map Subtype.val e)) beta) q)
+        (E.image (ocd_innerEdge (flc_incl hsub))) <=
+      med_multiMassProb
+        (bcProbW (SimpleGraph.comap Subtype.val (hypercubicLattice d))
+          (boundaryCliqueGraph bdryIn)
+          (betaParams (fun e : Sym2 Sin => K (Sym2.map Subtype.val e)) beta) q) E := by
+  let iota := flc_incl hsub
+  let A : Set (ConfigSpace (Sym2 Sin)) := med_genericMultiOpenEvent E
+  have hparam : ocd_ParamCompatible iota
+      (betaParams (fun e : Sym2 Sin => K (Sym2.map Subtype.val e)) beta)
+      (betaParams (fun e : Sym2 Sout => K (Sym2.map Subtype.val e)) beta) := by
+    intro e
+    unfold betaParams iota
+    congr 3
+    simp [ocd_innerEdge, Sym2.map_map, flc_incl_val, Function.comp_def]
+  have hdom := ocd_latticeWired_inner_dominatedW
+    iota (flc_incl_val hsub) (flc_incl_injective hsub) bdryOut bdryIn hmargin hbdry hparam
+    (betaParams_pos (fun e => hK (Sym2.map Subtype.val e)) hbeta)
+    (betaParams_lt_one _ beta)
+    (betaParams_pos (fun e => hK (Sym2.map Subtype.val e)) hbeta)
+    (betaParams_lt_one _ beta) hq
+    (A := A) (fmu_multiOpen_isIncreasing _)
+  have hpre : ocd_innerRestrict iota ⁻¹' A =
+      med_genericMultiOpenEvent (E.image (ocd_innerEdge iota)) :=
+    ocd_innerRestrict_preimage_multiOpenEvent (flc_incl_injective hsub) E
+  rw [hpre] at hdom
+  exact hdom
 
 lemma weightedTransBoxMass_lower
     (K : Sym2 (Site d) -> Real) (hK : forall e, 0 < K e)
@@ -207,40 +235,11 @@ lemma weightedTransBoxMass_lower
             ((flc_transBox_subset_box v m).trans
               (box_mono d (by omega)))))) <=
       weightedTransBoxMass K v N t q beta m hNm := by
-  let c := flc_vrad v
-  let hsub : fvs_transBox d m v ⊆ box d (m + c + 1) :=
+  let hsub : fvs_transBox d m v ⊆ box d (m + flc_vrad v + 1) :=
     (flc_transBox_subset_box v m).trans (box_mono d (by omega))
-  let iota := flc_incl hsub
-  let A : Set (ConfigSpace (Sym2 (fvs_transBoxVerts d m v))) :=
-    med_genericMultiOpenEvent (flc_transEdges v N t m hNm)
-  have hparam : ocd_ParamCompatible iota
-      (betaParams (transBoxCoupling K m v) beta)
-      (betaParams (boxCoupling K (m + c + 1)) beta) := by
-    intro e
-    unfold betaParams transBoxCoupling boxCoupling iota hsub
-    congr 3
-    simp [ocd_innerEdge, Sym2.map_map, flc_incl_val, Function.comp_def]
-  have hdom := ocd_latticeWired_inner_dominatedW
-    (Sin := fvs_transBox d m v) (Sout := box d (m + c + 1))
-    iota (flc_incl_val hsub) (flc_incl_injective hsub)
-    (boxBoundary d (m + c + 1)) (fvs_transBoxBoundary d m v)
-    (flc_hmargin_transBox_in_box v hsub) (flc_hbdryIn_transBox hm v)
-    hparam
-    (betaParams_pos (fun e => hK (Sym2.map Subtype.val e)) hbeta)
-    (betaParams_lt_one _ beta)
-    (betaParams_pos (fun e => hK (Sym2.map Subtype.val e)) hbeta)
-    (betaParams_lt_one _ beta) hq
-    (A := A) (fmu_multiOpen_isIncreasing _)
-  have hpre : ocd_innerRestrict iota ⁻¹' A =
-      med_genericMultiOpenEvent
-        ((flc_transEdges v N t m hNm).image (ocd_innerEdge iota)) := by
-    ext omega
-    simp only [A, Set.mem_preimage, med_genericMultiOpenEvent,
-      Set.mem_ofPred_eq, Finset.mem_image, forall_exists_index, and_imp,
-      forall_apply_eq_imp_iff₂]
-    rfl
-  rw [hpre] at hdom
-  exact hdom
+  exact wiredMultiMassProb_le_of_subset hsub (boxBoundary d (m + flc_vrad v + 1))
+    (fvs_transBoxBoundary d m v) (flc_hmargin_transBox_in_box v hsub)
+    (flc_hbdryIn_transBox hm v) K hK q beta hq hbeta (flc_transEdges v N t m hNm)
 
 lemma weightedTransBoxMass_upper
     (K : Sym2 (Site d) -> Real) (hK : forall e, 0 < K e)
@@ -258,44 +257,17 @@ lemma weightedTransBoxMass_upper
           (betaParams (boxCoupling K a) beta) q) tb := by
   let hsub : box d a ⊆ fvs_transBox d m v :=
     flc_box_subset_transBox v (by omega)
-  let iota := flc_incl hsub
-  let A : Set (ConfigSpace (Sym2 (boxVerts d a))) :=
-    med_genericMultiOpenEvent tb
-  have hparam : ocd_ParamCompatible iota
-      (betaParams (boxCoupling K a) beta)
-      (betaParams (transBoxCoupling K m v) beta) := by
-    intro e
-    unfold betaParams transBoxCoupling boxCoupling iota hsub
-    congr 3
-    simp [ocd_innerEdge, Sym2.map_map, flc_incl_val, Function.comp_def]
-  have hdom := ocd_latticeWired_inner_dominatedW
-    (Sin := box d a) (Sout := fvs_transBox d m v)
-    iota (flc_incl_val hsub) (flc_incl_injective hsub)
-    (fvs_transBoxBoundary d m v) (boxBoundary d a)
-    (flc_hmargin_box_in_transBox v hsub (by omega)) (flc_hbdryIn_box ha)
-    hparam
-    (betaParams_pos (fun e => hK (Sym2.map Subtype.val e)) hbeta)
-    (betaParams_lt_one _ beta)
-    (betaParams_pos (fun e => hK (Sym2.map Subtype.val e)) hbeta)
-    (betaParams_lt_one _ beta) hq
-    (A := A) (fmu_multiOpen_isIncreasing _)
-  have hkey : tb.image (ocd_innerEdge iota) =
+  have hkey : tb.image (ocd_innerEdge (flc_incl hsub)) =
       flc_transEdges v N t m hNm := by
     apply flc_image_eq_of_val_image_eq
     rw [flc_valImage_transEdges v N t m hNm,
       flc_valImage_ocd_innerEdge_image hsub tb,
       show Sym2.map (Subtype.val : boxVerts d a -> Site d) =
         edgeIncl d a from rfl, htb]
-  have hpre : ocd_innerRestrict iota ⁻¹' A =
-      med_genericMultiOpenEvent (flc_transEdges v N t m hNm) := by
-    rw [← hkey]
-    ext omega
-    simp only [A, Set.mem_preimage, med_genericMultiOpenEvent,
-      Set.mem_ofPred_eq, Finset.mem_image, forall_exists_index, and_imp,
-      forall_apply_eq_imp_iff₂]
-    rfl
-  rw [hpre] at hdom
-  exact hdom
+  unfold weightedTransBoxMass
+  rw [← hkey]
+  exact wiredMultiMassProb_le_of_subset hsub (fvs_transBoxBoundary d m v) (boxBoundary d a)
+    (flc_hmargin_box_in_transBox v hsub (by omega)) (flc_hbdryIn_box ha) K hK q beta hq hbeta tb
 
 lemma translateAmbientEdge_mem_lattice_edgeSet
     (v : Site d) (e : Sym2 (Site d))

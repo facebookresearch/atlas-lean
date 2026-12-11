@@ -27,7 +27,7 @@ namespace MathlibExt.Combinatorics.VanDerWaerdenThreeKErdosProblem721Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #721, https://www.erdosproblems.com/721 (status
-SOLVED). UnsolvedMath record UM-30006993 (`EP-721`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006993 (`EP-721`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Colourings are `c : ℕ → Bool` (`true` red) restricted to `{1, …, N}`; progressions have common
 difference `d > 0`. Bounds on `W(3, k)` are stated through `ForcesThreeK N k` (every colouring of

@@ -21,7 +21,7 @@ We prove that the (6, 3) extremal number is subquadratic by applying triangle re
 to the graph formed by the pairs lying in triples.
 
 Source: T. F. Bloom, Erdős Problems, Problem #716, https://www.erdosproblems.com/716 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006989 (`EP-716`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006989 (`EP-716`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `3`-uniform hypergraph on `{1, …, n}` contains a member of the forbidden family iff some `6`
 vertices carry `3` of its edges. For `n < 6`, the convention using at most six vertices can differ

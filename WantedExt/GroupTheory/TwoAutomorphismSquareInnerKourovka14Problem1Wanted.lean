@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.TwoAutomorphismSquareInnerKourovka14Problem1Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.1 (R. Zh.
-Aleev). UnsolvedMath record UM-00700986 (`KOU-14.1`), dataset ulamai/UnsolvedMath v1.8.0.
+Aleev). UnsolvedMath record UM-00700986 (`KOU-14.1`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A 2-automorphism is an automorphism whose order is a power of `2`; "centralizing a Sylow 2-subgroup
 `S`" means `φ` fixes every element of `S`. "No nontrivial normal subgroup of odd order" is `O(G) =

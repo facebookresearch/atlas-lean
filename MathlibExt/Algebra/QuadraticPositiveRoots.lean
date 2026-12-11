@@ -32,6 +32,8 @@ for every `a ≠ 0` (`Real.finite_setOf_pos_quadratic_eq_zero`).
 ## Main results
 
 * `Real.ncard_setOf_pos_quadratic_eq_zero`.
+* `Real.setOf_pos_quadratic_eq_zero_eq_pair` and `Real.setOf_pos_quadratic_eq_zero_eq_singleton`:
+  the positive roots themselves, when there are two of them and when there is a double one.
 
 ## References
 
@@ -203,5 +205,49 @@ theorem ncard_setOf_pos_quadratic_eq_zero {a : ℝ} (ha : 0 < a) (b c : ℝ) :
           not_lt.mpr (div_nonpos_of_nonpos_of_nonneg (by linarith) h2a.le)
         rw [ite_eq_right (fun h => hu h.1), ite_eq_right (fun h => h.elim hu hv),
           ite_eq_right (fun h => by linarith [h.1]), ite_eq_right (fun h => by linarith [h.1])]
+
+/-- **Two positive roots of a real quadratic.** For reals $a > 0$, $b < 0$ and $c > 0$ such that
+the discriminant $b^2 - 4ac$ (`discrim a b c`) is positive, the positive roots of
+$a t^2 + b t + c$ are exactly $\frac{-b - \sqrt{b^2 - 4ac}}{2a}$ and
+$\frac{-b + \sqrt{b^2 - 4ac}}{2a}$.
+
+Source: derived here, from the quadratic formula. -/
+theorem setOf_pos_quadratic_eq_zero_eq_pair {a b c : ℝ} (ha : 0 < a) (hb : b < 0) (hc : 0 < c)
+    (hΔ : 0 < discrim a b c) :
+    {t : ℝ | 0 < t ∧ a * t ^ 2 + b * t + c = 0} =
+      {(-b - √(discrim a b c)) / (2 * a), (-b + √(discrim a b c)) / (2 * a)} := by
+  have hlt : √(discrim a b c) < -b := by
+    rw [Real.sqrt_lt' (by linarith), discrim]
+    nlinarith [mul_pos ha hc]
+  have hs : 0 < √(discrim a b c) := Real.sqrt_pos.mpr hΔ
+  have h2a : 0 < 2 * a := by linarith
+  ext t
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff,
+    quadratic_eq_zero_iff_of_discrim_nonneg ha.ne' hΔ.le]
+  constructor
+  · rintro ⟨-, h | h⟩
+    · exact Or.inr h
+    · exact Or.inl h
+  · rintro (rfl | rfl)
+    · exact ⟨div_pos (by linarith) h2a, Or.inr rfl⟩
+    · exact ⟨div_pos (by linarith) h2a, Or.inl rfl⟩
+
+/-- **A double positive root of a real quadratic.** For reals $a > 0$, $b < 0$ and $c$ such that
+the discriminant $b^2 - 4ac$ (`discrim a b c`) is zero, the only positive root of
+$a t^2 + b t + c$ is $-b/(2a)$.
+
+Source: derived here, from the quadratic formula. -/
+theorem setOf_pos_quadratic_eq_zero_eq_singleton {a b c : ℝ} (ha : 0 < a) (hb : b < 0)
+    (hΔ : discrim a b c = 0) :
+    {t : ℝ | 0 < t ∧ a * t ^ 2 + b * t + c = 0} = {-b / (2 * a)} := by
+  have h2a : 0 < 2 * a := by linarith
+  ext t
+  simp only [mem_ofPred_eq, mem_singleton_iff,
+    quadratic_eq_zero_iff_of_discrim_nonneg ha.ne' hΔ.ge, hΔ, Real.sqrt_zero, add_zero,
+    sub_zero, or_self]
+  constructor
+  · exact fun h => h.2
+  · rintro rfl
+    exact ⟨div_pos (by linarith) h2a, rfl⟩
 
 end Real

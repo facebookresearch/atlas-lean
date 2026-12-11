@@ -30,7 +30,8 @@ three sectors.
 
 From `WantedExt/GraphTheory/PetersenColoringConjectureWanted.lean`:
 
-Source record `OPG-143` (UnsolvedMath numeric id `3196`).
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-143`, UnsolvedMath numeric id `3196`), CC BY 4.0.
 
 Graphs are finite simple graphs, so parallel edges are excluded from the model
 (see the registry adequacy gaps). The `Bool` layer `false` is the outer 5-cycle
@@ -91,7 +92,12 @@ def IsPetersenColoring {V : Type*} (G : SimpleGraph V)
 
 /-- **Petersen coloring conjecture for simple graphs.** The statement that for every finite vertex
 type $V$ and every simple graph $G$ on $V$, if every vertex of $G$ has exactly three neighbors and
-$G$ is bridgeless, then $G$ admits a Petersen coloring. -/
+$G$ is bridgeless, then $G$ admits a Petersen coloring.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted`, the negation of this statement, is
+proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
+check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee): the conjecture is refuted for finite simple graphs. -/
 def conjecture : Prop :=
   ∀ (V : Type) [Finite V] (G : SimpleGraph V),
     (∀ v, (G.neighborSet v).ncard = 3) → G.IsBridgeless →
@@ -413,6 +419,11 @@ Petersen coloring: no map $f$ from unordered pairs of vertices of $G$ to unorder
 of the Petersen graph $P$ sends every edge of $G$ to an edge of $P$ and, for every vertex $v$ of
 $G$, maps the edges of $G$ at $v$ bijectively onto the edges of $P$ at some vertex $w$ of $P$.
 Graphs here are finite simple graphs, so parallel edges are excluded.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee):
+the Petersen coloring conjecture is refuted for finite simple graphs.
 
 Pirot, Sereni and Škrekovski (2020, §1, read in arXiv:1905.07913v1) write that "few progress has
 been made on the Petersen colouring conjecture: ways to infirm it remain elusive" and that

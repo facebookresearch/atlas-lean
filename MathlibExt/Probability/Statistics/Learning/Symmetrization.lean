@@ -16,9 +16,9 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 
 /-!
-# Finite-class ghost-sample setup (frozen definitions for the symmetrization lemma)
+# Finite-class ghost-sample setup (definitions for the symmetrization lemma)
 
-Coordinator freeze (L5-15 gate, discharged as this definitions file). Conventions are those of
+Conventions are those of
 `MathlibExt.Probability.Statistics.Learning.FiniteRisk`: hypothesis index `Fin M`, losses
 `f : Fin M → Z → ℝ` with `∀ j, Measurable (f j)` and `∀ j, ∀ᵐ z ∂μ, f j z ∈ Set.Icc 0 1`,
 empirical mean `(n : ℝ)⁻¹ * ∑ i : Fin n, f j (S i)`, population mean `∫ z, f j z ∂μ`, sample law

@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.PrimitiveDerangementMappingPointKourovka8Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.75 (J. G. Thompson). UnsolvedMath record
-UM-00700523 (`KOU-8.75`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700523 (`KOU-8.75`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite primitive permutation group is a subgroup `G` of `Equiv.Perm Ω`, `Ω` finite, acting
 primitively (Mathlib's `MulAction.IsPreprimitive`, which includes transitivity). The action is

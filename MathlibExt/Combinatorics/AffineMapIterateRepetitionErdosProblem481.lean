@@ -23,7 +23,7 @@ expansion when the sum of the reciprocal slopes exceeds one. The proof assigns a
 weight to the natural numbers whose total over the list grows with each expansion.
 
 Source: T. F. Bloom, Erdős Problems, Problem #481, https://www.erdosproblems.com/481 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006892 (`EP-481`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006892 (`EP-481`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `∑ 1/aᵢ > 1` presupposes `aᵢ ≥ 1`. Sequences are lists of natural numbers (all entries stay in `ℕ`),
 `A_k = T^[k - 1] (1)`; the order of entries in `T(A)` does not affect repetitions. Compared with the

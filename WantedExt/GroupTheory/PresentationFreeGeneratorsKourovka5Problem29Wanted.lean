@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.PresentationFreeGeneratorsKourovka5Problem29Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.29 (R. C.
-Lyndon). UnsolvedMath record UM-00700313 (`KOU-5.29`), dataset ulamai/UnsolvedMath v1.8.0.
+Lyndon). UnsolvedMath record UM-00700313 (`KOU-5.29`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The group is `PresentedGroup (Set.range r)` for relators `r : Fin n → FreeGroup (Fin m)`; "generate
 a free subgroup" is read, as intended, as freely generating it: the homomorphism from the free group

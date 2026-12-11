@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ErdosProblem543Wanted
 
-/-! Source record `UM-00002168-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-543`),
+CC BY 4.0. -/
 
 
 -- Every element of G is a sum of a subfamily of A (empty sum = 0 allowed)

@@ -42,6 +42,13 @@ namespace SU2
 
 open Matrix
 
+/-- The inverse in $\mathrm{SU}(2)$ coerces to the matrix inverse: `(P⁻¹).val = P.val⁻¹`. -/
+private lemma val_inv_eq_inv (P : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
+    (P⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val = P.val⁻¹ := by
+  let U : Matrix.unitaryGroup (Fin 2) ℂ :=
+    ⟨P.val, Matrix.specialUnitaryGroup_le_unitaryGroup P.property⟩
+  exact Matrix.coe_units_inv (Unitary.toUnits U)
+
 set_option maxHeartbeats 1600000 in
 /-- **Diagonalization in $\mathrm{SU}(2)$ up to conjugacy.** Every element of $\mathrm{SU}(2)$ is
 conjugate in $\mathrm{SU}(2)$ to an element of $\mathrm{SU}(2)$ that is the diagonal matrix
@@ -137,20 +144,13 @@ theorem su2_conj_to_diag (A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
     refine ⟨P⁻¹, ?_⟩
     apply Subtype.ext
     simp only [Submonoid.coe_mul]
-    have hPinv_val : (P⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val =
-        P.val⁻¹ := by
-      symm; apply Matrix.inv_eq_left_inv
-      have h' := congr_arg Subtype.val
-        (show (P⁻¹ * P : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) = 1 from
-          inv_mul_cancel P)
-      simp only [Submonoid.coe_mul, Submonoid.coe_one] at h'; exact h'
     have hPinvinv : ((P⁻¹)⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val =
         P.val := by rw [inv_inv]
-    rw [hPinv_val, hPinvinv]
-    have hPdet : P.val.det = 1 := by
-      have := P.2.2; simp [MonoidHom.mem_mker] at this; exact this
-    have hPunit : IsUnit P.val.det := by rw [hPdet]; exact isUnit_one
-    have hPinv_mul : P.val⁻¹ * P.val = 1 := Matrix.nonsing_inv_mul P.val hPunit
+    rw [val_inv_eq_inv P, hPinvinv]
+    let U : Matrix.unitaryGroup (Fin 2) ℂ :=
+      ⟨P.val, Matrix.specialUnitaryGroup_le_unitaryGroup P.property⟩
+    have hPinv_mul : P.val⁻¹ * P.val = 1 :=
+      Matrix.nonsing_inv_mul P.val (Matrix.UnitaryGroup.det_isUnit U)
     have hnorm_re : α.re ^ 2 + α.im ^ 2 + β.re ^ 2 + β.im ^ 2 = 1 := by
       have := hnorm; rw [Complex.normSq_apply, Complex.normSq_apply] at this; linarith
     have hAP_eq : A.val * P.val = P.val * D.val := by
@@ -183,20 +183,11 @@ theorem su2_trace_conj_inv (P A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
   have hval : (P * A * P⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val =
       P.val * A.val * (P⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val := by
     simp [Submonoid.coe_mul]
-  have hinv : (P⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val = P.val⁻¹ := by
-    symm; apply Matrix.inv_eq_left_inv
-    have h' := congr_arg Subtype.val
-      (show (P⁻¹ * P : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) = 1 from
-        inv_mul_cancel P)
-    simp only [Submonoid.coe_mul, Submonoid.coe_one] at h'
-    exact h'
-  rw [hval, hinv]
-  have hunit : IsUnit P.val := by
-    rw [Matrix.isUnit_iff_isUnit_det]
-    have hdet : P.val.det = 1 := by
-      have := P.2.2; simp [MonoidHom.mem_mker] at this; exact this
-    rw [hdet]; exact isUnit_one
-  exact Matrix.trace_conj hunit A.val
+  rw [hval, val_inv_eq_inv P]
+  let U : Matrix.unitaryGroup (Fin 2) ℂ :=
+    ⟨P.val, Matrix.specialUnitaryGroup_le_unitaryGroup P.property⟩
+  exact Matrix.trace_conj
+    ((Matrix.isUnit_iff_isUnit_det P.val).2 (Matrix.UnitaryGroup.det_isUnit U)) A.val
 
 /-- **Diagonal elements of $\mathrm{SU}(2)$ with equal trace are conjugate.** Let $z_1, z_2$ be
 complex numbers with $z_1 \bar z_1 = 1$ and $z_2 \bar z_2 = 1$, and let $D_1, D_2$ be elements of
@@ -245,16 +236,8 @@ theorem su2_diag_conj_of_trace (D₁ D₂ : ↥(Matrix.specialUnitaryGroup (Fin 
     ext1
     have hW_val : (W : Matrix (Fin 2) (Fin 2) ℂ) = !![(0 : ℂ), 1; -1, 0] := rfl
     have hWinv_val : (W⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val =
-        (!![(0 : ℂ), 1; -1, 0] : Matrix (Fin 2) (Fin 2) ℂ)⁻¹ := by
-      have hinv : (W⁻¹ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)).val =
-          (W.val)⁻¹ := by
-        symm; apply Matrix.inv_eq_left_inv
-        have h' := congr_arg Subtype.val
-          (show (W⁻¹ * W : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) = 1 from
-            inv_mul_cancel W)
-        simp only [Submonoid.coe_mul, Submonoid.coe_one] at h'
-        exact h'
-      rw [hinv]
+        (!![(0 : ℂ), 1; -1, 0] : Matrix (Fin 2) (Fin 2) ℂ)⁻¹ :=
+      val_inv_eq_inv W
     simp only [Submonoid.coe_mul, hW_val, hD₁, hD₂, hconj, hWinv_val]
     simp [inv_def, adjugate_fin_two, det_fin_two]
 

@@ -34,7 +34,8 @@ namespace MathlibExt.GroupTheory.UniquelyOrderableSimpleKourovka3Problem17Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.17 (A. I.
-Kokorin). UnsolvedMath record UM-00700171 (`KOU-3.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Kokorin). UnsolvedMath record UM-00700171 (`KOU-3.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Orders are bi-invariant linear orders (Kokorin's linearly ordered groups; the neutral predicates
 `IsBiInvariantOrder`, `IsOrderable`, and `IsRelativelyConvex` from

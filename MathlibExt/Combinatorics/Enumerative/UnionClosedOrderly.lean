@@ -116,20 +116,8 @@ public theorem setLT_iff_setKey_lt (n : ℕ) (A B : Finset (Fin n)) :
       have hAleB : A.card ≤ B.card := Nat.le_of_not_gt hBA
       have hnotAltB : ¬ A.card < B.card := by
         intro hAB
-        have hAcard : A.card < n :=
-          lt_of_lt_of_le hAB (by simpa using Finset.card_le_univ B)
-        have hblocks : n - B.card < n - A.card :=
-          Nat.sub_lt_sub_left hAcard hAB
-        have hreverse : setKey n B < setKey n A := by
-          unfold setKey
-          calc
-            (n - B.card) * 2 ^ n + binRep n B <
-                (n - B.card) * 2 ^ n + 2 ^ n :=
-              Nat.add_lt_add_left (orderly_binRep_lt_pow n B) _
-            _ = (n - B.card + 1) * 2 ^ n := by rw [Nat.add_mul, one_mul]
-            _ ≤ (n - A.card) * 2 ^ n :=
-              Nat.mul_le_mul_right _ (Nat.succ_le_iff.mpr hblocks)
-            _ ≤ (n - A.card) * 2 ^ n + binRep n A := Nat.le_add_right _ _
+        have hreverse : setKey n B < setKey n A :=
+          orderly_setLT_key_lt n B A (Or.inl hAB)
         exact (not_lt_of_ge (Nat.le_of_lt hreverse)) hkey
       have hcard : A.card = B.card :=
         Nat.le_antisymm hAleB (Nat.le_of_not_gt hnotAltB)
