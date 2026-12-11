@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C^n$ be a bounded domain with smooth boundary and fix $z\
 
 $$Pf(z)=\int_{\partial U} f(\zeta)P_U(z,\zeta)\,d\sigma(\zeta),$$
 
-where $P_U$ is the Poisson kernel for the real Dirichlet problem. The map $f\mapsto Pf(z)$ is a bounded linear functional. On the boundary trace of a function holomorphic on $U$ and continuous on its closure it returns that function's value at $z$. This is not point evaluation at a boundary point of an $L^2$ class.
+where $P_U$ is the Poisson kernel of $U$: for every continuous $\varphi$ on $\partial U$, the function $z\mapsto\int_{\partial U}\varphi(\zeta)P_U(z,\zeta)\,d\sigma(\zeta)$ is the harmonic function on $U$, continuous on $\overline U$, with boundary values $\varphi$. The map $f\mapsto Pf(z)$ is a bounded linear functional. On the boundary trace of a function holomorphic on $U$ and continuous on its closure it returns that function's value at $z$. This is not point evaluation at a boundary point of an $L^2$ class.
 
 ## Depends on
 
