@@ -75,7 +75,9 @@ example : (deriv (fun ε : ℝ => effortHamiltonian 0 0 0 1 (totalStock 1 (fun _
   · have hv := hasDerivAt_effortHamiltonian_state (A := 1) (a := 0) (μ := fun E _ => E)
       (x := fun _ => 1) (h := fun _ => 1) 0 0 0 1 0 intervalIntegrable_const
       intervalIntegrable_const (hasDerivAt_id _)
-    simpa [totalStock, intervalIntegral.integral_const] using hv.deriv
+    have hv' := hv.deriv
+    norm_num [totalStock, intervalIntegral.integral_const] at hv' ⊢
+    exact hv'
   · norm_num [effortAdjointRhs, totalStock, intervalIntegral.integral_const]
 
 -- A unit stock perturbation over two age units has aggregate derivative two; the local and
