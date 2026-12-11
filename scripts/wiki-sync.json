@@ -80063,6 +80063,7 @@
 "Group.isDeltaHyperbolic_of_dist_eq_wordLength": "15579bc515b836b8",
 "Group.isHyperbolic_multiplicative_int": "12b3976d3e0b096c",
 "Group.isNilpotent_of_commutator_mem_of_lt": "b34674a734e7c433",
+"Group.isSolvable_tfae_compositionFactors_cyclic_prime": "f5d86d972617062c",
 "Group.locallyFinite_evenOrderCentralizers_iff_involutionCentralizers": "0e8cdda3830d9e62",
 "Group.squareNormalizedSumOfElementOrders": "5318e66293eb4ae9",
 "Group.square_normalized_sum_of_element_orders_eq_one_of_subsingleton": "3f62b6e9d449cada",
