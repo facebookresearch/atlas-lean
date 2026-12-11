@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.SocialChoice.MetricDistortion
+public import MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaite
+public import MathlibExt.GameTheory.Matching.ManyToOneDemandTypes
 public import Mathlib.Combinatorics.SimpleGraph.Matching
-public import Mathlib.Basic.Finite.Defs
-import Mathlib.Order.WellFounded
-import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # The domination graph of a candidate
@@ -39,8 +39,10 @@ perfect matching, and that such a candidate has metric distortion at most $3$.
 
 * Profiles are main's `Profile C V`, as for `IsConsistent` and `distortion`: each voter has a
   strict total order on the candidates. The top choice is a candidate that the voter ranks above
-  every other one; it exists because the candidates are finitely many and at least one, and it is
-  unique (`eq_topChoice_of_forall_ne_lt`).
+  every other one, top-ranked in the sense of main's `GibbardSatterthwaiteWanted.IsTopRanked`
+  (`topChoice_spec`). It exists by main's `Matching.ManyToOne.exists_greatest`, since the
+  candidates are finitely many and at least one, and it is unique
+  (`eq_topChoice_of_forall_ne_lt`).
 * The two copies of the voters are the left and right summands of `V ⊕ V`, and the graph has no
   edge within a copy. A perfect matching is Mathlib's `SimpleGraph.Subgraph.IsPerfectMatching`.
 * The voters need not be finitely many.
@@ -58,20 +60,11 @@ perfect matching, and that such a candidate has metric distortion at most $3$.
 namespace MathlibExt.GameTheory.SocialChoice.MetricDistortion
 
 open MathlibExt.GameTheory.SocialChoice.ArrowWanted (Profile StrictTotalOrder)
+open MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted (IsTopRanked)
 
 variable {V C : Type*}
 
 /-! ### Top choices -/
-
--- Finitely many candidates, at least one, have a candidate that a strict total order ranks above
--- every other one.
-theorem exists_forall_ne_lt [Finite C] [Nonempty C] (o : StrictTotalOrder C) :
-    ∃ t, ∀ b, b ≠ t → o.lt t b := by
-  have : IsTrans C o.lt := ⟨fun _ _ _ => o.trans⟩
-  have : Std.Irrefl o.lt := ⟨o.irrefl⟩
-  obtain ⟨t, -, ht⟩ := (Finite.wellFounded_of_trans_of_irrefl o.lt).has_min Set.univ
-    Set.univ_nonempty
-  exact ⟨t, fun b hb => (o.total (Ne.symm hb)).resolve_right (ht b (Set.mem_univ b))⟩
 
 /-- **Top choice of a voter.** For a type $V$ of voters, finitely many candidates $C$ (at least
 one), a ranking profile $\sigma$, giving each voter $v$ a strict total ranking $\succ_v$ of $C$,
@@ -83,12 +76,15 @@ N. Shah, *Resolving the optimal metric distortion conjecture*, FOCS 2020, arXiv:
 version read): Section 2 (p. 4), which is stated there for a finite set of voters and a finite set
 of candidates. -/
 noncomputable def topChoice [Finite C] [Nonempty C] (σ : Profile C V) (v : V) : C :=
-  Classical.choose (exists_forall_ne_lt (σ v))
+  letI := Fintype.ofFinite C
+  Classical.choose (Matching.ManyToOne.exists_greatest (σ v) (Finset.univ_nonempty (α := C)))
 
--- A voter ranks its top choice above every other candidate.
+-- A voter's top choice is top-ranked by the voter: it ranks it above every other candidate.
 theorem topChoice_spec [Finite C] [Nonempty C] (σ : Profile C V) (v : V) :
-    ∀ b, b ≠ topChoice σ v → (σ v).lt (topChoice σ v) b :=
-  Classical.choose_spec (exists_forall_ne_lt (σ v))
+    IsTopRanked (σ v) (topChoice σ v) := by
+  let _ : Fintype C := Fintype.ofFinite C
+  exact fun b hb => (Classical.choose_spec (Matching.ManyToOne.exists_greatest (σ v)
+    (Finset.univ_nonempty (α := C)))).2 b (Finset.mem_univ b) hb
 
 -- A candidate that a voter ranks above every other one is the voter's top choice.
 theorem eq_topChoice_of_forall_ne_lt [Finite C] [Nonempty C] (σ : Profile C V) {v : V} {t : C}
