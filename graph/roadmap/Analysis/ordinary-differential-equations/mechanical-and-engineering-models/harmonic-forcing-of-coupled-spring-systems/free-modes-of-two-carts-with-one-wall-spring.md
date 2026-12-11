@@ -13,8 +13,8 @@ with arbitrary real $a_1,b_1,a_2,b_2$.
 ## Depends on
 
 - [Harmonic forcing of a constant second-order system](harmonic-forcing-of-a-constant-second-order-system.md): the free system has zero forcing.
-- [Response of one modal coordinate](../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate.md): in each mode the displacement along the stated direction oscillates at one frequency.
-- [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): $v_1$ and $v_2$ are the mode directions for the eigenvalues $-1$ and $-4$.
+- [Response of one modal coordinate](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate.md): in each mode the displacement along the stated direction oscillates at one frequency.
+- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): $v_1$ and $v_2$ are the mode directions for the eigenvalues $-1$ and $-4$.
 
 ## Expansion
 
