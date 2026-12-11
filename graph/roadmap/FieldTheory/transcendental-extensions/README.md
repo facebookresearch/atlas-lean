@@ -4,3 +4,4 @@ Algebraic independence, transcendence bases and transcendence degree, separably 
 
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
+- [Algebraic independence after enlarging the coefficient field](algebraic-independence-over-algebraic-bases/README.md)
