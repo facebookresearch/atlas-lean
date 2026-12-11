@@ -837,8 +837,9 @@ eigenvalues `b` and `-(z+d)`, with opposite signs. Thus the extinction state is 
 
 Sources: Oladepo and Peace (2025), Theorem 2 and its Jacobian calculation. -/
 theorem extinction_saddle (p : Parameters) {z : ℝ} (hz : 0 < z) :
-    (∀ r : ℝ, (fderiv ℝ (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z) 0).toLinearMap.HasEigenvalue r
-      ↔ r = p.b ∨ r = -(z + p.d)) ∧ 0 < p.b ∧ -(z + p.d) < 0 := by
+    (∀ r : ℝ, Module.End.HasEigenvalue
+      (fderiv ℝ (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z) 0).toLinearMap r ↔
+        r = p.b ∨ r = -(z + p.d)) ∧ 0 < p.b ∧ -(z + p.d) < 0 := by
   refine ⟨?_, p.b_pos, neg_neg_of_pos (add_pos hz p.d_pos)⟩
   rw [(p.hasFDerivAt_extinction z).fderiv]
   intro r
