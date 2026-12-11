@@ -33,7 +33,7 @@ private lemma stageDim (p n : ℕ) [Fact p.Prime] : finrank (ZMod p) (stage p n)
     (IsAlgClosed.lift : GaloisField p n.factorial →ₐ[ZMod p] _)).toLinearEquiv.finrank_eq]
   exact GaloisField.finrank p (Nat.factorial_ne_zero _)
 
-private instance (p n : ℕ) [Fact p.Prime] : Finite (stage p n) :=
+private instance ffcInst1 (p n : ℕ) [Fact p.Prime] : Finite (stage p n) :=
   Finite.of_equiv _
     (IsAlgClosed.lift : GaloisField p n.factorial →ₐ[ZMod p] _).equivFieldRange.toEquiv
 
