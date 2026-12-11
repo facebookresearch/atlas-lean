@@ -60,11 +60,11 @@ private theorem score_eq [Fintype α] (P : ι → Finset α) (S : Finset α) :
       apply sum_congr rfl
       intro x _
       by_cases hx : x ∈ S
-      · rw [voteCost, if_pos hx, card_as_sum]
+      · rw [voteCost, ite_eq_left hx, card_as_sum]
         apply sum_congr rfl
         intro i _
         by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
-      · rw [voteCost, if_neg hx, card_as_sum]
+      · rw [voteCost, ite_eq_right hx, card_as_sum]
         apply sum_congr rfl
         intro i _
         by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
