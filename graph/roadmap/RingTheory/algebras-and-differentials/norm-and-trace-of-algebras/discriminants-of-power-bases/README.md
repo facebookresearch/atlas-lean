@@ -1,6 +1,6 @@
 # Discriminants of power bases
 
-There are three ways to compute the discriminant of a field power basis: take a determinant of traces, multiply squared differences of conjugates, or take the signed norm of the derivative of the minimal polynomial. For example, if $u$ is a root of $X^3-X-1$ over $\mathbb Q$, the discriminant of $(1,u,u^2)$ is $-23$ (Milne, Example 2.36, p. 38). The object being computed here is the discriminant of the displayed family.
+For a power basis of a finite separable field extension, the discriminant can be computed from the trace matrix, from the squared differences between the distinct conjugates of its generator, or from the signed norm of the minimal polynomial’s derivative evaluated at that generator. For example, if $u$ is a root of $X^3-X-1$ over $\mathbb Q$, the discriminant of $(1,u,u^2)$ is $-23$ (Milne, Example 2.36, p. 38). The object being computed here is the discriminant of the displayed family.
 
 ## From traces to a determinant
 
