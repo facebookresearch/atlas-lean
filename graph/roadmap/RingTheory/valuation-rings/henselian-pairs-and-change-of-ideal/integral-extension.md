@@ -18,7 +18,7 @@ Let $(A,I)$ be a Henselian pair and let $\varphi:A\to B$ be an integral homomorp
 
 ## Expansion
 
-To apply the integral-algebra idempotent test to a tower $A	o B	o C$, the extended ideal $(IB)C$ must be identified with $IC$ (Stacks, proof of Lemma 15.11.8). The statement about ideal extension is linked below until it is available in this graph.
+To apply the integral-algebra idempotent test to a tower $A\to B\to C$, the extended ideal $(IB)C$ must be identified with $IC$ (Stacks, proof of Lemma 15.11.8). The statement about ideal extension is linked below until it is available in this graph.
 
 ## Related results
 
