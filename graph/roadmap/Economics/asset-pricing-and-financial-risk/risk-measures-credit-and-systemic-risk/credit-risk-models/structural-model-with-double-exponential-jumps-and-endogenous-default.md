@@ -30,11 +30,13 @@ the asset value plus the value of the tax shield minus the value of bankruptcy c
 
 The model combines the endogenous-default structural model of Leland and Toft with two-sided jumps in the asset value. With downward jumps the asset value can cross the barrier by a jump, so default can come as a surprise and the overshoot $V_B - V_\tau$ can be positive.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - The definitions use only the notions introduced on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 - The page states definitions only; nothing on it needs a proof.
 
