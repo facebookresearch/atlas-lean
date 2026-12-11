@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Topology.Order.Compact
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Order.ProjIcc
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
@@ -37,8 +37,6 @@ private theorem bddAbove_abs {φ : ℝ → ℝ} (hφ : ContinuousOn φ I) :
     BddAbove (range fun x : I ↦ |φ x|) := by
   have := (isCompact_Icc.image_of_continuousOn hφ.abs).bddAbove
   rwa [image_eq_range] at this
-
-private instance : Nonempty I := ⟨⟨0, le_rfl, zero_le_one⟩⟩
 
 /-- The fundamental theorem of calculus for the derivatives of a `C^k` function on `[0, 1]`. -/
 private theorem iteratedDerivWithin_eq_add_integral {k i : ℕ} {h : ℝ → ℝ}
@@ -67,9 +65,11 @@ being taken within $[0,1]$. Then there is a function $g$, $k$ times continuously
 $[0,1]$, with $\|f_n-g\|_{C^k}\to0$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.3, p. 193, for $k\ge1$, with a hint on p. 449 (uniform limits of the
-derivatives and integration), https://bass.math.uconn.edu/. The statement for every $k\ge0$ and
-the Lean proof are derived here. -/
+5.0, Exercise 18.3, p. 193, for $k\ge1$, https://bass.math.uconn.edu/. The hint on p. 449 takes
+a subsequence along which the top derivative converges uniformly and the lower derivatives
+converge at $0$, integrates down, and concludes for the full sequence by the Cauchy property. The
+direct argument here, with uniform limits of the full sequence at every order, the statement for
+every $k\ge0$, and the Lean proof are derived here. -/
 theorem exists_tendsto_normCk {k : ℕ} {f : ℕ → ℝ → ℝ} (hf : ∀ n, ContDiffOn ℝ k (f n) I)
     (hcauchy : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N,
       ∑ i ∈ Finset.range (k + 1), ⨆ x : I, |iteratedDerivWithin i (f m - f n) I x| < ε) :
@@ -113,16 +113,16 @@ theorem exists_tendsto_normCk {k : ℕ} {f : ℕ → ℝ → ℝ} (hf : ∀ n, C
     refine le_of_tendsto (((hlim i hi x hx).const_sub (D i (f n) x)).abs)
       (eventually_atTop.mpr ⟨N, fun m hm ↦ ?_⟩)
     exact ((hbound n m i hi x hx).trans_lt (hN n hn m hm)).le
-  have hcontL : ∀ i ≤ k, ContinuousOn (L i) I := fun i hi ↦ by
-    refine TendstoUniformlyOn.continuousOn (F := fun n ↦ D i (f n)) (p := atTop) ?_
-      (Eventually.of_forall fun n ↦ (hf n).continuousOn_iteratedDerivWithin
-        (by exact_mod_cast hi) hU).frequently
+  have hUC : ∀ i ≤ k, TendstoUniformlyOn (fun n ↦ D i (f n)) (L i) atTop I := fun i hi ↦ by
     rw [Metric.tendstoUniformlyOn_iff]
     intro ε hε
     obtain ⟨N, hN⟩ := hunif (ε / 2) (by positivity)
     refine eventually_atTop.mpr ⟨N, fun n hn x hx ↦ ?_⟩
     rw [Real.dist_eq, abs_sub_comm]
     exact (hN n hn i hi x hx).trans_lt (by linarith)
+  have hcontL : ∀ i ≤ k, ContinuousOn (L i) I := fun i hi ↦
+    (hUC i hi).continuousOn (Eventually.of_forall fun n ↦
+      (hf n).continuousOn_iteratedDerivWithin (by exact_mod_cast hi) hU).frequently
   -- the limits satisfy the integral relations
   have hint : ∀ i < k, ∀ x ∈ I, L i x = L i 0 + ∫ t in (0 : ℝ)..x, L (i + 1) t := by
     intro i hi x hx
@@ -130,20 +130,10 @@ theorem exists_tendsto_normCk {k : ℕ} {f : ℕ → ℝ → ℝ} (hf : ∀ n, C
     have hsub : uIcc 0 x ⊆ I := by
       rw [uIcc_of_le hx.1]; exact Icc_subset_Icc le_rfl hx.2
     have hcI : Tendsto (fun n ↦ ∫ t in (0 : ℝ)..x, D (i + 1) (f n) t) atTop
-        (𝓝 (∫ t in (0 : ℝ)..x, L (i + 1) t)) := by
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      obtain ⟨N, hN⟩ := hunif (ε / 2) (by positivity)
-      refine ⟨N, fun n hn ↦ ?_⟩
-      rw [dist_eq_norm, ← intervalIntegral.integral_sub
-        ((((hf n).continuousOn_iteratedDerivWithin (by exact_mod_cast hi) hU).mono
-          hsub).intervalIntegrable) (((hcontL (i + 1) hi).mono hsub).intervalIntegrable)]
-      have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := x)
-        (f := fun t ↦ D (i + 1) (f n) t - L (i + 1) t) (C := ε / 2) fun t ht ↦
-          hN n hn (i + 1) hi t (hsub (uIoc_subset_uIcc ht))
-      refine this.trans_lt ?_
-      rw [sub_zero, abs_of_nonneg hx.1]
-      nlinarith [hx.2]
+        (𝓝 (∫ t in (0 : ℝ)..x, L (i + 1) t)) :=
+      TendstoUniformlyOn.tendsto_intervalIntegral_of_continuousOn
+        (.of_forall fun n ↦ ((hf n).continuousOn_iteratedDerivWithin
+          (by exact_mod_cast hi) hU).mono hsub) ((hUC (i + 1) hi).mono hsub)
     have hrel : ∀ n, D i (f n) x = D i (f n) 0 + ∫ t in (0 : ℝ)..x, D (i + 1) (f n) t :=
       fun n ↦ iteratedDerivWithin_eq_add_integral (hf n) hi hx
     exact tendsto_nhds_unique (hlim i hi.le x hx)
@@ -151,21 +141,12 @@ theorem exists_tendsto_normCk {k : ℕ} {f : ℕ → ℝ → ℝ} (hf : ∀ n, C
   -- hence each limit is differentiable within `[0, 1]` with derivative the next one
   have hderL : ∀ i < k, ∀ x ∈ I, HasDerivWithinAt (L i) (L (i + 1) x) I x := by
     intro i hi x hx
-    set E : ℝ → ℝ := IccExtend zero_le_one fun y : I ↦ L (i + 1) y
-    have hE : Continuous E :=
-      (continuousOn_iff_continuous_domRestrict.mp (hcontL (i + 1) hi)).Icc_extend'
-    have hEL : ∀ y ∈ I, E y = L (i + 1) y := fun y hy ↦ IccExtend_of_mem _ _ hy
-    have hd : HasDerivAt (fun u ↦ L i 0 + ∫ t in (0 : ℝ)..u, E t) (E x) x :=
-      (intervalIntegral.integral_hasDerivAt_right (hE.intervalIntegrable _ _)
-        (hE.stronglyMeasurableAtFilter _ _) hE.continuousAt).const_add _
-    have hcongr : ∀ y ∈ I, L i y = L i 0 + ∫ t in (0 : ℝ)..y, E t := fun y hy ↦ by
-      rw [hint i hi y hy]
-      congr 1
-      refine intervalIntegral.integral_congr fun t ht ↦ (hEL t ?_).symm
-      rw [uIcc_of_le hy.1] at ht
-      exact ⟨ht.1, ht.2.trans hy.2⟩
-    rw [← hEL x hx]
-    exact hd.hasDerivWithinAt.congr hcongr (hcongr x hx)
+    have : Fact (x ∈ I) := ⟨hx⟩
+    have hsub : uIcc 0 x ⊆ I := by rw [uIcc_of_le hx.1]; exact Icc_subset_Icc le_rfl hx.2
+    have hc := hcontL (i + 1) hi
+    exact ((intervalIntegral.integral_hasDerivWithinAt_right ((hc.mono hsub).intervalIntegrable)
+      (hc.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc x) (hc x hx)).const_add
+      (L i 0)).congr (hint i hi) (hint i hi x hx)
   set g := L 0
   have hDg : ∀ i ≤ k, EqOn (D i g) (L i) I := by
     intro i
