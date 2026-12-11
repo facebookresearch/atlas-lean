@@ -12,18 +12,19 @@ Every solution starting in $D\setminus\{(0,0)\}$ approaches $B$ in forward time:
 
 ## Depends on
 
-- [The Euclidean plane](../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
+- [The Euclidean plane](plane.md)
 - [Forward orbit under an autonomous vector field](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/forward-orbit.md)
 
 ## Proof depends on
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): confinement to the closed, bounded lens rules out a finite endpoint of the solution.
-- [A function nonincreasing along an orbit is constant on its ω-limit set](exists-forall-eq-of-mem-omega-limit.md): apply the compact-orbit argument to the negative of the function $H(x,y)=x^2(1+y)+y^2/2$ used to establish approach to the boundary.
+- [A function nonincreasing along an orbit is constant on its ω-limit set](../../smooth-dynamics/lasalle-s-invariance-principle/exists-forall-eq-of-mem-omega-limit.md): on the compact invariant lens use $-H$, since $H=x^2(1+y)+y^2/2$ is nondecreasing in forward time. This constrains the limit set to a single level; by itself it does not show that both connecting orbits belong to that set.
 
 ## Related topics
 
-- [Poincaré–Bendixson theorem](../../low-dimensional-dynamics/poincar-bendixson-theorem/poincare-bendixson.md): the limit set here contains equilibria but is not a single equilibrium or a periodic orbit.
+- [Poincaré–Bendixson theorem](poincare-bendixson.md): the limit set here contains equilibria but is not a single equilibrium or a periodic orbit.
 
 ## Sources
 
 - Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, author's preliminary version of AMS Graduate Studies in Mathematics 140 (2012), [§7.3, first example after Theorem 7.16 and Figure 7.9, printed p. 224](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=235) (vector field with $\alpha=1/4$, invariant curves, equilibria, and the orbit depicted); [conclusion of the same example, p. 225](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=236) (monotonicity of $H$ and approach to the boundary for all nonstationary interior solutions).
+- For the invariance used in the independent whole-loop verification, pinned Mathlib gives [invariance of an omega-limit set under the flow](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/OmegaLimit.lean#L303-L312). Use the complete flow on the invariant closed lens; this is an input, not the worked example.
