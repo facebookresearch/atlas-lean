@@ -15,7 +15,7 @@ In particular the multiplier is harmonic: $\Delta\lambda=0$ in $\Omega$. Here $\
 - [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): the scalar constraint is the sum of the diagonal entries of the Jacobian.
 - [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the energy sums squares of all coordinate derivatives, including the off-diagonal entries.
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity means that the sum of the pure second derivatives vanishes.
-- [Convergence of test functions](../../distributions/spaces-of-test-functions/convergence-of-test-functions.md): interior variations use smooth compactly supported test functions, component by component.
+- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the components of the vector-field variation and the independent scalar-multiplier variation are smooth functions with compact support in $\Omega$.
 
 ## Proof depends on
 
@@ -24,4 +24,4 @@ In particular the multiplier is harmonic: $\Delta\lambda=0$ in $\Omega$. Here $\
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=324), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.4.4, worked Example 10.4.4, (10.4.27)–(10.4.29), pp. 314–315; the full Jacobian norm is specified in Example 10.4.2(a), (10.4.12), p. 312.
+- Victor Ivrii, [*Partial Differential Equations*, APM346](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=324), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.4.4, worked Example 10.4.4, (10.4.27)–(10.4.29), pp. 314–315; the full Jacobian norm is specified in Example 10.4.2(a), (10.4.12), p. 312. The smooth classical setting follows Assumption 10.3.1, p. 307; the example gives no weak regularity or multiplier-existence theorem.
