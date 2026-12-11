@@ -36,7 +36,7 @@ theorem prod_softmax_eq_iff_sub_eq {L X : Type*} [Fintype L] [Fintype X]
     (∀ z : L → X, ∏ l, softmax (f l) (z l) = ∏ l, softmax (g l) (z l)) ↔
       ∀ l x, f l x - f l b = g l x - g l b := by
   classical
-  letI : Nonempty X := ⟨b⟩
+  let : Nonempty X := ⟨b⟩
   constructor
   · intro h l x
     let z (k : L) := if k = l then x else b

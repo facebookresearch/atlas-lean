@@ -54,14 +54,19 @@ Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Gibbs model before 
 
 variable {n : ℕ} {L : Type*}
 
-private noncomputable def block (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (s t : Finset (Fin n)) : ℝ :=
+private noncomputable def block (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (s t : Finset (Fin n)) : ℝ :=
   ∑ i ∈ s, ∑ j ∈ t, G.adjMatrix ℝ i j
 
 private theorem block_comm (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (s t : Finset (Fin n)) : block G s t = block G t s := by
-  unfold block
+  simp only [block, SimpleGraph.adjMatrix_apply]
   rw [sum_comm]
-  simp only [SimpleGraph.adjMatrix_apply, G.adj_comm]
+  apply sum_congr rfl
+  intro j _
+  apply sum_congr rfl
+  intro i _
+  rw [G.adj_comm i j]
 
 private theorem block_partition (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (s t : Finset (Fin n)) : block G s t + block G sᶜ t = block G univ t :=
@@ -129,7 +134,7 @@ private theorem fields [Fintype L] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj
     (congrFun h) l {i}
   rw [contrast, contrast] at hc
   simpa only [sum_singleton, block, SimpleGraph.adjMatrix_apply, G.irrefl,
-    if_false, zero_div, mul_zero, add_zero] using hc
+    ite_false, zero_div, mul_zero, add_zero] using hc
 
 /-- **Identifiable combinations at each site.**
 For a finite simple species graph with decidable adjacency and at least one edge, finite independent
@@ -153,7 +158,7 @@ theorem identifiableCombinations [Fintype L] (G : SimpleGraph (Fin n)) [Decidabl
   have hp : block G {i, j} {i, j} / 2 = 1 := by
     have hmem : i ∉ ({j} : Finset _) := by simpa using hij.ne
     simp only [block, sum_insert hmem, sum_singleton, SimpleGraph.adjMatrix_apply,
-      G.irrefl, if_false, hij, hij.symm, if_true]
+      G.irrefl, ite_false, hij, hij.symm, ite_true]
     norm_num
   simp only [hp, mul_one, sum_insert (by simpa using hij.ne : i ∉ ({j} : Finset _)),
     sum_singleton, fields G h l i, fields G h l j] at hc
