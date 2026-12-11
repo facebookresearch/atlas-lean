@@ -89,8 +89,8 @@ private theorem hasDerivAt_dilated_sine (n : ℕ) (x : ℝ) :
 functions $f_n(x)=2^{-n}\sin(2^nx)$ converge to $0$ uniformly on $\mathbb R$, and there is a
 dense set $D\subseteq\mathbb R$ such that $f_n'(x)\to1$ for every $x\in D$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.2.4(a), p. 152,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.2.4(a), p. 152, https://www.jirka.org/ra/. -/
 theorem tendstoUniformly_dilated_sine_and_dense_deriv_limit :
     TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ (1 / 2 : ℝ) ^ n * sin (2 ^ n * x)) 0 atTop ∧
       ∃ D : Set ℝ, Dense D ∧ ∀ x ∈ D, Tendsto
@@ -116,8 +116,8 @@ partial sums $S_N(x)=\sum_{n=1}^{N}2^{-n}\sin(2^nx)$ converge uniformly on $\mat
 continuous function, and there is a dense set $D\subseteq\mathbb R$ such that for every
 $x\in D$ the sequence $S_N'(x)$ has no finite limit.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.2.4(b), p. 152,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.2.4(b), p. 152, https://www.jirka.org/ra/. -/
 theorem tendstoUniformly_sum_dilated_sine_and_dense_divergence :
     ∃ F : ℝ → ℝ, Continuous F ∧
       TendstoUniformly (fun (N : ℕ) (x : ℝ) ↦ ∑ n ∈ Finset.range N,
@@ -201,8 +201,8 @@ uniformly on $[0,1]$, while $\sum_n\|f_n\|_{[0,1]}$ diverges, where
 $\|f_n\|_{[0,1]}=\sup_{x\in[0,1]}|f_n(x)|$. The functions are indexed here from $0$, with
 $f_{n+1}$ written as the $n$-th term.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.2.8, p. 152,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.2.8, p. 152, https://www.jirka.org/ra/. -/
 theorem tendstoUniformlyOn_sum_bumps_and_not_summable_sup :
     TendstoUniformlyOn (fun (N : ℕ) (x : ℝ) ↦ ∑ n ∈ Finset.range N,
       (if 1 / ((n : ℝ) + 2) < x ∧ x < 1 / ((n : ℝ) + 1) then 1 / ((n : ℝ) + 1) else 0))
@@ -268,8 +268,8 @@ Let $f_n:[0,1]\to\mathbb R$ be increasing functions and $F:[0,1]\to\mathbb R$ su
 partial sums $\sum_{n<N}f_n(x)$ converge to $F(x)$ for every $x\in[0,1]$. Then these partial
 sums converge to $F$ uniformly on $[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.2.9, p. 152,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.2.9, p. 152, https://www.jirka.org/ra/. -/
 theorem tendstoUniformlyOn_partialSums_of_monotoneOn {f : ℕ → ℝ → ℝ} {F : ℝ → ℝ}
     (hmono : ∀ n, MonotoneOn (f n) (Icc 0 1))
     (h : ∀ x ∈ Icc (0 : ℝ) 1,
@@ -306,8 +306,8 @@ theorem tendstoUniformlyOn_partialSums_of_monotoneOn {f : ℕ → ℝ → ℝ} {
 $\sum_{n=1}^{\infty}e^{-nx}$ converges, and its sum is a differentiable function of $x$ on
 $(0,\infty)$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.2.10, p. 152,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.2.10, p. 152, https://www.jirka.org/ra/. -/
 theorem summable_and_differentiableOn_tsum_exp_neg :
     (∀ x : ℝ, 0 < x → Summable (fun n : ℕ ↦ exp (-((n : ℝ) + 1) * x))) ∧
       DifferentiableOn ℝ (fun x ↦ ∑' n : ℕ, exp (-((n : ℝ) + 1) * x)) (Ioi 0) := by
