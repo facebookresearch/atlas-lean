@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.MonotoneTrajectory
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import MathlibExt.Analysis.ODE.MaximalSolution
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -233,7 +236,8 @@ voltage speed `x²-W(x)+I(T(x))` is positive, and the current `I(T(x))` is bound
 for all `x > c`. Then `W` tends to positive infinity with voltage.
 
 Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
-arXiv:1008.1954, §1 (quadratic model) and equation (6); the logarithmic comparison is derived here. -/
+arXiv:1008.1954, §1 (quadratic model) and equation (6);
+the logarithmic comparison is derived here. -/
 theorem quadratic_adaptation_tendsto_atTop {T W I : ℝ → ℝ} {a b c J : ℝ} (ha : 0 < a)
     (hb : 0 < b) (hc : ContinuousOn W (Ici c)) (hw : ∀ x, c < x → W x ≤ b * x)
     (hD : ∀ x, c < x → 0 < x ^ 2 - W x + I (T x)) (hJ : ∀ x, c < x → I (T x) ≤ J)
@@ -261,7 +265,8 @@ theorem quadratic_adaptation_tendsto_atTop {T W I : ℝ → ℝ} {a b c J : ℝ}
     obtain ⟨⟨hxc, hx1⟩, _⟩ := hR x hx
     exact (hd x hxc).sub ((Real.hasDerivAt_log (by linarith : x ≠ 0)).const_mul K)
   have monoU : MonotoneOn U (Ici R) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ici R) (fun x hx ↦ (hu x hx).continuousAt.continuousWithinAt)
+    apply monotoneOn_of_deriv_nonneg (convex_Ici R)
+      (fun x hx ↦ (hu x hx).continuousAt.continuousWithinAt)
     · exact fun x hx ↦ (hu x (interior_subset hx)).differentiableAt.differentiableWithinAt
     · intro x hx
       have hxR : R ≤ x := interior_subset hx
@@ -282,6 +287,83 @@ theorem quadratic_adaptation_tendsto_atTop {T W I : ℝ → ℝ} {a b c J : ℝ}
   dsimp [U] at hj
   have hh : (M - W R) / K < Real.log x - Real.log R := by linarith only [hxlog]
   nlinarith only [hj, (div_lt_iff₀ hK).mp hh, hMW x (hR x hx).1.1.le]
+
+/-- Let `F` be continuously differentiable with `F(x) ≥ α x^p` eventually, for some `α > 0`
+and `p > 1`. Assume `a,b ≥ 0`, `I` is continuous on the real line, and `I(t) ≥ I₀` for every
+`t ≥ s`. Starting at `(v₀,w₀)` in the strict spiking zone at `s`, there is a real time `B > s`
+and a solution of the two model ODEs on `[s,B)` with these initial values, for which the voltage
+tends to positive infinity as `t` tends to `B` from the left.
+
+Sources: J. Touboul, *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*,
+arXiv:1008.1954, Appendix A, Theorem 5(ii); the lower bound here persists until explosion. -/
+theorem exists_finite_spike {F I : ℝ → ℝ} {a b I₀ s v₀ w₀ α p : ℝ} (hF : ContDiff ℝ 1 F)
+    (hi : Continuous I) (ha : 0 ≤ a) (hb : 0 ≤ b) (hI : ∀ t, s ≤ t → I₀ ≤ I t)
+    (h0 : InSpikingZone F b I₀ v₀ w₀) (hα : 0 < α) (hp : 1 < p)
+    (hg : ∀ᶠ z in atTop, α * z ^ p ≤ F z) :
+    ∃ B > s, ∃ v w : ℝ → ℝ, v s = v₀ ∧ w s = w₀ ∧
+      (∀ t ∈ Ico s B, HasDerivAt v (F (v t) - w t + I t) t ∧
+        HasDerivAt w (a * (b * v t - w t)) t) ∧ Tendsto v (𝓝[<] B) atTop := by
+  let H (y : ℝ × ℝ) : ℝ × ℝ := (F y.1 - y.2, a * (b * y.1 - y.2))
+  let f (z : ℝ × (ℝ × ℝ)) := H z.2 + (I z.1, 0)
+  have hH : ContDiff ℝ 1 H := by dsimp [H]; fun_prop
+  have hf : Continuous f := by dsimp [f]; fun_prop (disch := exact hH.continuous)
+  obtain ⟨J, X, hinit, hJ, hsJ, hseg, hX, hexit⟩ :=
+    MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact
+      univ f s (v₀, w₀) isOpen_univ (mem_univ _) hf.continuousOn (by
+        intro z _
+        obtain ⟨C, U, hU, hL⟩ := hH.locallyLipschitz z.2
+        refine ⟨C, Prod.snd ⁻¹' U, continuous_snd.continuousAt hU, ?_⟩
+        intro t x y hx hy
+        simpa only [f, dist_add_right] using hL.dist_le_mul hx.1 hy.1)
+  let v (t : ℝ) := (X t).1
+  let w (t : ℝ) := (X t).2
+  have hvs : v s = v₀ := congrArg Prod.fst hinit
+  have hws : w s = w₀ := congrArg Prod.snd hinit
+  have hstart : InSpikingZone F b I₀ (v s) (w s) := by rwa [hvs, hws]
+  have hv (t : ℝ) (ht : t ∈ J) : HasDerivAt v (F (v t) - w t + I t) t := by
+    simpa [v, w, f, H] using (hX t ht).2.hasFDerivAt.fst.hasDerivAt
+  have hw (t : ℝ) (ht : t ∈ J) : HasDerivAt w (a * (b * v t - w t)) t := by
+    simpa [v, w, f, H] using (hX t ht).2.hasFDerivAt.snd.hasDerivAt
+  let A := ∫ z in Ioi (v s), (F z - b * z + I₀)⁻¹
+  have hbdd : BddAbove J := by
+    refine ⟨max s (s + A), fun t ht ↦ ?_⟩
+    rcases le_total t s with h | h
+    · exact h.trans (le_max_left ..)
+    have hsub := hseg s hsJ t ht
+    have hlen : t - s ≤ A := spikingZone_elapsed_le h hF.continuous hb hstart
+      (fun y hy ↦ hI y hy.1) (fun y hy ↦ hv y (hsub hy)) (fun y hy ↦ hw y (hsub hy)) hα hp hg
+    exact (show t ≤ s + A by linarith only [hlen]).trans (le_max_right ..)
+  let B := sSup J
+  have hlt (t : ℝ) (ht : t ∈ J) : t < B := by
+    have hnear : J ∈ 𝓝[>] t := nhdsWithin_le_nhds (hJ.mem_nhds ht)
+    obtain ⟨y, hyJ, hty⟩ := (hnear.and (self_mem_nhdsWithin (s := Ioi t))).exists
+    exact lt_of_lt_of_le hty (le_csSup hbdd hyJ)
+  have hsubJ (t : ℝ) (ht : t ∈ Ico s B) : t ∈ J := by
+    obtain ⟨r, hr, htr⟩ := (lt_csSup_iff hbdd ⟨s, hsJ⟩).mp ht.2
+    exact hseg s hsJ r hr ⟨ht.1, htr.le⟩
+  refine ⟨B, hlt s hsJ, v, w, hvs, hws, fun t ht ↦ ⟨hv t (hsubJ t ht), hw t (hsubJ t ht)⟩,
+    tendsto_atTop.mpr fun M ↦ ?_⟩
+  let K := Icc s B ×ˢ (Icc (v s) M ×ˢ Icc (w s) (b * M))
+  obtain ⟨r, hr, hex⟩ := (hexit K (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))
+    (subset_univ _)).1
+  filter_upwards [Ioo_mem_nhdsLT (hlt s hsJ), Ioo_mem_nhdsLT (hlt r hr)] with t ht hrt
+  have htJ := hsubJ t ⟨ht.1.le, ht.2⟩
+  have hsub := hseg s hsJ t htJ
+  obtain ⟨hz, hm⟩ := spikingZone_invariant hb hstart (fun y hy ↦ hI y hy.1)
+    (fun y hy ↦ hv y (hsub hy)) (fun y hy ↦ hw y (hsub hy))
+  have hwm : MonotoneOn w (Icc s t) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc s t)
+      (fun y hy ↦ (hw y (hsub hy)).continuousAt.continuousWithinAt)
+    · exact fun y hy ↦ (hw y (hsub (interior_subset hy))).differentiableAt.differentiableWithinAt
+    · intro y hy
+      rw [(hw y (hsub (interior_subset hy))).deriv]
+      exact mul_nonneg ha (sub_nonneg.mpr (hz y (interior_subset hy)).1.1)
+  have hl := left_mem_Icc.mpr ht.1.le
+  have hr' := right_mem_Icc.mpr ht.1.le
+  by_contra! hM
+  exact hex t htJ hrt.1.le ⟨⟨ht.1.le, ht.2.le⟩,
+    ⟨hm.monotoneOn hl hr' ht.1.le, hM.le⟩, hwm hl hr' ht.1.le,
+    (hz t hr').1.1.trans (mul_le_mul_of_nonneg_left hM.le hb)⟩
 
 private theorem euler_step {F : ℝ → ℝ} {a b I₀ i h v w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 < h) (hha : h * a ≤ 1) (hi : I₀ ≤ i) (hz : InSpikingZone F b I₀ v w) :
