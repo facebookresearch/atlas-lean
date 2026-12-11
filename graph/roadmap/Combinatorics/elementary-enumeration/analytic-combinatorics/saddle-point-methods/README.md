@@ -4,6 +4,8 @@ Coefficient estimates from contour integrals near saddles, with admissibility co
 
 - [Univariate coefficient estimates](univariate-coefficient-estimates/README.md)
 
+- [One-variable Fourier–Laplace integrals](one-variable-fourier-laplace-integrals/README.md)
+
 ## Related topics
 
 - [Hayman admissibility](../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/README.md)

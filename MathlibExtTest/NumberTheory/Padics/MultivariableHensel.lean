@@ -31,4 +31,14 @@ example : ∃ x : Fin 2 → ℤ_[2], x 0 * x 1 + 2 ^ 3 = 0 := by
     norm_num)
   exact ⟨x, by simpa [f] using hx⟩
 
+-- The coordinate with nonunit derivative has just one nearby root when the first coordinate is 2.
+example : ∃! t : ℤ_[2], 2 * t + 8 = 0 ∧ ‖t‖ < ‖(2 : ℤ_[2])‖ := by
+  let f : MvPolynomial (Fin 2) ℤ_[2] := X 0 * X 1 + C (2 ^ 3)
+  obtain ⟨t, ht, hnear, -, hu⟩ := coordinate_hensel_lift f ![2, 0] 1 (by
+    have htwo : ‖(2 : ℤ_[2])‖ = (2 : ℝ)⁻¹ := PadicInt.norm_p
+    simp [f, norm_pow, htwo]; norm_num)
+  simp [f, Function.update] at ht hnear hu
+  norm_num at ht hu
+  exact ⟨t, ⟨ht, hnear⟩, fun u h ↦ hu u h.1 h.2⟩
+
 end MetaMathlibExt
