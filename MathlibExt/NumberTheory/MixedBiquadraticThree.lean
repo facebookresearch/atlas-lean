@@ -28,7 +28,7 @@ open scoped NumberField IntermediateField
 namespace NumberField
 
 private abbrev p : Ideal ℤ := Ideal.span {3}
-private instance : p.IsMaximal :=
+private instance mbtInst1 : p.IsMaximal :=
   (Ideal.span_singleton_prime (by decide : (3:ℤ)≠0)).mpr
     (by norm_num : Prime (3:ℤ)) |>.isMaximal (by simp)
 
