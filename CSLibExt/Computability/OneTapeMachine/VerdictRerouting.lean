@@ -195,40 +195,39 @@ private theorem mem_diverging (M : Machine) (w : List Bool) : w ∈ M.divergingL
 /-- **Swap the verdicts.** Run the one-tape machine with destinations `1` and `2` exchanged
 on transitions out of nonhalting states.
 
-Source: Jeff Erickson, *Models of Computation*, Fall 2016 lecture, 28 December 2018 compilation,
-Lecture 7, §7.3, Lemma 1(a),
-printed p. 2 (PDF p. 123),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the verdict construction; the two-sided machine convention is used here. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 7, §7.3, Lemma 1(a), p. 2,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma asserts existence of a machine that swaps acceptance and rejection. The explicit
+transition redirection on a two-sided tape is defined here; the lecture leaves the proof to the
+reader. -/
 def swapVerdicts (M : Machine) : Machine := compile M .reject .accept
 
 /-- **Silence rejection.** Redirect each transition into the rejecting state to a fresh
 nonhalting state that loops without changing the tape or head.
 
-Source: Jeff Erickson, *Models of Computation*, Fall 2016 lecture, 28 December 2018 compilation,
-Lecture 7, §7.3, Lemma 1(b),
-printed p. 2 (PDF p. 123),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the verdict construction; the two-sided machine convention is used here. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 7, §7.3, Lemma 1(b), p. 2,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma asserts existence of a machine that preserves acceptance and never rejects. The
+explicit transition redirection on a two-sided tape is defined here; the lecture leaves the proof
+to the reader. -/
 def silenceRejection (M : Machine) : Machine := compile M .accept .sink
 
 /-- **Accept on halting.** Redirect transitions into either halting state to state `1`.
 
-Source: Jeff Erickson, *Models of Computation*, Fall 2016 lecture, 28 December 2018 compilation,
-Lecture 7, §7.3, Lemma 1(c),
-printed p. 2 (PDF p. 123),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the verdict construction; the two-sided machine convention is used here. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 7, §7.3, Lemma 1(c), p. 2,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma asserts existence of a machine that accepts originally halting inputs and never
+rejects. The explicit transition redirection on a two-sided tape is defined here; the lecture
+leaves the proof to the reader. -/
 def acceptOnHalt (M : Machine) : Machine := compile M .accept .accept
 
 /-- **Swapping verdicts interchanges the accepting and rejecting languages** of any deterministic
 one-tape machine on bit words and leaves its diverging language unchanged.
 
-Source: Jeff Erickson, *Models of Computation*, Fall 2016 lecture, 28 December 2018 compilation,
-Lecture 7, §7.3, Lemma 1(a),
-printed p. 2 (PDF p. 123),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the verdict construction; the two-sided machine convention is used here. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 7, §7.3, Lemma 1(a), p. 2,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma states the accepting and rejecting language identities and leaves the proof to the
+reader. The two-sided simulation and preservation of divergence are proved here. -/
 theorem swapVerdicts_languages (M : Machine) :
     M.swapVerdicts.acceptingLanguage = M.rejectingLanguage ∧
     M.swapVerdicts.rejectingLanguage = M.acceptingLanguage ∧
@@ -242,11 +241,10 @@ theorem swapVerdicts_languages (M : Machine) :
 machine on bit words. The rejecting language becomes empty, and the machine diverges exactly
 on the originally rejected or diverging inputs.
 
-Source: Jeff Erickson, *Models of Computation*, Fall 2016 lecture, 28 December 2018 compilation,
-Lecture 7, §7.3, Lemma 1(b),
-printed p. 2 (PDF p. 123),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the verdict construction; the two-sided machine convention is used here. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 7, §7.3, Lemma 1(b), p. 2,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma states the accepting and rejecting language identities and leaves the proof to the
+reader. The two-sided simulation and the resulting divergence language are proved here. -/
 theorem silenceRejection_languages (M : Machine) :
     M.silenceRejection.acceptingLanguage = M.acceptingLanguage ∧
     M.silenceRejection.rejectingLanguage = 0 ∧
@@ -262,11 +260,10 @@ theorem silenceRejection_languages (M : Machine) :
 machine on bit words: the new accepting language is the union of the old accepting and
 rejecting languages. The new machine never rejects and diverges exactly when the old one does.
 
-Source: Jeff Erickson, *Models of Computation*, Fall 2016 lecture, 28 December 2018 compilation,
-Lecture 7, §7.3, Lemma 1(c),
-printed p. 2 (PDF p. 123),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the verdict construction; the two-sided machine convention is used here. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 7, §7.3, Lemma 1(c), p. 2,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma states the accepting and rejecting language identities and leaves the proof to the
+reader. The two-sided simulation and the stated divergence identity are proved here. -/
 theorem acceptOnHalt_languages (M : Machine) :
     M.acceptOnHalt.acceptingLanguage = M.acceptingLanguage + M.rejectingLanguage ∧
     M.acceptOnHalt.rejectingLanguage = 0 ∧
