@@ -74,7 +74,7 @@ theorem summable_liftDensity (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) 
       Function.comp_apply, u, b]
     change x i + r * (k i : ℝ) - μ i = r * ((k i : ℝ) + (x i - μ i) / r)
     field_simp [hr.ne']
-    <;> ring
+    ring
   change _ * Real.exp (-Real.pi * (u ⬝ᵥ (r • C⁻¹) *ᵥ u)) =
     _ * Real.exp (-((liftAngle x k - μ) ⬝ᵥ C⁻¹ *ᵥ (liftAngle x k - μ)) / 2)
   simp only [he, smul_mulVec, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, r]
@@ -126,7 +126,8 @@ theorem windingWeight_probability (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fi
   have hx := wrappedNormalDensity_pos μ x hC
   refine ⟨fun k => div_pos (liftDensity_pos μ x hC k) hx, ?_⟩
   have hs := (summable_liftDensity μ x hC).hasSum.div_const (wrappedNormalDensity μ C x)
-  change HasSum (windingWeight μ C x) (wrappedNormalDensity μ C x / wrappedNormalDensity μ C x) at hs
+  change HasSum (windingWeight μ C x)
+    (wrappedNormalDensity μ C x / wrappedNormalDensity μ C x) at hs
   rwa [div_self hx.ne'] at hs
 
 open MeasureTheory
@@ -143,7 +144,7 @@ def angleCell (p : ℕ) : Set (EuclideanSpace ℝ (Fin p)) :=
 
 private lemma measurableSet_cell : MeasurableSet (angleCell p) := by
   unfold angleCell
-  simp only [Set.setOf_forall]
+  simp only [Set.ofPred_forall]
   exact MeasurableSet.iInter fun i => (PiLp.continuous_apply 2 _ i).measurable measurableSet_Ico
 
 private noncomputable def shift (k : Fin p → ℤ) : E p :=
@@ -172,7 +173,8 @@ private lemma disjoint_shifts : Pairwise (Function.onFun Disjoint fun k : Fin p 
   change 2 * Real.pi * (m i : ℝ) = 2 * Real.pi * (k i : ℝ) at hi
   exact_mod_cast (mul_left_cancel₀ (by positivity : 2 * Real.pi ≠ 0) hi).symm
 
-private lemma shifts_cover : (⋃ k : Fin p → ℤ, (fun x => x + shift k) '' angleCell p) = Set.univ := by
+private lemma shifts_cover :
+    (⋃ k : Fin p → ℤ, (fun x => x + shift k) '' angleCell p) = Set.univ := by
   apply Set.eq_univ_of_forall
   intro y
   have hr : 0 < 2 * Real.pi := by positivity
@@ -219,7 +221,8 @@ theorem lintegral_windingWeight (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p)
     rw [← mul_assoc, ← ENNReal.ofReal_mul (wrappedNormalDensity_pos μ (ofLp x) hC).le]
     have hx := (wrappedNormalDensity_pos μ (ofLp x) hC).ne'
     have hc : wrappedNormalDensity μ C (ofLp x) * windingWeight μ C (ofLp x) k =
-        MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C (toLp 2 (liftAngle (ofLp x) k)) := by
+        MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C
+          (toLp 2 (liftAngle (ofLp x) k)) := by
       unfold windingWeight
       field_simp [hx]
     rw [hc]
@@ -240,9 +243,8 @@ theorem lintegral_windingWeight (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p)
   rw [← lintegral_iUnion hsm disjoint_shifts]
   change ∫⁻ y in ⋃ k : Fin p → ℤ, (fun x => x + shift k) '' angleCell p,
     ENNReal.ofReal (φ y) * g y = _
-  rw [shifts_cover, Measure.restrict_univ, MetaMathlibExt.multivariateGaussian_eq_withDensity _ hC,
-    lintegral_withDensity_eq_lintegral_mul _ (ENNReal.measurable_ofReal.comp hm) hg]
-  rfl
+  rw [shifts_cover, Measure.restrict_univ, MetaMathlibExt.multivariateGaussian_eq_withDensity _ hC]
+  exact (lintegral_withDensity_eq_lintegral_mul volume (ENNReal.measurable_ofReal.comp hm) hg).symm
 
 /-- For any positive definite covariance `C`, real mean `μ` and nonnegative extended-real
 measurable test `g` unchanged by each coordinate winding `x ↦ x + 2πk`, integrating `g` against
