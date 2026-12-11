@@ -34,7 +34,7 @@ $\mathbb Z_p\to\mathbb Z_p$ with these values, and $f(x+y)=f(x)f(y)$ for all $x,
 Source: Keith Conrad, [*Mahler expansions*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/mahlerexpansions.pdf),
 §3, Example 3.3, equation (3.3) and following discussion, pp. 8–9; §2, p. 5 (after Corollary
 2.3), for the determination of a continuous function on $\mathbb Z_p$ by its values on
-$\mathbb N$. -/
+$\mathbb N$. That $f$ takes values in $\mathbb Z_p$ is proved here. -/
 public theorem mahler_interpolates_powers {p : ℕ} [Fact p.Prime] (a : ℤ_[p]) (ha : ‖a - 1‖ < 1) :
     let f : C(ℤ_[p], ℤ_[p]) := mahlerSeries (fun k ↦ (a - 1) ^ k)
     (∀ x : ℤ_[p], f x = ∑' k, mahler k x * (a - 1) ^ k) ∧
