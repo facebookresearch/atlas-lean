@@ -1,5 +1,6 @@
 # Approximate point spectrum
 
+- [Weyl sequences at the boundary of the resolvent set of a closed operator](unit-residual-sequences-at-the-boundary-of-the-resolvent-set.md)
 - [Approximate eigenvalue of an operator](is-approximate-eigenvalue.md)
 - [Epsilon characterization of approximate eigenvalues](is-approximate-eigenvalue-iff-forall-eps.md)
 - [Scalar shifts of a normal operator are normal](is-star-normal-smul-one-sub.md)
