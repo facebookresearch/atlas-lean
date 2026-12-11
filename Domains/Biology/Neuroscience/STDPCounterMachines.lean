@@ -996,7 +996,7 @@ private theorem ports_ready (w : List Bool) (phase : Bool) :
 /-- The network at an observation boundary retains the input-encoder cells, state-synapse
 weight, and the complete counter circuits, one per counter.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Figs. 6, 9, 11;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 structure Boundary (k : ℕ) where
   input : InputCells
   control : ℚ
@@ -1005,7 +1005,7 @@ structure Boundary (k : ℕ) where
 /-- Encode a machine configuration at a boundary at which the input copy circuit is in the
 phase `b`, all counter cells are quiet and all their plastic synapses hold the counter codes.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (5)–(8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def snapshot {m k : ℕ} (lo η : ℚ) (c : Config m k) (b : Bool) : Boundary k :=
   ⟨⟨0,0,1,1,0,0,0,0,0,0,0,if b then 0 else stackWeight c.unread,
     if b then stackWeight c.unread else 0,stackWeight c.unread,0,0,0,0,0,0⟩,
@@ -1015,7 +1015,7 @@ def snapshot {m k : ℕ} (lo η : ℚ) (c : Config m k) (b : Bool) : Boundary k 
 response enters the transition detector, together with the label and two state comparators.
 Exactly matching, defined rows of the finite transition table are returned.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9, 11, 13;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def probeRows {m k : ℕ} (M : Machine m k) (lo η : ℚ) (s : Boundary k) (a : Option Bool) :=
   M.rows.filter fun r =>
     let v := lo + r.src.val * η
@@ -1043,7 +1043,7 @@ private lemma probe_snapshot {m k : ℕ} (M : Machine m k) (lo η : ℚ) (hη : 
 chain and the counter cells receive one push or pop pulse and four silent steps, or stay quiet.
 The input circuit is kept as supplied by its ε or regular phase.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9–13;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def driveRow {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x : InputCells) : Boundary k :=
   ⟨x,stateTrain lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst) s.control,
     fun j => match r.ops j with
@@ -1069,7 +1069,7 @@ unique ε response drive that row; otherwise clock the input read cells, probe t
 drive the unique regular row. Silence halts. The fixed idle slot of the input copy circuit
 retains its stack with alternating phase. This is a composition of sampled module responses.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Eqs. (5)–(8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def blockStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
     Option (Option Bool × Boundary k) :=
   match probeRows M lo η s none with
@@ -1106,13 +1106,13 @@ private theorem block_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h
 
 /-- On input `w`, start at state zero with all counters zero and unread tape `w`.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def initial (m k : ℕ) (w : List Bool) : Config m k := ⟨0,w,fun _ => 0⟩
 
 /-- Start the network from silent input cells, transmitting `w` in order, with state synapse
 at its lower bound and counter synapses zero. No counter or input-stack encoding is preloaded.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Eq. (5);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def initialNetwork (k : ℕ) (lo : ℚ) (w : List Bool) : Boundary k :=
   ⟨inputFromWord w, lo, fun _ => restingCounter 0⟩
 
@@ -1140,7 +1140,7 @@ private theorem sample_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
 /-- The externally observed state weight, unread-stack code in input cell 14 and counter
 synapses at a network sample. The alternating internal copy phase is not observed.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (5)–(8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def observe {k : ℕ} (s : Boundary k) : Registers k :=
   ⟨s.control,s.input.c14,fun j => (s.counts j).weight⟩
 
@@ -1149,7 +1149,7 @@ def observe {k : ℕ} (s : Boundary k) : Registers k :=
 including the terminal sample. This holds for each natural index of an infinite run as well.
 The simulation here is at the assembled module interfaces (`blockStep`).
 Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (6) and (8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem blockConfigurations {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
     (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
     (sample (blockStep M lo hi η) (initialNetwork k lo w) i).map observe =
@@ -1162,7 +1162,7 @@ theorem blockConfigurations {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη 
 ensure a network sample exists. Its next label is the same, including an executed ε; its next
 step is absent exactly at a halt. No label is assigned to a halted run.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, corrected Eq. (7);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem blockTransitions {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
     (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) (c : Config m k)
     (hc : sample (machineStep M) (initial m k w) i = some c) :
@@ -1178,7 +1178,7 @@ theorem blockTransitions {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
 checks require a halted sample, a final state and an empty unread stack; neither requires a
 fictitious terminal ε transition.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Corollary 1, corrected terminal test;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
     (hh : lo + m * η ≤ hi) (w : List Bool) :
     (∃ i s, sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s ∧
@@ -1208,7 +1208,7 @@ theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0
 /-- State-module interface: Boolean presynaptic activation, analog postsynaptic activation,
 and the rational plastic weight between them.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Eq. (2);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 structure StateCells where
   pre : ℚ
   post : ℚ
@@ -1218,7 +1218,7 @@ structure StateCells where
 pre cell by the threshold, the analog post cell by the sigmoid of `q + w pre`, and the weight
 by the floored old and new activations in Rule 1.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 8–10, Eqs. (1)–(2);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def stateTick (lo hi η p q : ℚ) (s : StateCells) : StateCells :=
   let x := spike p
   let y := sigmoid (q + s.weight * s.pre)
@@ -1228,7 +1228,7 @@ def stateTick (lo hi η p q : ℚ) (s : StateCells) : StateCells :=
 external signals `(2,-2),(-2,2),(-2,-2)` on the increasing chain, and the first two signals
 in reverse order on the decreasing chain. All three ticks use the synapse recurrence.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Algorithm 1, lines 27–31;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def chainTicks (lo hi η : ℚ) (up : Bool) : ℕ → StateCells → StateCells
   | 0,s => s
   | d+1,s =>
@@ -1279,7 +1279,7 @@ private theorem chain_eval {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1)
 at the analog post cell after two ticks; because its floor is zero, reading does not change
 the weight. A third quiet tick returns both cells to silence.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 8–9, Eqs. (1)–(2);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem stateRead {lo hi η w : ℚ} (h₀ : 0 < lo) (hl : lo ≤ w) (ht : w ≤ hi) (h₁ : hi < 1) :
     let s := stateTick lo hi η 0 0 (stateTick lo hi η 1 0 ⟨0,0,w⟩)
     s.post = w ∧ stateTick lo hi η 0 0 s = ⟨0,0,w⟩ := by
@@ -1292,12 +1292,13 @@ theorem stateRead {lo hi η w : ℚ} (h₀ : 0 < lo) (hl : lo ≤ w) (ht : w ≤
 neuron with equal rational weights `1/(k+2)`. Dividing the count of active afferents by the
 length gives its potential. This function is used only on the nonempty list of `k+2` lines.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13 and Algorithm 1, lines 40–46;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def detectorOutput (lines : List Bool) : Bool := threshold ((lines.count true : ℚ) / lines.length)
 
 private theorem detectorOutput_spec (lines : List Bool) (hn : 0 < lines.length) :
     detectorOutput lines = true ↔ ∀ b ∈ lines, b = true := by
-  simp only [detectorOutput, threshold, decide_eq_true_eq, le_div_iff₀ (show (0 : ℚ) < lines.length from Nat.cast_pos.mpr hn),
+  have pos : (0 : ℚ) < lines.length := Nat.cast_pos.mpr hn
+  simp only [detectorOutput, threshold, decide_eq_true_eq, le_div_iff₀ pos,
     one_mul, Nat.cast_le]
   rw [show lines.length ≤ lines.count true ↔ lines.count true = lines.length from
     ⟨fun h => le_antisymm List.count_le_length h, fun h => h.ge⟩, List.count_eq_length]
@@ -1308,7 +1309,7 @@ four-tick probes. For each defined row form both comparator neurons, with its re
 line either zero or one, and the selected zero/nonzero afferent of each counter; threshold
 their weighted sum. Returns all rows whose detection neuron spikes.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Fig. 13;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def circuitProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) (a : Option Bool) :=
   let x := (stateTick lo hi η 0 0 (stateTick lo hi η 1 0 ⟨0, 0, s.control⟩)).post
   M.rows.filter fun r =>
@@ -1363,7 +1364,7 @@ private theorem circuitProbe_spec {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
 /-- The sampled physical update for a fired detector: apply the actual three-tick state-cell
 recurrence along the addressed chain suffix and the corresponding counter-module clock ticks.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9 and 11;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def circuitDrive {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x : InputCells) :=
   { driveRow lo hi η s r x with control :=
       (chainTicks lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst)
@@ -1375,7 +1376,7 @@ The count returned is the occupied number of clock slots: 8 before an ε update,
 regular update, and then the longer of the state train or the five-tick counter response.
 The actual interval may be padded with quiet ticks. Silence is distinct from executing ε.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 6–14 and Eqs. (5)–(8);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def circuitBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
     Option (Option Bool × Boundary k) × ℕ :=
   let update (a : Option Bool) (r : Row m k) x :=
@@ -1395,7 +1396,8 @@ private theorem drive_eq {m k : ℕ} {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi
   let w := lo + c.state.val * η
   have hl : lo ≤ w := le_add_of_nonneg_right (by positivity)
   have ht : w ≤ hi := le_trans (by dsimp [w]; gcongr; exact Nat.le_of_lt_succ c.state.isLt) hh
-  simp only [circuitDrive, chain_eval h₀ h₁ _ _ _ hl ht]
+  have hc : (snapshot lo η c b).control = w := rfl
+  simp only [circuitDrive, hc, chain_eval h₀ h₁ _ _ _ hl ht]
   rfl
 
 private theorem circuit_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo) (h₁ : hi < 1)
@@ -1405,8 +1407,8 @@ private theorem circuit_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ 
   simp only [circuitBlock, blockStep, circuitProbe_spec M h₀ h₁ hη hh,
     drive_eq h₀ h₁ hη hh]
   split <;> try rfl
-  all_goals split <;> try rfl
-  all_goals split <;> rfl
+  split <;> try rfl
+  split <;> rfl
 
 private theorem train_bound (m i j : ℕ) : trainLength m i j ≤ m := by
   unfold trainLength triggerIndex
@@ -1416,7 +1418,7 @@ private theorem train_bound (m i j : ℕ) : trainLength m i j ≤ m := by
 occupied slots of a circuit block fit in `18 + max 5 (3m)` ticks, independent of input,
 transition, counter contents and run length. The bound includes zero state distance and `m=0`.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, clock spacing and Figs. 6–14;
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 theorem circuitBlock_bound {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
     (circuitBlock M lo hi η s).2 ≤ 18 + max 5 (3*m) := by
   unfold circuitBlock
@@ -1424,14 +1426,24 @@ theorem circuitBlock_bound {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : B
   have hb (r : Row m k) : max 5 (3 * trainLength m r.src r.dst) ≤ max 5 (3*m) := by
     gcongr
     exact train_bound _ _ _
-  split <;> first | exact le_trans (by omega) (Nat.add_le_add_left (hb _) 18) | skip
-  all_goals split <;> try omega
-  all_goals split <;> first | exact Nat.add_le_add_left (hb _) 18 | omega
+  split
+  · rename_i r _
+    change 8 + max 5 (3 * trainLength m r.src r.dst) ≤ _
+    have := hb r
+    omega
+  · split
+    · change 11 ≤ _
+      omega
+    · split
+      · rename_i r _
+        exact Nat.add_le_add_left (hb r) 18
+      · change 18 ≤ _
+        omega
 
 /-- Execute the partial successor of one sampled circuit block, dropping only its clock-cost
 record and retaining the output label and all module states.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Eq. (5);
-https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
 def circuitStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :=
   (circuitBlock M lo hi η s).1
 
