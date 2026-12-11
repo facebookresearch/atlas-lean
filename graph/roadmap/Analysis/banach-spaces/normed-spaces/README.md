@@ -7,3 +7,4 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Path connectedness in normed spaces](path-connectedness-in-normed-spaces/README.md)
 - [Unitization and completion of normed algebras](unitization-and-completion-of-normed-algebras/README.md)
 - [The operator norm is approached on the open unit ball](operator-norm-is-approached-on-the-open-unit-ball.md)
+- [Hajłasz–Sobolev norm and two-point controls](hajlasz-sobolev-norm-and-two-point-controls/README.md)
