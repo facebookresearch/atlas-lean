@@ -25,7 +25,9 @@ divergence sums squared mass differences divided by the reference mass. Both alp
 are finite and nonempty.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.45(a–b), (I.12)–(I.13), p. 184, for finite alphabets.
+of August 16, 2024, Part I, Exercise I.45(a–b), (I.12)–(I.13), p. 184, asks for proofs of the
+two Pearson minima and specifies the attaining laws in both directions. This formalization
+proves both formulas and verifies the minimizers for strictly positive finite channel rows.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem pearson_channel_centers {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty Y]
     (w : X → ℝ) (W : X → Y → ℝ) (w0 : ∀ x, 0 ≤ w x) (wn : ∑ x, w x = 1)
