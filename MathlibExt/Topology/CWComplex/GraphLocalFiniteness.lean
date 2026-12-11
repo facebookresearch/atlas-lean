@@ -241,7 +241,10 @@ A point of a Hausdorff CW graph has a countable neighborhood basis if and only i
 to finitely many closed edges. In particular, countably infinitely many edges incident to a
 single vertex already prevent a countable neighborhood basis there.
 
-Source: The countable-basis criterion is derived here. -/
+Source: J. P. May, [*A Concise Course in Algebraic
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
+online edition, Chapter 4, §1, p. 35, for local compactness and finite incidence in a graph.
+The pointwise countable-basis criterion is derived here. -/
 theorem isCountablyGenerated_nhds_iff (x : X) : (𝓝 x).IsCountablyGenerated ↔
     {e : RelCWComplex.cell C₀ 1 | x ∈ RelCWComplex.closedCell 1 e}.Finite :=
   ⟨fun _ ↦ finite_of_countable dim x, countable_of_finite dim x⟩
@@ -250,7 +253,10 @@ theorem isCountablyGenerated_nhds_iff (x : X) : (𝓝 x).IsCountablyGenerated �
 graph is first countable if and only if it is locally compact. This is a local condition;
 neither statement places a bound on the total number of components.
 
-Source: This equivalence is derived here from the pointwise criteria. -/
+Source: J. P. May, [*A Concise Course in Algebraic
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
+online edition, Chapter 4, §1, p. 35, for local compactness and finite incidence in a graph.
+The equivalence with first countability is derived here. -/
 theorem firstCountableTopology_iff : FirstCountableTopology X ↔ LocallyCompactSpace X := by
   constructor
   · intro _; apply (locallyCompactSpace_iff dim).mpr; intro v
@@ -263,7 +269,10 @@ Hausdorff CW graph is locally finite if and only if the graph is locally compact
 local finiteness means that every point has a neighborhood meeting only finitely many
 closed edges, not just that the point lies in finitely many edges.
 
-Source: This closed-family formulation is derived here from the vertex incidence criterion. -/
+Source: J. P. May, [*A Concise Course in Algebraic
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
+online edition, Chapter 4, §1, p. 35, for local compactness and finite incidence at every
+vertex. The characterization by local finiteness of the indexed closed edges is derived here. -/
 theorem locallyFinite_closedCell_iff : LocallyFinite (RelCWComplex.closedCell (C := C₀) 1) ↔
     LocallyCompactSpace X := by
   refine ⟨fun h ↦ (locallyCompactSpace_iff dim).mpr fun v ↦ ?_, fun h x ↦ ?_⟩
