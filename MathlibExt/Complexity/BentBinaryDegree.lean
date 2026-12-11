@@ -74,8 +74,9 @@ on these marked-subset inputs, every coefficient on more than $m$ positions is z
 The bit is one for the positive output sign and zero for the negative sign.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 6.26, p. 151, Proposition 6.21, p. 149, and Exercise 6.13, p.
-165. -/
+May 2021 edition, Definition 6.26, p. 151, defines bentness and Proposition 6.21, p. 149,
+gives binary interpolation. Exercise 6.13, p. 165, asks for the half-arity binary degree bound
+for bent functions on more than two bits. The bound is proved here. -/
 theorem bent_binary_degree (m : ℕ) (hm : 2 ≤ m) (f : BoolCube (2 * m) → Bool)
     (a : Finset (Fin (2 * m)) → ZMod 2)
     (flat : ∀ U, |boolFourierCoeff (2 * m) (fun x => cubeVal (f x)) U| = 1 / (2 : ℝ) ^ m)
