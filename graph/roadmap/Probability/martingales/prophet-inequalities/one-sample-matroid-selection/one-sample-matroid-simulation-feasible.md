@@ -4,10 +4,14 @@ Let $M$ be a matroid on the full labelled set $[n]$ and $A$ a hidden-vector rule
 
 ## Depends on
 
-- [Matroids](../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
-- [Feasible](feasible-3.md): hidden-vector feasibility.
-- [Feasible](feasible-2.md): one-sample feasibility.
+- [Matroids](../../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
+- [Feasible](../feasible-3.md): hidden-vector feasibility.
+- [Feasible](../feasible-2.md): one-sample feasibility.
 - [Simulation of a hidden-vector matroid rule from one sample per label](one-sample-matroid-simulation.md)
+- [Hidden Rule](../hidden-rule.md)
+- [Weights](../weights.md)
+- [Bit Seed](../bit-seed.md)
+- [Arrival Order](../arrival-order.md)
 
 ## Proof depends on
 

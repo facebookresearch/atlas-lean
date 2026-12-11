@@ -12,28 +12,30 @@ The input distributions need not be known to the rule. No coordinatewise integra
 
 ## Depends on
 
-- [Matroids](../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
-- [Irrevocable matroid prefix rules](online-matroid-prefix-rule.md)
-- [Bit Seed](bit-seed.md)
-- [Arrival Order](arrival-order.md)
-- [One Sample Rule](one-sample-rule.md)
-- [One-sample feasibility](feasible-2.md)
-- [Offline Optimum](offline-optimum.md)
-- [Reward](reward.md)
-- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
-- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Matroids](../../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
+- [Irrevocable matroid prefix rules](../online-matroid-prefix-rule.md)
+- [Bit Seed](../bit-seed.md)
+- [Arrival Order](../arrival-order.md)
+- [One Sample Rule](../one-sample-rule.md)
+- [One-sample feasibility](../feasible-2.md)
+- [Offline Optimum](../offline-optimum.md)
+- [Reward](../reward.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Weights](../weights.md)
+- [Pushforward law of a probability measure](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
-- [Hidden-vector matroid selection against worst order, as a statement](hidden-vector-matroid-selection.md)
+- [Hidden-vector matroid selection against worst order, as a statement](../hidden-vector-matroid-selection.md)
 - [Transfer of a hidden-vector guarantee to a one-sample matroid rule](one-sample-matroid-hidden-vector-transfer.md)
 - [Feasibility of the one-sample matroid simulation](one-sample-matroid-simulation-feasible.md)
 
 ## Remarks
 
-This adversary can see the entire seed and both full vectors before choosing the order. A [single-threshold prophet inequality](prophet-inequality-with-a-single-threshold.md) for known distributions does not give this fixed sample-only rule. The [matroid secretary problem](uniform-prefix-matroid-secretary.md) is a different arrival model. In their 2018 abstract, Babaioff, Immorlica, Kempe and Kleinberg write: “We leave as an open question the existence of constant-competitive algorithms for general matroids.” Singla’s later preprint, arXiv:2609.14555v2, states a guarantee for the random-order secretary model, not the one-sample guarantee here.
+This adversary can see the entire seed and both full vectors before choosing the order. A [single-threshold prophet inequality](../prophet-inequality-with-a-single-threshold.md) for known distributions does not give this fixed sample-only rule. The [matroid secretary problem](../uniform-prefix-matroid-secretary.md) is a different arrival model. In their 2018 abstract, Babaioff, Immorlica, Kempe and Kleinberg write: “We leave as an open question the existence of constant-competitive algorithms for general matroids.” Singla’s later preprint, arXiv:2609.14555v2, states a guarantee for the random-order secretary model, not the one-sample guarantee here.
 
 - [Claimed statement: `OAI.MatroidProphet.one_sample`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/MatroidProphet.lean#L70-L90)
 - [Additional challenge formulation: `OAI.MatroidProphet.Assigned.one_sample`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/MatroidSecretary.lean#L235-L236)

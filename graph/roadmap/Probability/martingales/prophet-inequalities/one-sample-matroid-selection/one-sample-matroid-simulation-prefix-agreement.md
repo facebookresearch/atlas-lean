@@ -4,15 +4,17 @@ Let $A$ be a hidden-vector rule on $[n]$ and $J(r)$ its mask for a seed $r$. For
 
 ## Depends on
 
-- [Hidden Rule](hidden-rule.md)
-- [Arrival Order](arrival-order.md)
-- [Accepted Through](accepted-through.md): one-sample accepted set.
-- [Accepted Through](accepted-through-2.md): hidden-vector accepted set with masked labels excluded.
+- [Hidden Rule](../hidden-rule.md)
+- [Arrival Order](../arrival-order.md)
+- [Accepted Through](../accepted-through.md): one-sample accepted set.
+- [Accepted Through](../accepted-through-2.md): hidden-vector accepted set with masked labels excluded.
 - [Simulation of a hidden-vector matroid rule from one sample per label](one-sample-matroid-simulation.md)
+- [Weights](../weights.md)
+- [Bit Seed](../bit-seed.md)
 
 ## Proof depends on
 
-- [Observed congr](observed-congr.md)
+- [Observed congr](../observed-congr.md)
 
 ## Sources
 

@@ -4,11 +4,13 @@ Let $A$ be a hidden-vector rule on $[n]$, $r$ a seed, $J(r)$ its mask, and $\pi$
 
 ## Depends on
 
-- [Hidden Rule](hidden-rule.md)
-- [Arrival Order](arrival-order.md)
-- [Reward](reward.md): one-sample reward.
-- [Reward](reward-2.md): hidden-vector reward.
+- [Hidden Rule](../hidden-rule.md)
+- [Arrival Order](../arrival-order.md)
+- [Reward](../reward.md): one-sample reward.
+- [Reward](../reward-2.md): hidden-vector reward.
 - [Simulation of a hidden-vector matroid rule from one sample per label](one-sample-matroid-simulation.md)
+- [Weights](../weights.md)
+- [Bit Seed](../bit-seed.md)
 
 ## Proof depends on
 

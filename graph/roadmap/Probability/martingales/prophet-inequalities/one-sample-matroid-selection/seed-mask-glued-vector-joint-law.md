@@ -10,15 +10,20 @@ Then $(R,W)$ is measurable and its joint law is $\nu\otimes\mathcal L(V)$, where
 
 ## Depends on
 
-- [Bit Seed](bit-seed.md)
-- [Weights](weights.md)
-- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Bit Seed](../bit-seed.md)
+- [Weights](../weights.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Pushforward law of a probability measure](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
-- [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Joint law of a finite independent family of random variables](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+
+## Expansion
+
+Isolate the equality of the glued and actual vector laws for a fixed mask ([`glue_fixed_law`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Simulation.lean#L30-L67)), the measurability of gluing with the seed-dependent mask ([`measurable_glue_seed`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Simulation.lean#L23-L28)), and the product-measure transport for a measurable family of maps with the same pushforward on each seed fiber ([`glue_seed_joint_law`, lines 80–93](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Simulation.lean#L80-L93)).
 
 ## Sources
 

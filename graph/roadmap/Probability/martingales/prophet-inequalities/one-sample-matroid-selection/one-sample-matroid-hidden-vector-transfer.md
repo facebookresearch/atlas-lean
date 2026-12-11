@@ -17,18 +17,21 @@ The minimum in the hypothesis is inside the seed expectation; an expected bound 
 
 ## Depends on
 
-- [Matroids](../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
-- [Hidden Rule](hidden-rule.md)
-- [Hidden-rule feasibility](feasible-3.md)
-- [Arrival Order](arrival-order.md)
-- [Reward](reward-2.md): hidden-vector reward.
-- [Reward](reward.md): one-sample reward.
-- [Offline Optimum](offline-optimum.md)
+- [Matroids](../../../../Combinatorics/matroid-theory/representability-of-matroids/matroids-given-by-rank-functions.md)
+- [Hidden Rule](../hidden-rule.md)
+- [Hidden-rule feasibility](../feasible-3.md)
+- [Arrival Order](../arrival-order.md)
+- [Reward](../reward-2.md): hidden-vector reward.
+- [Reward](../reward.md): one-sample reward.
+- [Offline Optimum](../offline-optimum.md)
 - [Simulation of a hidden-vector matroid rule from one sample per label](one-sample-matroid-simulation.md)
-- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
-- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation and integrability.
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Weights](../weights.md)
+- [Bit Seed](../bit-seed.md)
+- [Pushforward law of a probability measure](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
@@ -36,12 +39,13 @@ The minimum in the hypothesis is inside the seed expectation; an expected bound 
 - [Accepted prefixes of the one-sample matroid simulation](one-sample-matroid-simulation-prefix-agreement.md)
 - [Reward of the one-sample matroid simulation](one-sample-matroid-simulation-reward.md)
 - [Integrability of a feasible one-sample matroid reward](one-sample-matroid-reward-integrable.md)
-- [Reward le offline Optimum](reward-le-offline-optimum.md)
+- [Reward le offline Optimum](../reward-le-offline-optimum.md)
 - [Feasibility of the one-sample matroid simulation](one-sample-matroid-simulation-feasible.md)
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Expansion
 
-Link the measurability of the minimum over the finite permutation set (`measurable_hiddenWorstReward`, `Simulation.lean`, lines 246–255), its integrability on the product space, and the product-integral bound (`Gluing.lean`, lines 15–46). The fixed-vector lower bound is a hypothesis of this transfer, not a conclusion about a particular matroid algorithm.
+Link the measurability of the minimum over the finite permutation set (`measurable_hiddenWorstReward`, `Simulation.lean`, lines 246–255), its integrability on the product space, and the product-integral bound ([`Gluing.lean`, lines 15–46](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Gluing.lean#L15-L46)). Also link the measurability of the finite offline optimum ([`measurable_optimum`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Information.lean#L47-L59)), used when moving its integral to the value law. The fixed-vector lower bound is a hypothesis of this transfer, not a conclusion about a particular matroid algorithm.
 
 ## Sources
 

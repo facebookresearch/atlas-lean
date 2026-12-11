@@ -6,16 +6,21 @@ The one-sample simulation is the rule with the same seed space defined as follow
 
 ## Depends on
 
-- [Bit Seed](bit-seed.md)
-- [Hidden Rule](hidden-rule.md)
-- [Observed](observed.md)
-- [Prefix](prefix.md)
-- [One Sample Rule](one-sample-rule.md)
-- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Bit Seed](../bit-seed.md)
+- [Hidden Rule](../hidden-rule.md)
+- [Observed](../observed.md)
+- [Prefix](../prefix.md)
+- [One Sample Rule](../one-sample-rule.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Weights](../weights.md)
 
 ## Proof depends on
 
-None.
+None listed.
+
+## Expansion
+
+Isolate the jointly measurable evaluation of a sample at the supplied label, the measurable replacement of masked prefix entries, and the measurable masked side vector ([`measurable_weight_eval`, `measurable_simulationHistory`, and `measurable_observed`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidProphet/Simulation.lean#L108-L138)).
 
 ## Sources
 
