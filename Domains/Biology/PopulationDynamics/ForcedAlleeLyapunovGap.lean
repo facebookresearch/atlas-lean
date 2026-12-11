@@ -36,13 +36,14 @@ namespace ForcedAllee
  totalized at `K = 0`; the population model uses `r > 0` and `0 < S < K`.
 Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
  early-warning signals in population dynamics*, (2), arXiv:1904.06507v2. -/
-noncomputable def velocity (r K S β κ z x : ℝ) : ℝ := r / K ^ 2 * x * (K - x) * (x - S) - (β + κ * z) * x
+noncomputable def velocity (r K S β κ z x : ℝ) : ℝ :=
+  r / K ^ 2 * x * (K - x) * (x - S) - (β + κ * z) * x
 
 private theorem velocity_deriv (r K S β κ z x : ℝ) : deriv (velocity r K S β κ z) x =
     r / K ^ 2 * (-3 * x ^ 2 + 2 * (K + S) * x - K * S) - (β + κ * z) := by
   have d := (((((hasDerivAt_id x).const_mul (r / K ^ 2)).mul ((hasDerivAt_id x).const_sub K)).mul
     ((hasDerivAt_id x).sub_const S)).sub ((hasDerivAt_id x).const_mul (β + κ * z))).deriv
-  convert d using 1 <;> dsimp [velocity] <;> ring
+  exact d.trans (by dsimp; ring)
 
 /-- At every real state and for all real coefficients the second state derivative of (2) is
  `(r/K²)(-6x+2(K+S))`, independent of mortality and of the forcing signal.
@@ -54,7 +55,7 @@ theorem velocity_deriv_two (r K S β κ z x : ℝ) :
   have h := ((((((hasDerivAt_id x).pow 2).const_mul (-3)).add
     ((hasDerivAt_id x).const_mul (2 * (K + S)))).sub_const (K * S)).const_mul
     (r / K ^ 2)).sub_const (β + κ * z)
-  convert h.deriv using 1 <;> dsimp <;> ring
+  exact h.deriv.trans (by dsimp; ring)
 
 /-- For `r > 0` and `0 < K`, any threshold, mortality, forcing amplitude and forcing value,
  the Allee velocity is strictly concave on the closed half-line starting at `(K+S)/3`.

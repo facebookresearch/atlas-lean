@@ -26,6 +26,7 @@ the logarithm of their separation need not be integrable, so it must not be inte
 @[expose] public section
 
 open Filter MeasureTheory Set Topology
+open scoped NNReal
 
 namespace SkewProduct
 
@@ -148,5 +149,58 @@ theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
   have hz := integral_coboundary hT hg hgdiff
   exact ⟨(integral_strict huint hgdiff (hcmp.mono fun _ h ↦ h.1)).trans_eq hz,
     hz ▸ integral_strict hgdiff hlint (hcmp.mono fun _ h ↦ h.2)⟩
+
+/-- The stationary one-step mean is the asymptotic exponent (18) whenever that continuous-time
+ limit exists. The time-one base map preserves `μ` and the graph; its fibre derivative is
+ nonzero a.e. along the graph and its logarithm is integrable. For each positive integer time
+ the next fibre agrees locally at the graph, a.e., with one step followed by the remaining
+ steps over the shifted base. These local identities suffice: no global inverse is needed.
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+ early-warning signals in population dynamics*, (14)–(18), arXiv:1904.06507v2. -/
+theorem graphExponent_eq_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {T : Ω → Ω} {F : ℝ≥0 → Ω → ℝ → ℝ} {φ : Ω → ℝ} {a : ℝ} (hT : MeasurePreserving T μ μ)
+    (hinv : ∀ᵐ θ ∂μ, F 1 θ (φ θ) = φ (T θ)) (hd : ∀ᵐ θ ∂μ, deriv (F 1 θ) (φ θ) ≠ 0)
+    (hi : Integrable (fun θ ↦ Real.log (deriv (F 1 θ) (φ θ))) μ)
+    (hc : ∀ n : ℕ, 0 < n → ∀ᵐ θ ∂μ, F (n + 1) θ =ᶠ[𝓝 (φ θ)] F n (T θ) ∘ F 1 θ)
+    (ha : Tendsto (fun t : ℝ≥0 ↦ graphExponent μ (F t) φ / (t : ℝ)) atTop (𝓝 a)) :
+    graphExponent μ (F 1) φ = a := by
+  let g (t : ℝ≥0) θ := Real.log (deriv (F t θ) (φ θ))
+  have h (k : ℕ) : (∀ᵐ θ ∂μ, deriv (F ((k : ℝ≥0) + 1) θ) (φ θ) ≠ 0) ∧
+      Integrable (g (k + 1)) μ ∧ graphExponent μ (F (k + 1)) φ =
+        ((k : ℝ) + 1) * graphExponent μ (F 1) φ := by
+    induction k with
+    | zero => simpa [g] using And.intro hd (And.intro hi (rfl : graphExponent μ (F 1) φ = _))
+    | succ k ih =>
+      obtain ⟨hn, hgi, he⟩ := ih
+      have hc' := hc (k + 1) (Nat.succ_pos _)
+      simp only [Nat.cast_add, Nat.cast_one] at hc'
+      have hm : ∀ᵐ θ ∂μ, deriv (F (k + 1 + 1) θ) (φ θ) =
+          deriv (F (k + 1) (T θ)) (φ (T θ)) * deriv (F 1 θ) (φ θ) := by
+        filter_upwards [hc', hinv, hd, hT.quasiMeasurePreserving.ae hn] with θ hcomp hv h1 h2
+        rw [hcomp.deriv_eq, deriv_comp (φ θ) _ (differentiableAt_of_deriv_ne_zero h1), hv]
+        exact hv ▸ differentiableAt_of_deriv_ne_zero h2
+      have hlog : g (k + 1 + 1) =ᵐ[μ] fun θ ↦ g (k + 1) (T θ) + g 1 θ := by
+        filter_upwards [hm, hd, hT.quasiMeasurePreserving.ae hn] with θ hmθ h1 h2
+        simp only [g, hmθ, Real.log_mul h2 h1]
+      have hj : Integrable (fun θ ↦ g (k + 1) (T θ)) μ := hT.integrable_comp_of_integrable hgi
+      have hmap := integral_map hT.measurable.aemeasurable
+        (f := g (k + 1)) (hT.map_eq.symm ▸ hgi.aestronglyMeasurable)
+      rw [hT.map_eq] at hmap
+      simp only [Nat.cast_succ]
+      refine ⟨?_, (hj.add hi).congr hlog.symm, ?_⟩
+      · filter_upwards [hm, hd, hT.quasiMeasurePreserving.ae hn] with θ hmθ h1 h2
+        exact hmθ ▸ mul_ne_zero h2 h1
+      · change (∫ θ, g (k + 1 + 1) θ ∂μ) = _
+        rw [integral_congr_ae hlog, integral_add hj hi, ← hmap]
+        change graphExponent μ (F (k + 1)) φ + graphExponent μ (F 1) φ = _
+        rw [he, add_mul, one_mul]
+  have hs : Tendsto (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ≥0)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
+  apply tendsto_nhds_unique tendsto_const_nhds ((ha.comp hs).congr _)
+  intro k
+  change graphExponent μ (F ((k + 1 : ℕ) : ℝ≥0)) φ / (((k + 1 : ℕ) : ℝ≥0) : ℝ) = _
+  simp only [Nat.cast_add, Nat.cast_one, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one,
+    (h k).2.2]
+  exact mul_div_cancel_left₀ _ (by positivity)
 
 end SkewProduct

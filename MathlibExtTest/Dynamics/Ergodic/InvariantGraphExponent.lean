@@ -23,7 +23,7 @@ private noncomputable def fibre (x : ℝ) := (3 * x - x ^ 2) / 2
 private theorem fibre_deriv (x : ℝ) : deriv fibre x = (3 - 2 * x) / 2 := by
   unfold fibre
   have hd := (((hasDerivAt_id x).const_mul 3).sub ((hasDerivAt_id x).pow 2)).div_const 2
-  convert hd.deriv using 1 <;> simp <;> ring
+  convert hd.deriv using 1 <;> simp
 
 example : graphExponent (Measure.dirac ()) (fun _ ↦ fibre) (fun _ ↦ 1) = Real.log (1 / 2) := by
   rw [graphExponent, integral_dirac, fibre_deriv]
