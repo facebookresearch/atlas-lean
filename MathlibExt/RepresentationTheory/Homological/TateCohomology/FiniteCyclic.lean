@@ -21,21 +21,21 @@ namespace TateCohomology
 
 universe u
 
-variable {R G : Type u} [CommRing R] [CommGroup G] [Fintype G]
-variable (A : Rep R G)
+section Group
 
-/-- Normalized degree-zero short complex. -/
-private noncomputable abbrev zeroSC : ShortComplex (ModuleCat R) :=
+variable {R G : Type u} [CommRing R] [Group G] [Fintype G] (A : Rep R G)
+
+/-- The short complex `A ⟶ A ⟶ (G → A)` of `R`-modules made of the norm map `a ↦ ∑ g, g • a` of
+a representation `A` of a finite group `G` and the zeroth differential `groupCohomology.d₀₁ A` of
+its inhomogeneous cochains. Its homology is the Tate cohomology `Ĥ⁰(G, A)` (`zeroBridge`). -/
+noncomputable abbrev zeroSC : ShortComplex (ModuleCat R) :=
   ShortComplex.mk A.norm.asHom.toModuleCatHom
     (groupCohomology.d₀₁ A) (Rep.norm_comp_d_eq_zero A)
 
-/-- Normalized degree-minus-one short complex. -/
-private noncomputable abbrev negOneSC : ShortComplex (ModuleCat R) :=
-  ShortComplex.mk (groupHomology.d₁₀ A)
-    A.norm.asHom.toModuleCatHom (Rep.comp_eq_zero A)
-
-/-- Normalization iso for the `(-1, 0, 1)` boundary short complex. -/
-private noncomputable def zeroNormIso :
+/-- The short complex of the Tate complex of `A` in degrees `-1, 0, 1` is isomorphic to `zeroSC A`,
+through the identifications `groupHomology.chainsIso₀`, `groupCohomology.cochainsIso₀` and
+`groupCohomology.cochainsIso₁` of chains and cochains of low degree. -/
+noncomputable def zeroNormIso :
     (tateComplex A).sc' (-1) 0 1 ≅ zeroSC A :=
   ShortComplex.isoMk (groupHomology.chainsIso₀ A)
     (groupCohomology.cochainsIso₀ A) (groupCohomology.cochainsIso₁ A)
@@ -44,6 +44,24 @@ private noncomputable def zeroNormIso :
         A.tateNorm ≫ (groupCohomology.cochainsIso₀ A).hom
       rw [Rep.tateNorm, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id])
     (groupCohomology.comp_d₀₁_eq A)
+
+/-- The Tate cohomology `Ĥ⁰(G, A)` of a representation `A` of a finite group `G` is the homology of
+the short complex `zeroSC A`, made of the norm map and the zeroth differential of the inhomogeneous
+cochains. -/
+noncomputable def zeroBridge :
+    tateCohomology A 0 ≅ (zeroSC A).homology :=
+  ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).trans
+    (ShortComplex.homologyMapIso (zeroNormIso A))
+
+end Group
+
+variable {R G : Type u} [CommRing R] [CommGroup G] [Fintype G]
+variable (A : Rep R G)
+
+/-- Normalized degree-minus-one short complex. -/
+private noncomputable abbrev negOneSC : ShortComplex (ModuleCat R) :=
+  ShortComplex.mk (groupHomology.d₁₀ A)
+    A.norm.asHom.toModuleCatHom (Rep.comp_eq_zero A)
 
 /-- Normalization iso for the `(-2, -1, 0)` boundary short complex. -/
 private noncomputable def negOneNormIso :
@@ -55,12 +73,6 @@ private noncomputable def negOneNormIso :
       change (groupHomology.chainsIso₀ A).hom ≫ A.norm.asHom.toModuleCatHom =
         A.tateNorm ≫ (groupCohomology.cochainsIso₀ A).hom
       rw [Rep.tateNorm, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id])
-
-/-- Degree-zero bridge, ending at the normalized short complex homology. -/
-private noncomputable def zeroBridge :
-    tateCohomology A 0 ≅ (zeroSC A).homology :=
-  ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).trans
-    (ShortComplex.homologyMapIso (zeroNormIso A))
 
 private lemma zeroSC_ker_eq (g : G) (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     LinearMap.ker (zeroSC A).g.hom =
