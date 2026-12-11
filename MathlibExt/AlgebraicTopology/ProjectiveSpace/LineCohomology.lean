@@ -13,6 +13,7 @@ public import MathlibExt.Algebra.Homology.HomCochainComplex
 public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
 import MathlibExt.Algebra.Homology.HomCochainComplexQuasiIso
 import MathlibExt.Algebra.Homology.HomologicalComplex.HomologyProjection
+import MathlibExt.Algebra.Homology.ZeroDifferential
 import MathlibExt.AlgebraicTopology.SingularHomology.Sphere.Homology
 
 /-!
@@ -22,7 +23,8 @@ import MathlibExt.AlgebraicTopology.SingularHomology.Sphere.Homology
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
-  Theorem 3.19, pp. 220–221; §3.1, p. 198, for evaluation on integral homology.
+  Theorem 3.19, pp. 220–221; §3.1, pp. 191 and 198, for evaluation on cycle representatives
+  and its application to singular cohomology.
   Page numbers here are those of that edition.
 -/
 
@@ -111,22 +113,12 @@ $n\ge 0$, evaluation of singular cohomology classes on integral homology gives a
 $H^n(\mathbb{CP}^1;G)\cong\operatorname{Hom}(H_n(\mathbb{CP}^1;\mathbb Z),G)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, p. 198 (cohomology evaluation), and §3.2, Theorem 3.19, pp. 220–221
-(the integral projective-space calculation); the evaluation isomorphism for the projective
-line and arbitrary abelian coefficients is derived here. -/
+online edition, §3.1, pp. 191 and 198 (evaluation on cycles and its application to singular
+cohomology), and §3.2, Theorem 3.19, pp. 220–221 (the integral projective-space calculation);
+the evaluation isomorphism for the projective line and arbitrary abelian coefficients is
+derived here. -/
 def evaluationIso (n : ℕ) : (cochains G).homology n ≅ AddCommGrpCat.of (chains.homology n ⟶ G) :=
   asIso (homologyMap (dualMap G) n) ≪≫ zeroDifferentialHomologyIso _ n (dualModel_d G)
-
-private lemma π_model (n : ℕ) :
-    (dualModel G).homologyπ n ≫ (zeroDifferentialHomologyIso _ n (dualModel_d G)).hom =
-      (dualModel G).iCycles n := by
-  let D := dualModel G
-  let L := zeroDifferentialHomologyData D n (dualModel_d G)
-  change (D.sc n).homologyπ ≫ L.homologyIso.hom = (D.sc n).iCycles
-  rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom]
-  change L.cyclesIso.hom ≫ 𝟙 _ = _
-  rw [Category.comp_id]
-  exact L.cyclesIso_hom_comp_i ▸ rfl
 
 set_option backward.isDefEq.respectTransparency false in
 private lemma eval_rep (n : ℕ) (z : (cochains G).cycles n) :
@@ -135,7 +127,8 @@ private lemma eval_rep (n : ℕ) (z : (cochains G).cycles n) :
   have e : (cochains G).homologyπ n ≫ (evaluationIso G n).hom =
       (cochains G).iCycles n ≫ (dualMap G).f n := by
     change (cochains G).homologyπ n ≫ homologyMap (dualMap G) n ≫ _ = _
-    rw [← Category.assoc, homologyπ_naturality, Category.assoc, π_model G n, cyclesMap_i]
+    rw [← Category.assoc, homologyπ_naturality, Category.assoc,
+      ZeroDifferential.projection_homologyIso (dualModel_d G) n, cyclesMap_i]
   exact ConcreteCategory.congr_hom e z
 
 set_option backward.isDefEq.respectTransparency false in
@@ -145,7 +138,8 @@ $b$ represents a homology class of the same degree, the evaluation homomorphism 
 to $[a]$ sends $[b]$ to $a(b)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, p. 198, for evaluation on integral homology. -/
+online edition, §3.1, p. 191 (evaluation on cycle representatives); p. 198 applies the
+construction to singular cohomology. -/
 theorem evaluationIso_apply_cycle (n : ℕ) (a : (cochains G).cycles n) (b : chains.cycles n) :
     (evaluationIso G n).hom ((cochains G).homologyπ n a) (chains.homologyπ n b) =
       (show chains.X n ⟶ G from (cochains G).iCycles n a) (chains.iCycles n b) := by
@@ -187,8 +181,9 @@ is an isomorphism $H^2(\mathbb{CP}^1;G)\cong G$. Thus the sign of the integral c
 can be specified by the chosen generator, without requiring a choice of cycle representative.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, p. 198, for evaluation, and §3.2, Theorem 3.19, pp. 220–221, for the
-integral projective-space calculation; the prescribed-generator formulation is derived here. -/
+online edition, §3.1, pp. 191 and 198, for evaluation on cycles and its application to singular
+cohomology, and §3.2, Theorem 3.19, pp. 220–221, for the integral projective-space calculation;
+the prescribed-generator formulation is derived here. -/
 def generatorCoordinate (b : chains.homology 2) (hb : Function.Bijective (fun k : ℤ => k • b)) :
     (cochains G).homology 2 ≅ G :=
   let e := AddEquiv.ofBijective (zmultiplesHom _ b) hb
@@ -208,8 +203,8 @@ $a$ on the singular chain $f_\#b$. In particular this applies to a line included
 higher-dimensional complex projective space.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, pp. 198 and 201, for evaluation and pullbacks; the formula here
-specializes naturality to the projective line. -/
+online edition, §3.1, p. 191 for evaluation on cycles, p. 198 for singular cohomology, and
+p. 201 for pullbacks; the formula here specializes naturality to the projective line. -/
 theorem evaluationIso_pullback_cycle {X : TopCat.{0}} (f : space ⟶ X) (n : ℕ) :
     let K := singularIntegralChainFunctor.obj X
     let C := (homCochainComplexFunctor AddCommGrpCat G).obj (op K)
