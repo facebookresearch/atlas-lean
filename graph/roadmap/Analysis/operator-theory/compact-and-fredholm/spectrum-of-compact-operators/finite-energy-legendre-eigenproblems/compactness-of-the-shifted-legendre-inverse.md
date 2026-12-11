@@ -5,6 +5,8 @@ Let $H=L^2((-1,1),dx)$ and let $A$ be the finite-energy order-zero Legendre real
 ## Depends on
 
 - [Finite-energy Legendre problem](finite-energy-legendre-problem.md)
+- [Associated Legendre functions on the interval](associated-legendre-functions-on-the-interval.md): $P_n=P_n^0$, the order-zero member.
+- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md): the normalized $P_n$ form the orthonormal eigenbasis whose coordinates specify $A$.
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
