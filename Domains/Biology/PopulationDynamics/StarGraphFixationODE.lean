@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import MathlibExt.Analysis.CoupledBoundaryStability
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -68,11 +72,13 @@ centre or decreases it for a resident centre. It is a transition matrix when `m�
 relative birth and death fitnesses are positive on the frequency grid.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2, matrix following equation (3). -/
 def jumpMatrix (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) : Matrix (Bool × Fin (m+1)) (Bool × Fin (m+1)) ℝ :=
-  fun (b, i) t => if b then
-    if i.val < m then mix (flip ψ₁ ψ₂ (mesh m) true i) (false, i) (true, ix m (i+1)) t
-    else atom (true, i) t
-  else if 0 < i.val then mix (flip ψ₁ ψ₂ (mesh m) false i) (true, i) (false, ix m (i-1)) t
-    else atom (false, i) t
+  fun s t => if s.1 then
+    if s.2.val < m then
+      mix (flip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2) (true, ix m (s.2.val+1)) t
+    else atom (true, s.2) t
+  else if 0 < s.2.val then
+    mix (flip ψ₁ ψ₂ (mesh m) false s.2.val) (true, s.2) (false, ix m (s.2.val-1)) t
+  else atom (false, s.2) t
 
 /-- For a star with `m` leaves, from centre type `b` (`true` = mutant) and `k≤m` mutant leaves,
 take the limit of the all-mutant entry of the powers of the jump matrix. For positive fitnesses
@@ -111,7 +117,7 @@ private theorem flip_mem {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k ≤ m)
     dsimp [t]; cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_add, Nat.cast_one]
     · exact ⟨hx, by dsimp [x, z] at hxr; dsimp [z]; linarith⟩
     · constructor
-      · positivity
+      · exact mul_nonneg (by positivity) hz.le
       · change ((k : ℝ) + 1) * mesh m ≤ 1
         dsimp [x,z] at hxr; linarith only [hxr]
   obtain ⟨hB,hD⟩ := h t ht
@@ -166,16 +172,16 @@ theorem exact_system {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
   obtain ⟨he,hf⟩ := ends ψ₁ ψ₂ m
   refine ⟨limUnder_pow_apply_eq_zero_of_absorbing hP he (by simp),
     limUnder_pow_apply_self_of_absorbing hP hf, fun b k =>
-    ⟨limUnder_pow_apply_nonneg hP hf _, limUnder_pow_apply_le_one hP hf _⟩, ?_⟩
+    ⟨limUnder_pow_apply_nonneg hP hf (b, ix m k), limUnder_pow_apply_le_one hP hf (b, ix m k)⟩, ?_⟩
   intro k hk
   have hi : (ix m k).val = k := min_eq_left hk.le
   have hj : (ix m (k+1)).val = k+1 := min_eq_left hk
   constructor
   · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (true,ix m k)
-    simp only [jumpMatrix, ↓reduceIte, hi, if_pos hk, sum_mix] at row
+    simp only [jumpMatrix, ↓reduceIte, hi, ite_eq_left hk, sum_mix] at row
     exact row
   · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (false,ix m (k+1))
-    simp only [jumpMatrix, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ, if_true,
+    simp only [jumpMatrix, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ, ite_true,
       Nat.add_sub_cancel, sum_mix] at row
     exact row
 
