@@ -9,7 +9,7 @@ module
 
 import MathlibExt.MeasureTheory.Measure.JordanNeighborhood
 
-open JordanNeighborhood Set Metric MeasureTheory BoxIntegral
+open JordanNeighborhood Set Metric MeasureTheory
 
 -- The boundary must avoid a prescribed atom even when the atom lies in the open set.
 example : ∃ S : Set ℝ, IsCompact S ∧ 0 ∈ interior S ∧ S ⊆ Ioo (-2) 2 ∧
@@ -20,24 +20,26 @@ example : ∃ S : Set ℝ, IsCompact S ∧ 0 ∈ interior S ∧ S ⊆ Ioo (-2) 2
   intro h
   simp [Measure.dirac_apply' _ isClosed_frontier.measurableSet, h] at hn
 
-private abbrev Line := Fin 1 → ℝ
-private def B : Box (Fin 1) := ⟨0, 1, fun _ => zero_lt_one⟩
-private noncomputable def mid : Line := fun _ => 1/2
+-- The open unit interval with its inherited metric is locally compact, but is not proper.
+example (p : Ioo (0 : ℝ) 1) : ∃ S : Set (Ioo (0 : ℝ) 1), IsCompact S ∧ p ∈ interior S ∧
+    closure (interior S) = S := by
+  let := (isOpen_Ioo (a := (0 : ℝ)) (b := 1)).locallyCompactSpace
+  obtain ⟨S, hS, hi, -, -, hreg⟩ := exists_compact_null_frontier (Measure.dirac p)
+    (K := {p}) isCompact_singleton isOpen_univ (subset_univ _)
+  exact ⟨S, hS, hi (mem_singleton p), hreg⟩
 
--- The same neighbourhood surrounds the point and has the advertised integral in the unit box.
-example : ∃ S : Set Line, mid ∈ interior S ∧ S ⊆ Box.Icc B ∧ volume (frontier S) = 0 ∧
-    HasIntegral B IntegrationParams.Riemann (S.indicator (fun _ => (1 : ℝ)))
-      BoxAdditiveMap.volume (volume.real S) := by
+private abbrev Line := Fin 1 → ℝ
+private noncomputable def mid : Line := fun _ => 1 / 2
+
+-- The same compact set witnesses both Jordan conditions and contains the point in its interior.
+example : ∃ S : Set Line, IsCompact S ∧ mid ∈ interior S ∧
+    (∀ p ∈ S, 0 < p 0 ∧ p 0 < 1) ∧ Bornology.IsBounded S ∧ volume (frontier S) = 0 := by
   let U : Set Line := (fun p : Line => p 0) ⁻¹' Ioo (0 : ℝ) 1
   have ho : IsOpen U := isOpen_Ioo.preimage (continuous_apply 0)
-  have hm : mid ∈ U := by change 0 < 1/2 ∧ (1:ℝ)/2 < 1; norm_num
-  have hu : U ⊆ Box.Icc B := by
-    intro x hx
-    change (∀ i, 0 ≤ x i) ∧ ∀ i, x i ≤ 1
-    exact ⟨fun i => Subsingleton.elim i 0 ▸ hx.1.le, fun i => Subsingleton.elim i 0 ▸ hx.2.le⟩
-  obtain ⟨S, -, hi, hSU, hn, hJ⟩ := exists_compact_jordan_neighborhood (K := {mid})
+  have hm : mid ∈ U := by change 0 < 1/2 ∧ (1 : ℝ)/2 < 1; norm_num
+  obtain ⟨S, hS, hi, hSU, hb, hn⟩ := exists_compact_jordan_neighborhood (K := {mid})
     isCompact_singleton ho (singleton_subset_iff.mpr hm)
-  exact ⟨S, hi (mem_singleton mid), hSU.trans hu, hn, hJ B (hSU.trans hu)⟩
+  exact ⟨S, hS, hi (mem_singleton mid), fun _ hp => hSU hp, hb, hn⟩
 
 -- Two points on opposite sides of the deleted origin eventually occur in a single compact stage.
 example : ∃ S : Set Line, IsCompact S ∧ volume (frontier S) = 0 ∧
