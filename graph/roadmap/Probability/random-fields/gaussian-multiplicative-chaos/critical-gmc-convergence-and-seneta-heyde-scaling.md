@@ -4,7 +4,7 @@ Let $X_t(x)$ be a star-scale-invariant Gaussian cutoff family on $\mathbb R^d$, 
 
 $$\sqrt t\,M_t^{\gamma_c}(dx)\ \xrightarrow[t\to\infty]{\mathbb P}\ \sqrt{\frac{2}{\pi}}\,M'(dx),\qquad M_t^{\gamma_c}(dx)=e^{\gamma_c X_t(x)-dt}\,dx.$$
 
-Convergence of measures is locally weak, against continuous compactly supported test functions. The same convergence holds for evaluation at each fixed bounded open set $A\subset\mathbb R^d$. In the cutoff variable $\varepsilon=e^{-t}$ the factor $\sqrt t$ is $\sqrt{\log(1/\varepsilon)}$.
+Convergence of measures is locally weak, against continuous compactly supported test functions. For each fixed bounded open set $A\subset\mathbb R^d$ and each $\eta>0$, the probability that $|\sqrt t\,M_t^{\gamma_c}(A)-\sqrt{2/\pi}\,M'(A)|>\eta$ tends to zero. In the cutoff variable $\varepsilon=e^{-t}$ the factor $\sqrt t$ is $\sqrt{\log(1/\varepsilon)}$.
 
 ## Depends on
 
@@ -14,6 +14,8 @@ Convergence of measures is locally weak, against continuous compactly supported 
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

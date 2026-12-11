@@ -1,6 +1,6 @@
 # Moments of star-scale critical Gaussian chaos
 
-Let $M'$ be the critical derivative limit for a star-scale-invariant cutoff family on $\mathbb R^d$ as below. For every compact set $K\subset\mathbb R^d$ and $0<q<1$, $\mathbb E[M'(K)^q]<\infty$. For every nonempty bounded open set $A\subset\mathbb R^d$, $\mathbb E[M'(A)]=+\infty$.
+Let $M'$ be the critical derivative limit for a star-scale-invariant cutoff family on $\mathbb R^d$ as below. For every compact set $K\subset\mathbb R^d$ and $0<q<1$, $\mathbb E[M'(K)^q]<\infty$. For every nonempty bounded open set $A\subset\mathbb R^d$, $\mathbb E[M'(A)]=+\infty$. Expectations here are nonnegative Lebesgue integrals under the original field law, with values in $[0,\infty]$.
 
 ## Depends on
 
@@ -9,6 +9,7 @@ Let $M'$ be the critical derivative limit for a star-scale-invariant cutoff fami
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Convergence of the critical derivative martingale for star-scale cutoffs
 
-For a star-scale-invariant cutoff family in $\mathbb R^d$, let $M'_t(dx)=(\sqrt{2d}\,t-X_t(x))e^{\sqrt{2d}\,X_t(x)-dt}\,dx$. As $t\to\infty$, $M'_t$ converges almost surely, locally weakly against continuous compactly supported test functions, to a positive random Radon measure $M'$. Almost surely $M'$ has full support and no atoms. For each fixed nonempty bounded open $A\subset\mathbb R^d$, $M'_t(A)\to M'(A)>0$ almost surely.
+For a star-scale-invariant cutoff family in $\mathbb R^d$, let $M'_t(dx)=(\sqrt{2d}\,t-X_t(x))e^{\sqrt{2d}\,X_t(x)-dt}\,dx$. As $t\to\infty$, $M'_t$ converges almost surely, locally weakly against continuous compactly supported test functions, to a positive random Radon measure $M'$. Almost surely $M'$ has full support, meaning it gives positive mass to every nonempty open set, and has no atoms. For each fixed nonempty bounded open $A\subset\mathbb R^d$, $M'_t(A)\to M'(A)>0$ almost surely.
 
 ## Depends on
 
@@ -9,6 +9,10 @@ For a star-scale-invariant cutoff family in $\mathbb R^d$, let $M'_t(dx)=(\sqrt{
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Regular measure](../../../../MeasureTheory/measures/regular-measures/radon-measures/regular.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

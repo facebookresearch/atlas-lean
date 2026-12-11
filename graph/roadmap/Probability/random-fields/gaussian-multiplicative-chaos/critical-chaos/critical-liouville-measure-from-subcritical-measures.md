@@ -4,7 +4,7 @@ Let $h$ be the zero-boundary Gaussian free field on a bounded simply connected p
 
 $$\frac{\mu^\gamma}{2-\gamma}\ \xrightarrow{\mathbb P}\ 2\mu'$$
 
-in the locally weak topology of measures on $D$.
+in the locally weak topology of measures on $D$, that is, in probability after integration against each continuous compactly supported real test function.
 
 ## Depends on
 
@@ -16,6 +16,8 @@ in the locally weak topology of measures on $D$.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 

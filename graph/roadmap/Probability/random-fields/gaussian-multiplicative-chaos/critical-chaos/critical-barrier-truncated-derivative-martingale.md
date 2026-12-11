@@ -13,6 +13,7 @@ where the infimum of the empty set is $\infty$. Then $Z_t^\beta(A)=\int_A f_t^\b
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Mollifier universality for critical chaos of the planar Gaussian free field
 
-Let $h$ be the zero-boundary Gaussian free field on a bounded simply connected planar domain $D$, with Green function normalized to have unit logarithmic singularity. Let $\theta$ be a probability measure supported in the unit ball and satisfying $\sup_{|v|\le5}\int |u-v|^{-1/2}\,\theta(du)<\infty$. For $\operatorname{dist}(x,\partial D)>\varepsilon$, let $h_\varepsilon(x)=(h,\theta_{\varepsilon,x})$ with $\theta_{\varepsilon,x}$ the image of $\theta$ by $u\mapsto x+\varepsilon u$. This includes circle averages or smooth compactly supported probability densities in the unit ball. Set $\gamma_c=2$ and use $D_\varepsilon$ and $M_{2,\varepsilon}$ with the actual variance of $h_\varepsilon(x)$.
+Let $h$ be the zero-boundary Gaussian free field on a bounded simply connected planar domain $D$, with Green function normalized to have unit logarithmic singularity. Let $\theta$ be a probability measure giving mass one to the closed unit disk $\{u\in\mathbb R^2:|u|\le1\}$ and satisfying $\sup_{|v|\le5}\int |u-v|^{-1/2}\,\theta(du)<\infty$. For $\operatorname{dist}(x,\partial D)>\varepsilon$, let $h_\varepsilon(x)=(h,\theta_{\varepsilon,x})$ with $\theta_{\varepsilon,x}$ the image of $\theta$ by $u\mapsto x+\varepsilon u$. This includes circle averages or smooth compactly supported probability densities in the unit disk. Set $\gamma_c=2$ and use $D_\varepsilon$ and $M_{2,\varepsilon}$ with the actual variance of $h_\varepsilon(x)$.
 
 Then $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\varepsilon)}\,M_{2,\varepsilon}$ converge weakly in probability on $D$, against continuous compactly supported test functions, to the same positive, nontrivial, atomless random measure. The limit is independent of $\theta$ and is the derivative limit of the Dirichlet heat-kernel cutoff of this field, in the actual-variance normalization.
 
@@ -11,7 +11,6 @@ Then $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\varepsilon)}\,M_{2,\varepsil
 - [Planar Dirichlet inner product and Green's function](../../gaussian-free-field/continuum-dirichlet-inner-product-and-green-function.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
@@ -19,6 +18,8 @@ Then $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\varepsilon)}\,M_{2,\varepsil
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

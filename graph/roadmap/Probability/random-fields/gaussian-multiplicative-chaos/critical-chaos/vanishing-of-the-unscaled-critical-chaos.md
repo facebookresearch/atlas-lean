@@ -8,6 +8,8 @@ For a star-scale-invariant cutoff family in $\mathbb R^d$ with $\gamma_c=\sqrt{2
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

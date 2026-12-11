@@ -1,6 +1,6 @@
 # Mollifier universality for star-scale critical Gaussian chaos
 
-Let $h$ have the star-scale-invariant covariance kernel $K(x,y)=\int_1^\infty k(u(x-y))\,du/u$ of the cutoff construction below, with $h$ and the cutoff family realized by the same scale decomposition. Use the kernel class of Powell §2.1 (in particular, the $C^1$, compactly supported, radial covariance kernels of the cutoff construction). Let $\theta$ be a probability measure supported in the unit ball, with Hölder-continuous density and $\sup_{|v|\le5}\int |u-v|^{-1/2}\,\theta(du)<\infty$. Write $h_\varepsilon(x)=(h,\theta_{\varepsilon,x})$, where $\theta_{\varepsilon,x}$ is the image of $\theta$ under $u\mapsto x+\varepsilon u$. Define $D_\varepsilon$ and $M_{\sqrt{2d},\varepsilon}$ using the actual variance of $h_\varepsilon(x)$ as in the linked normalization.
+Let $h$ have the star-scale-invariant covariance kernel $K(x,y)=\int_1^\infty k(u(x-y))\,du/u$ of the cutoff construction below, with $h$ and the cutoff family realized by the same scale decomposition. Use the kernel class of Powell §2.1 (in particular, the $C^1$, compactly supported, radial covariance kernels of the cutoff construction). Let $\theta$ be a probability measure giving mass one to the closed unit ball $\{u\in\mathbb R^d:|u|\le1\}$, with Hölder-continuous density and $\sup_{|v|\le5}\int |u-v|^{-1/2}\,\theta(du)<\infty$. Write $h_\varepsilon(x)=(h,\theta_{\varepsilon,x})$, where $\theta_{\varepsilon,x}$ is the image of $\theta$ under $u\mapsto x+\varepsilon u$. Define $D_\varepsilon$ and $M_{\sqrt{2d},\varepsilon}$ using the actual variance of $h_\varepsilon(x)$ as in the linked normalization.
 
 As $\varepsilon\downarrow0$, $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\varepsilon)}\,M_{\sqrt{2d},\varepsilon}$ converge weakly in probability on bounded subdomains, against continuous compactly supported test functions, to the same derivative cutoff limit $M'$, independently of $\theta$.
 
@@ -10,7 +10,6 @@ As $\varepsilon\downarrow0$, $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\vare
 - [Convergence of the critical derivative martingale for star-scale cutoffs](star-scale-critical-derivative-martingale-convergence.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](../critical-gmc-derivative-martingale.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
@@ -18,6 +17,7 @@ As $\varepsilon\downarrow0$, $D_\varepsilon$ and $\sqrt{\pi/2}\sqrt{\log(1/\vare
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
