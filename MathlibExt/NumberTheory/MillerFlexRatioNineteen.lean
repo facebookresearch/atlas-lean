@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 -/
 
 namespace WeierstrassCurve.Affine
-local instance : Fact (Nat.Prime 19) := ⟨by decide⟩
+local instance mfrnInst1 : Fact (Nat.Prime 19) := ⟨by decide⟩
 
 /-- **Two independent flexes and their signed Miller ratio over the field of order nineteen.**
 On $E:y^2=x^3+2x+12$ over $K=\mathbb F_{19}$, the points $P=(2,9)$ and $Q=(3,8)$ have order
