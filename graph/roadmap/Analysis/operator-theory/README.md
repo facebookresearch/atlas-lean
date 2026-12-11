@@ -20,4 +20,4 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Semiclassical analysis, Weyl law, quantum ergodicity, and scattering resonances](semiclassical-analysis/README.md)
 
 - [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)
-- [Positivity and Schrödinger ground states](positivity-and-schrodinger-ground-states/README.md)
+- [Positivity and Schrödinger ground states](positivity-and-schr-dinger-ground-states/README.md)
