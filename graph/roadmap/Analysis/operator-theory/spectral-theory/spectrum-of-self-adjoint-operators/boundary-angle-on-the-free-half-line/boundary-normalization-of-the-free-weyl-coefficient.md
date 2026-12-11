@@ -1,6 +1,6 @@
 # Boundary normalization of the free Weyl coefficient
 
-Consider $-u''=zu$ on $0<x<\infty$, with boundary condition $\cos\alpha\,u(0)-\sin\alpha\,u'(0)=0$, $0\le\alpha<\pi$. A prime denotes the spatial derivative. Choose the two solutions $c_\alpha,s_\alpha$ by their initial values and slopes:
+Consider $-u''=zu$ on $0<x<\infty$, with boundary condition $\cos\alpha\,u(0)-\sin\alpha\,u'(0)=0$, $0\le\alpha<\pi$. A prime denotes the spatial derivative; at the regular left endpoint it denotes the right-hand derivative (the trace of the slope from $x>0$). The initial-value solutions are defined for $z\in\mathbb C$. Choose the two solutions $c_\alpha,s_\alpha$ by their initial values and slopes:
 
 $$ (c_\alpha,c'_\alpha)(z,0)=(\cos\alpha,-\sin\alpha),\qquad (s_\alpha,s'_\alpha)(z,0)=(\sin\alpha,\cos\alpha). $$
 
@@ -9,6 +9,7 @@ For $z\in\mathbb C\setminus\mathbb R$ the free Weyl coefficient $m_\alpha(z)$ is
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Right derivative of the pressure](../../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/pressure-right-deriv.md): the right difference quotient at zero applies separately to the real and imaginary parts of a solution.
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Sources

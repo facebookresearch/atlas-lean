@@ -1,6 +1,6 @@
 # Spectral density at positive free energies
 
-For the free half-line and boundary angle $0\le\alpha<\pi$, the restriction of the left-solution-normalized spectral measure to **positive energies** is absolutely continuous. Precisely, for $\lambda>0$ its density with respect to Lebesgue measure is
+For the free half-line and boundary angle $0\le\alpha<\pi$, the restriction of the left-solution-normalized spectral measure to **positive energies** is absolutely continuous. On $(0,\infty)$ a continuous representative of its density with respect to Lebesgue measure is
 
 $$\frac{d\mu_\alpha}{d\lambda}(\lambda)=\frac{\sqrt\lambda}{\pi(\cos^2\alpha+\lambda\sin^2\alpha)}.$$
 
@@ -11,14 +11,17 @@ This formula describes the restricted measure on $(0,\infty)$; it does not speci
 - [Boundary normalization of the free Weyl coefficient](boundary-normalization-of-the-free-weyl-coefficient.md)
 - [Spectral measure normalized by the left solution](spectral-measure-normalized-by-the-left-solution.md)
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Lebesgue measure on the real line](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the reference measure is now in the energy variable.
 
 ## Proof depends on
 
 - [The decaying mode and its boundary coefficient](the-decaying-mode-and-its-boundary-coefficient.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): for $z=\lambda+i\eta$, $\lambda>0$ and $\eta\downarrow0$, the argument of $-z$ tends to $-\pi$, giving $\sqrt{-z}\to-i\sqrt\lambda$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on a compact interval of positive energies the explicit quotient has bounded, uniformly convergent imaginary parts, so the limit passes through the interval integral.
 
 ## Expansion
 
-Attach the local inversion step from (9.64) to (9.70): on compact positive energy intervals the upper-half-plane boundary value of $\sqrt{-z}$ is $-i\sqrt\lambda$, and one takes the imaginary part of (9.69) divided by $\pi$, p. 237.
+Attach the Stieltjes inversion for the weighted-integrable, not necessarily finite, representing measure in Theorem 9.17, (9.62)–(9.65), and its identification on positive compact intervals with the density in (9.70), p. 237 (Theorem 3.23, pp. 123–124).
 
 ## Sources
 
