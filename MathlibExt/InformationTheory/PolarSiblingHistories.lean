@@ -26,9 +26,10 @@ namespace InformationTheory.PolarSibling
 open PolarTransform
 
 /-- **Completed sibling rows as a flat polar prefix.**
-For any row count $k$, take the two input histories of length $k$. Transform each aligned pair
-$(u,v)$ to $(u\mathbin{\mathrm{xor}}v,v)$ and interleave in that order. This equivalence goes
-to all binary prefixes of length $2k$; its inverse recovers both histories.
+For a natural number $k$, this is the bijection that sends a pair $(u, v)$ of binary strings
+$u = (u_0, \dots, u_{k-1})$ and $v = (v_0, \dots, v_{k-1})$ to the binary string
+$z = (z_0, \dots, z_{2k-1})$ with $z_{2j} = u_j \oplus v_j$ and $z_{2j+1} = v_j$ for
+$0 \le j < k$, where $\oplus$ is exclusive or.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -39,10 +40,10 @@ version of August 26, 2025, §16.5.2, Lemma 16.5.8, p. 330. -/
     (Equiv.curry (Fin k) (Fin 2) Bool).symm.trans (finProdFinEquiv.arrowCongr (Equiv.refl Bool))
 
 /-- **Completed histories with a current XOR.**
-For $k$ completed rows, append one Boolean observation to the $2k$ transformed bits. This is
-a bijection from the two original length-$k$ histories and the extra observation to a flat
-prefix of length $2k+1$. Immediately before a retained bit, that extra observation is the XOR
-of the two current source bits.
+For a natural number $k$, this is the bijection that sends a pair $(u, v)$ of binary strings
+$u = (u_0, \dots, u_{k-1})$ and $v = (v_0, \dots, v_{k-1})$, together with a bit $b$, to the
+binary string $z = (z_0, \dots, z_{2k})$ with $z_{2j} = u_j \oplus v_j$ and $z_{2j+1} = v_j$ for
+$0 \le j < k$, and $z_{2k} = b$, where $\oplus$ is exclusive or.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -53,8 +54,10 @@ version of August 26, 2025, §16.5.2, Proposition 16.5.6(6) and Lemma 16.5.8, pp
     (Equiv.prodComm _ _).trans (Fin.snocEquiv (fun _ ↦ Bool))
 
 /-- **Slot values at a sibling merge.**
-For two input columns $w$ of length $n$, output slots $2i$ and $2i+1$ contain respectively
-the XOR of row $i$ and its second input bit. All row indices here start at zero.
+For a natural number $n$, let $u = (u_0, \dots, u_{n-1})$ and $v = (v_0, \dots, v_{n-1})$ be
+binary strings, let $0 \le i < n$, and let $z = (z_0, \dots, z_{2n-1})$ be the image of $(u, v)$
+under the bijection `completedEquiv` for strings of length $n$. Then $z_{2i} = u_i \oplus v_i$
+and $z_{2i+1} = v_i$, where $\oplus$ is exclusive or.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -81,10 +84,15 @@ version of August 26, 2025, §16.5.2, Lemma 16.5.8, p. 330. -/
   (fun a ↦ w.1 (a.castLE i.isLt.le), fun a ↦ w.2 (a.castLE i.isLt.le))
 
 /-- **Actual flat prefixes at both sibling slots.**
-Fix a row $i$ of two $n$-bit input columns $w$. With $z$ the output word, the prefix strictly
-before the XOR slot is a bijective recoding of both original histories. Before the retained
-slot, the prefix is a bijective recoding of those histories together with the current XOR.
-The two restrictions of $z$ on the left use its ordinary flat order.
+For a natural number $n$, let $u = (u_0, \dots, u_{n-1})$ and $v = (v_0, \dots, v_{n-1})$ be
+binary strings and let $0 \le i < n$; write $\oplus$ for exclusive or. For binary strings $x, y$
+of length $m$, let $C_m(x, y)$ be the binary string of length $2m$ with entry $x_j \oplus y_j$ at
+position $2j$ and entry $y_j$ at position $2j+1$ for $0 \le j < m$ (positions counted from $0$),
+and for a bit $b$ let $E_m((x, y), b)$ be the binary string of length $2m+1$ whose first $2m$
+entries are $C_m(x, y)$ and whose entry at position $2m$ is $b$. Let $z = C_n(u, v)$, and write
+$z_{<l} = (z_0, \dots, z_{l-1})$, $u_{<i} = (u_0, \dots, u_{i-1})$ and
+$v_{<i} = (v_0, \dots, v_{i-1})$ (empty when $l = 0$ or $i = 0$). Then
+$z_{<2i} = C_i(u_{<i}, v_{<i})$ and $z_{<2i+1} = E_i((u_{<i}, v_{<i}), u_i \oplus v_i)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -110,10 +118,18 @@ theorem recode_prefixes {n : ℕ} (i : Fin n) (w : (Fin n → Bool) × (Fin n �
     rw [Fin.snoc_castSucc]; exact congrFun hfirst b
 
 /-- **Joint laws before and after recoding each sibling history.**
-For any law $P$ of two $n$-bit input columns and any row $i<n$, observe the flat output prefix
-and the next bit. Before the XOR, this joint law is the image of the original histories and
-the XOR under a bijection of histories alone. Before the retained bit, the same holds with
-the current XOR included in the original observation. In both cases the target is unchanged.
+Let $n$ be a natural number, let $P$ be any probability law of a pair $(U, V)$ of binary strings
+$U = (U_0, \dots, U_{n-1})$ and $V = (V_0, \dots, V_{n-1})$, and let $0 \le i < n$; write $\oplus$
+for exclusive or. For binary strings $x, y$ of length $m$, let $C_m(x, y)$ be the binary string
+of length $2m$ with entry $x_j \oplus y_j$ at position $2j$ and entry $y_j$ at position $2j+1$
+for $0 \le j < m$ (positions counted from $0$), and for a bit $b$ let $E_m((x, y), b)$ be the
+binary string of length $2m+1$ whose first $2m$ entries are $C_m(x, y)$ and whose entry at
+position $2m$ is $b$. Let $Z = C_n(U, V)$, and write $Z_{<l} = (Z_0, \dots, Z_{l-1})$,
+$U_{<i} = (U_0, \dots, U_{i-1})$ and $V_{<i} = (V_0, \dots, V_{i-1})$ (empty when $l = 0$ or
+$i = 0$). Then the law of $(Z_{<2i}, Z_{2i})$ is the image of the law of
+$((U_{<i}, V_{<i}), U_i \oplus V_i)$ under $(h, c) \mapsto (C_i(h), c)$, and the law of
+$(Z_{<2i+1}, Z_{2i+1})$ is the image of the law of $(((U_{<i}, V_{<i}), U_i \oplus V_i), V_i)$
+under $(g, c) \mapsto (E_i(g), c)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -149,11 +165,16 @@ private lemma relabel {A B C : Type*} [Fintype A] [Fintype B] [Fintype C] (q : P
   linarith [shannonEntropy_eq_add_finiteConditionalEntropy q]
 
 /-- **Conditional entropies at the XOR and retained slots.**
-Let $P$ be any joint law of two length-$n$ binary columns. For row $i<n$, take the actual
-flat output prefix and the next output bit. Its conditional entropy in bits equals that for
-the source histories and the current XOR target at the first slot. At the second slot the
-target is the current second input; the source histories are augmented by the current XOR.
-No independence or positivity hypothesis on $P$ is needed for these averaged entropies.
+Let $n$ be a natural number, let $P$ be any probability law of a pair $(U, V)$ of binary strings
+$U = (U_0, \dots, U_{n-1})$ and $V = (V_0, \dots, V_{n-1})$, and let $0 \le i < n$; write $\oplus$
+for exclusive or. Let $Z = (Z_0, \dots, Z_{2n-1})$ be the binary string with
+$Z_{2j} = U_j \oplus V_j$ and $Z_{2j+1} = V_j$ for $0 \le j < n$, and write
+$Z_{<l} = (Z_0, \dots, Z_{l-1})$, $U_{<i} = (U_0, \dots, U_{i-1})$ and
+$V_{<i} = (V_0, \dots, V_{i-1})$ (empty when $l = 0$ or $i = 0$). Write $H(Y \mid X)$ for the
+conditional entropy in bits of $Y$ given $X$ when $(U, V)$ has law $P$. Then
+$$H(Z_{2i} \mid Z_{<2i}) = H(U_i \oplus V_i \mid (U_{<i}, V_{<i}))$$
+and
+$$H(Z_{2i+1} \mid Z_{<2i+1}) = H(V_i \mid ((U_{<i}, V_{<i}), U_i \oplus V_i)).$$
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
