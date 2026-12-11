@@ -19,4 +19,4 @@ A domain $U\subseteq\mathbb C^n$ is **Hartogs pseudoconvex** if it admits a cont
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.4, Proposition 2.4.3(ii), p. 81 and Definition 2.4.8, pp. 83–84; §2.5, Definition 2.5.3, p. 92 and the relative-compactness convention on p. 90.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.4, Proposition 2.4.3(ii), p. 81, states the submean equivalence; completing its proof is posed as an exercise in Exercise 2.4.8. Definition 2.4.8, pp. 83–84, supplies the line test. For the continuous real-valued exhaustion and relatively compact strict sublevels, see §2.5, Definition 2.5.3, p. 92, and p. 90.

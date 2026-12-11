@@ -10,13 +10,13 @@ For a complete Reinhardt domain $U\subseteq\mathbb C^n$ that is a domain of holo
 
 ## Proof depends on
 
-- [Analytic At of differentiable On of mem nhds](../../holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): the holomorphic function in Lebl’s hint is analytic at the origin.
-- [Eventually has Sum taylor Coeff](../../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): the holomorphic function selected in the hint has its Taylor expansion in a neighborhood of the origin; this is only the local step.
+- [Analytic At of differentiable On of mem nhds](../../holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): Any proposed holomorphic witness has a local power series at zero.
+- [Eventually has Sum taylor Coeff](../../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): Gives local Taylor agreement, not the full convergence domain or the existence of a boundary-singular witness.
 
 ## Expansion
 
-Justify the choice of a function nonextendible through every boundary point and the identification of its full Taylor convergence domain with $U$ as required by Exercises 2.6.15 and 2.6.21, p. 102.
+Supply a proof of the exact realization in Proposition 2.6.4(ii) ⇒ (iii). A construction using one function singular at all boundary points is posed as an exercise in Exercise 2.6.15 and suggested in Exercise 2.6.21, p. 102; it is not an established prerequisite here.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(ii) ⇒ (iii), p. 103; Exercise 2.6.21 and its hint, p. 102.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(ii) ⇒ (iii), p. 103. The proof is posed as an exercise in Exercise 2.6.21, p. 102.

@@ -10,8 +10,8 @@ Let $U\subseteq\mathbb C^n$ be a complete Reinhardt domain. If $U$ is the domain
 
 ## Expansion
 
-Supply the implication from realization as a power-series convergence domain to the domain-of-holomorphy property left in §2.6, Exercise 2.6.21, p. 102.
+Supply the reverse implication posed as an exercise in Exercise 2.6.21, p. 102.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(iii) ⇒ (ii), p. 103, and the reverse direction of Exercise 2.6.21, p. 102.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(iii) ⇒ (ii), p. 103; its proof is posed as an exercise in the reverse direction of Exercise 2.6.21, p. 102.
