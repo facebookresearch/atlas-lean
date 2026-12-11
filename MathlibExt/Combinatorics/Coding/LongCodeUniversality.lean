@@ -14,9 +14,11 @@ import Mathlib.Tactic
 /-!
 # The longest encoding without repeated coordinates
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.35, p. 51.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.35, p. 51 asks why the binary long code has
+maximal repeat-free length. Here arbitrary alphabets are allowed, and equality, classification
+and puncturing criteria are proved for fixed message labels.
 -/
 
 @[expose] public section
@@ -55,9 +57,11 @@ where $f$ ranges over every function from $M$ to $A$. In particular the binary l
 $2^k$ labels uses $2^{2^k}$ coordinates; up to reindexing it is the only extremizer for those
 fixed message labels.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.35, p. 51 (binary alphabet in the exercise). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.35, p. 51 asks for maximal length for the binary
+long code. Here the bound is $q^m$ for $m$ finite labels and $q$ symbols; equality is
+characterized up to coordinate reindexing. -/
 theorem length_and_equality [Fintype M] [Fintype I] [Fintype A] (E : M → I → A)
     (h : ∀ i j : I, i ≠ j → ∃ x, E x i ≠ E x j) :
     Fintype.card I ≤ Fintype.card A ^ Fintype.card M ∧
@@ -113,10 +117,11 @@ $(f(x))_{f\in S}$, encodes distinct labels as distinct words exactly when each u
 labels is distinguished by a function in $S$. All coordinates of this restricted table are
 already distinct as functions of the input label.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.35, p. 51 (separation criterion for restricted
-long-code tables). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.35, p. 51 asks about repeat-free length of the
+full binary long code. The criterion here instead characterizes which restrictions to selected
+response functions still separate all message labels. -/
 theorem separating_punctures (S : Set (M → A)) :
     (Function.Injective (fun (x : M) (f : S) ↦ f.val x) ↔
       ∀ x y : M, x ≠ y → ∃ f ∈ S, f x ≠ f y) ∧
