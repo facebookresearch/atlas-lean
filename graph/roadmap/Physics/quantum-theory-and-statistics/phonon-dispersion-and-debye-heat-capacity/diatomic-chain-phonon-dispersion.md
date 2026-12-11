@@ -30,19 +30,6 @@ $$
 
 is a forbidden frequency gap containing no real-wavevector normal mode; when $M_1 = M_2 = M$, the gap closes and the two branches fold the monatomic dispersion $2\sqrt{K/M}|\sin(ka/4)|$ onto $[-\pi/a, \pi/a]$.
 
-## Context
-
-Undergraduate solid-state lattice-dynamics counterpart to electronic band splitting: introducing a two-atom basis splits the single monatomic vibrational branch into an acoustic branch and a gapped optical branch.
-
-## Depends on
-
-- [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md)
-- [First Brillouin zone](../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md)
-
-## Proof depends on
-
-- [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md)
-
 ## Expansion
 
 Substituting the Bloch ansatz yields the secular determinant $(2K - M_1\omega^2)(2K - M_2\omega^2) - K^2|1 + e^{-ika}|^2 = 0$. Using $|1 + e^{-ika}|^2 = 4 - 4\sin^2(ka/2)$ gives $M_1 M_2 \omega^4 - 2K(M_1+M_2)\omega^2 + 4K^2\sin^2(ka/2) = 0$, whose quadratic roots are $\omega_\pm^2(k)$. With $S = 1/M_1 + 1/M_2$, rationalizing
@@ -52,6 +39,15 @@ $$
 $$
 
 directly gives $\omega_-(k)/|k| \to a\sqrt{K/(2(M_1+M_2))}$, and $\sin^2(\pi/2) = 1$ gives $\omega_-(\pm\pi/a)^2 = 2K/M_1$ and $\omega_+(\pm\pi/a)^2 = 2K/M_2$.
+
+Statement prerequisites:
+
+- [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md)
+- [First Brillouin zone](../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md)
+
+Proof prerequisites:
+
+- [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md)
 
 ## Sources
 
