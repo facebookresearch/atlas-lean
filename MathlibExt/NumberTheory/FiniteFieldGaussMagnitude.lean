@@ -23,7 +23,7 @@ namespace FiniteField
 variable {F : Type*} [Field F] [Fintype F]
 
 open scoped Classical in
-/-- **Magnitude of a finite-field Gauss sum.** Over a field with $q$ elements, let $\chi$ and
+/-- **Magnitude of a finite-field Gauss sum.** Over a field $F$ with $q$ elements, let $\chi$ and
 $\psi$ be complex multiplicative and additive characters. If $\psi$ is trivial, the magnitude
 is $q-1$ for trivial $\chi$ and zero otherwise. If $\psi$ is nontrivial, it is one for trivial
 $\chi$ and $\sqrt q$ otherwise. Multiplicative characters are extended by zero at zero, and the
