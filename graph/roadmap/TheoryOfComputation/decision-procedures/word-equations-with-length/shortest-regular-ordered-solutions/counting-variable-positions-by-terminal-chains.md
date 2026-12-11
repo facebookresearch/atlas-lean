@@ -6,13 +6,13 @@ There are two parts to the count. First, cover the offsets in variable images by
 
 ## Depends on
 
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 - [Chain-words of a quadratic word-equation solution](quadratic-solution-chain-word.md)
 
 ## Proof depends on
 
-- [A regular equation is quadratic](is-quadratic-2.md)
+- [A regular equation is quadratic](../is-quadratic-2.md)
 - [A terminal-free position class can be erased](terminal-free-position-class-erasure.md)
 - [A square in a chain-word gives a shorter solution](chain-word-square-shortens-solution.md)
 

@@ -7,7 +7,7 @@ The ingredients to separate are Claims 15 and 16 in the proof of Lemma 14. Claim
 ## Depends on
 
 - [Chain-words of a quadratic word-equation solution](quadratic-solution-chain-word.md)
-- [Square word](../../../Combinatorics/combinatorics-on-words/repetitions-in-words/square-free-words/is-word-square.md)
+- [Square word](../../../../Combinatorics/combinatorics-on-words/repetitions-in-words/square-free-words/is-word-square.md)
 
 ## Proof depends on
 

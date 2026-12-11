@@ -2,21 +2,12 @@
 
 Restricted classes of word equations, their extensions by length, regular and counting constraints, and the exact complexity and decidability boundaries between them.
 
-For regular-ordered equations, the linear bound on individual variable images can be attained in order of growth: in the example $wcx=xcw$, with $w$ a word over $\{a,b\}$ and $c$ a third letter, a shortest solution maps $x$ to $w$. Beyond the occurrence restriction, ordered non-cross equations with three occurrences per variable can have exponentially long shortest solutions. See Day, Manea and Nowotka, [MFCS 2017](https://doi.org/10.4230/LIPIcs.MFCS.2017.18), §1, Proposition 2 and the example after Proposition 17.
-
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)
 - [Nielsen transformations of quadratic word equations](nielsen-transformations.md)
 - [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
-- [Equivalence classes of positions in a word-equation solution](solution-position-classes.md)
-- [Chain-words of a quadratic word-equation solution](quadratic-solution-chain-word.md)
-- [A terminal-free position class can be erased](terminal-free-position-class-erasure.md)
-- [Cutting a repeated block from a position chain](position-chain-factor-deletion.md)
-- [A square in a chain-word gives a shorter solution](chain-word-square-shortens-solution.md)
-- [Counting variable positions by terminal chains](counting-variable-positions-by-terminal-chains.md)
-- [Linear bound on variable images in shortest regular-ordered solutions](regular-ordered-variable-image-bound.md)
-- [Quadratic bound on the shortest regular-ordered solution word](regular-ordered-solution-word-bound.md)
+- [Shortest solutions of regular-ordered word equations](shortest-regular-ordered-solutions/README.md)
 - [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
 - [Nielsen graphs of regular equations have polynomial diameter](nielsen-graphs-of-regular-equations-diameter.md)
 - [Regular word equations are NP-complete](regular-word-equations-are-np-complete.md)

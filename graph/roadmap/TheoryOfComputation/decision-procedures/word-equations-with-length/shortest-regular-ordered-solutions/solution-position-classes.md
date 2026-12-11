@@ -6,7 +6,7 @@ Two distinct relative positions are *neighbours* if they give the same index in 
 
 ## Depends on
 
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on
 

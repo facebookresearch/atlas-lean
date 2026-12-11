@@ -6,10 +6,10 @@ Then $h$ is not minimal: there is a solution $g$ of the same equation with $|g(\
 
 ## Depends on
 
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 - [Chain-words of a quadratic word-equation solution](quadratic-solution-chain-word.md)
-- [Square word](../../../Combinatorics/combinatorics-on-words/repetitions-in-words/square-free-words/is-word-square.md)
+- [Square word](../../../../Combinatorics/combinatorics-on-words/repetitions-in-words/square-free-words/is-word-square.md)
 
 ## Proof depends on
 

@@ -10,8 +10,8 @@ $$
 
 ## Depends on
 
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on
 

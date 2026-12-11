@@ -10,8 +10,8 @@ The *chain-word* of a chain $r_1,\ldots,r_m$ is the word of pairs $(x,i)$ obtain
 
 ## Depends on
 
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 - [Equivalence classes of positions in a word-equation solution](solution-position-classes.md)
 
 ## Proof depends on
