@@ -21,9 +21,9 @@ open GeneralPhylogeneticNetworkCountWanted Domains.Biology.Phylogenetics.TreeChi
 open Asymptotics Filter
 
 /-- An edge-multiplicity matrix on `n` named vertices is **normal** if every non-leaf has a
-child of indegree one and no arc from `u` to `v` also admits a directed path of length at
-least two from `u` to `v`. For the rooted binary networks being counted, acyclicity makes a
-nonempty path to a parent of `v`, followed by the last arc to `v`, such an alternative path.
+child of indegree one and no arc from `u` to `v` also admits a directed walk of length at
+least two from `u` to `v`. In the acyclic networks being counted, a directed walk cannot
+repeat a vertex, so every such walk is a directed path.
 
 Sources: Fuchs, Gittenberger and Mansouri, *Counting Phylogenetic Networks with Few
 Reticulation Vertices: Tree-Child and Normal Networks*, §1, https://arxiv.org/abs/1803.11325. -/
