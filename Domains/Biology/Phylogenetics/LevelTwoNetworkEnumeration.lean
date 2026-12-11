@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.RingTheory.PowerSeries.LagrangeSolutionCoefficients
 public import Mathlib.Algebra.Polynomial.CoeffList
+public import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -94,7 +95,8 @@ Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §3; binomial expansion. -/
 def topCoeffs : List ℚ := [1, -6, 15, -20, 15, -6, 1]
 
 private theorem topPoly : Polynomial.ofCoeffList topCoeffs = (1 - Polynomial.X) ^ 6 := by
-  norm_num [topCoeffs, Polynomial.ofCoeffList_cons, Polynomial.ofCoeffList_nil] <;> ring
+  norm_num [topCoeffs, Polynomial.ofCoeffList_cons, Polynomial.ofCoeffList_nil,
+    Polynomial.C_ofNat] <;> ring
 
 /-- For a planarity flag and structural class, the coefficients of the rational kernel
 `(1-X)⁶/(1-XQ(X))`, computed from the feedback polynomial.
@@ -142,7 +144,8 @@ theorem egf_algebraic (outer : Bool) (f : Family) :
     Polynomial.aeval_X, coe_substAlgHom] at hh
   change t * (1 - t * _) = _
   calc
-    _ = (X * subst t k) * (1 - t * Polynomial.aeval t (Polynomial.ofCoeffList (feedback outer f))) :=
+    _ = (X * subst t k) *
+        (1 - t * Polynomial.aeval t (Polynomial.ofCoeffList (feedback outer f))) :=
       congrArg (· * _) ht
     _ = _ := by linear_combination X * hh
 
