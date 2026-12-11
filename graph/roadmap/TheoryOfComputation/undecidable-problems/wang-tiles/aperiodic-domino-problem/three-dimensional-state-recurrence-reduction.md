@@ -1,6 +1,6 @@
 # State Recurrence reduces to the three-dimensional sofic aperiodic domino problem
 
-There is a computable many-one reduction that takes a nondeterministic Turing machine $M$ and one of its states $q_0$ to a presentation of a $\mathbb Z^3$ sofic subshift $Y_3$. The subshift contains a configuration with no nonzero period if and only if some run of $M$ on the empty input visits $q_0$ infinitely often.
+The many-one reduction takes a nondeterministic Turing machine $M$ and one of its states $q_0$ and computes a finite list $\mathcal F$ of forbidden patterns on $\mathbb Z^3$ and a letter-to-letter map $\pi$. The sofic subshift $Y_3=\pi(X_{\mathcal F})$ contains a configuration with no nonzero period if and only if some run of $M$ on the empty input visits $q_0$ infinitely often.
 
 ## Depends on
 
@@ -10,7 +10,7 @@ There is a computable many-one reduction that takes a nondeterministic Turing ma
 
 ## Proof depends on
 
-- [The three-dimensional sofic construction and its slice periods](sofic-recurrence-construction.md)
+- [The uniform finite presentation of the three-dimensional sofic construction](sofic-recurrence-construction.md)
 - [Aperiodicity detects the recurring state of the encoded run](aperiodicity-detects-state-recurrence.md)
 
 ## Sources

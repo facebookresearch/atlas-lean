@@ -13,7 +13,8 @@ Fix $d \ge 3$. The input is a finite family of forbidden patterns defining a sub
 - [The analytical upper bound for the aperiodic domino problem](aperiodic-domino-upper-bound.md)
 - [State Recurrence is Σ¹₁-complete](state-recurrence-completeness.md)
 - [The reduction from State Recurrence in dimension three](three-dimensional-state-recurrence-reduction.md)
-- [The higher-dimensional step of the sofic reduction](higher-dimensional-recurrence-construction.md)
+- [Existence of the nonempty purely aperiodic auxiliary subshift for higher dimensions](purely-aperiodic-subshifts-exist.md)
+- [The higher-dimensional transfer for the product of lifts](higher-dimensional-recurrence-construction.md)
 
 ## Sources
 

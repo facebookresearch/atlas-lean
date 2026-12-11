@@ -6,7 +6,9 @@ The two planes are lifted to three dimensions in different directions: marks in 
 
 ## Expansion
 
-Separate the two effective plane subshifts, the sofic presentation obtained by lifting and matching their common layers, and the periods broken by the resulting slices (Claim 15). The single possible position of infinite level can break periods in one of the two line directions, but not both.
+For the many-one reduction, give a single algorithm that takes the finite description of $(M,q_0)$ and outputs a finite alphabet $B$, a finite list $\mathcal F$ of forbidden $\mathbb Z^3$ patterns over $B$, and a letter-to-letter map $\pi$ such that $\pi(X_{\mathcal F})=Y_3$. The input to the constructive lift simulation of Aubrun and Sablik is a machine enumerating forbidden patterns: obtain such a machine for each plane from $(M,q_0)$. Use the two simulated lifts in their respective coordinate directions, take their product, require the visible state and arrow to agree at each site, and project to the common state and arrow and the two line layers. Existence of some sofic presentation for each input does not by itself give this algorithm.
+
+Separately, give the periods broken by the resulting slices (Claim 15). The single possible position of infinite level can break periods in one of the two line directions, but not both.
 
 ## Depends on
 
@@ -21,4 +23,5 @@ Separate the two effective plane subshifts, the sofic presentation obtained by l
 
 ## Sources
 
-- Antonin Callard and Benjamin Hellouin de Menibus, [*The Aperiodic Domino Problem in Higher Dimension*](https://doi.org/10.4230/LIPIcs.STACS.2022.19), STACS 2022, §§3.1–3.2, Lemma 14, the two effective plane subshifts, the definition of $Y_3$, and Claim 15, pp. 19:6–19:8.
+- Antonin Callard and Benjamin Hellouin de Menibus, [*The Aperiodic Domino Problem in Higher Dimension*](https://doi.org/10.4230/LIPIcs.STACS.2022.19), STACS 2022, §3 (the many-one reduction), §§3.1–3.2, Lemma 14, the two effective plane subshifts, the product and projection defining $Y_3$, and Claim 15, pp. 19:5–19:8.
+- Nathalie Aubrun and Mathieu Sablik, [*Simulation of Effective Subshifts by Two-dimensional Subshifts of Finite Type*](https://doi.org/10.1007/s10440-013-9808-5), *Acta Applicandae Mathematicae* 126 (2013), 35–63. In [the authors' version](https://arxiv.org/abs/1602.06095v1), Theorem 3.1 states the dimension bound; §§3.4 and 3.6–3.7 give the forbidden-pattern enumerator, the machine-dependent local rules and the projection to the first layer. The construction is detailed for one input dimension; the theorem is stated in every dimension.
