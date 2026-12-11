@@ -141,11 +141,13 @@ private theorem jumpTap : (driveTap (1/4) (3/4) (1/4) jumpStart.control jumpRow)
   norm_num [driveTap, tappedChain, tappedTick, stateTick, jumpStart, snapshot, initial,
     jumpRow, triggerIndex, trainLength, Nat.dist, statePlasticity, spike, sigmoid, min_def, max_def]
 
-private theorem jumpEndpoint : runPeriod jump (1/4) (3/4) (1/4) jumpStart =
-    some ((some (some false), upperStart 2 true (snapshot (1/4) (1/4) jumpFinish false)), 0) := by
-  have h := fullPeriod_regular_noPadding jump (lo := 1/4) (hi := 3/4) (η := 1/4)
+private theorem jumpReport : (circuitBlock jump (1/4) (3/4) (1/4) jumpStart).2 = 24 ∧
+    runPeriod jump (1/4) (3/4) (1/4) jumpStart =
+      some ((some (some false), upperStart 2 true (snapshot (1/4) (1/4) jumpFinish false)), 0) := by
+  obtain ⟨cost, h⟩ := fullPeriod_regular_noPadding jump (lo := 1/4) (hi := 3/4) (η := 1/4)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (initial 2 1 [false])
     true false [] jumpRow rfl (by rfl) (by rfl) (by decide)
+  refine ⟨cost, ?_⟩
   change runPeriod jump (1/4) (3/4) (1/4) jumpStart = some ((some (some false), upperStart 2
     (threshold (driveTap (1/4) (3/4) (1/4) jumpStart.control jumpRow).2)
     (snapshot (1/4) (1/4) jumpFinish false)), 0) at h
@@ -155,6 +157,22 @@ private theorem jumpEndpoint : runPeriod jump (1/4) (3/4) (1/4) jumpStart =
 example : ∃ f, runPeriod jump (1/4) (3/4) (1/4) jumpStart = some ((some (some false), f), 0) ∧
     f.probe.upper jumpRow = true ∧ f.probe.lower jumpRow = false ∧ f.probe.out jumpRow = false ∧
     f.probe.state.weight = 3/4 ∧ (f.probe.counters 0).weight = 0 ∧ f.input.c14 = 0 := by
-  refine ⟨_, jumpEndpoint, rfl, rfl, rfl, ?_, ?_, rfl⟩
+  refine ⟨_, jumpReport.2, rfl, rfl, rfl, ?_, ?_, rfl⟩
   · norm_num [upperStart, quietStart, snapshot, jumpFinish]
   · norm_num [upperStart, quietStart, snapshot, jumpFinish, restingCounter, counterWeight]
+
+-- The very next tic can start an epsilon probe: the old upper is high at the boundary but
+-- cannot fire a detector. The compared frames agree after every nonempty future prefix.
+example (next : Option (Option Bool)) (later : List (Option (Option Bool))) :
+    let s := snapshot (1/4) (1/4) jumpFinish false
+    probeRun (1/4) (3/4) (1/4) (next :: later) (upperStart 2 true s).probe =
+      probeRun (1/4) (3/4) (1/4) (next :: later) (quietStart 2 s).probe :=
+  (handoff_future (m := 2) (1/4) (3/4) (1/4) _ true).2 next later
+
+-- Tick 25 starts the next epsilon probe immediately, with the upper line still high at its
+-- input. Both the upper line and the detector output are now low, not a second transition.
+example : let f := (upperStart 2 true (snapshot (1/4) (1/4) jumpFinish false)).probe
+    let next := probeTick (1/4) (3/4) (1/4) {f with pulse := some none}
+    next.upper jumpRow = false ∧ next.out jumpRow = false := by
+  norm_num [probeTick, upperStart, quietStart, snapshot, jumpFinish, jumpRow, threshold,
+    restingCounter, detectorOutput, List.ofFn_succ, List.ofFn_zero]

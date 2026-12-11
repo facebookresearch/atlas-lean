@@ -2348,7 +2348,8 @@ theorem fullPeriod_regular_noPadding {m k : ℕ} (M : Machine m k) {lo hi η : �
     (hlen : max 5 (3 * trainLength m r.src r.dst) = max 5 (3 * m)) :
     let s := snapshot lo η c phase
     let period := 18 + max 5 (3 * m)
-    runPeriod M lo hi η s = some ((some (some bit), upperStart m
+    (circuitBlock M lo hi η s).2 = period ∧
+      runPeriod M lo hi η s = some ((some (some bit), upperStart m
       (threshold (driveTap lo hi η s.control r).2)
       (snapshot lo η (move c r w) (Bool.not^[period - 11] true))), 0) := by
   let s := snapshot lo η c phase
@@ -2365,6 +2366,7 @@ theorem fullPeriod_regular_noPadding {m k : ℕ} (M : Machine m k) {lo hi η : �
   rw [ht] at h
   change runPeriod M lo hi η s = some ((some (some bit),
     upperStart m (_ && decide (_ = 0)) (snapshot lo η (move c r w) _)), 0) at h
+  refine ⟨cost, ?_⟩
   change runPeriod M lo hi η s = _
   dsimp only [s] at cost query h ⊢
   simpa only [cost, Nat.sub_self, decide_true, Bool.and_true, Option.isNone_some,
