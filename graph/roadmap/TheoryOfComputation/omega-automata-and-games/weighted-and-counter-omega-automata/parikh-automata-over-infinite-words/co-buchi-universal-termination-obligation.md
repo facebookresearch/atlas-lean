@@ -6,9 +6,9 @@ Guha, Jecker, Lehtinen and Zimmermann approach this question via *universal term
 
 ## Expansion
 
-The proof uses an increment line for each counter. Starting from a proposed nonterminating run with initial counter values $c_0,c_1$, it prefixes the line sequence with $c_0$ copies of an increment line for counter zero and $c_1$ copies of an increment line for counter one. These letters encode the proposed starting values; co-Büchi acceptance tests only the eventual tail.
+Appendix A.1 proposes the following construction for the direction from nontermination to co-Büchi nonemptiness. Assume there is an increment line for each counter. Given a nonterminating run starting with counter values $c_0,c_1$, prepend to its line sequence $c_0$ copies of an increment line for counter zero and then $c_1$ copies of an increment line for counter one. The resulting word is a candidate witness. The forward proof obligation is to obtain an accepted word whenever the machine has a nonterminating run from some configuration. The initial line and counter values in this implication are arbitrary.
 
-For the reverse direction, the task is to establish a reduction in which an accepted word yields a nonterminating run starting at some line with two **natural-number** counter values. The line and both values must describe a configuration of the machine, even though a finite initial segment of the word need not pass the checker.
+For the reverse direction, the task is to recover a nonterminating run from an accepted word. Its starting line and both **natural-number** counter values must form a configuration of the machine, even though a finite initial segment of the word need not pass the checker.
 
 ## Depends on
 
@@ -16,6 +16,10 @@ For the reverse direction, the task is to establish a reduction in which an acce
 - [Step errors in line-number traces of guarded two-counter machines](line-number-step-errors.md)
 - [A Parikh automaton checking the penultimate instruction](penultimate-instruction-checker.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

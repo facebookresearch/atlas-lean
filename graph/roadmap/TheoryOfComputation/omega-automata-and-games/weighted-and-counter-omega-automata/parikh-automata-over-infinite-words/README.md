@@ -15,7 +15,7 @@ Finite automata extended with vector counters checked against a semilinear set, 
 
 ## From safety to co-Büchi acceptance
 
-Safety checks every prefix of a word. Co-Büchi acceptance allows a finite initial segment of failed checks, so the question about the machine is no longer just whether its run from line zero with both counters zero is infinite.
+Safety checks every prefix of a word; co-Büchi acceptance allows a finite initial segment of failed checks. In [Theorem 13(4)](https://doi.org/10.4230/LIPIcs.FSTTCS.2022.40), Guha, Jecker, Lehtinen and Zimmermann report that nonemptiness for deterministic co-Büchi Parikh automata is undecidable. Their proposed reduction in Appendix A.1 starts from termination from **every** machine configuration, not just from line zero with zero counters. Its correctness remains a proof obligation.
 
 - [The co-Büchi reduction from universal termination](co-buchi-universal-termination-obligation.md)
 

@@ -1,6 +1,6 @@
 # Step errors in line-number traces of guarded two-counter machines
 
-A two-counter machine has lines $0,\ldots,k-1$, with a stop instruction on the last line. A configuration is a line number and two natural-number counters, initially $(0,0,0)$. An increment or decrement changes the indicated counter by one and advances to the next line; a decrement at zero leaves the counter at zero. A test branches to one of two lines according as the tested counter is zero or nonzero, without changing either counter. Stop has no successor. In a *decrement-guarded* machine, a decrement on line $j$ is entered only from the preceding test of that same counter: its zero branch skips to $j+1$ and its nonzero branch enters $j$.
+A two-counter machine has lines $0,\ldots,k-1$, with a stop instruction on the last line. A configuration is a line number and two natural-number counters, initially $(0,0,0)$. An increment or decrement changes the indicated counter by one and advances to the next line; a decrement at zero leaves the counter at zero. A test branches to one of two lines according as the tested counter is zero or nonzero, without changing either counter. Stop has no successor. In a *decrement-guarded* machine, the only transition into a decrement on line $j$ is the nonzero branch of the preceding test of that same counter; its zero branch skips to $j+1$.
 
 Let $w$ be a finite or infinite word of line numbers. A position $n$ with a following letter has a *step error* in the following cases:
 
@@ -13,6 +13,10 @@ This test uses all the letters through position $n$, whether or not the earlier 
 ## Depends on
 
 This node has no prerequisites.
+
+## Proof depends on
+
+None.
 
 ## Sources
 

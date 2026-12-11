@@ -6,6 +6,10 @@ Let $P=(\mathcal A,C)$ be a Parikh automaton with input alphabet $\Sigma$, accep
 
 - [Parikh automata and their transition vectors](parikh-automata-over-infinite-words.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Guha, I. Jecker, K. Lehtinen and M. Zimmermann, [“Parikh Automata over Infinite Words”](https://doi.org/10.4230/LIPIcs.FSTTCS.2022.40), FSTTCS 2022, §2, p. 40:4 (finite-word acceptance), and Appendix A, definition immediately before Lemma 21, p. 40:17.
