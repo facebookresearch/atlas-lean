@@ -97,7 +97,8 @@ zeros if `a=b=0`.
 Sources: R. Durrett, arXiv:1406.5876, (6.2)–(6.3); degenerate cases derived here. -/
 theorem reaction_eq_zero_iff (a b u : ℝ) : reaction a b u = 0 ↔
     u = 0 ∨ u = 1 ∨ a + (b - a) * u = 0 := by
-  simp only [reaction, mul_eq_zero, sub_eq_zero, or_assoc, eq_comm (a := 1)]
+  simp only [reaction, mul_eq_zero, sub_eq_zero, or_assoc]
+  rw [eq_comm (a := (1 : ℝ)) (b := u)]
 
 /-- **Endpoint slopes.** For any real `a,b`, the derivatives of the reaction at zero and one
 are `a` and `-b`, respectively.
@@ -215,7 +216,7 @@ theorem bistable_front {a b D : ℝ} (ha : a < 0) (hb : 0 < b) (hD : 0 < D) :
   let V := fun z : ℝ => -k * (U z * (1 - U z))
   have hU (z : ℝ) : HasDerivAt U (V z) z := by
     convert! (Real.hasDerivAt_sigmoid _).comp z ((hasDerivAt_id' z).const_mul (-k)) using 1
-    <;> simp [U, V, mul_comm]
+    simp [U, V, mul_comm]
   have hV (z : ℝ) : HasDerivAt V (-k * (V z * (1 - U z) + U z * -V z)) z :=
     ((hU z).fun_mul ((hU z).const_sub 1)).const_mul (-k)
   have hd : deriv U = V := funext fun z => (hU z).deriv
