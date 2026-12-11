@@ -32,8 +32,9 @@ its ordered list of $d$ left neighbors.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.5, Definition 11.5.1, p. 218 for the binary input alphabet;
-this definition also allows other alphabets. -/
+version of August 26, 2025, §11.5, Definition 11.5.1, p. 218, for the binary input alphabet and
+$c$-left-regular, $d$-right-regular ordered bipartite graphs; this definition also allows other
+alphabets and any ordered list of $d$ left neighbors at each right vertex. -/
 def amplify (neighbor : R → Fin d → L) (x : L → A) (v : R) : Fin d → A :=
   fun j ↦ x (neighbor v j)
 
