@@ -22,6 +22,7 @@ Let $n\ge1$, let $Q$ be a cell with [uniform law](../uniform-cell.md) $U_Q$, and
 - [Uniform Cell](../uniform-cell.md)
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
