@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Tests for the tangent-plane stability criterion
 
-Concrete two-component checks of `PhyslibExt.Chemistry.tangent_plane_stability` on a
+Concrete two-component checks of `WantedExt.Chemistry.tangent_plane_stability` on a
 non-degenerate interior feed with a linear molar Gibbs energy model. The linear model gives
 equality in both directions, so each direction of the equivalence is exercised on the same
 nontrivial feed with strictly positive, non-uniform amounts.
@@ -28,7 +28,7 @@ energy is below `g z`.
 
 public section
 
-open Chemistry.Amounts MathlibExt.SupportingGradient PhyslibExt.Chemistry
+open Chemistry.Amounts MathlibExt.SupportingGradient PhyslibExt.Chemistry WantedExt.Chemistry
 
 namespace PhyslibExtTest.Chemistry.TangentPlaneStability
 

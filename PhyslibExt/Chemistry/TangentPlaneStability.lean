@@ -411,6 +411,12 @@ private theorem reverse_direction {ι : Type*} [Fintype ι] [Nonempty ι]
     linarith
   linarith
 
+end PhyslibExt.Chemistry
+
+namespace WantedExt.Chemistry
+
+open PhyslibExt.Chemistry
+
 /-- At fixed temperature and pressure, let `g` be the finite, real-valued molar Gibbs energy
 of one phase model, neglecting interfacial energy. The closed composition simplex `S` includes
 boundary compositions. Strictly positive component amounts `n` give a relative-interior feed
@@ -448,4 +454,4 @@ public theorem tangent_plane_stability {ι : Type*} [Fintype ι] [Nonempty ι]
   · intro hsplit
     exact reverse_direction g n hn L hdiff hsplit
 
-end PhyslibExt.Chemistry
+end WantedExt.Chemistry
