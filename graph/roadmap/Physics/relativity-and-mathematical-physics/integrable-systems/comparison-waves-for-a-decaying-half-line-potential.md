@@ -6,7 +6,7 @@ $$
 w_\pm(x)=\exp\!\left(\pm i\int_0^x\sqrt{\lambda-q_2(y)}\,dy\right).
 $$
 
-The root is the usual complex square root; for all sufficiently large $y$ its argument is positive and the positive real root is taken.
+In this integral, for a real argument $t=\lambda-q_2(y)$ use the nonnegative real root when $t\ge0$ and $i\sqrt{-t}$ when $t<0$. Here $i^2=-1$ and $\exp z=\sum_{n=0}^\infty z^n/n!$.
 
 ## Depends on
 

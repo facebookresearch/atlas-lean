@@ -1,6 +1,6 @@
 # Wronskian of the positive-energy comparison waves
 
-For the comparison waves $w_-$ and $w_+$ at energy $\lambda>0$, take their Wronskian in that order. On a sufficiently far tail of the positive half-line it satisfies
+For the two comparison waves at $\lambda>0$, let $W(w_-,w_+)=w_-w_+'-w_-'w_+$, with derivatives taken in the real spatial variable. For all sufficiently large $x$,
 
 $$
 w_-(x)w_+'(x)-w_-'(x)w_+(x)=2i\sqrt{\lambda-q_2(x)}\ne0.
@@ -9,7 +9,6 @@ $$
 ## Depends on
 
 - [Comparison waves for a decaying half-line potential](comparison-waves-for-a-decaying-half-line-potential.md)
-- [Wronskian](../../../Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on

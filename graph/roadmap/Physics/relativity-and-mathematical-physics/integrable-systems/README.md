@@ -5,10 +5,6 @@ Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarch
 - [Lax pairs and isospectral evolution](lax-pair-and-isospectral-flow.md)
 - [KdV Lax pair and Magri bi-Hamiltonian hierarchy](kdv-lax-pair-and-gardner-bi-hamiltonian-structure.md)
 - [Jost solutions and scattering data for 1D Schrödinger operators](jost-solutions-and-scattering-data-for-1d-schrodinger.md)
-- [Comparison waves for a decaying half-line potential](comparison-waves-for-a-decaying-half-line-potential.md)
-- [Wronskian of the positive-energy comparison waves](wronskian-of-the-positive-energy-comparison-waves.md)
-- [Error of the comparison waves in the Schrödinger equation](error-of-the-comparison-waves.md)
-- [Positive-energy solutions with modified wave asymptotics](positive-energy-solutions-with-modified-wave-asymptotics.md)
 - [Gel'fand–Levitan–Marchenko inverse scattering theorem](gelfand-levitan-marchenko-integral-equation.md)
 - [Inverse scattering transform and N-soliton solutions of KdV](inverse-scattering-transform-and-n-soliton-kdv.md)
 - [Classical r-matrix and Sklyanin Poisson brackets](classical-r-matrix-and-sklyanin-poisson-bracket.md)
@@ -17,3 +13,10 @@ Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarch
 - [Coordinate Bethe ansatz for the XXX Heisenberg spin chain](coordinate-bethe-ansatz-for-xxx-heisenberg-chain.md)
 - [Algebraic Bethe ansatz and Baxter's T–Q relation](algebraic-bethe-ansatz-and-baxter-tq-relation.md)
 - [Yang–Yang thermodynamic Bethe ansatz for the Lieb–Liniger Bose gas](thermodynamic-bethe-ansatz-and-yang-yang-equation.md)
+
+## Related half-line Schrödinger asymptotics
+
+- [Comparison waves for a decaying half-line potential](comparison-waves-for-a-decaying-half-line-potential.md)
+- [Wronskian of the positive-energy comparison waves](wronskian-of-the-positive-energy-comparison-waves.md)
+- [Error of the comparison waves in the Schrödinger equation](error-of-the-comparison-waves.md)
+- [Positive-energy solutions with modified wave asymptotics](positive-energy-solutions-with-modified-wave-asymptotics.md)
