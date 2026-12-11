@@ -29,10 +29,10 @@ Exercise 7.9, p. 277, for the query. The list and product types are its Lean rep
 def outputBitQuery (F : List Bool → List Bool) (q : List Bool × ℕ × Bool) : Bool :=
   bif q.2.2 then decide (q.2.1 < (F q.1).length) else (F q.1)[q.2.1]?.getD false
 
-/-- **A binary string function is computable if and only if its Boolean output query is
-computable.** For every total function $F$ on finite binary strings, the single query on
-$(x,i,\sigma)$ returns bit $i$ of $F(x)$ in false mode and its in-range flag in true mode, with
-indices starting at zero and both modes returning false out of range.
+/-- **Computability through output-bit queries.** A binary string function is computable if and only
+if its Boolean output query is computable. For every total function $F$ on finite binary strings,
+the single query on $(x,i,\sigma)$ returns bit $i$ of $F(x)$ in false mode and its in-range flag in
+true mode, with indices starting at zero and both modes returning false out of range.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
 <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, Exercise 7.9, p. 277 (equivalence), and
