@@ -30,9 +30,9 @@ is eventually in $B\subseteq Y$. Suppose $g(y)\to c$ as $y$ approaches $b$ withi
 $B\setminus\{b\}$. Then $g\circ f$ tends to $c$ along the filter if and only if either
 $g(b)=c$ or $f$ eventually avoids $b$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercises 3.1.9 and 3.1.14,
-pp. 120–121, https://www.jirka.org/ra/. The exercises give a sufficient condition and
-ask for a failure example. The exact filter criterion is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercises 3.1.9 and 3.1.14, pp. 120–121, https://www.jirka.org/ra/. The exercises ask for
+a sufficient condition and a failure example. The exact filter criterion is derived here. -/
 theorem tendsto_comp_punctured_iff {X Y Z : Type*} [TopologicalSpace Y] [TopologicalSpace Z]
     [T1Space Z] {l : Filter X} {B : Set Y} {b : Y} {c : Z} {f : X → Y} {g : Y → Z}
     (hf : Tendsto f l (𝓝[B] b)) (hg : Tendsto g (𝓝[B \ {b}] b) (𝓝 c)) :
@@ -61,9 +61,9 @@ tends to $c$ as $y$ approaches $b$ within $B\setminus\{b\}$. Assume $g(b)=c$ if 
 Then $g(f(x))$ tends to $c$ as $x$ approaches $a$ within $A\setminus\{a\}$. Neither
 approach point is required to be a cluster point.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.9, p. 120,
-https://www.jirka.org/ra/. The exercise assumes that both approach points are cluster
-points; the formulation without those hypotheses is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercise 3.1.9, p. 120, https://www.jirka.org/ra/. The exercise assumes that both approach
+points are cluster points; the formulation without those hypotheses is derived here. -/
 theorem tendsto_comp_real_of_mapsTo_of_value_at_intermediate {A B : Set ℝ} {a b c : ℝ}
     {f g : ℝ → ℝ} (hmap : MapsTo f A B) (hf : Tendsto f (𝓝[A \ {a}] a) (𝓝 b))
     (hg : Tendsto g (𝓝[B \ {b}] b) (𝓝 c)) (hval : b ∈ B → g b = c) :
@@ -81,8 +81,8 @@ $f(A)\subseteq B$ for real functions $f,g$. If $f(x)\to b$ as $x\to a$ through
 $A\setminus\{a\}$ and $g(y)\to c$ as $y\to b$ through $B\setminus\{b\}$, with $g(b)=c$
 whenever $b\in B$, then $g(f(x))\to c$ as $x\to a$ through $A\setminus\{a\}$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.9, p. 120,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercise 3.1.9, p. 120, https://www.jirka.org/ra/. -/
 theorem tendsto_comp_real_of_value_at_intermediate {A B : Set ℝ} {a b c : ℝ} {f g : ℝ → ℝ}
     (_ha : AccPt a (𝓟 A)) (_hb : AccPt b (𝓟 B))
     (hmap : MapsTo f A B) (hf : Tendsto f (𝓝[A \ {a}] a) (𝓝 b))
@@ -95,9 +95,9 @@ There are real functions $f,g$ that both tend to zero as their argument tends to
 through nonzero reals, such that $g(0)\ne0$ and $g\circ f$ does not tend to zero in the
 same punctured limit.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.14, p. 121,
-https://www.jirka.org/ra/. This answers the exercise with both approach points and
-the proposed limit equal to zero. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercise 3.1.14, p. 121, https://www.jirka.org/ra/. The particular functions and the
+choice of zero for the approach points and the proposed limit are derived here. -/
 theorem exists_punctured_limits_not_tendsto_comp :
     ∃ f g : ℝ → ℝ, Tendsto f (𝓝[≠] 0) (𝓝 0) ∧ Tendsto g (𝓝[≠] 0) (𝓝 0) ∧
       g 0 ≠ 0 ∧ ¬ Tendsto (g ∘ f) (𝓝[≠] 0) (𝓝 0) := by
