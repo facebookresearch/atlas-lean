@@ -339,10 +339,11 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 
 variable {X : Type} [Fintype X] [DecidableEq X]
 
-/-- An unrooted phylogenetic tree in split coordinates on a finite label set: each edge is
-represented by both nonempty sides, pendant sides are included, and all splits are compatible.
-Binary resolution is not required. These coordinates specify a label-preserving isomorphism
-class and impose no known order on a second tree.
+/-- A family of oriented split sides on a finite label set: every member is nonempty, its
+complement is a member, every singleton is present, and the splits are pairwise compatible.
+When there are at least two labels, such a family specifies an unrooted phylogenetic tree up
+to label-fixing isomorphism. It need not be binary and its order is not supplied. The predicate
+itself also makes sense on smaller label sets; no tree interpretation there is asserted.
 Sources: Semple and Steel, *Phylogenetics* (2003), Theorem 3.1.4 (splits-equivalence theorem);
 van Iersel and Moulton, arXiv:1701.08982, §2 and proof of Theorem 1. -/
 def IsTreeSystem (T : Finset (Finset X)) : Prop :=
