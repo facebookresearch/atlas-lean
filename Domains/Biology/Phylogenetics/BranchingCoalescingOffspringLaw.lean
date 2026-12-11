@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Analytic.OfScalars
-public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.Meromorphic.NormalForm
+import Mathlib.Analysis.Meromorphic.IsolatedZeros
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Topology.Order.DenselyOrdered
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
@@ -51,14 +52,23 @@ one per lineage; the merge rate is `2β` per unordered pair of the same color.
 Sources: Bienvenu and Duchamps, *A branching process with coalescence to model random
 phylogenetic networks*, arXiv:2211.02407v2, §1.2. -/
 structure Rates where
-  /-- Death rate per lineage. -/
+  /-- Positive death rate per lineage.
+  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   death : ℝ
-  /-- Half the merge rate per unordered pair of the same color. -/
+  /-- Positive half-rate of merging per unordered same-color pair.
+  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   coal : ℝ
-  /-- Mutation rate per lineage. -/
+  /-- Positive rate of mutation to a previously unseen color, per lineage.
+  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   mutation : ℝ
+  /-- The death rate is strictly positive.
+  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   death_pos : 0 < death
+  /-- The same-color pair coalescence parameter is strictly positive.
+  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   coal_pos : 0 < coal
+  /-- The mutation rate is strictly positive.
+  Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2. -/
   mutation_pos : 0 < mutation
 
 namespace Rates
@@ -588,7 +598,7 @@ private theorem radius_bound (k : ℕ) (R : NNReal)
 color's offspring PGF at the origin is strictly greater than one.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-theorem one_lt_offspring_radius : 1 < (r.offspringSeries 0).radius := by
+private theorem one_lt_offspring_radius : 1 < (r.offspringSeries 0).radius := by
   obtain ⟨ε, hε, hi⟩ := r.exists_exponential_moment
   let R : NNReal := ⟨Real.exp ε, (Real.exp_pos _).le⟩
   have hR : (1 : NNReal) < R := by change (1 : ℝ) < Real.exp ε; exact Real.one_lt_exp_iff.mpr hε
@@ -717,18 +727,6 @@ private theorem disk_extension (R : NNReal) :
     | succ d ih => exact hstep k (ih (k + 1) (by omega))
   exact hdown K 0 (Nat.zero_add _)
 
-/-- For positive `α, β, μ` and every finite radius `R`, the offspring generating function has a
-meromorphic continuation on the disk of radius `R` about zero, agreeing with the offspring
-probability generating function on the real unit interval.
-
-Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
-    ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : unitInterval,
-      F (z : ℂ) = (pgf id (r.offspring 0).toMeasure z : ℂ) := by
-  obtain ⟨F, hm, he⟩ := r.disk_extension R
-  exact ⟨F, hm, fun z => (he z z.2.1 (r.gfTerm_summable 0 z.2)).trans
-    (congrArg ((↑) : ℝ → ℂ) (r.pgf_eq_gen 0 z.2).symm)⟩
-
 private def markedComb : ℕ → Excursion
   | 0 => .down false
   | n + 1 => .up (.down true) (markedComb n)
@@ -765,7 +763,7 @@ has probability bounded below by a positive constant times a positive geometric 
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5; geometric lower bound derived
 here from the marked transition probabilities of §2.1. -/
-theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := by
+private theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := by
   let a := r.weight (.down false) 0
   let q := r.weight (.down true) 1 / (1 + r.rho 0)
   have ha : 0 < a := by
@@ -851,7 +849,7 @@ meromorphic continuation with a pole at the positive real point `R`. Agreement i
 sum of the offspring power series on the nonnegative real interval below `R`.
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
-theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
+private theorem pole_on_disks : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
     ∀ A : NNReal, R < A → ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 A) ∧
       (∀ x : NNReal, x < R → F (x : ℂ) = (r.offspringSeries 0).sum (x : ℂ)) ∧
       meromorphicOrderAt F (R : ℂ) < 0 := by
@@ -889,8 +887,82 @@ theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.off
     mul_nonneg (r.weight_nonneg _ _) (pow_nonneg x.2 _)
   have he := hmatch y x.2 hs
   change r.partialG d 0 y ≤ ‖F (y : ℂ)‖
-  rw [he, Complex.norm_real, Real.norm_of_nonneg (tsum_nonneg hn)]
+  rw [he, Complex.norm_real, Real.norm_of_nonneg (show 0 ≤ r.gen 0 y from tsum_nonneg hn)]
   exact hs.sum_le_tsum _ (fun t _ => hn t)
+
+-- Agreement on a short positive real interval determines meromorphic germs throughout a disk.
+private theorem same_germ {b : ℝ} (hb : 0 < b) {F G : ℂ → ℂ}
+    (hF : MeromorphicOn F (Metric.ball 0 b)) (hG : MeromorphicOn G (Metric.ball 0 b))
+    (he : ∀ᶠ x : ℝ in 𝓝[>] 0, F (x : ℂ) = G x) {z : ℂ} (hz : z ∈ Metric.ball 0 b) :
+    F =ᶠ[𝓝[≠] z] G := by
+  have h0 : (0 : ℂ) ∈ Metric.ball 0 b := Metric.mem_ball_self hb
+  have ht : Tendsto ((↑) : ℝ → ℂ) (𝓝[>] 0) (𝓝[≠] 0) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    refine ⟨Complex.continuous_ofReal.continuousWithinAt, ?_⟩
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    exact Complex.ofReal_ne_zero.mpr (show 0 < x from hx).ne'
+  have hfg : F =ᶠ[𝓝[≠] 0] G := ((hF 0 h0).frequently_eq_iff_eventuallyEq (hG 0 h0)).1 <| by
+    intro hneg
+    exact he.frequently (ht.eventually hneg)
+  have ho : meromorphicOrderAt (F - G) 0 = ⊤ := meromorphicOrderAt_eq_top_iff.2
+    (hfg.mono fun y hy => sub_eq_zero.mpr hy)
+  have hz' := (hF.sub hG).meromorphicOrderAt_eq_top_of_isPreconnected
+    (convex_ball (0 : ℂ) b).isPreconnected h0 hz ho
+  exact (meromorphicOrderAt_eq_top_iff.1 hz').mono fun y hy => sub_eq_zero.mp hy
+
+/-- For strictly positive death, coalescence and mutation rates `α, β, μ`, let `p` be the
+complex power series with coefficients `P(M = n)` of the founding color's offspring count.
+There is a finite real `R > 1` equal to its convergence radius and a single meromorphic function
+on the complex plane that equals the sum of `p` on `|z| < R` and has a pole at `z = R`.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
+theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
+    ∃ F : ℂ → ℂ, Meromorphic F ∧ Set.EqOn F (r.offspringSeries 0).sum (Metric.ball 0 R) ∧
+      meromorphicOrderAt F (R : ℂ) < 0 := by
+  classical
+  obtain ⟨R, h1, hRad, h⟩ := r.pole_on_disks
+  let b (a : NNReal) := R + 1 + a
+  have hb (a : NNReal) : R < b a := (lt_add_one R).trans_le (le_add_of_nonneg_right a.2)
+  have hp : 0 < (R : ℝ) := lt_trans zero_lt_one (show (1 : ℝ) < R from h1)
+  let U (a : NNReal) := Metric.ball (0 : ℂ) (b a : ℝ)
+  choose g hg he hPole using fun a => h (b a) (hb a)
+  let S := (r.offspringSeries 0).sum
+  have hreal (a : NNReal) : ∀ᶠ x : ℝ in 𝓝[>] 0, g a x = S x := by
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hp)] with x hx hxR
+    exact he a ⟨x, le_of_lt hx⟩ hxR
+  have hnorm (z : ℂ) : z ∈ U ‖z‖₊ := by
+    change dist z 0 < (b ‖z‖₊ : ℝ)
+    simp only [dist_zero_right, b, NNReal.coe_add, NNReal.coe_one, coe_nnnorm]
+    linarith
+  let F (z : ℂ) := toMeromorphicNFAt (g ‖z‖₊) z z
+  have hloc (a : NNReal) {x : ℂ} (hx : x ∈ U a) :
+      F =ᶠ[𝓝 x] toMeromorphicNFOn (g a) (U a) := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds hx] with z hz
+    let D := min (b a : ℝ) (b ‖z‖₊ : ℝ)
+    have hpos : 0 < D := lt_min (hp.trans (hb a)) (hp.trans (hb ‖z‖₊))
+    have hboth := same_germ hpos ((hg ‖z‖₊).mono_set (Metric.ball_subset_ball (min_le_right ..)))
+      ((hg a).mono_set (Metric.ball_subset_ball (min_le_left ..)))
+      ((hreal ‖z‖₊).trans (hreal a).symm)
+      (show z ∈ Metric.ball (0 : ℂ) D from lt_min hz (hnorm z))
+    exact (toMeromorphicNFAt_eventuallyEq_nhds_congr hboth).eq_of_nhds.trans
+      (toMeromorphicNFOn_eq_toMeromorphicNFAt (hg a) hz).symm
+  have hmer (x : ℂ) : MeromorphicAt F x := (hg ‖x‖₊ x (hnorm x)).congr
+    (((hloc _ (hnorm x)).filter_mono nhdsWithin_le_nhds).trans
+      ((hg _).toMeromorphicNFOn_eq_self_on_nhdsNE (hnorm x))).symm
+  refine ⟨R, h1, hRad, F, hmer, ?_, ?_⟩
+  · have hS : AnalyticOnNhd ℂ S (Metric.ball 0 R) := by
+      rw [← Metric.eball_coe, hRad]
+      exact (r.offspringSeries 0).analyticOnNhd
+    intro x hx
+    have hgerm := same_germ hp ((hg ‖x‖₊).mono_set (Metric.ball_subset_ball (hb _).le))
+      hS.meromorphicOn (hreal ‖x‖₊) hx
+    exact (toMeromorphicNFAt_eventuallyEq_nhds_congr hgerm).eq_of_nhds.trans
+      (congrFun (toMeromorphicNFAt_eq_self.mpr (hS x hx).meromorphicNFAt) x)
+  · have hx := hnorm (R : ℂ)
+    have hh := ((hloc _ hx).filter_mono nhdsWithin_le_nhds).trans
+      ((hg _).toMeromorphicNFOn_eq_self_on_nhdsNE hx)
+    rw [meromorphicOrderAt_congr hh]
+    exact hPole _
 
 end Rates
 
