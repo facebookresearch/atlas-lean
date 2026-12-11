@@ -321,6 +321,16 @@ private theorem emb_insert {X : Type} (A : Diagram X) (u v : A.graph.Vertex) :
   exact ⟨Function.Embedding.refl _, Function.Embedding.some, fun _ => rfl,
     fun _ => Or.inl ⟨rfl, rfl⟩⟩
 
+private theorem optionMap_apply' {α β : Type*} (e : α ↪ β) (x : Option α) :
+    e.optionMap x = x.map e := rfl
+
+private theorem trans_apply' {α β γ : Type*} (e : α ↪ β) (f : β ↪ γ) (x : α) :
+    (e.trans f) x = f (e x) := rfl
+
+private theorem some_apply' {α : Type*} (x : α) : Function.Embedding.some x = some x := rfl
+
+attribute [local simp] optionMap_apply' trans_apply' some_apply' Equiv.toEmbedding_apply
+
 -- Subdividing an edge outside the embedded image needs no change in the source. If the edge is
 -- in the image, subdivide its preimage once. The two segment names are interchanged if the
 -- embedding reverses the chosen edge.
@@ -343,25 +353,25 @@ private theorem emb_subdivide {X : Type} {A B : Diagram X} (h : A.SubgraphEmbedd
         by_cases ht : t = a
         · subst t
           left
-          simpa [Diagram.subdivide, Function.Embedding.optionMap] using h₁
+          simpa [Diagram.subdivide] using h₁
         · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
-          simpa [Diagram.subdivide, Function.Embedding.optionMap, ht, ht'] using he t
+          simpa [Diagram.subdivide, ht, ht'] using he t
     · let perm := Equiv.swap (none : Option B.graph.Edge) (some (e a))
       refine ⟨v.optionMap, e.optionMap.trans perm.toEmbedding, labs, ?_⟩
       intro t
       cases t with
       | none =>
         right
-        simpa [Diagram.subdivide, Function.Embedding.optionMap, perm] using h₂
+        simpa [Diagram.subdivide, perm] using h₂
       | some t =>
         by_cases ht : t = a
         · subst t
           right
-          simpa [Diagram.subdivide, Function.Embedding.optionMap, perm] using h₁
+          simpa [Diagram.subdivide, perm] using h₁
         · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
           have hs : perm (some (e t)) = some (e t) :=
             Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using ht')
-          simpa [Diagram.subdivide, Function.Embedding.optionMap, ht, ht', hs] using he t
+          simpa [Diagram.subdivide, ht, ht', hs] using he t
   · refine ⟨A, Or.inl rfl, v.trans Function.Embedding.some, e.trans Function.Embedding.some,
       fun x => congrArg some (hl x), fun a => ?_⟩
     have ha : e a ≠ b := fun hh => hb ⟨a, hh⟩
