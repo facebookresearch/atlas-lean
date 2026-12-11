@@ -75,9 +75,8 @@ lemma fbd_decay_of_wired_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p 
             (innerEdgeLE d (Nat.le_add_right N k) eb)
           - edgeMargProb (wiredFkProb (boxGraph d (N + k)) (boxBoundary d (N + k)) p 2)
             (innerEdgeLE d (Nat.le_add_right N k) eb')) atTop (𝓝 0) :=
-  by
-  simpa [hdens] using
-    (dfi_wired_density_eq_limit N eb hp hp1).sub (dfi_wired_density_eq_limit N eb' hp hp1)
+  (tendsto_sub_nhds_zero_iff_eq (dfi_wired_density_eq_limit N eb hp hp1)
+    (dfi_wired_density_eq_limit N eb' hp hp1)).mpr hdens
 
 lemma fbd_decay_of_free_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p : ℝ}
     (hp : 0 < p) (hp1 : p < 1)
@@ -88,9 +87,8 @@ lemma fbd_decay_of_free_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p :
             (innerEdgeLE d (Nat.le_add_right N k) eb)
           - edgeMargProb (fkProb (boxGraph d (N + k)) p 2)
             (innerEdgeLE d (Nat.le_add_right N k) eb')) atTop (𝓝 0) :=
-  by
-  simpa [hdens] using
-    (dfi_free_density_eq_limit N eb hp hp1).sub (dfi_free_density_eq_limit N eb' hp hp1)
+  (tendsto_sub_nhds_zero_iff_eq (dfi_free_density_eq_limit N eb hp hp1)
+    (dfi_free_density_eq_limit N eb' hp hp1)).mpr hdens
 
 lemma fbd_decay_cross_of_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p : ℝ}
     (hp : 0 < p) (hp1 : p < 1)
@@ -101,9 +99,8 @@ lemma fbd_decay_cross_of_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p 
             (innerEdgeLE d (Nat.le_add_right N k) eb)
           - edgeMargProb (fkProb (boxGraph d (N + k)) p 2)
             (innerEdgeLE d (Nat.le_add_right N k) eb')) atTop (𝓝 0) :=
-  by
-  simpa [hdens] using
-    (dfi_wired_density_eq_limit N eb hp hp1).sub (dfi_free_density_eq_limit N eb' hp hp1)
+  (tendsto_sub_nhds_zero_iff_eq (dfi_wired_density_eq_limit N eb hp hp1)
+    (dfi_free_density_eq_limit N eb' hp hp1)).mpr hdens
 
 /-! ## B. Symmetries and continuity points -/
 
@@ -226,15 +223,9 @@ lemma fbd_decay_iff_wired_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p
           - edgeMargProb (wiredFkProb (boxGraph d (N + k)) (boxBoundary d (N + k)) p 2)
             (innerEdgeLE d (Nat.le_add_right N k) eb')) atTop (𝓝 0))
       ↔ wiredEdgeDensity d 2 (edgeIncl d N eb) p
-          = wiredEdgeDensity d 2 (edgeIncl d N eb') p := by
-  constructor
-  · intro hdecay
-    have hsub := (dfi_wired_density_eq_limit N eb hp hp1).sub
-      (dfi_wired_density_eq_limit N eb' hp hp1)
-    have := tendsto_nhds_unique hsub hdecay
-    linarith [this]
-  · intro hdens
-    exact fbd_decay_of_wired_density_eq N eb eb' hp hp1 hdens
+          = wiredEdgeDensity d 2 (edgeIncl d N eb') p :=
+  tendsto_sub_nhds_zero_iff_eq (dfi_wired_density_eq_limit N eb hp hp1)
+    (dfi_wired_density_eq_limit N eb' hp hp1)
 
 lemma fbd_decay_iff_free_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p : ℝ}
     (hp : 0 < p) (hp1 : p < 1) :
@@ -244,15 +235,9 @@ lemma fbd_decay_iff_free_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p 
           - edgeMargProb (fkProb (boxGraph d (N + k)) p 2)
             (innerEdgeLE d (Nat.le_add_right N k) eb')) atTop (𝓝 0))
       ↔ freeEdgeDensity d 2 (edgeIncl d N eb) p
-          = freeEdgeDensity d 2 (edgeIncl d N eb') p := by
-  constructor
-  · intro hdecay
-    have hsub := (dfi_free_density_eq_limit N eb hp hp1).sub
-      (dfi_free_density_eq_limit N eb' hp hp1)
-    have := tendsto_nhds_unique hsub hdecay
-    linarith [this]
-  · intro hdens
-    exact fbd_decay_of_free_density_eq N eb eb' hp hp1 hdens
+          = freeEdgeDensity d 2 (edgeIncl d N eb') p :=
+  tendsto_sub_nhds_zero_iff_eq (dfi_free_density_eq_limit N eb hp hp1)
+    (dfi_free_density_eq_limit N eb' hp hp1)
 
 lemma fbd_wired_density_translation_inv (v x y : Site d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (N : ℕ) (hx : x ∈ box d N) (hy : y ∈ box d N)
@@ -303,15 +288,7 @@ lemma fbd_wired_density_eq_of_offCentreCarrier (N : ℕ) (v : Site d)
             (wiredFkProb (fvs_transBoxGraph d (N + k) v) (fvs_transBoxBoundary d (N + k) v) p 2)
             (Sym2.map (fvs_transEquiv d (N + k) v) (innerEdgeLE d (Nat.le_add_right N k) eb')))
       atTop (𝓝 0) := hcarrier
-  have hsum := hdiff.add hT
-  simp only [zero_add] at hsum
-  have hcong : Tendsto (fun k =>
-      edgeMargProb (wiredFkProb (boxGraph d (N + k)) (boxBoundary d (N + k)) p 2)
-          (innerEdgeLE d (Nat.le_add_right N k) eb'))
-      atTop (𝓝 (wiredEdgeDensity d 2 (edgeIncl d N eb) p)) := by
-    refine hsum.congr (fun k => ?_)
-    ring
-  exact (tendsto_nhds_unique hC' hcong).symm
+  exact ((tendsto_sub_nhds_zero_iff_eq hC' hT).mp hdiff).symm
 
 end FK
 
