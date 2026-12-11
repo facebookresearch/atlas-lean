@@ -143,7 +143,8 @@ private lemma forms_criterion (n : ℕ) (hn : 3 ≤ n)
 /-- **Rabinowitsch's criterion.** For $p=4n-1\ge11$ prime, the quadratic field of radicand
 $-p$ has class number one if and only if $k^2+k+n$ is prime for every $0\le k\le n-2$.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23, 2022, Chapter 3
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23,
+2022, Chapter 3
 §3, Exercise 8(a), p. 84, <https://sites.google.com/view/mattbakermath/publications>.
 The reduced-form proof is derived here. -/
 public theorem rabinowitsch_prime_values (hK : finrank ℚ K = 2) {p n : ℕ} (hp : p.Prime)
