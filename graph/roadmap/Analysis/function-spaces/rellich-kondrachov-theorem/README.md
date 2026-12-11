@@ -13,3 +13,4 @@
 - [Rellich–Kondrachov, closedness form](is-closed-rellich-ball.md)
 - [Rellich–Kondrachov, compactness form](is-compact-rellich-ball.md)
 - [Rellich–Kondrachov, sequential form](exists-subseq-tendsto-of-mem-rellich-bal.md)
+- [Sobolev embeddings on extension domains](sobolev-embeddings-on-extension-domains/README.md)
