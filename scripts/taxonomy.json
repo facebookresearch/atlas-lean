@@ -2561,6 +2561,7 @@
   "WantedExt/TheoryOfComputation/BinPackingApproximationWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/BilinearSystemsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/BitBlastingWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
+  "WantedExt/TheoryOfComputation/BlackBoxGroupsWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/BlindAlternatingFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/BlockOfOnesWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/BlumUnion": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "The McCreight–Meyer union theorem"},
