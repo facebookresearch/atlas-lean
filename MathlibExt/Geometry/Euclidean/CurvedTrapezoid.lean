@@ -36,9 +36,9 @@ noncomputable def curvedTrapezoid (θ : ℝ) : Set ℂ :=
   (Complex.re ⁻¹' Ioo 0 1 ∩ Complex.im ⁻¹' Ioo 0 (Real.sin θ)) ∩
     (ball 0 1 ∩ ball 1 1)
 
-/-- **Critical arc.** The closed arc of the unit circle centered at the origin from `(1, 0)`
-to `(cos θ, sin θ)` is parametrized by `(cos t, sin t)` for `0 ≤ t ≤ θ`. For the curved
-trapezoid angles it is on the boundary, not in the open trapezoid.
+/-- **Critical arc.** The image of `[0, θ]` under `t ↦ (cos t, sin t)`, defined for every real
+`θ`. For `π/4 ≤ θ < π/3` it is the closed arc of the unit circle centered at the origin from
+`(1, 0)` to `(cos θ, sin θ)`.
 
 Source: J. Li and W. Zhan, *Almost All Even Yao-Yao Graphs Are Spanners*, ESA 2016, §2,
 Definition 5 and Figure 2, pp. 62:5–62:6, <https://doi.org/10.4230/LIPIcs.ESA.2016.62>. -/
@@ -134,8 +134,9 @@ theorem criticalArc_subset_frontier {θ : ℝ} (hθ₀ : Real.pi / 4 ≤ θ) (h�
     (segment_subset_closure_openSegment (right_mem_segment ℝ a z)), fun hz => ?_⟩
   exact (mem_ball.mp hz.2.1).ne (by simpa only [dist_zero_right] using hnorm)
 
-/-- A Euclidean similarity carries the critical arc into the boundary of the corresponding
-copy of the open trapezoid (derived here by transporting the boundary through a homeomorphism). -/
+/-- For `π/4 ≤ θ < π/3`, a Euclidean similarity carries the critical arc into the boundary of
+the corresponding copy of the open trapezoid (derived here by transporting the boundary through
+a homeomorphism). -/
 theorem criticalArcImage_subset_frontier {θ : ℝ} (hθ₀ : Real.pi / 4 ≤ θ)
     (hθ₁ : θ < Real.pi / 3) (e : DilationEquiv ℂ ℂ) :
     criticalArcImage θ e ⊆ frontier (e '' curvedTrapezoid θ) := by
