@@ -18,8 +18,7 @@ Inside each member of a countable basis we reserve two compact sets of positive 
 for each side of a partition. All the compact sets avoid the rationals, so any finite union
 still leaves room in each nonempty open set for the next reservation.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.25–4.26, pp. 113–114
-(https://measure.axler.net/).
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 -/
 
 public section
@@ -32,9 +31,7 @@ namespace Real
 $U\subseteq\mathbb R$ and a countable set $D\subseteq\mathbb R$, there is a compact subset
 of $U\setminus D$ of positive Lebesgue measure.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.26 (inside the proof of
-4.25), p. 114 (https://measure.axler.net/); the book asks for a closed subset avoiding the
-rationals, and the compact form avoiding any countable set is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_compact_pos_subset_sdiff_countable {U D : Set ℝ} (ho : IsOpen U)
     (hne : U.Nonempty) (hD : D.Countable) : ∃ K ⊆ U \ D, IsCompact K ∧ 0 < volume K := by
   apply (ho.measurableSet.diff hD.measurableSet).exists_lt_isCompact
@@ -80,9 +77,7 @@ private lemma exists_extension (S : Reservation) (U : Set ℝ) (ho : IsOpen U) (
 sets $K_n\subseteq\mathbb R$ such that every nonempty open set has positive Lebesgue measure
 both inside and outside $\bigcup_n K_n$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, proof of 4.25, p. 114
-(https://measure.axler.net/); the book builds the set for bounded open intervals, and the
-version for all nonempty open sets is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_compact_seq_splitting_open :
     ∃ K : ℕ → Set ℝ, (∀ n, IsCompact (K n)) ∧ ∀ U : Set ℝ, IsOpen U → U.Nonempty →
       0 < volume (U ∩ ⋃ n, K n) ∧ 0 < volume (U \ ⋃ n, K n) := by
@@ -118,8 +113,7 @@ theorem exists_compact_seq_splitting_open :
 set $E\subseteq\mathbb R$ such that for every $a<b$, the Lebesgue measure of
 $E\cap(a,b)$ is positive and strictly less than the length of $(a,b)$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.25, p. 113
-(https://measure.axler.net/). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_borel_inter_Ioo_pos_lt : ∃ E : Set ℝ, MeasurableSet E ∧ ∀ a b : ℝ, a < b →
     0 < volume (E ∩ Ioo a b) ∧ volume (E ∩ Ioo a b) < volume (Ioo a b) := by
   obtain ⟨K, hc, hsplit⟩ := exists_compact_seq_splitting_open
@@ -138,8 +132,7 @@ theorem exists_borel_inter_Ioo_pos_lt : ∃ E : Set ℝ, MeasurableSet E ∧ ∀
 Borel subset $E$ of the real line such that every real function equal to $\mathbf 1_E$
 Lebesgue almost everywhere is discontinuous everywhere.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, the paragraph before 4.25,
-p. 113 (https://measure.axler.net/). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_borel_indicator_ae_nowhere_continuous :
     ∃ E : Set ℝ, MeasurableSet E ∧ ∀ g : ℝ → ℝ, g =ᵐ[volume] E.indicator 1 →
       ∀ x, ¬ ContinuousAt g x := by
