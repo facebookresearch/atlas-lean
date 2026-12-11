@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMi
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
+public import MathlibExt.Combinatorics.Enumerative.FixedPointExclusion
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
@@ -1109,29 +1110,6 @@ public theorem_wanted fixedPointsPerm_excedance_cycle_sum_neg {R : Type*} [CommR
         (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ),
         x ^ excedanceCount n σ * (-(s : R)) ^ cycleQuotientCount σ =
       (-1) ^ s * (s : R) ^ n * x ^ (n - s)
-
-/-- **Signed excedance–cycle sum over s-fixed-points permutations, cycle weight -s-1.** Let
-$s \le n$ be natural numbers. Call a permutation $\sigma$ of $\{0, \dots, n-1\}$ an
-$s$-fixed-points permutation if every fixed point of $\sigma$ is less than $s$ and any two points
-less than $s$ in the same cycle of $\sigma$ are equal. Write $e(\sigma)$ for the number of $i$
-with $\sigma(i) > i$ and $c(\sigma)$ for the number of cycles of $\sigma$, fixed points included.
-Then, summing over the $s$-fixed-points permutations $\sigma$ of $\{0, \dots, n-1\}$, the sum
-$S = \sum_{\sigma} x^{e(\sigma)} (-s-1)^{c(\sigma)}$ in the polynomial ring $\mathbb{Z}[x]$
-satisfies
-$$(x - 1) S = (-1)^s (s+1)^s \left(x (s x + 1)^{n-s} - (s+1)^{n-s} x^{n-s}\right).$$
-
-This is the paper's formula with the denominator $x - 1$ cleared.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 61 (`jis-2025-25.5.7-cor-61`). -/
-public theorem_wanted fixedPointsPerm_excedance_cycle_sum_neg_succ (n s : ℕ) (hn : s ≤ n) :
-    (X - 1 : ℤ[X]) *
-        ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin n) =>
-            (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ),
-          X ^ excedanceCount n σ * (-((s : ℤ[X]) + 1)) ^ cycleQuotientCount σ =
-      (-1) ^ s * ((s : ℤ[X]) + 1) ^ s *
-        (X * ((s : ℤ[X]) * X + 1) ^ (n - s) - ((s : ℤ[X]) + 1) ^ (n - s) * X ^ (n - s))
 
 /-- **Derivative formula for prescribed cycle lengths through the first $s$ points.** Let $R$ be
 a commutative $\mathbb{Q}$-algebra, $x \in R$, $s \in \mathbb{N}$ and
