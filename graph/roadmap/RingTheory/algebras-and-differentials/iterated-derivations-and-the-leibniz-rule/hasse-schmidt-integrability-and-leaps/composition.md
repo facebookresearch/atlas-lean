@@ -1,0 +1,29 @@
+# Series maps and the group law for higher derivations
+
+Over a commutative base ring $k$, let $A$ be a commutative $k$-algebra. Write $A_m=A[[t]]/(t^{m+1})$ for a finite positive length, and $A_\infty=A[[t]]$. A length-$m$ Hasse–Schmidt derivation $D$ corresponds to a $k$-algebra map $a\mapsto\sum_{i=0}^m D_i(a)t^i$ to $A_m$ with constant term $a$. Its extension to $A_m$ fixing the parameter is an automorphism. Composition gives a group, with identity $(\mathrm{id}_A,0,\ldots)$ and multiplication
+
+$$(D\circ E)_j=\sum_{u+v=j} D_u\circ E_v.$$
+
+At infinite length the series and their extensions are interpreted in the formal parameter.
+
+## Depends on
+
+- [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Group](../../../../GroupTheory/group-basics/group.md)
+- [Linear map](../../../../Algebra/modules/linear-map.md)
+
+## Proof depends on
+
+- [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
+- [Linear map](../../../../Algebra/modules/linear-map.md)
+
+## Expansion
+
+Use the coefficientwise correspondence and the extension that fixes the parameter; at infinite length work compatibly with all truncations. Inverses are for composition of the series automorphisms, not termwise inverses of the maps.
+
+## Sources
+
+- M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §1, p. 2, the series homomorphism, its parameter-fixing extension and the composition formula after Definition 1.1. Published in *Journal of Pure and Applied Algebra* 224 (2020), article 106209.
