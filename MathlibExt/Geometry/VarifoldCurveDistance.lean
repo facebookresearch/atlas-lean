@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.Normed.Group.BallSphere
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 public import MathlibExt.Probability.KernelMeanEmbedding
@@ -72,7 +74,8 @@ theorem density_unit (f : E × sphere (0 : E) 1 → F) (x : E) (t : sphere (0 : 
 /-- The oriented varifold integral along `c : ℝ → E` from `a` to `b`, with a test function on
 positions and unit tangents valued in a real normed space. On a regular differentiable arc with
 `a ≤ b` this integrates the test against positive arc length. Stationary points contribute zero;
-the interval integral uses the usual Bochner convention for nonintegrable densities.
+if `b < a`, the integral is the negative of that on `[b,a]`. The integral is zero when the
+density is not interval integrable or when the target space is not complete.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (3)–(4). -/
 def arcIntegral (c : ℝ → E) (a b : ℝ) (f : E × sphere (0 : E) 1 → F) : F :=
@@ -194,6 +197,77 @@ private theorem map_arcIntegral [CompleteSpace F] [CompleteSpace G]
   intro s _
   by_cases hz : deriv c s = 0 <;> simp [density, hz]
 
+section GeometricUnion
+
+open scoped MeasureTheory
+
+variable [MeasurableSpace E] [BorelSpace E]
+
+/-- The lifted length measure of an oriented image `S` in a real normed Borel space is the
+pushforward of one-dimensional Hausdorff measure restricted to `S` by `x ↦ (x,T(x))`. For a
+rectifiable oriented curve, `T` is its measurable unit tangent almost everywhere. This construction
+also makes sense for measurable unit fields on other sets; it uses no ordered parametrization.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3). -/
+def liftedLength (S : Set E) (T : E → sphere (0 : E) 1) : Measure (E × sphere (0 : E) 1) :=
+  (μH[1].restrict S).map fun x => (x, T x)
+
+/-- For two Borel images meeting in a set of one-dimensional Hausdorff measure zero, lift each
+image using its own measurable unit tangent field. On their union use the first field on the
+first image and the second elsewhere. The resulting measure is the sum of the two lifts, even
+when the images are disjoint and the tangent fields have no common global extension.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, after
+(3). -/
+theorem liftedLength_union {S U : Set E} (hS : MeasurableSet S) (hU : MeasurableSet U)
+    (hnull : μH[1] (S ∩ U) = 0) {T R : E → sphere (0 : E) 1} (hT : Measurable T)
+    (hR : Measurable R) [DecidablePred (· ∈ S)] :
+    liftedLength (S ∪ U) (S.piecewise T R) = liftedLength S T + liftedLength U R := by
+  have hm := measurable_id.prodMk (hT.piecewise hS hR)
+  simp only [liftedLength, Measure.restrict_union₀ hnull hU.nullMeasurableSet,
+    Measure.map_add _ _ hm]
+  congr 1
+  · apply Measure.map_congr
+    filter_upwards [ae_restrict_mem hS] with x hx
+    simp [hx]
+  · apply Measure.map_congr
+    rw [ae_restrict_iff' hU]
+    filter_upwards [measure_eq_zero_iff_ae_notMem.mp hnull] with x hx
+    intro hxu
+    simp [show x ∉ S from fun hxs => hx ⟨hxs, hxu⟩]
+
+variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  [RKHS ℝ H (E × sphere (0 : E) 1) ℝ]
+
+/-- For a curve image with measurable unit tangent and integrable RKHS sections against
+lifted length, testing the mean embedding against `w` gives the integral of `w(x,T(x))` against
+one-dimensional Hausdorff measure on the image. No choice of parametrization occurs.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3)–(4).
+-/
+theorem inner_liftedLength (S : Set E) (T : E → sphere (0 : E) 1) (hT : Measurable T) (w : H)
+    (hw : Integrable (featureMap H) (liftedLength S T)) :
+    ⟪w, meanEmbedding H (liftedLength S T)⟫ = ∫ x in S, w (x, T x) ∂μH[1] := by
+  rw [inner_meanEmbedding hw]
+  exact integral_map (measurable_id.prodMk hT).aemeasurable (integrable_apply hw w).1
+
+/-- A shared oriented piece cancels from the RKHS distance of two geometric unions. The common
+piece and both remainders are Borel, each remainder meets the common piece in a length-null set,
+their own unit tangent fields are measurable, and the feature map is integrable on all three
+lifts. No disjointness of the two remainders is required.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, after
+(3). -/
+theorem dist_liftedLength_union {S U V : Set E} (hS : MeasurableSet S) (hU : MeasurableSet U)
+    (hV : MeasurableSet V) (hSU : μH[1] (S ∩ U) = 0) (hSV : μH[1] (S ∩ V) = 0)
+    {T R Q : E → sphere (0 : E) 1} (hT : Measurable T) (hR : Measurable R) (hQ : Measurable Q)
+    (h₁ : Integrable (featureMap H) (liftedLength S T))
+    (h₂ : Integrable (featureMap H) (liftedLength U R))
+    (h₃ : Integrable (featureMap H) (liftedLength V Q)) [DecidablePred (· ∈ S)] :
+    dist (meanEmbedding H (liftedLength (S ∪ U) (S.piecewise T R)))
+        (meanEmbedding H (liftedLength (S ∪ V) (S.piecewise T Q))) =
+      dist (meanEmbedding H (liftedLength U R)) (meanEmbedding H (liftedLength V Q)) := by
+  rw [liftedLength_union hS hU hSU hT hR, liftedLength_union hS hV hSV hT hQ]
+  simp only [meanEmbedding, integral_add_measure h₁ h₂, integral_add_measure h₁ h₃, dist_add_left]
+
+end GeometricUnion
+
 section Kernel
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
@@ -250,9 +324,88 @@ theorem gaussianKernel_posDef (σx σt : ℝ) :
   exact (gaussian_gram_psd (fun i => (p i).1) σx).hadamard
     (gaussian_gram_psd (fun i => ((p i).2 : V)) σt)
 
+private def radialWeight (σx σt : ℝ) (p : V × V) : ℝ :=
+  Real.exp (-‖p.1‖ ^ 2 / σx ^ 2 - ‖p.2‖ ^ 2 / σt ^ 2)
+
+private def character (σx σt : ℝ) (p : V × V) : Multiplicative (V × V) →* ℝ where
+  toFun z := Real.exp (2 * ⟪p.1, z.toAdd.1⟫ / σx ^ 2 + 2 * ⟪p.2, z.toAdd.2⟫ / σt ^ 2)
+  map_one' := by simp
+  map_mul' a b := by
+    change Real.exp (2 * ⟪p.1, a.toAdd.1 + b.toAdd.1⟫ / σx ^ 2 +
+      2 * ⟪p.2, a.toAdd.2 + b.toAdd.2⟫ / σt ^ 2) = _
+    rw [← Real.exp_add, inner_add_right, inner_add_right]
+    congr 1
+    ring
+
+private theorem character_injective {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt) :
+    Function.Injective (character (V := V) σx σt) := by
+  intro p q h
+  apply Prod.ext <;> apply ext_inner_right ℝ <;> intro r
+  · have e := DFunLike.congr_fun h (Multiplicative.ofAdd (r, (0 : V)))
+    simpa [character, hx.ne', ht.ne'] using e
+  · have e := DFunLike.congr_fun h (Multiplicative.ofAdd ((0 : V), r))
+    simpa [character, hx.ne', ht.ne'] using e
+
+private def fullGaussian (σx σt : ℝ) (p q : V × V) : ℝ :=
+  Real.exp (-‖p.1 - q.1‖ ^ 2 / σx ^ 2) * Real.exp (-‖p.2 - q.2‖ ^ 2 / σt ^ 2)
+
+private theorem fullGaussian_factor (σx σt : ℝ) (p q : V × V) :
+    fullGaussian σx σt p q = radialWeight σx σt p *
+      character σx σt p (Multiplicative.ofAdd q) * radialWeight σx σt q := by
+  simp only [fullGaussian, radialWeight, character, MonoidHom.coe_mk, OneHom.coe_mk,
+    Multiplicative.toAdd_ofAdd, ← Real.exp_add, norm_sub_sq_real]
+  congr 1
+  ring
+
+/-- With strictly positive spatial and tangent bandwidths, the Gaussian matrix indexed by distinct
+position/unit-tangent pairs in a real inner product space is strictly positive definite: every
+nonzero, finitely supported real coefficient vector gives a strictly positive quadratic form.
+This is a finite-data separation result, not a universality assertion on arbitrary measures.
+Sources: derived for the Gaussian of Maignant, Conrad and von Tycowicz, *Tree inference with
+varifold distances*, §3, (5), using Dedekind's independence of characters (Stacks Project, 0CKL). -/
+theorem gaussianKernel_strictPosDef {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt) :
+    (Matrix.of (gaussianKernel (V := V) σx σt)).PosDef := by
+  classical
+  have hk : IsPosDefKernel (fullGaussian (V := V) σx σt) := fun n p =>
+    (gaussian_gram_psd (fun i => (p i).1) σx).hadamard (gaussian_gram_psd (fun i => (p i).2) σt)
+  obtain ⟨H, _, _, _, φ, hφ⟩ := exists_featureMap_of_isPosDefKernel hk
+  have hχ := (linearIndependent_monoidHom (Multiplicative (V × V)) ℝ).comp
+    (character σx σt) (character_injective hx ht)
+  have hlin : LinearIndependent ℝ φ := by
+    refine linearIndependent_iff'.2 fun s w hw i hi => ?_
+    have hz : ∑ j ∈ s, (w j * radialWeight σx σt j) •
+        (character σx σt j : Multiplicative (V × V) → ℝ) = 0 := by
+      funext z
+      have h0 := congrArg (fun v : H => ⟪v, φ z.toAdd⟫) hw
+      simp only [sum_inner, real_inner_smul_left, zero_inner, ← hφ, fullGaussian_factor] at h0
+      change ∑ j ∈ s, (w j * radialWeight σx σt j) * character σx σt j z = 0
+      apply (mul_eq_zero.mp ?_).resolve_right (Real.exp_ne_zero _ : radialWeight σx σt z.toAdd ≠ 0)
+      rw [Finset.sum_mul]
+      simpa only [mul_assoc] using h0
+    have hi0 := linearIndependent_iff'.mp hχ s (fun j => w j * radialWeight σx σt j) hz i hi
+    exact (mul_eq_zero.mp hi0).resolve_right (Real.exp_ne_zero _)
+  have hp : (Matrix.of (fullGaussian (V := V) σx σt)).PosDef := by
+    simpa only [Matrix.gram, ← hφ] using Matrix.posDef_gram_of_linearIndependent hlin
+  let lift (p : V × sphere (0 : V) 1) : V × V := (p.1, p.2.val)
+  exact hp.submatrix (e := lift) (fun p q e =>
+    Prod.ext (congrArg Prod.fst e) (Subtype.ext (congrArg Prod.snd e)))
+
+/-- The length-weighted midpoint quadrature for a finite family of directed segments `xᵢ → yᵢ`
+assigns mass `‖yᵢ-xᵢ‖` to the midpoint with tangent `(yᵢ-xᵢ)/‖yᵢ-xᵢ‖`. A zero-length segment
+contributes nothing and coincident oriented midpoint samples have their weights added. This is an
+atomic approximation, not the continuous line measure of a straight segment.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3 following
+(6); Kaltenmark, Charlier and Charon, *A general framework for curve and surface comparison
+and registration with oriented varifolds*, CVPR 2017, §3.2. -/
+def polygonalAtoms {ι : Type*} [Fintype ι] (x y : ι → V) : (V × sphere (0 : V) 1) →₀ ℝ := by
+  classical
+  exact ∑ i, if h : y i - x i = 0 then 0 else
+    Finsupp.single ((2 : ℝ)⁻¹ • (x i + y i), direction (y i - x i) h) ‖y i - x i‖
+
 /-- The Gaussian varifold distance for two parametrizations on `[a,b]`, with real spatial and
 angular widths, is the square root of `K(c,c) - 2 K(c,d) + K(d,d)`, where `K` integrates the
-separable Gaussian against arc length on both lifted curves. This formula requires no choice of
+separable Gaussian against positive arc length on both lifted curves when `a ≤ b`. This formula
+requires no choice of
 an RKHS. For general inputs it uses the totalized interval integral and real square root.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, equations (4)–(6). -/
@@ -269,16 +422,17 @@ variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
   [RKHS ℝ H (E × sphere (0 : E) 1) ℝ]
 
 /-- For a real scalar RKHS on positions and unit tangents, the oriented varifold of an arc
-`c` over `[a,b]` is the continuous linear functional represented by the arc-length integral of
+`c` with `a ≤ b` is the continuous linear functional represented by the arc-length integral of
 its kernel sections. This uses the Bochner interval integral, zero for a nonintegrable density
-on an increasing interval.
+on an increasing interval. Reversing only the integration limits negates this functional.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (3)–(4). -/
 def varifold (c : ℝ → E) (a b : ℝ) : StrongDual ℝ H :=
   InnerProductSpace.toDual ℝ H (arcIntegral c a b (featureMap H))
 
-/-- If the kernel-section density of `c` is interval integrable from `a` to `b`, its oriented
-varifold acts on each RKHS function `w` by integrating `w` along the lifted arc with arc length.
+/-- If the kernel-section density of `c` is interval integrable from `a` to `b`, the functional
+acts on `w` by the signed interval integral of `w` along the lifted arc: this is positive
+arc-length weighting for `a ≤ b`, and its negative for reversed limits.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3). -/
 theorem varifold_apply (c : ℝ → E) (a b : ℝ) (w : H)
     (hc : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume a b) :
@@ -358,20 +512,57 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [RKHS ℝ H (V × sphere (0 : V) 1) ℝ]
 
+/-- Evaluating the finite polygonal approximation in a real RKHS gives the sum of the
+kernel sections at the oriented segment midpoints, weighted by segment lengths. The finite
+family may be empty, and zero-length segments contribute zero.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3 after
+(6); Kaltenmark, Charlier and Charon, *A general framework for curve and surface comparison
+and registration with oriented varifolds*, CVPR 2017, §3.2. -/
+theorem polygonalAtoms_embedding {ι : Type*} [Fintype ι] (x y : ι → V) :
+    Finsupp.linearCombination ℝ (featureMap H) (polygonalAtoms x y) =
+      ∑ i, density (featureMap H) ((2 : ℝ)⁻¹ • (x i + y i)) (y i - x i) := by
+  classical
+  simp only [polygonalAtoms, map_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases h : y i - x i = 0 <;> simp [h, density]
+
+/-- For positive spatial and angular widths in a real Gaussian RKHS, two finitely supported
+real weight assignments to positions and unit tangents have distance zero exactly when their
+weights agree at every oriented point. In particular, this separates polygonal midpoint atomic
+varifolds after combining coincident samples, not polygonal parametrizations or segment lists.
+Sources: finite atomic case derived from Maignant, Conrad and von Tycowicz, *Tree inference with
+varifold distances*, §3, (5)–(6), by strict positivity of the Gaussian Gram form. -/
+theorem atomic_dist_eq_zero_iff {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (μ ν : (V × sphere (0 : V) 1) →₀ ℝ) :
+    ‖Finsupp.linearCombination ℝ (featureMap H) μ - Finsupp.linearCombination ℝ (featureMap H) ν‖
+      = 0 ↔ μ = ν := by
+  have hG : (Matrix.gram ℝ (featureMap H : V × sphere (0 : V) 1 → H)).PosDef := by
+    change (Matrix.of (kernelValue H : _ → _ → ℝ)).PosDef
+    have he : (kernelValue H : _ → _ → ℝ) = gaussianKernel σx σt := funext fun p => funext (hk p)
+    rw [he]
+    exact gaussianKernel_strictPosDef hx ht
+  rw [norm_eq_zero, sub_eq_zero]
+  exact (Matrix.linearIndependent_of_posDef_gram hG).eq_iff
+
 /-- For a real RKHS with the separable Gaussian kernel, the pairing of the Riesz representatives
 of two oriented arcs is the double arc-length integral of that Gaussian. Each arc and its
-velocity are continuous on its compact parameter interval, with velocity nonzero there. The
+velocity are continuous on its ordered compact interval (`a ≤ b`, `u ≤ v`), with velocity nonzero
+there. The
 real bandwidths may be arbitrary under the division-by-zero convention of `gaussianKernel`.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (4)–(5). -/
 theorem inner_arcIntegral_gaussian (σx σt : ℝ)
     (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
-    (c d : ℝ → V) (a b u v : ℝ) (hc : ContinuousOn c (uIcc a b))
-    (hc' : ContinuousOn (deriv c) (uIcc a b)) (hc₀ : ∀ s ∈ uIcc a b, deriv c s ≠ 0)
-    (hd : ContinuousOn d (uIcc u v)) (hd' : ContinuousOn (deriv d) (uIcc u v))
-    (hd₀ : ∀ s ∈ uIcc u v, deriv d s ≠ 0) :
+    (c d : ℝ → V) (a b u v : ℝ) (hab : a ≤ b) (huv : u ≤ v) (hc : ContinuousOn c (Icc a b))
+    (hc' : ContinuousOn (deriv c) (Icc a b)) (hc₀ : ∀ s ∈ Icc a b, deriv c s ≠ 0)
+    (hd : ContinuousOn d (Icc u v)) (hd' : ContinuousOn (deriv d) (Icc u v))
+    (hd₀ : ∀ s ∈ Icc u v, deriv d s ≠ 0) :
     ⟪arcIntegral c a b (featureMap H), arcIntegral d u v (featureMap H)⟫ =
       arcIntegral d u v (fun q => arcIntegral c a b (fun p => gaussianKernel σx σt p q)) := by
+  rw [← uIcc_of_le hab] at hc hc' hc₀
+  rw [← uIcc_of_le huv] at hd hd' hd₀
   have hf : Continuous (featureMap H : V × sphere (0 : V) 1 → H) := by
     apply continuous_featureMap_of_continuous_kernelValue
     simp only [hk, gaussianKernel]
@@ -380,43 +571,46 @@ theorem inner_arcIntegral_gaussian (σx σt : ℝ)
     (intervalIntegrable_density c a b _ hf hc hc' hc₀)
     (intervalIntegrable_density d u v _ hf hd hd' hd₀)
 
-/-- For two arcs with continuous positions and continuous nowhere-zero velocities on `[a,b]`,
+/-- For two arcs with continuous positions and continuous nowhere-zero velocities on `[a,b]` with
+`a ≤ b`,
 the double-integral Gaussian distance equals their dual norm distance in any real RKHS with the
 specified Gaussian kernel and real bandwidths.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, equations (5)–(6). -/
 theorem gaussianDistance_eq_dist (σx σt : ℝ)
     (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
-    (c d : ℝ → V) (a b : ℝ) (hc : ContinuousOn c (uIcc a b))
-    (hc' : ContinuousOn (deriv c) (uIcc a b)) (hc₀ : ∀ s ∈ uIcc a b, deriv c s ≠ 0)
-    (hd : ContinuousOn d (uIcc a b)) (hd' : ContinuousOn (deriv d) (uIcc a b))
-    (hd₀ : ∀ s ∈ uIcc a b, deriv d s ≠ 0) :
+    (c d : ℝ → V) (a b : ℝ) (hab : a ≤ b) (hc : ContinuousOn c (Icc a b))
+    (hc' : ContinuousOn (deriv c) (Icc a b)) (hc₀ : ∀ s ∈ Icc a b, deriv c s ≠ 0)
+    (hd : ContinuousOn d (Icc a b)) (hd' : ContinuousOn (deriv d) (Icc a b))
+    (hd₀ : ∀ s ∈ Icc a b, deriv d s ≠ 0) :
     gaussianDistance σx σt a b c d = (pseudoMetric H a b).dist c d := by
   dsimp only [gaussianDistance]
-  rw [← inner_arcIntegral_gaussian σx σt hk c c a b a b hc hc' hc₀ hc hc' hc₀,
-    ← inner_arcIntegral_gaussian σx σt hk c d a b a b hc hc' hc₀ hd hd' hd₀,
-    ← inner_arcIntegral_gaussian σx σt hk d d a b a b hd hd' hd₀ hd hd' hd₀,
+  rw [← inner_arcIntegral_gaussian σx σt hk c c a b a b hab hab hc hc' hc₀ hc hc' hc₀,
+    ← inner_arcIntegral_gaussian σx σt hk c d a b a b hab hab hc hc' hc₀ hd hd' hd₀,
+    ← inner_arcIntegral_gaussian σx σt hk d d a b a b hab hab hd hd' hd₀ hd hd' hd₀,
     real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, ← norm_sub_sq_real,
     Real.sqrt_sq (norm_nonneg _), dist_eq_norm, varifold, varifold, ← map_sub,
     LinearIsometryEquiv.norm_map]
 
 /-- For a Gaussian RKHS with fixed real bandwidths, squared varifold distance to any fixed arc
-is stable under perturbations of a regular arc on a compact interval. The perturbed positions
+is stable under perturbations of a regular arc on an ordered compact interval `a ≤ b`. The
+perturbed positions
 and velocities are continuous, with nonvanishing velocities. Positions converge pointwise and
 velocities converge uniformly to the continuous nonvanishing velocity of the limit curve.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (7);
 the criterion in terms of parametrized velocities is derived here. -/
 theorem tendsto_dist_sq_gaussian (σx σt : ℝ)
     (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
-    (c : ℕ → ℝ → V) (d x : ℝ → V) (a b : ℝ)
-    (hc : ∀ n, ContinuousOn (c n) (uIcc a b)) (hv : ∀ n, ContinuousOn (deriv (c n)) (uIcc a b))
-    (hr : ∀ n s, s ∈ uIcc a b → deriv (c n) s ≠ 0)
-    (hd : ContinuousOn (deriv d) (uIcc a b)) (hd₀ : ∀ s ∈ uIcc a b, deriv d s ≠ 0)
-    (hp : ∀ s ∈ uIcc a b, Filter.Tendsto (fun n => c n s) Filter.atTop (𝓝 (d s)))
-    (hu : TendstoUniformlyOn (fun n => deriv (c n)) (deriv d) Filter.atTop (uIcc a b)) :
+    (c : ℕ → ℝ → V) (d x : ℝ → V) (a b : ℝ) (hab : a ≤ b)
+    (hc : ∀ n, ContinuousOn (c n) (Icc a b)) (hv : ∀ n, ContinuousOn (deriv (c n)) (Icc a b))
+    (hr : ∀ n s, s ∈ Icc a b → deriv (c n) s ≠ 0)
+    (hd : ContinuousOn (deriv d) (Icc a b)) (hd₀ : ∀ s ∈ Icc a b, deriv d s ≠ 0)
+    (hp : ∀ s ∈ Icc a b, Filter.Tendsto (fun n => c n s) Filter.atTop (𝓝 (d s)))
+    (hu : TendstoUniformlyOn (fun n => deriv (c n)) (deriv d) Filter.atTop (Icc a b)) :
     Filter.Tendsto (fun n => ((pseudoMetric H a b).dist x (c n)) ^ 2) Filter.atTop
       (𝓝 (((pseudoMetric H a b).dist x d) ^ 2)) := by
   classical
+  rw [← uIcc_of_le hab] at hc hv hr hd hd₀ hp hu
   have hf : Continuous (featureMap H : V × sphere (0 : V) 1 → H) := by
     apply continuous_featureMap_of_continuous_kernelValue
     simp only [hk, gaussianKernel]
