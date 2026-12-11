@@ -21,6 +21,13 @@ import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 Transport the exterior-degree decomposition through the canonical Chevalley map. The natural
 number grades decompose the underlying vector space, not generally the Clifford product.
 Orthogonal words give a basis in each grade and determine the signs of the three conjugations.
+
+## Main results
+
+- `gradeProjection`: projection onto one exterior grade of the Clifford algebra.
+- `equivExterior_prod_of_pairwise_orthogonal`: an orthogonal word maps to its exterior product.
+- `grade_involutions`: the signs of involution, reversion and conjugation on each grade.
+- `grade_decomposition`: the internal direct sum by grade, its projections and its parity pieces.
 -/
 
 @[expose] public section
@@ -42,15 +49,8 @@ noncomputable def gradeProjection (k : ℕ) : Module.End K (CliffordAlgebra Q) :
   (equivExterior Q).symm.toLinearMap ∘ₗ (⋀[K]^k V).subtype ∘ₗ exteriorPower.projection K V k ∘ₗ
     (equivExterior Q).toLinearMap
 
-/-- **Clifford action on exterior forms.** Under the canonical exterior identification, left
-multiplication by a vector $v$ becomes exterior multiplication plus left contraction against
-$B_Q(v,-)$. Its square acts by $Q(v)$, and the identification sends the unit to the unit.
-
-Source: D. Lundholm and L. Svensson, *Clifford algebra, geometric algebra, and applications*,
-§2.1, (2.2), p. 7, and §2.3, Proposition 2.9, p. 18 (https://arxiv.org/pdf/0907.5356v1), for
-the Clifford relation and the inner/outer split of a vector product. The canonical exterior
-action in this form, including arbitrary dimension, is derived here. -/
-theorem equivExterior_chevalley_action :
+-- The Chevalley action under the canonical identification; Mathlib's changeForm_ι_mul.
+private lemma equivExterior_chevalley_action :
     equivExterior Q 1 = 1 ∧ ∀ v : V,
     let c := fun a : ExteriorAlgebra K V ↦ ExteriorAlgebra.ι K v * a +
       contractLeft (Q.associated v) a
