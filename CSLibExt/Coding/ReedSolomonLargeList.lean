@@ -31,7 +31,8 @@ dimension $k$ with $|P| ≤ q^b L$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.9(1), p. 266. -/
+version of August 26, 2025, §12.4, Exercise 12.9(1), pp. 265–266, which asks to prove this for a
+$(k,b,t)$-nice family; the proof is given here. -/
 public theorem exists_large_list_of_sparse_high_coeffs {F : Type*} [Field F] [Fintype F]
     [DecidableEq F] {q k b t : ℕ} (α : Fin q ≃ F) (hk : k ≤ q) (P : Finset F[X])
     (S : Finset ℕ) (hS : S.card ≤ b) (hsupp : ∀ p ∈ P, p.support ⊆ range k ∪ S)
