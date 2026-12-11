@@ -33,7 +33,10 @@ $M=\mathbb E|\sum_i x_i|/n$, and majority, breaking ties positively, gives slope
 every coordinate. An average over an empty noise seed type means zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.6, Exercise 5.7, pp. 134–135; §2.3, Theorem 2.33, p. 51. -/
+May 2021 edition, Exercise 5.7, pp. 134–135, asks for the transmitted-sign correlation and a
+majority comparison with independent coordinate pairs. Theorem 2.33, p. 51, concerns the sum
+of singleton coefficients. The formulation for arbitrary finite mask laws and the stated
+one-bit guarantee are proved here. -/
 theorem one_bit_correlation_survey {n : ℕ} [NeZero n] {R : Type*} [Fintype R]
     (noise : R → BoolCube n) (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1) :
     let score := fun x : BoolCube n => ∑ j, cubeVal (x j)
