@@ -4,11 +4,13 @@ A function $\mathrm{Ext} : \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ is a *stron
 
 *Leftover hash lemma.* If $\{h_s : \{0,1\}^n \to \{0,1\}^m\}_{s \in \{0,1\}^d}$ is a pairwise-independent (or even 2-universal) family of hash functions, $\varepsilon > 0$, and $m$ is an integer with $0 \le m \le k - 2\log_2(1/\varepsilon)$, then $\mathrm{Ext}(x, s) = h_s(x)$ is a strong $(k, \varepsilon)$-extractor.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Indexed universal hash family](../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Leftover hash lemma](../../../ComputerScience/cryptography/randomness-extraction/leftover-hash-lemma.md)
 
