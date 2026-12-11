@@ -166,8 +166,8 @@ theorem isMinOn_linear_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P
     ring
   have gap (v) : J v = J (-k) + (v + k) ⬝ᵥ (H *ᵥ (v + k)) := by
     rw [expansion, expansion, ← hnormal]
-    simp only [mulVec_add, mulVec_neg, add_dotProduct, dotProduct_add, neg_dotProduct, dotProduct_neg,
-      hH.isHermitian.isSymm.dotProduct_mulVec_comm (x := k) (y := v)]
+    simp only [mulVec_add, mulVec_neg, add_dotProduct, dotProduct_add, neg_dotProduct,
+      dotProduct_neg, hH.isHermitian.isSymm.dotProduct_mulVec_comm (x := k) (y := v)]
     ring
   change IsMinOn J Set.univ u ↔ u = -k
   rw [isMinOn_univ_iff]
