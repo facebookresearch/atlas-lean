@@ -21,7 +21,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Defs
-public import WantedExt.GroupTheory.SQUniversalShared
+public import MathlibExt.GroupTheory.SQUniversalShared
 
 @[expose] public section
 
