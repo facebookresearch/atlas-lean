@@ -109,6 +109,15 @@ class MaskedItems(unittest.TestCase):
         # A dollar sign that opens no formula leaves the item as written.
         self.assertEqual(sync.masked_item("- [Costs $5 and $6](costs.md)"), "- [Costs $5 and $6](costs.md)")
 
+    def test_matched_brackets_in_a_label_open_no_link_of_their_own(self) -> None:
+        # Brackets an editor wrote in matched pairs, with no "(" right after, are the link's text, as the site reads
+        # them (ITEM_LABEL); a link inside a label is still the item's link, and a lone or escaped bracket ends nothing.
+        for item, page in (("- [The minimal maximum modulus of a monic polynomial on [-1, 1]](p.md)", "p.md"),
+                           ("- [The map α ↦ [M] ⌢ α](cap.md)", "cap.md"),
+                           ("- [[0,1]-valued scores](scores.md)", "scores.md"),
+                           ("- [x [y](y.md) z](on.md)", "y.md"), ("- [a] [b](b.md)", None), ("- [A\\](a.md)", None)):
+            self.assertEqual(sync.own_page(item), page, item)
+
     def test_an_item_whose_formulas_or_code_hold_brackets_is_simple(self) -> None:
         # simple_item reads an item as own_page does (masked_item): a folder page whose labels keep the brackets of
         # their formulas and code stays a page the sync edits within. Read as written (a part list's copy), with no
