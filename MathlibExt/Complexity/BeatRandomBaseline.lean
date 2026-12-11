@@ -69,9 +69,10 @@ beats the mean is at most $(1-1/(4\cdot9^d))^m$. In particular this applies to a
 nonconstant weighted sum of Boolean predicates with at most $d$ variables per predicate.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §9.1, Theorem 9.7, pp. 251–252, and §9.5, Theorem 9.24, p. 263.
-The explicit rate here uses the fourth-moment estimate, rather than the sharper optimized
-one-sided bound of Theorem 9.24. -/
+May 2021 edition, Theorem 9.7, pp. 251–252, gives a two-sided deviation bound; Theorem 9.24,
+p. 263, gives the one-sided bound $e^{-2d}/4$ for a nonconstant degree-$d$ score. The
+fourth-moment version with $9^{-d}/4$ and its independent-repetition guarantee are proved
+here. -/
 theorem beat_random_baseline {n d : ℕ} (f : BoolCube n → ℝ) (deg : MultilinearDegreeLE n f d)
     (pos : 0 < 𝔼 x, (f x - (𝔼 y, f y)) ^ 2) (m : ℕ) :
     let μ := 𝔼 x, f x
@@ -110,9 +111,9 @@ $1/(4\cdot9^d)$ fraction of assignments strictly exceed its mean. No promise abo
 between the mean and the optimum is needed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §9.1, Theorem 9.7, pp. 251–252, and §9.5, Theorem 9.24, p. 263.
-The local-objective application follows from the one-sided moment argument; it is not an
-approximation ratio for optimum. -/
+May 2021 edition, Theorem 9.24, p. 263, gives a one-sided bound for nonconstant real
+low-degree functions. The displayed $9^{-d}/4$ bound for a sum of weighted bounded-arity
+constraints is proved here. -/
 theorem local_constraints_beat_baseline {n d r : ℕ} (K : Fin r → Finset (Fin n))
     (arity : ∀ j, (K j).card ≤ d) (pred : Fin r → BoolCube n → Bool) (w : Fin r → ℝ)
     (locality : ∀ j x y, (∀ i ∈ K j, x i = y i) → pred j x = pred j y) :
