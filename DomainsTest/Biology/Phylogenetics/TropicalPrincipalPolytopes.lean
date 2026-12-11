@@ -78,7 +78,8 @@ private def family (x : Edge → ℝ) : Bool → Edge → ℝ
 -- Even at an exact fit, projecting a zero-direction step need not preserve the objective.
 example (α : ℝ) : fittingLoss [datum] (family datum) < fittingLoss [datum]
     (family fun e => projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2) := by
-  let W := family fun e => projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2
+  let W := family fun e =>
+    projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2
   have hfix := project_generator (family datum) false
   change project (family datum) datum = datum at hfix
   have hzero : distance datum datum = 0 := (distance_eq_zero_iff ..).mpr ⟨0, fun _ => by simp⟩

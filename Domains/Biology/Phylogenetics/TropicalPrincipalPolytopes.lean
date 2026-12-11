@@ -11,6 +11,9 @@ module
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Prod
+public import MathlibExt.Geometry.Tropical.PolytopeProjection
+import Mathlib.Tactic.Linarith
 
 /-!
 # The extreme-clade update on pairwise tree coordinates
@@ -116,5 +119,77 @@ theorem projectedIterate_threePoint (d : X → X → ℝ) (g : ℕ → X → X �
   cases n with
   | zero => exact hd i j k hij hjk hik
   | succ n => exact cladeProjection_threePoint _ i j k
+
+private abbrev DistinctPair (X : Type*) := {e : X × X // e.1 ≠ e.2}
+
+private instance : Nonempty (DistinctPair X) := by
+  let a : X := Classical.ofNonempty
+  obtain ⟨b, hb⟩ := exists_ne a
+  exact ⟨⟨(b, a), hb⟩⟩
+
+private abbrev coordinates (d : X → X → ℝ) (e : DistinctPair X) := d e.val.1 e.val.2
+
+/-- For two real arrays on a finite nontrivial set of leaves, take the tropical distance over
+all ordered off-diagonal pairs. For symmetric arrays this repeats every unordered coordinate
+twice, with no change to either extremum. The diagonal is ignored.
+Sources: Yoshida, *Mathematics* 13 (2025), 1776, Definition 3 and §3. -/
+noncomputable def pairDistance (d e : X → X → ℝ) : ℝ :=
+  TropicalPolytope.distance (coordinates d) (coordinates e)
+
+private theorem projectionBound (d e : X → X → ℝ) (c : ℝ)
+    (h : ∀ p : DistinctPair X, coordinates d p ≤ coordinates e p + c) (i j : X) :
+    cladeProjection d i j ≤ cladeProjection e i j + c := by
+  have hrow (a : X) : leafMinimum d a ≤ leafMinimum e a + c := by
+    apply sub_le_iff_le_add.mp
+    apply (le_leafMinimum_iff ..).mpr
+    intro b hb
+    have h₁ := (le_leafMinimum_iff d a _).mp le_rfl b hb
+    have h₂ : d a b ≤ e a b + c := h ⟨(a, b), hb.symm⟩
+    linarith
+  apply max_le
+  · have h₁ : leafMinimum e i ≤ cladeProjection e i j := le_max_left ..
+    linarith [hrow i]
+  · have h₁ : leafMinimum e j ≤ cladeProjection e i j := le_max_right ..
+    linarith [hrow j]
+
+/-- On any finite set of at least two leaves, applying the extreme-clade row-minimum formula
+to both real arrays cannot increase their tropical distance over off-diagonal pairs.
+Sources: Yoshida, *Mathematics* 13 (2025), 1776, Proposition 3; direct proof for Definition 13. -/
+theorem cladeProjection_nonexpansive (d e : X → X → ℝ) :
+    pairDistance (cladeProjection d) (cladeProjection e) ≤ pairDistance d e :=
+  TropicalPolytope.distance_le_of_shift_bounds (coordinates d) (coordinates e)
+    (coordinates (cladeProjection d)) (coordinates (cladeProjection e))
+    (fun c h p => projectionBound d e c h p.val.1 p.val.2)
+    (fun c h p => projectionBound e d c h p.val.1 p.val.2)
+
+/-- A real array represents a point of projective ultrametric tree space if it is symmetric
+and satisfies the three-point inequality on all distinct triples. Diagonal entries are ignored;
+a common additive shift on off-diagonal entries does not change the represented point.
+Sources: Yoshida, *Mathematics* 13 (2025), 1776, §3, Theorem 2. -/
+def IsTreeRepresentative (d : X → X → ℝ) : Prop :=
+  (∀ i j, d i j = d j i) ∧
+    ∀ i j k, i ≠ j → j ≠ k → i ≠ k → d i j ≤ max (d i k) (d k j)
+
+/-- Given finitely many observations and a finite nonempty indexed vertex family on at least
+two finite leaves, the family is principal if all observations and vertices represent trees
+and its total tropical distance to the generated hull is minimal among tree vertex families
+with the same index set. With `s` indices this is the order-`s-1` objective.
+Sources: Yoshida, *Mathematics* 13 (2025), 1776, Definition 14 and Problem 1. -/
+def IsPrincipalFamily {K : Type*} [Fintype K] [Nonempty K] (sample : List (X → X → ℝ))
+    (V : K → X → X → ℝ) : Prop :=
+  (∀ u ∈ sample, IsTreeRepresentative u) ∧ (∀ k, IsTreeRepresentative (V k)) ∧
+    ∀ W : K → X → X → ℝ, (∀ k, IsTreeRepresentative (W k)) →
+      TropicalPolytope.fittingLoss (sample.map coordinates) (fun k => coordinates (V k)) ≤
+        TropicalPolytope.fittingLoss (sample.map coordinates) (fun k => coordinates (W k))
+
+/-- Starting at any symmetric tree representative on finite nontrivial leaves, the projected
+iterates remain symmetric tree representatives for every sequence of raw directions and steps.
+Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, §4 and Definitions 12–13. -/
+theorem projectedIterate_isTreeRepresentative {d : X → X → ℝ} (hd : IsTreeRepresentative d)
+    (g : ℕ → X → X → ℝ) (α : ℕ → ℝ) (n : ℕ) : IsTreeRepresentative (projectedIterate d g α n) := by
+  refine ⟨?_, projectedIterate_threePoint d g α hd.2 n⟩
+  cases n with
+  | zero => exact hd.1
+  | succ n => exact fun _ _ => max_comm ..
 
 end Phylogenetics.TropicalPCA

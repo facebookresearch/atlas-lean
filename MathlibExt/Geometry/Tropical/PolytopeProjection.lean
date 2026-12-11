@@ -107,9 +107,7 @@ theorem distance_add_constants (x y : I → ℝ) (a b : ℝ) :
     distance (fun i => x i + a) (fun i => y i + b) = distance x y := by
   apply le_antisymm <;> apply (distance_le_iff ..).mpr <;> intro i j
   · linarith [spread_le x y i j]
-  · have h := spread_le (fun t => x t + a) (fun t => y t + b) i j
-    dsimp only at h
-    linarith
+  · linarith [spread_le (fun t => x t + a) (fun t => y t + b) i j]
 
 /-- For two real vectors on finitely many nonempty coordinates, if `p` and `q` attain the
 maximum and minimum of `x - u`, respectively, the contrast `e_p - e_q` supports the distance
@@ -131,7 +129,7 @@ noncomputable def combination (V : K → I → ℝ) (a : K → ℝ) (i : I) : �
 /-- The max-plus hull of a finite nonempty family of real vectors consists of all its max-plus
 combinations with real weights, on representatives before quotienting by constant shifts.
 Sources: Yoshida, *Mathematics* 13 (2025), 1776, Definition 4. -/
-def hull (V : K → I → ℝ) : Set (I → ℝ) := Set.range (combination V)
+noncomputable def hull (V : K → I → ℝ) : Set (I → ℝ) := Set.range (combination V)
 
 /-- For real vectors on a finite nonempty coordinate set, the residuated weight is
 `min_i (x_i - v_i)`.
@@ -177,21 +175,32 @@ private lemma project_shift_le (V : K → I → ℝ) (x y : I → ℝ) {c : ℝ}
     le_hi (fun l => weight y (V l) + V l i) k
   linarith [weight_shift_le x y (V k) h]
 
-/-- With finite nonempty coordinates and generators, projection to a fixed real max-plus hull
-is nonexpansive in the tropical projective distance.
-Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, equations (1) and (8). -/
-theorem distance_project_le (V : K → I → ℝ) (x y : I → ℝ) :
-    distance (project V x) (project V y) ≤ distance x y := by
+/-- On finite nonempty real coordinate sets, if every upper and lower coordinate bound on
+`x - y` also bounds `u - v` on the same side, then the projective distance between `u,v` is
+at most that between `x,y`.
+Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, Definition 3. -/
+theorem distance_le_of_shift_bounds (x y : I → ℝ) (u v : K → ℝ)
+    (hxy : ∀ c : ℝ, (∀ i, x i ≤ y i + c) → ∀ j, u j ≤ v j + c)
+    (hyx : ∀ c : ℝ, (∀ i, y i ≤ x i + c) → ∀ j, v j ≤ u j + c) :
+    distance u v ≤ distance x y := by
   apply (distance_le_iff ..).mpr
   intro i j
-  have h₁ := project_shift_le V x y (c := hi (x - y)) (fun t => by
+  have h₁ := hxy (hi (x - y)) (fun t => by
     have ht : x t - y t ≤ hi (x - y) := le_hi (x - y) t
     linarith) i
-  have h₂ := project_shift_le V y x (c := -lo (x - y)) (fun t => by
+  have h₂ := hyx (-lo (x - y)) (fun t => by
     have ht : lo (x - y) ≤ x t - y t := lo_le (x - y) t
     linarith) j
   unfold distance
   linarith
+
+/-- With finite nonempty coordinates and generators, projection to a fixed real max-plus hull
+is nonexpansive in the tropical projective distance.
+Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, equations (1) and (8). -/
+theorem distance_project_le (V : K → I → ℝ) (x y : I → ℝ) :
+    distance (project V x) (project V y) ≤ distance x y :=
+  distance_le_of_shift_bounds x y _ _ (fun _ => project_shift_le V x y)
+    (fun _ => project_shift_le V y x)
 
 /-- For finite nonempty coordinates and generators, the tropical projection realizes a nearest
 point: its distance to `x` is no greater than that of any representative in the max-plus hull.
