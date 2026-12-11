@@ -23,4 +23,4 @@ Attach the limit at infinity of a finite sum of reciprocal powers with constant 
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §5.3, Proposition 5.3.1, p. 85; §3.6, Exercise 12, p. 54 (limit used in the proof); §1.2, Definition 1.2.2, p. 5 (complex modulus).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §5.3, Proposition 5.3.1, p. 85; the limit used in the proof is posed as an exercise in §3.6, Exercise 12, p. 54; §1.2, Definition 1.2.2, p. 5 (complex modulus).
