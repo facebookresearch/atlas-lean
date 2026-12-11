@@ -1723,13 +1723,20 @@ private theorem realizes_block {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (c
 
 private theorem spec_eq {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
     blockSpec M lo hi η s = circuitBlock M lo hi η s := by
-  simp only [blockSpec, circuitBlock, composeSpec]
-  split
-  · simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
-  · cases h : readPorts s.input with | mk a x =>
-      cases a with
-      | none => rfl
-      | some b =>
-        split <;> simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+  cases he : clockedProbe M lo hi η s none with
+  | nil => skip
+  | cons r rs => cases rs with
+    | nil => simp [blockSpec, circuitBlock, composeSpec, he] <;> congr 2 <;> omega
+    | cons t ts => skip
+  all_goals
+    obtain ⟨a,x,hx⟩ : ∃ a x, readPorts s.input = (a,x) := ⟨_,_,rfl⟩
+    cases a with
+    | none => simp [blockSpec, circuitBlock, composeSpec, he, hx]
+    | some b =>
+      cases hr : clockedProbe M lo hi η s (some b) with
+      | nil => skip
+      | cons v vs => cases vs with | nil => skip | cons y ys => skip
+      all_goals
+        simp [blockSpec, circuitBlock, composeSpec, he, hx, hr] <;> congr 2 <;> omega
 
 end STDPCounterMachine
