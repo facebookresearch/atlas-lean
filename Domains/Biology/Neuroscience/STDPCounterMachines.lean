@@ -1943,8 +1943,8 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       rw [ht] at act
       rw [act]
       have el : period - left = used := by dsimp [left]; omega
-      change ((ticks (idleTick lo hi η) left (quietStart m {s with input :=
-        clockInputDuring false (period-left) s.input}) left).bind _) = _
+      change ((ticks (idleTick lo hi η) left (quietStart m
+        {s with input := clockInputDuring false (period-left) s.input}) left).bind _) = _
       rw [el, ha, pad_snapshot hη hh]
       rfl
     exact ⟨_, rp, fun _ => rfl⟩
@@ -1960,8 +1960,8 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       unfold runPeriod
       change (timedBlock M lo hi η s period).bind _ = _
       rw [act]
-      change (ticks (idleTick lo hi η) left (quietStart m {snapshot lo η d (!b) with input :=
-        clockInputDuring true (period-left) s.input}) left).bind _ = _
+      change (ticks (idleTick lo hi η) left (quietStart m
+        {snapshot lo η d (!b) with input := clockInputDuring true (period-left) s.input}) left).bind _ = _
       rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
       have it : Bool.not^[left] (Bool.not^[used] b) = Bool.not^[period] b := by
         rw [← Function.iterate_add_apply, show left + used = period by dsimp [left]; omega]
@@ -1973,9 +1973,92 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       unfold runPeriod
       change (timedBlock M lo hi η s period).bind _ = _
       rw [act]
-      change (ticks (idleTick lo hi η) left (quietStart m {snapshot lo η d true with input :=
-        clockInputDuring false (period-left) s.input}) left).bind _ = _
+      change (ticks (idleTick lo hi η) left (quietStart m
+        {snapshot lo η d true with input := clockInputDuring false (period-left) s.input}) left).bind _ = _
       rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
       rfl
+
+private lemma period_step_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (b : Bool) : ∃ b', periodStep M lo hi η (snapshot lo η c b) =
+      (machineStep M c).map (fun p => (p.1, snapshot lo η p.2 b')) := by
+  have hp := period_on_snapshot M h₀ h₁ hη hh c b
+  dsimp only at hp
+  cases h : machineStep M c with
+  | none =>
+    rw [h] at hp
+    obtain ⟨f,hf,_⟩ := hp
+    exact ⟨b, by simp [periodStep,hf]⟩
+  | some p =>
+    obtain ⟨a,d⟩ := p
+    rw [h] at hp
+    exact ⟨_, by rw [periodStep, hp]; rfl⟩
+
+private theorem period_samples {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (w : List Bool) (n : ℕ) : ∃ b,
+    sample (periodStep M lo hi η) (initialNetwork k lo w) n =
+      (sample (machineStep M) (initial m k w) n).map (fun c => snapshot lo η c b) := by
+  induction n with
+  | zero => exact ⟨true, congrArg some (initial_snapshot m k lo η w)⟩
+  | succ n ih =>
+    obtain ⟨b,h⟩ := ih
+    simp only [sample, h]
+    cases hc : sample (machineStep M) (initial m k w) n with
+    | none => exact ⟨b, rfl⟩
+    | some c =>
+      simp only [Option.map_some, Option.bind_some]
+      obtain ⟨b', hb⟩ := period_step_encode M h₀ h₁ hη hh c b
+      rw [hb]
+      cases machineStep M c <;> exact ⟨b', rfl⟩
+
+/-- For `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`, every reached machine configuration
+after `n` transitions has a matching physical sample after `n` entire periods. The only
+unspecified coordinate is the phase of the alternating copy pair: `c14`, every synapse, and
+all other stored cells are fixed by `snapshot`. Executing the next period (including all quiet
+ticks) yields exactly the next machine label, or no label at a halt, a silent detector bank,
+and zero residual clock budget. This includes every finite prefix of an infinite ε run.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem fullPeriod_trace {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (n : ℕ) :
+    (∃ b, sample (periodStep M lo hi η) (initialNetwork k lo w) n =
+      (sample (machineStep M) (initial m k w) n).map (fun c => snapshot lo η c b)) ∧
+    ∀ c, sample (machineStep M) (initial m k w) n = some c → ∃ s f,
+      sample (periodStep M lo hi η) (initialNetwork k lo w) n = some s ∧
+      observe s = encode lo η c ∧
+      runPeriod M lo hi η s = some (((machineStep M c).map Prod.fst, f), 0) ∧
+      ∀ r, f.probe.out r = false := by
+  obtain ⟨b,h⟩ := period_samples M h₀ h₁ hη hh w n
+  refine ⟨⟨b,h⟩, ?_⟩
+  intro c hc
+  have hp := period_on_snapshot M h₀ h₁ hη hh c b
+  dsimp only at hp
+  rw [hc] at h
+  cases ht : machineStep M c with
+  | none =>
+    rw [ht] at hp
+    obtain ⟨f,he,ho⟩ := hp
+    exact ⟨_, f, h, rfl, he, ho⟩
+  | some p =>
+    obtain ⟨a,d⟩ := p
+    rw [ht] at hp
+    exact ⟨_, _, h, rfl, hp, fun _ => rfl⟩
+
+/-- For `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`, an executed ε-transition from an
+encoded configuration preserves the unread stack and flips the copy pair once per physical
+tick of the full period. The output is a captured ε, the detector bank is quiet at the end,
+and the clock budget is exhausted. In an ε self-loop only the copy phase can change.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Figs. 6, 8 and 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem fullPeriod_epsilon {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
+    (h₀ : 0 < lo) (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (c d : Config m k)
+    (b : Bool) (he : machineStep M c = some (none, d)) :
+    runPeriod M lo hi η (snapshot lo η c b) = some ((some none,
+      quietStart m (snapshot lo η d (Bool.not^[18 + max 5 (3 * m)] b))), 0) := by
+  have h := period_on_snapshot M h₀ h₁ hη hh c b
+  dsimp only at h
+  rw [he] at h
+  exact h
 
 end STDPCounterMachine

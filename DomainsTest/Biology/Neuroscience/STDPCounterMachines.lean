@@ -87,3 +87,28 @@ example : ((firstPop false).c8, (firstPop false).c9) = (1, 0) := by
 
 example : ((firstPop true).c8, (firstPop true).c9) = (0, 1) := by
   norm_num [firstPop, inputTick, spike, sigmoid, min_def, max_def]
+
+-- There are 23 ticks per period for the one-state machine. With a nonempty stack, c12 and c13
+-- have genuinely different values: the first period exchanges them and every period toggles.
+private def loopPhase (b : Bool) := snapshot (1/4) (1/4) (initial 0 0 [true]) b
+
+private theorem loopPeriod (b : Bool) :
+    runPeriod epsilonLoop (1/4) (3/4) (1/4) (loopPhase b) =
+      some ((some none, quietStart 0 (loopPhase (!b))), 0) := by
+  have h := fullPeriod_epsilon epsilonLoop (lo := 1/4) (hi := 3/4) (η := 1/4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (initial 0 0 [true])
+    (initial 0 0 [true]) b (by rfl)
+  cases b <;> exact h
+
+example (n : ℕ) : sample (periodStep epsilonLoop (1/4) (3/4) (1/4)) (loopPhase true) n =
+    some (loopPhase (Bool.not^[n] true)) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [sample, ih]; simp only [Option.bind_some, periodStep, loopPeriod];
+                 rw [Function.iterate_succ_apply']; rfl
+
+example : ((loopPhase true).input.c12, (loopPhase true).input.c13, (loopPhase true).input.c14) =
+      (0, 3/4, 3/4) ∧
+    ((loopPhase false).input.c12, (loopPhase false).input.c13, (loopPhase false).input.c14) =
+      (3/4, 0, 3/4) := by
+  norm_num [loopPhase, snapshot, initial, stackWeight]
