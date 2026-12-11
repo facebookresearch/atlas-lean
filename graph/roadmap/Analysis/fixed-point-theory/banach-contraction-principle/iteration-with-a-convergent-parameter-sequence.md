@@ -18,7 +18,7 @@ converges to the fixed point $x(\lambda)$ of the limiting map. No summability or
 
 ## Expansion
 
-Attach the convergence of the geometric error sum in the proof of Theorem 9.11, p. 269: the finitely many early errors decay, and the tail is controlled by its supremum times the geometric sum.
+Attach the finite-prefix/tail proof that the weighted geometric error sum tends to zero. This last limit is posed as an exercise in the proof of Theorem 9.11, §9.4, p. 269 (the instruction following the displayed sum); the moving-iteration conclusion itself is stated in (9.41), p. 268.
 
 ## Sources
 
