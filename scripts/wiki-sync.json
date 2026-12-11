@@ -209040,6 +209040,8 @@
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential": "3efc6e03215ce508",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "784f8c58d278d116",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential_recovers_measure": "1d520a0f838f0913",
+"WantedExt.Probability.LowDegreeLikelihoodRatio.lowDegreeLikelihoodRatioAndAdvantage": "8d932af88b938e5a",
+"WantedExt.Probability.LowDegreeLikelihoodRatio.lowDegreeSubspace": "9dab90835b6d7f9c",
 "WantedExt.Probability.MartingaleTransportPlans.martingaleTransportPlans": "ef404eb85f10b2b2",
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
 "WantedExt.Probability.NeymanRosenbergerAllocationsWanted.neyman_rosenberger_optimal_allocations": "3e60a2b5e25dc033",
