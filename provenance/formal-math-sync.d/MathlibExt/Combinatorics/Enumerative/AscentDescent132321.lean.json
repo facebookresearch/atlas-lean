@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/AscentDescent132321.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d468d9cb42b88de1e9bdf946d255d4609f83dcdef33830b3211cbf0465fabc19", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsWanted.lean when its ascent and descent generating function identity for permutations avoiding 132 and 321 was proved. The theorem retains its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

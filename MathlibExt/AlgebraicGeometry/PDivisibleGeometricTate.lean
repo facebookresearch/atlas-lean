@@ -162,23 +162,8 @@ private theorem toColimit_injective (p : ℕ) [Fact p.Prime] (S : Scheme.{0})
     Function.Injective (fun v : (points p S G).obj (op T) =>
       (colimitIso p S G T).hom (toMulPoints p S G T v)) := by
   intro a b h
-  have h' : (colimitIso p S G T).hom (toMulPoints p S G T a) =
-      (colimitIso p S G T).hom (toMulPoints p S G T b) := h
-  have h2 : (colimitIso p S G T).inv ((colimitIso p S G T).hom
-      (toMulPoints p S G T a)) = toMulPoints p S G T a := by
-    have h := ConcreteCategory.congr_hom (Iso.hom_inv_id (colimitIso p S G T))
-      (toMulPoints p S G T a)
-    rw [comp_apply, id_apply] at h
-    exact h
-  have h3 : (colimitIso p S G T).inv ((colimitIso p S G T).hom
-      (toMulPoints p S G T b)) = toMulPoints p S G T b := by
-    have h := ConcreteCategory.congr_hom (Iso.hom_inv_id (colimitIso p S G T))
-      (toMulPoints p S G T b)
-    rw [comp_apply, id_apply] at h
-    exact h
-  have h4 := congrArg ((colimitIso p S G T).inv) h'
-  rw [h2, h3] at h4
-  exact toMulPoints_injective p S G T h4
+  have hiso := (ConcreteCategory.bijective_of_isIso (colimitIso p S G T).hom).injective
+  exact toMulPoints_injective p S G T (hiso h)
 
 /-- Cocone naturality applied to a point. -/
 private theorem colimitW_apply (p : ℕ) [Fact p.Prime] (S : Scheme.{0})
@@ -188,6 +173,16 @@ private theorem colimitW_apply (p : ℕ) [Fact p.Prime] (S : Scheme.{0})
       colimit.ι (pointDiagram p S G T) j x := by
   have h := ConcreteCategory.congr_hom (colimit.w (pointDiagram p S G T) g) x
   simpa using h
+
+/-- For a prime `p`, a `p`-divisible group `G` over `S`, an `S`-scheme `T`, and two `T`-points
+`u`, `v` at level `n` with equal images in the point colimit, there is a single transition
+`g : n ⟶ k` of the point diagram sending `u` and `v` to the same point. -/
+private theorem exists_map_eq_of_ι_eq (p : ℕ) [Fact p.Prime] (S : Scheme.{0})
+    (G : PDivisibleGroup S p) (T : Over S) {n : ℕ} {u v : (pointDiagram p S G T).obj n}
+    (h : colimit.ι (pointDiagram p S G T) n u = colimit.ι (pointDiagram p S G T) n v) :
+    ∃ (k : ℕ) (g : n ⟶ k), (pointDiagram p S G T).map g u = (pointDiagram p S G T).map g v := by
+  have hE := isColimitOfPreserves (forget CommGrpCat) (colimit.isColimit (pointDiagram p S G T))
+  exact (Types.FilteredColimit.isColimit_eq_iff' hE u v).mp h
 
 /-- **Torsion points of a p-divisible group via its finite levels.** For a prime $p$, a
 $p$-divisible group $G = (G_n)_n$ over a scheme $S$ (`PDivisibleGroup`), an $S$-scheme $T$ and
@@ -213,10 +208,7 @@ public theorem finite_to_torsion_bijective
         colimit.ι (pointDiagram p S G T) n (toMulLevel p S G T n y) := by
       rw [← e1x, ← e1y]
       exact hcon
-    obtain ⟨k, f, g, hfg⟩ :=
-      (Concrete.colimit_rep_eq_iff_exists (pointDiagram p S G T) _ _).mp hcol
-    have fgg : f = g := Subsingleton.elim _ _
-    rw [fgg] at hfg
+    obtain ⟨k, g, hfg⟩ := exists_map_eq_of_ι_eq p S G T hcol
     have hxy := diagramMap_injective p S G T g hfg
     exact toMulLevel_injective p S G T n hxy
   · intro t
@@ -235,10 +227,8 @@ public theorem finite_to_torsion_bijective
     have hzp : (colimit.ι (pointDiagram p S G T) m) (z ^ (p ^ n)) =
         (colimit.ι (pointDiagram p S G T) m) 1 := by
       rw [map_pow, hmz, hc_pow, map_one]
-    obtain ⟨k, f, g, hfg⟩ :=
-      (Concrete.colimit_rep_eq_iff_exists (pointDiagram p S G T) _ _).mp hzp
-    have fgg : f = g := Subsingleton.elim _ _
-    rw [fgg, map_pow, map_one] at hfg
+    obtain ⟨k, g, hfg⟩ := exists_map_eq_of_ι_eq p S G T hzp
+    rw [map_pow, map_one] at hfg
     set w : (pointDiagram p S G T).obj k :=
       (pointDiagram p S G T).map g z with hw
     have hkL : k ≤ n + max k n :=

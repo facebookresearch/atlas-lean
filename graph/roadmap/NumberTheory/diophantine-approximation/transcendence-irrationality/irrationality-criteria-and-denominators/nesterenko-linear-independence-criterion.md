@@ -1,0 +1,27 @@
+# Nesterenko's linear-independence criterion
+
+Let $s \ge 1$, let $\theta_1, \dots, \theta_s \in \mathbb{R}$, and let $\alpha, \beta \in \mathbb{R}$ satisfy $0 < \alpha < 1$ and $\beta > 1$. Suppose that for each integer $n \ge 1$ there is an integer linear form $\ell_n(X_1, \dots, X_s) = \sum_{j=1}^{s} p_{j,n} X_j$ with $p_{j,n} \in \mathbb{Z}$ such that
+
+$$
+\limsup_{n \to \infty} |p_{j,n}|^{1/n} \le \beta \quad \text{for all } j \in \{1, \dots, s\}
+$$
+
+and
+
+$$
+\lim_{n \to \infty} |\ell_n(\theta_1, \dots, \theta_s)|^{1/n} = \alpha.
+$$
+
+Then the $\mathbb{Q}$-vector space spanned by $\theta_1, \dots, \theta_s$ inside $\mathbb{R}$ satisfies
+
+$$
+\dim_{\mathbb{Q}} \operatorname{span}_{\mathbb{Q}}\{\theta_1, \dots, \theta_s\} \ge 1 - \frac{\log \alpha}{\log \beta}.
+$$
+
+Here $\log$ denotes the natural logarithm.
+
+## Sources
+
+- Yu. V. Nesterenko, *On the linear independence of numbers*, *Vestnik Moskovskogo Universiteta*, Seriya I, Matematika, Mekhanika (1985), no. 1, pp. 46–49 (*Moscow University Mathematics Bulletin* 40 (1985), no. 1, pp. 69–74).
+- K. Ball and T. Rivoal, [*Irrationalité d'une infinité de valeurs de la fonction zêta aux entiers impairs*](https://doi.org/10.1007/s002220100168), *Inventiones Mathematicae* 146 (2001), pp. 193–207, Proposition 1.
+- S. Fischler, *Irrationalité de valeurs de zêta (d'après Apéry, Rivoal, …)*, *Séminaire Bourbaki* 910 (2002–2003), *Astérisque* 294 (2004), pp. 27–62 ([arXiv:math/0303066v1](https://arxiv.org/abs/math/0303066v1)), §2.2, Théorème 2.8.

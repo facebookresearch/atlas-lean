@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/FibonacciPerfectPowersUnsolvedMathNT008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31b82f0eded7812a5612692395b7a943d80e20d503fc054e9e7ad917aca4a19d", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a5279626fe12b5598515e04d663f6ef169d3c08e5b42ea833a18a04004395e19"}
-  ]
-}

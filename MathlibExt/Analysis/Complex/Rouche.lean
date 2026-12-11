@@ -165,6 +165,16 @@ private theorem aux_bridge {c : ℂ} {R : ℝ}
     have hmap : ENat.map Nat.cast (analyticOrderAt f w) = ⊤ := hbridge ▸ htop
     exact (ENat.map_eq_top_iff).mp hmap
 
+/-- For any finite set `s` of points and any exponents `m`, the root-factor product
+`∏ a ∈ s, (z - a) ^ m a` is nonzero at every point `z ∉ s`. -/
+private theorem prod_sub_pow_ne_zero {s : Finset ℂ} (m : ℂ → ℕ) {z : ℂ} (hz : z ∉ s) :
+    ∏ a ∈ s, (z - a) ^ m a ≠ 0 := by
+  rw [Finset.prod_ne_zero_iff]
+  intro a ha
+  apply pow_ne_zero
+  apply sub_ne_zero.mpr
+  exact fun hza => hz (hza ▸ ha)
+
 private theorem aux_h_at_mem {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ → ℂ} {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     (hmemBall : ∀ a ∈ Z, a ∈ Metric.ball c R)
     (h1m : ∀ a ∈ Z, 1 ≤ m a)
@@ -182,12 +192,8 @@ private theorem aux_h_at_mem {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ
   have hgAW : AnalyticAt ℂ (g w) w := hgA w
   have hRW : AnalyticAt ℂ (fun z => ∏ b ∈ Z.erase w, (z - b) ^ m b) w :=
     Finset.analyticAt_fun_prod _ (fun b hb => by fun_prop)
-  have hRw0 : (∏ b ∈ Z.erase w, (w - b) ^ m b) ≠ 0 := by
-    rw [Finset.prod_ne_zero_iff]
-    intro b hb
-    apply pow_ne_zero
-    apply sub_ne_zero.mpr
-    exact Ne.symm (Finset.ne_of_mem_erase hb)
+  have hRw0 : (∏ b ∈ Z.erase w, (w - b) ^ m b) ≠ 0 :=
+    prod_sub_pow_ne_zero m (Finset.notMem_erase w Z)
   have hfq : ∀ᶠ z in nhdsWithin w ({w}ᶜ : Set ℂ), f z ≠ 0 := by
     have hgnear : ∀ᶠ z in nhds w, g w z ≠ 0 :=
       hgAW.continuousAt.eventually_ne hg0W
@@ -232,6 +238,15 @@ private theorem aux_h_at_mem {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ
       exact mul_div_mul_left _ _ hpow
   exact (hgAW.fun_div hRW hRw0).congr (Filter.EventuallyEq.symm heq)
 
+/-- If `z ∈ s` and `1 ≤ m z`, then the root-factor product `∏ a ∈ s, (z - a) ^ m a`
+vanishes at `z`. -/
+private theorem prod_sub_pow_eq_zero {s : Finset ℂ} {m : ℂ → ℕ} {z : ℂ} (hz : z ∈ s)
+    (hm : 1 ≤ m z) :
+    ∏ a ∈ s, (z - a) ^ m a = 0 := by
+  apply Finset.prod_eq_zero hz
+  rw [sub_self]
+  exact zero_pow (by omega)
+
 private theorem aux_h_at_notmem
     {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ → ℂ} {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
@@ -241,25 +256,14 @@ private theorem aux_h_at_notmem
       else f z / ∏ a ∈ Z, (z - a) ^ m a))
     {w : ℂ} (hw : w ∈ Metric.closedBall c R) (hwZ : w ∉ Z) :
     AnalyticAt ℂ h w := by
-  have hPzero : ∀ z ∈ Z, ∏ a ∈ Z, (z - a) ^ m a = 0 := by
-    intro z hz
-    apply Finset.prod_eq_zero hz
-    rw [sub_self]
-    exact zero_pow (by have := h1m z hz; omega)
-  have hPw : ∏ a ∈ Z, (w - a) ^ m a ≠ 0 := by
-    intro hcon
-    rw [Finset.prod_eq_zero_iff] at hcon
-    obtain ⟨b, hbZ, hb0⟩ := hcon
-    have hmb : m b ≠ 0 := by have := h1m b hbZ; omega
-    have : w = b := sub_eq_zero.mp ((pow_eq_zero_iff hmb).mp hb0)
-    exact hwZ (this ▸ hbZ)
+  have hPw : ∏ a ∈ Z, (w - a) ^ m a ≠ 0 := prod_sub_pow_ne_zero m hwZ
   have hPA : AnalyticAt ℂ (fun z => ∏ a ∈ Z, (z - a) ^ m a) w :=
     Finset.analyticAt_fun_prod _ (fun a ha => by fun_prop)
   have heq : ∀ᶠ z in nhds w, h z = f z / ∏ a ∈ Z, (z - a) ^ m a := by
     have hPnear : ∀ᶠ z in nhds w, ∏ a ∈ Z, (z - a) ^ m a ≠ 0 :=
       hPA.continuousAt.eventually_ne hPw
     filter_upwards [hPnear] with z hz
-    rw [hdef z, ite_eq_right (fun hzZ => hz (hPzero z hzZ))]
+    rw [hdef z, ite_eq_right (fun hzZ => hz (prod_sub_pow_eq_zero hzZ (h1m z hzZ)))]
   exact ((hf w hw).fun_div hPA hPw).congr (Filter.EventuallyEq.symm heq)
 
 private theorem aux_factor {c : ℂ} {R : ℝ} {f : ℂ → ℂ}
@@ -313,20 +317,6 @@ private theorem aux_factor {c : ℂ} {R : ℝ} {f : ℂ → ℂ}
   have hg0Pt : ∀ a ∈ Z, g a a ≠ 0 := fun a ha => ((hmg a).2 ha).1
   have hfac' : ∀ a ∈ Z, ∀ z, f z = (z - a) ^ m a * g a z :=
     fun a ha => ((hmg a).2 ha).2.1
-  have hPzero : ∀ z ∈ Z, ∏ a ∈ Z, (z - a) ^ m a = 0 := by
-    intro z hz
-    apply Finset.prod_eq_zero hz
-    rw [sub_self]
-    exact zero_pow (by have := h1m z hz; omega)
-  have hPne : ∀ z, z ∉ Z → ∏ a ∈ Z, (z - a) ^ m a ≠ 0 := by
-    intro z hz
-    rw [Finset.prod_ne_zero_iff]
-    intro a ha hzero
-    apply hz
-    have hma : m a ≠ 0 := by have := h1m a ha; omega
-    have hza2 : z = a := sub_eq_zero.mp ((pow_eq_zero_iff hma).mp hzero)
-    rw [hza2]
-    exact ha
   set h : ℂ → ℂ := fun z => if z ∈ Z then g z z / ∏ b ∈ Z.erase z, (z - b) ^ m b
     else f z / ∏ a ∈ Z, (z - a) ^ m a with hhdef
   have hdef : ∀ z, h z = (if z ∈ Z then g z z / ∏ b ∈ Z.erase z, (z - b) ^ m b
@@ -335,27 +325,21 @@ private theorem aux_factor {c : ℂ} {R : ℝ} {f : ℂ → ℂ}
     intro z
     rw [hdef z]
     by_cases hzZ : z ∈ Z
-    · rw [ite_eq_left hzZ, hPzero z hzZ, mul_zero]
+    · rw [ite_eq_left hzZ, prod_sub_pow_eq_zero hzZ (h1m z hzZ), mul_zero]
       have h1 := hfacPt z hzZ z
       have hmz : m z ≠ 0 := by have := h1m z hzZ; omega
       rw [h1, sub_self, zero_pow hmz, zero_mul]
     · rw [ite_eq_right hzZ]
-      exact (div_mul_cancel₀ _ (hPne z hzZ)).symm
+      exact (div_mul_cancel₀ _ (prod_sub_pow_ne_zero m hzZ)).symm
   have hne : ∀ z ∈ Metric.closedBall c R, h z ≠ 0 := by
     intro w hw hcon
     have hfw : f w = 0 := by rw [hfac_all w, hcon, zero_mul]
     by_cases hwB : w ∈ Metric.ball c R
     · by_cases hwZ : w ∈ Z
-      · have hRw0 : (∏ b ∈ Z.erase w, (w - b) ^ m b) ≠ 0 := by
-          rw [Finset.prod_ne_zero_iff]
-          intro b hb
-          apply pow_ne_zero
-          apply sub_ne_zero.mpr
-          exact Ne.symm (Finset.ne_of_mem_erase hb)
-        rw [hdef w, ite_eq_left hwZ] at hcon
+      · rw [hdef w, ite_eq_left hwZ] at hcon
         rcases div_eq_zero_iff.mp hcon with hL | hR
         · exact (hg0Pt w hwZ) hL
-        · exact hRw0 hR
+        · exact prod_sub_pow_ne_zero m (Finset.notMem_erase w Z) hR
       · have hDz : MeromorphicOn.divisor f (Metric.ball c R) w = 0 :=
           Function.notMem_support.mp (by
             intro hmem
@@ -436,13 +420,6 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
       simp only [Finset.prod_insert has, Finset.sum_insert has]
       rw [← hval]
       exact hmul
-  have hPne : ∀ z ∈ Metric.sphere c R, ∏ a ∈ Z, (z - a) ^ m a ≠ 0 := by
-    intro z hz
-    rw [Finset.prod_ne_zero_iff]
-    intro a ha
-    apply pow_ne_zero
-    apply sub_ne_zero.mpr
-    exact hza z hz a ha
   have hfderiv : ∀ z ∈ Metric.sphere c R, HasDerivAt f
       (deriv h z * (∏ a ∈ Z, (z - a) ^ m a)
         + h z * ((∏ a ∈ Z, (z - a) ^ m a) * ∑ a ∈ Z, ((m a : ℂ) / (z - a)))) z := by
@@ -459,7 +436,8 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
     intro z hz
     have hfz : f z ≠ 0 := hf0 z hz
     have hhz : h z ≠ 0 := hneh z (Metric.sphere_subset_closedBall hz)
-    have hPz0 := hPne z hz
+    have hPz0 : ∏ a ∈ Z, (z - a) ^ m a ≠ 0 :=
+      prod_sub_pow_ne_zero m (fun hzZ => hza z hz z hzZ rfl)
     rw [(hfderiv z hz).deriv, hfac z]
     field_simp
   -- continuity / integrability on the sphere
@@ -475,27 +453,10 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
     have hA : AnalyticAt ℂ (fun w => ∑ a ∈ Z, ((m a : ℂ) / (w - a))) z :=
       Finset.analyticAt_fun_sum _ (fun a ha => htermA a ha z hz)
     exact hA.continuousAt.continuousWithinAt
-  have hcont_h : ContinuousOn (fun z => deriv h z / h z) (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv h) z :=
-        (hAh z (Metric.sphere_subset_closedBall hz)).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact (fun z hz =>
-        (hAh z (Metric.sphere_subset_closedBall hz)).continuousAt.continuousWithinAt)
-    · intro z hz
-      exact hneh z (Metric.sphere_subset_closedBall hz)
-  have hcont_f : ContinuousOn (fun z => deriv f z / f z) (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv f) z :=
-        (hf z (Metric.sphere_subset_closedBall hz)).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact (hf.mono Metric.sphere_subset_closedBall).continuousOn
-    · intro z hz
-      exact hf0 z hz
+  have hcont_h : ContinuousOn (fun z => deriv h z / h z) (Metric.closedBall c R) :=
+    hAh.deriv.continuousOn.div hAh.continuousOn hneh
   have hint_h : CircleIntegrable (fun z => deriv h z / h z) c R :=
-    ContinuousOn.circleIntegrable hR.le hcont_h
+    ContinuousOn.circleIntegrable hR.le (hcont_h.mono Metric.sphere_subset_closedBall)
   have hint_sum : CircleIntegrable (fun z => ∑ a ∈ Z, ((m a : ℂ) / (z - a))) c R :=
     ContinuousOn.circleIntegrable hR.le hcont_sum
   have hInt : ∮ z in C(c, R), deriv f z / f z
@@ -506,13 +467,7 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
   have hvan : ∮ z in C(c, R), deriv h z / h z = 0 := by
     apply Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable
       hR.le Set.countable_empty
-    · apply ContinuousOn.div
-      · intro z hz
-        have ha : AnalyticAt ℂ (deriv h) z := (hAh z hz).deriv
-        exact ha.continuousAt.continuousWithinAt
-      · exact hAh.continuousOn
-      · intro z hz
-        exact hneh z hz
+    · exact hcont_h
     · intro z hz
       rw [Set.sdiff_empty] at hz
       have haH : AnalyticAt ℂ h z := hAh z (Metric.ball_subset_closedBall hz)
@@ -560,24 +515,10 @@ private theorem aux_step {c : ℂ} {R : ℝ} (hR : 0 < R) {f g : ℂ → ℂ}
     hf.add hg
   have hcontF : ContinuousOn
       (fun z => deriv (fun z => f z + g z) z / ((fun z => f z + g z) z))
-      (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv (fun z => f z + g z)) z :=
-        (hF z hz).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact hF.continuousOn
-    · intro z hz
-      exact hF0 z hz
-  have hcontf : ContinuousOn (fun z => deriv f z / f z) (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv f) z :=
-        (hf z hz).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact hf.continuousOn
-    · intro z hz
-      exact hf0 z hz
+      (Metric.sphere c R) :=
+    hF.deriv.continuousOn.div hF.continuousOn hF0
+  have hcontf : ContinuousOn (fun z => deriv f z / f z) (Metric.sphere c R) :=
+    hf.deriv.continuousOn.div hf.continuousOn hf0
   have hintF : CircleIntegrable
       (fun z => deriv (fun z => f z + g z) z / ((fun z => f z + g z) z)) c R :=
     ContinuousOn.circleIntegrable hR.le hcontF

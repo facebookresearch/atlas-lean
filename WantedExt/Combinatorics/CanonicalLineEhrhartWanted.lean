@@ -24,6 +24,7 @@ import Mathlib
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartSortedClParametersAreSnn
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartClParameterBoundedByPBasisRoot
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClspanSubsetClspanPBasisZero
 
 namespace MetaMathlibExt
 
@@ -51,7 +52,8 @@ Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Ca
 INTEGERS 25 (2025), Article A68, characteristic case of the `pᵈⱼ` definition.
 -/
 public theorem pBasis_two_zero : pBasis 2 0 = 2 * (X ^ 2 + X + 1) := by
-  simp only [pBasis, mul_zero, OfNat.zero_ne_ofNat, ↓reduceIte, bBasis, Nat.cast_ofNat,
+  have h02 : ¬ (0 : ℕ) = 2 := by decide
+  simp only [pBasis, mul_zero, h02, ↓reduceIte, bBasis, Nat.cast_ofNat,
     CharP.cast_eq_zero, sub_zero, Int.cast_sub, Int.cast_ofNat, Int.cast_natCast, map_sub,
     map_natCast, Finset.prod_range_succ, Finset.range_one, Finset.prod_singleton, Nat.cast_one,
     tsub_zero, sub_self, zero_sub, Int.cast_neg, map_neg, neg_zero, add_zero]
@@ -297,16 +299,6 @@ INTEGERS 25 (2025), Article A68, Section 2.2 (definition of `Δᵈ_sr`).
 public theorem neg_one_mem_standardReflexiveSimplexVertices (d : ℕ) :
     (fun _ => -1) ∈ standardReflexiveSimplexVertices d := by
   simp [standardReflexiveSimplexVertices]
-
-/-- **CL-span bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$ that
-is both a CL-polynomial and an SNN polynomial. Then the CL-span of $f$ is contained in the
-CL-span of the symmetric basis polynomial $p^d_0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 4.
--/
-public theorem_wanted clspan_subset_clspan_pBasis_zero (f : Polynomial ℂ) (hcl : IsCL f)
-    (hsnn : IsSNN f) : clspan f ⊆ clspan (pBasis f.natDegree 0)
 
 /-- **Ehrhart CL-spans of reflexive polytopes in dimension at most 9.** Let $d \le 9$, let
 $P \subseteq \mathbb{R}^d$ be the convex hull of a finite set of integer points, and suppose

@@ -100,11 +100,11 @@ theorem_wanted card_avoid_321_3412_pos_zero_le (n : ℕ)
     (hn : 2 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨0, by omega⟩ = ⟨0, by omega⟩} =
+        σ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
       Nat.fib (2 * n - 3) ∧
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨1, hn⟩ = ⟨0, by omega⟩} =
+        σ ⟨1, hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
       Nat.fib (2 * n - 3)
 
 /-! ### Revisit with the journal text: vincular `2143`,
@@ -131,8 +131,9 @@ Permutations", INTEGERS 25 (2025), Article A79, Section 1. -/
 theorem not_hasVincular2143_one (n : ℕ) :
     ¬ HasVincular2143 (1 : Equiv.Perm (Fin n)) := by
   rintro ⟨i, i', j, k, hi, -, -, h, -, -⟩
-  simp only [Equiv.Perm.one_apply, Fin.lt_def] at h
-  omega
+  have h' : i'.val < i.val := h
+  rw [hi] at h'
+  exact Nat.lt_irrefl _ (Nat.lt_of_succ_lt h')
 
 /-- Rows of coins stacked on a row occupying the positions
 `a, …, a + l - 1`: each further row `(a', l')` is a nonempty
@@ -159,7 +160,8 @@ Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
 Permutations", INTEGERS 25 (2025), Article A79, Section 3.1. -/
 theorem isBlockFountainAbove_small (a l : ℕ) (hl : 2 ≤ l) :
     IsBlockFountainAbove a l [] ∧ IsBlockFountainAbove a l [(a, l - 1)] := by
-  refine ⟨trivial, ?_, ?_, ?_, trivial⟩ <;> omega
+  refine ⟨trivial, le_rfl, Nat.sub_le_sub_right hl 1, le_of_eq ?_, trivial⟩
+  rw [Nat.add_assoc, Nat.sub_add_cancel (Nat.le_of_succ_le hl)]
 
 /-- The partition into singletons has no arcs, so it is
 noncrossing and nonnesting.
@@ -174,8 +176,7 @@ theorem isNoncrossingNonnesting_bot (n : ℕ) :
     intro b hb x hx y hy
     rw [Finpartition.parts_bot] at hb
     obtain ⟨z, -, rfl⟩ := Finset.mem_map.1 hb
-    simp only [Function.Embedding.coeFn_mk, Finset.mem_singleton] at hx hy
-    exact hx.trans hy.symm
+    exact (Finset.mem_singleton.1 hx).trans (Finset.mem_singleton.1 hy).symm
   refine ⟨?_, ?_⟩
   · rintro ⟨a, b, c, d, hab, hbc, -, hac, -, -⟩
     have hc : c ∈ (⊥ : Finpartition (Finset.univ : Finset (Fin n))).part a :=
@@ -225,8 +226,7 @@ theorem isDCCPolyomino_singleton : IsDCCPolyomino {((0 : ℤ), (0 : ℤ))} := by
   · intro c hc d hd _ y h1 h2
     rw [Finset.mem_singleton] at hc hd ⊢
     subst hc hd
-    simp only at h1 h2 ⊢
-    ext <;> simp; omega
+    exact Prod.ext rfl (le_antisymm h2 h1)
 
 
 

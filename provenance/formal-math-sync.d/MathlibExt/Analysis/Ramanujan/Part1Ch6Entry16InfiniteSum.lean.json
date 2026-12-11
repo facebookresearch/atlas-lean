@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch6Entry16InfiniteSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec084eb11efa73c4e26038524cb0eedb9dffab1c17f54502af80916ef453946d", "rationale": "Record the ATLAS-side changes already merged in dc9bcde97c5cc4cf27300160b74f158c9463078c (Merge pull request #269 from Deicyde/audit/docstrings-analysis-ramanujan); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "aaa16667230859d6f92e30af1064272fd08c65c2d0a96fb612e9df2ca05eb549"}
-  ]
-}

@@ -780,16 +780,20 @@ lemma sum_mul_resid_ols {ι : Type*} [Fintype ι] (x y : ι → ℝ) :
   · rw [olsIntercept, olsSlope, div_mul_cancel₀ _ h]
     ring
 
+/-- For real-valued data `x` and `y` indexed by a finite type `ι`, if `sxy x y ≠ 0` then `ι` is
+nonempty. -/
+private lemma nonempty_of_sxy_ne_zero {ι : Type*} [Fintype ι] {x y : ι → ℝ} (h : sxy x y ≠ 0) :
+    Nonempty ι :=
+  Finset.univ_nonempty_iff.mp (Finset.nonempty_of_sum_ne_zero h)
+
 /-- **Normal equations.** If `S_xx ≠ 0`, a line `a + b x` has residuals summing to zero and
 orthogonal to `x` exactly when `a` and `b` are the least-squares intercept and slope. -/
 lemma normalEquations_iff {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sxy x x ≠ 0)
     (y : ι → ℝ) (a b : ℝ) :
     (∑ i, (y i - (a + b * x i)) = 0 ∧ ∑ i, x i * (y i - (a + b * x i)) = 0) ↔
       a = olsIntercept x y ∧ b = olsSlope x y := by
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := by
-    intro hn
-    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hn)
-    exact hx (by simp [sxy])
+  have : Nonempty ι := nonempty_of_sxy_ne_zero hx
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   constructor
   · rintro ⟨h1, h2⟩
     rw [sum_resid_eq] at h1
@@ -893,10 +897,8 @@ lemma ols_unique_minimizer_iff {ι : Type*} [Fintype ι] (x y : ι → ℝ) :
     have hb : b = olsSlope x y := by
       have := (mul_eq_zero.mp h2).resolve_right hpos.ne'
       exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-    have hne : (Fintype.card ι : ℝ) ≠ 0 := by
-      intro hc
-      have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hc)
-      simp [sxy] at hpos
+    have : Nonempty ι := nonempty_of_sxy_ne_zero hpos.ne'
+    have hne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
     have h3 : (Fintype.card ι : ℝ) *
         (a - olsIntercept x y + (b - olsSlope x y) * sampleMean x) ^ 2 = 0 := by linarith
     have ha := (mul_eq_zero.mp h3).resolve_left hne
@@ -934,10 +936,7 @@ theorem sampleMean_affine {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → �
 `S_xx ≠ 0`. -/
 theorem olsIntercept_affine {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sxy x x ≠ 0) (b₀ b₁ : ℝ) :
     olsIntercept x (fun i => b₀ + b₁ * x i) = b₀ := by
-  have : Nonempty ι := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    exact hx (by simp [sxy])
+  have : Nonempty ι := nonempty_of_sxy_ne_zero hx
   rw [olsIntercept, olsSlope_affine hx, sampleMean_affine]
   ring
 
@@ -1051,10 +1050,8 @@ lemma isUnit_gram_designMatrix_iff {ι : Type*} [Fintype ι] (x : ι → ℝ) :
   · intro h
     exact lt_of_le_of_ne (sxy_self_nonneg x) (Ne.symm (right_ne_zero_of_mul h))
   · intro h
-    refine mul_ne_zero ?_ h.ne'
-    intro hc
-    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hc)
-    simp [sxy] at h
+    have : Nonempty ι := nonempty_of_sxy_ne_zero h.ne'
+    exact mul_ne_zero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) h.ne'
 
 open MathlibExt.Probability.Statistics.LinearModel in
 /-- For the design matrix with rows `(1, x i)` and `0 < S_xx`, ATLAS's matrix least-squares

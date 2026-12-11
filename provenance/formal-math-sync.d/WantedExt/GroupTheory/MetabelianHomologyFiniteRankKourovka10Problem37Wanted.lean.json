@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MetabelianHomologyFiniteRankKourovka10Problem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e73205b4a4defe1c9bb0b19f1036d721abded6bca284a736b2abedd998207437", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "779f385fdd3813b533523466a5b7d0ad6c6628082fa5779762203e543df17f3a"}
-  ]
-}

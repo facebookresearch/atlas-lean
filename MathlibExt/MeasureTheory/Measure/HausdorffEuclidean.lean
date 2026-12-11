@@ -66,12 +66,27 @@ open scoped ENNReal NNReal
 
 namespace MathlibExt.EuclideanSpace
 
+/-- The volume `ω_n` of the unit ball of `ℝⁿ` is neither `0` nor `∞`. -/
+private theorem volume_ball_zero_one_ne_zero_ne_top (n : ℕ) :
+    volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) ≠ 0 ∧
+      volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) ≠ ⊤ :=
+  ⟨(measure_ball_pos volume _ one_pos).ne', measure_ball_lt_top.ne⟩
+
+/-- For `r ≥ 0`, `(2 ^ n / ω_n) * (r ^ n * ω_n) = (2r) ^ n`, where `ω_n` is the volume of the open
+unit ball of `ℝⁿ`. -/
+private theorem two_pow_div_mul_ofReal_pow_mul (n : ℕ) {r : ℝ} (hr : 0 ≤ r) :
+    2 ^ n / volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) *
+      (ENNReal.ofReal (r ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)) =
+      ENNReal.ofReal (2 * r) ^ n := by
+  obtain ⟨hω0, hωtop⟩ := volume_ball_zero_one_ne_zero_ne_top n
+  rw [mul_comm (ENNReal.ofReal (r ^ n)), ← mul_assoc, ENNReal.div_mul_cancel hω0 hωtop,
+    ENNReal.ofReal_mul zero_le_two, mul_pow, ENNReal.ofReal_pow hr, ENNReal.ofReal_ofNat]
+
 /-- Upper bound: covers by small balls whose total volume is almost the volume of the set. -/
 private theorem hausdorffMeasure_le (n : ℕ) (s : Set (EuclideanSpace ℝ (Fin n))) :
     μH[n] s ≤ 2 ^ n / volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) * volume s := by
   set ω := volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
-  have hω0 : ω ≠ 0 := (measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin n)) one_pos).ne'
-  have hωtop : ω ≠ ⊤ := measure_ball_lt_top.ne
+  obtain ⟨hω0, hωtop⟩ := volume_ball_zero_one_ne_zero_ne_top n
   set c : ℝ≥0∞ := 2 ^ n / ω
   have hctop : c ≠ ⊤ := ENNReal.div_ne_top (ENNReal.pow_ne_top ENNReal.ofNat_ne_top) hω0
   have hc0 : c ≠ 0 := (ENNReal.div_pos_iff.mpr ⟨pow_ne_zero _ two_ne_zero, hωtop⟩).ne'
@@ -128,11 +143,7 @@ private theorem hausdorffMeasure_le (n : ℕ) (s : Set (EuclideanSpace ℝ (Fin 
         ≤ ENNReal.ofReal (2 * r k x) ^ n := by
           gcongr
           exact hdiam k x
-      _ = 2 ^ n * ENNReal.ofReal (r k x ^ n) := by
-          rw [← ENNReal.ofReal_pow (by positivity), mul_pow, ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_pow zero_le_two, ENNReal.ofReal_ofNat]
-      _ = c * (ENNReal.ofReal (r k x ^ n) * ω) := by
-          rw [mul_comm (ENNReal.ofReal _) ω, ← mul_assoc, ENNReal.div_mul_cancel hω0 hωtop]
+      _ = c * (ENNReal.ofReal (r k x ^ n) * ω) := (two_pow_div_mul_ofReal_pow_mul n hr0).symm
   have hterm : ∀ k, ∑' x : t k, ediam (closedBall (x : EuclideanSpace ℝ (Fin n)) (r k x)) ^ (n : ℝ)
       ≤ c * (volume s + error k) := by
     intro k
@@ -161,13 +172,10 @@ private theorem two_pow_div_mul_div_two_pow (n : ℕ) :
     (2 : ℝ≥0∞) ^ n / volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) *
       (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) / 2 ^ n) = 1 := by
   set ω := volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
-  have hω0 : ω ≠ 0 := (measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin n)) one_pos).ne'
-  have hωtop : ω ≠ ⊤ := measure_ball_lt_top.ne
+  obtain ⟨hω0, hωtop⟩ := volume_ball_zero_one_ne_zero_ne_top n
   have h20 : (2 : ℝ≥0∞) ^ n ≠ 0 := pow_ne_zero _ two_ne_zero
   have h2top : (2 : ℝ≥0∞) ^ n ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofNat_ne_top
-  rw [div_eq_mul_inv, div_eq_mul_inv]
-  calc _ = ((2 : ℝ≥0∞) ^ n * ((2 : ℝ≥0∞) ^ n)⁻¹) * (ω * ω⁻¹) := by ring
-    _ = 1 := by rw [ENNReal.mul_inv_cancel h20 h2top, ENNReal.mul_inv_cancel hω0 hωtop, one_mul]
+  rw [ENNReal.div_mul_div_cancel hω0 hωtop, ENNReal.div_self h20 h2top]
 
 /-- Lower bound: the isodiametric inequality bounds the volume of each set of a cover by the
 `μH[n]`-content of that set. -/
@@ -199,32 +207,20 @@ theorem hausdorffMeasure_eq_smul_volume (d : ℕ) :
 `(2r) ^ d`. -/
 theorem hausdorffMeasure_closedBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : 0 ≤ r) :
     μH[d] (closedBall x r) = ENNReal.ofReal (2 * r) ^ d := by
-  have hω0 : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ 0 :=
-    (measure_ball_pos volume _ one_pos).ne'
-  have hωtop : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
   rw [hausdorffMeasure_eq_smul_volume, smul_apply, smul_eq_mul, addHaar_closedBall volume x hr,
-    finrank_euclideanSpace_fin, mul_comm (ENNReal.ofReal _), ← mul_assoc,
-    ENNReal.div_mul_cancel hω0 hωtop, ENNReal.ofReal_mul zero_le_two, mul_pow,
-    ENNReal.ofReal_pow hr, ENNReal.ofReal_ofNat]
+    finrank_euclideanSpace_fin, two_pow_div_mul_ofReal_pow_mul d hr]
 
 /-- An open Euclidean ball of radius `r > 0` in `ℝᵈ` has `d`-dimensional Hausdorff measure
 `(2r) ^ d`. -/
 theorem hausdorffMeasure_ball {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : 0 < r) :
     μH[d] (ball x r) = ENNReal.ofReal (2 * r) ^ d := by
-  have hω0 : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ 0 :=
-    (measure_ball_pos volume _ one_pos).ne'
-  have hωtop : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
   rw [hausdorffMeasure_eq_smul_volume, smul_apply, smul_eq_mul, addHaar_ball_of_pos volume x hr,
-    finrank_euclideanSpace_fin, mul_comm (ENNReal.ofReal _), ← mul_assoc,
-    ENNReal.div_mul_cancel hω0 hωtop, ENNReal.ofReal_mul zero_le_two, mul_pow,
-    ENNReal.ofReal_pow hr.le, ENNReal.ofReal_ofNat]
+    finrank_euclideanSpace_fin, two_pow_div_mul_ofReal_pow_mul d hr.le]
 
 /-- The open unit ball of `ℝᵈ` has `d`-dimensional Hausdorff measure `2 ^ d`. -/
 theorem hausdorffMeasure_ball_zero_one (d : ℕ) :
     μH[d] (ball (0 : EuclideanSpace ℝ (Fin d)) 1) = 2 ^ d := by
-  have hω0 : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ 0 :=
-    (measure_ball_pos volume _ one_pos).ne'
-  have hωtop : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
+  obtain ⟨hω0, hωtop⟩ := volume_ball_zero_one_ne_zero_ne_top d
   rw [hausdorffMeasure_eq_smul_volume, smul_apply, smul_eq_mul, ENNReal.div_mul_cancel hω0 hωtop]
 
 /-- The constant `addHaarScalarFactor volume μH[d]` with which Mathlib defines the Euclidean
