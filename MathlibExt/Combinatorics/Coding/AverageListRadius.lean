@@ -14,9 +14,12 @@ import Mathlib.Tactic
 /-!
 # Comparing ordinary and average-radius list decoding
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.12(1)–(3), pp. 154–155.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.12(1)–(3), pp. 154–155. The exercise asks for
+comparisons between ordinary and average-radius lists. Here the average is normalized by all
+L+1 words, rather than by the printed factor 1/L, and absolute radii and rounding are handled
+explicitly.
 -/
 
 @[expose] public section
@@ -31,9 +34,11 @@ alphabet with decidable equality, a real radius $r$ in symbol positions, and a n
 budget $L$. At each center $y$, every set of $L+1$ distinct codewords must have mean Hamming
 distance strictly greater than $r$ from $y$. Hamming distance counts differing symbols.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.12(2), pp. 154–155 (mean over the entire list). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.12(1)–(3), pp. 154–155. Part (2) describes an
+average-radius condition on L+1 distinct words. Here it is the arithmetic mean over those L+1
+words, required to exceed a real radius measured in positions. -/
 def IsAverageListDecodable (C : Finset (Fin n → A)) (r : ℝ) (L : ℕ) : Prop :=
   ∀ (y : Fin n → A) (S : Finset (Fin n → A)), S ⊆ C → S.card = L + 1 →
     (L + 1 : ℝ) * r < ∑ c ∈ S, (hammingDist y c : ℝ)
@@ -43,9 +48,11 @@ with decidable alphabet equality and real $r\ge0$, assume that any $L+1$ distinc
 have mean distance greater than $r$ from every center. No closed Hamming ball of integer
 radius $\lfloor r\rfloor$ contains more than $L$ codewords.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.12(1)–(2), pp. 154–155. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.12(1)–(3), pp. 154–155. Parts (1)–(2) ask for the
+implication to ordinary lists. Here the proof uses the arithmetic mean over L+1 words and
+bounds the number in a closed ball of radius ⌊r⌋. -/
 theorem IsAverageListDecodable.ball_bound {C : Finset (Fin n → A)} {r : ℝ} (hr : 0 ≤ r)
     (h : IsAverageListDecodable C r L) : IsListDecodable C ⌊r⌋₊ L := by
   intro y
@@ -64,9 +71,12 @@ theorem IsAverageListDecodable.ball_bound {C : Finset (Fin n → A)} {r : ℝ} (
  $g<1$ and a natural $M$ with $L\le g(M+1)$. Any $M+1$ distinct words of $C$ have mean
  distance above $(1-g)r$ from each center.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.12(3), p. 155 (list-size versus radius tradeoff). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.12(1)–(3), pp. 154–155. Part (3) asks for a
+reverse implication after losing a fraction γ of the relative radius. Here with the full-list
+arithmetic mean the sufficient finite condition L≤g(M+1), g<1, gives the radius (1−g)r for
+lists of M+1 words. -/
 theorem average_of_ball_bound {C : Finset (Fin n → A)} {r g : ℝ} (hr : 0 ≤ r)
     (hg' : g < 1) (hLM : (L : ℝ) ≤ g * (M + 1))
     (h : IsListDecodable C ⌊r⌋₊ L) : IsAverageListDecodable C ((1 - g) * r) M := by
@@ -104,9 +114,11 @@ with decidable equality and fix $r\ge0$ and $0<g<1$. If every ball of radius $\l
 covers at most $L$ codewords, then every set of $\lceil L/g\rceil+1$ distinct codewords is at
 mean Hamming distance greater than $(1-g)r$ from each center.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.12(3), p. 155 (rounded list budget). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.12(1)–(3), pp. 154–155. Part (3) asks for the
+ceiling list budget when 0<γ<ρ. Here the full-list mean and absolute radius convention give
+budget ⌈L/g⌉ for every 0<g<1 and nonnegative r. -/
 theorem average_of_ball_bound_ceil {C : Finset (Fin n → A)} {r g : ℝ} (hr : 0 ≤ r)
     (hg : 0 < g) (hg' : g < 1) (h : IsListDecodable C ⌊r⌋₊ L) :
     IsAverageListDecodable C ((1 - g) * r) ⌈(L : ℝ) / g⌉₊ := by
