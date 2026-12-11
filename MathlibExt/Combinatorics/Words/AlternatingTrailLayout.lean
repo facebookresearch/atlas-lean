@@ -159,7 +159,7 @@ theorem Layout.accepts_map_iff (o : Layout E) (f : E → Bool) :
     have hj := join_fit f [z] [t] p
     simp only [List.any_cons, List.any_nil, Bool.or_false] at hj
     simp only [shape, Shape.Accepts, arcs, List.map_cons, List.map_append, List.map_nil,
-      heads, tails, List.forall_mem_cons, List.forall_mem_append, List.forall_mem_singleton, single]
+      heads, tails, List.forall_mem_cons, List.forall_mem_append, single]
     cases hz : f z <;> cases ht : f t <;> simp [hz, ht, sz, oneEach, someEach] at hj ⊢
     exact hj
   | wFence a b p =>
@@ -172,12 +172,36 @@ theorem Layout.accepts_map_iff (o : Layout E) (f : E → Bool) :
     let q := (c, d) :: p
     have hj := join_fit f [b] [a] q
     simp only [List.any_cons, List.any_nil, Bool.or_false] at hj
-    have hl := sz ((a, b) :: q)
+    have hl : ((crown a b c d p).arcs.map f).length = 2 * (p.length + 2) :=
+      sz ((a, b) :: q)
     change _ ∧ (Fits false true (f a :: f b :: ((flatPairs q).map f)) ∨
       Fits true false (f a :: f b :: ((flatPairs q).map f))) ↔ _
     rw [and_iff_right hl, crown_join, hj]
     change (_ ∧ oneEach f _ ∧ _) ↔ (oneEach f ([a, b] :: headPairs q) ∧ _)
     simp only [oneEach, List.forall_mem_cons, one_pair]
     tauto
+
+/-- Flattening the head blocks of an ordered layout lists all its arcs in trail order.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.3, https://doi.org/10.1137/19M1297403. -/
+theorem Layout.flatten_heads (o : Layout E) : o.heads.flatten = o.arcs := by
+  cases o <;> simp [heads, arcs, headPairs, flatPairs, List.flatMap]
+
+/-- Every accepted word on an ordered layout has precisely as many bits as there are arcs.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, equation (1), https://doi.org/10.1137/19M1297403. -/
+theorem Layout.length_of_accepts (o : Layout E) {w : List Bool} (h : o.shape.Accepts w) :
+    w.length = o.arcs.length := by
+  cases o with
+  | crown a b c d p => simpa [arcs, len_flat, Nat.mul_add] using h.1
+  | nFence p z =>
+    obtain ⟨u, rfl, hl, _⟩ := h
+    simp [arcs, hl, len_flat]
+  | mFence z p t =>
+    obtain ⟨u, rfl, hl, _⟩ := h
+    simp [arcs, hl, len_flat]
+  | wFence a b p => simpa [arcs, len_flat, Nat.mul_add] using h.1
 
 end AlternatingSelections

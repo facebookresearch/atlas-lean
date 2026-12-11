@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import MathlibExt.Combinatorics.Digraph.ZigZagTrail
+public import MathlibExt.Combinatorics.Words.AlternatingTrailLayout
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-! # Maximal zig-zag trails and subdivision trees
@@ -243,5 +244,118 @@ theorem card_subdivisionTrees [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r
     Nat.card {S : Set G.Arc // IsSubdivisionTree G r X S} =
       ∏ C : G.zigZagGraph.ConnectedComponent, Nat.card (LocalChoice G C) :=
   (Nat.card_congr (subdivisionTreeEquiv G h)).trans Nat.card_pi
+
+open AlternatingSelections
+
+/-- The blocks of `bs`, regarded as sets, are exactly the full fibers of `key` meeting `C`.
+Thus the ordering specifies incidences, without assuming anything about a selected arc set.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.1, https://doi.org/10.1137/19M1297403. -/
+def RecordsFibers {E W : Type*} (C : Set E) (key : E → W) (bs : List (List E)) : Prop :=
+  (fun B : List E => {f | f ∈ B}) '' {B | B ∈ bs} = (fun e => {f | key f = key e}) '' C
+
+/-- An ordering of an actual zig-zag component `C` has no repeated arcs, lists exactly `C`,
+and records exactly the equal-head and equal-tail fibers of the ambient digraph in the
+corresponding blocks of its layout. These conditions refer only to arcs and endpoints.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.1 and §4.3, https://doi.org/10.1137/19M1297403. -/
+structure TrailOrder (C : G.zigZagGraph.ConnectedComponent) where
+  /-- The arc order, including its fence endpoints or its cyclic cut. -/
+  layout : Layout G.Arc
+  /-- Arcs are not repeated, even when vertices of the network are repeated. -/
+  distinct : layout.arcs.Nodup
+  /-- All and only the arcs in this component appear. -/
+  covers : ∀ e, e ∈ layout.arcs ↔ e ∈ C.supp
+  /-- The head blocks are the full incoming fibers. -/
+  heads : RecordsFibers C.supp (fun e : G.Arc => e.val.2) layout.heads
+  /-- The tail blocks are the full outgoing fibers. -/
+  tails : RecordsFibers C.supp (fun e : G.Arc => e.val.1) layout.tails
+
+private theorem records_all {E W : Type*} {C : Set E} {key : E → W} {bs : List (List E)}
+    (h : RecordsFibers C key bs) (P : Set E → Prop) :
+    (∀ B ∈ bs, P {f | f ∈ B}) ↔ ∀ e ∈ C, P {f | key f = key e} := by
+  change _ = _ at h
+  simpa only [Set.forall_mem_image, Set.mem_ofPred_eq] using
+    (show (∀ A ∈ (fun B : List E => {f | f ∈ B}) '' {B | B ∈ bs}, P A) ↔
+      ∀ A ∈ (fun e => {f | key f = key e}) '' C, P A from h ▸ Iff.rfl)
+
+private theorem local_word {C : G.zigZagGraph.ConnectedComponent} (o : TrailOrder G C)
+    (S : Set G.Arc) [DecidablePred (· ∈ S)] :
+    o.layout.shape.Accepts (o.layout.arcs.map (fun e => decide (e ∈ S))) ↔
+      ∀ e ∈ C.supp, AdmissibleAt G S e := by
+  classical
+  let f : G.Arc → Bool := fun e => decide (e ∈ S)
+  have hd : o.layout.heads.flatten.Nodup := o.layout.flatten_heads.symm ▸ o.distinct
+  have hh (B) (hB : B ∈ o.layout.heads) : (B.filter f).length = 1 ↔ ∃! e, e ∈ B ∧ e ∈ S := by
+    rw [← List.toFinset_card_of_nodup ((List.nodup_flatten.mp hd).1 B hB |>.filter f),
+      Finset.card_eq_one_iff_existsUnique]
+    simp [f]
+  change o.layout.shape.Accepts (o.layout.arcs.map f) ↔ _
+  rw [Layout.accepts_map_iff]
+  have hi := records_all o.heads (fun A => ∃! e, e ∈ A ∧ e ∈ S)
+  have ho := records_all o.tails (fun A => ∃ e ∈ A, e ∈ S)
+  simp only [Set.mem_ofPred_eq] at hi ho
+  constructor
+  · rintro ⟨ih, oh⟩
+    have i := hi.mp (fun B hB => (hh B hB).mp (ih B hB))
+    have t := ho.mp (fun B hB => by simpa [f] using oh B hB)
+    intro e he
+    simpa only [AdmissibleAt, and_comm] using And.intro (i e he) (t e he)
+  · intro h
+    have i := hi.mpr (fun e he => by simpa only [and_comm] using (h e he).1)
+    have t := ho.mpr (fun e he => by simpa only [and_comm] using (h e he).2)
+    exact ⟨fun B hB => (hh B hB).mpr (i B hB), fun B hB => by simpa [f] using t B hB⟩
+
+private theorem prescribe {E : Type*} (l : List E) (hl : l.Nodup) (w : List Bool)
+    (hw : w.length = l.length) : ∃ f : E → Bool, l.map f = w := by
+  classical
+  induction l generalizing w with
+  | nil =>
+    obtain rfl := List.length_eq_zero_iff.mp hw
+    exact ⟨fun _ => false, rfl⟩
+  | cons x l ih =>
+    cases w with
+    | nil => simp at hw
+    | cons b w =>
+      obtain ⟨hn, ht⟩ := List.nodup_cons.mp hl
+      obtain ⟨f, hf⟩ := ih ht w (by simpa using hw)
+      refine ⟨fun y => if y = x then b else f y, ?_⟩
+      simp only [List.map_cons, if_pos rfl, List.cons.injEq, true_and]
+      rw [← hf]
+      exact List.map_congr_left fun y hy => if_neg (fun he => hn (he ▸ hy))
+
+/-- Given an ordered maximal component whose head and tail blocks are its actual incidence
+fibers, mapping membership over the arc order bijects its locally admissible subsets with
+all and only the accepted words of the geometric shape.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, equation (1) and Theorem 4.8,
+https://doi.org/10.1137/19M1297403. -/
+noncomputable def TrailOrder.wordEquiv {C : G.zigZagGraph.ConnectedComponent}
+    (o : TrailOrder G C) : LocalChoice G C ≃ {w // o.layout.shape.Accepts w} := by
+  classical
+  let f (S : LocalChoice G C) : {w // o.layout.shape.Accepts w} :=
+    ⟨_, (local_word G o S.1).mpr S.2.2⟩
+  apply Equiv.ofBijective f
+  constructor
+  · intro S T he
+    have hm := congrArg Subtype.val he
+    apply Subtype.ext
+    ext e
+    by_cases hc : e ∈ C.supp
+    · have hbits := List.map_inj_left.mp hm e ((o.covers e).mpr hc)
+      simpa [f] using congrArg (· = true) hbits
+    · exact iff_of_false (fun h => hc (S.2.1 h)) (fun h => hc (T.2.1 h))
+  · rintro ⟨w, hw⟩
+    obtain ⟨g, hg⟩ := prescribe o.layout.arcs o.distinct w (o.layout.length_of_accepts hw)
+    let S : Set G.Arc := {e | e ∈ C.supp ∧ g e = true}
+    have hs : o.layout.arcs.map (fun e => decide (e ∈ S)) = w := by
+      rw [← hg]
+      apply List.map_congr_left
+      intro e he
+      simp [S, (o.covers e).mp he]
+    refine ⟨⟨S, fun _ he => he.1, (local_word G o S).mp (hs ▸ hw)⟩, Subtype.ext hs⟩
 
 end PhylogeneticNetwork
