@@ -15,6 +15,7 @@ The equalities are equalities of operators on their natural composition domains;
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the adjoint of a densely defined operator is determined by testing the inner-product pairing on its domain.
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability is the standing hypothesis on the Hilbert space here.
 - [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): the partial isometry is bounded, so its adjoint is defined on the entire space.
 - [Polar decomposition of a closed densely defined operator](../spectral-theory/polar-decomposition-of-closed-operators.md): the initial space of the partial isometry is the orthogonal complement of the kernel; its final space is the closure of the range. The modulus has the same domain as the original operator.
 
@@ -26,4 +27,4 @@ The equalities are equalities of operators on their natural composition domains;
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), 2nd ed., AMS Graduate Studies in Mathematics 157, §4.3, (4.30)–(4.33), p. 138; Theorem 4.10, (4.35), its proof and Corollary 4.11, p. 139. The adjoint and transported-modulus formulas are stated in the corollary, not just requested in a problem.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), 2nd ed., AMS Graduate Studies in Mathematics 157, §4.3, (4.30)–(4.33), p. 138; Theorem 4.10, (4.35), its proof and Corollary 4.11, p. 139. The adjoint and transported-modulus formulas are stated in the corollary, not just requested in a problem. The proof of Theorem 4.10 invokes Problem 2.3, p. 76, for the adjoint of a product with a bounded left factor.
