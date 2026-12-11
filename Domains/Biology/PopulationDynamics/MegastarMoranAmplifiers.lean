@@ -59,13 +59,15 @@ theorem card_vertex (k ℓ m : ℕ) : Fintype.card (Vertex k ℓ m) = ℓ * (m +
   simp [Vertex.proxyType]
   ring
 
-private def reservoirEmbedding (k ℓ m : ℕ) : Fin ℓ × Fin m ↪ Vertex k ℓ m where
-  toFun p := .reservoir p.1 p.2
-  inj' := by rintro ⟨i, a⟩ ⟨j, b⟩ h; simpa using h
+private theorem reservoir_injective : Function.Injective
+    (fun p : Fin ℓ × Fin m => Vertex.reservoir (k := k) p.1 p.2) := by
+  rintro ⟨i, a⟩ ⟨j, b⟩ h
+  simpa using h
 
-private def cliqueEmbedding (m : ℕ) (i : Fin ℓ) : Fin k ↪ Vertex k ℓ m where
-  toFun := .clique i
-  inj' := by intro a b h; simpa using h
+private theorem clique_injective (i : Fin ℓ) :
+    Function.Injective (Vertex.clique (m := m) (k := k) i) := by
+  intro a b h
+  simpa using h
 
 /-- **Out-neighbours in the directed megastar.**
 For natural `k, ℓ, m`, the centre points to every reservoir vertex. A reservoir points to its
@@ -75,10 +77,10 @@ the other vertices of its own clique. There are no other arcs.
 Sources: Galanis et al., *Amplifiers for the Moran Process*, arXiv:1512.05632v2, §1.1.3
 (defined there for positive parameters). -/
 def outNeighbors : Vertex k ℓ m → Finset (Vertex k ℓ m)
-  | .centre => univ.map (reservoirEmbedding k ℓ m)
+  | .centre => (univ : Finset (Fin ℓ × Fin m)).image fun p => .reservoir p.1 p.2
   | .reservoir i _ => {.feeder i}
-  | .feeder i => univ.map (cliqueEmbedding m i)
-  | .clique i b => insert .centre ((univ.erase b).map (cliqueEmbedding m i))
+  | .feeder i => univ.image (Vertex.clique i)
+  | .clique i b => insert .centre ((univ.erase b).image (Vertex.clique i))
 
 /-- **Arc relation of the megastar.**
 For natural `k, ℓ, m` and vertices `u, v`, there is an arc from `u` to `v` exactly when `v`
@@ -99,17 +101,17 @@ theorem card_outNeighbors (u : Vertex k ℓ m) : (outNeighbors u).card =
     | .reservoir .. => 1
     | .feeder _ | .clique .. => k := by
   cases u with
-  | centre => simp [outNeighbors]
+  | centre => simp [outNeighbors, card_image_of_injective _ reservoir_injective]
   | reservoir i a => simp [outNeighbors]
-  | feeder i => simp [outNeighbors]
+  | feeder i => simp [outNeighbors, card_image_of_injective _ (clique_injective i)]
   | clique i b =>
-    have h : (Vertex.centre : Vertex k ℓ m) ∉ (univ.erase b).map (cliqueEmbedding m i) := by
-      simp [mem_map, cliqueEmbedding]
-    rw [outNeighbors, card_insert_of_notMem h, card_map, card_erase_add_one (mem_univ b)]
+    have h : (Vertex.centre : Vertex k ℓ m) ∉ (univ.erase b).image (Vertex.clique i) := by simp
+    rw [outNeighbors, card_insert_of_notMem h, card_image_of_injective _ (clique_injective i),
+      card_erase_add_one (mem_univ b)]
     simp
 
 private theorem loopless (u : Vertex k ℓ m) : ¬ Adj u u := by
-  cases u <;> simp [Adj, outNeighbors, mem_map, reservoirEmbedding, cliqueEmbedding]
+  cases u <;> simp [Adj, outNeighbors]
 
 /-- **Directed reachability on a megastar.**
 If `k` and `m` are positive, any vertex can reach any other by directed arcs, for every natural
@@ -122,11 +124,11 @@ theorem stronglyConnected (hk : 0 < k) (hm : 0 < m) (u v : Vertex k ℓ m) :
   let a : Fin m := ⟨0, hm⟩
   let b : Fin k := ⟨0, hk⟩
   have cr (i : Fin ℓ) (x : Fin m) : Adj (.centre : Vertex k ℓ m) (.reservoir i x) :=
-    mem_map.mpr ⟨(i, x), mem_univ _, rfl⟩
+    mem_image.mpr ⟨(i, x), mem_univ _, rfl⟩
   have rf (i : Fin ℓ) (x : Fin m) : Adj (.reservoir i x : Vertex k ℓ m) (.feeder i) := by
     simp [Adj, outNeighbors]
   have fq (i : Fin ℓ) (x : Fin k) : Adj (.feeder i : Vertex k ℓ m) (.clique i x) :=
-    mem_map.mpr ⟨x, mem_univ _, rfl⟩
+    mem_image.mpr ⟨x, mem_univ _, rfl⟩
   have qc (i : Fin ℓ) (x : Fin k) : Adj (.clique i x : Vertex k ℓ m) .centre :=
     mem_insert_self ..
   have toCentre : Relation.ReflTransGen Adj u .centre := by
@@ -144,8 +146,7 @@ theorem stronglyConnected (hk : 0 < k) (hm : 0 < m) (u v : Vertex k ℓ m) :
 
 private theorem sum_weight (u : Vertex k ℓ m) :
     ∑ v, adjWeight Adj u v = (outNeighbors u).card := by
-  have h : univ.filter (Adj u) = outNeighbors u := by ext v; simp [Adj]
-  simp [adjWeight, sum_boole, h]
+  simp [adjWeight]
 
 /-- **One-step reproduction along a megastar arc.**
 For natural `k, ℓ, m`, real `r`, mutant set `S` and vertices `u, v`, the birth-death pair weight
@@ -169,7 +170,8 @@ private theorem row_pos (hk : 0 < k) (hℓ : 0 < ℓ) (hm : 0 < m) (u : Vertex k
   cases u <;> simp_all
 
 private theorem weight_nonneg (u v : Vertex k ℓ m) : 0 ≤ adjWeight Adj u v := by
-  simp [adjWeight, apply_ite (0 ≤ ·)]
+  unfold adjWeight
+  split_ifs <;> norm_num
 
 /-- **Stochasticity of the megastar transition matrix.**
 For positive `k, ℓ, m` and positive mutant fitness `r`, the birth-death matrix on mutant sets
@@ -291,11 +293,12 @@ theorem tendsto_extinction_of_bound {r : ℝ} (hr : 1 < r)
     intro ℓ
     simp only [n, card_vertex, id_eq]
     exact (Nat.le_mul_of_pos_right ℓ (Nat.succ_pos _)).trans (Nat.le_succ _)
-  have hrate := (Real.isLittleO_log_rpow_rpow_atTop (23 : ℕ) (s := 1 / 2) (by norm_num)
-    ).tendsto_div_nhds_zero.comp (tendsto_natCast_atTop_atTop.comp hsize)
+  have hrate : Tendsto (fun ℓ => (Real.log (n ℓ)) ^ 23 / Real.sqrt (n ℓ)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, Real.rpow_natCast, Real.sqrt_eq_rpow] using
+      (isLittleO_log_rpow_rpow_atTop (23 : ℕ) (s := 1 / 2) (by norm_num)).tendsto_div_nhds_zero.comp
+        (tendsto_natCast_atTop_atTop.comp hsize)
   obtain ⟨N, h⟩ := h
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds _ _ _
-  · simpa only [Function.comp_def, Real.rpow_natCast, Real.sqrt_eq_rpow] using hrate
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hrate
   · filter_upwards [eventually_ge_atTop 2] with ℓ hℓ
     have hlog : 0 < Real.log (ℓ : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < ℓ by omega))
     have hp : 0 < cliqueSize ℓ := Nat.ceil_pos.mpr (pow_pos hlog _)
