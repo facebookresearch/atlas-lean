@@ -574,8 +574,11 @@ move $a$ and $b$ to the top of each ballot, preserving the order within the pair
 remaining alternatives. The social ranking puts $a$ at least as high as $b$ exactly when $f$
 chooses $a$ on this modified profile. The comparison is strict when in addition $a ≠ b$.
 
-For the pair-lift construction see Karlin and Peres, *Game Theory, Alive*, §13.8,
-Definition 13.8.3 and the proof of Theorem 13.4.2, p. 228. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §13.8, Definition 13.8.3 and the proof on p. 228, for raising
+and comparing a pair. See also Nisan, [*Introduction to Mechanism Design*](https://www.cs.huji.ac.il/~noam/introMD.pdf),
+author’s chapter version, Definition 1.9 and Lemma 1.10, p. 11. The formulation without a
+finiteness condition on alternatives and the weak comparison on the diagonal are proved here. -/
 noncomputable def inducedSocialWelfareFunction {Alt Voter : Type*} [Finite Voter]
     (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F) :
     ArrowWanted.SocialWelfareFunction Alt Voter := fun R =>

@@ -125070,6 +125070,7 @@
 "MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted.StrictTotalOrder.trans": "25b3585a22ae9f5f",
 "MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted.gibbard_satterthwaite": "1dadd24492f91d42",
 "MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted.gibbard_satterthwaite_general": "151e7b65b937293d",
+"MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted.inducedSocialWelfareFunction": "f368b454eed22703",
 "MathlibExt.GameTheory.SocialChoice.Hamilton.IsAwardSet": "4dcd1775024e3cad",
 "MathlibExt.GameTheory.SocialChoice.Hamilton.IsHamilton": "0e5be1cf9acb6176",
 "MathlibExt.GameTheory.SocialChoice.Hamilton.IsHamilton.sum_eq": "54a70e713b582aac",
