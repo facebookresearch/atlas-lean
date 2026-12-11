@@ -4,7 +4,7 @@ Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set
 
 ## Remarks
 
-The source's claims beyond the statement above. "We then obtain the complete MNW allocation $A^*$ by allocating all the zero-valued goods to one of the agents with the least value according to $B^*$." (arXiv:2001.09838v2, Section 3) "Since a 2-value instance with values $a > 1$ and $b = 0$ is equivalent to a binary instance (by normalizing the values), Theorem 3.1 above implies that we only need to focus on instances with positive values." (arXiv:2001.09838v2, Section 3.1)
+The source's claims beyond the statement above. "We then obtain the complete MNW allocation $A^*$ by allocating all the zero-valued goods to one of the agents with the least value according to $B^*$." (arXiv:2001.09838v2) "Since a 2-value instance with values $a > 1$ and $b = 0$ is equivalent to a binary instance (by normalizing the values), Theorem 3.1 above implies that we only need to focus on instances with positive values." (arXiv:2001.09838v2)
 
 ## Depends on
 
@@ -17,4 +17,4 @@ The source's claims beyond the statement above. "We then obtain the complete MNW
 
 ## Sources
 
-- G. Amanatidis, G. Birmpas, A. Filos-Ratsikas, A. Hollender, A. A. Voudouris, "Maximum Nash welfare and other stories about EFX", Theoretical Computer Science 863 (2021), 69–85; IJCAI 2020. Locators follow arXiv:2001.09838v2: Section 3 (goods valued $0$ by all agents, and the four-good example), Theorem 3.1 (binary instances) and Theorem 3.2 (two positive values).
+- G. Amanatidis, G. Birmpas, A. Filos-Ratsikas, A. Hollender, A. A. Voudouris, "Maximum Nash welfare and other stories about EFX", Theoretical Computer Science 863 (2021), 69–85; IJCAI 2020; arXiv:2001.09838v2, <https://doi.org/10.48550/arXiv.2001.09838>.
