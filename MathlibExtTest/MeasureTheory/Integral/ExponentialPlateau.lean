@@ -21,8 +21,11 @@ open scoped Topology
 example {α : Type*} [MeasurableSpace α] {μ : Measure α} {w : α → ℝ} (hw : Integrable w μ)
     (t : ℝ) : ⇑(ExponentialPlateau.tilt hw (g := fun _ => 0) measurable_const
       (Eventually.of_forall fun _ => le_rfl) t) =ᵐ[μ] w := by
-  simpa using (ExponentialPlateau.integrable_tilt hw (g := fun _ => 0) measurable_const
-    (Eventually.of_forall fun _ => le_rfl) t).coeFn_toL1
+  have hh : ⇑(ExponentialPlateau.tilt hw (g := fun _ => 0) measurable_const
+      (Eventually.of_forall fun _ => le_rfl) t) =ᵐ[μ]
+      (fun x => w x * Real.exp (-(0 : ℝ) * max t 0)) := Integrable.coeFn_toL1 _
+  filter_upwards [hh] with x hx
+  simpa using hx
 
 example {u v : ℝ → ℝ} (hu : ∀ t, HasDerivAt u (u t) t) (hv : ∀ t, HasDerivAt v (v t) t)
     (hpu : ∀ t, 0 < u t) (hpv : ∀ t, 0 < v t) : u 1 / v 1 = u 0 / v 0 := by

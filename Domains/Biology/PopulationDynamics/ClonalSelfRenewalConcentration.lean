@@ -343,7 +343,9 @@ theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : �
       simpa [E] using (((hJ t ht).const_mul A).sub
         ((hasDerivWithinAt_id t (Ici 0)).const_mul p)).exp
     change HasDerivWithinAt (T ∘ J) (q t • V (J t)) (Ici 0) t at hT
-    simpa only [D, U, Function.comp_def, Pi.smul_def, add_comm] using hE.smul hT
+    convert hE.smul hT using 1
+    · funext s; rfl
+    · exact add_comm _ _
   have hvals (t : ℝ) (ht : 0 ≤ t) : ∀ᵐ x ∂μ,
       U t x = w x * Real.exp (a x * J t - p * t) ∧ D t x = (a x * q t - p) * U t x := by
     filter_upwards [Lp.coeFn_smul (E t) (T (J t)),
@@ -387,5 +389,138 @@ theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : �
     (right_mem_Icc.mpr ht.1)
   rw [sub_eq_zero.mp hzero]
   exact (hvals t ht.1).mono fun _ h => h.1
+
+private theorem mass_pos {μ : Measure ℝ} {f : ℝ →₁[μ] ℝ} (hm : 0 < μ univ)
+    (hf : ∀ᵐ x ∂μ, 0 < f x) : 0 < L1.integral f := by
+  rw [L1.integral_eq_integral, integral_pos_iff_support_of_nonneg_ae
+    (hf.mono fun _ h => h.le) (L1.integrable_coeFn _)]
+  have he : Function.support (⇑f) =ᵐ[μ] univ := by
+    filter_upwards [hf] with x hx
+    simp [Function.mem_support, hx.ne']
+  rwa [measure_congr he]
+
+private theorem no_first_zero {Y : ℝ → ℝ} (hY : ContinuousOn Y (Ici 0)) (h₀ : 0 < Y 0)
+    (hin : ∀ t, 0 < t → Y t = 0 → (∀ s ∈ Icc 0 t, 0 ≤ Y s) →
+      ∃ d > 0, HasDerivAt Y d t) : ∀ t ∈ Ici 0, 0 < Y t := by
+  intro t ht
+  by_contra! hy
+  let f s := Y (max s 0)
+  have hf : Continuous f := hY.comp_continuous (continuous_id.max continuous_const)
+    (fun _ => le_max_right _ _)
+  let S := Icc 0 t ∩ f ⁻¹' {0}
+  have hroot {r : ℝ} (hr : 0 ≤ r) (hr₁ : Y r ≤ 0) : ∃ s ∈ Icc 0 r, Y s = 0 :=
+    intermediate_value_Icc' hr (hY.mono Icc_subset_Ici_self) ⟨hr₁, h₀.le⟩
+  obtain ⟨r, hr, hyr⟩ := hroot ht hy
+  obtain ⟨s, hleast⟩ := (isCompact_Icc.inter_right (isClosed_singleton.preimage hf)).exists_isLeast
+    (s := S) ⟨r, hr, by simpa only [f, mem_preimage, max_eq_left hr.1, mem_singleton_iff] using hyr⟩
+  have hs := hleast.1.1
+  have hys : Y s = 0 := by simpa [f, max_eq_left hs.1] using hleast.1.2
+  have hsp : 0 < s := lt_of_le_of_ne hs.1 (fun he => by rw [← he] at hys; linarith)
+  have hprev {r : ℝ} (hr : 0 ≤ r) (hrs : r < s) : 0 < Y r := by
+    by_contra! hh
+    obtain ⟨u, hu, hyu⟩ := hroot hr hh
+    have hsu := hleast.2 (show u ∈ S from ⟨⟨hu.1, hu.2.trans (hrs.le.trans hs.2)⟩,
+      by simpa [f, max_eq_left hu.1] using hyu⟩)
+    linarith only [hu.2, hsu, hrs]
+  obtain ⟨d, hd, hder⟩ := hin s hsp hys (fun r hr => by
+    rcases hr.2.lt_or_eq with h | rfl
+    · exact (hprev hr.1 h).le
+    · exact hys.ge)
+  have hsl : Tendsto (slope Y s) (𝓝[<] s) (𝓝 d) := hder.tendsto_slope.mono_left
+    (nhdsWithin_mono _ (fun r (hr : r < s) => ne_of_lt hr))
+  obtain ⟨r, hr, hrs, hz⟩ := (((hsl.eventually_const_lt hd).and
+    (self_mem_nhdsWithin (s := Iio s))).and (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hsp))).exists
+  rw [slope_def_field, hys, sub_zero] at hr
+  exact (not_lt_of_ge (div_nonpos_of_nonneg_of_nonpos (hprev hz.le hrs).le
+    (sub_nonpos.mpr hrs.le))) hr
+
+/-- **Strong concentration from the two original differential equations.** Let `Ω` carry
+restricted Lebesgue measure, let `1/2 < A < 1`, and let the measurable self-renewal fraction
+`a` take values in `[0,A]` almost everywhere. Assume the set `{a=A} ∩ Ω` has positive
+Lebesgue measure and `p,d,K` are strictly positive. Let `u,v` have forward `L¹` derivatives
+`du,dv` satisfying the two compartment equations below almost everywhere in trait at each
+time. The initial dividing and mature densities are strictly positive almost everywhere.
+Then both trajectories converge in `L¹` to multiples of the initial dividing density on
+the plateau, normalized to the two positive equilibrium masses. Only the initial mature mass
+is needed to be positive; no positivity, boundedness or convergence of later masses is assumed.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eq. (3), Theorem 1(ii), Corollary 2;
+the domain-measure condition and mature-compartment profile are corrected here. -/
+theorem concentration_of_compartment_equations {Ω : Set ℝ} {a : ℝ → ℝ} {p d K A : ℝ}
+    (ha : Measurable a) (hp : 0 < p) (hd : 0 < d) (hK : 0 < K) (hA : 1 / 2 < A) (hA₁ : A < 1)
+    (hwa : ∀ᵐ x ∂volume.restrict Ω, a x ∈ Icc 0 A) (hM : 0 < volume ({x | a x = A} ∩ Ω))
+    {u v du dv : ℝ → ℝ →₁[volume.restrict Ω] ℝ}
+    (hu₀ : ∀ᵐ x ∂volume.restrict Ω, 0 < u 0 x) (hv₀ : ∀ᵐ x ∂volume.restrict Ω, 0 < v 0 x)
+    (hu : ∀ t ∈ Ici 0, HasDerivWithinAt u (du t) (Ici 0) t)
+    (hv : ∀ t ∈ Ici 0, HasDerivWithinAt v (dv t) (Ici 0) t)
+    (hdu : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω,
+      du t x = (2 * a x / (1 + K * L1.integral (v t)) - 1) * p * u t x)
+    (hdv : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω,
+      dv t x = 2 * (1 - a x / (1 + K * L1.integral (v t))) * p * u t x - d * v t x) :
+    let W := ((L1.integrable_coeFn (u 0)).indicator (measurableSet_eq_fun ha measurable_const :
+      MeasurableSet {x | a x = A})).toL1 _
+    let R := (2 * A - 1) / K
+    0 < L1.integral W ∧ Tendsto u atTop (𝓝 ((d / p * R / L1.integral W) • W)) ∧
+      Tendsto v atTop (𝓝 ((R / L1.integral W) • W)) := by
+  let μ := (volume : Measure ℝ).restrict Ω
+  let Y t := L1.integral (v t)
+  have hμ : 0 < μ univ := by
+    have hh : μ {x | a x = A} = volume ({x | a x = A} ∩ Ω) :=
+      Measure.restrict_apply (measurableSet_eq_fun ha measurable_const)
+    exact (hh ▸ hM).trans_le (measure_mono (subset_univ _))
+  have hDY (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt Y (L1.integral (dv t)) (Ici 0) t :=
+    (L1.integralCLM (μ := μ) (E := ℝ)).hasFDerivAt.comp_hasDerivWithinAt t (hv t ht)
+  have hCY : ContinuousOn Y (Ici 0) := fun t ht => (hDY t ht).continuousWithinAt
+  let q t := 2 * p / (1 + K * max (Y (max t 0)) 0)
+  have hqC : Continuous q := by
+    have h := hCY.comp_continuous (continuous_id.max continuous_const) (fun _ => le_max_right _ _)
+    exact continuous_const.div (continuous_const.add
+      (continuous_const.mul (h.max continuous_const))) (fun t => by
+        have hh := le_max_right (Y (max t 0)) 0; change 1 + K * max (Y (max t 0)) 0 ≠ 0; positivity)
+  let J t := ∫ r in (0 : ℝ)..t, q r
+  have hJ (t : ℝ) : HasDerivAt J (q t) t := (hqC.integral_hasStrictDerivAt 0 t).hasDerivAt
+  have hJ₀ : J 0 = 0 := by simp [J]
+  have hqb (t : ℝ) (_ht : t ∈ Ici 0) : q t ∈ Icc 0 (2 * p) := by
+    have hy := le_max_right (Y (max t 0)) 0
+    have hden : 0 < 1 + K * max (Y (max t 0)) 0 := by positivity
+    exact ⟨div_nonneg (by positivity) hden.le, (div_le_iff₀ hden).mpr (by
+      nlinarith only [mul_nonneg hp.le (mul_nonneg hK.le hy)])⟩
+  have hform (T : ℝ) (hT : 0 ≤ T) (hs : ∀ s ∈ Icc 0 T, 0 ≤ Y s) :
+      ∀ᵐ x ∂μ, u T x = u 0 x * Real.exp (a x * J T - p * T) := by
+    apply dividing_density_formula ha hA₁ hp hwa (L1.integrable_coeFn (u 0)) hJ₀ hqb
+      (fun t _ => (hJ t).hasDerivWithinAt) EventuallyEq.rfl hu (endTime := T) _ T ⟨hT, le_rfl⟩
+    intro t ht
+    filter_upwards [hdu t ht.1] with x hx
+    rw [hx]
+    dsimp [q]
+    rw [max_eq_left ht.1, max_eq_left (hs t ht)]
+    dsimp [Y]; ring
+  have hYp := no_first_zero hCY (mass_pos hμ hv₀) (by
+    intro t ht hzero hbefore
+    have hUpos := (hu₀.and (hform t ht.le hbefore)).mono fun x h =>
+      (h.2 ▸ mul_pos h.1 (Real.exp_pos _) : 0 < u t x)
+    have hpos : 0 < L1.integral (dv t + d • v t) := by
+      apply mass_pos hμ
+      filter_upwards [hdv t ht.le, hwa, hUpos, Lp.coeFn_add (dv t) (d • v t),
+        Lp.coeFn_smul d (v t)] with x hx ha' hu' h₁ h₂
+      change L1.integral (v t) = 0 at hzero
+      simp only [h₁, Pi.add_apply, h₂, Pi.smul_apply, smul_eq_mul, hx, hzero, mul_zero,
+        add_zero, div_one, sub_add_cancel]
+      exact mul_pos (mul_pos (mul_pos (by norm_num) (sub_pos.mpr (ha'.2.trans_lt hA₁))) hp) hu'
+    rw [L1.integral_add, L1.integral_smul, smul_eq_mul] at hpos
+    change L1.integral (v t) = 0 at hzero
+    rw [hzero, mul_zero, add_zero] at hpos
+    exact ⟨_, hpos, (hDY t ht.le).hasDerivAt (Ici_mem_nhds ht)⟩)
+  apply positive_plateau_concentration ha hp hd hK hA hA₁ hwa (L1.integrable_coeFn _) hu₀ hM
+    hJ₀ (fun t ht => (hYp t ht).le) (J := J) (by
+      intro t ht
+      simpa only [q, max_eq_left ht, max_eq_left (hYp t ht).le, Y] using (hJ t).hasDerivWithinAt)
+    (fun t ht => hform t ht fun s hs => (hYp s hs.1).le)
+  intro t ht
+  apply ((hu t ht).add (hv t ht)).congr_deriv
+  apply Lp.ext
+  filter_upwards [Lp.coeFn_add (du t) (dv t), Lp.coeFn_sub (p • u t) (d • v t),
+    Lp.coeFn_smul p (u t), Lp.coeFn_smul d (v t), hdu t ht, hdv t ht] with x h₁ h₂ h₃ h₄ h₅ h₆
+  simp only [h₁, h₂, Pi.add_apply, Pi.sub_apply, h₃, h₄, Pi.smul_apply, smul_eq_mul, h₅, h₆]
+  ring
 
 end ClonalSelfRenewal
