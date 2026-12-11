@@ -4,5 +4,5 @@ Let $(X,\mathcal S,\mu)$ be a measure space. Let $(Y,\mathcal T)$ have a countab
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, 2.95, p. 70, for a Lebesgue measurable function on the real line and a Borel representative; the countably generated target form is in Mathlib.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.NullMeasurable.aemeasurable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/AEMeasurable.lean#L374-L377).

@@ -4,5 +4,5 @@ Let $(X,\mathcal S,\mu)$ be a measure space. A subset $A\subseteq X$ is null-mea
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2D, Definition 2.70 and 2.71(d,g), p. 52, for Borel sets and Lebesgue outer measure on the line; Mathlib states the general notion.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.NullMeasurableSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/NullMeasurable.lean#L86-L93).
