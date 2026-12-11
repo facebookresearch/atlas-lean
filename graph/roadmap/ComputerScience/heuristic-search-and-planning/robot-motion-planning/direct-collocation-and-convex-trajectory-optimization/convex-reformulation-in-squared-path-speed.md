@@ -12,8 +12,6 @@ where $m(s) = M(q(s))q'(s)$, $c(s) = M(q(s))q''(s) + C(q(s), q'(s))q'(s)$, and $
 
 **Theorem (Convex reformulation in squared path speed).** Changing variables to $b(s) = \dot s(s)^2 \ge 0$ and $a(s) = \ddot s(s) = \frac{1}{2} b'(s)$ transforms the minimum-time objective and all torque constraints into the convex optimization problem $\min_{b \ge 0} \; T(b) = \int_0^1 \frac{ds}{\sqrt{b(s)}}$ subject to $\tau^{\min} \le \tfrac{1}{2} m(s) b'(s) + c(s) b(s) + g_p(s) \le \tau^{\max}$, $b(0) = \dot s_0^2$, $b(1) = \dot s_1^2$.
 
-**Proof.** Substituting $\dot s = \sqrt{b(s)}$ gives $dt = ds / \sqrt{b(s)}$ and $\ddot s = \dot s \frac{d\dot s}{ds} = \frac{1}{2} b'(s)$. This makes every torque constraint affine in $(b, b')$, while $b \mapsto b^{-1/2}$ is strictly convex and strictly decreasing on $(0, \infty)$.
-
 ## Depends on
 
 - [The forward dynamics of a robot as a control-affine state-space system](../../../../Physics/classical-mechanics/robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
@@ -21,6 +19,10 @@ where $m(s) = M(q(s))q'(s)$, $c(s) = M(q(s))q''(s) + C(q(s), q'(s))q'(s)$, and $
 ## Proof depends on
 
 None.
+
+## Proof sketch
+
+Substituting $\dot s = \sqrt{b(s)}$ gives $dt = ds / \sqrt{b(s)}$ and $\ddot s = \dot s \frac{d\dot s}{ds} = \frac{1}{2} b'(s)$. This makes every torque constraint affine in $(b, b')$, while $b \mapsto b^{-1/2}$ is strictly convex and strictly decreasing on $(0, \infty)$.
 
 ## Sources
 

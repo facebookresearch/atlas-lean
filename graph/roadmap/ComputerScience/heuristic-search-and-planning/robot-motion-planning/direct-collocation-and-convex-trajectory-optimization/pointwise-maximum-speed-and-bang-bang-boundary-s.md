@@ -6,8 +6,6 @@ Let $q : [0, 1] \to \mathbb{R}^n$ be a $C^2$ geometric joint path with $q'(s) \n
 
 **Theorem (Pointwise maximum speed and bang–bang boundary structure).** Whenever a feasible Lipschitz profile $b$ exists with $T(b) < \infty$, the feasible set is closed under pointwise maxima ($\max(b_1, b_2)$ remains feasible). So there exists a unique pointwise-greatest feasible profile $b^\star$. It minimizes $T(b)$ and rides the upper acceleration limit $\ddot s = U(s, \dot s)$, the lower deceleration limit $\ddot s = L(s, \dot s)$, or the maximum-velocity boundary.
 
-**Proof.** Let $b_1, b_2$ be feasible Lipschitz profiles. Almost everywhere at $s$ where $b_1(s) \ge b_2(s)$, the derivative of $b_{\max} = \max(b_1, b_2)$ equals $b_1'(s)$. It equals $b_2'(s)$ where $b_2 > b_1$, and the two agree a.e. on $\{b_1 = b_2\}$. So $b_{\max}$ satisfies the exact same pointwise affine inequalities in $(b, b')$ and boundary conditions. Taking the supremum over feasible profiles yields the unique pointwise-greatest feasible profile $b^\star$. It therefore uniquely minimizes the pointwise decreasing integral $T(b)$. It cannot remain strictly inside $(L, U)$ below $\dot s_{\max}$ on any open interval without admitting a locally faster feasible bump.
-
 ## Depends on
 
 - [Joint torque limits as intervals of path acceleration](../../../../Physics/classical-mechanics/mechatronics/actuator-torque-limits-along-a-prescribed-path.md)
@@ -18,6 +16,10 @@ Let $q : [0, 1] \to \mathbb{R}^n$ be a $C^2$ geometric joint path with $q'(s) \n
 
 - [Admissible acceleration interval and maximum velocity curve](admissible-acceleration-interval-and-maximum-vel.md)
 - [Convex reformulation in squared path speed](convex-reformulation-in-squared-path-speed.md)
+
+## Proof sketch
+
+Let $b_1, b_2$ be feasible Lipschitz profiles. Almost everywhere at $s$ where $b_1(s) \ge b_2(s)$, the derivative of $b_{\max} = \max(b_1, b_2)$ equals $b_1'(s)$. It equals $b_2'(s)$ where $b_2 > b_1$, and the two agree a.e. on $\{b_1 = b_2\}$. So $b_{\max}$ satisfies the exact same pointwise affine inequalities in $(b, b')$ and boundary conditions. Taking the supremum over feasible profiles yields the unique pointwise-greatest feasible profile $b^\star$. It therefore uniquely minimizes the pointwise decreasing integral $T(b)$. It cannot remain strictly inside $(L, U)$ below $\dot s_{\max}$ on any open interval without admitting a locally faster feasible bump.
 
 ## Sources
 
