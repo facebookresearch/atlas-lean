@@ -23,8 +23,11 @@ norm, by the exponential stability of linear difference equations; submultiplica
 the Frobenius norm then bounds the terms by a geometric series. Uniqueness follows by
 iterating the homogeneous equation satisfied by the difference of two solutions.
 
-Source: B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, Prentice-Hall, 1979,
-Section 4.2, Lemma 2.1 and the proof of Theorem 2.1, pp. 64–65.
+Source for the single-generator case: B. D. O. Anderson and J. B. Moore, *Optimal Filtering*,
+Prentice-Hall, 1979, §4.2, Lemma 2.1 and the proof of Theorem 2.1, pp. 64–65. The lemma states
+convergence for a square middle factor; the theorem uses symmetric nonnegative forcing and
+complete reachability. The two-generator rectangular result and absolute Frobenius-norm
+convergence are proved in this module.
 -/
 
 @[expose] public section
