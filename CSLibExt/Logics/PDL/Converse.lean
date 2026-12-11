@@ -43,7 +43,7 @@ abbrev Program.forward {Atom : Type v} {Label : Type w} (a : Label) : Program At
 abbrev Program.backward {Atom : Type v} {Label : Type w} (a : Label) : Program Atom Label :=
   .atomic (.inr a)
 
-/-- **Converse-PDL formulas, programs and satisfaction.** Interpret the forward and backward
+/-- **Literal relations of a converse-PDL model.** Interpret the forward and backward
 literals in a PDL model on the same worlds and with the same valuation. The forward literal
 for `a` uses `Rₐ`; the backward literal relates `x` to `y` exactly when `Rₐ` relates `y` to `x`.
 The model stores only the forward relations.
