@@ -88,8 +88,10 @@ empty product all positive), average the table value times the $S$-parity. This 
 is exactly $\hat f(S)$. The words may depend on $F$ and $S$, not on the table values.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.32(a–b), p. 89; §6.4, Theorem 6.43, p. 159.
-This is a coefficient certificate with supplied support, not a support-finding algorithm. -/
+May 2021 edition, Exercise 3.32(a–b), p. 89, asks about retaining a coefficient under a
+restriction and about granularity; Theorem 6.43, p. 159, concerns exact learning of sparse
+sign functions. The finite extraction certificate for a real table with supplied support is
+proved here. -/
 theorem sparse_parity_isolation {n k : ℕ} (F : Finset (Finset (Fin n))) {S} (hs : S ∈ F)
     (lim : F.card < 2 ^ (k + 1)) : ∃ y : Fin k → BoolCube n,
       (∀ U ∈ F, (∀ i, cubeChi n U (y i) = cubeChi n S (y i)) → U=S) ∧
