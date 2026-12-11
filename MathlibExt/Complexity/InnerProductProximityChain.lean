@@ -47,8 +47,10 @@ in at most twice the number of failed checks, counting the two strings separatel
 rejection is at least one quarter of relative distance, normalized by the $2n$ input bits.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.2, Example 7.15, p. 180; §7.5, Exercise 7.17(a), p. 197.
-The test is for the inner-product predicate; no general circuit verifier is claimed. -/
+May 2021 edition, Example 7.15, p. 180, gives a partial-sum proof for ordinary parity.
+Exercise 7.17(a), p. 197, asks for a three-query linear-length proximity system for inner
+product with a positive constant rejection rate. The particular product/prefix proof, check
+probabilities and bounds are proved here. -/
 theorem inner_product_proximity_chain {n : ℕ} [NeZero n] :
     let dot (x y : Fin n → ZMod 2) := ∑ j, x j*y j
     let score (x y v : Fin n → ZMod 2) (u : Fin (n + 1) → ZMod 2) :=
