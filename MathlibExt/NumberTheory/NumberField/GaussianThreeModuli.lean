@@ -52,7 +52,7 @@ private lemma kernel : RingHom.ker reduce = principal P := by
 are pairwise coprime. Their product has quotient of size $650$, and the simultaneous residues
 $1,2,3$ pick out exactly the class of $353$ modulo $-17+19i$.
 
-Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, Chapter 20, Exercise 26(a–c), p. 205. The quotient and the representative are derived here. -/
+Source: posed as an exercise in W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, Chapter 20, Exercise 26(a–c), p. 205. The quotient and the representative are derived here. -/
 public theorem three_gaussian_congruences :
     let a : GaussianInt := ⟨1,1⟩
     let b : GaussianInt := ⟨3,2⟩
