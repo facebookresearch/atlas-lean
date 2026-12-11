@@ -33,20 +33,18 @@ namespace Neuroscience.DirectMethod
 open Filter MeasureTheory Real Finset
 open scoped Topology Classical
 
-variable {T W : Type*}
-
 /-- **Word frequency at one time.** Given trials `x`, a time `t` and a word `r`, the mass is
 `(1/m) ∑_{k < m} 1{xₖ(t) = r}` for a positive trial count `m`; the empty sample gives zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (2). -/
-noncomputable def wordFrequency (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) : ℝ :=
+noncomputable def wordFrequency {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) : ℝ :=
   (m : ℝ)⁻¹ * ∑ k ∈ range m, if x k t = r then 1 else 0
 
 /-- **Time average.** For real values `a` on a finite set of times, this is `∑ₜ aₜ / |T|`.
 For an empty time set the value is zero. Averaging word masses gives the pooled word law.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (1), and §3, eq. (11). -/
-noncomputable def timeMean [Fintype T] (a : T → ℝ) : ℝ :=
+noncomputable def timeMean {T : Type*} [Fintype T] (a : T → ℝ) : ℝ :=
   (Fintype.card T : ℝ)⁻¹ * ∑ t, a t
 
 /-- **Word entropy in nats.** The series `∑ᵣ −p(r) log p(r)` for real word masses, with zero
@@ -54,7 +52,7 @@ terms at zero mass. It is the Shannon entropy for a probability law of finite en
 real series operation returns zero for a nonsummable family.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eqs. (3)–(4), and §3.1. -/
-noncomputable def wordEntropy (p : W → ℝ) : ℝ := ∑' r, negMulLog (p r)
+noncomputable def wordEntropy {W : Type*} (p : W → ℝ) : ℝ := ∑' r, negMulLog (p r)
 
 /-- **Divergence to the pooled word law.** For a family `p` of real word masses on finitely
 many times, sum `pₜ(r) log (pₜ(r) / meanᵤ pᵤ(r))` over words. A zero numerator contributes zero.
@@ -62,7 +60,7 @@ For probability rows and a nonempty time set the denominator is positive whereve
 is positive. Real division, log at zero, and nonsummable real sums are totalized by zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3, eq. (9), and §3.1. -/
-noncomputable def divergenceToPool [Fintype T] (p : T → W → ℝ) (t : T) : ℝ :=
+noncomputable def divergenceToPool {T W : Type*} [Fintype T] (p : T → W → ℝ) (t : T) : ℝ :=
   ∑' r, p t r * log (p t r / timeMean fun u => p u r)
 
 /-- **Direct-method information.** For real word masses on finitely many times this is the
@@ -71,10 +69,10 @@ times and finite-entropy probability rows the units are nats; empty means and no
 real entropy series use the zero conventions of `timeMean` and `wordEntropy`.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §2, eq. (5). -/
-noncomputable def directInformation [Fintype T] (p : T → W → ℝ) : ℝ :=
+noncomputable def directInformation {T W : Type*} [Fintype T] (p : T → W → ℝ) : ℝ :=
   wordEntropy (fun r => timeMean fun t => p t r) - timeMean fun t => wordEntropy (p t)
 
-private theorem weighted_frequency (x : ℕ → T → W) (m : ℕ) (t : T) (w : W → ℝ) :
+private theorem weighted_frequency {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (w : W → ℝ) :
     HasSum (fun r => wordFrequency x m t r * w r)
       ((m : ℝ)⁻¹ * ∑ k ∈ range m, w (x k t)) := by
   have h (k : ℕ) : HasSum (fun r => (if x k t = r then (1 : ℝ) else 0) * w r) (w (x k t)) := by
@@ -84,7 +82,7 @@ private theorem weighted_frequency (x : ℕ → T → W) (m : ℕ) (t : T) (w : 
   simpa only [wordFrequency, mul_assoc, sum_mul] using
     (hasSum_sum (s := range m) fun k _ => h k).mul_left (m : ℝ)⁻¹
 
-private theorem frequency_mem (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) :
+private theorem frequency_mem {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) :
     wordFrequency x m t r ∈ Set.Icc 0 1 := by
   constructor
   · unfold wordFrequency
@@ -97,16 +95,16 @@ private theorem frequency_mem (x : ℕ → T → W) (m : ℕ) (t : T) (r : W) :
         _ ≤ ∑ _k ∈ range m, (1 : ℝ) := sum_le_sum fun k _ => by split_ifs <;> norm_num
         _ = _ := by simp
 
-private theorem mean_tendsto [Fintype T] {a : ℕ → T → ℝ} {b : T → ℝ}
+private theorem mean_tendsto {T : Type*} [Fintype T] {a : ℕ → T → ℝ} {b : T → ℝ}
     (h : ∀ t, Tendsto (fun m => a m t) atTop (𝓝 (b t))) :
     Tendsto (fun m => timeMean (a m)) atTop (𝓝 (timeMean b)) :=
   tendsto_const_nhds.mul (tendsto_finsetSum univ fun t _ => h t)
 
-private theorem mean_hasSum [Fintype T] {f : T → W → ℝ} {a : T → ℝ}
+private theorem mean_hasSum {T W : Type*} [Fintype T] {f : T → W → ℝ} {a : T → ℝ}
     (h : ∀ t, HasSum (f t) (a t)) : HasSum (fun r => timeMean fun t => f t r) (timeMean a) :=
   (hasSum_sum (s := univ) fun t _ => h t).mul_left _
 
-private theorem pool_bounds [Fintype T] [Nonempty T] (p : T → ℝ)
+private theorem pool_bounds {T : Type*} [Fintype T] [Nonempty T] (p : T → ℝ)
     (hp : ∀ t, p t ∈ Set.Icc 0 1) (t : T) :
     timeMean p ∈ Set.Icc 0 1 ∧ p t ≤ (Fintype.card T : ℝ) * timeMean p := by
   have hn : 0 < (Fintype.card T : ℝ) := by exact_mod_cast Fintype.card_pos
@@ -141,7 +139,7 @@ private theorem kl_term {x y n : ℝ} (hx : 0 ≤ x) (hxy : x ≤ n * y) :
   simp only [crossTerm, negMulLog]
   ring
 
-private theorem pool_algebra [Fintype T] [Nonempty T] {p : T → W → ℝ}
+private theorem pool_algebra {T W : Type*} [Fintype T] [Nonempty T] {p : T → W → ℝ}
     (hp : ∀ t r, p t r ∈ Set.Icc 0 1) (hs : ∀ t, Summable fun r => negMulLog (p t r))
     (hc : ∀ t, Summable fun r => crossTerm (p t r) (timeMean fun u => p u r)) :
     let C := fun t => ∑' r, crossTerm (p t r) (timeMean fun u => p u r)
@@ -160,7 +158,7 @@ private theorem pool_algebra [Fintype T] [Nonempty T] {p : T → W → ℝ}
     intro r
     exact kl_term (hp t r).1 (pool_bounds (fun u => p u r) (fun u => hp u r) t).2
 
-private theorem information_identity [Fintype T] [Nonempty T] {p : T → W → ℝ}
+private theorem information_identity {T W : Type*} [Fintype T] [Nonempty T] {p : T → W → ℝ}
     (hp : ∀ t r, p t r ∈ Set.Icc 0 1) (hs : ∀ t, Summable fun r => negMulLog (p t r))
     (hc : ∀ t, Summable fun r => crossTerm (p t r) (timeMean fun u => p u r)) :
     directInformation p = timeMean (divergenceToPool p) := by
@@ -173,7 +171,7 @@ the average divergence of the empirical time-specific laws to their pool. The em
 gives zero on both sides; no probabilistic or stationarity hypothesis is needed.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3, Proposition 1 and eqs. (6)–(12). -/
-theorem empirical_information_eq_mean_divergence [Fintype T] [Nonempty T]
+theorem empirical_information_eq_mean_divergence {T W : Type*} [Fintype T] [Nonempty T]
     (x : ℕ → T → W) (m : ℕ) :
     directInformation (wordFrequency x m) = timeMean (divergenceToPool (wordFrequency x m)) := by
   apply information_identity (frequency_mem x m)
@@ -186,7 +184,7 @@ theorem empirical_information_eq_mean_divergence [Fintype T] [Nonempty T]
 /-! A moving majorant suffices on the countable alphabet: finite partial sums give the lower
 bound, and applying the same bound to the unused part of the majorant gives the upper bound. -/
 
-private theorem eventually_lt_sum {f : ℕ → W → ℝ} {a : W → ℝ}
+private theorem eventually_lt_sum {W : Type*} {f : ℕ → W → ℝ} {a : W → ℝ}
     (ha : Summable a) (hf : ∀ m, Summable (f m)) (hpos : ∀ m r, 0 ≤ f m r)
     (h : ∀ r, Tendsto (fun m => f m r) atTop (𝓝 (a r))) {b : ℝ} (hb : b < ∑' r, a r) :
     ∀ᶠ m in atTop, b < ∑' r, f m r := by
@@ -195,7 +193,7 @@ private theorem eventually_lt_sum {f : ℕ → W → ℝ} {a : W → ℝ}
   filter_upwards [(tendsto_finsetSum s fun r _ => h r).eventually_gt hs] with m hm
   exact hm.trans_le ((hf m).sum_le_tsum s fun r _ => hpos m r)
 
-private theorem moving_majorant {f g : ℕ → W → ℝ} {a b : W → ℝ}
+private theorem moving_majorant {W : Type*} {f g : ℕ → W → ℝ} {a b : W → ℝ}
     (hpos : ∀ m r, 0 ≤ f m r) (hle : ∀ m r, f m r ≤ g m r)
     (hf : ∀ r, Tendsto (fun m => f m r) atTop (𝓝 (a r)))
     (hg : ∀ r, Tendsto (fun m => g m r) atTop (𝓝 (b r)))
@@ -226,11 +224,10 @@ private theorem entropy_majorant {x p : ℝ} (hx : 0 ≤ x) (hp : 0 ≤ p) (hz :
   have hxlog : x / p * negMulLog p = crossTerm x p := by
     unfold negMulLog crossTerm
     field_simp
-    <;> ring
   rw [hxlog] at hid
   nlinarith [mul_le_mul_of_nonneg_left h hp.le]
 
-private theorem weighted_slln [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
+private theorem weighted_slln {T W : Type*} [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
     (μ : Measure (T → W)) [IsProbabilityMeasure μ] (t : T) (w : W → ℝ)
     (hw : Summable fun r => (μ.map (Function.eval t)).real {r} * ‖w r‖) :
     ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ),
@@ -239,8 +236,9 @@ private theorem weighted_slln [MeasurableSpace W] [MeasurableSingletonClass W] [
   let ν := μ.map (Function.eval t)
   have hev : Measurable (Function.eval t : (T → W) → W) := measurable_pi_apply t
   have hi : Integrable w ν := by
-    simpa only [Measure.sum_smul_dirac] using
-      (integrable_sum_dirac (x := id) (c := fun r => ν {r}) (f := w) (fun _ => measure_ne_top _ _) hw)
+    simpa only [id_eq, Measure.sum_smul_dirac] using
+      (integrable_sum_dirac (x := id) (c := fun r => ν {r}) (f := w)
+        (fun _ => measure_ne_top _ _) hw)
   have h := MathlibExt.Dynamics.Ergodic.BernoulliLawOfLargeNumbers.tendsto_average_coordinates_ae μ
     (hi.comp_measurable hev)
   have he := integral_map hev.aemeasurable hi.aestronglyMeasurable
@@ -248,7 +246,7 @@ private theorem weighted_slln [MeasurableSpace W] [MeasurableSingletonClass W] [
   simpa only [(weighted_frequency ..).tsum_eq, ← he, integral_countable hi, smul_eq_mul,
     Function.comp_apply, Function.eval_apply, ν] using hx
 
-private theorem null_words [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
+private theorem null_words {T W : Type*} [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
     (μ : Measure (T → W)) [IsProbabilityMeasure μ] (t : T) :
     ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ), ∀ r, (μ.map (Function.eval t)).real {r} = 0 →
       ∀ m, wordFrequency x m t r = 0 := by
@@ -256,14 +254,16 @@ private theorem null_words [MeasurableSpace W] [MeasurableSingletonClass W] [Cou
   by_cases hz : (μ.map (Function.eval t)).real {r} = 0
   · have hzero := (measureReal_eq_zero_iff (measure_ne_top _ _)).1 hz
     rw [Measure.map_apply (measurable_pi_apply t) (measurableSet_singleton r)] at hzero
-    have hne : ∀ᵐ z ∂μ, z t ≠ r := by simpa [ae_iff] using hzero
+    have hne : ∀ᵐ z ∂μ, z t ≠ r := by
+      simpa only [ae_iff, not_not, Set.preimage_singleton_eq_setOf] using hzero
     have hall : ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ), ∀ k, x k t ≠ r :=
-      ae_all_iff.2 fun k => (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) k).quasiMeasurePreserving.ae hne
+      ae_all_iff.2 fun k =>
+        (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) k).quasiMeasurePreserving.ae hne
     filter_upwards [hall] with x hx
     simp [wordFrequency, hx]
   · exact ae_of_all _ fun _ h => (hz h).elim
 
-private theorem row_limits [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
+private theorem row_limits {T W : Type*} [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
     (μ : Measure (T → W)) [IsProbabilityMeasure μ] (t : T)
     (hH : Summable fun r => negMulLog ((μ.map (Function.eval t)).real {r})) :
     let p := fun r => (μ.map (Function.eval t)).real {r}
@@ -274,13 +274,15 @@ private theorem row_limits [MeasurableSpace W] [MeasurableSingletonClass W] [Cou
   let ν := μ.map (Function.eval t)
   let p := fun r => ν.real {r}
   have hp (r : W) : p r ∈ Set.Icc 0 1 :=
-    ⟨ENNReal.toReal_nonneg, by simpa [p, ν] using measureReal_mono (μ := ν) (Set.subset_univ ({r} : Set W))⟩
+    ⟨ENNReal.toReal_nonneg, by simp [p, ν]⟩
   have hsum : Summable p := ENNReal.summable_toReal ν.toPMF.tsum_coe_ne_top
   have hc : ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ),
       ∀ r, Tendsto (fun m => wordFrequency x m t r) atTop (𝓝 (p r)) := by
     refine ae_all_iff.2 fun r => ?_
     have h := weighted_slln μ t (fun s => if s = r then (1 : ℝ) else 0) (by
-      simpa [mul_ite] using (hasSum_ite_eq r (p r)).summable)
+      apply (hasSum_ite_eq r (p r)).summable.congr
+      intro s
+      by_cases he : s = r <;> simp [he, p, ν])
     simpa [mul_ite, p, ν] using h
   have hsur := weighted_slln μ t (fun r => -log (p r)) (by
     simpa only [Real.norm_eq_abs, abs_of_nonneg (neg_nonneg.mpr (log_nonpos (hp _).1 (hp _).2)),
@@ -289,7 +291,7 @@ private theorem row_limits [MeasurableSpace W] [MeasurableSingletonClass W] [Cou
   refine ⟨hfreq, ?_, hnull⟩
   let e := fun m r => wordFrequency x m t r
   let w := fun r => -log (p r)
-  have hs m := (weighted_frequency x m t w).summable
+  have hs m : Summable (fun r => e m r * w r) := (weighted_frequency x m t w).summable
   have hlim : Summable (fun r => p r * w r) := by simpa [negMulLog, w, p, ν] using hH
   apply moving_majorant (g := fun m r => e m r * w r + p r) (b := fun r => p r * w r + p r)
   · exact fun m r => negMulLog_nonneg (frequency_mem x m t r).1 (frequency_mem x m t r).2
@@ -298,9 +300,10 @@ private theorem row_limits [MeasurableSpace W] [MeasurableSingletonClass W] [Cou
   · exact fun r => ((hfreq r).mul_const _).add_const _
   · exact fun m => (hs m).add hsum
   · exact hlim.add hsum
-  · simpa only [(hs _).tsum_add hsum, hlim.tsum_add hsum] using hav.add_const (∑' r, p r)
+  · have hadd m := (hs m).tsum_add hsum
+    simpa only [hadd, hlim.tsum_add hsum] using hav.add_const (∑' r, p r)
 
-private theorem uniform_of_finite [Finite T] {f : ℕ → T → ℝ} {g : T → ℝ}
+private theorem uniform_of_finite {T : Type*} [Finite T] {f : ℕ → T → ℝ} {g : T → ℝ}
     (h : ∀ t, Tendsto (fun m => f m t) atTop (𝓝 (g t))) : TendstoUniformly f g atTop := by
   rw [Metric.tendstoUniformly_iff]
   intro ε hε
@@ -316,7 +319,7 @@ noise entropy, equal to the mean divergence to the pool. Pooled entropy also con
 both local noise entropy and local divergence converge uniformly over the observation times.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
 arXiv:0806.3978v2, §3.1, Theorem 1, and Appendix A.2. -/
-theorem direct_information_limit [Fintype T] [Nonempty T] [MeasurableSpace W]
+theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [MeasurableSpace W]
     [MeasurableSingletonClass W] [Countable W] (μ : Measure (T → W)) [IsProbabilityMeasure μ]
     (hH : ∀ t, Summable fun r => negMulLog ((μ.map (Function.eval t)).real {r})) :
     let p := fun t r => (μ.map (Function.eval t)).real {r}
@@ -327,11 +330,11 @@ theorem direct_information_limit [Fintype T] [Nonempty T] [MeasurableSpace W]
         (𝓝 (wordEntropy (fun r => timeMean fun t => p t r))) ∧
       TendstoUniformly (fun m t => wordEntropy (wordFrequency x m t))
         (fun t => wordEntropy (p t)) atTop ∧
-      TendstoUniformly (fun m => divergenceToPool (wordFrequency x m)) (divergenceToPool p) atTop := by
+      TendstoUniformly (fun m => divergenceToPool (wordFrequency x m))
+        (divergenceToPool p) atTop := by
   let p := fun t r => (μ.map (Function.eval t)).real {r}
   have hp (t : T) (r : W) : p t r ∈ Set.Icc 0 1 :=
-    ⟨ENNReal.toReal_nonneg, by simpa [p] using measureReal_mono (μ := μ.map (Function.eval t))
-      (Set.subset_univ ({r} : Set W))⟩
+    ⟨ENNReal.toReal_nonneg, by simp [p]⟩
   let n : ℝ := Fintype.card T
   have hn : 0 < n := by exact_mod_cast Fintype.card_pos (α := T)
   have rows := ae_all_iff.2 fun t => row_limits μ t (hH t)
@@ -345,8 +348,10 @@ theorem direct_information_limit [Fintype T] [Nonempty T] [MeasurableSpace W]
   have ep m t : Summable fun r => negMulLog (e m t r) := by
     simpa only [negMulLog, neg_mul, mul_neg] using
       (weighted_frequency x m t (fun r => -log (e m t r))).summable
-  have ec m t : Summable fun r => crossTerm (e m t r) (Q m r) := (weighted_frequency x m t _).summable
-  have pm t : Summable (p t) := ENNReal.summable_toReal (μ.map (Function.eval t)).toPMF.tsum_coe_ne_top
+  have ec m t : Summable fun r => crossTerm (e m t r) (Q m r) :=
+    (weighted_frequency x m t _).summable
+  have pm t : Summable (p t) :=
+    ENNReal.summable_toReal (μ.map (Function.eval t)).toPMF.tsum_coe_ne_top
   have pc t : Summable fun r => crossTerm (p t r) (q r) := by
     apply Summable.of_nonneg_of_le _ _ ((hH t).add ((pm t).mul_right (log n))) <;> intro r
     all_goals obtain ⟨hy, hxy⟩ := pool_bounds (fun u => p u r) (fun u => hp u r) t
@@ -383,18 +388,22 @@ theorem direct_information_limit [Fintype T] [Nonempty T] [MeasurableSpace W]
         simpa [crossTerm, e, hzero, (hx t).2.2 r hzero] using
           (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
       · exact (hf t r).mul ((continuousAt_log hz).tendsto.comp (hq r)).neg
-    · exact fun r => (continuous_negMulLog.continuousAt.tendsto.comp (hf t r)).add ((hf t r).mul_const _)
+    · exact fun r =>
+        (continuous_negMulLog.continuousAt.tendsto.comp (hf t r)).add ((hf t r).mul_const _)
     · exact fun m => (ep m t).add (em m)
     · exact (hH t).add bm
-    · simpa only [g, b, (ep _ t).tsum_add (em _), (hH t).tsum_add bm, wordEntropy] using
+    · have hadd m := (ep m t).tsum_add (em m)
+      simpa only [g, b, hadd, (hH t).tsum_add bm, wordEntropy] using
         ((hx t).2.1.add hmass)
   obtain ⟨hpool, hdiv⟩ := pool_algebra hp hH pc
   have halg m := pool_algebra (he m) (ep m) (ec m)
   have total := mean_tendsto cross
   have htotal : Tendsto (fun m => wordEntropy (Q m)) atTop (𝓝 (wordEntropy q)) := by
-    simpa only [Q, q, (halg _).1, hpool] using total
+    have hpool' m := (halg m).1
+    simpa only [Q, q, hpool', hpool] using total
   refine ⟨htotal.sub (mean_tendsto fun t => (hx t).2.1), information_identity hp hH pc,
     htotal, uniform_of_finite fun t => (hx t).2.1, uniform_of_finite fun t => ?_⟩
-  simpa only [(halg _).2 t, hdiv] using (cross t).sub (hx t).2.1
+  have hdiv' m := (halg m).2 t
+  simpa only [hdiv', hdiv] using (cross t).sub (hx t).2.1
 
 end Neuroscience.DirectMethod
