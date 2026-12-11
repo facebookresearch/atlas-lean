@@ -16,13 +16,13 @@ Consequently the linearization of $u_t=F(u)$ at $\bar u$ is $v_t=D\Delta v+Df(\b
 - [Weak Laplacian on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-laplacian-on.md)
 - [Fréchet derivative at a point](../derivative-at-a-point.md)
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
+- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): the domain consists of fields whose componentwise trace vanishes, with the norm inherited from $H^k$.
 
 ## Proof depends on
 
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md): since $k\ge2$, every term of the componentwise Laplacian is controlled in $L^2$ by the $H^k$ norm. The constant matrix times the Laplacian is bounded linear on this domain and equals its own derivative.
 - [Pointwise reaction derivative from Sobolev space to L²](pointwise-reaction-derivative-from-sobolev-space-to-l2.md): the nonlinear remainder after subtracting the proposed derivative is exactly the remainder of the pointwise reaction. Restrict its derivative to the zero-trace subspace.
-- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): taking the trace componentwise makes the homogeneous Dirichlet perturbations a linear subspace, so perturbing the equilibrium preserves the boundary data.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=30), §13.6, Dirichlet problem (13.56), equilibrium equation and definition (13.57), printed p. 406; derivative after Lemma 13.33 and linearized equation (13.58), p. 407.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=30), §13.6, Dirichlet problem (13.56), equilibrium equation and definition (13.57), printed p. 406; derivative after Lemma 13.33 and linearized equation (13.58), p. 407; the opening paragraph of p. 408 explicitly notes that the equilibrium, hence the coefficient matrix, may depend on position.
