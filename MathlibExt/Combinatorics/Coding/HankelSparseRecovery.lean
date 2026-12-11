@@ -14,9 +14,12 @@ import Mathlib.Tactic
 /-!
 # Sparse recovery by Hankel linear prediction
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 asks for rational
+reconstruction and sparse recovery over a finite field. Here a Hankel system and an exponent
+scan recover exactly $t$ nonzero terms over any field with distinct required powers; no time
+bound is proved.
 -/
 
 namespace MathlibExt.Combinatorics.Coding.Prony
@@ -127,9 +130,11 @@ variable [DecidableEq F]
 $n$ for the exponents, keep exactly the $e<n$ for which the computed annihilator vanishes at
 $α^e$. Field equality is decidable; this scan does not require a discrete logarithm.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 (recovery of exponents).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 asks how to recover the
+exponents. Here they are found by scanning $e<n$ for roots of the monic Hankel annihilator at
+$\alpha^e$; this is not a complexity bound in the sparsity.
 -/
 public noncomputable def scan (n : ℕ) (α : F) (s : Fin (2 * t) → F) : Finset ℕ :=
   (range n).filter fun e ↦ (annihilator s).eval (α ^ e) = 0
@@ -159,9 +164,12 @@ powers $α^e$ for $0≤e<n$. Given just the $2t$ measurements $s_i=f(α^{i+1})$,
 matrix is nonsingular, the scan returns precisely the support of $f$, and reconstruction
 returns $f$ itself, including all its coefficients.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 (exact reconstruction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 asks for finite-field term
+recovery via a rational congruence. Here the Hankel method reconstructs from $2t$ shifted
+geometric samples when the support has exactly $t$ elements; it does not establish the
+requested runtime. -/
 public theorem recover_geometric {n : ℕ} (α : F) (ha : α ≠ 0)
     (hinj : Function.Injective (fun e : Fin n ↦ α ^ e.val)) (f : F[X]) (hd : f.degree < n)
     (ht : f.support.card = t) (s : Fin (2 * t) → F)

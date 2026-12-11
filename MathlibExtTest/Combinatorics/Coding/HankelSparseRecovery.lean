@@ -26,9 +26,11 @@ use ratio three, exponents below six, and two terms. The measured values $(0,6,4
 an invertible Hankel matrix despite the cancellations; the algorithm finds exponents zero
 and two and returns $1+3X^2$, not a polynomial with the shifted coefficient six.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 (recovery example). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(2)(e), pp. 262–263 asks for sparse term
+recovery. The four-sample calculation over the seven-element field, including cancellation at
+both endpoints, is a test chosen here. -/
 public theorem four_sample_example :
     let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
     let s : Fin (2 * 2) → ZMod 7 := ![0, 6, 4, 0]
