@@ -17,13 +17,13 @@ Thus the normal inclination weights the signed turn of the boundary. The inclina
 
 ## Depends on
 
-- [The second fundamental form of a regular level surface](level-set-second-fundamental-form.md)
-- [Area on a smooth graph and integration of a signed scalar](../smooth-embedded-surface-patches/unsigned-area.md)
-- [Signed plane curvature from the turning tangent](../../plane-and-space-curves/hopf-s-umlaufsatz/signed-curvature.md)
+- [The second fundamental form of a regular level surface](../curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
+- [Area on a smooth graph and integration of a signed scalar](../../smooth-embedded-surface-patches/unsigned-area.md)
+- [Signed plane curvature from the turning tangent](../../../plane-and-space-curves/hopf-s-umlaufsatz/signed-curvature.md)
 
 ## Proof depends on
 
-- [Signed turning of a simple oriented plane loop](../../plane-and-space-curves/hopf-s-umlaufsatz/hopf-umlaufsatz.md)
+- [Signed turning of a simple oriented plane loop](../../../plane-and-space-curves/hopf-s-umlaufsatz/hopf-umlaufsatz.md)
 
 ## Sources
 
