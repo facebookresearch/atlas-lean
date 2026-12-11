@@ -25,4 +25,4 @@ The proof uses the identification of a submodule of $N$ with a submodule of $M$ 
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CW](https://stacks.math.columbia.edu/tag/05CW), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), part (1) and the first sentence of the proof.
+- The Stacks Project, *Algebra*, [Tag 05CW](https://stacks.math.columbia.edu/tag/05CW), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, part (1) and the first sentence of the proof.

@@ -28,5 +28,5 @@ The proof requires that a finitely generated ideal of a valuation domain is prin
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 0EWV](https://stacks.math.columbia.edu/tag/0EWV), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), valuation-ring example and its proof.
-- The Stacks Project, *Algebra*, [Tag 090Q](https://stacks.math.columbia.edu/tag/090Q), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), valuation-ring criterion using finitely generated ideals.
+- The Stacks Project, *Algebra*, [Tag 0EWV](https://stacks.math.columbia.edu/tag/0EWV), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, valuation-ring example and its proof.
+- The Stacks Project, *Algebra*, [Tag 090Q](https://stacks.math.columbia.edu/tag/090Q), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, valuation-ring criterion using finitely generated ideals.

@@ -27,4 +27,4 @@ For the finite-presentation input to the kernel argument, see [Finite generation
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CU](https://stacks.math.columbia.edu/tag/05CU), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), section on coherent rings.
+- The Stacks Project, *Algebra*, [Tag 05CU](https://stacks.math.columbia.edu/tag/05CU), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, section on coherent rings.

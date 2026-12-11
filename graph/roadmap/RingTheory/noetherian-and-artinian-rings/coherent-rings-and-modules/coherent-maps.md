@@ -27,4 +27,4 @@ The argument uses the kernel as a submodule of the coherent source, together wit
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CW](https://stacks.math.columbia.edu/tag/05CW), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), part (3), with the deduction from parts (1) and (2).
+- The Stacks Project, *Algebra*, [Tag 05CW](https://stacks.math.columbia.edu/tag/05CW), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, part (3), with the deduction from parts (1) and (2).

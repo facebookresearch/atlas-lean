@@ -27,4 +27,4 @@ The proof uses finite direct sums of copies of the regular module and the realiz
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CX](https://stacks.math.columbia.edu/tag/05CX), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), equivalence and proof using a presentation by finite free modules.
+- The Stacks Project, *Algebra*, [Tag 05CX](https://stacks.math.columbia.edu/tag/05CX), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, equivalence and proof using a presentation by finite free modules.

@@ -24,4 +24,4 @@ The remaining prerequisite is a local statement defining finite presentation of 
 
 ## Sources
 
-- The Stacks Project, *Algebra*, [Tag 05CV](https://stacks.math.columbia.edu/tag/05CV), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex), ring definition and the ideal criterion immediately following it.
+- The Stacks Project, *Algebra*, [Tag 05CV](https://stacks.math.columbia.edu/tag/05CV), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, ring definition and the ideal criterion immediately following it.
