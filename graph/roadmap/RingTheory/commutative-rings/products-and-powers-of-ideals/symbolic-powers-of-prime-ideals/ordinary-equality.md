@@ -25,4 +25,4 @@ $n\geq0$, with both ideals equal to the whole ring when $n=0$.
 
 - Eloísa Grifo, [*Topics in commutative algebra: Symbolic Powers*](https://eloisagrifo.github.io/SymbolicPowersUtah.pdf), May 7–11, 2018, §1.2, Remark 1.13, p. 3, and Exercise 1.20, p. 5.
 - Eloísa Grifo, [*Symbolic Powers*](https://eloisagrifo.github.io/SymbolicPowersCIMAT.pdf), November 2019 notes, PDF of June 4, 2020, §1.2, paragraph following Remark 1.16, p. 5.
-- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents; [text at revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L15548-L15557).
+- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents, revision 58aa52616ac4dd2abbe09658e4f090f126371076.

@@ -28,5 +28,5 @@ quotient by this ideal has just one associated prime, namely $P$.
 ## Sources
 
 - Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), 2013/14, PDF of April 2, 2026, Lemma 11.14, p. 100.
-- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents; [text at revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L15548-L15557).
-- The Stacks Project Authors, [Tag 0314](https://stacks.math.columbia.edu/tag/0314), associated primes of the quotient by a positive symbolic power; [text at revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L15559-L15575).
+- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents, revision 58aa52616ac4dd2abbe09658e4f090f126371076.
+- The Stacks Project Authors, [Tag 0314](https://stacks.math.columbia.edu/tag/0314), associated primes of the quotient by a positive symbolic power, revision 58aa52616ac4dd2abbe09658e4f090f126371076.

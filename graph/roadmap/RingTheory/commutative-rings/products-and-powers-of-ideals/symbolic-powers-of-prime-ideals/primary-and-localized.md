@@ -25,4 +25,4 @@ $b\notin P$, then $a\in P^{(n)}$. No Noetherian hypothesis on $R$ is needed.
 ## Sources
 
 - Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), 2013/14, PDF of April 2, 2026, Lemma 11.14(a)–(c), p. 100, for positive exponents.
-- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents; [text at revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L15548-L15557).
+- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents, revision 58aa52616ac4dd2abbe09658e4f090f126371076.

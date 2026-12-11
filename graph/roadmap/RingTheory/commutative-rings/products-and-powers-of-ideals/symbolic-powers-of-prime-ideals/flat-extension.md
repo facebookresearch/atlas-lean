@@ -28,5 +28,5 @@ the right it is formed in $S$ at $Q$.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 0BC0](https://stacks.math.columbia.edu/tag/0BC0), flat extension of a prime and its symbolic powers; [text at revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L15577-L15612).
-- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents; [text at revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L15548-L15557).
+- The Stacks Project Authors, [Tag 0BC0](https://stacks.math.columbia.edu/tag/0BC0), flat extension of a prime and its symbolic powers, revision 58aa52616ac4dd2abbe09658e4f090f126371076.
+- The Stacks Project Authors, [Tag 0313](https://stacks.math.columbia.edu/tag/0313), definition for nonnegative exponents, revision 58aa52616ac4dd2abbe09658e4f090f126371076.

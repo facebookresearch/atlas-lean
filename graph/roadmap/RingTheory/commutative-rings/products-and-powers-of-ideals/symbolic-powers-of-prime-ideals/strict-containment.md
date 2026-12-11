@@ -14,7 +14,6 @@ in $P^{(n)}$ but not in $P^n$, so the inclusion $P^n\subseteq P^{(n)}$ is strict
 - [The symbolic power of a prime ideal](symbolic-power.md)
 - [Ideal of a ring](../../ideal.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 
 ## Proof depends on
