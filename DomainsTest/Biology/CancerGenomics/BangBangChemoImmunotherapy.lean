@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 The private theorem
 `DomainsTest.Biology.CancerGenomics.BangBangChemoImmunotherapy.concrete_extremal`
 applies
-`Domains.Biology.CancerGenomics.BangBangChemoImmunotherapy.controlAffineHamiltonian_bangBang`
+`WantedExt.Biology.BangBangChemoImmunotherapyWanted.controlAffineHamiltonian_bangBang`
 to dimension one, unit control vector fields, a unit costate, positive dose bounds `2` and `3`,
 and treatment duration `1`. The state has derivative equal to the sum of the constant doses.
 The examples exercise both signs and endpoint alternatives for each switching function, then
@@ -62,7 +62,7 @@ private theorem concrete_extremal (A B u₀ v₀ : ℝ)
   have hlinear (a b : ℝ) :
       A * a + B * b + (a + b) = (A + 1) * a + (B + 1) * b := by ring
   have h :=
-    Domains.Biology.CancerGenomics.BangBangChemoImmunotherapy.controlAffineHamiltonian_bangBang
+    WantedExt.Biology.BangBangChemoImmunotherapyWanted.controlAffineHamiltonian_bangBang
     1 (fun _ ↦ 0) (fun _ _ ↦ 1) (fun _ _ ↦ 1) (fun _ ↦ 0)
     A B 2 3 1 (fun t _ ↦ (u₀ + v₀) * t) (fun _ _ ↦ 1)
     (fun _ ↦ u₀) (fun _ ↦ v₀) (by norm_num) (by norm_num) (by norm_num)
