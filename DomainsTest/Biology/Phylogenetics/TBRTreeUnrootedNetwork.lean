@@ -43,10 +43,10 @@ private theorem singleEdge_tier : singleEdge.surplus = 0 := by
 example : burl.surplus = 1 := by
   calc
     burl.surplus = segment.surplus + 1 := Diagram.surplus_insertEdge _ _ _
-    _ = singleEdge.surplus + 1 := by
-      unfold segment
-      rw [Diagram.surplus_subdivide, Diagram.surplus_subdivide]
-    _ = 1 := by rw [singleEdge_tier]
+    _ = singleEdge.surplus + 1 :=
+      congrArg (fun z : ℤ => z + 1) ((Diagram.surplus_subdivide (singleEdge.subdivide ()) none).trans
+        (Diagram.surplus_subdivide singleEdge ()))
+    _ = 1 := by rw [singleEdge_tier]; decide
 
 example {X : Type} {k : ℕ} {N T : Network X} (h : Sequence (fun _ => True) k N T)
     (hT : T.val.surplus = 0) (hN : N.val.surplus = k) : Sequence (· = .delete) k N T :=

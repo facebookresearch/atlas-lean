@@ -31,7 +31,7 @@ namespace Phylogenetics.UnrootedTBR
 `n` taxa, the distance from `M` to `N` is `r − s`, and there is a sequence of `r − s` legal
 deletions from `N` to `M`.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.6. -/
-theorem_wanted displayedNetwork_distance {n r s : ℕ} (N M : Network (Fin n))
+public theorem_wanted displayedNetwork_distance {n r s : ℕ} (N M : Network (Fin n))
     (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hd : Displays N M) :
     distance M N = ((r - s : ℕ) : ℕ∞) ∧ Sequence (· = .delete) (r - s) N M
 
@@ -39,7 +39,7 @@ theorem_wanted displayedNetwork_distance {n r s : ℕ} (N M : Network (Fin n))
 displayed by `N` minimizes the distance from `T` among all displayed trees, and the distance
 from `T` to `N` is that attained distance plus `r`.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 4.13. -/
-theorem_wanted treeNetwork_min_distance {n r : ℕ} (T N : Network (Fin n))
+public theorem_wanted treeNetwork_min_distance {n r : ℕ} (T N : Network (Fin n))
     (hT : T.val.surplus = 0) (hN : N.val.surplus = r) :
     ∃ S : Network (Fin n), S.val.surplus = 0 ∧ Displays N S ∧
       distance T N = distance T S + r ∧
@@ -48,7 +48,7 @@ theorem_wanted treeNetwork_min_distance {n r : ℕ} (T N : Network (Fin n))
 /-- Two trees `T,S` on the same `n` taxa displayed by one proper network `N` of tier `r` have
 TBR distance at most `r`.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.12. -/
-theorem_wanted displayedTrees_distance_le {n r : ℕ} (N T S : Network (Fin n))
+public theorem_wanted displayedTrees_distance_le {n r : ℕ} (N T S : Network (Fin n))
     (hN : N.val.surplus = r) (hT : T.val.surplus = 0) (hS : S.val.surplus = 0)
     (hdT : Displays N T) (hdS : Displays N S) : distance T S ≤ r
 
@@ -56,7 +56,7 @@ theorem_wanted displayedTrees_distance_le {n r : ℕ} (N T S : Network (Fin n))
 plus the distance between any trees `T,S` displayed by `N,M`, respectively. Thus it is bounded
 by `r` plus the minimum over the pairs of displayed trees.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.8. -/
-theorem_wanted network_distance_le_displayedPair {n r s : ℕ} (N M T S : Network (Fin n))
+public theorem_wanted network_distance_le_displayedPair {n r s : ℕ} (N M T S : Network (Fin n))
     (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r)
     (hT : T.val.surplus = 0) (hS : S.val.surplus = 0) (hdT : Displays N T)
     (hdS : Displays M S) : distance N M ≤ distance T S + r
@@ -64,7 +64,7 @@ theorem_wanted network_distance_le_displayedPair {n r s : ℕ} (N M T S : Networ
 /-- If proper networks `N,M` in tiers `r ≥ s` on the same `n` taxa display a common tree `T`,
 their distance is at most `r`.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.9. -/
-theorem_wanted network_distance_le_commonTree {n r s : ℕ} (N M T : Network (Fin n))
+public theorem_wanted network_distance_le_commonTree {n r s : ℕ} (N M T : Network (Fin n))
     (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r)
     (hT : T.val.surplus = 0) (hdN : Displays N T) (hdM : Displays M T) : distance N M ≤ r
 
@@ -72,7 +72,7 @@ theorem_wanted network_distance_le_commonTree {n r s : ℕ} (N M T : Network (Fi
 addition: any concatenation of a prefix, a deletion, a middle sequence, an addition and a suffix
 is strictly longer than the distance between its endpoints.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.7. -/
-theorem_wanted no_deletion_before_addition {n a b c : ℕ} (N A B C D M : Network (Fin n))
+public theorem_wanted no_deletion_before_addition {n a b c : ℕ} (N A B C D M : Network (Fin n))
     (prefixPath : Sequence (fun _ => True) a N A) (del : Step .delete A B)
     (middlePath : Sequence (fun _ => True) b B C) (add : Step .add C D)
     (suffixPath : Sequence (fun _ => True) c D M) : distance N M < ((a + b + c + 2 : ℕ) : ℕ∞)
@@ -81,7 +81,7 @@ theorem_wanted no_deletion_before_addition {n a b c : ℕ} (N A B C D M : Networ
 relocations, and every step in any shortest sequence is a relocation. Thus the intrinsic tree
 distance equals the full-space distance and no shortest sequence leaves tier zero.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 6.1. -/
-theorem_wanted treeSpace_isometric {n : ℕ} (T S : Network (Fin n))
+public theorem_wanted treeSpace_isometric {n : ℕ} (T S : Network (Fin n))
     (hT : T.val.surplus = 0) (hS : S.val.surplus = 0) :
     (∃ k : ℕ, distance T S = k ∧ Sequence (· = .move) k T S) ∧
     ∀ (a b : ℕ) (A B : Network (Fin n)) (i : Kind), Sequence (fun _ => True) a T A →
@@ -122,7 +122,7 @@ networks in tier `r` on the same variable-sized taxon set is at most the input b
 under polynomial-time many-one reductions.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 7.3 and its distance-preserving
 reduction from tree TBR distance. -/
-theorem_wanted fixedTierDistance_npHard (r : ℕ) :
+public theorem_wanted fixedTierDistance_npHard (r : ℕ) :
     Cslib.Complexity.NPHard (fixedTierDistanceLanguage r)
 
 end Phylogenetics.UnrootedTBR
