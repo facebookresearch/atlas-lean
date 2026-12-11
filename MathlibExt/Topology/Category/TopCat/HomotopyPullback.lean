@@ -163,6 +163,64 @@ theorem homotopyPullback_hom_ext {W X Y B : TopCat.{u}}
     · simpa [homotopyPullbackRight, Category.assoc] using hright
   · exact hpath
 
+section Coordinates
+
+variable {X Y B W : TopCat.{u}} (f : X ⟶ B) (g : Y ⟶ B)
+
+/-- **Constructing a map into a homotopy pullback.** Given maps $a:W\to X$ and $b:W\to Y$
+and a continuous family of paths $p_w$ in $B$ from $f(a(w))$ to $g(b(w))$, this map sends
+$w$ to the triple $(a(w),b(w),p_w)$ in the compact-open homotopy pullback of $f$ and $g$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §4.3, p. 407, for mapping path coordinates. Here the endpoint varies along
+an arbitrary right-hand map. -/
+def homotopyPullbackLift (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
+    (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w)) : W ⟶ homotopyPullback f g := by
+  refine pullback.lift (prod.lift a b) p ?_
+  apply prod.hom_ext
+  · simp only [Category.assoc, prod.map_fst, pathEndpoints, prod.lift_fst]
+    rw [← Category.assoc, prod.lift_fst]
+    exact ConcreteCategory.hom_ext _ _ fun w ↦ (h₀ w).symm
+  · simp only [Category.assoc, prod.map_snd, pathEndpoints, prod.lift_snd]
+    rw [← Category.assoc, prod.lift_snd]
+    exact ConcreteCategory.hom_ext _ _ fun w ↦ (h₁ w).symm
+
+variable (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
+    (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w))
+
+/-- The left projection of the lifted family at $w$ is its specified point $a(w)$ in $X$. -/
+theorem homotopyPullbackLift_left (w : W) :
+    homotopyPullbackLeft f g (homotopyPullbackLift f g a b p h₀ h₁ w) = a w := by
+  have h : homotopyPullbackLift f g a b p h₀ h₁ ≫ homotopyPullbackLeft f g = a := by
+    simp [homotopyPullbackLift, homotopyPullbackLeft]
+  exact ConcreteCategory.congr_hom h w
+
+/-- The right projection of the lifted family at $w$ is its specified point $b(w)$ in $Y$. -/
+theorem homotopyPullbackLift_right (w : W) :
+    homotopyPullbackRight f g (homotopyPullbackLift f g a b p h₀ h₁ w) = b w := by
+  have h : homotopyPullbackLift f g a b p h₀ h₁ ≫ homotopyPullbackRight f g = b := by
+    simp [homotopyPullbackLift, homotopyPullbackRight]
+  exact ConcreteCategory.congr_hom h w
+
+/-- The path projection of the lifted family at $w$ is its specified path $p_w$ in $B$. -/
+theorem homotopyPullbackLift_path (w : W) :
+    homotopyPullbackPath f g (homotopyPullbackLift f g a b p h₀ h₁ w) = p w := by
+  have h : homotopyPullbackLift f g a b p h₀ h₁ ≫ homotopyPullbackPath f g = p := by
+    simp [homotopyPullbackLift, homotopyPullbackPath]
+  exact ConcreteCategory.congr_hom h w
+
+/-- Two homotopy-pullback points are equal if their left points, right points and paths agree. -/
+theorem homotopyPullback_point_ext {v w : homotopyPullback f g}
+    (ha : homotopyPullbackLeft f g v = homotopyPullbackLeft f g w)
+    (hb : homotopyPullbackRight f g v = homotopyPullbackRight f g w)
+    (hp : homotopyPullbackPath f g v = homotopyPullbackPath f g w) : v = w := by
+  apply (homeoOfIso (pullbackIsoProdSubtype _ _)).injective
+  refine Subtype.ext (Prod.ext ?_ hp)
+  apply (homeoOfIso (prodIsoProd X Y)).injective
+  exact Prod.ext ha hb
+
+end Coordinates
+
 /-- Functoriality of homotopy pullback under a map of both cospans. -/
 noncomputable def homotopyPullbackMap
     {X Y B X' Y' B' : TopCat.{u}}
