@@ -13,9 +13,11 @@ public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
 /-!
 # Vertex neighborhoods from an adjacency spectral bound
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.10(1)–(2), p. 229.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.10(1)–(2), p. 229 asks about $S\cup N(S)$ and an
+additive Ramanujan expansion loss. Here the open neighbourhood is bounded; the additive and
+multiplicative losses are proved at different explicit density cutoffs.
 -/
 
 public section
@@ -56,7 +58,11 @@ zero-sum vectors its Euclidean norm bound is $\lambda$ (unnormalized). For nonem
 density $\alpha$ the vector $f=A1_S$ counts adjacent members of $S$. Its sum is $d|S|$ and
 its sum of squares is at most $|S|[\alpha d^2+(1-\alpha)\lambda^2]$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (moment argument for vertex expansion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 asks for expansion after adjoining
+$S$. Here first and second moments of the neighbour-count vector are established as an
+alternative route to an open-neighbourhood bound. -/
 theorem neighbor_moments {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hr : G.IsRegularOfDegree d) {L : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (S : Finset V) (hS : S.Nonempty) :
@@ -188,7 +194,11 @@ norm is at most $0\le\lambda\le2\sqrt{d-1}$. Let $S$ be nonempty with density at
 where $c\ge0$. Its open neighborhood expands by a factor of at least $d/(4+c)$. The square
 root uses real subtraction; $d$ is at least one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(2), p. 229 (finite density-dependent consequence of part 1). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.10(2), p. 229 asks for additive loss from $d/4$
+at small density. The finite bound proved here is $d/(4+c)$ for the open neighbourhood at
+density at most $c/d$. -/
 theorem ramanujan_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) (hr : G.IsRegularOfDegree d) {L c : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (hL0 : 0 ≤ L) (hRam : L ≤ 2 * √((d : ℝ) - 1))
@@ -212,7 +222,11 @@ For a finite $d$-regular simple graph of positive degree with unnormalized mean-
 $0\le\lambda\le2\sqrt{d-1}$, fix $\gamma>0$. Every nonempty $S$ of density at most
 $16\gamma/d$ satisfies $|N(S)|\ge(1/4-\gamma)d|S|$. Here the loss from $d/4$ is $\gamma d$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(2), p. 229 (multiplicative-slack variant). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.10(2), p. 229 asks for additive loss $\gamma$
+from $d/4$. Here density at most $16\gamma/d$ gives the different, multiplicative bound
+$(1/4-\gamma)d$ on the open-neighbour ratio. -/
 theorem ramanujan_mul_slack {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) (hr : G.IsRegularOfDegree d) {L γ : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (hL0 : 0 ≤ L) (hRam : L ≤ 2 * √((d : ℝ) - 1))
