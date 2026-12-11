@@ -61,4 +61,15 @@ example (μ σ : Unit → ℝ) : frequencyDrift oneState μ (Matrix.diagonal fun
     frequencyCov oneState (Matrix.diagonal fun i => σ i ^ 2) () () = 0 := by
   simpa using frequency_conservation oneState μ (Matrix.diagonal fun i => σ i ^ 2)
 
+private noncomputable def transfer : Unit → Channel Bool :=
+  fun _ => ⟨2, fun i => if i then 1 else -1⟩
+
+private noncomputable def pair : LivingPopulation Bool := ⟨fun _ => 1, by norm_num⟩
+
+-- A transfer conserves the total count, but diagonalizing its covariance loses half the variance.
+example : frequencyCov pair (countCov transfer) false false = 1 / 2 ∧
+    frequencyCov pair (Matrix.diagonal fun i => countCov transfer i i) false false = 1 / 4 := by
+  norm_num [frequencyCov, Matrix.mul_apply, Matrix.diagonal_apply, countCov, jacobian, frequency,
+    total, pair, transfer, Fintype.sum_bool]
+
 end GeoSSETest

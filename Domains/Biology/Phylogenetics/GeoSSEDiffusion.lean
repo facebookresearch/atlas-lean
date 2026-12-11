@@ -261,10 +261,12 @@ theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
   have h₁ : HasDerivAt (fun t : ℝ =>
       ((x.val i : ℝ) + t * (if i = k then (1 : ℝ) else 0)) / (total x + t))
       (jacobian x i k) 0 := by
-    convert h using 1 <;> simp [jacobian, frequency, id] <;> field_simp <;> ring
+    convert h using 1
+    by_cases hik : i = k <;> simp [jacobian, frequency, id, hik] <;> field_simp <;> ring
   refine ⟨h₁, ?_⟩
-  convert (h₁.const_sub (if i = j then (1 : ℝ) else 0)).fun_div hd (by simpa using hn) using 1 <;>
-    simp [hessian, jacobian, frequency, id] <;> field_simp <;> ring
+  convert (h₁.const_sub (if i = j then (1 : ℝ) else 0)).fun_div hd (by simpa using hn) using 1
+  by_cases hij : i = j <;> by_cases hik : i = k <;>
+    simp [hessian, jacobian, frequency, id, hij, hik] <;> field_simp <;> ring
 
 /-- At nonnegative counts of positive total, the frequency drift obtained from count drift `μ`
 and count covariance `C` is `Σⱼ Jᵢⱼ μⱼ + (1/2)Σⱼₖ Hᵢⱼₖ Cⱼₖ` on a finite state space.
@@ -527,7 +529,7 @@ theorem symmetric_stationary_growth :
   let x : LivingPopulation (Range Bool) := ⟨n, by
     rw [sum_ranges]; exact add_pos (add_pos (hpos _) (hpos _)) (hpos _)⟩
   let growth := (g - 3) / 20
-  have hλ : 0 < growth := div_pos (sub_pos.mpr hg) (by norm_num)
+  have hgrowth : 0 < growth := div_pos (sub_pos.mpr hg) (by norm_num)
   have he (k : Bool) : countDrift (channel r n) (endemic k) = growth * (n (endemic k) : ℝ) := by
     rw [(twoRegion_countDrift r n).1, ha, hw]
     norm_num [r, a, growth]
@@ -555,7 +557,7 @@ theorem symmetric_stationary_growth :
   · intro i
     apply sub_pos.mp
     rw [← (count_moments _ _).1]
-    exact (eig i).symm ▸ mul_pos hλ (hpos i)
+    exact (eig i).symm ▸ mul_pos hgrowth (hpos i)
 
 end TwoRegions
 
