@@ -1,6 +1,6 @@
 # Time delays in the one-sided Laplace transform
 
-These pages cover the transform of a signal that starts after a delay and its use in solving an oscillator equation with a rectangular input pulse.
+These pages cover the time-delay property of the one-sided Laplace transform and its use to calculate the transform of the displacement of a pulse-driven oscillator.
 
 - [Time delay in the one-sided Laplace transform](second-shifting-property.md)
-- [Displacement of an oscillator driven by a rectangular pulse](oscillator-driven-by-a-rectangular-pulse.md)
+- [Laplace transform of the rectangular-pulse oscillator displacement](oscillator-driven-by-a-rectangular-pulse.md)

@@ -1,4 +1,4 @@
-# Displacement of an oscillator driven by a rectangular pulse
+# Laplace transform of the rectangular-pulse oscillator displacement
 
 Write $H_a(t)=1$ for $t\ge a$ and $H_a(t)=0$ for $t<a$. Consider a unit-frequency oscillator initially at rest, with forcing equal to one on $[1,5)$ and zero otherwise:
 
@@ -8,11 +8,7 @@ For real $s>0$ its displacement transform is
 
 $$X(s)=\frac{e^{-s}-e^{-5s}}{s(s^2+1)}.$$
 
-In time, the displacement is the difference of two delayed step responses:
-
-$$x(t)=H_1(t)\bigl(1-\cos(t-1)\bigr)-H_5(t)\bigl(1-\cos(t-5)\bigr),\qquad t\ge0.$$
-
-The equation holds for $0<t<1$, $1<t<5$ and $t>5$. Displacement and velocity match across each switch; no value of the classical second derivative is required at $t=1$ or $t=5$.
+Here the equation is read on the three open time intervals separated by $t=1$ and $t=5$, with $x$ and $x'$ continuous across the two switches.
 
 ## Depends on
 
@@ -23,12 +19,12 @@ The equation holds for $0<t<1$, $1<t<5$ and $t>5$. Displacement and velocity mat
 ## Proof depends on
 
 - [Laplace transform of a derivative](../laplace-transform-of-a-derivative.md): the first differentiation uses the initial displacement; a second differentiation on the smooth pieces uses the initial velocity and the matching velocities at the switches.
-- [Time delay in the one-sided Laplace transform](second-shifting-property.md): the factors $e^{-s}$ and $e^{-5s}$ delay the response $1-\cos t$ by one and five units respectively.
+- [Time delay in the one-sided Laplace transform](second-shifting-property.md): delaying the constant unit input by one and five gives the two exponential factors in the forcing transform.
 
 ## Expansion
 
-Supply the piecewise second-derivative transform used in §6.2.1, Table 6.2, and the inversion of the step response used in §6.2.3, Example 6.2.2, from Table 6.1 and one-sided uniqueness.
+Attach the transform of the constant unit signal, forward linearity, and the piecewise second-derivative rule used in Lebl’s Example 6.2.2, pp. 302–303 (Example 6.1.4 and Theorem 6.1.1, pp. 294–295; §6.2.1, Table 6.2, p. 300).
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §6.2.3, Example 6.2.2, pp. 302–303, and (6.1), p. 302; §6.2.1, Table 6.2, p. 300, for derivative transforms; §6.1.1, Table 6.1 and Theorem 6.1.1, p. 295, and §6.1.2, Theorem 6.1.3, p. 297, for the transform pair and inversion.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §6.2.3, Example 6.2.2, pp. 302–303, and (6.1), p. 302; §6.2.1, Table 6.2, p. 300, for derivative transforms; §6.1.1, Example 6.1.4 and Theorem 6.1.1, pp. 294–295, for the delayed step and linearity.
