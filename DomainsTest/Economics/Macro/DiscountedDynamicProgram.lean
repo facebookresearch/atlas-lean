@@ -18,6 +18,7 @@ import Mathlib.Tactic.NormNum
 namespace DomainsTest.Economics.Macro.DiscountedDynamicProgram
 
 open Domains.Economics.Macro Set
+open MathlibExt.DiscountedSum (discountedValue)
 open scoped BigOperators
 
 private noncomputable def selfLoop : DiscountedDynamicProgram 1 := by
@@ -43,12 +44,18 @@ private theorem feasible_return (z : selfLoop.stateSpace) (x : selfLoop.feasible
   have ht : x.val (t + 1) ∈ ({x.val t} : Set selfLoop.stateSpace) := x.property.2 t
   simp [selfLoop, mem_singleton_iff.mp ht]
 
+-- The shared discounted stream objective is definitionally the sequential sum in the model.
+example {d : ℕ} (P : DiscountedDynamicProgram d) (z : P.stateSpace) :
+    P.value z =
+      ⨆ x : P.feasiblePlans z, ∑' t, P.discount ^ t * P.periodReturn (x.val t) (x.val (t + 1)) :=
+  rfl
+
 -- The supremum over feasible plans can be negative; infeasible rewards above the bound do not
 -- enter the series. With β = 1/2 and reward -3 per period the value equals the sharp lower bound.
 example (z : selfLoop.stateSpace) : selfLoop.value z = -6 := by
   let : Nonempty (selfLoop.feasiblePlans z) :=
     (selfLoop.feasiblePlans_nonempty z).to_subtype
-  unfold DiscountedDynamicProgram.value
+  unfold DiscountedDynamicProgram.value discountedValue
   simp_rw [feasible_return]
   rw [ciSup_const, tsum_mul_right, tsum_geometric_of_lt_one selfLoop.discount_mem.1.le
     selfLoop.discount_mem.2]

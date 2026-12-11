@@ -10,10 +10,8 @@ module
 
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import MathlibExt.Analysis.SpecificLimits.DiscountedSum
 
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 
 /-!
@@ -34,7 +32,6 @@ feasibility correspondence.
 @[expose] public section
 
 open Set
-open scoped BigOperators
 
 namespace Domains.Economics.Macro
 
@@ -86,56 +83,42 @@ theorem feasiblePlans_nonempty (x₀ : P.stateSpace) : (P.feasiblePlans x₀).No
   let x : ℕ → P.stateSpace := Nat.rec x₀ (fun _ y => next y)
   exact ⟨x, rfl, fun t => Classical.choose_spec (P.successors_nonempty (x t))⟩
 
-private theorem norm_discounted_term_le {x₀ : P.stateSpace} {x : ℕ → P.stateSpace}
-    (hx : x ∈ P.feasiblePlans x₀) (t : ℕ) :
-    ‖P.discount ^ t * P.periodReturn (x t) (x (t + 1))‖ ≤ P.returnBound * P.discount ^ t := by
-  rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg P.discount_mem.1.le, mul_comm P.returnBound]
-  exact mul_le_mul_of_nonneg_left (P.abs_periodReturn_le _ _ (hx.2 t))
-    (pow_nonneg P.discount_mem.1.le t)
+open MathlibExt.DiscountedSum
 
 /-- The discounted period returns of every feasible plan are absolutely summable. Derived here
-by comparison with a geometric series from the bounded-return and discount assumptions of
-Stokey, Lucas and Prescott (1989), §§4.1–4.2. -/
+using the bounded-stream discounted sum under the assumptions of Stokey, Lucas and Prescott
+(1989), §§4.1–4.2. -/
 theorem summable_abs_return {x₀ : P.stateSpace} {x : ℕ → P.stateSpace}
     (hx : x ∈ P.feasiblePlans x₀) :
     Summable (fun t => |P.discount ^ t * P.periodReturn (x t) (x (t + 1))|) := by
-  have hgeo := (summable_geometric_of_lt_one P.discount_mem.1.le P.discount_mem.2).mul_left
-    P.returnBound
-  refine Summable.of_nonneg_of_le (fun _ => abs_nonneg _) (fun t => ?_) hgeo
-  simpa only [Real.norm_eq_abs] using P.norm_discounted_term_le hx t
+  simpa only [abs_mul, abs_pow, abs_of_nonneg P.discount_mem.1.le] using
+    summable_discounted (r := fun t => |P.periodReturn (x t) (x (t + 1))|)
+      P.discount_mem.1.le P.discount_mem.2
+      (fun t => by simpa only [abs_abs] using P.abs_periodReturn_le _ _ (hx.2 t))
 
 /-- The absolute discounted return of any feasible plan is at most `returnBound / (1-discount)`.
-Derived here using the geometric bound under the assumptions of Stokey, Lucas and Prescott (1989),
-§§4.1–4.2. -/
+Derived here from the discounted-stream truncation bound under the assumptions of Stokey, Lucas
+and Prescott (1989), §§4.1–4.2. -/
 theorem abs_return_le {x₀ : P.stateSpace} {x : ℕ → P.stateSpace} (hx : x ∈ P.feasiblePlans x₀) :
-    |∑' t, P.discount ^ t * P.periodReturn (x t) (x (t + 1))| ≤
+    |discountedValue P.discount (fun t => P.periodReturn (x t) (x (t + 1)))| ≤
       P.returnBound / (1 - P.discount) := by
-  have hgeo := summable_geometric_of_lt_one P.discount_mem.1.le P.discount_mem.2
-  have hsum := P.summable_abs_return hx
-  calc
-    _ ≤ ∑' t, |P.discount ^ t * P.periodReturn (x t) (x (t + 1))| := by
-      simpa only [Real.norm_eq_abs] using
-        norm_tsum_le_tsum_norm (f := fun t => P.discount ^ t * P.periodReturn (x t) (x (t + 1)))
-          (by simpa only [Real.norm_eq_abs] using hsum)
-    _ ≤ ∑' t, P.returnBound * P.discount ^ t :=
-      hsum.tsum_le_tsum (fun t => by
-        simpa only [Real.norm_eq_abs] using P.norm_discounted_term_le hx t) (hgeo.mul_left _)
-    _ = P.returnBound / (1 - P.discount) := by
-      rw [tsum_mul_left, tsum_geometric_of_lt_one P.discount_mem.1.le P.discount_mem.2,
-        div_eq_mul_inv]
+  simpa [truncatedValue] using
+    abs_discountedValue_sub_truncatedValue_le P.discount_mem.1.le P.discount_mem.2
+      (fun t => P.abs_periodReturn_le (x t) (x (t + 1)) (hx.2 t)) 0
 
 /-- The sequential value from `x₀` is the supremum of discounted returns over all feasible
 infinite plans from that state. No attainment of the supremum is asserted. Source: Stokey, Lucas
 and Prescott (1989), §§4.1–4.2. -/
 noncomputable def value (x₀ : P.stateSpace) : ℝ :=
-  ⨆ x : P.feasiblePlans x₀, ∑' t, P.discount ^ t * P.periodReturn (x.val t) (x.val (t + 1))
+  ⨆ x : P.feasiblePlans x₀,
+    discountedValue P.discount (fun t => P.periodReturn (x.val t) (x.val (t + 1)))
 
 /-- The sequential value is bounded in absolute value by `returnBound / (1-discount)`, uniformly
 in the initial state. Derived here from the bounded-return assumptions of Stokey, Lucas and
 Prescott (1989), §§4.1–4.2. -/
 theorem abs_value_le (x₀ : P.stateSpace) : |P.value x₀| ≤ P.returnBound / (1 - P.discount) := by
   let V (x : P.feasiblePlans x₀) : ℝ :=
-    ∑' t, P.discount ^ t * P.periodReturn (x.val t) (x.val (t + 1))
+    discountedValue P.discount (fun t => P.periodReturn (x.val t) (x.val (t + 1)))
   let b := P.returnBound / (1 - P.discount)
   have hV (x : P.feasiblePlans x₀) : -b ≤ V x ∧ V x ≤ b := abs_le.mp (P.abs_return_le x.property)
   have hb : BddAbove (range V) := ⟨b, fun _ ⟨x, hx⟩ => hx ▸ (hV x).2⟩
