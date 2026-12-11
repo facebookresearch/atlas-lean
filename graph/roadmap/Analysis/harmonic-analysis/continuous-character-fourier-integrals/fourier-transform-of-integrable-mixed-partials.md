@@ -21,11 +21,12 @@ $$
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Fourier integral at an inverse continuous character](fourier-integral.md): take the character $x\mapsto e^{i\langle x,\xi\rangle}$ and scale Lebesgue measure by $(2\pi)^{-n/2}$.
-- [Multi-index monomial](../integral-transforms/hausdorff-moment-problem/monomial-2.md)
+- [Multi-index monomial](../integral-transforms/hausdorff-moment-problem/monomial-2.md): the real-coordinate factor is $\xi^\alpha$; the displayed complex multiplier is $i^{|\alpha|}\xi^\alpha$.
 
 ## Proof depends on
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md): the kernel preserves integrability of each lower-order partial, and a coordinate derivative of the kernel introduces only a constant factor for fixed $\xi$.
 
 ## Expansion
 

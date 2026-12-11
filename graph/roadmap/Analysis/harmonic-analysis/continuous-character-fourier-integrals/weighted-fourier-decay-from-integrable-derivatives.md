@@ -22,6 +22,7 @@ with ordinary Lebesgue measure $dx$. The function $\xi\mapsto(1+|\xi|)^k\widehat
 ## Proof depends on
 
 - [Fourier transform of integrable mixed partial derivatives](fourier-transform-of-integrable-mixed-partials.md)
+- [Finite norm le sum](../../not-yet-classified/standard/finite-norm-le-sum.md): on real coordinate vectors in the finite standard module over $\mathbb C$, this gives the Euclidean estimate $|\xi|\le\sum_j|\xi_j|$.
 - [Multinomial theorem](../../../Probability/distributions/discrete/multinomial-distribution/sum-multinomial-real-eq-pow.md): expand the majorant $(1+\sum_j|\xi_j|)^k$.
 
 ## Expansion
