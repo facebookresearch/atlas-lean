@@ -14,15 +14,21 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Prod
 public import MathlibExt.Geometry.Tropical.PolytopeProjection
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # The extreme-clade update on pairwise tree coordinates
 
 Only off-diagonal entries represent pair distances. An extreme-clade generator is finite
 (with value zero) on pairs not wholly in its clade, and minus infinity on the other pairs.
-Taking the complement of a single leaf suffices to compute the maximum in the projection
-formula. The resulting update satisfies the three-point condition. Its range need not include
-every ultrametric: two disjoint cherries on four leaves give a counterexample.
+Taking the complement of a single leaf suffices to evaluate Definition 13 on symmetric inputs
+with at least three leaves. For two leaves or asymmetric inputs we use the row-minimum formula
+as an extension. Its output satisfies the three-point condition, but its range need not contain
+every ultrametric: `fourLeaf_extremeClade_loss_gap` gives a balanced four-leaf counterexample.
+
+The vertex iteration here is `d ↦ P(d - αg)`, not the projected direction `P(g)` in Yoshida's
+Theorem 3. Nor do we substitute the single-linkage algorithm mentioned in Remark 5: single
+linkage fixes an ultrametric, whereas Definition 13 sends the balanced example to a star.
 -/
 
 @[expose] public section
@@ -92,17 +98,20 @@ theorem le_cladeProjection_iff (d : X → X → ℝ) (hs : ∀ a b, d a b = d b 
     · exact Or.inr ((le_leafMinimum_iff ..).mpr fun b hb => hall j b hb.symm (Or.inl hj))
 
 /-- On a finite set with at least two leaves, for any real array and any three leaves, the
-extreme-clade output obeys the ultrametric three-point inequality on their pair coordinates.
-Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, Definitions 12–13. -/
+row-minimum output obeys the three-point inequality on their pair coordinates. For symmetric
+inputs on at least three leaves this is Definition 13; the other cases are extensions.
+Sources: derived here from Yoshida, *Mathematics* 13 (2025), 1776, Definitions 12–13. -/
 theorem cladeProjection_threePoint (d : X → X → ℝ) (i j k : X) :
     cladeProjection d i j ≤ max (cladeProjection d i k) (cladeProjection d k j) := by
   exact max_le ((le_max_left ..).trans (le_max_left ..))
     ((le_max_right ..).trans (le_max_right ..))
 
-/-- For real pair coordinates on a finite set with at least two leaves, raw directions `g` and
-step sizes `α` (both time-dependent), start at `d` and apply the extreme-clade formula after
-subtracting `α n * g n` coordinatewise at each step. No gradient or descent claim is assumed.
-Sources: Yoshida, *Mathematics* 13 (2025), 1776, Theorem 3, projected update in §4. -/
+/-- On finite nontrivial leaves, `d₀ = d` and `dₙ₊₁ = P(dₙ - αₙ gₙ)` for arbitrary real arrays
+`gₙ` and real steps `αₙ`. This projects the new vertex, not the direction `P(gₙ)` of Theorem 3.
+Here `P` is the row-minimum formula: it agrees with Definition 13 for symmetric inputs on at
+least three leaves. Two leaves and potentially asymmetric inputs after a step are extensions.
+Sources: vertex-projection variant defined here using Yoshida, *Mathematics* 13 (2025), 1776,
+Definition 13; compare Theorem 3 for the distinct projected-direction formula. -/
 noncomputable def projectedIterate (d : X → X → ℝ) (g : ℕ → X → X → ℝ) (α : ℕ → ℝ) :
     ℕ → X → X → ℝ
   | 0 => d
@@ -110,7 +119,8 @@ noncomputable def projectedIterate (d : X → X → ℝ) (g : ℕ → X → X �
 
 /-- For finite nontrivial leaves, every iterate from initial real pair coordinates satisfying
 the three-point inequality on distinct triples still satisfies it, for any directions and steps.
-Sources: derived from the projected update of Yoshida, *Mathematics* 13 (2025), 1776, §4. -/
+Sources: derived here for the vertex-projection variant using Yoshida, *Mathematics* 13 (2025),
+1776, Definition 13, with the two-leaf and asymmetric-input extensions described above. -/
 theorem projectedIterate_threePoint (d : X → X → ℝ) (g : ℕ → X → X → ℝ) (α : ℕ → ℝ)
     (hd : ∀ i j k, i ≠ j → j ≠ k → i ≠ k → d i j ≤ max (d i k) (d k j))
     (n : ℕ) (i j k : X) (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
@@ -190,13 +200,84 @@ def IsPrincipalFamily {K : Type*} [Fintype K] [Nonempty K] (sample : List (X →
         TropicalPolytope.fittingLoss (sample.map coordinates) (fun k => coordinates (W k))
 
 /-- Starting at any symmetric tree representative on finite nontrivial leaves, the projected
-iterates remain symmetric tree representatives for every sequence of raw directions and steps.
-Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, §4 and Definitions 12–13. -/
+iterates `P(d - αg)` remain symmetric tree representatives for every sequence of directions and
+steps. The two-leaf and asymmetric-input cases use the row-minimum extension of `P`.
+Sources: derived here for the vertex-projection variant using Yoshida, *Mathematics* 13 (2025),
+1776, Definition 13. -/
 theorem projectedIterate_isTreeRepresentative {d : X → X → ℝ} (hd : IsTreeRepresentative d)
     (g : ℕ → X → X → ℝ) (α : ℕ → ℝ) (n : ℕ) : IsTreeRepresentative (projectedIterate d g α n) := by
   refine ⟨?_, projectedIterate_threePoint d g α hd.2 n⟩
   cases n with
   | zero => exact hd.1
   | succ n => exact fun _ _ => max_comm ..
+
+open TropicalPolytope
+
+/-- The four leaves are pairs of Booleans. The two fibers of the first coordinate are cherries:
+the diagonal is zero, distinct leaves in one cherry are at distance one, and leaves in different
+cherries are at distance two.
+Sources: example constructed here for Definition 13 in Yoshida, *Mathematics* 13 (2025), 1776. -/
+def balancedFourLeafTree (a b : Bool × Bool) : ℝ :=
+  if a = b then 0 else if a.1 = b.1 then 1 else 2
+
+/-- The balanced four-leaf array is an ultrametric representative. For any nonempty finite vertex
+index set `K`, using the observed tree itself at every vertex gives singleton-sample loss zero,
+whereas replacing every vertex of any real family `V` by its row-minimum projection gives loss
+at least one. For symmetric vertices this is the extreme-clade formula of Definition 13.
+Sources: counterexample derived here from Yoshida, *Mathematics* 13 (2025), 1776, Definitions
+3, 12–14 and equation (8); the claim concerns projected vertices, not projected directions. -/
+theorem fourLeaf_extremeClade_loss_gap {K : Type*} [Fintype K] [Nonempty K]
+    (V : K → (Bool × Bool) → (Bool × Bool) → ℝ) :
+    IsTreeRepresentative balancedFourLeafTree ∧
+      fittingLoss [coordinates balancedFourLeafTree] (fun _ : K => coordinates balancedFourLeafTree)
+        = 0 ∧
+      1 ≤ fittingLoss [coordinates balancedFourLeafTree]
+        (fun k => coordinates (cladeProjection (V k))) := by
+  let u := coordinates balancedFourLeafTree
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · intro a b
+    by_cases h : a = b
+    · subst b
+      rfl
+    · by_cases hg : a.1 = b.1
+      · simp [balancedFourLeafTree, h, Ne.symm h, hg]
+      · simp [balancedFourLeafTree, h, Ne.symm h, hg, Ne.symm hg]
+  · rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ ⟨c₁, c₂⟩ _ _ _
+    cases a₁ <;> cases a₂ <;> cases b₁ <;> cases b₂ <;> cases c₁ <;> cases c₂ <;>
+      norm_num [balancedFourLeafTree]
+  · let A : K → DistinctPair (Bool × Bool) → ℝ := fun _ => u
+    obtain ⟨k⟩ := ‹Nonempty K›
+    have hp : project A u = u := project_generator A k
+    change fittingLoss [u] A = 0
+    simp only [fittingLoss, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, hp]
+    exact (distance_eq_zero_iff ..).mpr ⟨0, fun _ => by simp⟩
+  · let cross : DistinctPair (Bool × Bool) := ⟨((false, false), (true, true)), by decide⟩
+    let left : DistinctPair (Bool × Bool) := ⟨((false, false), (false, true)), by decide⟩
+    let right : DistinctPair (Bool × Bool) := ⟨((true, false), (true, true)), by decide⟩
+    let W : K → DistinctPair (Bool × Bool) → ℝ := fun k => coordinates (cladeProjection (V k))
+    let w := project W u
+    have hW (k : K) : W k cross ≤ max (W k left) (W k right) :=
+      max_le ((le_max_left ..).trans (le_max_left ..)) ((le_max_right ..).trans (le_max_right ..))
+    have term (k : K) (p : DistinctPair (Bool × Bool)) : weight u (W k) + W k p ≤ w p :=
+      Finset.le_sup' (fun l => weight u (W l) + W l p) (Finset.mem_univ k)
+    have hw : w cross ≤ max (w left) (w right) := by
+      apply (Finset.sup'_le_iff Finset.univ_nonempty (fun l => weight u (W l) + W l cross)).mpr
+      intro k _
+      rcases le_max_iff.mp (hW k) with h | h
+      · apply le_trans _ (le_max_left ..)
+        linarith [term k left]
+      · apply le_trans _ (le_max_right ..)
+        linarith [term k right]
+    change 1 ≤ fittingLoss [u] W
+    simp only [fittingLoss, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+    change 1 ≤ distance u w
+    have hdist := (distance_le_iff u w _).mp le_rfl cross
+    rcases le_max_iff.mp hw with h | h
+    · have hs := hdist left
+      change 2 - w cross - (1 - w left) ≤ distance u w at hs
+      linarith
+    · have hs := hdist right
+      change 2 - w cross - (1 - w right) ≤ distance u w at hs
+      linarith
 
 end Phylogenetics.TropicalPCA
