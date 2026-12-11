@@ -16,8 +16,7 @@ The second cosine is part of the response from rest; retaining only the drive fr
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): integrating $\sin(\xi)$ from $x-2(t-s)$ to $x+2(t-s)$ reduces the source integral to $\tfrac12\sin(x)\int_0^t\sin(2(t-s))\cos(s)\,ds$. Product-to-sum integration gives the two cosine terms.
-- [Variation of constants on a compact interval](../../../../Analysis/ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): independently substitute $u=\sin(x)v(t)$. The amplitude solves $v''+4v=\cos t$ with zero initial data; the displayed amplitude satisfies it, and initial-value uniqueness for the first-order pair $(v,v')$ fixes it among separated responses.
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the spatial integration in (2.5.14) leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\cos s\,ds$. In this integral the product is $\tfrac12[\sin(2t-s)+\sin(2t-3s)]$, giving the stated difference of cosines.
 
 ## Expansion
 
