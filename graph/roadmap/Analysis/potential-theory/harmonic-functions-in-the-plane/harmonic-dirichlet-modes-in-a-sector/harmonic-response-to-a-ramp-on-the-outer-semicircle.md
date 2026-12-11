@@ -14,7 +14,7 @@ The outer value is prescribed for $0<\theta<\pi$ only. The formula makes no asse
 
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
 - [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md)
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the odd periodic extension of the outer data is continuous at every point of the open arc.
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the pointwise convergence input for the outer-arc trace; the passage from the series to that trace is in the Expansion.
 
 ## Expansion
 
