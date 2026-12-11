@@ -106,7 +106,8 @@ public theorem unit_distance_upper_bound :
   rw [hcount] at h
   push_cast at h
   have hexp : (2 : ℝ) / 3 + 2 / 3 = 4 / 3 := by norm_num
-  rw [← Real.rpow_add' (Nat.cast_nonneg P.card) (show (2 : ℝ) / 3 + 2 / 3 ≠ 0 by norm_num), hexp] at h
+  rw [← Real.rpow_add' (Nat.cast_nonneg P.card) (show (2 : ℝ) / 3 + 2 / 3 ≠ 0 by norm_num),
+    hexp] at h
   have hn : (P.card : ℝ) ≤ (P.card : ℝ) ^ ((4 : ℝ) / 3) := by
     rcases Nat.eq_zero_or_pos P.card with h0 | h0
     · rw [h0, Nat.cast_zero, Real.zero_rpow (by norm_num)]
