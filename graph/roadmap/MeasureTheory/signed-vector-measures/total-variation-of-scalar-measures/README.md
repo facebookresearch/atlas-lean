@@ -19,4 +19,6 @@ A signed or complex mass can cancel across different pieces of a set. Total vari
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, definitions 9.8 and 9.15, pp. 259 and 263.
+- Shigeru Yamagami, [*Notes on Tensor Product Measures*](https://www.math.nagoya-u.ac.jp/~yamagami/teaching/tensor-measure.pdf), 2016, §1, Definition 1.5 and Proposition 1.6(ii)–(iii), pp. 3–4, for complex variation and its norm.
+- Richard F. Bass, [*Real Analysis for Graduate Students*](https://draft-r-bass-scholar.media.uconn.edu/wp-content/uploads/sites/3926/2024/12/real-analysis-for-graduate-students_version-50_accessible.pdf), version 5.0, §12.3, (12.1), p. 108, for signed variation.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
