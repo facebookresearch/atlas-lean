@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PopulationDynamics.BiofilmChemostatWashout
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
 
 open BiofilmChemostat
 

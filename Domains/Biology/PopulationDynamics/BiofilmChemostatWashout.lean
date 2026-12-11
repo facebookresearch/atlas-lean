@@ -8,9 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import MathlibExt.Analysis.ODE.FiniteClock
 import MathlibExt.Analysis.ODE.PolyhedralInvariant
@@ -72,8 +75,14 @@ theorem rescaledField_eq_smul {c : ℝ} (hc : 0 < c) (α β : ℝ) (f g : ℝ �
     {x : Fin 3 → ℝ} (hw : x 2 < c) :
     rescaledField c α β f g x = (1 - x 2 / c) • physicalField c α β f g x := by
   funext i
-  fin_cases i <;> simp [rescaledField, physicalField, Pi.smul_apply, smul_eq_mul] <;>
-    field_simp [hc.ne', (sub_pos.mpr hw).ne'] <;> ring
+  fin_cases i
+  · simp [rescaledField, physicalField, Pi.smul_apply, smul_eq_mul]
+    field_simp [hc.ne', (sub_pos.mpr hw).ne']; ring
+  · simp [rescaledField, physicalField, Pi.smul_apply, smul_eq_mul]
+    field_simp [hc.ne', (sub_pos.mpr hw).ne']; ring
+  · change (1 - x 2 / c) * _ = (1 - x 2 / c) * _
+    congr 1
+    ring
 
 private theorem sum_field (c α β : ℝ) (f g : ℝ → ℝ) (x : Fin 3 → ℝ) :
     rescaledField c α β f g x 0 + rescaledField c α β f g x 1 + rescaledField c α β f g x 2 =
@@ -113,7 +122,7 @@ theorem boundary_equilibria {c α β : ℝ} (hc : 0 < c) (hα : 0 < α) (hβ : 0
       have hp : 0 < 1 - x 2 / c := sub_pos.mpr ((div_lt_one hc).2 (lt_of_le_of_ne hx.2.2.2.2 h.2))
       have hz : 0 < (1 - x 2 / c) * (β * x 2) :=
         mul_pos hp (mul_pos hβ (lt_of_le_of_ne hx.2.2.2.1 h.1.symm))
-      simpa [rescaledField, hu, hz.ne'] using e1
+      simp [rescaledField, hu, hz.ne'] at e1
     rcases hw with h | h
     · left; funext i; fin_cases i <;> simp [hs, hu, h]
     · right; funext i; fin_cases i <;> simp [hs, hu, h]
@@ -131,10 +140,8 @@ private lemma mem_cut {c M : ℝ} {x : Fin 3 → ℝ} :
     x ∈ polyhedron faces (bounds c M) ↔ x ∈ stateSpace c ∧ x 0 + x 1 + x 2 ≤ M := by
   constructor
   · intro h
-    have h0 := h 0; have h1 := h 1; have h2 := h 2
-    have h3 := h 3; have h4 := h 4; have h5 := h 5
-    simp [faces, bounds] at h0 h1 h2 h3 h4 h5
-    exact ⟨⟨h0, h1, h2, h3, h4⟩, h5⟩
+    exact ⟨⟨by simpa [faces, bounds] using h 0, h 1, by simpa [faces, bounds] using h 2,
+      by simpa [faces, bounds] using h 3, h 4⟩, h 5⟩
   · rintro ⟨⟨h0, h1, h2, h3, h4⟩, h5⟩ i
     fin_cases i <;> simp_all [faces, bounds]
 
@@ -144,18 +151,25 @@ private lemma inward {c α β M : ℝ} (hc : 0 < c) (ha : 0 ≤ α) (hb : 0 ≤ 
     (he : faces i x = bounds c M i) : faces i (rescaledField c α β f g x) ≤ 0 := by
   obtain ⟨⟨hs, hs', hu, hw, hw'⟩, _⟩ := mem_cut.mp hx
   have hq : 0 ≤ 1 - x 2 / c := sub_nonneg.mpr ((div_le_one hc).2 hw')
-  fin_cases i <;> simp [faces, bounds] at he ⊢
-  · simp [rescaledField, he, hf, hg]
-  · simp [rescaledField, he]
-    exact mul_nonneg hq (add_nonneg (mul_nonneg hu hf1) (mul_nonneg hw hg1))
-  · simpa [rescaledField, he] using mul_nonneg hq (mul_nonneg hb hw)
-  · simpa [rescaledField, he] using mul_nonneg ha hu
-  · simp [rescaledField, he, hc.ne']
-  · rw [sum_field]; linarith
+  fin_cases i
+  · have hz : x 0 = 0 := by simpa [faces, bounds] using he
+    simp [faces, rescaledField, hz, hf, hg]
+  · have hz : x 0 = 1 := he
+    simpa [faces, rescaledField, hz] using
+      mul_nonneg hq (add_nonneg (mul_nonneg hu hf1) (mul_nonneg hw hg1))
+  · have hz : x 1 = 0 := by simpa [faces, bounds] using he
+    simpa [faces, rescaledField, hz] using mul_nonneg hq (mul_nonneg hb hw)
+  · have hz : x 2 = 0 := by simpa [faces, bounds] using he
+    simpa [faces, rescaledField, hz] using mul_nonneg ha hu
+  · have hz : x 2 = c := he
+    simp [faces, rescaledField, hz, hc.ne']
+  · change x 0 + x 1 + x 2 = M at he
+    change rescaledField c α β f g x 0 + rescaledField c α β f g x 1 + rescaledField c α β f g x 2 ≤ 0
+    rw [sum_field]; linarith
 
 private lemma field_lipschitz {c α β : ℝ} {f g : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hg : ContDiff ℝ 1 g) : LocallyLipschitz (rescaledField c α β f g) := by
-  apply ContDiff.locallyLipschitz (n := 1) (by norm_num)
+  apply ContDiff.locallyLipschitz (𝕂 := ℝ)
   apply contDiff_pi.2
   intro i
   fin_cases i <;> simp [rescaledField] <;> fun_prop
