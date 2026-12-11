@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 ## References
 
-* W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, §2.4, Definition 2.4.2 and Proposition 2.4.3, pp. 33–34, and Exercise 19(e), p. 203.
+* W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, §2.4, Definition 2.4.2 and Proposition 2.4.3, pp. 33–34, and Exercise 19(e), p. 203, which asks for an example of such a matrix in a cubic field.
 -/
 
 namespace Algebra
@@ -28,7 +28,7 @@ namespace Algebra
 and $\alpha^3=d$. Multiplication by $a+b\alpha+c\alpha^2$ has the displayed matrix. Its
 trace is $3a$ and its norm is $a^3+db^3+d^2c^3-3dabc$.
 
-Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, §2.4, Definition 2.4.2 and Proposition 2.4.3, pp. 33–34, and Exercise 19(e), p. 203. The coordinate formulas and their extension to a commutative base ring are
+Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, §2.4, Definition 2.4.2 and Proposition 2.4.3, pp. 33–34, and Exercise 19(e), p. 203, which asks for an example of such a matrix in a cubic field. The coordinate formulas and their extension to a commutative base ring are
 derived here from the multiplication matrix. -/
 public theorem pure_cubic_norm_trace {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (B : Module.Basis (Fin 3) R S) (t : S) (d : R) (ht : t ^ 3 = algebraMap R S d)
