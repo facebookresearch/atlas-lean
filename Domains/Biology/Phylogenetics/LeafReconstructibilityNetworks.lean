@@ -39,9 +39,11 @@ open scoped Sym2
 This representation does not fix the order of competitors.
 Sources: van Iersel and Moulton, arXiv:1701.08982, §§2–3; internal-core coordinates here. -/
 structure Network (X : Type) (n : ℕ) where
-  /-- Unordered pairs of adjacent internal vertices; only off-diagonal pairs count. -/
+  /-- Unordered internal edges, independently of competitor order; diagonal entries are ignored.
+  Sources: van Iersel and Moulton, arXiv:1701.08982, §2. -/
   edges : Finset (Sym2 (Fin n))
-  /-- The unique internal neighbour of each labelled leaf. -/
+  /-- The internal neighbour of each leaf label, for either order convention.
+  Sources: van Iersel and Moulton, arXiv:1701.08982, §2. -/
   parent : X → Fin n
 
 namespace Network
@@ -272,6 +274,7 @@ private theorem cherry_witness : ∀ P : Finset (Fin 5), P.card = 2 →
 phylogenetic tree with matching cards at both labels but not isomorphic to the star. The
 competing tree puts the two selected leaves in one cherry and the other three at the other
 center. It is admissible only when the order is unknown.
+Hypothesis: `P` is a two-element subset of the five leaf labels.
 Sources: van Iersel and Moulton, arXiv:1701.08982, Theorem 3; SIAM J. Discrete Math. 32
 (2018), Theorem 6.2, star case. -/
 theorem fiveStar_sevenVertex_competitor (P : Finset (Fin 5)) (hP : P.card = 2) :
@@ -301,6 +304,32 @@ theorem fiveStar_unknownOrder : fiveStar.IsPhylogenetic ∧ fiveStar.IsPhylogene
       (show U.card ≤ 2 by omega) (show 2 ≤ (univ : Finset (Fin 5)).card by decide)
     obtain ⟨M, hM, -, hne, hcards⟩ := fiveStar_sevenVertex_competitor P hP
     exact hne (hU 2 M hM fun x hx => hcards x (hUP hx))
+
+/-- In the known-order convention `U` determines `N` if every phylogenetic network with the
+same labels and the same number of internal vertices matching the cards indexed by `U` is
+label-fixing isomorphic to `N`. Unlike `Determines`, it does not compare different orders.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §3, definition of a reconstruction. -/
+def DeterminesAtKnownOrder {X : Type} [Fintype X] [DecidableEq X] {n : ℕ}
+    (N : Network X n) (U : Finset X) : Prop :=
+  ∀ M : Network X n, M.IsPhylogenetic → (∀ x ∈ U, M.CardAgrees N x) → M.Isomorphic N
+
+/-- For the star on five labelled leaves, the least number of determining cards is zero when
+its six-vertex order is known, but three when the competitor's order is unknown. Both minima
+compare against all phylogenetic networks (not only trees) on those labels.
+Sources: van Iersel and Moulton, arXiv:1701.08982, §3 and Theorem 3; separation derived here. -/
+theorem fiveStar_separation :
+    IsLeast {k | ∃ U : Finset (Fin 5), U.card = k ∧ fiveStar.DeterminesAtKnownOrder U} 0 ∧
+      fiveStar.HasReconstructionNumber 3 :=
+  ⟨⟨⟨∅, rfl, fun M _ _ => fiveStar_knownOrder M⟩, fun _ _ => Nat.zero_le _⟩,
+    fiveStar_unknownOrder.2.2⟩
+
+/-- Any superset of a determining set of leaf cards also determines the same network, with
+no known-order constraint on competitors.
+Hypotheses: `U` determines `N` in the unknown-order convention and `U ⊆ W`.
+Sources: derived here from van Iersel and Moulton, arXiv:1701.08982, §3. -/
+theorem Determines.mono {X : Type} [Fintype X] [DecidableEq X] {n : ℕ}
+    {N : Network X n} {U W : Finset X} (hU : N.Determines U) (hUW : U ⊆ W) : N.Determines W :=
+  fun m M hM h => hU m M hM fun x hx => h x (hUW hx)
 
 end Network
 
@@ -356,6 +385,9 @@ private theorem recover_large {T R : Finset (Finset X)} (hT : IsTreeSystem T) (h
 by their complete compatible oriented edge-split systems, coincide if their leaf cards coincide
 at every label. The vertex count is unknown: no equality between the numbers of splits of the
 two trees is assumed. This compares trees, not arbitrary competing networks.
+Hypothesis: `T` and `R` are complete compatible tree split systems on the same finite labels.
+Hypothesis: there are at least five labels.
+Hypothesis: the two split cards agree at each label.
 Sources: van Iersel and Moulton, arXiv:1701.08982, Theorem 1 (tree-to-tree argument);
 Semple and Steel, *Phylogenetics* (2003), Theorem 3.1.4. -/
 theorem eq_of_leafCards {T R : Finset (Finset X)} (hT : IsTreeSystem T) (hR : IsTreeSystem R)

@@ -47,4 +47,19 @@ private def triangle : Network (Fin 3) 3 :=
 example : triangle.multiplicity 0 (.inr 1) (.inr 2) = 2 ∧
     triangle.multiplicity 0 (.inr 0) (.inr 1) = 0 := by decide
 
+-- Below the five-label threshold, the different quartet resolutions 01|23 and 02|13
+-- yield identical labelled deletion cards; no relabelling of the centers identifies them.
+private def quartet (p : Fin 4 → Fin 2) : Network (Fin 4) 2 := ⟨{s(0, 1)}, p⟩
+
+private def quartetA := quartet (fun x => if x = 0 ∨ x = 1 then 0 else 1)
+private def quartetB := quartet (fun x => if x = 0 ∨ x = 2 then 0 else 1)
+
+example : (∀ x, quartetA.CardAgrees quartetB x) ∧ ¬ quartetA.Isomorphic quartetB := by
+  constructor
+  · decide
+  · rintro ⟨e, he⟩
+    have hh : ∀ f : Fin 2 → Fin 2, ¬ (∀ u v, quartetA.links u v =
+        quartetB.links (Sum.map id f u) (Sum.map id f v)) := by decide
+    exact hh e he
+
 end Phylogenetics.LeafDeck.Tests
