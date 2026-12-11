@@ -73,9 +73,9 @@ $0<x<\pi$, with arbitrary values elsewhere, and let
 $c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. Then for every $N$ the partial sum
 $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$ equals $1/2$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.8.12(a), p. 207,
-https://www.jirka.org/ra/; the exact value of every partial sum, and the use of the values on
-$(-\pi,\pi)$ alone without periodicity, are derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.8.12(a), p. 207, https://www.jirka.org/ra/; the exact value of every partial sum, and the use
+of the values on $(-\pi,\pi)$ alone without periodicity, are derived here. -/
 theorem partialSum_step_zero (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0)
     (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) (N : ℕ) :
     ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
@@ -129,8 +129,8 @@ $\varphi(x)=1$ for $0<x<\pi$, the values $\varphi(0)$ and $\varphi(\pi)$ being a
 $c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. Then
 $\lim_{N\to\infty}s_N(\varphi;0)=1/2$, where $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.8.12(a), p. 207,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
+11.8.12(a), p. 207, https://www.jirka.org/ra/. -/
 theorem tendsto_partialSum_step_zero (φ : ℝ → ℂ) (_hperiod : Function.Periodic φ (2 * π))
     (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0) (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) :
     Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
