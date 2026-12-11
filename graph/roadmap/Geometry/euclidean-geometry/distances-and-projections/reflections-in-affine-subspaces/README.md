@@ -4,7 +4,7 @@ Let $P$ be an affine space modelled on a real or complex inner product space $V$
 
 ## Idea
 
-Projection discards the perpendicular component. Reflection instead reverses it, so applying reflection a second time restores the starting point.
+Think of the displacement from a point of the subspace as two arrows: one parallel to the subspace and one perpendicular to it. Reflection keeps the first arrow and reverses the second.
 
 ## Statements
 

@@ -4,7 +4,7 @@ Let $P$ be an affine space modelled on a real inner product space, with distance
 
 ## Idea
 
-Each vertex gives its opposite face a positive normal direction. The signed distance in that direction reads off the corresponding affine coordinate, scaled by the altitude.
+Each vertex gives its opposite face a positive normal direction. For a point in the affine span of the vertices, the signed distance to that face is the point’s affine weight at the opposite vertex times the altitude from that vertex.
 
 ## Statements
 
