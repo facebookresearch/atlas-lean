@@ -18,5 +18,5 @@ $$
 
 ## Sources
 
-- Keith Conrad, [*Semidirect Products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), April 2026 PDF, Appendix A, p. 28, the paragraph immediately after Remark A.3, for the finite-group formula.
+- Keith Conrad, [*Semidirect Products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Appendix A, paragraph after Remark A.3, p. 28.
 - Marston D. E. Conder, Jozef Širáň and Thomas W. Tucker, [*The genera, reflexibility and simplicity of regular maps*](https://ems.press/content/serial-article-files/31711), J. Eur. Math. Soc. 12 (2010), §2, Theorem 2.2, p. 347, for the central power homomorphism at finite index; see also the proof of Lemma 8.1, p. 361, for its use as transfer.

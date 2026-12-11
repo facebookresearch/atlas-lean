@@ -13,5 +13,5 @@ The formula with a specified transversal is [`MonoidHom.transfer_def`](https://g
 ## Sources
 
 - David A. Craven, [*Finite Group Theory*](https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf), Hilary Term 2012, §1.3, construction and Theorem 1.19, pp. 13–14 (right cosets, identified with left cosets by inversion).
-- Keith Conrad, [*Semidirect Products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Appendix A, April 2026 PDF, Definition A.1, p. 27, for the left-coset convention when the subgroup is abelian in a finite group.
+- Keith Conrad, [*Semidirect Products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Appendix A, Definition A.1, p. 27.
 - The mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`MonoidHom.transfer`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Transfer.lean#L146 "MonoidHom.transfer").
