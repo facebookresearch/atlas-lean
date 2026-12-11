@@ -394,6 +394,21 @@ private theorem weight_rank_one (F : Flat M) (hr : finRank M F.1 = 1) : weight M
   · simp
 
 omit [M.Loopless] in
+/-- For a finite matroid `M` and a decidable predicate `P` on its flats, the sum of the
+integer-valued `w` over flats satisfying `P` equals the sum over nonempty proper flats satisfying
+`P`, provided each flat satisfying `P` omits a fixed `e ∈ M.E` and has rank `b + 1`. -/
+private theorem sum_proper_ite {e : α} (he : e ∈ M.E) {b : ℕ} {P : Flat M → Prop}
+    [DecidablePred P] (hP : ∀ G, P G → e ∉ G.1 ∧ finRank M G.1 = b + 1) (w : Flat M → ℤ) :
+    ∑ G : Flat M, (if P G then w G else 0) =
+      ∑ G : ProperFlat M, if P (ofProper M G) then w (ofProper M G) else 0 := by
+  apply sum_proper M
+  intro G hG
+  obtain ⟨heG, hr⟩ := hP G (by_contra fun h => hG (ite_eq_right h))
+  refine ⟨Set.nonempty_iff_ne_empty.mpr fun hz => ?_, fun hz => heG (hz ▸ he)⟩
+  rw [hz, rk_empty] at hr
+  omega
+
+omit [M.Loopless] in
 open Classical in
 private theorem weight_rec_proper (F : Flat M) {e : α} (he : e ∈ F.1)
     (b : ℕ) (hb : finRank M F.1 = b + 2) :
@@ -405,18 +420,8 @@ private theorem weight_rec_proper (F : Flat M) {e : α} (he : e ∈ F.1)
   have hw : weight M F = -∑ G : Flat M, w G := by
     rw [weight_rec M he, hb]
     simp [w]
-  have hp := sum_proper M w (by
-    intro G h
-    obtain ⟨hn, hs, hG⟩ : e ∉ G.1 ∧ G.1 ⊆ F.1 ∧ finRank M G.1 = b + 1 := by
-      by_contra hp
-      exact h (ite_eq_right hp)
-    constructor
-    · apply Set.nonempty_iff_ne_empty.mpr
-      intro hz
-      rw [hz, rk_empty] at hG
-      omega
-    · intro hz
-      exact hn (hz ▸ F.2.subset_ground he))
+  have hp : ∑ G, w G = ∑ G : ProperFlat M, w (ofProper M G) :=
+    sum_proper_ite M (F.2.subset_ground he) (fun _ h => ⟨h.1, h.2.2⟩) (weight M)
   rw [hp] at hw
   simpa only [w, ofProper, Int.cast_neg, Int.cast_sum, apply_ite, Int.cast_zero] using
     congrArg (fun z : ℤ => (z : ℝ)) hw
@@ -565,16 +570,8 @@ public theorem reducedCharPolyCoeff_eq_deg {α : Type*} (M : _root_.Matroid α) 
     · simp
   | succ b =>
     let w (G : Flat M) := if i ∉ G.1 ∧ finRank M G.1 = b + 1 then weight M G else 0
-    have hp := sum_proper M w (by
-      intro G hn
-      have hc : i ∉ G.1 ∧ finRank M G.1 = b + 1 := by
-        by_contra h
-        exact hn (ite_eq_right h)
-      refine ⟨Set.nonempty_iff_ne_empty.mpr ?_, fun h => hc.1 (h ▸ hi)⟩
-      intro h
-      have := hc.2
-      rw [h, rk_empty] at this
-      omega)
+    have hp : ∑ G, w G = ∑ G : ProperFlat M, w (ofProper M G) :=
+      sum_proper_ite M hi (fun _ h => h) (weight M)
     let a := r - (b + 1)
     change (((-1 : ℤ) ^ (b + 1) * ∑ G : Flat M, w G : ℤ) : ℝ) = _
     rw [hp]
