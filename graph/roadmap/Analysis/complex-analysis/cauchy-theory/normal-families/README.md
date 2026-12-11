@@ -5,3 +5,7 @@
 - [Locally uniformly bounded sequences are uniformly bounded on compact subsets](exists-bound-of-is-compact.md)
 - [Montel's theorem](montel.md)
 - [Vitali's convergence theorem](vitali.md)
+
+## Zeros under uniform convergence
+
+- [A double zero approached by nonreal roots](a-double-zero-approached-by-nonreal-roots.md)
