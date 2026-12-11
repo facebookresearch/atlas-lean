@@ -3,6 +3,7 @@
 Test functions, Schwartz functions, tempered distributions and distributional derivatives: principal values, Plemelj limits, Dirac comb, partitions of unity.
 
 - [Distributional derivatives](distributional-derivatives/README.md)
+- [Convolution regularization of distributions](convolution-regularization/README.md)
 - [Schwartz space](schwartz-space/README.md)
 - [Sokhotski–Plemelj formula](sokhotski-plemelj-formula/README.md)
 - [Test-function pullbacks](test-function-pullbacks/README.md)
