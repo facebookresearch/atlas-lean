@@ -85,12 +85,19 @@ def cosineKernel (A : ℝ) : {K : ℝ → ℝ // Function.Periodic K (2 * π)} :
 /-- For a ring of `N` cells, real location `η₀` and positive half-width `γ`, the law of the
 excitability vector is the product of `N` Cauchy laws with location `η₀` and scale `γ`.
 
+Hypotheses:
+* The Lorentzian half-width is strictly positive.
+
 Sources: Laing and Omel'chenko (2023), §1, Lorentzian density between Eqs. (2) and (3). -/
 def excitabilityLaw (N : ℕ) (η₀ : ℝ) (γ : {r : ℝ // 0 < r}) : Measure (Fin N → ℝ) :=
   Measure.pi fun _ ↦ cauchyMeasure η₀ ⟨γ.val, γ.property.le⟩
 
 /-- For `N > 0` equally spaced cells, a `2π`-periodic kernel `K`, natural exponent `n`, real
 phases `θ`, and cell `j`, the unscaled input is `(2π/N) ∑ₖ K(2π(j−k)/N) Pₙ(θₖ)`.
+
+Hypotheses:
+* The kernel is `2π`-periodic.
+* The distinguished cell `j : Fin N` entails `N > 0`.
 
 Sources: Laing and Omel'chenko (2023), Eq. (2) and the definition of `Kⱼₖ` before Eq. (3). -/
 def ringInput {N : ℕ} (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ)
@@ -100,6 +107,9 @@ def ringInput {N : ℕ} (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) 
 /-- For a nonempty ring indexed by `Fin N`, with periodic kernel `K`, exponent `n`, real coupling
 `κ`, and fixed excitabilities `η`, the time-dependent real phase lifts `θ` solve the network if
 each `θⱼ` has derivative `1 − cos θⱼ + (1 + cos θⱼ)(ηⱼ + κ Iⱼ)` at every time.
+
+Hypotheses:
+* The kernel is `2π`-periodic.
 
 Sources: Laing and Omel'chenko (2023), Eqs. (1)–(3). -/
 def IsRingSolution {N : ℕ} (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ)
@@ -133,6 +143,9 @@ def localOrder (ρ : ℝ → ℝ) : ℂ := ∫ θ in (0 : ℝ)..2 * π, (ρ θ :
 
 /-- At `‖z‖ < 1`, the order parameter of the Ott–Antonsen density centered at `z` is `z`.
 The density's Fourier-coefficient convention uses `conj z` as its argument.
+
+Hypotheses:
+* `‖z‖ < 1`.
 
 Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); Ott and Antonsen (2008), Eqs. (7)–(8). -/
 theorem localOrder_poissonDensity {z : ℂ} (hz : ‖z‖ < 1) :
@@ -200,6 +213,9 @@ private theorem raw_poisson_average (n : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
 /-- For any natural exponent and any `z` strictly inside the disk, the angular integral of `Pₙ`
 against the unit-mass Poisson density with first moment `z` equals `Hₙ(z)`.
 
+Hypotheses:
+* `‖z‖ < 1`.
+
 Sources: Laing and Omel'chenko (2023), §1, expression for `Hₙ` after Eq. (5). -/
 theorem integral_pulse_poissonDensity (n : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
     (∫ θ in (0 : ℝ)..2 * π, poissonDensity ((starRingEnd ℂ) z) θ * pulse n θ) =
@@ -238,6 +254,9 @@ theorem meanPulse_two (z : ℂ) : (meanPulse 2 z : ℂ) =
 /-- For a periodic coupling kernel `K` and real spatial activity `u`, the ring convolution at
 `x` is `∫₀²π K(x−y)u(y) dy` (no extra factor `1/(2π)`).
 
+Hypotheses:
+* The kernel is `2π`-periodic.
+
 Sources: Laing and Omel'chenko (2023), Eq. (5). -/
 def ringConvolution (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ y in (0 : ℝ)..2 * π, K.val (x - y) * u y
@@ -245,6 +264,10 @@ def ringConvolution (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (u :
 /-- For real `η₀, κ`, positive Lorentzian half-width `γ`, natural pulse exponent `n`, a periodic
 kernel `K`, and a spatial order profile `z`, the continuum drift at `x`, writing `a = z(x)` and
 `J = (K ∗ Hₙ(z))(x)`, is `((iη₀−γ)(1+a)²−i(1−a)²)/2 + iκ(1+a)²J/2`.
+
+Hypotheses:
+* The kernel is `2π`-periodic.
+* The Lorentzian half-width is strictly positive.
 
 Sources: Laing and Omel'chenko (2023), Eqs. (4)–(5). -/
 def field (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η₀ κ : ℝ)
@@ -256,6 +279,10 @@ def field (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η�
 physical solution when each spatial profile is `2π`-periodic and disk-valued, each convolution
 integrand is integrable over one turn, and the time derivative at every `t,x` equals the
 nonlocal drift.
+
+Hypotheses:
+* The kernel is `2π`-periodic.
+* The Lorentzian half-width is strictly positive.
 
 Sources: Laing and Omel'chenko (2023), Eqs. (4)–(5) and the closed-disk condition following them. -/
 def IsFieldSolution (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}) (n : ℕ) (η₀ κ : ℝ)
@@ -283,6 +310,10 @@ private theorem lifted_circle (η : ℂ) (θ : ℝ) : lifted η (exp (θ * I)) =
 /-- On a nonempty finite ring solution, each phasor `exp(iθⱼ)` has the quadratic lifted
 derivative `i[(ηⱼ+κIⱼ)(1+exp(iθⱼ))² − (1−exp(iθⱼ))²]/2` at every time.
 
+Hypotheses:
+* The kernel is `2π`-periodic.
+* The phases solve the nonempty finite ring system for the given excitabilities and coupling.
+
 Sources: Laing and Omel'chenko (2023), Eqs. (1)–(2); phasor identity derived here. -/
 theorem ring_phasor_derivative {N : ℕ} {K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}}
     {n : ℕ} {κ : ℝ} {η : Fin N → ℝ} {θ : ℝ → Fin N → ℝ} (hθ : IsRingSolution K n κ η θ)
@@ -300,6 +331,11 @@ theorem ring_phasor_derivative {N : ℕ} {K : {f : ℝ → ℝ // Function.Perio
 averaging the lifted phase velocity at `x` against its Poisson density at the upper pole
 `η₀+iγ` gives exactly the Ott–Antonsen field, with input `J = (K ∗ Hₙ(z))(x)`.
 This is an identity on the ansatz, not convergence of finite rings to that ansatz.
+
+Hypotheses:
+* The kernel is `2π`-periodic.
+* The Lorentzian half-width is strictly positive.
+* `‖z x‖ < 1` at the point of evaluation.
 
 Sources: Laing and Omel'chenko (2023), §1, Eqs. (1)–(5); angular integral derived here. -/
 theorem poisson_average_drift (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)})
@@ -342,6 +378,9 @@ theorem rateVoltage_components (z : ℂ) : (rateVoltage z).re = (1 - ‖z‖ ^ 2
 /-- For `‖z‖ < 1`, flux through the firing phase is its velocity `2` times the local angular
 Poisson density there. This equals `Re(W)/π`.
 
+Hypotheses:
+* `‖z‖ < 1`.
+
 Sources: Laing and Omel'chenko (2023), §1 after Eq. (5), firing-rate interpretation. -/
 theorem firing_flux {z : ℂ} (hz : ‖z‖ < 1) :
     2 * poissonDensity ((starRingEnd ℂ) z) π = (rateVoltage z).re / π ∧ 0 < (rateVoltage z).re := by
@@ -360,6 +399,12 @@ theorem firing_flux {z : ℂ} (hz : ‖z‖ < 1) :
 positive `γ`, at any `(t,x)` with `z(t,x) ≠ −1`, the voltage coordinate has time derivative
 `γ + i[η₀ + κ(K ∗ Hₙ)(x) − W²]` (the QIF Riccati equation).
 
+Hypotheses:
+* The kernel is `2π`-periodic.
+* The Lorentzian half-width is strictly positive.
+* `z` solves the disk-valued field equation with periodic profiles and integrable input.
+* `z t x ≠ −1`.
+
 Sources: Laing and Omel'chenko (2023), §1, Eqs. (4)–(5) and the coordinate `W`;
 transformed equation derived here. -/
 theorem rateVoltage_derivative {K : {f : ℝ → ℝ // Function.Periodic f (2 * π)}} {n : ℕ}
@@ -377,8 +422,9 @@ theorem rateVoltage_derivative {K : {f : ℝ → ℝ // Function.Periodic f (2 *
     exact hz (by linear_combination h')
   apply ((hc.const_sub 1).fun_div (hc.const_add 1) hden).congr_deriv
   simp only [rateVoltage, field, map_add, map_div₀, map_sub, map_mul, map_pow, map_one,
-    map_ofNat, conj_ofReal, conj_I, ofReal_add, ofReal_mul]
-  field_simp [hden] <;> ring
+    map_ofNat, conj_ofReal, conj_I]
+  field_simp [hden]
+  ring
 
 private theorem phasor_voltage (v : ℝ) :
     exp (((2 * Real.arctan v : ℝ) : ℂ) * I) * (1 - v * I) = 1 + v * I := by
@@ -393,6 +439,25 @@ private theorem phasor_voltage (v : ℝ) :
       mul_one, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im, Real.cos_two_mul,
       Real.sin_two_mul, hs] <;> nlinarith
 
+/-- For every finite real voltage `v`, complete synchronization at `θ = 2 arctan v` gives
+`W = i v`, hence zero firing rate and exactly that voltage. The missing circle point is `−1`.
+
+Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); synchronized case derived here. -/
+theorem rateVoltage_synchronized (v : ℝ) :
+    rateVoltage (exp (((2 * Real.arctan v : ℝ) : ℂ) * I)) = v * I := by
+  let e := exp (((2 * Real.arctan v : ℝ) : ℂ) * I)
+  let q : ℂ := v * I
+  have hc := congrArg (starRingEnd ℂ) (phasor_voltage v)
+  change (starRingEnd ℂ) (e * (1 - q)) = (starRingEnd ℂ) (1 + q) at hc
+  have hq : (starRingEnd ℂ) q = -q := by simp [q]
+  simp only [map_mul, map_sub, map_one, map_add, hq, sub_neg_eq_add] at hc
+  have hden : 1 + (starRingEnd ℂ) e ≠ 0 := by
+    intro h
+    have ht : (2 : ℂ) = 0 := by linear_combination (1 + q) * h - hc
+    exact two_ne_zero ht
+  apply (div_eq_iff hden).mpr
+  linear_combination -hc
+
 /-- For the QIF coordinate `v = tan(θ/2)`, the angular density at `θ = 2 arctan v` times the
 Jacobian `2/(1+v²)` gives the voltage density when `‖z‖ < 1`.
 
@@ -402,6 +467,9 @@ def voltageDensity (z : ℂ) (v : ℝ) : ℝ :=
 
 /-- For `‖z‖ < 1`, the voltage density is Lorentzian with location `Im W` and positive width
 `Re W`, where `W = (1−conj z)/(1+conj z)`. This is a density identity for every real voltage.
+
+Hypotheses:
+* `‖z‖ < 1`.
 
 Sources: Laing and Omel'chenko (2023), §1 after Eq. (5); density identity derived here. -/
 theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
@@ -508,6 +576,9 @@ private theorem cauchy_pv (b : ℝ) (a : ℝ≥0) (ha : 0 < a) :
 /-- For `‖z‖ < 1`, the mean voltage equals `Im W` in the symmetric principal-value sense:
 `∫₋ᴿᴿ v p(v) dv → Im W` as `R → ∞`, with `p` the transformed angular density. No ordinary
 expectation of a Cauchy random variable is asserted.
+
+Hypotheses:
+* `‖z‖ < 1`.
 
 Sources: Laing and Omel'chenko (2023), §1 after Eq. (5), mean voltage; limit derived here. -/
 theorem mean_voltage {z : ℂ} (hz : ‖z‖ < 1) :
