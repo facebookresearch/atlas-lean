@@ -6,7 +6,7 @@ A *$k$-flip* of a graph $G$ is obtained by partitioning $V(G)$ into $k$ parts an
 
 **Theorem (Dreier, Mählmann, Toruńczyk).** A class of graphs is [monadically dependent](monadically-stable-and-monadically-dependent-classes.md) if and only if it is flip-breakable.
 
-Here, as in the source, a graph class is monadically dependent when it does not [transduce](first-order-transduction-of-graph-classes.md) the class of all graphs.
+Here, as in the source, a graph class is monadically dependent when it does not [transduce](first-order-graph-transductions.md) the class of all graphs.
 
 **Background remarks (not part of the statement).**
 
@@ -16,12 +16,12 @@ Here, as in the source, a graph class is monadically dependent when it does not 
 ## Depends on
 
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md)
 
 ## Proof depends on
 
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md)
 
 ## Expansion
 

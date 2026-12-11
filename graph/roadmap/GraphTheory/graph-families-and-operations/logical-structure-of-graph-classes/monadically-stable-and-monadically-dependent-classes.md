@@ -8,14 +8,14 @@ A *unary expansion* of $\mathcal{C}$ is a class $\widehat{\mathcal{C}}$ of struc
 
 **Background remarks (not part of the definition).**
 
-- For graph classes these notions are also phrased through [first-order transductions](first-order-transduction-of-graph-classes.md): Toruńczyk and Dreier, Mählmann and Toruńczyk call a graph class monadically dependent when it does not transduce the class of all graphs, and monadically stable when it does not transduce the class of all half-graphs; the latter paper notes that in classical model theory these classes are equivalently defined as the classes that remain stable, respectively dependent, under unary expansions. Pages in this chapter that use the transduction phrasing say so.
+- For graph classes these notions are also phrased through [first-order transductions](first-order-graph-transductions.md): Toruńczyk and Dreier, Mählmann and Toruńczyk call a graph class monadically dependent when it does not transduce the class of all graphs, and monadically stable when it does not transduce the class of all half-graphs; the latter paper notes that in classical model theory these classes are equivalently defined as the classes that remain stable, respectively dependent, under unary expansions. Pages in this chapter that use the transduction phrasing say so.
 - For hereditary classes of relational structures (classes closed under substructures, over a signature of relation symbols only, with no function or constant symbols), monadic stability coincides with stability, and monadic dependence with dependence; this is a theorem of Braunfeld and Laskowski. Without the hereditary hypothesis it fails: dependence does not imply monadic dependence in general.
 - Nowhere dense graph classes are monadically stable, hence monadically dependent: by a theorem of Adler and Adler a superflat class of coloured digraphs is stable, and colouring vertices does not change the underlying graphs. For graph classes that exclude a fixed biclique as a subgraph the converse also holds, so that monadic stability and monadic dependence are both equivalent to nowhere density; the cited secondary sources derive this from the results of Adler and Adler and of Dvořák, who characterized nowhere dense classes through induced subdivisions, without writing out the derivation.
 - The class of all complete graphs is stable but not nowhere dense. A graph class has a stable edge relation, that is, the single formula $E(x; y)$ is stable in it, exactly when it excludes some half-graph as a semi-induced subgraph. The class of half-graphs is not stable, since $E(x; y)$ has the order property on it, and so it is not monadically stable.
 
 ## Depends on
 
-- [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [First-order transductions of graph classes](first-order-graph-transductions.md)
 
 ## Proof depends on
 
