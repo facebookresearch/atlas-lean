@@ -21,4 +21,4 @@ Fix $d\ge1$, a finite set $E\subset\mathbb Z^d$ of shifts and complex constants 
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.3, the recurrence (2.4), printed p. 48; the valley, the polynomial $Q$, boundary locations and the initial conditions (2.6), printed pp. 49–50; the series $F_Z$, $F_B$, $K$ and $U$, printed pp. 50–51. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.3, (2.4), printed p. 48, for the recurrence; printed p. 49 for the valley and kernel polynomial; and (2.6) and the definitions of $F_Z$, $F_B$, $K$ and $U$, printed pp. 50–51, for the boundary setup with nonzero valley. The extension of that setup to zero valley is derived here. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
