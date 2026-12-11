@@ -17,13 +17,13 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 ## Expansion
 
-Claim 7 starts with charge $2$ after Step 1. The hypothesis on triangles enters at the shared endpoint of two consecutive edges of $f$ bordering bad $2$-quadrangles: a bad triangle there would border both quadrangles, which is excluded by the hypothesis (Claim 3 in the authors' version). The published proof splits the losses of $1/4$ per neighbour in Step 2 and $1/4$ per paid triangle in Step 3 as follows:
+Claim 7 starts with charge $2$ after Step 1. The hypothesis on triangles enters at the shared endpoint of two consecutive edges of $f$ bordering bad $2$-quadrangles: a bad triangle there would border both quadrangles, which is excluded by the hypothesis. The journal distinguishes three cases (p. 12):
 
-- If all five edges border bad $2$-quadrangles, none of the vertices can contribute a Step 3 payment. The charge after Step 3 is $3/4$.
-- If the pentagon pays five bad triangles, it borders at most two bad $2$-quadrangles. The charge after Step 3 is at least $1/4$.
-- In the remaining cases there are at most four payments in each step. The charge after Step 3 is at least $0$.
+- If $f$ is adjacent to five bad $2$-quadrangles, it does not share a vertex with any bad triangle. Its charge after Step 3 is $3/4$.
+- If $f$ shares a vertex with five bad triangles, it is adjacent to at most two bad $2$-quadrangles. Its charge after Step 3 is at least $1/4$.
+- In the remaining cases $f$ is adjacent to at most four bad $2$-quadrangles and shares a vertex with at most four bad triangles. Its charge after Step 3 is at least $0$.
 
-Derived here, not stated by the cited sources: In the Step 3 count, check the local picture of Fig. 5(c): at a common-edge endpoint of a bad $2$-quadrangle only two blue circles meet, so at most one triangle across that corner can receive charge from $f$. With five paid triangles all five vertices must therefore be used, so no two edges bordering bad $2$-quadrangles can be consecutive on the five-edge cycle. The proof does not require the stronger impossibility mentioned on p. 12.
+Derived here, not stated by the cited sources: To write the bounds in terms of payments, let $q$ be the number of bad $2$-quadrangles adjacent to $f$ and $t$ the number of bad triangles paid by $f$. Then $\operatorname{ch}_3(f)=2-(q+t)/4$. The number $t$ is at most the number of bad triangles sharing a vertex with $f$. To bound $t$ by five, check the local picture of Fig. 5(c): a Step 3 payment is made at an endpoint of a common edge with a bad $2$-quadrangle. Only two blue circles meet at that corner, so at most one triangle there can receive charge from $f$. If five triangles receive charge, all five vertices are used and no two edges bordering bad $2$-quadrangles can be consecutive. This gives the same lower bounds when the cases are counted by payments. The stronger impossibility mentioned on p. 12 is not needed.
 
 ## Sources
 
