@@ -128,7 +128,8 @@ theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x
     refine this.congr (ae_of_all _ fun x ↦ ?_)
     simp only [Pi.sub_apply]; ring
   have hae := (integral_eq_zero_iff_of_nonneg hnn hint2).mp hdiff
-  -- so `c e^{iyx} = 1` almost everywhere, which confines `x` to a countable set
+  -- so `c e^{i⟨y,x⟩} = 1` almost everywhere, which confines `x` to a countable union of null
+  -- hyperplanes
   have hS : ∀ᵐ x : E ∂volume, c * exp (inner ℝ y x * I) = 1 := hae.mono fun x hx ↦ by
     simp only [Pi.zero_apply] at hx
     have hg1 : g x = 1 := by
