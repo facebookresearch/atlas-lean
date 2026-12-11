@@ -1,10 +1,8 @@
-# Two-ended highly arc-transitive digraphs can have noncomplete tile components
+# Tiles of two-ended highly arc transitive digraphs need not be unions of complete bipartite graphs
 
-There is a connected highly arc-transitive digraph with two ends whose tile is not a disjoint
-union of complete bipartite digraphs. In the counterexample, each integer level has nine
-vertices and two consecutive levels contain three corners of a rectangle but not the fourth.
+It is not the case that for every digraph $D$ whose underlying undirected graph is connected and has exactly two ends, if $D$ is highly arc transitive (for every $s \ge 0$ the automorphisms act transitively on $s$-arcs, sequences $x_0 \to x_1 \to \dots \to x_s$ with $x_i \ne x_{i+2}$), then for every map $b : V \to \mathbb{Z}$ with finite level sets $\{v : b(v) = i\}$ and $b(v) = b(u) + 1$ for every arc $u \to v$, every integer $i$ and all vertices $u, u'$ at level $i$ and $v, v'$ at level $i + 1$: if $u \to v$, $u' \to v$ and $u \to v'$, then $u' \to v'$. That is, some such digraph has a tile, the bipartite digraph of arcs from one level to the next, containing arcs $u \to v$, $u' \to v$ and $u \to v'$ but not $u' \to v'$, so that tile is not a disjoint union of complete bipartite graphs. Hence the proposition [Cameron–Praeger–Wormald conjecture on tiles of two-ended highly arc transitive digraphs](two-ended-tiles-complete-bipartite.md) is false.
 
 ## Sources
 
-- Open Problem Garden, problem 691, [*Highly arc transitive two ended digraphs*](https://www.openproblemgarden.org/op/highly_arc_transitive_two_ended_digraphs), for the conjecture of Cameron, Praeger and Wormald in terms of tiles.
-- DeVos, Mohar and Šámal, *Highly arc-transitive digraphs – structure and counterexamples*, [§3, Conjecture 3.1, Construction 2 and Theorem 3.2, pp. 6–9](https://arxiv.org/pdf/1110.2945v2#page=7). Construction 2 on p. 7 explicitly uses the alternately oriented six-cycle; nine vertices per level is the size of the product of its two three-element parts.
+- Open Problem Garden, Highly arc transitive two ended digraphs, http://www.openproblemgarden.org/op/highly_arc_transitive_two_ended_digraphs.
+- M. DeVos, B. Mohar and R. Šámal, Highly arc-transitive digraphs: structure and counterexamples, Combinatorica 35 (2015), 553–571, arXiv:1110.2945, https://doi.org/10.1007/s00493-014-3040-4. Section 3.
