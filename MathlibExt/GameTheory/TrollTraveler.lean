@@ -35,7 +35,9 @@ strictly positive toll. Series composition joins the first sink to the second so
 composition identifies the two sources and the two sinks.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Definition 3.1.4 and p. 57. -/
+13 December 2016 text, §3.1.1, Definition 3.1.4 (positive resistances and two terminals), p. 56,
+and the series and parallel constructions on p. 57. The inductive representation is defined
+here. -/
 inductive Network where
   | edge (r : ℝ) (hr : 0 < r)
   | series (left right : Network)
@@ -47,7 +49,8 @@ namespace Network
 in order; a parallel path traverses a path in exactly one of the two children.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Example 3.1.3 and Claim 3.1.5, pp. 56–58. -/
+13 December 2016 text, §3.1.1, Example 3.1.3 and the constructions on pp. 56–57 (source-to-sink
+routes). The finite product and disjoint-sum path types are defined here. -/
 def Path : Network → Type
   | .edge .. => Unit
   | .series A B => A.Path × B.Path
@@ -98,7 +101,9 @@ $R_1/(R_1+R_2)$ respectively, i.e. proportionally to the child's effective condu
 its own path distribution within that child.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58. -/
+13 December 2016 text, §3.1.1, Claim 3.1.5 and Figure 3.3, pp. 57–58 (conductance-proportional
+branch choice and optimal play in the components). Independent sampling in series and the
+resulting recursive mass on complete paths are the formulation here. -/
 def mass : (G : Network) → G.Path → ℝ
   | .edge .., _ => 1
   | .series A B, p => A.mass p.1 * B.mass p.2
@@ -109,7 +114,8 @@ def mass : (G : Network) → G.Path → ℝ
 branching.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58. -/
+13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58, specifies the component strategy and
+branch probabilities. Nonnegativity of each weight in the recursive path law is proved here. -/
 theorem mass_nonneg (G : Network) (p : G.Path) : 0 ≤ G.mass p := by
   induction G with
   | edge => exact zero_le_one
@@ -124,7 +130,8 @@ theorem mass_nonneg (G : Network) (p : G.Path) : 0 ≤ G.mass p := by
 source-to-sink paths.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58. -/
+13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58, specifies the component strategy and
+branch probabilities. The unit sum of the explicit complete-path weights is proved here. -/
 theorem sum_mass (G : Network) : ∑ p, G.mass p = 1 := by
   induction G with
   | edge => change (∑ _ : Unit, (1 : ℝ)) = 1; simp
@@ -141,7 +148,9 @@ recursive conductance weights. The same distribution is used by the toll-maximiz
 the toll-minimizing traveler.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58. -/
+13 December 2016 text, §3.1.1, Claim 3.1.5, pp. 57–58 (the optimal conductance rule for each
+player). Its realization as a finite simplex distribution on complete routes is constructed
+here. -/
 def strategy (G : Network) : StdSimplex ℝ G.Path :=
   StdSimplex.ofWeights G.mass G.mass_nonneg G.sum_mass
 
@@ -187,7 +196,9 @@ every mixed strategy of the other player, including distributions correlating ch
 The two players choose their complete paths independently.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, §3.1.1, Example 3.1.3 and Claim 3.1.5, pp. 56–58. -/
+13 December 2016 text, §3.1.1, Example 3.1.3 and Claim 3.1.5, pp. 56–58, give the toll game,
+value and optimal conductance rule. Exact equalization against every opposing mixed route law,
+including dependence between its series choices, is proved here. -/
 theorem expected_toll_eq_resistance (G : Network) (p : StdSimplex ℝ G.Path) :
     bilinPayoff G.toll G.strategy p = G.resistance ∧
       bilinPayoff G.toll p G.strategy = G.resistance := by
