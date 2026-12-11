@@ -40,6 +40,7 @@ arbitrary stationary mixture with the specified one-site marginals.
 namespace SpatialEvolutionaryGame
 
 open Set Filter Topology MeasureTheory ProbabilityTheory
+open Domains.Biology.Dynamics.ReplicatorField (field)
 open scoped NNReal
 
 local notation "Z[" d "]" => (Fin d → ℤ)
@@ -143,12 +144,12 @@ noncomputable def HasLocalDensity {d s : ℕ} (P : ℝ → ProbabilityMeasure (G
 /-- **Hydrodynamic limit.** In dimension `d≥3`, let `p` be irreducible, finite range, symmetric,
 without a self-loop and with covariance `variance I`. Take either updating rule, a finite
 nonempty strategy set, real payoffs `G`, and a continuous simplex-valued initial profile `v`.
-For a family of game path laws at all sufficiently small positive `ε` with initial local
-density `v`, and the voter equilibrium `ν(w)` for each simplex vector `w`, there is a
-simplex-valued solution continuous up to time zero, twice spatially differentiable for `t>0`,
-with initial data `v`, diffusion coefficient `variance/2` and voter-averaged reaction.
-For every positive time, type, and sequence of lattice sites whose scaled positions tend to
-`x` as `ε↓0`, the one-site probability at microscopic time `t/ε²` tends to this solution.
+For voter equilibria `ν(w)` at each simplex vector `w`, there is one simplex-valued solution on
+nonnegative times, continuous up to time zero and twice continuously spatially differentiable
+for `t>0`, with initial data `v`, diffusion coefficient `variance/2` and voter-averaged reaction.
+For **every** family of game path laws at all sufficiently small positive `ε` with initial local
+density `v`, every positive time, type and choice of lattice sites tending after scaling to `x`,
+the one-site probability at microscopic time `t/ε²` tends to this same solution at `(t,x)`.
 
 Sources: R. Durrett, arXiv:1406.5876, Theorem 3.1; Cox, Durrett and Perkins, arXiv:1103.1676,
 Theorem 1.2 (positive observation times). -/
@@ -156,40 +157,77 @@ public theorem_wanted hydrodynamic_limit {d s : ℕ} (hd : 3 ≤ d) (hs : 0 < s)
     (p : Z[d] →₀ ℝ) (variance : ℝ) (hp : IsDispersal p variance) (G : Matrix (Fin s) (Fin s) ℝ)
     (v : E[d] → Fin s → ℝ) (hv : Continuous v) (hv' : ∀ x, (∀ i, 0 ≤ v x i) ∧ ∑ i, v x i = 1)
     (ν : (Fin s → ℝ) → ProbabilityMeasure C[d,s])
-    (hν : ∀ w, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → IsVoterLimit p w (ν w))
-    (P : ℝ → ProbabilityMeasure (GamePath d s))
-    (hP : ∀ᶠ ε in 𝓝[>] (0 : ℝ), IsGameLaw db p G ε (P ε)) (hinit : HasLocalDensity P v) :
-    ∃ u : ℝ → E[d] → Fin s → ℝ, ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ) ∧ u 0 = v ∧
-      (∀ t ≥ 0, ∀ x, (∀ i, 0 ≤ u t x i) ∧ ∑ i, u t x i = 1) ∧
+    (hν : ∀ w, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → IsVoterLimit p w (ν w)) :
+    ∃ u : ℝ≥0 → E[d] → Fin s → ℝ, Continuous (Function.uncurry u) ∧ u 0 = v ∧
+      (∀ t x, (∀ i, 0 ≤ u t x i) ∧ ∑ i, u t x i = 1) ∧
       (∀ t > 0, ∀ i : Fin s, ContDiff ℝ 2 (fun x => u t x i) ∧ ∀ x,
-        HasDerivAt (fun r => u r x i) (variance / 2 * Laplacian.laplacian (fun y => u t y i) x +
-          voterReaction db p G (ν (u t x)) i) t) ∧
-      ∀ t > 0, ∀ (i : Fin s) (x : E[d]) (z : ℝ → Z[d]),
-        Tendsto (fun ε => WithLp.toLp 2 (fun k => ε * ((z ε k : ℤ) : ℝ))) (𝓝[>] 0) (𝓝 x) →
-        Tendsto (fun ε => (P ε).toMeasure.real {ω | (ω (z ε)).val (t / ε ^ 2).toNNReal = i})
-          (𝓝[>] 0) (𝓝 (u t x i))
+        HasDerivAt (fun r : ℝ => u r.toNNReal x i)
+          (variance / 2 * Laplacian.laplacian (fun y => u t y i) x +
+            voterReaction db p G (ν (u t x)) i) (t : ℝ)) ∧
+      ∀ P : ℝ → ProbabilityMeasure (GamePath d s),
+        (∀ᶠ ε in 𝓝[>] (0 : ℝ), IsGameLaw db p G ε (P ε)) → HasLocalDensity P v →
+        ∀ t > 0, ∀ (i : Fin s) (x : E[d]) (z : ℝ → Z[d]),
+          Tendsto (fun ε => WithLp.toLp 2 (fun k => ε * ((z ε k : ℤ) : ℝ))) (𝓝[>] 0) (𝓝 x) →
+          Tendsto (fun ε => (P ε).toMeasure.real {ω | (ω (z ε)).val ((t : ℝ) / ε ^ 2).toNNReal = i})
+            (𝓝[>] 0) (𝓝 (u t x i))
 
-/-- **Two-strategy reaction from three neutral colors.** Given a uniform three-color voter law,
-sample independent displacements `j,k,l` with weights `p`. The three starting sites are
-`(0,j,j+k)` for Birth–Death and `(j,k,k+l)` for Death–Birth. If `H` and `J` are the probabilities
-of ordered colors `(0,1,2)` and `(0,1,1)`, the three-lineage probabilities are `p₁=27H` and
-`p₂=9(J-H)`; `q` is nine times the probability of `(0,1)` at the first two sites. Distinct
-ancestral clusters have independent uniform colors. The return probability `∑ p(j)²` is `1/κ`.
-For real payoffs `α,β,γ,δ` return the pair of *unnormalized* endpoint advantages: multiply
-`β-δ, α-γ` by `p₁` and add `p₂(α+β-γ-δ)` to both; for Death–Birth also subtract `q(β-γ)/κ`.
+/-- **Lineage weights for a spatial game.** For independent steps `j,k,l` with law `p`, use the
+three sites `(0,j,j+k)` in Birth–Death and `(j,k,k+l)` in Death–Birth. Under the three-color law
+`μ`, average the probabilities `H,J` of ordered colors `(0,1,2)`, `(0,1,1)`, and `K` of colors
+`(0,1)` on the first two sites. Return `(27H,9(J-H),r)`, where `r=0` in Birth–Death and
+`r=9K ∑ p(j)²` in Death–Birth. For a dispersal kernel and its uniform three-color voter law,
+the first two entries are the probabilities of three distinct lineages and of only the last
+two coalescing, respectively. In Death–Birth the third entry is `p(v₁|v₂)/κ`.
 
-Sources: R. Durrett, arXiv:1406.5876, (2.1), §§4–5, (5.2)–(5.3); the three-color evaluation
-of the partition probabilities follows by coloring the coalescing-walk ancestors in (4.1). -/
-noncomputable def spatialAdvantages {d : ℕ} (db : Bool) (p : Z[d] →₀ ℝ)
-    (μ : ProbabilityMeasure C[d,3]) (α β γ δ : ℝ) : ℝ × ℝ :=
+Sources: R. Durrett, arXiv:1406.5876, (2.1), (4.1), (5.2)–(5.3); the three-color expressions
+follow by independently coloring the surviving lineages. -/
+noncomputable def lineageWeights {d : ℕ} (db : Bool) (p : Z[d] →₀ ℝ)
+    (μ : ProbabilityMeasure C[d,3]) : ℝ × ℝ × ℝ :=
   let avg (f : Z[d] → Z[d] → Z[d] → ℝ) := ∑ j ∈ p.support, ∑ k ∈ p.support, ∑ l ∈ p.support,
     p j * p k * p l * (if db then f j k (k + l) else f 0 j (j + k))
   let H := avg fun x y z => μ.toMeasure.real {η | η x = 0 ∧ η y = 1 ∧ η z = 2}
   let J := avg fun x y z => μ.toMeasure.real {η | η x = 0 ∧ η y = 1 ∧ η z = 1}
   let q := 9 * avg fun x y _ => μ.toMeasure.real {η | η x = 0 ∧ η y = 1}
-  let shift := 9 * (J - H) * (α + β - γ - δ) -
-    (if db then (∑ j ∈ p.support, p j ^ 2) * q * (β - γ) else 0)
-  (27 * H * (β - δ) + shift, 27 * H * (α - γ) + shift)
+  (27 * H, 9 * (J - H), if db then (∑ j ∈ p.support, p j ^ 2) * q else 0)
+
+/-- **Modified replicator field for finitely many strategies.** In dimension `d≥3`, take an
+irreducible, symmetric finite-range dispersal kernel without self-loops and with scalar
+covariance; take either update rule, a real payoff matrix `G` on `Fin s`, and a probability
+vector `w` (zero frequencies allowed). Let `ν` be the voter equilibrium of `w`, and `μ` the
+voter equilibrium of three equiprobable colors. Its lineage weights `(p₁,p₂,r)` use the
+Birth–Death or Death–Birth starting sites according to that same update rule; `r=0` in
+Birth–Death and `r=p(v₁|v₂)/κ` in Death–Birth. Put `Xᵢⱼ=Gᵢᵢ-Gⱼᵢ+Gᵢⱼ-Gⱼⱼ` and `Yᵢⱼ=Gᵢⱼ-Gⱼᵢ`.
+For every `i`, the voter reaction is `p₁` times the original replicator field plus
+`p₂ ∑_{j≠i} wᵢwⱼXᵢⱼ - r ∑_{j≠i} wᵢwⱼYᵢⱼ`. It is also `p₁` times the replicator field for
+the game with entries `Gᵢⱼ+(p₂Xᵢⱼ-rYᵢⱼ)/p₁`; the scale is the three-distinct-lineage
+probability (the barred probability for Death–Birth).
+
+Sources: R. Durrett, arXiv:1406.5876, §5, (5.1)–(5.3) and the modified games following them. -/
+public theorem_wanted voterReaction_eq_modified_replicator {d s : ℕ} (hd : 3 ≤ d) (db : Bool)
+    (p : Z[d] →₀ ℝ) (variance : ℝ) (hp : IsDispersal p variance) (G : Matrix (Fin s) (Fin s) ℝ)
+    (w : Fin s → ℝ) (hw : ∀ i, 0 ≤ w i) (hmass : ∑ i, w i = 1)
+    (ν : ProbabilityMeasure C[d,s]) (hν : IsVoterLimit p w ν)
+    (μ : ProbabilityMeasure C[d,3]) (hμ : IsVoterLimit p (fun _ => 1 / 3) μ) :
+    let (p₁, p₂, r) := lineageWeights db p μ
+    let X (i j : Fin s) := G i i - G j i + G i j - G j j
+    let Y (i j : Fin s) := G i j - G j i
+    let G' : Matrix (Fin s) (Fin s) ℝ := fun i j => G i j + (p₂ * X i j - r * Y i j) / p₁
+    ∀ i, voterReaction db p G ν i = p₁ * field G.mulVec w i +
+          p₂ * (∑ j ∈ Finset.univ.erase i, w i * w j * X i j) -
+          r * (∑ j ∈ Finset.univ.erase i, w i * w j * Y i j) ∧
+      voterReaction db p G ν i = p₁ * field G'.mulVec w i
+
+/-- **Two-strategy endpoint advantages.** For either update rule, kernel `p`, three-color law `μ`
+and real payoffs `α,β,γ,δ`, take `(p₁,p₂,r)` from `lineageWeights`. Return `p₁(β-δ)+h` and
+`p₁(α-γ)+h`, where `h=p₂(α+β-γ-δ)-r(β-γ)`. At the uniform voter law these are the two endpoint
+advantages of the spatial game **before** dividing by `p₁`.
+
+Sources: R. Durrett, arXiv:1406.5876, (5.2)–(5.3), (6.2)–(6.4). -/
+noncomputable def spatialAdvantages {d : ℕ} (db : Bool) (p : Z[d] →₀ ℝ)
+    (μ : ProbabilityMeasure C[d,3]) (α β γ δ : ℝ) : ℝ × ℝ :=
+  let (p₁, p₂, r) := lineageWeights db p μ
+  let shift := p₂ * (α + β - γ - δ) - r * (β - γ)
+  (p₁ * (β - δ) + shift, p₁ * (α - γ) + shift)
 
 /-- **Microscopic reaction is the effective cubic.** In dimension at least three, for isotropic
 irreducible finite-range dispersal without self-loops, either update rule, arbitrary real
@@ -237,6 +275,8 @@ takeover by strategy two, `++` by one, and `-+` by one if `r<1/2` or two if `r>1
 For `+-` a coexistence law exists; for each tolerance `ρ>0`, for sufficiently small `ε>0`,
 every such law has supremum over sites of the absolute first-strategy density error below `ρ`.
 Neither the balanced bistable case nor a vanishing endpoint advantage is assigned a winner.
+For example, `a=0, b=1` gives `u²(1-u)>0` throughout `(0,1)`, but its zero slope at zero
+does not satisfy the strict S₄ endpoint hypotheses.
 
 Sources: R. Durrett, arXiv:1406.5876, Theorem 6.1, (6.5); Cox, Durrett and Perkins,
 arXiv:1103.1676, (1.13)–(1.14). -/
