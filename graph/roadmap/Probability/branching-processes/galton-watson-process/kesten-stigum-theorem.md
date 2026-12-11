@@ -3,7 +3,7 @@
 Start a Galton–Watson tree from one root with offspring law $L$ on
 $\mathbb N$, mean $1<m<\infty$, and
 [extinction probability](extinction-prob.md) $q<1$.
-Let $Z_n$ be the size of generation $n$, and let $W$ be the almost-sure [limit of $Z_n/m^n$](galton-watson-martingale-w-n-z-n-m-n.md)
+Let $Z_n$ be the size of generation $n$, and let $W$ be the almost-sure [limit of $Z_n/m^n$](galton-watson-martingale/normalized-galton-watson-martingale.md)
 under its ordinary law $P$, and write $\mathbb P$ and $\mathbb E$ for probability and expectation under $P$;
 in condition 3, $L$ also denotes a random variable with law $L$. With $0\log^+0=0$, the following are equivalent:
 
@@ -17,7 +17,7 @@ on survival.
 
 ## Depends on
 
-- [The Galton–Watson martingale and limit](galton-watson-martingale-w-n-z-n-m-n.md)
+- [The Galton–Watson martingale and limit](galton-watson-martingale/normalized-galton-watson-martingale.md)
 - [Extinction probability](extinction-prob.md)
 
 ## Proof depends on
