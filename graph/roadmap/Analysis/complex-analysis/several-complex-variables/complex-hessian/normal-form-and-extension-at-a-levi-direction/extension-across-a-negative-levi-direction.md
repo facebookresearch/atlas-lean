@@ -1,6 +1,6 @@
 # A negative Levi direction forces holomorphic extension across a boundary point
 
-Suppose $U\subseteq\mathbb C^n$ is open with smooth boundary and the Levi form at $p\in\partial U$, for the sign of a defining function negative on $U$, has a negative eigenvalue. Every holomorphic $f:U\to\mathbb C$ then extends holomorphically through $p$: on a neighborhood of $p$ there is a holomorphic function agreeing with $f$ on its interior side. In particular such a domain $U$ cannot be a domain of holomorphy. No continuous boundary values of $f$ are assumed.
+Suppose $U\subseteq\mathbb C^n$ is open with smooth boundary and the Levi form at $p\in\partial U$, for the sign of a defining function negative on $U$, has a negative eigenvalue. There is a neighborhood $W$ of $p$, chosen independently of $f$, such that every holomorphic $f:U\to\mathbb C$ agrees on $W\cap U$ with a holomorphic function on $W$. Thus, if $U$ is a domain, the same pair of open sets $W\cap U,W$ gives a common extension across the boundary, which rules out a domain of holomorphy. No continuous boundary values of $f$ are assumed.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ Suppose $U\subseteq\mathbb C^n$ is open with smooth boundary and the Levi form a
 ## Proof depends on
 
 - [Quadratic normal form of a smooth real hypersurface](quadratic-boundary-normal-form.md): choose the negative square as the first tangential direction. On the disc through $p$ in this direction, its negative quadratic term dominates the cubic remainder off the center; small translates in the positive imaginary normal direction lie inside the domain.
-- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): thicken a translated disc and its surrounding annular side to a Hartogs figure. Its filled polydisc contains the original boundary point. Agreement propagates on the connected local interior overlap, after shrinking the boundary neighborhood.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): after filling the Hartogs figure, agreement with the original function propagates from a nonempty open piece to the connected local interior overlap. The figure and a sufficiently small boundary neighborhood are chosen from $U,p$, before choosing $f$.
 
 ## Expansion
 

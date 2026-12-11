@@ -16,7 +16,8 @@ The smooth real remainder and all of its derivatives of orders one and two vanis
 ## Proof depends on
 
 - [Implicit function theorem](../../../../real-functions/multivariable-calculus/implicit-function-theorem.md): after translating and aligning the real normal with the imaginary normal coordinate, solve the defining equation as a graph with zero linear part. Reapply the implicit function theorem after correcting the normal coordinate.
-- [Taylor's theorem with little-o remainder in several variables](../../../../real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md): expand this smooth graph to second order. Holomorphic changes in the normal coordinate remove the terms involving its real part to this order, and a holomorphic quadratic correction removes the pure holomorphic terms and their conjugates. Diagonalize the remaining Hermitian form and rescale each nonzero direction.
+- [Taylor's theorem with little-o remainder in several variables](../../../../real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md): expand this smooth graph to second order. Holomorphic changes in the normal coordinate remove the terms involving its real part to this order, and a holomorphic quadratic correction removes the pure holomorphic terms and their conjugates.
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a unitary tangential change diagonalizes the remaining Hermitian matrix. Its diagonal is real; rescaling each nonzero eigendirection gives coefficients $+1$ and $-1$ according to sign, while kernel directions retain coefficient zero.
 
 ## Expansion
 
