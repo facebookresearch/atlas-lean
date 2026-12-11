@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
@@ -238,6 +240,18 @@ theorem adaptiveGrazerFree_equilibrium_iff (p : Parameters) {v : ℝ} (hv : v �
   rw [p.grazerFree_equilibrium_iff]
   simp only [effortRate, gradient, mul_eq_zero, hv, false_or, sub_eq_zero]
   rw [eq_comm (a := u) (b := z), or_assoc]
+
+/-- At positive biomasses `x,y` and any effort `z`, coexistence is an equilibrium exactly when
+producer per-capita growth balances grazing and the grazer's quality-adjusted ingestion balances
+its two loss rates. This characterizes equilibria without asserting their existence.
+
+Sources: derived here from Oladepo and Peace (2025), Eqs. (9a,b). -/
+theorem coexistence_equilibrium_iff (p : Parameters) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (z : ℝ) :
+    p.biomassRates x y z = 0 ↔
+      p.b * (1 - x / p.capacity y) = p.μ * z / p.saturationDenominator x z * y ∧
+      p.e * min 1 (((p.P - p.θ * y) / x) / p.θ) * p.ingestion x z = z + p.d := by
+  simp [biomassRates, Prod.ext_iff, producerFactor, p.fitness_eq hx, hx.ne', hy.ne',
+    sub_eq_zero, sub_eq_iff_eq_add, add_comm p.d]
 
 private theorem linear_nonneg {a g : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hg : ContinuousOn g (Icc 0 T)) (ha : ∀ t ∈ Icc 0 T, HasDerivAt a (g t * a t) t)
@@ -656,13 +670,13 @@ private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z�
 /-- A grazer-free adaptive equilibrium at `(k,0,z)`, `k=min(K,P/q)`, `z>0`, is stable:
 for every positive tolerance there is a positive initial tolerance such that solutions on any
 `[0,T]`, `T ≥ 0`, starting closer in all three coordinates stay within the given tolerance.
-Assume `G(k,0,z)<0`, zero effort rate and a negative derivative of the effort rate at `z`.
-This is the derivative of `vH`; for positive genetic variance it has the sign of `∂H/∂z`.
+Assume positive genetic variance `v`, negative invasion fitness `G(k,0,z)`, `H(k,0,z)=0`,
+and `∂H/∂z < 0`, with `H` the adaptive rate at unit variance.
 
 Sources: Oladepo and Peace (2025), Theorem 6, using the derivative of System (13c). -/
-theorem adaptiveGrazerFree_stable (p : Parameters) {z₀ v l u d : ℝ} (hz : 0 < z₀)
-    (hg : p.fitness (p.capacity 0) 0 z₀ < 0) (he : p.effortRate v l u (p.capacity 0) 0 z₀ = 0)
-    (hd : HasDerivAt (p.effortRate v l u (p.capacity 0) 0) d z₀) (hneg : d < 0) :
+theorem adaptiveGrazerFree_stable (p : Parameters) {z₀ v l u : ℝ} (hz : 0 < z₀) (hv : 0 < v)
+    (hg : p.fitness (p.capacity 0) 0 z₀ < 0) (he : p.effortRate 1 l u (p.capacity 0) 0 z₀ = 0)
+    (hneg : deriv (p.effortRate 1 l u (p.capacity 0) 0) z₀ < 0) :
     ∀ ε > 0, ∃ δ > 0, ∀ x y z : ℝ → ℝ, ∀ T ≥ 0,
       (∀ s ∈ Icc 0 T, HasDerivAt x (p.biomassRates (x s) (y s) (z s)).1 s) →
       (∀ s ∈ Icc 0 T, HasDerivAt y (p.biomassRates (x s) (y s) (z s)).2 s) →
@@ -675,7 +689,17 @@ theorem adaptiveGrazerFree_stable (p : Parameters) {z₀ v l u d : ℝ} (hz : 0 
     have hn := (p.den_pos p.capacity_zero_pos.le hz'.le).ne'
     unfold effortRate gradient food saturationDenominator at *
     fun_prop (disch := first | exact hn | exact pow_ne_zero _ hn)
-  obtain ⟨δ, hδ, h⟩ := p.trapping hz hg hε hc he hd hneg
+  let H := p.effortRate 1 l u (p.capacity 0) 0
+  have hd : DifferentiableAt ℝ H z₀ := by
+    by_contra h
+    exact hneg.ne (deriv_zero_of_not_differentiableAt h)
+  have hf : p.effortRate v l u (p.capacity 0) 0 = fun z => v * H z := by
+    funext z
+    simp only [H, effortRate, one_mul]; ring
+  have dz₀ : HasDerivAt (p.effortRate v l u (p.capacity 0) 0) (v * deriv H z₀) z₀ := by
+    rw [hf]; exact hd.hasDerivAt.const_mul v
+  have he₀ : p.effortRate v l u (p.capacity 0) 0 z₀ = 0 := by rw [hf]; simp [H, he]
+  obtain ⟨δ, hδ, h⟩ := p.trapping hz hg hε hc he₀ dz₀ (mul_neg_of_pos_of_neg hv hneg)
   refine ⟨δ, hδ, ?_⟩
   intro x y z T hT dx dy dz hx hy hz'
   obtain ⟨a, b, c, -⟩ := h x y z T hT dx dy dz hx hy hz'
@@ -697,7 +721,7 @@ private theorem grazer_decay {y g : ℝ → ℝ} {c : ℝ} (hc : c < 0)
     · simpa using (Real.tendsto_exp_atBot.comp
         (tendsto_id.const_mul_atTop_of_neg hc)).mul_const (y 0 ^ 2)
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
-  simpa [Real.norm_eq_abs] using (Real.continuous_sqrt.tendsto 0).comp hy2
+  simpa [Function.comp_def, Real.norm_eq_abs] using (Real.continuous_sqrt.tendsto 0).comp hy2
 
 /-- With fixed positive effort `z`, suppose the grazer's invasion fitness `G(k,0,z)` is negative
 at the producer-only equilibrium `k=min(K,P/q)`. It is locally asymptotically stable: for each
@@ -763,11 +787,79 @@ theorem grazerFree_asymptoticallyStable (p : Parameters) {z : ℝ} (hz : 0 < z)
       have hn := (p.den_pos (xp t ht).le hz.le).ne'
       apply ((dx t ht).inv (xp t ht).ne').congr_deriv
       dsimp only [biomassRates, producerFactor, corr, m]
-      field_simp [hn, hc.ne', p.b_pos.ne', (xp t ht).ne'] <;> ring
+      field_simp [hn, hc.ne', p.b_pos.ne', (xp t ht).ne']
+      ring
     · simpa using lim
   refine ⟨fun t ht => ⟨(hb t ht).1.trans_le (min_le_left _ _),
     (hb t ht).2.1.trans_le (min_le_left _ _)⟩, ?_, ylim⟩
   simpa using invlim.inv₀ (inv_ne_zero hk.ne')
+
+private theorem coordinate_linearization (L : (ℝ × ℝ) →L[ℝ] ℝ) {g : ℝ × ℝ → ℝ}
+    (hL : ∀ w, ‖L w‖ ≤ ‖w‖) (hg : ContinuousAt g 0) :
+    HasFDerivAt (fun w => L w * g w) (g 0 • L) 0 := by
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
+  intro c hc
+  have ht : Tendsto (fun w => |g w - g 0|) (𝓝 0) (𝓝 0) := by
+    simpa using (hg.tendsto.sub_const (g 0)).abs
+  filter_upwards [ht (gt_mem_nhds hc)] with w hw
+  simp only [zero_add, map_zero, zero_mul, sub_zero, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  rw [show L w * g w - g 0 * L w = (g w - g 0) * L w by ring, norm_mul]
+  exact mul_le_mul hw.le (hL w) (norm_nonneg _) hc.le
+
+/-- At total extinction the derivative of the fixed-effort biomass field is diagonal:
+`(h₁,h₂) ↦ (b h₁, -(z+d) h₂)` at every effort `z`. This applies even when `K = P/q`.
+
+Sources: Oladepo and Peace (2025), proof of Theorem 2. -/
+theorem hasFDerivAt_extinction (p : Parameters) (z : ℝ) :
+    HasFDerivAt (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z)
+      ((p.b • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+        (-(z + p.d) • ContinuousLinearMap.snd ℝ ℝ ℝ)) 0 := by
+  have hn : p.saturationDenominator 0 z ≠ 0 := by simp [saturationDenominator]
+  have hk := p.capacity_zero_pos.ne'
+  have cf : ContinuousAt (fun w : ℝ × ℝ => p.producerFactor w.1 w.2 z) 0 := by
+    have hc : ContinuousAt (fun w : ℝ × ℝ => p.capacity w.2) 0 := by unfold capacity; fun_prop
+    unfold producerFactor saturationDenominator at *
+    fun_prop (disch := first | exact hk | exact hn)
+  have cg : ContinuousAt (fun w : ℝ × ℝ => p.fitness w.1 w.2 z) 0 := by
+    unfold fitness food saturationDenominator at *
+    fun_prop (disch := exact hn)
+  have dx := coordinate_linearization (ContinuousLinearMap.fst ℝ ℝ ℝ)
+    (fun w => le_max_left ‖w.1‖ ‖w.2‖) cf
+  have dy := coordinate_linearization (ContinuousLinearMap.snd ℝ ℝ ℝ)
+    (fun w => le_max_right ‖w.1‖ ‖w.2‖) cg
+  have hfood : p.food 0 0 = 0 := by simp [food, min_eq_left (div_pos p.P_pos p.θ_pos).le]
+  simpa [biomassRates, producerFactor, fitness, hfood, neg_add_rev, sub_eq_add_neg, add_comm]
+    using dx.prodMk dy
+
+/-- For every fixed positive effort `z`, the Jacobian at extinction has precisely the real
+eigenvalues `b` and `-(z+d)`, with opposite signs. Thus the extinction state is a saddle.
+
+Sources: Oladepo and Peace (2025), Theorem 2 and its Jacobian calculation. -/
+theorem extinction_saddle (p : Parameters) {z : ℝ} (hz : 0 < z) :
+    (∀ λ₀ : ℝ, (fderiv ℝ (fun w : ℝ × ℝ => p.biomassRates w.1 w.2 z) 0).toLinearMap.HasEigenvalue λ₀
+      ↔ λ₀ = p.b ∨ λ₀ = -(z + p.d)) ∧ 0 < p.b ∧ -(z + p.d) < 0 := by
+  refine ⟨?_, p.b_pos, neg_neg_of_pos (add_pos hz p.d_pos)⟩
+  rw [(p.hasFDerivAt_extinction z).fderiv]
+  intro λ₀
+  constructor
+  · intro h
+    obtain ⟨⟨x, y⟩, hmem, hn⟩ := h.exists_hasEigenvector
+    have he := Module.End.mem_eigenspace_iff.mp hmem
+    have hx : p.b * x = λ₀ * x := congrArg Prod.fst he
+    have hy : -(z + p.d) * y = λ₀ * y := congrArg Prod.snd he
+    by_cases hx0 : x = 0
+    · have hy0 : y ≠ 0 := fun hy0 => hn (by simp [hx0, hy0])
+      exact Or.inr (mul_right_cancel₀ hy0 hy.symm)
+    · exact Or.inl (mul_right_cancel₀ hx0 hx.symm)
+  · rintro (rfl | rfl)
+    · apply Module.End.hasEigenvalue_of_hasEigenvector (x := ((1, 0) : ℝ × ℝ))
+      refine ⟨Module.End.mem_eigenspace_iff.mpr ?_, by simp⟩
+      change (p.b * 1, -(z + p.d) * 0) = (p.b * 1, p.b * 0)
+      simp
+    · apply Module.End.hasEigenvalue_of_hasEigenvector (x := ((0, 1) : ℝ × ℝ))
+      refine ⟨Module.End.mem_eigenspace_iff.mpr ?_, by simp⟩
+      change (p.b * 0, -(z + p.d) * 1) = (-(z + p.d) * 0, -(z + p.d) * 1)
+      simp
 
 end Parameters
 end ProducerGrazer
