@@ -46,9 +46,9 @@ that a different vector fits every label is at most $(2^n-1)/2^m$. In particular
 examples suffice for failure probability at most $2^{-t}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.43(a–b), p. 90.
-The numerical bound makes the union bound in the exercise explicit; no
-running-time claim about finding the unique consistent vector is asserted. -/
+May 2021 edition, Exercise 3.43(a–b), p. 90, asks for pairwise parity agreement and
+high-probability uniqueness with sufficiently many uniform examples. The exact finite
+union-bound estimate and the $n+t$ sample guarantee are proved here. -/
 theorem random_examples_identify_parity {n m : ℕ} (a : Fin n → ZMod 2) :
     (𝔼 sample : (Fin m → Fin n → ZMod 2), if ∃ b : Fin n → ZMod 2, b ≠ a ∧
       ∀ i, dotProduct (sample i) b = dotProduct (sample i) a then (1 : ℝ) else 0) ≤
