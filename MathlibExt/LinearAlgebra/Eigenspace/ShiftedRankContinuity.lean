@@ -38,7 +38,7 @@ vector space over a nontrivially normed field $K$. The real-valued function send
 to the dimension of the range of $T-zI$ is continuous at $a$ if and only if $a$ is not an
 eigenvalue of $T$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 15, p. 152](https://linear.axler.net/LADR4e.pdf#page=166), for failure of global
 continuity on a nonzero finite-dimensional complex vector space. The pointwise criterion over
 nontrivially normed fields, including the zero-space case, is derived here. -/
