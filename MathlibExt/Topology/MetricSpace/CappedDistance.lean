@@ -61,7 +61,7 @@ point $a\in X$, convergence to $a$ for the metric $\min\{C,d\}$ is equivalent to
 convergence to $a$ for $d$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.3, Exercise 7.3.2(b), p. 277,
-<https://www.jirka.org/ra/>. The exercise states, on the real line capped at one, that a
+https://www.jirka.org/ra/. The exercise states, on the real line capped at one, that a
 sequence converges for one metric if and only if it converges for the other; the common
 limit, the general metric and the cap are derived here. -/
 theorem tendsto_capped_iff (d : MetricSpace X) (C : ℝ) (hC : 0 < C) (u : ℕ → X) (a : X) :
