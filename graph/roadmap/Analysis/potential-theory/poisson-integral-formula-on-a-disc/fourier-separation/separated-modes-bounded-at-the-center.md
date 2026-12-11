@@ -20,8 +20,8 @@ $$r^n\bigl(a\cos(n\theta)+b\sin(n\theta)\bigr),\qquad n\ge1.$$
 
 ## Expansion
 
-Attach the periodic angular eigenvalue calculation of Lebl, §4.1, Example 4.1.5, p. 192, and the general radial Euler-equation solutions used in §4.10.2, pp. 265–266.
+Attach the angular eigenvalue classification of Example 4.1.5, p. 192, and the radial Euler solutions displayed in §4.10.2, p. 266. The Euler-equation calculation is posed as an exercise in Exercises 2.1.6–7, p. 83.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §4.10.2, pp. 265–266 (separation, periodic angular factors and exclusion of the singular radial factors); §4.1, Example 4.1.5, p. 192 (periodic endpoint conditions).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.10.2, pp. 265–266, for the separated equations, radial families and exclusion of their unbounded terms; §4.1, Example 4.1.5, p. 192, for the angular classification. In that example the derivative-endpoint check is posed as an exercise in the discussion of positive eigenvalues.
