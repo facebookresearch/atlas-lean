@@ -9,6 +9,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
+- [Harmonicity from spherical means at all small radii](harmonicity-from-spherical-means-at-all-small-radii.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
