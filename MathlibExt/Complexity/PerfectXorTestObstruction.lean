@@ -21,7 +21,7 @@ open Finset
 open scoped BigOperators
 
 /-- **Perfect three-XOR completeness preserves odd parities.** A test on a sign-valued oracle
-chooses three query strings and a target sign from a finite uniform seed space, then asks
+chooses three query strings and a target sign for each seed of a finite seed space, then asks
 whether the product of the three answers is the target. If each coordinate projection passes
 on every seed, every product of an odd number of distinct coordinate signs also
 passes on every seed, even if query positions coincide. For every real number $\rho$, each
@@ -33,7 +33,11 @@ and $0^0 = 1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.4, Theorem 7.42 and its completeness discussion, pp. 192–195; §7.5,
-Exercise 7.7, p. 196. -/
+Exercise 7.7, p. 196. These passages state that the BLR test accepts dictators and large parity
+functions with probability 1, and pose that no $(\alpha, 1)$-Dictator-vs.-No-Notables test with
+$\alpha < 1$ uses Max-E3-Lin predicates, with the hint to consider large odd parities; the
+statement above for every such test, and its stable-influence values for every real $\rho$, is
+derived here. -/
 theorem perfect_xor_test_obstruction {n : ℕ} {R : Type*} [Fintype R]
     (x y z : R → BoolCube n) (v : R → Bool) (ρ : ℝ) :
     let pass := fun f : BoolCube n → ℝ =>
