@@ -32,9 +32,9 @@ Hausdorff space, and let $f:X\to Y$. The function $f$ has a limit along $\mathca
 if and only if for every sequence $(x_n)$ tending to $\mathcal F$, the image sequence
 $(f(x_n))$ converges in $Y$. No common value is prescribed for the image limits.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.11, p. 120,
-https://www.jirka.org/ra/. The exercise concerns a real punctured limit; the filter
-criterion and converse are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercise 3.1.11, p. 120, https://www.jirka.org/ra/. The exercise concerns a real punctured
+limit; the filter criterion and converse are derived here. -/
 theorem exists_limit_iff_every_image_sequence_converges {X Y : Type*} [TopologicalSpace Y]
     [T2Space Y] (f : X → Y) (l : Filter X) [l.IsCountablyGenerated] [l.NeBot] :
     (∃ b : Y, Tendsto f l (𝓝 b)) ↔
@@ -62,8 +62,8 @@ $S$, represented by its values there. Suppose that for every sequence in
 $S\setminus\{a\}$ tending to $a$, its image under $f$ has a finite real limit.
 Then $f(x)$ has a finite limit as $x$ tends to $a$ through $S\setminus\{a\}$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.11, p. 120,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercise 3.1.11, p. 120, https://www.jirka.org/ra/. -/
 theorem exists_punctured_real_limit_of_convergent_image_sequences {S : Set ℝ} {a : ℝ}
     (ha : AccPt a (𝓟 S)) (f : ℝ → ℝ) (h : ∀ u : ℕ → ℝ, (∀ n, u n ∈ S \ {a}) →
       Tendsto u atTop (𝓝 a) → ∃ b : ℝ, Tendsto (f ∘ u) atTop (𝓝 b)) :
@@ -81,9 +81,9 @@ theorem exists_punctured_real_limit_of_convergent_image_sequences {S : Set ℝ} 
 Let $f:X\to Y$ be a function from a set to a Hausdorff space. If $(f(x_n))$ converges
 for every sequence $(x_n)$ in $X$, then $f(x)=f(y)$ for every $x,y\in X$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.1, Exercise 3.1.10, p. 120,
-https://www.jirka.org/ra/. The exercise takes both sets to be the real line; arbitrary
-domains and Hausdorff targets are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.1, Exercise 3.1.10, p. 120, https://www.jirka.org/ra/. The exercise takes both sets to be the
+real line; arbitrary domains and Hausdorff targets are derived here. -/
 theorem constant_of_every_image_sequence_converges {X Y : Type*} [TopologicalSpace Y]
     [T2Space Y] (f : X → Y) (h : ∀ u : ℕ → X, ∃ b : Y, Tendsto (f ∘ u) atTop (𝓝 b)) :
     ∀ x y : X, f x = f y := by
