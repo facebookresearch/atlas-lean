@@ -54,8 +54,10 @@ exactly the number of seeds that reject it. Consequently, when some seed rejects
 of failed clauses is at least one eighth of the rejection probability under a uniform seed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.3, proof of Theorem 7.35, p. 189, and §7.5, Exercise 7.12, p. 197.
-This is the finite predicate-to-clause step, not an NP-hardness theorem. -/
+May 2021 edition, The proof of Theorem 7.35, p. 189, uses three-literal constraints; Exercise
+7.12, p. 197, asks for a three-query PCPP conversion. The direct finite encoding of each
+three-bit predicate with no auxiliary variables, at most eight clauses and the exact violation
+count is proved here. -/
 theorem three_probe_clause_compilation {R : Type*} [Fintype R]
     (T : LocalTest ℕ Bool R (Fin 3))
     (distinct : ∀ r, Function.Injective (fun i => T.query (r, i))) :
