@@ -397,7 +397,8 @@ theorem displays_of_deletions {X : Type} {k : ℕ} {N M : Network X}
   | cons hk step _ ih => subst_vars; exact display_into_attachment ih step
 
 private theorem degree_count {X : Type} [Fintype X] (N : Network X) :
-    2 * Fintype.card N.val.graph.Edge + 2 * Fintype.card X = 3 * Fintype.card N.val.graph.Vertex := by
+    2 * Fintype.card N.val.graph.Edge + 2 * Fintype.card X =
+      3 * Fintype.card N.val.graph.Vertex := by
   classical
   let G := N.val.graph
   let L : Finset G.Vertex := Finset.univ.image N.val.label
@@ -408,14 +409,15 @@ private theorem degree_count {X : Type} [Fintype X] (N : Network X) :
       (∑ v : G.Vertex, (Finset.univ.filter (fun e => f e = v)).card) = Fintype.card G.Edge := by
     simpa using Finset.sum_card_fiberwise_eq_card_filter Finset.univ Finset.univ f
   have handshake : (∑ v : G.Vertex, deg v) = 2 * Fintype.card G.Edge := by
-    simp only [deg, degreeWithin, Finset.sum_add_distrib, fibers, two_mul]
+    simp only [deg, degreeWithin, Finset.sum_add_distrib, two_mul]
+    exact congrArg₂ Nat.add (fibers G.end₁) (fibers G.end₂)
   have point (v : G.Vertex) : deg v + (if v ∈ L then 2 else 0) = 3 := by
     by_cases h : v ∈ L
     · have hv : v ∈ Set.range N.val.label := by simpa [L] using h
-      rw [if_pos h, show deg v = 1 from (N.property.leaves v).1 hv]
+      simp [h, show deg v = 1 from (N.property.leaves v).1 hv]
     · have hv : v ∉ Set.range N.val.label := by simpa [L] using h
-      rw [if_neg h, show deg v = 3 from N.property.binary v hv]
-  have sumPoint := Finset.sum_congr (s := (Finset.univ : Finset G.Vertex)) rfl (fun v _ => point v)
+      simp [h, show deg v = 3 from N.property.binary v hv]
+  have sumPoint := Finset.sum_congr (s₁ := (Finset.univ : Finset G.Vertex)) rfl (fun v _ => point v)
   have extra : (∑ v : G.Vertex, if v ∈ L then 2 else 0) = L.card * 2 := by simp
   rw [Finset.sum_add_distrib, handshake, extra, cardL] at sumPoint
   simpa [Nat.mul_comm, G] using sumPoint
@@ -438,8 +440,9 @@ private theorem vertex_growth {X : Type} {A B : Diagram X}
 the two networks are isomorphic by bijections preserving labels and the unordered ends of edges.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.5 (tier-zero base case) and
 Corollary 4.6 (equal tiers); the counting proof is derived here. -/
-theorem iso_of_displays_of_tier_eq {X : Type} [Fintype X] {N M : Network X}
+theorem iso_of_displays_of_tier_eq {X : Type} {N M : Network X}
     (hd : Displays N M) (ht : N.val.surplus = M.val.surplus) : M.val.Iso N.val := by
+  letI := Fintype.ofInjective N.val.label N.property.labels
   have n := degree_count N
   have m := degree_count M
   simp only [Diagram.surplus, Nat.card_eq_fintype_card] at ht
@@ -449,8 +452,9 @@ theorem iso_of_displays_of_tier_eq {X : Type} [Fintype X] {N M : Network X}
   have bound := Fintype.card_le_of_injective v v.injective
   obtain h | h := vertex_growth path
   · subst D
-    exact ⟨Equiv.ofBijective v ((Fintype.bijective_iff_injective_and_card v).2 ⟨v.injective, cv⟩),
-      Equiv.ofBijective e ((Fintype.bijective_iff_injective_and_card e).2 ⟨e.injective, ce⟩), hl, he⟩
+    have hv := (Fintype.bijective_iff_injective_and_card v).2 ⟨v.injective, cv⟩
+    have he' := (Fintype.bijective_iff_injective_and_card e).2 ⟨e.injective, ce⟩
+    exact ⟨Equiv.ofBijective v hv, Equiv.ofBijective e he', hl, he⟩
   · omega
 
 end Phylogenetics.UnrootedTBR
