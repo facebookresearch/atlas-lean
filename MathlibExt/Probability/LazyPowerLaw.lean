@@ -93,17 +93,18 @@ theorem lazyPowerLaw_tail_bounds (a : ℝ) (ha : 1 < a) (m : ℕ) (hm : 0 < m) :
   rw [int m hm] at hi
   have mass (j : ℕ) : lazyPowerLaw a ha (j + 1) =
       lazyPowerLaw a ha 1 * ENNReal.ofReal (f (j + 1 : ℕ)) := by
-    rw [lazyPowerLaw_succ, lazyPowerLaw_succ a ha 0]
-    simp [f, Real.rpow_neg (Nat.cast_nonneg (j + 1)), div_eq_mul_inv, mul_left_comm,
-      mul_comm]
+    change lazyPowerLaw a ha (j + 1) = lazyPowerLaw a ha 1 *
+      ENNReal.ofReal (((j + 1 : ℕ) : ℝ) ^ (-a))
+    rw [Real.rpow_neg (Nat.cast_nonneg _) a, lazyPowerLaw_succ, lazyPowerLaw_succ a ha 0]
+    simp [div_eq_mul_inv, mul_left_comm, mul_comm]
   have eq : (∑' j : ℕ, lazyPowerLaw a ha (j + m + 1)) =
       lazyPowerLaw a ha 1 * ENNReal.ofReal (∑' j : ℕ, f (j + m + 1 : ℕ)) := by
-    simp_rw [mass, ENNReal.tsum_mul_left]
+    rw [tsum_congr (fun j : ℕ => mass (j + m)), ENNReal.tsum_mul_left]
     congr 1
-    apply (ENNReal.ofReal_tsum_of_nonneg (fun j : ℕ => Real.rpow_nonneg (Nat.cast_nonneg _) _) _).symm
+    refine (ENNReal.ofReal_tsum_of_nonneg (fun j : ℕ => Real.rpow_nonneg (Nat.cast_nonneg _) _) ?_).symm
     simpa only [Nat.add_assoc] using (summable_nat_add_iff (m + 1)).2 hs
   rw [eq]
-  exact ⟨mul_le_mul_left' (ENNReal.ofReal_le_ofReal (by simpa only [Nat.add_assoc] using lo)) _,
-    mul_le_mul_left' (ENNReal.ofReal_le_ofReal hi) _⟩
+  exact ⟨mul_le_mul_right (ENNReal.ofReal_le_ofReal (by simpa only [Nat.add_assoc] using lo)) _,
+    mul_le_mul_right (ENNReal.ofReal_le_ofReal hi) _⟩
 
 end ProbabilityTheory

@@ -220,4 +220,35 @@ theorem parallel_overwhelming_of_single (a f : ℕ → ℝ) (t k : ℕ → ℕ) 
     A * Real.log n = (A / c * (f n * Real.log n)) * (c / f n) := by field_simp; ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hK (div_pos hc hn).le
 
+/-- **Worst-case target, without independence or target advice.** Fix a probability space and
+any `k` walkers' measurable positions for `t+1` observation times, before choosing the target.
+For every positive integer `L` some lattice target of Manhattan radius between `L` and `3L`
+(exclusive upper bound) has hit probability at most `k(t+1)/L²`. Thus a constant success
+guarantee throughout this annulus costs order `L²/k` observations in time per walker.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, §1.2.3,
+comparison following (2); finite square-counting version derived here. -/
+theorem exists_hard_target {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (L k t : ℕ) (hL : 0 < L) (pos : Fin k × Fin (t + 1) → Ω → Site)
+    (hm : ∀ i, Measurable (pos i)) :
+    ∃ z : Site, L ≤ z.1.natAbs + z.2.natAbs ∧ z.1.natAbs + z.2.natAbs < 3 * L ∧
+      μ.real (⋃ i, pos i ⁻¹' {z}) ≤ (k : ℝ) * (t + 1) / (L : ℝ) ^ 2 := by
+  classical
+  let e : Fin L × Fin L ↪ Site :=
+    ⟨fun p => (((L + p.1.val : ℕ) : ℤ), (p.2.val : ℤ)), by
+      intro x y h
+      have h₁ := congrArg Prod.fst h
+      have h₂ := congrArg Prod.snd h
+      apply Prod.ext <;> apply Fin.ext <;> simp_all⟩
+  let s := Finset.univ.map e
+  have hs : s.Nonempty := ⟨e (⟨0, hL⟩, ⟨0, hL⟩), Finset.mem_map.mpr ⟨_, Finset.mem_univ _, rfl⟩⟩
+  obtain ⟨z, hz, hp⟩ := exists_target_hit_le μ s hs pos (fun i x _ => hm i (measurableSet_singleton x))
+  obtain ⟨⟨x, y⟩, _, rfl⟩ := Finset.mem_map.mp hz
+  refine ⟨_, ?_, ?_, ?_⟩
+  · change L ≤ (L + x.val) + y.val
+    omega
+  · change (L + x.val) + y.val < 3 * L
+    omega
+  · simpa [s, Fintype.card_prod, pow_two] using hp
+
 end ParallelLevyWalk
