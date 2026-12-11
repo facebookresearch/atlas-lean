@@ -54,8 +54,9 @@ example {Ω : Set ℝ} (hΩ : 0 < volume Ω) {w v₀ : ℝ →₁[volume.restric
     (u := fun _ => w) (v := v) (du := fun _ => 0) (dv := fun t => -Real.exp (-t) • (v₀ - w))
     hw (by simpa [v] using hv₀) (fun t _ => hasDerivWithinAt_const _ _ _) (by
       intro t _
-      simpa only [v, id_eq, neg_one_mul, mul_neg_one] using
-        (((((hasDerivAt_id t).neg).exp).smul_const (v₀ - w)).const_add w).hasDerivWithinAt) (by
+      have hd : HasDerivAt (fun t : ℝ => Real.exp (-t)) (-Real.exp (-t)) t := by
+        simpa only [Pi.neg_def, id_eq, mul_neg_one] using ((hasDerivAt_id t).neg).exp
+      exact ((hd.smul_const (v₀ - w)).const_add w).hasDerivWithinAt) (by
       intro t _
       filter_upwards [Lp.coeFn_zero ℝ 1 (volume.restrict Ω)] with x hx
       rw [hx, hmass]; norm_num) (by
@@ -72,7 +73,7 @@ example {Ω : Set ℝ} (hΩ : 0 < volume Ω) {w v₀ : ℝ →₁[volume.restric
     filter_upwards [(Integrable.coeFn_toL1 ((L1.integrable_coeFn w).indicator
       (measurableSet_eq_fun measurable_const measurable_const :
         MeasurableSet {x : ℝ | (3 / 4 : ℝ) = 3 / 4})))] with x hx
-    simpa only [Set.indicator_of_mem (show x ∈ {y : ℝ | (3 / 4 : ℝ) = 3 / 4} from rfl)] using hx
+    exact hx.trans (Set.indicator_of_mem (s := {y : ℝ | (3 / 4 : ℝ) = 3 / 4}) rfl (⇑w))
   rw [hW, hm] at hlim
   norm_num at hlim
   exact hlim
