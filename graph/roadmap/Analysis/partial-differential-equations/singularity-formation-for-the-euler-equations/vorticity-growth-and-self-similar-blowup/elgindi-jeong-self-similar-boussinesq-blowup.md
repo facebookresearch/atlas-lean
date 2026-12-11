@@ -24,7 +24,6 @@ $$
 ## Proof depends on
 
 - [Two-dimensional Boussinesq and three-dimensional axisymmetric Euler analogy](two-dimensional-boussinesq-axisymmetric-euler-analogy.md)
-- [Elgindi's theorem: finite-time singularity of $C^{1,\alpha}$ Euler flows](../theorem-1.md)
 
 ## Expansion
 
@@ -32,5 +31,5 @@ A complete expansion breaks the Elgindi–Jeong proof into: (1) Hölder and crit
 
 ## Sources
 
-- T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, Section 1.3 and Corollary 1.1, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0).
+- T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, Abstract, Section 1.3, Remark 1.4, and Corollary 1.1, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0) (author copy: [arXiv:1708.02724v5](https://arxiv.org/abs/1708.02724v5)).
 - T. M. Elgindi, *Finite-time singularity formation for $C^{1,\alpha}$ solutions to the incompressible Euler equations on $\mathbb{R}^3$*, Ann. of Math. (2) 194(3) (2021), 647–727, Theorem 1, [DOI:10.4007/annals.2021.194.3.2](https://doi.org/10.4007/annals.2021.194.3.2).

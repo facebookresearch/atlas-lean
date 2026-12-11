@@ -8,7 +8,7 @@ $$
 1 < b < \frac{1 - \beta}{2\beta}.
 $$
 
-Then there exists $\alpha_0 = \alpha_0(\beta, b) > 0$ such that for every $0 < \alpha < \alpha_0$ there exists $a_0 = a_0(\beta, b, \alpha, M) > 1$ such that for every $a \ge a_0$ the following holds. Define $\lambda_q := 2\pi \lceil a^{b^q} \rceil$ and $\delta_q := \lambda_q^{-2\beta}$ for $q \in \mathbb{N}$. Let $e : [0, T] \to (0, \infty)$ be a smooth strictly positive energy function satisfying $\sup_{t \in [0, T]} |e'(t)| \le 1$, and suppose $(v_q, p_q, \mathring{R}_q)$ is a smooth solution of the Euler–Reynolds system on $\mathbb{T}^3 \times [0, T]$ with $\operatorname{tr} \mathring{R}_q = 0$, $\int_{\mathbb{T}^3} p_q(x, t) \, dx = 0$, and the inductive spatial Hölder estimates
+Then there exists $\alpha_0 = \alpha_0(\beta, b) > 0$ such that for every $0 < \alpha < \alpha_0$ there exists $a_0 = a_0(\beta, b, \alpha, M) > 1$ such that for every $a \ge a_0$ the following holds. Define $\lambda_q := 2\pi \lceil a^{b^q} \rceil$ and $\delta_q := \lambda_q^{-2\beta}$ for integers $q \ge 0$. Let $e : [0, T] \to (0, \infty)$ be a smooth strictly positive energy function satisfying $\sup_{t \in [0, T]} |e'(t)| \le 1$, and suppose $(v_q, p_q, \mathring{R}_q)$ is a smooth solution of the Euler–Reynolds system on $\mathbb{T}^3 \times [0, T]$ with $\operatorname{tr} \mathring{R}_q = 0$, $\int_{\mathbb{T}^3} p_q(x, t) \, dx = 0$, and the inductive spatial Hölder estimates
 
 $$
 \|\mathring{R}_q\|_0 \le \delta_{q+1} \lambda_q^{-3\alpha}, \qquad \|v_q\|_1 \le M \delta_q^{1/2} \lambda_q, \qquad \|v_q\|_0 \le 1 - \delta_q^{1/2},

@@ -21,4 +21,4 @@ A complete expansion splits the Chen–Hou (2021) proof into: (1) dynamic rescal
 
 ## Sources
 
-- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Theorems 1.1 and 1.2, [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1) (Correction: Commun. Math. Phys. 397 (2023), [DOI:10.1007/s00220-022-04548-x](https://doi.org/10.1007/s00220-022-04548-x)).
+- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Theorems 1.1 and 1.2, [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1) (author copy: [arXiv:1910.00173v4](https://arxiv.org/abs/1910.00173v4)) (Correction: Commun. Math. Phys. 397 (2023), [DOI:10.1007/s00220-022-04548-x](https://doi.org/10.1007/s00220-022-04548-x)).
