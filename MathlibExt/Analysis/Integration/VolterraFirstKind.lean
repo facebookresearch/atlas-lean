@@ -10,6 +10,7 @@ module
 public import MathlibExt.Analysis.Integration.LeibnizRectangle
 import MathlibExt.Analysis.ODE.GronwallIntegral
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Regular Volterra equations of the first kind
@@ -44,7 +45,8 @@ private theorem moving_part {F : ℝ × ℝ → ℝ}
   let A (u : ℝ) := ∫ r in (0 : ℝ)..1, F ((u - t) * r + t, u)
   have hA : ContinuousOn A (Icc t (t + 1)) := by
     apply intervalIntegral.continuousOn_integral_on_rectangle zero_le_one
-    apply hF.comp (show Continuous (fun p : ℝ × ℝ => ((p.2 - t) * p.1 + t, p.2)) by fun_prop).continuousOn
+    apply hF.comp (show Continuous (fun p : ℝ × ℝ => ((p.2 - t) * p.1 + t, p.2)) by
+      fun_prop).continuousOn
     intro p hp
     obtain ⟨⟨hr, hr'⟩, hu, _⟩ := hp
     exact ⟨by nlinarith [mul_nonneg (sub_nonneg.mpr hu) hr],
@@ -87,6 +89,7 @@ theorem RegularKernel.hasDerivWithinAt_integral {K D : ℝ × ℝ → ℝ} (h : 
     hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ hs => ⟨hs.1, hs.2⟩
   have h₁ := (hs.mono (Icc_subset_Icc_right hu.1)).intervalIntegrable_of_Icc ht
   have h₂ := (hs.mono (Icc_subset_Icc_left ht)).intervalIntegrable_of_Icc hu.1
+  change _ = (∫ s in t..u, g s * K (s, u)) + ∫ s in (0 : ℝ)..t, g s * K (s, u)
   rw [add_comm, intervalIntegral.integral_add_adjacent_intervals h₁ h₂]
 
 /-- **Uniqueness for a regular first-kind Volterra equation.** Suppose `K,D` are regular on
@@ -107,16 +110,20 @@ theorem RegularKernel.eqOn_of_integral_eq {K D : ℝ × ℝ → ℝ} (reg : Regu
     hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ hs => ⟨hs.1, hs.2⟩
   have hzero (t : ℝ) (ht : 0 ≤ t) : (∫ s in (0 : ℝ)..t, v s * K (s, t)) = 0 := by
     simp only [v, sub_mul]
-    rw [intervalIntegral.integral_sub
-      (((hg.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t)).intervalIntegrable_of_Icc ht)
-      (((hh.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t)).intervalIntegrable_of_Icc ht),
+    rw [intervalIntegral.integral_sub (f := fun s => g s * K (s, t))
+      (g := fun s => h s * K (s, t))
+      (((hg.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t))
+        .intervalIntegrable_of_Icc ht)
+      (((hh.mono Icc_subset_Ici_self).mul (slice reg.continuous_kernel t))
+        .intervalIntegrable_of_Icc ht),
       heq t ht, sub_self]
   have repr (t : ℝ) (ht : 0 ≤ t) : v t = -(∫ s in (0 : ℝ)..t, v s * (D (s, t) / K (t, t))) := by
     have hd := reg.hasDerivWithinAt_integral hv ht
     have hz : HasDerivWithinAt (fun u => ∫ s in (0 : ℝ)..u, v s * K (s, u)) 0 (Icc t (t + 1)) t :=
       (hasDerivWithinAt_const t _ (0 : ℝ)).congr_of_mem (fun u hu => hzero u (ht.trans hu.1))
         ⟨le_rfl, by linarith⟩
-    have e := hd.unique (uniqueDiffOn_Icc (show t < t + 1 by linarith) t ⟨le_rfl, by linarith⟩) hz
+    have hu := uniqueDiffOn_Icc (show t < t + 1 by linarith) t ⟨le_rfl, by linarith⟩
+    have e := (hd.derivWithin hu).symm.trans (hz.derivWithin hu)
     simp_rw [← mul_div_assoc, intervalIntegral.integral_div]
     apply (eq_neg_iff_add_eq_zero).2
     field_simp [diag t ht]
@@ -135,7 +142,7 @@ theorem RegularKernel.eqOn_of_integral_eq {K D : ℝ × ℝ → ℝ} (reg : Regu
     conv_lhs => rw [repr t ht.1, abs_neg]
     rw [zero_add, ← intervalIntegral.integral_const_mul]
     apply (intervalIntegral.abs_integral_le_integral_abs ht.1).trans
-    have hvc := hv.mono (Icc_subset_Ici_self (a := (0 : ℝ)) (b := t))
+    have hvc : ContinuousOn v (Icc 0 t) := hv.mono Icc_subset_Ici_self
     apply intervalIntegral.integral_mono_on ht.1
       ((hvc.mul ((slice reg.continuous_partial t).div_const _)).abs.intervalIntegrable_of_Icc ht.1)
       ((continuousOn_const.mul hvc.abs).intervalIntegrable_of_Icc ht.1)
@@ -144,7 +151,8 @@ theorem RegularKernel.eqOn_of_integral_eq {K D : ℝ × ℝ → ℝ} (reg : Regu
     exact mul_le_mul_of_nonneg_left ((hB ⟨(s, t), ⟨⟨⟨hs.1, hs.2.trans ht.2⟩, ht⟩, hs.2⟩, rfl⟩).trans
       (le_max_left _ _)) (abs_nonneg _)
   have hz := MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral (le_max_right B 0)
-    ((hv.abs.mono Icc_subset_Ici_self).integrableOn_compact isCompact_Icc) (fun t _ => abs_nonneg (v t))
+    ((hv.abs.mono Icc_subset_Ici_self).integrableOn_compact isCompact_Icc)
+    (fun t _ => abs_nonneg (v t))
     bound T ⟨hT, le_rfl⟩
   simpa [v, abs_nonpos_iff, sub_eq_zero] using hz
 

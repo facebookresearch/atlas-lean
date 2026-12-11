@@ -45,7 +45,7 @@ theorem measure_preimage_eq_setLIntegral_marked {Ω ι M E : Type*}
     μ (Y ⁻¹' a) = ∫⁻ s in w, ∫⁻ z, κ (s, z) a ∂condDistrib Z T μ s ∂μ.map T := by
   let J (ω : Ω) := (T ω, Z ω)
   have hJ : Measurable J := hT.prodMk hZ
-  have hwin := hw.prod (@MeasurableSet.univ M _)
+  have hwin : MeasurableSet (w ×ˢ (univ : Set M)) := hw.prod MeasurableSet.univ
   have he : J ⁻¹' (w ×ˢ univ) ∩ Y ⁻¹' a = Y ⁻¹' a :=
     inter_eq_right.mpr fun ω hω => ⟨hit hω, mem_univ _⟩
   calc

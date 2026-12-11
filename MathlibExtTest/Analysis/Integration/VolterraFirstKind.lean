@@ -27,4 +27,5 @@ example {t : ℝ} (ht : 0 ≤ t) : HasDerivWithinAt
 example {g : ℝ → ℝ} (hg : ContinuousOn g (Ici 0))
     (h : ∀ t, 0 ≤ t → (∫ s in (0 : ℝ)..t, g s * (1 + t - s)) = 0) : g 0 = 0 := by
   apply affine_regular.eqOn_of_integral_eq (fun _ _ => by simp) hg
-    (h := fun _ => 0) continuousOn_const (fun t ht => by simpa using h t ht) (show 0 ∈ Ici (0 : ℝ) by simp)
+    (h := fun _ => 0) continuousOn_const (fun t ht => by simpa using h t ht)
+    (show 0 ∈ Ici (0 : ℝ) by simp)

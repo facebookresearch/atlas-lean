@@ -24,7 +24,7 @@ needed. A diagonal trace, not the instantaneous transition at the barrier, enter
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped ENNReal NNReal ProbabilityTheory
+open scoped ENNReal NNReal ProbabilityTheory Real
 
 namespace BivariateFirstPassage
 
