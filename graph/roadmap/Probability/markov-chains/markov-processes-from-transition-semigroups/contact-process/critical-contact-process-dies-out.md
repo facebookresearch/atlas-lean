@@ -30,7 +30,7 @@ and hence $\bar\nu_{\lambda_c} = \delta_\emptyset$. This is the theorem of Bezui
 
 ## Related statements
 
-- [Critical extinction for the contact process in an evolving background](critical-extinction-in-an-evolving-background.md) concerns a different mathematical process and critical parameter $p_c$, rather than $\lambda_c$.
+- [Extinction at a positive critical background parameter](extinction-at-positive-critical-background-parameter.md) concerns a different mathematical process and critical parameter $p_c$, rather than $\lambda_c$.
 
 ## Sources
 
