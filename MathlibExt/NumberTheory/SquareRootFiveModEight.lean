@@ -25,8 +25,8 @@ an explicit square root of minus one, so a single multiplication corrects the wr
 
 namespace MathlibExt.NumberTheory
 
-/-- **Square roots at primes congruent to five modulo eight.** For a nonzero square $a$
-modulo $p\equiv5\pmod8$, put $u=a^{(p+3)/8}$. Take $r=u$ if $u^2=a$, and otherwise take
+/-- **Square roots at primes congruent to five modulo eight.** For a prime $p\equiv5\pmod8$
+and a nonzero square $a$ modulo $p$, put $u=a^{(p+3)/8}$. Take $r=u$ if $u^2=a$, and otherwise take
 $r=2^{(p-1)/4}u$. Then $r^2=a$, and every square root is $r$ or $-r$.
 
 Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
