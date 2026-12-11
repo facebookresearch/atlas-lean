@@ -17,8 +17,9 @@ $$\dim\mathfrak g[2m]=\#\{\beta>0:\operatorname{ht}(\beta)=m\}.$$
 
 ## Expansion
 
-Still to attach: the adjoint root-space decomposition relative to a Cartan subalgebra (§19.4).
+Still to attach: the decomposition into the Cartan subalgebra and its one-dimensional root spaces.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §32.3, paragraph between Exercise 32.4 and Definition 32.5, p. 164.
+- F. Labourie, [*Cyclic surfaces and Hitchin components in rank 2*](https://arxiv.org/pdf/1406.4637v3), arXiv:1406.4637v3, §2.1, equation (5) and the root-line dimensions, p. 5; §2.3, Proposition 2.3.1, equation (21), p. 8.
+- D. I. Panyushev, [*On the Dynkin index of a principal sl₂-subalgebra*](https://arxiv.org/pdf/0903.0398v1), arXiv:0903.0398v1, §3, proof of Theorem 3.2, p. 4 (the root evaluations on $H/2$).

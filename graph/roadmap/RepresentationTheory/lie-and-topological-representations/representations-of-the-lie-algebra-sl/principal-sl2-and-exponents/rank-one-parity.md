@@ -4,12 +4,12 @@ For an integer $n\ge0$, let $L_n$ denote the finite-dimensional irreducible comp
 
 ## Depends on
 
-- [Symmetry types of irreducible complex Lie modules](symmetry-types.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Expansion
 
-Still to attach: the realization of $L_n$ as the $n$th symmetric power of the standard two-dimensional module (§11.4).
+Still to attach: the second Frobenius–Schur indicator and its interpretation in terms of invariant bilinear forms.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, Exercise 11.19, p. 65; §32.5, Example 32.13 and its invariant-form argument, p. 166.
+- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/pdf/0704.0165v1), arXiv:0704.0165v1, §1, p. 1 (orthogonal and symplectic types); §3, Theorem 3.1 and Example 3.3, pp. 3–4 (invariant forms and the rank-one sign).

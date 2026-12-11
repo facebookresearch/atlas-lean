@@ -21,8 +21,9 @@ where $L_d$ is the irreducible $\mathfrak{sl}_2(\mathbb C)$-module of highest we
 
 ## Expansion
 
-Still to attach: the adjoint module and the finite-dimensional classification and weight strings for $\mathfrak{sl}_2$ (§11.4).
+Still to attach: the adjoint module and the highest-weight classification of finite-dimensional $\mathfrak{sl}_2$-modules.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §32.3, Proposition 32.6, p. 164, and proof, p. 165.
+- D. I. Panyushev, [*On the Dynkin index of a principal sl₂-subalgebra*](https://arxiv.org/pdf/0903.0398v1), arXiv:0903.0398v1, §4(B), p. 6 (decomposition, attributed there to Kostant, Corollary 8.7), and §1, Example 1.2(1), p. 2 (the simple module indexed by $d$ has dimension $d+1$).
+- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.8, Theorem 4.59, p. 64 (highest-weight convention).

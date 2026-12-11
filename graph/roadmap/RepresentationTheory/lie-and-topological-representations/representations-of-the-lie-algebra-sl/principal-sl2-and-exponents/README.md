@@ -22,6 +22,5 @@ Root heights describe the eigenvalues of the principal Cartan element on the adj
 
 ## Invariant forms
 
-- [Symmetry types of irreducible complex Lie modules](symmetry-types.md)
 - [Symmetry of the invariant form on an irreducible sl₂-module](rank-one-parity.md)
 - [The parity test for a self-dual highest-weight module](self-dual-parity.md)

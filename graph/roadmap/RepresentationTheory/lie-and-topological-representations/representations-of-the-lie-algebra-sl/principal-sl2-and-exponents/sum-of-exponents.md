@@ -13,12 +13,12 @@ $$\sum_{i=1}^r m_i=|R^+|.$$
 ## Proof depends on
 
 - [Height of a root relative to a base](root-height.md)
-- [Root heights in the principal sl₂ grading](principal-grading.md)
+- [Conjugate partition](../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/partition-conjugate.md)
 
 ## Expansion
 
-Still to attach: the rank-one weight strings (§11.4, Theorem 11.16, pp. 63–65) and the characterization of simple roots by height one (§21.4, p. 108).
+Still to attach: the height distribution for the full positive root system and its dual-partition formula.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §32.3, paragraph between Definition 32.5 and Proposition 32.6, p. 164.
+- T. Abe, M. Barakat, M. Cuntz, T. Hoge and H. Terao, [*The freeness of ideal subarrangements of Weyl arrangements*](https://arxiv.org/pdf/1304.8033v4), arXiv:1304.8033v4, §1, pp. 1–2, the height distribution and its rank-length dual partition; Corollary 1.2, p. 2, identifying the exponents with that partition for all positive roots.

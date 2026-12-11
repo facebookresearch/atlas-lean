@@ -4,5 +4,4 @@ Let $B$ be a base of a root pairing over a commutative ring of characteristic ze
 
 ## Sources
 
-- Mathlib, [root height](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Base.lean#L539 "RootPairing.Base.height"), for the definition on all roots.
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), §21.4, paragraph after Corollary 21.19, p. 108, for positive roots in a reduced crystallographic root system.
+- Mathlib, [root height](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Base.lean#L539 "RootPairing.Base.height"), for the definition on all roots. The [coordinate-sum lemma](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Base.lean#L543-L546 "RootPairing.Base.height_eq_sum") gives the value for any such expansion.

@@ -1,10 +1,10 @@
 # The principal sl₂-subalgebra from simple root vectors
 
-Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra with Cartan subalgebra $\mathfrak h$ and chosen simple roots $\alpha_1,\ldots,\alpha_r$. Choose opposite simple root vectors $e_i,f_i$ normalized so that $h_i=[e_i,f_i]$ is the simple coroot. Let $\rho^\vee\in\mathfrak h$ satisfy $\alpha_i(\rho^\vee)=1$ for every $i$. Set $H=2\rho^\vee$ and write $H=\sum_i c_i h_i$. Put
+Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra. Choose a Cartan subalgebra, simple roots $\alpha_i$, and root vectors $e_i,f_i$ for $\alpha_i,-\alpha_i$ normalized by $[e_i,f_i]=\alpha_i^\vee$. Let $\rho^\vee$ be half the sum of the positive coroots. With
 
-$$E=\sum_i e_i,\qquad F=\sum_i c_i f_i.$$
+$$E=\sum_i e_i,\qquad H=2\rho^\vee,$$
 
-The principal $\mathfrak{sl}_2$-subalgebra for these choices is the span of $E,H,F$.
+there are scalars $c_i$ for which $E,H,F$, with $F=\sum_i c_i f_i$, generate a principal $\mathfrak{sl}_2(\mathbb C)$-subalgebra of $\mathfrak g$.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ The principal $\mathfrak{sl}_2$-subalgebra for these choices is the span of $E,H
 
 ## Expansion
 
-Still to attach: simple roots and their normalized root vectors in the triangular decomposition (§24.1).
+Still to attach: simple coroots and opposite root vectors with the indicated normalization.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §24.1, p. 122 (normalization of the simple root vectors); §32.3, p. 164 (principal subalgebra).
+- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/pdf/0704.0165v1), arXiv:0704.0165v1, §3, choice of generators immediately before Proposition 3.4, Proposition 3.4 and the paragraph following it, p. 4.

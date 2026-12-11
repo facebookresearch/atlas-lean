@@ -9,8 +9,9 @@ For $n\ge1$, take $\mathfrak g=\mathfrak{sl}_{n+1}(\mathbb C)$ with its defining
 
 ## Expansion
 
-Still to attach: the defining module of the special linear Lie algebra and the irreducible highest-weight modules for $\mathfrak{sl}_2$ (§11.4).
+Still to attach: the defining special linear representation and the realization of the simple $\mathfrak{sl}_2$-module of highest weight $n$ on the $n$th symmetric power.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §32.3, Exercise 32.4, p. 164 (the statement posed in the exercise).
+- B. H. Gross, [*On Minuscule Representations and the Principal SL₂*](https://people.math.harvard.edu/~gross/preprints/minus.pdf), §7, first example (type A), p. 16, for the restriction of the defining group representation.
+- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.8, Theorem 4.59, p. 64, and Exercise 4.12, p. 70, for the symmetric-power Lie module.
