@@ -524,7 +524,8 @@ theorem Column.Regular.continuousOn_emptyGrowth {m : Column} (hm : m.Regular) (i
     ContinuousOn (fun x => m.netGrowth i x 0) (Icc 0 m.L) := by
   let z := fun x : ℝ => (x, (0 : Bool → ℝ))
   have hz : ContinuousOn z (Icc 0 m.L) := continuousOn_id.prodMk continuousOn_const
-  have hmz : MapsTo z (Icc 0 m.L) (Icc 0 m.L ×ˢ Ici 0) := fun _ hx => ⟨hx, le_rfl⟩
+  have hmz : MapsTo z (Icc 0 m.L) (Icc 0 m.L ×ˢ Ici 0) :=
+    fun _ hx => ⟨hx, fun _ => (le_rfl : (0 : ℝ) ≤ 0)⟩
   exact (hm.rate_smooth i).continuousOn.comp hz hmz
 
 /-- The two-species solution relation: each nonnegative density is jointly continuous on the
