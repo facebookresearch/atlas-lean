@@ -4,10 +4,10 @@ Each orientation $o$ of a link diagram $D$ determines an explicit cycle $\mathfr
 
 Let $D$ be a diagram of an oriented link $L$, and let $o$ be any choice of orientation on the components of $L$ (possibly differing from the fixed orientation of $L$). Let $\alpha_o \in \{0,1\}^c$ be the oriented smoothing state of $(D, o)$, so that $D_{\alpha_o}$ is the disjoint union of oriented Seifert circles of $(D, o)$.
 
-For each Seifert circle $C$ of $D_{\alpha_o}$, define its *parity* $\mathrm{par}_o(C) \in \mathbb{Z}/2\mathbb{Z}$ by adding the number of circles of $D_{\alpha_o}$ strictly enclosing $C$ (equivalently, the mod-$2$ intersection count of a generic ray from a point of $C$ to $\infty$ in $\mathbb{R}^2$ with all circles of $D_{\alpha_o} \setminus \{C\}$) to the orientation bit of $C$ ($0$ if $C$ is oriented counterclockwise, $1$ if $C$ is oriented clockwise), modulo $2$:
+For each Seifert circle $C$ of $D_{\alpha_o}$, define its *parity* $\mathrm{par}_o(C) \in \mathbb{Z}/2\mathbb{Z}$ following Rasmussen (Section 2.4) by adding the number of circles of $D_{\alpha_o}$ strictly enclosing $C$ (equivalently, the mod-$2$ intersection count of a generic ray from a point of $C$ to $\infty$ in $\mathbb{R}^2$ with all circles of $D_{\alpha_o} \setminus \{C\}$) to the orientation bit of $C$ ($1$ if $C$ has the standard counterclockwise orientation, $0$ if $C$ is oriented clockwise), modulo $2$:
 
 $$
-\mathrm{par}_o(C) \equiv |\{C' \in \pi_0(D_{\alpha_o}) \setminus \{C\} : C' \text{ encloses } C\}| + \mathbf{1}_{C \text{ clockwise}} \pmod 2.
+\mathrm{par}_o(C) \equiv |\{C' \in \pi_0(D_{\alpha_o}) \setminus \{C\} : C' \text{ encloses } C\}| + \mathbf{1}_{C \text{ counterclockwise}} \pmod 2.
 $$
 
 Assign to each circle $C$ the label

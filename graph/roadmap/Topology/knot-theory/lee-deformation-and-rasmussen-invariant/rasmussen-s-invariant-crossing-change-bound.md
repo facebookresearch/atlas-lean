@@ -1,24 +1,14 @@
-# Crossing-change inequality and unknotting-number bound for Rasmussen's s-invariant
+# Crossing-change inequality for Rasmussen's s-invariant
 
-Changing a single positive crossing of a knot $K_+$ to a negative crossing to obtain $K_-$ satisfies $0 \le s(K_+) - s(K_-) \le 2$, which implies $|s(K)| \le 2 u(K)$ for the unknotting number $u(K)$.
+Changing a single positive crossing of a smooth knot $K_+$ to a negative crossing to obtain $K_-$ satisfies the one-sided inequality $s(K_-) \le s(K_+) \le s(K_-) + 2$.
 
-**Theorem (Rasmussen 2010, Theorem 2 and Section 4.4).** Let $K_+$ and $K_-$ be oriented smooth knots admitting diagrams that agree outside a disk where $K_+$ has a positive crossing and $K_-$ has a negative crossing. Then:
-
-1. **One-sided crossing-change inequality:**
+**Theorem (Rasmussen 2010, Section 4.4, Corollary 4.3; Shumakovitch 2007, Corollary 1.B).** Let $K_+$ and $K_-$ be oriented smooth knots in $S^3$ admitting diagrams that agree outside a disk where $K_+$ has a positive crossing and $K_-$ has a negative crossing. Then
 
 $$
 s(K_-) \le s(K_+) \le s(K_-) + 2.
 $$
 
-2. **Unknotting-number lower bound:** Define the *unknotting number* $u(K) \in \mathbb{N}$ of a knot $K$ as the minimum number of crossing changes required in any diagram of $K$ to obtain the unknot $U$. Then
-
-$$
-|s(K)| \le 2 u(K),
-$$
-
-and more sharply, if $K$ can be unknotted by changing $u_+$ positive crossings and $u_-$ negative crossings, then $-2 u_- \le s(K) \le 2 u_+$.
-
-The two-sided bound $|s(K_+) - s(K_-)| \le 2$ follows immediately from the genus-$1$ cobordism realizing a crossing change; the stronger nonnegativity $s(K_+) \ge s(K_-)$ follows by comparing the crossing-change saddle maps into the shared oriented resolution $L_0$.
+Rasmussen deduces this crossing-change inequality from Theorems 1 and 2 via Livingston's argument (Livingston 2004).
 
 ## Depends on
 
@@ -31,4 +21,6 @@ The two-sided bound $|s(K_+) - s(K_-)| \le 2$ follows immediately from the genus
 
 ## Sources
 
-- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Theorem 2 and Section 4.4, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 4.4, Corollary 4.3, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- A. Shumakovitch, *Rasmussen invariant, slice-Bennequin inequality, and sliceness of knots*, J. Knot Theory Ramifications 16 (2007), no. 10, 1403-1412, Section 1, Corollary 1.B, [doi:10.1142/S0218216507005889](https://doi.org/10.1142/S0218216507005889).
+- C. Livingston, *Computations of the Ozsváth-Szabó knot concordance invariant*, Geom. Topol. 8 (2004), no. 2, 735-742, [doi:10.2140/gt.2004.8.735](https://doi.org/10.2140/gt.2004.8.735).

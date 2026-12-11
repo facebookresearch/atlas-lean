@@ -33,4 +33,5 @@ Because the filtered isomorphism class of $H_{\mathrm{Lee}}^0(K)$ is an ambient-
 
 ## Sources
 
-- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 3.1, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 3.1, Definition 3.1, Proposition 3.3, and Definition 3.4, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- A. Beliakova and S. Wehrli, *Categorification of the colored Jones polynomial and Rasmussen invariant of links*, Canad. J. Math. 60 (2008), no. 6, 1240-1266, Section 7.1, [doi:10.4153/CJM-2008-053-1](https://doi.org/10.4153/CJM-2008-053-1).
