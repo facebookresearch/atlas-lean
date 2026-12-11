@@ -1,6 +1,10 @@
 # Transcendental extensions and function fields
 
-Algebraic independence, transcendence bases and transcendence degree, separably generated extensions, fields of rational functions and Lüroth's theorem, and differential fields with Liouville's theorem on elementary integrals. Algebraic extensions are under field extensions and algebraic closure; the arithmetic of global function fields is under number theory.
+This field covers algebraic independence, transcendence bases and degree, separably generated extensions, rational function fields and Lüroth’s theorem, and differential fields and elementary integration. Algebraic extensions are under field extensions and algebraic closure; the arithmetic of global function fields is under number theory.
+
+- [Logarithmic derivatives and algebraic extensions](differential-fields-and-logarithmic-derivatives/README.md)
+
+## Algebraic independence and rational function fields
 
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
