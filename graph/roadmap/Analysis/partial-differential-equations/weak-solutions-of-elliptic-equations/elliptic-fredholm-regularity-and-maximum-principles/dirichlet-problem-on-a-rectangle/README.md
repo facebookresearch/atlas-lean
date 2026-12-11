@@ -1,6 +1,6 @@
 # The Dirichlet problem on a rectangle
 
-The shape of the rectangle separates the two variables: a sine on the bottom edge is paired with a hyperbolic sine in the vertical direction.
+The pages here define the Dirichlet problem with data on one edge of a rectangle, and give its separated harmonic modes, the sine-series solution, the constant-data square and the superposition of four edge solutions.
 
 - [Dirichlet data on one edge of a rectangle](one-edge-dirichlet-problem.md)
 - [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)
