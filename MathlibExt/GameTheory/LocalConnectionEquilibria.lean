@@ -29,7 +29,9 @@ for an unreachable vertex. At equilibrium, replacing any one purchase set while 
 sets remain fixed cannot reduce that player's cost.
 
 Source: E. Tardos and T. Wexler, [author-hosted chapter](http://www.cs.cornell.edu/people/eva/agtchap19.pdf),
-*Algorithmic Game Theory* (Cambridge University Press, 2007), §19.2.1 and §19.2.2, Lemma 19.2. -/
+*Algorithmic Game Theory* (Cambridge University Press, 2007), §19.2.1, for unilateral
+incident-link purchases, per-payer costs and Nash stability. The weak cost inequality for
+arbitrary replacement sets on any finite player set is the predicate defined here. -/
 def IsPurchaseEquilibrium (a : ℝ≥0) (s : Profile V) : Prop :=
   ∀ u (t : Strategy V u), playerCost a s u ≤ playerCost a (Function.update s u t) u
 
@@ -218,7 +220,9 @@ is linked and only one endpoint buys each link, no player can reduce cost by uni
 changing its purchases. An unreachable player contributes infinite distance.
 
 Source: Tardos and Wexler, [author-hosted chapter](http://www.cs.cornell.edu/people/eva/agtchap19.pdf),
-*Algorithmic Game Theory* (2007), §19.2.2, Lemma 19.2, pp. 488–489. -/
+*Algorithmic Game Theory* (2007), §19.2.2, Lemma 19.2 and proof, p. 489 (stability at price at
+most one for a complete graph with each edge assigned to one endpoint). The purchase-profile
+inequality, including the vacuous empty-player case, is proved here. -/
 theorem equilibrium_of_complete (a : ℝ≥0) (ha : a ≤ 1) (s : Profile V) (net : network s = ⊤)
     (uniq : ∀ i j, buys s i j → ¬buys s j i) : IsPurchaseEquilibrium a s := by
   classical
@@ -385,8 +389,9 @@ from a unilateral change, the sum of all players' costs is minimal over all purc
 even those in which both endpoints pay for the same link.
 
 Source: Tardos and Wexler, [author-hosted chapter](http://www.cs.cornell.edu/people/eva/agtchap19.pdf),
-*Algorithmic Game Theory* (2007), §19.2.2, passage following Theorem 19.3 (price of anarchy
-one when the link price is below one). -/
+*Algorithmic Game Theory* (2007), §19.2.2, after Theorem 19.3, pp. 489–490, observes that the
+complete equilibrium graph below price one gives price of anarchy one. The all-profile cost
+inequality, including duplicate purchases, zero price and zero social cost, is proved here. -/
 theorem IsPurchaseEquilibrium.min_social_cost {a : ℝ≥0} {s : Profile V}
     (eq : IsPurchaseEquilibrium a s) (cheap : a < 1) (r : Profile V) :
     socialCost a s ≤ socialCost a r := by
