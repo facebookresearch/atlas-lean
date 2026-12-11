@@ -33,9 +33,11 @@ on the left; two square-zero generators show that this order matters.
 
 ## Reference
 
-E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
-2nd ed., Springer, 1998, Appendix C.4, equation (C.24) and pp. 487–488
-(<https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>).
+E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed.,
+Springer, 1998, Appendix C.4, pp. 487–488
+(<https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>): (C.24) for
+the definition; the composition and constant-coefficient identities are posed as an exercise in
+C.4.1(b),(e).
 -/
 
 @[expose] public section
@@ -388,10 +390,10 @@ for the identity matrix and $\exp$ for the matrix exponential, and integrate mat
    $e^{A_2}e^{A_1} = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$ and
    $e^{A_1}e^{A_2} = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$, and these two products differ.
 
-Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
-2nd ed., Springer, 1998, Appendix C.4, pp. 487–488: the fundamental solution $\Phi(\tau, \sigma)$
-of $\dot X = A(t)X$, $X(\sigma) = I$ (C.24), and Lemma/Exercise C.4.1(b) and (e), the composition
-rule and $\Phi(\tau, \sigma) = e^{(\tau - \sigma)A}$ for constant $A$. -/
+Source: E. D. Sontag, *Mathematical Control Theory*, 2nd ed., Appendix C.4, pp. 487–488: (C.24)
+defines the fundamental solution. The composition law and the constant-coefficient exponential
+formula are posed as an exercise in Lemma/Exercise C.4.1(b),(e). This citation is for those
+inputs, not the time-varying commuting criterion or the triangular and shear examples. -/
 theorem stateTransition_exp_integral_commuting_and_counterexamples :
     (∀ (n : ℕ) (A Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (σ t : ℝ), Continuous A → σ ≤ t →
         Φ σ = 1 → (∀ u, HasDerivAt Φ (A u * Φ u) u) →
