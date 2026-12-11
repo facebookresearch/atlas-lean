@@ -9,6 +9,7 @@ Let $\gamma:[0,1]\to\mathbb R^n$ be computable, and suppose that its image $\Gam
 
 ## Proof depends on
 
+- [A computable modulus for a bit-computable parametrization](computable-modulus-on-the-unit-interval.md)
 - [Cautious polygonal approximation of a computable curve](cautious-polygonal-approximator.md)
 - [Length estimates for cautious polygonal approximations](polygonal-length-estimates.md)
 

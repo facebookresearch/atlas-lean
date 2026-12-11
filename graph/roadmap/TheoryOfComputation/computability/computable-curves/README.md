@@ -6,9 +6,11 @@ A parametrization describes a motion; its image is the curve. Gu, Lutz and Mayor
 
 - [Intrinsic length of a simple curve](intrinsic-length-of-a-simple-curve.md)
 - [Computable parametrizations in the bit model](bit-computable-parametrizations.md)
+- [A computable modulus for a bit-computable parametrization](computable-modulus-on-the-unit-interval.md)
 
 ## A curve that must be retraced
 
+- [The diagonal halting set is undecidable](diagonal-halting-set-is-undecidable.md)
 - [The Gu–Lutz–Mayordomo plane curve](gu-lutz-mayordomo-plane-curve.md)
 - [Geometry and halting reduction for the Gu–Lutz–Mayordomo curve](geometry-and-halting-reduction.md)
 - [Every computable parametrization of the Gu–Lutz–Mayordomo curve has unbounded retracing](unavoidable-unbounded-retracing.md)
@@ -16,6 +18,7 @@ A parametrization describes a motion; its image is the curve. Gu, Lutz and Mayor
 ## Approximating the length of the image
 
 - [Cautious polygonal approximation of a computable curve](cautious-polygonal-approximator.md)
+- [Hausdorff limits in the shrinking-neighborhood length estimate](hausdorff-limits-in-the-length-estimate.md)
 - [Length estimates for cautious polygonal approximations](polygonal-length-estimates.md)
 - [The intrinsic length of a computably parametrized simple rectifiable curve is lower semicomputable](lower-semicomputability-of-intrinsic-length.md)
 - [Recovering arclength positions from polygonal paths](polygonal-arclength-position-estimates.md)

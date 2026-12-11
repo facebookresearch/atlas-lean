@@ -16,7 +16,8 @@ This node covers the ingredients of the proof of Theorem 3.2 for the position $\
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The diagonal halting set is undecidable](diagonal-halting-set-is-undecidable.md)
+- [A computable modulus for a bit-computable parametrization](computable-modulus-on-the-unit-interval.md)
 
 ## Sources
 
