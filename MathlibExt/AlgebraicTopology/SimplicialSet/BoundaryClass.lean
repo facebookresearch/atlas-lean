@@ -11,6 +11,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
+import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexContraction
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
@@ -40,7 +41,9 @@ universe u v w
 
 namespace SSet.stdSimplex
 
-variable {C : Type w} [Category.{v} C] [Abelian C] [HasCoproducts.{u} C] (R : C)
+section Chains
+
+variable {C : Type w} [Category.{v} C] [Preadditive C] [HasCoproducts.{u} C] (R : C)
 
 private abbrev X (n : ℕ) : SSet.{u} := Δ[n]
 private abbrev B (n : ℕ) : SSet.{u} := boundary n
@@ -52,31 +55,68 @@ private instance epi_π (n k : ℕ) : Epi ((π R n).f k) :=
 
 private abbrev topCell (n : ℕ) : Δ[n] _⦋n⦌ := objEquiv.{u}.symm (𝟙 ⦋n⦌)
 
-private theorem leg_zero {k n : ℕ} {x : (X.{u} n) _⦋k⦌} (hx : x ∈ (boundary n).obj _) :
-    (X n).ιChainComplex (R := R) x ≫ (π R n).f k = 0 := by
-  let t : (B n) _⦋k⦌ := ⟨x, hx⟩
-  have eq := (B n).ι_chainComplexMap_f (X n) (boundary n).ι R t
-  change _ ≫ _ = (X n).ιChainComplex x at eq
-  have hz : (SSet.chainComplexMap (boundary n).ι R).f k ≫ (π R n).f k = 0 :=
-    (P n).chainComplex_condition_f R k
-  rw [← eq, Category.assoc, hz, comp_zero]
+private abbrev inc (n k : ℕ) := (boundary.{u} n).ι.app (op ⦋k⦌)
+private abbrev idx (n k : ℕ) := (Set.range (inc.{u} n k))ᶜ
+
+private def coords (n k : ℕ) :
+    ((boundary.{u} n).pair.chainComplex R).X k ≅ ∐ fun _ : idx n k ↦ R :=
+  ((boundary n).pair.isColimitCokernelCoforkChainComplexX R k).coconePointUniqueUpToIso
+    (isColimitSigmaConstCokernelCofork R (inc n k))
+
+private lemma quot_coords (n k : ℕ) :
+    ((boundary.{u} n).pair.chainComplexπ R).f k ≫ (coords R n k).hom =
+      (sigmaConstCokernelCofork R (inc n k)).π :=
+  ((boundary n).pair.isColimitCokernelCoforkChainComplexX R k).comp_coconePointUniqueUpToIso_hom
+    (isColimitSigmaConstCokernelCofork R (inc n k)) WalkingParallelPair.one
+
+private abbrev uniqueTop (n : ℕ) : Unique (idx.{u} n n) := by
+  refine { default := ⟨topCell n, ?_⟩, uniq := fun x ↦ ?_ }
+  · rintro ⟨y, hy⟩; apply notMem_boundary n; change topCell n ∈ _; rw [← hy]; exact y.property
+  · apply Subtype.ext
+    by_contra hn
+    have h : ¬ Function.Surjective (objEquiv x.val).toOrderHom := by
+      intro hs
+      have : Epi (objEquiv x.val) := SimplexCategory.epi_iff_surjective.mpr hs
+      exact hn (objEquiv.injective ((SimplexCategory.eq_id_of_epi _).trans
+        (objEquiv.{u}.apply_symm_apply _).symm))
+    exact x.property ⟨⟨x.val, h⟩, rfl⟩
+
+/-- **The top relative chain of a simplicial cell is the identity simplex.** For the standard
+simplicial $n$-simplex and its boundary, let $R$ be an object of a preadditive category with
+the coproducts needed for simplicial chains. In degree $n$ the inclusion of the summand of
+the identity simplex followed by passage to relative chains is an isomorphism from $R$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, Example 2.23, p. 125, for the identity singular simplex in the geometric
+pair with integer coefficients. The chain isomorphism for the simplicial-set pair is derived
+here. -/
+def boundaryPairTopChainIso (n : ℕ) : R ≅ ((boundary.{u} n).pair.chainComplex R).X n := by
+  let _ := uniqueTop.{u} n
+  let c := (X n).ιChainComplex (R := R) (topCell n) ≫ (π R n).f n
+  let e := coproductUniqueIso (fun _ : idx n n => R)
+  have h : c ≫ (coords R n n).hom = e.inv := by
+    erw [Category.assoc, quot_coords]
+    exact ι_sigmaConstCokernelCofork_π R (inc n n) (topCell n) (default : idx n n).property
+  have : IsIso c := by
+    have : IsIso (c ≫ (coords R n n).hom) := h ▸ inferInstanceAs (IsIso e.inv)
+    exact IsIso.of_isIso_comp_right c (coords R n n).hom
+  exact asIso c
+
+theorem boundaryPairTopChainIso_hom (n : ℕ) : (boundaryPairTopChainIso R n).hom =
+    (Δ[n] : SSet.{u}).ιChainComplex (objEquiv.symm (𝟙 ⦋n⦌)) ≫
+      ((boundary n).pair.chainComplexπ R).f n := by unfold boundaryPairTopChainIso; rfl
 
 private theorem term_zero_lt {k n : ℕ} (hk : k < n) : IsZero ((K R n).X k) := by
-  rw [IsZero.iff_id_eq_zero]
-  apply (cancel_epi ((π R n).f k)).mp
-  rw [Category.comp_id, comp_zero]
-  apply (X n).chainComplex_hom_ext
-  intro x
-  rw [comp_zero]
-  exact leg_zero R (by rw [boundary_obj_eq_univ k n hk]; trivial)
+  let _ : IsEmpty (idx.{u} n k) := ⟨fun x => x.property ⟨⟨x.val, by
+    rw [boundary_obj_eq_univ k n hk]; trivial⟩, rfl⟩⟩
+  have hz : IsZero (∐ fun _ : idx n k => R) := by
+    rw [IsZero.iff_id_eq_zero]
+    apply Sigma.hom_ext; intro i; exact isEmptyElim i
+  exact hz.of_iso (coords R n k)
 
-private theorem in_boundary_of_ne {n : ℕ} {x : (X.{u} n) _⦋n⦌} (h : x ≠ topCell n) :
-    x ∈ (boundary n).obj _ := by
-  change ¬ Function.Surjective (objEquiv x).toOrderHom
-  intro hs
-  have : Epi (objEquiv x) := SimplexCategory.epi_iff_surjective.mpr hs
-  exact h (objEquiv.injective ((SimplexCategory.eq_id_of_epi _).trans
-    (objEquiv.{u}.apply_symm_apply _).symm))
+end Chains
+
+variable {C : Type w} [Category.{v} C] [Abelian C] [HasCoproducts.{u} C] (R : C)
 
 private abbrev normalizedTrace (n : ℕ) : ((X.{u} n).normalizedChainComplex R).X n ⟶ R :=
   Cofan.IsColimit.desc ((X n).isColimitCofanNormalizedChainComplex R n) fun _ => 𝟙 R
@@ -95,55 +135,27 @@ private theorem other_coeff {n : ℕ} (x : (X.{u} n) _⦋n⦌) (hx : x ≠ topCe
   erw [← Category.assoc, ιChainComplex_toNormalizedChainComplex_f,
     ιNormalizedChainComplex_eq_zero _ x hd, zero_comp]
 
-private theorem coeff_condition (n : ℕ) :
-    (SSet.chainComplexMap (boundary n).ι R).f n ≫ coeff R n = 0 := by
-  apply (B n).chainComplex_hom_ext
-  intro y
-  erw [← Category.assoc, ι_chainComplexMap_f, comp_zero]
-  apply other_coeff R y.val
-  intro he
-  have ht : topCell n ∈ (boundary n).obj _ := he ▸ y.property
-  exact notMem_boundary n ht
-
-private def decoder (n : ℕ) : (K R n).X n ⟶ R :=
-  ((P n).isColimitCokernelCoforkChainComplexX R n).desc (CokernelCofork.ofπ _ (coeff_condition R n))
-
-private lemma π_decoder (n : ℕ) : (π R n).f n ≫ decoder R n = coeff R n :=
-  Cofork.IsColimit.π_desc ((P n).isColimitCokernelCoforkChainComplexX R n)
-
-/-- **The top relative chain of a simplicial cell is the identity simplex.** For the standard
-simplicial $n$-simplex and its boundary, let $R$ be an object of an abelian category with
-the coproducts needed for simplicial chains. In degree $n$ the inclusion of the summand of
-the identity simplex followed by passage to relative chains is an isomorphism from $R$.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.23, p. 125, for the identity singular simplex in the geometric
-pair with integer coefficients. The chain isomorphism for the simplicial-set pair is derived
-here. -/
-def boundaryPairTopChainIso (n : ℕ) : R ≅ ((boundary.{u} n).pair.chainComplex R).X n where
-  hom := (X n).ιChainComplex (topCell n) ≫ (π R n).f n
-  inv := decoder R n
-  hom_inv_id := by rw [Category.assoc, π_decoder, top_coeff]
-  inv_hom_id := by
-    apply (cancel_epi ((π R n).f n)).mp
-    rw [← Category.assoc, π_decoder, Category.comp_id]
-    apply (X n).chainComplex_hom_ext
-    intro x
-    rw [← Category.assoc]
-    by_cases h : x = topCell n
-    · subst x; rw [top_coeff, Category.id_comp]
-    · rw [other_coeff R x h, zero_comp, leg_zero R (in_boundary_of_ne h)]
-
-theorem boundaryPairTopChainIso_hom (n : ℕ) : (boundaryPairTopChainIso R n).hom =
-    (Δ[n] : SSet.{u}).ιChainComplex (objEquiv.symm (𝟙 ⦋n⦌)) ≫
-      ((boundary n).pair.chainComplexπ R).f n := by unfold boundaryPairTopChainIso; rfl
+private lemma quot_inv (n : ℕ) : (π R n).f n ≫ (boundaryPairTopChainIso R n).inv = coeff R n := by
+  apply (X n).chainComplex_hom_ext
+  intro x
+  by_cases hx : x = topCell n
+  · subst x
+    erw [← Category.assoc, ← boundaryPairTopChainIso_hom, Iso.hom_inv_id, top_coeff]
+  · have hb : x ∈ (boundary n).obj _ := by
+      by_contra h
+      let z : idx n n := ⟨x, fun ⟨a,ha⟩ => h (ha ▸ a.property)⟩
+      exact hx (congrArg Subtype.val ((uniqueTop n).uniq z))
+    obtain ⟨y, rfl⟩ : ∃ y : (B n) _⦋n⦌, (inc n n) y = x := ⟨⟨x,hb⟩,rfl⟩
+    rw [other_coeff R _ hx]
+    erw [← ι_chainComplexMap_f, Category.assoc, ← Category.assoc _ ((π R n).f n),
+      (P n).chainComplex_condition_f R n, zero_comp, comp_zero]
 
 private lemma incoming_zero (n : ℕ) : (K R n).d (n + 1) n = 0 := by
   apply (cancel_mono (boundaryPairTopChainIso R n).inv).mp
   apply (cancel_epi ((π R n).f (n + 1))).mp
   rw [zero_comp, comp_zero, ← Category.assoc, (π R n).comm, Category.assoc]
-  change ((X n).chainComplex R).d _ n ≫ (π R n).f n ≫ decoder R n = _
-  rw [π_decoder, ← Category.assoc, ← ((X n).toNormalizedChainComplex R).comm]
+  change ((X n).chainComplex R).d _ n ≫ (π R n).f n ≫ (boundaryPairTopChainIso R n).inv = _
+  rw [quot_inv, ← Category.assoc, ← ((X n).toNormalizedChainComplex R).comm]
   rw [((X n).isZero_normalizedChainComplex_X_of_hasDimensionLT R (n + 1) (n + 1)).eq_zero_of_src
     (((X n).normalizedChainComplex R).d (n + 1) n), comp_zero, zero_comp]
 
@@ -198,15 +210,9 @@ theorem boundaryPairClassIso_hom (n : ℕ) :
   rw [liftCycles_i, Category.assoc, show e.inv ≫ (K R n).iCycles n = 𝟙 _ from e.inv_hom_id,
     Category.comp_id]
 
-/-- **Oriented facets of the standard simplex as simplices of its boundary.** For the
-standard simplicial $(n+1)$-simplex, facet $i$ omits vertex $i$ and retains the order of
-the other vertices. It is an $n$-simplex in the boundary subcomplex.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 105, for the ordered faces in the simplicial boundary formula. -/
-@[expose] def orientedBoundaryFacet {n : ℕ} (i : Fin (n + 2)) : (∂Δ[n + 1] : SSet.{u}) _⦋n⦌ :=
-  ⟨(Δ[n + 1] : SSet.{u}).δ i (objEquiv.symm (𝟙 ⦋n + 1⦌)), by
-    rw [boundary_obj_eq_univ n (n + 1)]; trivial⟩
+-- Mathlib's ordered face inclusion, evaluated at the universal simplex.
+abbrev orientedBoundaryFacet {n : ℕ} (i : Fin (n + 2)) : (∂Δ[n + 1] : SSet.{u}) _⦋n⦌ :=
+  yonedaEquiv (boundary.ι i)
 
 private abbrev facets (n : ℕ) : R ⟶ ((B.{u} (n + 1)).chainComplex R).X n :=
   ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • (B (n + 1)).ιChainComplex (orientedBoundaryFacet i)
@@ -272,11 +278,7 @@ theorem boundaryPairClassIso_hom_δ (n : ℕ) :
     rw [(term_zero_lt R (Nat.lt_succ_self n)).eq_zero_of_tgt ((K R (n + 1)).d (n + 1) n), comp_zero]
   have z := ((P (n + 1)).shortExact_chainComplexShortComplex R).δ_eq
     (n + 1) n rfl c hz y rfl (facets R n) (facets_incl R n) _ rfl
-  have lift : (K R (n + 1)).liftCycles c _ rfl h = (K R (n + 1)).liftCycles c n next hz := by
-    apply (cancel_mono ((K R (n + 1)).iCycles (n + 1))).mp
-    exact (liftCycles_i ..).trans (liftCycles_i ..).symm
-  exact (congrArg (fun a : R ⟶ (K R (n + 1)).cycles (n + 1) =>
-    a ≫ (K R (n + 1)).homologyπ (n + 1) ≫ (P (n + 1)).homologyδ R (n + 1) n) lift).trans z
+  exact z
 
 private lemma isZero_simplex_positive (n k : ℕ) : IsZero ((X.{u} n).homology R (k + 1)) := by
   let v : (X n) _⦋0⦌ := obj₀Equiv.symm (Fin.last n)
