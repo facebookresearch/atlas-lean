@@ -2,16 +2,18 @@
 
 Let $A$ be a legal orbit-finite alphabet over a countably infinite set of equality atoms, and let $L\subseteq A^*$ be a finitely supported language of finite words. There is a while program with atoms recognizing $L$ if and only if there is a nondeterministic Turing machine with atoms recognizing $L$. Recognition compares the sets of accepted words, not the running times of the two models.
 
-The two directions use different simulations. Starting from a while recognizer, choose a representation for $A$. Atom-free evaluation gives recognition of the encoded language, and the coding theorem gives an atom machine for $L$. Starting from an atom machine, the authors instead pass through $N\lambda$: first recognize $L$ in the functional language, then interpret it in the while language.
+The two directions use different simulations. From a while recognizer, the authors pass first to recognition of the encoded language and then use the coding theorem to obtain an atom machine. The first step requires the word-input and acceptance convention: the atom-free evaluator takes a represented **valuation**, not a list of letter codes as such. In the reverse direction the authors pass through $N\lambda$: first recognize $L$ in the functional language, then interpret it in the while language.
 
 ## Depends on
 
 - [Turing machines over orbit-finite alphabets](orbit-finite-turing-machines.md)
 - [While programs over equality atoms](while-programs-over-equality-atoms.md)
+- [From encoded words to while-program valuations](encoded-words-as-while-program-inputs.md)
 
 ## Proof depends on
 
 - [Bit-string representations of orbit-finite sets with atoms](bit-string-representations-of-orbit-finite-sets.md)
+- [From encoded words to while-program valuations](encoded-words-as-while-program-inputs.md)
 - [Evaluating while programs with atoms on finite representations](evaluating-while-programs-on-representations.md)
 - [Nondeterministic recognition of encoded atom words](nondeterministic-recognition-of-encoded-atom-words.md)
 - [The functional route from atom machines to while programs](functional-route-from-atom-machines-to-while-programs.md)

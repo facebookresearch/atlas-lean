@@ -12,6 +12,7 @@ Here *legal* means that $X$ and its elements, recursively, have finite support. 
 ## Proof depends on
 
 - [Single orbits of nominal sets over equality atoms](single-orbit-presentations-over-equality-atoms.md)
+- [Checking membership after permuting a represented element](membership-after-permuting-a-represented-element.md)
 
 ## Sources
 

@@ -8,7 +8,8 @@ Let $S\subseteq T$ be finite subsets of a countably infinite set of equality ato
 
 ## Proof depends on
 
-- [Least finite support of an element](../../../ComputerScience/programming-language-semantics/nominal-sets/supp.md)
+- [Least finite support under all permutations](../../../ComputerScience/programming-language-semantics/nominal-sets/perm-supp.md)
+- [Orbit bound after adding finitely many constants](../../../ComputerScience/programming-language-semantics/nominal-sets/has-at-most-orbits-add-constants.md)
 
 ## Sources
 

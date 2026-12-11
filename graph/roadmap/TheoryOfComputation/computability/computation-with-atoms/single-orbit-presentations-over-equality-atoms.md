@@ -4,11 +4,11 @@ Let $D$ be a countably infinite set of equality atoms. Let $X$ have an action of
 
 ## Depends on
 
-- [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
+- [Nominal sets for the full permutation group](../../../ComputerScience/programming-language-semantics/nominal-sets/perm-nominal-set.md)
 
 ## Proof depends on
 
-- [Least finite support of an element](../../../ComputerScience/programming-language-semantics/nominal-sets/supp.md)
+- [Least finite support under all permutations](../../../ComputerScience/programming-language-semantics/nominal-sets/perm-supp.md)
 
 ## Sources
 
