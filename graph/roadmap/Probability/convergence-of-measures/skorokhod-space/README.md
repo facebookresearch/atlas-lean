@@ -11,6 +11,7 @@ For $T>0$, the real path space $D[0,T]$ carries the [Borel $\sigma$-algebra](../
 - [Time changes on a compact interval](time-changes-on-a-compact-interval.md)
 - [Finiteness of the $J_1$ distance on real càdlàg paths](finite-j1-distance.md)
 - [The real-valued $J_1$ distance between real paths](real-j1-distance.md)
+- [A real càdlàg path has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md)
 - [The $J_1$ distance is a metric on real càdlàg paths](j1-metric-on-real-cadlag-paths.md)
 - [Sufficient criterion for relative compactness and tightness in D([0,infinity),E), finite E](sufficient-criterion-for-relative-compactness-an.md)
 - [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](tightness-in-d-via-the-modulus-w-prime.md)

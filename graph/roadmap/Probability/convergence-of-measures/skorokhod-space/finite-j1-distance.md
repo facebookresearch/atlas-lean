@@ -17,4 +17,5 @@ $$
 
 ## Sources
 
+- W. Whitt, *Stochastic-Process Limits*, Springer (2002), §12.2, Corollary 12.2.3, p. 394 (boundedness on $[0,T]$).
 - P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Wiley (1999), §12, “The Definition” and “The Skorohod Topology”; see also the 1st ed. (1968), §14, pp. 110–111, for boundedness and the identity time change.

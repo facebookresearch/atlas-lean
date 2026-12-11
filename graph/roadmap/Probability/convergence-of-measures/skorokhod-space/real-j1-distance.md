@@ -22,4 +22,6 @@ Thus $d$ is the real-valued restriction of the extended $J_1$ distance to pairs 
 
 ## Sources
 
-- P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Wiley (1999), §12, “The Definition” and “The Skorohod Topology” (on the unit interval).
+- W. Whitt, *Stochastic-Process Limits*, Springer (2002), §12.2, p. 392 (the endpoint conditions for càdlàg paths on $[0,T]$).
+- J. V. Deshmukh, R. Majumdar and V. S. Prabhu, [“Quantifying conformance using the Skorokhod metric”](https://doi.org/10.1007/s10703-016-0261-8), *Formal Methods in System Design* (2017), §§2.1–2.2, Definition 1, equation (1). Take both closed trace domains to be $[0,T]$ and the state metric to be absolute difference.
+- P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Wiley (1999), §12, “The Definition” and “The Skorohod Topology” (unit interval).
