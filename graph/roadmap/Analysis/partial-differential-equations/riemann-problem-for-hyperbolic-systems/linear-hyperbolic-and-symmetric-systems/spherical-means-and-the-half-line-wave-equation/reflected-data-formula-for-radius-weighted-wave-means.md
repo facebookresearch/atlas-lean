@@ -1,6 +1,6 @@
 # Reflected data formula for radius-weighted wave means
 
-Let $u$ be a real classical solution of the unit-speed wave equation $u_{tt}=\sum_{j=1}^3\partial_{x_j}^2u$ on $\mathbb R^3\times(0,\infty)$. It is twice continuously differentiable there, with classical initial traces $u(\cdot,0)=g$ and $u_t(\cdot,0)=h$ (right time derivative). Fix $x\in\mathbb R^3$. For $s>0$ let $M_s f(x)$ be the integral of $f$ over $\partial B(x,s)$ with respect to surface area, divided by $4\pi s^2$. Form the two profiles
+Let $u$ be a real $C^2$ solution of $u_{tt}=\sum_{j=1}^3\partial_{x_j}^2u$ on $\mathbb R^3\times(0,\infty)$. Assume $u$ and $u_t$ extend continuously to $\mathbb R^3\times[0,\infty)$, with initial values $u(\cdot,0)=g$ and $u_t(\cdot,0)=h$; the initial time derivative is from the right. Fix $x\in\mathbb R^3$. For $s>0$ let $M_s f(x)$ be the integral of $f$ over $\partial B(x,s)$ with respect to surface area, divided by $4\pi s^2$. Form the two profiles
 
 $$
 A(s)=sM_s g(x),\qquad B(s)=sM_s h(x),\qquad A(0)=B(0)=0,

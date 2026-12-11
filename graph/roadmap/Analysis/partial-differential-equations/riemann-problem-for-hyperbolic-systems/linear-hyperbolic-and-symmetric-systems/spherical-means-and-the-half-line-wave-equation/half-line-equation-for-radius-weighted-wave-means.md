@@ -1,6 +1,6 @@
 # Half-line equation for radius-weighted wave means
 
-Let $u$ be a real classical solution of the unit-speed wave equation in $\mathbb R^3\times(0,\infty)$: it is twice continuously differentiable there and satisfies $u_{tt}=\sum_{j=1}^3\partial_{x_j}^2u$. Its classical initial traces are the displacement $u(\cdot,0)=g$ and the velocity $u_t(\cdot,0)=h$, with the time derivative at zero taken from the right.
+Let $u$ be a real $C^2$ solution of $u_{tt}=\sum_{j=1}^3\partial_{x_j}^2u$ on $\mathbb R^3\times(0,\infty)$. Assume $u$ and $u_t$ extend continuously to $\mathbb R^3\times[0,\infty)$, with initial values $u(\cdot,0)=g$ and $u_t(\cdot,0)=h$; the initial time derivative is from the right.
 
 Fix any $x\in\mathbb R^3$. For $r>0$, write $S_r(x)=\partial B(x,r)$ and use the surface-area mean
 
@@ -32,7 +32,7 @@ At the endpoint it extends by $W(0,t)=0$ for $t>0$. The unweighted value at the 
 
 - [Limit of averages over shrinking spheres](limit-of-averages-over-shrinking-spheres.md)
 - [Product rule for partial derivatives](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
-- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): At time zero, continuity of the extended $u_t$ on a compact sphere times a short closed time interval bounds the right difference quotients, giving $W_t(r,0)=rM_r h(x)$.
 
 ## Expansion
 
