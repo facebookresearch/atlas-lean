@@ -1076,7 +1076,7 @@ This answers Problem 184 of the Scottish Book, posed by S. Saks. A. Eremenko's p
 version 1, read 10 December 2026) reproduces the entry and proves the inequality at a point for
 subharmonic functions in the usual sense whose first partial derivatives exist on the two
 coordinate lines through the point and whose pure second partial derivatives exist at it. The
-case of a circle on which $\varphi$ is not integrable, whose average is taken to be $0$ above, is
+case of a circle on which $\varphi$ is not integrable, whose average is taken to be $0$ in the definition of subharmonic used here, is
 derived here.
 
 Source: A. Eremenko, A problem of Stanislaw Saks, Mat. Stud. 52 (2019), no. 2, 173–175,
