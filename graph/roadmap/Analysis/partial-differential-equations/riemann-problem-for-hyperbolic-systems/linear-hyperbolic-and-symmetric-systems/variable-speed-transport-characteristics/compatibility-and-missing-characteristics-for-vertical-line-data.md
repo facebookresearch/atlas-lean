@@ -6,7 +6,7 @@ $$
  u(x,t)=F(x-t^2/2),\qquad g(t)=F(-t^2/2)
 $$
 
-for a $C^1$ function $F$. In particular, if $g(t)\ne g(-t)$ for any $t$, there is no such solution. Even when the data are compatible with a solution, they do not determine it on $x>t^2/2$: the characteristics there do not meet the data line.
+for a $C^1$ function $F$. In particular, if $g(t)\ne g(-t)$ for some $t$, there is no such solution. Even when the data are compatible with a solution, they do not determine it on $x>t^2/2$: the characteristics there do not meet the data line.
 
 ## Depends on
 
