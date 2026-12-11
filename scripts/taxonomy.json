@@ -23332,6 +23332,7 @@
   "MathlibExt/Probability/DirichletProcessConjugacy": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
   "MathlibExt/Probability/DirichletProcessMarginals": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
   "MathlibExt/Probability/DirichletProcessMoments": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
+  "MathlibExt/Probability/DiscreteGFFGreenCovariance": {"to": "Probability/random-fields", "title": "Discrete and continuum Gaussian free field", "folder": "gaussian-free-field"},
   "MathlibExt/Probability/DiscreteLogConcaveSelfConvolution": {"to": "Probability/distributions/discrete", "title": "Convolution of discrete log-concave distributions"},
   "MathlibExt/Probability/DistributionDistinguishing": {"to": "Probability/foundations", "title": "Distributional Problems and Rewinding"},
   "MathlibExt/Probability/DistributionalTransform": {"to": "Probability/distributions/distribution-functions", "title": "Distributional transform"},

@@ -17,3 +17,4 @@ Discrete Gaussian free field on finite graphs with Dirichlet boundary, Green-fun
 - [Conformal invariance of the continuum GFF](continuum-gff-conformal-invariance.md)
 - [Domain Markov property of the continuum GFF](continuum-gff-domain-markov-property.md)
 - [Scaling limit of the discrete Gaussian free field to the continuum GFF](dgff-scaling-limit-to-continuum-gff.md)
+- [Green-function covariance of the discrete Gaussian free field](covariance-eq-green.md)
