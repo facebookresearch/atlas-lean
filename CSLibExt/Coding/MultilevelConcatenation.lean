@@ -37,7 +37,8 @@ tuple of level symbols to $T$ coordinates over $F$, giving a word of length $nT$
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198 (encoder and linearity). -/
+version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198 (encoder and linearity for coordinate
+spaces over a finite field). -/
 @[expose] public def encode : (∀ i, M i) →ₗ[F] (Fin n × Fin T → F) where
   toFun m p := inner (fun i ↦ outer i (m i) p.1) p.2
   map_add' x y := by
@@ -69,7 +70,9 @@ with real division interpreted as zero at length zero.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198. -/
+version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198 (dimension and rate for
+finite-field codes of positive length; the zero-length division convention is not part of the
+exercise). -/
 public theorem finrank_rate [∀ i, FiniteDimensional F (M i)]
     (ho : ∀ i, Function.Injective (outer i)) (hi : Function.Injective inner) :
     finrank F (encode outer inner).range = ∑ i, finrank F (M i) ∧
@@ -87,7 +90,8 @@ $R=(s/T)\sum_i w_i R_i$ and $1-R≤1-s/T+\sum_i w_i(1-R_i)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198 (rates and redundancies). -/
+version of August 26, 2025, §10.5, Exercise 10.12(1), pp. 197–198 (rate and redundancy formulas for
+finite-field codes). -/
 public theorem weighted_rate [∀ i, FiniteDimensional F (M i)] [∀ i, FiniteDimensional F (A i)]
     (hc : 0 < c) (hn : 0 < n) (hT : 0 < T) (ht : ∀ i, 0 < finrank F (A i))
     (ho : ∀ i, Function.Injective (outer i)) (hi : Function.Injective inner) :
@@ -136,7 +140,8 @@ whose coordinates at all levels strictly before $i$ vanish.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198 (inner distance profile). -/
+version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198 (zero-prefix subcodes for coordinate
+spaces over a finite field). -/
 @[expose] public def tailCode (i : Fin c) : LinearCode F (Fin T) :=
   Submodule.map inner (⨅ j : {j : Fin c // j < i}, LinearMap.ker (LinearMap.proj j.val))
 
@@ -151,7 +156,8 @@ obtained with all inputs before $j$ zero can also be obtained with all inputs be
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12, p. 198 (inner subcodes). -/
+version of August 26, 2025, §10.5, Exercise 10.12, p. 198 (defines the finite-field zero-prefix
+subcodes; their inclusion is proved here). -/
 public theorem tailCode_antitone : Antitone (tailCode inner) := by
   intro i j hij w hw
   obtain ⟨v, hv, rfl⟩ := hw
@@ -170,7 +176,9 @@ image of multilevel concatenation has minimum distance at least $\min_{i<c} D_i 
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(3), pp. 197–198 (lower bound). -/
+version of August 26, 2025, §10.5, Exercise 10.12(3), pp. 197–198 (part (3) asks for equality; its
+hint gives a relative-distance lower bound over a finite field. The statement here gives the lower
+bound in absolute distance). -/
 public theorem designedDistance [DecidableEq F] [∀ i, DecidableEq (A i)] (hc : 0 < c)
     (D d : Fin c → ℕ) (hi : Function.Injective inner)
     (ho : ∀ i m, m ≠ 0 → D i ≤ hammingNorm (outer i m))
