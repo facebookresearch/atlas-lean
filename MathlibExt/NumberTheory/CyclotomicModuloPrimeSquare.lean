@@ -75,7 +75,7 @@ private lemma vanishes {f : (R p)[X]} (hf : f ∣ cyclotomic p (R p)) (hn : ¬Is
 For a prime $p$, the polynomial $1+X+\cdots+X^{p-1}$ is irreducible over the ring
 $\mathbb Z/p^2\mathbb Z$: it is not a unit, and in every factorization one factor is a unit.
 
-Source: K. Kedlaya, MIT 18.786, spring 2006, problem set 3, problem 5, p. 1,
+Source: posed as an exercise in K. Kedlaya, MIT 18.786, spring 2006, problem set 3, problem 5, p. 1,
 <https://kskedlaya.org/18.786/ps03.pdf>. The proof over the nonreduced ring is derived here. -/
 public theorem irreducible_cyclotomic_mod_prime_square (p : ℕ) [Fact p.Prime] :
     Irreducible (cyclotomic p (ZMod (p ^ 2))) := by
