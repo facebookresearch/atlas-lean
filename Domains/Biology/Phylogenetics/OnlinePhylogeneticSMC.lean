@@ -104,7 +104,8 @@ theorem card_div_effectiveSampleSize_eq_one_add_relativeVariance {k : ℕ} (w : 
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
   rw [hc, effectiveSampleSize, div_div_eq_mul_div, hsum]
-  field_simp [hm, hk'] <;> ring
+  field_simp [hm, hk']
+  ring
 
 /-- For parent map `ρ`, unnormalized parent and child posterior densities `u,v`, and proposal
 factor `q`, the incremental weight at child `t` is `v(t)/(u(ρ(t)) q(ρ(t),t))`.
@@ -145,9 +146,9 @@ theorem particleMean_weight_eq_sum_div_ess {T : Type*} {k : ℕ} (w : T → ℝ)
   simp only [particleMean, effectiveSampleSize, ← sq, div_div_eq_mul_div]
   by_cases h : (∑ i, w (x i)) = 0
   · simp [h]
-  · field_simp [h] <;> ring
+  · field_simp [h]
 
-/-- At a topology with prior-times-likelihood `u` on a measured tree space `(T,μ)`, the
+/-- For prior-times-likelihood `u` on a measured tree space `(T,μ)`, the
 normalized density is `u / ∫ u dμ`. It describes a posterior if `u` is nonnegative and
 integrable with positive integral. A zero normalizer gives zero, not a probability law.
 
@@ -185,13 +186,11 @@ theorem inverseEssFraction_tendsto_of_moments {I : Type*} {l : Filter I} {K : I 
     Tendsto (fun m ↦ (K m : ℝ) / effectiveSampleSize (w m)) l (𝓝 (b / a ^ 2)) := by
   apply (h₂.div (h₁.pow 2) (pow_ne_zero _ ha)).congr
   intro m
-  dsimp only
-  rw [effectiveSampleSize, div_div_eq_mul_div]
+  simp only [effectiveSampleSize, div_pow, div_div_eq_mul_div]
+  congr 1
   by_cases hk : (K m : ℝ) = 0
   · simp [hk]
-  by_cases hs : (∑ i, w m i) = 0
-  · simp [hs]
-  · field_simp [hk, hs] <;> ring
+  · rw [sq, ← mul_assoc, div_mul_cancel₀ _ hk, mul_comm]
 
 /-- For parent and child reference measures `μ,ν`, assume that the raw child target vanishes
 `ν`-almost everywhere where the raw parent/proposal product does. Integrating the weight
