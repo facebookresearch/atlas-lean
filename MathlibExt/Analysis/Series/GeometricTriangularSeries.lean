@@ -27,8 +27,8 @@ namespace Real.GeometricTriangularSeries
 column indices $k,m$, the real entry $a_{k,m}$ is $1$ on the diagonal, $-(1/2)^{m-k}$ if
 $k<m$, and $0$ if $k>m$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.1, p. 161,
-https://www.jirka.org/ra/. The two indices are shifted together to start at zero. -/
+Source: The array is specified in Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.1,
+p. 161, https://www.jirka.org/ra/. Both indices are shifted to start at zero. -/
 noncomputable def entry (k m : ℕ) : ℝ :=
   if k = m then 1 else if k < m then -(1 / 2 : ℝ) ^ (m - k) else 0
 
@@ -53,8 +53,9 @@ private lemma row_prefix (k : ℕ) : ∑ m ∈ range (k + 1), entry k m = 1 := b
 $a_{k,k}=1$, $a_{k,m}=-(1/2)^{m-k}$ for $k<m$ and $a_{k,m}=0$ for $k>m$, each row
 $k\ge0$ satisfies $\sum_{m\ge0}a_{k,m}=0$ and $\sum_{m\ge0}|a_{k,m}|=2$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.1(a,d), p. 161,
-https://www.jirka.org/ra/. The numerical values are computed here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.1(a,d), p. 161, https://www.jirka.org/ra/. The numerical values are derived
+here. -/
 theorem row_sums (k : ℕ) : HasSum (entry k) 0 ∧ HasSum (fun m ↦ |entry k m|) 2 := by
   have hpre : ∑ m ∈ range (k + 1), |entry k m| = 1 := by
     rw [sum_range_succ, sum_eq_zero (fun m hm ↦ ?_)]
@@ -85,8 +86,9 @@ on the diagonal, $-(1/2)^{m-k}$ above it ($k<m$), and $0$ below it, with indices
 zero. For every $m\ge0$, the column sums are $\sum_{k\ge0}a_{k,m}=2^{-m}$ and
 $\sum_{k\ge0}|a_{k,m}|=2-2^{-m}$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.1(b,e), p. 161,
-https://www.jirka.org/ra/. The values are computed here after shifting both indices by one. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.1(b,e), p. 161, https://www.jirka.org/ra/. The values are derived here
+after shifting both indices by one. -/
 theorem column_sums (m : ℕ) : HasSum (fun k ↦ entry k m) ((1 / 2 : ℝ) ^ m) ∧
     HasSum (fun k ↦ |entry k m|) (2 - (1 / 2 : ℝ) ^ m) := by
   have hout {k : ℕ} (hk : k ∉ range (m + 1)) : entry k m = 0 := by
@@ -114,8 +116,9 @@ when $k=m$, $-(1/2)^{m-k}$ when $k<m$, and zero otherwise, for $k,m\ge0$. Summin
 individual row sums gives $\sum_k(\sum_m a_{k,m})=0$, whereas summing the column sums gives
 $\sum_m(\sum_k a_{k,m})=2$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.1(d,e), p. 161,
-https://www.jirka.org/ra/. The exercise asks for both orders; their values are computed here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.1(d,e), p. 161, https://www.jirka.org/ra/. The exercise asks for both
+orders; their values are derived here. -/
 theorem iterated_sums : HasSum (fun k ↦ ∑' m, entry k m) 0 ∧
     HasSum (fun m ↦ ∑' k, entry k m) 2 := by
   constructor
@@ -127,9 +130,9 @@ entries $1$, entries $-(1/2)^{m-k}$ for $k<m$, and zero below the diagonal, the 
 $\sum_{k=0}^{N-1}\sum_{m\ge0}|a_{k,m}|$ tend to $+\infty$. The family of absolute values
 indexed by all ordered pairs of nonnegative integers is not summable.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.1(c), p. 161,
-https://www.jirka.org/ra/. The outer divergence answers (c); nonsummability over the
-product index set is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
+§11.3, Exercise 11.3.1(c), p. 161, https://www.jirka.org/ra/. The outer divergence answers (c);
+nonsummability over the product index set is derived here. -/
 theorem absolute_sums_diverge : Tendsto (fun N ↦ ∑ i ∈ range N, ∑' j, |entry i j|) atTop atTop ∧
     ¬ Summable (fun p : ℕ × ℕ ↦ |entry p.1 p.2|) := by
   constructor
