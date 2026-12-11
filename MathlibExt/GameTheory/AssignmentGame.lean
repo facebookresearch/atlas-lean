@@ -32,7 +32,9 @@ matched pair splits its value between a nonnegative buyer utility and a nonnegat
 every unmatched agent gets zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Definition 17.5.1. -/
+authors’ version of 13 December 2016, Definition 17.5.1, p. 306, for the split and zero payments to
+unmatched agents. The book assumes nonnegative values (§17.1, p. 299); the outcome predicate
+is defined here for arbitrary real values, retaining nonnegative utilities and prices. -/
 structure Outcome (v : ι → ι → ℝ) (M : ι → Finset ι) (u p : ι → ℝ) : Prop where
   matching : IsMatching M
   buyer_nonneg : ∀ i, 0 ≤ u i
@@ -123,7 +125,9 @@ cover whose total $\sum_i u_i + \sum_j p_j$ is at most that of every cover. The 
 given outcome does not use the signs of the values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Proposition 17.5.2. -/
+authors’ version of 13 December 2016, Proposition 17.5.2, p. 306, for nonnegative values and zero
+outside options. The observation that the equivalence proof for a given outcome need not use
+the sign of the values is ours; the theorem stated here retains the sign hypothesis. -/
 theorem stable_iff {v : ι → ι → ℝ} (_hv : ∀ i j, 0 ≤ v i j) {M : ι → Finset ι} {u p : ι → ℝ}
     (ho : Outcome v M u p) :
     Stable v u p ↔ MaximumMatching v M ∧ MinimumCover v u p := by
