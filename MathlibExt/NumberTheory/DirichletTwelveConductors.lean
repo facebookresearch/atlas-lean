@@ -61,7 +61,8 @@ private lemma covered (χ : D) : ∃ j, χ = row j := by
 
 private def works (j : Fin 4) (d : ℕ) :=
   ∀ x : F, x.val.Coprime 12 → x.val % d = 1 % d → v j x = 1
-private instance (j : Fin 4) (d : ℕ) : Decidable (works j d) := by unfold works; infer_instance
+private instance dtcInst1 (j : Fin 4) (d : ℕ) : Decidable (works j d) :=
+  by unfold works; infer_instance
 private lemma fac (j : Fin 4) {d : ℕ} (hd : d ∣ 12) : (row j).FactorsThrough d ↔ works j d := by
   rw [factorsThrough_iff_ker_unitsMap hd]
   have he (u : Fˣ) : u ∈ (ZMod.unitsMap hd).ker ↔ (u.val.val % d) = 1 % d := by
