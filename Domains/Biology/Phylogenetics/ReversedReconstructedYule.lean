@@ -679,6 +679,172 @@ theorem pendant_density (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht 
   field_simp [p.hr.ne', (p.denom_pos ht).ne']
   ring
 
+/-! ### Exponential spacings of the actual ordered lineage thresholds -/
+
+private def prefix {n : ℕ} (w : Fin n → ℝ) (i : Fin n) : ℝ := ∑ j ∈ Finset.Iic i, w j
+
+private def gap {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : ℝ :=
+  x i - if h : i.val = 0 then 0 else x ⟨i.val - 1, by omega⟩
+
+private lemma gap_prefix {n : ℕ} (w : Fin n → ℝ) (i : Fin n) : gap (prefix w) i = w i := by
+  classical
+  have hi : Finset.Iic i = insert i (Finset.Iio i) := by ext j; simp [le_iff_lt_or_eq, or_comm]
+  rw [gap, prefix, hi, sum_insert (by simp)]
+  split_ifs with h
+  · have he : Finset.Iio i = ∅ := by ext j; simp [Fin.lt_def, h]
+    simp [he]
+  · have he : Finset.Iic (⟨i.val - 1, by omega⟩ : Fin n) = Finset.Iio i := by
+      ext j
+      simp only [Finset.mem_Iic, Finset.mem_Iio, Fin.le_def, Fin.lt_def]
+      omega
+    simp [prefix, he]
+
+private lemma gap_eq_iff {n : ℕ} {x y : Fin n → ℝ} : gap x = gap y ↔ x = y := by
+  refine ⟨fun h => funext fun i => ?_, congrArg gap⟩
+  cases n with
+  | zero => exact Fin.elim0 i
+  | succ n =>
+    induction i using Fin.induction with
+    | zero => simpa [gap] using congrFun h 0
+    | succ i ih =>
+      have e := congrFun h i.succ
+      simpa [gap, Fin.val_succ, ih] using e
+
+private lemma gap_sub {n : ℕ} (x y : Fin n → ℝ) (i : Fin n) :
+    gap (fun j => x j - y j) i = gap x i - gap y i := by
+  simp only [gap]
+  split_ifs <;> ring
+
+private lemma gaps_pos {n : ℕ} (x : Fin n → ℝ) :
+    (∀ i, 0 < gap x i) ↔ (∀ i, 0 < x i) ∧ StrictMono x := by
+  cases n with
+  | zero => simp [StrictMono]
+  | succ n =>
+    have h0 : gap x 0 = x 0 := by simp [gap]
+    have hs (i : Fin n) : gap x i.succ = x i.succ - x i.castSucc := by
+      simp [gap, Fin.val_succ]
+    constructor
+    · intro h
+      have hm := Fin.strictMono_iff_lt_succ.mpr (fun i => sub_pos.mp ((hs i) ▸ h i.succ))
+      exact ⟨fun i => (h0 ▸ h 0).trans_le (hm.monotone (Fin.zero_le i)), hm⟩
+    · rintro ⟨hp, hm⟩ i
+      refine Fin.cases (h0 ▸ hp 0) (fun j => ?_) i
+      rw [hs, sub_pos]
+      exact Fin.strictMono_iff_lt_succ.mp hm j
+
+private lemma sum_prefix {n : ℕ} (w : Fin n → ℝ) :
+    ∑ i, prefix w i = ∑ j, ((n - j.val : ℕ) : ℝ) * w j := by
+  classical
+  have hI (i : Fin n) : Finset.Iic i = univ.filter (fun j => j ≤ i) := by ext; simp
+  simp_rw [prefix, hI, Finset.sum_filter]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← Finset.sum_filter]
+  have h : (Finset.univ.filter fun i : Fin n => j ≤ i) = Finset.Ici j := by ext; simp
+  simp [h, Fin.card_Ici, nsmul_eq_mul]
+
+private lemma exp_tail {r : ℝ} (hr : 0 < r) (t : ℝ) :
+    (expMeasure r).real (Ioi t) = exp (-(r * max 0 t)) := by
+  let := isProbabilityMeasure_expMeasure hr
+  rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+    cdf_expMeasure_eq hr]
+  by_cases h : 0 ≤ t
+  · simp [h, max_eq_right h]
+  · simp [h, max_eq_left (le_of_not_ge h)]
+
+private lemma residual_shift {a : ℝ} (ha : 0 ≤ a) :
+    ((expMeasure 1).restrict (Ioi a)).map (fun x => x - a) =
+      ENNReal.ofReal (exp (-a)) • expMeasure 1 := by
+  let c := ENNReal.ofReal (exp (-a))
+  let μ := expMeasure 1
+  have : IsFiniteMeasure (c • μ) := μ.smul_finite ENNReal.ofReal_ne_top
+  change ((μ.restrict (Ioi a)).map _) = c • μ
+  apply Measure.ext_of_Iic
+  intro t
+  apply (measureReal_eq_measureReal_iff (by finiteness) (by finiteness)).mp
+  rw [map_measureReal_apply (by fun_prop) measurableSet_Iic,
+    measureReal_restrict_apply (by fun_prop), measureReal_ennreal_smul_apply,
+    ENNReal.toReal_ofReal (exp_pos _).le]
+  by_cases h : 0 ≤ t
+  · have he : (fun x : ℝ => x - a) ⁻¹' Iic t ∩ Ioi a = Iic (a + t) \ Iic a := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Iic, Set.mem_Ioi, Set.mem_sdiff]
+      constructor <;> rintro ⟨_, _⟩ <;> constructor <;> linarith
+    rw [he, measureReal_sdiff (Set.Iic_subset_Iic.mpr (by linarith)) measurableSet_Iic]
+    simp only [μ, ← cdf_eq_real, cdf_expMeasure_eq zero_lt_one, ite_eq_left ha, ite_eq_left h,
+      ite_eq_left (add_nonneg ha h), one_mul, neg_add, exp_add]
+    ring
+  · have he : (fun x : ℝ => x - a) ⁻¹' Iic t ∩ Ioi a = ∅ := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Iic, Set.mem_Ioi,
+        Set.notMem_empty, iff_false]
+      rintro ⟨_, _⟩
+      linarith
+    simp [he, μ, ← cdf_eq_real, cdf_expMeasure_eq zero_lt_one, h]
+
+private lemma joint_residual_shift {n : ℕ} (b : Fin n → ℝ) (hb : ∀ i, 0 ≤ b i) :
+    ((thresholdLaw n).restrict (Set.univ.pi fun i => Ioi (b i))).map
+      (fun x i => x i - b i) = (∏ i, ENNReal.ofReal (exp (-b i))) • thresholdLaw n := by
+  unfold thresholdLaw
+  rw [Measure.restrict_pi_pi, Measure.pi_map_pi (fun i => (by fun_prop :
+    Measurable (fun x : ℝ => x - b i)).aemeasurable)]
+  simp_rw [residual_shift (hb _)]
+  have (i : Fin n) : IsFiniteMeasure (ENNReal.ofReal (exp (-b i)) • expMeasure 1) :=
+    (expMeasure 1).smul_finite ENNReal.ofReal_ne_top
+  apply Measure.pi_eq
+  intro s _
+  simp only [Measure.smul_apply, Measure.pi_pi, smul_eq_mul, Finset.prod_mul_distrib]
+
+private def chamber {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n → ℝ) : Set (Fin n → ℝ) :=
+  {z | ∀ i, a i < gap (z ∘ σ) i}
+
+private lemma measurable_chamber {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n → ℝ) :
+    MeasurableSet (chamber σ a) := by
+  unfold chamber
+  rw [setOf_forall]
+  apply MeasurableSet.iInter
+  intro i
+  unfold gap
+  split_ifs <;> exact measurableSet_lt measurable_const (by fun_prop)
+
+private lemma chamber_sort {n : ℕ} {σ : Equiv.Perm (Fin n)} {a z : Fin n → ℝ}
+    (ha : ∀ i, 0 ≤ a i) (hz : z ∈ chamber σ a) : σ = Tuple.sort z := by
+  have hm := ((gaps_pos _).1 (fun i => (ha i).trans_lt (hz i))).2
+  refine Tuple.eq_sort_iff.mpr ⟨hm.monotone, fun i j _ he => ?_⟩
+  exact le_of_eq (congrArg σ (hm.injective he))
+
+private lemma chamber_mass {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i) :
+    thresholdLaw n (chamber σ a) =
+      ENNReal.ofReal (exp (-(∑ i, ((n - i.val : ℕ) : ℝ) * a i))) * thresholdLaw n (chamber σ 0) := by
+  let b := prefix a ∘ σ.symm
+  have hb (i : Fin n) : 0 ≤ b i := Finset.sum_nonneg fun j _ => ha j
+  have he (z : Fin n → ℝ) (i : Fin n) :
+      gap ((fun j => z j - b j) ∘ σ) i = gap (z ∘ σ) i - a i := by
+    change gap (fun k => z (σ k) - prefix a (σ.symm (σ k))) i = _
+    simp only [Equiv.symm_apply_apply, gap_sub, gap_prefix]
+  have hset : (fun z i => z i - b i) ⁻¹' chamber σ 0 ∩ (Set.univ.pi fun i => Ioi (b i)) =
+      chamber σ a := by
+    ext z
+    constructor
+    · rintro ⟨hz, _⟩ i
+      have h := hz i
+      simpa only [he, Pi.zero_apply, sub_pos] using h
+    · intro hz
+      have hpos : ∀ i, 0 < gap ((fun j => z j - b j) ∘ σ) i := fun i => by
+        rw [he, sub_pos]
+        exact hz i
+      refine ⟨hpos, Set.mem_univ_pi.mpr (fun i => ?_)⟩
+      simpa [Function.comp_def] using sub_pos.mp (((gaps_pos _).1 hpos).1 (σ.symm i))
+  have H := congrArg (fun M : Measure (Fin n → ℝ) => M (chamber σ 0)) (joint_residual_shift b hb)
+  rw [Measure.map_apply (by fun_prop) (measurable_chamber σ 0),
+    Measure.restrict_apply ((by fun_prop : Measurable (fun (z : Fin n → ℝ) i => z i - b i))
+      (measurable_chamber σ 0)), hset, Measure.smul_apply, smul_eq_mul] at H
+  rw [H, ← ENNReal.ofReal_prod_of_nonneg (fun _ _ => (exp_pos _).le), ← Real.exp_sum,
+    Finset.sum_neg_distrib]
+  congr 3
+  exact (Equiv.sum_comp σ.symm (prefix a)).trans (sum_prefix a)
+
 end Phylogenetics.Reconstructed
 
 end
