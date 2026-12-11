@@ -59,8 +59,11 @@ where `s₁` and `s₂` are the nonnegative square roots, and `a = s₂ / s₁`.
 As `t → ∞`, `2 * Phi(-t) = Phi(-t + log(2)/t + r(t))` eventually for a remainder
 `r(t) = o(1/t)`. The same remainder gives the eventual strict upper bound
 `probit (zeta m) < -h + log(2)/h + r(h)`. Thus `probit (zeta m) / √m` tends to
-`-(mu₁ - mu₂) / √v` as `m → ∞`. The extension to `s₂ = 0` and the quantitative limit statement
-are derived from the Gaussian bounds. Values at `m = 0` are immaterial to the limits.
+`-(mu₁ - mu₂) / √v` as `m → ∞`. The source does not prove the case `s₂ = 0`: it restricts its
+bounds to `a > 0` (Appendix A, after (A15)). When `s₂ = 0`, the alternative scores agree almost
+surely and `zeta m = Phi(-h)`. The source also does not prove the limit of `probit (zeta m) / √m`;
+its remark after Theorem 1 describes linear decline as suggested by the bounds. Values at `m = 0`
+are immaterial to the limits.
 
 These conclusions apply to the exact Gaussian law, not to general finite or asymptotic samples
 of i.i.d. scores. The moment-matched approximation from Eq. (6) is the separate proxy
