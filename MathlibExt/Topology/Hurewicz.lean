@@ -73,6 +73,12 @@ inverse: on a cycle `z` the composite is `z - c(∂z) = z` modulo `B₁`, where 
 map sending a point `y` to `⟨c_y⟩`.
 
 `H₁` is computed as cycles modulo boundaries through `ShortComplex.abHomologyIso`.
+
+## References
+
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.A,
+  Theorem 2A.1 and its proof, pp. 166–168. Page numbers here are those of that edition.
 -/
 
 namespace MathlibExt.Topology.HurewiczWanted
@@ -778,3 +784,144 @@ public theorem hurewicz_h1_abelianization
 end Topology.Hurewicz
 
 end MathlibExt.Topology.HurewiczWanted
+
+namespace AlgebraicTopology
+
+open MathlibExt.Topology.HurewiczWanted.Topology.Hurewicz
+open CategoryTheory Opposite Convexity
+open scoped Simplicial
+
+variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- **The degree-one Hurewicz homomorphism assigns a homology class to a loop.**
+For a topological space $X$ and $x\in X$, a loop at $x$ defines an integral singular one-cycle.
+Taking its class gives a homomorphism $h_x:\pi_1(X,x)\to H_1(X;\mathbb Z)$, with loop
+concatenation corresponding to addition. No path-connectedness assumption is needed.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, p. 166. -/
+public noncomputable def loopHurewicz (x : X) :
+    FundamentalGroup X x →* Multiplicative (IntegralHomology 1 X : Type) :=
+  MonoidHom.mk' (fun g => Multiplicative.ofAdd ((homologyIso X).inv (h₁ x g))) fun a b => by
+    change (homologyIso X).inv (h₁ x (a * b)) = _
+    rw [h₁_mul]
+    exact (homologyIso X).inv.hom.map_add _ _
+
+/-- **A based loop gives an integral singular one-cycle.** Let $X$ be a topological space,
+$x\in X$, and $\gamma$ a loop at $x$. The singular $1$-simplex parametrized by $\gamma$,
+taken with coefficient $1$, defines an integral one-cycle in $X$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, p. 166. -/
+public noncomputable def loopCycle {x : X} (γ : Path x x) :
+    (((singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)).obj
+      (TopCat.of X)).cycles 1 :=
+  ((K X).cyclesIsoSc' 2 1 0 (by simp) (by simp)).inv
+    ((SC X).abCyclesIso.inv ⟨gen (pathSimplex γ), cycle_loop x γ⟩)
+
+public theorem loopCycle_chain {x : X} (γ : Path x x) :
+    let T := TopCat.toSSet.obj (TopCat.of X)
+    let σ := ((TopCat.of X).toSSetObjEquiv (op ⦋1⦌)).symm
+      (γ.toContinuousMap.comp ⟨StdSimplex.homeomorphI, StdSimplex.homeomorphI.continuous⟩)
+    ((T.chainComplex (AddCommGrpCat.of ℤ)).iCycles 1) (loopCycle γ) =
+      T.ιChainComplex (R := AddCommGrpCat.of ℤ) σ (1 : ℤ) := by
+  let z : (SC X).g.hom.ker := ⟨gen (pathSimplex γ), cycle_loop x γ⟩
+  exact (ConcreteCategory.congr_hom ((K X).cyclesIsoSc'_inv_iCycles 2 1 0 (by simp) (by simp))
+    ((SC X).abCyclesIso.inv z)).trans ((SC X).abCyclesIso_inv_apply_iCycles z)
+
+@[simp] public theorem loopHurewicz_fromPath {x : X} (γ : Path x x) :
+    (loopHurewicz x (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ))).toAdd =
+      ((((singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)).obj
+        (TopCat.of X)).homologyπ 1) (loopCycle γ) := by
+  let S := SC X
+  let z : S.g.hom.ker := ⟨gen (pathSimplex γ), cycle_loop x γ⟩
+  let d := S.abLeftHomologyData
+  let e := (K X).homologyIsoSc' 2 1 0 (by simp) (by simp)
+  have h := ConcreteCategory.congr_hom d.π_comp_homologyIso_inv z
+  have h' := ConcreteCategory.congr_hom ((K X).π_homologyIsoSc'_inv 2 1 0 (by simp) (by simp))
+    (S.abCyclesIso.inv z)
+  exact (congrArg (fun t => e.inv t) h).trans h'
+
+private noncomputable def loopAbelianizationEquiv [PathConnectedSpace X] (x : X) :
+    Additive (Group.Abelianization (FundamentalGroup X x)) ≃+ (IntegralHomology 1 X : Type) :=
+  (hurewiczEquiv x).trans (homologyIso X).addCommGroupIsoToAddEquiv.symm
+
+private theorem loopAbelianizationEquiv_of [PathConnectedSpace X] (x : X)
+    (g : FundamentalGroup X x) :
+    loopAbelianizationEquiv x (Additive.ofMul (Group.Abelianization.of g)) =
+      (loopHurewicz x g).toAdd := rfl
+
+/-- **The loop homomorphism is surjective with kernel the commutator subgroup.**
+Let $X$ be a path-connected topological space and $x\in X$. Every integral first homology class
+is the class of a loop at $x$, and a based loop has zero homology class exactly when its class
+in $\pi_1(X,x)$ belongs to the commutator subgroup.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, pp. 166–168. -/
+public theorem loopHurewicz_surjective_ker [PathConnectedSpace X] (x : X) :
+    Function.Surjective (loopHurewicz x) ∧
+      (loopHurewicz x).ker = commutator (FundamentalGroup X x) := by
+  let e := loopAbelianizationEquiv x
+  have fac (g : FundamentalGroup X x) := (loopAbelianizationEquiv_of x g).symm
+  constructor
+  · intro z
+    obtain ⟨a, ha⟩ := e.surjective z.toAdd
+    obtain ⟨g, hg⟩ := Group.Abelianization.surjective_of _ a.toMul
+    exact ⟨g, Multiplicative.toAdd.injective ((fac g).trans
+      ((congrArg (fun b => e (Additive.ofMul b)) hg).trans ha))⟩
+  · rw [← Group.Abelianization.ker_of]
+    ext g
+    change (loopHurewicz x g).toAdd = 0 ↔ Additive.ofMul (Group.Abelianization.of g) = 0
+    rw [fac, map_eq_zero_iff e e.injective]
+
+/-- **Abelian loop invariants factor uniquely through first homology.** Let $X$ be a
+path-connected topological space, $x\in X$, and $A$ an abelian group. Each homomorphism
+$k:\pi_1(X,x)\to A$ factors uniquely as $\ell\circ h_x$, where $h_x$ sends loops to their
+integral homology classes and $\ell:H_1(X;\mathbb Z)\to A$ is a homomorphism.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, pp. 166–168. The factorization form is derived here. -/
+public theorem loopHurewicz_existsUnique_lift [PathConnectedSpace X] (x : X) {A : Type*}
+    [AddCommGroup A] (k : FundamentalGroup X x →* Multiplicative A) :
+    ∃! l : (IntegralHomology 1 X : Type) →+ A, ∀ g, l (loopHurewicz x g).toAdd = (k g).toAdd := by
+  let e := loopAbelianizationEquiv x
+  let l := (MonoidHom.toAdditiveLeft (Group.Abelianization.lift k)).comp e.symm.toAddMonoidHom
+  have hl (g : FundamentalGroup X x) : l (loopHurewicz x g).toAdd = (k g).toAdd := by
+    rw [← loopAbelianizationEquiv_of]
+    change ((Group.Abelianization.lift k) (e.symm (e _)).toMul).toAdd = _
+    rw [e.symm_apply_apply]
+    rfl
+  refine ⟨l, hl, fun m hm => AddMonoidHom.ext fun z => ?_⟩
+  obtain ⟨g, hg⟩ := (loopHurewicz_surjective_ker x).1 (Multiplicative.ofAdd z)
+  exact (congrArg m (congrArg Multiplicative.toAdd hg)).symm.trans
+    ((hm g).trans ((hl g).symm.trans (congrArg l (congrArg Multiplicative.toAdd hg))))
+
+/-- **Taking the homology class of a loop commutes with continuous maps.** Let $X,Y$ be
+topological spaces, $x\in X$, and $f:X\to Y$ continuous. For $g\in\pi_1(X,x)$, pushing the
+class $h_x(g)$ forward in first integral homology gives $h_{f(x)}(f_*g)$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, p. 166, for the loop construction. The naturality identity
+is derived here. -/
+public theorem loopHurewicz_naturality (f : C(X, Y)) (x : X) (g : FundamentalGroup X x) :
+    (((singularHomologyFunctor AddCommGrpCat.{0} 1).obj (AddCommGrpCat.of ℤ)).map
+      (TopCat.ofHom f)) (loopHurewicz x g).toAdd =
+        (loopHurewicz (f x) (FundamentalGroup.map f x g)).toAdd := by
+  obtain ⟨p⟩ := g
+  induction p using Path.Homotopic.Quotient.ind with | mk γ =>
+  let c := SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom f)) (AddCommGrpCat.of ℤ)
+  change HomologicalComplex.homologyMap c 1
+    ((loopHurewicz x (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ))).toAdd) =
+      (loopHurewicz (f x) (FundamentalGroup.fromPath
+        (Path.Homotopic.Quotient.mk (γ.map f.continuous)))).toAdd
+  rw [loopHurewicz_fromPath, loopHurewicz_fromPath]
+  refine (ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality c 1)
+    (loopCycle γ)).trans (congrArg ((K Y).homologyπ 1) ?_)
+  apply (AddCommGrpCat.mono_iff_injective ((K Y).iCycles 1)).mp inferInstance
+  have hi := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i c 1) (loopCycle γ)
+  have hgen := ConcreteCategory.congr_hom (SSet.ι_chainComplexMap_f (S X) (S Y)
+    (TopCat.toSSet.map (TopCat.ofHom f)) (AddCommGrpCat.of ℤ) (pathSimplex γ)) (1 : ℤ)
+  exact hi.trans ((congrArg (c.f 1) (loopCycle_chain γ)).trans
+    (hgen.trans (loopCycle_chain (γ.map f.continuous)).symm))
+
+end AlgebraicTopology
