@@ -8,7 +8,7 @@ $$
 c(x_1, \dots, x_K) := \sum_{i=1}^K \lambda_i \bigl|x_i - T(x_1, \dots, x_K)\bigr|^2 = \frac{1}{2} \sum_{i, j = 1}^K \lambda_i \lambda_j |x_i - x_j|^2.
 $$
 
-1. **Multimarginal equivalence:** The infimal barycenter value equals the multimarginal optimal transport value:
+1. **Multimarginal equivalence:** If every $\mu_i$ gives zero mass to Borel sets of Hausdorff dimension $\le d - 1$ (in particular, if every $\mu_i \ll \mathcal{L}^d$), then the infimal barycenter value equals the multimarginal optimal transport value:
 
 $$
 \min_{\mu \in \mathcal{P}_2(\mathbb{R}^d)} \sum_{i=1}^K \lambda_i W_2^2(\mu, \mu_i) = \min_{\gamma \in \Pi(\mu_1, \dots, \mu_K)} \int_{(\mathbb{R}^d)^K} c(x_1, \dots, x_K)\, d\gamma(x_1, \dots, x_K),
@@ -18,7 +18,7 @@ and if $\gamma^* \in \Pi(\mu_1, \dots, \mu_K)$ is optimal for the multimarginal 
 2. **Convex dual formulation:** The optimal value equals
 
 $$
-\sup \left\{ \sum_{i=1}^K \int_{\mathbb{R}^d} S_{\lambda_i} f_i(x_i)\, d\mu_i(x_i) : f_i \in C_b(\mathbb{R}^d),\ \sum_{i=1}^K f_i(y) = 0 \text{ for all } y \in \mathbb{R}^d \right\},
+\sup \left\{ \sum_{i=1}^K \int_{\mathbb{R}^d} S_{\lambda_i} f_i(x_i)\, d\mu_i(x_i) : f_i \in C(\mathbb{R}^d),\ \lim_{|x| \to \infty} \frac{f_i(x)}{1 + |x|^2} = 0,\ \sum_{i=1}^K f_i(y) = 0 \text{ for all } y \in \mathbb{R}^d \right\},
 $$
 
 where $(S_{\lambda_i} f_i)(x) := \inf_{y \in \mathbb{R}^d} \bigl(\lambda_i |x - y|^2 - f_i(y)\bigr)$ is the infimal convolution of $f_i$ with $\lambda_i |\cdot|^2$.
@@ -38,4 +38,4 @@ where $(S_{\lambda_i} f_i)(x) := \inf_{y \in \mathbb{R}^d} \bigl(\lambda_i |x - 
 
 ## Sources
 
-- M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Proposition 3.1 and Theorem 4.1.
+- M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Proposition 2.2 and Proposition 4.2.
