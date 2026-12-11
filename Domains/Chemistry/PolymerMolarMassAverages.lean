@@ -62,8 +62,8 @@ expressed in one common molar-mass unit. The values are
 `Mw = (∑ i, N i * M i ^ 2) / (∑ i, N i * M i)`, and `D = Mw / Mn`.
 All three values and their denominators are positive.
 
-As in `Chemistry.Amounts.molarMass`, quantities are numerical values in consistently chosen
-units; dimensions are not tracked by the types. Both averages have the common molar-mass unit,
+Quantities are numerical values in consistently chosen units; dimensions are not tracked by the
+types. Both averages have the common molar-mass unit,
 and dispersity is dimensionless. The sources' “molecular weight” denotes molar mass here,
 obtained by the same Avogadro scaling for each class, rather than mechanical force.
 
@@ -71,9 +71,10 @@ Source: introduced here, for the number average molecular weight, the weight ave
 weight and the polydispersity index of University of Cambridge DoITPoMS, *Polymer Basics*,
 “Molecular Weight”, subsections “Number average molecular weight”, “Weight average molecular
 weight” and “Polydispersity Index”, https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php, which
-are stated there as sums over `i = 1, 2, …` of the numbers `N i` of molecules of molecular weight
-`M i`. The same text appears in Engineering LibreTexts, *Materials Science, TLP Library II*,
-16: Polymer Basics, 16.a10: Molecular Weight,
+are stated there for the numbers `N i` of molecules of molecular weight `M i`, `i = 1, 2, …`: the
+two averages as quotients of sums over `i`, and the index as the weight average divided by the
+number average. The same text appears in Engineering LibreTexts, *Materials Science, TLP Library
+II*, 16: Polymer Basics, 16.a10: Molecular Weight,
 https://eng.libretexts.org/Bookshelves/Materials_Science/TLP_Library_II/16%3A_Polymer_Basics/16.a10%3A_Molecular_Weight. -/
 noncomputable def molarMassAverages {I : Type*} [Fintype I] (N : I → ℕ) (M : I → ℝ)
     (hN : 0 < ∑ i, N i) (hM : ∀ i, 0 < M i) :
@@ -123,18 +124,24 @@ in one common unit. Let $M_n = \sum_i N_i M_i / \sum_i N_i$,
 $M_w = \sum_i N_i M_i^2 / \sum_i N_i M_i$ and $D = M_w / M_n$ be their number-average molar mass,
 weight-average molar mass and dispersity. Then $M_n \le M_w$ and $D \ge 1$. Moreover $D = 1$ if
 and only if $M_i = M_j$ for all classes $i$ and $j$ with $N_i > 0$ and $N_j > 0$; classes with
-zero count impose no condition.
+zero count impose no condition. In terms of the sums,
+$\left(\sum_i N_i M_i\right)^2 \le \left(\sum_i N_i\right) \left(\sum_i N_i M_i^2\right)$, with
+equality if and only if $M_i = M_j$ for all classes $i$ and $j$ with $N_i > 0$ and $N_j > 0$.
 
 Source: derived here, for the polydispersity index of University of Cambridge DoITPoMS,
 *Polymer Basics*, “Molecular Weight”, subsection “Polydispersity Index”,
 https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php, which is stated there for the averages
 over the numbers $N_i$ of molecules of molecular weight $M_i$, $i = 1, 2, \dots$: the index is
 never below one, and it reaches one only when every molecule has the same weight. The converse,
-that one common molar mass of the occupied classes gives dispersity one, is derived here. -/
+that one common molar mass of the occupied classes gives dispersity one, and the form in terms of
+the sums are derived here. -/
 theorem molarMassAverages_one_le_dispersity_and_eq_one_iff {I : Type*} [Fintype I] (N : I → ℕ)
     (M : I → ℝ) (hN : 0 < ∑ i, N i) (hM : ∀ i, 0 < M i) :
     let A := (molarMassAverages N M hN hM).1
-    A.1 ≤ A.2.1 ∧ 1 ≤ A.2.2 ∧ (A.2.2 = 1 ↔ ∀ i j, 0 < N i → 0 < N j → M i = M j) := by
+    A.1 ≤ A.2.1 ∧ 1 ≤ A.2.2 ∧ (A.2.2 = 1 ↔ ∀ i j, 0 < N i → 0 < N j → M i = M j) ∧
+      (∑ i, (N i : ℝ) * M i) ^ 2 ≤ (∑ i, (N i : ℝ)) * ∑ i, (N i : ℝ) * M i ^ 2 ∧
+      ((∑ i, (N i : ℝ) * M i) ^ 2 = (∑ i, (N i : ℝ)) * ∑ i, (N i : ℝ) * M i ^ 2 ↔
+        ∀ i j, 0 < N i → 0 < N j → M i = M j) := by
   intro A
   obtain ⟨h1, h2, h3, h4, h5, -⟩ := (molarMassAverages N M hN hM).2
   change A.1 = _ at h1
@@ -160,12 +167,8 @@ theorem molarMassAverages_one_le_dispersity_and_eq_one_iff {I : Type*} [Fintype 
   have hCS : S1 ^ 2 ≤ S0 * S2 := by
     simp only [hS0, hS1, hS2] at hkey ⊢
     linarith
-  refine ⟨?_, ?_, ?_⟩
-  · rw [h1, h2, div_le_div_iff₀ hS0pos hS1pos]
-    nlinarith [hCS]
-  · rw [hD, le_div_iff₀ (by positivity)]
-    linarith
-  · rw [hD, div_eq_one_iff_eq (by positivity)]
+  -- The equality case of `S₁² ≤ S₀ S₂`.
+  have hiff : S0 * S2 = S1 ^ 2 ↔ ∀ i j, 0 < N i → 0 < N j → M i = M j := by
     constructor
     · intro heq i j hi hj
       have hzero : ∑ i, ∑ j, (N i : ℝ) * N j * (M i - M j) ^ 2 = 0 := by
@@ -193,5 +196,14 @@ theorem molarMassAverages_one_le_dispersity_and_eq_one_iff {I : Type*} [Fintype 
         simp [hall i j hi hj]
       simp only [hS0, hS1, hS2] at hkey ⊢
       linarith
+  refine ⟨?_, ?_, ?_, hCS, ?_⟩
+  · rw [h1, h2, div_le_div_iff₀ hS0pos hS1pos]
+    nlinarith [hCS]
+  · rw [hD, le_div_iff₀ (by positivity)]
+    linarith
+  · rw [hD, div_eq_one_iff_eq (by positivity)]
+    exact hiff
+  · rw [eq_comm]
+    exact hiff
 
 end Domains.Chemistry.PolymerMolarMassAverages
