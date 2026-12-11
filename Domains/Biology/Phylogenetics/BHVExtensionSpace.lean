@@ -10,6 +10,10 @@ module
 public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.LinearAlgebra.Matrix.PartialIncidence
 public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.Topology.MetricSpace.HausdorffDistance
+import Mathlib.Topology.MetricSpace.Lipschitz
+import Mathlib.Topology.Instances.NNReal.Lemmas
 
 /-!
 # Restricting trees with pendant lengths and their BHV extension spaces
@@ -186,7 +190,8 @@ theorem mem_orthantPiece_iff {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (O : 
   rw [Subtype.ext_iff, funext_iff]
   apply forall_congr'
   intro p
-  change (_ = _) ↔ ((Matrix.partialIncidence _ ℝ≥0).mulVec _ p = _)
+  change (_ = T.val p) ↔
+    ((Matrix.partialIncidence (splitProjection f) ℝ≥0).mulVec x.val p = T.val p)
   rw [Matrix.partialIncidence_mulVec_apply]
   apply Iff.of_eq
   apply congrArg (· = T.val p)
@@ -223,7 +228,7 @@ theorem extensionSpace_eq_preimage {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
       (mem_orthantPiece_iff _ _ _ _).mpr ⟨fun q hq => ?_, rfl⟩⟩
     · intro i
       change (∃ j, 0 < x.val j ∧ splitProjection f j = some i) ↔ _
-      simpa only [and_comm] using (Matrix.partialIncidence_mulVec_pos_iff
+      simpa only [restrictTree, and_comm] using (Matrix.partialIncidence_mulVec_pos_iff
         (splitProjection f) x.val i).symm
     · exact le_antisymm (not_lt.mp hq) (bot_le : (0 : ℝ≥0) ≤ _)
 
@@ -244,5 +249,163 @@ theorem orthantPiece_inter {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : We
     by_cases h : q ∈ O
     · exact hU q (fun hu => hq ⟨h, hu⟩)
     · exact hO q h
+
+open scoped ENNReal
+
+/-- Two trees on the same labels belong to a common closed orthant if all splits of positive
+length in either tree are jointly compatible, pendant splits included.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §§2.1–2.2. -/
+def inCommonOrthant {n : ℕ} (x y : WeightedTree n) : Prop := ∀ a b,
+  (0 < x.val a ∨ 0 < y.val a) → (0 < x.val b ∨ 0 < y.val b) → Compatible a.val b.val
+
+/-- The BHV path distance, including pendant lengths, is the infimum over finite sequences
+between two trees on the same labels whose successive points share orthants, of the sums
+of the Euclidean lengths of their segments. We take the infimum in the extended nonnegative
+reals so that the convention for an empty indexing set is infinity, not zero.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2; Billera, Holmes and Vogtmann, §4. -/
+noncomputable def treeEDist {n : ℕ} (x y : WeightedTree n) : ℝ≥0∞ :=
+  sInf {d | ∃ (k : ℕ) (p : ℕ → WeightedTree n), p 0 = x ∧ p k = y ∧
+    (∀ i < k, inCommonOrthant (p i) (p (i + 1))) ∧
+    d = ∑ i ∈ Finset.range k, edist (WithLp.toLp 2 (p i).val) (WithLp.toLp 2 (p (i + 1)).val)}
+
+private theorem chord_le_treeEDist {n : ℕ} (x y : WeightedTree n) :
+    edist (WithLp.toLp 2 x.val) (WithLp.toLp 2 y.val) ≤ treeEDist x y := by
+  apply le_sInf
+  rintro _ ⟨k, p, rfl, rfl, -, rfl⟩
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ]
+    exact (edist_triangle _ (WithLp.toLp 2 (p k).val) _).trans (add_le_add_right ih _)
+
+/-- For any two trees on the same labels whose positive split families are jointly compatible,
+the BHV distance equals the length of their Euclidean chord, including all pendant coordinates.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2, orthant geometry; derived here. -/
+theorem treeEDist_eq_chord {n : ℕ} {x y : WeightedTree n} (h : inCommonOrthant x y) :
+    treeEDist x y = edist (WithLp.toLp 2 x.val) (WithLp.toLp 2 y.val) := by
+  refine le_antisymm (sInf_le ?_) (chord_le_treeEDist x y)
+  let p (i : ℕ) := if i = 0 then x else y
+  refine ⟨1, p, by simp [p], by simp [p], fun i hi => ?_, by simp [p]⟩
+  obtain rfl : i = 0 := Nat.lt_one_iff.mp hi
+  simpa [p] using h
+
+private abbrev Weights (n : ℕ) := EdgeSplit n → ℝ≥0
+
+private def admissible (n : ℕ) : Set (Weights n) :=
+  {w | ∀ a b, 0 < w a → 0 < w b → Compatible a.val b.val}
+
+private theorem isClosed_admissible (n : ℕ) : IsClosed (admissible n) := by
+  classical
+  have he : admissible n = ⋂ a : EdgeSplit n, ⋂ b : EdgeSplit n, ⋂ (_ : ¬ Compatible a.val b.val),
+      ({w : Weights n | w a = 0} ∪ {w : Weights n | w b = 0}) := by
+    ext w
+    simp only [admissible, Set.mem_setOf_eq, Set.mem_iInter, Set.mem_union]
+    constructor
+    · intro hw a b hn
+      by_contra! h
+      exact hn (hw a b (pos_iff_ne_zero.mpr h.1) (pos_iff_ne_zero.mpr h.2))
+    · intro hw a b ha hb
+      by_contra h
+      exact (hw a b h).elim ha.ne' hb.ne'
+  rw [he]
+  exact isClosed_iInter fun a => isClosed_iInter fun b => isClosed_iInter fun _ =>
+    (isClosed_eq (continuous_apply a) continuous_const).union
+      (isClosed_eq (continuous_apply b) continuous_const)
+
+private def boundedFiber {n m : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (T : WeightedTree m)
+    (B : ℝ≥0) : Set (Weights n) := (Set.Icc 0 (fun _ => B) ∩ admissible n) ∩
+      {w | (Matrix.partialIncidence (splitProjection f) ℝ≥0).mulVec w = T.val}
+
+private theorem compact_boundedFiber {n m : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (T : WeightedTree m) (B : ℝ≥0) : IsCompact (boundedFiber f T B) := by
+  apply (isCompact_Icc.inter_right (isClosed_admissible n)).inter_right
+  apply isClosed_eq _ continuous_const
+  apply continuous_pi
+  intro i
+  simp only [Matrix.partialIncidence_mulVec_apply]
+  fun_prop
+
+private theorem cap_mem_boundedFiber {n m : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (T : WeightedTree m) {B : ℝ≥0} (bound : ∀ i, T.val i ≤ B) {x : WeightedTree n}
+    (hx : restrictTree f x = T) : (fun j => min (x.val j) B) ∈ boundedFiber f T B := by
+  classical
+  refine ⟨⟨⟨bot_le, fun j => min_le_right _ _⟩, fun a b ha hb =>
+    x.property a b (ha.trans_le (min_le_left _ _)) (hb.trans_le (min_le_left _ _))⟩, ?_⟩
+  funext i
+  have hs := congrFun (congrArg Subtype.val hx) i
+  change ((Matrix.partialIncidence (splitProjection f) ℝ≥0).mulVec x.val) i = T.val i at hs
+  rw [Matrix.partialIncidence_mulVec_apply] at hs ⊢
+  rw [← hs]
+  apply Finset.sum_congr rfl
+  intro j hj
+  apply min_eq_left
+  calc x.val j ≤ _ := Finset.single_le_sum (fun _ _ => bot_le) hj
+       _ = T.val i := hs
+       _ ≤ B := bound i
+
+private theorem edist_cap_le {n : ℕ} (B : ℝ≥0) (x y : WeightedTree n) :
+    edist (fun j => min (x.val j) B) (fun j => min (y.val j) B) ≤ treeEDist x y := by
+  apply (edist_pi_le_iff.mpr ?_).trans (chord_le_treeEDist x y)
+  intro j
+  have hl := (LipschitzWith.id.min_const (B : ℝ)) (x.val j : ℝ) (y.val j : ℝ)
+  calc edist (min (x.val j) B) (min (y.val j) B) ≤ edist (x.val j) (y.val j) := by
+         simpa only [ENNReal.coe_one, one_mul] using hl
+       _ ≤ _ := PiLp.edist_apply_le (WithLp.toLp 2 x.val) (WithLp.toLp 2 y.val) j
+
+/-- For two targets on possibly different subsets of a common leaf set, their extension-space
+separation is the infimum of the ambient BHV distances between all pairs of extensions.
+The infimum is taken in the extended nonnegative reals.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §3.4, Remark 3.16 and Lemma 3.17. -/
+noncomputable def extensionEDist {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (g : Fin (k + 1) ↪ Fin (n + 1)) (T : WeightedTree m) (U : WeightedTree k) : ℝ≥0∞ :=
+  ⨅ x : extensionSpace f T, ⨅ y : extensionSpace g U, treeEDist x.val y.val
+
+/-- For two leaf inclusions into the same ambient label set and any two nonnegatively weighted
+target trees, their extension spaces have zero BHV separation if and only if a single ambient
+tree restricts to both targets. No boundedness of the original extension spaces is assumed.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Lemma 3.17 and Theorem 3.12; compact
+truncation argument derived here. -/
+theorem extensionEDist_eq_zero_iff {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (g : Fin (k + 1) ↪ Fin (n + 1)) (T : WeightedTree m) (U : WeightedTree k) :
+    extensionEDist f g T U = 0 ↔ ∃ x, restrictTree f x = T ∧ restrictTree g x = U := by
+  classical
+  constructor
+  · intro hz
+    by_contra hn
+    let B := (∑ i, T.val i) + ∑ j, U.val j
+    have hT (i) : T.val i ≤ B := (Finset.single_le_sum (fun _ _ => bot_le)
+      (Finset.mem_univ i)).trans (le_add_of_nonneg_right bot_le)
+    have hU (j) : U.val j ≤ B := (Finset.single_le_sum (fun _ _ => bot_le)
+      (Finset.mem_univ j)).trans (le_add_of_nonneg_left bot_le)
+    have hd : Disjoint (boundedFiber f T B) (boundedFiber g U B) := by
+      apply Set.disjoint_left.mpr
+      intro w hw hv
+      exact hn ⟨⟨w, hw.1.2⟩, Subtype.ext hw.2, Subtype.ext hv.2⟩
+    obtain ⟨r, hr, hsep⟩ := Metric.exists_pos_forall_lt_edist (compact_boundedFiber f T B)
+      (compact_boundedFiber g U B).isClosed hd
+    have hlow : (r : ℝ≥0∞) ≤ extensionEDist f g T U := by
+      apply le_iInf
+      intro x
+      apply le_iInf
+      intro y
+      have hx := x.property
+      have hy := y.property
+      rw [extensionSpace_eq_preimage] at hx hy
+      exact (hsep _ (cap_mem_boundedFiber f T hT hx) _ (cap_mem_boundedFiber g U hU hy)).le.trans
+        (edist_cap_le B x.val y.val)
+    exact (not_lt_of_ge (hz ▸ hlow)) (ENNReal.coe_pos.mpr hr)
+  · rintro ⟨x, hx, hy⟩
+    have hx' : x ∈ extensionSpace f T := by rwa [extensionSpace_eq_preimage]
+    have hy' : x ∈ extensionSpace g U := by rwa [extensionSpace_eq_preimage]
+    apply le_antisymm _ bot_le
+    refine (iInf_le_of_le (⟨x, hx'⟩ : extensionSpace f T)
+      (iInf_le_of_le (⟨x, hy'⟩ : extensionSpace g U) ?_))
+    have hxx : inCommonOrthant x x := fun a b ha hb => x.property a b (ha.elim id id) (hb.elim id id)
+    simp [treeEDist_eq_chord hxx]
 
 end Phylogenetics.BHV
