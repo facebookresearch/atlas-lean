@@ -203,13 +203,29 @@ theorem hep_of_point_lifting
   exact DFunLike.congr_fun (ConcreteCategory.congr_hom sq.fac_right (PUnit.unit,
     TopCat.I.homeomorph.symm t)) x
 
+/-- **Mapping-space lifting characterizes homotopy extension.** For a subspace $A$ of a
+compactly generated Hausdorff space $X$, the inclusion has the homotopy extension property
+if and only if, for every target $Y$, restriction $C(X,Y)\to C(A,Y)$ has the homotopy
+lifting property for every parameter space. Both mapping spaces have the ordinary
+compact-open topology. Restriction is not required to be onto.
+
+Source: The equivalence is derived here. J. P. May, [*A Concise Course in Algebraic
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
+online edition, Chapter 7, §2, p. 50, is cited only for the forward lifting conclusion in
+the compactly generated category. May's definition on p. 49 requires surjectivity; neither
+surjectivity nor the converse is attributed to that lemma here. -/
 theorem hep_iff_restriction_lifts : A.HasHomotopyExtensionProperty.{u, u} ↔
     ∀ (Y : Type u) [TopologicalSpace Y] (P : TopCat.{u}),
       HasLiftingProperty (TopCat.ι₀ (X := P)) (TopCat.ofHom (res (Y := Y) A)) :=
   ⟨fun h Y _ ↦ hasLiftingProperty A h Y, fun h ↦ hep_of_point_lifting A fun Y _ ↦ h Y _⟩
 
--- Surjectivity for all targets is a different condition: it detects an actual retraction.
 omit [CompactlyGeneratedSpace X] [T2Space X] in
+/-- **Restriction is onto for every target exactly when the subspace is a retract.** For a
+subspace $A$ of a topological space $X$, every continuous map from $A$ to any target $Y$
+extends to $X$ if and only if there is a continuous map $r:X\to A$ that fixes each point
+of $A$. No homotopy extension or separation assumption is needed.
+
+Source: This retraction criterion is derived here. -/
 theorem surjective_forall_iff_retract :
     (∀ (Y : Type u) [TopologicalSpace Y], Function.Surjective (res (Y := Y) A)) ↔
       ∃ r : C(X, A), Function.LeftInverse r Subtype.val := by
