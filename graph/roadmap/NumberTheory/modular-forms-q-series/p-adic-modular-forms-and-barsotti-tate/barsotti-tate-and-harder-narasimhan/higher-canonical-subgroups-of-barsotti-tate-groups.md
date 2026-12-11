@@ -20,7 +20,7 @@ For $1$-dimensional Barsotti–Tate groups ($d = 1$, elliptic curves), the bound
 
 ## Expansion
 
-Higher canonical subgroups are the key geometric ingredient in the theory of overconvergent Siegel/Hilbert modular forms and $p$-adic Galois representations of torsion classes (Scholze 2015). Required sub-nodes include:
+Required sub-nodes include:
 
 - definition of the generalized Hasse invariant $\operatorname{Ha}(\mathcal{G})$ for truncated Barsotti–Tate groups of level $1$ (BT$_1$) and its relation to the degree of $\ker(F)$ (Fargues 2010, §6; Tian 2010 for $n = 1$, $p \ge 3$);
 - inductive construction of $C_n$ via quotienting by $C_1$ and tracking the slope separation of the Harder–Narasimhan polygon of $\mathcal{G}[p^n]$ (Fargues 2011);

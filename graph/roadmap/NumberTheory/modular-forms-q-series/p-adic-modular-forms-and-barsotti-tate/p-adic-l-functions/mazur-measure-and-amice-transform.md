@@ -1,6 +1,6 @@
 # p-adic measures, the Amice transform, and the Mazur Bernoulli measure
 
-A $\mathbb{Z}_p$-valued $p$-adic measure on $\mathbb{Z}_p$ corresponds isometrically via the Amice–Mahler transform to a formal power series in the Iwasawa algebra $\mathbb{Z}_p[[T]]$; for any $c \in \mathbb{Z}_p^\times \setminus \{1\}$, Mazur's regularized Bernoulli measure $\mu_{1, c}$ has moments $(1 - c^k) B_k/k = -(1 - c^k)\zeta(1 - k)$.
+A $\mathbb{Z}_p$-valued $p$-adic measure on $\mathbb{Z}_p$ corresponds isometrically via the Amice–Mahler transform to a formal power series in the Iwasawa algebra $\mathbb{Z}_p[[T]]$; for any integer $c > 1$ with $p \nmid c$, Mazur's regularized Bernoulli measure $\mu_{1, c}$ has moments $(1 - c^k) B_k/k$ for $k \ge 1$.
 
 **Definition ($p$-adic measure, Amice transform, and Mazur Bernoulli measure).** Let $p$ be a prime and let $\mathcal{O}$ be the valuation ring of a finite extension of $\mathbb{Q}_p$.
 

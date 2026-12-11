@@ -27,12 +27,12 @@ Via Mazur's $p$-adic Mellin transform on $\mathbb{Z}_p^\times$ (generalized to $
 
 ## Depends on
 
-- [Kummer congruences for Bernoulli numbers](kummer-congruences-for-bernoulli-numbers.md)
+- [Kummer's congruence](../../../special-numbers/bernoulli-numbers/kummer-congruence.md)
 - [p-adic measures, the Amice transform, and the Mazur Bernoulli measure](mazur-measure-and-amice-transform.md)
 
 ## Proof depends on
 
-- [Kummer congruences for Bernoulli numbers](kummer-congruences-for-bernoulli-numbers.md)
+- [Kummer's congruence](../../../special-numbers/bernoulli-numbers/kummer-congruence.md)
 - [p-adic measures, the Amice transform, and the Mazur Bernoulli measure](mazur-measure-and-amice-transform.md)
 
 ## Sources

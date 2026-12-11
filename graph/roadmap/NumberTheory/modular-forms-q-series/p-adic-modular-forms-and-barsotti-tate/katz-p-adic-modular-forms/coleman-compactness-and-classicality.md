@@ -19,7 +19,7 @@ Coleman's theorem is the cornerstone of $p$-adic families of modular forms and t
 
 - Serre's theory of completely continuous operators on $p$-adic Banach spaces (Fredholm determinants, Riesz decomposition);
 - the rigid-analytic theta operator $\theta^{k-1} \colon M_{2-k}^{\dagger}(N, K) \to M_k^{\dagger}(N, K)$ ($q \frac{d}{dq}$ on $q$-expansions) satisfying $U_p \circ \theta^{k-1} = p^{k-1} \theta^{k-1} \circ U_p$;
-- comparison of the overconvergent de Rham cohomology of $X_1(N)(v)$ with classical de Rham cohomology via the Eichler–Shimura isomorphism and strictness of the slope filtration (Coleman 1996, §6–§7; Kassaei's analytic continuation method for $k = 1$).
+- comparison of the overconvergent de Rham cohomology of $X_1(N)(v)$ with classical de Rham cohomology via the Eichler–Shimura isomorphism and strictness of the slope filtration (Coleman 1996, §6–§7).
 
 ## Depends on
 
@@ -33,3 +33,4 @@ Coleman's theorem is the cornerstone of $p$-adic families of modular forms and t
 
 - Robert F. Coleman, *Classical and overconvergent modular forms*, Inventiones Mathematicae 124 (1996), no. 1–3, 215–241, Theorem 6.1, <https://doi.org/10.1007/s002220050051>.
 - Jean-Pierre Serre, *Endomorphismes complètement continus des espaces de Banach $p$-adiques*, Publications Mathématiques de l'IHÉS 12 (1962), 69–85, <https://doi.org/10.1007/BF02684276>.
+- Nicholas M. Katz, *$p$-adic properties of modular schemes and modular forms*, in *Modular Functions of One Variable III*, Lecture Notes in Mathematics 350, Springer, 1973, Chapter 3, §3.11, <https://doi.org/10.1007/978-3-540-37802-0_3>.

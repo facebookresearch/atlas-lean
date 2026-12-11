@@ -19,7 +19,7 @@ where $T_p(\mathcal{G}) = \varprojlim_n G_n(\overline{K})$ is the $p$-adic Tate 
 Tate's 1967 proof initiated $p$-adic Hodge theory by proving the Hodge–Tate decomposition for $p$-divisible groups over $\mathcal{O}_K$. A formalizable expansion requires:
 
 - Raynaud's theorem on prolongation of finite flat group schemes over $\mathcal{O}_K$ (when $e < p - 1$, generic fiber is fully faithful even on finite flat group schemes; in general, uniqueness of Zariski-closure prolongation inside a $p$-divisible group);
-- Tate's theorem on the Galois cohomology of $\mathbb{C}_p(i)$ (already in `p-adic-hodge-theory/tate-sen-theorem.md`) and the Hodge–Tate sequence of a $p$-divisible group (already in `hodge-tate-sequence-of-p-divisible-groups.md`);
+- Tate's theorem on the Galois cohomology of $\mathbb{C}_p(i)$ ([Tate–Sen theorem](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/tate-sen-theorem.md)) and the [Hodge–Tate sequence of a p-divisible group](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/hodge-tate-sequence-of-p-divisible-groups.md);
 - Tate's discriminant/different calculation on $\mathcal{G}[p^n]$ over the cyclotomic tower $\mathcal{O}_{K_\infty}$ establishing the isomorphism on $\operatorname{Hom}$ (Tate 1967, §4, Theorem 4).
 
 ## Depends on

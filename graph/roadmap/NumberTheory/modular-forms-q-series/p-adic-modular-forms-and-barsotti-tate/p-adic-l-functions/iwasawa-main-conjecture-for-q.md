@@ -8,7 +8,7 @@ $$
 \operatorname{char}_{\Lambda}\bigl(X_\infty^{(\psi)}\bigr) = \Bigl(g_{\omega \psi^{-1}}\bigl(u(1 + T)^{-1} - 1\bigr)\Bigr) = \bigl(f_{\omega \psi^{-1}}(T)\bigr) \quad \text{in } \Lambda = \mathbb{Z}_p[[T]]
 $$
 
-(under the exact Galois-action convention of Washington, Theorem 15.14; more generally, for any even primitive character $\chi$ of conductor $d$ with $p \nmid d$ and $K_\infty = \mathbb{Q}(\mu_{d p^\infty})$, the corresponding equality holds in $\mathbb{Z}_p[\chi][[T]]$ for every odd $\psi$, and equivalently via Kummer duality for the even components via cyclotomic units).
+(under the exact Galois-action convention of Washington, Theorem 15.14).
 
 ## Expansion
 
@@ -16,7 +16,7 @@ This landmark theorem connects analytic $p$-adic $L$-functions to algebraic Galo
 
 - structure theorem for finitely generated torsion $\Lambda$-modules and definition of $\operatorname{char}_\Lambda(M)$;
 - the analytic class-number formula in the cyclotomic tower implying $\prod_\psi \operatorname{char}_\Lambda(X_\infty^{(\psi)}) = \prod_\psi (f_{\omega\psi^{-1}}(T))$ (so one divisibility for every $\psi$ forces equality for all $\psi$);
-- construction of unramified $p$-extensions via the Euler system of cyclotomic units (Thaine–Kolyvagin–Rubin, linking existing `thaine-relation-plus-field.md`) or via the cuspidal group and Eisenstein congruences on $J_1(p^n)$ (Mazur–Wiles 1984).
+- construction of unramified $p$-extensions via the Euler system of cyclotomic units (Thaine–Kolyvagin–Rubin, using [Thaine's relation](../../../algebraic-number-theory/cyclotomic-fields/thaine-relation-plus-field.md)) or via the cuspidal group and Eisenstein congruences on $J_1(p^n)$ (Mazur–Wiles 1984).
 
 ## Depends on
 

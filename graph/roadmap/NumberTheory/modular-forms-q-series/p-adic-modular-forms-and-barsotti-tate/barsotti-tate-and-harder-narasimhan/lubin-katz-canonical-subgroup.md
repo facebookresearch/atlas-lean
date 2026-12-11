@@ -36,3 +36,4 @@ This theorem is the geometric engine behind overconvergent modular forms and the
 
 - Nicholas M. Katz, *$p$-adic properties of modular schemes and modular forms*, in *Modular Functions of One Variable III*, Lecture Notes in Mathematics 350, Springer, 1973, §3.10, Theorem 3.10.7, pp. 131–137, <https://doi.org/10.1007/978-3-540-37802-0_3>.
 - Laurent Fargues, *La filtration de Harder–Narasimhan des schémas en groupes finis et plats*, Journal für die reine und angewandte Mathematik 645 (2010), 1–39, §7, <https://doi.org/10.1515/CRELLE.2010.058>.
+- Jonathan Lubin, *Finite subgroups and isogenies of one-parameter formal Lie groups*, Annals of Mathematics (2) 85 (1967), no. 2, 296–302, <https://doi.org/10.2307/1970443>.
