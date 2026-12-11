@@ -11,6 +11,9 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import MathlibExt.Analysis.Calculus.SecondDifferential
+import Mathlib.Data.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -90,5 +93,47 @@ theorem fertility_variations (F N H K : Matrix (Fin n) (Fin n) ℝ) :
   have d : fderiv ℝ (⇑L) = fun _ => L := funext fun _ => L.hasFDerivAt.fderiv
   erw [d, fderiv_const_apply]
   exact ⟨rfl, rfl⟩
+
+private theorem sandwich_entry (X Y : Mat n) (i j a b : Fin n) (c : ℝ) :
+    (X * Matrix.single i j c * Y) a b = X a i * c * Y j b := by
+  simp [Matrix.mul_apply, Matrix.single, Finset.sum_ite_eq, Finset.sum_ite_eq']
+
+/-- For fixed fertility `F` and an invertible `1 - U`, put `N = (1 - U)⁻¹`. At offspring stage
+`a`, the mixed sensitivity of the diagonal next-generation entry `(F N)ₐₐ` to transition entries
+`(i,j)` and `(k,l)` is `(FN)ₐᵢ Nⱼₖ Nₗₐ + (FN)ₐₖ Nₗᵢ Nⱼₐ`. In the single-offspring-stage model
+this entry is the net reproductive rate. The matrix-entry identity itself needs no zero-row or
+positivity assumption on `F`.
+
+Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
+for ecology and evolution* (2014), equations (46), (48)–(54) and (58),
+doi:10.1111/2041-210X.12179. The entry formula is derived here by applying (58). -/
+theorem single_stage_transition_hessian (F U : Matrix (Fin n) (Fin n) ℝ)
+    (hu : IsUnit (1 - U)) (a i j k l : Fin n) :
+    let N := (1 - U)⁻¹
+    fderiv ℝ (fderiv ℝ (fun X : Matrix (Fin n) (Fin n) ℝ => (F * (1 - X)⁻¹) a a)) U
+        (Matrix.single i j 1) (Matrix.single k l 1) =
+      (F * N) a i * N j k * N l a + (F * N) a k * N l i * N j a := by
+  let N := (1 - U)⁻¹
+  let fund := fun X : Mat n => (1 - X)⁻¹
+  let entry := (Matrix.entryLinearMap ℝ ℝ a a).toContinuousLinearMap
+  let D := entry.comp (ContinuousLinearMap.mul ℝ (Mat n) F)
+  have reg : ContDiffAt ℝ 2 fund U := by
+    have h := contDiffAt_ringInverse (𝕜 := ℝ) (n := 2) hu.unit
+    rw [hu.unit_spec] at h
+    simpa [fund, nonsing_inv_eq_ringInverse, Function.comp_def] using
+      h.comp U (contDiffAt_const.sub contDiffAt_id : ContDiffAt ℝ 2 (fun X : Mat n => 1 - X) U)
+  have dD : fderiv ℝ (⇑D) = fun _ => D := funext fun _ => D.hasFDerivAt.fderiv
+  change fderiv ℝ (fderiv ℝ (D ∘ fund)) U _ _ = _
+  refine (SecondDifferential.comp_apply reg D.contDiff.contDiffAt _ _).trans ?_
+  erw [dD, fderiv_const_apply]
+  simp only [zero_apply, zero_add]
+  have h := (fundamental_variations U hu (Matrix.single i j 1) (Matrix.single k l 1)).2
+  change D (fderiv ℝ (fderiv ℝ fund) U _ _) = _
+  erw [h, map_add]
+  have term (i j k l : Fin n) : D (N * Matrix.single i j 1 * N * Matrix.single k l 1 * N) =
+      (F * N) a i * N j k * N l a := by
+    change (F * (N * Matrix.single i j 1 * N * Matrix.single k l 1 * N)) a a = _
+    simp only [← Matrix.mul_assoc, sandwich_entry, mul_one]
+  exact congrArg₂ (· + ·) (term i j k l) (term k l i j)
 
 end PopulationGrowth

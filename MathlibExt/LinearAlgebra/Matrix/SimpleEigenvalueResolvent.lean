@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.Eigenspace.Zero
@@ -49,13 +49,15 @@ theorem reduced_resolvent {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
   have pp : P * P = P := by simp [P, vecMulVec_mul_vecMulVec, hn]
   have vb : v ᵥ* B = v := by simp [B, vecMul_add, vm, vp]
   have w0 : w ≠ 0 := by rintro rfl; simp at hn
-  let E := A.mulVecLin.eigenspace lam
+  let E := Module.End.eigenspace A.mulVecLin lam
   have we : w ∈ E := Module.End.mem_eigenspace_iff.mpr hw
   have rank : Module.finrank ℝ E = 1 := by
-    have hle := Module.End.finrank_eigenspace_le A.mulVecLin lam
+    have hle := LinearMap.finrank_eigenspace_le A.mulVecLin lam
     rw [Matrix.charpoly_mulVecLin, hs] at hle
-    have bot : E ≠ ⊥ := by intro he; exact w0 (by simpa [he] using we)
-    exact le_antisymm hle (Submodule.one_le_finrank_iff.mpr bot)
+    let u : E := ⟨w, we⟩
+    have nz : u ≠ 0 := fun h => w0 (congrArg Subtype.val h)
+    letI : Nontrivial E := ⟨⟨u, 0, nz⟩⟩
+    exact le_antisymm hle (by simpa using (Module.finrank_pos (R := ℝ) (M := E)))
   have span := eq_span_singleton_of_mem_of_finrank_eq_one rank we w0
   have unit : IsUnit B := by
     apply Matrix.mulVec_injective_iff_isUnit.mp
