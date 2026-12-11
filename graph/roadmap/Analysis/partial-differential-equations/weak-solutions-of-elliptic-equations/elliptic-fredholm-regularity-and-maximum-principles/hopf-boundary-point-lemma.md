@@ -16,11 +16,13 @@ $$
 
 The proof constructs the radial barrier $v(x) = e^{-\alpha |x - y|^2} - e^{-\alpha r^2}$ on the annulus $B(y, r) \setminus \overline{B}(y, r/2)$ with $\alpha > 0$ large enough that $Lv \le 0$, then compares $u + \varepsilon v$ against $u(x^0)$ via the weak maximum principle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak maximum principle for nondivergence-form uniformly elliptic operators](weak-maximum-principle-for-nondivergence-elliptic.md)
 
