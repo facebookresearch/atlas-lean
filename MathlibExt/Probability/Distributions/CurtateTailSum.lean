@@ -29,8 +29,9 @@ The other declaration is a private helper.
 
 ## Implementation notes
 
-The expectation is the lower Lebesgue integral `∫⁻` against a measure `μ`, which need not be a
-probability measure, so the identity holds in `[0, ∞]` without any integrability assumption. The
+The theorem integrates with the lower Lebesgue integral `∫⁻` against any measure `μ`, so the
+identities hold in `[0, ∞]` without any integrability assumption; for a probability measure the
+integral is the expectation and the masses of the events are their probabilities. The
 integer part of `t < ∞` is `⌊t.toNNReal⌋₊`. The truncated real version, for `min ⌊T⌋₊ n` and a
 finite sum, is `integral_min_natFloor_eq_sum`. The tail-sum formula for a random time with values
 in `ℕ ∪ {∞}` is `MeasureTheory.lintegral_enat_eq_tsum`; applying it to `⌊T⌋` would save no work
@@ -68,19 +69,23 @@ private theorem curtate_eq_tsum (t : ℝ≥0∞) :
     simp only [key, Finset.sum_boole]
     rw [Finset.filter_true_of_mem fun x hx => Finset.mem_range.mp hx, Finset.card_range]
 
-/-- **Curtate lifetime as a tail sum.** Let $T$ be a random variable with values in
-$[0, \infty]$ and let $\lfloor T \rfloor$ be its integer part, with $\lfloor \infty \rfloor =
-\infty$. Then $\lfloor T \rfloor = \sum_{k \ge 1} \mathbf 1\{T \ge k\}$ pointwise, and
+/-- **Curtate lifetime as a tail sum, for any measure.** Let $T$ be a random variable with
+values in $[0, \infty]$ and let $\lfloor T \rfloor$ be its integer part, with
+$\lfloor \infty \rfloor = \infty$. Then $\lfloor T \rfloor = \sum_{k \ge 1} \mathbf 1\{T \ge k\}$
+pointwise, and
+
 $$\mathbb E\,\lfloor T \rfloor = \sum_{k=1}^\infty \mathbb P(T \ge k) \qquad
 \text{in } [0, \infty].$$
+
 If $T$ has no atoms at the integers, then
 $\mathbb E\,\lfloor T \rfloor = \sum_{k \ge 1} \mathbb P(T > k)$. For the future lifetime $T_x$ of
 a life aged $x$, $\mathbb E\,\lfloor T_x \rfloor$ is the curtate expectation of life $e_x$ and
 $\mathbb P(T_x > k)$ is the survival probability ${}_k p_x$.
 
-Here the expectation and the probabilities are taken with respect to a measure $\mu$ on the
-sample space, which need not be a probability measure, the expectation being the integral of a
-function with values in $[0, \infty]$, and $T$ is measurable.
+The probability and life-contingency formulas above use a probability measure. More generally,
+for any measure $\mu$ on the sample space and measurable $T$, the same identities hold with
+expectation replaced by the nonnegative integral against $\mu$ and each $\mathbb P(A)$ by the
+mass $\mu(A)$.
 
 Source: derived here. The page cites D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial
 Mathematics for Life Contingent Risks*, Cambridge University Press (not read). -/
