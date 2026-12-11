@@ -439,4 +439,103 @@ theorem mem_child_polytopes (l r : BinaryTree Unit) {z : Internal (.node () l r)
     rintro _ ⟨x, ⟨a, b, -, -, -, hr⟩, rfl⟩
     exact subset_convexHull ℝ _ ⟨_, realizes_closed hr, rfl⟩
 
+-- Separate the integer path-system construction from the real half-spaces.
+private def cost {t : BinaryTree Unit} : Frontier t → (Internal t → ℕ) → ℕ
+  | .stop _ _, k => k none
+  | .join c d, k => 2 * k none + cost c (fun i => k (some (.inl i))) +
+      cost d (fun i => k (some (.inr i)))
+
+private def rows (m : ℕ) : (t : BinaryTree Unit) → (Internal t → ℕ) → Prop
+  | .nil, _ => True
+  | .node _ l r, k => k none ≤ m ∧
+      (∀ c : Frontier l, k none + cost c (fun i => k (some (.inl i))) ≤ m * c.width) ∧
+      (∀ d : Frontier r, k none + cost d (fun i => k (some (.inr i))) ≤ m * d.width) ∧
+      rows m l (fun i => k (some (.inl i))) ∧ rows m r (fun i => k (some (.inr i)))
+
+private def room {t : BinaryTree Unit} (m : ℕ) (k : Internal t → ℕ) (s : ℕ) : Prop :=
+  s ≤ m ∧ ∀ c : Frontier t, cost c k + s ≤ m * c.width
+
+private lemma max_room {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ} {j : ℕ}
+    (hj : room m k j) : ∃ a, j ≤ a ∧ room m k a ∧
+      (a = m ∨ ∃ c : Frontier t, cost c k + a = m * c.width) := by
+  classical
+  let s := (Finset.range (m + 1)).filter (room m k)
+  have hm {v : ℕ} (hv : room m k v) : v ∈ s := Finset.mem_filter.2
+    ⟨Finset.mem_range.2 (Nat.lt_succ_of_le hv.1), hv⟩
+  have hn : s.Nonempty := ⟨j, hm hj⟩
+  let a := s.max' hn
+  have ha : room m k a := (Finset.mem_filter.mp (s.max'_mem hn)).2
+  refine ⟨a, s.le_max' _ (hm hj), ha, ?_⟩
+  by_contra! h
+  have hs : room m k (a + 1) := ⟨by have := ha.1; omega, fun c => by
+    have := ha.2 c
+    have := h.2 c
+    omega⟩
+  have hs' : a + 1 ≤ a := s.le_max' _ (hm hs)
+  omega
+
+private lemma fork_masks {m k a b : ℕ} (s : Finset (Fin m)) (h₁ : k + s.card ≤ m)
+    (h₂ : k ≤ a) (h₃ : k ≤ b) (h₄ : 2 * k + s.card ≤ a + b) :
+    ∃ u v : Finset (Fin m), u.card ≤ a ∧ v.card ≤ b ∧ (u ∩ v).card = k ∧
+      ∀ i, (decide (i ∈ u) ^^ decide (i ∈ v)) = decide (i ∈ s) := by
+  have hc : k ≤ sᶜ.card := by rw [Finset.card_compl, Fintype.card_fin]; omega
+  obtain ⟨common, hcs, hck⟩ := Finset.exists_subset_card_eq hc
+  let j := min (a - k) s.card
+  obtain ⟨l, hls, hlj⟩ := Finset.exists_subset_card_eq (show j ≤ s.card from min_le_right ..)
+  have dc : Disjoint common s := Finset.subset_compl_iff_disjoint_right.mp hcs
+  refine ⟨common ∪ l, common ∪ (s \ l), ?_, ?_, ?_, ?_⟩
+  · rw [Finset.card_union_of_disjoint (dc.mono_right hls), hck, hlj]
+    dsimp [j]
+    omega
+  · rw [Finset.card_union_of_disjoint (dc.mono_right Finset.sdiff_subset), hck,
+      Finset.card_sdiff_of_subset hls, hlj]
+    dsimp [j]
+    omega
+  · have e : (common ∪ l) ∩ (common ∪ (s \ l)) = common := by
+      ext i
+      simp only [Finset.mem_inter, Finset.mem_union, Finset.mem_sdiff]
+      tauto
+    rwa [e]
+  · intro i
+    by_cases hc' : i ∈ common
+    · have hn : i ∉ s := Finset.mem_compl.mp (hcs hc')
+      simp [hc', hn]
+    · by_cases hl : i ∈ l
+      · simp [hc', hl, hls hl]
+      · by_cases hs : i ∈ s <;> simp [hc', hl, hs]
+
+private lemma decompose_counts (t : BinaryTree Unit) (m : ℕ) (k : Internal t → ℕ)
+    (hk : rows m t k) (s : Finset (Fin m)) (hs : room m k s.card) :
+    ∃ x : Fin m → Internal t → Bool, (∀ j, Realizes t (x j) (decide (j ∈ s))) ∧
+      ∀ i, (Finset.univ.filter fun j => x j i = true).card = k i := by
+  induction t generalizing s with
+  | nil => exact ⟨fun _ => Empty.elim, fun _ => trivial, fun i => i.elim⟩
+  | node v l r hl hr =>
+    cases v
+    obtain ⟨hk0, hkl, hkr, gl, gr⟩ := hk
+    obtain ⟨a, ha, ra, satA⟩ := max_room (t := l) (k := fun i => k (some (.inl i)))
+      (show room m _ (k none) from ⟨hk0, fun c => by simpa only [add_comm] using hkl c⟩)
+    obtain ⟨b, hb, rb, satB⟩ := max_room (t := r) (k := fun i => k (some (.inr i)))
+      (show room m _ (k none) from ⟨hk0, fun c => by simpa only [add_comm] using hkr c⟩)
+    have hkS : k none + s.card ≤ m := by simpa [cost, Frontier.width] using hs.2 (.stop l r)
+    have hsum : 2 * k none + s.card ≤ a + b := by
+      rcases satA with rfl | ⟨c, hc⟩
+      · omega
+      rcases satB with rfl | ⟨d, hd⟩
+      · omega
+      have e := hs.2 (.join c d)
+      simp only [cost, Frontier.width, Nat.mul_add] at e
+      omega
+    obtain ⟨u, v, hu, hv, huv, flip⟩ := fork_masks s hkS ha hb hsum
+    obtain ⟨x, hx, nx⟩ := hl _ gl u ⟨hu.trans ra.1, fun c => (Nat.add_le_add_left hu _).trans
+      (ra.2 c)⟩
+    obtain ⟨y, hy, ny⟩ := hr _ gr v ⟨hv.trans rb.1, fun d => (Nat.add_le_add_left hv _).trans
+      (rb.2 d)⟩
+    refine ⟨fun j => forkEquiv l r (x j, y j, decide (j ∈ u ∩ v)), fun j =>
+      ⟨_, _, flip j, by simp [forkEquiv, Finset.mem_inter], hx j, hy j⟩, ?_⟩
+    rintro (_ | (i | i))
+    · simpa [forkEquiv] using huv
+    · exact nx i
+    · exact ny i
+
 end CFNMolecularClock
