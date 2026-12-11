@@ -17,4 +17,4 @@ In terms of sequences, continuity here means $T(\varphi_j)\to0$ whenever the sup
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 40, equation (40.1) and Definitions 40.1–40.2, printed p. 849.
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=27), December 1, 2026, §1.2.4, Definition 1.9, p. 18 (complex test functions); §2.1, Definition 2.1, p. 27 and (2.4), p. 28 (distributions and pairing); §2.2.1, Definition 2.5 and Proposition 2.6, pp. 29–30 (sequential criterion).
