@@ -88,8 +88,9 @@ on the curve exactly when $x\in I$ and $y=G(x)$. The interval need not have fini
 for an empty parameter interval its image is empty.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.5, Exercise 8.5.6, p. 58. The coordinate functions express the components of the source's planar
-map. -/
+§8.5, Exercise 8.5.6, p. 58, for a parameter interval $(a,b)$ with $a<b$. The coordinate functions
+express the components of the source's planar map; the case of an empty parameter interval is
+proved here. -/
 theorem exists_contDiff_graph_of_regular_coordinate (hX : ContDiffOn ℝ 1 X (Ioo a b))
     (hY : ContDiffOn ℝ 1 Y (Ioo a b)) (hn : ∀ t ∈ Ioo a b, deriv X t ≠ 0) :
     ∃ (I : Set ℝ) (G : ℝ → ℝ), IsOpen I ∧ I.OrdConnected ∧ ContDiffOn ℝ 1 G I ∧
