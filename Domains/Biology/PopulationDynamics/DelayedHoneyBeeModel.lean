@@ -781,7 +781,8 @@ private theorem extend_flux (p : Parameters) (M : ℝ) :
     unfold recruitment
     apply ContDiffOn.div (by fun_prop) (by fun_prop)
     exact fun x hx => (p.den_pos hx.1.1 _).ne'
-  obtain ⟨L, hL⟩ := hC.exists_lipschitzOnWith one_ne_zero (convex_Icc.prod convex_Icc)
+  obtain ⟨L, hL⟩ := hC.exists_lipschitzOnWith one_ne_zero
+    ((convex_Icc (𝕜 := ℝ) 0 M).prod (convex_Icc 0 M))
     (isCompact_Icc.prod isCompact_Icc)
   obtain ⟨g, hg, hagree⟩ := hL.extend_real
   refine ⟨fun x => max 0 (min (g x) p.r), L, (hg.min_const p.r).const_max 0,
@@ -846,10 +847,10 @@ theorem exists_solution (p : Parameters) {B₀ H₀ : ℝ → ℝ} (h : p.Compat
   let f (s : ℝ) := F (y s)
   have dB (s : ℝ) (hs : 0 ≤ s) : HasDerivWithinAt B
       (f s - p.db * B s - p.survival * f (s - p.τ)) (Ici s) s :=
-    (hasFDerivAt_fst (𝕜 := ℝ)).comp_hasDerivWithinAt (hyd s hs)
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := y s)).comp_hasDerivWithinAt s (hyd s hs)
   have dH (s : ℝ) (hs : 0 ≤ s) : HasDerivWithinAt H
       (p.survival * f (s - p.τ) - p.dh * H s) (Ici s) s :=
-    (hasFDerivAt_snd (𝕜 := ℝ)).comp_hasDerivWithinAt (hyd s hs)
+    (hasFDerivAt_snd (𝕜 := ℝ) (p := y s)).comp_hasDerivWithinAt s (hyd s hs)
   have range_hist {s : ℝ} (hs : s ∈ Icc (-p.τ) 0) : y s ∈ Icc 0 M ×ˢ Icc 0 M := by
     rw [hyhist hs]; exact hist s hs
   have hzero : (0 : ℝ) ∈ Icc (-p.τ) 0 := ⟨neg_nonpos.mpr p.τ_pos.le, le_rfl⟩
