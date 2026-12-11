@@ -8,14 +8,14 @@ Thus differentiating on the input side introduces a minus sign, even though the 
 
 ## Depends on
 
-- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md)
+- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real smooth compactly supported tests, on $\mathbb R^d$ for $u,v$ and on $\mathbb R^{2d}$ for $\Phi$.
 
 ## Proof depends on
 
-- [Schwartz kernel theorem](../schwartz-kernel-theorem.md): the diagonal trace integral defines a distribution (on each compact support it is bounded by a constant times the supremum norm). On a product test it is $\int vu$, so uniqueness identifies the identity kernel. The same uniqueness permits checking the derivative kernel on product tests.
+- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md): on tests supported in a compact set $K\subset\mathbb R^{2d}$, the diagonal functional satisfies $|D(\Phi)|\le |\pi_1 K|\,\|\Phi\|_\infty$, where $\pi_1K$ is the projection onto the first factor. This order-zero estimate on every compact-support step gives continuity in the test-function topology.
+- [Schwartz kernel theorem](../schwartz-kernel-theorem.md): on a product test $D(v\otimes u)=\int v(x)u(x)\,dx$, the pairing of the regular distribution induced by $u$ with $v$. The uniqueness clause identifies the identity kernel and lets us test the derivative kernels on such products.
 - [The full derivative of a distribution](../../distributional-derivatives/exists-fderiv-distribution.md): the output derivative on a product test gives $-\int (\partial_jv)u$; the negative input derivative gives $\int v\partial_j u$.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the integral of $\partial_j(vu)$ along a coordinate line is zero, since the product is compactly supported. Expanding this derivative gives the required sign change.
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): the product and its derivatives have compact support, so integrating the coordinate-line identity over the remaining variables yields integration by parts on the full space.
+- [Integration by parts on `ℝⁿ`](../../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): compact support gives $-\int(\partial_jv)u=\int v\,\partial_ju$. Thus the output derivative and the negative input derivative have the same pairing with every $v\otimes u$.
 
 ## Sources
 
