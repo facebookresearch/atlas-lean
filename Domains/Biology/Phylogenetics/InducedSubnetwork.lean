@@ -747,4 +747,168 @@ theorem restrict_eq_iff {F G : Finset Route} {Y : Finset ℕ} : restrict F Y = G
     | suppress hp hu => exact hstop _ (suppresses_iff.mpr ⟨_, hp, hu, rfl⟩)
     | reroot hp hc => obtain ⟨p, hy, hv⟩ := hp; exact hr p hy _ hv hc
 
+/-- A vertex bijection `e` matches two root-to-leaf paths when it sends the tip and interior
+of the first onto those of the second and preserves the order **on this path**. No ordering
+of vertices on different branches is part of a network isomorphism.
+
+Sources: path formulation of digraph isomorphism in Huber, van Iersel, Moulton and Wu
+(2015), Mathematical Definitions. -/
+structure Route.Matches (e : ℕ ≃ ℕ) (p q : Route) : Prop where
+  /-- The terminal coordinate is carried to the terminal coordinate. -/
+  tip : q.tip = e p.tip
+  /-- Precisely corresponding vertices occur internally. -/
+  inside : ∀ v, e v ∈ q.inside ↔ v ∈ p.inside
+  /-- The orientation of the path is preserved. -/
+  order : ∀ a ∈ p.vertices, ∀ b ∈ p.vertices, e a < e b ↔ a < b
+
+private theorem matches_vertices {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) (h0 : e 0 = 0)
+    (v : ℕ) : e v ∈ q.vertices ↔ v ∈ p.vertices := by
+  simp only [Route.vertices, Finset.mem_insert, h.inside, h.tip, e.injective.eq_iff]
+  rw [show e v = 0 ↔ v = 0 from h0 ▸ e.injective.eq_iff]
+
+private theorem matches_symm {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) (h0 : e 0 = 0) :
+    q.Matches e.symm p := by
+  refine ⟨by simp [h.tip], ?_, ?_⟩
+  · intro v; obtain ⟨t, rfl⟩ := e.surjective v; simpa using (h.inside t).symm
+  · intro a ha b hb
+    obtain ⟨a, rfl⟩ := e.surjective a
+    obtain ⟨b, rfl⟩ := e.surjective b
+    simpa using (h.order a ((matches_vertices h h0 _).1 ha) b ((matches_vertices h h0 _).1 hb)).symm
+
+private theorem matches_arc {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) (h0 : e 0 = 0)
+    {a b : ℕ} (ha : p.Arc a b) : q.Arc (e a) (e b) := by
+  refine ⟨(matches_vertices h h0 _).2 ha.1, (matches_vertices h h0 _).2 ha.2.1,
+    (h.order _ ha.1 _ ha.2.1).2 ha.2.2.1, ?_⟩
+  intro t ht hat htb
+  obtain ⟨t, rfl⟩ := e.surjective t
+  have ht' := (matches_vertices h h0 _).1 ht
+  exact ha.2.2.2 _ ht' ((h.order _ ha.1 _ ht').1 hat) ((h.order _ ht' _ ha.2.1).1 htb)
+
+private theorem matches_keep {e : ℕ ≃ ℕ} {p q : Route} (h : p.Matches e q) {s t : ℕ → Bool}
+    (hs : ∀ v ∈ p.inside, s v = t (e v)) : (p.keep s).Matches e (q.keep t) := by
+  refine ⟨h.tip, ?_, ?_⟩
+  · intro v; simp +contextual [Route.keep, h.inside, hs]
+  · intro a ha b hb; exact h.order a ((keep_vertices ..).1 ha).1 b ((keep_vertices ..).1 hb).1
+
+/-- A **leaf-fixing isomorphism** of path presentations is a bijection of coordinates fixing
+the root and each terminal taxon, carrying the full families of ordered root-to-leaf paths
+onto one another in both directions. Coordinates not used by the networks are immaterial.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+structure LeafIsomorphism (F G : Finset Route) where
+  /-- The bijection of vertex coordinates. -/
+  vertex : ℕ ≃ ℕ
+  /-- Roots correspond. -/
+  root : vertex 0 = 0
+  /-- Each source taxon retains its label. -/
+  leaves : ∀ v ∈ taxa F, vertex v = v
+  /-- Every source path has an image. -/
+  forth : ∀ p ∈ F, ∃ q ∈ G, p.Matches vertex q
+  /-- No target path is missing from the image. -/
+  back : ∀ q ∈ G, ∃ p ∈ F, p.Matches vertex q
+
+private structure Tracks (e : ℕ ≃ ℕ) (F G : Family) : Prop where
+  root : e 0 = 0
+  forth : ∀ p ∈ F, ∃ q ∈ G, p.Matches e q
+  back : ∀ q ∈ G, ∃ p ∈ F, p.Matches e q
+
+private theorem Tracks.reverse {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) : Tracks e.symm G F := by
+  refine ⟨by rw [← h.root, e.symm_apply_apply], ?_, ?_⟩
+  · intro q hq; obtain ⟨p, hp, hm⟩ := h.back q hq; exact ⟨p, hp, matches_symm hm h.root⟩
+  · intro p hp; obtain ⟨q, hq, hm⟩ := h.forth p hp; exact ⟨q, hq, matches_symm hm h.root⟩
+
+private theorem Tracks.project {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) (s t : ℕ → Bool)
+    (hm : ∀ p ∈ F, ∀ v ∈ p.inside, s v = t (e v)) : Tracks e (project F s) (project G t) := by
+  refine ⟨h.root, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨p₀, hp₀, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨q, hq, hh⟩ := h.forth p₀ hp₀
+    exact ⟨q.keep t, Finset.mem_image_of_mem _ hq, matches_keep hh (hm p₀ hp₀)⟩
+  · intro q hq
+    obtain ⟨q₀, hq₀, rfl⟩ := Finset.mem_image.mp hq
+    obtain ⟨p, hp, hh⟩ := h.back q₀ hq₀
+    exact ⟨p.keep s, Finset.mem_image_of_mem _ hp, matches_keep hh (hm p hp)⟩
+
+private theorem Tracks.step {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) (hs : Step F F') :
+    ∃ G', Step G G' ∧ Tracks e F' G' := by
+  have present {v : ℕ} (hp : Present F v) : Present G (e v) := by
+    obtain ⟨p, hy, hv⟩ := hp
+    obtain ⟨q, hq, hh⟩ := h.forth p hy
+    exact ⟨q, hq, (hh.inside v).2 hv⟩
+  cases hs with
+  | @suppress v hp hu =>
+    obtain ⟨hv0, ht, a, b, hab⟩ := hu
+    have he0 : 0 < e v := Nat.pos_of_ne_zero fun he => hv0.ne' (e.injective (he.trans h.root.symm))
+    refine ⟨_, .suppress (present hp) ⟨he0, ?_, e a, e b, ?_⟩, ?_⟩
+    · intro q hq; obtain ⟨p, hy, hh⟩ := h.back q hq
+      rw [hh.tip]; exact fun he => ht p hy (e.injective he)
+    · intro q hq hv
+      obtain ⟨p, hy, hh⟩ := h.back q hq
+      obtain ⟨ha, hb⟩ := hab p hy ((hh.inside _).1 hv)
+      exact ⟨matches_arc hh h.root ha, matches_arc hh h.root hb⟩
+    · exact h.project _ _ (fun _ _ _ _ => by simp)
+  | @reroot c pc hc =>
+    refine ⟨_, .reroot (present pc) ?_, ?_⟩
+    · intro q hq; obtain ⟨p, hy, hh⟩ := h.back q hq; exact (hh.inside _).2 (hc p hy)
+    · apply h.project
+      intro p hp v hv
+      obtain ⟨q, _, hh⟩ := h.forth p hp
+      simp only [decide_eq_decide]
+      exact (hh.order c (by simp [Route.vertices, hc p hp]) v (by simp [Route.vertices, hv])).symm
+
+private theorem Tracks.steps {F F' G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) (hs : Steps F F') :
+    ∃ G', Steps G G' ∧ Tracks e F' G' := by
+  induction hs with
+  | refl => exact ⟨G, .refl, h⟩
+  | tail _ hstep ih =>
+    obtain ⟨H, hGH, hh⟩ := ih
+    obtain ⟨H', hH, hh'⟩ := hh.step hstep
+    exact ⟨H', hGH.tail hH, hh'⟩
+
+/-- Restriction is **invariant under leaf-fixing isomorphism**: for finite path presentations
+`F` and `G` and any taxon set `Y`, the same vertex bijection, with the new roots represented
+by `0`, matches the two restricted families. It need not respect an ordering of incomparable
+vertices. The empty selection is allowed by the totalization of restriction.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lemma 1;
+the restriction-wise form is derived here. -/
+@[no_expose] noncomputable def LeafIsomorphism.restrictTo {F G : Finset Route} (i : LeafIsomorphism F G)
+    (Y : Finset ℕ) : LeafIsomorphism (restrict F Y) (restrict G Y) := by
+  have h : Tracks i.vertex (select F Y) (select G Y) := by
+    refine ⟨i.root, ?_, ?_⟩
+    · intro p hp
+      obtain ⟨hp₀, ht⟩ := Finset.mem_filter.mp hp
+      obtain ⟨q, hq, hh⟩ := i.forth p hp₀
+      have htip := hh.tip.trans (i.leaves _ (Finset.mem_image_of_mem _ hp₀))
+      exact ⟨q, Finset.mem_filter.mpr ⟨hq, htip ▸ ht⟩, hh⟩
+    · intro q hq
+      obtain ⟨hq₀, ht⟩ := Finset.mem_filter.mp hq
+      obtain ⟨p, hp, hh⟩ := i.back q hq₀
+      have htip := hh.tip.trans (i.leaves _ (Finset.mem_image_of_mem _ hp))
+      exact ⟨p, Finset.mem_filter.mpr ⟨hp, htip ▸ ht⟩, hh⟩
+  have hn : Tracks i.vertex (nf (select F Y)) (nf (select G Y)) := by
+    obtain ⟨H, hs, hi⟩ := h.steps (nf_spec _).1
+    have hnorm : Normal H := by
+      intro K hK
+      obtain ⟨_, hh, _⟩ := hi.reverse.step hK
+      exact (nf_spec _).2 _ hh
+    exact (nf_unique hs hnorm).symm ▸ hi
+  exact ⟨i.vertex, i.root, fun v hv => i.leaves v
+    (Finset.mem_inter.mp (taxa_restrict F Y ▸ hv)).1, hn.forth, hn.back⟩
+
+/-- Two finite networks are **network-equivalent** on `X` when their restrictions to every
+nonempty proper subset of `X` are isomorphic by a map fixing every leaf.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+def NetworkEquivalent (F G : Finset Route) (X : Finset ℕ) : Prop :=
+  ∀ Y, Y.Nonempty → Y ⊂ X → Nonempty (LeafIsomorphism (restrict F Y) (restrict G Y))
+
+/-- Leaf-fixing isomorphic finite networks are network-equivalent on their taxon set. In
+particular this applies to the recoverable networks of Lemma 1; recoverability is not needed
+for the path transport.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lemma 1. -/
+theorem LeafIsomorphism.networkEquivalent {F G : Finset Route} (i : LeafIsomorphism F G) :
+    NetworkEquivalent F G (taxa F) := fun Y _ _ => ⟨i.restrictTo Y⟩
+
 end Phylogenetics.InducedSubnetwork
