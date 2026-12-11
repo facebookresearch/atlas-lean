@@ -363,6 +363,7 @@ private lemma frontier_bound {t : BinaryTree Unit} (c : Frontier t) (x : Interna
   induction c generalizing p with
   | stop l r =>
     obtain ⟨a, b, rfl, hab, -, -⟩ := h
+    simp only [Frontier.width, Nat.cast_one]
     change (if x none then 1 else 0 : ℝ) + (if a ^^ b then 1 else 0) ≤ 1
     rw [← hab]
     cases a <;> cases b <;> norm_num
@@ -417,7 +418,7 @@ theorem root_frontier_bounds (l r : BinaryTree Unit) {z : Internal (.node () l r
 private lemma realizes_closed {t : BinaryTree Unit} {x : Internal t → Bool} {p : Bool}
     (h : Realizes t x p) : Realizes t x false := by
   rw [realizes_iff] at h ⊢
-  cases e : state t x <;> simp_all [allows, e]
+  cases e : state t x <;> simp_all [allows]
 
 /-- The restriction of a point in the CFN molecular clock polytope of a fork to the internal
 coordinates of either child belongs to that child's polytope. Hence inequalities at the root

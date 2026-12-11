@@ -67,8 +67,9 @@ example {z : Internal (node () fork nil) → ℝ} (h₀ : z none = 1)
     (h₃ : z (some (.inl (some (.inr none)))) = 1) : z ∉ polytope (node () fork nil) := by
   intro hz
   have h := (root_frontier_bounds fork nil hz).1 (.join (.stop nil nil) (.stop nil nil))
+  simp only [Frontier.width, Nat.cast_add, Nat.cast_one] at h
   change z none + (2 * z (some (.inl none)) + z (some (.inl (some (.inl none)))) +
-    z (some (.inl (some (.inr none))))) ≤ (2 : ℝ) at h
+    z (some (.inl (some (.inr none))))) ≤ (1 + 1 : ℝ) at h
   rw [h₀, h₁, h₂, h₃] at h
   norm_num at h
 
