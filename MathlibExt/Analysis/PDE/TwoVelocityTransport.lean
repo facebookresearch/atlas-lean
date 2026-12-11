@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -44,14 +45,23 @@ def cellRate {R : ℕ} (a : Fin (R + 1) → ℝ) (k : Fin R × Bool → ℝ) (x 
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (1), (3)–(4). -/
 def collision (k : Bool → ℝ) : (Bool → ℝ) →ₗ[ℝ] (Bool → ℝ) where
   toFun f v := k v * f (!v) - k (!v) * f v
-  map_add' f g := by ext v; simp [mul_add]; ring
-  map_smul' c f := by ext v; simp; ring
+  map_add' f g := by
+    funext v
+    change k v * (f (!v) + g (!v)) - k (!v) * (f v + g v) = _
+    simp only [Pi.add_apply]
+    ring
+  map_smul' c f := by
+    funext v
+    change k v * (c * f (!v)) - k (!v) * (c * f v) = c * (k v * f (!v) - k (!v) * f v)
+    ring
 
 /-- For any rates and profile, the sum over the two velocities of the collision term is zero.
 Sources: Derived here by exchanging the two velocities in (1) of
 Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5. -/
 theorem collision_conserves_density (k f : Bool → ℝ) :
-    collision k f false + collision k f true = 0 := by simp [collision]; ring
+    collision k f false + collision k f true = 0 := by
+  change (k false * f true - k true * f false) + (k true * f false - k false * f true) = 0
+  ring
 
 /-- A bounded mild density on `[0,T]` is jointly measurable in time and space in each velocity,
  uniformly bounded there in the spatial essential-sup and mixed `L¹ₓL∞ᵥ` norms, and satisfies
@@ -65,8 +75,9 @@ def IsMildDensity {R : ℕ} (a : Fin (R + 1) → ℝ) (k : Fin R × Bool → ℝ
   (∃ B : ℝ, ∀ t ∈ Icc 0 T, Integrable (f t) ∧ (∫ x, ‖f t x‖) ≤ B ∧
     ∀ᵐ x, ‖f t x‖ ≤ B) ∧
   ∀ t ∈ Icc 0 T, ∀ v, ∀ᵐ x,
-    let rhs := fun s => let z := x - speed v * (t - s)
-                        collision (cellRate a k z) (f s z) v
+    let rhs := fun s =>
+      let z := x - speed v * (t - s)
+      collision (cellRate a k z) (f s z) v
     IntervalIntegrable rhs volume 0 t ∧
       f t x v = φ (x - speed v * t) v + ∫ s in (0 : ℝ)..t, rhs s
 
@@ -84,7 +95,8 @@ Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, Lemma 3.5
 theorem abs_observation_le (μ : ℝ → ℝ) (hμ : Integrable μ) (f : ℝ → Bool → ℝ)
     (b : ℝ) (hf : ∀ᵐ x, ∀ v, |f x v| ≤ b) :
     |observation μ f| ≤ (2 * b) * ∫ x, |μ x| := by
-  rw [← integral_const_mul]
+  unfold observation
+  rw [← Real.norm_eq_abs, ← integral_const_mul]
   apply norm_integral_le_of_norm_le (hμ.abs.const_mul (2 * b))
   filter_upwards [hf] with x hx
   rw [Real.norm_eq_abs, abs_mul]

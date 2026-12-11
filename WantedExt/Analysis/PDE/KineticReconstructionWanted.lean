@@ -75,8 +75,8 @@ def HessianBound {ι κ : Type*} [Fintype κ] [DecidableEq κ] (M : ι → (κ �
   (∀ j, DifferentiableAt ℝ (coordDeriv (M l) j) p) ∧ ‖hessian (M l) p‖ ≤ B
 
 /-- For positive numbers of cells and tests, a strictly increasing mesh, positive measurement
- time, Assumption 1 (local kernel bound, nonnegative bounded integrable initial data, uniformly
- integrable-in-norm tests), and noiseless data, suppose the loss Hessian at the true parameter
+ time, Assumption 1 (local kernel bound, nonnegative bounded integrable initial data, common
+ `L¹` bound on tests), and noiseless data, suppose the loss Hessian at the true parameter
  is positive definite and the measurement Hessians exist and are uniformly Frobenius bounded in
  its parameter neighborhood. On a smaller open sup-norm ball the loss Hessian remains positive
  definite and its smallest eigenvalue differs from that at the center by at most a constant
@@ -84,15 +84,15 @@ def HessianBound {ι κ : Type*} [Fintype κ] [DecidableEq κ] (M : ι → (κ �
  gradient descent with a suitable positive constant step converges to it from each start.
 Sources: Hellmuth, Klingenberg, Li and Tang, arXiv:2309.05004v5, (6)–(8),
 Definition 3.1, Proposition 3.1, (14), Theorem 3.2. -/
-theorem_wanted local_reconstruction {R L : ℕ} (hR : 0 < R) (hL : 0 < L)
-    (a : Fin (R + 1) → ℝ) (ha : StrictMono a) (φ : ℝ → Bool → ℝ) (μ : Fin L → ℝ → ℝ)
-    (T CK Cφ Cμ B : ℝ) (hT : 0 < T) (k : Fin R × Bool → ℝ) (U : Set (Fin R × Bool → ℝ))
-    (hk : KernelBound k U CK) (hφ : InitialBound φ Cφ) (hμ : ∀ l, TestBound (μ l) Cμ)
-    (hB : HessianBound (fun l => measurement a φ T (μ l)) U B)
-    (hpos : (hessian (loss (fun l => measurement a φ T (μ l))
-      (fun l => measurement a φ T (μ l) k)) k).PosDef) :
-    let F := loss (fun l => measurement a φ T (μ l)) (fun l => measurement a φ T (μ l) k)
-    ∃ r > 0, ∃ C > 0, Metric.ball k r ⊆ U ∧
+theorem_wanted local_reconstruction {R : ℕ} (hR : 0 < R) (T CK Cφ Cμ B : ℝ) (hT : 0 < T) :
+    ∃ C > 0, ∀ (L : ℕ), 0 < L → ∀ a : Fin (R + 1) → ℝ, StrictMono a →
+    ∀ (φ : ℝ → Bool → ℝ) (μ : Fin L → ℝ → ℝ) (k : Fin R × Bool → ℝ)
+      (U : Set (Fin R × Bool → ℝ)),
+    KernelBound k U CK → InitialBound φ Cφ → (∀ l, TestBound (μ l) Cμ) →
+    let M := fun l => measurement a φ T (μ l)
+    let F := loss M (fun l => M l k)
+    HessianBound M U B → (hessian F k).PosDef →
+    ∃ r > 0, Metric.ball k r ⊆ U ∧
       (∀ p ∈ Metric.ball k r, (hessian F p).PosDef ∧
         |sInf (spectrum ℝ (hessian F k)) - sInf (spectrum ℝ (hessian F p))| ≤ C * ‖k - p‖) ∧
       TikhonovAt F (Metric.ball k r) k ∧ ∃ η > 0, ∀ p ∈ Metric.ball k r,

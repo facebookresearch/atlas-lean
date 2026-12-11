@@ -66,15 +66,16 @@ private theorem coord_loss {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableE
     coordDeriv (loss M y) i k =
       (Fintype.card ι : ℝ)⁻¹ * ∑ l, (M l k - y l) * coordDeriv (M l) i k := by
   unfold loss
-  rw [coord_weighted_sum _ (fun l p => (2 : ℝ)⁻¹ * (M l p - y l) ^ 2) k i
-    (fun l => (((h l).sub_const _).pow 2).const_mul _)]
+  rw [coord_weighted_sum _ (fun l p => (2 : ℝ)⁻¹ * (M l p - y l) ^ 2) k i (fun l => by
+    have d := (h l).sub_const (y l)
+    simpa only [pow_two] using (d.fun_mul d).const_mul (2 : ℝ)⁻¹)]
   congr 1
   apply Finset.sum_congr rfl
   intro l _
+  have d := (h l).hasFDerivAt.sub_const (y l)
   unfold coordDeriv
   simp only [pow_two]
-  rw [fderiv_const_mul (((h l).sub_const _).mul ((h l).sub_const _)),
-    fderiv_fun_mul ((h l).sub_const _) ((h l).sub_const _), fderiv_sub_const]
+  rw [((d.fun_mul d).const_mul (2 : ℝ)⁻¹).fderiv]
   simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply, smul_eq_mul]
   ring
 
@@ -101,9 +102,12 @@ theorem hessian_loss_apply {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableE
   congr 1
   apply Finset.sum_congr rfl
   intro l _
-  unfold hessian coordDeriv
-  rw [fderiv_fun_mul ((h.self_of_nhds l).sub_const _) (h' l), fderiv_sub_const]
+  have d := ((h.self_of_nhds l).hasFDerivAt.sub_const (y l)).fun_mul (h' l).hasFDerivAt
+  change fderiv ℝ (fun p => (M l p - y l) * coordDeriv (M l) j p) k (Pi.single i 1) = _
+  rw [d.fderiv]
   simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  change _ = fderiv ℝ (M l) k (Pi.single i 1) * coordDeriv (M l) j k +
+    (M l k - y l) * fderiv ℝ (coordDeriv (M l) j) k (Pi.single i 1)
   ring
 
 /-- For a square finite observation system at exact data, assume the measurements are
@@ -120,7 +124,9 @@ theorem det_hessian_eq_zero_of_repeated_gradient {κ : Type*} [Fintype κ] [Deci
   let J : Matrix κ κ ℝ := fun l i => coordDeriv (M l) i k
   have he : hessian (loss M (fun l => M l k)) k = (Fintype.card κ : ℝ)⁻¹ • (Jᵀ * J) := by
     ext i j
-    simp [hessian_loss_apply M _ k i j h (fun l => h' l j), Matrix.mul_apply, J]
+    change hessian _ k i j = (Fintype.card κ : ℝ)⁻¹ * (Jᵀ * J) i j
+    rw [hessian_loss_apply M _ k i j h (fun l => h' l j), Matrix.mul_apply]
+    simp [J]
   rw [he, Matrix.det_smul, Matrix.det_mul, Matrix.det_transpose,
     Matrix.det_zero_of_row_eq hab (show J a = J b from funext heq)]
   simp
