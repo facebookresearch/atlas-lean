@@ -77,8 +77,7 @@ theorem summable_liftDensity (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) 
     <;> ring
   change _ * Real.exp (-Real.pi * (u ⬝ᵥ (r • C⁻¹) *ᵥ u)) =
     _ * Real.exp (-((liftAngle x k - μ) ⬝ᵥ C⁻¹ *ᵥ (liftAngle x k - μ)) / 2)
-  rw [he, smul_mulVec, mulVec_smul, smul_dotProduct, dotProduct_smul, dotProduct_smul]
-  simp only [smul_eq_mul, r]
+  simp only [he, smul_mulVec, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, r]
   ring_nf
 
 private theorem liftDensity_pos (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
@@ -105,7 +104,8 @@ theorem wrappedNormalDensity_lift (μ : Fin p → ℝ) (C : Matrix (Fin p) (Fin 
     wrappedNormalDensity μ C (liftAngle x k) = wrappedNormalDensity μ C x := by
   unfold wrappedNormalDensity
   simp only [liftAngle_add]
-  exact (Equiv.addLeft k).tsum_eq _
+  exact (Equiv.addLeft k).tsum_eq (fun m : Fin p → ℤ =>
+    MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C (toLp 2 (liftAngle x m)))
 
 /-- For mean `μ`, covariance `C`, angle `x` and integer winding `k`, the winding weight is the
 Gaussian density at `x + 2πk` divided by the sum over all lifts. Positive definite covariance
@@ -126,7 +126,8 @@ theorem windingWeight_probability (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fi
   have hx := wrappedNormalDensity_pos μ x hC
   refine ⟨fun k => div_pos (liftDensity_pos μ x hC k) hx, ?_⟩
   have hs := (summable_liftDensity μ x hC).hasSum.div_const (wrappedNormalDensity μ C x)
-  simpa only [← wrappedNormalDensity, div_self hx.ne'] using hs
+  change HasSum (windingWeight μ C x) (wrappedNormalDensity μ C x / wrappedNormalDensity μ C x) at hs
+  rwa [div_self hx.ne'] at hs
 
 open MeasureTheory
 open scoped ENNReal
@@ -141,7 +142,8 @@ def angleCell (p : ℕ) : Set (EuclideanSpace ℝ (Fin p)) :=
   {x | ∀ i, x i ∈ Set.Ico (-Real.pi) Real.pi}
 
 private lemma measurableSet_cell : MeasurableSet (angleCell p) := by
-  change MeasurableSet (⋂ i, (fun x : E p => x i) ⁻¹' Set.Ico (-Real.pi) Real.pi)
+  unfold angleCell
+  simp only [Set.setOf_forall]
   exact MeasurableSet.iInter fun i => (PiLp.continuous_apply 2 _ i).measurable measurableSet_Ico
 
 private noncomputable def shift (k : Fin p → ℤ) : E p :=
@@ -159,6 +161,7 @@ private lemma disjoint_shifts : Pairwise (Function.onFun Disjoint fun k : Fin p 
   rw [Function.onFun, Set.disjoint_left]
   rintro y ⟨u, hu, rfl⟩ ⟨v, hv, he⟩
   apply hne
+  change v + shift m = u + shift k at he
   have huv : v = u := by
     ext i
     rw [← mod_shift v hv m i, he, mod_shift u hu k i]
@@ -179,7 +182,7 @@ private lemma shifts_cover : (⋃ k : Fin p → ℤ, (fun x => x + shift k) '' a
     simpa only [show -Real.pi + 2 * Real.pi = Real.pi by ring] using
       toIcoMod_mem_Ico hr (-Real.pi) (y i)
   · ext i
-    change toIcoMod hr (-Real.pi) (y i) + 2 * Real.pi * _ = y i
+    change toIcoMod hr (-Real.pi) (y i) + 2 * Real.pi * (toIcoDiv hr (-Real.pi) (y i) : ℝ) = y i
     simpa only [zsmul_eq_mul, mul_comm (2 * Real.pi)] using
       toIcoMod_add_toIcoDiv_zsmul hr (-Real.pi) (y i)
 
@@ -188,17 +191,18 @@ private lemma measurable_gaussianPDF (μ : Fin p → ℝ) (C : Matrix (Fin p) (F
   unfold MetaMathlibExt.multivariateGaussianPDFReal
   fun_prop
 
-/-- For any positive definite covariance `C`, real mean `μ` and nonnegative extended-real
-measurable test `g` unchanged by each coordinate winding `x ↦ x + 2πk`, integrating `g` against
-the wrapped density on `[-π,π)ᵖ` gives its integral against the Euclidean Gaussian `N(μ,C)`.
-In particular this identifies the periodized sum as the density of the wrapped law.
+/-- For positive definite `C`, real mean `μ`, and any measurable nonnegative extended-real
+function `g` on the covering space, integrate the winding average `∑ₖ wₖ(x) g(x+2πk)` against
+the wrapped Gaussian on `[-π,π)ᵖ`. The result is exactly the integral of `g` against `N(μ,C)`.
+This disintegration identifies the weights as conditional winding probabilities without assuming
+that the test function is periodic.
 
-Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, wrapped normal density before (8);
-the integral identity is derived here by tiling Euclidean space by the translates of the cell. -/
-theorem lintegral_wrappedNormalDensity (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
-    (hC : C.PosDef) {g : EuclideanSpace ℝ (Fin p) → ℝ≥0∞} (hg : Measurable g)
-    (hper : ∀ x k, g (toLp 2 (liftAngle (ofLp x) k)) = g x) :
-    ∫⁻ x in angleCell p, ENNReal.ofReal (wrappedNormalDensity μ C (ofLp x)) * g x =
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, (8), and §2.2.2, (12);
+the integral identity is derived here by tiling the covering space. -/
+theorem lintegral_windingWeight (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
+    (hC : C.PosDef) {g : EuclideanSpace ℝ (Fin p) → ℝ≥0∞} (hg : Measurable g) :
+    ∫⁻ x in angleCell p, ENNReal.ofReal (wrappedNormalDensity μ C (ofLp x)) *
+      ∑' k, ENNReal.ofReal (windingWeight μ C (ofLp x) k) * g (toLp 2 (liftAngle (ofLp x) k)) =
       ∫⁻ x, g x ∂multivariateGaussian (toLp 2 μ) C := by
   let φ := MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C
   have hm : Measurable φ := measurable_gaussianPDF μ C
@@ -206,15 +210,20 @@ theorem lintegral_wrappedNormalDensity (μ : Fin p → ℝ) {C : Matrix (Fin p) 
       ENNReal.ofReal (φ (x + shift k)) * g (x + shift k) :=
     (ENNReal.measurable_ofReal.comp (hm.comp (measurable_add_const _))).mul
       (hg.comp (measurable_add_const _))
-  have hsum (x : E p) : ENNReal.ofReal (wrappedNormalDensity μ C (ofLp x)) * g x =
+  have hsum (x : E p) : ENNReal.ofReal (wrappedNormalDensity μ C (ofLp x)) *
+      (∑' k, ENNReal.ofReal (windingWeight μ C (ofLp x) k) * g (toLp 2 (liftAngle (ofLp x) k))) =
       ∑' k : Fin p → ℤ, ENNReal.ofReal (φ (x + shift k)) * g (x + shift k) := by
-    rw [wrappedNormalDensity, ENNReal.ofReal_tsum_of_nonneg
-      (fun k => (liftDensity_pos μ (ofLp x) hC k).le) (summable_liftDensity μ (ofLp x) hC),
-      ← ENNReal.tsum_mul_right]
+    rw [← ENNReal.tsum_mul_left]
     apply tsum_congr
     intro k
-    change _ * g x = _ * g (toLp 2 (liftAngle (ofLp x) k))
-    rw [hper]
+    rw [← mul_assoc, ← ENNReal.ofReal_mul (wrappedNormalDensity_pos μ (ofLp x) hC).le]
+    have hx := (wrappedNormalDensity_pos μ (ofLp x) hC).ne'
+    have hc : wrappedNormalDensity μ C (ofLp x) * windingWeight μ C (ofLp x) k =
+        MetaMathlibExt.multivariateGaussianPDFReal (toLp 2 μ) C (toLp 2 (liftAngle (ofLp x) k)) := by
+      unfold windingWeight
+      field_simp [hx]
+    rw [hc]
+    rfl
   let S := fun k : Fin p → ℤ => (fun x => x + shift k) '' angleCell p
   have hemb (k : Fin p → ℤ) : MeasurableEmbedding (fun x : E p => x + shift k) :=
     (MeasurableEquiv.addRight (shift k)).measurableEmbedding
@@ -222,13 +231,33 @@ theorem lintegral_wrappedNormalDensity (μ : Fin p → ℝ) {C : Matrix (Fin p) 
   have changeVar (k : Fin p → ℤ) :
       ∫⁻ x in angleCell p, ENNReal.ofReal (φ (x + shift k)) * g (x + shift k) =
         ∫⁻ y in S k, ENNReal.ofReal (φ y) * g y :=
-    (measurePreserving_add_right volume (shift k)).setLIntegral_comp_emb (hemb k) _ _
+    (measurePreserving_add_right volume (shift k)).setLIntegral_comp_emb (hemb k)
+      (fun y => ENNReal.ofReal (φ y) * g y) (angleCell p)
   simp_rw [hsum]
   rw [lintegral_tsum (fun k => (hterm k).aemeasurable)]
   simp_rw [changeVar]
-  rw [← lintegral_iUnion hsm disjoint_shifts, shifts_cover, Measure.restrict_univ,
-    MetaMathlibExt.multivariateGaussian_eq_withDensity _ hC,
+  change ∑' k, ∫⁻ y in S k, ENNReal.ofReal (φ y) * g y = _
+  rw [← lintegral_iUnion hsm disjoint_shifts]
+  change ∫⁻ y in ⋃ k : Fin p → ℤ, (fun x => x + shift k) '' angleCell p,
+    ENNReal.ofReal (φ y) * g y = _
+  rw [shifts_cover, Measure.restrict_univ, MetaMathlibExt.multivariateGaussian_eq_withDensity _ hC,
     lintegral_withDensity_eq_lintegral_mul _ (ENNReal.measurable_ofReal.comp hm) hg]
   rfl
+
+/-- For any positive definite covariance `C`, real mean `μ` and nonnegative extended-real
+measurable test `g` unchanged by each coordinate winding `x ↦ x + 2πk`, integrating `g` against
+the wrapped density on `[-π,π)ᵖ` gives its integral against the Euclidean Gaussian `N(μ,C)`.
+
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, wrapped normal density before (8). -/
+theorem lintegral_wrappedNormalDensity (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ}
+    (hC : C.PosDef) {g : EuclideanSpace ℝ (Fin p) → ℝ≥0∞} (hg : Measurable g)
+    (hper : ∀ x k, g (toLp 2 (liftAngle (ofLp x) k)) = g x) :
+    ∫⁻ x in angleCell p, ENNReal.ofReal (wrappedNormalDensity μ C (ofLp x)) * g x =
+      ∫⁻ x, g x ∂multivariateGaussian (toLp 2 μ) C := by
+  have h (x : E p) : ∑' k, ENNReal.ofReal (windingWeight μ C (ofLp x) k) = 1 := by
+    have hw := windingWeight_probability μ (ofLp x) hC
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => (hw.1 k).le) hw.2.summable, hw.2.tsum_eq,
+      ENNReal.ofReal_one]
+  simpa only [hper, ENNReal.tsum_mul_right, h, one_mul] using lintegral_windingWeight μ hC hg
 
 end ProbabilityTheory.AngularGaussian
