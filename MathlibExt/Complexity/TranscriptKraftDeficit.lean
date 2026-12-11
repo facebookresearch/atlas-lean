@@ -39,11 +39,9 @@ reaches. Expected path length times $\ln 2$ minus entropy in nats equals
 $\sum_t p_t\log(p_t/q_t)$, with a zero-mass term taken as zero. This excess is at least
 one half of $(\sum_t|p_t-q_t|)^2$, and is zero precisely when every $p_t=q_t$.
 
-Source: A. Rao and A. Yehudayoff, [*Communication
-Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), author draft dated
-2016-02-22, Theorem 6.1, pp. 74–75, especially the displayed prefix-encoding converse on p. 75.
-The book proves the converse expected length $\ge H(X)$ in bits by convexity; the exact
-divergence identity in nats, the Pinsker-type lower bound and the equality case are proved here. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem transcript_kraft_deficit {X Y : Type*} (P : Protocol X Y) (p : P.leaves → ℝ)
     (non : ∀ t, 0 ≤ p t) (mass : ∑ t, p t = 1) :
     let q := fun t : P.leaves => (1/2:ℝ)^t.val.length
