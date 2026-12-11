@@ -268,7 +268,7 @@ private theorem pgf_eq_gen_of_integrable (k : ℕ) {z : ℝ}
   let _ : MeasurableSpace Excursion := ⊤
   have hm : Measurable marks := fun _ _ => MeasurableSet.of_discrete
   rw [offspring, ← PMF.toMeasure_map _ _ hm] at hi₀
-  have hi := hi₀.comp_measurable hm
+  have hi : Integrable (fun t => z ^ marks t) (r.historyLaw k).toMeasure := hi₀.comp_measurable hm
   rw [pgf_def, offspring, ← PMF.toMeasure_map _ _ hm,
     integral_map hm.aemeasurable (measurable_from_nat.aestronglyMeasurable)]
   simp only [id_eq]
@@ -617,7 +617,7 @@ private theorem sum_of_partial_bound (k : ℕ) {z C : ℝ} (hz : 0 ≤ z)
     (h : ∀ d, r.partialG d k z ≤ C) : Summable (r.gfTerm k z) := by
   have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
   exact summable_of_sum_le hn (c := C) fun s =>
-    (sum_le_sum_of_subset_of_nonneg (s₂ := levels (s.sup height))
+    (sum_le_sum_of_subset_of_nonneg (t := levels (s.sup height))
       (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => hn t)).trans (h _)
 
 private theorem sum_iff_integrable (k : ℕ) {z : ℝ} (hz : 0 ≤ z) : Summable (r.gfTerm k z) ↔
@@ -639,10 +639,11 @@ private theorem sum_below_radius (k : ℕ) (x : NNReal) (hx : (x : ℝ≥0∞) <
   rw [← Measure.sum_smul_dirac (r.offspring k).toMeasure]
   apply integrable_sum_dirac_iff (fun n : ℕ => measure_ne_top (r.offspring k).toMeasure {n}) |>.2
   have hn (n : ℕ) : ‖(x : ℝ) ^ n‖ = (x : ℝ) ^ n := Real.norm_of_nonneg (pow_nonneg x.2 n)
+  simp only [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)]
+  change Summable (fun n => (r.offspring k n).toReal * ‖(x : ℝ) ^ n‖)
+  simp_rw [hn]
   simpa only [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
-    Real.norm_of_nonneg ENNReal.toReal_nonneg, hn,
-    PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)] using
-    (r.offspringSeries k).summable_norm_mul_pow hx
+    Real.norm_of_nonneg ENNReal.toReal_nonneg] using (r.offspringSeries k).summable_norm_mul_pow hx
 
 private theorem sum_above (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z)) :
     Summable (r.gfTerm (k + 1) z) := by
@@ -659,7 +660,7 @@ private theorem sum_above (k : ℕ) {z : ℝ} (hs : Summable (r.gfTerm k z)) :
     ring
   have ht := hs.comp_injective (i := fun t => Excursion.up t (.down false))
     (fun _ _ h => (Excursion.up.inj h).1)
-  exact ((ht.congr he).mul_right c⁻¹).congr fun t => by simp [mul_assoc, hc.ne']
+  exact ((ht.congr he).mul_right c⁻¹).congr fun t => by simp [hc.ne']
 
 private theorem gen_denom_pos (k : ℕ) {z : ℝ} (hz : 0 ≤ z) (hs : Summable (r.gfTerm k z)) :
     0 < 1 + r.rho k - r.gen (k + 1) z := by
@@ -677,8 +678,9 @@ private theorem gen_denom_pos (k : ℕ) {z : ℝ} (hz : 0 ≤ z) (hs : Summable 
 private theorem series_eq_real_of_sum (k : ℕ) (z : ℝ) (hz : 0 ≤ z) (hs : Summable (r.gfTerm k z)) :
     (r.offspringSeries k).sum (z : ℂ) = r.gen k z := by
   have hi := (r.sum_iff_integrable k hz).1 hs
-  rw [← r.pgf_eq_gen_of_integrable k hi, pgf_def, (r.offspring k).integral_eq_tsum _ hi,
-    Complex.ofReal_tsum]
+  rw [← r.pgf_eq_gen_of_integrable k hi, pgf_def]
+  simp only [id_eq]
+  rw [(r.offspring k).integral_eq_tsum _ hi, Complex.ofReal_tsum]
   change FormalMultilinearSeries.ofScalarsSum _ _ = _
   rw [FormalMultilinearSeries.ofScalars_sum_eq]
   simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow, id_eq]
@@ -747,10 +749,12 @@ private theorem comb_lower (n : ℕ) : r.weight (.down false) 0 *
   rw [← hw, ← ENNReal.toReal_ofReal (r.weight_nonneg (markedComb n) 0)]
   apply (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top ((r.offspring 0).apply_ne_top n)).2
   rw [offspring, PMF.map_apply]
+  classical
+  let f (t : Excursion) : ℝ≥0∞ := if n = marks t then r.historyLaw 0 t else 0
+  change ENNReal.ofReal (r.weight (markedComb n) 0) ≤ ∑' t, f t
   calc
-    _ = (if n = marks (markedComb n) then r.historyLaw 0 (markedComb n) else 0) := by
-      rw [comb_marks, if_pos rfl]; rfl
-    _ ≤ _ := CompleteLattice.summable.le_tsum' _
+    _ = f (markedComb n) := by simp only [f, comb_marks, ite_true]; rfl
+    _ ≤ _ := (CompleteLattice.summable (f := f)).le_tsum' (markedComb n)
 
 /-- For positive `α, β, μ`, the founding color's offspring power series has finite radius:
 a history consisting of `n` splits each followed by a mutation, then an unmarked final death,
@@ -778,6 +782,110 @@ theorem offspring_radius_lt_top : (r.offspringSeries 0).radius < ⊤ := by
         rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hq.ne', one_pow, mul_one]
       _ ≤ _ := mul_le_mul_of_nonneg_right (r.comb_lower n) (pow_nonneg R.2 n)
   exact (not_le.mpr ha) (ge_of_tendsto' hs.tendsto_atTop_zero hge)
+
+private theorem sum_right_step (k : ℕ) {x : ℝ} (hx : 0 < x) (hs : Summable (r.gfTerm k x))
+    (h : ∃ b > x, Summable (r.gfTerm (k + 1) b)) : ∃ b > x, Summable (r.gfTerm k b) := by
+  obtain ⟨b, hb, hsum⟩ := h
+  have hmaj (t : Excursion) (y : ℝ) (hy : y ∈ Set.Icc 0 b) :
+      ‖r.gfTerm (k + 1) y t‖ ≤ r.gfTerm (k + 1) b t := by
+    rw [Real.norm_of_nonneg (mul_nonneg (r.weight_nonneg _ _) (pow_nonneg hy.1 _))]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy.1 hy.2 _) (r.weight_nonneg _ _)
+  have hc : ContinuousAt (r.gen (k + 1)) x := by
+    apply ContinuousOn.continuousAt (s := Set.Icc 0 b) _ (Icc_mem_nhds hx hb)
+    exact continuousOn_tsum (fun t => ((continuous_const.mul (continuous_id.pow _))).continuousOn)
+      hsum hmaj
+  have hlt : r.gen (k + 1) x < 1 + r.rho k := by linarith [r.gen_denom_pos k hx.le hs]
+  have hev : ∀ᶠ y in 𝓝[>] x, x < y ∧ y < b ∧ r.gen (k + 1) y < 1 + r.rho k := by
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hb),
+      nhdsWithin_le_nhds (hc.eventually_lt_const hlt)] with y h₁ h₂ h₃ using ⟨h₁, h₂, h₃⟩
+  obtain ⟨y, hxy, hyb, hgy⟩ := hev.exists
+  have hy := hx.trans hxy
+  have hyS : Summable (r.gfTerm (k + 1) y) := .of_norm_bounded hsum
+    (fun t => hmaj t y ⟨hy.le, hyb.le⟩)
+  let U := (r.death + k * r.coal + r.mutation * y) / (1 + r.rho k - r.gen (k + 1) y)
+  have hD : 0 < 1 + r.rho k - r.gen (k + 1) y := by linarith
+  have hU : 0 ≤ U := div_nonneg (add_nonneg (add_nonneg r.death_pos.le
+    (mul_nonneg (Nat.cast_nonneg _) r.coal_pos.le)) (mul_nonneg r.mutation_pos.le hy.le)) hD.le
+  have hn : 0 ≤ r.gen (k + 1) y := tsum_nonneg fun t =>
+    mul_nonneg (r.weight_nonneg _ _) (pow_nonneg hy.le _)
+  have he : U * (1 + r.rho k - r.gen (k + 1) y) = r.death + k * r.coal + r.mutation * y :=
+    (eq_div_iff hD.ne').mp rfl
+  refine ⟨y, hxy, r.sum_of_partial_bound k hy.le (C := U) ?_⟩
+  intro d
+  induction d with
+  | zero => simpa [partialG, levels] using hU
+  | succ d ih =>
+    rw [partialG_step, div_le_iff₀ (by linarith [r.rho_pos k])]
+    have hle : r.partialG d (k + 1) y ≤ r.gen (k + 1) y := hyS.sum_le_tsum _
+      (fun t _ => mul_nonneg (r.weight_nonneg t _) (pow_nonneg hy.le _))
+    linarith only [he, mul_le_mul hle ih (r.partialG_nonneg d k hy.le) hn]
+
+private theorem not_sum_at_radius (R : NNReal) (hR : 0 < (R : ℝ))
+    (hRad : (R : ℝ≥0∞) = (r.offspringSeries 0).radius) : ¬ Summable (r.gfTerm 0 R) := by
+  intro hs
+  have hall (k : ℕ) : Summable (r.gfTerm k R) := by
+    induction k with
+    | zero => exact hs
+    | succ k ih => exact r.sum_above k ih
+  obtain ⟨K, hK⟩ := r.high_radius (R + 2)
+  have hbase : ∃ b > (R : ℝ), Summable (r.gfTerm K b) := by
+    refine ⟨((R + 1 : NNReal) : ℝ), by simp, r.sum_below_radius K _ (lt_of_lt_of_le ?_ hK)⟩
+    exact ENNReal.coe_lt_coe.mpr (by linarith : R + 1 < R + 2)
+  have hdown (d k : ℕ) (hk : k + d = K) : ∃ b > (R : ℝ), Summable (r.gfTerm k b) := by
+    induction d generalizing k with
+    | zero => exact (show k = K by omega) ▸ hbase
+    | succ d ih => exact r.sum_right_step k hR (hall k) (ih (k + 1) (by omega))
+  obtain ⟨x, hx, hsum⟩ := hdown K 0 (Nat.zero_add _)
+  let b : NNReal := ⟨x, (hR.trans hx).le⟩
+  have hbr : R < b := hx
+  have hb := r.radius_bound 0 b ((r.sum_iff_integrable 0 b.2).1 hsum)
+  exact (ENNReal.coe_lt_coe.mpr hbr).not_ge (hRad ▸ hb)
+
+/-- For positive `α, β, μ`, the radius `R` of the color offspring PGF is finite and greater
+than one. On every complex disk about zero with radius larger than `R`, the PGF admits a
+meromorphic continuation with a pole at the positive real point `R`. Agreement is with the
+sum of the offspring power series on the nonnegative real interval below `R`.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
+theorem offspring_pgf_pole : ∃ R : NNReal, 1 < R ∧ (R : ℝ≥0∞) = (r.offspringSeries 0).radius ∧
+    ∀ A : NNReal, R < A → ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 A) ∧
+      (∀ x : NNReal, x < R → F (x : ℂ) = (r.offspringSeries 0).sum (x : ℂ)) ∧
+      meromorphicOrderAt F (R : ℂ) < 0 := by
+  let R := (r.offspringSeries 0).radius.toNNReal
+  have hR := ENNReal.coe_toNNReal r.offspring_radius_lt_top.ne
+  have h1 : 1 < R := ENNReal.coe_lt_coe.mp (hR ▸ r.one_lt_offspring_radius)
+  have hp : 0 < (R : ℝ) := (show (1 : ℝ) < R from h1) |> lt_trans zero_lt_one
+  refine ⟨R, h1, hR, ?_⟩
+  intro A hA
+  obtain ⟨F, hF, hmatch⟩ := r.disk_extension A
+  have hxs (x : NNReal) (hx : x < R) := r.sum_below_radius 0 x
+    (lt_of_lt_of_eq (ENNReal.coe_lt_coe.mpr hx) hR)
+  refine ⟨F, hF, fun x hx => (hmatch x x.2 (hxs x hx)).trans
+    (r.series_eq_real_of_sum 0 x x.2 (hxs x hx)).symm, ?_⟩
+  by_contra! hreg
+  have hmem : (R : ℂ) ∈ Metric.ball (0 : ℂ) A := by
+    simpa [Metric.mem_ball, Complex.norm_real, Real.norm_of_nonneg R.2] using
+      (show (R : ℝ) < A from hA)
+  obtain ⟨c, hc⟩ := tendsto_nhds_of_meromorphicOrderAt_nonneg (hF _ hmem) hreg
+  have ht : Tendsto ((↑) : ℝ → ℂ) (𝓝[<] (R : ℝ)) (𝓝[≠] (R : ℂ)) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    refine ⟨Complex.continuous_ofReal.continuousWithinAt, ?_⟩
+    filter_upwards [self_mem_nhdsWithin] with y hy
+    exact fun he => (show y < R from hy).ne (Complex.ofReal_injective he)
+  apply r.not_sum_at_radius R hp hR
+  apply r.sum_of_partial_bound 0 R.2 (C := ‖c‖)
+  intro d
+  have hcont : Continuous (fun y : ℝ => r.partialG d 0 y) := by unfold partialG gfTerm; fun_prop
+  refine le_of_tendsto_of_tendsto hcont.continuousWithinAt (hc.comp ht).norm ?_
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hp)] with y hy hy₀
+  let x : NNReal := ⟨y, le_of_lt hy₀⟩
+  have hs := hxs x (show x < R from hy)
+  have hn (t : Excursion) : 0 ≤ r.gfTerm 0 y t :=
+    mul_nonneg (r.weight_nonneg _ _) (pow_nonneg x.2 _)
+  have he := hmatch y x.2 hs
+  change r.partialG d 0 y ≤ ‖F (y : ℂ)‖
+  rw [he, Complex.norm_real, Real.norm_of_nonneg (tsum_nonneg hn)]
+  exact hs.sum_le_tsum _ (fun t _ => hn t)
 
 end Rates
 
