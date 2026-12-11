@@ -10,8 +10,6 @@ $$
 T(x) := x - A F(x).
 $$
 
-Because $A$ is injective, $T(x) = x$ if and only if $F(x) = 0$.
-
 2. **Component bounds and radii polynomials (Hungria–Lessard–Mireles James 2016, Eqs. (3.6)–(3.10), Definition 1):** Let $B(r) := \{x \in X : \|x\|_X \le r\}$ and $B_{\bar{x}}(r) := \bar{x} + B(r)$. Suppose component bounds $Y = (Y_1, \dots, Y_{k_1+k_2})$ and $Z(r) = (Z_1(r), \dots, Z_{k_1+k_2}(r))$ ($Y_j, Z_j(r) \in \mathbb{R}$ for $1 \le j \le k_1$, and $Y_j, Z_j(r) \in \ell^1_\nu$ for $k_1 + 1 \le j \le k_1 + k_2$) satisfy
 
 $$
