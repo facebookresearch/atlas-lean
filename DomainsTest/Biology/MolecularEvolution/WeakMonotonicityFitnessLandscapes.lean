@@ -57,7 +57,7 @@ example (b : ℝ) (hb₀ : 0 < b) (hb₁ : b < 1) :
     simpa [Real.dist_eq, abs_of_pos hb₀] using hb₁.le
   have hle := h hd
   rw [mean_at_one, (mean_inside_unit b hb₀ hb₁).1] at hle
-  exact one_not_le_zero hle
+  norm_num at hle
 
 -- On a nonnull fitness level that stays inside the order domain the dual calculation is exact.
 example : levelMeanDistance (Measure.dirac (1 : ℝ)) score 0 1 = 1 := by
