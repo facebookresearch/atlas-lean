@@ -8,7 +8,7 @@ A **Sherali–Adams (SA)** refutation is an identity $\sum_ip_i\overline{C_i}=1+
 
 ## Depends on
 
-- [Pebble games with counting and the Sherali–Adams hierarchy](../../../descriptive-complexity/pebble-games-with-counting.md)
+- [Sherali–Adams proof system](../../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/sherali-adams-proof-system.md)
 
 ## Sources
 
