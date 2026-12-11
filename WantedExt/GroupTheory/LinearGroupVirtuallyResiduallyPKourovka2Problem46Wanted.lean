@@ -40,9 +40,9 @@ Matrix groups are subgroups of `GLₙ(K)` for a (commutative) field `K`; almost 
 some finite `p`-group quotient, that is, lies outside a normal subgroup of `p`-power index:
 `IsResiduallyFiniteP` of `KourovkaNotebookShared`, reused here (the two readings agree for prime
 `p`, and both targets assume `p` prime). The Archive's answer is that no condition is needed; it is
-stated as two targets, by characteristic. In characteristic `0` the subgroup of finite index may
-depend on `p` (`∀ᶠ p, ∃ H`), the reading under which the cited theorems hold (for `SLₙ(ℤ)`, `n ≥ 3`,
-no subgroup of finite index is residually `p` for infinitely many `p`).
+stated as two targets, by characteristic. (Not read; unverified.) In characteristic `0` the subgroup
+of finite index may depend on `p` (`∀ᶠ p, ∃ H`), the reading under which the cited theorems hold
+(for `SLₙ(ℤ)`, `n ≥ 3`, no subgroup of finite index is residually `p` for infinitely many `p`).
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared (IsResiduallyFiniteP)
