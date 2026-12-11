@@ -1976,9 +1976,10 @@ that, for $x\ge1600$, the reciprocal sum of the positive squarefree integers up 
 from $(6/\pi^2)\log x+C$ by at most $6.09/\sqrt{x}$. The coefficient $|\mu(n)|$ is the
 indicator of squarefree integers.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, Theorem 2.10, p. 56, Theorem 2.18, p. 70, and exercise 2.12, p. 78. The constant term
-and explicit remainder are derived here by integrating the squarefree counting error. -/
+Source: S. Zuniga Alterman, *Explicit averages of square-free supported functions: to the edge of
+the convolution method*, Lemma 4.1, equation (4.1), p. 12, <https://arxiv.org/pdf/2003.05887v5>.
+The source gives the stronger error $0.43/\sqrt x$ for $x\ge1$. Here $C=(6/\pi^2)b_1$,
+$|\mu(n)|=\mu(n)^2$, and the bound is weakened to $6.09/\sqrt x$ for $x\ge1600$. -/
 public theorem squarefree_strong_logarithmic_mean :
     ∃ C : ℝ, ∀ x : ℝ, 1600 ≤ x →
       |(∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| / n) - ((6 / π ^ 2) * log x + C)| ≤
