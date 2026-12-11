@@ -96,11 +96,11 @@ private theorem project_congr (F : Family) (s t : ℕ → Bool)
     (h : ∀ p ∈ F, ∀ v ∈ p.inside, s v = t v) : project F s = project F t := by
   apply Finset.image_congr
   intro p hp
-  ext v <;> simp_all [Route.keep]
+  ext v <;> simp +contextual [Route.keep, h p hp]
 
 private theorem present_project {F : Family} {s : ℕ → Bool} {v : ℕ} :
     Present (project F s) v ↔ Present F v ∧ s v := by
-  simp only [Present, project, Finset.mem_image, Route.keep, Finset.mem_filter]
+  simp only [Present, project, Finset.mem_image, Route.keep]
   grind
 
 private theorem common_project {F : Family} {s : ℕ → Bool} {v : ℕ}
@@ -130,7 +130,8 @@ private theorem arc_skip {p : Route} {a v b : ℕ} (h : p.Arc a v) (k : p.Arc v 
   obtain ⟨ht, ht'⟩ := (keep_vertices ..).1 ht
   rcases lt_trichotomy t v with hl | rfl | hr
   · exact h.2.2.2 _ ht hat hl
-  · simp_all
+  · simp only [ne_eq, ne_self_iff_false, decide_false, Bool.false_eq_true, or_false] at ht'
+    omega
   · exact k.2.2.2 _ ht hr htb
 
 private theorem interior_of_between {p : Route} {v t : ℕ} (ht : t ∈ p.vertices)
@@ -228,7 +229,9 @@ private theorem cut_absorb (F : Family) {u v : ℕ} (h : u ≤ v) : cut (cut F u
   rw [project_project]
   apply project_congr
   intro p hp t ht
-  by_cases hv : v < t <;> simp_all [lt_of_le_of_lt]
+  by_cases hv : v < t
+  · simp [hv, h.trans_lt hv]
+  · simp [hv]
 
 private theorem cut_omit (F : Family) {u c : ℕ} (h : u ≤ c) :
     cut (omitVertex F u) c = cut F c := by
@@ -247,7 +250,7 @@ private theorem project_eq_self (F : Family) (s : ℕ → Bool)
       apply Finset.image_congr
       intro p hp
       ext t <;> simp +contextual [Route.keep, h p hp]
-    _ = F := Finset.image_id _
+    _ = F := Finset.image_id
 
 private theorem reroot_suppressed_common {F : Family} {v : ℕ} (hp : Present F v)
     (hv : Unary F v) (hc : Common F v) :
@@ -271,7 +274,6 @@ private theorem reroot_suppressed_common {F : Family} {v : ℕ} (hp : Present F 
     have hz (G : Family) : cut G 0 = G :=
       project_eq_self G _ fun p _ v hv => by simpa using (p.bounds v hv).1
     rw [← hsame, hz]
-    exact .refl
   · have hca : Common F a := fun p hp =>
       interior_of_between (hab p hp (hc p hp)).1.1 (hc p hp) (Nat.pos_of_ne_zero ha) hav.le
     have hkeep : decide (a ≠ v) = true := by simp [hav.ne]
@@ -413,5 +415,208 @@ theorem restrict_restrict (F : Finset Route) {Y Z : Finset ℕ} (hZY : Z ⊆ Y) 
       fun h => ⟨⟨h.1, hZY h.2⟩, h.2⟩⟩
   rw [hs] at h
   exact (nf_unique (h.trans (nf_spec _).1) (nf_spec _).2).symm
+
+/-- The taxon set of a finite path family consists of its terminal vertices.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+def taxa (F : Finset Route) : Finset ℕ := F.image Route.tip
+
+private theorem taxa_project (F : Family) (s : ℕ → Bool) : taxa (project F s) = taxa F := by
+  simp only [taxa, project, Finset.image_image, Function.comp_def, Route.keep]
+
+private theorem taxa_steps {F G : Family} (h : Steps F G) : taxa G = taxa F := by
+  induction h with
+  | refl => rfl
+  | tail _ hs ih => cases hs <;> exact (taxa_project ..).trans ih
+
+private theorem taxa_select (F : Family) (Y : Finset ℕ) : taxa (select F Y) = taxa F ∩ Y := by
+  ext x
+  simp only [taxa, select, Finset.mem_image, Finset.mem_filter, Finset.mem_inter]
+  grind
+
+/-- The taxa surviving restriction of any finite path family `F` to `Y` are exactly the
+original taxa lying in `Y`, including when the selection is empty.
+
+Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem taxa_restrict (F : Finset Route) (Y : Finset ℕ) : taxa (restrict F Y) = taxa F ∩ Y :=
+  (taxa_steps (nf_spec (select F Y)).1).trans (taxa_select F Y)
+
+private def stableSet (F : Family) : Finset ℕ := by
+  classical exact insert 0 ((support F).filter (Common F))
+
+private theorem stable_mem {F : Family} {v : ℕ} :
+    v ∈ stableSet F ↔ v = 0 ∨ Present F v ∧ Common F v := by
+  classical simp [stableSet, mem_support]
+
+/-- The **lowest stable ancestor** of a nonempty selection of taxa `Y` in a finite rooted
+network represented by `F` is the last **non-leaf** vertex common to every selected path.
+In topological coordinates this is the largest such coordinate, counting the root `0`.
+A selected leaf is never a candidate, even for a singleton. Empty selections return `0`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
+Trees and Networks. -/
+@[no_expose] noncomputable def lowestStableAncestor (F : Finset Route) (Y : Finset ℕ) : ℕ :=
+  (stableSet (select F Y)).max' ⟨0, stable_mem.mpr (Or.inl rfl)⟩
+
+/-- For a finite nonempty family of selected paths, a vertex is the lowest stable ancestor
+if and only if it is the root or internal to every path, and every common internal vertex
+lies at or above it in topological order.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem lowestStableAncestor_eq_iff (F : Finset Route) (Y : Finset ℕ) (v : ℕ)
+    (hne : (select F Y).Nonempty) : lowestStableAncestor F Y = v ↔
+      (v = 0 ∨ ∀ p ∈ select F Y, v ∈ p.inside) ∧
+      ∀ w, (∀ p ∈ select F Y, w ∈ p.inside) → w ≤ v := by
+  obtain ⟨p, hp⟩ := hne
+  have h (w : ℕ) : w ∈ stableSet (select F Y) ↔ w = 0 ∨ Common (select F Y) w := by
+    rw [stable_mem]; exact or_congr_right fun _ => ⟨And.right, fun h => ⟨⟨p, hp, h p hp⟩, h⟩⟩
+  rw [lowestStableAncestor, Finset.max'_eq_iff, h]
+  constructor
+  · exact fun ⟨hv, hm⟩ => ⟨hv, fun w hw => hm w ((h w).2 (Or.inr hw))⟩
+  · refine fun ⟨hv, hm⟩ => ⟨hv, fun w hw => ?_⟩
+    rcases (h w).1 hw with rfl | hs
+    · exact Nat.zero_le _
+    · exact hm w hs
+
+/-- A finite network is **recoverable** when its root is the lowest stable ancestor of its
+whole taxon set: no internal (non-root, non-leaf) vertex lies on all its root-to-leaf paths.
+The empty family satisfies this convention vacuously.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+def Recoverable (F : Finset Route) : Prop :=
+  ∀ p ∈ F, ∀ v ∈ p.inside, ¬ ∀ q ∈ F, v ∈ q.inside
+
+private theorem normal_recoverable {F : Family} (h : Normal F) : Recoverable F :=
+  fun p hp v hv hc => h _ (.reroot ⟨p, hp, hv⟩ hc)
+
+/-- The restriction of any finite path family to any taxon set is recoverable, even for a
+single selected taxon; the terminal vertex itself does not count as a stable ancestor.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem recoverable_restrict (F : Finset Route) (Y : Finset ℕ) : Recoverable (restrict F Y) :=
+  normal_recoverable (nf_spec _).2
+
+private theorem select_taxa (F : Family) : select F (taxa F) = F :=
+  Finset.filter_eq_self.mpr fun p hp => Finset.mem_image_of_mem _ hp
+
+/-- A finite path family describes a rooted DAG if its taxa never occur internally and it is
+closed under joining the prefix of one path to the suffix of any other path at a shared
+internal vertex. Arcs join consecutive coordinates on the paths; the root and endpoints
+are already part of every `Route`. The splice condition prevents a family from omitting a
+path created by recombining arcs at a reticulation.
+
+Sources: path representation of directed acyclic graphs, derived here from Huber, van Iersel,
+Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+structure PathClosed (F : Finset Route) : Prop where
+  /-- A taxon labels only terminal vertices. -/
+  terminal : ∀ p ∈ F, ∀ q ∈ F, p.tip ∉ q.inside
+  /-- All recombinations of a prefix and a suffix at a shared internal vertex are present. -/
+  splice : ∀ p ∈ F, ∀ q ∈ F, ∀ v ∈ p.inside, v ∈ q.inside →
+    ∃ r ∈ F, r.tip = q.tip ∧ ∀ t, t ∈ r.inside ↔
+      (t ∈ p.inside ∧ t ≤ v) ∨ (t ∈ q.inside ∧ v < t)
+
+private theorem closed_project {F : Family} (h : PathClosed F) (s : ℕ → Bool) :
+    PathClosed (project F s) := by
+  constructor
+  · intro p hp q hq ht
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hq
+    exact h.terminal p hp q hq (Finset.mem_filter.mp ht).1
+  · intro p hp q hq v hv hw
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hq
+    obtain ⟨r, hr, htip, hmem⟩ := h.splice p hp q hq v (Finset.mem_filter.mp hv).1
+      (Finset.mem_filter.mp hw).1
+    refine ⟨r.keep s, Finset.mem_image_of_mem _ hr, htip, fun t => ?_⟩
+    simp only [Route.keep, Finset.mem_filter, hmem]; tauto
+
+private theorem closed_select {F : Family} (h : PathClosed F) (Y : Finset ℕ) :
+    PathClosed (select F Y) := by
+  constructor
+  · exact fun p hp q hq => h.terminal p (Finset.mem_filter.mp hp).1 q (Finset.mem_filter.mp hq).1
+  · intro p hp q hq v hv hw
+    obtain ⟨r, hr, ht, hs⟩ := h.splice p (Finset.mem_filter.mp hp).1 q (Finset.mem_filter.mp hq).1
+      v hv hw
+    exact ⟨r, Finset.mem_filter.mpr ⟨hr, ht ▸ (Finset.mem_filter.mp hq).2⟩, ht, hs⟩
+
+private theorem closed_steps {F G : Family} (h : Steps F G) (hf : PathClosed F) : PathClosed G := by
+  induction h with
+  | refl => exact hf
+  | tail _ h ih => cases h <;> exact closed_project ih _
+
+/-- A finite phylogenetic network on a nonempty taxon set `X`, in ordered path coordinates:
+its paths are closed under splicing, its terminal labels are exactly `X`, no internal vertex
+has a unique parent and a unique child, and the root has no unique internal child. The last
+condition allows the two-vertex network consisting of the root and its one leaf. Leaves
+may have more than one parent. Acyclicity follows from increasing coordinates, and each
+vertex belongs to a root-to-leaf path by construction.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
+Trees and Networks. -/
+structure NetworkOn (F : Finset Route) (X : Finset ℕ) : Prop extends PathClosed F where
+  /-- At least one taxon occurs. -/
+  nonempty : X.Nonempty
+  /-- Exactly the terminal labels form the given taxon set. -/
+  labels : taxa F = X
+  /-- An occurring internal vertex cannot have just one predecessor and one successor. -/
+  branching : ∀ p ∈ F, ∀ v ∈ p.inside, ¬ ∃ a b, ∀ q ∈ F, v ∈ q.inside → q.Arc a v ∧ q.Arc v b
+  /-- A sole child of the root cannot be an internal vertex. -/
+  root : ¬ ∃ v, (∃ p ∈ F, v ∈ p.inside) ∧ ∀ q ∈ F, q.Arc 0 v
+
+private theorem reduced_of_normal {F : Family} (h : Normal F) (hc : PathClosed F)
+    {X : Finset ℕ} (hx : X.Nonempty) (he : taxa F = X) : NetworkOn F X where
+  toPathClosed := hc
+  nonempty := hx
+  labels := he
+  branching p hp v hv hab := h _ (.suppress ⟨p, hp, hv⟩ ⟨(p.bounds v hv).1,
+    fun q hq htip => hc.terminal q hq p hp (htip ▸ hv), hab⟩)
+  root := by
+    rintro ⟨v, ⟨p, hp, hv⟩, hall⟩
+    apply h _ (.reroot ⟨p, hp, hv⟩ ?_)
+    intro q hq
+    have hn : v ≠ q.tip := fun heq => hc.terminal q hq p hp (heq ▸ hv)
+    simpa [Route.vertices, (p.bounds v hv).1.ne', hn] using (hall q hq).2.1
+
+/-- If `F` represents a finite phylogenetic network on `X` and `Y` is a nonempty subset of
+`X`, its restriction represents a phylogenetic network on exactly `Y`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem NetworkOn.restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
+    (hY : Y.Nonempty) (hYX : Y ⊆ X) : NetworkOn (restrict F Y) Y := by
+  apply reduced_of_normal (nf_spec _).2 (closed_steps (nf_spec _).1 (closed_select h.toPathClosed Y)) hY
+  rw [taxa_restrict, h.labels, Finset.inter_eq_right.mpr hYX]
+
+/-- For a finite phylogenetic network `F` on `X`, restricting to all of `X` gives back `F`
+if and only if `F` is recoverable. Equality uses topological coordinates with root `0`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem NetworkOn.restrict_self_iff {F : Finset Route} {X : Finset ℕ} (h : NetworkOn F X) :
+    restrict F X = F ↔ Recoverable F := by
+  constructor
+  · intro he; exact he ▸ recoverable_restrict F X
+  · intro hr
+    have hn : Normal F := by
+      intro G hs
+      cases hs with
+      | suppress hp hu => obtain ⟨p, hp, hv⟩ := hp; exact h.branching p hp _ hv hu.2.2
+      | reroot hp hc => obtain ⟨p, hp, hv⟩ := hp; exact hr p hp _ hv hc
+    unfold restrict
+    rw [← h.labels, select_taxa]
+    exact nf_unique .refl hn
+
+/-- A **trinet** is a finite phylogenetic network whose set of terminal taxa has cardinality
+three. The root is not one of those taxa.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions and Introduction. -/
+def IsTrinet (F : Finset Route) : Prop := NetworkOn F (taxa F) ∧ (taxa F).card = 3
+
+/-- Restricting a phylogenetic network on `X` to any three-element subset `Y ⊆ X` produces
+a trinet on those taxa, including when `Y = X`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Introduction and Mathematical Definitions. -/
+theorem NetworkOn.isTrinet_restrict {F : Finset Route} {X Y : Finset ℕ} (h : NetworkOn F X)
+    (hYX : Y ⊆ X) (h3 : Y.card = 3) : IsTrinet (restrict F Y) := by
+  have hY := h.restrict (Finset.card_pos.mp (by omega)) hYX
+  exact ⟨hY.labels.symm ▸ hY, hY.labels ▸ h3⟩
 
 end Phylogenetics.InducedSubnetwork
