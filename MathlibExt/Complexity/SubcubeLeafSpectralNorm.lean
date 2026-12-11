@@ -78,8 +78,10 @@ retention at rate $\delta$, the survival weights are $\delta^{|S|}$. For an empt
 all seed averages and weights are taken as zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.4, Lemma 4.23 and proof of Theorem 4.24, pp. 101–102.
-The bound counts covering terms directly, without positing a switching-lemma tail. -/
+May 2021 edition, Lemma 4.23, p. 102, bounds the weighted Fourier one-norm of a sign function
+under independent random restrictions by an expected decision-tree-depth quantity. Theorem
+4.24 uses it for bounded-width DNFs. The finite term-count bound for real labels and the
+supplied live-set law is proved here. -/
 theorem subcube_leaf_spectral_norm {n : ℕ} {R : Type*} [Fintype R]
     (f : BoolCube n → ℝ) (live : R → Finset (Fin n)) (L : R → BoolCube n → ℕ)
     (A : ∀ r z, Fin (L r z) → Finset (Fin n)) (pattern : ∀ r z, Fin (L r z) → BoolCube n)
