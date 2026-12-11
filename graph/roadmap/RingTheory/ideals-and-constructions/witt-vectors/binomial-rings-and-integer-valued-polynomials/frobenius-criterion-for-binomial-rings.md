@@ -11,7 +11,6 @@ Let $R$ be a commutative ring with identity whose additive group is torsion-free
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
-- [The Frobenius power endomorphism](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)
 
 ## Proof depends on
 
@@ -22,6 +21,10 @@ Let $R$ be a commutative ring with identity whose additive group is torsion-free
 ## Expansion
 
 The converse needs the passage from the congruence at each prime to all falling-factorial divisibilities; this is the equivalence of 2(c) and 2(d) recalled in Xantcha, p. 2, citing Elliott, Theorems 4.1–4.2. A local statement page for the Frobenius power endomorphism is also needed.
+
+## Related results
+
+- [The Frobenius power endomorphism](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)
 
 ## Sources
 

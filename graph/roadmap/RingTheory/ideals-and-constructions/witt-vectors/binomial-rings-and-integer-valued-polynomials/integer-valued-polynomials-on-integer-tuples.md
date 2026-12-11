@@ -6,7 +6,6 @@ For a set $S$, write $\operatorname{Int}(\mathbb Z^S)$ for the subring of $\math
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Multivariate polynomials over a commutative semiring](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 
 ## Expansion
 
@@ -14,6 +13,7 @@ The construction needs evaluation of multivariate polynomials at arbitrary integ
 
 ## Related results
 
+- [Multivariate polynomials over a commutative semiring](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [The triangular-number function is not LIP on the integers](../../locally-integer-polynomial-functions/triangular-not-mem-lip-subring-univ.md)
 
 ## Sources
