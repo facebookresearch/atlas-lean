@@ -10,7 +10,7 @@ $$
 
 for every periodic orbit $\gamma$ of period $T_\gamma > 0$.
 
-**Theorem (de la Llave–Marco–Moriyón).** The continuous coboundary $u$ solving $X u = f$ is smooth ($u \in C^\infty(M; \mathbb{R})$) and unique up to an additive constant. For finite regularity $f \in C^k(M; \mathbb{R})$ ($k \ge 2$ integer) and a $C^\infty$ transitive Anosov flow, Journé's transverse regularity lemma gives $u \in C^{k - 1, \beta}(M; \mathbb{R})$ for every $\beta \in (0, 1)$.
+**Theorem (de la Llave–Marco–Moriyón).** The continuous coboundary $u$ solving $X u = f$ is smooth ($u \in C^\infty(M; \mathbb{R})$) and unique up to an additive constant.
 
 ## Expansion
 

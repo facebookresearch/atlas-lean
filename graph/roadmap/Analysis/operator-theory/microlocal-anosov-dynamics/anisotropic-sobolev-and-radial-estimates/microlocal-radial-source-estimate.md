@@ -4,17 +4,17 @@ Near the radial source $L_+ = S^*E_s^*$ of an Anosov flow lift generator $\mathb
 
 Let $\varphi_t = e^{tX}$ be a smooth Anosov flow on a closed smooth manifold $M$, let $\mathcal{E} \to M$ be a smooth Hermitian vector bundle equipped with a smooth one-parameter group of bundle-automorphism pullbacks $\varphi_{-t}^* : C^\infty(M; \mathcal{E}) \to C^\infty(M; \mathcal{E})$ covering $\varphi_t$, and let $\mathbf{P} = -i \mathcal{L}_X := i \left.\frac{d}{dt}\right|_{t=0} \varphi_{-t}^*$ be its infinitesimal generator (a first-order differential operator with scalar principal symbol $p(x, \xi) = \langle \xi, X(x) \rangle \mathrm{id}_{\mathcal{E}}$). Let $L_+ = S^*E_s^*$ be the radial source of $H_p$ on $S^*M$.
 
-**Theorem (Radial source estimate).** There exists a real threshold $s_0 = s_0(\mathbf{P}, \operatorname{Im}\lambda)$ (depending linearly on $-\operatorname{Im}\lambda$ and on the subprincipal symbol of $\mathbf{P}$ at $L_+$) with the following property. For every $s > s_0$, every $s_1 \in (s_0, s]$, and every $N > 0$, there exist $0$-th order pseudodifferential operators $A, B_1 \in \Psi^0(M; \mathcal{E})$ elliptic on $L_+$ (with $\mathrm{WF}'(A)$ inside a small conic neighborhood of $L_+$ where $B_1$ is elliptic) and $B \in \Psi^0(M; \mathcal{E})$ elliptic on $\mathrm{WF}'(A)$ such that for every $u \in \mathcal{D}'(M; \mathcal{E})$ satisfying $B_1 u \in H^{s_1}(M; \mathcal{E})$ and $B(\mathbf{P} - \lambda)u \in H^s(M; \mathcal{E})$, one has $A u \in H^s(M; \mathcal{E})$ and
+**Theorem (Radial source estimate).** There exists a real threshold $s_0 = s_0(\mathbf{P}, \operatorname{Im}\lambda)$ with the following property. For every $s > s_0$, every $s_1 \in (s_0, s]$, and every $N > 0$, there exist $0$-th order pseudodifferential operators $A, B_1 \in \Psi^0(M; \mathcal{E})$ elliptic on $L_+$ (with $\mathrm{WF}'(A)$ inside a small conic neighborhood of $L_+$ where $B_1$ is elliptic) and $B \in \Psi^0(M; \mathcal{E})$ elliptic on $\mathrm{WF}'(A)$ such that for every $u \in \mathcal{D}'(M; \mathcal{E})$ satisfying $B_1 u \in H^{s_1}(M; \mathcal{E})$ and $B(\mathbf{P} - \lambda)u \in H^s(M; \mathcal{E})$, one has $A u \in H^s(M; \mathcal{E})$ and
 
 $$
 \|A u\|_{H^s} \le C \|B (\mathbf{P} - \lambda) u\|_{H^s} + C \|u\|_{H^{-N}}
 $$
 
-for a constant $C > 0$ independent of $u$ and uniform for $\lambda$ in compact subsets of $\{\lambda \in \mathbb{C} : s_1 > s_0(\mathbf{P}, \operatorname{Im}\lambda)\}$.
+for a constant $C > 0$ independent of $u$.
 
 ## Expansion
 
-A complete expansion of the radial source estimate relies on foundational pseudodifferential calculus not yet in the base graph:
+A complete expansion of the radial source estimate should supply:
 
 - **Pseudodifferential calculus on closed manifolds:** $\Psi^m(M; \mathcal{E})$, composition, formal adjoints, microlocal operator wavefront set $\mathrm{WF}'$, elliptic sets, and sharp Gårding inequality.
 - **Positive commutator construction near $L_+$:** construct a $0$-th order weight symbol $a$ supported near $L_+$ with $H_p a \le 0$ and compute the principal symbol of the commutator $i[\mathbf{P}, \mathrm{Op}(a^2 \langle \xi \rangle^{2s})]$, showing positivity when $s > s_0(\mathbf{P}, \operatorname{Im}\lambda)$.
