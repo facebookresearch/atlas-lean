@@ -169,6 +169,21 @@ theorem Network.mem_atom_iff (lo hi : ℝ) (h : List (Fin N → Bool)) (x : Fin 
       rw [D.run_eq_branch, hh] at hb
       exact ⟨⟨hx, hh⟩, hb⟩
 
+/-- For each initial state in `[lo,hi]ᴺ` and each `n`, exactly one length-`n` firing history
+has an atom containing that state. Threshold equality is assigned to the firing side.
+
+Sources: Cessac and Viéville (2008), Eqs. (9), (27)–(28), doi:10.3389/neuro.10.002.2008. -/
+theorem Network.existsUnique_atom (lo hi : ℝ) (n : ℕ) (x : Fin N → ℝ)
+    (hx : x ∈ Icc (fun _ => lo) (fun _ => hi)) :
+    ∃! h : List (Fin N → Bool), h.length = n ∧ x ∈ D.atom lo hi h := by
+  have hn (t : ℕ) : (D.run x t).1.length = t := by
+    induction t with
+    | zero => rfl
+    | succ t ih => exact congrArg Nat.succ ih
+  refine ⟨(D.run x n).1, ⟨hn n, (D.mem_atom_iff _ _ _ _).2 ⟨hx, by rw [hn]⟩⟩, ?_⟩
+  rintro h ⟨ht, hm⟩
+  simpa only [ht] using ((D.mem_atom_iff _ _ _ _).mp hm).2.symm
+
 /-- If each threshold-selected step preserves the voltage box for every past history, then
 the box is compact and every finite-time flow takes the box into itself.
 
@@ -272,13 +287,14 @@ theorem Network.hasEigenvector_jacobian (h : List (Fin N → Bool)) (k : Fin N) 
   constructor
   · apply Module.End.mem_eigenspace_iff.mpr
     ext j
-    change D.gain h j * Pi.single k (1 : ℝ) j = D.gain h k * Pi.single k (1 : ℝ) j
+    let e : Fin N → ℝ := Pi.single k 1
+    change D.gain h j * e j = D.gain h k * e j
     by_cases hj : j = k
     · rw [hj]
-    · simp [Pi.single_eq_of_ne hj]
+    · simp [e, Pi.single_eq_of_ne hj]
   · intro hz
-    have := congrFun hz k
-    simpa using this
+    have he := congrFun hz k
+    simp at he
 
 private theorem factor_bounds (h : List (Fin N → Bool)) (b : Fin N → Bool) (k : Fin N) :
     0 ≤ D.factor h b k ∧ D.factor h b k ≤ Real.exp (-D.τ⁻¹) := by
@@ -417,7 +433,7 @@ Sources: Cessac and Viéville (2008), Proposition 2(2), doi:10.3389/neuro.10.002
 theorem Network.log_gain_of_silent (ω : ℕ → Fin N → Bool) (k : Fin N)
     (hs : ∀ s, ω s k = false) (t : ℕ) :
     Real.log (D.gain (rasterPrefix ω (t + 1)) k) / (t + 1 : ℝ) = D.meanLog ω k t := by
-  simp only [Network.gain_eq_prod, Network.factor, hs, Bool.false_eq_true, if_false]
+  simp only [Network.gain_eq_prod, Network.factor, hs, Bool.false_eq_true, ite_false]
   rw [Real.log_prod fun s _ => (D.gamma_bounds _ k).1.ne']
   rfl
 

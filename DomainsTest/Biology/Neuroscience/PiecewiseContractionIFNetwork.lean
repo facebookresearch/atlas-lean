@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.PiecewiseContractionIFNetwork
+import Mathlib.Tactic.NormNum
 
 /-! # Tests for the piecewise contraction of integrate-and-fire networks -/
 
@@ -26,6 +27,11 @@ private def passive : Network 1 where
   integrable_g := fun _ _ => intervalIntegrable_const
   leak_le := by simp
   integrable_input := by simp
+
+-- A reset retains the current of this very step, with no assumption that the input vanishes.
+example (D : Network 1) (h : List (Fin 1 → Bool)) (x : Fin 1 → ℝ) (hx : x 0 = D.θ) :
+    D.step h (firing D.θ x) x 0 = D.input (firing D.θ x :: h) 0 := by
+  simp [Network.step, Network.factor, firing, hx]
 
 -- Equality fires, so the boundary voltage is reset rather than multiplied by the leak.
 example : (passive.run (fun _ => 1) 1).2 0 = 0 := by
