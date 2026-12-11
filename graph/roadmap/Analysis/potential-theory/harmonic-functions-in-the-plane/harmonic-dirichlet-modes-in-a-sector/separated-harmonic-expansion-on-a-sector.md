@@ -19,9 +19,7 @@ Here $\nu_n^2$ is the eigenvalue of the **angular** equation $-\Theta''=\nu_n^2\
 
 ## Expansion
 
-Attach the Euler-equation radial basis $r^{
-u_n},r^{-
-u_n}$ and its selection by boundedness at the excluded radial end in (6.4.3), (6.4.8) and (6.5.13)–(6.5.14), pp. 227, 232–233.
+Attach the Euler-equation radial basis $r^{\nu_n},r^{-\nu_n}$ and its selection by boundedness at the excluded radial end in (6.4.3), (6.4.8) and (6.5.13)–(6.5.14), pp. 227, 232–233.
 
 ## Sources
 
