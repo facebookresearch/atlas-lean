@@ -38,9 +38,9 @@ left vector spaces over a division ring, with $W$ finite-dimensional, $\ker S=\k
 only if $S=B\circ T$ for some linear automorphism $B$ of $W$. The domain need not be
 finite-dimensional, and either space can be zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3D.6, p. 94, poses the result
-for real or complex spaces (chapter assumptions, p. 51). The extension to other division rings
-is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 3D.6, p. 94 (https://linear.axler.net/LADR4e.pdf), for real or complex spaces
+(chapter assumptions, p. 51). The extension to other division rings is derived here. -/
 theorem ker_eq_iff_exists_linearEquiv_comp [FiniteDimensional K W] (S T : V →ₗ[K] W) :
     ker S = ker T ↔ ∃ B : W ≃ₗ[K] W, S = B.toLinearMap ∘ₗ T := by
   constructor
@@ -66,9 +66,9 @@ vector spaces over a division ring, with $V$ finite-dimensional, $S(V)=T(V)$ if 
 $S=T\circ A$ for some linear automorphism $A$ of $V$. The codomain need not be finite-dimensional,
 and either space can be zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3D.7, p. 94, poses the result
-for real or complex spaces (chapter assumptions, p. 51). The extension to other division rings
-is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 3D.7, p. 94 (https://linear.axler.net/LADR4e.pdf), for real or complex spaces
+(chapter assumptions, p. 51). The extension to other division rings is derived here. -/
 theorem range_eq_iff_exists_comp_linearEquiv [FiniteDimensional K V] (S T : V →ₗ[K] W) :
     range S = range T ↔ ∃ A : V ≃ₗ[K] V, S = T ∘ₗ A.toLinearMap := by
   constructor
@@ -96,9 +96,9 @@ linear maps of finite-dimensional left vector spaces over a division ring. There
 automorphisms $A$ of $V$ and $B$ of $W$ with $S=B\circ T\circ A$ if and only if
 $\dim\ker S=\dim\ker T$. Either space can have dimension zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Exercise 3D.8, p. 94, poses the result
-for real or complex spaces (chapter assumptions, p. 51). The extension to other division rings
-is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 3D.8, p. 94 (https://linear.axler.net/LADR4e.pdf), for real or complex spaces
+(chapter assumptions, p. 51). The extension to other division rings is derived here. -/
 theorem exists_linearEquiv_comp_comp_iff_finrank_ker_eq [FiniteDimensional K V]
     [FiniteDimensional K W] (S T : V →ₗ[K] W) :
     (∃ (A : V ≃ₗ[K] V) (B : W ≃ₗ[K] W), S = B.toLinearMap ∘ₗ T ∘ₗ A.toLinearMap) ↔
