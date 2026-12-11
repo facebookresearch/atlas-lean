@@ -29,9 +29,8 @@ $2^{(|X|+|Y|)2^d}$. In particular the fraction of such tables is at most this nu
 divided by $2^{|X||Y|}$. Empty input sets are permitted.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Lemmas 1.5–1.6, pp. 18–19, and Exercise 1.5, p. 30.
-The rectangle argument gives an explicit finite count for the exercise. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem short_protocol_count (X Y : Type*) [Fintype X] [Fintype Y] (d : ℕ) :
     let easy := univ.filter fun f : X → Y → Bool => ∃ P : Protocol X Y, P.Computes f ∧ P.depth ≤ d
     easy.card ≤ 2^((Fintype.card X + Fintype.card Y)*2^d) := by
