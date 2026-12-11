@@ -15,10 +15,11 @@ At the initial endpoint both phases equal $\alpha$.
 ## Proof depends on
 
 - [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
+- [The Prüfer phase crosses half-turns upwards](upward-half-turn-crossings.md)
 
 ## Expansion
 
-Attach the scalar comparison argument cited as Theorem 1.3 and the positivity of $r$ in the angle equation (5.85), used in the paragraph before (5.89), §5.5, p. 168.
+Attach the scalar comparison and persistence-of-strict-order result (Theorem 1.3, p. 27), together with strict separation to the right of the common initial phase using (5.85) and the crossings in (5.87), as used in §5.5, p. 168.
 
 ## Sources
 

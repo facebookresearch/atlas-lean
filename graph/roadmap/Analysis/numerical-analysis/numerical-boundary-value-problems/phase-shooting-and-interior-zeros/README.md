@@ -1,6 +1,6 @@
 # Phase shooting and interior zeros
 
-The angle of a left-normalized solution gives an exact shooting condition at the right endpoint. Its crossings of multiples of $\pi$ count interior zeros, including when one or both endpoints are themselves zeros.
+This folder covers Prüfer coordinates for regular Sturm–Liouville equations, the evolution of the phase and radius, and the use of a left-normalized phase in counting interior zeros for separated boundary conditions.
 
 - [Prüfer coordinates of a nonzero solution](prufer-radius-and-continuous-phase.md)
 - [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)

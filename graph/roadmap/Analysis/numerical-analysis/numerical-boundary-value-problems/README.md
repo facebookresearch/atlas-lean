@@ -10,6 +10,9 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 - [Consistency and stability imply convergence](consistency-and-stability-imply-convergence.md)
 - [Eigenvectors of the one-dimensional discrete Dirichlet Laplacian](eigenvectors-of-the-one-dimensional-discrete-dirichlet-laplacian.md)
 - [Shooting method for two-point boundary value problems](shooting-method-for-two-point-boundary-value-problems.md)
+
+## Exact theory for shooting
+
 - [Phase shooting and interior zeros](phase-shooting-and-interior-zeros/README.md)
 
 ## Related topics
