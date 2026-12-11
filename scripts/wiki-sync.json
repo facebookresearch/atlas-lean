@@ -172540,6 +172540,7 @@
 "OperationsResearch.Queueing.ObservationInterval": "26669b2a788be5c8",
 "OperationsResearch.Queueing.ObservationInterval.arrivalRate": "d4028fe90242ceac",
 "OperationsResearch.Queueing.ObservationInterval.averageOccupancy": "9653afcfba559217",
+"OperationsResearch.Queueing.ObservationInterval.interactive_response_time_law": "39bd91fcb0da0f71",
 "OperationsResearch.Queueing.ObservationInterval.residenceTime": "d2de22900b142786",
 "OperationsResearch.Queueing.ObservationInterval.resourceThroughput": "74186aac2071d4fa",
 "OperationsResearch.Queueing.ObservationInterval.serviceDemand": "557378f8188fa922",
