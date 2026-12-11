@@ -25,7 +25,8 @@ example (u : EuclideanSpace ℝ (Fin 2)) (hu : ‖u‖ = 1) :
       {xs | (3 / 5 : ℝ) < ⟪u, u⟫_ℝ ∧ ∀ i, ⟪u, xs i⟫_ℝ ≤ 3 / 5} := by
   have h := selectivity_probability_ge 1 u u (θ := 3 / 5) (by norm_num)
     (by rw [hu]; norm_num) (by rw [real_inner_self_eq_norm_sq, hu]; norm_num)
-  convert h using 1 <;> norm_num [hu]
+  convert h using 1
+  norm_num [hu]
 
 -- At n = 2, M = 1 and D = 1/4, the expression in (17) has no maximum on its open interval.
 -- Any proposed maximizer improves at its midpoint with the excluded upper endpoint.
@@ -40,4 +41,6 @@ example : let f := fun ε : ℝ => (1 - (1 - ε) ^ 2) *
   have hpos : 0 < t / 4 + 39 / 200 * t ^ 2 + 7 / 25 * t ^ 3 + 3 / 10 * t ^ 4 := by positivity
   apply (not_lt_of_ge hbest)
   apply sub_pos.mp
-  convert hpos using 1 <;> dsimp [t] <;> ring
+  convert hpos using 1
+  dsimp [t]
+  ring
