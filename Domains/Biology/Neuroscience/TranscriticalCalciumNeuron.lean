@@ -8,12 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Normed.Operator.Asymptotics
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -70,7 +75,9 @@ private theorem cubic_remainder {f : ℝ × ℝ → ℝ} {Q : ℝ × ℝ → ℝ
     filter_upwards with x
     simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, norm_pow, norm_norm] using
       D.le_opNorm (fun _ ↦ x)
-  exact (ht.add (hD.const_mul_left (6 : ℝ)⁻¹)).congr_left fun x ↦ by dsimp [T] <;> ring
+  exact (ht.add (hD.const_mul_left (6 : ℝ)⁻¹)).congr_left fun x ↦ by
+    dsimp [T]
+    ring
 
 /-- The centered fast–slow vector field `(f(x) + J, η g(x))` has the transcritical normal form.
 Put `s = √(β² - γα)`, `z = (v,w) = (αx₁ + βx₂, s x₂)`, `ε = -s g(0) η` and
@@ -112,8 +119,12 @@ theorem transcritical_normal_form {f g : ℝ × ℝ → ℝ} {α β γ : ℝ}
   refine ⟨mul_pos_of_neg_of_neg (neg_neg_of_pos hs) hg0, _, _, hr.const_mul_left α,
     ((hl.comp_tendsto hc).trans hb).const_mul_left (-(g 0)⁻¹), ?_⟩
   intro x η J
-  dsimp only [Function.comp_apply]
-  simp only [ContinuousLinearEquiv.symm_apply_apply]
+  change C (f x + J, η * g x) =
+    ((C x).1 ^ 2 - (C x).2 ^ 2 + (-(β / s) * (-s * g 0 * η) + α * J) +
+      α * (f (C.symm (C x)) - Q (C.symm (C x))) +
+      β / s * (-s * g 0 * η) * (-(g 0)⁻¹ * (g (C.symm (C x)) - g 0)),
+      -s * g 0 * η * (-1 + -(g 0)⁻¹ * (g (C.symm (C x)) - g 0)))
+  rw [C.symm_apply_apply]
   change (α * (f x + J) + β * (η * g x), s * (η * g x)) =
     ((α * x.1 + β * x.2) ^ 2 - (s * x.2) ^ 2 + (-(β / s) * (-s * g 0 * η) + α * J) +
       α * (f x - Q x) + β / s * (-s * g 0 * η) * (-(g 0)⁻¹ * (g x - g 0)),
@@ -140,8 +151,79 @@ theorem quadraticLayer_crossing (w : ℝ) :
     (∀ v, quadraticFast w 0 v = 0 ↔ v = w ∨ v = -w) ∧
     HasDerivAt (quadraticFast w 0) (2 * w) w ∧ HasDerivAt (quadraticFast w 0) (-2 * w) (-w) := by
   have hd (v : ℝ) : HasDerivAt (quadraticFast w 0) (2 * v) v := by
-    simpa [quadraticFast] using (((hasDerivAt_id v).pow 2).sub_const (w ^ 2))
+    change HasDerivAt (fun u : ℝ ↦ u ^ 2 - w ^ 2 + 0) (2 * v) v
+    simpa only [add_zero, Nat.cast_ofNat, Nat.reduceSub, pow_one, id_eq, mul_one] using
+      (((hasDerivAt_id v).pow 2).sub_const (w ^ 2))
   refine ⟨fun v ↦ ?_, hd w, by simpa using hd (-w)⟩
   rw [quadraticFast, add_zero, sub_eq_zero, sq_eq_sq_iff_eq_or_eq_neg]
+
+/-- For the truncated voltage field at arbitrary current, there are no fast equilibria if
+`I > w²`, a double root at zero if `I = w²`, and two voltages `±√(w² - I)` if `I < w²`.
+Hypotheses: `v,w,I` are real; recovery is frozen and the fast remainder is zero.
+Sources: A. Franci, G. Drion, V. Seutin and R. Sepulchre, *A Novel Phase Portrait to Understand
+Neuronal Excitability*, arXiv:1112.2588v1, §3 and supplement (S9a); the root formula is derived
+here for the quadratic part. -/
+theorem quadraticFast_eq_zero_iff (w I v : ℝ) :
+    quadraticFast w I v = 0 ↔ I ≤ w ^ 2 ∧
+      (v = Real.sqrt (w ^ 2 - I) ∨ v = -Real.sqrt (w ^ 2 - I)) := by
+  change v ^ 2 - w ^ 2 + I = 0 ↔ _
+  constructor
+  · intro h
+    have hn : 0 ≤ w ^ 2 - I := by nlinarith [sq_nonneg v]
+    refine ⟨by linarith, sq_eq_sq_iff_eq_or_eq_neg.mp ?_⟩
+    rw [Real.sq_sqrt hn]
+    linarith
+  · rintro ⟨h, hv⟩
+    have he := sq_eq_sq_iff_eq_or_eq_neg.mpr hv
+    rw [Real.sq_sqrt (sub_nonneg.mpr h)] at he
+    linarith
+
+/-- The Jacobian of the quadratic layer `(v² - w² + I, 0)` has exactly the real eigenvalues
+`0` and `2v` (they coincide at `v = 0`). The zero comes from freezing recovery, not from an
+assumption that the full slow–fast system is at equilibrium.
+Hypotheses: `v,w,I,μ` are real, the recovery variable is frozen and remainders are zero.
+Sources: A. Franci, G. Drion, V. Seutin and R. Sepulchre, *A Novel Phase Portrait to Understand
+Neuronal Excitability*, arXiv:1112.2588v1, supplement (S9a) and (S12); the spectrum of the
+quadratic truncation is derived here. -/
+theorem quadraticLayer_hasEigenvalue_iff (v w I μ : ℝ) :
+    (fderiv ℝ (fun z : ℝ × ℝ ↦ (quadraticFast z.2 I z.1, (0 : ℝ))) (v, w)).toLinearMap.HasEigenvalue
+      μ ↔ μ = 0 ∨ μ = 2 * v := by
+  let X := ContinuousLinearMap.fst ℝ ℝ ℝ
+  let Y := ContinuousLinearMap.snd ℝ ℝ ℝ
+  have hx : HasFDerivAt (@Prod.fst ℝ ℝ) X (v, w) := hasFDerivAt_fst
+  have hy : HasFDerivAt (@Prod.snd ℝ ℝ) Y (v, w) := hasFDerivAt_snd
+  let L := ((v • X + v • X) - (w • Y + w • Y)).prod (0 : (ℝ × ℝ) →L[ℝ] ℝ)
+  have hd : HasFDerivAt (fun z : ℝ × ℝ ↦ (quadraticFast z.2 I z.1, (0 : ℝ))) L (v, w) := by
+    simpa only [quadraticFast, pow_two, Pi.mul_apply, Pi.sub_apply] using
+      ((((hx.mul hx).sub (hy.mul hy)).add_const I).prodMk (hasFDerivAt_const (0 : ℝ) (v, w)))
+  rw [hd.fderiv]
+  have hfast : L.toLinearMap.HasEigenvalue (2 * v) := by
+    apply Module.End.hasEigenvalue_of_hasEigenvector (x := (1, 0))
+    refine ⟨Module.End.mem_eigenspace_iff.mpr ?_, by simp⟩
+    change (v * 1 + v * 1 - (w * 0 + w * 0), (0 : ℝ)) = (2 * v * 1, 2 * v * 0)
+    congr 1 <;> ring
+  constructor
+  · intro h
+    obtain ⟨⟨a, b⟩, hmem, hn⟩ := h.exists_hasEigenvector
+    have he := Module.End.mem_eigenspace_iff.mp hmem
+    change (v * a + v * a - (w * b + w * b), (0 : ℝ)) = (μ * a, μ * b) at he
+    by_cases hμ : μ = 0
+    · exact Or.inl hμ
+    · have hb : b = 0 := (mul_eq_zero.mp (congrArg Prod.snd he).symm).resolve_left hμ
+      subst b
+      have ha : a ≠ 0 := fun ha ↦ hn (by simp [ha])
+      apply Or.inr
+      apply mul_right_cancel₀ ha
+      have hfst := congrArg Prod.fst he
+      change v * a + v * a - (w * 0 + w * 0) = μ * a at hfst
+      linarith
+  · rintro (rfl | rfl)
+    · by_cases hv : v = 0
+      · simpa [hv] using hfast
+      · apply Module.End.hasEigenvalue_of_hasEigenvector (x := (w, v))
+        refine ⟨Module.End.mem_eigenspace_iff.mpr ?_, fun h ↦ hv (congrArg Prod.snd h)⟩
+        change (v * w + v * w - (w * v + w * v), (0 : ℝ)) = (0 * w, 0 * v)
+        congr 1 <;> ring
+    · exact hfast
 
 end Domains.Biology.Neuroscience.TranscriticalCalciumNeuron

@@ -35,6 +35,12 @@ example : (∀ v, quadraticFast 0 0 v = 0 ↔ v = 0) ∧ deriv (quadraticFast 0 
   obtain ⟨h, h', _⟩ := quadraticLayer_crossing 0
   exact ⟨by simpa using h, by simpa using h'.deriv⟩
 
+-- Below and above the fold in a fixed recovery slice, two roots give way to no roots.
+example : quadraticFast 5 9 (-4) = 0 ∧ ∀ v, quadraticFast 1 2 v ≠ 0 := by
+  refine ⟨by norm_num [quadraticFast], fun v h ↦ ?_⟩
+  have hle := ((quadraticFast_eq_zero_iff 1 2 v).mp h).1
+  norm_num at hle
+
 -- A permitted cubic remainder bends the nullcline even at critical input.
 example (t : ℝ) (ht : t ≠ 0) : quadraticFast t 0 t + t ^ 3 ≠ 0 := by
   simpa [quadraticFast] using pow_ne_zero 3 ht
