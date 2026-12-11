@@ -11,6 +11,8 @@ module
 public import Domains.Biology.Phylogenetics.JukesCantor
 public import MathlibExt.Probability.Statistics.CovarianceMatrix
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.MeasurableSpace.Instances
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -34,11 +36,12 @@ based species tree estimation*, BMC Bioinformatics 27, 228 (2026), Propositions 
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real
+open scoped NNReal
 open MathlibExt.Biology.Phylogenetics.JukesCantor
 
-namespace Phylogenetics.Metal
-
 noncomputable section
+
+namespace Phylogenetics.Metal
 
 /-- For a leaf pair `p` and a single column `χ` over the four nucleotides, the agreement
 indicator is one if the two bases coincide and zero otherwise.
@@ -275,10 +278,11 @@ theorem covariance_distance (P : Measure T) [IsProbabilityMeasure P] (M : SiteMo
   simp only [factor, div_eq_mul_inv, mul_inv_rev]
   ring
 
-private lemma psd_integral {ι : Type*} [Fintype ι] (P : Measure T) (A : T → Matrix ι ι ℝ)
+private lemma psd_integral {ι : Type*} [Finite ι] (P : Measure T) (A : T → Matrix ι ι ℝ)
     (hA : ∀ t, (A t).PosSemidef) (hi : ∀ i j, Integrable (fun t ↦ A t i j) P) :
     (Matrix.of fun i j ↦ ∫ t, A t i j ∂P).PosSemidef := by
   classical
+  letI := Fintype.ofFinite ι
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
   · ext i j
     simp only [Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial]
@@ -286,7 +290,7 @@ private lemma psd_integral {ι : Type*} [Fintype ι] (P : Measure T) (A : T → 
     filter_upwards with t
     simpa using congrFun (congrFun (hA t).isHermitian i) j
   · intro v
-    simp only [star_trivial, Matrix.dotProduct, Matrix.mulVec, Matrix.of_apply, Finset.mul_sum]
+    simp only [star_trivial, dotProduct, Matrix.mulVec, Matrix.of_apply, Finset.mul_sum]
     have hij (i j : ι) : Integrable (fun t ↦ v i * (A t i j * v j)) P :=
       ((hi i j).mul_const _).const_mul _
     simp_rw [← integral_mul_const, ← integral_const_mul]
@@ -296,7 +300,7 @@ private lemma psd_integral {ι : Type*} [Fintype ι] (P : Measure T) (A : T → 
       simp_rw [integral_finsetSum _ (fun j _ ↦ hij _ j)]]
     apply integral_nonneg
     intro t
-    simpa [Matrix.dotProduct, Matrix.mulVec, Finset.mul_sum] using
+    simpa [dotProduct, Matrix.mulVec, Finset.mul_sum] using
       (Matrix.posSemidef_iff_dotProduct_mulVec.mp (hA t)).2 v
 
 /-- For a finite collection of leaf pairs, a probability law `P` on genealogies, and a
@@ -305,7 +309,7 @@ Jukes–Cantor laws, the coalescent and substitution matrices in equations (10) 
 positive semidefinite, as is their sum scaled by `1/m` and `1/(mK)` for positive gene and
 site counts. This includes the entire set of unordered pairs by listing each pair once.
 Sources: Aliatimis et al. (2026), Proposition 5, equations (9)–(11) and its proof in Appendix A. -/
-theorem covariance_components_posSemidef {ι : Type*} [Fintype ι] (pairs : ι → L × L)
+theorem covariance_components_posSemidef {ι : Type*} [Finite ι] (pairs : ι → L × L)
     (P : Measure T) [IsProbabilityMeasure P] (M : SiteModel L T U Q μ) (m K : ℕ) :
     let C : Matrix ι ι ℝ := (9 / 16 : ℝ) • Matrix.of (fun i j ↦
       cov[fun t ↦ exp (-(μ : ℝ) * M.path (pairs i) t),
