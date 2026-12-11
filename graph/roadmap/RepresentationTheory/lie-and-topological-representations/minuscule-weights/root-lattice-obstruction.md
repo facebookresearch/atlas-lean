@@ -1,16 +1,20 @@
-# A coroot bound forces a root-lattice vector to vanish
+# A nonzero dominant minuscule weight lies outside the root lattice
 
-Let $Q$ be the root lattice of a finite-dimensional simple complex Lie algebra, namely the integer span of the roots. If $\eta\in Q$ and $|\langle\eta,\beta\rangle|\le1$ for every coroot $\beta$, then $\eta=0$. No dominance condition on $\eta$ is required.
+Let $P$ and $Q$ be the weight lattice and root lattice of a finite, reduced, irreducible crystallographic root system with chosen simple roots. If $\lambda\in P$ is dominant, minuscule and nonzero, then its class $\lambda+Q$ is nonzero in $P/Q$.
 
 ## Depends on
 
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Simple Lie algebra](../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
+- [Minuscule weights](minuscule-weight.md)
+- [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
+
+## Proof depends on
+
+- [Every nonzero dominant minuscule weight is fundamental](nonzero-minuscule-fundamental.md)
 
 ## Expansion
 
-Still to attach: simple-root coordinates on the root lattice and the action of the simple reflections (§§21.2, 21.4, 21.6).
+Still to attach: the weight and root lattices.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §30.1, Lemma 30.3, p. 149; §21.6, p. 109 (root lattice).
+- M. Geck, [*Minuscule Weights and Chevalley Groups*](https://arxiv.org/pdf/1603.07179v4), §2, paragraph before Table 1, p. 3 (all-coroot condition for nonzero dominant weights), and §5, Remark 5.2, displayed cosets and following line, p. 16.
