@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.MPDSkewnessLinearTime
+meta import Domains.Biology.Phylogenetics.MPDSkewnessLinearTime
 import Mathlib.Tactic.NormNum
 
 /-! # Sampling and triangle contributions on three tips -/
@@ -57,12 +58,14 @@ example :
     (∑ u : Fin 4, ∑ v ∈ Finset.univ.erase u, ∑ x ∈ (Finset.univ.erase u).erase v,
       ∑ y ∈ ((Finset.univ.erase u).erase v).erase x, d u v * d v x * d x y) / 2 = 1400 ∧
     sumPairs (fun i j => d i j * tc i * tc j) - sumPairs (fun i j => d i j ^ 3) -
-      3 * 500 = 4600 := by decide
+      3 * 500 = 4600 ∧ sumPairs (fun i j => d i j ^ 2 * (tc i + tc j - 2*d i j)) = 3200 := by
+  decide
 
 -- Check the sample statistic itself, not just the combinatorial coefficient.
 example : meanPairwiseDistance
     (Sym2.lift ⟨fun i j : Fin 3 => ((length i + length j : ℕ) : ℝ),
-      fun i j => congrArg (fun n : ℕ => (n : ℝ)) (Nat.add_comm (length i) (length j))⟩) {0, 2} = 4 := by
+      fun i j => congrArg (fun n : ℕ => (n : ℝ)) (Nat.add_comm (length i) (length j))⟩)
+      {0, 2} = 4 := by
   have h : tipPairs ({0, 2} : Finset (Fin 3)) = {s(0, 2)} := by decide
   rw [meanPairwiseDistance, h, Finset.sum_singleton, Sym2.lift_mk]
   norm_num [length, Nat.choose]
@@ -72,5 +75,57 @@ example : meanPairwiseDistance
 example (d : Sym2 (Fin 3) → ℝ) : skewness Finset.univ d 3 = none := by
   have h : (Finset.univ : Finset (Fin 3)).powersetCard 3 = {Finset.univ} := by decide
   simp [skewness, h]
+
+open Domains.Biology.Phylogenetics.MPDMoments.TreeMoments
+
+private def fourStar (W : Type*) [AddMonoidWithOne W] : Traversal (Fin 4) W :=
+  .join (.join (.stem 1 (.tip 0)) (.stem 2 (.tip 1)))
+    (.join (.stem 3 (.tip 2)) (.stem 4 (.tip 3)))
+
+private theorem star_sep : Separated (fourStar ℝ) := by
+  simp [fourStar, Separated, tipSet, Finset.disjoint_left]
+
+-- Each three-tip sample contributes one of the total pair costs 12, 14, 16, 18.
+-- This runs the table on integers without using an enumeration of the subsets.
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 3000000 in
+example : smallSampleMoments (fourStar ℤ) 3 = (4,60,920,14400) := by decide
+
+-- The three-subset MPDs of this star are 4, 14/3, 16/3 and 6. Evaluate all three
+-- rational outputs against those four observations, independent of the real-valued proof.
+#guard rawMoment (fourStar ℚ) 3 1 == 5
+#guard rawMoment (fourStar ℚ) 3 2 == 230/9
+#guard rawMoment (fourStar ℚ) 3 3 == 400/3
+
+-- Independently enumerate the four actual subsets and the unordered pairs within each.
+private def bruteFour (g : ℚ → ℚ) : ℚ :=
+  (∑ A ∈ (Finset.univ : Finset (Fin 4)).powersetCard 3,
+    g ((∑ i ∈ A, ∑ j ∈ A, if i < j then ((i.val+j.val+2 : ℕ) : ℚ) else 0) / 3)) / 4
+
+#guard
+  let μ := rawMoment (fourStar ℚ) 3 1
+  let v := rawMoment (fourStar ℚ) 3 2 - μ^2
+  let c := rawMoment (fourStar ℚ) 3 3 - 3*μ*v - μ^3
+  let b := bruteFour id
+  μ == b && v == 5/9 && v == bruteFour (fun x => (x-b)^2) &&
+    c == 0 && c == bruteFour (fun x => (x-b)^3)
+
+-- Test extrapolation beyond the six-row endpoint bound, with a nonzero third central moment.
+-- Missing one of the eight leaves gives MPD 2(37-w)/7 for the omitted pendant length w.
+private def eightStar : Traversal (Fin 8) ℚ :=
+  .join (.join (.join (.stem 1 (.tip 0)) (.stem 2 (.tip 1)))
+          (.join (.stem 3 (.tip 2)) (.stem 4 (.tip 3))))
+    (.join (.join (.stem 5 (.tip 4)) (.stem 6 (.tip 5)))
+          (.join (.stem 7 (.tip 6)) (.stem 9 (.tip 7))))
+
+#guard rawMoment eightStar 7 1 == 37/4
+#guard rawMoment eightStar 7 2 == 1205/14
+#guard rawMoment eightStar 7 3 == 39469/49
+
+-- The full recurrence, including its inversion of the endpoint classes and its variance
+-- normalization, agrees with brute-force skewness on the positive-variance regression tree.
+example : computedSkewness (fourStar ℝ) 3 =
+    skewness (tipSet (fourStar ℝ)) (traversalCost (fourStar ℝ)) 3 :=
+  computedSkewness_eq _ star_sep _ (by decide)
 
 end DomainsTest.Biology.Phylogenetics.MPDMoments
