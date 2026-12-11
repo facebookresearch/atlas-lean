@@ -147,6 +147,6 @@ theorem reproductionTransform_exponential {ν : Measure LifeMark} {β s : ℝ} (
   rw [setIntegral_congr_fun measurableSet_Ioi (g := fun x ↦ β * Real.exp (-(β + s) * x))
     (fun x _ ↦ by dsimp [g]; rw [mul_assoc, ← Real.exp_add]; congr 2 <;> ring),
     integral_const_mul, integral_exp_mul_Ioi (by linarith : -(β + s) < 0) 0]
-  simp [div_eq_mul_inv]
+  simp only [mul_zero, Real.exp_zero, neg_div_neg_eq, mul_one_div]
 
 end AgeDependentBranching
