@@ -55,7 +55,8 @@ def Displays {X : Type*} {h : ℕ} (S : BalancedTree X h) (x y z : X) : Prop :=
 /-- Two balanced trees on the same labels agree on `Y` when all rooted triples on distinct
 members of `Y` coincide. This compares the restricted trees without ordering their children
 or retaining unary vertices. Empty, singleton and two-label sets always agree.
-Sources: Bordewich et al., arXiv:2005.07357, §§1–2; Semple and Steel, *Phylogenetics* (2003), rooted triples. -/
+Sources: Bordewich et al., arXiv:2005.07357, §§1–2; Semple and Steel, *Phylogenetics*
+(2003), rooted triples. -/
 def Agrees {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
     (Y : Finset X) : Prop :=
   ∀ x ∈ Y, ∀ y ∈ Y, ∀ z ∈ Y, x ≠ y → x ≠ z → y ≠ z → (Displays S x y z ↔ Displays T x y z)
@@ -304,7 +305,7 @@ private theorem join_parts {X : Type*} [DecidableEq X] {h g : ℕ} {S : Balanced
       rw [bits x hx, bits y hy, (flip_cancel b).eq_iff]
     have diff : ¬ (T.bit x 0 = T.bit y 0 ∧ T.bit x 0 = T.bit z 0) :=
       fun hh => same ⟨(rel hx hy).1 hh.1, (rel hx hz).1 hh.2⟩
-    rw [root_iff S hs _ _ _ same, root_iff T ht _ _ _ diff, rel hx hy, ne_eq, rel hx hz]
+    simp only [root_iff S hs _ _ _ same, root_iff T ht _ _ _ diff, ne_eq, rel hx hy, rel hx hz]
 
 private theorem classify (v : Bool → Bool × Bool) :
     (∃ b, ∀ i, (v i).1 = b) ∨ (∃ b, ∀ i, (v i).2 = b) ∨
@@ -348,7 +349,7 @@ theorem mastOn_recurrence {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : Ba
       (S.bit h.choose 0, T.bit h.choose 0) else (false, false)
     have vp (x : X) (hx : x ∈ Y) : v (p x) = (S.bit x 0, T.bit x 0) := by
       have hex : ∃ z ∈ Y, p z = p x := ⟨x, hx, rfl⟩
-      simp only [v, dite_true, hex, ↓reduceDIte]
+      simp only [v, hex, ↓reduceDIte]
       exact Prod.ext (hp _ hex.choose_spec.1 x hx hex.choose_spec.2).1
         (hp _ hex.choose_spec.1 x hx hex.choose_spec.2).2
     rcases classify v with ⟨b, hb⟩ | ⟨b, hb⟩ | ⟨b, hb⟩
