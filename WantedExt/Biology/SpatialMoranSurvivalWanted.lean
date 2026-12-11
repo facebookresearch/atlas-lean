@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationDynamics.SpatialMoranSurvival
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Comparison bounds for survival on higher-dimensional lattices
@@ -55,17 +56,22 @@ noncomputable def lower (d r : ℝ) : ℝ :=
   let c₂ := 2 * c₁ / (2 * d + 1)
   (1 / p + ((1 - p) / p) * integralFactor d * c₂ ^ (-d / (d - 1)))⁻¹
 
-/-- From one mutant at the origin of the integer lattice in dimension `d ≥ 2` with fitness
-`r > 1`, the probability of survival is at most
+/-- From one mutant at the origin, survival has probability at most
 `(1 + ((2d-1+r)(1+(2d-1)r))/(2d(2d-1)(r²-1)))⁻¹`.
+
+* `d ≥ 2` is the integer lattice dimension.
+* `r > 1` is the mutant fitness.
 
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, Proposition 6.1, (6.5).
 -/
 theorem_wanted survival_le_comparison (d : ℕ) (hd : 2 ≤ d) (r : ℝ) (hr : 1 < r) :
   survival r (latticeDirections d) {0} ≤ upper d r
 
-/-- In dimension `d ≥ 2` and for mutant fitness `r > 1`, starting from the origin, survival has
-probability at least `(1/p + ((1-p)/p) I C₂^(-d/(d-1)))⁻¹`, and this bound is strictly positive.
+/-- Starting with one mutant at the origin, survival has probability at least
+`(1/p + ((1-p)/p) I C₂^(-d/(d-1)))⁻¹`, and this bound is strictly positive.
+
+* `d ≥ 2` is the integer lattice dimension.
+* `r > 1` is the mutant fitness.
 Here `p=2dr/((2d-1)+(2d+1)r)`, `I=∫₀^∞ exp(-x^((d-1)/d)) dx`,
 `C₁=(r-1)/(2d(1+(2d-1)r))`, and `C₂=2C₁/(2d+1)`.
 

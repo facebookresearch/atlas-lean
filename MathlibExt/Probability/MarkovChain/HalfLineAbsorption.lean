@@ -26,9 +26,9 @@ open Filter Topology
 
 namespace MathlibExt.Probability.BirthDeathChain
 
-/-- Probability of hitting zero within `t` steps starting at `n`: at time zero it is the
-indicator of zero. Zero absorbs; from `k + 1` the walk moves up with probability `p k` and
-otherwise down. For arbitrary real weights the same recursion is defined algebraically.
+/-- The finite-horizon zero-hitting weight starts at time zero with the indicator of zero.
+Zero absorbs; from `k + 1` the walk moves up with weight `p k` and otherwise down.
+When `0 ≤ p k ≤ 1` for every `k`, this is the probability of hitting zero by time `t` from `n`.
 
 Sources: R. Durrett, *Probability: Theory and Examples*, 5th ed., §5.3 (birth–death chains).
 -/
@@ -40,9 +40,14 @@ noncomputable def hitZeroWithin (p : ℕ → ℝ) : ℕ → ℕ → ℝ
 private theorem hit_zero (p : ℕ → ℝ) (t : ℕ) : hitZeroWithin p t 0 = 1 := by
   cases t <;> rfl
 
-/-- A nonnegative harmonic function on the half-line, equal to one at zero and tending to zero
-at infinity, is the eventual probability of hitting zero: finite-horizon probabilities converge
-to it from each initial state. From `k + 1` the up probability `p k` is positive and at most one.
+/-- The eventual zero-hitting probability is `f i`: the finite-horizon probabilities converge to
+this value and their supremum equals it. The hypotheses on the half-line walk are:
+
+* `0 < p k ≤ 1` for each up probability from `k+1`.
+* `f k ≥ 0` for every state.
+* `f 0 = 1` at the absorbing boundary.
+* `f k → 0` at infinity.
+* `f (k+1) = p k · f (k+2) + (1−p k) · f k` at every positive state.
 
 Sources: derived here by monotone convergence and the first-step equations; see R. Durrett,
 *Probability: Theory and Examples*, 5th ed., §5.3.
@@ -124,10 +129,14 @@ noncomputable def halfLineMean (p g : ℕ → ℝ) : ℕ → ℝ
   | 0 => g 0
   | k + 1 => p k * g (k + 2) + (1 - p k) * g k
 
-/-- On a finite measure space, let `X` be adapted to a discrete-time filtration and have the
-conditional half-line transition rule with weights `p` for all test functions of absolute value
-at most one. If `f` is such a function and is harmonic at every positive state, then `f(Xₜ)` is
-a martingale. No restriction on the initial distribution is needed.
+/-- The process `f(Xₜ)` is a martingale, with no restriction on the initial distribution.
+
+* The measure is finite.
+* The natural-number-valued process `X` is adapted to the given discrete-time filtration.
+* `|f(k)| ≤ 1` at every state.
+* For each test function `|g| ≤ 1`, the conditional mean of `g(Xₜ₊₁)` is its half-line
+  transition average at `Xₜ`, with weights `p` and absorption at zero.
+* `f` is harmonic at every positive state for these weights.
 
 Sources: R. Durrett, *Probability: Theory and Examples*, 5th ed., §§4.2, 5.3; derived here
 from the one-step conditional expectation rule.
