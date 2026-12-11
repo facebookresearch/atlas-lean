@@ -55,17 +55,17 @@ public theorem_wanted tsodyks_markram_periodic_steady_state
     let eD := Real.exp (-1 / (f * τD))
     let step : ℝ × ℝ → ℝ × ℝ := fun p =>
       ((1 - eD) + (1 - p.2) * eD * p.1, U + (1 - U) * eF * p.2)
-    let u∞ := U / (1 - (1 - U) * eF)
-    let x∞ := (1 - eD) / (1 - (1 - u∞) * eD)
-    let efficacy := A * u∞ * x∞
+    let uSteady := U / (1 - (1 - U) * eF)
+    let xSteady := (1 - eD) / (1 - (1 - uSteady) * eD)
+    let efficacy := A * uSteady * xSteady
     eF ∈ Set.Ioo 0 1 ∧ eD ∈ Set.Ioo 0 1 ∧ (1 - U) * eF ∈ Set.Ico 0 1 ∧
-    u∞ ∈ Set.Icc U 1 ∧ x∞ ∈ Set.Ioo 0 1 ∧
-    Function.IsFixedPt step (x∞, u∞) ∧
-    (∀ p, Function.IsFixedPt step p → p = (x∞, u∞)) ∧
+    uSteady ∈ Set.Icc U 1 ∧ xSteady ∈ Set.Ioo 0 1 ∧
+    Function.IsFixedPt step (xSteady, uSteady) ∧
+    (∀ p, Function.IsFixedPt step p → p = (xSteady, uSteady)) ∧
     (∀ p : ℝ × ℝ, p.1 ∈ Set.Icc 0 1 → p.2 ∈ Set.Icc 0 1 →
       (∃ C q : ℝ, 0 < C ∧ q ∈ Set.Ioo 0 1 ∧ ∀ k : ℕ,
         let s := step^[k] p
-        max |s.1 - x∞| |s.2 - u∞| ≤ C * q ^ k) ∧
+        max |s.1 - xSteady| |s.2 - uSteady| ≤ C * q ^ k) ∧
       Tendsto (fun k : ℕ =>
         let s := step^[k] p
         A * s.2 * s.1) atTop (𝓝 efficacy)) ∧
