@@ -562,10 +562,10 @@ theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace
     have hbR : b ≤ R k := (hsplit k i j hne).le
     have hprod : A.u (T.height p - b) * A.u (T.height q - b) * variance A.φ (A.K b ρ) ≤
         M * M * (A.C ρ * R k) := by
-      gcongr
-      · exact upper _ hp
-      · exact upper _ hq
-      · exact (A.var_bound b hb ρ).trans (mul_le_mul_of_nonneg_left hbR (A.C_nonneg ρ))
+      have hab := mul_le_mul (upper _ hp) (upper _ hq) (A.u_pos _ hq).le hM
+      exact mul_le_mul hab
+        ((A.var_bound b hb ρ).trans (mul_le_mul_of_nonneg_left hbR (A.C_nonneg ρ)))
+        (variance_nonneg _ _) (mul_nonneg hM hM)
     change covariance (fun ω ↦ ((A.φ ∘ L p) ω - _) / _) (fun ω ↦ ((A.φ ∘ L q) ω - _) / _) _ ≤ _
     rw [covariance_fun_div_left, covariance_fun_div_right,
       covariance_sub_const_left ((hraw p).integrable (by norm_num)),
@@ -583,5 +583,45 @@ theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace
   have het : Tendsto (fun k ↦ 3 * R k) atTop (𝓝 0) := by
     simpa [R] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 3
   exact tendstoInMeasure_score_decoder A.embedding hstat het (fun n x ↦ hdec n x ρ)
+
+/-- Suppose a bounded nested rooted lineage tree carries root-conditioned probability laws
+`P ρ` and measurable node states in a nonempty metric Borel state space. Assume (A1), namely
+a continuous, continuously invertible-on-its-image score with affine conditional mean,
+continuous mean coefficients with positive slope and a variance bounded linearly in time,
+as recorded by `A`. Assume the independent Markov fork law. At each finite positive-depth
+cut, assume (A2): two different roots have cut-state densities `f,g` with positive integral
+of `min f g` against a common measure. Downstream leaf states at every finite sample size
+are a root-independent Markov randomization of the cut states. Then measurable reconstruction
+from the first `n` leaves is consistent for every root if and only if the number of cut
+endpoints diverges at every positive depth. The estimator uses approximate range projection;
+no surjectivity or closed-range hypothesis on the score is needed.
+
+Sources: Vu et al., *When can we reconstruct the ancestral state? Beyond Brownian motion*,
+Section 2 and Theorems 3.1–3.3, doi:10.1007/s00285-023-01922-8. Range correction derived here. -/
+theorem LineageTree.reconstructible_iff_bigBang [MeasurableSpace Ω] [MetricSpace S]
+    [MeasurableSpace S] [BorelSpace S] [Nonempty S] (T : LineageTree V) (A : AffineTrait S T.H)
+    (P : S → Measure Ω) [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : V → Ω → S)
+    (hY : ∀ v, Measurable (Y v)) (hfork : T.ForkLaw A P Y)
+    (hcut : ∀ s : ℝ, 0 < s → (range (fun i ↦ T.path i s)).Finite →
+      let C := range (fun i ↦ T.path i s)
+      let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
+      (∃ (a b : S) (λ₀ : Measure (C → S)) (f g : (C → S) → ℝ≥0∞),
+        a ≠ b ∧ Q a = λ₀.withDensity f ∧ Q b = λ₀.withDensity g ∧
+        0 < ∫⁻ z, min (f z) (g z) ∂λ₀) ∧
+        ∀ n, ∃ K : Kernel (C → S) (Fin n → S), IsMarkovKernel K ∧ ∀ ρ,
+          (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω) = K ∘ₘ Q ρ) :
+    T.Reconstructible P Y ↔ T.BigBang := by
+  refine ⟨T.bigBang_of_reconstructible P Y hY ?_, T.reconstructible_of_bigBang A P Y hfork⟩
+  intro s hs hfin
+  obtain ⟨⟨a, b, λ₀, f, g, hab, ha, hb, hov⟩, hscreen⟩ := hcut s hs hfin
+  refine ⟨⟨a, b, hab, ?_⟩, hscreen⟩
+  rw [ha, hb, Measure.mutuallySingular_iff_disjoint]
+  intro hd
+  let ν := λ₀.withDensity (fun z ↦ min (f z) (g z))
+  have h₁ : ν ≤ λ₀.withDensity f := withDensity_mono (ae_of_all _ fun _ ↦ min_le_left _ _)
+  have h₂ : ν ≤ λ₀.withDensity g := withDensity_mono (ae_of_all _ fun _ ↦ min_le_right _ _)
+  have hz : ν = 0 := le_antisymm (hd h₁ h₂) bot_le
+  have : 0 < ν univ := by simpa [ν, withDensity_apply] using hov
+  simpa [hz] using this
 
 end Phylogenetics.AncestralState
