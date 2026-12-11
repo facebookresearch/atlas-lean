@@ -117,11 +117,7 @@ def prod (d : NDRPair A) (e : NDRPair B) : NDRPair (Prod.fst ⁻¹' A ∪ Prod.s
   zero_iff := by
     intro x
     change min (d.height x.1) (e.height x.2) = 0 ↔ x.1 ∈ A ∨ x.2 ∈ B
-    rcases le_total (d.height x.1) (e.height x.2) with h | h
-    · rw [min_eq_left h]; exact ⟨fun f ↦ Or.inl ((d.zero_iff _).mp f), fun f ↦ f.elim
-        ((d.zero_iff _).mpr) (fun m ↦ le_antisymm (h.trans_eq ((e.zero_iff _).mpr m)) bot_le)⟩
-    · rw [min_eq_right h]; exact ⟨fun f ↦ Or.inr ((e.zero_iff _).mp f), fun f ↦ f.elim
-        (fun m ↦ le_antisymm (h.trans_eq ((d.zero_iff _).mpr m)) bot_le) ((e.zero_iff _).mpr)⟩
+    exact min_eq_bot.trans ((d.zero_iff _).or (e.zero_iff _))
   deform := ((scaled d).comp ((ContinuousMap.fst.prodMk ((e.height.comp .snd).comp .snd)).prodMk
     (ContinuousMap.fst.comp .snd))).prodMk ((scaled e).comp
       ((ContinuousMap.fst.prodMk ((d.height.comp .fst).comp .snd)).prodMk
@@ -232,19 +228,26 @@ theorem nonempty_iff_cylinder_retract (hA : IsClosed A) : Nonempty (NDRPair A) �
       have eq : delay R x 1 = 1 := by simp [delay, e]
       exact (not_le_of_gt h) (eq ▸ delay_le R x 1)
 
-/-- **Cylinder deformation criterion for neighborhood deformation retract pairs.** For closed
-$A\subseteq X$, NDR data exist exactly when the cylinder has DR data for its bottom and
+/-- **Cylinder deformation criterion for neighborhood deformation retract pairs.** For any
+subspace $A\subseteq X$, NDR data exist exactly when the cylinder has DR data for its bottom and
 side. In particular the whole cylinder deforms into that union while fixing it pointwise
 at each time, rather than merely admitting a retraction onto the union.
 
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
 online edition, Chapter 6, §4, theorem (i) and (ii) on p. 45, for compactly generated
-spaces. The product here has the ordinary topology. -/
-theorem nonempty_iff_cylinder_dr (hA : IsClosed A) :
-    Nonempty (NDRPair A) ↔ ∃ e : NDRPair wall(A), e.IsDR :=
-  ⟨fun ⟨d⟩ ↦ d.exists_cylinder_dr, fun ⟨e, he⟩ ↦
-    (nonempty_iff_cylinder_retract hA).mpr (e.exists_retraction he)⟩
+spaces and closed $A$. For the ordinary product, closedness follows from the DR height. -/
+theorem nonempty_iff_cylinder_dr :
+    Nonempty (NDRPair A) ↔ ∃ e : NDRPair wall(A), e.IsDR := by
+  constructor
+  · rintro ⟨d⟩; exact d.exists_cylinder_dr
+  · rintro ⟨e, he⟩
+    have closed := e.isClosed.preimage
+      (continuous_const.prodMk continuous_id : Continuous (fun x : X ↦ ((1 : I), x)))
+    have eq : (fun x : X ↦ ((1 : I), x)) ⁻¹' wall(A) = A := by
+      ext x; change ((1 : I) = 0 ∨ x ∈ A) ↔ x ∈ A; simp
+    have hA : IsClosed A := eq ▸ closed
+    exact (nonempty_iff_cylinder_retract hA).mpr (e.exists_retraction he)
 
 end NDRPair
 end Set
