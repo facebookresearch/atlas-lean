@@ -135,62 +135,53 @@ theorem blockScore_wrong_lt {P Q : ℝ} (hP : P ∈ Set.Icc 0 (1 / 2))
 
 section FiveTaxa
 
--- Root at the left cherry of 12|3|45. A change on pendant edges 1 and 4 has numerator
--- 91 (denominator 256); on the five other edges its numerator is 1 (denominator 10).
-private def edgeWeight (same change : ℕ) (a b : Bool) : ℕ := if a = b then same else change
-
-private def sumBit (f : Bool → ℕ) : ℕ := f false + f true
-
-private def siteWeight (s : Fin 5 → Bool) : ℕ :=
-  sumBit fun u => sumBit fun v => sumBit fun z =>
-    edgeWeight 165 91 u (s 0) * edgeWeight 9 1 u (s 1) * edgeWeight 9 1 u v *
-      edgeWeight 9 1 v (s 2) * edgeWeight 9 1 v z * edgeWeight 165 91 z (s 3) *
-      edgeWeight 9 1 z (s 4)
-
-private def binaryPatterns : List (Fin 5 → Bool) := do
-  let a ← [false, true]
-  let b ← [false, true]
-  let c ← [false, true]
-  let d ← [false, true]
-  let e ← [false, true]
-  return ![a, b, c, d, e]
-
-private def fiveCost {A : Type*} [DecidableEq A] (a b c d e : Fin 5) (s : Fin 5 → A) : ℕ :=
-  (fitch s (node unitCost (node unitCost (leaf a) unitCost (leaf b)) unitCost
-    (node unitCost (leaf c) unitCost (node unitCost (leaf d) unitCost (leaf e))))).2
-
-private def pairNumerator (a b c d e : Fin 5) : ℕ :=
-  let sites := binaryPatterns.map fun s => (s, siteWeight s)
-  (sites.map fun x => (sites.map fun y =>
-    x.2 * y.2 * fiveCost a b c d e (fun i => (x.1 i, y.1 i))).sum).sum
-
-/-- For five taxa, use the symmetric binary model with uniform root on `12|3|45`, change
+/-- For five taxa use the symmetric binary model with uniform root on `12|3|45`, change
 probability `91/256` on pendant edges 1 and 4, and `1/10` on the other five edges. For any
-zero-based leaf labels `a,b,c,d,e`, sum the unit-cost Fitch score on `ab|c|de` over all ordered
-pairs of independent binary site patterns, weighting them by the product of their probabilities.
+zero-based leaf labels `a,b,c,d,e` and natural `k`, sum the unit-cost Fitch score on `ab|c|de`
+over all ordered blocks of `k` sites, using the product of the individual pattern probabilities.
 The per-site common denominator is `2 * 256² * 10⁵`, including the uniform root.
 
 Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, equation (2), Figure 6 and the witness
 in the proof of Theorem 2. -/
-def fiveTaxonPairScore (a b c d e : Fin 5) : ℚ :=
-  (pairNumerator a b c d e : ℚ) / (2 * 256 ^ 2 * 10 ^ 5) ^ 2
+def fiveTaxonBlockScore (k : ℕ) (a b c d e : Fin 5) : ℚ :=
+  let edge (same change : ℕ) (u v : Bool) := if u = v then same else change
+  let sumBit (f : Bool → ℕ) := f false + f true
+  let weight (s : Fin 5 → Bool) := sumBit fun u => sumBit fun v => sumBit fun z =>
+    edge 165 91 u (s 0) * edge 9 1 u (s 1) * edge 9 1 u v * edge 9 1 v (s 2) *
+      edge 9 1 v z * edge 165 91 z (s 3) * edge 9 1 z (s 4)
+  let bits := [false, true]
+  let sites : List ((Fin 5 → Bool) × ℕ) := do
+    let x₁ ← bits
+    let x₂ ← bits
+    let x₃ ← bits
+    let x₄ ← bits
+    let x₅ ← bits
+    let s := ![x₁, x₂, x₃, x₄, x₅]
+    return (s, weight s)
+  let blocks := Nat.rec (motive := fun _ => List ((Fin 5 → List Bool) × ℕ))
+    [(fun _ => [], 1)] (fun _ bs => do
+      let (s, u) ← sites
+      let (t, v) ← bs
+      return (fun i => s i :: t i, u * v)) k
+  let tree : Tree (Fin 5) (List Bool) Cost :=
+    node unitCost (node unitCost (leaf a) unitCost (leaf b)) unitCost
+      (node unitCost (leaf c) unitCost (node unitCost (leaf d) unitCost (leaf e)))
+  let num := (blocks.map fun (s, n) => n * (fitch s tree).2).sum
+  (num : ℚ) / (2 * 256 ^ 2 * 10 ^ 5) ^ k
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1600000 in
 /-- At the five-taxon binary witness (`p = 91/256`, `q = 1/10`, generating topology `12|3|45`),
-the expected two-site scores of the generating tree and both trees `53|2|41`, `14|5|23` are the
-following rational numbers. The two alternative scores are equal and smaller than the first.
+the expected one-site score on the generating tree and two-site scores on the generating tree,
+`53|2|41`, and `14|5|23` are the rational numbers shown, respectively.
 
 Sources: tree labels, parameters and score definition from Galla, Wicke and Fischer,
 arXiv:1706.05568v3, equation (2), Table 1 and the proof of Theorem 2; exact values derived here. -/
 theorem fiveTaxonPairScore_witness :
-    fiveTaxonPairScore 0 1 2 3 4 = 46085816200981 / 26214400000000 ∧
-    fiveTaxonPairScore 4 2 1 3 0 = 11446769392093 / 6553600000000 ∧
-    fiveTaxonPairScore 0 3 4 1 2 = 11446769392093 / 6553600000000 := by
-  have h₁ : pairNumerator 0 1 2 3 4 = 302028005054749081600 := by decide +kernel
-  have h₃ : pairNumerator 4 2 1 3 0 = 300070191552082739200 := by decide +kernel
-  have h₆ : pairNumerator 0 3 4 1 2 = 300070191552082739200 := by decide +kernel
-  norm_num [fiveTaxonPairScore, h₁, h₃, h₆]
+    fiveTaxonBlockScore 1 0 1 2 3 4 = 5124899 / 5120000 ∧
+    fiveTaxonBlockScore 2 0 1 2 3 4 = 46085816200981 / 26214400000000 ∧
+    fiveTaxonBlockScore 2 4 2 1 3 0 = 11446769392093 / 6553600000000 ∧
+    fiveTaxonBlockScore 2 0 3 4 1 2 = 11446769392093 / 6553600000000 := by decide +kernel
 
 /-- For two independent sites on five taxa in the symmetric binary model on `12|3|45`, with
 `p = 91/256` on leaves 1 and 4 and `q = 1/10` elsewhere, both `53|2|41` and `14|5|23` have
@@ -198,9 +189,9 @@ strictly smaller expected Fitch score than the generating tree. Thus it is not a
 
 Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, Theorem 2, equation (3) and Table 1. -/
 theorem fiveTaxonPairScore_wrong_lt :
-    fiveTaxonPairScore 4 2 1 3 0 < fiveTaxonPairScore 0 1 2 3 4 ∧
-    fiveTaxonPairScore 0 3 4 1 2 < fiveTaxonPairScore 0 1 2 3 4 := by
-  obtain ⟨h₁, h₃, h₆⟩ := fiveTaxonPairScore_witness
+    fiveTaxonBlockScore 2 4 2 1 3 0 < fiveTaxonBlockScore 2 0 1 2 3 4 ∧
+    fiveTaxonBlockScore 2 0 3 4 1 2 < fiveTaxonBlockScore 2 0 1 2 3 4 := by
+  obtain ⟨_, h₁, h₃, h₆⟩ := fiveTaxonPairScore_witness
   rw [h₁, h₃, h₆]
   norm_num
 
