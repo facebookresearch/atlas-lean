@@ -60,10 +60,12 @@ rearrangements for partition trees in phylogenomic inference*, J. Comput. Biol. 
 §2.2, Figs. 1–3, https://doi.org/10.1089/cmb.2015.0146. -/
 def IsEndReconnection (T U : UnrootedBinaryTree X) (p : X → Fin N) (s : ℕ) : Prop :=
   Function.Surjective p ∧ ∃ a : X,
-    (∀ i : Fin N, i.val + 1 < N → block p i ∈ clusterSet T a) ∧
-    (∀ j, 0 < j → j < N → band p 0 j ∈ clusterSet T a) ∧
-    (∀ C ∈ clusterSet T a, Pendant p C → C ∈ clusterSet U a) ∧
-    ∀ j, j < N → j ≠ s → cut p s j ∈ clusterSet U a
+    (∀ i : Fin N, i.val + 1 < N → (Finset.univ.filter fun x => p x = i) ∈ clusterSet T a) ∧
+    (∀ j, 0 < j → j < N → (Finset.univ.filter fun x => (p x).val < j) ∈ clusterSet T a) ∧
+    (∀ C ∈ clusterSet T a, (∃ i, (∀ x ∈ C, p x = i) ∨ (∀ x ∉ C, p x = i)) →
+      C ∈ clusterSet U a) ∧
+    ∀ j, j < N → j ≠ s → (Finset.univ.filter fun x =>
+      min s j ≤ (p x).val ∧ (p x).val < max s j) ∈ clusterSet U a
 
 omit [DecidableEq X] in
 private theorem mem_band {p : X → Fin N} {l u : ℕ} {x : X} :
@@ -155,7 +157,9 @@ private theorem not_pendant {p : X → Fin N} (hp : Function.Surjective p)
 private theorem count {p : X → Fin N} {s : ℕ} (hs : 0 < s) (hN : s + 2 < N)
     {T U : UnrootedBinaryTree X} (move : IsEndReconnection T U p s) (r : X) :
     rfDist r T U = 2 * ((s - 2) + (N - s - 2)) := by
-  obtain ⟨hp, a, hb, hf, hkeep, hnew⟩ := move
+  obtain ⟨hp, a, hb, hpre, hkeep, hnew⟩ := move
+  have hf : ∀ j, 0 < j → j < N → band p 0 j ∈ clusterSet T a := by
+    simpa [band] using hpre
   let A := clusterSet T a
   let B := clusterSet U a
   let old := (Finset.Icc 2 (N - 2)).erase s
@@ -166,10 +170,11 @@ private theorem count {p : X → Fin N} {s : ℕ} (hs : 0 < s) (hN : s + 2 < N)
     apply le_trans (Finset.card_le_card (t := old.image (band p 0)) ?_) Finset.card_image_le
     intro C hC
     obtain ⟨hA, hB⟩ := Finset.mem_sdiff.mp hC
-    obtain ⟨j, hj, rfl⟩ := old_prefix (T := T) (a := a) (p := p) hb hf hA (fun hc => hB (hkeep C hA hc))
+    obtain ⟨j, hj, rfl⟩ := old_prefix (T := T) (a := a) (p := p) hb hf hA
+      (fun hc => hB (hkeep C hA hc))
     refine Finset.mem_image.mpr ⟨j, Finset.mem_erase.mpr ⟨?_, hj⟩, rfl⟩
     rintro rfl
-    exact hB (by simpa [cut] using hnew 0 (by omega) (by omega))
+    exact hB (by simpa [band] using hnew 0 (by omega) (by omega))
   have bounds {j : ℕ} (hj : j ∈ fresh) :
       0 < min s j ∧ min s j + 1 < max s j ∧ max s j < N := by
     change j ∈ Finset.Ico 1 (s - 1) ∪ Finset.Ico (s + 2) N at hj
