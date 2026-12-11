@@ -8,35 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Phylogenetics.TreeOfBlobs
-public import Domains.Biology.Phylogenetics.RootedClusterSPR
-public import Mathlib.Data.Set.Card
-public import MathlibExt.Combinatorics.SimpleGraph.HypercubeHamiltonian
+public import Domains.Biology.Phylogenetics.DisplaySwitchings
 import Mathlib.Data.Fintype.EquivFin
 import MathlibExt.Combinatorics.SimpleGraph.MissingEdgeCycle
 
 /-!
-# Reticulation switchings and displayed cluster systems
+# Induced hypercubes of level-one phylogenetic networks
 
-A switching chooses an actual incoming arc at each reticulation of a finite rooted binary
-network. The resulting arborescence records the displayed tree by its family of nonempty
-leaf clusters: deleting an unlabelled dead end removes an empty cluster, and suppressing a
-unary vertex removes a duplicate. The underlying network type also permits parallel arcs;
-the switching construction and cardinality bound do not require distinct parents.
+Every non-trivial reticulation has three labelled witnesses that detect its chosen parent, even
+on a cycle with a shortcut. Distinct cycles are separated by a bridge. Rooted triples on one
+side change inside its pendant subtree; triples on the other side still change after contracting
+that subtree. Hence two non-trivial changes cannot be made by one rSPR move. Triangle choices
+are invisible, so the remaining independent Boolean coordinates give a graph isomorphism.
 -/
 
 @[expose] public section
+
+open SimpleGraph MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 
 namespace Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
 
 variable {X V E : Type*} [Finite V] [Finite E] (N : RootedBinaryNetwork X V E)
 
-/-- For a finite rooted binary network `N`, its reticulations are the vertices of indegree two,
-counting incoming arcs with multiplicity.
-
-Sources: J. Döcker, S. Linz and C. Semple, *Hypercubes and Hamilton cycles of display sets of
-rooted phylogenetic networks*, arXiv:2211.06549, §2 (without parallel arcs there). -/
-abbrev Reticulation := {v : V // Nat.card {e : E // N.tgt e = v} = 2}
+private abbrev Reach (s : N.Switching) := Relation.ReflTransGen (N.switchedDigraph s).Adj
 
 /-- A finite rooted binary network (in the simple-digraph convention) has **level one** if it
 has no parallel arcs and any two underlying simple cycles sharing a vertex have the same edges.
@@ -72,515 +66,6 @@ theorem IsLevelOne.isBridge_of_incident_cycle {N : RootedBinaryNetwork X V E} (h
     (N.toGraph.toSimpleGraph.mem_edgeSet.mpr hvw)).mpr
   intro b q hq he
   exact hoff ((hN.2 p q hp hq ⟨v, hv, q.fst_mem_support_of_mem_edges he⟩ _).mpr he)
-
-/-- In a finite rooted binary network `N`, a switching chooses one of the two actual incoming
-arcs at each reticulation, independently. No choice is needed at any other vertex.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §3, ordered binary assignments. -/
-abbrev Switching := (r : N.Reticulation) → {e : E // N.tgt e = r.1}
-
-/-- For a switching `s` of a finite rooted binary network `N`, the switched digraph retains all
-arcs except the unchosen incoming arc at each reticulation. Its vertex set is unchanged.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §3, the directed spanning tree `S`. -/
-def switchedDigraph (s : N.Switching) : Digraph V where
-  Adj u v := ∃ e, N.src e = u ∧ N.tgt e = v ∧
-    ∀ h : Nat.card {f // N.tgt f = v} = 2, e = (s ⟨v, h⟩).1
-
-private theorem switched_le (s : N.Switching) {u v : V} (h : (N.switchedDigraph s).Adj u v) :
-    N.toDigraph.Adj u v := by
-  obtain ⟨e, he, he', _⟩ := h
-  exact ⟨e, he, he'⟩
-
-private theorem unique_parent (s : N.Switching) {v : V} (hv : v ≠ N.root) :
-    ∃! u, (N.switchedDigraph s).Adj u v := by
-  by_cases hr : Nat.card {f // N.tgt f = v} = 2
-  · let e := s ⟨v, hr⟩
-    refine ⟨N.src e.1, ⟨e.1, rfl, e.2, fun _ => rfl⟩, ?_⟩
-    rintro u ⟨f, hfu, _, hf⟩
-    exact hfu.symm.trans (congrArg N.src (hf hr))
-  · have h1 : Nat.card {f // N.tgt f = v} = 1 := by
-      rcases N.degree_cases v hv with h | h | h <;> omega
-    obtain ⟨hs, ⟨e⟩⟩ := Nat.card_eq_one_iff_unique.mp h1
-    refine ⟨N.src e.1, ⟨e.1, rfl, e.2, fun h => (hr h).elim⟩, ?_⟩
-    rintro u ⟨f, hfu, hf, _⟩
-    exact hfu.symm.trans (congrArg (fun a : {g // N.tgt g = v} => N.src a.1)
-      (hs.elim ⟨f, hf⟩ e))
-
-/-- For every switching of a finite rooted binary network, the retained arcs form an arborescence
-on all the original vertices with the original root. Unlabelled dead ends are not yet removed.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §3, the spanning tree of a bit string. -/
-theorem switchedDigraph_isRootedTree (s : N.Switching) :
-    (N.switchedDigraph s).IsRootedTree N.root := by
-  refine Digraph.isRootedTree_iff.mpr ⟨?_, fun _ hv => N.unique_parent s hv, ?_⟩
-  · exact fun u h => N.not_transGen_root u (.single (N.switched_le s h))
-  · intro v
-    induction v using N.wellFounded_adj.induction with
-    | h v ih =>
-      by_cases hv : v = N.root
-      · exact hv ▸ .refl
-      · obtain ⟨p, hp, _⟩ := N.unique_parent s hv
-        exact (ih p (N.switched_le s hp)).tail hp
-
-/-- For a switching `s` of a finite rooted binary network `N`, the cluster at `v` is the set of
-labels reachable from `v` along retained parent-to-child arcs, including a path of length zero.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 (clusters and switchings). -/
-def switchedCluster (s : N.Switching) (v : V) : Set X :=
-  {x | Relation.ReflTransGen (N.switchedDigraph s).Adj v (N.leaf x)}
-
-/-- For a switching `s` of a finite rooted binary network `N`, the displayed cluster family
-contains exactly the distinct nonempty sets of labels below vertices of the switched tree.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 (clusters and suppression). -/
-def displayedClusters (s : N.Switching) : Set (Set X) :=
-  {A | A.Nonempty ∧ ∃ v, N.switchedCluster s v = A}
-
-/-- For any finite rooted binary network and switching, the cluster of its root contains all taxa.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3; derived here from root reachability. -/
-theorem switchedCluster_root (s : N.Switching) : N.switchedCluster s N.root = Set.univ :=
-  Set.eq_univ_of_forall fun x => (N.switchedDigraph_isRootedTree s).2.2.2 (N.leaf x)
-
-/-- A finite rooted binary network with `k` reticulations has exactly `2 ^ k` switchings. These
-are choices of arcs, not tree topologies; different choices are counted even if they agree
-after suppression.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §3 (ordered binary assignments). -/
-theorem card_switching : Nat.card N.Switching = 2 ^ Nat.card N.Reticulation := by
-  classical
-  let _ := Fintype.ofFinite N.Reticulation
-  have two (r : N.Reticulation) : Nat.card {e // N.tgt e = r.1} = 2 := r.2
-  rw [Nat.card_pi]
-  simp only [two, Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
-
-/-- In a finite rooted binary network with `k` reticulations the number of distinct displayed
-cluster families is at most `2 ^ k`, even if different switchings display the same tree.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2, display set size. -/
-theorem ncard_displayedClusters_le : (Set.range N.displayedClusters).ncard ≤
-    2 ^ Nat.card N.Reticulation := by
-  rw [← N.card_switching, ← Set.ncard_univ (α := N.Switching), ← Set.image_univ]
-  exact Set.ncard_image_le
-
-/-- For a finite rooted binary network with `k` reticulations, the number of distinct displayed
-cluster families is `2 ^ k` if and only if two switchings displaying the same family are equal.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, Theorem 4.1, cardinality argument. -/
-theorem maximum_displayedClusters_iff : (Set.range N.displayedClusters).ncard =
-    2 ^ Nat.card N.Reticulation ↔ Function.Injective N.displayedClusters := by
-  rw [← N.card_switching, ← Set.ncard_univ (α := N.Switching), ← Set.image_univ,
-    Set.ncard_image_iff, Set.injOn_univ]
-
-private abbrev Reach (s : N.Switching) := Relation.ReflTransGen (N.switchedDigraph s).Adj
-
-private abbrev AgreeOff (s t : N.Switching) (r : V) :=
-  ∀ u v, v ≠ r → ((N.switchedDigraph s).Adj u v ↔ (N.switchedDigraph t).Adj u v)
-
-private theorem agreeOff_symm {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) :
-    N.AgreeOff t s r := fun u v hv => (h u v hv).symm
-
--- Replaying a path below the cut is possible: it cannot cross the cut from above again.
-private theorem replay_below {s t : N.Switching} {r u v : V} (h : N.AgreeOff s t r)
-    (hru : N.Reach s r u) (huv : N.Reach s u v) : N.Reach t u v := by
-  induction huv with
-  | refl => exact .refl
-  | @tail a b hua hab ih =>
-    refine ih.tail ((h a b ?_).mp hab)
-    rintro rfl
-    exact N.isAcyclic b (Relation.TransGen.mono (fun _ _ e => N.switched_le s e) _ _
-      (Relation.TransGen.tail' (hru.trans hua) hab))
-
-private theorem below_eq {s t : N.Switching} {r u : V} (h : N.AgreeOff s t r)
-    (hru : N.Reach s r u) : N.switchedCluster s u = N.switchedCluster t u := by
-  have hru' := N.replay_below h .refl hru
-  exact Set.ext fun _ => ⟨N.replay_below h hru, N.replay_below (N.agreeOff_symm h) hru'⟩
-
-private theorem replay_or_through {s t : N.Switching} {r u v : V} (h : N.AgreeOff s t r)
-    (p : N.Reach s u v) : N.Reach t u v ∨ N.Reach s r v := by
-  induction p with
-  | refl => exact Or.inl .refl
-  | @tail a b _ hab ih =>
-    by_cases hb : b = r
-    · exact Or.inr (hb ▸ .refl)
-    · exact ih.elim (fun q => Or.inl (q.tail ((h a b hb).mp hab))) (fun q => Or.inr (q.tail hab))
-
-private theorem outside_eq {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) (u : V) :
-    N.switchedCluster s u \ N.switchedCluster s r =
-      N.switchedCluster t u \ N.switchedCluster s r := by
-  have hr := N.below_eq h (.refl : N.Reach s r r)
-  ext x
-  constructor
-  · rintro ⟨hx, ha⟩
-    exact ⟨(N.replay_or_through h hx).resolve_right ha, ha⟩
-  · rintro ⟨hx, ha⟩
-    have ha' : x ∉ N.switchedCluster t r := hr ▸ ha
-    exact ⟨(N.replay_or_through (N.agreeOff_symm h) hx).resolve_right ha', ha⟩
-
-private theorem ancestors_comparable (s : N.Switching) {a b z : V}
-    (ha : N.Reach s a z) (hb : N.Reach s b z) : N.Reach s a b ∨ N.Reach s b a := by
-  have hu : Relator.RightUnique (Function.swap (N.switchedDigraph s).Adj) := by
-    intro u p q hp hq
-    have hnr : u ≠ N.root := fun he => N.not_transGen_root p (he ▸ .single (N.switched_le s hp))
-    obtain ⟨w, _, hw⟩ := N.unique_parent s hnr
-    exact (hw p hp).trans (hw q hq).symm
-  rcases Relation.ReflTransGen.total_of_right_unique hu (Relation.reflTransGen_swap.mpr ha)
-    (Relation.reflTransGen_swap.mpr hb) with h | h
-  · exact Or.inr (Relation.reflTransGen_swap.mp h)
-  · exact Or.inl (Relation.reflTransGen_swap.mp h)
-
-private theorem subcluster_retained {s t : N.Switching} {r : V} (h : N.AgreeOff s t r)
-    {B : Set X} (hB : B ⊆ N.switchedCluster s r) (hm : B ∈ N.displayedClusters s) :
-    B ∈ N.displayedClusters t := by
-  obtain ⟨hne, u, rfl⟩ := hm
-  obtain ⟨x, hx⟩ := hne
-  refine ⟨⟨x, hx⟩, ?_⟩
-  rcases N.ancestors_comparable s hx (hB hx) with hur | hru
-  · refine ⟨r, (N.below_eq h (.refl : N.Reach s r r)).symm.trans ?_⟩
-    exact Set.Subset.antisymm (fun _ hy => hur.trans hy) hB
-  · exact ⟨u, (N.below_eq h hru).symm⟩
-
-private theorem prune_subset {s t : N.Switching} {r : V} (h : N.AgreeOff s t r) :
-    prunedClusters (N.displayedClusters s) (N.switchedCluster s r) ⊆
-      prunedClusters (N.displayedClusters t) (N.switchedCluster s r) := by
-  rintro B ⟨hne, _, ⟨_, v, rfl⟩, rfl⟩
-  have he := N.outside_eq h v
-  obtain ⟨x, hx⟩ := hne
-  have hx' : x ∈ N.switchedCluster t v \ N.switchedCluster s r := he ▸ hx
-  exact ⟨⟨x, hx⟩, _, ⟨⟨x, hx'.1⟩, v, rfl⟩, he.symm⟩
-
-private theorem spr_of_agreeOff {s t : N.Switching} {r : V} (h : N.AgreeOff s t r)
-    (hne : N.displayedClusters s ≠ N.displayedClusters t) :
-    (clusterSPRGraph (Set.range N.displayedClusters)).Adj
-      ⟨_, Set.mem_range_self s⟩ ⟨_, Set.mem_range_self t⟩ := by
-  let A := N.switchedCluster s r
-  have hr : A = N.switchedCluster t r := N.below_eq h .refl
-  have hA : A.Nonempty := by
-    by_contra hempty
-    have h0 : N.switchedCluster s r = ∅ := Set.not_nonempty_iff_eq_empty.mp hempty
-    have hall (u : V) : N.switchedCluster s u = N.switchedCluster t u := by
-      simpa only [h0, Set.sdiff_empty] using N.outside_eq h u
-    exact hne (Set.ext fun B => by simp only [displayedClusters, Set.mem_ofPred_eq, hall])
-  refine ⟨fun e => hne (congrArg Subtype.val e), A, ⟨hA, r, rfl⟩, ⟨hA, r, hr.symm⟩,
-    fun _ hB => ⟨N.subcluster_retained h hB, N.subcluster_retained (N.agreeOff_symm h) (hr ▸ hB)⟩,
-    Set.Subset.antisymm (N.prune_subset h) ?_⟩
-  simpa only [hr] using N.prune_subset (N.agreeOff_symm h)
-
-private theorem switch_agreeOff {s t : N.Switching} (r : N.Reticulation)
-    (hoff : ∀ j, j ≠ r → s j = t j) : N.AgreeOff s t r.1 := by
-  intro u v hv
-  have he (hr : Nat.card {e // N.tgt e = v} = 2) : s ⟨v, hr⟩ = t ⟨v, hr⟩ :=
-    hoff _ (fun h => hv (congrArg Subtype.val h))
-  change (∃ e, _ ∧ _ ∧ ∀ h, e = (s ⟨v, h⟩).1) ↔ ∃ e, _ ∧ _ ∧ ∀ h, e = (t ⟨v, h⟩).1
-  simp only [he]
-
-/-- In a finite rooted binary network let `s` and `t` be switchings whose chosen arcs agree away
-from one reticulation `r`. If their displayed cluster families differ, they are adjacent in the
-prune-and-regraft graph on all displayed families. This does not require a maximum display set.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 3.1. -/
-theorem displayedClusters_adj_of_switch {s t : N.Switching} (r : N.Reticulation)
-    (hoff : ∀ j, j ≠ r → s j = t j) (hne : N.displayedClusters s ≠ N.displayedClusters t) :
-    (clusterSPRGraph (Set.range N.displayedClusters)).Adj
-      ⟨_, Set.mem_range_self s⟩ ⟨_, Set.mem_range_self t⟩ := by
-  exact N.spr_of_agreeOff (N.switch_agreeOff r hoff) hne
-
-private theorem unique_entering {s : N.Switching} {p q v : V}
-    (hp : (N.switchedDigraph s).Adj p v) (hq : (N.switchedDigraph s).Adj q v) : p = q := by
-  have hv : v ≠ N.root := fun he => N.not_transGen_root p (he ▸ .single (N.switched_le s hp))
-  obtain ⟨u, _, hu⟩ := N.unique_parent s hv
-  exact (hu p hp).trans (hu q hq).symm
-
-private theorem child_cases {p a b c : V} (ha : N.toDigraph.Adj p a) (hb : N.toDigraph.Adj p b)
-    (hc : N.toDigraph.Adj p c) (hne : a ≠ b) : c = a ∨ c = b := by
-  classical
-  let f := fun e : {e // N.src e = p} => N.tgt e.1
-  have hmem {v : V} (h : N.toDigraph.Adj p v) : v ∈ Set.range f := by
-    obtain ⟨e, he, h'⟩ := h
-    exact ⟨⟨e, he⟩, h'⟩
-  have hsize : (Set.range f).ncard ≤ 2 := by
-    rw [← Nat.card_coe_set_eq]
-    exact (Nat.card_le_card_of_surjective _ (Set.rangeFactorization_surjective (f := f))).trans
-      (N.outdeg_le_two p)
-  by_contra! h
-  exact (not_lt_of_ge hsize) ((Set.two_lt_ncard_iff (Set.finite_range f)).mpr
-    ⟨a, b, c, hmem ha, hmem hb, hmem hc, hne, Ne.symm h.1, Ne.symm h.2⟩)
-
-private theorem unary_cluster {s : N.Switching} {u v : V} (h : (N.switchedDigraph s).Adj u v)
-    (hu : ∀ w, (N.switchedDigraph s).Adj u w → w = v) :
-    N.switchedCluster s u = N.switchedCluster s v := by
-  ext x
-  constructor
-  · intro hx
-    rcases Relation.ReflTransGen.cases_head hx with he | ⟨w, hw, hwx⟩
-    · obtain ⟨e, hsrc, _⟩ := N.switched_le s h
-      exact (N.src_ne_leaf x e (hsrc.trans he)).elim
-    · exact hu w hw ▸ hwx
-  · exact fun hx => Relation.ReflTransGen.head h hx
-
-private theorem switched_ne {s : N.Switching} {a b : V} (h : (N.switchedDigraph s).Adj a b) :
-    a ≠ b := by
-  rintro rfl
-  exact N.isAcyclic a (.single (N.switched_le s h))
-
-/-- **Switching across a triangle does not change the displayed tree.** Let `s` and `t` be
-switchings of a finite rooted binary network agreeing at every reticulation except possibly `r`.
-Let `p` and `q` be distinct vertices. Suppose `s` retains `p → q` and `p → r`, and `t` retains
-`q → r`. Then their displayed cluster families are identical. Other reticulations may be present.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, triangle removal before Observation 5.2. -/
-theorem displayedClusters_eq_of_triangle {s t : N.Switching} (r : N.Reticulation) {p q : V}
-    (hoff : ∀ j, j ≠ r → s j = t j) (hp : (N.switchedDigraph s).Adj p q)
-    (hs : (N.switchedDigraph s).Adj p r.1) (ht : (N.switchedDigraph t).Adj q r.1) :
-    N.displayedClusters s = N.displayedClusters t := by
-  have hpq := N.switched_ne hp
-  have hqr := N.switched_ne ht
-  have hoff' := N.switch_agreeOff r hoff
-  have hp' := (hoff' p q hqr).mp hp
-  have srcNe (v : V) (h : (N.switchedDigraph t).Adj q v) (x : X) : q ≠ N.leaf x := by
-    obtain ⟨e, he, _⟩ := N.switched_le t h
-    exact fun hx => N.src_ne_leaf x e (he.trans hx)
-  have inc {a b : V} (h : N.Reach s a b) : N.Reach t a b := by
-    apply Relation.reflTransGen_closed _ _ _ h
-    intro u v huv
-    by_cases hv : v = r.1
-    · subst v
-      rw [N.unique_entering huv hs]
-      exact (Relation.ReflTransGen.single hp').tail ht
-    · exact .single ((hoff' u v hv).mp huv)
-  have back {a b : V} (ha : a ≠ q) (h : N.Reach t a b) : N.Reach s a b := by
-    induction h with
-    | refl => exact .refl
-    | @tail u v _ huv ih =>
-      by_cases hv : v = r.1
-      · subst v
-        have hu := N.unique_entering huv ht
-        subst u
-        rcases ih.cases_tail with he | ⟨w, haw, hw⟩
-        · exact (ha he.symm).elim
-        · exact (N.unique_entering hw hp ▸ haw).tail hs
-      · exact ih.tail ((hoff' u v hv).mpr huv)
-  have agree {a : V} (ha : a ≠ q) : N.switchedCluster s a = N.switchedCluster t a :=
-    Set.ext fun _ => ⟨inc, back ha⟩
-  have tpq : N.switchedCluster t p = N.switchedCluster t q := by
-    apply N.unary_cluster hp'
-    intro w hw
-    rcases N.child_cases (N.switched_le s hp) (N.switched_le s hs) (N.switched_le t hw) hqr with
-      he | he
-    · exact he
-    · exact (hpq (N.unique_entering (he ▸ hw) ht)).elim
-  have hno : ¬ (N.switchedDigraph s).Adj q r.1 := fun h => hpq (N.unique_entering hs h)
-  ext C
-  constructor
-  · rintro ⟨hne, u, rfl⟩
-    refine ⟨hne, ?_⟩
-    by_cases hu : u = q
-    · subst u
-      obtain ⟨x, hx⟩ := hne
-      rcases Relation.ReflTransGen.cases_head hx with he | ⟨w, hw, _⟩
-      · exact (srcNe _ ht x he).elim
-      · have hwr : w ≠ r.1 := fun e => hno (e ▸ hw)
-        have hqw : N.switchedCluster s q = N.switchedCluster s w := by
-          apply N.unary_cluster hw
-          intro z hz
-          exact (N.child_cases (N.switched_le s hw) (N.switched_le t ht) (N.switched_le s hz)
-            hwr).resolve_right (fun e => hno (e ▸ hz))
-        exact ⟨w, (hqw.trans (agree (Ne.symm (N.switched_ne hw)))).symm⟩
-    · exact ⟨u, (agree hu).symm⟩
-  · rintro ⟨hne, u, rfl⟩
-    refine ⟨hne, ?_⟩
-    by_cases hu : u = q
-    · exact ⟨p, (agree hpq).trans (hu ▸ tpq)⟩
-    · exact ⟨u, agree hu⟩
-
-open SimpleGraph
-
-/-- For a finite rooted binary network with `k` reticulations, suppose there are exactly `2 ^ k`
-distinct displayed cluster families. A vertex-bijective graph homomorphism from `Q_k` to their
-prune-and-regraft graph then gives a spanning cube. Extra edges are not excluded.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, Theorem 4.1. -/
-theorem exists_spanningCube_of_maximum
-    (hmax : (Set.range N.displayedClusters).ncard = 2 ^ Nat.card N.Reticulation) :
-    ∃ f : hypercubeGraph (Nat.card N.Reticulation) →g
-      clusterSPRGraph (Set.range N.displayedClusters), Function.Bijective f := by
-  classical
-  let _ := Fintype.ofFinite N.Reticulation
-  let idx : N.Reticulation ≃ Fin (Nat.card N.Reticulation) :=
-    Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card.symm)
-  let arc (r : N.Reticulation) : Bool ≃ {e // N.tgt e = r.1} := by
-    let _ := Fintype.ofFinite {e // N.tgt e = r.1}
-    exact Fintype.equivOfCardEq (by rw [Fintype.card_bool, ← Nat.card_eq_fintype_card, r.2])
-  let code : (Fin (Nat.card N.Reticulation) → Bool) ≃ N.Switching :=
-    (idx.symm.arrowCongr (Equiv.refl Bool)).trans (Equiv.piCongrRight arc)
-  have hi := N.maximum_displayedClusters_iff.mp hmax
-  let f : hypercubeGraph (Nat.card N.Reticulation) →g
-      clusterSPRGraph (Set.range N.displayedClusters) := {
-    toFun := fun w => Set.rangeFactorization N.displayedClusters (code w)
-    map_rel' := by
-      intro x y h
-      obtain ⟨i, hbit, huniq⟩ := (hypercubeGraph_adj _ _ _).mp h
-      apply N.displayedClusters_adj_of_switch (idx.symm i)
-      · intro j hj
-        change arc j (x (idx j)) = arc j (y (idx j))
-        apply congrArg
-        exact not_ne_iff.mp (fun hne => hj (idx.eq_symm_apply.mpr (huniq _ hne)))
-      · exact fun he => hbit (congrFun (code.injective (hi he)) i) }
-  exact ⟨f, (Set.rangeFactorization_bijective.mpr hi).comp code.bijective⟩
-
-open Classical in
-/-- If a finite rooted binary network has `k ≥ 2` reticulations and exactly `2 ^ k` distinct
-displayed cluster families, their prune-and-regraft graph contains a genuine Hamilton cycle.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, Theorem 4.1, last assertion. -/
-theorem exists_hamiltonCycle_of_maximum (hk : 2 ≤ Nat.card N.Reticulation)
-    (hmax : (Set.range N.displayedClusters).ncard = 2 ^ Nat.card N.Reticulation) :
-    ∃ a, ∃ p : (clusterSPRGraph (Set.range N.displayedClusters)).Walk a a,
-      p.IsHamiltonianCycle := by
-  obtain ⟨f, hf⟩ := N.exists_spanningCube_of_maximum hmax
-  have hsize : 4 ≤ 2 ^ Nat.card N.Reticulation := Nat.pow_le_pow_right (by decide : 0 < 2) hk
-  obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega :
-    2 ^ Nat.card N.Reticulation ≠ 1))
-  exact ⟨f a, p.map f, hp.map hf⟩
-
-/-- For a finite rooted binary network with at most one reticulation, its prune-and-regraft graph
-on displayed cluster families is isomorphic to a hypercube of dimension zero or one. The
-dimension need not equal the number of reticulations: a triangle can give only one family.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§3–5; derived here from Lemma 3.1. -/
-theorem exists_iso_hypercube_of_atMostOne (hk : Nat.card N.Reticulation ≤ 1) :
-    ∃ m ≤ 1, Nonempty (hypercubeGraph m ≃g clusterSPRGraph (Set.range N.displayedClusters)) := by
-  classical
-  let k := Nat.card N.Reticulation
-  let P := Set.range N.displayedClusters
-  have hpos : 0 < Nat.card N.Switching := N.card_switching ▸ Nat.two_pow_pos _
-  obtain ⟨s⟩ := (Nat.card_pos_iff.mp hpos).1
-  have hP : P.Nonempty := ⟨_, Set.mem_range_self s⟩
-  by_cases hmax : P.ncard = 2 ^ k
-  · obtain ⟨f, hf⟩ := N.exists_spanningCube_of_maximum hmax
-    refine ⟨k, hk, ⟨{ toEquiv := Equiv.ofBijective f hf, map_rel_iff' := ?_ }⟩⟩
-    intro x y
-    refine ⟨fun he => ?_, f.map_adj⟩
-    have hne : x ≠ y := fun h => he.ne (congrArg f h)
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
-    refine (hypercubeGraph_adj _ _ _).mpr ⟨i, hi, fun j _ => Fin.ext ?_⟩
-    have hi' := i.isLt
-    have hj' := j.isLt
-    change k ≤ 1 at hk
-    omega
-  · have hb := N.ncard_displayedClusters_le
-    change P.ncard ≤ 2 ^ k at hb
-    have hle : 2 ^ k ≤ 2 := Nat.pow_le_pow_right (by decide : 0 < 2) hk
-    have hfinite : P.Finite := Set.finite_range _
-    have h₁ : P.ncard = 1 := by
-      have := (Set.ncard_pos hfinite).mpr hP
-      omega
-    have hs : Subsingleton P := (Nat.card_eq_one_iff_unique.mp
-      ((Nat.card_coe_set_eq P).trans h₁)).1
-    let e : (Fin 0 → Bool) ≃ P := ⟨fun _ => ⟨_, Set.mem_range_self s⟩, fun _ => Fin.elim0,
-      fun _ => Subsingleton.elim _ _, fun _ => hs.elim _ _⟩
-    refine ⟨0, by decide, ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩⟩
-    intro x y
-    rw [Subsingleton.elim x y]
-    simp
-
-/-- For any switching of a finite rooted binary network, the cluster at the leaf labelled `x`
-is the singleton `{x}`: a retained path starting at a leaf has length zero.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (leaf clusters). -/
-theorem switchedCluster_leaf (s : N.Switching) (x : X) :
-    N.switchedCluster s (N.leaf x) = {x} := by
-  ext y
-  constructor
-  · intro h
-    rcases Relation.ReflTransGen.cases_head h with he | ⟨_, ⟨e, he, _⟩, _⟩
-    · exact (N.leaf_injective he).symm
-    · exact (N.src_ne_leaf x e he).elim
-  · rintro rfl
-    exact .refl
-
-private theorem split_cluster (s : N.Switching) (u : V) {x y : X} (hxy : x ≠ y) :
-    x ∈ N.switchedCluster s u → y ∈ N.switchedCluster s u →
-    ∃ A ∈ N.displayedClusters s, ∃ B ∈ N.displayedClusters s,
-      Disjoint A B ∧ A ∪ B = N.switchedCluster s u := by
-  induction u using N.wellFounded_flip_adj.induction with
-  | h u ih =>
-    intro hx hy
-    by_cases hun : ∃ a, (N.switchedDigraph s).Adj u a ∧
-        N.switchedCluster s u = N.switchedCluster s a
-    · obtain ⟨a, ha, he⟩ := hun
-      rw [he] at hx hy ⊢
-      exact ih a (N.switched_le s ha) hx hy
-    have first {z : X} (hz : z ∈ N.switchedCluster s u) :
-        ∃ a, (N.switchedDigraph s).Adj u a ∧ z ∈ N.switchedCluster s a := by
-      rcases Relation.ReflTransGen.cases_head hz with rfl | h
-      · rw [N.switchedCluster_leaf] at hx hy
-        exact (hxy (hx.trans hy.symm)).elim
-      · exact h
-    obtain ⟨a, ha, hax⟩ := first hx
-    have hac : N.switchedCluster s a ⊆ N.switchedCluster s u := fun _ h => h.head ha
-    have hns : ¬ N.switchedCluster s u ⊆ N.switchedCluster s a :=
-      fun h => hun ⟨a, ha, Set.Subset.antisymm h hac⟩
-    obtain ⟨w, hw, haw⟩ := Set.not_subset.mp hns
-    obtain ⟨b, hb, hbw⟩ := first hw
-    have hab : a ≠ b := fun he => haw (he ▸ hbw)
-    have separate {v v' : V} (h₁ : (N.switchedDigraph s).Adj u v)
-        (h₂ : (N.switchedDigraph s).Adj u v') (hne : v ≠ v') (h : N.Reach s v v') : False := by
-      rcases h.cases_tail with he | ⟨t, hvt, ht⟩
-      · exact hne he.symm
-      · have he := N.unique_entering ht h₂
-        subst t
-        exact N.isAcyclic u (Relation.TransGen.mono (fun _ _ e => N.switched_le s e) _ _
-          ((Relation.TransGen.single h₁).trans_left hvt))
-    refine ⟨_, ⟨⟨x, hax⟩, a, rfl⟩, _, ⟨⟨w, hbw⟩, b, rfl⟩, ?_, ?_⟩
-    · exact Set.disjoint_left.mpr fun _ h₁ h₂ => (N.ancestors_comparable s h₁ h₂).elim
-        (separate ha hb hab) (separate hb ha hab.symm)
-    · have hbc : N.switchedCluster s b ⊆ N.switchedCluster s u := fun _ h => h.head hb
-      apply Set.Subset.antisymm (Set.union_subset hac hbc)
-      intro z hz
-      obtain ⟨c, hc, hcz⟩ := first hz
-      rcases N.child_cases (N.switched_le s ha) (N.switched_le s hb) (N.switched_le s hc) hab with
-        rfl | rfl
-      · exact Or.inl hcz
-      · exact Or.inr hcz
-
-open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
-
-open Classical in
-/-- For a switching of a finite rooted binary network on a finite nonempty taxon set, the
-nonempty leaf clusters form a binary hierarchy: they contain the full set and all singletons,
-are pairwise nested or disjoint, and each nonsingleton is the disjoint union of two clusters.
-
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 (displayed tree after suppression);
-C. Semple and M. Steel, *Phylogenetics* (2003), §3.1 (hierarchies and rooted trees). -/
-theorem isBinaryHierarchy_displayedClusters [Fintype X] [DecidableEq X] [Nonempty X]
-    (s : N.Switching) : IsBinaryHierarchy Finset.univ
-      (Finset.univ.filter fun C : Finset X => (C : Set X) ∈ N.displayedClusters s) := by
-  classical
-  simp only [IsBinaryHierarchy, Finset.mem_filter, Finset.mem_univ, true_and]
-  refine ⟨?_, fun C hC => ⟨hC.1, Finset.subset_univ C⟩, ?_, ?_, ?_⟩
-  · rw [Finset.coe_univ]
-    exact ⟨Set.univ_nonempty, N.root, N.switchedCluster_root s⟩
-  · intro x
-    simpa using (show ({x} : Set X) ∈ N.displayedClusters s from
-      ⟨Set.singleton_nonempty x, N.leaf x, N.switchedCluster_leaf s x⟩)
-  · rintro C ⟨_, u, hu⟩ D ⟨_, v, hv⟩
-    by_cases hcd : Disjoint C D
-    · exact Or.inr (Or.inr hcd)
-    obtain ⟨x, hx, hy⟩ := Finset.not_disjoint_iff.mp hcd
-    have hux : x ∈ N.switchedCluster s u := hu.symm ▸ hx
-    have hvx : x ∈ N.switchedCluster s v := hv.symm ▸ hy
-    rcases N.ancestors_comparable s hux hvx with h | h
-    · exact Or.inr (Or.inl (show (D : Set X) ⊆ C by rw [← hu, ← hv]; exact fun _ p => h.trans p))
-    · exact Or.inl (show (C : Set X) ⊆ D by rw [← hu, ← hv]; exact fun _ p => h.trans p)
-  · rintro C ⟨_, u, hu⟩ hc
-    obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp hc
-    obtain ⟨A, hA, B, hB, hd, he⟩ := N.split_cluster s u hxy (hu.symm ▸ hx) (hu.symm ▸ hy)
-    refine ⟨A.toFinset, by simpa using hA, B.toFinset, by simpa using hB, ?_, ?_⟩
-    · simpa using hd
-    · apply Finset.coe_injective
-      simpa using he.trans hu
 
 private abbrev vertex (v : V) : N.toGraph.vertexSet := ⟨v, trivial⟩
 
@@ -626,10 +111,11 @@ private theorem bridge_reach {u v : V} (huv : N.toDigraph.Adj u v)
     | refl => exact fun hr => (hroot hr).elim
     | @tail a b _ h ih =>
       intro hbb
-      rcases cross (N.switched_le s h) with ⟨_, he⟩ | h'
+      rcases cross (N.switchedAdj_le s h) with ⟨_, he⟩ | h'
       · exact he ▸ .refl
       · exact (ih (h'.mpr hbb)).tail h
-  exact ⟨fun hx => stays (Relation.ReflTransGen.mono (fun _ _ h => N.switched_le s h) _ _ hx) hv,
+  exact ⟨fun hx => stays
+    (Relation.ReflTransGen.mono (fun _ _ h => N.switchedAdj_le s h) _ _ hx) hv,
     enter ((N.switchedDigraph_isRootedTree s).2.2.2 w)⟩
 
 /-- Let `u → v` be an arc of a finite rooted binary network whose underlying undirected edge is a
@@ -670,7 +156,7 @@ theorem IsTreeChild.exists_persistent_leaf {N : RootedBinaryNetwork X V E} (hN :
 
 private theorem ancestor_full {s : N.Switching} {a b : V} (h : N.Reach s a b) :
     Relation.ReflTransGen N.toDigraph.Adj a b :=
-  Relation.ReflTransGen.mono (fun _ _ h => N.switched_le s h) _ _ h
+  Relation.ReflTransGen.mono (fun _ _ h => N.switchedAdj_le s h) _ _ h
 
 private theorem switched_incoming (s : N.Switching) (r : N.Reticulation) :
     (N.switchedDigraph s).Adj (N.src (s r).1) r.1 :=
@@ -681,7 +167,7 @@ private theorem disjoint_switching_of_incomparable {p q : V}
     (hqp : ¬ Relation.ReflTransGen N.toDigraph.Adj q p) (s : N.Switching) :
     Disjoint (N.switchedCluster s p) (N.switchedCluster s q) := by
   intro A hA hB x hx
-  exact (N.ancestors_comparable s (hA hx) (hB hx)).elim
+  exact (N.switchedAncestors_comparable s (hA hx) (hB hx)).elim
     (fun h => hpq (N.ancestor_full h)) (fun h => hqp (N.ancestor_full h))
 
 -- Two clusters, rooted on the specified cycle, give three distinct membership signatures.
@@ -703,7 +189,8 @@ private theorem ne_of_crosses {s t : N.Switching} {S : Set V} (h : N.CrossesAt s
   have hmem : N.switchedCluster t v ∈ N.displayedClusters s :=
     he ▸ (show N.switchedCluster t v ∈ N.displayedClusters t from ⟨⟨z, hz'⟩, v, rfl⟩)
   obtain ⟨_, w, hw⟩ := hmem
-  rcases N.ancestors_comparable s hz (show z ∈ N.switchedCluster s w from hw.symm ▸ hz') with
+  rcases N.switchedAncestors_comparable s hz
+    (show z ∈ N.switchedCluster s w from hw.symm ▸ hz') with
     h | h
   · exact hy (h.trans (show y ∈ N.switchedCluster s w from hw.symm ▸ hy'))
   · exact hx' (hw ▸ (show x ∈ N.switchedCluster s w from h.trans hx))
@@ -745,8 +232,8 @@ private theorem switchedUndirected_le (s : N.Switching) :
   rintro a b h
   rw [switchedUndirected, SimpleGraph.fromRel_adj] at h
   rcases h.2 with h | h
-  · exact N.undirected_adj (N.switched_le s h)
-  · exact (N.undirected_adj (N.switched_le s h)).symm
+  · exact N.undirected_adj (N.switchedAdj_le s h)
+  · exact (N.undirected_adj (N.switchedAdj_le s h)).symm
 
 private theorem switchedUndirected_reachable (s : N.Switching) (a b : V) :
     (N.switchedUndirected s).Reachable (N.vertex a) (N.vertex b) := by
@@ -757,7 +244,7 @@ private theorem switchedUndirected_reachable (s : N.Switching) (a b : V) :
       apply ih.trans
       apply SimpleGraph.Adj.reachable
       rw [switchedUndirected, SimpleGraph.fromRel_adj]
-      exact ⟨fun e => N.switched_ne hij (congrArg Subtype.val e), .inl hij⟩
+      exact ⟨fun e => N.switched_adj_ne hij (congrArg Subtype.val e), .inl hij⟩
   exact (fromRoot a).symm.trans (fromRoot b)
 
 private theorem missing_edge {s : N.Switching} {r : N.Reticulation}
@@ -778,7 +265,8 @@ private theorem missing_edge {s : N.Switching} {r : N.Reticulation}
       exact hchosen hv
     exact he (Subtype.ext chosen)
   · exact N.isAcyclic (N.src e.1) <| (Relation.TransGen.single
-      (show N.toDigraph.Adj (N.src e.1) (N.tgt e.1) from ⟨e.1, rfl, rfl⟩)).tail (N.switched_le s h)
+      (show N.toDigraph.Adj (N.src e.1) (N.tgt e.1) from ⟨e.1, rfl, rfl⟩)).tail
+        (N.switchedAdj_le s h)
 
 private theorem cycle_of_missing {s : N.Switching} {r : N.Reticulation}
     (hn : Function.Injective (fun e => (N.src e, N.tgt e))) (e : {e // N.tgt e = r.1})
@@ -956,8 +444,8 @@ private theorem not_parent_edge_of_long_cycle (hN : N.IsLevelOne) {a}
     ¬ N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1) := by
   intro hpq
   have pq := N.undirected_adj hpq
-  have pr := N.undirected_adj (N.switched_le s (N.switched_incoming s r))
-  have qr := N.undirected_adj (N.switched_le t (N.switched_incoming t r))
+  have pr := N.undirected_adj (N.switchedAdj_le s (N.switched_incoming s r))
+  have qr := N.undirected_adj (N.switchedAdj_le t (N.switched_incoming t r))
   let d := Walk.cons pq (.cons qr (.cons pr.symm .nil))
   have hd : d.IsCycle := by
     simp [d, Walk.isCycle_def, Walk.isTrail_def, pq.ne, pq.ne.symm, pr.ne, pr.ne.symm, qr.ne]
@@ -976,12 +464,12 @@ private theorem siblings_disjoint {s : N.Switching} {a b c : V}
       (hjk : j ≠ k) (h : N.Reach s j k) : False := by
     rcases h.cases_tail with he | ⟨u, hju, hu⟩
     · exact hjk he.symm
-    · have hua := N.unique_entering hu hk
+    · have hua := N.switched_parent_unique hu hk
       subst u
-      exact N.acyclic a ((Relation.TransGen.single (N.switched_le s hj)).trans_left
+      exact N.acyclic a ((Relation.TransGen.single (N.switchedAdj_le s hj)).trans_left
         (N.ancestor_full hju))
   exact Set.disjoint_left.mpr fun _ hb hc =>
-    (N.ancestors_comparable s hb hc).elim (no hab hac hne) (no hac hab hne.symm)
+    (N.switchedAncestors_comparable s hb hc).elim (no hab hac hne) (no hac hab hne.symm)
 
 private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimpleGraph.Walk i i}
     (hc : c.IsCycle) (hlen : 4 ≤ c.length) (r : N.Reticulation) (hr : N.vertex r.1 ∈ c.support)
@@ -999,8 +487,8 @@ private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimple
   have hap : a ≠ p := fun he => N.not_parent_edge_of_long_cycle hN hc hlen r hr s t
     ((congrArg (fun k => N.toDigraph.Adj k q) he).mp haq)
   have aC := N.cycle_prev_mem hN hc hpC hqC hpa haq
-  have hqr := N.switched_le t (N.switched_incoming t r)
-  have hqr' := N.switched_ne (N.switched_incoming t r)
+  have hqr := N.switchedAdj_le t (N.switched_incoming t r)
+  have hqr' := N.switched_adj_ne (N.switched_incoming t r)
   have har : a ≠ r.1 := by
     intro he
     exact N.acyclic a ((Relation.TransGen.single haq).tail
@@ -1029,14 +517,14 @@ private theorem crosses_shortcut (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimple
     intro h
     rcases h.cases_tail with he | ⟨w, haw, hw⟩
     · exact har he.symm
-    · have he := N.unique_entering hw (N.switched_incoming s r)
+    · have he := N.switched_parent_unique hw (N.switched_incoming s r)
       exact hap (N.full_antisymm
         ((congrArg (fun k => Relation.ReflTransGen N.toDigraph.Adj a k) he).mp
           (N.ancestor_full haw))
         hpa)
   exact ⟨a, aC, q, hqC, x, z, y, (hx s).head (av s),
     Set.disjoint_left.mp (N.siblings_disjoint (av t) (aq t) hbq) (hx t),
-    fun h => (N.ancestors_comparable s h (hz s)).elim ha_not_r hr_not_a,
+    fun h => (N.switchedAncestors_comparable s h (hz s)).elim ha_not_r hr_not_a,
     (hz t).head (N.switched_incoming t r), (hy s).head (aq s), hy t⟩
 
 private theorem crosses_nontrivial (hN : N.IsLevelOne) {i} {c : N.toGraph.toSimpleGraph.Walk i i}
@@ -1091,7 +579,7 @@ private theorem crossing_cut (hN : N.IsLevelOne) {s t : N.Switching} {S T : Set 
     have constant (σ : N.Switching) {w : V} (hw : w ∈ T) {i j : X} (hi : i ∈ B) (hj : j ∈ B)
         (hm : i ∈ N.switchedCluster σ w) : j ∈ N.switchedCluster σ w := by
       have hvi : i ∈ N.switchedCluster σ v := (cone σ).symm ▸ hi
-      rcases N.ancestors_comparable σ hm hvi with reach | reach
+      rcases N.switchedAncestors_comparable σ hm hvi with reach | reach
       · exact reach.trans (show j ∈ N.switchedCluster σ v from (cone σ).symm ▸ hj)
       · exact (hOut w hw ((N.bridge_reach huv hbr σ w).mp reach)).elim
     have keep (σ : N.Switching) {w : V} (hw : w ∈ T) (j : X) :
@@ -1149,7 +637,7 @@ private theorem displayed_laminar (s : N.Switching) : ∀ A ∈ N.displayedClust
   by_cases h : Disjoint (N.switchedCluster s u) (N.switchedCluster s v)
   · exact Or.inr (Or.inr h)
   obtain ⟨x, hu, hv⟩ := Set.not_disjoint_iff.mp h
-  rcases N.ancestors_comparable s hu hv with h | h
+  rcases N.switchedAncestors_comparable s hu hv with h | h
   · exact Or.inr (Or.inl (fun j hj => h.trans hj))
   · exact Or.inl (fun j hj => h.trans hj)
 
@@ -1192,9 +680,9 @@ private theorem trivial_switch (hN : N.IsLevelOne) (s t : N.Switching) (r : N.Re
   have ps := N.switched_incoming s r
   have qt := N.switched_incoming t r
   obtain ⟨_, h | h⟩ := ha.2
-  · have hn := N.nonretic_of_mem_cycle hN hc r hm hq (N.switched_ne qt)
+  · have hn := N.nonretic_of_mem_cycle hN hc r hm hq (N.switched_adj_ne qt)
     exact N.displayedClusters_eq_of_triangle r hoff (N.fixed_arc ⟨_, h.1, h.2⟩ hn s) ps qt
-  · have hn := N.nonretic_of_mem_cycle hN hc r hm hp (N.switched_ne ps)
+  · have hn := N.nonretic_of_mem_cycle hN hc r hm hp (N.switched_adj_ne ps)
     exact (N.displayedClusters_eq_of_triangle r (fun j hj => (hoff j hj).symm)
       (N.fixed_arc ⟨_, h.1, h.2⟩ hn t) qt ps).symm
 
@@ -1355,7 +843,9 @@ theorem IsLevelOne.two_le_rsprDist_of_two_nontrivial {X : Type} [Fintype X] [Dec
   have conn := e.connected_iff.mp (hypercubeGraph_connected _)
   obtain ⟨walk⟩ := conn.preconnected v w
   obtain ⟨C, hC, h₁, h₂⟩ := N.separate_cycles hN hrj hr hj ds dt
-  simpa only [rep, if_pos rfl, if_neg hvw.symm] using
+  have ha : rep v = A := by simp [rep]
+  have hb : rep w = B := by simp [rep, hvw.symm]
+  simpa only [ha, hb] using
     two_le_augmented_rsprDist_of_crossings rep correct walk hC h₁ h₂
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork

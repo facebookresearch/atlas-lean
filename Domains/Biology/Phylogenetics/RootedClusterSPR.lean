@@ -364,7 +364,7 @@ private theorem augmented_hierarchy {H : Finset (Finset X)} (h : IsBinaryHierarc
   refine ⟨Finset.mem_image.mpr ⟨_, h.1, rfl⟩, ?_, ?_, ?_, ?_⟩
   · intro C hC
     obtain ⟨C₀, h₀, rfl⟩ := Finset.mem_image.mp hC
-    exact ⟨(h.2.1 C₀ h₀).1.map _, Finset.map_subset_map.mpr (Finset.subset_univ C₀)⟩
+    exact ⟨(h.2.1 C₀ h₀).1.map, Finset.map_subset_map.mpr (Finset.subset_univ C₀)⟩
   · intro x hx
     obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hx
     exact Finset.mem_image.mpr ⟨{y}, h.2.2.1 y (Finset.mem_univ _), by simp [f]⟩
@@ -478,7 +478,8 @@ theorem two_le_augmented_rsprDist_of_crossings {P : Set (Set (Set X))}
     (T : P → UnrootedBinaryTree (Option X))
     (hT : ∀ H, rootedClusterFamily none (T H) = rootAugmentedClusters H.1) {H K : P}
     (walk : (clusterSPRGraph P).Walk H K) {B : Set X} (hB : B ∈ H.1)
-    (hin : CrossingClustersOn H.1 K.1 B) (hout : ∀ b ∈ B, CrossingClustersOn H.1 K.1 (insert b Bᶜ)) :
+    (hin : CrossingClustersOn H.1 K.1 B)
+    (hout : ∀ b ∈ B, CrossingClustersOn H.1 K.1 (insert b Bᶜ)) :
     2 ≤ rsprDist none (T H) (T K) := by
   have hC : some '' B ∈ rootedClusterFamily none (T H) := (hT H) ▸ ⟨B, hB, rfl⟩
   obtain ⟨A, hA, eA⟩ := hC
