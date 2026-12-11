@@ -8,3 +8,4 @@
 - [Summable and tsum le](summable-and-tsum-le.md)
 - [Rankin's local inequality](le-log-tsum.md)
 - [Rankin's bound for the mean square of Hecke eigenvalues, from the Rankin–Selberg bound](prime-sum-bound.md)
+- [The $L$-function of the modular curve $X_0(24)$ and the eta product $\eta(2z)\eta(4z)\eta(6z)\eta(12z)$](l-function-of-x0-24-and-an-eta-product.md)
