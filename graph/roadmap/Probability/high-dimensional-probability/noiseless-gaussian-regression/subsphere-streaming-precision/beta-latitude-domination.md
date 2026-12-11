@@ -24,7 +24,7 @@ State the classification of block-orthogonally invariant laws by squared complem
 
 ## Depends on
 
-- [Beta distribution](../../../distributions/continuous/beta-distribution/README.md)
+- [Beta density](../../../distributions/continuous/beta-distribution/beta-pdfreal-mul-pow.md)
 
 ## Proof depends on
 
