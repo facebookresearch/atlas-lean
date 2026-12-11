@@ -14,3 +14,5 @@ Text indexes, compressed representations and sketches of sequence collections, a
 - [FracMinHash sketching](fracminhash-sketching/README.md)
 - [Hamming-shifting graphs of sequencing reads](hamming-shifting-graphs-of-sequencing-reads/README.md)
 - [Abelian complexity of DNA sequences](abelian-complexity-of-dna-sequences/README.md)
+- [k-mer spectrum filtering for sequence clustering](k-mer-spectrum-filtering-for-sequence-clustering/README.md)
+- [Search schemes for approximate pattern matching](search-schemes-for-approximate-pattern-matching/README.md)

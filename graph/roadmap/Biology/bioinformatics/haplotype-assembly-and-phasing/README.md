@@ -7,3 +7,5 @@ Phasing the heterozygous sites of one genome from sequencing reads: minimum erro
 - [Minimum error correction failure under read errors](minimum-error-correction-failure-under-read-errors/README.md)
 - [Read-based single-individual haplotyping](read-based-single-individual-haplotyping/README.md)
 - [Allelic-coverage phasing of aneuploid genomes](allelic-coverage-phasing-of-aneuploid-genomes/README.md)
+- [LD-based haplotype blocks](ld-based-haplotype-blocks/README.md)
+- [IBD sharing HMM with linkage disequilibrium](ibd-sharing-hmm-with-linkage-disequilibrium/README.md)

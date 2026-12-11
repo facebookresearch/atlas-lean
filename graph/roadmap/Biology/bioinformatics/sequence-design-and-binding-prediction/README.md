@@ -17,3 +17,5 @@ Models that score, predict or select biological sequences for experiments and va
 - [DNA origami scaffold routing](dna-origami-scaffold-routing/README.md)
 - [Generic string kernel for peptides](generic-string-kernel-for-peptides/README.md)
 - [Multi-target RNA sequence design](multi-target-rna-sequence-design/README.md)
+- [Profile scores for amino acid substitutions](profile-scores-for-amino-acid-substitutions/README.md)
+- [Topological models of protein knot folding](topological-models-of-protein-knot-folding/README.md)
