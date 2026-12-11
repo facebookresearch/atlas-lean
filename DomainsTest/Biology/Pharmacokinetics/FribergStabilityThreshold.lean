@@ -31,6 +31,13 @@ example : ∀ s ∈ ({-1, 1} : Set ℝ), (⟨0, s * (Real.sqrt 2 - 1)⟩ : ℂ) 
     spectrum ℂ ((homeostaticMatrix 1 criticalGain).map (algebraMap ℝ ℂ)) := by
   simpa using critical_pair (k := 1) (by norm_num)
 
+-- The lower critical mode has a derivative as a complex-valued function of real gain.
+example : ∃ r : ℝ → ℂ, r criticalGain = ⟨0, -(Real.sqrt 2 - 1)⟩ ∧
+    ∃ v : ℂ, HasDerivAt r v criticalGain ∧ 0 < v.re := by
+  obtain ⟨r, hr, _, v, hv, hre, _⟩ :=
+    critical_crossing (k := 1) (by norm_num) (s := -1) (by simp)
+  exact ⟨r, by simpa using hr, v, hv, hre⟩
+
 -- The gain 7/10 from the case study gives a strictly growing linear mode, not just non-Hurwitz.
 example : ∃ z ∈ spectrum ℂ ((homeostaticMatrix 2 (7 / 10)).map (algebraMap ℝ ℂ)), 0 < z.re := by
   apply exists_unstable_mode (by norm_num)

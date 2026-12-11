@@ -381,8 +381,8 @@ theorem critical_pair {k : ℝ} (hk : 0 < k) :
 
 open Filter Topology in
 /-- For a positive transit rate `k`, each of the two imaginary modes at the critical gain
-continues locally as a differentiable eigenvalue branch, whose real part has positive
-slope as a function of real feedback gain. This is a transverse spectral crossing; it makes
+continues locally as an eigenvalue branch from real gains to complex eigenvalues. At the
+critical gain the branch has a complex-valued derivative whose real part is strictly positive. This is a transverse spectral crossing; it makes
 no assertion about the existence or stability of nonlinear periodic orbits.
 
 Sources: Fornari, Pin, Yates, Mettetal & Collins (2020), Results, classical Friberg model,
@@ -390,7 +390,8 @@ Fig. 2, https://doi.org/10.1002/psp4.12514; transversality derived here. -/
 theorem critical_crossing {k : ℝ} (hk : 0 < k) {s : ℝ} (hs : s ∈ ({-1, 1} : Set ℝ)) :
     ∃ r : ℝ → ℂ, r criticalGain = (k : ℂ) * ⟨0, s * (Real.sqrt 2 - 1)⟩ ∧
       (∀ᶠ g in 𝓝 criticalGain, r g ∈ spectrum ℂ ((homeostaticMatrix k g).map (algebraMap ℝ ℂ))) ∧
-      ∃ d > 0, HasDerivAt (fun g => (r g).re) d criticalGain := by
+      ∃ v : ℂ, HasDerivAt r v criticalGain ∧ 0 < v.re ∧
+        HasDerivAt (fun g => (r g).re) v.re criticalGain := by
   let y := s * (Real.sqrt 2 - 1)
   let z : ℂ := ⟨0, y⟩
   let f (u : ℂ) := -(u * (u + 1) ^ 4)
@@ -422,12 +423,14 @@ theorem critical_crossing {k : ℝ} (hk : 0 < k) {s : ℝ} (hs : s ∈ ({-1, 1} 
   have hright : ∀ᶠ u in 𝓝 (f z), f (b u) = u := hd.eventually_right_inverse hn
   have hder : HasStrictDerivAt b D⁻¹ (f z) := hd.to_localInverse hn
   rw [hfz] at hleft hright hder
-  refine ⟨fun g => (k : ℂ) * b g, congrArg ((k : ℂ) * ·) hleft, ?_, k * (D⁻¹).re, ?_, ?_⟩
+  refine ⟨fun g => (k : ℂ) * b g, congrArg ((k : ℂ) * ·) hleft, ?_, (k : ℂ) * D⁻¹, ?_, ?_, ?_⟩
   · filter_upwards [Complex.continuous_ofReal.continuousAt.eventually hright] with g hg
     apply (scaled_spec hk _).2
     change -(b g * (b g + 1) ^ 4) = (g : ℂ) at hg
     linear_combination -hg
-  · rw [Complex.inv_re]
+  · exact hder.hasDerivAt.comp_ofReal.const_mul (k : ℂ)
+  · simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+      Complex.inv_re]
     have hN := Complex.normSq_pos.mpr hn
     exact mul_pos hk (by positivity)
   · simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] using
