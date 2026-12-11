@@ -34,9 +34,10 @@ The source treats modulus five; the odd-modulus result here generalizes it.
 significant bit first. A word belongs when its value is a multiple of `m`. Zero padding
 on the left is allowed, and the empty word has value zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2,
-printed p. 14 (PDF p. 49), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Here the modulus is a parameter rather than the source's five. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.1, p. 1,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source recognizes big-endian multiples of five. The language for general $m$ is defined here
+with zero padding and empty word valued at zero. -/
 def Language.binaryMultiples (m : ℕ) : Language Bool := {w | m ∣ Nat.ofBitsBE w}
 
 namespace DFA
@@ -44,9 +45,10 @@ namespace DFA
 /-- **Remainder tracker for big-endian bits.** Its initial state and sole accepting state
 are zero in `ZMod m`. A transition doubles the old residue and adds the incoming bit.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2,
-printed p. 14 (PDF p. 49), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This construction allows arbitrary `m` in place of five. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.1, p. 1,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source gives the one-bit remainder update at modulus five. The machine on residues for a
+general modulus is defined here. -/
 def binaryRemainder (m : ℕ) : DFA Bool (ZMod m) where
   start := 0
   step r b := r * 2 + b.toNat
@@ -55,9 +57,10 @@ def binaryRemainder (m : ℕ) : DFA Bool (ZMod m) where
 /-- **Effect of an entire binary block.** Reading `w` from residue `r` shifts `r` by the width
 of `w` and adds its unsigned big-endian value, with both operations taken modulo `m`.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2,
-printed p. 14 (PDF p. 49), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The block formula generalizes the modulus-five transition rule. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.1, p. 1,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source gives the one-bit update modulo five. The arbitrary-modulus formula for an entire
+block and arbitrary starting residue is proved here. -/
 theorem binaryRemainder_evalFrom (m : ℕ) (r : ZMod m) (w : List Bool) :
     (binaryRemainder m).evalFrom r w = r * 2 ^ w.length + Nat.ofBitsBE w := by
   induction w generalizing r with
@@ -71,9 +74,10 @@ theorem binaryRemainder_evalFrom (m : ℕ) (r : ZMod m) (w : List Bool) :
 precisely the big-endian words of value divisible by `m`, with leading zeros permitted
 and the empty input denoting zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2,
-printed p. 14 (PDF p. 49), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This extends the recognition statement from modulus five to `m`. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.1, p. 1,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source recognizes multiples of five starting with remainder zero. The general modulus and the
+stated empty-word convention are treated here. -/
 theorem accepts_binaryRemainder (m : ℕ) :
     (binaryRemainder m).accepts = Language.binaryMultiples m := by
   ext w
@@ -83,9 +87,10 @@ theorem accepts_binaryRemainder (m : ℕ) :
 /-- **Reachability at a common width.** For `m ≠ 0` and `m ≤ 2 ^ t`, writing any residue `r`
 in `t` bits takes the tracker from zero to `r`.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2,
-printed p. 14 (PDF p. 49), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This fixed-width argument extends the modulus-five construction. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2, p. 14,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source gives five example prefixes distinguished at modulus five. Reachability of every
+residue at a common width for any nonzero modulus is proved here. -/
 theorem binaryRemainder_eval_toBitsBE {m t : ℕ} [NeZero m] (ht : m ≤ 2 ^ t) (r : ZMod m) :
     (binaryRemainder m).eval (ZMod.toBitsBE t r) = r := by
   change (binaryRemainder m).evalFrom 0 _ = _
@@ -95,9 +100,10 @@ theorem binaryRemainder_eval_toBitsBE {m t : ℕ} [NeZero m] (ht : m ≤ 2 ^ t) 
 inverse of `r * 2 ^ t` modulo `m` in exactly `t` bits. Starting from `s`, the tracker accepts
 this suffix exactly when `s = r`.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2,
-printed p. 14 (PDF p. 49), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The uniform suffix is a generalization of the distinction argument for five. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, §3.8.2, p. 14,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source uses pairwise distinguishing suffixes modulo five. A common-width suffix selecting one
+specified residue against all others for odd $m$ is proved here. -/
 theorem binaryRemainder_selects_iff {m t : ℕ} (hm : Odd m) (ht : m ≤ 2 ^ t) (r s : ZMod m) :
     ZMod.toBitsBE t (-(r * 2 ^ t)) ∈ (binaryRemainder m).acceptsFrom s ↔ s = r := by
   have : NeZero m := ⟨hm.pos.ne'⟩
