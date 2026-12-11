@@ -119337,6 +119337,8 @@
 "MathlibExt.GameTheory.LemkeHowsonWanted.odd_ncard_isBimatrixNash": "096337a3966b53e4",
 "MathlibExt.GameTheory.LemkeHowsonWanted.slack": "130772d72c8f027d",
 "MathlibExt.GameTheory.LemkeHowsonWanted.tightLabels": "d85b0636883a35ad",
+"MathlibExt.GameTheory.LineItemVeto.enact": "ed4c066a9a8ecde1",
+"MathlibExt.GameTheory.LineItemVeto.tree": "a9086eb03bd00498",
 "MathlibExt.GameTheory.LoadBalancing.IsPureNash": "a20b1d873ef40973",
 "MathlibExt.GameTheory.LoadBalancing.load": "cedfe1b6c3989dd9",
 "MathlibExt.GameTheory.LoadBalancing.load_le_makespan": "24b07fb3a1b6e968",
