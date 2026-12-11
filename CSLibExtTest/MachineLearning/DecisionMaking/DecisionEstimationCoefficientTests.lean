@@ -9,17 +9,23 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.DecisionMaking.DecisionEstimationCoefficient
+import CSLibExtTest.MachineLearning.DecisionMaking.StructuredObservations
 
 /-!
 # Tests for `CSLibExt.MachineLearning.DecisionMaking.DecisionEstimationCoefficient`
 
-The two-armed Bernoulli bandit with success probabilities `1/4` and `3/4`, as a model with no
-observations, has bounded means and the optimal arm `1`.
+The two-armed Bernoulli bandit `M` with success probabilities `1/4` and `3/4` of the tests of
+`CSLibExt.MachineLearning.DecisionMaking.StructuredObservations`, a model with no observations,
+has bounded means and the optimal arm `1`.
 
 * It is a mixture of models in the class it forms alone, and every such mixture has its laws.
 * Relative to itself, the class it forms alone has decision-estimation coefficient `0` at every
   scale: playing arm `1` costs nothing, and no distribution over arms has negative payoff. So does
   the class itself, the supremum over its mixtures.
+* Relative to any reference model, that coefficient is the smaller of the payoffs of the two arms.
+  Relative to the model that pays reward `0` at both arms, it is negative at every scale `γ > 0`:
+  playing arm `1` pays `-2γ` times the squared Hellinger distance between the laws at arm `1`,
+  which differ.
 * The payoff is integrable against every finite measure on the two arms.
 -/
 
@@ -27,56 +33,9 @@ namespace CSLibExtTest.MachineLearning.DecisionMaking.DecisionEstimationCoeffici
 
 open MeasureTheory ProbabilityTheory Cslib.MachineLearning Cslib.MachineLearning.DecisionMaking
 open MathlibExt.Probability.HellingerDistance
+open MathlibExt.Probability.TotalVariationDistance
+open CSLibExtTest.MachineLearning.DecisionMaking.StructuredObservations
 open scoped NNReal ENNReal
-
-/-- The success probabilities of the two arms. -/
-noncomputable def q : Fin 2 → ℝ := ![1 / 4, 3 / 4]
-
-theorem q_mem (i : Fin 2) : 0 ≤ q i ∧ q i ≤ 1 := by
-  fin_cases i <;> norm_num [q]
-
-/-- The Bernoulli law with success probability `q i`, on `ℝ`. -/
-noncomputable def bern (i : Fin 2) : Measure ℝ :=
-  ENNReal.ofReal (q i) • Measure.dirac 1 + ENNReal.ofReal (1 - q i) • Measure.dirac 0
-
-instance (i : Fin 2) : IsProbabilityMeasure (bern i) := by
-  constructor
-  simp only [bern, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_add (q_mem i).1 (sub_nonneg.2 (q_mem i).2)]
-  simp
-
-/-- The two-armed Bernoulli bandit. -/
-noncomputable def ν : Bandit.StochasticBandit 2 where
-  law := bern
-  isProbabilityMeasure_law := inferInstance
-
-/-- It is a model with decisions the two arms and no observations. -/
-noncomputable abbrev M : Model (Fin 2) Unit := ofBandit ν
-
-theorem meanReward_M (i : Fin 2) : M.meanReward i = q i := by
-  rw [meanReward_ofBandit]
-  have h1 : Integrable (fun x : ℝ => x) (ENNReal.ofReal (q i) • Measure.dirac (1 : ℝ)) :=
-    (integrable_dirac (by simp)).smul_measure (by simp)
-  have h0 : Integrable (fun x : ℝ => x) (ENNReal.ofReal (1 - q i) • Measure.dirac (0 : ℝ)) :=
-    (integrable_dirac (by simp)).smul_measure (by simp)
-  change ∫ x, x ∂bern i = q i
-  rw [bern, integral_add_measure h1 h0, integral_smul_measure, integral_smul_measure,
-    integral_dirac, integral_dirac, ENNReal.toReal_ofReal (q_mem i).1]
-  simp
-
-theorem hasBoundedMeans_M : M.HasBoundedMeans := fun i => by
-  refine ⟨?_, by rw [meanReward_M]; exact q_mem i⟩
-  have hb : Integrable (fun x : ℝ => x) (bern i) :=
-    Integrable.add_measure ((integrable_dirac (by simp)).smul_measure (by simp))
-      ((integrable_dirac (by simp)).smul_measure (by simp))
-  simp only [M, ofBandit, Kernel.map_apply _ (by fun_prop : Measurable fun x : ℝ => (x, ())),
-    Bandit.StochasticBandit.armKernel_apply]
-  rw [integrable_map_measure (by fun_prop) (by fun_prop)]
-  exact hb
-
-theorem isOptimalDecision_one : M.IsOptimalDecision 1 := fun i => by
-  rw [meanReward_M, meanReward_M]
-  fin_cases i <;> norm_num [q]
 
 -- The model is a mixture of models in the class it forms alone.
 theorem mem_mixtures : M ∈ mixtures ({M} : Set (Model (Fin 2) Unit)) :=
@@ -139,6 +98,86 @@ example (γ : ℝ) : dec γ ({M} : Set (Model (Fin 2) Unit)) = 0 := by
   simp_rw [fun M' : mixtures ({M} : Set (Model (Fin 2) Unit)) =>
     decRef_eq_zero_of_kernel_eq γ (kernel_eq_of_mem_mixtures M'.2)]
   exact ciSup_const
+
+/-- For the class `{M}`, the payoff of a decision relative to a reference model `M'` at
+scale `γ`. -/
+noncomputable def payoff (γ : ℝ) (M' : Model (Fin 2) Unit) (π : Fin 2) : ℝ :=
+  (⨆ π', M.meanReward π') - M.meanReward π -
+    γ * (2 * hellingerDist (M.kernel π) (M'.kernel π) ^ 2)
+
+-- Relative to any reference model, the coefficient of the class `{M}` is the smaller payoff of the
+-- two arms: a point mass pays the payoff of its arm, and every distribution pays at least the
+-- smaller one.
+theorem decRef_eq_min (γ : ℝ) (M' : Model (Fin 2) Unit) :
+    decRef γ ({M} : Set (Model (Fin 2) Unit)) M' = min (payoff γ M' 0) (payoff γ M' 1) := by
+  have hinner : ∀ p : ProbabilityMeasure (Fin 2),
+      (⨆ M'' : ({M} : Set (Model (Fin 2) Unit)),
+        ∫ π, ((⨆ π', (M'' : Model (Fin 2) Unit).meanReward π') -
+          (M'' : Model (Fin 2) Unit).meanReward π -
+          γ * (2 * hellingerDist ((M'' : Model (Fin 2) Unit).kernel π) (M'.kernel π) ^ 2))
+          ∂(p : Measure (Fin 2))) = ∫ π, payoff γ M' π ∂(p : Measure (Fin 2)) := by
+    intro p
+    rw [ciSup_unique]
+    rfl
+  have hlow : ∀ p : ProbabilityMeasure (Fin 2),
+      min (payoff γ M' 0) (payoff γ M' 1) ≤ ∫ π, payoff γ M' π ∂(p : Measure (Fin 2)) := by
+    intro p
+    have hint : Integrable (payoff γ M') (p : Measure (Fin 2)) :=
+      integrable_payoff hasBoundedMeans_M M' γ _
+    have hpt : ∀ π, min (payoff γ M' 0) (payoff γ M' 1) ≤ payoff γ M' π := by
+      intro π
+      fin_cases π
+      · exact min_le_left _ _
+      · exact min_le_right _ _
+    calc min (payoff γ M' 0) (payoff γ M' 1)
+        = ∫ _π, min (payoff γ M' 0) (payoff γ M' 1) ∂(p : Measure (Fin 2)) := by simp
+      _ ≤ ∫ π, payoff γ M' π ∂(p : Measure (Fin 2)) :=
+          integral_mono (integrable_const _) hint hpt
+  have hdirac : ∀ a : Fin 2,
+      ∫ π, payoff γ M' π ∂((⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure (Fin 2)) :
+        Measure (Fin 2)) = payoff γ M' a := fun a => by
+    change ∫ π, payoff γ M' π ∂(Measure.dirac a) = _
+    rw [integral_dirac]
+  have hbdd : BddBelow (Set.range fun p : ProbabilityMeasure (Fin 2) =>
+      ∫ π, payoff γ M' π ∂(p : Measure (Fin 2))) :=
+    ⟨min (payoff γ M' 0) (payoff γ M' 1), Set.forall_mem_range.2 hlow⟩
+  unfold decRef
+  simp_rw [hinner]
+  refine le_antisymm (le_min ?_ ?_) (le_ciInf hlow)
+  · exact (ciInf_le hbdd ⟨Measure.dirac 0, inferInstance⟩).trans (hdirac 0).le
+  · exact (ciInf_le hbdd ⟨Measure.dirac 1, inferInstance⟩).trans (hdirac 1).le
+
+/-- The reference model that pays reward `0` at both arms. -/
+noncomputable def zeroModel : Model (Fin 2) Unit where
+  kernel := Kernel.const _ (Measure.dirac (0, ()))
+  isMarkovKernel_kernel := inferInstance
+
+-- Its laws differ from those of `M` at arm `1`, where the mean rewards are `0` and `3/4`.
+theorem kernel_one_ne_zeroModel : M.kernel 1 ≠ zeroModel.kernel 1 := by
+  intro h
+  have h1 : M.meanReward 1 = zeroModel.meanReward 1 := by
+    simp only [Model.meanReward, h]
+  have h2 : zeroModel.meanReward 1 = 0 := by
+    simp [Model.meanReward, zeroModel]
+  rw [h2, meanReward_M] at h1
+  norm_num [q] at h1
+
+-- At a scale `γ > 0`, the class `{M}` has a negative coefficient relative to `zeroModel`: playing
+-- arm `1` pays `-2γ d_Hell(M(1), zeroModel(1))²`, and that Hellinger distance is positive.
+theorem decRef_zeroModel_lt_zero {γ : ℝ} (hγ : 0 < γ) :
+    decRef γ ({M} : Set (Model (Fin 2) Unit)) zeroModel < 0 := by
+  rw [decRef_eq_min]
+  refine (min_le_right _ _).trans_lt ?_
+  have hsup : (⨆ π, M.meanReward π) = M.meanReward 1 :=
+    M.iSup_meanReward_eq isOptimalDecision_one
+  have htv : 0 < totalVariationDist (M.kernel 1) (zeroModel.kernel 1) :=
+    lt_of_le_of_ne totalVariationDist_nonneg
+      (fun h => kernel_one_ne_zeroModel (totalVariationDist_eq_zero_iff.mp h.symm))
+  have hH : 0 < hellingerDist (M.kernel 1) (zeroModel.kernel 1) :=
+    lt_of_lt_of_le (div_pos htv (Real.sqrt_pos.mpr two_pos))
+      (totalVariationDist_div_sqrt_two_le_hellingerDist _ _)
+  simp only [payoff, hsup, sub_self, zero_sub, neg_lt_zero]
+  positivity
 
 -- The payoff is integrable against every finite measure on the two arms.
 example (M' : Model (Fin 2) Unit) (γ : ℝ) (p : Measure (Fin 2)) [IsFiniteMeasure p] :
