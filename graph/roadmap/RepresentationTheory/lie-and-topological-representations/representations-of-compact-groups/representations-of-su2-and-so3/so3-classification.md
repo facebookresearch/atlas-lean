@@ -19,5 +19,3 @@ None.
 ## Sources
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §22.3, Corollary 22.4 and its explanation, p. 53; Remark 21.2, p. 50, for the dimension of a symmetric power.
-
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §35.4, Exercise 35.7(ii), p. 180 (the even-index list), and §11.4, p. 63 (dimension of the polynomial representation).

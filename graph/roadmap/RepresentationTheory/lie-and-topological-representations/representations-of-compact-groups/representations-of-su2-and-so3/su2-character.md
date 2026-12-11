@@ -22,5 +22,3 @@ When $\sin\theta\ne0$, the same value is $\sin((n+1)\theta)/\sin\theta$. The sum
 ## Sources
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §20.5, pp. 48–49 (torus parameter), §21, Theorem 21.1, p. 50, and the quotient in its proof, p. 51.
-
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, weight-character identity immediately before Theorem 11.18, p. 65, and §35.1, p. 176, for the corresponding Lie algebra character and the group correspondence.

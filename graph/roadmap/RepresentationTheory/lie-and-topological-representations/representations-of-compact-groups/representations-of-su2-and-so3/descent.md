@@ -19,5 +19,3 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the rotation double cover. Pullback a
 ## Sources
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §22, Proposition 22.1 and §22.3, pp. 52–53, for the topological quotient and the representation correspondence.
-
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §3.2, Exercise 3.9(i–ii), p. 24, for the rotation covering and its kernel.

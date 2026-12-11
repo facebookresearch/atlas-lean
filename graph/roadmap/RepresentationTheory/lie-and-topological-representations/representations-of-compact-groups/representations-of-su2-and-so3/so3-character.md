@@ -23,5 +23,3 @@ In Teleman’s coordinates, the image of $\operatorname{diag}(e^{i\theta},e^{-i\
 ## Sources
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §22.3, the rotation matrix, angle convention and character immediately after Corollary 22.4, p. 53.
-
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §35.4, Exercise 35.7(ii), p. 180, for the indexing of the rotation-group irreducibles.
