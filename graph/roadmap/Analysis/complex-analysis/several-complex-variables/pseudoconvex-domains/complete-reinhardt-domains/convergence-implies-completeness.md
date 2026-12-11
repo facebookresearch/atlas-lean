@@ -13,8 +13,8 @@ Suppose the complex power series $\sum_{\alpha\in\mathbb N_0^n}c_\alpha z^\alpha
 
 ## Expansion
 
-Complete the interior and connectedness argument for the absolute-convergence set requested in Lebl, §1.2, Exercise 1.2.9, p. 25.
+Supply the proof of Proposition 1.2.6, posed as an exercise in Exercise 1.2.9, p. 25; polyradius monotonicity alone does not explain the passage to the interior.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §1.2, Proposition 1.2.6 and Exercise 1.2.9, p. 25; the convergence-domain convention is on p. 23.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §1.2, Proposition 1.2.6, p. 25, for completeness of the convergence domain; its proof is posed as an exercise in Exercise 1.2.9 on that page. The domain is defined as an interior on p. 23.

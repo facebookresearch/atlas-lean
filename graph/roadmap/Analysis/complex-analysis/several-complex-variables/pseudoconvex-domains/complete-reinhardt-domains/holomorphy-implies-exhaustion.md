@@ -10,8 +10,8 @@ If a complete Reinhardt domain $U\subseteq\mathbb C^n$ is a domain of holomorphy
 
 ## Expansion
 
-Attach Cartan–Thullen for proper domains (Theorem 2.6.3, p. 100), the forward Levi implication assigned in Exercise 2.6.1 (p. 99), and the whole-space exhaustion from Example 2.5.5 (p. 92).
+For proper domains attach Cartan–Thullen (Theorem 2.6.3, p. 100) and the forward direction of Theorem 2.6.2, whose proof is posed as an exercise in Exercise 2.6.1, p. 99. For the whole space use Example 2.5.5, p. 92.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(ii) ⇒ (iv), p. 103; Theorem 2.6.3 and its whole-space observation, p. 100, and Theorem 2.6.2 with Exercise 2.6.1, p. 99; §2.5, Example 2.5.5, p. 92.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(ii) ⇒ (iv), p. 103. See Theorem 2.6.3, p. 100, and Theorem 2.6.2, p. 99; the latter’s forward implication is stated there and its proof is posed as an exercise in Exercise 2.6.1. Example 2.5.5, p. 92, gives the whole-space exhaustion.

@@ -10,8 +10,8 @@ Let $U\subseteq\mathbb C^n$ be a complete Reinhardt domain. If $U$ admits a cont
 
 ## Expansion
 
-Supply the passage from Hartogs pseudoconvexity to convexity in logarithmic coordinates left to the reader in §2.6, Exercise 2.6.18, p. 102.
+Supply the proof of the logarithmic convexity implication posed as an exercise in Exercise 2.6.18, p. 102.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(iv) ⇒ (i), p. 103; Exercise 2.6.18, p. 102.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §2.6, Proposition 2.6.4(iv) ⇒ (i), p. 103; its proof is posed as an exercise in Exercise 2.6.18, p. 102.
