@@ -18,7 +18,7 @@ Let $A$ be a commutative ring with identity and $I\subseteq J$ ideals of $A$. Wr
 
 ## Expansion
 
-The two successive reductions in an integral test algebra must be identified with $B	o B/IB	o B/JB$. The proof needs quotient maps to be integral, integrality after passage to the quotient, and the iterated-quotient identification before it can compose or cancel the resulting bijections of idempotents (Stacks, proof of Lemma 15.11.9).
+The two successive reductions in an integral test algebra must be identified with $B\to B/IB\to B/JB$. The proof needs quotient maps to be integral, integrality after passage to the quotient, and the iterated-quotient identification before it can compose or cancel the resulting bijections of idempotents (Stacks, proof of Lemma 15.11.9).
 
 ## Related results
 

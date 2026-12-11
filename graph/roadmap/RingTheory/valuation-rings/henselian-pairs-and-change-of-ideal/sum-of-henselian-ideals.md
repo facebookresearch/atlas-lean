@@ -17,7 +17,7 @@ Suppose $A$ is a commutative ring with identity and $I,J$ are ideals of $A$. If 
 
 ## Expansion
 
-The quotient map $A	o A/I$ is integral and extends $J$ to $(I+J)/I$; this is the input needed to pass from integral ascent to the nested-ideal criterion (Stacks, proof of Lemma 15.11.10). A statement page for the ideal sum is linked below.
+The quotient map $A\to A/I$ is integral and extends $J$ to $(I+J)/I$; this is the input needed to pass from integral ascent to the nested-ideal criterion (Stacks, proof of Lemma 15.11.10). A statement page for the ideal sum is linked below.
 
 ## Related results
 
