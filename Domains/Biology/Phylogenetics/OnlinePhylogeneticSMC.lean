@@ -13,9 +13,6 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.Kernel.Invariance
-public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
-public import Mathlib.Probability.Kernel.Representation
-public import MathlibExt.Probability.Quantile
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -338,84 +335,5 @@ theorem isSamplerStart_of_stationary {T : Type*} [MeasurableSpace T] (B : Measur
   refine Or.inr ⟨B, B, 0, inferInstance, inferInstance, he, hπ, ?_, hk, fun _ ↦ rfl⟩
   change B.map id ≪ B
   rw [Measure.map_id]
-
-/-- Given a probability law `L` on a nonempty standard Borel cloud space and a measurable real
-readout `s`, use two independent uniform coordinates. The first selects the common quantile of
-`s` under `L`; the second samples a whole cloud from its conditional law given that value.
-Using the same pair at every budget specifies a coupling for this fixed readout, not a claim
-about independent reruns or a coupling that works simultaneously for every readout. The map is
-defined for any `s`; measurability is needed for the probability interpretation.
-
-Sources: construction here using inverse-transform sampling and regular conditional laws;
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Theorem 3.2.8; O. Kallenberg,
-*Foundations of Modern Probability*, 3rd ed., Lemma 4.22. -/
-noncomputable def coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C] [StandardBorelSpace C]
-    (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ)
-    (ω : unitInterval × unitInterval) : C :=
-  letI := hL
-  let κ := (L.map (fun x ↦ (s x, x))).condKernel
-  (Kernel.exists_measurable_map_eq_unitInterval κ).choose (cdfQuantile (L.map s) (ω.1 : ℝ)) ω.2
-
-private lemma measurable_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C]
-    [StandardBorelSpace C] (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ) :
-    Measurable (coupledCloud L hL s) := by
-  let _ := hL
-  let κ := (L.map (fun x ↦ (s x, x))).condKernel
-  exact (Kernel.exists_measurable_map_eq_unitInterval κ).choose_spec.1.comp
-    (((measurable_cdfQuantile _).comp (measurable_subtype_coe.comp measurable_fst)).prodMk
-      measurable_snd)
-
-/-- For a probability law `L` on a nonempty standard Borel cloud space and measurable real
-readout `s`, the selected quantile together with its sampled cloud has exactly the joint law
-of `(s(x),x)` under `L`. In particular the selected quantile is the actual cloud's readout
-almost surely, not an independently sampled variable of the same marginal law.
-
-Sources: derived here by inverse-transform sampling and disintegration; O. Kallenberg,
-*Foundations of Modern Probability*, 3rd ed., Lemma 4.22 and Theorem 8.5. -/
-theorem map_quantile_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C]
-    [StandardBorelSpace C] (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ)
-    (hs : Measurable s) :
-    volume.map (fun ω : unitInterval × unitInterval ↦
-      (cdfQuantile (L.map s) (ω.1 : ℝ), coupledCloud L hL s ω)) = L.map (fun x ↦ (s x, x)) := by
-  let _ := hL
-  let _ : IsProbabilityMeasure (L.map s) :=
-    (Measure.isProbabilityMeasure_map_iff hs.aemeasurable).2 hL
-  let J := L.map (fun x ↦ (s x, x))
-  let κ := J.condKernel
-  have hf := (Kernel.exists_measurable_map_eq_unitInterval κ).choose_spec
-  let U := fun z : unitInterval ↦ cdfQuantile (L.map s) (z : ℝ)
-  have hU : MeasurePreserving U volume (L.map s) :=
-    (show MeasurePreserving (cdfQuantile (L.map s)) _ _ from
-      ⟨measurable_cdfQuantile _, map_cdfQuantile_restrict_Icc _⟩).comp
-      unitInterval.measurePreserving_coe
-  have hpair : Measurable (fun ω : unitInterval × unitInterval ↦
-      (cdfQuantile (L.map s) (ω.1 : ℝ), coupledCloud L hL s ω)) :=
-    (hU.measurable.comp measurable_fst).prodMk (measurable_coupledCloud L hL s)
-  have hfst : J.fst = L.map s := Measure.fst_map_prodMk hs measurable_id
-  change _ = J
-  rw [← J.disintegrate κ]
-  ext A hA
-  rw [Measure.map_apply hpair hA, Measure.volume_eq_prod, Measure.prod_apply (hpair hA),
-    Measure.compProd_apply hA, hfst]
-  conv_rhs => rw [← hU.map_eq, lintegral_map (κ.measurable_kernel_prodMk_left hA) hU.measurable]
-  apply lintegral_congr
-  intro z
-  rw [← hf.2 (U z), Measure.map_apply hf.1.of_uncurry_left (measurable_prodMk_left hA)]
-  rfl
-
-/-- When `L` is a probability measure on a nonempty standard Borel cloud space and the real
-readout is measurable, sampling a whole cloud with the two independent uniform coordinates
-preserves its entire law `L`, not just the distribution of the readout.
-
-Sources: second marginal of `map_quantile_coupledCloud`, derived here by disintegration;
-O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 8.5. -/
-theorem map_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C] [StandardBorelSpace C]
-    (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ) (hs : Measurable s) :
-    volume.map (coupledCloud L hL s) = L := by
-  have h := congrArg Measure.snd (map_quantile_coupledCloud L hL s hs)
-  have hq : Measurable (fun ω : unitInterval × unitInterval ↦ cdfQuantile (L.map s) (ω.1 : ℝ)) :=
-    (measurable_cdfQuantile _).comp (measurable_subtype_coe.comp measurable_fst)
-  rw [Measure.snd_map_prodMk hq (measurable_coupledCloud L hL s)] at h
-  exact h.trans ((Measure.snd_map_prodMk hs measurable_id).trans (Measure.map_id (μ := L)))
 
 end Domains.Biology.Phylogenetics.OnlineSMC
