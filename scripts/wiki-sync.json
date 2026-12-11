@@ -39938,6 +39938,7 @@
 "Cslib.CodingTheory.expanderCode_minDist_gt_of_uniqueNeighbor": "2c32aa1694c797a9",
 "Cslib.CodingTheory.expanderParityCheck": "af2643142496a5f6",
 "Cslib.CodingTheory.hadamardPositionsEquiv": "cc31d639abb17ce5",
+"Cslib.CodingTheory.hadamard_le_dual_iff": "8ab13e135567eecb",
 "Cslib.CodingTheory.hammingDist_eq_hammingNorm_sub": "95ddc0ab73031ce2",
 "Cslib.CodingTheory.interleave": "fbbe66c9a6bb64d5",
 "Cslib.CodingTheory.isListRecoverable_iff_ceil": "a208dbdd7c787b40",
