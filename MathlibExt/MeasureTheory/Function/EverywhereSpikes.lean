@@ -131,9 +131,7 @@ For each integer $n\ge0$ there are $(n+1)^2+1$ nonnegative integrable Borel func
 closed unit interval with Lebesgue measure. Each has integral at most $1/(n+1)$, and at each
 point at least one of these functions takes the value $n+1$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Exercise 13,
-p. 100, https://measure.axler.net/; the finite grid construction is derived here to supply
-the sequence in the exercise. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_finite_spikes_cover_unitInterval (n : ℕ) :
     ∃ g : Fin ((n + 1) ^ 2 + 1) → I → ℝ, (∀ j, Measurable (g j) ∧ Integrable (g j) ∧
       (∀ x, 0 ≤ g j x) ∧ (∫ x, g j x) ≤ 1 / ((n : ℝ) + 1)) ∧
@@ -152,8 +150,7 @@ unit interval such that $\int f_k\,d\lambda\to0$ for Lebesgue measure $\lambda$,
 $x$ in that interval, every starting index $m$, and every real $B$, some $k\ge m$ satisfies
 $f_k(x)>B$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, Exercise 13,
-p. 100, https://measure.axler.net/; the construction also makes each term integrable. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_small_integrals_unbounded_tails_unitInterval :
     ∃ f : ℕ → I → ℝ, (∀ k, Measurable (f k)) ∧ (∀ k, Integrable (f k)) ∧ (∀ k x, 0 ≤ f k x) ∧
       Tendsto (fun k ↦ ∫ x, f k x) atTop (𝓝 0) ∧ ∀ m x B, ∃ k ≥ m, B < f k x :=
@@ -165,9 +162,7 @@ almost everywhere with a measurable function and $\sum_n\int |f_n|\,d\mu<\infty$
 nonnegative integral. Then some $E\in\mathcal S$ has $\mu(X\setminus E)=0$ and $f_n(x)\to0$
 for every $x\in E$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Exercise 11,
-p. 85, https://measure.axler.net/; the version for almost-everywhere measurable absolute values
-is derived here using countable additivity of the nonnegative integral. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_conull_tendsto_zero_of_summable_integrals {X : Type*} [MeasurableSpace X]
     {μ : Measure X} (f : ℕ → X → ℝ) (hm : ∀ n, AEMeasurable (fun x ↦ ‖f n x‖ₑ) μ)
     (hs : (∑' n, ∫⁻ x, ‖f n x‖ₑ ∂μ) ≠ ⊤) :
@@ -184,8 +179,7 @@ Let $(X,\mathcal S,\mu)$ be a measure space and let each $f_n:X\to\mathbb R$ be 
 If $\sum_n\int_X |f_n|\,d\mu$ is finite, there is a measurable set $E$ with
 $\mu(X\setminus E)=0$ such that $f_n(x)\to0$ at every $x\in E$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Exercise 11,
-p. 85, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_conull_tendsto_zero_of_measurable_of_summable_integrals {X : Type*}
     [MeasurableSpace X] {μ : Measure X} (f : ℕ → X → ℝ) (hm : ∀ n, Measurable (f n))
     (hs : (∑' n, ∫⁻ x, ‖f n x‖ₑ ∂μ) ≠ ⊤) :
