@@ -17,9 +17,11 @@ import Mathlib.Tactic
 /-!
 # Lists for arbitrary erasures in a random fixed-size code
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(2),(4), pp. 155–156.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(2),(4), pp. 155–156, asks for an achievable
+erasure-list rate and exponential converse. The exact-size ensemble, finite binomial estimate
+and per-visible-set converse are worked out here.
 -/
 
 public section
@@ -45,9 +47,11 @@ length-$n$ word space over a finite alphabet, select the codes for which some ch
 $s$ visible coordinates and their symbols admits more than $L$ codewords. Sampling these subsets
 uniformly means sampling distinct words without replacement.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(2), p. 155 (fixed-cardinality sampling). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(2), p. 155, asks for existence at a given rate
+without prescribing a random ensemble. Here all subsets of a fixed size are sampled uniformly,
+with distinct codewords. -/
 def badCodes (A : Type*) [Fintype A] [DecidableEq A] (n M s L : ℕ) :=
   ((univ : Finset (Fin n → A)).powersetCard M).filter fun C ↦
     ∃ T : Finset (Fin n), T.card = s ∧ ∃ y : T → A, L < (fiber C T y).card
@@ -144,9 +148,11 @@ probability that *any* choice of $s$ coordinates and visible symbols has more th
 is at most $\binom ns\binom M{L+1}/q^{sL}$. Unlike a table sampled with replacement, every
 outcome has exactly $M$ distinct words.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(2), pp. 155–156 (finite probability bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(2), p. 155, asks for an achievable rate. The
+finite failure-probability bound for uniform fixed-size codes is derived here, not stated by
+the exercise. -/
 theorem bad_fraction_le (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A]
     {n M s L : ℕ} (hs : s ≤ n) (hL : L < M) (hM : M ≤ Fintype.card A ^ n) :
     ((badCodes A n M s L).card : ℝ) / (Fintype.card A ^ n).choose M ≤
@@ -159,9 +165,10 @@ $s\le n$ and $M\le q^n$. If $\binom ns\binom M{L+1}<q^{sL}$, some length-$n$ cod
 exactly $M$ admits at most $L$ candidates for every pattern of $s$ visible symbols. This
 controls every erasure location simultaneously, with no algebraic structure required.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(2), pp. 155–156 (finite existence criterion).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(2), p. 155, asks for a rate existence bound.
+The strict binomial criterion producing exactly $M$ distinct words is established here.
 -/
 theorem exists_erasure_code (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A]
     {n M s L : ℕ} (hs : s ≤ n) (hM : M ≤ Fintype.card A ^ n)
@@ -190,9 +197,11 @@ a finite nonempty alphabet of size $q$, every fixed visible set $T$ of size $s$ 
 assignment with at least $|C|/q^s$ compatible codewords. The product form avoids rounding.
 Thus the result also covers an empty code or no visible positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(4), p. 156 (finite converse). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(4), p. 156, asks for exponential list size
+above the visible rate. The averaging lower bound for every fixed visible set, including empty
+cases, is proved here. -/
 theorem exists_large_fiber [Nonempty A] (C : Finset (Fin n → A)) (T : Finset (Fin n)) :
     ∃ y : T → A, C.card ≤ Fintype.card A ^ T.card * (fiber C T y).card := by
   obtain ⟨y, _, hy⟩ := univ.exists_max_image (fun y : T → A ↦ (fiber C T y).card) univ_nonempty
@@ -206,9 +215,11 @@ Let $C$ be a finite code on a nonempty finite alphabet with decidable equality a
 letters. Given a set of $s$ visible coordinates, if $|C|\ge q^{s+g}$ for a natural $g$, some
 assignment on these coordinates extends to at least $q^g$ distinct codewords.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(4), p. 156 (exponential converse). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(4), p. 156, asks for a
+$2^{\Omega_\varepsilon(n)}$ converse. The explicit $q^g$ list at each fixed visibility pattern
+is the finite consequence proved here. -/
 theorem pow_le_fiber [Nonempty A] (C : Finset (Fin n → A)) (T : Finset (Fin n)) (g : ℕ)
     (hC : Fintype.card A ^ (T.card + g) ≤ C.card) :
     ∃ y : T → A, Fintype.card A ^ g ≤ (fiber C T y).card := by
@@ -246,10 +257,11 @@ entropy in nats. If $k/n<[L(1-\rho)-h(\rho)/\ln q]/(L+1)$, there is a code of ex
 words for which at most $L$ codewords agree with any assignment on any set of at least $s$
 coordinates.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(2), p. 155 (finite strict rate
-specialization). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(2), p. 155, asks for rate
+$L(1-\rho)/(L+1)-H_q(\rho)/L-\gamma$. Here a different finite strict criterion uses binary
+entropy in nats divided by $\ln q$ and by $L+1$, and gives exactly $q^k$ words. -/
 theorem exists_code_of_entropy (A : Type*) [Fintype A] [DecidableEq A] [Nonempty A]
     (hq : 2 ≤ Fintype.card A) {n s k L : ℕ} (hn : 0 < n) (hs : s ≤ n) (hk : k ≤ n)
     (h : n * binEntropy ((n - s : ℕ) / (n : ℝ)) + (L + 1 : ℝ) * k * log (Fintype.card A) <
@@ -282,9 +294,11 @@ then some assignment on $T$ is consistent with at least $q^{gn}$ codewords. In p
 fixed positive gap $g$ above the visible rate forces exponential growth as the block length
 increases.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.14(4), p. 156 (real rate-gap exponent). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.14(4), p. 156, asks for exponential list growth
+above rate $1-\rho$. The explicit real-exponent bound $q^{gn}$ for every fixed visible set is
+proved here. -/
 theorem rpow_le_fiber [Nonempty A] (hq : 2 ≤ Fintype.card A) (C : Finset (Fin n → A))
     (T : Finset (Fin n)) {γ : ℝ}
     (hC : (Fintype.card A : ℝ) ^ (T.card + γ * n) ≤ C.card) :
