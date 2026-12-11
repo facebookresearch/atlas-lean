@@ -35,9 +35,10 @@ out there is an index $r$ such that $x_m\le x_r$ whenever $m\ge r$. There is a s
 increasing index map $i:\mathbb N\to\mathbb N$ for which every $i(n)$ has this property
 and the sequence $(x_{i(n)})$ is nonincreasing.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.10(a), p. 81,
-https://www.jirka.org/ra/. The hint splits the real case according to the number of peaks;
-the explicit selection in a linearly ordered set is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.10(a), p. 81, https://www.jirka.org/ra/. The hint splits the real case
+according to the number of peaks; the explicit selection in a linearly ordered set is derived
+here. -/
 theorem exists_antitone_subsequence_of_frequent_tail_max {x : ℕ → α}
     (h : ∃ᶠ n in atTop, ∀ m ≥ n, x m ≤ x n) :
     ∃ i : ℕ → ℕ, StrictMono i ∧ (∀ n, ∀ m ≥ i n, x m ≤ x (i n)) ∧ Antitone (x ∘ i) := by
@@ -49,9 +50,10 @@ Let $(x_n)_{n\ge0}$ be a sequence in a linearly ordered set. Suppose no term at 
 after index $N$ dominates its entire tail. There exists a strictly increasing index map
 $i:\mathbb N\to\mathbb N$ with $i(0)=N$ for which $(x_{i(n)})$ is strictly increasing.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.10(a), p. 81,
-https://www.jirka.org/ra/. The hint suggests the case of finitely many peaks. The precise
-starting index and the linearly ordered target are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.10(a), p. 81, https://www.jirka.org/ra/. The hint suggests the case of
+finitely many peaks. The precise starting index and the linearly ordered target are derived
+here. -/
 theorem exists_strictMono_subsequence_from_of_no_tail_max {x : ℕ → α} {N : ℕ}
     (h : ∀ n ≥ N, ¬ ∀ m ≥ n, x m ≤ x n) :
     ∃ i : ℕ → ℕ, i 0 = N ∧ StrictMono i ∧ StrictMono (x ∘ i) := by
@@ -73,9 +75,9 @@ Let $(x_n)_{n\ge0}$ be a real sequence with bounded range. There are a strictly
 increasing map $i:\mathbb N\to\mathbb N$ and a real number $a$ such that $(x_{i(n)})$
 is nondecreasing or nonincreasing and converges to $a$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.10(b), p. 81,
-https://www.jirka.org/ra/. The exercise deduces Bolzano–Weierstrass from part (a);
-retaining monotonicity for the same convergent subsequence is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.10(b), p. 81, https://www.jirka.org/ra/. Part (b) asks for
+Bolzano–Weierstrass. Keeping monotonicity for the same convergent subsequence is derived here. -/
 theorem exists_monotone_convergent_subsequence_of_bounded {x : ℕ → ℝ}
     (h : Bornology.IsBounded (range x)) : ∃ (i : ℕ → ℕ) (a : ℝ), StrictMono i ∧
       (Monotone (x ∘ i) ∨ Antitone (x ∘ i)) ∧ Tendsto (x ∘ i) atTop (𝓝 a) := by
