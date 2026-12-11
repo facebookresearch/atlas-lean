@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Probability.Moments.CovarianceMatrix
 public import Mathlib.LinearAlgebra.Matrix.Trace
-import MathlibExt.ControlTheory.LQR.FiniteHorizon
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -50,7 +50,7 @@ Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Com
 https://doi.org/10.1371/journal.pcbi.1006854 -/
 noncomputable def linearFeedback {n m : ℕ} (A T : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin m) ℝ) (γ : ℝ) (μ : Fin n → ℝ) : Fin m → ℝ :=
-  -(((γ • 1 + Bᵀ * B)⁻¹ * Bᵀ * (A - T)) *ᵥ μ)
+  -((γ • 1 + Bᵀ * B)⁻¹ *ᵥ (Bᵀ *ᵥ ((A - T) *ᵥ μ)))
 
 /-- **Feedback for the null-control linearization.** Given the null-control and target increments
 `f ω,G ω ∈ ℝⁿ` and the `n × m` control Jacobian `B ω` at null control, use `f ω + B ω u` as
@@ -96,8 +96,9 @@ theorem linear_cost_eq {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P : Measur
   intro D μ S e
   let Y (i : Fin n) (ω : Ω) := (D *ᵥ X ω) i
   let b := B *ᵥ u
-  have hY (i) : MemLp (Y i) 2 P :=
-    memLp_finsetSum _ fun j _ ↦ (hX j).const_mul (D i j)
+  have hY (i) : MemLp (Y i) 2 P := by
+    change MemLp (fun ω ↦ ∑ j, D i j * X ω j) 2 P
+    exact memLp_finsetSum Finset.univ fun j _ ↦ (hX j).const_mul (D i j)
   have hZ (i) : MemLp (fun ω ↦ Y i ω + b i) 2 P := (hY i).add (memLp_const _)
   have hrow (i) : (∫ ω, (Y i ω + b i) ^ 2 ∂P) = D i ⬝ᵥ (S *ᵥ D i) + e i ^ 2 := by
     have h := variance_eq_sub (hZ i)
@@ -141,39 +142,43 @@ theorem isMinOn_linear_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P
       u = linearFeedback A T B γ (CDIS.meanVector (fun i ω ↦ X ω i) P) := by
   let D := A - T
   let μ := CDIS.meanVector (fun i ω ↦ X ω i) P
-  let R : Matrix (Fin m) (Fin m) ℝ := γ • 1
-  let H := R + Bᵀ * B
-  let k := (H⁻¹ * Bᵀ * D) *ᵥ μ
+  let d := D *ᵥ μ
+  let g := Bᵀ *ᵥ d
+  let H := γ • (1 : Matrix (Fin m) (Fin m) ℝ) + Bᵀ * B
+  let k := H⁻¹ *ᵥ g
   let J := cost P (fun ω v ↦ A *ᵥ X ω + B *ᵥ v) (fun ω ↦ T *ᵥ X ω) γ
-  let c := (Dᵀ * D * CDIS.covMatrix (fun i ω ↦ X ω i) P).trace +
-    μ ⬝ᵥ (ControlTheory.riccatiStep D B 1 0 R *ᵥ μ)
-  have hR : R.PosDef := PosDef.one.smul hγ
-  have hH : H.PosDef := by
-    simpa only [H, Matrix.mul_one] using
-      (ControlTheory.posDef_R_add_transpose_mul_mul (B := B) PosSemidef.one hR)
-  have hJ (v) : J v = c + (v + k) ⬝ᵥ (H *ᵥ (v + k)) := by
-    have h := ControlTheory.complete_square (A := D) (B := B) PosSemidef.one PosSemidef.zero hR μ v
-    simp only [zero_mulVec, dotProduct_zero, zero_add, one_mulVec, Matrix.mul_one] at h
-    have hv : v ⬝ᵥ (R *ᵥ v) = γ * (v ⬝ᵥ v) := by
-      simp only [R, smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
-    rw [hv] at h
-    change cost P _ _ γ v = _
-    rw [linear_cost_eq hX A T B γ]
-    dsimp only [c, k, H]
-    linarith only [h]
+  let c := (Dᵀ * D * CDIS.covMatrix (fun i ω ↦ X ω i) P).trace + d ⬝ᵥ d
+  have hGram : (Bᵀ * B).PosSemidef := by
+    simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self B
+  have hH : H.PosDef := (PosDef.one.smul hγ).add_posSemidef hGram
+  have hnormal : H *ᵥ k = g := by
+    rw [k, mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det H).mp hH.isUnit), one_mulVec]
+  have expansion (v) : J v = c + 2 * (v ⬝ᵥ g) + v ⬝ᵥ (H *ᵥ v) := by
+    have hcross : v ⬝ᵥ g = (B *ᵥ v) ⬝ᵥ d := by rw [g, dotProduct_mulVec, vecMul_transpose]
+    have hquad : v ⬝ᵥ ((Bᵀ * B) *ᵥ v) = (B *ᵥ v) ⬝ᵥ (B *ᵥ v) := by
+      rw [← mulVec_mulVec, dotProduct_mulVec v Bᵀ, vecMul_transpose]
+    rw [show J v = _ from linear_cost_eq hX A T B γ v]
+    change _ + ((d + B *ᵥ v) ⬝ᵥ (d + B *ᵥ v)) + _ = _
+    simp only [c, H, add_mulVec, smul_mulVec, one_mulVec, add_dotProduct, dotProduct_add,
+      dotProduct_smul, smul_eq_mul, hcross, hquad, dotProduct_comm d (B *ᵥ v)]
+    ring
+  have gap (v) : J v = J (-k) + (v + k) ⬝ᵥ (H *ᵥ (v + k)) := by
+    rw [expansion, expansion, ← hnormal]
+    simp only [mulVec_add, mulVec_neg, add_dotProduct, dotProduct_add, neg_dotProduct, dotProduct_neg,
+      hH.isHermitian.isSymm.dotProduct_mulVec_comm (x := k) (y := v)]
+    ring
   change IsMinOn J Set.univ u ↔ u = -k
   rw [isMinOn_univ_iff]
-  have hopt : J (-k) = c := by simp [hJ]
   constructor
   · intro h
     by_contra hne
     have hn : u + k ≠ 0 := fun hzero ↦ hne (eq_neg_of_add_eq_zero_left hzero)
     have hp : 0 < (u + k) ⬝ᵥ (H *ᵥ (u + k)) := by simpa using hH.dotProduct_mulVec_pos hn
     have hle := h (-k)
-    rw [hJ u, hopt] at hle
-    linarith
+    rw [gap u] at hle
+    exact (not_le_of_gt (lt_add_of_pos_right _ hp)) hle
   · rintro rfl v
-    rw [hopt, hJ]
+    rw [gap v]
     exact le_add_of_nonneg_right (by simpa using hH.posSemidef.dotProduct_mulVec_nonneg (v + k))
 
 /-- **Constant-Jacobian specialization.** For any probability law `P`, integrable real state
@@ -195,6 +200,6 @@ theorem linearizedFeedback_linear {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} 
     funext i
     simp only [← sub_mulVec, mulVec_mulVec]
     exact mean_row _ hX i
-  simp only [linearizedFeedback, linearFeedback, hg, hc, ← mulVec_mulVec]
+  simp only [linearizedFeedback, linearFeedback, hg, hc]
 
 end MyopicControl
