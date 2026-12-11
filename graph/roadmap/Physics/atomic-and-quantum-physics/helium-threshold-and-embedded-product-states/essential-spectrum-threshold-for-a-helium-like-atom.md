@@ -14,8 +14,8 @@ Then $\sigma_{\rm ess}(H_\eta)=[-\gamma^2/4,\infty)$. Here the essential spectru
 
 ## Expansion
 
-Attach the fixed-nucleus HVZ cluster threshold (Theorem 11.2, p. 278) and the one-electron Coulomb ground energy in the kinetic normalization of Theorem 10.10, p. 268. For zero repulsion the same threshold also follows from the noninteracting tensor sum.
+Attach the fixed-nucleus HVZ formula (Theorem 11.2, (11.9), p. 278). For the residual one-electron ion, (10.5)–(10.6), p. 258, place the essential spectrum at $[0,\infty)$, and Theorem 10.10, (10.64), p. 268, identifies the lowest eigenvalue as $-\gamma^2/4$. Together they give the bottom of the whole one-electron spectrum required in (11.9). At zero repulsion the same threshold follows from the noninteracting tensor sum.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=293), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.2, helium-like example (11.19), p. 281, from Theorem 11.2, (11.9), p. 278, and the one-electron ground energy in Theorem 10.10, p. 268; fixed-nucleus model and domain in §11.1, (11.6)–(11.8), pp. 276–277.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=293), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.2, helium-like example (11.19), p. 281, from Theorem 11.2, (11.9), p. 278, and the one-electron essential spectrum in (10.6), p. 258, and the eigenvalues in (10.64), p. 268; fixed-nucleus model and domain in §11.1, (11.6)–(11.8), pp. 276–277.

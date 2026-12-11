@@ -20,7 +20,7 @@ Products of one-electron bound states with these principal indices give the eige
 
 - [Essential spectrum threshold for a helium-like atom](essential-spectrum-threshold-for-a-helium-like-atom.md): for example $n=m=2$ gives $-\gamma^2/8$, strictly above the essential-spectrum threshold $-\gamma^2/4$.
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): the norm of a product of normalized one-electron eigenfunctions on the two independent coordinates is one. The derivatives of total order at most two factor in the same way, so the product belongs to the stated domain. Acting in each coordinate adds the two eigenvalues.
-- [Hydrogen-like energy levels](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/hydrogen-energy.md): the principal index is positive; in the chosen kinetic normalization the Rydberg factor for this coupling is $\gamma^2/4$. The statement needed here includes actual eigenfunctions, not just the energy label.
+- [Three-dimensional Bohr levels are the hydrogen-like levels with Z = 1](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/energy-level-eq-hydrogen-energy.md): here the Coulomb coupling $k=\gamma$ includes the nuclear charge. Setting $\hbar^2/(2m_{\rm e})=1$ gives $\mathrm{Ry}=m_{\rm e}\gamma^2/(2\hbar^2)=\gamma^2/4$; the positive principal index is one more than the zero-based index of (10.64). This identifies the energy, not an eigenvector in the operator domain.
 
 ## Expansion
 

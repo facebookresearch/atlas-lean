@@ -23,8 +23,8 @@ This is a lower bound for the whole two-electron Hamiltonian. It does not identi
 
 ## Expansion
 
-Attach the one-particle lower bound $-\Delta-\gamma/|x|\ge-\gamma^2 I/4$ from Theorem 10.10, p. 268. It bounds each one-electron contribution independently; a single product trial state would only give an upper bound on the infimum.
+Attach the one-particle lower bound $-\Delta-\gamma/|x|\ge-\gamma^2 I/4$: (10.6), p. 258, excludes negative essential spectrum, and Theorem 10.10, (10.64), p. 268, gives the lowest eigenvalue. It bounds each one-electron contribution independently; a single product trial state would only give an upper bound on the infimum.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=293), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.2, (11.21) and the positivity argument immediately preceding it, p. 281; (11.6)–(11.8), p. 277, and the lowest eigenvalue in Theorem 10.10, p. 268.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=293), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.2, (11.21) and the positivity argument immediately preceding it, p. 281; (11.6)–(11.8), p. 277, the one-electron essential spectrum in (10.6), p. 258, and the lowest eigenvalue in Theorem 10.10, p. 268.
