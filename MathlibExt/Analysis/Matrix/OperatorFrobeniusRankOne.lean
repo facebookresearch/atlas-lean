@@ -54,10 +54,12 @@ private theorem frobenius_sq_eq_sum_sq_singularValues (A : Matrix m n 𝕜) : �
 the operator norm induced by the Euclidean norms on its domain and codomain equals its
 Frobenius norm if and only if $A$ has rank at most one.
 
-Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §3, Exercise
-3.11, p. 179 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=189). The
-printed rank-one criterion requires $A\ne0$: the zero matrix also has equal norms. The corrected
-rank-at-most-one statement, including empty row or column index sets, is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024),
+§7F, Exercise 18(b), p. 295 (https://linear.axler.net/LADR4e.pdf#page=309): the operator norm
+equals the square root of the sum of squared norms of the images of an orthonormal basis
+exactly when the range has dimension at most one. The matrix Frobenius-norm formulation for
+arbitrary finite coordinate labels, including empty ones, is derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §3. -/
 theorem opNorm_eq_frobenius_iff_rank_le_one (A : Matrix m n 𝕜) :
     ‖A.toEuclideanLin.toContinuousLinearMap‖ = ‖A‖ ↔ A.rank ≤ 1 := by
   classical
