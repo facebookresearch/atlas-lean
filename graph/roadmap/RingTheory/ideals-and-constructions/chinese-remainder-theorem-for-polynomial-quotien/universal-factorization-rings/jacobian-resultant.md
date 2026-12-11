@@ -13,5 +13,4 @@ The resultant on the right uses $g$ as its first argument.
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00UA](https://stacks.math.columbia.edu/tag/00UA), the displayed Jacobian and Sylvester matrices, for the relation to the resultant in the source’s presentation. The sign shown here is for the pinned presentation.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.UniversalFactorizationRing.jacobian_presentation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L507 "Polynomial.UniversalFactorizationRing.jacobian_presentation").

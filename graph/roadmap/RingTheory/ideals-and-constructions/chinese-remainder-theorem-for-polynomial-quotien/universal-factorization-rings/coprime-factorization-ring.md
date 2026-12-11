@@ -9,5 +9,4 @@ Let $R$ be a commutative ring with identity, let $m,k\ge0$, and put $n=m+k$. Let
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00UA](https://stacks.math.columbia.edu/tag/00UA), final display, for localization of the generic coefficient ring at its Jacobian determinant. The pinned definition uses the determinant after specialization to $p$.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.UniversalCoprimeFactorizationRing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L536 "Polynomial.UniversalCoprimeFactorizationRing").

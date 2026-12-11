@@ -13,5 +13,4 @@ The factorization map is the $R$-algebra homomorphism $C\to B\otimes_R D$ taking
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00SQ](https://stacks.math.columbia.edu/tag/00SQ), first two displays for the multiplication of generic monic coefficient lists over the integers. The pinned map is over any commutative ring and permits empty lists.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [MvPolynomial.universalFactorizationMap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L129 "MvPolynomial.universalFactorizationMap").

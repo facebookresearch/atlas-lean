@@ -12,5 +12,4 @@ The homomorphism $\phi$ gives $X^d+\sum_{i<d}\phi(a_i)X^i$; the polynomial gives
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00SQ](https://stacks.math.columbia.edu/tag/00SQ), description by the coefficients of monic polynomials in the universal example and over its field fibers. The formal equivalence allows any commutative target algebra, including the zero ring.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [MvPolynomial.mapEquivMonic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L89 "MvPolynomial.mapEquivMonic").

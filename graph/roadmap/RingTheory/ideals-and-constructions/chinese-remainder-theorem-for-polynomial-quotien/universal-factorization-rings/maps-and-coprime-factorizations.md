@@ -14,5 +14,4 @@ Thus the inverse takes a factorization with a Bézout identity to its unique cla
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00UA](https://stacks.math.columbia.edu/tag/00UA), coprime locus and localization, and The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 0ALH](https://stacks.math.columbia.edu/tag/0ALH), proof, for specializing to a given coprime factorization. The pinned correspondence allows any commutative target algebra.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.UniversalCoprimeFactorizationRing.homEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L584 "Polynomial.UniversalCoprimeFactorizationRing.homEquiv").

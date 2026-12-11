@@ -12,5 +12,4 @@ The unit ideal is generated in the polynomial ring, not just after passing to a 
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 00UA](https://stacks.math.columbia.edu/tag/00UA), equivalence of the resultant and coprimality conditions in the fibers; the pinned result gives coprimality in the localized polynomial ring itself.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.UniversalCoprimeFactorizationRing.isCoprime_factor₁_factor₂](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L554 "Polynomial.UniversalCoprimeFactorizationRing.isCoprime_factor₁_factor₂").
