@@ -31,8 +31,10 @@ namespace Real
 Suppose $x_n\to0$, and for a positive integer $m$ the partial sums of the first $mk$ terms
 tend to $L$ as $k\to\infty$. Then the series of the $x_n$ converges in its given order to $L$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.5,
-Exercise 2.5.13(a), p. 98; terms are indexed from zero here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.5, Exercise 2.5.13(a), p. 98; terms are
+indexed from zero here. Identifying the full sum with the given subsequential limit is derived
+here. -/
 theorem orderedHasSum_of_fixed_block_limit {x : ℕ → ℝ} {m : ℕ} (hm : 0 < m) {L : ℝ}
     (hx : Tendsto x atTop (𝓝 0))
     (hb : Tendsto (fun k => ∑ i ∈ range (m * k), x i) atTop (𝓝 L)) : OrderedHasSum x L := by
@@ -62,8 +64,10 @@ private theorem diffs_telescope (S : ℕ → ℝ) (h : S 0 = 0) (n : ℕ) :
 There is a real series for which the even partial sums converge to zero but the terms do not
 tend to zero, and the full sequence of partial sums has no finite limit.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.5,
-Exercise 2.5.13(b), p. 98. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.5, Exercise 2.5.13(b), p. 98. The exercise
+requires existence of an even-subsequence limit, not its value; the value zero is derived here for
+this example. -/
 theorem exists_even_partial_limit_not_null_terms :
     ∃ x : ℕ → ℝ, Tendsto (fun k => ∑ i ∈ range (2*k), x i) atTop (𝓝 0) ∧
       (¬ Tendsto x atTop (𝓝 0)) ∧ ¬ ∃ L, OrderedHasSum x L := by
@@ -109,8 +113,9 @@ private theorem wave_sq (n : ℕ) : wave (n^2) = sin (n * (π / 2)) := by
 There exists a real series whose terms tend to zero and whose partial sums along a strictly
 increasing subsequence tend to zero, but whose full sequence of partial sums has no finite limit.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.5,
-Exercise 2.5.13(c), p. 98. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.5, Exercise 2.5.13(c), p. 98. The exercise
+does not specify the subsequential limit; the zero limit in this example is derived here. -/
 theorem exists_null_terms_subsequence_partial_limit_not_convergent :
     ∃ x : ℕ → ℝ, Tendsto x atTop (𝓝 0) ∧
       (∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun k => ∑ i ∈ range (φ k), x i) atTop (𝓝 0)) ∧
