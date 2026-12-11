@@ -34,9 +34,10 @@ continuous on $S\setminus Z$. There exists $g:X\to E$ continuous on $S$ that agr
 $f$ outside $U$, satisfies $\lVert g(x)\rVert\le\lVert f(x)\rVert$ throughout $X$,
 and vanishes on an open neighborhood of $Z$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.18, p. 129,
-https://www.jirka.org/ra/. The exercise concerns a single point of a real interval;
-the closed-set and normed-space formulation with neighborhood vanishing is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.18, p. 129, https://www.jirka.org/ra/. The exercise concerns a single point
+of a real interval; the closed-set and normed-space formulation with neighborhood vanishing is
+derived here. -/
 theorem exists_continuousOn_cutoff_of_closed {X E : Type*} [TopologicalSpace X] [NormalSpace X]
     [NormedAddCommGroup E] [NormedSpace ℝ E] {S Z U : Set X} {f : X → E}
     (hc : IsClosed Z) (ho : IsOpen U) (hz : Z ⊆ U) (hf : ContinuousOn f (S \ Z)) :
@@ -70,8 +71,8 @@ there exists a real function $g$ continuous on $[-1,1]$ that equals $f$ on both
 $[-1,-\varepsilon]$ and $[\varepsilon,1]$ and satisfies $|g(x)|\le |f(x)|$ at every
 point of $[-1,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.18, p. 129,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.18, p. 129, https://www.jirka.org/ra/. -/
 theorem exists_continuousOn_interval_eq_away_abs_le {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc (-1) 1 \ {0})) {ε : ℝ} (he : ε ∈ Ioo 0 1) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Icc (-1) 1) ∧ EqOn f g (Icc (-1) (-ε) ∪ Icc ε 1) ∧
@@ -93,9 +94,10 @@ is a sequence of maps $g_n:X\to E$ continuous on $S$, each vanishing at $p$ and 
 $\lVert g_n(x)\rVert\le\lVert f(x)\rVert$ on $X$. For each $x\ne p$, all sufficiently
 large $n$ satisfy $g_n(x)=f(x)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.2, Exercise 3.2.18, p. 129,
-https://www.jirka.org/ra/. The exercise asks for one modification at a prescribed scale;
-the sequence with eventual pointwise equality on a metric domain is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.2, Exercise 3.2.18, p. 129, https://www.jirka.org/ra/. The exercise asks for one modification
+at a prescribed scale; the sequence with eventual pointwise equality on a metric domain is
+derived here. -/
 theorem exists_continuousOn_cutoffs_eventually_eq_off_point {X E : Type*} [MetricSpace X]
     [NormedAddCommGroup E] [NormedSpace ℝ E] {p : X} {S : Set X} {f : X → E}
     (hf : ContinuousOn f (S \ {p})) :
