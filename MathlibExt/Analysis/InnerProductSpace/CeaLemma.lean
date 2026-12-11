@@ -250,18 +250,24 @@ theorem norm_sub_galerkinSolution_le_iInf {B : V →L[ℝ] V →L[ℝ] ℝ} (hB 
   refine le_ciInf fun v => ?_
   exact norm_sub_galerkinSolution_le hB hW L hα hco (v : V) v.2
 
+/-- Energy estimate: if `B` satisfies `α * ‖v‖ * ‖v‖ ≤ B v v` for all `v` with
+`0 < α`, and `x` satisfies `B x x = L x`, then `‖x‖ ≤ ‖L‖ / α`. -/
+private theorem norm_le_of_bilin_self_eq {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {B : E →L[ℝ] E →L[ℝ] ℝ} {L : E →L[ℝ] ℝ} {α : ℝ} (hα : 0 < α)
+    (hco : ∀ v, α * ‖v‖ * ‖v‖ ≤ B v v) {x : E} (hx : B x x = L x) :
+    ‖x‖ ≤ ‖L‖ / α := by
+  have hmain : α * ‖x‖ * ‖x‖ ≤ ‖L‖ * ‖x‖ := by
+    calc α * ‖x‖ * ‖x‖ ≤ B x x := hco x
+      _ = L x := hx
+      _ ≤ ‖L x‖ := Real.le_norm_self _
+      _ ≤ ‖L‖ * ‖x‖ := L.le_opNorm x
+  exact norm_le_div_of_sq_le (M := ‖L‖) hα (norm_nonneg _) hmain
+
 /-- Stability of the variational solution: `‖u‖ ≤ ‖L‖ / α`. -/
 theorem norm_variationalSolution_le {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B)
     (L : V →L[ℝ] ℝ) {α : ℝ} (hα : 0 < α) (hco : ∀ v, α * ‖v‖ * ‖v‖ ≤ B v v) :
-    ‖variationalSolution hB L‖ ≤ ‖L‖ / α := by
-  set u := variationalSolution hB L with hu_def
-  have hspec := variationalSolution_spec hB L u
-  have hmain : α * ‖u‖ * ‖u‖ ≤ ‖L‖ * ‖u‖ := by
-    calc α * ‖u‖ * ‖u‖ ≤ B u u := hco u
-      _ = L u := hspec
-      _ ≤ ‖L u‖ := Real.le_norm_self _
-      _ ≤ ‖L‖ * ‖u‖ := L.le_opNorm u
-  exact norm_le_div_of_sq_le (M := ‖L‖) hα (norm_nonneg _) hmain
+    ‖variationalSolution hB L‖ ≤ ‖L‖ / α :=
+  norm_le_of_bilin_self_eq hα hco (variationalSolution_spec hB L (variationalSolution hB L))
 
 omit [CompleteSpace V] in
 /-- Stability of the Galerkin solution: `‖u_h‖ ≤ ‖L‖ / α`. -/
@@ -269,16 +275,8 @@ theorem norm_galerkinSolution_le {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoerc
     {W : Submodule ℝ V} (hW : IsComplete (W : Set V)) (L : V →L[ℝ] ℝ)
     {α : ℝ} (hα : 0 < α) (hco : ∀ v, α * ‖v‖ * ‖v‖ ≤ B v v) :
     ‖galerkinSolution hB hW L‖ ≤ ‖L‖ / α := by
-  have hspec := galerkinSolution_spec hB hW L (galerkinSolution hB hW L)
-  have hmain : α * ‖(galerkinSolution hB hW L : V)‖ * ‖(galerkinSolution hB hW L : V)‖
-      ≤ ‖L‖ * ‖(galerkinSolution hB hW L : V)‖ := by
-    calc α * ‖(galerkinSolution hB hW L : V)‖ * ‖(galerkinSolution hB hW L : V)‖
-          ≤ B (galerkinSolution hB hW L : V) (galerkinSolution hB hW L : V) :=
-        hco _
-      _ = L (galerkinSolution hB hW L : V) := hspec
-      _ ≤ ‖L (galerkinSolution hB hW L : V)‖ := Real.le_norm_self _
-      _ ≤ ‖L‖ * ‖(galerkinSolution hB hW L : V)‖ := L.le_opNorm _
-  have h := norm_le_div_of_sq_le (E := V) (M := ‖L‖) hα (norm_nonneg _) hmain
+  have h := norm_le_of_bilin_self_eq hα hco
+    (galerkinSolution_spec hB hW L (galerkinSolution hB hW L))
   rwa [Submodule.norm_coe] at h
 
 end MathlibExt.Analysis.InnerProductSpace.CeaLemma

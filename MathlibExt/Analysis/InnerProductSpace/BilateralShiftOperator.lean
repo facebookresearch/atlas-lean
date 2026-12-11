@@ -81,22 +81,12 @@ omit [RCLike 𝕜] in
 theorem memℓp_bilateralShiftFun {x : ℓ²(ℤ, 𝕜)} : Memℓp (bilateralShiftFun (x : ℤ → 𝕜)) 2 := by
   apply memℓp_gen
   have h := (lp.memℓp x).summable (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-  have heq : (fun n => ‖bilateralShiftFun (x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
-      = (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal) ∘ ⇑(Equiv.subRight (1 : ℤ)) := by
-    funext n
-    simp [bilateralShiftFun, Equiv.subRight_apply]
-  rw [heq]
   exact (Equiv.summable_iff (Equiv.subRight (1 : ℤ))).mpr h
 
 theorem memℓp_bilateralBackwardFun {x : ℓ²(ℤ, 𝕜)} :
     Memℓp (bilateralBackwardFun (x : ℤ → 𝕜)) 2 := by
   apply memℓp_gen
   have h := (lp.memℓp x).summable (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-  have heq : (fun n => ‖bilateralBackwardFun (x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
-      = (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal) ∘ ⇑(Equiv.addRight (1 : ℤ)) := by
-    funext n
-    simp [bilateralBackwardFun]
-  rw [heq]
   exact (Equiv.summable_iff (Equiv.addRight (1 : ℤ))).mpr h
 
 /-- **Bilateral shift as a linear map.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let
@@ -141,42 +131,27 @@ theorem bilateralBackwardLinMap_apply (x : ℓ²(ℤ, 𝕜)) (i : ℤ) :
 
 theorem tsum_bilateralShiftFun_norm (x : ℓ²(ℤ, 𝕜)) :
     ∑' i, ‖bilateralShiftFun (x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal =
-      ∑' i, ‖(x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal := by
-  have heq := Equiv.tsum_eq (Equiv.subRight (1 : ℤ))
-    (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
-  rw [← heq]
-  apply tsum_congr
-  intro n
-  simp [bilateralShiftFun, Equiv.subRight_apply]
+      ∑' i, ‖(x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal :=
+  Equiv.tsum_eq (Equiv.subRight (1 : ℤ)) (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
 
 theorem tsum_bilateralBackwardFun_norm (x : ℓ²(ℤ, 𝕜)) :
     ∑' i, ‖bilateralBackwardFun (x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal =
-      ∑' i, ‖(x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal := by
-  have heq := Equiv.tsum_eq (Equiv.addRight (1 : ℤ))
-    (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
-  rw [← heq]
-  apply tsum_congr
-  intro n
-  simp [bilateralBackwardFun]
+      ∑' i, ‖(x : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal :=
+  Equiv.tsum_eq (Equiv.addRight (1 : ℤ)) (fun n => ‖(x : ℤ → 𝕜) n‖ ^ (2 : ℝ≥0∞).toReal)
 
-theorem norm_bilateralShiftLinMap_apply (x : ℓ²(ℤ, 𝕜)) : ‖bilateralShiftLinMap x‖ = ‖x‖ := by
-  have hpow : ‖bilateralShiftLinMap x‖ ^ (2 : ℝ≥0∞).toReal = ‖x‖ ^ (2 : ℝ≥0∞).toReal := by
-    rw [lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (bilateralShiftLinMap x),
-      lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) x]
-    exact tsum_bilateralShiftFun_norm x
-  have hexp : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
-  rw [hexp, Real.rpow_two, Real.rpow_two] at hpow
-  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hpow
+/-- Two vectors `u v` of `ℓ²(ℤ, 𝕜)` with `∑' i, ‖u i‖ ^ 2 = ∑' i, ‖v i‖ ^ 2` have equal norms. -/
+private theorem norm_eq_of_tsum_norm_rpow_eq {u v : ℓ²(ℤ, 𝕜)}
+    (h : ∑' i, ‖(u : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal = ∑' i, ‖(v : ℤ → 𝕜) i‖ ^ (2 : ℝ≥0∞).toReal) :
+    ‖u‖ = ‖v‖ := by
+  rw [lp.norm_eq_tsum_rpow (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) u,
+    lp.norm_eq_tsum_rpow (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) v, h]
+
+theorem norm_bilateralShiftLinMap_apply (x : ℓ²(ℤ, 𝕜)) : ‖bilateralShiftLinMap x‖ = ‖x‖ :=
+  norm_eq_of_tsum_norm_rpow_eq (tsum_bilateralShiftFun_norm x)
 
 theorem norm_bilateralBackwardLinMap_apply (x : ℓ²(ℤ, 𝕜)) :
-    ‖bilateralBackwardLinMap x‖ = ‖x‖ := by
-  have hpow : ‖bilateralBackwardLinMap x‖ ^ (2 : ℝ≥0∞).toReal = ‖x‖ ^ (2 : ℝ≥0∞).toReal := by
-    rw [lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (bilateralBackwardLinMap x),
-      lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) x]
-    exact tsum_bilateralBackwardFun_norm x
-  have hexp : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
-  rw [hexp, Real.rpow_two, Real.rpow_two] at hpow
-  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hpow
+    ‖bilateralBackwardLinMap x‖ = ‖x‖ :=
+  norm_eq_of_tsum_norm_rpow_eq (tsum_bilateralBackwardFun_norm x)
 
 /-- **Bilateral shift operator.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let
 $\ell^2(\mathbb{Z}, \mathbb{K})$ be the Hilbert space of square-summable functions
@@ -215,29 +190,19 @@ theorem isometry_bilateralShiftCLM : Isometry (bilateralShiftCLM (𝕜 := 𝕜))
   intro x y
   rw [dist_eq_norm, dist_eq_norm, ← map_sub, norm_bilateralShiftCLM_apply]
 
-theorem norm_bilateralShiftCLM : ‖bilateralShiftCLM (𝕜 := 𝕜)‖ = 1 := by
-  apply le_antisymm
-  · exact LinearMap.mkContinuous_norm_le _ (by norm_num : (0 : ℝ) ≤ 1)
-      (fun x => by rw [one_mul]; exact le_of_eq (norm_bilateralShiftLinMap_apply x))
-  · have hle : ‖bilateralShiftCLM (lp.single 2 0 (1 : 𝕜) : ℓ²(ℤ, 𝕜))‖ ≤
-        ‖bilateralShiftCLM‖ * ‖(lp.single 2 0 (1 : 𝕜) : ℓ²(ℤ, 𝕜))‖ :=
-      ContinuousLinearMap.le_opNorm (σ₁₂ := RingHom.id 𝕜) (f := bilateralShiftCLM)
-        (x := (lp.single 2 0 (1 : 𝕜) : ℓ²(ℤ, 𝕜)))
-    rw [norm_bilateralShiftCLM_apply, lp.norm_single (by simp : (0 : ℝ≥0∞) < 2), norm_one,
-      mul_one] at hle
-    exact hle
+/-- A bounded operator `T` on `ℓ²(ℤ, 𝕜)` with `‖T x‖ = ‖x‖` for all `x` has operator norm `1`. -/
+private theorem norm_eq_one_of_norm_apply_eq (T : ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜))
+    (hT : ∀ x, ‖T x‖ = ‖x‖) : ‖T‖ = 1 := by
+  have : NontrivialTopology ℓ²(ℤ, 𝕜) := nontrivialTopology_iff_exists_norm_ne_zero.mpr
+    ⟨lp.single 2 0 (1 : 𝕜), by
+      rw [lp.norm_single (by simp : (0 : ℝ≥0∞) < 2), norm_one]; exact one_ne_zero⟩
+  exact T.homothety_norm (a := 1) (fun x => by simpa only [one_mul] using hT x)
 
-theorem norm_bilateralBackwardCLM : ‖bilateralBackwardCLM (𝕜 := 𝕜)‖ = 1 := by
-  apply le_antisymm
-  · exact LinearMap.mkContinuous_norm_le _ (by norm_num : (0 : ℝ) ≤ 1)
-      (fun x => by rw [one_mul]; exact le_of_eq (norm_bilateralBackwardLinMap_apply x))
-  · have hle : ‖bilateralBackwardCLM (lp.single 2 0 (1 : 𝕜) : ℓ²(ℤ, 𝕜))‖ ≤
-        ‖bilateralBackwardCLM‖ * ‖(lp.single 2 0 (1 : 𝕜) : ℓ²(ℤ, 𝕜))‖ :=
-      ContinuousLinearMap.le_opNorm (σ₁₂ := RingHom.id 𝕜) (f := bilateralBackwardCLM)
-        (x := (lp.single 2 0 (1 : 𝕜) : ℓ²(ℤ, 𝕜)))
-    rw [norm_bilateralBackwardCLM_apply, lp.norm_single (by simp : (0 : ℝ≥0∞) < 2), norm_one,
-      mul_one] at hle
-    exact hle
+theorem norm_bilateralShiftCLM : ‖bilateralShiftCLM (𝕜 := 𝕜)‖ = 1 :=
+  norm_eq_one_of_norm_apply_eq bilateralShiftCLM norm_bilateralShiftCLM_apply
+
+theorem norm_bilateralBackwardCLM : ‖bilateralBackwardCLM (𝕜 := 𝕜)‖ = 1 :=
+  norm_eq_one_of_norm_apply_eq bilateralBackwardCLM norm_bilateralBackwardCLM_apply
 
 theorem adjoint_bilateralShiftCLM : (bilateralShiftCLM (𝕜 := 𝕜))† = bilateralBackwardCLM := by
   symm
