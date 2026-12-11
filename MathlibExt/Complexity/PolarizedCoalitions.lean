@@ -32,9 +32,9 @@ If that bit is adjustable, the outside assignments admitting a completion are un
 individually. All assignments in these counts have equal weight.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 9.27, pp. 265–266; Exercises 2.52, p. 65, and 9.28(a), p.
-275.
-This is the single-coordinate comparison; the two alphabets may encode tuples of bits. -/
+May 2021 edition, Exercise 2.52, p. 65, defines coordinate polarization; Exercise 9.28(a), p.
+275, asks for nonincrease of coalitional influence under monotonization. The one-coordinate
+comparison for the two given finite fiber alphabets is proved here. -/
 theorem polarized_coalitions {A B : Type*} [Fintype A] [Fintype B] (f : Bool → A → B → Bool) :
     let g := fun i a b => if i then f false a b || f true a b else f false a b && f true a b
     let count := fun h : Bool → A → B → Bool => ∑ i, ∑ a, (univ.filter fun b => h i a b=true).card
