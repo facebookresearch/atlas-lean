@@ -18,10 +18,9 @@ The first `2 ^ k` inputs are a table of bits. The last `k` inputs form a big-end
 its first bit chooses the lower or upper half of the table. A one-entry table needs no gates;
 each internal node of the selection tree uses four binary NAND gates.
 
-## Reference
-
-* Boaz Barak, *Introduction to Theoretical Computer Science* (December 2023), §4.3,
-  Definition 4.9, Theorem 4.10 and Lemma 4.11, pp. 169–171.
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The lookup construction and its binary
+NAND gate bound are proved here.
 -/
 
 @[expose] public section
@@ -32,9 +31,9 @@ namespace Cslib.Circuits
 address, most significant bit first. The value at that address in the first $2^k$ bits is
 the lookup result.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Definition 4.9, p. 169. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The big-endian table address and its
+input layout are defined here. -/
 def lookupBit (k : ℕ) (x : Fin (2 ^ k + k) → Bool) : Bool :=
   let bits := List.ofFn fun i : Fin k => x (Fin.natAdd (2 ^ k) i)
   let index := (Nat.bitsBEEquiv k).symm ⟨bits, List.length_ofFn⟩
@@ -85,9 +84,9 @@ private theorem synthesis_selectWire {n k : ℕ} (addr : Fin k → Fin n)
 /-- **Gate bound for a binary lookup tree.** A table of $2^k$ data bits indexed by $k$ address
 bits can be read with at most $4(2^k-1)$ binary NAND gates. At $k=0$ this takes no gates.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-proof of Theorem 4.10, pp. 170–171, for $k>0$; the case $k=0$ is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound for the binary NAND selection
+tree, including the zero-gate base case, is proved here. -/
 theorem exists_lookupBit_nand_circuit_tree_bound (k : ℕ) :
     ∃ c : Circuit ⟨Unit, fun _ => 2⟩ (2 ^ k + k) 1,
       c.Computes (fun _ v => !(v 0 && v 1)) (single (lookupBit k)) ∧ c.size ≤ 4 * (2 ^ k - 1) := by
@@ -98,9 +97,9 @@ theorem exists_lookupBit_nand_circuit_tree_bound (k : ℕ) :
 /-- **NAND circuit size of lookup.** Given $k>0$, lookup on $2^k$ data bits and $k$
 address bits can be computed by a circuit of at most $4\cdot 2^k$ binary NAND gates.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Theorem 4.10, p. 169. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated gate bound for positive
+address widths is proved here. -/
 theorem exists_lookupBit_nand_circuit (k : ℕ) (_hk : 0 < k) :
     ∃ c : Circuit ⟨Unit, fun _ => 2⟩ (2 ^ k + k) 1,
       c.Computes (fun _ v => !(v 0 && v 1)) (single (lookupBit k)) ∧ c.size ≤ 4 * 2 ^ k := by
