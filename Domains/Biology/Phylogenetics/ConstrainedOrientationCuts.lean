@@ -125,8 +125,9 @@ private theorem subdiv_degree_some (N : RootEdgeNetwork X G) [DecidableEq V] (v 
   by_cases hv : v = N.a ∨ v = N.b
   · let w := if v = N.a then N.b else N.a
     have hw : w ∈ G.neighborFinset v := by
-      rcases hv with h | h <;> rw [mem_neighborFinset] <;> simp_all [w, N.rootEdge, N.rootEdge.ne,
-        N.rootEdge.ne.symm, N.rootEdge.symm]
+      rcases hv with h | h
+      · simpa only [h, w, if_pos rfl, mem_neighborFinset] using N.rootEdge
+      · simpa only [h, w, if_neg N.rootEdge.ne.symm, mem_neighborFinset] using N.rootEdge.symm
     have eqn : N.subdivision.neighborFinset (some v) =
         insert none (((G.neighborFinset v).erase w).map Function.Embedding.some) := by
       ext x
@@ -164,7 +165,8 @@ def IsConstrainedOrientation (N : RootEdgeNetwork X G) (d : V → ℕ)
 
 private theorem constrained_of_legal (N : RootEdgeNetwork X G) {d : V → ℕ}
     (legal : ∀ v, if G.degree v = 1 then d v = 1 else 0 < d v ∧ d v < G.degree v)
-    {D : Option V → Option V → Prop} (h : N.subdivision.IsIndegreeOrientation (Option.elim' 0 d) D) :
+    {D : Option V → Option V → Prop}
+    (h : N.subdivision.IsIndegreeOrientation (Option.elim' 0 d) D) :
     N.IsConstrainedOrientation d D := by
   classical
   refine ⟨h, ?_, ?_⟩
@@ -196,7 +198,8 @@ theorem existsUnique_constrainedOrientation_iff (N : RootEdgeNetwork X G) (d : V
     have hh := legal w
     change 0 < d w
     split at hh <;> omega
-  have h := existsUnique_indegreeOrientation_iff N.subdiv_preconnected none (Option.elim' 0 d) rfl pos
+  have h := existsUnique_indegreeOrientation_iff N.subdiv_preconnected none
+    (Option.elim' 0 d) rfl pos
   rw [Fintype.sum_option, subdiv_card] at h
   simp only [Option.elim', zero_add] at h
   refine Iff.trans ?_ h
@@ -231,7 +234,8 @@ private theorem binary_cut_iff (N : RootEdgeNetwork X G) [DecidableEq V] (R : Fi
       | some v =>
         by_cases mem : v ∈ R
         · exact mem_map.mpr ⟨v, mem, rfl⟩
-        · simp [Option.elim', mem] at hi; omega
+        · simp only [Option.elim', if_neg mem] at hi
+          omega
     · intro v hv
       obtain ⟨lo, hi⟩ := deg v hv
       cases v with
@@ -240,7 +244,10 @@ private theorem binary_cut_iff (N : RootEdgeNetwork X G) [DecidableEq V] (R : Fi
   · rintro ⟨h, sub, one⟩
     refine ⟨h, fun v hv => ?_⟩
     obtain ⟨w, hw, rfl⟩ := mem_map.mp (sub hv)
-    simp [one _ hv, Option.elim', hw]
+    change 0 < (arcPredecessors C.Adj (some w)).card ∧
+      (arcPredecessors C.Adj (some w)).card < (if w ∈ R then 2 else 1)
+    rw [one (some w) hv, if_pos hw]
+    decide
 
 /-- In a finite binary phylogenetic network with a specified root edge, let `R` be any set of
 prescribed reticulations. The unique acyclic orientation giving indegree two on `R` and one
@@ -261,9 +268,9 @@ theorem existsUnique_binaryOrientation_iff (N : RootEdgeNetwork X G) [DecidableE
     (Option.elim' 0 d) rfl pos
   have sums : ∑ v, d v = Fintype.card V + R.card := by
     have term (v : V) : d v = 1 + if v ∈ R then 1 else 0 := by by_cases hv : v ∈ R <;> simp [d, hv]
-    simp [term, sum_add_distrib, Finset.sum_boole]
+    simp [term, sum_add_distrib]
   have sz : Fintype.card V ≤ G.edgeFinset.card + 1 := by
-    letI : Nonempty V := ⟨N.a⟩
+    let : Nonempty V := ⟨N.a⟩
     have con : G.Connected := ⟨N.connected⟩
     simpa [Nat.card_eq_fintype_card, G.card_edgeSet] using con.card_vert_le_card_edgeSet_add_one
   rw [Fintype.sum_option, subdiv_card] at hgeneric
@@ -282,7 +289,14 @@ theorem existsUnique_binaryOrientation_iff (N : RootEdgeNetwork X G) [DecidableE
       have deg := hd.1.degree_eq_in_add_out (some v)
       rw [subdiv_degree_some, hd.2.2] at deg
       change G.degree v = d v + _ at deg
-      rcases binary v with h | h <;> by_cases hv : v ∈ R <;> simp_all [d]
+      rcases binary v with h | h
+      · rw [if_pos h]
+        have hpos := pos (some v) (by simp)
+        change 0 < d v at hpos
+        omega
+      · rw [if_neg (by omega)]
+        dsimp only [d]
+        split <;> omega
     exact ⟨D, constrained_of_legal N legal hd, fun _ k => uniq _ k.1⟩
 
 end RootEdgeNetwork
