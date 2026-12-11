@@ -19,13 +19,17 @@ example : editCost (⊥ : SimpleGraph (Fin 2)) ⊤ (fun _ => 7) Finset.univ = 7 
   classical
   have h : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
   rw [h]
-  simp [editCost, Finset.sym2_insert, SimpleGraph.mem_edgeSet, symmDiff, sdiff_eq]
+  simp [editCost, Finset.sym2_insert, symmDiff, sdiff_eq]
+  rw [Finset.sum_insert (by decide)]
+  simp
 
 example : editCost (⊤ : SimpleGraph (Fin 2)) ⊥ (fun _ => 7) Finset.univ = 7 := by
   classical
   have h : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
   rw [h]
-  simp [editCost, Finset.sym2_insert, SimpleGraph.mem_edgeSet, symmDiff, sdiff_eq]
+  simp [editCost, Finset.sym2_insert, symmDiff, sdiff_eq]
+  rw [Finset.sum_insert (by decide)]
+  simp
 
 -- A one-species block of three genes lies outside the two-gene stopping case.
 example : minWES (fun _ : Fin 3 => ()) ⊥ (fun _ => ⊤) Finset.univ = 0 := by
