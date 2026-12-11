@@ -1,10 +1,14 @@
 # Hinged beam released from a parabolic deflection
 
-Let a hinged beam of length $1$ have initial displacement $f(x)=x(x-1)/10$ and zero initial velocity. For the equation $y_{tt}+a^4y_{xxxx}=0$ with $a>0$, the displacement has the series
+Let $f(x)=x(x-1)/10$ on $(0,1)$. Its sine series is
 
-$$y(x,t)=-\frac{4}{5\pi^3}\sum_{\substack{n\ge1\\ n\ \mathrm{odd}}}\frac{\sin(n\pi x)\cos(a^2n^2\pi^2 t)}{n^3}.$$
+$$f(x)=-\frac{4}{5\pi^3}\sum_{\substack{n\ge1\\ n\ \mathrm{odd}}}\frac{\sin(n\pi x)}{n^3}\qquad(0<x<1),$$
 
-Thus the even modes are absent; each odd mode has a negative initial coefficient.
+so the separated series of the hinged unit beam released from $f$ with $a>0$ is
+
+$$-\frac{4}{5\pi^3}\sum_{\substack{n\ge1\\ n\ \mathrm{odd}}}\frac{\sin(n\pi x)\cos(a^2n^2\pi^2 t)}{n^3}.$$
+
+The even modes are absent and each odd coefficient is negative.
 
 ## Depends on
 
