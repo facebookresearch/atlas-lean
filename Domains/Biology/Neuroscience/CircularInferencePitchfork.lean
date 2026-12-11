@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Convex.Slope
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -56,7 +58,8 @@ symmetric drift for all real `r, w, p, s, g, x`, irrespective of ascending feedb
 
 Sources: Leptourgos, Bouttier, Jardri & Denève, PLoS Comput Biol 16 (2020), e1008480,
 Eqs. (5)–(6) and S2 Text (S30), https://doi.org/10.1371/journal.pcbi.1008480. -/
-theorem logOddsDrift_symmetric (r w p s g x : ℝ) : logOddsDrift r r w p s g 0 x = drift r w p x := by
+theorem logOddsDrift_symmetric (r w p s g x : ℝ) :
+    logOddsDrift r r w p s g 0 x = drift r w p x := by
   unfold logOddsDrift drift
   rw [Real.sinh_eq]
   ring
@@ -74,12 +77,13 @@ Sources: Leptourgos, Bouttier, Jardri & Denève, PLoS Comput Biol 16 (2020), e10
 S2 Text (S28), https://doi.org/10.1371/journal.pcbi.1008480. -/
 theorem hasDerivAt_drift (r w p x : ℝ) :
     HasDerivAt (drift r w p) (2 * (w * p - r * cosh x)) x := by
-  simpa [drift] using ((((hasDerivAt_id x).const_mul (w * p)).sub
+  change HasDerivAt (fun y : ℝ => 2 * (w * p * y - r * sinh y)) _ x
+  simpa using! ((((hasDerivAt_id x).const_mul (w * p)).sub
     ((hasDerivAt_sinh x).const_mul r)).const_mul 2)
 
 private lemma sinh_convex : StrictConvexOn ℝ (Ici 0) sinh := by
   apply StrictMonoOn.strictConvexOn_of_deriv (convex_Ici _) continuous_sinh.continuousOn
-  rw [deriv_sinh]
+  rw [Real.deriv_sinh]
   exact cosh_strictMonoOn.mono interior_subset
 
 private lemma ratio_mono : StrictMonoOn (fun x => sinh x / x) (Ioi 0) := by
@@ -93,7 +97,7 @@ private lemma ratio_lt_cosh {x : ℝ} (hx : 0 < x) : sinh x / x < cosh x := by
 private lemma ratio_attains {k : ℝ} (hk : 1 < k) : ∃ x > 0, sinh x / x = k := by
   have hk₀ : 0 < k := by linarith
   let q := dslope sinh 0
-  have hq₀ : q 0 = 1 := by simp [q, dslope_same, deriv_sinh]
+  have hq₀ : q 0 = 1 := by simp [q, dslope_same, Real.deriv_sinh]
   have hq {x : ℝ} (hx : 0 < x) : q x = sinh x / x := by
     simp [q, dslope_of_ne _ hx.ne', slope_def_field]
   have hc : Continuous q := continuous_iff_continuousAt.mpr fun x => by
@@ -104,7 +108,7 @@ private lemma ratio_attains {k : ℝ} (hk : 1 < k) : ∃ x > 0, sinh x / x = k :
   have hkq : k < q (2 * k) := by
     rw [hq h₂, lt_div_iff₀ h₂, sinh_two_mul]
     have hs := self_lt_sinh_iff.mpr hk₀
-    have hcos : k < cosh k := hs.trans sinh_lt_cosh
+    have hcos : k < cosh k := hs.trans (sinh_lt_cosh k)
     nlinarith [mul_lt_mul_of_pos_right hs (cosh_pos k), mul_lt_mul_of_pos_left hcos hk₀]
   obtain ⟨x, hx, heq⟩ := intermediate_value_Ioo h₂.le hc.continuousOn
     (show k ∈ Ioo (q 0) (q (2 * k)) from ⟨hq₀ ▸ hk, hkq⟩)
@@ -242,6 +246,7 @@ theorem tendsto_zero_of_subcritical {r w p : ℝ} (hr : 0 < r) (hw : 0 < w) (hp 
     apply squeeze_zero' (.of_forall fun t => sq_nonneg (u t)) ((eventually_ge_atTop 0).mono hbound)
     simpa using he.const_mul (u 0 ^ 2)
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
-  simpa [Real.norm_eq_abs, Function.comp_def] using (continuous_sqrt.tendsto 0).comp hs
+  simpa [Real.norm_eq_abs, Real.sqrt_sq_eq_abs, Function.comp_def] using
+    (continuous_sqrt.tendsto 0).comp hs
 
 end Domains.Biology.Neuroscience.CircularInferencePitchfork

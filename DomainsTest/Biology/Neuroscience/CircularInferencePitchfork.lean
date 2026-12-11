@@ -26,8 +26,7 @@ example : (∀ x, drift (3 / 2) (3 / 4) 2 x = 0 ↔ x = 0) ∧
     deriv (drift (3 / 2) (3 / 4) 2) 0 = 0 := by
   have h := equilibrium_at_or_below (r := 3 / 2) (w := 3 / 4) (p := 2)
     (by norm_num) (by norm_num) (by norm_num)
-  norm_num at h ⊢
-  exact h
+  exact ⟨h.1, h.2.trans (by norm_num)⟩
 
 -- A positive root above threshold really gives two distinct attracting linearizations.
 example : ∃ b : ℝ, 0 < b ∧ drift (3 / 2) (3 / 4) 3 b = 0 ∧
