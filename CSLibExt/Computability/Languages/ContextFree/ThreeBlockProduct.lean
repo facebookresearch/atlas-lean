@@ -83,9 +83,9 @@ private theorem product_gap {i j N : ℕ} (hi : i < N) (hj : j ≤ N) :
 /-- **No context-free grammar generates the binary product language.** The language of all
 $0^m1^n0^{mn}$ with $m,n\in\mathbb N$ is not context-free.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-28 December 2018, Lecture 3 (Spring 2018), Exercise 3(t), p. 22 (PDF p. 57): the exercise asks
-for nonregularity; non-context-freeness is a strengthening. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 3(t), p.
+22, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+asks for nonregularity. The stronger exclusion of all context-free grammars is proved here. -/
 theorem threeBlockProduct_not_isContextFree : ¬ threeBlockProduct.IsContextFree := by
   intro hCF
   obtain ⟨p, -, pump⟩ := IsContextFree.pumping hCF
@@ -123,8 +123,9 @@ theorem threeBlockProduct_not_isContextFree : ¬ threeBlockProduct.IsContextFree
 /-- **The three-block product condition is not regular.** No finite automaton recognizes exactly
 $\{0^m1^n0^{mn}\mid m,n\in\mathbb N\}$.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-28 December 2018, Lecture 3 (Spring 2018), Exercise 3(t), p. 22 (PDF p. 57): nonregularity. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 3(t), p.
+22, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+asks for nonregularity of this language; the nonregularity conclusion is proved here. -/
 theorem threeBlockProduct_not_isRegular : ¬ threeBlockProduct.IsRegular :=
   fun h => threeBlockProduct_not_isContextFree (IsRegular.isContextFree h)
 
