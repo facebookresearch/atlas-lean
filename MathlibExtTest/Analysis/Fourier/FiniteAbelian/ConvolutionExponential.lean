@@ -49,7 +49,8 @@ example (t : ℝ) :
     have h := hf sign
     have hneg : sign 1 = -1 := by simp [sign]
     rw [hneg, neg_one_mul, neg_one_mul, ← sub_eq_add_neg] at h
-    convert h using 2 <;> ring
+    convert h using 2
+    ring
   change p 1 = _
   rw [Complex.ofReal_exp]
   push_cast

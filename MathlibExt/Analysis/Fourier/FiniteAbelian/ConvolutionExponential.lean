@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import MathlibExt.Analysis.Normed.Algebra.MatrixExponentialIntertwining
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-! # Fourier conjugation of a finite group convolution exponential
 
@@ -77,6 +79,21 @@ theorem conjugation_of_mem_strip (q : G → ℂ)
       Complex.log_exp (abs_lt.mp (h χ)).1 (abs_lt.mp (h χ)).2.le
     simpa only [dft_exp_circulant_col, AddChar.map_zero_eq_one, mul_one, hl] using dft_inversion q x
 
+omit [Fintype G] [DecidableEq G] in
+private theorem sign_of_exponent_two (htwo : ∀ x : G, x + x = 0) (χ : AddChar G ℂ) (x : G) :
+    χ x = 1 ∨ χ x = -1 := by
+  apply mul_self_eq_one_iff.mp
+  rw [← χ.map_add_eq_mul, htwo, χ.map_zero_eq_one]
+
+omit [DecidableEq G] in
+private theorem real_dft (htwo : ∀ x : G, x + x = 0) (q : G → ℝ) (χ : AddChar G ℂ) :
+    ((dftFun (fun x => (q x : ℂ)) χ).re : ℂ) = dftFun (fun x => (q x : ℂ)) χ := by
+  have hi (x : G) : (χ x).im = 0 := by
+    rcases sign_of_exponent_two htwo χ x with h | h <;> simp [h]
+  apply Complex.ext
+  · simp
+  · simp [dftFun, Complex.im_sum, Complex.mul_im, hi]
+
 /-- For a finite abelian group of exponent dividing two (`x + x = 0` for all `x`) and any real
 kernel `q`, let `p` be the first column of the exponential of `Q i j = q (i - j)`. Its Fourier
 coefficients are the positive real numbers `exp (Re (q̂ χ))`. In particular `p` is their inverse
@@ -95,13 +112,7 @@ theorem hadamard_conjugation (htwo : ∀ x : G, x + x = 0) (q : G → ℝ) :
       star (χ x) * (Real.log (dftFun p χ).re : ℂ) := by
   dsimp only
   let Q := fun x => (q x : ℂ)
-  have hi (χ : AddChar G ℂ) (x : G) : (χ x).im = 0 := by
-    have hh : χ x * χ x = 1 := by rw [← χ.map_add_eq_mul, htwo, χ.map_zero_eq_one]
-    rcases mul_self_eq_one_iff.mp hh with h | h <;> simp [h]
-  have hr (χ : AddChar G ℂ) : ((dftFun Q χ).re : ℂ) = dftFun Q χ := by
-    apply Complex.ext
-    · simp
-    · simp [Q, dftFun, Complex.im_sum, Complex.mul_im, hi]
+  have hr (χ : AddChar G ℂ) : ((dftFun Q χ).re : ℂ) = dftFun Q χ := real_dft htwo q χ
   have hp (χ : AddChar G ℂ) :
       dftFun (fun i => NormedSpace.exp (Matrix.circulant Q) i 0) χ =
         (Real.exp (dftFun Q χ).re : ℂ) := by
@@ -112,5 +123,52 @@ theorem hadamard_conjugation (htwo : ∀ x : G, x + x = 0) (q : G → ℝ) :
         (Real.log (dftFun (fun i => NormedSpace.exp (Matrix.circulant Q) i 0) χ).re : ℂ)
     simp_rw [hp, Complex.ofReal_re, Real.log_exp, hr]
     exact dft_inversion Q x
+
+omit [DecidableEq G] in
+private theorem dft_injective : Function.Injective (dftFun (G := G)) := by
+  intro f g h
+  funext x
+  calc f x = _ := dft_inversion f x
+       _ = g x := by rw [h]; exact (dft_inversion g x).symm
+
+/-- On a finite abelian group of exponent dividing two, take any real vector `p` whose Hadamard
+coefficients are strictly positive. Inverse transform their real logarithms to obtain `q`. Then
+the first column of `exp (circulant q)` is exactly `p`. No nonnegativity of the off-zero entries
+of this reconstructed signed kernel is asserted.
+
+Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §3, equation (4) and its inverse transform;
+the positive-spectrum domain and exponent-two formulation are made explicit here.
+-/
+theorem hadamard_positive_spectrum (htwo : ∀ x : G, x + x = 0) (p : G → ℝ)
+    (hp : ∀ χ, 0 < (dftFun (fun x => (p x : ℂ)) χ).re) :
+    let P := fun x => (p x : ℂ)
+    let q := fun x => (Fintype.card G : ℂ)⁻¹ * ∑ χ : AddChar G ℂ,
+      star (χ x) * (Real.log (dftFun P χ).re : ℂ)
+    (fun i => NormedSpace.exp (Matrix.circulant q) i 0) = P := by
+  classical
+  let P := fun x => (p x : ℂ)
+  let a := fun χ => (Real.log (dftFun P χ).re : ℂ)
+  let F : (G → ℂ) →ₗ[ℂ] (AddChar G ℂ → ℂ) :=
+    { toFun := dftFun
+      map_add' := fun f g => by ext χ : 1; simp [dftFun, mul_add, Finset.sum_add_distrib]
+      map_smul' := fun c f => by
+        ext χ : 1
+        simp [dftFun, Finset.mul_sum, mul_left_comm] }
+  have hdim : Module.finrank ℂ (G → ℂ) = Module.finrank ℂ (AddChar G ℂ → ℂ) := by simp
+  obtain ⟨z, hz⟩ := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim
+    (f := F)).mp dft_injective a
+  change dftFun z = a at hz
+  have hq : (fun x => (Fintype.card G : ℂ)⁻¹ * ∑ χ : AddChar G ℂ, star (χ x) * a χ) = z := by
+    funext x
+    rw [← hz]
+    exact (dft_inversion z x).symm
+  dsimp only
+  rw [hq]
+  apply dft_injective
+  funext χ
+  rw [dft_exp_circulant_col, χ.map_zero_eq_one, mul_one, hz]
+  change Complex.exp (Real.log (dftFun P χ).re : ℂ) = dftFun P χ
+  rw [← Complex.ofReal_exp, Real.exp_log (hp χ)]
+  exact real_dft htwo p χ
 
 end FiniteFourier
