@@ -53,8 +53,9 @@ private theorem regular_mirror_test (hL : L.IsRegular)
 words $w$ such that $ww^R\in L$ form a regular language, where $w^R$ is the reversal of $w$.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(y), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for finite alphabets;
-the arbitrary-alphabet form is proved here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of the $ww^R$ preimage over a finite alphabet. The
+arbitrary-alphabet result is proved here. -/
 theorem IsRegular.append_reverse_preimage (hL : L.IsRegular) :
     Language.IsRegular {w : List α | w ++ w.reverse ∈ L} := by
   have h := regular_mirror_test hL (fun x y => x * y ∈ syntacticAccept L)
@@ -69,8 +70,9 @@ theorem IsRegular.append_reverse_preimage (hL : L.IsRegular) :
 words $w$ such that $w^Rw\in L$ form a regular language, where $w^R$ is the reversal of $w$.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(z), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for finite alphabets;
-the arbitrary-alphabet form is proved here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of the $w^Rw$ preimage over a finite alphabet. The
+arbitrary-alphabet result is proved here. -/
 theorem IsRegular.reverse_append_preimage (hL : L.IsRegular) :
     Language.IsRegular {w : List α | w.reverse ++ w ∈ L} := by
   have h := regular_mirror_test hL (fun x y => y * x ∈ syntacticAccept L)
