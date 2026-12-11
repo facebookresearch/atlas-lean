@@ -20,8 +20,8 @@ from the first split. A zero-length stem gives the convention of starting at tha
 The forward recursion records *all* copies crossing species vertices, even ones with no
 extant descendants. Before the backward coalescent, extinct subtrees are pruned and unary
 forks contracted; only duplications with surviving offspring on both sides mark daughters.
-Conditioning is separate for each observed locus tree, not on the joint law of both trees. Unselected copies carry empty sets of quartet labels,
-but remain distinct lineages in the coalescent.
+Conditioning is separate for each observed locus tree, not on the joint law of both trees.
+Unselected copies carry empty sets of quartet labels but remain distinct coalescent lineages.
 
 Sources: M. Hill, B. Legried, S. Roch, “Species tree estimation under joint modeling of
 coalescence and duplication: sample complexity of quartet methods”, arXiv:2007.06697v1

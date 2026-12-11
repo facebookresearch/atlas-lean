@@ -63,6 +63,15 @@ example (chosen : Fin 4 → List Bool) (t : ℝ) :
   have h : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
   simp [coal, Locus.survives, branchStep, h, tavareProb_two_one]
 
+-- If an older observed duplication did mark this edge, pruning a later loss must preserve
+-- that mark and give the pair the entire combined time to coalesce.
+example (chosen : Fin 4 → List Bool) (t u : ℝ) :
+    coal chosen [] (some (0, true)) (.fork t none .lost
+      (.fork u (some []) (.tip [false]) (.tip [true]))) (fun _ _ _ => 1) =
+        1 - Real.exp (-(t + u)) := by
+  have h : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  simp [coal, Locus.survives, branchStep, h, tavareProb_two_one]
+
 -- On the AB branch of (((A,B),C),D), a duplication has a surviving daughter and a lost
 -- mother. Both positive halves of the AB branch survive contraction, for a total of log 2.
 private noncomputable def lostMotherTree : Locus :=
