@@ -114,7 +114,7 @@ theorem scaled_cutoff_tendsto {α : ℝ} (hα : α ∈ Ioo (0:ℝ) 1) :
     Tendsto (fun n : ℕ => (n:ℝ) * (2*((n:ℝ)-1)/((n:ℝ)*((n:ℝ)-2)) *
       cdfQuantile (snedecorFMeasure 2 (n-2)) (1-α))) atTop (𝓝 (chiSquareCriticalValue 2 α)) := by
   let c := -(2 * log α)
-  rw [chiSquareCriticalValue_two hα]
+  rw [chiSquareCriticalValue_two hα, show -2 * log α = c by dsimp [c]; ring]
   apply (tendsto_add_atTop_iff_nat 2).mp
   have h0 : Tendsto (fun n : ℕ => (n:ℝ)⁻¹) atTop (𝓝[≠] 0) := by
     apply tendsto_nhdsWithin_iff.mpr

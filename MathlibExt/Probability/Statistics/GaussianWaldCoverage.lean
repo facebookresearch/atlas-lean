@@ -11,6 +11,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import MathlibExt.Probability.Distributions.CochranTheorem
 public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
@@ -170,5 +171,64 @@ theorem coverage_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι] [N
   rw [measureReal_congr Iio_ae_eq_Iic, ← cdf_eq_real, chiSquareCriticalValue]
   apply cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_chiSquareMeasure hp)
   exact ⟨by linarith [hα.2], by linarith [hα.1]⟩
+
+
+private theorem finite_quad_fiber (a b d : ℝ) (hd : d ≠ 0) :
+    Set.Finite {x : ℝ | a*x^2+b*x+d = 0} := by
+  let p : Polynomial ℝ := Polynomial.C a * Polynomial.X^2 + Polynomial.C b * Polynomial.X + Polynomial.C d
+  have hn : p ≠ 0 := by
+    intro e; have h := congrArg (Polynomial.eval (0:ℝ)) e
+    simp [p] at h; exact hd h
+  exact (Polynomial.finite_setOfPred_isRoot hn).subset (fun x hx => by
+    change Polynomial.eval x p = 0; simpa [p] using hx)
+
+private theorem prod_quad_null (a b d q : ℝ) (hq : q ≠ 0) :
+    ((gaussianReal 0 1).prod (gaussianReal 0 1)) {z | a*z.1^2+b*z.1*z.2+d*z.2^2 = q} = 0 := by
+  have := nullSingletonClass_gaussianReal (μ := (0:ℝ)) (v := 1) one_ne_zero
+  apply Measure.measure_prod_null_of_ae_null (measurableSet_eq_fun (by fun_prop) measurable_const)
+  have he : (gaussianReal 0 1) {x : ℝ | a*x^2+0*x+(-q) = 0} = 0 :=
+    (finite_quad_fiber a 0 (-q) (neg_ne_zero.mpr hq)).measure_zero _
+  filter_upwards [compl_mem_ae_iff.mpr he] with x hx
+  have hn : a*x^2-q ≠ 0 := by simpa [sub_eq_add_neg] using hx
+  apply measure_mono_null _ ((finite_quad_fiber d (b*x) (a*x^2-q) hn).measure_zero (gaussianReal 0 1))
+  intro y hy
+  change a*x^2+b*x*y+d*y^2 = q at hy
+  change d*y^2+(b*x)*y+(a*x^2-q) = 0; linarith
+
+private theorem pi_quad_null (M : Matrix (Fin 2) (Fin 2) ℝ) (q : ℝ) (hq : q ≠ 0) :
+    (Measure.pi fun _ : Fin 2 => gaussianReal 0 1) {x | x ⬝ᵥ M *ᵥ x = q} = 0 := by
+  have hl := (measurePreserving_piFinTwo (fun _ : Fin 2 => gaussianReal 0 1)).hasLaw
+  let a := M 0 0; let b := M 0 1 + M 1 0; let d := M 1 1
+  have hm : MeasurableSet {z : ℝ × ℝ | a*z.1^2+b*z.1*z.2+d*z.2^2 = q} :=
+    measurableSet_eq_fun (by fun_prop) measurable_const
+  have h := hl.measure_eq (p := fun z => a*z.1^2+b*z.1*z.2+d*z.2^2=q) hm
+  rw [prod_quad_null _ _ _ _ hq] at h
+  convert h using 2
+  ext x
+  change x ⬝ᵥ M *ᵥ x = q ↔ a*(x 0)^2 + b*x 0*x 1 + d*(x 1)^2 = q
+  have he : x ⬝ᵥ M *ᵥ x = a*(x 0)^2 + b*x 0*x 1 + d*(x 1)^2 := by
+    simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, a,b,d]; ring
+  rw [he]
+
+/-- A bivariate centered Gaussian quadratic form does not charge a nonzero level. Neither the
+quadratic form nor the covariance need be invertible.
+Hypothesis: the level `q` is nonzero. At zero the conclusion fails for the zero form.
+Inputs: `H` is the covariance parameter of the centered Gaussian and `M` the real matrix of the
+form. In Mathlib a non-positive-semidefinite covariance parameter gives the point mass at zero.
+Sources: derived here from the Gaussian linear-image representation and the finite root set of
+a nonzero real polynomial. -/
+theorem quadratic_level_null (H M : Matrix (Fin 2) (Fin 2) ℝ) {q : ℝ} (hq : q ≠ 0) :
+    (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) H) {z | z ⬝ᵥ M *ᵥ z = q} = 0 := by
+  let L := CFC.sqrt H
+  have hm : MeasurableSet {z : EuclideanSpace ℝ (Fin 2) | z ⬝ᵥ M *ᵥ z = q} :=
+    measurableSet_eq_fun (by simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]; fun_prop) measurable_const
+  rw [multivariateGaussian, ← map_pi_eq_stdGaussian, Measure.map_map (by fun_prop) (by fun_prop),
+    Measure.map_apply (by fun_prop) hm]
+  convert pi_quad_null (L.transpose * M * L) q hq using 2
+  ext x
+  simp only [Set.mem_preimage, Function.comp_apply, zero_add, Set.mem_setOf_eq]
+  change ((L *ᵥ x) ⬝ᵥ M *ᵥ (L *ᵥ x) = q) ↔ _
+  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, ← Matrix.dotProduct_mulVec,
+    Matrix.mulVec_mulVec]
 
 end ProbabilityTheory.GaussianWald

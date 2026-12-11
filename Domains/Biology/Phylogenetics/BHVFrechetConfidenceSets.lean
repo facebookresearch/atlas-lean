@@ -760,7 +760,7 @@ private lemma fitted_linearize (p : Fin 3 → ℝ) (hs : ∑ k, p k = 1) (hp : �
   simp only [hb]
   rw [show c * ((raw p 0 - (1+c))*(raw p 0+1+c) + (raw p 1 - (1+c))*(raw p 1+1+c)) /
       (‖raw p‖*(‖raw p‖+(1+c)*√2)) = c/‖raw p‖ * (‖raw p‖ - (1+c)*√2) by
-        rw [← he']; ring]
+        rw [← he', div_mul_eq_div_div]; ring]
   ext j; fin_cases j <;> simp [smul_eq_mul] <;> field_simp <;> ring
 
 private noncomputable def interpolation (p : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -826,6 +826,8 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
       (multivariateGaussian (0 : Plane) transformedCov) := by
   let p := fun (n : ℕ) ω => frequencies (fun i => X i ω) n
   let s := fun (n : ℕ) ω => (√(n:ℝ))⁻¹ • ∑ i ∈ Finset.range n, adjScore (X i ω)
+  let B : (Fin 3 → ℝ) → (Fin 2 → Fin 2 → ℝ) := fun v i j => interpolation v i j
+  let I : Fin 2 → Fin 2 → ℝ := fun i j => (1 : Matrix (Fin 2) (Fin 2) ℝ) i j
   let f : Plane × (Fin 2 → Fin 2 → ℝ) → Plane := fun q => WithLp.toLp 2 (q.2 *ᵥ q.1)
   have hF : Continuous f := by unfold f; fun_prop
   have hpm (n : ℕ) : AEMeasurable (p n) P := by
@@ -835,20 +837,21 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
     exact Finset.aemeasurable_fun_sum _ fun i _ =>
       (measurable_of_finite (fun j : Fin 3 => if j = k then (1:ℝ) else 0)).comp_aemeasurable
         (hl i).aemeasurable
-  have hBm : Measurable (fun r => (interpolation r : Fin 2 → Fin 2 → ℝ)) := by unfold interpolation linearize back raw; fun_prop
-  have hB (n : ℕ) := hBm.comp_aemeasurable (hpm n)
+  have hBm : Measurable B := by unfold B interpolation linearize back raw; fun_prop
+  have hB (n : ℕ) : AEMeasurable (fun ω => B (p n ω)) P := hBm.comp_aemeasurable (hpm n)
   have ha := freq_slln hi hl
-  have hBt : TendstoInMeasure P (fun n ω => (interpolation (p n ω) : Fin 2 → Fin 2 → ℝ))
-      atTop (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)) := by
+  have hBt : TendstoInMeasure P (fun n ω => B (p n ω)) atTop (fun _ => I) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hB n).aestronglyMeasurable)
     filter_upwards [ha] with ω hω
-    simpa only [interpolation_mass, p, Function.comp_def] using intp_cont.tendsto.comp hω
+    apply tendsto_pi_nhds.mpr; intro i; apply tendsto_pi_nhds.mpr; intro j
+    have ht := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (intp_cont.tendsto.comp hω) i) j
+    simpa only [B, I, interpolation_mass, p, Function.comp_def] using ht
   have hS := score_clt hi hl
   have hjoint := hS.continuous_comp_prodMk_of_tendstoInMeasure_const hF hBt hB
-  have hid (z : Plane) : f (id z, (1 : Matrix (Fin 2) (Fin 2) ℝ)) = z := by simp [f]
+  have hid : (fun z : Plane => f (id z, I)) = id := by funext z; simp [f, I]
+  rw [hid] at hjoint
   have hlim : TendstoInDistribution (fun n ω => f (s n ω, interpolation (p n ω))) atTop id
-      (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := by
-    simpa only [s, hid, id_eq] using hjoint
+      (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := hjoint
   let t := fun (n : ℕ) ω => √(n:ℝ) • (fitted (p n ω) - plane 1 1)
   have htm (n : ℕ) : AEMeasurable (t n) P := by
     have hf : Measurable fitted := by unfold fitted; fun_prop
