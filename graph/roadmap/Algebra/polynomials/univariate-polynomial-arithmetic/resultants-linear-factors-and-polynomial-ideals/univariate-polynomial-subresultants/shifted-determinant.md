@@ -1,0 +1,34 @@
+# The subresultant determinant of two univariate polynomials
+
+Let $f,g\in R[X]$ be nonzero, of degrees $m,n$, over a commutative ring with identity. Take an integer $0\le d<\min(m,n)$; the endpoint $d=\min(m,n)$ is also allowed when $m\ne n$. Put $N=m+n-2d$ and $L=m+n-d-1$.
+
+Form a square matrix over $R[X]$ with one row for each polynomial in this ordered list:
+
+$$
+X^{n-d-1}f,\ldots,f;\qquad X^{m-d-1}g,\ldots,g.
+$$
+
+The first block has $n-d$ rows and the second has $m-d$; a block of size zero is omitted. In the row for $h$, enter the coefficients of $h$ at degrees $L,L-1,\ldots,d+1$ as constants, then enter $h$ itself in the last column. If $N=1$, there are no coefficient columns. The determinant of this $N\times N$ matrix is the order-$d$ **subresultant polynomial**, written $S_d(f,g)$.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../rings-and-fields/commutative-ring-with-identity.md)
+- [Polynomials in one variable over a semiring](../../polynomial-ring.md)
+- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+
+## Proof depends on
+
+None; this is a definition.
+
+## Expansion
+
+The local prerequisites still need the degree of a nonzero coefficient polynomial and the ordered coefficient block for the shifted inputs in D’Andrea–Hong–Krick–Szanto, §2, formula (1). The ordinary fixed-size Sylvester matrix uses different row and column conventions.
+
+## Related results
+
+- [Sylvester matrix of two polynomials](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/sylvester-matrix-of-two-polynomials.md)
+- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
+
+## Sources
+
+- Carlos D’Andrea, Hoon Hong, Teresa Krick and Agnes Szanto, [*An Elementary Proof of Sylvester’s Double Sums for Subresultants*](https://arxiv.org/pdf/math/0604418v2), arXiv:math/0604418v2 (14 September 2006), §2, p. 2, formula (1), including its index range and zero-padding convention.
