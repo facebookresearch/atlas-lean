@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Finset.Interval
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Probability.UniformOn
 public import WantedExt.Probability.RandomWalkFavouriteSitesErdosProblem1166Wanted
 
 /-! # Shared sites in independent planar simple random walks -/
@@ -48,20 +49,18 @@ private def associationGraph {N T : ℕ} (F : Finset Site) (w : Fin N → Walk T
     exact ⟨Ne.symm hij, x, hx, hj, hi⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-private noncomputable def uniformProbability {α : Type*} [Fintype α]
-    (event : α → Prop) : ℝ := by
-  classical
-  exact ((Finset.univ.filter event).card : ℝ) / Fintype.card α
+private noncomputable abbrev finiteUniform (α : Type*) : @MeasureTheory.Measure α ⊤ :=
+  @ProbabilityTheory.uniformOn α ⊤ Set.univ
 
 private noncomputable def visitProbability (A : Finset Site) (T : ℕ) : ℝ :=
-  uniformProbability (fun w : Walk T => A ⊆ visitedSites w)
+  (finiteUniform (Walk T)).real {w | A ⊆ visitedSites w}
 
 private noncomputable def transitionProbability (x : Site) (n : ℕ) : ℝ :=
-  uniformProbability (fun w : Walk n => position w n = x)
+  (finiteUniform (Walk n)).real {w | position w n = x}
 
 private noncomputable def firstArrivalProbability (x : Site) (n : ℕ) : ℝ :=
-  uniformProbability (fun w : Walk n =>
-    0 < n ∧ position w n = x ∧ ∀ t ∈ Finset.Ico 1 n, position w t ≠ x)
+  (finiteUniform (Walk n)).real
+    {w | 0 < n ∧ position w n = x ∧ ∀ t ∈ Finset.Ico 1 n, position w t ≠ x}
 
 -- The index is half the time index in the paper: this is `a_{2k}`.
 private noncomputable def inverseReturnCoeff : ℕ → ℝ
@@ -109,15 +108,15 @@ public theorem_wanted sharedSiteProbabilities (N T : ℕ) (F : Finset Site) :
     (∀ (w : Fin N → Walk T) (i j : Fin N),
       (associationGraph F w).Adj i j ↔ i ≠ j ∧ (usedSites F (w i) ∩ usedSites F (w j)).Nonempty) ∧
     (∀ A : Finset Site, A ⊆ F →
-      uniformProbability (fun w : Walk T => usedSites F w = A) =
+      (finiteUniform (Walk T)).real {w | usedSites F w = A} =
         ∑ B ∈ F.powerset.filter (A ⊆ ·),
           (-1 : ℝ) ^ (B.card - A.card) * visitProbability B T) ∧
     (∀ I : Finset (Fin N), I.Nonempty →
-      uniformProbability (fun w : Fin N → Walk T => ∃ x ∈ F, ∀ i ∈ I, x ∈ usedSites F (w i)) =
+      (finiteUniform (Fin N → Walk T)).real {w | ∃ x ∈ F, ∀ i ∈ I, x ∈ usedSites F (w i)} =
         ∑ A ∈ F.powerset.filter Finset.Nonempty,
           (-1 : ℝ) ^ (A.card + 1) * visitProbability A T ^ I.card) ∧
     (∀ i j : Fin N, i ≠ j →
-      uniformProbability (fun w : Fin N → Walk T => (associationGraph F w).Adj i j) =
+      (finiteUniform (Fin N → Walk T)).real {w | (associationGraph F w).Adj i j} =
         ∑ A ∈ F.powerset.filter Finset.Nonempty,
           (-1 : ℝ) ^ (A.card + 1) * visitProbability A T ^ 2) ∧
     (∀ (x : Site) (n : ℕ), 0 < n → transitionProbability x n =
