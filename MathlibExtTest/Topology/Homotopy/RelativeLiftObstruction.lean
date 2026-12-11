@@ -31,20 +31,15 @@ private abbrev turns (n : ℤ) := AddCircle.zsmulLoop (1 : ℝ) 0 n
 private def sheetMap (n : ℤ) : X ⟶ homotopyFiber k b := by
   let q : X ⟶ pathObject K := TopCat.const
     ((turns n).toContinuousMap.comp ⟨I.homeomorph, I.homeomorph.continuous⟩)
-  let L : X ⟶ homotopyFiber k b := pullback.lift
-    (Limits.prod.lift (𝟙 X) (𝟙 X)) q (by
-      apply Limits.prod.hom_ext <;> simp only [Limits.prod.map_fst, Limits.prod.map_snd,
-        pathEndpoints, Limits.prod.lift_fst, Limits.prod.lift_snd, Category.assoc,
-        Limits.prod.lift_fst_assoc, Limits.prod.lift_snd_assoc, Category.id_comp]
-      · ext; exact (turns n).source.symm
-      · ext; exact (turns n).target.symm)
-  exact L
+  exact homotopyFiberLift k b (𝟙 X) q (by ext; exact (turns n).source)
+    (by ext; exact (turns n).target)
 private abbrev sheet (n : ℤ) : homotopyFiber k b := sheetMap n PUnit.unit
 private theorem read_sheet (n : ℤ) (t : J) :
     homotopyFiberPath k b (sheet n) (I.homeomorph.symm t) = turns n t := by
   let q : X ⟶ pathObject K := TopCat.const
     ((turns n).toContinuousMap.comp ⟨I.homeomorph, I.homeomorph.continuous⟩)
-  have h : sheetMap n ≫ homotopyFiberPath k b = q := pullback.lift_snd ..
+  have h : sheetMap n ≫ homotopyFiberPath k b = q := homotopyFiberLift_path k b (𝟙 X) q
+    (by ext; exact (turns n).source) (by ext; exact (turns n).target)
   exact (DFunLike.congr_fun (ConcreteCategory.congr_hom h PUnit.unit) _).trans
     (congrArg (turns n) (I.homeomorph.apply_symm_apply t))
 

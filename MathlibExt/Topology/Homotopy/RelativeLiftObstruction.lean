@@ -11,7 +11,7 @@ module
 public import MathlibExt.Topology.Category.TopCat.MappingCone
 public import MathlibExt.Topology.Category.TopCat.HomotopyPullback
 public import MathlibExt.Topology.Homotopy.Cofibration
-import Mathlib.Topology.Order.ProjIcc
+import MathlibExt.Topology.Homotopy.PathDetour
 
 /-!
 # Relative lifts to a homotopy fiber and their mapping-cone obstruction
@@ -33,31 +33,10 @@ universe u
 namespace TopCat.RelativeLift
 variable {A W X K : TopCat.{u}} (i : A ⟶ W) (f : W ⟶ X) (k : X ⟶ K) (b : K)
 
--- The two components and the compact-open path determine a map into the pullback.
-private def assemble {T : TopCat.{u}} (g : T ⟶ X) (q : T ⟶ pathObject K)
-    (h₀ : q ≫ pathEvalZero K = g ≫ k) (h₁ : q ≫ pathEvalOne K = TopCat.const b) :
-    T ⟶ homotopyFiber k b :=
-  pullback.lift (Limits.prod.lift g (isTerminalPUnit.from T)) q (by
-    apply Limits.prod.hom_ext
-    · simpa [pathEndpoints] using h₀.symm
-    · have e : isTerminalPUnit.from T ≫ (TopCat.const b : TopCat.of PUnit ⟶ K) =
-          q ≫ pathEvalOne K := h₁.symm
-      simpa [pathEndpoints] using e)
-
-private theorem assemble_total {T : TopCat.{u}} (g : T ⟶ X) (q : T ⟶ pathObject K) (h₀ h₁) :
-    assemble k b g q h₀ h₁ ≫ homotopyFiberToTotal k b = g := by
-  simp [assemble, homotopyFiberToTotal, homotopyPullbackLeft]
-
-private theorem fiber_ext {T : TopCat.{u}} {g h : T ⟶ homotopyFiber k b}
-    (e : g ≫ homotopyFiberToTotal k b = h ≫ homotopyFiberToTotal k b)
-    (q : g ≫ homotopyFiberPath k b = h ≫ homotopyFiberPath k b) : g = h :=
-  homotopyPullback_hom_ext e (isTerminalPUnit.hom_ext _ _) q
-
 private def coneOfPath {T : TopCat.{u}} (q : T ⟶ pathObject K)
     (h₁ : q ≫ pathEvalOne K = TopCat.const b) : cone T ⟶ K :=
-  pushout.desc (TopCat.ofHom ⟨fun z ↦ q z.1 z.2,
-    continuous_eval.comp ((q.hom.continuous.comp continuous_fst).prodMk continuous_snd)⟩)
-    (TopCat.const b) (by ext t; exact ConcreteCategory.congr_hom h₁ t)
+  pushout.desc (TopCat.ofHom q.hom.uncurry) (TopCat.const b)
+    (by ext t; exact ConcreteCategory.congr_hom h₁ t)
 
 private def pathsOfCone {T : TopCat.{u}} (g : cone T ⟶ K) : T ⟶ pathObject K :=
   TopCat.ofHom (show C(T × TopCat.I, K) from (coneCylinder T ≫ g).hom).curry
@@ -137,23 +116,7 @@ def comparison : mappingCone (Arrow.mk i) ⟶ cone W :=
   pushout.desc (coneBase W) (coneMap i) (coneBase_naturality i).symm
 
 local notation "J" => unitInterval
-private def clip (x : ℝ) : J := Set.projIcc 0 1 zero_le_one x
-private theorem clip_val (x : J) : clip x.val = x := Set.projIcc_val zero_le_one x
-private theorem clip_low {x : ℝ} (h : x ≤ 0) : clip x = 0 := Set.projIcc_of_le_left zero_le_one h
-private theorem clip_high {x : ℝ} (h : 1 ≤ x) : clip x = 1 := Set.projIcc_of_right_le zero_le_one h
-private theorem clip_cont : Continuous clip := continuous_projIcc (h := zero_le_one)
--- Coordinates of the three-side detour: bottom, far side, then top.
-private def u : C(J, J) := ⟨fun t ↦ clip (min (3 * t.val) (3 * (1 - t.val))), by
-  apply clip_cont.comp; fun_prop⟩
-private def v : C(J, J) := ⟨fun t ↦ clip (3 * t.val - 1), by apply clip_cont.comp; fun_prop⟩
-private theorem edge_left (t : J) (ht : t.val ≤ 1 / 2) : v t = 0 ∨ u t = 1 := by
-  by_cases h : 3 * t.val ≤ 1
-  · exact Or.inl (clip_low (by linarith))
-  · exact Or.inr (clip_high (le_min (by linarith) (by linarith)))
-private theorem edge_right (t : J) (ht : 1 / 2 ≤ t.val) : v t = 1 ∨ u t = 1 := by
-  by_cases h : 2 ≤ 3 * t.val
-  · exact Or.inl (clip_high (by linarith))
-  · exact Or.inr (clip_high (le_min (by linarith) (by linarith)))
+open UnitIntervalDetour
 private def clock : C(J, J) := ⟨fun t ↦ ⟨max (u t).val |(v t).val - t.val|,
   le_max_of_le_left (u t).2.1, max_le (u t).2.2 (abs_le.mpr ⟨by linarith [(v t).2.1, t.2.2],
     by linarith [(v t).2.2, t.2.1]⟩)⟩, by fun_prop⟩
@@ -267,9 +230,10 @@ private theorem cone_to_lift (g : cone W ⟶ K) (hf : coneBase W ≫ g = f ≫ k
     ext w; change g (coneCylinder W (w, 1)) = b
     exact (congrArg g (coneCylinder_eq_conePoint_of_snd_eq_one W (w, 1) rfl)).trans
       (ConcreteCategory.congr_hom hb PUnit.unit)
-  let l := assemble k b f q e₀ e₁
-  have hq : l ≫ homotopyFiberPath k b = q := pullback.lift_snd ..
-  refine ⟨l, assemble_total .., cone_ext (fun w t ↦ ?_) ((apex_coneMapOfLift ..).trans hb.symm)⟩
+  let l := homotopyFiberLift k b f q e₀ e₁
+  have hq : l ≫ homotopyFiberPath k b = q := homotopyFiberLift_path ..
+  refine ⟨l, homotopyFiberLift_total ..,
+    cone_ext (fun w t ↦ ?_) ((apex_coneMapOfLift ..).trans hb.symm)⟩
   rw [coneMapOfLift_eval]; exact DFunLike.congr_fun (ConcreteCategory.congr_hom hq w) t
 
 /-- **Relative lifts are exactly extensions of the obstruction across the cone.** Given
@@ -299,7 +263,7 @@ theorem exists_lift_iff_extends (l : A ⟶ homotopyFiber k b)
     have hb : conePoint W ≫ g = TopCat.const b := by
       rw [← conePoint_naturality i, Category.assoc, ha, apex_coneMapOfLift]
     obtain ⟨L, hL, hg'⟩ := cone_to_lift f k b g hw hb
-    refine ⟨L, hL, fiber_ext k b (by rw [Category.assoc, hL, hl]) ?_⟩
+    refine ⟨L, hL, homotopyFiber_hom_ext k b (by rw [Category.assoc, hL, hl]) ?_⟩
     rw [← hg', lift_natural] at ha
     ext a t; exact (coneMapOfLift_eval k b (i ≫ L) a t).symm.trans
       ((ConcreteCategory.congr_hom ha _).trans (coneMapOfLift_eval k b l a t))
@@ -370,9 +334,10 @@ theorem exists_lift_iff_null (S : Set W) (hS : S.HasHomotopyExtensionProperty.{u
         rw [mappingConePoint, Category.assoc]; exact
           (congrArg (conePoint _ ≫ ·) (obstruction_cone j f k b l hl)).trans
             (apex_coneMapOfLift ..)) PUnit.unit
-    let L := assemble k b f q h₀ h₁
-    refine ⟨L, assemble_total .., fiber_ext k b (by rw [Category.assoc, assemble_total, hl]) ?_⟩
-    have hL : L ≫ homotopyFiberPath k b = q := pullback.lift_snd ..
+    let L := homotopyFiberLift k b f q h₀ h₁
+    refine ⟨L, homotopyFiberLift_total ..,
+      homotopyFiber_hom_ext k b (by rw [Category.assoc, homotopyFiberLift_total, hl]) ?_⟩
+    have hL : L ≫ homotopyFiberPath k b = q := homotopyFiberLift_path ..
     rw [Category.assoc, hL]; ext a t; change P a.val (I.homeomorph t) = _; rw [ha]
     change D (0, cyl (a, I.homeomorph.symm (I.homeomorph t))) = _
     rw [I.homeomorph.symm_apply_apply, D.apply_zero]
