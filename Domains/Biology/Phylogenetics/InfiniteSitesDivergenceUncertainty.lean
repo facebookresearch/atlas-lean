@@ -47,8 +47,6 @@ private theorem scaledQuantile {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
     (hc : 0 < c) (hp : p ∈ Ioo (0 : ℝ) 1) :
     cdfQuantile (μ.map (fun ω ↦ c * X ω)) p = c * cdfQuantile (μ.map X) p := by
   have hY : AEMeasurable (fun ω ↦ c * X ω) μ := aemeasurable_const.mul hX
-  letI := (Measure.isProbabilityMeasure_map_iff hX).2 inferInstance
-  letI := (Measure.isProbabilityMeasure_map_iff hY).2 inferInstance
   have hF (x : ℝ) : cdf (μ.map (fun ω ↦ c * X ω)) x = cdf (μ.map X) (x / c) := by
     rw [cdf_eq_real, cdf_eq_real, map_measureReal_apply_of_aemeasurable hY measurableSet_Iic,
       map_measureReal_apply_of_aemeasurable hX measurableSet_Iic]
@@ -131,7 +129,7 @@ theorem strictClock_slope_pos (ν : ProbabilityMeasure ℝ) (h : Continuous (cdf
   have hw : 0 < equalTailedWidth95 ν := by
     refine sub_pos.mpr ((cdfQuantile_monoOn _ hl hu (by norm_num)).lt_of_ne fun he ↦ ?_)
     have hh := congrArg (cdf (ν : Measure ℝ)) he
-    rw [cdf_cdfQuantile_eq_of_continuous _ hl h, cdf_cdfQuantile_eq_of_continuous _ hu h] at hh
+    rw [cdf_cdfQuantile_eq_of_continuous _ h hl, cdf_cdfQuantile_eq_of_continuous _ h hu] at hh
     norm_num at hh
   exact ⟨hw, div_pos hw hm⟩
 

@@ -31,7 +31,7 @@ private theorem twoAges_quantile (p q : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1)
     (hq : q ∈ Ioo (0 : ℝ) 1) :
     cdfQuantile (twoAges p) q = if q ≤ p then 1 else 2 := by
   have hp' := sub_nonneg.mpr hp.2.le
-  letI : IsProbabilityMeasure (twoAges p) := ⟨by
+  let : IsProbabilityMeasure (twoAges p) := ⟨by
     simp [twoAges, Measure.add_apply, Measure.smul_apply, ← ENNReal.ofReal_add hp.1.le hp']⟩
   have hF (x : ℝ) : cdf (twoAges p) x =
       (if 1 ≤ x then p else 0) + (if 2 ≤ x then 1 - p else 0) := by
