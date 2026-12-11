@@ -17,6 +17,11 @@ import Mathlib.Tactic.FinCases
 
 Coordinates $(x,y)$ with $x+y\le n$ index the hexagons on a board of side $n+1$.
 The smaller board indexes upward-pointing triples of mutually adjacent cells on the larger one.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.3, Example 1.2.7 and Theorem 1.2.8, pp. 24–26,
+define Y and prove its filled-board alternative by reduction. The coordinate representation
+of the triangle and the smaller-board indexing are used here.
 -/
 
 @[expose] public section
@@ -25,26 +30,28 @@ namespace MathlibExt.GameTheory.GameOfY
 
 /-- **Cell coordinates for Y.** A hexagon is indexed by two natural coordinates $(x,y)$.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.7 (axial coordinates for its board). -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.7, p. 24, describes cells of a triangular
+Hex board. Pairs of natural numbers are the coordinate convention defined here, not
+coordinates specified in the example. -/
 abbrev Cell := ℕ × ℕ
 
 /-- **Triangular Y board.** The cells on a board of side length $n+1$ are the natural
 coordinate pairs $(x,y)$ satisfying $x+y\le n$.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.7 (axial coordinates for its board). -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.7, p. 24, gives the triangular board. The
+side parameter $n+1$ and coordinate inequality for membership are defined here. -/
 def Inside (n : ℕ) (p : Cell) : Prop := p.1 + p.2 ≤ n
 
 /-- **Closed hexagonal adjacency.** Cells $p,q$ coincide or are hexagonal neighbours when
 the differences of their two coordinates and of their coordinate sums are each at most one in
 absolute value.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.7 (axial coordinates for its board). -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.7, p. 24, uses connected regions of
+hexagonal cells. The closed relation, including equality, and its three coordinate-distance
+tests are defined here. -/
 def Near (p q : Cell) : Prop :=
   p.1 ≤ q.1 + 1 ∧ q.1 ≤ p.1 + 1 ∧ p.2 ≤ q.2 + 1 ∧ q.2 ≤ p.2 + 1 ∧
   p.1 + p.2 ≤ q.1 + q.2 + 1 ∧ q.1 + q.2 ≤ p.1 + p.2 + 1
@@ -54,26 +61,28 @@ private theorem near_symm {p q : Cell} (h : Near p q) : Near q p := by unfold Ne
 /-- **Sides of the Y board.** For side index $s=0,1,2$, respectively, the supporting lines
 are $x=0$, $y=0$, and $x+y=n$.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.7 (axial coordinates for its board). -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.7, p. 24, uses the three sides of the board.
+Their numerical indices and supporting coordinate equations are defined here. -/
 def Side (n : ℕ) (s : Fin 3) (p : Cell) : Prop :=
   if s = 0 then p.1 = 0 else if s = 1 then p.2 = 0 else p.1 + p.2 = n
 
 /-- **Cells of a specified colour.** These are the cells inside the triangle of side $n+1$
 whose colour under $c$ is $b$.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.7 (axial coordinates for its board). -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.7, p. 24, uses monochromatic connected
+regions. The restricted type of cells satisfying the coordinate bound and color test is
+defined here. -/
 abbrev Good (n : ℕ) (c : Cell → Bool) (b : Bool) := {p : Cell // Inside n p ∧ c p = b}
 
 /-- **Monochromatic connection.** Two cells of colour $b$ on the board are connected if a
 finite sequence of neighbouring or equal cells of that colour joins them. The length may be zero.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Example 1.2.7 and proof of Theorem 1.2.8. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Example 1.2.7 and the proof of Theorem 1.2.8, pp. 24–26,
+use chains of same-colored hexagons. The inductive path representation with repeated cells
+and a zero-length path is defined here. -/
 inductive Path {n : ℕ} {c : Cell → Bool} {b : Bool} (u : Good n c b) : Good n c b → Prop where
   | refl : Path u u
   | step {v : Good n c b} (path : Path u v) (w : Good n c b) (edge : Near v.val w.val) : Path u w
@@ -227,9 +236,11 @@ triangular hexagonal board with $n+1$ cells on a side, there is exactly one colo
 contain a connected region meeting all three sides. This is uniqueness of the colour, not of
 a choice of connecting paths or of a witnessing subset of cells.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Theorem 1.2.8. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Theorem 1.2.8, pp. 24–26, gives existence and
+exclusivity of the winning color on a filled triangular board; the proof reduces to one
+cell. The coordinate statement for all side lengths $n+1$ and the common-cell path predicate
+are verified here. -/
 theorem existsUnique_winning_color (n : ℕ) (c : Cell → Bool) : ∃! b, HasY n c b := by
   induction n generalizing c with
   | zero =>
