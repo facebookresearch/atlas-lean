@@ -10,11 +10,13 @@ for expected-utility functions $w_1, \dots, w_I$ and $v_1, \dots, v_J$ with $I \
 
 $$w_i = a_i u + \sum_{j=1}^{J} b_{ij} v_j + c_i \mathbf 1 \qquad \text{for every } i.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Strict separation of a point from a closed convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
 
