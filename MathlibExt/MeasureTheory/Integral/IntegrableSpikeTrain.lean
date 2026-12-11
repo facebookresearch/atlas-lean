@@ -96,8 +96,9 @@ private theorem tent_mass (a : ℕ → ℝ≥0) (n : ℕ) : (∫ x, tent a n x) 
 For nonnegative real heights $a_n$ indexed by $n\ge0$, let $r_n=2^{-n}/(4(1+a_n))$.
 The function at $x\in\mathbb R$ is the sum of $a_n\max(0,1-|x-n|/r_n)$ over all $n$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.10, p. 225; this explicit construction with prescribed heights is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.10, p. 225; this explicit
+construction with prescribed heights is derived here. -/
 noncomputable def integrableSpikeTrain (a : ℕ → ℝ≥0) (x : ℝ) : ℝ := ∑' n, tent a n x
 
 /-- **Continuity and integrability of a spike train with prescribed heights.**
@@ -105,8 +106,9 @@ For any nonnegative real sequence $a_n$, the triangular spike train is continuou
 and Lebesgue integrable on $\mathbb R$. Its values at $n$ and $n+1/2$ are $a_n$ and zero,
 respectively, for every natural number $n$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.10, p. 225; the result for arbitrary prescribed integer heights is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.10, p. 225; the result for
+arbitrary prescribed real heights at integer indices is derived here. -/
 theorem integrableSpikeTrain_spec (a : ℕ → ℝ≥0) :
     Continuous (integrableSpikeTrain a) ∧ (∀ x, 0 ≤ integrableSpikeTrain a x) ∧
     Integrable (integrableSpikeTrain a) ∧
@@ -169,8 +171,9 @@ There exists a continuous nonnegative real function which is unbounded above on 
 and has no finite limit at infinity, yet whose integrals from zero to $b$ tend to a finite
 real number as $b\to\infty$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
-Exercise 5.5.10, p. 225; the witness is continuous and nonnegative on the entire real line. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.10, p. 225; continuity and
+nonnegativity on the entire real line are derived here for this witness. -/
 theorem exists_unbounded_continuous_finite_improper_integral :
     ∃ f : ℝ → ℝ, Continuous f ∧ (∀ x, 0 ≤ f x) ∧ ¬ BddAbove (f '' Ici 0) ∧
       (¬ ∃ L : ℝ, Tendsto f atTop (𝓝 L)) ∧
