@@ -211,14 +211,21 @@ theorem R0_eq_abs_Rc (P : Parameters) (ha : P.a ≠ 0) (hq : P.q ≠ 0) (hs : P.
       (transferMatrix P) = |Rc P| := by
   let K := infectionMatrix P * (transferMatrix P)⁻¹
   have hK := nextGeneration_eq P ha hq hs hi hj
+  have entry (n m : Fin 5) : K.map (algebraMap ℝ ℂ) n m =
+      if n = 0 then ((![Rc P, P.β * P.quarantineWeight, P.β * (P.rA / P.s),
+        P.β * P.symptomaticWeight, P.β * (P.rJ / P.j)] m : ℝ) : ℂ) else 0 := by
+    change ((K n m : ℝ) : ℂ) = _
+    dsimp only [K]
+    rw [hK]
+    by_cases hn : n = 0 <;> simp [hn]
   have htri : (K.map (algebraMap ℝ ℂ)).IsUpperTriangular := by
     intro n m hmn
     have hn : n ≠ 0 := fun h => by subst n; exact Fin.not_lt_zero _ hmn
-    simp [K, hK, Matrix.map_apply, hn]
+    rw [entry, if_neg hn]
   have hchar : (K.map (algebraMap ℝ ℂ)).charpoly =
       (Polynomial.X - Polynomial.C (Rc P : ℂ)) * Polynomial.X ^ 4 := by
     rw [Matrix.charpoly_of_isUpperTriangular _ htri]
-    simp [K, hK, Matrix.map_apply, Fin.prod_univ_succ, pow_succ, mul_assoc]
+    simp [entry, Fin.prod_univ_succ, pow_succ, mul_assoc]
   have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {0, (Rc P : ℂ)} := by
     ext z
     rw [Matrix.mem_spectrum_iff_isRoot_charpoly, hchar]
@@ -291,8 +298,7 @@ theorem hasDerivAt_Rc_isolation (P : Parameters) (hi : P.i ≠ 0) (hj : P.j ≠ 
   rw [show (P.σ₃ + P.μ) * (P.rJ / P.j) - 1 =
       (P.σ₃ + P.μ) / P.j * (P.rJ - isolationThreshold P) by
     unfold isolationThreshold
-    field_simp
-    ring]
+    field_simp]
   ring
 
 private theorem sign_trichotomy (c x t : ℝ) (hc : 0 < c) :
