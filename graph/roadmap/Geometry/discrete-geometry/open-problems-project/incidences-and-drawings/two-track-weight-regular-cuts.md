@@ -12,7 +12,7 @@ The edge condition matters: an edgeless graph is weight regular with common weig
 ## Proof depends on
 
 - [Sign invariance and isolation at a zero coordinate](two-track-gap-matching-bound.md), together with continuity of the gap weights, give the required symmetries and continuity for the adjacent differences of signed vertex weights on each side.
-- [Ramos's product-of-spheres zero theorem](https://link.springer.com/content/pdf/10.1007/PL00009315.pdf#page=8) (Kaiser, Theorem 3.2). For the two blocks of $n$ adjacent differences, flipping one sphere vector negates its own block and preserves the other. The generalized permanent is one, so the differences have a common zero. There the incident weights agree within each side; their sum on either side is the total edge weight, so the two common weights also agree.
+- Ramos's product-of-spheres zero theorem (Kaiser, Theorem 3.2). For the two blocks of $n$ adjacent differences, flipping one sphere vector negates its own block and preserves the other. The generalized permanent is one, so the differences have a common zero. There the incident weights agree within each side; their sum on either side is the total edge weight, so the two common weights also agree.
 
 ## Sources
 
