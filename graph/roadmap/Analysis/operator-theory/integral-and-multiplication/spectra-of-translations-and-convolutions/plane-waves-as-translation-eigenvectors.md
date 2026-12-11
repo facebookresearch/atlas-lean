@@ -20,4 +20,4 @@ Thus the eigenvector equality here is in the continuous dual of Schwartz space.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=27), §11.9, plane-wave identity at the foot of printed p. 313 and its eigenvector interpretation on p. 314; §11.3, Example 11.16, p. 297, for the action on tests.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §11.9, pp. 313–314](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=27), for the plane-wave identity and its interpretation in the tempered dual; [§11.2, Example 11.6, (11.7), p. 292](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=6), for the regular distribution pairing, and [§11.3, Example 11.16, p. 297](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=11), for translation by duality.
