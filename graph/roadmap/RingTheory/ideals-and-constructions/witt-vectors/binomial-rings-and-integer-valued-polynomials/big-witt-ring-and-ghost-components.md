@@ -1,0 +1,33 @@
+# The big Witt ring determined by its ghost polynomials
+
+Fix a subset $S$ of the positive integers closed under taking positive divisors. For a commutative ring $A$ with identity, use $A^S$ as the set of Witt coordinates, with maps of coefficient rings acting coordinate by coordinate. There is exactly one functorial choice of ring structures $W_S(A)$ on these sets for which the ghost map to the componentwise ring $A^S$ is a natural ring homomorphism. Its $m$th component is
+
+$$
+w_m(a)=\sum_{d\mid m}d\,a_d^{m/d}\qquad(m\in S).
+$$
+
+The untruncated big Witt ring $W(A)$ uses all positive integers for $S$.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+
+## Proof depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Torsion-free abelian group](../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+
+## Expansion
+
+The proof constructs universal addition, multiplication and negation polynomials from the ghost-image congruences over a torsion-free polynomial ring, and then specializes them to arbitrary rings (Hesselholt, Lemma 1.1 and Proposition 1.2, pp. 5–6).
+
+## Related results
+
+- [Ghost data compatible with a Frobenius lift come from a Witt vector](../exists-forall-ghost-component-eq-of-sub.md)
+
+## Sources
+
+- L. Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1, §1, definition of truncation sets and ghost map, p. 5; Proposition 1.2 and proof, p. 6.

@@ -1,0 +1,22 @@
+# Integer identities transfer to commutative binomial rings
+
+Consider two finite expressions in finitely many variables, built using $0,1$, addition, negation, multiplication and the unary operations $x\mapsto\binom{x}{n}$ for nonnegative integers $n$. If the expressions agree for every integer substitution, then they agree for every substitution in every commutative binomial ring with identity.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Binomial structure from rising factorials](binomial-structure.md)
+- [The binomial coefficient operation on a binomial structure](binomial-coefficient-operation.md)
+
+## Proof depends on
+
+- [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
+- [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
+
+## Expansion
+
+The proof uses detection of the zero rational polynomial by all integer substitutions and the identification of the free binomial ring with integer-valued polynomials (Xantcha, §3, Theorems 4–5, p. 10).
+
+## Sources
+
+- Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, the term algebra on p. 9 and Theorem 5 with proof on p. 10.
