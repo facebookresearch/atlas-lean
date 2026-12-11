@@ -27,7 +27,10 @@ information is measured in nats. The supporting-score comparison also holds when
 competitors have the same unnormalized positive input marginal.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §26.2, Theorem 26.4, (26.6), pp. 512–513, for a positive finite candidate.
+of August 16, 2024, §26.2, Theorem 26.4, (26.6), pp. 512–513, gives the supporting-score
+criterion for probability laws. With a strictly positive finite candidate its domination and
+finiteness conditions hold. This formalization also proves the comparison for a common
+unnormalized input marginal.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem distortion_supporting_score {X Y : Type*} [Fintype X] [Nonempty X] [Fintype Y]
     (p : X → ℝ) (hp : ∀ x, 0 < p x) (d J : X → Y → ℝ) (pos : ∀ x y, 0 < J x y)
