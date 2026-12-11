@@ -36,19 +36,11 @@ $$
 \mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2} \qquad (5.2)
 $$
 
-for all $j \ne i$." As printed, the "only if" direction fails: the example in the Expansion has a single-patch ESS with equality in (5.2). Its proof argues only that direction, with the strict inequality (Appendix D).
+for all $j \ne i$." As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
 
 ## Expansion
 
-(derived, not stated in the source) For fixed resident $\alpha$, $\beta \mapsto \mathcal I(\alpha,\beta)$ is a strictly concave quadratic on the simplex vanishing at $\beta = \alpha$. So $\alpha$ is an ESS iff it is the strict maximizer of this function over $\Delta_n$, and the Karush–Kuhn–Tucker conditions give the equations on the support (equality of the gradient across used patches) and inequalities off the support. Positive definiteness of $\Sigma$ gives the strict concavity, which makes the KKT conditions sufficient when all patches are used. For a single-patch strategy the gradient condition reduces to pairwise inequalities between patches.
-
-(derived, not stated in the source) With $n = 2$, $\mu = (1, -1/2)$, $\kappa = (1, 1)$ and $\Sigma = I$, the single-patch strategy $e_1$ persists ($\mu_1 - \sigma_{11}/2 = 1/2 > 0$), and for $\beta = (1 - t, t)$, $0 < t \le 1$,
-
-$$
-\mathcal I(e_1, \beta) = \Big(\frac12 - \frac t2 - t^2\Big) - (1 - t)\,\frac12 = -t^2 < 0,
-$$
-
-so $e_1$ is an ESS. Yet $\mu_2 - \sigma_{22}/2 = -1 = -\sigma_{22}/2 + \sigma_{12} - \sigma_{11}/2$: the pairwise inequality for $j = 2$ holds with equality, not strictly.
+The source's proof of Theorem 5.1 (Appendix D, pp. 27–28) gives this: positive definiteness of $\Sigma$ makes $\beta \mapsto \mathcal I(\alpha,\beta)$ strictly concave, so, by the method of Lagrange multipliers, a persisting strategy that uses every patch is an ESS exactly when the partial derivatives $\partial \mathcal I/\partial \beta_i$ at $\beta = \alpha$ are equal across the patches, which gives the equations of item 1; a support of at least two patches is handled in the same way on the corresponding face of the simplex.
 
 ## Sources
 
