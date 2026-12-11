@@ -446,57 +446,6 @@ private theorem bridge_positive_mass :
     linarith
   linarith [(abs_le.mp (h.trans ht)).1]
 
-/-- On the positive half-line with `w(x)=x` and standard deviation one, two steps need not
-agree with one step at standard deviation `√2`. At the positive start and endpoint `1/16`,
-the two-step density is strictly smaller. Extending the weight by zero on the nonpositive
-half-line implements both the restricted normalizer and the restricted intermediate integral.
-This explicit witness refutes the specified rescaling. The rounded comparison at `y=1/2, x=1`
-is a separate numerical illustration; it is not the witness in this theorem.
-
-Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14) for the model and
-Appendix A, equations (24)–(28) for the full-line calculation. This half-line counterexample
-is derived here, not asserted by that calculation.
-https://doi.org/10.1007/s00285-016-1005-5. -/
-theorem positive_half_line_witness :
-    successive (step (fun z : ℝ => max z 0) 1) 1 (1/16) (1/16) <
-      step (fun z : ℝ => max z 0) 2 (1/16) (1/16) := by
-  let y : ℝ := 1/16
-  have hy : 0 < y := by norm_num [y]
-  have hw : 0 < positivePart y := hy.trans_le (le_max_left ..)
-  have hZ (v : ℝ≥0) := hw.trans_le (positivePart_le_mean y v)
-  let μ := gaussianReal y (1/2)
-  let r (z : ℝ) := positivePart z / normalizer positivePart 1 z
-  have hr {z : ℝ} : 0 ≤ r z := div_nonneg (le_max_right ..)
-    ((le_max_right ..).trans (positivePart_le_mean z 1))
-  have hI : ∫ z, r z ∂μ ≤ μ.real (Set.Ioi 0) := by
-    rw [← integral_indicator_one (μ := μ) measurableSet_Ioi]
-    refine integral_mono_of_nonneg (.of_forall fun _ => hr)
-      ((integrable_const (1 : ℝ)).indicator measurableSet_Ioi) (.of_forall fun z => ?_)
-    by_cases hz : 0 < z
-    · rw [Set.indicator_of_mem hz, Pi.one_apply]
-      exact (div_le_one (hz.trans_le ((le_max_left ..).trans (positivePart_le_mean z 1)))).2
-        (positivePart_le_mean z 1)
-    · have hz' : z ∉ Set.Ioi (0 : ℝ) := hz
-      rw [Set.indicator_of_notMem hz']
-      simp [r, positivePart, max_eq_right (le_of_not_gt hz)]
-  have he := density_ratio (w := positivePart) (v := 1) one_ne_zero y y hw.ne'
-    (hZ 1).ne' (hZ _).ne'
-  norm_num [← two_mul] at he
-  change successive (step positivePart 1) 1 y y / step positivePart 2 y y =
-    _ * ∫ z, r z ∂μ at he
-  have hQ : normalizer positivePart 2 y / normalizer positivePart 1 y ≤ 3/2 := by
-    apply (div_le_iff₀ (hZ 1)).2
-    exact (positivePart_normalizer_two hy.le).trans (mul_le_mul_of_nonneg_right
-      (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩) (hZ 1).le)
-  have hcoarse : 0 < step positivePart 2 y y :=
-    div_pos (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) hw) (hZ 2)
-  change successive (step positivePart 1) 1 y y < step positivePart 2 y y
-  apply (div_lt_one hcoarse).mp
-  rw [he]
-  refine lt_of_le_of_lt (mul_le_mul hQ (hI.trans bridge_positive_mass)
-    (integral_nonneg fun _ => hr) (by norm_num)) ?_
-  norm_num
-
 private noncomputable def retention (z : ℝ) := positivePart z / normalizer positivePart 1 z
 
 private noncomputable def bridgeMean (m : ℝ) := ∫ z, retention z ∂gaussianReal m (1/2)
@@ -518,6 +467,7 @@ private theorem retention_atTop : Tendsto retention atTop (𝓝 1) := by
       apply integral_mono ((hi.add (integrable_const y)).pos_part)
         ((integrable_const y).add hi.pos_part)
       intro z
+      change max (z + y) 0 ≤ y + max z 0
       apply max_le
       · linarith [le_max_left z 0]
       · linarith [le_max_right z 0]
@@ -553,7 +503,8 @@ private theorem bridgeMean_atTop : Tendsto bridgeMean atTop (𝓝 1) := by
     (F := fun m z => retention (z + m)) (f := fun _ => (1 : ℝ)) (fun _ => (1 : ℝ))
     (.of_forall fun m => (hm.comp (measurable_id.add_const m)).aestronglyMeasurable)
     (.of_forall fun m => .of_forall fun z => by
-      simpa only [Real.norm_eq_abs, abs_of_nonneg (retention_mem _).1] using (retention_mem (z+m)).2)
+      simpa only [Real.norm_eq_abs, abs_of_nonneg (retention_mem _).1] using
+        (retention_mem (z + m)).2)
     (integrable_const _) (.of_forall fun z => retention_atTop.comp
       (tendsto_atTop_add_const_left _ z tendsto_id))
   simpa using h
@@ -566,21 +517,58 @@ private theorem bridgeMean_small : bridgeMean (1/16) ≤ 5/8 := by
   apply Filter.Eventually.of_forall
   intro z
   by_cases hz : z ∈ Set.Ioi (0 : ℝ)
-  · rw [Set.indicator_of_mem hz, Pi.one_apply]; exact (retention_mem _).2
+  · rw [Set.indicator_of_mem hz]; exact (retention_mem _).2
   · rw [Set.indicator_of_notMem hz]
     simp [retention, positivePart, max_eq_right (le_of_not_gt hz)]
+
+/-- On the positive half-line with `w(x)=x` and standard deviation one, two steps need not
+agree with one step at standard deviation `√2`. At the positive start and endpoint `1/16`,
+the two-step density is strictly smaller. Extending the weight by zero on the nonpositive
+half-line implements both the restricted normalizer and the restricted intermediate integral.
+This explicit witness refutes the specified rescaling. The rounded comparison at `y=1/2, x=1`
+is a separate numerical illustration; it is not the witness in this theorem.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14) for the model and
+Appendix A, equations (24)–(28) for the full-line calculation. This half-line counterexample
+is derived here, not asserted by that calculation.
+https://doi.org/10.1007/s00285-016-1005-5. -/
+theorem positive_half_line_witness :
+    successive (step (fun z : ℝ => max z 0) 1) 1 (1/16) (1/16) <
+      step (fun z : ℝ => max z 0) 2 (1/16) (1/16) := by
+  let y : ℝ := 1/16
+  have hy : 0 < y := by norm_num [y]
+  have hw : 0 < positivePart y := hy.trans_le (le_max_left ..)
+  have hZ (v : ℝ≥0) := hw.trans_le (positivePart_le_mean y v)
+  have he := density_ratio (w := positivePart) (v := 1) one_ne_zero y y hw.ne'
+    (hZ 1).ne' (hZ _).ne'
+  norm_num [← two_mul] at he
+  change successive (step positivePart 1) 1 y y / step positivePart 2 y y =
+    _ * bridgeMean y at he
+  have hQ : normalizer positivePart 2 y / normalizer positivePart 1 y ≤ 3/2 := by
+    apply (div_le_iff₀ (hZ 1)).2
+    exact (positivePart_normalizer_two hy.le).trans (mul_le_mul_of_nonneg_right
+      (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩) (hZ 1).le)
+  have hcoarse : 0 < step positivePart 2 y y :=
+    div_pos (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) hw) (hZ 2)
+  change successive (step positivePart 1) 1 y y < step positivePart 2 y y
+  apply (div_lt_one hcoarse).mp
+  rw [he]
+  refine lt_of_le_of_lt (mul_le_mul hQ bridgeMean_small
+    (integral_nonneg fun z => (retention_mem z).1) (by norm_num)) ?_
+  norm_num
 
 private theorem half_two {y x : ℝ} (hy : 0 < y) (hx : 0 < x) :
     successive (step positivePart 1) 1 y x =
       gaussianPDFReal y 2 x * (x / normalizer positivePart 1 y) * bridgeMean ((x+y)/2) := by
   have hz v := hy.trans_le ((le_max_left y 0).trans (positivePart_le_mean y v))
   have hw : positivePart x = x := max_eq_left hx.le
-  have h := density_ratio (w := positivePart) (v := 1) one_ne_zero y x (hw ▸ hx.ne')
+  have hp₀ : 0 < positivePart x := hw.symm ▸ hx
+  have h := density_ratio (w := positivePart) (v := 1) one_ne_zero y x hp₀.ne'
     (hz 1).ne' (hz _).ne'
   norm_num only [one_add_one_eq_two, NNReal.coe_one, one_mul] at h
   change _ / step positivePart 2 y x = _ * bridgeMean ((x + y) / 2) at h
   have hp : 0 < step positivePart 2 y x := div_pos
-    (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) (hw ▸ hx)) (hz 2)
+    (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) hp₀) (hz 2)
   rw [div_eq_iff hp.ne', step, hw] at h
   rw [h]
   field_simp [(hz 1).ne', (hz 2).ne']
@@ -614,7 +602,7 @@ private theorem bridge_square {v : ℝ≥0} {w : ℝ → ℝ}
   have e := stationary_square v w s d
   rw [← h s hs s hs, ← h (s+d) ht (s+d) ht, ← h s hs (s+d) ht, ← h (s+d) ht s hs,
     half_two hs hs, half_two ht ht, half_two hs ht, half_two ht hs,
-    pdf_diag, pdf_diag, pdf_right, pdf_left] at e
+    pdf_diag 2 s, pdf_diag 2 (s+d), pdf_right 2 s d, pdf_left 2 s d] at e
   rw [show (s+s)/2 = s by ring, show ((s+d)+(s+d))/2 = s+d by ring,
     show ((s+d)+s)/2 = s+d/2 by ring, show (s+(s+d))/2 = s+d/2 by ring] at e
   apply mul_right_cancel₀ (mul_ne_zero (div_ne_zero hs.ne' z₁.ne') (div_ne_zero ht.ne' z₂.ne'))
