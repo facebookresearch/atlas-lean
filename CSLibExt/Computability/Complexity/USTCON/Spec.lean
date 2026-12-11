@@ -17,10 +17,12 @@ import Mathlib.Data.List.GetD
 /-!
 # Undirected s-t connectivity: the problem and its dart graph
 
-The first step of O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Article
-17, Section 3 (also STOC 2005): turn an instance of undirected `s`-`t` connectivity into a regular
-graph given by a rotation map, with a loop at every vertex, whose connected components reflect
-those of the instance.
+The preprocessing step of O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008),
+Article 17, proof of Theorem 4.1 (Section 4; also STOC 2005), in a variant: turn an instance of
+undirected `s`-`t` connectivity into a regular graph given by a rotation map, with a loop at every
+vertex, whose connected components reflect those of the instance. Reingold uses the vertices
+`[N] × [N]`, replaces each vertex by a cycle of length `N` and adds self-loops; here the vertices
+are the darts (edge ends) of the edge list.
 
 An instance is a tuple `(n, E, s, t)` of a vertex count `n`, a list `E` of pairs of natural
 numbers (the edges; pairs with an end `≥ n` are ignored) and two vertices `s`, `t`.
@@ -40,8 +42,8 @@ numbers (the edges; pairs with an end `≥ n` are ignored) and two vertices `s`,
   `ustconSpec_iff_firstDart` may take the first valid dart of value `s` as the start.
 
 Reachability is the existence of a list of labels whose walk (`walkEnd`) joins the two vertices.
-The next and previous darts of a value join all valid darts of that value in one path; Reingold
-uses a cycle instead, which gives the same components.
+The next and previous darts of a value join all valid darts of that value in one path, where
+Reingold's construction uses a cycle; the components are the same.
 -/
 
 @[expose] public section
@@ -426,10 +428,11 @@ theorem dartStep_dartStep (a b : L) (k : ℕ) (l : L × L) :
 variable (n E) in
 /-- **The dart graph of an instance.** For an instance with edge list $E$ and vertex bound $n$ and
 two labels $a, b \in L$, the rotation map on the darts `Fin (2 * E.length)` with labels $L \times L$
-given by `dartStep n E a b`: at a valid dart, label $(a, a)$ follows the edge to the partner dart,
-labels $(a, b)$ and $(b, a)$ move to the next and the previous valid dart of the same value,
-returning the label $(b, a)$, respectively $(a, b)$ (a loop when there is none), and every other
-label is a loop; at an invalid dart every label is a loop. -/
+given by `dartStep n E a b`. For $a \ne b$: at a valid dart, label $(a, a)$ follows the edge to the
+partner dart, labels $(a, b)$ and $(b, a)$ move to the next and the previous valid dart of the same
+value, returning the label $(b, a)$, respectively $(a, b)$ (a loop when there is none), and every
+other label is a loop; at an invalid dart every label is a loop. (For $a = b$ only the partner
+label $(a, a)$ moves, as `dartStep` tests $(a, a)$ first.) -/
 def dartGraph (a b : L) : RotationMap (Fin (2 * E.length)) (L × L) where
   rot p := (⟨(dartStep n E a b p.1 p.2).1, dartStep_fst_lt a b p.1.2 p.2⟩,
     (dartStep n E a b p.1 p.2).2)

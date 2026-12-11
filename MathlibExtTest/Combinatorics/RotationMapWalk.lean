@@ -32,11 +32,11 @@ example : cycle5.walkEnd 3 (cycle5.walkBack 0 [false, false, false]) = 0 := by
 example (v : Fin 5) : cycle5.Reachable v 0 :=
   Reachable.symm ⟨List.replicate v.val false, by revert v; decide⟩
 
-/-- The whole vertex set is closed, and the restriction to a reachability class is connected. -/
-theorem cycle5_isClosed_univ : cycle5.IsClosed Set.univ := fun _ _ _ => trivial
+/-- The whole vertex set is invariant, and the restriction to a reachability class is connected. -/
+theorem cycle5_isInvariant_univ : cycle5.IsInvariant Set.univ := fun _ _ _ => trivial
 
 example (a b : {v : Fin 5 | cycle5.Reachable 0 v}) :
-    (cycle5.restrict _ (cycle5.isClosed_setOf_reachable 0)).Reachable a b :=
+    (cycle5.restrict _ (cycle5.isInvariant_setOf_reachable 0)).Reachable a b :=
   reachable_restrict_setOf_reachable _ _ a b
 
 /-- A walk of length `2` in the square of the `5`-cycle projects to a walk of length `4`. -/
@@ -51,7 +51,33 @@ example : (cycle5.mapVertices (Equiv.refl _)).IsNDLambdaGraph 1 :=
   (isNDLambdaGraph_one cycle5).mapVertices _
 
 /-- Squaring the restriction to the whole vertex set. -/
-example : (cycle5.square.restrict Set.univ cycle5_isClosed_univ.square).IsNDLambdaGraph (1 ^ 2) :=
-  IsNDLambdaGraph.restrict_square (hS := cycle5_isClosed_univ) (isNDLambdaGraph_one _)
+example :
+    (cycle5.square.restrict Set.univ cycle5_isInvariant_univ.square).IsNDLambdaGraph (1 ^ 2) :=
+  IsNDLambdaGraph.restrict_square (hS := cycle5_isInvariant_univ) (isNDLambdaGraph_one _)
+
+/-- Walks in a relabelling are walks in `G` with the labels renamed back. -/
+example : (cycle5.relabel (Equiv.swap true false)).walkEnd 0 [true, true] =
+    cycle5.walkEnd 0 [false, false] := by
+  rw [walkEnd_relabel]
+  decide
+
+/-- A walk in the zig-zag product projects to a walk of the same length in the big graph. -/
+example : ∃ ms : List Bool, ms.length = 1 ∧
+    cycle5.walkEnd 0 ms = ((cycle5.zigzag swap2).walkEnd (0, false) [((), ())]).1 :=
+  cycle5.exists_walkEnd_fst_of_zigzag swap2 (0, false) [((), ())]
+
+open scoped Classical in
+/-- The zig-zag bound for the restriction to the clouds over an invariant set. -/
+example : ((cycle5.zigzag swap2).restrict {p | p.1 ∈ (Set.univ : Set (Fin 5))}
+    (cycle5_isInvariant_univ.zigzag swap2)).IsNDLambdaGraph (1 + 1 + 1 ^ 2) :=
+  IsNDLambdaGraph.restrict_zigzag (hS := cycle5_isInvariant_univ) (isNDLambdaGraph_one _)
+    (isNDLambdaGraph_one swap2)
+
+open scoped Classical in
+/-- The spectral-gap form of the zig-zag bound for the same restriction. -/
+example : ((cycle5.zigzag swap2).restrict {p | p.1 ∈ (Set.univ : Set (Fin 5))}
+    (cycle5_isInvariant_univ.zigzag swap2)).IsNDLambdaGraph (1 - (1 - 1) * (1 - 1) ^ 2) :=
+  IsNDLambdaGraph.restrict_zigzag_gap (hS := cycle5_isInvariant_univ) (isNDLambdaGraph_one _)
+    (isNDLambdaGraph_one swap2) le_rfl
 
 end MathlibExtTest.Combinatorics.RotationMapWalk

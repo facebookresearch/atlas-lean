@@ -15,13 +15,15 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!
-# Reingold's transformation
+# A variant of Reingold's transformation
 
-O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Article 17, Section 3:
-starting from a regular graph `G₀` and a small expander `H`, the graphs
-`G_{i+1} = (G_i)² ⓩ H` (Definition 3.1 with the squared graph relabelled so that its labels are the
-vertices of `H`) have the same connectivity as `G₀` and, after logarithmically many levels, every
-connected component becomes an expander (Theorem 3.3).
+O. Reingold, *Undirected connectivity in log-space*, J. ACM 55 (2008), Article 17, Section 3,
+turns a regular graph into an expander on each connected component by logarithmically many
+levels of `G_i = (G_{i-1} ⓩ H)^8` with a `(D^16, D, 1/2)`-graph `H` (Definition 3.1, Lemmas 3.2
+and 3.3). This file uses instead the recursion `G_{i+1} = (G_i)² ⓩ H` of O. Reingold, S. Vadhan
+and A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree expanders*,
+Ann. of Math. 155 (2002) 157-187, Section 1.2 (`zigzagFamily`), started from an arbitrary graph
+`G₀` instead of `H²`, with a `(|L|⁴, |L|, μ)`-graph `H`, `μ ≤ 1/16`.
 
 For `G₀ : RotationMap V (L × L)`, `H : RotationMap K L` and a bijection
 `e : (L × L) × (L × L) ≃ K`, `reingoldFamily G₀ H e t` is the rotation map on
@@ -32,9 +34,12 @@ For `G₀ : RotationMap V (L × L)`, `H : RotationMap K L` and a bijection
   (`ReingoldVertex.base`), so `G_t` never joins vertices over different components of `G₀`.
 * `IsHom` (rotation maps related by a vertex map that commutes with the rotations) is preserved by
   squaring, relabelling and the zig-zag product, hence by the whole family
-  (`isHom_reingoldFamily`); walks are mapped label by label (`IsHom.walkEnd`). This transfers
-  walks from the family built on a closed piece of `G₀` (such as a connected component) to the
-  family built on `G₀`.
+  (`isHom_reingoldFamily`); walks are mapped label by label (`IsHom.walkEnd`). The inclusion of a
+  set of vertices closed under the rotation map (such as a connected component) is such a map, so
+  walks transfer from the family built on that set to the family built on `G₀`; compare
+  Reingold's Lemma 3.3 (the transformation acts on each connected component separately).
+* `heq_reingoldFamily_square`: started from `H²`, the family is `zigzagFamily H e`, on the vertex
+  types `ReingoldVertex K K t = ZigZagFamilyVertex K t`.
 * `isNDLambdaGraph_reingoldFamily_gap`: if `H` is a `(|K|, |L|, μ)`-graph with `μ ≤ 1/16` and
   `G₀` has spectral gap `g ≥ 0`, then `G_t` has spectral gap at least `min (1/2, (6/5)^t g)`;
   `isNDLambdaGraph_reingoldFamily_half`: if `g ≥ 1 / N`, then `G_t` is a `(·, ·, 1/2)`-graph for
@@ -43,9 +48,10 @@ For `G₀ : RotationMap V (L × L)`, `H : RotationMap K L` and a bijection
   component of `G₀` are joined in `G_t`, for `t ≥ 4 ⌈log₂ (2 |L|² |V|²)⌉`, by walks of every length
   `m` with `|V| |K|^t < 2^m`, between the vertices whose components in `K` are all equal.
 
-Reingold proves a gap of `min(1/18, 3g/2)` with the sharper zig-zag analysis of his Theorem 2.4;
-here the basic spectral-gap form `IsNDLambdaGraph.zigzag_gap` gives the factor
-`(2 - g)(1 - μ)² ≥ 6/5`.
+The gap recursion is this file's own: one level maps a spectral gap `γ ≤ 1/2` to at least
+`γ (2 - γ)(1 - μ)² ≥ (6/5) γ`, by squaring and the spectral-gap form `IsNDLambdaGraph.zigzag_gap`
+of the zig-zag theorem. Reingold's Lemma 3.2 instead shows `λ(G_i) ≤ max(λ(G_{i-1})², 1/2)` for his
+eighth powers.
 -/
 
 @[expose] public section
@@ -60,8 +66,7 @@ variable {V V' K L L' : Type*}
 
 /-- **Morphism of rotation maps.** A map `f` from the vertices of `G'` to those of `G` is a
 morphism when following any label from `f v` in `G` leads to `f w` with the label `j`, where
-`(w, j)` is the result of following the same label from `v` in `G'`. The inclusion of a set of
-vertices closed under the rotation map is one. -/
+`(w, j)` is the result of following the same label from `v` in `G'`. -/
 def IsHom (G' : RotationMap V' L) (G : RotationMap V L) (f : V' → V) : Prop :=
   ∀ v l, G.rot (f v, l) = (f (G'.rot (v, l)).1, (G'.rot (v, l)).2)
 
@@ -102,37 +107,37 @@ section Family
 
 variable {V V' K : Type u}
 
-/-- **Vertex types of Reingold's family.** `ReingoldVertex V K t` is `V` for `t = 0` and
+/-- **Vertex types of the family.** `ReingoldVertex V K t` is `V` for `t = 0` and
 `ReingoldVertex V K t × K` for `t + 1`: a vertex of `V` followed by `t` vertices of `K`. -/
 def ReingoldVertex (V K : Type u) : ℕ → Type u
   | 0 => V
   | t + 1 => ReingoldVertex V K t × K
 
-/-- The finite-type structure on the vertex types of Reingold's family. -/
+/-- The finite-type structure on the vertex types of the family. -/
 instance ReingoldVertex.instFintype [Fintype V] [Fintype K] :
     ∀ t, Fintype (ReingoldVertex V K t)
   | 0 => inferInstanceAs (Fintype V)
   | t + 1 => @instFintypeProd _ _ (ReingoldVertex.instFintype t) _
 
-/-- Decidable equality on the vertex types of Reingold's family. -/
+/-- Decidable equality on the vertex types of the family. -/
 instance ReingoldVertex.instDecidableEq [DecidableEq V] [DecidableEq K] :
     ∀ t, DecidableEq (ReingoldVertex V K t)
   | 0 => inferInstanceAs (DecidableEq V)
   | t + 1 => @instDecidableEqProd _ _ (ReingoldVertex.instDecidableEq t) _
 
-/-- **Base vertex.** The component in `V` of a vertex of `ReingoldVertex V K t`. -/
+/-- **Base vertex.** The coordinate in `V` of a vertex of `ReingoldVertex V K t`. -/
 def ReingoldVertex.base : (t : ℕ) → ReingoldVertex V K t → V
   | 0, v => v
   | t + 1, x => ReingoldVertex.base t x.1
 
-/-- **Maps of base vertices.** A map `f : V' → V` applied to the base component of a vertex of
-`ReingoldVertex V' K t`, the components in `K` kept. -/
+/-- **Maps of base vertices.** A map `f : V' → V` applied to the base coordinate of a vertex of
+`ReingoldVertex V' K t`, the coordinates in `K` kept. -/
 def ReingoldVertex.map (f : V' → V) : (t : ℕ) → ReingoldVertex V' K t → ReingoldVertex V K t
   | 0, v => f v
   | t + 1, x => Prod.map (ReingoldVertex.map f t) id x
 
 /-- **Vertex with constant digits.** The vertex of `ReingoldVertex V K t` with base `v` and every
-component in `K` equal to `k`. -/
+coordinate in `K` equal to `k`. -/
 def ReingoldVertex.mk (v : V) (k : K) : (t : ℕ) → ReingoldVertex V K t
   | 0 => v
   | t + 1 => (ReingoldVertex.mk v k t, k)
@@ -154,7 +159,7 @@ theorem ReingoldVertex.map_mk (f : V' → V) (v : V') (k : K) (t : ℕ) :
     rw [ih]
     rfl
 
-/-- **Number of vertices of Reingold's family.** -/
+/-- **Number of vertices of the family.** -/
 theorem card_reingoldVertex [Fintype V] [Fintype K] (t : ℕ) :
     Fintype.card (ReingoldVertex V K t) = Fintype.card V * Fintype.card K ^ t := by
   induction t with
@@ -164,19 +169,42 @@ theorem card_reingoldVertex [Fintype V] [Fintype K] (t : ℕ) :
     rw [Fintype.card_prod, ih]
     ring
 
-/-- **Reingold's family.** For a rotation map `G₀` on `V` with labels `L × L`, a rotation map
-`H` on `K` with labels `L` and a bijection `e : (L × L) × (L × L) ≃ K`, the rotation maps
-`G_0 = G₀` and `G_{t+1} = ((G_t)².relabel e) ⓩ H` on `ReingoldVertex V K t`, each with labels
-`L × L` (O. Reingold, J. ACM 55 (2008), Article 17, Definition 3.1, with the squaring and the
-relabelling of `G_i²` by `e` made explicit). -/
+/-- **A variant of Reingold's transformation.** For a rotation map `G₀` on `V` with labels
+`L × L`, a rotation map `H` on `K` with labels `L` and a bijection `e : (L × L) × (L × L) ≃ K`, the
+rotation maps `G_0 = G₀` and `G_{t+1} = ((G_t)².relabel e) ⓩ H` on `ReingoldVertex V K t`, each with
+labels `L × L`: the recursion of O. Reingold, S. Vadhan and A. Wigderson, Ann. of Math. 155 (2002),
+Section 1.2 (`zigzagFamily`, which starts from `G₀ = H²`), started from an arbitrary `G₀` (compare
+O. Reingold, J. ACM 55 (2008), Article 17, Definition 3.1, which iterates `(G ⓩ H)^8`). -/
 def reingoldFamily (G₀ : RotationMap V (L × L)) (H : RotationMap K L)
     (e : (L × L) × (L × L) ≃ K) : (t : ℕ) → RotationMap (ReingoldVertex V K t) (L × L)
   | 0 => G₀
   | t + 1 => ((reingoldFamily G₀ H e t).square.relabel e).zigzag H
 
+/-- **The vertex types of the zig-zag family.** `ReingoldVertex K K t` and
+`ZigZagFamilyVertex K t` are the same type: `K` followed by `t` further factors `K`. -/
+theorem reingoldVertex_eq_zigzagFamilyVertex (K : Type u) (t : ℕ) :
+    ReingoldVertex K K t = ZigZagFamilyVertex K t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => exact congrArg (· × K) ih
+
+/-- **The zig-zag family is the family started from `H²`.** `reingoldFamily H.square H e t` and
+`zigzagFamily H e t` agree, as rotation maps on the equal types `ReingoldVertex K K t` and
+`ZigZagFamilyVertex K t` (`reingoldVertex_eq_zigzagFamilyVertex`). -/
+theorem heq_reingoldFamily_square (H : RotationMap K L) (e : (L × L) × (L × L) ≃ K) (t : ℕ) :
+    HEq (reingoldFamily H.square H e t) (zigzagFamily H e t) := by
+  have step : ∀ (V₁ V₂ : Type u), V₁ = V₂ → ∀ (G₁ : RotationMap V₁ (L × L))
+      (G₂ : RotationMap V₂ (L × L)), HEq G₁ G₂ →
+        HEq ((G₁.square.relabel e).zigzag H) ((G₂.square.relabel e).zigzag H) := by
+    rintro V₁ V₂ rfl G₁ G₂ h
+    rw [eq_of_heq h]
+  induction t with
+  | zero => exact HEq.rfl
+  | succ t ih => exact step _ _ (reingoldVertex_eq_zigzagFamilyVertex K t) _ _ ih
+
 variable {G₀ : RotationMap V (L × L)} {H : RotationMap K L} {e : (L × L) × (L × L) ≃ K}
 
-/-- **Walks in Reingold's family project to walks in the base graph.** For every walk in `G_t`
+/-- **Walks of the family project to walks in the base graph.** For every walk in `G_t`
 there is a walk in `G₀` from the base vertex of its start to the base vertex of its end. -/
 theorem exists_walkEnd_base (t : ℕ) (x : ReingoldVertex V K t) (ls : List (L × L)) :
     ∃ ls₀ : List (L × L), G₀.walkEnd (ReingoldVertex.base t x) ls₀ =
@@ -193,7 +221,7 @@ theorem exists_walkEnd_base (t : ℕ) (x : ReingoldVertex V K t) (ls : List (L �
     rw [← h₁, walkEnd_relabel, walkEnd_square]
     exact h₀
 
-/-- **Reingold's family preserves morphisms.** A morphism `f` from `G₀'` to `G₀` gives morphisms
+/-- **The family preserves morphisms.** A morphism `f` from `G₀'` to `G₀` gives morphisms
 `ReingoldVertex.map f t` between the `t`-th graphs of the two families. -/
 theorem isHom_reingoldFamily {G₀' : RotationMap V' (L × L)} {f : V' → V} (h : IsHom G₀' G₀ f)
     (t : ℕ) :
@@ -216,9 +244,10 @@ private theorem gap_step {m μ : ℝ} (hm0 : 0 ≤ m) (hm : m ≤ 1 / 2) (hμ : 
 
 /-- **The spectral gap grows by `6/5` per level until it reaches `1/2`.** If `H` is a
 `(|K|, |L|, μ)`-graph with `μ ≤ 1/16` and `G₀` is a `(|V|, |L|², 1 - g)`-graph with `g ≥ 0`, then
-`G_t` is a `(|V| |K|^t, |L|², 1 - min (1/2, (6/5)^t g))`-graph (compare O. Reingold, J. ACM 55
-(2008), Article 17, Lemma 3.2 and Theorem 3.3, which reach the gap `1/18`; the analysis here uses
-the spectral-gap form of the zig-zag theorem). -/
+`G_t` is a `(|V| |K|^t, |L|², 1 - min (1/2, (6/5)^t g))`-graph. The recursion is this file's own:
+squaring and the spectral-gap form of the zig-zag theorem map a gap `γ ≤ 1/2` to at least
+`γ (2 - γ)(1 - μ)² ≥ (6/5) γ` (compare O. Reingold, J. ACM 55 (2008), Article 17, Lemma 3.2, where
+`λ(G_i) ≤ max(λ(G_{i-1})², 1/2)` for his eighth powers). -/
 theorem isNDLambdaGraph_reingoldFamily_gap [Fintype V] [DecidableEq V] [Fintype K]
     [DecidableEq K] [Fintype L] {μ g : ℝ} (hH : H.IsNDLambdaGraph μ) (hμ : μ ≤ 1 / 16)
     (hg : 0 ≤ g) (hG₀ : G₀.IsNDLambdaGraph (1 - g)) (t : ℕ) :
@@ -244,8 +273,8 @@ theorem isNDLambdaGraph_reingoldFamily_gap [Fintype V] [DecidableEq V] [Fintype 
 /-- **After `4 ⌈log₂ N⌉` levels the family is a `1/2`-expander.** If `H` is a
 `(|K|, |L|, μ)`-graph with `μ ≤ 1/16`, `N ≥ 1` and `G₀` is a `(|V|, |L|², 1 - 1/N)`-graph, then for
 every `t ≥ 4 ⌈log₂ N⌉` the graph `G_t` is a `(|V| |K|^t, |L|², 1/2)`-graph (compare O. Reingold,
-J. ACM 55 (2008), Article 17, Theorem 3.3: logarithmically many levels make every connected graph
-an expander). -/
+J. ACM 55 (2008), Article 17, Lemma 3.2: logarithmically many levels make a connected,
+non-bipartite graph an expander). -/
 theorem isNDLambdaGraph_reingoldFamily_half [Fintype V] [DecidableEq V] [Fintype K]
     [DecidableEq K] [Fintype L] {μ : ℝ} {N : ℕ} (hH : H.IsNDLambdaGraph μ) (hμ : μ ≤ 1 / 16)
     (hN : 0 < N) (hG₀ : G₀.IsNDLambdaGraph (1 - 1 / N)) {t : ℕ} (ht : 4 * Nat.clog 2 N ≤ t) :
@@ -270,10 +299,10 @@ theorem isNDLambdaGraph_reingoldFamily_half [Fintype V] [DecidableEq V] [Fintype
 be a `(|K|, |L|, μ)`-graph with `μ ≤ 1/16` and let `G₀` have a loop at every vertex. If
 `N ≥ 2 |L|² |V|²`, `t ≥ 4 ⌈log₂ N⌉` and `|V| |K|^t < 2^m`, then for every `v` reachable from `u` in
 `G₀` and every `k : K` there is a walk of length `m` in `G_t` from `(u, k, …, k)` to
-`(v, k, …, k)` (O. Reingold, J. ACM 55 (2008), Article 17, Theorem 3.3 and the proof of
-Theorem 4.1). The proof applies `isNDLambdaGraph_of_reachable_of_loop` to the component of `u`, a
-set closed under the rotation map, runs the family on it to a `1/2`-graph, takes a walk from
-`exists_walk_of_isNDLambdaGraph` and maps it into the family of `G₀`. -/
+`(v, k, …, k)` (compare O. Reingold, J. ACM 55 (2008), Article 17, Lemma 3.3, Proposition 2.3
+and the proof of Theorem 4.1). The proof applies `isNDLambdaGraph_of_reachable_of_loop` to the
+component of `u`, a set closed under the rotation map, runs the family on it to a `1/2`-graph,
+takes a walk from `exists_walk_of_isNDLambdaGraph` and maps it into the family of `G₀`. -/
 theorem exists_walkEnd_reingoldFamily [Fintype V] [Fintype K] [DecidableEq K] [Fintype L] {μ : ℝ}
     (hH : H.IsNDLambdaGraph μ) (hμ : μ ≤ 1 / 16) (hloop : ∀ v, ∃ l, G₀.rot (v, l) = (v, l))
     {N t m : ℕ} (hN : 2 * Fintype.card (L × L) * Fintype.card V ^ 2 ≤ N)
