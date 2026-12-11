@@ -14,6 +14,7 @@ $$\partial_t x(t,\lambda)=\partial_t k(t,\lambda)+K(t,x(t,\lambda),\lambda).$$
 
 - [Parameter derivatives of the Volterra solution with continuous time data](smooth-parameter-dependence-without-time-derivatives.md): the pure parameter derivatives are supplied without differentiating the equation in time.
 - [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the Volterra integral at its upper endpoint. The displayed equation gives one continuous time derivative; repeated differentiation uses the chain rule and the previously established lower-order derivatives to give the mixed derivatives.
+- [Composition of continuously differentiable maps on sets](../../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md): apply composition to $(t,\lambda)\mapsto(t,x(t,\lambda),\lambda)$ in $K$. At order $j$ the time derivative formula and joint regularity of order $j-1$ supply all derivatives involving time; the pure parameter derivatives come from the preceding result.
 
 ## Sources
 
