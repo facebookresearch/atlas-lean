@@ -388,4 +388,30 @@ theorem walkLambda_le_of_reachable_of_loop (G : RotationMap V L)
       (by nlinarith [mul_le_mul_of_nonneg_left (by linarith : (1 : ℝ) ≤ 4 * N) hpos.le])
   linarith
 
+omit [DecidableEq V] in
+/-- **A connected regular multigraph with self-loops has an inverse-polynomial spectral gap.**
+Let `G` be a `D`-regular multigraph on `N` vertices, given by a rotation map on `V` with labels
+`L` (`N = |V|`, `D = |L|`), in which every vertex is reachable from every other, and let
+`walkLambda G` be its spectral expansion.
+(1) If at least half of the edges at every vertex are self-loops
+(`D ≤ 2 · #{i | Rot (v, i) = (v, i)}` for every `v`), then `walkLambda G ≤ 1 - 1 / (2 N² D²)`.
+(2) If every vertex carries at least one self-loop, then `walkLambda G ^ 2 ≤ 1 - 1 / (D N³)`
+and `walkLambda G ≤ 1 - 1 / (8 D N³)`.
+These are the inverse-polynomial gaps that start Reingold's algorithm (O. Reingold, *Undirected
+connectivity in log-space*, J. ACM 55 (2008); S. Arora and B. Barak, *Computational Complexity: A
+Modern Approach*, Cambridge University Press, 2009; S. Hoory, N. Linial and A. Wigderson,
+*Expander graphs and their applications*, Bull. Amer. Math. Soc. 43 (2006)). The parts are
+`walkLambda_le_of_reachable_of_half_loops`, `walkLambda_sq_le_of_reachable_of_loop` and
+`walkLambda_le_of_reachable_of_loop`. -/
+theorem walkLambda_spectralGap_of_reachable (G : RotationMap V L)
+    (hconn : ∀ u v, G.Reachable u v) :
+    ((∀ v, Fintype.card L ≤ 2 * Nat.card {i : L // G.rot (v, i) = (v, i)}) →
+        G.walkLambda ≤ 1 - 1 / (2 * Fintype.card V ^ 2 * Fintype.card L ^ 2)) ∧
+      ((∀ v, ∃ i, G.rot (v, i) = (v, i)) →
+        G.walkLambda ^ 2 ≤ 1 - 1 / (Fintype.card L * Fintype.card V ^ 3) ∧
+          G.walkLambda ≤ 1 - 1 / (8 * Fintype.card L * Fintype.card V ^ 3)) :=
+  ⟨G.walkLambda_le_of_reachable_of_half_loops hconn, fun hloop =>
+    ⟨G.walkLambda_sq_le_of_reachable_of_loop hconn hloop,
+      G.walkLambda_le_of_reachable_of_loop hconn hloop⟩⟩
+
 end MathlibExt.Combinatorics.RotationMap

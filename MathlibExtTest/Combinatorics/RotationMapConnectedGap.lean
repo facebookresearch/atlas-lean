@@ -58,4 +58,17 @@ example : edgeWithLoops.walkLambda ≤
     1 - 1 / (8 * Fintype.card Bool * Fintype.card (Fin 2) ^ 3) :=
   walkLambda_le_of_reachable_of_loop _ edgeWithLoops_reachable edgeWithLoops_loop
 
+/-- Half of the labels at every vertex of this graph are self-loops. -/
+theorem edgeWithLoops_half (v : Fin 2) :
+    Fintype.card Bool ≤ 2 * Nat.card {i : Bool // edgeWithLoops.rot (v, i) = (v, i)} := by
+  have : Nonempty {i : Bool // edgeWithLoops.rot (v, i) = (v, i)} := ⟨⟨false, rfl⟩⟩
+  have h := Nat.card_pos (α := {i : Bool // edgeWithLoops.rot (v, i) = (v, i)})
+  rw [Fintype.card_bool]
+  omega
+
+/-- The half-loops case of the spectral-gap theorem on this graph. -/
+example : edgeWithLoops.walkLambda ≤
+    1 - 1 / (2 * Fintype.card (Fin 2) ^ 2 * Fintype.card Bool ^ 2) :=
+  (walkLambda_spectralGap_of_reachable _ edgeWithLoops_reachable).1 edgeWithLoops_half
+
 end MathlibExtTest.Combinatorics.RotationMapConnectedGap
