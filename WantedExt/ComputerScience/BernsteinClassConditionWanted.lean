@@ -39,9 +39,10 @@ https://doi.org/10.1051/ps:2005018, as reporting the margin condition of A. B. T
 135–166, https://doi.org/10.1214/aos/1079120131. On p. 324 the source defines the Bayes
 classifier, sending ties to the negative label, and states that it minimizes the risk. In §5.2,
 p. 341, for an exponent `a ∈ [0, 1)` (here `a = α / (α + 1)`, so `a / (1 - a) = α`), it states
-that `P{|2η(X) - 1| ≤ t} ≤ B t^{a/(1-a)}` for all `t ≥ 0` is equivalent to
-`P{g(X) ≠ g*(X)} ≤ β (L(g) - L*)^a` for every classifier `g`, and that it bounds the second moment
-of `1{g(X) ≠ Y} - 1{g*(X) ≠ Y}` by `c (L(g) - L*)^a`; it omits the proof. The source does not
+that the existence of `B > 0` with `P{|2η(X) - 1| ≤ t} ≤ B t^{a/(1-a)}` for all `t ≥ 0` is
+equivalent to the existence of `β > 0` with `P{g(X) ≠ g*(X)} ≤ β (L(g) - L*)^a` for every
+classifier `g`, and that this bounds the second moment of `1{g(X) ≠ Y} - 1{g*(X) ≠ Y}` by
+`c (L(g) - L*)^a`; it omits the proof. The source does not
 prove the case where the margin bound is assumed only for `t > 0`, or the measurability and
 integrability conjuncts of `BernsteinClassCondition`. -/
 public theorem_wanted bernsteinClassCondition_zeroOneLoss_of_tsybakovMargin
