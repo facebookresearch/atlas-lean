@@ -266,37 +266,35 @@ lemma bc76_glue_adj {L : ℕ} {h : ℤ} (hh : 1 ≤ h) (hhL : h.natAbs ≤ L) :
 lemma bc76_yBuf_ne_zero (L : ℕ) : bc76_yBuf L ≠ (0 : Site 2) := by
   intro heq; rw [bc76_yBuf, bc60_pt_eq_origin_iff] at heq; omega
 
-lemma bc76_gnCut_reconnect_upperLines {L : ℕ} (hL : 3 ≤ L) :
+/-- For `1 ≤ h` and `h.natAbs ≤ L`, after removing the origin from `bc76_twoBoxGn L`, the site
+`(L + 1, h)` reaches `bc76_yBuf L`: walk right along the line at height `h` to `(3L, h)`, then
+take the edge into the collapsed box around `bc76_yBuf L`. -/
+private lemma bc76_line_reach_yBuf {L : ℕ} {h : ℤ} (hh : 1 ≤ h) (hhL : h.natAbs ≤ L) :
     ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Reachable
-      ⟨faceCorner00 ((L : ℤ) + 1) 1, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩
-      ⟨faceCorner00 ((L : ℤ) + 1) 3, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩ := by
+      ⟨faceCorner00 ((L : ℤ) + 1) h, by simpa using bc76_pt_ne_zero_of_height hh⟩
+      ⟨bc76_yBuf L, by simpa using bc76_yBuf_ne_zero L⟩ := by
   set jn : ℕ := 2 * L - 1 with hjn
   have hjnval : (jn : ℤ) = 2 * (L : ℤ) - 1 := by
     rw [hjn]; have : 1 ≤ 2 * L := by omega
     push_cast [Nat.cast_sub this]; ring
   have hjcol : (L : ℤ) + 1 + (jn : ℤ) = 3 * (L : ℤ) := by rw [hjnval]; ring
   have hjlt : (L : ℤ) + 1 + (jn : ℤ) < 3 * (L : ℤ) + 1 := by rw [hjcol]; omega
-  have hreach1 : ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Reachable
+  have hreach := bc76_line_reach_right hh jn hjlt
+  simp only [hjcol] at hreach
+  have hglue : ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Adj
+      ⟨faceCorner00 (3 * (L : ℤ)) h, by simpa using bc76_pt_ne_zero_of_height hh⟩
+      ⟨bc76_yBuf L, by simpa using bc76_yBuf_ne_zero L⟩ :=
+    bc76_glue_adj hh hhL
+  exact hreach.trans hglue.reachable
+
+lemma bc76_gnCut_reconnect_upperLines {L : ℕ} (hL : 3 ≤ L) :
+    ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Reachable
       ⟨faceCorner00 ((L : ℤ) + 1) 1, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩
-      ⟨faceCorner00 (3 * (L : ℤ)) 1, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩ := by
-    have := bc76_line_reach_right (h := 1) (by norm_num) jn hjlt
-    simpa only [hjcol] using this
-  have hreach3 : ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Reachable
-      ⟨faceCorner00 ((L : ℤ) + 1) 3, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩
-      ⟨faceCorner00 (3 * (L : ℤ)) 3, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩ := by
-    have := bc76_line_reach_right (h := 3) (by norm_num) jn hjlt
-    simpa only [hjcol] using this
+      ⟨faceCorner00 ((L : ℤ) + 1) 3, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩ := by
   have hL1 : (1 : ℤ).natAbs ≤ L := by simp only [Int.natAbs_one]; omega
   have hL3 : (3 : ℤ).natAbs ≤ L := by rw [show (3 : ℤ).natAbs = 3 from rfl]; omega
-  have hglue1 : ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Adj
-      ⟨faceCorner00 (3 * (L : ℤ)) 1, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩
-      ⟨bc76_yBuf L, by simpa using bc76_yBuf_ne_zero L⟩ :=
-    bc76_glue_adj (by norm_num) hL1
-  have hglue3 : ((bc76_twoBoxGn L).induce ({(0 : Site 2)}ᶜ : Set (Site 2))).Adj
-      ⟨bc76_yBuf L, by simpa using bc76_yBuf_ne_zero L⟩
-      ⟨faceCorner00 (3 * (L : ℤ)) 3, by simpa using bc76_pt_ne_zero_of_height (by norm_num)⟩ :=
-    (bc76_glue_adj (by norm_num) hL3).symm
-  exact ((hreach1.trans hglue1.reachable).trans hglue3.reachable).trans hreach3.symm
+  exact (bc76_line_reach_yBuf (h := 1) (by norm_num) hL1).trans
+    (bc76_line_reach_yBuf (h := 3) (by norm_num) hL3).symm
 
 lemma bc76_buffer_insufficient {L : ℕ} (hL : 3 ≤ L) :
     bc67_IsGnTrifurcation bc60_upperLines L (0 : Site 2) ∧
