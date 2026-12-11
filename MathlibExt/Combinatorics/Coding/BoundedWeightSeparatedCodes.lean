@@ -105,9 +105,11 @@ with one marked zero, each draw has mass $1-u$ on zero and $u/(q-1)$ on each oth
 where $0\le u\le1$. The disagreement probability is $2u-qu^2/(q-1)$. The expression uses real
 subtraction; it describes this sampling law, not an adversarial distance bound.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.9(2), pp. 153–154 (coordinate disagreement). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.9(2), p. 153, asks for codes at distance near
+$2\rho-q\rho^2/(q-1)$. The exact disagreement probability for the chosen symmetric sampling law
+at parameter $u$ is derived here. -/
 noncomputable def disagreement (q : ℕ) (u : ℝ) : ℝ := 2 * u - q * u ^ 2 / (q - 1)
 
 private theorem sym_calc (A : Type*) [Fintype A] [Zero A] [DecidableEq A]
@@ -138,10 +140,11 @@ and choose $0<\eta<\theta$. If $M\exp(-2n(\rho-u)^2)+M^2\exp(-2n\eta^2)<1$, ther
 with exactly $M$ distinct words, all of weight at most $\rho n$, in which different words have
 Hamming distance at least $(\theta-\eta)n$. Weight counts nonzero positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.9(1)–(3), pp. 153–154 (finite bounded-weight
-packing). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.9(1)–(2), p. 153, asks for bounded-weight codes of
+asymptotically positive rate near the displayed distance threshold. The finite sufficient
+inequality with two exponential tails and an exact requested cardinality $M$ is proved here. -/
 theorem exists_bounded_code (A : Type*) [Fintype A] [DecidableEq A] [Zero A]
     (hq : 2 ≤ Fintype.card A) {n M : ℕ} (hn : 0 < n) {u ρ η : ℝ} (hu : 0 ≤ u) (hur : u < ρ)
     (hρ : ρ ≤ 1) (hη : 0 < η) (hd : η < disagreement (Fintype.card A) u)
@@ -224,9 +227,12 @@ at least $(\theta-\varepsilon)n$. Hence the list at zero is the entire code and 
 base-$q$ rate is at least $\varepsilon^2/(16\ln q)$. No equality case at the limiting distance,
 linear structure or decoding algorithm is asserted.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.9(1)–(3), pp. 153–154 (strict distance gap). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.9(1)–(3), pp. 153–154, asks for an asymptotic rate
+and its Johnson-radius interpretation. Here a strict distance gap gives an explicit base-$q$
+rate $\varepsilon^2/(16\ln q)$ with all words in one ball, including the stated $\rho=1$
+endpoint; the conclusion is not parametrized by the inverse Johnson bound. -/
 theorem eventually_exponential_code (A : Type*) [Fintype A] [DecidableEq A] [Zero A]
     (hq : 2 ≤ Fintype.card A) {ρ ε : ℝ} (hρ₁ : ρ ≤ 1) (hε : 0 < ε)
     (hερ : ε < 4 * ρ) (hεθ : ε < disagreement (Fintype.card A) ρ) :
