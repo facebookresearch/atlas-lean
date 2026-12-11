@@ -89,7 +89,8 @@ theorem tendsto_growth (a y : ℝ) (hb : 0 < b) :
     Tendsto (growth a b y) atTop (𝓝 (y * exp (a / b))) := by
   have hp : Tendsto (fun t : ℝ ↦ (1 + t) ^ (-b)) atTop (𝓝 0) :=
     (tendsto_rpow_neg_atTop hb).comp (tendsto_atTop_add_const_left _ 1 tendsto_id)
-  simpa [growth, exponent] using (((tendsto_const_nhds (x := (1 : ℝ))).sub hp).const_mul
+  change Tendsto (fun t : ℝ ↦ y * exp (a / b * (1 - (1 + t) ^ (-b)))) _ _
+  simpa only [sub_zero, mul_one] using (((tendsto_const_nhds (x := (1 : ℝ))).sub hp).const_mul
     (a / b) |>.rexp |>.const_mul y)
 
 /-- For any real `a,b,t` and `y > 0`, the logarithmic gap to `C = y exp(a/b)` is precisely
@@ -234,7 +235,7 @@ theorem mean_eq_growth_iff_ae {birth death : ℝ → ℝ} (hb : b ≠ 0) {y : �
     have hd (k : ℕ) := ((hbirth k (Nat.cast_nonneg _)).sub
       (hdeath k (Nat.cast_nonneg _))).ae_hasDerivAt_integral
     apply (ae_restrict_iff' measurableSet_Ici).mpr
-    filter_upwards [ae_all_iff.mpr hd, ae_ne (μ := volume) (0 : ℝ)] with x hx hne hx0
+    filter_upwards [ae_all_iff.mpr hd, volume.ae_ne (0 : ℝ)] with x hx hne hx0
     have hxpos : 0 < x := lt_of_le_of_ne hx0 hne.symm
     obtain ⟨k, hk⟩ := exists_nat_gt x
     have hdiff := hx k (by rw [uIcc_of_le (Nat.cast_nonneg _)]; exact ⟨hx0, hk.le⟩) 0 left_mem_uIcc
