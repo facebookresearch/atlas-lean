@@ -24,10 +24,11 @@ the interval need not have an endpoint, and the basis need not be finite.
 
 ## References
 
-* W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-  Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §1, p. 1
-  (interval modules) and §5, Lemma 5.3, p. 5 (splitting the interval submodule).
+* M. B. Botnan and W. Crawley-Boevey, *Decomposition of persistence modules*,
+  [arXiv:1811.08946v3](https://arxiv.org/pdf/1811.08946v3), §2.1, p. 4 (interval modules).
+* J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+  [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §5, Lemma 5.5 and proof, p. 16
+  (basis-indexed splitting of the block submodule of an exact pfd bimodule).
 -/
 
 public section
@@ -128,13 +129,16 @@ that sends $1$ in the $i$-th summand at $r$ to $b_i$. Each copy of $k_I$ is $k$ 
 identity maps there, zero off $I$, and has zero maps across its boundary. The basis may be empty
 or infinite.
 
-Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3#page=5), J. Algebra Appl. 14 (2015), §5,
-Lemma 5.3 and its proof, p. 5, for the submodule $W_I$ from Lemma 5.1 and a basis of its
-common multiplicity space $W_I^0$. The paper assumes a countable dense subset in the order
-topology and descending chain conditions on images and kernels. The criterion here applies to
-any $W$ with the stated zero fibres and invertible maps, with the basis chosen at one index of
-$I$. -/
+Source: M. B. Botnan and W. Crawley-Boevey, *Decomposition of persistence modules*,
+[arXiv:1811.08946v3, §2.1, p. 4](https://arxiv.org/pdf/1811.08946v3#page=4), for the
+definition of the rank-one interval module over a poset.
+
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[arXiv:1605.09726v4, Lemma 5.5 and proof, p. 16](https://arxiv.org/pdf/1605.09726v4#page=16),
+for the splitting of their block submodule of an exact pointwise finite-dimensional
+bimodule into block summands using a finite basis of its chosen complement. The result for
+any linearly ordered index, an arbitrary basis at a prescribed fibre, and the displayed
+normalization at that fibre is derived here. -/
 theorem exists_intervalCopiesIso :
     let F := fun _ : ι ↦ intervalModule k I hI
     ∃ e : (∐ F) ≅ W, ∀ i, ((Sigma.ι F i ≫ e.hom).app r.val).hom (fun _ ↦ 1) = b i := by
