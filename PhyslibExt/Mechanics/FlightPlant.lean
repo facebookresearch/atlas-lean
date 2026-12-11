@@ -1555,6 +1555,23 @@ lemma longitudinalLyapunov_sublevel_spec :
     fun e he => ?_, fun e he => ⟨hin e he, fun i => abs_ofLp_le_of_norm_le (hball e he) i⟩⟩
   nlinarith [(longitudinalLyapunov_bounds e).2, norm_nonneg e]
 
+/-- **Endpoint sublevel bound.** Let `0 ≤ b` and let `γ` solve `γ' = nonlinearReducedField γ` on
+`[0, b]` and satisfy `‖γ t‖ < 1/100` for `t ∈ (0, b)`. If `V (γ 0) ≤ c`, then `V (γ b) ≤ c`: on
+that ball the orbital derivative of `V` is `≤ 0`. -/
+private lemma longitudinalLyapunov_le_at_end_of_nonlinearReducedField
+    {γ : ℝ → EuclideanSpace ℝ (Fin 4)} {b c : ℝ} (hb : 0 ≤ b)
+    (hγ : IsIntegralCurveOn γ (fun _ x => nonlinearReducedField x) (Set.Icc 0 b))
+    (hball : ∀ t ∈ Set.Ioo 0 b, ‖γ t‖ < 1 / 100) (h₀ : longitudinalLyapunov (γ 0) ≤ c) :
+    longitudinalLyapunov (γ b) ≤ c :=
+  MathlibExt.Analysis.ODE.finite_interval_mapsTo_sublevel
+    (f := fun _ x => nonlinearReducedField x) hb
+    (differentiable_longitudinalLyapunov.continuous.comp_continuousOn hγ.continuousOn)
+    (fun t ht => (hγ t (Set.Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2))
+    (fun _ _ => differentiable_longitudinalLyapunov _)
+    (fun t ht => by
+      nlinarith [(fderiv_longitudinalLyapunov_nonlinearReducedField_le (hball t ht).le).1,
+        sq_nonneg ‖γ t‖]) h₀ ⟨hb, le_rfl⟩
+
 /-- **Sublevel invariance.** Every forward solution of the nonlinear reduced field on `[0, ∞)`
 that starts in a sublevel set `{V ≤ c}` with `c ≤ 1/80000` stays in it. The sublevel set lies
 strictly inside the ball `‖e‖ < 1/100`, where the orbital derivative is `≤ 0`; up to the first
@@ -1568,20 +1585,14 @@ lemma mapsTo_sublevel_of_isIntegralCurveOn_nonlinearReducedField
   have hsub : ∀ x : EuclideanSpace ℝ (Fin 4), longitudinalLyapunov x ≤ c → ‖x‖ < 1 / 100 := by
     intro x hx
     nlinarith [(longitudinalLyapunov_sublevel_spec.2.2 x (hx.trans hc)).1, norm_nonneg x]
-  have hcont : ContinuousOn e (Set.Ici 0) := fun t ht => (he t ht).continuousWithinAt
-  have hderiv : ∀ t, 0 < t → HasDerivAt e (nonlinearReducedField (e t)) t := fun t ht =>
-    (he t (Set.mem_Ici.2 ht.le)).hasDerivAt (Ici_mem_nhds ht)
-  have hdV : ∀ x : EuclideanSpace ℝ (Fin 4), ‖x‖ ≤ 1 / 100 →
-      fderiv ℝ longitudinalLyapunov x (nonlinearReducedField x) ≤ 0 := fun x hx => by
-    nlinarith [(fderiv_longitudinalLyapunov_nonlinearReducedField_le hx).1, sq_nonneg ‖x‖]
   have hball : ∀ t, 0 ≤ t → ‖e t‖ < 1 / 100 := by
     by_contra hne
     push Not at hne
     obtain ⟨t₁, ht₁, hle⟩ := hne
     set A : Set ℝ := Set.Icc 0 t₁ ∩ (fun t => ‖e t‖) ⁻¹' Set.Ici (1 / 100) with hA
     have hAcl : IsClosed A :=
-      ((hcont.mono Set.Icc_subset_Ici_self).norm).preimage_isClosed_of_isClosed isClosed_Icc
-        isClosed_Ici
+      ((he.continuousOn.mono Set.Icc_subset_Ici_self).norm).preimage_isClosed_of_isClosed
+        isClosed_Icc isClosed_Ici
     have hAne : A.Nonempty := ⟨t₁, ⟨ht₁, le_rfl⟩, hle⟩
     have hAbdd : BddBelow A := ⟨0, fun t ht => ht.1.1⟩
     have hτ : sInf A ∈ A := hAcl.csInf_mem hAne hAbdd
@@ -1591,17 +1602,10 @@ lemma mapsTo_sublevel_of_isIntegralCurveOn_nonlinearReducedField
       push Not at h
       have h' : sInf A ≤ t := csInf_le hAbdd ⟨⟨ht.1.le, ht.2.le.trans hτ.1.2⟩, h⟩
       linarith [ht.2]
-    have hmaps := MathlibExt.Analysis.ODE.finite_interval_mapsTo_sublevel
-      (V := longitudinalLyapunov) (f := fun _ x => nonlinearReducedField x) hτ.1.1
-      (differentiable_longitudinalLyapunov.continuous.comp_continuousOn
-        (hcont.mono Set.Icc_subset_Ici_self))
-      (fun t ht => hderiv t ht.1) (fun t _ => differentiable_longitudinalLyapunov _)
-      (fun t ht => hdV _ (hbefore t ht).le) h₀
-    exact absurd hτ.2 (not_le.2 (hsub _ (hmaps ⟨hτ.1.1, le_rfl⟩)))
-  exact he.mapsTo_sublevel_of_lyapunov (s := {x | ‖x‖ < 1 / 100})
-    (V' := fderiv ℝ longitudinalLyapunov) hball
-    (fun x _ => (differentiable_longitudinalLyapunov x).hasFDerivAt)
-    (fun _ _ x hx => hdV x (le_of_lt hx)) h₀
+    exact absurd hτ.2 (not_le.2 (hsub _ (longitudinalLyapunov_le_at_end_of_nonlinearReducedField
+      hτ.1.1 (he.mono Set.Icc_subset_Ici_self) hbefore h₀)))
+  exact fun t ht => longitudinalLyapunov_le_at_end_of_nonlinearReducedField ht
+    (he.mono Set.Icc_subset_Ici_self) (fun s hs => hball s hs.1.le) h₀
 
 /-- **Conditional decay from the Lyapunov inequality.** A forward solution of the nonlinear
 reduced field that stays in the ball `‖e‖ ≤ 1/100` for `t ≥ 0` satisfies
@@ -1673,19 +1677,10 @@ lemma exists_nonlinearReducedField_solution (e₀ : EuclideanSpace ℝ (Fin 4))
   have hinv : ∀ t ∈ I, 0 ≤ t → longitudinalLyapunov (x t) ≤ 1 / 80000 := by
     intro t ht ht0
     have hsub : Set.Icc 0 t ⊆ I := hIc 0 h0I t ht
-    have hmaps := MathlibExt.Analysis.ODE.finite_interval_mapsTo_sublevel
-      (V := longitudinalLyapunov) (f := fun _ y => nonlinearReducedField y) (c := 1 / 80000) ht0
-      (differentiable_longitudinalLyapunov.continuous.comp_continuousOn
-        (fun s hs => (hsol s (hsub hs)).2.continuousAt.continuousWithinAt))
-      (fun s hs => (hsol s (hsub (Set.Ioo_subset_Icc_self hs))).2)
-      (fun _ _ => differentiable_longitudinalLyapunov _)
-      (fun s hs => by
-        have hU' := (hsol s (hsub (Set.Ioo_subset_Icc_self hs))).1.2
-        have hn : ‖x s‖ ≤ 1 / 100 := (mem_ball_zero_iff.1 hU').le
-        nlinarith [(fderiv_longitudinalLyapunov_nonlinearReducedField_le hn).1,
-          sq_nonneg ‖x s‖])
+    exact longitudinalLyapunov_le_at_end_of_nonlinearReducedField ht0
+      (fun s hs => (hsol s (hsub hs)).2.hasDerivWithinAt)
+      (fun s hs => mem_ball_zero_iff.1 (hsol s (hsub (Set.Ioo_subset_Icc_self hs))).1.2)
       (by rw [hx0]; exact hball e₀ he₀)
-    exact hmaps ⟨ht0, le_rfl⟩
   have hIci : Set.Ici 0 ⊆ I := by
     intro T hT
     by_contra hTI
