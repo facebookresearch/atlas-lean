@@ -13,7 +13,7 @@ Let the input be a regular-ordered word equation $\alpha = \beta$ with nonempty 
 
 ## Proof depends on
 
-- [Minimal solutions of regular-ordered equations are short](regular-ordered-minimal-solutions-are-short.md)
+- [Linear bound on variable images in shortest regular-ordered solutions](regular-ordered-variable-image-bound.md)
 
 ## Expansion
 
