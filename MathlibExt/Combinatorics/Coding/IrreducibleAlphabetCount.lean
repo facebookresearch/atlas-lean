@@ -14,9 +14,11 @@ import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 /-!
 # Counting monic irreducible polynomials of arbitrary degree over a finite field
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.1, Theorem 5.1.9, p. 97.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.1, Theorem 5.1.9, p. 97, states the order of growth for prime
+fields and notes the general finite-field case. Here explicit bounds on the remainder and the
+constants in the count are proved for every finite field and degree at least two.
 -/
 
 public section
