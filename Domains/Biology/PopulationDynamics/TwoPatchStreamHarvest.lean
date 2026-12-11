@@ -388,8 +388,9 @@ private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
   have hi := hasStrictDerivAt_id t
   have co (z : ℝ) := hasStrictDerivAt_const t z
   have hd : HasStrictDerivAt (p.residual θ) (p.slopeDen θ t) t := by
-    apply ((((hi.mul ((co (p.b θ)).add ((co p.m).mul hi))).sub (co (p.a θ))).sub
-      ((co p.d).div hi h.1.ne')).congr_deriv
+    have hmul := hi.mul ((co (p.b θ)).add ((co p.m).mul hi))
+    have hsub := hmul.sub (co (p.a θ))
+    apply (hsub.sub ((co p.d).div hi h.1.ne')).congr_deriv
     dsimp only [id_eq, slopeDen]; ring
   have hf : HasStrictDerivAt f (-(p.slopeDen θ t) / ((1 + t) * p.H)) t := by
     apply ((co θ).sub (hd.div (((co 1).add hi).mul (co p.H)) (mul_pos h1 hh).ne')).congr_deriv
@@ -426,7 +427,7 @@ private theorem biomass_deriv {θ t : ℝ} (h : p.Root θ t) :
   apply HasDerivAt.congr_of_eventuallyEq _ hev'
   apply ((((co p.K).add ((co p.m).mul hd)).add ((co p.d).div hd
     (p.ratio_of_root h ▸ h.1.ne'))).div_const p.c).congr_deriv
-  dsimp only; rw [p.ratio_of_root h]; ring
+  rw [p.ratio_of_root h]; ring
 
 private abbrev sRatio := Real.sqrt p.d / Real.sqrt p.m
 
@@ -438,7 +439,8 @@ private theorem sRatio_lt : p.sRatio < 1 := by
   exact Real.sqrt_lt_sqrt p.d_pos.le (lt_add_of_pos_right _ p.q_pos)
 
 private theorem sRatio_sq : p.m * p.sRatio ^ 2 = p.d := by
-  dsimp only [sRatio]; rw [div_pow, Real.sq_sqrt p.d_pos.le, Real.sq_sqrt p.m_pos.le]; field_simp
+  dsimp only [sRatio]; rw [div_pow, Real.sq_sqrt p.d_pos.le, Real.sq_sqrt p.m_pos.le]
+  field_simp [p.m_pos.ne']
 
 /-- The upper growth threshold is `2d+q+H√(d+q)/(√(d+q)-√d)` for positive `d`, `q` and `H`.
 Sources: Nguyen et al. (2026), Theorem 3.5(a). -/
@@ -498,7 +500,9 @@ private theorem deriv_sign {θ t : ℝ} (h : p.Root θ t) :
   rcases lt_trichotomy t p.sRatio with hh | hh | hh
   · have hk := mul_neg_of_neg_of_pos (sub_neg.mpr hh) hfac'
     rw [← hfac] at hk
-    have hneg : p.m - p.d / t ^ 2 < 0 := by exact lt_of_mul_neg_right hk ht2.le
+    have hneg : p.m - p.d / t ^ 2 < 0 := by
+      by_contra! hnon
+      exact hk.not_ge (mul_nonneg hnon ht2.le)
     have hp' := div_pos (mul_pos_of_neg_of_neg hneg hrate) p.c_pos
     have hq' := mul_pos (sub_pos.mpr hh) hp
     simp [hp', hq', hp'.not_gt, hq'.not_gt]
@@ -511,6 +515,79 @@ private theorem deriv_sign {θ t : ℝ} (h : p.Root θ t) :
     have hn := div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hpos hrate) p.c_pos
     have hn' := mul_neg_of_neg_of_pos (sub_neg.mpr hh) hp
     simp [hn, hn', hn.not_gt, hn'.not_gt]
+
+private theorem residual_strictMono : StrictMono (fun k => p.residual k p.sRatio) := by
+  intro u v huv
+  have hh := p.residual_shift v u p.sRatio
+  have hprod := mul_pos (sub_pos.mpr huv)
+    (mul_pos (show 0 < 1 + p.sRatio by linarith [p.sRatio_pos]) p.H_pos)
+  linarith
+
+private theorem above {θ : ℝ} (hθ : θ ≤ 1) (hr : p.upperGrowth < p.effectiveGrowth) :
+    p.residual θ p.sRatio < 0 := by
+  apply (p.residual_strictMono.monotone hθ).trans_lt
+  rw [p.threshold_endpoint.2]; exact mul_neg_of_pos_of_neg (sub_pos.mpr p.sRatio_lt) (sub_neg.mpr hr)
+
+/-- Under positive dispersal, drift, common competition and budget, and weighted persistence
+`H(d+q) < d r₁ + (d+q)r₂`, total biomass on `[0,1]` is strictly decreasing above the upper
+threshold in effective growth and strictly increasing below the lower threshold. Between the
+two thresholds inclusively, exactly one split has derivative zero, and it minimizes biomass.
+This includes critical points at either endpoint. For equal growth use `effectiveGrowth_eq`.
+Sources: Nguyen et al. (2026), §3, Theorem 3.5 and Corollary 3.7. -/
+theorem biomass_shape (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
+    (p.upperGrowth < p.effectiveGrowth → StrictAntiOn p.biomass (Icc 0 1)) ∧
+    (p.effectiveGrowth < p.lowerGrowth → StrictMonoOn p.biomass (Icc 0 1)) ∧
+    (p.effectiveGrowth ∈ Icc p.lowerGrowth p.upperGrowth →
+      ∃ k ∈ Icc 0 1, IsMinOn p.biomass (Icc 0 1) k ∧
+        ∀ θ ∈ Icc 0 1, deriv p.biomass θ = 0 ↔ θ = k) := by
+  have roots {k : ℝ} (hk : k ∈ Icc 0 1) := p.ratio_spec (p.feasible hk hp)
+  have cont : ContinuousOn p.biomass (Icc 0 1) :=
+    fun _ hk => (p.biomass_deriv (roots hk)).continuousAt.continuousWithinAt
+  refine ⟨fun hr => strictAntiOn_of_deriv_neg (convex_Icc 0 1) cont ?_,
+    fun hr => strictMonoOn_of_deriv_pos (convex_Icc 0 1) cont ?_, ?_⟩
+  · intro k hk
+    have hk' := interior_subset hk
+    exact (p.deriv_sign (roots hk')).2.mpr (p.above hk'.2 hr)
+  · intro k hk
+    have hk' := interior_subset hk
+    apply (p.deriv_sign (roots hk')).1.mpr
+    apply lt_of_lt_of_le _ (p.residual_strictMono.monotone hk'.1)
+    rw [p.threshold_endpoint.1]; exact mul_pos (sub_pos.mpr p.sRatio_lt) (sub_pos.mpr hr)
+  · intro hr
+    have he : Continuous (fun k => p.residual k p.sRatio) := by dsimp only [residual, a, b]; fun_prop
+    have hlow := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr p.sRatio_lt.le) (sub_nonpos.mpr hr.1)
+    have hupp := mul_nonneg (sub_nonneg.mpr p.sRatio_lt.le) (sub_nonneg.mpr hr.2)
+    obtain ⟨k, hk, hz⟩ := intermediate_value_Icc zero_le_one he.continuousOn
+      (show (0 : ℝ) ∈ Icc (p.residual 0 p.sRatio) (p.residual 1 p.sRatio) by
+        rw [p.threshold_endpoint.1, p.threshold_endpoint.2]; exact ⟨hlow, hupp⟩)
+    have hs := p.probe_sign (roots hk) p.sRatio_pos
+    have heq := le_antisymm (hs.1.mp hz.ge) (hs.2.mp hz.le)
+    have hsrt : p.Root k p.sRatio := heq ▸ roots hk
+    refine ⟨k, hk, ?_, ?_⟩
+    · intro θ hθ
+      have ht := roots hθ
+      have hd := p.mass_difference ht hsrt
+      have hfac : (p.ratio θ - p.sRatio) * (p.m * p.ratio θ * p.sRatio - p.d) =
+          (p.m * p.sRatio) * (p.ratio θ - p.sRatio) ^ 2 := by
+        linear_combination (p.ratio θ - p.sRatio) * p.sRatio_sq
+      rw [hfac] at hd
+      apply sub_nonneg.mp ((mul_nonneg_iff_of_pos_right
+        (mul_pos (mul_pos p.c_pos ht.1) hsrt.1)).mp ?_)
+      rw [hd]; exact mul_nonneg (mul_pos p.m_pos hsrt.1).le (sq_nonneg _)
+    · intro θ hθ
+      have hh := p.deriv_sign (roots hθ)
+      constructor
+      · intro hd
+        apply p.residual_strictMono.injective
+        rw [hz]; rcases lt_trichotomy (p.residual θ p.sRatio) 0 with h | h | h
+        · exact False.elim ((hh.2.mpr h).ne hd)
+        · exact h
+        · exact False.elim ((hh.1.mpr h).ne' hd)
+      · rintro rfl
+        rcases lt_trichotomy (deriv p.biomass θ) 0 with h | h | h
+        · exact False.elim ((hh.2.mp h).ne hz)
+        · exact h
+        · exact False.elim ((hh.1.mp h).ne' hz)
 
 end
 end Stream
