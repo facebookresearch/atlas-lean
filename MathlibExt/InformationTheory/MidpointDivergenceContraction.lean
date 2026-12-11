@@ -78,8 +78,11 @@ proportions $t$ and $1-t$. The sum of their KL divergences to the fixed midpoint
 $(1-2t)^2$ times the original sum. For Pearson divergence this factor gives equality. At a half-and-half mixture both costs vanish.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §33.2, Proposition 33.7, p. 633. The exact Pearson scaling refines the
-stated inequality. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §33.2, Proposition 33.7, p. 633, gives the midpoint contraction inequality
+for probability laws, for KL and also for chi-square divergence. This proof works for arbitrary
+nonnegative finite vectors without normalization and proves exact scaling for the Pearson
+generator.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem midpoint_divergence_contraction {A : Type*} [Fintype A] (p q : A → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x) {t₀ : ℝ} (ht : t₀ ∈ Set.Icc 0 1) :
     let m := fun x => (p x+q x)/2
