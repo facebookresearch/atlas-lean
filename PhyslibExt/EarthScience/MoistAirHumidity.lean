@@ -76,8 +76,10 @@ temperature and pressure `p` equals `ρd + ρv`.
 `_hP` records the physical condition `p > 0`, which also follows from `0 ≤ e < p`; `_hε`
 records `ε < 1` for water vapour and dry air, though the exact formulas need only `ε > 0`.
 Stull, *Practical Meteorology*, §4.1, Table 4-2a, Eqs. (4.4) and (4.7), gives the exact
-pressure formulas. The `r / (1 + r)` identity and the mixing-ratio form of the density
-comparison are derived here from the mass ratios and the ideal-gas law. -/
+pressure formulas. Wallace and Hobbs give `q = r / (1 + r)` in *Atmospheric Science*,
+2nd ed., §3.5.1(a), p. 80. Their §3.1.1, Eqs. (3.15)–(3.16), gives the density comparison,
+and Exercise 3.7 gives the exact mixing-ratio form of `Tv`. The positivity of `Tv` is
+derived here. -/
 theorem humidityAndVirtualTemperature {Rd Rv T p e : ℝ}
     (hRd : 0 < Rd) (hRv : 0 < Rv) (hT : 0 < T) (_hP : 0 < p)
     (he : 0 ≤ e) (hep : e < p) (_hε : Rd / Rv < 1) :
