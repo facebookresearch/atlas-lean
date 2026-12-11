@@ -834,7 +834,7 @@ private lemma chamber_mass {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n → �
   have he (z : Fin n → ℝ) (i : Fin n) :
       consecutiveGap ((fun j => z j - b j) ∘ σ) i = consecutiveGap (z ∘ σ) i - a i := by
     change consecutiveGap (fun k => z (σ k) - prefixSum a (σ.symm (σ k))) i = _
-    simp only [Equiv.symm_apply_apply, gap_sub, gap_prefix]
+    simp only [Equiv.symm_apply_apply, gap_sub, gap_prefix, Function.comp_def]
   have hset : (fun z i => z i - b i) ⁻¹' chamber σ 0 ∩ (Set.univ.pi fun i => Ioi (b i)) =
       chamber σ a := by
     ext z
@@ -855,7 +855,7 @@ private lemma chamber_mass {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n → �
   rw [H, ← ENNReal.ofReal_prod_of_nonneg (fun _ _ => (exp_pos _).le), ← Real.exp_sum,
     Finset.sum_neg_distrib]
   congr 3
-  exact (Equiv.sum_comp σ.symm (prefixSum a)).trans (sum_prefix a)
+  exact congrArg Neg.neg ((Equiv.sum_comp σ.symm (prefixSum a)).trans (sum_prefix a))
 
 private lemma good_thresholds (n : ℕ) :
     ∀ᵐ z ∂thresholdLaw n, (∀ i, 0 < z i) ∧ Function.Injective z := by
@@ -879,7 +879,7 @@ private lemma good_thresholds (n : ℕ) :
       ((thresholdLaw n).map (Function.eval j)) at h
     rw [hν i, hν j] at h
     apply (ae_map_iff (by dsimp [f]; fun_prop : AEMeasurable f (thresholdLaw n)) hd).mp
-    rw [h, ae_prod_iff_ae_ae hd]
+    rw [h, Measure.ae_prod_iff_ae_ae hd]
     exact ae_of_all _ fun x => ((expMeasure 1).ae_ne x).mono fun _ he => he.symm
   have hij (i j : Fin n) : ∀ᵐ z ∂thresholdLaw n, z i = z j → i = j := by
     by_cases h : i = j
@@ -918,13 +918,14 @@ private lemma spacing_orthant {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a
       MeasurableSet.iUnion fun σ => measurable_chamber σ 0
     rw [← chamber_union 0 (fun _ => le_rfl)] at hm
     exact (prob_compl_eq_zero_iff hm).mp (ae_iff.mp (good_gaps n))
-  rw [chamber_union a ha, measure_iUnion_fintype (chamber_disjoint a ha)
-    (fun σ => measurable_chamber σ a)]
+  rw [chamber_union a ha, measure_iUnion (chamber_disjoint a ha)
+    (fun σ => measurable_chamber σ a), tsum_fintype]
   simp_rw [chamber_mass _ a ha]
-  rw [← Finset.mul_sum, ← measure_iUnion_fintype (chamber_disjoint 0 (fun _ => le_rfl))
-    (fun σ => measurable_chamber σ 0), h0, mul_one]
+  rw [← Finset.mul_sum, ← tsum_fintype (fun σ => thresholdLaw n (chamber σ 0)),
+    ← measure_iUnion (chamber_disjoint 0 (fun _ => le_rfl)) (fun σ => measurable_chamber σ 0),
+    h0, mul_one]
 
-private lemma spanning_tails (μ : Measure ℝ) [IsFiniteMeasure μ] :
+private def spanning_tails (μ : Measure ℝ) [IsFiniteMeasure μ] :
     μ.FiniteSpanningSetsIn (Set.range Ioi) where
   set k := Ioi (-(k : ℝ))
   set_mem k := ⟨_, rfl⟩
@@ -951,7 +952,9 @@ theorem exponential_order_spacings (n : ℕ) :
     apply Measurable.of_eval
     intro i
     unfold consecutiveGap
-    split_ifs <;> fun_prop (disch := exact measurable_orderStatistic _)
+    split_ifs
+    · simpa only [sub_zero] using measurable_orderStatistic i
+    · exact (measurable_orderStatistic i).sub (measurable_orderStatistic _)
   refine ⟨hm.aemeasurable, Eq.symm ?_⟩
   apply Measure.pi_eq_generateFrom (μ := fun i => expMeasure (rates i))
     (C := fun _ => Set.range Ioi) (fun _ => (borel_eq_generateFrom_Ioi (α := ℝ)).symm)
@@ -965,7 +968,7 @@ theorem exponential_order_spacings (n : ℕ) :
       (Set.univ.pi fun i => Ioi (a i))
       =ᵐ[thresholdLaw n] {z | ∀ i, max 0 (a i) < consecutiveGap (orderStatistic z) i} := by
     filter_upwards [good_gaps n] with z hz
-    simp [Set.mem_univ_pi, max_lt_iff, hz]
+    simp [max_lt_iff, hz]
   rw [measure_congr he, spacing_orthant _ (fun _ => le_max_left _ _)]
   have hfactor (i : Fin n) : expMeasure (rates i) (Ioi (a i)) =
       ENNReal.ofReal (exp (-(rates i * max 0 (a i)))) := by
