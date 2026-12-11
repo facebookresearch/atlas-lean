@@ -25,9 +25,9 @@ example (h ω : ℝ → ℝ) (b α x : ℝ) : linearEvolution h ω α b (fun _ =
 
 -- With no linear response a nonzero mode is purely diffusive.
 example (ω : ℝ → ℝ) (b α c q x : ℝ) :
-    linearEvolution (fun _ => c) ω α b (fun y => sin (q * y)) x = -q^2 * sin (q*x) := by
+    linearEvolution (fun _ => c) ω α b (fun y => sin (q * y)) x = -q ^ 2 * sin (q * x) := by
   rw [(mode_dispersion _ _ _ _ _ _).2]
-  simp
+  simp only [deriv_const, mul_zero, zero_mul, zero_sub]
   ring
 
 private theorem uniform_moment (q : ℝ) (hq : q ≠ 0) :
@@ -56,4 +56,15 @@ example : ∃ L : ℝ, 2 < L ∧ 0 < sineMoment (fun _ => 1 / 2) (2 * π * 2 / L
   · rw [hf, h₃]; positivity
   · simp only [criticalStrength, Nat.cast_ofNat, hf, h₂, h₃, deriv_id, one_mul]
     dsimp [L]
-    field_simp [pi_ne_zero, hq.ne'] <;> ring
+    field_simp [pi_ne_zero, hq.ne']
+    ring
+
+-- The constant coordinate has exactly the prescribed mean and zero residual.
+example {L : ℝ} (hL : L ≠ 0) (b α : ℝ) (h ω : ℝ → ℝ) (d : ℕ) :
+    IsSolution L b h ω d (α, lp.single 2 0 b) := by
+  have hc : cosineProfile L d (lp.single 2 0 b) = fun _ => b := by
+    funext x
+    simp [cosineProfile_single]
+  unfold IsSolution
+  rw [hc]
+  exact ⟨contDiff_const, steadyResidual_const hL b h ω α⟩

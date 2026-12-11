@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 
@@ -142,6 +143,42 @@ Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.3), (4.11) and Remark 4.1
 def linearEvolution (h ω : ℝ → ℝ) (α b : ℝ) (v : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv (deriv v) x - α * b * deriv h b * deriv (signal id ω v) x
 
+/-- For the identity adhesion response, the derivative in amplitude of the nonlinear flux
+ divergence at `u = b + εv`, evaluated at `ε = 0`, is the spatial linear evolution of `v`.
+ At the evaluation point `x`, the perturbation `v`, its derivative and its signed signal must
+ be differentiable. The kernel, strength and background are otherwise arbitrary.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.2b)–(4.4), at the homogeneous state. -/
+theorem linearEvolution_hasDerivAt (ω v : ℝ → ℝ) (b α x : ℝ)
+    (hv : DifferentiableAt ℝ v x) (hv' : DifferentiableAt ℝ (deriv v) x)
+    (hk : DifferentiableAt ℝ (signal id ω v) x) :
+    HasDerivAt (fun ε => deriv (flux id ω α (fun y => b + ε * v y)) x)
+      (linearEvolution id ω α b v x) 0 := by
+  let K := signal id ω v
+  have hs (ε y : ℝ) : signal id ω (fun z => b + ε * v z) y = ε * K y := by
+    change (∫ r in (0 : ℝ)..1, _) = ε * ∫ r in (0 : ℝ)..1, (v (y+r) - v (y-r)) * ω r
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro r _
+    dsimp only [id_eq]
+    ring
+  have hf (ε : ℝ) : flux id ω α (fun y => b + ε * v y) = fun y =>
+      ε * (deriv v y - α * b * K y) - ε^2 * (α * v y * K y) := by
+    funext y
+    simp only [flux, deriv_const_add, deriv_const_mul_field, hs]
+    ring
+  have hA : HasDerivAt (fun y => deriv v y - α * b * K y) (linearEvolution id ω α b v x) x := by
+    simpa only [linearEvolution, deriv_id, mul_one] using
+      hv'.hasDerivAt.sub (hk.hasDerivAt.const_mul (α * b))
+  let B := fun y => α * v y * K y
+  have hB : DifferentiableAt ℝ B x := (hv.const_mul α).mul hk
+  have he (ε : ℝ) : deriv (flux id ω α (fun y => b + ε * v y)) x =
+      ε * linearEvolution id ω α b v x - ε^2 * deriv B x := by
+    rw [hf]
+    exact ((hA.const_mul ε).sub (hB.hasDerivAt.const_mul (ε^2))).deriv
+  simp_rw [he]
+  simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const (linearEvolution id ω α b v x)).sub
+    (((hasDerivAt_id' (0 : ℝ)).pow 2).mul_const (deriv B x)))
+
 private theorem signal_cos (ω : ℝ → ℝ) (q : ℝ) :
     signal id ω (fun y => cos (q * y)) = fun x => (-2 * sineMoment ω q) * sin (q * x) := by
   funext x
@@ -223,5 +260,60 @@ theorem neutral_mode_iff (h ω : ℝ → ℝ) {L b : ℝ} {n : ℕ} (hL : 0 < L)
     exact hfactor.mp (by simpa using hh)
   · intro he x
     rw [(mode_dispersion h ω b α q x).1, hfactor.mpr he, zero_mul]
+
+/-- Weighted cosine coordinates for real even periodic `H²` profiles: sequences `a` with
+`∑ aⱼ² < ∞`, with the `ℓ²` norm; the unweighted coefficient at frequency `qⱼ` is
+`aⱼ/(1+qⱼ²)`. Constant and positive-frequency modes are both included.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.7), §4.3 and §5.1; Fourier coordinates. -/
+abbrev EvenCoordinates := lp (fun _ : ℕ => ℝ) 2
+
+/-- For period `L > 0` and positive tile frequency `d`, reconstruct an even `L/d`-periodic
+profile by the cosine series `∑ aⱼ cos(qⱼ x)/(1+qⱼ²)`, `qⱼ = 2πdj/L`. The formula is totalized
+outside this parameter range. In these coordinates the sequence norm gives the `H²` topology.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, §4.3 and §5.1; Fourier coordinates. -/
+def cosineProfile (L : ℝ) (d : ℕ) (a : EvenCoordinates) (x : ℝ) : ℝ :=
+  ∑' j : ℕ, let q := 2 * π * d * j / L; a j / (1 + q ^ 2) * cos (q * x)
+
+/-- A single weighted coefficient `a` at index `j` reconstructs the cosine of frequency
+`q = 2πdj/L` with amplitude `a/(1+q²)`, also for the constant mode `j = 0`.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, §4.3; derived here in Fourier coordinates. -/
+theorem cosineProfile_single (L : ℝ) (d j : ℕ) (a x : ℝ) :
+    let q := 2 * π * d * j / L
+    cosineProfile L d (lp.single 2 j a) x = a / (1 + q ^ 2) * cos (q * x) := by
+  unfold cosineProfile
+  rw [tsum_eq_single j (fun k hk => by simp [lp.single_apply_ne _ _ _ hk])]
+  simp
+
+/-- In period `L` and symmetry class `d`, a coefficient pair `(α,a)` solves the steady problem
+at mean `b`, response `h` and weight `ω` when its reconstructed profile is `C²` and the
+fixed-mean steady residual vanishes.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.1)–(4.2) and (5.2). -/
+def IsSolution (L b : ℝ) (h ω : ℝ → ℝ) (d : ℕ) (z : ℝ × EvenCoordinates) : Prop :=
+  let u := cosineProfile L d z.2
+  ContDiff ℝ 2 u ∧ steadyResidual L b h ω z.1 u = 0
+
+/-- For period `L`, mean `b`, response `h` and weight `ω` in cosine class `d`, a local curve
+through strength `a` and constant density `b` is continuous for `|s| < δ`, `δ > 0`, consists of
+solutions nontrivial for `s ≠ 0`, and contains every nearby nontrivial solution. Its profile
+derivative at zero has physical amplitude `a` in the cosine mode of frequency `2πdj/L`.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Theorem 4.13 and (4.16)–(4.17). -/
+def LocalCurve (L b : ℝ) (h ω : ℝ → ℝ) (d j : ℕ) (a δ : ℝ)
+    (γ : ℝ → ℝ × EvenCoordinates) : Prop :=
+  let base : EvenCoordinates := lp.single 2 0 b
+  let q := 2 * π * d * j / L
+  0 < δ ∧ ContinuousOn γ (Ioo (-δ) δ) ∧ γ 0 = (a, base) ∧
+    HasDerivAt (fun s => (γ s).2) (lp.single 2 j (a * (1 + q ^ 2))) 0 ∧
+    (∀ s ∈ Ioo (-δ) δ, IsSolution L b h ω d (γ s) ∧ (s ≠ 0 → (γ s).2 ≠ base)) ∧
+    ∃ ε > 0, ∀ z ∈ Metric.ball (a, base) ε, IsSolution L b h ω d z →
+      z.2 ≠ base → z ∈ γ '' Ioo (-δ) δ
+
+/-- With `2n` equal tiles in `[0,L]`, the derivative of `u` vanishes simply at their left
+boundaries and `sign · (−1)ʲ · u′ > 0` on the interior of tile `j`. The two spiky classes use
+`sign = ±1`, for positive `L` and `n`; for `n = 0` the tile condition is empty.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Definitions 5.4 and 5.6. -/
+def Spiky (L : ℝ) (n : ℕ) (sign : ℝ) (u : ℝ → ℝ) : Prop :=
+  let z (j : ℕ) : ℝ := j * L / (2 * n)
+  ∀ j < 2 * n, deriv u (z j) = 0 ∧ deriv (deriv u) (z j) ≠ 0 ∧
+    ∀ x ∈ Ioo (z j) (z (j + 1)), 0 < sign * (-1) ^ j * deriv u x
 
 end NonlocalAdhesion
