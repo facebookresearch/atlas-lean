@@ -718,7 +718,9 @@ private lemma endpoint_constant :
 $d_{TV}(t_r, Z) = \frac12\int|f_r - \varphi|$ be the total variation distance between Student's $t$
 law with $r$ degrees of freedom (density $f_r$) and the standard normal law (density $\varphi$), and
 $\kappa = \frac12\sqrt{(7 + 5\sqrt2)/(\pi e^{1+\sqrt2})} \approx 0.3164$. Then
-$r\,d_{TV}(t_r, Z) \to \kappa$ as $r \to \infty$ (Pinelis, 2015).
+$r\,d_{TV}(t_r, Z) \to \kappa$ as $r \to \infty$ (Pinelis, 2015, Theorem 1.2, (1.8):
+$p\,d_{Ko}(p) \to C$ with $C = \kappa/2$ by (1.7), and $d_{TV}(t_r, Z) = 2\,d_{Ko}(r)$ by
+Proposition 1.1(i), (1.4)).
 
 Sources:
 - Problem: AimPL: Stein's method and applications in high-dimensional statistics, Section 1, Problem 1.25, https://aimpl.org/steinhd/1/.
