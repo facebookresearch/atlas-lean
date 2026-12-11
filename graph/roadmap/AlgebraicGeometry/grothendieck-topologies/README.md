@@ -11,6 +11,7 @@ and sheaves on general sites are under category theory.
 - [Flat topologies on schemes](flat-topologies-on-schemes/README.md)
 - [The étale site](the-tale-site/README.md)
 - [The étale topologies are subcanonical](the-tale-topologies-are-subcanonical/README.md)
+- [Étale cohomology](etale-cohomology/README.md)
 - [The étale fundamental group and first étale cohomology](etale-fundamental-group/README.md)
 - [Cyclic étale coverings and Kummer theory](cyclic-etale-coverings/README.md)
 - [First pro-étale cohomology with ℓ-adic coefficients](first-pro-etale-cohomology/README.md)
