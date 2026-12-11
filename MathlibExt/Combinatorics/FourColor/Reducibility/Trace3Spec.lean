@@ -1227,7 +1227,7 @@ theorem decode_range_top {n t c : ℕ} (hn : 0 < n) (ht : t < 3 ^ (n - 1)) :
 the shortened bitset `Kempe.dropLast n s.vec` represents the same traces, each rebuilt from its
 first `n - 1` colours. -/
 theorem tracesB_dropLast {n : ℕ} {s : St} (hn : 0 < n) (hpi : s.pi = List.range n)
-    (hD : s.D = n) (_hv : s.vec < 2 ^ 3 ^ n)
+    (hD : s.D = n)
     (hval : ∀ et ∈ s.traces, sumt et = c0 ∧ c0 ∉ et) :
     tracesB n (Kempe.dropLast n s.vec) = s.traces := by
   have hw : 3 ^ n = 3 * 3 ^ (n - 1) := by rw [← Nat.pow_succ']; congr 1; omega

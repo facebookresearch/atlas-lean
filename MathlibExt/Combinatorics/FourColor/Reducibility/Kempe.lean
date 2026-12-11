@@ -34,7 +34,6 @@ permutations, done digitwise in the base-3 layout.
 * `MetaMathlibExt.FourColor.Kempe.orbit`: closure under colour permutations, base-3 layout.
 * `MetaMathlibExt.FourColor.Kempe.closure`: alternate passes and permutation closures until the
   contract traces are covered (or nothing changes).
-* `MetaMathlibExt.FourColor.checkConfig`: the reducibility check of a configuration.
 -/
 
 @[expose] public section

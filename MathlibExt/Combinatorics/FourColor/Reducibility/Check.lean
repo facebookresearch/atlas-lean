@@ -7,132 +7,126 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.FourColor.Reducibility.Kempe
-public import MathlibExt.Combinatorics.FourColor.Reducibility.Net13
-public import MathlibExt.Combinatorics.FourColor.Reducibility.Net14
+public import MathlibExt.Combinatorics.FourColor.Reducibility.CheckCore
+public meta import MathlibExt.Combinatorics.FourColor.Reducibility.CheckCore
 public meta import Lean.Elab.Term
 
 /-!
-# The reducibility check of a configuration
+# Checkpoint literals for the reducibility check
 
-`checkConfig cf` runs the contract validity test, computes the base-3 trace sets of the
-colourings of the configuration map and of the contracted map, and runs the bit-parallel Kempe
-closure loop with the conversion network for the configuration's ring size.
-
-## Main definitions
-
-* `MetaMathlibExt.FourColor.netFor`: the conversion network for a ring size.
-* `MetaMathlibExt.FourColor.checkConfig`: the reducibility check.
+The term elaborator `nat_eval%` computes, at elaboration time, the packed state of a reducibility
+check after some Kempe rounds, so that a long check can be split into segments whose start states
+are literals. It accepts only the checkpoint expressions of the check: a natural-number literal or
+literal tree, a constant whose value is one, `checkStartSet cf` and `checkRounds cf j r`, where
+`cf` is a configuration (a constant whose value is a `parseConfig` or `Config.mk` application of
+literals). It evaluates them with the compiled code of the check, and elaborates to the result
+as a tree of literals of at most 4096 bits joined by `ConvNet.orShift` (one huge literal would
+make the C emission of the module quadratic). Its output is untrusted data: each use enters a
+proof only through an equation proved by `decide +kernel`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.FourColor
 
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 6. -/
-def net6 : List (ℕ × ℕ) := conv_net% 6
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 7. -/
-def net7 : List (ℕ × ℕ) := conv_net% 7
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 8. -/
-def net8 : List (ℕ × ℕ) := conv_net% 8
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 9. -/
-def net9 : List (ℕ × ℕ) := conv_net% 9
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 10. -/
-def net10 : List (ℕ × ℕ) := conv_net% 10
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 11. -/
-def net11 : List (ℕ × ℕ) := conv_net% 11
-set_option maxRecDepth 100000 in
-/-- Conversion network for rings of size 12. -/
-def net12 : List (ℕ × ℕ) := conv_net% 12
-
-/-- **The conversion network for a ring size** `n ∈ [6, 14]` (empty otherwise). -/
-def netFor : ℕ → List (ℕ × ℕ)
-  | 6 => net6 | 7 => net7 | 8 => net8 | 9 => net9 | 10 => net10 | 11 => net11 | 12 => net12
-  | 13 => net13 | 14 => net14
-  | _ => []
-
-namespace Kempe
-
-/-- **One Kempe round** on the packed layout of a ring of size `n`: a coverage pass, then the
-colour-permutation closure in the base-3 layout, converted back. -/
-def round (n : ℕ) (net : List (ℕ × ℕ)) (r : ℕ) : ℕ :=
-  ConvNet.apply net (orbit (n - 1) (ConvNet.applyInv net (pass n r)))
-
-/-- **Iterated rounds**: `rounds n net j r` runs `j` rounds from `r` (no early stop). -/
-def rounds (n : ℕ) (net : List (ℕ × ℕ)) : ℕ → ℕ → ℕ
-  | 0, r => r
-  | j + 1, r => rounds n net j (round n net r)
-
-end Kempe
-
-/-- **Start of the check**: `some (n, c, r₀)` with the ring size `n`, the base-3 contract set
-`c` and the packed ring-trace set `r₀` of the configuration, when the program and contract
-pass the structural tests; `none` otherwise. -/
-def checkStart (cf : Config) : Option (ℕ × ℕ × ℕ) :=
-  match contractProg cf with
-  | none => none
-  | some cpc =>
-    let n := cprsize cf.prog
-    let t := Trace3.ofProg cf.prog
-    let c := Trace3.ofProg cpc
-    if configProg cf.prog && t.D == n && c.D == n then
-      some (n, Kempe.dropLast n c.vec, ConvNet.apply (netFor n) (Kempe.dropLast n t.vec))
-    else none
-
-/-- The packed start set of `cf` (`0` when `checkStart` fails). -/
-def checkStartSet (cf : Config) : ℕ := ((checkStart cf).map fun s => s.2.2).getD 0
-
-/-- **Finishing from a checkpoint**: from the packed set `r` (a state reached from
-`checkStart cf`), run the closure loop with early stop. -/
-def checkFrom (fuel : ℕ) (cf : Config) (r : ℕ) : Bool :=
-  match checkStart cf with
-  | none => false
-  | some (n, c, _) => Kempe.closure n (netFor n) c fuel r
-
-/-- **Checkpoint rounds**: `checkRounds cf j r` runs `j` Kempe rounds from the packed set `r`
-with the network for the ring size of `cf`. -/
-def checkRounds (cf : Config) (j r : ℕ) : ℕ :=
-  let n := cprsize cf.prog
-  Kempe.rounds n (netFor n) j r
-
-/-- **The reducibility check**: `checkConfig cf = true` when `cf.prog` is a configuration
-program, its contract is valid with contracted program `cpc` on a ring of the same size, and
-the Kempe closure loop (fuel `fuel`) covers every ring trace of `cpc`. -/
-def checkConfig (fuel : ℕ) (cf : Config) : Bool :=
-  match contractProg cf with
-  | none => false
-  | some cpc =>
-    let n := cprsize cf.prog
-    let t := Trace3.ofProg cf.prog
-    let c := Trace3.ofProg cpc
-    configProg cf.prog && t.D == n && c.D == n &&
-      Kempe.closure n (netFor n) (Kempe.dropLast n c.vec)
-        fuel (ConvNet.apply (netFor n) (Kempe.dropLast n t.vec))
-
 namespace CheckMeta
 
 open Lean Elab Term Meta
 
-/-- `nat_eval% e` evaluates the closed natural-number term `e` at elaboration time (compiled
-code) and elaborates to the resulting number, as a tree of literals of at most 4096 bits joined
-by `ConvNet.orShift` (see `ConvNetMeta.natToTreeExpr`; one huge literal would make C emission
-quadratic). It produces untrusted data: every use is checked by the kernel through an equation
-proved by `decide +kernel`. -/
+/-- The constant definition value of `c`, if it has one. -/
+meta def constValue? (c : Name) : MetaM (Option Expr) := do
+  match (← getEnv).find? c with
+  | some (.defnInfo d) => return some d.value
+  | _ => return none
+
+/-- Decode a natural number written as a literal, an `OfNat.ofNat` numeral, or a term that
+`evalNat` reduces. -/
+meta def decodeNat (e : Expr) : MetaM ℕ := do
+  if let some n := e.rawNatLit? then return n
+  if let some n := e.nat? then return n
+  if let some n ← evalNat e then return n
+  throwError "nat_eval%: cannot read a natural number from{indentExpr e}"
+
+/-- Decode a Boolean literal. -/
+meta def decodeBool (e : Expr) : MetaM Bool := do
+  match (← whnfR e).constName? with
+  | some ``Bool.true => return true
+  | some ``Bool.false => return false
+  | _ => throwError "nat_eval%: cannot read a Boolean from{indentExpr e}"
+
+/-- Decode a list written with `List.cons` and `List.nil` (fuel `fuel` bounds its length). -/
+meta def decodeList {α : Type} (f : Expr → MetaM α) : ℕ → Expr → MetaM (List α)
+  | 0, _ => throwError "nat_eval%: list too long"
+  | fuel + 1, e => do
+    let e ← whnfR e
+    if e.isAppOfArity ``List.nil 1 then return []
+    else if e.isAppOfArity ``List.cons 3 then
+      return (← f (e.getArg! 1)) :: (← decodeList f fuel (e.getArg! 2))
+    else throwError "nat_eval%: cannot read a list from{indentExpr e}"
+
+/-- Decode a construction step. -/
+meta def decodeStep (e : Expr) : MetaM CpStep := do
+  let e ← whnfR e
+  match e.getAppFn.constName?, e.getAppNumArgs with
+  | some ``CpStep.r, 1 => return .r (← decodeNat e.appArg!)
+  | some ``CpStep.r', 0 => return .r'
+  | some ``CpStep.y, 0 => return .y
+  | some ``CpStep.h, 0 => return .h
+  | some ``CpStep.u, 0 => return .u
+  | some ``CpStep.k, 0 => return .k
+  | some ``CpStep.a, 0 => return .a
+  | _, _ => throwError "nat_eval%: cannot read a construction step from{indentExpr e}"
+
+/-- Decode a configuration: a constant (unfolded, `fuel` times at most), a `parseConfig`
+application, or a `Config.mk` application of literals. -/
+meta def decodeConfig : ℕ → Expr → MetaM Config
+  | 0, e => throwError "nat_eval%: cannot read a configuration from{indentExpr e}"
+  | fuel + 1, e => do
+    let e := e.consumeMData
+    if let some c := e.constName? then
+      if let some v ← constValue? c then return ← decodeConfig fuel v
+    if e.isAppOfArity ``parseConfig 3 then
+      return parseConfig (← decodeBool (e.getArg! 0)) (← decodeList decodeNat 10000 (e.getArg! 1))
+        (← decodeList decodeStep 10000 (e.getArg! 2))
+    if e.isAppOfArity ``Config.mk 3 then
+      return { sym := ← decodeBool (e.getArg! 0)
+               contractRef := ← decodeList decodeNat 10000 (e.getArg! 1)
+               prog := ← decodeList decodeStep 10000 (e.getArg! 2) }
+    throwError "nat_eval%: cannot read a configuration from{indentExpr e}"
+
+/-- Evaluate a checkpoint expression (fuel `fuel` bounds its depth): a literal or numeral, a
+literal tree `ConvNet.orShift a b k`, a constant whose value is a checkpoint expression,
+`checkStartSet cf` or `checkRounds cf j r`. The check itself runs as compiled code. -/
+meta def evalCheckpoint : ℕ → Expr → MetaM ℕ
+  | 0, e => throwError "nat_eval%: cannot evaluate{indentExpr e}"
+  | fuel + 1, e => do
+    let e := e.consumeMData
+    if let some n := e.rawNatLit? then return n
+    if let some n := e.nat? then return n
+    if e.isAppOfArity ``ConvNet.orShift 3 then
+      return ConvNet.orShift (← evalCheckpoint fuel (e.getArg! 0))
+        (← evalCheckpoint fuel (e.getArg! 1)) (← decodeNat (e.getArg! 2))
+    if e.isAppOfArity ``checkStartSet 1 then
+      return checkStartSet (← decodeConfig 16 (e.getArg! 0))
+    if e.isAppOfArity ``checkRounds 3 then
+      return checkRounds (← decodeConfig 16 (e.getArg! 0)) (← decodeNat (e.getArg! 1))
+        (← evalCheckpoint fuel (e.getArg! 2))
+    if let some c := e.constName? then
+      if let some v ← constValue? c then return ← evalCheckpoint fuel v
+    throwError "nat_eval%: not a checkpoint expression{indentExpr e}"
+
+/-- `nat_eval% e` evaluates the checkpoint expression `e` at elaboration time (see the module
+documentation) and elaborates to its value as a tree of literals of at most 4096 bits joined by
+`ConvNet.orShift`. Its output is untrusted: every use is checked by the kernel through an
+equation proved by `decide +kernel`. -/
 syntax (name := natEvalStx) "nat_eval%" term : term
 
 /-- Elaborator for `nat_eval%`. -/
-@[term_elab natEvalStx] meta unsafe def elabNatEval : TermElab := fun stx _ => do
+@[term_elab natEvalStx] meta def elabNatEval : TermElab := fun stx _ => do
   let e ← elabTerm stx[1] (some (mkConst ``Nat))
   synthesizeSyntheticMVarsNoPostponing
   let e ← instantiateMVars e
-  let v ← evalExpr Nat (mkConst ``Nat) e
-  return ConvNetMeta.natToTreeExpr v
+  return ConvNetMeta.natToTreeExpr (← evalCheckpoint 100000 e)
 
 end CheckMeta
 

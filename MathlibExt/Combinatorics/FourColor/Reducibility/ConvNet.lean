@@ -32,7 +32,8 @@ reducibility check verifies its effect on coordinate vectors in the kernel.
 * `MetaMathlibExt.FourColor.ConvNet.dswap`: one delta swap.
 * `MetaMathlibExt.FourColor.ConvNet.apply`, `MetaMathlibExt.FourColor.ConvNet.applyInv`: run a
   network forwards and backwards.
-* `conv_net% n`: the elaborated network for rings of size `n`.
+* `conv_net% n`: the elaborated network for rings of size `n`, each mask written as a tree of
+  literals of at most 4096 bits (`natToTreeExpr`).
 -/
 
 @[expose] public section
@@ -224,20 +225,6 @@ meta def network (n : ℕ) : List (ℕ × ℕ) := Id.run do
     out := out ++ [(bitsToNat masks (s * N) ((s + 1) * N), 2 ^ (L - 1 - d))]
   return out
 
-/-- A natural number literal tree for the bits `[lo, hi)` of `a`: ranges of at most 4096 bits are
-raw literals, larger ones `orShift low high (mid - lo)`. Small literals keep the
-compiled form of the network cheap to emit (the decimal rendering of one huge literal is
-quadratic in its size). -/
-meta partial def bitsToExpr (a : Array Bool) (lo hi : ℕ) : Expr :=
-  if hi - lo ≤ 4096 then mkRawNatLit (bitsToNat a lo hi)
-  else
-    let mid := lo + (hi - lo) / 2
-    let low := bitsToExpr a lo mid
-    let high := bitsToExpr a mid hi
-    match high with
-    | .lit (.natVal 0) => low
-    | _ => mkApp3 (mkConst ``ConvNet.orShift) low high (mkRawNatLit (mid - lo))
-
 /-- A natural number literal tree for `v < 2 ^ w` (`w` a power of two): `v` itself when
 `w ≤ 4096`, otherwise `orShift low high (w / 2)` with the two halves of `v` (just `low` when
 `high = 0`). -/
@@ -263,18 +250,11 @@ syntax (name := convNetStx) "conv_net%" num : term
 /-- Elaborator for `conv_net%`. -/
 @[term_elab convNetStx] meta def elabConvNet : TermElab := fun stx _ => do
   let n := stx[1].isNatLit?.getD 0
-  let m := 3 ^ (n - 1)
-  let mut L := 1
-  while 2 ^ L < m do L := L + 1
-  let masks := route L (convPerm n L)
-  let N := 2 ^ L
   let pairT := mkApp2 (mkConst ``Prod [0, 0]) (mkConst ``Nat) (mkConst ``Nat)
   let mut e := mkApp (mkConst ``List.nil [0]) pairT
-  for s' in [0:2 * L - 1] do
-    let s := 2 * L - 2 - s'
-    let d := if s < L then s else 2 * L - 2 - s
+  for (m, s) in (network n).reverse do
     let pr := mkApp4 (mkConst ``Prod.mk [0, 0]) (mkConst ``Nat) (mkConst ``Nat)
-      (bitsToExpr masks (s * N) ((s + 1) * N)) (mkRawNatLit (2 ^ (L - 1 - d)))
+      (natToTreeExpr m) (mkRawNatLit s)
     e := mkApp3 (mkConst ``List.cons [0]) pairT pr e
   return e
 

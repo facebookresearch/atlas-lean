@@ -208,7 +208,8 @@ theorem toggles_flip {n : ℕ} {net : List (ℕ × ℕ)} {k : ℕ} (hG : GroupOK
 def ChordsDisjoint (ν : List (ℕ × ℕ)) : Prop :=
   ν.Pairwise fun c d => c.1 ≠ d.1 ∧ c.1 ≠ d.2 ∧ c.2 ≠ d.1 ∧ c.2 ≠ d.2
 
-instance : DecidablePred ChordsDisjoint := fun ν => by unfold ChordsDisjoint; infer_instance
+instance : DecidablePred ChordsDisjoint := fun ν =>
+  inferInstanceAs (Decidable (ν.Pairwise fun c d => c.1 ≠ d.1 ∧ c.1 ≠ d.2 ∧ c.2 ≠ d.1 ∧ c.2 ≠ d.2))
 
 theorem chordFlip_eq_false {S : List (ℕ × ℕ)} {l : ℕ} (h : ∀ c ∈ S, l ≠ c.1 ∧ l ≠ c.2) :
     chordFlip S l = false := by

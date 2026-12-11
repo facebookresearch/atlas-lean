@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`theories/proof/reducibility.v` and `theories/proof/task*.v` (math-comp/fourcolor):
+`theories/proof/reducibility.v` (math-comp/fourcolor):
 Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
@@ -47,7 +47,7 @@ public import MathlibExt.Combinatorics.FourColor.ReducibilityDef
 # Reducibility of the 633 configurations
 
 Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fourcolor,
-files `reducibility.v` and `task*.v`): the kernel-checked runs of the reducibility
+file `reducibility.v`): the kernel-checked runs of the reducibility
 check in the job modules, together with the soundness of the check, show that every
 configuration of `theConfigs` is reducible.
 

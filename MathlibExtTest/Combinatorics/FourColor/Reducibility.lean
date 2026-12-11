@@ -15,14 +15,15 @@ import MathlibExt.Combinatorics.FourColor.Reducibility.Api
 
 The reducibility check runs in the kernel with `decide +kernel`. These tests run it on the first
 configuration, both in one piece and split into checkpoint segments, check that it rejects a
-contract that is not C-reducible, and derive reducibility from it through the soundness theorems. -/
+configuration with a wrong contract, and derive reducibility from it through the soundness
+theorems. -/
 
 namespace MetaMathlibExt.FourColor
 
 set_option Elab.async false
 
-/-- Configuration 15 with the contract reference `[1]` in place of its own: the contract is
-not C-reducible, so the check fails. -/
+/-- Configuration 15 with the contract reference `[1]` in place of its own: the check rejects
+it. -/
 def cf015Bad : Config := { cf015 with contractRef := [1] }
 
 example : cprsize cf001.prog = 6 := by decide +kernel
