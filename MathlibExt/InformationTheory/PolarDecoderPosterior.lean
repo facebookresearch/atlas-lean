@@ -14,9 +14,11 @@ import Mathlib.Algebra.BigOperators.Pi
 /-!
 # Source likelihoods at a polar decoding split
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.3, Lemma 16.4.6(1) and Algorithm 16.4.2, pp. 322–324.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.3, Lemma 16.4.6(1) and Algorithm 16.4.2, pp. 322–324. The
+book identifies likelihoods returned by the recursive polar decoder. Here the laws at one split
+and their positive-history updates are proved on general finite index sets.
 -/
 
 public section
@@ -58,9 +60,11 @@ version of August 26, 2025, §16.4.3, Lemma 16.4.6(1), pp. 322–324 (independen
 $a\in A$ of positive marginal mass. On $B$ the posterior assigns $J(a,b)/\Pr[A=a]$ to $b$.
 A null observation does not define a posterior here.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.3, Algorithm 16.4.2, pp. 322–324 (conditioning operation).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.3, Algorithm 16.4.2, pp. 322–323, conditions a bit on an
+observed XOR. Here the normalized second-coordinate PMF is defined for a general joint law and
+a first-coordinate value of positive mass.
 -/
 @[expose] noncomputable def secondGiven {A B : Type*} [Fintype B] (J : PMF (A × B))
     (a : A) (ha : (J.map Prod.fst) a ≠ 0) : PMF B :=
@@ -72,10 +76,11 @@ version of August 26, 2025, §16.4.3, Algorithm 16.4.2, pp. 322–324 (condition
 positive-mass first-coordinate value $a$ determines a nonempty support event. Filtering on
 that event and retaining the second coordinate gives `secondGiven J a ha`.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.3, Lemma 16.4.6(1), pp. 322–324 (interpretation of the
-positive-history posterior). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.3, Lemma 16.4.6(1), pp. 322–324, concerns the decoder’s
+prefix likelihoods. Here a helper theorem identifies a general finite positive-mass posterior
+with filtering and projection. -/
 theorem secondGiven_eq_filter_map {A B : Type*} [Finite A] [Fintype B] (J : PMF (A × B))
     (a : A) (ha : (J.map Prod.fst) a ≠ 0) :
     let E := {z : A × B | z.1 = a}
@@ -189,10 +194,11 @@ XOR equaling $a$, an event of positive mass `ha`. Each scalar observation
 then has positive mass, and the posterior of the whole second word is exactly the product of
 the scalar posteriors. No restriction to equal biases or to a power-of-two pair count is needed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.3, Lemma 16.4.6(1), pp. 322–324 (positive-history induction
-step). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.3, Lemma 16.4.6(1) and Algorithm 16.4.2, pp. 322–324, use
+scalar posterior updates in a power-of-two recursion. Here conditioning on a possible XOR word
+gives a product of posteriors for any finite array of independent input pairs. -/
 theorem splitSource_secondGiven (p q : I → PMF Bool) (a : I → Bool)
     (ha : ((splitSource p q).map Prod.fst) a ≠ 0) :
     let J := fun i ↦ (prodJoint (p i) (q i)).map polarBits
@@ -212,10 +218,11 @@ coordinates having respective laws $p_i,q_i$ on finite $I$. For any observation 
 of the XOR word, its law is the pushforward by `g` of the product of scalar XOR marginals.
 In particular `g` can return a prefix and next bit of a deterministic half-block transform.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.3, Algorithm 16.4.2 and Lemma 16.4.6(1), pp. 322–324
-(first-branch queries). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.3, Algorithm 16.4.2 and Lemma 16.4.6(1), pp. 322–324, concern
+the first recursive polar branch. Here any function of the XOR word is allowed, and its law is
+the pushforward of the product of XOR marginals. -/
 theorem first_branch_observation {H : Type*} (p q : I → PMF Bool) (g : (I → Bool) → H) :
     (splitSource p q).map (fun z ↦ g z.1) =
       (bitWordLaw (fun i ↦ ((prodJoint (p i) (q i)).map polarBits).map Prod.fst)).map g := by
@@ -249,10 +256,12 @@ combined history $(e(a), h)$ has positive probability, its next-bit likelihood i
 one obtained from the updated product $K$; the latter prefix probability is also positive.
 The two quotients below are joint mass divided by history mass.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4.3, Algorithm 16.4.2 and Lemma 16.4.6(1), pp. 322–324
-(recursive likelihood step for attainable histories). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4.3, Lemma 16.4.6(1) and Algorithm 16.4.2, pp. 322–324,
+identify the likelihoods in the recursive decoder. Here an arbitrary further observation of the
+second word and an injective relabelling of the first branch preserve the stated posterior
+ratio on positive histories. -/
 theorem second_branch_likelihood {D H : Type*} (p q : I → PMF Bool) (a : I → Bool)
     (ha : ((splitSource p q).map Prod.fst) a ≠ 0) (e : (I → Bool) ↪ D)
     (hist : (I → Bool) → H) (h : H) (bit : (I → Bool) → Bool)
