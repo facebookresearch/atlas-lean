@@ -586,7 +586,8 @@ theorem maximizer_concentration {Ω : Set ℝ} {a : ℝ → ℝ} {p d K A : ℝ}
       Tendsto (fun t => ∫ x in Ω, v t x) atTop (𝓝 R) := by
   classical
   let a' := (closure Ω).piecewise a (fun _ => 0)
-  have hm : Measurable a' := hc.measurable_piecewise continuousOn_const isClosed_closure.measurableSet
+  have hm : Measurable a' :=
+    hc.measurable_piecewise continuousOn_const isClosed_closure.measurableSet
   have hpos : 0 < A := by linarith
   obtain ⟨x₀, hx₀, hxA⟩ := hmax.1
   have hA₁ : A < 1 := hxA ▸ (ha x₀ hx₀).2
