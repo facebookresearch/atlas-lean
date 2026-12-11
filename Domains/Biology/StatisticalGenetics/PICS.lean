@@ -19,9 +19,9 @@ public import Mathlib.Topology.UnitInterval
 /-!
 # PICS: probabilistic identification of causal SNPs from a lead association
 
-The signal model and the posterior of Farh, Marson and Zhu's PICS fine-mapping method. If SNP `B`
-is causal with association signal `s = -log₁₀ P`, the signal at a SNP whose absolute correlation
-with `B` is `r` is modeled as normal with mean `r² s` and standard deviation
+The signal model and the posterior of the PICS fine-mapping method of Farh, Marson, Zhu et al.
+If SNP `B` is causal with association signal `s = -log₁₀ P`, the signal at a SNP whose absolute
+correlation with `B` is `r` is modeled as normal with mean `r² s` and standard deviation
 `√(1 - r ^ k) √s / 2`, where `k = 6.4` is the source's empirical constant. Given the likelihoods
 `P(A lead | B causal)` of the observed lead SNP `A` over a finite candidate set, the posterior
 probability that `B` is causal is Bayes' rule with equal prior probabilities: proportional to the
@@ -95,7 +95,6 @@ theorem isProbabilityMeasure_uniformPrior [Nonempty ι] :
 
 theorem weightedPrior_univ_ne_zero {likelihood : ι → I} (h : 0 < ∑ B, (likelihood B : ℝ)) :
     weightedPrior likelihood Set.univ ≠ 0 := by
-  have := nonempty_of_sum_pos h
   rw [weightedPrior_univ]
   exact mul_ne_zero (ENNReal.ofReal_pos.2 h).ne' (ENNReal.inv_ne_zero.2 (ENNReal.natCast_ne_top _))
 
