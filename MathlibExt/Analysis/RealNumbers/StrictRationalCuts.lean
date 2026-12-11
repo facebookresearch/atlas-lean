@@ -30,7 +30,7 @@ in $\mathbb Q$, closed under passing to smaller rational numbers, and the suprem
 of its image in $\mathbb R$ does not belong to that image.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.15(b), p. 35,
-https://www.jirka.org/ra/. This is the convention with an excluded endpoint. -/
+https://www.jirka.org/ra/, specifies this excluded-endpoint convention. -/
 @[expose] def IsStrictLowerCut (s : Set ℚ) : Prop :=
   s.Nonempty ∧ BddAbove s ∧ IsLowerSet s ∧
     sSup ((Rat.cast : ℚ → ℝ) '' s) ∉ (Rat.cast : ℚ → ℝ) '' s
@@ -39,9 +39,9 @@ https://www.jirka.org/ra/. This is the convention with an excluded endpoint. -/
 Let $S$ be a strict rational lower cut and let $y$ be the supremum of its image in
 $\mathbb R$. Then $S$ consists of exactly the rational numbers strictly below $y$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.15(a,b), p. 35,
-https://www.jirka.org/ra/. Part (b) asks for a real endpoint; its identification with
-this supremum uses part (a). -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.2, Exercise 1.2.15(a,b), p. 35, https://www.jirka.org/ra/. Part (b) asks for a real endpoint.
+Identifying it as this supremum using part (a) is derived here. -/
 theorem IsStrictLowerCut.eq_lt_sSup {s : Set ℚ} (h : IsStrictLowerCut s) :
     s = {q : ℚ | (q : ℝ) < sSup ((Rat.cast : ℚ → ℝ) '' s)} := by
   obtain ⟨hne, hb, hl, hout⟩ := h
@@ -59,9 +59,9 @@ theorem IsStrictLowerCut.eq_lt_sSup {s : Set ℚ} (h : IsStrictLowerCut s) :
 A subset $S$ of $\mathbb Q$ is a strict lower cut if and only if there is a real $y$
 such that $S$ consists of the rational numbers strictly below $y$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.15(a–c), p. 35,
-https://www.jirka.org/ra/. Part (b) asks for the forward implication; the converse
-supplies the cut attached to a real number for the bijection in part (c). -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.2, Exercise 1.2.15(a–c), p. 35, https://www.jirka.org/ra/. The forward implication is posed
+in part (b); the converse characterization is derived here. -/
 theorem isStrictLowerCut_iff_exists_real_endpoint (s : Set ℚ) :
     IsStrictLowerCut s ↔ ∃ y : ℝ, s = {q : ℚ | (q : ℝ) < y} := by
   constructor
@@ -86,9 +86,9 @@ The map taking a real $x$ to the set of rationals below $x$ is a bijection onto 
 strict rational lower cuts. It preserves and reflects order when the cuts are ordered
 by inclusion; its inverse takes the supremum in $\mathbb R$ of the embedded cut.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.15(c), p. 35,
-https://www.jirka.org/ra/. Part (c) asks for a bijection. The order-isomorphism
-formulation is derived here, with the inverse given by parts (a,b). -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.2, Exercise 1.2.15(c), p. 35, https://www.jirka.org/ra/. Part (c) asks for a bijection. The
+order-isomorphism formulation is derived here, with the inverse given by parts (a,b). -/
 @[expose] noncomputable def realStrictLowerCutOrderIso :
     ℝ ≃o {s : Set ℚ // IsStrictLowerCut s} where
   toFun x := ⟨{q : ℚ | (q : ℝ) < x}, (isStrictLowerCut_iff_exists_real_endpoint _).mpr ⟨x, rfl⟩⟩
