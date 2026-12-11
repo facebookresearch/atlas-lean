@@ -10,6 +10,7 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Proof depends on
 
+- [Noether normalization for nonzero finite-type commutative algebras over a field](../../../integral-extensions/noether-normalization.md)
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
 - [What happens when a reduction attains the generator bound](attaining-the-bound.md)
 
