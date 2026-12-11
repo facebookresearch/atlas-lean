@@ -95,57 +95,44 @@ lemma isingExp3_factor (β h : ℝ) (f g k : ConfigSpace V → ℝ) :
       mul_assoc]
   rw [Finset.sum_congr rfl (fun a _ => hb a), ← Finset.sum_mul, ← Finset.sum_mul]
 
+/-- For a simple graph `G` on a finite vertex type with decidable equality and decidable
+adjacency, and any real parameters `β` and `h`, the Ising expectation of the constant function `1`
+is `1`. -/
+private lemma isingExpectation_one (β h : ℝ) :
+    isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
+  unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
+
 @[simp] lemma isingExp3_one (β h : ℝ) :
     isingExp3 G β h (fun _ _ _ => (1 : ℝ)) = 1 := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h (fun _ => (1:ℝ)) (fun _ => (1:ℝ)) (fun _ => (1:ℝ))
-  simpa [h1] using this
+  simpa [isingExpectation_one] using
+    isingExp3_factor G β h (fun _ => (1:ℝ)) (fun _ => (1:ℝ)) (fun _ => (1:ℝ))
 
 lemma isingExp3_factor_c (β h : ℝ) (k : ConfigSpace V → ℝ) :
     isingExp3 G β h (fun _ _ c => k c) = isingExpectation G β h k := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h (fun _ => (1:ℝ)) (fun _ => (1:ℝ)) k
-  simpa [h1] using this
+  simpa [isingExpectation_one] using isingExp3_factor G β h (fun _ => (1:ℝ)) (fun _ => (1:ℝ)) k
 
 lemma isingExp3_factor_b (β h : ℝ) (g : ConfigSpace V → ℝ) :
     isingExp3 G β h (fun _ b _ => g b) = isingExpectation G β h g := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h (fun _ => (1:ℝ)) g (fun _ => (1:ℝ))
-  simpa [h1] using this
+  simpa [isingExpectation_one] using isingExp3_factor G β h (fun _ => (1:ℝ)) g (fun _ => (1:ℝ))
 
 lemma isingExp3_factor_a (β h : ℝ) (f : ConfigSpace V → ℝ) :
     isingExp3 G β h (fun a _ _ => f a) = isingExpectation G β h f := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h f (fun _ => (1:ℝ)) (fun _ => (1:ℝ))
-  simpa [h1] using this
+  simpa [isingExpectation_one] using isingExp3_factor G β h f (fun _ => (1:ℝ)) (fun _ => (1:ℝ))
 
 lemma isingExp3_factor_ab (β h : ℝ) (f g : ConfigSpace V → ℝ) :
     isingExp3 G β h (fun a b _ => f a * g b)
       = isingExpectation G β h f * isingExpectation G β h g := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h f g (fun _ => (1:ℝ))
-  simpa [h1] using this
+  simpa [isingExpectation_one] using isingExp3_factor G β h f g (fun _ => (1:ℝ))
 
 lemma isingExp3_factor_ac (β h : ℝ) (f k : ConfigSpace V → ℝ) :
     isingExp3 G β h (fun a _ c => f a * k c)
       = isingExpectation G β h f * isingExpectation G β h k := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h f (fun _ => (1:ℝ)) k
-  simpa [h1] using this
+  simpa [isingExpectation_one] using isingExp3_factor G β h f (fun _ => (1:ℝ)) k
 
 lemma isingExp3_factor_bc (β h : ℝ) (g k : ConfigSpace V → ℝ) :
     isingExp3 G β h (fun _ b c => g b * k c)
       = isingExpectation G β h g * isingExpectation G β h k := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp3_factor G β h (fun _ => (1:ℝ)) g k
-  simpa [h1] using this
+  simpa [isingExpectation_one] using isingExp3_factor G β h (fun _ => (1:ℝ)) g k
 
 lemma isingExp3_add (β h : ℝ)
     (F₁ F₂ : ConfigSpace V → ConfigSpace V → ConfigSpace V → ℝ) :
@@ -280,49 +267,38 @@ noncomputable def isingExp2 (β h : ℝ) (F : ConfigSpace V → ConfigSpace V �
   ∑ a : ConfigSpace V, ∑ b : ConfigSpace V,
     isingProb G β h a * isingProb G β h b * F a b
 
+/-- For a simple graph `G` on a finite vertex type with decidable equality and decidable
+adjacency, any real parameters `β` and `h`, and any real-valued function `F` of two configurations,
+the expectation of `F a b` over three independent Gibbs replicas `a`, `b`, and `c` equals its
+expectation over two independent replicas with the same `G`, `β`, and `h`. -/
+private lemma isingExp3_eq_isingExp2 (β h : ℝ) (F : ConfigSpace V → ConfigSpace V → ℝ) :
+    isingExp3 G β h (fun a b _ => F a b) = isingExp2 G β h F := by
+  unfold isingExp3 isingExp2
+  refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun b _ => ?_))
+  rw [← Finset.sum_mul, ← Finset.mul_sum, isingProb_sum_eq_one, mul_one]
+
 lemma isingExp2_factor (β h : ℝ) (f g : ConfigSpace V → ℝ) :
     isingExp2 G β h (fun a b => f a * g b)
       = isingExpectation G β h f * isingExpectation G β h g := by
-  unfold isingExp2 isingExpectation
-  simp only []
-  have hb : ∀ a : ConfigSpace V,
-      (∑ b : ConfigSpace V, isingProb G β h a * isingProb G β h b * (f a * g b))
-        = (isingProb G β h a * f a) * (∑ b : ConfigSpace V, isingProb G β h b * g b) := by
-    intro a
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun b _ => ?_); ring
-  rw [Finset.sum_congr rfl (fun a _ => hb a), ← Finset.sum_mul]
+  simpa only [isingExp3_eq_isingExp2] using isingExp3_factor_ab G β h f g
 
 lemma isingExp2_add (β h : ℝ) (F₁ F₂ : ConfigSpace V → ConfigSpace V → ℝ) :
     isingExp2 G β h (fun a b => F₁ a b + F₂ a b)
       = isingExp2 G β h F₁ + isingExp2 G β h F₂ := by
-  unfold isingExp2
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun a _ => ?_)
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun b _ => ?_); ring
+  simpa only [isingExp3_eq_isingExp2] using
+    isingExp3_add G β h (fun a b _ => F₁ a b) (fun a b _ => F₂ a b)
 
 lemma isingExp2_const_mul (β h : ℝ) (r : ℝ) (F : ConfigSpace V → ConfigSpace V → ℝ) :
     isingExp2 G β h (fun a b => r * F a b) = r * isingExp2 G β h F := by
-  unfold isingExp2
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl (fun a _ => ?_)
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl (fun b _ => ?_); ring
+  simpa only [isingExp3_eq_isingExp2] using isingExp3_const_mul G β h r (fun a b _ => F a b)
 
 lemma isingExp2_factor_a (β h : ℝ) (f : ConfigSpace V → ℝ) :
     isingExp2 G β h (fun a _ => f a) = isingExpectation G β h f := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp2_factor G β h f (fun _ => (1:ℝ))
-  simpa [h1] using this
+  simpa only [isingExp3_eq_isingExp2] using isingExp3_factor_a G β h f
 
 lemma isingExp2_factor_b (β h : ℝ) (g : ConfigSpace V → ℝ) :
     isingExp2 G β h (fun _ b => g b) = isingExpectation G β h g := by
-  have h1 : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-    unfold isingExpectation; simp [isingProb_sum_eq_one G β h]
-  have := isingExp2_factor G β h (fun _ => (1:ℝ)) g
-  simpa [h1] using this
+  simpa only [isingExp3_eq_isingExp2] using isingExp3_factor_b G β h g
 
 /-- The rotated two-replica variable `u_w = (σ_w(a) - σ_w(b)) / 2`. -/
 noncomputable def uvar (a b : ConfigSpace V) (w : V) : ℝ := (spin a w - spin b w) / 2
