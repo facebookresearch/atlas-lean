@@ -16,4 +16,4 @@ unit group of the binary Leavitt algebra $L_{\mathbb F_2}(1, 2)$ is not sofic. F
 
 - V. G. Pestov, *Hyperlinear and sofic groups: a brief guide*, Bull. Symbolic Logic 14 (2008), no. 4, 449–480, abstract and Open question 3.8; read in arXiv:0804.3968. https://arxiv.org/abs/0804.3968
 - OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (updated August 6, 2026), a preprint, Chapter 3, Theorem 1.1. https://cdn.openai.com/pdf/ten-proofs-oai.pdf
-- Claimed statement: `SoficGroups.SourceTopLevelCompressionFinal.exists_finitelyPresented_nonsofic_group`, in OpenAI's formal development `openai/ten-proofs` at `94bc0feb`, `ComparatorChallenges/D_NonSoficGroup.lean`, lines 30–33: a finitely presented group that is not sofic in that file's sense. https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/D_NonSoficGroup.lean#L30-L33
+- OpenAI's formal development `openai/ten-proofs` (revision 94bc0feb), an unrefereed development.
