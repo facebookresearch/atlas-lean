@@ -347,7 +347,7 @@ lemma away_union : awayLeft x Y ∪ awayRight y X = ({(x, y)}ᶜ : Set (X × Y))
   simpa only [Set.singleton_prod_singleton, Set.prod_univ, Set.univ_prod] using
     (Set.compl_prod_eq_union ({x} : Set X) ({y} : Set Y)).symm
 
-private def projectPair {D T : TopCat.{u}} (f : D ⟶ T) (S : Set T) :
+def preimagePairMap {D T : TopCat.{u}} (f : D ⟶ T) (S : Set T) :
     TopPair.ofSubset (X := D) (f ⁻¹' S) ⟶ TopPair.ofSubset S :=
   TopPair.ofHom f (subspaceMap f (fun _ h => h)) rfl
 
@@ -363,24 +363,24 @@ online edition, §3.2, pp. 209–210 for relative cup products, p. 218 for the r
 product on cohomology of CW pairs, and proof of Theorem 3.19, p. 221, for the local product in
 the coordinate chart. The cochain formula for arbitrary punctured pairs with possibly
 nonassociative coefficients is derived here. -/
-def localCross (a : (relativeChains ({x}ᶜ : Set X)).X p ⟶ AddCommGrpCat.of R)
+@[expose] def localCross (a : (relativeChains ({x}ᶜ : Set X)).X p ⟶ AddCommGrpCat.of R)
     (b : (relativeChains ({y}ᶜ : Set Y)).X q ⟶ AddCommGrpCat.of R) :
     (smallRelativeChains (awayLeft x Y) (awayRight y X)).X (p + q) ⟶ AddCommGrpCat.of R :=
   let F := relativeSingularChainFunctor AddCommGrpCat.{u} singularIntegralCoefficients.{u}
   let π₁ : TopCat.of (X × Y) ⟶ X := TopCat.ofHom ⟨Prod.fst, continuous_fst⟩
   let π₂ : TopCat.of (X × Y) ⟶ Y := TopCat.ofHom ⟨Prod.snd, continuous_snd⟩
   cup (awayLeft x Y) (awayRight y X)
-    ((F.map (projectPair π₁ {x}ᶜ)).f p ≫ a) ((F.map (projectPair π₂ {y}ᶜ)).f q ≫ b)
+    ((F.map (preimagePairMap π₁ {x}ᶜ)).f p ≫ a) ((F.map (preimagePairMap π₂ {y}ᶜ)).f q ≫ b)
 
 private lemma project_simplex {D T : TopCat.{u}} (f : D ⟶ T) (S : Set T)
     (σ : (TopCat.toSSet.obj D) _⦋n⦌) :
     let F := relativeSingularChainFunctor AddCommGrpCat.{u} singularIntegralCoefficients.{u}
-    (F.map (projectPair f S)).f n (relativeSimplex (f ⁻¹' S) σ) =
+    (F.map (preimagePairMap f S)).f n (relativeSimplex (f ⁻¹' S) σ) =
       relativeSimplex S ((TopCat.toSSet.map f).app _ σ) := by
   intro F
   let v := basis σ (ULift.up (1 : ℤ))
   have h := congrArg (fun h : singularIntegralChainFunctor.obj D ⟶ relativeChains S => h.f n)
-    (relativeSingularChainQuotient_naturality _ singularIntegralCoefficients (projectPair f S))
+    (relativeSingularChainQuotient_naturality _ singularIntegralCoefficients (preimagePairMap f S))
   have h₁ := ConcreteCategory.congr_hom h v
   have h₂ := ConcreteCategory.congr_hom (SSet.ι_chainComplexMap_f _ _ (TopCat.toSSet.map f)
     singularIntegralCoefficients σ) (ULift.up (1 : ℤ))
