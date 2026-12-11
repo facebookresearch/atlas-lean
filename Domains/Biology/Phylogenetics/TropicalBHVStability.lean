@@ -38,13 +38,21 @@ as does the full leaf set. A singleton indexes an external edge, including next 
 Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, §§2.1–2.2;
 Billera, Holmes and Vogtmann, *Geometry of the space of phylogenetic trees*, §§2–3. -/
 structure Tree (n : ℕ) where
-  /-- The length of the edge subtending each clade, zero when absent. -/
+  /-- The length of the edge subtending each clade, zero when absent.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, §§2.1–2.2. -/
   length : Finset (Fin n) → ℝ
-  /-- All branch lengths are nonnegative. -/
+  /-- All branch lengths are nonnegative.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, §2.1. -/
   nonneg : ∀ C, 0 ≤ length C
-  /-- There is no edge above the root. -/
+  /-- There is no edge above the root, so the full leaf set has length zero.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, §2.1. -/
   root_zero : length univ = 0
-  /-- The nonzero coordinates lie in a common rooted binary hierarchy. -/
+  /-- There is a binary hierarchy on all leaves outside of which every length is zero.
+
+Sources: Billera, Holmes and Vogtmann, *Geometry of the space of phylogenetic trees*, §3.2. -/
   supported : ∃ H, IsBinaryHierarchy univ H ∧ ∀ C ∉ H, length C = 0
 
 variable {n : ℕ}
@@ -72,9 +80,14 @@ The empty path at `x` has cost zero.
 Sources: Billera, Holmes and Vogtmann, *Geometry of the space of phylogenetic trees*, §4;
 Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, proof of Theorem 11. -/
 inductive OrthantPath (x : Tree n) : Tree n → ℝ → Prop where
-  /-- The constant path. -/
+  /-- The path at `x` with no segments has cost zero.
+
+Sources: Billera, Holmes and Vogtmann, *Geometry of the space of phylogenetic trees*, §4. -/
   | nil : OrthantPath x x 0
-  /-- Append one straight segment within a common closed orthant. -/
+  /-- A path of cost `L` ending at `y` extends to `z` in one common closed orthant,
+  adding the Euclidean cost of that segment.
+
+Sources: Billera, Holmes and Vogtmann, *Geometry of the space of phylogenetic trees*, §4. -/
   | snoc {y z L} : OrthantPath x y L → CommonOrthant y z →
       OrthantPath x z (L + euclideanCost y z)
 
@@ -432,16 +445,16 @@ private theorem attained {k t b : ℝ} (hk : 0 < k) (ht : k ≤ t) (hb : b ≤ �
   have ht' : t = k := le_antisymm (hu.trans_eq he) ht
   exact ⟨ht', le_antisymm hb ((mul_le_mul_iff_right₀ hp).mp (by linarith))⟩
 
-/-- On the quartet with split `01|23`, there are two positive-edge trees in the same
-orthant with tropical distance four and BHV distance two. Their pendant differences are
-`(1,1,-1,-1)` and their two root edges have unchanged lengths. Thus the restricted upper
-bound of two is attained.
+/-- On the quartet with split `01|23`, there are two trees in the same orthant with tropical
+ distance four and BHV distance two. Their pendant differences are `(1,1,-1,-1)` and all four
+ root-edge lengths (two in each tree) are one. Thus the restricted factor two is attained.
 
 Sources: derived here for the quartet orthant of Monod, Lin, Yoshida and Kang,
 arXiv:1805.12400v8, Figure 5 and Definition 7. -/
 theorem central_quartet_attains : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoot y ∧
     (∀ a, x.length {a} - y.length {a} = if a.val < 2 then 1 else -1) ∧
     x.length {0, 1} = y.length {0, 1} ∧ x.length {2, 3} = y.length {2, 3} ∧
+    x.length {0, 1} = 1 ∧ x.length {2, 3} = 1 ∧
     tropicalDistance (by decide) x y = 4 ∧ bhvDistance x y = 2 := by
   let p : Finset (Fin 4) := {0, 1}
   let q : Finset (Fin 4) := {2, 3}
@@ -470,7 +483,10 @@ theorem central_quartet_attains : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoo
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
   have hu := central_quartet_stability x y (hcen p) (hcen q)
   have he := attained (k := 4) (by norm_num) hlo hb (hs ▸ hu)
-  refine ⟨x, y, hcen p, hcen q, ?_, ?_, ?_, he.1, he.2.trans hs⟩
+  have hones (r : Finset (Fin 4)) (hr : r ∈ F) (hrow : r ∉ rows F p) : x.length r = 1 := by
+    simp [x, perturbedTree, hr, hrow]
+  refine ⟨x, y, hcen p, hcen q, ?_, ?_, ?_, hones p (by decide) (by decide),
+    hones q (by decide) (by decide), he.1, he.2.trans hs⟩
   · have hmem : ∀ a : Fin 4, ({a} ∈ rows F p ↔ a.val < 2) ∧
         ({a} ∈ rows F q ↔ ¬ a.val < 2) := by decide
     intro a
@@ -608,7 +624,7 @@ theorem stability_attains (hn : 4 ≤ n) : ∃ x y : Tree n,
 
 private theorem coordinate_le_bhv (x y : Tree n) (C : Finset (Fin n)) :
     x.length C - y.length C ≤ bhvDistance x y := by
-  apply le_csInf (path_exists x y)
+  apply le_csInf (s := {L | OrthantPath x y L}) (path_exists x y)
   intro L hL
   change OrthantPath x y L at hL
   induction hL with
@@ -666,5 +682,37 @@ theorem root_swap : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoot y ∧
   · have h := coordinate_le_bhv x y A
     have hdiff : x.length A - y.length A = 1 := by norm_num [x, y, mk, hab]
     linarith
+
+/-- For `n ≥ 4`, the least uniform constant bounding tropical distance by a multiple of
+extended BHV distance on all rooted `n`-leaf trees is `√(n+1)`.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, Theorem 11; published
+version, *Vietnam Journal of Mathematics*, Theorem 1. -/
+theorem optimal_stability_constant (hn : 4 ≤ n) : IsLeast
+    {K : ℝ | ∀ x y : Tree n, tropicalDistance (by omega) x y ≤ K * bhvDistance x y}
+    (√((n : ℝ) + 1)) := by
+  refine ⟨stability hn, ?_⟩
+  intro K hK
+  obtain ⟨x, y, ht, hb⟩ := stability_attains hn
+  have h := hK x y
+  rw [ht, hb] at h
+  have hp : 0 < (n : ℝ) + 1 := by positivity
+  apply (mul_le_mul_iff_left₀ (Real.sqrt_pos.mpr hp)).mp
+  simpa only [Real.mul_self_sqrt hp.le] using h
+
+/-- The least uniform constant bounding tropical distance by a multiple of extended BHV
+distance between two centrally rooted four-leaf trees is two.
+
+Sources: derived here for the restricted quartet orthants of Monod, Lin, Yoshida and Kang,
+arXiv:1805.12400v8, Figure 5, with the metric of Definition 7. -/
+theorem optimal_central_quartet_constant : IsLeast
+    {K : ℝ | ∀ x y : Tree 4, CentralRoot x → CentralRoot y →
+      tropicalDistance (by decide) x y ≤ K * bhvDistance x y} 2 := by
+  refine ⟨central_quartet_stability, ?_⟩
+  intro K hK
+  obtain ⟨x, y, hx, hy, _, _, _, _, _, ht, hb⟩ := central_quartet_attains
+  have h := hK x y hx hy
+  rw [ht, hb] at h
+  linarith
 
 end Phylogenetics.Tropical

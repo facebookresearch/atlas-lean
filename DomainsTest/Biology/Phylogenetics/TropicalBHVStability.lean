@@ -16,7 +16,7 @@ open Phylogenetics.Tropical
 
 example : ¬ ∀ x y : Tree 4, CentralRoot x → CentralRoot y →
     tropicalDistance (by decide) x y ≤ bhvDistance x y := by
-  obtain ⟨x, y, hx, hy, _, _, _, ht, hb⟩ := central_quartet_attains
+  obtain ⟨x, y, hx, hy, _, _, _, _, _, ht, hb⟩ := central_quartet_attains
   intro h
   linarith [h x y hx hy]
 
