@@ -49,7 +49,7 @@ private theorem phylo (swap : Bool) : IsPhyloTree 4 (quartet swap) := by
 example : rfDist 3 (toTree (phylo false)) (toTree (phylo true)) = 2 := by
   apply rfDist_of_isNNIStep
   refine ⟨(4 : Fin 6), (5 : Fin 6), (1 : Fin 6), (2 : Fin 6), ?_, ?_, ?_, ?_,
-    by decide, ?_, by decide, ?_⟩
+    (by decide : (1 : Fin 6) ≠ 5), ?_, (by decide : (2 : Fin 6) ≠ 4), ?_⟩
   · exact (by decide : (graph (quartet false)).Adj 4 5)
   · exact (by decide : (graph (quartet false)).degree 4 ≠ 1)
   · exact (by decide : (graph (quartet false)).degree 5 ≠ 1)
