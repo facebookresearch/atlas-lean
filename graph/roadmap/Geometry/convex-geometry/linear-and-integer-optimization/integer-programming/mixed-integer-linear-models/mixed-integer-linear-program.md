@@ -2,7 +2,7 @@
 
 Take a linear program with feasible region $P=\{x\in\mathbb R^n:Ax\le b,\ x\ge0\}$ and objective $\max c^{\mathsf T}x$. Choose a set $I\subseteq\{1,\ldots,n\}$ of coordinates. Require $x_i\in\mathbb Z$ for each $i\in I$ and leave the other coordinates real. The resulting optimization problem is mixed-integer when some but not all coordinates are required to be integral. Requiring all coordinates to be integral gives a pure integer linear program; with no integrality requirements one has the original LP.
 
-The **LP relaxation** drops those integrality requirements while keeping the objective and all linear constraints. Feasibility in the relaxation therefore need not provide a feasible integer assignment.
+The **LP relaxation** drops those integrality requirements while keeping the objective and all linear constraints.
 
 ## Sources
 
