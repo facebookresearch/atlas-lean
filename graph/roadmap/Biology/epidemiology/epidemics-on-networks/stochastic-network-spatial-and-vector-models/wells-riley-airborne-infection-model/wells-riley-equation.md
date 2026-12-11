@@ -6,8 +6,8 @@ at pulmonary ventilation rate $p > 0$ for an exposure time $t > 0$. Assume that 
 concentration is at its steady state $Iq/Q$ throughout the exposure, so that each susceptible
 inhales the dose $Iqpt/Q$; that the number of quanta a susceptible inhales is Poisson with mean
 equal to the inhaled dose; and that a susceptible is infected exactly when it inhales at least one
-quantum. Then a dose of one quantum infects with probability $1 - e^{-1}$, the property that
-defines a quantum, and the probability that a susceptible is infected is
+quantum. Then a dose of one quantum infects with probability $1 - e^{-1}$, and the probability that a susceptible is
+infected is
 
 $$P = 1 - \exp\!\left(-\frac{I q p t}{Q}\right).$$
 
