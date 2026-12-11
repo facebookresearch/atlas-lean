@@ -23,4 +23,4 @@ The time limit is taken for each fixed $n$ before sending $n$ to infinity. The $
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=166), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, hypotheses of Theorem 5.8, p. 152; Corollary 5.10, (5.24)–(5.25), p. 154, following Theorem 5.9; pure-point orbit truncation (5.20), p. 153.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed., §5.2](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=166), hypotheses of Theorem 5.8, p. 152; Theorem 5.9 and Corollary 5.10, (5.23)–(5.25), p. 154. The corollary states the two iterated limits; its proof is posed as an exercise in Problem 5.8, p. 154. The uniform pure-point truncation used as an input here is (5.20), p. 153.
