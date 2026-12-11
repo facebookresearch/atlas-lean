@@ -48,8 +48,10 @@ its partner, so the same split survives (+) consensus. -/
 
 example : ({1, 2} : Finset (Fin 4)) ∉ strictMajority specialist := by decide
 
-example : ({1, 2} : Finset (Fin 4)) ∈ majorityPlus 0 (plenaryProfile 0 specialist specialist_valid) := by
+example : ({1, 2} : Finset (Fin 4)) ∈
+    majorityPlus 0 (plenaryProfile 0 specialist specialist_valid) := by
   classical
   rw [(majorityPlus_plenary 0 specialist specialist_valid).1]
   have h : Compatible ({1, 2} : Finset (Fin 4)) {1, 2} := by unfold Compatible; decide
-  simp [supportedSplits, Fintype.univ_bool, specialist, h]
+  simp only [supportedSplits, mem_filter, mem_univ, true_and]
+  simp [Fintype.univ_bool, filter_insert, specialist, h]

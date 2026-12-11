@@ -70,9 +70,9 @@ Sources: Dong et al. (2010), Preliminaries, profile. -/
 Sources: Dong et al. (2010), Preliminaries, leaf set of a profile. -/
   covers : ∀ x, ∃ i, x ∈ (tree i).leaves
 
-/-- The unordered split with sides `A,B` is displayed by an edge of the tree with leaf set `U`
-and stored sides `F` if the two sides lie on opposite sides of that edge. For a partial split,
-neither containment need be equality. The inputs of interest are nontrivial splits.
+/-- For a nontrivial partial or full split `A | B`, an internal edge of the tree with leaf set
+`U` and stored sides `F` displays it if the two sides lie on opposite sides of that edge. For a
+partial split, neither containment need be equality. Trivial pendant edges are not stored.
 Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
 Preliminaries, definition of display. -/
 def Displays (U : Finset X) (F : Finset (Finset X)) (A B : Finset X) : Prop :=
@@ -261,16 +261,19 @@ theorem compatible_majority_of_mem {P : Profile ι X} {a : X} {A : Finset X}
   intro i hi
   exact mem_filter.mpr ⟨mem_univ _, R i, hR.1 i, (mem_filter.mp hi).2⟩
 
-/-- For any finite family of plenary trees, no competitor weakly improves every RF distance
-from the strict-majority median while strictly improving the distance to at least one tree.
-This Pareto property in fact holds for an arbitrary indexed family of split sets.
+/-- For two representative selections of the same finite profile, suppose the first is optimal.
+If a competitor compared with the second selection weakly improves the RF distance for every
+input over the first selection's ordinary majority tree, all those distances are equal. In
+particular there is no strict Pareto improvement, even allowing a different refinement of
+every input. The competitor may be any split system.
 Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
-Preliminaries, median characterization; the Pareto consequence is derived here. -/
-theorem majority_pareto (R : ι → Finset (Finset X)) (S : Finset (Finset X))
-    (h : ∀ i, (S ∆ R i).card ≤ (strictMajority R ∆ R i).card) :
-    ∀ i, (S ∆ R i).card = (strictMajority R ∆ R i).card := by
+Preliminaries, optimal representative selection; the Pareto consequence is derived here. -/
+theorem optimal_pareto {P : Profile ι X} {a : X} {R S : ι → Finset (Finset X)} (hr : Optimal a P R)
+    (hs : ∀ i, Represents a (S i) (P.tree i)) (T : Finset (Finset X))
+    (h : ∀ i, (T ∆ S i).card ≤ (strictMajority R ∆ R i).card) :
+    ∀ i, (T ∆ S i).card = (strictMajority R ∆ R i).card := by
   have he := le_antisymm (Finset.sum_le_sum (fun i _ => h i) (s := univ))
-    (strictMajority_minimizes R S)
+    ((hr.2 S hs).trans (strictMajority_minimizes S T))
   exact fun i => (sum_eq_sum_iff_of_le (fun j _ => h j)).mp he i (mem_univ i)
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount in
