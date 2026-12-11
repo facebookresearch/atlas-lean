@@ -1,8 +1,8 @@
-# Halting on the empty tape
+# Specifying the empty-tape machine model
 
-The input is a deterministic Turing machine with one head and one tape, infinite to the right. It has a finite set $P$ of states with initial state $p_0$ and designated halting state $p_h$, and a finite tape alphabet $\Gamma$ with a blank symbol. For each nonhalting state and scanned symbol, the transition table specifies the next state, the symbol to write and a head move, left or right.
+Kuusisto and Reiter start their reduction with a deterministic machine with one head on a single right-infinite tape. The head starts on the first cell, all cells are blank, and the question concerns reaching a designated halting state. Each transition from a nonhalting state specifies a new state, a symbol to write, and a left or right move.
 
-The head starts on the first cell with every cell blank. The question is whether the run ever reaches $p_h$. There is no input word in the instance: it is the machine description that varies.
+To define the halting predicate on machine descriptions, specify what a left move from the first cell does. The expansion must also identify how the path simulation represents that boundary step. A transition table with a left or right direction alone does not give the successor head position in this case.
 
 ## Depends on
 
@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- A. Kuusisto and F. Reiter, [“Emptiness Problems for Distributed Automata”](https://doi.org/10.4204/EPTCS.256.15), GandALF 2017, §5, proof of Theorem 5, p. 216 (machine model, initial configuration and halting question).
+- A. Kuusisto and F. Reiter, [“Emptiness Problems for Distributed Automata”](https://doi.org/10.4204/EPTCS.256.15), GandALF 2017, §5, proof sketch of Theorem 5, pp. 216–217 (machine, initial configuration and local simulation).

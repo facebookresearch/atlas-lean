@@ -1,6 +1,6 @@
 # Simulating a Turing machine along a directed path
 
-From a deterministic one-head, one-tape Turing machine $M$ with a right-infinite, initially blank tape and a designated halting state, one can effectively construct a distributed automaton $A_M$ over unlabeled directed graphs. The machine reaches its halting state if and only if $A_M$ accepts some finite directed path pointed at its last vertex. Acceptance means that this vertex visits an accepting state in some synchronous round.
+For the empty-tape machine model used in Theorem 5 of Kuusisto and Reiter, the reduction effectively constructs a distributed automaton $A_M$ over unlabeled directed graphs from a machine $M$. The machine reaches its designated halting state if and only if $A_M$ accepts some finite directed path pointed at its last vertex. Acceptance means that this vertex visits an accepting state in some synchronous round.
 
 ## Proof sketch
 
@@ -10,7 +10,7 @@ The first vertex reads out the initial head on a blank cell and then blanks fore
 
 ## Depends on
 
-- [Halting on the empty tape](blank-tape-halting.md)
+- [Specifying the empty-tape machine model](blank-tape-halting.md)
 - [Distributed automata, directed paths and acceptance](distributed-automata.md)
 
 ## Proof depends on

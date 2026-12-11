@@ -1,13 +1,13 @@
 # Relating input-word halting to the empty-tape problem
 
-The directed-path reduction starts from a machine description: does that machine, on its initially blank right-infinite tape, reach its designated halting state? The single-tape halting result used for comparison has a different input: it fixes a machine and varies the word on its tape.
+The directed-path reduction varies the machine description and starts the machine on a blank, right-infinite tape. By contrast, the [fixed-machine undecidability theorem](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md) fixes a single-tape machine and varies the input word.
 
-To connect the two, specify an effective translation from words for the fixed machine to descriptions of machines of the first kind. Its correctness must relate halting on each word to reaching the designated state on the blank tape, in both directions, respecting the two tape conventions.
+The task is to give an effective translation from each input word to a machine description. Specify the initial head position and the representation of both sides of the simulated tape on the right-infinite tape, including the left boundary. Prove that the translated machine reaches its designated halting state if and only if the fixed machine halts on that word.
 
 ## Depends on
 
 - [Halting of a single-tape machine on a word](../../../computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
-- [Halting on the empty tape](blank-tape-halting.md)
+- [Specifying the empty-tape machine model](blank-tape-halting.md)
 
 ## Proof depends on
 

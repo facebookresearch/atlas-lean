@@ -9,6 +9,12 @@ finite directed paths pointed at their last vertex these automata recognize exac
 and §4, Theorem 4 ([conference text](https://arxiv.org/abs/1705.02609v2); [journal version](https://doi.org/10.1016/j.ic.2019.104503),
 *Information and Computation* 272 (2020), article 104503).
 
+The [fixed-machine undecidability theorem](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+varies the input word, while Kuusisto and Reiter vary the machine and start it on a blank tape. A proposed way to connect
+these problems is to build, for each word, a machine that first writes that word and then simulates the fixed machine.
+The construction must specify how the simulated tape and head are represented at the left boundary and prove that the new
+machine reaches its designated halting state exactly when the fixed machine halts on the word.
+
 - [Graph](graph.md)
 - [Pointed Graph Data](pointed-graph-data.md)
 - [Isomorphic](isomorphic.md)
@@ -17,7 +23,7 @@ and §4, Theorem 4 ([conference text](https://arxiv.org/abs/1705.02609v2); [jour
 - [Initialized Automaton](initialized-automaton.md)
 - [Distributed Automata Data](distributed-automata-data.md)
 - [Distributed automata](distributed-automata.md)
-- [Halting on the empty tape](blank-tape-halting.md)
+- [Specifying the empty-tape machine model](blank-tape-halting.md)
 - [Relating input-word halting to the empty-tape problem](blank-tape-halting-bridge.md)
 - [Simulating a Turing machine along a directed path](directed-path-turing-simulation.md)
 - [Undecidability of emptiness on directed paths](directed-path-emptiness-undecidable.md)
