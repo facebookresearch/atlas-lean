@@ -25,8 +25,9 @@ the whole space.
 
 ## Main results
 
-- `LinearMap.exists_diagonal_basis_iff_finrank_eigenspace`: an operator has a diagonal matrix
-  in some basis exactly when every eigenvalue has equal geometric and algebraic multiplicities.
+- `LinearMap.exists_diagonal_basis_iff_finrank_eigenspace`: an operator whose characteristic
+  polynomial splits has a diagonal matrix in some basis exactly when every eigenvalue has equal
+  geometric and algebraic multiplicities.
 -/
 
 public section
