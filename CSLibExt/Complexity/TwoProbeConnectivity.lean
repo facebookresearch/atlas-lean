@@ -26,9 +26,8 @@ reachability of two vertices with at most two probes, counting repeated probes. 
 preprocessing-time guarantee is asserted.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 10, Connectivity in Graphs, pp. 111–113.
-The finite-word formulation rounds the word width up and permits an empty vertex set. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem connectivity_two_probes (n : ℕ) : Nonempty (staticCellProbeStructure
     (SimpleGraph (Fin n)) (Fin n × Fin n) Bool (fun p => decide (p.1.Reachable p.2.1 p.2.2))
     n (Nat.clog 2 n) 2) := by
