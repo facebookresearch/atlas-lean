@@ -32,8 +32,8 @@ Lagrange interpolating polynomials for $v_n$ converge uniformly on every closed 
 interval to the interpolating polynomial for $v$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.14(b), p. 191, asks for interpolation at finitely many points; the stability
-assertion is derived here. -/
+Exercise 11.7.14(b) (posed as an exercise), p. 191, asks for interpolation at finitely many
+points; the stability assertion is derived here. -/
 theorem tendstoUniformlyOn_lagrange_fixed_nodes (s : Finset ℝ) {v : ℕ → s → ℝ} {w : s → ℝ}
     (hv : ∀ i, Tendsto (fun n => v n i) atTop (𝓝 (w i))) (a b : ℝ) :
     TendstoUniformlyOn
@@ -52,8 +52,9 @@ polynomials $p_n$ converging uniformly to $f$ on $[a,b]$ such that $p_n(t)=f(t)$
 $n$ and every $t\in S$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.14(a,b), p. 191, asks for agreement at two or finitely many prescribed points;
-uniform approximation in addition to that agreement is derived here using Theorem 11.7.1, p. 179. -/
+Exercise 11.7.14(a,b) (posed as an exercise), p. 191, asks for agreement at two or finitely many
+prescribed points; uniform approximation in addition to that agreement is derived here using
+Theorem 11.7.1, p. 179. Lebl also mentions finite-node corrections after Corollary 11.7.4, p. 183. -/
 theorem exists_tendstoUniformlyOn_polynomial_interpolating {a b : ℝ} {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) (s : Finset ℝ) (hs : (s : Set ℝ) ⊆ Icc a b) :
     ∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval x) f atTop (Icc a b) ∧
