@@ -125,11 +125,12 @@ Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1 and Theorem 2.1. -/
 noncomputable def graphCount (outer : Bool) (f : Family) (n : ℕ) : ℕ :=
   Nat.card (Quot (fun p q : {p : Presentation n // p.InFamily outer f} => p.val.Iso q.val))
 
-private def singleLeaf : Presentation 1 := ⟨1, ⟨fun _ _ => False⟩, 0, id⟩
+private abbrev singleLeaf : Presentation 1 := ⟨1, ⟨fun _ _ => False⟩, 0, id⟩
 
 private theorem singleLeaf_mem (outer : Bool) (f : Family) : singleLeaf.InFamily outer f := by
   classical
-  have hn : ∀ b : Set (Fin 1), ¬ Presentation.IsBlock (SimpleGraph.fromRel singleLeaf.graph.Adj) b := by
+  have hn : ∀ b : Set (Fin 1),
+      ¬ Presentation.IsBlock (SimpleGraph.fromRel singleLeaf.graph.Adj) b := by
     intro b hb
     have h := Set.ncard_le_ncard (Set.subset_univ b)
     have : b.ncard ≤ 1 := by simpa using h
@@ -149,7 +150,9 @@ private theorem singleLeaf_mem (outer : Bool) (f : Family) : singleLeaf.InFamily
     intro e
     obtain ⟨e, he⟩ := e
     induction e using Sym2.inductionOn with
-    | _ a b => exact (by simpa [singleLeaf, SimpleGraph.fromRel_adj] using he : False).elim
+    | _ a b =>
+      change (SimpleGraph.fromRel singleLeaf.graph.Adj).Adj a b at he
+      exact (he.2.elim id id).elim
   · cases f <;> simp [htc, hg]
 
 /-- With one leaf there is exactly one rooted graph in each of the eight classes, up to

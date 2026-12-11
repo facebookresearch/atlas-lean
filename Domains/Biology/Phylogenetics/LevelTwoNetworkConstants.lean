@@ -129,14 +129,17 @@ theorem constants_enclosed (o : Bool) (f : Family) :
   have hn : a - moment o f b / 4 ≤ w - moment o f w / 4 := by gcongr; exact mm hw hwb
   have hr : lo ≤ ρ := by
     rw [show ρ = _ from curve_ratio o f w]
-    dsimp [lo]; apply div_le_div₀ hnum hn (by positivity) (by gcongr)
+    dsimp [lo]; apply div_le_div₀ (hnum.trans hn) hn (by positivity) (by gcongr)
+  have hn' : w - moment o f w / 4 ≤ b - moment o f a / 4 := by
+    gcongr; exact mm ha haw
   have hr' : ρ ≤ hi := by
     rw [show ρ = _ from curve_ratio o f w]
-    dsimp [hi]; apply div_le_div₀ (hnum.trans hn) _ (by positivity) (by gcongr)
-    gcongr; exact mm ha haw
+    dsimp [hi]; apply div_le_div₀ ((hnum.trans hn).trans hn') hn' (by positivity) (by gcongr)
   have hρ := hlo.trans_le hr
-  have hD : d ≤ (1+w) * slope o f w := by dsimp [d]; gcongr; exact sm ha haw
-  have hD' : (1+w) * slope o f w ≤ D := by dsimp [D]; gcongr; exact sm hw hwb
+  have hD : d ≤ (1+w) * slope o f w :=
+    mul_le_mul (add_le_add_left haw 1) (sm ha haw) (sp ha) (by positivity)
+  have hD' : (1+w) * slope o f w ≤ D :=
+    mul_le_mul (add_le_add_left hwb 1) (sm hw hwb) (sp hw) (by positivity)
   have hpos := hd.trans_le hD
   have he : 0 < ε := by norm_num [ε]
   change 0 < ρ ∧ |Real.sqrt (ρ / ((1+w)*deriv (criticalLoad o f) w)) - C| < ε ∧
