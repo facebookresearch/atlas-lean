@@ -13,7 +13,7 @@ Derivatives at the ends are taken from inside the interval. For either choice, $
 ## Depends on
 
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): here the order is two on a closed interval.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): primes denote derivatives in the real interval coordinate.
+- [Derivative within a set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L123 "HasDerivWithinAt"): primes are ordinary derivatives in the interior and one-sided derivatives at the endpoints of $[a,b]$.
 
 ## Sources
 
