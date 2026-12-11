@@ -23,7 +23,11 @@ This multiplier is zero if $D$ has any cycle and one otherwise. The surviving gr
 
 ## Expansion
 
-The cycles in the chosen partial permutation are a selected subset of the disjoint cycles of $D$. Marking or unmarking one cycle pairs terms of opposite sign. Without a cycle, a finite outgoing path must terminate at the only label without a successor, namely $0$.
+Expand the remaining first partials in (4) by the product rule, keeping the factors indexed by their labels even when two factors have the same value. For a fixed graph $D$, choose a subset $B$ of its directed cycles. Their vertices give the selected set $S$, and following their arrows gives the permutation of $S$, including each selected loop as a fixed point. For every $i$ outside $S$ other than $0$, the unique edge $i\to j$ of $D$ now prescribes the factor $h_j$ hit by $\partial/\partial x_i$. Conversely these choices reconstruct the term indexed by $D$. Thus each marking contributes once with sign $(-1)^{|B|}$. If $D$ has a cycle, toggling one fixed cycle cancels the markings in pairs. If it has none, its sole marking is empty and all successor paths terminate at $0$. An auxiliary loop at $0$ is never marked.
+
+## Related results
+
+- [Formal differentiation in one chosen variable](https://github.com/facebookresearch/atlas-lean/blob/c0e08ebc9eaa96bfb19756a043b127e3903606ae/graph/roadmap/RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/first-partial-as-a-derivation.md), for the product rule used to assign the remaining derivatives to indexed factors.
 
 ## Sources
 

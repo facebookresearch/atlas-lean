@@ -14,13 +14,12 @@ Thus in row $i$, column $j$, it is the $j$th series that is differentiated in th
 
 ## Proof depends on
 
-- [Adic evaluation of a power series](../../power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/adic-eval.md), for evaluation at the tuple of implicit series.
-- [Coefficient of the exponential in a given degree](../../exponential-of-multivariate-formal-power-series/coeff-exp-of-constant-coeff-zero-degree.md), for formal coefficient extraction by total degree.
-- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [The coupled series in multivariate inversion](coupled-series.md), for simultaneous substitution at a tuple of zero constant term.
+- [Adic evaluation of a power series](../../power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/adic-eval.md), for evaluation in the complete formal-series target, not for the determinant identity.
 
 ## Expansion
 
-The components can be constructed recursively by total degree because of the exterior factors $t_i$. Proving the coefficient identity also requires multivariate inversion and the determinant for the simultaneous substitution; one-variable reversion alone does not provide that step. Sections 1–2 use this classical formula as input to the tree proof.
+For existence and uniqueness, compute the coefficients of all $w_i$ by total degree: because of the factor $t_i$, the coefficients of degree $m$ on the right use only coefficients of the tuple of degrees below $m$. Also record the unit criterion used to form the determinant entries: a complex formal series with nonzero constant coefficient is invertible. Sections 1–2 recall (1) without proving its coefficient identity. A proof of that part still needs a simultaneous change-of-variables argument or an equivalent independent derivation; for example, the substitution $t_j=x_j/f_j(x)$ has the logarithmic Jacobian displayed in (1). The Leibniz rule for expanding an already given determinant does not establish that change of variables.
 
 ## Sources
 
