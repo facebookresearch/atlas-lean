@@ -26,7 +26,7 @@ S_\Omega^+(a_1,\ldots,a_n)
 \prod_{k=1}^n|\varphi'(a_k)|^{1/8}.
 $$
 
-The convergence is uniform over these bounded-angle approximations and over configurations that stay a fixed positive distance from the boundary and from collisions.
+Along every sequence with mesh tending to zero and boundary Hausdorff convergence as above, the convergence is uniform in configurations whose marked points stay a fixed positive distance from the boundary and from one another. The isoradial grids may vary arbitrarily along the sequence provided the angle bound is common to them.
 
 ## Expansion
 
@@ -38,6 +38,8 @@ State the multi-point branched-spinor convergence and its local logarithmic deri
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
 - [Universal full-plane critical Ising two-point amplitude on isoradial graphs](universal-full-plane-ising-two-point-amplitude.md)
 - [Normalized Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
+- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 
@@ -50,5 +52,5 @@ State the multi-point branched-spinor convergence and its local logarithmic deri
 
 ## Sources
 
-- D. Chelkak, K. Izyurov, and R. Mahfouf, *Universality of spin correlations in the Ising model on isoradial graphs*, Ann. Probab. 51 (2023), 840–898, [arXiv:2104.12858v1](https://arxiv.org/abs/2104.12858v1), §1.2, Eq. (1.6) and Theorem 1.3 at $m=0$, pp. 4–5; §2.1 for the plus and wired conventions, p. 10; Remark 4.15(ii), p. 39 of the authors' version.
+- D. Chelkak, K. Izyurov, and R. Mahfouf, *Universality of spin correlations in the Ising model on isoradial graphs*, Ann. Probab. 51 (2023), 840–898, [arXiv:2104.12858v1](https://arxiv.org/abs/2104.12858v1), §1.2, p. 4, for the common angle bound and unrelated grids at different meshes; Eq. (1.6) and Theorem 1.3 at $m=0$, pp. 4–5; §2.1 for the plus and wired conventions, p. 10; Remark 4.15(ii), p. 39 of the authors' version.
 - D. Chelkak, C. Hongler, and K. Izyurov, *Conformal invariance of spin correlations in the planar Ising model*, Ann. of Math. (2) 181 (2015), 1087–1138, [journal PDF](https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n3-p05-p.pdf), Eqs. (1.4)–(1.5) and Theorem 1.2, p. 1092, for the continuum function, covariance, and square-lattice result; §2.6, p. 1107, for boundary Hausdorff approximation; §2.9, pp. 1114–1116, for the multi-point normalization step.
