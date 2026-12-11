@@ -18,4 +18,4 @@ In $L^2(\mathbb R)$ with Lebesgue measure, let $f_n$ equal one on $(n,n+1)$ and 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 8](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=21), §8.6, Example 8.43, the translating sequence on the line, p. 207, with the dense-set criterion of Theorem 8.40, pp. 205–206.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §8.6, Example 8.43, p. 207](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=21), for the translating sequence, its weak but not strong convergence and the compact-support test; Theorem 8.40, pp. 205–206, gives the dense-set test. The norm $1$ here specializes [the indicator norm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSpace/Indicator.lean#L133-L137) to exponent two and [an open interval of length one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L104-L108).

@@ -21,4 +21,4 @@ Weak convergence means that this pairing converges for every $y\in H$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 8](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=19), §8.6, definition on printed p. 204, Theorem 8.40 and proof, pp. 205–206.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 8](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=19), §8.6, definition on printed p. 204, Theorem 8.40 and proof, pp. 205–206. The isometry of the representing functional is stated on p. 192 and used on p. 205; proving that norm identity is posed as an exercise in Exercise 8.7, p. 213.
