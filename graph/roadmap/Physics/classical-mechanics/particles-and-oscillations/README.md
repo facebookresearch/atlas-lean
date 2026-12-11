@@ -6,6 +6,7 @@ Newtonian dynamics of particles and lumped systems: kinetic energy, power and th
 - [Efficiency and energy budget of exercise](efficiency-and-energy-budget-of-exercise/README.md)
 - [Energy of damped and undamped oscillators](energy-of-damped-and-undamped-oscillators/README.md)
 - [Forced damped oscillator and resonance](forced-damped-oscillator-and-resonance/README.md)
+- [Practical resonance of a damped oscillator](practical-resonance/README.md)
 - [Hardening Duffing oscillator](hardening-duffing-oscillator/README.md)
 - [Harmonic oscillators, equilibrium and spring networks](harmonic-oscillators-equilibrium-and-spring-netw/README.md)
 - [Interatomic pair potentials](interatomic-pair-potentials/README.md)
