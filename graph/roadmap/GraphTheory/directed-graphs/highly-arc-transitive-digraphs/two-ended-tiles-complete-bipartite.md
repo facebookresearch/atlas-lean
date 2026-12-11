@@ -1,7 +1,12 @@
-# Cameron–Praeger–Wormald conjecture on tiles of two-ended highly arc transitive digraphs
+# The Cameron–Praeger–Wormald conjecture on two-ended digraph tiles
 
-The statement that for every digraph $D$ whose underlying undirected graph is connected and has exactly two ends, if $D$ is highly arc transitive (for every $s \ge 0$ the automorphisms act transitively on $s$-arcs, sequences $x_0 \to x_1 \to \dots \to x_s$ with $x_i \ne x_{i+2}$), then for every map $b : V \to \mathbb{Z}$ with finite level sets $\{v : b(v) = i\}$ and $b(v) = b(u) + 1$ for every arc $u \to v$, every integer $i$ and all vertices $u, u'$ at level $i$ and $v, v'$ at level $i + 1$: if $u \to v$, $u' \to v$ and $u \to v'$, then $u' \to v'$. That is, every tile, the bipartite digraph of arcs from one level to the next, is a disjoint union of complete bipartite graphs. Stated here as a proposition; its resolution: [Tiles of two-ended highly arc transitive digraphs need not be unions of complete bipartite graphs](two-ended-tiles-complete-bipartite-refut.md).
+The conjecture
+asserts that in a connected highly arc-transitive digraph with two ends, every tile is a
+disjoint union of complete bipartite digraphs. Connectivity and ends refer to the underlying
+undirected graph. For any integer level map with finite fibers that increases by one along
+every arc, the tile condition says that $u\to v$, $u'\to v$ and $u\to v'$ force $u'\to v'$
+when $u,u'$ lie in one level and $v,v'$ in the next.
 
 ## Sources
 
-- Open Problem Garden, Highly arc transitive two ended digraphs, http://www.openproblemgarden.org/op/highly_arc_transitive_two_ended_digraphs.
+- Cameron, Praeger and Wormald’s conjecture as stated in Open Problem Garden, problem 691, [*Highly arc transitive two ended digraphs*](https://www.openproblemgarden.org/op/highly_arc_transitive_two_ended_digraphs).

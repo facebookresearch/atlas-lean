@@ -1,7 +1,7 @@
 # Highly arc transitive digraphs
 
-- [Cameron–Praeger–Wormald conjecture on tiles of two-ended highly arc transitive digraphs](two-ended-tiles-complete-bipartite.md)
-- [Tiles of two-ended highly arc transitive digraphs need not be unions of complete bipartite graphs](two-ended-tiles-complete-bipartite-refut.md)
+- [The Cameron–Praeger–Wormald conjecture on two-ended digraph tiles](two-ended-tiles-complete-bipartite.md)
+- [Two-ended highly arc-transitive digraphs can have noncomplete tile components](two-ended-tiles-complete-bipartite-refut.md)
 - [s-arc of a digraph](is-sarc.md)
 - [Automorphism of a digraph](is-automorphism.md)
 - [Highly arc transitive digraph](is-highly-arc-transitive.md)
