@@ -27,6 +27,6 @@ Attach the exponential expression for the real sine used in the final simplifica
 
 ## Sources
 
-- George Cain, [*Complex Analysis*](https://cain.math.gatech.edu/winter99/complex.html), online text (copyright 1999, 2001), [chapter 10, §10.2](https://cain.math.gatech.edu/winter99/ch10.pdf#page=5), contour pictured on printed p. 10.5, orientation, enclosed points and evaluation on p. 10.6; residue theorem in §10.1, p. 10.3.
+- George Cain, [*Complex Analysis*, §10.2, pp. 10.5–10.6](https://cain.math.gatech.edu/winter99/ch10.pdf#page=5) evaluates the integral on the particular pictured contour. The assertion here for every positive simple closed, piecewise smooth contour enclosing the same two poles and excluding zero is the specialization of Cain’s [general residue theorem, §10.1, pp. 10.2–10.3](https://cain.math.gatech.edu/winter99/ch10.pdf#page=2) to those residues, not the scope of the worked example alone.
 - The same author, [chapter 4, §§4.1–4.2](https://cain.math.gatech.edu/winter99/ch4.pdf#page=2), printed pp. 4.2–4.3, for the oriented contour integral.
 - The same author, [chapter 3, §3.3](https://cain.math.gatech.edu/winter99/ch3.pdf#page=4), printed pp. 3.4–3.5, for sine at a real argument in terms of complex exponential values.
