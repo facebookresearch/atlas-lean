@@ -16,6 +16,8 @@ public import Mathlib.LinearAlgebra.Charpoly.Basic
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Data.Finset.Max
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
@@ -97,7 +99,12 @@ theorem AffineConstraints.isLeast_carrier (I : AffineConstraints n) {s : Set E(n
 Sources: Ashwin, Karabacak & Nowotny (2011), §§2–2.1, Eqs. (2), (6). -/
 @[simp] theorem unconstrained_carrier (s : Set E(n)) : (unconstrained n).carrier s = ⊤ := by
   classical
-  simp [AffineConstraints.carrier, unconstrained]
+  apply top_unique
+  apply Finset.le_inf
+  intro P hP
+  have hm : P ∈ (unconstrained n).spaces := (Finset.mem_filter.mp hP).1
+  have htop : P = ⊤ := Finset.mem_singleton.mp hm
+  exact htop.ge
 
 /-- The admissible fields are `C¹` and tangent to every prescribed affine space at each of its
 points. They have a global forward solution from every point and a nonempty compact global
@@ -126,7 +133,7 @@ noncomputable def restrictedJacobian (P : AffineSubspace ℝ E(n)) (f : E(n) →
 /-- At a point of a prescribed affine space, if a field is differentiable there and takes
 values in the direction everywhere on that space, its compressed Jacobian acts on every tangent
 vector exactly as its ambient derivative does.
-Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eqs. (5), (8); restriction identity derived here. -/
+Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eqs. (5), (8); identity derived here. -/
 theorem restrictedJacobian_apply {P : AffineSubspace ℝ E(n)} {f : E(n) → E(n)} {x : E(n)}
     (hx : x ∈ P) (hf : DifferentiableAt ℝ f x) (ht : ∀ y ∈ P, f y ∈ P.direction)
     (v : P.direction) : (restrictedJacobian P f x v : E(n)) = fderiv ℝ f x v := by
@@ -176,12 +183,12 @@ Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eqs. (6)–(7); endpoint inc
 theorem CycleData.endpoints_mem_carrier {C : CycleData n p} {f : E(n) → E(n)}
     (hC : C.IsCycleFor f) (I : AffineConstraints n) (i : Fin (p + 1)) :
     C.vertex i ∈ I.carrier (C.edge i) ∧ C.vertex (i + 1) ∈ I.carrier (C.edge i) := by
-  obtain ⟨γ, _, he, _, h₋, h₊⟩ := (hC i).2
+  obtain ⟨γ, _, he, _, hback, hfwd⟩ := (hC i).2
   rw [← he]
   have h := (I.isLeast_carrier (Set.range_nonempty γ)).1.2
   have hc := (I.carrier (range γ)).isClosed_of_finiteDimensional
-  exact ⟨hc.mem_of_tendsto h₋ (.of_forall fun t ↦ h (mem_range_self t)),
-    hc.mem_of_tendsto h₊ (.of_forall fun t ↦ h (mem_range_self t))⟩
+  exact ⟨hc.mem_of_tendsto hback (.of_forall fun t ↦ h (mem_range_self t)),
+    hc.mem_of_tendsto hfwd (.of_forall fun t ↦ h (mem_range_self t))⟩
 
 /-- The restricted unstable index of the source plus the restricted stable index of the target
 is at least one more than the carrier dimension, on every cyclic edge. Indices count complex
@@ -203,9 +210,12 @@ private theorem sign_count_le (s : Multiset ℂ) :
   | empty => simp
   | cons z s ih =>
     rcases lt_trichotomy z.re 0 with h | h | h
-    · simp [Multiset.countP_cons, h, not_lt_of_gt h] <;> omega
-    · simp [Multiset.countP_cons, h] <;> omega
-    · simp [Multiset.countP_cons, h, not_lt_of_gt h] <;> omega
+    · simp [h, not_lt_of_gt h]
+      omega
+    · simp [h]
+      omega
+    · simp [h, not_lt_of_gt h]
+      omega
 
 /-- On a nonempty cyclic list whose edges all have the same minimal affine carrier, the
 restricted-index inequalities cannot all hold, for any field. At a vertex of minimum unstable
@@ -227,7 +237,8 @@ theorem CycleData.not_meetsIndexBound_of_common_carrier (C : CycleData n p)
   have hsign := sign_count_le (roots (i + 1))
   intro h
   have hedge := h i
-  simp only [hP] at hedge
+  dsimp only at hedge
+  rw [hP i] at hedge
   change Module.finrank ℝ P.direction + 1 ≤ u i +
     (roots (i + 1)).countP (fun z ↦ z.re < 0) at hedge
   change u (i + 1) + _ ≤ _ at hsign
@@ -236,7 +247,7 @@ theorem CycleData.not_meetsIndexBound_of_common_carrier (C : CycleData n p)
 /-- On a compact test set `K`, the values and first derivatives of two fields must each differ
 by strictly less than `δ` at every point (operator norm for derivatives). With `δ > 0` these
 are basic compact-open `C¹` closeness tests on `C¹` fields.
-Sources: Ashwin, Karabacak & Nowotny (2011), §2, definition of robustness; explicit `C¹` convention. -/
+Sources: Ashwin, Karabacak & Nowotny (2011), §2, robustness (compact-open `C¹` convention). -/
 def C1CloseOn (K : Set E(n)) (δ : ℝ) (f g : E(n) → E(n)) : Prop :=
   ∀ x ∈ K, dist (g x) (f x) < δ ∧ dist (fderiv ℝ g x) (fderiv ℝ f x) < δ
 
