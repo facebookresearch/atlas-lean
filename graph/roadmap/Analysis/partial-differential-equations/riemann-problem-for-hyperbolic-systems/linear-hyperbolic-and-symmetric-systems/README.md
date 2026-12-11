@@ -9,6 +9,7 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 - [Friedrichs symmetric hyperbolic first-order system](symmetric-hyperbolic-first-order-system.md)
 - [L² energy estimate and uniqueness for symmetric hyperbolic systems](energy-estimate-for-symmetric-hyperbolic-systems.md)
 - [Global existence in Sobolev spaces for linear symmetric hyperbolic systems](existence-for-symmetric-hyperbolic-systems.md)
+- [Spherical means and the half-line wave equation](spherical-means-and-the-half-line-wave-equation/README.md)
 
 ## Sources
 
