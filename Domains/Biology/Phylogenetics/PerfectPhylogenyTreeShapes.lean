@@ -12,9 +12,10 @@ public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Logic.Equiv.Finset
+public import Mathlib.Logic.Equiv.Finset
 import Mathlib.Tactic.DeriveEncodable
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -81,10 +82,16 @@ inductive Shape where
   | root (small : ℕ) (positions : Finset ℕ) (first second : Shape)
   deriving DecidableEq, Encodable
 
-private instance : LinearOrder Shape :=
+/-- A fixed total order on shape records, used solely to pick a representative of unordered pairs.
+It compares the natural encodings of the records.
+Sources: Representation convention for the unordered children in Palacios et al., §3.2. -/
+instance : LinearOrder Shape :=
   LinearOrder.lift' Encodable.encode Encodable.encode_injective
 
-private def sortedPairs {α : Type*} [LinearOrder α] (A B : Finset α) : Finset (α × α) :=
+/-- Given two finite sets in a linear order, take the pairs with one member from each set,
+putting the smaller member first and retaining an equal pair once.
+Sources: Palacios et al., arXiv:2108.04849, Proposition 7; canonical ordering derived here. -/
+def sortedPairs {α : Type*} [LinearOrder α] (A B : Finset α) : Finset (α × α) :=
   let D := A ×ˢ B
   D.filter (fun p => p.1 ≤ p.2) ∪
     (D.filter (fun p => ¬ p.1 ≤ p.2)).map (Equiv.prodComm α α).toEmbedding
@@ -106,13 +113,19 @@ private theorem card_sortedPairs {α : Type*} [LinearOrder α] (A B : Finset α)
   change F.card + G.card = D.card at hsum
   rw [hsum, card_product]
 
-private def pack (i : ℕ) : (Finset ℕ × (Shape × Shape)) ↪ Shape where
+/-- Embed a rank-position set and two child shapes into a root record with smaller-side index `i`.
+Sources: Representation of the root decomposition of Palacios et al., arXiv:2108.04849, §3. -/
+def pack (i : ℕ) : (Finset ℕ × (Shape × Shape)) ↪ Shape where
   toFun p := .root i p.1 p.2.1 p.2.2
   inj' := by rintro ⟨s, a, b⟩ ⟨t, c, d⟩ h; simpa using h
 
-private def rootShapes (ranked : Bool) (i j : ℕ) (A B : Finset Shape) : Finset Shape :=
+/-- For child internal-node counts `i ≤ j` and shape sets `A,B`, graft their elements in size
+order when unequal, sorting unranked ties and distinguishing ranked ties by the earliest rank.
+The shuffle is a subset of the available rank positions. At `i = j = 0` it is empty.
+Sources: Palacios et al., arXiv:2108.04849, §3.2–3.3; tie conventions derived here. -/
+def rootShapes (ranked : Bool) (i j : ℕ) (A B : Finset Shape) : Finset Shape :=
   if i = j then
-    if ranked && 0 < i then
+    if ranked = true ∧ 0 < i then
       (((range (2 * i - 1)).powersetCard (i - 1)) ×ˢ ((A ×ˢ B) ∪ (B ×ˢ A))).map (pack i)
     else (({∅} : Finset (Finset ℕ)) ×ˢ sortedPairs A B).map (pack i)
   else
@@ -135,9 +148,12 @@ private theorem card_root_ranked (i j : ℕ) (A B : Finset Shape) :
         if i = 0 then A.card * B.card - (A ∩ B).card.choose 2 else
           (2 * i - 1).choose (i - 1) * (2 * (A.card * B.card) - (A ∩ B).card ^ 2)
       else (i + j).choose i * (A.card * B.card) := by
-  by_cases h : i = j <;> by_cases hz : i = 0 <;>
-    simp [rootShapes, h, hz, Nat.pos_iff_ne_zero, card_sortedPairs, card_oriented,
-      card_powersetCard]
+  by_cases h : i = j
+  · subst j
+    cases i with
+    | zero => simp [rootShapes, card_sortedPairs]
+    | succ i => simp [rootShapes, card_oriented, card_powersetCard]
+  · simp [rootShapes, h, card_powersetCard]
 
 /-- All canonical unlabeled binary shapes with `n` internal nodes (`n + 1` leaves), unranked
 when `ranked = false` and ranked otherwise. Zero gives a tip. For `n + 1` internal nodes take
@@ -223,9 +239,14 @@ theorem unranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
   have hq := q.weight.property
   change p.weight.val ≤ q.weight.val at h
   have he : p.weight.val - 1 = q.weight.val - 1 ↔ p.weight = q.weight := by
-    rw [Subtype.ext_iff]; omega
+    constructor
+    · intro he
+      apply PNat.coe_injective
+      omega
+    · rintro he
+      rw [he]
   dsimp only
-  change (if p.weight.val - 1 ≤ q.weight.val - 1 then _ else _).card = _
+  change Finset.card (if p.weight.val - 1 ≤ q.weight.val - 1 then _ else _ : Finset Shape) = _
   simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_unranked, he]
 
 /-- Suppose `p` and `q` have positive sample sizes in nondecreasing order, with `i` and `j`
@@ -246,7 +267,7 @@ theorem ranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
       else (i + j).choose i * (A.card * B.card) := by
   change p.weight.val ≤ q.weight.val at h
   dsimp only
-  change (if p.weight.val - 1 ≤ q.weight.val - 1 then _ else _).card = _
+  change Finset.card (if p.weight.val - 1 ≤ q.weight.val - 1 then _ else _ : Finset Shape) = _
   simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_ranked]
   split_ifs with he hz
   · have one (t : Phylogeny) (ht : t.weight.val - 1 = 0) :
@@ -289,6 +310,7 @@ private abbrev oneSide := Phylogeny.fork commonFive (.leaf 5)
 private abbrev twoSides := Phylogeny.fork leftFive rightFive
 
 set_option maxHeartbeats 4000000 in
+-- The kernel enumerates all the sibling presentations of the two size-ten witnesses.
 private theorem obstruction :
     firstTen ∈ oneSide.coarsenings ∧ secondTen ∈ oneSide.coarsenings ∧
     firstTen ∈ twoSides.coarsenings ∧ secondTen ∈ twoSides.coarsenings ∧
