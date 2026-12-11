@@ -91,8 +91,9 @@ $t(1-a^2)k\ge 8n$. The other bits remain independent and fair. Thus one can take
 logarithmic $k$ for large $n$, giving a sublinear coalition for each fixed $a$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 9.27 and its proof, pp. 265–266.
-The explicit budget is a finite version of the positive-sign restriction argument. -/
+May 2021 edition, Proposition 9.27, pp. 265–266, gives an asymptotic $O(n/\log n)$ positive
+restriction moving the mean from at least $-.99$ to at least $.99$. The criterion with an
+arbitrary target level and explicit finite budget is proved here. -/
 theorem greedy_monotone_restriction {n k t : ℕ} (hk : 0 < k) (fits : k ^ 3 * 9 ^ k ≤ n)
     (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1) (mono : Monotone f) (a : ℝ)
     (ha : a ∈ Set.Ioo 0 1) (start : -a ≤ 𝔼 x, f x) (budget : 8 * (n : ℝ) ≤ t * (1 - a ^ 2) * k) :
