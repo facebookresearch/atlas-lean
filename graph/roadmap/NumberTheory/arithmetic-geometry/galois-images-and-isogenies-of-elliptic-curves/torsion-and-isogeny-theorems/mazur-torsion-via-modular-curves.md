@@ -15,8 +15,8 @@ Combined with the Weil pairing constraint (if $E(\mathbb{Q})$ contains $\mathbb{
 Required sub-nodes include:
 
 - the Weil pairing obstruction eliminating $(\mathbb{Z}/m\mathbb{Z})^2 \hookrightarrow E(\mathbb{Q})$ for all $m \ge 3$;
-- the determinations that $X_1(N)(\mathbb{Q})$ for $N \in \{11, 13, 14, 15, 16, 18, 20, 21, 24, 25, 27, 35, 49\}$ and $X_1(2, 10)(\mathbb{Q})$, $X_1(2, 12)(\mathbb{Q})$ are purely cuspidal (Billing–Mahler, Ogg, Kubert 1976);
-- Mazur's formal immersion of $X_0(p)_{\mathbb{Z}_\ell} \to \widetilde{J}_{\mathbb{Z}_\ell}$ along the cusp $\infty$ at an odd auxiliary prime $\ell \ne p$ for primes $p \ge 17$, combined with $\#\widetilde{J}(\mathbb{Q}) < \infty$ and multiplicative reduction at $\ell$ forcing specialization to a cusp mod $\ell$.
+- the determinations that $X_1(N)(\mathbb{Q})$ for $N \in \{11, 13, 14, 15, 16, 18, 20, 21, 24, 25, 27, 35, 49\}$ and $X_1(2, 10)(\mathbb{Q})$, $X_1(2, 12)(\mathbb{Q})$ are purely cuspidal (Billing–Mahler, Ogg, Mazur–Tate, Kubert 1976);
+- Mazur's formal immersion of $X_0(p)_{\mathbb{Z}_\ell} \to \widetilde{J}_{\mathbb{Z}_\ell}$ along the cusp $\infty$ at an odd auxiliary prime $\ell \ne p$ for primes $p \ge 17$, combined with $\#\widetilde{J}(\mathbb{Q}) < \infty$ and reduction analysis at $\ell$ forcing specialization to a cusp mod $\ell$.
 
 ## Depends on
 

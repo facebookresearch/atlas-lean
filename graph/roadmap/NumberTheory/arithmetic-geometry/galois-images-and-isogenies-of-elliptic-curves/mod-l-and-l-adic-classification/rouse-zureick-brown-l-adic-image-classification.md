@@ -11,8 +11,8 @@ Rouse and Zureick-Brown classified all $2$-adic Galois images $\rho_{E, 2^\infty
 
 1. the modular curve $X_H$ is isomorphic to $\mathbb{P}^1$ or an elliptic curve of rank $1$, in which case $H$ is identified in Sutherland–Zywina (2017, Corollary 1.6);
 2. the modular curve $X_H$ has an exceptional rational point (in the sense of Definition 1.2 of Rouse–Sutherland–Zureick-Brown 2022), and $H$ is listed in Table 1 of that paper;
-3. $H \le N_{\mathrm{ns}}(3^3), N_{\mathrm{ns}}(5^2), N_{\mathrm{ns}}(7^2), N_{\mathrm{ns}}(11^2)$, or $N_{\mathrm{ns}}(\ell)$ for some prime $\ell \ge 19$;
-4. $H$ is a subgroup of one of the groups labeled `49.147.9.1` or `49.196.9.1`.
+3. $H$ is conjugate to a subgroup of $N_{\mathrm{ns}}(3^3), N_{\mathrm{ns}}(5^2), N_{\mathrm{ns}}(7^2), N_{\mathrm{ns}}(11^2)$, or $N_{\mathrm{ns}}(\ell)$ for some prime $\ell \ge 19$ (where $N_{\mathrm{ns}}(\ell^k)$ denotes the normalizer of a non-split Cartan subgroup modulo $\ell^k$);
+4. $H$ is conjugate to a subgroup of one of the modular-curve groups labeled `49.147.9.1` or `49.196.9.1` in Rouse–Sutherland–Zureick-Brown (2022).
 
 ## Expansion
 

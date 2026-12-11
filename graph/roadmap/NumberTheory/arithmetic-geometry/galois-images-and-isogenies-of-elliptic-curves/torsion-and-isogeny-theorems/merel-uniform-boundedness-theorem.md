@@ -16,7 +16,7 @@ Merel's proof generalizes Mazur's and Kamienny's formal immersion method from $X
 
 - Kamienny's criterion: linear independence of the first $d$ Hecke images $T_1 \mathbf{e}, \dots, T_d \mathbf{e}$ modulo an auxiliary prime $q$ on the winding quotient $J_{\mathbf{e}}(p)$ gives a formal immersion of $X_0(p)^{(d)}_{\mathbb{Z}_q} \to J_{\mathbf{e}}(p)_{\mathbb{Z}_q}$ (Kamienny 1992);
 - Kolyvagin–Logachëv / Kato finiteness of $J_{\mathbf{e}}(p)(\mathbb{Q})$ (since $L(f, 1) \ne 0$ for every newform factor of $J_{\mathbf{e}}(p)$);
-- Merel's winding-element calculation expressing $\langle T_m \mathbf{e}, \omega \rangle$ via modular symbols and proving linear independence of $T_1 \mathbf{e}, \dots, T_d \mathbf{e}$ for $p > d^{3d^2}$ (Merel 1996, §3), sharpened to Oesterlé's bound $p > (1 + 3^{d/2})^2$ (Derickx–Kamienny–Stein–Stoll 2023);
+- Merel's winding-element calculation expressing $\langle T_m \mathbf{e}, \omega \rangle$ via modular symbols and proving linear independence of $T_1 \mathbf{e}, \dots, T_d \mathbf{e}$ for sufficiently large primes $p$ (Merel 1996, §3), sharpened by Oesterlé to $p > (1 + 3^{d/2})^2$ except for $(d, p) = (3, 43)$ (Derickx–Kamienny–Stein–Stoll 2023, (1-1));
 - Parent's (1999) uniform prime-power torsion bound completing the passage from prime orders to prime-power orders.
 
 ## Depends on
