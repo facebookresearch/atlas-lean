@@ -47,7 +47,7 @@ example (ε : {r : ℝ // 0 < r}) : chopped ε I = I := by simp [chopped]
 -- but it is inadmissible because its target face collapses.
 example (z : ℂ) (s : {r : ℝ // 0 < r}) :
     triangle.energy (fun _ => z) (fun _ => 0) s (fun _ => z) = 0 := by
-  simp [Mesh.energy, Mesh.faceDifferential, edgeFrame, Function.comp_def]
+  simp [Mesh.energy, Mesh.faceDifferential, edgeFrame]
 
 -- Subdivide the unit square along the diagonal 0 to 1+i. Both faces use the same four vertices.
 open MeasureTheory Set
@@ -71,7 +71,7 @@ private theorem orderedCoords_convex (x y : ℂ →ₗ[ℝ] ℝ) : Convex ℝ (o
   intro z hz q hq a b ha hb hab
   obtain ⟨hz₀, hzy, hz₁⟩ := hz
   obtain ⟨hq₀, hqy, hq₁⟩ := hq
-  simp only [orderedCoords, Set.mem_setOf_eq, map_add, map_smul, smul_eq_mul]
+  simp only [orderedCoords, Set.mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
   refine ⟨add_nonneg (mul_nonneg ha hz₀) (mul_nonneg hb hq₀),
     add_le_add (mul_le_mul_of_nonneg_left hzy ha) (mul_le_mul_of_nonneg_left hqy hb), ?_⟩
   simpa [hab] using add_le_add (mul_le_mul_of_nonneg_left hz₁ ha) (mul_le_mul_of_nonneg_left hq₁ hb)
@@ -97,7 +97,7 @@ private theorem lower_face : square.face false = orderedCoords reLm imLm := by
       (sub_nonneg.mpr hyx) hy (by ring)
     have he : (1 - z.re) • p 0 + (z.re - z.im) • p 1 + z.im • p 2 = z := by
       apply Complex.ext <;>
-        simp [p, square, squarePoints, squareCorners, Complex.real_smul] <;> ring
+        simp [p, square, squarePoints, squareCorners, Complex.real_smul]
     exact he ▸ hm
 
 private theorem upper_face : square.face true = orderedCoords imLm reLm := by
@@ -111,7 +111,7 @@ private theorem upper_face : square.face true = orderedCoords imLm reLm := by
       hx (sub_nonneg.mpr hxy) (by ring)
     have he : (1 - z.im) • p 0 + z.re • p 1 + (z.im - z.re) • p 2 = z := by
       apply Complex.ext <;>
-        simp [p, square, squarePoints, squareCorners, Complex.real_smul] <;> ring
+        simp [p, square, squarePoints, squareCorners, Complex.real_smul]
     exact he ▸ hm
 
 private def squarePatch : Set ℂ :=
@@ -120,7 +120,17 @@ private def squarePatch : Set ℂ :=
 private theorem square_cover : squarePatch = ⋃ t, square.face t := by
   ext z
   change (z.re ∈ Icc (0 : ℝ) 1 ∧ z.im ∈ Icc (0 : ℝ) 1) ↔ _
-  rw [iUnion_bool, lower_face, upper_face]
+  have hu : (z ∈ ⋃ t, square.face t) ↔ z ∈ square.face false ∨ z ∈ square.face true := by
+    rw [mem_iUnion]
+    constructor
+    · rintro ⟨t, ht⟩
+      cases t with
+      | false => exact Or.inl ht
+      | true => exact Or.inr ht
+    · rintro (hl | hr)
+      · exact ⟨false, hl⟩
+      · exact ⟨true, hr⟩
+  rw [hu, lower_face, upper_face]
   change ((_ ≤ _ ∧ _ ≤ _) ∧ (_ ≤ _ ∧ _ ≤ _)) ↔
     (0 ≤ z.im ∧ z.im ≤ z.re ∧ z.re ≤ 1) ∨ (0 ≤ z.re ∧ z.re ≤ z.im ∧ z.im ≤ 1)
   constructor
