@@ -4,3 +4,8 @@ Running-time analysis of adaptation in the weak-mutation regime, where a populat
 
 - [Logarithmic selection threshold for adaptation on additive landscapes](logarithmic-selection-threshold-for-adaptation-on-additive-landscapes.md)
 - [Polynomial adaptation time on unimodal and ridge landscapes](polynomial-adaptation-time-on-unimodal-and-ridge-landscapes.md)
+- [Fixation probability in the weak-mutation regime](p-fix.md)
+- [Transition matrix of the weak-mutation regime](weak-mutation-matrix.md)
+- [Drift in fitness](drift.md)
+- [Unimodal fitness function](is-unimodal.md)
+- [Ridge landscape](ridge.md)

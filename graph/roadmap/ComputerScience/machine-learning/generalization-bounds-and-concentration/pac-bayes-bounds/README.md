@@ -14,6 +14,10 @@ Generalization bounds for randomized predictors: for a prior $\pi$ fixed before 
 - [PAC-Bayes bound for finite classes](pac-bayes-bound-for-finite-classes.md)
 - [PAC-Bayes-kl, Catoni and Gibbs Posterior Bounds](pac-bayes-kl-and-catoni-bounds/README.md)
 - [Information-theoretic and modern PAC-Bayes generalization](information-theoretic-generalization/README.md)
+- [The law of the learned hypothesis is the sample law pushed through the algorithm](hypothesis-law-eq-comp.md)
+- [The empirical risk is an unbiased estimate of the population risk](integral-empirical-risk-pi.md)
+- [Expected population risk as empirical risk plus generalization error](integral-risk-decomposition.md)
+- [An algorithm that ignores its sample does not overfit](expected-generalization-error-const.md)
 
 ## Related topics
 

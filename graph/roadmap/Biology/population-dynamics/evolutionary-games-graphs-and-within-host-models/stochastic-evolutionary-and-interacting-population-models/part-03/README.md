@@ -18,3 +18,6 @@
 - [Rolling-carpet eradication of bistable invasions](rolling-carpet-eradication-of-bistable-invasions/README.md)
 - [Spatial invasion thresholds for Wolbachia releases](spatial-invasion-thresholds-for-wolbachia-releases/README.md)
 - [Sterile insect elimination under an exponential mating Allee effect](sterile-insect-elimination-under-exponential-mating-allee-effect/README.md)
+- [Patch landscape with environmental noise](noisy-patch-model.md)
+- [Invasion rate of a patch-selection strategy](invasion-rate.md)
+- [Evolutionarily stable patch-selection strategy](is-ess.md)

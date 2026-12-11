@@ -16,3 +16,5 @@
 - [Latent mean differences are not identified without invariance constraints](nonidentification-of-latent-mean-differences.md)
 - [Reduced form and covariance of a linear structural equation model](reduced-form-covariance-of-a-linear-sem.md)
 - [A zero loading can destroy one-factor identification](one-factor-zero-loading-counterexample.md)
+- [Principal-components loadings exist](exists-is-pcloadings.md)
+- [The minimum defining the average squared residual is attained](is-least-avg-sq-residual.md)

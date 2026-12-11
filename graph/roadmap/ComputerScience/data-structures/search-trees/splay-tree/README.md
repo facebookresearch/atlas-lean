@@ -60,3 +60,87 @@ frequencies) (Sleator and Tarjan, *Self-adjusting binary search trees*, J. ACM 3
   and search-tree invariant.
 - [Link-cut tree](../../disjoint-sets-and-dynamic-trees/link-cut-tree/README.md): Sleator and
   Tarjan's dynamic trees, whose amortized analysis uses splaying.
+
+- [Amortized cost of `delete` is at most `5 log₂ n + 2`](amortized-delete-le.md)
+
+- [Amortized cost of the book's insert is at most `4 log₂ n + 2`](amortized-nipkow-insert-le.md)
+
+- [Amortized cost of `splayMax` is at most `3 log₂ n + 1`](amortized-splay-max-le.md)
+
+- [Cost of `delete`](cost-delete.md)
+
+- [Cost of the book's insert](cost-insert.md)
+
+- [Cost of `splayMax`](cost-max.md)
+
+- [Delete](delete.md)
+
+- [Delete eq of eq nil](delete-eq-of-eq-nil.md)
+
+- [Delete eq of eq node](delete-eq-of-eq-node.md)
+
+- [Delete eq of ne](delete-eq-of-ne.md)
+
+- [The maximum key splays to the root](exists-max-splay.md)
+
+- [Inorder delete](inorder-delete.md)
+
+- [Inorder nipkow Insert of mem](inorder-nipkow-insert-of-mem.md)
+
+- [Inorder nipkow Insert of not mem](inorder-nipkow-insert-of-not-mem.md)
+
+- [Inorder splay Max](inorder-splay-max.md)
+
+- [Splay-tree insertion and the book's insertion agree](insert-eq-nipkow-insert.md)
+
+- [Mem delete](mem-delete.md)
+
+- [Mem nipkow Insert](mem-nipkow-insert.md)
+
+- [Mem splay Max](mem-splay-max.md)
+
+- [Nipkow Insert](nipkow-insert.md)
+
+- [Nipkow Insert eq of eq](nipkow-insert-eq-of-eq.md)
+
+- [Nipkow Insert eq of gt](nipkow-insert-eq-of-gt.md)
+
+- [Nipkow Insert eq of lt](nipkow-insert-eq-of-lt.md)
+
+- [Nipkow Insert eq of nil](nipkow-insert-eq-of-nil.md)
+
+- [Num Nodes delete of mem](num-nodes-delete-of-mem.md)
+
+- [Num Nodes delete of not mem](num-nodes-delete-of-not-mem.md)
+
+- [Num Nodes nipkow Insert of mem](num-nodes-nipkow-insert-of-mem.md)
+
+- [Num Nodes nipkow Insert of not mem](num-nodes-nipkow-insert-of-not-mem.md)
+
+- [Num Nodes splay Max](num-nodes-splay-max.md)
+
+- [Ordered delete](ordered-delete.md)
+
+- [Ordered nipkow Insert](ordered-nipkow-insert.md)
+
+- [Ordered splay Max](ordered-splay-max.md)
+
+- [Number of rotations performed by `splayMax`](rotations-max.md)
+
+- [Splaying for the rightmost key costs as many rotations as splaying for an upper bound](rotations-max-eq-rotations.md)
+
+- [Splay Max](splay-max.md)
+
+- [Splay Max eq nil](splay-max-eq-nil.md)
+
+- [Characterisation of `splayMax`](splay-max-eq-node.md)
+
+- [Splay Max ne nil](splay-max-ne-nil.md)
+
+- [Splay Max nil](splay-max-nil.md)
+
+- [Splay bounds](splay-bounds.md)
+
+- [Splay eq nil](splay-eq-nil.md)
+
+- [Splaying the maximum equals splaying a key above all keys](splay-max-eq-splay.md)

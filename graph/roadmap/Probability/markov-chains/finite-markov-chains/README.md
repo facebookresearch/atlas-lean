@@ -47,3 +47,8 @@ that does not change either quantity.
 - [Invariant vectors of a stochastic matrix with a unique stationary distribution](eq-smul-of-vec-mul-eq-self.md)
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](exists-sub-mul-vec-eq.md)
 - [Derivative of a unique stationary distribution](has-deriv-at-dot-product-stationary.md)
+
+## Poisson equations and second-order expansions of absorption probabilities
+
+- [Poisson equations with a reachable boundary](exists-unique-poisson.md)
+- [Second-order expansion of absorption probabilities in a parameter](is-big-o-lim-under-pow-apply-sub-sub.md)

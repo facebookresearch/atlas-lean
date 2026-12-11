@@ -16,14 +16,6 @@ If $(x^{\ast g}, t^{\ast g})$ is a mechanism for component $g$ for each $g$, the
 
 The joint (IC) and (IR) inequalities are the sums over $g$ of the component inequalities, by additive separability of $u$. The expected payment is a sum of functions of single components, whose expectations under $\pi \in \Pi$ depend only on the marginals.
 
-## Depends on
-
-None: the page introduces every object it uses.
-
-## Proof depends on
-
-None: the argument is self-contained.
-
 ## Sources
 
 - G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488: Section 2.1 (screening problems) and Section 2.2 (joint screening and the separate-screening mechanism). The source notes that optimal mechanisms exist in each component problem, citing Balder (1996), and that its main result holds with $R^\ast$ defined through suprema.

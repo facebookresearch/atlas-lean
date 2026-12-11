@@ -18,3 +18,5 @@
 - [Amplification of replicability from rho below one quarter](general-replicability-amplification.md)
 - [Replicable bounded-mean and coin-bias estimation](replicable-mean-estimation.md)
 - [Confidence amplification of replicable algorithms by majority and median](replicable-confidence-amplification.md)
+- [Threshold bit](threshold-bit.md)
+- [Random-grid rounding](grid-round.md)

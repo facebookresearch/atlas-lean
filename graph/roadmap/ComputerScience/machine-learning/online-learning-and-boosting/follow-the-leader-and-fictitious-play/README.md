@@ -42,3 +42,4 @@
 - [Fictitious play is FTL for both players](is-fictitious-play-iff.md)
 - [Is Max On cum Score](is-max-on-cum-score.md)
 - [Is Best Response empirical](is-best-response-empirical.md)
+- [Optimistic follow-the-regularized-leader run](is-optimistic-ftrlrun.md)

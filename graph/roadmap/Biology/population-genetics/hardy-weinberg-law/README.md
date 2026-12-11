@@ -38,3 +38,17 @@
 - [Genotype Weights](genotype-weights.md)
 
 - [Initial Weights](initial-weights.md)
+
+- [The X-chromosomal distance vanishes exactly at Hardy–Weinberg equilibrium](diseq-dist-eq-zero-iff.md)
+
+- [The X-chromosomal female component vanishes exactly at Hardy–Weinberg proportions](female-diseq-eq-zero-iff.md)
+
+- [Female deviation from Hardy–Weinberg proportions at an X-chromosomal SNP](hw-deviation-female-genotype-law.md)
+
+- [The X-chromosomal sex component vanishes exactly at equal allele frequencies](sex-diseq-eq-zero-iff.md)
+
+- [The X-chromosomal test attains its nominal level at the margin](tendsto-rejects-of-eq-margin.md)
+
+- [The X-chromosomal test is consistent at alternatives with `0 < Δ < ε`](tendsto-rejects-of-lt-margin.md)
+
+- [Inside its null hypothesis, the X-chromosomal test's rejection probability vanishes](tendsto-rejects-of-margin-lt.md)

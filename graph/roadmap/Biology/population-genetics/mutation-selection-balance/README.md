@@ -86,3 +86,9 @@
 - [Moran Rate](moran-rate.md)
 - [The Moran model of size `N`](moran-model.md)
 - [Killed ancestral selection graph duality for the mutation–selection equation](duality-and-absorption.md)
+
+## Phase-variable genes under reversible mutation and selection
+
+- [Mutation matrix of phase-variable genes](mutation-matrix.md)
+- [Pure mutation model](mutation-step.md)
+- [Mutation–selection model](selection-step.md)

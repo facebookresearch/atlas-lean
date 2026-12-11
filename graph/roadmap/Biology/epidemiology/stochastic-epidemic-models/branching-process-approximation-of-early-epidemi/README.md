@@ -52,3 +52,7 @@
 - [Survival in the large-population limit](tendsto-measure-real-epi-size-ne-zero.md)
 - [Case isolation and contact tracing](case-isolation-and-contact-tracing/README.md)
 - [Contact tracing with delay](contact-tracing-with-delay/README.md)
+
+## Pre-detection reproduction ratio and the critical tracing probability
+
+- [Critical probability for ideal forward tracing with independent contact marks](pre-detection-reproduction-forward-traci.md)

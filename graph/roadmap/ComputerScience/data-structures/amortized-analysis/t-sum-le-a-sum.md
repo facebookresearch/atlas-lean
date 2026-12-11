@@ -1,0 +1,6 @@
+# T sum le a sum
+
+For every amortized structure `A` and every well-formed operation
+history `ot` for `A`, `cost_sum A ot ≤ acost_sum A ot`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `t_sum_le_a_sum`.)

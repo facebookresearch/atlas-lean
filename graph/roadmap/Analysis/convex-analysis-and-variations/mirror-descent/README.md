@@ -39,6 +39,10 @@ The results assume strong convexity in the Bregman form $V_x(u) \ge \tfrac{\alph
 - [Rate of entropic mirror descent on the simplex](entropic-mirror-descent-exists-le.md)
 - [Regret of entropic mirror descent for prediction with expert advice](multiplicative-weights-regret-le.md)
 
+## Strong convexity of the entropy on the simplex
+
+- [The entropy is 1-strongly convex on the closed simplex, in convex-combination form](strong-convex-on-entropy.md)
+
 ## Related topics
 
 - [Gradient descent](../gradient-descent/README.md): the Euclidean subgradient method and stochastic gradient descent, the Euclidean special cases.

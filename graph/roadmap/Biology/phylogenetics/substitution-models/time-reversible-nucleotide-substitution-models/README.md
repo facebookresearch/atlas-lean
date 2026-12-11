@@ -30,3 +30,13 @@
 - [Jukes–Cantor matrix is a rate matrix](is-rate-matrix-jc-rate-matrix.md)
 - [K80 with κ = 1 is the Jukes–Cantor model](k80-rate-one.md)
 - [Phylosymmetric algebras](phylosymmetric-algebras/README.md)
+
+## Phylosymmetric algebras
+
+- [Tree-induced rates: most recent common ancestor](mrca.md)
+- [Tree-induced rates: the α-mrca graph](rate-graph.md)
+- [Tree-induced rates: the rate matrix of a rate](rate-matrix.md)
+- [Tree-induced rates: the rate matrix of the model](model-rate-matrix.md)
+- [Phylosymmetric algebra of a tree with rates](phylosymmetric-algebra.md)
+- [Tree-induced rates: the $\alpha$-mrca graph is complete multipartite below its vertex](rate-graph-adj-iff-mem-children.md)
+- [Tree-induced graph set of a rooted tree](tree-induced-graph-set.md)

@@ -5,6 +5,7 @@ Polynomial and product identities, sum-of-squares identities, functional equatio
 - [Associative operations on self-maps](associative-operations-on-self-maps/README.md)
 - [Binet formulas for linear recurrences](binet-formulas-for-linear-recurrences/README.md)
 - [Degen's eight-square identity](degen-s-eight-square-identity/README.md)
+- [Finite differences and Newton series](finite-differences-and-newton-series/README.md)
 - [First-order affine recurrences](first-order-affine-recurrences/README.md)
 - [Line sums of recurrent double sequences](line-sums-of-recurrent-double-sequences/README.md)
 - [Pointed maps of degree n between commutative groups](pointed-maps-of-degree-n-between-commutative-gro/README.md)
