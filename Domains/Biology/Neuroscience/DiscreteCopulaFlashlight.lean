@@ -52,8 +52,9 @@ namespace CopulaLaw
 
 variable {ι : Type*}
 
-/-- For a copula law `C` and thresholds `u : ι → [0,1]`, its CDF is the probability that every
-coordinate is at most its threshold (the order on vectors is pointwise).
+/-- For a copula law `C` and thresholds `u : ι → [0,1]`, take the real measure of the lower
+orthant `Iic u` in the pointwise order. For countably many coordinates the orthant is measurable,
+so this is the probability that every coordinate is at most its threshold.
 
 Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Definition 1,
 <https://doi.org/10.1371/journal.pcbi.1000577>. -/
@@ -392,7 +393,7 @@ theorem survival_cdf [Fintype ι] [DecidableEq ι] (C : CopulaLaw ι) (u : ι �
 /-- For a finite family of neurons and a copula `C`, full reflection exchanges the
 lower and upper diagonal tail coefficients, in both directions. Each coefficient is specified
 by the limit of the joint tail probability divided by `t` as `t` decreases to zero; no limit
-is assumed to exist. Uniform margins make the one-coordinate denominator exactly `t`.
+is assumed to exist. When there is a coordinate, its uniform tail probability is exactly `t`.
 
 Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Fig. 3 and Theorem 2; the two limit
 equivalences are derived here, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
@@ -503,7 +504,8 @@ noncomputable def mixture {κ : Type*} [Fintype κ] (C : κ → CopulaLaw ι)
     simp only [sum_apply, smul_apply, smul_eq_mul, h, ← Finset.sum_mul, hw', one_mul]
 
 /-- For a finite collection of copula laws, nonnegative weights summing to one, and any cube
-point `u`, the mixture CDF at `u` is the weighted sum of component CDFs there.
+point `u`, the real measure of its lower orthant is the weighted sum of the component
+values there. For countably many coordinates these are probabilities of measurable events.
 
 Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, finite mixtures following Eq. (1),
 <https://doi.org/10.1371/journal.pcbi.1000577>. -/

@@ -15,29 +15,30 @@ import Domains.Biology.Neuroscience.DiscreteCopulaFlashlight
 open MeasureTheory Set SpikeCount SpikeCount.CopulaLaw
 open scoped unitInterval
 
-private def half : I := ⟨1 / 2, by constructor <;> norm_num⟩
+private noncomputable def half : I := ⟨1 / 2, by constructor <;> norm_num⟩
 
 -- The equal-weight law supported on zero and one.
-private def twoCounts : CountMargin where
+private noncomputable def twoCounts : CountMargin where
   value n := if n = 0 then half else 1
   mono := by
     intro a b hab
     by_cases hb : b = 0
     · subst b; obtain rfl := Nat.eq_zero_of_le_zero hab; exact le_rfl
     · simp only [hb, ↓reduceIte]; exact unitInterval.le_one'
-  cofinal u _ := ⟨1, unitInterval.le_one'⟩
+  cofinal _ _ := ⟨1, unitInterval.le_one'⟩
 
-private noncomputable def diagonal : CopulaLaw Bool where
+private noncomputable def diagonalLaw : CopulaLaw Bool where
   law := volume.map (fun u : I => fun _ : Bool => u)
-  probability := (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance
+  probability := inferInstance
   uniform i := MeasurePreserving.map_of_comp (MeasurePreserving.id volume) (measurable_pi_apply i)
     (by fun_prop)
 
 -- Perfect dependence: the joint zero-count CDF is one half, not one quarter.
-private theorem joint_zero : (diagonal.countPMF (fun _ => twoCounts)).toMeasure.real (Iic (fun _ => 0)) = 1 / 2 := by
+private theorem joint_zero :
+    (diagonalLaw.countPMF (fun _ => twoCounts)).toMeasure.real (Iic (fun _ => 0)) = 1 / 2 := by
   rw [countPMF_cdf]
   change (volume.map (fun u : I => fun _ : Bool => u)).real (Iic (fun _ => half)) = _
-  rw [map_measureReal_apply (by fun_prop) (by exact measurableSet_Iic)]
+  rw [map_measureReal_apply (by fun_prop) measurableSet_Iic]
   have h : (fun u : I => fun _ : Bool => u) ⁻¹' Iic (fun _ => half) = Iic half := by
     ext u
     exact ⟨fun h => h true, fun h _ => h⟩
@@ -45,14 +46,14 @@ private theorem joint_zero : (diagonal.countPMF (fun _ => twoCounts)).toMeasure.
   rfl
 
 -- The unbounded count vector space includes an atom at the all-zero vector.
-example : ((diagonal.countPMF (fun _ => twoCounts)) (fun _ => 0)).toReal = 1 / 2 := by
+example : ((diagonalLaw.countPMF (fun _ => twoCounts)) (fun _ => 0)).toReal = 1 / 2 := by
   have h : Iic (fun _ : Bool => (0 : ℕ)) = {fun _ => 0} := by
     ext n
     constructor
     · intro hn
       exact funext fun i => Nat.eq_zero_of_le_zero (hn i)
     · rintro rfl
-      exact le_rfl
+      exact fun _ => Nat.zero_le 0
   simpa only [h, measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
     using joint_zero
 
@@ -64,5 +65,31 @@ example : twoCounts.lower 0 = 0 ∧ twoCounts.value 0 = half ∧ twoCounts.lower
 example (z : Bool → I) : reflect {true} z false = z false ∧
     (reflect {true} z true : ℝ) = 1 - z true := by simp [reflect, unitInterval.coe_symm_eq]
 
-example : (diagonal.flashlight {false}).flashlight {false} = diagonal :=
+-- A single reflection eliminates the joint low-count atom of the diagonal model.
+example : ((diagonalLaw.flashlight {true}).countPMF (fun _ => twoCounts)).toMeasure.real
+    (Iic (fun _ => 0)) = 0 := by
+  rw [countPMF_cdf]
+  let f := reflect ({true} : Finset Bool)
+  let d := fun u : I => fun _ : Bool => u
+  change ((volume.map d).map f).real (Iic (fun _ => half)) = 0
+  have hd : Measurable d := Measurable.of_eval fun _ => measurable_id
+  have hf : Measurable f := measurable_reflect _
+  rw [map_measureReal_apply hf measurableSet_Iic, map_measureReal_apply hd (hf measurableSet_Iic)]
+  have h : d ⁻¹' (f ⁻¹' Iic (fun _ => half)) = {half} := by
+    ext t
+    change (∀ i, reflect {true} (d t) i ≤ half) ↔ t = half
+    have hs : unitInterval.symm half = half := by
+      apply Subtype.ext
+      norm_num [unitInterval.coe_symm_eq, half]
+    constructor
+    · intro ht
+      apply le_antisymm
+      · simpa [reflect, d] using ht false
+      · have := ht true
+        simpa [reflect, d, unitInterval.symm_le_comm, hs] using this
+    · rintro rfl i
+      cases i <;> simp [reflect, d, hs]
+  simp [h, measureReal_def]
+
+example : (diagonalLaw.flashlight {false}).flashlight {false} = diagonalLaw :=
   flashlight_involution _ _
