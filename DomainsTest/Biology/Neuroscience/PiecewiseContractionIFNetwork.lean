@@ -39,9 +39,8 @@ example : (passive.run (fun _ => 1) 1).2 0 = 0 := by
 
 -- Half threshold is on the other branch. Its attenuation is the integrated leak, not zero.
 example : (passive.run (fun _ => 1 / 2) 1).2 0 = Real.exp (-1) * (1 / 2) := by
-  have hs : ¬(1 : ℝ) ≤ 1 / 2 := by norm_num
-  simp [Network.run, Network.step, Network.factor, Network.gamma, Network.input, firing,
-    passive, hs]
+  norm_num [Network.run, Network.step, Network.factor, Network.gamma, Network.input, firing,
+    passive]
 
 -- The all-spike atom is genuinely realized in the closed box, so its image is not empty.
 example : (fun x => (passive.run x 1).2) '' passive.atom 0 2 [fun _ => true] = {0} := by
@@ -51,14 +50,17 @@ example : (fun x => (passive.run x 1).2) '' passive.atom 0 2 [fun _ => true] = {
     simp [Network.branch, firing, passive]
   have he := passive.image_atom_of_all_fire 0 2 [fun _ => true] ⟨_, hx⟩
     (fun _ => ⟨_, List.mem_cons_self, rfl⟩)
-  simpa [Network.branch, Network.step, Network.factor, Network.input, passive] using he
+  have hz : passive.branch [fun _ => true] 0 = 0 := by
+    funext k
+    simp [Network.branch, Network.step, Network.factor, Network.input, passive]
+  exact he.trans (congrArg Set.singleton hz)
 
 -- An impossible two-step raster: after the first reset this undriven neuron is silent.
 example : passive.atom 0 2 [fun _ => true, fun _ => true] = ∅ := by
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro x hx
   have hb := congrFun hx.2 (0 : Fin 1)
-  simpa [Network.branch, Network.step, Network.factor, Network.input, firing, passive] using hb
+  norm_num [Network.branch, Network.step, Network.factor, Network.input, firing, passive] at hb
 
 -- Two neurons need not fire at the same step for both initial voltages to be erased.
 example (D : Network 2) (x y : Fin 2 → ℝ) :
