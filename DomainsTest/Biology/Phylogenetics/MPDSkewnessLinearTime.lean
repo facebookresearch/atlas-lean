@@ -39,7 +39,7 @@ example :
 -- Check the sample statistic itself, not just the combinatorial coefficient.
 example : meanPairwiseDistance
     (Sym2.lift ⟨fun i j : Fin 3 => ((length i + length j : ℕ) : ℝ),
-      fun i j => by rw [Nat.add_comm]⟩) {0, 2} = 4 := by
+      fun i j => congrArg (fun n : ℕ => (n : ℝ)) (Nat.add_comm (length i) (length j))⟩) {0, 2} = 4 := by
   have h : tipPairs ({0, 2} : Finset (Fin 3)) = {s(0, 2)} := by decide
   rw [meanPairwiseDistance, h, Finset.sum_singleton, Sym2.lift_mk]
   norm_num [length, Nat.choose]

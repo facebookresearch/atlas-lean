@@ -99,7 +99,7 @@ private theorem cube_pair_sum {V : Type*} [DecidableEq V] {S R : Finset V} (h : 
     Finset.sum_congr rfl fun t _ => ?_
   by_cases hp : p.toFinset ⊆ R <;> by_cases hq : q.toFinset ⊆ R <;>
     by_cases ht : t.toFinset ⊆ R <;> simp [Finset.union_subset_iff, hp, hq, ht, mul_comm,
-      mul_left_comm, mul_assoc]
+      mul_left_comm]
 
 /-- For a finite rooted tree `T` with real edge weights `w`, let `S` be its tips and `d`
 the path cost. The average of the cube of MPD over the `r`-element subsets of `S` is the
@@ -171,8 +171,8 @@ theorem expected_meanPairwiseDistance {V : Type*} [DecidableEq V] (S : Finset V)
       obtain ⟨hmem, hnd⟩ := Finset.mem_filter.mp hp
       rw [expect_contains (endpoints_subset.mpr hmem), p.card_toFinset_of_not_isDiag hnd]
     _ = _ := by
-      rw [← Finset.mul_sum, mul_div_right_comm, hratio, meanPairwiseDistance, one_div, div_eq_mul_inv,
-        mul_comm]
+      rw [← Finset.mul_sum, mul_div_right_comm, hratio, meanPairwiseDistance, one_div,
+        div_eq_mul_inv, mul_comm]
 
 /-- For a finite tip set `S` with decidable equality, real pair costs `d`, and sample size `r`,
 let `X` be the MPD of a uniformly chosen `r`-subset of `S`. If its population variance `v` is
@@ -219,5 +219,55 @@ theorem skewness_eq_raw_moments {V : Type*} [DecidableEq V] (S : Finset V) (d : 
         ring
   change (if 0 < v then some ((𝔼 R ∈ P, (f R - μ) ^ 3) / (Real.sqrt v) ^ 3) else none) = _
   rw [hcube]
+
+/-- For any finite tip set `S` with decidable equality, finite set `E` of cuts, sides `C e`,
+and real weights `w e`, let `d u v` sum the weights of cuts separating `u` from `v`.
+Then the sum of `d u v * d u x * d x v` over unordered triangles (one sixth of the ordered
+sum) is **one third** of the sum over weighted cuts with `u` on the chosen side and `v` on the
+opposite side of `d u x * d x v`. Repeated tips contribute zero. No compatibility or positivity
+assumption on the weighted cuts is necessary; edge cuts of a weighted tree are the application.
+
+Sources: Tsirogiannis and Sandel (2014), Lemma 2, class C, equation (17),
+https://doi.org/10.1186/1748-7188-9-15. The normalization on the cut side is derived here. -/
+theorem triangle_sum_eq_one_third_cut_sum {V I : Type*} [DecidableEq V] (S : Finset V)
+    (E : Finset I) (C : I → Finset V) (w : I → ℝ) :
+    let a := fun e u v => if u ∈ C e ∧ v ∉ C e then w e else 0
+    let d := fun u v => ∑ e ∈ E, (a e u v + a e v u)
+    let K := fun u v => ∑ x ∈ S, d u x * d x v
+    (∑ u ∈ S, ∑ v ∈ S, d u v * K u v) / 6 =
+      (∑ e ∈ E, w e * ∑ u ∈ S.filter (· ∈ C e), ∑ v ∈ S.filter (· ∉ C e), K u v) / 3 := by
+  intro a d K
+  have hd (u v : V) : d u v = d v u := Finset.sum_congr rfl fun e _ => add_comm _ _
+  have hK (u v : V) : K u v = K v u := by
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [hd u x, hd x v, mul_comm]
+  have hflip (e : I) : (∑ u ∈ S, ∑ v ∈ S, a e v u * K u v) =
+      ∑ u ∈ S, ∑ v ∈ S, a e u v * K u v := by
+    calc
+      _ = ∑ v ∈ S, ∑ u ∈ S, a e v u * K u v := Finset.sum_comm
+      _ = _ := Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun u _ => by rw [hK u v]
+  have hcut (e : I) : (∑ u ∈ S, ∑ v ∈ S, a e u v * K u v) =
+      w e * ∑ u ∈ S.filter (· ∈ C e), ∑ v ∈ S.filter (· ∉ C e), K u v := by
+    simp only [Finset.mul_sum, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    by_cases hu : u ∈ C e
+    · simp only [hu, ite_true]
+      refine Finset.sum_congr rfl fun v _ => ?_
+      by_cases hv : v ∈ C e <;> simp [a, hu, hv]
+    · simp [a, hu]
+  have htotal : (∑ u ∈ S, ∑ v ∈ S, d u v * K u v) =
+      2 * ∑ e ∈ E, w e * ∑ u ∈ S.filter (· ∈ C e), ∑ v ∈ S.filter (· ∉ C e), K u v := by
+    calc
+      _ = ∑ u ∈ S, ∑ e ∈ E, ∑ v ∈ S, (a e u v + a e v u) * K u v := by
+        simp only [d, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun u _ => Finset.sum_comm
+      _ = ∑ e ∈ E, ∑ u ∈ S, ∑ v ∈ S, (a e u v + a e v u) * K u v := Finset.sum_comm
+      _ = _ := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun e _ => ?_
+        rw [← hcut e, two_mul]
+        simp only [add_mul, Finset.sum_add_distrib, hflip]
+  rw [htotal]
+  ring
 
 end Domains.Biology.Phylogenetics.MPDMoments
