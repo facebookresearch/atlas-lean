@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Integrals
+public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -188,7 +189,7 @@ private theorem gen_step (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
 private def ratioProd (k n : ℕ) : ℝ := ∏ i ∈ range n, (r.rho (k + i))⁻¹
 
 private theorem prod_nonneg (k n : ℕ) : 0 ≤ r.ratioProd k n :=
-  Finset.prod_nonneg fun i _ => (inv_pos.mpr (r.rho_pos _)).le
+  Finset.prod_nonneg fun i _ => (inv_pos.mpr (r.rho_pos (k + i))).le
 
 private theorem prod_summable (k : ℕ) : Summable (r.ratioProd k) := by
   apply summable_of_ratio_norm_eventually_le (r := (1 / 2 : ℝ)) (by norm_num)
@@ -245,6 +246,68 @@ an excursion at `j + 1` before resuming at `j`; a downward step is marked with p
 
 Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §2.2, proof of Theorem 2.5. -/
 @[no_expose] def offspring (k : ℕ) : PMF ℕ := (r.historyLaw k).map marks
+
+open MeasureTheory MathlibExt.Probability
+
+private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    pgf id (r.offspring k).toMeasure z = r.gen k z := by
+  letI : MeasurableSpace Excursion := ⊤
+  letI : DiscreteMeasurableSpace Excursion := ⟨rfl⟩
+  have hm : Measurable marks := measurable_of_discrete
+  have hi := integrable_pow_of_abs_le_one (μ := (r.historyLaw k).toMeasure) hm
+    (show |z| ≤ 1 by rwa [abs_of_nonneg hz.1])
+  rw [pgf_def, offspring, ← PMF.toMeasure_map _ _ hm,
+    integral_map hm.aemeasurable (measurable_from_nat.aestronglyMeasurable)]
+  simpa only [id_eq, gen, gfTerm, historyLaw, smul_eq_mul,
+    ENNReal.toReal_ofReal (r.weight_nonneg _ _)] using
+    (r.historyLaw k).integral_eq_tsum (fun t => z ^ marks t) hi
+
+/-- Finite continued fraction for positive rates `α, β, μ` and `0 ≤ z ≤ 1`. Starting at
+level `k + 1`, the depth-zero tail is zero. Each additional level replaces its deeper
+tail `u` with `(α + kβ + μz) / (1 + α + μ + kβ - u)`.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
+def convergent (z : unitInterval) : ℕ → ℕ → ℝ
+  | 0, _ => 0
+  | n + 1, k => (r.death + k * r.coal + r.mutation * z) /
+      (1 + (r.death + r.mutation + k * r.coal) - convergent z n (k + 1))
+
+private theorem convergent_error (z : unitInterval) (n k : ℕ) :
+    r.gen k z - r.convergent z n k ∈ Set.Icc 0 (r.ratioProd k n) := by
+  induction n generalizing k with
+  | zero => simpa [convergent, ratioProd] using r.gen_mem k z.2
+  | succ n ih =>
+    obtain ⟨hlo, hhi⟩ := ih (k + 1)
+    have hg := r.gen_mem k z.2
+    have hg' := r.gen_mem (k + 1) z.2
+    have hD : r.rho k ≤ 1 + r.rho k - r.convergent z n (k + 1) := by linarith [hg'.2]
+    have hp := (r.rho_pos k).trans_le hD
+    have hd : r.gen k z - r.convergent z (n + 1) k =
+        r.gen k z * (r.gen (k + 1) z - r.convergent z n (k + 1)) /
+          (1 + r.rho k - r.convergent z n (k + 1)) := by
+      rw [convergent]
+      fold r.rho k
+      rw [sub_div' _ _ _ hp.ne', div_left_inj' hp.ne']
+      linarith only [r.gen_step k z.2]
+    rw [hd, prod_shift, ← div_eq_inv_mul]
+    refine ⟨div_nonneg (mul_nonneg hg.1 hlo) hp.le, ?_⟩
+    apply div_le_div₀ (r.prod_nonneg _ _) _ (r.rho_pos k) hD
+    simpa only [one_mul] using mul_le_mul hg.2 hhi hlo zero_le_one
+
+/-- For positive rates `α, β, μ`, any starting level `k + 1`, and `z ∈ [0,1]`, the
+finite continued fractions with zero terminal tail converge to the probability generating
+function of the number of mutations before the chain first reaches `k`. Taking `k = 0`
+gives the offspring generating function of the founding color.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, continued fraction on `[0,1]`.
+-/
+theorem tendsto_convergent_pgf (z : unitInterval) (k : ℕ) :
+    Tendsto (fun n => r.convergent z n k) atTop (𝓝 (pgf id (r.offspring k).toMeasure z)) := by
+  rw [r.pgf_eq_gen k z.2]
+  have h0 : Tendsto (fun n => r.gen k z - r.convergent z n k) atTop (𝓝 0) :=
+    squeeze_zero (fun n => (r.convergent_error z n k).1)
+      (fun n => (r.convergent_error z n k).2) (r.prod_summable k).tendsto_atTop_zero
+  simpa using (tendsto_const_nhds (x := r.gen k z)).sub h0
 
 end Rates
 
