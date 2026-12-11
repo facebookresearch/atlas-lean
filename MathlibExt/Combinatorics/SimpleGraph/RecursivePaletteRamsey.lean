@@ -2092,11 +2092,11 @@ open SimpleGraph.RecursivePalette in
 and $\log H\le a$. Set $w=\lceil 2H\log H\rceil$, $s=w(w+1)+1$, and $q=Has$. For the
 $q$-color triangle Ramsey number, $R_q(3)\ge(H/e^4)^q$.
 
-Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
-[Chapter 9, Lemma 2.3, Proposition 3.1 and proof of Theorem 1.1, pp. 233–235](https://cdn.openai.com/pdf/ten-proofs-oai.pdf#page=237),
-August 2026 preprint. The paper takes $H\ge 3$ and $a=\lceil\log H\rceil$ and gives the bound with
-unspecified absolute constants; the constant $e^4$, the general parameter $a$ and the case $H=2$
-are not in the source. -/
+Source: R. Steiner, *Locally bipartite subgraphs via multicolor Ramsey numbers*,
+[§3.1, Lemmas 3.1–3.2, and §3.2, Lemma 3.3, pp. 8–9](https://arxiv.org/pdf/2608.02522v2#page=8),
+restates the coordinate-covering and palette-packing bounds for sufficiently large $H$ and gives
+a recursion with $t=s\lceil\log H\rceil$. The explicit base $H/e^4$ at the stated palette sizes,
+the free parameter $a$ and the range starting at $H=2$ are not stated there and are proved here. -/
 public theorem SimpleGraph.multicolorTriangleRamseyNumber_recursivePalette_lower (H a : ℕ)
     (hH : 2 ≤ H) (ha : 2 ≤ a) (hlog : Real.log (H : ℝ) ≤ (a : ℝ)) :
     let w := ⌈2 * (H : ℝ) * Real.log H⌉₊
