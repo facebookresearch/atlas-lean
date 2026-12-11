@@ -1,6 +1,8 @@
 # The time-weighted controlled remainder for the 3D cubic equation
 
-For the equation with drift $-u^3$, use the signed Duhamel operator $I=-H$, where $H g(t)=\int_0^tP_{t-s}g(s)\,ds$. Let $\mathbf X$ be an enhanced datum, and write $Y=X^{\diamond 2}$ for its second coordinate and $W=I(X^{\diamond 3})$ for the integrated cubic coordinate in this signed convention. Write $B_<(f,g)=I(f\prec g)$, with the spatial Bony paraproduct $\prec$. For $z\in(1/2,2/3)$ let $\Phi,\Phi'\in C([0,T];\mathcal C^{-z}(\mathbb T^3))$. The remainder of the pair is
+For the equation with drift $-u^3$, use $P_t=e^{t\Delta}$ and the signed Duhamel operator $I=-H$, where $H g(t)=\int_0^tP_{t-s}g(s)\,ds$. For an enhanced datum $\mathbf X$ with positive-integral coordinates $(X,Y,V,D,A,B)$, write $Y=X^{\diamond 2}$ for the second coordinate and $W=I(X^{\diamond 3})=-V$ for the signed integrated cubic coordinate. Write $B_<(f,g)=I(f\prec g)$, with the spatial Bony paraproduct $\prec$.
+
+For $z\in(1/2,2/3)$ use $c^{-z}(\mathbb T^3)$, the closure of $C^\infty$ in $\mathcal C^{-z}=B^{-z}_{\infty,\infty}$. For $T>0$ take $\Phi,\Phi'\in C([0,T];c^{-z}(\mathbb T^3))$ for the norm-continuous trace version of the construction. All positive-time spatial norms below are the Besov–Hölder norms. The remainder of the pair is
 
 $$
 \Phi^\sharp=\Phi-W-3B_<(\Phi',Y).
@@ -35,9 +37,9 @@ None.
 
 ## Expansion
 
-Link the exact completed time-weighted spaces and the smooth-data continuity of the signed Duhamel–paraproduct terms used in this class. Distinguish these weights and the time-integrated paraproduct from the unweighted spatial class.
+Link the exact completed time-weighted spaces and the smooth-data continuity of the signed Duhamel–paraproduct terms used in this class. Record the norm-continuous heat trace on the smooth closure in the negative Besov norm; on the full Besov space, use a strictly weaker norm for the trace. Distinguish the weights and time-integrated paraproduct from the unweighted spatial class.
 
 ## Sources
 
 - R. Catellier and K. Chouk, *Paracontrolled distributions and the 3-dimensional stochastic quantization equation*, Ann. Probab. 46 (2018), 2621–2679, [DOI](https://doi.org/10.1214/17-AOP1235); locators refer to the [24 April 2017 journal manuscript](https://www.e-publications.org/ims/submission/AOP/user/submissionFile/17619?confirm=020c7c2c): §2.2, (8), p. 7 for $I=-H$; Ansatz 2.11 and (12), p. 10; §3, Notation 3.1, p. 12; Definition 3.3 and Remark 3.4, p. 13.
-- M. Gubinelli, P. Imkeller and N. Perkowski, *Paracontrolled distributions and singular PDEs*, Forum Math. Pi 3 (2015), e6, [published edition](https://doi.org/10.1017/fmp.2015.2); §2, Lemma 2.4, pp. 15–16 for the spatial commutator; §3, Definition 3.6 for the general paracontrolled ansatz.
+- M. Gubinelli, P. Imkeller and N. Perkowski, *Paracontrolled distributions and singular PDEs*, Forum Math. Pi 3 (2015), e6, [published edition](https://doi.org/10.1017/fmp.2015.2); §2.3, Lemma 2.4 and the following smooth-closure argument, pp. 15–17; §3, Definition 3.6, p. 24, for the general paracontrolled ansatz; Appendix A.7–A.8, pp. 66–67, for heat smoothing and the small-time behavior on smooth inputs.

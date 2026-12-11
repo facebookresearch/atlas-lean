@@ -12,6 +12,8 @@ $$
 R_{a,b}X=\bigl(X,\,Y,\,V,\,V\circ X,\,(HY)\circ Y-b,\,V\circ Y-3bX\bigr).
 $$
 
+For the signed version of the same lift, write $I=-H$ and $b_I=-b$: use $I$ in place of $H$ in the six displayed coordinates and $b_I$ in place of $b$. In that notation the fifth and sixth coordinates are $(IY)\circ Y-b_I$ and $I(X^3-3aX)\circ Y-3b_I X$. We use (7) for the labels $(a,b)$ of the positive lift and §3.2 for the signed mixed-product convention.
+
 For a path $g$ with values in $\mathcal C^\beta=B^\beta_{\infty,\infty}(\mathbb T^3)$ use the norm
 
 $$
@@ -48,4 +50,4 @@ Link the weighted Besov path completions and the regular-to-rough interpretation
 
 ## Sources
 
-- R. Catellier and K. Chouk, *Paracontrolled distributions and the 3-dimensional stochastic quantization equation*, Ann. Probab. 46 (2018), 2621–2679, [DOI](https://doi.org/10.1214/17-AOP1235); locators refer to the [24 April 2017 journal manuscript](https://www.e-publications.org/ims/submission/AOP/user/submissionFile/17619?confirm=020c7c2c): (7), p. 3, §2.1, pp. 4–6, and §2.3, Definition 2.15 and Remarks 2.16–2.17, pp. 11–12.
+- R. Catellier and K. Chouk, *Paracontrolled distributions and the 3-dimensional stochastic quantization equation*, Ann. Probab. 46 (2018), 2621–2679, [DOI](https://doi.org/10.1214/17-AOP1235); locators refer to the [24 April 2017 journal manuscript](https://www.e-publications.org/ims/submission/AOP/user/submissionFile/17619?confirm=020c7c2c): (7), p. 3, §2.1, pp. 4–6, and §2.3, Definition 2.15 and Remarks 2.16–2.17, pp. 11–12; (8), p. 7, for $I=-H$, and the opening of §3.2, p. 16, for the signed subtraction.
