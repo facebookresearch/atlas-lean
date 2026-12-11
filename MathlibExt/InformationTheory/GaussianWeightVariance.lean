@@ -21,10 +21,13 @@ For a proposal draw, the importance weight is the target density divided by the 
 density. Its mean is one. Its second moment is finite exactly when $2t>s$, in which case
 its variance equals $t/\sqrt{s(2t-s)}-1$. At the threshold the weight is not square integrable.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), solution to Exercise 29.13,
-(29.57)–(29.62), p. 386, with parameters expressed as variances.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, Part III, Exercise III.28, p. 337, sets up
+importance sampling with a target-to-proposal density ratio. The Gaussian second-moment
+threshold, boundary divergence and finite variance formula are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
+are this formalization’s own. -/
 public theorem gaussian_weight_variance (s t : ℝ≥0) (hs : 0 < s) (ht : 0 < t) :
     let Q := gaussianReal 0 t
     let w := fun x => gaussianPDFReal 0 s x / gaussianPDFReal 0 t x
