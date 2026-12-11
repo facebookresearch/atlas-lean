@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.StatisticalGenetics.SibPairHasemanElstonWald
 public import Domains.Biology.StatisticalGenetics.FullSibIBDVariance
 public import Domains.Biology.StatisticalGenetics.GREML
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
@@ -69,11 +70,6 @@ noncomputable def workingSlopeVariance (n : ℕ) (p t v : ℝ) : ℝ :=
 phenotypic variance denominator at its population value. -/
 noncomputable def workingHeritabilityVariance (n : ℕ) (p t v : ℝ) : ℝ :=
   workingSlopeVariance n p t v / (4 * p ^ 2)
-
-/-- The noncentrality parameter of the normal Wald reference: squared effect divided by
-its working sampling variance. -/
-noncomputable def waldNoncentrality (effect samplingVariance : ℝ) : ℝ :=
-  effect ^ 2 / samplingVariance
 
 /-- First-order linearization of `-betaHat / (2 pHat)` at `(-2 a, p)`. -/
 noncomputable def linearizedHeritability {n : ℕ} (x : Fin n → ℝ)

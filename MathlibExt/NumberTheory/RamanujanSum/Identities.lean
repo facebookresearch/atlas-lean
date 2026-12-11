@@ -136,7 +136,8 @@ private theorem stdAddChar_mul_divisor {n q d : ℕ} [NeZero n] [NeZero q] (hn :
   rw [show (n : ℂ) = (q : ℂ) * d by exact_mod_cast hn]
   field_simp
 
-private theorem ramanujanSum_natCast_eq_card_ker_mul_moebius {n q d : ℕ} [NeZero n] [NeZero q] (hn : n = q * d) :
+private theorem ramanujanSum_natCast_eq_card_ker_mul_moebius {n q d : ℕ} [NeZero n] [NeZero q]
+    (hn : n = q * d) :
     ramanujanSum n d =
       (Nat.card (ZMod.unitsMap (show q ∣ n from ⟨d, hn⟩)).ker : ℂ) *
       (ArithmeticFunction.moebius q : ℂ) := by
@@ -262,5 +263,50 @@ public theorem sum_norm_ramanujanSum_sq (n : ℕ) [NeZero n] :
   apply Complex.ofReal_injective
   push_cast
   exact he
+
+/-- **Hölder's evaluation of the Ramanujan sum.** For $n>0$ and an integer $t$, put
+$q=n/\gcd(n,t)$. Then $c_n(t)=\mu(q)\varphi(n)/\varphi(q)$, with an exact totient quotient.
+
+Source: L. Tóth, [*Proofs, generalizations and analogs of Menon's identity*](https://arxiv.org/pdf/2110.07271v1), §2.7, (2.10), p. 13. -/
+public theorem ramanujanSum_holder (n : ℕ) [NeZero n] (t : ℤ) :
+    ramanujanSum n t = let q := n / Int.gcd t n
+      (↑(n.totient / q.totient) : ℂ) * (ArithmeticFunction.moebius q : ℂ) := by
+  obtain ⟨d, hd, u, ⟨u, rfl⟩, ht⟩ := ZMod.eq_unit_mul_divisor (t : ZMod n)
+  have hg : Int.gcd t n = d := by
+    rw [← Int.gcd_emod, ← ZMod.val_intCast, Int.gcd_natCast_natCast, ht]
+    exact divisor_factor_gcd hd u
+  have he : (t : ZMod n) = (((d : ℤ) * u.val.val : ℤ) : ZMod n) := by
+    simpa only [Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val, mul_comm] using ht
+  have hs : ramanujanSum n t = ramanujanSum n ((d : ℤ) * u.val.val) := by
+    simp only [ramanujanSum, he]
+  dsimp only
+  rw [hs, ramanujanSum_mul_unit, hg]
+  exact ramanujanSum_natCast_of_eq_mul (Nat.div_mul_cancel hd).symm
+
+/-- **Multiplicativity of Ramanujan sums in the modulus.** For coprime positive integers $m,n$
+ and every integer $t$, one has $c_{mn}(t)=c_m(t)c_n(t)$.
+
+Source: L. Tóth, [*Proofs, generalizations and analogs of Menon's identity*](https://arxiv.org/pdf/2110.07271v1), §2.7, (2.10), p. 13, for Hölder's evaluation; multiplicativity in the modulus is derived here from it. -/
+public theorem ramanujanSum_coprime_mul {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime n)
+    (t : ℤ) : ramanujanSum (m*n) t = ramanujanSum m t * ramanujanSum n t := by
+  let a := t.natAbs
+  have hm := Nat.gcd_dvd_right a m
+  have hn := Nat.gcd_dvd_right a n
+  have hg : a.gcd (m*n) = a.gcd m * a.gcd n := by
+    apply Nat.dvd_antisymm
+    · exact gcd_mul_dvd_mul_gcd a m n
+    · apply Nat.dvd_gcd
+      · exact (Nat.Coprime.of_dvd hm hn h).mul_dvd_of_dvd_of_dvd (Nat.gcd_dvd_left ..)
+          (Nat.gcd_dvd_left ..)
+      · exact Nat.mul_dvd_mul hm hn
+  have hmd := Nat.div_dvd_of_dvd hm
+  have hnd := Nat.div_dvd_of_dvd hn
+  have hc := Nat.Coprime.of_dvd hmd hnd h
+  dsimp [a] at hg hm hn hmd hnd hc
+  simp only [ramanujanSum_holder, Int.gcd_def, Nat.cast_mul, Int.natAbs_mul, Int.natAbs_natCast, hg,
+    ← Nat.div_mul_div_comm hm hn, Nat.totient_mul h, Nat.totient_mul hc,
+    ← Nat.div_mul_div_comm (Nat.totient_dvd_of_dvd hmd) (Nat.totient_dvd_of_dvd hnd),
+    ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hc, Int.cast_mul]
+  ring
 
 end MetaMathlibExt

@@ -25,8 +25,8 @@ open scoped ENNReal NNReal
 /-- Clone-size generator: endpoints absorb; each interior size jumps up and down at rate `r`. -/
 def cloneSizeRateMatrix (N : ℕ) (r : ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => if h : 0 < i.val ∧ i.val < N then
-    let up : Fin (N + 1) := ⟨i.val + 1, by omega⟩
-    let down : Fin (N + 1) := ⟨i.val - 1, by omega⟩
+    let up : Fin (N + 1) := ⟨i.val + 1, Nat.succ_lt_succ h.2⟩
+    let down : Fin (N + 1) := ⟨i.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩
     (if j = up then r else 0) + (if j = down then r else 0) -
       (if j = i then 2 * r else 0)
   else 0

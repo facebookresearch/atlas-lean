@@ -20,7 +20,7 @@ namespace WantedExt.Physics
 metres and uniform isotropic thermal conductivity `k` in watts per metre-kelvin. The radial
 conduction resistance is `log(b/a) / (2πkL)`. The physical meaning requires `0 < a`, `a ≤ b`,
 `0 < L` and `0 < k`. -/
-public noncomputable def radialConductionResistance (a b L k : ℝ) : ℝ :=
+@[expose] public noncomputable def radialConductionResistance (a b L k : ℝ) : ℝ :=
   Real.log (b / a) / (2 * Real.pi * k * L)
 
 /-- For a cylindrical sleeve with inner radius `a > 0`, outer radius `b ≥ a`, length `L > 0`

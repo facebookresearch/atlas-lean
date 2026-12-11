@@ -116,6 +116,17 @@ theorem mem_nullableDeletions_cons_nonterminal_delete {A : g.NT}
     α₀ ∈ nullableDeletions g (Symbol.nonterminal A :: u) :=
   Finset.mem_union_right _ (by rw [ite_eq_left hA]; exact h)
 
+/-- **Membership in the nullable deletions of a form starting with a nonterminal.** A form
+$\alpha$ is a nullable deletion of $A u$ if and only if either $\alpha = A \alpha_0$ for some
+nullable deletion $\alpha_0$ of $u$ (the occurrence of $A$ is kept), or $A$ is nullable and
+$\alpha$ is a nullable deletion of $u$ (the occurrence of $A$ is deleted). -/
+private theorem mem_nullableDeletions_cons_nonterminal_iff {A : g.NT}
+    {u α : List (Symbol T g.NT)} :
+    α ∈ nullableDeletions g (Symbol.nonterminal A :: u) ↔
+      (∃ α₀ ∈ nullableDeletions g u, α = Symbol.nonterminal A :: α₀) ∨
+        (Nullable g A ∧ α ∈ nullableDeletions g u) := by
+  simp [nullableDeletions, eq_comm, apply_ite (α ∈ ·)]
+
 /-- **Deleting nullable nonterminals shrinks the denoted language.** Let $g$ be a context-free
 grammar and $V$ an assignment of a language $V(A)$ to each nonterminal $A$ of $g$ such that the
 empty word belongs to $V(A)$ whenever $A$ is nullable (derives the empty word in $g$). If a
@@ -138,19 +149,13 @@ theorem evalForm_le_of_mem_nullableDeletions {V : g.NT → Language T}
       obtain ⟨α₀, hα₀, rfl⟩ := Finset.mem_image.mp hα'
       exact mul_le_mul_of_le le_rfl (ih hα₀)
     | nonterminal A =>
-      cases Finset.mem_union.mp hα' with
-      | inl h =>
-        obtain ⟨α₀, hα₀, rfl⟩ := Finset.mem_image.mp h
-        exact mul_le_mul_of_le le_rfl (ih hα₀)
-      | inr h =>
-        by_cases hA : Nullable g A
-        · rw [ite_eq_left hA] at h
-          refine le_trans (ih h) ?_
-          intro w hw
-          rw [evalForm_cons, evalSymbol_nonterminal]
-          exact Language.mem_mul.mpr ⟨[], hV A hA, w, hw, rfl⟩
-        · rw [ite_eq_right hA] at h
-          exact absurd h (Finset.notMem_empty α')
+      rcases mem_nullableDeletions_cons_nonterminal_iff.mp hα' with
+        ⟨α₀, hα₀, rfl⟩ | ⟨hA, h⟩
+      · exact mul_le_mul_of_le le_rfl (ih hα₀)
+      · refine le_trans (ih h) ?_
+        intro w hw
+        rw [evalForm_cons, evalSymbol_nonterminal]
+        exact Language.mem_mul.mpr ⟨[], hV A hA, w, hw, rfl⟩
 
 /-- **Elimination of $\varepsilon$-productions.** For a context-free grammar $g$, the grammar
 obtained from $g$ by eliminating $\varepsilon$-productions has the same nonterminals and the
@@ -273,18 +278,10 @@ theorem epsGrammar_language {w : List T} :
       yields_epsGrammar_of_yields (mem_language_iff_yields.mp hw)
     have hα'ne : α' ≠ [] := fun h => hne (hαw h)
     apply mem_language_iff_yields.mpr
-    have hcases : α' = [Symbol.nonterminal g.initial] ∨ α' = [] := by
-      refine (Finset.mem_union.mp hα').elim (fun h => ?_) (fun h => ?_)
-      · obtain ⟨α₀, hα₀, rfl⟩ := Finset.mem_image.mp h
-        exact Or.inl (by rw [Finset.mem_singleton.mp hα₀])
-      · by_cases hnull : Nullable g g.initial
-        · rw [ite_eq_left hnull] at h
-          exact Or.inr (Finset.mem_singleton.mp h)
-        · rw [ite_eq_right hnull] at h
-          exact absurd h (Finset.notMem_empty α')
-    cases hcases with
-    | inl h => rwa [h] at hY
-    | inr h => exact absurd h hα'ne
+    rcases mem_nullableDeletions_cons_nonterminal_iff.mp hα' with
+      ⟨α₀, hα₀, rfl⟩ | ⟨-, h⟩
+    · rwa [Finset.mem_singleton.mp hα₀] at hY
+    · exact absurd (Finset.mem_singleton.mp h) hα'ne
 
 /-- **Reachability by unit productions.** Let $g$ be a context-free grammar. A nonterminal
 $A$ of $g$ reaches a nonterminal $B$ by unit productions when there is a chain

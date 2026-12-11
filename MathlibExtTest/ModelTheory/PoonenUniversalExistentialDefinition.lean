@@ -45,4 +45,13 @@ example : ∃ P : MvPolynomial (Fin 1 ⊕ Fin 2 ⊕ Fin 7) ℤ,
   have := congrArg Rat.den hn
   simp [one_div] at this
 
+/-- Poonen's explicit formula holds at the integer `3` for every `a, b`. -/
+example := (mem_range_intCast_iff_forall_exists_poonen 3).1 ⟨3, by norm_num⟩
+
+/-- Poonen's explicit formula fails at `1 / 2` for some `a, b`. -/
+example := mt (mem_range_intCast_iff_forall_exists_poonen (1 / 2)).2 (by
+  rintro ⟨n, hn⟩
+  have := congrArg Rat.den hn
+  simp [one_div] at this)
+
 end PoonenUniversalExistentialDefinitionTest
