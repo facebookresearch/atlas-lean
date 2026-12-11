@@ -15,10 +15,11 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Continuous slice endpoints of convex planar domains
 
-A broken line through a given point gives a continuous selection from the vertical slices.
-At a minimizing or maximizing point this controls one side of the corresponding envelope;
-compactness controls the other side by a closed projection. In particular the two envelopes
-are continuous even at the endpoints of the projected interval.
+A nonempty compact convex set in the plane is $\{(x,y) : a\le x\le b,\ l(x)\le y\le u(x)\}$ for
+some $a\le b$ and functions $l,u$ continuous on $[a,b]$ with $l\le u$ there, so its slice
+endpoints are continuous up to and including the endpoints of $[a,b]$. A nonempty bounded open
+convex set in the plane is $\{(x,y) : a<x<b,\ l(x)<y<u(x)\}$ for some $a<b$ and functions $l,u$
+continuous on $[a,b]$, and likewise with the two coordinates exchanged.
 -/
 
 public section
@@ -56,9 +57,10 @@ Suppose a convex subset $K$ of the plane contains $(a,u),(x,y),(b,v)$ with $a\le
 There is a continuous real function $s$ with $s(x)=y$ and $(t,s(t))\in K$ for every
 $t\in[a,b]$. Either subinterval may have length zero.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§10.6, Exercise 10.6.2, p. 133. This interpolation lemma for arbitrary convex sets is derived here
-to prove continuity of slice endpoints. -/
+Source: proved here. This lemma is derived here as a step toward the statement posed as an
+exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6,
+Exercise 10.6.2, p. 133: a convex bounded domain with piecewise smooth boundary is a type III
+domain (as defined on p. 129). -/
 theorem exists_continuous_section {K : Set (ℝ × ℝ)} (hK : Convex ℝ K) {a b x u v y : ℝ}
     (ha : (a, u) ∈ K) (hb : (b, v) ∈ K) (hp : (x, y) ∈ K) (hx : x ∈ Icc a b) :
     ∃ s : ℝ → ℝ, Continuous s ∧ s x = y ∧ ∀ t ∈ Icc a b, (t, s t) ∈ K := by
