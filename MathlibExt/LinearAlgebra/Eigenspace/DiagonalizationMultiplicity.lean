@@ -41,9 +41,15 @@ vector space over a field, with characteristic polynomial split over that field.
 which the matrix of $T$ is diagonal exists if and only if, for every eigenvalue $\lambda$, the
 dimension of $\ker(T-\lambda I)$ is the multiplicity of $\lambda$ in the characteristic polynomial.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 4, §2.5, Theorem 2.8, printed
-pp. 111–112 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), stated also for
-general fields on p. 111. The zero-dimensional case is derived here. -/
+Over the complex numbers, the criterion that every generalized eigenvector be an eigenvector
+is posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., §8A, Exercise 15
+(p. 307).
+In §8B, 8.23 and 8.26 (pp. 310–311), the generalized eigenspace dimensions are the exponents in
+the characteristic polynomial. The root-multiplicity criterion over an arbitrary field where
+the characteristic polynomial splits, including dimension zero, is proved here.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 4, §2.5.
+-/
 theorem exists_diagonal_basis_iff_finrank_eigenspace {K V : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     (f : Module.End K V) (hf : f.charpoly.Splits) :
