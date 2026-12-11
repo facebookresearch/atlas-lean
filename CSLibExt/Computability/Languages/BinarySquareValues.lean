@@ -24,10 +24,11 @@ result represents a square. When `j > i` the leading bit still represents a squa
 but the two low bits add too little to reach the next square. All these words start
 with `1`, so the argument does not depend on which zero-padded words are allowed.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, “Finite-State
-Machines”, Exercise 3(x), printed p. 23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(x), p.
+23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
--/
+The question asks for a nonregularity proof for binary representations of squares. The two
+numeral conventions and the separating continuations used for both are given here. -/
 
 @[expose] public section
 
@@ -37,18 +38,22 @@ namespace Language
 square, with `false` = 0 and `true` = 1. Leading zeros are permitted; the empty word has value
 zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, “Finite-State
-Machines”, Exercise 3(x), printed p. 23 (PDF p. 58),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(x), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks about binary representations of squares. Leading zeroes and an empty
+representation of zero are allowed by the positional-value definition chosen here. -/
 def binarySquareValues : Language Bool := {w | IsSquare (Nat.ofBitsBE w)}
 
 /-- **Canonical binary numerals of squares.** Canonical big-endian numerals of square natural
 numbers: zero is written `[false]`, and every other numeral starts with `true`. The empty word
 is not a numeral.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, “Finite-State
-Machines”, Exercise 3(x), printed p. 23 (PDF p. 58),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(x), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks about binary representations of squares. The canonical convention with a
+single zero digit for zero and no padding is defined here. -/
 def canonicalBinarySquareValues : Language Bool :=
   {w | w ∈ binarySquareValues ∧ (w = [false] ∨ w.head? = some true)}
 
@@ -94,9 +99,11 @@ private theorem not_isRegular_of_square_on_leading_one (L : Language Bool)
 square natural value is not regular, even when leading zeros are allowed and the empty word
 denotes zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, “Finite-State
-Machines”, Exercise 3(x), printed p. 23 (PDF p. 58),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(x), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a nonregularity proof. The proof here treats arbitrary leading zeroes and
+the empty input as representing zero. -/
 theorem not_isRegular_binarySquareValues : ¬ binarySquareValues.IsRegular :=
   not_isRegular_of_square_on_leading_one _ fun _ ↦ Iff.rfl
 
@@ -104,9 +111,11 @@ theorem not_isRegular_binarySquareValues : ¬ binarySquareValues.IsRegular :=
 numerals is not regular: zero is written as a single zero bit, and all positive numerals start
 with a one bit.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, “Finite-State
-Machines”, Exercise 3(x), printed p. 23 (PDF p. 58),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(x), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a nonregularity proof. Here it is proved for canonical numerals, with a
+one-digit representation of zero and a leading one on positive numerals. -/
 theorem not_isRegular_canonicalBinarySquareValues : ¬ canonicalBinarySquareValues.IsRegular :=
   not_isRegular_of_square_on_leading_one _ fun _ ↦ ⟨And.left, fun h ↦ ⟨h, Or.inr rfl⟩⟩
 
