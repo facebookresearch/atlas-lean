@@ -28,7 +28,7 @@ General one-dimensional $\beta$-ensembles exhibit universal bulk local statistic
 - [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
 - [Schwinger–Dyson (loop) equations for one-dimensional beta-ensembles](loop-equations-for-one-dimensional-beta-ensembles.md)
 - [Johansson central limit theorem for linear statistics of beta-ensembles](johansson-clt-for-beta-ensemble-linear-statistics.md)
-- [Leblé–Serfaty large deviation principle for Coulomb and Riesz gases](leble-serfaty-ldp-for-coulomb-gases.md)
+- [Leblé–Serfaty large deviation principle for tagged empirical fields](leble-serfaty-tagged-empirical-field-ldp.md)
 - [Next-order free energy expansion for log, Coulomb, and Riesz gases](leble-serfaty-next-order-free-energy-expansion.md)
 
 ## Expansion
