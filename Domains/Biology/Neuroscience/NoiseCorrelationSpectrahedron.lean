@@ -10,6 +10,7 @@ module
 public import MathlibExt.Analysis.Convex.MaximumOnExtremePoints
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import MathlibExt.LinearAlgebra.Matrix.MatrixFractionalConvex
+import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Algebra.Order.Star.Real
 
@@ -35,6 +36,39 @@ Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014), e1
 “Optimal correlations lie on boundaries”. -/
 def noiseCovariances {n : ℕ} (v : Fin n → ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {A | A.PosSemidef ∧ A.diag = v}
+
+/-- For any finite population and any fixed real diagonal `v`, the positive semidefinite noise
+covariances with diagonals `v` form a convex set (possibly empty).
+
+Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014),
+“Optimal correlations lie on boundaries”. -/
+theorem convex_noiseCovariances {n : ℕ} (v : Fin n → ℝ) : Convex ℝ (noiseCovariances v) := by
+  intro A hA B hB a b ha hb hab
+  refine ⟨(hA.1.smul ha).add (hB.1.smul hb), ?_⟩
+  funext i
+  change a * A.diag i + b * B.diag i = v i
+  rw [hA.2, hB.2, ← add_mul, hab, one_mul]
+
+/-- For any finite population and any fixed real diagonal `v`, the positive semidefinite noise
+covariances with diagonal `v` form a compact set (possibly empty).
+
+Sources: Hu, Zylberberg and Shea-Brown, PLoS Computational Biology 10 (2014),
+“Optimal correlations lie on boundaries”; compactness follows from the two-neuron minors. -/
+theorem isCompact_noiseCovariances {n : ℕ} (v : Fin n → ℝ) : IsCompact (noiseCovariances v) := by
+  let bound (i j : Fin n) := v i * v j + 1
+  let box := univ.pi fun i => univ.pi fun j => Icc (-bound i j) (bound i j)
+  have hc : IsCompact box := isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
+  have hcl : IsClosed (noiseCovariances v) := Matrix.isClosed_setOfPred_posSemidef.inter
+    (isClosed_eq continuous_matrix_diag continuous_const)
+  apply hc.of_isClosed_subset hcl
+  intro A hA i _ j _
+  have hs : A j i = A i j := by simpa using hA.1.isHermitian.apply i j
+  have hminor := (hA.1.submatrix ![i, j]).det_nonneg
+  have hi : A i i = v i := congrFun hA.2 i
+  have hj : A j j = v j := congrFun hA.2 j
+  simp [det_fin_two, submatrix, hi, hj, hs] at hminor
+  change -(v i * v j + 1) ≤ A i j ∧ A i j ≤ v i * v j + 1
+  constructor <;> nlinarith [sq_nonneg (A i j + 1), sq_nonneg (A i j - 1), sq_nonneg (A i j)]
 
 /-- For a finite population with real tuning derivatives `d`, linear Fisher information at a
 positive definite noise covariance `A` is `dᵀ A⁻¹ d`. The expression uses the total matrix inverse;
@@ -64,7 +98,7 @@ private theorem continuousOn_fisher {n : ℕ} (d : Fin n → ℝ) :
     ContinuousOn (linearFisherInformation d) {A | A.PosDef} := by
   intro A hA
   have hi : ContinuousAt Inv.inv A := continuousAt_matrix_inv A (by
-    simp only [Ring.inverse_eq_inv]
+    rw [Ring.inverse_eq_inv']
     exact continuousAt_inv₀ (Matrix.PosDef.det_pos hA).ne')
   have hq : Continuous (fun B : Matrix (Fin n) (Fin n) ℝ => d ⬝ᵥ (B *ᵥ d)) :=
     continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)
@@ -85,6 +119,8 @@ theorem linearFisherInformation_boundary_optimality {n : ℕ} (d : Fin n → ℝ
       ∀ A ∈ R, IsMaxOn (linearFisherInformation d) R A →
         (∃ B ∈ R, linearFisherInformation d B < linearFisherInformation d A) →
           A ∈ intrinsicFrontier ℝ R := by
+  letI : LocallyConvexSpace ℝ (Matrix (Fin n) (Fin n) ℝ) :=
+    inferInstanceAs (LocallyConvexSpace ℝ (Fin n → Fin n → ℝ))
   have sub : R ⊆ {A | A.PosDef} := fun A hA => hpd A hA
   have hf := (convexOn_linearFisherInformation d).subset sub hR
   exact ⟨hf.exists_isMaxOn_extremePoint ((continuousOn_fisher d).mono sub) hk hne,
