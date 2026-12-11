@@ -55,7 +55,8 @@ private lemma value (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3) :
 classes $1,5,7,11$ modulo $24$ splits into two distinct primes of norm $p$. In the remaining
 possible classes $13,17,19,23$, the rational prime generates a prime ideal of norm $p^2$.
 
-Source: M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23, 2022, Chapter 2
+Source: posed as an exercise in M. Baker, *Algebraic Number Theory Course Notes*, rev. February 23,
+2022, Chapter 2
 §5, Exercise 8, p. 56, <https://sites.google.com/view/mattbakermath/publications>.
 The explicit residue classes are derived here. -/
 public theorem minus_six_prime_splitting {K : Type*} [Field K] [NumberField K]
