@@ -27,4 +27,4 @@ Separate the machine-to-tiling encodings (Appendices A.1 and A.3) from the finit
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), Theorems 8.1–8.2 (the reductions in items 1 and 2), Proposition 4.2(2) and Proposition 5.3 with Appendices A.1 and A.3 (the tiling side), §§9.4–9.5 (the interpretations), and Theorem 1.2 with Theorem 7.1 (the three-element first structure).
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, Proposition 4.2(2), Proposition 5.3, Theorems 8.1–8.2, §§9.4–9.5 and Appendices A.1 and A.3.
