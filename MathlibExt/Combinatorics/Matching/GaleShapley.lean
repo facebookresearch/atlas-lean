@@ -219,6 +219,20 @@ private lemma womanChoice_spec {M : Type*}
   unfold womanChoice
   exact Classical.choose_spec (womanChoice_exists T o m)
 
+/-- Given a strict total preference order `T` on `M`, an optional old holder `o`, and a
+proposer `m : M`, `womanChoice T o m` equals `m` or equals an old holder `m1` with
+`o = some m1`, `m1 ≠ m`, and `T.lt m1 m`. -/
+private lemma womanChoice_eq_proposer_or_preferred_holder {M : Type*}
+    (T : StrictTotalOrder M) (o : Option M) (m : M) :
+    womanChoice T o m = m ∨
+      ∃ m1, o = some m1 ∧ m1 ≠ m ∧ T.lt m1 m ∧ womanChoice T o m = m1 := by
+  rcases womanChoice_spec T o m with
+    ⟨_, hw⟩ | ⟨_, _, _, hw⟩ | ⟨_, _, _, _, hw⟩ | hkeep
+  · exact Or.inl hw
+  · exact Or.inl hw
+  · exact Or.inl hw
+  · exact Or.inr hkeep
+
 /-- One proposal step: free man `m0` proposes to `w0`, who keeps the better candidate. -/
 private noncomputable def dostep {M W : Type*} [DecidableEq M] [DecidableEq W]
     (_mp : MPrefs M W) (wp : WPrefs M W) (s : DAState M W) (m0 : M) (w0 : W) :
@@ -314,12 +328,8 @@ private lemma dostep_preserves {M W : Type*} [DecidableEq M] [DecidableEq W]
       have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
         (Option.some_injective _ hm).symm
       subst hmw
-      rcases womanChoice_spec (wp w0) (s.hold w0) m0 with
-        ⟨_, hw⟩ | ⟨_, _, _, hw⟩ | ⟨_, _, _, _, hw⟩ | ⟨m1, ho, hne, _, hw⟩
-      · rw [hw, hp, ite_eq_left rfl]
-        exact Finset.mem_insert_self w0 (s.prop m0)
-      · rw [hw, hp, ite_eq_left rfl]
-        exact Finset.mem_insert_self w0 (s.prop m0)
+      rcases womanChoice_eq_proposer_or_preferred_holder (wp w0) (s.hold w0) m0 with
+        hw | ⟨m1, ho, hne, _, hw⟩
       · rw [hw, hp, ite_eq_left rfl]
         exact Finset.mem_insert_self w0 (s.prop m0)
       · rw [hw, hp, ite_eq_right hne]
@@ -347,12 +357,8 @@ private lemma dostep_preserves {M W : Type*} [DecidableEq M] [DecidableEq W]
       by_cases he : m' = m0
       · rw [ite_eq_left he] at hm'
         subst m'
-        rcases womanChoice_spec (wp w0) (s.hold w0) m0 with
-          ⟨_, hw⟩ | ⟨_, _, _, hw⟩ | ⟨_, _, _, _, hw⟩ | ⟨m1, ho, hne, hlt, hw⟩
-        · rw [hw]
-          exact Or.inl rfl
-        · rw [hw]
-          exact Or.inl rfl
+        rcases womanChoice_eq_proposer_or_preferred_holder (wp w0) (s.hold w0) m0 with
+          hw | ⟨m1, ho, hne, hlt, hw⟩
         · rw [hw]
           exact Or.inl rfl
         · rw [hw]
@@ -385,52 +391,33 @@ private lemma dostep_preserves {M W : Type*} [DecidableEq M] [DecidableEq W]
         exact h2 w m hm m' hm'
   have inv3 : (∀ m w₁ w₂, (dostep mp wp s m0 w0).hold w₁ = some m →
       (dostep mp wp s m0 w0).hold w₂ = some m → w₁ = w₂) := by
+    -- `w0` and a different woman `w` never hold the same man
+    have key : ∀ m w, (dostep mp wp s m0 w0).hold w0 = some m → w ≠ w0 →
+        (dostep mp wp s m0 w0).hold w = some m → False := by
+      intro m w h₀ hww h
+      rw [hh, ite_eq_left rfl] at h₀
+      rw [hh, ite_eq_right hww] at h
+      have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
+        (Option.some_injective _ h₀).symm
+      rcases womanChoice_eq_proposer_or_preferred_holder (wp w0) (s.hold w0) m0 with
+        hw | ⟨m1, ho, _, _, hw⟩
+      · have hm0 : m = m0 := hmw.trans hw
+        rw [hm0] at h
+        exact hfree w h
+      · have hm1 : m = m1 := hmw.trans hw
+        rw [hm1] at h
+        exact hww (h3 m1 w0 w ho h).symm
     intro m w₁ w₂ h₁ h₂
-    rw [hh] at h₁
-    rw [hh] at h₂
     by_cases hww1 : w₁ = w0
     · by_cases hww2 : w₂ = w0
       · exact hww1.trans hww2.symm
-      · rw [hww1] at h₁ ⊢
-        rw [ite_eq_left rfl] at h₁
-        rw [ite_eq_right hww2] at h₂
-        have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
-          (Option.some_injective _ h₁).symm
-        rcases womanChoice_spec (wp w0) (s.hold w0) m0 with
-          ⟨_, hw⟩ | ⟨_, _, _, hw⟩ | ⟨_, _, _, _, hw⟩ | ⟨m1, ho, _, _, hw⟩
-        · have hm0 : m = m0 := hmw.trans hw
-          rw [hm0] at h₂
-          exact absurd h₂ (hfree w₂)
-        · have hm0 : m = m0 := hmw.trans hw
-          rw [hm0] at h₂
-          exact absurd h₂ (hfree w₂)
-        · have hm0 : m = m0 := hmw.trans hw
-          rw [hm0] at h₂
-          exact absurd h₂ (hfree w₂)
-        · have hm1 : m = m1 := hmw.trans hw
-          rw [hm1] at h₂
-          exact h3 m1 w0 w₂ ho h₂
+      · rw [hww1] at h₁
+        exact (key m w₂ h₁ hww2 h₂).elim
     · by_cases hww2 : w₂ = w0
-      · rw [hww2] at h₂ ⊢
+      · rw [hww2] at h₂
+        exact (key m w₁ h₂ hww1 h₁).elim
+      · rw [hh] at h₁ h₂
         rw [ite_eq_right hww1] at h₁
-        rw [ite_eq_left rfl] at h₂
-        have hmw : m = womanChoice (wp w0) (s.hold w0) m0 :=
-          (Option.some_injective _ h₂).symm
-        rcases womanChoice_spec (wp w0) (s.hold w0) m0 with
-          ⟨_, hw⟩ | ⟨_, _, _, hw⟩ | ⟨_, _, _, _, hw⟩ | ⟨m1, ho, _, _, hw⟩
-        · have hm0 : m = m0 := hmw.trans hw
-          rw [hm0] at h₁
-          exact absurd h₁ (hfree w₁)
-        · have hm0 : m = m0 := hmw.trans hw
-          rw [hm0] at h₁
-          exact absurd h₁ (hfree w₁)
-        · have hm0 : m = m0 := hmw.trans hw
-          rw [hm0] at h₁
-          exact absurd h₁ (hfree w₁)
-        · have hm1 : m = m1 := hmw.trans hw
-          rw [hm1] at h₁
-          exact h3 m1 w₁ w0 h₁ ho
-      · rw [ite_eq_right hww1] at h₁
         rw [ite_eq_right hww2] at h₂
         exact h3 m w₁ w₂ h₁ h₂
   exact ⟨inv0, inv1, inv2, inv3, inv4⟩
@@ -563,14 +550,10 @@ private lemma darun_inv {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] [D
   induction n generalizing s with
   | zero => simpa [darun] using hinv
   | succ n ih =>
-    by_cases h : ∃ m, s.CanPropose m
-    · have e : darun mp wp (n + 1) s = darun mp wp n (dastep mp wp s h) := by
-        simp only [darun, dite_eq_left h]
-      rw [e]
-      exact ih _ (dastep_preserves mp wp s h hinv)
-    · have e : darun mp wp (n + 1) s = s := by simp only [darun, dite_eq_right h]
-      rw [e]
-      exact hinv
+    rw [darun]
+    split
+    · next h => exact ih _ (dastep_preserves mp wp s h hinv)
+    · exact hinv
 
 private lemma darun_grows {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] [DecidableEq W]
     (mp : MPrefs M W) (wp : WPrefs M W) (n : ℕ) (s : DAState M W)
@@ -579,18 +562,15 @@ private lemma darun_grows {M W : Type*} [Fintype M] [Fintype W] [DecidableEq M] 
   induction n generalizing s with
   | zero => exact Or.inr (by simp [darun])
   | succ n ih =>
-    by_cases h : ∃ m, s.CanPropose m
-    · have e : darun mp wp (n + 1) s = darun mp wp n (dastep mp wp s h) := by
-        simp only [darun, dite_eq_left h]
-      rw [e]
+    rw [darun]
+    split
+    · next h =>
       have hinv' := dastep_preserves mp wp s h hinv
       have hmeas := dastep_measure mp wp s h
       rcases ih _ hinv' with hd | hg
       · exact Or.inl hd
       · exact Or.inr (by omega)
-    · have e : darun mp wp (n + 1) s = s := by simp only [darun, dite_eq_right h]
-      rw [e]
-      exact Or.inl (fun m hm => h ⟨m, hm⟩)
+    · next h => exact Or.inl (fun m hm => h ⟨m, hm⟩)
 
 /-- **Existence of stable perfect matchings.** Let $M$ and $W$ be finite sets with the same
 number of elements. Suppose that each $m \in M$ has a strict total order of preference on $W$ and

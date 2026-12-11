@@ -286,6 +286,22 @@ private theorem maximumNimGrundy_sub_ne_of_move (f : ℕ → ℕ) (y v : ℕ) (h
   have h := ((maximumNimMex_eq_iff _ (maximumNimGrundy f y)).mp (maximumNimGrundy_eq f y).symm).1
   exact h (Finset.mem_image.mpr ⟨⟨v, Finset.mem_Icc.mpr ⟨hv, hvy⟩⟩, Finset.mem_attach _ _, heq⟩)
 
+/-- Let `W` be a finite set of `N` natural numbers and `g : ℕ → ℕ`. If `g a < N` for every
+`a ∈ W` and `g a ≠ g b` for all `a < b` in `W`, then `g` maps `W` onto `Finset.range N`. -/
+private theorem image_eq_range_of_lt_of_ne (W : Finset ℕ) (g : ℕ → ℕ) (N : ℕ)
+    (hW : W.card = N) (hlt : ∀ a ∈ W, g a < N) (hne : ∀ a ∈ W, ∀ b ∈ W, a < b → g a ≠ g b) :
+    W.image g = Finset.range N := by
+  have hinj : Set.InjOn g W := by
+    intro a ha b hb hab
+    rcases lt_trichotomy a b with h | h | h
+    · exact absurd hab (hne a ha b hb h)
+    · exact h
+    · exact absurd hab.symm (hne b hb a ha h)
+  have hmaps : Set.MapsTo g (↑W : Set ℕ) (↑(Finset.range N) : Set ℕ) :=
+    fun a ha => Finset.mem_range.mpr (hlt a ha)
+  exact Finset.image_eq_iff_surjOn_mapsTo.mpr
+    ⟨Finset.surjOn_of_injOn_of_card_le g hmaps hinj (by rw [Finset.card_range, hW]), hmaps⟩
+
 private theorem maximumNim_recurrence_succ (f : ℕ → ℕ) (hf0 : f 0 = 0)
     (step : ∀ n, f n ≤ f (n + 1) ∧ f (n + 1) ≤ f n + 1) (n : ℕ) :
     (f n < f (n + 1) → maximumNimGrundy f (n + 1) = f (n + 1)) ∧
@@ -313,30 +329,18 @@ private theorem maximumNim_recurrence_succ (f : ℕ → ℕ) (hf0 : f 0 = 0)
   -- The window at `n` contains each Grundy value from zero to `f n` exactly once.
   have cover (a : ℕ) (ha : a ≤ f n) : ∃ y, d n ≤ y ∧ y ≤ n ∧ G y = a := by
     let W := Finset.Icc (d n) n
-    let S := W.attach.image (fun y => G y.1)
-    have hsub : S ⊆ Finset.range (f n + 1) := by
-      intro v hv
-      obtain ⟨⟨y, hy⟩, -, rfl⟩ := Finset.mem_image.mp hv
-      have hy' := (Finset.mem_Icc.mp hy).2
-      exact Finset.mem_range.mpr (Nat.lt_succ_of_le ((hG y).trans (hfmono hy')))
-    have hinj : Function.Injective fun y : W => G y.1 := by
-      rintro ⟨u, hu⟩ ⟨v, hv⟩ huv
-      have hu' := Finset.mem_Icc.mp hu
-      have hv' := Finset.mem_Icc.mp hv
-      rcases lt_trichotomy u v with h | h | h
-      · exact (sep u v h ((hdmono hv'.2).trans hu'.1) huv).elim
-      · exact Subtype.ext h
-      · exact (sep v u h ((hdmono hu'.2).trans hv'.1) huv.symm).elim
-    have hcard : S.card = f n + 1 := by
-      dsimp only [S, W]
-      rw [Finset.card_image_of_injective _ hinj, Finset.card_attach, Nat.card_Icc]
+    have hcard : W.card = f n + 1 := by
+      rw [Nat.card_Icc]
       dsimp [d]
       have h := hbound n
       omega
-    have heq : S = Finset.range (f n + 1) :=
-      Finset.eq_of_subset_of_card_le hsub (by rw [hcard, Finset.card_range])
-    have hain : a ∈ S := heq ▸ Finset.mem_range.mpr (Nat.lt_succ_of_le ha)
-    obtain ⟨⟨y, hy⟩, -, hey⟩ := Finset.mem_image.mp hain
+    have heq : W.image G = Finset.range (f n + 1) := by
+      refine image_eq_range_of_lt_of_ne W G (f n + 1) hcard (fun y hy => ?_)
+        (fun u hu v hv h => ?_)
+      · exact Nat.lt_succ_of_le ((hG y).trans (hfmono (Finset.mem_Icc.mp hy).2))
+      · exact sep u v h ((hdmono (Finset.mem_Icc.mp hv).2).trans (Finset.mem_Icc.mp hu).1)
+    have hain : a ∈ W.image G := heq ▸ Finset.mem_range.mpr (Nat.lt_succ_of_le ha)
+    obtain ⟨y, hy, hey⟩ := Finset.mem_image.mp hain
     exact ⟨y, (Finset.mem_Icc.mp hy).1, (Finset.mem_Icc.mp hy).2, hey⟩
   have mex (x v : ℕ) : G x = v ↔
       (¬ ∃ y, d x ≤ y ∧ y < x ∧ G y = v) ∧
@@ -472,28 +476,19 @@ theorem maximumNimGrundy_div_eq_of_dvd (k x : ℕ) (hk : 2 ≤ k)
     have h := maximumNimGrundy_sub_ne_of_move (· / k) (k * m - u) (u' - u) (by omega) hmove
     rwa [show k * m - u - (u' - u) = k * m - u' by omega] at h
   rw [hmk, maximumNimGrundy_eq, maximumNimMex_eq_iff]
-  have hbound : ∀ u ∈ Finset.Icc 1 (min (k * m / k) (k * m)), 1 ≤ u ∧ u ≤ m := by
-    intro u hu
-    rwa [Finset.mem_Icc, hmin] at hu
+  have himage : ((Finset.Icc 1 (min (k * m / k) (k * m))).attach.image
+      fun u => maximumNimGrundy (· / k) (k * m - u.1)) =
+      (Finset.Icc 1 m).image fun u => maximumNimGrundy (· / k) (k * m - u) := by
+    ext v
+    simp [hmin]
   -- The `m` option values lie in `range m` and are distinct, so they fill `range m`.
-  have hsub : ((Finset.Icc 1 (min (k * m / k) (k * m))).attach.image
-      fun u => maximumNimGrundy (· / k) (k * m - u.1)) ⊆ Finset.range m := by
-    intro n hn
-    obtain ⟨⟨u, hu⟩, -, rfl⟩ := Finset.mem_image.mp hn
-    exact Finset.mem_range.mpr (hlt u (hbound u hu).1 (hbound u hu).2)
-  have hinj : Function.Injective fun u : Finset.Icc 1 (min (k * m / k) (k * m)) =>
-      maximumNimGrundy (· / k) (k * m - u.1) := by
-    rintro ⟨u, hu⟩ ⟨u', hu'⟩ heq
-    simp only at heq
-    rcases lt_trichotomy u u' with h | h | h
-    · exact absurd heq.symm (hne u u' (hbound u hu).1 h (hbound u' hu').2)
-    · exact Subtype.ext h
-    · exact absurd heq (hne u' u (hbound u' hu').1 h (hbound u hu).2)
-  have hcard : ((Finset.Icc 1 (min (k * m / k) (k * m))).attach.image
-      fun u => maximumNimGrundy (· / k) (k * m - u.1)).card = m := by
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_attach, Nat.card_Icc, hmin,
-      Nat.add_sub_cancel]
-  rw [Finset.eq_of_subset_of_card_le hsub (by rw [hcard, Finset.card_range])]
+  have hfill : ((Finset.Icc 1 m).image fun u => maximumNimGrundy (· / k) (k * m - u)) =
+      Finset.range m := by
+    refine image_eq_range_of_lt_of_ne (Finset.Icc 1 m) _ m (by simp) (fun u hu => ?_)
+      (fun u hu u' hu' h => ?_)
+    · exact hlt u (Finset.mem_Icc.mp hu).1 (Finset.mem_Icc.mp hu).2
+    · exact (hne u u' (Finset.mem_Icc.mp hu).1 h (Finset.mem_Icc.mp hu').2).symm
+  rw [himage, hfill]
   exact ⟨Finset.notMem_range_self, fun n hn => Finset.mem_range.mpr hn⟩
 
 -- The hypothesis `2 ≤ k` matches the source statement; the bounds on `j` suffice for the proof.
