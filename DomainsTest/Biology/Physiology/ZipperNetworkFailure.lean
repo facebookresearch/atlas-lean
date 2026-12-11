@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Physiology.ZipperNetworkFailure
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! # Boundary cases for the zipper network -/
@@ -98,12 +101,32 @@ example (r p : Position) (a : Trial) (hmoved : a.proposal ≠ p a.pin.val) :
   refine ⟨good, fun h => hmoved ?_⟩
   simpa using congrFun (good.deterministic h) a.pin.val
 
--- An unloaded branch with no intact modes has zero point stress, even if the supplied free
--- coordinates are arbitrary: there is no assumption that a numerical secant is a point value.
-example (r : Position) (w : {x : ℝ // 0 < x}) (free : ℝ → Position) (ε : ℝ) :
-    HasPointStress tips r ∅ w free ε 0 := by
-  have hm : modes ∅ = ∅ := by decide
-  simp only [HasPointStress, loadingEnergy, energy, hm, Finset.sum_empty]
-  exact hasDerivAt_const ε 0
+private noncomputable def freePath (t : ℝ) : Position := stretch (1 + t ^ 2)
+
+private def width : {w : ℝ // 0 < w} := ⟨20, by norm_num⟩
+
+private theorem branch_energy (t : ℝ) :
+    loadingEnergy tips (stretch 1) {Bond.row 1 0} width freePath t = 3 * t ^ 4 := by
+  have hm : modes {Bond.row 1 0} = {Sum.inl (Bond.row 1 0)} := by decide
+  have hc : coefficient tips (.inl (.row 1 0)) = 6 := by rfl
+  have hl : ZipperNetwork.measure (clamp (stretch 1) (freePath t) width.val t)
+      (.inl (.row 1 0)) = 1 + t ^ 2 := by
+    calc
+      _ = ZipperNetwork.measure (stretch (1 + t ^ 2)) (.inl (.row 1 0)) := by
+        norm_num [ZipperNetwork.measure, Bond.ends, clamp, freePath, stretch]
+      _ = _ := first_length _ (by positivity) 1
+  rw [loadingEnergy, energy, hm, Finset.sum_singleton, hc, hl, first_length 1 (by norm_num)]
+  ring
+
+-- The clamped branch has energy 3t⁴: its point stress at zero is zero, but the secant from
+-- zero to one is three. This branch checks the observables, not an equilibrium trajectory.
+example : HasPointStress tips (stretch 1) {Bond.row 1 0} width freePath 0 0 ∧
+    slope (loadingEnergy tips (stretch 1) {Bond.row 1 0} width freePath) 0 1 = 3 := by
+  have he := funext branch_energy
+  constructor
+  · rw [HasPointStress, he]
+    simpa using (((hasDerivAt_id (0 : ℝ)).fun_pow 4).const_mul (3 : ℝ))
+  · rw [slope_def_field, he]
+    norm_num
 
 end ZipperNetworkTest
