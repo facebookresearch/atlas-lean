@@ -140,7 +140,7 @@ theorem quadratic_mem_ideal_iff (K : Type*) [Field K] (t : BinaryTree Unit)
 
 /-- Over a field, if a quadratic relation for a finite rooted binary tree has a square on one
 side, the other two realizable top-vectors both equal the squared vector. Thus a nonzero
-quadratic binomial in this ideal cannot have a square on either side.
+homogeneous quadratic binomial in this ideal cannot have a square on either side.
 
 Sources: Coons–Sullivant, arXiv:1805.04175v2, proof of Corollary 5.16. -/
 theorem square_relation_trivial (K : Type*) [Field K] (t : BinaryTree Unit)
