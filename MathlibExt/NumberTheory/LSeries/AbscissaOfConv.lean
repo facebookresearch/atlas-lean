@@ -104,8 +104,7 @@ so do the partial sums $\sum_{1 \le n < N} f(n) n^{-s}$ for every $s$ with
 $\operatorname{Re} s_0 < \operatorname{Re} s$.
 
 Source: A. J. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes
-(version 2013.01.07), Proposition 4.5, p. 116, which also states uniform convergence on compact
-subsets of the half-plane $\operatorname{Re} s > \operatorname{Re} s_0$. -/
+(version 2013.01.07), Proposition 4.5, p. 116. -/
 theorem summable_conditional_of_re_lt_re {f : ℕ → ℂ} {s₀ s : ℂ}
     (h : Summable (term f s₀) (conditional ℕ)) (hs : s₀.re < s.re) :
     Summable (term f s) (conditional ℕ) := by
@@ -155,8 +154,7 @@ $f$ is the infimum, in the extended reals $[-\infty, +\infty]$, of the real numb
 the partial sums $\sum_{1 \le n < N} f(n) n^{-x}$ converge as $N \to \infty$.
 
 Source: A. J. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes
-(version 2013.01.07), Theorem 4.6 and its proof, pp. 117–118, which take the infimum of
-$\operatorname{Re} s$ over all complex points $s$ of convergence. -/
+(version 2013.01.07), Theorem 4.6, pp. 117–118. -/
 noncomputable def abscissaOfConv (f : ℕ → ℂ) : EReal :=
   sInf <| Real.toEReal '' {x : ℝ | Summable (term f x) (conditional ℕ)}
 
@@ -179,8 +177,7 @@ $\sum_{1 \le n < N} f(n) n^{-s}$ converge as $N \to \infty$, at every $s$ whose 
 the abscissa of convergence $\sigma_c$ of $f$.
 
 Source: A. J. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes
-(version 2013.01.07), Theorem 4.6, which also states uniform convergence on compact subsets of
-the half-plane. -/
+(version 2013.01.07), Theorem 4.6. -/
 theorem summable_conditional_of_abscissaOfConv_lt_re {f : ℕ → ℂ} {s : ℂ}
     (hs : abscissaOfConv f < s.re) : Summable (term f s) (conditional ℕ) := by
   obtain ⟨y, hy, hys⟩ : ∃ a : ℝ, Summable (term f a) (conditional ℕ) ∧ a < s.re := by
