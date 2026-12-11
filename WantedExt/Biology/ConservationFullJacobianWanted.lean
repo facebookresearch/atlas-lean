@@ -60,18 +60,18 @@ vector field `s ↦ N *ᵥ flux f e s` with `e` fixed; K. Smallbone, E. Simeonid
 N. Swainston and P. Mendes, "Towards a genome-scale kinetic model of cellular
 metabolism", BMC Systems Biology 4 (2010), article 6, Methods, "Control analysis",
 Equation (6), https://doi.org/10.1186/1752-0509-4-6. -/
-public theorem_wanted conservation_fullJacobian_singular :
-    ∀ {M R : Type*} [Fintype M] [Fintype R] [DecidableEq M] [DecidableEq R]
-      (N : Matrix M R ℝ) (f : R → (M → ℝ) → ℝ),
-      (∃ ℓ : M → ℝ, ℓ ≠ 0 ∧ ℓ ᵥ* N = 0) →
-      (∀ (e : R → ℝ) (s : M → ℝ), (∀ i, DifferentiableAt ℝ (f i) s) →
-        ∀ ℓ : M → ℝ, ℓ ᵥ* N = 0 →
-          (∀ δ : M → ℝ, ∃ w : R → ℝ,
-            (N * unscaledElasticity f e s) *ᵥ δ = N *ᵥ w) ∧
-          LinearMap.range (N * unscaledElasticity f e s).mulVecLin ≤
-            LinearMap.range N.mulVecLin ∧
-          ℓ ᵥ* (N * unscaledElasticity f e s) = 0 ∧
-          Matrix.det (N * unscaledElasticity f e s) = 0) ∧
-      ∀ (σ : (R → ℝ) → M → ℝ) (e₀ : R → ℝ), ¬ IsRegularSteadyState N f σ e₀
+public theorem_wanted conservation_fullJacobian_singular
+    {M R : Type*} [Fintype M] [Fintype R] [DecidableEq M] [DecidableEq R]
+    (N : Matrix M R ℝ) (f : R → (M → ℝ) → ℝ) :
+    (∃ ℓ : M → ℝ, ℓ ≠ 0 ∧ ℓ ᵥ* N = 0) →
+    (∀ (e : R → ℝ) (s : M → ℝ), (∀ i, DifferentiableAt ℝ (f i) s) →
+      ∀ ℓ : M → ℝ, ℓ ᵥ* N = 0 →
+        (∀ δ : M → ℝ, ∃ w : R → ℝ,
+          (N * unscaledElasticity f e s) *ᵥ δ = N *ᵥ w) ∧
+        LinearMap.range (N * unscaledElasticity f e s).mulVecLin ≤
+          LinearMap.range N.mulVecLin ∧
+        ℓ ᵥ* (N * unscaledElasticity f e s) = 0 ∧
+        Matrix.det (N * unscaledElasticity f e s) = 0) ∧
+    ∀ (σ : (R → ℝ) → M → ℝ) (e₀ : R → ℝ), ¬ IsRegularSteadyState N f σ e₀
 
 end WantedExt.Biology.ConservationFullJacobianWanted
