@@ -36,7 +36,8 @@ has weight `e`, with multiplication rule `e² = X + e`.
 ## Reference
 
 S. Kelk and G. Stamoulis, *A note on convex characters, Fibonacci numbers and exponential-time
-algorithms*, Advances in Applied Mathematics 84 (2017), 34–46. https://doi.org/10.1016/j.aam.2016.10.003
+algorithms*, Advances in Applied Mathematics 84 (2017), 34–46.
+https://doi.org/10.1016/j.aam.2016.10.003
 -/
 
 @[expose] public section
@@ -154,34 +155,36 @@ private lemma pair_mem {α β γ : Type} [DecidableEq γ] (f : α × β → γ)
     {s : Finset α} {t : Finset β} {a b} (ha : a ∈ s) (hb : b ∈ t) :
     f (a, b) ∈ pairs f s t := mem_image_of_mem _ (mem_product.2 ⟨ha, hb⟩)
 
-private def Admitted (s : Tables) (p : Packet) : Prop := finish p ∈ s.1 ∧
+private def Represented (s : Tables) (p : Packet) : Prop := finish p ∈ s.1 ∧
   ∀ b, p.2 = some b → (p.1, b) ∈ s.2
 
-private lemma admitted_attach {s : Tables} {p : Packet} (hp : Admitted s p) (k : Bool) :
-    Admitted s (cutComponents.attach k p) := by
+private lemma represented_attach {s : Tables} {p : Packet} (hp : Represented s p) (k : Bool) :
+    Represented s (cutComponents.attach k p) := by
   cases k with
   | true => exact hp
   | false => exact ⟨hp.1, fun _ h => by cases h⟩
 
-private lemma admitted_stitch {s t : Tables} {p q : Packet} (hp : Admitted s p)
-    (hq : Admitted t q) : Admitted (combine s t) (stitch p q) := by
+private lemma represented_stitch {s t : Tables} {p q : Packet} (hp : Represented s p)
+    (hq : Represented t q) : Represented (combine s t) (stitch p q) := by
   obtain ⟨p, _ | a⟩ := p <;> obtain ⟨q, _ | b⟩ := q
   · exact ⟨mem_union_left _ (pair_mem apart hp.1 hq.1), fun _ h => by cases h⟩
   · constructor
     · apply mem_union_left
       simpa [stitch, finish, apart] using pair_mem apart hp.1 hq.1
-    · rintro _ rfl
+    · intro v hv
+      cases hv
       exact mem_union_left _ (mem_union_right _ (pair_mem rightMark hp.1 (hq.2 b rfl)))
   · constructor
     · apply mem_union_left
       simpa [stitch, finish, apart] using pair_mem apart hp.1 hq.1
-    · rintro _ rfl
+    · intro v hv
+      cases hv
       exact mem_union_left _ (mem_union_left _ (pair_mem leftMark (hp.2 a rfl) hq.1))
   · exact ⟨mem_union_right _ (pair_mem join (hp.2 a rfl) (hq.2 b rfl)),
       fun _ h => by cases h; exact mem_union_right _ (pair_mem bothMark (hp.2 a rfl) (hq.2 b rfl))⟩
 
-private lemma cuts_admitted (t : BinaryTree Unit) : ∀ d ∈ characters.drawings t,
-    Admitted (tables true t) (cutComponents d) := by
+private lemma cuts_represented (t : BinaryTree Unit) : ∀ d ∈ characters.drawings t,
+    Represented (tables true t) (cutComponents d) := by
   induction t with
   | nil =>
     intro d hd
@@ -192,20 +195,21 @@ private lemma cuts_admitted (t : BinaryTree Unit) : ∀ d ∈ characters.drawing
     obtain ⟨⟨⟨a, b⟩, x, y⟩, h, rfl⟩ := mem_image.mp hd
     have hxy := mem_product.mp (mem_product.mp h).2
     rw [cut_node]
-    exact admitted_stitch (admitted_attach (hl x hxy.1) a) (admitted_attach (hr y hxy.2) b)
+    exact represented_stitch (represented_attach (hl x hxy.1) a) (represented_attach (hr y hxy.2) b)
 
 private lemma drawing_node {l r : BinaryTree Unit} {x y} (hx : x ∈ characters.drawings l)
     (hy : y ∈ characters.drawings r) (a b : Bool) :
-    BinaryTree.node (a, b) x y ∈ characters.drawings (.node () l r) :=
-  mem_image_of_mem (fun p : (Bool × Bool) × _ × _ => BinaryTree.node p.1 p.2.1 p.2.2)
-    (mem_product.2 ⟨mem_univ (a, b), mem_product.2 ⟨hx, hy⟩⟩)
+    BinaryTree.node (a, b) x y ∈ characters.drawings (.node () l r) := by
+  apply mem_image.mpr
+  exact ⟨((a, b), x, y), mem_product.2 ⟨mem_univ _, mem_product.2 ⟨hx, hy⟩⟩, rfl⟩
 
 private lemma realize_tables (t : BinaryTree Unit) :
     (∀ p ∈ (tables true t).1, ∃ d ∈ characters.drawings t, cutPartition d = p) ∧
     (∀ p ∈ (tables true t).2, ∃ d ∈ characters.drawings t, cutComponents d = (p.1, some p.2)) := by
   induction t with
   | nil =>
-    constructor <;> intro p hp <;> obtain rfl := mem_singleton.mp hp <;> exact ⟨.nil, Finset.mem_singleton_self _, rfl⟩
+    constructor <;> intro p hp <;> obtain rfl := mem_singleton.mp hp <;>
+      exact ⟨.nil, Finset.mem_singleton_self _, rfl⟩
   | node u l r hl hr =>
     cases u
     constructor
@@ -231,15 +235,21 @@ private lemma realize_tables (t : BinaryTree Unit) :
         · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
           obtain ⟨x, hx, ha⟩ := hl.2 a (mem_product.mp hab).1
           obtain ⟨y, hy, hb⟩ := hr.1 b (mem_product.mp hab).2
-          exact ⟨_, drawing_node hx hy true false, by rw [cut_node, keep_edge, close_edge, ha, hb]; rfl⟩
+          refine ⟨_, drawing_node hx hy true false, ?_⟩
+          rw [cut_node, keep_edge, close_edge, ha, hb]
+          rfl
         · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
           obtain ⟨x, hx, ha⟩ := hl.1 a (mem_product.mp hab).1
           obtain ⟨y, hy, hb⟩ := hr.2 b (mem_product.mp hab).2
-          exact ⟨_, drawing_node hx hy false true, by rw [cut_node, close_edge, keep_edge, ha, hb]; rfl⟩
+          refine ⟨_, drawing_node hx hy false true, ?_⟩
+          rw [cut_node, close_edge, keep_edge, ha, hb]
+          rfl
       · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
         obtain ⟨x, hx, ha⟩ := hl.2 a (mem_product.mp hab).1
         obtain ⟨y, hy, hb⟩ := hr.2 b (mem_product.mp hab).2
-        exact ⟨_, drawing_node hx hy true true, by rw [cut_node, keep_edge, keep_edge, ha, hb]; rfl⟩
+        refine ⟨_, drawing_node hx hy true true, ?_⟩
+        rw [cut_node, keep_edge, keep_edge, ha, hb]
+        rfl
 
 private lemma raw_eq_tables (t : BinaryTree Unit) :
     (characters.drawings t).image cutPartition = (tables true t).1 := by
@@ -247,7 +257,7 @@ private lemma raw_eq_tables (t : BinaryTree Unit) :
   constructor
   · intro h
     obtain ⟨d, hd, rfl⟩ := mem_image.mp h
-    exact (cuts_admitted t d hd).1
+    exact (cuts_represented t d hd).1
   · exact fun h => mem_image.mpr ((realize_tables t).1 p h)
 
 private def Good (p : Parts) : Prop := ∀ b ∈ p, 2 ≤ b.numTaxa
@@ -356,7 +366,7 @@ private lemma apart_ne_join (x y) : apart x ≠ join y := by
   simpa [join, Multiset.filterMap_cons, projPair] using congrArg (Multiset.filterMap projPair) h
 
 private lemma join_inj : Function.Injective join := by
-  rintro ⟨⟨a,b⟩,⟨c,d⟩⟩ ⟨⟨e,f⟩,⟨g,h⟩⟩ eq
+  rintro ⟨⟨a, b⟩,⟨c, d⟩⟩ ⟨⟨e, f⟩,⟨g, h⟩⟩ eq
   have hl : a = e := by
     simpa [join, Multiset.filterMap_cons, projL] using congrArg (Multiset.filterMap projL) eq
   have hr : c = g := by
@@ -369,18 +379,18 @@ private lemma join_inj : Function.Injective join := by
   rfl
 
 private lemma leftMark_inj : Function.Injective leftMark := by
-  rintro ⟨⟨a,b⟩,c⟩ ⟨⟨e,f⟩,g⟩ eq
-  obtain ⟨h, rfl⟩ := (show apart (a,c) = apart (e,g) ∧ b = f by simpa [leftMark] using eq)
+  rintro ⟨⟨a, b⟩, c⟩ ⟨⟨e, f⟩, g⟩ eq
+  obtain ⟨h, rfl⟩ := (show apart (a, c) = apart (e, g) ∧ b = f by simpa [leftMark] using eq)
   simpa using apart_inj h
 
 private lemma rightMark_inj : Function.Injective rightMark := by
-  rintro ⟨a,⟨b,c⟩⟩ ⟨e,⟨f,g⟩⟩ eq
-  obtain ⟨h, rfl⟩ := (show apart (a, b) = apart (e,f) ∧ c = g by simpa [rightMark] using eq)
+  rintro ⟨a,⟨b, c⟩⟩ ⟨e,⟨f, g⟩⟩ eq
+  obtain ⟨h, rfl⟩ := (show apart (a, b) = apart (e, f) ∧ c = g by simpa [rightMark] using eq)
   simpa using apart_inj h
 
 private lemma bothMark_inj : Function.Injective bothMark := by
-  rintro ⟨⟨a,b⟩,⟨c,d⟩⟩ ⟨⟨e,f⟩,⟨g,h⟩⟩ eq
-  obtain ⟨hp, rfl, rfl⟩ := (show apart (a,c) = apart (e,g) ∧ b = f ∧ d = h by
+  rintro ⟨⟨a, b⟩,⟨c, d⟩⟩ ⟨⟨e, f⟩,⟨g, h⟩⟩ eq
+  obtain ⟨hp, rfl, rfl⟩ := (show apart (a, c) = apart (e, g) ∧ b = f ∧ d = h by
     simpa [bothMark] using eq)
   simpa using apart_inj hp
 
