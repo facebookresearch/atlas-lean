@@ -4,7 +4,6 @@ Statistical methods for genome-wide association studies, heritability estimation
 
 - [Association tests](association-tests/README.md)
 - [Bayesian fine-mapping and colocalization](bayesian-fine-mapping-and-colocalization/README.md)
-- [Bernstein's triple-allele law for the ABO blood groups](bernstein-s-triple-allele-law-for-the-abo-blood/README.md)
 - [Gene constraint scores (pLI and LOEUF)](gene-constraint-scores-pli-and-loeuf/README.md)
 - [Genomic prediction from summary statistics](genomic-prediction-from-summary-statistics/README.md)
 - [GREML and Haseman–Elston estimation of SNP heritability](greml-and-haseman-elston-estimation-of-snp-herit/README.md)
