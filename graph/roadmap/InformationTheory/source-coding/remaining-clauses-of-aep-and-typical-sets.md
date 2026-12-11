@@ -23,4 +23,4 @@ set $A_\varepsilon^{(n)}$ of strings with positive probability and $\lvert -\fra
 - J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Definition 5.41 and
   Propositions 5.42 and 5.43. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
 - C. E. Shannon, A mathematical theory of communication, Bell System Technical Journal 27 (1948), Theorem 3 (the
-  probability statement). <https://www.ece.uvic.ca/~agullive/shannon1948.pdf>
+  probability statement). <https://onlinelibrary.wiley.com/doi/10.1002/j.1538-7305.1948.tb01338.x>

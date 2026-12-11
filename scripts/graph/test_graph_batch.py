@@ -1911,7 +1911,8 @@ class GraphFolderReads(unittest.TestCase):
         link = self.git("rev-parse", "HEAD")
         self.git("checkout", "-q", "main")
         refused = (f"{link} is a trailing merge across the move: it merges {self.head}, whose wiki is in graph/, "
-                   f"into {commit}, whose wiki is in blueprint/; refresh the batch onto main instead")
+                   f"into {commit}, whose wiki is in blueprint/; replace that trailing merge with a refresh of the "
+                   "batch onto main")
         with self.assertRaisesRegex(batch.BatchError, refused):
             batch.check_trail(commit, [(link, self.head)])
         self.assertRegex(batch.trail_problem(commit, ((link, self.head),)), refused)  # the advice, as base reports it

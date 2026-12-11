@@ -1,4 +1,4 @@
-# $D(\alpha, \beta)$ vanishes at negative arguments
+# $D[\alpha, \beta]$ vanishes at negative arguments
 
 Let $F$ be a field and let
 $\alpha, \beta \colon F[T] \to \mathbb{C}$. For every integer $n < 0$, the partial sum of the

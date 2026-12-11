@@ -15,7 +15,7 @@ Statement prerequisites:
 
 ## Sources
 
-- [Comparator statement: `OAI.MetricKMedianRecovery.global_application`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L102-L104)
+- [Claimed statement: `OAI.MetricKMedianRecovery.global_application`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L102-L104)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md)
 - [Pseudometric, feasible sets and exact encoders](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L7-L58)
 - [Paired input, seed length, decoded output and performance](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L62-L100)

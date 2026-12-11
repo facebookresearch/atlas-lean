@@ -3,6 +3,7 @@
 Linear representations of monoids and groups over commutative rings: subrepresentations, intertwining maps, invariants and coinvariants, restriction, induction and coinduction, and the category of representations. Ordinary representation theory of finite groups and continuous representations have their own fields.
 
 - [Absolutely irreducible representations](absolutely-irreducible-representations/README.md)
+- [Modular representations of finite groups](modular-representations-of-finite-groups/README.md)
 - [Permutation and regular representations](permutation-and-regular-representations/README.md)
 - [Restriction, induction and coinduction of representations](restriction-induction-and-coinduction-of-represe/README.md)
 - [Semisimple representations](semisimple-representations/README.md)

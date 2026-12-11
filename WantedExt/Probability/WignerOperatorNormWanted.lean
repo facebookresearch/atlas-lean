@@ -33,11 +33,11 @@ independent entries, in the setting of Tao's *Topics in Random Matrix Theory*, �
   neighbourhood of `±2`), `‖M_n‖ / √n → 2` almost surely (Bai and Yin 1988).
 
 The Wigner matrices `wignerMatrix X n ω` are the top-left `n × n` blocks of one infinite real
-symmetric array, as in `WignerSemicircleWanted`. The operator norm is that of the matrix acting
-on Euclidean space, `‖Matrix.toEuclideanCLM M‖`. Tao's Corollary 2.3.6 and Proposition 2.3.10
-allow complex entries; the statements here are the real case. The almost-sure statements use
-the `ε`-form of `limsup ≤ 2` because `Filter.limsup` of an unbounded real sequence is a junk
-value.
+symmetric array, as in `MathlibExt.Analysis.WignerSemicircle`. The operator norm is that of the
+matrix acting on Euclidean space, `‖Matrix.toEuclideanCLM M‖`. Tao's Corollary 2.3.6 and
+Proposition 2.3.10 allow complex entries; the statements here are the real case. The almost-sure
+statements use the `ε`-form of `limsup ≤ 2` because `Filter.limsup` of an unbounded real sequence
+is a junk value.
 
 ## References
 

@@ -362,6 +362,58 @@ theorem hasLaw_sampleMean {n : ℕ} (hn : 0 < n) (μ : ℝ) (v : NNReal) :
 
 end OneWay
 
+section MatrixImage
+
+variable {ι : Type*} [Fintype ι] {m n : Type*}
+
+open Matrix
+
+/-- For a standard Gaussian vector `Z` in `ℝ^ι`, the covariance of the coordinates `(A Z)_a` and
+`(B Z)_b` of two linear images is the entry `(A Bᵀ)_{ab}`. -/
+theorem covariance_mulVec_pi_gaussianReal (A : Matrix m ι ℝ) (B : Matrix n ι ℝ) (a : m)
+    (b : n) :
+    cov[fun x : ι → ℝ => (A *ᵥ x) a, fun x => (B *ᵥ x) b;
+      Measure.pi fun _ : ι => gaussianReal 0 1] = (A * Bᵀ) a b := by
+  classical
+  simp only [Matrix.mulVec, dotProduct]
+  rw [covariance_fun_sum_fun_sum (fun c => (memLp_eval_pi 0 1 c).const_mul _)
+    (fun d => (memLp_eval_pi 0 1 d).const_mul _)]
+  simp only [covariance_const_mul_left, covariance_const_mul_right, covariance_eval_pi]
+  simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, NNReal.coe_one,
+    mul_one, Matrix.mul_apply, Matrix.transpose_apply]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+/-- For a standard Gaussian vector `Z` in `ℝ^ι` and a family of rectangular matrices `A k` with
+`A k (A l)ᵀ = 0` for `k ≠ l`, the linear images `A k Z` are mutually independent. -/
+theorem iIndepFun_mulVec_pi_gaussianReal {κ : Type*} [Finite κ] {m : κ → Type*}
+    [∀ k, Finite (m k)] (A : ∀ k, Matrix (m k) ι ℝ)
+    (hA : Pairwise fun k l => A k * (A l)ᵀ = 0) :
+    iIndepFun (fun k (x : ι → ℝ) => A k *ᵥ x) (Measure.pi fun _ : ι => gaussianReal 0 1) := by
+  have := Fintype.ofFinite κ
+  have : ∀ k, Fintype (m k) := fun k => Fintype.ofFinite (m k)
+  set L : (ι → ℝ) →L[ℝ] ((k : κ) → m k → ℝ) :=
+    ContinuousLinearMap.pi fun k => LinearMap.toContinuousLinearMap (A k).mulVecLin
+  have hG : HasGaussianLaw (fun x : ι → ℝ => fun k a => (A k *ᵥ x) a)
+      (Measure.pi fun _ : ι => gaussianReal 0 1) := by
+    have := (hasGaussianLaw_id_pi (ι := ι) 0 1).map_fun L
+    convert this using 2 with x
+    ext k a
+    simp [L]
+  exact hG.iIndepFun_of_covariance_eval (X := fun k a (x : ι → ℝ) => (A k *ᵥ x) a)
+    fun k l hkl a b => by
+      rw [covariance_mulVec_pi_gaussianReal, hA hkl, Matrix.zero_apply]
+
+/-- For a symmetric idempotent real matrix `M` indexed by a finite type (`Mᵀ = M`, `M M = M`),
+the quadratic form `xᵀ M x` equals the squared norm `(M x) ⬝ (M x)`. -/
+private theorem dotProduct_mulVec_eq_dotProduct_self_of_idem {M : Matrix ι ι ℝ} (hT : Mᵀ = M)
+    (hMM : M * M = M) (x : ι → ℝ) : x ⬝ᵥ M *ᵥ x = (M *ᵥ x) ⬝ᵥ (M *ᵥ x) :=
+  calc x ⬝ᵥ M *ᵥ x = x ⬝ᵥ (M * M) *ᵥ x := by rw [hMM]
+    _ = x ⬝ᵥ M *ᵥ (M *ᵥ x) := by rw [Matrix.mulVec_mulVec]
+    _ = (x ᵥ* M) ⬝ᵥ (M *ᵥ x) := Matrix.dotProduct_mulVec _ _ _
+    _ = (M *ᵥ x) ⬝ᵥ (M *ᵥ x) := by rw [← Matrix.mulVec_transpose, hT]
+
+end MatrixImage
+
 open Matrix in
 /-- **Cochran's theorem**, independence part: if `Z` has independent standard normal coordinates
 and symmetric matrices `A k` sum to the identity with ranks adding up to the dimension, the
@@ -373,45 +425,16 @@ theorem iIndepFun_dotProduct_mulVec_pi_gaussianReal {ι : Type*} [Fintype ι] [D
       (Measure.pi fun _ : ι => gaussianReal 0 1) := by
   classical
   obtain ⟨hidem, hzero⟩ := (Matrix.cochran_rank_criterion A hsum).1 hrank
-  have hT : ∀ k, (A k)ᵀ = A k := fun k => by
-    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using (hA k).eq
-  set P := Measure.pi fun _ : ι => gaussianReal 0 1
-  set L : (ι → ℝ) →L[ℝ] (κ → ι → ℝ) :=
-    ContinuousLinearMap.pi fun k => LinearMap.toContinuousLinearMap (A k).mulVecLin
-  have hG : HasGaussianLaw (fun x : ι → ℝ => fun k a => (A k *ᵥ x) a) P := by
-    have := (hasGaussianLaw_id_pi (ι := ι) 0 1).map_fun L
-    convert this using 2 with x
-    ext k a
-    simp [L]
-  have hcov : ∀ k l, k ≠ l → ∀ a b,
-      cov[fun x : ι → ℝ => (A k *ᵥ x) a, fun x => (A l *ᵥ x) b; P] = 0 := by
-    intro k l hkl a b
-    simp only [Matrix.mulVec, dotProduct]
-    rw [covariance_fun_sum_fun_sum (fun c => (memLp_eval_pi 0 1 c).const_mul _)
-      (fun d => (memLp_eval_pi 0 1 d).const_mul _)]
-    simp only [covariance_const_mul_left, covariance_const_mul_right, covariance_eval_pi]
-    simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, NNReal.coe_one,
-      mul_one]
-    have h : (A k * A l) a b = 0 := by rw [hzero hkl, Matrix.zero_apply]
-    rw [Matrix.mul_apply] at h
-    rw [← h]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [show A l b c = A l c b from by rw [← Matrix.transpose_apply (A l), hT l]]
-    ring
-  have hind : iIndepFun (fun k (x : ι → ℝ) => A k *ᵥ x) P := by
-    have := hG.iIndepFun_of_covariance_eval (X := fun k a (x : ι → ℝ) => (A k *ᵥ x) a) hcov
-    exact this
-  have hq : ∀ k (x : ι → ℝ), x ⬝ᵥ A k *ᵥ x = (A k *ᵥ x) ⬝ᵥ (A k *ᵥ x) := by
-    intro k x
-    calc x ⬝ᵥ A k *ᵥ x = x ⬝ᵥ (A k * A k) *ᵥ x := by rw [hidem k]
-      _ = x ⬝ᵥ A k *ᵥ (A k *ᵥ x) := by rw [Matrix.mulVec_mulVec]
-      _ = (x ᵥ* A k) ⬝ᵥ (A k *ᵥ x) := Matrix.dotProduct_mulVec _ _ _
-      _ = (A k *ᵥ x) ⬝ᵥ (A k *ᵥ x) := by
-          rw [← Matrix.mulVec_transpose, hT k]
+  have hT : ∀ k, (A k)ᵀ = A k := fun k => (hA k).isSymm.eq
+  have hind : iIndepFun (fun k (x : ι → ℝ) => A k *ᵥ x)
+      (Measure.pi fun _ : ι => gaussianReal 0 1) :=
+    iIndepFun_mulVec_pi_gaussianReal A fun k l hkl => by
+      show A k * (A l)ᵀ = 0
+      rw [hT l, hzero hkl]
   have := hind.comp (fun _ (y : ι → ℝ) => y ⬝ᵥ y) fun _ => by fun_prop
   convert this using 2 with k
   funext x
-  exact hq k x
+  exact dotProduct_mulVec_eq_dotProduct_self_of_idem (hT k) (hidem k) x
 
 
 /-- For an i.i.d. sample `X₁, …, Xₙ ~ N(μ, v)`, the sample mean is independent of the residual
@@ -443,21 +466,6 @@ variable {ι : Type*} [Fintype ι] {m n : Type*}
 
 open Matrix
 
-/-- For a standard Gaussian vector `Z` in `ℝ^ι`, the covariance of the coordinates `(A Z)_a` and
-`(B Z)_b` of two linear images is the entry `(A Bᵀ)_{ab}`. -/
-theorem covariance_mulVec_pi_gaussianReal (A : Matrix m ι ℝ) (B : Matrix n ι ℝ) (a : m)
-    (b : n) :
-    cov[fun x : ι → ℝ => (A *ᵥ x) a, fun x => (B *ᵥ x) b;
-      Measure.pi fun _ : ι => gaussianReal 0 1] = (A * Bᵀ) a b := by
-  classical
-  simp only [Matrix.mulVec, dotProduct]
-  rw [covariance_fun_sum_fun_sum (fun c => (memLp_eval_pi 0 1 c).const_mul _)
-    (fun d => (memLp_eval_pi 0 1 d).const_mul _)]
-  simp only [covariance_const_mul_left, covariance_const_mul_right, covariance_eval_pi]
-  simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, NNReal.coe_one,
-    mul_one, Matrix.mul_apply, Matrix.transpose_apply]
-  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-
 /-- For a standard Gaussian vector `Z` in `ℝ^ι` and rectangular matrices `A`, `B` with
 `A Bᵀ = 0`, the linear images `A Z` and `B Z` are independent. -/
 theorem indepFun_mulVec_mulVec_pi_gaussianReal [Finite m] [Finite n] {A : Matrix m ι ℝ}
@@ -478,26 +486,6 @@ theorem indepFun_mulVec_mulVec_pi_gaussianReal [Finite m] [Finite n] {A : Matrix
     (Y := fun b x => (B *ᵥ x) b) fun a b => by
       rw [covariance_mulVec_pi_gaussianReal, hAB, Matrix.zero_apply]
 
-/-- For a standard Gaussian vector `Z` in `ℝ^ι` and a family of rectangular matrices `A k` with
-`A k (A l)ᵀ = 0` for `k ≠ l`, the linear images `A k Z` are mutually independent. -/
-theorem iIndepFun_mulVec_pi_gaussianReal {κ : Type*} [Finite κ] {m : κ → Type*}
-    [∀ k, Finite (m k)] (A : ∀ k, Matrix (m k) ι ℝ)
-    (hA : Pairwise fun k l => A k * (A l)ᵀ = 0) :
-    iIndepFun (fun k (x : ι → ℝ) => A k *ᵥ x) (Measure.pi fun _ : ι => gaussianReal 0 1) := by
-  have := Fintype.ofFinite κ
-  have : ∀ k, Fintype (m k) := fun k => Fintype.ofFinite (m k)
-  set L : (ι → ℝ) →L[ℝ] ((k : κ) → m k → ℝ) :=
-    ContinuousLinearMap.pi fun k => LinearMap.toContinuousLinearMap (A k).mulVecLin
-  have hG : HasGaussianLaw (fun x : ι → ℝ => fun k a => (A k *ᵥ x) a)
-      (Measure.pi fun _ : ι => gaussianReal 0 1) := by
-    have := (hasGaussianLaw_id_pi (ι := ι) 0 1).map_fun L
-    convert this using 2 with x
-    ext k a
-    simp [L]
-  exact hG.iIndepFun_of_covariance_eval (X := fun k a (x : ι → ℝ) => (A k *ᵥ x) a)
-    fun k l hkl a b => by
-      rw [covariance_mulVec_pi_gaussianReal, hA hkl, Matrix.zero_apply]
-
 /-- For a standard Gaussian vector `Z` in `ℝ^ι` and square matrices `H`, `M` with `M` symmetric and
 `H M = 0` (for instance complementary orthogonal projections), `H Z` and `M Z` are
 independent. -/
@@ -505,7 +493,7 @@ theorem indepFun_mulVec_mulVec_pi_gaussianReal_of_isHermitian {H M : Matrix ι �
     (hHM : H * M = 0) (hM : M.IsHermitian) :
     IndepFun (fun x : ι → ℝ => H *ᵥ x) (fun x => M *ᵥ x)
       (Measure.pi fun _ : ι => gaussianReal 0 1) := by
-  have hT : Mᵀ = M := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hM.eq
+  have hT : Mᵀ = M := hM.isSymm.eq
   exact indepFun_mulVec_mulVec_pi_gaussianReal (by rw [hT, hHM])
 
 private theorem map_comp_of_hasLaw {Ω 𝓧 β : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓧]
@@ -539,15 +527,10 @@ theorem indepFun_mulVec_dotProduct_mulVec_pi_gaussianReal [Finite m] {A : Matrix
     {M : Matrix ι ι ℝ} (hAM : A * M = 0) (hM : M.IsHermitian) (hMM : M * M = M) :
     IndepFun (fun x : ι → ℝ => A *ᵥ x) (fun x => x ⬝ᵥ M *ᵥ x)
       (Measure.pi fun _ : ι => gaussianReal 0 1) := by
-  have hT : Mᵀ = M := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hM.eq
-  have hq : ∀ x : ι → ℝ, x ⬝ᵥ M *ᵥ x = (M *ᵥ x) ⬝ᵥ (M *ᵥ x) := fun x => by
-    calc x ⬝ᵥ M *ᵥ x = x ⬝ᵥ (M * M) *ᵥ x := by rw [hMM]
-      _ = x ⬝ᵥ M *ᵥ (M *ᵥ x) := by rw [Matrix.mulVec_mulVec]
-      _ = (x ᵥ* M) ⬝ᵥ (M *ᵥ x) := Matrix.dotProduct_mulVec _ _ _
-      _ = (M *ᵥ x) ⬝ᵥ (M *ᵥ x) := by rw [← Matrix.mulVec_transpose, hT]
+  have hT : Mᵀ = M := hM.isSymm.eq
   have h := (indepFun_mulVec_mulVec_pi_gaussianReal (B := M) (by rw [hT, hAM])).comp
     (φ := id) (ψ := fun y : ι → ℝ => y ⬝ᵥ y) measurable_id (by fun_prop)
-  simpa [Function.comp_def, hq] using h
+  simpa [Function.comp_def, dotProduct_mulVec_eq_dotProduct_self_of_idem hT hMM] using h
 
 end MatrixImage
 
