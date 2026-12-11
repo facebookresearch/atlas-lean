@@ -34,7 +34,7 @@ cross-multiplied by their positive denominators, without rounding. Extended grap
 distance and the equality `ediam = Δ` record finiteness without assigning zero to
 unreachable pairs. `Real.logb 6` has the convention `logb 6 0 = 0`.
 
-Source: A. Francis, K. T. Huber, V. Moulton and T. Wu, "Bounds for phylogenetic
+Sources: A. Francis, K. T. Huber, V. Moulton and T. Wu, "Bounds for phylogenetic
 network space metrics", Journal of Mathematical Biology 76 (2018), 1229–1248,
 Lemmas 1–6, Propositions 1–3, Theorems 1–3 and Corollaries 2–4,
 https://doi.org/10.1007/s00285-017-1171-0. -/
