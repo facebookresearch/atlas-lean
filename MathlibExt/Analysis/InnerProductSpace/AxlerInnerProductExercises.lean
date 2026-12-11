@@ -32,8 +32,8 @@ namespace InnerProductInequalities
 viewed as elements of the complex inner product space $\mathbb C$, with
 $\|f+g\|^2=\|f\|^2+\|g\|^2$ and $\langle f,g\rangle\ne0$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8A, Exercise 3(b),
-p. 221, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_complex_pythagorean_not_orthogonal :
     ∃ f g : ℂ, ‖f + g‖ ^ 2 = ‖f‖ ^ 2 + ‖g‖ ^ 2 ∧ ⟪f, g⟫_ℂ ≠ 0 := by
   refine ⟨1, Complex.I, ?_, ?_⟩
@@ -47,8 +47,8 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpac
 $\|f\|\le1$ and $\|g\|\le1$, then
 $\sqrt{1-\|f\|^2}\,\sqrt{1-\|g\|^2}\le1-|\langle f,g\rangle|$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8A, Exercise 7,
-p. 221, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem sqrt_one_sub_sq_mul_le {f g : E} (hf : ‖f‖ ≤ 1) (hg : ‖g‖ ≤ 1) :
     √(1 - ‖f‖ ^ 2) * √(1 - ‖g‖ ^ 2) ≤ 1 - ‖⟪f, g⟫_𝕜‖ := by
   have hcs : ‖⟪f, g⟫_𝕜‖ ≤ ‖f‖ * ‖g‖ := norm_inner_le_norm f g
@@ -73,8 +73,8 @@ private theorem norm_smul_add_smul_sq (f g : E) (s t : ℝ) :
 /-- **Equal norms through symmetric real combinations.** For $f,g$ in an inner product space,
 $\|f\|=\|g\|$ if and only if $\|sf+tg\|=\|tf+sg\|$ for all real $s,t$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §8A, Exercise 11,
-p. 222, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem norm_eq_iff_norm_smul_add_smul_eq (f g : E) :
     ‖f‖ = ‖g‖ ↔ ∀ s t : ℝ, ‖(s : 𝕜) • f + (t : 𝕜) • g‖ = ‖(t : 𝕜) • f + (s : 𝕜) • g‖ := by
   constructor
