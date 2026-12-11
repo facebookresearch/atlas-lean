@@ -430,7 +430,7 @@ private theorem feasible_suffix {G : Digraph V} (hG : G.IsAcyclic) {s : ℕ}
   constructor
   · intro v
     have := Finset.le_sup (f := suffixLength G) (mem_univ v)
-    exact ⟨by omega, Nat.sub_le _ _⟩
+    exact ⟨Nat.sub_pos_of_lt (lt_of_le_of_lt this hs), Nat.sub_le _ _⟩
   · intro a b e
     have := suffix_lt_edge hG e
     have := Finset.le_sup (f := suffixLength G) (mem_univ a)
@@ -480,5 +480,214 @@ theorem unique_optimal_heights {G : Digraph V} (hG : G.IsAcyclic) {s : ℕ}
   have hlt : f v < s - suffixLength G v := lt_of_le_of_ne (le v) hn
   have sumlt := Finset.sum_lt_sum (fun w (_ : w ∈ univ) => le w) ⟨v, mem_univ _, hlt⟩
   exact (ne_of_lt sumlt) he
+
+/-- A longest-path certificate on a finite digraph: suppose an integer level is zero at `r`,
+strictly increases on every edge, and each other vertex has a parent of level exactly one
+less. Then the longest-path depth at every vertex equals its certified level.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, depth in Definition 5;
+certificate characterization derived here. -/
+theorem rootDepth_eq_of_levels {G : Digraph V} {r : V} (f : V → ℕ) (h0 : f r = 0)
+    (inc : ∀ a b, G.Adj a b → f a < f b)
+    (par : ∀ v, v ≠ r → ∃ a, G.Adj a v ∧ f v = f a + 1) (v : V) :
+    rootDepth G r v = f v := by
+  have wf : WellFounded G.Adj := Subrelation.wf (fun {a b} => inc a b) (measure f).wf
+  have dag := Digraph.isAcyclic_iff_wellFounded.mpr wf
+  have low (w : V) : ReflTransGen G.Adj r w ∧ f w ≤ rootDepth G r w := by
+    induction w using wf.induction with
+    | h w ih =>
+      by_cases e : w = r
+      · subst w
+        exact ⟨.refl, by simp [h0]⟩
+      · obtain ⟨a, ha, hn⟩ := par w e
+        obtain ⟨hr, hl⟩ := ih a ha
+        exact ⟨hr.tail ha, by have := depth_lt_edge dag hr ha; omega⟩
+  refine le_antisymm (Finset.sup_le fun p hp => ?_) (low v).2
+  obtain ⟨ch, _, hh, hl⟩ := Digraph.mem_pathsBetween.mp hp
+  cases p with
+  | nil => simp at hh
+  | cons a l =>
+    have e : a = r := by simpa using hh
+    subst a
+    simpa [h0] using path_bound inc l ch hl
+
+section Realization
+
+universe u
+
+variable {X : Type u} [Fintype X]
+
+-- At each positive level use one vertex per active cluster: a singleton track for each
+-- taxon, and a two-taxon track ending exactly one prescribed height below the final level.
+private abbrev Layer (h : HeightFunction X) (M : ℕ) :=
+  {p : Fin (M + 1) × Finset X // (p.1.val = 0 → p.2 = univ) ∧
+    (0 < p.1.val → p.2.card = 1 ∨ ∃ hp : p.2.card = 2, p.1.val + (h ⟨p.2,hp⟩ + 1) ≤ M)}
+
+private def lvl {h : HeightFunction X} {M : ℕ} (v : Layer h M) : ℕ := v.1.1.val
+
+private def cl {h : HeightFunction X} {M : ℕ} (v : Layer h M) : Finset X := v.1.2
+
+private def top (h : HeightFunction X) (M : ℕ) : Layer h M :=
+  ⟨(0, univ), by simp⟩
+
+private def tip (h : HeightFunction X) {M : ℕ} (hM : 0 < M) (x : X) : Layer h M :=
+  ⟨(⟨M, by omega⟩, {x}), by simp [Nat.ne_of_gt hM]⟩
+
+private def layerGraph (h : HeightFunction X) (M : ℕ) : Digraph (Layer h M) where
+  Adj a b := lvl b = lvl a + 1 ∧ cl b ⊆ cl a
+
+private theorem layer_ext {h : HeightFunction X} {M : ℕ} {a b : Layer h M}
+    (hd : lvl a = lvl b) (hc : cl a = cl b) : a = b :=
+  Subtype.ext (Prod.ext (Fin.ext hd) hc)
+
+private theorem zero_top {h : HeightFunction X} {M : ℕ} {v : Layer h M} (hv : lvl v = 0) :
+    v = top h M := layer_ext hv (v.2.1 hv)
+
+private theorem layer_reach {h : HeightFunction X} {M : ℕ} (a b : Layer h M)
+    (lt : lvl a < lvl b) (sub : cl b ⊆ cl a) : ReflTransGen (layerGraph h M).Adj a b := by
+  induction b using (measure (fun v : Layer h M => lvl v)).wf.induction with
+  | h b ih =>
+    by_cases eq : lvl b = lvl a + 1
+    · exact .single ⟨eq, sub⟩
+    · have pos : 0 < lvl b - 1 := by omega
+      have bnd := b.1.1.isLt
+      change lvl b < M + 1 at bnd
+      let p : Layer h M := ⟨(⟨lvl b - 1, by omega⟩, cl b), ⟨fun z => by omega, fun _ => by
+        rcases b.2.2 (by change 0 < lvl b; omega) with one | ⟨two, htwo⟩
+        · exact Or.inl one
+        · refine Or.inr ⟨two, ?_⟩
+          change lvl b + (h ⟨cl b,two⟩ + 1) ≤ M at htwo
+          change lvl b - 1 + (h ⟨cl b,two⟩ + 1) ≤ M
+          omega⟩⟩
+      have lp : lvl p = lvl b - 1 := rfl
+      have cp : cl p = cl b := rfl
+      have prev := ih p (show lvl p < lvl b by omega) (by omega) (cp ▸ sub)
+      exact prev.tail ⟨by omega, cp ▸ Finset.Subset.refl _⟩
+
+private theorem layer_from_root {h : HeightFunction X} {M : ℕ} (b : Layer h M) :
+    ReflTransGen (layerGraph h M).Adj (top h M) b := by
+  by_cases hz : lvl b = 0
+  · rw [zero_top hz]
+  · exact layer_reach _ _ (by change 0 < lvl b; omega) (Finset.subset_univ _)
+
+private theorem layer_reach_sub {h : HeightFunction X} {M : ℕ} {a b : Layer h M}
+    (hab : ReflTransGen (layerGraph h M).Adj a b) : cl b ⊆ cl a := by
+  induction hab with
+  | refl => exact Finset.Subset.refl _
+  | tail _ e ih => exact e.2.trans ih
+
+private theorem layer_dag (h : HeightFunction X) (M : ℕ) : (layerGraph h M).IsAcyclic :=
+  Digraph.isAcyclic_iff_wellFounded.mpr (Subrelation.wf
+    (fun {a b} (e : (layerGraph h M).Adj a b) => show lvl a < lvl b by have := e.1; omega)
+    (measure (fun v : Layer h M => lvl v)).wf)
+
+/-- Every height function on unordered distinct pairs of a **nonempty finite** taxon set is
+realized, after adding one to every pair height, by a finite rooted DAG whose sinks are
+bijectively labelled by the taxa. Unary vertices and nonbinary degrees are allowed. Nonemptiness
+is necessary: a finite rooted DAG always has a sink. No phylogenetic degree constraints are
+asserted for the realizing graph.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Proposition 1 and the
+qualification immediately following it; the construction here uses one track per pair. -/
+theorem exists_network_height_succ [Nonempty X] (h : HeightFunction X) :
+    ∃ (W : Type u) (fw : Fintype W) (G : Digraph W) (r : W) (lab : X ↪ W),
+      G.IsAcyclic ∧ (∀ v, ReflTransGen G.Adj r v) ∧
+      (∀ v, (∀ w, ¬ G.Adj v w) ↔ v ∈ Set.range lab) ∧
+      ∀ p, @height W fw G r (p.1.map lab) = h p + 1 := by
+  classical
+  let M := (univ : Finset {s : Finset X // s.card = 2}).sup h + 1
+  have hM : 0 < M := Nat.zero_lt_succ _
+  let W := Layer h M
+  letI : Fintype W := Fintype.ofFinite W
+  let G := layerGraph h M
+  let r := top h M
+  let lab : X ↪ W := ⟨tip h hM, fun x y he => Finset.singleton_injective
+    (show ({x} : Finset X) = {y} from congrArg cl he)⟩
+  have dl (x : X) : lvl (lab x) = M := rfl
+  have cs (x : X) : cl (lab x) = {x} := rfl
+  have ub (v : W) : lvl v ≤ M := Nat.le_of_lt_succ v.1.1.isLt
+  have inc (a b : W) (e : G.Adj a b) : lvl a < lvl b := by have := e.1; omega
+  have dr (v : W) : rootDepth G r v = lvl v := by
+    apply rootDepth_eq_of_levels _ (by rfl) inc _ v
+    intro w hn
+    obtain he | ⟨a, _, e⟩ := (layer_from_root w).cases_tail
+    · exact False.elim (hn he)
+    · exact ⟨_, e, e.1⟩
+  have maxd : univ.sup (rootDepth G r) = M := by
+    refine le_antisymm (Finset.sup_le fun v _ => (dr v).trans_le (ub v)) ?_
+    obtain ⟨x⟩ := ‹Nonempty X›
+    exact ((dr (lab x)).trans (dl x)).symm.trans_le (Finset.le_sup (mem_univ _))
+  have cmem (w : W) (p : {s : Finset X // s.card = 2}) (hw : w ∈ commonAncestors G (p.1.map lab)) :
+      p.1 ⊆ cl w := by
+    intro x hx
+    have hp := mem_common.mp hw _ (Finset.mem_map.mpr ⟨x,hx,rfl⟩)
+    exact layer_reach_sub hp (show x ∈ cl (lab x) by simp [cs])
+  refine ⟨W, inferInstance, G, r, lab, layer_dag h M, layer_from_root, ?_, ?_⟩
+  · intro v
+    constructor
+    · intro sink
+      have lv : lvl v = M := by
+        by_contra ne
+        have non : (cl v).Nonempty := by
+          by_cases z : lvl v = 0
+          · rw [show cl v = univ from v.2.1 z]; exact univ_nonempty
+          · rcases v.2.2 (Nat.pos_of_ne_zero z) with one | ⟨two, _⟩
+            · exact card_pos.mp (by change 0 < v.1.2.card; omega)
+            · exact card_pos.mp (by change 0 < v.1.2.card; omega)
+        obtain ⟨x,hx⟩ := non
+        have ht := layer_reach v (lab x) (by rw [dl]; exact lt_of_le_of_ne (ub _) ne)
+          (by rw [cs]; exact singleton_subset_iff.mpr hx)
+        obtain e | ⟨w, e, _⟩ := ht.cases_head
+        · exact ne (e ▸ dl x)
+        · exact sink _ e
+      obtain one | ⟨two, bad⟩ := v.2.2 (by change 0 < lvl v; omega)
+      · obtain ⟨x, hx⟩ := card_eq_one.mp one
+        exact ⟨x, layer_ext ((dl x).trans lv.symm) ((cs x).trans hx.symm)⟩
+      · change lvl v + (h _ + 1) ≤ M at bad
+        omega
+    · rintro ⟨x, rfl⟩ w e
+      have := inc _ _ e
+      have := ub w
+      have hd := dl x
+      omega
+  · intro p
+    have hcap : h p + 1 ≤ M := Nat.succ_le_succ (Finset.le_sup (mem_univ p))
+    let D := M - (h p + 1)
+    have dsum : D + (h p + 1) = M := Nat.sub_add_cancel hcap
+    have hm : (commonAncestors G (p.1.map lab)).sup (rootDepth G r) = D := by
+      apply le_antisymm
+      · apply Finset.sup_le
+        intro w hw
+        rw [dr]
+        by_cases hz : lvl w = 0
+        · omega
+        obtain one | ⟨two, lim⟩ := w.2.2 (Nat.pos_of_ne_zero hz)
+        · have hc := card_le_card (cmem w p hw)
+          change (cl w).card = 1 at one
+          have := p.2
+          omega
+        · have eq := eq_of_subset_of_card_le (cmem w p hw) (show (cl w).card ≤ p.1.card by
+            change (cl w).card = 2 at two; rw [two, p.2])
+          have se : (⟨w.1.2,two⟩ : {s : Finset X // s.card = 2}) = p := Subtype.ext eq.symm
+          change lvl w + (h ⟨w.1.2,two⟩ + 1) ≤ M at lim
+          rw [se] at lim
+          omega
+      · by_cases hz : D = 0
+        · simp [hz]
+        have pos : 0 < D := Nat.pos_of_ne_zero hz
+        let c : W := ⟨(⟨D, by omega⟩, p.1), ⟨fun z => False.elim (hz z),
+          fun _ => Or.inr ⟨p.2, dsum.le⟩⟩⟩
+        have dc : lvl c = D := rfl
+        have mem : c ∈ commonAncestors G (p.1.map lab) := by
+          apply mem_common.mpr
+          intro w hw
+          obtain ⟨x,hx,rfl⟩ := Finset.mem_map.mp hw
+          exact layer_reach _ _ (by rw [dc, dl]; omega)
+            (by rw [cs]; exact singleton_subset_iff.mpr hx)
+        exact ((dr c).trans dc).symm.trans_le (Finset.le_sup mem)
+    simp only [height, maxd, hm]
+    omega
+
+end Realization
 
 end Domains.Biology.Phylogenetics.TripNet
