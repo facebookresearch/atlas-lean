@@ -29,8 +29,11 @@ variable {V W : Type*} [Fintype V] [Fintype W]
 /-- **Embedding a tree under a minimum-degree bound.** A finite nonempty simple graph $G$
 contains a copy of the finite tree $T$ if $\delta(G)\ge |V(T)|-1$.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed., Corollary 1.5.3, p. 14
-([Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf)). -/
+Source: G. Besomi, M. Pavez-Signé and M. Stein, *Maximum and minimum degree conditions for
+embedding trees*,
+[§1, p. 2, paragraph “Minimum degree”](https://arxiv.org/pdf/1808.09934#page=2).
+The bound there is the number of edges of the tree; a tree on $n$ vertices has $n-1$ edges.
+The one-vertex case is not stated separately in the source and is proved here. -/
 theorem IsTree.isContained_of_minDegree {V W : Type*} [Fintype V] [Fintype W]
     {T : SimpleGraph V} (hT : T.IsTree) (G : SimpleGraph W)
     [Nonempty W] [DecidableRel G.Adj] (hdeg : Fintype.card V - 1 ≤ G.minDegree) : T ⊑ G := by
