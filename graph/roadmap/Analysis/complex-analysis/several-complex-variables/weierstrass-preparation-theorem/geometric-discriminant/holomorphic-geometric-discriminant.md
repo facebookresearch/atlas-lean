@@ -17,13 +17,13 @@ On the locus of maximal count one can take $\Delta=\prod_{j\ne k}(\alpha_j-\alph
 ## Proof depends on
 
 - [Parameters with the maximal number of geometrically distinct zeros form an open set](maximal-distinct-count-is-open.md): isolate each root on a small disc. On a neighborhood in the maximal-count locus there is just one distinct root in each disc and its multiplicity is constant.
-- [Weierstrass preparation theorem](../../weierstrass-preparation.md): translate an isolated root to zero. On a smaller cylinder its monic factor of degree $d$ has one distinct root $\beta$ of multiplicity $d$ in the translated fiber; the coefficient of degree $d-1$ is $-d\beta$. This gives a holomorphic local label even when $d>1$. Permuting the labels does not change the ordered-pair product.
-- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the counts persist on disjoint small circles about the roots of the exceptional fiber. At any nearby maximal fiber, all $m$ distinct roots are in those discs, so at least two lie in the same disc. Taking arbitrarily small discs makes one difference arbitrarily small, while all differences are bounded by the diameter of $D$.
+- [Weierstrass preparation theorem](../../weierstrass-preparation.md): The coefficient of next-to-leading degree gives the unique local root in Proposition 6.3.1 (p. 177). The discriminant proof on p. 179 takes the several local labels from Proposition 6.3.2; their ordered-pair product is invariant under relabeling.
+- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): The small-circle counts persist at a limiting exceptional fiber. Subtracting their sum from the enclosing-contour count gives zero nearby; hence no roots lie between the contours. A pair in one small disc must coalesce along a subsequence, and the other factors stay bounded (p. 179).
 - [Constancy of the total zero count when zeros cannot escape the bounded fiber](total-number-of-zeros-in-the-fiber.md): all multiplicities are accounted for on the small circles, so roots cannot disappear through the boundary and no exterior cluster is missed.
 
 ## Expansion
 
-Attach the several-variable zero-set form of Radó’s theorem (Theorem 2.4.12, pp. 88–89), used on p. 180 to make the continuous extension holomorphic, including across its exceptional set.
+Attach Theorem 2.4.12, used on p. 180 to extend across the zero set; Lebl states it in several variables on p. 88, proves the planar case, and assigns the extension in Exercise 2.4.31, p. 89.
 
 ## Related topics
 
@@ -32,4 +32,4 @@ Attach the several-variable zero-set form of Radó’s theorem (Theorem 2.4.12, 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.3, Theorem 6.3.3 and proof, pp. 178–180; comparison with the discriminant counting repeated roots on p. 180. The proof uses Propositions 6.3.1–2, pp. 176–177 (Proposition 6.3.2 is on p. 177), and Theorem 2.4.12, pp. 88–89.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.3, Theorem 6.3.3 and proof, pp. 178–180; comparison with the discriminant counting repeated roots on p. 180. The proof uses Propositions 6.3.1–2, pp. 176–177 (Proposition 6.3.2 is on p. 177), and Theorem 2.4.12, pp. 88–89. The proof of the local labeling statement, Proposition 6.3.2, is posed in Exercise 6.3.2, p. 177.
