@@ -43,7 +43,8 @@ variable {nc nu : ℕ}
 /-- Given real phases at a finite set of spikes, the complex PLV is the mean of `exp(i φ)`
 across spikes. For an empty sample its value is zero by the division convention.
 
-Sources: Safavi et al. (2023), Eqs. (13)–(14). -/
+Sources: Safavi et al. (2023), Eqs. (13)–(14).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def phaseLockingCoefficient {S : Type*} [Fintype S] (φ : S → ℝ) : ℂ :=
   (∑ s, Complex.exp (Complex.I * (φ s : ℂ))) / (Fintype.card S : ℂ)
 
@@ -51,7 +52,8 @@ noncomputable def phaseLockingCoefficient {S : Type*} [Fintype S] (φ : S → �
 entry `(i,j)` is the complex phase-locking coefficient for channel `i` and unit `j`.
 A unit with no spikes gives a zero column.
 
-Sources: Safavi et al. (2023), Eq. (16). -/
+Sources: Safavi et al. (2023), Eq. (16).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def phaseCouplingMatrix {S : Fin nu → Type*} [∀ j, Fintype (S j)]
     (φ : (i : Fin nc) → (j : Fin nu) → S j → ℝ) : Matrix (Fin nc) (Fin nu) ℂ :=
   fun i j ↦ phaseLockingCoefficient (φ i j)
@@ -60,7 +62,8 @@ noncomputable def phaseCouplingMatrix {S : Fin nu → Type*} [∀ j, Fintype (S 
 `(i,j)` is the sum of channel `i`'s samples for unit `j` divided by the square root of
 that unit's total spike count. With no spikes the column is zero. This is not a phase mean.
 
-Sources: Safavi et al. (2023), Eqs. (15), (17). -/
+Sources: Safavi et al. (2023), Eqs. (15), (17).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def analyticCouplingMatrix {S : Fin nu → Type*} [∀ j, Fintype (S j)]
     (L : (i : Fin nc) → (j : Fin nu) → S j → ℂ) : Matrix (Fin nc) (Fin nu) ℂ :=
   fun i j ↦ (∑ s, L i j s) / (Real.sqrt (Fintype.card (S j)) : ℂ)
@@ -69,13 +72,15 @@ noncomputable def analyticCouplingMatrix {S : Fin nu → Type*} [∀ j, Fintype 
 is its largest singular value, with the Euclidean norms on both coordinate spaces. Index `0`
 denotes the largest singular value; for a zero matrix (including empty sizes) the value is zero.
 
-Sources: Safavi et al. (2023), Eqs. (3), (18)–(19). -/
+Sources: Safavi et al. (2023), Eqs. (3), (18)–(19).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def generalizedPLV (C : Matrix (Fin nc) (Fin nu) ℂ) : ℝ :=
   C.toEuclideanLin.singularValues 0
 
 /-- The gPLV of any finite complex coupling matrix equals its Euclidean operator norm.
 
-Sources: Safavi et al. (2023), Eqs. (3), (18); operator-norm identity derived here. -/
+Sources: Safavi et al. (2023), Eqs. (3), (18); operator-norm identity derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_eq_opNorm (C : Matrix (Fin nc) (Fin nu) ℂ) :
     generalizedPLV C = ‖C.toEuclideanLin.toContinuousLinearMap‖ :=
   (MathlibExt.Analysis.InnerProductSpace.SingularValuePerturbation.opNorm_eq_singularValues_zero
@@ -84,14 +89,16 @@ theorem generalizedPLV_eq_opNorm (C : Matrix (Fin nc) (Fin nu) ℂ) :
 /-- With finite channel and unit sets, the dimension-normalized gPLV is the raw gPLV divided
 by `√(nc nu)`. It is zero for an empty dimension. Its unit bound requires phase-only couplings.
 
-Sources: Safavi et al. (2023), Materials and methods, “Optional normalization for gPLV”. -/
+Sources: Safavi et al. (2023), Materials and methods, “Optional normalization for gPLV”.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def normalizedPLV (C : Matrix (Fin nc) (Fin nu) ℂ) : ℝ :=
   generalizedPLV C / Real.sqrt ((nc : ℝ) * nu)
 
 /-- For any finite spike sample, including the empty sample, the complex phase mean has
 modulus at most one.
 
-Sources: Safavi et al. (2023), Eqs. (13), (16) and the dimension normalization of gPLV. -/
+Sources: Safavi et al. (2023), Eqs. (13), (16) and the dimension normalization of gPLV.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem norm_phaseLockingCoefficient_le_one {S : Type*} [Fintype S] (φ : S → ℝ) :
     ‖phaseLockingCoefficient φ‖ ≤ 1 := by
   rw [phaseLockingCoefficient, norm_div]
@@ -108,7 +115,8 @@ of spikes, the dimension-normalized gPLV of the phase-only matrix lies in `[0,1]
 sizes and silent units use the zero conventions of the two means. No bound on the raw
 analytic-signal gPLV is asserted.
 
-Sources: Safavi et al. (2023), Eq. (16) and the dimension normalization of gPLV. -/
+Sources: Safavi et al. (2023), Eq. (16) and the dimension normalization of gPLV.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem normalizedPLV_phaseCouplingMatrix_mem {S : Fin nu → Type*} [∀ j, Fintype (S j)]
     (φ : (i : Fin nc) → (j : Fin nu) → S j → ℝ) :
     normalizedPLV (phaseCouplingMatrix φ) ∈ Set.Icc (0 : ℝ) 1 := by
@@ -138,7 +146,8 @@ theorem normalizedPLV_phaseCouplingMatrix_mem {S : Fin nu → Type*} [∀ j, Fin
 /-- If the finite complex coupling matrix factors as a field pattern times a conjugate spike
 pattern, its gPLV is exactly the product of their Euclidean norms, including a zero factor.
 
-Sources: Safavi et al. (2023), Eqs. (18)–(19); exact separable case derived here. -/
+Sources: Safavi et al. (2023), Eqs. (18)–(19); exact separable case derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_separable (u : Fin nc → ℂ) (v : Fin nu → ℂ) :
     generalizedPLV (Matrix.vecMulVec u (star v)) = ‖toLp 2 u‖ * ‖toLp 2 v‖ := by
   rw [generalizedPLV_eq_opNorm]
@@ -151,7 +160,8 @@ theorem generalizedPLV_separable (u : Fin nc → ℂ) (v : Fin nu → ℂ) :
 modulus one attain normalized gPLV one. The factors need not have identical phases.
 
 Sources: Safavi et al. (2023), dimension normalization of gPLV (all-ones example);
-unit phase factors derived here. -/
+unit phase factors derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem normalizedPLV_separable_eq_one (hc : 0 < nc) (hu : 0 < nu)
     (u : Fin nc → ℂ) (v : Fin nu → ℂ) (hf : ∀ i, ‖u i‖ = 1) (hs : ∀ j, ‖v j‖ = 1) :
     normalizedPLV (Matrix.vecMulVec u (star v)) = 1 := by
@@ -163,7 +173,8 @@ theorem normalizedPLV_separable_eq_one (hc : 0 < nc) (hu : 0 < nu)
 /-- With one channel, gPLV is the root sum of squared moduli of the unit couplings. Different
 locking phases do not cancel, and the empty row has gPLV zero.
 
-Sources: Safavi et al. (2023), discussion of Fig. 3 and Eqs. (16)–(19); formula derived here. -/
+Sources: Safavi et al. (2023), discussion of Fig. 3 and Eqs. (16)–(19); formula derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_singleChannel (C : Matrix (Fin 1) (Fin nu) ℂ) :
     generalizedPLV C = Real.sqrt (∑ j, ‖C 0 j‖ ^ 2) := by
   have h : C = Matrix.vecMulVec (fun _ ↦ 1) (star (star (C 0))) := by
@@ -176,7 +187,8 @@ theorem generalizedPLV_singleChannel (C : Matrix (Fin 1) (Fin nu) ℂ) :
 /-- With one spiking unit, gPLV is the root sum of squared moduli of its channel couplings,
 including zero for an empty column.
 
-Sources: Safavi et al. (2023), Eqs. (16)–(19); one-unit formula derived here. -/
+Sources: Safavi et al. (2023), Eqs. (16)–(19); one-unit formula derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_singleUnit (C : Matrix (Fin nc) (Fin 1) ℂ) :
     generalizedPLV C = Real.sqrt (∑ i, ‖C i 0‖ ^ 2) := by
   have h : C = Matrix.vecMulVec (fun i ↦ C i 0) (star (fun _ ↦ (1 : ℂ))) := by
@@ -189,7 +201,8 @@ theorem generalizedPLV_singleUnit (C : Matrix (Fin nc) (Fin 1) ℂ) :
 /-- For one spiking unit and one LFP channel, the phase-only gPLV is the magnitude of the
 ordinary complex PLV of the given finite spike sample (zero if there are no spikes).
 
-Sources: Safavi et al. (2023), Eqs. (13), (16), (18); scalar reduction derived here. -/
+Sources: Safavi et al. (2023), Eqs. (13), (16), (18); scalar reduction derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_singlePair {S : Type*} [Fintype S] (φ : S → ℝ) :
     generalizedPLV (phaseCouplingMatrix (nc := 1) (nu := 1) (S := fun _ ↦ S)
       (fun _ _ ↦ φ)) = ‖phaseLockingCoefficient φ‖ := by
@@ -199,7 +212,8 @@ theorem generalizedPLV_singlePair {S : Type*} [Fintype S] (φ : S → ℝ) :
 /-- Multiplying a finite complex coupling matrix by a common scalar of modulus one does not
 change its gPLV.
 
-Sources: Safavi et al. (2023), Eqs. (16), (18); invariance under a phase shift derived here. -/
+Sources: Safavi et al. (2023), Eqs. (16), (18); invariance under a phase shift derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_phaseShift (C : Matrix (Fin nc) (Fin nu) ℂ) (z : ℂ) (hz : ‖z‖ = 1) :
     generalizedPLV (z • C) = generalizedPLV C := by
   simp [generalizedPLV_eq_opNorm, map_smul, norm_smul, hz]
@@ -207,7 +221,8 @@ theorem generalizedPLV_phaseShift (C : Matrix (Fin nc) (Fin nu) ℂ) (z : ℂ) (
 /-- Adding one real angle to every sampled phase leaves the phase-only gPLV unchanged, for
 any finite set of channels, units and spikes. This shifts the LFP phase reference itself.
 
-Sources: Safavi et al. (2023), Eqs. (16), (18); sample-level invariance derived here. -/
+Sources: Safavi et al. (2023), Eqs. (16), (18); sample-level invariance derived here.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem generalizedPLV_add_phase {S : Fin nu → Type*} [∀ j, Fintype (S j)]
     (φ : (i : Fin nc) → (j : Fin nu) → S j → ℝ) (θ : ℝ) :
     generalizedPLV (phaseCouplingMatrix (fun i j s ↦ θ + φ i j s)) =
@@ -223,7 +238,8 @@ theorem generalizedPLV_add_phase {S : Fin nu → Type*} [∀ j, Fintype (S j)]
 /-- Rotating both the LFP and spike patterns of a finite coupling mode by the same unit
 complex scalar leaves their conjugate outer product unchanged, for any common strength `d`.
 
-Sources: Safavi et al. (2023), Eq. (20). -/
+Sources: Safavi et al. (2023), Eq. (20).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem couplingMode_phaseRotation (d : ℝ) (u : Fin nc → ℂ) (v : Fin nu → ℂ)
     (z : ℂ) (hz : ‖z‖ = 1) :
     d • Matrix.vecMulVec (z • u) (star (z • v)) = d • Matrix.vecMulVec u (star v) := by
@@ -238,7 +254,8 @@ theorem couplingMode_phaseRotation (d : ℝ) (u : Fin nc → ℂ) (v : Fin nu �
 spike pattern the first unit eigenvector of `Cᴴ C` in a descending orthonormal eigenbasis.
 It need not be a unique choice when the top singular value is repeated.
 
-Sources: Safavi et al. (2023), Eq. (18). -/
+Sources: Safavi et al. (2023), Eq. (18).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def spikeVector [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) :
     EuclideanSpace ℂ (Fin nu) :=
   C.toEuclideanLin.isSymmetric_adjoint_comp_self.eigenvectorBasis finrank_euclideanSpace_fin 0
@@ -247,7 +264,8 @@ noncomputable def spikeVector [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) :
 where `v` is the chosen leading spike vector and `d₁` is gPLV. At zero coupling this
 formula returns zero rather than choosing a null-space singular vector.
 
-Sources: Safavi et al. (2023), Eq. (18). -/
+Sources: Safavi et al. (2023), Eq. (18).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def lfpVector [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) :
     EuclideanSpace ℂ (Fin nc) := (generalizedPLV C)⁻¹ • C.toEuclideanLin (spikeVector C)
 
@@ -255,7 +273,8 @@ noncomputable def lfpVector [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) :
 the chosen spike and LFP patterns have unit Euclidean norm and satisfy `C v = d₁ u` and
 `Cᴴ u = d₁ v`. No simplicity of the largest singular value is required.
 
-Sources: Safavi et al. (2023), Eqs. (18)–(19). -/
+Sources: Safavi et al. (2023), Eqs. (18)–(19).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem leadingMode_spec [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
     (hd : 0 < generalizedPLV C) :
     ‖spikeVector C‖ = 1 ∧ ‖lfpVector C‖ = 1 ∧
@@ -289,7 +308,8 @@ open scoped Matrix.Norms.Frobenius in
 `d₁ u₁ v₁ᴴ` has rank at most one and attains the least Frobenius error among all complex
 matrices of rank at most one. A tied leading singular value need not give a unique mode.
 
-Sources: Safavi et al. (2023), Eqs. (18)–(19), “Low rank decomposition”. -/
+Sources: Safavi et al. (2023), Eqs. (18)–(19), “Low rank decomposition”.
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem leadingMode_bestRankOne [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
     (hd : 0 < generalizedPLV C) :
     let P := Matrix.vecMulVec (⇑(generalizedPLV C • lfpVector C)) (star (⇑(spikeVector C)))
@@ -304,7 +324,8 @@ multiplied by `exp(-i Φ)`, where `Φ` is the argument of the sum of LFP-vector 
 the argument of the sum of spike-vector entries. `arg 0 = 0` totalizes a vanishing sum;
 such a sum carries no defined physical phase.
 
-Sources: Safavi et al. (2023), Eqs. (21)–(25) and the paragraph following Eq. (25). -/
+Sources: Safavi et al. (2023), Eqs. (21)–(25) and the paragraph following Eq. (25).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def complexGeneralizedPLV [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) : ℂ :=
   (generalizedPLV C : ℂ) * Complex.exp (Complex.I *
     ((Complex.arg (∑ j, spikeVector C j) - Complex.arg (∑ i, lfpVector C i) : ℝ) : ℂ))
@@ -312,7 +333,8 @@ noncomputable def complexGeneralizedPLV [NeZero nu] (C : Matrix (Fin nc) (Fin nu
 /-- For any finite coupling matrix with a positive number of units, the modulus of its
 complex gPLV is its raw gPLV, including at zero coupling or a zero vector sum.
 
-Sources: Safavi et al. (2023), paragraph following Eq. (25). -/
+Sources: Safavi et al. (2023), paragraph following Eq. (25).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem norm_complexGeneralizedPLV [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) :
     ‖complexGeneralizedPLV C‖ = generalizedPLV C := by
   have h : 0 ≤ generalizedPLV C := C.toEuclideanLin.singularValues_nonneg 0
@@ -324,14 +346,16 @@ squared singular values is `(1 + √(r/n))²`. Its statistical use assumes `n > 
 signals, the analytic-signal scaling and the no-coupling null. At `n = 0` real division is
 zero and the displayed expression is one, not a statistical cutoff.
 
-Sources: Safavi et al. (2023), Eqs. (29)–(33). -/
+Sources: Safavi et al. (2023), Eqs. (29)–(33).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 noncomputable def detectionEdge (r n : ℕ) : ℝ := (1 + Real.sqrt ((r : ℝ) / n)) ^ 2
 
 /-- At a positive unit count the strict gPLV cutoff `√(nu θ)` is equivalent to comparing
 `d₁²/nu` with the edge `θ = (1 + √(r/nu))²`, where `r` is the effective LFP rank. This is
 the algebraic threshold conversion, not an assertion of the null limit for arbitrary data.
 
-Sources: Safavi et al. (2023), Eqs. (30)–(33). -/
+Sources: Safavi et al. (2023), Eqs. (30)–(33).
+<https://doi.org/10.1371/journal.pcbi.1010983>. -/
 theorem detectionThreshold_lt_iff (C : Matrix (Fin nc) (Fin nu) ℂ) (r : ℕ) (hu : 0 < nu) :
     Real.sqrt ((nu : ℝ) * detectionEdge r nu) < generalizedPLV C ↔
       detectionEdge r nu < generalizedPLV C ^ 2 / nu := by

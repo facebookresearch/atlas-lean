@@ -33,7 +33,8 @@ private lemma frobenius_norm_sq_entries (A : Matrix (Fin m) (Fin n) ℂ) :
     ‖A‖ ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
   rw [frobenius_norm_def, ← Real.sqrt_eq_rpow, Real.sq_sqrt]
   · simp
-  · positivity
+  · exact Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
+      Real.rpow_nonneg (norm_nonneg (A i j)) _
 
 private lemma outer_residual (A : Matrix (Fin m) (Fin n) ℂ)
     (x : EuclideanSpace ℂ (Fin m)) (y : EuclideanSpace ℂ (Fin n)) :
@@ -60,6 +61,7 @@ private lemma outer_residual (A : Matrix (Fin m) (Fin n) ℂ)
   rw [hcross, EuclideanSpace.norm_sq_eq x, EuclideanSpace.norm_sq_eq y]
   simp only [map_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Finset.sum_mul]
+  simp only [Finset.mul_sum, map_sum]
 
 /-- For a finite rectangular complex matrix `A`, if `v` is a Euclidean unit vector and
 `‖A v‖` attains the Euclidean operator norm, `(A v) vᴴ` has rank at most one and minimizes
