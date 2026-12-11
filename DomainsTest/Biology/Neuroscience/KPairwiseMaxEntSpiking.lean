@@ -15,7 +15,8 @@ open Finset NeuralSpiking
 
 -- Silence is the only pattern when there are no cells, even for nonzero count potential.
 example (V : Fin 1 → ℝ) : kPairwiseLaw (n := 0) 0 0 V ∅ = 1 := by
-  simpa using sum_kPairwiseLaw (n := 0) 0 0 V
+  have hu : (univ : Finset (Pattern 0)) = {∅} := by decide
+  simpa only [hu, sum_singleton] using sum_kPairwiseLaw (n := 0) 0 0 V
 
 -- A two-cell recording with a single pair: the coupling enters once, not twice.
 example (u : ℝ) : pairwiseScore (n := 2) 0 (fun _ => u) univ = u := by
@@ -32,6 +33,12 @@ example {n : ℕ} (p : Pattern n → ℝ) (h : Fin n → ℝ) (J : CellPair n �
     (V : Fin (n + 1) → ℝ) (hc : countMass p = countMass (kPairwiseLaw h J V)) :
     p ∅ = kPairwiseLaw h J V ∅ := by
   simpa using congrFun hc 0
+
+-- Given that every other cell is silent, neither the pair terms nor their coefficients enter.
+example {n : ℕ} (i : Fin n) (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :
+    kPairwiseLaw h J V {i} / (kPairwiseLaw h J V {i} + kPairwiseLaw h J V ∅) =
+      Real.sigmoid (h i + V (spikeCount {i}) - V (spikeCount ∅)) := by
+  simpa using conditional_spike_probability h J V i ∅ (notMem_empty i)
 
 -- Both a field offset and a potential offset cancel, without setting the baseline V(0) to zero.
 example {n : ℕ} (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :

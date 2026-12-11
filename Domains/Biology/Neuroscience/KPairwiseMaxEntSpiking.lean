@@ -173,8 +173,9 @@ private theorem mean_countPotential (V : Fin (n + 1) → ℝ) {p q : Pattern n �
     ∑ s, p s * V (spikeCount s) = ∑ s, q s * V (spikeCount s) := by
   have expand (s : Pattern n) : V (spikeCount s) = ∑ k, if spikeCount s = k then V k else 0 :=
     (Fintype.sum_ite_eq _ V).symm
+  simp only [countMass] at hc
   simp only [expand, mean_indicators p (fun k s => spikeCount s = k) V,
-    mean_indicators q (fun k s => spikeCount s = k) V, ← countMass, hc]
+    mean_indicators q (fun k s => spikeCount s = k) V, hc]
 
 private theorem entropy_of_matching_score {α : Type*} [Fintype α] [Nonempty α] (z p : α → ℝ)
     (hp : ∀ s, 0 ≤ p s) (hs : ∑ s, p s = 1)
@@ -241,7 +242,7 @@ theorem kPairwiseLaw_affine_gauge (h : Fin n → ℝ) (J : CellPair n → ℝ) (
   simpa only [kPairwiseLaw, shift] using Real.softmax_add_const (fun t => -energy h J V t) b s
 
 /-- Fix `n`, real fields, real pair couplings and a real count potential. If `i` is not in the
-set `s` of firing cells among its neighbors, the conditional probability that `i` fires given
+set `s` of cells firing among the other `n − 1`, the conditional probability that `i` fires given
 all the other cells is `q(s∪{i}) / (q(s∪{i}) + q(s))`. It is the logistic function of `hᵢ`
 plus the couplings from `i` to cells in `s`, plus `V(|s|+1) − V(|s|)`. With `V = 0` this
 reduces to the pairwise effective field. The other cells' states are fixed, not marginalized.
@@ -261,7 +262,7 @@ theorem conditional_spike_probability (h : Fin n → ℝ) (J : CellPair n → �
         (if e.val.1 ∈ s ∧ e.val.2 ∈ s then J e else 0) + incident e := by
     have hne : e.val.1 ≠ e.val.2 := ne_of_lt e.property
     simp only [incident, mem_insert]
-    split_ifs <;> first | rfl | simp_all | grind
+    split_ifs <;> grind
   let d := h i + (∑ e, incident e) + V (spikeCount (insert i s)) - V (spikeCount s)
   have hd : energy h J V s - energy h J V (insert i s) = d := by
     simp only [energy, pairwiseScore, sum_insert hi, splitPair, sum_add_distrib, d]
