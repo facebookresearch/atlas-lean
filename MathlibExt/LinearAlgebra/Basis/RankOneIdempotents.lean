@@ -36,7 +36,7 @@ namespace Module.End
 field, its endomorphism space has a basis indexed by pairs of indices from $1$ to $n$ in which
 each basis element is idempotent and has one-dimensional range. For $n=0$ the basis is empty.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 17, p. 173](https://linear.axler.net/LADR4e.pdf#page=187), for a basis of
 diagonalizable endomorphisms over the real or complex numbers. The rank-one idempotent basis
 over an arbitrary field is derived here. -/
