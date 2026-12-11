@@ -15,8 +15,8 @@ $$
 
 ## Expansion
 
-Attach continuity of the smooth-coefficient transpose on the test-function space, needed for the distribution in Driver’s Definition 40.7, p. 850.
+Attach the extension by duality when the transpose acts sequentially continuously on compactly supported smooth tests (Dyatlov, §7.3, Theorem 7.15 and Remark 7.17, p. 85).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 40, Definition 40.7, printed p. 850, with the transpose from Lemma 40.4, p. 849.
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=37), December 1, 2026, Chapter 3, opening duality formula and its application to smooth-coefficient operators, p. 37; §7.3, Remark 7.17 and (7.24), p. 85 (extension when the transpose preserves tests); §9.1.1, Definition 9.1 and (9.1)–(9.3), p. 97 (mapping properties and transpose).

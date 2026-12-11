@@ -23,4 +23,4 @@ The derivatives act on the coefficient as well as the test function; no coeffici
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 40, Lemma 40.4, the defining display for the formal adjoint at the bottom of printed p. 849 (bilinear convention of Example 40.3).
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=97), December 1, 2026, §9.1.1, Definition 9.1 and (9.1)–(9.3), p. 97; §7.3, Definition 7.12 and Remark 7.13, p. 84 (bilinear transpose on test functions).
