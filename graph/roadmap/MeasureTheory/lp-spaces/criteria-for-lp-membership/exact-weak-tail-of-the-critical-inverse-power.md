@@ -7,11 +7,13 @@ $$
 \qquad \int_{B(0,1)} |f(x)|\,dx=+\infty.
 $$
 
-Thus the least constant $C$ in the weak $L^1$ bound $|\{|f|>\lambda\}|\le C/\lambda$ is exactly $\omega_n$, yet $f$ is not locally integrable at the origin. This witnesses the strict inclusion $L^1(\mathbb R^n)\subsetneq L^{1,\infty}(\mathbb R^n)$, where membership on the right means a finite such bound at every positive threshold.
+Thus the least constant $C$ in the weak $L^1$ bound $|\{|f|>\lambda\}|\le C/\lambda$ is exactly $\omega_n$, yet $f$ is not locally integrable at the origin. This witnesses the strict inclusion $L^1(\mathbb R^n)\subsetneq L^{1,\infty}(\mathbb R^n)$, where a measurable function $g$ belongs to the space on the right if one finite constant $C\ge0$ satisfies $|\{x:|g(x)|>\lambda\}|\le C/\lambda$ for all $\lambda>0$.
 
 ## Depends on
 
-- [Lebesgue measure on Euclidean spaces](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/README.md)
+- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): use Lebesgue volume on $\mathbb R^n$; $\omega_n$ denotes the volume of the open unit ball, not its surface area.
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): the strict threshold gives an open ball with its center removed for the chosen representative.
+- [Lebesgue integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md): the unit-ball integral is the nonnegative extended integral, which can equal $+\infty$.
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof sketch
@@ -26,10 +28,12 @@ For comparison, if $g\in L^1$, then integrating $\lambda\mathbf1_{\{|g|>\lambda\
 
 - [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): apply the dilation to the unit ball, with Jacobian determinant $r^n$.
 - [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): integrate the shell lower bounds and the superlevel indicator bound for an integrable function.
+- [Atomless measures have null singletons](../../measures/atomless-measures/null-singleton-class.md): since $n\ge1$, the origin is Lebesgue-null. Its removal changes neither the ball volume nor the integral.
+- [Integral of a constant on a set](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): integrate the constant lower bound on each dyadic shell. For the forward inclusion, integrating $\lambda\mathbf1_{\{|g|>\lambda\}}\le |g|$ gives the same constant $\|g\|_1$ for every threshold.
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§2.2, Definition 2.13 and Remarks 2.14(1–2), p. 40](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=43); [§1.1, Example 1.3, dyadic annulus test, p. 2](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=5).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§2.2, Definition 2.13 and Remarks 2.14(1–2), p. 40](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=43); [§1.1, Example 1.3, dyadic annulus test, p. 2](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=5). The notation $L^{1,\infty}$ is given in Remark 2.14(3) on the same page.
 
 ## Related topics
 
