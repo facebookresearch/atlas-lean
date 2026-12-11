@@ -1,6 +1,6 @@
 # Counting embeddings at infinite separable degree
 
-For a finite separable extension the number of embeddings equals the degree. At infinite degree that rule changes: first take the dimension of the separable part, then, if that dimension is infinite, take the cardinality of its power set. The embeddings here fix the base field and take values in an algebraic closure of their domain; they are not required to be automorphisms of the domain.
+Let $E/F$ be an algebraic extension, and let $\kappa$ be the dimension over $F$ of the subfield of elements of $E$ separable over $F$. The number of $F$-embeddings of $E$ into an algebraic closure of $E$ is $\kappa$ if $\kappa$ is finite and $2^\kappa$ if $\kappa$ is infinite. These embeddings need not be automorphisms of $E$.
 
 ## Statements
 
