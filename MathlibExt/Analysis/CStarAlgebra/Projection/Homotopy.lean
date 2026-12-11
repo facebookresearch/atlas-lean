@@ -213,39 +213,17 @@ theorem murrayVonNeumannEquivalent_of_path
     {A : Type u} [NonUnitalCStarAlgebra A]
     {p q : StarProjection A} (gamma : Path p q) :
     MurrayVonNeumannEquivalent p q := by
-  let S : Set (StarProjection A) :=
-    {r | MurrayVonNeumannEquivalent p r}
-  have hSOpen : IsOpen S := by
-    rw [Metric.isOpen_iff]
-    intro r hr
-    refine ⟨1, zero_lt_one, ?_⟩
-    intro s hs
-    have hsr : ‖(s : A) - (r : A)‖ < 1 := by
-      simpa [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm] using hs
-    exact murrayVonNeumannEquivalent_trans hr
-      (murrayVonNeumannEquivalent_symm
-        (murrayVonNeumannEquivalent_of_norm_sub_lt_one hsr))
-  have hSComplOpen : IsOpen Sᶜ := by
-    rw [Metric.isOpen_iff]
-    intro r hr
-    refine ⟨1, zero_lt_one, ?_⟩
-    intro s hs
-    have hsr : ‖(s : A) - (r : A)‖ < 1 := by
-      simpa [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm] using hs
-    intro hps
-    exact hr (murrayVonNeumannEquivalent_trans hps
-      (murrayVonNeumannEquivalent_of_norm_sub_lt_one hsr))
-  have hSClosed : IsClosed S := by
-    simpa only [compl_compl] using hSComplOpen.isClosed_compl
-  have hSClopen : IsClopen S := ⟨hSClosed, hSOpen⟩
-  have hRangeConnected : IsConnected (Set.range gamma) :=
-    isConnected_range gamma.continuous
-  have hMeet : (Set.range gamma ∩ S).Nonempty := by
-    refine ⟨p, ⟨?_, murrayVonNeumannEquivalent_refl p⟩⟩
-    exact ⟨0, gamma.source⟩
-  have hRange : Set.range gamma ⊆ S :=
-    hRangeConnected.isPreconnected.subset_isClopen hSClopen hMeet
-  exact hRange ⟨1, gamma.target⟩
+  refine (isConnected_range gamma.continuous).isPreconnected.induction₂
+    MurrayVonNeumannEquivalent ?_ ?_ ?_ gamma.source_mem_range gamma.target_mem_range
+  · intro x _
+    refine Metric.mem_nhdsWithin_iff.mpr ⟨1, zero_lt_one, ?_⟩
+    rintro y ⟨hy, _⟩
+    apply murrayVonNeumannEquivalent_of_norm_sub_lt_one
+    simpa [Subtype.dist_eq, dist_eq_norm] using (Metric.mem_ball'.mp hy)
+  · intro x y z _ _ _ hxy hyz
+    exact murrayVonNeumannEquivalent_trans hxy hyz
+  · intro x y _ _ hxy
+    exact murrayVonNeumannEquivalent_symm hxy
 
 end
 
