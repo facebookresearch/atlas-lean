@@ -10,3 +10,7 @@
 - [Tsum coeff single mul zpow](tsum-coeff-single-mul-zpow.md)
 - [Uniqueness of Laurent coefficients](eq-zero-of-tsum-eq-zero.md)
 - [Uniqueness of Laurent coefficients](ext-of-tsum-eq.md)
+
+## Calculus of Laurent expansions
+
+- [The derivative and a primitive of a Laurent series on an annulus](derivative-and-primitive-of-a-laurent-series-on-an-annulus.md)
