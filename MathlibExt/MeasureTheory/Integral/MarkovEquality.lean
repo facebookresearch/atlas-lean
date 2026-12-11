@@ -70,7 +70,10 @@ $\mu$-almost every $x$, where $\|h\|_1=\int_X |h|\,d\mu$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4A, proof of 4.1,
 p. 102 and Exercise 3, p. 106, https://measure.axler.net/; the characterization of equality
-in terms of the two absolute values is derived here. -/
+in terms of the two absolute values is derived here. Axler assumes a measurable real function
+(Definition 3.40, p. 95). The version for functions equal almost everywhere to a measurable
+representative is derived here; changing the representative preserves both the integral and the
+measures of the threshold sets. -/
 theorem markov_eq_iff_ae_abs_zero_or_eq {h : X → ℝ} (hi : Integrable h μ) {c : ℝ} (hc : 0 < c) :
     μ {x | c ≤ |h x|} = ENNReal.ofReal ((∫ x, |h x| ∂μ) / c) ↔ ∀ᵐ x ∂μ, |h x| = 0 ∨ |h x| = c := by
   have hset : {x | c ≤ |h x|} = {x | ENNReal.ofReal c ≤ ‖h x‖ₑ} := by
@@ -88,7 +91,10 @@ If $h:X\to\mathbb R$ is integrable for $\mu$ and $\|h\|_1=\int_X|h|\,d\mu>0$, th
 positive numbers $c$ such that $\mu\{x:|h(x)|\ge c\}=\|h\|_1/c$ contains at most one element.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4A, Exercise 3,
-p. 106, https://measure.axler.net/. -/
+p. 106, https://measure.axler.net/. Axler assumes a measurable real function (Definition 3.40,
+p. 95). The version for functions equal almost everywhere to a measurable representative is
+derived here; changing the representative preserves both the integral and the measures of the
+threshold sets. -/
 theorem subsingleton_markov_equality_thresholds {h : X → ℝ} (hi : Integrable h μ)
     (hn : 0 < ∫ x, |h x| ∂μ) :
     {c : ℝ | 0 < c ∧ μ {x | c ≤ |h x|} = ENNReal.ofReal ((∫ x, |h x| ∂μ) / c)}.Subsingleton := by
