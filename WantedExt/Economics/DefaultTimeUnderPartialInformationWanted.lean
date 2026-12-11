@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.BrownianMotion.Basic
+public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Process.Adapted
 
 /-! # Default time under partial information -/
@@ -52,11 +53,14 @@ private structure MarketModel (Ω : Type*) [m : MeasurableSpace Ω] (T : ℝ≥0
     StronglyMeasurable (fun ω => observedSign (reflectedBalance t.val ω))
   market : Filtration (ObservationTime T) m
 
-/-- **Default time under partial information.** Under the supplied risk-neutral probability
-measure `Q`, management's filtration on `[0,T]` satisfies the usual conditions: it is
-right-continuous and contains the `Q`-null sets. The normalized balance `X` is a standard
-Brownian motion started at zero `Q`-almost surely and is adapted to management's filtration.
-The Brownian path is indexed by all nonnegative times, even though observations stop at `T`.
+/-- **Default time under partial information.** Let `P` be the physical probability measure
+and `Q` a probability measure equivalent to `P` (absolute continuity in both directions).
+Each supplied discounted traded price is a martingale under `Q` in management's filtration
+`F` on `[0,T]`. These two market assumptions specify the role of `Q`; the path and filtration
+formulas do not use `P` or the traded prices. Management's filtration is right-continuous
+and contains the `Q`-null sets. The normalized balance `X` is a standard Brownian motion
+started at zero `Q`-almost surely and is adapted to `F`. The Brownian path is indexed by all
+nonnegative times, even though observations stop at `T`.
 
 For a positive parameter `α`, let `g(t)` be the supremum of the zero times of `X` up to and
 including `t`, and `g(t−)` its left limit (the supremum of `g(s)` over `s < t`). The distress
@@ -76,14 +80,17 @@ first zero time of `Y` strictly after distress, with the same empty-set conventi
 Source: U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, *Modeling credit risk with partial
 information*, Ann. Appl. Probab. 14 (2004), 1167–1178,
 <https://doi.org/10.1214/105051604000000251>. In the IMS electronic reprint arXiv:math/0407060v1,
-§§2.1–2.2 (pp. 3–4) give the normalized Brownian balance, last zero, distress and default;
-§3 (p. 5) gives the reflected balance, sign observation and completed right-continuous
-filtration. The explicit infinite-time convention and the least-filtration formulation
-spell out the definitions; the pathwise equality uses the strict post-distress domain
-of the default-time definition. -/
-public def_wanted defaultTimeUnderPartialInformation {Ω : Type*} [m : MeasurableSpace Ω]
-    (T : ℝ≥0) (Q : Measure Ω) [IsProbabilityMeasure Q]
+§2 (p. 3) specifies the equivalent martingale measure; §§2.1–2.2 (pp. 3–4) give the normalized
+Brownian balance, last zero, distress and strict default barrier. Section 3 (p. 5) gives the
+reflected balance, sign observation and completed right-continuous filtration. The source does
+not prove the explicit sign measurability, the least-filtration and inclusion clauses, or the
+strict reflected hitting-time identity with the all-path empty-infimum convention. -/
+public def_wanted defaultTimeUnderPartialInformation {Ω ι : Type*} [m : MeasurableSpace Ω]
+    (T : ℝ≥0) (P Q : Measure Ω) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    (_hEquivalent : Q ≪ P ∧ P ≪ Q)
     (F : Filtration (ObservationTime T) m) [F.IsComplete Q] [F.IsRightContinuous]
+    (discountedPrice : ι → ObservationTime T → Ω → ℝ)
+    (_hMartingale : ∀ i, Martingale (discountedPrice i) F Q)
     (X : ℝ≥0 → Ω → ℝ) (hBrownian : IsBrownianReal X Q)
     (hAdapt : Adapted F (fun t : ObservationTime T => X t.val)) (α : ℝ) (_hα : 0 < α) :
     { model : MarketModel Ω T //
