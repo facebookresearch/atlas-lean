@@ -2,7 +2,7 @@
 
 Consider a smooth planar equation $\dot x=f(x)+\varepsilon g(t,x,\varepsilon)$ with forcing period $T>0$. Suppose the unperturbed field has an annulus filled by nonconstant periodic orbits, with period function $P(x)$. A base point $a$ in the annulus is resonant when $mT=nP(a)$ for some positive integers $m,n$, which can be taken relatively prime. Put $L=mT$.
 
-At fixed forcing phase $t_0$, start at $x$ at elapsed time zero and solve with forcing argument $s+t_0$ at elapsed time $s$. If $X_{t_0}(L;x,\varepsilon)$ is the resulting position at elapsed time $L$, define
+Fix the forcing phase $t_0$. For initial states $x$ and parameters $\varepsilon$ near $(a,0)$ for which the solution exists through elapsed time $L$, start at $x$ and evaluate the forcing at $s+t_0$ at elapsed time $s$. If $X_{t_0}(L;x,\varepsilon)$ is the resulting position at elapsed time $L$, define
 
 $$\Delta(x,\varepsilon)=X_{t_0}(L;x,\varepsilon)-x.$$
 
@@ -12,7 +12,7 @@ This is the displacement on the fixed-phase section after $m$ forcing periods; i
 
 - [The Euclidean plane](../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
+- [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md): use the spatial component of the flow of the extended autonomous field $(\dot x,\dot\tau)=(f(x)+\varepsilon g(\tau,x,\varepsilon),1)$ on its domain, starting at $(x,t_0)$.
 - [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Sources

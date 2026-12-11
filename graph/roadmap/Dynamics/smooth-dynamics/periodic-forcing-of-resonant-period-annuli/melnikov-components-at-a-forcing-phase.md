@@ -8,13 +8,13 @@ With $B(s)=\det(w_s,G_s)/(\beta(s)\|w_s\|^2)$, the two components are
 
 $$M(t_0,a)=\int_0^{nP(a)} B(s)\,ds,\qquad N(t_0,a)=\int_0^{nP(a)}\left(\frac{w_s\cdot G_s}{\|w_s\|^2}-\alpha(s)B(s)\right)ds.$$
 
-The velocity never vanishes on the orbit and the transported basis is invertible, so $\beta(s)\ne0$. At resonance the upper integration limit equals $mT$. The two integrals are periodic in $t_0$ with forcing period $T$.
+Here the unnormalized moving frame is used. At the resonant base point the upper integration limit is $mT$.
 
 ## Depends on
 
 - [Return displacement over a common forcing and orbit period](resonant-fixed-time-displacement.md)
 - [Planar determinant for Hippocrates' lunes](../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md)
-- [Linear Solution Operator](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/linear-solution-operator.md)
+- [Fundamental matrix of a linear system](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix starts at the identity and is invertible; the flow transports $w_0$ to $w_s$, so the second transported vector has nonzero transverse coordinate.
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
