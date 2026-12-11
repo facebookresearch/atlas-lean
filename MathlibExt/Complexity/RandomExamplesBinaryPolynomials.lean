@@ -80,9 +80,10 @@ $(2^{|F|}-1)(1-2^{-d})^m$. Thus a consistent coefficient vector is unique except
 event; the bound concerns sample identification and not the time to solve the equations.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, proof of Theorem 6.36, p. 156; §6.6, Exercises 6.11 and 6.30, pp.
-165 and 167.
-This gives the uniform-example identification step, not the running time of the junta learner. -/
+May 2021 edition, Exercises 6.11 and 6.30(a), pp. 165 and 167, ask for the nonzero-value
+probability bound and high-probability identification of bounded-degree binary polynomials
+from random examples. The explicit failure probability for any supplied finite monomial
+catalogue is proved here; no learner runtime is asserted. -/
 theorem random_examples_binary_polynomials {n d m : ℕ} (F C : Finset (Finset (Fin n)))
     (target : C ⊆ F)
     (degree : ∀ S ∈ F, S.card ≤ d) :
