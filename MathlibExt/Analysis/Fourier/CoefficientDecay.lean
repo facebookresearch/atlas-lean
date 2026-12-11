@@ -9,6 +9,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -28,17 +29,8 @@ open Complex MeasureTheory intervalIntegral Set
 
 namespace FourierCoefficientDecay
 
-/-- **Fourier coefficients of a periodic primitive are $O(1/|n|)$.** Let $g:\mathbb R\to\mathbb C$
-be integrable and bounded on every bounded interval, and let $f:\mathbb R\to\mathbb C$ be
-$2\pi$-periodic with $f(x)=f(0)+\int_0^xg$ for every $x$. Write
-$c_n=\frac1{2\pi}\int_{-\pi}^{\pi}f(x)e^{-inx}\,dx$. Then there is $C>0$ with $|c_n|\le C/|n|$
-for every integer $n\ne0$.
-
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§11.8, Exercise 11.8.11, p. 207, for $g$ Riemann integrable on every interval; the statement
-assuming only integrability and boundedness on bounded intervals, and the proof, are derived
-here. -/
-theorem exists_norm_fourierCoeff_le {f g : ℝ → ℂ} (hper : Function.Periodic f (2 * Real.pi))
+/-- The coefficient bound for the expanded integral. -/
+private theorem exists_norm_integral_le {f g : ℝ → ℂ} (hper : Function.Periodic f (2 * Real.pi))
     (hint : ∀ a b, IntervalIntegrable g volume a b)
     (hbdd : ∀ a b, ∃ M, ∀ x ∈ Icc a b, ‖g x‖ ≤ M)
     (hf : ∀ x, f x = f 0 + ∫ t in (0 : ℝ)..x, g t) :
@@ -137,5 +129,41 @@ theorem exists_norm_fourierCoeff_le {f g : ℝ → ℂ} (hper : Function.Periodi
     rwa [show M * (Real.pi / |(n : ℝ)|) * Real.pi * |(n : ℝ)| = M * Real.pi * Real.pi by
       field_simp] at this
   nlinarith [hM]
+
+/-- Mathlib's Fourier coefficient on `[-π, π]` is the expanded integral. -/
+private theorem fourierCoeffOn_eq (f : ℝ → ℂ) (n : ℤ) :
+    fourierCoeffOn (neg_lt_self Real.pi_pos) f n = (1 / (2 * Real.pi) : ℂ) *
+      ∫ x in -Real.pi..Real.pi, f x * exp (-(n * x) * I) := by
+  rw [fourierCoeffOn_eq_integral]
+  simp only [real_smul, smul_eq_mul, ofReal_div, ofReal_one, ofReal_sub, ofReal_neg]
+  congr 1
+  · congr 1; ring
+  · apply intervalIntegral.integral_congr
+    intro x _
+    have : Fact (0 < Real.pi - -Real.pi) := ⟨by linarith [Real.pi_pos]⟩
+    change (fourier (-n) (x : AddCircle (Real.pi - -Real.pi)) : ℂ) * f x = f x * _
+    rw [fourier_coe_apply, mul_comm (exp _)]; congr 2
+    push_cast
+    field_simp [Real.pi_ne_zero]; ring
+
+/-- **Fourier coefficients of a periodic primitive are $O(1/|n|)$.** Let $g:\mathbb R\to\mathbb C$
+be integrable and bounded on every bounded interval, and let $f:\mathbb R\to\mathbb C$ be
+$2\pi$-periodic with $f(x)=f(0)+\int_0^xg$ for every $x$. Write
+$c_n=\frac1{2\pi}\int_{-\pi}^{\pi}f(x)e^{-inx}\,dx$, Mathlib's `fourierCoeffOn` on
+$[-\pi,\pi]$. Then there is $C>0$ with $|c_n|\le C/|n|$
+for every integer $n\ne0$.
+
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§11.8, Exercise 11.8.11, p. 207, for $g$ Riemann integrable on every interval; the statement
+assuming only integrability and boundedness on bounded intervals, and the proof, are derived
+here. -/
+theorem exists_norm_fourierCoeff_le {f g : ℝ → ℂ} (hper : Function.Periodic f (2 * Real.pi))
+    (hint : ∀ a b, IntervalIntegrable g volume a b)
+    (hbdd : ∀ a b, ∃ M, ∀ x ∈ Icc a b, ‖g x‖ ≤ M)
+    (hf : ∀ x, f x = f 0 + ∫ t in (0 : ℝ)..x, g t) :
+    ∃ C > 0, ∀ n : ℤ, n ≠ 0 →
+      ‖fourierCoeffOn (neg_lt_self Real.pi_pos) f n‖ ≤ C / |(n : ℝ)| := by
+  obtain ⟨C, hC, h⟩ := exists_norm_integral_le hper hint hbdd hf
+  exact ⟨C, hC, fun n hn ↦ by rw [fourierCoeffOn_eq]; exact h n hn⟩
 
 end FourierCoefficientDecay
