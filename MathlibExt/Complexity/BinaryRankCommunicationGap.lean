@@ -27,12 +27,9 @@ one third on each input has worst-case bit cost at least $n/4$. The shared seed 
 on a finite nonempty set. Thus a logarithmic bound in the binary rank cannot hold even with
 bounded error, let alone for exact deterministic computation.
 
-Source: A. Rao and A. Yehudayoff, [*Communication
-Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), 2016-02-22 author
-draft, Exercise 2.5, p. 44, asks for a deterministic separation using binary rank. Theorem
-5.6, p. 66, gives an inner-product communication lower bound under uniform inputs. The exact
-binary rank and the explicit $n/4$ public-coin bound at error $1/3$ for $n\ge8$ are proved
-here. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem binary_rank_communication_gap (n : ℕ) :
     (commMatrix (ZMod 2) (innerProduct n)).rank = n ∧
       ∀ {R : Type*} [Fintype R] [Nonempty R] (P : PublicCoinProtocol (Bits n) (Bits n) R),
