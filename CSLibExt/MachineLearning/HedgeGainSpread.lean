@@ -75,7 +75,10 @@ $\Gamma\sqrt{T\log(n)/2}$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.3.3, Corollary 18.3.9, p. 321, for the regret
-bound; the identity with the update on unshifted gains is proved here. -/
+bound; the identity with the update on unshifted gains is proved here.
+The proof in the book divides by a positive spread when it forms relative losses. The
+zero-spread and zero-horizon conventions and the same-distribution unshifted update are
+treated here. -/
 theorem gain_regret_of_round_spread {Γ : ℝ} (hΓ0 : 0 ≤ Γ) (gs : List (Fin n → ℝ))
     (hspread : ∀ g ∈ gs, ∀ i j, g i - g j ≤ Γ) (i : Fin n) :
     expertLoss i gs + algLoss (√(8 * log n / gs.length) / Γ)
