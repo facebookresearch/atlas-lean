@@ -213,6 +213,34 @@ private lemma deriv_clm_apply_const {g : ℝ → ℂ} {L : ℂ →L[ℝ] ℝ} {x
   have h := deriv_clm_apply (c := fun _ => L) (u := g) (differentiableAt_const L) hg
   simpa using h
 
+/-- Landau–Kolmogorov inequality for a real linear functional of a complex-valued
+function: if `f : ℝ → ℂ` is twice continuously differentiable with `‖f‖ ≤ M₀` and
+`‖f''‖ ≤ M₂` everywhere, and `L : ℂ →L[ℝ] ℝ` satisfies `|L z| ≤ ‖z‖` for all `z`,
+then `(L (f' x))² ≤ 2 * M₀ * M₂` for every `x`. -/
+private lemma landau_inequality_clm {f : ℝ → ℂ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
+    (hM₀ : ∀ x, ‖f x‖ ≤ M₀) (hM₂ : ∀ x, ‖deriv (deriv f) x‖ ≤ M₂)
+    {L : ℂ →L[ℝ] ℝ} (hL : ∀ z, |L z| ≤ ‖z‖) (x : ℝ) :
+    (L (deriv f x)) ^ 2 ≤ 2 * M₀ * M₂ := by
+  have hdiff : Differentiable ℝ f := hf.differentiable (by simp)
+  have hdiff' : Differentiable ℝ (deriv f) :=
+    (ContDiff.deriv' (show ContDiff ℝ (1 + 1) f from hf)).differentiable (by simp)
+  have hLf : ContDiff ℝ 2 (fun y => L (f y)) := L.contDiff.comp hf
+  -- The derivative of `L ∘ f` is `L ∘ f'`, and likewise for the second derivative.
+  have hderiv : deriv (fun y => L (f y)) = fun y => L (deriv f y) :=
+    funext fun y => deriv_clm_apply_const (hdiff y)
+  have hderiv2 : ∀ y, deriv (deriv fun z => L (f z)) y = L (deriv (deriv f) y) := by
+    intro y
+    rw [hderiv]
+    exact deriv_clm_apply_const (hdiff' y)
+  -- Bounds for `L ∘ f` and its second derivative.
+  have hM₀L : ∀ y, |L (f y)| ≤ M₀ := fun y => (hL (f y)).trans (hM₀ y)
+  have hM₂L : ∀ y, |deriv (deriv fun z => L (f z)) y| ≤ M₂ := by
+    intro y
+    rw [hderiv2 y]
+    exact (hL _).trans (hM₂ y)
+  have h := landau_inequality hLf hM₀L hM₂L x
+  rwa [hderiv] at h
+
 /-- **Landau–Kolmogorov inequality, complex-valued case** (constant `4`): if
 `f : ℝ → ℂ` is twice continuously differentiable with `‖f‖ ≤ M₀` and
 `‖f''‖ ≤ M₂` everywhere, then `‖f' x‖² ≤ 4 * M₀ * M₂` for every `x`. The
@@ -221,74 +249,10 @@ parts and adding. -/
 theorem landau_inequality_complex {f : ℝ → ℂ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, ‖f x‖ ≤ M₀) (hM₂ : ∀ x, ‖deriv (deriv f) x‖ ≤ M₂) (x : ℝ) :
     ‖deriv f x‖ ^ 2 ≤ 4 * M₀ * M₂ := by
-  have hdiff : Differentiable ℝ f := hf.differentiable (by simp)
-  have hdiff' : Differentiable ℝ (deriv f) :=
-    (ContDiff.deriv' (show ContDiff ℝ (1 + 1) f from hf)).differentiable (by simp)
-  -- The real and imaginary parts are twice continuously differentiable.
-  have hfre : ContDiff ℝ 2 (fun y => (f y).re) := by
-    have hcomp : ContDiff ℝ 2 (Complex.reCLM ∘ f) := Complex.reCLM.contDiff.comp hf
-    have hfun : (Complex.reCLM ∘ f) = fun y => (f y).re :=
-      funext fun y => Complex.reCLM_apply (f y)
-    rwa [hfun] at hcomp
-  have hfim : ContDiff ℝ 2 (fun y => (f y).im) := by
-    have hcomp : ContDiff ℝ 2 (Complex.imCLM ∘ f) := Complex.imCLM.contDiff.comp hf
-    have hfun : (Complex.imCLM ∘ f) = fun y => (f y).im :=
-      funext fun y => Complex.imCLM_apply (f y)
-    rwa [hfun] at hcomp
-  -- Derivatives of the parts are the parts of the derivatives, at every point.
-  have hderiv_re : ∀ y : ℝ, deriv (fun z => (f z).re) y = (deriv f y).re := by
-    intro y
-    have h := deriv_clm_apply_const (L := Complex.reCLM) (hdiff.differentiableAt (x := y))
-    have hfun : (fun z => Complex.reCLM (f z)) = fun z => (f z).re :=
-      funext fun z => Complex.reCLM_apply (f z)
-    rw [hfun] at h
-    simpa [Complex.reCLM_apply] using h
-  have hderiv_im : ∀ y : ℝ, deriv (fun z => (f z).im) y = (deriv f y).im := by
-    intro y
-    have h := deriv_clm_apply_const (L := Complex.imCLM) (hdiff.differentiableAt (x := y))
-    have hfun : (fun z => Complex.imCLM (f z)) = fun z => (f z).im :=
-      funext fun z => Complex.imCLM_apply (f z)
-    rw [hfun] at h
-    simpa [Complex.imCLM_apply] using h
-  have hderiv2_re : ∀ y : ℝ,
-      deriv (deriv (fun z => (f z).re)) y = (deriv (deriv f) y).re := by
-    intro y
-    have hfun : deriv (fun z => (f z).re) = fun z => (deriv f z).re :=
-      funext fun z => hderiv_re z
-    rw [hfun]
-    have h := deriv_clm_apply_const (L := Complex.reCLM) (hdiff'.differentiableAt (x := y))
-    have hfun₂ : (fun z => Complex.reCLM (deriv f z)) = fun z => (deriv f z).re :=
-      funext fun z => Complex.reCLM_apply (deriv f z)
-    rw [hfun₂] at h
-    simpa [Complex.reCLM_apply] using h
-  have hderiv2_im : ∀ y : ℝ,
-      deriv (deriv (fun z => (f z).im)) y = (deriv (deriv f) y).im := by
-    intro y
-    have hfun : deriv (fun z => (f z).im) = fun z => (deriv f z).im :=
-      funext fun z => hderiv_im z
-    rw [hfun]
-    have h := deriv_clm_apply_const (L := Complex.imCLM) (hdiff'.differentiableAt (x := y))
-    have hfun₂ : (fun z => Complex.imCLM (deriv f z)) = fun z => (deriv f z).im :=
-      funext fun z => Complex.imCLM_apply (deriv f z)
-    rw [hfun₂] at h
-    simpa [Complex.imCLM_apply] using h
-  -- Bounds for the parts.
-  have hM₀re : ∀ y, |(fun z => (f z).re) y| ≤ M₀ :=
-    fun y => (Complex.abs_re_le_norm (f y)).trans (hM₀ y)
-  have hM₀im : ∀ y, |(fun z => (f z).im) y| ≤ M₀ :=
-    fun y => (Complex.abs_im_le_norm (f y)).trans (hM₀ y)
-  have hM₂re : ∀ y, |deriv (deriv (fun z => (f z).re)) y| ≤ M₂ := by
-    intro y
-    rw [hderiv2_re y]
-    exact (Complex.abs_re_le_norm _).trans (hM₂ y)
-  have hM₂im : ∀ y, |deriv (deriv (fun z => (f z).im)) y| ≤ M₂ := by
-    intro y
-    rw [hderiv2_im y]
-    exact (Complex.abs_im_le_norm _).trans (hM₂ y)
-  have hre := landau_inequality hfre hM₀re hM₂re x
-  have him := landau_inequality hfim hM₀im hM₂im x
-  rw [hderiv_re x] at hre
-  rw [hderiv_im x] at him
+  have hre := landau_inequality_clm hf hM₀ hM₂ (L := Complex.reCLM) Complex.abs_re_le_norm x
+  have him := landau_inequality_clm hf hM₀ hM₂ (L := Complex.imCLM) Complex.abs_im_le_norm x
+  rw [Complex.reCLM_apply] at hre
+  rw [Complex.imCLM_apply] at him
   have hnorm : ‖deriv f x‖ ^ 2 = (deriv f x).re ^ 2 + (deriv f x).im ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
     ring

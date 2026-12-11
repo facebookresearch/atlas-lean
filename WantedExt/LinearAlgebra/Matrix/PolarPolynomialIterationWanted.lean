@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.Matrix.PolarClassicalQuinticConvergence
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialFixedPoints
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
@@ -80,18 +81,6 @@ public theorem_wanted oddPolarPolynomialEval_iterate_error (q : Polynomial ℝ) 
     let Y := (oddPolarPolynomialEval q)^[k] X
     let sₖ := fun i => (oddPolarScalarEval q)^[k] (s i)
     IsGreatest (range fun i => |1 - sₖ i|) ‖X.polarFactor - Y‖
-
-/-- With $p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with
-positive singular values in $(0,1]$ converges to the canonical polar factor. See *The Polar
-Express*, arXiv:2505.16932v5, §1.2, for the polynomial. Monotone convergence on $(0,1]$
-follows from $p(x)-x=x(1-x^2)(7-3x^2)/8$ and $p'(x)=15(1-x^2)^2/8$. -/
-public theorem_wanted tendsto_polarClassicalQuintic_iterate (X : Matrix (Fin m) (Fin n) ℝ)
-    (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
-    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hX : X = U * diagonal s * Vᵀ)
-    (hs : ∀ i, s i ∈ Ioc 0 1) :
-    Tendsto (fun k : ℕ => (oddPolarPolynomialEval polarClassicalQuintic)^[k] X) atTop
-      (𝓝 X.polarFactor)
-
 
 /-- The interval $(0,\sqrt 3)$ is sufficient, not necessary, for the scalar cubic iteration
 to converge to $1$. An initial $x>\sqrt 3$ with $x^3-3x-4=0$ maps to $-2$ and then to $1$.

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/SaturatedPlanarSubgraphErdosProblem1019Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f9cc95d71a509a3abb88f7a0797797b4c407de82171b952f07f5a02ce6f5536a", "rationale": "ATLAS-side docstring edit not in formal-math: the containsSaturatedPlanarGraph_holds docstring says that no refereed proof is published: the resolution is credited to Simonovits's thesis, cited on erdosproblems.com without a bibliographic entry, with an unrefereed forum proof and Lean formalizations (plby/lean-proofs Erdos1019.lean and C. Y. Ren's, each cited at a pinned commit), and it cites Simonovits's 1975 paper in full. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a5498e8e6f02a7bb5dd61546025cf23bf32a249420052899ffde0aced4d1c707"}
-  ]
-}
