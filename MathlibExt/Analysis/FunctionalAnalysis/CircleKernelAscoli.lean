@@ -13,8 +13,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.MetricSpace.Equicontinuity
-import Mathlib.Topology.UniformSpace.HeineCantor
+import Mathlib.Topology.MetricSpace.UniformConvergence
 
 /-!
 # Uniform compactness for integrals against a continuous kernel
@@ -78,24 +77,23 @@ theorem exists_uniform_subsequence_kernel_integrals {X Y Ω : Type*} [MetricSpac
       apply mem_closedBall_zero_iff.mpr
       exact (hnorm n (K.curry x)).trans (mul_le_mul_of_nonneg_left
         (K.curry.norm_coe_le_norm x) M.coe_nonneg)
-    · apply UniformEquicontinuous.equicontinuous
-      refine Metric.uniformEquicontinuous_iff.mpr fun ε hε => ?_
-      have huc := CompactSpace.uniformContinuous_of_continuous K.curry.continuous
-      obtain ⟨δ, hδ, hd⟩ := Metric.uniformContinuous_iff.mp huc (ε / (M + 1)) (by positivity)
-      refine ⟨δ, hδ, fun x y hxy f => ?_⟩
-      obtain ⟨n, hn⟩ := f.2
-      rw [← hn]
-      have hlt := (lt_div_iff₀ (by positivity : 0 < (M : ℝ) + 1)).mp (hd hxy)
-      exact ((hlip n).dist_le_mul (K.curry x) (K.curry y)).trans_lt (by
-        nlinarith [show 0 ≤ dist (K.curry x) (K.curry y) from dist_nonneg])
+    · have hL := (LipschitzWith.uniformEquicontinuous L M hlip).equicontinuous
+      have hF : Equicontinuous (fun n x => F n x) :=
+        equicontinuous_iff_continuous.mpr
+          ((equicontinuous_iff_continuous.mp hL).comp K.curry.continuous)
+      choose idx hidx using (fun v : range F => v.2)
+      simpa only [Function.comp_def, hidx] using hF.comp idx
   obtain ⟨g, _, φ, hφ, hg⟩ := hcomp.tendsto_subseq (fun n => subset_closure (mem_range_self n))
   exact ⟨g.toContinuousMap, φ, hφ, BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp hg⟩
 
-/-- **Uniform subsequences of arc-length kernel integrals on the unit circle.**
-Let a continuous kernel depend on a point of the closed unit disk and a point of the unit circle.
-Integrating it along a circle parametrization against a uniformly bounded sequence of continuous
-complex functions yields a subsequence converging uniformly on the disk to a continuous function.
-The parameter ranges from zero to one and arc length weights its differential by the path speed.
+/-- **Uniform subsequences of speed-weighted circle kernel integrals.**
+Let $\gamma$ be a continuous circle-valued path with integrable speed $|\gamma'|$ on $[0,1]$.
+Given a continuous kernel $K$ on the closed disk times the circle and uniformly bounded continuous
+complex functions $f_n$ on the circle, the functions
+$$F_n(z)=\int_0^1 f_n(\gamma(t))K(z,\gamma(t))|\gamma'(t)|\,dt$$
+have a subsequence converging uniformly on the closed disk to a continuous function. For Lebl's
+piecewise smooth parametrizations this is an arc-length integral. For a general continuous path,
+integrable speed alone does not guarantee that it gives the geometric arc-length integral.
 
 Source: Posed as an exercise in Jiří Lebl,
 [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.6,
