@@ -7,10 +7,10 @@ For the beam with two free ends, zero is a spatial eigenvalue of multiplicity tw
 - [Spatial modes with like beam ends](spatial-modes-with-like-beam-ends.md)
 - [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 
-## Proof depends on
+## Expansion
 
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $X^{(4)}=0$ makes the third derivative constant; the free-end conditions then force both the third and second derivatives to vanish throughout the interval.
+Attach a proof of the double free/free zero mode stated on p. 139 and of the clamped positivity stated without proof on p. 138.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=149), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2.2, Example 4.2.8, positivity for the clamped problem on p. 138 and the double zero eigenvalue and its two eigenfunctions at the end of the example on p. 139.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=149), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2.2, Example 4.2.8, positivity for the clamped problem on p. 138 and the double zero eigenvalue and its two eigenfunctions at the end of the example on p. 139. The clamped positivity proof is omitted, and the free/free zero eigenspace is stated without the integration calculation.
