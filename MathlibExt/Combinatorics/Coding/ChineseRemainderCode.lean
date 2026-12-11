@@ -18,9 +18,11 @@ import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 /-!
 # Distance of the Chinese remainder code
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.17, pp. 107–108.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.17, pp. 107–108. For increasing primes and $1\le
+k<n$ the exercise asks for a product bound and a Hamming separation bound. Here both are
+proved, also allowing $k=n$ and the vacuous distinct-message case $k=0$.
 -/
 
 @[expose] public section
