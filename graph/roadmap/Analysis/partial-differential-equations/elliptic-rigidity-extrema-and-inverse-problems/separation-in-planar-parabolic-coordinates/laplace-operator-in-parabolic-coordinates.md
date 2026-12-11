@@ -4,7 +4,7 @@ Write $v=u\circ\Phi$ for a twice continuously differentiable planar function and
 
 $$ds^2=(\sigma^2+\tau^2)(d\sigma^2+d\tau^2),\qquad (\Delta u)\circ\Phi=\frac{v_{\sigma\sigma}+v_{\tau\tau}}{\sigma^2+\tau^2}.$$
 
-Thus the pullback of a harmonic function satisfies the flat Laplace equation in the two coordinate variables on a regular patch.
+Thus the pullback of a harmonic function (one with $\Delta u=0$) satisfies the flat Laplace equation in the two coordinate variables on a regular patch.
 
 ## Depends on
 
@@ -15,8 +15,12 @@ Thus the pullback of a harmonic function satisfies the flat Laplace equation in 
 
 ## Proof depends on
 
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the coordinate derivatives are $(\tau,\sigma)$ and $(\sigma,-\tau)$, orthogonal with the same squared norm. The first-derivative terms in the second-order trace cancel since both components of $\Phi$ are harmonic in $(\sigma,\tau)$.
+- [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the columns of $D\Phi$ are $(\tau,\sigma)$ and $(\sigma,-\tau)$. Their Gram matrix is $g=(\sigma^2+\tau^2)I$, so the line element is conformal and on the regular patch $\sqrt{\det g}\,g^{-1}=I$.
+
+## Expansion
+
+Attach Ivrii’s metric-coordinate Laplacian formula (6.3.9), §6.3.3, p. 223, specialized to this conformal two-dimensional metric to obtain (6.3.15).
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=235), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.3.4, (6.3.13)–(6.3.15), pp. 224–225; §8.A.2, (8.A.5), p. 277.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=235), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.3.3, general coordinate formula (6.3.9), p. 223; §6.3.4, (6.3.13)–(6.3.15), pp. 224–225; §8.A.2, (8.A.5), p. 277.
