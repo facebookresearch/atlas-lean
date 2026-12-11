@@ -45,9 +45,8 @@ mean old error over simultaneous group translates of that input. Consequently it
 constant along each orbit, with no assumption that different orbits have the same error.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 3, definitions and Theorem 3.3, pp. 48–49.
-The draft defines average and worst-case error. This is the finite symmetry construction. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem protocol_orbit_symmetrization {X Y G R : Type*} [Group G] [Fintype G] [MulAction G X]
     [MulAction G Y] [Fintype R] [Nonempty R] (f : X → Y → Bool)
     (invariant : ∀ (g : G) x y, f (g • x) (g • y) = f x y) (p : PublicCoinProtocol X Y R) :
