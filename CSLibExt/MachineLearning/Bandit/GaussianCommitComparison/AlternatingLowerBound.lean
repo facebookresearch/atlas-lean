@@ -18,7 +18,7 @@ public import Mathlib.Topology.Order.LiminfLimsup
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann,
 [*On Explore-Then-Commit Strategies*](https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf),
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §3, Theorem 4.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §3, Theorem 4 (p. 5).
 -/
 
 @[expose] public section
@@ -202,10 +202,11 @@ $\mu\in\mathbb R^2$, equal means included, and every real $p>0$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann,
 [*On Explore-Then-Commit Strategies*](https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf),
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §2, equation (3) (states it
-for one strategy, with $S=H=\mathbb R^2$, regret $R_\mu^\pi(T)$ as in equation (1) of §1, which
-sums the means of the pulled arms in place of the rewards, and an ETC stopping time that depends
-on the horizon $T$); the dependence on the horizon is the family $X$ here. -/
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §§1–2 (pp. 1–3):
+uniform efficiency in §2, equation (3), is stated for one strategy with $S=H=\mathbb R^2$, using
+regret $R_\mu^\pi(T)$ as in §1, equation (1), which sums the means of the pulled arms in place of
+the rewards. The source allows the ETC stopping time to depend on the horizon $T$; this dependence
+is represented by the family $X$ here. -/
 def UniformlyEfficient (X : ∀ T, AlternatingExperiment T) : Prop :=
   ∀ (μ : Fin 2 → ℝ) (p : ℝ), 0 < p →
     (fun T ↦ regret (gaussianArms μ) (X T).policy T) =o[atTop] fun T ↦ (T:ℝ)^p
@@ -292,9 +293,12 @@ conventions $\log0=0$ and $x/0=0$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann,
 [*On Explore-Then-Commit Strategies*](https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf),
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §3, Theorem 4 (states it for
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §3, Theorem 4 (p. 5), for
 an ETC strategy uniformly efficient on $H=\mathbb R^2$, with time steps $t=1,\dots,T$ and arms $1$
-and $2$, for every $\mu\in H$); the case $\mu_0=\mu_1$ is not covered here. -/
+and $2$. The paper presents the strategy as a stopping time and decision on the rewards-only
+filtration (§2, pp. 1–3); the class here uses an explicit policy on arm–reward histories and
+requires it to follow the rule almost surely under each Gaussian instance during the first $T$
+rounds. The case $\mu_0=\mu_1$ is not covered here. -/
 theorem le_liminf_regret_alternatingCommit_div_log (X : ∀ T, AlternatingExperiment T)
     (hX : UniformlyEfficient X) (μ : Fin 2 → ℝ) (hgap : μ 0 ≠ μ 1) :
     ENNReal.ofReal (4/|μ 0-μ 1|) ≤ liminf
