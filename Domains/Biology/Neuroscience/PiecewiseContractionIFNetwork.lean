@@ -116,7 +116,7 @@ def Network.step (h : List (Fin N → Bool)) (b : Fin N → Bool) (x : Fin N →
 for each prescribed pattern, in chronological order (the most recent bit vector is the head).
 
 Sources: Cessac and Viéville (2008), Eqs. (25)–(26), doi:10.3389/neuro.10.002.2008. -/
-def Network.branch : List (Fin N → Bool) → (Fin N → ℝ) → Fin N → ℝ
+def Network.branch (D : Network N) : List (Fin N → Bool) → (Fin N → ℝ) → Fin N → ℝ
   | [], x => x
   | b :: h, x => D.step h b (D.branch h x)
 
@@ -125,12 +125,12 @@ then update with that actual pattern. The pair after `n` steps is the realized r
 recent first) and the voltage at time `n`.
 
 Sources: Cessac and Viéville (2008), Eqs. (10), (20), (27), doi:10.3389/neuro.10.002.2008. -/
-def Network.run (x : Fin N → ℝ) : ℕ → List (Fin N → Bool) × (Fin N → ℝ)
+def Network.run (D : Network N) (x : Fin N → ℝ) : ℕ → List (Fin N → Bool) × (Fin N → ℝ)
   | 0 => ([], x)
   | n + 1 =>
-    let (h, v) := D.run x n
-    let b := firing D.θ v
-    (b :: h, D.step h b v)
+    let r := D.run x n
+    let b := firing D.θ r.2
+    (b :: r.1, D.step r.1 b r.2)
 
 /-- The voltage reached in `n` steps from any initial state equals its branch evaluated at
 that state for the raster actually generated during those `n` steps.
@@ -146,7 +146,7 @@ theorem Network.run_eq_branch (x : Fin N → ℝ) (n : ℕ) :
 the old atom to points whose branch voltage realizes exactly that pattern at the threshold.
 
 Sources: Cessac and Viéville (2008), Eqs. (9), (28), doi:10.3389/neuro.10.002.2008. -/
-def Network.atom (lo hi : ℝ) : List (Fin N → Bool) → Set (Fin N → ℝ)
+def Network.atom (D : Network N) (lo hi : ℝ) : List (Fin N → Bool) → Set (Fin N → ℝ)
   | [] => Icc (fun _ => lo) (fun _ => hi)
   | b :: h => D.atom lo hi h ∩ {x | firing D.θ (D.branch h x) = b}
 
@@ -172,7 +172,8 @@ theorem Network.mem_atom_iff (lo hi : ℝ) (h : List (Fin N → Bool)) (x : Fin 
 /-- If each threshold-selected step preserves the voltage box for every past history, then
 the box is compact and every finite-time flow takes the box into itself.
 
-Sources: Cessac and Viéville (2008), §2 (phase space) and Eq. (27), doi:10.3389/neuro.10.002.2008. -/
+Sources: Cessac and Viéville (2008), §2 (phase space) and Eq. (27),
+doi:10.3389/neuro.10.002.2008. -/
 theorem Network.compact_invariant_box (lo hi : ℝ)
     (hstep : ∀ h, MapsTo (fun x => D.step h (firing D.θ x) x)
       (Icc (fun _ => lo) (fun _ => hi)) (Icc (fun _ => lo) (fun _ => hi))) :
@@ -188,7 +189,7 @@ theorem Network.compact_invariant_box (lo hi : ℝ)
 starting with one for the empty prefix. Any spike of `k` contributes a zero factor.
 
 Sources: Cessac and Viéville (2008), Eq. (25), Proposition 1, doi:10.3389/neuro.10.002.2008. -/
-def Network.gain : List (Fin N → Bool) → Fin N → ℝ
+def Network.gain (D : Network N) : List (Fin N → Bool) → Fin N → ℝ
   | [], _ => 1
   | b :: h, k => D.factor h b k * D.gain h k
 
@@ -200,14 +201,17 @@ theorem Network.branch_affine (h : List (Fin N → Bool)) (x : Fin N → ℝ) (k
     D.branch h x k = D.gain h k * x k + D.branch h 0 k := by
   induction h with
   | nil => simp [Network.branch, Network.gain]
-  | cons b h ih => simp only [Network.branch, Network.step, Network.gain]; rw [ih]; ring
+  | cons b h ih =>
+    simp only [Network.branch, Network.step, Network.gain]
+    rw [ih]
+    ring
 
 /-- The raster prefix of length `n` records `ω(0), …, ω(n-1)` in reverse chronological order.
 
 Sources: Cessac and Viéville (2008), §2 (raster plot), doi:10.3389/neuro.10.002.2008. -/
-def prefix (ω : ℕ → Fin N → Bool) : ℕ → List (Fin N → Bool)
+def rasterPrefix (ω : ℕ → Fin N → Bool) : ℕ → List (Fin N → Bool)
   | 0 => []
-  | n + 1 => ω n :: prefix ω n
+  | n + 1 => ω n :: rasterPrefix ω n
 
 /-- For any raster `ω`, the eigenvalue of its `n`-step diagonal branch in direction `k` is
 the product over `s < n` of the leak attenuation on the prefix through `s`, or zero if `k`
@@ -215,26 +219,26 @@ fires at any of these times. The empty product is one.
 
 Sources: Cessac and Viéville (2008), Proposition 1, doi:10.3389/neuro.10.002.2008. -/
 theorem Network.gain_eq_prod (ω : ℕ → Fin N → Bool) (n : ℕ) (k : Fin N) :
-    D.gain (prefix ω n) k = ∏ s ∈ Finset.range n, D.factor (prefix ω s) (ω s) k := by
+    D.gain (rasterPrefix ω n) k = ∏ s ∈ Finset.range n, D.factor (rasterPrefix ω s) (ω s) k := by
   induction n with
-  | zero => simp [prefix, Network.gain]
-  | succ n ih => simp [prefix, Network.gain, Finset.prod_range_succ, ih, mul_comm]
+  | zero => simp [rasterPrefix, Network.gain]
+  | succ n ih => simp [rasterPrefix, Network.gain, Finset.prod_range_succ, ih, mul_comm]
 
 /-- For any raster `ω`, the intercept in coordinate `k` after `n` steps sums each earlier
 integrated input multiplied by the factors of all strictly later steps before `n`.
 
 Sources: Cessac and Viéville (2008), Eq. (25), doi:10.3389/neuro.10.002.2008. -/
 theorem Network.branch_zero_eq_sum (ω : ℕ → Fin N → Bool) (n : ℕ) (k : Fin N) :
-    D.branch (prefix ω n) 0 k = ∑ m ∈ Finset.range n, D.input (prefix ω (m + 1)) k *
-      ∏ s ∈ Finset.Ico (m + 1) n, D.factor (prefix ω s) (ω s) k := by
+    D.branch (rasterPrefix ω n) 0 k = ∑ m ∈ Finset.range n, D.input (rasterPrefix ω (m + 1)) k *
+      ∏ s ∈ Finset.Ico (m + 1) n, D.factor (rasterPrefix ω s) (ω s) k := by
   induction n with
-  | zero => simp [prefix, Network.branch]
+  | zero => simp [rasterPrefix, Network.branch]
   | succ n ih =>
     rw [Finset.sum_range_succ]
     simp only [Finset.Ico_self, Finset.prod_empty, mul_one]
-    change D.factor (prefix ω n) (ω n) k * D.branch (prefix ω n) 0 k + _ = _
+    change D.factor (rasterPrefix ω n) (ω n) k * D.branch (rasterPrefix ω n) 0 k + _ = _
     rw [ih, Finset.mul_sum]
-    apply congrArg (· + D.input (prefix ω (n + 1)) k)
+    apply congrArg (· + D.input (rasterPrefix ω (n + 1)) k)
     apply Finset.sum_congr rfl
     intro m hm
     rw [Finset.prod_Ico_succ_top (Finset.mem_range.mp hm)]
@@ -256,7 +260,7 @@ theorem Network.hasFDerivAt_branch (h : List (Fin N → Bool)) (x : Fin N → �
   have he : D.branch h = fun y => D.jacobian h y + D.branch h 0 := by
     funext y k
     exact D.branch_affine h y k
-  conv_lhs => rw [he]
+  rw [he]
   exact (D.jacobian h).hasFDerivAt.add_const _
 
 /-- For any firing history, each coordinate unit vector is an eigenvector of the branch
@@ -264,7 +268,7 @@ Jacobian with eigenvalue the product of that coordinate's masked attenuations.
 
 Sources: Cessac and Viéville (2008), Proposition 1, doi:10.3389/neuro.10.002.2008. -/
 theorem Network.hasEigenvector_jacobian (h : List (Fin N → Bool)) (k : Fin N) :
-    (D.jacobian h).toLinearMap.HasEigenvector (D.gain h k) (Pi.single k 1) := by
+    Module.End.HasEigenvector (D.jacobian h).toLinearMap (D.gain h k) (Pi.single k 1) := by
   constructor
   · apply Module.End.mem_eigenspace_iff.mpr
     ext j
@@ -295,7 +299,8 @@ private theorem gain_bounds (h : List (Fin N → Bool)) (k : Fin N) :
 /-- On a nonempty prefix `h`, every diagonal multiplier is between zero and `K^(length h)`,
 and this bound is strictly less than one, with `K = exp(-1/τ)` and positive leak time `τ`.
 
-Sources: Cessac and Viéville (2008), Eqs. (18), (23), Proposition 1, doi:10.3389/neuro.10.002.2008. -/
+Sources: Cessac and Viéville (2008), Eqs. (18), (23), Proposition 1,
+doi:10.3389/neuro.10.002.2008. -/
 theorem Network.gain_lt_one (h : List (Fin N → Bool)) (hh : h ≠ []) (k : Fin N) :
     0 ≤ D.gain h k ∧ D.gain h k ≤ Real.exp (-D.τ⁻¹) ^ h.length ∧
       Real.exp (-D.τ⁻¹) ^ h.length < 1 := by
@@ -306,7 +311,8 @@ theorem Network.gain_lt_one (h : List (Fin N → Bool)) (hh : h ≠ []) (k : Fin
 in the sup metric with constant `exp(-1/τ)^n`. The bound is uniform over the prefix, not
 across different atoms; the empty prefix gives the identity bound.
 
-Sources: Cessac and Viéville (2008), Proposition 1 and Corollary 2, doi:10.3389/neuro.10.002.2008. -/
+Sources: Cessac and Viéville (2008), Proposition 1 and Corollary 2,
+doi:10.3389/neuro.10.002.2008. -/
 theorem Network.dist_run_le_on_atom (lo hi : ℝ) (h : List (Fin N → Bool))
     {x y : Fin N → ℝ} (hx : x ∈ D.atom lo hi h) (hy : y ∈ D.atom lo hi h) :
     dist (D.run x h.length).2 (D.run y h.length).2 ≤ Real.exp (-D.τ⁻¹) ^ h.length * dist x y := by
@@ -344,6 +350,7 @@ theorem Network.convex_atom (lo hi : ℝ) (h : List (Fin N → Bool)) : Convex �
   induction h with
   | nil => exact convex_Icc _ _
   | cons b h ih =>
+    rw [Network.atom]
     apply ih.inter
     intro x hx y hy a c ha hc hac
     have hm : D.branch h (a • x + c • y) = a • D.branch h x + c • D.branch h y := by
@@ -401,7 +408,7 @@ steps `0,…,t` along the indicated raster, each coefficient using only its own 
 
 Sources: Cessac and Viéville (2008), Proposition 2(2), doi:10.3389/neuro.10.002.2008. -/
 def Network.meanLog (ω : ℕ → Fin N → Bool) (k : Fin N) (t : ℕ) : ℝ :=
-  (∑ s ∈ Finset.range (t + 1), Real.log (D.gamma (prefix ω (s + 1)) k)) / (t + 1 : ℝ)
+  (∑ s ∈ Finset.range (t + 1), Real.log (D.gamma (rasterPrefix ω (s + 1)) k)) / (t + 1 : ℝ)
 
 /-- If `k` never fires along `ω`, its finite-time normalized log Jacobian multiplier is exactly
 the mean of the one-step log attenuations, including at time zero.
@@ -409,7 +416,7 @@ the mean of the one-step log attenuations, including at time zero.
 Sources: Cessac and Viéville (2008), Proposition 2(2), doi:10.3389/neuro.10.002.2008. -/
 theorem Network.log_gain_of_silent (ω : ℕ → Fin N → Bool) (k : Fin N)
     (hs : ∀ s, ω s k = false) (t : ℕ) :
-    Real.log (D.gain (prefix ω (t + 1)) k) / (t + 1 : ℝ) = D.meanLog ω k t := by
+    Real.log (D.gain (rasterPrefix ω (t + 1)) k) / (t + 1 : ℝ) = D.meanLog ω k t := by
   simp only [Network.gain_eq_prod, Network.factor, hs, Bool.false_eq_true, if_false]
   rw [Real.log_prod fun s _ => (D.gamma_bounds _ k).1.ne']
   rfl
@@ -419,11 +426,12 @@ log Jacobian multipliers, then `liminf meanLog ≤ λ ≤ limsup meanLog ≤ log
 Extended reals allow divergence to negative infinity; no existence of an ordinary limit is
 assumed. In particular the bound holds for the directional Lyapunov exponent when it exists.
 
-Sources: Cessac and Viéville (2008), Eqs. (15), (23), Proposition 2(2), doi:10.3389/neuro.10.002.2008. -/
+Sources: Cessac and Viéville (2008), Eqs. (15), (23), Proposition 2(2),
+doi:10.3389/neuro.10.002.2008. -/
 theorem Network.silent_exponent_bounds (ω : ℕ → Fin N → Bool) (k : Fin N)
     (hs : ∀ s, ω s k = false) {l : EReal}
     (hl : MapClusterPt l atTop (fun t : ℕ =>
-      ((Real.log (D.gain (prefix ω (t + 1)) k) / (t + 1 : ℝ) : ℝ) : EReal))) :
+      ((Real.log (D.gain (rasterPrefix ω (t + 1)) k) / (t + 1 : ℝ) : ℝ) : EReal))) :
     liminf (fun t => (D.meanLog ω k t : EReal)) atTop ≤ l ∧
       l ≤ limsup (fun t => (D.meanLog ω k t : EReal)) atTop ∧
       limsup (fun t => (D.meanLog ω k t : EReal)) atTop ≤ (Real.log (Real.exp (-D.τ⁻¹)) : EReal) ∧
@@ -435,7 +443,7 @@ theorem Network.silent_exponent_bounds (ω : ℕ → Fin N → Bool) (k : Fin N)
   · apply EReal.coe_le_coe
     apply (div_le_iff₀ (by positivity : 0 < (t + 1 : ℝ))).2
     have hsum := Finset.sum_le_sum (s := Finset.range (t + 1)) fun s _ =>
-      Real.log_le_log (D.gamma_bounds (prefix ω (s + 1)) k).1 (D.gamma_bounds _ _).2.1
+      Real.log_le_log (D.gamma_bounds (rasterPrefix ω (s + 1)) k).1 (D.gamma_bounds _ _).2.1
     simpa [mul_comm] using hsum
 
 end

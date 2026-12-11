@@ -34,7 +34,8 @@ example : (passive.run (fun _ => 1) 1).2 0 = 0 := by
 -- Half threshold is on the other branch. Its attenuation is the integrated leak, not zero.
 example : (passive.run (fun _ => 1 / 2) 1).2 0 = Real.exp (-1) * (1 / 2) := by
   have hs : ¬(1 : ℝ) ≤ 1 / 2 := by norm_num
-  simp [Network.run, Network.step, Network.factor, Network.gamma, Network.input, firing, passive, hs]
+  simp [Network.run, Network.step, Network.factor, Network.gamma, Network.input, firing,
+    passive, hs]
 
 -- The all-spike atom is genuinely realized in the closed box, so its image is not empty.
 example : (fun x => (passive.run x 1).2) '' passive.atom 0 2 [fun _ => true] = {0} := by
