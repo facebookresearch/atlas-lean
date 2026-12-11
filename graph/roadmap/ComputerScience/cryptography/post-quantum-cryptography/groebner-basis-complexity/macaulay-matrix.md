@@ -9,13 +9,11 @@ Let $k$ be a field, $n \ge 1$, $\prec$ a monomial order on $k[x_1, \dots, x_n]$,
 
 By construction, the row space of $\mathcal{M}_{\le d}(F)$ (respectively $\mathcal{M}_d(F)$) is isomorphic to the $k$-vector space of polynomial combinations $\sum_{i=1}^m g_i f_i$ with $\deg(g_i) + d_i \le d$ (respectively homogeneous combinations of exact degree $d$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monomial order](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/monomial-order.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
