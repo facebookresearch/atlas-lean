@@ -17,7 +17,6 @@ public import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # A variance floor for the mean of a stationary OU tree
@@ -39,7 +38,7 @@ alone rules out convergence in probability.
 noncomputable section
 
 open Matrix MeasureTheory ProbabilityTheory Filter Finset
-open scoped Topology
+open scoped Topology NNReal ENNReal
 
 namespace Phylogenetics.OrnsteinUhlenbeck
 
@@ -61,7 +60,10 @@ private lemma information_pos {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonemp
     {V : Matrix ι ι ℝ} (hV : V.PosDef) : 0 < (1 : ι → ℝ) ⬝ᵥ (V⁻¹ *ᵥ 1) := by
   simpa using hV.inv.dotProduct_mulVec_pos (one_ne_zero : (1 : ι → ℝ) ≠ 0)
 
-private lemma sum_weights {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+/-- For a finite nonempty set of tips and a positive definite working covariance `V`, the
+intercept-only GLS weights sum to one, hence preserve every constant mean.
+Sources: Ho and Ané, proof of Theorem 2.2, arXiv:1306.1322. -/
+theorem sum_meanWeights {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {V : Matrix ι ι ℝ} (hV : V.PosDef) : ∑ i, meanWeights V i = 1 := by
   have he : (1 : ι → ℝ) ⬝ᵥ meanWeights V = 1 := by
     rw [meanWeights, dotProduct_smul, smul_eq_mul, inv_mul_cancel₀ (information_pos hV).ne']
@@ -69,7 +71,7 @@ private lemma sum_weights {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty �
 
 private lemma gls_normal {ι : Type*} [Fintype ι] [DecidableEq ι] {V : Matrix ι ι ℝ}
     (hV : V.PosDef) : V *ᵥ (V⁻¹ *ᵥ (1 : ι → ℝ)) = 1 := by
-  rw [mulVec_mulVec, mul_nonsing_inv _ (isUnit_iff_isUnit_det.mp hV.isUnit), one_mulVec]
+  rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp hV.isUnit), one_mulVec]
 
 /-- For a finite nonempty tip set, a positive definite true covariance `V`, and any weights `w`
 whose sum is one, the true GLS variance is exactly `(1ᵀ V⁻¹ 1)⁻¹`, no larger than `wᵀ V w`.
@@ -85,7 +87,7 @@ theorem meanWeights_optimal {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty
   constructor
   · conv_lhs => arg 2; rw [meanWeights, mulVec_smul, hn]
     rw [dotProduct_smul, smul_eq_mul, show meanWeights V ⬝ᵥ 1 = 1 by
-      simpa [dotProduct] using sum_weights hV, mul_one]
+      simpa [dotProduct] using sum_meanWeights hV, mul_one]
   · have h := hV.star_dotProduct_mulVec_mul_le w (V⁻¹ *ᵥ 1)
     simp only [star_trivial, hn, hw', one_mul] at h
     rw [dotProduct_comm (V⁻¹ *ᵥ 1) 1] at h
@@ -120,7 +122,7 @@ theorem gls_variance_comparison {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [N
         Var[fun ω => ∑ i, meanWeights W i * Y i ω; P] := by
   have he : (of fun i j => cov[Y i, Y j; P]) = treeCov α γ d := Matrix.ext hc
   simpa only [variance_weighted Y hY, he] using
-    meanWeights_optimal hV (meanWeights W) (sum_weights hW)
+    meanWeights_optimal hV (meanWeights W) (sum_meanWeights hW)
 
 private lemma sum_cut {κ : Type*} [Fintype κ] [DecidableEq κ] (a b : ℝ) (i : κ) :
     (∑ j : κ, (a + if i = j then b else 0)) = Fintype.card κ * a + b := by
@@ -140,12 +142,14 @@ private lemma cut_projection {ι κ Ω : Type*} [Fintype ι] [Fintype κ] [Decid
   have hS : MemLp S 2 P := memLp_finsetSum _ fun j _ => hC j
   have hU : MemLp U 2 P := memLp_finsetSum _ fun i _ => (hY i).const_mul (w i)
   have hvar : Var[S; P] = k * (k * a + b) := by
-    simp [S, variance_fun_sum hC, hCC, sum_cut, k]
+    simp [S, variance_fun_sum hC, hCC, sum_cut, k, mul_add]
+  have hrow (i : ι) : cov[Y i, S; P] = u * (k * a + b) := by
+    rw [show S = (fun ω => ∑ j, C j ω) from rfl, covariance_fun_sum_right hC (hY i)]
+    simp only [hYC, ← Finset.mul_sum, sum_cut, k]
   have hcov : cov[U, S; P] = u * (k * a + b) := by
     rw [show U = (fun ω => ∑ i, w i * Y i ω) from rfl,
       covariance_fun_sum_left (fun i => (hY i).const_mul (w i)) hS]
-    simp only [covariance_const_mul_left, S, covariance_fun_sum_right hC, hYC,
-      ← Finset.mul_sum, sum_cut, ← Finset.sum_mul, hw, one_mul, k]
+    simp only [covariance_const_mul_left, hrow, ← Finset.sum_mul, hw, one_mul]
   have h := variance_nonneg (U - (u / k) • S) P
   rw [variance_sub hU (hS.const_smul _), variance_smul, covariance_smul_right, hvar, hcov] at h
   change u ^ 2 * (a + b / k) ≤ Var[U; P]
@@ -177,22 +181,27 @@ theorem root_branch_variance_bound {ι κ V Ω : Type*} [Fintype ι] [Fintype κ
     (u := u) (a := a) (b := γ - a) (by
       intro i j
       simp only [Function.comp_apply, hc, treeCov, of_apply, hcc]
-      split_ifs <;> simp [a] <;> ring_nf) (by
+      split_ifs
+      · simp
+      · rw [add_zero, show -α * (2 * t) = -2 * α * t by ring]) (by
       intro i j
       simp only [Function.comp_apply, hc, treeCov, of_apply, hyc]
-      split_ifs <;> simp [u, a] <;>
-        first | ring | (rw [show -α * (T + t) = -α * (T - t) + (-2 * α * t) by ring,
-          Real.exp_add]; ring))
+      split_ifs
+      · simp [u, mul_comm]
+      · rw [add_zero, show -α * (T + t) = -α * (T - t) + (-2 * α * t) by ring, Real.exp_add]
+        dsimp [u, a]; ring)
   have e₁ : u ^ 2 = Real.exp (-2 * α * T) * Real.exp (2 * α * t) := by
-    rw [u, ← Real.exp_nat_mul, ← Real.exp_add]; congr 1 <;> ring
+    dsimp [u]; rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; ring
   have e₂ : Real.exp (2 * α * t) * Real.exp (-2 * α * t) = 1 := by
     rw [← Real.exp_add, show 2 * α * t + -2 * α * t = 0 by ring, Real.exp_zero]
   have he : u ^ 2 * (a + (γ - a) / Fintype.card κ) =
       γ * Real.exp (-2 * α * T) * (1 + (Real.exp (2 * α * t) - 1) / Fintype.card κ) := by
     rw [e₁, show a = γ * Real.exp (-2 * α * t) from rfl]
-    have hk : (Fintype.card κ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-    field_simp
-    linear_combination (γ * Real.exp (-2 * α * T) * ((Fintype.card κ : ℝ) - 1)) * e₂
+    calc
+      _ = γ * Real.exp (-2 * α * T) * ((Real.exp (2 * α * t) * Real.exp (-2 * α * t)) +
+          (Real.exp (2 * α * t) - Real.exp (2 * α * t) * Real.exp (-2 * α * t)) /
+            Fintype.card κ) := by ring
+      _ = _ := by rw [e₂]
   exact he ▸ h
 
 /-- For any probability law of square-integrable tips and a stationary root of variance `γ > 0`,
@@ -213,13 +222,14 @@ theorem bounded_height_gls {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Nonemp
   have hU : MemLp U 2 P := memLp_finsetSum _ fun i _ => (hY i).const_mul _
   have hcov : cov[U, R; P] = γ * c := by
     simp only [U, covariance_fun_sum_left (fun i => (hY i).const_mul (meanWeights W i)) hR,
-      covariance_const_mul_left, hc, ← Finset.sum_mul, sum_weights hW, one_mul, c]
+      covariance_const_mul_left, hc, ← Finset.sum_mul, sum_meanWeights hW, one_mul, c]
   have hv' := variance_nonneg (U - c • R) P
   rw [variance_sub hU (hR.const_smul _), covariance_smul_right, variance_smul, hv, hcov] at hv'
   have hc' : c ^ 2 = Real.exp (-2 * α * T) := by
-    rw [c, ← Real.exp_nat_mul]; congr 1 <;> ring
-  refine ⟨mul_pos hγ (Real.exp_pos _), (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
-    (by nlinarith [mul_nonneg hα.le (sub_nonneg.mpr hT)] : -2 * α * h ≤ -2 * α * T)) hγ.le).trans ?_⟩
+    dsimp [c]; rw [← Real.exp_nat_mul]; congr 1; ring
+  have hmono : -2 * α * h ≤ -2 * α * T := by nlinarith [mul_nonneg hα.le (sub_nonneg.mpr hT)]
+  refine ⟨mul_pos hγ (Real.exp_pos _),
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmono) hγ.le).trans ?_⟩
   rw [← hc']; linarith only [hv']
 
 private def starDist (i j : Fin 2) : ℝ := if i = j then 0 else 2
@@ -237,13 +247,17 @@ private lemma star_fit {β : ℝ} (hβ : 0 < β) :
     nlinarith [mul_pos (sub_pos.mpr hr') (show 0 < 1 + r by linarith)]
   let v : Fin 2 → ℝ := fun _ => (1 + r)⁻¹
   have hv : V *ᵥ v = 1 := by
-    ext i; fin_cases i <;> simp [mulVec, dotProduct, hV, v, Fin.sum_univ_two] <;>
-      field_simp <;> ring
+    ext i
+    fin_cases i
+    · simp [mulVec, dotProduct, hV, v, Fin.sum_univ_two]; field_simp
+    · simp [mulVec, dotProduct, hV, v, Fin.sum_univ_two]; field_simp; ring
   have hi : V⁻¹ *ᵥ 1 = v := by
     rw [← hv, mulVec_mulVec, nonsing_inv_mul _ hd, one_mulVec]
   change meanWeights V = _
   rw [meanWeights, hi]
-  ext i; simp [dotProduct, Fin.sum_univ_two, v]; field_simp <;> ring
+  ext i
+  simp [dotProduct, v]
+  field_simp
 
 /-- On a two-tip star with both branches of length one, stationary variance one, and true
 rate `(log 2)/2`, every positive fitted rate `β` gives the weights `(1/2,1/2)`. The variance
@@ -260,15 +274,32 @@ theorem two_tip_star_equality {β : ℝ} (hβ : 0 < β) :
   dsimp only
   have hlog := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
   have hmul : -(Real.log 2 / 2) * 2 = -Real.log 2 := by ring
-  change meanWeights (treeCov β 1 starDist) = _ ∧ _
-  rw [star_fit hβ]
-  refine ⟨rfl, ?_, ?_, hlog, by linarith⟩
-  · norm_num [dotProduct, mulVec, Fin.sum_univ_two, treeCov, starDist, hmul,
+  refine ⟨star_fit hβ, ?_, ?_, hlog, by linarith⟩
+  · change meanWeights (treeCov β 1 starDist) ⬝ᵥ (treeCov (Real.log 2 / 2) 1 starDist *ᵥ
+      meanWeights (treeCov β 1 starDist)) = 3 / 4
+    rw [star_fit hβ]
+    norm_num [dotProduct, mulVec, Fin.sum_univ_two, treeCov, starDist, hmul,
       Real.exp_neg, Real.exp_log]
   · rw [show -2 * (Real.log 2 / 2) * 1 = -Real.log 2 by ring,
       show 2 * (Real.log 2 / 2) * 1 = Real.log 2 by ring, Real.exp_neg,
       Real.exp_log (by norm_num : (0 : ℝ) < 2)]
     norm_num
+
+/-- With two unit branches, true attraction rate `(log 2)/2` and stationary variance one,
+suppose the two tip variables are square-integrable under a probability law and have covariance
+`exp (-α dᵢⱼ)` (distance zero on the diagonal and two off it). The actual variance of their GLS
+estimate under any positive working rate is `3/4`, not just its value under the working model.
+Sources: Ho and Ané, (1) and (7), arXiv:1306.1322; two-tip specialization derived here. -/
+theorem variance_two_tip_star {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (Y : Fin 2 → Ω → ℝ) (hY : ∀ i, MemLp (Y i) 2 P)
+    (hc : ∀ i j, cov[Y i, Y j; P] = treeCov (Real.log 2 / 2) 1
+      (fun i j : Fin 2 => if i = j then 0 else 2) i j) {β : ℝ} (hβ : 0 < β) :
+    Var[fun ω => ∑ i, meanWeights (treeCov β 1 (fun i j : Fin 2 => if i = j then 0 else 2)) i *
+      Y i ω; P] = 3 / 4 := by
+  rw [variance_weighted Y hY]
+  have he : (of fun i j => cov[Y i, Y j; P]) = treeCov (Real.log 2 / 2) 1 starDist := Matrix.ext hc
+  rw [he]
+  exact (two_tip_star_equality hβ).2.1
 
 /-- Centered OU recursion down a root-to-tip path. Each edge `(l,e)` attenuates the entering
 centered state `z` to `exp (-α l) z` and adds the innovation with label `e`. The empty path
@@ -303,7 +334,7 @@ private lemma shifted_path {E : Type*} (α T μ z : ℝ) (noise : E → ℝ) (p 
     pathResponse α noise p (z + μ * Real.exp (α * T)) = μ + pathResponse α noise p z := by
   rw [path_shift, hp, neg_mul, Real.exp_neg]
   field_simp
-  <;> ring
+  ring
 
 /-- For a nested collection of tips in a single ultrametric tree of finite height `T`, represent
 each tip by its finite edge path of total length `T`. Under the probability law `Q` the edge
@@ -321,17 +352,17 @@ theorem tip_law_absolutelyContinuous {E Ω : Type*} [MeasurableSpace Ω] (Q : Me
     let Y := fun m (x : ℝ × Ω) i => m + pathResponse α (noise · x.2) (p i) x.1
     P.map (Y μ) ≪ P.map (Y ν) := by
   let F := fun (x : ℝ × Ω) i => pathResponse α (noise · x.2) (p i) x.1
-  have hF : Measurable F := measurable_pi_lambda _ fun i =>
+  have hF : Measurable F := Measurable.of_eval fun i =>
     path_measurable α measurable_fst (fun e => (hn e).comp measurable_snd) (p i)
   have hm (m : ℝ) : (((gaussianReal (m * Real.exp (α * T)) γ).prod Q).map F) =
       ((gaussianReal 0 γ).prod Q).map (fun (x : ℝ × Ω) i => m + F x i) := by
     let b := m * Real.exp (α * T)
-    have he : gaussianReal b γ = (gaussianReal 0 γ).map (· + b) := by
-      rw [gaussianReal_map_add_const, zero_add]
+    have he : (gaussianReal b γ).prod Q =
+        ((gaussianReal 0 γ).prod Q).map (Prod.map (· + b) id) := by
+      simpa [gaussianReal_map_add_const] using
+        (Measure.map_prod_map (gaussianReal 0 γ) Q (measurable_id.add_const b) measurable_id)
     change (((gaussianReal b γ).prod Q).map F) = _
-    rw [he, ← Measure.map_id (μ := Q)]
-    rw [Measure.map_prod_map _ _ (measurable_id.add_const b) measurable_id,
-      Measure.map_map hF ((measurable_id.add_const b).prodMap measurable_id), Measure.map_id]
+    rw [he, Measure.map_map hF (by fun_prop)]
     congr 1; ext x i
     exact shifted_path α T m x.1 (noise · x.2) (p i) (hp i)
   change _ ≪ _
@@ -353,7 +384,7 @@ private lemma common_root_part {γ : ℝ≥0} (hg : γ ≠ 0) {m M : ℝ} (hm : 
     apply Real.exp_le_exp.mpr
     apply div_le_div_of_nonneg_right _ (by positivity)
     nlinarith [mul_nonneg (sub_nonneg.mpr hM) (show 0 ≤ M + m - 2 * x by linarith)]
-  · rw [Set.indicator_of_notMem hx]; exact zero_le _
+  · rw [Set.indicator_of_notMem hx]; exact bot_le
 
 /-- No sequence of estimators is consistent at both means 0 and 1 on bounded-height OU trees.
 At stage `n` the finitely many tips have paths of the same total length `T n ≤ h`; their centered
@@ -386,20 +417,22 @@ theorem not_consistent_on_bounded_trees {E Ω : Type*} [MeasurableSpace Ω] (Q :
     rw [Measure.restrict_apply_univ]
     intro hz
     have hvol := gaussianReal_absolutelyContinuous' M hγ hz
-    simpa using hvol
-  haveI : NeZero (L.prod Q) := ⟨by
+    simp at hvol
+  have : NeZero (L.prod Q) := ⟨by
     intro hz
+    apply hL
     have he := congrArg (fun (m : Measure (ℝ × Ω)) => m (Set.univ ×ˢ Set.univ)) hz
-    simpa [Measure.prod_prod, hL] using he⟩
+    change L.prod Q (Set.univ ×ˢ Set.univ) = 0 at he
+    rwa [Measure.prod_prod, show Q Set.univ = 1 from measure_univ, mul_one] at he⟩
   have h₀' : TendstoInMeasure (L.prod Q) (U 0) atTop (fun _ => 0) := fun ε hε =>
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h₀ ε hε)
-      (fun _ => zero_le _) (fun _ => Measure.prod_mono hlo le_rfl _)
-  have hU (n : ℕ) : Measurable (U 0 n) := (hest n).comp (measurable_pi_lambda _ fun i =>
+      (fun _ => bot_le) (fun _ => Measure.prod_mono hlo le_rfl _)
+  have hU (n : ℕ) : Measurable (U 0 n) := (hest n).comp (Measurable.of_eval fun i =>
     measurable_const.add (path_measurable α measurable_fst (fun e => (hn e).comp measurable_snd) _))
   have h₁' : TendstoInMeasure (L.prod Q) (U 0) atTop (fun _ => 1) := by
     rw [tendstoInMeasure_iff_dist] at h₁ ⊢
     intro ε hε
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h₁ ε hε) (fun _ => zero_le _)
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h₁ ε hε) (fun _ => bot_le)
     intro n
     let b := Real.exp (α * T n)
     have hb : b ≤ M := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (hT n) hα.le)
@@ -412,7 +445,7 @@ theorem not_consistent_on_bounded_trees {E Ω : Type*} [MeasurableSpace Ω] (Q :
         have he : (gaussianReal b γ).prod Q = P.map (Prod.map (· + b) id) := by
           simpa [P, gaussianReal_map_add_const] using
             (Measure.map_prod_map (gaussianReal 0 γ) Q (measurable_id.add_const b) measurable_id)
-        rw [he, Measure.map_apply ((measurable_id.add_const b).prodMap measurable_id) hS]
+        rw [he]; exact Measure.map_apply (by fun_prop) hS
       _ = _ := by
         congr 1; ext x
         change (ε ≤ dist (est n _) 1) ↔ ε ≤ dist (est n _) 1
@@ -422,5 +455,38 @@ theorem not_consistent_on_bounded_trees {E Ω : Type*} [MeasurableSpace Ω] (Q :
         simp only [Prod.map, id_eq, zero_add, he]
   obtain ⟨x, hx⟩ := (tendstoInMeasure_ae_unique h₀' h₁').exists
   exact zero_ne_one hx
+
+/-- At each stage let the finite nonempty tips have edge paths of equal length `T n ≤ h`,
+positive attraction rate `α`, a nondegenerate Gaussian centered root of variance `γ`, and
+measurable innovations under a common probability law independent of the root. For any sequence
+of positive definite working covariances, the GLS tip means fail to converge in probability to
+*any* fixed true mean `μ`. The proof uses that their estimation error is invariant under a shift
+of the mean, unlike that of an arbitrary estimator.
+Sources: Ho and Ané, Theorem 2.2, consistency conclusion, arXiv:1306.1322. -/
+theorem gls_not_consistent {E Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
+    [IsProbabilityMeasure Q] {γ : ℝ≥0} (hγ : γ ≠ 0) {α : ℝ} (hα : 0 < α)
+    {T : ℕ → ℝ} {h : ℝ} (hT : ∀ n, T n ≤ h) (N : ℕ → ℕ) [∀ n, Nonempty (Fin (N n))]
+    (p : (n : ℕ) → Fin (N n) → List (ℝ × E)) (hp : ∀ n i, ((p n i).map Prod.fst).sum = T n)
+    (noise : E → Ω → ℝ) (hn : ∀ e, Measurable (noise e))
+    (W : (n : ℕ) → Matrix (Fin (N n)) (Fin (N n)) ℝ) (hW : ∀ n, (W n).PosDef) (μ : ℝ) :
+    ¬ TendstoInMeasure ((gaussianReal 0 γ).prod Q)
+      (fun n (x : ℝ × Ω) => ∑ i, meanWeights (W n) i *
+        (μ + pathResponse α (noise · x.2) (p n i) x.1)) atTop (fun _ => μ) := by
+  let P := (gaussianReal 0 γ).prod Q
+  let F (n : ℕ) (y : Fin (N n) → ℝ) := ∑ i, meanWeights (W n) i * y i
+  let B (n : ℕ) (x : ℝ × Ω) := F n (fun i => pathResponse α (noise · x.2) (p n i) x.1)
+  let U (m : ℝ) (n : ℕ) (x : ℝ × Ω) :=
+    F n (fun i => m + pathResponse α (noise · x.2) (p n i) x.1)
+  have hdist (m n x) : dist (U m n x) m = dist (B n x) 0 := by
+    have hs : U m n x = m + B n x := by
+      simp only [U, F, B, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
+        sum_meanWeights (hW n), one_mul]
+    rw [hs]; simp
+  have equiv (m : ℝ) : TendstoInMeasure P (U m) atTop (fun _ => m) ↔
+      TendstoInMeasure P B atTop (fun _ => 0) := by simp only [tendstoInMeasure_iff_dist, hdist]
+  intro hcon
+  have hB := (equiv μ).mp hcon
+  exact not_consistent_on_bounded_trees Q hγ hα hT N p hp noise hn F
+    (by intro n; dsimp [F]; fun_prop) ⟨(equiv 0).mpr hB, (equiv 1).mpr hB⟩
 
 end Phylogenetics.OrnsteinUhlenbeck
