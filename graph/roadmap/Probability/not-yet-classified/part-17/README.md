@@ -88,3 +88,5 @@
 - [Markov Strict Jensen](sum-mul-map-stochastic-lt.md)
 - [Finite Independence Cross Ratio](forall-mul-eq-mul-iff-eq-marginal-mul-ma.md)
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](finite-single-server-queue-models.md)
+- [Rounded Ratio](rounded-ratio-consistent.md)
+- [Midpoint Median Majority](two-copy-majority-median-failure.md)

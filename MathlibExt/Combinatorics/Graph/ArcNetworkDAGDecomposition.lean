@@ -93,12 +93,8 @@ theorem TerminalPath.vertices_nodup_of_rank (p : TerminalPath tail head) (rank :
 
 /-- A strictly increasing vertex rank prevents repetitions of any labeled arc in a walk. -/
 theorem IsArcWalk.nodup_of_rank (rank : V → ℕ) (hr : ∀ e, rank (tail e) < rank (head e))
-    {s t : V} {l : List E} (hl : IsArcWalk tail head s t l) : l.Nodup := by
-  induction l generalizing s with
-  | nil => exact List.nodup_nil
-  | cons a l ih =>
-    have hw := walk_tail hl
-    exact List.nodup_cons.mpr ⟨fun ha => (hr a).not_ge (walk_rank_tail_le rank hr hw a ha), ih hw⟩
+    {s t : V} {l : List E} (hl : IsArcWalk tail head s t l) : l.Nodup :=
+  (List.nodup_cons.mp (walk_vertices_nodup rank hr hl)).2.of_map head
 
 variable [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
@@ -127,6 +123,16 @@ private theorem pos_on_fiber {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) (a : E → 
   rw [Finset.sum_pos_iff_of_nonneg (fun e _ => hx e)]
   simp
 
+/-- On a finite labeled network, at a vertex `v` with both an incoming and an outgoing arc, a
+terminal flow is positive on some arc entering `v` if and only if it is positive on some arc
+leaving `v`. -/
+private theorem IsTerminalFlow.exists_pos_in_iff_out {x : E → ℝ}
+    (hx : IsTerminalFlow tail head x) {v : V} (hin : ∃ e, head e = v) (hout : ∃ e, tail e = v) :
+    (∃ e, head e = v ∧ 0 < x e) ↔ ∃ e, tail e = v ∧ 0 < x e := by
+  have hb := hx.2 v hin hout
+  rw [incidence_mulVec, sub_eq_zero] at hb
+  rw [← pos_on_fiber hx.1 head v, ← pos_on_fiber hx.1 tail v, hb]
+
 private theorem positive_route (rank : V → ℕ) (hr : ∀ e, rank (tail e) < rank (head e))
     {x : E → ℝ} (hx : IsTerminalFlow tail head x) (hpos : ∃ e, 0 < x e) :
     ∃ p : TerminalPath tail head, p.edges ≠ [] ∧ ∀ e ∈ p.edges, 0 < x e := by
@@ -137,10 +143,7 @@ private theorem positive_route (rank : V → ℕ) (hr : ∀ e, rank (tail e) < r
   have ha' : 0 < x a := (Finset.mem_filter.mp ha).2
   have hs : ∀ i, head i ≠ tail a := by
     intro i hi
-    have hb := hx.2 (tail a) ⟨i, hi⟩ ⟨a, rfl⟩
-    rw [incidence_mulVec, sub_eq_zero] at hb
-    obtain ⟨j, hj, hj'⟩ := (pos_on_fiber hx.1 head (tail a)).mp
-      (hb ▸ (pos_on_fiber hx.1 tail (tail a)).mpr ⟨a, rfl, ha'⟩)
+    obtain ⟨j, hj, hj'⟩ := (hx.exists_pos_in_iff_out ⟨i, hi⟩ ⟨a, rfl⟩).mpr ⟨a, rfl, ha'⟩
     have hle := hmin j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj'⟩)
     exact (hr j).not_ge (hj ▸ hle)
   let M := Finset.univ.sup rank
@@ -150,10 +153,7 @@ private theorem positive_route (rank : V → ℕ) (hr : ∀ e, rank (tail e) < r
     induction n using Nat.strong_induction_on generalizing b with
     | ind n ih =>
       by_cases ht : ∃ i, tail i = head b
-      · have hbal := hx.2 (head b) ⟨b, rfl⟩ ht
-        rw [incidence_mulVec, sub_eq_zero] at hbal
-        obtain ⟨j, hj, hj'⟩ := (pos_on_fiber hx.1 tail (head b)).mp
-          (hbal ▸ (pos_on_fiber hx.1 head (head b)).mpr ⟨b, rfl, hb⟩)
+      · obtain ⟨j, hj, hj'⟩ := (hx.exists_pos_in_iff_out ⟨b, rfl⟩ ht).mp ⟨b, rfl, hb⟩
         have hlt : rank (head b) < rank (head j) := hj ▸ hr j
         have hle : rank (head j) ≤ M := Finset.le_sup (f := rank) (Finset.mem_univ _)
         obtain ⟨t, l, ht', hl, hp⟩ := ih (M - rank (head j)) (by omega) j hj' rfl
@@ -198,16 +198,14 @@ theorem exists_terminalPath_decomposition (rank : V → ℕ)
           split_ifs with he
           · simpa using sub_nonneg.mpr (hm e (List.mem_toFinset.mpr he))
           · simpa using hx.1 e
-        · intro v h₁ h₂
-          obtain ⟨i, hi⟩ := h₁
-          obtain ⟨j, hj⟩ := h₂
-          have hb := r.walk.incidenceMatrix_mulVec_count v
-          have ho : r.origin ≠ v := fun h => r.source i (hi.trans h.symm)
-          have hd : r.dest ≠ v := fun h => r.sink j (hj.trans h.symm)
-          simp [ho, hd] at hb
+        · intro v hin hout
+          have hc_bal : (incidenceMatrix tail head).mulVec c v = 0 := by
+            convert (terminalFlow_edgeVolume (fun _ : Fin 1 => r) (w := fun _ => 1)
+              (fun _ => zero_le_one)).2 v hin hout using 3
+            funext e
+            simp [edgeVolume, c]
           change ((incidenceMatrix tail head).mulVec (x - x a • c)) v = 0
-          rw [Matrix.mulVec_sub, Matrix.mulVec_smul]
-          simp [hx.2 v ⟨i, hi⟩ ⟨j, hj⟩, c, hb]
+          simp [Matrix.mulVec_sub, Matrix.mulVec_smul, hx.2 v hin hout, hc_bal]
       have hsub : Finset.univ.filter (fun e => 0 < y e) ⊆
           Finset.univ.filter (fun e => 0 < x e) := by
         intro e he

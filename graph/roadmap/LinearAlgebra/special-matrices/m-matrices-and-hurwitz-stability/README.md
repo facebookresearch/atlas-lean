@@ -41,3 +41,5 @@
 - [The Perron bound after an affine change](re-le-of-mem-spectrum-smul-add.md)
 - [Decay along a nonnegative left eigenvector](dot-product-le-exp-mul-of-vec-mul-eq-smu.md)
 - [Hurwitz criterion for a `3 × 3` matrix with a decoupled last coordinate](is-hurwitz-of-col-two-eq-zero.md)
+- [Diagonal entries are at most the Perron root](diag-le-of-vec-mul-eq-smul.md)
+- [A stationary average bounds the Perron root below](sum-mul-le-mul-sum-of-mul-vec-eq-smul.md)

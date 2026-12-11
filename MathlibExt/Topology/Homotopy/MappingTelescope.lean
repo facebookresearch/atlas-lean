@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Topology.Homotopy.MappingCylinder
 public import Mathlib.Topology.Homotopy.Equiv
 public import Mathlib.Topology.Order.ProjIcc
 public import Mathlib.Topology.CompactOpen
@@ -79,15 +80,20 @@ private theorem movie_apply (p : ∀ n, C(I × (I × X n), Z)) (h) (s : I) (n : 
 abbrev Tail := MappingTelescope (fun n ↦ f (n + 1))
 def tailIn : C(Tail f, MappingTelescope f) :=
   desc _ (fun n ↦ strip f (n + 1)) (fun n x ↦ strip_one f (n + 1) x)
-private def collapseStrip : ∀ n, C(I × X n, Tail f)
-  | 0 => (stage (fun n ↦ f (n + 1)) 0).comp ((f 0).comp .snd)
-  | n + 1 => strip (fun n ↦ f (n + 1)) n
+private abbrev attach : C(X 0, Tail f) :=
+  (stage (X := fun n ↦ X (n + 1)) (fun n ↦ f (n + 1)) 0).comp (f 0)
+
+private def intoCylinder : C(MappingTelescope f, MappingCylinder (attach f)) :=
+  desc f (fun n ↦ match n with
+    | 0 => (MappingCylinder.cylinder (attach f)).comp prodSwap
+    | n + 1 => (MappingCylinder.target (attach f)).comp (strip (fun n ↦ f (n + 1)) n)) (by
+      rintro (_ | n) x
+      · exact MappingCylinder.cylinder_one (attach f) x
+      · exact congrArg (MappingCylinder.target (attach f))
+          (strip_one (X := fun n ↦ X (n + 1)) (fun n ↦ f (n + 1)) n x))
 
 def tailRet : C(MappingTelescope f, Tail f) :=
-  desc f (collapseStrip f) (by
-    rintro (_ | n) x
-    · rfl
-    · exact strip_one (X := fun n ↦ X (n + 1)) (fun n ↦ f (n + 1)) n x)
+  (MappingCylinder.retract (attach f)).comp (intoCylinder f)
 
 theorem tailIn_strip (n : ℕ) (t : I) (x : X (n + 1)) :
     tailIn f (strip (X := fun n ↦ X (n + 1)) (fun n ↦ f (n + 1)) n (t, x)) =
@@ -101,11 +107,31 @@ theorem tailRet_first (t : I) (x : X 0) :
 theorem tailRet_tailIn (z : Tail f) : tailRet f (tailIn f z) = z := by
   obtain ⟨⟨n, t, x⟩⟩ := z; rfl
 
-private def collapseMovie : ∀ n, C(I × (I × X n), MappingTelescope f)
-  | 0 => (strip f 0).comp ⟨fun z ↦ (Icc.convexComb z.2.1 1 z.1, z.2.2),
-      (Icc.continuous_convexComb_prod.comp ((continuous_fst.comp continuous_snd).prodMk
-        (continuous_const.prodMk continuous_fst))).prodMk (continuous_snd.comp continuous_snd)⟩
-  | n + 1 => (strip f (n + 1)).comp .snd
+private def fromCylinder : C(MappingCylinder (attach f), MappingTelescope f) :=
+  let j := (strip f 0).comp prodSwap
+  ⟨Quot.lift (Sum.elim j (tailIn f)) (by rintro _ _ ⟨x, rfl, rfl⟩; exact strip_one f 0 x),
+    continuous_quot_lift _ (j.continuous.sumElim (tailIn f).continuous)⟩
+
+/-- **Cutting the telescope at its first seam gives a single mapping cylinder.** The
+whole telescope is homeomorphic to the mapping cylinder of the first bonding map followed
+by the inclusion of its target as the initial stage of the tail. The cylinder coordinate
+parametrizes the first strip, and its target is the entire tail with its telescope topology.
+
+Source: This homeomorphism is derived here from the telescope construction of A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §3.F, p. 312, and the tail comparison in the proof of Proposition A.11, p. 528. -/
+def headCylinderHomeomorph : MappingTelescope f ≃ₜ
+    MappingCylinder ((stage (X := fun n ↦ X (n + 1)) (fun n ↦ f (n + 1)) 0).comp (f 0)) where
+  toFun := intoCylinder f
+  invFun := fromCylinder f
+  continuous_toFun := (intoCylinder f).continuous
+  continuous_invFun := (fromCylinder f).continuous
+  left_inv := by rintro ⟨⟨(_ | n), t, x⟩⟩ <;> rfl
+  right_inv := by
+    rintro ⟨⟨x, t⟩ | ⟨⟨n, t, x⟩⟩⟩ <;> rfl
+
+private lemma peel_tail (z : Tail f) : headCylinderHomeomorph f (tailIn f z) =
+    MappingCylinder.target (attach f) z := by obtain ⟨⟨n, t, x⟩⟩ := z; rfl
 
 /-- **The mapping telescope retracts by deformation onto its tail.** Omitting the first
 stage and its cylinder leaves a subspace onto which the whole telescope deforms. The
@@ -118,23 +144,22 @@ theorem tail_deformation : IsEmbedding (tailIn f) ∧
     Function.LeftInverse (tailRet f) (tailIn f) ∧
     (.id _ : C(MappingTelescope f, _)).HomotopicRel ((tailIn f).comp (tailRet f))
       (range (tailIn f)) := by
-  have seam : ∀ n s x, collapseMovie f n (s, 1, x) = collapseMovie f (n + 1) (s, 0, f n x) := by
-    rintro (_ | n) s x
-    · change strip f 0 (Icc.convexComb 1 1 s, x) = _; rw [Icc.convexComb_eq]; exact strip_one f 0 x
-    · exact strip_one f (n + 1) x
+  let e := headCylinderHomeomorph f
+  let H := MappingCylinder.deformation (attach f)
   have hi : Function.LeftInverse (tailRet f) (tailIn f) := tailRet_tailIn f
-  refine ⟨hi.isEmbedding (tailRet f).continuous (tailIn f).continuous,
-    tailRet_tailIn f, ⟨{ toContinuousMap := movie f _ seam
-                         map_zero_left := ?_
-                         map_one_left := ?_
-                         prop' := ?_ }⟩⟩
-  · rintro ⟨⟨(_ | n), t, x⟩⟩
-    · change strip f 0 (Icc.convexComb t 1 0, x) = _; rw [Icc.convexComb_zero]; rfl
-    · rfl
-  · rintro ⟨⟨(_ | n), t, x⟩⟩
-    · change strip f 0 (Icc.convexComb t 1 1, x) = _; rw [Icc.convexComb_one]; exact strip_one f 0 x
-    · rfl
-  · rintro s _ ⟨⟨⟨n, t, x⟩⟩, rfl⟩; rfl
+  refine ⟨hi.isEmbedding (tailRet f).continuous (tailIn f).continuous, hi,
+    ⟨{ toFun := fun z ↦ e.symm (H (z.1, e z.2))
+       continuous_toFun := by fun_prop
+       map_zero_left := fun z ↦ (congrArg e.symm (H.apply_zero (e z))).trans (e.symm_apply_apply z)
+       map_one_left := ?_
+       prop' := ?_ }⟩⟩
+  · intro z
+    rw [H.apply_one]; apply e.injective
+    rw [e.apply_symm_apply]; exact (peel_tail f (tailRet f z)).symm
+  · rintro t _ ⟨z, rfl⟩
+    have hm : e (tailIn f z) ∈ range (MappingCylinder.target (attach f)) :=
+      ⟨z, (peel_tail f z).symm⟩
+    exact (congrArg e.symm (H.eq_fst t hm)).trans (e.symm_apply_apply _)
 
 section Change
 variable {g : ∀ n, C(X n, X (n + 1))}
