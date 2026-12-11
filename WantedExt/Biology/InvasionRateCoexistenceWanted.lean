@@ -149,11 +149,13 @@ probability at least `1 − ε` of every density being at least `δ`, from every
 
 Under an accessible Doeblin point, or in the one-mode nondegenerate diffusion case, there is
 exactly one invariant probability carried by the interior and transition laws approach it in
-total variation from every interior state. In the latter case there is a common positive
-exponential rate, with prefactor allowed to depend on the initial state. For switching models the
-minorization is the probabilistic irreducibility condition; the accessible strong bracket of
-Appendix A.2 supplies it for smooth PDMP fields. Appendix A.3 allows other return-to-compact
-conditions; here its explicitly suggested (A.1) alternative is used.
+total variation from every interior state. A common positive exponential rate, with a prefactor
+that may depend on the initial state, is stated only for the one-mode nondegenerate diffusion
+(Theorem 2.1). Theorems 3.1 and 4.1 also give exponential rates under their additional
+irreducibility assumptions; for switching models this statement includes convergence but not
+those rate estimates. The accessible Doeblin point expresses probabilistic irreducibility; the
+accessible strong bracket of Appendix A.2 supplies it for smooth PDMP fields. Appendix A.3 allows
+other return-to-compact conditions; here its explicitly suggested (A.1) alternative is used.
 
 Sources: Hening and Li, *Stationary distributions of persistent ecological systems*,
 arXiv:2003.04398v2, Theorems 2.1, 3.1, 4.1, (2.2)–(2.3), (3.3)–(3.4), (4.3)–(4.4), Appendix A;
