@@ -27,9 +27,8 @@ existing gates. Thus copying a body cannot capture a caller's local wire, and us
 argument several times does not recompute the wire supplying it.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-§4.1.1, Theorem 4.1 and Remark 4.2, printed pp. 161–162,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (procedure elimination and the order of
-declarations; wire indexing and the exact expansion cost are formalization choices).
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and expanded gate counts for
+eliminating calls in the stated acyclic library model are proved here.
 -/
 
 @[expose] public section
@@ -42,8 +41,8 @@ the sole symbol is binary NAND, interpreted as $\neg(a\land b)$. Extending by ar
 fresh symbol with $r$ arguments; each older symbol keeps its original arity.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-§4.1.1 and Theorem 4.1, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(syntax of procedure calls; finite arity lists replace names here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The arity-indexed call vocabulary is defined
+here. -/
 def signature (rs : List ℕ) : Signature :=
   rs.foldr (fun r σ => ⟨Option σ.Op, fun op => op.elim r σ.Arity⟩) ⟨Unit, fun _ => 2⟩
 
@@ -53,24 +52,23 @@ returns one bit. It can use binary NAND ($\neg(a\land b)$) or call earlier bodie
 call itself or a later declaration. Within a body, gates may read only inputs and earlier gates.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 4.1 and Remark 4.2, printed pp. 161–162,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(acyclic declarations; CSLib circuits are used for their single-result bodies). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The representation of ordered single-result
+declarations is defined here. -/
 inductive Library : List ℕ → Type where
   /-- **Initial scope.** The empty library has no single-output procedures. Its combinational
   bodies can use only binary NAND, $\neg(a\land b)$, on previously available wires.
 
-  Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-  Theorem 4.1, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-  (procedure-free fragment). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The empty library and its available
+operations are defined here. -/
   | empty : Library []
   /-- **Local body declaration.** Given a finite earlier library and a straight-line Boolean
   circuit on $r$ formal inputs with one designated output, register that circuit at a fresh
   index. Its operations are binary NAND ($\neg(a\land b)$) and calls into the earlier library.
 
-  Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-  §4.1.1 and Remark 4.2, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-  (earlier-procedure scope). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The extension of a library by one
+earlier-call-only body is defined here. -/
   | declare {rs : List ℕ} {r : ℕ} (prior : Library rs) (body : Circuit (signature rs) r 1) :
       Library (r :: rs)
 
@@ -82,8 +80,8 @@ a call evaluates its stored straight-line body on the actual bits, using only ea
 and reads its one return wire. No compiled circuit enters this definition.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-§4.1.1 and Theorem 4.1, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(meaning of a procedure call). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The recursive interpretation of procedure
+calls is defined here. -/
 def Library.meaning : {rs : List ℕ} → Library rs → Interpretation (signature rs) Bool
   | _, .empty => fun _ (x : Fin 2 → Bool) => !(x 0 && x 1)
   | _, .declare prior body => fun
@@ -131,8 +129,8 @@ interface and only binary NAND gates ($\neg(a\land b)$). Actual arguments are wi
 expressions to duplicate when used twice in a body.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 4.1, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(elimination by fresh copies of procedure bodies; multiple main outputs are retained here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The compiler passing actual wires into
+inlined bodies is defined here. -/
 @[no_expose] def Library.compile (lib : Library rs) (main : Circuit (signature rs) n m) :
     Circuit (signature []) n m := substitute main (implementation lib)
 
@@ -143,9 +141,8 @@ NAND ($\neg(a\land b)$) alone equals evaluation of the main circuit by procedure
 same output order.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 4.1 and Remark 4.2, printed pp. 161–162,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(nonrecursive procedure elimination; stated as correctness of an explicit compiler). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Preservation of all designated outputs by
+inlining is proved here. -/
 theorem Library.eval_compile (lib : Library rs) (main : Circuit (signature rs) n m) :
     (lib.compile main).eval Library.empty.meaning = main.eval lib.meaning :=
   eval_substitute main _ (implementation_correct lib)
@@ -156,8 +153,8 @@ Charge each call the sum of the earlier operation costs over its straight-line b
 occurrences rather than distinct callees. An input returned by an empty body needs no gate.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 4.1, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(inlining motivation only; this cost model is additional). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The recursively expanded cost charged to an
+operation is defined here. -/
 def Library.gateCost : {rs : List ℕ} → Library rs → (signature rs).Op → ℕ
   | _, .empty => fun _ => 1
   | _, .declare prior body => fun
@@ -181,8 +178,8 @@ costs. Binary NAND ($\neg(a\land b)$) costs one, forwarding a wire costs zero, a
 site pays for its body but not again for its already computed arguments.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 4.1, printed pp. 161–162, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the construction being counted; the exact gate count is not a claim of the theorem). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact gate count of the compiled circuit
+is proved here. -/
 theorem Library.size_compile (lib : Library rs) (main : Circuit (signature rs) n m) :
     (lib.compile main).size = main.program.cost lib.gateCost :=
   congrArg main.program.cost (funext (implementation_size lib))
