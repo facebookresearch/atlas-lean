@@ -887,7 +887,7 @@ theorem IsLevelOne.rsprDist_eq_one_iff {X : Type} [Fintype X] [DecidableEq X] [N
       have h0 := rsprDist_zero_of_rootedClusterFamily_eq (hA.trans
         ((congrArg rootAugmentedClusters he).trans hB.symm))
       omega
-    push_neg at noneDiff
+    push Not at noneDiff
     obtain ⟨r, hr, hne⟩ := noneDiff
     refine ⟨⟨r, hr⟩, hne, fun i hi => ?_⟩
     apply Subtype.ext
