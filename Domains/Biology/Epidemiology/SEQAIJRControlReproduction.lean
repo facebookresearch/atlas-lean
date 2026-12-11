@@ -93,7 +93,8 @@ noncomputable def field (P : Parameters) (x : Fin 7 → ℝ) : Fin 7 → ℝ :=
 theorem sum_field (P : Parameters) (x : Fin 7 → ℝ) :
     ∑ n, field P x n = P.Λ - P.μ * (∑ n, x n) - P.δ * x 5 := by
   simp [field, Fin.sum_univ_succ, Parameters.a, Parameters.q, Parameters.s, Parameters.i,
-    Parameters.j] <;> ring
+    Parameters.j]
+  ring
 
 /-- For `μ ≠ 0`, a state with all five infected coordinates zero is stationary exactly when
 its susceptible population is `Λ/μ` and its recovered population is zero (Nadim et al., §3.2). -/
@@ -107,7 +108,9 @@ theorem diseaseFree_iff (P : Parameters) (hμ : P.μ ≠ 0) (S R : ℝ) :
     exact ⟨(eq_div_iff hμ).2 (by linarith), by simpa [hμ] using hR⟩
   · rintro ⟨rfl, rfl⟩
     funext n
-    fin_cases n <;> simp [field, hμ] <;> field_simp
+    fin_cases n <;> simp [field]
+    field_simp
+    ring
 
 /-- `F` at the fully susceptible state: row `E` is `β (0,rQ,rA,1,rJ)` and the other rows vanish.
 Infected coordinates are ordered `(E,Q,A,I,J)` throughout (Nadim et al., §3.2). -/
@@ -177,7 +180,8 @@ theorem Rc_five_terms (P : Parameters) : Rc P = P.β / P.a *
     (P.rQ * P.γ₁ / P.q + P.rA * P.p * P.k₁ / P.s + (1 - P.p) * P.k₁ / P.i +
       P.rJ * P.γ₁ * P.k₂ / (P.q * P.j) + P.rJ * (1 - P.p) * P.k₁ * P.γ₂ / (P.i * P.j)) := by
   simp only [Rc, Parameters.quarantineWeight, Parameters.otherWeight, Parameters.symptomaticWeight,
-    div_eq_mul_inv, mul_inv_rev] <;> ring
+    div_eq_mul_inv, _root_.mul_inv_rev]
+  ring
 
 /-- `F V⁻¹` has only one potentially nonzero row: its entries for `E,Q,A,I,J` are
 `Rc`, `β (rQ+k₂ rJ/j)/q`, `β rA/s`, `β (1+γ₂ rJ/j)/i` and `β rJ/j`. -/
@@ -252,6 +256,20 @@ theorem R0_eq_Rc (P : Parameters) (ha : 0 < P.a) (hq : 0 < P.q) (hs : 0 < P.s)
 `B = p k₁ rA/s + (1-p) k₁ (1+γ₂ rJ/j)/i`. This value need not be positive. -/
 noncomputable def quarantineThreshold (P : Parameters) :=
   P.q / (P.k₁ + P.μ) * P.otherWeight - P.k₂ * (P.rJ / P.j)
+
+/-- The expanded quarantine threshold displayed in §3.5. Its second bracket is a difference,
+not a sum; cancellation of `q` and `k₁+μ` recovers the factored threshold. -/
+theorem quarantineThreshold_eq (P : Parameters) (hq : P.q ≠ 0) (hb : P.k₁ + P.μ ≠ 0) :
+    quarantineThreshold P = P.q / (P.k₁ + P.μ) *
+      (P.rA * P.p * P.k₁ / P.s + (1 - P.p) * P.k₁ / P.i) +
+      P.rJ * P.q / ((P.k₁ + P.μ) * P.j) *
+        ((1 - P.p) * P.k₁ * P.γ₂ / P.i - P.k₂ * (P.k₁ + P.μ) / P.q) := by
+  have hcancel : P.q / (P.k₁ + P.μ) * (P.k₂ * (P.k₁ + P.μ) / P.q) = P.k₂ := by
+    field_simp
+  unfold quarantineThreshold Parameters.otherWeight Parameters.symptomaticWeight
+  conv_lhs => rhs; lhs; rw [← hcancel]
+  simp only [div_eq_mul_inv, _root_.mul_inv_rev]
+  ring
 
 /-- The isolation threshold in §3.5 is `j/(σ₃+μ)`. -/
 noncomputable def isolationThreshold (P : Parameters) := P.j / (P.σ₃ + P.μ)
