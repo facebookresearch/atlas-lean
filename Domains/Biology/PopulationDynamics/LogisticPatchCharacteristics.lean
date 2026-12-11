@@ -10,6 +10,7 @@ module
 public import Domains.Biology.PopulationDynamics.AgeStructuredPatchThreshold
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.ODE.CooperativeComparison
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.FieldSimp
@@ -126,6 +127,7 @@ private lemma nonlinear_compare (u v du dv : ℝ → ι → ℝ)
           (P.G a).mulVec (u a) i - d a i * (v a i - u a i) := by
         simp [A, Matrix.mulVec, dotProduct, Matrix.diagonal_apply, sub_mul, mul_sub,
           Finset.sum_sub_distrib]
+        ring
       rw [heq]; change _ ≤ dv a i - du a i
       dsimp [d]; nlinarith [hlo a ha i, hhi a ha i]) (by
       intro a ha i j hij
@@ -169,7 +171,7 @@ private lemma flow_cap (x : ι → ℝ) (hx : 0 ≤ x) {a : ℝ} (ha : a ∈ Icc
   have hD {s : ℝ} (hs : 0 ≤ s) : 0 < D s := by dsimp [D]; positivity [P.crowd_pos]
   have hb {s : ℝ} (hs : 0 ≤ s) : 0 ≤ b s := div_nonneg (mul_nonneg hR (exp_pos _).le) (hD hs).le
   have he (s : ℝ) : HasDerivAt E (P.C * E s) s := by
-    convert (((hasDerivAt_id s).const_mul P.C).exp) using 1 <;> dsimp [E] <;> ring
+    convert (((hasDerivAt_id s).const_mul P.C).exp) using 1 <;> dsimp [E]; ring
   have hd (s : ℝ) (hs : 0 ≤ s) : HasDerivAt b (db s) s := by
     have hh : HasDerivAt D (P.δ * R) s := by
       simpa [D] using (((hasDerivAt_id s).const_mul (P.δ * R)).const_add 1)
@@ -197,8 +199,9 @@ private lemma flow_cap (x : ι → ℝ) (hx : 0 ≤ x) {a : ℝ} (ha : a ∈ Icc
   apply (H a ⟨P.alpha_pos.le.trans ha.1, ha.2⟩ i).trans
   apply (div_le_div_iff₀ (hD (P.alpha_pos.le.trans ha.1)) (mul_pos P.crowd_pos P.alpha_pos)).mpr
   have hE : E a ≤ exp (P.C * P.B) := exp_le_exp.mpr (mul_le_mul_of_nonneg_left ha.2 P.rate_nonneg)
-  have hδ : P.δ * R * P.α ≤ D a := by dsimp [D]; linarith [mul_le_mul_of_nonneg_left ha.1
-    (mul_nonneg P.crowd_pos.le hR)]
+  have hδ : P.δ * R * P.α ≤ D a := by
+    dsimp [D]
+    linarith [mul_le_mul_of_nonneg_left ha.1 (mul_nonneg P.crowd_pos.le hR)]
   calc R * E a * (P.δ * P.α) = E a * (P.δ * R * P.α) := by ring
        _ ≤ _ := mul_le_mul hE hδ (by positivity [P.crowd_pos, P.alpha_pos]) (exp_pos _).le
 
@@ -226,7 +229,7 @@ private lemma flow_sandwich (x : ι → ℝ) (hx : 0 ≤ x) :
       (Finset.single_le_sum (fun k (_ : k ∈ Finset.univ) => abs_nonneg (U k)) (Finset.mem_univ i)))
   let E (s : ℝ) := exp (-(z * M) * s)
   have he (s : ℝ) : HasDerivAt E (-(z * M) * E s) s := by
-    convert (((hasDerivAt_id s).const_mul (-(z * M))).exp) using 1 <;> dsimp [E] <;> ring
+    convert (((hasDerivAt_id s).const_mul (-(z * M))).exp) using 1 <;> dsimp [E]; ring
   let l (s : ℝ) := E s • y s
   let dl (s : ℝ) (i : ι) := (-(z * M) * E s) * y s i + E s * (P.G s).mulVec (y s) i
   have h := P.nonlinear_compare l (fun s => P.Φ s (z • x)) dl
@@ -254,6 +257,134 @@ private lemma flow_sandwich (x : ι → ℝ) (hx : 0 ≤ x) :
   have hl := h a ha i
   have hu := P.flow_le_linear _ hzx a ha i
   simpa only [l, E, y, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul] using And.intro hl hu
+
+private lemma lin_int (x : ι → ℝ) (i : ι) :
+    (∫ a in Ioo 0 P.B, P.m a i * (P.Y a).mulVec x i) = (nextGeneration P.B P.m P.Y).mulVec x i := by
+  classical
+  have hy (j : ι) : ContinuousOn (fun a => P.Y a i j) (Icc 0 P.B) := by
+    simpa [Matrix.mulVec_single_one] using P.linear_cont (Pi.single j 1) i
+  simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, ← mul_assoc, nextGeneration]
+  rw [integral_finsetSum _ fun j _ => (((P.fertility_cont i).mul (hy j)).integrableOn_Icc.mono_set
+    Ioo_subset_Icc_self).mul_const (x j)]
+  simp only [integral_mul_const]
+
+private lemma int_fun {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 P.B)) :
+    IntegrableOn f (Ioo 0 P.B) := hf.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+
+private lemma newborn_int {x : ι → ℝ} (hx : 0 ≤ x) (i : ι) :
+    IntegrableOn (fun a => P.m a i * P.Φ a x i) (Ioo 0 P.B) :=
+  P.int_fun ((P.fertility_cont i).mul (P.flow_cont x hx i))
+
+private lemma integral_sandwich {x : ι → ℝ} (hx : 0 ≤ x) :
+    ∃ M : ℝ, ∀ z : ℝ, 0 < z → ∀ i, let R := (nextGeneration P.B P.m P.Y).mulVec x i
+      exp (-(z * M) * P.B) * R ≤ newbornReturn P.B P.m P.Φ (z • x) i / z ∧
+      newbornReturn P.B P.m P.Φ (z • x) i / z ≤ R := by
+  obtain ⟨M, hM, hs⟩ := P.flow_sandwich x hx
+  refine ⟨M, fun z hz i => ?_⟩; dsimp only
+  let f (a : ℝ) := P.m a i * (P.Y a).mulVec x i
+  have hf : IntegrableOn f (Ioo 0 P.B) := P.int_fun ((P.fertility_cont i).mul (P.linear_cont x i))
+  have hzx : 0 ≤ z • x := fun i => mul_nonneg hz.le (hx i)
+  rw [← P.lin_int x i, le_div_iff₀ hz, div_le_iff₀ hz]
+  constructor
+  · calc exp (-(z * M) * P.B) * (∫ a in Ioo 0 P.B, f a) * z =
+          ∫ a in Ioo 0 P.B, (exp (-(z * M) * P.B) * z) * f a := by rw [integral_const_mul]; ring
+         _ ≤ _ := by
+           apply setIntegral_mono_on (hf.const_mul _) (P.newborn_int hzx i) measurableSet_Ioo
+           intro a ha
+           have ha' := Ioo_subset_Icc_self ha
+           have hl := (hs z hz a ha' i).1
+           have he := exp_le_exp.mpr (mul_le_mul_of_nonpos_left ha.2.le
+             (neg_nonpos.mpr (mul_nonneg hz.le hM)))
+           have hy := (P.flow_nonneg x hx a ha' i).trans (P.flow_le_linear x hx a ha' i)
+           have h' := (mul_le_mul_of_nonneg_right he (mul_nonneg hz.le hy)).trans hl
+           exact (by dsimp [f]; linarith only [mul_le_mul_of_nonneg_left h'
+             (P.fertility_nonneg a ha' i), show exp (-(z*M)*P.B)*z*(P.m a i*(P.Y a).mulVec x i) =
+               P.m a i*(exp (-(z*M)*P.B)*(z*(P.Y a).mulVec x i)) by ring])
+  · calc newbornReturn P.B P.m P.Φ (z • x) i ≤ ∫ a in Ioo 0 P.B, f a * z := by
+           apply setIntegral_mono_on (P.newborn_int hzx i) (hf.mul_const z) measurableSet_Ioo
+           intro a ha
+           have ha' := Ioo_subset_Icc_self ha
+           simpa [f, mul_assoc, mul_comm z] using mul_le_mul_of_nonneg_left (hs z hz a ha' i).2
+             (P.fertility_nonneg a ha' i)
+         _ = _ := integral_mul_const _ _
+
+private lemma lin_nonneg {x : ι → ℝ} (hx : 0 ≤ x) {a : ℝ} (ha : a ∈ Icc 0 P.B) :
+    0 ≤ (P.Y a).mulVec x := (P.flow_nonneg _ hx a ha).trans (P.flow_le_linear _ hx a ha)
+
+private lemma positive_linear_return (hK : ∀ i j, 0 < nextGeneration P.B P.m P.Y i j)
+    {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0) (i : ι) :
+    0 < (nextGeneration P.B P.m P.Y).mulVec x i := by
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp hx0
+  exact Finset.sum_pos' (fun k _ => mul_nonneg (hK i k).le (hx k))
+    ⟨j, Finset.mem_univ j, mul_pos (hK i j) (lt_of_le_of_ne (hx j) (Ne.symm hj))⟩
+
+private lemma scale_weak {x : ι → ℝ} (hx : 0 ≤ x) {k : ℝ} (hk : 1 < k) :
+    ∀ a ∈ Icc 0 P.B, P.Φ a (k • x) ≤ k • P.Φ a x := by
+  have hk0 := zero_lt_one.trans hk
+  have hkx : 0 ≤ k • x := fun i => mul_nonneg hk0.le (hx i)
+  apply P.nonlinear_compare (fun a => P.Φ a (k • x)) (fun a => k • P.Φ a x)
+    (fun a => P.vel a (P.Φ a (k • x))) (fun a => k • P.vel a (P.Φ a x)) (P.flow_cont _ hkx)
+    (fun i => continuousOn_const.mul (P.flow_cont _ hx i)) (P.flow_deriv _ hkx)
+    (fun a ha i => (P.flow_deriv _ hx a ha i).const_mul k) (P.flow_nonneg _ hkx)
+    (fun a ha i => mul_nonneg hk0.le (P.flow_nonneg _ hx a ha i))
+    (by rw [P.flow_zero _ hkx, P.flow_zero _ hx]) (fun _ _ _ => le_rfl)
+  intro a ha i
+  rw [Matrix.mulVec_smul]; dsimp only [vel, Pi.smul_apply, smul_eq_mul]
+  have hq := P.q_nonneg ⟨ha.1.le, ha.2⟩ i
+  nlinarith only [mul_nonneg (mul_nonneg (mul_nonneg hk0.le (sub_nonneg.mpr hk.le)) hq)
+    (sq_nonneg (P.Φ a x i))]
+
+private lemma scale_strict_at {x : ι → ℝ} (hx : 0 ≤ x) {k : ℝ} (hk : 1 < k)
+    {a : ℝ} (ha : a ∈ Ioo 0 P.B) (i : ι) (hpos : 0 < P.Φ a x i) :
+    P.Φ a (k • x) i < k * P.Φ a x i := by
+  classical
+  have hk0 := zero_lt_one.trans hk
+  have hkx : 0 ≤ k • x := fun j => mul_nonneg hk0.le (hx j)
+  have hw := P.scale_weak hx hk a (Ioo_subset_Icc_self ha)
+  apply lt_of_le_of_ne (hw i)
+  intro heq
+  change P.Φ a (k • x) i = k * P.Φ a x i at heq
+  let w (s : ℝ) := k • P.Φ s x - P.Φ s (k • x)
+  have hwi : w a i = 0 := sub_eq_zero.mpr heq.symm
+  have hmin : IsLocalMin (fun s => w s i) a := by
+    filter_upwards [Icc_mem_nhds ha.1 ha.2] with s hs
+    change w a i ≤ w s i
+    rw [hwi]; exact sub_nonneg.mpr (P.scale_weak hx hk s hs i)
+  have hd := hmin.hasDerivAt_eq_zero
+    (((P.flow_deriv x hx a ⟨ha.1, ha.2.le⟩ i).const_mul k).sub
+      (P.flow_deriv _ hkx a ⟨ha.1, ha.2.le⟩ i))
+  have hG : 0 ≤ (P.G a).mulVec (w a) i := by
+    apply Finset.sum_nonneg; intro j _
+    by_cases h : i = j
+    · subst j; simp [hwi]
+    · exact mul_nonneg (P.metzler a (Ioo_subset_Icc_self ha) i j h) (sub_nonneg.mpr (hw j))
+  simp only [w, Matrix.mulVec_sub, Matrix.mulVec_smul, Pi.sub_apply, Pi.smul_apply,
+    smul_eq_mul] at hG
+  rw [heq] at hd
+  have hq := P.crowd_pos.trans_le (P.crowd_bounds a (Ioo_subset_Icc_self ha) i).1
+  nlinarith only [hd, hG, mul_pos (mul_pos (mul_pos hk0 (sub_pos.mpr hk)) hq) (sq_pos_of_pos hpos)]
+
+private lemma fertile_pos {x : ι → ℝ} (hx : 0 ≤ x) (hx0 : x ≠ 0)
+    (hK : ∀ i j, 0 < nextGeneration P.B P.m P.Y i j) (i : ι) :
+    ∃ a ∈ Ioo 0 P.B, 0 < P.m a i ∧ 0 < P.Φ a x i := by
+  have H := P.positive_linear_return hK hx hx0 i
+  rw [← P.lin_int] at H
+  obtain ⟨M, _, hM⟩ := P.flow_sandwich x hx
+  by_contra! hf
+  have hzero : (∫ a in Ioo 0 P.B, P.m a i * (P.Y a).mulVec x i) = 0 := by
+    calc _ = ∫ _ : ℝ in Ioo 0 P.B, (0 : ℝ) := by
+           apply setIntegral_congr_fun measurableSet_Ioo; intro a ha
+           rcases (P.fertility_nonneg a (Ioo_subset_Icc_self ha) i).eq_or_lt with h | h
+           · rw [← h, zero_mul]
+           · have hφ := hf a ha h
+             have hlow := (hM 1 zero_lt_one a (Ioo_subset_Icc_self ha) i).1
+             simp only [one_smul, one_mul] at hlow
+             have hY := P.lin_nonneg hx (Ioo_subset_Icc_self ha) i
+             have : (P.Y a).mulVec x i = 0 := le_antisymm
+               (nonpos_of_mul_nonpos_right (hlow.trans hφ) (exp_pos _)) hY
+             rw [this, mul_zero]
+         _ = 0 := by simp
+  exact H.ne' hzero
 
 end LogisticWindow
 end AgeStructuredPatch
