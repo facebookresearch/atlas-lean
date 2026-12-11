@@ -217,7 +217,7 @@ energy current.
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
 https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S1.html. -/
-public theorem scalar_field_energy_balance_of_isOpen
+private theorem scalar_field_energy_balance_of_isOpen
     (a b : ℝ) (hab : a < b) (I : Set ℝ) (hI : IsOpen I)
     (c ω₀ : ℝ)
     (φ : ℝ × ℝ → ℝ) (U : Set (ℝ × ℝ)) (hU : IsOpen U)
