@@ -26,6 +26,8 @@ The contour integrals are summed with the integer coefficients and orientations 
 - [Existence of smooth partitions of unity](../../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md): for the independent verification below, choose a smooth compactly supported cutoff in the neighborhood that equals one near this compact set.
 - [The Cauchy–Pompeiu formula](cauchy-green-transform-bar-deriv.md): apply the whole-plane formula to the cutoff times a coefficient before integrating its values over the cycle. This starting formula is for compact support and is not the winding-region theorem.
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): interchange area and path-parameter integration. The contour integral of the reciprocal kernel is the index times $2\pi i$ off the trace; the finite union of piecewise smooth path images has area zero.
+- [Images of locally Lipschitz maps in higher dimension](../../../../MeasureTheory/geometric-measure-theory/null-images-of-differentiable-maps/add-haar-image-eq-zero-of-locally-lipsch.md): each piece of each path is Lipschitz from an interval into the plane, so the trace of the cycle has area zero and the index is defined almost everywhere.
+- [Locally Integrable cauchy Green Kernel](locally-integrable-cauchy-green-kernel.md): the reciprocal kernel is locally integrable, which with the bounded compactly supported $\partial_{\bar z}H$ and the finite length of the paths gives the absolute integrability needed for Fubini.
 
 ## Related topics
 
