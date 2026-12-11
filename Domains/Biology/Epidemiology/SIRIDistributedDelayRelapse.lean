@@ -126,8 +126,7 @@ noncomputable def diseaseFree (p : Rates) : State := (p.Λ / p.μ, 0, 0)
 theorem diseaseFree_isEquilibrium (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) :
     IsEquilibrium p f (diseaseFree p) := by
   have h := hf.zero_right _ (div_pos p.recruitment_pos p.death_pos).le
-  simp [IsEquilibrium, diseaseFree, field, h, p.death_pos.ne', mul_div_cancel₀,
-    mul_comm p.μ]
+  simp [IsEquilibrium, diseaseFree, field, h, p.death_pos.ne', mul_comm p.μ]
 
 /-- Effective removal `k = μ+c+γ − δγ/(μ+δ)` after accounting for relapse (§4.1). -/
 noncomputable def removal (p : Rates) : ℝ := p.μ + p.c + p.γ - p.δ * p.γ / (p.μ + p.δ)
@@ -139,7 +138,6 @@ theorem removal_mul (p : Rates) : removal p * (p.μ + p.δ) =
     (p.μ + p.δ) * (p.μ + p.c + p.γ) - p.δ * p.γ := by
   unfold removal
   field_simp [(exit_pos p).ne']
-  <;> ring
 
 theorem removal_pos (p : Rates) : 0 < removal p := by
   have h : 0 < removal p * (p.μ + p.δ) := by
@@ -159,7 +157,6 @@ theorem reproductionNumber_eq (p : Rates) (f : ℝ × ℝ → ℝ) : reproductio
   rw [← removal_mul]
   unfold reproductionNumber
   field_simp [(removal_pos p).ne', (exit_pos p).ne']
-  <;> ring
 
 /-- The one-sided derivative at zero is the supremum of the positive per-infective incidences
 `f(s,i)/i`. Thus the derivative in Theorem 2 exists under (H2) and the zero-axis condition. -/
@@ -169,14 +166,18 @@ theorem derivWithin_eq_sSup {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : �
   let A := q '' Ioi 0
   have ht : Tendsto q (𝓝[>] 0) (𝓝 (sSup A)) := by
     refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
-    · obtain ⟨_, ⟨j, hj, rfl⟩, haj⟩ := exists_lt_of_lt_csSup ((nonempty_Ioi (0 : ℝ)).image q) ha
+    · obtain ⟨_, ⟨j, hj, rfl⟩, haj⟩ := exists_lt_of_lt_csSup ((nonempty_Ioi : (Ioi (0 : ℝ)).Nonempty).image q) ha
       filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hj)] with i hi hij
       exact haj.trans_le (hf.ratio_anti s hs hi hj hij.le)
     · filter_upwards [self_mem_nhdsWithin] with i hi
       exact (le_csSup (hf.ratio_bdd s hs) ⟨i, hi, rfl⟩).trans_lt hb
   have hd : HasDerivWithinAt (fun i => f (s, i)) (sSup A) (Ioi 0) 0 := by
     rw [hasDerivWithinAt_iff_tendsto_slope' (by simp)]
-    simpa [slope_def_field, hf.zero_right s hs, q] using ht
+    have he : slope (fun i => f (s, i)) 0 = q := by
+      funext i
+      simp [slope_def_field, hf.zero_right s hs, q]
+    rw [he]
+    exact ht
   exact (hd.Ici_of_Ioi).derivWithin (uniqueDiffWithinAt_Ici 0)
 
 /-- With `i` prescribed, the susceptible and recovered balance coordinates are
@@ -209,7 +210,8 @@ theorem isEquilibrium_iff (p : Rates) (f : ℝ × ℝ → ℝ) (x : State) : IsE
     change (s, i, r) = ((p.Λ - removal p * i) / p.μ, i, p.γ * i / (p.μ + p.δ)) at hx
     obtain ⟨hs, _, hrec⟩ := Prod.mk.inj hx |>.imp_right Prod.mk.inj
     change p.β * f (s, i) = removal p * i at hi
-    rw [hi, hr] <;> constructor
+    rw [hi, hr]
+    constructor
     · have h := (eq_div_iff p.death_pos.ne').1 hs
       linarith only [h, hr]
     · constructor
@@ -223,7 +225,8 @@ def IsEndemic (p : Rates) (f : ℝ × ℝ → ℝ) (x : State) : Prop :=
 
 private theorem susceptible_anti (p : Rates) : StrictAnti (fun i => (balanceState p i).1) := by
   intro i j hij
-  exact div_lt_div_of_pos_right (sub_lt_sub_left (mul_lt_mul_of_pos_left hij (removal_pos p)) _) p.death_pos
+  exact div_lt_div_of_pos_right
+    (sub_lt_sub_left (mul_lt_mul_of_pos_left hij (removal_pos p)) _) p.death_pos
 
 private theorem root_unique (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncidence f)
     {i j : ℝ} (hi : 0 < i) (hj : 0 < j) (hs : 0 ≤ (balanceState p j).1) (hij : i < j) :
@@ -246,11 +249,13 @@ private theorem endemic_root (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncide
     rw [← derivWithin_eq_sSup hf hSpos.le, hS₀, div_lt_iff₀ p.transmission_pos]
     simpa [reproductionNumber, lt_div_iff₀ (removal_pos p), mul_comm] using hR
   obtain ⟨_, ⟨j, hj, rfl⟩, hgain⟩ := exists_lt_of_lt_csSup
-    ((nonempty_Ioi (0 : ℝ)).image (fun i => f (S 0, i) / i)) hth
+    ((nonempty_Ioi : (Ioi (0 : ℝ)).Nonempty).image (fun i => f (S 0, i) / i)) hth
   have hcont := hf.smooth.continuousOn.continuousAt <|
     (isOpen_Ioi.prod isOpen_Ioi).mem_nhds (show (S 0, j) ∈ Ioi 0 ×ˢ Ioi 0 from ⟨hSpos, hj⟩)
-  have ht : ContinuousAt (fun i => f (S i, j) / j) 0 :=
-    (hcont.comp (hS.continuousAt.prodMk continuousAt_const)).div_const _
+  have hpair : ContinuousAt (fun i => (S i, j)) 0 := hS.continuousAt.prodMk continuousAt_const
+  have hfj : ContinuousAt (fun i => f (S i, j)) 0 :=
+    ContinuousAt.comp (g := f) (f := fun i => (S i, j)) hcont hpair
+  have ht : ContinuousAt (fun i => f (S i, j) / j) 0 := hfj.div_const _
   have hev : ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < a ∧ a < j ∧ a < b ∧ removal p / p.β < f (S a, j) / j := by
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hj),
       mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hb),
@@ -311,7 +316,8 @@ theorem not_endemic_of_le_one (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncid
     _ < (balanceState p 0).1 := susceptible_anti p hi
     _ = _ := by simp [balanceState, diseaseFree]
   have hq := div_lt_div_of_pos_right (hf.susceptible _ hi hs.le h₀ hlt) hi
-  have hsup := le_csSup (hf.ratio_bdd _ h₀) (mem_image_of_mem (fun i => f ((diseaseFree p).1, i) / i) hi)
+  have hsup := le_csSup (hf.ratio_bdd _ h₀)
+    (mem_image_of_mem (fun i => f ((diseaseFree p).1, i) / i) hi)
   rw [← derivWithin_eq_sSup hf h₀] at hsup
   have hg := mul_lt_mul_of_pos_left (hq.trans_le hsup) p.transmission_pos
   have hr : p.β * (f (x.1, x.2.1) / x.2.1) = removal p := by
