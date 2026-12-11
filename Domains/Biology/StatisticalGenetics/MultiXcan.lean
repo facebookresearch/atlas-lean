@@ -33,29 +33,34 @@ $T v_i$ with an intercept, and compares the fit with the intercept-only model by
   columns of $T$ do.
 - `rss_eq`: the two residual sums of squares and the $F$ statistic in closed form, when the
   columns of $T$ sum to $0$.
-- `hasLaw_fStatistic`: under the null hypothesis $y = a\mathbf 1 + \varepsilon$ with Gaussian
-  errors, the $F$ statistic has Snedecor's $F$ distribution with $k$ and $n - k - 1$ degrees of
-  freedom.
-- `marginalEstimate`: the marginal estimates $\hat\gamma = D^{-1} T^\top y$, with
-  $D = \mathrm{diag}(T^\top T)$, give the least-squares estimate
-  $\hat g = (T^\top T)^{-1} T^\top y = (T^\top T)^{-1} D \hat\gamma$ of the joint model
-  $y = T g + e$, and $D = (n - 1) I_p$ for standardized columns.
+- `hasLaw_fStatistic`: when the columns of $T$ sum to $0$, $1 \le k$ and $k + 1 < n$, under the
+  null hypothesis $y = a\mathbf 1 + \varepsilon$ with independent $N(0, \sigma^2)$ errors
+  ($\sigma > 0$), the $F$ statistic has Snedecor's $F$ distribution with $k$ and $n - k - 1$ degrees
+  of freedom.
+- `marginalEstimate`: for nonzero columns $t_j$, the marginal estimates
+  $\hat\gamma = D^{-1} T^\top y$, with $D = \mathrm{diag}(T^\top T)$, give
+  $\hat g = (T^\top T)^{-1} T^\top y = (T^\top T)^{-1} D \hat\gamma$, which is the only
+  least-squares estimate of the joint model $y = T g + e$ when $T^\top T$ is invertible; and
+  $D = (n - 1) I_p$ for standardized columns.
 
 ## Notes
 
 The undocumented helpers `eigval`, `eigvec`, `retained`, `score`, `design` and `interceptDesign`
 are the pieces `fStatistic` is built from: the eigenvalues and a fixed orthonormal eigenbasis of
 $T^\top T$, the retained components, the scores, and the designs of the two regressions. The
-statistic is the nested-model statistic `nestedFStatistic` of these designs. The covariance
-$\sigma_e^2 (T^\top T)^{-1}$ of $\hat g$ for uncorrelated errors of variance $\sigma_e^2$
-(Eq. (5) of the source) is `covariance_olsEstimator`. Not stated here: the Bonferroni threshold
-over genes.
+statistic is the nested-model statistic `nestedFStatistic` of these designs. When $Z^\top Z$ is
+invertible, $\mathrm{RSS}(Z)$ is the least residual sum of squares of the regression of $y$ on the
+columns of $Z$ (`Cslib.MachineLearning.LeastSquares.rssMinimizers_eq_singleton_of_injective`). The
+covariance $\sigma_e^2 (T^\top T)^{-1}$ of $\hat g$, for invertible $T^\top T$ and uncorrelated
+errors of variance $\sigma_e^2$ (Eq. (5) of the source), is `covariance_olsEstimator`. Not stated
+here: the Bonferroni threshold over genes.
 
 ## References
 
 - A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from multiple
   tissues improves association detection", PLoS Genetics 15(1) (2019), e1007889, read in Europe
-  PMC (PMC6358100): Materials and Methods, "Definitions, notation and preliminaries",
+  PMC (PMC6358100): Results, "MultiXcan combines information across tissues using multivariate
+  regression" (Eq. (1)), and Materials and Methods, "Definitions, notation and preliminaries",
   "MultiXcan" (Eq. (2)) and "Joint analysis estimation from marginal effects" (Eqs. (3)–(8)).
 -/
 
@@ -102,20 +107,19 @@ noncomputable def design (T : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin n) (Opti
 @[nolint docBlame]
 def interceptDesign : Matrix (Fin n) Unit ℝ := fun _ _ => 1
 
-/-- **MultiXcan $F$ statistic on principal components of predicted expression.** Let $T$ be a
-real $n \times p$ matrix, in MultiXcan the matrix whose column $t_j$ is the standardized predicted
+/-- **MultiXcan $F$ statistic on principal components of predicted expression.** Let $T$ be a real
+$n \times p$ matrix, in MultiXcan the matrix whose column $t_j$ is the standardized predicted
 expression of one gene in tissue $j$ for $n$ individuals, and let $y \in \mathbb R^n$ be the
-phenotype. Let $\lambda_1, \dots, \lambda_p$ be the eigenvalues of $T^\top T$ and
-$v_1, \dots, v_p$ a fixed orthonormal basis of $\mathbb R^p$ of corresponding eigenvectors, so that
+phenotype. Let $\lambda_1, \dots, \lambda_p$ be the eigenvalues of $T^\top T$ and $v_1, \dots, v_p$
+a fixed orthonormal basis of $\mathbb R^p$ of corresponding eigenvectors, with
 $T^\top T = \sum_i \lambda_i v_i v_i^\top$. Component $i$ is retained when $\lambda_j < 30\lambda_i$
-for every $j$, that is, when $\lambda_i > 0$ and $\lambda_{\max}/\lambda_i < 30$; let $R$ be the set
-of retained components, $k$ its size, and $s_i = T v_i$ the principal-component score of
-component $i$. Let $X$ be the $n \times (k + 1)$ design whose columns are the vector $\mathbf 1$
-of ones and the scores $s_i$, $i \in R$, and $X_0 = \mathbf 1$ the $n \times 1$ design of the
-intercept-only model. For a design $Z$, let $\mathrm{RSS}(Z) = \|y - Z\hat\beta_Z\|^2$, where
-$\hat\beta_Z = (Z^\top Z)^{-1} Z^\top y$, with $(Z^\top Z)^{-1}$ read as $0$ when $Z^\top Z$ is
-singular; when $Z^\top Z$ is invertible, $\mathrm{RSS}(Z)$ is the least residual sum of squares of
-the regression of $y$ on the columns of $Z$. The MultiXcan $F$ statistic is
+for every $j$, that is, when $\lambda_i > 0$ and $\lambda_{\max}/\lambda_i < 30$, with
+$\lambda_{\max}$ the largest eigenvalue; let $R$ be the set of retained components, $k$ its size,
+and $s_i = T v_i$ the principal-component score of component $i$. Let $X$ be the $n \times (k + 1)$
+design whose columns are the vector $\mathbf 1$ of ones and the scores $s_i$, $i \in R$, and
+$X_0 = \mathbf 1$ the $n \times 1$ design of the intercept-only model. For a design $Z$, let
+$\mathrm{RSS}(Z) = \|y - Z\hat\beta_Z\|^2$, where $\hat\beta_Z = (Z^\top Z)^{-1} Z^\top y$, with
+$(Z^\top Z)^{-1}$ read as $0$ when $Z^\top Z$ is singular. The MultiXcan $F$ statistic is
 
 $$F = \frac{(\mathrm{RSS}(X_0) - \mathrm{RSS}(X))/k}{\mathrm{RSS}(X)/(n - k - 1)},$$
 
@@ -123,10 +127,12 @@ where $n - k - 1$ is read as $0$ when $n \le k + 1$ and a quotient by $0$ as $0$
 
 Source: A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from
 multiple tissues improves association detection", *PLoS Genetics* 15(1) (2019), e1007889,
-Materials and Methods, "MultiXcan" (Eq. (2), the condition-number threshold $30$ on the
-eigenvalues of $T^\top T$, and an $F$-test of the joint fit), stated there for standardized
-predicted expression and a centered phenotype. The intercept, the degrees of freedom $k$ and
-$n - k - 1$, and the conventions are made explicit here. -/
+Results, "MultiXcan combines information across tissues using multivariate regression" (Eq. (1),
+the regression with an intercept on the principal components of the predicted expression, and an
+$F$-test of its joint significance), and Materials and Methods, "MultiXcan" (Eq. (2) and the
+condition-number threshold $30$ on the eigenvalues of $T^\top T$), stated there for standardized
+predicted expression (and a centered phenotype in Eq. (2)). The degrees of freedom $k$ and
+$n - k - 1$ and the conventions are made explicit here. -/
 noncomputable def fStatistic (T : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) : ℝ :=
   nestedFStatistic (design T) interceptDesign y
 
@@ -147,9 +153,9 @@ private theorem transpose_mulVec_score (T : Matrix (Fin n) (Fin p) ℝ) (i : Fin
   rw [score, mulVec_mulVec]
   exact (transpose_mul_self_isHermitian T).mulVec_eigenvectorBasis i
 
-/-- **Principal-component scores.** Let $T$ be a real $n \times p$ matrix, let $\lambda_i$ and
-$v_i$ be the eigenvalues of $T^\top T$ and a fixed orthonormal basis of corresponding eigenvectors,
-and let $s_i = T v_i$. Then:
+/-- **Orthogonality of the principal-component scores.** Let $T$ be a real $n \times p$ matrix, let
+$\lambda_i$ and $v_i$ be the eigenvalues of $T^\top T$ and a fixed orthonormal basis of
+corresponding eigenvectors, and let $s_i = T v_i$. Then:
 
 - $s_i \cdot s_j = \lambda_i$ if $i = j$ and $s_i \cdot s_j = 0$ otherwise;
 - every $i$ with $\lambda_j < 30\lambda_i$ for all $j$ (a retained component) has $\lambda_i > 0$;
@@ -348,9 +354,10 @@ read as $0$ when $n \le k + 1$ and a quotient by $0$ as $0$. Then:
 
 Source: A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from
 multiple tissues improves association detection", *PLoS Genetics* 15(1) (2019), e1007889,
-Materials and Methods, "MultiXcan" (the regression on the retained principal components and its
-$F$-test), stated there for standardized predicted expression and a centered phenotype. The
-closed forms are derived here. -/
+Results, "MultiXcan combines information across tissues using multivariate regression" (Eq. (1),
+the regression with an intercept and its $F$-test) and Materials and Methods, "MultiXcan" (the
+retained principal components), stated there for standardized predicted expression (and a
+centered phenotype in Eq. (2)). The closed forms are derived here. -/
 theorem rss_eq (T : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     rssDesign (interceptDesign (n := n)) y = ∑ m, (y m - (∑ m, y m) / n) ^ 2 ∧
       ((∀ l, ∑ m, T m l = 0) →
@@ -374,15 +381,17 @@ in the MultiXcan $F$ statistic, let $\lambda_i$ be the eigenvalues of $T^\top T$
 retained components, those $i$ with $\lambda_j < 30\lambda_i$ for every $j$, and $k = |R|$, and
 suppose $1 \le k$ and $k + 1 < n$. Let $(\Omega, \mu)$ be a probability space, $a \in \mathbb R$,
 $\sigma > 0$, and $\varepsilon : \Omega \to \mathbb R^n$ such that $\sigma^{-1}\varepsilon$ has the
-standard Gaussian law on $\mathbb R^n$. Under the null hypothesis $y = a\mathbf 1 + \varepsilon$, in
-which the retained principal-component scores have coefficient $0$, the MultiXcan $F$ statistic
-of $y$ has Snedecor's $F$ distribution with $k$ and $n - k - 1$ degrees of freedom.
+standard Gaussian law on $\mathbb R^n$, that is, independent standard normal coordinates. Under the
+null hypothesis $y = a\mathbf 1 + \varepsilon$, in which the retained principal-component scores
+have coefficient $0$, the MultiXcan $F$ statistic of $y$ has Snedecor's $F$ distribution with $k$
+and $n - k - 1$ degrees of freedom.
 
 Source: A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from
 multiple tissues improves association detection", *PLoS Genetics* 15(1) (2019), e1007889,
-Materials and Methods, "MultiXcan" (an $F$-test of the joint fit), stated there for standardized
-predicted expression and a centered phenotype. The null hypothesis, the Gaussian errors and the
-degrees of freedom are made explicit here, and the law is derived here. -/
+Results, "MultiXcan combines information across tissues using multivariate regression" (Eq. (1)
+and an $F$-test of the joint significance of the regression), stated there for standardized
+predicted expression. The null hypothesis, the Gaussian errors and the degrees of freedom are made
+explicit here, and the law is derived here. -/
 theorem hasLaw_fStatistic {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {T : Matrix (Fin n) (Fin p) ℝ} (hT : ∀ l, ∑ m, T m l = 0) (hk : 0 < (retained T).card)
     (hkn : (retained T).card + 1 < n) (a : ℝ) {ε : Ω → Fin n → ℝ} {σ : ℝ} (hσ : 0 < σ)
@@ -439,7 +448,7 @@ as $0$ when $T^\top T$ is singular. Then:
   $y = t_j \gamma_j + \epsilon_j$;
 - if $T^\top T$ is invertible, $\hat g$ is the only minimizer of $\sum_m (y_m - (T g)_m)^2$ over
   $g \in \mathbb R^p$: the least-squares estimate of the joint model $y = T g + e$;
-- if every $t_j$ is nonzero, then $T^\top y = D\hat\gamma$, so that
+- if every $t_j$ is nonzero, then $T^\top y = D\hat\gamma$ and
   $\hat g = (T^\top T)^{-1} D \hat\gamma$;
 - if every column has $t_j \cdot t_j = n - 1$, as a column standardized to mean $0$ and sample
   standard deviation $1$ has, then $D = (n - 1) I_p$.
@@ -447,8 +456,10 @@ as $0$ when $T^\top T$ is singular. Then:
 Source: A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from
 multiple tissues improves association detection", *PLoS Genetics* 15(1) (2019), e1007889,
 Materials and Methods, "Joint analysis estimation from marginal effects", Eqs. (3), (4), (6) and
-(8) and the remark on standardized $t_j$, stated there for a centered phenotype and standardized
-predicted expression. The minimizations and the statement for every column are derived here. -/
+(8), which state that (4) and (6) solve the regressions (2) and (3), and the remark on
+standardized $t_j$, stated there for a centered phenotype and standardized predicted expression.
+The uniqueness of the joint minimizer for invertible $T^\top T$ and the statement for each nonzero
+column are derived here. -/
 theorem marginalEstimate (T : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     (∀ j, (Tᵀ * T) j j ≠ 0 → ∀ γ : ℝ,
       ∑ m, (y m - T m j * ((Tᵀ *ᵥ y) j / (Tᵀ * T) j j)) ^ 2 ≤ ∑ m, (y m - T m j * γ) ^ 2) ∧
