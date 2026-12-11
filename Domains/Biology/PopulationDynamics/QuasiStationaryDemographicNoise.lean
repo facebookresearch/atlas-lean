@@ -118,7 +118,9 @@ theorem tendsto_qsdSurvival {S : ℝ → ℝ≥0 → ℝ} {rate : ℝ → ℝ}
     (hrate : Tendsto rate (𝓝[>] 0) (𝓝 0)) (t : ℝ≥0) :
     Tendsto (fun ε => S ε t) (𝓝[>] 0) (𝓝 1) := by
   have h := Real.continuous_exp.continuousAt.tendsto.comp (hrate.neg.mul_const (t : ℝ))
-  apply (show Tendsto (fun ε => Real.exp (-rate ε * t)) (𝓝[>] 0) (𝓝 1) by simpa using h).congr'
+  have hlim : Tendsto (fun ε => Real.exp (-rate ε * t)) (𝓝[>] 0) (𝓝 1) := by
+    simpa [Function.comp_def] using h
+  apply hlim.congr'
   filter_upwards [hS] with ε hε using (hε t).symm
 
 end PopulationDiffusion
