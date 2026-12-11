@@ -67,35 +67,33 @@ namespace Stream
 
 noncomputable section
 
-variable (p : Stream)
-
-private abbrev m := p.d + p.q
-private theorem m_pos : 0 < p.m := add_pos p.d_pos p.q_pos
-private abbrev a (θ : ℝ) := p.r₁ - θ * p.H - p.m
-private abbrev b (θ : ℝ) := p.r₂ - (1 - θ) * p.H - p.d
+private abbrev m (p : Stream) := p.d + p.q
+private theorem m_pos (p : Stream) : 0 < p.m := add_pos p.d_pos p.q_pos
+private abbrev a (p : Stream) (θ : ℝ) := p.r₁ - θ * p.H - p.m
+private abbrev b (p : Stream) (θ : ℝ) := p.r₂ - (1 - θ) * p.H - p.d
 
 /-- At any real split `θ`, the equilibrium equations set the upstream and downstream logistic
 net growth to zero: `x(r₁-θH-cx)-(d+q)x+dy = 0` and `y(r₂-(1-θ)H-cy)+(d+q)x-dy = 0`.
 Only `0 ≤ θ ≤ 1` is a harvesting allocation. No sign restriction is imposed on the densities.
 Sources: Nguyen et al. (2026), §3, equations (3.2) and (3.4). -/
-def IsEquilibrium (θ : ℝ) (u : ℝ × ℝ) : Prop :=
+def IsEquilibrium (p : Stream) (θ : ℝ) (u : ℝ × ℝ) : Prop :=
   u.1 * (p.r₁ - θ * p.H - p.c * u.1) - (p.d + p.q) * u.1 + p.d * u.2 = 0 ∧
   u.2 * (p.r₂ - (1 - θ) * p.H - p.c * u.2) + (p.d + p.q) * u.1 - p.d * u.2 = 0
 
-private def Root (θ t : ℝ) : Prop :=
+private def Root (p : Stream) (θ t : ℝ) : Prop :=
   0 < t ∧ 0 < p.b θ + p.m * t ∧ t * (p.b θ + p.m * t) - p.a θ - p.d / t = 0
 
-private noncomputable def ratio (θ : ℝ) : ℝ := by
+private noncomputable def ratio (p : Stream) (θ : ℝ) : ℝ := by
   classical
   exact if h : ∃ t, p.Root θ t then h.choose else 0
 
-private theorem ratio_spec {θ : ℝ} (h : ∃ t, p.Root θ t) : p.Root θ (p.ratio θ) := by
+private theorem ratio_spec (p : Stream) {θ : ℝ} (h : ∃ t, p.Root θ t) : p.Root θ (p.ratio θ) := by
   classical
   simpa [ratio, dite_eq_left h] using h.choose_spec
 
-private def poly (θ t : ℝ) : ℝ := t ^ 2 * (p.b θ + p.m * t) - p.a θ * t - p.d
+private def poly (p : Stream) (θ t : ℝ) : ℝ := t ^ 2 * (p.b θ + p.m * t) - p.a θ * t - p.d
 
-private theorem exists_root {θ : ℝ}
+private theorem exists_root (p : Stream) {θ : ℝ}
     (hw : 0 < p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∨
       0 ≤ p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∧ p.a θ + p.m ≠ 0) :
     ∃ t, p.Root θ t := by
@@ -140,20 +138,21 @@ private theorem exists_root {θ : ℝ}
   apply (eq_div_iff ht'.ne').2
   nlinarith only [he]
 
-private theorem feasible {θ : ℝ} (hθ : θ ∈ Icc 0 1)
+private theorem feasible (p : Stream) {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (hp : p.H * p.m < p.d * p.r₁ + p.m * p.r₂) : ∃ t, p.Root θ t := by
   apply p.exists_root (Or.inl ?_)
   have := mul_nonneg (mul_nonneg hθ.1 p.H_pos.le) p.q_pos.le
   dsimp [a, b, m] at hp ⊢; linarith
 
-private theorem probe {θ t : ℝ} (h : p.Root θ t) {v : ℝ} (hv : 0 < v) :
+private theorem probe (p : Stream) {θ t : ℝ} (h : p.Root θ t) {v : ℝ} (hv : 0 < v) :
     v * (p.b θ + p.m * v) - p.a θ - p.d / v =
       (v - t) * (p.b θ + p.m * t + p.m * v + p.d / (t * v)) := by
   obtain ⟨ht, _, he⟩ := h
   field_simp [ht.ne', hv.ne'] at he ⊢
   linear_combination v * he
 
-private theorem root_unique {θ t v : ℝ} (ht : p.Root θ t) (hv : p.Root θ v) : t = v := by
+private theorem root_unique (p : Stream)
+    {θ t v : ℝ} (ht : p.Root θ t) (hv : p.Root θ v) : t = v := by
   have h := p.probe ht hv.1
   rw [hv.2.2] at h
   have hm := p.m_pos
@@ -164,18 +163,18 @@ private theorem root_unique {θ t v : ℝ} (ht : p.Root θ t) (hv : p.Root θ v)
     have := ht.2.1; positivity
   exact (sub_eq_zero.mp ((mul_eq_zero.mp h.symm).resolve_right hp.ne')).symm
 
-private theorem ratio_of_root {θ t : ℝ} (ht : p.Root θ t) : p.ratio θ = t :=
+private theorem ratio_of_root (p : Stream) {θ t : ℝ} (ht : p.Root θ t) : p.ratio θ = t :=
   p.root_unique (p.ratio_spec ⟨t, ht⟩) ht
 
 /-- The selected equilibrium is the positive solution of the two equilibrium equations when one
 exists, and the zero pair otherwise.
 Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4). Zero is a totalization
 convention. -/
-noncomputable def equilibrium (θ : ℝ) : ℝ × ℝ := by
+noncomputable def equilibrium (p : Stream) (θ : ℝ) : ℝ × ℝ := by
   classical
   exact if h : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u then h.choose else (0, 0)
 
-private theorem candidate {θ t : ℝ} (h : p.Root θ t) :
+private theorem candidate (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     let y := (p.b θ + p.m * t) / p.c
     0 < t * y ∧ 0 < y ∧ p.IsEquilibrium θ (t * y, y) := by
   let y := (p.b θ + p.m * t) / p.c
@@ -193,7 +192,7 @@ private theorem candidate {θ t : ℝ} (h : p.Root θ t) :
   · change y * (p.r₂ - (1 - θ) * p.H - p.c * y) + p.m * (t * y) - p.d * y = 0
     rw [cy]; dsimp only [b]; ring
 
-private theorem reconstruct {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+private theorem reconstruct (p : Stream) {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
     (h : p.IsEquilibrium θ (x, y)) : p.Root θ (x / y) ∧ p.b θ + p.m * (x / y) = p.c * y := by
   obtain ⟨e₁, e₂⟩ := h
   change x * (p.r₁ - θ * p.H - p.c * x) - p.m * x + p.d * y = 0 at e₁
@@ -203,14 +202,14 @@ private theorem reconstruct {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
   refine ⟨⟨div_pos hx hy, hb ▸ mul_pos p.c_pos hy, ?_⟩, hb⟩
   rw [hb]; dsimp only [a]; field_simp [hx.ne', hy.ne']; linear_combination -e₁
 
-private theorem positive_equilibrium {θ t : ℝ} (h : p.Root θ t) :
+private theorem positive_equilibrium (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧ p.IsEquilibrium θ (p.equilibrium θ) := by
   classical
   have he : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u :=
     ⟨(t * ((p.b θ + p.m * t) / p.c), (p.b θ + p.m * t) / p.c), p.candidate h⟩
   simpa only [equilibrium, dite_eq_left he] using he.choose_spec
 
-private theorem density_spec {θ t : ℝ} (h : p.Root θ t) :
+private theorem density_spec (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     p.equilibrium θ = (t * ((p.b θ + p.m * t) / p.c), (p.b θ + p.m * t) / p.c) := by
   obtain ⟨hx, hy, he⟩ := p.positive_equilibrium h
   obtain ⟨hr, hb⟩ := p.reconstruct hx hy he
@@ -218,7 +217,7 @@ private theorem density_spec {θ t : ℝ} (h : p.Root θ t) :
   rw [htt] at hb
   rw [hb, mul_div_cancel_left₀ _ p.c_pos.ne', ← htt, div_mul_cancel₀ _ hy.ne']
 
-private theorem identify {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+private theorem identify (p : Stream) {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
     (h : p.IsEquilibrium θ (x, y)) : (x, y) = p.equilibrium θ := by
   obtain ⟨hr, hb⟩ := p.reconstruct hx hy h
   rw [p.density_spec hr, hb, mul_div_cancel_left₀ _ p.c_pos.ne', div_mul_cancel₀ _ hy.ne']
@@ -228,7 +227,7 @@ private theorem identify {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
 equilibrium equations exactly when it is zero or is that selected pair.
 Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4). Boundary classification
 is derived here. -/
-theorem equilibria {θ : ℝ} (hθ : θ ∈ Icc 0 1)
+theorem equilibria (p : Stream) {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
     0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧
       ∀ u : ℝ × ℝ, 0 ≤ u.1 → 0 ≤ u.2 →
@@ -257,25 +256,25 @@ theorem equilibria {θ : ℝ} (hθ : θ ∈ Icc 0 1)
 
 /-- Total biomass is the sum of the selected upstream and downstream equilibrium densities.
 Sources: Nguyen et al. (2026), §3.1, definition of total biomass. -/
-noncomputable def biomass (θ : ℝ) : ℝ := (p.equilibrium θ).1 + (p.equilibrium θ).2
+noncomputable def biomass (p : Stream) (θ : ℝ) : ℝ := (p.equilibrium θ).1 + (p.equilibrium θ).2
 
 /-- Yield at split `θ` is `θH` times the upstream density plus `(1-θ)H` times the downstream
 density at the selected equilibrium.
 Sources: Nguyen et al. (2026), §3.3, definition of yield. -/
-noncomputable def harvestYield (θ : ℝ) : ℝ :=
+noncomputable def harvestYield (p : Stream) (θ : ℝ) : ℝ :=
   θ * p.H * (p.equilibrium θ).1 + (1 - θ) * p.H * (p.equilibrium θ).2
 
 /-- At every equilibrium, for any real split and densities, dispersal cancels from the sum:
 the yield is the sum of the two intrinsic growth terms less their crowding losses.
 Sources: Nguyen et al. (2026), §2, equilibrium yield identity specialized to two patches. -/
-theorem yield_balance {θ : ℝ} {u : ℝ × ℝ} (h : p.IsEquilibrium θ u) :
+theorem yield_balance (p : Stream) {θ : ℝ} {u : ℝ × ℝ} (h : p.IsEquilibrium θ u) :
     θ * p.H * u.1 + (1 - θ) * p.H * u.2 =
       u.1 * (p.r₁ - p.c * u.1) + u.2 * (p.r₂ - p.c * u.2) := by
   linear_combination -h.1 - h.2
 
-private abbrev residual (θ t : ℝ) := t * (p.b θ + p.m * t) - p.a θ - p.d / t
+private abbrev residual (p : Stream) (θ t : ℝ) := t * (p.b θ + p.m * t) - p.a θ - p.d / t
 
-private theorem residual_shift (θ φ t : ℝ) :
+private theorem residual_shift (p : Stream) (θ φ t : ℝ) :
     p.residual θ t - p.residual φ t = (θ - φ) * ((1 + t) * p.H) := by
   dsimp only [residual, a, b]; ring
 
@@ -286,7 +285,7 @@ private theorem nonpos_product {x y : ℝ} (hy : 0 < y) : x * y ≤ 0 ↔ x ≤ 
     exact (not_lt_of_ge h) (mul_pos hx hy)
   · exact fun h => mul_nonpos_of_nonpos_of_nonneg h hy.le
 
-private theorem probe_sign {θ t : ℝ} (ht : p.Root θ t) {v : ℝ} (hv : 0 < v) :
+private theorem probe_sign (p : Stream) {θ t : ℝ} (ht : p.Root θ t) {v : ℝ} (hv : 0 < v) :
     (0 ≤ p.residual θ v ↔ t ≤ v) ∧ (p.residual θ v ≤ 0 ↔ v ≤ t) := by
   have hp : 0 < p.b θ + p.m * t + p.m * v + p.d / (t * v) := by
     exact add_pos (add_pos ht.2.1 (mul_pos p.m_pos hv)) (div_pos p.d_pos (mul_pos ht.1 hv))
@@ -294,7 +293,7 @@ private theorem probe_sign {θ t : ℝ} (ht : p.Root θ t) {v : ℝ} (hv : 0 < v
   exact ⟨(mul_nonneg_iff_of_pos_right hp).trans sub_nonneg,
     (nonpos_product hp).trans sub_nonpos⟩
 
-private theorem root_antitone {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v)
+private theorem root_antitone (p : Stream) {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v)
     (h : θ ≤ φ) : v ≤ t := by
   apply ((p.probe_sign ht hv.1).2).1
   have k := p.residual_shift θ φ v
@@ -303,9 +302,9 @@ private theorem root_antitone {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root 
   rw [k]; exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h)
     (mul_pos (by linarith [hv.1]) p.H_pos).le
 
-private abbrev K := p.r₁ + p.r₂ - p.H - p.m - p.d
+private abbrev K (p : Stream) := p.r₁ + p.r₂ - p.H - p.m - p.d
 
-private theorem mass_eq {θ t : ℝ} (h : p.Root θ t) :
+private theorem mass_eq (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     p.c * p.biomass θ = p.K + p.m * t + p.d / t := by
   rw [biomass, p.density_spec h]; dsimp only [Prod.fst, Prod.snd, K]
   have he := h.2.2
@@ -314,13 +313,13 @@ private theorem mass_eq {θ t : ℝ} (h : p.Root θ t) :
   field_simp [h.1.ne', p.c_pos.ne']
   ring
 
-private theorem mass_difference {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v) :
+private theorem mass_difference (p : Stream) {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v) :
     (p.biomass θ - p.biomass φ) * (p.c * t * v) = (t - v) * (p.m * t * v - p.d) := by
   linear_combination (norm := skip) t * v * (p.mass_eq ht - p.mass_eq hv)
   field_simp [ht.1.ne', hv.1.ne']
   ring
 
-private theorem corner {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
+private theorem corner (p : Stream) {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
     (h : p.Root θ t) (h₀ : p.Root 0 u) (h₁ : p.Root 1 v) :
     p.biomass θ ≤ p.biomass 0 ∨ p.biomass θ ≤ p.biomass 1 := by
   have hl := p.root_antitone h h₁ hθ.2
@@ -337,7 +336,21 @@ private theorem corner {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
     exact sub_nonpos.mp ((nonpos_product (mul_pos (mul_pos p.c_pos h.1) h₀.1)).mp
       (hd ▸ mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hu) (sub_nonneg.mpr hp)))
 
-private theorem reflected_residual {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r₁) :
+/-- For positive dispersal, drift, common competition and budget and weighted persistence
+`H(d+q) < d r₁+(d+q)r₂`, at least one endpoint maximizes biomass over all feasible splits,
+even when the two intrinsic growth rates differ.
+Sources: Nguyen et al. (2026), §3.1, Theorem 3.5. -/
+theorem biomass_endpoint_maximum (p : Stream)
+    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
+    IsMaxOn p.biomass (Icc 0 1) 0 ∨ IsMaxOn p.biomass (Icc 0 1) 1 := by
+  have root {k : ℝ} (hk : k ∈ Icc 0 1) := p.ratio_spec (p.feasible hk hp)
+  have bound {k : ℝ} (hk : k ∈ Icc 0 1) := p.corner hk (root hk)
+    (root (left_mem_Icc.mpr zero_le_one)) (root (right_mem_Icc.mpr zero_le_one))
+  rcases le_total (p.biomass 0) (p.biomass 1) with h | h
+  · exact .inr fun _ hk => (bound hk).elim (·.trans h) id
+  · exact .inl fun _ hk => (bound hk).elim id (·.trans h)
+
+private theorem reflected_residual (p : Stream) {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r₁) :
     p.residual 0 (p.d / (p.m * v)) * (p.m * (1 + v)) =
       -p.q * (2 * p.r₁ - p.H - 2 * (p.m + p.d)) := by
   have he := h.2.2
@@ -352,7 +365,7 @@ rates `r₁ = r₂ = r`, and persistence `H(d+q) ≤ (2d+q)r`, every split in `[
 biomass by downstream-only harvest above `r = 2d+q+H/2`, and by upstream-only harvest below it.
 At equality both endpoints attain the same maximum.
 Sources: Nguyen et al. (2026), §3.2, Theorem 3.6 (Theorem 3.5 in arXiv:2602.05071v1). -/
-theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
+theorem biomass_maximizing_allocation (p : Stream) (hr : p.r₂ = p.r₁)
     (hp : p.H * (p.d + p.q) ≤ (2 * p.d + p.q) * p.r₁) {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
     (2 * p.d + p.q + p.H / 2 < p.r₁ → p.biomass θ ≤ p.biomass 0) ∧
     (p.r₁ < 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 1) ∧
@@ -397,13 +410,13 @@ theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
   exact ⟨fun hh => hc.elim id (·.trans (hi hh.le)), fun hh => hc.elim (·.trans (lo hh.le)) id,
     fun hh => ⟨hc.elim id (·.trans (hi hh.ge)), le_antisymm (lo hh.le) (hi hh.ge)⟩⟩
 
-private abbrev slopeDen (θ t : ℝ) := p.b θ + p.m * t + p.m * t + p.d / t ^ 2
-private abbrev changeRate (θ t : ℝ) := -((1 + t) * p.H) / p.slopeDen θ t
+private abbrev slopeDen (p : Stream) (θ t : ℝ) := p.b θ + p.m * t + p.m * t + p.d / t ^ 2
+private abbrev changeRate (p : Stream) (θ t : ℝ) := -((1 + t) * p.H) / p.slopeDen θ t
 
-private theorem slopeDen_pos {θ t : ℝ} (h : p.Root θ t) : 0 < p.slopeDen θ t :=
+private theorem slopeDen_pos (p : Stream) {θ t : ℝ} (h : p.Root θ t) : 0 < p.slopeDen θ t :=
   add_pos (add_pos h.2.1 (mul_pos p.m_pos h.1)) (div_pos p.d_pos (sq_pos_of_pos h.1))
 
-private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
+private theorem local_ratio (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     HasDerivAt p.ratio (p.changeRate θ t) θ ∧ ∀ᶠ s in 𝓝 θ, p.Root s (p.ratio s) := by
   let f (v : ℝ) := θ - p.residual θ v / ((1 + v) * p.H)
   have hh := p.H_pos
@@ -443,7 +456,7 @@ private theorem local_ratio {θ t : ℝ} (h : p.Root θ t) :
   rw [← hft, ← hf.map_nhds_eq hn, eventually_map]
   exact hev.mono fun _ hv => (p.ratio_of_root hv).symm ▸ hv
 
-private theorem biomass_deriv {θ t : ℝ} (h : p.Root θ t) :
+private theorem biomass_deriv (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     HasDerivAt p.biomass ((p.m - p.d / t ^ 2) * p.changeRate θ t / p.c) θ := by
   obtain ⟨hd, hev⟩ := p.local_ratio h
   have hev' : p.biomass =ᶠ[𝓝 θ] fun s => (p.K + p.m * p.ratio s + p.d / p.ratio s) / p.c := by
@@ -456,45 +469,45 @@ private theorem biomass_deriv {θ t : ℝ} (h : p.Root θ t) :
     (p.ratio_of_root h ▸ h.1.ne'))).div_const p.c).congr_deriv
   rw [p.ratio_of_root h]; ring
 
-private abbrev sRatio := Real.sqrt p.d / Real.sqrt p.m
+private abbrev sRatio (p : Stream) := Real.sqrt p.d / Real.sqrt p.m
 
-private theorem sRatio_pos : 0 < p.sRatio :=
+private theorem sRatio_pos (p : Stream) : 0 < p.sRatio :=
   div_pos (Real.sqrt_pos.2 p.d_pos) (Real.sqrt_pos.2 p.m_pos)
 
-private theorem sRatio_lt : p.sRatio < 1 := by
+private theorem sRatio_lt (p : Stream) : p.sRatio < 1 := by
   apply (div_lt_one (Real.sqrt_pos.2 p.m_pos)).2
   exact Real.sqrt_lt_sqrt p.d_pos.le (lt_add_of_pos_right _ p.q_pos)
 
-private theorem sRatio_sq : p.m * p.sRatio ^ 2 = p.d := by
+private theorem sRatio_sq (p : Stream) : p.m * p.sRatio ^ 2 = p.d := by
   dsimp only [sRatio]; rw [div_pow, Real.sq_sqrt p.d_pos.le, Real.sq_sqrt p.m_pos.le]
   field_simp [p.m_pos.ne']
 
 /-- The upper growth threshold is `2d+q+H√(d+q)/(√(d+q)-√d)` for positive `d`, `q` and `H`.
 Sources: Nguyen et al. (2026), Theorem 3.5(a). -/
-noncomputable def upperGrowth : ℝ :=
+noncomputable def upperGrowth (p : Stream) : ℝ :=
   2 * p.d + p.q + Real.sqrt (p.d + p.q) / (Real.sqrt (p.d + p.q) - Real.sqrt p.d) * p.H
 
 /-- The lower growth threshold is `2d+q-H√d/(√(d+q)-√d)` for positive `d`, `q` and `H`.
 Sources: Nguyen et al. (2026), Theorem 3.5(b). -/
-noncomputable def lowerGrowth : ℝ :=
+noncomputable def lowerGrowth (p : Stream) : ℝ :=
   2 * p.d + p.q - Real.sqrt p.d / (Real.sqrt (p.d + p.q) - Real.sqrt p.d) * p.H
 
 /-- For positive dispersal and drift the effective growth is the weighted difference
 `(r₁√(d+q)-r₂√d)/(√(d+q)-√d)`, equal to the common growth when `r₁ = r₂`.
 Sources: Nguyen et al. (2026), Theorem 3.5 and Corollary 3.7. -/
-noncomputable def effectiveGrowth : ℝ :=
+noncomputable def effectiveGrowth (p : Stream) : ℝ :=
   (p.r₁ * Real.sqrt (p.d + p.q) - p.r₂ * Real.sqrt p.d) /
     (Real.sqrt (p.d + p.q) - Real.sqrt p.d)
 
-private theorem sqrt_diff_pos : 0 < Real.sqrt p.m - Real.sqrt p.d :=
+private theorem sqrt_diff_pos (p : Stream) : 0 < Real.sqrt p.m - Real.sqrt p.d :=
   sub_pos.mpr (Real.sqrt_lt_sqrt p.d_pos.le (lt_add_of_pos_right _ p.q_pos))
 
 /-- If the two intrinsic growth rates coincide, their effective growth is the common rate.
 Sources: Nguyen et al. (2026), Corollary 3.7. -/
-theorem effectiveGrowth_eq (hr : p.r₂ = p.r₁) : p.effectiveGrowth = p.r₁ := by
+theorem effectiveGrowth_eq (p : Stream) (hr : p.r₂ = p.r₁) : p.effectiveGrowth = p.r₁ := by
   unfold effectiveGrowth; rw [hr]; apply (div_eq_iff p.sqrt_diff_pos.ne').2; ring
 
-private theorem threshold_endpoint :
+private theorem threshold_endpoint (p : Stream) :
     p.residual 0 p.sRatio = (1 - p.sRatio) * (p.lowerGrowth - p.effectiveGrowth) ∧
     p.residual 1 p.sRatio = (1 - p.sRatio) * (p.upperGrowth - p.effectiveGrowth) := by
   have hs := p.sRatio_sq
@@ -511,7 +524,7 @@ private theorem threshold_endpoint :
   dsimp only [sRatio, upperGrowth, lowerGrowth, effectiveGrowth, m] at *
   constructor <;> field_simp [hr.ne', hdiff.ne'] <;> ring
 
-private theorem deriv_sign {θ t : ℝ} (h : p.Root θ t) :
+private theorem deriv_sign (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     (0 < deriv p.biomass θ ↔ 0 < p.residual θ p.sRatio) ∧
     (deriv p.biomass θ < 0 ↔ p.residual θ p.sRatio < 0) := by
   have hs := p.sRatio_pos
@@ -543,14 +556,14 @@ private theorem deriv_sign {θ t : ℝ} (h : p.Root θ t) :
     have hn' := mul_neg_of_neg_of_pos (sub_neg.mpr hh) hp
     simp [hn, hn', hn.not_gt, hn'.not_gt]
 
-private theorem residual_strictMono : StrictMono (fun k => p.residual k p.sRatio) := by
+private theorem residual_strictMono (p : Stream) : StrictMono (fun k => p.residual k p.sRatio) := by
   intro u v huv
   have hh := p.residual_shift v u p.sRatio
   have hprod := mul_pos (sub_pos.mpr huv)
     (mul_pos (show 0 < 1 + p.sRatio by linarith [p.sRatio_pos]) p.H_pos)
   linarith
 
-private theorem above {θ : ℝ} (hθ : θ ≤ 1) (hr : p.upperGrowth < p.effectiveGrowth) :
+private theorem above (p : Stream) {θ : ℝ} (hθ : θ ≤ 1) (hr : p.upperGrowth < p.effectiveGrowth) :
     p.residual θ p.sRatio < 0 := by
   apply (p.residual_strictMono.monotone hθ).trans_lt
   rw [p.threshold_endpoint.2]
@@ -562,7 +575,7 @@ threshold in effective growth and strictly increasing below the lower threshold.
 two thresholds inclusively, exactly one split has derivative zero, and it minimizes biomass.
 This includes critical points at either endpoint. For equal growth use `effectiveGrowth_eq`.
 Sources: Nguyen et al. (2026), §3, Theorem 3.5 and Corollary 3.7. -/
-theorem biomass_shape (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
+theorem biomass_shape (p : Stream) (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
     (p.upperGrowth < p.effectiveGrowth → StrictAntiOn p.biomass (Icc 0 1)) ∧
     (p.effectiveGrowth < p.lowerGrowth → StrictMonoOn p.biomass (Icc 0 1)) ∧
     (p.effectiveGrowth ∈ Icc p.lowerGrowth p.upperGrowth →
@@ -621,11 +634,11 @@ theorem biomass_shape (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r
 
 private abbrev harvestFactor (θ t : ℝ) := θ * t + (1 - θ)
 
-private abbrev yieldRate (θ t : ℝ) := p.H / p.c *
+private abbrev yieldRate (p : Stream) (θ t : ℝ) := p.H / p.c *
   ((t - 1 + θ * p.changeRate θ t) * (p.b θ + p.m * t) +
     harvestFactor θ t * (p.H + p.m * p.changeRate θ t))
 
-private theorem yield_deriv {θ t : ℝ} (h : p.Root θ t) :
+private theorem yield_deriv (p : Stream) {θ t : ℝ} (h : p.Root θ t) :
     HasDerivAt p.harvestYield (p.yieldRate θ t) θ := by
   obtain ⟨hd, hev⟩ := p.local_ratio h
   have hc : p.harvestYield =ᶠ[𝓝 θ] fun s => p.H / p.c * harvestFactor s (p.ratio s) *
@@ -641,7 +654,7 @@ private theorem yield_deriv {θ t : ℝ} (h : p.Root θ t) :
   simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply, id_eq, p.ratio_of_root h, yieldRate,
     harvestFactor, b]; ring
 
-private theorem yield_identity {θ t : ℝ} (h : p.Root θ t) (hr : p.r₂ = p.r₁) :
+private theorem yield_identity (p : Stream) {θ t : ℝ} (h : p.Root θ t) (hr : p.r₂ = p.r₁) :
     let B := p.b θ + p.m * t
     let D := p.slopeDen θ t
     let Z := p.m - p.d / t ^ 2
@@ -675,7 +688,7 @@ private theorem yield_identity {θ t : ℝ} (h : p.Root θ t) (hr : p.r₂ = p.r
   · dsimp only [D, B, Z, slopeDen]; ring
   · exact div_mul_cancel₀ _ hD.ne'
 
-private theorem yield_negative {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 0 1)
+private theorem yield_negative (p : Stream) {θ t : ℝ} (h : p.Root θ t) (hθ : θ ∈ Icc 0 1)
     (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁) (hcond : 2 * p.H ≤ p.q ∨ 1 / 2 ≤ θ) :
     deriv p.harvestYield θ < 0 := by
   let B := p.b θ + p.m * t
@@ -718,7 +731,7 @@ strictly above the upper biomass threshold, every yield maximizer has
 upstream share below one half, and such a maximizer exists. If drift is at least twice the
 budget, the downstream-only allocation maximizes both yield and biomass on `[0,1]`.
 Sources: Nguyen et al. (2026), §3.3, Theorem 3.12 and Corollary 3.13(a). -/
-theorem yield_maximizing_allocation (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁)
+theorem yield_maximizing_allocation (p : Stream) (hr : p.r₂ = p.r₁) (hg : p.upperGrowth < p.r₁)
     : (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
     (∀ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k → k < 1 / 2) ∧
     (2 * p.H ≤ p.q → IsMaxOn p.harvestYield (Icc 0 1) 0 ∧ IsMaxOn p.biomass (Icc 0 1) 0) := by
@@ -758,7 +771,7 @@ theorem yield_maximizing_allocation (hr : p.r₂ = p.r₁) (hg : p.upperGrowth <
 lower biomass threshold and weighted persistence, any yield maximizer on `[0,1]` has upstream
 share strictly greater than `1/2-q/(2H)`; a maximizing allocation exists.
 Sources: Nguyen et al. (2026), §3.3, Corollary 3.13(b). -/
-theorem low_growth_yield_allocation (hr : p.r₂ = p.r₁) (hg : p.r₁ < p.lowerGrowth)
+theorem low_growth_yield_allocation (p : Stream) (hr : p.r₂ = p.r₁) (hg : p.r₁ < p.lowerGrowth)
     (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
     (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
     ∀ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k → 1 / 2 - p.q / (2 * p.H) < k := by
@@ -868,7 +881,7 @@ all times `t ≥ 0`: `x′ = x(r₁-θH-cx)-(d+q)x+dy` and `y′ = y(r₂-(1-θ)
 The functions are defined on the real line, with a differentiable extension
 at the initial time; only their nonnegative-time values enter the conclusions.
 Sources: Nguyen et al. (2026), §3, equation (3.2) with common competition coefficient. -/
-def IsTrajectory (θ : ℝ) (x y : ℝ → ℝ) : Prop := ∀ t ≥ 0,
+def IsTrajectory (p : Stream) (θ : ℝ) (x y : ℝ → ℝ) : Prop := ∀ t ≥ 0,
   HasDerivAt x (x t * (p.r₁ - θ * p.H - p.c * x t) - (p.d + p.q) * x t + p.d * y t) t ∧
   HasDerivAt y (y t * (p.r₂ - (1 - θ) * p.H - p.c * y t) + (p.d + p.q) * x t - p.d * y t) t
 
@@ -876,7 +889,8 @@ def IsTrajectory (θ : ℝ) (x y : ℝ → ℝ) : Prop := ∀ t ≥ 0,
 any split `0 ≤ θ ≤ 1` and nonnegative initial densities, there exists a forward trajectory on all
 nonnegative times that starts at those densities and remains nonnegative.
 Sources: Derived here for Nguyen et al. (2026), §3, equation (3.2), by an invariant rectangle. -/
-theorem exists_trajectory {θ x₀ y₀ : ℝ} (hθ : θ ∈ Icc 0 1) (hx : 0 ≤ x₀) (hy : 0 ≤ y₀) :
+theorem exists_trajectory (p : Stream)
+    {θ x₀ y₀ : ℝ} (hθ : θ ∈ Icc 0 1) (hx : 0 ≤ x₀) (hy : 0 ≤ y₀) :
     ∃ x y : ℝ → ℝ, x 0 = x₀ ∧ y 0 = y₀ ∧ p.IsTrajectory θ x y ∧
       ∀ t ≥ 0, 0 ≤ x t ∧ 0 ≤ y t := by
   classical
@@ -933,7 +947,7 @@ stable on the positive quadrant: for every forward trajectory starting with both
 positive, its maximum relative error stays below its initial error times `exp(-a t)` for some
 `a > 0`, and tends to zero. The comparison bound is derived here.
 Sources: Nguyen et al. (2026), §2 (global stability for positive growth bound) and Lemma 3.2. -/
-theorem equilibrium_stability {θ : ℝ} (hθ : θ ∈ Icc 0 1)
+theorem equilibrium_stability (p : Stream) {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) {x y : ℝ → ℝ}
     (hsol : p.IsTrajectory θ x y) (hx : 0 < x 0) (hy : 0 < y 0) :
     let E := fun t => relativeError (p.equilibrium θ) (x t) (y t)

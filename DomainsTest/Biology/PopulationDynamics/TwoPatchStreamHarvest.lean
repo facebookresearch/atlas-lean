@@ -54,8 +54,8 @@ example : IsMaxOn fastStream.harvestYield (Set.Icc 0 1) 0 ∧
   norm_num [fastStream, tieStream]
 
 -- The weak persistence boundary is included in the homogeneous endpoint comparison.
-private def boundaryStream : Stream := { exampleStream with r₁ := 2, r₂ := 2, H := 3,
-  H_pos := by norm_num }
+private def boundaryStream : Stream :=
+  { exampleStream with r₁ := 2, r₂ := 2, H := 3, H_pos := by norm_num }
 
 example : boundaryStream.biomass 0 ≤ boundaryStream.biomass 1 := by
   apply (boundaryStream.biomass_maximizing_allocation rfl
