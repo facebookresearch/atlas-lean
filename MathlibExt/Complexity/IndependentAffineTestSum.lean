@@ -78,7 +78,9 @@ private lemma mixed {A B : Type*} [Fintype A] [Fintype B] (u : A → ℝ) (w : B
 Draw two independent real inputs from finite probability spaces, and let $1\le p\le q$
 be finite real exponents. Fix $0\le r<1$. Suppose each input $Z$ satisfies
 $\|a+rbZ\|_q\le\|a+bZ\|_p$ for every real offset $a$ and slope $b$. Their sum satisfies
-the same bound, with norms taken under the joint product law.
+the same bound, with norms taken under the joint product law. The proof uses neither the
+normalisation of the weights nor the bounds on $r$; they are kept to match the source's
+setting.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 9.15, p. 257, for sums of independent hypercontractive
