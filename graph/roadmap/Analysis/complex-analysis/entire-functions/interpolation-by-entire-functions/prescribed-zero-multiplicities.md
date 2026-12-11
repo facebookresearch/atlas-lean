@@ -16,6 +16,8 @@ such that the zero at each $a\in A$ has order exactly $m(a)$. That is, for each 
 
 ## Proof depends on
 
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): closed discs in the complex plane are compact.
+- [Every infinite subset of a compact space has a limit point](../../../../Topology/compactness/compact-implies-limit-point-compact.md): each closed disc therefore contains only finitely many prescribed points, each with finite multiplicity, in the enumeration used for Theorem 6.2.3.
 - [Meromorphic Order At eval](../../cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval.md): the finite product of linear factors has the analytic zero orders given by their polynomial multiplicities.
 - [Tail of a geometric series](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): the majorant in the construction has a summable geometric tail on each fixed disc.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): applied to the deviations of the factors from one on each fixed disc.
@@ -23,7 +25,7 @@ such that the zero at each $a\in A$ has order exactly $m(a)$. That is, for each 
 
 ## Expansion
 
-Attach the primary factors’ simple zeros and uniform estimate (§6.2, 6.2.1–2, p. 6) and the nonvanishing of the remaining product (§6.1, 6.1.6–7, pp. 4–5) used to realize the prescribed orders in Theorem 6.2.3.
+Attach the simple-zero property and uniform estimate for the primary factors (§6.2, 6.2.1–2, p. 6), and the infinite-product criterion giving locally uniform convergence from locally uniform convergence of the sum of the absolute deviations from one and nonvanishing where no factor vanishes (§6.1, 6.1.6–7, pp. 4–5).
 
 ## Sources
 
