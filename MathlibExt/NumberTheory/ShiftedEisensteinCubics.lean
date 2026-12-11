@@ -75,7 +75,7 @@ private theorem three_test (k : ℤ) :
 Eisenstein at $p$ exactly when $p\ne3$ divides $k$ exactly once, or when $p=3$ and $k$ is
 not congruent to $0,1,-1$ modulo $9$.
 
-Source: M. Filaseta, [*Math 788F Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FTest2002.pdf),
+Source: posed as an exercise in M. Filaseta, [*Math 788F Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FTest2002.pdf),
 Fall 2002, problem 2 states the necessity of $p=3$ or $p\mid k$; the converse with the exact
 valuation and modulus-nine conditions is derived here. -/
 public theorem exists_shift_eisenstein_cubic_iff (k : ℤ) {p : ℕ} (hp : p.Prime) :
@@ -100,7 +100,7 @@ public theorem exists_shift_eisenstein_cubic_iff (k : ℤ) {p : ℕ} (hp : p.Pri
 /-- **Eisenstein shifts for $X^3+22$.** The polynomial is already Eisenstein at $2$ and $11$;
 translation by $-1$ also gives an Eisenstein form at $3$.
 
-Source: M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf),
+Source: posed as an exercise in M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf),
 problem 2. These explicit shifts are derived here. -/
 public theorem eisenstein_shifts_cubic_twenty_two :
     ((X ^ 3 + C 22 : ℤ[X]).IsEisensteinAt (Ideal.span {(2 : ℤ)})) ∧
