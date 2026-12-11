@@ -8,5 +8,5 @@ where $\pi$ ranges over the finite partitions of $E$ into measurable sets and $\
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, definition 9.8, p. 259, and result 9.11, pp. 261–262 (scalar variation and its positive-measure property).
 - The mathlib Community, [`MeasureTheory.VectorMeasure.variation` at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Variation/Defs.lean#L53).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.

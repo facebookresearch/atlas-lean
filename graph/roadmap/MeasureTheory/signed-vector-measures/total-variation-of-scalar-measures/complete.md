@@ -19,4 +19,6 @@ For every measurable space $(X,\mathcal S)$ and either scalar field $\mathbb F\i
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, result 9.18, pp. 264–265.
+- Shigeru Yamagami, [*Notes on Tensor Product Measures*](https://www.math.nagoya-u.ac.jp/~yamagami/teaching/tensor-measure.pdf), 2016, §1, Proposition 1.6(iii), p. 4 (complex measures on an arbitrary σ-algebra).
+- University of Waterloo, PMATH 451, [*The Space Meas(X, A)*](https://www.math.uwaterloo.ca/~beforres/PMath451/Course_Notes/Chapter5.pdf), §5.1, Definition 5.1.1 and Theorem 5.1.2, p. 72 (finite signed real measures on an arbitrary measurable space).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.

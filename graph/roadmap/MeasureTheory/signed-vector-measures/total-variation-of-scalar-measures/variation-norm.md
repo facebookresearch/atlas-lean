@@ -11,4 +11,5 @@ $$\|\nu\|_{\mathrm{TV}}=|\nu|(X).$$
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, definition 9.15, p. 263.
+- Richard F. Bass, [*Real Analysis for Graduate Students*](https://draft-r-bass-scholar.media.uconn.edu/wp-content/uploads/sites/3926/2024/12/real-analysis-for-graduate-students_version-50_accessible.pdf), version 5.0 (2024), §12.3, immediately after (12.1), p. 108 (signed measures), and the definition in §13.4, Exercise 13.4, pp. 116–117 (complex measures). Both identify total variation with the full mass of the variation measure.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.

@@ -4,5 +4,5 @@ Let $(X,\mathcal S)$ be a measurable space and let $V$ be an additive commutativ
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, definition 9.1, p. 256 (real and complex measures on the σ-algebra).
 - The mathlib Community, [`MeasureTheory.VectorMeasure` at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Defs.lean#L49).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
