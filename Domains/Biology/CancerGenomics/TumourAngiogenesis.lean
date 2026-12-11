@@ -190,8 +190,8 @@ namespace Params
 
 variable (p : Params)
 
-/-- **Vector field of the five-compartment tumour angiogenesis model.** For the seventeen positive
-parameters of `Params` (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality rates
+/-- **Vector field of the five-compartment tumour angiogenesis model.** For seventeen positive
+parameters (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality rates
 $\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate $\delta$, the
 sprouting rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$) and a state
 $x = (C, E, T, P, A) \in \mathbb{R}^5$ of concentrations of normal, epithelial, cancer,
@@ -214,9 +214,9 @@ def field (x : Fin 5 → ℝ) : Fin 5 → ℝ :=
     p.γ * x 1 * x 2 - (p.δ + p.μ₄) * x 3,
     p.δ * x 3 + p.ε * x 2 * x 4 * (1 - x 4 / p.k₄) - p.μ₅ * x 4]
 
-/-- **Cancer-free equilibrium of the tumour angiogenesis model.** For the positive parameters of
-`Params` (growth rates $\alpha_1, \alpha_2$, mortality rates $\mu_1, \mu_2$ and carrying capacities
-$k_1, k_2$ of normal and epithelial cells), the state $Q_0 = (C_0, E_0, 0, 0, 0)$ of concentrations
+/-- **Cancer-free equilibrium of the tumour angiogenesis model.** For positive parameters (growth
+rates $\alpha_1, \alpha_2$, mortality rates $\mu_1, \mu_2$ and carrying capacities $k_1, k_2$ of
+normal and epithelial cells), the state $Q_0 = (C_0, E_0, 0, 0, 0)$ of concentrations
 $(C, E, T, P, A)$ of normal, epithelial, cancer, pre-angiogenesis and angiogenesis cells, with
 $C_0 = k_1(\alpha_1 - \mu_1)/\alpha_1$ and $E_0 = k_2(\alpha_2 - \mu_2)/\alpha_2$.
 
@@ -228,10 +228,10 @@ positive real numbers. -/
 def cancerFree : Fin 5 → ℝ :=
   ![p.k₁ * (p.α₁ - p.μ₁) / p.α₁, p.k₂ * (p.α₂ - p.μ₂) / p.α₂, 0, 0, 0]
 
-/-- **Jacobian matrix of the tumour angiogenesis model at its cancer-free equilibrium.** For the
-positive parameters of `Params` (growth rates $\alpha_1, \alpha_2$, mortality rates
-$\mu_1, \dots, \mu_5$, carrying capacities $k_1, k_2$, the transfer rate $\delta$, the sprouting
-rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$) and the cancer-free levels
+/-- **Jacobian matrix of the tumour angiogenesis model at its cancer-free equilibrium.** For
+positive parameters (growth rates $\alpha_1, \alpha_2$, mortality rates $\mu_1, \dots, \mu_5$,
+carrying capacities $k_1, k_2$, the transfer rate $\delta$, the sprouting rate $\gamma$ and the
+inhibition rates $\beta_1, \beta_2$) and the cancer-free levels
 $C_0 = k_1(\alpha_1 - \mu_1)/\alpha_1$ of normal and $E_0 = k_2(\alpha_2 - \mu_2)/\alpha_2$ of
 epithelial cells, the $5 \times 5$ matrix, in the order $(C, E, T, P, A)$ of rows and columns, with
 diagonal entries $-(\alpha_1 - \mu_1)$, $-(\alpha_2 - \mu_2)$, $-(\mu_3 + \beta_2 C_0)$,
@@ -245,8 +245,8 @@ def cancerFreeJacobian : Matrix (Fin 5) (Fin 5) ℝ :=
     0, 0, p.γ * (p.k₂ * (p.α₂ - p.μ₂) / p.α₂), -(p.δ + p.μ₄), 0;
     0, 0, 0, p.δ, -p.μ₅]
 
-/-- **Linear polynomial of the tumour angiogenesis coexistence equilibria.** For the positive
-parameters of `Params`, the polynomial
+/-- **Linear polynomial of the tumour angiogenesis coexistence equilibria.** For positive
+parameters, the polynomial
 
 $$h(T) = \frac{\mu_3}{\alpha_3} + \frac{\beta_2 k_1}{\alpha_3 \alpha_1}(\alpha_1 - \mu_1)
   - \frac{\beta_1 \beta_2 k_1}{\alpha_3 \alpha_1}\,T$$
@@ -265,8 +265,8 @@ def h : ℝ[X] :=
   C (p.μ₃ / p.α₃ + p.β₂ * p.k₁ / (p.α₃ * p.α₁) * (p.α₁ - p.μ₁)) -
     C (p.β₁ * p.β₂ * p.k₁ / (p.α₃ * p.α₁)) * X
 
-/-- **Quartic polynomial of the tumour angiogenesis coexistence equilibria.** For the positive
-parameters of `Params`, the polynomial
+/-- **Quartic polynomial of the tumour angiogenesis coexistence equilibria.** For positive
+parameters, the polynomial
 
 $$f(T) = \frac{\gamma \delta k_2}{(\mu_4 + \delta)\mu_5 \alpha_2 k_3}
   \bigl[(\alpha_2 - \mu_2) - \gamma T\bigr](k_3 - T)^2\,T$$
@@ -284,10 +284,10 @@ def f : ℝ[X] :=
   C (p.γ * p.δ * p.k₂ / ((p.μ₄ + p.δ) * p.μ₅ * p.α₂ * p.k₃)) *
     (C (p.α₂ - p.μ₂) - C p.γ * X) * (C p.k₃ - X) ^ 2 * X
 
-/-- **First cubic polynomial of the tumour angiogenesis coexistence equilibria.** For the positive
-parameters of `Params`, the polynomial $g_1(T) = (1 - \varepsilon T/\mu_5)(k_3 - T)\,h(T)$ in the
-cancer level $T$, where $\varepsilon$ and $\mu_5$ are the growth and mortality rates of angiogenesis
-cells, $k_3$ the carrying capacity of cancer cells, and
+/-- **First cubic polynomial of the tumour angiogenesis coexistence equilibria.** For positive
+parameters, the polynomial $g_1(T) = (1 - \varepsilon T/\mu_5)(k_3 - T)\,h(T)$ in the cancer level
+$T$, where $\varepsilon$ and $\mu_5$ are the growth and mortality rates of angiogenesis cells, $k_3$
+the carrying capacity of cancer cells, and
 
 $$h(T) = \frac{\mu_3}{\alpha_3} + \frac{\beta_2 k_1}{\alpha_3 \alpha_1}(\alpha_1 - \mu_1)
   - \frac{\beta_1 \beta_2 k_1}{\alpha_3 \alpha_1}\,T$$
@@ -302,10 +302,10 @@ Biology and Medical Modelling 9 (2012), 2, https://doi.org/10.1186/1742-4682-9-2
 real numbers. -/
 def g₁ : ℝ[X] := (1 - C (p.ε / p.μ₅) * X) * (C p.k₃ - X) * p.h
 
-/-- **Second cubic polynomial of the tumour angiogenesis coexistence equilibria.** For the positive
-parameters of `Params`, the polynomial $g_2(T) = \frac{\varepsilon k_3}{\mu_5 k_4}\,T\,h(T)^2$ in
-the cancer level $T$, where $\varepsilon$, $\mu_5$ and $k_4$ are the growth rate, mortality rate and
-carrying capacity of angiogenesis cells, $k_3$ the carrying capacity of cancer cells, and
+/-- **Second cubic polynomial of the tumour angiogenesis coexistence equilibria.** For positive
+parameters, the polynomial $g_2(T) = \frac{\varepsilon k_3}{\mu_5 k_4}\,T\,h(T)^2$ in the cancer
+level $T$, where $\varepsilon$, $\mu_5$ and $k_4$ are the growth rate, mortality rate and carrying
+capacity of angiogenesis cells, $k_3$ the carrying capacity of cancer cells, and
 
 $$h(T) = \frac{\mu_3}{\alpha_3} + \frac{\beta_2 k_1}{\alpha_3 \alpha_1}(\alpha_1 - \mu_1)
   - \frac{\beta_1 \beta_2 k_1}{\alpha_3 \alpha_1}\,T$$
@@ -320,9 +320,9 @@ Biology and Medical Modelling 9 (2012), 2, https://doi.org/10.1186/1742-4682-9-2
 real numbers. -/
 def g₂ : ℝ[X] := C (p.ε * p.k₃ / (p.μ₅ * p.k₄)) * X * p.h ^ 2
 
-/-- **Tumour angiogenesis state determined by a cancer level.** For the positive parameters of
-`Params` and a cancer level $T$, the state $(\bar C, \bar E, T, \bar P, \bar A)$ of concentrations
-of normal, epithelial, cancer, pre-angiogenesis and angiogenesis cells with
+/-- **Tumour angiogenesis state determined by a cancer level.** For positive parameters and a cancer
+level $T$, the state $(\bar C, \bar E, T, \bar P, \bar A)$ of concentrations of normal, epithelial,
+cancer, pre-angiogenesis and angiogenesis cells with
 
 $$\bar C = \frac{k_1[(\alpha_1 - \mu_1) - \beta_1 T]}{\alpha_1}, \qquad
 \bar E = \frac{k_2[(\alpha_2 - \mu_2) - \gamma T]}{\alpha_2}, \qquad
@@ -475,12 +475,12 @@ private theorem isHurwitz_of_charpoly {J : Matrix (Fin 5) (Fin 5) ℝ} {a b c d 
       simp only [Complex.neg_re, Complex.ofReal_re, Complex.coe_algebraMap]
       linarith
 
-/-- **Local asymptotic stability of the cancer-free tumour angiogenesis equilibrium.** For the
-seventeen positive parameters of `Params` (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$,
-mortality rates $\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate
-$\delta$, the sprouting rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$), consider the
-system $\dot x = F(x)$ for the state $x = (C, E, T, P, A)$ of concentrations of normal, epithelial,
-cancer, pre-angiogenesis and angiogenesis cells, with
+/-- **Local asymptotic stability of the cancer-free tumour angiogenesis equilibrium.** For seventeen
+positive parameters (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality rates
+$\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate $\delta$, the
+sprouting rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$), consider the system
+$\dot x = F(x)$ for the state $x = (C, E, T, P, A)$ of concentrations of normal, epithelial, cancer,
+pre-angiogenesis and angiogenesis cells, with
 
 $$\begin{aligned}
 \dot C &= \alpha_1 C (1 - C/k_1) - \beta_1 C T - \mu_1 C, &
@@ -749,9 +749,9 @@ private theorem coexistence_of_equilibrium {x : Fin 5 → ℝ} (hx : p.field x =
     · exact h
   linarith
 
-/-- **Coexistence equilibria of the five-compartment tumour angiogenesis model.** For the seventeen
-positive parameters of `Params` (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality
-rates $\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate $\delta$, the
+/-- **Coexistence equilibria of the five-compartment tumour angiogenesis model.** For seventeen
+positive parameters (growth rates $\alpha_1, \alpha_2, \alpha_3, \varepsilon$, mortality rates
+$\mu_1, \dots, \mu_5$, carrying capacities $k_1, \dots, k_4$, the transfer rate $\delta$, the
 sprouting rate $\gamma$ and the inhibition rates $\beta_1, \beta_2$), consider the system
 $\dot x = F(x)$ for the state $x = (C, E, T, P, A)$ of concentrations of normal, epithelial, cancer,
 pre-angiogenesis and angiogenesis cells, with
