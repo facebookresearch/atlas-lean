@@ -45,7 +45,10 @@ biased predicate on $3m$ bits has immunity of precisely order $\max\{2m-1,0\}$, 
 immunity means that every restriction of at most that many bits preserves the mean.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.1, Example 6.16, pp. 147–148; §6.2, Theorem 6.25, p. 151. -/
+May 2021 edition, Example 6.16, pp. 147–148, uses two overlapping parities and gives
+acceptance probability $1/4$ and immunity through $2m-1$ fixed bits; Theorem 6.25, p. 151,
+gives the ceiling. The equal-block-parity formulation and explicit restriction changing the
+probability to $1/2$ are proved here. -/
 theorem three_block_parity_immunity (m : ℕ) (hm : 0 < m) :
     let prob := fun (J K L : Finset (Fin m)) (a b c : BoolCube m) =>
       let p := fun (S : Finset (Fin m)) (w y : BoolCube m) =>
