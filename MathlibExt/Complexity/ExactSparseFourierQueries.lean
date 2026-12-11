@@ -65,9 +65,10 @@ $j$ of $a^i$, with $0\le i<n$. If the functions agree at all these $|K|2^m$ quer
 they agree at every input. This query list does not depend on the answers.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Theorem 6.43, p. 159, and §6.3, Theorem 6.30, pp. 153–154.
-This is an exact-identification query bound with the field and binary coordinates supplied;
-it does not bound the runtime of reconstructing the target. -/
+May 2021 edition, Theorem 6.43, p. 159, gives a deterministic exact learner for sign-valued
+Fourier-sparse targets; Theorem 6.30, pp. 153–154, constructs small-bias multisets. The fixed
+tests from the supplied field distinguishing arbitrary real-valued sparse targets are proved
+here. -/
 theorem sparse_fourier_queries_identify {F : Type*} [Field F] [Fintype F] [Algebra (ZMod 2) F]
     {n m s : ℕ} (bits : F ≃ₗ[ZMod 2] (Fin m → ZMod 2)) (large : 2 * s * n < Fintype.card F)
     (f g : BoolCube n → ℝ) (sf : (univ.filter (fun S => boolFourierCoeff n f S ≠ 0)).card ≤ s)
@@ -156,8 +157,10 @@ mean of the table times a product of input signs. Thus the set is chosen before 
 answers and identifies every target in the class exactly.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Theorem 6.43, p. 159, and §6.3, Theorem 6.30, pp. 153–154.
-The bound is on queries, not decoder running time. The source treats sign-valued targets. -/
+May 2021 edition, Theorems 6.43 (p. 159) and 6.30 (pp. 153–154) concern efficient learning of
+sign-valued sparse targets and construction of small-bias sets, respectively. The explicit
+size bound for a separating query set for real-valued tables is proved here, with no
+decoder-time claim. -/
 theorem exists_sparse_fourier_query_set (n s : ℕ) :
     ∃ Q : Finset (BoolCube n), Q.card ≤ 4*(2*s*n+1)^2 ∧ ∀ f g : BoolCube n → ℝ,
       (univ.filter (fun S => boolFourierCoeff n f S ≠ 0)).card ≤ s →
