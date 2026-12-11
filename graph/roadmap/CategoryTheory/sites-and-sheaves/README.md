@@ -15,6 +15,7 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Canonical and subcanonical topologies](canonical-and-subcanonical-topologies/README.md)
 - [Constant sheaves](constant-sheaves/README.md)
 - [Coverages, pretopologies and generated topologies](coverages-pretopologies-and-generated-topologies/README.md)
+- [Exact sheaf morphisms and stalk functors](exact-sheaf-morphisms-and-stalk-functors/README.md)
 - [Internal algebra in sheaves](internal-algebra-in-sheaves/README.md)
 - [Limits and colimits of sheaves](limits-and-colimits-of-sheaves/README.md)
 - [Local injectivity and surjectivity of presheaf morphisms](local-injectivity-and-surjectivity-of-presheaf-m/README.md)
