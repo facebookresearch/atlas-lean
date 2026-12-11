@@ -39,14 +39,6 @@ every prime $p \nmid N\ell$. For every normalized eigenform, new or not,
 obtains the characteristic polynomials of Frobenius on the factors of $V_\ell(A_f)$ at the places of $K_f$ over $\ell$
 from 2 and from those on $V_\ell(J_{\mathbb{Q}})$ over $\mathbb{Q}_\ell \otimes \mathbb{T}_1(N)$.
 
-Over $\mathbb{C}$, $A_f$ is isomorphic to Shimura's abelian variety: under the
-[comparison of $J$ with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$](comparison-of-x1-n-with-the-analytic-modular-curve.md), the abelian subvariety
-$\mathfrak{p}_f J_{\mathbb{C}}$ is the abelian subvariety $C$ of
-[Shimura's abelian subvariety $C$ and the quotient](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/abelian-subvariety-c-and-the-quotient.md) for $\Gamma = \Gamma_1(N)$ and $f$,
-so $A_{f,\mathbb{C}} \cong A_{\mathbb{C}}$, compatibly with the actions of $K_f$, for the abelian variety $A$ with its embedding $\theta$ of
-[Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), whose
-part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this quotient with a reference to that theorem.
-
 ## Depends on
 
 - [Hecke operators on the Jacobian of X₁(N) over Z[1/N]](hecke-operators-on-the-jacobian-of-x1-n.md), for $J_{\mathbb{Q}}$ and the action of $\mathbb{T}_1(N)$
@@ -58,7 +50,6 @@ part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this 
 - [Rational Tate modules](../tate-modules/rational-tate-module.md), for $V_\ell(A_f)$ and $V_\ell(J_{\mathbb{Q}})$
 - [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), for the comparison of $J_{\mathbb{C}}$ and its Hecke operators with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$ and Shimura's $\xi_n$
 - [Homomorphism of the Hecke algebra onto the field of an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md), for the identification of $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$
-- [Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), for the abelian variety $A$ and its embedding $\theta$ of $K_f$, with $A_{f,\mathbb{C}} \cong A_{\mathbb{C}}$
 
 ## Proof depends on
 
