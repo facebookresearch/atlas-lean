@@ -8,7 +8,7 @@ $$
 N_{\Delta t}(h)=\frac{S(h)}{\Delta t}+\frac{O(h)}{2},\qquad h_0\le h\le h_1,
 $$
 
-a discharge, and its **working range** is the interval $[0,\,N_{\Delta t}(h_1)]$, where $N_{\Delta t}(h_1)=S(h_1)/\Delta t+O(h_1)/2$. Storage is counted from $h_0$, so water held below $h_0$, such as a permanent pool, is not included. The outflow may be constant on a range of stages, for instance $0$ below the lowest outlet. Any parameter of the pool state that meets these conditions can play the role of the stage; when storage is a strictly increasing function of outflow, the outflow itself can, as in a storage–outflow working table.
+a discharge, and its **working range** is the interval $[0,\,N_{\Delta t}(h_1)]$, where $N_{\Delta t}(h_1)=S(h_1)/\Delta t+O(h_1)/2$. Storage is counted from $h_0$, so water held below $h_0$, such as a permanent pool, is not included. The outflow may be constant on a range of stages, for instance $0$ below the lowest outlet. Any parameter of the pool state that meets these conditions can play the role of the stage; when storage is a continuous, strictly increasing function of outflow with zero storage at zero outflow, the outflow itself can, with $h_0=0$ and $O(h)=h$, as in a storage–outflow working table.
 
 ## Depends on
 

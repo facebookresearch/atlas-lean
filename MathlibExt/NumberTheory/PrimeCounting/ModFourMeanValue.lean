@@ -1227,6 +1227,57 @@ private lemma growth (u : ℕ → ℝ) (hpos : ∀ k : ℕ, 1 ≤ k → 0 < u k)
     exact (le_div_iff₀ hS).mpr gV
   exact growth_limit u hpos K hK k₂ hincr
 
+/-- `J(e^k) ≥ 1` for every natural `k ≥ 1`. -/
+private lemma one_le_logRecip_exp : ∀ k : ℕ, 1 ≤ k → 1 ≤ w.logRecip (Real.exp (k : ℝ)) := by
+  have hA1 : w.recip 1 = 1 := by
+    have hfl : ⌊(1 : ℝ)⌋₊ = 1 := Nat.floor_one
+    have hIoc : Finset.Ioc 0 (1 : ℕ) = {1} := by decide
+    unfold Weight.recip
+    rw [hfl, hIoc, Finset.sum_singleton]
+    simp
+  have hJ1zero : w.logRecip 1 = 0 := by
+    have hfl : ⌊(1 : ℝ)⌋₊ = 1 := Nat.floor_one
+    have hIoc : Finset.Ioc 0 (1 : ℕ) = {1} := by decide
+    unfold Weight.logRecip
+    rw [hfl, hIoc, Finset.sum_singleton]
+    simp
+  have h1e : (1 : ℝ) ≤ Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    linarith
+  have hJ1 : 1 ≤ w.logRecip (Real.exp 1) := by
+    obtain ⟨lo, _⟩ := w.logRecip_increment (le_rfl : (1 : ℝ) ≤ 1) h1e
+    have hlog : Real.log (Real.exp 1 / 1) = 1 := by
+      rw [div_one, Real.log_exp]
+    rw [hA1, hJ1zero, hlog] at lo
+    linarith
+  intro k hk
+  have hkR : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have h1k : Real.exp 1 ≤ Real.exp (k : ℝ) :=
+    Real.exp_le_exp_of_le hkR
+  obtain ⟨lo, _⟩ := w.logRecip_increment h1e h1k
+  have hnn : 0 ≤ w.recip (Real.exp 1)
+      * Real.log (Real.exp (k : ℝ) / Real.exp 1) := by
+    apply mul_nonneg (w.recip_nonneg _)
+    apply Real.log_nonneg
+    rw [le_div_iff₀ (Real.exp_pos _)]
+    simpa using h1k
+  linarith [lo, hnn, hJ1]
+
+/-- If `|J(x) - (2/3) A(x) log x| ≤ (2/3) C A(x)` and `|C| < log x`, then
+`(3/2) J(x) / (log x + C) ≤ A(x) ≤ (3/2) J(x) / (log x - C)`. -/
+private lemma recip_bounds_of_near {C x : ℝ}
+    (hC : |w.logRecip x - 2 / 3 * w.recip x * Real.log x| ≤ 2 / 3 * C * w.recip x)
+    (hlt : |C| < Real.log x) :
+    3 / 2 * w.logRecip x / (Real.log x + C) ≤ w.recip x ∧
+      w.recip x ≤ 3 / 2 * w.logRecip x / (Real.log x - C) := by
+  obtain ⟨hlo, hhi⟩ := abs_le.mp hC
+  obtain ⟨hCl, hCr⟩ := abs_lt.mp hlt
+  constructor
+  · rw [div_le_iff₀ (by linarith : (0 : ℝ) < Real.log x + C)]
+    linarith
+  · rw [le_div_iff₀ (by linarith : (0 : ℝ) < Real.log x - C)]
+    linarith
+
 /-- Ratio bounds for `J` at exponential points: the input for `growth`. -/
 private lemma logRecip_ratio :
     ∃ K : ℝ, 0 ≤ K ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k : ℕ, k₀ ≤ k →
@@ -1249,18 +1300,6 @@ private lemma logRecip_ratio :
     have h := Real.add_one_le_exp (k : ℝ)
     have hnn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
     linarith
-  have hA1 : w.recip 1 = 1 := by
-    have hfl : ⌊(1 : ℝ)⌋₊ = 1 := Nat.floor_one
-    have hIoc : Finset.Ioc 0 (1 : ℕ) = {1} := by decide
-    unfold Weight.recip
-    rw [hfl, hIoc, Finset.sum_singleton]
-    simp
-  have hJ1zero : w.logRecip 1 = 0 := by
-    have hfl : ⌊(1 : ℝ)⌋₊ = 1 := Nat.floor_one
-    have hIoc : Finset.Ioc 0 (1 : ℕ) = {1} := by decide
-    unfold Weight.logRecip
-    rw [hfl, hIoc, Finset.sum_singleton]
-    simp
   have hlogR : ∀ k : ℕ,
       Real.log (Real.exp (((k + 1 : ℕ)) : ℝ) / Real.exp (k : ℝ)) = 1 := by
     intro k
@@ -1275,31 +1314,6 @@ private lemma logRecip_ratio :
     rw [hcast]
     apply Real.exp_le_exp_of_le
     linarith
-  have hJ1 : 1 ≤ w.logRecip (Real.exp 1) := by
-    have h1e : (1 : ℝ) ≤ Real.exp 1 := by
-      have h := Real.add_one_le_exp (1 : ℝ)
-      linarith
-    obtain ⟨lo, _⟩ := w.logRecip_increment (le_rfl : (1 : ℝ) ≤ 1) h1e
-    have hlog : Real.log (Real.exp 1 / 1) = 1 := by
-      rw [div_one, Real.log_exp]
-    rw [hA1, hJ1zero, hlog] at lo
-    linarith
-  have hJk : ∀ k : ℕ, 1 ≤ k → (1 : ℝ) ≤ w.logRecip (Real.exp (k : ℝ)) := by
-    intro k hk
-    have hkR : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-    have h1k : Real.exp 1 ≤ Real.exp (k : ℝ) :=
-      Real.exp_le_exp_of_le hkR
-    have h1e : (1 : ℝ) ≤ Real.exp 1 := by
-      have h := Real.add_one_le_exp (1 : ℝ)
-      linarith
-    obtain ⟨lo, _⟩ := w.logRecip_increment h1e h1k
-    have hnn : 0 ≤ w.recip (Real.exp 1)
-        * Real.log (Real.exp (k : ℝ) / Real.exp 1) := by
-      apply mul_nonneg (w.recip_nonneg _)
-      apply Real.log_nonneg
-      rw [le_div_iff₀ (Real.exp_pos _)]
-      simpa using h1k
-    linarith [lo, hnn, hJ1]
   obtain ⟨k₀, hk₀⟩ := exists_nat_gt (2 * D + 2)
   have hk₀R : 2 * D + 2 < (k₀ : ℝ) := hk₀
   have hk₀pos : 1 ≤ k₀ := by
@@ -1309,15 +1323,8 @@ private lemma logRecip_ratio :
   have hs1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast le_trans hk₀pos hk
   have hsk : (0 : ℝ) < (k : ℝ) := by linarith
   have hsk2 : 2 * D + 2 ≤ (k : ℝ) := le_trans hk₀R.le (by exact_mod_cast hk)
-  have hJpos : 0 < w.logRecip (Real.exp (k : ℝ)) := by
-    have h := hJk k (le_trans hk₀pos hk)
-    linarith
-  have hN6k := hC' (Real.exp (k : ℝ)) (hE k)
-  rw [Real.log_exp] at hN6k
-  have hN6k1 := hC' (Real.exp (((k + 1 : ℕ)) : ℝ)) (hE (k + 1))
-  have hlogk1 : Real.log (Real.exp (((k + 1 : ℕ)) : ℝ)) = ((k + 1 : ℕ) : ℝ) :=
-    Real.log_exp _
-  rw [hlogk1] at hN6k1
+  have hJpos : 0 < w.logRecip (Real.exp (k : ℝ)) :=
+    lt_of_lt_of_le zero_lt_one (w.one_le_logRecip_exp k (le_trans hk₀pos hk))
   obtain ⟨hN7lo, hN7hi⟩ := w.logRecip_increment (hE k) (hEmono k)
   rw [hlogR k, mul_one] at hN7lo hN7hi
   have hposSD : (0 : ℝ) < (k : ℝ) + D := add_pos_of_pos_of_nonneg hsk hD
@@ -1328,47 +1335,20 @@ private lemma logRecip_ratio :
   have hs2ne : (k : ℝ) ^ 2 ≠ 0 := pow_ne_zero 2 hsne
   have hAlo : (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) + D)
       ≤ w.recip (Real.exp (k : ℝ)) := by
-    have hhi := (abs_le.mp hN6k).2
-    have hle : w.logRecip (Real.exp (k : ℝ))
-        ≤ (2 / 3) * ((k : ℝ) + D) * w.recip (Real.exp (k : ℝ)) := by
-      linarith [hhi]
-    have hpos : (0 : ℝ) ≤ (3 / 2) / ((k : ℝ) + D) :=
-      div_nonneg (by norm_num) hposSD.le
-    have h := mul_le_mul_of_nonneg_right hle hpos
-    have e1 : ((2 / 3) * ((k : ℝ) + D) * w.recip (Real.exp (k : ℝ)))
-          * ((3 / 2) / ((k : ℝ) + D))
-        = w.recip (Real.exp (k : ℝ)) := by
-      field_simp
-    have e0 : w.logRecip (Real.exp (k : ℝ)) * ((3 / 2) / ((k : ℝ) + D))
-        = (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) + D) := by ring
-    rw [e0, e1] at h
-    exact h
+    have h := (w.recip_bounds_of_near (hC' _ (hE k))
+      (by rw [Real.log_exp, abs_of_nonneg hD]; linarith [hsk2, hD])).1
+    rwa [Real.log_exp] at h
   have hA'hi : w.recip (Real.exp (((k + 1 : ℕ)) : ℝ))
       ≤ w.logRecip (Real.exp (((k + 1 : ℕ)) : ℝ))
         * (3 / (2 * (((k : ℝ) + 1) - D))) := by
-    have hlo := (abs_le.mp hN6k1).1
-    have hcast : (((k + 1 : ℕ)) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
-    have hle' : (2 / 3) * (((k : ℝ) + 1) - D)
-          * w.recip (Real.exp (((k + 1 : ℕ)) : ℝ))
-        ≤ w.logRecip (Real.exp (((k + 1 : ℕ)) : ℝ)) := by
-      have e : (2 / 3) * (((k : ℝ) + 1) - D)
-            * w.recip (Real.exp (((k + 1 : ℕ)) : ℝ))
-          = (2 / 3) * w.recip (Real.exp (((k + 1 : ℕ)) : ℝ)) * (((k + 1 : ℕ)) : ℝ)
-            - (2 / 3) * D * w.recip (Real.exp (((k + 1 : ℕ)) : ℝ)) := by
-        rw [hcast]
-        ring
-      rw [e]
-      linarith [hlo]
-    have hpos : (0 : ℝ) ≤ 3 / (2 * (((k : ℝ) + 1) - D)) :=
-      div_nonneg (by norm_num) (mul_nonneg (by norm_num) hposT.le)
-    have h := mul_le_mul_of_nonneg_right hle' hpos
-    have e1 : ((2 / 3) * (((k : ℝ) + 1) - D)
-          * w.recip (Real.exp (((k + 1 : ℕ)) : ℝ)))
-          * (3 / (2 * (((k : ℝ) + 1) - D)))
-        = w.recip (Real.exp (((k + 1 : ℕ)) : ℝ)) := by
-      field_simp
-    rw [e1] at h
-    exact h
+    have h := (w.recip_bounds_of_near (hC' _ (hE (k + 1)))
+      (by rw [Real.log_exp, abs_of_nonneg hD]; push_cast; linarith [hsk2, hD])).2
+    rw [Real.log_exp] at h
+    calc w.recip (Real.exp (((k + 1 : ℕ)) : ℝ))
+        ≤ 3 / 2 * w.logRecip (Real.exp (((k + 1 : ℕ)) : ℝ)) / (((k + 1 : ℕ) : ℝ) - D) := h
+      _ = w.logRecip (Real.exp (((k + 1 : ℕ)) : ℝ)) * (3 / (2 * (((k : ℝ) + 1) - D))) := by
+        rw [Nat.cast_succ]
+        field_simp
   have h1 : (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) + D)
       ≤ w.logRecip (Real.exp (((k + 1 : ℕ)) : ℝ)) - w.logRecip (Real.exp (k : ℝ)) :=
     le_trans hAlo hN7lo
@@ -1499,44 +1479,8 @@ private lemma logRecip_ratio :
   exact hfin
 
 /-- `J` at exponential points is positive. -/
-private lemma logRecip_exp_pos : ∀ k : ℕ, 1 ≤ k → 0 < w.logRecip (Real.exp (k : ℝ)) := by
-  have hA1 : w.recip 1 = 1 := by
-    have hfl : ⌊(1 : ℝ)⌋₊ = 1 := Nat.floor_one
-    have hIoc : Finset.Ioc 0 (1 : ℕ) = {1} := by decide
-    unfold Weight.recip
-    rw [hfl, hIoc, Finset.sum_singleton]
-    simp
-  have hJ1zero : w.logRecip 1 = 0 := by
-    have hfl : ⌊(1 : ℝ)⌋₊ = 1 := Nat.floor_one
-    have hIoc : Finset.Ioc 0 (1 : ℕ) = {1} := by decide
-    unfold Weight.logRecip
-    rw [hfl, hIoc, Finset.sum_singleton]
-    simp
-  have h1e : (1 : ℝ) ≤ Real.exp 1 := by
-    have h := Real.add_one_le_exp (1 : ℝ)
-    linarith
-  have hJ1 : 1 ≤ w.logRecip (Real.exp 1) := by
-    obtain ⟨lo, _⟩ := w.logRecip_increment (le_rfl : (1 : ℝ) ≤ 1) h1e
-    have hlog : Real.log (Real.exp 1 / 1) = 1 := by
-      rw [div_one, Real.log_exp]
-    rw [hA1, hJ1zero, hlog] at lo
-    linarith
-  intro k hk
-  have hkR : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-  have h1k : Real.exp 1 ≤ Real.exp (k : ℝ) :=
-    Real.exp_le_exp_of_le hkR
-  have hEk : (1 : ℝ) ≤ Real.exp (k : ℝ) := by
-    have h := Real.add_one_le_exp (k : ℝ)
-    have hnn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-    linarith
-  obtain ⟨lo, _⟩ := w.logRecip_increment h1e h1k
-  have hnn : 0 ≤ w.recip (Real.exp 1)
-      * Real.log (Real.exp (k : ℝ) / Real.exp 1) := by
-    apply mul_nonneg (w.recip_nonneg _)
-    apply Real.log_nonneg
-    rw [le_div_iff₀ (Real.exp_pos _)]
-    simpa using h1k
-  linarith [lo, hnn, hJ1]
+private lemma logRecip_exp_pos : ∀ k : ℕ, 1 ≤ k → 0 < w.logRecip (Real.exp (k : ℝ)) :=
+  fun k hk => lt_of_lt_of_le zero_lt_one (w.one_le_logRecip_exp k hk)
 
 /-- Sequential version: `A(e^k) / √k → α` for some `α > 0`. -/
 private lemma recip_seq_tendsto :
@@ -1555,57 +1499,15 @@ private lemma recip_seq_tendsto :
       exact_mod_cast lt_of_lt_of_le zero_lt_one hk
     have e : (3 / 2 : ℝ) = 1 + 1 / 2 := by norm_num
     rw [e, Real.rpow_add hsk, Real.rpow_one, ← Real.sqrt_eq_rpow]
-  have hconv : ∀ k : ℕ, 1 ≤ k → |C| < (k : ℝ) →
+  have hconv : ∀ k : ℕ, |C| < (k : ℝ) →
       (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) + C)
         ≤ w.recip (Real.exp (k : ℝ)) ∧
       w.recip (Real.exp (k : ℝ))
         ≤ (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) - C) := by
-    intro k hk hCk
-    have hEk : (1 : ℝ) ≤ Real.exp (k : ℝ) := by
-      have h := Real.add_one_le_exp (k : ℝ)
-      have hnn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-      have h1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-      linarith
-    have hN6 := hC (Real.exp (k : ℝ)) hEk
-    rw [Real.log_exp] at hN6
-    have hsk : (0 : ℝ) < (k : ℝ) := by
-      exact_mod_cast lt_of_lt_of_le zero_lt_one hk
-    have hCab : -(k : ℝ) < C ∧ C < (k : ℝ) := abs_lt.mp hCk
-    have hposPC : (0 : ℝ) < (k : ℝ) + C := by linarith [hCab.1]
-    have hposMC : (0 : ℝ) < (k : ℝ) - C := by linarith [hCab.2]
-    have hSDne : (k : ℝ) + C ≠ 0 := ne_of_gt hposPC
-    have hMDne : (k : ℝ) - C ≠ 0 := ne_of_gt hposMC
-    have hhi := (abs_le.mp hN6).2
-    have hlo := (abs_le.mp hN6).1
-    constructor
-    · have hle : w.logRecip (Real.exp (k : ℝ))
-          ≤ (2 / 3) * ((k : ℝ) + C) * w.recip (Real.exp (k : ℝ)) := by
-        linarith [hhi]
-      have hpos : (0 : ℝ) ≤ (3 / 2) / ((k : ℝ) + C) :=
-        div_nonneg (by norm_num) hposPC.le
-      have h := mul_le_mul_of_nonneg_right hle hpos
-      have e1 : ((2 / 3) * ((k : ℝ) + C) * w.recip (Real.exp (k : ℝ)))
-            * ((3 / 2) / ((k : ℝ) + C))
-          = w.recip (Real.exp (k : ℝ)) := by
-        field_simp
-      have e0 : w.logRecip (Real.exp (k : ℝ)) * ((3 / 2) / ((k : ℝ) + C))
-          = (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) + C) := by ring
-      rw [e0, e1] at h
-      exact h
-    · have hle : (2 / 3) * ((k : ℝ) - C) * w.recip (Real.exp (k : ℝ))
-          ≤ w.logRecip (Real.exp (k : ℝ)) := by
-        linarith [hlo]
-      have hpos : (0 : ℝ) ≤ (3 / 2) / ((k : ℝ) - C) :=
-        div_nonneg (by norm_num) hposMC.le
-      have h := mul_le_mul_of_nonneg_right hle hpos
-      have e1 : ((2 / 3) * ((k : ℝ) - C) * w.recip (Real.exp (k : ℝ)))
-            * ((3 / 2) / ((k : ℝ) - C))
-          = w.recip (Real.exp (k : ℝ)) := by
-        field_simp
-      have e0 : w.logRecip (Real.exp (k : ℝ)) * ((3 / 2) / ((k : ℝ) - C))
-          = (3 / 2) * w.logRecip (Real.exp (k : ℝ)) / ((k : ℝ) - C) := by ring
-      rw [e0, e1] at h
-      exact h
+    intro k hCk
+    have hEk : (1 : ℝ) ≤ Real.exp (k : ℝ) := Real.one_le_exp (Nat.cast_nonneg k)
+    have h := w.recip_bounds_of_near (hC _ hEk) (by rwa [Real.log_exp])
+    rwa [Real.log_exp] at h
   have hLo : Filter.Tendsto
       (fun k : ℕ => (3 / 2) * ((w.logRecip (Real.exp (k : ℝ)) / (k : ℝ) ^ (3 / 2 : ℝ))
         * ((k : ℝ) / ((k : ℝ) + C))))
@@ -1650,7 +1552,7 @@ private lemma recip_seq_tendsto :
     have hCk : |C| < (k : ℝ) := by
       have hle : (k₁ : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
       linarith
-    have hconvk := hconv k hk1 hCk
+    have hconvk := hconv k hCk
     have hsk : (0 : ℝ) < (k : ℝ) := by
       exact_mod_cast lt_of_lt_of_le zero_lt_one hk1
     have hsqrt : (0 : ℝ) < Real.sqrt (k : ℝ) := Real.sqrt_pos.mpr hsk
@@ -1672,7 +1574,7 @@ private lemma recip_seq_tendsto :
     have hCk : |C| < (k : ℝ) := by
       have hle : (k₁ : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
       linarith
-    have hconvk := hconv k hk1 hCk
+    have hconvk := hconv k hCk
     have hsk : (0 : ℝ) < (k : ℝ) := by
       exact_mod_cast lt_of_lt_of_le zero_lt_one hk1
     have hsqrt : (0 : ℝ) < Real.sqrt (k : ℝ) := Real.sqrt_pos.mpr hsk

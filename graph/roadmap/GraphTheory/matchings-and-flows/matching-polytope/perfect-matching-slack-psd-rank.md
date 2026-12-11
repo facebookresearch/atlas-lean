@@ -14,5 +14,5 @@ Prove existence of a finite PSD factorization to justify the natural-number mini
 
 ## Sources
 
-- [Comparator statement: `OAI.PerfectMatchingPSD.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingPSD.lean#L50-L52)
+- [Claimed statement: `OAI.PerfectMatchingPSD.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingPSD.lean#L50-L52)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/126.md)

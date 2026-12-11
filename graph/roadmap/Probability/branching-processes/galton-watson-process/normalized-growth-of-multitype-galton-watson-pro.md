@@ -26,16 +26,6 @@ For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit]
 
 - [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale-w-n-z-n-m-n.md)
 
-## Expansion
-
-A full proof page must establish the following.
-
-- The martingale property from $\mathbb E[Z_{n+1}\cdot u\mid\mathcal F_n]=Z_nMu=\rho\,Z_n\cdot u$, and integrability.
-- $L^2$-boundedness of $W_n$ from the conditional variance recursion, using finite second moments, $\rho>1$ and the square-integrable start.
-- The vector limit: decompose $Z_n$ along $v$ and the complementary $M$-invariant subspace, and use $\rho^{-n}M^n\to uv^{\mathsf T}$ together with a second-moment bound on the complementary component to get $Z_n/\rho^n-W_nv\to0$ almost surely.
-- The reduction to one type.
-- A guard showing that the hypothesis on $Z_0$ is needed for $L^2$ convergence: with one type, deterministic offspring number $2$ and a random $Z_0$ with $\mathbb EZ_0^2=\infty$, one has $W_n=Z_0$ for all $n$, which converges but is not in $L^2$.
-
 ## Sources
 
 - K. B. Athreya and P. E. Ney, *Branching Processes*, Springer (1972), <https://link.springer.com/chapter/10.1007/978-3-642-65371-1_1>, multitype limit theorems (statement and proof).

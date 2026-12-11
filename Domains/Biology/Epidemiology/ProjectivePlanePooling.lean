@@ -293,16 +293,13 @@ private theorem noFourCycle_iff_cols [Fintype ι] (H : Matrix ι α Bool) :
 private theorem noFourCycle_iff_rows [Fintype α] (H : Matrix ι α Bool) :
     NoFourCycle H ↔ ∀ i i' : ι, i ≠ i' →
       (univ.filter fun j => H i j = true ∧ H i' j = true).card ≤ 1 := by
+  -- The columns of the transpose are the rows of `H`, and its four-cycles are those of `H`.
+  refine Iff.trans ?_ (noFourCycle_iff_cols H.transpose)
   constructor
-  · intro hH i i' hi
-    rw [Finset.card_le_one]
-    intro j hj j' hj'
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj hj'
-    by_contra hjj
-    exact hH i i' j j' hi hjj hj.1 hj.2 hj'.1 hj'.2
+  · intro h j j' i i' hj hi h1 h2 h3 h4
+    exact h i i' j j' hi hj h1 h3 h2 h4
   · intro h i i' j j' hi hj h1 h2 h3 h4
-    have := Finset.card_le_one.mp (h i i' hi) j (by simp [h1, h2]) j' (by simp [h3, h4])
-    exact hj this
+    exact h j j' i i' hj hi h1 h3 h2 h4
 
 -- Girth at least `6` is equivalent to two distinct samples sharing at most one pool.
 theorem six_le_egirth_poolSampleGraph_iff_cols [Fintype ι] (H : Matrix ι α Bool) :
