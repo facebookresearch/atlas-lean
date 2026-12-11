@@ -5,3 +5,4 @@
 - [Divisibility by a polynomial denominator](polynomial-denominator-dvd-iff.md)
 - [Denominator after natural scaling](polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](polynomial-denominator-eq-one-iff.md)
+- [Prime-power fixed divisors of integer polynomials](prime-power-fixed-divisors-of-integer-polynomial/README.md)
