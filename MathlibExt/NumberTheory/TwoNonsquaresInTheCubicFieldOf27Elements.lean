@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open Polynomial
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
+local instance tnitcfo2eInst1 : Fact (Nat.Prime 3) := ⟨by decide⟩
 private abbrev F := ZMod 3
 private noncomputable abbrev P : F[X] := X^3-X+1
 private abbrev K := AdjoinRoot P
@@ -33,8 +33,9 @@ private lemma ir : Irreducible P := by
   · rw [degreeP]; decide
   · intro x; change P.eval x≠0; simp only [P,eval_add,eval_sub,eval_pow,eval_X,eval_one]
     revert x; decide +kernel
-local instance : Fact (Irreducible P) := ⟨ir⟩
-local instance : CharP K 3 := charP_of_injective_algebraMap (algebraMap F K).injective 3
+local instance tnitcfo2eInst2 : Fact (Irreducible P) := ⟨ir⟩
+local instance tnitcfo2eInst3 : CharP K 3 :=
+  charP_of_injective_algebraMap (algebraMap F K).injective 3
 private lemma size : Nat.card K=27 := by
   have mon : P.Monic := by dsimp [P]; monicity!
   let _ := mon.finite_adjoinRoot
