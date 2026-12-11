@@ -17,7 +17,10 @@ $$
 
 - [Unit-circle integral of the exponential divided by sine](unit-circle-integral-of-the-exponential-divided-by-sine.md): the first small-circle integral in the decomposition.
 - [Circle integral of the exponential divided by sine around $\pi$](circle-integral-of-the-exponential-divided-by-sine-around-pi.md): the second small-circle integral in the decomposition.
-- [Cauchy's theorem for a curve minus small circles](../../residue-theorem/curve-integral-eq-sum-circle-integral.md): the outer integral equals the sum over the two small circles.
+- [Zeros of complex sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46 "Complex.sin_eq_zero_iff"): the only zeros inside $|z-2|=3$ are $0$ and $\pi$, one inside each of the two unit circles; none is on a contour.
+- [Winding number of a circle around an exterior point](../../winding-numbers-of-closed-piecewise-c1-paths/winding-number-circle-path-of-not-mem-cl.md): each exterior zero contributes winding number zero.
+- [Cauchy kernel integral at an interior point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CircleIntegral.lean#L746 "circleIntegral.integral_sub_inv_of_mem_ball"): the positively oriented circle has normalized winding integral one at an interior zero.
+- [Cauchy's theorem for a curve minus small circles](../../residue-theorem/curve-integral-eq-sum-circle-integral.md): the winding numbers of the two inner circles add to that of the outer circle at every sine zero.
 
 ## Sources
 
