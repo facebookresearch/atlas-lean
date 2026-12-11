@@ -45,8 +45,10 @@ the odd powers below $k$ in the field with $2^\ell$ elements. Even powers requir
 rows. This is the column-independence criterion for a bounded-independence generator.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.3, Theorem 6.32 and Corollary 6.33, pp. 154–155; §6.6, Exercise 6.27,
-p. 167. -/
+May 2021 edition, Theorem 6.32 and Corollary 6.33, pp. 154–155, treat $1\le k\le 2^\ell$;
+Exercise 6.27, p. 167, asks whether the positive even power rows can be deleted and for the
+resulting improvement. The stated binary row count for all natural $k$, including zero, is
+proved here. -/
 theorem odd_moment_column_compression (l k : ℕ) (hl : 0 < l) :
     ∃ H : Matrix (Fin (1+l*(k/2))) (Fin (2^l)) (ZMod 2),
       ∀ S : Finset (Fin (2^l)), S.Nonempty → S.card ≤ k → (∑ j ∈ S, H.col j) ≠ 0 := by
