@@ -32,4 +32,4 @@ In the [marriage market with noisy signals](marriage-market-with-noisy-signals.m
 Item 2 is the *acceptance curse*: being accepted lowers a man's estimate of his partner's type.
 
 ## Sources
-- H. Chade, "Matching with noise and the acceptance curse", *Journal of Economic Theory* 129(1):81–113, 2006, <https://doi.org/10.1016/j.jet.2005.01.008> (version read: the typeset journal article): Section 3.3, Proposition 4 (p. 97), and its proof in the Appendix (pp. 111–112), which uses Lemma 1 and, for the bound in item 2, a lemma of Persico (2000, Lemma 1) whose argument is written out above. (not read; unverified)
+- H. Chade, "Matching with noise and the acceptance curse", *Journal of Economic Theory* 129(1):81–113, 2006, <https://doi.org/10.1016/j.jet.2005.01.008> (version read: the typeset journal article): Section 3.3, Proposition 4 (p. 97), and its proof in the Appendix (pp. 111–112), which uses Lemma 1 and, for the bound in item 2, a lemma of Persico (2000, Lemma 1) whose argument is written out above. (not read; unverified) (The argument referred to is now the linked declaration's proof.)
