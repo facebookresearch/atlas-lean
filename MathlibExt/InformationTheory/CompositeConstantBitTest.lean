@@ -23,8 +23,9 @@ Declaring the alternative precisely on the two constant words attains it. In par
 observation gives risk one despite exponential separation over longer samples.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §32.2.1, Remark 32.3, p. 613, for the composite example and the
-constant-word test. The exact optimum is proved for these two alternatives.
+of August 16, 2024, §32.2.1, Remark 32.3, p. 613, for the two alternatives and exponential
+error decay. The test description repeats the zero word; the alternatives specify the two
+constant words. The exact optimum $2/2^n$ over randomized tests is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem composite_constant_bit_test (n : ℕ) (hn : 0 < n) :
     let a := fun _ : Fin n => false
