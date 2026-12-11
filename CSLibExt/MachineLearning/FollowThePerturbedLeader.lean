@@ -20,14 +20,16 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Follow the perturbed leader
 
 In online linear optimization, a finite set `α` of decisions is represented by vectors
-`v a : I → ℝ`, for a finite set `I`; in round `t` a cost vector `ℓ t : I → ℝ` is revealed and
-decision `a` costs `v a ⬝ᵥ ℓ t`. Follow the perturbed leader with parameter `ε > 0` draws `u`
-uniformly from the cube `[0, 1]^I` and plays, in round `t`, a decision minimizing the cost of
-`∑ s < t, ℓ s + ε⁻¹ • u`, ties going to the least decision in a fixed linear order on `α`. Its
-expected cost over the rounds `t < T` exceeds that of any fixed decision by at most
-`D / ε + ε R A T`, where `D` bounds `(v a - v b) ⬝ᵥ u` on the cube, `R` the cost differences
-`(v a - v b) ⬝ᵥ ℓ t`, and `A` the `ℓ¹` norms of the cost vectors; at `ε = √(D / (R A T))` this is
-`2 √(D R A T)`, and `2 √(N T)` for `N` experts with losses in `[0, 1]`.
+`v a : I → ℝ`, for a finite set `I`; in round $t$ a cost vector `ℓ t : I → ℝ` is revealed and
+decision $a$ costs $\langle v_a, \ell_t \rangle$ (`v a ⬝ᵥ ℓ t`). Follow the perturbed leader with
+parameter $\varepsilon > 0$ draws $u$ uniformly from the cube $[0, 1]^I$ and plays, in round $t$,
+a decision minimizing the cost of $\sum_{s<t} \ell_s + u / \varepsilon$, ties going to the least
+decision in a fixed linear order on `α`. Its expected cost over the rounds $t < T$ exceeds that of
+any fixed decision by at most $D / \varepsilon + \varepsilon RAT$, where $D$ bounds
+$\langle v_a - v_b, u \rangle$ on the cube, $R$ the cost differences
+$\langle v_a - v_b, \ell_t \rangle$, and $A$ the $\ell^1$ norms of the cost vectors. At
+$\varepsilon = \sqrt{D / (RAT)}$ this is $2\sqrt{DRAT}$, and $2\sqrt{NT}$ for $N$ experts with
+losses in $[0, 1]$.
 
 ## Main results
 
@@ -37,22 +39,25 @@ expected cost over the rounds `t < T` exceeds that of any fixed decision by at m
 
 * `leader` and `fpl` are helpers; the theorem's docstring defines follow the perturbed leader.
 * The expectation over the perturbation is the integral over the cube `Set.Icc 0 1` of `I → ℝ`
-  against Lebesgue measure, which gives the cube volume `1`.
-* For a fixed perturbation `u`, follow the perturbed leader is follow the regularized leader with
-  the linear regularizer `a ↦ v a ⬝ᵥ ε⁻¹ • u` (`isFTRLRun_fpl`), so the be-the-leader bound
-  `Cslib.MachineLearning.FollowTheRegularizedLeader.be_the_leader` bounds its regret by
-  `D / ε` plus the costs of the changes of leader. The leader of round `t + 1` at `u` is the
-  leader of round `t` at `u + ε • ℓ t`, and the cube and its translate by `ε • ℓ t` differ in a
-  set of volume at most `ε ∑ i, |ℓ t i|`, where a change of leader costs at most `R`.
-* With `u / ε` read as `0` at `ε = 0` and `D / (R A T)` as `0` when `R A T = 0`, the bound at the
-  tuned parameter holds with no positivity assumption: when `D`, `R`, `A` or `T` is `0`, every
-  decision costs the same in each round.
+  against Lebesgue measure, which gives the cube volume $1$.
+* For a fixed perturbation $u$, follow the perturbed leader is follow the regularized leader with
+  the linear regularizer $a \mapsto \langle v_a, u \rangle / \varepsilon$ (`isFTRLRun_fpl`), so
+  the be-the-leader bound `Cslib.MachineLearning.FollowTheRegularizedLeader.be_the_leader` bounds
+  its regret by $D / \varepsilon$ plus the costs of the changes of leader.
+* The leader of round $t + 1$ at $u$ is the leader of round $t$ at $u + \varepsilon \ell_t$, so
+  the expected cost of the leader one round ahead is the integral of the round's cost over the
+  cube translated by $\varepsilon \ell_t$. As the round's cost minus its least value lies in
+  $[0, R]$, the two expected costs differ by at most $R$ times the volume of the cube minus that
+  translate, which is at most $\varepsilon \sum_i \lvert \ell_t(i) \rvert$.
+* With $u / \varepsilon$ read as $0$ at $\varepsilon = 0$ and $D / (RAT)$ as $0$ when $RAT = 0$,
+  the bound at the tuned parameter holds with no positivity assumption: when $D$, $R$, $A$ or $T$
+  is $0$, every decision costs the same in each round.
 
 ## References
 
 * A. Kalai and S. Vempala, *Efficient Algorithms for Online Decision Problems*, version of the
   16th Conference on Computational Learning Theory (COLT 2003), as posted by S. Vempala (the
-  version read): §2.1 (p. 5), §2.2 with Theorem 1 (p. 6), §3.1 (p. 9), and Lemmas 3 and 4 with
+  version read): §2.1 (pp. 4–5), §2.2 with Theorem 1 (p. 6), §3.1 (p. 9), and Lemmas 3 and 4 with
   the proof of Theorem 1 (p. 13).
 * A. Kalai and S. Vempala, *Efficient Algorithms for Online Decision Problems*, Journal of
   Computer and System Sciences 71 (2005), 291–307 (not read).
@@ -256,8 +261,8 @@ private theorem volume_Icc_diff_preimage_le (c : I → ℝ) :
 private theorem volume_Icc_zero_one : volume (Set.Icc (0 : I → ℝ) 1) = 1 := by
   simp [Real.volume_Icc_pi]
 
--- If `g` takes values in `[m, m + R]`, then its integrals over the cube and over the cube
--- translated by `-c`, which is the integral of `g (· + c)` over the cube, differ by at most
+-- If `g` takes values in `[m, m + R]`, then its integral over the cube exceeds the integral of
+-- `g (· + c)` over the cube, which is its integral over the cube translated by `c`, by at most
 -- `R ∑ i, |c i|`.
 private theorem setIntegral_sub_setIntegral_add_le {g : (I → ℝ) → ℝ} (hg : Measurable g)
     {m R : ℝ} (hm : ∀ w, m ≤ g w) (hR : ∀ w, g w ≤ m + R) (c : I → ℝ) :
@@ -523,8 +528,8 @@ posted by S. Vempala (the version read; the journal version, Journal of Computer
 Sciences 71 (2005), 291–307, not read): Theorem 1 and the choice of $\varepsilon$ after it (§2.2,
 p. 6), with the parameters of §2.1 (p. 5) and the experts problem of §3.1 (p. 9), which are
 stated there for nonnegative state vectors, a possibly infinite set of decisions with costs in
-$[0, R]$ and $L_1$ diameter $D$, and a perturbation drawn afresh in each period, uniformly from
-$[0, 1/\varepsilon]^n$. -/
+$[0, R]$ and $L_1$ diameter $D$, and a perturbation drawn afresh in each period, uniformly from a
+cube of side $1/\varepsilon$, the posting taking $D = 1$ and $A = N$ for $N$ experts. -/
 theorem setIntegral_cost_fpl_le (v : α → I → ℝ) (ℓ : ℕ → I → ℝ) {D R A : ℝ} {T : ℕ}
     (hD : ∀ a b, ∀ u ∈ Set.Icc (0 : I → ℝ) 1, (v a - v b) ⬝ᵥ u ≤ D)
     (hR : ∀ a b, ∀ t < T, (v a - v b) ⬝ᵥ ℓ t ≤ R) (hA : ∀ t < T, ∑ i, |ℓ t i| ≤ A) (a' : α) :
