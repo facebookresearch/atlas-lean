@@ -35,8 +35,11 @@ private lemma complement_toggle {part : V → P} (h : G.IsPartitionFlip H part) 
 of a simple graph $G$. A graph $H$ on the same vertices is a flip of $G$ for this labelling if
 and only if it is a flip of the complement for the same labelling.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5.1, Example 5.8, p. 21](https://arxiv.org/pdf/2302.00352v3#page=22). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§2 and §2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
+for commuting involutive pair flips of a finite partition. The equivalence for a fixed labelling
+on arbitrary vertex types is not stated there and is proved here. -/
 public theorem isPartitionFlip_compl_left_iff (part : V → P) :
     Gᶜ.IsPartitionFlip H part ↔ G.IsPartitionFlip H part :=
   ⟨fun h => by simpa only [compl_compl] using complement_toggle h, complement_toggle⟩
@@ -63,8 +66,11 @@ private lemma start_compl (hk : 1 ≤ k) (h : ∀ v, G.FlipWinning r k G v) :
 radius $r\in\mathbb N\cup\{\infty\}$, including zero, $G$ and its complement have equal
 radius-$r$ flip-width.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5.1, Example 5.8, p. 21](https://arxiv.org/pdf/2302.00352v3#page=22). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§1, p. 2](https://arxiv.org/pdf/2306.15206v3#page=2),
+for equality of the widths of a finite graph and its complement at positive finite radius or
+infinite radius. The extension to radius zero is not stated there and is proved here. -/
 @[simp] public theorem flipWidth_compl [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     Gᶜ.flipWidth r = G.flipWidth r := by
   have le (F : SimpleGraph V) : Fᶜ.flipWidth r ≤ F.flipWidth r := by
