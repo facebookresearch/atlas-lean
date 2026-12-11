@@ -82,7 +82,8 @@ theorem zero_mass_of_boundary_support {Ω F : Set ℝ} (hΩ : MeasurableSet Ω)
     exact h (fun hf => disjoint_left.mp hd hx hf)
   refine ⟨hg, ?_⟩
   have ht := (L1.continuous_integral.tendsto g).comp hu
-  simpa only [Function.comp_def, hg, L1.integral_zero, L1.integral_eq_integral] using ht
+  rw [hg, L1.integral_zero] at ht
+  simpa only [Function.comp_def, L1.integral_eq_integral] using ht
 
 /-- With the centered Smith–Volterra–Cantor set removed from `(0,1)`, the maximizers on the
 closure have ambient measure `1/2`, yet are disjoint from the open bounded trait space.
