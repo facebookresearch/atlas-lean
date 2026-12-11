@@ -13,13 +13,14 @@ public import Mathlib.LinearAlgebra.Matrix.IsDiag
 /-!
 # Matrices commuting with a diagonal matrix with distinct entries
 
-Comparing entries of the two products shows that a nonzero entry of a commuting matrix can
-only connect indices with equal diagonal entries.
+When nonzero factors cancel, comparing entries of the two products shows that a nonzero entry of a
+commuting matrix can only connect indices with equal diagonal entries.
 
 ## Main results
 
-* `Matrix.commute_diagonal_left_iff_of_injective`: the centralizer of a finite diagonal matrix
-  with distinct entries consists of the diagonal matrices.
+* `Matrix.commute_diagonal_left_iff_of_injective`: over a commutative semiring in which nonzero
+  factors cancel, the centralizer of a finite diagonal matrix with distinct entries consists of
+  the diagonal matrices.
 -/
 
 public section
