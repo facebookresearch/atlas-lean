@@ -12,3 +12,4 @@
 - [A barrier on a band above a level](le-of-band-deriv-neg.md)
 - [The derivative at a first hitting time](deriv-nonneg-of-first-hit.md)
 - [A barrier for finitely many functions](forall-lt-of-deriv-neg-at-max.md)
+- [Global existence with a time-integrable spatial Lipschitz rate](global-existence-with-a-time-integrable-spatial-lipschitz-rate.md)
