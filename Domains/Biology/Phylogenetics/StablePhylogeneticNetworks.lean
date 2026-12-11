@@ -26,7 +26,12 @@ levels of reticulation above a tree vertex.
 
 The vertices of the folded tree skeleton are the different pendant-tree shapes. The outgoing
 arcs of a shape are its children, with multiplicity, and a multiply entered shape has one
-terminal reticulation above it. The construction allows parallel arcs in the fold-up.
+terminal reticulation above it. Equivalently, subdivide incoming arcs before identifying equal
+pendant trees: a subdivision vertex with only one remaining incoming arc is suppressed, while a
+multiply entered one survives. The construction allows parallel arcs in the fold-up. For the
+identification of tree vertices with equivalence classes of pendant trees in the sound case,
+see also Huber and Scholz, *Phylogenetic networks that are their own fold-ups*, Lemma 3.1,
+https://arxiv.org/abs/1804.01841.
 
 References: K. T. Huber, V. Moulton, M. Steel and T. Wu, *Folding and unfolding phylogenetic
 trees and networks* (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5.
@@ -191,7 +196,8 @@ noncomputable def portVertex {V X : Type*} (N : Network V X) : (Σ t, Option (N.
   | ⟨t, some h⟩ => .inr (.inr ⟨t, h⟩)
   | ⟨t, none⟩ => by classical exact if ht : N.HasTerminal t then .inr (.inl ⟨t, ht⟩) else .inl t
 
-private theorem port_injective {V X : Type*} (N : Network V X) : Function.Injective N.portVertex := by
+private theorem port_injective {V X : Type*} (N : Network V X) :
+    Function.Injective N.portVertex := by
   let view : N.Vertex → Σ t, Option (N.stack t)
     | .inl t => ⟨t, none⟩
     | .inr (.inl t) => ⟨t.val, none⟩
@@ -241,7 +247,7 @@ theorem compressed_iff_no_reticulation_arc {V X : Type*} (N : Network V X) : N.C
     ∀ h k, ¬N.Adj (.inr h) (.inr k) := by
   constructor
   · rintro hc (t | ⟨t, h⟩) k
-    · exact Sum.noConfusion
+    · simp [Adj]
     · exact ((hc t).false h).elim
   · intro hh t
     refine ⟨fun h => ?_⟩

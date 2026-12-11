@@ -13,6 +13,12 @@ import Mathlib.Tactic.FinCases
 
 open DAGUnfolding StablePhylogenetics
 
+-- The two reticulations in the four-taxon drawing are exactly those immediately above b and c.
+example : ∀ t : Fin 7, fourTaxonNetwork.HasTerminal t ↔ t = 4 ∨ t = 5 := by
+  have empty (t : Fin 7) : ¬Nonempty (fourTaxonNetwork.stack t) := by rintro ⟨h⟩; cases h
+  simp only [Network.HasTerminal, empty, false_or]
+  decide
+
 -- Two different tree vertices feed exactly the same two reticulations. This is a compressed
 -- binary network but is unstable: its path tree repeats the same labelled cherry at both forks.
 private def twinForks : Network (Fin 5) Bool :=
