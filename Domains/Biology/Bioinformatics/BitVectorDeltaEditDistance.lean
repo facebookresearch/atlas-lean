@@ -47,7 +47,8 @@ private theorem factorCost_step (p t : List α) {i j g : ℕ}
     simpa [Nat.min_eq_left hj.le] using hg
   simp only [factorCost, List.take_succ_eq_append_getElem hi, ht, List.getElem?_eq_getElem hi,
     List.getElem?_eq_getElem hj, Option.some.injEq]
-  rw [BandedEditDistance.editDistance_snoc, beq_iff_eq]
+  rw [BandedEditDistance.editDistance_snoc]
+  simp only [beq_iff_eq]
   exact min_comm _ _
 
 private theorem dp_le_row (p t : List α) (i j : ℕ) : dp p t i j ≤ i := by
