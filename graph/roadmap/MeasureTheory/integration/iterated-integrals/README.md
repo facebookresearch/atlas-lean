@@ -27,6 +27,7 @@ and $0$.
 - [Fubini's theorem for iterated integrals](integral-integral-swap.md)
 - [Tonelli's theorem for iterated integrals](lintegral-lintegral-swap.md): the form for functions with values in $[0, \infty]$, with no integrability hypothesis.
 - [Product integral as an iterated integral](product-integral-as-an-iterated-integral.md): compute a product integral one coordinate at a time.
+- [Opposite iterated integrals on the unit square](opposite-iterated-integrals-on-the-unit-square.md)
 
 ## Background
 
