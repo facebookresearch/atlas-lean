@@ -30,7 +30,7 @@ common factor from the death lottery cancels when conditioning on such an update
 
 noncomputable section
 
-open Finset Filter Matrix
+open Finset Filter Matrix Topology
 
 namespace StarGraphFixation
 
@@ -58,7 +58,9 @@ def flip (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (k : ℕ) : ℝ :=
   let W := 1 - z + x * (z * ψ₁ t)
   if b then flipFraction z D W else flipFraction z B (D * W)
 
-private def ix (m k : ℕ) : Fin (m+1) := ⟨min k m, by omega⟩
+/-- The index of the state with `k` mutant leaves on a grid with `m` leaves is `min(k,m)`.
+Sources: derived here to extend the finite grid of da Silva and Souza, arXiv:2209.04572v2, §2.2. -/
+def ix (m k : ℕ) : Fin (m+1) := ⟨min k m, by omega⟩
 
 private def atom {X : Type*} [DecidableEq X] (a t : X) : ℝ := if t = a then 1 else 0
 
@@ -72,6 +74,8 @@ centre or decreases it for a resident centre. It is a transition matrix when `m�
 relative birth and death fitnesses are positive on the frequency grid.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2, matrix following equation (3). -/
 def jumpMatrix (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) : Matrix (Bool × Fin (m+1)) (Bool × Fin (m+1)) ℝ :=
+  let atom (a t : Bool × Fin (m+1)) : ℝ := if t = a then 1 else 0
+  let mix (q : ℝ) (a b t : Bool × Fin (m+1)) := q * atom a t + (1-q) * atom b t
   fun s t => if s.1 then
     if s.2.val < m then
       mix (flip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2) (true, ix m (s.2.val+1)) t
@@ -89,7 +93,16 @@ def fixation (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) (b : Bool) (k : ℕ) : ℝ :=
 
 private theorem sum_mix {X : Type*} [Fintype X] [DecidableEq X] (q : ℝ) (a b : X) (f : X → ℝ) :
     ∑ t, mix q a b t * f t = q * f a + (1-q) * f b := by
-  simp [mix, atom, add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum, ite_mul]
+  simp [mix, atom, add_mul, Finset.sum_add_distrib, ite_mul]
+
+private theorem jump_apply (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) (s t : Bool × Fin (m+1)) :
+    jumpMatrix ψ₁ ψ₂ m s t = if s.1 then
+      if s.2.val < m then
+        mix (flip ψ₁ ψ₂ (mesh m) true s.2.val) (false, s.2) (true, ix m (s.2.val+1)) t
+      else atom (true, s.2) t
+    else if 0 < s.2.val then
+      mix (flip ψ₁ ψ₂ (mesh m) false s.2.val) (true, s.2) (false, ix m (s.2.val-1)) t
+    else atom (false, s.2) t := rfl
 
 private theorem mesh_pos (m : ℕ) : 0 < mesh m := by unfold mesh; positivity
 
@@ -123,34 +136,33 @@ private theorem flip_mem {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k ≤ m)
   obtain ⟨hB,hD⟩ := h t ht
   have hw : 0 ≤ 1 - z + x * (z * ψ₁ t) := by
     nlinarith [mul_nonneg hx hB.le]
-  change (if b then flipFraction z _ _ else flipFraction z _ _) ∈ _
-  split
-  · exact frac_mem hz hD hw
+  cases b
   · exact frac_mem hz hB (mul_nonneg hD.le hw)
+  · exact frac_mem hz hD hw
 
 private theorem stochastic {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
     (h : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < 1 + mesh m * ψ₁ t ∧ 0 < 1 + mesh m * ψ₂ t) :
     jumpMatrix ψ₁ ψ₂ m ∈ rowStochastic ℝ _ := by
   rw [mem_rowStochastic_iff_sum]
-  have hn {X : Type*} [DecidableEq X] (q : ℝ) (hq : q ∈ Set.Icc (0 : ℝ) 1) (a b t : X) :
+  have hn (q : ℝ) (hq : q ∈ Set.Icc (0 : ℝ) 1) (a b t : Bool × Fin (m+1)) :
       0 ≤ mix q a b t := by
     obtain ⟨hq₀,hq₁⟩ := hq
     simp only [mix, atom]; split_ifs <;> nlinarith
   constructor
   · rintro ⟨b,i⟩ t
     have hq := flip_mem (Nat.le_of_lt_succ i.isLt) h b
-    cases b <;> simp only [jumpMatrix, Bool.false_eq_true, ↓reduceIte] at * <;> split
+    cases b <;> simp only [jump_apply, Bool.false_eq_true, ↓reduceIte] at * <;> split
     all_goals first | exact hn _ hq _ _ _ | simp [atom]; split_ifs <;> norm_num
   · rintro ⟨b,i⟩
     have hs (q : ℝ) (a c : Bool × Fin (m+1)) : ∑ t, mix q a c t = 1 := by
       simpa using sum_mix q a c (fun _ => 1)
-    cases b <;> simp only [jumpMatrix, Bool.false_eq_true, ↓reduceIte] <;> split
+    cases b <;> simp only [jump_apply, Bool.false_eq_true, ↓reduceIte] <;> split
     all_goals first | exact hs .. | simp [atom]
 
 private theorem ends (ψ₁ ψ₂ : ℝ → ℝ) (m : ℕ) :
     jumpMatrix ψ₁ ψ₂ m (false, ix m 0) (false, ix m 0) = 1 ∧
     jumpMatrix ψ₁ ψ₂ m (true, ix m m) (true, ix m m) = 1 := by
-  simp [jumpMatrix, ix, atom]
+  simp [jump_apply, ix, atom]
 
 /-- **Exact backward equations and boundary values for the death-birth star.**
 Assume the relative birth and death fitnesses `1+zψ₁(t),1+zψ₂(t)` are positive on `[0,1]`,
@@ -178,11 +190,252 @@ theorem exact_system {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
   have hj : (ix m (k+1)).val = k+1 := min_eq_left hk
   constructor
   · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (true,ix m k)
-    simp only [jumpMatrix, ↓reduceIte, hi, ite_eq_left hk, sum_mix] at row
+    simp only [jump_apply, ↓reduceIte, hi, ite_eq_left hk, sum_mix] at row
     exact row
   · have row := limUnder_pow_apply_eq_sum_of_absorbing hP hf (false,ix m (k+1))
-    simp only [jumpMatrix, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ, ite_true,
+    simp only [jump_apply, Bool.false_eq_true, ↓reduceIte, hj, Nat.zero_lt_succ, ite_true,
       Nat.add_sub_cancel, sum_mix] at row
     exact row
+
+/-! ## The differential boundary-value problem -/
+
+/-- Clamp the argument of a real selection profile to `[0,1]`, giving its endpoint extension
+`x ↦ p(max(0,min(x,1)))`.
+Sources: derived here for the closed-interval fitness conventions in da Silva and Souza,
+arXiv:2209.04572v2, §2.1. -/
+def extendProfile (p : ℝ → ℝ) (x : ℝ) := p (max 0 (min x 1))
+
+private theorem continuous_extend {p : ℝ → ℝ} (h : ContinuousOn p (Set.Icc 0 1)) :
+    Continuous (extendProfile p) :=
+  h.comp_continuous (f := fun x : ℝ => max 0 (min x 1)) (by fun_prop)
+    (fun x => ⟨le_max_left .., max_le zero_le_one (min_le_right ..)⟩)
+
+private def primitive (w : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y in (0 : ℝ)..x, w y
+
+/-- For endpoint-extended selection profiles, the two corrector integrands are
+`1+ψ₁(x)-(1+2x)ψ₂(x)` (`true`) and `1+(1-2x)ψ₂(x)` (`false`).
+Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, quadratures following equation (7). -/
+def integrand (ψ₁ ψ₂ : ℝ → ℝ) (b : Bool) (x : ℝ) : ℝ :=
+  if b then 1 + extendProfile ψ₁ x - (1 + 2*x) * extendProfile ψ₂ x
+  else 1 + (1 - 2*x) * extendProfile ψ₂ x
+
+private theorem contIntegrand {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
+    (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) (b : Bool) : Continuous (integrand ψ₁ ψ₂ b) := by
+  have h₁' := continuous_extend h₁
+  have h₂' := continuous_extend h₂
+  cases b <;> unfold integrand <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> fun_prop
+
+/-- The leading profile at mesh `z` is `(1+x)/(2-z)` for a mutant centre and `x/(2-z)` for a
+resident centre. It is defined for all real `x,z`, with division by zero totalized to zero.
+Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, equation (6). -/
+def leading (z : ℝ) (b : Bool) (x : ℝ) : ℝ := (if b then 1+x else x) / (2-z)
+
+/-- Put `L=1-z`, `D=2-z`. Write `I(x)` and `J(x)` for the integrals from `0` to `x` of
+`1+ψ₁(y)-(1+2y)ψ₂(y)` and `1+(1-2y)ψ₂(y)`, respectively, extending fitness profiles by their
+endpoint values outside `[0,1]`. Set `V(x)=L I(L)/D-J(L)+J(x)`. The mutant-centre corrector is
+`((1+x)V(x)-x I(x))/D`; the resident-centre corrector is `(xV(x)+(1-x)I(x))/D`.
+These formulas use totalized real division; for the star `z=1/N`.
+Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, quadratures after equation (7). -/
+def corrector (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (x : ℝ) : ℝ :=
+  let I (y : ℝ) := ∫ k in (0 : ℝ)..y, integrand ψ₁ ψ₂ true k
+  let J (y : ℝ) := ∫ k in (0 : ℝ)..y, integrand ψ₁ ψ₂ false k
+  let V := (1-z)*I (1-z)/(2-z) - J (1-z) + J x
+  (if b then (1+x)*V - x*I x else x*V + (1-x)*I x) / (2-z)
+
+/-- **The two backward differential systems on the star.**
+Assume `0≤z≤1` and the two selection profiles are continuous on `[0,1]` (in particular this
+includes smooth profiles). Then `f₁,f₂=leading` satisfy `f₁'=f₁-f₂=f₂'`, `f₁(1-z)=1`, `f₂(0)=0`.
+The quadratures `g₁,g₂=corrector` satisfy the two inhomogeneous equations (7) and the homogeneous
+boundary conditions `g₁(1-z)=g₂(0)=0`. The derivative statements hold for each `x∈[0,1]`,
+including the endpoints using the stated continuous extension of the integrands.
+Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, equations (5)–(7). -/
+theorem backward_ode {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
+    (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    let f := leading z; let g := corrector ψ₁ ψ₂ z
+    f true (1-z) = 1 ∧ f false 0 = 0 ∧ g true (1-z) = 0 ∧ g false 0 = 0 ∧
+    ∀ x ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivAt (f true) (f true x - f false x) x ∧
+      HasDerivAt (f false) (f true x - f false x) x ∧
+      HasDerivAt (g true) (g true x - g false x + (1-x*ψ₁ x+ψ₂ x)/(2-z)) x ∧
+      HasDerivAt (g false) (g true x - g false x - ((x-1)*ψ₁ x+ψ₂ x-1)/(2-z)) x := by
+  dsimp only
+  have hn : 2-z ≠ 0 := by linarith [hz.2]
+  let I := primitive (integrand ψ₁ ψ₂ true)
+  let J := primitive (integrand ψ₁ ψ₂ false)
+  let c := (1-z)*I (1-z)/(2-z) - J (1-z)
+  let V x := c + J x
+  refine ⟨?_, by simp [leading], ?_, by simp [corrector, primitive], ?_⟩
+  · simp only [leading, ↓reduceIte]; field_simp; ring
+  · change ((1+(1-z)) * (c+J (1-z)) - (1-z)*I (1-z))/(2-z) = 0
+    dsimp [c]; field_simp; ring
+  intro x hx
+  have hI : HasDerivAt I (integrand ψ₁ ψ₂ true x) x :=
+    ((contIntegrand h₁ h₂ true).integral_hasStrictDerivAt 0 x).hasDerivAt
+  have hJ : HasDerivAt J (integrand ψ₁ ψ₂ false x) x :=
+    ((contIntegrand h₁ h₂ false).integral_hasStrictDerivAt 0 x).hasDerivAt
+  have hV : HasDerivAt V (integrand ψ₁ ψ₂ false x) x := hJ.const_add c
+  have hplus := (hasDerivAt_id x).const_add (1 : ℝ)
+  have hminus := (hasDerivAt_id x).const_sub (1 : ℝ)
+  refine ⟨(hplus.div_const _).congr_deriv ?_, ((hasDerivAt_id x).div_const _).congr_deriv ?_,
+    ((((hplus.mul hV).sub ((hasDerivAt_id x).mul hI)).div_const _)).congr_deriv ?_,
+    (((((hasDerivAt_id x).mul hV).add (hminus.mul hI)).div_const _)).congr_deriv ?_⟩
+  all_goals simp only [leading, corrector, ← I, ← J, ← c, ← V, integrand, extendProfile,
+    min_eq_left hx.2, max_eq_right hx.1, Bool.false_eq_true, ↓reduceIte, id_eq] <;> ring
+
+/-! ## Uniform estimates -/
+
+private theorem frac_err {z s w K : ℝ} (hz : 0 < z) (hs : 0 ≤ s) (hw : 1/4 ≤ w)
+    (hK : 0 ≤ K) (he : |s-w| ≤ K*z) : |(1+z)*flipFraction z s w - z| ≤ 4*K*z^2 := by
+  have hd : 0 < w+z*s := by nlinarith [mul_nonneg hz.le hs]
+  have hid : (1+z)*flipFraction z s w-z = z*(s-w)/(w+z*s) := by
+    unfold flipFraction; field_simp; ring
+  rw [hid, abs_div, abs_mul, abs_of_pos hz, abs_of_pos hd, div_le_iff₀ hd]
+  have hl : 1/4 ≤ w+z*s := by nlinarith [mul_nonneg hz.le hs]
+  nlinarith [mul_le_mul_of_nonneg_left he hz.le,
+    mul_le_mul_of_nonneg_left hl (show 0 ≤ 4*K*z^2 by positivity)]
+
+private theorem flip_error {z x a d B : ℝ} (hz : 0 < z) (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hB : 1 ≤ B) (hzB : (B+1)*z ≤ 1/4) (ha : |a| ≤ B) (hd : |d| ≤ B) :
+    let W := 1-z+x*(z*a); let D := 1+z*d; let A := 1+z*a
+    |(1+z)*flipFraction z D W-z| ≤ 16*(B+1)*z^2 ∧
+      |(1+z)*flipFraction z A (D*W)-z| ≤ 16*(B+1)*z^2 := by
+  let W := 1-z+x*(z*a)
+  let D := 1+z*d
+  let A := 1+z*a
+  have eA : |A-1| ≤ B*z := by simpa [A, abs_mul, abs_of_pos hz, mul_comm] using
+    mul_le_mul_of_nonneg_right ha hz.le
+  have eD : |D-1| ≤ B*z := by simpa [D, abs_mul, abs_of_pos hz, mul_comm] using
+    mul_le_mul_of_nonneg_right hd hz.le
+  have eW : |W-1| ≤ (B+1)*z := by
+    have he : W-1 = -z+x*(z*a) := by dsimp [W]; ring
+    have h := abs_add_le (-z) (x*(z*a))
+    rw [abs_neg, abs_of_pos hz, abs_mul, abs_of_nonneg hx.1, abs_mul, abs_of_pos hz] at h
+    rw [he]
+    nlinarith [mul_le_mul_of_nonneg_left ha hz.le,
+      mul_le_mul_of_nonneg_right hx.2 (mul_nonneg hz.le (abs_nonneg a))]
+  have Dw : 1/4 ≤ D*W := by
+    have h₁ := (abs_le.mp eD).1; have h₂ := (abs_le.mp eW).1
+    nlinarith [mul_nonneg (show 0 ≤ D-3/4 by linarith) (show 0 ≤ W-3/4 by linarith)]
+  have Dpos : 0 ≤ D := by linarith [(abs_le.mp eD).1]
+  have Dle : D ≤ 2 := by linarith [(abs_le.mp eD).2]
+  have ew' : |D*W-1| ≤ (3*(B+1))*z := by
+    have h := abs_add_le (D*(W-1)) (D-1)
+    rw [abs_mul, abs_of_nonneg Dpos] at h
+    rw [show D*W-1 = D*(W-1)+(D-1) by ring]
+    nlinarith [mul_le_mul_of_nonneg_right Dle (abs_nonneg (W-1))]
+  have diff {a b : ℝ} (ha' : |a-1| ≤ B*z) (hb' : |b-1| ≤ 3*(B+1)*z) :
+      |a-b| ≤ (4*(B+1))*z := by
+    have h := abs_sub_le a 1 b
+    rw [abs_sub_comm 1 b] at h
+    linarith
+  have hW : 1/4 ≤ W := by linarith [(abs_le.mp eW).1]
+  constructor
+  · convert frac_err hz Dpos hW (show 0 ≤ 4*(B+1) by linarith)
+      (diff eD (by nlinarith [mul_nonneg (show 0 ≤ B+1 by linarith) hz.le] :
+        |W-1| ≤ 3*(B+1)*z)) using 1
+    ring
+  · convert frac_err hz (show 0 ≤ A by linarith [(abs_le.mp eA).1]) Dw
+      (show 0 ≤ 4*(B+1) by linarith) (diff eA ew') using 1
+    ring
+
+private theorem corrector_bound {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
+    (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) : ∃ G : ℝ, 0 ≤ G ∧ ∀ z ∈ Set.Icc (0 : ℝ) 1,
+      ∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ b, |corrector ψ₁ ψ₂ z b x| ≤ G := by
+  let S := (Set.Icc (0 : ℝ) 1) ×ˢ (Set.Icc (0 : ℝ) 1)
+  have hc : IsCompact S := isCompact_Icc.prod isCompact_Icc
+  have hp (b : Bool) : Continuous (primitive (integrand ψ₁ ψ₂ b)) :=
+    (intervalIntegral.differentiable_integral_of_continuous (contIntegrand h₁ h₂ b)).continuous
+  have hden (p : ℝ × ℝ) (h : p ∈ S) : 2-p.1 ≠ 0 := by linarith [h.1.2]
+  have hcont (b : Bool) : ContinuousOn (fun p : ℝ × ℝ => |corrector ψ₁ ψ₂ p.1 b p.2|) S := by
+    have hI := hp true; have hJ := hp false
+    cases b <;> simp only [corrector, Bool.false_eq_true, ↓reduceIte] <;>
+      fun_prop (disch := first | exact hden | apply hden <;> assumption)
+  obtain ⟨T,hT⟩ := hc.bddAbove_image (hcont true)
+  obtain ⟨F,hF⟩ := hc.bddAbove_image (hcont false)
+  refine ⟨max 0 (max T F), le_max_left .., ?_⟩
+  intro z hz x hx b
+  cases b
+  · exact (hF ⟨(z,x), ⟨hz,hx⟩, rfl⟩).trans ((le_max_right T F).trans (le_max_right ..))
+  · exact (hT ⟨(z,x), ⟨hz,hx⟩, rfl⟩).trans ((le_max_left T F).trans (le_max_right ..))
+
+/-- **Uniform death-birth fixation approximation on a star.**
+Fix two real selection profiles continuous on `[0,1]` (thus also for the source's smooth
+profiles). There is one positive constant `C` such that for every sufficiently large population
+`N=m+1`, every mutant leaf count `k≤m`, and either centre type, the exact fixation probability
+differs from `f(k/N)+g(k/N)/N` by at most `C/N`. Fitnesses are `1+ψᵢ/N`, hence positive for all
+sufficiently large `N`. The bound is simultaneous in state and centre type, i.e. in sup norm.
+Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, Theorem 1; the discrete stability proof
+here also covers continuous profiles. -/
+theorem uniform_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
+    (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ m : ℕ in atTop,
+      ∀ k ≤ m, ∀ b, let z := mesh m; let x := (k : ℝ)*z
+        |fixation ψ₁ ψ₂ m b k - (leading z b x + z*corrector ψ₁ ψ₂ z b x)| ≤ C*z := by
+  obtain ⟨T,hT⟩ := isCompact_Icc.bddAbove_image (h₁.abs.add h₂.abs)
+  let B := max 1 T
+  have hB : 1 ≤ B := le_max_left ..
+  have hψ (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : |ψ₁ t| ≤ B ∧ |ψ₂ t| ≤ B := by
+    have h : |ψ₁ t| + |ψ₂ t| ≤ B := (hT ⟨t,ht,rfl⟩).trans (le_max_right ..)
+    constructor <;> linarith [abs_nonneg (ψ₁ t), abs_nonneg (ψ₂ t)]
+  obtain ⟨G,hG,hg⟩ := corrector_bound h₁ h₂
+  refine ⟨96*(B+1)+G, by linarith, ?_⟩
+  have lim : Tendsto (fun m : ℕ => (B+1)*mesh m) atTop (𝓝 ((B+1)*0)) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat.const_mul _
+  filter_upwards [lim.eventually_lt_const (show (B+1)*0 < 1/4 by norm_num)] with m hzB
+  let z := mesh m
+  have hz : 0 < z := mesh_pos m
+  have hmz : (m : ℝ)*z = 1-z := last_mesh m
+  have hz1 : z ≤ 1 := by nlinarith [mul_nonneg (Nat.cast_nonneg m (R := ℝ)) hz.le]
+  have grid {k : ℕ} (hk : k ≤ m) : (k : ℝ)*z ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨mul_nonneg (Nat.cast_nonneg _) hz.le,
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hz.le).trans (by linarith only [hmz,hz])⟩
+  have hpos (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+      0 < 1+z*ψ₁ t ∧ 0 < 1+z*ψ₂ t := by
+    have H {a : ℝ} (ha : |a| ≤ B) : 0 < 1+z*a := by
+      have hzB' : (B+1)*z ≤ 1/4 := hzB.le
+      nlinarith [mul_le_mul_of_nonneg_left (abs_le.mp ha).1 hz.le]
+    exact ⟨H (hψ t ht).1, H (hψ t ht).2⟩
+  obtain ⟨hv,hu,hrange,hstep⟩ := exact_system (m := m) hpos
+  let p := fixation ψ₁ ψ₂ m
+  let E := 16*(B+1)*z^2
+  have he (i : ℕ) (hi : i < m) :
+      |p true (i+1)-p true i-z*(p true i-p false i)| ≤ E ∧
+      |p false (i+1)-p false i-z*(p true (i+1)-p false (i+1))| ≤ E := by
+    let a := flip ψ₁ ψ₂ z true i
+    let d := flip ψ₁ ψ₂ z false (i+1)
+    obtain ⟨hC,hR⟩ := hstep i hi
+    change p true i = a*p false i+(1-a)*p true (i+1) at hC
+    change p false (i+1) = d*p true (i+1)+(1-d)*p false i at hR
+    have t := grid (k := i+1) hi
+    obtain ⟨ha,hd⟩ := hψ _ t
+    have hA : |(1+z)*a-z| ≤ E := (flip_error hz (grid hi.le) hB hzB.le ha hd).1
+    have hD : |(1+z)*d-z| ≤ E := (flip_error hz t hB hzB.le ha hd).2
+    have hgap : |p true (i+1)-p false i| ≤ 1 := abs_le.mpr (by
+      have H := hrange true (i+1); have H' := hrange false i
+      exact ⟨by linarith [H.1,H'.2], by linarith [H.2,H'.1]⟩)
+    have H {w : ℝ} (hw : |w| ≤ E) : |w*(p true (i+1)-p false i)| ≤ E := by
+      rw [abs_mul]; exact (mul_le_mul_of_nonneg_left hgap (abs_nonneg w)).trans (by simpa using hw)
+    constructor
+    · convert H hA using 1
+      rw [hC]; ring
+    · convert H hD using 1
+      rw [hR]; ring
+  intro k hk b
+  have h := FiniteDifference.coupled_boundary_stability (u := p true) (v := p false)
+    hz.le (show 0 ≤ E by dsimp [E]; positivity) (by linarith only [hmz,hz]) hv hu
+    (fun i hi => (he i hi).1) (fun i hi => (he i hi).2) hk
+  have hlead : |p b k-leading z b (k*z)| ≤ 6*m*E := by
+    have hn : 1+m*z = 2-z := by linarith
+    cases b <;> simp only [leading, Bool.false_eq_true, ↓reduceIte, hn] at *
+    · exact h.2
+    · exact h.1
+  have hscale : 6*(m : ℝ)*E ≤ 96*(B+1)*z := by
+    dsimp [E]
+    have H := mul_le_mul_of_nonneg_right (show (m : ℝ)*z ≤ 1 by linarith) (show 0 ≤ (B+1)*z by positivity)
+    nlinarith only [H]
+  have ht := abs_sub_le (p b k) (leading z b (k*z))
+    (leading z b (k*z)+z*corrector ψ₁ ψ₂ z b (k*z))
+  rw [show leading z b (k*z)-(leading z b (k*z)+z*corrector ψ₁ ψ₂ z b (k*z)) =
+    -(z*corrector ψ₁ ψ₂ z b (k*z)) by ring, abs_neg, abs_mul, abs_of_pos hz] at ht
+  nlinarith [mul_le_mul_of_nonneg_left (hg z ⟨hz.le,hz1⟩ _ (grid hk) b) hz.le]
 
 end StarGraphFixation
