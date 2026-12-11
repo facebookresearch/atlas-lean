@@ -14,13 +14,18 @@ a\cosh(\eta t)+d\,\sinh(\eta t)/\eta,&\lambda<0,\quad\eta=c\sqrt{-\lambda}.
 
 ## Depends on
 
-- [Classical solution of the Cauchy problem for the wave equation on the line](../../partial-differential-equations/wave-equation-on-the-line/classical-solution-of-the-wave-equation-on-the-line.md): use the classical wave differential equation on the interval, with its own endpoint conditions.
+- [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): the classical solution and its derivatives have endpoint traces on the interval; the boundary conditions are those stated here.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the modal coefficient uses the real integral pairing and the squared integral norm; no normalization of the eigenfunction is assumed.
 
 ## Proof depends on
 
+- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): apply the rule first to $u(x,t)X(x)$ and then to $u_t(x,t)X(x)$ on $[0,L]$. The classical regularity gives both derivatives of the modal coefficient.
 - [Green's second identity](../../potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md): for a classical solution the spatial eigenfunction projection obeys $T^{\prime\prime}=-c^2\lambda T$: the boundary term $[Xu_x-X^{\prime}u]_0^L$ vanishes since the two trace pairs satisfy the same nontrivial linear equation at each end.
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the time equation is a two-dimensional linear initial-value problem for $(T,T^{\prime})$, with data $(a,d)$. Each displayed expression has those data and solves its equation, which determines the coefficient uniquely.
+
+## Related topics
+
+- [Normal modes of a string with fixed ends](../../../Physics/waves-and-acoustics/standing-waves-and-harmonics/normal-modes-of-a-string-with-fixed-ends.md): the fixed-end string realizes the positive-eigenvalue branch.
 
 ## Sources
 
