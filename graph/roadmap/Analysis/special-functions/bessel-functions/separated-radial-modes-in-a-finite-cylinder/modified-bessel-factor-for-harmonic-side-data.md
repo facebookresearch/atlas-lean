@@ -1,6 +1,6 @@
 # Modified Bessel factor for harmonic side data
 
-Consider $\Delta u=0$ in the solid cylinder of radius $a>0$ and height $b>0$, with $u=0$ at $z=0,b$ and prescribed data on $r=a$. For an individual regular separated mode with axial frequency $m\pi/b$, $m\ge1$, and angular order $\ell\ge0$, put $\beta=(m\pi/b)^2$. The radial equation and its regular factor are
+Consider $\Delta u=0$ in the solid cylinder of radius $a>0$ and height $b>0$, with $u=0$ at $z=0,b$ and prescribed data on $r=a$. For an individual regular separated mode with axial frequency $m\pi/b$, $m\ge1$, and integer angular order $\ell\ge0$, put $\beta=(m\pi/b)^2$. The radial equation and its regular factor are
 
 $$r^2R''+rR'-(\beta r^2+\ell^2)R=0\quad(0<r<a),\qquad R(r)=C I_\ell(\sqrt\beta\,r).$$
 
@@ -16,6 +16,7 @@ The side value matches the prescribed mode; it is not a zero condition selecting
 
 - [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md): rescale the axial interval to $(0,\pi)$ to identify the positive squared frequencies.
 - [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescale the unit-interval sine mode to length $b$; the overall nonzero constant is not fixed by the cap conditions.
+- [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md): with $Z''=-\beta Z$ the harmonic equation requires $\Delta_{r,\theta}(R\Theta)=\beta R\Theta$. Substituting the periodic angular equation $\Theta''=-\ell^2\Theta$ into the polar Laplacian gives the negative signs of both terms in (8.2.13).
 
 ## Expansion
 
@@ -23,4 +24,4 @@ Attach the regular-at-zero branch of the modified Bessel equation in §8.2.3, (8
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=286), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §8.2.3, cap and lateral data (8.2.11)–(8.2.12), the homogeneous separated Laplace equation, (8.2.13), and its regular radial solution, p. 276; §4.1.2, Proposition 4.1.1, p. 129.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=286), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §8.2.3, cap and lateral data (8.2.11)–(8.2.12), the homogeneous separated Laplace equation, (8.2.13), and its regular radial solution, p. 276; §4.1.2, Proposition 4.1.1, p. 129. See §6.3.1, (6.3.3), p. 219, for the polar Laplacian and Example 4.2.4, p. 133, for the periodic angular factor.

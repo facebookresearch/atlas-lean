@@ -1,6 +1,6 @@
 # Ordinary Bessel side condition for a cylinder mode
 
-For a nonzero regular Dirichlet Helmholtz mode in a solid cylinder of radius $a>0$ and height $b>0$, fix an axial sine mode $m\ge1$ and an angular mode of integer order $\ell\ge0$. Put $\lambda=\omega^2-(\pi m/b)^2$. The transverse energy is positive. The regular radial factor is proportional to $J_\ell(\sqrt\lambda\,r)$, with
+For a nonzero regular Dirichlet Helmholtz mode in a solid cylinder of radius $a>0$ and height $b>0$, fix an axial sine mode $m\ge1$ and an angular mode of integer order $\ell\ge0$. Thus the angular factor is $2\pi$-periodic with $-\Theta''=\ell^2\Theta$, and regularity refers to the classical field through the axis, not to a boundary value prescribed at $r=0$. Put $\lambda=\omega^2-(\pi m/b)^2$. The transverse energy is positive. The regular radial factor is proportional to $J_\ell(\sqrt\lambda\,r)$, with
 
 $$r^2R''+rR'+(\lambda r^2-\ell^2)R=0\quad(0<r<a),\qquad J_\ell(a\sqrt\lambda)=0.$$
 
@@ -15,11 +15,13 @@ The zero condition comes from the homogeneous side data; the axis selects the re
 ## Proof depends on
 
 - [Axial separation energy in the Dirichlet cylinder](axial-separation-energy-in-the-dirichlet-cylinder.md): use the transverse energy after subtracting the axial eigenvalue from the Helmholtz energy.
+- [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md): in the polar Laplacian (6.3.3), substitute $v=R\Theta$ and $\Theta''=-\ell^2\Theta$. At a nonzero angle factor this gives the radial equation on $0<r<a$; a nonzero radial multiple must vanish on the side because $v(a,\theta)=0$ at every angle.
+- [Weak maximum principle for subharmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-laplaci.md): to verify the stated exclusion of $\lambda\le0$, apply the principle on the Cartesian disk to $|v|^2$. Its boundary value is zero and $\Delta |v|^2=2|\nabla v|^2-2\lambda |v|^2\ge0$, so $v=0$, a contradiction. The axis is interior to this disk.
 
 ## Expansion
 
-Attach the regular-at-zero solution classification for the ordinary Bessel equation and exclusion of a nonzero Dirichlet disk mode at nonpositive transverse energy as used in §§8.2.1–2, pp. 274–275.
+Attach the classification at the axis in §8.2.1, pp. 274–275: at positive transverse energy the regular radial branch of integer order is proportional to $J_\ell(\sqrt\lambda\,r)$, whereas the independent second-kind branch is singular.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=285), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §8.2.1, (8.2.2)–(8.2.5), pp. 274–275, and §8.2.2, (8.2.7)–(8.2.9), its return to (8.2.4) and the assertion excluding nonpositive transverse energy, p. 275. Exercise 8.2.1 assigns details after that assertion.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=285), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §8.2.1, (8.2.2)–(8.2.5), pp. 274–275, and §8.2.2, (8.2.7)–(8.2.9), its return to (8.2.4) and the assertion excluding nonpositive transverse energy, p. 275. The positivity assertion precedes Exercise 8.2.1; details are posed as an exercise in Exercise 8.2.1, p. 275. For the polar operator and the periodic angular modes see §6.3.1, (6.3.3), p. 219, and Example 4.2.4, (4.2.13)–(4.2.20), p. 133, with period $2\pi$.
