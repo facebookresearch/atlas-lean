@@ -22,7 +22,7 @@ import Mathlib.Tactic.LinearCombination
 
 namespace PadicInt
 open Polynomial
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance fagbInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 private lemma sqrt_neg_one_exists_five : ∃ i : ℤ_[5], i^2 = -1 := by
   let F : (ℤ_[5])[X] := X^2+1
