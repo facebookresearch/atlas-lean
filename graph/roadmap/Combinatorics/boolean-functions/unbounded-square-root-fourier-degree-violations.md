@@ -20,5 +20,5 @@ Track the signed coefficients and positive degree on the constructed family. Pro
 
 ## Sources
 
-- [Comparator statement: `OAI.SquareRootDegree.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SquareRootDegree.lean#L55-L59)
+- [Claimed statement: `OAI.SquareRootDegree.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SquareRootDegree.lean#L55-L59)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/192.md)
