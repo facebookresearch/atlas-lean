@@ -125,6 +125,43 @@ def arcScore {α : Type*} [DecidableEq α] (t : FreeMagma α) (qs : List (α × 
     (e : List Bool × List Bool) : Nat :=
   qs.countP fun q => !shows q t && (switchTree t e).any (shows q)
 
+/-- Starting at vertex `v`, list the strict intermediate vertices on the downward route to
+`v ++ p`, excluding both `v` and the endpoint. A path of length zero or one has no intermediate
+vertices.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 3;
+path representation derived here. -/
+def intermediates (v : Path) : Path → List Path
+  | [] => []
+  | [_] => []
+  | b :: c :: rest => (v ++ [b]) :: intermediates (v ++ [b]) (c :: rest)
+
+/-- For a valid arc above distinct nonroot vertices, its cycle contains the target (the LCA)
+and the strict intermediate tree vertices on each arm; the new subdivision vertices are not
+vertices of the constraint tree. The formula also handles a ghost donor at the target.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definitions 2–3. -/
+def cycleVertices (e : Arc) : List Path :=
+  let v := lca e.1 e.2
+  v :: (intermediates v (e.1.drop v.length) ++ intermediates v (e.2.drop v.length))
+
+/-- For a list of ordered non-tree arcs with pairwise disjoint original-vertex cycle supports,
+their targets (LCAs of their ordered pairs) are all distinct. In a level-1 extension the cycles
+are vertex-disjoint, so this is the one-edge-per-target property.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Lemma 2. -/
+theorem targets_nodup_of_disjoint_cycles (es : Plan)
+    (h : es.Pairwise fun e d => (cycleVertices e).Disjoint (cycleVertices d)) :
+    (es.map (fun e => lca e.1 e.2)).Nodup := by
+  induction es with
+  | nil => simp
+  | cons e es ih =>
+    obtain ⟨hd, ht⟩ := List.pairwise_cons.mp h
+    simp only [List.map_cons, List.nodup_cons]
+    refine ⟨?_, ih ht⟩
+    intro he
+    obtain ⟨d, hm, heq⟩ := List.mem_map.mp he
+    have here : lca e.1 e.2 ∈ cycleVertices e := by simp [cycleVertices]
+    have there : lca e.1 e.2 ∈ cycleVertices d := by rw [← heq]; simp [cycleVertices]
+    exact hd d hm here there
+
 /-- Starting at tree vertex `v`, follow the branch directions to an attachment. Return one child
 address at each fork, then the endpoint: the opposite child if `offCycle` is true, the
 traversed child otherwise. The last traversed edge leads to the subdivision above the endpoint.
@@ -225,8 +262,10 @@ private theorem bestTable_cons (f : Arc → Nat) (next : Path → List Row) (v x
       if x = v then pick f ((next v).map (combine (bestTable f next vs)))
       else bestTable f next vs x := by
   by_cases h : x = v
-  · subst x; simp [bestTable, bestTable.fill]
-  · simp [bestTable, bestTable.fill, h, Ne.symm h]
+  · subst x
+    simp only [if_pos rfl, bestTable, bestTable.fill, List.lookup_cons_self, Option.getD_some]
+    rfl
+  · simp [bestTable, bestTable.fill, List.lookup_cons, h]
 
 /-- Enumerate, in reverse postorder, the empty assignment and every combination admitted by
 the supplied transition rows; an absent vertex has only the empty assignment.
