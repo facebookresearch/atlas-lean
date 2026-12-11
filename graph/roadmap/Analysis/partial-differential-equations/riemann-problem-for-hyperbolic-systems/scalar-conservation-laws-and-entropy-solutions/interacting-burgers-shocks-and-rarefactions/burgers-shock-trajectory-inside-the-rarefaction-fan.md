@@ -8,13 +8,15 @@ The upper state is $1$ and the lowest limiting state is $1-2/\sqrt t$. Their dif
 
 ## Depends on
 
+- [Burgers flux](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the conserved flux is $F(u)=u^2/2$, while the characteristic speed is $F'(u)=u$.
 - [Integral weak solution of a scalar conservation law](../weak-solution-of-scalar-conservation-law.md)
 
 ## Proof depends on
 
 - [A stationary Burgers shock before it meets a fan](a-stationary-burgers-shock-before-it-meets-a-fan.md): the collision time and position are the matching data; the fan provides the right trace.
-- [Rankine–Hugoniot jump condition across a smooth shock curve](../rankine-hugoniot-jump-condition.md): on every compact time interval strictly after contact the flux jump divided by the state jump is the arithmetic mean of the two traces.
-- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): the derivative of $t^{-1/2}\xi(t)-\sqrt t$ vanishes. Evaluating at $t=1$ fixes the constant at $-2$.
+- [Rankine–Hugoniot jump condition across a smooth shock curve](../rankine-hugoniot-jump-condition.md): on each compact time interval strictly after contact, use the left state $1$ and right fan trace $\xi(t)/t$ in the jump balance.
+- [Rankine-Hugoniot speed for Burgers' equation](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-rankine-hugoniot-iff.md): for distinct traces the speed is their arithmetic mean. This yields the displayed ODE. The stated trajectory satisfies $-t<\xi(t)<t$ for $t>1$, so the right trace is indeed in the fan and strictly less than the left state.
+- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): on each $[a,b]\subset(1,\infty)$ the derivative of $t^{-1/2}\xi(t)-\sqrt t$ is zero, so this expression is constant for $t>1$. Taking $t\downarrow1$ and using the continuous matching value $\xi(1)=-1$ fixes the constant at $-2$.
 
 ## Sources
 
