@@ -34,8 +34,8 @@ Fréchet differentiable at $x$, the determinant of its matrix of partial derivat
 determinant of the linear map $Df(x)$. This includes $n=0$, with the empty determinant equal
 to one.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3, Proposition
-8.3.9, p. 39, and Definition 8.3.10, p. 42. The zero-dimensional convention is included here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3, Proposition 8.3.9,
+p. 39, and Definition 8.3.10, p. 42. The zero-dimensional case is derived here. -/
 theorem det_jacobianMatrix_eq_det_fderiv (hf : DifferentiableAt ℝ f x) :
     (jacobianMatrix f x).det = (fderiv ℝ f x).det := by
   rw [jacobianMatrix_eq_toMatrix'_fderiv _ _ hf, LinearMap.det_toMatrix']
@@ -45,8 +45,8 @@ differentiable at $x$ and $f(x)$ respectively, and let $J_h$ denote the determin
 matrix of coordinate partial derivatives of $h$. Then $J_{g\circ f}(x)=J_g(f(x))J_f(x)$.
 For $n=0$ each empty determinant is one.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3.4, the chain
-rule following Definition 8.3.10, p. 42. The zero-dimensional case is included here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3.4, the chain rule
+following Definition 8.3.10, p. 42. The zero-dimensional case is derived here. -/
 theorem det_jacobianMatrix_comp (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g (f x)) :
     (jacobianMatrix (g ∘ f) x).det = (jacobianMatrix g (f x)).det * (jacobianMatrix f x).det := by
   rw [jacobianMatrix_comp f g x hf hg, Matrix.det_mul]
