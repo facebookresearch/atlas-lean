@@ -50917,6 +50917,8 @@
 "Cslib.Language.eqPowGrammar_language": "eba024b3e9e01b31",
 "Cslib.Language.eqPowLang": "100205430c66c95c",
 "Cslib.Language.eqPowLang_isContextFree": "3201febbc74223f3",
+"Cslib.Language.equalCountGrammar": "79174cf145ab6777",
+"Cslib.Language.equalCountGrammar_language": "26ec5776a41eafde",
 "Cslib.Language.eraseRight": "475493c67d2788cf",
 "Cslib.Language.evalForm": "c9422a2451ec79f2",
 "Cslib.Language.evalForm_append": "c4bceac850a02dd2",

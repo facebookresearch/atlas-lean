@@ -32,9 +32,11 @@ local notation "S" => (Symbol.nonterminal () : Symbol Bool Unit)
 `false` and $1$ by `true`), the sole nonterminal and start symbol is $S$, and the productions
 are $S \to \varepsilon \mid SS \mid 0S1 \mid 1S0$.
 
-Source: J. Erickson, [*Models of
-Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf), Spring
-2018 notes, last updated December 28, 2018, Lecture 5, §5.3.1, p. 5. -/
+Source: Jeff Erickson,
+[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
+Spring 2018, 28 December 2018 compilation, Lecture 5, §5.3.1, p. 5 (PDF p. 86), gives these
+four productions with one variable. Here the terminal alphabet is `Bool` and `Unit` supplies
+the single variable. -/
 abbrev equalCountGrammar : ContextFreeGrammar Bool where
   NT := Unit
   initial := ()
@@ -110,10 +112,12 @@ decreasing_by all_goals subst_vars; simp +arith
 productions $S \to \varepsilon \mid SS \mid 0S1 \mid 1S0$ generates exactly the finite words
 over $\{0,1\}$ in which $0$ and $1$ occur equally often, including the empty word.
 
-Source: J. Erickson, [*Models of
-Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf), Spring
-2018 notes, last updated December 28, 2018, Lecture 5, §5.3.1, Lemma 5.3 (soundness), and §5.4,
-pp. 7–8 (characterization). -/
+Source: Jeff Erickson,
+[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
+Spring 2018, 28 December 2018 compilation, Lecture 5, §5.3.1, Lemma 5.3, p. 6, proves the
+inclusion from derivability to equal counts. Section 5.4, pp. 7–8, gives the characterization
+for these four rules. Lean proves soundness by checking a language invariant for each rule;
+for the converse it uses the first balanced prefix, as in the next grammar example on p. 8. -/
 theorem equalCountGrammar_language : equalCountGrammar.language = equalLetterCounts :=
   le_antisymm equalCountGrammar_sound (fun w hw => equalCountGrammar_complete w hw)
 
