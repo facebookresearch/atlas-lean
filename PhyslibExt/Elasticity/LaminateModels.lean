@@ -222,12 +222,8 @@ lemma stressMap_eq_transpose_inv (θ : ℝ) : stressMap θ = ((strainMap θ)⁻�
 the work of their material components, `(T_s s) ⬝ (T_e e) = s ⬝ e`. -/
 lemma stressMap_mulVec_dotProduct_strainMap_mulVec (θ : ℝ) (s e : Fin 3 → ℝ) :
     (stressMap θ *ᵥ s) ⬝ᵥ (strainMap θ *ᵥ e) = s ⬝ᵥ e := by
-  have hTe : (strainMap θ)ᵀ * stressMap θ = 1 := by
-    have h1 := congrArg Matrix.transpose (stressMap_transpose_mul_strainMap θ)
-    simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_one] at h1
-    exact h1
-  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hTe,
-    Matrix.one_mulVec]
+  rw [dotProduct_comm, ← Matrix.dotProduct_transpose_mulVec (stressMap θ) s (strainMap θ *ᵥ e),
+    Matrix.mulVec_mulVec, stressMap_transpose_mul_strainMap, Matrix.one_mulVec]
 
 /-! ## D. Stiffness congruence -/
 
@@ -247,18 +243,11 @@ when `Q_g = T_eᵀ Q T_e`. -/
 lemma stressMap_mulVec_eq_iff_eq_globalStiffness (Q Qg : Matrix (Fin 3) (Fin 3) ℝ) (θ : ℝ) :
     (∀ e : Fin 3 → ℝ, stressMap θ *ᵥ (Qg *ᵥ e) = Q *ᵥ (strainMap θ *ᵥ e)) ↔
       Qg = globalStiffness Q θ := by
-  have hcs := Real.cos_sq_add_sin_sq θ
   have hTe : (strainMap θ)ᵀ * stressMap θ = 1 := by
     have h1 := congrArg Matrix.transpose (stressMap_transpose_mul_strainMap θ)
     simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_one] at h1
     exact h1
-  have h3 : stressMap θ * (strainMap θ)ᵀ = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [stressMap, strainMap, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.cons_val_two, Matrix.transpose_apply] <;>
-      try ring1
-    all_goals linear_combination (Real.cos θ ^ 2 + Real.sin θ ^ 2 + 1) * hcs
+  have h3 : stressMap θ * (strainMap θ)ᵀ = 1 := mul_eq_one_comm.mp hTe
   constructor
   · intro hQ
     rw [Matrix.ext_iff_mulVec]
@@ -377,6 +366,28 @@ noncomputable def momentResultant (z : Fin (n + 1) → ℝ) (Q : Fin n → Matri
     (ε κ : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ∑ i, ∫ s in z i.castSucc..z i.succ, s • plyStress (Q i) ε κ s
 
+/-- Weighted ply integral: for real endpoints `a`, `b`, a real `3 × 3` stiffness matrix `M`, real
+strain and curvature vectors `ε`, `κ` in `ℝ³` and an exponent `k : ℕ`, the oriented integral from
+`a` to `b` of `s ^ k • M (ε + s κ)` is
+`(b ^ (k + 1) - a ^ (k + 1)) / (k + 1) • M ε + (b ^ (k + 2) - a ^ (k + 2)) / (k + 2) • M κ`. -/
+private lemma integral_pow_smul_plyStress (M : Matrix (Fin 3) (Fin 3) ℝ) (ε κ : Fin 3 → ℝ)
+    (a b : ℝ) (k : ℕ) :
+    (∫ s in a..b, s ^ k • plyStress M ε κ s) =
+      ((b ^ (k + 1) - a ^ (k + 1)) / (k + 1)) • (M *ᵥ ε) +
+        ((b ^ (k + 2) - a ^ (k + 2)) / (k + 2)) • (M *ᵥ κ) := by
+  have hstress : ∀ s : ℝ,
+      s ^ k • plyStress M ε κ s = s ^ k • (M *ᵥ ε) + s ^ (k + 1) • (M *ᵥ κ) := fun s => by
+    rw [plyStress, Matrix.mulVec_add, Matrix.mulVec_smul, smul_add, smul_smul, pow_succ]
+  have h1 : IntervalIntegrable (fun s : ℝ => s ^ k • (M *ᵥ ε)) MeasureTheory.volume a b :=
+    ((continuous_pow k).smul continuous_const).intervalIntegrable a b
+  have h2 : IntervalIntegrable (fun s : ℝ => s ^ (k + 1) • (M *ᵥ κ)) MeasureTheory.volume a b :=
+    ((continuous_pow (k + 1)).smul continuous_const).intervalIntegrable a b
+  simp only [hstress]
+  rw [intervalIntegral.integral_add h1 h2, intervalIntegral.integral_smul_const,
+    intervalIntegral.integral_smul_const, integral_pow, integral_pow]
+  push_cast
+  ring_nf
+
 /-- Integrating the ply stresses gives the force resultant `N = A ε⁰ + B κ`. -/
 lemma forceResultant_eq (z : Fin (n + 1) → ℝ) (Q : Fin n → Matrix (Fin 3) (Fin 3) ℝ)
     (ε κ : Fin 3 → ℝ) :
@@ -385,18 +396,7 @@ lemma forceResultant_eq (z : Fin (n + 1) → ℝ) (Q : Fin n → Matrix (Fin 3) 
       (∫ s in a..b, plyStress M ε κ s)
         = (b - a) • (M *ᵥ ε) + ((b ^ 2 - a ^ 2) / 2) • (M *ᵥ κ) := by
     intro M a b
-    have hstress : ∀ s, plyStress M ε κ s = M *ᵥ ε + s • (M *ᵥ κ) := fun s => by
-      simp only [plyStress, Matrix.mulVec_add, Matrix.mulVec_smul]
-    have h1 : IntervalIntegrable (fun _ : ℝ => M *ᵥ ε) MeasureTheory.volume a b :=
-      continuous_const.intervalIntegrable a b
-    have h2 : IntervalIntegrable (fun s : ℝ => s • (M *ᵥ κ)) MeasureTheory.volume a b :=
-      (continuous_id.smul continuous_const).intervalIntegrable a b
-    calc (∫ s in a..b, plyStress M ε κ s)
-        = ∫ s in a..b, (M *ᵥ ε + s • (M *ᵥ κ)) := by simp only [hstress]
-      _ = (∫ s in a..b, M *ᵥ ε) + ∫ s in a..b, s • (M *ᵥ κ) :=
-          intervalIntegral.integral_add h1 h2
-      _ = (b - a) • (M *ᵥ ε) + ((b ^ 2 - a ^ 2) / 2) • (M *ᵥ κ) := by
-          rw [intervalIntegral.integral_const, intervalIntegral.integral_smul_const, integral_id]
+    simpa using integral_pow_smul_plyStress M ε κ a b 0
   simp only [forceResultant, hply, Finset.sum_add_distrib]
   congr 1
   · simp only [extensionalStiffness, Matrix.sum_mulVec, Matrix.smul_mulVec]
@@ -410,22 +410,9 @@ lemma momentResultant_eq (z : Fin (n + 1) → ℝ) (Q : Fin n → Matrix (Fin 3)
       (∫ s in a..b, s • plyStress M ε κ s)
         = ((b ^ 2 - a ^ 2) / 2) • (M *ᵥ ε) + ((b ^ 3 - a ^ 3) / 3) • (M *ᵥ κ) := by
     intro M a b
-    have hstress : ∀ s, s • plyStress M ε κ s = s • (M *ᵥ ε) + s ^ 2 • (M *ᵥ κ) := fun s => by
-      simp only [plyStress, Matrix.mulVec_add, Matrix.mulVec_smul, smul_add]
-      congr 1
-      rw [← smul_assoc, smul_eq_mul, pow_two]
-    have h1 : IntervalIntegrable (fun s : ℝ => s • (M *ᵥ ε)) MeasureTheory.volume a b :=
-      (continuous_id.smul continuous_const).intervalIntegrable a b
-    have h2 : IntervalIntegrable (fun s : ℝ => s ^ 2 • (M *ᵥ κ)) MeasureTheory.volume a b :=
-      ((continuous_id.pow 2).smul continuous_const).intervalIntegrable a b
-    calc (∫ s in a..b, s • plyStress M ε κ s)
-        = ∫ s in a..b, (s • (M *ᵥ ε) + s ^ 2 • (M *ᵥ κ)) := by simp only [hstress]
-      _ = (∫ s in a..b, s • (M *ᵥ ε)) + ∫ s in a..b, s ^ 2 • (M *ᵥ κ) :=
-          intervalIntegral.integral_add h1 h2
-      _ = ((b ^ 2 - a ^ 2) / 2) • (M *ᵥ ε) + ((b ^ 3 - a ^ 3) / 3) • (M *ᵥ κ) := by
-          rw [intervalIntegral.integral_smul_const, intervalIntegral.integral_smul_const,
-            integral_id, integral_pow 2]
-          norm_num
+    have h := integral_pow_smul_plyStress M ε κ a b 1
+    norm_num at h
+    exact h
   simp only [momentResultant, hply, Finset.sum_add_distrib]
   congr 1
   · simp only [couplingStiffness, Matrix.sum_mulVec, Matrix.smul_mulVec]
@@ -448,14 +435,7 @@ lemma abdMatrix_energy_eq (z : Fin (n + 1) → ℝ) {Q : Fin n → Matrix (Fin 3
     conv_lhs => rw [Matrix.dotProduct_mulVec, ← hM, Matrix.vecMul_transpose]
     exact dotProduct_comm _ _
   have hBsymm : (couplingStiffness z Q)ᵀ = couplingStiffness z Q := by
-    simp only [couplingStiffness, Matrix.transpose_sum, Matrix.transpose_smul]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [hQ i]
-  have hdotSum : ∀ (x : Fin 3 → ℝ) (f : Fin n → (Fin 3 → ℝ)),
-      x ⬝ᵥ (∑ i, f i) = ∑ i, x ⬝ᵥ f i := by
-    intro x f
-    simp only [dotProduct, Finset.sum_apply, Finset.mul_sum]
-    rw [Finset.sum_comm]
+    simp only [couplingStiffness, Matrix.transpose_sum, Matrix.transpose_smul, hQ]
   have hexpand : ∀ (M : Matrix (Fin 3) (Fin 3) ℝ) (c : ℝ), Mᵀ = M →
       (ε + c • κ) ⬝ᵥ (M *ᵥ (ε + c • κ))
         = ε ⬝ᵥ (M *ᵥ ε) + c * (ε ⬝ᵥ (M *ᵥ κ))
@@ -464,21 +444,6 @@ lemma abdMatrix_energy_eq (z : Fin (n + 1) → ℝ) {Q : Fin n → Matrix (Fin 3
     simp only [Matrix.mulVec_add, Matrix.mulVec_smul, add_dotProduct, dotProduct_add,
       smul_dotProduct, dotProduct_smul, hsymm M κ ε hM, smul_eq_mul]
     ring
-  have hA : ε ⬝ᵥ (extensionalStiffness z Q *ᵥ ε)
-      = ∑ i, (z i.succ - z i.castSucc) * (ε ⬝ᵥ (Q i *ᵥ ε)) := by
-    simp only [extensionalStiffness, Matrix.sum_mulVec, Matrix.smul_mulVec, hdotSum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [dotProduct_smul, smul_eq_mul]
-  have hB : ε ⬝ᵥ (couplingStiffness z Q *ᵥ κ)
-      = ∑ i, ((z i.succ ^ 2 - z i.castSucc ^ 2) / 2) * (ε ⬝ᵥ (Q i *ᵥ κ)) := by
-    simp only [couplingStiffness, Matrix.sum_mulVec, Matrix.smul_mulVec, hdotSum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [dotProduct_smul, smul_eq_mul]
-  have hD : κ ⬝ᵥ (bendingStiffness z Q *ᵥ κ)
-      = ∑ i, ((z i.succ ^ 3 - z i.castSucc ^ 3) / 3) * (κ ⬝ᵥ (Q i *ᵥ κ)) := by
-    simp only [bendingStiffness, Matrix.sum_mulVec, Matrix.smul_mulVec, hdotSum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [dotProduct_smul, smul_eq_mul]
   have hmain : Sum.elim ε κ ⬝ᵥ (abdMatrix z Q *ᵥ Sum.elim ε κ)
       = ε ⬝ᵥ (extensionalStiffness z Q *ᵥ ε) + ε ⬝ᵥ (couplingStiffness z Q *ᵥ κ)
         + (ε ⬝ᵥ (couplingStiffness z Q *ᵥ κ) + κ ⬝ᵥ (bendingStiffness z Q *ᵥ κ)) := by
@@ -486,8 +451,9 @@ lemma abdMatrix_energy_eq (z : Fin (n + 1) → ℝ) {Q : Fin n → Matrix (Fin 3
     change ε ⬝ᵥ (extensionalStiffness z Q *ᵥ ε + couplingStiffness z Q *ᵥ κ) +
         κ ⬝ᵥ (couplingStiffness z Q *ᵥ ε + bendingStiffness z Q *ᵥ κ) = _
     rw [dotProduct_add, dotProduct_add, hsymm _ κ ε hBsymm]
-  rw [hmain, hA, hB, hD, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
-    ← Finset.sum_add_distrib]
+  rw [hmain]
+  simp only [extensionalStiffness, couplingStiffness, bendingStiffness, Matrix.sum_mulVec,
+    Matrix.smul_mulVec, dotProduct_sum, dotProduct_smul, smul_eq_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [hexpand (Q i) _ (hQ i)]
   simp only [plyThickness, plyMidplane]
@@ -498,10 +464,7 @@ private lemma abdMatrix_energy_pos_aux {n : ℕ} (hn : 0 < n) {z : Fin (n + 1) �
     {Q : Fin n → Matrix (Fin 3) (Fin 3) ℝ} (hQ : ∀ i, (Q i).PosDef) {ε κ : Fin 3 → ℝ}
     (hεκ : ε ≠ 0 ∨ κ ≠ 0) :
     0 < Sum.elim ε κ ⬝ᵥ (abdMatrix z Q *ᵥ Sum.elim ε κ) := by
-  have hQsymm : ∀ i, (Q i)ᵀ = Q i := fun i => by
-    have h : (Q i)ᴴ = Q i := (hQ i).isHermitian
-    rw [Matrix.conjTranspose_eq_transpose_of_trivial] at h
-    exact h
+  have hQsymm : ∀ i, (Q i)ᵀ = Q i := fun i => (hQ i).isHermitian.isSymm
   have hthick : ∀ i, 0 < plyThickness z i := fun i => by
     simp only [plyThickness]
     exact sub_pos.mpr (hz Fin.castSucc_lt_succ)
@@ -554,20 +517,12 @@ stiffness, so the energy of every nonzero `(ε⁰, κ)` is positive. -/
 lemma abdMatrix_posDef (hn : 0 < n) {z : Fin (n + 1) → ℝ} (hz : StrictMono z)
     {Q : Fin n → Matrix (Fin 3) (Fin 3) ℝ} (hQ : ∀ i, (Q i).PosDef) :
     (abdMatrix z Q).PosDef := by
-  have hQsymm : ∀ i, (Q i)ᵀ = Q i := fun i => by
-    have h : (Q i)ᴴ = Q i := (hQ i).isHermitian
-    rw [Matrix.conjTranspose_eq_transpose_of_trivial] at h
-    exact h
-  have hAsymm : (extensionalStiffness z Q)ᵀ = extensionalStiffness z Q := by
-    simp only [extensionalStiffness, Matrix.transpose_sum, Matrix.transpose_smul, hQsymm]
-  have hBsymm : (couplingStiffness z Q)ᵀ = couplingStiffness z Q := by
-    simp only [couplingStiffness, Matrix.transpose_sum, Matrix.transpose_smul, hQsymm]
-  have hDsymm : (bendingStiffness z Q)ᵀ = bendingStiffness z Q := by
-    simp only [bendingStiffness, Matrix.transpose_sum, Matrix.transpose_smul, hQsymm]
+  have hQsymm : ∀ i, (Q i)ᵀ = Q i := fun i => (hQ i).isHermitian.isSymm
   apply Matrix.PosDef.of_dotProduct_mulVec_pos
   · change (abdMatrix z Q)ᴴ = abdMatrix z Q
     simp only [abdMatrix, Matrix.conjTranspose_eq_transpose_of_trivial,
-      Matrix.fromBlocks_transpose, hAsymm, hBsymm, hDsymm]
+      Matrix.fromBlocks_transpose, extensionalStiffness, couplingStiffness, bendingStiffness,
+      Matrix.transpose_sum, Matrix.transpose_smul, hQsymm]
   · intro x hx
     rw [star_trivial]
     have hxdecomp : x = Sum.elim (x ∘ Sum.inl) (x ∘ Sum.inr) := by
