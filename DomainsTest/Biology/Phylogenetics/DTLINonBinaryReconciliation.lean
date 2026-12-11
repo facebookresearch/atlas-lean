@@ -9,7 +9,6 @@ module
 
 public import Domains.Biology.Phylogenetics.DTLINonBinaryReconciliation
 import Mathlib.Data.Fintype.Option
-import Mathlib.Tactic.DeriveFintype
 
 /-! # Tests for DTLI histories: event labels, edge losses and temporal feasibility -/
 
@@ -210,7 +209,11 @@ namespace OrderedTransfers
 -- Both trees have this shape: root → {A,X}, A → {P,B}, P → {D,E}.
 private inductive Vertex where
   | root | a | x | p | b | d | e
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+private instance : Fintype Vertex where
+  elems := {.root, .a, .x, .p, .b, .d, .e}
+  complete v := by cases v <;> decide
 
 private def parent : Vertex → Option Vertex
   | .root => none
@@ -222,13 +225,16 @@ private def tree : Digraph Vertex := ⟨fun u v => parent v = some u⟩
 
 private theorem treeRooted : tree.IsRootedTree .root := by
   apply Digraph.isRootedTree_iff.mpr
-  refine ⟨fun _ h => nomatch h, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro u h
+    exact nomatch h
   · intro v hv
     cases hp : parent v with
     | none => cases v <;> simp_all [parent]
     | some u =>
       refine ⟨u, hp, ?_⟩
       intro y hy
+      change parent v = some y at hy
       exact Option.some.inj (hy.symm.trans hp)
   · have a : Relation.ReflTransGen tree.Adj .root .a := .single rfl
     have p : Relation.ReflTransGen tree.Adj .root .p := a.tail rfl
@@ -260,11 +266,11 @@ private def input : Input Vertex Vertex where
   speciesTree := treeRooted
   binary := by
     change ∀ g, (∃ c, parent c = some g) →
-      ∃ a b : Vertex, a ≠ b ∧ ∀ c, parent c = some g ↔ c = a ∨ c = b
+      ∃ left right : Vertex, left ≠ right ∧ ∀ c, parent c = some g ↔ c = left ∨ c = right
     decide
   branching := by
     change ∀ s, (∃ t, parent t = some s) →
-      ∃ a b : Vertex, a ≠ b ∧ parent a = some s ∧ parent b = some s
+      ∃ left right : Vertex, left ≠ right ∧ parent left = some s ∧ parent right = some s
     decide
   sample := fun l => ⟨location l.val, by
     have keep : ∀ u : Vertex, (∀ c, parent c ≠ some u) → ∀ v, parent v ≠ some (location u) := by
