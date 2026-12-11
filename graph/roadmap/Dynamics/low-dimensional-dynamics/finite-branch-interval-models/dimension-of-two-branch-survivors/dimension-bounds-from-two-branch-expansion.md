@@ -4,7 +4,7 @@ Let $F:I\to I$ be a $C^1$ map of a real interval. Suppose $I_0,I_1\subset I$ are
 
 $$\frac{\log 2}{\log\beta}\ \le\ \dim_H K\ \le\ \frac{\log 2}{\log\alpha}.$$
 
-Here $\dim_H$ is the critical exponent of Hausdorff measure. In particular, if $\alpha>2$, then the dimension is strictly between zero and one. No constant slope on a branch is required.
+Here $\dim_H K=\inf\{s\ge0:\mathcal H^s(K)=0\}$, where $\mathcal H^s$ is Hausdorff measure. In particular, if $\alpha>2$, then the dimension is strictly between zero and one. No constant slope on a branch is required.
 
 ## Depends on
 
@@ -15,8 +15,7 @@ Here $\dim_H$ is the critical exponent of Hausdorff measure. In particular, if $
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): each branch is monotone and its inverse scales distances by factors between $1/\beta$ and $1/\alpha$. Hence the $2^n$ intervals specified by $n$ branch visits have lengths at most $\max_i |I_i|\alpha^{-(n-1)}$. Two different such intervals are separated by at least $g\beta^{-(n-1)}$, where $g>0$ is the gap between the first two branches: apply the lower inverse bound along their common prefix.
-- [Hausdorff measure](../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md): the level-$n$ cover has bounded sum of diameter powers for $s=\log 2/\log\alpha$, since $2\alpha^{-s}=1$. Its mesh tends to zero, giving the upper bound.
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): each branch is monotone and its inverse scales distances by factors between $1/\beta$ and $1/\alpha$. Hence the $2^n$ intervals specified by $n$ branch visits have lengths at most $\max_i |I_i|\alpha^{-(n-1)}$. Two different such intervals are separated by at least $g\beta^{-(n-1)}$, where $g>0$ is the gap between the first two branches: apply the lower inverse bound along their common prefix. At $s=\log 2/\log\alpha$, the level-$n$ diameter-power sum is bounded independently of $n$, since $2\alpha^{-s}=1$; the mesh tends to zero, giving the upper bound.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): for the lower bound use a finite open interval cover of the compact survivor, with lengths $0<r<g$. Choose $k$ for each length by $g\beta^{-k}\le r<g\beta^{-(k-1)}$. Such an interval meets at most one level-$k$ interval, hence at most $2^{N-k}$ level-$N$ intervals for $N\ge k$. Each of the $2^N$ intervals contains a survivor by nested compactness. Taking $N$ at least all the chosen depths gives $1\le\sum 2^{-k}\le\sum(r/g)^{\log 2/\log\beta}$. Arbitrary small-diameter covers in the line may be enclosed in open intervals with arbitrarily small increases in their diameter-power sum.
 
 ## Related topics
