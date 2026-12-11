@@ -1,0 +1,236 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Tree.Basic
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Data.Set.Card
+public import MathlibExt.RingTheory.ToricIdeal
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# The CFN molecular clock polytope
+
+An edge carries a strand precisely when the number of selected leaves below it is odd.
+At a fork, two strands meet at a top, one strand passes to the parent, and no strand leaves
+an unoccupied fork. Thus the two child edges determine both the root bit and the parent edge.
+Distinct path systems need not give distinct top-vectors; the coordinates of the toric model
+are indexed by the vectors, not by the systems.
+
+For the vertex count, a realizable top-vector has a second possible boundary condition exactly
+when a strand can exit the subtree. Keeping the two classes separate makes the count a
+Fibonacci addition formula at each fork. No ordering of the taxa or branch lengths is used.
+
+Reference: J. I. Coons and S. Sullivant, *Toric Geometry of the Cavender–Farris–Neyman Model
+with a Molecular Clock*, https://arxiv.org/abs/1805.04175v2. Numbering follows this version.
+-/
+
+@[expose] public section
+
+namespace CFNMolecularClock
+
+open BinaryTree
+
+/-- The internal nodes of a finite rooted binary tree: there are none at a leaf; at a fork
+`none` is its root and `some` indexes an internal node of its left or right subtree.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, §2 and Definition 3.11. -/
+def Internal : BinaryTree Unit → Type
+  | .nil => Empty
+  | .node _ l r => Option (Internal l ⊕ Internal r)
+
+instance instFintypeInternal : (t : BinaryTree Unit) → Fintype (Internal t)
+  | .nil => inferInstanceAs (Fintype Empty)
+  | .node _ l r => by
+    letI := instFintypeInternal l
+    letI := instFintypeInternal r
+    exact inferInstanceAs (Fintype (Option (Internal l ⊕ Internal r)))
+
+/-- A bit vector `x` on internal nodes of a rooted binary subtree `t` is realized with outgoing
+edge bit `p` if a path system marks exactly `x` and sends a strand to the parent iff `p`.
+At a leaf either boundary bit is possible. At a fork, the parent bit is the exclusive-or
+of the two child bits, and the fork is a top iff both are true. At the whole tree use `false`:
+then all strands pair leaves and no strand exits the root.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definitions 3.9 and 3.11. -/
+def Realizes : (t : BinaryTree Unit) → (Internal t → Bool) → Bool → Prop
+  | .nil, _, _ => True
+  | .node _ l r, x, p => ∃ a b : Bool, (a ^^ b) = p ∧ (a && b) = x none ∧
+      Realizes l (fun i => x (some (.inl i))) a ∧ Realizes r (fun j => x (some (.inr j))) b
+
+/-- The real indicator vector of a Boolean top-set: each marked coordinate is one and every
+other coordinate is zero.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.11. -/
+def indicator {ι : Type*} (x : ι → Bool) (i : ι) : ℝ := if x i then 1 else 0
+
+/-- The CFN molecular clock polytope of a finite rooted binary tree `t` is the real convex hull
+of the distinct top-vectors obtained from path systems with no strand leaving the root.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.1. -/
+def polytope (t : BinaryTree Unit) : Set (Internal t → ℝ) :=
+  convexHull ℝ (indicator '' {x | Realizes t x false})
+
+/-- In the CFN molecular clock model on a finite rooted binary tree `t`, the column of a
+realizable top-vector `x` has one in row `(v, x v)` for every internal node `v`, zero elsewhere.
+Thus its monomial contains one parameter, including the zero-state parameter, for each node.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.14. -/
+noncomputable def exponent (t : BinaryTree Unit) (x : {x // Realizes t x false}) :
+    Internal t × Bool →₀ ℕ :=
+  Finsupp.equivFunOnFinite.symm fun (v, b) => if x.val v = b then 1 else 0
+
+/-- Over a field `K`, the CFN molecular clock ideal of a finite rooted binary tree `t` is the
+kernel of the monomial map sending the variable of a realizable top-vector `x` to the product
+of the `b_(v,x v)` over all internal nodes `v`.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.14. -/
+noncomputable def ideal (K : Type*) [Field K] (t : BinaryTree Unit) :
+    Ideal (MvPolynomial {x // Realizes t x false} K) :=
+  MathlibExt.RingTheory.ToricIdeal.toricIdeal K (exponent t)
+
+/-- Every coordinate of the CFN molecular clock polytope of a finite rooted binary tree lies
+in the real interval `[0,1]`.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.1; derived here by convexity. -/
+theorem polytope_subset_unitCube (t : BinaryTree Unit) : polytope t ⊆ Set.Icc 0 1 := by
+  apply convexHull_min _ (convex_Icc 0 1)
+  rintro _ ⟨x, _, rfl⟩
+  exact ⟨fun i => by cases h : x i <;> simp [indicator, h],
+    fun i => by cases h : x i <;> simp [indicator, h]⟩
+
+/-- The vertices of the CFN molecular clock polytope of a finite rooted binary tree are exactly
+the indicator vectors of its closed path systems; repetitions of an indicator count only once.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 4.1 and Proposition 4.3. -/
+theorem extremePoints_polytope (t : BinaryTree Unit) :
+    (polytope t).extremePoints ℝ = indicator '' {x | Realizes t x false} := by
+  refine Set.Subset.antisymm extremePoints_convexHull_subset ?_
+  rintro _ ⟨x, hx, rfl⟩
+  refine ⟨subset_convexHull ℝ _ ⟨x, hx, rfl⟩, ?_⟩
+  intro u hu v hv hseg
+  obtain ⟨a, b, ha, hb, hab, he⟩ := hseg
+  funext i
+  have hu' := polytope_subset_unitCube t hu
+  have hv' := polytope_subset_unitCube t hv
+  have hu0 : 0 ≤ u i := hu'.1 i
+  have hu1 : u i ≤ 1 := hu'.2 i
+  have hv0 : 0 ≤ v i := hv'.1 i
+  have hv1 : v i ≤ 1 := hv'.2 i
+  have e : a * u i + b * v i = indicator x i := congrFun he i
+  cases h : x i <;> simp only [indicator, h, Bool.false_eq_true, ↓reduceIte] at e ⊢
+  · by_contra! hne
+    have := mul_pos ha (lt_of_le_of_ne hu0 (Ne.symm hne))
+    linarith [mul_nonneg hb.le hv0]
+  · by_contra! hne
+    have := mul_pos ha (sub_pos.mpr (lt_of_le_of_ne hu1 hne))
+    nlinarith [mul_nonneg hb.le (sub_nonneg.mpr hv1)]
+
+-- `none`: impossible; `some false`: closed only; `some true`: closed or open.
+private def joinState (top : Bool) : Option Bool → Option Bool → Option Bool
+  | some a, some b => if top then (if a && b then some false else none) else some (a || b)
+  | _, _ => none
+
+private def state : (t : BinaryTree Unit) → (Internal t → Bool) → Option Bool
+  | .nil, _ => some true
+  | .node _ l r, x => joinState (x none)
+      (state l fun i => x (some (.inl i))) (state r fun j => x (some (.inr j)))
+
+private def allows : Option Bool → Bool → Prop
+  | none, _ => False
+  | some b, p => p = false ∨ b = true
+
+private lemma realizes_iff (t : BinaryTree Unit) (x : Internal t → Bool) (p : Bool) :
+    Realizes t x p ↔ allows (state t x) p := by
+  induction t generalizing p with
+  | nil => simp [Realizes, state, allows]
+  | node v l r hl hr =>
+    simp only [Realizes, state, hl, hr, Bool.exists_bool]
+    generalize state l (fun i => x (some (.inl i))) = a
+    generalize state r (fun j => x (some (.inr j))) = b
+    generalize x none = c
+    cases a with
+    | none => cases b <;> cases c <;> cases p <;> simp [joinState, allows]
+    | some a =>
+      cases b with
+      | none => cases a <;> cases c <;> cases p <;> simp [joinState, allows]
+      | some b => cases a <;> cases b <;> cases c <;> cases p <;> decide
+
+private def forkEquiv (l r : BinaryTree Unit) :
+    ((Internal l → Bool) × (Internal r → Bool) × Bool) ≃ (Internal (.node () l r) → Bool) where
+  toFun u := fun i => match i with
+    | none => u.2.2
+    | some (.inl j) => u.1 j
+    | some (.inr j) => u.2.1 j
+  invFun x := (fun j => x (some (.inl j)), fun j => x (some (.inr j)), x none)
+  left_inv _ := rfl
+  right_inv _ := by funext i; rcases i with _ | (i | i) <;> rfl
+
+private lemma weighted_count (t : BinaryTree Unit) (f : Option Bool → ℕ) (hf : f none = 0) :
+    ∑ x : Internal t → Bool, f (state t x) =
+      t.numNodes.fib * f (some false) + (t.numNodes + 1).fib * f (some true) := by
+  classical
+  induction t generalizing f with
+  | nil =>
+    letI : Unique (Internal (BinaryTree.nil : BinaryTree Unit) → Bool) :=
+      inferInstanceAs (Unique (Empty → Bool))
+    simp [state]
+  | node v l r hl hr =>
+    cases v
+    let g (a b : Option Bool) := f (joinState true a b) + f (joinState false a b)
+    have gn (s : Option Bool) : g s none = 0 := by cases s <;> simp [g, joinState, hf]
+    have ng (s : Option Bool) : g none s = 0 := by cases s <;> simp [g, joinState, hf]
+    rw [← (forkEquiv l r).sum_comp]
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool]
+    change ∑ x : Internal l → Bool, ∑ y : Internal r → Bool, g (state l x) (state r y) = _
+    simp_rw [fun x : Internal l → Bool => hr (g (state l x)) (gn _)]
+    rw [hl (fun s => r.numNodes.fib * g s (some false) +
+      (r.numNodes + 1).fib * g s (some true)) (by simp [ng])]
+    simp only [BinaryTree.numNodes, Nat.fib_add l.numNodes r.numNodes,
+      show l.numNodes + r.numNodes + 1 + 1 = (l.numNodes + 1) + r.numNodes + 1 by omega,
+      Nat.fib_add (l.numNodes + 1) r.numNodes, Nat.fib_add_two, g, joinState, hf]
+    ring
+
+/-- For any rooted binary tree with `n` leaves the CFN molecular clock polytope has exactly
+`Nat.fib (n + 1)` extreme points, with `Nat.fib 0 = 0` and `Nat.fib 1 = 1`. This also includes
+the single-leaf auxiliary tree (one point in zero dimensions).
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Proposition 4.3 (its Fibonacci sequence starts
+with `F₀ = F₁ = 1`; the single-leaf extension is derived here). -/
+theorem ncard_extremePoints_polytope (t : BinaryTree Unit) :
+    ((polytope t).extremePoints ℝ).ncard = Nat.fib (t.numLeaves + 1) := by
+  classical
+  have inj : Function.Injective (indicator (ι := Internal t)) := by
+    intro x y h
+    funext i
+    have e := congrFun h i
+    cases hx : x i <;> cases hy : y i <;> simp_all [indicator]
+  rw [extremePoints_polytope, Set.ncard_image_of_injective _ inj]
+  let s := Finset.univ.filter (fun x : Internal t → Bool => Realizes t x false)
+  have es : {x | Realizes t x false} = (s : Set (Internal t → Bool)) := by ext; simp [s]
+  rw [es, Set.ncard_coe_finset, show s.card = _ from Finset.card_filter _ _]
+  let w (a : Option Bool) : ℕ := if a.isSome then 1 else 0
+  calc
+    _ = ∑ x : Internal t → Bool, w (state t x) := by
+      apply Finset.sum_congr rfl
+      intro x _
+      rw [realizes_iff]
+      cases state t x <;> simp [w, allows]
+    _ = _ := by
+      rw [weighted_count t w rfl, t.numLeaves_eq_numNodes_succ, Nat.fib_add_two]
+      simp [w]
+
+end CFNMolecularClock
