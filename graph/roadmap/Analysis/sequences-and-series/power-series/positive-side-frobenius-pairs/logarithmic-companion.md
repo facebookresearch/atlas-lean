@@ -24,8 +24,8 @@ The general real solution on the local positive interval is $A y_1+B y_2$ for re
 
 ## Expansion
 
-Attach the substitution for the logarithmic companion and the justification that it supplies the second independent solution used in Lebl’s Example 7.3.2, p. 344.
+Supply the substitution for the logarithmic companion, whose calculation is posed as an exercise in the closing paragraph of Example 7.3.2, p. 344, and justify independence of the two displayed solutions.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §7.3.1, Example 7.3.2, p. 344, logarithmic ansatz, three displayed coefficient relations and closing general solution; §7.3.2, item (iv), p. 346, for the repeated-root pattern.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §7.3.1, Example 7.3.2, p. 344: the logarithmic ansatz, the first three coefficient relations and the general solution are stated. The coefficient calculation is posed as an exercise in the text of the example, not a separately numbered exercise. See also §7.3.2(iv), p. 346, for the repeated-root pattern.

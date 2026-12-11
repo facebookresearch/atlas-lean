@@ -21,7 +21,7 @@ $$y_1(x)=\sqrt{x}\sum_{k=0}^{\infty}\frac{x^k}{k!}=\sqrt{x}\,e^x.$$
 
 ## Expansion
 
-Attach the local normal convergence needed to differentiate the power-series factor twice and the coefficient comparison after removing the leading power in Lebl’s Example 7.3.2, pp. 343–344 (§7.1.3–4, pp. 330–331).
+Attach the real power-series differentiation rule of §7.1.4, p. 331, and the coefficient comparison of Example 7.3.2, pp. 343–344. If using the linked complex-series theorem instead, supply its local normal-convergence hypotheses on smaller discs.
 
 ## Sources
 
