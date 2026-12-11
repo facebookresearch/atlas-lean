@@ -26,7 +26,9 @@ admits integer coefficients on that same collection with the same strict signs. 
 the maximum degree need not increase.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.6, Exercise 5.1(a–b), p. 134. -/
+May 2021 edition, Exercise 5.1(a–b), p. 134, asks for integer-weight representations of linear
+and degree-bounded polynomial threshold functions. The strict integer separator using the same
+supplied family of parity monomials is proved here. -/
 theorem integer_threshold_weights {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
     (F : Finset (Finset (Fin n))) (w : Finset (Fin n) → ℝ)
     (sep : ∀ x, 0 < f x * ∑ S ∈ F, w S * cubeChi n S x) :
