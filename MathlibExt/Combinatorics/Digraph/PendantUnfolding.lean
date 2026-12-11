@@ -1,0 +1,177 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Logic.Relation
+
+/-!
+# Unordered pendant trees of a well-founded multigraph
+
+Unrolling a vertex attaches one subtree per outgoing arc, not one per distinct destination.
+Choosing one list representative for each multiset makes unordered tree isomorphism equality
+of the recursively constructed shapes. No order on labels or vertices is needed.
+-/
+
+@[expose] public section
+
+namespace DAGUnfolding
+
+/-- A finite labelled tree represented by a root label and a list of child trees. Raw values may
+order their siblings differently; `unorderedNode` uses a single representative for each multiset.
+Sources: Huber, Moulton, Steel and Wu (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
+inductive Shape (L : Type*) where
+  | node (label : L) (branches : List (Shape L))
+
+/-- The label at the root of a finite tree.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+def Shape.rootLabel {L : Type*} : Shape L → L
+  | .node l _ => l
+
+/-- The multiset of child trees of a finite tree, including multiplicities.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+def Shape.children {L : Type*} : Shape L → Multiset (Shape L)
+  | .node _ cs => cs
+
+/-- Attach the trees of `cs` below a new root labelled `l`, choosing child order from their
+multiset alone. Consequently permutations give exactly the same tree, including at internal nodes
+when the child trees have themselves been constructed by `unorderedNode`.
+Sources: Derived here from labelled tree isomorphism in Huber et al. (2016), §2,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def unorderedNode {L : Type*} (l : L) (cs : Multiset (Shape L)) : Shape L :=
+  .node l cs.toList
+
+/-- The child multiset of the unordered node with any label `l` and child multiset `cs` is `cs`.
+Sources: Derived here from the unordered-node construction. -/
+@[simp] theorem children_unorderedNode {L : Type*} (l : L) (cs : Multiset (Shape L)) :
+    (unorderedNode l cs).children = cs := Multiset.coe_toList _
+
+/-- A descendant is a vertex reachable from the root by zero or more child steps, represented
+by its pendant tree. Equal pendant trees at different positions represent the same value.
+Sources: Huber et al. (2016), §3, quotient by isomorphic pendant trees,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+def Shape.Below {L : Type*} (r t : Shape L) : Prop :=
+  Relation.ReflTransGen (fun a b : Shape L => b ∈ a.children) r t
+
+/-- A child tree of any finite labelled tree has strictly smaller size than its parent.
+Sources: Derived here by the recursive representation of a finite rooted tree. -/
+theorem Shape.sizeOf_lt_of_mem_children {L : Type*} {t s : Shape L} (h : s ∈ t.children) :
+    sizeOf s < sizeOf t := by
+  cases t with
+  | node l cs =>
+    have hmem : s ∈ cs := h
+    have hlt := List.sizeOf_lt_of_mem hmem
+    simp_wf
+    omega
+
+/-- A labelled directed multigraph with finitely many outgoing arcs at every vertex and no
+infinite descending chain of child steps: the multiplicity of `w` in `next v` counts `v → w`.
+Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5;
+well-founded, not necessarily finite, generalization derived here. -/
+structure Branching (V L : Type*) where
+  /-- Vertex label. -/
+  label : V → L
+  /-- The multiset of destinations of all outgoing arcs. -/
+  next : V → Multiset V
+  /-- Descending along arcs terminates. -/
+  wf : WellFounded (fun w v => w ∈ next v)
+
+namespace Branching
+
+variable {V L : Type*} (G : Branching V L)
+
+/-- The rooted tree of paths starting at `v`, labelled at each endpoint, up to unordered
+isomorphism: every outgoing arc contributes one recursive child, even for parallel arcs.
+Finitely many outgoing arcs and well-founded descent ensure this tree is finite.
+Sources: Huber et al. (2016), §3, construction of the path tree,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def unfold (v : V) : Shape L :=
+  G.wf.fix (C := fun _ => Shape L) (fun x rec =>
+    unorderedNode (G.label x) ((G.next x).attach.map fun y => rec y.val y.property)) v
+
+/-- At every vertex of a well-founded labelled multigraph with finite branching, the path tree
+is obtained by attaching the multiset of path trees at its outgoing arcs below its label.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem unfold_eq (v : V) : G.unfold v = unorderedNode (G.label v) ((G.next v).map G.unfold) := by
+  conv_lhs => unfold unfold; rw [WellFounded.fix_eq]
+  exact congrArg _ (Multiset.attach_map_val' _ _)
+
+/-- In a well-founded labelled multigraph of finite out-degree, the child trees at `v` are
+exactly the path trees of its outgoing arc destinations, with multiplicity.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem children_unfold (v : V) : (G.unfold v).children = (G.next v).map G.unfold := by
+  rw [G.unfold_eq v, children_unorderedNode]
+
+/-- In a well-founded labelled multigraph of finite out-degree, two path trees agree precisely
+when the root labels and the multisets of path trees at outgoing arc destinations agree.
+Sources: Derived here from Huber et al. (2016), §§2–3,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem unfold_eq_iff (v w : V) : G.unfold v = G.unfold w ↔
+    G.label v = G.label w ∧ (G.next v).map G.unfold = (G.next w).map G.unfold := by
+  constructor
+  · intro h
+    refine ⟨?_, (G.children_unfold v).symm.trans ((congrArg Shape.children h).trans
+      (G.children_unfold w))⟩
+    have e := congrArg Shape.rootLabel h
+    rwa [G.unfold_eq v, G.unfold_eq w] at e
+  · rintro ⟨hl, hc⟩
+    calc G.unfold v = _ := G.unfold_eq v
+         _ = unorderedNode (G.label w) ((G.next w).map G.unfold) := by rw [hl, hc]
+         _ = G.unfold w := (G.unfold_eq w).symm
+
+/-- The pendant trees occurring in the path tree at `r` are precisely the unfoldings of the
+vertices reachable from `r`, including `r`. Outgoing arcs are finite and descent is well founded.
+Sources: Huber et al. (2016), §§3–4, root paths and identifiable pairs,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem below_unfold_iff (r : V) (t : Shape L) : (G.unfold r).Below t ↔
+    ∃ v, Relation.ReflTransGen (fun x y => y ∈ G.next x) r v ∧ G.unfold v = t := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact ⟨r, .refl, rfl⟩
+    | tail _ hstep ih =>
+      obtain ⟨u, path, rfl⟩ := ih
+      rw [G.children_unfold] at hstep
+      obtain ⟨v, hv, he⟩ := Multiset.mem_map.mp hstep
+      exact ⟨v, path.tail hv, he⟩
+  · rintro ⟨v, path, rfl⟩
+    induction path with
+    | refl => exact .refl
+    | tail _ h ih =>
+      exact ih.tail (by rw [G.children_unfold]; exact Multiset.mem_map_of_mem _ h)
+
+/-- Suppose every local collision in a well-founded finitely branching labelled multigraph can
+be resolved: vertices with equal path trees and the same set of actual child vertices are equal.
+Then the path tree distinguishes all vertices. Child sets in the hypothesis forget multiplicity;
+path trees in the conclusion do not. The proof descends to a minimal collision.
+Sources: Huber et al. (2016), Theorem 1, (iii) ⇒ (ii), abstract form derived here,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem unfold_injective_of_local (resolve : ∀ v w, G.unfold v = G.unfold w →
+    (∀ x, x ∈ G.next v ↔ x ∈ G.next w) → v = w) : Function.Injective G.unfold := by
+  intro v
+  induction v using G.wf.induction with
+  | h v ih =>
+    intro w he
+    apply resolve v w he
+    have hm := ((G.unfold_eq_iff v w).mp he).2
+    intro x
+    constructor
+    · intro hx
+      have hy := Multiset.mem_map_of_mem G.unfold hx
+      rw [hm] at hy
+      obtain ⟨y, hwy, hxy⟩ := Multiset.mem_map.mp hy
+      exact ih x hx hxy.symm ▸ hwy
+    · intro hx
+      have hy := Multiset.mem_map_of_mem G.unfold hx
+      rw [← hm] at hy
+      obtain ⟨y, hvy, hyx⟩ := Multiset.mem_map.mp hy
+      exact ih y hvy hyx ▸ hvy
+
+end Branching
+end DAGUnfolding
