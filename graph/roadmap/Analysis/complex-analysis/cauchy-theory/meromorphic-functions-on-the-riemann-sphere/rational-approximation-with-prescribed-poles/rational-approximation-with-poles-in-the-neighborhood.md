@@ -15,15 +15,15 @@ Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ co
 
 ## Proof depends on
 
-- [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md): sum the winding-number evaluation over the paths in the cycle. The Riemann sums used to approximate these integrals are linear combinations of reciprocal linear factors whose poles are sampled points on the paths.
+- [Nested admissible grids around a compact set and an inner region](../../../../not-yet-classified/admissible-grid/part-04/exists-nested-is-admissible-for.md): its inner reduced trace gives a surrounding cycle with index one on $K$ and zero outside $U$. This establishes existence of a suitable cycle, not the formula for an arbitrary prescribed cycle.
 
 ## Expansion
 
-Attach the surrounding-cycle construction of Lemma 6.3.7 and the uniform-in-$z$ Riemann-sum estimate on each path from Lemma 9.2.1.
+Attach the Cauchy integral formula for a null-homologous cycle as a whole (Lebl, Theorem 4.2.2, p. 97) and the uniform-in-$z$ pathwise Riemann-sum estimate from Lemma 9.2.1.
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=209), version 1.10 (November 5, 2026), §9.2, Lemma 9.2.1, pp. 209–210, and §6.3.3, Lemma 6.3.7, pp. 160–163.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=209), version 1.10 (November 5, 2026), §9.2, Lemma 9.2.1, pp. 209–210, and §6.3.3, Lemma 6.3.7, pp. 160–163; §4.2, Theorem 4.2.2, p. 97.
 
 ## Related topics
 

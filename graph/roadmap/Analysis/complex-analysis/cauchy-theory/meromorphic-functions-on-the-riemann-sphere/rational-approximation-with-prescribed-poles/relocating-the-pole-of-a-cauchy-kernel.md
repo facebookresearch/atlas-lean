@@ -17,7 +17,7 @@ Let $K\subset\mathbb C$ be compact, $p\in\mathbb C\setminus K$, and let $q$ lie 
 
 ## Expansion
 
-Attach the finite chain of overlapping discs along a path in the complementary component and the closure of uniform approximation under powers, finite linear combinations and successive approximations, posed as an exercise in Exercise 9.2.1.
+Attach the finite path subdivision used in the proof of Lemma 9.2.2 and the algebra-of-approximants steps (powers, linear combinations and successive approximation), which are posed as an exercise in Exercise 9.2.1(a–c).
 
 ## Sources
 
