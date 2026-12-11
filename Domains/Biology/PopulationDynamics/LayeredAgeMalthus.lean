@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.LaplaceTransform.PositiveDensity
 public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-! # Characteristic rates and age profiles in a unidirectional division cascade
 
@@ -41,6 +42,56 @@ Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Hypothesis/Definit
 noncomputable def layerTransform (b : ℝ → ℝ) (r : ℝ) : ℝ :=
   ∫ a in Ioi (0 : ℝ), exp (-r * a) * divisionDensity b a
 
+/-- For a continuous hazard on the real line with a positive constant lower bound on
+nonnegative ages, the division-age density has total mass one. Only nonnegative ages enter
+this statement; the values of the continuous extension at negative ages do not enter the mass.
+
+Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Definition 3 and Remark 5. -/
+theorem layerTransform_zero {b : ℝ → ℝ} (hb : Continuous b) {d : ℝ} (hd : 0 < d)
+    (hmin : ∀ a ≥ 0, d ≤ b a) : layerTransform b 0 = 1 := by
+  let H (a : ℝ) := ∫ u in 0..a, b u
+  have hH : Tendsto H atTop atTop := by
+    refine tendsto_atTop_mono' atTop ?_ (tendsto_id.const_mul_atTop hd)
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with a ha
+    have hle := intervalIntegral.integral_mono_on ha (continuous_const.intervalIntegrable 0 a)
+      (hb.intervalIntegrable 0 a) (fun u hu => hmin u hu.1)
+    simpa [H, mul_comm] using hle
+  have hlim : Tendsto (fun a => -exp (-H a)) atTop (𝓝 0) := by
+    simpa using (tendsto_exp_atBot.comp hH.neg_atTop).neg
+  have hder (a : ℝ) : HasDerivAt (fun u => -exp (-H u)) (divisionDensity b a) a := by
+    have h := ((hb.integral_hasStrictDerivAt 0 a).hasDerivAt.neg.exp).neg
+    convert h using 1
+    simp [divisionDensity, mul_comm]
+  have hmass := integral_Ioi_of_hasDerivAt_of_nonneg' (a := 0) (fun x _ => hder x)
+    (fun x hx => mul_nonneg (hd.le.trans (hmin x hx.le)) (exp_pos _).le) hlim
+  simpa [layerTransform, H] using hmass
+
+/-- Given a continuous division hazard bounded below on nonnegative ages by a positive constant,
+a positive staying probability `p`, and a real Euler–Lotka root `r`, its sign is exactly that
+of `p - 1/2`. This includes the neutral threshold and the absorbing last layer `p = 1`.
+
+Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §2.2, Remark 5. -/
+theorem intrinsicRate_sign {b : ℝ → ℝ} (hb : Continuous b) {d p r : ℝ} (hd : 0 < d)
+    (hmin : ∀ a ≥ 0, d ≤ b a) (hp : 0 < p) (hr : 2 * p * layerTransform b r = 1) :
+    (r < 0 ∧ p < 1 / 2) ∨ (r = 0 ∧ p = 1 / 2) ∨ (0 < r ∧ 1 / 2 < p) := by
+  have hzero := layerTransform_zero hb hd hmin
+  have hs := strictAntiOn_laplaceIntegral (f := divisionDensity b)
+    (fun a ha => mul_pos (hd.trans_le (hmin a ha.le)) (exp_pos _))
+  have hi₀ := Integrable.of_integral_ne_zero (show layerTransform b 0 ≠ 0 by linarith)
+  have hir := Integrable.of_integral_ne_zero (show layerTransform b r ≠ 0 by
+    intro he
+    rw [he, mul_zero] at hr
+    exact zero_ne_one hr)
+  rcases lt_trichotomy r 0 with h | rfl | h
+  · have hlt : layerTransform b 0 < layerTransform b r := hs hir hi₀ h
+    rw [hzero] at hlt
+    exact Or.inl ⟨h, by nlinarith [mul_lt_mul_of_pos_left hlt hp]⟩
+  · rw [hzero, mul_one] at hr
+    exact Or.inr (Or.inl ⟨rfl, by linarith⟩)
+  · have hlt : layerTransform b r < layerTransform b 0 := hs hi₀ hir h
+    rw [hzero] at hlt
+    exact Or.inr (Or.inr ⟨h, by nlinarith [mul_lt_mul_of_pos_left hlt hp]⟩)
+
 /-- For a positive constant division rate `d` and a positive staying probability `p`, the
 intrinsic rate `(2p-1)d` solves the Euler–Lotka equation `2p F(r) = 1`. The calculation
 also applies to any positive `p`, not only probabilities at most one.
@@ -55,8 +106,8 @@ theorem eulerLotka_const {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
     rw [mul_left_comm, ← exp_add]
     congr 2
     ring
-  simp only [layerTransform, h, integral_const_mul, integral_exp_mul_Ioi (by positivity :
-    -(2 * p * d) < 0), mul_zero, exp_zero]
+  have hneg : -(2 * p * d) < 0 := neg_lt_zero.mpr (by positivity)
+  simp only [layerTransform, h, integral_const_mul, integral_exp_mul_Ioi hneg, mul_zero, exp_zero]
   field_simp
   <;> ring
 
@@ -101,7 +152,7 @@ theorem det_newbornMatrix_eq_zero_iff {J : ℕ} {b : Fin J → ℝ → ℝ} {p l
     have hval : i.val < j.val := hij
     simp [newbornMatrix, ne_of_lt hij, show i.val ≠ j.val + 1 by omega]
   rw [Matrix.det_of_isLowerTriangular _ htri]
-  simp only [newbornMatrix, Matrix.of_apply, if_true, Finset.prod_eq_zero_iff,
+  simp only [newbornMatrix, Matrix.of_apply, ite_true, Finset.prod_eq_zero_iff,
     Finset.mem_univ, true_and, mem_range]
   constructor
   · rintro ⟨i, hi⟩
@@ -118,10 +169,12 @@ Theorem 11 (characteristic-value argument). -/
 theorem leading_isGreatest {J : ℕ} {b : Fin J → ℝ → ℝ} {p l : Fin J → ℝ} (c : Fin J)
     (hb : ∀ j a, 0 < a → 0 < b j a) (hp : ∀ j, 0 < p j)
     (hl : ∀ j, 2 * p j * layerTransform (b j) (l j) = 1) (hc : ∀ j, l j ≤ l c) :
-    IsGreatest {r | (newbornMatrix b p r).det = 0} (l c) := by
-  refine ⟨(det_newbornMatrix_eq_zero_iff hb hp hl _).2 ⟨c, rfl⟩, ?_⟩
+    IsGreatest {r | ∃ v ≠ 0, (newbornMatrix b p r).mulVec v = 0} (l c) := by
+  have h (r : ℝ) : (∃ v ≠ 0, (newbornMatrix b p r).mulVec v = 0) ↔ r ∈ range l :=
+    Matrix.exists_mulVec_eq_zero_iff.trans (det_newbornMatrix_eq_zero_iff hb hp hl r)
+  refine ⟨(h _).2 ⟨c, rfl⟩, ?_⟩
   intro r hr
-  obtain ⟨j, rfl⟩ := (det_newbornMatrix_eq_zero_iff hb hp hl r).1 hr
+  obtain ⟨j, rfl⟩ := (h r).1 hr
   exact hc j
 
 /-- With hazard `b`, real rate `r` and newborn density `v`, the separated age profile is
@@ -142,7 +195,10 @@ theorem ageProfile_solves {b : ℝ → ℝ} (hb : Continuous b) (r v : ℝ) :
   refine ⟨by simp [ageProfile], fun a => ?_⟩
   have h := (((hasDerivAt_const_mul (-r) (x := a)).sub
     (hb.integral_hasStrictDerivAt 0 a).hasDerivAt).exp).const_mul v
-  convert h using 1 <;> simp only [ageProfile] <;> ring
+  convert h using 1
+  change -(r + b a) * (v * exp (-r * a - ∫ u in 0..a, b u)) =
+    v * (exp (-r * a - ∫ u in 0..a, b u) * (-r - b a))
+  ring
 
 /-- For any real hazard `b`, frequency `r` and newborn amplitude `v`, the integrated division
 flux of the separated profile is `v F(r)`. Both integrals use the zero convention outside
@@ -155,5 +211,38 @@ theorem integral_division_ageProfile (b : ℝ → ℝ) (r v : ℝ) :
   refine setIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
   simp only [ageProfile, divisionDensity, sub_eq_add_neg, exp_add]
   ring
+
+/-- Suppose the layer hazards are strictly positive on positive ages, the staying probabilities
+are positive, and all layer frequencies `l j` solve Euler–Lotka. If every layer strictly
+upstream of `c` has frequency smaller than `l c`, any newborn vector satisfying the boundary
+system at `l c` has an identically zero age profile in each such upstream layer.
+
+Sources: Clément, Robin and Yvinec, arXiv:1712.05372, §3.1, equations (10)–(12). -/
+theorem ageProfile_eq_zero_before_leading {J : ℕ} {b : Fin J → ℝ → ℝ} {p l : Fin J → ℝ}
+    (c : Fin J) (hb : ∀ j a, 0 < a → 0 < b j a) (hp : ∀ j, 0 < p j)
+    (hl : ∀ j, 2 * p j * layerTransform (b j) (l j) = 1)
+    (hc : ∀ j < c, l j < l c) {v : Fin J → ℝ} (hv : (newbornMatrix b p (l c)).mulVec v = 0)
+    {i : Fin J} (hi : i < c) (a : ℝ) : ageProfile (b i) (l c) (v i) a = 0 := by
+  let M := newbornMatrix b p (l c)
+  have hz (n : ℕ) : ∀ j : Fin J, j.val = n → j < c → v j = 0 := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro j hj hjc
+      have hsum : ∑ k, M j k * v k = M j j * v j := by
+        apply Finset.sum_eq_single j
+        · intro k _ hkj
+          rcases lt_or_gt_of_ne hkj with h | h
+          · rw [ih k.val (hj ▸ h) k rfl (h.trans hjc), mul_zero]
+          · have hval : j.val < k.val := h
+            simp [M, newbornMatrix, h.ne, show j.val ≠ k.val + 1 by omega]
+        · simp
+      have hrow : (∑ k, M j k * v k) = 0 := congrFun hv j
+      rw [hsum] at hrow
+      apply (mul_eq_zero.mp hrow).resolve_left
+      intro hzero
+      have hroot : 2 * p j * layerTransform (b j) (l c) = 1 := by
+        simpa [M, newbornMatrix, sub_eq_zero, eq_comm] using hzero
+      exact (hc j hjc).ne (intrinsicRate_unique (hb j) (hp j) (hl j) hroot)
+  simp [ageProfile, hz i.val i rfl hi]
 
 end Biology.LayeredAge

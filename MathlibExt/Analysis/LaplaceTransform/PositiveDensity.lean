@@ -28,10 +28,10 @@ theorem strictAntiOn_laplaceIntegral {f : ℝ → ℝ} (hf : ∀ t > 0, 0 < f t)
       {r | IntegrableOn (fun t => exp (-r * t) * f t) (Ioi 0)} := by
   intro r hr s hs hrs
   let μ : Measure ℝ := volume.restrict (Ioi 0)
-  haveI : NeZero μ := ⟨by
+  have : NeZero μ := ⟨by
     intro h
     have he := congrArg (fun ν : Measure ℝ => ν univ) h
-    simpa [μ, Real.volume_Ioi] using he⟩
+    simp [μ] at he⟩
   have hlt : ∀ᵐ t ∂μ, exp (-s * t) * f t < exp (-r * t) * f t := by
     filter_upwards [ae_restrict_mem (μ := volume) (s := Ioi (0 : ℝ)) measurableSet_Ioi] with t ht
     exact mul_lt_mul_of_pos_right (exp_lt_exp.mpr (mul_lt_mul_of_pos_right (neg_lt_neg hrs) ht))

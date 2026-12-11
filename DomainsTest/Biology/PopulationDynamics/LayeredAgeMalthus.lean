@@ -37,7 +37,7 @@ private theorem roots (j : Fin 3) : 2 * stay j * layerTransform (hazard j) (rate
   · convert eulerLotka_const (d := 2) (p := 1) (by norm_num) (by norm_num) using 1 <;>
       norm_num [stay, hazard, rate]
 
-example : IsGreatest {r | (newbornMatrix hazard stay r).det = 0} (2 : ℝ) := by
+example : IsGreatest {r | ∃ v ≠ 0, (newbornMatrix hazard stay r).mulVec v = 0} (2 : ℝ) := by
   apply leading_isGreatest (l := rate) (2 : Fin 3) _ _ roots
   · intro j a _
     fin_cases j <;> norm_num [hazard]
