@@ -14,6 +14,7 @@ Harmonic and subharmonic functions in the plane and in R^n, the maximum principl
 - [Perron method and harmonic measure](perron-method-and-harmonic-measure/README.md)
 - [Poisson integral formula on a disc](poisson-integral-formula-on-a-disc/README.md)
 - [Subharmonic functions](subharmonic-functions/README.md)
+- [Biharmonic Fourier modes in a disk](biharmonic-fourier-modes-in-a-disk/README.md)
 - [A harmonic function vanishing on a set of positive measure is zero](eq-zero-of-harmonic-on-nhd-of-vanishing.md)
 - [Inverses of injective holomorphic maps are holomorphic](analytic-at-inv-fun-on.md)
 - [Harmonic functions composed with holomorphic maps are harmonic](comp-analytic-at.md)
@@ -24,4 +25,3 @@ Harmonic and subharmonic functions in the plane and in R^n, the maximum principl
 ## Related topics
 
 - [Dirichlet forms](../../Probability/markov-chains/dirichlet-forms/README.md): Beurling and Deny's axiomatic potential theory: nests, exceptional sets and quasi-continuity for Dirichlet forms.
-- [Biharmonic Fourier modes in a disk](biharmonic-fourier-modes-in-a-disk/README.md)
