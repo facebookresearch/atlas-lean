@@ -22,16 +22,17 @@ namespace WantedExt.Biology.ProbitLinearSpeciesTreeWanted
 open Asymptotics Filter MeasureTheory ProbabilityTheory WithLp
 open scoped Topology
 
-/-- The finite-sample normal proxy from Zhu and Yang, Theorem 1(a), Eq. (6). For `m > 0` loci,
-`delta` is the true-tree mean score minus the common mean of the alternative scores, and `S` is
-the per-locus covariance matrix. Indices `0`, `1` and `2` denote the true tree and the two
-alternatives, with equal alternative variances and equal covariances with the true tree. Write
-`v = S 0 0 - 2 * S 0 1 + S 1 1` and `u = (S 1 1 - S 1 2) / π`. The proxy is the standard
-normal cdf at `(-delta * √m + √u) / √(v - u)`. This is a definition of the proxy, not a claim
-on its accuracy for a finite sample. As a function of all inputs it uses Lean's conventions
-that `sqrt x = 0` for `x ≤ 0` and division by zero is zero. The source uses it for finite-locus
-calculations and specializes it to multinomial frequencies in Corollary 2, Eq. (8), and to
-pooled site-pattern frequencies for independent-sites likelihood and concatenation in “ISML”.
+/-- The finite-sample normal proxy from Zhu and Yang, Theorem 1(a), Eq. (6). For $m > 0$ loci,
+$\delta$ (the argument `delta`) is the true-tree mean score minus the common mean of the
+alternative scores, and $S$ is the per-locus covariance matrix. Indices $0$, $1$ and $2$ denote
+the true tree and the two alternatives, with equal alternative variances and equal covariances
+with the true tree. Write $v = S_{00} - 2S_{01} + S_{11}$ and $u = (S_{11} - S_{12})/\pi$. The
+proxy is the standard normal cdf at $(-\delta\sqrt m + \sqrt u)/\sqrt{v - u}$. This is a
+definition of the proxy, not a claim on its accuracy for a finite sample. As a function of all
+inputs it uses Lean's conventions that $\sqrt x = 0$ for $x \le 0$ and division by zero is zero.
+The source uses it for finite-locus calculations and specializes it to multinomial frequencies in
+Corollary 2, Eq. (8), and to pooled site-pattern frequencies for independent-sites likelihood and
+concatenation in “ISML”.
 
 Source: T. Zhu and Z. Yang, “Complexity of the Simplest Species Tree Problem”,
 *Molecular Biology and Evolution* 38 (2021), 3993–4009,
@@ -60,8 +61,8 @@ As `t → ∞`, `2 * Phi(-t) = Phi(-t + log(2)/t + r(t))` eventually for a remai
 `r(t) = o(1/t)`. The same remainder gives the eventual strict upper bound
 `probit (zeta m) < -h + log(2)/h + r(h)`. Thus `probit (zeta m) / √m` tends to
 `-(mu₁ - mu₂) / √v` as `m → ∞`. The source does not prove the case `s₂ = 0`: it restricts its
-bounds to `a > 0` (Appendix A, after (A15)). When `s₂ = 0`, the alternative scores agree almost
-surely and `zeta m = Phi(-h)`. The source also does not prove the limit of `probit (zeta m) / √m`;
+bounds to `a > 0` (Appendix A, after (A15)). The source also does not prove the limit of
+`probit (zeta m) / √m`;
 its remark after Theorem 1 describes linear decline as suggested by the bounds. Values at `m = 0`
 are immaterial to the limits.
 
