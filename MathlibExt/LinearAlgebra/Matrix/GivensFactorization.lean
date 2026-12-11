@@ -45,8 +45,9 @@ variable {n : ℕ}
 /-- **Coordinate-plane rotation parameters.** Choose two distinct coordinates $i,j$ of
 $\mathbb R^n$ and two real coefficients $c,s$ with $c^2+s^2=1$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, the definition of an elementary
-rotation before Theorem 5.3, p. 191 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). -/
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, p. 191
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), defines a rotation in a
+coordinate plane. The unit-pair parametrization and its sign convention are chosen here. -/
 structure GivensRotation (n : ℕ) where
   i : Fin n
   j : Fin n
@@ -60,8 +61,9 @@ namespace GivensRotation
 /-- **Matrix of a coordinate-plane rotation.** The $i,j$ coordinates change from $a,b$ to
 $ca+sb,-sa+cb$, while all other coordinates are fixed. Here $i\ne j$ and $c^2+s^2=1$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, the definition of an elementary
-rotation before Theorem 5.3, p. 191 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). -/
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, p. 191
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), defines a rotation in a
+coordinate plane. The unit-pair parametrization and its sign convention are chosen here. -/
 def toMatrix (r : GivensRotation n) : Matrix (Fin n) (Fin n) ℝ :=
   let I : Matrix (Fin n) (Fin n) ℝ := 1
   (I.updateRow r.i (r.c • I r.i + r.s • I r.j)).updateRow r.j (-r.s • I r.i + r.c • I r.j)
