@@ -14,6 +14,10 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Measure.Prod
+public import MathlibExt.Probability.Statistics.GeneralizedLeastSquares
+import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
+import Mathlib.MeasureTheory.Measure.MeasuredSets
+import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
@@ -69,9 +73,37 @@ theorem sum_meanWeights {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     rw [meanWeights, dotProduct_smul, smul_eq_mul, inv_mul_cancel₀ (information_pos hV).ne']
   simpa [dotProduct] using he
 
-private lemma gls_normal {ι : Type*} [Fintype ι] [DecidableEq ι] {V : Matrix ι ι ℝ}
-    (hV : V.PosDef) : V *ᵥ (V⁻¹ *ᵥ (1 : ι → ℝ)) = 1 := by
-  rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp hV.isUnit), one_mulVec]
+open MathlibExt.Probability.Statistics.GeneralizedLeastSquares
+
+private abbrev intercept (ι : Type*) : Matrix ι Unit ℝ := of fun _ _ => 1
+
+private lemma gram_entry {ι : Type*} [Fintype ι] [DecidableEq ι] (V : Matrix ι ι ℝ) :
+    ((intercept ι)ᵀ * V⁻¹ * intercept ι) () () = (1 : ι → ℝ) ⬝ᵥ (V⁻¹ *ᵥ 1) := by
+  simp only [intercept, Matrix.mul_apply, transpose_apply, of_apply, dotProduct, mulVec,
+    Pi.one_apply, one_mul, mul_one]
+  exact Finset.sum_comm
+
+private lemma gram_inv_entry {ι : Type*} [Fintype ι] [DecidableEq ι] (V : Matrix ι ι ℝ) :
+    ((intercept ι)ᵀ * V⁻¹ * intercept ι)⁻¹ () () = ((1 : ι → ℝ) ⬝ᵥ (V⁻¹ *ᵥ 1))⁻¹ := by
+  rw [inv_subsingleton, diagonal_apply_eq, gram_entry, Ring.inverse_eq_inv]
+
+/-- For a finite tip set and positive definite covariance `V`, the unique row of the library's
+GLS matrix for the all-ones, single-column intercept design is the vector `meanWeights V`.
+Sources: Ho and Ané, proof of Theorem 2.2, arXiv:1306.1322; Aitken (1936). -/
+theorem glsMatrix_intercept {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {V : Matrix ι ι ℝ} (hV : V.PosDef) :
+    glsMatrix (of fun (_ : ι) (_ : Unit) => (1 : ℝ)) V () = meanWeights V := by
+  ext j
+  have hcol : (∑ i, V⁻¹ i j) = ∑ i, V⁻¹ j i :=
+    Finset.sum_congr rfl fun i _ => (isHermitian_iff_isSymm.mp hV.inv.isHermitian).apply j i
+  change (glsMatrix (intercept ι) V) () j = _
+  simp only [glsMatrix, Matrix.mul_apply, Fintype.sum_unique, default, gram_inv_entry,
+    transpose_apply, of_apply, mul_one, ← Finset.mul_sum, hcol, meanWeights, Pi.smul_apply,
+    smul_eq_mul, mulVec, dotProduct, Pi.one_apply, one_mul]
+
+private lemma row_variance {ι : Type*} [Fintype ι] (A : Matrix Unit ι ℝ) (V : Matrix ι ι ℝ) :
+    (A * V * Aᵀ) () () = A () ⬝ᵥ (V *ᵥ A ()) := by
+  rw [dotProduct_mulVec]; rfl
 
 /-- For a finite nonempty tip set, a positive definite true covariance `V`, and any weights `w`
 whose sum is one, the true GLS variance is exactly `(1ᵀ V⁻¹ 1)⁻¹`, no larger than `wᵀ V w`.
@@ -81,17 +113,20 @@ theorem meanWeights_optimal {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty
     {V : Matrix ι ι ℝ} (hV : V.PosDef) (w : ι → ℝ) (hw : ∑ i, w i = 1) :
     meanWeights V ⬝ᵥ (V *ᵥ meanWeights V) = ((1 : ι → ℝ) ⬝ᵥ (V⁻¹ *ᵥ 1))⁻¹ ∧
       ((1 : ι → ℝ) ⬝ᵥ (V⁻¹ *ᵥ 1))⁻¹ ≤ w ⬝ᵥ (V *ᵥ w) := by
-  have hn := gls_normal hV
-  have hs := information_pos hV
-  have hw' : w ⬝ᵥ 1 = 1 := by simpa [dotProduct] using hw
-  constructor
-  · conv_lhs => arg 2; rw [meanWeights, mulVec_smul, hn]
-    rw [dotProduct_smul, smul_eq_mul, show meanWeights V ⬝ᵥ 1 = 1 by
-      simpa [dotProduct] using sum_meanWeights hV, mul_one]
-  · have h := hV.star_dotProduct_mulVec_mul_le w (V⁻¹ *ᵥ 1)
-    simp only [star_trivial, hn, hw', one_mul] at h
-    rw [dotProduct_comm (V⁻¹ *ᵥ 1) 1] at h
-    simpa only [one_div] using (div_le_iff₀ hs).2 h
+  let X := intercept ι
+  let A : Matrix Unit ι ℝ := of fun _ i => w i
+  have hX : IsUnit (Xᵀ * V⁻¹ * X) := by
+    apply (isUnit_iff_isUnit_det _).mpr
+    rw [det_unique]; exact isUnit_iff_ne_zero.mpr ((gram_entry V).trans_gt (information_pos hV)).ne'
+  have hA : A * X = 1 := by ext i j; simpa [A, X, intercept, Matrix.mul_apply] using hw
+  have hrow : glsMatrix X V () = meanWeights V := glsMatrix_intercept hV
+  have hvar := congrArg (fun M : Matrix Unit Unit ℝ => M () ()) (glsMatrix_mul_mul_transpose hV hX)
+  change (glsMatrix X V * V * (glsMatrix X V)ᵀ) () () = (Xᵀ * V⁻¹ * X)⁻¹ () () at hvar
+  rw [row_variance, hrow, gram_inv_entry] at hvar
+  refine ⟨hvar, ?_⟩
+  have hmin := (aitken hV hX A hA).diag_nonneg (i := ())
+  rw [Matrix.sub_apply, row_variance, row_variance, hrow, hvar] at hmin
+  exact sub_nonneg.mp hmin
 
 private lemma variance_weighted {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] (Y : ι → Ω → ℝ) (hY : ∀ i, MemLp (Y i) 2 P)
@@ -232,32 +267,96 @@ theorem bounded_height_gls {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Nonemp
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmono) hγ.le).trans ?_⟩
   rw [← hc']; linarith only [hv']
 
+private def equicorr (ι : Type*) [DecidableEq ι] (q : ℝ) : Matrix ι ι ℝ :=
+  of fun i j => q + if i = j then 1 - q else 0
+
+private lemma equicorr_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι] (q : ℝ) (x : ι → ℝ) (i : ι) :
+    (equicorr ι q *ᵥ x) i = q * (∑ j, x j) + (1 - q) * x i := by
+  simp [equicorr, mulVec, dotProduct, add_mul, ite_mul, Finset.sum_add_distrib, Finset.mul_sum]
+
+private lemma equicorr_weights {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    {q : ℝ} (hq₀ : 0 ≤ q) (hq : q < 1) :
+    meanWeights (equicorr ι q) = fun _ => (Fintype.card ι : ℝ)⁻¹ := by
+  let n : ℝ := Fintype.card ι
+  let s := n * q + (1 - q)
+  have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
+  have hs : 0 < s := add_pos_of_nonneg_of_pos (mul_nonneg hn.le hq₀) (sub_pos.mpr hq)
+  have hsum (x : ι → ℝ) : (∑ i, (equicorr ι q *ᵥ x) i) = s * ∑ j, x j := by
+    simp only [equicorr_mulVec, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul, ← Finset.mul_sum, s, n]; ring
+  have hunit : IsUnit (equicorr ι q) := mulVec_injective_iff_isUnit.mp (by
+    intro x y he
+    have hxy : ∑ i, x i = ∑ i, y i := mul_left_cancel₀ hs.ne' (by rw [← hsum, ← hsum, he])
+    ext i
+    have hi := congrFun he i
+    rw [equicorr_mulVec, equicorr_mulVec, hxy, add_right_inj] at hi
+    exact mul_left_cancel₀ (sub_pos.mpr hq).ne' hi)
+  let v : ι → ℝ := fun _ => s⁻¹
+  have hv : equicorr ι q *ᵥ v = 1 := by
+    ext i; rw [equicorr_mulVec]; simp only [v, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    change q * (n * s⁻¹) + (1 - q) * s⁻¹ = 1
+    calc
+      _ = s * s⁻¹ := by dsimp [s]; ring
+      _ = 1 := mul_inv_cancel₀ hs.ne'
+  have hi : (equicorr ι q)⁻¹ *ᵥ 1 = v := by
+    rw [← hv, mulVec_mulVec, nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).mp hunit), one_mulVec]
+  rw [meanWeights, hi]; ext i
+  simp only [dotProduct, Pi.one_apply, one_mul, v, Finset.sum_const, Finset.card_univ,
+    nsmul_eq_mul, Pi.smul_apply, smul_eq_mul]
+  change (n * s⁻¹)⁻¹ * s⁻¹ = n⁻¹
+  field_simp
+
+private lemma star_cov {ι : Type*} [DecidableEq ι] (α γ T : ℝ) :
+    treeCov α γ (fun i j : ι => if i = j then 0 else 2*T) =
+      γ • equicorr ι (Real.exp (-2*α*T)) := by
+  ext i j; by_cases hij : i = j <;> simp [treeCov, equicorr, hij,
+    show -α * (2*T) = -2*α*T by ring]
+
+/-- On a star with a finite nonempty set of `n` tips at height `T > 0`, the intercept GLS fit for
+any positive working rate `β` has all weights `1/n`. For true stationary covariance
+`Vᵢⱼ = γ exp (-α dᵢⱼ)`, its quadratic variance is exactly `γ(q + (1-q)/n)`, `q = exp (-2αT)`.
+The matrix identity requires no sign restriction on `γ,α`; its OU interpretation has positive
+stationary variance and attraction rate. It includes the one-tip boundary.
+Sources: Ho and Ané, Lemma 2.3 and (7), arXiv:1306.1322; rate independence derived here. -/
+theorem finite_star_equality (ι : Type*) [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    {T β : ℝ} (hT : 0 < T) (hβ : 0 < β) (α γ : ℝ) :
+    let d := fun i j : ι => if i = j then (0 : ℝ) else 2 * T
+    let w := meanWeights (treeCov β 1 d)
+    let q := Real.exp (-2 * α * T)
+    w = (fun _ => (Fintype.card ι : ℝ)⁻¹) ∧
+      w ⬝ᵥ (treeCov α γ d *ᵥ w) = γ * (q + (1 - q) / Fintype.card ι) := by
+  dsimp only
+  rw [star_cov β 1, one_smul, equicorr_weights (Real.exp_pos _).le
+    (Real.exp_lt_one_iff.mpr (by nlinarith [mul_pos hβ hT]))]
+  refine ⟨rfl, ?_⟩
+  let n : ℝ := Fintype.card ι
+  have hn : n ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  rw [star_cov, smul_mulVec, dotProduct_smul, smul_eq_mul]
+  congr 1; simp only [dotProduct, equicorr_mulVec, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  change n * (n⁻¹ * (_ * (n * n⁻¹) + _ * n⁻¹)) = _
+  rw [mul_inv_cancel₀ hn, mul_one, ← mul_assoc, mul_inv_cancel₀ hn, one_mul, div_eq_mul_inv]
+
+/-- For square-integrable tip variables under a probability law with stationary OU covariance on
+a finite nonempty `n`-tip star of positive height `T`, GLS fitted at any positive rate `β` has
+actual variance `γ (exp(-2αT) + (1-exp(-2αT))/n)` under the true covariance parameters `α,γ`.
+Sources: Ho and Ané, Lemma 2.3 and Theorem 2.2, arXiv:1306.1322 (star specialization). -/
+theorem variance_finite_star {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {α γ T β : ℝ}
+    (hT : 0 < T) (hβ : 0 < β) (Y : ι → Ω → ℝ) (hY : ∀ i, MemLp (Y i) 2 P)
+    (hc : ∀ i j, cov[Y i, Y j; P] = treeCov α γ
+      (fun i j : ι => if i = j then 0 else 2*T) i j) :
+    Var[fun ω => ∑ i, meanWeights (treeCov β 1 (fun i j : ι => if i = j then 0 else 2*T)) i *
+      Y i ω; P] = γ * (Real.exp (-2*α*T) + (1 - Real.exp (-2*α*T)) / Fintype.card ι) := by
+  rw [variance_weighted Y hY, show (of fun i j => cov[Y i, Y j; P]) = _ from Matrix.ext hc]
+  exact (finite_star_equality ι hT hβ α γ).2
+
 private def starDist (i j : Fin 2) : ℝ := if i = j then 0 else 2
 
 private lemma star_fit {β : ℝ} (hβ : 0 < β) :
     meanWeights (treeCov β 1 starDist) = fun _ => 1 / 2 := by
-  let V := treeCov β 1 starDist
-  let r := Real.exp (-β * 2)
-  have hr : 0 < r := Real.exp_pos _
-  have hr' : r < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hV (i j : Fin 2) : V i j = if i = j then 1 else r := by
-    simp [V, treeCov, starDist, r]; split_ifs <;> simp
-  have hd : IsUnit V.det := by
-    rw [isUnit_iff_ne_zero, Matrix.det_fin_two]; simp [hV]
-    nlinarith [mul_pos (sub_pos.mpr hr') (show 0 < 1 + r by linarith)]
-  let v : Fin 2 → ℝ := fun _ => (1 + r)⁻¹
-  have hv : V *ᵥ v = 1 := by
-    ext i
-    fin_cases i
-    · simp [mulVec, dotProduct, hV, v, Fin.sum_univ_two]; field_simp
-    · simp [mulVec, dotProduct, hV, v, Fin.sum_univ_two]; field_simp; ring
-  have hi : V⁻¹ *ᵥ 1 = v := by
-    rw [← hv, mulVec_mulVec, nonsing_inv_mul _ hd, one_mulVec]
-  change meanWeights V = _
-  rw [meanWeights, hi]
-  ext i
-  simp [dotProduct, v]
-  field_simp
+  change meanWeights (treeCov β 1 (fun i j : Fin 2 => if i = j then 0 else 2)) = _
+  simpa only [mul_one, Fintype.card_fin, Nat.cast_ofNat, one_div] using
+    (finite_star_equality (Fin 2) (T := 1) one_pos hβ (Real.log 2 / 2) 1).1
 
 /-- On a two-tip star with both branches of length one, stationary variance one, and true
 rate `(log 2)/2`, every positive fitted rate `β` gives the weights `(1/2,1/2)`. The variance
@@ -339,10 +438,11 @@ private lemma shifted_path {E : Type*} (α T μ z : ℝ) (noise : E → ℝ) (p 
 /-- For a nested collection of tips in a single ultrametric tree of finite height `T`, represent
 each tip by its finite edge path of total length `T`. Under the probability law `Q` the edge
 innovations are measurable and independent of the centered stationary root `N(0,γ)`, `γ > 0`
-(product law). A tip at mean `μ` is `μ` plus its centered path response. For any two means the
-first law of the entire infinite tip sequence is absolutely continuous with respect to the second;
-interchanging the means gives equivalence, not merely equivalence of the finite marginals.
-No restrictions on the common innovation law beyond measurability are needed.
+(product law). A tip at location `μ` is `μ` plus its centered-root path response. For any two
+locations, the first law of the infinite sequence is absolutely continuous with respect to the
+second. Interchanging the locations gives equivalence, not merely equivalence of finite marginals.
+No restrictions on the common innovation law beyond measurability are needed. With centered OU
+innovations the location is the OU mean.
 Sources: Ho and Ané, Theorem 2.1, arXiv:1306.1322; root-translation proof derived here. -/
 theorem tip_law_absolutelyContinuous {E Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
     [IsProbabilityMeasure Q] {γ : ℝ≥0} (hγ : γ ≠ 0) (α T : ℝ)
@@ -370,6 +470,121 @@ theorem tip_law_absolutelyContinuous {E Ω : Type*} [MeasurableSpace Ω] (Q : Me
   exact ((gaussianReal_absolutelyContinuous _ hγ).trans
     (gaussianReal_absolutelyContinuous' _ hγ) |>.prod (Measure.AbsolutelyContinuous.rfl)).map hF
 
+private lemma map_padded_root (γ : ℝ≥0) (m a : ℝ) (ha : a ^ 2 ≤ 1) :
+    ((gaussianReal m γ).prod (gaussianReal 0 γ)).map
+        (fun z : ℝ × ℝ => a * z.1 + Real.sqrt (1 - a ^ 2) * z.2) = gaussianReal (a * m) γ := by
+  let G := (gaussianReal m γ).prod (gaussianReal 0 γ)
+  let b := Real.sqrt (1 - a ^ 2)
+  have hx : HasLaw (Prod.fst : ℝ × ℝ → ℝ) (gaussianReal m γ) G := measurePreserving_fst.hasLaw
+  have hy : HasLaw (Prod.snd : ℝ × ℝ → ℝ) (gaussianReal 0 γ) G := measurePreserving_snd.hasLaw
+  have hi : IndepFun (fun z : ℝ × ℝ => a * z.1) (fun z : ℝ × ℝ => b * z.2) G :=
+    indepFun_prod (measurable_const_mul a) (measurable_const_mul b)
+  have hv : NNReal.mk (a ^ 2) (sq_nonneg a) * γ + NNReal.mk (b ^ 2) (sq_nonneg b) * γ = γ := by
+    ext; change a ^ 2 * (γ : ℝ) + b ^ 2 * γ = γ
+    rw [show b ^ 2 = 1 - a ^ 2 from Real.sq_sqrt (by linarith)]; ring
+  have hsum := gaussianReal_add_gaussianReal_of_indepFun hi
+    (gaussianReal_const_mul hx a) (gaussianReal_const_mul hy b)
+  rw [mul_zero, add_zero, hv] at hsum
+  change G.map ((fun z : ℝ × ℝ => a * z.1) + (fun z => b * z.2)) = _
+  exact hsum
+
+-- All finite observations are obtained from the *same* pair of equivalent input laws.
+-- Approximating an arbitrary event by a cylinder under the sum of the two output laws is
+-- essential: equivalence on each finite marginal by itself would not imply equivalence here.
+private lemma ac_of_cylinder_inputs {A : Type*} [MeasurableSpace A] {G H : Measure A}
+    [IsFiniteMeasure G] [IsFiniteMeasure H] (hac : G ≪ H) {P Q : Measure (ℕ → ℝ)}
+    [IsFiniteMeasure P] [IsFiniteMeasure Q]
+    (hinput : ∀ c ∈ measurableCylinders (fun _ : ℕ => ℝ), ∃ e : Set A, P c = G e ∧ Q c = H e) :
+    P ≪ Q := by
+  classical
+  refine Measure.AbsolutelyContinuous.mk fun s hs hQs => ?_
+  by_contra hPs
+  let ε := P s / 2
+  have hε : 0 < ε := ENNReal.div_pos hPs (by norm_num)
+  obtain ⟨δ, hδ, hsmall⟩ := exists_pos_setLIntegral_lt_of_measure_lt
+    (Measure.lintegral_rnDeriv_lt_top G H).ne hε.ne'
+  have hcover : ∃ D : Set (Set (ℕ → ℝ)), D.Countable ∧
+      D ⊆ measurableCylinders (fun _ : ℕ => ℝ) ∧ (P + Q) (⋃₀ D)ᶜ = 0 :=
+    ⟨{Set.univ}, Set.countable_singleton _, Set.singleton_subset_iff.mpr
+      (univ_mem_measurableCylinders _), by simp⟩
+  obtain ⟨c, hc, hnear⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
+    isSetRing_measurableCylinders hcover generateFrom_measurableCylinders.symm hs (lt_min hε hδ)
+  obtain ⟨e, heP, heQ⟩ := hinput c hc
+  rw [add_apply] at hnear
+  have hq : Q c ≤ Q (symmDiff c s) := by simpa [hQs] using
+    (le_measure_symmDiff (μ := Q) (s₁ := c) (s₂ := s))
+  have hHe : H e < δ := heQ ▸ hq.trans_lt ((le_add_self).trans_lt (lt_min_iff.mp hnear).2)
+  have hGc : P c < ε := by rw [heP, ← Measure.setLIntegral_rnDeriv hac]; exact hsmall e hHe
+  have hp : P s ≤ P (symmDiff c s) + P c := by
+    apply tsub_le_iff_right.mp
+    rw [symmDiff_comm]
+    exact le_measure_symmDiff
+  have hfalse := hp.trans_lt (ENNReal.add_lt_add
+    (le_self_add.trans_lt (lt_min_iff.mp hnear).1) hGc)
+  rw [show ε + ε = P s from ENNReal.add_halves _] at hfalse
+  exact hfalse.false
+
+/-- For a nested sequence of stationary OU tree experiments, suppose the first `n+1` tips at
+stage `n` have paths of a common length `T n ≤ h`, with positive attraction rate `α` and root
+variance `γ > 0`. Let `L m` be a probability law on the infinite real tip sequence whose first
+`n+1` marginal is the location shift by `m` of the centered path responses from `N(0,γ)` and
+measurable edge innovations independent of that root (product with the probability law `Q`).
+For any two real locations `μ, ν`, `L μ` is absolutely continuous with respect to `L ν`; reversing
+the locations gives equivalence. The heights may vary and need not attain their bound. The noise
+law can be arbitrary and common to the locations; with centered OU innovations the location is
+the OU mean. The marginal hypothesis expresses nesting, not equivalence of the infinite laws.
+Sources: Ho and Ané, condition (C) and Theorem 2.1, arXiv:1306.1322. -/
+theorem bounded_tip_law_absolutelyContinuous {E Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
+    [IsProbabilityMeasure Q] {γ : ℝ≥0} (hγ : γ ≠ 0) {α : ℝ} (hα : 0 < α)
+    {T : ℕ → ℝ} {h : ℝ} (hT : ∀ n, T n ≤ h)
+    (p : (n : ℕ) → ↥(Finset.Iic n) → List (ℝ × E))
+    (hp : ∀ n i, ((p n i).map Prod.fst).sum = T n)
+    (noise : E → Ω → ℝ) (hn : ∀ e, Measurable (noise e))
+    (L : ℝ → Measure (ℕ → ℝ)) [∀ m, IsProbabilityMeasure (L m)]
+    (hlaw : ∀ m n, (L m).map (Finset.Iic n).restrict = ((gaussianReal 0 γ).prod Q).map
+      (fun (x : ℝ × Ω) i => m + pathResponse α (noise · x.2) (p n i) x.1)) (μ ν : ℝ) :
+    L μ ≪ L ν := by
+  let B (m : ℝ) := (gaussianReal (m * Real.exp (α * h)) γ).prod (gaussianReal 0 γ)
+  have hB : (B μ).prod Q ≪ (B ν).prod Q :=
+    (((gaussianReal_absolutelyContinuous _ hγ).trans
+      (gaussianReal_absolutelyContinuous' _ hγ)).prod .rfl).prod .rfl
+  apply ac_of_cylinder_inputs hB
+  intro c hc
+  rw [measurableCylinders_nat] at hc
+  simp only [Set.mem_iUnion, Set.mem_singleton_iff, exists_prop] at hc
+  obtain ⟨n, s, hs, rfl⟩ := hc
+  let a := Real.exp (α * (T n - h))
+  have ha : a ≤ 1 := Real.exp_le_one_iff.mpr
+    (mul_nonpos_of_nonneg_of_nonpos hα.le (by linarith [hT n]))
+  have ha' : 0 ≤ a := (Real.exp_pos _).le
+  let g := fun z : ℝ × ℝ => a * z.1 + Real.sqrt (1 - a ^ 2) * z.2
+  have hg : Measurable g := by dsimp [g]; fun_prop
+  let F := fun (x : ℝ × Ω) i => pathResponse α (noise · x.2) (p n i) x.1
+  have hF : Measurable F := Measurable.of_eval fun i =>
+    path_measurable α measurable_fst (fun e => (hn e).comp measurable_snd) _
+  let f := F ∘ Prod.map g (id : Ω → Ω)
+  have hf : Measurable f := hF.comp (hg.prodMap measurable_id)
+  have project (m : ℝ) : (((B m).prod Q).map f) = (L m).map (Finset.Iic n).restrict := by
+    let b := m * Real.exp (α * T n)
+    have he : a * (m * Real.exp (α * h)) = b := by
+      dsimp [a, b]; rw [mul_left_comm, ← Real.exp_add]; congr 2; ring
+    have hgmap : (B m).map g = gaussianReal b γ := by
+      rw [← he]; exact map_padded_root γ _ a (by nlinarith [mul_nonneg ha' (sub_nonneg.mpr ha)])
+    have hprod : ((B m).prod Q).map (Prod.map g id) = (gaussianReal b γ).prod Q := by
+      simpa [hgmap] using (Measure.map_prod_map (B m) Q hg measurable_id).symm
+    have hshift : (gaussianReal b γ).prod Q =
+        ((gaussianReal 0 γ).prod Q).map (Prod.map (· + b) id) := by
+      simpa [gaussianReal_map_add_const] using
+        (Measure.map_prod_map (gaussianReal 0 γ) Q (measurable_id.add_const b) measurable_id)
+    rw [hlaw, show f = F ∘ Prod.map g id from rfl, ← Measure.map_map hF (hg.prodMap measurable_id),
+      hprod, hshift, Measure.map_map hF (by fun_prop)]
+    congr 1; ext x i
+    exact shifted_path α (T n) m x.1 (noise · x.2) (p n i) (hp n i)
+  refine ⟨f ⁻¹' s, ?_, ?_⟩ <;>
+    exact (Measure.map_apply (Finset.measurable_restrict _) hs).symm.trans
+      ((congrArg (fun M : Measure (↥(Finset.Iic n) → ℝ) => M s) (project _).symm).trans
+        (Measure.map_apply hf hs))
+
 private lemma common_root_part {γ : ℝ≥0} (hg : γ ≠ 0) {m M : ℝ} (hm : 0 ≤ m) (hM : m ≤ M) :
     (gaussianReal M γ).restrict (Set.Iic 0) ≤ gaussianReal m γ := by
   rw [gaussianReal_of_var_ne_zero _ hg, gaussianReal_of_var_ne_zero _ hg,
@@ -386,12 +601,13 @@ private lemma common_root_part {γ : ℝ≥0} (hg : γ ≠ 0) {m M : ℝ} (hm : 
     nlinarith [mul_nonneg (sub_nonneg.mpr hM) (show 0 ≤ M + m - 2 * x by linarith)]
   · rw [Set.indicator_of_notMem hx]; exact bot_le
 
-/-- No sequence of estimators is consistent at both means 0 and 1 on bounded-height OU trees.
+/-- No sequence of estimators is consistent at both locations 0 and 1 on bounded-height OU trees.
 At stage `n` the finitely many tips have paths of the same total length `T n ≤ h`; their centered
 states are the OU edge recursion from a nondegenerate stationary root `N(0,γ)`, independent of
 the measurable edge innovations under the probability law `Q`. The attraction rate is positive.
-For *any* measurable estimate from each tip vector, convergence in probability to the true mean
-cannot hold at both parameter values. Neither nesting nor Gaussian branch noise is needed for
+For *any* measurable estimate from each tip vector, convergence in probability to the true location
+cannot hold at both values. With centered OU innovations the location is the OU mean. Neither
+nesting nor Gaussian branch noise is needed for
 this implication: only the root law is used. In particular it applies to nested ultrametric trees
 with Gaussian OU innovations, even when the successive rooted tree heights vary.
 Sources: Ho and Ané, Theorem 2.1 and its consistency consequence, arXiv:1306.1322. -/
@@ -460,8 +676,8 @@ theorem not_consistent_on_bounded_trees {E Ω : Type*} [MeasurableSpace Ω] (Q :
 positive attraction rate `α`, a nondegenerate Gaussian centered root of variance `γ`, and
 measurable innovations under a common probability law independent of the root. For any sequence
 of positive definite working covariances, the GLS tip means fail to converge in probability to
-*any* fixed true mean `μ`. The proof uses that their estimation error is invariant under a shift
-of the mean, unlike that of an arbitrary estimator.
+*any* fixed true location `μ`. For centered OU innovations this is the OU mean. The proof uses
+invariance of the estimation error under location shifts, unlike that of an arbitrary estimator.
 Sources: Ho and Ané, Theorem 2.2, consistency conclusion, arXiv:1306.1322. -/
 theorem gls_not_consistent {E Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
     [IsProbabilityMeasure Q] {γ : ℝ≥0} (hγ : γ ≠ 0) {α : ℝ} (hα : 0 < α)

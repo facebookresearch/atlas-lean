@@ -27,6 +27,13 @@ example (α z : ℝ) : pathResponse α (fun _ : Unit => 0) [(2, ()), (3, ())] z 
 example (α γ : ℝ) : treeCov α γ (fun _ _ : Unit => 0) () () = γ := by
   simp [treeCov]
 
+-- A singleton star has just the root-to-tip marginal variance, independently of the height and fit.
+example {α β T γ : ℝ} (hT : 0 < T) (hβ : 0 < β) :
+    let d := fun i j : Fin 1 => if i = j then (0 : ℝ) else 2 * T
+    let w := meanWeights (treeCov β 1 d)
+    w = (fun _ => 1) ∧ w ⬝ᵥ (treeCov α γ d *ᵥ w) = γ := by
+  simpa using finite_star_equality (Fin 1) hT hβ α γ
+
 -- The cited wrong rate really is positive and differs from the true one; its weights and
 -- quadratic variance are evaluated with the *working* and *true* matrices, respectively.
 example : let α := Real.log 2 / 2
@@ -36,10 +43,25 @@ example : let α := Real.log 2 / 2
   obtain ⟨hw, hv, _, _, hne⟩ := two_tip_star_equality (Real.log_pos (by norm_num : (1 : ℝ) < 2))
   exact ⟨hne, congrFun hw 0, congrFun hw 1, hv⟩
 
--- Realize the counterexample with an actual bivariate Gaussian: this checks that the
--- hypotheses on moments in the variance theorem admit a nondegenerate statistical model.
 open ProbabilityTheory MeasureTheory
 
+-- The bound 1 need not be attained: permit the first n+1 tips to sit at height 1 - 1/(n+1).
+-- Only their finite-dimensional sampling laws are supplied; both directions concern the entire
+-- infinite observation, not the restriction to one prefix.
+open scoped NNReal in
+example {E Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
+    {γ : ℝ≥0} (hγ : γ ≠ 0) (p : (n : ℕ) → ↥(Finset.Iic n) → List (ℝ × E))
+    (hp : ∀ n i, ((p n i).map Prod.fst).sum = 1 - 1 / ((n : ℝ) + 1))
+    (noise : E → Ω → ℝ) (hn : ∀ e, Measurable (noise e))
+    (L : ℝ → Measure (ℕ → ℝ)) [∀ m, IsProbabilityMeasure (L m)]
+    (hlaw : ∀ m n, (L m).map (Finset.Iic n).restrict = ((gaussianReal 0 γ).prod Q).map
+      (fun (x : ℝ × Ω) i => m + pathResponse 1 (noise · x.2) (p n i) x.1)) :
+    L 0 ≪ L 1 ∧ L 1 ≪ L 0 := by
+  have hb (n : ℕ) : 1 - 1 / ((n : ℝ) + 1) ≤ 1 := sub_le_self _ (by positivity)
+  exact ⟨bounded_tip_law_absolutelyContinuous Q hγ one_pos hb p hp noise hn L hlaw 0 1,
+    bounded_tip_law_absolutelyContinuous Q hγ one_pos hb p hp noise hn L hlaw 1 0⟩
+
+-- Realize the counterexample with a nondegenerate bivariate Gaussian.
 example (m : EuclideanSpace ℝ (Fin 2)) :
     let S : Matrix (Fin 2) (Fin 2) ℝ := of fun i j => if i = j then 1 else 1 / 2
     let d := fun (i j : Fin 2) => if i = j then (0 : ℝ) else 2
