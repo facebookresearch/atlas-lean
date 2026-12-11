@@ -151,14 +151,16 @@ theorem jgc_faithfulDiscreteJordan (P : PlanarZ2Subgraph) (hcac : jgc_IsCactus P
   unfold whc_faithfulRegionCount at heq
   exact ⟨Finite.equivFinOfCardEq heq⟩
 
-theorem jgc_isCactus_of_isCycles {V : Type*} [Finite V]
-    (K : SimpleGraph V) (hcyc : K.IsCycles) : jgc_IsCactus K := by
-  classical
-  have : Fintype V := Fintype.ofFinite _
+/-- On a finite vertex type, every graph satisfying `Q` is a cactus, provided that each graph `K`
+satisfying `Q` with an edge `a b` has some graph `K'` satisfying `Q` with fewer edges such that
+`K'` being a cactus implies `K` is one. -/
+private theorem jgc_isCactus_of_edge_step {V : Type*} [Finite V] (Q : SimpleGraph V → Prop)
+    (hstep : ∀ K : SimpleGraph V, Q K → ∀ a b, K.Adj a b → ∃ K' : SimpleGraph V, Q K' ∧
+      K'.edgeSet.ncard < K.edgeSet.ncard ∧ (jgc_IsCactus K' → jgc_IsCactus K))
+    (K : SimpleGraph V) (hK : Q K) : jgc_IsCactus K := by
   generalize hn : K.edgeSet.ncard = n
   induction n using Nat.strong_induction_on generalizing K with
   | _ n ih =>
-    have hlfK : SimpleGraph.LocallyFinite K := fun w => Fintype.ofFinite _
     rcases Nat.eq_zero_or_pos n with hz | hpos
     · subst hz
       have hempty : K.edgeSet = ∅ := (Set.ncard_eq_zero (Set.toFinite K.edgeSet)).mp hn
@@ -169,67 +171,60 @@ theorem jgc_isCactus_of_isCycles {V : Type*} [Finite V]
       obtain ⟨e, he⟩ := hne
       obtain ⟨a, b⟩ := e
       rw [SimpleGraph.mem_edgeSet] at he
-      have hnbr : (K.neighborSet a).Nonempty := ⟨b, he⟩
-      obtain ⟨p, hpc, _⟩ := hcyc.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
-        (v := a) (c := K.connectedComponentMk a) rfl hnbr
-      have hK'cyc : (K.deleteEdges p.toSubgraph.edgeSet).IsCycles :=
-        jvp_isCycles_deleteCycle_isCycles hcyc p hpc
-      have hlt : (K.deleteEdges p.toSubgraph.edgeSet).edgeSet.ncard < K.edgeSet.ncard :=
-        jvp_ncard_deleteCycle_lt p hpc
-      refine jgc_IsCactus.cycle hcyc p hpc (ih _ (by omega) _ hK'cyc rfl)
+      obtain ⟨K', hK', hlt, himp⟩ := hstep K hK a b he
+      exact himp (ih _ (by omega) K' hK' rfl)
+
+theorem jgc_isCactus_of_isCycles {V : Type*} [Finite V]
+    (K : SimpleGraph V) (hcyc : K.IsCycles) : jgc_IsCactus K := by
+  classical
+  have : Fintype V := Fintype.ofFinite _
+  refine jgc_isCactus_of_edge_step IsCycles (fun K hcyc a b he => ?_) K hcyc
+  have hlfK : SimpleGraph.LocallyFinite K := fun w => Fintype.ofFinite _
+  have hnbr : (K.neighborSet a).Nonempty := ⟨b, he⟩
+  obtain ⟨p, hpc, _⟩ := hcyc.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
+    (v := a) (c := K.connectedComponentMk a) rfl hnbr
+  exact ⟨K.deleteEdges p.toSubgraph.edgeSet, jvp_isCycles_deleteCycle_isCycles hcyc p hpc,
+    jvp_ncard_deleteCycle_lt p hpc, jgc_IsCactus.cycle hcyc p hpc⟩
 
 theorem jgc_isCactus_of_isAcyclic {V : Type*} [Finite V]
     (K : SimpleGraph V) (hacyc : K.IsAcyclic) : jgc_IsCactus K := by
   classical
   have : Fintype V := Fintype.ofFinite _
-  generalize hn : K.edgeSet.ncard = n
-  induction n using Nat.strong_induction_on generalizing K with
-  | _ n ih =>
-    have hdec : DecidableRel K.Adj := Classical.decRel _
-    rcases Nat.eq_zero_or_pos n with hz | hpos
-    · subst hz
-      have hempty : K.edgeSet = ∅ := (Set.ncard_eq_zero (Set.toFinite K.edgeSet)).mp hn
-      have hbot : K = ⊥ := by rw [← edgeSet_eq_empty]; exact hempty
-      subst hbot; exact jgc_IsCactus.bot
-    · have hne : K.edgeSet.Nonempty := by
-        rw [← Set.ncard_pos (Set.toFinite _), hn]; exact hpos
-      obtain ⟨e, he⟩ := hne
-      obtain ⟨a, b⟩ := e
-      rw [SimpleGraph.mem_edgeSet] at he
-      set C := K.connectedComponentMk a with hC
-      set s : Set V := (C.supp : Set V) with hs
-      have : Fintype ↥s := Fintype.ofFinite _
-      have : DecidableRel (K.induce s).Adj := Classical.decRel _
-      have has : a ∈ s := by rw [hs, SimpleGraph.ConnectedComponent.mem_supp_iff, hC]
-      have hbs : b ∈ s := by
-        rw [hs, SimpleGraph.ConnectedComponent.mem_supp_iff, hC, SimpleGraph.ConnectedComponent.eq]
-        exact he.symm.reachable
-      have hGs_conn : (K.induce s).Connected := C.connected_toSimpleGraph
-      have hGs_acyc : (K.induce s).IsAcyclic := hacyc.induce _
-      have hGs_tree : (K.induce s).IsTree := ⟨hGs_conn, hGs_acyc⟩
-      have : Nontrivial ↥s :=
-        ⟨⟨⟨a, has⟩, ⟨b, hbs⟩, fun h => K.ne_of_adj he (Subtype.ext_iff.mp h)⟩⟩
-      obtain ⟨u, hu⟩ := hGs_tree.exists_vert_degree_one_of_nontrivial
-      have hsub : K.neighborSet ↑u ⊆ s := jeb_neighborSet_subset_component K C u
-      have hdeg : (K.induce s).degree u = K.degree ↑u := jeb_degree_induce_eq' K s u hsub
-      have hone : K.degree ↑u = 1 := hdeg ▸ hu
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hone
-      obtain ⟨z, hz⟩ := hone
-      have hadjuz : K.Adj ↑u z := by
-        have : z ∈ K.neighborFinset ↑u := by rw [hz]; exact Finset.mem_singleton_self z
-        rwa [SimpleGraph.mem_neighborFinset] at this
-      have huniq : ∀ w, K.Adj ↑u w → w = z := by
-        intro w hw
-        have : w ∈ K.neighborFinset ↑u := by rw [SimpleGraph.mem_neighborFinset]; exact hw
-        rw [hz, Finset.mem_singleton] at this; exact this
-      have hK'acyc : (K.deleteEdges {s(↑u, z)}).IsAcyclic := hacyc.anti (deleteEdges_le _)
-      have hmem : s(↑u, z) ∈ K.edgeSet := by rwa [SimpleGraph.mem_edgeSet]
-      have hlt : (K.deleteEdges {s(↑u, z)}).edgeSet.ncard < K.edgeSet.ncard := by
-        rw [edgeSet_deleteEdges]
-        have hssub : K.edgeSet \ {s(↑u, z)} ⊂ K.edgeSet :=
-          ⟨Set.sdiff_subset, fun hcontra => (hcontra hmem).2 rfl⟩
-        exact Set.ncard_lt_ncard hssub (Set.toFinite _)
-      exact jgc_IsCactus.leaf hadjuz huniq (ih _ (by omega) _ hK'acyc rfl)
+  refine jgc_isCactus_of_edge_step IsAcyclic (fun K hacyc a b he => ?_) K hacyc
+  have hdec : DecidableRel K.Adj := Classical.decRel _
+  set C := K.connectedComponentMk a with hC
+  set s : Set V := (C.supp : Set V) with hs
+  have : Fintype ↥s := Fintype.ofFinite _
+  have : DecidableRel (K.induce s).Adj := Classical.decRel _
+  have has : a ∈ s := by rw [hs, SimpleGraph.ConnectedComponent.mem_supp_iff, hC]
+  have hbs : b ∈ s := by
+    rw [hs, SimpleGraph.ConnectedComponent.mem_supp_iff, hC, SimpleGraph.ConnectedComponent.eq]
+    exact he.symm.reachable
+  have hGs_conn : (K.induce s).Connected := C.connected_toSimpleGraph
+  have hGs_acyc : (K.induce s).IsAcyclic := hacyc.induce _
+  have hGs_tree : (K.induce s).IsTree := ⟨hGs_conn, hGs_acyc⟩
+  have : Nontrivial ↥s :=
+    ⟨⟨⟨a, has⟩, ⟨b, hbs⟩, fun h => K.ne_of_adj he (Subtype.ext_iff.mp h)⟩⟩
+  obtain ⟨u, hu⟩ := hGs_tree.exists_vert_degree_one_of_nontrivial
+  have hsub : K.neighborSet ↑u ⊆ s := jeb_neighborSet_subset_component K C u
+  have hdeg : (K.induce s).degree u = K.degree ↑u := jeb_degree_induce_eq' K s u hsub
+  have hone : K.degree ↑u = 1 := hdeg ▸ hu
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hone
+  obtain ⟨z, hz⟩ := hone
+  have hadjuz : K.Adj ↑u z := by
+    have : z ∈ K.neighborFinset ↑u := by rw [hz]; exact Finset.mem_singleton_self z
+    rwa [SimpleGraph.mem_neighborFinset] at this
+  have huniq : ∀ w, K.Adj ↑u w → w = z := by
+    intro w hw
+    have : w ∈ K.neighborFinset ↑u := by rw [SimpleGraph.mem_neighborFinset]; exact hw
+    rw [hz, Finset.mem_singleton] at this; exact this
+  have hmem : s(↑u, z) ∈ K.edgeSet := by rwa [SimpleGraph.mem_edgeSet]
+  refine ⟨K.deleteEdges {s(↑u, z)}, hacyc.anti (deleteEdges_le _), ?_,
+    jgc_IsCactus.leaf hadjuz huniq⟩
+  rw [edgeSet_deleteEdges]
+  have hssub : K.edgeSet \ {s(↑u, z)} ⊂ K.edgeSet :=
+    ⟨Set.sdiff_subset, fun hcontra => (hcontra hmem).2 rfl⟩
+  exact Set.ncard_lt_ncard hssub (Set.toFinite _)
 
 /-- The corners of the unit square together with the site `(-1, 0)`. -/
 def jgc_pend_emb (i : Fin 5) : Site 2 :=
