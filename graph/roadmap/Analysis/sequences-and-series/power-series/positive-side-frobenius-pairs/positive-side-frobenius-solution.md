@@ -6,13 +6,14 @@ A nonzero Frobenius solution with leading exponent $r$ on the positive side of z
 
 $$y(x)=x^r\sum_{k=0}^{\infty}a_k x^k,\qquad a_0\ne0,$$
 
-where the power series converges near zero. For a complex exponent, $x^r$ on this interval means $\exp(r\log x)$ with the real logarithm. The indicial equation is the equation for $r$ obtained by setting the coefficient of the lowest power in the substituted differential equation to zero; its roots are the indicial roots.
+where the power series converges near zero. For complex $r$, use $x^r=\exp(r\log x)$ with the real logarithm. At a regular singular point, substitute the series and collect terms in ascending integer shifts of $r$. Setting the coefficient at the first such shift to zero, before choosing $r$, gives the indicial equation; its roots are the indicial roots.
 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): here the coefficient ring is real.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): derivatives are in the real variable $x$.
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Exp Solution](../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md): with real time $t=\log x$, exponent $r$ and scalar amplitude one, this exponential path gives the positive-side power.
 - [Convergence of a series in order](../../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): take partial sums in increasing $k$, componentwise for complex coefficients.
 
 ## Sources

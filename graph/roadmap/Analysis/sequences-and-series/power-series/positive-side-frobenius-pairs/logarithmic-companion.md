@@ -19,6 +19,8 @@ The general real solution on the local positive interval is $A y_1+B y_2$ for re
 ## Proof depends on
 
 - [A repeated half-root with an exponential series factor](repeated-half-root-exponential-solution.md): the logarithmic term multiplies the normalized first solution, not the new power series.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): restricted to $x>0$ this gives the derivative $1/x$ of the real logarithm in the logarithmic term.
+- [Second-order Leibniz rule](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): in one variable this differentiates the product $y_1(x)\log x$ twice in the substitution.
 
 ## Expansion
 

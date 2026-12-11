@@ -17,10 +17,11 @@ $$y_1(x)=\sqrt{x}\sum_{k=0}^{\infty}\frac{x^k}{k!}=\sqrt{x}\,e^x.$$
 
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): differentiate the terms $x^{k+r}$ for positive $x$.
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): identify the series left after extracting the factor $\sqrt{x}$.
+- [Termwise differentiation of locally normally convergent holomorphic series](../../convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): this applies to the ordinary power-series factor on smaller complex discs under local normal convergence; the fractional power is differentiated separately on $x>0$.
 
 ## Expansion
 
-Attach termwise differentiation and coefficient identification for the convergent series substituted in Lebl’s Example 7.3.2, pp. 343–344 (§7.1.3–4, pp. 330–331).
+Attach the local normal convergence needed to differentiate the power-series factor twice and the coefficient comparison after removing the leading power in Lebl’s Example 7.3.2, pp. 343–344 (§7.1.3–4, pp. 330–331).
 
 ## Sources
 
