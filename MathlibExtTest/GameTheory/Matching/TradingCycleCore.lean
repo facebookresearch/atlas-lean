@@ -21,6 +21,8 @@ namespace MatchingMarketsHousing
 open MathlibExt.GameTheory.Matching
 open HousingMarket
 open StableMechanism (rankOrder)
+
+/-- Three agents: the first keeps its endowment, then the other two exchange theirs. -/
 def market : HousingMarket (Fin 3) (Fin 3) where
   endowment := Equiv.refl _
   pref i := rankOrder (if i = 0 then ![0,1,2] else if i = 1 then ![0,2,1] else ![1,0,2])
@@ -111,6 +113,11 @@ example : Equiv.swap (1 : Fin 3) 2 ∈ market.strictCore ∧
     Equiv.swap (1 : Fin 3) 2 ∈ market.weakCore := by
   rw [← allocation_eq_swap]
   exact ⟨market.ttcAllocation_mem_strictCore, market.ttcAllocation_mem_weakCore⟩
+
+-- Agent 1 gets house 2 but prefers house 0; its original owner must have left earlier.
+example : market.ttcRound 0 < market.ttcRound 1 := by
+  apply market.round_lt_of_improvement
+  rw [market.ttcAllocation_apply, actual_trades]; decide
 
 #print axioms actual_trades
 end MatchingMarketsHousing
