@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.SuffixArrayVarphiWanted
-public import WantedExt.ComputerScience.BWTRunsWanted
+public import CSLibExt.ComputerScience.SuffixArrayVarphi
+public import CSLibExt.ComputerScience.BWTRuns
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
