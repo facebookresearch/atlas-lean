@@ -1550,7 +1550,8 @@ private theorem runs_parallel {α β : Type} {p : Timed α} {q : Timed β} {x y 
   change some ((x,y), min (max i j + n - i) (max i j + n - j)) = some ((x,y), n)
   rw [show min (max i j + n - i) (max i j + n - j) = n by omega]
 
-private theorem runs_ticks {α : Type} (f : α → α) (t : ℕ) (x : α) : Runs (ticks f t x) (f^[t] x) t := by
+private theorem runs_ticks {α : Type} (f : α → α) (t : ℕ) (x : α) :
+    Runs (ticks f t x) (f^[t] x) t := by
   induction t generalizing x with
   | zero => exact runs_wire x
   | succ t ih =>
@@ -1590,7 +1591,8 @@ private theorem runs_probe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : B
     Runs (timedProbe M lo hi η x a) (clockedProbe M lo hi η x a) 6 :=
   by
     unfold timedProbe clockedProbe
-    apply runs_serial (runs_ticks _ 6 _)
+    dsimp only
+    apply runs_serial (runs_ticks _ 6 _) (j := 0)
     exact runs_wire _
 
 /-- Charge the four input-module ticks of a regular read: assert the request, advance two
@@ -1644,8 +1646,10 @@ private theorem runs_drive {m k : ℕ} (lo hi η : ℚ) (c : Config m k) (phase 
     (x : InputCells) : Runs (timedDrive lo hi η (snapshot lo η c phase) r x)
       (circuitDrive lo hi η (snapshot lo η c phase) r x) (max 5 (3 * trainLength m r.src r.dst)) := by
   rw [max_comm]
-  exact runs_serial (runs_parallel (runs_chain _ _ _ _ _ _) (runs_counters r lo hi η c phase x))
-    (runs_wire _)
+  unfold timedDrive circuitDrive
+  apply runs_serial (runs_parallel (runs_chain _ _ _ _ _ _) (runs_counters r lo hi η c phase x))
+    (j := 0)
+  exact runs_wire _
 
 /-- Budgeted execution of a tic block: one input-transmission tick, a six-tick ε probe, and
 on a miss four readout ticks and a six-tick regular probe. A fired detector drives the state and
@@ -1667,5 +1671,65 @@ def timedBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
           | [r] => finish (some b) r x
           | _ => wire none
 
+
+private def composeSpec {α β : Type} (s : α × ℕ) (f : α → β × ℕ) : β × ℕ :=
+  ((f s.1).1, s.2 + (f s.1).2)
+
+private def Realizes {α : Type} (p : Timed α) (s : α × ℕ) := Runs p s.1 s.2
+
+private theorem realizes_bind {α β : Type} {p : Timed α} {q : α → Timed β}
+    {s : α × ℕ} {f : α → β × ℕ} (hp : Realizes p s) (hq : Realizes (q s.1) (f s.1)) :
+    Realizes (serial p q) (composeSpec s f) := runs_serial hp hq
+
+private def blockSpec {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :=
+  let finish (a : Option Bool) (r : Row m k) (x : InputCells) :=
+    composeSpec (circuitDrive lo hi η s r x, max 5 (3 * trainLength m r.src r.dst))
+      fun y => (some (a,y),0)
+  composeSpec (s,1) fun start => composeSpec (clockedProbe M lo hi η start none,6) fun eps =>
+    match eps with
+    | [r] => composeSpec (inputTick 0 0 0 0 start.input,1) (finish none r)
+    | _ => composeSpec (readPorts start.input,4) fun z => match z.1 with
+      | none => (none,0)
+      | some b => composeSpec (clockedProbe M lo hi η start (some b),6) fun rows =>
+        composeSpec (z.2,1) fun x => match rows with
+          | [r] => finish (some b) r x
+          | _ => (none,0)
+
+private theorem realizes_block {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (c : Config m k)
+    (phase : Bool) : let s := snapshot lo η c phase
+    Realizes (timedBlock M lo hi η s) (blockSpec M lo hi η s) := by
+  let s := snapshot lo η c phase
+  change Realizes (timedBlock M lo hi η s) (blockSpec M lo hi η s)
+  unfold timedBlock blockSpec
+  dsimp only
+  apply realizes_bind (runs_tick id s)
+  apply realizes_bind (runs_probe M lo hi η s none)
+  dsimp only
+  split
+  · apply realizes_bind (runs_tick _ _)
+    apply realizes_bind (runs_drive lo hi η c phase _ _)
+    exact runs_wire _
+  · apply realizes_bind (runs_read _)
+    dsimp only
+    split
+    · exact runs_wire _
+    · apply realizes_bind (runs_probe M lo hi η s (some _))
+      apply realizes_bind (runs_tick id _)
+      dsimp only
+      split
+      · apply realizes_bind (runs_drive lo hi η c phase _ _)
+        exact runs_wire _
+      · exact runs_wire _
+
+private theorem spec_eq {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    blockSpec M lo hi η s = circuitBlock M lo hi η s := by
+  simp only [blockSpec, circuitBlock, composeSpec]
+  split
+  · simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+  · cases h : readPorts s.input with | mk a x =>
+      cases a with
+      | none => rfl
+      | some b =>
+        split <;> simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
 
 end STDPCounterMachine
