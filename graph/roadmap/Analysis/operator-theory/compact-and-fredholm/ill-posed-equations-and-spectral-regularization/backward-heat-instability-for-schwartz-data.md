@@ -25,7 +25,7 @@ Attach the initial Schwartz-seminorm bounds and the instability estimates for th
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §5.1.3, Example 5.6, printed p. 132 (final sentence on multiplying the data by a Gaussian); §5.A, Definition 5.56 and equation (5.72), printed p. 166 (Schwartz convergence).
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §5.1.3, Example 5.6, printed p. 132; §5.A, Definition 5.56 and equation (5.72), printed p. 166.
 
 ## Related topics
 
