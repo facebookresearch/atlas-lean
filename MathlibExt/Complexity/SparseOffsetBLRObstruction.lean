@@ -31,9 +31,9 @@ also holds when the offset is drawn using a uniform seed in any nonempty finite 
 and an arbitrary map into $A$, independently of $x$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, discussion before Theorem 6.44, p. 159.
-The finite bounds quantify the obstruction described before the theorem; no small-bias
-assumption is needed for this direction. -/
+May 2021 edition, The discussion preceding Theorem 6.44, p. 159, gives a sparse-offset example
+explaining the need for affine rather than linear soundness. The per-offset finite rejection
+and distance estimates for arbitrary prescribed supports and seed laws are proved here. -/
 theorem sparse_offset_blr_obstruction {n : ℕ} (A : Finset (BoolCube n)) :
     let d : ℝ := A.card / (2:ℝ)^n
     ∃ f : BoolCube n → ℝ, (∀ x, f x = 1 ∨ f x = -1) ∧ boolDist f (fun _ => -1) = d ∧
