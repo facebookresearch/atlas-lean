@@ -14,7 +14,7 @@ $$\mathcal R_0(\theta)=\beta\Big(\frac{1-\theta}{\gamma_I}+\frac{\theta}{\gamma_
 
 nonincreasing in $\theta$ when $\gamma_I\le\gamma_C$. If $\gamma_I<\beta<\gamma_C$, the epidemic exists exactly for $\theta<\theta^*=\frac{1/\gamma_I-1/\beta}{1/\gamma_I-1/\gamma_C}\in(0,1)$.
 
-**Theorem (worst-case severity).** For long times the hospitalized fraction at the endemic equilibrium is, to leading order in $\varepsilon$, proportional to $f(\theta)=\theta\,(1-1/\mathcal R_0(\theta))$, so the long-run hospitalization cost $k\int_0^tH$ is maximized by maximizing $f$. Then $\tilde\theta=1$ if $\beta\ge\gamma_C^2/\gamma_I$, while if $\beta<\gamma_C^2/\gamma_I$ (and $\beta>\gamma_I$) the maximizer is
+**Theorem (worst-case severity).** For long times the hospitalized fraction at the endemic equilibrium is, to leading order in $\varepsilon$, proportional to $f(\theta)=\theta\,(1-1/\mathcal R_0(\theta))$, so the long-run hospitalization cost $k\int_0^tH$ is maximized by maximizing $f$. Then, for $\gamma_I<\gamma_C$, $\tilde\theta=1$ if $\beta\ge\gamma_C^2/\gamma_I$, while if $\beta<\gamma_C^2/\gamma_I$ (and $\beta>\gamma_I$) the maximizer is
 
 $$\tilde\theta=\frac{\gamma_C}{\gamma_C-\gamma_I}\Big(1-\sqrt{\frac{\gamma_I}{\beta}}\Big)<1,$$
 
