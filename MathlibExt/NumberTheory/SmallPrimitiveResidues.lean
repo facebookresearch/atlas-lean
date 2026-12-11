@@ -35,7 +35,8 @@ There is a nonzero scalar $m$ modulo $n$ for which $(ma,mb)$ is nonzero and has 
 representatives $r,s$ with $|r|,|s|\leq\lfloor\sqrt n\rfloor$. The representatives may
 be negative; neither input coordinate needs to be a unit by itself.
 
-Source: A. Granville and Z. Rudnick, *Torsion Points on Curves*, §2, exercise on p. 4,
+Source: posed as an exercise in A. Granville and Z. Rudnick, *Torsion Points on Curves*, §2,
+exercise on p. 4,
 <https://dms.umontreal.ca/~andrew/PDF/torsion.pdf>. The square-root bound for signed
 representatives is derived here. -/
 public theorem exists_small_signed_multiple {n : ℕ} (hn : 1 < n) (a b : ZMod n)
