@@ -10,4 +10,3 @@
 
 - [Local boundedness of a family of functions](boundedness-on-compact-subsets.md)
 - [Equicontinuity of locally bounded holomorphic families](equicontinuity-of-compactly-bounded-analytic-families.md)
-- [Relative compactness of locally bounded holomorphic families](relatively-compact-families-of-analytic-functions.md)
