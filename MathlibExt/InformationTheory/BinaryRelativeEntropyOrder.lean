@@ -201,7 +201,7 @@ theorem binaryRelativeEntropy_symm_symm (x q : unitInterval) :
       tauto
     rw [hxq, hσ]
 
-/-- **Additive three-point bound in $[0, \infty]$ for increasing success probabilities.**
+/-- **Additive three-point bound for increasing success probabilities.**
 For success probabilities $x \le y \le q$ in $[0,1]$,
 $d(x, y) + d(y, q) \le d(x, q)$, where
 $d(a, b) = \mathrm{KL}(\mathrm{Ber}(a) \,\|\, \mathrm{Ber}(b))$ in nats takes values in
@@ -232,7 +232,7 @@ theorem binaryRelativeEntropy_add_le_of_le_of_le {x y q : unitInterval} (hxy : x
   exact ENNReal.ofReal_le_ofReal (klReal_add_le (Subtype.coe_le_coe.2 hxy)
     (coe_pos_of_ne_zero hy0) (Subtype.coe_le_coe.2 hyq) (coe_lt_one_of_ne_one hq1))
 
-/-- **Additive three-point bound in $[0, \infty]$ for decreasing success probabilities.**
+/-- **Additive three-point bound for decreasing success probabilities.**
 For success probabilities $x \ge y \ge q$ in
 $[0,1]$, $d(x, y) + d(y, q) \le d(x, q)$, where
 $d(a, b) = \mathrm{KL}(\mathrm{Ber}(a) \,\|\, \mathrm{Ber}(b))$ in nats takes values in
