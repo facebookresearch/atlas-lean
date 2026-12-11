@@ -20,5 +20,6 @@ Start with mass in a common unit, fractions, elementary algebra and the arithmet
 - [Apparent wet-basis moisture of a weighed food portion](test-portion.md)
 
 - [When removing water increases the solids fraction](water-only-drying.md)
+- [Simple acceptance of a moisture reading](simple-acceptance.md)
 
 - [Apparent moisture and residue of a weighed food portion](moisture-and-residue.md)

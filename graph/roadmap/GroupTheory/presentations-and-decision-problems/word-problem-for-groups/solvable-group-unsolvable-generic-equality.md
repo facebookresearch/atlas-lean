@@ -12,7 +12,7 @@ These are the first finitely presented groups with unsolvable generic equality p
 
 - [Solvable word problem](word-problem-solvable.md)
 - [Recursively presented group](../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md)
-- [Amenable group](../../geometric-group-theory/amenable-groups/is-amenable.md)
+- [Amenable group](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
