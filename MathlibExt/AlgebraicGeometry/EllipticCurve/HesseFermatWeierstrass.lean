@@ -48,7 +48,7 @@ the gradient is $(6,3,3)$; on the tangent $2x+y+z=0$ the restriction of $F$ is $
 $P$ is a flex. An invertible linear map sends $P$ to $[0:1:0]$, its tangent to $W=0$, and the
 cubic to $V^2W=U^3-4320UW^2-109296W^3$ in coordinates $[U:V:W]$.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Homework 3](http://www.fen.bilkent.edu.tr/~franz/ta/ehw03.pdf), problem 3, p. 1.
+Source: posed as an exercise in F. Lemmermeyer, [*Elliptic Curves*, Homework 3](http://www.fen.bilkent.edu.tr/~franz/ta/ehw03.pdf), problem 3, p. 1.
 The coefficients, transformation, and characteristic-zero formulation are derived here. -/
 public theorem fermat_hesse_cubic_weierstrass (K : Type*) [Field K] [CharZero K] :
     let F (x y z : K) := 9*x^3+y^3+z^3-6*x*y*z
