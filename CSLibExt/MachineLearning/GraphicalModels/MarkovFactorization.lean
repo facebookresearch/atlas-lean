@@ -87,6 +87,11 @@ theorem lt_of_mem_parentSet {pa : (k : Fin n) → Finset (Fin k)} {k i : Fin n}
   obtain ⟨h, -⟩ := mem_parentSet.1 h
   exact h
 
+/-- **No node is its own parent.** A node `k` is not in `parentSet pa k`. -/
+private theorem self_notMem_parentSet {pa : (k : Fin n) → Finset (Fin k)} {k : Fin n} :
+    k ∉ parentSet pa k :=
+  fun hk => lt_irrefl _ (lt_of_mem_parentSet hk)
+
 /-- **Factorizing laws have the ordered Markov property** ((F) ⇒ (O)). -/
 theorem orderedMarkov_joint [Fintype α] [Nonempty α] (b : BayesNet α n) :
     OrderedMarkov b.joint b.pa := by
@@ -149,8 +154,7 @@ noncomputable def condTable [Fintype α] (P : (Fin n → α) → ℝ) (hP : ∀ 
       total := by
         rw [Finsupp.sum_fintype _ _ fun _ => rfl]
         simp only [Finsupp.coe_equivFunOnFinite_symm, ← sum_div]
-        have hk : k ∉ parentSet pa k := fun hk => lt_irrefl _ (lt_of_mem_parentSet hk)
-        rw [← marginal_eq_sum_insert P hk, div_self h] }
+        rw [← marginal_eq_sum_insert P self_notMem_parentSet, div_self h] }
 
 /-- **The network of conditional tables of a law.** The Bayesian network on the parent sets
 `pa` whose table at each node is the conditional law of that node given its parents. -/
@@ -168,7 +172,6 @@ theorem condTable_weights [Fintype α] (P : (Fin n → α) → ℝ) (hP : ∀ x,
     (condTable P hP pa k fun j => x (Fin.castLE k.2.le j)).weights (x k) =
       marginal P ↑(insert k (parentSet pa k)) x / marginal P ↑(parentSet pa k) x := by
   classical
-  have hkPa : k ∉ parentSet pa k := fun hk => lt_irrefl _ (lt_of_mem_parentSet hk)
   have hext : ∀ i ∈ parentSet pa k,
       extendPa pa k (fun j => x (Fin.castLE k.2.le j)) i = x i := by
     intro i hi
@@ -182,7 +185,8 @@ theorem condTable_weights [Fintype α] (P : (Fin n → α) → ℝ) (hP : ∀ x,
     refine marginal_congr_of_eqOn P _ fun i hi => ?_
     rcases mem_insert.1 hi with rfl | hi
     · simp
-    · rw [Function.update_of_ne (fun h => hkPa (by rw [h] at hi; exact hi)), hext i hi]
+    · rw [Function.update_of_ne (fun h => self_notMem_parentSet (by rw [h] at hi; exact hi)),
+        hext i hi]
   unfold condTable
   rw [dite_eq_right_of_eq_false (eq_false (by rw [hden]; exact h))]
   simp only [Finsupp.coe_equivFunOnFinite_symm]
@@ -240,23 +244,7 @@ theorem exists_bayesNet_of_orderedMarkov [Fintype α] (P : (Fin n → α) → �
       set Pa := parentSet pa k with hPa
       have hPaS : Pa ⊆ prefixSet n m := fun j hj => by
         simpa [prefixSet, k, Fin.lt_def] using lt_of_mem_parentSet hj
-      have hkPa : k ∉ Pa := fun hk => lt_irrefl _ (lt_of_mem_parentSet hk)
       have hci := (condIndep_coe_iff.1 (hO k)) x
-      have e1 : {k} ∪ nonParentPred pa k ∪ Pa = prefixSet n (m + 1) := by
-        rw [hS]
-        ext j
-        simp only [mem_union, mem_singleton, nonParentPred, mem_filter, mem_univ, true_and,
-          mem_insert, prefixSet]
-        constructor
-        · rintro ((h | ⟨h, -⟩) | h)
-          · exact Or.inl h
-          · exact Or.inr (by simpa [k, Fin.lt_def] using h)
-          · exact Or.inr (by simpa [prefixSet] using hPaS h)
-        · rintro (h | h)
-          · exact Or.inl (Or.inl h)
-          · by_cases hp : j ∈ Pa
-            · exact Or.inr hp
-            · exact Or.inl (Or.inr ⟨by simpa [k, Fin.lt_def] using h, hp⟩)
       have e2 : nonParentPred pa k ∪ Pa = prefixSet n m := by
         ext j
         simp only [mem_union, nonParentPred, mem_filter, mem_univ, true_and, prefixSet]
@@ -268,8 +256,9 @@ theorem exists_bayesNet_of_orderedMarkov [Fintype α] (P : (Fin n → α) → �
           by_cases hp : j ∈ Pa
           · exact Or.inr hp
           · exact Or.inl ⟨by simpa [k, Fin.lt_def] using h, hp⟩
-      have e3 : ({k} : Finset (Fin n)) ∪ Pa = insert k Pa := by simp
-      rw [e1, e2, e3] at hci
+      have e1 : {k} ∪ nonParentPred pa k ∪ Pa = prefixSet n (m + 1) := by
+        rw [union_assoc, e2, hS, insert_eq]
+      rw [e1, e2, ← insert_eq] at hci
       by_cases h0 : marginal P ↑Pa x = 0
       · have hm0 : marginal P ↑(prefixSet n m) x = 0 :=
           le_antisymm (h0 ▸ marginal_le_of_subset hP hPaS x) (marginal_nonneg hP _ _)
