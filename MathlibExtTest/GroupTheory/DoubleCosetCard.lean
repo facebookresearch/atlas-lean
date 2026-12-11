@@ -16,7 +16,7 @@ import MathlibExt.GroupTheory.DoubleCosetCard
 open DoubleCoset in
 example {G : Type*} [Group G] (K : Subgroup G) (w : G) :
     (doubleCoset w (⊥ : Subgroup G) K).ncard = Nat.card K := by
-  simp [ncard_eq_card_mul_relIndex]
+  rw [ncard_eq_card_mul_relIndex, Subgroup.relIndex_bot_right, mul_one]
 
 open scoped Pointwise in
 example {G : Type*} [Group G] (H K : Subgroup G) (w : G) :

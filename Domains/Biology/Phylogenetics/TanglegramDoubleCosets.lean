@@ -56,17 +56,32 @@ def Induces (T S : MarkedTree n r) (p : Equiv.Perm (Fin n)) : Prop :=
     (∀ i, e (T.val.label (.inl i)) = (S.val.label (.inl (p i)) : S.val.V)) ∧
     ∀ j, e (T.val.label (.inr j)) = (S.val.label (.inr j) : S.val.V)
 
-private theorem induces_one (T : MarkedTree n r) : Induces T T 1 :=
+/-- The identity permutation of the `n` marked ordinary leaves of a rooted or unrooted binary
+tree `T` is induced by its identity graph automorphism, preserving the root when present.
+
+Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
+phylogenetics*, arXiv:1507.04784, §§2.1–2.2. -/
+theorem induces_one (T : MarkedTree n r) : Induces T T 1 :=
   ⟨SimpleGraph.Iso.refl, fun _ => rfl, fun _ => rfl⟩
 
-private theorem induces_mul {T S U : MarkedTree n r} {p q : Equiv.Perm (Fin n)}
+/-- If isomorphisms `T → S → U` of binary trees with the same rootedness and `n` marked leaves
+induce `p` and `q`, respectively, their composite induces `q * p` (apply `p` first).
+
+Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
+phylogenetics*, arXiv:1507.04784, §§2.1–2.2; composition follows from the definition. -/
+theorem induces_mul {T S U : MarkedTree n r} {p q : Equiv.Perm (Fin n)}
     (hq : Induces S U q) (hp : Induces T S p) : Induces T U (q * p) := by
   obtain ⟨f, hf, hfroot⟩ := hp
   obtain ⟨g, hg, hgroot⟩ := hq
   exact ⟨f.trans g, fun i => (congrArg g (hf i)).trans (hg (p i)),
     fun j => (congrArg g (hfroot j)).trans (hgroot j)⟩
 
-private theorem induces_inv {T S : MarkedTree n r} {p : Equiv.Perm (Fin n)}
+/-- If an isomorphism `T → S` of binary trees with the same rootedness and `n` marked leaves
+induces `p`, the inverse isomorphism `S → T` induces the inverse permutation.
+
+Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
+phylogenetics*, arXiv:1507.04784, §§2.1–2.2; inversion follows from the definition. -/
+theorem induces_inv {T S : MarkedTree n r} {p : Equiv.Perm (Fin n)}
     (hp : Induces T S p) : Induces S T p⁻¹ := by
   obtain ⟨e, he, hroot⟩ := hp
   refine ⟨e.symm, fun i => ?_, fun j => ?_⟩
@@ -83,7 +98,7 @@ root in the rooted case.
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
 phylogenetics*, arXiv:1507.04784, §§2.1–2.2. -/
 def leafAut (T : MarkedTree n r) : Subgroup (Equiv.Perm (Fin n)) where
-  carrier := Induces T T
+  carrier := {p | Induces T T p}
   one_mem' := induces_one T
   mul_mem' := induces_mul
   inv_mem' := induces_inv
@@ -118,7 +133,8 @@ isomorphism to `Aut(S) ∖ Sₙ / Aut(T)`.
 Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
 phylogenetics*, arXiv:1507.04784, Proposition 14, first part. -/
 def orderedClassesEquivDoubleCosets (T S : MarkedTree n r) :
-    Quot (Isomorphic T S) ≃ DoubleCoset.Quotient (leafAut S) (leafAut T) :=
+    Quot (Isomorphic T S) ≃ DoubleCoset.Quotient (leafAut S : Set (Equiv.Perm (Fin n)))
+      (leafAut T) :=
   Quot.congrRight fun w v =>
     (isomorphic_iff_mem_doubleCoset T S w v).trans (mem_doubleCoset.trans rel_iff.symm)
 
@@ -155,6 +171,17 @@ theorem unorderedIsomorphic_iff (T S : MarkedTree n r) (w v : Equiv.Perm (Fin n)
     refine ⟨(b * p)⁻¹, induces_inv (induces_mul hb hp), p * a, induces_mul hp ha, ?_⟩
     calc (p * a) * w⁻¹ = (p * (a * w⁻¹ * b) * p) * (b * p)⁻¹ := by group
          _ = v * (b * p)⁻¹ := by rw [← e]; group
+
+/-- On two copies of the same binary tree with the same marking of its `n` leaves, rooted or
+unrooted, two unordered matchings are isomorphic exactly when `v` lies in `H w H` or `H w⁻¹ H`,
+where `H` is the leaf automorphism group. No choice of isomorphism between copies is needed.
+
+Sources: Matsen, Billey, Kas and Konvalinka, *Tanglegrams: a reduction tool for mathematical
+phylogenetics*, arXiv:1507.04784, Proposition 14, second part. -/
+theorem unorderedIsomorphic_self_iff (T : MarkedTree n r) (w v : Equiv.Perm (Fin n)) :
+    UnorderedIsomorphic T T w v ↔ v ∈ doubleCoset w (leafAut T) (leafAut T) ∨
+      v ∈ doubleCoset w⁻¹ (leafAut T) (leafAut T) :=
+  or_congr (isomorphic_iff_mem_doubleCoset T T w v) (isomorphic_iff_mem_doubleCoset T T w⁻¹ v)
 
 /-- For fixed binary trees `T, S` with the same rootedness and `n` marked leaves, and matching
 `w`, the number of matching bijections isomorphic to `w` in order is both
