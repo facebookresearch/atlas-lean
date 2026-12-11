@@ -84,8 +84,10 @@ times $m$.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.3, Theorem 7.34, p. 189; instance conventions in Definition 7.24 and
 Remark 7.25, p. 185.
-The conclusion is a fixed-threshold padding reduction for rational thresholds, not a
-standalone complexity-class separation or hardness proof. -/
+For each fixed $\beta$ with $1/2<\beta<1$, Theorem 7.34 states the hardness of
+$(\beta,\beta)$-approximating Max-Cut. The padding equivalence and its edge-count bound are proved
+here, not stated in that theorem. No standalone hardness result or complexity-class separation is
+claimed. -/
 theorem max_cut_threshold_padding {V : Type*} (p q : ℕ) (lo : q < 2 * p) (hi : p < q)
     (E : List (V × V)) (loopless : ∀ e ∈ E, e.1 ≠ e.2) (k : ℕ) (hk : k ≤ E.length) :
     let h := p+1
