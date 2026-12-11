@@ -13,6 +13,7 @@ The sum includes both endpoint sites, counted once each; at $M=N=1$ the path is 
 - [Integrals against the exponential law](../../../distributions/continuous/exponential-distribution/integral-exp-measure-eq-set-integral.md): the rate-one input law.
 - [Independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md).
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md).
+- [Exponential law](../../coalescence-and-consensus-limit-laws/exponential-law.md)
 
 ## Proof depends on
 

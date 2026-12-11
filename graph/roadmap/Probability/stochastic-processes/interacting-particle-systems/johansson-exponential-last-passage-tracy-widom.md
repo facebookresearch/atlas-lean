@@ -24,16 +24,18 @@ Here $F_2$ is the GUE Tracy–Widom CDF, given by the Airy Fredholm determinant 
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Real power](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Distribution function of a real random variable](../../distributions/distribution-functions/properties-of-distribution-functions/distribution-function-properties.md)
 
 ## Proof depends on
 
 - [Finite Laguerre Fredholm formula in edge coordinates](exponential-last-passage-percolation/laguerre-edge-fredholm-formula.md)
 - [Airy kernel and the GUE Tracy–Widom distribution $F_2$](../../point-processes/determinantal-spectral-processes/airy-kernel-and-tracy-widom-f2-distribution.md)
+- [Hadamard’s inequality for positive semidefinite matrices](../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/det-re-le-prod-diag-re.md)
 
 ## Expansion
 
-State the steepest-descent asymptotics of the Laguerre kernel in the edge coordinates of Eq. (1.23), including the scale factor in that finite Fredholm formula. Isolate bounds on the half-line sufficient to pass to the Airy Fredholm determinant, not just a pointwise kernel limit. Keep the centering correction for the permitted rectangular perturbations.
+State the steepest-descent asymptotics of the Laguerre kernel in the edge coordinates of Eq. (1.23), including the scale factor in that finite Fredholm formula. Isolate the continuous half-line Fredholm limit using a bound on the diagonal integrals and uniform control of the diagonal tails, together with the determinant estimate used in (3.10). Johansson’s proof on p. 443 points to Lemma 3.1, pp. 454–456, for the discrete truncation argument; the continuous limit needs its own justification, not just pointwise kernel convergence. Keep the centering correction for the permitted rectangular perturbations.
 
 ## Sources
 
-- K. Johansson, *Shape Fluctuations and Random Matrices*, Commun. Math. Phys. 209 (2000), 437–476, [DOI](https://doi.org/10.1007/s002200050027), §1, Theorem 1.6 and Eq. (1.22), pp. 442–443, for the fixed-aspect limit with perturbations; Eq. (1.17), p. 441, for $H$; and Eqs. (1.8)–(1.9), pp. 439–440, for $F=F_2$.
+- K. Johansson, *Shape Fluctuations and Random Matrices*, Commun. Math. Phys. 209 (2000), 437–476, [DOI](https://doi.org/10.1007/s002200050027), §1, Theorem 1.6 and Eq. (1.22), pp. 442–443, for the fixed-aspect limit with perturbations; Eq. (1.17), p. 441, for $H$; and Eqs. (1.8)–(1.9), pp. 439–440, for $F=F_2$. The proof on p. 443 refers to Lemma 3.1, pp. 454–456, including the determinant bound (3.10) and truncation estimates.

@@ -12,12 +12,13 @@ This is the asymptotic mean of the uncentered time, not convergence of any momen
 
 - [Rate-one exponential last-passage time](rate-one-exponential-last-passage-time.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): expectation.
+- [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Finite exponential last-passage law and the Laguerre ensemble](exponential-last-passage-laguerre-law.md)
+- [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): the nonnegative first moment, with power one.
 
 ## Expansion
 
