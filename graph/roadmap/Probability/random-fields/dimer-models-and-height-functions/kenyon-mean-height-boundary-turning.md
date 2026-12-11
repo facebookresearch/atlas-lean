@@ -1,6 +1,6 @@
 # Limiting mean domino height from boundary turning
 
-Let $U\subset\mathbb C$ be a bounded smooth Jordan domain and $d_0\in\partial U$. Use simply connected Temperleyan approximants $P_\varepsilon$ of mesh $\varepsilon\downarrow0$: the corner squares of the original polyomino have type $B_1$ (square-centre parity $(0,1)$), the removed outer boundary square of that type is within $O(\varepsilon)$ of $d_0$, and the approximation follows the directed tangent and local straight-boundary conventions of §5.3. The tilings are uniform and the heights on square corners use the integer Thurston normalization. In the flat-reference setup of §6.2, fix the height to zero at the reference corner $b^\varepsilon$ within $O(\varepsilon)$ of $b\in\partial U\setminus\{d_0\}$. The lattice boundary is horizontal near $b$ with the interior above it, and $b^\varepsilon$ and the observation corner $z^\varepsilon$ are lower-left corners of squares of type $B_1$.
+Let $U\subset\mathbb C$ be a bounded smooth Jordan domain and $d_0\in\partial U$. Use simply connected Temperleyan approximants $P_\varepsilon$ of mesh $\varepsilon\downarrow0$: the corner squares of the original polyomino have type $B_1$ (square-centre parity $(0,1)$), the removed outer boundary square of that type is within $O(\varepsilon)$ of $d_0$, and the approximation follows the directed tangent and local straight-boundary conventions of §5.3. The tilings are uniform, and $h_\varepsilon$ denotes the integer Thurston height on square corners. In the flat-reference setup of §6.2, fix the height to zero at the reference corner $b^\varepsilon$ within $O(\varepsilon)$ of $b\in\partial U\setminus\{d_0\}$. Fix a reference radius $\delta>0$ independent of the mesh. For all sufficiently small $\varepsilon$, the lattice boundary is horizontal in the $\delta$-neighborhood of $b$, with the interior above it. Both $b^\varepsilon$ and the observation corner $z^\varepsilon$ are lower-left corners of squares of type $B_1$.
 
 For the marked Jordan domain $(U,d_0)$, let $F_0,F_1$ be Kenyon’s normalized kernels of §5.3. Write
 
@@ -29,7 +29,7 @@ The integral is along an interior curve from the reference boundary point, taken
 
 ## Expansion
 
-State and link the flat-boundary contribution for an outer reference corner and the integral of the regular diagonal of $F_+=F_0+F_1$, as computed in §6.2, pp. 788–790. The regular diagonal uses the pole-subtracted form of Theorem 13, not just convergence of the inverse matrix at distinct interior points. State the transformation of that regular part under a conformal map from §6.2, pp. 789–790, and the resulting boundary-value identification of Theorem 23.
+State and link the flat-boundary contribution for an outer reference corner, using the §6.2 lattice path with straight segments of lengths that are even multiples of $\varepsilon$ and an initial straight north-going segment of length at least $c\delta$ for a constant $c>0$ independent of the mesh. State and link the integral of the regular diagonal of $F_+=F_0+F_1$, as computed in §6.2, pp. 788–790. The regular diagonal uses the pole-subtracted form of Theorem 13, not just convergence of the inverse matrix at distinct interior points. State the transformation of that regular part under a conformal map from §6.2, pp. 789–790, and the resulting boundary-value identification of Theorem 23.
 
 ## Sources
 
