@@ -11,7 +11,7 @@ No algorithm decides, given a context-free grammar $G$ over a finite nonempty al
 ## Proof depends on
 
 - [Undecidability of piecewise testability in full trios containing $L_{ab}$](piecewise-testability-in-full-trios/undecidability-in-full-trios.md)
-- [Rational transductions preserve regular and context-free languages](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-transductions-preserve-regular-and-context-free.md)
+- [Context-free languages form a full trio](context-free-languages-form-a-full-trio.md)
 - [The language $a^n b^n$ is context-free](../../context-free-languages/closure-and-pumping/non-closure-of-context-free-languages/eq-pow-lang-is-context-free.md)
 
 ## Proof

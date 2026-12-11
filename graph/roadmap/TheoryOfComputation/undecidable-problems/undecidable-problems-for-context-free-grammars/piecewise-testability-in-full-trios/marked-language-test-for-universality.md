@@ -18,6 +18,7 @@ belongs to the same trio and is piecewise testable over $A\cup\{\#\}$ if and onl
 
 - [Effective union in a generated full trio](union-in-a-generated-full-trio.md)
 - [Piecewise testable languages are closed under right quotients by words](right-quotients-of-piecewise-testable-languages.md)
+- [The language of words with exactly one marker is piecewise testable](language-with-exactly-one-marker.md)
 
 ## Proof
 

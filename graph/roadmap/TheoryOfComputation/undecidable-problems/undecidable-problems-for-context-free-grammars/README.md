@@ -20,6 +20,7 @@
 - [Inclusion of context-free languages is not recognizable](exists-not-tm2-recognizable-language-le.md)
 - [Density of lexicographic orders of context-free languages is undecidable](density-of-lexicographic-orders-of-cfls-is.md)
 - [Piecewise testability of context-free languages is undecidable](undecidability-of-piecewise-testability-for-grammars.md)
+- [Context-free languages form a full trio](context-free-languages-form-a-full-trio.md)
 - [Piecewise testability in full trios](piecewise-testability-in-full-trios/README.md)
 - [The pumping problem for context-free grammars is Π⁰₁-complete](the-pumping-problem-for-context-free-grammars.md)
 - [Whether a context-free language is an XML-language is undecidable](being-an-xml-language-is-undecidable-for-cfls.md)
