@@ -55,8 +55,11 @@ Sources: Bordewich et al., arXiv:2005.07357, §1; zero padding is an encoding co
 Sources: Bordewich et al., arXiv:2005.07357, §1. -/
   bijective : Function.Bijective (fun x (i : Fin h) => bit x i)
 
-/-- For a balanced tree and labels `x,y,z`, the paths display `xy|z` when, at their first
-nonconstant coordinate below the height, `x` and `y` go together and `z` goes the other way.
+/-- At the first coordinate below the height where the three paths do not all agree, this
+address test asks whether `x` and `y` go together and `z` goes the other way. It does not
+require distinct labels: for example, it can hold when `x = y ≠ z`. Only for three pairwise
+distinct labels does it mean that the tree displays the rooted triple `xy|z`; `Agrees`
+imposes this distinctness condition.
 Sources: Bordewich et al., arXiv:2005.07357, §§1–2 (restrictions and rooted triples). -/
 def Displays {X : Type*} {h : ℕ} (S : BalancedTree X h) (x y z : X) : Prop :=
   ∃ i < h, (∀ j < i, S.bit x j = S.bit y j ∧ S.bit x j = S.bit z j) ∧

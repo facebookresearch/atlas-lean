@@ -33,6 +33,9 @@ private def cherry : BalancedTree Bool 1 where
       have hi : i = 0 := Subsingleton.elim _ _
       simp [hi]
 
+-- Repeating a label can pass the address test; this is not a three-leaf rooted triple.
+example : Displays cherry false false true := ⟨0, by decide, by simp, rfl, by decide⟩
+
 example : Displays (graft cherry cherry) (false, false) (false, true) (true, false) :=
   ⟨0, by decide, by simp, rfl, by decide⟩
 
