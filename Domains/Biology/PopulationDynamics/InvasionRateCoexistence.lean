@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Kernel.Invariance
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Topology.Sion
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -115,10 +116,9 @@ theorem invasionRate_mixture {n m k : ℕ} (h : Fin n → State n m → ℝ)
   rw [integral_finsetSum_measure (fun j _ => (hint j).smul_measure (by simp))]
   simp only [integral_smul_measure, ENNReal.coe_toReal, smul_eq_mul]
 
-/-- The mean drift of the negative weighted log densities is the negative weighted sum of
-invasion rates: integrate `−∑ᵢ pᵢ hᵢ` where `hᵢ` is the Itô-corrected per-capita drift. This
-identity holds for all real species weights and any measure under which every `hᵢ` is integrable.
-It concerns the logarithm, not the generator of the exponential Lyapunov function.
+/-- If the rate functions `hᵢ` are integrable under `μ`, then for any real weights `pᵢ` the
+integral of `−∑ᵢ pᵢ hᵢ` is `−∑ᵢ pᵢ λᵢ(μ)`, where `λᵢ(μ) = ∫ hᵢ dμ`. This identity applies in
+particular to Itô-corrected per-capita rates; it does not require any process with those rates.
 
 Sources: Hening and Li, arXiv:2003.04398v2, introduction and (2.3), (3.3), (4.3);
 weighted identity derived here. -/
@@ -152,12 +152,8 @@ theorem generator_neg_weighted_log {n m : ℕ} (f g : Fin n → State n m → �
   field_simp
   ring
 
-private noncomputable def payoff {n : ℕ} (r : Fin n → ℝ) : (Fin n → ℝ) →ₗ[ℝ] ℝ where
-  toFun p := r ⬝ᵥ p
-  map_add' _ _ := dotProduct_add _ _ _
-  map_smul' _ _ := dotProduct_smul _ _ _
-
-private theorem continuous_payoff {n : ℕ} (r : Fin n → ℝ) : Continuous (payoff r) := by
+private theorem continuous_dotProduct_right {n : ℕ} (r : Fin n → ℝ) :
+    Continuous (dotProductBilin ℝ ℝ r) := by
   change Continuous fun p : Fin n → ℝ => ∑ i, r i * p i
   fun_prop
 
@@ -177,32 +173,35 @@ theorem invasion_criterion_iff_weighted {n : ℕ} {C : Set (Fin n → ℝ)}
   · intro hinv
     let W : Set (Fin n → ℝ) := Icc 0 1
     have hW : Convex ℝ W := convex_Icc _ _
-    have swap (q : Fin n → ℝ) : (fun x : Fin n → ℝ => x ⬝ᵥ q) = (payoff q : _ → ℝ) :=
+    have swap (q : Fin n → ℝ) :
+        (fun x : Fin n → ℝ => x ⬝ᵥ q) = (dotProductBilin ℝ ℝ q : _ → ℝ) :=
       funext fun x => dotProduct_comm x q
     obtain ⟨r, hr, p, hp, hs⟩ := Sion.exists_isSaddlePointOn
       (f := fun r p : Fin n → ℝ => r ⬝ᵥ p) hne hconv hcompact
-      (fun q _ => (swap q).symm ▸ (continuous_payoff q).continuousOn.lowerSemicontinuousOn)
-      (fun q _ => (swap q).symm ▸ ((payoff q).convexOn hconv).quasiconvexOn)
+      (fun q _ => (swap q).symm ▸
+        (continuous_dotProduct_right q).continuousOn.lowerSemicontinuousOn)
+      (fun q _ => (swap q).symm ▸ ((dotProductBilin ℝ ℝ q).convexOn hconv).quasiconvexOn)
       hW (show W.Nonempty from ⟨0, le_rfl, zero_le_one⟩) isCompact_Icc
-      (fun v _ => (continuous_payoff v).continuousOn.upperSemicontinuousOn)
-      (fun v _ => ((payoff v).concaveOn hW).quasiconcaveOn)
+      (fun v _ => (continuous_dotProduct_right v).continuousOn.upperSemicontinuousOn)
+      (fun v _ => ((dotProductBilin ℝ ℝ v).concaveOn hW).quasiconcaveOn)
     obtain ⟨i, hi⟩ := hinv r hr
     have he : Pi.single i (1 : ℝ) ∈ W := by
       constructor <;> intro j <;> by_cases hij : j = i <;> simp [hij]
     have hmin (v) (hv : v ∈ C) : r i ≤ v ⬝ᵥ p := by
       simpa only [dotProduct_single_one] using hs v hv _ he
-    obtain ⟨u, _, hu⟩ := hcompact.exists_isMinOn hne (continuous_payoff (fun _ => 1)).continuousOn
-    let a := (|payoff (fun _ => 1) u| + 1) / r i
+    obtain ⟨u, _, hu⟩ := hcompact.exists_isMinOn hne
+      (continuous_dotProduct_right (1 : Fin n → ℝ)).continuousOn
+    let a := (|(1 : Fin n → ℝ) ⬝ᵥ u| + 1) / r i
     have ha : 0 < a := div_pos (by positivity) hi
     refine ⟨fun j => a * p j + 1, fun j => by linarith [mul_nonneg ha.le (hp.1 j)],
       fun v hv => ?_⟩
     have hscale := mul_le_mul_of_nonneg_left (hmin v hv) ha.le
-    have heq : a * r i = |payoff (fun _ => 1) u| + 1 := div_mul_cancel₀ _ hi.ne'
+    have heq : a * r i = |(1 : Fin n → ℝ) ⬝ᵥ u| + 1 := div_mul_cancel₀ _ hi.ne'
     rw [heq, dotProduct_comm v p] at hscale
     change 1 ≤ (a • p + 1) ⬝ᵥ v
     rw [add_dotProduct, smul_dotProduct, smul_eq_mul]
-    have hsum : payoff (fun _ => 1) u ≤ (1 : Fin n → ℝ) ⬝ᵥ v := hu hv
-    linarith [neg_abs_le (payoff (fun _ => 1) u)]
+    have hsum : (1 : Fin n → ℝ) ⬝ᵥ u ≤ (1 : Fin n → ℝ) ⬝ᵥ v := hu hv
+    linarith [neg_abs_le ((1 : Fin n → ℝ) ⬝ᵥ u)]
   · rintro ⟨p, hp, h⟩ r hr
     by_contra! hn
     have hnon : p ⬝ᵥ r ≤ 0 :=
@@ -229,13 +228,14 @@ theorem convex_boundary_rates {n m : ℕ} (K : ℝ≥0 → Kernel (State n m) (S
   simp only [integral_smul_measure, ENNReal.coe_toReal, smul_eq_mul]
   rfl
 
-/-- Suppose the vectors of integrated log-growth rates of **all** invariant boundary probabilities
-form a nonempty compact set, and all the species' log drifts are integrable under each
-such law. If every such law has a positive invasion rate, then a single positive species weighting
-makes the expected negative log drift at most `−1` for every boundary law.
+/-- Suppose `K` has an invariant boundary probability, each real rate function `hᵢ` is
+integrable under every such probability, and the set of their integrated rate vectors is compact.
+If for each boundary law `μ` at least one `∫ hᵢ dμ` is positive, then there are common positive
+weights `pᵢ` such that `∫ (−∑ᵢ pᵢ hᵢ) dμ ≤ −1` for every such `μ`. This bounds an integral of
+the specified functions: `K` selects the boundary laws but is not assumed to have `h` as a drift.
 
 Sources: Hening and Li, arXiv:2003.04398v2, introduction and (2.3), (3.3), (4.3);
-quantitative weighted-drift consequence derived here. -/
+uniform bound on the integrated rates derived here. -/
 theorem exists_uniform_boundary_drift {n m : ℕ} (K : ℝ≥0 → Kernel (State n m) (State n m))
     (h : Fin n → State n m → ℝ) (hne : ∃ μ, IsBoundaryLaw K μ)
     (hcompact : IsCompact (invasionRate h '' {μ | IsBoundaryLaw K μ}))
@@ -261,8 +261,10 @@ derived here. -/
 theorem two_species_mutual_invasion {o a b : Fin 2 → ℝ}
     (ho : ∀ i, 0 < o i) (ha : a 0 = 0 ∧ 0 < a 1) (hb : 0 < b 0 ∧ b 1 = 0) :
     ∀ v ∈ convexHull ℝ ({o, a, b} : Set (Fin 2 → ℝ)), ∃ i, 0 < v i := by
-  let L := payoff (fun _ : Fin 2 => 1)
-  have hL (v : Fin 2 → ℝ) : L v = v 0 + v 1 := by simp [L, payoff, dotProduct, Fin.sum_univ_two]
+  let L := dotProductBilin ℝ ℝ (1 : Fin 2 → ℝ)
+  have hL (v : Fin 2 → ℝ) : L v = v 0 + v 1 := by
+    change (∑ i : Fin 2, 1 * v i) = _
+    simp [Fin.sum_univ_two]
   have hsub : ({o, a, b} : Set (Fin 2 → ℝ)) ⊆ L ⁻¹' Ioi 0 := by
     intro v hv
     change 0 < L v
