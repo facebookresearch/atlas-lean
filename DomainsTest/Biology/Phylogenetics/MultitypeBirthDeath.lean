@@ -21,7 +21,8 @@ private def twoTypes : Rates (Fin 2) where
   death := fun _ => 1
   sampling := fun _ => 3
   migration i j := if i = 0 ∧ j = 1 then 4 else 0
-  migration_self i := if_neg (fun h => (zero_ne_one : (0 : Fin 2) ≠ 1) (h.1.symm.trans h.2))
+  migration_self i := ite_eq_right (fun h : i = 0 ∧ i = 1 =>
+    (zero_ne_one : (0 : Fin 2) ≠ 1) (h.1.symm.trans h.2))
 
 -- At a mixed corner of the unit square, migration out of type zero is positive.
 example : twoTypes.noSampleField (fun i => if i = 0 then 0 else 1) 0 = 5 := by
