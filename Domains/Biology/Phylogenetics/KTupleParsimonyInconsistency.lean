@@ -172,6 +172,132 @@ theorem ae_eventually_wrong {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 section FiveTaxa
 
+/-- For a decidable alphabet and five observed states, compute the unit-cost Fitch count on
+`ab|c|de` (cherries `a,b` and `d,e`, central leaf `c`). Each index is in `Fin 5`; for a binary
+tree on all five taxa they are distinct.
+
+Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, §1.1.1, equation (1), and Table 1. -/
+def fiveLeafCost {A : Type*} [DecidableEq A] (a b c d e : Fin 5) (s : Fin 5 → A) : ℕ :=
+  (fitch s (node unitCost (node unitCost (leaf a) unitCost (leaf b)) unitCost
+    (node unitCost (leaf c) unitCost (node unitCost (leaf d) unitCost (leaf e))))).2
+
+/-- For `r` states and an assignment `s` to all eight vertices of `12|3|45`, multiply the uniform
+root weight `1/r` by the seven edge transition weights. A change to any specified other state
+has weight `p` on edges to leaves 1 and 4 and `q` elsewhere, with diagonal weight `1−(r−1)t` at
+rate `t`. Internal vertices 5, 6 and 7 (zero-based) are the left, central and right vertices.
+These are probabilities for `r > 0` and `p,q ∈ [0,1/r]`; the expression also accepts real weights.
+
+Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, §1.1.1 and Figure 6. -/
+noncomputable def fiveSiteWeight (r : ℕ) (p q : ℝ) (s : Fin 8 → Fin r) : ℝ :=
+  let edge (t : ℝ) (u v : Fin 8) := if s u = s v then 1 - (r - 1 : ℝ) * t else t
+  (r : ℝ)⁻¹ * edge p 5 0 * edge q 5 1 * edge q 5 6 * edge q 6 2 * edge q 6 7 *
+    edge p 7 3 * edge q 7 4
+
+/-- For `r` states, length `k`, parameters `p,q`, and five leaf indices `a,b,c,d,e`, sum the
+Fitch scores of the observed words on `ab|c|de` with their product weights on the generating
+`12|3|45`, summing over all internal states as well. For `r > 0` and `p,q ∈ [0,1/r]` this is
+the expected parsimony score under independent columns of the symmetric `r`-state model.
+
+Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, equation (2), Figure 6 and Table 1. -/
+noncomputable def fiveExpected (r k : ℕ) (p q : ℝ) (a b c d e : Fin 5) : ℝ :=
+  ∑ x : Fin k → Fin 8 → Fin r, (∏ i, fiveSiteWeight r p q (x i)) *
+    fiveLeafCost a b c d e (fun j i => x i (j.castLE (by decide)))
+
+private theorem fiveExpected_continuous (r k : ℕ) (p : ℝ) (a b c d e : Fin 5) :
+    Continuous (fun q => fiveExpected r k p q a b c d e) := by
+  unfold fiveExpected
+  apply continuous_finsetSum
+  intro x _
+  apply Continuous.mul _ continuous_const
+  apply continuous_finsetProd
+  intro i _
+  unfold fiveSiteWeight
+  dsimp only
+  repeat' first | apply Continuous.mul | apply Continuous.sub | exact continuous_const |
+    exact continuous_id | split_ifs
+
+private def ShortEqual {r : ℕ} (s : Fin 8 → Fin r) : Prop :=
+  s 5 = s 1 ∧ s 5 = s 6 ∧ s 6 = s 2 ∧ s 6 = s 7 ∧ s 7 = s 4
+
+private theorem short_weight {r : ℕ} (hr : 0 < (r : ℝ)) {p : ℝ} (hp : 0 < p)
+    (hs : 0 < 1 - (r - 1 : ℝ) * p) (s : Fin 8 → Fin r) :
+    (ShortEqual s → 0 < fiveSiteWeight r p 0 s) ∧ (¬ShortEqual s → fiveSiteWeight r p 0 s = 0) := by
+  constructor
+  · rintro ⟨h₁, h₂, h₃, h₄, h₅⟩
+    simp only [fiveSiteWeight, h₁, h₂, h₃, h₄, h₅, mul_zero, sub_zero, mul_one]
+    split_ifs <;> positivity
+  · intro h
+    unfold ShortEqual at h
+    simp only [fiveSiteWeight, mul_zero, sub_zero]
+    split_ifs <;> simp_all
+
+private theorem short_cost {A : Type*} [DecidableEq A] (s : Fin 5 → A)
+    (hab : s 1 = s 2) (hbe : s 2 = s 4) :
+    (fiveLeafCost 0 1 2 3 4 s : ℝ) - fiveLeafCost 0 3 4 1 2 s =
+      (if s 0 = s 3 ∧ s 0 ≠ s 1 then 1 else 0) := by
+  by_cases h₁ : s 0 = s 1 <;> by_cases h₂ : s 0 = s 3 <;> by_cases h₃ : s 1 = s 3 <;>
+    simp_all [fiveLeafCost, fitch, Finset.Nonempty, eq_comm] <;> norm_num
+
+private theorem five_gap_at_zero {r k : ℕ} (hr : 2 ≤ r) (hk : 0 < k) {p : ℝ} (hp : 0 < p)
+    (hs : 0 < 1 - (r - 1 : ℝ) * p) :
+    fiveExpected r k p 0 0 3 4 1 2 < fiveExpected r k p 0 0 1 2 3 4 := by
+  have hr' : 0 < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
+  let leaf (x : Fin k → Fin 8 → Fin r) (j : Fin 5) (i : Fin k) := x i (j.castLE (by decide))
+  have hcost (x : Fin k → Fin 8 → Fin r) (h : ∀ i, ShortEqual (x i)) :=
+    short_cost (leaf x) (funext fun i => (h i).1.symm.trans ((h i).2.1.trans (h i).2.2.1))
+      (funext fun i => (h i).2.2.1.symm.trans ((h i).2.2.2.1.trans (h i).2.2.2.2))
+  rw [← sub_pos]
+  simp only [fiveExpected, ← sum_sub_distrib, ← mul_sub]
+  apply sum_pos'
+  · intro x _
+    by_cases h : ∀ i, ShortEqual (x i)
+    · rw [hcost x h]
+      apply mul_nonneg (prod_nonneg fun i _ => ((short_weight hr' hp hs _).1 (h i)).le)
+      split_ifs <;> norm_num
+    · obtain ⟨i, hi⟩ := not_forall.mp h
+      rw [prod_eq_zero (mem_univ i) ((short_weight hr' hp hs _).2 hi), zero_mul]
+  · let x : Fin k → Fin 8 → Fin r := fun _ j =>
+      if j = 0 ∨ j = 3 then ⟨1, by omega⟩ else ⟨0, by omega⟩
+    have he : ∀ i, ShortEqual (x i) := fun _ => by norm_num [ShortEqual, x]
+    have hne : leaf x 0 ≠ leaf x 1 := by
+      intro h
+      have := congrArg (fun f : Fin k → Fin r => (f ⟨0, hk⟩).val) h
+      norm_num [leaf, x] at this
+    refine ⟨x, mem_univ _, ?_⟩
+    rw [hcost x he, ite_eq_left (show leaf x 0 = leaf x 3 ∧ leaf x 0 ≠ leaf x 1 from ⟨rfl, hne⟩),
+      mul_one]
+    exact prod_pos fun i _ => (short_weight hr' hp hs _).1 (he i)
+
+/-- On the five-leaf generating tree `12|3|45`, for every `r ≥ 2` and `k > 0` there are interior
+symmetric-model change probabilities `0 < q < p < 1/r` (long pendant edges to leaves 1 and 4)
+for which `14|5|23` has strictly smaller expected whole-word Fitch score than the generating tree.
+In particular this holds for `r = 2,4` and `k = 2,3`. At `q = 0` the three short leaves have
+identical words and the rival gains one when the two long words agree but differ from them;
+the expected gap persists for sufficiently small positive `q`.
+
+Sources: Galla, Wicke and Fischer, arXiv:1706.05568v3, Theorems 2–3 and Figure 6 for the four
+specified cases; the generalization and continuity argument are derived here. -/
+theorem fiveTaxon_inconsistent {r k : ℕ} (hr : 2 ≤ r) (hk : 0 < k) :
+    ∃ p q : ℝ, 0 < q ∧ q < p ∧ p < 1 / (r : ℝ) ∧
+      fiveExpected r k p q 0 3 4 1 2 < fiveExpected r k p q 0 1 2 3 4 := by
+  have hr' : 0 < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
+  let p := (1 / (r : ℝ)) / 2
+  have hp : 0 < p := by dsimp [p]; positivity
+  have hp' : p < 1 / (r : ℝ) := half_lt_self (by positivity)
+  have hstay : 0 < 1 - (r - 1 : ℝ) * p := by
+    dsimp [p]
+    field_simp
+    linarith
+  have hev := (fiveExpected_continuous r k p 0 3 4 1 2).continuousAt.eventually_lt
+    (fiveExpected_continuous r k p 0 1 2 3 4).continuousAt (five_gap_at_zero hr hk hp hstay)
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
+  have hmin := lt_min hp hε
+  let q := min p ε / 2
+  have hq : 0 < q := half_pos hmin
+  have hqmin : q < min p ε := half_lt_self hmin
+  refine ⟨p, q, hq, hqmin.trans_le (min_le_left p ε), hp', hball ?_⟩
+  simpa [Real.dist_eq, abs_of_pos hq] using hqmin.trans_le (min_le_right p ε)
+
 /-- For five taxa use the symmetric binary model with uniform root on `12|3|45`, change
 probability `91/256` on pendant edges 1 and 4, and `1/10` on the other five edges. For any
 zero-based leaf labels `a,b,c,d,e` and natural `k`, sum the unit-cost Fitch score on `ab|c|de`
