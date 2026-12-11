@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Constructions.Pi
+import MathlibExt.Analysis.Integration.BoxIndicatorIntegral
 
 /-!
 # Leibniz's rule on an open rectangle
@@ -40,16 +41,12 @@ private theorem meas_slice {y : ℝ} (hy : y ∈ Ioo c d)
 private theorem cont_int (hf : ContinuousOn f.uncurry (Ioo a b ×ˢ Ioo c d))
     {M : ℝ} (hb : ∀ x ∈ Ioo a b, ∀ y ∈ Ioo c d, |f x y| ≤ M) :
     ContinuousOn (fun y => ∫ x in Ioo a b, f x y) (Ioo c d) := by
-  intro y hy
-  apply ContinuousAt.continuousWithinAt
-  apply continuousAt_of_dominated (bound := fun _ => M)
-  · filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz using meas_slice hz hf
-  · filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz
-    exact (ae_restrict_mem measurableSet_Ioo).mono (fun x hx => hb x hx z hz)
+  apply continuousOn_of_dominated (bound := fun _ => M)
+  · exact fun _ hz ↦ meas_slice hz hf
+  · exact fun z hz ↦ (ae_restrict_mem measurableSet_Ioo).mono (fun x hx ↦ hb x hx z hz)
   · exact integrableOn_const measure_Ioo_lt_top.ne
-  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-    exact (hf.comp (continuous_const.prodMk continuous_id).continuousOn
-      (fun _ hz => ⟨hx, hz⟩)).continuousAt (isOpen_Ioo.mem_nhds hy)
+  · exact (ae_restrict_mem measurableSet_Ioo).mono fun x hx ↦
+      hf.comp (continuous_const.prodMk continuous_id).continuousOn (fun _ hz ↦ ⟨hx, hz⟩)
 
 /-- **Continuous differentiability of the integral on an open rectangle.**
 Suppose $f$ and $p$ are bounded and continuous on $(a,b)\times(c,d)$ with $a<b$, and for every
@@ -101,33 +98,24 @@ theorem hasIntegral_open_slice (hab : a < b) {u : ℝ → ℝ} (hu : ContinuousO
       IntegrationParams.Riemann (fun z => (Ioo a b).indicator u (z 0)) BoxAdditiveMap.volume
       (∫ x in a..b, u x) := by
   let e := MeasurableEquiv.funUnique (Fin 1) ℝ
-  let g := (Ioo a b).indicator u
-  have he : e ⁻¹' Ioc a b = (seg a b hab : Set (Fin 1 → ℝ)) := by
-    ext z; change z 0 ∈ Ioc a b ↔ ∀ i : Fin 1, z i ∈ Ioc a b
-    exact ⟨fun h i => Subsingleton.elim i 0 ▸ h, fun h => h 0⟩
-  have hme := volume_preserving_funUnique (Fin 1) ℝ
-  have hI := hme.setIntegral_preimage_emb e.measurableEmbedding g (Ioc a b)
-  change (∫ z in e ⁻¹' Ioc a b, g (z 0)) = _ at hI
-  rw [he] at hI
-  have heq : (∫ x in Ioc a b, g x) = ∫ x in a..b, u x := by
-    rw [intervalIntegral.integral_of_le hab.le, integral_Ioc_eq_integral_Ioo,
-      integral_Ioc_eq_integral_Ioo]; exact setIntegral_congr_fun measurableSet_Ioo
-        (fun x hx => indicator_of_mem hx u)
-  rw [← heq, ← hI]
-  unfold BoxAdditiveMap.volume
-  apply AEContinuous.hasBoxIntegral
-  · refine ⟨max 0 M, fun z _ => ?_⟩
-    by_cases hz : z 0 ∈ Ioo a b
-    · simpa [g, hz, Real.norm_eq_abs] using (hb _ hz).trans (le_max_right 0 M)
-    · simp [hz]
-  · have hgc : ∀ᵐ x ∂(volume : Measure ℝ), ContinuousAt g x := by
-      filter_upwards [volume.ae_ne a, volume.ae_ne b] with x hxa hxb
-      apply ContinuousOn.continuousAt_indicator _ _
-      · simpa [isOpen_Ioo.interior_eq] using hu
-      · rw [isOpen_Ioo.frontier_eq, closure_Ioo hab.ne]; intro hx
-        exact hx.2 ⟨lt_of_le_of_ne hx.1.1 (Ne.symm hxa), lt_of_le_of_ne hx.1.2 hxb⟩
-    filter_upwards [hme.quasiMeasurePreserving.ae hgc] with z hz
-    exact hz.comp (continuous_apply 0).continuousAt
+  let K := e ⁻¹' Ioo a b
+  have hK : MeasurableSet K := e.measurable measurableSet_Ioo
+  have sub : K ⊆ Box.Icc (seg a b hab) := by
+    intro z hz
+    change z 0 ∈ Ioo a b at hz
+    exact ⟨fun i ↦ Subsingleton.elim i 0 ▸ hz.1.le, fun i ↦ Subsingleton.elim i 0 ▸ hz.2.le⟩
+  have hi := (volume_preserving_funUnique (Fin 1) ℝ).setIntegral_preimage_emb
+    e.measurableEmbedding u (Ioo a b)
+  rw [intervalIntegral.integral_of_le hab.le, integral_Ioc_eq_integral_Ioo, ← hi]
+  change HasIntegral (seg a b hab) IntegrationParams.Riemann (K.indicator (u ∘ e))
+    BoxAdditiveMap.volume _
+  apply BoxIntegral.hasIntegral_indicator_of_aeContinuous hK sub ⟨M, fun z hz ↦ hb _ hz⟩
+  have hgc : ∀ᵐ x ∂(volume : Measure ℝ), ContinuousAt ((Ioo a b).indicator u) x := by
+    filter_upwards [volume.ae_ne a, volume.ae_ne b] with x ha hb
+    exact ContinuousOn.continuousAt_indicator (by simpa [isOpen_Ioo.interior_eq] using hu)
+      (by simp [frontier_Ioo hab, ha, hb])
+  filter_upwards [(volume_preserving_funUnique (Fin 1) ℝ).quasiMeasurePreserving.ae hgc] with z hz
+  exact hz.comp (continuous_apply 0).continuousAt
 
 /-- **Leibniz's rule for tagged Riemann integrals on an open rectangle.**
 Suppose $a<b$, $f$ and its parameter derivative $p$ are bounded and continuous on

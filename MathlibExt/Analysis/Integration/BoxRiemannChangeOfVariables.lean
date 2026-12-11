@@ -11,6 +11,7 @@ public import Mathlib.Analysis.BoxIntegral.Integrability
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import MathlibExt.Analysis.Integration.BoxIndicatorIntegral
 
 /-!
 # Pulling back Riemann integrands under a regular substitution
@@ -59,23 +60,6 @@ private theorem ae_cont_indicator_of_closed {K : Set E} (hK : IsClosed K)
   · apply (continuousAt_const (y := (0 : ℝ))).congr_of_eventuallyEq
     filter_upwards [hK.isOpen_compl.mem_nhds hxK] with y hy using indicator_of_notMem hy f
 
-private theorem indicator_box_integral {K : Set E} (hK : MeasurableSet K) {I : Box (Fin n)}
-    (hsub : K ⊆ Box.Icc I) {f : E → ℝ} (hbd : ∃ C : ℝ, ∀ x ∈ K, ‖f x‖ ≤ C)
-    (hae : ∀ᵐ x ∂volume, ContinuousAt (K.indicator f) x) :
-    HasIntegral I IntegrationParams.Riemann (K.indicator f) BoxAdditiveMap.volume
-      (∫ x in K, f x) := by
-  obtain ⟨C, hC⟩ := hbd
-  have hi := AEContinuous.hasBoxIntegral (I := I) (volume : Measure E) (f := K.indicator f)
-    (show ∃ C' : ℝ, ∀ x ∈ Box.Icc I, ‖K.indicator f x‖ ≤ C' from ⟨max 0 C, by
-      intro x _; by_cases hx : x ∈ K
-      · simpa only [indicator_of_mem hx] using (hC x hx).trans (le_max_right 0 C)
-      · simp [indicator_of_notMem hx]⟩) hae IntegrationParams.Riemann
-  have eq_int : (∫ x in I, K.indicator f x) = ∫ x in K, f x := by
-    rw [setIntegral_congr_set I.coe_ae_eq_Icc, integral_indicator hK,
-      Measure.restrict_restrict_of_subset hsub]
-  rw [← eq_int]
-  exact hi
-
 private theorem pullback_ae_continuous {K : Set E} (hK : IsCompact K)
     {g : E → E} {A : E → E →L[ℝ] E} (hA : ∀ x ∈ K, HasFDerivWithinAt g (A x) K x)
     (hi : InjOn g K) (hn : ∀ x ∈ K, (A x).det ≠ 0) {f : E → ℝ}
@@ -109,7 +93,8 @@ theorem hasIntegral_riemann_pullback_of_regular {K : Set E} (hK : IsCompact K)
     HasIntegral I IntegrationParams.Riemann (K.indicator (fun x => f (g x))) BoxAdditiveMap.volume
       (∫ x in K, f (g x)) := by
   obtain ⟨C, hC⟩ := hb
-  exact indicator_box_integral hK.measurableSet hsub ⟨C, fun x hx => hC _ ⟨x, hx, rfl⟩⟩
+  exact hasIntegral_indicator_of_aeContinuous hK.measurableSet hsub
+    ⟨C, fun x hx => hC _ ⟨x, hx, rfl⟩⟩
     (ae_cont_indicator_of_closed hK.isClosed hfr (pullback_ae_continuous hK hA hi hn hc))
 
 /-- **Change of variables for tagged Riemann integrals.**
@@ -137,11 +122,11 @@ theorem hasIntegral_riemann_substitution_of_regular {K : Set E} (hK : IsCompact 
       BoxAdditiveMap.volume (integral J IntegrationParams.Riemann ((g '' K).indicator f)
         BoxAdditiveMap.volume) := by
   have hT := hK.image_of_continuousOn (fun x hx => (hA x hx).continuousWithinAt)
-  rw [(indicator_box_integral hT.measurableSet hJ hb hc).integral_eq,
+  rw [(hasIntegral_indicator_of_aeContinuous hT.measurableSet hJ hb hc).integral_eq,
     integral_image_eq_integral_abs_det_fderiv_smul volume hK.measurableSet hA hi]
   obtain ⟨C, hC⟩ := hb
   obtain ⟨D, hD⟩ := hK.exists_bound_of_continuousOn hcont.abs
-  apply indicator_box_integral hK.measurableSet hI
+  apply hasIntegral_indicator_of_aeContinuous hK.measurableSet hI
   · exact ⟨D * max C 0, fun x hx => by
       rw [norm_mul]
       exact mul_le_mul (hD x hx) ((hC _ ⟨x, hx, rfl⟩).trans (le_max_left ..)) (norm_nonneg _) (by
