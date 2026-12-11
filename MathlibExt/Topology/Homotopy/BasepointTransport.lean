@@ -200,10 +200,11 @@ theorem forget_eq_iff {a b : Cl(z, x)} : forget a = forget b ↔ ∃ q, along hz
   · rintro ⟨q, hq⟩; obtain ⟨H, _⟩ := (along_eq_iff hz q g f).mp hq
     exact Quotient.sound (show f.val.Homotopic g.val from ⟨H.symm⟩)
 
-/-- **Free homotopy classes are orbits of based homotopy classes.** For path-connected $X$,
-forgetting basepoints induces a bijection from the orbits of based maps $(Z,z)\to(X,x)$ under
-basepoint transport to the free homotopy classes of maps $Z\to X$. The domain basepoint
-must have the homotopy extension property.
+/-- **Free homotopy classes are orbits of based homotopy classes.**
+Suppose the inclusion of the marked point $z$ in $Z$ has the homotopy extension property,
+and let $(X,x)$ be path-connected. Forgetting basepoints induces a bijection from the
+$\pi_1(X,x)$-orbits of based homotopy classes of maps $(Z,z)\to(X,x)$ to the free homotopy
+classes of maps $Z\to X$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.A, Proposition 4A.2, p. 422, for a CW domain with basepoint a vertex.
@@ -246,7 +247,8 @@ has the homotopy extension property. The two unit laws need only hold by based h
 no associativity or inverses are required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.A, Example 4A.3, p. 422. -/
+online edition, §4.A, Example 4A.3, p. 422, for a CW domain marked at a vertex.
+Here homotopy extension at the marked point suffices. -/
 theorem along_hSpace [HSpace X] (q : FundamentalGroup X (HSpace.e : X))
     (a : Cl(z, (HSpace.e : X))) : along hz q a = a := by
   induction a using Quotient.inductionOn with | h f => ?_
