@@ -20,7 +20,27 @@ convention. The diagonal calculation checks the Bernoulli variance at complete o
 
 @[expose] public section
 
-open Phylogenetics.Metal Real
+open Phylogenetics.Metal Real MeasureTheory
+open MathlibExt.Biology.Phylogenetics.JukesCantor
+
+-- With zero path lengths, a single constant column gives the correct joint law even for
+-- overlapping or repeated pairs. Exercise the decomposition at positive locus and site counts.
+private noncomputable def constantSite : SiteModel Bool Unit Unit (Measure.dirac ()) 1 where
+  base := fun _ _ ↦ 0
+  measurable_base := fun _ ↦ measurable_const
+  path := fun _ _ ↦ 0
+  overlap := fun _ _ _ ↦ 0
+  overlap_le := by simp
+  single := by simp [agreement, jcProb_zero]
+  joint := by simp [agreement, jcProb_zero, Fin.sum_univ_four]
+
+example {m K : ℕ} (hm : 0 < m) (hK : 0 < K) (p q : Bool × Bool) :
+    ProbabilityTheory.covariance
+      (fun z ↦ distance p (fun (i : Fin m) (j : Fin K) ↦ constantSite.base ((z i).1, (z i).2 j)))
+      (fun z ↦ distance q (fun i j ↦ constantSite.base ((z i).1, (z i).2 j)))
+      (Measure.pi (fun _ ↦ (Measure.dirac ()).prod (Measure.pi (fun _ ↦ Measure.dirac ())))) = 0 := by
+  rw [covariance_distance (Measure.dirac ()) constantSite hm hK p q]
+  simp [constantSite, ProbabilityTheory.covariance]
 
 example : distance (false, true) (fun (i j : Fin 2) b ↦
     if b && (i == 0) && (j == 1) then 1 else 0) = 1 / 4 := by

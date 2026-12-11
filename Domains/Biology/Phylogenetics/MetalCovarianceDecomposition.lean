@@ -57,7 +57,8 @@ def distance {L : Type*} {m K : ℕ} (p : L × L) (χ : Fin m → Fin K → L �
   (∑ i, (∑ j, (1 - agreement p (χ i j))) / K) / m
 
 /-- A one-site Jukes–Cantor experiment at nonnegative rate `μ`, with genealogy `t : T`,
-site randomness `u : U` of probability law `Q`, measurable leaf bases, nonnegative path
+site randomness `u : U` of measure `Q` (a probability law in the theorems), measurable
+leaf bases, nonnegative path
 lengths `g` and shared lengths `δ`. Conditional on `t`, two bases agree with the diagonal JC
 probability for their path. Two pairs both agree with probability `∑ₖ J(δ,k) J(g₁-δ,k)
 J(g₂-δ,k)`, where `J(s,k)` is the JC transition from zero to `k` along length `s`:
@@ -66,19 +67,26 @@ nonzero increments have equal probability. The overlap is at most each path leng
 Sources: Aliatimis et al. (2026), Appendix A, equations (A21)–(A26). -/
 structure SiteModel (L T U : Type*) [MeasurableSpace T] [MeasurableSpace U]
     (Q : Measure U) (μ : ℝ≥0) where
-  /-- Nucleotide at each leaf for one tree and one site draw. -/
+  /-- Nucleotide at each leaf for one tree and one site draw.
+  Sources: Aliatimis et al. (2026), § “Gene tree reconstruction from base sequences”. -/
   base : T × U → L → Fin 4
-  /-- Each observed base is measurable. -/
+  /-- Each observed base is measurable.
+  Sources: Aliatimis et al. (2026), § “Gene tree reconstruction from base sequences”. -/
   measurable_base : ∀ a, Measurable (fun z ↦ base z a)
-  /-- Gene-tree path length between the leaves in a pair. -/
+  /-- Gene-tree path length between the leaves in a pair.
+  Sources: Aliatimis et al. (2026), equation (3). -/
   path : L × L → T → ℝ≥0
-  /-- Shared length of two paths. -/
+  /-- Shared length of two paths.
+  Sources: Aliatimis et al. (2026), Proposition 3. -/
   overlap : L × L → L × L → T → ℝ≥0
-  /-- The common segment lies in both paths. -/
+  /-- The common segment lies in both paths.
+  Sources: Aliatimis et al. (2026), Proposition 3. -/
   overlap_le : ∀ p q t, overlap p q t ≤ min (path p t) (path q t)
-  /-- Fixed-tree marginal probability that the two ends of a path agree. -/
+  /-- Fixed-tree marginal probability that the two ends of a path agree.
+  Sources: Aliatimis et al. (2026), equation (A22). -/
   single : ∀ p t, (∫ u, agreement p (base (t, u)) ∂Q) = jcProb (3 * μ / 4) (path p t) 0 0
-  /-- Fixed-tree joint agreement, conditioning on the four possible shared increments. -/
+  /-- Fixed-tree joint agreement, conditioning on the four possible shared increments.
+  Sources: Aliatimis et al. (2026), equations (A23)–(A26). -/
   joint : ∀ p q t, (∫ u, agreement p (base (t, u)) * agreement q (base (t, u)) ∂Q) =
     ∑ k : Fin 4, jcProb (3 * μ / 4) (overlap p q t) 0 k *
       jcProb (3 * μ / 4) ((path p t : ℝ) - overlap p q t) 0 k *
@@ -153,36 +161,47 @@ private lemma shared_algebra (r x y d : ℝ) :
   simp only [Real.exp_add, Real.exp_neg (r * d)]
   field_simp [Real.exp_ne_zero] <;> ring
 
-variable {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
-  {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}
+private def hit {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (M : SiteModel L T U Q μ) (p : L × L) (z : T × U) : ℝ := agreement p (M.base z)
 
-private def hit (M : SiteModel L T U Q μ) (p : L × L) (z : T × U) : ℝ := agreement p (M.base z)
-
-private lemma hit_meas (M : SiteModel L T U Q μ) (p : L × L) : Measurable (hit M p) :=
+private lemma hit_meas {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (M : SiteModel L T U Q μ) (p : L × L) : Measurable (hit M p) :=
   Measurable.ite (measurableSet_eq_fun (M.measurable_base _) (M.measurable_base _))
     measurable_const measurable_const
 
-private lemma hit_lp {S : Type*} [MeasurableSpace S] (R : Measure S) [IsFiniteMeasure R]
+private lemma hit_lp {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    {S : Type*} [MeasurableSpace S] (R : Measure S) [IsFiniteMeasure R]
     (M : SiteModel L T U Q μ) (p : L × L) {f : S → T × U} (hf : Measurable f) :
     MemLp (fun u ↦ hit M p (f u)) 2 R := by
   apply MemLp.of_bound ((hit_meas M p).comp hf).aestronglyMeasurable 1
   filter_upwards with s
-  unfold hit agreement
+  change ‖if M.base (f s) p.1 = M.base (f s) p.2 then (1 : ℝ) else 0‖ ≤ 1
   split <;> norm_num
 
-private lemma miss_meas (M : SiteModel L T U Q μ) (p : L × L) :
+private lemma miss_meas {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (M : SiteModel L T U Q μ) (p : L × L) :
     Measurable (fun z ↦ 1 - hit M p z) := measurable_const.sub (hit_meas M p)
 
-private lemma miss_lp {S : Type*} [MeasurableSpace S] (R : Measure S) [IsFiniteMeasure R]
+private lemma miss_lp {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    {S : Type*} [MeasurableSpace S] (R : Measure S) [IsFiniteMeasure R]
     (M : SiteModel L T U Q μ) (p : L × L) {f : S → T × U} (hf : Measurable f) :
     MemLp (fun u ↦ 1 - hit M p (f u)) 2 R :=
   (memLp_const 1).sub (hit_lp R M p hf)
 
-private def factor (M : SiteModel L T U Q μ) (p q : L × L) (t : T) : ℝ :=
+private def factor {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (M : SiteModel L T U Q μ) (p q : L × L) (t : T) : ℝ :=
   exp (-(μ : ℝ) * ((M.path p t : ℝ) + M.path q t)) *
     (exp (2 * μ * M.overlap p q t) + 2 * exp (μ * M.overlap p q t) - 3)
 
-private lemma site_cov (M : SiteModel L T U Q μ) (p q : L × L) (t : T) :
+private lemma site_cov {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}
+    (M : SiteModel L T U Q μ) (p q : L × L) (t : T) :
     cov[fun u ↦ 1 - hit M p (t, u), fun u ↦ 1 - hit M q (t, u); Q] =
       3 / 16 * factor M p q t := by
   have hf : Measurable (fun u : U ↦ (t, u)) := measurable_const.prodMk measurable_id
@@ -195,16 +214,22 @@ private lemma site_cov (M : SiteModel L T U Q μ) (p q : L × L) (t : T) :
     show (∫ u, hit M q (t, u) ∂Q) = _ from M.single q t]
   exact shared_algebra ..
 
-private def locus (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L) (z : T × (Fin K → U)) : ℝ :=
+private def locus {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L) (z : T × (Fin K → U)) : ℝ :=
   avg (fun u ↦ 1 - hit M p (z.1, u)) z.2
 
-private lemma locus_meas (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L) :
+private lemma locus_meas {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L) :
     Measurable (locus K M p) := by
   unfold locus avg
   exact (Finset.measurable_fun_sum _ fun j _ ↦ (miss_meas M p).comp
     (measurable_fst.prodMk ((measurable_pi_apply j).comp measurable_snd))).div_const _
 
-private lemma locus_lp (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L)
+private lemma locus_lp {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} {μ : ℝ≥0}
+    (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L)
     {S : Type*} [MeasurableSpace S] (R : Measure S) [IsFiniteMeasure R]
     {f : S → T × (Fin K → U)} (hf : Measurable f) : MemLp (fun s ↦ locus K M p (f s)) 2 R := by
   simp only [locus, avg, div_eq_mul_inv]
@@ -212,23 +237,30 @@ private lemma locus_lp (K : ℕ) (M : SiteModel L T U Q μ) (p : L × L)
   exact memLp_finsetSum _ fun j _ ↦ miss_lp R M p
     (hf.fst.prodMk ((measurable_pi_apply j).comp hf.snd))
 
-private lemma mean_locus (K : ℕ) (hK : 0 < K) (M : SiteModel L T U Q μ) (p : L × L) (t : T) :
+private lemma mean_locus {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}
+    (K : ℕ) (hK : 0 < K) (M : SiteModel L T U Q μ) (p : L × L) (t : T) :
     (∫ u, locus K M p (t, u) ∂Measure.pi (fun _ ↦ Q)) =
       3 / 4 * (1 - exp (-(μ : ℝ) * M.path p t)) := by
   have hf : Measurable (fun u : U ↦ (t, u)) := measurable_const.prodMk measurable_id
-  rw [locus, integral_avg hK Q (miss_lp Q M p hf),
+  change (∫ v, avg (n := K) (fun u ↦ 1 - hit M p (t, u)) v ∂Measure.pi (fun _ ↦ Q)) = _
+  rw [integral_avg hK Q (miss_lp Q M p hf),
     integral_sub (integrable_const _) ((hit_lp Q M p hf).integrable (by simp))]
   change (∫ _ : U, (1 : ℝ) ∂Q) - (∫ u, agreement p (M.base (t, u)) ∂Q) = _
   rw [M.single, jc_step]
-  simp <;> ring
+  simp
+  ring
 
-private lemma exp_lp (P : Measure T) [IsProbabilityMeasure P] (M : SiteModel L T U Q μ)
+private lemma exp_lp {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}
+    (P : Measure T) [IsProbabilityMeasure P] (M : SiteModel L T U Q μ)
     (p : L × L) : MemLp (fun t ↦ exp (-(μ : ℝ) * M.path p t)) 2 P := by
   have eqn : (fun t ↦ exp (-(μ : ℝ) * M.path p t)) = fun t ↦
       (4 / 3 : ℝ) * (∫ u, hit M p (t, u) ∂Q) - 1 / 3 := by
     funext t
     rw [show (∫ u, hit M p (t, u) ∂Q) = _ from M.single p t, jc_step]
-    simp <;> ring
+    simp
+    ring
   apply MemLp.of_bound (C := 1)
   · rw [eqn]
     exact (measurable_const.mul (hit_meas M p).stronglyMeasurable.integral_prod_right'.measurable
@@ -245,7 +277,9 @@ For any two leaf pairs, the covariance of their observed normalized Hamming dist
 `9/(16m)` times the tree covariance of their exponential path lengths plus `3/(16mK)` times
 the tree expectation of the shared-path factor. No independence of different pairs is assumed.
 Sources: Aliatimis et al. (2026), Proposition 5, equations (8)–(11); Proposition 3, equation (4). -/
-theorem covariance_distance (P : Measure T) [IsProbabilityMeasure P] (M : SiteModel L T U Q μ)
+theorem covariance_distance {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}
+    (P : Measure T) [IsProbabilityMeasure P] (M : SiteModel L T U Q μ)
     {m K : ℕ} (hm : 0 < m) (hK : 0 < K) (p q : L × L) :
     cov[fun z ↦ distance p (fun (i : Fin m) (j : Fin K) ↦ M.base ((z i).1, (z i).2 j)),
         fun z ↦ distance q (fun i j ↦ M.base ((z i).1, (z i).2 j));
@@ -255,7 +289,6 @@ theorem covariance_distance (P : Measure T) [IsProbabilityMeasure P] (M : SiteMo
       1 / ((m : ℝ) * K) * (3 / 16 * ∫ t, exp (-(μ : ℝ) * ((M.path p t : ℝ) + M.path q t)) *
         (exp (2 * μ * M.overlap p q t) + 2 * exp (μ * M.overlap p q t) - 3) ∂P) := by
   let R := Measure.pi (fun _ : Fin K ↦ Q)
-  let e (s : L × L) (t : T) := exp (-(μ : ℝ) * M.path s t)
   have hmean (s : L × L) : MemLp (fun t ↦ ∫ u, locus K M s (t, u) ∂R) 2 P := by
     simp_rw [show R = Measure.pi (fun _ : Fin K ↦ Q) from rfl, mean_locus K hK]
     exact ((memLp_const 1).sub (exp_lp P M s)).const_mul _
@@ -267,8 +300,8 @@ theorem covariance_distance (P : Measure T) [IsProbabilityMeasure P] (M : SiteMo
     exact (cov_avg hK Q ((miss_meas M p).comp hf) ((miss_meas M q).comp hf)
       (miss_lp Q M p hf) (miss_lp Q M q hf)).trans (congrArg (· / (K : ℝ)) (site_cov M p q t))
   change cov[avg (n := m) (locus K M p), avg (locus K M q); Measure.pi (fun _ ↦ P.prod R)] = _
-  have hp := locus_lp K M p (P.prod R) measurable_id
-  have hq := locus_lp K M q (P.prod R) measurable_id
+  have hp : MemLp (locus K M p) 2 (P.prod R) := locus_lp K M p _ measurable_id
+  have hq : MemLp (locus K M q) 2 (P.prod R) := locus_lp K M q _ measurable_id
   rw [cov_avg hm _ (locus_meas ..) (locus_meas ..) hp hq, mix_cov P R hp hq (hs p) (hs q)
     (hmean p) (hmean q)]
   simp_rw [hsite, show R = Measure.pi (fun _ : Fin K ↦ Q) from rfl, mean_locus K hK]
@@ -278,11 +311,11 @@ theorem covariance_distance (P : Measure T) [IsProbabilityMeasure P] (M : SiteMo
   simp only [factor, div_eq_mul_inv, mul_inv_rev]
   ring
 
-private lemma psd_integral {ι : Type*} [Finite ι] (P : Measure T) (A : T → Matrix ι ι ℝ)
+private lemma psd_integral {T : Type*} [MeasurableSpace T] {ι : Type*} [Finite ι] (P : Measure T) (A : T → Matrix ι ι ℝ)
     (hA : ∀ t, (A t).PosSemidef) (hi : ∀ i j, Integrable (fun t ↦ A t i j) P) :
     (Matrix.of fun i j ↦ ∫ t, A t i j ∂P).PosSemidef := by
   classical
-  letI := Fintype.ofFinite ι
+  let := Fintype.ofFinite ι
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
   · ext i j
     simp only [Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial]
@@ -306,10 +339,12 @@ private lemma psd_integral {ι : Type*} [Finite ι] (P : Measure T) (A : T → M
 /-- For a finite collection of leaf pairs, a probability law `P` on genealogies, and a
 four-base site model at rate `μ ≥ 0` with probability law `Q` and the single- and two-path
 Jukes–Cantor laws, the coalescent and substitution matrices in equations (10) and (11) are
-positive semidefinite, as is their sum scaled by `1/m` and `1/(mK)` for positive gene and
-site counts. This includes the entire set of unordered pairs by listing each pair once.
+positive semidefinite, as is their sum scaled by `1/m` and `1/(mK)` for natural gene and
+site counts (division by zero is zero; the sampling interpretation uses positive counts). This includes the entire set of unordered pairs by listing each pair once.
 Sources: Aliatimis et al. (2026), Proposition 5, equations (9)–(11) and its proof in Appendix A. -/
-theorem covariance_components_posSemidef {ι : Type*} [Finite ι] (pairs : ι → L × L)
+theorem covariance_components_posSemidef {L T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
+    {Q : Measure U} [IsProbabilityMeasure Q] {μ : ℝ≥0}
+    {ι : Type*} [Finite ι] (pairs : ι → L × L)
     (P : Measure T) [IsProbabilityMeasure P] (M : SiteModel L T U Q μ) (m K : ℕ) :
     let C : Matrix ι ι ℝ := (9 / 16 : ℝ) • Matrix.of (fun i j ↦
       cov[fun t ↦ exp (-(μ : ℝ) * M.path (pairs i) t),
