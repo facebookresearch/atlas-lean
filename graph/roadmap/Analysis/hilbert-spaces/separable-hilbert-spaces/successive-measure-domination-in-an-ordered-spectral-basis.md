@@ -1,0 +1,30 @@
+# Successive measure domination in an ordered spectral basis
+
+Let $A$ be self-adjoint on a separable complex Hilbert space $H$, with spectral projections $P_A(E)$ and scalar measures $\mu_v(E)=\langle v,P_A(E)v\rangle$ on Borel sets $E\subseteq\mathbb R$. Write $H_v$ for the closed linear span of $f(A)v$ over all bounded Borel functions $f$.
+
+There is an ordered spectral basis: unit vectors $v_1,v_2,\ldots$ (a finite or countable family) with mutually orthogonal cyclic subspaces $H_{v_j}$ whose Hilbert sum is $H$, such that at each index $j$,
+
+$$w\in\left(\bigoplus_{i<j} H_{v_i}\right)^\perp\quad\Longrightarrow\quad \mu_w\ll\mu_{v_j}.$$
+
+In particular $\mu_{v_{j+1}}\ll\mu_{v_j}$ whenever a next vector is present. Domination means absolute continuity, not a pointwise inequality of masses. The spanning objects are the cyclic subspaces, not necessarily the individual vectors.
+
+## Depends on
+
+- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the self-adjoint operator need not be bounded.
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the separability assumption is on the ambient Hilbert space.
+- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): use the real spectral projections of the given operator.
+- [Finite complex coefficient measure of a PVM](../../not-yet-classified/scalar-measure/scalar-measure.md): the diagonal coefficient measure is a positive measure, with total mass the squared norm of the vector.
+- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): use the bounded Borel calculus to define the cyclic subspace.
+- [Absolute continuity of a vector measure with respect to another](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md): a null set for the dominating measure is null for every vector measure of the indicated residual space.
+
+## Proof depends on
+
+- [An orthonormal family in a separable space is countable](countable-of-orthonormal.md): unit vectors from mutually orthogonal cyclic subspaces form an orthonormal family. Separability therefore bounds the number of terms; countability alone does not prove exhaustion.
+
+## Expansion
+
+Attach the maximal spectral vector construction of Lemma 3.15 for a reducing residual space and the exhaustive cyclic decomposition used for Theorem 3.16 by analogy with Lemma 3.4 (pp. 106, 117–118); selecting maximal vectors must also exhaust the ambient Hilbert space.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=130), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.3, maximal spectral vector and Lemma 3.15, pp. 117–118; ordered spectral basis, Theorem 3.16 and its immediately following absolute-continuity observation, p. 118. For the meaning of a spectral basis see Lemma 3.4, (3.39)–(3.41), p. 106. The existence result is stated by analogy with that construction; there is no separate detailed proof on p. 118.
