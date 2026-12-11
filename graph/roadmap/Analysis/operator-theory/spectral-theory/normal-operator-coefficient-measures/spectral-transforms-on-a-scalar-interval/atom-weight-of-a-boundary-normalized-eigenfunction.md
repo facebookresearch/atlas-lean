@@ -1,6 +1,6 @@
 # Atom weight of a boundary-normalized eigenfunction
 
-On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with real $p^{-1},q,r\in L^1_{\rm loc}(I)$ and $p,r>0$ almost everywhere. Let $A$ be a self-adjoint realization in $L^2(I,r\,dx)$ with separated endpoint conditions (a boundary condition at each limit-circle end, none at a limit-point end). Suppose $a$ is regular: $a$ is finite and $p^{-1},q,r$ are integrable up to $a$. For a real boundary angle $\alpha$, normalize the left solution by $s(\lambda,a)=\sin\alpha$ and $(ps')(\lambda,a)=\cos\alpha$. Use the scalar spectral measure $\mu$ for which the forward kernel is this very $s$, without a further factor. At each eigenvalue $E$ of $A$ its atom is
+On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with real $p^{-1},q,r\in L^1_{\rm loc}(I)$ and $p,r>0$ almost everywhere. Let $A$ be a self-adjoint realization in $L^2(I,r\,dx)$ with separated endpoint conditions (a boundary condition at each limit-circle end, none at a limit-point end). Suppose $a$ is regular: $a$ is finite and $p^{-1},q,r$ are integrable up to $a$. Choose $\alpha$ to describe the left boundary condition of $A$, namely $\cos\alpha\,h(a)-\sin\alpha\,(ph')(a)=0$, using the regular endpoint traces. Let $s(\lambda,\cdot)$ solve $\tau s=\lambda s$ with $s(\lambda,a)=\sin\alpha$ and $(ps')(\lambda,a)=\cos\alpha$. Use the scalar spectral measure $\mu$ for which the forward kernel is this very $s$, without a further factor. At each eigenvalue $E$ of $A$ its atom is
 
 $$\mu(\{E\})=\left(\int_a^b |s(E,x)|^2r(x)\,dx\right)^{-1}.$$
 
@@ -17,7 +17,7 @@ These weights describe the pure point part of the measure; the entire measure is
 
 - [Forward kernels for a scalar spectral transform](forward-kernels-for-a-scalar-spectral-transform.md)
 - [Multiplicity bound from independent interval solutions](multiplicity-bound-from-independent-interval-solutions.md): a regular left endpoint is limit circle, giving one ordered channel.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): the projection at the singleton energy fixes its own eigenfunction and kills the other spectral coordinates.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): For an eigenvalue $E$, the spectral projection of $\{E\}$ fixes $s(E)$, so its spectral transform is supported at $E$. Its value there is $\|s(E)\|^2$, since $s(E,\cdot)$ is real in the chosen normalization; unitarity gives the mass in (9.49).
 
 ## Expansion
 

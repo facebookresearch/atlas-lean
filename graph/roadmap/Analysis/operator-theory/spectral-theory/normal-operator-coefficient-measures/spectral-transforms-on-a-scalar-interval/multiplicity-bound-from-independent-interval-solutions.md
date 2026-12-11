@@ -1,12 +1,13 @@
 # Multiplicity bound from independent interval solutions
 
-On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with real $p^{-1},q,r\in L^1_{\rm loc}(I)$ and $p,r>0$ almost everywhere. Let $A$ be a self-adjoint realization in $L^2(I,r\,dx)$ with separated endpoint conditions (a boundary condition at each limit-circle end, none at a limit-point end). Use an ordered spectral basis for $A$: at each step its vector is maximal in the remaining orthogonal reducing subspace, meaning that its spectral measure dominates all vector spectral measures there in the sense of absolute continuity. For the resulting measures $\mu_j$ and spectral kernels $u_j$, the functions $u_1(\lambda,\cdot),\ldots,u_\ell(\lambda,\cdot)$ are linearly independent for $\mu_\ell$-almost every $\lambda$. Thus there are at most two nonzero ordered channels. If at least one endpoint is limit circle (all solutions at a fixed nonreal energy are square integrable near that end), the ordered multiplicity is one.
+On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with real $p^{-1},q,r\in L^1_{\rm loc}(I)$ and $p,r>0$ almost everywhere. Let $A$ be a self-adjoint realization in $L^2(I,r\,dx)$ with separated endpoint conditions (a boundary condition at each limit-circle end, none at a limit-point end). Use an ordered spectral basis for $A$: at each step its vector is maximal in the remaining orthogonal reducing subspace, meaning that its spectral measure dominates all vector spectral measures there in the sense of absolute continuity. In particular, $\mu_\ell\ll\mu_j$ for $1\le j\le\ell$, so a $\mu_j$-null ambiguity does not affect a $\mu_\ell$-almost-everywhere assertion. For the resulting measures $\mu_j$ and spectral kernels $u_j$, the functions $u_1(\lambda,\cdot),\ldots,u_\ell(\lambda,\cdot)$ are linearly independent for $\mu_\ell$-almost every $\lambda$. Thus there are at most two nonzero ordered channels. If at least one endpoint is limit circle (all solutions at a fixed nonreal energy are square integrable near that end), the ordered multiplicity is one.
 
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
+- [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md): independence is over the complex numbers for each energy outside the stated exceptional set.
 
 ## Proof depends on
 
@@ -14,7 +15,7 @@ On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with real $p^{-1},q,r\in L^1_{\rm 
 
 ## Expansion
 
-Attach the surjectivity argument for ordered spectral coordinates in Lemma 9.13, p. 233, the two-dimensional initial-value solution space of Theorem 9.1, and reduction to one free solution by a separated limit-circle condition (9.20).
+Attach the ordered-measure dominance and surjectivity argument excluding a measurable linear dependence on a set of positive $\mu_\ell$-measure (Lemma 9.13, p. 233), the two-dimensional solution space (Theorem 9.1), and the one linear restriction imposed at a limit-circle end by (9.20).
 
 ## Sources
 
