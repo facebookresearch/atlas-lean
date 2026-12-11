@@ -32,10 +32,14 @@ linear isometry $U$ of $E$ onto $E^\perp$ for which $J(x+y)=-U^*y+Ux$ whenever $
 $y\in E^\perp$. Thus the diagonal blocks of $J$ vanish and the off-diagonal blocks are $-U^*$
 and $U$ in the orthogonal decomposition $V=E\oplus E^\perp$.
 
-Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 5, §8, Exercise
-8.5, p. 160 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=170). The
-pointwise identity is the block form written on the two summands; the empty-dimensional case is
-derived here. -/
+Source: M. Wimmer, *Algorithm 923: Efficient numerical computation of the Pfaffian for dense
+and banded skew-symmetric matrices*, ACM Transactions on Mathematical Software 38 (2012),
+article 30 (https://doi.org/10.1145/2331130.2331138), read in arXiv:1102.3440v2, §I.B,
+(11)–(12), and §I.C, p. 3 (https://arxiv.org/pdf/1102.3440v2#page=3), gives the two-plane
+block form for skew-symmetric matrices and describes the real orthogonal similarity form. The
+specialization to an orthogonal map squaring to $-I$, the half-dimensional subspace and the
+pointwise isometry formula, including dimension zero, are derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 5, §8. -/
 theorem exists_half_dimensional_block_form_of_sq_neg_id (J : V ≃ₗᵢ[ℝ] V)
     (hJ : ∀ v, J (J v) = -v) :
     ∃ (E : Submodule ℝ V) (U : E ≃ₗᵢ[ℝ] ↥Eᗮ),
