@@ -26,10 +26,11 @@ Let a complete deterministic automaton have $p$ states and any input alphabet. S
 from $s$ on $w$ has length at least $b$. Some word of length in $[b,b+p)$ takes $s$ to the
 same endpoint as $w$. The empty word is allowed and takes $s$ to itself.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, August 29,
-2024, Exercises 2.24–2.25, printed p. 88,
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercises 2.24–2.25, p. 88,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-This endpoint-preserving form generalizes the cutoffs in the exercises. -/
+These exercises ask for accepted-word cutoffs for a DFA with $p$ states. Preserving arbitrary
+run endpoints while shortening into $[b,b+p)$, over any alphabet, is proved here. -/
 theorem exists_evalFrom_eq_length_window (s : σ) (w : List α) (b : ℕ) (hw : b ≤ w.length) :
     ∃ v, M.evalFrom s v = M.evalFrom s w ∧ b ≤ v.length ∧ v.length < b + Nat.card σ := by
   classical
@@ -54,9 +55,11 @@ For a complete deterministic automaton with $p$ states over any alphabet, its la
 nonempty exactly when it accepts some word shorter than $p$. Length zero is included: the empty
 word is accepted precisely when the start state is accepting.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, August 29,
-2024, Exercise 2.24, printed p. 88,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercise 2.24, p. 88,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise asks for the nonemptiness equivalence with a witness of length strictly below the
+DFA state count. It is proved here, allowing an arbitrary alphabet. -/
 theorem accepts_nonempty_iff_exists_length_lt_card :
     M.accepts.Nonempty ↔ ∃ w ∈ M.accepts, w.length < Nat.card σ := by
   constructor
@@ -90,9 +93,11 @@ If a complete deterministic automaton with $p$ states accepts only finitely many
 accepted word has length strictly below $p$. Thus even the longest word, if one exists, uses
 fewer than $p$ letters. The alphabet is arbitrary and the empty word has length zero.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, August 29,
-2024, Exercise 2.23(2), printed p. 88,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercise 2.23(2), p. 88,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise asks for at least $n+1$ states when a finite language has a longest word of length
+$n$. The per-word bound, vacuous for an empty language, is proved here. -/
 theorem length_lt_card_of_accepts_finite (hfin : M.accepts.Finite) {w : List α}
     (hw : w ∈ M.accepts) : w.length < Nat.card σ := by
   exact lt_of_not_ge (fun h => infinite_of_long M hw h hfin)
@@ -102,9 +107,12 @@ Let a complete deterministic automaton have $p$ states and a finite input alphab
 many words are accepted exactly when some accepted word has length at least $p$ but strictly
 below $2p$. The state count includes the start state, so this window excludes the empty word.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, August 29,
-2024, Exercise 2.25, printed p. 88,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercise 2.25, p. 88,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+For a DFA with $p$ states, the exercise asks for the infinitude equivalence with an accepted
+length in the inclusive interval from $p$ to $2p-1$. The finite-alphabet proof here uses the
+equivalent half-open interval $[p,2p)$. -/
 theorem accepts_infinite_iff_exists_length_window [Finite α] :
     M.accepts.Infinite ↔ ∃ w ∈ M.accepts, Nat.card σ ≤ w.length ∧ w.length < 2 * Nat.card σ := by
   constructor
@@ -141,10 +149,11 @@ infinite language whose shortest word has length $s$. Among its accepted words o
 $p$, the least length is $2s+1$, the last integer below $2p$. Length counts letters, so at $s=0$
 the empty word realizes the first minimum.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, August 29,
-2024, Exercises 2.24–2.25, printed p. 88,
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
+29 August 2024, Exercises 2.24–2.25, p. 88,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The unary cycles give sharpness examples for the two bounds. -/
+The exercises ask for length cutoffs for nonempty and infinite DFA languages. Simultaneous
+sharpness of both endpoints for the specified unary cycles is proved here. -/
 theorem exists_unary_sharp_length_window (s : ℕ) :
     ∃ M : DFA Unit (Fin (s + 1)), M.accepts.Infinite ∧
       IsLeast {n | ∃ w ∈ M.accepts, w.length = n} s ∧
