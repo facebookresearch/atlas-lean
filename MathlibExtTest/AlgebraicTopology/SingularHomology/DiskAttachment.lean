@@ -28,21 +28,15 @@ private abbrev Y := pushout a inc
 private abbrev r : pt ⟶ Y := pushout.inl _ _
 private abbrev c : D ⟶ Y := pushout.inr _ _
 private abbrev sq := IsPushout.of_hasPushout a inc
-private lemma emb : IsEmbedding r := by
-  let back : Y ⟶ pt := TopCat.isTerminalPUnit.from _
-  apply IsEmbedding.of_comp r.hom.continuous back.hom.continuous
-  have eq : back ∘ r = id := funext fun _ => Subsingleton.elim ..
-  rw [eq]; exact IsEmbedding.id
-
 private abbrev G := AddCommGrpCat.of (ZMod 4)
 private abbrev P := TopPair.of inc (boundaryEmbedding 1).isEmbedding
-private abbrev Q := TopPair.of r emb
+private abbrev Q := TopPair.of r (isClosedEmbedding_oldStage sq).isEmbedding
 private abbrev F := relativeSingularHomologyFunctor AddCommGrpCat.{0} G 1
-private abbrev e : F.obj P ≅ F.obj Q := (coefficientIso sq emb 1).app G
-private abbrev coord : F.obj Q ≅ G := sphereBoundaryIso sq emb G 0 ≪≫ sphereZeroReducedH0Iso G
+private abbrev e : F.obj P ≅ F.obj Q := (coefficientIso sq 1).app G
+private abbrev coord : F.obj Q ≅ G := sphereBoundaryIso sq G 0 ≪≫ sphereZeroReducedH0Iso G
 
 private lemma loopBoundary : (relativeSingularBoundary _ G 0).app Q = 0 := by
-  rw [boundary_eq sq emb G 0]
+  rw [boundary_eq sq G 0]
   have hz : (reducedSingularHomologyι _ G 0).app S ≫
       ((singularHomologyFunctor _ 0).obj G).map a = 0 :=
     NatTrans.congr_app (reducedSingularHomologyι_comp_augmentation _ G 0) S
@@ -69,14 +63,14 @@ private lemma intervalBoundary_injective :
 -- Both ends are attached to the same point. The actual characteristic map transports an
 -- order-four class; its boundary in the disk pair is nonzero, but in the loop pair it is zero.
 example : ∃ x : F.obj P,
-    let z := F.map (pairMap sq emb) x
+    let z := F.map (pairMap sq) x
     coord.hom z = (1 : ZMod 4) ∧ 2 • z ≠ 0 ∧ 4 • z = 0 ∧
       (relativeSingularBoundary _ G 0).app P x ≠ 0 ∧
       (relativeSingularBoundary _ G 0).app Q z = 0 := by
   let z := coord.inv (1 : ZMod 4)
   let x := e.inv z
-  have he : e.hom = F.map (pairMap sq emb) := coefficientIso_hom_app sq emb G 1
-  have hx : F.map (pairMap sq emb) x = z := by rw [← he]; exact Iso.inv_hom_id_apply e z
+  have he : e.hom = F.map (pairMap sq) := coefficientIso_hom_app sq G 1
+  have hx : F.map (pairMap sq) x = z := by rw [← he]; exact Iso.inv_hom_id_apply e z
   have hz : coord.hom z = (1 : ZMod 4) := Iso.inv_hom_id_apply coord _
   refine ⟨x, ?_⟩; dsimp only; rw [hx]
   refine ⟨hz, ?_, ?_, ?_, ?_⟩
