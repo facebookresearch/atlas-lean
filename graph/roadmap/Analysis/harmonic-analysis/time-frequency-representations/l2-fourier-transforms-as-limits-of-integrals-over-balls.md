@@ -1,0 +1,46 @@
+# $L^2$ Fourier transforms as limits of integrals over balls
+
+Let $f\in L^2(\mathbb R^n;\mathbb C)$ and let $dm$ denote ordinary Lebesgue measure. Write $\mathcal F_2$ and $\mathcal F_2^{-1}$ for the continuous $L^2$ extensions of the forward and inverse Fourier integrals with phases $e^{-ix\cdot\xi}$ and $e^{ix\cdot\xi}$, respectively, and prefactor $(2\pi)^{-n/2}$. For $R>0$ define
+
+$$
+I_R^\pm(\xi)=(2\pi)^{-n/2}\int_{\{x\in\mathbb R^n:\,|x|\le R\}}
+                      f(x)e^{\pm i x\cdot\xi}\,dm(x).
+$$
+
+As $R\to\infty$, both limits are taken in the square-integrable norm of the frequency variable:
+
+$$
+\|I_R^--\mathcal F_2 f\|_2\longrightarrow0,
+\qquad
+\|I_R^+-\mathcal F_2^{-1}f\|_2\longrightarrow0.
+$$
+
+## Depends on
+
+- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
+- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md): use the character with angular frequency $\xi$ and its inverse.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): convergence here is measured in the $L^2$ norm.
+
+## Proof depends on
+
+- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md): on each finite-volume ball, the square-integrable input is integrable.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Mollification](../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): Driver smooths the truncated input with a compactly supported approximate identity.
+- [L¹ integral upper bound of a character Fourier value](../continuous-character-fourier-integrals/norm-fourier-integral-le-integral-norm.md)
+- [Plancherel inner-product identity on $L^2$](plancherel-inner-product-identity.md): the $L^2$ isometry gives continuity of the two transforms after matching the frequency convention.
+
+## Expansion
+
+Attach the simultaneous $L^1$ and $L^2$ approximation by smooth compactly supported convolutions that identifies the transform of the truncated input with its ordinary integral in Driver’s proof of Corollary 32.13(2), p. 690.
+
+## Sources
+
+- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=704), UC San Diego lecture notes, June 9, 2003, §32.3, Corollary 32.13(1)–(2), equations (32.14)–(32.15) and proof of item 2, printed p. 690; Notation 32.1, p. 683, and §32.1, Definition 32.2, equations (32.2)–(32.3), p. 684.
+
+## Related topics
+
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the one-dimensional agreement result for data in both spaces.
