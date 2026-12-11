@@ -1461,4 +1461,59 @@ private theorem sample_circuit {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h
     | none => rfl
     | some c => simp only [Option.map_some, Option.bind_some, circuitStep, circuit_eq M h₀ h₁ hη hh]
 
+private theorem reached_eq {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ)
+    (s : Boundary k) (hs : sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s) :
+    circuitStep M lo hi η s = blockStep M lo hi η s := by
+  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+  rw [hs] at h
+  cases hc : sample (machineStep M) (initial m k w) i with
+  | none => simp [hc] at h
+  | some c =>
+    simp only [hc, Option.map_some, Option.some.injEq] at h
+    subst s
+    exact circuit_eq M h₀ h₁ hη hh c b
+
+/-- For a deterministic binary machine, `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`,
+the sampled synaptic circuit reproduces every reached configuration, including at a finite halt.
+The circuit reports the same label on every executed transition, ε included, and reports no
+transition at a halt. Each circuit block occupies at most the same positive number of slots
+`18 + max 5 (3m)`, so successive machine steps may be scheduled at fixed clock intervals.
+The input-loading period precedes these blocks and depends on the input length.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Theorem 1, Eqs. (6)–(8), with the two corrections above;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem circuit_simulates {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) :
+    let f := circuitStep M lo hi η
+    let s₀ := initialNetwork k lo w
+    let run := sample (machineStep M) (initial m k w)
+    (∀ i, (sample f s₀ i).map observe = (run i).map (encode lo η)) ∧
+      (∀ i c, run i = some c → ∃ s, sample f s₀ i = some s ∧
+        (f s).map Prod.fst = (machineStep M c).map Prod.fst) ∧
+      (∀ s, (circuitBlock M lo hi η s).2 ≤ 18 + max 5 (3 * m)) := by
+  dsimp only
+  refine ⟨fun i => ?_, fun i c hc => ?_, circuitBlock_bound M lo hi η⟩
+  · rw [sample_circuit M h₀ h₁ hη hh, blockConfigurations M hη hh]
+  · obtain ⟨s,hs,ht⟩ := blockTransitions M hη hh w i c hc
+    exact ⟨s, (sample_circuit M h₀ h₁ hη hh w i).trans hs, by
+      rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht⟩
+
+/-- For a deterministic binary machine, `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`,
+the sampled synaptic circuit accepts `w` iff the machine accepts `w`: there is a reached
+halt, no unread input remains, and the state-synapse code belongs to a final state. In
+particular a machine that consumes `0` and stops need not produce a terminal ε pulse.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1 and the acceptance definition preceding Corollary 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem circuit_accepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) :
+    (∃ i s, sample (circuitStep M lo hi η) (initialNetwork k lo w) i = some s ∧
+      circuitStep M lo hi η s = none ∧ s.input.c14 = 0 ∧
+      ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
+    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c := by
+  rw [← blockAccepts_iff M hη hh]
+  simp only [sample_circuit M h₀ h₁ hη hh]
+  constructor <;> rintro ⟨i,s,hs,ht,hw,hq⟩ <;> refine ⟨i,s,hs,?_,hw,hq⟩
+  · simpa only [reached_eq M h₀ h₁ hη hh w i s hs] using ht
+  · rw [reached_eq M h₀ h₁ hη hh w i s hs]; exact ht
+
 end STDPCounterMachine
