@@ -321,11 +321,9 @@ $\iota(F(x))^2=0$ for every $x\in\mathbb R^n$, and if $n=3$ there is an isomorph
 algebras $\mathrm{Cl}(q)\cong M_4(\mathbb C)$, the algebra of complex $4\times4$ matrices.
 
 Source: H. Li, D. Hestenes and A. Rockwood, *Generalized Homogeneous Coordinates for
-Computational Geometry*, §2.2, (2.1)–(2.3), and §2.3, (2.25)–(2.28), Theorem 1 and (2.33),
-authors’ copy pp. 3, 7, 9 (https://davidhestenes.net/geocalc/pdf/CompGeom-ch2.pdf) (states the
-bases, the slice, the map $F$ with its bijectivity, the point at infinity and the distance
-formula); the source does not state the two homeomorphisms or the isomorphism for $n=3$, which
-are derived here, the homeomorphism of $N$ with $S^n$ from Mathlib's homeomorphism between the
+Computational Geometry*, §2.2, (2.1)–(2.3), and §2.3, (2.25)–(2.28), Theorem 1 and (2.33).
+The horosphere model, the two homeomorphisms and the real algebra isomorphism for $n=3$ are
+proved here. The homeomorphism of $N$ with $S^n$ uses Mathlib's homeomorphism between the
 one-point compactification of $\mathbb R^n$ and $S^n$. -/
 theorem horosphere_null_cone_embedding (n : ℕ) :
     let E := EuclideanSpace ℝ (Fin n)
