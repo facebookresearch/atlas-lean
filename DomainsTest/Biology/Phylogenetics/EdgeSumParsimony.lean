@@ -31,17 +31,22 @@ private def character (l : {v // diamond.IsLeaf v}) : Bool := labeling l.val
 private def extension (v : Option (Fin 4)) : diamond.State character v := ⟨labeling v, fun _ => rfl⟩
 private def cost (a b : Bool) : ℝ := if a = b then 0 else if a then 7 else 2
 
+private lemma sum_retic (f : diamond.retic → ℝ) : (∑ r, f r) = f ⟨2, by decide⟩ := by
+  apply Finset.sum_eq_single_of_mem _ (Finset.mem_univ _)
+  intro b _ h
+  exact (h (Subtype.ext (by simpa [diamond] using b.property))).elim
+
 -- The two edges into vertex 2 charge from their respective parents. A wrong orientation changes
 -- the answer. Giving the second parent a separate copy drops its charge from seven to zero.
 example : diamond.hardwiredCost character cost extension = 9 := by
   classical
-  norm_num [Network.hardwiredCost, Network.splitCost, diamond, cost, extension, labeling,
-    Fin.sum_univ_four, Finset.sum_subtype]
+  rw [Network.hardwiredCost, Network.splitCost, sum_retic, Fin.sum_univ_four]
+  norm_num [diamond, cost, extension, labeling]
 
 example : diamond.splitCost character cost extension (fun _ => true) = 2 := by
   classical
-  norm_num [Network.splitCost, diamond, cost, extension, labeling, Fin.sum_univ_four,
-    Finset.sum_subtype]
+  rw [Network.splitCost, sum_retic, Fin.sum_univ_four]
+  norm_num [diamond, cost, extension, labeling]
 
 -- Selecting the second incoming edge changes the parent in the spanning tree.
 example : diamond.switchedParent (fun _ => true) 2 = some 1 := by decide

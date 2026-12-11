@@ -12,8 +12,7 @@ public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Data.Fintype.Lattice
+public import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Fin.Rev
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
@@ -141,7 +140,8 @@ theorem switching_leaf_iff (s : N.retic → Bool)
 /-- A switched vertex is live when some original leaf is reachable from it, including by a path
 of length zero.
 
-Sources: Leaf-set restriction in Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+Sources: Leaf-set restriction in Kannan and Wheeler (2012), “Definition of
+phylogenetic networks”. -/
 def live (s : N.retic → Bool) (v : Option V) : Prop :=
   ∃ l, N.IsLeaf l ∧ Relation.ReflTransGen (N.switching s).Adj v l
 
@@ -225,17 +225,15 @@ all-edge sum `P₂(x)` over extensions `x` of the given leaf character, for real
 Sources: Kannan and Wheeler (2012), “Maximum Parsimony”, optimization of P₂. -/
 noncomputable def hardwiredScore (C : S → S → ℝ) : ℝ := ⨅ x, N.hardwiredCost χ C x
 
-private lemma min_le {I : Type*} [Finite I] (f : I → ℝ) (i : I) : (⨅ j, f j) ≤ f i :=
-  ciInf_le (Set.finite_range f).bddBelow i
+private lemma min_le {I : Type*} [Finite I] (f : I → ℝ) (i : I) : (⨅ j, f j) ≤ f i := by
+  letI : Nonempty I := ⟨i⟩
+  obtain ⟨a, ha⟩ := Finite.exists_min f
+  exact ciInf_le ⟨f a, by rintro _ ⟨j, rfl⟩; exact ha j⟩ i
 
-/-- Choose a minimizing argument of a real-valued function on a finite nonempty type.
-
-Sources: Mathlib `Finite.exists_min`; Kannan and Wheeler (2012), equation (2), uses such choices. -/
-noncomputable def pick {I : Type*} [Finite I] [Nonempty I] (f : I → ℝ) : I :=
-  (Finite.exists_min f).choose
+local notation "argminₛ " f:arg => Classical.choose (Finite.exists_min f)
 
 private lemma min_eq_pick {I : Type*} [Finite I] [Nonempty I] (f : I → ℝ) :
-    (⨅ j, f j) = f (pick f) :=
+    (⨅ j, f j) = f (argminₛ f) :=
   le_antisymm (min_le f _) (le_ciInf (Finite.exists_min f).choose_spec)
 
 variable [Finite S] [Nonempty S] (C : S → S → ℝ)
@@ -253,8 +251,7 @@ noncomputable def sankoff (v : Option V) (i : N.State χ v) : ℝ :=
 termination_by (N.rank v).rev.val
 decreasing_by
   apply Fin.rev_lt_rev.mpr
-  rw [← w.property]
-  exact N.parent_lt _
+  exact (congrArg N.rank w.property).symm.trans_lt (N.parent_lt w.val)
 
 /-- The lower bound `S` is the minimum of the root Sankoff table over its admissible states
 for a finite nonempty alphabet, leaf character `χ`, and real cost matrix `C`.
@@ -270,8 +267,8 @@ parent. The result agrees with `χ` at leaves by construction.
 
 Sources: Kannan and Wheeler (2012), equation (2) and Algorithm 2, steps 2–4. -/
 noncomputable def traceback : (v : Option V) → N.State χ v
-  | none => pick (N.sankoff χ C none)
-  | some w => pick fun j => C (traceback (N.parent w)).val j.val + N.sankoff χ C (some w) j
+  | none => argminₛ (N.sankoff χ C none)
+  | some w => argminₛ (fun j => C (traceback (N.parent w)).val j.val + N.sankoff χ C (some w) j)
 termination_by v => (N.rank v).val
 decreasing_by exact N.parent_lt w
 
@@ -279,7 +276,7 @@ decreasing_by exact N.parent_lt w
 its non-designated parent's traceback state. The alphabet is finite and nonempty.
 
 Sources: Kannan and Wheeler (2012), equation (2) and Algorithm 2. -/
-noncomputable def secondState (r : N.retic) : S := pick (C (N.traceback χ C (N.other r)).val)
+noncomputable def secondState (r : N.retic) : S := argminₛ (C (N.traceback χ C (N.other r)).val)
 
 private noncomputable def potential (x : ∀ v, N.State χ v) (v : Option V) : ℝ :=
   N.sankoff χ C v (x v)
@@ -301,14 +298,12 @@ private lemma local_le (x : ∀ v, N.State χ v) (d : N.retic → S) (v : Option
   unfold potential outgoing
   rw [sankoff]
   apply add_le_add <;> apply Finset.sum_le_sum
-  · intro w _
-    rw [← w.property]
-    exact min_le
-      (fun j : N.State χ (some w.val) => C (x (N.parent w.val)).val j.val + N.sankoff χ C _ j)
-      (x (some w.val))
-  · intro r _
-    rw [← r.property]
-    exact min_le _ _
+  · rintro ⟨w, hw⟩ _
+    subst v
+    exact min_le _ (x (some w))
+  · rintro ⟨r, hr⟩ _
+    subst v
+    exact min_le _ (d r)
 
 /-- For every extension `x` and independent second states `d` at the reticulations, the
 minimum root table is at most their split cost, for any real cost matrix on a finite nonempty
@@ -324,20 +319,21 @@ theorem lowerBound_le_splitCost (x : ∀ v, N.State χ v) (d : N.retic → S) :
   exact Finset.sum_nonneg fun v _ => sub_nonneg.mpr (N.local_le χ C x d v)
 
 private lemma local_trace (v : Option V) :
-    N.potential χ C (N.traceback χ C) v = N.outgoing χ C (N.traceback χ C) (N.secondState χ C) v := by
+    N.potential χ C (N.traceback χ C) v =
+      N.outgoing χ C (N.traceback χ C) (N.secondState χ C) v := by
   unfold potential outgoing
   rw [sankoff]
   congr 1
   · apply Finset.sum_congr rfl
-    intro w _
-    rw [← w.property]
-    let f (j : N.State χ (some w.val)) :=
-      C (N.traceback χ C (N.parent w.val)).val j.val + N.sankoff χ C (some w.val) j
-    change (⨅ j, f j) = f (N.traceback χ C (some w.val))
+    rintro ⟨w, hw⟩ _
+    subst v
+    let f (j : N.State χ (some w)) :=
+      C (N.traceback χ C (N.parent w)).val j.val + N.sankoff χ C (some w) j
+    change (⨅ j, f j) = f (N.traceback χ C (some w))
     rw [min_eq_pick, traceback]
   · apply Finset.sum_congr rfl
-    intro r _
-    rw [← r.property]
+    rintro ⟨r, hr⟩ _
+    subst v
     exact min_eq_pick _
 
 /-- The split assignment produced by both sets of back-pointers attains the minimum root
