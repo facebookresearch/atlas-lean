@@ -218,9 +218,11 @@ private theorem openBand_iff {α β a : ℝ} (hk : 0 < (1 - α) * (1 - β)) :
   simp only [mem_Ioo, couplingAtCos, halfTrace, div_lt_iff₀ hk, lt_div_iff₀ hk]
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith only [h₁, h₂]
 
-/-- For real `α, β, a`, set `h = (α+β-a(1-α)(1-β))/2`. The upper mode on the closed band
-is `h + i√(αβ-h²)`; outside that band the formula is total (the real square root of a
-negative number is zero), but need not be an eigenvalue there.
+/-- For any real `α, β, a`, put `h = (α+β-a(1-α)(1-β))/2`; this defines `h + i√(αβ-h²)`.
+If `0 < α < 1`, `0 < β < 1`, and `couplingAtCos α β 1 ≤ a ≤ couplingAtCos α β (-1)`, it is the
+eigenvalue with nonnegative imaginary part (the repeated real eigenvalue at either endpoint).
+Outside these hypotheses the formula is total, with the real square root of a negative number
+equal to zero, but it need not be an eigenvalue.
 Sources: Baronig, Ferrand, Sabathiel & Legenstein, Nat. Commun. 16, 5776 (2025), Eqs. (52,59–60),
 <https://doi.org/10.1038/s41467-025-60878-z>. -/
 noncomputable def upperMode (α β a : ℝ) : ℂ :=
