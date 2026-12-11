@@ -343,10 +343,10 @@ private theorem along {P : Set V} (hh : ∀ x y, G.Adj x y → (x ∈ P ↔ y �
 
 private theorem Crossing.eq_shore {P : Set V} {o i : V} (h : Crossing G P o i) (ht : G.IsTree) :
     P = shore G o i := by
-  have const : ∀ x y, (G.deleteEdges {s(o,i)}).Adj x y → (x ∈ P ↔ y ∈ P) := by
+  have const : ∀ x y, (G.deleteEdges {s(o, i)}).Adj x y → (x ∈ P ↔ y ∈ P) := by
     intro x y hxy
     obtain ⟨ha, hn⟩ := deleteEdges_adj.mp hxy
-    have hne : s(x,y) ≠ s(o,i) := hn
+    have hne : s(x, y) ≠ s(o, i) := hn
     have k₁ := h.only x y ha
     have k₂ := h.only y x ha.symm
     grind [Sym2.eq_iff]
@@ -357,7 +357,7 @@ private theorem Crossing.eq_shore {P : Set V} {o i : V} (h : Crossing G P o i) (
     by_contra hn
     have hs := mt (shore_reach ht h.adj).mp hn
     have ro := avoid_edge ht.connected h.adj.ne.symm (le_of_not_gt hs)
-    rw [show s(i,o) = s(o,i) from Sym2.eq_swap] at ro
+    rw [show s(i, o) = s(o, i) from Sym2.eq_swap] at ro
     exact h.outside ((along const ro).mp hx)
   · exact fun r => (along const r).mpr h.inside
 
@@ -378,7 +378,7 @@ private theorem toward_unique {x u : V} (ht : G.IsTree) (hne : u ≠ x) :
 
 private theorem side_mem {T : UnrootedBinaryTree X} {u v : T.V} (h : T.G.Adj u v) :
     edgeSide T u v ∈ edgeSplits T :=
-  Finset.mem_image.mpr ⟨(u,v), Finset.mem_filter.mpr ⟨by simp, h⟩, rfl⟩
+  Finset.mem_image.mpr ⟨(u, v), Finset.mem_filter.mpr ⟨by simp, h⟩, rfl⟩
 
 omit [DecidableEq X] in
 private theorem mem_side {T : UnrootedBinaryTree X} {x : X} {u v : T.V} :
@@ -418,7 +418,7 @@ private theorem swapped_darts {u v b c x y : V} (huv : u ≠ v) (hub : G.Adj u b
   · rintro (⟨ha, hn⟩ | ⟨hs, -⟩)
     · exact ⟨x, y, ha, by unfold relocate; split_ifs <;> grind,
         by unfold relocate; split_ifs <;> grind⟩
-    · rcases hs with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · rcases hs with (⟨hx, hy⟩ | ⟨hx, hy⟩) | (⟨hx, hy⟩ | ⟨hx, hy⟩) <;> subst x <;> subst y
       · exact ⟨v, c, hvc, by simp_all [relocate], by simp_all [relocate]⟩
       · exact ⟨c, v, hvc.symm, by simp_all [relocate], by simp_all [relocate]⟩
       · exact ⟨u, b, hub, by simp_all [relocate], by simp_all [relocate]⟩
@@ -429,7 +429,7 @@ private theorem swapped_darts {u v b c x y : V} (huv : u ≠ v) (hub : G.Adj u b
 
 private theorem Crossing.transfer {P : Set V} {o i u v b c : V} (h : Crossing G P o i)
     (huv : G.Adj u v) (hub : G.Adj u b) (hbv : b ≠ v) (hvc : G.Adj v c) (hcu : c ≠ u)
-    (he : s(u,v) ≠ s(o,i)) : Crossing (nniSwap G u v b c) P
+    (he : s(u, v) ≠ s(o, i)) : Crossing (nniSwap G u v b c) P
       (relocate u v b c o i) (relocate u v b c i o) := by
   have same : u ∈ P ↔ v ∈ P := by
     have h₁ := h.only u v huv
@@ -449,15 +449,16 @@ omit [DecidableEq X] in
 private theorem moved_side {T U : UnrootedBinaryTree X} {u v b c o i : T.V} (huv : T.G.Adj u v)
     (hub : T.G.Adj u b) (hbv : b ≠ v) (hvc : T.G.Adj v c) (hcu : c ≠ u)
     (φ : nniSwap T.G u v b c ≃g U.G) (hlab : ∀ x, φ (T.label x) = U.label x)
-    (h : T.G.Adj o i) (he : s(u,v) ≠ s(o,i)) :
+    (h : T.G.Adj o i) (he : s(u, v) ≠ s(o, i)) :
     U.G.Adj (φ (relocate u v b c o i)) (φ (relocate u v b c i o)) ∧
     edgeSide T o i = edgeSide U (φ (relocate u v b c o i)) (φ (relocate u v b c i o)) := by
   have hc := (shore_crossing T.isTree h).transfer huv hub hbv hvc hcu he
-  refine ⟨φ.map_adj hc.adj, ?_⟩
+  refine ⟨φ.map_rel_iff.mpr hc.adj, ?_⟩
   ext x
   rw [mem_side, mem_side, hc.eq_shore (φ.isTree_iff.mpr U.isTree)]
-  simp only [shore, Set.mem_setOf_eq, ← hlab, φ.dist_eq]
+  simp only [shore, Set.mem_ofPred_eq, ← hlab, φ.dist_eq]
 
+omit [Fintype X] [DecidableEq X] in
 private theorem third_arm {T : UnrootedBinaryTree X} {u v b : T.V} (hu : T.G.degree u ≠ 1)
     (hv : T.G.Adj u v) (hb : T.G.Adj u b) (hne : b ≠ v) : ∃ d, d ≠ v ∧ d ≠ b ∧ T.G.Adj u d ∧
       ∀ z, T.G.Adj u z → z = v ∨ z = b ∨ z = d := by
@@ -466,8 +467,9 @@ private theorem third_arm {T : UnrootedBinaryTree X} {u v b : T.V} (hu : T.G.deg
   have hvm := (T.G.mem_neighborFinset u v).mpr hv
   have hbm : b ∈ S := Finset.mem_erase.mpr ⟨hne, (T.G.mem_neighborFinset u b).mpr hb⟩
   have hcard : (S.erase b).card = 1 := by
-    rw [Finset.card_erase_of_mem hbm, S, Finset.card_erase_of_mem hvm,
-      card_neighborFinset_eq_degree, T.degree_eq_three u hu]
+    rw [Finset.card_erase_of_mem hbm]
+    dsimp only [S]
+    rw [Finset.card_erase_of_mem hvm, card_neighborFinset_eq_degree, T.degree_eq_three u hu]
   obtain ⟨d, hd⟩ := Finset.card_eq_one.mp hcard
   have hd' : d ∈ S.erase b := hd ▸ Finset.mem_singleton_self d
   obtain ⟨hdb, hdS⟩ := Finset.mem_erase.mp hd'
@@ -511,6 +513,56 @@ private theorem central_union {T : UnrootedBinaryTree X} {u v b d : T.V} (hu : T
     · exact (h (mem_side.mpr hm)).elim
     · exact Or.inl (mem_side.mpr hm)
     · exact Or.inr (mem_side.mpr hm)
+
+private def mask (p : X → Fin 4) (S : Finset (Fin 4)) : Finset X :=
+  Finset.univ.filter fun x => p x ∈ S
+
+private theorem quartet_witness {T U : UnrootedBinaryTree X} {p : X → Fin 4} (a : X)
+    (ha : p a = 3) (hp : Function.Surjective p)
+    (hT : ∀ S ∈ ({{0}, {1}, {2}, {0, 1}, {0, 1, 2}} : Finset (Finset (Fin 4))),
+      mask p S ∈ edgeSplits T)
+    (hU : ∀ S ∈ ({{0}, {1}, {1, 2}} : Finset (Finset (Fin 4))), mask p S ∈ edgeSplits U)
+    (keep : ∀ C ∈ edgeSplits T, C ≠ mask p {0, 1} → C ≠ (mask p {0, 1})ᶜ → C ∈ edgeSplits U) :
+    IsEndReconnection T U p 1 := by
+  let old : Finset (Finset (Fin 4)) := {{0}, {1}, {2}, {0, 1}, {0, 1, 2}}
+  let new : Finset (Finset (Fin 4)) := {{0}, {1}, {1, 2}}
+  have oldCluster {S} (h : S ∈ old) : mask p S ∈ clusterSet T a := by
+    have ok : ∀ S ∈ old, (3 : Fin 4) ∉ S := by decide
+    exact cluster_of_side (hT S h) (by simpa [mask, ha] using ok S h)
+  have newCluster {S} (h : S ∈ new) : mask p S ∈ clusterSet U a := by
+    have ok : ∀ S ∈ new, (3 : Fin 4) ∉ S := by decide
+    exact cluster_of_side (hU S h) (by simpa [mask, ha] using ok S h)
+  refine ⟨hp, a, ?_, ?_, ?_, ?_⟩
+  · intro i hi
+    have ok : ∀ j : Fin 4, j.val + 1 < 4 → {j} ∈ old := by decide
+    simpa [mask] using oldCluster (ok i hi)
+  · intro j hj h4
+    have ok : ∀ k : Fin 4, 0 < k.val → (Finset.univ.filter fun i : Fin 4 => i.val < k.val) ∈ old :=
+      by decide
+    simpa [mask] using oldCluster (ok ⟨j, h4⟩ hj)
+  · intro C hC hc
+    have he : C ∈ edgeSplits T := by
+      rw [← splitSet_eq_edgeSplits T a]; exact Finset.mem_union_left _ hC
+    have hna := notMem_of_mem_clusterSet T a hC
+    apply cluster_of_side (keep C he ?_ ?_) hna
+    · rintro rfl
+      obtain ⟨x₀, h₀⟩ := hp 0
+      obtain ⟨x₁, h₁⟩ := hp 1
+      obtain ⟨x₂, h₂⟩ := hp 2
+      obtain ⟨i, hi | hi⟩ := hc
+      · have h₀' := hi x₀ (by simp [mask, h₀])
+        have h₁' := hi x₁ (by simp [mask, h₁])
+        omega
+      · have h₂' := hi x₂ (by simp [mask, h₂]; decide)
+        have h₃' := hi a (by simp [mask, ha]; decide)
+        omega
+    · rintro rfl
+      apply hna
+      simp [mask, ha] <;> decide
+  · intro j h4 hj
+    have ok : ∀ k : Fin 4, k.val ≠ 1 → (Finset.univ.filter fun i : Fin 4 =>
+      min 1 k.val ≤ i.val ∧ i.val < max 1 k.val) ∈ new := by decide
+    simpa [mask] using newCluster (ok ⟨j, h4⟩ hj)
 
 end GraphNNI
 
