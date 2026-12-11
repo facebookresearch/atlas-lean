@@ -916,4 +916,58 @@ theorem inputFromWord_code (w : List Bool) : (inputFromWord w).c14 = stackWeight
   rw [fromWord_ready]
   rfl
 
+private def afterRequest (v : ℚ) (phase : Bool) := { readyInput v (!phase) with c15 := 1 }
+
+private def readMiddle (v t : ℚ) : InputCells :=
+  ⟨0,0,1,1,0,0,0,0,0,0,0,0,0,v,0,1,t,v,0,0⟩
+
+private def readOutput (tail z o : ℚ) : InputCells :=
+  ⟨0,0,1,1,0,0,0,0,0,0,0,tail,0,0,0,0,0,0,z,o⟩
+
+private lemma read_start (w : List Bool) (phase : Bool) :
+    inputTick 0 0 0 1 (readyInput (stackWeight w) phase) = afterRequest (stackWeight w) phase := by
+  obtain ⟨h₁,h₂,h₃⟩ := idleForms w
+  cases phase <;> norm_num [afterRequest, inputTick, readyInput, sp_code, h₁,h₂,h₃]
+
+private lemma read_middle (w : List Bool) (phase : Bool) :
+    unstack (afterRequest (stackWeight w) phase) = readMiddle (stackWeight w) (signalTop w) := by
+  obtain ⟨h₁,_,h₃⟩ := idleForms w
+  have ht : sigmoid (4 * stackWeight w + 3 - 5) = signalTop w := by
+    rw [show 4 * stackWeight w + 3 - 5 = 4 * stackWeight w - 2 by ring, input_top]
+  cases phase <;> norm_num [unstack, afterRequest, readyInput, inputTick, readMiddle,
+    ht, h₁, h₃, sp_code]
+
+private def zeroPort : List Bool → ℚ
+  | false :: _ => 1
+  | _ => 0
+
+private lemma read_output (w : List Bool) :
+    unstack (readMiddle (stackWeight w) (signalTop w)) =
+      readOutput (stackWeight w.tail) (zeroPort w) (signalTop w) := by
+  obtain ⟨h₁,h₂,h₃⟩ := idleForms w
+  cases w with
+  | nil => norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, stackWeight, signalTop]
+  | cons b w =>
+    have hp : sigmoid (0 - 1 - 2 * bitVal b + 4 * stackWeight (b :: w)) = stackWeight w := by
+      have e := (top_pop b w).2
+      unfold popSignal at e
+      rw [(top_pop b w).1] at e
+      convert e using 2; unfold bitVal; ring
+    have low : 1 ≤ stackWeight (false :: w) + 1 - 1/4 := by
+      simp only [stackWeight, Bool.false_eq_true, ↓reduceIte]; linarith [(stack_bounds w).1]
+    cases b <;> norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, signalTop,
+      bitVal, h₁,h₂,h₃] at hp ⊢ <;> simp_all [spike, low]
+
+private lemma settleOutput (w : List Bool) (z o : ℚ) :
+    unstack (readOutput (stackWeight w) z o) = readyInput (stackWeight w) true := by
+  norm_num [unstack, inputTick, readOutput, readyInput, sp_code]
+
+private theorem read_cycle (w : List Bool) (phase : Bool) :
+    let x := unstack^[2] (inputTick 0 0 0 1 (readyInput (stackWeight w) phase))
+    x.c19 = zeroPort w ∧ x.c20 = signalTop w ∧ unstack x = readyInput (stackWeight w.tail) true := by
+  dsimp only
+  rw [read_start, show (unstack^[2]) = fun s => unstack (unstack s) from rfl]
+  rw [read_middle, read_output]
+  exact ⟨rfl, rfl, settleOutput _ _ _⟩
+
 end STDPCounterMachine
