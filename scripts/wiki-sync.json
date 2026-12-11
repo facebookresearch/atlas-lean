@@ -25812,7 +25812,7 @@
 "Cslib.Algorithms.Lean.FloatingPoint.StochasticRounding.probabilityUp": "39931b84bb62e00e",
 "Cslib.Algorithms.Lean.FloatingPoint.StochasticRounding.round": "9c0f70d92a561576",
 "Cslib.Algorithms.Lean.FloatingPoint.StochasticRounding.seeds": "6cd533bf3b429d11",
-"Cslib.Algorithms.Lean.FloatingPoint.StochasticRounding.stochastic_rounding_specification": "fee7b4b9c9873273",
+"Cslib.Algorithms.Lean.FloatingPoint.StochasticRounding.stochastic_rounding_specification": "bd69e240d49ee823",
 "Cslib.Algorithms.Lean.FloatingPoint.abs_fl_sub_le": "548568e9907a136f",
 "Cslib.Algorithms.Lean.FloatingPoint.abs_fl_sub_le_of_isFloat": "34fdd4ebd85fcbf6",
 "Cslib.Algorithms.Lean.FloatingPoint.abs_fl_sub_le_of_isFloatIn": "548766f725ab560d",
