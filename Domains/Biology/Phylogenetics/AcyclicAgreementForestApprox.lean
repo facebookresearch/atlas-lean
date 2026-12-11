@@ -237,9 +237,12 @@ private theorem keep_root {V : Finset ι} {M : List (Tree ι α)} {v : ι}
     have : w = v := Sum.inl.inj he
     exact goodT v (by simp [Tree.forks, this])
 
-/-- Suppose both input trees display `M`, `V` hits every cycle of the extended inheritance
- graph, and the cut rule severs at least one child edge at each selected fork. After these
- cuts and cleanup the common forest has an acyclic inheritance graph.
+/-- Suppose both input trees display `M`.
+Suppose `V` is a subset of the fork names of `M` and meets every cycle of its extended
+inheritance graph.
+For every `w ∈ V` and every pair of child trees `l` and `r`, suppose the rule cuts the left
+edge to `l` or the right edge to `r` (or both). This is required even for pairs not in `M`.
+After these cuts and cleanup, the result is an agreement forest with an acyclic inheritance graph.
 Sources: derived here from the cycle-lifting argument for the forward direction of Lemma 3,
 van Iersel et al. (2014), doi:10.1186/1471-2105-15-127. -/
 theorem cutForest_acyclic_of_feedback {t₁ t₂ : Tree ι α} {M : List (Tree ι α)}
