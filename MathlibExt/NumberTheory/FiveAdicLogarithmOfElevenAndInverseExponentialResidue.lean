@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open Filter Topology PadicInt
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance faloeaierInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private abbrev K := ℚ_[5]
 private lemma normP : ‖(5:K)‖=1/5 := by simpa using Padic.norm_p (p:=5)
 private lemma bound {x : K} {d n m k : ℕ} (hm : m ≠ 0) (X : ‖x‖ = (5 : ℝ) ^ (-(d : ℤ)))
