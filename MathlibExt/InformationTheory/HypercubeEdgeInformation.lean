@@ -62,7 +62,9 @@ the mixture minus mean row entropy. The inequality also holds for nonnegative ro
 without normalization when those same finite sums define the two sides.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §31.3, (31.7)–(31.8), pp. 598–599, for the information bound.
+of August 16, 2024, §31.3, (31.7)–(31.8), pp. 598–599, bound the information in independent fair
+bits using edge total variations between conditional probability laws. The finite-sum inequality
+for nonnegative rows without normalization is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem hypercube_edge_information {Y : Type*} [Fintype Y] (d : ℕ)
     (P : (Fin d → Bool) → Y → ℝ) (hp : ∀ b y, 0 ≤ P b y) (δ : ℝ)
