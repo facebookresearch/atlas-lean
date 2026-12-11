@@ -14,11 +14,14 @@ import Cslib.Computability.Circuit.Simulation
 /-!
 # Quadratic-size NAND circuits for multiplication
 
-Following Boaz Barak, *Introduction to Theoretical Computer Science*, §4.2, Theorem 4.8
-(p. 168), form the shifted partial products and sum them with ripple-carry adders.
+Form the shifted partial products and sum them with ripple-carry adders.
 We compute each partial product bit with an AND gate and obtain zero for padding and carry-in
 by XORing an input with itself. Finally we replace each arithmetic gate by at most four NANDs.
 At width zero the circuit is empty.
+
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The NAND implementation of unsigned
+multiplication and its quadratic size bound are proved here.
 -/
 
 @[expose] public section
@@ -31,10 +34,9 @@ local notation "nandEval" => (fun (_ : Unit) (v : Fin 2 → Bool) => !(v 0 && v 
 /-- **Inputs for unsigned multiplication.** Two $n$-bit words occupy consecutive blocks of
 $n$ input positions, each in least-significant-bit-first order.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-§4.2, Theorem 4.8, which takes the binary representations of the two factors as input; the
-least-significant-bit-first layout of the two blocks is this definition's convention. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The least-significant-bit-first input
+layout is defined here. -/
 def mulInput {n : ℕ} (x y : BitVec n) (i : Fin (2 * n)) : Bool :=
   if i.val < n then x.getLsbD i.val else y.getLsbD (i.val - n)
 
@@ -179,10 +181,9 @@ open Multiplication
 of two unsigned $n$-bit operands. Each input block and the $2n$ output wires are in increasing
 order of bit significance. At $n=0$ the circuit is empty.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-§4.2, Theorem 4.8, p. 168, which asserts that a quadratic-size circuit exists; this particular
-circuit is the construction of this file. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The shifted-partial-product NAND circuit
+is defined here. -/
 @[no_expose] def nandMultiplier (n : ℕ) : Circuit NandBasis (2 * n) (2 * n) :=
   let a := arithMultiplier n
   ⟨a.program.simulateProgram gadget, a.program.simulateRenaming gadget ∘ a.outputs⟩
@@ -191,10 +192,9 @@ circuit is the construction of this file. -/
 $48n^2$ NAND gates and returns bit $i$ of the natural-number product for each $i<2n$,
 least significant bit first.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-§4.2, Theorem 4.8, p. 168, for the quadratic order of growth; the explicit constant is proved
-here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness of all product bits and the
+$48n^2$ gate bound are proved here. -/
 theorem nandMultiplier_spec (n : ℕ) :
     (nandMultiplier n).size ≤ 48 * n ^ 2 ∧ ∀ (x y : BitVec n) (i : Fin (2 * n)),
       (nandMultiplier n).eval nandEval (mulInput x y) i =
@@ -231,9 +231,9 @@ including zero, a straight-line circuit of at most $c n^2$ binary NAND gates tak
 two unsigned $n$-bit words as its only inputs and outputs all $2n$ bits of their product.
 Each input word and the output are ordered least significant bit first.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-§4.2, Theorem 4.8, p. 168. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quadratic pure-NAND realization,
+including width zero, is proved here. -/
 theorem exists_nandMultiplier_quadratic :
     ∃ c : ℕ, ∀ n : ℕ, ∃ C : Circuit NandBasis (2 * n) (2 * n), C.size ≤ c * n ^ 2 ∧
       ∀ (x y : BitVec n) (i : Fin (2 * n)),
