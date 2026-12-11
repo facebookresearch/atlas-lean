@@ -11,6 +11,8 @@ module
 import MathlibExt.Analysis.ODE.BackwardCoordinateBarriers
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
+@[expose] public section
+
 open Set MathlibExt.Analysis.ODE
 
 -- Different speeds in the two coordinates, including both endpoints of the interval.
