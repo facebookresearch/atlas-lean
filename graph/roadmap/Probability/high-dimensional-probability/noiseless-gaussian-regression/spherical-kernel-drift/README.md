@@ -4,7 +4,7 @@ For every sufficiently large dimension $d$, a block of $\lfloor d/16\rfloor$ sta
 
 ## Idea
 
-The potential subtracts from the relative entropy of a posterior the logarithm of an inverse-distance average, and its average over states tracks how concentrated the posteriors of a finite-memory learner can become. In the cited proof the bound has explicit constants for every $d\ge16$: the outgoing posteriors are mixtures over the incoming states, mixture subadditivity removes the incoming state, each incoming state contributes a local bound, and the entropy of the incoming state is at most $\log N$.
+The potential subtracts from the relative entropy of a posterior the logarithm of an inverse-distance average, and the drift bound limits its growth over one block of observations. In the cited proof the bound has explicit constants for every $d\ge16$: the outgoing posteriors are mixtures over the incoming states, mixture subadditivity removes the incoming state, each incoming state contributes a local bound, and the entropy of the incoming state is at most $\log N$.
 
 ## Statements
 
