@@ -89,9 +89,9 @@ Source: derived here, from the Rescorla–Wagner learning rule as D. S. Touretzk
 model and its assumptions) and slide 14 (blocking, described there in words),
 https://www.cs.cmu.edu/afs/cs/academic/class/15883-f23/slides/conditioning-rw.pdf.
 
-Source: for the learning rule, introduced in R. A. Rescorla and A. R. Wagner, "A theory of
-Pavlovian conditioning: variations in the effectiveness of reinforcement and nonreinforcement",
-in Classical Conditioning II: Current Research and Theory (1972), pp. 64–99 (not read). -/
+Source: R. A. Rescorla and A. R. Wagner, "A theory of Pavlovian conditioning: variations in
+the effectiveness of reinforcement and nonreinforcement", in Classical Conditioning II: Current
+Research and Theory (1972), pp. 64–99 (not read). -/
 theorem rescorlaWagner_update_properties {ι : Type*} [Fintype ι]
     (x V α : ι → ℝ) (β lam : ℝ)
     (_hx : ∀ i, x i = 0 ∨ x i = 1)
