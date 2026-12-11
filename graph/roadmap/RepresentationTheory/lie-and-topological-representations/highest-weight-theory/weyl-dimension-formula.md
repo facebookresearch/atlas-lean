@@ -16,9 +16,9 @@ $$
 ## Proof depends on
 
 - [Weyl character formula](weyl-character-formula.md)
-- [Weyl denominator formula](weyl-denominator-formula.md) — Etingof applies the identity for the dual root system in §26.5 (p. 135).
+- [Weyl denominator formula](weyl-denominator-formula.md) — Kirillov, proof of Theorem 8.39, pp. 143–144.
 - [Formal character of a finite-dimensional Lie algebra module](formal-character.md)
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §26.5, specialization (26.2) and Proposition 26.8, p. 135.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.5, Corollary 8.40, second product and limit, p. 144; Definition 8.38 and Theorem 8.39, pp. 143–144, for the character specialization.

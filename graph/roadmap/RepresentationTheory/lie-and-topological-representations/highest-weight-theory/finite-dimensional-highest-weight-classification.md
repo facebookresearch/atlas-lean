@@ -10,22 +10,23 @@ $$
 
 - [Integral and dominant integral weights](integral-and-dominant-integral-weights.md)
 - [The irreducible quotient of a Verma module](irreducible-quotient-of-a-verma-module.md)
-- [Weights and weight spaces for a Cartan subalgebra](cartan-weight-spaces.md)
+- [Ordinary weight spaces of a Lie algebra action](cartan-weight-spaces.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 - [Chevalley–Demazure classification of split connected reductive groups by root data](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/root-datum-of-a-split-reductive-group.md)
 
 ## Proof depends on
 
-- [A nonzero finite-dimensional module has a highest-weight vector](existence-of-a-highest-weight-vector.md)
+- [A nonzero finite-dimensional module has a singular weight vector](existence-of-a-highest-weight-vector.md)
 - [Highest-weight generators are unique up to a nonzero scalar](highest-weight-generator-unique.md)
 - [The weights and weight multiplicities of a Verma module](verma-weight-spaces.md)
 
 ## Expansion
 
-Proof inputs still to attach: the lowering relation for a dominant integral highest weight (Lemma 25.15, p. 129); Weyl invariance of multiplicities for a module with a weight decomposition into finite-dimensional spaces that is a sum of finite-dimensional modules for each simple-root $\mathfrak{sl}_2$ (Lemma 25.16, pp. 129–130); the finite-support bound in the proof of Theorem 25.17 (p. 130).
+Proof inputs to attach: the finite-dimensional quotient of the Verma module in Kirillov’s Theorem 8.25 (p. 138) and the rank-one weight-space isomorphisms used for Weyl invariance in the proof of Theorem 8.8 (p. 133).
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.2, Corollary 25.13, p. 129; §25.3, Proposition 25.14, Lemmas 25.15–16, and Theorem 25.17, pp. 129–130.
-- J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), v2.00 (2013), Chapter I, §9, Theorems 9.1–9.3, pp. 100–101, for the finite-dimensional classification by highest weight.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.3, Theorem 8.23 and Corollary 8.24, p. 138, for finite dimension and the classification; §8.1, Theorem 8.8, p. 133, for weight multiplicities.
+
+Source: J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), v2.00 (2013), Chapter I, §9, Theorems 9.1–9.3, pp. 100–101, for the finite-dimensional classification by highest weight.

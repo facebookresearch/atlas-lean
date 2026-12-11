@@ -16,4 +16,6 @@ None.
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.2, Definition 25.6 and the following sentence, p. 127.
+Source: Dietrich Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf) (2021 lecture notes, PDF SHA-256 `ce08b4ce95ce531ed057a4eec4d2a99bed2a9b5676755c621be87eb5f93282df`), §3.3, Definition 3.3.1, p. 99, for the quotient by a left ideal and the class of the unit.
+
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §7.9, Theorem 7.52(2), p. 123, for generation of the positive subalgebra; §8.2, (8.6)–(8.7), p. 134, for the defining relations.

@@ -1,6 +1,6 @@
-# A nonzero finite-dimensional module has a highest-weight vector
+# A nonzero finite-dimensional module has a singular weight vector
 
-Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisimple Lie algebra $\mathfrak g$. Choose positive roots $R_+$. Every nonzero finite-dimensional $\mathfrak g$-module contains a nonzero highest-weight vector. If the module is irreducible, that vector generates the module.
+Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisimple Lie algebra $\mathfrak g$. Choose positive roots $R_+$. Every nonzero finite-dimensional $\mathfrak g$-module contains a nonzero weight vector annihilated by the positive root spaces. If the module is irreducible, that vector generates the module.
 
 ## Depends on
 
@@ -15,8 +15,8 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Expansion
 
-Proof input still to attach: the shift from weight $\lambda$ to weight $\lambda+\alpha$ under the action of the root space of $\alpha$ (§25.1, immediately after Definition 25.1, p. 126).
+The root-space action on weight spaces remains to be attached (Kirillov, Lemma 8.3, p. 132, used in the proof of Theorem 8.10, p. 134).
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.1, Proposition 25.5 and proof, p. 127.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.2, Theorem 8.10 and proof, p. 134; §8.1, Lemma 8.3, p. 132. The maximal-weight step applies to every nonzero finite-dimensional module; generation of the whole module uses irreducibility.

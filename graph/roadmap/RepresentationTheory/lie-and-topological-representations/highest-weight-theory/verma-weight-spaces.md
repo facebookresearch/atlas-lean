@@ -4,7 +4,7 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Depends on
 
-- [Weights and weight spaces for a Cartan subalgebra](cartan-weight-spaces.md)
+- [Ordinary weight spaces of a Lie algebra action](cartan-weight-spaces.md)
 - [Verma module of a weight](verma-module.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
@@ -16,4 +16,4 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.2, Corollary 25.9 and the preceding definition of $Q_+$, p. 128.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.2, Theorem 8.14(2–3) and (8.10), p. 135.

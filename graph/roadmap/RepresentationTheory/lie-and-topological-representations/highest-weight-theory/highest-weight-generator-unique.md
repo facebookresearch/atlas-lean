@@ -13,4 +13,4 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.2, Corollary 25.11 and proof, p. 128.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.2, Corollary 8.17 and proof, p. 136; Theorem 8.15, pp. 135–136, gives the support bound and the dimension of the highest weight space of a cyclic highest-weight module.

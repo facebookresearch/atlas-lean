@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), Proposition 21.3, p. 105; §21.6, p. 109, for the weight lattice; §25.3, immediately before Proposition 25.14, p. 129, for dominance.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §7.5, (7.12)–(7.13), p. 113, and §8.3, Definition 8.21, (8.12)–(8.13), p. 137.

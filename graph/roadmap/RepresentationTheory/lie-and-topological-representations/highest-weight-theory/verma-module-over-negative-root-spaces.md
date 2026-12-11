@@ -14,4 +14,4 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.2, Proposition 25.7 and proof, p. 127.
+Source: Dietrich Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf) (2021 lecture notes, PDF SHA-256 `ce08b4ce95ce531ed057a4eec4d2a99bed2a9b5676755c621be87eb5f93282df`), §3.3, Remark 3.3.3, p. 100, and the PBW basis in Proposition 3.3.2(1) and proof, p. 99.

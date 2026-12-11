@@ -19,4 +19,4 @@ $$
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §22.3, Proposition 22.13 and Theorem 22.14, p. 112; §26.1, p. 131; §26.2, Example 26.2, and §26.3, Corollary 26.5, p. 132.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.5, Corollary 8.36, (8.23) and proof, p. 143; §8.1, (8.5), p. 132, for the exponentials; Lemma 7.36 and Theorem 7.37, pp. 118–119, for the half-sum and length.

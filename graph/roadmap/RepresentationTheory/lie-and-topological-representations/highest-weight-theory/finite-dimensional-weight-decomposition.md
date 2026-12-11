@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [Weights and weight spaces for a Cartan subalgebra](cartan-weight-spaces.md)
+- [Ordinary weight spaces of a Lie algebra action](cartan-weight-spaces.md)
 - [Integral and dominant integral weights](integral-and-dominant-integral-weights.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
@@ -18,8 +18,8 @@ The rank-one input is listed under Expansion.
 
 ## Expansion
 
-Proof input still to attach: diagonalizability and integrality of the simple coroot action on a finite-dimensional module for its root $\mathfrak{sl}_2$ (proof of Proposition 25.3, p. 126; §11.4, Theorem 11.16(iii)–(iv), pp. 63–65).
+Proof input to attach: the diagonal action with integral weights in a finite-dimensional $\mathfrak{sl}_2(\mathbb C)$-module (Kirillov, Theorem 4.60(1), p. 65, used in Theorem 8.2, p. 132).
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.1, Definition 25.2 and Proposition 25.3 with proof, p. 126.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.1, paragraph after Definition 8.1, p. 131, and Theorem 8.2, (8.3) and proof, p. 132; §4.8, Theorem 4.60(1), p. 65, for the rank-one input.

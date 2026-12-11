@@ -16,15 +16,13 @@ $$
 
 ## Proof depends on
 
-- [Classification by dominant integral highest weights](finite-dimensional-highest-weight-classification.md) — Etingof uses Weyl invariance of the multiplicities at the start of §26.4 (p. 133).
-- [Universal property of a Verma module](universal-property-of-the-verma-module.md)
 - [A Verma module is free of rank one over the negative enveloping algebra](verma-module-over-negative-root-spaces.md)
 - [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md)
 
 ## Expansion
 
-Proof inputs still to attach: the Verma character, anti-invariance of the denominator, the Casimir eigenvalue and the character expansion in (26.1) (Example 26.2, Proposition 26.3 and §26.4).
+Proof inputs to attach: the Bernstein–Gelfand–Gelfand resolution of $L_\lambda$ and the character of each Verma module in it (Kirillov, Theorem 8.30, p. 140; Lemma 8.33, pp. 141–142).
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §22.3, Proposition 22.13 and Theorem 22.14, p. 112, for $\rho$ and length; §26.1, p. 131, for the exponential notation; §§26.2–26.4, Example 26.2, Proposition 26.3, Theorem 26.4 and proof, pp. 132–134.
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf) (author’s PDF, SHA-256 `0d67678c971b449045524c6c5572a7c10f40a330edea15af79fc1361b6a71351`), §8.5, Theorem 8.34, second expression and proof, p. 142; §8.1, (8.4)–(8.5), p. 132, for the exponentials; §8.4, Theorem 8.30, p. 140, and §8.5, Lemma 8.33, pp. 141–142, for its proof inputs. The half-sum and the length convention are in §7.7, Lemma 7.36 and Theorem 7.37, pp. 118–119.

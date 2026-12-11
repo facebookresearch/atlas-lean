@@ -1,25 +1,13 @@
-# Weights and weight spaces for a Cartan subalgebra
+# Ordinary weight spaces of a Lie algebra action
 
-Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisimple Lie algebra $\mathfrak g$. For a $\mathfrak g$-module $V$ of any dimension and a linear functional $\lambda\in\mathfrak h^*$, the weight space is
+Let $R$ be a commutative ring, $L$ a Lie algebra over $R$, and $V$ an $L$-module over $R$. A function $\chi:L\to R$ specifies the Lie submodule
 
 $$
-V[\lambda]=\{v\in V : h\cdot v=\lambda(h)v\text{ for every }h\in\mathfrak h\}.
+V[\chi]=\{v\in V:\ x\cdot v=\chi(x)v\text{ for every }x\in L\}.
 $$
 
-Its elements are the vectors of weight $\lambda$. The functional $\lambda$ is called a weight of $V$ exactly when $V[\lambda]\ne 0$.
-
-## Depends on
-
-- [Cartan's criterion for a zero solvable radical in characteristic zero](../../../Algebra/nonassociative-algebras/semisimplicity-criterion-killing.md)
-- [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
-- [Lie Module Cat](../the-linear-category-of-lie-modules/lie-module-cat.md)
-- [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
-
-## Proof depends on
-
-None.
+For a Cartan subalgebra $\mathfrak h$, take $L=\mathfrak h$ acting by restriction and $\chi=\lambda$ for the chosen functional on $\mathfrak h$. The defining condition is simultaneous ordinary eigenspace membership, with no finite-dimensionality assumption.
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6 (1 December 2026), §25.1, standing hypotheses on pp. 125–126 and Definition 25.1, p. 126.
-- The mathlib Community, *mathlib4* at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`LieModule.weightSpace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Weights/Basic.lean#L61 "LieModule.weightSpace") gives the ordinary simultaneous eigenspace for a family of scalars on the acting Lie algebra; here the action is restricted to the Cartan subalgebra.
+Source: The mathlib Community, *mathlib4* at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`LieModule.weightSpace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Weights/Basic.lean#L61 "LieModule.weightSpace") and [`LieModule.mem_weightSpace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Weights/Basic.lean#L65 "LieModule.mem_weightSpace"), lines 61–66.
