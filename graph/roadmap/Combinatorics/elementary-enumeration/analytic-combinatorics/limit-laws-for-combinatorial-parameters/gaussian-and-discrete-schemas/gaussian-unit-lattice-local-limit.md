@@ -1,18 +1,22 @@
 # Gaussian local convergence on the integer lattice
 
-For each $n$ take an integer-valued variable with masses $p_{n,k}$, mean $\mu_n$ and finite, positive standard deviation $\sigma_n$. Define $\varphi(x)=e^{-x^2/2}/\sqrt{2\pi}$. In the unit-lattice convention, a Gaussian local limit at rate $\varepsilon_n\to0$ is the condition
+For each $n\in\mathbb N$ take an integer-valued variable with finite second moment, masses $p_{n,k}$ for all $k\in\mathbb Z$, mean $\mu_n$ and finite, positive standard deviation $\sigma_n$. Here $\mu_n$ is the expectation of that variable and $\sigma_n$ is the square root of its variance. Define $\varphi(x)=e^{-x^2/2}/\sqrt{2\pi}$. In the unit-lattice convention, Gaussian local convergence is the predicate $C$ on real rate sequences defined by
 
-$$\sup_{x\in\mathbb R}\left|\sigma_n p_{n,\lfloor\mu_n+x\sigma_n\rfloor}-\varphi(x)\right|\le\varepsilon_n.$$
+$$C(\varepsilon)\iff
+\varepsilon_n\to0\quad\text{and}\quad
+\forall n\in\mathbb N,\ \forall x\in\mathbb R,\quad
+\left|\sigma_n p_{n,\lfloor\mu_n+x\sigma_n\rfloor}-\varphi(x)\right|
+\le\varepsilon_n.$$
+
+The bound is uniform over all real $x$ for each $n$, expressed pointwise instead of using a supremum.
 
 Here $p_{n,k}=0$ at integers outside the support.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Standard Gaussian density function](../../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
