@@ -1,0 +1,31 @@
+# Operator norm as the maximum absolute row integral
+
+Let $k:[0,1]^2\to\mathbb R$ be continuous. On real $C([0,1])$ with its supremum norm, let $K$ act by $(Kf)(x)=\int_0^1 k(x,y)f(y)\,dy$. Its operator norm is
+
+$$
+ \|K\|=\max_{0\le x\le 1}\int_0^1 |k(x,y)|\,dy.
+$$
+
+## Depends on
+
+- [Continuous functions on the unit interval](../kernel-space.md)
+- [Continuous kernels on the unit square](../kernel-type.md)
+- [Integral operator with a continuous kernel](../kernel-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Evaluation formula for the integral operator](../kernel-operator-apply.md): evaluation at a fixed output point gives integration against one row.
+
+## Expansion
+
+Supply the matching lower bound for the row-integral formula, stated without a proof in Example 5.17, p. 99.
+
+## Sources
+
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=10), §5.2, Example 5.17, printed p. 99; Definition 5.12 and the supremum characterization (5.3), p. 95.
+
+## Related topics
+
+- [Norm bound for a kernel integral operator](../norm-kernel-operator-le.md): the supremum of the kernel bounds the norm but need not equal it.
