@@ -45,6 +45,8 @@
 - [Letter frequencies of a substitution image](frequency-substitution-image.md)
 - [Integer matrices with the golden eigenvector](golden-eigenvector-iff.md)
 - [Integer matrices with a Pisa eigenvector](pisa-eigenvector-iff.md)
+- [Infinitely many occurrences of $a$ in a Pisa fixed point](pisa-infinite-true.md)
+- [Positions of successive $b$'s in a Pisa fixed point](pisa-letter-position-false-succ.md)
 - [Integer matrices with a metallic-mean eigenvector](metallic-eigenvector-iff.md)
 - [Position differences in the Fibonacci word](fibonacci-word-letter-position-diff.md)
 - [Relative position of the deleted Fibonacci word](relative-position-deletion-fibonacci-wor.md)

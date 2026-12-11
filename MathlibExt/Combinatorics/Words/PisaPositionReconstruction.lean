@@ -9,11 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
--- Reuse the occurrence count and infinitude from the existing block decomposition.
-import all MathlibExt.Combinatorics.Words.PisaRelativePosition
 import MathlibExt.Combinatorics.Words.LetterPositionReconstruction
 import MathlibExt.Combinatorics.Words.RelativePositionInjective
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-! # Reconstruction of the extended Pisa fixed point from letter positions -/
 
@@ -90,7 +90,7 @@ public theorem pisa_letterPosition_identity (k l m : ℕ) (hk : 1 ≤ k) (hm : 1
   have posB (n : ℕ) (hn : 1 ≤ n) :
       (letterPosition w false n : ℤ) = B n (letterPosition w true n) := by
     obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
-    have h := pisa_relativePosition_of_letterPosition_b.letterPosition_false_succ hk hm hfix t
+    have h := pisa_letterPosition_false_succ hk hm hfix t
     have hz : (letterPosition w false (t + 1) : ℤ) + t * m =
         t * (k + 1 + l) + letterPosition w true (t + 1) * m + k := by exact_mod_cast h
     dsimp [B]; linear_combination hz
@@ -105,7 +105,7 @@ public theorem pisa_letterPosition_identity (k l m : ℕ) (hk : 1 ≤ k) (hm : 1
   refine ⟨posB, ?_, ?_⟩
   · intro n hn; rw [relativePosition, posB n hn]; dsimp [B]; ring
   · intro v hv eqn
-    have ha := pisa_relativePosition_of_letterPosition_b.infinite_true hk hm hfix
+    have ha := pisa_infinite_true hk hm hfix
     have hb : {i | w i = false}.Infinite := by
       intro hf
       let t := hf.toFinset.card

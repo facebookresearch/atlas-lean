@@ -165262,6 +165262,8 @@
 "MetaMathlibExt.pillai_equations_two_pow_three_pow": "5d374ce5f62c8ec8",
 "MetaMathlibExt.pisa_eigenvector_iff": "a55cb008edc3c69b",
 "MetaMathlibExt.pisa_frequency_tfae": "2cb6eaaf4c1bf8d6",
+"MetaMathlibExt.pisa_infinite_true": "f3a1294c42081c23",
+"MetaMathlibExt.pisa_letterPosition_false_succ": "0fc2431d8361d523",
 "MetaMathlibExt.pisa_letterPosition_identity": "72accc3c4e9c7b04",
 "MetaMathlibExt.pisa_relativePosition_of_letterPosition_b": "a04897b965fee5e3",
 "MetaMathlibExt.pizza_theorem": "6ca007ee31c4a83a",
