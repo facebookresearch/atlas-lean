@@ -10,6 +10,10 @@ The question is whether the two existential players have strategies, each using 
 
 This node has no prerequisites.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - E. D. Demaine and R. A. Hearn, [“Constraint Logic: A Uniform Framework for Modeling Computation as Games”](https://doi.org/10.1109/CCC.2008.35), CCC 2008, pp. 149–162, §7.2, boxed *Team Computation Game* immediately before Theorem 7 ([authors' PDF](https://erikdemaine.org/papers/CL_Complexity2008/paper.pdf)).

@@ -1,14 +1,20 @@
 # Simulating team computation games by team DFA games
 
-The direction needed for undecidability starts with an instance $I$ of the [bounded-tape team computation game](bounded-tape-team-computation-game.md) and aims to construct an instance $D$ of the [team DFA game without communication](the-team-dfa-game-and-its-communication-variant.md). Coulombe and Lynch's simulation stores a bounded-tape machine configuration and input counters in the DFA state. It starts after the first block of machine steps (or at termination, if earlier). It then collects the players' moves, receiving the existential players' option symbols in binary over several rounds and ignoring intervening universal inputs. Once it has those moves, it simulates the next block of machine steps, stopping early at termination.
+Coulombe and Lynch start with a bounded-tape team computation game and encode it as a [team DFA game without communication](the-team-dfa-game-and-its-communication-variant.md). Their simulation sends accepting machine states to the existential team's winning states and rejecting machine states to the universal player's winning states.
 
-The proof obligation is to specify a computable translation $I\mapsto D$ and verify that the existential team has a forced win on $I$ if and only if it has one on $D$. This requires checking the binary input protocol for the finite move set, the information available to each player, and the winner at each terminal configuration. A translation from DFA games to computation games is not what this direction requires.
+The DFA stores a bounded-tape configuration and input counters. It starts after the first block of machine steps, or at termination if that comes first. It collects the players' moves, taking the existential players' options in binary over several rounds and ignoring intervening universal inputs. Once it has the moves, it simulates the next block of machine steps, stopping early at termination.
+
+For an instance $I$ of [Demaine and Hearn's boxed game](bounded-tape-team-computation-game.md), the obligation is to give a computable translation to a DFA game $D$ such that the existential team has a forced win on $I$ if and only if it has one on $D$. This includes reconciling the terminal rules and verifying the binary input protocol and the information each player receives. The reverse translation, from a DFA game to a computation game, is not needed here.
 
 ## Depends on
 
 - [The bounded-tape team computation game](bounded-tape-team-computation-game.md)
 - [The team DFA game and its communication variant](the-team-dfa-game-and-its-communication-variant.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+
+## Proof depends on
+
+- [Comparing the terminal payoffs in team computation games](team-computation-terminal-payoffs.md)
 
 ## Sources
 

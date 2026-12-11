@@ -17,9 +17,12 @@ A win is tested at the start of each round. If neither winning set has been reac
 
 ## Proof idea
 
-Coulombe and Lynch reduce from the team computation game: a decider for the DFA game, applied to the translated instance, would decide the existential team's forced-win problem in the computation game. The DFA game simplifies a bounded-tape game in the tradition of Peterson and Reif's work on multiple-person alternation. The DFA itself has only finitely many states; the players have different information about a play, and their strategies are not restricted to a fixed number of rounds of history. The later communication results use this no-communication theorem as their starting point.
+In the simulation in Coulombe and Lynch's Lemma 7, accepting machine states become existential wins and rejecting states become universal wins. Their Corollary 8 argues that a decider for the DFA game would then decide the forced-win problem for that computation game. Applying the argument to Demaine and Hearn's boxed game, in which acceptance wins for the universal player, requires a [separate proof that the two payoff conventions can be related while preserving existential forced wins](team-computation-terminal-payoffs.md).
+
+The DFA game simplifies a bounded-tape game in the tradition of Peterson and Reif's work on multiple-person alternation. The DFA itself has only finitely many states; the players have different information about a play, and their strategies are not restricted to a fixed number of rounds of history. The later communication results use this no-communication theorem as their starting point.
 
 ## Sources
 
+- E. D. Demaine and R. A. Hearn, [“Constraint Logic: A Uniform Framework for Modeling Computation as Games”](https://doi.org/10.1109/CCC.2008.35), CCC 2008, §7.2, boxed *Team Computation Game*, step 2 of the universal player's turn (terminal payoffs).
 - M. J. Coulombe and J. Lynch, [“Cooperating in Video Games? Impossible! Undecidability of Team Multiplayer Games”](https://doi.org/10.4230/LIPIcs.FUN.2018.14), FUN 2018, LIPIcs 100, §1 (background), §3, Definition 1, and Appendix A, Lemma 7 and Corollary 8, pp. 14:15–14:16. Journal version: *Theoretical Computer Science* 839 (2020), pp. 30–40, [doi:10.1016/j.tcs.2020.05.028](https://doi.org/10.1016/j.tcs.2020.05.028).
 - M. Coulombe and J. Lynch, [“Characterizing the Decidability of Finite State Automata Team Games with Communication”](https://doi.org/10.4204/EPTCS.370.14), GandALF 2022, EPTCS 370, pp. 213–228: §1.1, Definition 1 and Theorem 1 (restatement), and the opening of §2 (use in reductions); [arXiv:2209.10324v1](https://arxiv.org/abs/2209.10324v1).
