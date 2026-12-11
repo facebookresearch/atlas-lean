@@ -53,10 +53,10 @@ Source: C. Börgers, J. Li and N. Kopell, *Approximate, not perfect synchrony ma
 downstream effectiveness of excitatory neuronal ensembles*, J. Math. Neurosci. 4 (2014), 10,
 [doi:10.1186/2190-8567-4-10](https://doi.org/10.1186/2190-8567-4-10), §§2.1–2.2
 (Eqs. (1)–(2), (6)–(8), (14)–(15)), §§3.1–3.3 (Eqs. (18)–(22), Lemma 2 and Theorems 1–2),
-and §§4.1–4.2 (Theorem 3 and Eq. (26)) for the leaky charge comparison. Strictness at
-the first-hit endpoint is derived here from the strict time-constant comparison (Lemma 1)
-and the positivity of $I_\varepsilon$ at, and hence near, a first hit, where $v'\ge0$ and
-$I_\varepsilon=v'+1/\tau$. -/
+and §§4.1–4.2 (Theorem 3 and Eq. (26)) for the leaky charge comparison. The source does
+not prove that this charge comparison is strict, or that it holds when the larger compression
+is $\varepsilon_0$: Theorem 3 compares latencies for $0<\varepsilon<\varepsilon_0$, and §4.2
+says that the charge increases with $\varepsilon$. -/
 public theorem_wanted timeCompressedInputFiringThreshold (I : ℝ → ℝ)
     (hcontinuous : ContinuousOn I (Ici 0)) (hnonneg : ∀ t ≥ 0, 0 ≤ I t)
     (hdecay : Tendsto I atTop (𝓝 0)) (hintegrable : IntegrableOn I (Ioi 0))
