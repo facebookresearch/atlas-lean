@@ -15,9 +15,12 @@ import Mathlib.Tactic
 /-!
 # Splitting a binary field into two trace fibers
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Proposition D.7.6(2), pp. 538–539.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, Appendix D, §D.7.3, Proposition D.7.6(2), pp. 538–539. The book
+factors X^q−X by the binary trace polynomial for q=2^t, t≥2. Here the polynomial identity is
+separated from the finite-field interpretation, and the two trace fibers are counted
+explicitly, including t=1.
 -/
 
 namespace MathlibExt.Combinatorics.Coding
@@ -27,10 +30,11 @@ open Finset Polynomial
 /-- **Binary trace polynomial.** For a field $F$ and natural $t$, let
 $T_t=\sum_{0≤j<t}X^{2^j}$ in $F[X]$, with $T_0=0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Proposition D.7.6(2), pp. 538–539 (the
-characteristic-two polynomial). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, Appendix D, §D.7.3, Proposition D.7.6(2), pp. 538–539. The book
+uses the sum of Frobenius monomials for the trace over the field of order 2^t with t≥2. Here
+the polynomial sum is defined over any field for every natural t, with the empty sum at t=0. -/
 @[expose] public noncomputable def binaryTracePolynomial (F : Type*) [Field F] (t : ℕ) : F[X] :=
   ∑ j ∈ range t, X ^ (2 ^ j)
 
@@ -98,10 +102,12 @@ $|F|=2^t$, $t≥1$. For each bit $b∈\mathbb F_2$, the roots of $T_t-b$ in $F$ 
 the elements with field trace $b$. There are $2^{\max(0,t-1)}$ distinct elements in each
 fiber, and each element of $F$ belongs to exactly one of the two fibers.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Appendix D, §D.7, Proposition D.7.6(2), pp. 538–539 (trace
-interpretation and the corresponding root partition, including $t=1$). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, Appendix D, §D.7.3, Proposition D.7.6(2), pp. 538–539. The book
+identifies the two factors through trace values over the field of order 2^t and gives their
+degree q/2 for t≥2. Here each distinct-root set is identified with its actual field-trace fiber
+and counted as 2^(t−1) for t≥1. -/
 public theorem binaryTracePolynomial_root_fibers [Finite F] [Algebra (ZMod 2) F] {t : ℕ}
     (ht : 0 < t) (hF : Nat.card F = 2 ^ t) :
     let T := binaryTracePolynomial F t
