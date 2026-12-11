@@ -48,8 +48,8 @@ def pack (h : Pairwise (Nat.Coprime on p)) : ℕ :=
   (Nat.chineseRemainderOfList a p (List.ofFn id) (moduli_pairwise p h)).val
 
 /-- **Canonical packed representative.** For positive pairwise coprime natural moduli and any
-received natural representatives, the packed number is below their product and agrees with each
-received entry modulo its corresponding modulus.
+received natural representatives, the packed number is below the product of the moduli and agrees
+with each received entry modulo its corresponding modulus.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -81,8 +81,8 @@ it for other moduli, for $m\ge K$ or for unreduced entries. -/
 def badProduct (m : ℕ) : ℕ := ∏ i ∈ univ.filter (fun i ↦ ¬ m ≡ a i [MOD p i]), p i
 
 /-- **Bounded congruence pair.** For natural $N,K,r$, a pair of naturals $(y,z)$ is admissible
-when $y^2<NK$, $z\ge1$, $Kz^2\le N$, and $y\equiv rz\pmod N$. The numerator bound is strict;
-the denominator bound permits equality.
+when $y^2<NK$, $z\ge1$, $Kz^2\le N$, and $y\equiv rz\pmod N$. The bound on $y$ is strict; the
+bound on $z$ permits equality.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -211,10 +211,11 @@ def decode (K : ℕ) (h : Pairwise (Nat.Coprime on p)) : Option ℕ :=
     let m := v.1 / v.2
     if m < K ∧ K * badProduct p a m ^ 2 ≤ N then some m else none
 
-/-- **Exact success criterion.** For positive pairwise coprime moduli, arbitrary received natural
-representatives and any natural $K,m$, the decoder returns $m$ exactly when $m<K$ and $KB^2\le N$,
-where $B$ is the product of disagreeing moduli and $N$ is the full product. If no message meets
-these tests the result is `none`. Equality in the squared product test is allowed.
+/-- **Exact success criterion.** Let $p_1,\dots,p_n$ be positive, pairwise coprime natural numbers
+(the moduli; $n=0$ allowed) and $a_1,\dots,a_n$ any natural numbers (the received representatives),
+let $N=p_1\cdots p_n$, and for a natural number $x$ let $B(x)$ be the product of the $p_i$ with
+$x\not\equiv a_i\pmod{p_i}$. For all natural numbers $K$ and $m$, the decoder `decode` run with
+bound $K$ returns $m$ if and only if $m<K$ and $K\,B(m)^2\le N$ (equality allowed).
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
