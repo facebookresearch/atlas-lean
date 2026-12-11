@@ -13,3 +13,4 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Bilinear $X^{s,b}$ estimate and $L^2$ well-posedness for KdV](kdv-bilinear-xsb-and-l2-well-posedness.md)
 - [Global well-posedness of radial 3D energy-critical NLS via induction on energy](energy-critical-nls-induction-on-energy.md)
 - [Invariant Gibbs measure for the periodic nonlinear Schrödinger equation](invariant-gibbs-measure-periodic-nls.md)
+- [Positive-energy localization of wave operators](positive-energy-localization-of-wave-operators/README.md)
