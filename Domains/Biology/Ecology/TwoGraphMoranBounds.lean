@@ -80,32 +80,32 @@ open Domains.Biology.Ecology.DeathBirthMoran (fitness)
 open MathlibExt.Probability.BirthDeathChain (rho scale rho_zero rho_succ scale_zero scale_one
   scale_succ)
 
-/-- **The star.** The matrix on `Fin n`, for `n ≥ 1`, whose entry at `(i, j)` is `0` for `i = j`,
-`1 / (n - 1)` for `i = 0` and `j ≠ 0`, `1` for `i ≠ 0` and `j = 0`, and `0` otherwise. For `n = 1`
-it is the zero matrix. For `n ≥ 2` it is the row-stochastic weight matrix of the undirected,
-unweighted star with center `0`: each vertex places an offspring on each of its neighbours with
-weight `1 / deg`, so the center places one on each of the `n - 1` leaves with weight `1 / (n - 1)`,
-and a leaf places one on the center.
+/-- **The star.** The matrix on `Fin n`, for $n \ge 1$, whose entry at $(i, j)$ is $0$ for
+$i = j$, $1 / (n - 1)$ for $i = 0$ and $j \ne 0$, $1$ for $i \ne 0$ and $j = 0$, and $0$
+otherwise. For $n = 1$ it is the zero matrix. For $n \ge 2$ it is the row-stochastic weight matrix
+of the undirected, unweighted star with center $0$: each vertex places an offspring on each of its
+neighbours with weight $1 / \deg$, so the center places one on each of the $n - 1$ leaves with
+weight $1 / (n - 1)$, and a leaf places one on the center.
 
-Source: introduced here, for the star `S_n` of T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos
-and P. G. Spirakis, "An extension of the Moran process using type-specific connection graphs",
-J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the version read),
-Section 6, with the weights `w_{ij} = 1 / deg i` of an unweighted graph (Section 2), which is stated
-there for `n ≥ 2` vertices. -/
+Source: introduced here, for the star $S_n$ of T. Melissourgos, S. E. Nikoletseas,
+C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
+connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
+version read), Section 6, with the weights $w_{ij} = 1 / \deg i$ of an unweighted graph
+(Section 2), which is stated there for $n \ge 2$ vertices. -/
 noncomputable def starWeights (n : ℕ) [NeZero n] : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j => if i = j then 0 else if i = 0 then 1 / ((n : ℝ) - 1)
     else if j = 0 then 1 else 0
 
-/-- **The clique.** The matrix on `Fin n` whose entry at `(i, j)` is `0` for `i = j` and
-`1 / (n - 1)` otherwise. For `n = 1` it is the zero matrix. For `n ≥ 2` it is the row-stochastic
-weight matrix of the complete graph `K_n`, unweighted: each vertex places an offspring on each of
-the other `n - 1` vertices with weight `1 / (n - 1)`.
+/-- **The clique.** The matrix on `Fin n` whose entry at $(i, j)$ is $0$ for $i = j$ and
+$1 / (n - 1)$ otherwise. For $n = 1$ it is the zero matrix. For $n \ge 2$ it is the row-stochastic
+weight matrix of the complete graph $K_n$, unweighted: each vertex places an offspring on each of
+the other $n - 1$ vertices with weight $1 / (n - 1)$.
 
-Source: introduced here, for the clique `K_n` of T. Melissourgos, S. E. Nikoletseas,
+Source: introduced here, for the clique $K_n$ of T. Melissourgos, S. E. Nikoletseas,
 C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
 connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
-version read), Section 6, with the weights `w_{ij} = 1 / deg i` of an unweighted graph
-(Section 2), which is stated there for `n ≥ 2` vertices. -/
+version read), Section 6, with the weights $w_{ij} = 1 / \deg i$ of an unweighted graph
+(Section 2), which is stated there for $n \ge 2$ vertices. -/
 noncomputable def cliqueWeights (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j => if i = j then 0 else 1 / ((n : ℝ) - 1)
 
@@ -549,10 +549,10 @@ private theorem factorial_sub_le (hr : 0 < r) {M j : ℕ} (hj : j ≤ M)
         nlinarith
     exact key j le_rfl
 
-/-- **Residents on the star, mutants on the clique.** For `n ≥ 4` vertices and a mutant fitness
-`r > 0` with `r > ((n - 4)!)^{-1/(n-2)}`, the fixation probability of a single mutant
-(`fixationProb`) with the star `S_n` as the resident graph (`starWeights`) and the clique `K_n` as
-the mutant graph (`cliqueWeights`) is at least `1 - 1/n - 1/(r (n - 2)) - 1/(r² (n - 3))`.
+/-- **Residents on the star, mutants on the clique.** For $n \ge 4$ vertices and a mutant fitness
+$r > 0$ with $r > ((n - 4)!)^{-1/(n-2)}$, the fixation probability of a single mutant
+(`fixationProb`) with the star $S_n$ as the resident graph (`starWeights`) and the clique $K_n$ as
+the mutant graph (`cliqueWeights`) is at least $1 - 1/n - 1/(r (n - 2)) - 1/(r^2 (n - 3))$.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -953,10 +953,10 @@ private theorem rho_csBias (hr : 0 < r) {k : ℕ} (hk : 1 ≤ k) :
       rw [← ih']
       field_simp
 
-/-- **Residents on the clique, mutants on the star.** For `n ≥ 2` vertices and a mutant fitness
-`r > 0`, the fixation probability of a single mutant (`fixationProb`) with the clique `K_n` as the
-resident graph (`cliqueWeights`) and the star `S_n` as the mutant graph (`starWeights`) is at most
-`r^{n-1} / (n - 2)!`.
+/-- **Residents on the clique, mutants on the star.** For $n \ge 2$ vertices and a mutant fitness
+$r > 0$, the fixation probability of a single mutant (`fixationProb`) with the clique $K_n$ as the
+resident graph (`cliqueWeights`) and the star $S_n$ as the mutant graph (`starWeights`) is at most
+$r^{n-1} / (n - 2)!$.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -1057,19 +1057,19 @@ private theorem eventually_star_clique_hyp {r : ℝ} (hr : 0 < r) :
   ring
 
 /-- **Exponentially small and nearly certain fixation.** For every constant mutant fitness
-`r > 0`, with `n + 1` vertices:
+$r > 0$, with $n + 1$ vertices:
 1. residents on the clique and mutants on the star (`cliqueWeights`, `starWeights`) give a
    fixation probability of a single mutant smaller than any exponentially small quantity: for
-   every `a > 1`, `a^{n+1} f(K_{n+1}, S_{n+1}; r) → 0` as `n → ∞`;
+   every $a > 1$, $a^{n+1} f(K_{n+1}, S_{n+1}; r) \to 0$ as $n \to \infty$;
 2. residents on the star and mutants on the clique give a fixation probability at least
-   `1 - C/(n+1)` for a constant `C` and all large `n`.
+   $1 - C/(n+1)$ for a constant $C$ and all large $n$.
 
 The two readings with explicit quantifiers are derived here.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state that there is a pair
-of graphs whose fixation probability is `o(a^{-n})` for constant `a > 1` and constant `r`, and a
-pair of families of graphs whose fixation probability is at least `1 - O(1/n)` for constant
-`r > 0` (Theorem 15), from their Theorems 11 and 14.
+of graphs whose fixation probability is $o(a^{-n})$ for constant $a > 1$ and constant $r$, and a
+pair of families of graphs whose fixation probability is at least $1 - O(1/n)$ for constant
+$r > 0$ (Theorem 15), from their Theorems 11 and 14.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -1120,13 +1120,13 @@ theorem fixationProb_extreme_pairs {r : ℝ} (hr : 0 < r) :
         1 / ((n : ℝ) + 1) + 2 / r / ((n : ℝ) + 1) + 2 / r ^ 2 / ((n : ℝ) + 1) := by ring
     linarith
 
-/-- **The upper bound is asymptotically tight.** For every constant mutant fitness `r > 0`,
-`1 - 1/(r + n + 1)` minus the fixation probability of a single mutant (`fixationProb`) with
-residents on the star (`starWeights`) and mutants on the clique (`cliqueWeights`) on `n + 1`
-vertices tends to `0` as `n → ∞`. This reading with explicit quantifiers is derived here.
+/-- **The upper bound is asymptotically tight.** For every constant mutant fitness $r > 0$,
+$1 - 1/(r + n + 1)$ minus the fixation probability of a single mutant (`fixationProb`) with
+residents on the star (`starWeights`) and mutants on the clique (`cliqueWeights`) on $n + 1$
+vertices tends to $0$ as $n \to \infty$. This reading with explicit quantifiers is derived here.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state that the bound
-`1 - 1/(r + n)` is asymptotically tight for constant `r`, by their Theorem 11 (Theorem 8).
+$1 - 1/(r + n)$ is asymptotically tight for constant $r$, by their Theorem 11 (Theorem 8).
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -1363,19 +1363,19 @@ private theorem tendsto_ucTerm (k : ℕ) :
   push_cast
   ring
 
-/-- **Undirected residents against clique mutants.** Let `c` and `r` be reals with `r > 2c`. For
-every `ε > 0` there is `N₀` such that, for every `n ≥ N₀` and every row-stochastic weight matrix
-`W_R` on `Fin n` with `w^R_{xy} ≤ c w^R_{yx}` for all `x` and `y`, the fixation probability of a
-single mutant (`fixationProb`) with residents on `W_R` and mutants on the clique `K_n`
-(`cliqueWeights`) is at least `1 - c/r - ε`. The hypothesis on `W_R` says that its graph is
-undirected and that the two weights of each edge have ratio at most `c`. This reading with
-explicit quantifiers, uniform over `W_R`, is derived here.
+/-- **Undirected residents against clique mutants.** Let $c$ and $r$ be reals with $r > 2c$. For
+every $\varepsilon > 0$ there is $N_0$ such that, for every $n \ge N_0$ and every row-stochastic
+weight matrix $W_R$ on `Fin n` with $w^R_{xy} \le c w^R_{yx}$ for all $x$ and $y$, the fixation
+probability of a single mutant (`fixationProb`) with residents on $W_R$ and mutants on the clique
+$K_n$ (`cliqueWeights`) is at least $1 - c/r - \varepsilon$. The hypothesis on $W_R$ says that its
+graph is undirected and that the two weights of each edge have ratio at most $c$. This reading
+with explicit quantifiers, uniform over $W_R$, is derived here.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state, for an undirected
-unweighted resident graph `G_R`, whose weights are `w^R_{xy} = 1 / deg x` on its edges, with
-`w^R_{xy}/w^R_{yx} ≤ c` on every edge, so that `c` is at least the largest ratio `deg y / deg x`
-of the degrees of adjacent vertices, and `G_M = K_n`, a lower bound on the fixation probability
-that tends to `1 - c/r` as `n → ∞` when `r > 2c` (Theorem 16).
+unweighted resident graph $G_R$, whose weights are $w^R_{xy} = 1 / \deg x$ on its edges, with
+$w^R_{xy} / w^R_{yx} \le c$ on every edge, so that $c$ is at least the largest ratio
+$\deg y / \deg x$ of the degrees of adjacent vertices, and $G_M = K_n$, a lower bound on the
+fixation probability that tends to $1 - c/r$ as $n \to \infty$ when $r > 2c$ (Theorem 16).
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
@@ -1455,20 +1455,20 @@ section Absorption
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- **Expected absorption time of the two-graph Moran process.** For real matrices `W_R` and `W_M`
-on a finite vertex set `V`, a real `r` and a set `S` of vertices, the sum over `t ≥ 0` of
-`∑_T Pᵗ(S, T)` over the sets `T` other than `∅` and `V`, where `P = transitionMatrix W_R W_M r`;
-the sum is read as `0` unless the series converges absolutely. When `W_R` and `W_M` are
-row-stochastic, `r > 0` and `V` is nonempty, `P` is a stochastic matrix under which `∅` and `V` are
-absorbing, the term of index `t` is the probability `P(τ > t)` that the process started from `S` has
-not reached `∅` or `V` by step `t`, and the sum, when the series converges, is the expected value of
-the absorption time `τ`.
+/-- **Expected absorption time of the two-graph Moran process.** For real matrices $W_R$ and $W_M$
+on a finite vertex set $V$, a real $r$ and a set $S$ of vertices, the sum over $t \ge 0$ of
+$\sum_T P^t(S, T)$ over the sets $T$ other than $\emptyset$ and $V$, where $P$ is
+`transitionMatrix WR WM r`; the sum is read as $0$ unless the series converges absolutely. When
+$W_R$ and $W_M$ are row-stochastic, $r > 0$ and $V$ is nonempty, $P$ is a stochastic matrix under
+which $\emptyset$ and $V$ are absorbing, the term of index $t$ is the probability $P(\tau > t)$
+that the process started from $S$ has not reached $\emptyset$ or $V$ by step $t$, and the sum,
+when the series converges, is the expected value of the absorption time $\tau$.
 
-Source: introduced here, for the absorption time `τ` of T. Melissourgos, S. E. Nikoletseas,
+Source: introduced here, for the absorption time $\tau$ of T. Melissourgos, S. E. Nikoletseas,
 C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
 connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
 version read), Section 7, which is stated there for the row-stochastic weight matrices of strongly
-connected directed graphs and `r > 0`. -/
+connected directed graphs and $r > 0$. -/
 noncomputable def absorptionTime (WR WM : Matrix V V ℝ) (r : ℝ) (S : Finset V) : ℝ :=
   ∑' t : ℕ, ∑ T ∈ univ.filter (fun T : Finset V => T ≠ ∅ ∧ T ≠ univ),
     (transitionMatrix WR WM r ^ t) S T
@@ -1546,19 +1546,20 @@ private theorem drift_claim {n : ℕ} {c r : ℝ} (hn : 3 ≤ n) (hc : 0 ≤ c)
   rw [hab]
   nlinarith [mul_nonneg (show 0 ≤ a - 1 by linarith) hfac]
 
-/-- **Polynomial absorption time.** Let `n ≥ 3`, let `W_R` be a row-stochastic weight matrix on
-`Fin n` with `w^R_{xy} ≤ c w^R_{yx}` for all `x` and `y` (an undirected graph whose two weights
-on each edge have ratio at most `c`), and let `r ≥ 2c (1 + 1/(n - 2))`. With residents on `W_R` and
-mutants on the clique `K_n` (`cliqueWeights`), let `P = transitionMatrix W_R K_n r`. From every set
-of mutants `S`, the series over `t ≥ 0` of `∑_T Pᵗ(S, T)`, over the sets `T` other than `∅` and
-`Fin n`, converges, and its sum, the expected absorption time (`absorptionTime`), is at most
-`r n² / (r - c)`.
+/-- **Polynomial absorption time.** Let $n \ge 3$, let $W_R$ be a row-stochastic weight matrix on
+`Fin n` with $w^R_{xy} \le c w^R_{yx}$ for all $x$ and $y$ (an undirected graph whose two weights
+on each edge have ratio at most $c$), and let $r \ge 2c (1 + 1/(n - 2))$. With residents on $W_R$
+and mutants on the clique $K_n$ (`cliqueWeights`), let $P$ be the matrix
+`transitionMatrix WR (cliqueWeights n) r`. From every set of mutants $S$, the series over $t \ge 0$
+of $\sum_T P^t(S, T)$, over the sets $T$ other than $\emptyset$ and `Fin n`, converges, and its
+sum, the expected absorption time (`absorptionTime`), is at most $r n^2 / (r - c)$.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state, for an undirected
-unweighted resident graph `G_R`, whose weights are `w^R_{xy} = 1 / deg x` on its edges, with
-`w^R_{xy}/w^R_{yx} ≤ c` on every edge, so that `c` is at least the largest ratio `deg y / deg x`
-of the degrees of adjacent vertices, `G_M = K_n`, `n ≥ 3` and `r ≥ 2c (1 + 1/(n - 2))`, that the
-expected absorption time from every set of mutants is at most `r n² / (r - c)` (Theorem 19).
+unweighted resident graph $G_R$, whose weights are $w^R_{xy} = 1 / \deg x$ on its edges, with
+$w^R_{xy} / w^R_{yx} \le c$ on every edge, so that $c$ is at least the largest ratio
+$\deg y / \deg x$ of the degrees of adjacent vertices, $G_M = K_n$, $n \ge 3$ and
+$r \ge 2c (1 + 1/(n - 2))$, that the expected absorption time from every set of mutants is at most
+$r n^2 / (r - c)$ (Theorem 19).
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
