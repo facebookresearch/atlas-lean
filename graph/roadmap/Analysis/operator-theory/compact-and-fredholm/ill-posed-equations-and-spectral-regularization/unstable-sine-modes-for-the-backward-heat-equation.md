@@ -33,7 +33,7 @@ Attach the exponential domination of every fixed power of the frequency in the i
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §5.1.3, backward heat equation in the display immediately before Example 5.6, and Example 5.6, printed p. 132.
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §5.1.3, the display immediately before Example 5.6, and Example 5.6, printed p. 132.
 
 ## Related topics
 
