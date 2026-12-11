@@ -1,6 +1,6 @@
 # Renormalized KPZ enhancement
 
-A KPZ enhancement is the data of the paracontrolled analysis of the periodic KPZ equation. It has six components: the linear solution, four renormalized iterated solutions and one resonant product. The space of KPZ enhancements is the closure of the enhancements of smooth driving signals.
+A KPZ enhancement is the data of the paracontrolled analysis of the periodic KPZ equation. It has six components: the linear solution, four renormalized iterated solutions and one resonant product. The space of KPZ enhancements is the closure of the enhancements of driving signals that are smooth in space.
 
 Let $\mathbb T=\mathbb R/(2\pi\mathbb Z)$.
 

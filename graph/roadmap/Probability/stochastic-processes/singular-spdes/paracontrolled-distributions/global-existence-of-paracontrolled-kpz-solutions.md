@@ -4,7 +4,7 @@ For every KPZ enhancement, the paracontrolled solution of the periodic KPZ equat
 
 Fix $\alpha\in(1/3,1/2)$, use the notation of the [renormalized KPZ enhancement](kpz-enhancement.md) and let $\mathcal D_{\mathrm{kpz}}(T)$ be as in the [local existence and uniqueness of paracontrolled solutions to the KPZ equation](paracontrolled-kpz-local-existence-and-uniqueness.md). Let $\mathbb Y\in\mathcal Y_{\mathrm{kpz}}$, $\theta=\mathcal LY$ and $h_0\in\mathcal C^{2\alpha+1}$.
 
-Then the explosion time of that theorem is $T^*=\infty$. For every $T>0$ there is a unique $(h,h',h^\sharp)\in\mathcal D_{\mathrm{kpz}}(T)$ solving
+Then one can take $T^*=\infty$ in that theorem: for every $T>0$ there is a unique $(h,h',h^\sharp)\in\mathcal D_{\mathrm{kpz}}(T)$ solving
 
 $$
 \mathcal Lh=(\mathrm Dh)^{\diamond2}+\theta,\qquad h(0)=Y(0)+h_0,
