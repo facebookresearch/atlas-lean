@@ -211,7 +211,8 @@ theorem measurable_physicalGrowthProfile {T R : ℝ} (hT : 0 < T) (hR : 0 < R) :
     have hc : Continuous (fun z : C(unitInterval, ℝ) × ℝ ↦ z.1 (projIcc 0 1 zero_le_one z.2)) := by
       fun_prop
     simp only [logPrimitive, intervalIntegral.intervalIntegral_eq_integral_uIoc]
-    exact measurable_const.smul hc.stronglyMeasurable.integral_prod_right'.measurable
+    exact measurable_const.smul
+      (hc.stronglyMeasurable.integral_prod_right' (ν := volume.restrict (uIoc 0 s))).measurable
   apply ContinuousMap.measurable_iff_eval.mpr
   intro t
   change Measurable (fun q ↦ Real.exp (_ + logPrimitive q _ - _ * logPrimitive q 1))
@@ -344,15 +345,18 @@ theorem physicalGrowth_posterior {m : ℕ} {Ω : Set (Space m)} {T R : ℝ}
     exact (hK.continuousOn p hp).continuousAt (isOpen_ball.mem_nhds hp)
   have hm := measurable_physicalGrowthProfile hT hR
   have hμ (y : Y) : μ ≪ P y := by
-    apply withDensity_absolutelyContinuous' (by fun_prop)
+    have hΦ : Measurable (fun p ↦ ‖y - B (G p)‖ ^ 2) :=
+      ((continuous_const.sub (B.continuous.comp hG)).norm.pow 2).measurable
+    apply withDensity_absolutelyContinuous' (ENNReal.measurable_ofReal.comp
+      ((Real.measurable_exp.comp hΦ.neg).div_const _)).aemeasurable
     exact Filter.Eventually.of_forall fun p ↦ (ENNReal.ofReal_pos.mpr
       (div_pos (Real.exp_pos _) (hprob y).1)).ne'
   refine ⟨fun y ↦ (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr (hprob y).2,
     fun r hr ↦ ?_⟩
   obtain ⟨C, hC, h⟩ := hdist r hr
   refine ⟨C, hC, fun y y' hy hy' ↦ ?_⟩
-  letI : IsProbabilityMeasure (P y) := (hprob y).2
-  letI : IsProbabilityMeasure (P y') := (hprob y').2
+  let _ : IsProbabilityMeasure (P y) := (hprob y).2
+  let _ : IsProbabilityMeasure (P y') := (hprob y').2
   have hac : P y ≪ P y' := (withDensity_absolutelyContinuous μ _).trans (hμ y')
   exact (hellingerDist_map_le_of_ac hac hm).trans (h y y' hy hy')
 
