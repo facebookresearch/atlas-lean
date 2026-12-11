@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Topology.Separation.Hausdorff
+import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 import Mathlib.Order.Filter.IsBounded
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -42,15 +43,11 @@ theorem tendsto_iff_all_subseq_have_further_subseq {X : Type*} [TopologicalSpace
   · intro hu i hi
     exact ⟨id, strictMono_id, hu.comp hi.tendsto_atTop⟩
   · intro h
-    refine tendsto_atTop'.mpr fun s hs ↦ ?_
-    by_contra! bad
-    obtain ⟨i, hi, hout⟩ := Nat.exists_strictMono_subsequence (P := fun n ↦ u n ∉ s) (by
-      intro N
-      obtain ⟨m, hm, hbad⟩ := bad (N + 1)
-      exact ⟨m, hm, hbad⟩)
-    obtain ⟨j, _, hj⟩ := h i hi
-    obtain ⟨k, hk⟩ := (hj.eventually hs).exists
-    exact hout (j k) hk
+    apply Filter.tendsto_of_subseq_tendsto
+    intro ns hns
+    obtain ⟨φ, _, hφ⟩ := Filter.strictMono_subseq_of_tendsto_atTop hns
+    obtain ⟨j, _, hj⟩ := h (ns ∘ φ) hφ
+    exact ⟨φ ∘ j, hj⟩
 
 /-- **Escape from every bounded ball along a subsequence.** In a pseudometric space
 $(X,d)$ fix $a\in X$. A sequence $(u_n)_{n\ge0}$ has unbounded range if and only if there
@@ -73,12 +70,7 @@ theorem unbounded_range_iff_exists_strictMono_dist_gt {α : Type*} [PseudoMetric
       exact hub ((isBounded_iff_subset_closedBall a).mpr ⟨C, by
         rintro _ ⟨n, rfl⟩
         exact hC (mem_range_self n)⟩)
-    choose idx hidx hdist using far
-    let i : ℕ → ℕ := Nat.rec (idx 0 0) (fun k last ↦ idx (k + 1) (last + 1))
-    refine ⟨i, strictMono_nat_of_lt_succ (fun k ↦ hidx (k + 1) (i k + 1)), fun k ↦ ?_⟩
-    cases k with
-    | zero => exact hdist 0 0
-    | succ k => exact hdist (k + 1) (i k + 1)
+    exact Filter.extraction_forall_of_frequently (fun k ↦ frequently_atTop.mpr (far k))
   · rintro ⟨i, _, hi⟩ hb
     obtain ⟨C, hC⟩ := (isBounded_iff_subset_closedBall a).mp hb
     obtain ⟨n, hn⟩ := exists_nat_gt C
