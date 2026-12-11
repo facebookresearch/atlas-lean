@@ -18,4 +18,19 @@ Register automata whose registers range over an algebra and are updated by its p
 - [Composition Algebra](composition-algebra.md)
 - [Bottom up register automata deterministic functional](bottom-up-register-automata-deterministi.md)
 - [Bottom-up register automata over an algebra](bottom-up-register-automata-over-an-algebra.md)
-- [Equivalence of register automata over polynomials with composition is undecidable](equivalence-of-register-automata-over-polynomials.md)
+- [Finite descriptions of polynomial register automata](polynomial-register-automaton-descriptions.md)
+- [Two-counter machines with a total zero-test table](zero-tested-two-counter-table.md)
+- [Control-state reachability for two zero-tested counters is undecidable](two-counter-control-state-reachability.md)
+- [The six-register update for a counter-machine transition](six-register-transition-simulation.md)
+- [The witness register detects valid counter-machine runs](transition-word-validity-witness.md)
+- [The polynomial simulator is identically zero exactly when the target is unreachable](zeroness-of-the-counter-machine-simulator.md)
+- [Equivalence of deterministic polynomial register automata on words is undecidable](deterministic-monadic-equivalence.md)
+- [Functionality of polynomial register automata on a one-letter alphabet is undecidable](one-letter-polynomial-functionality.md)
+
+With addition and multiplication alone, functionality and equivalence of functional automata over $\mathbb Q[X]$ are decidable. The Hilbert method also gives decidability for algebras simulated by that polynomial ring. With substitution, functionality and equivalence of functional automata are both undecidable even for $\mathbb Q[x]$. The two results above sharpen this in different ways: equivalence already fails to be decidable for deterministic machines on words, and functionality for machines reading words over one letter.
+
+Boiret, Piórkowski and Schmude arrive at composition by reducing macro tree transducer equivalence to equivalence over $\mathbb Q[X]$ with substitution. Undecidability of the latter problem blocks this route to a decision procedure; it does not establish undecidability of macro tree transducer equivalence.
+
+## Sources
+
+- Adrien Boiret, Radosław Piórkowski and Janusz Schmude, [“Reducing Transducer Equivalence to Register Automata Problems Solved by ‘Hilbert Method’”](https://doi.org/10.4230/LIPIcs.FSTTCS.2018.48), FSTTCS 2018, LIPIcs 122, pp. 48:1–48:16; §2, Theorem 4 and Corollary 5, and §4, Theorems 17 and 20. The [authors' version](https://arxiv.org/abs/1806.04361v2) uses the same numbering.
