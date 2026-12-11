@@ -31,8 +31,6 @@ namespace Phylogenetics.TreeTrace
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval ENNReal
 
-local notation "coin" => (fun p : I => (bernoulliMeasure true false p).toPMF)
-
 /-- **One-edge sequence channel.**
 For a finite binary word and substitution, deletion and insertion probabilities `s, δ, ι` in
 `[0,1]`, independently at each old site delete its bit with probability `δ`, otherwise flip it
@@ -45,10 +43,11 @@ noncomputable def edgeLaw (s δ ι : I) : List Bool → PMF (List Bool)
   | [] => PMF.pure []
   | x :: xs =>
     let rest : PMF (List Bool) := edgeLaw s δ ι xs
-    let tailLaw : PMF (List Bool) := (coin ι).bind fun ins =>
+    let tailLaw : PMF (List Bool) := (bernoulliMeasure true false ι).toPMF.bind fun ins =>
       if ins then (PMF.uniformFintype Bool).bind fun b => rest.map (b :: ·) else rest
-    (coin δ).bind fun del =>
-      if del then tailLaw else (coin s).bind fun f => tailLaw.map ((x ^^ f) :: ·)
+    (bernoulliMeasure true false δ).toPMF.bind fun del =>
+      if del then tailLaw else
+        (bernoulliMeasure true false s).toPMF.bind fun f => tailLaw.map ((x ^^ f) :: ·)
 
 private theorem cons_nil_mass (p : PMF (List Bool)) (b : Bool) :
     (p.map (b :: ·)) [] = 0 := by simp [PMF.map_apply]
@@ -67,9 +66,12 @@ theorem edgeLaw_empty_mass (s δ ι : I) (x : List Bool) :
   induction x with
   | nil => simp [edgeLaw]
   | cons b xs ih =>
-    simp [edgeLaw, tsum_fintype, cons_nil_mass, Measure.toPMF_apply, ih, pow_succ] <;> ac_rfl
+    simp [edgeLaw, tsum_fintype, cons_nil_mass, Measure.toPMF_apply, ih, pow_succ]
+    ac_rfl
 
-private theorem coin_symm (s : I) : coin (unitInterval.symm s) = (coin s).map Bool.not := by
+private theorem coin_symm (s : I) :
+    (bernoulliMeasure true false (unitInterval.symm s)).toPMF =
+      (bernoulliMeasure true false s).toPMF.map Bool.not := by
   classical
   apply PMF.ext
   intro b
