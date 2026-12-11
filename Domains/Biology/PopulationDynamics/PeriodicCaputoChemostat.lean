@@ -85,7 +85,8 @@ theorem IsPeriodicSolution.deficit_balance {T L α θ S Y μ K : ℝ} {D s x : �
   filter_upwards [ae_affine_sub h.period_pos h.memory_pos h.order_mem.2 h.substrate_periodic
     h.biomass_periodic h.substrate_ac h.biomass_ac (-Y) (Y * S), h.balances] with t ht hb
   rw [hf, ht, hb.1, hb.2]
-  field_simp [h.yield_pos.ne'] <;> ring
+  field_simp [h.yield_pos.ne']
+  ring
 
 /-- **Conservation and scalar reduction.** For a periodic fractional Contois solution with
 positive `T,L,θ,S,Y,μ,K`, `0 < α < 1`, bounded periodic dilution with a positive lower bound,
@@ -101,7 +102,7 @@ theorem IsPeriodicSolution.conservation_reduction {T L α θ S Y μ K : ℝ} {D 
   let z := fun t ↦ Y * (S - s t) - x t
   have hz (a b : ℝ) : AbsolutelyContinuousOnInterval z a b := by
     have hc : AbsolutelyContinuousOnInterval (fun _ : ℝ ↦ S) a b :=
-      (lipschitzWith_const S).lipschitzOnWith.absolutelyContinuousOnInterval
+      contDiff_const.contDiffOn.absolutelyContinuousOnInterval
     exact ((hc.fun_sub (h.substrate_ac a b)).const_mul Y).fun_sub (h.biomass_ac a b)
   have hp : Function.Periodic z T := fun t ↦ by
     simp [z, h.substrate_periodic t, h.biomass_periodic t]
@@ -113,7 +114,8 @@ theorem IsPeriodicSolution.conservation_reduction {T L α θ S Y μ K : ℝ} {D 
   refine ⟨hx, ?_⟩
   filter_upwards [h.balances] with t ht
   rw [ht.1, hx t]
-  field_simp [h.yield_pos.ne'] <;> ring
+  field_simp [h.yield_pos.ne']
+  ring
 
 /-- **Equilibria at constant dilution.** Let `S,Y,K > 0` and `0 < d < μ`. Write
 `b = d K Y S / (d K Y + μ − d)`. Then `0 < b < S`, its biomass `Y(S−b)` is positive, and
@@ -156,7 +158,8 @@ theorem constant_equilibria (L α : ℝ) {θ S Y μ K d : ℝ} (hθ : 0 < θ) (h
       have hne : K * x + s ≠ 0 := by
         intro hn
         change μ * s / (K * x + s) = d at hg'
-        simp [hn, hd.ne'] at hg'
+        simp [hn] at hg'
+        exact hd.ne hg'
       have hg'' := (div_eq_iff hne).1 (show μ * s / (K * x + s) = d from hg')
       rw [hmass] at hg''
       have hs' : s = b := (eq_div_iff hden.ne').2 (by linarith only [hg''])

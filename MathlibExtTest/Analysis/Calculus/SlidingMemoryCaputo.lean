@@ -22,4 +22,4 @@ example (α t : ℝ) (hα : α ≠ 1) (f : ℝ → ℝ) : caputo 0 α f t = 0 :=
   simp [caputo, hα]
 
 example {f : ℝ → ℝ} (hp : Function.Periodic f 3) :
-    Function.Periodic (caputo (1 / 2) (2 / 3) f) 3 := periodic hp ..
+    Function.Periodic (caputo (1 / 2) (2 / 3) f) 3 := periodic hp _ _
