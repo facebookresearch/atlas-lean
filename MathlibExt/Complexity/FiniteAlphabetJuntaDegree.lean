@@ -50,7 +50,10 @@ vanishes. A coefficient is the product-law mean of the table times that basis pr
 This degree-bound formulation includes the zero table and $n=0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.32 and Proposition 8.33, p. 215; Corollary 8.20, p. 213. -/
+May 2021 edition, Definition 8.32 and Proposition 8.33, p. 215, identify junta-sum degree with
+maximum Fourier support size for nonzero functions; Corollary 8.20, p. 213, gives vanishing
+outside the variables of a junta. The degree-bound equivalence including the zero table and
+empty input is proved here. -/
 theorem finite_alphabet_junta_degree {A B : Type} [Fintype A] [Finite B] [Nonempty A]
     (p : A → ℝ)
     (b : Module.Basis B ℝ (A → ℝ)) (zero : B) (unit : ∀ a, b zero a = 1)
