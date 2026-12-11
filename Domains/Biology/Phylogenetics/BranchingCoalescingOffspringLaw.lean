@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -528,6 +530,113 @@ theorem integrable_offspring_pow (p : ℕ) :
   intro n
   simp only [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hε.le) (Nat.cast_nonneg n)
+
+/-- For positive `α, β, μ`, extinction of the tree of colors has probability equal to the least
+`z ∈ [0,1]` for which the successive offspring continued fractions at `z` converge to `z`.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2 and Theorem 2.5. -/
+theorem isLeast_extinction : IsLeast {x : ℝ | ∃ hx : x ∈ Set.Icc 0 1,
+    Tendsto (fun n => r.convergent ⟨x, hx⟩ n 0) atTop (𝓝 x)}
+    (GaltonWatson.extinctionProb (r.offspring 0).toMeasure) := by
+  convert GaltonWatson.isLeast_extinctionProb (r.offspring 0).toMeasure using 1
+  ext x
+  constructor
+  · rintro ⟨hx, ht⟩
+    exact ⟨hx, tendsto_nhds_unique (r.tendsto_convergent_pgf ⟨x, hx⟩ 0) ht⟩
+  · rintro ⟨hx, he⟩
+    exact ⟨hx, he ▸ r.tendsto_convergent_pgf ⟨x, hx⟩ 0⟩
+
+/-- For positive rates and starting level `k + 1`, the scalar power series of the offspring PGF
+has complex coefficient `P(M = n)` in degree `n`, where `M` counts marks before reaching `k`.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
+def offspringSeries (k : ℕ) : FormalMultilinearSeries ℂ ℂ ℂ :=
+  FormalMultilinearSeries.ofScalars ℂ fun n => ((r.offspring k n).toReal : ℂ)
+
+private theorem radius_bound (k : ℕ) (R : NNReal)
+    (hi : Integrable (fun n : ℕ => (R : ℝ) ^ n) (r.offspring k).toMeasure) :
+    (R : ℝ≥0∞) ≤ (r.offspringSeries k).radius := by
+  rw [← Measure.sum_smul_dirac (r.offspring k).toMeasure] at hi
+  have hs := (integrable_sum_dirac_iff (fun n : ℕ => measure_ne_top (r.offspring k).toMeasure
+    {n})).mp hi
+  apply (r.offspringSeries k).le_radius_of_summable
+  simpa only [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg, abs_of_nonneg (pow_nonneg R.2 _),
+    PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)] using hs
+
+/-- With positive death, coalescence and mutation rates the Taylor radius of the founding
+color's offspring PGF at the origin is strictly greater than one.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5. -/
+theorem one_lt_offspring_radius : 1 < (r.offspringSeries 0).radius := by
+  obtain ⟨ε, hε, hi⟩ := r.exists_exponential_moment
+  let R : NNReal := ⟨Real.exp ε, (Real.exp_pos _).le⟩
+  have hR : (1 : NNReal) < R := by change (1 : ℝ) < Real.exp ε; exact Real.one_lt_exp_iff.mpr hε
+  apply lt_of_lt_of_le (ENNReal.coe_lt_coe.mpr hR) (r.radius_bound 0 R _)
+  simpa only [R, NNReal.coe_mk, mul_comm ε, Real.exp_nat_mul] using hi
+
+private theorem high_radius (R : NNReal) : ∃ K : ℕ, (R : ℝ≥0∞) ≤ (r.offspringSeries K).radius := by
+  obtain ⟨K, hK⟩ := exists_nat_ge ((r.mutation * R + 2) / r.coal)
+  have hρ (k : ℕ) (hk : K ≤ k) : r.mutation * R + 2 ≤ r.rho k := by
+    have h := (div_le_iff₀ r.coal_pos).mp (hK.trans (Nat.cast_le.mpr hk))
+    unfold rho
+    linarith [r.death_pos, r.mutation_pos]
+  have hB (d k : ℕ) (hk : K ≤ k) : r.partialG d k R ≤ 2 := by
+    induction d generalizing k with
+    | zero => norm_num [partialG, levels]
+    | succ d ih =>
+      rw [partialG_step, div_le_iff₀ (by linarith [r.rho_pos k])]
+      have hm := mul_le_mul (ih (k + 1) (by omega)) (ih k hk) (r.partialG_nonneg d k R.2)
+        (by norm_num)
+      have ht := hρ k hk
+      unfold rho at ht ⊢
+      linarith [r.mutation_pos]
+  exact ⟨K, r.radius_bound K R (r.pow_integrable_of_bound K R.2 (fun d => hB d K le_rfl))⟩
+
+private theorem series_eq_real (k : ℕ) (z : unitInterval) :
+    (r.offspringSeries k).sum (z : ℂ) = r.gen k z := by
+  rw [← r.pgf_eq_gen k z.2, pgf_def, (r.offspring k).integral_eq_tsum _
+    (integrable_pow_of_abs_le_one measurable_id
+      (show |(z : ℝ)| ≤ 1 by simpa only [abs_of_nonneg z.2.1] using z.2.2)), Complex.ofReal_tsum]
+  change FormalMultilinearSeries.ofScalarsSum _ _ = _
+  rw [FormalMultilinearSeries.ofScalars_sum_eq]
+  simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow, id_eq]
+
+/-- For positive `α, β, μ` and every finite radius `R`, the founding color's generating
+function has a meromorphic continuation on the complex disk of radius `R` centered at zero:
+there exists a meromorphic function there agreeing with the real PGF on the unit interval.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, meromorphic continuation. -/
+theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
+    ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧ ∀ z : unitInterval,
+      F (z : ℂ) = (pgf id (r.offspring 0).toMeasure z : ℂ) := by
+  obtain ⟨K, hK⟩ := r.high_radius R
+  let P (k : ℕ) := ∃ F : ℂ → ℂ, MeromorphicOn F (Metric.ball 0 R) ∧
+    ∀ z : unitInterval, F (z : ℂ) = (r.gen k z : ℂ)
+  have hbase : P K := by
+    refine ⟨(r.offspringSeries K).sum, ?_, r.series_eq_real K⟩
+    apply (r.offspringSeries K).analyticOnNhd.meromorphicOn.mono_set
+    rw [← Metric.eball_coe]
+    exact Metric.eball_subset_eball hK
+  have hstep (k : ℕ) (h : P (k + 1)) : P k := by
+    obtain ⟨F, hF, hzF⟩ := h
+    refine ⟨fun z => ((r.death + k * r.coal : ℝ) + (r.mutation : ℂ) * z) /
+        ((1 + r.rho k : ℝ) - F z), ?_, ?_⟩
+    · intro x hx
+      exact ((MeromorphicAt.const _ x).add ((MeromorphicAt.const _ x).mul (MeromorphicAt.id x))).div
+        ((MeromorphicAt.const _ x).sub (hF x hx))
+    · intro z
+      rw [hzF]
+      have hD : 0 < 1 + r.rho k - r.gen (k + 1) z := by
+        linarith [(r.gen_mem (k + 1) z.2).2, r.rho_pos k]
+      have he := (eq_div_iff hD.ne').mpr (r.gen_step k z.2)
+      exact_mod_cast he.symm
+  have hdown (d k : ℕ) (hk : k + d = K) : P k := by
+    induction d generalizing k with
+    | zero => simpa only [Nat.add_zero] at hk; simpa only [hk] using hbase
+    | succ d ih => exact hstep k (ih (k + 1) (by omega))
+  obtain ⟨F, hm, he⟩ := hdown K 0 (Nat.zero_add _)
+  exact ⟨F, hm, fun z => (he z).trans (congrArg ((↑) : ℝ → ℂ) (r.pgf_eq_gen 0 z.2).symm)⟩
 
 end Rates
 
