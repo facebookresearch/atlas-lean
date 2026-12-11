@@ -20,6 +20,7 @@ Register automata whose registers range over an algebra and are updated by its p
 - [Bottom-up register automata over an algebra](bottom-up-register-automata-over-an-algebra.md)
 - [Finite descriptions of polynomial register automata](polynomial-register-automaton-descriptions.md)
 - [Two-counter machines with a total zero-test table](zero-tested-two-counter-table.md)
+- [A total zero-test table preserves reachability of a program’s halt label](halt-label-in-the-total-table.md)
 - [Control-state reachability for two zero-tested counters is undecidable](two-counter-control-state-reachability.md)
 - [The six-register update for a counter-machine transition](six-register-transition-simulation.md)
 - [The witness register detects valid counter-machine runs](transition-word-validity-witness.md)
