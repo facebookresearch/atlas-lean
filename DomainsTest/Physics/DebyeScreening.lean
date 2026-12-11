@@ -23,9 +23,11 @@ general-solution characterization (the forward direction on an abstract solution
 non-degenerate profile), both directions of the boundedness characterization on non-degenerate
 profiles, uniqueness of the boundary value solution at the plane, and that `v / D²` is the
 linearization of the nonlinear right-hand side. A second instance at `ε = 8` has Debye length
-`debye 1 8 1 1 1 = 2`; its uniqueness conclusion gives an abstract boundary value solution
-`φ 0 = 3 / 4`, `φ 2 = 3 / 4 * exp (-1)` and `-φ' 2 = 3 / 8 * exp (-1)`. These check the
-potential amplitude and the decay rate of both potential and field away from the plane.
+`debye 1 8 1 1 1 = 2`; its existence clause shows that the screened potential there solves the
+boundary value problem, with derivative the negated screened field, and its uniqueness
+conclusion gives an abstract boundary value solution `φ 0 = 3 / 4`, `φ 2 = 3 / 4 * exp (-1)` and
+`-φ' 2 = 3 / 8 * exp (-1)`. These check the potential amplitude and the decay rate of both
+potential and field away from the plane.
 The theorem also gives joint decay of the two distinct profiles.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
@@ -182,6 +184,13 @@ example (φ φ' : ℝ → ℝ)
   have hEq0 := hU.1 hmem
   calc φ 0 = 3 * debye 1 2 1 1 1 / 2 * Real.exp (-0 / debye 1 2 1 1 1) := hEq0
     _ = 3 / 2 := by rw [debye_unit]; norm_num [Real.exp_zero]
+
+-- At `D = 2`, the screened potential solves the boundary value problem: its derivative at `2` is
+-- the negated screened field, it is bounded, and it meets Gauss's boundary condition.
+example : HasDerivWithinAt pot8 (-fld8 2) (Ici 0) 2 ∧ (∃ M : ℝ, ∀ x ≥ 0, |pot8 x| ≤ M) ∧
+    -(-fld8 0) = 3 / 8 :=
+  ⟨instTwo.2.2.2.2.2.1.1.2.1 2 (by norm_num), instTwo.2.2.2.2.2.1.2.1,
+    instTwo.2.2.2.2.2.1.2.2⟩
 
 -- At `D = 2`, uniqueness gives the amplitude and the decay of both potential and field.
 example (φ φ' : ℝ → ℝ)

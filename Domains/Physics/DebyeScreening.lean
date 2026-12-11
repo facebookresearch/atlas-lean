@@ -41,15 +41,18 @@ has Debye length `D` (the prerequisite's `debye`), exponential profiles
 * `WantedExt.Physics.debye_screening`: the Debye length satisfies `D > 0` with
   `D ^ 2 = ε * k * T / (2 * n₀ * qₑ ^ 2)`; the nonlinear right-hand side equals the `sinh`
   form with cubic remainder `O (φ ^ 3)`; a function solves the linearized equation on
-  `[0, ∞)` exactly when it agrees there with some exponential profile
-  `A exp (-x / D) + B exp (x / D)` (with a derivative witness in both directions), and such
+  `[0, ∞)` with some derivative `φ'` exactly when it agrees there with some exponential profile
+  `A exp (-x / D) + B exp (x / D)` (the backward direction builds `φ'` from the profile), and such
   a profile is bounded exactly when the growing coefficient vanishes; the bounded solution
   with Gauss's boundary condition is the screened potential, whose negated derivative is
   the screened field; both tend to zero at infinity.
 * Private exponential helpers prove that the scaled exponentials `C * exp (t / D)` and
-  `C * exp (-t / D)` are `C²` (`ContDiff ℝ 2`); their derivatives are computed inline, and
-  decaying-exponential derivatives reuse
-  `Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.hasDerivAt_diffusePotential`.
+  `C * exp (-t / D)` are `C²` (`ContDiff ℝ 2`). Every derivative of a scaled exponential comes
+  from `Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.hasDerivAt_diffusePotential`:
+  with `ℓ = D` for the decaying ones, and with `ℓ = -D`, rewritten by `neg_div_neg_eq`, for the
+  growing ones in the backward direction of the solution characterization. Its forward direction
+  comes from the cable-equation solution `eq_cable_Icc` of
+  `MathlibExt.Biology.Biophysics.MembraneCable`.
 * Private remainder helpers: a mean-value polynomial bound (if `0 ≤ K`, `F 0 = 0`,
   `F` has derivative `F' t` at every `t`, and `|F' t| ≤ K * |t| ^ n` on `|t| ≤ 1`, then
   `|F u| ≤ K * |u| ^ (n + 1)` on `|u| ≤ 1`, by Mathlib's mean value inequality), a bound
