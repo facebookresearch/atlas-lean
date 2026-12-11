@@ -40,6 +40,7 @@ theorem quadratic_mean_le_integral_of_ae_le {X : Type*} [MeasurableSpace X] {ν 
     (μ := ν) (continuous_id.pow 2).continuousOn isClosed_univ
     (Filter.Eventually.of_forall fun _ => mem_univ _) hu hu₂
   have hm := integral_mono_ae ((hu₂.const_mul A).sub (hu.const_mul B)) hr h
+  change (∫ x, A * u x ^ 2 - B * u x ∂ν) ≤ _ at hm
   rw [integral_sub (hu₂.const_mul A) (hu.const_mul B), integral_const_mul, integral_const_mul] at hm
   exact (sub_le_sub_right (mul_le_mul_of_nonneg_left hj hA) _).trans hm
 

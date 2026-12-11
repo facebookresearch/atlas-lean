@@ -43,7 +43,8 @@ theorem sub_lt_of_mul_rpow_le_deriv {y v : ℝ → ℝ} {a b c q : ℝ} (hab : a
     have hp := hy t (Ioo_subset_Icc_self ht)
     have he : 1 - q - 1 = -q := by ring
     rw [show deriv z t = _ from (dz t ht).deriv, he, Real.rpow_neg hp.le]
-    have h := mul_le_mul_of_nonneg_right (hineq t ht) (inv_nonneg.mpr (Real.rpow_pos_of_pos hp q).le)
+    have h := mul_le_mul_of_nonneg_right (hineq t ht)
+      (inv_nonneg.mpr (Real.rpow_pos_of_pos hp q).le)
     rw [mul_assoc, mul_inv_cancel₀ (Real.rpow_pos_of_pos hp q).ne', mul_one] at h
     nlinarith only [mul_le_mul_of_nonneg_right h (sub_nonneg.mpr hq.le)]
   have hs := (convex_Icc a b).image_sub_le_mul_sub_of_deriv_le hz
