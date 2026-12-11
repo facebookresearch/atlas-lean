@@ -61,8 +61,9 @@ $0\le\varepsilon\le1$, rejection at most $\varepsilon/24$ implies the word diffe
 some satisfying word on at most an $\varepsilon$ fraction of its coordinates.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.2, Theorems 7.16 and 7.19, pp. 181–183; §7.5, Exercise 7.16, p. 197.
-This is the affine-system verifier, not a reduction from circuits. -/
+May 2021 edition, Exercise 7.16, p. 197, asks for a three-query, length-$2^n$ proximity system
+for affine subspaces with positive constant rejection rate. The explicit parity-check verifier
+and its $1/24$ guarantee are proved here; no general circuit reduction is asserted. -/
 theorem affine_syndrome_proximity {n h : ℕ} [NeZero n] (row : Fin h → BoolCube n)
     (rhs : Fin h → Bool) :
     let valid := fun S : Finset (Fin n) => ∀ j, cubeChi n S (row j) = cubeVal (rhs j)
