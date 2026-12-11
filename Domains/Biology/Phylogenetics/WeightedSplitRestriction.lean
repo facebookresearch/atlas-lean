@@ -211,5 +211,44 @@ theorem bhv_eq_of_compatible {X : Type} [Fintype X] [DecidableEq X] (S T : Split
     · simp
   exact le_antisymm (csInf_le ⟨_, lower⟩ mem) (le_csInf ⟨_, mem⟩ lower)
 
+
+private lemma chord_le_bhv {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X) :
+    chord S T ≤ bhv S T := by
+  let O : SplitTree X := ⟨fun _ => 0, by simp⟩
+  apply le_csInf
+  · refine ⟨_, 2, ![S,O,T], rfl, rfl, ?_, rfl⟩
+    intro i
+    fin_cases i <;> simp [O, Matrix.cons_val_zero, Matrix.cons_val_one]
+  · rintro r ⟨k, p, h₁, h₂, _, rfl⟩
+    simpa only [h₁, h₂] using polygon_bound p
+
+/-- A leaf-to-leaf path length changes by at most `2^|X| √2` times the BHV displacement,
+including across orthants. The deliberately nonsharp constant is independent of the trees.
+Hypotheses: two weighted split trees on the same finite decidable label set, and any two labels.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §3.1; split-sum derivation. -/
+theorem pathLength_lipschitz {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X)
+    (a b : X) : |pathLength S a b - pathLength T a b| ≤
+      (2:ℝ) ^ Fintype.card X * Real.sqrt 2 * bhv S T := by
+  let d := dist (WithLp.toLp 2 S.val : EuclideanSpace ℝ (Finset X)) (WithLp.toLp 2 T.val)
+  have hc : d ≤ bhv S T * Real.sqrt 2 := by
+    apply (div_le_iff₀ (by positivity : 0 < Real.sqrt 2)).mp
+    exact (chord_eq S T) ▸ chord_le_bhv S T
+  have hcoord (A : Finset X) : |S.val A - T.val A| ≤ d := by
+    simpa only [Real.dist_eq] using
+      (PiLp.dist_apply_le (WithLp.toLp 2 S.val : EuclideanSpace ℝ (Finset X))
+        (WithLp.toLp 2 T.val) A)
+  rw [pathLength, pathLength, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _A : Finset X, d := by
+      apply Finset.sum_le_sum
+      intro A _
+      by_cases he : a ∈ A ∧ b ∉ A
+      · simpa [he] using hcoord A
+      · simp [he, d]
+    _ = (2:ℝ) ^ Fintype.card X * d := by simp
+    _ ≤ (2:ℝ) ^ Fintype.card X * (bhv S T * Real.sqrt 2) := by gcongr
+    _ = _ := by ring
+
 end SplitTree
 end Phylogenetics.Supertree

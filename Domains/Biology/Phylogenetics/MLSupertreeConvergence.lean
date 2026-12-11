@@ -513,9 +513,12 @@ theorem splitTripod_bhv : (splitTripod false).bhv (splitTripod true) = Real.sqrt
   rw [SplitTree.bhv_eq_of_compatible _ _ (fun A B _ _ => hc A B)]
   have hall : (Finset.univ : Finset (Finset (Fin 3))) =
       {∅, {0}, {1}, {2}, {0,1}, {1,2}, {0,2}, {0,1,2}} := by decide
-  rw [hall]
-  norm_num [splitTripod, tripod, Fin.sum_univ_succ, Finset.sum_insert,
-    Finset.compl_eq_univ_sdiff, show (univ : Finset (Fin 3)) = {0,1,2} by decide,
-    Finset.sdiff_insert, Finset.erase_insert, Finset.erase_insert_of_ne]
+  have hsum : (∑ A : Finset (Fin 3), ((splitTripod false).val A -
+      (splitTripod true).val A)^2) = 6 := by
+    rw [hall]
+    simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton]
+    norm_num [splitTripod, tripod, Fin.sum_univ_succ] <;> decide +revert
+  rw [hsum]
+  norm_num
 
 end Phylogenetics.Supertree
