@@ -33,7 +33,7 @@ namespace Commute
 are commuting endomorphisms of a module over a commutative semiring $R$. For each $p\in R[X]$,
 $T$ maps the kernel of $p(S)$ into itself and maps the range of $p(S)$ into itself.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5E, Exercise 3(a)–(b), p. 180](https://linear.axler.net/LADR4e.pdf#page=194), for real or
 complex vector spaces. The extension to modules over commutative semirings is derived here. -/
 theorem ker_range_aeval_mem_invtSubmodule {R M : Type*} [CommSemiring R] [AddCommMonoid M]
