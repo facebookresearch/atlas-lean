@@ -1480,6 +1480,33 @@ private def sarkozyWclos {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
     [CompleteSpace H] (U : H →ₗᵢ[ℝ] H) : Submodule ℝ H :=
   (⨆ j : ℕ, sarkozyFix U (j + 1)).topologicalClosure
 
+/-- Mean ergodic theorem for a power of an isometry (N9, N12 helper): for a linear isometry `U`
+of a real Hilbert space, `m : ℕ` and `v`, the averages `M⁻¹ • ∑_{n < M} (U ^ m) ^ n v` converge
+to a vector `p ∈ sarkozyFix U m`, and `v - p` is orthogonal to every vector of
+`sarkozyFix U m`. -/
+private lemma sarkozyFix_mean_ergodic {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H] (U : H →ₗᵢ[ℝ] H) (m : ℕ) (v : H) :
+    ∃ p ∈ sarkozyFix U m,
+      Filter.Tendsto (fun M : ℕ => (M:ℝ)⁻¹ • ∑ n ∈ Finset.range M, ((U ^ m) ^ n) v)
+        Filter.atTop (nhds p) ∧
+      ∀ z ∈ sarkozyFix U m, inner ℝ z (v - p) = 0 := by
+  have hnormT : ‖((U ^ m).toContinuousLinearMap : H →L[ℝ] H)‖ ≤ 1 :=
+    LinearIsometry.norm_toContinuousLinearMap_le _
+  have hergodic := ContinuousLinearMap.tendsto_birkhoffAverage_orthogonalProjection
+    ((U ^ m).toContinuousLinearMap) hnormT v
+  -- the fixed-point submodule of the mean ergodic theorem, which is `sarkozyFix U m`
+  let K := (U ^ m).toContinuousLinearMap.toLinearMap.eqLocus (1 : H →L[ℝ] H).toLinearMap
+  let p := K.orthogonalProjectionOnto v
+  refine ⟨(p : H), p.property, hergodic.congr fun M => ?_, fun z hz =>
+    Submodule.inner_right_of_mem_orthogonal hz
+      (Submodule.sub_starProjection_mem_orthogonal (K := K) v)⟩
+  -- Birkhoff averages are scaled orbit sums
+  simp only [birkhoffAverage, birkhoffSum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro n _
+  simp only [LinearIsometry.coe_pow, LinearIsometry.coe_toContinuousLinearMap, id_eq]
+
 /-- Quadratic correlations vanish on the orthocomplement (N9). -/
 private lemma sarkozy_quad_corr_tendsto {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (U : H →ₗᵢ[ℝ] H)
@@ -1492,8 +1519,6 @@ private lemma sarkozy_quad_corr_tendsto {H : Type*} [NormedAddCommGroup H]
     calc (1:ℕ) = 1*1*1*1 := by ring
       _ ≤ 2*Q*Q*h :=
         Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (by omega) hQ) hQ) hh
-  have hnormT : ‖((U ^ (2*Q*Q*h)).toContinuousLinearMap : H →L[ℝ] H)‖ ≤ 1 :=
-    LinearIsometry.norm_toContinuousLinearMap_le _
   -- per-term reduction to a linear orbit correlation
   have hexp : ∀ n : ℕ, inner ℝ ((U^(Q*Q*((n+h)*(n+h)))) w) ((U^(Q*Q*(n*n))) w)
       = inner ℝ ((((U^(2*Q*Q*h))^n)) ((U^(Q*Q*(h*h))) w)) w := by
@@ -1508,69 +1533,33 @@ private lemma sarkozy_quad_corr_tendsto {H : Type*} [NormedAddCommGroup H]
       rw [he, pow_add, LinearIsometry.coe_mul, Function.comp_apply]
     rw [hU, hinner]
     exact LinearIsometry.inner_map_map _ _ _
-  have hbir : ∀ M : ℕ, (M:ℝ)⁻¹ • (∑ n ∈ Finset.range M,
-        ((((U^(2*Q*Q*h))^n)) ((U^(Q*Q*(h*h))) w)))
-      = birkhoffAverage ℝ (⇑((U ^ (2*Q*Q*h)).toContinuousLinearMap)) id M
-        ((U^(Q*Q*(h*h))) w) := by
-    intro M
-    simp only [birkhoffAverage, birkhoffSum]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro n _
-    simp only [LinearIsometry.coe_pow, LinearIsometry.coe_toContinuousLinearMap, id_eq]
+  obtain ⟨p, hpfix, hconv, -⟩ :=
+    sarkozyFix_mean_ergodic U (2*Q*Q*h) ((U^(Q*Q*(h*h))) w)
   have hMeq : ∀ M : ℕ, (M:ℝ)⁻¹ * ∑ n ∈ Finset.range M,
         inner ℝ ((U ^ (Q*Q*((n+h)*(n+h)))) w) ((U ^ (Q*Q*(n*n))) w)
-      = inner ℝ (birkhoffAverage ℝ
-        (⇑((U ^ (2*Q*Q*h)).toContinuousLinearMap)) id M ((U^(Q*Q*(h*h))) w)) w := by
+      = inner ℝ ((M:ℝ)⁻¹ • ∑ n ∈ Finset.range M,
+        ((((U^(2*Q*Q*h))^n)) ((U^(Q*Q*(h*h))) w))) w := by
     intro M
-    rw [← hbir M, real_inner_smul_left, sum_inner]
+    rw [real_inner_smul_left, sum_inner]
     congr 1
     apply Finset.sum_congr rfl
     intro n _
     exact hexp n
-  have hergodic := ContinuousLinearMap.tendsto_birkhoffAverage_orthogonalProjection
-    ((U ^ (2*Q*Q*h)).toContinuousLinearMap) hnormT ((U^(Q*Q*(h*h))) w)
-  have hclosed : IsClosed ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1 :
-      Submodule ℝ H) : Set H) := by
-    change IsClosed {x : H | ((U ^ (2*Q*Q*h)).toContinuousLinearMap) x
-      = (1 : H →L[ℝ] H) x}
-    exact isClosed_eq (((U ^ (2*Q*Q*h)).toContinuousLinearMap).continuous)
-      (1 : H →L[ℝ] H).continuous
-  let _hcomplete : CompleteSpace
-      ↥((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1 : Submodule ℝ H)) :=
-    completeSpace_coe_iff_isComplete.mpr hclosed.isComplete
-  let _hproj : (((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).HasOrthogonalProjection :=
-    inferInstance
   -- the ergodic limit lies in W
-  have hmemT : ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto
-      ((U^(Q*Q*(h*h))) w) : H)
-      ∈ ((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1 :=
-    ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto
-      ((U^(Q*Q*(h*h))) w)).2
-  have hmem : ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto
-      ((U^(Q*Q*(h*h))) w) : H) ∈ sarkozyFix U (2*Q*Q*h) := by
-    have hTmem := hmemT
-    rw [LinearMap.mem_eqLocus] at hTmem
-    change (U^(2*Q*Q*h)).toLinearMap _ = LinearMap.id _
-    exact hTmem
-  have haW : ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto
-      ((U^(Q*Q*(h*h))) w) : H) ∈ sarkozyWclos U := by
+  have haW : p ∈ sarkozyWclos U := by
     have h1 : sarkozyFix U (2*Q*Q*h) ≤ ⨆ j : ℕ, sarkozyFix U (j + 1) := by
       have heq : sarkozyFix U (2*Q*Q*h) = sarkozyFix U ((2*Q*Q*h - 1) + 1) := by
         congr 1
         omega
       rw [heq]
       exact le_iSup (fun j => sarkozyFix U (j + 1)) _
-    exact Submodule.le_topologicalClosure _ (h1 hmem)
-  have hzero : inner ℝ ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto
-      ((U^(Q*Q*(h*h))) w) : H) w = 0 :=
+    exact Submodule.le_topologicalClosure _ (h1 hpfix)
+  have hzero : inner ℝ p w = 0 :=
     Submodule.inner_right_of_mem_orthogonal haW hw
-  have hlim : Filter.Tendsto (fun M => inner ℝ (birkhoffAverage ℝ
-      (⇑((U ^ (2*Q*Q*h)).toContinuousLinearMap)) id M ((U^(Q*Q*(h*h))) w)) w)
-      Filter.atTop
-      (nhds (inner ℝ ((((U ^ (2*Q*Q*h)).toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto
-        ((U^(Q*Q*(h*h))) w) : H) w)) :=
-    Filter.Tendsto.inner hergodic tendsto_const_nhds
+  have hlim : Filter.Tendsto (fun M : ℕ => inner ℝ ((M:ℝ)⁻¹ • ∑ n ∈ Finset.range M,
+      ((((U^(2*Q*Q*h))^n)) ((U^(Q*Q*(h*h))) w))) w)
+      Filter.atTop (nhds (inner ℝ p w)) :=
+    Filter.Tendsto.inner hconv tendsto_const_nhds
   rw [hzero] at hlim
   exact Filter.Tendsto.congr (fun M => (hMeq M).symm) hlim
 
@@ -1851,34 +1840,9 @@ private lemma sarkozy_fixed_inner_pos {H : Type*} [NormedAddCommGroup H]
     (hfej : ∀ L : ℕ, 0 < L → (L:ℝ)^2 * δ^2 ≤ ∑ h ∈ Finset.range L, ∑ h' ∈ Finset.range L,
       inner ℝ ((U^h) v) ((U^h') v)) :
     ∃ u : H, (U u = u) ∧ 0 < inner ℝ u v := by
-  have hnormT : ‖(U.toContinuousLinearMap : H →L[ℝ] H)‖ ≤ 1 :=
-    LinearIsometry.norm_toContinuousLinearMap_le _
-  have hergodic := ContinuousLinearMap.tendsto_birkhoffAverage_orthogonalProjection
-    (U.toContinuousLinearMap) hnormT v
-  have hclosed : IsClosed (((U.toContinuousLinearMap).eqLocus 1 :
-      Submodule ℝ H) : Set H) := by
-    change IsClosed {x : H | (U.toContinuousLinearMap) x = (1 : H →L[ℝ] H) x}
-    exact isClosed_eq (U.toContinuousLinearMap).continuous (1 : H →L[ℝ] H).continuous
-  let _hcomplete : CompleteSpace
-      ↥(((U.toContinuousLinearMap).eqLocus 1 : Submodule ℝ H)) :=
-    completeSpace_coe_iff_isComplete.mpr hclosed.isComplete
-  let _hproj : ((U.toContinuousLinearMap).eqLocus 1).HasOrthogonalProjection :=
-    inferInstance
-  set p : H := (((U.toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto v : H)
-    with hpdef
-  have hmemT : p ∈ (U.toContinuousLinearMap).eqLocus 1 := by
-    rw [hpdef]
-    exact (((U.toContinuousLinearMap).eqLocus 1).orthogonalProjectionOnto v).2
-  -- Birkhoff averages are scaled orbit sums
-  have havec : ∀ L : ℕ, birkhoffAverage ℝ (⇑(U.toContinuousLinearMap)) id L v
-      = (L:ℝ)⁻¹ • ∑ h ∈ Finset.range L, ((U^h) v) := by
-    intro L
-    simp only [birkhoffAverage, birkhoffSum]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro h _
-    simp only [LinearIsometry.coe_pow, LinearIsometry.coe_toContinuousLinearMap, id_eq]
-  have hnormsq : ∀ L : ℕ, ‖birkhoffAverage ℝ (⇑(U.toContinuousLinearMap)) id L v‖^2
+  obtain ⟨p, hpfix, hconv, hporth⟩ := sarkozyFix_mean_ergodic U 1 v
+  simp only [pow_one] at hconv
+  have hnormsq : ∀ L : ℕ, ‖(L:ℝ)⁻¹ • ∑ h ∈ Finset.range L, ((U^h) v)‖^2
       = (L:ℝ)⁻¹^2 * (∑ h ∈ Finset.range L, ∑ h' ∈ Finset.range L,
         inner ℝ ((U^h) v) ((U^h') v)) := by
     intro L
@@ -1891,12 +1855,12 @@ private lemma sarkozy_fixed_inner_pos {H : Type*} [NormedAddCommGroup H]
       apply Finset.sum_congr rfl
       intro h _
       exact inner_sum _ _ _
-    rw [havec L, norm_smul, mul_pow, e1, e2]
-  have hδle : ∀ L : ℕ, 1 ≤ L → δ ≤ ‖birkhoffAverage ℝ (⇑(U.toContinuousLinearMap)) id L v‖ := by
+    rw [norm_smul, mul_pow, e1, e2]
+  have hδle : ∀ L : ℕ, 1 ≤ L → δ ≤ ‖(L:ℝ)⁻¹ • ∑ h ∈ Finset.range L, ((U^h) v)‖ := by
     intro L hL
     have hsqL := hnormsq L
     have hfejL := hfej L (by omega : 0 < L)
-    have hsq_bound : δ^2 ≤ ‖birkhoffAverage ℝ (⇑(U.toContinuousLinearMap)) id L v‖^2 := by
+    have hsq_bound : δ^2 ≤ ‖(L:ℝ)⁻¹ • ∑ h ∈ Finset.range L, ((U^h) v)‖^2 := by
       rw [hsqL]
       have hMne : (L:ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hL))
       have hnn : (0:ℝ) ≤ (L:ℝ)⁻¹^2 :=
@@ -1907,27 +1871,19 @@ private lemma sarkozy_fixed_inner_pos {H : Type*} [NormedAddCommGroup H]
             mul_le_mul_of_nonneg_left hfejL hnn
     have h := abs_le_of_sq_le_sq hsq_bound (norm_nonneg _)
     rwa [abs_of_pos hδ] at h
-  have hnormlim := Filter.Tendsto.norm hergodic
-  have hinev : ∀ᶠ L in Filter.atTop,
-      δ ≤ ‖birkhoffAverage ℝ (⇑(U.toContinuousLinearMap)) id L v‖ := by
+  have hnormlim := Filter.Tendsto.norm hconv
+  have hinev : ∀ᶠ (L : ℕ) in Filter.atTop,
+      δ ≤ ‖(L:ℝ)⁻¹ • ∑ h ∈ Finset.range L, ((U^h) v)‖ := by
     rw [Filter.eventually_atTop]
     exact ⟨1, fun L hL => hδle L hL⟩
-  have hple : δ ≤ ‖p‖ := by
-    have h := ge_of_tendsto hnormlim hinev
-    rw [hpdef]
-    exact h
+  have hple : δ ≤ ‖p‖ := ge_of_tendsto hnormlim hinev
   have hu : U p = p := by
-    have h := hmemT
-    rw [LinearMap.mem_eqLocus] at h
-    change (U p = p)
-    exact h
-  have hvo : v - p ∈ ((U.toContinuousLinearMap).eqLocus 1)ᗮ :=
-    Submodule.sub_starProjection_mem_orthogonal v
+    rw [← pow_one U]
+    exact sarkozyFix_eq U 1 p hpfix
   have hinner : inner ℝ p v = ‖p‖^2 := by
     have e : v = p + (v - p) := by abel
     rw [e, inner_add_right, real_inner_self_eq_norm_sq]
-    have h0 : inner ℝ p (v - p) = 0 :=
-      Submodule.inner_right_of_mem_orthogonal hmemT hvo
+    have h0 : inner ℝ p (v - p) = 0 := hporth p hpfix
     rw [h0, add_zero]
   refine ⟨p, hu, ?_⟩
   rw [hinner]
