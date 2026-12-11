@@ -43,4 +43,33 @@ example : ((polytope (.node () cherry .nil)).extremePoints ℝ).ncard = 3 :=
 
 example : ((polytope fork).extremePoints ℝ).ncard = 5 := ncard_extremePoints_polytope _
 
+-- The balanced quartet gives a quadratic relation by independently choosing its two cherries.
+private def quartetColumn (a b : Bool) : {x // Realizes fork x false} :=
+  ⟨fun i => match i with
+    | none => false
+    | some (.inl _) => a
+    | some (.inr _) => b,
+   ⟨false, false, rfl, rfl,
+    ⟨a, a, by cases a <;> rfl, by cases a <;> rfl, trivial, trivial⟩,
+    ⟨b, b, by cases b <;> rfl, by cases b <;> rfl, trivial, trivial⟩⟩⟩
+
+example : MvPolynomial.X (quartetColumn false false) * MvPolynomial.X (quartetColumn true true) -
+    MvPolynomial.X (quartetColumn true false) * MvPolynomial.X (quartetColumn false true) ∈
+      ideal ℚ fork := by
+  apply (quadratic_mem_ideal_iff ℚ fork _ _ _ _).2
+  ext ⟨v, b⟩
+  rcases v with _ | (i | i) <;> cases b <;> rfl
+
+-- A five-leaf example: the centre is unmarked and its three internal neighbours are marked.
+-- It respects all adjacent pair bounds but violates the one-node cluster inequality.
+example {z : Internal (node () fork nil) → ℝ} (h₀ : z none = 1)
+    (h₁ : z (some (.inl none)) = 0) (h₂ : z (some (.inl (some (.inl none)))) = 1)
+    (h₃ : z (some (.inl (some (.inr none)))) = 1) : z ∉ polytope (node () fork nil) := by
+  intro hz
+  have h := (root_frontier_bounds fork nil hz).1 (.join (.stop nil nil) (.stop nil nil))
+  change z none + (2 * z (some (.inl none)) + z (some (.inl (some (.inl none)))) +
+    z (some (.inl (some (.inr none))))) ≤ (2 : ℝ) at h
+  rw [h₀, h₁, h₂, h₃] at h
+  norm_num at h
+
 end CFNMolecularClockTest

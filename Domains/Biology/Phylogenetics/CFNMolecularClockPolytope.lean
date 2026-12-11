@@ -147,7 +147,7 @@ theorem square_relation_trivial (K : Type*) [Field K] (t : BinaryTree Unit)
       have hval := DFunLike.congr_fun e (v, a.val v)
       change (if a.val v = a.val v then 1 else 0 : ℕ) + (if a.val v = a.val v then 1 else 0) =
         (if b.val v = a.val v then 1 else 0) + (if c.val v = a.val v then 1 else 0) at hval
-      simpa only [if_pos rfl] using hval
+      simpa using hval
     by_cases hb : b.val v = a.val v <;> by_cases hc : c.val v = a.val v <;>
       simp [hb, hc] at hv ⊢
   exact ⟨Subtype.ext (funext fun i => (each i).1), Subtype.ext (funext fun i => (each i).2)⟩
@@ -353,8 +353,9 @@ one at each stop, and zero elsewhere in the subtree.
 Sources: Coons–Sullivant, arXiv:1805.04175v2, Corollary 4.13. -/
 noncomputable def Frontier.form {t : BinaryTree Unit} : Frontier t → (Internal t → ℝ) →ₗ[ℝ] ℝ
   | .stop _ _ => LinearMap.proj none
-  | .join c d => (2 : ℝ) • LinearMap.proj none + c.form.comp (restrictLeft _ _) +
-      d.form.comp (restrictRight _ _)
+  | .join c d => (2 : ℝ) • LinearMap.proj none +
+      c.form.comp (LinearMap.pi fun i => LinearMap.proj (some (Sum.inl i))) +
+      d.form.comp (LinearMap.pi fun i => LinearMap.proj (some (Sum.inr i)))
 
 private lemma frontier_bound {t : BinaryTree Unit} (c : Frontier t) (x : Internal t → Bool)
     (p : Bool) (h : Realizes t x p) :
@@ -394,7 +395,7 @@ theorem root_frontier_bounds (l r : BinaryTree Unit) {z : Internal (.node () l r
     apply convexHull_min (t := f ⁻¹' Set.Iic (c.width : ℝ)) _ ((convex_Iic _).linear_preimage f) hz
     rintro _ ⟨x, ⟨a, b, -, hab, hl, -⟩, rfl⟩
     have h := frontier_bound c _ a hl
-    change indicator x none + c.form _ ≤ _
+    change indicator x none + c.form (indicator fun i => x (some (.inl i))) ≤ (c.width : ℝ)
     have e : indicator x none ≤ (if a then 1 else 0 : ℝ) := by
       unfold indicator
       rw [← hab]
@@ -406,7 +407,7 @@ theorem root_frontier_bounds (l r : BinaryTree Unit) {z : Internal (.node () l r
     apply convexHull_min (t := f ⁻¹' Set.Iic (d.width : ℝ)) _ ((convex_Iic _).linear_preimage f) hz
     rintro _ ⟨x, ⟨a, b, -, hab, -, hr⟩, rfl⟩
     have h := frontier_bound d _ b hr
-    change indicator x none + d.form _ ≤ _
+    change indicator x none + d.form (indicator fun i => x (some (.inr i))) ≤ (d.width : ℝ)
     have e : indicator x none ≤ (if b then 1 else 0 : ℝ) := by
       unfold indicator
       rw [← hab]
@@ -416,7 +417,7 @@ theorem root_frontier_bounds (l r : BinaryTree Unit) {z : Internal (.node () l r
 private lemma realizes_closed {t : BinaryTree Unit} {x : Internal t → Bool} {p : Bool}
     (h : Realizes t x p) : Realizes t x false := by
   rw [realizes_iff] at h ⊢
-  cases state t x <;> simp_all [allows]
+  cases e : state t x <;> simp_all [allows, e]
 
 /-- The restriction of a point in the CFN molecular clock polytope of a fork to the internal
 coordinates of either child belongs to that child's polytope. Hence inequalities at the root
