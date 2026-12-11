@@ -263,6 +263,9 @@ theorem montel
       (fun (p : ℂ × ℕ) (hp : p ∈ S) => Set.mk_mem_prod hp.1 (Set.mem_univ _))
       (hDcount.prod Set.countable_univ)
   have hJcount : Countable ↥S := hScount.to_subtype
+  have hdisc : ∀ x ∈ U, ∃ p ∈ S, x ∈ Metric.ball p.1 ((p.2 : ℝ)⁻¹ / 4) := fun x hxU => by
+    obtain ⟨q, k, hqD, hk1, hsub, hxb⟩ := mem_disc hU hDdense hxU
+    exact ⟨(q, k), ⟨hqD, hk1, hsub⟩, hxb⟩
   by_cases hJne : Nonempty ↥S
   · have := hJcount
     have := hJne
@@ -356,11 +359,8 @@ theorem montel
     have hcover : ∀ x ∈ U, ∃ j,
         x ∈ Metric.ball (e j).val.1 (((((e j).val.2 : ℝ)))⁻¹ / 4) := by
       intro x hxU
-      obtain ⟨q, k, hqD, hk1, hsub, hxb⟩ := mem_disc hU hDdense hxU
-      have hmem : ((q, k) : ℂ × ℕ) ∈ S := by
-        change q ∈ D ∧ 1 ≤ k ∧ Metric.closedBall q ((((k : ℝ)))⁻¹) ⊆ U
-        exact ⟨hqD, hk1, hsub⟩
-      obtain ⟨j, hjj⟩ := he ⟨(q, k), hmem⟩
+      obtain ⟨p, hp, hxb⟩ := hdisc x hxU
+      obtain ⟨j, hjj⟩ := he ⟨p, hp⟩
       refine ⟨j, ?_⟩
       rw [hjj]
       exact hxb
@@ -389,11 +389,8 @@ theorem montel
   · have hUempty : U = ∅ := by
       rw [Set.eq_empty_iff_forall_notMem]
       intro x hxU
-      obtain ⟨q, k, hqD, hk1, hsub, hxb⟩ := mem_disc hU hDdense hxU
-      have hmem : ((q, k) : ℂ × ℕ) ∈ S := by
-        change q ∈ D ∧ 1 ≤ k ∧ Metric.closedBall q ((((k : ℝ)))⁻¹) ⊆ U
-        exact ⟨hqD, hk1, hsub⟩
-      exact hJne ⟨⟨(q, k), hmem⟩⟩
+      obtain ⟨p, hp, -⟩ := hdisc x hxU
+      exact hJne ⟨⟨p, hp⟩⟩
     subst hUempty
     refine ⟨id, strictMono_id, fun _ => 0, differentiableOn_empty, ?_⟩
     apply tendstoLocallyUniformlyOn_of_forall_exists_nhds
@@ -412,6 +409,15 @@ private lemma eqOn_of_agree_on_S
     (hf.analyticOnNhd hU) (hf'.analyticOnNhd hU) hUc hx₀
   have hfreq : ∃ᶠ y in 𝓝[≠] x₀, y ∈ S := accPt_iff_frequently_nhdsNE.mp hacc
   exact hfreq.mono (fun y hy => hff' y hy)
+
+/-- If a subsequence $F_{\varphi(n)}$ ($\varphi$ strictly increasing) converges locally uniformly
+on `U` to `f`, and $F_n(z) \to g(z)$ for every `z` in a set `S ⊆ U`, then `f = g` on `S`. -/
+private lemma eqOn_of_subseq_tendstoLocallyUniformlyOn
+    {U S : Set ℂ} (hS : S ⊆ U) {F : ℕ → ℂ → ℂ} {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    {f g : ℂ → ℂ} (hf : TendstoLocallyUniformlyOn (fun n => F (φ n)) f atTop U)
+    (hg : ∀ z ∈ S, Tendsto (fun n => F n z) atTop (𝓝 (g z))) :
+    ∀ z ∈ S, f z = g z := fun z hz =>
+  tendsto_nhds_unique (hf.tendsto_at (hS hz)) ((hg z hz).comp hφ.tendsto_atTop)
 
 /--
 **Vitali's convergence theorem.** Let $U \subseteq \mathbb{C}$ be open and preconnected, and let
@@ -438,13 +444,8 @@ theorem vitali
   obtain ⟨x₀, hx₀U, hx₀acc⟩ := hAcc
   -- One subsequential limit `f₀`, holomorphic, extending `g`.
   obtain ⟨φ₀, hφ₀, f₀, hf₀diff, hf₀tluo⟩ := montel hU F hF hB
-  have hf₀g : ∀ z ∈ S, f₀ z = g z := by
-    intro z hz
-    have h1 : Tendsto (fun j => F (φ₀ j) z) atTop (𝓝 (f₀ z)) :=
-      hf₀tluo.tendsto_at (hS hz)
-    have h2 : Tendsto (fun j => F (φ₀ j) z) atTop (𝓝 (g z)) :=
-      (hg z hz).comp hφ₀.tendsto_atTop
-    exact tendsto_nhds_unique h1 h2
+  have hf₀g : ∀ z ∈ S, f₀ z = g z :=
+    eqOn_of_subseq_tendstoLocallyUniformlyOn hS hφ₀ hf₀tluo hg
   -- The whole sequence converges to `f₀`: argue compact by compact.
   have hfull : TendstoLocallyUniformlyOn F f₀ atTop U := by
     rw [tendstoLocallyUniformlyOn_iff_forall_isCompact hU]
@@ -464,13 +465,8 @@ theorem vitali
       obtain ⟨V, hVo, hym, hVU, C, hC0, hC⟩ := hB y hy
       exact ⟨V, hVo, hym, hVU, C, hC0, fun n => hC (φ₁ n)⟩
     obtain ⟨φ₂, hφ₂, f₁, hf₁diff, hf₁tluo⟩ := montel hU _ hH hHB
-    have hf₁g : ∀ z ∈ S, f₁ z = g z := by
-      intro z hz
-      have h1 : Tendsto (fun j => F (φ₁ (φ₂ j)) z) atTop (𝓝 (f₁ z)) :=
-        hf₁tluo.tendsto_at (hS hz)
-      have h2 : Tendsto (fun j => F (φ₁ (φ₂ j)) z) atTop (𝓝 (g z)) :=
-        (hg z hz).comp (hφ₁.comp hφ₂).tendsto_atTop
-      exact tendsto_nhds_unique h1 h2
+    have hf₁g : ∀ z ∈ S, f₁ z = g z :=
+      eqOn_of_subseq_tendstoLocallyUniformlyOn hS (hφ₁.comp hφ₂) hf₁tluo hg
     have hEq : Set.EqOn f₁ f₀ U :=
       eqOn_of_agree_on_S hU hUc hf₁diff hf₀diff hx₀U hx₀acc
         (fun z hz => (hf₁g z hz).trans (hf₀g z hz).symm)

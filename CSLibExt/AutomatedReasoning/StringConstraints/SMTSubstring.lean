@@ -129,4 +129,36 @@ theorem strAt_eq_getElem?_toList (w : Word) {offset : Int} (h₀ : 0 ≤ offset)
       List.getElem?_eq_none hw]
     rfl
 
+/-- **SMT-LIB substring extraction.** For a word `w` and integers `i` and `n`: when
+`0 ≤ i < w.length` and `n > 0`, `substr w i n` is the middle factor `v` of a factorization
+`w = u ++ v ++ t` in which `u` has length `i` and `v` has length `min n (w.length - i)`;
+otherwise `substr w i n` is empty. Character extraction `strAt w i` equals `substr w i 1` and is
+empty when `i < 0` or `w.length ≤ i`. Lengths count code points.
+
+Source: C. Tinelli, C. Barrett and P. Fontaine,
+[SMT-LIB Unicode Strings theory](https://smt-lib.org/theories-UnicodeStrings.shtml),
+SMT-LIB 2.7, theory revision 2025-12-03, semantic clauses for `str.substr` and `str.at`. -/
+theorem substring_specification (w : Word) (i n : ℤ) :
+    ((0 ≤ i ∧ i < (w.length : ℤ) ∧ 0 < n) →
+      ∃ u v t : Word, w = u ++ v ++ t ∧
+        (u.length : ℤ) = i ∧
+        (v.length : ℤ) = min n ((w.length : ℤ) - i) ∧
+        substr w i n = v) ∧
+    ((i < 0 ∨ (w.length : ℤ) ≤ i ∨ n ≤ 0) → substr w i n = []) ∧
+    strAt w i = substr w i 1 ∧
+    ((i < 0 ∨ (w.length : ℤ) ≤ i) → strAt w i = []) := by
+  refine ⟨?_, (substr_eq_nil_iff w i n).mpr, rfl, ?_⟩
+  · rintro ⟨h₀, hi, hn⟩
+    obtain ⟨u, t, he, hu, hv⟩ := (substr_eq_iff_of_bounds w (substr w i n) h₀ hi hn).mp rfl
+    refine ⟨u, substr w i n, t, he, ?_, ?_, rfl⟩
+    · rw [hu]
+      exact Int.toNat_of_nonneg h₀
+    · rw [hv]
+      omega
+  · intro h
+    change substr w i 1 = []
+    rcases h with h | h
+    · exact (substr_eq_nil_iff w i 1).mpr (Or.inl h)
+    · exact (substr_eq_nil_iff w i 1).mpr (Or.inr (Or.inl h))
+
 end Cslib.AutomatedReasoning.SMTLIB.UnicodeStrings

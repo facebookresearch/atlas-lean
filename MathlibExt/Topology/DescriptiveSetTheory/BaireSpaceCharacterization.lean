@@ -621,23 +621,22 @@ theorem baire_space_characterization
   have hAnil : A [] = univ := rfl
   have hAcons : ∀ (a : ℕ) (t : List ℕ),
       A (a :: t) = C (A t) ((1 / 2 : ℝ) ^ (t.length + 1)) a := fun _ _ => rfl
+  -- The children of a nonempty clopen node form the partition `C` of that node.
+  have hAchild : ∀ l : List ℕ, (A l).Nonempty ∧ IsClopen (A l) →
+      (∀ a, IsClopen (A (a :: l))) ∧ (∀ a, (A (a :: l)).Nonempty) ∧
+        Pairwise (fun a b => Disjoint (A (a :: l)) (A (b :: l))) ∧
+        (∀ a, Metric.ediam (A (a :: l)) ≤ 2 * ENNReal.ofReal ((1 / 2 : ℝ) ^ (l.length + 1))) ∧
+        ⋃ a, A (a :: l) = A l := by
+    intro l hl
+    simp only [hAcons]
+    exact hC (A l) _ hl.1 hl.2 (pow_pos (by norm_num) _)
   have hAgood : ∀ l : List ℕ, (A l).Nonempty ∧ IsClopen (A l) := by
     intro l
     induction l with
     | nil => exact ⟨univ_nonempty, isClopen_univ⟩
-    | cons a t IH =>
-      rw [hAcons]
-      have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (t.length + 1) :=
-        pow_pos (by norm_num) _
-      exact ⟨(hC _ _ IH.1 IH.2 hpos).2.1 a, (hC _ _ IH.1 IH.2 hpos).1 a⟩
-  have hAunion : ∀ l : List ℕ, ⋃ a, A (a :: l) = A l := by
-    intro l
-    have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (l.length + 1) := pow_pos (by norm_num) _
-    have hgood := hC (A l) _ (hAgood l).1 (hAgood l).2 hpos
-    have heq : (fun a => A (a :: l)) = C (A l) ((1 / 2 : ℝ) ^ (l.length + 1)) :=
-      funext (fun a => hAcons a l)
-    rw [heq]
-    exact hgood.2.2.2.2
+    | cons a t IH => exact ⟨(hAchild t IH).2.1 a, (hAchild t IH).1 a⟩
+  have hAunion : ∀ l : List ℕ, ⋃ a, A (a :: l) = A l := fun l =>
+    (hAchild l (hAgood l)).2.2.2.2
   have hAsub : ∀ (l : List ℕ) (a : ℕ), A (a :: l) ⊆ A l := by
     intro l a
     calc A (a :: l) ⊆ ⋃ a, A (a :: l) := subset_iUnion (fun a => A (a :: l)) a
@@ -649,12 +648,7 @@ theorem baire_space_characterization
     exact hAsub l a
   have hAdisj : CantorScheme.Disjoint A := by
     intro l a b hab
-    have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (l.length + 1) := pow_pos (by norm_num) _
-    have hgood := hC (A l) _ (hAgood l).1 (hAgood l).2 hpos
-    have e1 : A (a :: l) = C (A l) ((1 / 2 : ℝ) ^ (l.length + 1)) a := hAcons a l
-    have e2 : A (b :: l) = C (A l) ((1 / 2 : ℝ) ^ (l.length + 1)) b := hAcons b l
-    rw [e1, e2]
-    exact hgood.2.2.1 hab
+    exact (hAchild l (hAgood l)).2.2.1 hab
   have hBlim : Filter.Tendsto (fun n : ℕ => 2 * ENNReal.ofReal ((1 / 2 : ℝ) ^ n))
       Filter.atTop (nhds 0) := by
     have hpow : Filter.Tendsto (fun n : ℕ => ((1 / 2 : ℝ) ^ n)) Filter.atTop (nhds 0) :=
@@ -676,9 +670,9 @@ theorem baire_space_characterization
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
     have hlen : (PiNat.res x k).length = k := PiNat.res_length x k
     have hres : PiNat.res x (k + 1) = x k :: PiNat.res x k := PiNat.res_succ x k
-    rw [hres, hAcons, hlen]
-    have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (k + 1) := pow_pos (by norm_num) _
-    exact (hC (A (PiNat.res x k)) _ ((hAgood _).1) ((hAgood _).2) hpos).2.2.2.1 (x k)
+    rw [hres]
+    have hdiam := (hAchild (PiNat.res x k) (hAgood _)).2.2.2.1 (x k)
+    rwa [hlen] at hdiam
   have hVdiam : CantorScheme.VanishingDiam A := by
     intro x
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hBlim
@@ -690,39 +684,6 @@ theorem baire_space_characterization
       exact hedge x n hn
   have hdom : (CantorScheme.inducedMap A).1 = Set.univ :=
     hAanti.map_of_vanishingDiam hVdiam (fun l => (hAgood l).1)
-  have hsame : ∀ (n : ℕ) (l₁ l₂ : List ℕ), l₁.length = n → l₂.length = n →
-      l₁ ≠ l₂ → Disjoint (A l₁) (A l₂) := by
-    intro n
-    induction n with
-    | zero =>
-      intro l₁ l₂ h1 h2 hne
-      rw [List.length_eq_zero_iff.mp h1, List.length_eq_zero_iff.mp h2] at hne
-      exact absurd rfl hne
-    | succ n IH =>
-      intro l₁ l₂ h1 h2 hne
-      cases l₁ with
-      | nil => simp at h1
-      | cons a₁ t₁ =>
-        cases l₂ with
-        | nil => simp at h2
-        | cons a₂ t₂ =>
-          simp only [List.length_cons] at h1 h2
-          have ht1 : t₁.length = n := by omega
-          have ht2 : t₂.length = n := by omega
-          by_cases ht : t₁ = t₂
-          · rw [ht] at hne ⊢
-            have ha : a₁ ≠ a₂ := fun h => hne (by rw [h])
-            have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (t₂.length + 1) :=
-              pow_pos (by norm_num) _
-            have hgood := hC (A t₂) _ ((hAgood _).1) ((hAgood _).2) hpos
-            have e1 : A (a₁ :: t₂) = C (A t₂) ((1 / 2 : ℝ) ^ (t₂.length + 1)) a₁ :=
-              hAcons a₁ t₂
-            have e2 : A (a₂ :: t₂) = C (A t₂) ((1 / 2 : ℝ) ^ (t₂.length + 1)) a₂ :=
-              hAcons a₂ t₂
-            rw [e1, e2]
-            exact hgood.2.2.1 ha
-          · exact ((IH t₁ t₂ ht1 ht2 ht).mono_left (hAsub t₁ a₁)).mono_right
-              (hAsub t₂ a₂)
   have hres_sub : ∀ (x : ℕ → ℕ) (k n : ℕ), k ≤ n →
       A (PiNat.res x n) ⊆ A (PiNat.res x k) := by
     intro x k n hkn

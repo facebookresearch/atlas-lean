@@ -1,0 +1,8 @@
+# Risk and time preferences
+
+Measures and models of attitudes to risk and delay: the economic index of riskiness, risk attitudes over the timing of payments, quasi-hyperbolic discounting, and history-dependent risk attitude.
+
+- [Economic index of riskiness](economic-index-of-riskiness/README.md)
+- [Time lotteries and stochastic impatience](time-lotteries-and-stochastic-impatience/README.md)
+- [Quasi-hyperbolic discounting axioms](quasi-hyperbolic-discounting-axioms/README.md)
+- [History-dependent risk attitude](history-dependent-risk-attitude/README.md)
