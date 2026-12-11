@@ -26,6 +26,11 @@ import Mathlib.Tactic.Linarith
   `(1, 2)` is `1`.
 * A sequence with `s(1) = 1` (an upper bound) and `s(2) = 1` (a lower bound) is not a signpost
   sequence, and its rounding rule sends `1` to three values.
+* Optimality: the Bundestag committee minimizes the goal function over the feasible seat vectors;
+  with rounding up, an impervious signpost sequence, the weights `(2, 0, 1)` and the house size
+  `2`, the apportionment set is nonempty.
+* Ties: two parties of equal weight sharing one seat under standard rounding have the two
+  apportionments `(1, 0)` and `(0, 1)`, so the max–min inequality for `(1, 0)` holds with equality.
 -/
 
 namespace MathlibExtTest.GameTheory.SocialChoice.DivisorApportionment
@@ -132,5 +137,80 @@ example : roundingRule tied 1 = {0, 1, 2} := by
     have : (3 : ℝ) ≤ n := by exact_mod_cast hn3
     linarith
   · rintro (rfl | rfl | rfl) <;> norm_num [tied]
+
+/-! ### Optimality of divisor apportionments -/
+
+private theorem committee_isFeasible : IsFeasible webster bundestag 13 committee := by
+  refine ⟨by decide, ?_⟩
+  have : 0 < webster 1 := by norm_num [webster]
+  simp only [this, ↓reduceIte]
+  intro j _
+  fin_cases j <;> norm_num [bundestag]
+
+private theorem bundestag_nonneg : ∀ j, 0 ≤ bundestag j := by
+  intro j
+  fin_cases j <;> norm_num [bundestag]
+
+private theorem bundestag_ne_zero : bundestag ≠ 0 := fun h => by
+  have := congrFun h 0
+  norm_num [bundestag] at this
+
+private theorem webster_one_ne_zero : webster 1 ≠ 0 := by norm_num [webster]
+
+/-- With standard rounding, the Bundestag committee `(6, 5, 1, 1)` minimizes the goal function over
+the feasible seat vectors, by the max–min inequality and the optimality theorem. -/
+example : ∀ y, IsFeasible webster bundestag 13 y →
+    goalFunction webster bundestag committee ≤ goalFunction webster bundestag y := by
+  have hopt := apportionmentSet_optimality webster_isSignpostSeq bundestag_nonneg bundestag_ne_zero
+    (h := 13) (fun h1 => absurd h1 webster_one_ne_zero)
+  refine ((hopt.1 committee committee_isFeasible).2).1 ?_
+  intro j k _ _
+  fin_cases j <;> fin_cases k <;> norm_num [webster, bundestag, committee]
+
+/-- Rounding up (Adams): `s(n) = n - 1` for `n ≥ 1`, an impervious signpost sequence. -/
+noncomputable def adams (n : ℕ) : ℝ := if n = 0 then 0 else (n : ℝ) - 1
+
+theorem adams_isSignpostSeq : IsSignpostSeq adams where
+  zero := by simp [adams]
+  mem n hn := by
+    simp only [adams, show n ≠ 0 by omega, ↓reduceIte]
+    constructor <;> linarith
+  not_upper_and_lower := by
+    rintro ⟨n, m, hn, -, hsn, -⟩
+    simp only [adams, show n ≠ 0 by omega, ↓reduceIte] at hsn
+    linarith
+
+/-- Rounding up with weights `(2, 0, 1)` and house size `2`, the number of parties of positive
+weight: the house size assumption holds, so the apportionment set is nonempty. -/
+example : (apportionmentSet adams ![2, 0, 1] 2).Nonempty := by
+  refine (apportionmentSet_optimality adams_isSignpostSeq (fun j => ?_) (fun h => ?_)
+    fun _ => ?_).2.2
+  · fin_cases j <;> norm_num
+  · have := congrFun h 0
+    norm_num at this
+  · have hS : (Finset.univ.filter fun j : Fin 3 => (0 : ℝ) < ![2, 0, 1] j) = {0, 2} := by
+      ext j
+      fin_cases j <;> norm_num
+    rw [hS]
+    decide
+
+/-- Two parties of equal weight share one seat under standard rounding: `(1, 0)` and `(0, 1)` both
+lie in the apportionment set, with the multiplier `1/2`. -/
+private theorem tie_mem (x : Fin 2 → ℕ) (hx : x = ![1, 0] ∨ x = ![0, 1]) :
+    x ∈ apportionmentSet webster ![1, 1] 1 := by
+  rcases hx with rfl | rfl <;>
+  · refine ⟨by decide, 1 / 2, by norm_num, fun j => ?_⟩
+    fin_cases j <;> norm_num [roundingRule, webster]
+
+/-- Since `(1, 0)` is not the only apportionment, its max–min inequality holds with equality. -/
+example : sSup ((fun j => webster (![1, 0] j) / (![1, 1] : Fin 2 → ℝ) j) ''
+      {j | 0 < (![1, 1] : Fin 2 → ℝ) j}) =
+    sInf ((fun j => webster (![1, 0] j + 1) / (![1, 1] : Fin 2 → ℝ) j) ''
+      {j | 0 < (![1, 1] : Fin 2 → ℝ) j}) := by
+  refine (exists_ne_mem_apportionmentSet_iff webster_isSignpostSeq (fun j => ?_) (fun h => ?_)
+    (tie_mem _ (Or.inl rfl))).1 ⟨![0, 1], tie_mem _ (Or.inr rfl), by decide⟩
+  · fin_cases j <;> norm_num
+  · have := congrFun h 0
+    norm_num at this
 
 end MathlibExtTest.GameTheory.SocialChoice.DivisorApportionment
