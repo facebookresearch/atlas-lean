@@ -32,3 +32,4 @@
 - [Continuity of the Poisson extension](continuous-on-poisson-extension.md)
 - [Radial limits of the Poisson integral](tendsto-poisson-integral-radial.md)
 - [Dirichlet problem on a disc](dirichlet-problem-poisson-extension.md)
+- [Steady temperature in a disc with hot and cold semicircles](steady-temperature-with-two-semicircle-data.md)
