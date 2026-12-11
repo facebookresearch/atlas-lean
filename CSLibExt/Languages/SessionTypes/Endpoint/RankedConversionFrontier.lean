@@ -53,6 +53,21 @@ private theorem empty_ranked_nil (n : Nat) : RankedType n ∅ .nil :=
   RankedType.nil (by intro e c he; simp at he)
     (by intro e he; exact False.elim (Finmap.notMem_empty he))
 
+/-- Suppose `g` has ranked typing in `Γ` and is a literal output or input on `a`. If
+`Γ.lookup e = some c`, `c.protocol.unfold ≠ .done`, and `c.rank` is least among the ranks of
+active bindings in `Γ`, then `e.name = a` and `GuardMin Γ e c.rank`. -/
+private theorem leaf_minimum {n : Nat} {Γ : Context} {g : Proc} {a : Name} {e : Key}
+    {c : Capability} (ht : RankedType n Γ g) (he : Γ.lookup e = some c)
+    (ha : c.protocol.unfold ≠ .done)
+    (hmin : ∀ x v, Γ.lookup x = some v → v.protocol.unfold ≠ .done → c.rank ≤ v.rank)
+    (hleaf : (∃ b t, g = .out a b t) ∨ (∃ t, g = .inp a t)) :
+    e.name = a ∧ GuardMin Γ e c.rank := by
+  obtain ⟨d, u, hn, hd, hu, hg⟩ :=
+    hleaf.elim (fun ⟨_, _, h⟩ => (h ▸ ht).out_active) (fun ⟨_, h⟩ => (h ▸ ht).inp_active)
+  obtain rfl := minimum_guard_key he ha hd hu hg hmin
+  obtain rfl := Context.unique hd he
+  exact ⟨hn, hg⟩
+
 /-- A minimum active role is exposed as the EXACT subject of an actual leaf.
 The disjoint ownership split and canonical rearrangement are DERIVED outputs;
 no ready guard or normalizing typing result is required from the caller. -/
@@ -66,21 +81,15 @@ theorem GuardFrontier.expose_minimum {n : Nat} {Δ : Context} {p : Proc}
   induction hf generalizing n Δ with
   | nil => exact False.elim (ha (ht.hasType.nil_inv.1 e c he))
   | out a b t =>
-    obtain ⟨d, u, hn, hd, hu, hg⟩ := ht.out_active
-    have hed := minimum_guard_key he ha hd hu hg hmin
-    subst d
     refine ⟨Δ, ∅, .out a b t, .nil, (Finmap.union_empty).symm,
       (Finmap.disjoint_empty Δ).symm _ _, he, Cong.symm (Cong.par_nil _), ht,
       empty_ranked_nil n, ⟨Or.inl ⟨b, t, ?_⟩, GuardFrontier.nil⟩⟩
-    rw [hn]
+    rw [(leaf_minimum ht he ha hmin (Or.inl ⟨b, t, rfl⟩)).1]
   | inp a t =>
-    obtain ⟨d, u, hn, hd, hu, hg⟩ := ht.inp_active
-    have hed := minimum_guard_key he ha hd hu hg hmin
-    subst d
     refine ⟨Δ, ∅, .inp a t, .nil, (Finmap.union_empty).symm,
       (Finmap.disjoint_empty Δ).symm _ _, he, Cong.symm (Cong.par_nil _), ht,
       empty_ranked_nil n, ⟨Or.inr ⟨t, ?_⟩, GuardFrontier.nil⟩⟩
-    rw [hn]
+    rw [(leaf_minimum ht he ha hmin (Or.inr ⟨t, rfl⟩)).1]
   | @par p q hfp hfq ihp ihq =>
     obtain ⟨A, B, rfl, hd, hp, hq⟩ := ht.par_inv
     by_cases hem : e ∈ A
@@ -140,20 +149,8 @@ private theorem minimum_prefix_guard {n : Nat} {Γ : Context} {g : Proc}
     (he : Γ.lookup e = some c) (ha : c.protocol.unfold ≠ .done)
     (hmin : ∀ x v, Γ.lookup x = some v → v.protocol.unfold ≠ .done → c.rank ≤ v.rank)
     (hshape : (∃ b t, g = .out e.name b t) ∨ (∃ t, g = .inp e.name t)) :
-    GuardMin Γ e c.rank := by
-  rcases hshape with ⟨b, t, rfl⟩ | ⟨t, rfl⟩
-  · obtain ⟨d, u, hn, hd, hu, hg⟩ := ht.out_active
-    have hed := minimum_guard_key he ha hd hu hg hmin
-    subst d
-    have hcu := Context.unique hd he
-    subst u
-    exact hg
-  · obtain ⟨d, u, hn, hd, hu, hg⟩ := ht.inp_active
-    have hed := minimum_guard_key he ha hd hu hg hmin
-    subst d
-    have hcu := Context.unique hd he
-    subst u
-    exact hg
+    GuardMin Γ e c.rank :=
+  (leaf_minimum ht he ha hmin hshape).2
 
 
 /-- A semantic equal-rank active peer cannot inhabit the selected minimum guard. -/
