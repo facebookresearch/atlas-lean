@@ -1,14 +1,16 @@
 # Causal impulse response of a scalar differential equation
 
-Let $L=a_n D^n+\cdots+a_1D+a_0$ be a scalar constant-coefficient differential operator, with $n\ge1$ and $a_n\ne0$. The causal impulse response is the output $h$ at rest before time zero when the input in $Lh=f$ is a unit impulse at zero. Thus $h$ vanishes for $t<0$, and
+Let $L=a_n D^n+\cdots+a_1D+a_0$ be a scalar constant-coefficient differential operator, with $n\ge1$ and $a_n\ne0$. A causal impulse response of $L$ is a locally integrable function $h:\mathbb R\to\mathbb R$ with $h(t)=0$ for $t<0$ that solves $Lh=\delta_0$ in the distributional sense:
 
-$$Lh=\delta_0.$$
+$$\sum_{k=0}^{n}(-1)^k a_k\int_{\mathbb R}h(t)\,\varphi^{(k)}(t)\,dt=\varphi(0)$$
 
-This equality is for generalized functions: the right-hand side acts on a smooth compactly supported test function $\varphi$ by $\langle\delta_0,\varphi\rangle=\varphi(0)$. The zero initial data are taken before the impulse, not as a requirement that all the right derivatives vanish after it.
+for every smooth compactly supported test function $\varphi$ on $\mathbb R$. The zero initial data are taken before the impulse, not as a requirement that the right derivatives vanish after it.
 
 ## Depends on
 
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): here the time domain for testing is the whole real line, including zero.
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): $\varphi^{(k)}$ is the $k$-th derivative.
 
 ## Related topics
 

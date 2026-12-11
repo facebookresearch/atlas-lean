@@ -1,10 +1,10 @@
 # Unit-impulse response of an undamped oscillator
 
-Let $\omega_0>0$ be the natural angular frequency of the oscillator. The causal impulse response to $h''+\omega_0^2h=\delta_0$ is
+Let $\omega_0>0$ be the natural angular frequency of the oscillator. The function
 
 $$ h(t)=\begin{cases}0,&t\le0,\\ \sin(\omega_0t)/\omega_0,&t>0.\end{cases} $$
 
-Its one-sided Laplace transform at real $s>0$ is $H(s)=1/(s^2+\omega_0^2)$. The displacement is continuous at zero, but the velocity jumps there: the zero initial velocity in the equation refers to $h'(0^-)$, not to a two-sided derivative at zero.
+is a causal impulse response of $D^2+\omega_0^2$. Its one-sided Laplace transform at real $s>0$ is $H(s)=1/(s^2+\omega_0^2)$. The displacement is continuous at zero, but the velocity jumps there: the zero initial velocity in the equation refers to $h'(0^-)$, not to a two-sided derivative at zero.
 
 ## Depends on
 
