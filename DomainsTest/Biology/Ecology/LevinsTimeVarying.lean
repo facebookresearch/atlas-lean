@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Ecology.LevinsTimeVarying
-import Domains.Biology.Ecology.LevinsMetapopulation
+public import Domains.Biology.Ecology.LevinsTimeVarying
+public import Domains.Biology.Ecology.LevinsMetapopulation
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the Levins model with time-varying colonization and extinction
@@ -20,6 +20,8 @@ import Mathlib.Tactic.NormNum
   exponentially; with $c = e = 1$ its lower limit is $0$.
 -/
 
+public section
+
 namespace DomainsTest.Biology.Ecology.LevinsTimeVarying
 
 open Domains.Biology.Ecology.LevinsTimeVarying Filter Asymptotics
@@ -30,8 +32,10 @@ example : dichotomySpectrum (fun _ => (1 : ℝ) - 2) = {-1} := by
   rw [(dichotomySpectrum_const _).2.2]
   norm_num
 
--- The explicit solution of the constant-rate model solves the time-varying equation.
-private theorem hasDerivAt_levins (c e p₀ : ℝ) (hc : 0 ≤ c) (hp₀ : 0 ≤ p₀) :
+/-- The explicit solution $p$ of the Levins model with constant rates $c \ge 0$ and $e$, from
+$p(0) = p_0 \ge 0$, solves $p'(t) = c\,p(t)(1 - p(t)) - e\,p(t)$ for $t \ge 0$ with the rates
+written as constant functions of time. -/
+theorem hasDerivAt_levins (c e p₀ : ℝ) (hc : 0 ≤ c) (hp₀ : 0 ≤ p₀) :
     ∀ t, 0 ≤ t → HasDerivAt (levins c e p₀)
       ((fun _ => c) t * levins c e p₀ t * (1 - levins c e p₀ t) -
         (fun _ => e) t * levins c e p₀ t) t := fun t ht =>
@@ -39,7 +43,8 @@ private theorem hasDerivAt_levins (c e p₀ : ℝ) (hc : 0 ≤ c) (hp₀ : 0 ≤
 
 -- Colonization dominates for `c = 2`, `e = 1`.
 example : levins 2 1 (1 / 2) ~[atTop] fun t => 1 / ∫ s in (0 : ℝ)..t,
-    Real.exp (∫ r in s..t, ((fun _ => (1 : ℝ)) r - (fun _ => (2 : ℝ)) r)) * (fun _ => (2 : ℝ)) s := by
+    Real.exp (∫ r in s..t, ((fun _ => (1 : ℝ)) r - (fun _ => (2 : ℝ)) r)) *
+      (fun _ => (2 : ℝ)) s := by
   have h := solution_formula_and_trichotomy (c := fun _ => (2 : ℝ)) (e := fun _ => (1 : ℝ))
     (B := 2) (cs := 2) continuous_const continuous_const two_pos (fun _ => le_rfl)
     (fun _ => le_rfl) (fun _ => by norm_num) (hasDerivAt_levins 2 1 (1 / 2) two_pos.le
