@@ -29,8 +29,8 @@ namespace Real
 If $f:[0,1]\to\mathbb R$ is continuous, there are real polynomials $p_n$ for which
 $x\mapsto p_n(x^2)$ converges uniformly to $f$ on $[0,1]$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.6(a), p. 189. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.6(a), p. 189. -/
 theorem exists_tendstoUniformlyOn_polynomial_sq_Icc {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) :
     ∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval (x ^ 2)) f atTop (Icc 0 1) := by
   have hroot : MapsTo sqrt (Icc (0 : ℝ) 1) (Icc 0 1) :=
@@ -48,10 +48,10 @@ theorem exists_tendstoUniformlyOn_polynomial_sq_Icc {f : ℝ → ℝ} (hf : Cont
 For a continuous real function $f$ on $[-1,1]$, there exist real polynomials $p_n$ such that
 $p_n(x^2)$ converges uniformly to $f(x)$ there if and only if $f(-x)=f(x)$ throughout $[-1,1]$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercises 11.7.6(b,c), p. 189, and 11.7.13(a), p. 191. The first asks for an obstruction, the
-second for approximation of even functions; the equivalence for continuous functions is derived
-here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercises 11.7.6(b,c), p. 189, and
+11.7.13(a), p. 191. The first asks for an obstruction, the second for approximation of even
+functions; the equivalence for continuous functions is derived here. -/
 theorem exists_tendstoUniformlyOn_polynomial_sq_iff_even {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc (-1) 1)) :
     (∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval (x ^ 2)) f atTop (Icc (-1) 1)) ↔
@@ -74,8 +74,9 @@ theorem exists_tendstoUniformlyOn_polynomial_sq_iff_even {f : ℝ → ℝ}
 There is no sequence of real polynomials $p_n$ for which $p_n(x^2)$ tends uniformly to $x$ for
 $x\in[-1,1]$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.6(b), p. 189; the identity function is the witness used here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.6(b), p. 189; the
+identity function is the witness used here. -/
 theorem not_exists_tendstoUniformlyOn_polynomial_sq_id :
     ¬ ∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval (x ^ 2)) id atTop (Icc (-1) 1) := by
   intro h
@@ -86,8 +87,8 @@ theorem not_exists_tendstoUniformlyOn_polynomial_sq_id :
 The family of all real functions $x\mapsto p(x^2)$ on $[-1,1]$, for $p$ a real polynomial, does
 not separate points of that interval.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.6(c), p. 189. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.6(c), p. 189. -/
 theorem not_separatesPoints_polynomial_sq :
     ¬ Set.SeparatesPoints (range (fun p : ℝ[X] => fun x : Icc (-1 : ℝ) 1 => p.eval (x.1 ^ 2))) := by
   intro hs
