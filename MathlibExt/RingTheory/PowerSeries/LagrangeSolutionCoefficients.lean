@@ -30,7 +30,8 @@ decreasing_by exact i.isLt
 
 private theorem coeff_mul_fin {R : Type*} [Semiring R] (a b : PowerSeries R) (n : ℕ) :
     coeff n (a * b) = ∑ i : Fin (n + 1), coeff i.val a * coeff (n - i.val) b := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Fin.sum_univ_eq_sum_range]
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  exact (Fin.sum_univ_eq_sum_range (fun i => coeff i a * coeff (n - i) b) _).symm
 
 /-- For sequences `p,q` in a semiring, the series of their feedback coefficients satisfies
 `B = P + XBQ`, where `P` and `Q` have coefficient sequences `p` and `q` respectively.
@@ -40,7 +41,9 @@ theorem feedbackCoeff_series {R : Type*} [Semiring R] (p q : ℕ → R) :
   ext n
   cases n with
   | zero => simp [coeff_zero_eq_constantCoeff, feedbackCoeff]
-  | succ n => simp [coeff_succ_X_mul, coeff_mul_fin, feedbackCoeff]
+  | succ n =>
+    rw [map_add, coeff_succ_X_mul, coeff_mul_fin, coeff_mk, feedbackCoeff]
+    simp only [coeff_mk]
 
 /-- For a sequence `b` in a semiring, convolve with `b` exactly `m` times, starting
 from the unit sequence (one in degree zero and zero elsewhere), and return term `n`.
@@ -67,7 +70,8 @@ of `X/f`. It has zero constant term and solves `Y = X f(Y)`.
 Sources: P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (2009), Appendix A.6. -/
 noncomputable def lagrangeSolution {K : Type*} [Field K] (f : PowerSeries K)
     (h : constantCoeff f ≠ 0) : PowerSeries K :=
-  (X * f⁻¹).substInvOfIsUnit (unit_linear f h)
+  (X * f⁻¹).substInvOfIsUnit (by
+    simpa [coeff_one_mul, constantCoeff_inv] using (inv_ne_zero h).isUnit)
 
 /-- Over a field, if `f` has nonzero constant term then the inverse of `X/f` has constant
 term zero and satisfies `Y = X f(Y)` as a formal power-series identity.
@@ -84,7 +88,7 @@ theorem lagrangeSolution_spec {K : Type*} [Field K] (f : PowerSeries K)
   rw [subst_mul hs, subst_X hs] at hi
   have hu : subst y f⁻¹ * subst y f = 1 := by
     rw [← subst_mul hs, PowerSeries.inv_mul_cancel f h]
-    exact (substAlgHom hs).map_one
+    exact (substAlgHom (R := K) hs).map_one
   refine ⟨h0, ?_⟩
   change y = X * subst y f
   rw [← hi, mul_assoc, hu, mul_one]
