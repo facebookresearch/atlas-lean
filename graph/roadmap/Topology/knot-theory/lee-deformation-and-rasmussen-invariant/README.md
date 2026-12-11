@@ -14,4 +14,4 @@ Lee's filtered deformation $A_{\mathrm{Lee}} = \mathbb{Q}[X]/(X^2 - 1)$, the Lee
 - [Mirror symmetry of Rasmussen's s-invariant](rasmussen-s-invariant-mirror-symmetry.md)
 - [Additivity of Rasmussen's s-invariant under connected sum](rasmussen-s-invariant-connected-sum-additivity.md)
 - [Rasmussen's s-invariant for positive knot diagrams](rasmussen-s-invariant-positive-diagrams.md)
-- [Crossing-change inequality and unknotting-number bound for Rasmussen's s-invariant](rasmussen-s-invariant-crossing-change-bound.md)
+- [Crossing-change inequality for Rasmussen's s-invariant](rasmussen-s-invariant-crossing-change-bound.md)

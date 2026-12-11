@@ -8,7 +8,7 @@ $$
 s(K_1 \# K_2) = s(K_1) + s(K_2).
 $$
 
-The proof uses the single-saddle cobordism $S : K_1 \sqcup K_2 \to K_1 \# K_2$ of Euler characteristic $\chi(S) = -1$ together with the filtered Künneth isomorphism $H_{\mathrm{Lee}}^0(K_1 \sqcup K_2) \cong H_{\mathrm{Lee}}^0(K_1) \otimes_{\mathbb{Q}} H_{\mathrm{Lee}}^0(K_2)$. Since $\Phi_S$ has filtered degree $\ge -1$ and acts non-trivially on canonical generators, evaluating on $\alpha_1 \otimes \alpha_2$ with $s(\alpha_i) = s_{\max}(K_i)$ yields $s_{\max}(K_1 \# K_2) \ge s_{\max}(K_1) + s_{\max}(K_2) - 1$, hence $s(K_1 \# K_2) \ge s(K_1) + s(K_2)$ (using $s_{\max} = s + 1$). Applying the same inequality to the mirror images $\overline{K_1}$ and $\overline{K_2}$ and using mirror symmetry $s(\overline{K}) = -s(K)$ yields the reverse inequality $s(K_1 \# K_2) \le s(K_1) + s(K_2)$.
+Rasmussen proves this from the short exact sequence for the connected sum (Rasmussen 2010, Section 3.1, Lemma 3.8) together with mirror symmetry.
 
 ## Depends on
 
@@ -23,4 +23,4 @@ The proof uses the single-saddle cobordism $S : K_1 \sqcup K_2 \to K_1 \# K_2$ o
 
 ## Sources
 
-- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 3.2, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 3.2, Proposition 3.11 (using Lemma 3.8), [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
