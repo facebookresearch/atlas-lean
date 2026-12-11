@@ -23,7 +23,8 @@ import Mathlib.Tactic.Ring
 
 The intrinsic growth rates and interactions are arbitrary real coefficients. On a finite time
 segment each species coordinate equals its initial value times a positive integrating factor;
-thus local invariance does not require a global existence assumption. Permanence, in contrast,
+thus the coordinate faces and the open positive orthant are invariant under the local flow, in both
+time directions, without a global existence assumption. Permanence, in contrast,
 requires both forward global existence from positive states and eventual bounds uniform in the
 species and the starting state.
 
@@ -133,27 +134,63 @@ theorem coordinate_eq_mul_pos {r : ι → ℝ} {A : Matrix ι ι ℝ} {x : ℝ �
   exact exists_pos_mul_of_hasDerivWithinAt_mul hab hc fun t ht =>
     (hasDerivWithinAt_pi.mp (hx t ht)) i
 
-/-- Every coordinate face of the nonnegative orthant is preserved along every local GLV
-trajectory segment, including the whole orthant for `I = ∅`. Source: Hofbauer and Sigmund (1998),
-§5.1. The proof from the coordinate integrating factor is derived here. -/
+/-- Every coordinate face of the nonnegative orthant, including the whole orthant for `I = ∅`, is
+invariant under the local GLV flow, in both time directions: along a GLV trajectory on a closed
+time segment `[a, b]`, the state at time `a` lies in the face if and only if the state at time `b`
+does. Source: Hofbauer and Sigmund (1998), §5.1. The proof from the coordinate integrating factor
+is derived here. -/
+theorem mem_coordinateFace_iff {r : ι → ℝ} {A : Matrix ι ι ℝ} {x : ℝ → ι → ℝ} {a b : ℝ}
+    (hab : a ≤ b) (hx : IsTrajectoryOn r A x (Icc a b)) {I : Set ι} :
+    x a ∈ coordinateFace I ↔ x b ∈ coordinateFace I := by
+  constructor
+  · intro h₀
+    refine ⟨fun i => ?_, fun i hi => ?_⟩
+    · obtain ⟨k, hk, h⟩ := coordinate_eq_mul_pos hab hx i
+      rw [h]
+      exact mul_nonneg (h₀.1 i) hk.le
+    · obtain ⟨k, _, h⟩ := coordinate_eq_mul_pos hab hx i
+      rw [h, h₀.2 i hi, zero_mul]
+  · intro h₁
+    refine ⟨fun i => ?_, fun i hi => ?_⟩
+    · obtain ⟨k, hk, h⟩ := coordinate_eq_mul_pos hab hx i
+      have hb := h₁.1 i
+      rw [h] at hb
+      exact nonneg_of_mul_nonneg_left hb hk
+    · obtain ⟨k, hk, h⟩ := coordinate_eq_mul_pos hab hx i
+      have hb := h₁.2 i hi
+      rw [h] at hb
+      exact (mul_eq_zero.mp hb).resolve_right hk.ne'
+
+/-- The forward half of `mem_coordinateFace_iff`: a GLV trajectory segment that starts in a
+coordinate face, or in the whole nonnegative orthant for `I = ∅`, stays in it. Source: Hofbauer
+and Sigmund (1998), §5.1. The proof from the coordinate integrating factor is derived here. -/
 theorem mem_coordinateFace {r : ι → ℝ} {A : Matrix ι ι ℝ} {x : ℝ → ι → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hx : IsTrajectoryOn r A x (Icc a b)) {I : Set ι}
-    (h₀ : x a ∈ coordinateFace I) : x b ∈ coordinateFace I := by
-  refine ⟨fun i => ?_, fun i hi => ?_⟩
+    (h₀ : x a ∈ coordinateFace I) : x b ∈ coordinateFace I :=
+  (mem_coordinateFace_iff hab hx).mp h₀
+
+/-- The open positive orthant is invariant under the local GLV flow, in both time directions:
+along a GLV trajectory on a closed time segment `[a, b]`, the state at time `a` is strictly
+positive if and only if the state at time `b` is. Source: Hofbauer and Sigmund (1998), §5.1. The
+proof from the integrating factor is derived here. -/
+theorem mem_positiveOrthant_iff {r : ι → ℝ} {A : Matrix ι ι ℝ} {x : ℝ → ι → ℝ} {a b : ℝ}
+    (hab : a ≤ b) (hx : IsTrajectoryOn r A x (Icc a b)) :
+    x a ∈ positiveOrthant ↔ x b ∈ positiveOrthant := by
+  refine ⟨fun h₀ i => ?_, fun h₁ i => ?_⟩
   · obtain ⟨k, hk, h⟩ := coordinate_eq_mul_pos hab hx i
     rw [h]
-    exact mul_nonneg (h₀.1 i) hk.le
-  · obtain ⟨k, _, h⟩ := coordinate_eq_mul_pos hab hx i
-    rw [h, h₀.2 i hi, zero_mul]
+    exact mul_pos (h₀ i) hk
+  · obtain ⟨k, hk, h⟩ := coordinate_eq_mul_pos hab hx i
+    have hb := h₁ i
+    rw [h] at hb
+    exact pos_of_mul_pos_left hb hk.le
 
-/-- The open positive orthant is preserved along every local GLV trajectory segment. Source:
-Hofbauer and Sigmund (1998), §5.1. The proof from the integrating factor is derived here. -/
+/-- The forward half of `mem_positiveOrthant_iff`: a GLV trajectory segment that starts in the
+open positive orthant stays in it. Source: Hofbauer and Sigmund (1998), §5.1. The proof from the
+integrating factor is derived here. -/
 theorem mem_positiveOrthant {r : ι → ℝ} {A : Matrix ι ι ℝ} {x : ℝ → ι → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hx : IsTrajectoryOn r A x (Icc a b))
-    (h₀ : x a ∈ positiveOrthant) : x b ∈ positiveOrthant := by
-  intro i
-  obtain ⟨k, hk, h⟩ := coordinate_eq_mul_pos hab hx i
-  rw [h]
-  exact mul_pos (h₀ i) hk
+    (h₀ : x a ∈ positiveOrthant) : x b ∈ positiveOrthant :=
+  (mem_positiveOrthant_iff hab hx).mp h₀
 
 end Domains.Biology.Dynamics.GeneralizedLotkaVolterra

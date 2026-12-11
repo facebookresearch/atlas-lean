@@ -45,6 +45,27 @@ example (t : ℝ) (ht : 0 ≤ t) : axisTrajectory t ∈ coordinateFace ({0} : Se
   exact mem_coordinateFace ht
     (IsIntegralCurveOn.mono axisTrajectory_integral fun _ h => h.1) h0
 
+-- Backward invariance: a segment that ends in the face `{x₀ = 0}` started in it.
+example : axisTrajectory 0 ∈ coordinateFace ({0} : Set (Fin 2)) := by
+  have h1 : axisTrajectory 1 ∈ coordinateFace ({0} : Set (Fin 2)) := by
+    refine ⟨?_, ?_⟩
+    · intro i
+      fin_cases i <;> simp [axisTrajectory, Real.exp_nonneg]
+    · intro i hi
+      rw [mem_singleton_iff.mp hi]
+      simp [axisTrajectory]
+  exact (mem_coordinateFace_iff zero_le_one
+    (IsIntegralCurveOn.mono axisTrajectory_integral fun _ h => h.1)).mpr h1
+
+-- The axis trajectory never enters the open positive orthant, in either time direction.
+example (t : ℝ) (ht : 0 ≤ t) :
+    axisTrajectory t ∉ positiveOrthant ∧ axisTrajectory 0 ∉ positiveOrthant := by
+  have hx : IsTrajectoryOn (fun _ : Fin 2 => (1 : ℝ)) 0 axisTrajectory (Icc 0 t) :=
+    IsIntegralCurveOn.mono axisTrajectory_integral fun _ h => h.1
+  have h0 : axisTrajectory 0 ∉ positiveOrthant := fun h => by
+    simpa [axisTrajectory] using h 0
+  exact ⟨fun h => h0 ((mem_positiveOrthant_iff ht hx).mpr h), h0⟩
+
 private theorem constant_zeroField (x₀ : Fin 1 → ℝ) :
     IsForwardTrajectory (0 : Fin 1 → ℝ) 0 (fun _ => x₀) := by
   intro t _
