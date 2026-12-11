@@ -1,0 +1,211 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.IndependentSearch
+public import MathlibExt.Probability.LazyPowerLaw
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+/-!
+# Parallel Lévy walks in the square lattice
+
+At positive radius `d`, the four quarter turns of `(d-j,j)`, `0 ≤ j < d`, enumerate the shell
+without repeating its corners. In that quadrant the segment meets layer `i` at height `i*j/d`.
+At an integer height `y` on that layer, squared Euclidean error is `2*(y-i*j/d)^2`. Thus one
+rounds to the nearest integer, breaking exact ties uniformly. Consecutive rounded heights differ
+by zero or one: the slope is strictly less than one, and at slope zero there are no ties.
+Independent fair tie bits give each direct path the same number of preimages (bits at nonties
+are ignored). Sampling a fresh phase and translating subsequent offsets by the phase endpoint
+preserves *all* intermediate visits; it does not replace a walk by its endpoint flight.
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
+namespace ParallelLevyWalk
+
+private abbrev Site := ℤ × ℤ
+
+private def rotate (q : Fin 4) (x y : ℤ) : Site :=
+  match q.val with
+  | 0 => (x, y)
+  | 1 => (-y, x)
+  | 2 => (-x, -y)
+  | _ => (y, -x)
+
+/-- **Positive jump-phase trace.** For distance `d = n + 1`, quarter turn `q`, second endpoint
+coordinate `j < d` before rotation, and one Boolean tie breaker per step, return the `d`
+successive offsets from the phase start. At step `i = 1,…,d`, round `i*j/d` to the nearest
+integer `y` (up on a tie precisely for a true bit) and rotate `(i-y,y)` by `q` quarter turns.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Definitions 3.1 and 3.4; quadrant coordinates for the direct paths derived here. -/
+def directTrace (n : ℕ) (q : Fin 4) (j : Fin (n + 1)) (bits : Fin (n + 1) → Bool) :
+    List (ℤ × ℤ) :=
+  List.ofFn fun h : Fin (n + 1) =>
+    let i := h.val + 1
+    let m := i * j.val
+    let r := 2 * (m % (n + 1))
+    let y := m / (n + 1) + if n + 1 < r ∨ (r = n + 1 ∧ bits h = true) then 1 else 0
+    rotate q ((i : ℤ) - y) y
+
+/-- Every positive phase with arbitrary quarter turn, endpoint index and tie bits lasts exactly
+`n + 1` time steps, counting intermediate sites and the endpoint but not the starting site.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.4. -/
+@[simp] theorem length_directTrace (n : ℕ) (q : Fin 4) (j : Fin (n + 1))
+    (bits : Fin (n + 1) → Bool) : (directTrace n q j bits).length = n + 1 := by
+  simp [directTrace]
+
+private noncomputable def fairCode (A : Type*) [Fintype A] [Nonempty A] : PMF A :=
+  PMF.ofFintype (fun _ => (Fintype.card A : ℝ≥0∞)⁻¹) (by
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact ENNReal.mul_inv_cancel (by exact_mod_cast Fintype.card_ne_zero) (by simp))
+
+private noncomputable def phase (a : ℝ) : PMF (List Site) :=
+  if ha : 1 < a then (lazyPowerLaw a ha).bind fun
+    | 0 => PMF.pure [0]
+    | n + 1 => (fairCode (Fin 4 × Fin (n + 1) × (Fin (n + 1) → Bool))).map
+        fun c => directTrace n c.1 c.2.1 c.2.2
+  else PMF.pure [0]
+
+private noncomputable def history (a : ℝ) : ℕ → PMF (List Site)
+  | 0 => PMF.pure []
+  | n + 1 => (phase a).bind fun p => (history a n).map fun rest =>
+      p ++ rest.map (fun x => p.getLastD 0 + x)
+
+private noncomputable def trial (a : ℝ) (z : Site) (t : ℕ) : PMF Bool :=
+  (history a t).map fun xs => decide (z ∈ (0 :: xs.take t))
+
+/-- **Single-walker hit probability by a deadline.** For real exponent `a > 1`, lattice target
+`z`, and natural deadline `t`, this is the probability that the origin or one of the first `t`
+unit-step positions equals `z`, drawing fresh independent phases. A zero jump consumes one step.
+For totality at `a ≤ 1` the process stays at the origin.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Definitions 3.3, 3.4 and 3.7. -/
+noncomputable def hitBy (a : ℝ) (z : ℤ × ℤ) (t : ℕ) : ℝ :=
+  (trial a z t).toMeasure.real {true}
+
+/-- **Parallel miss probability.** For `k` independent walks with common real exponent `a > 1`
+starting at zero, lattice target `z` and natural deadline `t`, this is the product-law probability
+that no walk visits `z` by `t`. There is no success with zero walks; for `a ≤ 1` each walk stays
+at zero.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.7. -/
+noncomputable def parallelMiss (a : ℝ) (z : ℤ × ℤ) (t k : ℕ) : ℝ :=
+  (Measure.pi fun _ : Fin k => (trial a z t).toMeasure).real {x | ∀ i, x i ∉ ({true} : Set Bool)}
+
+/-- For every real exponent `a`, lattice target `z` and natural deadline `t`, `k` independent
+walks all miss by `t` with probability `(1 - hitBy a z t)^k`. This includes the holding-process
+extension for `a ≤ 1` and the empty team.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Corollary 1.4 and §4.5. -/
+theorem parallelMiss_eq (a : ℝ) (z : ℤ × ℤ) (t k : ℕ) :
+    parallelMiss a z t k = (1 - hitBy a z t) ^ k :=
+  independent_miss_probability _ (measurableSet_singleton true) k
+
+/-- For real exponent `a`, target `z` and natural deadline `t`, if a lower bound `p` holds for
+one walk's hit probability, then `k` independent walks miss with probability at most `exp(-kp)`.
+This includes `k = 0` and the holding-process extension for `a ≤ 1`.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Corollary 1.4 and §4.5. -/
+theorem parallelMiss_le_of_hitBy_ge (a : ℝ) (z : ℤ × ℤ) (t k : ℕ) {p : ℝ}
+    (hp : p ≤ hitBy a z t) : parallelMiss a z t k ≤ Real.exp (-((k : ℝ) * p)) := by
+  refine (independent_miss_le_exp _ (measurableSet_singleton true) k).trans ?_
+  exact Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg _)))
+
+/-- **Random-exponent parallel miss probability.** Each of `k` independent walks first samples
+its own exponent uniformly from `(2,3)` and keeps it for the whole trajectory. For a target `z`
+and natural deadline `t`, the common marginal miss probability is the integral over this
+unit-length interval of `1 - hitBy a z t`; the probability that all miss is its `k`-th power.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, §1.2.3. -/
+noncomputable def randomMiss (z : ℤ × ℤ) (t k : ℕ) : ℝ :=
+  (∫ a in Set.Ioo (2 : ℝ) 3, 1 - hitBy a z t) ^ k
+
+/-- **Tuned exponent.** For distance `ℓ > 1` and positive team size `k`, this is
+`3 - log k / log ℓ + 5 log(log ℓ) / log ℓ`, extended to all real inputs by Lean's total log
+and division.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Thm. 1.5(a). -/
+noncomputable def tunedExponent (ℓ k : ℝ) : ℝ :=
+  3 - Real.log k / Real.log ℓ + 5 * Real.log (Real.log ℓ) / Real.log ℓ
+
+/-- If `ℓ > 1` and `k > 0` are real, the characteristic power `ℓ^(α-1)` at the tuned exponent
+is exactly `ℓ² (log ℓ)⁵ / k`, before the additional logarithmic time slack in Theorem 1.5(a).
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+§4.5, proof of Corollary 4.2(a); identity derived here. -/
+theorem rpow_tunedExponent_sub_one {ℓ k : ℝ} (hℓ : 1 < ℓ) (hk : 0 < k) :
+    ℓ ^ (tunedExponent ℓ k - 1) = ℓ ^ 2 * Real.log ℓ ^ 5 / k := by
+  have hlog := Real.log_pos hℓ
+  rw [Real.rpow_def_of_pos (zero_lt_one.trans hℓ), tunedExponent]
+  have h : Real.log ℓ * (3 - Real.log k / Real.log ℓ +
+      5 * Real.log (Real.log ℓ) / Real.log ℓ - 1) =
+      2 * Real.log ℓ + 5 * Real.log (Real.log ℓ) - Real.log k := by
+    field_simp [hlog.ne']
+    <;> ring
+  rw [h, Real.exp_sub, Real.exp_add, Real.exp_log hk]
+  change Real.exp ((2 : ℕ) * Real.log ℓ) * Real.exp ((5 : ℕ) * Real.log (Real.log ℓ)) / k = _
+  rw [Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log (zero_lt_one.trans hℓ), Real.exp_log hlog]
+
+/-- For real `ℓ > 1` and `k > 0` there is precisely one real solution `a` of the power balance
+`ℓ^(3-a) = k`: it is `3 - log k / log ℓ`. This is uniqueness of the balancing equation, not
+uniqueness of a minimizer of a random hitting time.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Corollary 4.2; the power balance is derived here. -/
+theorem exponent_balance_iff {ℓ k : ℝ} (hℓ : 1 < ℓ) (hk : 0 < k) (a : ℝ) :
+    ℓ ^ (3 - a) = k ↔ a = 3 - Real.log k / Real.log ℓ := by
+  have hl := Real.log_pos hℓ
+  constructor
+  · intro h
+    have he := congrArg Real.log h
+    rw [Real.rpow_def_of_pos (zero_lt_one.trans hℓ), Real.log_exp] at he
+    field_simp [hl.ne']
+    <;> nlinarith
+  · intro h
+    rw [Real.rpow_def_of_pos (zero_lt_one.trans hℓ), h]
+    have he : Real.log ℓ * (3 - (3 - Real.log k / Real.log ℓ)) = Real.log k := by
+      field_simp [hl.ne']
+      <;> ring
+    rw [he, Real.exp_log hk]
+
+/-- **Amplifying a uniform single-walk estimate.** Suppose `a(n)` is the exponent, `t(n)` the
+natural deadline and `f(n)` eventually positive. For some `c > 0`, suppose every target at
+Manhattan radius `n` has one-walk success at least `c/f(n)` for all sufficiently large `n`.
+If for every `B > 0` eventually `k(n) ≥ B f(n) log n`, then for every `A > 0` eventually all
+such targets have `k(n)`-walk miss probability at most `exp(-A log n)` by the same deadline.
+The statement includes the holding-process extension outside `a(n) > 1`.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+Corollaries 4.4(a) and 5.3(a); common independence argument derived here. -/
+theorem parallel_overwhelming_of_single (a f : ℕ → ℝ) (t k : ℕ → ℕ) {c : ℝ} (hc : 0 < c)
+    (hf : ∀ᶠ n in Filter.atTop, 0 < f n)
+    (hhit : ∀ᶠ n in Filter.atTop, ∀ z : ℤ × ℤ, z.1.natAbs + z.2.natAbs = n →
+      c / f n ≤ hitBy (a n) z (t n))
+    (hk : ∀ B : ℝ, 0 < B → ∀ᶠ n in Filter.atTop, B * (f n * Real.log n) ≤ k n)
+    (A : ℝ) (hA : 0 < A) :
+    ∀ᶠ n in Filter.atTop, ∀ z : ℤ × ℤ, z.1.natAbs + z.2.natAbs = n →
+      parallelMiss (a n) z (t n) (k n) ≤ Real.exp (-(A * Real.log n)) := by
+  filter_upwards [hf, hhit, hk (A / c) (div_pos hA hc)] with n hn hh hK
+  intro z hz
+  refine (parallelMiss_le_of_hitBy_ge _ z _ _ (hh z hz)).trans (Real.exp_le_exp.mpr ?_)
+  apply neg_le_neg
+  calc
+    A * Real.log n = (A / c * (f n * Real.log n)) * (c / f n) := by field_simp; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hK (div_pos hc hn).le
+
+end ParallelLevyWalk
