@@ -38,8 +38,8 @@ private theorem integrableOn_div_of_le_abs {f : ℝ → ℝ} (hf : Integrable f)
   rw [norm_div, Real.norm_eq_abs x, mul_comm, ← div_eq_mul_inv]
   exact div_le_div_of_nonneg_left (norm_nonneg _) ha (hbound x hx)
 
-/-- **Existence of the Cauchy principal value of $\varphi(x)/x$ for differentiable integrable
-$\varphi$.** For every differentiable integrable $\varphi:\mathbb R\to\mathbb R$ there is a real
+/-- **Cauchy principal value for differentiable integrable functions.**
+For every differentiable integrable $\varphi:\mathbb R\to\mathbb R$ there is a real
 number $L$ such that $\int_{\{x \,:\, |x| \ge \varepsilon\}} \varphi(x)/x \, dx \to L$ as
 $\varepsilon \to 0^+$.
 
