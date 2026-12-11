@@ -56,7 +56,7 @@ finite-dimensional vector space over a field. If $p$ is its minimal polynomial, 
 polynomial of $T^{-1}$ is the reversal of $p$ divided by $p(0)$; this constant coefficient is
 nonzero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 14, p. 152](https://linear.axler.net/LADR4e.pdf#page=166), which asks for the
 inverse's minimal polynomial in a specified real or complex quintic case. The general formula
 for arbitrary invertible operators in finite dimension over any field is derived here. -/
