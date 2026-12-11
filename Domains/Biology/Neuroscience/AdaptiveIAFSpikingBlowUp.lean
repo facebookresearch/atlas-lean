@@ -398,7 +398,6 @@ theorem coordinates_at_spike {v w F I : ℝ → ℝ} {a b I₀ s B : ℝ} (hs : 
   obtain ⟨hT, hW⟩ := MathlibExt.Analysis.ODE.hasDerivWithinAt_reparametrize ht hc hm
     (hv t ht).hasDerivWithinAt (hw t ht).hasDerivWithinAt hpos.ne'
   have hn : v '' S ∈ 𝓝 (v t) := by rw [himage]; exact Ici_mem_nhds hz
-  dsimp only
   simpa only [Function.comp_apply, hm.injOn.leftInvOn_invFunOn ht] using
     And.intro (hT.hasDerivAt hn) (hW.hasDerivAt hn)
 
