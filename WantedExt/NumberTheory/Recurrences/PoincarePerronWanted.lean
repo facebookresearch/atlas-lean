@@ -17,8 +17,10 @@ public import Mathlib.LinearAlgebra.Basis.Defs
 /-!
 # The Poincaré–Perron theorem for linear recurrences
 
-A linear recurrence whose coefficients converge, and whose limiting characteristic polynomial
-has roots of distinct moduli, has solutions whose consecutive ratios tend to those roots.
+For a linear recurrence with convergent coefficients and distinct-modulus limiting roots, every
+solution is eventually zero or eventually nonzero with consecutive ratios tending to one of those
+roots. If the coefficient of `u n` is nonzero at every index `n`, there is a basis of solutions
+whose consecutive ratios tend to the individual roots.
 -/
 
 @[expose] public section
