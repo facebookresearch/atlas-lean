@@ -67,7 +67,7 @@ private theorem gradient_inside {r : ℝ} {F : ℝ → ℝ} (hF : ContinuousOn F
     (ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioo hO _ hz')
     (hO.continuousAt (isOpen_Ioo.mem_nhds hz'))
   have hloc : adhesionPotential r F =ᶠ[𝓝 z] (fun y : E d => k * ∫ s in ‖y‖..r, F s) := by
-    filter_upwards [continuous_norm.continuousAt.eventually_lt (b := r) hzi] with y hy
+    filter_upwards [continuous_norm.continuousAt.eventually_lt continuousAt_const hzi] with y hy
     simp only [adhesionPotential, min_eq_left hy.le, k]
   rw [hloc.gradient_eq, kernel, if_pos hzi]
   apply HasGradientAt.gradient
@@ -88,7 +88,7 @@ private theorem gradient_ae {r : ℝ} (hr : 0 < r) {F : ℝ → ℝ} (hF : Conti
   rcases lt_or_gt_of_ne hzr with hlt | hgt
   · exact gradient_inside hF (by simpa using hz) hlt
   · have he : adhesionPotential r F =ᶠ[𝓝 z] (fun _ : E d => (0 : ℝ)) := by
-      filter_upwards [continuous_norm.continuousAt.eventually_gt (b := r) hgt] with y hy
+      filter_upwards [continuousAt_const.eventually_lt continuous_norm.continuousAt hgt] with y hy
       simp [adhesionPotential, min_eq_right hy.le]
     simp [he.gradient_eq, kernel, not_lt_of_ge hgt.le]
 

@@ -64,7 +64,7 @@ example (w : E 1) (t : ℝ) :
 example : Tendsto (fun e : ℝ => -(e ^ 2 - 3 * e) / e) (𝓝[>] 0) (𝓝 3) := by
   apply (ParabolicScaling.balanceCoefficients (fun _ => 1) (fun e => e ^ 2 - 3 * e)
     (fun _ => 3) tendsto_const_nhds _ tendsto_const_nhds _).2
-  · exact ((continuous_id.pow 2).sub (continuous_const.mul continuous_id)).continuousAt.tendsto.mono_left
-      nhdsWithin_le_nhds
+  · exact ((continuous_id.pow 2).sub (continuous_const.mul continuous_id)).continuousAt.tendsto
+      |>.mono_left nhdsWithin_le_nhds
   · filter_upwards with e
     ring
