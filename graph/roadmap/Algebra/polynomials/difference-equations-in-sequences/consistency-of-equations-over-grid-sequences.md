@@ -8,7 +8,7 @@ Conventions: $k^M$ is the ring of sequences $(x_{i,j})$ indexed by $M$ with the 
 
 ## Depends on
 
-- [Rings of sequences indexed by a monoid](rings-of-sequences-indexed-by-a-monoid.md)
+- [Rings of sequences indexed by a monoid](right-shift-action.md)
 - [Rings of M-polynomials](rings-of-m-polynomials.md)
 - [Solutions of systems of M-polynomial equations](solutions-of-difference-equations.md)
 - [Computable subfields](computable-subfields.md)

@@ -124,28 +124,22 @@ noncomputable def torusPlanarPrimalHom (L : ℕ) [Fact (2 < L)]
     refine ⟨torusReduceSite_adj L hxy.1, ?_⟩
     simpa [torusPlanarPullback] using hxy.2
 
+/-- For an integer `z` with `0 ≤ z ≤ n` and `n < L`, the residue of `z` modulo `L` has value
+  `Int.toNat z`. -/
+private lemma torusIntCast_val_of_mem_Icc {L n : ℕ} (hnL : n < L) {z : ℤ}
+    (h0 : 0 ≤ z) (hn : z ≤ n) :
+    (z : ZMod L).val = Int.toNat z := by
+  have hz : z.toNat < L := by omega
+  rw [← ZMod.natCast_toNat L h0]
+  exact ZMod.val_natCast_of_lt hz
+
 lemma torusReduceSite_val_of_mem_rect (L n : ℕ) (hnL : n < L)
     {x : Site 2} (hx : x ∈ rect 0 (n : ℤ) 0 (n : ℤ)) :
     (torusReduceSite L x).1.val = Int.toNat (x 0) ∧
       (torusReduceSite L x).2.val = Int.toNat (x 1) := by
   rw [mem_rect] at hx
-  let : NeZero L := ⟨by omega⟩
-  have hL : (0 : ℤ) < L := by omega
-  constructor
-  · change (x 0 : ZMod L).val = Int.toNat (x 0)
-    have hxL : x 0 < L := by omega
-    apply Nat.cast_injective (R := ℤ)
-    calc
-      ((x 0 : ZMod L).val : ℤ) = x 0 % (L : ℤ) := ZMod.val_intCast (x 0)
-      _ = x 0 := Int.emod_eq_of_lt hx.1 hxL
-      _ = (Int.toNat (x 0) : ℤ) := (Int.toNat_of_nonneg hx.1).symm
-  · change (x 1 : ZMod L).val = Int.toNat (x 1)
-    have hxL : x 1 < L := by omega
-    apply Nat.cast_injective (R := ℤ)
-    calc
-      ((x 1 : ZMod L).val : ℤ) = x 1 % (L : ℤ) := ZMod.val_intCast (x 1)
-      _ = x 1 := Int.emod_eq_of_lt hx.2.2.1 hxL
-      _ = (Int.toNat (x 1) : ℤ) := (Int.toNat_of_nonneg hx.2.2.1).symm
+  exact ⟨torusIntCast_val_of_mem_Icc hnL hx.1 hx.2.1,
+    torusIntCast_val_of_mem_Icc hnL hx.2.2.1 hx.2.2.2⟩
 
 lemma torusReduceSite_mem_square (L n : ℕ) (hnL : n < L)
     {x : Site 2} (hx : x ∈ rect 0 (n : ℤ) 0 (n : ℤ)) :
@@ -183,12 +177,8 @@ lemma torusPlanarHorizontalCrossing_imp_torus
   have hxS := torusReduceSite_mem_square L n hnL hxR
   have hyS := torusReduceSite_mem_square L n hnL hyR
   refine ⟨torusReduceSite L x, torusReduceSite L y, hxS, hyS, ?_, ?_, ?_⟩
-  · obtain ⟨hx0, _⟩ := torusReduceSite_val_of_mem_rect L n hnL hxR
-    rw [hx0, x.2.2]
-    simp
-  · obtain ⟨hy0, _⟩ := torusReduceSite_val_of_mem_rect L n hnL hyR
-    rw [hy0, y.2.2]
-    simp
+  · simp [torusReduceSite, x.2.2]
+  · simp [torusReduceSite, y.2.2, Nat.mod_eq_of_lt hnL]
   · exact hxy.map (torusPlanarSquarePrimalHom L n hnL omega)
 
 lemma torus_not_horizontal_imp_planar_not_horizontal
@@ -217,6 +207,13 @@ lemma torusReduceSwapSite_adj (L : ℕ) [Fact (2 < L)] {x y : Site 2}
     (onsTorusGraph_adj_coordSwap L (torusReduceSite L x)
       (torusReduceSite L y)).2 (torusReduceSite_adj L hxy)
 
+/-- For `2 < L`, the extension of a torus configuration `omega` takes the value `omega e` at
+  every torus edge `e`. -/
+private lemma torusAmbientConfigExtend_edge (L : ℕ) [Fact (2 < L)]
+    (omega : TorusAmbientConfig L) (e : TorusAmbientEdge L) :
+    torusAmbientConfigExtend L omega e = omega e := by
+  exact congrFun (torusAmbientConfigRestrict_extend L omega) e
+
 lemma torusPlanarPullback_horizontal (L : ℕ) [Fact (2 < L)]
     (omega : TorusAmbientConfig L) (a b : ℤ) :
     torusPlanarPullback L omega s(![a, b], ![a + 1, b]) =
@@ -227,7 +224,7 @@ lemma torusPlanarPullback_horizontal (L : ℕ) [Fact (2 < L)]
       (torusHorizontalEdge L (a : ZMod L) (b : ZMod L) :
         Sym2 (ZMod L × ZMod L)) := by
     simp [torusReduceSite, torusHorizontalEdge_val]
-  rw [he, torusAmbientConfigExtend, dite_eq_left (torusHorizontalEdge L _ _).2]
+  rw [he, torusAmbientConfigExtend_edge]
 
 lemma torusPlanarPullback_vertical (L : ℕ) [Fact (2 < L)]
     (omega : TorusAmbientConfig L) (a b : ℤ) :
@@ -239,7 +236,7 @@ lemma torusPlanarPullback_vertical (L : ℕ) [Fact (2 < L)]
       (torusVerticalEdge L (a : ZMod L) (b : ZMod L) :
         Sym2 (ZMod L × ZMod L)) := by
     simp [torusReduceSite, torusVerticalEdge_val]
-  rw [he, torusAmbientConfigExtend, dite_eq_left (torusVerticalEdge L _ _).2]
+  rw [he, torusAmbientConfigExtend_edge]
 
 lemma torusAmbientSwapEdgeEquiv_symm_horizontal
     (L : ℕ) [Fact (2 < L)] (x y : ZMod L) :
@@ -306,9 +303,7 @@ noncomputable def torusPlanarFaceDualHom
           (torusVerticalEdge L ((f 1 : ℤ) : ZMod L) ((f 0 : ℤ) : ZMod L) :
             Sym2 (ZMod L × ZMod L)) := by
         simp [torusReduceSwapSite, torusVerticalEdge_val]
-      rw [he, torusAmbientConfigExtend,
-        dite_eq_left (torusVerticalEdge L _ _).2,
-        torusAmbientSwapCellDual_vertical]
+      rw [he, torusAmbientConfigExtend_edge, torusAmbientSwapCellDual_vertical]
       simpa using hclosed
     · have hopen := hfg.2
       rw [fci_faceDualConfig, fci_faceEdgeEquiv_mk_of_adj hfg.1,
@@ -324,9 +319,7 @@ noncomputable def torusPlanarFaceDualHom
             (((f 0 - 1 : ℤ) : ZMod L)) : Sym2 (ZMod L × ZMod L)) := by
         rw [torusVerticalEdge_orientation_independent]
         simp [torusReduceSwapSite]
-      rw [he, torusAmbientConfigExtend,
-        dite_eq_left (torusVerticalEdge L _ _).2,
-        torusAmbientSwapCellDual_vertical]
+      rw [he, torusAmbientConfigExtend_edge, torusAmbientSwapCellDual_vertical]
       simpa using hclosed
     · have hopen := hfg.2
       rw [fci_faceDualConfig, fci_faceEdgeEquiv_mk_of_adj hfg.1,
@@ -342,9 +335,7 @@ noncomputable def torusPlanarFaceDualHom
           (torusHorizontalEdge L ((f 1 : ℤ) : ZMod L)
             ((f 0 : ℤ) : ZMod L) : Sym2 (ZMod L × ZMod L)) := by
         simp [torusReduceSwapSite, torusHorizontalEdge_val]
-      rw [he, torusAmbientConfigExtend,
-        dite_eq_left (torusHorizontalEdge L _ _).2,
-        torusAmbientSwapCellDual_horizontal]
+      rw [he, torusAmbientConfigExtend_edge, torusAmbientSwapCellDual_horizontal]
       simpa using hclosed
     · have hopen := hfg.2
       rw [fci_faceDualConfig, fci_faceEdgeEquiv_mk_of_adj hfg.1,
@@ -361,9 +352,7 @@ noncomputable def torusPlanarFaceDualHom
             ((f 0 : ℤ) : ZMod L) : Sym2 (ZMod L × ZMod L)) := by
         rw [torusHorizontalEdge_orientation_independent]
         simp [torusReduceSwapSite]
-      rw [he, torusAmbientConfigExtend,
-        dite_eq_left (torusHorizontalEdge L _ _).2,
-        torusAmbientSwapCellDual_horizontal]
+      rw [he, torusAmbientConfigExtend_edge, torusAmbientSwapCellDual_horizontal]
       simpa using hclosed
 
 lemma torus_walk_first_hit_down
@@ -508,18 +497,8 @@ lemma torusPlanarFaceVerticalCrossing_imp_rotatedTorusHorizontal
   have hytS := torusReduceSwapSite_mem_square L n hnL hytR
   refine ⟨torusReduceSwapSite L xb, torusReduceSwapSite L yt,
     hxbS, hytS, ?_, ?_, ?_⟩
-  · obtain ⟨_, hxb1⟩ := torusReduceSite_val_of_mem_rect L n hnL hxbR
-    change ((((xb : Site 2) 1 : ℤ) : ZMod L)).val = 0
-    change ((((xb : Site 2) 1 : ℤ) : ZMod L)).val =
-      Int.toNat ((xb : Site 2) 1) at hxb1
-    rw [hxb1, xb.2.2]
-    simp
-  · obtain ⟨_, hyt1⟩ := torusReduceSite_val_of_mem_rect L n hnL hytR
-    change ((((yt : Site 2) 1 : ℤ) : ZMod L)).val = n
-    change ((((yt : Site 2) 1 : ℤ) : ZMod L)).val =
-      Int.toNat ((yt : Site 2) 1) at hyt1
-    rw [hyt1, yt.2.2]
-    simp
+  · simp [torusReduceSwapSite, xb.2.2]
+  · simp [torusReduceSwapSite, yt.2.2, Nat.mod_eq_of_lt hnL]
   · exact hconn.map (torusPlanarSquareFaceDualHom L n hnL omega)
 
 /-! ## D. The square-crossing bound -/
