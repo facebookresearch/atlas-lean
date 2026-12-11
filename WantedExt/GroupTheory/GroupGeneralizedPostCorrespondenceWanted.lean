@@ -17,9 +17,7 @@ public import MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinea
 /-!
 # Generalized Post correspondence for a finitely generated group
 
-Bounded restrictions. Signed-word inputs and normalization by fixed group-word templates are
-defined in
-`MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinearTimeEquivalentRestricted`.
+Signed-word inputs, bounded restrictions, and normalization by fixed group-word templates.
 -/
 
 @[expose] public section
