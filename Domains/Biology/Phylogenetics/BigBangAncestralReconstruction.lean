@@ -333,7 +333,10 @@ private theorem reconstructible_of_samples [MeasurableSpace Ω] [MetricSpace S]
   · intro ρ
     apply ((h ρ).comp hk).congr' _ EventuallyEq.rfl
     filter_upwards [hok] with n hn
-    exact ae_of_all _ fun ω ↦ by simp [select, hn]
+    exact ae_of_all _ fun ω ↦ by
+      apply congrArg (g (k n))
+      funext i
+      simp [select, hn i]
 
 private theorem consistent_mean_of_covariance {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {θ D E : ℝ} (hE : 0 ≤ E)
@@ -348,26 +351,31 @@ private theorem consistent_mean_of_covariance {Ω : Type*} [MeasurableSpace Ω]
       (memLp_finsetSum Finset.univ fun i _ ↦ hL k i).mul_const (((k : ℝ) + 1)⁻¹)
   have hmZ (k) : ∫ ω, Z k ω ∂μ = θ := by
     simp [Z, integral_div, integral_finsetSum _ (fun i _ ↦ (hL k i).integrable (by norm_num)),
-      hm, nsmul_eq_mul, add_ne_zero_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one]
+      hm, nsmul_eq_mul]
+    field_simp
   have hvZ (k) : variance (Z k) μ ≤ (D + E) / ((k : ℝ) + 1) := by
     have hn : 0 < (k : ℝ) + 1 := by positivity
     have hpair (i j : Fin (k+1)) : covariance (X k i) (X k j) μ ≤
         (if i = j then D else 0) + E / ((k : ℝ) + 1) := by
       by_cases hij : i = j
-      · subst j; rw [if_pos rfl, covariance_self (hL k i).aemeasurable]
+      · subst j; simp only [ite_true, covariance_self (hL k i).aemeasurable]
         exact (hv k i).trans (le_add_of_nonneg_right (div_nonneg hE hn.le))
       · simpa [hij] using hc k i j hij
     have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin (k + 1))))
       (fun i _ ↦ Finset.sum_le_sum (s := Finset.univ) (fun j _ ↦ hpair i j))
-    simp [Finset.sum_add_distrib, nsmul_eq_mul, hn.ne'] at hsum
+    simp [Finset.sum_add_distrib, nsmul_eq_mul] at hsum
     simp only [Z, div_eq_mul_inv, variance_mul_const, variance_fun_sum (hL k)]
-    rw [← div_eq_mul_inv, ← sq, div_le_div_iff₀ (sq_pos_of_pos hn) hn] <;> first | positivity | nlinarith
+    rw [← inv_pow, ← div_eq_mul_inv, div_le_iff₀ (sq_pos_of_pos hn)]
+    calc
+      _ ≤ _ := hsum
+      _ = _ := by field_simp; ring
   rw [tendstoInMeasure_iff_dist]
   intro ε hε
   have hl : Tendsto (fun k : ℕ ↦ ENNReal.ofReal (((D + E) / ((k : ℝ) + 1)) / ε ^ 2))
       atTop (𝓝 0) := by
-    have hlim := ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (D+E)).div_const (ε^2)
-    simpa [mul_one_div, Function.comp_def] using (ENNReal.continuous_ofReal.tendsto _).comp hlim
+    have hlim := ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul
+      (D+E)).div_const (ε^2)
+    simpa [div_eq_mul_inv, Function.comp_def] using (ENNReal.continuous_ofReal.tendsto _).comp hlim
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl (fun _ ↦ zero_le)
   intro k
   have h := meas_ge_le_variance_div_sq (hZ k) hε
@@ -422,5 +430,158 @@ def LineageTree.ForkLaw [MeasurableSpace Ω] [MetricSpace S] [MeasurableSpace S]
       ∫ ω, f (L i ω) * g (L j ω) ∂P ρ =
         ∫ z, (∫ y, f y ∂A.K (T.height i - T.split i j) z) *
           (∫ y, g y ∂A.K (T.height j - T.split i j) z) ∂A.K (T.split i j) ρ
+
+private theorem fork_score_covariance [MeasurableSpace Ω] [MetricSpace S] [MeasurableSpace S]
+    (T : LineageTree V) (A : AffineTrait S T.H) (P : S → Measure Ω)
+    [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : V → Ω → S) (h : T.ForkLaw A P Y)
+    (ρ : S) (i j : ℕ) (hij : i ≠ j) :
+    let L := fun i ↦ Y (T.path i (T.height i))
+    let b := T.split i j
+    covariance (A.φ ∘ L i) (A.φ ∘ L j) (P ρ) =
+      A.u (T.height i - b) * A.u (T.height j - b) * variance A.φ (A.K b ρ) := by
+  let L := fun i ↦ Y (T.path i (T.height i))
+  let b := T.split i j
+  let l := T.height i - b
+  let r := T.height j - b
+  have hh (a) : T.height a ∈ Icc 0 T.H := ⟨(T.height_pos a).le, T.height_le a⟩
+  have hi := T.split_lt hij
+  have hj : b < T.height j := by simpa [b, T.split_comm j i] using T.split_lt hij.symm
+  have hb : b ∈ Icc 0 T.H := ⟨T.split_nonneg i j, hi.le.trans (T.height_le i)⟩
+  have hl : l ∈ Icc 0 T.H := ⟨sub_nonneg.mpr hi.le, (sub_le_self _ hb.1).trans (hh i).2⟩
+  have hr : r ∈ Icc 0 T.H := ⟨sub_nonneg.mpr hj.le, (sub_le_self _ hb.1).trans (hh j).2⟩
+  let F := fun z ↦ A.u l * A.φ z + A.v l
+  let G := fun z ↦ A.u r * A.φ z + A.v r
+  have hiL := A.square_integrable _ (hh i) ρ
+  have hjL := A.square_integrable _ (hh j) ρ
+  have hbL := A.square_integrable _ hb ρ
+  have hFL : MemLp F 2 (A.K b ρ) := (hbL.const_mul _).add (memLp_const _)
+  have hGL : MemLp G 2 (A.K b ρ) := (hbL.const_mul _).add (memLp_const _)
+  have hprod : (∫ ω, A.φ (L i ω) * A.φ (L j ω) ∂P ρ) = ∫ z, F z * G z ∂A.K b ρ := by
+    simpa only [F, G, A.mean _ hl, A.mean _ hr] using h.2 ρ i j hij A.φ A.φ hiL hjL
+  have hmeanl : (∫ ω, A.φ (L i ω) ∂P ρ) = ∫ z, F z ∂A.K b ρ := by
+    simpa [F, A.mean _ hl] using h.2 ρ i j hij A.φ (fun _ ↦ 1) hiL (memLp_const _)
+  have hmeanr : (∫ ω, A.φ (L j ω) ∂P ρ) = ∫ z, G z ∂A.K b ρ := by
+    simpa [G, A.mean _ hr] using h.2 ρ i j hij (fun _ ↦ 1) A.φ (memLp_const _) hjL
+  change covariance (A.φ ∘ L i) (A.φ ∘ L j) (P ρ) = _
+  rw [covariance_eq_sub ((h.1 ρ i).memLp_comp hiL) ((h.1 ρ j).memLp_comp hjL)]
+  change (∫ ω, A.φ (L i ω) * A.φ (L j ω) ∂P ρ) -
+    (∫ ω, A.φ (L i ω) ∂P ρ) * (∫ ω, A.φ (L j ω) ∂P ρ) = _
+  rw [hprod, hmeanl, hmeanr, ← covariance_eq_sub hFL hGL]
+  simp only [F, G, covariance_add_const_left ((hbL.integrable (by norm_num)).const_mul _),
+    covariance_add_const_right ((hbL.integrable (by norm_num)).const_mul _),
+    covariance_const_mul_left, covariance_const_mul_right, covariance_self hbL.aemeasurable]
+  ring
+
+/-- On a bounded nested lineage tree with a nonempty metric Borel trait space, suppose that
+`P ρ` are probability laws, that the transformed trait satisfies (A1) as in `AffineTrait`,
+and that its leaf observations satisfy the root-to-tip and independent-fork transition laws
+of `ForkLaw`. Divergence of the number of truncated leaves at every positive depth yields a
+single sequence of measurable leaf estimators consistent at every root. The estimator decodes
+a corrected average of increasingly many shallow-split tips by approximate range projection.
+
+Sources: Vu et al., Theorem 3.3, doi:10.1007/s00285-023-01922-8; the measurable
+range projection and full-sequence indexing are derived here. -/
+theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace S]
+    [MeasurableSpace S] [BorelSpace S] [Nonempty S] (T : LineageTree V) (A : AffineTrait S T.H)
+    (P : S → Measure Ω) [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : V → Ω → S)
+    (h : T.ForkLaw A P Y) (hbang : T.BigBang) : T.Reconstructible P Y := by
+  classical
+  let R (k : ℕ) : ℝ := 1 / ((k : ℝ) + 1)
+  have hR (k) : 0 < R k := by dsimp [R]; positivity
+  have hsel (k) : ∃ a : Fin (k+1) → ℕ, Function.Injective (fun i ↦ T.path (a i) (R k)) := by
+    let f := fun i ↦ T.path i (R k)
+    have hi := (cut_growth_iff f).mp (hbang _ (hR k))
+    let e := hi.natEmbedding (range f)
+    refine ⟨fun i ↦ (e i.val).property.choose, ?_⟩
+    intro i j hij
+    apply Fin.ext
+    apply e.injective
+    apply Subtype.ext
+    exact ((e i.val).property.choose_spec).symm.trans (hij.trans (e j.val).property.choose_spec)
+  choose a ha using hsel
+  have hsplit (k) (i j : Fin (k+1)) (hne : i ≠ j) : T.split (a k i) (a k j) < R k := by
+    have hdiff := fun (he : T.path (a k i) (R k) = T.path (a k j) (R k)) ↦ hne (ha k he)
+    have hleaf : a k i ≠ a k j := fun he ↦ hdiff (congrArg (fun p ↦ T.path p (R k)) he)
+    exact lt_of_not_ge fun he ↦ hdiff ((T.same_path hleaf _ (hR k).le).2 he)
+  have hh (i) : T.height i ∈ Icc 0 T.H := ⟨(T.height_pos i).le, T.height_le i⟩
+  have hH : 0 ≤ T.H := (hh 0).1.trans (hh 0).2
+  obtain ⟨lo, hlo, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hH) A.continuous_u
+  obtain ⟨hi, hhi, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr hH) A.continuous_u
+  let m := A.u lo
+  let M := A.u hi
+  have hm : 0 < m := A.u_pos lo hlo
+  have hM : 0 ≤ M := (A.u_pos hi hhi).le
+  have lower (i) : m ≤ A.u (T.height i) := (isMinOn_iff.mp hmin) _ (hh i)
+  have upper (t) (ht : t ∈ Icc 0 T.H) : A.u t ≤ M := (isMaxOn_iff.mp hmax) _ ht
+  choose decode hmd hdec using fun k ↦ exists_measurable_score_decoder A.φ (hR k)
+  let w (i : ℕ) (z : S) := (A.φ z - A.v (T.height i)) / A.u (T.height i)
+  let stat (k : ℕ) (z : Fin (k+1) → S) := (∑ i, w (a k i) (z i)) / ((k : ℝ) + 1)
+  have hφ := A.embedding.continuous.measurable
+  have hme (k) : Measurable (stat k) := by dsimp [stat, w]; fun_prop
+  apply reconstructible_of_samples T P Y a (fun k z ↦ decode k (stat k z))
+    (fun k ↦ (hmd k).comp (hme k))
+  intro ρ
+  let L := fun i ↦ Y (T.path i (T.height i))
+  let W := fun i ↦ w i ∘ L i
+  have hraw (i) := (h.1 ρ i).memLp_comp (A.square_integrable _ (hh i) ρ)
+  have hL (i) : MemLp (W i) 2 (P ρ) := by
+    simpa [W, w, L, Function.comp_def, div_eq_mul_inv] using
+      ((hraw i).sub (memLp_const (A.v (T.height i)))).mul_const ((A.u (T.height i))⁻¹)
+  have hmean (i) : (∫ ω, W i ω ∂P ρ) = A.φ ρ := by
+    change (∫ ω, ((A.φ ∘ L i) ω - A.v (T.height i)) / A.u (T.height i) ∂P ρ) = _
+    rw [integral_div, integral_sub ((hraw i).integrable (by norm_num)) (integrable_const _),
+      (h.1 ρ i).integral_comp hφ.aestronglyMeasurable, A.mean _ (hh i)]
+    simp [mul_div_cancel_left₀, (A.u_pos _ (hh i)).ne']
+  have rawvar (i) : variance (A.φ ∘ L i) (P ρ) = variance A.φ (A.K (T.height i) ρ) := by
+    rw [← covariance_self (hraw i).aemeasurable, (h.1 ρ i).covariance_comp
+      hφ.aemeasurable hφ.aemeasurable, covariance_self hφ.aemeasurable]
+  let D := A.C ρ * T.H / m ^ 2
+  let E := (M * M * A.C ρ) / m ^ 2
+  have hE : 0 ≤ E := div_nonneg (mul_nonneg (mul_nonneg hM hM) (A.C_nonneg ρ)) (sq_nonneg m)
+  have hv (i) : variance (W i) (P ρ) ≤ D := by
+    change variance (fun ω ↦ ((A.φ ∘ L i) ω - A.v (T.height i)) / A.u (T.height i)) _ ≤ _
+    simp only [div_eq_mul_inv, variance_mul_const, variance_sub_const (hraw i).aestronglyMeasurable,
+      rawvar, inv_pow, ← div_eq_mul_inv]
+    apply div_le_div₀ (mul_nonneg (A.C_nonneg ρ) hH)
+    · exact (A.var_bound _ (hh i) ρ).trans
+        (mul_le_mul_of_nonneg_left (T.height_le i) (A.C_nonneg ρ))
+    · positivity
+    · gcongr; exact lower i
+  have hc (k) (i j : Fin (k+1)) (hne : i ≠ j) :
+      covariance (W (a k i)) (W (a k j)) (P ρ) ≤ E / ((k : ℝ) + 1) := by
+    let p := a k i
+    let q := a k j
+    have hpq : p ≠ q := fun he ↦ hne (ha k (congrArg (fun n ↦ T.path n (R k)) he))
+    let b := T.split p q
+    have hb : b ∈ Icc 0 T.H := ⟨T.split_nonneg _ _, (T.split_lt hpq).le.trans (hh p).2⟩
+    have hp : T.height p - b ∈ Icc 0 T.H :=
+      ⟨sub_nonneg.mpr (T.split_lt hpq).le, (sub_le_self _ hb.1).trans (hh p).2⟩
+    have hq : T.height q - b ∈ Icc 0 T.H := by
+      refine ⟨sub_nonneg.mpr ?_, (sub_le_self _ hb.1).trans (hh q).2⟩
+      simpa [b, T.split_comm q p] using (T.split_lt hpq.symm).le
+    have hbR : b ≤ R k := (hsplit k i j hne).le
+    have hprod : A.u (T.height p - b) * A.u (T.height q - b) * variance A.φ (A.K b ρ) ≤
+        M * M * (A.C ρ * R k) := by
+      gcongr
+      · exact upper _ hp
+      · exact upper _ hq
+      · exact (A.var_bound b hb ρ).trans (mul_le_mul_of_nonneg_left hbR (A.C_nonneg ρ))
+    change covariance (fun ω ↦ ((A.φ ∘ L p) ω - _) / _) (fun ω ↦ ((A.φ ∘ L q) ω - _) / _) _ ≤ _
+    rw [covariance_fun_div_left, covariance_fun_div_right,
+      covariance_sub_const_left ((hraw p).integrable (by norm_num)),
+      covariance_sub_const_right ((hraw q).integrable (by norm_num)),
+      fork_score_covariance T A P Y h ρ p q hpq, div_div]
+    calc
+      _ ≤ (M * M * (A.C ρ * R k)) / (m * m) := by
+        apply div_le_div₀ (mul_nonneg (mul_nonneg hM hM) (mul_nonneg (A.C_nonneg ρ) (hR k).le))
+          hprod
+        · positivity
+        · exact mul_le_mul (lower q) (lower p) hm.le (A.u_pos _ (hh q)).le
+      _ = _ := by dsimp [E, R]; ring
+  have hstat := consistent_mean_of_covariance (P ρ) hE (fun k i ↦ W (a k i))
+    (fun k i ↦ hL _) (fun k i ↦ hmean _) (fun k i ↦ hv _) hc
+  have het : Tendsto (fun k ↦ 3 * R k) atTop (𝓝 0) := by
+    simpa [R] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 3
+  exact tendstoInMeasure_score_decoder A.embedding hstat het (fun n x ↦ hdec n x ρ)
 
 end Phylogenetics.AncestralState
