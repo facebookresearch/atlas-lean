@@ -43,9 +43,11 @@ variable [Fintype M] [Nonempty M] [Fintype A] [Nonempty A] [DecidableEq A]
 of least Hamming distance, then decode the resulting symbol word to a nearest outer message.
 Ties at either step may be resolved arbitrarily.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.1, Algorithm 14.1.1, p. 291. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.1, Algorithm 14.1.1 and Figure 14.1, pp. 290–291. The algorithm
+applies inner then outer unique decoding. Here both stages choose a nearest message, allowing
+arbitrary ties; no running time is claimed. -/
 noncomputable def decode (outer : M → I → A) (inner : A → J → B) (r : I × J → B) : M :=
   nearest outer fun i ↦ nearest inner fun j ↦ r (i, j)
 
