@@ -36,8 +36,9 @@ only if it is one of the following: $[a,b]$, $[a,b)$, $(a,b]$ or $(a,b)$ for rea
 a ray $[a,+\infty)$, $(a,+\infty)$, $(-\infty,a]$ or $(-\infty,a)$ with real endpoint $a$;
 or the whole real line.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Proposition 1.4.1, p. 41, and
-Exercise 1.4.3, p. 43, https://www.jirka.org/ra/. -/
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Proposition 1.4.1, p. 41. The proof of the
+nine-form classification is posed as an exercise in §1.4, Exercise 1.4.3, p. 43,
+https://www.jirka.org/ra/. -/
 theorem nontrivial_ordConnected_iff_interval_forms (s : Set ℝ) :
     s.Nontrivial ∧ s.OrdConnected ↔
       (∃ a b : ℝ, a < b ∧ (s = Icc a b ∨ s = Ico a b ∨ s = Ioc a b ∨ s = Ioo a b)) ∨
@@ -72,8 +73,8 @@ theorem nontrivial_ordConnected_iff_interval_forms (s : Set ℝ) :
 /-- **Closed intervals as countable intersections of open intervals.** If $a<b$ in $\mathbb R$,
 there are real endpoints $l_n<r_n$ for $n\ge0$ such that $[a,b]=\bigcap_{n\ge0}(l_n,r_n)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercise 1.4.6(a), p. 43,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercise 1.4.6(a), p. 43, https://www.jirka.org/ra/. -/
 theorem Icc_eq_countable_inter_nonempty_Ioo {a b : ℝ} (hab : a < b) :
     ∃ l r : ℕ → ℝ, (∀ n, l n < r n) ∧ Icc a b = ⋂ n, Ioo (l n) (r n) := by
   let δ (n : ℕ) : ℝ := 1 / (n + 1 : ℝ)
@@ -98,8 +99,8 @@ theorem Icc_eq_countable_inter_nonempty_Ioo {a b : ℝ} (hab : a < b) :
 $\mathbb R$, there are real endpoints $l_n<r_n$ for $n\ge0$ such that
 $(a,b)=\bigcup_{n\ge0}[l_n,r_n]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercise 1.4.6(b), p. 43,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercise 1.4.6(b), p. 43, https://www.jirka.org/ra/. -/
 theorem Ioo_eq_countable_union_nontrivial_Icc {a b : ℝ} (hab : a < b) :
     ∃ l r : ℕ → ℝ, (∀ n, l n < r n) ∧ Ioo a b = ⋃ n, Icc (l n) (r n) := by
   let δ (n : ℕ) : ℝ := (b - a) / (3 * ((n : ℝ) + 1))
@@ -126,9 +127,9 @@ set $I$ and real endpoints $l_i,r_i$ for $i\in I$, let $S$ consist of the real $
 $l_i\leq x\leq r_i$ for all $i$. Then $S$ is empty, equals a singleton, or equals $[a,b]$
 for some real $a<b$. The endpoints $l_i,r_i$ need not be strictly ordered.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercise 1.4.6(c), p. 43,
-https://www.jirka.org/ra/. The book uses nondegenerate closed intervals. The extension
-allowing degenerate or reversed endpoint pairs is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercise 1.4.6(c), p. 43, https://www.jirka.org/ra/. The book uses nondegenerate closed
+intervals. The extension allowing degenerate or reversed endpoint pairs is derived here. -/
 theorem iInter_Icc_eq_empty_or_singleton_or_nontrivial_Icc {ι : Type*} [Nonempty ι]
     (l r : ι → ℝ) : (⋂ i, Icc (l i) (r i)) = ∅ ∨ (∃ c, (⋂ i, Icc (l i) (r i)) = {c}) ∨
       ∃ a b, a < b ∧ (⋂ i, Icc (l i) (r i)) = Icc a b := by
