@@ -100,6 +100,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## Contents
 
+- [Delone sets](delone-sets/README.md)
 - [Discrete subgroups of Euclidean space](discrete-subgroups-of-euclidean-space/README.md)
 - [Banaszczyk's conjectures on Euclidean signed series and rearrangements](euclidean-signed-and-reordered-prefix-bound.md)
 - [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md)
