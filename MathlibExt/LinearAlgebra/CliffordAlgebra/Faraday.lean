@@ -264,11 +264,15 @@ def electromagneticBivector (E B : Fin 3 → ℝ) :
 
 /-- **Observer split, tensor components and Lorentz invariants of the Faraday bivector.**
 The electromagnetic bivector $F$ is of grade two. Contracting first with $\gamma_\nu$ and then
-with $\gamma_\mu$ gives the covariant electromagnetic tensor $F_{\mu\nu}$. Its time-conjugation
-parts $(F-\gamma_0F\gamma_0)/2$ and $(F+\gamma_0F\gamma_0)/2$ recover $\mathbf E$ and
-$I\mathbf B$. Its square is $(|E|^2-|B|^2)+2(E\cdot B)I$. Applying a Lorentz rotor to the
-frame gives the sandwich transform of $F$. This field again has electric and magnetic coordinates
-in the original frame, and both $|E|^2-|B|^2$ and $E\cdot B$ are preserved.
+with $\gamma_\mu$ gives the covariant electromagnetic tensor $F_{\mu\nu}$. Its diagonal entries
+are zero; its six independent entries are $F_{01}=E_1$, $F_{02}=E_2$, $F_{03}=E_3$,
+$F_{12}=-B_3$, $F_{23}=-B_1$ and $F_{31}=-B_2$, with $F_{\nu\mu}=-F_{\mu\nu}$.
+The time-conjugation parts $(F-\gamma_0F\gamma_0)/2$ and $(F+\gamma_0F\gamma_0)/2$ recover
+$\mathbf E$ and $I\mathbf B$. The square is $F^2=(|E|^2-|B|^2)+2(E\cdot B)I$.
+For a rotor $R$, put $T(x)=Rx\widetilde R$. Constructing the field with the same coordinates
+in the transformed frame gives $T(F)$, and $T(F)^2=F^2$. Electric and magnetic coordinates
+$E',B'$ of $T(F)$ exist in the original frame; any such pair satisfies
+$|E'|^2-|B'|^2=|E|^2-|B|^2$ and $E'\cdot B'=E\cdot B$.
 
 Source: J. Dressel, K. Y. Bliokh and F. Nori, *Spacetime algebra as a powerful tool for
 electromagnetism*, Physics Reports 589 (2015), 1–71, arXiv:1411.5002v3
