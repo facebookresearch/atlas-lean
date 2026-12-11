@@ -27,13 +27,10 @@ $$
 
 ## Proof depends on
 
-- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-
-## Expansion
-
-Attach the Euclidean Fourier dilation law (Kinnunen, Lemma 3.4(5)) and convergence at the origin against the rescaled Gaussian of mass one (proof of Theorem 3.14, Step 1).
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): for $a>0$ the substitution $x=ay$ has Jacobian $a^n$. Thus the transform of $a^{-n}K(x/a)$ is $\widehat K(a\xi)$ in the displayed convention, and the dilation preserves mass. For $K(x)=\pi^{-n/2}e^{-|x|^2}$ its mass outside a fixed radius $r$ after dilation is the original mass outside $r/a$.
+- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md): in the linked convention evaluate at $w=\xi/(2\pi)$. Then $\widehat K(\xi)=e^{-|\xi|^2/4}$ and $K$ has mass one. For Kinnunen’s $g_a(\xi)=(2\pi)^{-n}e^{-|a\xi|^2/4}$ the transform is $K_a(x)=a^{-n}K(x/a)$.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the Gaussian tail outside $r/a$ tends to zero. In the spatial error, continuity at zero bounds the difference on the ball and $2\sup|f|$ bounds it off the ball. On the frequency side the Gaussian damping is bounded by one, so $|\widehat f|$ is an integrable majorant.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): the pairing $\int\widehat f\,g_a=\int f\,\widehat g_a$ follows by exchanging the integrals, justified by $\|f\|_1\|g_a\|_1<\infty$.
 
 ## Sources
 
