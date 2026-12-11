@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 ## References
 
 * K. Conrad, [*Class Group Calculations*](https://kconrad.math.uconn.edu/math5230f12/handouts/classgpex.pdf),
-  §2, Example 2.2, p. 2.
+  Example 2, p. 2.
 -/
 
 namespace Zsqrtd
@@ -113,7 +113,7 @@ element $\varepsilon=9+\sqrt{82}$ is a unit, and every unit is $\varepsilon^k$ o
 for some $k\in\mathbb Z$.
 
 Source: K. Conrad, [*Class Group Calculations*](https://kconrad.math.uconn.edu/math5230f12/handouts/classgpex.pdf),
-§2, Example 2.2, p. 2. -/
+Example 2, p. 2. -/
 public theorem exists_fundamentalUnit_eightyTwo :
     ∃ ε : (Zsqrtd 82)ˣ, (ε : Zsqrtd 82) = ⟨9, 1⟩ ∧
       ∀ u : (Zsqrtd 82)ˣ, ∃ k : ℤ, u = ε ^ k ∨ u = -(ε ^ k) := by
