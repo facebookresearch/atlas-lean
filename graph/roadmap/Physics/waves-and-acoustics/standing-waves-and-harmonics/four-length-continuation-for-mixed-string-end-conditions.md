@@ -8,13 +8,13 @@ The period here is a period of the continued spatial data. This does not assert 
 
 ## Depends on
 
-- [Odd periodic extension of fixed-end string data](odd-periodic-extension-of-fixed-end-data.md): the odd continuation through a Dirichlet endpoint uses the same local reflection as in the fixed-end problem. At the other endpoint here the sign is different.
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the Neumann condition prescribes the spatial derivative at the right end, not the displacement there.
 
 ## Proof depends on
 
-- [Periodicity](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/periodic-solution-add-period.md): periodicity means equality after translation. Composing the two endpoint reflections translates by $2L$ and changes sign once; the next pair of reflections restores the original sign.
+- [Odd periodic extension of fixed-end string data](odd-periodic-extension-of-fixed-end-data.md): first reflect $h$ evenly across $L$ onto $[0,2L]$. This doubled profile has value $h(0)=0$ at both $0$ and $2L$, so its odd periodic extension has period $4L$ and retains the required even reflection across $L$.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=92), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.5, “Finite interval: method of continuation,” cases (a)–(b) and diagram (c), printed p. 82. The single-end continuation rule is Corollary 2.6.4, p. 80. Ivrii states the period and illustrates the successive reflections; the composition calculation verifies that period.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=92), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.5, “Finite interval: method of continuation,” cases (a)–(b) and diagram (c), printed p. 82. The single-end continuation rule is Corollary 2.6.4, p. 80. Ivrii states the spatial period and depicts the two reflection signs; the PR description verifies the period by composing the reflections.
+- Pinned Mathlib’s [antiperiodicity implies periodicity at twice the shift](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Periodic.lean#L254-L257) applies once $H(x+2L)=-H(x)$ is known; it does not establish the endpoint reflection rules.
