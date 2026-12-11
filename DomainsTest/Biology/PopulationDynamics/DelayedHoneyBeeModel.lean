@@ -40,7 +40,7 @@ private theorem quadratic (r α : ℝ) (hr : 0 < r) (ha : 0 ≤ α) (B H : ℝ) 
   rw [Parameters.interior_iff]
   simp [Parameters.midpoint, Parameters.ratio, Parameters.survival, colony, Real.exp_neg,
     Real.exp_log (by norm_num : (0 : ℝ) < 2), div_eq_mul_inv]
-  <;> ring_nf
+  <;> ring_nf <;> simp
 
 -- Positive brood regulation: the two adult abundances are 1 and 4, not the unregulated roots.
 example (B H : ℝ) : (colony 12 1 (by norm_num) (by norm_num)).Interior B H ↔
@@ -58,10 +58,10 @@ example (B H : ℝ) : (colony 8 0 (by norm_num) (by norm_num)).Interior B H ↔ 
   rw [quadratic]
   norm_num
   constructor
-  · rintro ⟨_, rfl, h⟩
+  · rintro ⟨_, hb, h⟩
     have hz : (H - 2) ^ 2 = 0 := by nlinarith only [h]
     have heq := sub_eq_zero.mp ((mul_eq_zero.mp (by simpa only [pow_two] using hz)).elim id id)
-    exact ⟨heq, heq⟩
+    exact ⟨hb.trans heq, heq⟩
   · rintro ⟨rfl, rfl⟩
     norm_num
 
