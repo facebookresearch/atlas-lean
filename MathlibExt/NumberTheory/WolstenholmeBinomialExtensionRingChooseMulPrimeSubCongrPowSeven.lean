@@ -32,8 +32,6 @@ $\binom{n}{7} = 0$.
 
 namespace MetaMathlibExt
 
-open Polynomial
-
 private lemma weighted_choose (x : ℚ) (k j s : ℕ) (hsj : s ≤ j) :
     (j.factorial : ℚ) * Ring.choose x j *
       (if s ≤ k then Ring.choose (x - j) (k - s) else 0) =

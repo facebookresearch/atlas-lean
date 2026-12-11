@@ -15,6 +15,8 @@ import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSu
 
 These tests check exact equality, a nonzero positive-index remainder, and a negative-index
 remainder whose bound gains an additional valuation from the seventh binomial coefficient.
+The lower-index-three client exercises the higher correction coefficients in the nonzero branch
+and checks that the remainder has valuation exactly eight.
 
 * Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial Coefficients*,
   INTEGERS 26 (2026), Article A32, Proposition 6.
@@ -96,6 +98,22 @@ private theorem negative_extra_valuation :
     padicValRat.pow, h11, h30, hu]
   norm_num
 
+private theorem negative_middle_valuation :
+    padicValRat 11 (remainder (-5) 3) = 8 := by
+  let : Fact (Nat.Prime 11) := ⟨by decide⟩
+  have h11 : padicValRat 11 (11 : ℚ) = 1 := padicValRat.self (by decide)
+  have hu : padicValRat 11 (-4910595880895005 : ℚ) = 0 := by
+    change padicValRat 11 ((-4910595880895005 : ℤ) : ℚ) = 0
+    rw [padicValRat.of_int,
+      padicValInt.eq_zero_of_not_dvd (by decide : ¬ (11 : ℤ) ∣ -4910595880895005),
+      Nat.cast_zero]
+  rw [negative_middle_value,
+    show (-1052629838071862550289405 : ℚ) = 11 ^ 8 * (-4910595880895005) by norm_num,
+    padicValRat.mul (by norm_num : (11 : ℚ) ^ 8 ≠ 0)
+      (by norm_num : (-4910595880895005 : ℚ) ≠ 0),
+    padicValRat.pow, h11, hu]
+  norm_num
+
 private theorem positive_client :
     7 ≤ padicValRat 11 (remainder 7 1) := by
   have h := ringChoose_mul_prime_sub_congr_pow_seven 11 1 7 (by decide) (by decide)
@@ -116,6 +134,17 @@ private theorem negative_client :
         padicValRat 11 (remainder (-5) 1)) at h
   simpa only [negative_extra_valuation.2.1, Int.reduceAdd] using
     (h.resolve_left negative_extra_valuation.1).2
+
+private theorem negative_middle_client :
+    8 ≤ padicValRat 11 (remainder (-5) 3) := by
+  have h := ringChoose_mul_prime_sub_congr_pow_seven 11 3 (-5) (by decide) (by decide)
+  change remainder (-5) 3 = 0 ∨
+    (((Ring.choose (-5 : ℤ) 7 : ℤ) : ℚ) ≠ 0 ∧
+      7 + padicValRat 11 ((Ring.choose (-5 : ℤ) 7 : ℤ) : ℚ) ≤
+        padicValRat 11 (remainder (-5) 3)) at h
+  have hn : remainder (-5) 3 ≠ 0 := by rw [negative_middle_value]; norm_num
+  simpa only [negative_extra_valuation.2.1, Int.reduceAdd] using
+    (h.resolve_left hn).2
 
 end WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSeven
 end MathlibExtTest.NumberTheory
