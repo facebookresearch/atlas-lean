@@ -1,4 +1,4 @@
-# Maximal averages of indicators and integrable data
+# Maximal averages and integrability failures
 
 These pages compare centered and uncentered interval averages and examine global and local integrability of centered maximal functions.
 
