@@ -235,7 +235,7 @@ theorem exp_ofBlocks [RCLike K] (U V : Matrix (Fin n) (Fin n) K) :
   exact exp_ofBlocks_aux U V
 
 /-- For real or complex blocks `U,V` on `Fin n`, the reconstructed matrix has a logarithm
-invariant under simultaneous row and column reflection if and only if both blocks admit
+invariant under simultaneous row and column reflection if and only if both blocks have
 logarithms over the same scalar field. No branch compatibility is needed for this claim.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Theorem 5.8. -/
 theorem exists_log_iff [RCLike K] (U V : Matrix (Fin n) (Fin n) K) :
@@ -437,7 +437,7 @@ def oddReflect : OddIdx → OddIdx
   | .inr i => .inl (.inl i.rev)
 
 /-- For scalars with zero, one and negation, and `n` pairs with a single middle index, the Fourier
-matrix at scale `c` fixes the center. On the paired coordinates it has blocks `cI,cJ,cJ,-cI` in row order.
+matrix at scale `c` fixes the center. Its paired-coordinate blocks are `cI,cJ,cJ,-cI` in row order.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4
 (`c=1` for the basis, `c=1/2` for the inverse); the scalar parametrization is derived here. -/
 def oddParityMatrix [Zero K] [One K] [Neg K] (c : K) : Matrix OddIdx OddIdx K := of fun i j =>
