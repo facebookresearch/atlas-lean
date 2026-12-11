@@ -48,3 +48,6 @@
 - [Decides](decides.md)
 - [Locked](locked.md)
 - [Uniform Safety](uniform-safety.md)
+- [The suspect-forwarding protocol](forwarding.md)
+- [Runs of suspect forwarding](is-run.md)
+- [The failure detector emulated by suspect forwarding](emulated.md)
