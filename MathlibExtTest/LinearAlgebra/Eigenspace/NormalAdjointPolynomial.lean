@@ -42,7 +42,8 @@ example : ∃ p : ℂ[X], adjoint T = aeval T p ∧ p.eval 0 = 0 ∧ p.eval 1 = 
   have hval (j : Fin 4) : p.eval (d j) = conj (d j) := by
     have entry := congrFun (congrFun hmat j) j
     simpa only [star_eq_conjTranspose, diagonal_conjTranspose, diagonalAlgHom_apply,
-      diagonal_apply_eq, aeval_pi_apply₂, coe_aeval_eq_eval, Pi.star_apply, Complex.star_def] using entry.symm
+      diagonal_apply_eq, aeval_pi_apply₂, coe_aeval_eq_eval, Pi.star_apply,
+      Complex.star_def] using entry.symm
   exact ⟨p, hp, by simpa [d] using hval 0, by simpa [d] using hval 1, by simpa [d] using hval 2⟩
 
 -- The elementary matrix E₀₁ and its adjoint multiply to different coordinate projections.
