@@ -13,9 +13,9 @@ A transduction is an atomic operation from the following list, or a finite compo
 
 The composite $I;J$ in the source's notation first applies $J$, then $I$ to a possible output of $J$. A transduction using no unary lifts is called *deterministic* and has exactly one output for each input.
 
-## Remarks
+## See also
 
-Copying here creates new elements. In the [graph-class convention](first-order-graph-transductions.md), the interpretation keeps the original vertex set, and the final induced subgraph can only discard vertices. The two definitions should not be identified merely because they share a name.
+[First-order transductions of graph classes](first-order-graph-transductions.md).
 
 ## Depends on
 

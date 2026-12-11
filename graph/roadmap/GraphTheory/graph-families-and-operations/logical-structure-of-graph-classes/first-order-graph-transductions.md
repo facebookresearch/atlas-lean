@@ -18,10 +18,6 @@ $$
 
 Here $[W]$ means the subgraph induced by $W$. The formula is evaluated on the **whole** coloured input, even when its quantified witnesses are not kept in $W$. Every target must occur; there is no requirement that every choice of input, colouring and subset yield a member of $\mathcal D$.
 
-## Examples
-
-The formula $\neg E(x,y)$ gives the complement. The formula $\exists z\,(E(x,z)\land E(z,y))$ joins distinct vertices with a common neighbour. This is the “square” in the cited FOCS and STOC examples: an original edge is not retained merely because its endpoints were adjacent.
-
 ## Depends on
 
 - [First-order formulas over graphs](../../../TheoryOfComputation/descriptive-complexity/fagin-s-theorem/fagin-fo.md)
@@ -32,5 +28,5 @@ The formula $\neg E(x,y)$ gives the complement. The formula $\exists z\,(E(x,z)\
 ## Sources
 
 - S. Toruńczyk, [“Flip-width: Cops and Robber on dense graphs”](https://doi.org/10.1109/FOCS57990.2023.00045), FOCS 2023. [Full version, arXiv:2302.00352v3](https://arxiv.org/abs/2302.00352v3), §8.1, “Colored graphs,” “Interpretations” and “Transductions.”
-- J. Dreier, N. Mählmann and S. Toruńczyk, [“Flip-breakability: a combinatorial dichotomy for monadically dependent graph classes”](https://doi.org/10.1145/3618260.3649739), STOC 2024, §1, p. 1551 (the four steps, complement and square); [full version, arXiv:2403.15201v2](https://arxiv.org/abs/2403.15201v2).
+- J. Dreier, N. Mählmann and S. Toruńczyk, [“Flip-breakability: a combinatorial dichotomy for monadically dependent graph classes”](https://doi.org/10.1145/3618260.3649739), STOC 2024, §1, p. 1551 (the four-step definition); [full version, arXiv:2403.15201v2](https://arxiv.org/abs/2403.15201v2).
 - J. Dreier and S. Toruńczyk, [“Merge-width and first-order model checking”](https://doi.org/10.1145/3717823.3718259), STOC 2025. [Full version, arXiv:2502.18065v1](https://arxiv.org/abs/2502.18065v1), §1, “Closure under interpretations and transductions,” describes the choice of $W$ with the formula evaluated in the expanded input.
