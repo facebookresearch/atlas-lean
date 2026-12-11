@@ -29,7 +29,8 @@ the phase variation is the original velocity divided componentwise by the orbit 
 
 namespace GeneralizedPredatorPrey
 
-open Matrix Polynomial
+open Matrix
+open Polynomial (X C)
 
 /-- The three real rate laws `S(X)`, `G(X,Y)` and `M(Y)` are prey production, transfer from
 prey to predators, and predator mortality. The vector field is `(S - G, G - M)`.
@@ -331,13 +332,26 @@ theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
     fin_cases j <;> exact hb _ t
   have cq : Continuous (q i) := by fin_cases i <;> dsimp [q, a, c] <;> fun_prop
   rw [← coeff_derivative hT (pb i) (ht i) cq k]
-  have pbt (j : Fin 4) (t : ℝ) : b j (t + T) = b j t := pb j t
-  have pet (j : Fin 4) (t : ℝ) : e j (t + T) = e j t := pe j t
+  let R (f : ℝ → ℝ) (F : ℤ → ℂ) := Continuous f ∧ Function.Periodic f T ∧ ℱ hT f = F
+  have mulR {f g F G} (x : R f F) (y : R g G) : R (f * g) (F ⋆ G) := by
+    refine ⟨x.1.mul y.1, x.2.1.mul y.2.1, ?_⟩
+    rw [coeff_mul hT x.1 y.1 x.2.1 y.2.1, x.2.2, y.2.2]
+  have subR {f g F G} (x : R f F) (y : R g G) : R (f - g) (F - G) := by
+    refine ⟨x.1.sub y.1, fun t ↦ congrArg₂ (· - ·) (x.2.1 t) (y.2.1 t), ?_⟩
+    rw [coeff_sub hT x.1 y.1, x.2.2, y.2.2]
+  have addR {f g F G} (x : R f F) (y : R g G) : R (f + g) (F + G) := by
+    refine ⟨x.1.add y.1, x.2.1.add y.2.1, ?_⟩
+    rw [coeff_add hT x.1 y.1, x.2.2, y.2.2]
+  have rb (j) : R (b j) (ℱ hT (b j)) := ⟨cb j, pb j, rfl⟩
+  have re (j) : R (e j) (ℱ hT (e j)) := ⟨ce j, pe j, rfl⟩
+  have one : R 1 (Pi.single 0 1) := ⟨continuous_const, fun _ ↦ rfl, coeff_one hT⟩
+  have ra := subR (rb 0) (rb 1)
+  have rc := subR (rb 2) (rb 3)
   fin_cases i
-  all_goals
-    dsimp only [q, a, c, Matrix.cons_val_zero, Matrix.cons_val_succ]
-    simp (disch := first | fun_prop | (intro t; simp [Pi.mul_apply, Pi.sub_apply, Pi.add_apply,
-      pbt, pet])) only [coeff_mul, coeff_sub, coeff_add, coeff_one]
+  · exact congrFun (mulR (mulR (rb 0) ra) (subR (re 0) one)).2.2 k
+  · exact congrFun (mulR (rb 1) (addR (subR (mulR ra (re 1)) ra) (mulR rc (re 2)))).2.2 k
+  · exact congrFun (mulR (rb 2) (addR (subR (mulR rc (re 2)) rc) (mulR ra (re 1)))).2.2 k
+  · exact congrFun (mulR (mulR (rb 3) rc) (subR (re 3) one)).2.2 k
 
 /-- The scale–elasticity correlation `C` is the real part of the zero-frequency convolution of
 `β̂` and `ê-δ₀`. Fourier coefficients are taken on `[0,T]` with `T > 0`; for continuous periodic
@@ -361,7 +375,7 @@ theorem alignment_formulas {T : ℝ} (hT : 0 < T) {b e : ℝ → ℝ} (hb : Cont
   have he' : Continuous (e - 1) := he.sub continuous_const
   have pe' : Function.Periodic (e - 1) T := fun t ↦ by simp [pe t]
   have h1 : ℱ hT (e - 1) = ℱ hT e - Pi.single 0 1 := by
-    rw [coeff_sub hT he continuous_const, coeff_one]
+    rw [coeff_sub hT he (g := 1) continuous_const, coeff_one]
   have hav : alignment hT b e = T⁻¹ * (∫ t in 0..T, b t * (e t - 1)) := by
     unfold alignment
     rw [← h1, ← coeff_mul hT hb he' pb pe', coeff_zero, Complex.ofReal_re]
@@ -403,7 +417,13 @@ theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ ×
     intro i
     apply continuous_pi
     intro j
-    fin_cases i <;> fin_cases j <;> dsimp [jacobian] <;> fun_prop (disch := exact cb _)
+    fin_cases i <;> fin_cases j
+    · exact ((cb 0).mul ((ce 0).sub continuous_const)).sub
+        ((cb 1).mul ((ce 1).sub continuous_const))
+    · exact (cb 1).neg.mul (ce 2)
+    · exact (cb 2).mul (ce 1)
+    · exact ((cb 2).mul ((ce 2).sub continuous_const)).sub
+        ((cb 3).mul ((ce 3).sub continuous_const))
   obtain ⟨Φ, h0, hΦ, hχ⟩ := floquet_charpoly hp pp ha hd hn ja
   refine ⟨⟨Φ, h0, hΦ, ?_⟩, ?_⟩
   · rw [hχ]
@@ -421,6 +441,11 @@ theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ ×
       field_simp
     exact congrArg (fun z ↦ (X - 1) * (X - C (Real.exp z))) heq
   · dsimp only [μ]
-    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff, mul_neg_iff_of_pos_left hT, sub_neg]
+    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
+    constructor
+    · intro h
+      by_contra! h'
+      exact h.not_ge (mul_nonneg hT.le (sub_nonneg.mpr h'))
+    · exact fun h ↦ mul_neg_of_pos_of_neg hT (sub_neg.mpr h)
 
 end GeneralizedPredatorPrey
