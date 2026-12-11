@@ -9,15 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.PDE.EmpiricalTransport
-import MathlibExt.Analysis.PDE.ParabolicAdhesion
+import MathlibExt.Analysis.PDE.KineticRelaxationMoments
+import MathlibExt.Analysis.PDE.ParabolicScaling
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! # Checks of angular normalization, stress, and the vanishing sensing radius -/
+/-! # Tests of kinetic moments, parabolic scaling, and empirical transport -/
 
-open MeasureTheory Metric KineticAdhesion
+open MeasureTheory Metric KineticRelaxation Filter Topology
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 
 -- In three dimensions a homogeneous quadratic test retains 3/5 of its angular moment.
@@ -59,6 +60,11 @@ example (w : E 1) (t : ℝ) :
   rw [ContinuousLinearMap.fderiv] at h
   simpa using h
 
--- The operator as defined at zero is not the small-positive-radius gradient limit.
-example {d : ℕ} (F : ℝ → ℝ) (u : E d → ℝ) (x : E d) : adhesionVelocity 0 F u x = 0 := by
-  simp [adhesionVelocity]
+-- A nonzero first-order flux survives even though the zeroth relaxation is zero.
+example : Tendsto (fun e : ℝ => -(e ^ 2 - 3 * e) / e) (𝓝[>] 0) (𝓝 3) := by
+  apply (ParabolicScaling.balanceCoefficients (fun _ => 1) (fun e => e ^ 2 - 3 * e)
+    (fun _ => 3) tendsto_const_nhds _ tendsto_const_nhds _).2
+  · exact ((continuous_id.pow 2).sub (continuous_const.mul continuous_id)).continuousAt.tendsto.mono_left
+      nhdsWithin_le_nhds
+  · filter_upwards with e
+    ring

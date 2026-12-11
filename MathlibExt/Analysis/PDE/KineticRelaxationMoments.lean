@@ -12,32 +12,22 @@ public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import MathlibExt.Analysis.SobolevMorrey
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Velocity moments in the parabolic scaling of kinetic adhesion
+# Homogeneous velocity moments of radial relaxation
 
-In the scaling `(t̂, x̂, r̂) = (ε²t, εx, εr)`, the scaled force is of order `ε`.
-Testing the velocity relaxation against a homogeneous polynomial of degree `k` gives the
-factors `d/(d+k)` (radial averaging) and `1+ak` (turning and friction). The weak mass and
-momentum equations of the Hilbert expansion therefore give myopic diffusion of the *product*
-`D[q]u`, not Fickian diffusion with `D[q]` outside the derivative.
-
-The result concerns the coefficients of a formal expansion. It does not assert existence of
-kinetic solutions or convergence of such solutions. The distinction is made in Remark 3.7 of
-A. Zhigun and M. L. Rajendran, *Modelling non-local cell-cell adhesion: a multiscale approach*,
-arXiv:2308.05676. All integrals below are Bochner integrals (zero off the integrable domain).
+Speed integration on the unit ball and linear friction give the factors `d/(d+k)` and `1+ak`
+for a degree-`k` velocity test. These identities do not depend on the spatial force law.
 -/
 
 @[expose] public section
 
 open MeasureTheory Metric
-open scoped Pointwise ContDiff
-open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 
-namespace KineticAdhesion
+namespace KineticRelaxation
 
 variable {d : ℕ}
 
@@ -145,41 +135,6 @@ theorem equilibrium_secondMoment (hd : 0 < d) {a : ℝ} (ha : 0 < a)
         (2 * a + 1) := (eq_div_iff h).2 (by nlinarith only [heq])
     _ = _ := by ring
 
-/-- The adhesion velocity at `x` with radius `r` and radial force profile `F` is
-`(r |Bᵣ|)⁻¹ ∫_{Bᵣ} u(x+ξ) F(|ξ|) ξ/|ξ| dξ`. The direction at the origin is taken as zero.
-The model uses `r > 0`; the totalized expression also returns zero for `r ≤ 0`.
-
-Sources: Zhigun and Rajendran, arXiv:2308.05676, (3.16)–(3.17). -/
-noncomputable def adhesionVelocity (r : ℝ) (F : ℝ → ℝ) (u : E d → ℝ) (x : E d) : E d :=
-  (r * volume.real (ball (0 : E d) r))⁻¹ •
-    ∫ z in ball (0 : E d) r, (u (x + z) * F ‖z‖) • (‖z‖⁻¹ • z)
-
-/-- If `ε > 0`, rescaling position and sensing radius by `ε` and pulling back the density
-and radial profile gives `Aᵣ[u(ε·),F(ε·)](x) = ε A_{εr}[u,F](εx)`. The formula is algebraic
-in the density and profile; it needs neither sign assumptions nor differentiability.
-
-Sources: Zhigun and Rajendran, arXiv:2308.05676, (3.12), (3.16). -/
-theorem adhesionVelocity_rescale {ε : ℝ} (hε : 0 < ε) (r : ℝ) (F : ℝ → ℝ)
-    (u : E d → ℝ) (x : E d) :
-    adhesionVelocity r (fun s => F (ε * s)) (fun y => u (ε • y)) x =
-      ε • adhesionVelocity (ε * r) F u (ε • x) := by
-  let g (z : E d) := (u (ε • x + z) * F ‖z‖) • (‖z‖⁻¹ • z)
-  have hg (z : E d) : g (ε • z) = (u (ε • (x + z)) * F (ε * ‖z‖)) • (‖z‖⁻¹ • z) := by
-    simp [g, smul_add, norm_smul, Real.norm_eq_abs, abs_of_pos hε, smul_smul, hε.ne',
-      mul_assoc, mul_left_comm, mul_comm]
-  have hi := Measure.setIntegral_comp_smul_of_pos volume g (ball (0 : E d) r) hε
-  rw [smul_ball hε.ne', smul_zero, Real.norm_eq_abs, abs_of_pos hε] at hi
-  simp_rw [hg] at hi
-  have hb : volume.real (ball (0 : E d) (ε * r)) = ε ^ Module.finrank ℝ (E d) *
-      volume.real (ball (0 : E d) r) := by
-    simp [measureReal_def, Measure.addHaar_ball_mul_of_pos volume (0 : E d) hε r,
-      ENNReal.toReal_ofReal (pow_nonneg hε.le _)]
-  unfold adhesionVelocity
-  rw [hi, hb, smul_smul, smul_smul]
-  change _ • (∫ z in ball (0 : E d) (ε * r), g z) = _ • _
-  congr 1
-  simp [mul_inv_rev, hε.ne', mul_assoc, mul_comm, mul_left_comm]
-
 /-- For `d > 0`, an angular weight with surface integral one gives zero relaxation against
 `p = 1`, for arbitrary friction and velocity density. Thus the turning and friction terms
 conserve mass in the tested equation.
@@ -190,40 +145,4 @@ theorem relaxationMoment_one (hd : 0 < d) (a : ℝ) {q : sphere (0 : E d) 1 → 
   rw [relaxationMoment_homogeneous hd a q c 1 0 (by intros; simp), hn]
   simp [show (d : ℝ) ≠ 0 by exact_mod_cast hd.ne']
 
-/-- The parabolically scaled kinetic balance at time `t`, in the weak form with separated
-space and velocity tests. The density vanishes for `‖v‖ = 1`. For every smooth compactly
-supported spatial test `g` and every `C¹` velocity test `p`, the derivative of
-`ε² ∫ g M(c,p)` is the sum of `ε ∑ⱼ ∫ (∂ⱼg) M(c,vⱼp)`, `∫ g R(c,p)`, and
-`ε ∫ g χ M(c,Dp[Aᵣu])`, where `u = M(c,1)`. Here `χ` is evaluated at `t`.
-The physical scaling uses `0 < ε ≤ 1`, `a,r > 0`, and nonnegative normalized densities;
-the tested equation itself is defined independently of these admissibility conditions.
-
-Sources: Zhigun and Rajendran, arXiv:2308.05676v2, §§3.2–3.3, (3.9), (3.11), (3.13), (3.17). -/
-def IsScaledKineticBalanceAt (ε a r t : ℝ) (F : ℝ → ℝ) (χ : E d → ℝ)
-    (q : E d → sphere (0 : E d) 1 → ℝ) (c : ℝ → E d → E d → ℝ) : Prop :=
-  (∀ x v, v ∈ sphere (0 : E d) 1 → c t x v = 0) ∧
-  ∀ g : E d → ℝ, ContDiff ℝ ∞ g → HasCompactSupport g → ∀ p : E d → ℝ, ContDiff ℝ 1 p →
-    HasDerivAt (fun s => ε ^ 2 * ∫ x, g x * velocityMoment (c s x) p)
-      (ε * (∑ j, ∫ x, partialDeriv j g x * velocityMoment (c t x) (fun v => v j * p v)) +
-        (∫ x, g x * relaxationMoment a (q x) (c t x) p) +
-        ε * ∫ x, (g x * χ x) * velocityMoment (c t x) (fun v =>
-          fderiv ℝ p v (adhesionVelocity r F (fun y => velocityMoment (c t y) 1) x))) t
-
-/-- For `d > 0`, if the scaled kinetic balance with boundary condition holds at `t`, and each
-angular weight has surface integral one, then every smooth compactly supported spatial test
-`g` satisfies `d/dt [ε² ∫ g u] = ε ∑ⱼ ∫ (∂ⱼg) M(c,vⱼ)` there. No division by `ε` is used.
-
-Sources: Derived here by the constant velocity test in Zhigun and Rajendran, arXiv:2308.05676,
-(3.13). -/
-theorem scaledMassBalance {ε a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ}
-    {q : E d → sphere (0 : E d) 1 → ℝ} {c : ℝ → E d → E d → ℝ} (hd : 0 < d)
-    (hn : ∀ x, angularMoment (q x) 1 = 1) (h : IsScaledKineticBalanceAt ε a r t F χ q c)
-    (g : E d → ℝ) (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g) :
-    HasDerivAt (fun s => ε ^ 2 * ∫ x, g x * velocityMoment (c s x) 1)
-      (ε * ∑ j, ∫ x, partialDeriv j g x * velocityMoment (c t x) (fun v => v j)) t := by
-  have h0 (x : E d) := relaxationMoment_one hd a (hn x) (c t x)
-  have hp := h.2 g hg hc 1 contDiff_const
-  simp_rw [h0] at hp
-  simpa [velocityMoment, Pi.one_def] using hp
-
-end KineticAdhesion
+end KineticRelaxation
