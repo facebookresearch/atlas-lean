@@ -100,7 +100,8 @@ use $m$ as a field element; otherwise compute $(z^m-1)/(z-1)$ by binary powering
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (weight computation). -/
+version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (the streaming error-detection problem).
+The geometric weight and its binary-powering implementation are introduced here. -/
 def fastGeom (z : K) (m : ℕ) :=
   if z = 1 then (m : K) else (npowBinRec m z - 1) / (z - 1)
 
@@ -110,7 +111,8 @@ weight equals $\sum_{j=0}^{m-1}z^j$, interpreted as an empty sum at $m=0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (stream update identity). -/
+version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (the streaming error-detection problem).
+The geometric weight identity is proved here. -/
 theorem geom_eq (z : K) (m : ℕ) : fastGeom z m = ∑ j ∈ range m, z ^ j := by
   have hp (t : ℕ) : npowBinRec t z = z ^ t := by
     induction t with
@@ -170,7 +172,7 @@ thirds of the seeds reject.
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (randomized membership test);
-Proposition 2.3.5 (zero-syndrome criterion). -/
+Definition 2.3.2 (the code is the kernel of its parity-check matrix). -/
 theorem fingerprint_test [Fintype K] (a : Fin n ≃ F) (hk : k ≤ n)
     (hK : 3 * n ≤ Fintype.card K) (y : Fin n → F) :
     let run := fun b : K ↦ fingerprint (n - k) b (List.ofFn fun i ↦ (a i, y i))
