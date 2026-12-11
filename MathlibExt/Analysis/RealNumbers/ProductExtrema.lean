@@ -34,8 +34,8 @@ Let $S$ and $T$ be nonempty bounded sets of nonnegative real numbers. Their poin
 product $P=\{xy:x\in S,\ y\in T\}$ is bounded, with $\sup P=(\sup S)(\sup T)$ and
 $\inf P=(\inf S)(\inf T)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.10, p. 35,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.2, Exercise 1.2.10, p. 35, https://www.jirka.org/ra/. -/
 theorem bounded_and_extrema_mul_of_nonneg (hs : s.Nonempty) (ht : t.Nonempty)
     (bs : IsBounded s) (bt : IsBounded t) (sp : ∀ x ∈ s, 0 ≤ x) (tp : ∀ y ∈ t, 0 ≤ y) :
     IsBounded (s * t) ∧ sSup (s * t) = sSup s * sSup t ∧ sInf (s * t) = sInf s * sInf t := by
@@ -62,9 +62,9 @@ theorem bounded_and_extrema_mul_of_nonneg (hs : s.Nonempty) (ht : t.Nonempty)
 Let $S,T$ be nonempty bounded sets of nonnegative reals and $P$ their pointwise product.
 Then $\sup P\in P$ if and only if either $\sup P=0$ or both $\sup S\in S$ and $\sup T\in T$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.10, p. 35,
-https://www.jirka.org/ra/. The exercise gives the value of the supremum, not when it is
-attained. The attainment criterion, including its zero case, is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.2, Exercise 1.2.10, p. 35, https://www.jirka.org/ra/. The exercise asks for the supremum
+formula, not its attainment. The attainment criterion and its zero case are derived here. -/
 theorem sSup_mem_mul_iff_of_nonneg (hs : s.Nonempty) (ht : t.Nonempty)
     (bs : IsBounded s) (bt : IsBounded t) (sp : ∀ x ∈ s, 0 ≤ x) (tp : ∀ y ∈ t, 0 ≤ y) :
     sSup (s * t) ∈ s * t ↔ sSup (s * t) = 0 ∨ sSup s ∈ s ∧ sSup t ∈ t := by
@@ -101,9 +101,9 @@ Let $S,T$ be nonempty bounded sets of nonnegative reals and $P$ their pointwise 
 Then $\inf P\in P$ if and only if $0\in S$, $0\in T$, or both factor infima are attained:
 $\inf S\in S$ and $\inf T\in T$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.2, Exercise 1.2.10, p. 35,
-https://www.jirka.org/ra/. The infimum formula is the exercise; this characterization
-of attainment is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.2, Exercise 1.2.10, p. 35, https://www.jirka.org/ra/. The infimum formula is the exercise;
+this characterization of attainment is derived here. -/
 theorem sInf_mem_mul_iff_of_nonneg (hs : s.Nonempty) (ht : t.Nonempty)
     (bs : IsBounded s) (bt : IsBounded t) (sp : ∀ x ∈ s, 0 ≤ x) (tp : ∀ y ∈ t, 0 ≤ y) :
     sInf (s * t) ∈ s * t ↔ 0 ∈ s ∨ 0 ∈ t ∨ sInf s ∈ s ∧ sInf t ∈ t := by
