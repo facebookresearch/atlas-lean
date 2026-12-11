@@ -7,11 +7,9 @@ Let $G = \mathrm{Gp}\langle A \mid r_1 = 1, \dots, r_k = 1 \rangle$ be a group g
 - input: a word $w \in (A \cup A^{-1})^*$;
 - question: is $\pi(w) \in P$?
 
-It is the membership problem for the fixed finitely generated submonoid $P$ within $G$. Decidability depends on the presentation, not only on the isomorphism type of $G$: two presentations of the same group can have different prefix monoids. The relators need not be cyclically reduced, or even reduced.
+It is the membership problem for the fixed finitely generated submonoid $P$ within $G$. The relators need not be cyclically reduced, or even reduced.
 
 ## Expansion
-
-The problem arises from the word problem for one-relation monoids. By work of Ivanov, Margolis and Meakin, for a cyclically reduced word $r$ the word problem of the special inverse monoid $\mathrm{Inv}\langle A \mid r = 1 \rangle$ reduces to the prefix membership problem of $\mathrm{Gp}\langle A \mid r = 1 \rangle$; by work of Guba, the word problem for monoids $\mathrm{Mon}\langle a, b \mid bUa = a \rangle$ reduces to prefix (or suffix) membership in groups $\mathrm{Gp}\langle A \mid uv^{-1} = 1 \rangle$ with $u, v$ positive words.
 
 Statement prerequisites:
 
