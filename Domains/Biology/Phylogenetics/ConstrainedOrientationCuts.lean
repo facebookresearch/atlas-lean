@@ -331,7 +331,8 @@ theorem IsConstrainedOrientation.isAcyclic_induce {N : RootEdgeNetwork X G} {d :
   obtain ⟨z, hz, peak⟩ := p.support.toFinset.exists_max_image f
     ⟨start, List.mem_toFinset.mpr p.start_mem_support⟩
   have two := cycle.ncard_neighborSet_toSubgraph_eq_two (List.mem_toFinset.mp hz)
-  obtain ⟨u, hu, v, hv, ne⟩ := Set.one_lt_ncard.mp (by omega : 1 < (p.toSubgraph.neighborSet z).ncard)
+  obtain ⟨u, hu, v, hv, ne⟩ := (Set.one_lt_ncard (s := p.toSubgraph.neighborSet z)).mp
+    (by omega : 1 < (p.toSubgraph.neighborSet z).ncard)
   let lift (w : {v // d v < 2}) : Option V :=
     if s(z.val, w.val) = s(N.a, N.b) then none else some w.val
   have lift_inj : Function.Injective lift := by

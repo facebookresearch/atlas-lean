@@ -71,8 +71,8 @@ def IsDegreeCut (G : SimpleGraph V) (root : V) (d : V → ℕ) (M : Finset V)
 private theorem indegree_as_sum (D : V → V → Prop) [DecidableRel D] (v : V) :
     (arcPredecessors D v).card = ∑ u, if D u v then 1 else 0 := by
   rw [Finset.sum_boole]
-  exact congrArg Finset.card (Finset.ext fun u => by simp only [mem_arcPredecessors, mem_filter, mem_univ,
-    true_and])
+  exact congrArg Finset.card (Finset.ext fun u => by
+    simp only [mem_arcPredecessors, mem_filter, mem_univ, true_and])
 
 /-- For any orientation of a finite decidable simple graph, the degree of each vertex is its
 number of incoming edges plus its number of outgoing edges.
@@ -128,8 +128,7 @@ theorem IsMarkedEdgeCut.sum_cut_degrees {G C : SimpleGraph V} {root : V} {M : Fi
     ext u
     by_cases hv : v ∈ M <;> simp [D, hv]
   rw [← C.coe_edgeFinset, Set.ncard_coe_finset, ← total_indegree ho]
-  simp [deg]
-
+  simp [deg, apply_ite Finset.card]
 /-- For a finite simple graph, two acyclic orientations prescribing the same indegrees at
 every vertex direct every edge the same way.
 Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4,
@@ -153,7 +152,8 @@ theorem IsIndegreeOrientation.unique {G : SimpleGraph V} {d : V → ℕ} {D T : 
         · exact False.elim (z.2 huv)
   funext u v
   apply propext
-  simpa only [mem_arcPredecessors] using (show u ∈ arcPredecessors D v ↔ u ∈ arcPredecessors T v by rw [eqP])
+  simpa only [mem_arcPredecessors] using
+    (show u ∈ arcPredecessors D v ↔ u ∈ arcPredecessors T v by rw [eqP])
 
 private noncomputable def exterior (G : SimpleGraph V) (S : Finset V) (v : V) : Finset V := by
   classical exact univ.filter fun u => G.Adj u v ∧ u ∉ S
@@ -170,7 +170,8 @@ private theorem peelable_of_orientation {G : SimpleGraph V} {d : V → ℕ} {D :
   obtain ⟨v, hv, hm⟩ := h.2.1.has_min (S : Set V) hs
   refine ⟨v, hv, (h.2.2 v) ▸ card_le_card ?_⟩
   intro u hu
-  exact mem_exterior.mpr ⟨h.1.1 u v (mem_arcPredecessors.mp hu), fun hS => hm u hS (mem_arcPredecessors.mp hu)⟩
+  have arc := mem_arcPredecessors.mp hu
+  exact mem_exterior.mpr ⟨h.1.1 u v arc, fun hS => hm u hS arc⟩
 
 private theorem peel_ranks {G : SimpleGraph V} {d : V → ℕ} (h : Peelable G d) (S : Finset V) :
     ∃ f : V → ℕ, (∀ v, f v = 0 ↔ v ∉ S) ∧ (S : Set V).InjOn f ∧
