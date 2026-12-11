@@ -15,7 +15,7 @@ open Phylogenetics.DLE
 
 namespace DLEFitchDistanceTest
 
-private def species : SpeciesTree := .fork (.fork .tip .tip) .tip
+private def species : BinaryTree Unit := .node () (.node () .nil .nil) .nil
 
 -- A, B and C have addresses 00, 01 and 1. The internal (A,C) fork maps to the root.
 private def discordant : GeneTree :=
@@ -23,8 +23,8 @@ private def discordant : GeneTree :=
     (.leaf false)
 
 private theorem fitsDiscordant : Fits species [] discordant :=
-  .leftAt (.split false (.descend false .tip .leaf) .leaf)
-    (.descend false .tip (.descend true .tip .leaf))
+  .leftAt (.split false (.descend false .nil .leaf) .leaf)
+    (.descend false .nil (.descend true .nil .leaf))
 
 example : dlDistance species [] discordant = 4 := dlDistance_eq fitsDiscordant
 
@@ -39,8 +39,8 @@ example : dleDistance species [] discordant = 4 := by
 -- Two copies in the same species, in opposite compartments: one copy event suffices.
 private def copies : GeneTree := .node (.leftAt []) (.leaf false) (.leaf true)
 
-example : dleDistance .tip [] copies = 1 := by
-  have hf : Fits .tip [] copies := .leftAt .leaf .leaf
+example : dleDistance .nil [] copies = 1 := by
+  have hf : Fits .nil [] copies := .leftAt .leaf .leaf
   have h : minimumFitchCost copies = 0 :=
     Nat.eq_zero_of_le_zero (minimumFitchCost_le copies (true, (), ()))
   rw [dleDistance_eq_dlDistance_add_minimumFitchCost hf, dlDistance_eq hf, h]
@@ -49,8 +49,8 @@ example : dleDistance .tip [] copies = 1 := by
 -- In sister species the same leaf observations require a cut and no duplication.
 private def sisters : GeneTree := .node (.split false [] []) (.leaf false) (.leaf true)
 
-example : dleDistance (.fork .tip .tip) [] sisters = 1 := by
-  have hf : Fits (.fork .tip .tip) [] sisters := .split false .leaf .leaf
+example : dleDistance (.node () .nil .nil) [] sisters = 1 := by
+  have hf : Fits (.node () .nil .nil) [] sisters := .split false .leaf .leaf
   obtain ⟨⟨b, u, v⟩, h⟩ : minimumFitchCost sisters ∈ Set.range (fitchCost sisters) :=
     Nat.sInf_mem ⟨_, (true, (), ()), rfl⟩
   rw [dleDistance_eq_dlDistance_add_minimumFitchCost hf, dlDistance_eq hf, ← h]

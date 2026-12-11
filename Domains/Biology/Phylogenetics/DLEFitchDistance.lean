@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Data.Tree.Basic
 public import Mathlib.Order.Lattice.Nat
 import Lean.Elab.Tactic.Omega
 
@@ -28,16 +29,15 @@ vertices fixed. Minimizing the fixed-labelling identity gives Lemma 4.
 
 namespace Phylogenetics.DLE
 
-/-- A rooted binary species tree, with its species identified by leaf positions.
+/-- A rooted binary species tree is an unlabelled `BinaryTree Unit`, with each species
+identified by its leaf position.
 Sources: Anselmetti et al. (2021), §2, doi:10.1093/bioinformatics/btab328. -/
-inductive SpeciesTree where
-  | tip
-  | fork (left right : SpeciesTree)
+abbrev SpeciesTree := BinaryTree Unit
 
 /-- Join species subtrees `s,t`, putting `s` on the side indicated by `i` (`false` is left).
 Sources: Anselmetti et al. (2021), §2 (ordered child notation). -/
 def SpeciesTree.join (i : Bool) (s t : SpeciesTree) : SpeciesTree :=
-  if i then .fork t s else .fork s t
+  if i then .node () t s else .node () s t
 
 /-- The paths from a gene fork's LCA to its two daughter LCAs. One daughter can be at the
 fork LCA, or the paths start on opposite sides, with the given tails. Both paths may be empty.
@@ -86,13 +86,13 @@ address `p` in `s`. A descent prefixes the same edge to all leaf addresses. At a
 one daughter has its LCA at the current vertex or the daughters lie in opposite subtrees.
 Sources: Anselmetti et al. (2021), §§2–2.1, species labels and their LCA mapping. -/
 inductive Fits : SpeciesTree → List Bool → GeneTree → Prop where
-  | leaf {b} : Fits .tip [] (.leaf b)
+  | leaf {b} : Fits .nil [] (.leaf b)
   | descend {s p t} (i : Bool) (other : SpeciesTree) :
-      Fits s p t → Fits (.join i s other) (i :: p) t
+      Fits s p t → Fits (SpeciesTree.join i s other) (i :: p) t
   | leftAt {s l p r} : Fits s [] l → Fits s p r → Fits s [] (.node (.leftAt p) l r)
   | rightAt {s p l r} : Fits s p l → Fits s [] r → Fits s [] (.node (.rightAt p) l r)
   | split {s p l u q r} (i : Bool) : Fits s p l → Fits u q r →
-      Fits (.join i s u) [] (.node (.split i p q) l r)
+      Fits (SpeciesTree.join i s u) [] (.node (.split i p q) l r)
 
 /-- All extensions of the observed genome labels: there is no choice at a leaf, and one
 Boolean choice at a fork together with the choices in its two subtrees.
@@ -155,7 +155,7 @@ costs one. `e = false` forbids transfers. This includes grafts on already extinc
 Sources: Anselmetti et al. (2021), §2 and Definition 1. -/
 inductive Extinct (e : Bool) : SpeciesTree → Bool → ℕ → Prop where
   | loss {s b} : Extinct e s b 1
-  | spe {s b n t m} : Extinct e s b n → Extinct e t b m → Extinct e (.fork s t) b (n + m)
+  | spe {s b n t m} : Extinct e s b n → Extinct e t b m → Extinct e (.node () s t) b (n + m)
   | branch {b u v s n m} : BranchGenomes e b u v → Extinct e s u n → Extinct e s v m →
       Extinct e s b (1 + n + m)
   | cut {s b n} : e = true → Extinct e s (!b) n → Extinct e s b (1 + n)
@@ -171,15 +171,15 @@ In DL mode (`e = false`) transfers are forbidden and leaf compartments are ignor
 Sources: Anselmetti et al. (2021), §§2–2.1, Definition 1 and the following DL restriction. -/
 inductive History (e : Bool) : (t : GeneTree) → t.Labels → SpeciesTree → List Bool →
     Bool → Bool → ℕ → Prop where
-  | gene {g} : History e (.leaf g) () .tip [] (e && g) true 0
+  | gene {g} : History e (.leaf g) () .nil [] (e && g) true 0
   | cut {t x s p b f n} : e = true → History e t x s p (!b) f n → History e t x s p b false (1 + n)
   | lossSpe {t x s p b f n w m} (i : Bool) : History e t x s p b f n → Extinct e w b m →
-      History e t x (.join i s w) (i :: p) b false (n + m)
+      History e t x (SpeciesTree.join i s w) (i :: p) b false (n + m)
   | lossBranch {b u v t x s p f n m} : BranchGenomes e b u v →
       History e t x s p u f n → Extinct e s v m →
       History e t x s p b false (1 + n + m)
   | spe {l a s p b f n r z w q g m} (i : Bool) : History e l a s p b f n → History e r z w q b g m →
-      History e (.node (.split i p q) l r) (b, a, z) (.join i s w) [] b true (n + m)
+      History e (.node (.split i p q) l r) (b, a, z) (SpeciesTree.join i s w) [] b true (n + m)
   | branch {b u v l a s f n r z g m} (k : Routes) (p : List Bool) : BranchGenomes e b u v →
       History e l a s (p ++ k.left) u f n → History e r z s (p ++ k.right) v g m →
       History e (.node k l r) (b, a, z) s p b true (1 + n + m)
@@ -323,7 +323,7 @@ Sources: Anselmetti et al. (2021), §2.1, Definition 1. -/
 inductive StartsAt : SpeciesTree → List Bool → SpeciesTree → List Bool → Prop where
   | here {s p} : StartsAt s p s p
   | descend {s p u q} (i : Bool) (other : SpeciesTree) : StartsAt s p u q →
-      StartsAt (.join i s other) (i :: p) u q
+      StartsAt (SpeciesTree.join i s other) (i :: p) u q
 
 /-- A reconciliation starts at an original vertex, either at the species root or in a daughter
 subtree containing all observed species. Skipping a species above the gene root costs nothing;
