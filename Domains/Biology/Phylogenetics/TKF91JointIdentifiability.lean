@@ -77,12 +77,12 @@ private lemma survival_identity {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
 private lemma odds_mul_diff {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
     tailOdds b d t * (b - d) = b * (exp ((b - d) * t) - 1) := by
   rw [tailOdds, one_sub_geomRatio_of_ne hb ht h]
-  simp only [geomRatio, if_neg h]
+  simp only [geomRatio, ite_eq_right h]
   field_simp [denom_ne_zero hb ht h, sub_ne_zero.mpr h]
 
 private lemma balanced_odds {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) : tailOdds b b t = b * t := by
   have hn : 1 + b * t ≠ 0 := by positivity
-  simp only [tailOdds, geomRatio, if_true]
+  simp only [tailOdds, geomRatio, ↓reduceIte]
   rw [one_sub_div hn, show 1 + b * t - b * t = 1 by ring, one_div, div_inv_eq_mul,
     div_mul_cancel₀ _ hn]
 
@@ -119,20 +119,24 @@ private lemma founder_moments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 
   · apply (hasSum_nat_add_iff' 1).mp
     convert ((s₂.add (s₁.mul_left 2)).add s₀).mul_left (B * (1 - q) ^ 2) using 1
     · funext n
-      simp only [Nat.cast_add, Nat.cast_one, prob, hs, ← q, Pi.add_apply]
+      simp only [Nat.cast_add, Nat.cast_one, prob, hs, ← q]
       ring
     · simp only [Finset.sum_range_one, Nat.cast_zero, zero_pow (by decide : 2 ≠ 0), zero_mul,
-        sub_zero, tailOdds, ← q, ← B]
-      field_simp [hq.ne'] <;> ring
+        sub_zero]
+      change B * (1 + 2 * (q / (1 - q))) = _
+      field_simp [hq.ne']
+      ring
   · apply (hasSum_nat_add_iff' 1).mp
     convert (((s₃.add (s₂.mul_left 3)).add (s₁.mul_left 3)).add s₀).mul_left
       (B * (1 - q) ^ 2) using 1
     · funext n
-      simp only [Nat.cast_add, Nat.cast_one, prob, hs, ← q, Pi.add_apply]
+      simp only [Nat.cast_add, Nat.cast_one, prob, hs, ← q]
       ring
     · simp only [Finset.sum_range_one, Nat.cast_zero, zero_pow (by decide : 3 ≠ 0), zero_mul,
-        sub_zero, tailOdds, ← q, ← B]
-      field_simp [hq.ne'] <;> ring
+        sub_zero]
+      change B * (1 + 6 * (q / (1 - q)) + 6 * (q / (1 - q)) ^ 2) = _
+      field_simp [hq.ne']
+      ring
 
 private lemma cross {f g : ℕ → ℝ} {a c : ℝ} (hf : HasSum f a) (hg : HasSum g c)
     (hf₀ : ∀ n, 0 ≤ f n) (hg₀ : ∀ n, 0 ≤ g n) :
@@ -173,7 +177,7 @@ private lemma transition_moments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht
     constructor
     · convert (c₂₀.add (c₁₁.mul_left 2)).add c₀₂ using 1
       · funext n
-        simp only [transitionProb, Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+        simp only [transitionProb, Finset.mul_sum, ← Finset.sum_add_distrib]
         apply Finset.sum_congr rfl
         intro ij hij
         rw [← Finset.mem_antidiagonal.mp hij]
@@ -182,7 +186,7 @@ private lemma transition_moments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht
       · simp only [m₂, Nat.cast_succ]; ring
     · convert ((c₃₀.add (c₂₁.mul_left 3)).add (c₁₂.mul_left 3)).add c₀₃ using 1
       · funext n
-        simp only [transitionProb, Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+        simp only [transitionProb, Finset.mul_sum, ← Finset.sum_add_distrib]
         apply Finset.sum_congr rfl
         intro ij hij
         rw [← Finset.mem_antidiagonal.mp hij]
@@ -228,7 +232,7 @@ theorem decodeLength_lengthMoments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
         simpa only [ne_eq, exp_eq_one_iff] using mul_ne_zero (sub_ne_zero.mpr h) htime
       have he : tailOdds b d t * ((b - d) * t) / (exp ((b - d) * t) - 1) = b * t := by
         rw [div_eq_iff (sub_ne_zero.mpr hB), ← mul_assoc, odds_mul_diff hb ht h]; ring
-      simp only [if_neg hB, he, show b * t - (b - d) * t = d * t by ring]
+      simp only [ite_eq_right hB, he, show b * t - (b - d) * t = d * t by ring]
 
 /-- **Critical length law.** For common insertion and deletion rate `d ≥ 0`, time `t ≥ 0`
 and `M > 0` ordinary initial sites, the first two raw moments `a,s` obey `a=M`,
@@ -245,7 +249,8 @@ theorem balanced_lengthMoments {d t : ℝ} (hd : 0 ≤ d) (ht : 0 ≤ t) {M : �
     exp_zero, mul_one, m₂, true_and]
   constructor
   · ring
-  · field_simp [show (M : ℝ) ≠ 0 by exact_mod_cast hM] <;> ring
+  · field_simp [show (M : ℝ) ≠ 0 by exact_mod_cast hM]
+    ring
 
 /-- The joint mass at a pair of leaves, with shared stem of duration `w` and pendant paths
 of durations `u,v`: mix the product of their conditionally independent length laws over the
@@ -297,7 +302,8 @@ theorem pairLengthProb_probability {b d w u v : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ 
     (hu : 0 ≤ u) (hv : 0 ≤ v) (M : ℕ) :
     (∀ ij, 0 ≤ pairLengthProb b d w u v M ij) ∧ HasSum (pairLengthProb b d w u v M) 1 := by
   refine ⟨fun ij => tsum_nonneg fun k => mul_nonneg (transitionProb_nonneg hb hd hw M k)
-    (mul_nonneg (transitionProb_nonneg hb hd hu k ij.1) (transitionProb_nonneg hb hd hv k ij.2)), ?_⟩
+    (mul_nonneg (transitionProb_nonneg hb hd hu k ij.1)
+      (transitionProb_nonneg hb hd hv k ij.2)), ?_⟩
   simpa using mixedMoment (M := M) (f := fun _ => 1) (g := fun _ => 1)
     (A := fun _ => 1) (C := fun _ => 1) hb hd hw hu hv (fun _ => zero_le_one)
     (fun _ => zero_le_one) (fun k => by simpa using hasSum_transitionProb hb hd hu k)
@@ -381,7 +387,8 @@ theorem pairwise_distance {b d w u v : ℝ} (hb : 0 < b) (hd : 0 < d) (hne : b �
   change F = (d - b) / (M * (b + d)) * exp ((d - b) * S / 2) * _ + G
   rw [hi, hc]
   field_simp [show (M : ℝ) ≠ 0 by exact_mod_cast hM, (add_pos hb hd).ne',
-    sub_ne_zero.mpr hne.symm, show G ≠ 0 from (exp_pos _).ne'] <;> ring
+    sub_ne_zero.mpr hne.symm, show G ≠ 0 from (exp_pos _).ne']
+  ring
 
 /-- Binary letter mass: `p` on zero (`false`) and `1-p` on one. This is a probability law
 when `0 ≤ p ≤ 1`.
