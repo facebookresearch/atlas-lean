@@ -45,15 +45,19 @@ private def Pendant (p : X → Fin N) (C : Finset X) : Prop :=
   ∃ i, (∀ x ∈ C, p x = i) ∨ (∀ x ∉ C, p x = i)
 
 /-- **End reconnection of a path of hanging subtrees, in split coordinates.**
-On two unrooted binary trees `T,U` with the same finite taxon set, the surjection `p` labels
-nonempty hanging subtrees in their original linear order `0,…,N−1`. With the last block as
-outgroup, every other block and every nonempty proper prefix is displayed in `T`. In `U`,
-every original edge with a side inside a single block is retained, and the linear order starts
-at gap `s`: for each other gap `j`, the interval of blocks between `s` and `j` is displayed.
-The interval is the side not containing the last block's outgroup taxon. For `s = 1` the one
-block is pruned and regrafted at the far end. For `s = m ≥ 2` the two components containing
-`m` and `N−m` blocks are reconnected at their opposite ends. These are positive display
-conditions: they prescribe neither the number of changed splits nor the absence of any split.
+Let `T,U` be unrooted binary trees with the same finite set of taxa.
+Let `p` assign each taxon a block number in `0,…,N−1`, and let `s` be a gap index.
+The relation holds exactly under the following conditions:
+* `p` is surjective: every hanging subtree has a taxon.
+* There is an outgroup taxon `a` from which `T` displays every individual block except the last.
+* From the same `a`, `T` displays every nonempty proper prefix of the original block order.
+* From `a`, `U` retains every cluster of `T` contained in a block or with complement in a block.
+* For every `j < N` other than `s`, `U` displays from `a` the blocks with indices in the
+  half-open interval `[min(s,j), max(s,j))`.
+
+For `0 < s < N`, the last condition reads the cyclic order starting at `s` instead of zero.
+For `s = 1` one block is pruned and regrafted; for `2 ≤ s` and `2 ≤ N−s` the two components
+are reconnected at their opposite ends. No changed-split count is part of the definition.
 
 Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, *Consequences of common topological
 rearrangements for partition trees in phylogenomic inference*, J. Comput. Biol. 22 (2015),
@@ -231,11 +235,13 @@ private theorem count {p : X → Fin N} {s : ℕ} (hs : 0 < s) (hN : s + 2 < N)
   omega
 
 /-- **RF distance of a tree bisection and reconnection.**
-Let `m ≥ 2` and `n > 2`. In unrooted binary trees on the same finite taxon set, let
-`p` describe the nonempty subtrees `Cₘ,…,C₁,B₁,…,Bₙ` along the original path, and let
-`U` reconnect its two components at `Cₘ` and `Bₙ`, preserving the hanging subtrees as in
-`IsEndReconnection`. For any reference taxon `a`, the RF distance is `2(n+m−4)`.
-The order `m ≤ n` is the source's naming convention; it is not needed for the count.
+Let `T,U` be unrooted binary trees on the same finite taxon set, and let `a` be any taxon.
+Assume `m ≥ 2`.
+Assume `n > 2`.
+Assume `p` presents an end reconnection at gap `m`: the nonempty hanging subtrees in `T`
+are ordered `Cₘ,…,C₁,B₁,…,Bₙ`, and `U` reconnects at `Cₘ` and `Bₙ` while retaining the
+hanging subtrees, in the split sense of `IsEndReconnection`.
+Then the RF distance is `2(n+m−4)`; the source orders `m ≤ n` without loss of generality.
 
 Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, J. Comput. Biol. 22 (2015),
 §2.2, Fig. 3, https://doi.org/10.1089/cmb.2015.0146. -/
@@ -246,10 +252,12 @@ theorem rfDist_tbr {n m : ℕ} (hm : 2 ≤ m) (hn : 2 < n)
   omega
 
 /-- **RF distance of a subtree prune and regraft.**
-Let `n ≥ 3`. On the same finite taxon set, let the unrooted binary tree `T` have the nonempty
-hanging subtrees `A,B₁,…,Bₙ` in path order, recorded by `p`. Let `U` prune `A` from the
-first end and regraft it beside `Bₙ`, retaining its hanging subtrees as in `IsEndReconnection`.
-For every reference taxon `a`, the RF distance is `2(n−2)`, including when `A` is a single leaf.
+Let `T,U` be unrooted binary trees on the same finite taxon set, and let `a` be any taxon.
+Assume `n ≥ 3`.
+Assume `p` presents an end reconnection at gap one: `A,B₁,…,Bₙ` are the nonempty hanging
+subtrees in order in `T`, and `U` prunes `A` from the first end and regrafts it beside `Bₙ`,
+preserving the hanging subtrees in the split sense of `IsEndReconnection`.
+Then the RF distance is `2(n−2)`, including when `A` is a single leaf.
 
 Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, J. Comput. Biol. 22 (2015),
 §2.2, Fig. 2, https://doi.org/10.1089/cmb.2015.0146. -/
@@ -260,10 +268,11 @@ theorem rfDist_spr {n : ℕ} (hn : 3 ≤ n) {T U : UnrootedBinaryTree X}
   omega
 
 /-- **RF distance of a nearest-neighbour interchange.**
-On a finite taxon set, let `T,U` be unrooted binary trees with four nonempty subtrees,
-ordered `A,B,C,D` along the path in `T` as specified by `p`. Reconnecting at gap one retains
-the hanging subtrees and replaces `AB|CD` by `AD|BC`. Interchanging the roles of `C,D`
-gives the other NNI. For every reference taxon `a`, the RF distance is two.
+Let `T,U` be unrooted binary trees on the same finite taxon set, and let `a` be any taxon.
+Assume `p` presents an end reconnection at gap one of four nonempty subtrees `A,B,C,D`:
+`T` displays `AB|CD`, and `U` regrafts to display `AD|BC`, preserving all four subtrees
+as in `IsEndReconnection`. Interchanging `C,D` gives the other NNI.
+Then the RF distance is two.
 
 Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, J. Comput. Biol. 22 (2015),
 §2.2, Fig. 1, https://doi.org/10.1089/cmb.2015.0146. -/
