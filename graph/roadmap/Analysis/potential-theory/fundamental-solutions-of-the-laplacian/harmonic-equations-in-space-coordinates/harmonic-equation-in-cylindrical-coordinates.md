@@ -25,10 +25,9 @@ $$
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
 - [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
-
-## Expansion
-
-Attach the derivatives of sine and cosine and their sum-of-squares identity used in the coordinate calculation (Kinnunen, §4.14, pp. 140–142).
+- [Model Sin of pos](../../../../Geometry/discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/model-sin-of-pos.md) and [Model Cos of pos](../../../../Geometry/discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/model-cos-of-pos.md): at curvature one these functions are the ordinary real sine and cosine.
+- [Has Deriv At model Sin](../../../../Geometry/discrete-geometry/part-02/derivatives-of-model-trigonometry/has-deriv-at-model-sin.md) and [Has Deriv At model Cos](../../../../Geometry/discrete-geometry/part-02/derivatives-of-model-trigonometry/has-deriv-at-model-cos.md): at curvature one their derivatives are cosine and negative sine, respectively.
+- [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the scalar identity $\cos^2 t+\sin^2 t=1$ on that page is the identity used when collecting coefficients.
 
 ## Sources
 

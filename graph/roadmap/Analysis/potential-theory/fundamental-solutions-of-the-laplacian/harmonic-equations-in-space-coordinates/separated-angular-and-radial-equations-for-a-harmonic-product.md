@@ -31,12 +31,12 @@ $$
 
 ## Expansion
 
-Attach the separation step that equates a function of radius with a function of angles on a product patch (Kinnunen, §4.14, Remark 4.64, p. 146).
+Attach the constant-separation step of Remark 4.64 (p. 146), including justification at zeros of the factors; the text compares quotients and then states the undivided equations.
 
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [Definition 4.1, p. 97](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=100) (classical harmonic functions on an open set).
-- Kinnunen, [§4.14, Remark 4.64, p. 146](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=149): product ansatz, common separation constant and the two factor equations.
+- Kinnunen, [§4.14, Remark 4.64, p. 146](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=149): product ansatz, common separation constant and the two factor equations. The quotient comparison is made where both factors are nonzero; the two undivided equations are stated at the end of the remark.
 
 ## Related topics
 
