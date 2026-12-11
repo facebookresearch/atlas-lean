@@ -16,6 +16,7 @@ Thus the eigenvector equality here is in the continuous dual of Schwartz space.
 ## Proof depends on
 
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translating the integration variable in the pairing replaces the exponential by its value at $x-h$, which factors as $e^{ik\cdot h}e^{-ik\cdot x}$.
+- [Translation, modulation, and time-frequency shift operators](../../../harmonic-analysis/time-frequency-representations/time-frequency-shift-operators.md): translations act continuously on Schwartz tests, so their transposes act on the continuous dual.
 
 ## Sources
 
