@@ -182,7 +182,9 @@ space $C([0,1])$ with the supremum norm, $A$ is closed and convex, but there is 
 $\|f\|=\inf_{g\in A}\|g\|$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.14, p. 195, https://bass.math.uconn.edu/. The proof is derived here. -/
+5.0, Exercise 18.14, p. 195, https://bass.math.uconn.edu/; the hint on p. 451 uses rescaled
+piecewise linear functions through $1/2$ for the infimum and a sign argument against
+attainment. The Lean proof, with its positivity argument at $1/2$, is derived here. -/
 theorem isClosed_convex_not_exists_norm_eq_iInf :
     let A : Set C(Icc (0 : ℝ) 1, ℝ) := {f | (∫ x in (0 : ℝ)..1 / 2, f (projIcc 0 1 zero_le_one x)) -
       ∫ x in (1 / 2 : ℝ)..1, f (projIcc 0 1 zero_le_one x) = 1}
