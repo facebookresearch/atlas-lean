@@ -16,6 +16,7 @@ $$
 - [Thurston’s integer domino height](thurston-dimer-height-function.md)
 - [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Residue of a function at a point](../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md): the residue $1/\pi$ of the kernels at the source.
 
 ## Proof depends on
 

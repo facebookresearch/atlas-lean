@@ -17,6 +17,7 @@ converges in distribution to a finite law. A conformal isomorphism mapping the b
 - [Thurston’s integer domino height](thurston-dimer-height-function.md)
 - [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md): the joint law of the centered heights.
 - [Biholomorphic maps between open sets of the plane](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 
 ## Proof depends on
