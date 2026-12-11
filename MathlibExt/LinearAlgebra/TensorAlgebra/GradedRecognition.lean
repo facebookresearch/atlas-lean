@@ -45,10 +45,12 @@ def last : A ⊗[R] V →ₗ[R] A := (LinearMap.mul' R A).comp (TensorProduct.ma
 @[simp] theorem last_tmul (a : A) (v : V) : last i (a ⊗ₜ[R] v) = a * i v := by
   simp [last, LinearMap.mul'_apply]
 
-/-- **The scalar and last-generator map.** From $R\times (A\otimes_R V)$ to $A$, add the
-scalar multiple of the unit to the right multiplication of the tensor. Its bijectivity
-means that the scalar and the tensor of prefixes with final generators are unique; it
-does not assert uniqueness of an expression of a tensor as a sum of pure tensors.
+/-- **The scalar and last-generator map.**
+Let $R$ be a commutative semiring, $A$ an associative unital $R$-algebra, $V$ an $R$-module,
+and $i:V\to A$ an $R$-linear map. Define $d:R\times(A\otimes_R V)\to A$ by
+$d(r,z)=r\,1_A+\mu_i(z)$, where $\mu_i(a\otimes v)=a\,i(v)$.
+Bijectivity of $d$ gives a unique pair consisting of a scalar and a tensor, not a unique
+expression for that tensor as a sum of pure tensors.
 
 Source: This map is defined here to separate the scalar part in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -87,10 +89,12 @@ private theorem read_append (d : A →ₗ[R] R × (A ⊗[R] V)) (hd : LeftInvers
     last (TensorAlgebra.ι R) ((TensorProduct.map (readAt d n) LinearMap.id) (d (a * i v)).2) = _
   rw [h]; simp
 
-/-- **Unique scalar and final-letter decoding implies no tensor relations.** If the
-scalar and last-generator map for $i:V\to A$ admits a linear left inverse, then the
-canonical algebra homomorphism $T_R(V)\to A$ extending $i$ is injective. Neither a
-grading nor generation of all of $A$ is assumed.
+/-- **Unique scalar and final-letter decoding implies no tensor relations.**
+Let $R$ be a commutative semiring, $A$ an associative unital $R$-algebra, $V$ an $R$-module,
+and $i:V\to A$ an $R$-linear map. Define $d:R\times(A\otimes_R V)\to A$ by
+$d(r,z)=r\,1_A+\mu_i(z)$, where $\mu_i(a\otimes v)=a\,i(v)$.
+If $d$ admits an $R$-linear left inverse, then the canonical algebra homomorphism
+$T_R(V)\to A$ extending $i$ is injective. Neither a grading nor generation is assumed.
 
 Source: This ungraded injectivity criterion is derived here from the last-letter argument
 in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -217,10 +221,12 @@ private theorem scalarLast_natural (φ : TensorAlgebra R V →ₐ[R] A)
   | tmul a v => simp [hφ]
   | add a b ha hb => simpa only [map_add] using congrArg₂ (·+·) ha hb
 
-/-- **Ungraded recognition requires both unique final letters and generation.** For a
-linear map $i:V\to A$ over a commutative semiring $R$, the canonical map $T_R(V)\to A$
-is bijective exactly when the scalar and last-generator map is bijective and the range
-of $i$ generates $A$ as an $R$-algebra. No basis, grading or finite dimension is required.
+/-- **Ungraded recognition requires both unique final letters and generation.**
+Let $R$ be a commutative semiring, $A$ an associative unital $R$-algebra, $V$ an $R$-module,
+and $i:V\to A$ an $R$-linear map. Define $d:R\times(A\otimes_R V)\to A$ by
+$d(r,z)=r\,1_A+\mu_i(z)$, where $\mu_i(a\otimes v)=a\,i(v)$.
+The canonical algebra homomorphism $T_R(V)\to A$ extending $i$ is bijective if and only if
+$d$ is bijective and $i(V)$ generates $A$ as an $R$-algebra.
 
 Source: This ungraded equivalence is derived here in connection with the graded criterion
 in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
