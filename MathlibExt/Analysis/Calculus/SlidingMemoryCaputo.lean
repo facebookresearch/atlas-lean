@@ -182,8 +182,12 @@ private theorem window_max_nonneg {t L α : ℝ} {f : ℝ → ℝ} (hL : 0 < L) 
       mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (sub_pos.2 hr'))
     exact tendsto_const_nhds.congr' (he.mono fun e he' ↦ by simp [w, max_eq_right he'.le])
 
-/-- **Extremum principle.** At a global maximum `t` of a locally absolutely continuous real
-function `f`, for `L > 0` and `0 < α < 1` its sliding-memory derivative is nonnegative.
+/-- **Extremum principle.** Let `t` be a global maximum of a locally absolutely continuous real
+function `f`, with `L > 0` and `0 < α < 1`. If `(t − r)^(−α) f'(r)` is integrable on `[t−L,t]`,
+the finite sliding-memory Caputo derivative is nonnegative. Otherwise Mathlib assigns its Bochner
+integral the value zero, so the inequality still holds but does not assert that a finite derivative
+exists. For example, for `f(r) = −√|r|`, `t = 0` and `α = 1/2`, the integrand is `1/(2|r|)`
+for `−L < r < 0`, and is not integrable up to zero.
 
 Sources: Derived here by truncation of the kernel in Elgindy, Al Nuwairan and Ching,
 arXiv:2508.01022, §2.2, using the second mean value theorem for integrals. -/

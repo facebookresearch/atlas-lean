@@ -69,11 +69,11 @@ structure IsPeriodicSolution (T L α θ S Y μ K : ℝ) (D s x : ℝ → ℝ) : 
   biomass_ac : ∀ a b, AbsolutelyContinuousOnInterval x a b
   balances : ∀ᵐ t, BalancesAt L α θ S Y μ K D s x t
 
-/-- **Mass-deficit balance.** In a periodic fractional Contois solution with positive
-`T,L,θ,S,Y,μ,K`,
-`0 < α < 1`, bounded positive periodic dilution and locally absolutely continuous periodic states
-satisfying the two balances almost everywhere, `z(t) = Y(S−s(t))−x(t)` satisfies the homogeneous
-relaxation equation `D_L^α z(t) = −θ^(1−α) D(t) z(t)` almost everywhere.
+/-- **Mass-deficit balance.** Let `T,L,θ,S,Y,μ,K` be positive and `0 < α < 1`. Suppose the
+`T`-periodic dilution obeys `0 < lo ≤ D(t) ≤ hi` for constants `lo, hi` and every `t`, and the
+locally absolutely continuous, `T`-periodic states satisfy the two Contois balances almost
+everywhere. Then `z(t) = Y(S−s(t))−x(t)` satisfies the homogeneous relaxation equation
+`D_L^α z(t) = −θ^(1−α) D(t) z(t)` almost everywhere.
 
 Sources: Elgindy, Al Nuwairan and Ching, arXiv:2508.01022, §4, (3)–(4). -/
 theorem IsPeriodicSolution.deficit_balance {T L α θ S Y μ K : ℝ} {D s x : ℝ → ℝ}
