@@ -1,6 +1,6 @@
 # Taylor data for a simple eigenpair
 
-On a complex Hilbert space $H$, let $A(t)$ be a family of compact self-adjoint operators for real $t$ near zero: each operator maps the unit ball into a set with compact closure and satisfies $A(t)^*=A(t)$. Consider an eigenpair branch $A(t)x(t)=\lambda(t)x(t)$ with $x(t)\ne0$, where $\lambda(0)\ne0$ is simple, meaning that its eigenspace is one-dimensional. Its Taylor data at zero consist of the coefficients in the convergent expansions
+Let $H$ be a complex Hilbert space. For real $t$ near $0$, let $A(t):H\to H$ be bounded and complex-linear, compact (the image of the unit ball has compact closure), and self-adjoint. Assume $A$ is real analytic at $0$ in the operator norm. Fix an eigenpair branch $A(t)x(t)=\lambda(t)x(t)$ with $x(t)\ne0$, and assume $\lambda(t)$ and $x(t)$ are real analytic at $0$, the latter in the Hilbert norm. Suppose $\lambda_0=\lambda(0)\ne0$ and $\ker(A(0)-\lambda_0 I)=\mathbb C x(0)$. The Taylor data are the coefficients of the convergent expansions
 
 $$
 A(t)=\sum_{k\ge0}t^k A_k,\qquad \lambda(t)=\sum_{k\ge0}t^k\lambda_k,\qquad x(t)=\sum_{k\ge0}t^k x_k.
