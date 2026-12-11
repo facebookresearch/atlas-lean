@@ -34,4 +34,4 @@ An analogous statement holds to the left of $t_0$, with $[t_0 - T, t_0]$ in plac
 
 ## Sources
 
-- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012; author's preliminary version, made available with the publisher's permission, <https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf>, Section 2.3, Theorem 2.5 (improved Picard–Lindelöf), (2.23)–(2.28), pp. 40–41 of that copy.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §2.3, Theorem 2.5, (2.23)–(2.29), pp. 40–41; the Picard map is (2.13), p. 36. The supremum in the error bound is over the solution interval in (2.27): this translates the proof's interval $[0,T_0]$ to $[t_0,t_0+T_0]$, rather than using the upper endpoint printed in (2.28).
