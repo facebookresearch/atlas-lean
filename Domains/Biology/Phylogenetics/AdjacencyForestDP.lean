@@ -169,13 +169,16 @@ structure Trace where
   leaves : List PairLabel
   breaks : ℕ
 
-/-- For natural gain and break costs, return `some` of the forest's cost exactly when the
-families are reconciled, every descent follows its gene/species events, non-break labels are
-pairwise distinct as unordered pairs, and the extant leaves cover the observed set. Otherwise
-return `none`. There is one gain per rooted tree (a break alone cannot root a tree). It is
-free for siblings, for two family roots, or for one family root when the other endpoint's
-parent is in a different species. Only paid gains and break leaves contribute to the cost.
-No relative duplication order across different trees is imposed.
+/-- For a forest of histories represented by `Descent` and natural gain and break costs,
+return `some` of its cost exactly when the families are reconciled, each history follows its
+gene/species events, non-break labels are pairwise distinct as unordered pairs, and the extant
+leaves cover the observed set. Otherwise return `none`. At a joint duplication, `Descent`
+uses a perfect matching of the two pairs of gene children: straight (first with first,
+second with second) or crossed (first with second, second with first).
+There is one gain per rooted tree (a break alone cannot root a tree). It is free for siblings,
+for two family roots, or for one family root when the other endpoint's parent is in a different
+species. Only paid gains and break leaves contribute to the cost. No relative duplication order
+across different trees is imposed.
 
 Sources: Bérard et al. (2012), §§2–3, doi:10.1093/bioinformatics/bts374. -/
 def forestCost? (i : GeneData) (gain brk : ℕ) (forest : List AdjacencyTree) : Option ℕ := do
@@ -241,12 +244,15 @@ a forbidden state. Finite costs count with natural gain and break weights.
 Sources: Bérard et al. (2012), §4.2, doi:10.1093/bioinformatics/bts374. -/
 abbrev Costs := ℕ∞ × ℕ∞
 
-/-- For gene vertices `x,y`, return `(c₀,c₁)` from the printed recurrence with natural gain
-and break costs and infinity for a forbidden state. Pairs are filled in postorder in each
-family. Equal species are required; different species or missing addresses return two
-infinities. At a double duplication the absent row takes the cheaper of the two serial
-orders; the present row also allows simultaneous duplication with either child matching.
-These are recurrence values, not minima asserted over the unrestricted forests.
+/-- A total table lookup on `GeneData` and two addresses `x,y`, with natural gain and break
+costs. Missing addresses or different species return `(⊤,⊤)`. In the setting of §4.2 there
+is one adjacency class and two restricted reconciled gene trees whose roots are in the same
+species, with one endpoint of each extant adjacency in each tree. For same-species vertices
+`x,y`, one from each tree, the result is the paper's `(c₀(x,y), c₁(x,y))` recurrence value;
+the function does not test the class hypotheses. It fills pairs in postorder, with infinity
+for a forbidden state. At a double duplication the absent row takes the cheaper serial order;
+the present row also allows simultaneous duplication with either child matching. These values
+are not asserted to minimize cost over unrestricted forests.
 
 Sources: Bérard et al. (2012), §4.2, Cases 1–6, doi:10.1093/bioinformatics/bts374. -/
 def decoCosts (i : GeneData) (gain brk : ℕ) (x y : GeneAddress) : ℕ∞ × ℕ∞ :=
