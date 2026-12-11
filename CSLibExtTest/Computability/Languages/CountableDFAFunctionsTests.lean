@@ -11,12 +11,12 @@ import CSLibExt.Computability.Languages.CountableDFAFunctions
 
 open scoped Computability
 
--- The constant-one function is Barak's default for strings that do not encode a DFA.
+-- The constant-one function is realized by an accepting one-state automaton.
 private theorem one_mem : (fun _ : List Bool => true) ∈ DFA.computableFunctions Bool := by
   let M : DFA Bool Unit := ⟨fun _ _ => (), (), Set.univ⟩
   exact ⟨Unit, inferInstance, M, Set.ext fun _ => iff_of_true trivial rfl⟩
 
--- In the book's surjection formulation, the enumeration is onto the functions, not the machines.
+-- The enumeration is onto the realized functions, not onto the machines.
 example : ∃ e : ℕ → DFA.computableFunctions Bool, Function.Surjective e :=
   (DFA.countable_computableFunctions Bool).exists_surjective ⟨_, one_mem⟩
 
