@@ -10,12 +10,14 @@ $$
 
 This midpoint convention is Bourgade–Lopatto–Zeitouni, equation (1.6). Erdős–Knowles–Yau–Yin (Section 7, equation (7.26)) and Erdős–Yau–Yin (Section 1, equation (1.3)) use $k/N$ in place of $(k - \tfrac{1}{2})/N$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Semicircle distribution defined by its density](../semicircle-real.md)
 - [Semicircle density](../semicircle-pdfreal.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Semicircle distribution defined by its density](../semicircle-real.md)
 - [Semicircle density](../semicircle-pdfreal.md)
