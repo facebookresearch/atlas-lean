@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Free
+import Mathlib.Order.Basic
 
 /-!
 # The CAMUS dynamic program on a constraint tree
@@ -26,33 +27,54 @@ Bioinformatics 42 (2026), btag245, §2, doi:10.1093/bioinformatics/btag245.
 
 namespace Phylogenetics.CAMUS
 
-private abbrev Path := List Bool
-private abbrev Arc := Path × Path
-private abbrev Plan := List Arc
-private abbrev Row := Option Arc × List Path
+local notation "Path" => List Bool
+local notation "Arc" => (Path × Path)
+local notation "Plan" => List Arc
+local notation "Row" => (Option Arc × List Path)
 
-private def nodes {α : Type*} (t : FreeMagma α) (v : Path) : List Path :=
+/-- Given a full binary tree and the address of its root, list the addresses of all its vertices
+in postorder (left subtree, right subtree, root).
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+§2.2 (bottom-up ordering). -/
+def nodes {α : Type*} (t : FreeMagma α) (v : Path) : List Path :=
   match t with
   | .of _ => [v]
   | .mul l r => nodes l (v ++ [false]) ++ nodes r (v ++ [true]) ++ [v]
 
-private def lookup {α : Type*} (t : FreeMagma α) : Path → Option (FreeMagma α)
+/-- Follow a path of left or right branches in a full binary tree; return no subtree if the path
+runs beyond a leaf.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Definition 3 (tree vertices); address representation derived here. -/
+def lookup {α : Type*} (t : FreeMagma α) : Path → Option (FreeMagma α)
   | [] => some t
   | b :: p => match t with
     | .of _ => none
     | .mul l r => lookup (if b then r else l) p
 
-private def lca : Path → Path → Path
+/-- The address of the lowest common ancestor of two vertices is the longest common prefix of
+their paths from the root.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Definition 2. -/
+def lca : Path → Path → Path
   | a :: u, b :: w => if a = b then a :: lca u w else []
   | _, _ => []
 
-private def joinOptional {α : Type*} : Option (FreeMagma α) → Option (FreeMagma α) →
+/-- Join two present branches under a new parent; if just one is present, suppress the unary
+parent; if neither is present, return no tree.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Definition 1 (suppressing unary nodes). -/
+def joinOptional {α : Type*} : Option (FreeMagma α) → Option (FreeMagma α) →
     Option (FreeMagma α)
   | some l, some r => some (.mul l r)
   | l, none => l
   | none, r => r
 
-private def regraft {α : Type*} (u w : Path) (moved : FreeMagma α) (v : Path)
+/-- In the subtree rooted at address `v`, delete the recipient subtree at `w`, insert a copy of
+`moved` as sibling above the donor subtree at `u`, and suppress unary nodes. For a switching,
+`moved` is the original subtree at `w` and `w` is not an ancestor of `u`.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Definitions 1 and 3. -/
+def regraft {α : Type*} (u w : Path) (moved : FreeMagma α) (v : Path)
     (t : FreeMagma α) : Option (FreeMagma α) :=
   if v = w then none else
     let rest := match t with
@@ -61,11 +83,19 @@ private def regraft {α : Type*} (u w : Path) (moved : FreeMagma α) (v : Path)
           (regraft u w moved (v ++ [true]) r)
     if v = u then joinOptional rest (some moved) else rest
 
-private def taxa {α : Type*} : FreeMagma α → List α
+/-- List the leaf labels of a full binary tree in left-to-right order, keeping multiplicities.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Definition 1; list representation derived here. -/
+def taxa {α : Type*} : FreeMagma α → List α
   | .of a => [a]
   | .mul l r => taxa l ++ taxa r
 
-private def shows {α : Type*} [DecidableEq α] (q : α × α × α × α) (t : FreeMagma α) : Bool :=
+/-- Test for a clade containing both of the first two labels and neither of the last two, or
+vice versa. For four distinct taxa of a distinctly leaf-labelled binary tree, this is the
+unrooted resolution `ab|cd`.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Definition 1. -/
+def shows {α : Type*} [DecidableEq α] (q : α × α × α × α) (t : FreeMagma α) : Bool :=
   let (a, b, c, d) := q
   let xs := taxa t
   let ab := xs.contains a && xs.contains b && !xs.contains c && !xs.contains d
@@ -90,12 +120,23 @@ def arcScore {α : Type*} [DecidableEq α] (t : FreeMagma α) (qs : List (α × 
     | none => 0
   | _, _ => 0
 
-private def arm (offCycle : Bool) (v : Path) : Path → List Path
+/-- Starting at tree vertex `v`, follow the branch directions to an attachment. Return one child
+address at each fork, then the endpoint: the opposite child if `offCycle` is true, the
+traversed child otherwise. The last traversed edge leads to the subdivision above the endpoint.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+equations (4)–(5) for the opposite-child choice; path traversal derived here. -/
+def arm (offCycle : Bool) (v : Path) : Path → List Path
   | [] => [v]
   | b :: p =>
     (v ++ [if offCycle then !b else b]) :: arm offCycle (v ++ [b]) p
 
-private def hanging (offCycle : Bool) (v u w : Path) : List Path :=
+/-- For a valid ordered arc above `(u,w)` with target `v`, list the endpoint and side-subtree
+addresses. The ordinary case follows both arms below `v`; a ghost donor at `v` follows only
+the recipient arm, beginning at `v`. For `offCycle = true`, take the sibling of each traversed
+edge; for `false`, take that edge’s underlying tree child instead.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+equations (4)–(5) for the off-cycle choice. -/
+def hanging (offCycle : Bool) (v u w : Path) : List Path :=
   let tailU := u.drop v.length
   let tailW := w.drop v.length
   match tailU, tailW with
@@ -103,7 +144,13 @@ private def hanging (offCycle : Bool) (v u w : Path) : List Path :=
   | b :: p, c :: q => arm offCycle (v ++ [b]) p ++ arm offCycle (v ++ [c]) q
   | _, [] => []
 
-private def rows (offCycle : Bool) (allNodes : List Path) (v : Path) : List Row :=
+/-- Given all vertex addresses of a rooted full binary tree, list its no-arc and one-arc
+transitions at an internal target `v`; a leaf has no transitions. Candidates have target `v`,
+nonroot endpoints, and no recipient ancestral to the donor. The Boolean selects the side
+subtrees as in `hanging`; the CAMUS recurrence uses `true`.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+§2.2, equations (2)–(5). -/
+def rows (offCycle : Bool) (allNodes : List Path) (v : Path) : List Row :=
   if !allNodes.contains (v ++ [false]) then [] else
     (none, [v ++ [false], v ++ [true]]) :: allNodes.flatMap fun u =>
       allNodes.filterMap fun w =>
@@ -111,34 +158,62 @@ private def rows (offCycle : Bool) (allNodes : List Path) (v : Path) : List Row 
           some (some (u, w), hanging offCycle v u w)
         else none
 
-private def weight (f : Arc → Nat) (es : Plan) : Nat := (es.map f).sum
+/-- Sum a natural-valued single-arc weight over a list of ordered non-tree arcs.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Lemma 1 and §2.2. -/
+def weight (f : Arc → Nat) (es : Plan) : Nat := (es.map f).sum
 
 private theorem weight_append (f : Arc → Nat) (a b : Plan) :
     weight f (a ++ b) = weight f a + weight f b := by simp [weight]
 
-private def pick (f : Arc → Nat) : List Plan → Plan
+/-- From a list of arc assignments and the empty assignment, choose one of maximal total
+natural-valued arc weight; break ties in favor of the later choice.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+§2.2, equations (2)–(3); tie convention derived here. -/
+def pick (f : Arc → Nat) : List Plan → Plan
   | [] => []
   | p :: ps =>
     let best := pick f ps
     if weight f best < weight f p then p else best
 
-private def products : List (List Plan) → List Plan
+/-- For an ordered forest of families of arc lists, enumerate every concatenation obtained by
+choosing one list from each family. An empty forest has the single empty assignment.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Theorem 1 (independence of hanging components); exhaustive enumeration derived here. -/
+def products : List (List Plan) → List Plan
   | [] => [[]]
   | ps :: sets => ps.flatMap fun p => (products sets).map (p ++ ·)
 
-private def combine (best : Path → Plan) (r : Row) : Plan :=
+/-- For a transition with optional new arc and ordered subtree roots, concatenate the arc, if
+present, and the chosen assignment for each subtree.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+§2.2 (backtracking). -/
+def combine (best : Path → Plan) (r : Row) : Plan :=
   r.1.toList ++ r.2.flatMap best
 
-private def expand (all : Path → List Plan) (r : Row) : List Plan :=
+/-- For a transition, enumerate the optional root arc followed by every joint choice from the
+subtree families.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Theorem 1 (case decomposition); exhaustive enumeration derived here. -/
+def expand (all : Path → List Plan) (r : Row) : List Plan :=
   (products (r.2.map all)).map (r.1.toList ++ ·)
 
-private def bestTable (f : Arc → Nat) (next : Path → List Row) : List Path → Path → Plan
+/-- Backtrack through a list of vertices in reverse postorder using the supplied transition
+rows. At each vertex choose the heaviest of the empty assignment and the combinations of
+earlier subtree optima; an absent vertex returns the empty assignment.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+§2.2, equations (2)–(5). -/
+def bestTable (f : Arc → Nat) (next : Path → List Row) : List Path → Path → Plan
   | [], _ => []
   | v :: vs, x =>
     let previous := bestTable f next vs
     if x = v then pick f ((next v).map (combine previous)) else previous x
 
-private def allTable (next : Path → List Row) : List Path → Path → List Plan
+/-- Enumerate, in reverse postorder, the empty assignment and every combination admitted by
+the supplied transition rows; an absent vertex has only the empty assignment.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
+Theorem 1 (recursive decomposition); exhaustive enumeration derived here. -/
+def allTable (next : Path → List Row) : List Path → Path → List Plan
   | [], _ => [[]]
   | v :: vs, x =>
     let previous := allTable next vs

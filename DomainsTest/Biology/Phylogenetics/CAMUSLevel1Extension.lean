@@ -33,4 +33,11 @@ set_option maxRecDepth 16384 in
 set_option maxHeartbeats 2000000 in
 example : ((optimize constraint [ac_bd]).map (arcScore constraint [ac_bd])).sum = 1 := by decide
 
+-- Mutate only the sign in the child selector; keep the taxa, switches, targets, and scores.
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 2000000 in
+example : (let vs := nodes constraint []
+    let f := arcScore constraint [ac_bd]
+    weight f (bestTable f (rows false vs) vs.reverse [])) = 2 := by decide
+
 end Phylogenetics.CAMUS.Test
