@@ -16,6 +16,7 @@ None.
 
 - [Hadamard's determinant inequality](../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md)
 - [Arithmetic–geometric mean inequality (equal weights)](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/weighted-am-gm-inequality/weighted-am-gm-inequality.md)
+- [Exponential bound for a power of the mean](exponential-bound-for-a-power-of-the-mean.md)
 
 ## Sources
 
