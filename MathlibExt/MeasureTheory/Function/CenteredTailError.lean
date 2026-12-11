@@ -80,9 +80,10 @@ $G_n(x)=\sup_{m\ge n}|f_m(x)-f_n(x)|$. If $\mu\{G_n>a\}$ tends to zero for each 
 $a>0$, then there is a measurable real function $g$ such that $f_n(x)\to g(x)$ almost
 everywhere. In particular it is the full sequence, not just a subsequence, that converges.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §10.2, Exercise 10.7, p. 87, https://bass.math.uconn.edu/. A measurable choice
-of the almost-everywhere limit is made explicit here. -/
+Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
+5.0, §10.2, Exercise 10.7, p. 87, https://bass.math.uconn.edu/. The hint on p. 433 first extracts
+a subsequence that is Cauchy almost everywhere and then controls the whole tail. The proof here
+instead bounds the set where every centered tail is bad. -/
 theorem exists_measurable_limit_of_centeredTailError {f : ℕ → X → ℝ} (hf : ∀ n, Measurable (f n))
     (h : ∀ a : ℝ, 0 < a → Tendsto (fun n ↦ μ {x | ENNReal.ofReal a < centeredTailError f n x})
       atTop (𝓝 0)) :
