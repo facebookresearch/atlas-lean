@@ -63,7 +63,7 @@ private theorem sevenClass {d : ℕ} (hd : 0 < d) (hd' : d ≤ 7) (b : ℕ) : Fo
 /-- **Universal diagonal forms with three unit coefficients.** For positive integer $d$,
 $x^2+y^2+z^2+dw^2$ represents every nonnegative integer precisely when $d\le7$.
 
-Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §15.11, Theorem 15.37 and Proposition 15.38, pp. 103–104. Natural coordinates are equivalent to integer coordinates for these forms; the converse for $d\ge8$ is derived here, since $7$ is not represented. -/
+Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §15.11, Theorem 15.37 and the paragraph immediately before Proposition 15.38, pp. 103–104 (integer coordinates and positive targets). -/
 public theorem universal_fourth_weight_iff {d : ℕ} (hd : 0 < d) :
     (∀ n : ℕ, ∃ x y z w : ℕ, x ^ 2 + y ^ 2 + z ^ 2 + d * w ^ 2 = n) ↔ d ≤ 7 := by
   constructor
@@ -81,8 +81,8 @@ public theorem universal_fourth_weight_iff {d : ℕ} (hd : 0 < d) :
     · obtain ⟨x,y,z,h⟩ := exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven n H
       exact ⟨x,y,z,0,by simpa using h⟩
 
-/-- **The first nonuniversal fourth weight.** The nonnegative values of
-$x^2+y^2+z^2+8w^2$ are exactly the integers not congruent to $7$ modulo $8$.
+/-- **The first nonuniversal fourth weight.** A nonnegative integer $n$ is represented by
+$x^2+y^2+z^2+8w^2$ with nonnegative integer coordinates if and only if $n\not\equiv 7\pmod{8}$.
 
 Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §15.11, Theorem 15.37 and Proposition 15.38, pp. 103–104. -/
 public theorem represented_fourth_weight_eight_iff (n : ℕ) :
