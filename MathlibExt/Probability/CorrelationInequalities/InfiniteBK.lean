@@ -118,6 +118,17 @@ theorem ibk_section_disjointOccurrence_subset (A B : Set (ConfigSpace E))
       simpa [ih_fill, heF] using heq
     · simp [ih_fill, heF]
 
+/-- Let `E` be countable with decidable equality and let `p : ℝ≥0` satisfy `p ≤ 1`. If an event
+`A` depends only on the coordinates in the finite set `F`, then its real Bernoulli product
+measure with parameter `p` equals the real Bernoulli product measure with the same parameter on
+`F` of its section `ih_section A F`. -/
+private theorem ibk_measureReal_eq_section {p : ℝ≥0} (hp : p ≤ 1)
+    {A : Set (ConfigSpace E)} (F : Finset E) (hA : DependsOn A (F : Set E)) :
+    (bernoulliProductMeasure (E := E) p hp).real A =
+      (bernoulliProductMeasure (E := F) p hp).real (ih_section A F) := by
+  conv_lhs => rw [ih_eq_cylinder_of_dependsOn F hA]
+  exact realProb_cylinder p hp F _
+
 omit [DecidableEq E] in
 /-- The **BK inequality** on a countable configuration space: for increasing events `A, B`
 depending only on the coordinates in a finite set `F`, `P_p(A □ B) ≤ P_p(A) * P_p(B)`. -/
@@ -130,51 +141,17 @@ theorem ibk_inequality_of_finite_dependsOn {p : ℝ≥0} (hp : p ≤ 1)
         (bernoulliProductMeasure (E := E) p hp).real B := by
   classical
   have hDOdep := ibk_disjointOccurrence_dependsOn hAdep hBdep
-  have hDOrw := ih_eq_cylinder_of_dependsOn F hDOdep
-  have hArw := ih_eq_cylinder_of_dependsOn F hAdep
-  have hBrw := ih_eq_cylinder_of_dependsOn F hBdep
-  have hDOprob :
-      (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B) =
-        (bernoulliProductMeasure (E := F) p hp).real
-          (ih_section (disjointOccurrence A B) F) := by
-    calc
-      (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B) =
-          (bernoulliProductMeasure (E := E) p hp).real
-            (MeasureTheory.cylinder F (ih_section (disjointOccurrence A B) F)) :=
-        congrArg (bernoulliProductMeasure (E := E) p hp).real hDOrw
-      _ = _ := realProb_cylinder p hp F _
-  have hAprob :
-      (bernoulliProductMeasure (E := E) p hp).real A =
-        (bernoulliProductMeasure (E := F) p hp).real (ih_section A F) := by
-    calc
-      (bernoulliProductMeasure (E := E) p hp).real A =
-          (bernoulliProductMeasure (E := E) p hp).real
-            (MeasureTheory.cylinder F (ih_section A F)) :=
-        congrArg (bernoulliProductMeasure (E := E) p hp).real hArw
-      _ = _ := realProb_cylinder p hp F _
-  have hBprob :
-      (bernoulliProductMeasure (E := E) p hp).real B =
-        (bernoulliProductMeasure (E := F) p hp).real (ih_section B F) := by
-    calc
-      (bernoulliProductMeasure (E := E) p hp).real B =
-          (bernoulliProductMeasure (E := E) p hp).real
-            (MeasureTheory.cylinder F (ih_section B F)) :=
-        congrArg (bernoulliProductMeasure (E := E) p hp).real hBrw
-      _ = _ := realProb_cylinder p hp F _
+  rw [ibk_measureReal_eq_section hp F hDOdep, ibk_measureReal_eq_section hp F hAdep,
+    ibk_measureReal_eq_section hp F hBdep]
   calc
-    (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B) =
+    (bernoulliProductMeasure (E := F) p hp).real (ih_section (disjointOccurrence A B) F) ≤
         (bernoulliProductMeasure (E := F) p hp).real
-          (ih_section (disjointOccurrence A B) F) := hDOprob
-    _ ≤ (bernoulliProductMeasure (E := F) p hp).real
           (disjointOccurrence (ih_section A F) (ih_section B F)) :=
       measureReal_mono (ibk_section_disjointOccurrence_subset A B F)
     _ ≤ (bernoulliProductMeasure (E := F) p hp).real (ih_section A F) *
           (bernoulliProductMeasure (E := F) p hp).real (ih_section B F) :=
       bk_inequality hp (ih_section_isIncreasing hAinc F)
         (ih_section_isIncreasing hBinc F)
-    _ = (bernoulliProductMeasure (E := E) p hp).real A *
-          (bernoulliProductMeasure (E := E) p hp).real B :=
-      (congrArg₂ (· * ·) hAprob hBprob).symm
 
 omit [DecidableEq E] in
 /-- The BK inequality for three increasing events depending on finitely many coordinates:
