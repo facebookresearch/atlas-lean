@@ -18,8 +18,8 @@ import Mathlib.Tactic.Linarith
 
 ## References
 
-* N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
-  Math 229 notes, p. 1 (counting theorem), p. 4 (Exercise 5).
+* K.-D. Crisman, *Number Theory: In Context and Interactive*, §21.1.2, Fact 21.1.5,
+  <https://math.gordon.edu/ntic/ntic2019/section-first-prime-pi.html>.
 -/
 
 namespace MetaMathlibExt
@@ -56,8 +56,8 @@ private lemma count_fermat (m : ℕ) : m+2 ≤ (Nat.fermatNumber m).primeCountin
 the prime of index $n$ is at most $2^{2^n}$. Equivalently the usual $n$th prime, counted from
 one, is at most $2^{2^{n-1}}$.
 
-Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
-counting theorem on p. 1 and the Fermat-number argument in Exercise 5, p. 4. -/
+Source: K.-D. Crisman, *Number Theory: In Context and Interactive*, §21.1.2, Fact 21.1.5 and its
+proof, <https://math.gordon.edu/ntic/ntic2019/section-first-prime-pi.html>. The index is shifted here so the first prime has index zero. -/
 public theorem nth_prime_le_two_pow_two_pow (n : ℕ) : Nat.nth Nat.Prime n ≤ 2^(2^n) := by
   cases n with
   | zero => simp [Nat.nth_prime_zero_eq_two]
@@ -74,8 +74,9 @@ public theorem nth_prime_le_two_pow_two_pow (n : ℕ) : Nat.nth Nat.Prime n ≤ 
 /-- **Double-logarithmic lower bound on prime counting.** For every integer $x>1$, strictly
 more than $\log_2(\log_2 x)$ primes are at most $x$.
 
-Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
-p. 1, theorem following Euclid’s proof; Exercise 5, p. 4. -/
+Source: K.-D. Crisman, *Number Theory: In Context and Interactive*, §21.1.2, Fact 21.1.5 and its
+proof, <https://math.gordon.edu/ntic/ntic2019/section-first-prime-pi.html>. The source's integer lower bound $\lfloor\log_2(\log_2 x)\rfloor+1$ is
+written here as the equivalent strict inequality. -/
 public theorem logb_logb_lt_primeCounting {x : ℕ} (hx : 1 < x) :
     Real.logb 2 (Real.logb 2 x) < x.primeCounting := by
   have hnext : x+1 ≤ Nat.nth Nat.Prime x.primeCounting :=
