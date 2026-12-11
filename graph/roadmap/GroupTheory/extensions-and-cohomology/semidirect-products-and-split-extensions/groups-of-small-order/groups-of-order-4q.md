@@ -39,4 +39,4 @@ Every group of order $4q$ is isomorphic to one of the groups listed for its case
 ## Sources
 
 - H. Dietrich, B. Eick and X. Pan, [*Groups whose orders factorise into at most four primes*](https://arxiv.org/pdf/2012.02933v3), J. Symbolic Comput. 108 (2022), 23–40; in the authors’ corrected arXiv copy, §2.1, Theorem 2.1(a), p. 2; §2.2, Theorem 2.2, Notation 2.3 and Table 1, p. 3; §3.4, p. 10 (specialize $p=2$, $q>3$).
-- K. Conrad, [*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Theorem 7.1, p. 12, and its proof, pp. 13–14, especially (7.2)–(7.4) and the concluding list on p. 14 (the explicit actions with the generators used here).
+- K. Conrad, [*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Theorem 7.1, p. 12, and proof, pp. 13–14, (7.2)–(7.4) and concluding paragraph.
