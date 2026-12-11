@@ -74,7 +74,10 @@ theorem unitBall_cap_volume_ratio_le {E : Type*} [NormedAddCommGroup E] [InnerPr
   rw [measureReal_union hdis (measurable_neg hmS)
     (measure_ne_top_of_subset (subset_union_left.trans hsub) hfin)
     (measure_ne_top_of_subset (subset_union_right.trans hsub) hfin)] at sumle
-  have hT : μ.real T = μ.real S := congrArg ENNReal.toReal (Measure.measure_preimage_neg μ S)
+  have hT : μ.real T = μ.real S := by
+    apply congrArg ENNReal.toReal
+    simpa [T, abs_inv, abs_pow] using
+      Measure.addHaar_preimage_smul μ (r := (-1 : ℝ)) (by norm_num) S
   have hSC : μ.real S = μ.real C := congrArg ENNReal.toReal (measure_preimage_add μ (h • u) C)
   have hB := Measure.addHaar_real_closedBall' μ (0 : E) (Real.sqrt_nonneg (1 - h ^ 2))
   have hV : 0 < μ.real (closedBall (0 : E) 1) :=
