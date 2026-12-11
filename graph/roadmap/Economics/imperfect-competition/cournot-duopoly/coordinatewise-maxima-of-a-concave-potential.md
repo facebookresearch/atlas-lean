@@ -1,6 +1,6 @@
 # Coordinatewise maxima of a concave potential
 
-Let finitely many players have nonempty convex strategy sets $S_i \subseteq \mathbb{R}$, with profile space $S = \prod_i S_i$. Each player maximizes a payoff $u_i \colon S \to \mathbb{R}$. Suppose $\Phi \colon S \to \mathbb{R}$ is concave on $S$, is the restriction to $S$ of a continuously differentiable function on an open set containing $S$, and is an exact potential for these payoffs: for every profile $x$, player $i$, and $y_i \in S_i$,
+Let finitely many players, whose indices have decidable equality, have nonempty convex strategy sets $S_i \subseteq \mathbb{R}$, with profile space $S = \prod_i S_i$. Each player maximizes a payoff $u_i \colon S \to \mathbb{R}$. Suppose $\Phi \colon S \to \mathbb{R}$ is concave on $S$, is the restriction to $S$ of a continuously differentiable function on an open set containing $S$, and is an exact potential for these payoffs: for every profile $x$, player $i$, and $y_i \in S_i$,
 
 $$
 u_i(y_i, x_{-i}) - u_i(x) = \Phi(y_i, x_{-i}) - \Phi(x),
@@ -8,12 +8,14 @@ $$
 
 where $(y_i, x_{-i})$ replaces just the $i$-th coordinate of $x$. Then a profile $x \in S$ is a pure Nash equilibrium if and only if $\Phi(x) \ge \Phi(y)$ for every $y \in S$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Exact potential](../../../GameTheory/noncooperative-games/potential-games/is-exact-potential.md) (with payoffs and potential negated for the cost convention).
 - [Pure Nash equilibrium](../../../GameTheory/noncooperative-games/potential-games/is-pure-nash.md) (with costs equal to negative payoffs).
 
-## Proof depends on
+Proof prerequisites:
 
 - [Optimality criterion for convex problems](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md), applied to $-\Phi$ on the product and on each coordinate slice.
 

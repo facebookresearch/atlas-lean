@@ -409,3 +409,7 @@ Epidemic models in which contact and transmission rates respond endogenously to 
 - [Simple periodic densities](is-simple-periodic.md)
 - [Poincaré–Bendixson-type alternative](tendsto-endemic-or-periodic-orbit.md)
 - [Global convergence for convex, narrow hysteresis loops](tendsto-endemic-of-has-convex-loops.md)
+- [Parameters of the activity-driven SIS epidemic under game-theoretic activation](activation-params.md)
+- [The closed-loop DBMF dynamics under game-theoretic activation](closed-loop-map.md)
+- [The always-active DBMF dynamics on a set of classes](always-active-map.md)
+- [Endemic prevalence of the always-active dynamics on a set of classes](endemic-prevalence.md)

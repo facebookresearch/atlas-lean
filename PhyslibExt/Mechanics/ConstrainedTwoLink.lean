@@ -219,54 +219,25 @@ noncomputable def vel₁ (l₁ q₁ w₁ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 noncomputable def vel₂ (l₁ l₂ q₁ q₂ w₁ w₂ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   vel₁ l₁ q₁ w₁ + (l₂ * w₂) • !₂[Real.cos q₂, Real.sin q₂]
 
+/-- Along a path `q` with `q' = w` at `t`, the tip `l (sin q, -cos q)` of a link of length `l` at
+the angle `q` has the velocity `l w (cos q, sin q)` at `t`. -/
+private lemma hasDerivAt_link {q : ℝ → ℝ} {w t : ℝ} (l : ℝ) (h : HasDerivAt q w t) :
+    HasDerivAt (fun s => l • !₂[Real.sin (q s), -Real.cos (q s)])
+      ((l * w) • !₂[Real.cos (q t), Real.sin (q t)]) t := by
+  have key := ((h.sin.const_mul l).smul_const !₂[(1 : ℝ), 0]).add
+    ((h.cos.const_mul (-l)).smul_const !₂[(0 : ℝ), 1])
+  convert key using 1
+  · funext s; ext i; fin_cases i <;> simp
+  · ext i; fin_cases i <;> simp <;> ring
+
 /-- Along an angle trajectory with `q₁' = w₁` and `q₂' = w₂` at `t`, the Cartesian positions have
 the velocities `vel₁` and `vel₂` at `t`. -/
 lemma hasDerivAt_pos {q₁ q₂ : ℝ → ℝ} {w₁ w₂ t : ℝ} (l₁ l₂ : ℝ) (h₁ : HasDerivAt q₁ w₁ t)
     (h₂ : HasDerivAt q₂ w₂ t) :
     HasDerivAt (fun s => pos₁ l₁ (q₁ s)) (vel₁ l₁ (q₁ t) w₁) t ∧
       HasDerivAt (fun s => pos₂ l₁ l₂ (q₁ s) (q₂ s)) (vel₂ l₁ l₂ (q₁ t) (q₂ t) w₁ w₂) t := by
-  have key₁ : HasDerivAt ((fun s => (l₁ * Real.sin (q₁ s)) • !₂[(1 : ℝ), (0 : ℝ)]) +
-      (fun s => ((-l₁) * Real.cos (q₁ s)) • !₂[(0 : ℝ), (1 : ℝ)]))
-      ((l₁ * (Real.cos (q₁ t) * w₁)) • !₂[(1 : ℝ), (0 : ℝ)] +
-        ((-l₁) * (-Real.sin (q₁ t) * w₁)) • !₂[(0 : ℝ), (1 : ℝ)]) t :=
-    ((h₁.sin.const_mul l₁).smul_const _).add ((h₁.cos.const_mul (-l₁)).smul_const _)
-  have funEq₁ : ∀ s, pos₁ l₁ (q₁ s) =
-      (l₁ * Real.sin (q₁ s)) • !₂[(1 : ℝ), (0 : ℝ)] +
-        ((-l₁) * Real.cos (q₁ s)) • !₂[(0 : ℝ), (1 : ℝ)] := by
-    intro s
-    ext i; fin_cases i <;> simp [pos₁]
-  have valEq₁ : vel₁ l₁ (q₁ t) w₁ =
-      (l₁ * (Real.cos (q₁ t) * w₁)) • !₂[(1 : ℝ), (0 : ℝ)] +
-        ((-l₁) * (-Real.sin (q₁ t) * w₁)) • !₂[(0 : ℝ), (1 : ℝ)] := by
-    ext i; fin_cases i <;> simp [vel₁] <;> ring
-  have hpos₁ : HasDerivAt (fun s => pos₁ l₁ (q₁ s)) (vel₁ l₁ (q₁ t) w₁) t := by
-    rw [valEq₁]
-    apply key₁.congr_of_eventuallyEq
-    apply Filter.Eventually.of_forall
-    intro s
-    exact funEq₁ s
-  have key₂ : HasDerivAt ((fun s => pos₁ l₁ (q₁ s)) +
-      ((fun s => (l₂ * Real.sin (q₂ s)) • !₂[(1 : ℝ), (0 : ℝ)]) +
-        (fun s => ((-l₂) * Real.cos (q₂ s)) • !₂[(0 : ℝ), (1 : ℝ)])))
-      (vel₁ l₁ (q₁ t) w₁ +
-        ((l₂ * (Real.cos (q₂ t) * w₂)) • !₂[(1 : ℝ), (0 : ℝ)] +
-          ((-l₂) * (-Real.sin (q₂ t) * w₂)) • !₂[(0 : ℝ), (1 : ℝ)])) t :=
-    hpos₁.add (((h₂.sin.const_mul l₂).smul_const _).add ((h₂.cos.const_mul (-l₂)).smul_const _))
-  have funEq₂ : ∀ s, pos₂ l₁ l₂ (q₁ s) (q₂ s) =
-      pos₁ l₁ (q₁ s) + ((l₂ * Real.sin (q₂ s)) • !₂[(1 : ℝ), (0 : ℝ)] +
-        ((-l₂) * Real.cos (q₂ s)) • !₂[(0 : ℝ), (1 : ℝ)]) := by
-    intro s
-    ext i; fin_cases i <;> simp [pos₂, pos₁]
-  have valEq₂ : vel₂ l₁ l₂ (q₁ t) (q₂ t) w₁ w₂ =
-      vel₁ l₁ (q₁ t) w₁ + ((l₂ * (Real.cos (q₂ t) * w₂)) • !₂[(1 : ℝ), (0 : ℝ)] +
-        ((-l₂) * (-Real.sin (q₂ t) * w₂)) • !₂[(0 : ℝ), (1 : ℝ)]) := by
-    ext i; fin_cases i <;> simp [vel₂, vel₁] <;> ring
-  refine ⟨hpos₁, ?_⟩
-  rw [valEq₂]
-  apply key₂.congr_of_eventuallyEq
-  apply Filter.Eventually.of_forall
-  intro s
-  exact funEq₂ s
+  have hpos₁ := hasDerivAt_link l₁ h₁
+  exact ⟨hpos₁, hpos₁.add (hasDerivAt_link l₂ h₂)⟩
 
 /-! ## C. Kinetic energy, potential energy and the Lagrangian -/
 
@@ -514,31 +485,10 @@ lemma angleJacobian_apply (l₁ l₂ : ℝ) (q w : ℝ × ℝ) :
 /-- `angleJacobian l₁ l₂ q` is the derivative of the angle-to-position map at `q`. -/
 lemma hasFDerivAt_posMap (l₁ l₂ : ℝ) (q : ℝ × ℝ) :
     HasFDerivAt (posMap l₁ l₂) (angleJacobian l₁ l₂ q) q := by
-  have e₁ : ∀ a b : ℝ, (!₂[a, b] : ℝ²) = a • !₂[(1 : ℝ), 0] + b • !₂[(0 : ℝ), 1] := by
-    intro a b; ext i; fin_cases i <;> simp
-  have hfst : HasFDerivAt (fun q : ℝ × ℝ => q.1) (ContinuousLinearMap.fst ℝ ℝ ℝ) q :=
-    hasFDerivAt_fst
-  have hsnd : HasFDerivAt (fun q : ℝ × ℝ => q.2) (ContinuousLinearMap.snd ℝ ℝ ℝ) q :=
-    hasFDerivAt_snd
-  have hs1 := (Real.hasDerivAt_sin q.1).comp_hasFDerivAt q hfst
-  have hc1 := (Real.hasDerivAt_cos q.1).comp_hasFDerivAt q hfst
-  have hs2 := (Real.hasDerivAt_sin q.2).comp_hasFDerivAt q hsnd
-  have hc2 := (Real.hasDerivAt_cos q.2).comp_hasFDerivAt q hsnd
-  have hp1 : HasFDerivAt (fun q : ℝ × ℝ => pos₁ l₁ q.1)
-      ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (l₁ • !₂[Real.cos q.1, Real.sin q.1])) q := by
-    have h := ((hs1.const_mul l₁).smul_const !₂[(1 : ℝ), 0]).add
-      ((hc1.const_mul (-l₁)).smul_const !₂[(0 : ℝ), 1])
-    convert h using 1
-    · funext x; simp only [pos₁, Function.comp]; ext i; fin_cases i <;> simp
-    · refine ContinuousLinearMap.ext fun w => ext_two ?_ ?_ <;> simp <;> ring
-  have hp2 : HasFDerivAt (fun q : ℝ × ℝ => l₂ • !₂[Real.sin q.2, -Real.cos q.2])
-      ((ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (l₂ • !₂[Real.cos q.2, Real.sin q.2])) q := by
-    have h := ((hs2.const_mul l₂).smul_const !₂[(1 : ℝ), 0]).add
-      ((hc2.const_mul (-l₂)).smul_const !₂[(0 : ℝ), 1])
-    convert h using 1
-    · funext x; simp only [Function.comp]; ext i; fin_cases i <;> simp
-    · refine ContinuousLinearMap.ext fun w => ext_two ?_ ?_ <;> simp <;> ring
-  exact hp1.prodMk (hp1.add hp2)
+  have hp1 := (hasDerivAt_link l₁ (hasDerivAt_id' q.1)).hasFDerivAt.comp q hasFDerivAt_fst
+  have hp2 := (hasDerivAt_link l₂ (hasDerivAt_id' q.2)).hasFDerivAt.comp q hasFDerivAt_snd
+  refine (hp1.prodMk (hp1.add hp2)).congr_fderiv (ContinuousLinearMap.ext fun w => ?_)
+  simp [angleJacobian]
 
 /-- Rank two at every configuration of the open chain, collinear links included: for positive
 lengths the constraint Jacobian at `posMap q`, whose rows are the two constraint gradients, has a

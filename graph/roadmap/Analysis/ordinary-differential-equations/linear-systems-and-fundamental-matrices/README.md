@@ -132,3 +132,12 @@
 ## Vanishing solutions of scalar linear differential equations
 
 - [Vanishing solutions of scalar linear equations](eq-zero-of-has-deriv-at-eq-mul.md)
+
+## Exponential decay of a weighted diffusion on a path with an absorbing end
+
+- [Flux of a weighted diffusion on a path](path-flux.md)
+
+## Scalar linear equations with a nonnegative forcing
+
+- [Nonnegative solutions of $y' = g y + h$ with a nonnegative forcing](nonneg-of-has-deriv-at-eq-mul-add-of-non.md)
+- [Positive solutions of $y' = g y + h$ with a nonnegative forcing](pos-of-has-deriv-at-eq-mul-add-of-nonneg.md)
