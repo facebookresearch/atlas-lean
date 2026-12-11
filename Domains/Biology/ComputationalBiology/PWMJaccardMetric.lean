@@ -18,7 +18,7 @@ The DNA alphabet is `Fin 4` in the order A, C, G, T; its complement is the invol
 `PWM.score` sums the entries of a real matrix along a word. We use `Alignment.Model.words` for
 its threshold language and `Alignment.wordMass` for the sum of product probabilities. For an
 aligned pair with positive union probability, zero distance means equality up to a null set,
-even if some letters never occur.
+even if some letters have probability zero (derived here).
 
 The optimized similarity is defined for arbitrary letter laws. With strand symmetry and full
 support its complement is the existing orbit distance. All integer translations and reflected
@@ -26,7 +26,7 @@ translations are included: a disjoint placement need not be worse than every ove
 
 Source: I. E. Vorontsov, I. V. Kulakovskiy and V. J. Makeev, “Jaccard index based similarity
 measure to compare transcription factor binding site models”, Algorithms for Molecular Biology
-8 (2013), 23, Algorithm and Appendix. We use the all-integer-shifts version of the alignment.
+8 (2013), 23, Algorithm and Appendix. The maximum over all integer shifts is derived here.
 -/
 
 @[expose] public section
@@ -36,7 +36,7 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-namespace Domains.Biology.Bioinformatics.PWMJaccardMetric
+namespace Domains.Biology.ComputationalBiology.PWMJaccardMetric
 
 open Cslib.Bioinformatics.Motifs.PWM Cslib.Bioinformatics.Motifs.PWM.Alignment
 open MeasureTheory MeasureTheory.Measure ProbabilityTheory Set TopologicalSpace
@@ -46,29 +46,11 @@ open scoped NNReal ENNReal symmDiff
 def letterLaw (p : Fin 4 → ℝ≥0) (hp : ∑ a, p a = 1) : PMF (Fin 4) :=
   PMF.ofFintype (fun a => (p a : ℝ≥0∞)) (by exact_mod_cast hp)
 
-/-- The probability of scoring at least `t` under the i.i.d. letter law (Vorontsov et al.). -/
+/-- The probability of scoring at least $t$ under the i.i.d. letter law (Vorontsov et al.). -/
 def thresholdPValue {w : ℕ} (p : PMF (Fin 4)) (W : Fin w → Fin 4 → ℝ) (t : ℝ) : ℝ :=
   wordMass p {u | t ≤ score W u}
 
-/-- Zero columns on either side preserve all score-event probabilities and all P-values under
-any i.i.d. law (Vorontsov et al., Appendix, Lemma 1). -/
-theorem padding_invariance {w : ℕ} (p : PMF (Fin 4)) (W : Fin w → Fin 4 → ℝ) (l r : ℕ) :
-    (∀ s : Set ℝ, wordMass p {u | score (pad l r W) u ∈ s} = wordMass p {u | score W u ∈ s}) ∧
-      ∀ t, thresholdPValue p (pad l r W) t = thresholdPValue p W t :=
-  ⟨wordMass_pad p l r W, fun t => wordMass_pad p l r W (Ici t)⟩
-
-/-- Equal A/T and C/G probabilities suffice for reverse complementation to preserve every
-score-event probability and every P-value (Vorontsov et al., Appendix, Lemma 2). -/
-theorem reverseComplement_invariance {w : ℕ} (p : PMF (Fin 4)) (hAT : p 0 = p 3)
-    (hCG : p 1 = p 2) (W : Fin w → Fin 4 → ℝ) :
-    (∀ s : Set ℝ, wordMass p {u | score (reverseComplement W) u ∈ s} =
-      wordMass p {u | score W u ∈ s}) ∧
-      ∀ t, thresholdPValue p (reverseComplement W) t = thresholdPValue p W t := by
-  have h (a : Fin 4) : p a.rev = p a := by
-    fin_cases a <;> first | exact hAT.symm | exact hCG.symm | exact hCG | exact hAT
-  exact ⟨wordMass_reverseComplement p h W, fun t => wordMass_reverseComplement p h W (Ici t)⟩
-
-/-- The two-sided i.i.d. sequence law with letter mass function `p` (Vorontsov et al.). -/
+/-- The two-sided i.i.d. sequence law with letter mass function $p$ (Vorontsov et al.). -/
 def sequenceLaw (p : PMF (Fin 4)) : Measure (ℤ → Fin 4) :=
   Measure.infinitePi fun _ => p.toMeasure
 
@@ -97,8 +79,8 @@ def alignedIndex (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4)) : ℝ :=
 /-- Fixed-alignment Jaccard distance is one minus the fixed similarity (Vorontsov et al.). -/
 def alignedDistance (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4)) : ℝ := 1 - alignedIndex p S T
 
-/-- Under any i.i.d. law the aligned distance is symmetric and nonnegative, using the
-zero-division convention on null unions (Vorontsov et al., fixed-alignment distance). -/
+/-- Under any i.i.d. law the aligned distance is symmetric and nonnegative (Vorontsov et al.).
+The null-union case with the zero-division convention is derived here. -/
 theorem aligned_symm_nonneg (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4)) :
     alignedDistance p S T = alignedDistance p T S ∧ 0 ≤ alignedDistance p S T := by
   constructor
@@ -111,7 +93,7 @@ theorem aligned_symm_nonneg (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4)) :
         (measureReal_mono (inter_subset_left.trans subset_union_left)))
 
 /-- For a positive union, aligned distance vanishes exactly when the symmetric difference is
-null. The i.i.d. law need not have full support (weighted Jaccard, Vorontsov et al.). -/
+null. The extension to letters of probability zero is derived here. -/
 theorem aligned_zero_iff (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4))
     (hu : 0 < (sequenceLaw p).real ((S : Set _) ∪ T)) :
     alignedDistance p S T = 0 ↔ (sequenceLaw p).real ((S : Set _) ∆ T) = 0 := by
@@ -126,7 +108,7 @@ theorem aligned_zero_iff (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4))
       (S.isOpen.inter T.isOpen).measurableSet, sub_eq_zero, eq_comm]
 
 /-- Three positive-mass aligned events satisfy the Jaccard triangle inequality for every
-letter law, including laws with impossible letters (Vorontsov et al., Appendix). -/
+letter law (Vorontsov et al., Appendix; the case of zero-probability letters is derived here). -/
 theorem aligned_triangle (p : PMF (Fin 4)) (S T U : Clopens (ℤ → Fin 4))
     (hS : 0 < (sequenceLaw p).real S) (hT : 0 < (sequenceLaw p).real T)
     (hU : 0 < (sequenceLaw p).real U) :
@@ -173,29 +155,20 @@ theorem aligned_padding (p : PMF (Fin 4)) (M N : Model) (l r s : ℕ) :
     (shift_mass p l _ ((cylinder M).isOpen.union (cylinder N).isOpen).measurableSet)
 
 /-- Supremum of the aligned intersection-to-union ratio over all integer shifts and both
-orientations of the second model (all-shifts version of Vorontsov et al.). -/
+orientations of the second model (all-shifts extension of Vorontsov et al., derived here). -/
 def bestIndex (p : PMF (Fin 4)) (M N : Model) : ℝ :=
   ⨆ g : DihedralGroup 0, alignedIndex p (cylinder M) (place g (cylinder N))
 
-private theorem index_eq_one_sub_dist (B : Background) (M N : Model) (g : DihedralGroup 0) :
+/-- For a full-support strand-symmetric law, fixed-alignment similarity $J$ and the distance
+$d$ between the aligned events satisfy $J = 1-d$. -/
+theorem index_eq_one_sub_dist (B : Background) (M N : Model) (g : DihedralGroup 0) :
     alignedIndex B.law (cylinder M) (place g (cylinder N)) =
       1 - dist (M.event B) (alignment B g (N.event B)) := by
   change _ = 1 - (1 - alignedIndex B.law (cylinder M) (place g (cylinder N)))
   ring
 
-/-- With a positive strand-symmetric law, disjoint aligned windows have Jaccard similarity
-`pq/(p+q-pq)`, where `p,q` are the unshifted P-values (Vorontsov et al., all shifts). -/
-theorem alignedIndex_disjoint (B : Background) (M N : Model) (g : DihedralGroup 0)
-    (hd : Disjoint (sites M 1) (sites N g)) :
-    alignedIndex B.law (cylinder M) (place g (cylinder N)) =
-      let p := thresholdPValue B.law M.matrix M.threshold
-      let q := thresholdPValue B.law N.matrix N.threshold
-      p * q / (p + q - p * q) := by
-  rw [index_eq_one_sub_dist, disjoint_distance B M N g hd]
-  exact sub_sub_cancel 1 _
-
-/-- For positive strand-symmetric letter masses and nonempty threshold languages the optimized
-orbit distance is `1 - bestIndex` (all-shifts version of Vorontsov et al.). -/
+/-- Under a positive strand-symmetric law, the orbit distance of nonempty threshold languages
+is $1-J_{\max}$, where $J_{\max}$ is the best similarity over all shifts (derived here). -/
 theorem one_sub_bestIndex (B : Background) (M N : Model) :
     1 - bestIndex B.law M N = distance B M N := by
   unfold bestIndex
@@ -204,7 +177,7 @@ theorem one_sub_bestIndex (B : Background) (M N : Model) :
 
 /-- On nonempty models under a positive strand-symmetric law, one minus the all-shifts
 similarity is a pseudometric; zero means word-set equality after padding and an optional
-reverse complement (Vorontsov et al., Appendix, with all integer shifts). -/
+reverse complement (Vorontsov et al., Appendix; the all-shifts formulation is derived here). -/
 theorem allShifts_metric (B : Background) :
     (∀ M : Model, 1 - bestIndex B.law M M = 0) ∧
     (∀ M N : Model, 1 - bestIndex B.law M N = 1 - bestIndex B.law N M) ∧
@@ -216,15 +189,15 @@ theorem allShifts_metric (B : Background) :
   obtain ⟨⟨h₀, hc, ht⟩, _⟩ := bindingModels_metric B
   exact ⟨h₀, hc, ht, distance_zero_iff_padded_words B⟩
 
-/-- PWM-threshold pairs whose accepted words have the prescribed tail probability under `B`
+/-- PWM-threshold pairs whose accepted words have the prescribed tail probability under $B$
 (Vorontsov et al., Algorithm). -/
 def modelsAtLevel (B : Background) (q : ℝ) : Set (Models B) :=
   {M | thresholdPValue B.law M.matrix M.threshold = q}
 
 /-- For nonempty threshold languages at a fixed P-value under a full-support i.i.d. law with
-`p(A) = p(T)` and `p(C) = p(G)`, the quotient distance is one minus the best all-shifts similarity.
+$p(A) = p(T)$ and $p(C) = p(G)$, the quotient distance is one minus the best all-shifts similarity.
 Classes coincide exactly when the word sets agree after padding and an optional reverse complement
-(Vorontsov et al., Appendix, with all integer shifts). -/
+(Vorontsov et al., Appendix; the all-shifts formulation is derived here). -/
 theorem fixedLevel_quotient (B : Background) (q : ℝ) (M N : modelsAtLevel B q) :
     dist (SeparationQuotient.mk M) (SeparationQuotient.mk N) = 1 - bestIndex B.law M.val N.val ∧
     (SeparationQuotient.mk M = SeparationQuotient.mk N ↔ ∃ (flip : Bool) (l r l' r' : ℕ),
@@ -244,9 +217,8 @@ private theorem rotate_mass (p : PMF (Fin 4)) (M : Model) (k : ℤ) :
     (sequenceLaw p).real (place (.r k) (cylinder M)) = thresholdPValue p M.matrix M.threshold :=
   (shift_mass p k _ (cylinder M).isOpen.measurableSet).trans (cylinder_mass p M)
 
-/-- For disjoint forward windows under *any* i.i.d. law, the aligned similarity is `ab/(a+b-ab)`
-for the two tail probabilities. For a reverse-strand comparison, take the second matrix in its
-reverse-complemented orientation before applying the formula (Vorontsov et al., all shifts). -/
+/-- For disjoint forward windows under *any* i.i.d. law, the aligned similarity is $ab/(a+b-ab)$
+for the two tail probabilities $a$ and $b$ (Vorontsov et al., all shifts). -/
 theorem disjoint_shift_index (p : PMF (Fin 4)) (M N : Model) (k : ℤ)
     (hd : Disjoint (sites M 1) (sites N (.r k))) :
     alignedIndex p (cylinder M) (place (.r k) (cylinder N)) =
@@ -344,7 +316,7 @@ private theorem candidate_represents (p : PMF (Fin 4)) (M N : Model) (g : Dihedr
 
 /-- For any i.i.d. letter law, the supremum over all integer shifts and both orientations is
 attained in the finite set `candidates`, taking zero similarity for a null union. No strand
-symmetry or full support is needed (all-shifts version of Vorontsov et al.). -/
+symmetry or full support is needed (all-shifts maximum derived here). -/
 theorem bestIndex_attained (p : PMF (Fin 4)) (M N : Model) :
     ∃ g ∈ candidates M N, alignedIndex p (cylinder M) (place g (cylinder N)) =
       bestIndex p M N := by
@@ -368,7 +340,7 @@ private theorem ratio_bound (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4))
 /-- Suppose the first model and the reverse complement of the second are nested at the origin,
 with positive first mass. If the smaller-to-larger marginal mass ratio is at least as high on
 the reverse strand as on the forward strand, that reverse-strand ratio is the all-shifts
-similarity. No strand symmetry is assumed (Vorontsov et al., Jaccard index). -/
+similarity. This all-shifts result without strand symmetry is derived here. -/
 theorem bestIndex_of_nested_reverse (p : PMF (Fin 4)) (M N : Model)
     (hn : cylinder M ≤ cylinder N.reverseComplement ∨ cylinder N.reverseComplement ≤ cylinder M)
     (ha : 0 < thresholdPValue p M.matrix M.threshold) :
@@ -459,9 +431,9 @@ private def skew : PMF (Fin 4) := PMF.ofFintype
     rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => by split_ifs <;> norm_num)]
     norm_num [Fin.sum_univ_four])
 
-/-- With A of probability `7/10` and C,G,T each of probability `1/10`, the models accepting
-AA or AC, and TT, have all-shifts distances `1/8` and `1/2` in opposite orders. This is the
-strand-asymmetry counterexample to the unqualified metric claim of Vorontsov et al. -/
+/-- With A of probability $7/10$ and C, G, T each of probability $1/10$, the models accepting
+AA or AC, and TT, have all-shifts distances $1/8$ and $1/2$ in opposite orders. This example
+without strand symmetry is derived here. -/
 theorem strand_asymmetry_example : ∃ (p : PMF (Fin 4)) (M N : Model),
     (∀ a, (p a).toReal = if a = 0 then 7 / 10 else 1 / 10) ∧
     (∀ x : ℤ → Fin 4, x ∈ cylinder M ↔ x 0 = 0 ∧ (x 1 = 0 ∨ x 1 = 1)) ∧
@@ -512,4 +484,4 @@ theorem strand_asymmetry_example : ∃ (p : PMF (Fin 4)) (M N : Model),
     rw [h (by norm_num)]
     norm_num
 
-end Domains.Biology.Bioinformatics.PWMJaccardMetric
+end Domains.Biology.ComputationalBiology.PWMJaccardMetric

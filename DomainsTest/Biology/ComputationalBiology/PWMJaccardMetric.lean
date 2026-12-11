@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.PWMJaccardMetric
+public import Domains.Biology.ComputationalBiology.PWMJaccardMetric
 
 /-! # Boundary checks for threshold probabilities and aligned PWM distances -/
 
@@ -17,15 +17,16 @@ public import Domains.Biology.Bioinformatics.PWMJaccardMetric
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.PWMJaccardMetric
+namespace DomainsTest.Biology.ComputationalBiology.PWMJaccardMetric
 
-open Domains.Biology.Bioinformatics.PWMJaccardMetric
+open Domains.Biology.ComputationalBiology.PWMJaccardMetric
 open Cslib.Bioinformatics.Motifs.PWM Cslib.Bioinformatics.Motifs.PWM.Alignment
 
 -- The zero-width word has mass one and score zero, even after adding five zero columns.
 example (p : PMF (Fin 4)) (W : Fin 0 → Fin 4 → ℝ) : thresholdPValue p (pad 2 3 W) 0 = 1 := by
-  rw [(padding_invariance p W 2 3).2]
-  simp [thresholdPValue, wordMass, score, bgLik]
+  calc
+    thresholdPValue p (pad 2 3 W) 0 = thresholdPValue p W 0 := wordMass_pad p 2 3 W (Set.Ici 0)
+    _ = 1 := by simp [thresholdPValue, wordMass, score, bgLik]
 
 private abbrev baseModel (a : Fin 4) : Model where
   width := 1
@@ -94,7 +95,8 @@ example : bestIndex uniform.law (baseModel 0) (baseModel 1) = 1 / 7 := by
       have hj' : j.val = 0 := Nat.lt_one_iff.mp j.isLt
       change (0 : ℤ) + i.val = z at hi
       exact hg (by simpa [hi', hj'] using hj.trans hi.symm)
-    rw [show J g = _ from alignedIndex_disjoint uniform M N g hd]
+    rw [show J g = _ from index_eq_one_sub_dist uniform M N g, disjoint_distance uniform M N g hd,
+      sub_sub_cancel]
     let v := fun a : Fin 4 => thresholdPValue uniform.law (baseModel a).matrix 1
     change v 0 * v 1 / (v 0 + v 1 - v 0 * v 1) = _
     have hv (a : Fin 4) : v a = (uniform.law a).toReal := base_tail _ a
@@ -125,4 +127,4 @@ example : bestIndex uniform.law (baseModel 0) (baseModel 1) = 1 / 7 := by
   apply (ciSup_le upper).antisymm
   exact le_ciSup_of_le ⟨_, Set.forall_mem_range.mpr upper⟩ (.r 1) (disj _ (by decide)).ge
 
-end DomainsTest.Biology.Bioinformatics.PWMJaccardMetric
+end DomainsTest.Biology.ComputationalBiology.PWMJaccardMetric
