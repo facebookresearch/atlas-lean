@@ -11,6 +11,8 @@ module
 public import MathlibExt.Analysis.ODE.PlanarFloquet
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -110,10 +112,12 @@ theorem normalized_orbit {r : Rates} {p q : ℝ → ℝ × ℝ} (hp : r.IsOrbit 
   fin_cases i
   · apply ((hq t).1.fun_div (hp t).1 hu).congr_deriv
     simp [Rates.normalizedField, Rates.scale, hu, hv]
-    field_simp <;> ring
+    field_simp
+    ring
   · apply ((hq t).2.fun_div (hp t).2 hv).congr_deriv
     simp [Rates.normalizedField, Rates.scale, hu, hv]
-    field_simp <;> ring
+    field_simp
+    ring
 
 /-- For scales `b=(βs,β₁,β₂,βm)`, elasticities `e=(sx,gx,gy,my)`, and relative velocities
 `a=βs-β₁, c=β₂-βm`, the moduli derivatives in scale order are
@@ -129,7 +133,7 @@ def moduliField (b e : Fin 4 → ℝ) : Fin 4 → ℝ :=
 private theorem linear_pair (L : ℝ × ℝ →L[ℝ] ℝ) (x y : ℝ) :
     L (x, y) = x * L (1, 0) + y * L (0, 1) := by
   rw [show (x, y) = x • ((1, 0) : ℝ × ℝ) + y • (0, 1) by ext <;> simp]
-  simp
+  simp only [map_add, map_smul, smul_eq_mul]
 
 /-- Along an orbit `p` of (17), suppose the reference densities are positive, the rates are
 nonzero and differentiable at `p(t)`. The derivatives of the four scale ratios at `t` are the
@@ -151,34 +155,47 @@ theorem scale_hasDerivAt {r : Rates} {p : ℝ → ℝ × ℝ} (hp : r.IsOrbit p)
   fin_cases i
   · apply (dS.fun_div du hu).congr_deriv
     dsimp [moduliField, Rates.scale, Rates.elasticity, Function.comp_def]
-    field_simp <;> ring
+    field_simp
   · apply (dG.fun_div du hu).congr_deriv
     dsimp [moduliField, Rates.scale, Rates.elasticity, Function.comp_def]
     rw [linear_pair]
-    field_simp <;> ring
+    field_simp
+    ring
   · apply (dG.fun_div dv hv).congr_deriv
     dsimp [moduliField, Rates.scale, Rates.elasticity, Function.comp_def]
     rw [linear_pair]
-    field_simp <;> ring
+    field_simp
+    ring
   · apply (dM.fun_div dv hv).congr_deriv
     dsimp [moduliField, Rates.scale, Rates.elasticity, Function.comp_def]
-    field_simp <;> ring
+    field_simp
 
-/-- If there is no `T`-periodic solution of the moduli equations for given elasticities `e`,
-there is no `T`-periodic orbit realizing `e` with positive densities and differentiable, nonzero
-reference rates everywhere. The necessity works for any period, not just the least one.
+/-- If the moduli flow for `e` has no `T`-periodic solution with a prey or predator gain–loss
+imbalance at some time, no nonconstant `T`-periodic orbit realizes `e` with positive densities and
+nonzero differentiable rates everywhere. Excluding only these solutions suffices: balanced constant
+scales solve the moduli equations for any elasticities but yield no cycling population.
 
-Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; the stronger period form follows here. -/
+Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; the imbalance refinement is derived here. -/
 theorem no_orbit_of_no_periodic_scales {T : ℝ} {e : ℝ → Fin 4 → ℝ}
     (h : ¬ ∃ b : ℝ → Fin 4 → ℝ, Function.Periodic b T ∧
-      ∀ t, HasDerivAt b (moduliField (b t) (e t)) t) :
+      (∀ t, HasDerivAt b (moduliField (b t) (e t)) t) ∧
+      ∃ t, b t 0 ≠ b t 1 ∨ b t 2 ≠ b t 3) :
     ¬ ∃ (r : Rates) (p : ℝ → ℝ × ℝ), r.IsOrbit p ∧ Function.Periodic p T ∧
-      ∀ t, r.Admissible (p t) ∧ r.Regular (p t) ∧ r.elasticity (p t) = e t := by
-  rintro ⟨r, p, hp, hT, hr⟩
+      (∃ t, p t ≠ p 0) ∧ ∀ t, r.Admissible (p t) ∧ r.Regular (p t) ∧ r.elasticity (p t) = e t := by
+  rintro ⟨r, p, hp, hT, ⟨s, hs⟩, hr⟩
   apply h
-  refine ⟨_, fun t ↦ congrArg r.scale (hT t), fun t ↦ ?_⟩
-  rw [← (hr t).2.2]
-  exact scale_hasDerivAt hp t (hr t).1 (hr t).2.1
+  refine ⟨fun t ↦ r.scale (p t), fun t ↦ congrArg r.scale (hT t), fun t ↦ ?_, ?_⟩
+  · rw [← (hr t).2.2]
+    exact scale_hasDerivAt hp t (hr t).1 (hr t).2.1
+  · by_contra! hall
+    have hz (t : ℝ) : HasDerivAt p 0 t := by
+      obtain ⟨hx, hy⟩ := hall t
+      have hu := (hr t).1.prey_pos.ne'
+      have hv := (hr t).1.predator_pos.ne'
+      simp [Rates.scale, hu, hv] at hx hy
+      simpa [hx, hy] using (hp t).1.prodMk (hp t).2
+    exact hs (is_const_of_deriv_eq_zero (fun t ↦ (hz t).differentiableAt)
+      (fun t ↦ (hz t).deriv) s 0)
 
 /-- The linearization of the normalized field at unit densities has diagonal entries
 `βs(sx-1)-β₁(gx-1), β₂(gy-1)-βm(my-1)` and off-diagonal entries `-β₁ gy, β₂ gx`.
@@ -223,7 +240,7 @@ theorem normalizedField_direction {r : Rates} {p : ℝ × ℝ}
 /-- For positive-density orbits the relative phase velocity is `(βs-β₁, β₂-βm)`, namely
 `(u'/u,v'/v)` by (17). This definition takes the four scales in the model's order.
 
-Sources: Kuehn and Gross, arXiv:1105.3662, §2.2 and (17)–(20); relative phase coordinates derived here. -/
+Sources: Kuehn and Gross, arXiv:1105.3662, §2.2 and (17)–(20); phase coordinates derived here. -/
 def phaseVelocity (b : Fin 4 → ℝ) : Fin 2 → ℝ := ![b 0 - b 1, b 2 - b 3]
 
 /-- Let a positive reference orbit solve (17), have differentiable and nonzero rates along it,

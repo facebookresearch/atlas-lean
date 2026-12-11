@@ -41,7 +41,8 @@ theorem exists_fundamental_charpoly {A : ℝ → Matrix (Fin 2) (Fin 2) ℝ}
       (Φ T).charpoly = (X - 1) * (X - C (Real.exp (∫ t in 0..T, (A t).trace))) := by
   obtain ⟨Φ, h0, hΦ, _, hsol⟩ := fundamental_matrix_linear_system A 0 hA
   obtain ⟨x, _, _, hx, hu⟩ := hsol (v 0)
-  have hfix : (Φ T).mulVec (v 0) = v 0 := (hx T).symm.trans ((congrFun (hu v rfl hv) T).symm.trans hr)
+  have hfix : (Φ T).mulVec (v 0) = v 0 :=
+    (hx T).symm.trans ((congrFun (hu v rfl hv) T).symm.trans hr)
   have hroot : (Φ T).charpoly.eval 1 = 0 := by
     rw [Matrix.eval_charpoly, map_one, ← Matrix.exists_mulVec_eq_zero_iff]
     exact ⟨v 0, hn, by simp [Matrix.sub_mulVec, hfix]⟩
