@@ -61,11 +61,9 @@ theorem distance_add_const {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (x y :
     distance s hs (fun i => x i + a) (fun i => y i + b) = distance s hs x y := by
   apply le_antisymm <;> apply (distance_le_iff hs).2 <;> intro i hi j hj
   · have h := (distance_le_iff hs).1 (le_refl (distance s hs x y)) i hi j hj
-    dsimp at *
     linarith
   · have h := (distance_le_iff hs).1
       (le_refl (distance s hs (fun i => x i + a) (fun i => y i + b))) i hi j hj
-    dsimp at *
     linarith
 
 /-- For two subsets `a` and `b` of a finite set of Euclidean coordinates, the contrast
@@ -82,7 +80,10 @@ theorem sum_sub_sum_le {E : Type*} [Fintype E] [DecidableEq E] (a b : Finset E) 
     by_cases ha : e ∈ a <;> by_cases hb : e ∈ b <;> simp [c, ha, hb]
   have hd : ∑ e, c e * v e = ∑ e ∈ a, v e - ∑ e ∈ b, v e := by
     simp [c, sub_mul, Finset.sum_sub_distrib, ite_mul, Finset.sum_ite_mem]
-  have hc : ∑ e, c e ^ 2 = ((a \ b ∪ (b \ a)).card : ℝ) := by simp [he, Finset.sum_ite_mem]
+  have hc : ∑ e, c e ^ 2 = ((a \ b ∪ (b \ a)).card : ℝ) := by
+    simp_rw [he]
+    generalize a \ b ∪ (b \ a) = t
+    simp
   simpa only [hd, hc] using Real.sum_mul_le_sqrt_mul_sqrt Finset.univ c v
 
 end TropicalProjective
