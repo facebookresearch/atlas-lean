@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Dynamics.ReplicatorLotkaVolterra
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -37,7 +38,16 @@ variable {n : ℕ}
 with `n` coordinates, the Lotka–Volterra velocity has entries `xᵢ (rᵢ + (Ax)ᵢ − xᵢ)`.
 Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, equation (1). -/
 def velocity (A : Matrix (Fin n) (Fin n) ℝ) (r x : Fin n → ℝ) : Fin n → ℝ :=
-  fun i => x i * (r i + (A *ᵥ x) i - x i)
+  MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra.lvField r (A - 1) x
+
+/-- For any real interaction matrix `A`, growth vector `r`, abundance vector `x` and
+coordinate `i`, the generalized field with interaction `A − I` has velocity
+`xᵢ (rᵢ + (Ax)ᵢ − xᵢ)`.
+Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, equation (1). -/
+theorem velocity_apply (A : Matrix (Fin n) (Fin n) ℝ) (r x : Fin n → ℝ) (i : Fin n) :
+    velocity A r x i = x i * (r i + (A *ᵥ x) i - x i) := by
+  change x i * (r i + ((A - 1) *ᵥ x) i) = _
+  rw [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply, add_sub_assoc]
 
 /-- For real `A`, `r` and `x` of dimension `n`, a non-invasible equilibrium has `xᵢ ≥ 0`,
 nonnegative slack `wᵢ = xᵢ − (rᵢ + (Ax)ᵢ)` and `xᵢ wᵢ = 0` at every coordinate.
@@ -72,8 +82,8 @@ Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, equations (1)–(
 theorem IsEquilibrium.velocity_eq_zero {A : Matrix (Fin n) (Fin n) ℝ} {r x : Fin n → ℝ}
     (h : IsEquilibrium A r x) : velocity A r x = 0 := by
   funext i
-  change x i * (r i + (A *ᵥ x) i - x i) = 0
-  rw [← neg_sub (x i), mul_neg, (h i).2.2, neg_zero]
+  change velocity A r x i = 0
+  rw [velocity_apply, ← neg_sub (x i), mul_neg, (h i).2.2, neg_zero]
 
 /-- For every finite real interaction matrix `A` of Euclidean operator norm strictly below one
 and every real growth vector `r`, the non-invasible equilibrium exists and is unique.
