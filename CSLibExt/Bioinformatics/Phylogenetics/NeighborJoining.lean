@@ -993,6 +993,13 @@ private lemma treeD_union {X : Type*} [Fintype X] [DecidableEq X] {E : Type*} [F
   unfold treeD
   linear_combination (1 / 4 : ℝ) * hs
 
+/-- Every cluster of a partition `S` into sides of a split system `A` is nonempty. -/
+private lemma IsPart.nonempty {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
+    {A : E → Finset X} (hA : SplitSys A) {S : Finset (Finset X)} (hS : IsPart A S) :
+    ∀ s ∈ S, s.Nonempty := fun s hs => by
+  obtain ⟨e, he⟩ := hS.side s hs
+  exact he ▸ hA.ne e
+
 universe u in
 /-- The reduction of a split system to a partition `S` into sides: the splits cutting no
 cluster, read on the clusters, form a split system of the same kind on the clusters, and the
@@ -1007,9 +1014,7 @@ private lemma reduce {X : Type*} [Fintype X] [DecidableEq X] {E : Type u} [Finty
       ∀ s t : {s // s ∈ S}, treeD A w s t =
         (1 / 2) * ∑ e, w (g e) * (if (s ∈ A' e ↔ t ∈ A' e) then 0 else 1) := by
   classical
-  have hSne : ∀ s ∈ S, s.Nonempty := fun s hs => by
-    obtain ⟨e, he⟩ := hS.side s hs
-    exact he ▸ hA.ne e
+  have hSne := hS.nonempty hA
   have hAc : ∀ e, (univ \ A e).Nonempty := fun e => by
     obtain ⟨e', h⟩ := hA.compl e
     rw [← h]
@@ -1359,40 +1364,35 @@ private lemma eq_of_cpt_union {X : Type*} [Fintype X] [DecidableEq X] {B a b : F
       · exact absurd hzB (Finset.mem_sdiff.mp (hbB h')).2
     · exact fun h' => haB h'
 
+/-- After joining the clusters `a` and `b` of `S`, a cluster is either `a ∪ b` or a cluster of
+`S` other than `a` and `b`. -/
+private lemma mem_joined_iff {X : Type*} [DecidableEq X] {S : Finset (Finset X)}
+    {a b t : Finset X} :
+    t ∈ insert (a ∪ b) ((S.erase a).erase b) ↔ t = a ∪ b ∨ (t ∈ S ∧ t ≠ a ∧ t ≠ b) := by
+  simp only [Finset.mem_insert, Finset.mem_erase]
+  tauto
+
 /-- Joining two clusters whose union is a side preserves the invariant. -/
 private lemma inv_join {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
     {A : E → Finset X} (hA : SplitSys A) {S : Finset (Finset X)} {C : Finset (Finset X)}
     (hI : Inv A S C) (h4 : 4 ≤ S.card) {a b : Finset X} (ha : a ∈ S) (hb : b ∈ S)
     (hab : a ≠ b) {eU : E} (heU : A eU = a ∪ b) :
     Inv A (insert (a ∪ b) ((S.erase a).erase b)) (insert (a ∪ b) C) := by
-  have hSne : ∀ s ∈ S, s.Nonempty := fun s hs => by
-    obtain ⟨e, he⟩ := hI.part.side s hs
-    exact he ▸ hA.ne e
+  have hSne := hI.part.nonempty hA
   have hdab := hI.part.disj a ha b hb hab
   have hane := hSne a ha
   have hbne := hSne b hb
-  have hmem : ∀ t, t ∈ insert (a ∪ b) ((S.erase a).erase b) ↔
-      t = a ∪ b ∨ (t ∈ S ∧ t ≠ a ∧ t ≠ b) := by
-    intro t
-    simp only [Finset.mem_insert, Finset.mem_erase]
-    tauto
   have hdisjU : ∀ t ∈ S, t ≠ a → t ≠ b → Disjoint (a ∪ b) t := fun t ht hta htb =>
     Finset.disjoint_union_left.mpr ⟨hI.part.disj a ha t ht (Ne.symm hta),
       hI.part.disj b hb t ht (Ne.symm htb)⟩
-  have hneU : ∀ t ∈ S, t ≠ a → t ≠ b → t ≠ a ∪ b := by
-    intro t ht hta htb h
-    obtain ⟨z, hz⟩ := hSne t ht
-    have := hdisjU t ht hta htb
-    rw [← h] at this
-    exact Finset.disjoint_left.mp this hz hz
   refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · intro t ht
-    rcases (hmem t).mp ht with rfl | ⟨ht, -, -⟩
+    rcases mem_joined_iff.mp ht with rfl | ⟨ht, -, -⟩
     · exact ⟨eU, heU⟩
     · exact hI.part.side t ht
   · intro s hs t ht hst
-    rcases (hmem s).mp hs with rfl | ⟨hs, hsa, hsb⟩ <;>
-      rcases (hmem t).mp ht with rfl | ⟨ht, hta, htb⟩
+    rcases mem_joined_iff.mp hs with rfl | ⟨hs, hsa, hsb⟩ <;>
+      rcases mem_joined_iff.mp ht with rfl | ⟨ht, hta, htb⟩
     · exact absurd rfl hst
     · exact hdisjU t ht hta htb
     · exact (hdisjU s hs hsa hsb).symm
@@ -1400,12 +1400,12 @@ private lemma inv_join {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
   · intro x
     obtain ⟨s, hs, hxs⟩ := hI.part.cover x
     by_cases hsa : s = a
-    · exact ⟨a ∪ b, (hmem _).mpr (Or.inl rfl), Finset.mem_union_left _ (hsa ▸ hxs)⟩
+    · exact ⟨a ∪ b, mem_joined_iff.mpr (Or.inl rfl), Finset.mem_union_left _ (hsa ▸ hxs)⟩
     · by_cases hsb : s = b
-      · exact ⟨a ∪ b, (hmem _).mpr (Or.inl rfl), Finset.mem_union_right _ (hsb ▸ hxs)⟩
-      · exact ⟨s, (hmem _).mpr (Or.inr ⟨hs, hsa, hsb⟩), hxs⟩
+      · exact ⟨a ∪ b, mem_joined_iff.mpr (Or.inl rfl), Finset.mem_union_right _ (hsb ▸ hxs)⟩
+      · exact ⟨s, mem_joined_iff.mpr (Or.inr ⟨hs, hsa, hsb⟩), hxs⟩
   · intro t ht
-    rcases (hmem t).mp ht with rfl | ⟨ht, -, -⟩
+    rcases mem_joined_iff.mp ht with rfl | ⟨ht, -, -⟩
     · exact Or.inr (Finset.mem_insert_self _ _)
     · exact (hI.small t ht).imp_right (Finset.mem_insert_of_mem)
   · intro c hc
@@ -1442,7 +1442,7 @@ private lemma inv_join {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
       have hact : (a ∪ b) ⊆ A e ∨ (a ∪ b) ⊆ univ \ A e → ∀ t ∈ insert (a ∪ b)
           ((S.erase a).erase b), t ⊆ A e ∨ t ⊆ univ \ A e := by
         intro hU t ht
-        rcases (hmem t).mp ht with rfl | ⟨ht, -, -⟩
+        rcases mem_joined_iff.mp ht with rfl | ⟨ht, -, -⟩
         · exact hU
         · exact h t ht
       have hone : ∀ c ∈ S, (A e = c ∨ univ \ A e = c) → A e ∈ insert (a ∪ b) C ∨
@@ -1488,18 +1488,11 @@ private lemma dist_join {X : Type*} [Fintype X] [DecidableEq X] {E : Type*} [Fin
     {a b : Finset X} (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b) {eU : E} (heU : A eU = a ∪ b) :
     ∀ s ∈ insert (a ∪ b) ((S.erase a).erase b), ∀ t ∈ insert (a ∪ b) ((S.erase a).erase b),
       joinDist D a b s t = treeD A w s t := by
-  have hSne : ∀ s ∈ S, s.Nonempty := fun s hs => by
-    obtain ⟨e, he⟩ := hP.side s hs
-    exact he ▸ hA.ne e
+  have hSne := hP.nonempty hA
   obtain ⟨ea, hea⟩ := hP.side a ha
   obtain ⟨eb, heb⟩ := hP.side b hb
   have hdab := hP.disj a ha b hb hab
   have hane := hSne a ha
-  have hmem : ∀ t, t ∈ insert (a ∪ b) ((S.erase a).erase b) ↔
-      t = a ∪ b ∨ (t ∈ S ∧ t ≠ a ∧ t ≠ b) := by
-    intro t
-    simp only [Finset.mem_insert, Finset.mem_erase]
-    tauto
   have hneU : ∀ t ∈ S, t ≠ a → t ≠ b → t ≠ a ∪ b := by
     intro t ht hta htb h
     obtain ⟨z, hz⟩ := hSne t ht
@@ -1509,8 +1502,8 @@ private lemma dist_join {X : Type*} [Fintype X] [DecidableEq X] {E : Type*} [Fin
     exact Finset.disjoint_left.mp this hz hz
   intro s hs t ht
   unfold joinDist
-  rcases (hmem s).mp hs with rfl | ⟨hs, hsa, hsb⟩ <;>
-    rcases (hmem t).mp ht with h | ⟨ht, hta, htb⟩
+  rcases mem_joined_iff.mp hs with rfl | ⟨hs, hsa, hsb⟩ <;>
+    rcases mem_joined_iff.mp ht with h | ⟨ht, hta, htb⟩
   · rw [ite_eq_left rfl, ite_eq_left h, h]
     exact (treeD_self A w (hane.mono Finset.subset_union_left)).symm
   · rw [ite_eq_left rfl, ite_eq_right (hneU t ht hta htb), hD a ha t ht, hD b hb t ht,
@@ -1546,9 +1539,7 @@ private lemma inv_final {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
     {C : Finset (Finset X)} (hI : Inv A S C)
     (h3 : S.card ≤ 3) (A₀ : Finset X) :
     (A₀ ∈ C ∨ univ \ A₀ ∈ C) ↔ ∃ e, A e = A₀ ∧ 2 ≤ A₀.card ∧ 2 ≤ (univ \ A₀).card := by
-  have hSne : ∀ s ∈ S, s.Nonempty := fun s hs => by
-    obtain ⟨e, he⟩ := hI.part.side s hs
-    exact he ▸ hA.ne e
+  have hSne := hI.part.nonempty hA
   constructor
   · rintro (h | h)
     · obtain ⟨⟨e, he⟩, h1, h2⟩ := hI.formed A₀ h
@@ -1626,6 +1617,27 @@ private lemma inv_final {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
 
 /-! ### Assembly -/
 
+/-- An edge of a binary phylogenetic tree with both endpoints internal has at least two taxa
+on each side. -/
+private lemma two_le_card_side {X : Type*} [Fintype X] {V : Type*}
+    [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V}
+    (hT : IsBinaryPhylogeneticTree G ι) {a b : V} (hab : G.Adj a b) (ha : a ∉ Set.range ι) :
+    2 ≤ (side G ι a b).card := by
+  classical
+  obtain ⟨c, e, hc, he, -, -, -, hdisj, hunion⟩ := side_eq_union hT ha hab
+  rw [hunion, Finset.card_union_of_disjoint hdisj]
+  have := (side_nonempty hT hc.symm).card_pos
+  have := (side_nonempty hT he.symm).card_pos
+  omega
+
+/-- A dart whose side holds at least two taxa starts at an internal vertex. -/
+private lemma fst_notMem_range_of_two_le_card {X : Type*} [Fintype X] {V : Type*} [Fintype V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι)
+    {a b : V} (hab : G.Adj a b) (h : 2 ≤ (side G ι a b).card) : a ∉ Set.range ι := by
+  rintro ⟨z, rfl⟩
+  rw [side_leaf hT hab, Finset.card_singleton] at h
+  omega
+
 /-- A side holding a single taxon `z` is the leaf side of `z`'s pendant edge. -/
 theorem eq_of_side_eq_singleton {X : Type*} [Fintype X] {V : Type*}
     [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V}
@@ -1636,11 +1648,8 @@ theorem eq_of_side_eq_singleton {X : Type*} [Fintype X] {V : Type*}
   · obtain ⟨z', rfl⟩ := hc
     rw [side_leaf hT hca, Finset.singleton_inj] at h
     rw [h]
-  · obtain ⟨c₁, c₂, h₁, h₂, -, -, -, hdisj, hunion⟩ := side_eq_union hT hc hca
-    have hcard := Finset.card_union_of_disjoint hdisj
-    rw [← hunion, h, Finset.card_singleton] at hcard
-    have := (side_nonempty hT h₁.symm).card_pos
-    have := (side_nonempty hT h₂.symm).card_pos
+  · have := two_le_card_side hT hca hc
+    rw [h, Finset.card_singleton] at this
     omega
 
 /-- If a side of the edge `{a, b}` is the pair `{x, y}`, then `a` is a common neighbor of the
@@ -1649,11 +1658,8 @@ theorem adj_adj_of_side_eq_pair {X : Type*} [Fintype X] [DecidableEq X] {V : Typ
     [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V}
     (hT : IsBinaryPhylogeneticTree G ι) {a b : V} (hab : G.Adj a b) {x y : X} (hxy : x ≠ y)
     (h : side G ι a b = {x, y}) : G.Adj (ι x) a ∧ G.Adj (ι y) a := by
-  have ha : a ∉ Set.range ι := by
-    rintro ⟨z, rfl⟩
-    have := congrArg Finset.card h
-    rw [side_leaf hT hab, Finset.card_singleton, Finset.card_pair hxy] at this
-    omega
+  have ha : a ∉ Set.range ι :=
+    fst_notMem_range_of_two_le_card hT hab (by rw [h, Finset.card_pair hxy])
   obtain ⟨c, e, hc, he, -, -, -, hdisj, hunion⟩ := side_eq_union hT ha hab
   have hcne := side_nonempty hT hc.symm
   have hene := side_nonempty hT he.symm
@@ -1709,12 +1715,7 @@ private lemma splitSys_side {X : Type*} [Fintype X] [DecidableEq X] {V : Type*}
       intro z hz hz'
       have := h hz
       simp [hz'] at this
-  · have ha : t.fst ∉ Set.range ι := by
-      rintro ⟨z, hz⟩
-      have := side_leaf hT (hz ▸ t.adj)
-      simp only [hA] at ht
-      rw [← hz, this, Finset.card_singleton] at ht
-      omega
+  · have ha : t.fst ∉ Set.range ι := fst_notMem_range_of_two_le_card hT t.adj ht
     obtain ⟨c, e, hc, he, -, -, -, hdisj, hunion⟩ := side_eq_union hT ha t.adj
     exact ⟨⟨(c, t.fst), hc.symm⟩, ⟨(e, t.fst), he.symm⟩, hdisj, hunion.symm⟩
   · have h1 : G.degree (ι z) = 1 := (hT.2.2.1 (ι z)).mpr ⟨z, rfl⟩
@@ -1795,19 +1796,6 @@ private lemma dist_eq_treeD {X : Type*} [Fintype X] [DecidableEq X] {V : Type*}
   by_cases hx : x ∈ side G ι t.fst t.snd <;> by_cases hy : y ∈ side G ι t.fst t.snd <;>
     simp [hx, hy]
 
-/-- An edge of a binary phylogenetic tree with both endpoints internal has at least two taxa
-on each side. -/
-private lemma two_le_card_side {X : Type*} [Fintype X] {V : Type*}
-    [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V}
-    (hT : IsBinaryPhylogeneticTree G ι) {a b : V} (hab : G.Adj a b) (ha : a ∉ Set.range ι) :
-    2 ≤ (side G ι a b).card := by
-  classical
-  obtain ⟨c, e, hc, he, -, -, -, hdisj, hunion⟩ := side_eq_union hT ha hab
-  rw [hunion, Finset.card_union_of_disjoint hdisj]
-  have := (side_nonempty hT hc.symm).card_pos
-  have := (side_nonempty hT he.symm).card_pos
-  omega
-
 /-- `1` if a side of the split `B` is a proper subset of the cluster `s` and contains `x`. -/
 private noncomputable def inner {X : Type*} [Fintype X] [DecidableEq X] (B s : Finset X)
     (x : X) : ℝ :=
@@ -1829,14 +1817,6 @@ private lemma sep_eq_sepI_add_inner {X : Type*} [Fintype X] [DecidableEq X] {B s
       Finset.subset_iff, Finset.disjoint_left, Finset.mem_union, Finset.mem_sdiff,
       Finset.mem_univ, true_and, iff_true] at * <;>
     grind
-
-/-- A dart whose side holds at least two taxa starts at an internal vertex. -/
-private lemma fst_notMem_range_of_two_le_card {X : Type*} [Fintype X] {V : Type*} [Fintype V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι)
-    {a b : V} (hab : G.Adj a b) (h : 2 ≤ (side G ι a b).card) : a ∉ Set.range ι := by
-  rintro ⟨z, rfl⟩
-  rw [side_leaf hT hab, Finset.card_singleton] at h
-  omega
 
 universe u in
 /-- **The path metric on a partition into sides.** Let `S` partition the taxa of a binary
@@ -1951,16 +1931,8 @@ private lemma splits_iff_of_inv {X : Type*} [DecidableEq X] [Fintype X] {V : Typ
   · rintro ⟨t, ht, h1, h2⟩
     have hsw : side G ι t.snd t.fst = univ \ A := (side_swap hT.1 t.adj).trans (by rw [ht])
     refine ⟨t.fst, t.snd, t.adj, ?_, ?_, fun x => ?_⟩
-    · rintro ⟨z, hz⟩
-      have := side_leaf hT (hz ▸ t.adj)
-      rw [hz, ht] at this
-      rw [this, Finset.card_singleton] at h1
-      omega
-    · rintro ⟨z, hz⟩
-      have := side_leaf hT (hz ▸ t.adj.symm)
-      rw [hz, hsw] at this
-      rw [this, Finset.card_singleton] at h2
-      omega
+    · exact fst_notMem_range_of_two_le_card hT t.adj (ht ▸ h1)
+    · exact fst_notMem_range_of_two_le_card hT t.adj.symm (hsw ▸ h2)
     · rw [← ht, mem_side]
   · rintro ⟨a, b, hab, ha, hb, hA⟩
     have hside : side G ι a b = A := by
