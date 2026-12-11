@@ -1,6 +1,6 @@
 # The symmetric boundary inequality compares holomorphic zero counts
 
-Let $f,g$ be holomorphic on an open set $U\subseteq\mathbb C$. Let $\Gamma$ be a cycle in $U$ with winding number zero outside $U$ and winding number zero or one everywhere off its trace. If $|f-g|<|f|+|g|$ at every point of the trace, then $f$ and $g$ have the same number of zeros, counted with multiplicity, in the region where the winding number is one. It is unnecessary to assume separately that $f$ and $g$ have no boundary zeros.
+Let $f,g$ be holomorphic on an open set $U\subseteq\mathbb C$. Let $\Gamma$ be a cycle in $U$ in the sense of [the meromorphic comparison](zeros-minus-poles-under-the-symmetric-bound.md) with winding number zero outside $U$ and winding number zero or one everywhere off its trace. If $|f-g|<|f|+|g|$ at every point of the trace, then $f$ and $g$ have the same number of zeros, counted with multiplicity, in the region where the winding number is one. It is unnecessary to assume separately that $f$ and $g$ have no boundary zeros.
 
 ## Depends on
 
