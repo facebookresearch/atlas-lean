@@ -450,7 +450,7 @@ alphabet, for every real cost matrix `C`.
 Sources: Kannan and Wheeler (2012), Lemma 1 and Algorithm 2. -/
 theorem sankoff_bounds (x : ∀ v, N.State χ v) :
     N.lowerBound χ C ≤ N.hardwiredScore χ C ∧ N.hardwiredScore χ C ≤ N.hardwiredCost χ C x := by
-  rw [hardwiredScore, ← min_eq_pick]
+  rw [hardwiredScore, ← min_eq_pick (N.hardwiredCost χ C)]
   exact ⟨le_ciInf fun y => N.lowerBound_le_splitCost χ C y _, Finite.ciInf_le _ x⟩
 
 /-- For a finite nonempty alphabet, the exact hardwired cost of the designated-parent
@@ -547,7 +547,7 @@ theorem unit_switching_bounds [DecidableEq S] (s : N.retic → Bool) :
       N.hardwiredScore χ c ≤ m +
         ∑ r : N.retic, c (x (if s r then N.parent r else N.other r)).val (x (some r.val)).val := by
   intro c m
-  rw [hardwiredScore, ← min_eq_pick]
+  rw [hardwiredScore, ← min_eq_pick (N.hardwiredCost χ c)]
   obtain ⟨x, hx⟩ := Finite.exists_min (N.switchingCost χ c s)
   have hm : m = N.switchingCost χ c s x := le_antisymm (Finite.ciInf_le _ x) (le_ciInf hx)
   refine ⟨x, hm.symm, le_ciInf (fun y => (Finite.ciInf_le _ y).trans ?_), ?_⟩
