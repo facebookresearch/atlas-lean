@@ -49,22 +49,23 @@ theorem card_treePairs (hn : 2 ≤ n) : Nat.card (Tree n × Tree n) = n ^ (2 * (
     Nat.card_congr (Equiv.subtypeEquivRight fun H => ⟨fun h => ⟨le_top, h⟩, And.right⟩)
   rw [Nat.card_prod, he, hc, two_mul, pow_add]
 
-/-- For a graph `H` on the labels, a natural radius `k` and a vertex `u`, take precisely the
-vertices reachable from `u` at graph distance at most `k`. The reachability condition excludes
-vertices in other components, for which the natural-valued graph distance is zero.
-
-Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
-def side (H : SimpleGraph (Fin n)) (k : ℕ) (u : Fin n) : Set (Fin n) :=
-  {x | H.Reachable u x ∧ H.dist u x ≤ k}
+private lemma mem_ball_succ {H : SimpleGraph (Fin n)} {k : ℕ} {u x : Fin n} :
+    x ∈ H.ball u (k + 1) ↔ H.Reachable u x ∧ H.dist u x ≤ k := by
+  rw [SimpleGraph.mem_ball, SimpleGraph.edist_comm]
+  by_cases h : H.Reachable u x
+  · rw [← h.coe_dist_eq_edist, ENat.lt_add_one_iff (ENat.natCast_ne_top k),
+      ENat.natCast_le_natCast, and_iff_right h]
+  · simp [SimpleGraph.edist_eq_top_of_not_reachable h, h]
 
 /-- For a labelled tree `T`, radius `k` and unordered pair `e`, delete `e` and take the
-unordered pair of sets of vertices reachable within `k` steps from the respective endpoints.
+unordered pair of the graph balls of radius `k + 1` at its endpoints. Since graph distances
+are integral or infinite, these are exactly the vertices reachable in at most `k` steps.
 Only actual edges are used in the split collection. The formula also defines the pair for
 nonedges and for radii beyond the usual range `0 ≤ k ≤ n - 2`.
 
 Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
 noncomputable def localSplit (T : Tree n) (k : ℕ) (e : Sym2 (Fin n)) : Sym2 (Set (Fin n)) :=
-  e.map (side (T.val.deleteEdges {e}) k)
+  e.map (fun u => (T.val.deleteEdges {e}).ball u (k + 1))
 
 /-- At radius zero the two sides are the singleton endpoints, for every labelled tree and
 unordered pair (in particular for every edge).
@@ -72,22 +73,14 @@ unordered pair (in particular for every edge).
 Sources: Fuchs and Steel, §1.1, https://doi.org/10.1089/cmb.2025.0093. -/
 theorem localSplit_zero (T : Tree n) (e : Sym2 (Fin n)) :
     localSplit T 0 e = e.map (fun x => ({x} : Set (Fin n))) := by
-  have hz (u : Fin n) : side (T.val.deleteEdges {e}) 0 u = {u} := by
-    ext x
-    change ((T.val.deleteEdges {e}).Reachable u x ∧ (T.val.deleteEdges {e}).dist u x ≤ 0) ↔ x = u
-    constructor
-    · rintro ⟨h, hd⟩
-      exact (h.dist_eq_zero_iff.mp (by omega)).symm
-    · rintro rfl
-      exact ⟨.rfl, by simp⟩
-  exact congrArg (fun f => e.map f) (funext hz)
+  simp [localSplit]
 
-private theorem side_eq_reachable (H : SimpleGraph (Fin n)) (u : Fin n) (k : ℕ)
+private theorem ball_eq_reachable (H : SimpleGraph (Fin n)) (u : Fin n) (k : ℕ)
     (away : Finset (Fin n)) (hdis : ∀ y ∈ away, ¬H.Reachable u y)
-    (hk : n - away.card - 1 ≤ k) : side H k u = {x | H.Reachable u x} := by
+    (hk : n - away.card - 1 ≤ k) : H.ball u (k + 1) = {x | H.Reachable u x} := by
   classical
   ext x
-  change (H.Reachable u x ∧ _) ↔ H.Reachable u x
+  rw [mem_ball_succ]
   refine ⟨And.left, fun hr => ⟨hr, ?_⟩⟩
   obtain ⟨p, hp, hlen⟩ := hr.exists_path_of_dist
   have hsub : p.support.toFinset ⊆ Finset.univ \ away := by
@@ -112,16 +105,17 @@ theorem localSplit_sub_two (T : Tree n) {u v : Fin n} (h : T.val.Adj u v) :
   have hsep : ¬H.Reachable u v :=
     isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp T.property.isAcyclic h)
   have hsep' : ¬H.Reachable v u := fun hx => hsep hx.symm
-  change s(side H (n - 2) u, side H (n - 2) v) = _
+  change s(H.ball u (↑(n - 2) + 1), H.ball v (↑(n - 2) + 1)) = _
   apply congrArg₂ Sym2.mk
-  · exact side_eq_reachable H u (n - 2) {v} (by simpa using hsep) (by simp [Nat.sub_sub])
-  · exact side_eq_reachable H v (n - 2) {u} (by simpa using hsep') (by simp [Nat.sub_sub])
+  · exact ball_eq_reachable H u (n - 2) {v} (by simpa using hsep) (by simp [Nat.sub_sub])
+  · exact ball_eq_reachable H v (n - 2) {u} (by simpa using hsep') (by simp [Nat.sub_sub])
 
 /-- For an edge `{u,v}` of a labelled tree on `n` vertices, suppose that after deletion
 `a ≠ u` is reachable from `u` and `b ≠ v` is reachable from `v`. Then the `(n - 3)`-local
 split is the ordinary `(n - 2)`-local split: neither nonsingleton side is truncated.
 
-Sources: Fuchs and Steel, §4, before Lemma 12, https://doi.org/10.1089/cmb.2025.0093. -/
+Sources: Fuchs and Steel, arXiv:2412.20012v1, §4, before Lemma 12,
+https://doi.org/10.1089/cmb.2025.0093. -/
 theorem localSplit_sub_three_of_nonsingleton (T : Tree n) {u v a b : Fin n}
     (h : T.val.Adj u v) (ha : a ≠ u) (hb : b ≠ v)
     (hua : (T.val.deleteEdges {s(u, v)}).Reachable u a)
@@ -142,19 +136,19 @@ theorem localSplit_sub_three_of_nonsingleton (T : Tree n) {u v a b : Fin n}
     · exact hsep (hua.trans hy.symm)
     · exact hsep hy.symm
   rw [localSplit_sub_two T h]
-  change s(side H (n - 3) u, side H (n - 3) v) = _
+  change s(H.ball u (↑(n - 3) + 1), H.ball v (↑(n - 3) + 1)) = _
   apply congrArg₂ Sym2.mk
-  · exact side_eq_reachable H u (n - 3) {b, v} hu (by simp [hb, Nat.sub_sub])
-  · exact side_eq_reachable H v (n - 3) {a, u} hv (by simp [ha, Nat.sub_sub])
+  · exact ball_eq_reachable H u (n - 3) {b, v} hu (by simp [hb, Nat.sub_sub])
+  · exact ball_eq_reachable H v (n - 3) {a, u} hv (by simp [ha, Nat.sub_sub])
 
-private lemma crossing_eq {G : SimpleGraph (Fin n)} {u v a b : Fin n} {k : ℕ}
+private lemma crossing_eq {G : SimpleGraph (Fin n)} {u v a b : Fin n}
     (hsep : ¬(G.deleteEdges {s(a, b)}).Reachable a b) (huv : G.Adj u v)
-    (hu : u ∈ side (G.deleteEdges {s(a, b)}) k a)
-    (hv : v ∈ side (G.deleteEdges {s(a, b)}) k b) : s(u, v) = s(a, b) := by
+    (hu : (G.deleteEdges {s(a, b)}).Reachable a u)
+    (hv : (G.deleteEdges {s(a, b)}).Reachable b v) : s(u, v) = s(a, b) := by
   by_contra hne
   have hrem : (G.deleteEdges {s(a, b)}).Adj u v :=
     deleteEdges_adj.mpr ⟨huv, by simpa using hne⟩
-  exact hsep ((hu.1.trans hrem.reachable).trans hv.1.symm)
+  exact hsep ((hu.trans hrem.reachable).trans hv.symm)
 
 private lemma injOn_localSplit (T : Tree n) (k : ℕ) :
     Set.InjOn (localSplit T k) T.val.edgeSet := by
@@ -162,10 +156,10 @@ private lemma injOn_localSplit (T : Tree n) (k : ℕ) :
   obtain ⟨⟨u, v⟩, rfl⟩ := Sym2.mk_surjective e
   obtain ⟨⟨a, b⟩, rfl⟩ := Sym2.mk_surjective f
   have hsep := isBridge_iff.mp (isAcyclic_iff_forall_isBridge.mp T.property.isAcyclic hf)
-  have hself (e : Sym2 (Fin n)) (x : Fin n) : x ∈ side (T.val.deleteEdges {e}) k x :=
-    ⟨Reachable.refl _, by simp⟩
-  let U := side (T.val.deleteEdges {s(u, v)}) k
-  let A := side (T.val.deleteEdges {s(a, b)}) k
+  have hself (e : Sym2 (Fin n)) (x : Fin n) : x ∈ (T.val.deleteEdges {e}).ball x (k + 1) :=
+    mem_ball_succ.mpr ⟨.rfl, by simp⟩
+  let U := fun x => (T.val.deleteEdges {s(u, v)}).ball x (k + 1)
+  let A := fun x => (T.val.deleteEdges {s(a, b)}).ball x (k + 1)
   intro h
   change s(U u, U v) = s(A a, A b) at h
   change s(u, v) = s(a, b)
@@ -174,10 +168,12 @@ private lemma injOn_localSplit (T : Tree n) (k : ℕ) :
   rcases Sym2.eq_iff.mp h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
   · rw [h₁] at hu
     rw [h₂] at hv
-    exact crossing_eq hsep (T.val.mem_edgeSet.mp he) hu hv
+    exact crossing_eq hsep (T.val.mem_edgeSet.mp he) (mem_ball_succ.mp hu).1
+      (mem_ball_succ.mp hv).1
   · rw [h₁] at hu
     rw [h₂] at hv
-    exact Sym2.eq_swap.trans (crossing_eq hsep (T.val.mem_edgeSet.mp he).symm hv hu)
+    exact Sym2.eq_swap.trans (crossing_eq hsep (T.val.mem_edgeSet.mp he).symm
+      (mem_ball_succ.mp hv).1 (mem_ball_succ.mp hu).1)
 
 /-- For any labelled tree and natural radius, the finite set of local splits is the image of
 its edges under the unordered local-split map.
@@ -225,14 +221,15 @@ private lemma radii_eq_of_no_singleton (T : Tree n) {e : Sym2 (Fin n)} (he : e �
     (k : ℕ) (hs : ¬ ∃ v : Fin n, ({v} : Set (Fin n)) ∈ localSplit T k e) :
     localSplit T (n - 3) e = localSplit T (n - 2) e := by
   obtain ⟨⟨u, v⟩, rfl⟩ := Sym2.mk_surjective e
-  let U := side (T.val.deleteEdges {s(u, v)}) k
+  let U := fun x => (T.val.deleteEdges {s(u, v)}).ball x (k + 1)
   change ¬ ∃ w : Fin n, ({w} : Set (Fin n)) ∈ s(U u, U v) at hs
-  have hself (x : Fin n) : x ∈ U x := ⟨.rfl, by simp⟩
+  have hself (x : Fin n) : x ∈ U x := mem_ball_succ.mpr ⟨.rfl, by simp⟩
   obtain ⟨a, ha, hne⟩ := has_second (hself u)
     (fun h => hs ⟨u, by rw [← h]; exact Sym2.mem_mk_left _ _⟩)
   obtain ⟨b, hb, hne'⟩ := has_second (hself v)
     (fun h => hs ⟨v, by rw [← h]; exact Sym2.mem_mk_right _ _⟩)
-  exact localSplit_sub_three_of_nonsingleton T (T.val.mem_edgeSet.mp he) hne hne' ha.1 hb.1
+  exact localSplit_sub_three_of_nonsingleton T (T.val.mem_edgeSet.mp he) hne hne'
+    (mem_ball_succ.mp ha).1 (mem_ball_succ.mp hb).1
 
 private lemma mem_radii_iff (T : Tree n) {s : Sym2 (Set (Fin n))}
     (hs : ¬ ∃ v : Fin n, ({v} : Set (Fin n)) ∈ s) :
@@ -249,7 +246,8 @@ private lemma mem_radii_iff (T : Tree n) {s : Sym2 (Set (Fin n))}
 radii `n - 2` and `n - 3` is exactly the change in shared splits having a singleton side.
 The additive form avoids truncated subtraction and holds for each pair, before taking expectations.
 
-Sources: Fuchs and Steel, §4, proof of Lemma 12, https://doi.org/10.1089/cmb.2025.0093. -/
+Sources: Fuchs and Steel, arXiv:2412.20012v1, §4, proof of Lemma 12,
+https://doi.org/10.1089/cmb.2025.0093. -/
 theorem sharedSplits_sub_three_balance (T T' : Tree n) :
     sharedSplits T T' (n - 2) + sharedSingletonSplits T T' (n - 3) =
       sharedSplits T T' (n - 3) + sharedSingletonSplits T T' (n - 2) := by

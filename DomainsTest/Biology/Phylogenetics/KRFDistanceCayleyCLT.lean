@@ -28,28 +28,21 @@ example : (localSplits pathFour 1).card = 3 ∧ (localSplits pathFour 2).card = 
 example : localSplit pathFour 0 s(0, 1) = s(({0} : Set (Fin 4)), {1}) :=
   localSplit_zero _ _
 
-private lemma within_one (H : SimpleGraph (Fin 4)) (u x : Fin 4) :
-    (H.Reachable u x ∧ H.dist u x ≤ 1) ↔ x = u ∨ H.Adj u x := by
-  constructor
-  · rintro ⟨hr, hd⟩
-    by_cases h : u = x
-    · exact Or.inl h.symm
-    · have := hr.pos_dist_of_ne h
-      exact Or.inr (H.dist_eq_one_iff_adj.mp (by omega))
-  · rintro (rfl | h)
-    · exact ⟨Reachable.refl _, by simp⟩
-    · exact ⟨h.reachable, (H.dist_eq_one_iff_adj.mpr h).le⟩
-
 -- At radius n-3 an end split is not an ordinary bipartition: label 3 is missing.
 example : localSplit pathFour 1 s(0, 1) = s(({0} : Set (Fin 4)), {1, 2}) := by
   let H := (pathGraph 4).deleteEdges {s(0, 1)}
-  change s({x | H.Reachable 0 x ∧ H.dist 0 x ≤ 1}, {x | H.Reachable 1 x ∧ H.dist 1 x ≤ 1}) = _
-  apply congrArg₂ Sym2.mk
-  · ext x
-    change (H.Reachable 0 x ∧ H.dist 0 x ≤ 1) ↔ _
-    rw [within_one]
-    fin_cases x <;> decide
-  · ext x
-    change (H.Reachable 1 x ∧ H.dist 1 x ≤ 1) ↔ _
-    rw [within_one]
-    fin_cases x <;> decide
+  change s(H.ball 0 2, H.ball 1 2) = _
+  simp only [SimpleGraph.ball_two]
+  apply congrArg₂ Sym2.mk <;> ext x <;> fin_cases x <;> decide
+
+-- Above the number of labels, both factors responsible for the moment identity vanish.
+example {n k : ℕ} (hk : n < k) (T T' : Tree n) :
+    (sharedSingletonSplits T T' (n - 2)).descFactorial k = 0 ∧ n.choose k = 0 := by
+  classical
+  refine ⟨Nat.descFactorial_eq_zero_iff_lt.mpr ?_, Nat.choose_eq_zero_of_lt hk⟩
+  let A := localSplits T (n - 2)
+  let B := localSplits T' (n - 2)
+  have h₁ : sharedSingletonSplits T T' (n - 2) ≤ (A ∩ B).card := Finset.card_filter_le _ _
+  have h₂ : (A ∩ B).card ≤ A.card := Finset.card_le_card Finset.inter_subset_left
+  have h₃ : A.card = n - 1 := card_localSplits _ _
+  omega

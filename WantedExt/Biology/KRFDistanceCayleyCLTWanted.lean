@@ -38,13 +38,13 @@ local notation "P[" n "]" => uniformOn (Set.univ : Set (Tree n × Tree n))
 private noncomputable abbrev scale (n : ℕ) : ℝ :=
   Real.sqrt ((Real.exp (-2) - 3 * Real.exp (-4)) * n)
 
-/-- For two independent uniform labelled trees on `n ≥ 3` vertices and `0 ≤ k ≤ n`, the
+/-- For two independent uniform labelled trees on `n ≥ 3` vertices and any natural `k`, the
 `k`th falling factorial moment of their number of shared ordinary splits with a singleton side
-is `k! * choose(n,k) * (1 - k/n)^(2n-4)`. Starting at three vertices distinguishes the two
-leaf labels from the single unordered split in the two-vertex tree.
+is `k! * choose(n,k) * (1 - k/n)^(2n-4)`. For `k > n` both sides vanish. Starting at three
+vertices excludes the two-vertex tree, in which the two leaves give only one unordered split.
 
 Sources: M. Fuchs and M. Steel, Proposition 1(i), https://doi.org/10.1089/cmb.2025.0093. -/
-theorem_wanted sharedLeafSplits_factorialMoment (n k : ℕ) (hn : 3 ≤ n) (hk : k ≤ n) :
+theorem_wanted sharedLeafSplits_factorialMoment (n k : ℕ) (hn : 3 ≤ n) :
     (∫ p, (((sharedSingletonSplits p.1 p.2 (n - 2)).descFactorial k : ℕ) : ℝ) ∂P[n]) =
       (k.factorial : ℝ) * n.choose k * (1 - (k : ℝ) / n) ^ (2 * n - 4)
 
@@ -65,7 +65,8 @@ theorem_wanted sharedSplits_moments (leavesOnly : Bool) :
 shared local splits at radii `n - 2` and `n - 3`, respectively. The expected absolute
 difference `E[|S - U|]` tends to zero. The subtraction here is signed before taking its norm.
 
-Sources: M. Fuchs and M. Steel, Lemma 12, https://doi.org/10.1089/cmb.2025.0093. -/
+Sources: M. Fuchs and M. Steel, arXiv:2412.20012v1, Lemma 12,
+https://doi.org/10.1089/cmb.2025.0093. -/
 theorem_wanted sharedSplits_sub_three_comparison :
     Tendsto (fun n : ℕ => ∫ p, |(sharedSplits p.1 p.2 (n - 2) : ℝ) -
       sharedSplits p.1 p.2 (n - 3)| ∂P[n]) atTop (𝓝 0)
@@ -74,7 +75,8 @@ theorem_wanted sharedSplits_sub_three_comparison :
 vertices. As `m → ∞`, the number of their shared `(n-r)`-local splits, centered at `n exp(-2)`
 and divided by `sqrt(n (exp(-2) - 3 exp(-4)))`, tends in law to the standard normal.
 
-Sources: M. Fuchs and M. Steel, Theorems 2 and 13, https://doi.org/10.1089/cmb.2025.0093. -/
+Sources: M. Fuchs and M. Steel, arXiv:2412.20012v1, Theorems 2 and 13,
+https://doi.org/10.1089/cmb.2025.0093. -/
 theorem_wanted sharedSplits_normalLimit (r : ℕ) (hr : r = 2 ∨ r = 3) :
     TendstoInDistribution (fun (m : ℕ) (p : Tree (m + 3) × Tree (m + 3)) =>
       ((sharedSplits p.1 p.2 (m + 3 - r) : ℝ) - (m + 3 : ℝ) * Real.exp (-2)) / scale (m + 3))
@@ -84,7 +86,7 @@ theorem_wanted sharedSplits_normalLimit (r : ℕ) (hr : r = 2 ∨ r = 3) :
 vertices. As `m → ∞`, their `(n-r)`-RF distance, centered at `2n (1 - exp(-2))` and divided
 by `2 sqrt(n (exp(-2) - 3 exp(-4)))`, tends in law to the standard normal.
 
-Sources: M. Fuchs and M. Steel, Corollary 4 and Theorem 13,
+Sources: M. Fuchs and M. Steel, arXiv:2412.20012v1, Corollary 4 and Theorem 13,
 https://doi.org/10.1089/cmb.2025.0093. -/
 theorem_wanted rfDistance_normalLimit (r : ℕ) (hr : r = 2 ∨ r = 3) :
     TendstoInDistribution (fun (m : ℕ) (p : Tree (m + 3) × Tree (m + 3)) =>
