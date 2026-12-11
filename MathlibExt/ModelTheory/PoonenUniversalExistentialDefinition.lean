@@ -19,7 +19,8 @@ import MathlibExt.NumberTheory.Rat.PoonenIntegralitySets
 B. Poonen, "Characterizing integers among rational numbers with a universal-existential formula",
 Amer. J. Math. 131 (2009), 675–682, Theorem 4.1: `ℤ` is defined in `ℚ` by a formula with two
 universal quantifiers followed by seven existential quantifiers in front of one polynomial
-equation, `exists_forall_two_exists_seven_poonen`.
+equation, `exists_forall_two_exists_seven_poonen`. The formula itself is
+`mem_range_intCast_iff_forall_exists_poonen`.
 
 The polynomial is the one in Poonen's proof of Theorem 4.1, in the variables `t`, `a`, `b`,
 `x₁, x₂, x₃, x₄, y₂, y₃, y₄`:
@@ -131,5 +132,47 @@ theorem exists_forall_two_exists_seven_poonen :
     refine (hT a b).1 ⟨x, ?_⟩
     simpa only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_eq_zero, h1.ne', h2.ne',
       false_or] using hx
+
+/-- **Poonen's explicit `∀²∃⁷` formula for `ℤ` in `ℚ`.** A rational number `t` is an integer if
+and only if for all rationals `a, b` there are rationals `x₁, x₂, x₃, x₄, y₂, y₃, y₄` with
+`(a + x₁² + x₂² + x₃² + x₄²)(b + x₁² + x₂² + x₃² + x₄²) ·
+((x₁² - a x₂² - b x₃² + a b x₄² - 1)² + ∏_{n=0}^{2309} ((n - t - 2x₁)² - 4a y₂² - 4b y₃² +
+4ab y₄² - 4)²) = 0`.
+
+Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
+formula", Amer. J. Math. 131 (2009), 675–682, Theorem 4.1 and its proof, p. 4 of the author's
+version corrected April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>). -/
+theorem mem_range_intCast_iff_forall_exists_poonen (t : ℚ) :
+    t ∈ Set.range ((↑) : ℤ → ℚ) ↔
+      ∀ a b : ℚ, ∃ x₁ x₂ x₃ x₄ y₂ y₃ y₄ : ℚ,
+        (a + x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₄ ^ 2) *
+          (b + x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₄ ^ 2) *
+          ((x₁ ^ 2 - a * x₂ ^ 2 - b * x₃ ^ 2 + a * b * x₄ ^ 2 - 1) ^ 2 +
+            ∏ n ∈ Finset.range 2310,
+              (((n : ℚ) - t - 2 * x₁) ^ 2 - 4 * a * y₂ ^ 2 - 4 * b * y₃ ^ 2 +
+                4 * a * b * y₄ ^ 2 - 4) ^ 2) = 0 := by
+  rw [← Rat.iInter_integralitySet_eq_range_intCast]
+  simp only [Set.mem_iInter]
+  constructor
+  · intro h a b
+    by_cases ha : a ≤ 0
+    · obtain ⟨x₁, x₂, x₃, x₄, hx⟩ := (Rat.exists_add_sq_add_sq_add_sq_add_sq_eq_zero_iff _).2 ha
+      exact ⟨x₁, x₂, x₃, x₄, 0, 0, 0, by
+        rw [mul_assoc, mul_eq_zero]
+        exact Or.inl hx⟩
+    by_cases hb : b ≤ 0
+    · obtain ⟨x₁, x₂, x₃, x₄, hx⟩ := (Rat.exists_add_sq_add_sq_add_sq_add_sq_eq_zero_iff _).2 hb
+      exact ⟨x₁, x₂, x₃, x₄, 0, 0, 0, by
+        rw [mul_eq_zero, mul_eq_zero]
+        exact Or.inl (Or.inr hx)⟩
+    obtain ⟨x₁, x₂, x₃, x₄, y₂, y₃, y₄, hx⟩ :=
+      (Rat.mem_integralitySet_iff_exists_eq_zero a b t).1 (h a (not_le.1 ha) b (not_le.1 hb))
+    exact ⟨x₁, x₂, x₃, x₄, y₂, y₃, y₄, by rw [hx, mul_zero]⟩
+  · intro h a ha b hb
+    obtain ⟨x₁, x₂, x₃, x₄, y₂, y₃, y₄, hx⟩ := h a b
+    have h1 : 0 < a + x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₄ ^ 2 := by positivity
+    have h2 : 0 < b + x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₄ ^ 2 := by positivity
+    refine (Rat.mem_integralitySet_iff_exists_eq_zero a b t).2 ⟨x₁, x₂, x₃, x₄, y₂, y₃, y₄, ?_⟩
+    simpa only [mul_eq_zero, h1.ne', h2.ne', false_or] using hx
 
 end MathlibExt.ModelTheory.DefiningIntegersInRationalsWanted
