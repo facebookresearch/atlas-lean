@@ -24,9 +24,9 @@ every such run all registers stay below `2 ^ (c * ⌊log₂ (|x| + 1)⌋ + c)`, 
 The machine is the compiled core program `p.toCore.toTM` followed by a one-step machine that
 outputs whether the tape of `iOut` is nonempty (`outTM`). Its work-tape heads stay within a window
 of radius `Nat.size B + 1` for the register bound `B`, so it visits at most
-`(R + scratch) * (2 * (Nat.size B + 1) + 1)` cells, which is logarithmic in the input length for
-`B = 2 ^ (c * ⌊log₂ (|x| + 1)⌋ + c)`. It halts on every input, and a halting machine within a
-space bound halts within an exponential time bound
+`(R + ToCore.scratch) * (2 * (Nat.size B + 1) + 1)` cells, which is logarithmic in the input
+length for `B = 2 ^ (c * ⌊log₂ (|x| + 1)⌋ + c)`. It halts on every input, and a halting machine
+within a space bound halts within an exponential time bound
 (`Cslib.Turing.MultiTapeTM.exists_exponential_time_bound`).
 
 ## Main definitions
@@ -43,7 +43,7 @@ space bound halts within an exponential time bound
 
 namespace Cslib.Complexity.LogReg
 
-open _root_.Turing _root_.Turing.MultiTapeTM Function TM
+open _root_.Turing _root_.Turing.MultiTapeTM Function TM ToCore
 
 variable {k R : ℕ}
 

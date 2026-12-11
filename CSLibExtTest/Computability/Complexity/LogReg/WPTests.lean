@@ -17,7 +17,7 @@ namespace Cslib.Complexity.LogReg
 open Function
 
 /-- `Nat.succ` iterated `n` times from `0` is `n`. -/
-theorem succ_iterate_zero (n : ℕ) : Nat.succ^[n] 0 = n := by
+private theorem succ_iterate_zero (n : ℕ) : Nat.succ^[n] 0 = n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply', ih]

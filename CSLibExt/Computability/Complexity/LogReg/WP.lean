@@ -23,7 +23,7 @@ counting-loop rule that runs a body a given number of times while a register cou
 The rules are in weakest-precondition form: the rule for `seq s u` asks for `WP` of `s` with
 the postcondition `WP` of `u`, and the primitive rules ask for the postcondition of the updated
 register file, so `refine` or `apply` with a rule leaves no metavariable for an intermediate
-assertion. The rules follow the budgeted rules of the open ATLAS pull request #31655 for binary
+assertion. The rules follow the budgeted rules of ATLAS pull request #31655 for binary
 register programs, with the step budgets dropped and register bounds added.
 
 ## Main definitions

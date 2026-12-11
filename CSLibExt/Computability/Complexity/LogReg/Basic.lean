@@ -17,7 +17,7 @@ public import Mathlib.Data.List.Basic
 
 A small structured programming language over finitely many registers holding natural numbers,
 with read-only access to a Boolean input word `x`, and a big-step semantics that bounds every
-register along the run. A program whose registers stay below `2 ^ (c * log₂ (|x| + 1) + c)` on
+register along the run. A program whose registers stay below `2 ^ (c * ⌊log₂ (|x| + 1)⌋ + c)` on
 every input decides its language in logarithmic space
 (`Cslib.Complexity.LogReg.mem_LogSpace_of_exec`, in `LogReg.LogSpace`).
 
@@ -42,7 +42,7 @@ every input decides its language in logarithmic space
   The register bound `B` bounds the length of every word on the work tapes by `Nat.size B`, which
   is logarithmic in the input length under the hypothesis of `mem_LogSpace_of_exec`.
 
-The language follows the binary register language of the open ATLAS pull request #31655, which
+The language follows the binary register language of ATLAS pull request #31655, which
 targets multi-stack machines and polynomial time, with input access and a register bound added.
 
 ## Main definitions
