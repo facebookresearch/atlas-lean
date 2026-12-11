@@ -21,7 +21,12 @@ The ambient simplex is indexed by a finite set of colors. Subdivision faces are 
 an abstract simplicial complex. The carrier of a vertex records the ambient face containing
 it. Restricting to a smaller ambient face means retaining precisely the faces supported there.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Remark 5.4.4 and Lemma 5.4.9, pp. 109, 112 (facet incidence and the parity conclusion). The combinatorial formulation is proved here; no geometric realization is asserted.
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Remark 5.4.4, p. 108, describes facet incidence and restriction in a geometric
+subdivision. Lemma 5.4.9, p. 112, gives odd parity for its fully labelled simplices. The
+finite carrier version under hereditary incidence assumptions, including the empty face, is
+proved here without a geometric realization.
 -/
 
 @[expose] public section
@@ -35,7 +40,10 @@ variable {V C : Type*} [Fintype V] [DecidableEq V] [DecidableEq C]
 /-- **Faces of a fixed size in an ambient face.** The layer at $(F,k)$ consists of the $k$-vertex
 faces whose vertex carriers all lie in $F$. The empty face is included at size zero.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Remark 5.4.4, p. 109 (restriction to faces). The augmented layer convention is used here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Remark 5.4.4, p. 108, restricts a geometric subdivision to a boundary face. The
+size-indexed abstract layer defined by carriers, augmented by the empty face, is defined here. -/
 noncomputable def layer (K : AbstractSimplicialComplex V) (c : V → Finset C) (F : Finset C)
     (k : ℕ) : Finset (Finset V) := by
   classical
@@ -50,7 +58,11 @@ private theorem mem_layer {K : AbstractSimplicialComplex V} {c : V → Finset C}
 /-- **Top cells of a restriction.** These are the inclusion-maximal faces among the vertex sets
 whose carriers lie in $F$, using the augmented complex (which includes the empty face).
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Definition 5.4.3 and Remark 5.4.4, p. 109 (cells and face restrictions); the abstract encoding is used here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Definition 5.4.3 and Remark 5.4.4, p. 108, describe geometric top-dimensional cells and
+induced boundary subdivisions. Selecting inclusion-maximal members of the augmented
+carrier-based restriction is the abstract definition used here. -/
 noncomputable def topCells (K : AbstractSimplicialComplex V) (c : V → Finset C) (F : Finset C) :
     Finset (Finset V) := by
   classical
@@ -62,7 +74,11 @@ full-size cells containing a given codimension-one face. That count is two when 
 its carriers is $F$, and one when the union is proper. At a singleton $F$ the empty face thus
 has one cofacet: the corner has exactly one vertex in the restriction.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Definition 5.4.3 and Remark 5.4.4, p. 109 (dimension and cofacet counts). The carrier-based incidence condition is the combinatorial hypothesis used here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Definition 5.4.3 and Remark 5.4.4, p. 108, concern geometric cells, their shared inner
+facets, and boundary restrictions. Purity and cofacet counts for every finite carrier
+restriction, including the singleton/empty-face case, are hypotheses introduced here. -/
 def HasSimplexIncidence (K : AbstractSimplicialComplex V) (c : V → Finset C) (U : Finset C) :
     Prop := (∀ F ⊆ U, ∀ t : Finset V, t ∈ layer K c F t.card → ∃ u ∈ layer K c F F.card, t ⊆ u) ∧
     ∀ F ⊆ U, F.Nonempty → ∀ b ∈ layer K c F (F.card - 1),
@@ -201,7 +217,11 @@ complex restricted to an ambient color set $U$. Suppose its restrictions to face
 with the boundary/interior cofacet counts above, and every assigned label belongs to the
 vertex's carrier. Among the inclusion-maximal cells on $U$, an odd number use all its colors.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Lemma 5.4.9, p. 112 (parity for a subdivision with Sperner labels). The finite abstract-complex version under hereditary cofacet incidence is proved here. -/
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Lemma 5.4.9, p. 112, gives odd parity for Sperner-labelled geometric subdivisions of an
+$n$-simplex. Here parity is proved for maximal cells of a finite abstract complex under
+hereditary cofacet and purity assumptions, also allowing an empty ambient color set. -/
 theorem odd_fully_labelled (K : AbstractSimplicialComplex V) (c : V → Finset C) (U : Finset C)
     (hinc : HasSimplexIncidence K c U) (ℓ : V → C) (hc : ∀ v, ℓ v ∈ c v) :
     Odd (((topCells K c U).filter fun t => t.image ℓ = U).card) := by
