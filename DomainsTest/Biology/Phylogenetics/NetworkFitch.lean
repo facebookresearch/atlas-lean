@@ -40,8 +40,7 @@ private def sisters : Network (Fin 6) where
 example : (2 : Fin 6) ∈ sisters.retic ∧ (3 : Fin 6) ∈ sisters.retic ∧
     sisters.parent 2 = some 0 ∧ sisters.parent 3 = some 0 := by decide
 
--- The assignment remains a single extension even though neither switching preserves both
--- children at every tree vertex. The two reticulation charges must not be discarded.
+-- A single extension supplies both reticulation charges even in this network with sisters.
 example (χ : {v // sisters.IsLeaf v} → Bool) :
     sisters.hardwiredCost χ (fun i j => ((if i = j then 0 else 1 : ℕ) : ℝ))
       (sisters.fitchExtension χ) = (sisters.fitchUB χ : ℝ) := (sisters.fitch_cost_eq_UB χ).1

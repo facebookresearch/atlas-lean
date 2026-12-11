@@ -240,8 +240,8 @@ theorem fitch_cost_eq_UB :
     rw [Finset.sum_add_distrib, fitchUB, N.post_total]
     exact (Nat.add_assoc ..).symm
   have cost : N.hardwiredCost χ c (N.fitchExtension χ) = (N.fitchUB χ : ℝ) := by
-    simpa only [hardwiredCost, splitCost, Nat.cast_add, Nat.cast_sum] using
-      congrArg (Nat.cast : ℕ → ℝ) total
+    simpa only [hardwiredCost, splitCost, fitchExtension, c, delta, x, Nat.cast_add, Nat.cast_sum]
+      using congrArg (Nat.cast : ℕ → ℝ) total
   exact ⟨cost, (N.sankoff_bounds χ c (N.fitchExtension χ)).2.trans cost.le⟩
 
 end Network
