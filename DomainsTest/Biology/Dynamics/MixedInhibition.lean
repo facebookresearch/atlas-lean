@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MixedInhibition
+import Domains.Biology.Dynamics.MixedInhibition
 
 /-!
 # Mixed-inhibition mechanism tests
@@ -28,7 +28,7 @@ arXiv:2211.10836v2, Section 6.2, Eqs. (64) and (65),
 https://arxiv.org/abs/2211.10836v2).
 -/
 
-namespace DomainsTest.Biology.MixedInhibition
+namespace DomainsTest.Biology.Dynamics.MixedInhibition
 
 open WantedExt.Biology.MixedInhibitionWanted
 open MathlibExt.Biology.Dynamics.MichaelisMenten (michaelisConstant substrateRate)
@@ -161,4 +161,4 @@ example (k₁ kb k₂ k₃ kb₃ k₄ kb₄ : ℝ) (hk₁ : 0 < k₁) (hk₂ : 0
   simp only [enzymeRate, esComplexRate, eiComplexRate, esiComplexRate]
   ring
 
-end DomainsTest.Biology.MixedInhibition
+end DomainsTest.Biology.Dynamics.MixedInhibition

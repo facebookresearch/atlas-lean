@@ -12,18 +12,17 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Domains.Biology.MixedInhibition
+public import Domains.Biology.Dynamics.MixedInhibition
 
 /-!
 # Mixed-inhibition mechanism
 
 The mixed (two-site) inhibition mechanism adds to competitive inhibition the dead-end step
 `ES + I ⇌ ESI`: the inhibitor binds both the free enzyme and the enzyme–substrate complex,
-and neither inhibitor complex makes product. The network `mixedNetwork`, defined in
-`Domains.Biology.MixedInhibition`, is the restricted mechanism with no step `EI + S ⇌ ESI`
-and no product-forming step from `ESI`. With `k₄ = kb₄ = 0` and `z ≡ 0` it is the
-competitive mechanism, and with `k₃ = kb₃ = 0` and `y ≡ 0` the uncompetitive mechanism;
-these special cases are not formalized here.
+and neither inhibitor complex makes product. The network `mixedNetwork` is the restricted
+mechanism with no step `EI + S ⇌ ESI` and no product-forming step from `ESI`. With
+`k₄ = kb₄ = 0` and `z ≡ 0` it is the competitive mechanism, and with `k₃ = kb₃ = 0` and
+`y ≡ 0` the uncompetitive mechanism; these special cases are not formalized here.
 -/
 
 @[expose] public section
