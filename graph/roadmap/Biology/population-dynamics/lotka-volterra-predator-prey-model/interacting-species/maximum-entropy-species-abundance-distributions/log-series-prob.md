@@ -1,5 +1,6 @@
-# Log Series Prob
+# Fisher's log-series probabilities
 
-Fisher's log-series probability at abundance `k + 1`:
-`φ * ω^(k + 1) / (k + 1)`, where `φ = -1 / log (1 - ω)`. Outside `0 < ω < 1` this definition
-is a totalized real formula.
+For real $\omega$ and $k \ge 0$, the log-series
+probability of abundance $k + 1$ is $\phi\, \omega^{k+1} / (k + 1)$, where
+$\phi = -1 / \log(1 - \omega)$, with the conventions $\log 0 = 0$, $\log x = \log \lvert x \rvert$
+for $x < 0$ and $x / 0 = 0$, which matter only outside $0 < \omega < 1$.

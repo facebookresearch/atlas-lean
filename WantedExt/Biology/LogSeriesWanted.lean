@@ -18,22 +18,29 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace WantedExt.Biology.LogSeriesWanted
 
-/-- `p` is a species abundance distribution on the positive integers with mean abundance
-`mean`, where `p k` is the probability of abundance `k + 1`: `0 ≤ p k` for every `k`,
-`∑ p k = 1` and `∑ (k + 1) p k = mean`, both series converging. -/
+/-- **Species abundance distribution.** A real sequence $(p_k)_{k \ge 0}$, with $p_k$ the
+probability of abundance $k + 1$, is a species abundance distribution with mean abundance
+$\bar n \in \mathbb R$ when $p_k \ge 0$ for every $k$, $\sum_{k \ge 0} p_k = 1$ and
+$\sum_{k \ge 0} (k + 1)\, p_k = \bar n$, both series converging. -/
 def IsAbundanceDistribution (mean : ℝ) (p : ℕ → ℝ) : Prop :=
   (∀ k, 0 ≤ p k) ∧ HasSum p 1 ∧ HasSum (fun k : ℕ => (k + 1 : ℝ) * p k) mean
 
-/-- Fisher's log-series probability at abundance `k + 1`:
-`φ * ω^(k + 1) / (k + 1)`, where `φ = -1 / log (1 - ω)`. Outside `0 < ω < 1` this definition
-is a totalized real formula. -/
+/-- **Fisher's log-series probabilities.** For real $\omega$ and $k \ge 0$, the log-series
+probability of abundance $k + 1$ is $\phi\, \omega^{k+1} / (k + 1)$, where
+$\phi = -1 / \log(1 - \omega)$, with the conventions $\log 0 = 0$, $\log x = \log \lvert x \rvert$
+for $x < 0$ and $x / 0 = 0$, which matter only outside $0 < \omega < 1$. -/
 noncomputable def logSeriesProb (ω : ℝ) (k : ℕ) : ℝ :=
   (-1 / Real.log (1 - ω)) * ω ^ (k + 1) / (k + 1 : ℝ)
 
-/-- The relative entropy, in nats, of `p` with respect to the Jeffreys reference weights
-`Pπ(k + 1) = c / (k + 1)` (`c > 0`): `-∑' k, p k * log (p k / (c / (k + 1)))`, the source's
-`ΔH` of Eq. (10) with `Pπ(n) = c / n`. A zero probability contributes zero, and `∑'` gives `0`
-for a series that does not converge absolutely. -/
+/-- **Relative entropy against the Jeffreys reference.** For real $c$ and a real sequence
+$(p_k)_{k \ge 0}$, with $p_k$ the probability of abundance $k + 1$,
+
+$$\Delta H_c[p] = -\sum_{k \ge 0} p_k \log \frac{p_k}{c / (k + 1)},$$
+
+in nats: for $c > 0$, the source's $\Delta H$ of Eq. (10) with the reference weights
+$P_\pi(n) = c / n$. The conventions $\log 0 = 0$, $\log x = \log \lvert x \rvert$ for $x < 0$ and
+$x / 0 = 0$ apply, so a term with $p_k = 0$ is $0$, and the sum is taken to be $0$ when the
+series does not converge absolutely. -/
 noncomputable def jeffreysRelativeEntropy (c : ℝ) (p : ℕ → ℝ) : ℝ :=
   -∑' k : ℕ, p k * Real.log (p k / (c / (k + 1 : ℝ)))
 

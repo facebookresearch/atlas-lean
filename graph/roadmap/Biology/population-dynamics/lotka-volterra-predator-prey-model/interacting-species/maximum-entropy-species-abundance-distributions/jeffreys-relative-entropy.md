@@ -1,6 +1,11 @@
-# Jeffreys Relative Entropy
+# Relative entropy against the Jeffreys reference
 
-The relative entropy, in nats, of `p` with respect to the Jeffreys reference weights
-`Pπ(k + 1) = c / (k + 1)` (`c > 0`): `-∑' k, p k * log (p k / (c / (k + 1)))`, the source's
-`ΔH` of Eq. (10) with `Pπ(n) = c / n`. A zero probability contributes zero, and `∑'` gives `0`
-for a series that does not converge absolutely.
+For real $c$ and a real sequence
+$(p_k)_{k \ge 0}$, with $p_k$ the probability of abundance $k + 1$,
+
+$$\Delta H_c[p] = -\sum_{k \ge 0} p_k \log \frac{p_k}{c / (k + 1)},$$
+
+in nats: for $c > 0$, the source's $\Delta H$ of Eq. (10) with the reference weights
+$P_\pi(n) = c / n$. The conventions $\log 0 = 0$, $\log x = \log \lvert x \rvert$ for $x < 0$ and
+$x / 0 = 0$ apply, so a term with $p_k = 0$ is $0$, and the sum is taken to be $0$ when the
+series does not converge absolutely.
