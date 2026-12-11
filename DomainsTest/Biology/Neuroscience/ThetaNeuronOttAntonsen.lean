@@ -29,7 +29,16 @@ example : (rateVoltage (I / 2)).re = 3 / 5 ∧ (rateVoltage (I / 2)).im = 4 / 5 
 example (n : ℕ) : meanPulse (n + 1) 1 = 0 := by
   simpa [pulse] using meanPulse_on_circle (n + 1) 0
 
--- Each q = 2 term matters off the axes; z = i gives H₂ = 2/3.
+-- At z = −1 the input and heterogeneity vanish from the order drift, not the drift itself.
+example (A η₀ κ : ℝ) (γ : {r : ℝ // 0 < r}) (n : ℕ) (x : ℝ) :
+    field (cosineKernel A) n η₀ κ γ (fun _ ↦ -1) x = -2 * I := by
+  norm_num [field] <;> ring
+
+-- Computing the neighborhood mean over one cell recovers that cell's phasor.
+example (θ : Fin 3 → ℝ) (j : Fin 3) :
+    neighborhoodOrder θ {j} = exp (θ j * I) := by simp [neighborhoodOrder]
+
+-- The second harmonic matters on the imaginary axis: H₂(i) = 2/3.
 example : meanPulse 2 I = 2 / 3 := by
   have h := congrArg Complex.re (meanPulse_two I)
   norm_num [Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im, Complex.normSq_apply,
