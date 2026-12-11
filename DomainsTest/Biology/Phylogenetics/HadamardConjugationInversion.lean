@@ -18,7 +18,7 @@ example (g : ZMod 3) : splitShift ({0} : Finset (Fin 2)) g 0 = g ∧
 
 example (a b : ℝ) : ternaryKernel a b 0 = -((a : ℂ) + b) ∧
     ternaryKernel a b 1 = (a : ℂ) ∧ ternaryKernel a b 2 = (b : ℂ) := by
-  simp [ternaryKernel, show (2 : ZMod 3) ≠ 1 by decide]
+  simp [ternaryKernel, show (2 : ZMod 3) ≠ 1 by decide, show (2 : ZMod 3) ≠ 0 by decide]
 
 -- Strictly positive time does not ensure identifiability even on a single three-state edge.
 example : ∃ a b c d : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧
