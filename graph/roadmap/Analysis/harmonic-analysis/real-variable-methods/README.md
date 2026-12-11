@@ -7,6 +7,7 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Dyadic maximal function](dyadic-maximal-function/README.md)
 - [Multilinear singular integral forms](multilinear-singular-integral-forms/README.md)
 - [Bounded mean oscillation](bounded-mean-oscillation/README.md)
+- [Sobolev regularity of maximal functions](sobolev-regularity-of-maximal-functions/README.md)
 
 ## Related topics
 
