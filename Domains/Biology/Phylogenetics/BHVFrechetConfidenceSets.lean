@@ -114,9 +114,10 @@ noncomputable def coords (s : Bool) (T : TreeSpace 4) : Plane := WithLp.toLp 2 (
 
 private lemma coords_chart (b s : Bool) (x y : ℝ≥0) :
     coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
-  have hx (a b : Clade) (h : a ≠ b) : (a = b) = False := eq_false h
-  ext i; cases b <;> cases s <;> fin_cases i <;>
-    simp [coords, onOrthant, edge, WithLp.toLp] <;> decide +revert
+  have hft : ∀ i j, edge false i ≠ edge true j := by decide
+  have htf : ∀ i j, edge true i ≠ edge false j := fun i j => (hft j i).symm
+  cases b <;> cases s <;> ext i <;> fin_cases i <;>
+    simp [coords, onOrthant_eval, hft, htf, edge_ne, (edge_ne true).symm, (edge_ne false).symm]
 
 /-- Modified log coordinates for the three atoms seen from a positive base `x` in orthant
 `12,34`: keep a same-orthant atom's coordinates; for the other atom use `−‖t‖ x/‖x‖`.
@@ -332,7 +333,7 @@ private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
     (h : SameOrthant T U) : dist (fold u T) (fold u U) ≤ segmentLength T U := by
   by_cases hp : ∃ i, 0 < T.val (edge false i) ∨ 0 < U.val (edge false i)
   · obtain ⟨i, hi⟩ := hp
-    have hzero (j : Fin 2) := (incompat_edge i j) ∘ (h (edge false i) (edge true j) hi)
+    have hzero (j : Fin 2) := fun hj => incompat_edge i j (h (edge false i) (edge true j) hi hj)
     have ht : coords true T = 0 := by
       ext j; exact le_antisymm (le_of_not_gt fun h' => hzero j (Or.inl h')) (T.property.1 _)
     have hv : coords true U = 0 := by
@@ -343,8 +344,8 @@ private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
     have hv : coords false U = 0 := by
       ext i; exact le_antisymm (le_of_not_gt fun h' => hp ⟨i, Or.inr h'⟩) (U.property.1 _)
     calc dist (fold u T) (fold u U) = |‖coords true T‖ - ‖coords true U‖| := by
-           simp [fold, ht, hv, dist_eq_norm, ← sub_smul, norm_smul, hu, Real.norm_eq_abs,
-             norm_sub_rev]
+           simp only [fold, ht, hv, zero_sub, dist_neg_neg, dist_eq_norm, ← sub_smul,
+             norm_smul, Real.norm_eq_abs, hu, mul_one]
          _ ≤ dist (coords true T) (coords true U) := abs_norm_sub_norm_le_dist _ _
          _ ≤ _ := proj_le true T U
 
@@ -354,7 +355,8 @@ private lemma chain_lower {E : Type*} [PseudoMetricSpace E] (k : ℕ) (p : Fin (
   | zero => simp
   | succ k ih =>
     rw [Fin.sum_univ_castSucc]
-    exact (dist_triangle _ _ _).trans (add_le_add_right (ih (fun j => p j.castSucc)) _)
+    exact (dist_triangle _ (p (Fin.last k).castSucc) _).trans
+      (add_le_add (ih (fun j => p j.castSucc)) le_rfl)
 
 private lemma fold_lower (u : Plane) (hu : ‖u‖ = 1) (T U : TreeSpace 4) :
     dist (fold u T) (fold u U) ≤ bhvDist T U := by
@@ -367,12 +369,13 @@ private lemma norm_plane_zero : plane 0 0 = 0 := by ext i; fin_cases i <;> rfl
 private noncomputable def direction (x : Plane) : Plane := ‖x‖⁻¹ • x
 
 private lemma norm_direction {x : Plane} (hx : x ≠ 0) : ‖direction x‖ = 1 := by
-  simp [direction, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), hx]
+  simp [direction, norm_smul, hx]
 
 private lemma dist_radial {x : Plane} (hx : x ≠ 0) (r : ℝ) (hr : 0 ≤ r) :
     dist x (-(r • direction x)) = ‖x‖ + r := by
   have h : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  rw [dist_eq_norm, sub_neg_eq_add, direction, smul_smul, ← one_add_smul,
+  have hre : x + (r * ‖x‖⁻¹) • x = (1 + r * ‖x‖⁻¹) • x := by rw [add_smul, one_smul]
+  rw [dist_eq_norm, sub_neg_eq_add, direction, smul_smul, hre,
     norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   field_simp
 
