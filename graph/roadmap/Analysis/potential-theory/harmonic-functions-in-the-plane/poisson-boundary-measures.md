@@ -19,7 +19,7 @@ and it induces an affine bijection from the finite positive Borel measures on $S
 ## Proof depends on
 
 - [Boundary maximum for harmonic functions](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
-- [Weak-star compactness of polars](../../banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md); for subsequences the predual $C(S^1)$ is separable.
+- [Weak-star compactness of polars](../../banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md)
 - [Complex Riesz representation on a compact space](../../../MeasureTheory/integration/compact-riesz-representations/complex-integral-equiv.md)
 - [Continuous Dirichlet problem on a disc](../poisson-integral-formula-on-a-disc/dirichlet-problem-poisson-extension.md)
 - [The Poisson kernel has average one](../poisson-integral-formula-on-a-disc/circle-average-poisson-kernel.md)
@@ -28,6 +28,6 @@ and it induces an affine bijection from the finite positive Borel measures on $S
 
 - The [sequential compactness theorem in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/WeakDual.lean#L369) supplies the sequential version of weak-star compactness for a separable predual.
 
-The radial limit used here is Paulin’s harmonic version of Fatou’s theorem; the [bounded holomorphic radial-limit theorem](../../complex-analysis/analytic-function-spaces/fatou-radial-limit.md) alone does not imply it.
+The radial limit used here is Paulin’s harmonic version of Fatou’s theorem (Théorème 2.16).
 
-- Frédéric Paulin, *Compléments de théorie spectrale et d’analyse harmonique*, 2018–2019, [§2.2, formulas (20)–(23), pp. 88–90](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=88); [Théorème 2.13 and proof, pp. 103–104](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=103), for finite complex and positive measures; [Théorèmes 2.15–2.16, pp. 106–107](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=106), for bounded harmonic functions and radial limits. The measure integral is unscaled; the density integral uses $d\sigma/(2\pi)$.
+- Frédéric Paulin, *Compléments de théorie spectrale et d’analyse harmonique*, 2018–2019, [§2.2, formulas (20)–(23), pp. 87–90](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=87); [Théorème 2.13 and proof, pp. 103–104](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=103), for finite complex and positive measures; [Théorèmes 2.15–2.16, pp. 106–107](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=106), for bounded harmonic functions and radial limits. The measure integral is unscaled; the density integral uses $d\sigma/(2\pi)$.
