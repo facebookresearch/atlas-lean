@@ -14,12 +14,12 @@ Equality allows the two bands to touch; a strict inequality gives an open gap. F
 
 ## Proof depends on
 
-- [Spectral bands from quasiperiodic cell operators](spectral-bands-from-quasiperiodic-cell-operators.md): a band is the range of a single ordered cell eigenvalue over quasimomentum. The one-dimensional assertion compares the upper endpoint of one range with the lower endpoint of the next.
+- [Spectral bands from quasiperiodic cell operators](spectral-bands-from-quasiperiodic-cell-operators.md): a band is the range of a single ordered cell eigenvalue over quasimomentum. The one-dimensional assertion compares the upper endpoint of one range with the lower endpoint of the next. Complex conjugation for real $V$ takes the $k$-cell problem to the $-k$ problem, preserving eigenvalues with multiplicities. Together with $2\pi/a$ periodicity this accounts for the full range using $[0,\pi/a]$.
 - [One-dimensional Bloch–Floquet theorem and band criterion](../bloch-floquet-theorem-one-dimensional.md): the two ends of the reduced quasimomentum interval have periodic and antiperiodic phases, and the allowed-energy relation uses the full trace $2\cos(ka)$. This identifies the boundary phases but not the parity of the ordered eigenvalue branches.
 
 ## Expansion
 
-Attach the one-dimensional oscillation and eigenvalue-ordering argument for the alternating increase and decrease in Example 13.4.8(a), p. 386. The discriminant criterion for an allowed energy does not by itself order the branches by index.
+Attach the one-dimensional Hill eigenvalue ordering that assigns the periodic and antiperiodic endpoints to successive numbered branches and yields the alternating monotonicity and weak interband inequality in Example 13.4.8(a), (13.4.12), p. 386.
 
 ## Sources
 
