@@ -108,8 +108,7 @@ private theorem residuePrefix_pow {b q : ℕ} (hb : 2 ≤ b) (hq : 0 < q) (hbq :
   have hz : ((b ^ j - 1 : ℕ) : ℤ) ≡ 0 [ZMOD q] :=
     Int.modEq_zero_iff_dvd.mpr (by exact_mod_cast hd)
   have hdiv : (((b ^ j - 1) / q : ℕ) : ℚ) = ((b : ℚ) ^ j - 1) / q := by
-    apply (eq_div_iff (by positivity : (q : ℚ) ≠ 0)).2
-    rw [← Nat.cast_mul, Nat.div_mul_cancel hd, Nat.cast_sub hp, Nat.cast_pow, Nat.cast_one]
+    rw [Rat.natCast_div (b ^ j - 1) q hd, Nat.cast_sub hp, Nat.cast_pow, Nat.cast_one]
   have hwhole : residuePrefix q r (b ^ j - 1) = ((b : ℚ) ^ j - 1) / q := by
     rw [residuePrefix_formula hq, hdiv, Nat.mod_eq_zero_of_dvd hd, Nat.cast_zero,
       ite_eq_right (not_lt.mpr (Int.emod_nonneg _ (by exact_mod_cast hq.ne'))), add_zero]
@@ -302,15 +301,7 @@ private theorem centeredIndicator {b q r n : ℕ} (hbq : b ≡ 1 [MOD q]) (u : �
   have hc := (hz.mul_left 2).add_right (a n : ℤ)
   rw [show (2 * (u : ℤ) + a n ≡ r [ZMOD q]) ↔
       (2 * ∑ i ∈ range n, (a i : ℤ) + a n ≡ r [ZMOD q]) from ⟨hc.symm.trans, hc.trans⟩]
-  let S : ℤ := 2 * ∑ i ∈ range n, (a i : ℤ)
-  change (S + a n ≡ r [ZMOD q]) ↔ (r - S ≡ a n [ZMOD q])
-  have hSr : S + ((r : ℤ) - S) = r := by ring
-  constructor
-  · intro h
-    rw [← hSr] at h
-    exact (Int.ModEq.add_left_cancel' S h).symm
-  · intro h
-    simpa only [hSr] using h.symm.add_left S
+  exact (add_modEq_iff_sub (2 * ∑ i ∈ range n, (a i : ℤ)) (a n) r).trans Int.modEq_comm
 
 -- Moving one place to the left multiplies a block by `b`. The added contribution from
 -- the `b - 1` complete residues is divisible by `q`, so it passes through the floor.
@@ -393,13 +384,12 @@ private theorem centeredPrefix_weighted_even_even {b q r n : ℕ} (hb : 2 ≤ b)
 
 private theorem modEq_iff_residual {q : ℕ} {x y r s : ℤ} (h : x ≡ y + s [ZMOD q]) :
     (x ≡ r [ZMOD q]) ↔ (r - s) % (q : ℤ) = y % (q : ℤ) := by
-  have hsr : r - s + s = r := by ring
   change _ ↔ r - s ≡ y [ZMOD q]
   calc
-    (x ≡ r [ZMOD q]) ↔ (y + s ≡ r [ZMOD q]) := ⟨h.symm.trans, h.trans⟩
-    _ ↔ (y ≡ r - s [ZMOD q]) := by
-      conv_lhs => rw [← hsr]
-      exact ⟨Int.ModEq.add_right_cancel' s, fun h => h.add_right s⟩
+    (x ≡ r [ZMOD q]) ↔ (s + y ≡ r [ZMOD q]) := by
+      rw [add_comm s y]
+      exact ⟨h.symm.trans, h.trans⟩
+    _ ↔ (y ≡ r - s [ZMOD q]) := add_modEq_iff_sub s y r
     _ ↔ _ := Int.modEq_comm
 
 private theorem weightedPrefix_modEq_last {b q n : ℕ} (hbq : b ≡ 1 [MOD q]) (a : ℕ → ℕ) :
@@ -407,6 +397,15 @@ private theorem weightedPrefix_modEq_last {b q n : ℕ} (hbq : b ≡ 1 [MOD q]) 
       (a n : ℤ) + ∑ i ∈ range n, (a i : ℤ) [ZMOD q] := by
   have h := Int.natCast_modEq_iff.mpr (weightedPrefix_modEq hbq a (n + 1) (fun j => n - j))
   simpa only [sum_range_succ, Nat.cast_add, Nat.cast_sum, add_comm (a n : ℤ)] using h
+
+/-- If `b ≡ 1 [MOD d]`, the weighted digit sum `∑_{j ≤ n} a_j b^(n-j)` is congruent to `t`
+modulo `d` exactly when `(t - ∑_{i < n} a_i) mod d` equals `a_n mod d`. -/
+private theorem weightedPrefix_modEq_iff_residual {b d n : ℕ} (hbd : b ≡ 1 [MOD d])
+    (a : ℕ → ℕ) (t : ℕ) :
+    (∑ j ∈ range (n + 1), a j * b ^ (n - j)) ≡ t [MOD d] ↔
+      ((t : ℤ) - ∑ i ∈ range n, (a i : ℤ)) % d = ((a n % d : ℕ) : ℤ) := by
+  rw [← Int.natCast_modEq_iff]
+  simpa only [Int.natCast_emod] using modEq_iff_residual (weightedPrefix_modEq_last hbd a)
 
 /-- **Palindromes in residue classes modulo a divisor of the base minus one.** Let $b \ge 2$,
 $m \ge 1$ and $q \ge 1$ be natural numbers with $b \equiv 1 \pmod q$, and let $r$ be a natural
@@ -572,10 +571,8 @@ public theorem palindromeAPCount_of_modEq_one {b m q r : ℕ} (hb : 2 ≤ b) (hm
       have hqe : ¬ Even q := (Nat.not_even_iff_odd.mpr hqo)
       have hEnd : (2 * H ≡ r [MOD q]) ↔
           ((((q + 1) / 2 * r : ℕ) : ℤ) - ∑ i ∈ range n, (a i : ℤ)) % q = sc := by
-        rw [Nat.two_mul_modEq_iff_of_odd hqo, ← Int.natCast_modEq_iff]
-        have hd := weightedPrefix_modEq_last hbq (n := n) a
-        rw [← hH] at hd
-        simpa only [sc, Int.natCast_emod] using modEq_iff_residual hd
+        rw [Nat.two_mul_modEq_iff_of_odd hqo, hH]
+        exact weightedPrefix_modEq_iff_residual hbq a ((q + 1) / 2 * r)
       have hw : w = (if C ≤ m then 1 else 0) *
           (if ((((q + 1) / 2 * r : ℕ) : ℤ) - ∑ i ∈ range n, (a i : ℤ)) % q = sc
             then 1 else 0) := by
@@ -601,10 +598,8 @@ public theorem palindromeAPCount_of_modEq_one {b m q r : ℕ} (hb : 2 ≤ b) (hm
         have hEnd : (2 * H ≡ r [MOD q]) ↔
             (((r / 2 : ℕ) : ℤ) - ∑ i ∈ range n, (a i : ℤ)) % (q / 2 : ℕ) =
               ((a n % (q / 2) : ℕ) : ℤ) := by
-          rw [double_iff_half_modulus hqe hre, ← Int.natCast_modEq_iff]
-          have hd := weightedPrefix_modEq_last hbqd (n := n) a
-          rw [← hH] at hd
-          simpa only [Int.natCast_emod] using modEq_iff_residual hd
+          rw [double_iff_half_modulus hqe hre, hH]
+          exact weightedPrefix_modEq_iff_residual hbqd a (r / 2)
         have hw : w = (if C ≤ m then 1 else 0) *
             (if (((r / 2 : ℕ) : ℤ) - ∑ i ∈ range n, (a i : ℤ)) % (q / 2 : ℕ) =
               ((a n % (q / 2) : ℕ) : ℤ) then 1 else 0) := by
