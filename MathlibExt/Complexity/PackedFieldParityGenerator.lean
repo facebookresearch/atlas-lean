@@ -49,8 +49,9 @@ it lies between zero and $\max\{m-1,0\}/|K|$. Equivalently, twice the number of 
 plus $|K|$ times the root count is exactly $|K|^2$, counting ordered seed pairs.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.3, Theorem 6.30, pp. 153–154; §6.6, Exercise 6.23(a,b), p. 166.
-This proves the basis-packed counting bound with exponents starting at zero, not bit cost. -/
+May 2021 edition, Theorem 6.30, pp. 153–154, constructs a small-bias multiset. Exercise
+6.23(a–b), p. 166, asks for a lower polynomial degree and a basis-packed modification. The
+count with zero-based powers and an arbitrary nonzero binary linear functional is proved here. -/
 theorem packed_field_parity_generator {K : Type*} [Field K] [Fintype K] [Algebra (ZMod 2) K]
     {m l : ℕ} (basis : Basis (Fin l) (ZMod 2) K) (φ : K →ₗ[ZMod 2] ZMod 2) (nz : φ ≠ 0)
     (w : Fin m → Fin l → ZMod 2) (non : w ≠ 0) :
