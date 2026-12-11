@@ -40,9 +40,9 @@ Sum the within-term mean scores and compare with $1/2$. Thus the circuit uses at
 parity occurrence per term and mask. Empty terms match every input; an empty DNF is false.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.1, Theorem 5.12, p. 117, and discussion on p. 118; §5.6, Exercise
-5.13, p. 135.
-This is the compilation from a supplied parity sampler, not a construction of the masks. -/
+May 2021 edition, Exercise 5.13, p. 135, asks for a sparse polynomial threshold representation
+of a size-$s$ DNF and points to the approximation in Theorem 5.12, p. 117. The signed-parity
+compilation and quantitative guarantee with a supplied small-bias sampler are proved here. -/
 theorem dnf_small_bias_threshold {n s : ℕ} {R : Type*} [Fintype R] [Nonempty R]
     (mask : R → Finset (Fin n)) (A : Fin s → Finset (Fin n)) (z : Fin s → BoolCube n)
     (η : ℝ) (hp : 0 ≤ η) (small : s * η < 1 / 2)
