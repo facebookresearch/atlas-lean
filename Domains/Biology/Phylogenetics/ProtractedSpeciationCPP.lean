@@ -102,10 +102,16 @@ theorem good_backward_equations {b l m d p q : ℝ → ℝ}
     by simpa [firstEventResponse] using h₂ (show (0 : ℝ) ∈ Ici 0 from le_rfl), ?_⟩
   intro t ht
   constructor
-  · apply ((response_deriv ((hl.add hm).add hb) ((hm.add (hl.mul hq)).add (hb.mul (hp.pow 2)))
-      1 ht).congr_of_mem h₁ ht).congr_deriv
+  · have h := response_deriv (loss := fun s => l s + m s + b s)
+      (gain := fun s => m s + l s * q s + b s * p s ^ 2) ((hl.add hm).add hb)
+      ((hm.add (hl.mul hq)).add (hb.mul (hp.pow 2))) 1 ht
+    apply (h.congr_of_mem h₁ ht).congr_deriv
+    dsimp only
     rw [← h₁ ht]; ring
-  · apply ((response_deriv (hd.add hb) (hd.add ((hb.mul hp).mul hq)) 0 ht).congr_of_mem h₂ ht).congr_deriv
+  · have h := response_deriv (loss := fun s => d s + b s)
+      (gain := fun s => d s + b s * p s * q s) (hd.add hb) (hd.add ((hb.mul hp).mul hq)) 0 ht
+    apply (h.congr_of_mem h₂ ht).congr_deriv
+    dsimp only
     rw [← h₂ ht]; ring
 
 /-- `exp(∫₀ʸ b(s)(1−p(s)) ds)`, the reciprocal of the zero-event probability in Eq. (21).
@@ -172,14 +178,15 @@ private lemma scaleFormula_deriv {b l m d α β : ℝ} (ha : α ≠ 0) (hab : α
     HasDerivAt (goodScaleFormula b l m d α β)
       (b * l * (exp (β * t) - exp (α * t)) / (β - α)) t := by
   have hd := (sub_pos.mpr hab).ne'
+  unfold goodScaleFormula
   by_cases hz : β = 0
   · subst β
-    simp only [goodScaleFormula, if_pos rfl, zero_mul, Real.exp_zero, zero_sub]
+    simp only [ite_eq_left rfl, zero_mul, Real.exp_zero, zero_sub]
     have h := ((((expMode α t).sub_const 1).sub ((hasDerivAt_id t).const_mul α)).const_mul
       (b * l / α ^ 2)).const_add 1
     apply h.congr_deriv
     field_simp; ring
-  · simp only [goodScaleFormula, if_neg hz]
+  · simp only [ite_eq_right hz]
     have h := ((((expMode β t).const_mul α).sub ((expMode α t).const_mul β)).const_mul
       (b * l)).div_const (α * β * (β - α))
     apply (h.const_add (d * (l + m - b) / (α * β))).congr_deriv
@@ -228,11 +235,12 @@ theorem goodInverseTail_eq_formula {b l m d α β : ℝ} {p q : ℝ → ℝ}
   · change W 0 = _
     rw [hW₀]; by_cases hz : β = 0
     · simp [goodScaleFormula, hz]
-    · simp only [goodScaleFormula, if_neg hz, mul_zero, Real.exp_zero, mul_one]
+    · simp only [goodScaleFormula, ite_eq_right hz, mul_zero, Real.exp_zero, mul_one]
+      rw [show d * (l + m - b) = α * β + b * l by linarith [hp]]
       have hne := ha.ne
       have hdiff := (sub_pos.mpr hab).ne'
       field_simp
-      linear_combination (β - α) * hp
+      <;> ring
 
 /-- With `b=λ=1, m=d=2` the roots are `−3,−1`. The right derivative of the noncritical
 formula at zero is zero. For every `p` continuous on `[0,∞)` with the *printed* value
@@ -321,8 +329,7 @@ private lemma block_law {S : Type*} [MeasurableSpace S] (ν : Measure S)
   have hprob (n : ℕ) : (Measure.infinitePi (fun _ : ℕ => ν)) (C n) = ν hit * ν miss ^ n := by
     unfold C
     rw [Measure.infinitePi_pi, Finset.prod_range_succ]
-    · simp only [if_pos rfl]
-      rw [mul_comm]
+    · rw [mul_comm]
       congr 1
       calc
         _ = ∏ _i ∈ Finset.range n, ν miss := by
@@ -330,7 +337,7 @@ private lemma block_law {S : Type*} [MeasurableSpace S] (ν : Measure S)
         _ = _ := by simp
     · intro i _; split <;> assumption
   have he : {w | ∃ n : ℕ, w n ∈ hit ∧ ∀ i < n, w i ∈ miss} = ⋃ n, C n := by
-    ext w; simp only [mem_setOf_eq, mem_iUnion, cmem]
+    ext w; simp only [mem_ofPred_eq, mem_iUnion, cmem]
   rw [he, measure_iUnion hD hC]
   simp_rw [hprob]
   rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, div_eq_mul_inv]

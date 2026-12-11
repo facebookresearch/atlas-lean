@@ -42,6 +42,16 @@ example : representative 2 false [1, 4] (fun x : ℕ => x % 2) = none := by deci
 example : representative 2 false [4, 1] (fun x : ℕ => x % 2) = some 4 := by decide
 example : representative 2 true [] (fun x : ℕ => x % 2) = some 2 := by decide
 
+-- A good tip whose age equals maturity already marks the excursion. With a single
+-- always-shallow excursion type, the first block ends immediately with probability one.
+example : (MeasureTheory.Measure.infinitePi (fun _ : ℕ => MeasureTheory.Measure.dirac (0 : ℝ)))
+    {w | ∃ n : ℕ, (w n < 1 ∧ w n ≤ 0) ∧ ∀ k < n, w k < 1 ∧ 0 < w k} = 1 := by
+  have h := representative_block_law (MeasureTheory.Measure.dirac (0 : ℝ)) id (fun _ => 0)
+    (fun x _ => x) (fun _ _ => 0) 1
+    (by simpa using (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Iic (a := 0)))
+    (by simpa using (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Ioi (a := 0)))
+  simpa [MeasureTheory.Measure.dirac_apply, Set.indicator] using h
+
 -- Equality at the last newly visited ancestor is success, not failure.
 example : ¬ (∀ i ≤ 1, (0 : ℝ) < (if i = 1 then 0 else 1)) := by
   intro h
