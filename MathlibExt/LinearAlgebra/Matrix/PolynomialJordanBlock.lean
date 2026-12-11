@@ -195,10 +195,11 @@ all at $p(a)$. This is expressed through the nullities $n_k$ of the powers of $B
 $B$ is nilpotent, $n_k=\min(m,dk)$, and this equals the sum of the displayed blocks' nullities.
 The number of blocks of size $j+1$ is $(n_{j+1}-n_j)-(n_{j+2}-n_{j+1})$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, §4.3,
-[pp. 269–271](https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=279), for
-recovering nilpotent Jordan block sizes from dimensions of kernels of powers. The polynomial
-block-size and nullity formulas over an arbitrary field are derived here. -/
+Source: P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
+**9** (2002), 32–41, [DOI](https://doi.org/10.13001/1081-3810.1071), §3, property (P2), p. 38,
+records that the $k$th nullity increment counts the zero-eigenvalue blocks of size at least $k$
+for a complex matrix. The polynomial block-size and nullity formulas over an arbitrary field are
+derived here. -/
 public theorem jordanBlock_aeval_nullity_profile {m : ℕ} (hm : 0 < m) (a : K) (p : K[X])
     (hp : 0 < p.natDegree) :
     let J : End K (Fin m → K) := (jordanBlock m a).mulVecLin
