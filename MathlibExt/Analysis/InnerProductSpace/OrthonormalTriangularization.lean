@@ -197,7 +197,10 @@ only if the minimal polynomial of $T$ equals $(z - \lambda_1) \cdots (z - \lambd
 $\lambda_1, \dots, \lambda_m \in \mathbb{F}$, where $m = 0$ is allowed and the empty product is
 $1$.
 
-Source: S. Axler, Linear Algebra Done Right, 4th ed., Springer (2024), 6.37, p. 203.
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.37, p. 203
+(https://linear.axler.net/LADR4e.pdf#page=217), for an ordered orthonormal basis. The formulation
+with any prescribed finite linearly ordered index set of the right cardinality is derived here
+by relabelling.
 -/
 theorem exists_orthonormalBasis_isUpperTriangular_iff [FiniteDimensional 𝕜 E]
     {ι : Type*} [Fintype ι] [DecidableEq ι] [LinearOrder ι]
@@ -222,8 +225,10 @@ operator on $V$, and let $\iota$ be a finite linearly ordered set with exactly $
 Then there is an orthonormal basis $(e_i)_{i \in \iota}$ of $V$ in which the matrix of $T$ is upper
 triangular: its $(i, j)$ entry is $0$ whenever $j < i$.
 
-Source: S. Axler, Linear Algebra Done Right, 4th ed., Springer (2024), 6.38 (Schur's theorem),
-p. 204.
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.38, p. 204
+(https://linear.axler.net/LADR4e.pdf#page=218), for an ordered orthonormal basis over the complex
+numbers. The formulation with a prescribed finite linearly ordered index set is derived here
+by relabelling.
 -/
 theorem exists_orthonormalBasis_isUpperTriangular_of_complex
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
