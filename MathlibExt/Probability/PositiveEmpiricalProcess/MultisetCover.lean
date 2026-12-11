@@ -501,7 +501,8 @@ member of $\mathcal{G}$ and
 $\sum_{G \in \mathcal{G}} \prod_x (e N \mu(x))^{G(x)} / G(x)! \le 1/2$.
 
 This is the counting core of Park and Pham's Theorem 3.3 (Section 3.3), proved here by the
-minimum-fragment argument for multisets rather than through the paper's dyadic scales. -/
+minimum-fragment argument for multisets rather than through the paper's decomposition into
+weight scales $100^{-j}$. -/
 public theorem exists_cheap_cover_of_bad_mass {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x)
     (hμ1 : ∑ x, μ x = 1) {N K : ℕ} (hN : 0 < N) (hK : 64 ≤ K) (F : Finset (Ω → ℕ))
     (w : (Ω → ℕ) → Ω → ℝ) (hw : ∀ U x, 0 ≤ w U x) (bad : Finset (Ω → ℕ))
