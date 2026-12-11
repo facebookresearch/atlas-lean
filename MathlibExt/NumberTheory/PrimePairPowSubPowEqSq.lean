@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.RingTheory.PrincipalIdealDomain
@@ -24,69 +25,65 @@ For positive exponents, elementary congruences and a factorization over the natu
 namespace MetaMathlibExt
 namespace prime_pair_pow_sub_pow_eq_sq_iff
 
--- At each squaring, the exact power of two in the real deviation increases by one.
-private theorem exists_odd_re_of_pow_two_pow (v : GaussianInt) (hv : Odd v.re) (s : ℕ) :
-    ∃ w : GaussianInt, Odd w.re ∧
-      (1 + 4 * v) ^ (2 ^ s) = 1 + (4 * (2 : GaussianInt) ^ s) * w := by
+-- A power of (1+2ai)² has real part 1+4ca²r and imaginary part 4caj. Keeping the
+-- factor a² in the real part allows a to have arbitrary 2-adic valuation.
+private def block (c a r j : ℤ) : GaussianInt := ⟨1 + 4 * c * a ^ 2 * r, 4 * c * a * j⟩
+
+private lemma block_sq (c a r j : ℤ) :
+    block c a r j ^ 2 =
+      block (2 * c) a (r + 2 * c * (a ^ 2 * r ^ 2 - j ^ 2)) (j + 4 * c * a ^ 2 * r * j) := by
+  ext <;> simp [block, sq, Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
+
+private lemma block_mul (c a r j s k : ℤ) :
+    block c a r j * block c a s k =
+      block c a (r + s + 4 * c * (a ^ 2 * r * s - j * k))
+        (j + k + 4 * c * a ^ 2 * (r * k + s * j)) := by
+  ext <;> simp [block, Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
+
+private lemma block_two_pow (a : ℤ) (s : ℕ) : ∃ r j : ℤ, Odd r ∧
+    (block 1 a (-1) 1) ^ (2 ^ s) = block (2 ^ s) a r j := by
   induction s with
-  | zero => exact ⟨v, hv, by simp⟩
+  | zero => exact ⟨-1, 1, by decide, by simp⟩
   | succ s ih =>
-    obtain ⟨w, hw, he⟩ := ih
-    refine ⟨w + 2 * ((2 : GaussianInt) ^ s * w ^ 2), ?_, ?_⟩
-    · generalize (2 : GaussianInt) ^ s * w ^ 2 = u
-      simpa [two_mul] using hw.add_even (Even.add_self u.re)
-    · rw [pow_succ 2 s, pow_mul, he, pow_succ]
-      ring
+    obtain ⟨r, j, hr, he⟩ := ih
+    rw [pow_succ 2 s, pow_mul, he, block_sq, pow_succ (2 : ℤ) s]
+    rw [mul_comm ((2 : ℤ) ^ s) 2]
+    refine ⟨_, _, ?_, rfl⟩
+    rw [mul_assoc 2]; exact hr.add_even (even_two_mul _)
 
--- An odd number of factors preserves the odd real coefficient of the deviation.
-private theorem exists_re_emod_two_of_pow (d : ℤ) (w : GaussianInt) (hw : Odd w.re) (t : ℕ) :
-    ∃ v : GaussianInt, v.re % 2 = (t : ℤ) % 2 ∧
-      (1 + (2 * (d : GaussianInt)) * w) ^ t = 1 + (2 * (d : GaussianInt)) * v := by
+private lemma block_pow (c a r j : ℤ) (hr : Odd r) (t : ℕ) : ∃ u v : ℤ,
+    u % 2 = (t : ℤ) % 2 ∧ (block c a r j) ^ t = block c a u v := by
   induction t with
-  | zero => exact ⟨0, by simp, by simp⟩
+  | zero => exact ⟨0, 0, rfl, by ext <;> simp [block]⟩
   | succ t ih =>
-    obtain ⟨v, hv, he⟩ := ih
-    refine ⟨v + w + 2 * ((d : GaussianInt) * v * w), ?_, ?_⟩
-    · generalize (d : GaussianInt) * v * w = u
-      simp only [two_mul, Zsqrtd.re_add, Nat.cast_succ]
-      obtain ⟨k, hk⟩ := hw
-      omega
-    · rw [pow_succ, he]
-      ring
+    obtain ⟨u, v, hu, he⟩ := ih
+    rw [pow_succ, he, block_mul]
+    refine ⟨_, _, ?_, rfl⟩
+    obtain ⟨d, hd⟩ := hr
+    rw [mul_assoc 4]
+    push_cast
+    omega
 
-private theorem eq_zero_of_re_pow_eq_one_or_neg_one (a : ℤ) (ha : Odd a) (k : ℕ)
+private theorem eq_zero_of_re_pow_eq_one_or_neg_one (a : ℤ) (ha : a ≠ 0) (k : ℕ)
     (h : ((⟨1, 2 * a⟩ : GaussianInt) ^ (2 * k + 1)).re = 1 ∨
       ((⟨1, 2 * a⟩ : GaussianInt) ^ (2 * k + 1)).re = -1) : k = 0 := by
   by_contra hk
   obtain ⟨s, t, ht, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hk
   let b : GaussianInt := ⟨1, 2 * a⟩
-  let v : GaussianInt := ⟨-(a ^ 2), a⟩
-  have hs : b ^ 2 = 1 + 4 * v := by
-    ext <;> simp [b, v, sq, Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
-  have hv : Odd v.re := (ha.pow.neg : Odd (-(a ^ 2)))
-  obtain ⟨w, hw, he⟩ := exists_odd_re_of_pow_two_pow v hv s
-  obtain ⟨u, hu, he'⟩ := exists_re_emod_two_of_pow (2 * (2 : ℤ) ^ s) w hw t
-  have ht' : (t : ℤ) % 2 = 1 := by obtain ⟨j, rfl⟩ := ht; push_cast; omega
+  have hs : b ^ 2 = block 1 a (-1) 1 := by
+    ext <;> simp [b, block, sq, Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
+  obtain ⟨r, j, hr, he⟩ := block_two_pow a s
+  obtain ⟨u, v, hu, he'⟩ := block_pow (2 ^ s) a r j hr t
+  have ht' : (t : ℤ) % 2 = 1 := by obtain ⟨i, rfl⟩ := ht; push_cast; omega
   rw [ht'] at hu
-  have hbr : (b ^ (2 * (2 ^ s * t) + 1)).re =
-      1 + 4 * (2 : ℤ) ^ s * (u.re - 2 * a * u.im) := by
-    rw [pow_succ, pow_mul, hs, pow_mul, he]
-    push_cast at he'
-    rw [show 4 * (2 : GaussianInt) ^ s = 2 * (2 * 2 ^ s) by ring, he']
-    have hr : ((2 : GaussianInt) ^ s).re = (2 : ℤ) ^ s := by
-      simpa only [Int.cast_pow, Int.cast_ofNat] using Zsqrtd.re_intCast (d := -1) ((2 : ℤ) ^ s)
-    have hi : ((2 : GaussianInt) ^ s).im = 0 := by
-      simpa only [Int.cast_pow, Int.cast_ofNat] using Zsqrtd.im_intCast (d := -1) ((2 : ℤ) ^ s)
-    simp [b, Zsqrtd.re_mul, Zsqrtd.im_mul, hr, hi]
-    ring
+  have hbr : (b ^ (2 * (2 ^ s * t) + 1)).re = 1 + 4 * (2 ^ s * a ^ 2 * (u - 2 * v)) := by
+    rw [pow_succ, pow_mul, hs, pow_mul, he, he']
+    simp [block, b, Zsqrtd.re_mul]; ring
   change (b ^ _).re = 1 ∨ (b ^ _).re = -1 at h
   rw [hbr] at h
-  have hn : u.re - 2 * a * u.im ≠ 0 := by
-    rw [mul_assoc]; omega
-  rcases h with h | h
-  · exact (mul_ne_zero (by positivity : (4 : ℤ) * 2 ^ s ≠ 0) hn) (by linarith)
-  · rw [mul_assoc] at h
-    omega
+  have hne : 2 ^ s * a ^ 2 * (u - 2 * v) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by positivity) (pow_ne_zero _ ha)) (by omega)
+  omega
 
 -- Real parts of odd powers are multiples of the real part of the base.
 private theorem re_dvd_odd_pow (g : GaussianInt) (k : ℕ) : g.re ∣ (g ^ (2 * k + 1)).re := by
@@ -140,17 +137,13 @@ private theorem exists_pow_eq_and_norm_eq {q z x : ℕ} (hq : Odd q) (hx : Odd x
   have hx0 : x ≠ 0 := by obtain ⟨k, hk⟩ := hx; omega
   exact (pow_left_inj₀ (GaussianInt.norm_nonneg _) (by positivity) hx0).mp hnorm
 
--- The norm is five modulo eight, so the even coordinate is twice an odd integer.
-private theorem exists_odd_half {A : ℤ} (h : (A ^ 2) % 8 = 4) : ∃ a : ℤ, Odd a ∧ A = 2 * a := by
-  have he : (A % 8) ^ 2 % 8 = 4 := by simpa [sq, Int.mul_emod] using h
-  have hrem : 0 ≤ A % 8 := Int.emod_nonneg _ (by decide)
-  have hlt : A % 8 < 8 := Int.emod_lt_of_pos _ (by decide)
-  have hh : A % 8 = 2 ∨ A % 8 = 6 := by
-    generalize A % 8 = r at he hrem hlt ⊢
-    interval_cases r <;> norm_num at *
-  exact ⟨A / 2, ⟨A / 4, by omega⟩, by omega⟩
+/-- **Odd bases in the equation $q^x=1+z^2$.** Let $q,x,z$ be natural numbers with $q>1$
+odd and $x>0$. If $q^x=1+z^2$, then $x=1$.
 
-private theorem eq_one_of_pow_eq_one_add_sq {q x z : ℕ} (hq8 : q % 8 = 5) (hx : x ≠ 0)
+Source: V.-A. Lebesgue, *Sur l’impossibilité, en nombres entiers, de l’équation*
+$x^m=y^2+1$, Nouvelles annales de mathématiques, series 1, 9 (1850), pp. 178–181.
+The statement here is the odd-base case. -/
+public theorem eq_one_of_pow_eq_one_add_sq {q x z : ℕ} (hq : Odd q) (hq1 : 1 < q) (hx : x ≠ 0)
     (h : q ^ x = 1 + z ^ 2) : x = 1 := by
   rcases Nat.even_or_odd x with ⟨m, rfl⟩ | ho
   · have hsq : (q ^ m) ^ 2 = 1 + z ^ 2 := by simpa [pow_add, sq] using h
@@ -161,28 +154,36 @@ private theorem eq_one_of_pow_eq_one_add_sq {q x z : ℕ} (hq8 : q % 8 = 5) (hx 
     have hle : z + 1 ≤ q ^ m := by omega
     have hle' := Nat.pow_le_pow_left hle 2
     have hz0 : z = 0 := by nlinarith only [hle', hsq]
-    have hgt : 1 < q ^ (m + m) := one_lt_pow₀ (by omega) hx
+    have hgt : 1 < q ^ (m + m) := one_lt_pow₀ hq1 hx
     simp [hz0] at h
     omega
-  · have hqo : Odd q := ⟨q / 2, by omega⟩
-    obtain ⟨g, hg, hnorm⟩ := exists_pow_eq_and_norm_eq hqo ho h
+  · obtain ⟨g, hg, hnorm⟩ := exists_pow_eq_and_norm_eq hq ho h
     obtain ⟨k, rfl⟩ := ho
     have h₁ : (g ^ (2 * k + 1)).re = 1 := congrArg Zsqrtd.re hg
     have hd := re_dvd_odd_pow g k
     rw [h₁] at hd
     have hu := Int.isUnit_iff.mp (isUnit_of_dvd_one hd)
-    have him : g.im ^ 2 % 8 = 4 := by
-      have he : g.re * g.re - -1 * g.im * g.im = q := hnorm
-      have hrs : g.re * g.re = 1 := by rcases hu with hr | hr <;> rw [hr] <;> decide
-      rw [hrs] at he
-      have hi : g.im ^ 2 = (q : ℤ) - 1 := by nlinarith only [he]
-      rw [hi]; omega
-    obtain ⟨a, ha, him'⟩ := exists_odd_half him
+    have he : g.re * g.re - -1 * g.im * g.im = q := hnorm
+    have hrs : g.re * g.re = 1 := by rcases hu with hr | hr <;> rw [hr] <;> decide
+    rw [hrs] at he
+    have hg0 : g.im ≠ 0 := by rintro hz; simp [hz] at he; omega
+    have hev : Even g.im := by
+      by_contra hh
+      have hgodd := Int.not_even_iff_odd.mp hh
+      have heven := hgodd.mul hgodd
+      obtain ⟨b, hb⟩ := heven
+      obtain ⟨d, hd⟩ := hq
+      have hpar : 1 + g.im * g.im = 2 * (d : ℤ) + 1 := by
+        rw [hd] at he; push_cast at he; linarith
+      omega
+    obtain ⟨a, ha'⟩ := hev
+    have him' : g.im = 2 * a := by omega
+    have ha : a ≠ 0 := by rintro rfl; simp at him'; contradiction
     suffices k = 0 by omega
     rcases hu with hr | hr
     · apply eq_zero_of_re_pow_eq_one_or_neg_one a ha k (Or.inl ?_)
       rwa [show (⟨1, 2 * a⟩ : GaussianInt) = g by ext <;> simp [hr, him']]
-    · apply eq_zero_of_re_pow_eq_one_or_neg_one (-a) ha.neg k (Or.inr ?_)
+    · apply eq_zero_of_re_pow_eq_one_or_neg_one (-a) (neg_ne_zero.mpr ha) k (Or.inr ?_)
       rw [show (⟨1, 2 * -a⟩ : GaussianInt) = -g by ext <;> simp [hr, him'],
         (show Odd (2 * k + 1) from ⟨k, rfl⟩).neg_pow, Zsqrtd.re_neg, h₁]
 
@@ -238,31 +239,45 @@ private theorem sub_eq_one_and_double_eq {p q m y z : ℕ} (hp : p.Prime) (hq : 
   rw [hsmall, one_mul] at hf
   exact ⟨hsmall, by change 2 * b = _; omega⟩
 
-private theorem sol_eq_3_2_2_4 {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : p % 4 = 3)
-    (hqdef : q = 2 * p - 1) (hx : x ≠ 0) (hy : y ≠ 0) (h : q ^ x = p ^ y + z ^ 2) :
-    (p, x, y, z) = (3, 2, 2, 4) := by
-  have := Fact.mk hp
-  have hqp : (q : ZMod p) = -1 := by
-    rw [hqdef, Nat.cast_sub (by omega : 1 ≤ 2 * p), Nat.cast_mul, ZMod.natCast_self]; simp
+/-- **Positive-exponent solutions of $q^x=p^y+z^2$ with $q\equiv-1\pmod p$.** Let $p,q$ be
+distinct primes with $p\equiv3\pmod4$ and $q\equiv-1\pmod p$. If $x,y,z$ are natural
+numbers with $x,y>0$ and $q^x=p^y+z^2$, then $p=3$ and there is a natural number $m$ with
+$x=2m$, $q^m-z=1$, and $2q^m=p^y+1$.
+
+Source: S. Choudhury and N. K. Sarma, INTEGERS 26 (2026), Article A87, proof of Theorem 8,
+pp. 7–8, for the difference-of-squares factorization. The general statement is proved here. -/
+public theorem constraints_of_pow_sub_pow {p q x y z : ℕ} [Fact p.Prime]
+    (hq : q.Prime) (hne : p ≠ q) (hp4 : p % 4 = 3) (hqp : (q : ZMod p) = -1)
+    (hx : x ≠ 0) (hy : y ≠ 0) (h : q ^ x = p ^ y + z ^ 2) :
+    p = 3 ∧ ∃ m, x = m + m ∧ q ^ m - z = 1 ∧ 2 * q ^ m = p ^ y + 1 := by
+  have hp : p.Prime := Fact.out
   have he : Even x := (Nat.even_or_odd x).resolve_right fun ho => by
     have hm := congrArg (Nat.cast : ℕ → ZMod p) h
     simp only [Nat.cast_add, Nat.cast_pow, ZMod.natCast_self, zero_pow hy, zero_add,
       hqp, ho.neg_one_pow] at hm
     exact (ZMod.exists_sq_eq_neg_one_iff.mp ⟨_, hm.trans (pow_two _)⟩) hp4
   obtain ⟨m, rfl⟩ := he
-  have hfac := sub_eq_one_and_double_eq hp hq (by omega) (by omega) (m := m) (by omega)
+  have hfac := sub_eq_one_and_double_eq hp hq hne (by omega) (m := m) (by omega)
     (show (q ^ m) ^ 2 = _ by simpa only [pow_two, pow_add] using h)
+  refine ⟨?_, m, rfl, hfac⟩
   have hmod := congrArg (Nat.cast : ℕ → ZMod p) hfac.2
   simp only [Nat.cast_add, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
     ZMod.natCast_self, zero_pow hy, zero_add, hqp] at hmod
-  have hp' : p = 3 := by
-    rcases Nat.even_or_odd m with he | ho
-    · rw [he.neg_one_pow, mul_one] at hmod
-      exact False.elim (one_ne_zero (by linear_combination hmod : (1 : ZMod p) = 0))
-    · rw [ho.neg_one_pow] at hmod
-      have hh : ((3 : ℕ) : ZMod p) = 0 := by push_cast; linear_combination -hmod
-      have hd := (ZMod.natCast_eq_zero_iff 3 p).mp hh
-      exact ((Nat.dvd_prime Nat.prime_three).mp hd).resolve_left hp.ne_one
+  rcases Nat.even_or_odd m with he | ho
+  · rw [he.neg_one_pow, mul_one] at hmod
+    exact False.elim (one_ne_zero (by linear_combination hmod : (1 : ZMod p) = 0))
+  · rw [ho.neg_one_pow] at hmod
+    have hh : ((3 : ℕ) : ZMod p) = 0 := by push_cast; linear_combination -hmod
+    have hd := (ZMod.natCast_eq_zero_iff 3 p).mp hh
+    exact ((Nat.dvd_prime Nat.prime_three).mp hd).resolve_left hp.ne_one
+
+private theorem sol_eq_3_2_2_4 {p q x y z : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : p % 4 = 3)
+    (hqdef : q = 2 * p - 1) (hx : x ≠ 0) (hy : y ≠ 0) (h : q ^ x = p ^ y + z ^ 2) :
+    (p, x, y, z) = (3, 2, 2, 4) := by
+  have := Fact.mk hp
+  have hqp : (q : ZMod p) = -1 := by
+    rw [hqdef, Nat.cast_sub (by omega : 1 ≤ 2 * p), Nat.cast_mul, ZMod.natCast_self]; simp
+  obtain ⟨hp', m, rfl, hfac⟩ := constraints_of_pow_sub_pow hq (by omega) hp4 hqp hx hy h
   subst p
   obtain rfl : q = 5 := hqdef
   obtain rfl : m = 1 := five_exp_eq_one (by omega) hfac.2
@@ -309,8 +324,9 @@ public theorem prime_pair_pow_sub_pow_eq_sq_iff {p : ℕ} (hp : p.Prime) (hq : (
     by_cases hy : y = 0
     · subst y
       rw [pow_zero] at h
-      have hq8 : q % 8 = 5 := by dsimp [q]; omega
-      obtain rfl : x = 1 := prime_pair_pow_sub_pow_eq_sq_iff.eq_one_of_pow_eq_one_add_sq hq8 hx h
+      have hqo : Odd q := ⟨q / 2, by dsimp [q]; omega⟩
+      obtain rfl : x = 1 := prime_pair_pow_sub_pow_eq_sq_iff.eq_one_of_pow_eq_one_add_sq
+        hqo hq.one_lt hx h
       rw [pow_one] at h
       have hsq : z ^ 2 % 4 = 0 := by omega
       have heven : z % 2 = 0 := by
