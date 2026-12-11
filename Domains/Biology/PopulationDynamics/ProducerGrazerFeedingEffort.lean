@@ -17,6 +17,11 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
+import Mathlib.Topology.MetricSpace.Lipschitz
+import MathlibExt.Analysis.ODE.MaximalSolution
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.BandBarrier
@@ -241,17 +246,25 @@ theorem adaptiveGrazerFree_equilibrium_iff (p : Parameters) {v : ℝ} (hv : v �
   simp only [effortRate, gradient, mul_eq_zero, hv, false_or, sub_eq_zero]
   rw [eq_comm (a := u) (b := z), or_assoc]
 
-/-- At positive biomasses `x,y` and any effort `z`, coexistence is an equilibrium exactly when
-producer per-capita growth balances grazing and the grazer's quality-adjusted ingestion balances
-its two loss rates. This characterizes equilibria without asserting their existence.
+/-- At positive biomasses `x,y` and positive effort `z`, with `y < P/θ`, coexistence is an
+equilibrium exactly when the producer is strictly below its effective capacity, its per-capita
+growth balances grazing, and the grazer's quality-adjusted ingestion balances its two loss
+rates. The strict capacity inequality is a consequence of positive grazing.
 
 Sources: derived here from Oladepo and Peace (2025), Eqs. (9a,b). -/
-theorem coexistence_equilibrium_iff (p : Parameters) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (z : ℝ) :
-    p.biomassRates x y z = 0 ↔
-      p.b * (1 - x / p.capacity y) = p.μ * z / p.saturationDenominator x z * y ∧
+theorem coexistence_equilibrium_iff (p : Parameters) {x y z : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (hz : 0 < z) (hP : y < p.P / p.θ) : p.biomassRates x y z = 0 ↔
+      x < p.capacity y ∧ p.b * (1 - x / p.capacity y) = p.μ * z / p.saturationDenominator x z * y ∧
       p.e * min 1 (((p.P - p.θ * y) / x) / p.θ) * p.ingestion x z = z + p.d := by
-  simp [biomassRates, Prod.ext_iff, producerFactor, p.fitness_eq hx, hx.ne', hy.ne',
-    sub_eq_iff_eq_add, add_comm p.d]
+  simp only [biomassRates, Prod.ext_iff, Prod.fst_zero, Prod.snd_zero, mul_eq_zero, hx.ne', hy.ne',
+    false_or, producerFactor, p.fitness_eq hx, sub_eq_zero, sub_eq_iff_eq_add]
+  have hfeed := mul_pos (div_pos (mul_pos p.μ_pos hz) (p.den_pos hx.le hz.le)) hy
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    refine ⟨(div_lt_one (p.capacity_bounds hy.le hP).1).mp ?_, h₁, by linarith only [h₂]⟩
+    have h := pos_of_mul_pos_right (h₁ ▸ hfeed : 0 < p.b * (1 - x / p.capacity y)) p.b_pos.le
+    linarith
+  · exact fun ⟨_, h₁, h₂⟩ => ⟨h₁, by linarith only [h₂]⟩
 
 private theorem linear_nonneg {a g : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hg : ContinuousOn g (Icc 0 T)) (ha : ∀ t ∈ Icc 0 T, HasDerivAt a (g t * a t) t)
@@ -862,6 +875,176 @@ theorem extinction_saddle (p : Parameters) {z : ℝ} (hz : 0 < z) :
       refine ⟨Module.End.mem_eigenspace_iff.mpr ?_, by simp⟩
       change (p.b * 0, -(z + p.d) * 1) = (-(z + p.d) * 0, -(z + p.d) * 1)
       simp
+
+/-- The grazer's guaranteed margin below `P/θ`, in biomass units, is the lesser of its initial
+margin `P/θ - y₀` and `1/(eμ)`. It is positive for `y₀ < P/θ`.
+
+Sources: derived here from Oladepo and Peace (2025), System (1b) and Appendix A.1. -/
+def phosphorusMargin (p : Parameters) (y₀ : ℝ) : ℝ :=
+  min (p.P / p.θ - y₀) (1 / (p.e * p.μ))
+
+/-- Let producer biomass and effort be nonnegative on `[0,T]`, `T ≥ 0`, and let grazer biomass
+solve its model equation there, starting at `0 < y(0) < P/θ`. Then `P/θ - y(T)` is bounded below
+by the positive, time-independent `min(P/θ - y(0), 1/(eμ))` for fixed or varying effort.
+
+Sources: derived here from Oladepo and Peace (2025), System (1b) and Appendix A.1. -/
+theorem phosphorus_separation (p : Parameters) {x y z : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (y₀ : y 0 ∈ Ioo 0 (p.P / p.θ)) (hx : ∀ t ∈ Icc 0 T, 0 ≤ x t)
+    (hz : ∀ t ∈ Icc 0 T, 0 ≤ z t)
+    (dy : ∀ t ∈ Icc 0 T, HasDerivAt y (p.biomassRates (x t) (y t) (z t)).2 t) :
+    0 < p.phosphorusMargin (y 0) ∧ p.phosphorusMargin (y 0) ≤ p.P / p.θ - y T := by
+  let η := p.phosphorusMargin (y 0)
+  have hη : 0 < η := lt_min (sub_pos.mpr y₀.2) (one_div_pos.mpr (mul_pos p.e_pos p.μ_pos))
+  have hηy : η ≤ p.P / p.θ - y 0 := min_le_left _ _
+  have h₀ : y 0 ≤ p.P / p.θ - η := by linarith only [hηy]
+  suffices y T ≤ p.P / p.θ - η by exact ⟨hη, by linarith only [this]⟩
+  apply MathlibExt.Analysis.ODE.BandBarrier.le_of_band_deriv_neg hT (lt_add_one _) dy _ h₀
+  intro t ht hy _
+  have zp := hz t ht
+  have hD : 1 ≤ p.saturationDenominator (x t) (z t) := by
+    unfold saturationDenominator
+    linarith only [mul_nonneg (mul_nonneg (mul_nonneg p.μ_pos.le zp) p.τ_pos.le) (hx t ht)]
+  have hfood : p.food (x t) (y t) ≤ 1 / (p.e * p.μ) := by
+    calc p.food (x t) (y t) ≤ (p.P - p.θ * y t) / p.θ := min_le_right _ _
+      _ = p.P / p.θ - y t := by field_simp [p.θ_pos.ne']; ring
+      _ ≤ η := by linarith
+      _ ≤ _ := min_le_right _ _
+  have hgain : p.e * (p.μ * z t * p.food (x t) (y t) / p.saturationDenominator (x t) (z t)) ≤
+      z t := by
+    rw [← mul_div_assoc, div_le_iff₀ (one_pos.trans_le hD)]
+    have hnum := (le_div_iff₀ (mul_pos p.e_pos p.μ_pos)).mp hfood
+    calc p.e * (p.μ * z t * p.food (x t) (y t))
+          = z t * (p.food (x t) (y t) * (p.e * p.μ)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (hnum.trans hD) zp
+  have hG : p.fitness (x t) (y t) (z t) < 0 := by unfold fitness; linarith only [hgain, p.d_pos]
+  exact mul_neg_of_pos_of_neg (y₀.1.trans (h₀.trans_lt hy)) hG
+
+private abbrev State := ℝ × ℝ × ℝ
+
+private def regularDomain (p : Parameters) : Set State :=
+  {w | 0 < p.capacity w.2.1 ∧ 0 < p.saturationDenominator w.1 w.2.2}
+
+-- Lift the two minima out of the smooth rational expression. This handles the switching
+-- surfaces without incorrectly differentiating either minimum there.
+private theorem rates_lipschitz (p : Parameters) (v l u : ℝ) :
+    LocallyLipschitzOn (p.regularDomain) (p.adaptiveRates v l u) := by
+  let lift := fun w : State => (w, p.capacity w.2.1, p.food w.1 w.2.1)
+  let f := fun a : State × ℝ × ℝ =>
+    let x := a.1.1; let y := a.1.2.1; let z := a.1.2.2; let D := p.saturationDenominator x z
+    (x * (p.b * (1 - x / a.2.1) - p.μ * z / D * y),
+      y * (p.e * (p.μ * z * a.2.2 / D) - z - p.d),
+      v * (u - z) * (z - l) * (p.e * (p.μ * a.2.2 / D ^ 2) - 1))
+  have hC : LocallyLipschitz (fun w : State => p.capacity w.2.1) := by
+    apply (LocallyLipschitz.const p.K).min
+    apply ContDiff.locallyLipschitz (𝕂 := ℝ); fun_prop
+  have hQ : LocallyLipschitz (fun w : State => p.food w.1 w.2.1) := by
+    apply LocallyLipschitz.min <;> apply ContDiff.locallyLipschitz (𝕂 := ℝ) <;> fun_prop
+  have hLift : LocallyLipschitz lift := LocallyLipschitz.id.prodMk (hC.prodMk hQ)
+  intro w hw
+  have hc := hw.1.ne'
+  have hn := hw.2.ne'
+  have hf : ContDiffAt ℝ 1 f (lift w) := by
+    dsimp [f, lift, saturationDenominator] at *
+    fun_prop (disch := first | exact hc | exact hn | exact pow_ne_zero _ hn)
+  obtain ⟨A, a, ha, hA⟩ := hf.exists_lipschitzOnWith
+  obtain ⟨B, b, hb, hB⟩ := hLift w
+  refine ⟨A * B, b ∩ lift ⁻¹' a, mem_nhdsWithin_of_mem_nhds
+    (inter_mem hb (hLift.continuous.continuousAt ha)), ?_⟩
+  exact hA.comp (hB.mono inter_subset_left) (fun _ h => h.2)
+
+private theorem coordinate_derivatives {p : Parameters} {v l u t : ℝ} {w : ℝ → State}
+    (h : HasDerivAt w (p.adaptiveRates v l u (w t)) t) :
+    HasDerivAt (fun s => (w s).1) (p.biomassRates (w t).1 (w t).2.1 (w t).2.2).1 t ∧
+    HasDerivAt (fun s => (w s).2.1) (p.biomassRates (w t).1 (w t).2.1 (w t).2.2).2 t ∧
+    HasDerivAt (fun s => (w s).2.2) (p.effortRate v l u (w t).1 (w t).2.1 (w t).2.2) t := by
+  have h₂ := hasFDerivAt_snd.comp_hasDerivAt t h
+  exact ⟨hasFDerivAt_fst.comp_hasDerivAt t h, hasFDerivAt_fst.comp_hasDerivAt t h₂,
+    hasFDerivAt_snd.comp_hasDerivAt t h₂⟩
+
+/-- For admissible initial biomasses `0 < x₀ < min(K,P/q)` and `0 < y₀ < P/θ`, effort
+`l ≤ z₀ ≤ u` with `l > 0`, and any variance `v`, an adaptive solution exists for all `t ≥ 0`.
+It stays in the invariant box, with a uniform positive margin below the singular phosphorus
+ceiling. Every classical solution on `[0,T]` with the same initial data agrees with it there.
+
+Sources: Oladepo and Peace (2025), Theorem 4; global continuation derived here from (13). -/
+theorem adaptive_global (p : Parameters) {x₀ y₀ z₀ l u : ℝ} (v : ℝ) (hl : 0 < l)
+    (hx : x₀ ∈ Ioo 0 (p.capacity 0)) (hy : y₀ ∈ Ioo 0 (p.P / p.θ)) (hz : z₀ ∈ Icc l u) :
+    ∃ w : ℝ → ℝ × ℝ × ℝ, w 0 = (x₀, y₀, z₀) ∧ IsForwardSolution (p.adaptiveRates v l u) w ∧
+      (∀ t ≥ 0, (w t).1 ∈ Ioo 0 (p.capacity 0) ∧ (w t).2.1 ∈ Ioo 0 (p.P / p.θ) ∧
+        (w t).2.2 ∈ Icc l u ∧ 0 < p.phosphorusMargin y₀ ∧
+          p.phosphorusMargin y₀ ≤ p.P / p.θ - (w t).2.1) ∧
+      ∀ T ≥ 0, ∀ a : ℝ → ℝ × ℝ × ℝ, a 0 = (x₀, y₀, z₀) →
+        (∀ s ∈ Icc 0 T, HasDerivAt a (p.adaptiveRates v l u (a s)) s) → EqOn a w (Icc 0 T) := by
+  let D := p.regularDomain
+  let F := p.adaptiveRates v l u
+  let C : Set State := Icc (0, 0, l) (p.capacity 0, p.P / p.θ - p.phosphorusMargin y₀, u)
+  have hC : IsCompact C := isCompact_Icc
+  have lip := p.rates_lipschitz v l u
+  have hD : IsOpen D := by
+    apply IsOpen.inter <;> apply isOpen_lt continuous_const
+    · unfold capacity; fun_prop
+    · unfold saturationDenominator; fun_prop
+  have margin : 0 < p.phosphorusMargin y₀ :=
+    lt_min (sub_pos.mpr hy.2) (one_div_pos.mpr (mul_pos p.e_pos p.μ_pos))
+  have CD : C ⊆ D := by
+    rintro ⟨x, y, z⟩ hw
+    exact ⟨(p.capacity_bounds hw.1.2.1 (hw.2.2.1.trans_lt (sub_lt_self _ margin))).1,
+      p.den_pos hw.1.1 (hl.le.trans hw.1.2.2)⟩
+  have prior {T : ℝ} (hT : 0 ≤ T) {a : ℝ → State} (ha : a 0 = (x₀, y₀, z₀))
+      (da : ∀ s ∈ Icc 0 T, HasDerivAt a (F (a s)) s) :
+      ((a T).1 ∈ Ioo 0 (p.capacity 0) ∧ (a T).2.1 ∈ Ioo 0 (p.P / p.θ) ∧
+        (a T).2.2 ∈ Icc l u) ∧ p.phosphorusMargin y₀ ≤ p.P / p.θ - (a T).2.1 := by
+    have hbox (s : ℝ) (hs : s ∈ Icc 0 T) := p.adaptive_invariant hs.1 hl
+      (x := fun t => (a t).1) (y := fun t => (a t).2.1) (z := fun t => (a t).2.2)
+      (by simpa [ha] using hx) (by simpa [ha] using hy) (by simpa [ha] using hz)
+      (fun r hr => (coordinate_derivatives (da r ⟨hr.1, hr.2.trans hs.2⟩)).1)
+      (fun r hr => (coordinate_derivatives (da r ⟨hr.1, hr.2.trans hs.2⟩)).2.1)
+      (fun r hr => (coordinate_derivatives (da r ⟨hr.1, hr.2.trans hs.2⟩)).2.2)
+    have gap := p.phosphorus_separation hT (y := fun t => (a t).2.1) (by simpa [ha] using hy)
+      (fun s hs => (hbox s hs).1.1.le) (fun s hs => hl.le.trans (hbox s hs).2.2.1)
+      (fun s hs => (coordinate_derivatives (da s hs)).2.1)
+    exact And.intro (hbox T ⟨hT, le_rfl⟩) (show p.phosphorusMargin y₀ ≤ p.P / p.θ - (a T).2.1 by
+      simpa [ha] using gap.2)
+  have trapped {T : ℝ} (hT : 0 ≤ T) {a : ℝ → State} (ha : a 0 = (x₀, y₀, z₀))
+      (da : ∀ s ∈ Icc 0 T, HasDerivAt a (F (a s)) s) : a T ∈ C := by
+    obtain ⟨⟨h₁, h₂, h₃⟩, hm⟩ := prior hT ha da
+    exact ⟨⟨h₁.1.le, h₂.1.le, h₃.1⟩, h₁.2.le, by linarith only [hm], h₃.2⟩
+  have initial : (x₀, y₀, z₀) ∈ D := ⟨(p.capacity_bounds hy.1.le hy.2).1,
+    p.den_pos hx.1.le (hl.le.trans hz.1)⟩
+  obtain ⟨I, w, w₀, _, hI, connected, dw, leave⟩ :=
+    MaximalSolutionWanted.ode_maximal_solution_exit_compact (univ ×ˢ D) (fun q => F q.2) 0
+      (x₀, y₀, z₀) (isOpen_univ.prod hD) ⟨trivial, initial⟩
+      (lip.continuousOn.comp continuous_snd.continuousOn (fun _ h => h.2)) (by
+        intro q hq
+        obtain ⟨L, s, hs, hL⟩ := lip hq.2
+        rw [hD.nhdsWithin_eq hq.2] at hs
+        exact ⟨L, univ ×ˢ s, prod_mem_nhds univ_mem hs, fun _ _ _ h₁ h₂ =>
+          hL.dist_le_mul _ h₁.1.2 _ h₂.1.2⟩)
+  have stay {t : ℝ} (ht : t ∈ I) (ht₀ : 0 ≤ t) := trapped ht₀ w₀
+    (fun s hs => (dw s (connected 0 hI t ht hs)).2)
+  have globalI {T : ℝ} (hT : 0 ≤ T) : T ∈ I := by
+    by_contra h
+    have before {t : ℝ} (ht : t ∈ I) : t ≤ T := le_of_not_gt (fun h' =>
+      h (connected 0 hI t ht ⟨hT, h'.le⟩))
+    obtain ⟨⟨a, ha, exit⟩, _⟩ := leave (Icc 0 T ×ˢ C) (isCompact_Icc.prod hC)
+      (fun _ hs => ⟨trivial, CD hs.2⟩)
+    rcases le_total a 0 with hb | hb
+    · exact exit 0 hI hb ⟨⟨le_rfl, hT⟩, stay hI le_rfl⟩
+    · exact exit a ha le_rfl ⟨⟨hb, before ha⟩, stay ha hb⟩
+  have sol : IsForwardSolution F w := fun t ht => (dw t (globalI ht)).2
+  refine ⟨w, w₀, sol, ?_, ?_⟩
+  · intro t ht
+    obtain ⟨⟨h₁, h₂, h₃⟩, hm⟩ := prior ht w₀ (fun s hs => sol s hs.1)
+    exact ⟨h₁, h₂, h₃, margin, hm⟩
+  · intro T _ a h₀ da
+    obtain ⟨L, hL⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hC (lip.mono CD)
+    exact ODE_solution_unique_of_mem_Icc_right (v := fun _ => F) (s := fun _ => C) (fun _ _ => hL)
+      (fun s hs => (da s hs).continuousAt.continuousWithinAt)
+      (fun s hs => (da s (Ico_subset_Icc_self hs)).hasDerivWithinAt)
+      (fun s hs => trapped hs.1 h₀ (fun r hr => da r ⟨hr.1, hr.2.trans hs.2.le⟩))
+      (fun s hs => (sol s hs.1).continuousAt.continuousWithinAt)
+      (fun s hs => (sol s hs.1).hasDerivWithinAt) (fun s hs => stay (globalI hs.1) hs.1)
+      (h₀.trans w₀.symm)
 
 end Parameters
 end ProducerGrazer
