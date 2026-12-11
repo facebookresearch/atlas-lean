@@ -138,6 +138,7 @@ private theorem aho_eq (C : Finset Taxon) : ahoGraph trips C = cherries C := by
   apply congrArg SimpleGraph.fromRel
   funext x y
   apply propext
+  simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, and_assoc]
   constructor
   · rintro ⟨hx, hy, ⟨i,j,k⟩, ht, rfl, rfl, hk⟩
     change input i j k at ht

@@ -574,7 +574,8 @@ private theorem reachable_iff (P : ι → Hierarchy α) (C : Finset α) {x y : �
     induction h with
     | refl => exact Relation.ReflTransGen.refl
     | tail _ hadj ih =>
-      simp only [ahoGraph, SimpleGraph.fromRel_adj] at hadj
+      simp only [ahoGraph, SimpleGraph.fromRel_adj, insert_subset_iff, singleton_subset_iff,
+        and_assoc] at hadj
       obtain ⟨-, h | h⟩ := hadj
       · obtain ⟨hb, hc, t, ht, rfl, rfl, hz⟩ := h
         exact ih.tail ⟨hb, hc, t.z, hz, ht⟩
@@ -588,7 +589,8 @@ private theorem reachable_iff (P : ι → Hierarchy α) (C : Finset α) {x y : �
       · exact hbc ▸ ih
       · obtain ⟨hb, hc, w, hw, hall⟩ := hrel
         exact ih.tail ((SimpleGraph.fromRel_adj _ _ _).mpr
-          ⟨hbc, Or.inl ⟨hb, hc, ⟨b, c, w⟩, hall, rfl, rfl, hw⟩⟩)
+          ⟨hbc, Or.inl ⟨insert_subset_iff.mpr ⟨hb, singleton_subset_iff.mpr hc⟩, ⟨b, c, w⟩, hall,
+            rfl, rfl, hw⟩⟩)
 
 omit [Nonempty ι] in
 private theorem ahoComponents_eq (P : ι → Hierarchy α) (C : Finset α) :
