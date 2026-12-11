@@ -20,11 +20,7 @@ $$
  \partial_1R(s,t,x)=f(s,R(s,t,x)),\qquad \partial_3R(s,t,x)=Y(s),\qquad \partial_2R(s,t,x)=-\partial_3R(s,t,x)\cdot f(t,x).
 $$
 
-So $Y(s)$ carries a perturbation at the **starting** state to a perturbation at the **observed** state, and the entire differential, on increments $(a,b,h)$ of $(s,t,x)$, is
-
-$$
- DR(s,t,x)[a,b,h]=a\,f(s,R(s,t,x))+Y(s)\big[h-b\,f(t,x)\big].
-$$
+So $Y(s)$ carries a perturbation at the **starting** state to a perturbation at the **observed** state.
 
 The two velocities are evaluated at different ends of the trajectory. Changing the observation time adds the terminal velocity; delaying the start subtracts the initial velocity transported to the end.
 
