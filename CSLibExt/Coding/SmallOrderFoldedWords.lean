@@ -34,7 +34,8 @@ formal identity $f(γX)=f(X)$ exactly when $f=g(X^r)$ for some polynomial $g$ ov
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(1), p. 366 (fixed-polynomial obstruction). -/
+version of August 26, 2025, §17.5, Exercise 17.3(1), p. 366 (asks for a lower bound over a finite
+field; the fixed-polynomial characterisation over an arbitrary field is proved here). -/
 public theorem fixed_iff_comp_X_pow {γ : F} (hγ : IsPrimitiveRoot γ r) (hr : 0 < r) (f : F[X]) :
     f.comp (C γ * X) = f ↔ ∃ g : F[X], f = g.comp (X ^ r) := by
   constructor
@@ -64,7 +65,8 @@ polynomials of degree at most $k$ satisfy $f(γX)=f(X)$, counting the zero polyn
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(1), p. 366 (exact count for this equation).
+version of August 26, 2025, §17.5, Exercise 17.3(1), p. 366 (asks for a lower bound for a suitable
+equation; the exact count for this particular equation is proved here).
 -/
 public theorem card_fixed_polynomials [Fintype F] {γ : F} (hγ : IsPrimitiveRoot γ r)
     (hr : 0 < r) (k : ℕ) :
@@ -95,7 +97,8 @@ for $i<N$, $j<r$ is a bijection onto all nonzero field elements.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (multiplicative blocks). -/
+version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (uses a full-length folded code over a
+finite field; the coset-grid bijection is proved here). -/
 public theorem exists_coset_grid [Finite F] (γ : Fˣ) (hγ : IsPrimitiveRoot γ r) (hr : 0 < r) :
     let n := (Nat.card F - 1) / r
     ∃ a : Fin n → Fˣ, Function.Injective (fun i ↦ (a i : F) ^ r) ∧
@@ -135,12 +138,12 @@ public theorem exists_coset_grid [Finite F] (γ : Fˣ) (hγ : IsPrimitiveRoot γ
 and $γ$ a unit of order $r$. Choose $N$ unit block starts $a_i$ and a natural number $m$.
 Repeating a scalar symbol $r$ times preserves Hamming distance in the block alphabet. It embeds
 ordinary Reed–Solomon words of polynomial degree below $m$ at points $a_i^r$ into the folded
-code of degree below $mr$ at the starts $a_i$, by using $g(X^r)$ for ordinary message $g$.
-For coset representatives the ordinary evaluation points are distinct.
+code of degree below $mr$ at the starts $a_i$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (isometric subcode). -/
+version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (asks about transfer of efficient list
+decoding; the constant-block inclusion and distance equality are proved here). -/
 public theorem constantBlock_subcode [DecidableEq F] (γ : Fˣ) (hγ : IsPrimitiveRoot γ r)
     (hr : 0 < r) (a : Fin N → Fˣ) (m : ℕ) :
     (∀ u v : Fin N → F, hammingDist (fun i (_ : Fin r) ↦ u i) (fun i _ ↦ v i) = hammingDist u v) ∧
@@ -171,7 +174,8 @@ At $N=0$ the ratios are interpreted as zero.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (aligned degree bounds). -/
+version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (asks for the same rate over a finite
+field; the dimension formulas for the aligned degree bounds are proved here). -/
 public theorem coset_rates (γ : Fˣ) (a : Fin N → Fˣ) (hr : 0 < r)
     (ha : Function.Injective (fun i ↦ (a i : F) ^ r))
     (hg : Function.Injective (fun ij : Fin N × Fin r ↦ γ ^ ij.2.val * a ij.1)) {m : ℕ}
@@ -190,12 +194,12 @@ equality, choose a unit $γ$ of order $r>0$, $N$ unit starts $a_i$ and a message
 Suppose for each received block word a routine supplies at most $L$ candidates, including
 every folded codeword of degree bound $<mr$ within $e$ block errors. For every scalar word $y$
 there is a list of at most $L$ words containing exactly the degree-$<m$ Reed–Solomon words
-at the points $a_i^r$ within $e$ errors of $y$. It suffices to query on the repetition of $y$,
-project the first entry of each candidate block, and retain the valid nearby codewords.
+at the points $a_i^r$ within $e$ errors of $y$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (list transfer, no time bound). -/
+version of August 26, 2025, §17.5, Exercise 17.3(2), p. 367 (asks for transfer of efficient list
+decoding; this theorem transfers the error and list-size bounds without a running-time bound). -/
 public theorem extract_coset_list [DecidableEq F] (γ : Fˣ) (hγ : IsPrimitiveRoot γ r) (hr : 0 < r)
     (a : Fin N → Fˣ) (m e L : ℕ) (D : (Fin N → Fin r → F) → Finset (Fin N → Fin r → F))
     (hL : ∀ y, (D y).card ≤ L) (hD : ∀ y w, w ∈ foldedLinearCode γ a r (m * r) →
