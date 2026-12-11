@@ -199,14 +199,16 @@ public theorem ker_beta (m n : ℕ) [NeZero m] :
     exact (SetLike.ext_iff.mp (redker K m (n + 1)) _).mpr ⟨D y, rfl⟩
 
 /-- **Integral representatives for the Bockstein image.**
-For $m>0$ the integral classes that reduce to zero are exactly the $m$-fold multiples.
-In degree $n+1$ the image of the incoming mod-$m$ Bockstein consists exactly of reductions
-of integral classes annihilated by $m$. This uses no finiteness condition on integral cohomology.
+Let $K$ be a nonnegative chain complex of projective abelian groups, $m>0$, and $n\ge0$.
+In degree $n+1$, the kernel of reduction modulo $m$ on integral cohomology is the subgroup
+of $m$-fold multiples. The image of the mod-$m$ Bockstein from degree $n$ consists precisely
+of the reductions of integral classes in degree $n+1$ annihilated by $m$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=312),
-online edition, §3.E, p. 303, for the integral coefficient exact sequence and the reduction
-formula, and p. 306, proof of Corollary 3E.4, for the image calculation. The statements for
-termwise projective complexes are derived here. -/
+online edition, §3.E, p. 303, for the two singular coefficient sequences and the reduction
+formula. The proof of Corollary 3E.4, p. 306, discusses the image in the prime case under
+its finite generation hypothesis. The projective-complex assertion for every $m>0$ is
+derived here. -/
 public theorem reduction_ker_and_beta_range (m n : ℕ) [NeZero m] :
     ((H K (n + 1)).map (red m)).hom.ker =
         (nsmulAddMonoidHom (α := (H K (n + 1)).obj Z) m).range ∧
@@ -261,9 +263,10 @@ classes killed by some power of $p$ if and only if that degree contains no class
 order $p^2$. This holds for cohomology of any nonnegative complex of projective abelian groups.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=315),
-online edition, §3.E, Corollary 3E.4 and its proof, p. 306, for the reduction criterion in
-singular cohomology under the stated finite generation hypothesis. The degreewise result
-without finite generation is derived here. -/
+online edition, §3.E, proof of Corollary 3E.4, p. 306, for injectivity on primary torsion
+in singular cohomology when every integral homology group of the space is finitely
+generated. The degreewise result for projective complexes without that assumption is derived here.
+-/
 public theorem reduction_injOn_primary_iff (p n : ℕ) [Fact p.Prime] :
     Set.InjOn ((H K n).map (red p)).hom (AddCommGroup.primaryComponent ((H K n).obj Z) p) ↔
       ∀ z : (H K n).obj Z, addOrderOf z ≠ p ^ 2 := (torsion_criterion p _ (redker K p n)).1
@@ -300,8 +303,8 @@ public def singularBeta (m n : ℕ) [NeZero m] : Sing (Mod m) n ⟶ Sing (Mod m)
   δ ≫ r
 
 /-- **The lifting test on ordinary singular cohomology.**
-For any space $X$, a class in $H^n(X;\mathbb Z/m)$ lifts to $H^n(X;\mathbb Z/m^2)$ exactly
-when its singular Bockstein is zero. A lift is a cohomology class on the same space.
+Let $X$ be a space, $m$ a positive integer, and $n\ge0$. A class in $H^n(X;\mathbb Z/m)$
+is the reduction of a class in $H^n(X;\mathbb Z/m^2)$ if and only if its Bockstein is zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=312),
 online edition, §3.E, p. 303, for exactness of the Bockstein coefficient sequence. The
@@ -317,9 +320,10 @@ $p$-primary subgroup onto the image of the incoming mod-$p$ Bockstein if and onl
 that degree contains no integral class of exact order $p^2$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=315),
-online edition, §3.E, Corollary 3E.4 and its proof, p. 306, for injectivity and the image
-of reduction on primary torsion under the finite generation hypothesis. The degreewise
-bijection criterion without that hypothesis is derived here. -/
+online edition, §3.E, Corollary 3E.4 and its proof, p. 306. Under finite generation of
+all integral homology groups, the corollary identifies the image of primary torsion when
+integral cohomology has no element of order $p^2$. The degreewise equivalence without
+finite generation is derived here. -/
 public theorem singular_reduction_bijOn_iff (p n : ℕ) [Fact p.Prime] (X : TopCat.{0}) :
     let K := singularIntegralChainFunctor.obj X
     let b : (H K n).obj (Mod p) ⟶ (H K (n + 1)).obj (Mod p) := (singularBeta p n).app (op X)
