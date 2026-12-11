@@ -198,6 +198,11 @@ private lemma blocks_bounded {m : ℕ} (hm : 0 < m) {v : Quad}
 
 private def tupleWeight (f : ℤ → ℕ) (v : Quad) : ℕ := ∏ i, f (v i)
 
+/-- For `0 < m`, a vector is recovered by joining its remainders and its block indices. -/
+private lemma join_remainder_block {m : ℕ} (hm : 0 < m) (v : Quad) :
+    joinDigits m (remainder m v) (block m ∘ v) = v :=
+  (funext (digits_spec hm v).2).symm
+
 -- All solutions with remainder vector q are in bijection with the block triples at carry d.
 private lemma fibre_sum {m : ℕ} (hm : 0 < m) {q : Quad} (hq : bounds m q)
     {d : ℤ} (hd : form q = m * d) (f : ℤ → ℕ) :
@@ -207,11 +212,8 @@ private lemma fibre_sum {m : ℕ} (hm : 0 < m) {q : Quad} (hq : bounds m q)
   let lift (p : Triple) := joinDigits m q (coarse d p)
   have split (v : Quad) (hs : v ∈ solutions coeff (26 * m)) (hr : remainder m v = q) :
       form (block m ∘ v) = -d := by
-    have hv : v = joinDigits m q (block m ∘ v) := by
-      rw [← hr]
-      exact funext (digits_spec hm v).2
     have he := (mem_sol.mp hs).2
-    rw [hv, form_join, hd, ← mul_add] at he
+    rw [← join_remainder_block hm v, form_join, hr, hd, ← mul_add] at he
     rcases mul_eq_zero.mp he with h | h <;> omega
   apply sum_nbij' (fun v => project (block m ∘ v)) lift
   · intro v hv
@@ -237,7 +239,7 @@ private lemma fibre_sum {m : ℕ} (hm : 0 < m) {q : Quad} (hq : bounds m q)
     obtain ⟨hs, hr⟩ := mem_filter.mp hv
     dsimp only [lift]
     rw [coarse_project (split v hs hr), ← hr]
-    exact (funext (digits_spec hm v).2).symm
+    exact join_remainder_block hm v
   · intro p _
     change project (block m ∘ joinDigits m q (coarse d p)) = p
     rw [(split_join hm hq _).2]
@@ -273,11 +275,8 @@ private lemma weighted_bound {m : ℕ} (hm : 0 < m) :
     have hb : bounds m q := fun i => mem_Ico.mp (Fintype.mem_piFinset.mp hq i)
     let d := -form (block m ∘ v)
     have hd : form q = m * d := by
-      have hj : v = joinDigits m q (block m ∘ v) := by
-        rw [← hr]
-        exact funext (digits_spec hm v).2
       have he := (mem_sol.mp hs).2
-      rw [hj, form_join] at he
+      rw [← join_remainder_block hm v, form_join, hr] at he
       dsimp [d]
       linarith
     have hlo : -2 ≤ d := by
