@@ -44,9 +44,9 @@ Write $D=x^2-4y$ for the discriminant of $z^2+xz+y$. On the open region $D>0$ bo
 functions $(-x-\sqrt D)/2$ and $(-x+\sqrt D)/2$ are infinitely differentiable in $(x,y)$.
 The first is strictly smaller, and their values exhaust the real roots at each point.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.5,
-p. 58. The source asks for local $C^1$ branches near a simple real root; the global ordered
-formulas and infinite differentiability on $D>0$ are derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.5, p. 58. The source asks for local $C^1$ branches near a simple real root; the
+global ordered formulas and infinite differentiability on $D>0$ are derived here. -/
 theorem smooth_ordered_roots :
     let U : Set (ℝ × ℝ) := {p | 0 < p.1 ^ 2 - 4 * p.2}
     let L := fun p : ℝ × ℝ => (-p.1 - Real.sqrt (p.1 ^ 2 - 4 * p.2)) / 2
@@ -66,9 +66,9 @@ is positive. If a real function $r$ continuous on $S$ satisfies $r^2+xr+y=0$ the
 all of $S$ it equals the lower root $(-x-\sqrt D)/2$, or on all of $S$ it equals the upper
 root $(-x+\sqrt D)/2$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.5,
-p. 58. This connected-set uniqueness statement for continuous, rather than $C^1$, selections
-is derived here to justify the count of local root functions. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.5, p. 58. This connected-set uniqueness statement for continuous, rather than
+$C^1$, selections is derived here to justify the count of local root functions. -/
 theorem continuous_root_cannot_switch {S : Set (ℝ × ℝ)} (hS : IsPreconnected S)
     (hp : ∀ p ∈ S, 0 < p.1 ^ 2 - 4 * p.2) {r : (ℝ × ℝ) → ℝ} (hr : ContinuousOn r S)
     (he : ∀ p ∈ S, (r p) ^ 2 + p.1 * r p + p.2 = 0) :
@@ -98,8 +98,9 @@ one strictly below the other, whose values are exactly the roots of $z^2+xz+y=0$
 coefficient pair there. Every $C^1$ function solving this equation on the neighbourhood agrees
 throughout it with one of these two.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.5,
-p. 58. The count of functions is understood up to equality on the chosen neighbourhood. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.5, p. 58. The count of functions is understood up to equality on the chosen
+neighbourhood. -/
 theorem exists_two_local_root_functions (p₀ : ℝ × ℝ) (hne : p₀.1 ^ 2 - 4 * p₀.2 ≠ 0)
     (hroot : ∃ z : ℝ, z ^ 2 + p₀.1 * z + p₀.2 = 0) :
     ∃ (V : Set (ℝ × ℝ)) (L H : (ℝ × ℝ) → ℝ), IsOpen V ∧ p₀ ∈ V ∧ ContDiffOn ℝ 1 L V ∧
