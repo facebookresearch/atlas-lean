@@ -441,8 +441,9 @@ theorem hardwiredCost_eq_switching_add (s : N.retic → Bool) (x : ∀ v, N.Stat
     let label (v : Option V) : S := (x v).val
     change _ = C (label (N.switchedParent s w)) (label (some w))
     by_cases hw : w ∈ N.retic
-    · cases hs : s ⟨w, hw⟩ <;> simp [hw, hs, switchedParent, a, b]
+    · cases hs : s ⟨w, hw⟩ <;> simp [hw, hs, switchedParent, a, b] <;> rfl
     · simp [hw, switchedParent, a]
+      rfl
   · apply Finset.sum_congr rfl
     intro r _
     cases hs : s r <;> rfl
