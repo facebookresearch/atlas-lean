@@ -123,3 +123,37 @@ example : skipped.stay 0 false = 0 ∧ skipped.slope true (0, 1) = 2 ∧
     rw [skipped_rate] at h
     convert h using 1 <;> norm_num [skipped]
   · norm_num [Habitat.slope, skipped]
+
+-- Clipping the attribute below zero does not affect vertical scaling near 1. The skipped
+-- type's negative-time extension varies with the attribute even arbitrarily close to time 0.
+private noncomputable def clipped (s : ℝ → ℝ) : Habitat Bool :=
+  { skipped with
+    gain := fun k z => if k then max z.1 0 * (4 * z.2 - z.2 ^ 2)
+      else if z.2 < 0 then 3 + z.1 * z.2 ^ 2 else 3
+    stay := fun y k => if k then s y else 0 }
+
+private theorem clipped_only (s : ℝ → ℝ) : (clipped s).OnlyPatchVaries 1 true := by
+  intro j hj
+  cases j with
+  | true => exact (hj rfl).elim
+  | false =>
+    refine .of_forall fun y => ⟨?_, rfl⟩
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    simp [clipped, not_lt.mpr (Set.mem_Ici.mp ht)]
+
+-- With positive gain 3 on each type, strict increase follows without a gain-share premise.
+example (s : ℝ → ℝ) (h1 : s 1 = 1) (h : (clipped s).RegularAt 1)
+    (hs : DifferentiableAt ℝ ((clipped s).slope true) (1, s 1))
+    (hc : deriv (fun t => (clipped s).slope true (1, t)) (s 1) < 0) : 0 < deriv s 1 := by
+  apply Habitat.vertical_scaling_increases h (clipped_only s) zero_lt_one
+    (show 0 < (clipped s).stay 1 true by norm_num [clipped, h1]) hs hc
+    (fun t => 4 * t - t ^ 2)
+  · filter_upwards [Ioi_mem_nhds (show (0 : ℝ) < 1 by norm_num)] with y hy
+    exact .of_forall fun t => by simp [clipped, max_eq_left (Set.mem_Ioi.mp hy).le]
+  · exact deriv_const _ _
+  · intro j; cases j <;> norm_num [clipped, h1]
+
+-- Neither global scaling nor constancy of the nonfocal negative-time extension holds here.
+example (s : ℝ → ℝ) : (clipped s).gain true (-1, 1) ≠ -1 * (4 * 1 - 1 ^ 2) ∧
+    (clipped s).gain false (1, -1) ≠ (clipped s).gain false (2, -1) := by
+  norm_num [clipped]

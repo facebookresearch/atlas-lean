@@ -329,22 +329,27 @@ theorem residence_increases_iff (h : H.RegularAt x) {k : ι} (hk : 0 < H.stay x 
   rw [residence_log_formula h hk hs hc.ne]
   exact mul_pos_iff_of_pos_left (div_pos_of_neg_of_neg (neg_neg_of_pos h.fitness_pos) hc)
 
-/-- **One-patch perturbation.** Near `x`, the full gain curve and the travel time of each
-patch other than `i` stay fixed while the focal attribute varies.
+/-- **One-patch perturbation.** For each nonfocal patch and attributes near `x`, travel time
+is unchanged and gain is unchanged locally in feasible (nonnegative) times near its residence
+at `x`. Neither negative times nor distant attribute or residence values are constrained.
 
 Sources: Calcagno et al. (2014), Eqs. (5), (7) and Corollary 1,
 doi:10.1007/s00285-013-0734-y. -/
-def OnlyPatchVaries (H : Habitat ι) (x : ℝ) (i : ι) : Prop := ∀ j, j ≠ i →
-  ∀ᶠ y in 𝓝 x, (∀ t, H.gain j (y, t) = H.gain j (x, t)) ∧ H.travel j y = H.travel j x
+def OnlyPatchVaries (H : Habitat ι) (x : ℝ) (i : ι) : Prop := ∀ j, j ≠ i → ∀ᶠ y in 𝓝 x,
+  ((fun t => H.gain j (y, t)) =ᶠ[𝓝[Set.Ici 0] (H.stay x j)] fun t => H.gain j (x, t)) ∧
+    H.travel j y = H.travel j x
 
-private theorem frozen_derivs {i j : ι} (hi : H.OnlyPatchVaries x i) (hj : j ≠ i) (t : ℝ) :
-    deriv (fun y => H.gain j (y, t)) x = 0 ∧ deriv (H.travel j) x = 0 ∧
-      deriv (fun y => H.slope j (y, t)) x = 0 := by
-  refine ⟨((hasDerivAt_const x _).congr_of_eventuallyEq ((hi j hj).mono fun _ h => h.1 t)).deriv,
-    ((hasDerivAt_const x _).congr_of_eventuallyEq ((hi j hj).mono fun _ h => h.2)).deriv, ?_⟩
-  apply ((hasDerivAt_const x (H.slope j (x, t))).congr_of_eventuallyEq ?_).deriv
-  filter_upwards [hi j hj] with y hy
-  exact congrArg (fun f : ℝ → ℝ => deriv f t) (funext hy.1)
+private theorem deriv_eq_of_feasible_germ {f g : ℝ → ℝ} {t : ℝ} (ht : 0 < t)
+    (he : f =ᶠ[𝓝[Set.Ici 0] t] g) : deriv f t = deriv g t := by
+  rw [nhdsWithin_eq_nhds.mpr (Ici_mem_nhds ht)] at he
+  exact he.deriv_eq
+
+private theorem frozen_derivs {i j : ι} (hi : H.OnlyPatchVaries x i) (hj : j ≠ i)
+    (ht : 0 ≤ H.stay x j) :
+    deriv (fun y => H.gain j (y, H.stay x j)) x = 0 ∧ deriv (H.travel j) x = 0 := by
+  have hg := (hi j hj).mono fun _ h => h.1.eq_of_nhdsWithin ht
+  exact ⟨((hasDerivAt_const x _).congr_of_eventuallyEq hg).deriv,
+    ((hasDerivAt_const x _).congr_of_eventuallyEq ((hi j hj).mono fun _ h => h.2)).deriv⟩
 
 /-- **Other exploited patches.** On a regular optimizing branch, let only `i` vary and let
 fitness increase. At a different exploited patch `k`, jointly differentiable marginal gain
@@ -355,7 +360,9 @@ theorem other_residence_decreases (h : H.RegularAt x) {i k : ι} (hi : H.OnlyPat
     (hki : k ≠ i) (hk : 0 < H.stay x k) (hs : DifferentiableAt ℝ (H.slope k) (x, H.stay x k))
     (hc : deriv (fun t => H.slope k (x, t)) (H.stay x k) < 0) (hq : 0 < deriv H.fitness x) :
     deriv (fun y => H.stay y k) x < 0 := by
-  rw [residence_deriv h hk hs hc.ne, (frozen_derivs hi hki (H.stay x k)).2.2, sub_zero]
+  have he : (fun y => H.slope k (y, H.stay x k)) =ᶠ[𝓝 x] fun _ => H.slope k (x, H.stay x k) :=
+    (hi k hki).mono fun _ hy => deriv_eq_of_feasible_germ hk hy.1
+  rw [residence_deriv h hk hs hc.ne, he.deriv_eq, deriv_const, sub_zero]
   exact div_neg_of_pos_of_neg hq hc
 
 /-- **Longer travel.** On a regular optimizing branch suppose mean travel increases and mean
@@ -386,11 +393,11 @@ Sources: Calcagno et al. (2014), Proposition 1, Eq. (7), doi:10.1007/s00285-013-
 theorem focal_fitness_deriv (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x i) :
     deriv H.fitness x = H.weight i / H.cycle x (H.stay x) *
       (deriv (fun y => H.gain i (y, H.stay x i)) x - H.fitness x * deriv (H.travel i) x) := by
-  have hf (j) (hj : j ≠ i) := frozen_derivs hi hj (H.stay x j)
+  have hf (j) (hj : j ≠ i) := frozen_derivs hi hj (h.nearby.self_of_nhds.1.1 j)
   rw [fitness_deriv h, h.fixed_hasDeriv.deriv, h.travel_hasDeriv.deriv,
     Finset.sum_eq_single_of_mem i (Finset.mem_univ _) (fun j _ hj => by rw [(hf j hj).1, mul_zero]),
     Finset.sum_eq_single_of_mem i (Finset.mem_univ _)
-      (fun j _ hj => by rw [(hf j hj).2.1, mul_zero])]
+      (fun j _ hj => by rw [(hf j hj).2, mul_zero])]
   ring
 
 /-- **Homogeneous comparison habitat.** Repeat a single patch type `i` with probability one,
@@ -510,7 +517,8 @@ theorem compare_residence (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x
     exact div_le_div_of_nonpos_of_le hc.le (sub_le_sub_right hle _)
 
 /-- **Vertical scaling of focal gain.** Suppose `x > 0`, only `i` varies on a regular branch,
-its gain is `y * G(t)`, travel has zero derivative, and `i` is exploited with jointly
+its gain is `y * G(t)` for attributes near `x` and feasible times near its residence,
+travel has zero derivative, and `i` is exploited with jointly
 differentiable marginal gain and negative time curvature. Its residence increases exactly
 when its weighted gain is less than total mean gain; equality gives zero response, including
 in the one-type habitat.
@@ -519,39 +527,60 @@ Sources: Calcagno et al. (2014), Eqs. (23)–(24), doi:10.1007/s00285-013-0734-y
 theorem vertical_scaling (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x i)
     (hx : 0 < x) (hk : 0 < H.stay x i) (hs : DifferentiableAt ℝ (H.slope i) (x, H.stay x i))
     (hc : deriv (fun t => H.slope i (x, t)) (H.stay x i) < 0) (G : ℝ → ℝ)
-    (hg : ∀ y t, H.gain i (y, t) = y * G t) (ht : deriv (H.travel i) x = 0) :
+    (hg : ∀ᶠ y in 𝓝 x, (fun t => H.gain i (y, t)) =ᶠ[𝓝[Set.Ici 0] (H.stay x i)]
+      fun t => y * G t) (ht : deriv (H.travel i) x = 0) :
     (0 < deriv (fun y => H.stay y i) x ↔ H.weight i * H.gain i (x, H.stay x i) <
       H.meanGain x (H.stay x)) ∧
     (deriv (fun y => H.stay y i) x = 0 ↔ H.weight i * H.gain i (x, H.stay x i) =
       H.meanGain x (H.stay x)) := by
   let t := H.stay x i
-  have hm (y u : ℝ) : H.slope i (y, u) = y * deriv G u := by
-    simp only [slope, hg, deriv_const_mul_field]
+  have hgain : (fun y => H.gain i (y, t)) =ᶠ[𝓝 x] fun y => y * G t :=
+    hg.mono fun _ hy => hy.eq_of_nhdsWithin hk.le
+  have hm : (fun y => H.slope i (y, t)) =ᶠ[𝓝 x] fun y => y * deriv G t :=
+    hg.mono fun y hy => (deriv_eq_of_feasible_germ hk hy).trans (deriv_const_mul_field y)
   have hs0 := (slope_along h hk).self_of_nhds
   change H.slope i (x, t) = H.meanGain x (H.stay x) / H.cycle x (H.stay x) at hs0
-  rw [hm] at hs0
+  rw [show H.slope i (x, t) = x * deriv G t from hm.self_of_nhds] at hs0
   have hcross := (eq_div_iff h.duration_pos.ne').mp hs0
   have hd := residence_deriv h hk hs hc.ne
   rw [focal_fitness_deriv h hi, ht, mul_zero, sub_zero] at hd
-  simp only [hg, hm, deriv_mul_const_field, deriv_id'', one_mul] at hd
-  change deriv (fun y => H.stay y i) x = (H.weight i / H.cycle x (H.stay x) * G t - deriv G t) /
-    deriv (fun u => x * deriv G u) t at hd
-  have hcurv : deriv (fun u => x * deriv G u) t < 0 := by simpa only [hm] using hc
-  rw [hd, hg]
+  rw [hgain.deriv_eq, hm.deriv_eq] at hd
+  simp only [deriv_mul_const_field, deriv_id'', one_mul] at hd
+  rw [hd, show H.gain i (x, H.stay x i) = x * G t from hgain.self_of_nhds]
   have heq : (H.weight i / H.cycle x (H.stay x) * G t - deriv G t) *
       (x * H.cycle x (H.stay x)) = H.weight i * (x * G t) - H.meanGain x (H.stay x) := by
     rw [← hcross]; field_simp [h.duration_pos.ne']
   have hpos := mul_pos hx h.duration_pos
   constructor
-  · rw [lt_div_iff_of_neg hcurv, zero_mul]
+  · rw [lt_div_iff_of_neg hc, zero_mul]
     have hsign (a : ℝ) : a < 0 ↔ a * (x * H.cycle x (H.stay x)) < 0 := by
       constructor
       · exact fun ha => mul_neg_of_neg_of_pos ha hpos
       · intro hlt; by_contra! hle; exact (not_lt_of_ge (mul_nonneg hle hpos.le)) hlt
     rw [hsign, heq, sub_neg]
-  · rw [div_eq_zero_iff, or_iff_left hcurv.ne]
+  · rw [div_eq_zero_iff, or_iff_left hc.ne]
     change _ = 0 ↔ H.weight i * (x * G t) = H.meanGain x (H.stay x)
     conv_rhs => rw [← sub_eq_zero, ← heq, mul_eq_zero, or_iff_left hpos.ne']
+
+/-- **Vertical scaling lengthens focal residence in a heterogeneous habitat.** Suppose there
+are at least two patch types, all have strictly positive realized gain, and only `i` varies on
+a regular optimizing branch at `x > 0`. Near `x` and its feasible residence time the focal gain
+is `y * G(t)`, and focal travel has zero derivative. If `i` is exploited, its marginal gain is
+jointly differentiable, and its time curvature is negative, its residence derivative is positive.
+
+Sources: Calcagno et al. (2014), application of Eq. (24), doi:10.1007/s00285-013-0734-y. -/
+theorem vertical_scaling_increases [Nontrivial ι] (h : H.RegularAt x) {i : ι}
+    (hi : H.OnlyPatchVaries x i) (hx : 0 < x) (hk : 0 < H.stay x i)
+    (hs : DifferentiableAt ℝ (H.slope i) (x, H.stay x i))
+    (hc : deriv (fun t => H.slope i (x, t)) (H.stay x i) < 0) (G : ℝ → ℝ)
+    (hg : ∀ᶠ y in 𝓝 x, (fun t => H.gain i (y, t)) =ᶠ[𝓝[Set.Ici 0] (H.stay x i)]
+      fun t => y * G t) (ht : deriv (H.travel i) x = 0) (hp : ∀ j, 0 < H.gain j (x, H.stay x j)) :
+    0 < deriv (fun y => H.stay y i) x := by
+  apply (vertical_scaling h hi hx hk hs hc G hg ht).1.mpr
+  obtain ⟨j, hj⟩ := exists_ne i
+  exact Finset.single_lt_sum (f := fun k => H.weight k * H.gain k (x, H.stay x k)) hj
+    (Finset.mem_univ i) (Finset.mem_univ j) (mul_pos (H.weight_pos j) (hp j))
+    (fun k _ _ => (mul_pos (H.weight_pos k) (hp k)).le)
 
 /-- **Mean optimal residence response.** Along a regular optimizing branch, assume the marginal
 gain is jointly differentiable and has nonzero time curvature at every exploited patch.
