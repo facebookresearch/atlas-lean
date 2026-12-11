@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
@@ -35,26 +36,21 @@ private theorem flip_point (r θ : ℝ) : point (-r) (θ + π) = point r θ := b
 private theorem turn_point (r θ : ℝ) : point r (θ + 2 * π) = point r θ := by
   simp [point, add_mul, Complex.exp_add, Complex.exp_two_pi_mul_I]
 
-/-- **Cartesian representative of data in signed polar coordinates.**
-Given $\varphi:\mathbb R^2\to A$, define $g(z)=\varphi(|z|,\arg z)$ on the Cartesian plane
-identified with $\mathbb C$, using the principal argument in $(-\pi,\pi]$ and $\arg 0=0$.
-
-Source: The polar descent problem is posed as an exercise in Jiří Lebl,
-[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Exercise 8.6.4, p. 62.
-The global choice of principal representative and arbitrary target type are derived here. -/
-noncomputable def cartesian {A : Type*} (φ : ℝ × ℝ → A) (z : ℂ) : A := φ (‖z‖, z.arg)
+private noncomputable abbrev cartesian {A : Type*} (φ : ℝ × ℝ → A) : ℂ → A :=
+  φ ∘ Complex.polarCoord
 
 private theorem cartesian_point {A : Type*} {φ : ℝ × ℝ → A}
     (hz : ∀ θ, φ (0, θ) = φ (0, 0)) (hp : ∀ r, Periodic (fun θ => φ (r, θ)) (2 * π))
     (hf : ∀ r θ, φ (-r, θ + π) = φ (r, θ)) (r θ : ℝ) :
     cartesian φ (point r θ) = φ (r, θ) := by
   have pos (s t : ℝ) (hs : 0 < s) : cartesian φ (point s t) = φ (s, t) := by
-    simp only [cartesian, point, norm_mul, Complex.norm_real, Real.norm_of_nonneg hs.le,
+    simp only [cartesian, Function.comp_apply, Complex.polarCoord_apply, point, norm_mul,
+      Complex.norm_real, Real.norm_of_nonneg hs.le,
       Complex.norm_exp_ofReal_mul_I, mul_one, Complex.arg_real_mul _ hs, Complex.arg_exp_mul_I]
     exact (hp s).sub_zsmul_eq (x := t) _
   rcases lt_trichotomy r 0 with hr | rfl | hr
   · rw [← flip_point r θ, pos _ _ (neg_pos.mpr hr), hf]
-  · simpa [cartesian, point] using (hz θ).symm
+  · simpa [cartesian, Function.comp_apply, Complex.polarCoord_apply, point] using (hz θ).symm
   · exact pos _ _ hr
 
 /-- **Criterion for signed polar data to define a Cartesian function.**
@@ -79,7 +75,8 @@ theorem existsUnique_cartesian_iff {A : Type*} (φ : ℝ × ℝ → A) :
   · rintro ⟨hz, hp, hf⟩
     refine ⟨cartesian φ, cartesian_point hz hp hf, fun g hg => ?_⟩
     funext z
-    simpa only [cartesian, norm_mul_exp_arg_mul_I] using hg ‖z‖ z.arg
+    simpa only [cartesian, Function.comp_apply, Complex.polarCoord_apply,
+      norm_mul_exp_arg_mul_I] using hg ‖z‖ z.arg
 
 /-- **Smooth signed polar data descend smoothly away from the origin.**
 Suppose $\varphi:\mathbb R^2\to\mathbb R$ is $C^k$, constant in angle at radius zero,
