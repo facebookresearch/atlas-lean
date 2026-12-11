@@ -6,7 +6,7 @@ $$
  u\in C^k\bigl(\mathbb R\times(0,\infty)\bigr).
 $$
 
-This means joint continuity of the space and time derivatives through total order $k$. For $k=1$ the formula defines a $C^1$ function; it makes no claim of classical second derivatives under just those assumptions. Higher regularity at positive times is not guaranteed by these data: the solution is not in general $C^{k+1}$ on this open space-time region.
+This means joint continuity of the space and time derivatives through total order $k$. For $k=1$ the formula defines a $C^1$ function; it makes no claim of classical second derivatives under just those assumptions. These data do not guarantee any gain to the next continuous derivative at positive times.
 
 ## Depends on
 
@@ -15,11 +15,12 @@ This means joint continuity of the space and time derivatives through total orde
 
 ## Proof depends on
 
-- [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the primitive of the initial velocity gains one derivative. Its values at the two translated arguments, like the translated displacement values, have the required order of differentiability.
+- [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): take $H(s)=\int_0^s h(y)\,dy$. Since $H'=h\in C^{k-1}$, this primitive is $C^k$, with no integrability condition at infinity.
+- [Composition of continuously differentiable maps on sets](../../../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md): the two affine maps $(x,t)\mapsto x\pm t$ are smooth. Composing the $C^k$ profiles $(g+H)/2$ and $(g-H)/2$ with them and adding gives joint $C^k$ regularity.
 
 ## Expansion
 
-Attach the travelling-profile representation preceding Theorem 6.4, p. 169, which Remark 6.5(5) uses to describe the regularity of the evolution.
+Attach the whole-line d’Alembert profile expression in §6.2, p. 169, used for the function in Remark 6.5(5), p. 170; when $k=1$ it is the expression itself, not the $C^2$ classical-solution theorem, whose regularity is asserted.
 
 ## Sources
 

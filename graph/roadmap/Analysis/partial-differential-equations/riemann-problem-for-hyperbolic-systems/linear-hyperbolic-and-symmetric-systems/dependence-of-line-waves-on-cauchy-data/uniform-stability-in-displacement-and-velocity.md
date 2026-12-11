@@ -22,8 +22,8 @@ In particular, if each initial error is at most $\varepsilon$, then the displace
 
 ## Expansion
 
-Attach the whole-line representation in Kinnunen, §6.2, Theorem 6.4, used in the proof of Remark 6.5(4).
+Attach the whole-line representation of a classical solution by its displacement and velocity in §6.2, p. 169 (the calculation before Theorem 6.4 and Remark 6.5(3)), used in Remark 6.5(4), p. 170.
 
 ## Sources
 
-- Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§6.2, Remark 6.5(4), p. 170](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=173); [Theorem 6.4, p. 169](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=172) (classical data and the unit-speed solution).
+- Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§6.2, Remark 6.5(4), p. 170](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=173); [Theorem 6.4, p. 169](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=172) (classical data and the unit-speed solution). For the integral estimate, pinned Mathlib gives [the interval bound by a uniform norm bound times the interval length](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L776-L778).
