@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Order.Basic
 public import MathlibExt.Probability.Distributions.Hypergeometric
+public import MathlibExt.Probability.OddsRatio
 import MathlibExt.Data.Finset.PowersetCardOverlap
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -55,11 +56,12 @@ median interval and the test-inverted confidence intervals of the source rest on
 
 ## Notes
 
-The urn model is the finite probability space of the pairs $(A, B)$ of sets of sites, with the
-masses of `urnProb`; the conditional probabilities are ratios of its probabilities. Not stated here:
-the approximate normality of the maximum likelihood estimator for large counts, the capped values
-$\mp\log(2N^2)$ that the source's software reports at the extreme counts, and the existence of a
-maximiser of the likelihood for $L < X < U$.
+For $m_A \le N$ and $0 \le p_1, p_2 \le 1$ the masses of `urnProb` are nonnegative and sum to $1$,
+so they make the pairs $(A, B)$ of sets of sites a finite probability space; the conditional
+probabilities are ratios of its probabilities. Not stated here: the approximate normality of the
+maximum likelihood estimator for large counts, the capped values $\mp\log(2N^2)$ that the source's
+software reports at the extreme counts, and the existence of a maximiser of the likelihood for
+$L < X < U$.
 
 ## References
 
@@ -77,17 +79,19 @@ maximiser of the likelihood for $L < X < U$.
 namespace Domains.Biology.Ecology.CooccurrenceAffinity
 
 open Finset Real Filter Topology
+open ProbabilityTheory (oddsRatio)
 
 /-- **The extended hypergeometric distribution.** For natural numbers $N$, $m_A$, $m_B$, a real
 $\alpha$ and a natural number $k$, with $L = \max(m_A + m_B - N, 0)$ and $U = \min(m_A, m_B)$, the
-extended hypergeometric probability of $k$ is
+value at $k$ is
 
 $$\frac{\binom{m_A}{k}\binom{N-m_A}{m_B-k}e^{k\alpha}}
 {\sum_{j=L}^{U}\binom{m_A}{j}\binom{N-m_A}{m_B-j}e^{j\alpha}}$$
 
 for $L \le k \le U$, and $0$ for every other $k$. The subtractions are those of the natural numbers,
-which cut off at $0$. The definition is meant for $m_A, m_B \le N$, where every term of the sum is
-positive.
+which cut off at $0$. For $m_A, m_B \le N$ every term of the sum is positive, and these values are
+the probabilities of the extended hypergeometric distribution on $\{L, \dots, U\}$; otherwise no $k$
+satisfies $L \le k \le U$, and every value is $0$.
 
 Source: introduced here, for the distribution (2) of K. P. Mainali and E. Slud,
 "CooccurrenceAffinity: An R package for computing a novel metric of affinity in co-occurrence data
@@ -280,11 +284,12 @@ urn model on the $N$ sites $\{0, 1, \dots, N - 1\}$ gives an outcome $(A, B)$, a
 sites, the mass $\binom{N}{m_A}^{-1}\prod_{i}\pi_i(A, B)$ when $|A| = m_A$, and $0$ otherwise, where
 the product runs over the $N$ sites, $\pi_i(A, B)$ is $p_1$ or $1 - p_1$ for a site $i \in A$ as
 $i \in B$ or not, and $p_2$ or $1 - p_2$ for a site $i \notin A$ as $i \in B$ or not. For an event
-$E$, a relation between the two sets, its probability is the sum of the masses of the outcomes
-$(A, B)$ with $E(A, B)$. For $m_A \le N$ and $0 \le p_1, p_2 \le 1$ these are the masses of the
-model in which species $A$ occupies a uniformly random set of $m_A$ sites and species $B$ then
-occupies each site independently, with probability $p_1$ where $A$ is present and $p_2$ where it is
-not.
+$E$, a relation between the two sets, the value at $E$ is the sum of the masses of the outcomes
+$(A, B)$ with $E(A, B)$. For $m_A \le N$ and $0 \le p_1, p_2 \le 1$ the masses are nonnegative and
+sum to $1$, they are the probabilities of the outcomes in the model in which species $A$ occupies a
+uniformly random set of $m_A$ sites and species $B$ then occupies each site independently, with
+probability $p_1$ where $A$ is present and $p_2$ where it is not, and the value at $E$ is the
+probability of $E$ in that model.
 
 Source: introduced here, for the model of K. P. Mainali and E. Slud, "CooccurrenceAffinity: An R
 package for computing a novel metric of affinity in co-occurrence data that corrects for pervasive
@@ -582,21 +587,23 @@ their proofs are derived here.
 Source: A. Agresti, *Categorical Data Analysis*, 2nd ed., Wiley (2002), Section 8.1 (not read). -/
 theorem logLinear_odds_ratio {p₁ p₂ s₁ s₂ : ℝ} (h₁ : 0 < p₁) (h₁' : p₁ < 1) (h₂ : 0 < p₂)
     (h₂' : p₂ < 1) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) :
-    log (s₁ * p₁ * (s₂ * (1 - p₂)) / (s₁ * (1 - p₁) * (s₂ * p₂))) =
+    log (oddsRatio ![![s₁ * p₁, s₁ * (1 - p₁)], ![s₂ * p₂, s₂ * (1 - p₂)]]) =
       log (p₁ * (1 - p₂) / (p₂ * (1 - p₁))) ∧
     ∀ (μ : Fin 2 → Fin 2 → ℝ), (∀ i j, 0 < μ i j) → ∀ (lam : ℝ) (a b : Fin 2 → ℝ)
       (c : Fin 2 → Fin 2 → ℝ), (∀ i j, log (μ i j) = lam + a i + b j + c i j) →
-      log (μ 0 0 * μ 1 1 / (μ 0 1 * μ 1 0)) = c 0 0 + c 1 1 - c 0 1 - c 1 0 ∧
-      ((∀ i, ∑ j, c i j = 0) → (∀ j, ∑ i, c i j = 0) →
-        c 0 0 = log (μ 0 0 * μ 1 1 / (μ 0 1 * μ 1 0)) / 4) ∧
-      ((∀ i j, (i ≠ 0 ∨ j ≠ 0) → c i j = 0) → c 0 0 = log (μ 0 0 * μ 1 1 / (μ 0 1 * μ 1 0))) := by
+      log (oddsRatio μ) = c 0 0 + c 1 1 - c 0 1 - c 1 0 ∧
+      ((∀ i, ∑ j, c i j = 0) → (∀ j, ∑ i, c i j = 0) → c 0 0 = log (oddsRatio μ) / 4) ∧
+      ((∀ i j, (i ≠ 0 ∨ j ≠ 0) → c i j = 0) → c 0 0 = log (oddsRatio μ)) := by
   have hq₁ : 0 < 1 - p₁ := by linarith
   have hq₂ : 0 < 1 - p₂ := by linarith
   refine ⟨?_, fun μ hμ lam a b c h => ?_⟩
   · congr 1
+    simp only [oddsRatio, Matrix.cons_val_zero, Matrix.cons_val_one]
     field_simp
-  have hlog : log (μ 0 0 * μ 1 1 / (μ 0 1 * μ 1 0)) = c 0 0 + c 1 1 - c 0 1 - c 1 0 := by
-    rw [log_div (mul_pos (hμ 0 0) (hμ 1 1)).ne' (mul_pos (hμ 0 1) (hμ 1 0)).ne',
+  have hor : oddsRatio μ = μ 0 0 * μ 1 1 / (μ 0 1 * μ 1 0) := by
+    unfold oddsRatio; ring
+  have hlog : log (oddsRatio μ) = c 0 0 + c 1 1 - c 0 1 - c 1 0 := by
+    rw [hor, log_div (mul_pos (hμ 0 0) (hμ 1 1)).ne' (mul_pos (hμ 0 1) (hμ 1 0)).ne',
       log_mul (hμ 0 0).ne' (hμ 1 1).ne', log_mul (hμ 0 1).ne' (hμ 1 0).ne', h, h, h, h]
     ring
   refine ⟨hlog, fun hr hc => ?_, fun hi => ?_⟩
@@ -964,7 +971,7 @@ of affinity in co-occurrence data that corrects for pervasive errors in traditio
 ONE 20(1) (2025), e0316650, section "Advances: The median interval", (3), which states, for
 $L < x < U$, that the largest open interval of the parameters under which $x$ is a quantile of order
 $p$ is $(F(x-1,\cdot)^{-1}(p), F(x,\cdot)^{-1}(p))$, and calls it for $p = 1/2$ the median interval;
-the statements for $p = 1/2$ and the proofs are derived here. -/
+the characterization of medians, the closed interval and the proofs are derived here. -/
 theorem median_set_eq_Icc (hA : mA ≤ N) (hB : mB ≤ N) {x : ℕ} (hLx : mA + mB - N < x)
     (hxU : x < min mA mB) :
     ∃ a b : ℝ, a < b ∧
