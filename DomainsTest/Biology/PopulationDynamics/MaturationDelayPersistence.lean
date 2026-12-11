@@ -32,7 +32,8 @@ private noncomputable def halfSurvival (α : ℝ) (hα : 0 < α) : Model where
   hp₁ := by norm_num
   fecund := by rw [exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]; norm_num
 
-private theorem recruitment_zero (α : ℝ) (hα : 0 < α) : (halfSurvival α hα).recruitment 0 = 1 / 4 := by
+private theorem recruitment_zero (α : ℝ) (hα : 0 < α) :
+    (halfSurvival α hα).recruitment 0 = 1 / 4 := by
   norm_num [Model.recruitment, halfSurvival, exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]
 
 -- Equality at the threshold produces no positive fixed point.
@@ -52,3 +53,9 @@ example (M : Model) (h : Fin 1 → ℝ) :
     M.population 0 h 1 = M.update 0 (h 0) (h 0) := by
   rw [M.population_step 0 h 0]
   simp [Model.population]
+
+-- When the most recent history entry vanishes, a positive earlier entry still recruits.
+example (M : Model) (h : Fin 2 → ℝ) (h₀ : h 0 = 1) (h₁ : h 1 = 0) :
+    M.population 1 h 2 = M.recruitment 1 := by
+  rw [M.population_step 1 h 0]
+  simp [Model.population, Model.update, h₀, h₁]
