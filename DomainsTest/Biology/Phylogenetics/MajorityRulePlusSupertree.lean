@@ -54,4 +54,9 @@ example : ({1, 2} : Finset (Fin 4)) ∈
   rw [(majorityPlus_plenary 0 specialist specialist_valid).1]
   have h : Compatible ({1, 2} : Finset (Fin 4)) {1, 2} := by unfold Compatible; decide
   simp only [supportedSplits, mem_filter, mem_univ, true_and]
-  simp [Fintype.univ_bool, filter_insert, specialist, h]
+  apply lt_of_le_of_lt (b := 0)
+  · apply le_of_eq
+    rw [card_eq_zero, filter_eq_empty_iff]
+    intro i _
+    cases i <;> simp [specialist, h]
+  · exact card_pos.mpr ⟨false, mem_filter.mpr ⟨mem_univ _, by decide⟩⟩
