@@ -41571,6 +41571,7 @@
 "Cslib.Complexity.FoolingSet.IsFooling": "c1e21e5b4325be2a",
 "Cslib.Complexity.FoolingSet.IsFooling.eq_of_mem_rect": "53e7b3a42e698679",
 "Cslib.Complexity.FoolingSet.RectMono": "17eb4394fd781099",
+"Cslib.Complexity.FoolingSet.eq_diagonal_fooling_set": "92b5f09a58106b9a",
 "Cslib.Complexity.FoolingSet.fooling_card_le": "52dab41d388e14f6",
 "Cslib.Complexity.FramedCNF.Block.read": "f01151cb53c5340d",
 "Cslib.Complexity.FramedCNF.Block.run_delimit": "52904d19cefb26ef",
