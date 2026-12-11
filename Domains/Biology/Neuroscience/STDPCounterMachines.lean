@@ -1090,6 +1090,7 @@ private theorem block_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h
   | some r =>
     change some (none, driveRow lo hi η (snapshot lo η c phase) r (unstack _)) = some (none, _)
     rw [ready_quiet, drive_snapshot hη hh c r (src_of_lookup he)]
+    rfl
   | none =>
     simp only [Option.toList_none, ports_ready]
     cases hw : c.unread with
@@ -1101,6 +1102,7 @@ private theorem block_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h
       | some r =>
         change some (some b, driveRow lo hi η (snapshot lo η c phase) r _) = some (some b, _)
         rw [drive_snapshot hη hh c r (src_of_lookup hb)]
+        rfl
 
 /-- On input `w`, start at state zero with all counters zero and unread tape `w`.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4);
