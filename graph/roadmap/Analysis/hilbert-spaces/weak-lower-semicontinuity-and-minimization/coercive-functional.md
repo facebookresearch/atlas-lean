@@ -8,4 +8,4 @@ A real-valued function $F$ on a Hilbert space $H$ is *coercive* if its values te
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, definition immediately before Theorem 8.50, p. 211](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=25).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, definition before Theorem 8.50, p. 211](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=25). The definition is a limit at norm infinity; the threshold formulation here spells out that limit.

@@ -19,11 +19,11 @@ Let $C$ be a nonempty, norm-closed, bounded convex subset of a Hilbert space $H$
 
 ## Expansion
 
-Attach weak closedness and weak sequential lower semicontinuity on the closed convex domain, and uniqueness of a minimiser under strict convexity (Hunter and Nachtergaele, §8.6, pp. 210–211, Theorem 8.49).
+Attach the weak-closure and lower-semicontinuity inputs on the relative domain and the strict-convexity uniqueness input for Theorem 8.49 (§8.6, pp. 210–211); the theorem states uniqueness without a separate proof there.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, Theorem 8.49, p. 211, with the discussion on p. 210](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=25).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, Theorem 8.49, p. 211](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=25) (attainment and the strict-convexity uniqueness clause; nonemptiness, implicit in attainment, is explicit here). The [discussion after Theorem 8.48, p. 210](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=24) gives the weak-closure and lower-semicontinuity background; it is not a separate proof of uniqueness on this domain.
 
 ## Related topics
 

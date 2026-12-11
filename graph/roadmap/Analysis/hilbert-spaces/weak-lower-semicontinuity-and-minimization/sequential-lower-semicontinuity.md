@@ -13,10 +13,11 @@ For weakly closed $K$, $F$ is weakly sequentially lower semicontinuous if $F(u)\
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.3, Definition 1.23, p. 10 (lower limit of a real sequence)](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=10).
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.4, Definition 1.35, p. 14 (norm metric)](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=14).
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, definition immediately before Theorem 8.46, p. 209](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=23).
-- Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, Graduate Studies in Mathematics 157), [§A.3, definition of lower semicontinuity and Problem A.11, p. 309](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=321) (metric lower semicontinuity).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.1, Example 1.5, p. 3, and (1.2), p. 4](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=3) (the restricted metric and the metric induced by a norm).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.3, Definition 1.23, p. 10](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=10) (lower limit of a real sequence), and [§1.4, Definition 1.35, p. 14](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=14) (sequential lower semicontinuity on a metric space).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, paragraph before Theorem 8.46, p. 209](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=23) (lower semicontinuity along weakly convergent sequences on a weakly closed set).
+- G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§A.3, paragraph before (A.16) and Problem A.11, p. 309](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=321). The paragraph defines lower semicontinuity by open strict upper-level sets; the equivalence with the metric lower-limit test is posed as an exercise in Problem A.11.
+- [Mathlib, semicontinuity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Basic.lean#L269-L291): the open strict-upper-level-set characterization is proved at lines 175–178, and the neighborhood lower-limit characterization for a complete linear order at lines 282–291. Apply these on the subspace $K$ to $F$ viewed in the extended reals. Opening all the finite strict upper-level sets suffices, since the levels at the two infinite endpoints are the entire subspace and the empty set. This supplies the equivalence independently of Teschl's exercise.
 
 ## Related topics
 
