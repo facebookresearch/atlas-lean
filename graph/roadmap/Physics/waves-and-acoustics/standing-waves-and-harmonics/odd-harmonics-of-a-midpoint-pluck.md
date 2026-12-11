@@ -16,7 +16,7 @@ $$ u(x,t)=\sum_{j=1}^{\infty}\frac{4(-1)^{j+1}}{5(2j-1)^2\pi^2}\sin\!\left(\frac
 ## Proof depends on
 
 - [Sine-series representation of a fixed-end string displacement](fixed-end-string-sine-series.md): zero initial velocity leaves only the temporal cosine factors.
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): after rescaling a period, the odd extension of the pluck is continuous and of bounded variation, so its sine series recovers the initial shape.
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md)
 
 ## Expansion
 
