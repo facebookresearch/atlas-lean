@@ -1,4 +1,4 @@
-# Reciprocal criteria for complex limits at infinity
+# Complex limits in reciprocal coordinates
 
 These pages cover reciprocal tests for complex limits with infinity in the source, the target, or both.
 
