@@ -27,9 +27,8 @@ form the matrix of their pairwise squared differences. Its real rank is three, w
 nonnegative rank $r$ satisfies $2^r\ge n$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, example following Fact 2.20, p. 42.
-The size assumption ensures the asserted ordinary rank is attained. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem squared_distance_rank_gap {n : ℕ} (hn : 3 ≤ n) (x : Fin n ↪ ℝ) :
     let M : Matrix (Fin n) (Fin n) ℝ := fun i j => (x i - x j)^2
     M.rank = 3 ∧ n ≤ 2 ^ nonnegRank M := by
