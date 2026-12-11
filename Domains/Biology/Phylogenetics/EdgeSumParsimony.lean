@@ -10,7 +10,9 @@ module
 public import MathlibExt.Combinatorics.Digraph.EdgeCostPotential
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Set.Finite.Range
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Fin.Rev
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -136,10 +138,17 @@ theorem switching_leaf_iff (s : N.retic → Bool)
       · exact hl.1 w hw
     · exact hl.1 w hw
 
-private def live (s : N.retic → Bool) (v : Option V) : Prop :=
+/-- A switched vertex is live when some original leaf is reachable from it, including by a path
+of length zero.
+
+Sources: Leaf-set restriction in Kannan and Wheeler (2012), “Definition of phylogenetic networks”. -/
+def live (s : N.retic → Bool) (v : Option V) : Prop :=
   ∃ l, N.IsLeaf l ∧ Relation.ReflTransGen (N.switching s).Adj v l
 
-private def kept (s : N.retic → Bool) (v : Option V) : Prop :=
+/-- Retain a live vertex if it is the root or if it does not have exactly one live child.
+
+Sources: Kannan and Wheeler (2012), “Definition of phylogenetic networks”, suppression step. -/
+def kept (s : N.retic → Bool) (v : Option V) : Prop :=
   N.live s v ∧ (v = none ∨ ¬ ∃! w, (N.switching s).Adj v w ∧ N.live s w)
 
 /-- The edges of the displayed tree for a switching `s`. Keep paths to original leaves; retain
@@ -219,7 +228,10 @@ noncomputable def hardwiredScore (C : S → S → ℝ) : ℝ := ⨅ x, N.hardwir
 private lemma min_le {I : Type*} [Finite I] (f : I → ℝ) (i : I) : (⨅ j, f j) ≤ f i :=
   ciInf_le (Set.finite_range f).bddBelow i
 
-private noncomputable def pick {I : Type*} [Finite I] [Nonempty I] (f : I → ℝ) : I :=
+/-- Choose a minimizing argument of a real-valued function on a finite nonempty type.
+
+Sources: Mathlib `Finite.exists_min`; Kannan and Wheeler (2012), equation (2), uses such choices. -/
+noncomputable def pick {I : Type*} [Finite I] [Nonempty I] (f : I → ℝ) : I :=
   (Finite.exists_min f).choose
 
 private lemma min_eq_pick {I : Type*} [Finite I] [Nonempty I] (f : I → ℝ) :
@@ -236,7 +248,7 @@ one are excluded, equivalently given infinite cost. The alphabet is finite and n
 Sources: Kannan and Wheeler (2012), Algorithm 1, equations (1) and (2). -/
 noncomputable def sankoff (v : Option V) (i : N.State χ v) : ℝ :=
   (∑ w : {w // N.parent w = v}, ⨅ j : N.State χ (some w.val),
-    C i.val j.val + N.sankoff χ C (some w.val) j) +
+    C i.val j.val + sankoff (some w.val) j) +
     ∑ _ : {r : N.retic // N.other r = v}, ⨅ j : S, C i.val j
 termination_by (N.rank v).rev.val
 decreasing_by
@@ -259,7 +271,7 @@ parent. The result agrees with `χ` at leaves by construction.
 Sources: Kannan and Wheeler (2012), equation (2) and Algorithm 2, steps 2–4. -/
 noncomputable def traceback : (v : Option V) → N.State χ v
   | none => pick (N.sankoff χ C none)
-  | some w => pick fun j => C (N.traceback χ C (N.parent w)).val j.val + N.sankoff χ C (some w) j
+  | some w => pick fun j => C (traceback (N.parent w)).val j.val + N.sankoff χ C (some w) j
 termination_by v => (N.rank v).val
 decreasing_by exact N.parent_lt w
 
@@ -269,13 +281,15 @@ its non-designated parent's traceback state. The alphabet is finite and nonempty
 Sources: Kannan and Wheeler (2012), equation (2) and Algorithm 2. -/
 noncomputable def secondState (r : N.retic) : S := pick (C (N.traceback χ C (N.other r)).val)
 
-private noncomputable def potential (x : ∀ v, N.State χ v) (v : Option V) : ℝ := N.sankoff χ C v (x v)
+private noncomputable def potential (x : ∀ v, N.State χ v) (v : Option V) : ℝ :=
+  N.sankoff χ C v (x v)
 
 private noncomputable def outgoing (x : ∀ v, N.State χ v) (d : N.retic → S) (v : Option V) : ℝ :=
   (∑ w : {w // N.parent w = v}, (C (x (N.parent w.val)).val (x (some w.val)).val +
     N.potential χ C x (some w.val))) + ∑ r : {r : N.retic // N.other r = v},
       C (x (N.other r.val)).val (d r.val)
 
+omit [Finite S] [Nonempty S] in
 private lemma gap (x : ∀ v, N.State χ v) (d : N.retic → S) :
     (∑ v, (N.outgoing χ C x d v - N.potential χ C x v)) =
       N.splitCost χ C x d - N.potential χ C x none :=
@@ -288,11 +302,13 @@ private lemma local_le (x : ∀ v, N.State χ v) (d : N.retic → S) (v : Option
   rw [sankoff]
   apply add_le_add <;> apply Finset.sum_le_sum
   · intro w _
-    simpa only [w.property] using min_le
-      (fun j : N.State χ (some w.val) => C (x v).val j.val + N.sankoff χ C (some w.val) j)
+    rw [← w.property]
+    exact min_le
+      (fun j : N.State χ (some w.val) => C (x (N.parent w.val)).val j.val + N.sankoff χ C _ j)
       (x (some w.val))
   · intro r _
-    simpa only [r.property] using min_le (C (x v).val) (d r.val)
+    rw [← r.property]
+    exact min_le _ _
 
 /-- For every extension `x` and independent second states `d` at the reticulations, the
 minimum root table is at most their split cost, for any real cost matrix on a finite nonempty
@@ -303,6 +319,7 @@ theorem lowerBound_le_splitCost (x : ∀ v, N.State χ v) (d : N.retic → S) :
     N.lowerBound χ C ≤ N.splitCost χ C x d := by
   apply (min_le (N.sankoff χ C none) (x none)).trans
   apply sub_nonneg.mp
+  change 0 ≤ N.splitCost χ C x d - N.potential χ C x none
   rw [← N.gap χ C x d]
   exact Finset.sum_nonneg fun v _ => sub_nonneg.mpr (N.local_le χ C x d v)
 
