@@ -39,7 +39,7 @@ or complex orthonormal basis of size $n>0$. A family $(v_i)$ is dependent and sa
 $\|b_i-v_i\|\le 1/\sqrt n$ for every $i$ if and only if it is obtained by projecting the $b_i$
 onto $w^\perp$ for a unit vector $w$ whose basis coordinates all have modulus $1/\sqrt n$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 6(b), p. 208](https://linear.axler.net/LADR4e.pdf#page=222), for existence of a
 dependent perturbation at the threshold. The classification of all such families is derived here. -/
 theorem dependent_within_iff_projection (b : OrthonormalBasis ι 𝕜 E) (v : ι → E) :
@@ -102,7 +102,7 @@ theorem dependent_within_iff_projection (b : OrthonormalBasis ι 𝕜 E) (v : ι
 real or complex orthonormal basis of size $n>0$ is moved by less than $1/\sqrt n$, the resulting
 family is linearly independent.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 6(a), p. 208](https://linear.axler.net/LADR4e.pdf#page=222). -/
 theorem linearIndependent_of_norm_sub_lt_inv_sqrt_card (b : OrthonormalBasis ι 𝕜 E) (v : ι → E)
     (h : ∀ i, ‖b i - v i‖ < (√(Fintype.card ι : ℝ))⁻¹) : LinearIndependent 𝕜 v := by
