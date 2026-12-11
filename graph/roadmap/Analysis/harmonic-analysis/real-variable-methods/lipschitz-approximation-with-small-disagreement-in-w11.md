@@ -24,7 +24,7 @@ Here set size is Lebesgue measure. The full norm of $v-u$ is its $L^1$ norm plus
 
 ## Expansion
 
-Attach the endpoint two-point bound (Remark 5.38), localized maximal estimate (Remark 5.62), and equality of weak gradients on the coincidence set (Remarks 2.4(1,3)) used in the truncation proof.
+Attach the endpoint two-point bound (Remark 5.38), localized maximal estimate (Remark 5.62), the real Lipschitz extension from an arbitrary subset (Theorem 5.59, p. 153), and equality of weak gradients on the coincidence set (Remarks 2.4(1,3)) used in the truncation proof.
 
 ## Sources
 
