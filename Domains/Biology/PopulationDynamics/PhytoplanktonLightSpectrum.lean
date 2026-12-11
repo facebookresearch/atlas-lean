@@ -522,11 +522,16 @@ differentiable on the physical domain.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 3.1 and equation (6). -/
 theorem Column.Regular.continuousOn_emptyGrowth {m : Column} (hm : m.Regular) (i : Bool) :
     ContinuousOn (fun x => m.netGrowth i x 0) (Icc 0 m.L) := by
-  let z := fun x : ℝ => (x, (0 : Bool → ℝ))
-  have hz : ContinuousOn z (Icc 0 m.L) := continuousOn_id.prodMk continuousOn_const
-  have hmz : MapsTo z (Icc 0 m.L) (Icc 0 m.L ×ˢ Ici 0) :=
-    fun _ hx => ⟨hx, fun _ => (le_rfl : (0 : ℝ) ≤ 0)⟩
-  exact (hm.rate_smooth i).continuousOn.comp hz hmz
+  let z (x : ℝ) : ℝ × (Bool → ℝ) := (x, 0)
+  let F (p : ℝ × (Bool → ℝ)) := m.netGrowth i p.1 p.2
+  let X := Icc (0 : ℝ) m.L
+  let S := X ×ˢ Ici (0 : Bool → ℝ)
+  have hz : ContinuousOn z X :=
+    (continuous_id.prodMk (continuous_const (y := (0 : Bool → ℝ)))).continuousOn
+  have hmz : MapsTo z X S := fun _ hx => ⟨hx, fun _ => (le_rfl : (0 : ℝ) ≤ 0)⟩
+  have hF : ContinuousOn F S := (hm.rate_smooth i).continuousOn
+  change ContinuousOn (F ∘ z) X
+  exact ContinuousOn.comp (g := F) (f := z) (s := X) (t := S) hF hz hmz
 
 /-- The two-species solution relation: each nonnegative density is jointly continuous on the
 closed forward cylinder. At positive times its continuous spatial flux `J=D∂ₓu-αu` vanishes
