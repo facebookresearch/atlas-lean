@@ -11,3 +11,4 @@
 - [Base Change Augmentation eq equiv Fun](base-change-augmentation-eq-equiv-fun.md)
 - [Ker base Change Augmentation](ker-base-change-augmentation.md)
 - [Ker base Change Augmentation pow eq bot](ker-base-change-augmentation-pow-eq-bot.md)
+- [Quotients of tensor factors under base change](quotients-of-tensor-factors-under-base-change/README.md)
