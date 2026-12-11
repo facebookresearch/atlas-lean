@@ -13,6 +13,7 @@ public import Mathlib.Probability.Kernel.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.List.OfFn
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+import Mathlib.Topology.Order.IsLUB
 
 /-!
 # Malthusian growth of binary cell populations
@@ -24,8 +25,8 @@ is proved finite. No independence is required for the first-moment formula or it
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Real Set
-open scoped ENNReal
+open MeasureTheory ProbabilityTheory Real Set Filter
+open scoped ENNReal NNReal Topology
 
 namespace BifurcatingPopulation
 
@@ -63,7 +64,9 @@ private lemma birth_nonneg [MeasurableSpace Ω] {μ : Measure Ω} {T : List Bool
     (hp : ∀ v, ∀ᵐ ω ∂μ, 0 ≤ T v ω) (v : List Bool) : ∀ᵐ ω ∂μ, 0 ≤ birthDate T v ω := by
   induction v with
   | nil => exact .of_forall fun _ => le_rfl
-  | cons b v ih => exact ih.mono₂ (hp v) fun _ => add_nonneg
+  | cons b v ih =>
+    filter_upwards [ih, hp v] with ω h₁ h₂
+    exact add_nonneg h₁ h₂
 
 /-- **Mean population as a renewal sum.**
 On a probability space with measurable lifetimes and birth-stationarity, at nonnegative time
@@ -138,6 +141,38 @@ theorem mean_population_le_exp [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabi
     _ = _ := by rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num)];
                 simp [S, mul_left_comm]
 
+/-- **Characteristic equation at the abscissa for a dependent lineage.**
+Let `ν > 0` be the greatest lower bound of a nonempty lineage convergence set. Near `ν` assume
+the Laplace expectations have a geometric leading term `A(g) L(g)^(n+1)` with `A(g) ≠ 0`,
+`L(g) ≥ 0`, and a summable binary-weighted remainder. If `L` is continuous at `ν`, then
+`2 L(ν) = 1`. The root equation is a conclusion, not a spectral hypothesis. Measurable,
+nonnegative lifetimes under a probability law give the usual interpretation of `mgf`; the
+series argument also applies to its totalized values for any real lifetime functions and measure.
+Sources: Louhichi and Ycart, arXiv:1307.0343, equations (2.5), (3.3), (3.6), and (3.8);
+local nondegenerate series criterion derived here. -/
+theorem characteristic_of_geometric_lineage [MeasurableSpace Ω] {μ : Measure Ω}
+    {T : List Bool → Ω → ℝ} {ν : ℝ} (hν : 0 < ν) (hne : (convergenceSet T μ).Nonempty)
+    (hab : IsGLB (convergenceSet T μ) ν) {A L : ℝ → ℝ} {r : ℝ → ℕ → ℝ}
+    (hc : ContinuousAt L ν) (hs : ∀ᶠ g in 𝓝 ν, A g ≠ 0 ∧ 0 ≤ L g ∧
+      (∀ n : ℕ, mgf (birthDate T (List.replicate (n + 1) false)) μ (-g) =
+        A g * L g ^ (n + 1) + r g n) ∧ Summable (fun n : ℕ => 2 ^ n * r g n)) :
+    2 * L ν = 1 := by
+  have hcrit : ∀ᶠ g in 𝓝 ν, (g ∈ convergenceSet T μ ↔ 2 * L g < 1) := by
+    filter_upwards [hs, Ioi_mem_nhds hν] with g hg hgpos
+    exact (and_iff_right hgpos).trans (summable_binary_renewal_iff hg.2.2.1 hg.1 hg.2.1 hg.2.2.2)
+  have hcont : ContinuousAt (fun g => 2 * L g) ν := continuousAt_const.mul hc
+  apply le_antisymm
+  · by_contra! h
+    have he := hcont.eventually (Ioi_mem_nhds h)
+    obtain ⟨g, hmem, hg, hgt⟩ := ((hab.frequently_nhds_mem hne).and_eventually
+      (hcrit.and he)).exists
+    exact (hg.mp hmem).not_gt hgt
+  · by_contra! h
+    have he := hcont.eventually (Iio_mem_nhds h)
+    have hleft := (hcrit.and he).filter_mono (nhdsWithin_le_nhds (s := Iio ν))
+    obtain ⟨g, hg, hlt, hbelow⟩ := (hleft.and eventually_mem_nhdsWithin).exists
+    exact (not_lt_of_ge (hab.1 (hg.mpr hlt))) hbelow
+
 /-- **Independent-lifetime characteristic equation.**
 On a probability space with measurable lifetimes, suppose the all-zero lineage consists of
 independent, identically distributed lifetimes, with an almost surely strictly positive root
@@ -163,7 +198,8 @@ theorem iid_characteristic [MeasurableSpace Ω] {μ : Measure Ω} [IsProbability
     by_cases hg : 0 < g
     · have hpos : 0 < mgf (T []) μ (-g) := by
         apply mgf_pos
-        refine (integrable_const (1 : ℝ)).mono' ((measurable_const.mul (hm [])).exp.aestronglyMeasurable) ?_
+        refine (integrable_const (1 : ℝ)).mono'
+          ((measurable_const.mul (hm [])).exp.aestronglyMeasurable) ?_
         filter_upwards [hp] with ω hω
         rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
         exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hg.le) hω.le)
@@ -206,7 +242,8 @@ theorem nextLineageLaw_Iic (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ) (u
     ext s
     change u + s ≤ t ↔ s ≤ t - u
     constructor <;> intro h <;> linarith
-  rw [nextLineageLaw, Measure.map_apply (measurable_const.add measurable_id) measurableSet_Iic,
+  have hu : Measurable (fun s : ℝ => u + s) := by fun_prop
+  rw [nextLineageLaw, Measure.map_apply hu measurableSet_Iic,
     hset, Measure.bind_apply measurableSet_Iic (K.measurable.comp measurable_fst).aemeasurable]
 
 /-- **Conditional Laplace recursion.** For daughter-pair and residual birth-time kernels `P,K`,
@@ -219,9 +256,10 @@ theorem laplace_nextLineageLaw (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ
       ENNReal.ofReal (exp (-g * u)) *
         ∫⁻ d, ∫⁻ s, ENNReal.ofReal (exp (-g * s)) ∂K d.1 ∂P u := by
   have hf : Measurable (fun s : ℝ => ENNReal.ofReal (exp (-g * s))) := by fun_prop
-  rw [nextLineageLaw, lintegral_map hf (measurable_const.add measurable_id)]
+  have hu : Measurable (fun s : ℝ => u + s) := by fun_prop
+  rw [nextLineageLaw, lintegral_map hf hu]
   simp only [mul_add, exp_add, ENNReal.ofReal_mul (exp_pos _).le]
-  rw [lintegral_const_mul _ hf, Measure.lintegral_bind (K.measurable.comp measurable_fst).aemeasurable
-    hf.aemeasurable]
+  rw [lintegral_const_mul _ hf, Measure.lintegral_bind
+    (K.measurable.comp measurable_fst).aemeasurable hf.aemeasurable]
 
 end BifurcatingPopulation

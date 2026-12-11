@@ -22,7 +22,7 @@ bound. It asserts a limit of time averages, not pointwise convergence of the nor
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Real BifurcatingPopulation
-open scoped ENNReal Topology
+open scoped ENNReal NNReal Topology
 
 namespace BifurcatingPopulation
 
