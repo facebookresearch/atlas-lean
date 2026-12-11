@@ -1029,7 +1029,8 @@ Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1; derived h
 the smaller-label convention for ranked histories. -/
 def permAfterMerger {n : ℕ} (ρ : Equiv.Perm (Fin (n + 1))) (s : LineagePair (n + 1)) :
     Equiv.Perm (Fin n) := by
-  let larger (v : LineagePair (n + 1)) := v.val.max' (Finset.card_pos.mp (v.property ▸ by decide))
+  let larger (v : LineagePair (n + 1)) :=
+    v.val.max' (Finset.card_pos.mp (by rw [v.property]; decide))
   let a := larger s
   let b := larger (permutePair ρ s)
   let f := ρ.trans (Equiv.swap (ρ a) b)
@@ -1060,7 +1061,10 @@ theorem relabelHistory_preserves (n : ℕ) (ρ : Equiv.Perm (Fin n)) :
   have hm : Measurable e := Measurable.of_discrete
   refine ⟨hm, Measure.ext_of_singleton fun h => ?_⟩
   change ((randomJoining n).map e) {h} = randomJoining n {h}
-  rw [Measure.map_apply hm (measurableSet_singleton _), Equiv.preimage_singleton]
+  have hs : e ⁻¹' ({h} : Set _) = {e.symm h} := by
+    ext x
+    exact e.apply_eq_iff_eq_symm_apply
+  rw [Measure.map_apply hm (measurableSet_singleton _), hs]
   simp only [MathlibExt.Biology.PopulationGenetics.Coalescent.randomJoining_singleton]
 
 /-- The pendant CDF of a specified tip: interchange its label with zero in the actual merger
