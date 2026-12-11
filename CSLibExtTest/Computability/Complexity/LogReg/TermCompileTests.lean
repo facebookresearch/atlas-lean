@@ -11,6 +11,8 @@ module
 public import CSLibExt.Computability.Complexity.LogReg.TermCompile
 public meta import CSLibExt.Computability.Complexity.LogReg.TermCompile
 
+import Mathlib.Data.Fin.VecNotation
+meta import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
 /-! Tests for the compiler from terms to log-space register programs: the shape of compiled

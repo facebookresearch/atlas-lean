@@ -11,6 +11,8 @@ module
 public import CSLibExt.Computability.Complexity.LogReg.Term
 public meta import CSLibExt.Computability.Complexity.LogReg.Term
 
+import Mathlib.Data.Fin.VecNotation
+meta import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.IntervalCases
 
 /-! Tests for terms over a read-only input: values, loops, renaming, application, closed terms
