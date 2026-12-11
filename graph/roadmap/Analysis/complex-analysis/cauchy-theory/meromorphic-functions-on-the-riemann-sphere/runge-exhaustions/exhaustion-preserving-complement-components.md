@@ -5,13 +5,14 @@ For every open $U\subseteq\mathbb C$ there are compact sets $K_n\subseteq U$ wit
 ## Depends on
 
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md): a component here is a maximal connected subset of the indicated complement, with its subspace topology on the sphere.
 - [Chordal distance on the Riemann sphere](../../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md)
-- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
+- [Interior of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): each compact is contained in the planar interior of the next.
 
 ## Proof depends on
 
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): start with a bounded closed exhaustion. Enlarge each term by all the complementary components wholly contained in the open set; these additions are bounded and the union is again closed and bounded.
+- [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md): for nonempty proper $U$, Lemma 6.1.7 starts with the closed pieces cut out inside $U$ by $|z|\le n$ and $d(z,\partial U)\ge1/n$; for $U=\mathbb C$ use closed discs.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the filled set is closed because the unfilled components of the open spherical complement are open; it is bounded because the exterior of a disc containing the original compact lies in the unfilled component of infinity.
 - [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md): the increasing interiors of the original terms cover each compact subset in finitely many steps.
 
 ## Expansion
