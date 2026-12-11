@@ -17,7 +17,7 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 /-!
 # Analytic targets for age-structured rate harvesting
 
-Both statements concern direct removal, not the effort problem. Functions are representatives;
+These statements concern direct removal, not the effort problem. Functions are representatives;
 control bounds, state nonnegativity, weak derivatives and uniqueness of a costate are understood
 almost everywhere on their respective domains. Boundary and terminal-time evaluations use the
 characteristic representatives. Source: Yu, Wang and Liang, doi:10.1155/ijmm/6212516;
@@ -146,6 +146,43 @@ Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Theorem 4.3, Problem 4.1. -/
 theorem_wanted exists_rate_optimum (D : RateProblem) (hstate : D.HasContinuousAffineState)
     (hne : D.admissible.Nonempty) : ∃ v ∈ D.admissible, IsMaxOn (payoffOf D) D.admissible v
 
+/-- Sequential weak-star closedness of the state-admissible set relative to the rate box:
+if box controls converge weak-star in both components, and every approximating control has a
+nonnegative characteristic state almost everywhere, the limit does too. This asks for preservation
+of a sign, not for convergence in norm of the transported boundary values. The bounded box has a
+separable `L¹` predual, so sequences suffice here.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Remark 3.1 and the proof of Theorem 4.3. -/
+def AdmissibleWeakStarClosed (D : RateProblem) : Prop :=
+  ∀ (v : ℕ → RateControl) (u : RateControl), (∀ n, v n ∈ D.admissible) → u ∈ D.box →
+    weakStarLimit (volume.restrict (cylinder D.A)) (fun n => (v n).1) u.1 →
+    weakStarLimit (volume.restrict (Ioi 0)) (fun n => (v n).2) u.2 → u ∈ D.admissible
+
+/-- Concrete transport target: the nonnegative-state feasible set for the characteristic formula
+is weak-star closed relative to the control box. It is the closedness used in the direct method,
+not continuity into the norm topology of local `L¹`.
+
+Hypothesis: positive finite age, caps and discount; nonnegative bounded mortality, value and
+inflow cost; nonnegative integrable initial profile, as specified in `RateProblem`.
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Remark 3.1 (closedness assertion);
+the separate transport target does not assume strong convergence of states. -/
+theorem_wanted admissible_weakStarClosed (D : RateProblem) : D.AdmissibleWeakStarClosed
+
+/-- If the nonnegative-state feasible set of a rate problem is nonempty and relatively weak-star
+closed in the bounded control box, discounted net revenue attains its maximum on that set.
+The objective pairs the two controls with the `L¹` weights `exp(-rt)c` and `exp(-rt)k`.
+No norm convergence of the state map, or compactness of transported inflows in `L¹`, is required.
+
+Hypothesis: positive finite age, caps and discount, with the bounded data and initial profile of
+`RateProblem`.
+Hypothesis: membership of the nonnegative-state feasible set is preserved by weak-star box limits.
+Hypothesis: there exists a feasible control.
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, proof of Theorem 4.3 (direct-method step,
+separated here from the stated state-map hypothesis). -/
+theorem_wanted exists_rate_optimum_of_weakStarClosed (D : RateProblem)
+    (hclosed : D.AdmissibleWeakStarClosed) (hne : D.admissible.Nonempty) :
+    ∃ v ∈ D.admissible, IsMaxOn (payoffOf D) D.admissible v
+
 /-- On a time-age region `Q`, `ft,fa` are the weak partial derivatives of `f` if all three
 are locally integrable, and every smooth real test function with compact support in `Q` satisfies
 `∫ f ∂tφ = -∫ ft φ` and `∫ f ∂aφ = -∫ fa φ`. All four integrals use Lebesgue measure on `Q`.
@@ -201,12 +238,14 @@ def terminalPairing (D : RateProblem) (L dx : ℝ × ℝ → ℝ) (T : ℝ) :=
 /-- Regularity and Green's formula for a multiplier `η` at control `u`. Its source is integrable
 along almost every forward characteristic up to maximal age (including those entering at age
 zero). The discounted characteristic price `P = exp(-rt)λ` has two locally `L¹` weak partials
-`Pt,Pa`. For every box direction `(δu,δp)=v-u` the two bulk products `P(-μδx-δu)` and
-`(Pt+Pa)δx` on each finite slab and the three nonzero boundary pairings are integrable. Their
-bulk integral is the final-time plus outflow pairing minus the inflow pairing; the final-time
-pairing tends to zero. Here `δx` is the zero-initial characteristic variation, so there is no
-initial boundary term. This uses transport derivatives in the Green identity, not classical
-partial derivatives of an arbitrary mild state.
+`Pt,Pa`. For each box variation `dx`, the weighted weak partials `Bt=P ∂t dx` and `Ba=P ∂a dx`
+are specified by the distributional product rule: `P dx` has weak gradient
+`(Bt+Pt dx,Ba+Pa dx)`. Their sum is `P(-μ dx-δu)`. On each finite slab `P dx`, `Bt`, `Ba`,
+`Pt dx` and `Pa dx` are separately integrable, as are the boundary trace products. Time
+integration by parts gives the discounted final-time pairing (zero initial variation); age
+integration by parts gives outflow minus inflow. The final pairing tends to zero. Thus the two
+identities give the transport identity, without inferring separate integrability from that of a
+sum or requiring an unweighted rough state to have classical partials.
 
 Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (R5)–(R6), (22)–(24), (27). -/
 def HasAdjointCalculus (D : RateProblem) (u : RateControl) (η : ℝ × ℝ → ℝ) : Prop :=
@@ -218,16 +257,21 @@ def HasAdjointCalculus (D : RateProblem) (u : RateControl) (η : ℝ × ℝ → 
     IntervalIntegrable (fun s => η (t + s, s)) volume 0 D.A) ∧
   ∃ Pt Pa, weakGradient (cylinder D.A) P Pt Pa ∧ ∀ v ∈ D.box,
     let dx := D.variation u v
-    let bulk := fun z => P z * (-D.μ z * dx z - (v.1 z - u.1 z))
-    let dual := fun z => (Pt z + Pa z) * dx z
     let outflow := fun t => P (t, D.A) * dx (t, D.A)
     let inflow := fun t => P (t, 0) * (v.2 t - u.2 t)
-    (∀ T > 0, IntegrableOn bulk (slab D.A T) ∧ IntegrableOn dual (slab D.A T) ∧
-      IntegrableOn (fun a => P (T, a) * dx (T, a)) (Ioo 0 D.A) ∧
-      IntegrableOn outflow (Ioo 0 T) ∧ IntegrableOn inflow (Ioo 0 T) ∧
-      (∫ z in slab D.A T, bulk z + dual z) = D.terminalPairing L dx T +
-        (∫ t in Ioo 0 T, outflow t) - ∫ t in Ioo 0 T, inflow t) ∧
-    Tendsto (D.terminalPairing L dx) atTop (𝓝 0)
+    ∃ Bt Ba : ℝ × ℝ → ℝ,
+      weakGradient (cylinder D.A) (fun z => P z * dx z)
+        (fun z => Bt z + Pt z * dx z) (fun z => Ba z + Pa z * dx z) ∧
+      (∀ᵐ z ∂volume.restrict (cylinder D.A),
+        Bt z + Ba z = P z * (-D.μ z * dx z - (v.1 z - u.1 z))) ∧
+      (∀ T > 0, let Q := slab D.A T
+        IntegrableOn (fun z => P z * dx z) Q ∧ IntegrableOn Bt Q ∧ IntegrableOn Ba Q ∧
+        IntegrableOn (fun z => Pt z * dx z) Q ∧ IntegrableOn (fun z => Pa z * dx z) Q ∧
+        IntegrableOn (fun a => P (T, a) * dx (T, a)) (Ioo 0 D.A) ∧
+        IntegrableOn outflow (Ioo 0 T) ∧ IntegrableOn inflow (Ioo 0 T) ∧
+        (∫ z in Q, Bt z + Pt z * dx z) = D.terminalPairing L dx T ∧
+        (∫ z in Q, Ba z + Pa z * dx z) = (∫ t in Ioo 0 T, outflow t) - ∫ t in Ioo 0 T, inflow t) ∧
+      Tendsto (D.terminalPairing L dx) atTop (𝓝 0)
 
 /-- A terminal-age mild costate for rate-problem data and density `η` vanishes at age `A` for
 `t ≥ 0`. From almost every `(t,a)` the transport source `(r+μ)λ-η` is integrable along the
@@ -247,8 +291,9 @@ def IsTerminalCostate (D : RateProblem) (η L : ℝ × ℝ → ℝ) : Prop :=
 mild states, linearized variations and payoff integrability of (R2)–(R4), admits the following
 necessary system under the following qualification: nonpositive payoff variation in every
 feasible comparison direction supplies a state multiplier as in (R7) for which the weak
-regularity, Green's formula and discounted transversality of (R5)–(R6) hold. A nonnegative
-multiplier `η` annihilates the stock almost everywhere. Its backward characteristic price `λ` is
+regularity, Green's formula and discounted transversality of (R5)–(R6) hold. The returned density
+retains both the reduced multiplier inequality and this regularity for its own discounted price.
+It annihilates the stock almost everywhere. Its backward characteristic price `λ` is
 the unique (up to a.e. equality) terminal-age mild solution of `Dλ=(r+μ)λ-η`, with zero outflow
 trace and vanishing discounted terminal pairing for every feasible variation. Almost everywhere
 `u` is zero where `c<λ` and maximal where `λ<c`; boundary inflow is zero where `λ(t,0)<k(t)` and
@@ -268,6 +313,7 @@ theorem_wanted rate_optimality_system (D : RateProblem) (u : RateControl)
         (fun z => w.1 z - u.1 z) (fun t => w.2 t - u.2 t) ≤ 0) →
       ∃ η, D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η) :
     ∃ η : ℝ × ℝ → ℝ, let L := ratePrice D.A D.r D.μ η
+      D.IsStateMultiplier u η ∧ D.HasAdjointCalculus u η ∧
       (∀ᵐ z ∂volume.restrict (cylinder D.A),
         0 ≤ η z ∧ 0 ≤ stateOf D u z ∧ η z * stateOf D u z = 0) ∧
       D.IsTerminalCostate η L ∧

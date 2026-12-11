@@ -26,6 +26,14 @@ example : rateState (fun _ => 0) (fun _ => 0) (fun _ => 1) (fun _ => 0) (2, 1) =
 example : rateState (fun _ => 0) (fun _ => 7) (fun _ => 0) (fun _ => 3) (1, 2) = 7 := by
   norm_num [rateState]
 
+-- On boundary-reached characteristics, every binary inflow stays exactly half a unit away
+-- from the constant half-inflow. Weak-star averaging need not average its transported state.
+example (p : ℝ → ℝ) (hp : ∀ s, p s = 0 ∨ p s = 1) (t a : ℝ) :
+    |rateState (fun _ => 0) (fun _ => 0) (fun _ => 0) p (t, a) -
+      rateState (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 1 / 2) (t, a)| =
+      if a ≤ t then 1 / 2 else 0 := by
+  rcases hp (t - a) with h | h <;> by_cases hat : a ≤ t <;> norm_num [rateState, hat, h]
+
 -- The same positive price gap selects maximal rate at zero stock but allows interior effort.
 example : ¬ IsMaxOn (rateHamiltonian 1 0 4 2 0 0 0) (Icc 0 2) 1 ∧
     IsMaxOn (effortHamiltonian 1 0 4 2 0 0) (Icc 0 2) 1 := by
@@ -54,7 +62,21 @@ example (A r t a m : ℝ) (c w x ℓ : ℝ × ℝ → ℝ) :
     let D := deriv (fun τ => ℓ (τ, a)) t + deriv (fun s => ℓ (t, s)) a
     Real.exp (-r * t) * (D - r * ℓ (t, a) + c (t, a) * w (t, a) - (m + w (t, a)) * ℓ (t, a))
         = 0 ↔ D = (r + m + w (t, a)) * ℓ (t, a) - c (t, a) * w (t, a) := by
-  simpa using effort_adjoint_residual_iff A r t a (fun _ _ => m) c w x ℓ
+  simpa [effortAdjointRhs] using effort_adjoint_residual_iff A r t a (fun _ _ => m) c w x ℓ
+
+-- On [0,1] with μ(E,a)=E, unit stock, variation and price, and no effort, the signed
+-- Hamiltonian is −(1+ε)². Its derivative is −2, split into −1 local and −1 nonlocal;
+-- the adjoint RHS is +2. Reversing feedback would give zero instead.
+example : (deriv (fun ε : ℝ => effortHamiltonian 0 0 0 1 (totalStock 1 (fun _ => 1 + ε * 1))
+      (1 + ε * 1) 0) 0 = -2) ∧
+    effortAdjointRhs 1 0 (fun E _ => E) (fun _ => 0) (fun _ => 0)
+      (fun _ => 1) (fun _ => 1) 0 = 2 := by
+  constructor
+  · have hv := hasDerivAt_effortHamiltonian_state (A := 1) (a := 0) (μ := fun E _ => E)
+      (x := fun _ => 1) (h := fun _ => 1) 0 0 0 1 0 intervalIntegrable_const
+      intervalIntegrable_const (hasDerivAt_id _)
+    simpa [totalStock, intervalIntegral.integral_const] using hv.deriv
+  · norm_num [effortAdjointRhs, totalStock, intervalIntegral.integral_const]
 
 -- A unit stock perturbation over two age units has aggregate derivative two; the local and
 -- nonlocal terms both contribute for mortality equal to aggregate stock.

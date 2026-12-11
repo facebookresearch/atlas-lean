@@ -268,6 +268,32 @@ theorem hasDerivAt_effortMortality {A a m' : ℝ} {μ : ℝ → ℝ → ℝ} {x 
   simpa only [Function.comp_apply, zero_mul, add_zero] using
     ((hμ'.comp 0 (hline (totalStock A x) (totalStock A h))).fun_mul (hline (x a) (h a)))
 
+/-- Along an age-profile variation `x+εh`, with aggregate stock recomputed before evaluating
+mortality, the derivative at zero of the *signed* effort Hamiltonian at age `a` is
+`exp(-rt)[(cw-(μ(E,a)+w)ℓ)h(a) - m' x(a)ℓ ∫₀ᴬ h]`, where `E=∫₀ᴬ x`. The minus sign follows
+from the mortality loss in the Hamiltonian itself.
+
+Hypothesis: `x` and `h` are interval integrable between `0` and `A`.
+Hypothesis: mortality at age `a` has stock derivative `m'` at `E`.
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (32)–(34). -/
+theorem hasDerivAt_effortHamiltonian_state {A a m' : ℝ} {μ : ℝ → ℝ → ℝ} {x h : ℝ → ℝ}
+    (r t c ℓ w : ℝ) (hx : IntervalIntegrable x volume 0 A) (hh : IntervalIntegrable h volume 0 A)
+    (hμ : HasDerivAt (fun E => μ E a) m' (totalStock A x)) :
+    HasDerivAt (fun ε => effortHamiltonian r t c ℓ (μ (totalStock A (fun s => x s + ε * h s)) a)
+        (x a + ε * h a) w)
+      (Real.exp (-r * t) * ((c * w - (μ (totalStock A x) a + w) * ℓ) * h a -
+        m' * x a * ℓ * totalStock A h)) 0 := by
+  have hline : HasDerivAt (fun ε : ℝ => x a + ε * h a) (h a) 0 := by
+    simpa using (((hasDerivAt_id (0 : ℝ)).mul_const (h a)).const_add (x a))
+  have hm := hasDerivAt_effortMortality (μ := μ) (a := a) hx hh hμ
+  have hH := (((hline.const_mul (c * w)).fun_sub
+    ((hm.fun_add (hline.const_mul w)).const_mul ℓ)).const_mul (Real.exp (-r * t)))
+  convert hH using 1
+  · funext ε
+    dsimp [effortHamiltonian]
+    ring
+  · ring
+
 /-- At fixed time, the nonlocal part of the mortality variation can be paired in either order:
 `∫₀ᴬ h(a)(∫₀ᴬ δx)da = ∫₀ᴬ (∫₀ᴬ h)δx(a)da`, where `h(a)=∂₁μ(E,a)x(a)ℓ(a)` and `E = ∫₀ᴬ x`.
 For the biological interpretation mortality is differentiable in stock. The integral identity
@@ -280,6 +306,61 @@ theorem effort_nonlocal_pairing (A : ℝ) (μ : ℝ → ℝ → ℝ) (x ℓ δx 
       ∫ s in (0 : ℝ)..A, (∫ a in (0 : ℝ)..A, h a) * δx s := by
   dsimp only
   rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
+
+/-- At age `a` and fixed time the formal current-value effort adjoint right-hand side is
+`(r+μ(E,a)+w(a))ℓ(a) - c(a)w(a) + ∫₀ᴬ ∂₁μ(E,s)x(s)ℓ(s)ds`, where `E=∫₀ᴬ x`.
+The integral enters with a plus sign; no existence of an effort optimizer is asserted.
+
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, Proposition 5.1, (34)–(35). -/
+def effortAdjointRhs (A r : ℝ) (μ : ℝ → ℝ → ℝ) (c w x ℓ : ℝ → ℝ) (a : ℝ) : ℝ :=
+  let E := totalStock A x
+  (r + μ E a + w a) * ℓ a - c a * w a +
+    ∫ s in (0 : ℝ)..A, deriv (fun e => μ e s) E * x s * ℓ s
+
+/-- At a fixed time, add the transported-price term `exp(-rt)(d-rℓ)h` to the signed directional
+Hamiltonian derivative, with stock recomputed at `x+εh`, and integrate over age. The result is
+`∫₀ᴬ exp(-rt)(d-effortAdjointRhs)h`. In the transport application `d=∂tℓ+∂aℓ`; the identity
+holds for any such profile `d`. It integrates pointwise derivatives, not a derivative taken
+under an integral sign. The nonlocal sign is fixed by differentiating the original Hamiltonian.
+
+Hypothesis: `x` and `h` are interval integrable from `0` to `A`.
+Hypothesis: `E ↦ μ(E,s)` is differentiable at the total stock for every age between `0` and `A`.
+Hypothesis: the local integrand `(d-rℓ+cw-(μ+w)ℓ)h` is interval integrable.
+Hypothesis: the feedback density `∂₁μ(E,·)xℓ` is interval integrable.
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, §5.1, (32)–(35). -/
+theorem effort_variation_eq_adjoint_residual (A r t : ℝ) (μ : ℝ → ℝ → ℝ)
+    (c w x ℓ d h : ℝ → ℝ) (hx : IntervalIntegrable x volume 0 A)
+    (hh : IntervalIntegrable h volume 0 A)
+    (hμ : ∀ s ∈ uIcc 0 A, DifferentiableAt ℝ (fun e => μ e s) (totalStock A x))
+    (hb : IntervalIntegrable (fun s => (d s - r * ℓ s + c s * w s -
+      (μ (totalStock A x) s + w s) * ℓ s) * h s) volume 0 A)
+    (hg : IntervalIntegrable (fun s => deriv (fun e => μ e s) (totalStock A x) * x s * ℓ s)
+      volume 0 A) :
+    (∫ s in (0 : ℝ)..A, (deriv (fun ε => effortHamiltonian r t (c s) (ℓ s)
+        (μ (totalStock A (fun q => x q + ε * h q)) s) (x s + ε * h s) (w s)) 0 +
+        Real.exp (-r * t) * (d s - r * ℓ s) * h s)) =
+      ∫ s in (0 : ℝ)..A, Real.exp (-r * t) * (d s - effortAdjointRhs A r μ c w x ℓ s) * h s := by
+  let b := fun s => (d s - r * ℓ s + c s * w s - (μ (totalStock A x) s + w s) * ℓ s) * h s
+  let g := fun s => deriv (fun e => μ e s) (totalStock A x) * x s * ℓ s
+  calc
+    _ = ∫ s in (0 : ℝ)..A, Real.exp (-r * t) * (b s - g s * totalStock A h) := by
+      apply intervalIntegral.integral_congr
+      intro s hs
+      rw [(hasDerivAt_effortHamiltonian_state (a := s) (μ := μ) r t (c s) (ℓ s) (w s)
+        hx hh (hμ s hs).hasDerivAt).deriv]
+      dsimp only [b, g]
+      ring
+    _ = ∫ s in (0 : ℝ)..A, Real.exp (-r * t) * (b s - totalStock A g * h s) := by
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+        intervalIntegral.integral_sub hb (hg.mul_const _),
+        intervalIntegral.integral_sub hb (hh.const_mul _), intervalIntegral.integral_mul_const,
+        intervalIntegral.integral_const_mul]
+      rfl
+    _ = _ := by
+      apply intervalIntegral.integral_congr
+      intro s _
+      dsimp only [b, g, totalStock, effortAdjointRhs]
+      ring
 
 /-- At `(t,a)` let `D=∂tℓ+∂aℓ` be the transport derivative, `E=∫₀ᴬ x(t,s)ds` the stock, and
 `N=∫₀ᴬ ∂₁μ(E,s)x(t,s)ℓ(t,s)ds` the nonlocal feedback. The discounted state-variation coefficient
@@ -294,10 +375,35 @@ theorem effort_adjoint_residual_iff (A r t a : ℝ) (μ : ℝ → ℝ → ℝ) (
     let E := totalStock A (fun s => x (t, s))
     let N := ∫ s in (0 : ℝ)..A, deriv (fun e => μ e s) E * x (t, s) * ℓ (t, s)
     Real.exp (-r * t) * (D - r * ℓ z + c z * w z - (μ E a + w z) * ℓ z - N) = 0 ↔
-      D = (r + μ E a + w z) * ℓ z - c z * w z + N := by
-  dsimp only
+      D = effortAdjointRhs A r μ (fun s => c (t, s)) (fun s => w (t, s))
+        (fun s => x (t, s)) (fun s => ℓ (t, s)) a := by
+  dsimp only [effortAdjointRhs]
   rw [mul_eq_zero, or_iff_right (Real.exp_ne_zero _)]
   constructor <;> intro h <;> linarith only [h]
+
+/-- On a finite time-age slab `Q`, adding the time and age integration-by-parts identities gives
+`∫ [P(-μ dx-du)+(Pt+Pa)dx] = F+O-I`, where `F,O,I` are the final, outflow and inflow pairings.
+Here `Bt` and `Ba` represent `P ∂t dx` and `P ∂a dx`. Only their sum is replaced using transport.
+The addition argument holds on any Lebesgue-measured time-age set with the following data.
+
+Hypothesis: `Bt`, `Ba`, `Pt dx` and `Pa dx` are separately integrable on `Q`.
+Hypothesis: `Bt+Ba = P(-μ dx-du)` almost everywhere on `Q`.
+Hypothesis: `∫ (Bt+Pt dx) = F` and `∫ (Ba+Pa dx) = O-I` on `Q`.
+Sources: Yu, Wang and Liang, arXiv:2603.09767v3, (R6), (22)–(24). -/
+theorem rate_green_of_parts (Q : Set (ℝ × ℝ)) (P dx μ du Pt Pa Bt Ba : ℝ × ℝ → ℝ)
+    (F O I : ℝ) (ht : IntegrableOn Bt Q) (ha : IntegrableOn Ba Q)
+    (hPt : IntegrableOn (fun z => Pt z * dx z) Q) (hPa : IntegrableOn (fun z => Pa z * dx z) Q)
+    (heq : ∀ᵐ z ∂volume.restrict Q, Bt z + Ba z = P z * (-μ z * dx z - du z))
+    (hFt : (∫ z in Q, Bt z + Pt z * dx z) = F)
+    (hFa : (∫ z in Q, Ba z + Pa z * dx z) = O - I) :
+    (∫ z in Q, P z * (-μ z * dx z - du z) + (Pt z + Pa z) * dx z) = F + O - I := by
+  calc
+    _ = ∫ z in Q, (Bt z + Pt z * dx z) + (Ba z + Pa z * dx z) := by
+      apply integral_congr_ae
+      filter_upwards [heq] with z hz
+      rw [← hz]
+      ring
+    _ = F + O - I := by rw [integral_add (ht.add hPt) (ha.add hPa), hFt, hFa]; ring
 
 open Filter Topology in
 /-- Let `ν` be Lebesgue measure on `(0,A)`. Suppose `Cℓ ≥ 0`, `ρ+σ < r`, and, eventually in time
