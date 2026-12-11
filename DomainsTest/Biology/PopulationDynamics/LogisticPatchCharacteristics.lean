@@ -32,7 +32,7 @@ private lemma stock_deriv {z : ℝ} (hz : 0 ≤ z) {a : ℝ} (ha : 0 ≤ a) :
   have hd := (((he.const_sub 1).const_mul z).const_add 1)
   convert (he.const_mul z).div hd (hden ha hz).ne' using 1
   · funext s; rfl
-  · unfold stock; field_simp [(hden ha hz).ne']; ring
+  · unfold stock; field_simp [(hden ha hz).ne']
 
 private def patch (r : ℝ) (hr : 0 < r) : LogisticWindow Unit where
   B := 2
@@ -101,7 +101,10 @@ private lemma reproduction {r : ℝ} (hr : 0 < r) (i j : Unit) :
          simp [f, max_eq_left (sub_nonneg.mpr ha.1)]
        _ = r * (2 - 1)^2 - r * (1 - 1)^2 := by
          apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun a => r * (a - 1)^2)
-         · intro a _; convert (((hasDerivAt_id a).sub_const 1).pow 2).const_mul r using 1 <;> ring
+         · intro a _
+           convert (((hasDerivAt_id a).sub_const 1).pow 2).const_mul r using 1
+           · funext t; rfl
+           · dsimp; ring
          · exact (show Continuous (fun a : ℝ => 2 * r * (a - 1)) by fun_prop).intervalIntegrable _ _
        _ = r := by ring
 
