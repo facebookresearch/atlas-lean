@@ -14,6 +14,7 @@ public import CSLibExt.Computability.Complexity.USTCON.Program.DeciderBound
 public import CSLibExt.Computability.Complexity.USTCON.Program.Dart
 public import CSLibExt.Computability.Complexity.USTCON.Program.Rotation
 public import CSLibExt.Computability.Complexity.USTCON.Program.Poly
+public import CSLibExt.Computability.Complexity.LogReg.LogSpace
 
 /-!
 # Undirected s-t connectivity by a log-space register program
@@ -34,6 +35,8 @@ of length `n` are below a bound polynomial in `n` (`totalBound`). Compiled to a 
 * `Cslib.Complexity.USTCON.Program.exists_program_ustcon`: a register program decides the
   decoded instances of `ustconSpec` with registers below `2 ^ (c ⌊log₂ (|x| + 1)⌋ + c)`, which is
   the hypothesis of `Cslib.Complexity.LogReg.mem_LogSpace_of_exec`.
+* `Cslib.Complexity.USTCON.Program.mem_LogSpace_ustcon`: the decision problem of the decoded
+  instances of `ustconSpec` is in `LogSpace`.
 -/
 
 @[expose] public section
@@ -157,5 +160,17 @@ theorem exists_program_ustcon {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d 
     simp only
     cases h : reingoldSearch H hd (numLevels d 2 x.length) (walkLength d 2 x.length)
       (n, E, s, t) <;> simp_all
+
+open Classical in
+/-- **Undirected s-t connectivity is in `LogSpace`, given a base expander.** For a
+`(d⁴, d, 1/16)`-graph `H` with `2 ≤ d`, the function that decodes an instance from the input and
+tests `ustconSpec` (false on inputs that do not decode) is in `LogSpace`. -/
+theorem mem_LogSpace_ustcon {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin d))
+    (hH : H.IsNDLambdaGraph (1 / 16)) :
+    (fun x : List Bool => match bitDecode (α := ℕ × List (ℕ × ℕ) × ℕ × ℕ) x with
+      | some i => decide (ustconSpec i)
+      | none => false) ∈ Cslib.Complexity.Classes.LogSpace := by
+  obtain ⟨R, p, iOut, c, h⟩ := exists_program_ustcon hd H hH
+  exact LogReg.mem_LogSpace_of_exec _ p iOut c fun x => h x
 
 end Cslib.Complexity.USTCON.Program
