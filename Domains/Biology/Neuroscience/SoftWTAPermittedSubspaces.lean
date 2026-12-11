@@ -104,8 +104,9 @@ private theorem projected_posDef :
 /-- In the unit-leak, unit-time-constant circuit with no lateral excitation, choose
 `α = 5/4`, `β₁ = 2`, `β₂ = 1/4` and constant input `(5,4,0)`. These satisfy the strict
 parameter bounds. At `e = (4,8,3)` the preactivation equals `e` and all entries are positive.
-The constant trajectory at `e` solves the rate equation for all real times. Every switch
-mask has negative trace. Yet the all-active Jacobian `J = W − 1` expands the mixed direction
+The constant trajectory at `e` solves the rate equation for all real times.
+For every switch mask `Σ`, the effective Jacobian `ΣW − I` has negative trace.
+Yet the all-active Jacobian `J = W − I` expands the mixed direction
 `(1,−1,0)` with eigenvalue `1/4`, and `V J Vᵀ` for the two excitatory input rows in Eq. (8)
 is positive definite, with the identity metric. Thus projected expansion does not force
 every initial state to leave this active set.
