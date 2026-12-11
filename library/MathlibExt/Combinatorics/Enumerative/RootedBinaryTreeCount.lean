@@ -174,7 +174,11 @@ private theorem vertices_eq {α : Type u} (t : PlaneTree α) :
     simp only [vertices, PlaneTree.leaves, Multiset.card_add]
     omega
 
-private def clusters {α : Type u} : PlaneTree α → Multiset (Multiset α)
+/-- The multiset of vertex clusters of a plane tree: a leaf contributes its singleton label
+and a fork contributes its leaf multiset together with every cluster in its children.
+Hypotheses: an arbitrary rooted plane binary tree; both labels and clusters may repeat.
+Sources: Semple and Steel, *Phylogenetics* (2003), Section 2.1, cluster representation. -/
+def clusters {α : Type u} : PlaneTree α → Multiset (Multiset α)
   | .leaf a => {{a}}
   | .node l r => (l.leaves + r.leaves) ::ₘ (clusters l + clusters r)
 
@@ -216,7 +220,11 @@ private theorem clusters_card {α : Type u} (t : PlaneTree α) :
   | leaf a => simp [clusters, vertices]
   | node l r hl hr => simp [clusters, vertices, hl, hr]; omega
 
-private theorem clusters_nodup {α : Type u} (t : PlaneTree α) (h : t.leaves.Nodup) :
+/-- No two vertices have the same cluster if every leaf has a distinct label.
+Hypotheses: the leaf-label multiset of the rooted plane binary tree has no duplicates.
+Sources: Semple and Steel, *Phylogenetics* (2003), Section 2.1; vertex clusters in the
+edge-insertion argument for Proposition 2.1.4. -/
+theorem clusters_nodup {α : Type u} (t : PlaneTree α) (h : t.leaves.Nodup) :
     (clusters t).Nodup := by
   induction t with
   | leaf a => simp [clusters]
