@@ -1,0 +1,29 @@
+# Normalized kernel for scalar forcing
+
+Let $P$ be the characteristic polynomial of a monic constant-coefficient scalar equation of order $n\ge1$ and let $g:\mathbb R\to\mathbb C$ be continuous. Take $u$ to be the homogeneous solution normalized by
+
+$$u^{(j)}(0)=0\ (0\le j<n-1),\qquad u^{(n-1)}(0)=1.$$
+
+The solutions of $P(D)x=g$ on the real line are exactly the functions
+
+$$x(t)=x_h(t)+\int_0^t u(t-s)g(s)\,ds,$$
+
+as $x_h$ ranges over the homogeneous solutions. For $n=1$ the zero-derivative list is empty and the normalization is $u(0)=1$.
+
+## Depends on
+
+- [Characteristic polynomial at the driving exponent](characteristic-polynomial-at-the-driving-exponent.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Duhamel's formula (variation of constants)](../../../duhamel-variation-of-constants.md): the forcing enters the last coordinate of the companion system; take the first coordinate of (3.48).
+- [Global existence and uniqueness for homogeneous linear ODEs](../../exists-unique-has-deriv-at-eq-continuous.md)
+
+## Expansion
+
+Attach the identification of the first coordinate of the companion evolution with initial vector $(0,\ldots,0,1)$ as the normalized scalar kernel in (3.57), pp. 74–76.
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=86), AMS Graduate Studies in Mathematics 140, §3.3, (3.56)–(3.57), p. 75 and the kernel initial conditions at the top of p. 76; companion system (3.51), p. 74; §3.2, (3.48), p. 72.
