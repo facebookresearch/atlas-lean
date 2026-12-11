@@ -9,11 +9,11 @@ $$\widehat\theta-\theta=
 +\frac1{n_1n_0}\sum_{i,j}D(X_i,Y_j).$$
 
 The sums range over the case and control observations. All vector summands are centered.
-For any two distinct summands, each coordinate of one is uncorrelated with each coordinate of the other.
+For each marker $r\in\{1,2\}$, the $r$-th coordinates of any two distinct summands are uncorrelated.
 
 ## Sources
 
-- J. Xu, “On the bias in the AUC variance estimate,” [*Pattern Recognition Letters* 178 (2024), 62–68](https://pmc.ncbi.nlm.nih.gov/articles/PMC10768968/) (author manuscript), §3.4, (22)–(24) and the paragraph after (24): decomposition and uncorrelated summands, stated for one AUC; §3.3, (20)–(21) and Table 2: the paired-coordinate interaction and cross moments.
+- J. Xu, “On the bias in the AUC variance estimate,” [*Pattern Recognition Letters* 178 (2024), 62–68](https://pmc.ncbi.nlm.nih.gov/articles/PMC10768968/) (author manuscript), §3.4, (22)–(24) and the paragraph after (24): the decomposition, with zero-mean and uncorrelated summands, for the AUC of one classifier, applied here to each marker; §3.3, (20): the interaction term of each classifier.
 
 ## Depends on
 

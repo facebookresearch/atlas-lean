@@ -4,7 +4,7 @@ Consider independent i.i.d. case and control sequences of paired $\mathbb R^2$-v
 
 $$\frac{c^\mathsf T(\widehat\theta-\theta)}{\sqrt{c^\mathsf T\widehat\Sigma c}}\xrightarrow{d}\mathcal N(0,1).$$
 
-Set the statistic to zero when the estimated contrast variance is nonpositive; this event has probability tending to zero.
+The statistic is set to zero when the estimated contrast variance is nonpositive.
 Under $H_0:c^\mathsf T\theta=0$ the numerator is $c^\mathsf T\widehat\theta$.
 In particular, $c=(1,-1)^\mathsf T$ compares the two areas.
 

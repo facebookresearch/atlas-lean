@@ -1,6 +1,6 @@
 # DeLong nonparametric covariance for correlated ROC areas
 
-Suppose the same two diagnostic markers are measured on every subject in two independent case and control samples, with subjects i.i.d. within each cohort. Let $n_1,n_0$ tend to infinity with $n_1/(n_1+n_0)$ tending to an interior proportion. The DeLong covariance estimate for the two empirical ROC areas, multiplied by $n_1+n_0$, converges in probability to the covariance of their joint normal limit at the square-root sample-size scale. Ties in a case–control comparison count as one half.
+Suppose the same two diagnostic markers are measured on every subject in two independent case and control samples, with subjects i.i.d. within each cohort. Let $n_1,n_0$ tend to infinity with $n_1/(n_1+n_0)$ tending to an interior proportion. For every fixed coefficient vector $c$, the DeLong estimate of the variance of the contrast $c^\mathsf T\widehat\theta$ of the two empirical ROC areas, multiplied by $n_1+n_0$, converges in probability to the variance of the normal limit of $\sqrt{n_1+n_0}\,c^\mathsf T(\widehat\theta-\theta)$. Ties in a case–control comparison count as one half.
 
 ## Idea
 
@@ -15,7 +15,6 @@ The [empirical AUC identity](../../../../hypothesis-testing/mann-whitney-statist
 - [DeLong estimator from case and control placement vectors](delong-structural-components-estimator.md)
 - [Hoeffding decomposition of the paired empirical AUCs](paired-auc-hoeffding-decomposition.md)
 - [Exact covariance of the paired empirical AUCs](paired-auc-exact-covariance.md)
-- [Consistency of the two structural-component covariance matrices](delong-structural-components-consistency.md)
 - [Joint central limit theorem for the paired empirical AUCs](paired-auc-joint-central-limit-theorem.md)
 - [Studentized DeLong contrast of paired ROC areas](delong-wald-contrast.md)
 
