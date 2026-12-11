@@ -39,15 +39,17 @@ example : oneBirthMultiplicity (circuit.erase lastEdge.val) circuit = 1 := by
 private def filled := ({0, 1, 2} : Finset ℕ).powerset
 private def filledEdge : facesOfCard filled 2 := ⟨{0, 1}, by decide⟩
 
-example : oneBirthMultiplicity (filled.erase filledEdge.val) filled = 0 := by
+example : oneBirthMultiplicity (circuit.erase lastEdge.val) filled = 0 := by
   have hc : IsSimplicialComplex filled := fun _ hs _ ht ↦
     Finset.mem_powerset.mpr (ht.trans (Finset.mem_powerset.mp hs))
-  have he (e : facesOfCard filled 2) : e.val ∉ filled.erase filledEdge.val ↔ e = filledEdge := by
-    have hm : e.val ∈ filled := (Finset.mem_filter.mp e.2).1
-    rw [Finset.mem_erase, and_iff_left hm, not_not, Subtype.ext_iff]
+  have he (e : facesOfCard filled 2) : e.val ∉ circuit.erase lastEdge.val ↔ e = filledEdge := by
+    have hmem : e.val ∈ circuit := Finset.mem_filter.mpr
+      ⟨(Finset.mem_filter.mp e.2).1, ((Finset.mem_filter.mp e.2).2).le⟩
+    change e.val ∉ circuit.erase filledEdge.val ↔ e = filledEdge
+    rw [Finset.mem_erase, and_iff_left hmem, not_not, Subtype.ext_iff]
   obtain ⟨hl, h⟩ := oneBirthMultiplicity_single_edge hc filledEdge he
   let t : facesOfCard filled 3 := ⟨{0, 1, 2}, by decide⟩
-  have hn : oneBirthMultiplicity (filled.erase filledEdge.val) filled ≠ 1 :=
+  have hn : oneBirthMultiplicity (circuit.erase lastEdge.val) filled ≠ 1 :=
     fun hh ↦ ((h.mp hh).2 t) (by change ({0,1} : Finset ℕ) ⊆ {0,1,2}; decide)
   omega
 
