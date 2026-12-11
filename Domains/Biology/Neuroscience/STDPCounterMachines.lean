@@ -1921,6 +1921,9 @@ def upperStart {k : ℕ} (m : ℕ) (u : Bool) (s : Boundary k) : QuietFrame m k 
   let f := quietStart m s
   { f with probe := { f.probe with upper := fun _ => u } }
 
+private lemma upper_false {k : ℕ} (m : ℕ) (s : Boundary k) :
+    upperStart m false s = quietStart m s := by rfl
+
 private lemma detector_lower_off (u : Bool) (z : List Bool) :
     detectorOutput (u :: false :: z) = false := by
   apply Bool.eq_false_iff.mpr
@@ -1939,15 +1942,57 @@ theorem probeTick_upper_irrelevant {m k : ℕ} (lo hi η : ℚ) (f : ProbeFrame 
       probeTick lo hi η { f with pulse := pulse } := by
   simp only [probeTick, hl, detector_lower_off]
 
+/-- Inject a sequence of input pulses into a probe frame, one per tick. An outer `none`
+is a quiet input; `some none` injects the ε line. The result contains the full state, including
+comparators, detectors, and the state and counter synapses.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 8–13 and Eqs. (1)–(3);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def probeRun {m k : ℕ} (lo hi η : ℚ) :
+    List (Option (Option Bool)) → ProbeFrame m k → ProbeFrame m k
+  | [], f => f
+  | p :: ps, f => probeRun lo hi η ps (probeTick lo hi η {f with pulse := p})
+
+/-- If every lower comparator is false, clearing any upper vector leaves current detector
+outputs and state/counter registers unchanged. After the first and every later tick the entire
+frames agree for any common sequence of future inputs, including an immediate ε or regular
+probe with zero padding. Thus the residual cannot launch another transition.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13 and Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem residual_upper_future {m k : ℕ} (lo hi η : ℚ) (f : ProbeFrame m k)
+    (u : Row m k → Bool) (hl : ∀ r, f.lower r = false) :
+    let old := {f with upper := u}
+    let clear := {f with upper := fun _ => false}
+    (old.out = clear.out ∧ old.state = clear.state ∧ old.counters = clear.counters) ∧
+    ∀ p ps, probeRun lo hi η (p :: ps) old = probeRun lo hi η (p :: ps) clear := by
+  refine ⟨⟨rfl, rfl, rfl⟩, ?_⟩
+  intro p ps
+  exact congrArg (probeRun lo hi η ps) ((probeTick_upper_irrelevant lo hi η f u p hl).trans
+    (probeTick_upper_irrelevant lo hi η f (fun _ => false) p hl).symm)
+
 private theorem idle_upper_start {k : ℕ} (m : ℕ) (lo hi η : ℚ) (s : Boundary k) (u : Bool) :
     idleTick lo hi η (upperStart m u s) = idleTick lo hi η (quietStart m s) := by
   have h := probeTick_upper_irrelevant lo hi η (quietStart m s).probe (fun _ => u) none
     (fun _ => rfl)
   exact congrArg (QuietFrame.mk (inputTick 0 0 0 0 s.input)) h
 
+/-- Initialize the comparator bank from its two physical weighted inputs while the symbol
+line is silent: `post` to the upper cell and `-post` to the lower cell. The detector output
+does not fire from the upper comparator alone.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13 and Algorithm 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def handoffFrame {k : ℕ} (m : ℕ) (post : ℚ) (s : Boundary k) : QuietFrame m k :=
+  let f := upperStart m (threshold post) s
+  { f with probe := { f.probe with lower := fun _ => threshold (-post) } }
+
+private lemma handoff_eq {k : ℕ} (m : ℕ) (post : ℚ) (s : Boundary k) (hp : 0 ≤ post) :
+    handoffFrame m post s = upperStart m (threshold post) s := by
+  have h : threshold (-post) = false := decide_eq_false (by linarith : ¬1 ≤ -post)
+  simp only [handoffFrame, h]; rfl
+
 /-- Run an entire fixed period of `18 + max 5 (3m)` ticks. Retain the actual detector label
 (`none` at halt, `some none` for ε), clock input storage concurrently during the occupied
-slots, carry the last upper-comparator signal into padding, and clock every remaining slot. An outer `none` is
+slots, carry the last upper-comparator signal into padding, and clock every remaining slot.
+An outer `none` is
 exhaustion; a success includes the final frame and the exact remaining budget (zero on runs).
 A boundary with zero padding can expose a high upper comparator but no detector spike.
 For a stopped machine no successor is interpreted; the physical read ports can still advance.
@@ -1960,8 +2005,8 @@ def runPeriod {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
   let eps := out.any fun p => p.1.isNone
   let x := clockInputDuring eps (period - left) s.input
   let active := { (out.map Prod.snd).getD s with input := x }
-  let u := threshold (residualPost M lo hi η s (out.map Prod.fst))
-  let (f, remaining) ← ticks (idleTick lo hi η) left (upperStart m u active) left
+  let post := residualPost M lo hi η s (out.map Prod.fst)
+  let (f, remaining) ← ticks (idleTick lo hi η) left (handoffFrame m post active) left
   return ((out.map Prod.fst, f), remaining)
 
 /-- The partial transition sampled only after a whole clock period: return the captured
@@ -1983,10 +2028,10 @@ private lemma pad_snapshot {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo 
   simp only [Nat.add_zero] at h
   rw [h]
   cases n with
-  | zero => simp
+  | zero => simp [Function.iterate_zero]
   | succ n =>
     rw [Function.iterate_succ_apply, idle_upper_start, idle_once hη hh, idle_many hη hh]
-    rfl
+    simp only [Nat.succ_ne_zero, decide_false, Bool.and_false, upper_false, Function.iterate_succ_apply]
 
 private lemma unread_step {m k : ℕ} (M : Machine m k) (c d : Config m k) (a : Option Bool)
     (h : machineStep M c = some (a, d)) :
@@ -2036,6 +2081,7 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       change (timedBlock M lo hi η s period).bind _ = _
       rw [ht] at act
       rw [act]
+      simp only [handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _)]
       have el : period - left = used := by dsimp [left]; omega
       change ((ticks (idleTick lo hi η) left (upperStart m false
         {s with input := clockInputDuring false (period-left) s.input}) left).bind _) = _
@@ -2054,7 +2100,9 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       unfold runPeriod
       change (timedBlock M lo hi η s period).bind _ = _
       rw [act]
-      change (ticks (idleTick lo hi η) left (upperStart m (threshold (residualPost M lo hi η s (some none)))
+      simp only [handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _)]
+      change (ticks (idleTick lo hi η) left (upperStart m
+        (threshold (residualPost M lo hi η s (some none)))
         {snapshot lo η d (!b) with input := clockInputDuring true (period-left) s.input})
         left).bind _ = _
       rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
@@ -2068,8 +2116,10 @@ private lemma period_on_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
       unfold runPeriod
       change (timedBlock M lo hi η s period).bind _ = _
       rw [act]
+      simp only [handoff_eq _ _ _ (residualPost_nonneg M lo hi η s _)]
       change (ticks (idleTick lo hi η) left (upperStart m
-        (threshold (residualPost M lo hi η s (some (some bit)))) {snapshot lo η d true with input := clockInputDuring false (period-left) s.input})
+        (threshold (residualPost M lo hi η s (some (some bit))))
+        {snapshot lo η d true with input := clockInputDuring false (period-left) s.input})
         left).bind _ = _
       rw [show period-left = used by dsimp [left]; omega, he, pad_snapshot hη hh]
       rfl
@@ -2147,14 +2197,13 @@ private theorem epsilon_slack {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s 
   unfold circuitStep circuitBlock at h
   unfold circuitBlock
   split at h
-  · rename_i r hr
-    rw [hr]
+  · rename_i r _
     change 8 + max 5 (3 * trainLength m r.src r.dst) < 18 + max 5 (3 * m)
     have := train_bound m r.src r.dst
     omega
   · split at h
     · contradiction
-    · split at h <;> contradiction
+    · split at h <;> simp at h
 
 /-- For `0 < lo`, `hi < 1`, `0 < η`, `lo + mη ≤ hi`, an executed ε-transition from an
 encoded configuration preserves the unread stack and flips the copy pair once per physical
@@ -2174,7 +2223,7 @@ theorem fullPeriod_epsilon {m k : ℕ} (M : Machine m k) {lo hi η : ℚ}
     rw [circuitStep, circuit_eq M h₀ h₁ hη hh, block_snapshot M hη hh, he]; rfl
   have hs := epsilon_slack M lo hi η _ _ step
   have hn : 18 + max 5 (3*m) - (circuitBlock M lo hi η (snapshot lo η c b)).2 ≠ 0 := by omega
-  simpa only [Option.isNone_none, ↓reduceIte, hn, decide_false, Bool.and_false] using h
+  simpa only [Option.isNone_none, ↓reduceIte, hn, decide_false, Bool.and_false, upper_false] using h
 
 /-- Assume `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`. At any reached physical sample
 after whole periods, executing all `18 + max 5 (3m)` ticks returns the next detector label
