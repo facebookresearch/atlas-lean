@@ -47,10 +47,10 @@ bit independently with probability $1/(2k)$. The lower multiplier is attained on
 of size $k$ when those exist; singletons attain the upper multiplier.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §2.4, Theorem 2.49, p. 56; §2.6, Exercise 2.43, p. 64; §3.1, Proposition
-3.3, p. 70.
-The formula uses bit-flip probability $1/(2k)$ and compares the full truncated moment
-rather than only the mass above the cutoff. -/
+May 2021 edition, Theorem 2.49, p. 56, gives the spectral noise formula. Exercise 2.43(b), p.
+64, asks for bounds on average tail weight using flip rate $1/k$ for $k\ge2$; Proposition 3.3,
+p. 70, gives a concentration estimate. The comparison at $1/(2k)$ with the stated sharp
+multipliers is proved here. -/
 theorem truncated_spectral_noise {n : ℕ} (f : BoolCube n → ℝ) (sign : ∀ x, f x = 1 ∨ f x = -1)
     (k : ℕ) (hk : 0 < k) :
     let r := 1-1/(k:ℝ)
