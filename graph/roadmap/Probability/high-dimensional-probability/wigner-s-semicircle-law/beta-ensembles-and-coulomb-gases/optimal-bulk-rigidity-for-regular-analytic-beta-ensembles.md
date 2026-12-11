@@ -29,6 +29,8 @@ $$
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+- [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
+- [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

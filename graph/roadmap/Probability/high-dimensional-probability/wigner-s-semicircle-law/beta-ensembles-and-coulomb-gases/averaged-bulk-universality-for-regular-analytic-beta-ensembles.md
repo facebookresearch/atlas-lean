@@ -19,7 +19,7 @@ The strict exterior Frostman condition is also required: $U_{\mu_V}(x)+V(x)/2>c_
 
 Let $\rho_n^{(N)}$ and $\rho_{\mathrm{Gauss},n}^{(N)}$ be the $n$-point [correlation functions](beta-ensemble-correlation-functions.md) of the ensemble with potential $V$ and of the [Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), respectively. The Gaussian equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}$.
 
-For every $E\in(A,B)$, $E'\in(-2,2)$, integer $n\ge1$, smooth compactly supported $O:\mathbb R^n\to\mathbb R$, and fixed $0<k\le1/2$, put $s=N^{-1+k}$ and write $d\boldsymbol\alpha=d\alpha_1\cdots d\alpha_n$. Then
+For every $E\in(A,B)$, $E'\in(-2,2)$, integer $n\ge1$, smooth compactly supported $O:\mathbb R^n\to\mathbb R$, and fixed $0<k\le1/2$, use integers $N\ge n$, put $s=N^{-1+k}$, and write $d\boldsymbol\alpha=d\alpha_1\cdots d\alpha_n$. Then
 
 $$
 \lim_{N\to\infty}\int_{\mathbb R^n} O(\boldsymbol\alpha)\left[
@@ -35,6 +35,8 @@ $$
 - [Correlation functions of a one-dimensional beta-ensemble](beta-ensemble-correlation-functions.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+- [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
+- [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
 - [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

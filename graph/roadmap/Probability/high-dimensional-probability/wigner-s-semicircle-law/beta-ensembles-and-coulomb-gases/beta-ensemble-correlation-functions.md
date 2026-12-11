@@ -10,7 +10,7 @@ $$
 \rho_n^{(N)}(x_1, \dots, x_n) := \int^-_{\mathbb{R}^{N-n}} p_{N,\beta,V}(x_1, \dots, x_n, x_{n+1}, \dots, x_N)\, dx_{n+1} \cdots dx_N,
 $$
 
-where $\int^-$ is the lower Lebesgue integral and $\rho_N^{(N)} := p_{N,\beta,V}$. It is the density of the law of $(\lambda_1, \dots, \lambda_n)$ under $\mathbb{P}_{N,\beta,V}$, so $\int^-_{\mathbb{R}^n} \rho_n^{(N)} = 1$; no factor $N!/(N-n)!$ is included. The sources list the points in increasing order, $\lambda_1 \le \dots \le \lambda_N$, and take the marginal of the symmetrized law on $\mathbb{R}^N$; that symmetrized law has density $p_{N,\beta,V}$. For the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), the β-ensemble with $V(x) = x^2/2$, the correlation functions are written $\rho_{\mathrm{Gauss},n}^{(N)}$.
+where $\int^-$ is the lower Lebesgue integral and $\rho_N^{(N)} := p_{N,\beta,V}$. If $(X_1,\ldots,X_N)$ has the exchangeable law $\mathbb{P}_{N,\beta,V}$, this is the density of $(X_1,\ldots,X_n)$, with $\int^-_{\mathbb{R}^n} \rho_n^{(N)} = 1$ and no factor $N!/(N-n)!$. The sources obtain this same density by symmetrizing their law of the ordered points before taking the marginal; they do not take the first $n$ points of the ordered vector. For the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), the β-ensemble with $V(x) = x^2/2$, the correlation functions are written $\rho_{\mathrm{Gauss},n}^{(N)}$.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ where $\int^-$ is the lower Lebesgue integral and $\rho_N^{(N)} := p_{N,\beta,V}
 
 ## Proof depends on
 
-None.
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Sources
 

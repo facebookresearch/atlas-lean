@@ -22,6 +22,7 @@ This is the matched-density case of the comparison; it does not equate two unnor
 - [Correlation functions of a one-dimensional beta-ensemble](beta-ensemble-correlation-functions.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+- [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
 - [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

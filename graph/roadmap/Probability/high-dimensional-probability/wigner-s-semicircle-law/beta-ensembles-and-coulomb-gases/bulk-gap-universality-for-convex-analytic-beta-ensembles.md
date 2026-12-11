@@ -4,14 +4,14 @@ For every $\beta>0$, a uniformly convex analytic beta-ensemble and the Gaussian 
 
 Let $\beta>0$ and let $V:\mathbb R\to\mathbb R$ be real analytic with $\inf_{x\in\mathbb R}V''(x)>0$. Write $\lambda_1\le\cdots\le\lambda_N$ for the ordered points of the [one-dimensional beta-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb P_{N,\beta,V}$, and $\lambda_1^{\mathrm G}\le\cdots\le\lambda_N^{\mathrm G}$ for the ordered points of the [Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md). Write $\mathbb E_V$ and $\mathbb E_{\mathrm G}$ for their expectations. The [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) minimizing the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$ has density $\rho_V$ on a single interval $[A,B]$. The Gaussian equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}$ on $[-2,2]$.
 
-Choose $E\in(A,B)$ and $E'\in(-2,2)$ with $\rho_V(E)=\rho_{\mathrm{sc}}(E')>0$. For a fixed $0<k\le 1/2$ and each $N$, use the integer block size $K=\lfloor N^k\rfloor$ and the labels
+Choose $E\in(A,B)$ and $E'\in(-2,2)$ with $\rho_V(E)=\rho_{\mathrm{sc}}(E')>0$. Fix $0<k\le 1/2$. For sufficiently large integers $N$, use the integer block size $K=\lfloor N^k\rfloor$ and the labels
 
 $$
 L=\left\lfloor N\int_A^E\rho_V(x)\,dx\right\rfloor,
 \qquad L'=\left\lfloor N\int_{-2}^{E'}\rho_{\mathrm{sc}}(x)\,dx\right\rfloor.
 $$
 
-Put $I=\{L+1,\ldots,L+K\}$ and $I'=\{L'+1,\ldots,L'+K\}$. For every smooth compactly supported $G:\mathbb R\to\mathbb R$,
+Put $I=\{L+1,\ldots,L+K\}$ and $I'=\{L'+1,\ldots,L'+K\}$, using only $N$ for which $1\le L$, $L+K+1\le N$, $1\le L'$, and $L'+K+1\le N$. For every smooth compactly supported $G:\mathbb R\to\mathbb R$,
 
 $$
 \lim_{N\to\infty}\left|\mathbb E_V\!\left[\frac1K\sum_{i\in I}G\bigl(N(\lambda_i-\lambda_{i+1})\bigr)\right]-\mathbb E_{\mathrm G}\!\left[\frac1K\sum_{i\in I'}G\bigl(N(\lambda_i^{\mathrm G}-\lambda_{i+1}^{\mathrm G})\bigr)\right]\right|=0.
