@@ -277,10 +277,9 @@ private lemma layer_bound (n m : ℕ) (M : Fin n → Finset A) (hne : ∀ i, (M 
 of size at most $m$. Let $d=|S|$ be the size of the focal action’s incoming neighborhood and $K$ the
 number of attainable opponent-count vectors. The circuit for a fixed focal action, including two
 gates per final table entry for its payoff dot product, uses at most $(2nm+2)K$ arithmetic gates,
-hence at most $(2nm+2)(n+1)^d$. Adding the fixed focal contribution translates the keys injectively,
-so $K$ counts distinct payoff-table addresses. This is a real-arithmetic bound, not a bit-complexity
-estimate. Focal mixing uses one such computation per focal action and two additional gates per
-action to aggregate their values.
+hence at most $(2nm+2)(n+1)^d$. This counts real additions and multiplications, not bit operations.
+The separate theorem `mixed_gate_bound_by_entries` bounds the cost of mixing over a finite focal
+menu.
 
 Source: Shoham and Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §6.5.3, Theorem 6.5.12, p. 192; the explicit bounds and counting
