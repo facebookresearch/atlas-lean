@@ -32,9 +32,7 @@ Suppose $H$ is measurable, $\mu$ is dominated by $\nu$ on $H$, and $\nu$ is domi
 $\mu$ on its complement. The greatest measure dominated by both $\mu$ and $\nu$ is
 $\mu|_H+\nu|_{H^c}$. Domination here means comparison on every measurable subset.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, 9.23, p. 267,
-and Exercise 5, p. 278, https://measure.axler.net/; the common-part identity for any pair
-admitting such a separator is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem IsHahnDecomposition.inf_eq_restrict_add {H : Set X} (h : IsHahnDecomposition μ ν H) :
     μ ⊓ ν = μ.restrict H + ν.restrict Hᶜ := by
   apply le_antisymm
@@ -55,9 +53,7 @@ lower bound in the order of measures. The total variation distance, normalized a
 $d(\mu,\nu)=|\mu-\nu|(X)$ without a factor of one half, satisfies
 $d(\mu,\nu)+2(\mu\wedge\nu)(X)=\mu(X)+\nu(X)$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 5,
-p. 278, https://measure.axler.net/; the book asks for the equality case. The formula for the
-full deficit is derived here using a Hahn separator. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem tvDist_add_twice_inf_mass (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     tvDist μ ν + 2 * (μ ⊓ ν).real univ = μ.real univ + ν.real univ := by
   obtain ⟨H, h⟩ := exists_isHahnDecomposition μ ν
@@ -71,8 +67,7 @@ For finite positive measures $\mu,\nu$ on one measurable space $X$, the total va
 of their signed difference equals $\mu(X)+\nu(X)$ if and only if $\mu$ and $\nu$ are mutually
 singular. Here the norm is the entire mass of the variation measure, not half that mass.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, Exercise 5,
-p. 278, with §9A, Definition 9.15 and Example 9.16, p. 263, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem mutuallySingular_iff_tvDist_eq_mass_add (μ ν : Measure X) [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] : μ ⟂ₘ ν ↔ tvDist μ ν = μ.real univ + ν.real univ := by
   refine ⟨tvDist_of_mutuallySingular, fun h ↦ ?_⟩
