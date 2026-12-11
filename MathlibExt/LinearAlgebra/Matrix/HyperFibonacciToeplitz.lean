@@ -529,9 +529,9 @@ hyper-Fibonacci numbers. For every natural number $m \ge 1$ there is a natural n
 that for every $n \ge N$ the $m \times m$ Toeplitz matrix with entry $W^{(m-1)}_{p,n+i-j}$ in row
 $i$ and column $j$ ($0 \le i, j < m$) has positive determinant.
 
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
-Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Theorem 8 (`jis-2026-26.2.5-thm-8`). -/
+Source: The eventual strict positivity of the boundary-size Toeplitz determinant is proved here.
+See also A. Taane, I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices Involving
+Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5. -/
 public theorem generalizedHyperFibonacci_toeplitz_det_eventually_pos (p a b : ℤ)
     (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (m : ℕ) (hm : 1 ≤ m) :
     ∃ N : ℕ, ∀ n ≥ N, 0 < (Matrix.of fun i j : Fin m =>
@@ -546,9 +546,10 @@ $m \times m$ Toeplitz matrix with entry $W^{(r)}_{p,n+i-j}$ in row $i$ and colum
 ($0 \le i, j < m$). If $r \ge 1$ and $1 \le m \le r + 1$, then there is a natural number $N$ such
 that $\det T^{(r)}_{m,n} > 0$ for every $n \ge N$.
 
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
-Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Corollary 9 (`jis-2026-26.2.5-cor-9`). -/
+Source: The eventual strict positivity of each stated lower-order Toeplitz determinant is proved
+here. See also A. Taane, I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices
+Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026),
+Article 26.2.5. -/
 public theorem generalizedHyperFibonacci_toeplitz_det_eventually_pos_of_le (p a b : ℤ)
     (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r m : ℕ) (hr : 1 ≤ r) (hm : 1 ≤ m)
     (hmr : m ≤ r + 1) :
