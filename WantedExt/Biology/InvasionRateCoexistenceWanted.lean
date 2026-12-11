@@ -40,16 +40,16 @@ Sources: Hening and Li, *Stationary distributions of persistent ecological syste
 arXiv:2003.04398v2, (2.1), (3.1)–(3.2), (4.1)–(4.2). -/
 structure EcologicalCoefficients (n m : ℕ) where
   /-- Per-capita deterministic drift by species and joint state.
-  Sources: Hening and Li, arXiv:2003.04398v2, (4.1). -/
+Sources: Hening and Li, arXiv:2003.04398v2, (4.1). -/
   f : Fin n → State n m → ℝ
   /-- Per-capita noise amplitude by species and joint state.
-  Sources: Hening and Li, arXiv:2003.04398v2, (4.1). -/
+Sources: Hening and Li, arXiv:2003.04398v2, (4.1). -/
   g : Fin n → State n m → ℝ
   /-- Factor taking independent Brownian coordinates to environmental noise via its transpose.
-  Sources: Hening and Li, arXiv:2003.04398v2, (2.1), (4.1). -/
+Sources: Hening and Li, arXiv:2003.04398v2, (2.1), (4.1). -/
   Γ : Matrix (Fin n) (Fin n) ℝ
   /-- Environmental switching rates, indexed by origin and destination environment.
-  Sources: Hening and Li, arXiv:2003.04398v2, (3.2), (4.2). -/
+Sources: Hening and Li, arXiv:2003.04398v2, (3.2), (4.2). -/
   q : (Fin n → ℝ≥0) → Matrix (Fin m) (Fin m) ℝ
 
 namespace EcologicalCoefficients

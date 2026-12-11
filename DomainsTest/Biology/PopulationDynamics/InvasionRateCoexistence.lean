@@ -22,6 +22,14 @@ example (z : State 1 1) : invasionRate
   simp [invasionRate, logGrowth]
   norm_num
 
+-- The point mass at the empty community is a boundary law for identity transitions.
+example : IsBoundaryLaw (fun _ => ProbabilityTheory.Kernel.id)
+    (Measure.dirac ((0, 0) : State 2 1)) := by
+  refine ⟨inferInstance, fun _ => ?_, ?_⟩
+  · simp [ProbabilityTheory.Kernel.Invariant]
+  · rw [Measure.dirac_apply]
+    simp
+
 -- In a PDMP, the covariance has no effect on the invasion rate.
 example (f : Fin 2 → State 2 2 → ℝ) (σ : Matrix (Fin 2) (Fin 2) ℝ) (i) (z) :
     logGrowth f (fun _ _ => 0) σ i z = f i z := by simp [logGrowth]
