@@ -17,4 +17,4 @@ The lower integration limit is positive. The dispersive majorant here is not int
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=297), 2nd ed., AMS Graduate Studies in Mathematics 157, §12.1, integral from time one in the proof of Theorem 12.4, p. 285; §7.3, (7.42), p. 200.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=297), 2nd ed., AMS Graduate Studies in Mathematics 157, §12.1, integral from time one in the proof of Theorem 12.4, p. 285; §7.4, (7.42), p. 200.
