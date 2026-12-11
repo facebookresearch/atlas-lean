@@ -1,31 +1,34 @@
-# Fristedt–Spitzer formula for the supremum at an independent exponential time
+# Fristedt–Spitzer formulas for the supremum and infimum at an independent exponential time
 
-At an independent exponential time $\mathbf{e}_q$, the supremum of a real Lévy process and minus its infimum are infinitely divisible, and the characteristic function of the supremum is an explicit exponential of an integral over the laws of the $X_t$.
-
-Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definition.md), write $\overline{X}_t = \sup_{0 \le s \le t} X_s$ and $\underline{X}_t = \inf_{0 \le s \le t} X_s$, and let $\mathbf{e}_q$ be an exponential random variable of rate $q > 0$, with density $q e^{-qx}$ on $(0, \infty)$, independent of $X$. Then $\overline{X}_{\mathbf{e}_q}$ and $-\underline{X}_{\mathbf{e}_q}$ are [infinitely divisible](../infinitely-divisible-distributions/is-infinitely-divisible.md), and for every $\xi \in \mathbb{R}$ the characteristic function $\Phi_q^+(\xi) = \mathbb{E}[e^{i \xi \overline{X}_{\mathbf{e}_q}}]$ is given by
+Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definition.md). Write $\overline{X}_t = \sup_{0 \le s \le t} X_s$ and $\underline{X}_t = \inf_{0 \le s \le t} X_s$. Let $\mathbf{e}_q$ be an exponential random variable of rate $q > 0$, with density $q e^{-qx}$ on $(0,\infty)$, independent of $X$. Both $\overline{X}_{\mathbf{e}_q}$ and $-\underline{X}_{\mathbf{e}_q}$ are [infinitely divisible](../infinitely-divisible-distributions/is-infinitely-divisible.md). For any $\xi\in\mathbb R$, let $\Phi_q^+(\xi) = \mathbb E[e^{i\xi\overline{X}_{\mathbf{e}_q}}]$ and $\Phi_q^-(\xi) = \mathbb E[e^{i\xi\underline{X}_{\mathbf{e}_q}}]$ be the [characteristic functions](../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md) of the supremum and the signed infimum, respectively. Then
 
 $$
-\Phi_q^+(\xi) = \exp\left(\int_0^\infty t^{-1} e^{-qt}\, \mathbb{E}\bigl[(e^{i \xi X_t} - 1)\mathbf{1}_{\{X_t > 0\}}\bigr]\, dt\right).
+\Phi_q^+(\xi) = \exp\left(\int_0^\infty t^{-1} e^{-qt}\, \mathbb E\bigl[(e^{i \xi X_t} - 1)\mathbf{1}_{\{X_t > 0\}}\bigr] \,dt\right)
+$$
+
+and
+
+$$
+\Phi_q^-(\xi) = \exp\left(\int_0^\infty t^{-1} e^{-qt}\, \mathbb E\bigl[(e^{i \xi X_t} - 1)\mathbf{1}_{\{X_t < 0\}}\bigr] \,dt\right).
 $$
 
 ## Depends on
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
+- [Characteristic function of a measure](../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 
 ## Proof depends on
 
-This node is to be expanded; its proof is the work of the expansion.
+- [Spitzer's combinatorial identity for random-walk maxima](../../random-walks/first-passage-and-arcsine-universality/fluctuation-theory-and-sparre-andersen/spitzer-baxter-combinatorial-identity.md)
+- [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
 
 ## Expansion
 
-A good expansion follows one of the two routes in Bertoin, Chapter VI:
-
-1. **Discrete skeleton:** [Spitzer's combinatorial identity for random-walk maxima](../../random-walks/first-passage-and-arcsine-universality/fluctuation-theory-and-sparre-andersen/spitzer-baxter-combinatorial-identity.md), applied to random walks killed at an independent geometric time, and its passage to the limit along the dyadic skeletons $(X_{k 2^{-n}})_{k \ge 0}$ using the càdlàg paths.
-2. **Ladder process:** the ladder-time and ladder-height bivariate subordinator of $X$ and Fristedt's formula for its Laplace exponent.
+The discrete route still needs the extrema transforms for a random walk observed at an independent geometric time, with both sign conventions; convergence of the extrema on dyadic grids stopped at the independent exponential horizon; and convergence of the weighted transform sums. The last step needs bounds uniform in the grid spacing at both ends of the time interval, including the small-time contribution with weight $t^{-1}$. The infinite-divisibility step needs the Lévy-measure integrability of the two restricted time mixtures. Sato's compound Poisson route, Theorem 45.7, gives a different approximation with the corresponding weighted-integral convergence in (45.29) and its proof.
 
 ## Sources
 
-- J. Bertoin, *Lévy Processes*, Cambridge Tracts in Mathematics 121, Cambridge University Press (1996), [Cambridge University Press](https://www.cambridge.org/9780521646321), Chapter VI, Section 2, Theorem 5 (pp. 165–167).
-- K. Sato, *Lévy Processes and Infinitely Divisible Distributions*, Cambridge Studies in Advanced Mathematics 68, Cambridge University Press (1999), [Cambridge University Press](https://www.cambridge.org/9780521553025), Chapter 9, Theorem 45.2 and Theorem 45.7.
-- A. Kuznetsov, *Wiener–Hopf factorization and distribution of extrema for a family of Lévy processes*, Ann. Appl. Probab. 20 (2010), 1801–1830, [DOI](https://doi.org/10.1214/09-AAP673), read in arXiv:1011.1790v1, Section 1, p. 2 (p. 1802 of the journal), for the infinite divisibility of $\overline{X}_{\mathbf{e}_q}$ and $\underline{X}_{\mathbf{e}_q}$.
+- K. Sato, [*Lévy Processes and Infinitely Divisible Distributions*](https://www.cmat.edu.uy/~mordecki/digital-library/Sato_LevyProcessesInfinitelyDivisibleDistributions_1999.pdf), Cambridge Studies in Advanced Mathematics 68, Cambridge University Press (1999), Chapter 9, Theorem 45.2(ii), p. 334, (45.2)–(45.4), for the two integral representations and their Lévy measures; Theorem 45.7 and Corollary 45.8, p. 341, with (45.7)–(45.8), for identification of the factors with the extrema. Lemma 45.6, p. 337, (45.16), contains the discrete transforms; the proof of Theorem 45.7, pp. 344–345, gives the compound Poisson passage and the weighted convergence.
+- A. Kuznetsov, *Wiener–Hopf factorization and distribution of extrema for a family of Lévy processes*, Ann. Appl. Probab. 20 (2010), 1801–1830, [DOI](https://doi.org/10.1214/09-AAP673), [arXiv:1011.1790v1](https://arxiv.org/abs/1011.1790v1), §1, p. 2 (journal p. 1802), for infinite divisibility of the two extrema.
+- Further reading carried from the retired node: J. Bertoin, [*Lévy Processes*](https://www.cambridge.org/9780521646321), Cambridge Tracts in Mathematics 121, Cambridge University Press (1996), Chapter VI, §2, Theorem 5, pp. 165–167.

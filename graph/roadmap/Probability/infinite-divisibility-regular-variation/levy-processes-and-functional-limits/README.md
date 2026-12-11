@@ -15,5 +15,5 @@ Continuous-time Lévy processes, multivariate Lévy–Khintchine uniqueness, Poi
 - [Duality of a Lévy process under time reversal](duality-of-levy-processes-under-time-reversal.md)
 - [Splitting a Lévy process at its supremum at an independent exponential time](splitting-at-the-supremum-at-an-exponential-time.md)
 - [Wiener–Hopf factorization of $q/(q + \Psi)$ for real Lévy processes](wiener-hopf-factorization-for-real-levy-processes.md)
-- [Fristedt–Spitzer formula for the supremum at an independent exponential time](fristedt-spitzer-formula-for-the-supremum.md)
+- [Fristedt–Spitzer formulas for the supremum and infimum at an independent exponential time](fristedt-spitzer-formula-for-the-supremum.md)
 - [Poisson random measure with σ-finite intensity](poisson-random-measure-with-sigma-finite-intensity.md)
