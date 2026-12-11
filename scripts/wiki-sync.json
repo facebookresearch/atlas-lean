@@ -23583,7 +23583,6 @@
 "Cslib.Algorithms.Lean.Geometry.mk_mem_singletonPairCover": "bbfce37f65adf1dc",
 "Cslib.Algorithms.Lean.Geometry.onSegment": "acfd1ee49ea105de",
 "Cslib.Algorithms.Lean.Geometry.onSegment_of_mem": "6d71ff7df61a7ca5",
-"Cslib.Algorithms.Lean.Geometry.orient": "e64023e9cfc44cb5",
 "Cslib.Algorithms.Lean.Geometry.orientationCoords": "937c3e84c47b3673",
 "Cslib.Algorithms.Lean.Geometry.orientationDet": "5ad25c701794a1a2",
 "Cslib.Algorithms.Lean.Geometry.orientationDet_neg_iff": "0907109f6cfab31d",

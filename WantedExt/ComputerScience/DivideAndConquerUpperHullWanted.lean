@@ -19,11 +19,6 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.Geometry
 
-/-- **Counterclockwise orientation.** For points $p, q, r \in \mathbb{R}^2$,
-$\mathrm{Orient}(p, q, r) = -\mathrm{DIRECTION}(p, q, r)$ is positive when $p, q, r$
-make a counterclockwise (left) turn. -/
-noncomputable def orient (p q r : ℝ × ℝ) : ℝ := -direction p q r
-
 /-- **Upper hull chains.** `IsUpperHull ps H` says the list `H` is the upper hull chain of
 the finite point set `ps`: `H` runs from the leftmost to the rightmost point of `ps` through
 input points with strictly increasing $x$-coordinates, every point of `ps` lies on or below
@@ -36,10 +31,10 @@ def IsUpperHull (ps H : List (ℝ × ℝ)) : Prop :=
     (∀ p ∈ ps, a.1 ≤ p.1 ∧ p.1 ≤ b.1) ∧
     (∀ v ∈ H, v ∈ ps) ∧
     H.Pairwise (fun p q => p.1 < q.1) ∧
-    (∀ u v, (u, v) ∈ H.zip H.tail → ∀ p ∈ ps, orient u v p ≤ 0) ∧
-    (∀ (i : ℕ) (h : i + 2 < H.length), orient H[i] H[i + 1] H[i + 2] < 0) ∧
+    (∀ u v, (u, v) ∈ H.zip H.tail → ∀ p ∈ ps, planarTurn u v p ≤ 0) ∧
+    (∀ (i : ℕ) (h : i + 2 < H.length), planarTurn H[i] H[i + 1] H[i + 2] < 0) ∧
     (∀ v ∈ H, v ∈ planarHullVertices ps.toFinset) ∧
-    (∀ v ∈ planarHullVertices ps.toFinset, 0 ≤ orient a b v → v ∈ H)
+    (∀ v ∈ planarHullVertices ps.toFinset, 0 ≤ planarTurn a b v → v ∈ H)
 
 /-- **Brute-force upper hull.** For one or two points, given by increasing $x$-coordinate, the
 upper hull is the input list at no cost. For three points, one orientation test decides whether
@@ -49,7 +44,7 @@ noncomputable def bruteUpperHull : List (ℝ × ℝ) → List (ℝ × ℝ) × �
   | [] => ([], 0)
   | [a] => ([a], 0)
   | [a, b] => ([a, b], 0)
-  | [a, b, c] => if orient a b c < 0 then ([a, b, c], 1) else ([a, c], 1)
+  | [a, b, c] => if planarTurn a b c < 0 then ([a, b, c], 1) else ([a, c], 1)
   | _ => ([], 0)
 
 /-- **Rightward tangent walk.** Starting from index `i` into `Hl` and index `j` into `Hr`,
@@ -61,7 +56,7 @@ noncomputable def tangentAdvance (Hl Hr : List (ℝ × ℝ)) (i j : ℕ) : ℕ �
   | fuel + 1 =>
     match Hl[i]?, Hr[j]?, Hr[j + 1]? with
     | some p', some p'', some q'' =>
-      if orient p' p'' q'' < 0 then (i, j, 1)
+      if planarTurn p' p'' q'' < 0 then (i, j, 1)
       else let (i', j', t) := tangentAdvance Hl Hr i (j + 1) fuel; (i', j', t + 1)
     | _, _, _ => (i, j, 0)
 
@@ -76,7 +71,7 @@ noncomputable def tangentRetreat (Hl Hr : List (ℝ × ℝ)) (i j : ℕ) : ℕ �
     | some p', some p'', i' + 1 =>
       match Hl[i']? with
       | some q' =>
-        if 0 < orient p'' p' q' then (i, j, 1)
+        if 0 < planarTurn p'' p' q' then (i, j, 1)
         else let (i'', j', t) := tangentRetreat Hl Hr i' j fuel; (i'', j', t + 1)
       | none => (i, j, 0)
     | _, _, _ => (i, j, 0)
@@ -195,16 +190,16 @@ theorem_wanted divideAndConquerUpperHull :
       (∀ p ∈ L, ∀ q ∈ R, p.1 < q.1) →
       ((L ++ R).map Prod.fst).Nodup →
       (∀ a ∈ L ++ R, ∀ b ∈ L ++ R, ∀ c ∈ L ++ R,
-        a ≠ b → b ≠ c → a ≠ c → orient a b c ≠ 0) →
+        a ≠ b → b ≠ c → a ≠ c → planarTurn a b c ≠ 0) →
       IsUpperHull L Hl →
       IsUpperHull R Hr →
       let (i, j, t) := upperTangent Hl Hr
       ∃ p' p'' : ℝ × ℝ,
         Hl[i]? = some p' ∧
         Hr[j]? = some p'' ∧
-        (∀ q'', Hr[j + 1]? = some q'' → orient p' p'' q'' < 0) ∧
-        (∀ q', 0 < i → Hl[i - 1]? = some q' → 0 < orient p'' p' q') ∧
-        (∀ p ∈ L ++ R, orient p' p'' p ≤ 0) ∧
+        (∀ q'', Hr[j + 1]? = some q'' → planarTurn p' p'' q'' < 0) ∧
+        (∀ q', 0 < i → Hl[i - 1]? = some q' → 0 < planarTurn p'' p' q') ∧
+        (∀ p ∈ L ++ R, planarTurn p' p'' p ≤ 0) ∧
         (mergeUpperHulls Hl Hr).1 = Hl.take (i + 1) ++ Hr.drop j ∧
         IsUpperHull (L ++ R) (mergeUpperHulls Hl Hr).1 ∧
         t ≤ 4 * (Hl.length + Hr.length) ∧
@@ -212,7 +207,7 @@ theorem_wanted divideAndConquerUpperHull :
     (∀ ps : List (ℝ × ℝ),
       ps ≠ [] →
       (ps.map Prod.fst).Nodup →
-      (∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps, a ≠ b → b ≠ c → a ≠ c → orient a b c ≠ 0) →
+      (∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps, a ≠ b → b ≠ c → a ≠ c → planarTurn a b c ≠ 0) →
       let (H, c) := dcUpperHull ps
       IsUpperHull ps H ∧ c ≤ 4 * ps.length * Nat.clog 2 ps.length + ps.length) ∧
     (dcUpperHull [] = ([], 0) ∧ dcUpperHullTime [] = 0) ∧
@@ -223,7 +218,7 @@ theorem_wanted divideAndConquerUpperHull :
       IsUpperHull ps ps) ∧
     (∀ ps : List (ℝ × ℝ),
       ps.Pairwise (fun p q => p.1 < q.1) →
-      (∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps, a ≠ b → b ≠ c → a ≠ c → orient a b c ≠ 0) →
+      (∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps, a ≠ b → b ≠ c → a ≠ c → planarTurn a b c ≠ 0) →
       4 ≤ ps.length →
       let n := ps.length
       let L := ps.take (n / 2)
@@ -233,7 +228,7 @@ theorem_wanted divideAndConquerUpperHull :
     ∀ ps : List (ℝ × ℝ),
       ps ≠ [] →
       (ps.map Prod.fst).Nodup →
-      (∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps, a ≠ b → b ≠ c → a ≠ c → orient a b c ≠ 0) →
+      (∀ a ∈ ps, ∀ b ∈ ps, ∀ c ∈ ps, a ≠ b → b ≠ c → a ≠ c → planarTurn a b c ≠ 0) →
       dcUpperHullTime ps ≤ 8 * ps.length * Nat.clog 2 ps.length + 8 * ps.length
 
 end Cslib.Algorithms.Lean.Geometry

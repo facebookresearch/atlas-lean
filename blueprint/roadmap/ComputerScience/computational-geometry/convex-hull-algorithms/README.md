@@ -7,7 +7,6 @@ Algorithms for the planar convex hull problem beyond the monotone chain scan, an
 - [Planar Hull Vertices](planar-hull-vertices.md)
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 - [Jarvis's march](jarvis-s-march.md)
-- [Counterclockwise orientation](orient.md)
 - [Upper hull chains](is-upper-hull.md)
 - [Brute-force upper hull](brute-upper-hull.md)
 - [Rightward tangent walk](tangent-advance.md)
