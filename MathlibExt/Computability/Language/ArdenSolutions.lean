@@ -33,9 +33,10 @@ concatenations of words from $A$, including the empty concatenation.
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Lemma 2.3 (Arden's
 rule), p. 3 (PDF p. 26),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-For $L=AL\cup B$ the lemma states $A^*B\subseteq L$, and gives an equivalence if $A$ omits the
-empty word. The least-solution formulation here also verifies that $A^*B$ solves the equation
-without that restriction. -/
+For $L=AL\cup B$, with languages over a finite alphabet, the lemma states
+$A^*B\subseteq L$, and gives an equivalence if $A$ omits the empty word. The least-solution
+formulation here also verifies that $A^*B$ solves the equation without that restriction, and
+the result is proved here for any alphabet. -/
 theorem isLeast_ardenSolutions (A B : Language α) :
     IsLeast {L : Language α | L = A * L + B} (A∗ * B) := by
   refine ⟨self_arden A B, ?_⟩
@@ -80,7 +81,8 @@ words, and $A^*$ allows any finite number of factors from $A$, including zero.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Lemma 2.3, p. 3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for uniqueness
-when the empty word is absent. The criterion covering both cases is proved here. -/
+when the empty word is absent, with languages over a finite alphabet. The criterion covering
+both cases, for any alphabet, is proved here. -/
 theorem existsUnique_ardenSolution_iff (A B : Language α) :
     (∃! L : Language α, L = A * L + B) ↔ [] ∉ A ∨ A∗ * B = ⊤ := by
   constructor
