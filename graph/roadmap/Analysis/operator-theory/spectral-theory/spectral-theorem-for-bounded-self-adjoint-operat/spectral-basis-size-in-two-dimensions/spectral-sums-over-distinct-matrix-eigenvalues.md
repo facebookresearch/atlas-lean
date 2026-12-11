@@ -16,7 +16,7 @@ For a vector $v\in\mathbb C^n$, the scalar mass of $B$ is $\mu_v(B)=\sum_{\lambd
 
 ## Proof depends on
 
-- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): in orthonormal eigenvector coordinates, a Borel set selects precisely its eigenvalue blocks; orthogonality makes the squared norms add.
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): in orthonormal eigenvector coordinates, a Borel set selects precisely its eigenvalue blocks; orthogonality makes the squared norms add. For an arbitrary complex-valued Borel $g$, only its values at the finitely many eigenvalues enter, so the bounded simple function $\sum_j g(\lambda_j)1_{\{\lambda_j\}}$ gives the same integral.
 
 ## Sources
 
