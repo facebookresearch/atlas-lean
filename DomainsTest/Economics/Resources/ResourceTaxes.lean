@@ -17,6 +17,10 @@ import Mathlib.Tactic
 * With `g(S) = -S`, `P(t) = e^t - e^{-t}/2`, `i = 1`, `π = 0` and no taxes (`θ*(0) = 1`, `θ̂* = 0`,
   `θ = 1`), the path `R(t) = S(t) = e^{-t}`, `λ(t) = e^t + e^{-t}/2` satisfies the stationarity
   system at every time, and the price grows at the Hotelling rate: `Ṗ / (P - g(S)) = i + π = 1`.
+* With `g(S) = 2 - S`, `P(t) = e^t - e^{-t} + 4`, `i = 1`, `π = 0`, no cash flow tax and the sales
+  tax factor `θ = 1/2`, the same extraction path with `λ(t) = (e^t + e^{-t})/2` satisfies the
+  stationarity system, `Ṗ / (P - g(S)/θ) = 1`, and for `t > 0` the price grows more slowly than
+  `(i + π)(P - g(S))`.
 * With `g(S) = e^{-S}` and the price `0`, no extraction is optimal: every extraction plan has a
   nonpositive present value.
 * With `g(S) = -S`, `i = 1`, `π = 0`, `P(u) = 2 + 3u/2` and the ad valorem tax `τ(u) = 1/2 + u/8`,
@@ -102,6 +106,75 @@ example : ∀ t, modelA.i + modelA.π = deriv modelA.P t / (modelA.P t - modelA.
     (fun t _ => (hasDerivAt_PA t).differentiableAt) (fun t _ => hasDerivAt_SA t) hne).2.2.2.1
     rfl rfl t (mem_univ t)
 
+/-! ### A sales tax: the price grows more slowly than without taxes -/
+
+-- The model with `g(S) = 2 - S`, `P(t) = e^t - e^{-t} + 4`, `i = 1`, `π = 0`, no cash flow tax and
+-- the sales tax factor `θ = 1/2`.
+noncomputable def modelD : ResourceTaxModel where
+  S₀ := 1
+  g S := 2 - S
+  P t := Real.exp t - Real.exp (-t) + 4
+  i := 1
+  π := 0
+  θstar₀ := 1
+  θhatStar := 0
+  θ := 1 / 2
+  differentiable_g := by fun_prop
+  deriv_g_neg x := by simp
+  π_nonneg := le_rfl
+  θstar₀_pos := one_pos
+  θ_pos := by norm_num
+  θ_le_one := by norm_num
+  θhatStar_lt := by norm_num
+
+theorem deriv_gD (x : ℝ) : deriv modelD.g x = -1 := by
+  change deriv (fun S : ℝ => 2 - S) x = -1
+  simp
+
+theorem hasDerivAt_PD (t : ℝ) : HasDerivAt modelD.P (Real.exp t + Real.exp (-t)) t := by
+  have h : HasDerivAt (fun s : ℝ => Real.exp s - Real.exp (-s) + 4)
+      (Real.exp t - Real.exp (-t) * -1) t :=
+    ((Real.hasDerivAt_exp t).sub (hasDerivAt_expNeg t)).add_const 4
+  exact h.congr_deriv (by ring)
+
+-- The shadow price `λ(t) = (e^t + e^{-t})/2`, along `R(t) = S(t) = e^{-t}`.
+noncomputable def lamD (t : ℝ) : ℝ := (Real.exp t + Real.exp (-t)) / 2
+
+theorem isStationaryOn_D : modelD.IsStationaryOn RA SA lamD univ := by
+  intro t _
+  refine ⟨?_, ?_⟩
+  · change (Real.exp t + Real.exp (-t)) / 2 =
+      1 * (1 / 2 * (Real.exp t - Real.exp (-t) + 4) - (2 - Real.exp (-t)))
+    ring
+  · rw [deriv_gD]
+    have h : HasDerivAt (fun s : ℝ => (Real.exp s + Real.exp (-s)) / 2)
+        ((Real.exp t + Real.exp (-t) * -1) / 2) t :=
+      ((Real.hasDerivAt_exp t).add (hasDerivAt_expNeg t)).div_const 2
+    refine h.congr_deriv ?_
+    change (Real.exp t + Real.exp (-t) * -1) / 2 =
+      (1 + 0 - 0) * ((Real.exp t + Real.exp (-t)) / 2) + 1 * -1 * Real.exp (-t)
+    ring
+
+-- For `t > 0`, `Ṗ / (P - g(S)/θ) = i + π - θ̂* = 1`, and `Ṗ < (i + π)(P - g(S))`.
+example : ∀ t ∈ Ioi (0 : ℝ),
+    modelD.i + modelD.π - modelD.θhatStar =
+        deriv modelD.P t / (modelD.P t - modelD.g (SA t) / modelD.θ) ∧
+      deriv modelD.P t < (modelD.i + modelD.π) * (modelD.P t - modelD.g (SA t)) := by
+  have hne : ∀ t ∈ Ioi (0 : ℝ), modelD.θ * modelD.P t - modelD.g (SA t) ≠ 0 := by
+    intro t _
+    change 1 / 2 * (Real.exp t - Real.exp (-t) + 4) - (2 - Real.exp (-t)) ≠ 0
+    have := Real.exp_pos t
+    have := Real.exp_pos (-t)
+    nlinarith
+  have h := modelD.hotelling_arbitrage isOpen_Ioi (fun t _ => isStationaryOn_D t (mem_univ t))
+    (fun t _ => (hasDerivAt_PD t).differentiableAt) (fun t _ => hasDerivAt_SA t) hne
+  intro t ht
+  have hg : 0 < modelD.g (SA t) := by
+    change 0 < 2 - Real.exp (-t)
+    have : Real.exp (-t) < 1 := Real.exp_lt_one_iff.mpr (by linarith [mem_Ioi.mp ht])
+    linarith
+  exact ⟨h.1 t ht, (h.2.2.2.2.2 rfl (by norm_num [modelD]) (by norm_num [modelD]) t ht hg).2⟩
+
 /-! ### No extraction is optimal at a zero price -/
 
 -- The model with `g(S) = e^{-S}` and the price `0`.
@@ -148,7 +221,7 @@ example : modelB.IsOptimal (fun _ => 0) (fun _ => 1) := by
 
 -- The model with `g(S) = -S`, `i = 1`, `π = 0` and the price `P(u) = 2 + 3u/2`.
 noncomputable def modelC : ResourceTaxModel where
-  S₀ := 0
+  S₀ := -1 / 2
   g S := -S
   P u := 2 + 3 / 2 * u
   i := 1
