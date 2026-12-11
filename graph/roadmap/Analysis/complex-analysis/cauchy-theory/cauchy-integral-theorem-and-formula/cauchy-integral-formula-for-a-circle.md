@@ -27,7 +27,7 @@ Attach invariance of the integral under homotopy of paths, the integral of $1/(z
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Theorem 4.4.1, §4.4, p. 71, with its proof on p. 72 (the notation $C[a, r]$, $D[a, r]$, $\overline{D}[a, r]$ and the counterclockwise orientation are fixed just before it on the same page); the integral along a smooth path is Definition 4.1.1, §4.1, p. 60.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §4.4, p. 71, for the disc notation, orientation and Theorem 4.4.1; p. 72 for its proof. The smooth-path integral is Definition 4.1.1 (§4.1, p. 60); the auxiliary integral of $1/(z-w)$ on a counterclockwise circle centered at $w$ is stated in Example 4.1.9 (p. 64); the calculation is posed as an exercise in §4.5, Exercise 4.5.4 (p. 75).
 
 ## Related topics
 
