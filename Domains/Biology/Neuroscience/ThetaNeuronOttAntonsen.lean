@@ -369,7 +369,7 @@ theorem rateVoltage_components (z : ℂ) : (rateVoltage z).re = (1 - ‖z‖ ^ 2
   constructor <;> ring
 
 /-- For `‖z‖ < 1`, flux through the firing phase is its velocity `2` times the local angular
-Poisson density there. This equals `Re(W)/π`.
+Poisson density there. This equals `Re(W)/π`, and `Re(W)` is strictly positive.
 
 Hypotheses:
 * `‖z‖ < 1`.
@@ -750,18 +750,23 @@ theorem lorentzian_conditional_moments (b : ℝ) (γ : {r : ℝ // 0 < r}) (n : 
       populationOrder_eq_upper_pole b γ hF, freq_pole]
 
 /-- Equation (4) **for the integral over real excitabilities**. In Cayley frequency coordinates,
-let `F(s,y,w)` be the conditional first moment, `Z(s,y)` its Lorentzian average and `P(y)`
-the Lorentzian average of its conditional pulse. If the real-frequency conditional moments
-follow the theta-neuron ansatz with input `K ∗ P`, the time derivative of `Z(s,x)` at `t`
-is the closed field using `K ∗ Hₙ(Z)`. No evolution law at the complex pole is assumed.
+let `Z(s,y)` be the Lorentzian average of the profile `F(s,y,w)`, and `P(y)` the Lorentzian
+average of `Hₙ(F(t,y,w))`. If the profile follows the theta-neuron ansatz with input `K ∗ P`
+at real excitabilities, the time derivative of `Z(s,x)` at `t` is the closed field using
+`K ∗ Hₙ(Z)`. No evolution law at the complex pole is assumed.
+
+For the physical interpretation, suppose `‖F(s,y,w(η))‖ < 1` for every real excitability `η`
+at the times and positions in question. Then `F` is the conditional first phasor moment and `P`
+is the pulse average of the conditional Poisson densities, as in `lorentzian_conditional_moments`.
+The analytic derivative identity does not require this disk bound.
 
 Hypotheses:
 * The kernel is `2π`-periodic and `γ > 0`.
 * Each frequency profile is holomorphic in the disk and continuous on its closure.
 * At `t,x`, the time derivative multiplied by `1+w` extends to a disk-holomorphic profile `B`
   continuous up to the circle, allowing at most a first-order pole at frequency infinity.
-* For each real excitability, the conditional first moment satisfies the lifted phase equation
-  at `t,x` with the convolution of the excitability-averaged pulse.
+* For each real excitability, the profile satisfies the lifted phase equation at `t,x` with
+  the convolution of the excitability-averaged pulse.
 
 Sources: Laing and Omel'chenko (2023), §1, Eqs. (1)–(5); regularity and proof derived here. -/
 theorem lorentzian_field_derivative (K : {f : ℝ → ℝ // Function.Periodic f (2 * π)})
