@@ -63,8 +63,8 @@ theorem sum_auxin_rate {n : ℕ} (α β k μ : ℝ) (x : Fin (n + 3) → ℝ × 
     ∑ i, (ringField α β k μ x i).1 = ∑ i, (α - β * (x i).1) := by
   let J (j : Fin (n + 3)) := membraneFlux 0 1 (x j).1 (x (j + 1)).1 (x j).2.1 (x (j + 1)).2.2
   change ∑ i, ((α - β * (x i).1) + (J (i - 1) - J i)) = _
-  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, (Equiv.subRight (1 : Fin (n + 3))).sum_comp J]
-  simp
+  have hsum : ∑ i, J (i - 1) = ∑ i, J i := (Equiv.subRight (1 : Fin (n + 3))).sum_comp J
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, hsum, sub_self, add_zero]
 
 private theorem response_smooth : ContDiff ℝ 1 (fun s : ℝ => max s 0 ^ 2) := by
   have hd (s : ℝ) : HasDerivAt (fun y : ℝ => max y 0 ^ 2) (2 * max s 0) s := by
@@ -91,7 +91,8 @@ private theorem response_smooth : ContDiff ℝ 1 (fun s : ℝ => max s 0 ^ 2) :=
       filter_upwards [lt_mem_nhds hs] with y hy
       rw [max_eq_left hy.le]
   refine contDiff_one_iff_deriv.mpr ⟨fun y => (hd y).differentiableAt, ?_⟩
-  rw [show deriv (fun y : ℝ => max y 0 ^ 2) = (fun y => 2 * max y 0) from funext fun y => (hd y).deriv]
+  rw [show deriv (fun y : ℝ => max y 0 ^ 2) = (fun y => 2 * max y 0) from
+    funext fun y => (hd y).deriv]
   fun_prop
 
 private theorem field_smooth {n : ℕ} (α β k μ : ℝ) :
@@ -148,11 +149,12 @@ private theorem pole_facts {μ m : ℝ} (hμ : 0 < μ) (hm : 1 < m) :
   have h₁ : 0 < m - 1 := sub_pos.mpr hm
   have hr : 1 < m / (m - 1) := (lt_div_iff₀ h₁).2 (by linarith)
   have he : exp (μ * (log (m / (m - 1)) / μ)) = m / (m - 1) := by
-    rw [mul_div_cancel₀' _ hμ.ne', exp_log (by linarith)]
+    rw [show μ * (log (m / (m - 1)) / μ) = log (m / (m - 1)) by field_simp, exp_log (by linarith)]
+  have cancel : (m - 1) * (m / (m - 1)) = m := by field_simp
   refine ⟨div_pos (log_pos hr) hμ, ?_, fun t ht => ?_⟩
-  · rw [he]; field_simp
+  · rw [he, cancel, sub_self]
   · have h := mul_lt_mul_of_pos_left (exp_lt_exp.mpr (mul_lt_mul_of_pos_left ht hμ)) h₁
-    rw [he, mul_div_cancel₀' _ h₁.ne'] at h
+    rw [he, cancel] at h
     linarith
 
 private theorem gap_deriv {μ k a q m t : ℝ} (hq : 0 < q) (hgain : k * a ^ 2 * q = μ * m)
@@ -165,7 +167,8 @@ private theorem gap_deriv {μ k a q m t : ℝ} (hq : 0 < q) (hgain : k * a ^ 2 *
   apply h.congr_deriv
   rw [show k * a ^ 2 = μ * m / q from (eq_div_iff hq.ne').2 hgain]
   dsimp
-  field_simp [hd.ne', hq.ne'] <;> ring
+  field_simp [hd.ne', hq.ne']
+  ring
 
 /-- **Finite-time PIN divergence on a ring.** For `n + 3` cells, take positive uniform auxin
 production `α` and degradation `β`, PIN insertion `λ`, removal `μ` and production/degradation
@@ -176,11 +179,11 @@ system on `[0,δ)`, where `δ = log(m/(m−1))/μ > 0`. At every cell its clockw
 positive infinity from the left at `δ`, precluding a continuous extension across `δ`.
 Sources: Feller, Farcot & Mazza, PLoS ONE 10:e0118238 (2015), Supplement §S.3,
 https://doi.org/10.1371/journal.pone.0118238.s001. -/
-theorem quadratic_ring_blowup (n : ℕ) {α β λₚ αp βp μ u v : ℝ}
-    (hα : 0 < α) (hβ : 0 < β) (hλ : 0 < λₚ) (hr : 0 < αp / βp) (hμ : 0 < μ) (hv : 0 ≤ v)
-    (hgap : 1 / ((α / β) ^ 2 * (λₚ * (αp / βp) / μ)) < u - v) :
+theorem quadratic_ring_blowup (n : ℕ) {α β lambda αp βp μ u v : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (hλ : 0 < lambda) (hr : 0 < αp / βp) (hμ : 0 < μ) (hv : 0 ≤ v)
+    (hgap : 1 / ((α / β) ^ 2 * (lambda * (αp / βp) / μ)) < u - v) :
     let a := α / β
-    let k := λₚ * (αp / βp)
+    let k := lambda * (αp / βp)
     let m := a ^ 2 * (k / μ) * (u - v)
     let δ := log (m / (m - 1)) / μ
     let x : ℝ → Fin (n + 3) → ℝ × ℝ × ℝ := fun t _ => ringProfile a μ u v m t
@@ -188,7 +191,7 @@ theorem quadratic_ring_blowup (n : ℕ) {α β λₚ αp βp μ u v : ℝ}
       IsIntegralCurveOn x (fun _ => ringField α β k μ) (Ico 0 δ) ∧
       ∀ i, Tendsto (fun t => (x t i).2.1) (𝓝[<] δ) atTop := by
   let a := α / β
-  let k := λₚ * (αp / βp)
+  let k := lambda * (αp / βp)
   let m := a ^ 2 * (k / μ) * (u - v)
   let δ := log (m / (m - 1)) / μ
   let d := fun t => m - (m - 1) * exp (μ * t)
@@ -232,7 +235,8 @@ theorem quadratic_ring_blowup (n : ℕ) {α β λₚ αp βp μ u v : ℝ}
       · filter_upwards [self_mem_nhdsWithin] with t ht
         exact hpos t ht
     have hg : Tendsto g (𝓝[<] δ) atTop := by
-      simpa only [g, div_eq_mul_inv] using tendsto_const_nhds.pos_mul_atTop hq hz'.inv_tendsto_nhdsGT_zero
+      simpa only [g, div_eq_mul_inv] using
+        tendsto_const_nhds.pos_mul_atTop hq hz'.inv_tendsto_nhdsGT_zero
     apply tendsto_atTop_mono (g := fun t => b t + g t) _ hg
     intro t
     exact le_add_of_nonneg_left (mul_nonneg hv (exp_pos _).le)

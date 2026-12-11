@@ -32,7 +32,7 @@ example : let x : ℝ → Fin 5 → ℝ × ℝ × ℝ := fun t _ => ringProfile 
     x 0 = (fun _ => (1, 3, 1)) ∧
     IsIntegralCurveOn x (fun _ => ringField (n := 2) 1 1 1 1) (Ico 0 (log 2)) ∧
     ∀ i, Tendsto (fun t => (x t i).2.1) (𝓝[<] log 2) atTop := by
-  have h := quadratic_ring_blowup 2 (α := 1) (β := 1) (λₚ := 1) (αp := 1) (βp := 1)
+  have h := quadratic_ring_blowup 2 (α := 1) (β := 1) (lambda := 1) (αp := 1) (βp := 1)
     (μ := 1) (u := 3) (v := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
   norm_num at h ⊢
