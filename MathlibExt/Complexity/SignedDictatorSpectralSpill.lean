@@ -52,8 +52,10 @@ weight from one is at least $4p(1-p)-8p^2\ln(1/p)$. The table may be biased; the
 signed coordinate need not minimize disagreement.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 5.33, pp. 129–130, and Remark 5.28, p. 126.
-This gives the spill estimate in terms of actual disagreement, not the full FKN theorem. -/
+May 2021 edition, Theorem 5.33 and its proof, pp. 129–130, refine a closeness bound for a
+nearly first-level function. Remark 5.28, p. 126, gives the natural-log level-one inequality.
+The stated finite spill and deficit estimates in terms of the actual disagreement with a
+supplied signed coordinate are proved here. -/
 theorem signed_dictator_spectral_spill {n} (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1)
     (i : Fin n) (s : ℝ) (ss : s = 1 ∨ s = -1) :
     let p := boolDist f (fun x => s*cubeVal (x i))
