@@ -1457,9 +1457,13 @@ class Retargeted:
 
 #: A line's quote and list markers and a reference definition's label, up to its colon.
 _DEFINITION_LABEL = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*\[[^\]\n]*\]:"
-#: Blanks, and past each line break among them the quote markers and blanks after it, while the next line neither
-#: ends the paragraph, as a line of spaces, tabs and quote markers alone does, nor starts a reference definition.
-_PAST_BREAK = rf"[^\S\n]*(?:\n(?![ \t>]*(?:\n|$)|{_DEFINITION_LABEL})[^\S\n]*(?:>[^\S\n]*)*)*+"
+#: Blanks, and past each line break among them the quote markers and blanks after it, while the next line is
+#: neither one past which the site reads no destination, of spaces and tabs alone or of quote markers and blanks
+#: alone, nor one that starts a reference definition. A line of no-break spaces alone is no such line.
+_PAST_BREAK = (
+    r"[^\S\n]*(?:\n(?!(?:[ \t]*+|[^\S\n]*+(?:>[^\S\n]*+)++)(?:\n|$)"
+    rf"|{_DEFINITION_LABEL})[^\S\n]*(?:>[^\S\n]*)*)*+"
+)
 #: Where a destination stands in a page, read loosely, so that one no reader counts can be named: an inline link's
 #: or image's, past what :data:`_PAST_BREAK` skips after its '('; a reference definition's, past any quote and list
 #: markers, maybe on the next line past its quote markers, but there only with nothing after it on that line but a
@@ -1623,30 +1627,27 @@ _PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 #: A destination in angle brackets, up to the '>' that closes them, across a line break.
 _ANGLED = re.compile(r"[^<>]*")
-#: An HTML comment, from its '<!--' to the first '-->' after it.
-_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
 def _readings(text: str) -> set[str]:
-    """Each destination the site could read on *text*, its line breaks as :func:`published_lines` writes them,
-    wherever :data:`_OPENED` finds one can start, and where it holds a comment, the same with every comment cut out:
-    as :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it, blanks and nested parentheses included,
-    or, in angle brackets, up to the '>' that closes them; each without the blanks around it, with its escapes read,
-    and up to a quote, to the first quote of the other kind after it, or to a blank, any of which can open a title.
-    The loose reading misses some, as one holding a '(' the site balances or a blank, or one in angle brackets across
-    a line break."""
+    """Each destination the site could read on *text*, wherever :data:`_OPENED` finds one can start, in the page as
+    :func:`published_page` publishes it where it holds a '<!--' and a '-->', and else with its line breaks as
+    :func:`published_lines` writes them: as :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it,
+    blanks and nested parentheses included, or, in angle brackets, up to the '>' that closes them; each without the
+    blanks around it, with its escapes read, and up to a quote, to the first quote of the other kind after it, or to a
+    blank, any of which can open a title. The loose reading misses some, as one holding a '(' the site balances or a
+    blank, or one in angle brackets across a line break."""
 
     readings: set[str] = set()
-    scanned = _scanned(text)
-    # The site drops a comment before it reads a destination the comment touches, as in x.md<!-- c -->. Cutting each
-    # one out, as in code, where the site keeps it, only adds readings to those of the page as written.
-    for page in (scanned, _COMMENT.sub("", scanned)) if "<!--" in scanned else (scanned,):
-        for found in _OPENED.finditer(page):
-            at, bare = found.end(), _WRITTEN_BARE.match(page, found.end())
-            for reading in {bare[0] if bare else "", _ANGLED.match(page, at)[0] if found[1] else _balanced(page, at)}:
-                for spelled in (reading, _ESCAPED.sub(r"\1", reading)):
-                    readings |= {spelled.strip(), *spelled.split()[:1]}
-                    readings |= {_UNQUOTED.match(spelled)[0].strip(), _UNQUOTED_OTHER.match(spelled)[0].strip()}
+    # The site drops a comment outside code before it reads a destination the comment touches, as in x.md<!-- c -->,
+    # and keeps one that never closes.
+    scanned = published_page(text) if "<!--" in text and "-->" in text else _scanned(text)
+    for found in _OPENED.finditer(scanned):
+        at, bare = found.end(), _WRITTEN_BARE.match(scanned, found.end())
+        for reading in {bare[0] if bare else "", _ANGLED.match(scanned, at)[0] if found[1] else _balanced(scanned, at)}:
+            for spelled in (reading, _ESCAPED.sub(r"\1", reading)):
+                readings |= {spelled.strip(), *spelled.split()[:1]}
+                readings |= {_UNQUOTED.match(spelled)[0].strip(), _UNQUOTED_OTHER.match(spelled)[0].strip()}
     readings.discard("")
     return readings
 
@@ -1769,13 +1770,13 @@ def _left(
 
     The graph's readers, which found *read* on *text*, are asked where each link they still count, *counted*, reads its
     destination: the page is read again with each place that holds an old destination, a site place of *named* or
-    one the loose reading of *page* finds, holding a name no page holds in place of its last word outside square
-    brackets, so a label or a tag's name it starts with stays; then, where they still read a destination from fewer
-    places than they count links naming it there, as one they read only part of, in place of its first. A reading
-    tells where they read a destination only where they find it there as often as on *text*, each word put back, so
-    none comes of a name that changed the page. Such a link is named on the line of each place they read its old
-    destination from, or else on its own. A link the site shows that kept its old destination is named on its place's line, unless the
-    readers named it there; one it shows at no place, where its address is written after a ``](`` or ``]:``, at no
+    one the loose reading of *page* finds, holding a name no page holds as :func:`_probed` writes it over its last
+    word; then, where a reading is told the places of fewer of the links it counts naming a destination on a line
+    than it counts, as of one it reads only part of, over each place's first word. A reading tells where it reads a
+    destination only where it finds it there as often as on *text*, each word put back, so a name that adds or drops
+    a reading there tells nothing. Such a link is named on the line of each place they read its old destination
+    from, or else on its own. A link the site shows that kept its old destination is named on its place's line,
+    unless the readers named it there; one it shows at no place, where its address is written after a ``](`` or ``]:``, at no
     other place and at none where a mark the site always reads would have placed it, as one written bare in code on
     the line of its ``](`` would have, or else on its own line or the first; and a place nothing reads is uncounted.
     Where they count none, they read none.
@@ -1801,11 +1802,10 @@ def _left(
     # The places the readers read each destination from, by line, with the word put back: what they read from each
     # on the page as written.
     read_from: dict[tuple[int, str], set[int]] = {}
-    # Where the readers count no old destination, they read none of these places. A place's last word, and then its
-    # first, a run of letters and digits outside square brackets, gives way to a name and an index; every other
-    # character stays. One with no such word takes the name at its end; one that overlaps the place before it stays as
-    # written. The readings, by reading, line and destination, that name a link left with its old destination and are
-    # not yet told where they read it from:
+    # Where the readers count no old destination, they read none of these places. Each holds a name and an index as
+    # _probed writes them, but one that overlaps the place before it, which stays as written. The readings, by reading,
+    # line and destination, that name a link left with its old destination and are not yet told where they read it
+    # from:
     missing = {key for key in read if (key[1], key[2]) in counted} if left else set()
     for first in (False, True):
         if not missing:
@@ -1815,12 +1815,10 @@ def _left(
         for index, at in enumerate(sorted(left)):
             if probes and at < probes[-1][0] + len(probes[-1][1]):
                 continue
-            runs = list(_WORD.finditer(_BRACKETED.sub(lambda found: "_" * len(found[0]), left[at])))
-            tag, word = f"{name}{index}", runs[0 if first else -1] if runs else None
-            probes.append(
-                (at, left[at], left[at][: word.start()] + tag + left[at][word.end() :] if word else left[at] + tag)
-            )
-            words[tag] = (at, word[0] if word else "")
+            tag = f"{name}{index}"
+            if (probed := _probed(text, at, left[at], tag, first=first)) is not None:
+                probes.append((at, left[at], probed[0]))
+                words[tag] = (at, probed[1])
         # What the readers find on the page so read, each word put back, and where each reading named a place.
         back: Counter[tuple[int, int, str]] = Counter()
         tags: list[tuple[tuple[int, int, str], int, int]] = []
@@ -1886,10 +1884,46 @@ def _left(
     return stale, uncounted
 
 
+def _probed(text: str, at: int, place: str, tag: str, *, first: bool) -> tuple[str, str] | None:
+    """*place*, which starts at *at* in *text*, with *tag* in place of its last word, or *first* word, outside square
+    brackets and comments and naming no tag, so a label, a comment and a tag's name stay; and that word. One with no
+    such word takes *tag* at its end, before any comments it ends with, for an empty word, unless a word it holds
+    names a tag, or the tag would start a tag's name: then it takes none, as None tells. A word is a run of letters
+    and digits, and it names a tag right after a '<' or '</'."""
+
+    def hidden(found: re.Match[str]) -> str:
+        return "_" * len(found[0])
+
+    before = text[max(0, at - 2) : at]
+    shown = before + _PLACE_COMMENT.sub(hidden, place)
+    names = {found.start() for found in _TAG_NAME.finditer(shown) if found.start() >= len(before)}
+    words = [
+        found
+        for found in _WORD.finditer(_BRACKETED.sub(hidden, shown))
+        if found.start() >= len(before) and found.start() not in names
+    ]
+    if words:
+        word = words[0 if first else -1]
+        start, end = word.start() - len(before), word.end() - len(before)
+        return place[:start] + tag + place[end:], place[start:end]
+    end = len(place)
+    for found in reversed(list(_PLACE_COMMENT.finditer(place))):
+        if found.end() < end:
+            break
+        end = found.start()
+    if names or (before + place[:end]).endswith(("<", "</")):
+        return None
+    return place[:end] + tag + place[end:], ""
+
+
 #: A run of letters and digits.
 _WORD = re.compile(r"[^\W_]+")
+#: A run of letters and digits right after a '<' or '</': a tag's name.
+_TAG_NAME = re.compile(r"(?:(?<=<)|(?<=</))[^\W_]+")
 #: A part of a destination in square brackets, as a label is, holding none.
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
+#: An HTML comment in a destination as written, up to its '-->' or to the end.
+_PLACE_COMMENT = re.compile(r"<!--(?:.*?-->|.*)", re.DOTALL)
 #: The line breaks :meth:`str.splitlines` reads besides ``\n`` and ``\r\n``, each written as a ``\n``.
 _OTHER_BREAKS = dict.fromkeys(map(ord, "\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"), "\n")
 

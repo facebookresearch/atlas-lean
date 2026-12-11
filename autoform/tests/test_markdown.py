@@ -1690,6 +1690,16 @@ def test_retarget_links_retargets_a_definition_a_comment_follows(definition: str
     assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source.replace("old.md", "new.md"), (), (), ())
 
 
+def test_retarget_links_retargets_a_definition_below_a_comment_opened_in_code() -> None:
+    # The '<!--' in the code block opens no comment, so the site shows the link through the definition below it.
+    source = "See [A][o].\n\n    <!--\n\n[o]: old.md<!--B-->\n"
+
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
+
+    assert [link.href for link in site_links(moved.text)] == ["new.md"]
+    assert (moved.text, moved.stale, moved.uncounted) == (source.replace("old.md", "new.md"), (), ())
+
+
 @pytest.mark.parametrize("source", ["[^1]: chapter's lemma is used here.\n", "[^1]: chapter(2) has it.\n"])
 def test_retarget_links_reads_a_definition_s_destination_up_to_its_first_blank(source: str) -> None:
     # As the loose reading reads one: a footnote's prose is no destination named up to a quote or a '(' in it.
@@ -1743,14 +1753,16 @@ def test_retarget_links_retargets_a_definition_whose_label_holds_a_quote_below_a
 @pytest.mark.parametrize(
     ("source", "text", "uncounted"),
     [
-        # A '](' that ends its line takes no destination past a blank line, or a line of quote markers alone, where the
-        # paragraph ends, nor from a definition on the next line, which the site reads as one: the definition is placed
-        # and rewritten, and the image's destination is named.
+        # A '](' that ends its line takes no destination past a blank line, or a line of quote markers and blanks alone,
+        # no-break or ideographic spaces among them, where the paragraph ends, nor from a definition on the next line,
+        # which the site reads as one: the definition is placed and rewritten, and the image's destination is named.
         ("See [A][o].\n\nSee [x](\n\n[o]: old.md\n", "See [A][o].\n\nSee [x](\n\n[o]: new.md\n", ()),
         ("See [A][o] and [x](\n[o]: old.md\n", "See [A][o] and [x](\n[o]: new.md\n", ()),
         ("- See [A][o] and ![x](\n  [o]: old.md\n", "- See [A][o] and ![x](\n  [o]: new.md\n", ()),
         ("> See [A][o] and [x](\n>\n> [o]: old.md\n", "> See [A][o] and [x](\n>\n> [o]: new.md\n", ()),
         ("> See [x](\n>\n> ![b](old.md)\n", "> See [x](\n>\n> ![b](old.md)\n", ((3, "old.md"),)),
+        ("> See [x](\n> \u00a0\n> ![b](old.md)\n", "> See [x](\n> \u00a0\n> ![b](old.md)\n", ((3, "old.md"),)),
+        ("> See [x](\n> \u3000\n> old.md is the file.\n", "> See [x](\n> \u3000\n> old.md is the file.\n", ()),
     ],
 )
 def test_retarget_links_reads_no_destination_past_a_paragraph_s_end_or_from_a_definition(
@@ -1822,6 +1834,9 @@ def test_retarget_links_names_a_link_only_the_site_shows_stale_where_its_place_c
         # site drops: no mark places the link, so it is named on its own line.
         ("See [the lemma][l].\n\n- [l]: <!-- the lemma --> lemma.md\n", "lemma.md", 1),
         ("See [the lemma](<!-- the lemma,\nproved below -->\nlemma.md).\n", "lemma.md", 1),
+        # The same below a '<!--' in code, which opens no comment.
+        ("A `<!--` opens one.\n\nSee [the lemma](<!-- the lemma,\nproved below -->\nlemma.md).\n", "lemma.md", 3),
+        ("    <!--\n\nSee [the lemma](<!-- the lemma,\nproved below -->\nlemma.md).\n", "lemma.md", 3),
         # Below the '](', past a line of no-break or ideographic spaces, which the site takes for no blank line.
         ("See [the lemma](\n\u00a0\nlemma.md).\n", "lemma.md", 3),
         ("- See [the lemma](\n\u3000\n  lemma.md).\n", "lemma.md", 3),
@@ -1979,8 +1994,8 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((8, "[o]:old.md"), (8, "old.md")),
             ((5, "old.md"),),
         ),
-        # A place whose only word names a tag changes the page however it is asked: what the readers read of it tells
-        # nothing, but the other places still do.
+        # A place whose only word names a tag would change the page however it was asked, so it is not asked: it is
+        # uncounted, and the other places still tell.
         (
             "<div>\n[A][o]\n</div>\n\n[o]:\n[o]:old.md\n\nSee [the group notes](\n<group/>).\n",
             {"old.md": "../a/old.md", "[o]:old.md": "../a/[o]:old.md", "group/": "../group/"},
@@ -1995,14 +2010,27 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((7, "old.md"),),
             ((10, "math"),),
         ),
-        # The same where what that name makes the readers read is also read from another place on its line: they read
-        # it there twice, not once as on the page.
+        # The same beside another place the readers read that destination from, on its line or on a definition's.
         (
             "<div>\n[b](group/) and [a](\n<group/>).\n</div>\n",
             {"group/": "../group/"},
             "<div>\n[b](group/) and [a](\n<group/>).\n</div>\n",
             ((2, "group/"),),
             ((3, "group/"),),
+        ),
+        (
+            "<div>\n[A][o] and [a](\n<group/>).\n</div>\n\n[o]:\n  group/\n",
+            {"group/": "../group/"},
+            "<div>\n[A][o] and [a](\n<group/>).\n</div>\n\n[o]:\n  group/\n",
+            ((7, "group/"),),
+            ((3, "group/"),),
+        ),
+        (
+            "<div>\nSee [A][o] and [B][p].\n</div>\n\n[p]:\n  math\n\n<div>\n[o]:\n<math>\n</div>\n",
+            {"math": "../math"},
+            "<div>\nSee [A][o] and [B][p].\n</div>\n\n[p]:\n  math\n\n<div>\n[o]:\n<math>\n</div>\n",
+            ((6, "math"),),
+            ((10, "math"),),
         ),
         # A place holding a link's text and label keeps them, so the readers read the link through its label's
         # definition, which is named, and not through the one its text would name.
@@ -2013,13 +2041,38 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((6, "old.md"),),
             ((3, "[A][o]"), (7, "old.md")),
         ),
-        # Of two links on a line to one destination, the readers read one from a place whose last word they do not
-        # read, past a comment the readers drop: it is asked with its first word, and named there.
+        # Of two links on a line to one destination, the readers read one from a place that ends with a comment, which
+        # they drop: it is asked with its last word before the comment, and named there; a place in raw HTML below a
+        # lone label, whose first word names a tag, takes no destination the readers read, and is uncounted.
         (
             "<div>\n[A](old.md) and [B][o]\n</div>\n\n[o]: old.md<!--TODO-->\n",
             {"old.md": "../a/old.md", "old.md<!--TODO-->": "../a/old.md<!--TODO-->"},
             "<div>\n[A](old.md) and [B][o]\n</div>\n\n[o]: old.md<!--TODO-->\n",
             ((2, "old.md"), (5, "old.md")),
+            (),
+        ),
+        (
+            "<div>\nSee [A](math/x.md) and [B][o].\n</div>\n\n[o]: math/x.md<!--TODO-->\n\n"
+            "<div>\n[o]:\n<math/x.md>\n</div>\n",
+            {"math/x.md": "../a/math/x.md", "math/x.md<!--TODO-->": "../a/math/x.md<!--TODO-->"},
+            "<div>\nSee [A](math/x.md) and [B][o].\n</div>\n\n[o]: math/x.md<!--TODO-->\n\n"
+            "<div>\n[o]:\n<math/x.md>\n</div>\n",
+            ((2, "math/x.md"), (5, "math/x.md")),
+            ((9, "math/x.md"),),
+        ),
+        # A place whose words outside square brackets are all in a comment takes the name before the comment.
+        (
+            "See [A][o].\n\n<div>\n[o]: [[Note]]<!--TODO-->\n</div>\n",
+            {"[[Note]]": "../a/[[Note]]", "[[Note]]<!--TODO-->": "../a/[[Note]]<!--TODO-->"},
+            "See [A][o].\n\n<div>\n[o]: [[Note]]<!--TODO-->\n</div>\n",
+            ((4, "[[Note]]"),),
+            (),
+        ),
+        (
+            "<div>\nSee [A]([[Note]]<!-- c -->).\n</div>\n",
+            {"[[Note]]": "../a/[[Note]]", "[[Note]]<!--": "../a/[[Note]]<!--"},
+            "<div>\nSee [A]([[Note]]<!-- c -->).\n</div>\n",
+            ((2, "[[Note]]"),),
             (),
         ),
     ],
