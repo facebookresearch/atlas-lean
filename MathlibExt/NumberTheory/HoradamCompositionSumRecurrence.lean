@@ -208,19 +208,30 @@ private lemma weightedSeries (q d e : ℂ) :
     S * _ = (S - X * (W * S)) * T ^ 2 := by rw [hden, ← hW]; ring
     _ = _ := by rw [hS, one_mul, hT]
 
+/-- Coefficients of `weightedSeries`, that is, of
+`S(X) (1 - (2d + q) X - (ed - d²) X²) = 1 - 2d X + d² X²`
+with `S = compositionSum (blockWeight q d e)`: `S 0 = 1`, `S 1 - S 0 (2d + q) = -2d`,
+`S 2 - S 1 (2d + q) - S 0 (ed - d²) = d²`, and
+`S (k + 3) - S (k + 2) (2d + q) - S (k + 1) (ed - d²) = 0` for every `k`. -/
+private lemma weightedSum_coeff (q d e : ℂ) :
+    let S := compositionSum (blockWeight q d e)
+    S 0 = 1 ∧ S 1 - S 0 * (2 * d + q) = -(2 * d) ∧
+      S 2 - S 1 * (2 * d + q) - S 0 * (e * d - d ^ 2) = d ^ 2 ∧
+      ∀ k, S (k + 3) - S (k + 2) * (2 * d + q) - S (k + 1) * (e * d - d ^ 2) = 0 := by
+  have h := weightedSeries q d e
+  rw [mul_sub, mul_sub, mul_one, ← mul_assoc, ← mul_assoc] at h
+  have hc (n : ℕ) := congrArg (coeff (n + 1)) h
+  simp only [map_add (coeff _), map_sub (coeff _), coeff_succ_mul_X, coeff_mul_C,
+    coeff_mul_X_pow', coeff_C] at hc
+  exact ⟨by simpa [coeff_zero_mul_X, coeff_mul_X_pow'] using congrArg (coeff 0) h,
+    by simpa using hc 0, by simpa using hc 1, fun k => by simpa using hc (k + 2)⟩
+
 private lemma weightedSum_recurrence (q d e : ℂ) (n : ℕ) (hn : 3 ≤ n) :
     let S := compositionSum (blockWeight q d e)
     S n = (2 * d + q) * S (n - 1) + (e * d - d ^ 2) * S (n - 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  dsimp only
-  have h := weightedSeries q d e
-  rw [mul_sub, mul_sub, mul_one, ← mul_assoc, ← mul_assoc] at h
-  have hrec := congrArg (coeff (k + 3)) h
-  simp (disch := omega) only [map_add (coeff _), map_sub (coeff _), coeff_mk,
-    coeff_succ_mul_X, coeff_mul_C, coeff_mul_X_pow', coeff_one, coeff_C, Nat.succ_ne_zero,
-    ite_false, zero_sub, neg_zero, zero_add, ite_eq_left (show 2 ≤ k + 3 by omega),
-    show k + 3 - 2 = k + 1 by omega, show k + 3 - 1 = k + 2 by omega] at hrec ⊢
-  linear_combination hrec
+  simp only [Nat.reduceSubDiff]
+  linear_combination (weightedSum_coeff q d e).2.2.2 k
 
 end horadam_composition_sum_recurrence
 
@@ -297,6 +308,18 @@ public theorem toeplitzHessenberg_det_linear_mul_pow_generatingFunction
   rw [← hP]
   linear_combination P * hf + (1 + F) * hN
 
+/-- If $(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, then $d = (r - q)/2$ and $e = 2ps/(r - q)$
+satisfy $2d + q = r$, $ed = ps$ and $ed - d^2 = s$. -/
+private lemma horadam_params (p q r s : ℂ) (h : (q - r) ^ 2 = 4 * s * (p - 1))
+    (h0 : 4 * s * (p - 1) ≠ 0) :
+    2 * ((r - q) / 2) + q = r ∧ 2 * p * s / (r - q) * ((r - q) / 2) = p * s ∧
+      2 * p * s / (r - q) * ((r - q) / 2) - ((r - q) / 2) ^ 2 = s := by
+  have hne : r - q ≠ 0 := sub_ne_zero.mpr fun hrq => h0 (by simpa [hrq] using h.symm)
+  have he : 2 * p * s / (r - q) * ((r - q) / 2) = p * s := by field_simp [hne]
+  refine ⟨by ring, he, ?_⟩
+  rw [he]
+  linear_combination (-1 / 4 : ℂ) * h
+
 open horadam_composition_sum_recurrence in
 /-- **Horadam composition sums satisfy the Horadam recurrence.** Let $p, q, r, s$ be complex
 numbers with $(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, put $e = 2ps/(r - q)$, and for every
@@ -321,22 +344,7 @@ public theorem horadam_composition_sum_recurrence (p q r s : ℂ)
           ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q)) := by
   let d := (r - q) / 2
   let e := 2 * p * s / (r - q)
-  have hne : r - q ≠ 0 := by
-    intro hz
-    have hqr := sub_eq_zero.mp hz
-    exact h0 (by simpa [hqr] using h.symm)
-  have hr : 2 * d + q = r := by
-    dsimp [d]
-    ring
-  have he : e * d = p * s := by
-    dsimp [e, d]
-    field_simp [hne]
-  have hd : d ^ 2 = s * (p - 1) := by
-    dsimp [d]
-    linear_combination (1 / 4 : ℂ) * h
-  have hs : e * d - d ^ 2 = s := by
-    rw [he, hd]
-    ring
+  obtain ⟨hr, -, hs⟩ := horadam_params p q r s h h0
   have hrec := weightedSum_recurrence q d e n hn
   dsimp only at hrec
   rw [hr, hs] at hrec
@@ -367,30 +375,12 @@ public theorem horadam_eq_composition_sum (p q r s : ℂ)
   let d := (r - q) / 2
   let e := 2 * p * s / (r - q)
   let S := compositionSum (blockWeight q d e)
-  have hne : r - q ≠ 0 := sub_ne_zero.mpr fun hrq => h0 (by simpa [hrq] using h.symm)
-  have hseries := weightedSeries q d e
-  rw [mul_sub, mul_sub, mul_one, ← mul_assoc, ← mul_assoc] at hseries
+  obtain ⟨hr, he, -⟩ := horadam_params p q r s h h0
   -- The constant coefficient is for the empty composition. The next two give the seeds.
-  have hzero : S 0 = 1 := by
-    simpa [S, coeff_zero_mul_X, coeff_mul_X_pow'] using congrArg (coeff 0) hseries
-  have hone : S 1 = q := by
-    have h1 : S 1 - S 0 * (2 * d + q) = -(2 * d) := by
-      simpa [S, coeff_succ_mul_X, coeff_mul_C, coeff_mul_X_pow'] using congrArg (coeff 1) hseries
-    rw [hzero, one_mul] at h1
-    linear_combination h1
+  obtain ⟨hzero, h1, h2, -⟩ := weightedSum_coeff q d e
+  have hone : S 1 = q := by linear_combination h1 + (2 * d + q) * hzero
   have htwo : S 2 = r * q + p * s := by
-    have h2 : S 2 - S 1 * (2 * d + q) - S 0 * (e * d - d ^ 2) = d ^ 2 := by
-      have h2 := congrArg (coeff 2) hseries
-      simp only [map_add (coeff 2), map_sub (coeff 2), coeff_mul_X_pow', le_refl, ite_true,
-        Nat.sub_self, coeff_succ_mul_X, coeff_mul_C] at h2
-      simpa [S] using h2
-    rw [hzero, hone, one_mul] at h2
-    calc
-      S 2 = (2 * d + q) * q + e * d := by linear_combination h2
-      _ = r * q + p * s := by
-        dsimp [d, e]
-        field_simp [hne]
-        ring
+    linear_combination h2 + (2 * d + q) * hone + (e * d - d ^ 2) * hzero + q * hr + he
   have hrec (m : ℕ) (hm : 3 ≤ m) : S m = r * S (m - 1) + s * S (m - 2) := by
     simpa only [S, compositionSum_eq, d, e] using
       horadam_composition_sum_recurrence p q r s h h0 m hm
