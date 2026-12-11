@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "402350245afefc6da84fdefa9af2198176578787faba2b2b07835bdf3fc1a11a", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
-  ]
-}

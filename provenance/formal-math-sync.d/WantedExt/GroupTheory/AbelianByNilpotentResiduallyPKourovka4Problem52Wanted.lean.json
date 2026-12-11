@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AbelianByNilpotentResiduallyPKourovka4Problem52Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "452df35e0554b103f6467e9c41e68e51cdd8a786d199faf006c8984f85daca78", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "68b6dcd8425a47428ce978e95a09b88fc79519d4ca47ed39c6645dbdc74735c3"}
-  ]
-}

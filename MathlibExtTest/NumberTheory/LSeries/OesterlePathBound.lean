@@ -15,5 +15,6 @@ public import MathlibExt.NumberTheory.LSeries.OesterlePathBound
 namespace OesterlePathBoundTest
 
 #check @MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_le_of_three_quarters_le
+#check @MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_le_and_sSup_path_le
 
 end OesterlePathBoundTest
