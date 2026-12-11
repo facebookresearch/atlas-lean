@@ -62,12 +62,17 @@ vanishes at $\pm\infty$, and the comparisons with experiments.
 
 ## References
 
+- N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan, "Mathematical
+  description of bacterial traveling pulses", arXiv:0912.1792v1 (2009): Sections 2.1–2.3,
+  pp. 6–10, which the docstrings credit.
 - J. Saragosti, V. Calvez, N. Bournaveas, A. Buguin, P. Silberzan and B. Perthame, "Mathematical
   description of bacterial traveling pulses", PLoS Computational Biology 6(8) (2010), e1000890,
-  doi:10.1371/journal.pcbi.1000890 (not read).
-- N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan, "Mathematical
-  description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), whose numbering the
-  docstrings use: Sections 2.1–2.3, pp. 6–10.
+  doi:10.1371/journal.pcbi.1000890, the published version. It leaves the time derivative
+  $\partial_t S$ out of the fluxes (p. 3), so its (7) and (8) (p. 4) are the case $\epsilon = 0$ of
+  `travelling_pulse_profile` and `pulse_speed_equation`, and its unique speed lies in
+  $(0, \chi_N)$ (p. 4), a case that `existsUnique_pulse_speed`, which takes $\epsilon > 0$, does not
+  cover. Its (10) and the profile after it (p. 5) are the preprint's (2.7) and the profile of
+  `cluster_profile`.
 -/
 
 @[expose] public section
@@ -253,10 +258,11 @@ $\lambda^+ = (-\sigma + (\chi_N - \chi_S)A)/D_\rho$. Then $\rho(z) = \rho(0)e^{\
 $z \le 0$ and $\rho(z) = \rho(0)e^{\lambda^+ z}$ for $z \ge 0$. If $\rho(0) \ne 0$, then
 $\lambda^- > 0$ and $\lambda^+ < 0$.
 
-Source: Saragosti, Calvez, Bournaveas, Buguin, Silberzan and Perthame (2010), with the numbering
-of arXiv:0912.1792v1, Section 2.1, pp. 6–7: the cell equation of the travelling-wave system (2.3),
-the fluxes (2.1) and (2.2) under the ansatz on the signs of $S'$ and $N'$, and the combination of
-two exponentials with $\lambda^- > 0 > \lambda^+$. -/
+Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
+"Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.1,
+pp. 6–7: the cell equation of the travelling-wave system (2.3), the fluxes (2.1) and (2.2) under
+the ansatz on the signs of $S'$ and $N'$, and the combination of two exponentials with
+$\lambda^- > 0 > \lambda^+$. -/
 theorem travelling_pulse_profile {Dρ χS χN ε σ : ℝ} (hDρ : 0 < Dρ) (hεσ : (ε * σ) ^ 2 ≤ 1)
     {ρ S N : ℝ → ℝ} (hSl : ∀ z < 0, 0 < deriv S z) (hSr : ∀ z, 0 < z → deriv S z < 0)
     (hN : ∀ z, 0 < deriv N z) (hρ : ∀ z ≠ 0, DifferentiableAt ℝ ρ z)
@@ -328,9 +334,10 @@ $\int_{\mathbb{R}} \rho = \rho_0(1/\lambda^- + 1/|\lambda^+|)$, $S$ is different
 $S'(0) = 0$ if and only if
 $\chi_N - \sigma/A = \chi_S\,\sigma/\sqrt{4D_S\alpha + \sigma^2}$.
 
-Source: Saragosti, Calvez, Bournaveas, Buguin, Silberzan and Perthame (2010), with the numbering
-of arXiv:0912.1792v1, Section 2.2, pp. 7–9: the total mass, the chemotactic field $K * \beta\rho$
-with the kernel $K$, the condition $S'(0) = 0$, and equations (2.5) and (2.6). -/
+Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
+"Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.2,
+pp. 7–9: the total mass, the chemotactic field $K * \beta\rho$ with the kernel $K$, the condition
+$S'(0) = 0$, and equations (2.5) and (2.6). -/
 theorem pulse_speed_equation {Dρ DS α β ε σ χS χN ρ₀ : ℝ} (hDρ : 0 < Dρ) (hDS : 0 < DS)
     (hα : 0 < α) (hβ : β ≠ 0) (hρ₀ : ρ₀ ≠ 0) (hεσ : (ε * σ) ^ 2 < 1)
     (hm : 0 < (-σ + (χS + χN) * (1 - (ε * σ) ^ 2)) / Dρ)
@@ -533,9 +540,9 @@ $\epsilon > 0$ and $D_S\alpha > 0$ be real. Then there is exactly one
 $\sigma \in (0, \epsilon^{-1})$ with
 $\chi_N - \sigma/(1 - (\epsilon\sigma)^2) = \chi_S\,\sigma/\sqrt{4D_S\alpha + \sigma^2}$.
 
-Source: Saragosti, Calvez, Bournaveas, Buguin, Silberzan and Perthame (2010), with the numbering
-of arXiv:0912.1792v1, Section 2.2, p. 9: equation (2.6) and the unique possible travelling speed
-in $(0, \epsilon^{-1})$. -/
+Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
+"Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.2,
+p. 9: equation (2.6) and the unique possible travelling speed in $(0, \epsilon^{-1})$. -/
 theorem existsUnique_pulse_speed {χS χN ε DS α : ℝ} (hχN : 0 < χN) (hχS : 0 ≤ χS) (hε : 0 < ε)
     (hDSα : 0 < DS * α) :
     ∃! σ, σ ∈ Ioo 0 ε⁻¹ ∧ χN - σ / (1 - (ε * σ) ^ 2) = χS * σ / √(4 * DS * α + σ ^ 2) := by
@@ -644,10 +651,10 @@ suppose $D_\rho\rho'' - (\rho u_S)' = 0$ at every $x \ne 0$, where
 $u_S = \chi_S\operatorname{sign}(S')$. Then $\rho(x) = \rho(0)e^{-\chi_S|x|/D_\rho}$ for every
 $x$.
 
-Source: Saragosti, Calvez, Bournaveas, Buguin, Silberzan and Perthame (2010), with the numbering
-of arXiv:0912.1792v1, Section 2.3, p. 10: the stationary solutions of (2.3) without nutrient for a
-stiff response, written there as system (2.7), under the assumption
-$\operatorname{sign}(S'(x)) = -\operatorname{sign}(x)$. -/
+Source: N. Bournaveas, A. Buguin, V. Calvez, B. Perthame, J. Saragosti and P. Silberzan,
+"Mathematical description of bacterial traveling pulses", arXiv:0912.1792v1 (2009), Section 2.3,
+p. 10: the stationary solutions of (2.3) without nutrient for a stiff response, written there as
+system (2.7), under the assumption $\operatorname{sign}(S'(x)) = -\operatorname{sign}(x)$. -/
 theorem cluster_profile {Dρ χS : ℝ} (hDρ : 0 < Dρ) {ρ S : ℝ → ℝ}
     (hS : ∀ x, Real.sign (deriv S x) = -Real.sign x) (hρ : ∀ x ≠ 0, DifferentiableAt ℝ ρ x)
     (hρ' : ∀ x ≠ 0, DifferentiableAt ℝ (deriv ρ) x) (hρ0 : ContinuousAt ρ 0)

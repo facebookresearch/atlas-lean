@@ -15,8 +15,9 @@ A worked example with $\epsilon = 1$, $\chi_S = 2/3$, $\chi_N = 1$, $D_S = 1$, $
 $D_\rho = 1$: the speed equation holds at $\sigma = 1/2$, where $A = 3/4$,
 $\lambda^- = 3/4 > 0 > -1/4 = \lambda^+$ and $\sqrt{4D_S\alpha + \sigma^2} = 1$, so $1/2$ is the
 pulse speed and the chemoattractant has a critical point at the peak. Without self-attraction
-($\chi_S = 0$, $\chi_N = 2/3$) the speed is again $1/2$. The profile and cluster theorems are
-applied to these parameters.
+($\chi_S = 0$, $\chi_N = 2/3$) the root of the speed equation is again $1/2$, where
+$\lambda^- = \lambda^+ = 0$, so no pulse exists there. The profile and cluster theorems are applied
+to these parameters.
 -/
 
 namespace DomainsTest.Biology.PatternFormation.StiffChemotacticPulse
@@ -24,7 +25,8 @@ namespace DomainsTest.Biology.PatternFormation.StiffChemotacticPulse
 open Filter Topology
 open Domains.Biology.PatternFormation.StiffChemotacticPulse
 
-/-- Without self-attraction, $\chi_N = 2/3$ and $\epsilon = 1$, the speed is $1/2$. -/
+/-- Without self-attraction, $\chi_N = 2/3$ and $\epsilon = 1$, the root of the speed equation is
+$1/2$; no pulse exists there, as $\lambda^- = \lambda^+ = 0$. -/
 example (σ : ℝ) (hσ : σ ∈ Set.Ioo 0 (1 : ℝ)⁻¹)
     (h : (2 / 3 : ℝ) - σ / (1 - (1 * σ) ^ 2) = 0 * σ / √(4 * 1 * 1 + σ ^ 2)) : σ = 1 / 2 := by
   obtain ⟨σ₀, -, huniq⟩ := existsUnique_pulse_speed (χS := 0) (χN := 2 / 3) (ε := 1) (DS := 1)
