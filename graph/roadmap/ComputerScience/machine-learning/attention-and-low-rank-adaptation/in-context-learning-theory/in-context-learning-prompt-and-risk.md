@@ -16,11 +16,13 @@ $$
 \mathcal{R}_{\mathrm{ICL}}(\theta) = \mathbb{E}_{w \sim \mathcal{D}_W} \, \mathbb{E}_{(x_i, y_i), (x_{\mathrm{query}}, y_{\mathrm{query}})} \Bigl[ \bigl(f_\theta(E) - y_{\mathrm{query}}\bigr)^2 \Bigr].
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 
