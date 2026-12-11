@@ -155,7 +155,7 @@ theorem lyapunov_burn_sub (a b L z : ℝ) (x : Biomass) (θ : Loss) :
     Real.mul_rpow (sub_nonneg.mpr θ.2.property.2.le) x.2.property.1.le]
   ring
 
-/-- For constant losses `mw,mg` and ignition rate `rateg`, the left side of the grass drift
+/-- For constant losses `mw,mg` and ignition rate `rate * g`, the left side of the grass drift
 inequality is the following function of `w,g`, exponent `a` and grass growth rate `rg`.
 The expression is extended using Lean's total real logarithm, division and powers; the model
 uses `0 < w,mw,mg < 1`, `0 < g ≤ 1`, positive rates, and `0 < a ≤ 1`.

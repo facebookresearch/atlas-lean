@@ -80,7 +80,6 @@ example : ¬ constantLossModel.persistent := by
   have hb := (h v k).2.1 (hg.2.trans_le (min_le_left _ _))
   have hμ : constantLossModel.markLaw v k = MeasureTheory.Measure.dirac halfLoss := by
     simp [Model.markLaw, constantLossModel]
-  dsimp only at hb
   rw [hμ, MeasureTheory.integral_dirac] at hb
   simpa only [constantLossModel, v, halfLoss, grassDrift, one_mul, mul_one,
     Real.rpow_neg (show (0 : ℝ) ≤ 1 - 1 / 2 by norm_num), one_div] using hb

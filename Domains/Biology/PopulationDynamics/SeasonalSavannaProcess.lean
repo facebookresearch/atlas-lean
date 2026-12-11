@@ -72,10 +72,10 @@ Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   /-- Coefficient of grass consumption by grazers.
 Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   consumeGrass : ℝ
-  /-- Rate multiplying browser density times woody biomass minus browser density.
+  /-- Coefficient of `hB * (w - hB)` in the browser equation.
 Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   growBrowser : ℝ
-  /-- Rate multiplying grazer density times grass biomass minus grazer density.
+  /-- Coefficient of `hG * (g - hG)` in the grazer equation.
 Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   growGrazer : ℝ
   /-- Consumption and conversion coefficients are strictly positive.

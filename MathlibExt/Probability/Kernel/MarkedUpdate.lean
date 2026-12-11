@@ -22,8 +22,9 @@ open MeasureTheory ProbabilityTheory Set
 
 namespace ProbabilityTheory.Kernel
 
-/-- Given a kernel `κ` of marks and a jointly measurable update `S`, sample a mark `u` at `x`
-and return `S (x,u)`. The construction uses the joint law of the old state and its mark.
+/-- For an s-finite kernel `κ` of marks and a jointly measurable update `S`, sample a mark `u` at
+`x` and return `S (x,u)`. The construction uses the joint law of the old state and its mark;
+Mathlib's kernel product is zero if `κ` is not s-finite.
 
 Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, §4, (4.4)–(4.5)
 (arXiv:2211.05859v1); formulated here for arbitrary measurable spaces. -/
@@ -59,7 +60,7 @@ instance {X U Y : Type*} [MeasurableSpace X] [MeasurableSpace U] [MeasurableSpac
 
 /-- For a fixed finite mark measure `μ`, a jointly measurable update continuous in its state
 coordinate for `μ`-almost every mark sends bounded continuous real observables to continuous
-expectations. The state has first-countable topology, the output its Borel measurable space.
+expectations. The state topology is first-countable, and open output sets are measurable.
 
 Sources: derived here by dominated convergence for the pushforward kernel in Klimasara and
 Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, (2.6), with fixed mark law. -/
