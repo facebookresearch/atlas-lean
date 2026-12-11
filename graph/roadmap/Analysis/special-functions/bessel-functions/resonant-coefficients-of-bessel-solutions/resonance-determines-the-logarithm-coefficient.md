@@ -21,4 +21,4 @@ In particular no companion with this nonzero leading coefficient can omit the lo
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=135), AMS Graduate Studies in Mathematics 140, §4.2, pp. 123–124, obstruction described before (4.67), inhomogeneous recurrence (4.68) and resonant condition and coefficient (4.69)–(4.70).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=134), AMS GSM 140, §4.2, pp. 123–124: (4.68) gives the pre-resonance recurrence; the sentence immediately before (4.70) gives the resonant equation and (4.70) the logarithm coefficient. Only $b_0=1$ is needed from the normalization in (4.69), not its printed Pochhammer expression for the other coefficients.
