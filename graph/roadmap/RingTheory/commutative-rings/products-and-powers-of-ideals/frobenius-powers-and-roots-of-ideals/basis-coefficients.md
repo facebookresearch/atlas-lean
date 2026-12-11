@@ -20,7 +20,7 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-ideal-criterion.md)
+- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the coordinate functionals of the chosen finite free basis.
 
 ## Expansion
 
@@ -29,6 +29,7 @@ The reverse containment uses the coordinate functionals of a dual basis and the 
 ## Related results
 
 - [Injectivity of Frobenius iterates in a reduced ring](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/reduced-rings.md)
+- [An ideal is the contraction of its faithfully flat extension](https://github.com/facebookresearch/atlas-lean/blob/daf86fa32d38215cbf0b4c9e13e3a06bffb654d2/graph/roadmap/RingTheory/modules/flat-modules-and-exact-tensor-products/faithfully-flat-detection-and-descent/contracting-an-extended-ideal.md)
 
 ## Sources
 
