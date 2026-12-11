@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import Mathlib.Topology.ContinuousMap.Compact
+import MathlibExt.Topology.ContinuousMap.ArzelaAscoliSequences
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -244,7 +245,8 @@ private theorem seasonal_mass (p : Model) (θ : UnitAddCircle) (hy : p.A₀ + 1 
   have pos := p.winter_mem
   have mass : 1 - p.winter ≤ ∫ a in p.A₀..p.A₀ + 1, r a := by
     rw [per.intervalIntegral_add_eq p.A₀ v]
-    have he := intervalIntegral.integral_congr_Ioo_of_le (μ := volume) (f := r) (g := fun _ => (1 : ℝ))
+    have he := intervalIntegral.integral_congr_Ioo_of_le (μ := volume)
+      (f := r) (g := fun _ => (1 : ℝ))
       (show v ≤ v + (1 - p.winter) by linarith [pos.2]) hv
     rw [intervalIntegral.integral_const, smul_eq_mul, mul_one] at he
     have hle := intervalIntegral.integral_mono_interval (le_refl v)
@@ -269,7 +271,8 @@ private theorem floor_pos (p : Model) (hg : 2 < p.c₀ * p.m₀) : 0 < p.floor :
 private theorem ceiling_ge_one (p : Model) (hy : p.A₀ + 1 ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
     1 ≤ p.ceiling := by
   have pos := p.winter_mem
-  have h := intervalIntegral.integral_mono_interval (show p.A₀ ≤ p.A₀ + p.winter by linarith [pos.1])
+  have h := intervalIntegral.integral_mono_interval
+    (show p.A₀ ≤ p.A₀ + p.winter by linarith [pos.1])
     (show p.A₀ + p.winter ≤ p.A₀ + 1 by linarith [pos.2]) hy
     ((ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun x hx =>
       (p.survival_mem ⟨hx.1.le, hx.2⟩).1))
@@ -432,6 +435,128 @@ theorem trappingSet_forward (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Gen
       (fun x hx y hy => by rw [eqN x hx, eqN y hy]; exact p.renewal_diff _ N hn _ _)
       (shift u) (shift v)
     simpa only [add_sub_add_left_eq_sub] using H
+
+private abbrev Hist (p : Model) := C(Icc (-p.A₁) (0 : ℝ), ℝ)
+
+private def envelope (p : Model) : Set p.Hist := {h |
+  (∀ u, h u ∈ Icc p.floor p.ceiling) ∧ ∀ u v, |h u - h v| ≤ p.slope * |(u : ℝ) - v|}
+
+private theorem envelope_compact (p : Model) (hg : 2 < p.c₀ * p.m₀) : IsCompact p.envelope := by
+  apply MathlibExt.ArzelaAscoliSequences.isCompact_of_isClosed_of_isBounded_of_uniformEquicontinuous
+  · simp only [envelope, setOf_and, setOf_forall]
+    refine (isClosed_iInter fun u => isClosed_Icc.preimage (continuous_eval_const u)).inter ?_
+    exact isClosed_iInter fun u => isClosed_iInter fun v =>
+      isClosed_le ((continuous_eval_const u).sub (continuous_eval_const v)).abs continuous_const
+  · refine isBounded_iff_forall_norm_le.mpr ⟨p.ceiling, fun h hh => ?_⟩
+    refine (ContinuousMap.norm_le p.ceiling_pos.le).mpr fun u => ?_
+    rw [Real.norm_eq_abs, abs_of_nonneg ((p.floor_pos hg).le.trans (hh.1 u).1)]
+    exact (hh.1 u).2
+  · have hL : 0 < p.slope := mul_pos p.fertility_pos (by
+      linarith [(div_lt_one p.maxAge_pos).mpr p.ages])
+    refine Metric.uniformEquicontinuous_iff.mpr fun ε hε => ⟨ε / p.slope, div_pos hε hL, ?_⟩
+    intro x y hxy h
+    rw [Real.dist_eq]
+    exact (h.2.2 x y).trans_lt (by
+      rw [mul_comm]; exact (lt_div_iff₀ hL).mp hxy)
+
+private noncomputable def extended (p : Model) (h : p.Hist) (u : ℝ) : ℝ :=
+  max 0 (h (projIcc _ _ (neg_nonpos.mpr p.maxAge_pos.le) u))
+
+private noncomputable def kernel (p : Model) (q : ℝ × p.Hist) (u : ℝ) : ℝ :=
+  let n := p.extended q.2 (u - q.1)
+  n * p.fertility n * clip (1 - (q.1 - u) / p.A₁)
+
+private noncomputable def endpoint (p : Model) (q : ℝ × p.Hist) : ℝ :=
+  ∫ u in q.1 - p.A₁..q.1 - p.A₀, p.season ↑u * p.kernel q u
+
+private theorem endpoint_continuous (p : Model) : Continuous p.endpoint := by
+  have hj : Continuous fun z : (ℝ × p.Hist) × ℝ => p.extended z.1.2 (z.2 - z.1.1) := by
+    dsimp [extended]; fun_prop
+  have hk : Continuous fun z : (ℝ × p.Hist) × ℝ => p.kernel z.1 z.2 := by
+    have hn := p.regular.continuousOn.comp_continuous hj (fun z => le_max_left ..)
+    exact hn.mul (by dsimp [clip]; fun_prop)
+  apply intervalIntegral.continuous_integral_varying_endpoints_of_bound (M := p.m₀)
+    (l := fun q : ℝ × p.Hist => q.1 - p.A₁) (r := fun q => q.1 - p.A₀)
+  · intro q a b
+    have hs : IntervalIntegrable (fun u : ℝ => p.season ↑u) volume a b := by
+      simpa using p.season_integrable 0 a b
+    exact hs.mul_continuousOn (hk.comp (continuous_const.prodMk continuous_id)).continuousOn
+  · intro q u
+    have hn := p.production_mem (show 0 ≤ p.extended q.2 (u - q.1) from le_max_left ..)
+    have hs := p.season_mem (u : UnitAddCircle)
+    have hw := clip_mem (1 - (q.1 - u) / p.A₁)
+    dsimp [kernel]
+    rw [abs_of_nonneg (mul_nonneg hs.1 (mul_nonneg hn.1 hw.1))]
+    exact (mul_le_mul hs.2 ((mul_le_mul hn.2 hw.2 hw.1 p.fertility_pos.le).trans_eq (mul_one _))
+      (mul_nonneg hn.1 hw.1) zero_le_one).trans_eq (one_mul _)
+  · intro u
+    exact continuous_const.mul (hk.comp (continuous_id.prodMk continuous_const))
+  · fun_prop
+  · fun_prop
+
+private theorem endpoint_eq (p : Model) (q : ℝ × p.Hist) (hn : ∀ u, 0 ≤ q.2 u) :
+    p.endpoint q = p.renewal ↑q.1
+      (fun x => q.2 (projIcc _ _ (neg_nonpos.mpr p.maxAge_pos.le) x)) 0 := by
+  unfold endpoint renewal
+  rw [← intervalIntegral.integral_comp_sub_left (f := fun u => p.season ↑u * p.kernel q u)
+    (a := p.A₀) (b := p.A₁) q.1]
+  apply intervalIntegral.integral_congr
+  intro a ha
+  rw [uIcc_of_le p.ages.le] at ha
+  obtain ⟨h0,h1⟩ := p.survival_mem ha
+  simp only [kernel, extended, sub_sub_cancel, sub_sub_cancel_left, zero_sub,
+    max_eq_right (hn _), clip, min_eq_right h1, max_eq_right h0, AddCircle.coe_sub,
+    AddCircle.coe_neg, sub_eq_add_neg]
+  ring
+
+/-- For every renewal model with `c₀ m₀ > 2`, its set of compatible, phase-labelled histories
+with values in `[floor,ceiling]` and Lipschitz bound `slope` is compact in the phase and
+uniform-history topology. The seasonal coefficient need not be continuous.
+
+Sources: Arlot, Marmi and Papini, *Coupling the Yoccoz–Birkeland population model with price
+dynamics*, §2, Theorem 2.1(1); compactness obtained here by Arzelà–Ascoli. -/
+theorem trappingSet_compact (p : Model) (hg : 2 < p.c₀ * p.m₀) : IsCompact p.trappingSet := by
+  let zero : Icc (-p.A₁) (0 : ℝ) := ⟨0, neg_nonpos.mpr p.maxAge_pos.le, le_rfl⟩
+  let G : Set (ℝ × p.Hist) := (Icc 0 1 ×ˢ p.envelope) ∩ {q | q.2 zero = p.endpoint q}
+  have hG : IsCompact G := (isCompact_Icc.prod (p.envelope_compact hg)).inter_right
+    (isClosed_eq ((continuous_eval_const zero).comp continuous_snd) p.endpoint_continuous)
+  let π (q : ℝ × p.Hist) : UnitAddCircle × p.Hist := (↑q.1, q.2)
+  have hπ : Continuous π :=
+    ((AddCircle.continuous_mk' (1 : ℝ)).comp continuous_fst).prodMk continuous_snd
+  rw [Subtype.isCompact_iff]
+  convert hG.image hπ using 1
+  ext z
+  constructor
+  · rintro ⟨x,hx,rfl⟩
+    have cover : x.1.1 ∈ ((↑) : ℝ → UnitAddCircle) '' Icc (0 : ℝ) 1 := by
+      simpa only [zero_add, AddCircle.coe_image_Icc_eq] using (mem_univ x.1.1)
+    obtain ⟨r,hr,he⟩ := cover
+    have eq := p.endpoint_eq (r, x.1.2) x.2.1
+    refine ⟨(r, x.1.2), ⟨⟨hr,hx⟩, ?_⟩, Prod.ext he rfl⟩
+    rw [eq]; change x.1.2 zero = p.renewal (r : UnitAddCircle) _ 0
+    rw [he]; exact x.2.2
+  · rintro ⟨q,hq,rfl⟩
+    have he : q.2 ∈ p.envelope := hq.1.2
+    have hn : ∀ u, 0 ≤ q.2 u := fun u => (p.floor_pos hg).le.trans (he.1 u).1
+    exact ⟨⟨π q, hn, hq.2.trans (p.endpoint_eq q hn)⟩, he, rfl⟩
+
+/-- In the continuous semiflow generated by an uncoupled renewal model, assume
+`A₁ ≥ max(2A₀,A₀+1)` and `c₀ m₀ > 2`. Its positive bounded Lipschitz region `K` is compact
+and forward invariant. The intersection of its integer-time images is compact and maps onto
+itself at every nonnegative real time. Every neighborhood of this intersection contains
+all sufficiently late images of `K`. The attraction statement concerns `K`, not all histories.
+
+Sources: Arlot, Marmi and Papini, *Coupling the Yoccoz–Birkeland population model with price
+dynamics*, §2, Theorem 2.1(1),(3); uniform attraction on `K` is derived here. -/
+theorem trappingSet_and_attractor (p : Model) {φ : Flow ℝ≥0 p.State} (hφ : p.Generates φ)
+    (hage : max (2 * p.A₀) (p.A₀ + 1) ≤ p.A₁) (hg : 2 < p.c₀ * p.m₀) :
+    let K := p.trappingSet
+    let Λ := ⋂ n : ℕ, φ (n : ℝ≥0) '' K
+    IsCompact K ∧ IsInvariant φ K ∧ IsCompact Λ ∧ (∀ s, φ s '' Λ = Λ) ∧
+      ∀ U ∈ 𝓝ˢ Λ, ∀ᶠ s in atTop, φ s '' K ⊆ U :=
+  ⟨p.trappingSet_compact hg, p.trappingSet_forward hφ hage hg,
+    φ.compact_invariant_attracting_iInter_nat_image (p.trappingSet_compact hg)
+      (p.trappingSet_forward hφ hage hg)⟩
 
 end Model
 end YoccozBirkeland
