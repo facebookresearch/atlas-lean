@@ -1,6 +1,6 @@
 # Expected sample size of the SPRT via Wald's equation and Kullback–Leibler divergence
 
-By Wald's equation, the expected stopping time of the sequential probability ratio test under either hypothesis equals the expected stopped log-likelihood ratio divided by the corresponding positive Kullback–Leibler divergence.
+For finite mean stopping times, Wald's equation divides the expected stopped log-likelihood ratio by the corresponding positive Kullback–Leibler divergence under the alternative, and divides its negative by the corresponding positive Kullback–Leibler divergence under the null.
 
 **Theorem.** Let $P_0, P_1$ be distinct mutually absolutely continuous probability measures such that the log-likelihood increment $Z_i = \ln(dP_1/dP_0)(X_i)$ is integrable under both $P_0$ and $P_1$, yielding finite positive Kullback–Leibler divergences
 
