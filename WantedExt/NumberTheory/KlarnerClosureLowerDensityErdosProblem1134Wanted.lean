@@ -42,14 +42,22 @@ def klarnerSetPositiveLowerDensity : Prop :=
   0 < klarnerSet.lowerDensity
 
 /--
-Resolved false: Crampin and Hilton proved `|A ∩ [1, X]| ≪ X^{τ + o(1)}` with `τ ≈ 0.900526 < 1` (the
-positive root of `6^{-τ} + ∑_{k ≥ 0} (3·2^k)^{-τ} = 1`), so `A` has density `0`;
-erdosproblems.com/1134 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems, Problem
-#1134, https://www.erdosproblems.com/1134 (status DISPROVED (LEAN)); resolution: Crampin and Hilton,
-reported in D. A. Klarner, A sufficient condition for certain semigroups to be free, J. Algebra
-(1982), 140-148; proof in J. C. Lagarias, Erdős, Klarner, and the 3x+1 problem, Amer. Math. Monthly
-123 (2016), 753-776, erdosproblems.com/1134: `|A ∩ [1, X]| ≪ X^{τ + o(1)}` with `τ ≈ 0.900526`
-(printed there as 0.900626) the positive root of `6^{-τ} + ∑_{k ≥ 0} (3·2^k)^{-τ} = 1`.
+**The Klarner set has lower density zero.**
+It is not the case that the Klarner set has positive lower density
+($\liminf_N |A \cap [0, N)|/N > 0$), where the Klarner set is the smallest set of natural numbers
+that contains $1$ and is closed under $x \mapsto 2x+1$, $x \mapsto 3x+1$ and $x \mapsto 6x+1$. That
+is, its lower density is $0$.
+
+It asserts the negation of the proposition [Erdős Problem 1134 (lower density of the set generated
+by 2x + 1, 3x + 1, 6x + 1)](klarner-set-positive-lower-density.md).
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #1134, https://www.erdosproblems.com/1134 (page read 11
+  December 2026, in a stored copy of 28 November 2026; records: "This was answered in the negative
+  soon afterwards by Crampin and Hilton (as reported in [Kl82]) [...]").
+- J. C. Lagarias, Erdős, Klarner, and the 3x + 1 problem, Amer. Math. Monthly 123 (2016), 753–776.
+- D. A. Klarner, A sufficient condition for certain semigroups to be free, J. Algebra (1982),
+  140–148 (reporting the result of Crampin and Hilton).
 -/
 public theorem_wanted klarnerSetPositiveLowerDensity_refuted : ¬ klarnerSetPositiveLowerDensity
 
