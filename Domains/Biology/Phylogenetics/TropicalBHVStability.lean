@@ -10,6 +10,7 @@ module
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import MathlibExt.Geometry.Metric.TropicalProjectiveDistance
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
@@ -263,7 +264,7 @@ private theorem exists_two_marked {H : Finset (Finset (Fin n))} (hH : IsBinaryHi
     {S : Finset (Fin n)} (hS : S.card = 4) : ∃ C ∈ H, (C ∩ S).card = 2 := by
   classical
   let P := fun k : ℕ => ∃ C ∈ H, C.card = k ∧ 2 ≤ (C ∩ S).card
-  have he : ∃ k, P k := ⟨n, univ, hH.1, by simp, by simpa [hS]⟩
+  have he : ∃ k, P k := ⟨n, univ, hH.1, by simp, by simp [hS]⟩
   obtain ⟨C, hc, hmin, hc2⟩ := Nat.find_spec he
   refine ⟨C, hc, ?_⟩
   by_contra hne
@@ -293,7 +294,7 @@ private theorem count_active (hn : 4 ≤ n) {H : Finset (Finset (Fin n))}
   classical
   let S := p ∪ q
   let U : Finset (Fin n) := univ
-  let D := (U \ S).image fun a => {a}
+  let D : Finset (Finset (Fin n)) := (U \ S).image fun a => {a}
   have hU : U.card = n := by simp [U]
   have hD : D.card = n - S.card := by
     rw [show D.card = (U \ S).card from card_image_of_injective _ singleton_injective,
@@ -369,5 +370,110 @@ theorem stability (hn : 4 ≤ n) (x y : Tree n) :
   have h := contrast_global (fun _ => true) x y p q (n + 1) (by omega) fun H hH => by
     simpa using count_active hn hH (mem_powersetCard.mp hp).2 (mem_powersetCard.mp hq).2
   simpa [truncatedDistance, leafDistance] using h
+
+private noncomputable def perturbedTree (F : Finset (Finset (Fin n))) (p : Finset (Fin n))
+    (hroot : univ ∉ F) (fit : ∃ H, IsBinaryHierarchy univ H ∧ F ⊆ H) : Tree n where
+  length C := (if C ∈ F then 1 else 0) + (if C ∈ rows F p then 1 else 0)
+  nonneg C := by positivity
+  root_zero := by simp [rows, hroot]
+  supported := by
+    obtain ⟨H, hH, hsub⟩ := fit
+    refine ⟨H, hH, fun C hC => ?_⟩
+    have hf : C ∉ F := fun hm => hC (hsub hm)
+    simp [rows, hf]
+
+private theorem perturbed_data (F : Finset (Finset (Fin n))) (p q : Finset (Fin n))
+    (hroot : univ ∉ F) (fit : ∃ H, IsBinaryHierarchy univ H ∧ F ⊆ H) :
+    let x := perturbedTree F p hroot fit
+    let y := perturbedTree F q hroot fit
+    bhvDistance x y ≤ √((active F p q).card : ℝ) ∧
+      (leafDistance x p - leafDistance y p) - (leafDistance x q - leafDistance y q) =
+        ((active F p q).card : ℝ) := by
+  classical
+  dsimp only
+  let x := perturbedTree F p hroot fit
+  let y := perturbedTree F q hroot fit
+  let d := fun C => x.length C - y.length C
+  have hd (C) : d C = (if C ∈ rows F p then (1 : ℝ) else 0) -
+      (if C ∈ rows F q then 1 else 0) := by
+    simp [d, x, y, perturbedTree]
+  have hs (C) : d C ^ 2 = if C ∈ active F p q then 1 else 0 := by
+    by_cases ha : C ∈ rows F p <;> by_cases hb : C ∈ rows F q <;> simp [hd, active, ha, hb]
+  have hsum : ∑ C, d C ^ 2 = ((active F p q).card : ℝ) := by
+    simp_rw [hs]
+    generalize active F p q = t
+    simp
+  have hout (r : Finset (Fin n)) (C : Finset (Fin n)) (hc : C ∉ F) :
+      (perturbedTree F r hroot fit).length C = 0 := by simp [perturbedTree, rows, hc]
+  constructor
+  · obtain ⟨H, hH, hsub⟩ := fit
+    have ho : CommonOrthant x y := ⟨H, hH, fun C hc =>
+      ⟨hout p C (fun h => hc (hsub h)), hout q C (fun h => hc (hsub h))⟩⟩
+    refine (bhv_le_cost ho).trans_eq ?_
+    exact congrArg Real.sqrt hsum
+  · have hleaf (r s : Finset (Fin n)) : leafDistance (perturbedTree F r hroot fit) s =
+        ∑ C ∈ rows F s, (perturbedTree F r hroot fit).length C := by
+      simpa [truncatedDistance, leafDistance] using
+        sum_on_chart (fun _ => true) (perturbedTree F r hroot fit) F (hout r) s
+    simp_rw [hleaf, ← sum_sub_distrib]
+    change ∑ C ∈ rows F p, d C - ∑ C ∈ rows F q, d C = _
+    rw [← hsum]
+    calc
+      _ = ∑ C, ((if C ∈ rows F p then (1 : ℝ) else 0) -
+          (if C ∈ rows F q then 1 else 0)) * d C := by
+        simp [sub_mul, sum_sub_distrib, ite_mul, sum_ite_mem]
+      _ = _ := sum_congr rfl fun C _ => by rw [← hd]; ring
+
+private theorem attained {k t b : ℝ} (hk : 0 < k) (ht : k ≤ t) (hb : b ≤ √k)
+    (hupper : t ≤ √k * b) : t = k ∧ b = √k := by
+  have hp := Real.sqrt_pos.mpr hk
+  have he : √k * √k = k := Real.mul_self_sqrt hk.le
+  have hu := hupper.trans (mul_le_mul_of_nonneg_left hb hp.le)
+  have ht' : t = k := le_antisymm (hu.trans_eq he) ht
+  exact ⟨ht', le_antisymm hb ((mul_le_mul_iff_right₀ hp).mp (by linarith))⟩
+
+/-- On the quartet with split `01|23`, there are two positive-edge trees in the same
+orthant with tropical distance four and BHV distance two. Their pendant differences are
+`(1,1,-1,-1)` and their two root edges have unchanged lengths. Thus the restricted upper
+bound of two is attained.
+
+Sources: derived here for the quartet orthant of Monod, Lin, Yoshida and Kang,
+arXiv:1805.12400v8, Figure 5 and Definition 7. -/
+theorem central_quartet_attains : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoot y ∧
+    (∀ a, x.length {a} - y.length {a} = if a.val < 2 then 1 else -1) ∧
+    x.length {0, 1} = y.length {0, 1} ∧ x.length {2, 3} = y.length {2, 3} ∧
+    tropicalDistance (by decide) x y = 4 ∧ bhvDistance x y = 2 := by
+  let p : Finset (Fin 4) := {0, 1}
+  let q : Finset (Fin 4) := {2, 3}
+  let F : Finset (Finset (Fin 4)) := {{0}, {1}, {2}, {3}, p, q}
+  have hroot : univ ∉ F := by decide
+  have fit : ∃ H, IsBinaryHierarchy univ H ∧ F ⊆ H := by
+    apply exists_isBinaryHierarchy_superset univ_nonempty
+    · decide
+    · decide
+  let x := perturbedTree F p hroot fit
+  let y := perturbedTree F q hroot fit
+  have hcen (r : Finset (Fin 4)) : CentralRoot (perturbedTree F r hroot fit) := by
+    intro C hc
+    have h : ∀ C ∈ F, C.card ≤ 2 := by decide
+    have hn : C ∉ F := fun hm => (not_lt_of_ge (h C hm)) hc
+    simp [perturbedTree, rows, hn]
+  have hcard : (active F p q).card = 4 := by decide
+  obtain ⟨hb, ht⟩ := perturbed_data F p q hroot fit
+  have hlo := (TropicalProjective.distance_le_iff _).1 (le_refl (tropicalDistance (by decide) x y))
+    p (by decide) q (by decide)
+  change _ = ((active F p q).card : ℝ) at ht
+  change leafDistance x p - leafDistance y p - (leafDistance x q - leafDistance y q) ≤ _ at hlo
+  rw [ht, hcard] at hlo
+  rw [hcard] at hb
+  have hs : √(4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  have hu := central_quartet_stability x y (hcen p) (hcen q)
+  have he := attained (k := 4) (by norm_num) hlo hb (hs ▸ hu)
+  refine ⟨x, y, hcen p, hcen q, ?_, ?_, ?_, he.1, he.2.trans hs⟩
+  · intro a
+    fin_cases a <;> norm_num [x, y, perturbedTree, rows, F, p, q, Finset.filter_insert]
+  · norm_num [x, y, perturbedTree, rows, F, p, q, Finset.filter_insert]
+  · norm_num [x, y, perturbedTree, rows, F, p, q, Finset.filter_insert]
 
 end Phylogenetics.Tropical
