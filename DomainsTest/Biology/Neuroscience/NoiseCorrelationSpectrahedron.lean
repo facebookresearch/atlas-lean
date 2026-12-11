@@ -109,6 +109,30 @@ example : IsMaxOn (fun r => linearFisherInformation ![1, 1] (pair r))
 
 private def triple (r : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![1, r, r; r, 1, r; r, r, 1]
 
+private theorem triple_posDef {r : ℝ} (hr : r ∈ Ioo (-(1 / 2)) 1) : (triple r).PosDef := by
+  apply posDef_iff_dotProduct_mulVec.mpr
+  constructor
+  · apply Matrix.IsHermitian.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [triple]
+  · intro x hx
+    have hpos : 0 < (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2 := by
+      by_contra! hn
+      apply hx
+      funext i
+      fin_cases i <;> simp only [Pi.zero_apply] <;>
+        nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
+    have hdiff := add_nonneg (add_nonneg (sq_nonneg (x 0 - x 1)) (sq_nonneg (x 1 - x 2)))
+      (sq_nonneg (x 2 - x 0))
+    simp [triple, dotProduct, mulVec, Fin.sum_univ_three, star_trivial]
+    rcases le_or_gt 0 r with hr' | hr'
+    · nlinarith only [mul_pos (sub_pos.mpr hr.2) hpos, mul_nonneg hr' (sq_nonneg (x 0 + x 1 + x 2))]
+    · have hlow : 0 < 1 + 2 * r := by linarith [hr.1]
+      nlinarith only [mul_pos hlow hpos, mul_nonneg (neg_nonneg.mpr hr'.le) hdiff]
+
+example : (triple (-(1 / 4))).PosDef ∧ (triple (1 / 4)).PosDef :=
+  ⟨triple_posDef (by constructor <;> norm_num), triple_posDef (by constructor <;> norm_num)⟩
+
 -- All three tuning slopes are positive. The two correlated matrices have positive determinants,
 -- and opposite-sign correlations help while matching-sign correlations hurt in this example.
 example : linearFisherInformation ![1, 1, 1] (triple (-(1 / 4))) = 6 ∧

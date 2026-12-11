@@ -146,7 +146,7 @@ private theorem unitNoise_chord {n : ℕ} [Nontrivial (Fin n)] :
   have hd (s : ℝ) (hs : s * s = 1) : (K s).diag = fun _ => 1 := by
     funext k
     by_cases hi : k = i <;> by_cases hj : k = j <;>
-      simp [K, diag, c, u, vecMulVec, hi, hj, hs]
+      simp [K, diag, c, u, vecMulVec, hi, hj, hij.symm, hs]
   refine ⟨K 1, ⟨hp 1, hd 1 (by norm_num)⟩, K (-1), ⟨hp (-1), hd (-1) (by norm_num)⟩, ?_, ?_⟩
   · ext k l
     by_cases hki : k = i <;> by_cases hkj : k = j <;> by_cases hli : l = i <;>
@@ -154,7 +154,7 @@ private theorem unitNoise_chord {n : ℕ} [Nontrivial (Fin n)] :
       simp_all [K, c, u, vecMulVec] <;> norm_num
   · intro heq
     have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M i j) heq
-    simp [K, c, u, vecMulVec, diagonal_apply, one_apply, hij, hij.symm] at h
+    simp [K, c, u, vecMulVec, hij, hij.symm] at h
 
 /-- The noise covariances with prescribed diagonal `v` and spectral floor `ε` are the real
 matrices `A` with diagonal `v` for which `A − ε I` is positive semidefinite. For nonnegative
@@ -293,6 +293,8 @@ theorem exists_singular_fisher_maximizing_sequence {n : ℕ} [Nontrivial (Fin n)
     convert h.add_posSemidef (hf k).2 using 1
     abel
   have hs (k) : A k ∈ noiseCovariances v := ⟨(hp k).posSemidef, (hf k).1⟩
+  let : FirstCountableTopology (Matrix (Fin n) (Fin n) ℝ) :=
+    inferInstanceAs (FirstCountableTopology (Fin n → Fin n → ℝ))
   obtain ⟨Z, hZ, φ, hφ, hconv⟩ := (isCompact_noiseCovariances v).tendsto_subseq hs
   have h0 := hlim.comp hφ.tendsto_atTop
   have hsub : Tendsto (fun k => A (φ k) - ε (φ k) • 1) atTop (𝓝 Z) := by
