@@ -1,6 +1,6 @@
 # Leading bulk maximum of Wigner log-characteristic polynomials
 
-Let $H_N$ be a [Wigner family with subexponential entry tails](subexponential-wigner-matrix-family.md), with $\beta=1$ for real symmetric matrices and $\beta=2$ for complex Hermitian matrices. Use the [centered log-characteristic polynomial](log-characteristic-polynomial-field.md) $L_N$ with deterministic centering measure $\rho_{\mathrm{sc}}(x)\,dx$ and the principal logarithm continued from the upper half-plane. The suprema are over noneigenvalue energies in the indicated open bulk interval. For every $0<\kappa<2$,
+Let $H_N$ be a [Wigner family with subexponential entry tails](subexponential-wigner-matrix-family.md), with $\beta=1$ for real symmetric matrices and $\beta=2$ for complex Hermitian matrices. Use the [centered log-characteristic polynomial](../log-characteristic-polynomial-field.md) $L_N$ with deterministic centering measure $\rho_{\mathrm{sc}}(x)\,dx$ and the principal logarithm continued from the upper half-plane. The suprema are over noneigenvalue energies in the indicated open bulk interval. For every $0<\kappa<2$,
 
 $$
 \frac{\sup_{|E|<2-\kappa}\operatorname{Re}L_N(E)}{\sqrt{2/\beta}\,\log N}\xrightarrow{\mathbb P}1,
@@ -13,8 +13,8 @@ Each assertion means that for every $\varepsilon>0$ the probability of the displ
 ## Depends on
 
 - [Wigner matrices with subexponential entry tails](subexponential-wigner-matrix-family.md)
-- [Logarithm of the characteristic polynomial of a random matrix](log-characteristic-polynomial-field.md)
-- [Semicircle distribution defined by its density](../semicircle-real.md)
+- [Logarithm of the characteristic polynomial of a random matrix](../log-characteristic-polynomial-field.md)
+- [Semicircle distribution defined by its density](../../semicircle-real.md)
 
 ## Proof depends on
 
@@ -24,14 +24,15 @@ Each assertion means that for every $\varepsilon>0$ the probability of the displ
 - [Entry-moment comparison of smoothed Wigner log-characteristic maxima](wigner-moment-comparison-of-log-maxima.md)
 - [Sharp constant for maximal bulk eigenvalue deviations of Wigner matrices](wigner-sharp-bulk-eigenvalue-rigidity.md)
 
-## Informally uses
-
-- [Hermitian Wigner and beta-ensemble log-characteristic polynomials as log-correlated fields](gue-and-wigner-log-characteristic-polynomial-log-correlated-limit.md)
-- [Fyodorov–Hiary–Keating maximum conjecture for characteristic polynomials](fyodorov-hiary-keating-maximum-conjecture.md)
-
 ## Expansion
 
-Record the comparison between the real-axis maximum and the two grids above the axis in (6.3) and (6.7), including their heights and probability errors. Link the passage between the imaginary-part counting fluctuation and the bulk quantile displacement in §3.4 and Remark 3.2.
+For the real symmetric case, record the real-axis comparisons (6.3) and (6.7), with their respective grid heights $N^{-1}$ and $(\log N)^{1000}/N$, and the Gaussian benchmarks on those positive-height grids in (6.6) and (6.10)–(6.12). The real-axis log-gas result alone is not the benchmark at those heights. Link the passage between the imaginary-part counting fluctuation and the bulk quantile displacement in §3.4 and Remark 3.2.
+
+For the Hermitian case, add the corresponding microscopic relaxation for the $\beta=2$ Dyson dynamics with a GUE comparison, the weak Gaussian matching with joint mixed real/imaginary entry moments, and the Hermitian entry-replacement estimate for the smoothed log-determinant. Include the GUE positive-height grid estimates. The linked real-symmetric inputs do not state these Hermitian variants; see Remark 1.13.
+
+## Remarks
+
+For context, see the [Fyodorov–Hiary–Keating maximum conjecture](../fyodorov-hiary-keating-maximum-conjecture.md) and the [Hermitian Wigner and beta-ensemble log-correlated field limit](../gue-and-wigner-log-characteristic-polynomial-log-correlated-limit.md).
 
 ## Sources
 
