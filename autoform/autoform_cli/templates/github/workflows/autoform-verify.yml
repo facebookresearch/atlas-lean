@@ -1,0 +1,696 @@
+# Builds the Lean project and validates its Autoform blueprint on neutral
+# hardware, then audits the build in a job of its own on a fresh runner.
+# Actions and the Autoform source are pinned immutably.
+
+name: autoform verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # A weekly full replay keeps main's record of one fresh while main is quiet.
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  AUTOFORM_SOURCE: {{AUTOFORM_SOURCE_YAML}}
+  AUTOFORM_REF: {{AUTOFORM_REF_YAML}}
+
+# The weekly run has a group of its own, so it and a push to main never cancel
+# each other.
+concurrency:
+  group: autoform-verify-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: compile
+    runs-on: ubuntu-latest
+    # Under GitHub's 360-minute limit for hosted runners.
+    timeout-minutes: 330
+    # actions: read finds and downloads main's build on a pull request.
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Neither job uses setup-uv's cache.
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+          enable-cache: false
+
+      - name: Validate the theorem DAG
+        run: >-
+          uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
+          autoform check blueprint
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=15s 5m curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
+            https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz \
+            -o elan.tar.gz
+          echo "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  elan.tar.gz" \
+            | sha256sum --check --strict
+          tar xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Reject kernel-check bypass options
+        run: |
+          set -euo pipefail
+          # Scan all tracked text, including Lake configuration. Keep the
+          # forbidden token split so this checker does not match itself.
+          forbidden="skip""KernelTC"
+          if matches="$(git grep -n -I "$forbidden" -- .)"; then
+            printf 'Kernel-check bypass option found:\n%s\n' "$matches" >&2
+            exit 1
+          else
+            grep_status=$?
+            if [ "$grep_status" -ne 1 ]; then
+              echo "failed to scan tracked files" >&2
+              exit "$grep_status"
+            fi
+          fi
+          echo "no kernel-check bypass option found"
+
+      # elan would install the toolchain when Lake first runs, trying once; a step
+      # of its own tries a failed download again.
+      - name: Install the project's Lean toolchain
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 10m bash -c \
+            'for attempt in 1 2 3; do elan toolchain install "$1" && break; [ "$attempt" = 3 ] && exit 1; sleep 30; done' \
+            _ "$(tr -d '\r\n' < lean-toolchain)"
+
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get || echo "no cache available — building from source"
+
+      # Swap is a margin for memory peaks, and never fails the job. It needs 36 GB
+      # free: 16 for the file and 20 left for the build. A self-hosted runner
+      # keeps files between jobs, so only hosted runners add it.
+      - name: Add swap
+        if: runner.environment == 'github-hosted'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          free_gb="$(df --output=avail -BG /mnt 2>/dev/null | tail -n 1 | tr -dc '0-9')"
+          if [ "${free_gb:-0}" -lt 36 ]; then
+            echo "::notice::No swap added: /mnt has ${free_gb:-0} GB free, fewer than 36."
+            exit 0
+          fi
+          sudo fallocate -l 16G /mnt/autoform-swapfile
+          sudo chmod 600 /mnt/autoform-swapfile
+          sudo mkswap /mnt/autoform-swapfile
+          sudo swapon /mnt/autoform-swapfile
+          free -m
+
+      # A pull request may start from the build of main's push run for the
+      # commit it is tested against, or else of main's newest commit whose
+      # compile job passed. No pull request can write a push run's archive, and
+      # main must have pointed at the commit, as the repository's activity
+      # records. Lake's traces miss files git keeps under .lake, weakLeanArgs,
+      # and what a source reads while it elaborates. So the pull request builds
+      # from scratch when git tracks any file under .lake, when that commit and
+      # its own differ in any file but Lean sources (every lakefile.lean
+      # counted), the blueprint, Markdown and .github, or when its own Lean
+      # sources use a name on a list of reads, such as include_str or IO. A read
+      # the list misses, or one made through a dependency's code, goes unnoticed
+      # when it reads a file of those kinds or anything outside the repository.
+      # Pushes always build from scratch.
+      - name: Look for main's build
+        id: main-build
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$(git ls-files -- .lake)" ]; then
+            echo "::notice::Not reusing main's build: git tracks files under .lake."
+            exit 0
+          fi
+          reads='include_str|bv_check|readFile|readBinFile|[Ii]mportModules|readModuleData|loadDynlib|loadPlugin'
+          reads+='|symlinkMetadata|(^|[^[:alnum:]_])IO([^[:alnum:]_]|$)'
+          reads+='|^[[:space:]]*open[[:space:]]([^-]*[^[:alnum:]_.-])?(FS|Process)([^[:alnum:]_.]|$)'
+          reads+='|(^|[^[:alnum:]_])(readDir|walkDir|pathExists|isDir|metadata)([^[:alnum:]_]|$)'
+          reads+='|(^|[^[:alnum:]_.])FS\.(lines|Handle|withFile)|(^|[^[:alnum:]_.])Process\.(output|run|spawn)'
+          status=0
+          git grep -q -E "$reads" -- '*.lean' || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "::notice::Not reusing main's build: a Lean source may read files, the environment or other programs while it elaborates."
+            exit 0
+          fi
+          main_tips="$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/main&per_page=100" \
+            --jq '.[] | select(.ref == "refs/heads/main") | .after')"
+          shallow="$(git rev-parse --is-shallow-repository)"
+          runs="$RUNNER_TEMP/autoform-main-runs.json"
+          gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/autoform-verify.yml/runs" \
+            -f event=push -f branch=main -F per_page=30 > "$runs"
+          candidates="$(jq -r --arg repo "$GITHUB_REPOSITORY" --arg base "$BASE_SHA" '
+            [.workflow_runs[]
+              | select(.event == "push" and .head_branch == "main"
+                and .path == ".github/workflows/autoform-verify.yml"
+                and .repository.full_name == $repo and .head_repository.full_name == $repo)]
+            | (map(select(.head_sha == $base)) + map(select(.head_sha != $base)))[:10][]
+            | "\(.id) \(.head_sha)"' "$runs")"
+          while read -r run sha; do
+            if [ -z "$run" ] || ! grep -qx "$sha" <<< "$main_tips"; then
+              continue
+            fi
+            build="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
+              --jq '[.jobs[] | select(.name == "compile")][0].conclusion // ""')"
+            archive="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+              --jq '[.artifacts[] | select(.name == "autoform-root-build" and (.expired | not))][0].id // ""')"
+            if [ "$build" != success ] || [ -z "$archive" ]; then
+              continue
+            fi
+            # A shallow fetch would make a full clone shallow.
+            if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
+              if [ "$shallow" = true ]; then
+                git fetch --quiet --no-tags --depth=1 origin "$sha"
+              else
+                git fetch --quiet --no-tags origin "$sha"
+              fi
+            fi
+            changed="$(git diff --name-only "$sha" HEAD -- ':(glob)**/lakefile.lean' \
+              && git diff --name-only "$sha" HEAD -- . \
+                ':(exclude)*.lean' ':(exclude)blueprint' ':(exclude)*.md' ':(exclude).github')"
+            if [ -n "$changed" ]; then
+              echo "::notice::Not reusing main's build of $sha: other files differ, such as $(head -n 1 <<< "$changed")."
+              exit 0
+            fi
+            echo "Starting from the build of main's $sha (run $run)."
+            echo "run-id=$run" >> "$GITHUB_OUTPUT"
+            exit 0
+          done <<< "$candidates"
+          echo "::notice::No build of main to start from; building from scratch."
+
+      - name: Fetch main's build
+        id: main-build-fetch
+        if: steps.main-build.outputs.run-id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: autoform-root-build
+          run-id: ${{ steps.main-build.outputs.run-id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/autoform-main-build
+
+      # Evaluate either Lake manifest language, then clean only the root package
+      # and build it. Bare `lake clean` would also delete dependency build
+      # caches. Starting from main's build instead, Lake reuses each module whose
+      # trace matches, and the modules this build did not fetch are removed, so
+      # the archive holds the modules a build from scratch does. Anything that
+      # can't be reused that way is built from scratch.
+      - name: Build Lean
+        env:
+          LEAN_NUM_THREADS: "2"  # 16 GB hosted runner; raise on a larger runner
+          MAIN_BUILD_LOOKUP: ${{ steps.main-build.outcome }}
+          MAIN_BUILD_FETCHED: ${{ steps.main-build-fetch.outcome }}
+        run: |
+          set -euo pipefail
+          evaluated_config="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-lake-config.XXXXXX.toml")"
+          trap 'rm -f "$evaluated_config"' EXIT
+          rm -f "$evaluated_config"
+          lake translate-config toml "$evaluated_config"
+          root_package="$(python3 .github/autoform_audit.py --root-package "$evaluated_config")"
+          echo "AUTOFORM_ROOT_PACKAGE=$root_package" >> "$GITHUB_ENV"
+          lake check-build
+          main_build="${RUNNER_TEMP:-/tmp}/autoform-main-build/autoform-root-build.tgz"
+          # Lake writes buildDir into the evaluated configuration only for a
+          # package that moves it, and main's archive is of .lake/build.
+          moved=0
+          grep -Eq '^[[:space:]]*buildDir[[:space:]]*=' "$evaluated_config" || moved=$?
+          if [ "${MAIN_BUILD_LOOKUP:-}" = failure ]; then
+            echo "::warning::Looking for main's build failed; building the root package from scratch."
+          elif [ "${MAIN_BUILD_FETCHED:-}" = failure ] || { [ "${MAIN_BUILD_FETCHED:-}" = success ] && [ ! -f "$main_build" ]; }; then
+            echo "::warning::Main's build could not be downloaded; building the root package from scratch."
+          elif [ "${MAIN_BUILD_FETCHED:-}" = success ] && [ "$moved" -ne 1 ]; then
+            echo "::notice::Not reusing main's build: the package moves its build directory."
+          fi
+          if [ "${MAIN_BUILD_FETCHED:-}" != success ] || [ ! -f "$main_build" ] || [ "$moved" -ne 1 ]; then
+            lake clean "$root_package"
+            lake build
+            exit 0
+          fi
+          # Where a project enables Lake's artifact cache, each try gets an
+          # empty one, so every module comes from .lake/build or a compile, and
+          # none from a cache an earlier try filled.
+          fresh_lake_cache() {
+            LAKE_CACHE_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/autoform-lake-cache.XXXXXX")"
+            export LAKE_CACHE_DIR
+          }
+          from_scratch() {
+            echo "::warning::$1; building the root package from scratch."
+            fresh_lake_cache
+            lake clean "$root_package"
+            lake build
+            exit 0
+          }
+          rm -rf .lake/build
+          python3 .github/autoform_audit.py --restore-build "$main_build" .lake/build \
+            || from_scratch "Main's build could not be restored"
+          fresh_lake_cache
+          lake build || from_scratch "The build starting from main's failed, perhaps on this pull request's own error"
+          python3 .github/autoform_audit.py --prune-build .lake/build \
+            || from_scratch "Main's build could not be reused as it is"
+          # Lake confirms that nothing this build needs went with the removed modules.
+          fresh_lake_cache
+          lake build --no-build || from_scratch "The removed modules took one this build needs"
+
+      # The audit job reads the root package's build from this archive, on a
+      # runner where no code of this job ran. `lake pack` archives only the
+      # root package's actual build directory, whatever its buildDir.
+      - name: Pack the root package's build
+        run: lake pack "$RUNNER_TEMP/autoform-root-build.tgz"
+
+      # A push's archive is also what pull requests start from, so a public
+      # repository keeps it a week: a pull request opened against an older commit
+      # starts from main's newest build instead. A private repository's artifact
+      # storage is metered, and a full quota fails every upload, so it keeps one day.
+      - name: Hand the build to the audit job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: autoform-root-build
+          path: ${{ runner.temp }}/autoform-root-build.tgz
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'push' && !github.event.repository.private && 7 || 1 }}
+          compression-level: 0
+
+      # The explicit policy marker keeps deleting every card from disabling the
+      # review check. Removing the policy itself remains a visible policy edit.
+      - name: Detect statement review
+        run: |
+          set -euo pipefail
+          marker="blueprint/.autoform-review"
+          has_review_artifacts=false
+          if [[ -d blueprint/readbacks ]] || \
+            git grep -q '^[[:space:]]*review_approved[[:space:]]*:' -- blueprint/roadmap || \
+            git grep -q '"review_approved"' -- blueprint/links; then
+            has_review_artifacts=true
+          fi
+          if [[ -e "$marker" || -L "$marker" ]]; then
+            if [[ ! -f "$marker" || -L "$marker" ]] || \
+              ! echo "ad00ec55a215821b56f924782e25d7a77fff6696ee23cc465af20476b545b620  $marker" \
+                | sha256sum --check --strict; then
+              echo "invalid Autoform review policy marker: $marker" >&2
+              exit 1
+            fi
+            echo "AUTOFORM_REVIEW_ENABLED=true" >> "$GITHUB_ENV"
+          elif [[ "$has_review_artifacts" == true ]]; then
+            echo "review cards or approvals exist without $marker" >&2
+            exit 1
+          fi
+
+      # The check derives its evidence from its own extraction, so no committed
+      # stale report can certify a changed blueprint or Lean tree.
+      - name: Verify statement reviews
+        if: env.AUTOFORM_REVIEW_ENABLED == 'true'
+        run: >-
+          uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
+          autoform review check blueprint --lean-root .
+
+      # The build's .ilean files say which declaration each name in the Lean
+      # sources means, and Blueprint Pages links the names in each statement's
+      # Lean by them. Last, so a push to main keeps them once this job passes;
+      # Blueprint Pages takes them only from a run that passed as a whole. A
+      # failure here fails nothing: the site then links names as before. They
+      # are read from the top-level Lake build, so a Lake project in a
+      # subdirectory, or one with another buildDir, needs this path changed.
+      - name: Keep the build's name references for the site
+        if: github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: autoform-ileans
+          path: .lake/build/lib/lean/**/*.ilean
+          include-hidden-files: true
+
+  # The audit runs on a fresh runner. Before Lake runs, it refuses every
+  # symbolic link the commit tracks and deletes the Lake state the commit
+  # tracks; before Lake builds, it deletes the root package's Lean sources, so
+  # no root module compiles here. It fetches the toolchain and the
+  # dependencies itself. It takes only the archive from the compile job, and
+  # from the archive only the root package's .olean files, which the probe
+  # scans and replays. The Lake configuration decides what Lake builds and
+  # runs here, as in the compile job: a lakefile.lean, and a dependency inside
+  # the repository.
+  #
+  # The job reports as `build`, the check the one-job workflow had, so a ruleset
+  # that requires `build` requires the audit. No other job may report as
+  # `build`: this job's check appears only once `compile` ends, and until then
+  # another would meet the requirement alone. The `build` job in the
+  # lean_action_ci.yml that `lake new` and `lake init` write needs a name of its
+  # own. The job runs, and fails, when `compile` fails, since GitHub counts a
+  # skipped required check as passing.
+  audit:
+    name: build
+    needs: compile
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    # Under GitHub's 360-minute limit for hosted runners.
+    timeout-minutes: 330
+    # actions: read finds and downloads main's replay record.
+    permissions:
+      contents: read
+      actions: read
+    # Git in this job opens a bare repository only where one is named.
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.bareRepository
+      GIT_CONFIG_VALUE_0: explicit
+    steps:
+      - name: Require a passing compile job
+        if: needs.compile.result != 'success'
+        env:
+          COMPILE_RESULT: ${{ needs.compile.result }}
+        run: |
+          echo "::error::The compile job ended with '$COMPILE_RESULT', so nothing was audited." >&2
+          exit 1
+
+      # The tools install before the checkout, while nothing the commit tracks
+      # is in the workspace.
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+          enable-cache: false
+          ignore-empty-workdir: true
+
+      - name: Install elan
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=15s 5m curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
+            https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz \
+            -o elan.tar.gz
+          echo "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  elan.tar.gz" \
+            | sha256sum --check --strict
+          tar xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none --no-modify-path
+
+      # The token, which reads Actions here, stays off the disk the dependencies'
+      # Lake code can read.
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The commit's symbolic links are refused before Lake or elan runs.
+      - name: Refuse symbolic links the commit tracks
+        run: |
+          set -euo pipefail
+          git ls-files -s -z | python3 -I .github/autoform_audit.py --refuse-symlinks
+
+      # This step runs outside the checkout. It reads the name in the checkout's
+      # lean-toolchain, refuses one that is not a release or channel name
+      # (`lean-toolchain` included), installs that release, trying a failed
+      # download again, and puts its bin directory, and not elan's, on PATH: no
+      # later lake or lean goes through elan, and Lake cannot restart through it
+      # (see the next step).
+      - name: Install the project's Lean toolchain
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          elan="$HOME/.elan/bin/elan"
+          toolchain=""
+          read -r toolchain < "$GITHUB_WORKSPACE/lean-toolchain" || true
+          toolchain="${toolchain%$'\r'}"
+          release='^([A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9_-]*:)?[A-Za-z0-9][A-Za-z0-9.-]*$'
+          if [[ ! "$toolchain" =~ $release || "${toolchain##*:}" == lean-toolchain ]]; then
+            printf '::error::lean-toolchain must name a Lean release, such as leanprover/lean4:v4.33.1, not %q.\n' \
+              "$toolchain" >&2
+            exit 1
+          fi
+          timeout --signal=TERM --kill-after=30s 10m bash -c \
+            'for attempt in 1 2 3; do "$1" toolchain install "$2" && break; [ "$attempt" = 3 ] && exit 1; sleep 30; done' \
+            _ "$elan" "$toolchain"
+          lean="$(ELAN_TOOLCHAIN="$toolchain" "$elan" which lean)"
+          dirname "$lean" >> "$GITHUB_PATH"
+
+      # What the commit tracks under .lake directories and the packages
+      # directory lake-manifest.json names goes before Lake runs. Lake then
+      # evaluates the root package's configuration, which fetches and builds
+      # nothing, for the path dependencies it requires: their files and the
+      # top-level lakefile.lean stay, and the other Lean files go, so a target
+      # that resolves into the root package fails rather than compiles.
+      # `lake clean` then deletes every package's build directory, so no .olean
+      # committed to one is on the probe's search path. With no manifest, Lake
+      # first resolves the dependencies and runs their update hooks; Mathlib's
+      # would unpack its cache only for `lake clean` to delete it, so it is
+      # turned off, and a later step fetches the cache. Then, if a direct
+      # dependency's lean-toolchain is newer than the project's, Lake rewrites
+      # the project's and exits with status 4, since here no elan restarts it
+      # under the newer toolchain. Such a project commits the lake-manifest.json
+      # and lean-toolchain that `lake update` writes.
+      - name: Remove Lake's state and the root package's sources
+        run: |
+          set -euo pipefail
+          git ls-files -z | python3 -I .github/autoform_audit.py --remove-lake-state lake-manifest.json
+          evaluated_config="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-lake-config.XXXXXX.toml")"
+          trap 'rm -f "$evaluated_config"' EXIT
+          rm -f "$evaluated_config"
+          lake translate-config toml "$evaluated_config"
+          git ls-files -z -- '*.lean' | python3 -I .github/autoform_audit.py --remove-root-sources "$evaluated_config"
+          status=0
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake clean || status=$?
+          if [ "$status" = 4 ]; then
+            echo "::error::Lake rewrote lean-toolchain to name a direct dependency's newer toolchain and stopped, since this job runs Lean without elan. Commit the lake-manifest.json and lean-toolchain that lake update writes." >&2
+          fi
+          exit "$status"
+
+      # This job reads the root package's name itself rather than trust the
+      # compile job's.
+      - name: Read the root package's name
+        run: |
+          set -euo pipefail
+          evaluated_config="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-lake-config.XXXXXX.toml")"
+          trap 'rm -f "$evaluated_config"' EXIT
+          rm -f "$evaluated_config"
+          lake translate-config toml "$evaluated_config"
+          root_package="$(python3 -I .github/autoform_audit.py --root-package "$evaluated_config")"
+          echo "AUTOFORM_ROOT_PACKAGE=$root_package" >> "$GITHUB_ENV"
+
+      - name: Receive the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: autoform-root-build
+          path: ${{ runner.temp }}/autoform-build
+
+      # Only the archive may be in the compile job's artifact, so no other file
+      # from that runner reaches this one.
+      - name: Check the build holds only the archive
+        run: |
+          set -euo pipefail
+          shopt -s dotglob nullglob
+          archive="$RUNNER_TEMP/autoform-build/autoform-root-build.tgz"
+          received=("$RUNNER_TEMP/autoform-build"/*)
+          if [ "${#received[@]}" != 1 ] || [ "${received[0]}" != "$archive" ] \
+            || [ -L "$archive" ] || [ ! -f "$archive" ]; then
+            echo "::error::The compile job's artifact must hold autoform-root-build.tgz, a regular file, and nothing else." >&2
+            exit 1
+          fi
+
+      # Swap is a margin for memory peaks, and never fails the job. It needs 36 GB
+      # free: 16 for the file and 20 left for the build. A self-hosted runner
+      # keeps files between jobs, so only hosted runners add it.
+      - name: Add swap
+        if: runner.environment == 'github-hosted'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          free_gb="$(df --output=avail -BG /mnt 2>/dev/null | tail -n 1 | tr -dc '0-9')"
+          if [ "${free_gb:-0}" -lt 36 ]; then
+            echo "::notice::No swap added: /mnt has ${free_gb:-0} GB free, fewer than 36."
+            exit 0
+          fi
+          sudo fallocate -l 16G /mnt/autoform-swapfile
+          sudo chmod 600 /mnt/autoform-swapfile
+          sudo mkswap /mnt/autoform-swapfile
+          sudo swapon /mnt/autoform-swapfile
+          free -m
+
+      # Lake builds each module outside the root package that a root module
+      # imports, from Mathlib's cache where it holds one, as `lake build` does in
+      # the compile job; packages' default targets would miss modules no package
+      # builds by default.
+      - name: Fetch the dependencies' builds
+        env:
+          LEAN_NUM_THREADS: "2"  # 16 GB hosted runner; raise on a larger runner
+        run: |
+          set -euo pipefail
+          lake exe cache get || echo "no Mathlib cache available; Lake builds what the root package imports"
+          lean_libdir="$(lean --print-libdir)"
+          listed="$(python3 -I .github/autoform_audit.py --dependencies "$AUTOFORM_ROOT_PACKAGE" \
+            "$RUNNER_TEMP/autoform-build/autoform-root-build.tgz" "$lean_libdir")"
+          read -r -a targets <<< "$listed"
+          if [ "${#targets[@]}" -gt 0 ]; then
+            lake build "${targets[@]}"
+          fi
+
+      # A pull request's audit skips the kernel replay of the root modules that
+      # main's record of its last full replay covers. The record comes from the
+      # audit job of a successful push or weekly run on main, uploaded after
+      # that job started, so neither the compile job nor a pull request wrote
+      # it. A lakefile.lean runs project code in this job too, so such a
+      # project replays in full and keeps no record.
+      - name: Find main's replay record
+        id: record
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          # Nothing an earlier step left there stands in for main's record.
+          rm -rf "$RUNNER_TEMP/autoform-replay-record"
+          if [ -e lakefile.lean ]; then
+            echo "the project's lakefile.lean runs here, so every root module is replayed"
+            exit 0
+          fi
+          runs="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/autoform-verify.yml/runs" \
+            -f branch=main -f status=success -f per_page=20 \
+            --jq '.workflow_runs[] | select((.event == "push" or .event == "schedule")
+              and .head_branch == "main" and .head_repository.full_name == "'"$GITHUB_REPOSITORY"'") | .id')" || runs=""
+          for run in $runs; do
+            started="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
+              --jq '[.jobs[] | select(.name == "build" and .conclusion == "success")][0].started_at // ""')" || started=""
+            created="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+              --jq '[.artifacts[] | select(.name == "autoform-replay-record" and (.expired | not))][0].created_at // ""')" \
+              || created=""
+            # ISO 8601 times in UTC compare as strings.
+            if [ -n "$started" ] && [ -n "$created" ] && [[ ! "$created" < "$started" ]]; then
+              echo "run-id=$run" >> "$GITHUB_OUTPUT"
+              echo "main's replay record: run $run"
+              exit 0
+            fi
+          done
+          echo "no replay record from main, so every root module is replayed"
+
+      - name: Receive main's replay record
+        id: received
+        if: steps.record.outputs.run-id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: autoform-replay-record
+          path: ${{ runner.temp }}/autoform-replay-record
+          run-id: ${{ steps.record.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Audit every root-package declaration
+        run: |
+          set -euo pipefail
+          # Only the record this step's probe prints goes up.
+          rm -rf "$RUNNER_TEMP/autoform-replay-record-out"
+          archive="$RUNNER_TEMP/autoform-build/autoform-root-build.tgz"
+          unpacked="$(mktemp -d "${RUNNER_TEMP:-/tmp}/autoform-root-build-XXXXXX")"
+          probe="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-axiom-probe.XXXXXX.lean")"
+          contract="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-assumptions.XXXXXX.json")"
+          errors="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-assumptions.XXXXXX.err")"
+          output="$(mktemp "${RUNNER_TEMP:-/tmp}/autoform-axiom-probe.XXXXXX.out")"
+          trap 'rm -rf "$unpacked"; rm -f "$probe" "$contract" "$errors" "$output"' EXIT
+          # roadmap/README.md may opt in to open statements (theorems whose proof
+          # is still sorry). Only then does the audit accept sorry, and only in
+          # the statements the Markdown declares open. Under either policy every
+          # article's lean: name must be a declaration the build compiled.
+          policy="$(python3 -I .github/autoform_audit.py --policy blueprint)"
+          autoform="git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
+          old_ref=""
+          if uvx --from "$autoform" autoform work assumptions --help > /dev/null 2> "$errors"; then
+            uvx --from "$autoform" autoform work assumptions blueprint --json > "$contract"
+          elif [ "$policy" != "allowed" ] && grep -Fq "invalid choice: 'assumptions'" "$errors"; then
+            # This AUTOFORM_REF predates `work assumptions`, so it cannot write
+            # the contract. Any other failure, such as a failed fetch, stops here.
+            echo "::warning::AUTOFORM_REF predates autoform work assumptions, so this audit cannot check that every lean: name was compiled. Move AUTOFORM_REF to a newer commit."
+            old_ref=1
+          else
+            cat "$errors" >&2
+            exit 1
+          fi
+          # Plain lean, so the probe's own imports are the toolchain's. The probe
+          # loads the root package from $unpacked and its dependencies from the
+          # search path Lake reports, which holds no build of the root package
+          # on this runner.
+          lean_path="$unpacked:$(lake env printenv LEAN_PATH)"
+          record="$RUNNER_TEMP/autoform-replay-record/record.json"
+          if [ "${GITHUB_EVENT_NAME:-}" != pull_request ] || [ "${RECORD_RECEIVED:-}" != success ] \
+            || [ -e lakefile.lean ] || [ ! -f "$record" ]; then
+            record=""
+          fi
+          # The helper checks the archive and writes only the root package's
+          # .olean files under $unpacked, each at its module's path, which the
+          # probe then loads. It digests them and what else the probe loads, for
+          # the probe to compare with main's record.
+          replay=(--replay "$lean_path" "$record")
+          if [ "$policy" = "allowed" ]; then
+            python3 -I .github/autoform_audit.py --unpack "$unpacked" "${replay[@]}" --open-statements "$contract" \
+              "$AUTOFORM_ROOT_PACKAGE" "$archive" "$probe"
+          elif [ -z "$old_ref" ]; then
+            python3 -I .github/autoform_audit.py --unpack "$unpacked" "${replay[@]}" --targets "$contract" \
+              "$AUTOFORM_ROOT_PACKAGE" "$archive" "$probe"
+          else
+            python3 -I .github/autoform_audit.py --unpack "$unpacked" "${replay[@]}" \
+              "$AUTOFORM_ROOT_PACKAGE" "$archive" "$probe"
+          fi
+          # A panic in the probe aborts it instead of continuing with a default value.
+          probe_command=(env AUTOFORM_AUDIT_LEAN_PATH="$lean_path" LEAN_ABORT_ON_PANIC=1 lean "$probe")
+          status=0
+          if [ "${RUNNER_ENVIRONMENT:-}" = "github-hosted" ]; then
+            # The kernel replay can fill the runner's memory. In a cgroup capped
+            # at the RAM less 2.5 GiB, lean swaps or is killed with a message,
+            # instead of starving the runner until GitHub reports it lost with
+            # no log. sudo drops the environment, so env sets it inside the cap.
+            cap_kb="$(( $(awk '/^MemTotal:/ { print $2 }' /proc/meminfo) - 2621440 ))"
+            sudo env "PATH=$PATH" "HOME=$HOME" systemd-run --scope --quiet \
+              -p "MemoryMax=${cap_kb}K" --uid="$(id -u)" --gid="$(id -g)" -- \
+              "${probe_command[@]}" | tee "$output" || status=$?
+          else
+            "${probe_command[@]}" | tee "$output" || status=$?
+          fi
+          if [ "$status" = 137 ] || [ "$status" = 143 ]; then
+            if [ -n "${cap_kb:-}" ]; then
+              echo "::error::lean was killed (exit $status) under the audit's memory cap of $(( cap_kb / 1024 )) MiB, the runner's RAM less 2.5 GiB. The kernel replay needs more memory than this runner has; run the job on a larger runner." >&2
+            else
+              echo "::error::lean was killed (exit $status), possibly for lack of memory." >&2
+            fi
+          fi
+          if [ "$status" != 0 ]; then
+            exit "$status"
+          fi
+          # Exit status 0 alone does not show that every check ran.
+          if ! tail -n 1 "$output" | grep -Eq '^kernel trust clean( except declared open statements)? \('; then
+            echo "the audit probe did not end with its success line" >&2
+            exit 1
+          fi
+          # Push and weekly runs replay every root module, so their record is one
+          # a later pull request may trust. The probe prints it just before its
+          # success line, after every line that carries project text.
+          event="${GITHUB_EVENT_NAME:-}"
+          if { [ "$event" = push ] || [ "$event" = schedule ]; } && [ ! -e lakefile.lean ] \
+            && line="$(tail -n 2 "$output" | sed -n 1p)" && [ "${line#replay record: }" != "$line" ]; then
+            mkdir -p "$RUNNER_TEMP/autoform-replay-record-out"
+            printf '%s\n' "${line#replay record: }" > "$RUNNER_TEMP/autoform-replay-record-out/record.json"
+          fi
+        env:
+          RECORD_RECEIVED: ${{ steps.received.outcome }}
+
+      # Thirty days: every push to main and the weekly run upload a new one.
+      - name: Keep the replay record for pull requests
+        if: github.event_name == 'push' || github.event_name == 'schedule'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: autoform-replay-record
+          path: ${{ runner.temp }}/autoform-replay-record-out/record.json
+          if-no-files-found: ignore
+          retention-days: 30
