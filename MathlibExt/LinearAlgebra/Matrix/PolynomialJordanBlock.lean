@@ -199,7 +199,8 @@ Source: P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. 
 **9** (2002), 32–41, [DOI](https://doi.org/10.13001/1081-3810.1071), §3, property (P2), p. 38,
 records that the $k$th nullity increment counts the zero-eigenvalue blocks of size at least $k$
 for a complex matrix. The polynomial block-size and nullity formulas over an arbitrary field are
-derived here. -/
+derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §4.3. -/
 public theorem jordanBlock_aeval_nullity_profile {m : ℕ} (hm : 0 < m) (a : K) (p : K[X])
     (hp : 0 < p.natDegree) :
     let J : End K (Fin m → K) := (jordanBlock m a).mulVecLin
