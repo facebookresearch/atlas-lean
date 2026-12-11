@@ -114,7 +114,7 @@ theorem IsMarkedEdgeCut.sum_cut_degrees {G C : SimpleGraph V} {root : V} {M : Fi
     ∑ v ∈ M, (below C.Adj v).card = C.edgeSet.ncard := by
   classical
   have parts : C.IsBipartiteWith (M : Set V) ((Mᶜ : Finset V) : Set V) := by
-    refine ⟨by simp, ?_⟩
+    refine ⟨Set.disjoint_left.mpr (fun _ ha hb => (mem_compl.mp hb) ha), ?_⟩
     intro u v a
     have e := h.2.2.2 u v a
     by_cases hv : v ∈ M
