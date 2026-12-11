@@ -31,8 +31,11 @@ variable {Γ Q : Type} [Inhabited Γ] [Inhabited Q]
 /-- **Control phases for the stack simulator.** Three labels load the input. An edit carries
 a pending write; a shift and its fetch carry the new source state and movement direction.
 
-Source: control encoding for Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6,
-Exercise 4, p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 4, p. 17 (PDF p. 118),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question asks for simulation of a standard machine using two protected stacks. These
+loading, editing and fetching labels for the TM0-to-FinTM2 compiler are defined here. -/
 inductive Label (Γ Q : Type) where
   | transfer | deposit | first
   | edit (q : Q) (a : Γ)
@@ -46,8 +49,11 @@ private abbrev C (Γ Q : Type) := TM2.Cfg (fun _ : Bool => Γ) (Label Γ Q) (Reg
 /-- **Dispatch from the scanned cell.** The pending label records the next tape action, or is
 absent precisely when the source table stops on the current register contents.
 
-Source: construction for Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6,
-Exercise 4, p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 4, p. 17 (PDF p. 118),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question asks for a two-stack simulator preserving acceptance and rejection. The register
+dispatch on a scanned symbol and the terminal-label convention are defined here. -/
 def ready (M : TM0.Machine Γ Q) (v : Q × Option Γ) : Option (Label Γ Q) :=
   (M v.1 (v.2.getD default)).map fun (q, cmd) => match cmd with
     | .write b => .edit q b
@@ -57,16 +63,22 @@ def ready (M : TM0.Machine Γ Q) (v : Q × Option Γ) : Option (Label Γ Q) :=
 /-- **Stack-free dispatch instruction.** Branch on the pending label using only the register,
 without peeking at or changing either stack.
 
-Source: construction for Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6,
-Exercise 4, p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 4, p. 17 (PDF p. 118),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a simulation with two protected stacks. This register-only instruction
+implementing dispatch in FinTM2 is defined here. -/
 def dispatch (M : TM0.Machine Γ Q) : TM2.Stmt (fun _ : Bool => Γ) (Label Γ Q) (Q × Option Γ) :=
   .branch (fun v => (ready M v).isSome) (.goto fun v => (ready M v).getD .transfer) .halt
 
 /-- **One primitive stack edit per label at most.** The loader reverses the supplied stack;
 subsequent labels either write a register or touch one stack top before the next jump or halt.
 
-Source: construction for Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6,
-Exercise 4, p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 4, p. 17 (PDF p. 118),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a two-stack simulation preserving verdicts. The organization into labels
+with at most one primitive stack edit is a property of the compiler defined here. -/
 def program (M : TM0.Machine Γ Q) : Label Γ Q →
     TM2.Stmt (fun _ : Bool => Γ) (Label Γ Q) (Q × Option Γ)
   | .transfer => .pop false (fun v x => (v.1, x))
