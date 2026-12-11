@@ -40,7 +40,10 @@ probability of a disagreement after each bit is independently flipped with proba
 namely $(1-\operatorname{Stab}_{1-2\delta}(f))/2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.1, Proposition 5.6, p. 115; §3.1, Proposition 3.3, p. 70. -/
+May 2021 edition, Proposition 5.6, p. 115, gives error at most three times the noise
+sensitivity at rate $0<\delta\le1/2$ and the degree bound $1/\delta$; Proposition 3.3, p. 70,
+gives the spectral tail estimate. The integer-floor formulation is proved here; §5.1, p. 113,
+fixes the positive tie convention. -/
 theorem exists_threshold_of_noiseSensitivity {n : ℕ} (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) {δ : ℝ} (hδ : 0 < δ) (hhalf : δ ≤ 1 / 2) :
     ∃ p : BoolCube n → ℝ, MultilinearDegreeLE n p ⌊1 / δ⌋₊ ∧
