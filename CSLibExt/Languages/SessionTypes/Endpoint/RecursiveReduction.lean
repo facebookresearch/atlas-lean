@@ -118,12 +118,8 @@ theorem recurring_step_preserved {n : Nat} {p q : Proc} (r : Role) (b : Name)
 all THREE phase kinds) in BOTH role orientations, at the exact self-loop interface. -/
 theorem phase_step_preserved {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
     (hf : EndpointFresh b) (i : Nat) :
-    HasType n (services r) (recurringInterface b r) (phase b (i + 1)) := by
-  obtain ⟨Ξ, ht, hc, he⟩ := (phase_typed r b hb hf i).subject_reduction
-    (recurring_balanced b r).compatible (phase_step b i)
-  rcases he with rfl | ha
-  · exact ht
-  · exact recurring_advance_identity ha ▸ ht
+    HasType n (services r) (recurringInterface b r) (phase b (i + 1)) :=
+  recurring_step_preserved r b (phase_typed r b hb hf i) (phase_step b i)
 
 /-- Every phase's ownership follows from the INITIAL pending typing and GENERAL
 finite runtime preservation, not repeated application of concrete phase typing. -/

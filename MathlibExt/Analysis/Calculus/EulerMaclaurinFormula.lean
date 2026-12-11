@@ -137,12 +137,14 @@ private lemma hasDerivWithinAt_iter (a b : ℤ) (f : ℝ → ℝ) (r q : ℕ) (c
   intro y hy
   exact ⟨hca.trans hy.1, hy.2.trans hcb⟩
 
-/-- Integrability of an iterated within-derivative on a unit subinterval. -/
-private lemma intervalIntegrable_iter (a b : ℤ) (f : ℝ → ℝ) (r q : ℕ) (c : ℤ)
+/-- For integers `a < b` and `c` with `a ≤ c` and `c + 1 ≤ b`, and naturals `q ≤ r`, if `f` is
+`C^r` on `[a, b]`, then the `q`-th iterated derivative of `f` within `[a, b]` is continuous on the
+unit interval `[c, c + 1]`. -/
+private lemma continuousOn_iter_uIcc (a b : ℤ) (f : ℝ → ℝ) (r q : ℕ) (c : ℤ)
     (hab : a < b) (hca : (a : ℝ) ≤ (c : ℝ)) (hcb : (c : ℝ) + 1 ≤ (b : ℝ))
     (hqr : q ≤ r) (hdf : ContDiffOn ℝ ((r : WithTop ℕ∞)) f (Set.Icc ((a : ℝ)) ((b : ℝ)))) :
-    IntervalIntegrable (iteratedDerivWithin q f (Set.Icc ((a : ℝ)) ((b : ℝ))))
-      MeasureTheory.volume (c : ℝ) ((c : ℝ) + 1) := by
+    ContinuousOn (iteratedDerivWithin q f (Set.Icc ((a : ℝ)) ((b : ℝ))))
+      (Set.uIcc (c : ℝ) ((c : ℝ) + 1)) := by
   have habr : (a : ℝ) < (b : ℝ) := Int.cast_lt.mpr hab
   have huniq : UniqueDiffOn ℝ (Set.Icc ((a : ℝ)) ((b : ℝ))) := uniqueDiffOn_Icc habr
   have hle : (q : WithTop ℕ∞) ≤ (r : WithTop ℕ∞) := by exact_mod_cast hqr
@@ -150,10 +152,16 @@ private lemma intervalIntegrable_iter (a b : ℤ) (f : ℝ → ℝ) (r q : ℕ) 
       (Set.Icc ((a : ℝ)) ((b : ℝ))) :=
     hdf.continuousOn_iteratedDerivWithin hle huniq
   have hcc : (c : ℝ) ≤ (c : ℝ) + 1 := le_add_of_nonneg_right zero_le_one
-  apply ContinuousOn.intervalIntegrable
   rw [Set.uIcc_of_le hcc]
-  intro y hy
-  exact (hcont y ⟨hca.trans hy.1, hy.2.trans hcb⟩).mono (Set.Icc_subset_Icc hca hcb)
+  exact hcont.mono (Set.Icc_subset_Icc hca hcb)
+
+/-- Integrability of an iterated within-derivative on a unit subinterval. -/
+private lemma intervalIntegrable_iter (a b : ℤ) (f : ℝ → ℝ) (r q : ℕ) (c : ℤ)
+    (hab : a < b) (hca : (a : ℝ) ≤ (c : ℝ)) (hcb : (c : ℝ) + 1 ≤ (b : ℝ))
+    (hqr : q ≤ r) (hdf : ContDiffOn ℝ ((r : WithTop ℕ∞)) f (Set.Icc ((a : ℝ)) ((b : ℝ)))) :
+    IntervalIntegrable (iteratedDerivWithin q f (Set.Icc ((a : ℝ)) ((b : ℝ))))
+      MeasureTheory.volume (c : ℝ) ((c : ℝ) + 1) :=
+  (continuousOn_iter_uIcc a b f r q c hab hca hcb hqr hdf).intervalIntegrable
 
 /-- One integration-by-parts step on a unit interval. -/
 private lemma ibp_step (a b : ℤ) (f : ℝ → ℝ) (r q : ℕ) (c : ℤ)
@@ -408,15 +416,8 @@ private lemma intervalIntegrable_remP (a b : ℤ) (f : ℝ → ℝ) (p r : ℕ) 
     have hK : ContinuousOn (emKernel c p) (Set.uIcc (c : ℝ) ((c : ℝ) + 1)) :=
       (emKernel_continuous c p).continuousOn
     have hg : ContinuousOn (iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))))
-        (Set.uIcc (c : ℝ) ((c : ℝ) + 1)) := by
-      have habr : (a : ℝ) < (b : ℝ) := Int.cast_lt.mpr hab
-      have huniq : UniqueDiffOn ℝ (Set.Icc ((a : ℝ)) ((b : ℝ))) := uniqueDiffOn_Icc habr
-      have hle : (p : WithTop ℕ∞) ≤ (r : WithTop ℕ∞) := by exact_mod_cast hpr
-      have hcont := hdf.continuousOn_iteratedDerivWithin hle huniq
-      have hcc : (c : ℝ) ≤ (c : ℝ) + 1 := le_add_of_nonneg_right zero_le_one
-      rw [Set.uIcc_of_le hcc]
-      intro y hy
-      exact (hcont y ⟨hca.trans hy.1, hy.2.trans hcb⟩).mono (Set.Icc_subset_Icc hca hcb)
+        (Set.uIcc (c : ℝ) ((c : ℝ) + 1)) :=
+      continuousOn_iter_uIcc a b f r p c hab hca hcb hpr hdf
     exact (hK.mul hg).intervalIntegrable
   have hKg' := hKg.const_mul (Nat.factorial p : ℝ)
   have hpc : (Nat.factorial p : ℝ) * (1 / (Nat.factorial p : ℝ)) = 1 :=
@@ -460,6 +461,35 @@ private lemma castF4 (a b : ℤ) (N : ℕ) (habN : a + ((((N : ℕ))) : ℤ) = b
     ((((a + ((((N : ℕ))) : ℤ)) : ℤ)) : ℝ) = (b : ℝ) := by
   rw [habN]
 
+/-- For integers `a`, `b` and a natural `N` with `a + N = b`, if `g` is interval integrable with
+respect to `volume` on each unit interval `[a + k, a + k + 1]` with `0 ≤ k < N`, then the integrals
+of `g` over `[a + k, a + k + 1]` for `0 ≤ k < N` sum to `∫ x in a..b, g x`. -/
+private lemma sum_unit_integrals (a b : ℤ) (N : ℕ) (habN : a + ((((N : ℕ))) : ℤ) = b)
+    (g : ℝ → ℝ)
+    (hg : ∀ k : ℕ, k < N → IntervalIntegrable g MeasureTheory.volume
+      ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ) ((((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1)) :
+    (∑ i ∈ Finset.range N,
+        (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..
+          ((((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1), g x))
+      = ∫ x in ((a : ℝ))..((b : ℝ)), g x := by
+  have hconv_sum : (∑ i ∈ Finset.range N,
+        (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..
+          ((((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1), g x))
+      = ∑ k ∈ Finset.range N,
+        (∫ x in ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)..
+          ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ), g x) :=
+    Finset.sum_congr rfl (fun k _ => by rw [castF2 a k])
+  rw [hconv_sum]
+  have hadj : (∑ k ∈ Finset.range N,
+        (∫ x in ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)..
+          ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ), g x))
+      = ∫ x in ((((a + ((((0 : ℕ))) : ℤ)) : ℤ)) : ℝ)..
+        ((((a + ((((N : ℕ))) : ℤ)) : ℤ)) : ℝ), g x :=
+    intervalIntegral.sum_integral_adjacent_intervals (fun k hk => by
+      rw [castF2 a k]
+      exact hg k hk)
+  rw [hadj, castF3 a, castF4 a b N habN]
+
 private lemma em_assembly (a b : ℤ) (p : ℕ) (f : ℝ → ℝ)
     (hab : a < b) (hp : 1 ≤ p)
     (hdf : ContDiffOn ℝ ((p : WithTop ℕ∞)) f (Set.Icc ((a : ℝ)) ((b : ℝ)))) :
@@ -477,13 +507,6 @@ private lemma em_assembly (a b : ℤ) (p : ℕ) (f : ℝ → ℝ)
     rw [h]
     omega⟩
   have hNpos : 1 ≤ N := by omega
-  have habR : (a : ℝ) < (b : ℝ) := Int.cast_lt.mpr hab
-  have huniq : UniqueDiffOn ℝ (Set.Icc ((a : ℝ)) ((b : ℝ))) := uniqueDiffOn_Icc habR
-  have hcontf : ContinuousOn f (Set.Icc ((a : ℝ)) ((b : ℝ))) := by
-    have h0 : ((0 : ℕ) : WithTop ℕ∞) ≤ ((p : ℕ) : WithTop ℕ∞) := by
-      exact_mod_cast Nat.zero_le p
-    have hc := hdf.continuousOn_iteratedDerivWithin (m := 0) h0 huniq
-    rwa [iteratedDerivWithin_zero] at hc
   have hNb : ((((N : ℕ))) : ℝ) = (b : ℝ) - (a : ℝ) := by
     have h2 := congrArg (fun z : ℤ => (z : ℝ)) habN
     rw [Int.cast_add, Int.cast_natCast] at h2
@@ -615,43 +638,15 @@ private lemma em_assembly (a b : ℤ) (p : ℕ) (f : ℝ → ℝ)
     apply Finset.sum_congr rfl
     intro m _
     rw [← castF2 a i]
-  have hint_piece_f : ∀ k : ℕ, k < N →
-      IntervalIntegrable f MeasureTheory.volume
-        ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ) ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ) := by
-    intro k hk
-    have h1 : ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ) ∈ (Set.Icc ((a : ℝ)) ((b : ℝ))) :=
-      hmem k (by omega)
-    have h2 : ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ) ∈ (Set.Icc ((a : ℝ)) ((b : ℝ))) :=
-      hmem (k + 1) (by omega)
-    have hle : ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ) ≤
-        ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ) := by
-      have hkk2 : a + ((((k : ℕ))) : ℤ) ≤ a + ((((k + 1 : ℕ))) : ℤ) := by omega
-      exact_mod_cast hkk2
-    have hsub : Set.uIcc ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)
-        ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ) ⊆ (Set.Icc ((a : ℝ)) ((b : ℝ))) := by
-      rw [Set.uIcc_of_le hle]
-      intro y hy
-      exact ⟨h1.1.trans hy.1, hy.2.trans h2.2⟩
-    exact (hcontf.mono hsub).intervalIntegrable
   have hINT : (∑ i ∈ Finset.range N,
         (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..
           ((((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1), f x))
       = ∫ x in ((a : ℝ))..((b : ℝ)), f x := by
-    have hconv_sum : (∑ i ∈ Finset.range N,
-          (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-            ((((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1), f x))
-        = ∑ k ∈ Finset.range N,
-          (∫ x in ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-            ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ), f x) :=
-      Finset.sum_congr rfl (fun k _ => by rw [castF2 a k])
-    rw [hconv_sum]
-    have hadj : (∑ k ∈ Finset.range N,
-          (∫ x in ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-            ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ), f x))
-        = ∫ x in ((((a + ((((0 : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-          ((((a + ((((N : ℕ))) : ℤ)) : ℤ)) : ℝ), f x :=
-      intervalIntegral.sum_integral_adjacent_intervals (fun k hk => hint_piece_f k hk)
-    rw [hadj, castF3 a, castF4 a b N habN]
+    refine sum_unit_integrals a b N habN f (fun k hk => ?_)
+    have hcont := continuousOn_iter_uIcc a b f p 0 (a + ((((k : ℕ))) : ℤ)) hab
+      (hF5 k hk.le) (hF6 k hk) (Nat.zero_le p) hdf
+    rw [iteratedDerivWithin_zero] at hcont
+    exact hcont.intervalIntegrable
   have htel : ∀ m : ℕ, (∑ i ∈ Finset.range N,
         (iteratedDerivWithin (m - 1) f (Set.Icc ((a : ℝ)) ((b : ℝ)))
           ((((a + ((((i + 1 : ℕ))) : ℤ)) : ℤ)) : ℝ) -
@@ -737,17 +732,6 @@ private lemma em_assembly (a b : ℤ) (p : ℕ) (f : ℝ → ℝ)
           iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x)) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl (fun i hi => hpiece i hi)
-  have hintP : ∀ k : ℕ, k < N → IntervalIntegrable
-      (fun x => bernoulliFun p (Int.fract x) *
-        iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x)
-      MeasureTheory.volume ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)
-      ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ) := by
-    intro k hk
-    have e : ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ) =
-        ((((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1) := castF2 a k
-    rw [e]
-    exact intervalIntegrable_remP a b f p p (a + ((((k : ℕ))) : ℤ)) hab
-      (hF5 k (by omega)) (hF6 k hk) (le_refl p) hdf
   have hadjP : (∑ i ∈ Finset.range N,
         (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..
           ((((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1),
@@ -755,29 +739,12 @@ private lemma em_assembly (a b : ℤ) (p : ℕ) (f : ℝ → ℝ)
           iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x))
       = ∫ x in ((a : ℝ))..((b : ℝ)),
         bernoulliFun p (Int.fract x) *
-          iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x := by
-    have hconv : (∑ i ∈ Finset.range N,
-          (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-            ((((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)) + 1),
-          bernoulliFun p (Int.fract x) *
-            iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x))
-        = ∑ k ∈ Finset.range N,
-          (∫ x in ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-            ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ),
-          bernoulliFun p (Int.fract x) *
-            iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x) :=
-      Finset.sum_congr rfl (fun k _ => by rw [castF2 a k])
-    rw [hconv]
-    have hadj2 : (∑ k ∈ Finset.range N,
-          (∫ x in ((((a + ((((k : ℕ))) : ℤ)) : ℤ)) : ℝ)..
-            ((((a + (((((k + 1) : ℕ))) : ℤ)) : ℤ)) : ℝ),
-          bernoulliFun p (Int.fract x) *
-            iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x))
-        = ∫ x in ((((a + ((((0 : ℕ))) : ℤ)) : ℤ)) : ℝ)..((((a + ((((N : ℕ))) : ℤ)) : ℤ)) : ℝ),
-          bernoulliFun p (Int.fract x) *
-            iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x :=
-      intervalIntegral.sum_integral_adjacent_intervals (fun k hk => hintP k hk)
-    rw [hadj2, castF3 a, castF4 a b N habN]
+          iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x :=
+    sum_unit_integrals a b N habN
+      (fun x => bernoulliFun p (Int.fract x) *
+        iteratedDerivWithin p f (Set.Icc ((a : ℝ)) ((b : ℝ))) x)
+      (fun k hk => intervalIntegrable_remP a b f p p (a + ((((k : ℕ))) : ℤ)) hab
+        (hF5 k hk.le) (hF6 k hk) (le_refl p) hdf)
   have hREM : (∑ i ∈ Finset.range N,
         ((-1 : ℝ) ^ (p + 1) *
         (∫ x in ((((a + ((((i : ℕ))) : ℤ)) : ℤ)) : ℝ)..

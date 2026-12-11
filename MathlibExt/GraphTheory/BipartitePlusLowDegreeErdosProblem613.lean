@@ -28,6 +28,10 @@ monochromatic edges must all be in the other graph.
   https://pikhurko.github.io/E/Pikhurko01c.pdf
 * Terence Tao independently formalized the edge-colouring argument for the same witness:
   https://www.erdosproblems.com/forum/thread/613#post-1678.
+
+Source: T. F. Bloom, Erdős Problems, Problem #613, https://www.erdosproblems.com/613 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006951 (`EP-613`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section

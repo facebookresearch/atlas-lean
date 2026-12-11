@@ -23,3 +23,5 @@ Combinatorics of trees and networks: phylogenetic diversity and tree shape and b
 - [Tree-metrizable HGT networks](tree-metrizable-hgt-networks/README.md)
 - [Universal tree sets and split incompatibility](universal-tree-sets-and-split-incompatibility/README.md)
 - [Yule variances of tree balance indices](yule-variances-of-tree-balance-indices/README.md)
+- [Quadratic Colless index](quadratic-colless-index-2.md)
+- [Caterpillar](is-caterpillar.md)
