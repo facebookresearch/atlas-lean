@@ -10,6 +10,6 @@ None. The discrete-time Markov graph process is defined explicitly by the transi
 
 ## Sources
 
-- A.-L. Barabási and R. Albert, ["Emergence of scaling in random networks"](https://doi.org/10.1126/science.286.5439.509), *Science* 286 (1999), no. 5439, 509–512.
-- B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, ["The degree sequence of a scale-free random graph process"](https://doi.org/10.1002/rsa.1009), *Random Structures & Algorithms* 18 (2001), no. 3, 279–290, Section 2.
-- R. van der Hofstad, [*Random Graphs and Complex Networks, Volume 1*](https://doi.org/10.1017/9781316779422), Cambridge University Press, 2017, Chapter 8, Section 8.2.
+- A.-L. Barabási and R. Albert, ["Emergence of scaling in random networks"](https://doi.org/10.1126/science.286.5439.509), *Science* 286 (1999), no. 5439, 509–512. This is the informal preferential-attachment model; the precise formulation above is not stated there.
+- B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, ["The degree sequence of a scale-free random graph process"](https://doi.org/10.1002/rsa.1009), *Random Structures & Algorithms* 18 (2001), no. 3, 279–290, Section 2. [Equation (1) and the following paragraph, p. 3](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10) give the sequential degree-proportional rule, outward half-edge, and starting vertex with loops.
+- R. van der Hofstad, [*Random Graphs and Complex Networks, Volume 1*](https://doi.org/10.1017/9781316779422), Cambridge University Press, 2017, Chapter 8, Section 8.2. See Eq. (8.2.1), with $\delta=0$.
