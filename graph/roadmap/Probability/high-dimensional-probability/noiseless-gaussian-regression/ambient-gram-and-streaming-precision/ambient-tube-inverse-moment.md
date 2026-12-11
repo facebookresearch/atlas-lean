@@ -21,6 +21,9 @@ Here the inverse is in the extended nonnegative reals; at zero its value is $+\i
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md)
 
 ## Proof depends on
 

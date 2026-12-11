@@ -11,6 +11,7 @@ Then $\|w_j\|=\operatorname{dist}(x_j,L_j)$, where distance is the infimum over 
 ## Depends on
 
 - [Finite dimensionality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

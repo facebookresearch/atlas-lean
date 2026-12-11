@@ -1,6 +1,6 @@
 # Angular and chord success bounds for a finite Gaussian stream
 
-Let the memory $M$ and horizon $T$ be nonnegative integers. Use a seeded learner with $2^M$ states, exact labels from fresh independent standard Gaussian rows, unit output and early stopping through horizon $T$. The seed has an arbitrary probability law, independent of the prior signal and rows. At initialization and at each step the learner draws a stop bit and a state, with transitions depending only on the seed-selected rule, current state, time and current row/label pair. The conditional unit-output law depends only on the seed-selected rule, terminal time and terminal state. For the specified prior the policy is admissible: for almost every seed each transition atom is almost everywhere measurable for Gaussian row law times Lebesgue label measure, and for every measurable signal/output test in $[0,1]$ the recursively averaged test is almost everywhere measurable for the prior times the seed–row product. The success quantities are integrals of the recursively averaged test under that product, using the nonnegative lower integral. For $S_{\rm ang}$ the test is $\arccos\langle s,v\rangle\le\varepsilon$; for $S_{\rm chord}$ it is $\|s-v\|\le\varepsilon$. Write $b(T,q)=\lceil T/q\rceil$ for positive integer block width $q$.
+Let the memory $M$ and horizon $T$ be nonnegative integers. Use a seeded learner with $2^M$ states, exact labels from fresh independent standard Gaussian rows, unit output and early stopping through horizon $T$. The seed has an arbitrary probability law, independent of the prior signal and rows. At initialization and at each step the learner draws a stop bit and a state, with transitions depending only on the seed-selected rule, current state, time and current row/label pair. The conditional unit-output law depends only on the seed-selected rule, terminal time and terminal state. For the specified prior the policy is admissible: for almost every seed each transition atom is almost everywhere measurable for Gaussian row law times Lebesgue label measure, and for every measurable signal/output test in $[0,1]$ the recursively averaged test is almost everywhere measurable for the prior times the seed–row product. Here almost-everywhere measurability means agreeing almost everywhere with a measurable function under the specified measure. The success quantities are integrals of the recursively averaged test under that product, using the nonnegative lower integral. For $S_{\rm ang}$ the test is $\arccos\langle s,v\rangle\le\varepsilon$; for $S_{\rm chord}$ it is $\|s-v\|\le\varepsilon$. Write $b(T,q)=\lceil T/q\rceil$ for positive integer block width $q$.
 
 Take the uniform sphere prior, $d\ge16$, $p=\lfloor d/8\rfloor$, and $0<\varepsilon\le1/10$. There are absolute constants $C,C_0\ge1$ such that, writing $b=b(T,p)$,
 
@@ -22,6 +22,10 @@ The angular event is contained in the chord event at the same tolerance.
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Angular error](../angular-error.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 

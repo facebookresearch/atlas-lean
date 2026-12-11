@@ -1,13 +1,13 @@
 # Dimension-scale bounds for the inverse Gram coefficients
 
-Let $d\ge16$, $p=\lfloor d/8\rfloor$, $1\le m\le p$ and $(d-1)/2\le\beta\le d/2$. Set $J_j=1+3^j2^\beta m/(\beta-j-m)$. There is a universal $C\ge1$ such that for every $0\le j\le p-2$,
+Let $d,m\in\mathbb N$ with $d\ge16$, put $p=\lfloor d/8\rfloor\in\mathbb N$, and assume $1\le m\le p$. Fix $\beta\in\mathbb R$ with $(d-1)/2\le\beta\le d/2$. Set $J_j=1+3^j2^\beta m/(\beta-j-m)$. There is a universal real $C\ge1$ such that for every natural $j$ with $0\le j\le p-2$,
 
 $$
 \frac d4+\frac32\le\frac{d-1}{2}-2p+2\le\beta-j-m,
 \qquad J_j\le C^d.
 $$
 
-With the same $C$, for all $H,R>0$ the bound on the right of the inverse Gram-volume estimate satisfies
+With the same $C$, for all real $H,R>0$ the bound on the right of the inverse Gram-volume estimate satisfies
 
 $$
 H^pR^{\beta p-m(p-1)}\prod_{j=0}^{p-2}J_j

@@ -24,12 +24,18 @@ The power of the inverse on the left is computed in the reals (with $0^{-1}=0$) 
 - [Leibniz formula for the matrix determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 
 ## Proof depends on
 
 - [Inverse-distance moment from ambient ball growth](ambient-tube-inverse-moment.md)
 - [Square root of the Gram determinant as a product of residual lengths](affine-gram-factorization.md)
 - [A translated Gram–Schmidt residual equals an affine distance](gram-schmidt-affine-distance.md)
+
+## Expansion
+
+State the anchored replica bound and almost-everywhere independence of the translated differences before averaging the anchor. Record the lower-integral identity from the product of the anchor measure with the finite product of replica measures to the iterated integral, and the total-mass bound used for the anchor. These are the `replica_integral_exact`, `ae_joint_replica_independent`, and `joint_replica_integral_exact` steps in `AmbientGram.lean`, lines 380–444 and 454–520. Neither swapping two iterated integrals nor a Bochner product formula states this nonnegative identity.
 
 ## Sources
 

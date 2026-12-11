@@ -14,10 +14,16 @@ Both real upper bounds are embedded in the extended nonnegative reals. The balls
 - [Finite dimensionality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md)
 
 ## Proof depends on
 
 - [Volumetric covering bound for Euclidean balls](../../../../Analysis/banach-spaces/geometry-of-banach-spaces/metric-and-nonlinear-geometry/euclidean-ball-net.md)
+
+## Expansion
+
+State the affine projected-net cover of the tube inside the support ball by closed balls of radius $2t$ with at most $(3R/t)^j$ centers. Include contraction of the orthogonal projection to the direction space and the affine translation and distance-to-projection identities. This is the `affine_tube_cover_radius` input in `AmbientGram.lean`, lines 174–223 and 245–257, not just a volumetric net of a Euclidean ball.
 
 ## Sources
 

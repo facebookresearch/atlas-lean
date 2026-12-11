@@ -15,7 +15,7 @@ $$
 
 The projected support is $E_{z,R}=\{(A,y):\exists v\in\mathbb R^d,\ \|v\|\le R,\ y=Az+Av\}$.
 
-For every Borel $U$ of finite $\nu$-mass, $\eta(U)\le B\nu(U)^{1-1/p}$, and $\eta\ll\nu$. On the sigma-algebra of $\nu$-null-measurable sets there is a measure $\eta_c$ agreeing with $\eta$ on every such set (where $\eta(U)$ uses the original measure's outer measure on arbitrary sets). It satisfies
+For every Borel $U$ of finite $\nu$-mass, $\eta(U)\le B\nu(U)^{1-1/p}$, and $\eta\ll\nu$. Call a set $\nu$-null-measurable if it agrees with a Borel set up to a $\nu$-null symmetric difference. On this completed sigma-algebra there is a measure $\eta_c$ agreeing with $\eta$ on every such set (where $\eta(U)$ uses the original measure's outer measure on arbitrary sets). It satisfies
 
 $$
 \eta_c(U)\le B\bigl[\nu^{\rm completion}(U)\bigr]^{1-1/p}
@@ -37,6 +37,9 @@ as an extended nonnegative inequality, allowing an infinite integral on the righ
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Law of a random element](../../../foundations/probability-measures/probability-measure-map.md)
 
 ## Proof depends on
 
