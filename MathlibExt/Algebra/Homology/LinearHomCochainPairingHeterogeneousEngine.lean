@@ -73,6 +73,7 @@ lemma heterogeneousLinearHomPairingDesc_left_unit
     linearYonedaPairingDescOfEq (ModuleCat.{u} R) μ 0 q q (Nat.zero_add q)
         (linearHomCochainUnitOfCounit R Kᵤ ε U e) φ ≫ a =
       (ε ▷ K).f q ≫ (λ_ K).hom.f q ≫ φ := by
+  dsimp only [linearHomCochainUnitOfCounit]
   apply mapBifunctor.hom_ext
   intro i j h
   rw [ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
@@ -101,7 +102,6 @@ lemma heterogeneousLinearHomPairingDesc_left_unit
     simp only [curriedTensor_obj_obj, curriedTensor_map_app, id_f,
       curriedTensor_obj_map, whiskerLeft_id, Category.id_comp]
     slice_rhs 2 3 => erw [hunitor]
-    rw [linearHomCochainUnitOfCounit]
     rw [MonoidalCategory.tensorHom_def_assoc]
     rw [MonoidalCategory.comp_whiskerRight_assoc,
       MonoidalCategory.comp_whiskerRight_assoc]
@@ -137,10 +137,14 @@ lemma linearHomCochainPair_left_unit_apply
       (c ≫ Δ).f (0 + q) ≫
         linearHomPairingDesc R μ 0 q
           (linearHomCochainUnitOfCounit R Kᵤ ε U e) φ ≫ a = φ
+  dsimp only [linearHomPairingDesc, linearHomCochainUnitOfCounit]
   rw [XIsoOfEq_comp_linearYonedaPairingDesc_assoc (ModuleCat.{u} R)
     (c ≫ Δ) μ 0 q q (Nat.zero_add q).symm
-    (linearHomCochainUnitOfCounit R Kᵤ ε U e) φ]
-  rw [heterogeneousLinearHomPairingDesc_left_unit R ε e μ a hμ q φ]
+    (ε.f 0 ≫ (singleObjXSelf (ComplexShape.down ℕ) 0
+      (𝟙_ (ModuleCat.{u} R))).hom ≫ e) φ]
+  have hunit := heterogeneousLinearHomPairingDesc_left_unit R ε e μ a hμ q φ
+  dsimp only [linearHomCochainUnitOfCounit] at hunit
+  rw [hunit]
   change c.f q ≫ Δ.f q ≫ (ε ▷ K).f q ≫ (λ_ K).hom.f q ≫ φ = φ
   have hΔq := congrArg (fun f => f.f q) hΔ
   dsimp only [HomologicalComplex.comp_f] at hΔq
@@ -157,6 +161,7 @@ lemma heterogeneousLinearHomPairingDesc_right_unit
     linearYonedaPairingDescOfEq (ModuleCat.{u} R) μ p 0 p (Nat.add_zero p) φ
         (linearHomCochainUnitOfCounit R Kᵤ ε U e) ≫ a =
       (K ◁ ε).f p ≫ (ρ_ K).hom.f p ≫ φ := by
+  dsimp only [linearHomCochainUnitOfCounit]
   apply mapBifunctor.hom_ext
   intro i j h
   rw [ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
@@ -188,7 +193,6 @@ lemma heterogeneousLinearHomPairingDesc_right_unit
     simp only [curriedTensor_obj_obj, curriedTensor_map_app, id_f,
       curriedTensor_obj_map, id_whiskerRight, Category.id_comp]
     slice_rhs 2 3 => erw [hunitor]
-    rw [linearHomCochainUnitOfCounit]
     rw [MonoidalCategory.tensorHom_def_assoc]
     rw [MonoidalCategory.whiskerLeft_comp_assoc,
       MonoidalCategory.whiskerLeft_comp_assoc]
@@ -227,9 +231,12 @@ lemma linearHomCochainPair_right_unit_apply
     linearYonedaCochainComparison_f_apply]
   change c.f p ≫ Δ.f p ≫ linearHomPairingDesc R μ p 0 φ
       (linearHomCochainUnitOfCounit R Kᵤ ε U e) ≫ a = φ
+  dsimp only [linearHomCochainUnitOfCounit]
   rw [linearHomPairingDesc_eq_generic]
   simp only [Nat.add_zero]
-  rw [heterogeneousLinearHomPairingDesc_right_unit R ε e μ a hμ p φ]
+  have hunit := heterogeneousLinearHomPairingDesc_right_unit R ε e μ a hμ p φ
+  dsimp only [linearHomCochainUnitOfCounit] at hunit
+  rw [hunit]
   have hΔp := congrArg (fun f => f.f p) hΔ
   dsimp only [HomologicalComplex.comp_f] at hΔp
   simpa only [Category.assoc, id_f, Category.id_comp] using

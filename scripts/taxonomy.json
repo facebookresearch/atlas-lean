@@ -25965,6 +25965,7 @@
   "WantedExt/Biology/HotSubnetworksWanted": {"to": "Biology/cancer-genomics", "title": "Saturation power for cancer gene discovery"},
   "WantedExt/Biology/HubAndCitiesSIRSReproductionNumberWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HumanSuperficialNephronWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Nephron and tubular transport"},
+  "WantedExt/Biology/IBDPseudolikelihoodWanted": {"to": "Biology/epidemiology/parasite-relatedness-and-genomic-epidemiology", "title": "Genealogical relatedness of malaria parasites"},
   "WantedExt/Biology/IClusterWanted": {"to": "Biology/cancer-genomics", "title": "Saturation power for cancer gene discovery"},
   "WantedExt/Biology/IdenticalConditionBatchWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/ImperfectTestingQuarantineWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation matrix and the basic reproduction number"},
