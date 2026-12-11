@@ -43,7 +43,7 @@ theorem levins_two_one_isEquivalent : levins 2 1 (1 / 2) ~[atTop] fun t => 1 / �
     (fun _ => le_rfl) (fun _ => by norm_num)
     (isSolution_levins (c := 2) (e := 1) (p₀ := 1 / 2) two_pos.le (by norm_num)).hasDerivAt
     (by simp [levins_zero])
-  refine (h.2.1 ?_).2
+  refine (h.2.1 ?_).2.1
   have : upperBohl (fun t => (fun _ => (1 : ℝ)) t - (fun _ => (2 : ℝ)) t) = 1 - 2 :=
     (dichotomySpectrum_const _).2.1
   rw [this]

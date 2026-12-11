@@ -27,17 +27,17 @@ import Mathlib.Tactic.Positivity
 /-! # The Levins model with time-varying colonization and extinction
 
 The Levins patch-occupancy model of `Domains.Biology.Ecology.LevinsMetapopulation`, whose right-hand
-side `balance` it reuses, with rates that change in time: the fraction $p(t)$ of occupied patches follows
-$p' = c(t) p (1 - p) - e(t) p$ with a colonization rate $c$ and an extinction rate $e$ (Robledo and
-Bustamante). The difference $\mathcal D = e - c$ of the two forces drives the linear equation
-$x' = \mathcal D(t) x$, with transition function
+side `balance` it reuses, with rates that change in time: the fraction $p(t)$ of occupied patches
+follows $p' = c(t) p (1 - p) - e(t) p$ with a colonization rate $c$ and an extinction rate $e$
+(Robledo and Bustamante). The difference $\mathcal D = e - c$ of the two forces drives the linear
+equation $x' = \mathcal D(t) x$, with transition function
 $\Phi(t, s) = \exp\bigl(\int_s^t \mathcal D(r)\,dr\bigr)$, and its lower and upper Bohl exponents
 $\beta^\mp(\mathcal D)$, the lower and upper limits of the averages
 $\frac{1}{t - s} \int_s^t \mathcal D(r)\,dr$ as $t - s \to \infty$ (`lowerBohl`, `upperBohl`), are
 the ends of its exponential dichotomy spectrum (`dichotomySpectrum`). For $p(0) > 0$ the
-substitution $u = 1/p$ turns the Levins equation into $u' = \mathcal D(t) u + c(t)$, whose
-solution gives $p$ in closed form, and the position of $0$ relative to the spectrum decides whether
-the metapopulation persists or goes extinct.
+substitution $u = 1/p$ turns the Levins equation into $u' = \mathcal D(t) u + c(t)$, whose solution
+gives $p$ in closed form, and the position of $0$ relative to the spectrum decides whether the
+metapopulation persists or goes extinct.
 
 ## Main results
 
@@ -48,7 +48,8 @@ the metapopulation persists or goes extinct.
   $|e| \le B$, every solution with $p(0) > 0$ is
   $p(t) = 1 / \bigl(\Phi(t, 0)/p(0) + \int_0^t \Phi(t, s) c(s)\,ds\bigr)$; if
   $\beta^+(\mathcal D) < 0$ it is asymptotically equivalent to
-  $\bigl(\int_0^t \Phi(t, s) c(s)\,ds\bigr)^{-1}$, with an exponentially small error in $1/p$; if
+  $\bigl(\int_0^t \Phi(t, s) c(s)\,ds\bigr)^{-1}$, with an exponentially small error in $1/p$ and
+  a difference that tends to $0$; if
   $\beta^-(\mathcal D) > 0$ it decays exponentially; and if
   $0 \in [\beta^-(\mathcal D), \beta^+(\mathcal D)]$ its lower limit is $0$.
 
@@ -644,17 +645,18 @@ and let $\beta^-(\mathcal D)$ and $\beta^+(\mathcal D)$ be the lower and upper l
 $\frac{1}{t - s} \int_s^t \mathcal D(r)\,dr$ over the pairs $0 \le s < t$ as $t - s \to \infty$.
 Then:
 
-* for every $t \ge 0$, $p(t) = 1 / \bigl(\Phi(t, 0)/p(0) + I(t)\bigr)$; * if
-$\beta^+(\mathcal D) < 0$, there are $K, \alpha > 0$ with $|1/p(t) - I(t)| \le K e^{-\alpha t}$ for
-all $t \ge 0$, and $p(t)$ is asymptotically equivalent to $1/I(t)$ as $t \to \infty$; * if
-$\beta^-(\mathcal D) > 0$, there are $L \ge 1$ and $\eta > 0$ with $p(t) \le L e^{-\eta t}$ for all
-$t \ge 0$; * if $0 \in [\beta^-(\mathcal D), \beta^+(\mathcal D)]$, then
-$\liminf_{t \to \infty} p(t) = 0$.
+- for every $t \ge 0$, $p(t) = 1 / \bigl(\Phi(t, 0)/p(0) + I(t)\bigr)$;
+- if $\beta^+(\mathcal D) < 0$, there are $K, \alpha > 0$ with
+  $|1/p(t) - I(t)| \le K e^{-\alpha t}$ for all $t \ge 0$, $p(t)$ is asymptotically equivalent to
+  $1/I(t)$ as $t \to \infty$, and $p(t) - 1/I(t) \to 0$ as $t \to \infty$;
+- if $\beta^-(\mathcal D) > 0$, there are $L \ge 1$ and $\eta > 0$ with $p(t) \le L e^{-\eta t}$
+  for all $t \ge 0$;
+- if $0 \in [\beta^-(\mathcal D), \beta^+(\mathcal D)]$, then $\liminf_{t \to \infty} p(t) = 0$.
 
 Source: G. Robledo and R. Bustamante, "Generalizing the Levins metapopulation model to time varying
-colonization and extinction rates", arXiv:2504.20396v1 (2025), Appendix A, Theorem 1, and Appendix
-B, Theorem 2, stated there for bounded, continuous and positive rates, the second without the bound
-$c \ge c_* > 0$; the proofs are derived here. -/
+colonization and extinction rates", arXiv:2504.20396v1 (2025), Appendix A, Theorem 1, and
+Appendix B, Theorem 2, stated there for bounded, continuous and positive rates, the second without
+the bound $c \ge c_* > 0$; the proofs are derived here. -/
 theorem solution_formula_and_trichotomy {B cs : ℝ} (hc : Continuous c) (he : Continuous e)
     (hcs : 0 < cs) (hcl : ∀ t, cs ≤ c t) (hcu : ∀ t, c t ≤ B) (heb : ∀ t, |e t| ≤ B)
     (hp : ∀ t, 0 ≤ t → HasDerivAt p (balance (c t) (e t) (p t)) t) (hp0 : 0 < p 0) :
@@ -663,7 +665,7 @@ theorem solution_formula_and_trichotomy {B cs : ℝ} (hc : Continuous c) (he : C
     (∀ t, 0 ≤ t → p t = 1 / (exp (∫ r in (0 : ℝ)..t, D r) / p 0 + I t)) ∧
     (upperBohl D < 0 →
       (∃ K > 0, ∃ α > 0, ∀ t, 0 ≤ t → |1 / p t - I t| ≤ K * exp (-(α * t))) ∧
-        p ~[atTop] fun t => 1 / I t) ∧
+        (p ~[atTop] fun t => 1 / I t) ∧ Tendsto (fun t => p t - 1 / I t) atTop (𝓝 0)) ∧
     (0 < lowerBohl D → ∃ L ≥ 1, ∃ η > 0, ∀ t, 0 ≤ t → p t ≤ L * exp (-(η * t))) ∧
     (0 ∈ Icc (lowerBohl D) (upperBohl D) → liminf p atTop = 0) := by
   intro D I
@@ -717,37 +719,72 @@ theorem solution_formula_and_trichotomy {B cs : ℝ} (hc : Continuous c) (he : C
       simp only [intervalIntegral.integral_const, smul_eq_mul, sub_sub_cancel, one_mul] at h2
       linarith
     have hm0 : 0 < cs * exp (-(2 * B)) := by positivity
-    apply isEquivalent_of_tendsto_one
-    -- `p t * I t - 1` is at most `K / p 0 * exp (-(α t)) / (cs exp (-(2 B)))` in absolute value
-    have hlim :
-        Tendsto (fun t => K / p 0 * exp (-(α * t)) / (cs * exp (-(2 * B)))) atTop (𝓝 0) := by
-      have : Tendsto (fun t => exp (-(α * t))) atTop (𝓝 0) :=
-        tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hα))
-      simpa using (this.const_mul (K / p 0)).div_const (cs * exp (-(2 * B)))
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hlim
-    filter_upwards [eventually_ge_atTop 1] with t ht
-    have ht0 : (0 : ℝ) ≤ t := by linarith
-    have hIt := hIlow t ht
-    have hIpos : 0 < I t := lt_of_lt_of_le hm0 hIt
-    have hpt := hpos t ht0
-    have he1 := herr t ht0
-    simp only [Pi.div_apply, Real.norm_eq_abs]
-    have hsplit : p t / (1 / I t) - 1 = -(p t) * (1 / p t - I t) := by
-      field_simp
-      ring
-    rw [hsplit, abs_mul, abs_neg, abs_of_pos hpt]
-    -- `p t ≤ 1 / I t ≤ 1 / (cs exp (-(2 B)))`
-    have hpI : p t ≤ 1 / (cs * exp (-(2 * B))) := by
-      have hΦ0 := mul_pos (exp_pos (∫ r in (0 : ℝ)..t, D r)) (inv_pos.2 hp0)
-      have h1 : I t ≤ (p t)⁻¹ := by rw [hinv t ht0]; linarith
-      have h2 : cs * exp (-(2 * B)) ≤ (p t)⁻¹ := le_trans hIt h1
-      rw [le_div_iff₀ hm0]
-      calc p t * (cs * exp (-(2 * B))) ≤ p t * (p t)⁻¹ := mul_le_mul_of_nonneg_left h2 hpt.le
-        _ = 1 := mul_inv_cancel₀ hpt.ne'
-    calc p t * |1 / p t - I t| ≤ 1 / (cs * exp (-(2 * B))) * (K / p 0 * exp (-(α * t))) :=
-          mul_le_mul hpI he1 (abs_nonneg _) (by positivity)
-      _ = K / p 0 * exp (-(α * t)) / (cs * exp (-(2 * B))) := by ring
+    refine ⟨?_, ?_⟩
+    · apply isEquivalent_of_tendsto_one
+      -- `p t * I t - 1` is at most `K / p 0 * exp (-(α t)) / (cs exp (-(2 B)))` in absolute value
+      have hlim :
+          Tendsto (fun t => K / p 0 * exp (-(α * t)) / (cs * exp (-(2 * B)))) atTop (𝓝 0) := by
+        have : Tendsto (fun t => exp (-(α * t))) atTop (𝓝 0) :=
+          tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hα))
+        simpa using (this.const_mul (K / p 0)).div_const (cs * exp (-(2 * B)))
+      rw [tendsto_iff_norm_sub_tendsto_zero]
+      refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hlim
+      filter_upwards [eventually_ge_atTop 1] with t ht
+      have ht0 : (0 : ℝ) ≤ t := by linarith
+      have hIt := hIlow t ht
+      have hIpos : 0 < I t := lt_of_lt_of_le hm0 hIt
+      have hpt := hpos t ht0
+      have he1 := herr t ht0
+      simp only [Pi.div_apply, Real.norm_eq_abs]
+      have hsplit : p t / (1 / I t) - 1 = -(p t) * (1 / p t - I t) := by
+        field_simp
+        ring
+      rw [hsplit, abs_mul, abs_neg, abs_of_pos hpt]
+      -- `p t ≤ 1 / I t ≤ 1 / (cs exp (-(2 B)))`
+      have hpI : p t ≤ 1 / (cs * exp (-(2 * B))) := by
+        have hΦ0 := mul_pos (exp_pos (∫ r in (0 : ℝ)..t, D r)) (inv_pos.2 hp0)
+        have h1 : I t ≤ (p t)⁻¹ := by rw [hinv t ht0]; linarith
+        have h2 : cs * exp (-(2 * B)) ≤ (p t)⁻¹ := le_trans hIt h1
+        rw [le_div_iff₀ hm0]
+        calc p t * (cs * exp (-(2 * B))) ≤ p t * (p t)⁻¹ := mul_le_mul_of_nonneg_left h2 hpt.le
+          _ = 1 := mul_inv_cancel₀ hpt.ne'
+      calc p t * |1 / p t - I t| ≤ 1 / (cs * exp (-(2 * B))) * (K / p 0 * exp (-(α * t))) :=
+            mul_le_mul hpI he1 (abs_nonneg _) (by positivity)
+        _ = K / p 0 * exp (-(α * t)) / (cs * exp (-(2 * B))) := by ring
+    · -- the difference `p t - 1 / I t` is at most the error divided by `(cs exp (-(2 B)))²`
+      have hlim : Tendsto (fun t => K / p 0 * exp (-(α * t)) /
+          (cs * exp (-(2 * B)) * (cs * exp (-(2 * B))))) atTop (𝓝 0) := by
+        have : Tendsto (fun t => exp (-(α * t))) atTop (𝓝 0) :=
+          tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hα))
+        simpa using (this.const_mul (K / p 0)).div_const _
+      refine squeeze_zero_norm' ?_ hlim
+      filter_upwards [eventually_ge_atTop 1] with t ht
+      have ht0 : (0 : ℝ) ≤ t := by linarith
+      have hIt := hIlow t ht
+      have hIpos : 0 < I t := lt_of_lt_of_le hm0 hIt
+      have hpt := hpos t ht0
+      have he1 := herr t ht0
+      have hsplit : p t - 1 / I t = -(p t) * (1 / p t - I t) / I t := by
+        field_simp
+        ring
+      have hpI : p t ≤ 1 / (cs * exp (-(2 * B))) := by
+        have hΦ0 := mul_pos (exp_pos (∫ r in (0 : ℝ)..t, D r)) (inv_pos.2 hp0)
+        have h1 : I t ≤ (p t)⁻¹ := by rw [hinv t ht0]; linarith
+        have h2 : cs * exp (-(2 * B)) ≤ (p t)⁻¹ := le_trans hIt h1
+        rw [le_div_iff₀ hm0]
+        calc p t * (cs * exp (-(2 * B))) ≤ p t * (p t)⁻¹ := mul_le_mul_of_nonneg_left h2 hpt.le
+          _ = 1 := mul_inv_cancel₀ hpt.ne'
+      rw [hsplit, Real.norm_eq_abs, abs_div, abs_mul, abs_neg, abs_of_pos hpt, abs_of_pos hIpos,
+        div_le_div_iff₀ hIpos (by positivity)]
+      calc p t * |1 / p t - I t| * (cs * exp (-(2 * B)) * (cs * exp (-(2 * B))))
+          ≤ 1 / (cs * exp (-(2 * B))) * (K / p 0 * exp (-(α * t))) *
+              (cs * exp (-(2 * B)) * (cs * exp (-(2 * B)))) :=
+            mul_le_mul_of_nonneg_right (mul_le_mul hpI he1 (abs_nonneg _) (by positivity))
+              (by positivity)
+        _ = K / p 0 * exp (-(α * t)) * (cs * exp (-(2 * B))) := by
+            field_simp
+        _ ≤ K / p 0 * exp (-(α * t)) * I t :=
+            mul_le_mul_of_nonneg_left hIt (by positivity)
   · -- extinction dominates
     obtain ⟨L, hL, η, hη, hLη⟩ := expands_of_lt_lowerBohl hD hDB' (ℓ := 0) h
     refine ⟨max 1 (L * p 0), le_max_left _ _, η, hη, fun t ht => ?_⟩
