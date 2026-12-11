@@ -223,7 +223,9 @@ private theorem central_active (H : Finset (Finset (Fin 4))) (hH : IsBinaryHiera
     (active (H.filter fun C => decide (C.card ≤ 2) = true) p q).card ≤ 4 := by
   have step (A : Finset (Fin 4)) (ha : A.card = 2)
       (h : ∀ B ∈ H, B.card = 2 → B = A ∨ B = Aᶜ) :
-      H.filter (fun C => decide (C.card ≤ 2) = true) ⊆ quartetMask A := by
+      (active (H.filter fun C => decide (C.card ≤ 2) = true) p q).card ≤ 4 := by
+    apply le_trans _ (quartet_mask_count ha hp hq)
+    apply card_le_card (active_mono _ p q)
     intro B hB
     obtain ⟨hm, hb⟩ := mem_filter.mp hB
     simp only [decide_eq_true_eq] at hb
@@ -231,13 +233,10 @@ private theorem central_active (H : Finset (Finset (Fin 4))) (hH : IsBinaryHiera
     by_cases h2 : B.card = 2
     · exact Or.inr (h B hm h2)
     · exact Or.inl (by omega)
-  obtain ⟨A, ha, hsub⟩ : ∃ A : Finset (Fin 4), A.card = 2 ∧
-      H.filter (fun C => decide (C.card ≤ 2) = true) ⊆ quartetMask A := by
-    by_cases hex : ∃ A ∈ H, A.card = 2
-    · obtain ⟨A, hm, ha⟩ := hex
-      exact ⟨A, ha, step A ha (fun B hB hb => compatible_pair ha hb (hH.2.2.2.1 A hm B hB))⟩
-    · exact ⟨{0, 1}, by decide, step _ (by decide) fun B hm hb => (hex ⟨B, hm, hb⟩).elim⟩
-  exact (card_le_card (active_mono hsub p q)).trans (quartet_mask_count ha hp hq)
+  by_cases hex : ∃ A ∈ H, A.card = 2
+  · obtain ⟨A, hm, ha⟩ := hex
+    exact step A ha fun B hB hb => compatible_pair ha hb (hH.2.2.2.1 A hm B hB)
+  · exact step {0, 1} (by decide) fun B hm hb => (hex ⟨B, hm, hb⟩).elim
 
 /-- For any two rooted four-leaf trees whose positive internal clades all have size two,
 tropical distance is at most twice their extended BHV distance. The BHV infimum still ranges
@@ -256,7 +255,119 @@ theorem central_quartet_stability (x y : Tree 4) (hx : CentralRoot x) (hy : Cent
   have h := contrast_global keep x y p q 4 (by decide)
     (fun H hH => central_active H hH (mem_powersetCard.mp hp).2 (mem_powersetCard.mp hq).2)
   rw [truncate_eq_leaf hx', truncate_eq_leaf hy', truncate_eq_leaf hx', truncate_eq_leaf hy'] at h
-  norm_num at h
-  exact h
+  have hs : √(4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  simpa only [Nat.cast_ofNat, hs] using h
+
+private theorem exists_two_marked {H : Finset (Finset (Fin n))} (hH : IsBinaryHierarchy univ H)
+    {S : Finset (Fin n)} (hS : S.card = 4) : ∃ C ∈ H, (C ∩ S).card = 2 := by
+  classical
+  let P := fun k : ℕ => ∃ C ∈ H, C.card = k ∧ 2 ≤ (C ∩ S).card
+  have he : ∃ k, P k := ⟨n, univ, hH.1, by simp, by simpa [hS]⟩
+  obtain ⟨C, hc, hmin, hc2⟩ := Nat.find_spec he
+  refine ⟨C, hc, ?_⟩
+  by_contra hne
+  have hcard := card_le_card (inter_subset_left (s₁ := C) (s₂ := S))
+  obtain ⟨A, ha, B, hb, hd, hU⟩ := hH.2.2.2.2 C hc (by omega)
+  have hcnt : (A ∩ S).card + (B ∩ S).card = (C ∩ S).card := by
+    rw [← card_union_of_disjoint (hd.mono inter_subset_left inter_subset_left),
+      ← union_inter_distrib_right, hU]
+  have htot : A.card + B.card = C.card := by rw [← card_union_of_disjoint hd, hU]
+  have hApos := card_pos.mpr (hH.2.1 A ha).1
+  have hBpos := card_pos.mpr (hH.2.1 B hb).1
+  by_cases hA : 2 ≤ (A ∩ S).card
+  · have := Nat.find_min' he (show P A.card from ⟨A, ha, rfl, hA⟩)
+    omega
+  · have := Nat.find_min' he (show P B.card from ⟨B, hb, rfl, by omega⟩)
+    omega
+
+private theorem active_spec {H : Finset (Finset (Fin n))} {C p q : Finset (Fin n)} :
+    C ∈ active H p q ↔ C ∈ H ∧
+      ((C ∩ p).card = 1 ∧ (C ∩ q).card ≠ 1 ∨ (C ∩ q).card = 1 ∧ (C ∩ p).card ≠ 1) := by
+  simp only [active, rows, mem_union, mem_sdiff, mem_filter]
+  tauto
+
+private theorem count_active (hn : 4 ≤ n) {H : Finset (Finset (Fin n))}
+    (hH : IsBinaryHierarchy univ H) {p q : Finset (Fin n)} (hp : p.card = 2) (hq : q.card = 2) :
+    (active H p q).card ≤ n + 1 := by
+  classical
+  let S := p ∪ q
+  let U : Finset (Fin n) := univ
+  let D := (U \ S).image fun a => {a}
+  have hU : U.card = n := by simp [U]
+  have hD : D.card = n - S.card := by
+    rw [show D.card = (U \ S).card from card_image_of_injective _ singleton_injective,
+      card_sdiff_of_subset (t := U) (by exact subset_univ _), hU]
+  have hUD : U ∉ D := by
+    intro h
+    obtain ⟨a, _, ha⟩ := mem_image.mp h
+    have := congrArg card ha
+    simp only [card_singleton, hU] at this
+    omega
+  let B := insert U D
+  have hb : B.card = n - S.card + 1 := (card_insert_of_notMem hUD).trans (by rw [hD])
+  have hBH : B ⊆ H := by
+    intro C hc
+    rcases mem_insert.mp hc with rfl | hc
+    · exact hH.1
+    · obtain ⟨a, _, rfl⟩ := mem_image.mp hc
+      exact hH.2.2.1 a (mem_univ _)
+  have hdis : Disjoint B (active H p q) := by
+    apply Finset.disjoint_left.mpr
+    intro C hC hh
+    have hact := (active_spec.mp hh).2
+    rcases mem_insert.mp hC with rfl | hC
+    · simp [U, hp, hq] at hact
+    · obtain ⟨a, ha, rfl⟩ := mem_image.mp hC
+      have hnot := (mem_sdiff.mp ha).2
+      have hap : a ∉ p := fun h => hnot (mem_union_left _ h)
+      have haq : a ∉ q := fun h => hnot (mem_union_right _ h)
+      simp [hap, haq] at hact
+  have hbnd (A : Finset (Finset (Fin n))) (ha : A ⊆ H) (hd : Disjoint A (active H p q)) :
+      A.card + (active H p q).card ≤ H.card := by
+    rw [← card_union_of_disjoint hd]
+    exact card_le_card (union_subset ha fun _ hm => (active_spec.mp hm).1)
+  have hcH : H.card + 1 = 2 * n := by
+    simpa using Cslib.Bioinformatics.Phylogenetics.Splits.IsBinaryHierarchy.card_add_one hH
+  have hSu : S.card ≤ 4 := (card_union_le p q).trans (by omega)
+  by_cases hS : S.card = 4
+  · have hd : Disjoint p q := by
+      apply card_union_eq_card_add_card.mp
+      change S.card = _
+      omega
+    obtain ⟨C, hc, htwo⟩ := exists_two_marked hH hS
+    have hCC : 2 ≤ C.card := htwo ▸ card_le_card (inter_subset_left (s₁ := C) (s₂ := S))
+    have hCB : C ∉ B := by
+      intro hm
+      rcases mem_insert.mp hm with rfl | hmem
+      · simp [U, hS] at htwo
+      · obtain ⟨a, _, rfl⟩ := mem_image.mp hmem
+        simp at hCC
+    have hnot : C ∉ active H p q := by
+      intro hm
+      have hsum : (C ∩ p).card + (C ∩ q).card = 2 := by
+        rw [← card_union_of_disjoint (hd.mono inter_subset_right inter_subset_right),
+          ← inter_union_distrib_left]
+        exact htwo
+      rcases (active_spec.mp hm).2 with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+    have hh := hbnd (insert C B) (insert_subset hc hBH) (disjoint_insert_left.mpr ⟨hnot, hdis⟩)
+    rw [card_insert_of_notMem hCB] at hh
+    omega
+  · have hh := hbnd B hBH hdis
+    omega
+
+/-- For every pair of rooted trees on the same `n ≥ 4` labeled leaves with nonnegative
+lengths on all edges, tropical distance is at most `√(n+1)` times extended BHV distance.
+The root may be adjacent to a leaf; that edge has its ordinary singleton coordinate.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, Theorem 11; published
+version, *Vietnam Journal of Mathematics*, Theorem 1. -/
+theorem stability (hn : 4 ≤ n) (x y : Tree n) :
+    tropicalDistance (by omega) x y ≤ √((n : ℝ) + 1) * bhvDistance x y := by
+  apply (TropicalProjective.distance_le_iff _).2
+  intro p hp q hq
+  have h := contrast_global (fun _ => true) x y p q (n + 1) (by omega) fun H hH => by
+    simpa using count_active hn hH (mem_powersetCard.mp hp).2 (mem_powersetCard.mp hq).2
+  simpa [truncatedDistance, leafDistance] using h
 
 end Phylogenetics.Tropical
