@@ -1,0 +1,48 @@
+# Conservation of total energy for a classical Dirichlet wave
+
+Let $\Omega\subset\mathbb R^n$ be a bounded open set with $C^1$ boundary. Let $u$ be a real classical solution, twice continuously differentiable up to the boundary, of
+
+$$
+u_{tt}=\Delta_xu\quad (x\in\Omega,\ t\in\mathbb R),
+\qquad u(x,t)=0\quad (x\in\partial\Omega,\ t\in\mathbb R)
+$$
+
+with initial displacement $u(\cdot,0)=g$ and initial velocity $u_t(\cdot,0)=h$. Then the total energy
+
+$$
+ E(t)=\frac12\int_\Omega\left(u_t(x,t)^2+|\nabla_x u(x,t)|^2\right)\,dx
+$$
+
+satisfies $E'(t)=0$ and is constant in time.
+
+## Depends on
+
+- [Energy density and flux of a classical scalar wave](energy-density-and-flux-of-a-classical-wave.md)
+- [Real $n$-space with the Euclidean norm](../../../../function-spaces/radial-sobolev-embedding/rn.md)
+- [Domain with `Cᵏ` boundary](../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md): order one for the classical divergence theorem.
+- [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
+- [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
+- [Laplace–Beltrami operator](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): take the Euclidean spatial Laplacian $\Delta_x=\sum_j\partial_{x_j}^2$.
+- [Euclidean Volume](../../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+
+## Proof depends on
+
+- [Local conservation of energy for the classical wave equation](local-conservation-of-classical-wave-energy.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [No Flux Divergence Theorem](../../../../../Biology/population-dynamics/phase-field-models-of-tumor-growth/no-flux-divergence-theorem.md): the zero-normal-flux integral identity needed for the spatial term.
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+
+## Expansion
+
+Attach the classical divergence theorem on the bounded domain and the zero boundary flux obtained by differentiating the fixed boundary value in time, as used in Hunter §7.1.1, p. 212 (Theorem 1.46, p. 17).
+
+## Sources
+
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=218), UC Davis lecture notes, revised June 18, 2014, §7.1, Dirichlet initial-boundary value problem (7.2), p. 211; §7.1.1, integration of (7.3) and the following total-energy formula, p. 212; §1.12, Theorem 1.46, p. 17 (classical boundary assumptions).
+
+## Related topics
+
+- [Conserved energy of the wave mode cos(ct) cos x](../../../../ordinary-differential-equations/mechanical-and-engineering-models/a-smooth-wave-mode-and-its-conserved-energy/wave-mode-energy-conserved.md): conservation for a specific cosine mode with zero normal derivative, not the Dirichlet boundary condition.
