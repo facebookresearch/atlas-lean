@@ -2,7 +2,7 @@
 
 In the two-module game of De Crescenzo, La Torre and Velner, player 1 chooses one of two vertices labeled $a_1$ and $a_2$ in the main module. Both vertices lead to the same call of a module $m$. In $m$ all choices belong to player 0: from the entry, player 0 may choose a letter of a finite alphabet $\Sigma$ or go straight to the sink; after each letter, player 0 may choose any next letter or go to the sink.
 
-Fix a modular strategy of player 0. The sequence of letters generated in $m$ is independent of which challenge player 1 chose. In particular, if the generator reaches the sink after spelling a finite word $w$ on one branch, it does so after spelling the same $w$ on the other. The local strategy starts at the same entry in both cases and sees only the history of this activation, not the caller's vertex.
+Fix a rule that selects a legal successor at the entry and at each letter vertex using only the history of the current activation of $m$. Before the sink, this rule makes the same choices under either challenge: both calls start at the same entry, and the caller's vertex is not part of the local history. If the rule chooses the move to the sink after spelling a finite word $w$ on one branch, it chooses that move after the same $w$ on the other. No choice at the sink is needed for this claim.
 
 ## Depends on
 

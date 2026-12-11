@@ -1,10 +1,10 @@
 # Intersection emptiness for deterministic pushdown automata is undecidable
 
-No algorithm takes two deterministic pushdown automata $M_1,M_2$ over the same finite alphabet $\Sigma$ and decides whether $L(M_1)\cap L(M_2)=\varnothing$. Here $L(M_i)$ consists of the finite words read from the initial state and bottom-of-stack symbol to a final state; the final stack content is unrestricted. The problem remains undecidable for real-time, one-turn machines: each transition reads one letter, and along each accepting run the stack height is first nondecreasing and then nonincreasing.
+The inputs are two deterministic pushdown automata $M_1,M_2$ over a common finite input alphabet $\Sigma$. Each has a finite state set and a finite stack alphabet. No algorithm decides for every such pair whether $L(M_1)\cap L(M_2)=\varnothing$. Here $L(M_i)$ consists of the finite words read from the initial state and bottom-of-stack symbol to a final state; the final stack content is unrestricted. The problem remains undecidable for real-time, one-turn machines: each transition reads one letter, and along each accepting run the stack height is first nondecreasing and then nonincreasing.
 
 ## Proof sketch
 
-Fernau, Wolf and Yamakami reduce the binary Post correspondence problem to **nonemptiness**. A candidate word names a nonempty sequence of dominoes, spells out their two sides, and ends with a proposed reversed concatenation. One machine stacks the top words and the other stacks the bottom words. Each compares the same proposed suffix with its own stack. Their languages have a common word exactly when some nonempty sequence of dominoes has equal top and bottom concatenations.
+Fernau, Wolf and Yamakami reduce the binary Post correspondence problem to **nonemptiness**. A candidate word names a nonempty sequence of dominoes, spells out their two sides, and ends with a proposed reversed concatenation followed by a closing delimiter. One machine stacks the top words and the other stacks the bottom words. Each compares the proposed reversed concatenation with its own stack and reads the closing delimiter at the bottom of the stack to enter its final state. Their languages have a common word exactly when some nonempty sequence of dominoes has equal top and bottom concatenations.
 
 ## Depends on
 

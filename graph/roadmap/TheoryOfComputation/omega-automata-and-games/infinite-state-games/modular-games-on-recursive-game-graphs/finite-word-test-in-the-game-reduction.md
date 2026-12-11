@@ -6,7 +6,7 @@ $$
 \sharp\;a_i\;\sharp\;\sharp\;w\;\sharp.
 $$
 
-The specification uses $a_i$ to select $P_i$, simulates it on $w$, and tests for a final state at the last marker. The obligation is to give the effective construction under the infinite-word winning condition of the modular game: specify acceptance for plays reaching the marker and for plays generating letters forever. Establish both that a common accepted finite word gives a winning modular strategy and that every winning modular strategy yields such a word.
+The specification uses $a_i$ to select $P_i$, simulates it on $w$, and tests for a final state at the last marker. The obligation is to construct a **deterministic** pushdown automaton for the infinite-word winning condition, effectively from $P_1,P_2$. Show that the closing-marker test respects determinism: for a given state and stack top, an enabled $\varepsilon$-move excludes a move that reads the marker. Specify how a local rule extends to a legal modular strategy wherever a move is required, including at the sink if it is a player position. Account for plays reaching the marker and for plays generating letters forever. Establish both that a common accepted finite word gives a winning modular strategy and that every winning modular strategy yields such a word.
 
 ## Depends on
 
