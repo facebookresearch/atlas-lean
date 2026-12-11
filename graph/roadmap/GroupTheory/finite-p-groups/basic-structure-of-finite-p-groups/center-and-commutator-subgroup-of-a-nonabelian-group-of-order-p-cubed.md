@@ -22,9 +22,9 @@ This includes $p = 2$.
 
 - [A nontrivial finite p-group has nontrivial center](a-nontrivial-finite-p-group-has-nontrivial-center.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for the possible orders of $Z$ and of $G/Z$
-- [A group with a homomorphism to a cyclic group whose kernel is central is commutative](a-group-with-a-homomorphism-to-a-cyclic-group-with-central-kernel-is-commutative.md), applied to $G \to G/Z$, so that $G/Z$ is not cyclic; this excludes $|Z| = p^2$
+- [A group with a homomorphism to a cyclic group whose kernel is central is commutative](a-group-with-a-homomorphism-to-a-cyclic-group-with-central-kernel-is-commutative.md)
 - [A group of order p² is isomorphic to $C_p \times C_p$ or to $C_{p^2}$](a-group-of-order-p-squared-is-isomorphic-to-c-p-times-c-p-or-to-c-p-squared.md), for the noncyclic quotient $G/Z$ of order $p^2$
-- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md), for $[G, G] \subseteq Z$, with $[G, G] \ne 1$ because $G$ is nonabelian
+- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
 
 ## Sources
 
