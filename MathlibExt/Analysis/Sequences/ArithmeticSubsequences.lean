@@ -33,9 +33,9 @@ $\mathcal F$ a filter on $X$. The sequence $u_n$ tends to $\mathcal F$ as $n\to\
 if and only if both $(u_{2k})_{k\ge0}$ and $(u_{2k+1})_{k\ge0}$ tend to $\mathcal F$.
 Here convergence to a filter means eventual membership in each of its sets.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.1, Exercises 2.1.20 and 2.1.22, p. 60,
-https://www.jirka.org/ra/. These exercises concern limits of real sequences with terms
-sampled by parity; the filter equivalence is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.1, Exercises 2.1.20 and 2.1.22, p. 60, https://www.jirka.org/ra/. These exercises concern
+limits of real sequences with terms sampled by parity; the filter equivalence is derived here. -/
 theorem tendsto_iff_even_and_odd {X : Type*} (u : ℕ → X) (f : Filter X) :
     Tendsto u atTop f ↔ Tendsto (fun k ↦ u (2 * k)) atTop f ∧
       Tendsto (fun k ↦ u (2 * k + 1)) atTop f := by
@@ -58,10 +58,10 @@ in a set $X$, let $s:\mathbb N\to\mathbb N$ tend to infinity, and suppose
 $y_{2k}=x_k$ and $y_{2k+1}=x_{s(k)}$ for all $k\ge0$. For every filter $\mathcal F$ on $X$,
 $y$ tends to $\mathcal F$ if and only if $x$ does, along increasing natural indices.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.1, Exercise 2.1.20, p. 60,
-https://www.jirka.org/ra/. The exercise interleaves a real sequence with its square-indexed
-terms. With indices starting at zero its sampling map is $s(k)=(k+1)^2-1$; arbitrary cofinal
-sampling and a filter as the target are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.1, Exercise 2.1.20, p. 60, https://www.jirka.org/ra/. The exercise interleaves a real
+sequence with its square-indexed terms. With indices starting at zero its sampling map is
+$s(k)=(k+1)^2-1$; arbitrary cofinal sampling and a filter as the target are derived here. -/
 theorem tendsto_interleaved_sample_iff {X : Type*} {x y : ℕ → X} (s : ℕ → ℕ)
     (hs : Tendsto s atTop atTop) (he : ∀ k, y (2 * k) = x k)
     (ho : ∀ k, y (2 * k + 1) = x (s k)) (f : Filter X) :
@@ -74,9 +74,9 @@ theorem tendsto_interleaved_sample_iff {X : Type*} {x y : ℕ → X} (s : ℕ �
 Hausdorff topological space. If $u_{2k}\to a$, $u_{2k+1}\to b$ and $u_{3k}\to c$ as
 $k\to\infty$, then $a=c$, $b=c$, and the entire sequence tends to $c$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.1, Exercise 2.1.22, p. 60,
-https://www.jirka.org/ra/. The exercise asks for convergence in the real line. The
-Hausdorff formulation with all limits identified is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.1, Exercise 2.1.22, p. 60, https://www.jirka.org/ra/. The exercise asks for convergence in
+the real line. The Hausdorff formulation with all limits identified is derived here. -/
 theorem tendsto_of_even_odd_and_triples {X : Type*} [TopologicalSpace X] [T2Space X]
     {u : ℕ → X} {a b c : X} (he : Tendsto (fun k ↦ u (2 * k)) atTop (𝓝 a))
     (ho : Tendsto (fun k ↦ u (2 * k + 1)) atTop (𝓝 b))
