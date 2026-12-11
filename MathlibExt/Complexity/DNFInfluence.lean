@@ -26,7 +26,9 @@ coordinates. Its total influence, the sum of its uniform coordinate-flip probabi
 most $2w$. Either output sign may represent truth.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.1, Proposition 4.7, p. 95. -/
+May 2021 edition, Proposition 4.7, p. 95, states the $2w$ influence bound for a width-$w$ DNF
+with the book’s negative sign for truth. The formulation allowing either sign to represent
+truth is proved here. -/
 theorem dnf_totalInfluence_le {n w : ℕ} {ι : Type*} (J : ι → Finset (Fin n)) (b : ι → BoolCube n)
     (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) (v : ℝ) (hv : v = 1 ∨ v = -1)
     (rep : ∀ x, f x = v ↔ ∃ t, ∀ i ∈ J t, x i = b t i) (width : ∀ t, (J t).card ≤ w) :
