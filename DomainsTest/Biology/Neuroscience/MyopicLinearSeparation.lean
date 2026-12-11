@@ -44,6 +44,7 @@ example {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure
 -- With no actuation the linearized formula vanishes for arbitrary increments.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n m : ℕ} (f G : Ω → Fin n → ℝ) (γ : ℝ) :
     linearizedFeedback (m := m) P f G (fun _ ↦ 0) γ = 0 := by
-  simp [linearizedFeedback, Matrix.mulVec, dotProduct]
+  simp [linearizedFeedback]
+  exact Matrix.mulVec_zero _
 
 end MyopicControlTest
