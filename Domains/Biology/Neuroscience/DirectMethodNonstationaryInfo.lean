@@ -31,8 +31,9 @@ infinity; the alphabet of spike words may itself be infinite.
 namespace Neuroscience.DirectMethod
 
 open Filter MeasureTheory Real Finset
-open scoped Topology Classical
+open scoped Topology
 
+open scoped Classical in
 /-- **Word frequency at one time.** Given trials `x`, a time `t` and a word `r`, the mass is
 `(1/m) ∑_{k < m} 1{xₖ(t) = r}` for a positive trial count `m`; the empty sample gives zero.
 Sources: V. Q. Vu, B. Yu and R. E. Kass, *Information In The Non-Stationary Case*,
@@ -75,6 +76,7 @@ noncomputable def directInformation {T W : Type*} [Fintype T] (p : T → W → �
 private theorem weighted_frequency {T W : Type*} (x : ℕ → T → W) (m : ℕ) (t : T) (w : W → ℝ) :
     HasSum (fun r => wordFrequency x m t r * w r)
       ((m : ℝ)⁻¹ * ∑ k ∈ range m, w (x k t)) := by
+  classical
   have h (k : ℕ) : HasSum (fun r => (if x k t = r then (1 : ℝ) else 0) * w r) (w (x k t)) := by
     convert! (hasSum_ite_eq' (x k t) (w (x k t))) using 1
     ext r
@@ -134,7 +136,9 @@ private theorem kl_term {x y n : ℝ} (hx : 0 ≤ x) (hxy : x ≤ n * y) :
     x * log (x / y) = crossTerm x y - negMulLog x := by
   by_cases h : x = 0
   · simp [h, crossTerm]
-  have h' : y ≠ 0 := by rintro rfl; simp at hxy; exact h (le_antisymm hxy hx)
+  have h' : y ≠ 0 := by
+    rintro rfl
+    exact h (le_antisymm (by simpa only [mul_zero] using hxy) hx)
   rw [log_div h h']
   simp only [crossTerm, negMulLog]
   ring
@@ -163,7 +167,8 @@ private theorem information_identity {T W : Type*} [Fintype T] [Nonempty T] {p :
     (hc : ∀ t, Summable fun r => crossTerm (p t r) (timeMean fun u => p u r)) :
     directInformation p = timeMean (divergenceToPool p) := by
   obtain ⟨hpool, hdiv⟩ := pool_algebra hp hs hc
-  simp only [directInformation, hpool, hdiv, timeMean, sum_sub_distrib, mul_sub]
+  rw [directInformation, hpool]
+  simp only [timeMean, hdiv, sum_sub_distrib, mul_sub]
 
 /-- **Empirical divergence identity.** For a finite nonempty set of times, any word alphabet,
 any sequence of trials and any sample size, the pooled entropy minus mean noise entropy equals
@@ -189,8 +194,8 @@ private theorem eventually_lt_sum {W : Type*} {f : ℕ → W → ℝ} {a : W →
     (h : ∀ r, Tendsto (fun m => f m r) atTop (𝓝 (a r))) {b : ℝ} (hb : b < ∑' r, a r) :
     ∀ᶠ m in atTop, b < ∑' r, f m r := by
   have hs : Tendsto (fun s : Finset W => ∑ r ∈ s, a r) atTop (𝓝 (∑' r, a r)) := ha.hasSum
-  obtain ⟨s, hs⟩ := (hs.eventually_gt hb).exists
-  filter_upwards [(tendsto_finsetSum s fun r _ => h r).eventually_gt hs] with m hm
+  obtain ⟨s, hs⟩ := ((tendsto_order.1 hs).1 b hb).exists
+  filter_upwards [(tendsto_order.1 (tendsto_finsetSum s fun r _ => h r)).1 b hs] with m hm
   exact hm.trans_le ((hf m).sum_le_tsum s fun r _ => hpos m r)
 
 private theorem moving_majorant {W : Type*} {f g : ℕ → W → ℝ} {a b : W → ℝ}
@@ -201,14 +206,15 @@ private theorem moving_majorant {W : Type*} {f g : ℕ → W → ℝ} {a b : W �
     (ht : Tendsto (fun m => ∑' r, g m r) atTop (𝓝 (∑' r, b r))) :
     Tendsto (fun m => ∑' r, f m r) atTop (𝓝 (∑' r, a r)) := by
   have hfs m := Summable.of_nonneg_of_le (hpos m) (hle m) (hgs m)
-  have ha := Summable.of_nonneg_of_le (fun r => le_of_tendsto' (hf r) (fun m => hpos m r))
+  have ha : Summable a := Summable.of_nonneg_of_le
+    (fun r => ge_of_tendsto' (hf r) (fun m => hpos m r))
     (fun r => le_of_tendsto_of_tendsto' (hf r) (hg r) (fun m => hle m r)) hb
   refine tendsto_order.2 ⟨fun _ => eventually_lt_sum ha hfs hpos hf, fun c hc => ?_⟩
   obtain ⟨d, hd, hdc⟩ := exists_between hc
   have hlow := eventually_lt_sum (hb.sub ha) (fun m => (hgs m).sub (hfs m))
     (fun m r => sub_nonneg.mpr (hle m r)) (fun r => (hg r).sub (hf r))
     (b := (∑' r, b r) - d) (by rw [hb.tsum_sub ha]; linarith)
-  filter_upwards [hlow, ht.eventually_lt (show (∑' r, b r) < (∑' r, b r) + (c - d) by linarith)]
+  filter_upwards [hlow, (tendsto_order.1 ht).2 ((∑' r, b r) + (c - d)) (by linarith)]
     with m hm hm'
   rw [(hgs m).tsum_sub (hfs m)] at hm
   linarith
@@ -274,6 +280,7 @@ private theorem row_limits {T W : Type*} [MeasurableSpace W]
       (∀ r, Tendsto (fun m => wordFrequency x m t r) atTop (𝓝 (p r))) ∧
       Tendsto (fun m => wordEntropy (wordFrequency x m t)) atTop (𝓝 (wordEntropy p)) ∧
       (∀ r, p r = 0 → ∀ m, wordFrequency x m t r = 0) := by
+  classical
   let ν := μ.map (Function.eval t)
   let p := fun r => ν.real {r}
   have hp (r : W) : p r ∈ Set.Icc 0 1 :=
