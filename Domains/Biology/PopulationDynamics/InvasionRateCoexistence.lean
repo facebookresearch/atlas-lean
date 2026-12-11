@@ -65,6 +65,27 @@ theorem IsBoundaryLaw.mix {n m : ℕ} {K : ℝ≥0 → Kernel (State n m) (State
     rw [Measure.comp_add, Measure.comp_smul, Measure.comp_smul, (hμi t).def, (hνi t).def]
   · simp [add_apply, smul_apply, hμb, hνb]
 
+/-- A boundary probability gives positive mass to at least one individual extinction face.
+No one species need be absent almost surely under a mixed boundary law. Invariance is not
+needed: it suffices that the joint law is a probability giving zero mass to the interior.
+
+Sources: Hening and Li, arXiv:2003.04398v2, Sections 2–4 (extinction boundary);
+finite-union consequence derived here. -/
+theorem exists_absent_species_of_boundary_mass {n m : ℕ} (μ : Measure (State n m))
+    [IsProbabilityMeasure μ] (hzero : μ {z | ∀ i, 0 < z.1 i} = 0) :
+    ∃ i, 0 < μ {z | z.1 i = 0} := by
+  by_contra! h
+  have hcover : (univ : Set (State n m)) ⊆ {z | ∀ i, 0 < z.1 i} ∪ ⋃ i, {z | z.1 i = 0} := by
+    intro z _
+    by_cases hz : ∀ i, 0 < z.1 i
+    · exact Or.inl hz
+    · push Not at hz
+      obtain ⟨i, hi⟩ := hz
+      exact Or.inr (mem_iUnion.mpr ⟨i, le_antisymm hi (zero_le _)⟩)
+  have hall := measure_mono_null hcover
+    (measure_union_null hzero (measure_iUnion_null fun i => le_antisymm (h i) (zero_le _)))
+  simpa using hall
+
 /-- For per-capita drift `f`, noise amplitude `g`, and environmental covariance `σ`, the
 logarithmic drift of species `i` at state `z` is `fᵢ(z) − σᵢᵢ gᵢ(z)² / 2`. A PDMP has `g = 0`.
 
@@ -188,8 +209,28 @@ theorem invasion_criterion_iff_weighted {n : ℕ} {C : Set (Fin n → ℝ)}
       Finset.sum_nonpos fun i _ => mul_nonpos_of_nonneg_of_nonpos (hp i).le (hn i)
     linarith [h r hr]
 
+/-- If each corrected drift is integrable under every invariant boundary probability of a
+transition family `K`, their invasion-rate vectors form a convex set. No finiteness assumption
+on the number of invariant laws and no compactness hypothesis are needed.
+
+Sources: Hening and Li, arXiv:2003.04398v2, (2.3), (3.3), (4.3); convexity derived here. -/
+theorem convex_boundary_rates {n m : ℕ} (K : ℝ≥0 → Kernel (State n m) (State n m))
+    (h : Fin n → State n m → ℝ) (hint : ∀ μ, IsBoundaryLaw K μ → ∀ i, Integrable (h i) μ) :
+    Convex ℝ (invasionRate h '' {μ | IsBoundaryLaw K μ}) := by
+  rintro _ ⟨μ, hμ, rfl⟩ _ ⟨ν, hν, rfl⟩ a b ha hb hab
+  let A : ℝ≥0 := ⟨a, ha⟩
+  let B : ℝ≥0 := ⟨b, hb⟩
+  refine ⟨_, IsBoundaryLaw.mix hμ hν A B (NNReal.eq hab), ?_⟩
+  funext i
+  change (∫ z, h i z ∂((A : ℝ≥0∞) • μ + (B : ℝ≥0∞) • ν)) =
+    a * (∫ z, h i z ∂μ) + b * (∫ z, h i z ∂ν)
+  rw [integral_add_measure ((hint μ hμ i).smul_measure (by simp))
+    ((hint ν hν i).smul_measure (by simp))]
+  simp only [integral_smul_measure, ENNReal.coe_toReal, smul_eq_mul]
+  rfl
+
 /-- Suppose the vectors of integrated log-growth rates of **all** invariant boundary probabilities
-form a nonempty compact convex set, and all the species' log drifts are integrable under each
+form a nonempty compact set, and all the species' log drifts are integrable under each
 such law. If every such law has a positive invasion rate, then a single positive species weighting
 makes the expected negative log drift at most `−1` for every boundary law.
 
@@ -198,13 +239,13 @@ quantitative weighted-drift consequence derived here. -/
 theorem exists_uniform_boundary_drift {n m : ℕ} (K : ℝ≥0 → Kernel (State n m) (State n m))
     (h : Fin n → State n m → ℝ) (hne : ∃ μ, IsBoundaryLaw K μ)
     (hcompact : IsCompact (invasionRate h '' {μ | IsBoundaryLaw K μ}))
-    (hconv : Convex ℝ (invasionRate h '' {μ | IsBoundaryLaw K μ}))
     (hint : ∀ μ, IsBoundaryLaw K μ → ∀ i, Integrable (h i) μ)
     (hpos : ∀ μ, IsBoundaryLaw K μ → ∃ i, 0 < invasionRate h μ i) :
     ∃ p : Fin n → ℝ, (∀ i, 0 < p i) ∧ ∀ μ, IsBoundaryLaw K μ →
       (∫ z, -(∑ i, p i * h i z) ∂μ) ≤ -1 := by
   have hn : ({μ | IsBoundaryLaw K μ} : Set _).Nonempty := hne
-  obtain ⟨p, hp, hbound⟩ := (invasion_criterion_iff_weighted (hn.image _) hcompact hconv).1
+  obtain ⟨p, hp, hbound⟩ := (invasion_criterion_iff_weighted (hn.image _) hcompact
+    (convex_boundary_rates K h hint)).1
     (by rintro _ ⟨μ, hμ, rfl⟩; exact hpos μ hμ)
   exact ⟨p, hp, fun μ hμ => by
     rw [integral_neg_weighted_logGrowth h μ p (hint μ hμ)]
