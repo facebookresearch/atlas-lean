@@ -1,0 +1,15 @@
+# Every nonzero dominant minuscule weight is fundamental
+
+Fix simple roots in a finite, reduced, irreducible crystallographic root system. Let $\omega_i$ be the fundamental weight dual to the $i$th simple coroot. If $\lambda$ is a nonzero dominant minuscule weight, then $\lambda=\omega_i$ for some $i$.
+
+## Depends on
+
+- [Minuscule weights](minuscule-weight.md)
+
+## Expansion
+
+Still to attach: fundamental weights and the basis of simple coroots.
+
+## Sources
+
+- M. Geck, [*Minuscule Weights and Chevalley Groups*](https://arxiv.org/pdf/1603.07179v4), §2, the two paragraphs on the weight lattice and dominance between Remark 2.1 and Table 1, p. 3.
