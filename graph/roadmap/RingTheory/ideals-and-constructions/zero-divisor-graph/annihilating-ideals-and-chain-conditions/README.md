@@ -1,0 +1,31 @@
+# Annihilating ideals and chain conditions
+
+An ideal can have a common annihilator even when it has many generators. Ordering such nonzero ideals by inclusion reveals chain conditions on the ring; joining them when their product is zero gives a different test for finiteness. The vertices here are ideals, not individual zero divisors.
+
+## The vertices and their inclusion order
+
+- [The graph of ideals with nonzero annihilator](ideal-vertices.md)
+- [Chain conditions on ideal vertices](inclusion-chains.md)
+- [Ascending chains of ideal vertices detect Noetherianity](ascending-chains.md)
+- [Descending chains of ideal vertices detect Artinianness](descending-chains.md)
+
+## Finiteness and prime ideals
+
+- [The ideal vertices of an Artinian ring](artinian-vertices.md)
+- [Finiteness detected by the neighbors of every ideal vertex](finite-neighbor-sets.md)
+- [A positive finite count of ideal vertices](counting-proper-ideals.md)
+- [A maximal ideal vertex is an element annihilator](maximal-vertex-witness.md)
+- [When all proper nonzero ideals are vertices in a Noetherian ring](finitely-many-maximal-ideals.md)
+- [Existence of a prime ideal vertex over a Noetherian ring](a-prime-vertex.md)
+
+## Related results
+
+- [Nonzero zero divisors](../vertex.md)
+- [The zero-divisor graph](../zero-divisor-graph.md)
+- [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
+- [Adjacency in the zero-divisor graph](../adj-iff.md)
+- [Connectivity of finite local zero-divisor graphs](https://github.com/facebookresearch/atlas-lean/blob/c87c882e452511ef8a0b8e9c36403454b731e848/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/connectivity-of-finite-local-zero-divisor-graphs/README.md), for cuts in the graph on elements of a finite local ring.
+
+## Sources
+
+- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), p. 2 for the graph definition; §1, Theorems 1.1 and 1.4, Propositions 1.3, 1.7 and 1.8, and Lemma 1.10, pp. 3–7. Published in *Journal of Algebra and Its Applications* 10 (2011), 727–739.
