@@ -94,7 +94,13 @@ private noncomputable def cherry : WeightedTree 2 Fork where
     exact fun a b h => Nat.cast_lt.mpr (hm a b h)
   label := ⟨tip, by unfold Function.Injective; decide⟩
   leaf_label := by unfold IsMax; decide
-  branch := by unfold CovBy; decide
+  branch := by
+    intro v hroot hl
+    have casesFork : ∀ x : Fork, x = ⊥ ∨ tip 0 = x ∨ tip 1 = x := by decide
+    rcases casesFork v with h | h | h
+    · exact (hroot h).elim
+    · exact (hl 0 h).elim
+    · exact (hl 1 h).elim
 
 example : cherry.copheneticValue 0 1 = 0 := Nat.cast_zero
 example : cherry.copheneticValue 0 0 = 1 := Nat.cast_one
