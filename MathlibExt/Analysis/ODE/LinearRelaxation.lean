@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Linarith
 
@@ -65,5 +66,31 @@ theorem tendsto_zero_of_input_tendsto_zero {E : Type*} [NormedAddCommGroup E] [N
   rw [dist_zero_right]
   apply (mul_lt_mul_iff_right₀ (Real.exp_pos (d * t))).mp
   nlinarith only [hs, hbound]
+
+/-- For a real bounded forward trajectory and a positive constant `p`, if eventually
+`f' = p (f - v)` and `v(t) → L`, then `f(t) → L`. Boundedness excludes the growing
+homogeneous solution. The upper bound on `|f|` is needed only eventually.
+Sources: variation of constants for a scalar linear equation; derived here with l'Hôpital's rule. -/
+theorem tendsto_of_bounded_unstable {f v : ℝ → ℝ} {p L M : ℝ} (hp : 0 < p)
+    (hb : ∀ᶠ t in atTop, |f t| ≤ M) (hv : Tendsto v atTop (𝓝 L))
+    (hf : ∀ᶠ t in atTop, HasDerivAt f (p * (f t - v t)) t) : Tendsto f atTop (𝓝 L) := by
+  let g t := Real.exp (-p * t)
+  have hg (t : ℝ) : HasDerivAt g (g t * -p) t := by
+    simpa [g] using ((hasDerivAt_id t).const_mul (-p)).exp
+  have g0 : Tendsto g atTop (𝓝 0) := by
+    simpa only [g, Function.comp_def, id_eq] using
+      Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hp))
+  have hfg : Tendsto (fun t => g t * f t) atTop (𝓝 0) :=
+    g0.zero_smul_isBoundedUnder_le ⟨M, hb⟩
+  have df : ∀ᶠ t in atTop, HasDerivAt (fun s => g s * f s) (g t * -p * v t) t := by
+    filter_upwards [hf] with t ht
+    convert (hg t).mul ht using 1
+    ring
+  have hne (t : ℝ) : g t * -p ≠ 0 := mul_ne_zero (Real.exp_ne_zero _) (neg_ne_zero.mpr hp.ne')
+  have hdiv : Tendsto (fun t => g t * -p * v t / (g t * -p)) atTop (𝓝 L) := by
+    simpa only [mul_div_cancel_left₀ _ (hne _)] using hv
+  have hl := HasDerivAt.lhopital_zero_atTop df (Eventually.of_forall hg)
+    (Eventually.of_forall hne) hfg g0 hdiv
+  simpa only [mul_div_cancel_left₀ _ (Real.exp_ne_zero _), g] using hl
 
 end LinearRelaxation
