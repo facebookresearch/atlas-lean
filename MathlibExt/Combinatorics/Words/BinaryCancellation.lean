@@ -30,7 +30,7 @@ theorem are developed here. -/
 namespace BinaryCancellation
 
 /-- **One opposite-bit deletion.** Regard `true` and `false` as the two signs of one generator.
-One free reduction then removes a neighboring `01` or `10`, retaining the rest of the word.
+One free reduction then removes a neighboring $01$ or $10$, retaining the rest of the word.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 1, Exercise 28(b), p.
 17 (PDF p. 22),
@@ -46,7 +46,7 @@ private theorem project_step {a c : List (Unit × Bool)} (h : FreeGroup.Red.Step
   cases h with
   | @not p s _ b => exact ⟨p.map Prod.snd, s.map Prod.snd, b, by simp, by simp⟩
 
-/-- **The context of a deletion.** A step changes `p b (!b) s` into `p s` for some bit `b`.
+/-- **The context of a deletion.** A step changes $p\,b\,(\lnot b)\,s$ into $p\,s$ for some bit $b$.
 Neither the prefix `p` nor the suffix `s` is restricted.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 1, Exercise 28(b), p.
@@ -118,7 +118,7 @@ private theorem exists_terminal (w : List Bool) :
 
 /-- **Unique terminal word from the count difference.** Let `d` be the count of ones minus
 the count of zeros, taken in the integers. A word `z` is reachable by zero or more deletions
-and admits no further deletion exactly when it consists of `|d|` copies of the majority bit:
+and admits no further deletion exactly when it consists of $|d|$ copies of the majority bit:
 ones for positive `d`, zeros for negative `d`, and no letters for a tie.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 1, Exercise 28(b), p.
