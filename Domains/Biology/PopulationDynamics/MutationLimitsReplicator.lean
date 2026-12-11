@@ -87,7 +87,7 @@ theorem interior_and_advantage_lt (hc : ∀ i h, 0 < (c i).weights h) (hM : 0 < 
   have hh : 0 < (x i).weights h := by
     by_contra! hn
     have heq := le_antisymm hn ((x i).weights_nonneg h)
-    simp [heq] at he
+    rw [heq, zero_mul, zero_add, sub_zero] at he
     exact hp.ne' he
   refine ⟨hh, ?_⟩
   by_contra! hge

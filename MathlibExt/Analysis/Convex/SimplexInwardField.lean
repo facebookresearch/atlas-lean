@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.BrouwerFixedPoint
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # An interior zero of a field on a product of simplices
@@ -57,8 +58,9 @@ theorem exists_interior_zero_of_inward {ι : Type*} [Finite ι] {S : ι → Type
     intro i
     apply continuous_of_continuous_weights
     intro h
-    simpa only [g, ofFun_weights] using
-      (hw i h).div (continuous_finsetSum _ fun k _ => hw i k) (fun x => (hz x i).ne')
+    simp only [g, ofFun_weights]
+    have hzcont : Continuous fun x => z x i := continuous_finsetSum _ fun k _ => hw i k
+    exact (hw i h).div hzcont (fun x => (hz x i).ne')
   obtain ⟨x, hx⟩ := exists_fixedPoint_pi g hg
   have heq (i) (h : S i) : w x i h / z x i = (x i).weights h := by
     simpa only [g, ofFun_weights] using congrArg (fun y => (y i).weights h) hx
