@@ -55,7 +55,7 @@ For every $\tau$ there exists $Y^\tau$ such that $Y_\varepsilon^\tau\to Y^\tau$ 
 
 ## Expansion
 
-Separate the nonzero Fourier mode estimates in §5 from the constant-mode expectation and fluctuation estimates in §6, including Proposition 6.1 and the specific finite corrections in Lemmas 6.3–6.5. For the induction in §7, record both the ordinary Hölder product regime and the controlled integration regime when a root child is trivial, including Appendices A.8–A.9 and Proposition 4.1.
+Separate the nonzero Fourier mode estimates in §5 from the constant-mode expectation and fluctuation estimates in §6, including Proposition 6.1 and the specific finite corrections in Lemmas 6.3–6.5. For the induction in §7, record both the ordinary Hölder product regime and the controlled integration regime when a root child is trivial, including Propositions A.8–A.9 (Appendix A.3, p. 659) and Proposition 4.1.
 
 ## Sources
 

@@ -20,6 +20,10 @@ Then the Cole–Hopf height is $\mathcal S_{\rm CH}(h_0,\omega)(t,x)=\lambda^{-1
 
 None.
 
+## Expansion
+
+State the existence and uniqueness of the positive Itô mild solution of $dZ=\partial_x^2Z\,dt+\lambda Z\,dW$ on $\mathbb S^1$ with $Z(0)=e^{\lambda h_0}$ for continuous $h_0$, in this normalization, which the definition of $\mathcal S_{\rm CH}$ uses; its noise and stochastic integral are the circle versions of the linked real-line white noise and Walsh integral. Hairer quotes this solution theory as well known from the Da Prato–Zabczyk monograph (p. 562); the expansion needs a settling source for both uniqueness and positivity on the circle.
+
 ## Sources
 
 - M. Hairer, *Solving the KPZ equation*, Ann. of Math. (2) 178 (2013), 559–664, [journal version](https://doi.org/10.4007/annals.2013.178.2.4), (1)–(2), pp. 560–561, (3)–(4), p. 562, §1.1, pp. 569–570, and §2 before (15), p. 571.
