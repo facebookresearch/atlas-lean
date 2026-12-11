@@ -12,8 +12,9 @@ public import CSLibExt.Computability.Languages.PumpingLemma
 /-!
 # Counting ones in finite bitstrings
 
-**Divisibility of the number of ones by a fixed modulus is regular; a minimum proportion of ones
-strictly between zero and one is not regular.** Here `false` is zero and `true` is one.
+**Divisibility of the number of ones by a fixed modulus is regular; a minimum rational
+proportion of ones strictly between zero and one is not regular.** Here `false` is zero and `true`
+is one.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The modular-weight characterization and
@@ -31,11 +32,12 @@ open scoped Computability
 concatenation of the block $0^*1$. Here $0$ and $1$ are literal bits.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
-to Theory of Computation*, 29 August 2024, Definition 2.7.2, p. 55,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors give the
-language semantics of concatenation and star over a nonempty alphabet. The expression grouping
-ones in blocks of $m$ is defined here. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+
+Source: A. Maheshwari and M. Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Definition 2.7.2, p. 55, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The authors give the language semantics of concatenation and star over a nonempty alphabet. The
+expression grouping ones in blocks of $m$ is defined here. -/
 def onesMultipleRegex (m : ℕ) : RegularExpression Bool :=
   (((char false).star * char true) ^ m).star * (char false).star
 
