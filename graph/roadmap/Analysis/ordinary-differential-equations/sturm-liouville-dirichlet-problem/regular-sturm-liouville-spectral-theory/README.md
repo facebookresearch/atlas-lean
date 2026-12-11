@@ -1,6 +1,6 @@
 # Spectral theory of regular Sturm–Liouville problems
 
-The boundary Wronskian detects the eigenvalues. The Green kernel gives the resolvent used to construct the eigenfunction basis. The last two results distinguish the operator domain, where the Rayleigh minimum is taken, from the form domain, where eigenfunction expansions converge uniformly.
+The pages here define the regular Sturm–Liouville operator with separated boundary conditions, its boundary Wronskian and its quadratic form, relate the eigenvalues to zeros of that Wronskian, and give the Green kernel of the resolvent, the spectral theorem, the Rayleigh–Ritz minimum and uniform convergence of expansions on the form domain.
 
 - [Regular Sturm–Liouville equation](regular-equation.md)
 - [Regular Sturm–Liouville operator with separated boundary conditions](separated-boundary-operator.md)
