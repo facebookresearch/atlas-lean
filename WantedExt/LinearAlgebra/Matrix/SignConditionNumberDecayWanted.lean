@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberExponentUpper
 public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberDecay
 
@@ -34,9 +35,6 @@ private theorem_wanted trivialExponentLowerBound : (0 : EReal) ≤ decayExponent
 /-- Source: catalogue 23b and AJM2025, Theorem 1; exact supremal endpoint. -/
 private theorem_wanted unconditionalExponentLowerBound :
   (((17 : ℝ) / 92 : ℝ) : EReal) ≤ decayExponent
-
-/-- Source: catalogue 23b, upper-bound row one, from AJM2025, Theorem 6. -/
-private theorem_wanted exponentUpperBound : decayExponent ≤ (1 : EReal)
 
 /-- Source: AJM2025 abstract and Theorem 1, through all positive orders. -/
 private theorem_wanted minimumConditionNumberTendstoOne :
