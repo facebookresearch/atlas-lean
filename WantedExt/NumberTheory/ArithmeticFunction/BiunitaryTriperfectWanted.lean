@@ -31,8 +31,6 @@ Statements from Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers o
 Form*, Journal of Integer Sequences 28 (2025), Article 25.4.5.
 `MetaMathlibExt.four_le_factorization_two_of_biunitaryTriperfect` is in
 `MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect`.
-`MetaMathlibExt.sigmaBiunitary_two_pow_cases` is in
-`MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectSigmaBiunitaryTwoPowCases`.
 
 Following Wall (as quoted in the paper's introduction), a divisor `d` of `n` is biunitary when
 `gcd₁(d, n / d) = 1`, where `gcd₁(a, b)` is the greatest common unitary divisor of `a` and `b`

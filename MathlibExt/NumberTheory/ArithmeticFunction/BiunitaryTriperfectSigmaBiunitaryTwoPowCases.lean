@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisor
+import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.GroupWithZero.Basic
@@ -50,104 +51,14 @@ Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 7 (`jis-2025-25.4.
 
 namespace MetaMathlibExt
 
--- A power of two has exactly the two extreme unitary divisors.
-private theorem unitaryDivisors_two_pow (m : ℕ) :
-    (2 ^ m).unitaryDivisors = {1, 2 ^ m} := by
-  have hp : Nat.Prime 2 := Nat.prime_two
-  ext d
-  simp only [Nat.mem_unitaryDivisors, Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · rintro ⟨hd, -, hcop⟩
-    obtain ⟨k, hk, rfl⟩ := (Nat.dvd_prime_pow hp).mp hd
-    rw [Nat.pow_div hk hp.pos] at hcop
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · simp
-    rcases Nat.eq_zero_or_pos (m - k) with hmk | hmk
-    · right
-      rw [show k = m by omega]
-    · exfalso
-      rw [Nat.coprime_pow_left_iff hk0, Nat.coprime_pow_right_iff hmk] at hcop
-      exact hp.one_lt.ne' ((Nat.coprime_self 2).mp hcop)
-  · rintro (rfl | rfl)
-    · exact ⟨one_dvd _, pow_ne_zero _ hp.ne_zero, Nat.coprime_one_left _⟩
-    · refine ⟨dvd_rfl, pow_ne_zero _ hp.ne_zero, ?_⟩
-      rw [Nat.div_self (Nat.pow_pos hp.pos)]
-      exact Nat.coprime_one_right _
-
--- A `2`-power divisor of `2^e` is biunitary exactly off the middle exponent.
-private theorem biunitary_two_pow_iff {e i : ℕ} (he : 0 < e) (hi : i ≤ e) :
-    gcdUnitary (2 ^ i) (2 ^ e / 2 ^ i) = 1 ↔ 2 * i ≠ e := by
-  have hp : Nat.Prime 2 := Nat.prime_two
-  rw [Nat.pow_div hi hp.pos]
-  constructor
-  · intro h hmid
-    have heq : e - i = i := by omega
-    have hmem : 2 ^ i ∈ (2 ^ i).unitaryDivisors := by
-      simp [unitaryDivisors_two_pow]
-    rw [heq] at h
-    have hle := le_gcdUnitary hmem hmem
-    rw [h] at hle
-    exact (Nat.one_lt_pow (by omega : i ≠ 0) hp.one_lt).not_ge hle
-  · intro hmid
-    obtain ⟨h₁, h₂⟩ := gcdUnitary_mem_unitaryDivisors
-      (pow_ne_zero i hp.ne_zero) (pow_ne_zero (e - i) hp.ne_zero)
-    simp only [unitaryDivisors_two_pow, Finset.mem_insert,
-      Finset.mem_singleton] at h₁ h₂
-    rcases h₁ with h | h
-    · exact h
-    rcases h₂ with h' | h'
-    · exact h'
-    have heq := Nat.pow_right_injective hp.two_le (h.symm.trans h')
-    omega
-
--- The biunitary divisor sum of `2^e` as a range sum with the middle term omitted.
-private theorem sigmaBiunitary_two_pow_eq_sum {e : ℕ} (he : 0 < e) :
-    sigmaBiunitary (2 ^ e) =
-      ∑ i ∈ Finset.range (e + 1), if 2 * i = e then 0 else 2 ^ i := by
-  have hp : Nat.Prime 2 := Nat.prime_two
-  rw [sigmaBiunitary, biunitaryDivisors, Finset.sum_filter,
-    Nat.sum_divisors_prime_pow hp]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp [biunitary_two_pow_iff he (Nat.le_of_lt_succ (Finset.mem_range.mp hi)),
-    ite_not]
-
--- Split the retained terms into a lower geometric block and its translate.
-private theorem sigmaBiunitary_two_pow_eq_mul_sum {e : ℕ} (he : 0 < e) :
-    sigmaBiunitary (2 ^ e) =
-      (2 ^ (e / 2 + 1) + 1) * ∑ i ∈ Finset.range ((e + 1) / 2), 2 ^ i := by
-  let n := e / 2 + 1
-  let k := (e + 1) / 2
-  have hsplit : e + 1 = n + k := by dsimp [n, k]; omega
-  have hblocks : n = k ∨ n = k + 1 := by dsimp [n, k]; omega
-  let f (i : ℕ) := if 2 * i = e then 0 else 2 ^ i
-  have hsum : sigmaBiunitary (2 ^ e) = ∑ i ∈ Finset.range (e + 1), f i :=
-    sigmaBiunitary_two_pow_eq_sum he
-  have low : ∑ i ∈ Finset.range k, f i = ∑ i ∈ Finset.range k, 2 ^ i := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    have := Finset.mem_range.mp hi
-    simp [f, show 2 * i ≠ e by omega]
-  have lowBlock : ∑ i ∈ Finset.range n, f i = ∑ i ∈ Finset.range k, 2 ^ i := by
-    rcases hblocks with h | h
-    · rwa [h]
-    · rw [h, Finset.sum_range_succ, low]
-      simp [f, show 2 * k = e by omega]
-  change sigmaBiunitary (2 ^ e) = (2 ^ n + 1) * ∑ i ∈ Finset.range k, 2 ^ i
-  rw [hsum, hsplit, Finset.sum_range_add, lowBlock, add_mul, one_mul, add_comm,
-    Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  simp [f, show 2 * (n + i) ≠ e by omega, pow_add]
-
 -- Closed form `σ**(2^e) = (2^s + 1) * (2^(s-δ) - 1)` for `e + 1 + δ = 2s`.
 private theorem sigmaBiunitary_two_pow_eq (e s δ : ℕ) (he : 0 < e) (hδ : δ ≤ 1)
     (hes : e + 1 + δ = 2 * s) :
     sigmaBiunitary (2 ^ e) = (2 ^ s + 1) * (2 ^ (s - δ) - 1) := by
   have h1 : e / 2 + 1 = s := by omega
   have h2 : (e + 1) / 2 = s - δ := by omega
-  rw [sigmaBiunitary_two_pow_eq_mul_sum he, h1, h2, Nat.geomSum_eq (le_refl 2),
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_two e he, h1, h2,
+    Nat.geomSum_eq (le_refl 2),
     show (2 : ℕ) - 1 = 1 by decide, Nat.div_one]
 
 private theorem five_dvd_two_pow_four_mul_sub_one (j : ℕ) :
