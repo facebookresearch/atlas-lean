@@ -15,7 +15,7 @@ Given an unrestricted Turing machine $M$ and a word $w$, construct a bounded mac
 
 ## Proof depends on
 
-- [Acceptance is undecidable (the coded form of the Turing-machine acceptance problem)](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
+- [Turing-machine acceptance on a given word is undecidable](../../computability/halting-problem-for-single-tape-turing-machines/turing-machine-acceptance-undecidable.md)
 
 ## Sources
 
