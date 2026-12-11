@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Nat.Fib.Basic
+public import Domains.Biology.ComputationalBiology.ConvexColorings
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Prod
@@ -26,10 +26,15 @@ vertex. The taxa are the distinct leaf positions, not the interior vertex labels
 is an unordered partition of these positions. It is convex precisely when its blocks can be
 separated by cutting edges. The choice of cuts is *not* part of the character.
 
+For unrestricted counts use `convexColoringCount_eq_choose_and_total_eq_fib` in
+`Domains.Biology.ComputationalBiology.ConvexColorings`. Here we count only partitions with
+no singleton blocks. The even-taxon identities compare these counts with `convexColoringTotal`
+and `convexColoringCount` from that module: the compared trees need not have the same topology.
+
 At most one block can meet both children: its connecting subtree uses their common parent.
 Keep either a partition, or a partition with a distinguished block that can reach the parent.
 The latter stores its distinguished block separately. This gives a disjoint decomposition of
-actual leaf partitions, including when singleton states are forbidden. In the generating
+actual leaf partitions with singleton states forbidden. In the generating
 polynomial a completed state has weight `X`; an unfinished state passing through the parent
 has weight `e`, with multiplication rule `e² = X + e`.
 
@@ -139,14 +144,13 @@ def edgeCutDrawings : BinaryTree Unit → Finset (BinaryTree (Bool × Bool))
   | .node _ l r => (Finset.univ ×ˢ (edgeCutDrawings l ×ˢ edgeCutDrawings r)).image
       (fun (p : (Bool × Bool) × _ × _) => BinaryTree.node p.1 p.2.1 p.2.2)
 
-/-- The distinct convex characters on the tree obtained by suppressing the degree-two root
-of `t`: take the unordered leaf partition induced by each possible set of edge cuts, counting
-equal partitions only once. If `singletons` is false, retain only partitions whose every block
-contains at least two taxa. The one-leaf drawing is allowed as a boundary case.
-Sources: Kelk and Stamoulis (2017), §2, definitions of convexity and of `g₁` and `g₂`. -/
-def characters (t : BinaryTree Unit) (singletons : Bool) : Finset (Multiset Block) :=
-  ((edgeCutDrawings t).image cutPartition).filter
-    (fun p => singletons = true ∨ ∀ b ∈ p, 2 ≤ b.numTaxa)
+/-- The convex characters with no singleton state on the tree obtained by suppressing the
+degree-two root of `t`: take the unordered leaf partition induced by every set of edge cuts,
+deduplicate, and retain precisely the partitions whose every block has at least two taxa.
+The one-leaf drawing is allowed and contributes no partition.
+Sources: Kelk and Stamoulis (2017), §2, definition of `g₂`. -/
+def nonSingletonCharacters (t : BinaryTree Unit) : Finset (Multiset Block) :=
+  ((edgeCutDrawings t).image cutPartition).filter (fun p => ∀ b ∈ p, 2 ≤ b.numTaxa)
 
 /-! ### The partition tables enumerate exactly the images of edge cuts -/
 
@@ -336,14 +340,10 @@ private lemma tables_false (t : BinaryTree Unit) : restrict (tables true t) = ta
   | nil => decide
   | node u l r hl hr => rw [tables, tables, restrict_combine, hl, hr]
 
-private lemma characters_eq (t : BinaryTree Unit) (s : Bool) :
-    characters t s = (tables s t).1 := by
-  cases s with
-  | true => simp [characters, raw_eq_tables]
-  | false =>
-    rw [characters, raw_eq_tables, ← tables_false]
-    ext p
-    simp [restrict, Good]
+private lemma characters_eq (t : BinaryTree Unit) :
+    nonSingletonCharacters t = (tables false t).1 := by
+  rw [nonSingletonCharacters, raw_eq_tables, ← tables_false]
+  rfl
 
 /-! ### Unique recovery of child partitions from each entry at a branch -/
 
@@ -487,14 +487,11 @@ private lemma powers_add (m n : ℕ) : powers (m + n) = times (powers m) (powers
     simp only [powers, ih, times]
     apply Prod.ext <;> dsimp <;> ring
 
-private def width (singletons : Bool) : ℕ := if singletons then 2 else 1
-
-private lemma polys_tables (s : Bool) (t : BinaryTree Unit) :
-    polys (tables s t) = powers (width s * t.numLeaves) := by
+private lemma polys_tables (t : BinaryTree Unit) :
+    polys (tables false t) = powers t.numLeaves := by
   induction t with
-  | nil => cases s <;> simp [tables, polys, mass, width, powers, BinaryTree.numLeaves]
-  | node _ l r hl hr => rw [tables, polys_combine, hl, hr, BinaryTree.numLeaves,
-      Nat.mul_add, powers_add]
+  | nil => simp [tables, polys, mass, powers, BinaryTree.numLeaves]
+  | node _ l r hl hr => rw [tables, polys_combine, hl, hr, BinaryTree.numLeaves, powers_add]
 
 private lemma eval_powers (n : ℕ) : (powers (n + 1)).1.eval 1 = Nat.fib n ∧
     (powers (n + 1)).2.eval 1 = Nat.fib (n + 1) := by
@@ -505,14 +502,17 @@ private lemma eval_powers (n : ℕ) : (powers (n + 1)).1.eval 1 = Nat.fib n ∧
       ((powers (n + 1)).1 + (powers (n + 1)).2).eval 1 = _
     simp [ih.1, ih.2, Nat.fib_add_two]
 
-private lemma total (s : Bool) (t : BinaryTree Unit) :
-    (characters t s).card = Nat.fib (width s * t.numLeaves - 1) := by
-  have h := congrArg (fun p : Poly × Poly => p.1.eval 1) (polys_tables s t)
-  have hp : 0 < width s * t.numLeaves := Nat.mul_pos (by cases s <;> decide) t.numLeaves_pos
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
+/-- On an edge-rooted drawing `t` with `n` leaf taxa, the convex leaf partitions with each
+state occurring at least twice number `F(n − 1)`. The formula includes the one-leaf case,
+where there is no such partition and `F(0) = 0`.
+Sources: Kelk and Stamoulis (2017), Theorem 3; the one-leaf case follows directly. -/
+theorem card_characters_noSingletons (t : BinaryTree Unit) :
+    (nonSingletonCharacters t).card = Nat.fib (t.numLeaves - 1) := by
+  have h := congrArg (fun p : Poly × Poly => p.1.eval 1) (polys_tables t)
+  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero t.numLeaves_pos.ne'
   rw [hm] at h ⊢
   rw [characters_eq]
-  change (mass (tables s t).1 Multiset.card).eval 1 = _ at h
+  change (mass (tables false t).1 Multiset.card).eval 1 = _ at h
   rw [(eval_powers m).1] at h
   simpa [mass, Polynomial.eval_finsetSum] using h
 
@@ -537,61 +537,52 @@ private lemma coeff_powers (n j : ℕ) : ((powers (n + 1)).2).coeff j = (n - j).
           Nat.choose_eq_zero_of_lt (show n + 1 - (j + 1) < j + 1 by omega),
           Nat.choose_eq_zero_of_lt (show n + 2 - (j + 1) < j + 1 by omega)]
 
-private lemma byStates (s : Bool) (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves) (r : ℕ)
-    (hr : 1 ≤ r) : ((characters t s).filter (fun p => p.card = r)).card =
-      (width s * t.numLeaves - r - 1).choose (r - 1) := by
+/-- On an edge-rooted drawing of an unrooted binary phylogenetic tree on `n ≥ 2` taxa, for
+`r ≥ 1` the convex leaf partitions with `r` states each occurring on at least two taxa number
+`choose (n−r−1) (r−1)`. Natural subtraction truncates at zero.
+Sources: Kelk and Stamoulis (2017), Theorem 1. -/
+theorem card_characters_noSingletons_by_states (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
+    (r : ℕ) (hr : 1 ≤ r) : ((nonSingletonCharacters t).filter (fun p => p.card = r)).card =
+      (t.numLeaves - r - 1).choose (r - 1) := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
-  have hw : 1 ≤ width s := by cases s <;> decide
-  have hbig : 2 ≤ width s * t.numLeaves :=
-    le_trans hn (Nat.le_mul_of_pos_left _ hw)
-  obtain ⟨n, he⟩ : ∃ n, width s * t.numLeaves = n + 2 := ⟨_, (Nat.sub_add_cancel hbig).symm⟩
-  have h := congrArg (fun p : Poly × Poly => p.1.coeff (j + 1)) (polys_tables s t)
+  obtain ⟨n, he⟩ : ∃ n, t.numLeaves = n + 2 := ⟨_, (Nat.sub_add_cancel hn).symm⟩
+  have h := congrArg (fun p : Poly × Poly => p.1.coeff (j + 1)) (polys_tables t)
   rw [he] at h ⊢
   rw [characters_eq]
-  change (mass (tables s t).1 Multiset.card).coeff (j + 1) = (powers (n + 2)).1.coeff (j + 1) at h
+  change (mass (tables false t).1 Multiset.card).coeff (j + 1) =
+    (powers (n + 2)).1.coeff (j + 1) at h
   rw [show (powers (n + 2)).1 = X * (powers (n + 1)).2 from rfl, Polynomial.coeff_X_mul,
     coeff_powers] at h
   have heq : n + 2 - (j + 1) - 1 = n - j := by omega
   rw [heq]
   simpa [mass, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, eq_comm] using h
 
-/-- On an edge-rooted drawing `t` of a binary phylogenetic tree, the number of all convex
-leaf partitions is `F(2n − 1)`, where `n` is its number of leaves. The formula also holds
-for the one-leaf drawing, for which the only partition consists of one singleton.
-Sources: Kelk and Stamoulis (2017), Theorem 3; the one-leaf case follows directly. -/
-theorem card_characters (t : BinaryTree Unit) :
-    (characters t true).card = Nat.fib (2 * t.numLeaves - 1) := total true t
+open MathlibExt.Biology.Phylogenetics.TreeCount
+open WantedExt.Biology.ComputationalBiology.ConvexColoringsWanted
 
-/-- On an edge-rooted drawing `t` with `n` leaf taxa, the convex leaf partitions with each
-state occurring at least twice number `F(n − 1)`. The formula includes the one-leaf case,
-where there is no such partition and `F(0) = 0`.
-Sources: Kelk and Stamoulis (2017), Theorem 3; the one-leaf case follows directly. -/
-theorem card_characters_noSingletons (t : BinaryTree Unit) :
-    (characters t false).card = Nat.fib (t.numLeaves - 1) := by simpa [width] using total false t
-
-/-- On an edge-rooted drawing of an unrooted binary phylogenetic tree on `n ≥ 2` taxa, for
-every `r ≥ 1` the number of convex leaf partitions with `r` states is `choose (2n−r−1) (r−1)`.
-Natural subtraction truncates at zero, giving zero outside the feasible range `r ≤ n`.
-Sources: M. Steel (1992), *The complexity of reconstructing trees from qualitative characters
-and subtrees*; Kelk and Stamoulis (2017), §2, equation (1). -/
-theorem card_characters_by_states (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves) (r : ℕ)
-    (hr : 1 ≤ r) : ((characters t true).filter (fun p => p.card = r)).card =
-      (2 * t.numLeaves - r - 1).choose (r - 1) := byStates true t hn r hr
-
-/-- On an edge-rooted drawing of an unrooted binary phylogenetic tree on `n ≥ 2` taxa, for
-`r ≥ 1` the convex leaf partitions with `r` states each occurring on at least two taxa number
-`choose (n−r−1) (r−1)`. Natural subtraction truncates at zero.
-Sources: Kelk and Stamoulis (2017), Theorem 1. -/
-theorem card_characters_noSingletons_by_states (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
-    (r : ℕ) (hr : 1 ≤ r) : ((characters t false).filter (fun p => p.card = r)).card =
-      (t.numLeaves - r - 1).choose (r - 1) := by simpa [width] using byStates false t hn r hr
-
-/-- If an edge-rooted binary phylogenetic tree `t` has twice as many taxa as another such
-tree `u`, the number of convex characters without singleton states on `t` is the number of
-unrestricted convex characters on `u`. No relationship between the two topologies is assumed.
+/-- Suppose the edge-rooted binary tree `t` has twice as many leaves as there are taxa on
+another binary tree `u`, whose leaf labels of type `α` are distinct and have decidable equality.
+The singleton-free convex characters on `t` then number exactly the unrestricted convex
+leaf partitions (`IsConvexPartition`) on `u`. The two topologies are arbitrary.
 Sources: Kelk and Stamoulis (2017), Corollary 2. -/
-theorem card_noSingletons_eq_of_twice (t u : BinaryTree Unit)
-    (h : t.numLeaves = 2 * u.numLeaves) : (characters t false).card = (characters u true).card := by
-  rw [card_characters_noSingletons, card_characters, h]
+theorem card_noSingletons_eq_of_twice {α : Type} [DecidableEq α] (t : BinaryTree Unit)
+    (u : PlaneTree α) (hu : u.leaves.Nodup) (h : t.numLeaves = 2 * (leafFinset u).card) :
+    (nonSingletonCharacters t).card = convexColoringTotal u := by
+  have ht := t.numLeaves_pos
+  obtain ⟨_, htotal⟩ := convexColoringCount_eq_choose_and_total_eq_fib u _ hu rfl (by omega)
+  rw [card_characters_noSingletons, h, htotal]
+
+/-- Suppose an edge-rooted binary tree `t` has twice the `m` taxa of another binary tree `u`,
+whose leaf labels of type `α` are distinct and have decidable equality. For `1 ≤ r ≤ m`, the
+number of convex `r`-state partitions of `t` with no singleton block equals the unrestricted
+number of convex `r`-state partitions of `u` (`convexColoringCount`).
+Sources: Kelk and Stamoulis (2017), Theorem 1 and the unnumbered display immediately before
+equation (1) in §2 (Steel 1992, Proposition 1); the comparison is derived here. -/
+theorem card_noSingletons_by_states_eq_of_twice {α : Type} [DecidableEq α] (t : BinaryTree Unit)
+    (u : PlaneTree α) (hu : u.leaves.Nodup) (h : t.numLeaves = 2 * (leafFinset u).card)
+    (r : ℕ) (hr : 1 ≤ r) (hrm : r ≤ (leafFinset u).card) :
+    ((nonSingletonCharacters t).filter (fun p => p.card = r)).card = convexColoringCount u r := by
+  obtain ⟨hc, _⟩ := convexColoringCount_eq_choose_and_total_eq_fib u _ hu rfl (by omega)
+  rw [card_characters_noSingletons_by_states _ (by omega) _ hr, h, hc r hr hrm]
 
 end Phylogenetics.ConvexCharacter
