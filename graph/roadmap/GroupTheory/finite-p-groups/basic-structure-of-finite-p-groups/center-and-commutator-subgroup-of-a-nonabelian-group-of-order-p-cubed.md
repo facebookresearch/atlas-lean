@@ -20,7 +20,7 @@ This includes $p = 2$.
 
 ## Proof depends on
 
-- [A nontrivial finite p-group has nontrivial center](a-nontrivial-finite-p-group-has-nontrivial-center.md), so that $|Z| \in \{p, p^2, p^3\}$
+- [A nontrivial finite p-group has nontrivial center](a-nontrivial-finite-p-group-has-nontrivial-center.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for the possible orders of $Z$ and of $G/Z$
 - [A group with a homomorphism to a cyclic group whose kernel is central is commutative](a-group-with-a-homomorphism-to-a-cyclic-group-with-central-kernel-is-commutative.md), applied to $G \to G/Z$, so that $G/Z$ is not cyclic; this excludes $|Z| = p^2$
 - [A group of order p² is isomorphic to $C_p \times C_p$ or to $C_{p^2}$](a-group-of-order-p-squared-is-isomorphic-to-c-p-times-c-p-or-to-c-p-squared.md), for the noncyclic quotient $G/Z$ of order $p^2$

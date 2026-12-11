@@ -10,7 +10,7 @@ Let $C_n$ denote a cyclic group of order $n$. Let $p$ be a prime and let $G$ be 
 
 ## Proof depends on
 
-- [A group of order p² is abelian for a prime p](a-group-of-order-p-squared-is-abelian.md), so that two elements of order $p$ generating $G$ commute
+- [A group of order p² is abelian for a prime p](a-group-of-order-p-squared-is-abelian.md)
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md), to separate the case of an element of order $p^2$, where $G$ is cyclic, from the case where every element other than $1$ has order $p$
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for the possible element orders $1$, $p$ and $p^2$
 - [A homomorphism from a group is injective if and only if its kernel is trivial](../../group-basics/homomorphisms-and-isomorphism-theorems/injective-iff-trivial-kernel.md), for the map $(i, j) \mapsto a^i b^j$ from $C_p \times C_p$ to $G$
