@@ -27,8 +27,10 @@ also agree for any real reward table $W$; row normalization is needed only for t
 probabilistic interpretation.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §22.3, pp. 429–430, identification of the minimax meta-converse with
-the relaxation (18.21)–(18.22) of §18.7.
+of August 16, 2024, §22.3, pp. 429–430, identifies the optimized composite testing bound for a
+channel with the coding LP of §18.7, (18.21)–(18.22), p. 368, after scaling by the message
+count. This formalization proves equality of the entire sets of attainable objectives, including
+zero prior entries and arbitrary real reward tables.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem composite_test_relaxation {X Y : Type u} [Fintype X] [Nonempty X] [Fintype Y]
     (W : X → Y → ℝ) (M : ℕ) (hM : 0 < M) :
