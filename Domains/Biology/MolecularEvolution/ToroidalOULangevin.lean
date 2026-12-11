@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Distributions.WrappedGaussian
+public import MathlibExt.Probability.Distributions.WrappedGaussianScore
 public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import CSLibExt.Crypto.CircularRegression
@@ -43,45 +43,45 @@ noncomputable def ouWindingMean (t : ℝ) (A : Matrix (Fin p) (Fin p) ℝ) (μ x
     (m : Fin p → ℤ) : Fin p → ℝ :=
   μ + NormedSpace.exp ((-t) • A) *ᵥ (liftAngle x m - μ)
 
-/-- The integrated OU noise covariance `Γₜ = ∫₀ᵗ exp(-sA) Σ exp(-sA)ᵀ ds`. The integral
-is oriented for negative `t`; the transition model takes `t > 0` and `Σ` positive definite.
+/-- The integrated OU noise covariance `Γₜ = ∫₀ᵗ exp(-sA) S exp(-sA)ᵀ ds`. The integral
+is oriented for negative `t`; the transition model takes `t > 0` and `S` positive definite.
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.2.2, just before equation (12). -/
-noncomputable def ouNoiseCovariance (t : ℝ) (A Σ : Matrix (Fin p) (Fin p) ℝ) :
+noncomputable def ouNoiseCovariance (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ) :
     Matrix (Fin p) (Fin p) ℝ :=
-  ∫ s in (0 : ℝ)..t, NormedSpace.exp ((-s) • A) * Σ * (NormedSpace.exp ((-s) • A))ᵀ
+  ∫ s in (0 : ℝ)..t, NormedSpace.exp ((-s) • A) * S * (NormedSpace.exp ((-s) • A))ᵀ
 
-/-- For `A,Σ,μ`, real time `t`, initial representative `x` and final representative `y`, this
+/-- For `A,S,μ`, real time `t`, initial representative `x` and final representative `y`, this
 is `∑ₘ wₘ(x) fWN(y; μₜᵐ, Γₜ)` in nonnegative extended reals. The weights use
-`C = ½ A⁻¹Σ`. As a conditional density the formula applies to stationary wrapped OU, for
+`C = ½ A⁻¹S`. As a conditional density the formula applies to stationary wrapped OU, for
 positive definite `C` and `Γₜ` at positive time, not to the Langevin diffusion itself. Outside
 this domain it denotes only the totalized series (`ofReal` clips negative summands to zero).
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.2.2, equation (12). -/
-noncomputable def wrappedOUConditional (t : ℝ) (A Σ : Matrix (Fin p) (Fin p) ℝ)
+noncomputable def wrappedOUConditional (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ)
     (μ x y : Fin p → ℝ) : ℝ≥0∞ :=
-  ∑' m, ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * Σ)) x m) *
-    ENNReal.ofReal (wrappedNormalDensity (ouWindingMean t A μ x m) (ouNoiseCovariance t A Σ) y)
+  ∑' m, ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * S)) x m) *
+    ENNReal.ofReal (wrappedNormalDensity (ouWindingMean t A μ x m) (ouNoiseCovariance t A S) y)
 
-/-- Given `A,Σ,μ`, initial angle `x`, and time `t` for which the integrated OU covariance `Γₜ`
+/-- Given `A,S,μ`, initial angle `x`, and time `t` for which the integrated OU covariance `Γₜ`
 is positive definite, integrating the wrapped OU series over the angular cell against any
 measurable nonnegative extended-real test `g` invariant under all windings is the weighted sum
 of the ordinary Gaussian expectations with means `μₜᵐ` and covariance `Γₜ`. This identity does
-not need positivity of `½A⁻¹Σ`; those coefficients are probability weights when it is positive
+not need positivity of `½A⁻¹S`; those coefficients are probability weights when it is positive
 definite. It proves the integration formula for the winding sampling procedure in (12).
 
 Sources: García-Portugués et al., arXiv:1804.00285v2, §2.2.2, equation (12) and sampling steps. -/
-theorem wrappedOUConditional_lintegral (t : ℝ) (A Σ : Matrix (Fin p) (Fin p) ℝ)
-    (μ x : Fin p → ℝ) (hΓ : (ouNoiseCovariance t A Σ).PosDef)
+theorem wrappedOUConditional_lintegral (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ)
+    (μ x : Fin p → ℝ) (hΓ : (ouNoiseCovariance t A S).PosDef)
     {g : EuclideanSpace ℝ (Fin p) → ℝ≥0∞} (hg : Measurable g)
     (hper : ∀ y k, g (toLp 2 (liftAngle (ofLp y) k)) = g y) :
-    ∫⁻ y in angleCell p, wrappedOUConditional t A Σ μ x (ofLp y) * g y =
-      ∑' m, ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * Σ)) x m) *
+    ∫⁻ y in angleCell p, wrappedOUConditional t A S μ x (ofLp y) * g y =
+      ∑' m, ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * S)) x m) *
         ∫⁻ y, g y ∂multivariateGaussian (toLp 2 (ouWindingMean t A μ x m))
-          (ouNoiseCovariance t A Σ) := by
-  let w := fun m => ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * Σ)) x m)
+          (ouNoiseCovariance t A S) := by
+  let w := fun m => ENNReal.ofReal (windingWeight μ ((1 / 2 : ℝ) • (A⁻¹ * S)) x m)
   let f := fun m (y : EuclideanSpace ℝ (Fin p)) => ENNReal.ofReal
-    (wrappedNormalDensity (ouWindingMean t A μ x m) (ouNoiseCovariance t A Σ) (ofLp y))
+    (wrappedNormalDensity (ouWindingMean t A μ x m) (ouNoiseCovariance t A S) (ofLp y))
   have hmeas (m : Fin p → ℤ) : Measurable (f m) := by
     apply ENNReal.measurable_ofReal.comp
     unfold wrappedNormalDensity
@@ -114,8 +114,8 @@ theorem zeroFlux_iff_scoreDrift (f : (Fin p → ℝ) → ℝ)
   have hp (i j) : pderiv j (fun y => V y i j * f y) x =
       V x i j * pderiv j f x + f x * pderiv j (fun y => V y i j) x := by
     unfold pderiv
-    rw [((hV i j).hasFDerivAt.mul hf.hasFDerivAt).fderiv]
-    simp [smul_eq_mul, add_comm]
+    rw [fderiv_fun_mul (hV i j) hf]
+    simp [smul_eq_mul]
   have hl (j) : pderiv j (fun y => Real.log (f y)) x = pderiv j f x / f x := by
     unfold pderiv
     rw [(hf.hasFDerivAt.log hpos.ne').fderiv]
@@ -150,11 +150,41 @@ theorem vonMises_zeroFlux (α σ μ θ : ℝ) (hσ : σ ≠ 0) :
     (2 * Real.pi * besselI0 κ)
   change _ - _ * deriv (fun u => Real.exp (κ * Real.cos (u - μ)) /
     (2 * Real.pi * besselI0 κ)) θ = 0
+  simp only [id_eq] at hd
   rw [hd.deriv]
   unfold vonMisesDensity
   rw [show μ - θ = -(θ - μ) by ring, Real.sin_neg]
   dsimp [κ]
   field_simp [hσ]
   <;> ring
+
+/-- Suppose `A` has invertible determinant and `C = ½A⁻¹S` is positive definite. For every
+centre `μ`, angle representative `x` and coordinate `i`, half the directional log-density
+derivative along row `i` of `S` is the winding-weighted mean of `[A(μ-x-2πk)]ᵢ`. This is the
+`i`th component of the constant-diffusivity Langevin drift of the wrapped normal. The statement
+is a density derivative and does not assert existence of sample paths.
+
+Sources: García-Portugués et al., arXiv:1804.00285v2, §2.1, equations (6)–(8). -/
+theorem wrappedNormal_langevinDrift (A S : Matrix (Fin p) (Fin p) ℝ) (hA : IsUnit A.det)
+    (hC : ((1 / 2 : ℝ) • (A⁻¹ * S)).PosDef) (μ x : Fin p → ℝ) (i : Fin p) :
+    let C := (1 / 2 : ℝ) • (A⁻¹ * S)
+    HasDerivAt (fun s : ℝ => Real.log (wrappedNormalDensity μ C (x + s • S i)) / 2)
+      (∑' k, windingWeight μ C x k * (A *ᵥ (μ - liftAngle x k)) i) 0 := by
+  intro C
+  have hAC : A * C = (1 / 2 : ℝ) • S := by
+    dsimp [C]
+    rw [Matrix.mul_smul, Matrix.mul_nonsing_inv_cancel_left _ _ hA]
+  have hCS : ((1 / 2 : ℝ) • S) * C⁻¹ = A := by
+    rw [← hAC, Matrix.mul_nonsing_inv_cancel_right _ _
+      ((Matrix.isUnit_iff_isUnit_det C).mp hC.isUnit)]
+  have hrow (z : Fin p → ℝ) : (1 / 2 : ℝ) * (S i ⬝ᵥ C⁻¹ *ᵥ z) = (A *ᵥ z) i := by
+    have h := congrArg (fun M : Matrix (Fin p) (Fin p) ℝ => (M *ᵥ z) i) hCS
+    simpa only [← mulVec_mulVec, smul_mulVec, Pi.smul_apply, smul_eq_mul] using h
+  apply ((hasDerivAt_log_wrappedNormalDensity μ x (S i) hC).div_const 2).congr_deriv
+  rw [← tsum_div_const]
+  apply tsum_congr
+  intro k
+  rw [show μ - liftAngle x k = -(liftAngle x k - μ) by abel, mulVec_neg, Pi.neg_apply, ← hrow]
+  ring
 
 end Biology.ToroidalLangevin

@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.Distributions.WrappedGaussian
-
+import MathlibExt.Probability.Distributions.WrappedGaussianScore
 open MeasureTheory Matrix ProbabilityTheory ProbabilityTheory.AngularGaussian WithLp
 open scoped ENNReal
 
@@ -23,3 +22,10 @@ example {p : ℕ} (μ : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.
 example {p : ℕ} (μ x : Fin p → ℝ) (C : Matrix (Fin p) (Fin p) ℝ) (k m : Fin p → ℤ) :
     windingWeight μ C (liftAngle x k) m = windingWeight μ C x (k + m) := by
   simp [windingWeight, wrappedNormalDensity_lift, liftAngle_add]
+
+-- A zero direction gives zero score, including in dimension zero.
+example {p : ℕ} (μ x : Fin p → ℝ) {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosDef) :
+    HasDerivAt (fun s : ℝ => Real.log (wrappedNormalDensity μ C (x + s • (0 : Fin p → ℝ))))
+      0 0 := by
+  simpa only [zero_dotProduct, neg_zero, mul_zero, tsum_zero] using
+    hasDerivAt_log_wrappedNormalDensity μ x 0 hC

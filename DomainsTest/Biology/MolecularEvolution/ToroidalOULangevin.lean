@@ -19,14 +19,14 @@ example {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ) (μ x : Fin p → ℝ) (m : F
   simp [ouWindingMean]
 
 -- A zero-lag Dirac transition must not be interpreted as a Gaussian Lebesgue density.
-example {p : ℕ} (A Σ : Matrix (Fin p) (Fin p) ℝ) : ouNoiseCovariance 0 A Σ = 0 := by
+example {p : ℕ} (A S : Matrix (Fin p) (Fin p) ℝ) : ouNoiseCovariance 0 A S = 0 := by
   simp [ouNoiseCovariance]
 
 -- The whole mixture is normalized, with no finite truncation of the winding vectors.
-example {p : ℕ} (t : ℝ) (A Σ : Matrix (Fin p) (Fin p) ℝ) (μ x : Fin p → ℝ)
-    (hC : ((1 / 2 : ℝ) • (A⁻¹ * Σ)).PosDef) (hΓ : (ouNoiseCovariance t A Σ).PosDef) :
-    ∫⁻ y in angleCell p, wrappedOUConditional t A Σ μ x (ofLp y) = 1 := by
+example {p : ℕ} (t : ℝ) (A S : Matrix (Fin p) (Fin p) ℝ) (μ x : Fin p → ℝ)
+    (hC : ((1 / 2 : ℝ) • (A⁻¹ * S)).PosDef) (hΓ : (ouNoiseCovariance t A S).PosDef) :
+    ∫⁻ y in angleCell p, wrappedOUConditional t A S μ x (ofLp y) = 1 := by
   have hw := windingWeight_probability μ x hC
-  have h := wrappedOUConditional_lintegral t A Σ μ x hΓ (g := fun _ => 1)
+  have h := wrappedOUConditional_lintegral t A S μ x hΓ (g := fun _ => 1)
     measurable_const (fun _ _ => rfl)
   simpa [← ENNReal.ofReal_tsum_of_nonneg (fun k => (hw.1 k).le) hw.2.summable, hw.2.tsum_eq] using h
