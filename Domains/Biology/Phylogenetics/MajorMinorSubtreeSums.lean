@@ -367,7 +367,8 @@ private theorem optima (t : PlaneTree α) (k : ℕ) (lo : 2 ^ k ≤ t.leaves.car
       t.sackinIndex + 2 ^ (k + 1) = (k + 2) * t.leaves.card) ∧
     (Minimizes majorSum t ↔ Minimizes collessIndex t) := by
   obtain ⟨s, hs, ms, ss⟩ := attainable t.firstLabel k _ lo hi
-  have hl := sackin_line (k + 1) t
+  have hl : (k + 2) * t.leaves.card ≤ t.sackinIndex + 2 ^ (k + 1) := sackin_line (k + 1) t
+  have hsle : s.sackinIndex ≤ t.sackinIndex := by omega
   have hm := minor_bound t
   have ht := sackin_colless_decomposition t
   have h := sackin_colless_decomposition s
@@ -375,22 +376,30 @@ private theorem optima (t : PlaneTree α) (k : ℕ) (lo : 2 ^ k ≤ t.leaves.car
       t.sackinIndex + 2 ^ (k + 1) = (k + 2) * t.leaves.card := by
     constructor
     · intro hc
-      have := hc s hs; omega
+      have hc' := hc s hs
+      have v : s.sackinIndex = t.sackinIndex ∧ s.minorSum = t.minorSum := by
+        constructor <;> linarith only [hc', hsle, hm, ms, h.1, h.2, ht.1, ht.2]
+      exact ⟨v.2.symm.trans ms, v.1 ▸ ss⟩
     · rintro ⟨e, e'⟩ u hu
       have h₁ := minor_bound u
-      have h₂ := sackin_line (k + 1) u
-      have := sackin_colless_decomposition u
-      rw [hu] at h₁ h₂; omega
+      have h₂ : (k + 2) * t.leaves.card ≤ u.sackinIndex + 2 ^ (k + 1) := hu ▸ sackin_line (k + 1) u
+      have h₃ := sackin_colless_decomposition u
+      rw [hu] at h₁
+      linarith only [e, e', h₁, h₂, ht.1, ht.2, h₃.1, h₃.2]
   refine ⟨key, ?_⟩
   rw [key]
   constructor
   · intro ha
-    have := ha s hs; omega
+    have ha' := ha s hs
+    have v : s.sackinIndex = t.sackinIndex ∧ s.minorSum = t.minorSum := by
+      constructor <;> linarith only [ha', hsle, hm, ms, h.1, ht.1]
+    exact ⟨v.2.symm.trans ms, v.1 ▸ ss⟩
   · rintro ⟨e, e'⟩ u hu
     have h₁ := minor_bound u
-    have h₂ := sackin_line (k + 1) u
-    have := sackin_colless_decomposition u
-    rw [hu] at h₁ h₂; omega
+    have h₂ : (k + 2) * t.leaves.card ≤ u.sackinIndex + 2 ^ (k + 1) := hu ▸ sackin_line (k + 1) u
+    have h₃ := sackin_colless_decomposition u
+    rw [hu] at h₁
+    linarith only [e, e', h₁, h₂, ht.1, h₃.1]
 
 private theorem within_band (n : ℕ) (hn : 0 < n) :
     2 ^ Nat.log 2 n ≤ n ∧ n ≤ 2 ^ (Nat.log 2 n + 1) :=
@@ -526,7 +535,7 @@ private theorem not_above_half (k a b : ℕ) (hb : 0 < b) (h : 2 ^ k < a)
   let x := a - 2 ^ k
   have ea : a = 2 ^ k + x := by dsimp [x]; omega
   have hx : 0 < x := by dsimp [x]; omega
-  rw [ea, Nat.add_assoc, bits_shift k x (by omega), bits_shift k (x + b) (by omega)]
+  rw [ea, Nat.add_assoc (2 ^ k) x b, bits_shift k x (by omega), bits_shift k (x + b) (by omega)]
   have := bits_join x b; omega
 
 -- For n strictly above 2p, an optimal split with larger side strictly below 2p cannot
@@ -602,9 +611,8 @@ private theorem partition_split {a b : ℕ} (hb : 0 < b) (hab : b ≤ a) :
       by_contra! h
       have := not_above_half k a b hb (by omega) (by omega); omega
     obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := by
-      cases k with
-      | zero => simp_all
-      | succ j => exact ⟨j, rfl⟩
+      have hk0 : k ≠ 0 := by intro z; rw [z, pow_zero] at ha; omega
+      exact ⟨k - 1, by omega⟩
     rw [hj] at ha lo
     have hq : 2 ^ j ≤ b := by
       by_contra! h
@@ -662,5 +670,151 @@ theorem optimal_partitions_iff (t : PlaneTree α) :
   · intro e u hu; have h := minor_bound u; rw [hu] at h; omega
   · intro h; have := h s hs; omega
   · intro e u hu; have h := minor_bound u; rw [hu] at h; omega
+
+private def full (a : α) : ℕ → PlaneTree α
+  | 0 => .leaf a
+  | k + 1 => .node (full a k) (full a k)
+
+private theorem full_depth (a : α) (k : ℕ) : (full a k).AllLeavesAtDepth k := by
+  induction k with
+  | zero => exact .leaf a
+  | succ k ih => exact .node ih ih
+
+private theorem depth_minor {t : PlaneTree α} {k : ℕ} (h : t.AllLeavesAtDepth k) :
+    t.minorSum = bitsBelow (2 ^ k) := by
+  induction h with
+  | leaf a => rfl
+  | @node l r k hl hr il ir =>
+    rw [minor_node, il, ir, hl.card_leaves, hr.card_leaves, min_self, pow_succ', bits_even]; omega
+
+private theorem equal_halves {l r : PlaneTree α} {k : ℕ}
+    (hn : (node l r).leaves.card = 2 ^ (k + 1))
+    (he : (node l r).minorSum = bitsBelow (2 ^ (k + 1))) :
+    l.leaves.card = 2 ^ k ∧ r.leaves.card = 2 ^ k ∧
+    l.minorSum = bitsBelow (2 ^ k) ∧ r.minorSum = bitsBelow (2 ^ k) := by
+  simp only [leaves, Multiset.card_add] at hn
+  rw [minor_node] at he
+  have el := minor_bound l
+  have er := minor_bound r
+  have hn' := hn
+  rw [pow_succ] at hn'
+  have bound (a b : ℕ) (hp : 0 < b) (e : a + b = 2 ^ (k + 1))
+      (u : bitsBelow (a + b) ≤ bitsBelow a + bitsBelow b + min a b) : a ≤ 2 ^ k := by
+    by_contra! h
+    rw [pow_succ] at e
+    have := not_above_half k a b hp h (by omega); omega
+  have hl := bound _ _ (card_pos r) hn (by rw [hn]; omega)
+  have hr := bound _ _ (card_pos l) ((add_comm _ _).trans hn) (by
+    rw [add_comm r.leaves.card, hn, min_comm]; omega)
+  have a : l.leaves.card = 2 ^ k := by omega
+  have b : r.leaves.card = 2 ^ k := by omega
+  rw [a, b, min_self, pow_succ', bits_even] at he
+  rw [a] at el
+  rw [b] at er
+  exact ⟨a, b, by omega, by omega⟩
+
+private theorem dyadic_minor {t : PlaneTree α} {k : ℕ} (hn : t.leaves.card = 2 ^ k)
+    (h : t.minorSum = bitsBelow (2 ^ k)) : t.AllLeavesAtDepth k := by
+  induction k generalizing t with
+  | zero =>
+    cases t with
+    | leaf a => exact .leaf a
+    | node l r => simp [leaves] at hn; have := card_pos l; have := card_pos r; omega
+  | succ k ih =>
+    cases t with
+    | leaf a => simp [leaves, pow_succ] at hn; omega
+    | node l r =>
+      obtain ⟨el, er, ml, mr⟩ := equal_halves hn h
+      exact .node (ih el ml) (ih er mr)
+
+/-- In a fully balanced rooted binary tree of height `k` (every leaf has depth `k`),
+both subtree sums equal `2^(k−1) k`, also zero when `k = 0`.
+
+Sources: Knüver and Fischer, Proposition 5 and Theorem 4, doi:10.1007/s00026-026-00860-8. -/
+theorem AllLeavesAtDepth.subtreeSums {t : PlaneTree α} {k : ℕ} (h : t.AllLeavesAtDepth k) :
+    t.majorSum = 2 ^ (k - 1) * k ∧ t.minorSum = 2 ^ (k - 1) * k := by
+  have hd := (sackin_colless_decomposition t).2
+  rw [h.collessIndex_eq_zero, zero_add] at hd
+  have hm := depth_minor h
+  have p := bits_pow k
+  cases k with
+  | zero => simp_all
+  | succ k => rw [pow_succ, Nat.mul_assoc, Nat.mul_left_comm] at p; simp only [Nat.add_sub_cancel]; omega
+
+private def comb (a : α) : ℕ → PlaneTree α
+  | 0 => .leaf a
+  | n + 1 => .node (comb a n) (.leaf a)
+
+private theorem comb_spec (a : α) (n : ℕ) :
+    (comb a n).leaves.card = n + 1 ∧ (comb a n).IsCaterpillar := by
+  induction n with
+  | zero => exact ⟨rfl, trivial⟩
+  | succ n ih => simp [comb, leaves, IsCaterpillar, ih]
+
+private theorem caterpillar_extrema (t : PlaneTree α) :
+    ((∀ u : PlaneTree α, u.leaves.card = t.leaves.card → u.majorSum ≤ t.majorSum) ↔
+      t.IsCaterpillar) ∧ (Minimizes minorSum t ↔ t.IsCaterpillar) := by
+  let s := comb t.firstLabel (t.leaves.card - 1)
+  have cs := comb_spec t.firstLabel (t.leaves.card - 1)
+  have hs : s.leaves.card = t.leaves.card := cs.1.trans (by have := card_pos t; omega)
+  have ma := (majorSum_caterpillar s).2.mpr cs.2
+  have mi := (minorSum_caterpillar s).2.mpr cs.2
+  rw [hs] at ma mi
+  constructor <;> constructor
+  · intro e; apply (majorSum_caterpillar t).2.mp
+    exact le_antisymm (majorSum_caterpillar t).1 (ma ▸ e s hs)
+  · intro h u hu; rw [(majorSum_caterpillar t).2.mpr h, ← hu]; exact (majorSum_caterpillar u).1
+  · intro e; apply (minorSum_caterpillar t).2.mp
+    exact le_antisymm ((e s hs).trans_eq mi) (minorSum_caterpillar t).1
+  · intro h u hu; rw [(minorSum_caterpillar t).2.mpr h, ← hu]; exact (minorSum_caterpillar u).1
+
+private theorem balanced_extrema (t : PlaneTree α) (k : ℕ) (hn : t.leaves.card = 2 ^ k) :
+    (Minimizes majorSum t ↔ t.AllLeavesAtDepth k) ∧
+    ((∀ u : PlaneTree α, u.leaves.card = t.leaves.card → u.minorSum ≤ t.minorSum) ↔
+      t.AllLeavesAtDepth k) := by
+  have hs := full_depth t.firstLabel k
+  have cn := hs.card_leaves.trans hn.symm
+  rw [minimizes_majorSum_iff]
+  constructor <;> constructor
+  · intro h
+    exact allLeavesAtDepth_iff.mpr ⟨Nat.eq_zero_of_le_zero ((h _ cn).trans_eq hs.collessIndex_eq_zero), hn⟩
+  · intro h u _; rw [h.collessIndex_eq_zero]; exact Nat.zero_le _
+  · intro h
+    apply dyadic_minor hn
+    exact le_antisymm (hn ▸ minor_bound t) ((depth_minor hs).symm ▸ h _ cn)
+  · intro h u hu; rw [depth_minor h, ← hn, ← hu]; exact minor_bound u
+
+/-- A shape statistic is an imbalance index if its maximizers at every positive leaf count
+are exactly the caterpillars, and its minimizers at `2^k` leaves are exactly the fully balanced
+trees of height `k`. The reverse order, or equivalently negation, defines a balance index.
+The predicate tests extrema on drawings; shape invariance is separate.
+
+Sources: Knüver and Fischer, §2.1, doi:10.1007/s00026-026-00860-8. -/
+def HasImbalanceExtrema (f : PlaneTree α → ℤ) : Prop :=
+  (∀ t, (∀ u, u.leaves.card = t.leaves.card → f u ≤ f t) ↔ t.IsCaterpillar) ∧
+  ∀ t k, t.leaves.card = 2 ^ k → (Minimizes f t ↔ t.AllLeavesAtDepth k)
+
+/-- On finite rooted binary tree shapes the major sum and Colless minus Sackin have the
+imbalance extrema; the minor sum and Sackin minus Colless have the reverse extrema. This covers
+all positive leaf counts for caterpillars and all powers of two for fully balanced trees.
+
+Sources: Knüver and Fischer, Theorems 1 and 4, doi:10.1007/s00026-026-00860-8. -/
+theorem subtreeSum_balance_indices :
+    HasImbalanceExtrema (fun t : PlaneTree α => (t.majorSum : ℤ)) ∧
+    HasImbalanceExtrema (fun t : PlaneTree α => (t.collessIndex : ℤ) - t.sackinIndex) ∧
+    HasImbalanceExtrema (fun t : PlaneTree α => -(t.minorSum : ℤ)) ∧
+    HasImbalanceExtrema (fun t : PlaneTree α => -((t.sackinIndex : ℤ) - t.collessIndex)) := by
+  have major : HasImbalanceExtrema (fun t : PlaneTree α => (t.majorSum : ℤ)) := by
+    refine ⟨fun t => ?_, fun t k hn => ?_⟩
+    · simpa only [Int.ofNat_le] using (caterpillar_extrema t).1
+    · simpa only [Minimizes, Int.ofNat_le] using (balanced_extrema t k hn).1
+  have minor : HasImbalanceExtrema (fun t : PlaneTree α => -(t.minorSum : ℤ)) := by
+    refine ⟨fun t => ?_, fun t k hn => ?_⟩
+    · simpa only [Minimizes, neg_le_neg_iff, Int.ofNat_le] using (caterpillar_extrema t).2
+    · simpa only [Minimizes, neg_le_neg_iff, Int.ofNat_le] using (balanced_extrema t k hn).2
+  have signed : HasImbalanceExtrema (fun t : PlaneTree α => (t.collessIndex : ℤ) - t.sackinIndex) := by
+    simpa only [HasImbalanceExtrema, Minimizes, (subtreeSum_differences _).2.1, neg_mul,
+      neg_le_neg_iff, mul_le_mul_iff_right₀ (by decide : (0 : ℤ) < 2)] using minor
+  exact ⟨major, signed, minor, by simpa only [neg_sub] using signed⟩
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
