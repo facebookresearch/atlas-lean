@@ -30,7 +30,10 @@ one exceptional position among three and one common bit; negate that bit at the 
 position. The test rejects when the function has the same value on all three resulting inputs.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.1, Theorems 7.6–7.7, pp. 175–177. -/
+May 2021 edition, §7.1, pp. 175–177, describes the NAE test using uniform not-all-equal
+triples and proves a guarantee for its mixture with BLR in Theorems 7.6–7.7. The
+exceptional-position and common-bit representation of the rejection probability is defined
+here. -/
 noncomputable def naeReject {n : ℕ} (f : BoolCube n → ℝ) : ℝ :=
   𝔼 r : Fin n → Fin 3 × Bool,
     let a := fun (j : Fin 3) => f (fun i => if (r i).1 = j then !(r i).2 else (r i).2)
