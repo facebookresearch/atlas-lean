@@ -138,9 +138,12 @@ theorem mean_population_le_exp [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabi
   rw [ofReal_measureReal, ENNReal.ofReal_mul (exp_pos _).le] at hh
   calc
     _ ≤ (2 : ℝ≥0∞) ^ n * (ENNReal.ofReal (exp (g * t)) * ENNReal.ofReal (mgf (S n) μ (-g))) :=
-      mul_le_mul_left' hh _
-    _ = _ := by rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num)];
-                simp [S, mul_left_comm]
+      mul_le_mul_of_nonneg_left hh (zero_le _)
+    _ = _ := by
+      change _ = ENNReal.ofReal (exp (g * t)) * ENNReal.ofReal ((2 : ℝ) ^ n * mgf (S n) μ (-g))
+      rw [ENNReal.ofReal_mul (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) n),
+        ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
+      ac_rfl
 
 /-- **Finite mean at every finite time.**
 For measurable, almost surely nonnegative lifetimes on a probability space, birth-stationarity
