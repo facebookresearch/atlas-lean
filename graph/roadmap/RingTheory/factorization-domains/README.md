@@ -4,6 +4,7 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 
 - [A Noetherian integral domain is a unique factorization domain if and only if every height-one prime ideal is principal](noetherian-domain-ufd-iff-height-one-primes-principal.md)
 - [In a principal ideal domain every nonzero prime ideal is maximal](pid-nonzero-prime-ideal-maximal.md)
+- [Criteria for unique factorization](criteria-for-unique-factorization/README.md)
 - [Principal ideal ring and principal ideal domain](principal-ideal-ring.md)
 - [A Euclidean domain in the classical sense that is not a field has a universal side divisor](euclidean-domain-has-universal-side-divisor.md)
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
