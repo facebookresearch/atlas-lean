@@ -40,8 +40,9 @@ often. In particular, sorting inputs by decreasing absolute weight sorts their u
 pivotal probabilities in the same weak order. Zero weights and threshold ties are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.1, definition of linear threshold functions, pp. 113–114; §5.6,
-Exercise 5.3, p. 134. -/
+May 2021 edition, Exercise 5.3, p. 134, asks for monotone ordering of coordinate influences
+when the threshold weights are sorted by magnitude. With the sign convention of §5.1, p. 113,
+the pairwise pivotality comparison is proved here. -/
 theorem ordered_threshold_influences {n : ℕ} (a : Fin n → ℝ) (t : ℝ) (i j : Fin n)
     (weights : |a j| ≤ |a i|) :
     let f := fun x : BoolCube n => decide (0 ≤ t + ∑ l, a l*cubeVal (x l))
