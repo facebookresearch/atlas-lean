@@ -13,7 +13,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Convex
-import all CSLibExt.Algorithms.Lean.Graph.Prim.Exchange
+import CSLibExt.Algorithms.Lean.Graph.Prim.Exchange
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -193,21 +193,21 @@ Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A (wiring cost). -/
 noncomputable def cableWeight (x : Fin n → E) : Sym2 (Fin n) → ℝ :=
   Sym2.lift ⟨fun u v => dist (x u) (x v), fun _ _ => dist_comm ..⟩
 
+open Classical in
 private theorem extendAtZero (h : Growth x r 0 S G routes) (H : SimpleGraph (Fin n))
     (ht : H.IsTree) : ∃ K : SimpleGraph (Fin n), K.IsTree ∧ G ≤ K ∧
-      SimpleGraph.totalEdgeWeight (cableWeight x) K ≤
-        SimpleGraph.totalEdgeWeight (cableWeight x) H := by
+      ∑ e ∈ K.edgeFinset, cableWeight x e ≤ ∑ e ∈ H.edgeFinset, cableWeight x e := by
   induction h with
   | start => exact ⟨H, ht, bot_le, le_rfl⟩
   | @attach S G routes v p prev hv hp hm ih =>
     obtain ⟨T, hT, hGT, hc⟩ := ih
-    obtain ⟨K, -, hK, hGK, hcost⟩ := SimpleGraph.respectedCut_exchange ⊤ T G (cableWeight x)
-      (↑S) v p le_top hT hGT (by
+    obtain ⟨K, -, hK, hGK, hcost⟩ := exists_isTree_le_weight_of_light_edge
+      (G := ⊤) (cableWeight x) (↑S) le_top hT hGT (by
         intro u w hadj
         exact ⟨fun _ => (boundaries prev u w hadj).2, fun _ => (boundaries prev u w hadj).1⟩)
-      ⟨hv, hp, (top_adj ..).mpr (ne_of_mem_of_not_mem hv hp), by
+      hv hp ((top_adj ..).mpr (ne_of_mem_of_not_mem hv hp)) (by
         intro a q _ ha hq
-        simpa [cableWeight, attachmentCost] using hm a ha q hq⟩
+        simpa [cableWeight, attachmentCost] using hm a ha q hq)
     exact ⟨K, hK, hGK, hcost.trans hc⟩
 
 open Classical in
@@ -371,8 +371,8 @@ At factor zero, every completed run gives a spanning tree of least total Euclide
 For every endpoint and route, its length is at least the distance from the soma, with equality
 exactly for a straight route (each parent lies between the soma and its child).
 Suppose additionally that no carrier lies on the segment from the soma to a different carrier.
-Then some finite nonnegative threshold makes every run at a larger factor a star; it minimizes
-the sum of root-path lengths even among arbitrary choices of routes for the endpoints.
+Then some finite nonnegative threshold makes every completed run at a larger factor a star;
+it minimizes the sum of root-path lengths even among arbitrary choices of endpoint routes.
 
 Sources:
 - Cuntz, Forstner, Borst & Häusser, “One rule to grow them all”, PLoS Computational Biology 6

@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Operations
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 /-!
@@ -206,5 +206,28 @@ private lemma totalEdgeWeight_eq_edgeFinset_sum (w : Sym2 (Fin n) → ℝ)
     classical
     exact totalEdgeWeight w G = ∑ e ∈ G.edgeFinset, w e := by
   rfl
+
+open Classical in
+/-- **Exchange a light edge across a respected cut.**
+Let `G` be a graph on finitely many numbered vertices with real weights `w` on unordered pairs.
+Let `T` be a spanning tree contained in `G`, and `A` a subgraph of `T`.
+Assume that no edge of `A` crosses the cut with one side `S`.
+Let `{u,v}` be an edge of `G` with `u ∈ S` and `v ∉ S`.
+Assume its weight is at most that of every edge of `G` crossing from `S` to its complement.
+Then there is a spanning tree in `G` containing both `A` and `{u,v}` whose sum of edge weights
+is at most that of `T`. Equal minima and negative weights are allowed.
+
+Sources:
+Cormen, Leiserson, Rivest and Stein, *Introduction to Algorithms*, fourth edition, §21.1,
+“Growing a minimum spanning tree” (light-edge exchange argument). -/
+public theorem exists_isTree_le_weight_of_light_edge {G T A : SimpleGraph (Fin n)}
+    (w : Sym2 (Fin n) → ℝ) (S : Set (Fin n)) {u v : Fin n}
+    (hTG : T ≤ G) (hT : T.IsTree) (hAT : A ≤ T)
+    (hcut : ∀ ⦃a b⦄, A.Adj a b → (a ∈ S ↔ b ∈ S))
+    (hu : u ∈ S) (hv : v ∉ S) (huv : G.Adj u v)
+    (hmin : ∀ ⦃a b⦄, G.Adj a b → a ∈ S → b ∉ S → w s(u, v) ≤ w s(a, b)) :
+    ∃ T' : SimpleGraph (Fin n), T' ≤ G ∧ T'.IsTree ∧ A ⊔ edge u v ≤ T' ∧
+      ∑ e ∈ T'.edgeFinset, w e ≤ ∑ e ∈ T.edgeFinset, w e :=
+  respectedCut_exchange G T A w S u v hTG hT hAT hcut ⟨hu, hv, huv, hmin⟩
 
 end SimpleGraph

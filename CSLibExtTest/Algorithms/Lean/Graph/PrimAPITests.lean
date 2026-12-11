@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Graph.Prim
+import CSLibExt.Algorithms.Lean.Graph.Prim.Exchange
 
 /-!
 # Ordinary Prim public API consumers
 
-Each of the seven general facts is applied at its complete frozen type.
+The executor facts are applied at their frozen types. The cut-exchange test uses only
+ordinary imports and exercises tied negative weights.
 -/
 
 open Cslib.Algorithms.Lean
@@ -85,3 +87,17 @@ example {W : Type u} [LinearOrder W] [Zero W] {n : Nat}
       (∀ u : Fin n, (graph.adjacency u).Nodup) →
       (Prim.prim graph weight root).time.2.1 = 2 * G.edgeFinset.card := by
   exact Prim.prim_edge_inspections graph G weight root
+
+open Classical SimpleGraph in
+-- With constant negative weights, any chosen edge across the cut is light, even if it was
+-- absent from the original tree. The replacement must both contain that edge and remain a tree.
+example (T : SimpleGraph (Fin 3)) (hT : T.IsTree) :
+    ∃ K : SimpleGraph (Fin 3), K.IsTree ∧ K.Adj 0 1 ∧
+      ∑ _e ∈ K.edgeFinset, (-1 : ℝ) ≤ ∑ _e ∈ T.edgeFinset, (-1 : ℝ) := by
+  have hc : ∀ ⦃a b : Fin 3⦄, (⊥ : SimpleGraph (Fin 3)).Adj a b →
+      (a ∈ ({0} : Set (Fin 3)) ↔ b ∈ ({0} : Set (Fin 3))) := by simp
+  obtain ⟨K, -, hK, hcontains, hw⟩ := exists_isTree_le_weight_of_light_edge
+    (G := ⊤) (u := 0) (v := 1) (fun _ => (-1 : ℝ)) {0} le_top hT bot_le hc
+    (by simp) (by decide) ((top_adj ..).mpr (by decide)) (by intros; rfl)
+  have he : (edge (0 : Fin 3) 1).Adj 0 1 := (edge_adj ..).mpr (by decide)
+  exact ⟨K, hK, hcontains ((sup_adj ..).mpr (Or.inr he)), hw⟩
