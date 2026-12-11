@@ -1,4 +1,4 @@
-# Irreducible representations of a commutative algebra are one-dimensional
+# Finite-dimensional irreducible representations of a commutative algebra over an algebraically closed field are one-dimensional
 
 Let $k$ be an algebraically closed field and $A$ a $k$-algebra (a ring with a $k$-algebra
 structure) whose multiplication is commutative. Let $V$ be a $k$-vector space that is also a left
