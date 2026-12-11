@@ -36,7 +36,9 @@ equal to total influence. Derivatives are of the polynomial extensions, so endpo
 also give the corresponding one-sided rates of change.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 2.51, p. 56, and Fact 2.53, p. 57. -/
+May 2021 edition, Proposition 2.51, p. 56, gives the endpoint derivatives; Fact 2.53 and
+Definition 2.52, p. 57, identify the derivative with stable influence in the noise-parameter
+range. The derivative identity for the entire real polynomial extension is proved here. -/
 theorem noise_test_derivative {n : ℕ} (f : BoolCube n → ℝ) :
     let J := fun r : ℝ => ∑ i : Fin n, ∑ S : Finset (Fin n) with i ∈ S,
       r^(S.card-1)*boolFourierCoeff n f S^2
