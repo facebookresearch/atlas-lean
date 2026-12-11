@@ -141,15 +141,16 @@ theorem realizeVertexMap_vertex {v : E} (hv : v ∈ K.vertices) :
 variable (f : C(K.space, L.space))
   (h : ∀ v ∈ K.vertices, MapsTo f (K.openStar {v}) (L.openStar {g v}))
 
-/-- **Star containment gives a straight-line homotopy to the simplicial approximation.**
-Let $f:|K|\to|L|$ be continuous for geometric complexes in real normed spaces, with $K$
-finite. Suppose $f$ sends each vertex star into the star of its assigned vertex. The resulting
-facewise affine realization is homotopic to $f$ relative to their entire coincidence set.
+/-- **Open-star containment gives a straight-line homotopy to the simplicial approximation.**
+Let $f:|K|\to|L|$ be continuous for the subspace topologies inherited from real normed spaces,
+with $K$ finite. Suppose $f$ sends the open star of each vertex into the open star of its
+assigned vertex. The affine realization $G$ is homotopic to $f$ relative to all $x$ for which
+$f(x)=G(x)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.C, proof of Theorem 2C.1, pp. 178–179, for the star condition, the linear
-homotopy and stationarity at preserved vertices. Stationarity on the coincidence set is
-derived here. -/
+online edition, §2.C, proof of Theorem 2C.1, pp. 178–179, for the open-star implication,
+straight-line homotopy and stationarity at preserved vertices. The ambient subspace-topology
+formulation and stationarity on the entire coincidence set are derived here. -/
 def openStarHomotopy :
     let G := K.realizeVertexMap L g hK (fun _ hs => K.image_mem_faces_of_mapsTo_openStar L f g h hs)
     f.HomotopyRel G {x | f x = G x} := by

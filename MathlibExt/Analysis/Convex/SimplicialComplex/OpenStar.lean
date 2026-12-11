@@ -140,10 +140,10 @@ theorem mem_openStar_iff (s : Finset E) (x : K.space) :
   · intro h
     exact ⟨_, K.carrierFace_mem x, h, (K.mem_openSimplex_iff (K.carrierFace_mem x) x).mpr rfl⟩
 
-/-- **Intersections of vertex stars detect the faces of a simplicial complex.** Let $s$ be a
-nonempty finite set of points in the ambient real vector space of a geometric simplicial
-complex $K$. The intersection of their vertex stars in $|K|$ equals the open star of $s$.
-It is nonempty if and only if $s$ is a face. Points not in the vertex set have empty stars.
+/-- **Intersections of open vertex stars detect faces.** Let $s$ be a nonempty finite set of
+points in the ambient real vector space of a geometric simplicial complex $K$. The intersection
+of their open vertex stars equals the open star of $s$ in $|K|$. It is nonempty exactly when
+$s$ is a face. A nonvertex has empty open star.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.C, Lemma 2C.2, p. 178, for vertices of the complex. The ambient-point
@@ -169,10 +169,9 @@ theorem iUnion_vertex_openStar : (⋃ v ∈ K.vertices, K.openStar {v}) = univ :
   exact mem_iUnion₂.mpr ⟨v, K.down_closed (K.carrierFace_mem x) hv' (Finset.singleton_nonempty v),
     (K.mem_openStar_iff _ x).mpr hv'⟩
 
-/-- **The nerve of the vertex stars recovers the original complex.** Given a real geometric
-simplicial complex $K$, take the family of its vertex stars in $|K|$, indexed by the ambient
-points and assigning the empty set to nonvertices. The nonempty finite faces of the nerve
-are precisely those of $K$.
+/-- **The nerve of the open vertex stars recovers the original complex.** For a real geometric
+simplicial complex $K$, index the open vertex stars in $|K|$ by ambient points, assigning the
+empty set to nonvertices. The nonempty finite faces of the nerve are precisely those of $K$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.C, Lemma 2C.2, p. 178, for intersections of vertex stars. The equality
@@ -195,9 +194,9 @@ private theorem compl_openStar (s : Finset E) :
   exact ⟨fun h => ⟨_, ⟨K.carrierFace_mem x, h⟩, K.mem_hull_carrierFace x⟩,
     fun ⟨_, ⟨ht, hst⟩, hx⟩ h => hst (h.trans ((K.carrierFace_subset_iff x ht).mpr hx))⟩
 
-/-- **Stars are open in the realization of a finite geometric complex.** Let $K$ be a real
-geometric simplicial complex with finitely many faces in a Hausdorff topological vector
-space. The star of each face is open in the subspace topology on $|K|$.
+/-- **Open stars are open in the realization of a finite geometric complex.** Let $K$ be a
+real geometric simplicial complex with finitely many faces in a Hausdorff topological vector
+space. The open star of each face is open in the subspace topology on $|K|$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.C, p. 178, on open stars in the topology of a simplicial complex. The
@@ -237,7 +236,7 @@ theorem isOpen_preimage_openStar_face [TopologicalSpace E] [IsTopologicalAddGrou
 
 /-- **A vertex assignment respecting open stars sends faces to faces.** Suppose $f:|K|\to|L|$
 is a map of real geometric realizations and $g$ assigns target points to source vertices.
-If $f$ sends the star of each vertex $v$ into the star of $g(v)$, the image under $g$ of
+If $f$ sends each open vertex star $\mathrm{st}(v)$ into $\mathrm{st}(g(v))$, the image under $g$ of
 the vertices of each face of $K$ is a face of $L$. Distinct vertices may have the same image.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
