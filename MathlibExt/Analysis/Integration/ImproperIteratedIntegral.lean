@@ -69,8 +69,8 @@ one variable from zero to one, integrate the remaining variable from $\varepsilo
 let $\varepsilon\downarrow0$. Integrating $x$ first gives $-\pi/4$; integrating $y$ first gives
 $\pi/4$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Exercise
-10.2.6, p. 107. The signed values solve the requested computations. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.2, Exercise 10.2.6, p. 107. The values $-\pi/4$ and $\pi/4$ are derived here. -/
 theorem improper_iterated_integral_limits :
     Tendsto (fun a : ℝ => ∫ y in a..1, ∫ x in (0 : ℝ)..1,
         (x ^ 2 - y ^ 2) / (x ^ 2 + y ^ 2) ^ 2)
