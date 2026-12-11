@@ -1,12 +1,6 @@
 # Undirected configuration model
 
-Given `n ≥ 1` vertices and a degree sequence
-`d : Fin n → ℕ` with even total degree `∑ i, d i = 2 * m`, the undirected configuration
-model `CMₙ(d)` is the random multigraph obtained by attaching `d i` labeled half-edges to
-vertex `i` and choosing a uniformly random perfect matching of all `2 * m` half-edges.
-It is the law on multiplicity matrices (`mult`) that is the pushforward of the uniform
-law `U` on perfect matchings (`Matching`): every matching has mass
-`1 / Fintype.card (Matching d)`. Loops and multiple edges are allowed.
+Given $n \ge 1$ vertices and nonnegative integer degrees $\mathbf{d} = (d_1, \dots, d_n)$ with even total degree $L_n = \sum_{i=1}^n d_i = 2m$, the **undirected configuration model** $\mathrm{CM}_n(\mathbf{d})$ is the random multigraph obtained by attaching $d_i$ labeled half-edges to vertex $i$ and choosing a uniformly random perfect matching of all $2m$ half-edges.
 
 ## Definition
 
@@ -26,5 +20,6 @@ None. The construction uses only finite sets and uniform random perfect matching
 
 ## Sources
 
-- R. van der Hofstad, *Random Graphs and Complex Networks, Volume 1*, Cambridge University Press, 2017, [§7.2](https://doi.org/10.1017/9781316779422), for the uniform pairing of labelled half-edges and the multigraph it defines. Vertices of degree zero, set aside there, are allowed here.
-- S. Janson, *The probability that a random multigraph is simple*, [§§1–2, pp. 1 and 5](https://arxiv.org/pdf/math/0609802v1#page=5), for the uniform partition of labelled half-edges into pairs.
+- B. Bollobás, ["A probabilistic proof of an asymptotic formula for the number of labelled regular graphs"](https://doi.org/10.1016/S0195-6698(80)80030-8), *European Journal of Combinatorics* 1 (1980), no. 4, 311–316.
+- R. van der Hofstad, [*Random Graphs and Complex Networks, Volume 1*](https://doi.org/10.1017/9781316779422), Cambridge University Press, 2017, Chapter 7, Section 7.2 and Proposition 7.15.
+- M. E. J. Newman, [*Networks*](https://doi.org/10.1093/oso/9780198805090.001.0001), 2nd ed., Oxford University Press, 2018, Section 12.2.
