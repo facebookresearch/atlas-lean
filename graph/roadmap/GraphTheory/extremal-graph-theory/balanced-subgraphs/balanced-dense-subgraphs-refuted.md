@@ -6,3 +6,4 @@ It is not the case that there are real constants $D$ and $c > 0$ such that for e
 
 - T. F. Bloom, Erdős Problems, Problem #803, https://www.erdosproblems.com/803.
 - N. Alon, Problems and results in extremal combinatorics. II, Discrete Math. 308 (2008), 4460–4472, Section 2, Proposition 2.1.
+- P. Erdős and M. Simonovits, *Some extremal problems in graph theory*, [Open Problems, p. 389](https://static.renyi.hu/~miki/1970-22ErdSimCube.pdf#page=13), ask for some balanced subgraph of growing order, not for a subgraph of each prescribed order.
