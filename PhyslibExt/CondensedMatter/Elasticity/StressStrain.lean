@@ -402,60 +402,48 @@ lemma rotationMatrix2_transpose_mul (θ : ℝ) :
 
 /-- The 2D rotation matrix is orthogonal: `R * Rᵀ = 1`. -/
 lemma rotationMatrix2_mul_transpose (θ : ℝ) :
-    rotationMatrix2 θ * (rotationMatrix2 θ)ᵀ = 1 := by
-  unfold rotationMatrix2
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] <;>
-    first | linear_combination Real.cos_sq_add_sin_sq θ | ring
+    rotationMatrix2 θ * (rotationMatrix2 θ)ᵀ = 1 :=
+  mul_eq_one_comm.mp (rotationMatrix2_transpose_mul θ)
 
 /-- 2D stress after rotating the axes by `θ`: `σ₂' = R θ * σ₂ * (R θ)ᵀ`. -/
 noncomputable def rotatedStress2 (σ₂ : Matrix (Fin 2) (Fin 2) ℝ) (θ : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   rotationMatrix2 θ * σ₂ * (rotationMatrix2 θ)ᵀ
 
+/-- The rotated symmetric 2D stress `!![σx, τ; τ, σy]` in double-angle form: the diagonal
+entries are `(σx + σy)/2 ± ((σx - σy)/2 * cos 2θ + τ * sin 2θ)` and both off-diagonal entries are
+`-(σx - σy)/2 * sin 2θ + τ * cos 2θ`. -/
+private lemma rotatedStress2_doubleAngle (σx σy τ θ : ℝ) :
+    rotatedStress2 !![σx, τ; τ, σy] θ
+      = !![(σx + σy) / 2 + (σx - σy) / 2 * Real.cos (2 * θ) + τ * Real.sin (2 * θ),
+          -(σx - σy) / 2 * Real.sin (2 * θ) + τ * Real.cos (2 * θ);
+          -(σx - σy) / 2 * Real.sin (2 * θ) + τ * Real.cos (2 * θ),
+          (σx + σy) / 2 - (σx - σy) / 2 * Real.cos (2 * θ) - τ * Real.sin (2 * θ)] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [rotatedStress2, rotationMatrix2, Matrix.mul_apply, Fin.sum_univ_two,
+      Real.cos_two_mul', Real.sin_two_mul] <;>
+    first | linear_combination ((σx + σy) / 2) * Real.cos_sq_add_sin_sq θ | ring
+
 /-- Transformation formula for the normal stress `σx'`. -/
 lemma rotatedStress2_00 (σx σy τ θ : ℝ) :
     rotatedStress2 !![σx, τ; τ, σy] θ 0 0
       = (σx + σy) / 2 + (σx - σy) / 2 * Real.cos (2 * θ)
         + τ * Real.sin (2 * θ) := by
-  have hexpand : rotatedStress2 !![σx, τ; τ, σy] θ 0 0
-      = σx * Real.cos θ ^ 2 + 2 * τ * Real.cos θ * Real.sin θ
-        + σy * Real.sin θ ^ 2 := by
-    simp [rotatedStress2, rotationMatrix2, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.transpose_apply]
-    ring
-  rw [hexpand, Real.cos_two_mul', Real.sin_two_mul]
-  have hcs := Real.cos_sq_add_sin_sq θ
-  linear_combination ((σx + σy) / 2) * hcs
+  simp [rotatedStress2_doubleAngle]
 
 /-- Transformation formula for the normal stress `σy'`. -/
 lemma rotatedStress2_11 (σx σy τ θ : ℝ) :
     rotatedStress2 !![σx, τ; τ, σy] θ 1 1
       = (σx + σy) / 2 - (σx - σy) / 2 * Real.cos (2 * θ)
         - τ * Real.sin (2 * θ) := by
-  have hexpand : rotatedStress2 !![σx, τ; τ, σy] θ 1 1
-      = σx * Real.sin θ ^ 2 - 2 * τ * Real.cos θ * Real.sin θ
-        + σy * Real.cos θ ^ 2 := by
-    simp [rotatedStress2, rotationMatrix2, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.transpose_apply]
-    ring
-  rw [hexpand, Real.cos_two_mul', Real.sin_two_mul]
-  have hcs := Real.cos_sq_add_sin_sq θ
-  linear_combination ((σx + σy) / 2) * hcs
+  simp [rotatedStress2_doubleAngle]
 
 /-- Transformation formula for the shear stress `τx'y'`. -/
 lemma rotatedStress2_01 (σx σy τ θ : ℝ) :
     rotatedStress2 !![σx, τ; τ, σy] θ 0 1
       = -(σx - σy) / 2 * Real.sin (2 * θ) + τ * Real.cos (2 * θ) := by
-  have hexpand : rotatedStress2 !![σx, τ; τ, σy] θ 0 1
-      = -(σx - σy) * Real.cos θ * Real.sin θ
-        + τ * (Real.cos θ ^ 2 - Real.sin θ ^ 2) := by
-    simp [rotatedStress2, rotationMatrix2, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.transpose_apply]
-    ring
-  rw [hexpand, Real.cos_two_mul', Real.sin_two_mul]
-  ring
+  simp [rotatedStress2_doubleAngle]
 
 /-- Mohr's circle center: the mean normal stress. -/
 noncomputable def mohrMean (σx σy : ℝ) : ℝ := (σx + σy) / 2
@@ -477,30 +465,27 @@ lemma mohr_circle (σx σy τ θ : ℝ) :
 noncomputable def principalPlaneShear (s₁ s₃ θ : ℝ) : ℝ :=
   -(s₁ - s₃) / 2 * Real.sin (2 * θ)
 
+/-- For `s₃ ≤ s₁`, the principal-plane shear has magnitude
+`|τ(θ)| = (s₁ - s₃)/2 * |sin (2θ)|`. -/
+private lemma abs_principalPlaneShear (s₁ s₃ θ : ℝ) (hle : s₃ ≤ s₁) :
+    |principalPlaneShear s₁ s₃ θ| = (s₁ - s₃) / 2 * |Real.sin (2 * θ)| := by
+  rw [principalPlaneShear, abs_mul, abs_of_nonpos (by linarith : -(s₁ - s₃) / 2 ≤ 0)]
+  ring
+
 /-- In-plane maximum shear bound: `|τ(θ)| ≤ (s₁ - s₃)/2` for `s₁ ≥ s₃`. This is the maximum
 over orientations within the 1-3 principal plane; the claim that the global 3D maximum shear is
 attained in that plane is a documented consequence (the 3D extremum argument), not proved here. -/
 lemma principalPlaneShear_bound (s₁ s₃ θ : ℝ) (hle : s₃ ≤ s₁) :
     |principalPlaneShear s₁ s₃ θ| ≤ (s₁ - s₃) / 2 := by
-  have hneg : (-(s₁ - s₃) / 2 : ℝ) ≤ 0 := by linarith
-  have habs : |(-(s₁ - s₃) / 2 : ℝ)| = (s₁ - s₃) / 2 := by
-    rw [abs_of_nonpos hneg]; ring
-  unfold principalPlaneShear
-  calc |-(s₁ - s₃) / 2 * Real.sin (2 * θ)|
-      = |-(s₁ - s₃) / 2| * |Real.sin (2 * θ)| := abs_mul _ _
-    _ ≤ |-(s₁ - s₃) / 2| * 1 :=
-        mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (abs_nonneg _)
-    _ = (s₁ - s₃) / 2 := by rw [mul_one, habs]
+  rw [abs_principalPlaneShear s₁ s₃ θ hle]
+  exact mul_le_of_le_one_right (by linarith) (Real.abs_sin_le_one (2 * θ))
 
 /-- The in-plane maximum shear is attained at `θ = π/4`. -/
 lemma principalPlaneShear_max (s₁ s₃ : ℝ) (hle : s₃ ≤ s₁) :
     |principalPlaneShear s₁ s₃ (Real.pi / 4)| = (s₁ - s₃) / 2 := by
-  have hneg : (-(s₁ - s₃) / 2 : ℝ) ≤ 0 := by linarith
-  have habs : |(-(s₁ - s₃) / 2 : ℝ)| = (s₁ - s₃) / 2 := by
-    rw [abs_of_nonpos hneg]; ring
   have harg : 2 * (Real.pi / 4) = Real.pi / 2 := by ring
-  unfold principalPlaneShear
-  rw [harg, Real.sin_pi_div_two, mul_one, habs]
+  rw [abs_principalPlaneShear s₁ s₃ (Real.pi / 4) hle, harg, Real.sin_pi_div_two, abs_one,
+    mul_one]
 
 /-! ## D. Small strain, true strain, and true stress -/
 
