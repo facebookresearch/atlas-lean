@@ -5,14 +5,14 @@ With $f(0)=e_1$ and $\Psi(t,z)=\Phi(t,(0,z))$, the Jacobian matrix $D\Psi(0,0)$ 
 ## Depends on
 
 - [Flow parameters from a coordinate hyperplane](flow-parameters-from-a-coordinate-hyperplane.md)
-- [Jacobian matrix](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
+- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 
 ## Proof depends on
 
-- [Smooth dependence on initial data](../../ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
+- [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
 - [Maximal MFlow zero](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-zero.md)
 - [Is MIntegral Curve On maximal MIntegral Curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/is-mintegral-curve-on-maximal-mintegral.md)
-- [Jacobian entries at a point of differentiability](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md)
+- [Jacobian entries at a point of differentiability](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md)
 
 ## Sources
 
