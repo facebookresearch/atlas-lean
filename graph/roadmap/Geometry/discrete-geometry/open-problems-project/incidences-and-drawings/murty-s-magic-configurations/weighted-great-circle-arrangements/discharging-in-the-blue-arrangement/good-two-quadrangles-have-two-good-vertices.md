@@ -4,12 +4,12 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles o
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md), for red diagonals and good crossings.
 
 ## Proof depends on
 
-- [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
+- [Intersections on blue circles are vertices of the blue arrangement](../blue-circles-cross-only-at-blue-vertices.md)
 
 ## Expansion
 

@@ -4,14 +4,14 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles, 
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md), for bad $2$-quadrangles.
-- [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
+- [Sphere-dual of a failed Fano configuration](../sphere-dual-failed-fano-configuration.md)
 
 ## Proof depends on
 
-- [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
-- [Four blue circles give the dual of the failed Fano configuration](failed-fano-four-blue-circles.md)
+- [Intersections on blue circles are vertices of the blue arrangement](../blue-circles-cross-only-at-blue-vertices.md)
+- [Four blue circles give the dual of the failed Fano configuration](../failed-fano-four-blue-circles.md)
 
 ## Expansion
 
