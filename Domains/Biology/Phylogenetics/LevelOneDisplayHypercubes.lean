@@ -521,7 +521,8 @@ private theorem split_cluster (s : N.Switching) (u : V) {x y : X} (hxy : x ≠ y
     refine ⟨_, ⟨⟨x, hax⟩, a, rfl⟩, _, ⟨⟨w, hbw⟩, b, rfl⟩, ?_, ?_⟩
     · exact Set.disjoint_left.mpr fun _ h₁ h₂ => (N.ancestors_comparable s h₁ h₂).elim
         (separate ha hb hab) (separate hb ha hab.symm)
-    · apply Set.Subset.antisymm (Set.union_subset hac (fun _ h => h.head hb))
+    · have hbc : N.switchedCluster s b ⊆ N.switchedCluster s u := fun _ h => h.head hb
+      apply Set.Subset.antisymm (Set.union_subset hac hbc)
       intro z hz
       obtain ⟨c, hc, hcz⟩ := first hz
       rcases N.child_cases (N.switched_le s ha) (N.switched_le s hb) (N.switched_le s hc) hab with
@@ -665,8 +666,8 @@ theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTre
   have h1 : RSPRReachIn ρ 1 T U := by
     refine ⟨fun i : Fin 2 => if i = 0 then T else U, rfl, ?_, ?_⟩
     · change (if Fin.last 1 = 0 then T else U).Iso U
-      rw [if_neg (by decide : Fin.last 1 ≠ 0)]
-      exact ⟨SimpleGraph.Iso.refl U.G, fun _ => rfl⟩
+      simp only [show Fin.last 1 ≠ 0 by decide, ite_false]
+      exact ⟨SimpleGraph.Iso.refl, fun _ => rfl⟩
     · intro i
       have hi : i = 0 := Subsingleton.elim _ _
       subst i
