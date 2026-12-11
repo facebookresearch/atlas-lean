@@ -24,7 +24,9 @@ are strictly separated by an affine form. Their uniform mean vanishes exactly wh
 form, with its constant term deleted, still strictly separates them.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.6, Exercise 5.2(a,c), p. 134. -/
+May 2021 edition, Exercise 5.2(a,c), p. 134, asks for balance with zero offset and for
+existence of a zero-offset representation for balanced threshold functions. The equivalence
+using the very same linear coefficients of the supplied strict separator is proved here. -/
 theorem unbiased_threshold_no_offset {n : ℕ} (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) (w : Fin n → ℝ) (b : ℝ)
     (sep : ∀ x, 0 < f x * (b + ∑ i, w i * cubeVal (x i))) :
