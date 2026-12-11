@@ -28,7 +28,7 @@ Attach the localized heat-kernel representation after multiplication by the spac
 ## Sources
 
 - Armin Schikorra (lectures), Julian Scheuer (notes), [*Parabolic Partial Differential Equations*, version of 23 June 2017, §1.6, Theorem 1.6.1](https://home.mathematik.uni-freiburg.de/schikorra/PDEIIWS16/pde2.pdf#page=22), pp. 22–23; the cylinder and differentiability conventions are in §1.1, pp. 6–7. The equation has diffusivity one.
-- Gautam Iyer, [*Brief notes on Introduction to Differential Equations*, “The heat equation,” Proposition 24](https://www.math.cmu.edu/~gautam/c/2026-632/notes/heat.html#p-interior-regularity), Carnegie Mellon 21-632, 2026; independent interior regularity statement and cutoff proof sketch.
+- Gautam Iyer, [*Brief notes on Introduction to Differential Equations*, “The heat equation,” Proposition 24](https://www.math.cmu.edu/~gautam/c/2026-632/notes/heat.html#p-interior-regularity), Carnegie Mellon 21-632, 2026 (course page © 2026, read 11 December 2026); independent interior regularity statement and cutoff proof sketch.
 
 ## Related topics
 
