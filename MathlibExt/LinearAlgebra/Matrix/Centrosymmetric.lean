@@ -276,13 +276,13 @@ theorem identity_nonprimary_log :
   have hL : L = u.val * diagonal d * u.inv := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [L, u, d, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply] <;> ring
+      norm_num [L, u, d, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul_diagonal] <;> ring
   constructor
   · intro i j
     fin_cases i <;> fin_cases j <;> rfl
   constructor
   · change exp L = 1
-    rw [hL, exp_units_conj, exp_diagonal]
+    rw [hL, u.inv_eq_val_inv, exp_units_conj u (diagonal d), exp_diagonal]
     have he : diagonal (exp d) = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
       have hd : exp d = (1 : Fin 2 → ℂ) := by
         funext i
@@ -298,7 +298,6 @@ theorem identity_nonprimary_log :
       simpa using aeval_algebraMap_apply_eq_algebraMap_eval
         (A := Matrix (Fin 2) (Fin 2) ℂ) (1 : ℂ) p
     have h := congrArg (fun X : Matrix (Fin 2) (Fin 2) ℂ => X 0 1) (hscalar.symm.trans hp)
-    simp [L, Algebra.algebraMap_eq_smul_one, Matrix.one_apply] at h
-    exact h.elim
+    simp [Algebra.algebraMap_eq_smul_one] at h
 
 end Matrix.Centrosymmetric
