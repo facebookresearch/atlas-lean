@@ -21,9 +21,11 @@ namespace Cslib.Language
 language when exactly one of the following holds: $m$ divides its number of zeros, or $n$
 divides its number of ones. A count of zero is divisible by every positive modulus.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 1(p), p. 21,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for $m=2,n=3$.
-The moduli are parameters here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(p), p.
+21 (PDF p. 56),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question asks for a DFA testing whether the zero count is even exactly when the one count is
+not divisible by three. The language for arbitrary natural moduli is defined here. -/
 def oppositeCountResidues (m n : ℕ) : Language Bool :=
   {w | m ∣ w.count false ↔ ¬ n ∣ w.count true}
 
@@ -32,9 +34,11 @@ $(0,0)$. A zero increments the first coordinate modulo $m$; a one increments the
 modulo $n$. Modulus zero uses an integer counter with no wraparound. The machine accepts
 when exactly one coordinate is zero; for positive moduli the state space is finite.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 1(p), p. 21,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the specific
-moduli two and three. The parameterized construction is given here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(p), p.
+21 (PDF p. 56),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise requests a DFA for moduli two and three. The pair of counters for arbitrary natural
+moduli, including the unbounded zero-modulus case, is defined here. -/
 def oppositeCountDFA (m n : ℕ) : DFA Bool (ZMod m × ZMod n) where
   step q b := if b then (q.1, q.2 + 1) else (q.1 + 1, q.2)
   start := (0, 0)
@@ -54,9 +58,11 @@ binary automaton accepts exactly those words for which divisibility of the zero 
 and divisibility of the one count by $n$ have opposite truth values. A modulus of zero divides
 only a zero count, and its integer counter never wraps around.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 1(p), p. 21,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the case
-$m=2,n=3$; the general recognition statement is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(p), p.
+21 (PDF p. 56),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question asks for a DFA in the case of moduli two and three. Recognition by the chosen
+counter construction, including the zero-modulus conventions, is proved here. -/
 theorem oppositeCountDFA_accepts (m n : ℕ) :
     (oppositeCountDFA m n).accepts = oppositeCountResidues m n := by
   ext w
@@ -133,9 +139,11 @@ theorem oppositeCount_minimum (m n : ℕ) [NeZero m] [NeZero n] (hn : 3 ≤ n) :
 opposite parity exactly when the length is odd. Thus the predicate obtained by setting both
 moduli to two depends only on length, not on the order or identity of the bits.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 1(p), p. 21,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for two and three
-as moduli. The parity specialization is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(p), p.
+21 (PDF p. 56),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a DFA with moduli two and three. The opposite-parity specialization with
+both moduli two is proved here. -/
 theorem mem_oppositeCount_two_two (w : List Bool) :
     w ∈ oppositeCountResidues 2 2 ↔ w.length % 2 = 1 := by
   have h : w.count false + w.count true = w.length := by
