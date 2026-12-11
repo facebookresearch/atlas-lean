@@ -105,47 +105,47 @@ open MeasureTheory Set Filter Topology
 
 namespace Domains.Biology.Epidemiology.SocialDistancingGame
 
-/-- **Parameters of the social distancing game.** The baseline transmission rate `b`, the removal
-rate `g`, the population size `N`, the cost `c_I` of a day of illness and the value `V_R` of the
+/-- **Parameters of the social distancing game.** The baseline transmission rate $b$, the removal
+rate $g$, the population size $N$, the cost $c_I$ of a day of illness and the value $V_R$ of the
 removed state. Any real values are allowed.
 
 Source: introduced here, for the parameters of T. C. Reluga, "Game theory of social distancing in
 response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, sections "Model" and "The
-Social Distancing Game", which are stated there as the transmission rate `β` of the term
-`σ(c̄) β X Y` for the numbers `X` and `Y` of susceptible and infected people, so that `b = β N`, the
-removal rate `γ`, the population size `N = X(0) + Y(0)`, the daily cost `c_I` of each infection and
-the value `V_R` of the removed state, with a discount rate `h`. -/
+Social Distancing Game", which are stated there as the transmission rate $\beta$ of the term
+$\sigma(\bar c) \beta X Y$ for the numbers $X$ and $Y$ of susceptible and infected people, so that
+$b = \beta N$, the removal rate $\gamma$, the population size $N = X(0) + Y(0)$, the daily cost
+$c_I$ of each infection and the value $V_R$ of the removed state, with a discount rate $h$. -/
 structure DistancingGameParams where
-  /-- The baseline transmission rate `b`. -/
+  /-- The baseline transmission rate $b$. -/
   transmission : ℝ
-  /-- The removal rate `g`. -/
+  /-- The removal rate $g$. -/
   removal : ℝ
-  /-- The population size `N`. -/
+  /-- The population size $N$. -/
   size : ℝ
-  /-- The cost `c_I` of a day of illness. -/
+  /-- The cost $c_I$ of a day of illness. -/
   illnessCost : ℝ
-  /-- The value `V_R` of the removed state. -/
+  /-- The value $V_R$ of the removed state. -/
   removedValue : ℝ
 
-/-- **Relative risk of infection.** A function `β : ℝ → ℝ` is a relative risk when, on `[0, ∞)`,
-`β(0) = 1`, `β ≥ 0`, and `β` is antitone and convex.
+/-- **Relative risk of infection.** A function $\beta : \mathbb{R} \to \mathbb{R}$ is a relative
+risk when, on $[0, \infty)$, $\beta(0) = 1$, $\beta \ge 0$, and $\beta$ is antitone and convex.
 
-Source: introduced here, for the relative risk `σ` of T. C. Reluga, "Game theory of social
+Source: introduced here, for the relative risk $\sigma$ of T. C. Reluga, "Game theory of social
 distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section
 "Model", which is stated there as a function of the daily investment in social distancing with
-`σ(0) = 1` that decreases, is bounded below by `0` and is convex. -/
+$\sigma(0) = 1$ that decreases, is bounded below by $0$ and is convex. -/
 structure IsRelativeRisk (β : ℝ → ℝ) : Prop where
   /-- No investment leaves the risk unchanged. -/
   map_zero : β 0 = 1
-  /-- The relative risk is bounded below by `0`. -/
+  /-- The relative risk is bounded below by $0$. -/
   nonneg : ∀ k, 0 ≤ k → 0 ≤ β k
   /-- The relative risk decreases with the investment. -/
   antitoneOn : AntitoneOn β (Ici 0)
   /-- Diminishing returns. -/
   convexOn : ConvexOn ℝ (Ici 0) β
 
-/-- **Epidemic course.** A prevalence `I : ℝ → ℝ` that is nonnegative on `[0, ∞)` and integrable on
-every interval `(0, T]`.
+/-- **Epidemic course.** A prevalence $I : \mathbb{R} \to \mathbb{R}$ that is nonnegative on
+$[0, \infty)$ and integrable on every interval $(0, T]$.
 
 Source: introduced here, for the infection prevalence of T. C. Reluga, "Game theory of social
 distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "The
@@ -161,20 +161,21 @@ namespace DistancingGameParams
 
 variable (P : DistancingGameParams) (β : ℝ → ℝ) (I κ : ℝ → ℝ)
 
-/-- **Hazard of infection.** For parameters `P`, a relative risk `β`, a prevalence `I` and an
-investment `κ`, the hazard `b β(κ(t)) I(t) / N`, with `x / 0` read as `0`.
+/-- **Hazard of infection.** For parameters $P$, a relative risk $\beta$, a prevalence $I$
+and an investment $\kappa$, the hazard $b \beta(\kappa(t)) I(t) / N$, with $x / 0$ read as $0$.
 
-Source: introduced here, for the rate `σ(c) I` at which an individual leaves the susceptible state
-in the transition-rate matrix of T. C. Reluga, "Game theory of social distancing in response to an
-epidemic", PLoS Computational Biology 6 (2010), e1000793, section "The Social Distancing Game", Eq.
-(8), which is stated there with time in disease generations and the prevalence `I` scaled by
-`β / γ`. -/
+Source: introduced here, for the rate $\sigma(c) I$ at which an individual leaves the susceptible
+state in the transition-rate matrix of T. C. Reluga, "Game theory of social distancing in
+response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "The Social
+Distancing Game", Eq. (8), which is stated there with time in disease generations and the
+prevalence $I$ scaled by $\beta / \gamma$. -/
 noncomputable def infectionHazard (t : ℝ) : ℝ :=
   P.transmission * β (κ t) * I t / P.size
 
-/-- **Escape from infection up to time `t`.** For parameters `P`, a relative risk `β`, a prevalence
-`I` and an investment `κ`, the value `exp (-∫₀ᵗ b β(κ(s)) I(s) / N ds)`, with `x / 0` read as `0`
-and the integral read as `0` when the hazard is not integrable between `0` and `t`.
+/-- **Escape from infection up to time $t$.** For parameters $P$, a relative risk $\beta$, a
+prevalence $I$ and an investment $\kappa$, the value
+$\exp(-\int_0^t b \beta(\kappa(s)) I(s) / N \, ds)$, with $x / 0$ read as $0$ and the
+integral read as $0$ when the hazard is not integrable between $0$ and $t$.
 
 Source: introduced here, for the probability of the susceptible state in the Markov process of T. C.
 Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational Biology 6
@@ -183,90 +184,94 @@ individual with the transition-rate matrix of Eq. (8). -/
 noncomputable def escapeProb (t : ℝ) : ℝ :=
   Real.exp (-∫ s in (0 : ℝ)..t, P.infectionHazard β I κ s)
 
-/-- **Value of the infected state.** For parameters `P`, the value `V_I = V_R - c_I / g`, with
-`c_I / 0` read as `0`.
+/-- **Value of the infected state.** For parameters $P$, the value $V_I = V_R - c_I / g$, with
+$c_I / 0$ read as $0$.
 
-Source: introduced here, for the value `V_I` of the infected state of T. C. Reluga, "Game theory of
+Source: introduced here, for the value $V_I$ of the infected state of T. C. Reluga, "Game theory of
 social distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793,
-section "The Social Distancing Game", Eqs. (10b) and (11), which is stated there as `V_I = -1` with
-costs in units of `c_I`, time in disease generations, no discounting and `V_R = 0`. -/
+section "The Social Distancing Game", Eqs. (10b) and (11), which is stated there as $V_I = -1$ with
+costs in units of $c_I$, time in disease generations, no discounting and $V_R = 0$. -/
 noncomputable def infectedValue : ℝ :=
   P.removedValue - P.illnessCost / P.removal
 
-/-- **Payoff rate of the susceptible state.** For parameters `P`, a relative risk `β`, a prevalence
-`I` and an investment `κ`, the value `-κ(t) + b β(κ(t)) I(t) / N · V_I`, with `x / 0` read as `0`,
-where `V_I` is the value of the infected state (`infectedValue`).
+/-- **Payoff rate of the susceptible state.** For parameters $P$, a relative risk $\beta$, a
+prevalence $I$ and an investment $\kappa$, the value
+$-\kappa(t) + b \beta(\kappa(t)) I(t) / N \cdot V_I$, with $x / 0$ read as $0$, where $V_I$
+is the value of the infected state (`infectedValue`).
 
-Source: introduced here, for the flow payoff `-c` of the susceptible state and its transition to the
+Source: introduced here, for the flow payoff $-c$ of the susceptible state and its transition to the
 infected state in T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "The Social Distancing Game", Eqs. (9) and (10a),
-which are stated there with the payoff vector `(-c, -1, 0)` and the transition rate `σ(c) I`. -/
+which are stated there with the payoff vector $(-c, -1, 0)$ and the transition rate
+$\sigma(c) I$. -/
 noncomputable def susceptiblePayoffRate (t : ℝ) : ℝ :=
   -κ t + P.infectionHazard β I κ t * P.infectedValue
 
-/-- **Value of the susceptible state.** For parameters `P`, a relative risk `β`, a prevalence `I`
-and an investment `κ`, the value `V_S(t) = ∫_{s > t} exp (-∫_t^s b β(κ(r)) I(r) / N dr) u(s) ds`,
-where `u` is the payoff rate of the susceptible state (`susceptiblePayoffRate`), with `x / 0` read
-as `0` and the integral of a function that is not integrable read as `0`.
+/-- **Value of the susceptible state.** For parameters $P$, a relative risk $\beta$,
+a prevalence $I$ and an investment $\kappa$, the value
+$V_S(t) = \int_{s > t} \exp(-\int_t^s b \beta(\kappa(r)) I(r) / N \, dr) \, u(s) \, ds$,
+where $u$ is the payoff rate of the susceptible state (`susceptiblePayoffRate`), with $x / 0$ read
+as $0$ and the integral of a function that is not integrable read as $0$.
 
-Source: introduced here, for the expected present value `V_S` of the susceptible state of T. C.
+Source: introduced here, for the expected present value $V_S$ of the susceptible state of T. C.
 Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational Biology 6
 (2010), e1000793, section "The Social Distancing Game", Eqs. (9)–(12d), which is stated there as the
-solution of the adjoint equations over an infinite horizon with `V_S(∞) = 0` when there is no
-discounting. -/
+solution of the adjoint equations over an infinite horizon with $V_S(\infty) = 0$ when there
+is no discounting. -/
 noncomputable def susceptibleValue (t : ℝ) : ℝ :=
   ∫ s in Ioi t, Real.exp (-∫ r in t..s, P.infectionHazard β I κ r) *
     P.susceptiblePayoffRate β I κ s
 
-/-- **Admissible investment.** For parameters `P`, a relative risk `β` and a prevalence `I`, an
-investment `κ` that is almost everywhere measurable on `(0, ∞)` and nonnegative on `[0, ∞)`, with
-`t ↦ P(t) κ(t)` integrable on `(0, ∞)` for `P(t)` the escape from infection up to `t`
-(`escapeProb`).
+/-- **Admissible investment.** For parameters $P$, a relative risk $\beta$ and a prevalence
+$I$, an investment $\kappa$ that is almost everywhere measurable on $(0, \infty)$ and
+nonnegative on $[0, \infty)$, with $t \mapsto P(t) \kappa(t)$ integrable on $(0, \infty)$ for
+$P(t)$ the escape from infection up to $t$ (`escapeProb`).
 
 Source: introduced here, for the strategies of T. C. Reluga, "Game theory of social distancing in
 response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "The Social
-Distancing Game", which are stated there as daily investments `c(t) ≥ 0` in social distancing. -/
+Distancing Game", which are stated there as daily investments $c(t) \ge 0$ in social
+distancing. -/
 structure IsAdmissibleInvestment : Prop where
-  /-- The investment is measurable on `(0, ∞)`, up to a null set. -/
+  /-- The investment is measurable on $(0, \infty)$, up to a null set. -/
   aemeasurable : AEMeasurable κ (volume.restrict (Ioi 0))
   /-- The investment is nonnegative. -/
   nonneg : ∀ t, 0 ≤ t → 0 ≤ κ t
   /-- The expected cost of distancing is finite. -/
   integrableOn : IntegrableOn (fun t => P.escapeProb β I κ t * κ t) (Ioi 0)
 
-/-- **Best response.** For parameters `P`, a relative risk `β` and a prevalence `I`, an admissible
-investment `κ` (`IsAdmissibleInvestment`) whose value `V_S(0)` (`susceptibleValue`) is at least that
-of every admissible investment.
+/-- **Best response.** For parameters $P$, a relative risk $\beta$ and a prevalence $I$, an
+admissible investment $\kappa$ (`IsAdmissibleInvestment`) whose value $V_S(0)$
+(`susceptibleValue`) is at least that of every admissible investment.
 
 Source: introduced here, for the best responses of T. C. Reluga, "Game theory of social distancing
 in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "Game Analysis",
-which are stated there by comparing `V_S(0; c, c̄)` over the strategies `c` of an individual for a
-fixed population strategy `c̄`. -/
+which are stated there by comparing $V_S(0; c, \bar c)$ over the strategies $c$ of an individual
+for a fixed population strategy $\bar c$. -/
 def IsBestInvestment : Prop :=
   P.IsAdmissibleInvestment β I κ ∧
     ∀ κ', P.IsAdmissibleInvestment β I κ' → P.susceptibleValue β I κ' 0 ≤ P.susceptibleValue β I κ 0
 
-/-- **Value at stake.** For parameters `P`, a relative risk `β`, a prevalence `I` and an investment
-`κ`, the value `Δ(t) = b (I(t) / N) (V_S(t) - V_I)`, with `x / 0` read as `0`, where `V_S` is the
-value of the susceptible state (`susceptibleValue`) and `V_I` that of the infected state
-(`infectedValue`).
+/-- **Value at stake.** For parameters $P$, a relative risk $\beta$, a prevalence $I$ and an
+investment $\kappa$, the value $\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$,
+with $x / 0$ read as $0$, where $V_S$ is the value of the susceptible state (`susceptibleValue`)
+and $V_I$ that of the infected state (`infectedValue`).
 
-Source: introduced here, for the factor `I (1 + V_S)` of Eq. (14) of T. C. Reluga, "Game theory of
+Source: introduced here, for the factor $I (1 + V_S)$ of Eq. (14) of T. C. Reluga, "Game theory of
 social distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793,
-section "Game Analysis", which is stated there with `V_I = -1`, costs in units of `c_I` and time in
+section "Game Analysis", which is stated there with $V_I = -1$, costs in units of $c_I$ and time in
 disease generations. -/
 noncomputable def valueAtStake (t : ℝ) : ℝ :=
   P.transmission * (I t / P.size) * (P.susceptibleValue β I κ t - P.infectedValue)
 
 end DistancingGameParams
 
-/-- **Instantaneous expected loss.** For a relative risk `β` and a real `Δ`, the value `k + β(k) Δ`
-of the investment `k`.
+/-- **Instantaneous expected loss.** For a relative risk $\beta$ and a real $\Delta$, the value
+$k + \beta(k) \Delta$ of the investment $k$.
 
-Source: introduced here, for the objective `-(1 + V_S) σ(c) I - c` of the maximum principle (13) of
-T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational
-Biology 6 (2010), e1000793, section "Game Analysis", which is stated there as a quantity to maximize
-over `c ≥ 0`. -/
+Source: introduced here, for the objective $-(1 + V_S) \sigma(c) I - c$ of the maximum
+principle (13) of T. C. Reluga, "Game theory of social distancing in response to an epidemic",
+PLoS Computational Biology 6 (2010), e1000793, section "Game Analysis", which is stated there
+as a quantity to maximize over $c \ge 0$. -/
 noncomputable def distancingLoss (β : ℝ → ℝ) (Δ k : ℝ) : ℝ :=
   k + β k * Δ
 
@@ -740,15 +745,17 @@ private theorem ae_hasDerivAt_integral_zero {f : ℝ → ℝ}
   exact hx n (by rw [uIcc_of_le hn0]; exact ⟨hx0.le, hn.le⟩) 0
     (by rw [uIcc_of_le hn0]; exact ⟨le_rfl, hn0⟩)
 
-/-- **The pointwise best response, a necessary condition.** Let `P` have `b ≥ 0` and `N > 0`, let
-`β` be a relative risk (`IsRelativeRisk`) and `I` an epidemic course (`IsPrevalenceCourse`), and
-let `κ` be a best response to `I` (`IsBestInvestment`). Then at almost every time `t > 0`, `κ(t)`
-minimizes the instantaneous expected loss `k ↦ k + β(k) Δ(t)` (`distancingLoss`) over `k ≥ 0`,
-where `Δ(t) = b (I(t) / N) (V_S(t) - V_I)` (`valueAtStake`) and `V_S` is the value of the
-susceptible state under `κ` (`susceptibleValue`).
+/-- **The pointwise best response, a necessary condition.** Let $P$ have $b \ge 0$ and $N > 0$,
+let $\beta$ be a relative risk (`IsRelativeRisk`) and $I$ an epidemic course
+(`IsPrevalenceCourse`), and let $\kappa$ be a best response to $I$ (`IsBestInvestment`). Then at
+almost every time $t > 0$, $\kappa(t)$ minimizes the instantaneous expected loss
+$k \mapsto k + \beta(k) \Delta(t)$ (`distancingLoss`) over $k \ge 0$, where
+$\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$ (`valueAtStake`) and $V_S$ is the value of the
+susceptible state under $\kappa$ (`susceptibleValue`).
 
-Source's version: if `c*` is a subgame perfect equilibrium, then `c*(V_S, I)` maximizes
-`-(1 + V_S) σ(c) I - c` over `c ≥ 0` when the population strategy is `c̄ = c*` (Eq. (13)).
+Source's version: if $c^*$ is a subgame perfect equilibrium, then $c^*(V_S, I)$ maximizes
+$-(1 + V_S) \sigma(c) I - c$ over $c \ge 0$ when the population strategy is $\bar c = c^*$
+(Eq. (13)).
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "Game Analysis", Eq. (13). -/
@@ -866,16 +873,16 @@ theorem IsBestInvestment.ae_isMinOn_distancingLoss (hβ : IsRelativeRisk β)
 
 /-! ### The adjoint equations -/
 
-/-- **The adjoint equation of the susceptible state.** Let `P` have `b ≥ 0` and `N > 0`, let `β`
-be a relative risk (`IsRelativeRisk`), `I` an epidemic course (`IsPrevalenceCourse`) and `κ` an
-admissible investment (`IsAdmissibleInvestment`). Then at almost every time `t > 0` the value
-`V_S` of the susceptible state (`susceptibleValue`) is differentiable with
-`-V_S'(t) = -κ(t) + b β(κ(t)) (I(t) / N) (V_I - V_S(t))`, where `V_I` is the value of the infected
-state (`infectedValue`).
+/-- **The adjoint equation of the susceptible state.** Let $P$ have $b \ge 0$ and $N > 0$, let
+$\beta$ be a relative risk (`IsRelativeRisk`), $I$ an epidemic course (`IsPrevalenceCourse`) and
+$\kappa$ an admissible investment (`IsAdmissibleInvestment`). Then at almost every time $t > 0$
+the value $V_S$ of the susceptible state (`susceptibleValue`) is differentiable with
+$-V_S'(t) = -\kappa(t) + b \beta(\kappa(t)) (I(t) / N) (V_I - V_S(t))$, where $V_I$ is the value
+of the infected state (`infectedValue`).
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "The Social Distancing Game", Eq. (10a), with the
-discount rate `h = 0`. -/
+discount rate $h = 0$. -/
 theorem IsAdmissibleInvestment.ae_hasDerivAt_susceptibleValue (hβ : IsRelativeRisk β)
     (hb : 0 ≤ P.transmission) (hN : 0 < P.size) (hI : IsPrevalenceCourse I)
     (hκ : P.IsAdmissibleInvestment β I κ) :
@@ -915,13 +922,13 @@ theorem IsAdmissibleInvestment.ae_hasDerivAt_susceptibleValue (hβ : IsRelativeR
   field_simp
   ring
 
-/-- **The adjoint equation of the infected state.** For parameters `P` with `g ≠ 0`, the value
-`V_I = V_R - c_I / g` of the infected state (`infectedValue`), constant in time, satisfies
-`-V_I' = -c_I + g (V_R - V_I)`.
+/-- **The adjoint equation of the infected state.** For parameters $P$ with $g \ne 0$, the
+value $V_I = V_R - c_I / g$ of the infected state (`infectedValue`), constant in time, satisfies
+$-V_I' = -c_I + g (V_R - V_I)$.
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "The Social Distancing Game", Eqs. (10b) and (11),
-with the discount rate `h = 0`. -/
+with the discount rate $h = 0$. -/
 theorem hasDerivAt_infectedValue (hg : P.removal ≠ 0) (t : ℝ) :
     HasDerivAt (fun _ : ℝ => P.infectedValue)
       (-(-P.illnessCost + P.removal * (P.removedValue - P.infectedValue))) t := by
@@ -956,14 +963,14 @@ private theorem convexOn_distancingLoss (hβ : IsRelativeRisk β) {Δ : ℝ} (h�
   simp only [Pi.add_apply, id, smul_eq_mul, distancingLoss]
   ring
 
-/-- **The minimizers of the expected loss.** Let `β` be a relative risk (`IsRelativeRisk`) with
-derivative `β'(k)` within `[0, ∞)` at every `k ≥ 0`, and let `Δ` be real. Then `k ≥ 0` minimizes
-`k ↦ k + β(k) Δ` (`distancingLoss`) over `[0, ∞)` exactly when `k = 0` and `-β'(0) Δ ≤ 1`, or
-`k > 0` and `-β'(k) Δ = 1`.
+/-- **The minimizers of the expected loss.** Let $\beta$ be a relative risk (`IsRelativeRisk`)
+with derivative $\beta'(k)$ within $[0, \infty)$ at every $k \ge 0$, and let $\Delta$ be real.
+Then $k \ge 0$ minimizes $k \mapsto k + \beta(k) \Delta$ (`distancingLoss`) over $[0, \infty)$
+exactly when $k = 0$ and $-\beta'(0) \Delta \le 1$, or $k > 0$ and $-\beta'(k) \Delta = 1$.
 
-Source's version: when `σ` is differentiable, decreasing and strictly convex, the equilibrium
-investment `c*` is uniquely defined by `c* = 0` if `-σ'(0) I (1 + V_S) ≤ 1` and by
-`-σ'(c*) I (1 + V_S) = 1` otherwise (Eq. (14)).
+Source's version: when $\sigma$ is differentiable, decreasing and strictly convex, the
+equilibrium investment $c^*$ is uniquely defined by $c^* = 0$ if $-\sigma'(0) I (1 + V_S) \le 1$
+and by $-\sigma'(c^*) I (1 + V_S) = 1$ otherwise (Eq. (14)).
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "Game Analysis", Eq. (14). -/
@@ -1031,13 +1038,14 @@ theorem isMinOn_distancingLoss_iff (hβ : IsRelativeRisk β)
         · linarith
         · linarith
 
-/-- **The best investment is unique.** Let `β` be a strictly convex relative risk
-(`IsRelativeRisk`) with derivative `β'(k)` within `[0, ∞)` at every `k ≥ 0`, and let `Δ` be real.
-Then exactly one `k ≥ 0` minimizes `k ↦ k + β(k) Δ` (`distancingLoss`) over `[0, ∞)`.
+/-- **The best investment is unique.** Let $\beta$ be a strictly convex relative risk
+(`IsRelativeRisk`) with derivative $\beta'(k)$ within $[0, \infty)$ at every $k \ge 0$, and let
+$\Delta$ be real. Then exactly one $k \ge 0$ minimizes $k \mapsto k + \beta(k) \Delta$
+(`distancingLoss`) over $[0, \infty)$.
 
-Source's version: when `σ` is differentiable, decreasing and strictly convex, the equilibrium
-investment `c*` is uniquely defined by `c* = 0` if `-σ'(0) I (1 + V_S) ≤ 1` and by
-`-σ'(c*) I (1 + V_S) = 1` otherwise (Eq. (14)).
+Source's version: when $\sigma$ is differentiable, decreasing and strictly convex, the
+equilibrium investment $c^*$ is uniquely defined by $c^* = 0$ if $-\sigma'(0) I (1 + V_S) \le 1$
+and by $-\sigma'(c^*) I (1 + V_S) = 1$ otherwise (Eq. (14)).
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "Game Analysis", Eq. (14). -/
@@ -1085,14 +1093,15 @@ theorem existsUnique_isMinOn_distancingLoss (hβ : IsRelativeRisk β)
     simp only [distancingLoss, smul_eq_mul] at hmid h1 h2
     nlinarith
 
-/-- **Zero investment below the threshold.** Let `β` be a strictly convex relative risk
-(`IsRelativeRisk`) with derivative `β'(k)` within `[0, ∞)` at every `k ≥ 0`, let `Δ` be real, and
-let `k ≥ 0` minimize `k ↦ k + β(k) Δ` (`distancingLoss`) over `[0, ∞)`. Then `k = 0` exactly when
-`-β'(0) Δ ≤ 1`, and otherwise `-β'(k) Δ = 1`.
+/-- **Zero investment below the threshold.** Let $\beta$ be a strictly convex relative risk
+(`IsRelativeRisk`) with derivative $\beta'(k)$ within $[0, \infty)$ at every $k \ge 0$, let
+$\Delta$ be real, and let $k \ge 0$ minimize $k \mapsto k + \beta(k) \Delta$ (`distancingLoss`)
+over $[0, \infty)$. Then $k = 0$ exactly when $-\beta'(0) \Delta \le 1$, and otherwise
+$-\beta'(k) \Delta = 1$.
 
-Source's version: when `σ` is differentiable, decreasing and strictly convex, the equilibrium
-investment `c*` is uniquely defined by `c* = 0` if `-σ'(0) I (1 + V_S) ≤ 1` and by
-`-σ'(c*) I (1 + V_S) = 1` otherwise (Eq. (14)).
+Source's version: when $\sigma$ is differentiable, decreasing and strictly convex, the
+equilibrium investment $c^*$ is uniquely defined by $c^* = 0$ if $-\sigma'(0) I (1 + V_S) \le 1$
+and by $-\sigma'(c^*) I (1 + V_S) = 1$ otherwise (Eq. (14)).
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "Game Analysis", Eq. (14). -/
@@ -1122,10 +1131,11 @@ private theorem strictMonoOn_deriv (hstrict : StrictConvexOn ℝ (Ici 0) β)
   rwa [(hβ' x hx).derivWithin (uniqueDiffOn_Ici 0 x hx),
     (hβ' y hy).derivWithin (uniqueDiffOn_Ici 0 y hy)] at h
 
-/-- **The best investment increases with `Δ`.** Let `β` be a strictly convex relative risk
-(`IsRelativeRisk`) with derivative `β'(k)` within `[0, ∞)` at every `k ≥ 0`, let `Δ₁ ≤ Δ₂`, and let
-`k₁ ≥ 0` and `k₂ ≥ 0` minimize `k ↦ k + β(k) Δ₁` and `k ↦ k + β(k) Δ₂` (`distancingLoss`) over
-`[0, ∞)`. Then `k₁ ≤ k₂`, and `k₁ < k₂` when `Δ₁ < Δ₂` and `k₂ > 0`.
+/-- **The best investment increases with $\Delta$.** Let $\beta$ be a strictly convex
+relative risk (`IsRelativeRisk`) with derivative $\beta'(k)$ within $[0, \infty)$ at every
+$k \ge 0$, let $\Delta_1 \le \Delta_2$, and let $k_1 \ge 0$ and $k_2 \ge 0$ minimize
+$k \mapsto k + \beta(k) \Delta_1$ and $k \mapsto k + \beta(k) \Delta_2$ (`distancingLoss`) over
+$[0, \infty)$. Then $k_1 \le k_2$, and $k_1 < k_2$ when $\Delta_1 < \Delta_2$ and $k_2 > 0$.
 
 Source: derived here. -/
 theorem le_of_isMinOn_distancingLoss (hβ : IsRelativeRisk β)
@@ -1176,11 +1186,12 @@ theorem le_of_isMinOn_distancingLoss (hβ : IsRelativeRisk β)
   rw [hβ0] at heq₁
   norm_num at heq₁
 
-/-- **The best investment increases with prevalence and with the value at stake.** Let `β` be a
-strictly convex relative risk (`IsRelativeRisk`) with derivative `β'(k)` within `[0, ∞)` at every
-`k ≥ 0`, let `b ≥ 0`, let `0 ≤ i₁ ≤ i₂` be prevalences and `0 ≤ v₁ ≤ v₂` values at stake, and let
-`k₁ ≥ 0` and `k₂ ≥ 0` minimize `k ↦ k + β(k) b i₁ v₁` and `k ↦ k + β(k) b i₂ v₂`
-(`distancingLoss`) over `[0, ∞)`. Then `k₁ ≤ k₂`.
+/-- **The best investment increases with prevalence and with the value at stake.** Let $\beta$
+be a strictly convex relative risk (`IsRelativeRisk`) with derivative $\beta'(k)$ within
+$[0, \infty)$ at every $k \ge 0$, let $b \ge 0$, let $0 \le i_1 \le i_2$ be prevalences and
+$0 \le v_1 \le v_2$ values at stake, and let $k_1 \ge 0$ and $k_2 \ge 0$ minimize
+$k \mapsto k + \beta(k) b i_1 v_1$ and $k \mapsto k + \beta(k) b i_2 v_2$ (`distancingLoss`)
+over $[0, \infty)$. Then $k_1 \le k_2$.
 
 Source: derived here. -/
 theorem le_of_isMinOn_distancingLoss_of_le (hβ : IsRelativeRisk β)
@@ -1193,10 +1204,11 @@ theorem le_of_isMinOn_distancingLoss_of_le (hβ : IsRelativeRisk β)
     mul_le_mul (mul_le_mul_of_nonneg_left hi hb) hv hv₁ (mul_nonneg hb (hi₁.trans hi))
   exact (le_of_isMinOn_distancingLoss hβ hstrict hβ' hΔ hk₁ hk₂ h₁ h₂).1
 
-/-- **Zero investment at small prevalence or small value at stake.** Let `β` be a strictly convex
-relative risk (`IsRelativeRisk`) with derivative `β'(k)` within `[0, ∞)` at every `k ≥ 0`, let `b`,
-the prevalence `i` and the value at stake `v` be real with `-β'(0) b i v ≤ 1`, and let `k ≥ 0`
-minimize `k ↦ k + β(k) b i v` (`distancingLoss`) over `[0, ∞)`. Then `k = 0`.
+/-- **Zero investment at small prevalence or small value at stake.** Let $\beta$ be a strictly
+convex relative risk (`IsRelativeRisk`) with derivative $\beta'(k)$ within $[0, \infty)$
+at every $k \ge 0$, let $b$, the prevalence $i$ and the value at stake $v$ be real with
+$-\beta'(0) b i v \le 1$, and let $k \ge 0$ minimize $k \mapsto k + \beta(k) b i v$
+(`distancingLoss`) over $[0, \infty)$. Then $k = 0$.
 
 Source: derived here. -/
 theorem eq_zero_of_isMinOn_distancingLoss_of_le (hβ : IsRelativeRisk β)
@@ -1215,29 +1227,31 @@ namespace DistancingGameParams
 
 variable {P : DistancingGameParams} {β : ℝ → ℝ}
 
-/-- **The epidemic under a population investment.** For parameters `P`, a relative risk `β` and a
-population investment `κ̄`, the functions `(S, I, R)` solve `S' = -b β(κ̄) S I / N`,
-`I' = b β(κ̄) S I / N - g I` and `R' = g I` at every time `t ≥ 0`, with `x / 0` read as `0`.
+/-- **The epidemic under a population investment.** For parameters $P$, a relative risk $\beta$
+and a population investment $\bar\kappa$, the functions $(S, I, R)$ solve
+$S' = -b \beta(\bar\kappa) S I / N$, $I' = b \beta(\bar\kappa) S I / N - g I$
+and $R' = g I$ at every time $t \ge 0$, with $x / 0$ read as $0$.
 
 Source: introduced here, for the SIR model of T. C. Reluga, "Game theory of social distancing in
 response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "Model", Eqs.
-(1a)–(1c), which is stated there for the numbers `X`, `Y` and `Z` of susceptible, infected and
-removed people as `X' = -σ(c̄_s) β Y X`, `Y' = σ(c̄_s) β Y X - γ Y` and `Z' = γ Y`. -/
+(1a)–(1c), which is stated there for the numbers $X$, $Y$ and $Z$ of susceptible, infected and
+removed people as $X' = -\sigma(\bar c_s) \beta Y X$,
+$Y' = \sigma(\bar c_s) \beta Y X - \gamma Y$ and $Z' = \gamma Y$. -/
 structure IsDistancingEpidemic (P : DistancingGameParams) (β : ℝ → ℝ) (κbar S I R : ℝ → ℝ) :
     Prop where
-  /-- Susceptibles are infected at rate `b β(κ̄) S I / N`. -/
+  /-- Susceptibles are infected at rate $b \beta(\bar\kappa) S I / N$. -/
   hasDerivAt_susceptible :
     ∀ t, 0 ≤ t → HasDerivAt S (-(P.transmission * β (κbar t) * S t * I t / P.size)) t
-  /-- Infectives gain new infections and are removed at rate `g`. -/
+  /-- Infectives gain new infections and are removed at rate $g$. -/
   hasDerivAt_infected : ∀ t, 0 ≤ t →
     HasDerivAt I (P.transmission * β (κbar t) * S t * I t / P.size - P.removal * I t) t
-  /-- Removed individuals accumulate at rate `g I`. -/
+  /-- Removed individuals accumulate at rate $g I$. -/
   hasDerivAt_removed : ∀ t, 0 ≤ t → HasDerivAt R (P.removal * I t) t
 
-/-- **A constant investment gives the Kermack–McKendrick system.** For parameters `P`, a relative
-risk `β` and a constant population investment `k`, `(S, I, R)` is the epidemic under `k`
+/-- **A constant investment gives the Kermack–McKendrick system.** For parameters $P$, a relative
+risk $\beta$ and a constant population investment $k$, $(S, I, R)$ is the epidemic under $k$
 (`IsDistancingEpidemic`) exactly when it solves the Kermack–McKendrick SIR system with
-transmission rate `b β(k)`, removal rate `g` and population size `N` (`SIR.IsSolution`).
+transmission rate $b \beta(k)$, removal rate $g$ and population size $N$ (`SIR.IsSolution`).
 
 Source: derived here. -/
 theorem isDistancingEpidemic_const_iff {k : ℝ} {S I R : ℝ → ℝ} :
@@ -1246,25 +1260,28 @@ theorem isDistancingEpidemic_const_iff {k : ℝ} {S I R : ℝ → ℝ} :
         S I R :=
   ⟨fun h => ⟨h.1, h.2, h.3⟩, fun h => ⟨h.1, h.2, h.3⟩⟩
 
-/-- **Nash equilibrium of the social distancing game.** For parameters `P` and a relative risk `β`,
-a feedback strategy `κ⋆ : ℝ → ℝ → ℝ`, the daily investment as a function of the numbers `S` and `I`
-of susceptible and infected people, is a Nash equilibrium along `(S, I, R)` when `(S, I, R)` is the
-epidemic under the population investment `κ̄(t) = κ⋆(S(t), I(t))` (`IsDistancingEpidemic`) and
-`t ↦ κ⋆(S(t), I(t))` is a best response to the prevalence `I` (`IsBestInvestment`).
+/-- **Nash equilibrium of the social distancing game.** For parameters $P$ and a relative risk
+$\beta$, a feedback strategy $\kappa^\star : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$,
+the daily investment as a function of the numbers $S$ and $I$ of susceptible and infected people,
+is a Nash equilibrium along $(S, I, R)$ when $(S, I, R)$ is the epidemic under the population
+investment $\bar\kappa(t) = \kappa^\star(S(t), I(t))$ (`IsDistancingEpidemic`) and
+$t \mapsto \kappa^\star(S(t), I(t))$ is a best response to the prevalence $I$
+(`IsBestInvestment`).
 
 Source: introduced here, for the Nash equilibria of T. C. Reluga, "Game theory of social distancing
 in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "Game Analysis",
-which are stated there as strategies `c*` with `V_S(0; c, c*) ≤ V_S(0; c*, c*)` for every
-alternative strategy `c`, represented in feedback form. -/
+which are stated there as strategies $c^*$ with $V_S(0; c, c^*) \le V_S(0; c^*, c^*)$ for
+every alternative strategy $c$, represented in feedback form. -/
 def IsDistancingNash (P : DistancingGameParams) (β : ℝ → ℝ) (κstar : ℝ → ℝ → ℝ)
     (S I R : ℝ → ℝ) : Prop :=
   P.IsDistancingEpidemic β (fun t => κstar (S t) (I t)) S I R ∧
     P.IsBestInvestment β I (fun t => κstar (S t) (I t))
 
-/-- **Subgame-perfect equilibrium of the social distancing game.** For parameters `P` and a relative
-risk `β`, a feedback strategy `κ⋆ : ℝ → ℝ → ℝ` is subgame perfect along `(S, I, R)` when it is a
-Nash equilibrium (`IsDistancingNash`) along the epidemic restarted at every time `t₀ ≥ 0`, that is
-along `(S(t₀ + ·), I(t₀ + ·), R(t₀ + ·))`.
+/-- **Subgame-perfect equilibrium of the social distancing game.** For parameters $P$ and a
+relative risk $\beta$, a feedback strategy
+$\kappa^\star : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$ is subgame perfect along $(S, I, R)$
+when it is a Nash equilibrium (`IsDistancingNash`) along the epidemic restarted at every time
+$t_0 \ge 0$, that is along $(S(t_0 + \cdot), I(t_0 + \cdot), R(t_0 + \cdot))$.
 
 Source: introduced here, for the subgame perfect equilibria of T. C. Reluga, "Game theory of social
 distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "Game
@@ -1275,15 +1292,17 @@ def IsSubgamePerfectDistancing (P : DistancingGameParams) (β : ℝ → ℝ) (κ
   ∀ t₀, 0 ≤ t₀ → P.IsDistancingNash β κstar (fun t => S (t₀ + t)) (fun t => I (t₀ + t))
     (fun t => R (t₀ + t))
 
-/-- **A Nash equilibrium satisfies the maximum principle.** Let `P` have `b ≥ 0` and `N > 0`, let
-`β` be a relative risk (`IsRelativeRisk`), and let the feedback strategy `κ⋆` be a Nash
-equilibrium along `(S, I, R)` (`IsDistancingNash`) whose prevalence `I` is an epidemic course
-(`IsPrevalenceCourse`). Then at almost every time `t > 0`, `κ⋆(S(t), I(t))` minimizes
-`k ↦ k + β(k) Δ(t)` (`distancingLoss`) over `k ≥ 0`, where `Δ(t) = b (I(t) / N) (V_S(t) - V_I)`
-(`valueAtStake`) for the investment `t ↦ κ⋆(S(t), I(t))`.
+/-- **A Nash equilibrium satisfies the maximum principle.** Let $P$ have $b \ge 0$ and $N > 0$,
+let $\beta$ be a relative risk (`IsRelativeRisk`), and let the feedback strategy $\kappa^\star$
+be a Nash equilibrium along $(S, I, R)$ (`IsDistancingNash`) whose prevalence $I$ is an epidemic
+course (`IsPrevalenceCourse`). Then at almost every time $t > 0$, $\kappa^\star(S(t), I(t))$
+minimizes $k \mapsto k + \beta(k) \Delta(t)$ (`distancingLoss`) over $k \ge 0$, where
+$\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$ (`valueAtStake`) for the investment
+$t \mapsto \kappa^\star(S(t), I(t))$.
 
-Source's version: if `c*` is a subgame perfect equilibrium, then `c*(V_S, I)` maximizes
-`-(1 + V_S) σ(c) I - c` over `c ≥ 0` when the population strategy is `c̄ = c*` (Eq. (13)).
+Source's version: if $c^*$ is a subgame perfect equilibrium, then $c^*(V_S, I)$ maximizes
+$-(1 + V_S) \sigma(c) I - c$ over $c \ge 0$ when the population strategy is $\bar c = c^*$
+(Eq. (13)).
 
 Source: T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
 Computational Biology 6 (2010), e1000793, section "Game Analysis", Eq. (13). -/
