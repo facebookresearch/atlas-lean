@@ -15,7 +15,7 @@ is a causal impulse response of $D^2+\omega_0^2$. Its one-sided Laplace transfor
 
 ## Proof depends on
 
-- [Integral against a scalar point-mass measure](../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-dirac.md): the impulse contributes its full endpoint mass: $t\mapsto\mathbf 1_{[0,\infty)}(t)e^{-st}$ is bounded for $s>0$ and has value $1$ at zero.
+- [Integral against a scalar point-mass measure](../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-dirac.md): the impulse contributes its full endpoint mass, so its one-sided transform is $1$.
 
 ## Expansion
 
