@@ -40,8 +40,8 @@ State the source's stronger path-space form, Theorem 5.1 (p. 430). The laws of t
 
 - tightness of these laws and weak continuity in $t$ of limit paths (Lemma 4.1 and the martingale estimate (4.1)–(4.2), pp. 429–430);
 - the entropy inequalities (5.1) for limit points, which in this nearest-neighbour case follow from the microscopic inequalities and the two-block estimate through (6.6) and the functionals $V_c$ (pp. 441–442);
-- the initial condition (5.2) (Step 1 of the proof of Lemma 5.2, p. 432);
-- the extension from integrable to bounded initial densities by the coupling estimates (5.8)–(5.11) and the finite-propagation bounds (5.18)–(5.19) (pp. 432–433 and 437–438).
+- the initial condition (5.2), from Lemma 5.6(a) for Lipschitz initial densities with compact support (Step 1 of the proof of Lemma 5.2, p. 432);
+- the extension from these densities to integrable ones, by the coupling estimates (5.8)–(5.11) (Step 2, pp. 432–433), and then to bounded ones, by the finite-propagation bounds (5.18)–(5.19) (proof of Theorem 5.1, pp. 437–438).
 
 The source presents the convergence in probability above as a consequence of Theorem 5.1 (p. 420).
 
