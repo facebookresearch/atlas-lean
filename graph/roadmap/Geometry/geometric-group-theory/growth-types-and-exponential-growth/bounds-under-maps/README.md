@@ -1,6 +1,6 @@
 # Growth bounds from subgroups and maps
 
-These articles compare growth under embeddings, passage to subgroups and quotients. They include bounds obtained from free groups and from counting translates of finite sets.
+These articles compare growth under embeddings, passage to subgroups and quotients. They include bounds obtained from free groups and from measuring unions of disjoint translates of a set of positive measure.
 
 - [An exponential lower bound from an embedded free group](two-pow-le-growth-mul-of-injective-free.md)
 - [Groups with a free subgroup of rank two do not have polynomial growth](not-has-polynomial-growth-of-injective-f.md)

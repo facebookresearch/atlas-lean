@@ -1,6 +1,6 @@
 # Mapping class groups and surfaces
 
-The pages introduce mapping classes, intersection numbers, Dehn twists and their relations, then discuss generation, surface-group representations and the curve complex.
+The pages introduce mapping classes, intersection numbers, Dehn twists and their relations. They also discuss generation and the curve complex, as well as the action of mapping classes on first homology and their outer action on the surface fundamental group.
 
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
 - [Geometric and algebraic intersection numbers on a surface](geometric-and-algebraic-intersection-numbers.md)

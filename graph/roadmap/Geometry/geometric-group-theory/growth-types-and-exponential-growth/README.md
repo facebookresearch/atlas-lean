@@ -24,4 +24,4 @@ The pages compare growth functions, examine growth under maps and distinguish ex
 
 ## Sources
 
-- Löh, Chapter 5.
+- Clara Löh, [*Geometric Group Theory*](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Regensburg lecture notes, 29 July 2022, Chapter 5.

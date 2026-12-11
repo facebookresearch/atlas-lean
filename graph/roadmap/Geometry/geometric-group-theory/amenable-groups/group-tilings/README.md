@@ -1,6 +1,6 @@
 # Separated coverings and tilings of groups
 
-These articles describe coverings by separated translates in a group, the centres of the resulting tiles, and their density along Følner sequences.
+These articles distinguish the disjoint translates of a tile from the translates used to cover the group. They also study the density of interior tile centres along right Følner sequences.
 
 - [$E$-tilings of groups](separated-covering-sets.md)
 - [Elementwise covering criterion for an $E$-tiling](is-etiling-iff-exists-mul.md)
