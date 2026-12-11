@@ -1,17 +1,15 @@
-# Minuscule dominant weights
+# Minuscule weights
 
-Choose a Cartan subalgebra and positive roots for a finite-dimensional simple complex Lie algebra $\mathfrak g$. A dominant integral weight $\omega$ is **minuscule** when $\langle\omega,\beta\rangle\le 1$ for each positive coroot $\beta$. Equivalently, its pairing with every coroot lies between $-1$ and $1$.
+Let $P$ be the weight lattice of a finite-type Cartan datum with roots $\Phi$. A weight $\lambda\in P$ is **minuscule** when $\langle\alpha^\vee,\lambda\rangle\in\{-1,0,1\}$ for every root $\alpha\in\Phi$, where $\alpha^\vee$ is its coroot. The definition includes zero. A minuscule weight is **dominant minuscule** if its pairings with the simple coroots are nonnegative.
 
 ## Depends on
 
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Simple Lie algebra](../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
-- [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Expansion
 
-Dominant integral weights and the positive coroots for a chosen positive system (§§21.5–21.6, 25.3) remain to be attached.
+Still to attach: the weight lattice, its pairing with coroots and the choice of simple roots.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §30.1, Definition 30.1 and the line immediately following it, p. 148; §25.3, p. 129 (dominant integral weights).
+- E. Park, [*Cyclotomic Quiver Hecke Algebras Corresponding to Minuscule Representations*](https://arxiv.org/pdf/1909.00313v3), §1.2, p. 3, last paragraph before diagram (1.2).

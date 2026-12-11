@@ -1,24 +1,21 @@
-# Minuscule representatives of the weight lattice modulo the root lattice
+# Dominant minuscule representatives modulo the root lattice
 
-For a finite-dimensional simple complex Lie algebra with chosen positive roots, let $P$ be its weight lattice and $Q\subset P$ its root lattice. Reduction modulo $Q$ gives a bijection from the minuscule dominant weights onto $P/Q$: each coset contains exactly one such weight. Including the zero weight, their number is $\det A$, where $A$ is the Cartan matrix.
+Fix simple roots of a finite, reduced, irreducible crystallographic root system with weight lattice $P$ and root lattice $Q$. The coset $Q$ has representative $0$, and each other coset in $P/Q$ contains exactly one nonzero dominant minuscule weight. Together, zero and the nonzero dominant minuscule weights form a full set of $[P:Q]$ representatives, one per coset.
 
 ## Depends on
 
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Simple Lie algebra](../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
-- [Minuscule dominant weights](minuscule-weight.md)
+- [Minuscule weights](minuscule-weight.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
-- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Proof depends on
 
-- [Minuscule weights, Weyl orbits and dominance minimality](orbit-criterion.md)
-- [A coroot bound forces a root-lattice vector to vanish](root-lattice-obstruction.md)
+- [A nonzero dominant minuscule weight lies outside the root lattice](root-lattice-obstruction.md)
 
 ## Expansion
 
-Still to attach: the weight and root lattices, the Cartan matrix and the Weyl coweight (§§21.6, 23.1, 23.7).
+Still to attach: the weight and root lattices.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §30.2, Proposition 30.16 and proof, p. 154; §21.6, p. 109 (lattices).
+- P. Galashin, S. Hopkins, T. McConville and A. Postnikov, [*Root System Chip-Firing I: Interval-Firing*](https://arxiv.org/pdf/1708.04850v3), §2, p. 11, first paragraph.

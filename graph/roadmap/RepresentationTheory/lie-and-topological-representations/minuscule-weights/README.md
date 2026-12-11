@@ -1,23 +1,23 @@
 # Minuscule weights and representations
 
-A minuscule highest-weight module has a single Weyl orbit of weights. This topic starts with the coroot test and follows it to the character, the tensor-product rule and the classification of minuscule weights.
+The coroot pairing defines minuscule weights. The pages below give tests for dominant weights, describe the weights of minuscule modules and their tensor products, and list the dominant minuscule weights by coset and by type.
 
 ## Recognizing a minuscule weight
 
-- [Minuscule dominant weights](minuscule-weight.md)
-- [Every nonzero minuscule weight is fundamental](nonzero-minuscule-fundamental.md)
+- [Minuscule weights](minuscule-weight.md)
+- [Every nonzero dominant minuscule weight is fundamental](nonzero-minuscule-fundamental.md)
 - [Testing a fundamental weight against the highest coroot](highest-coroot-test.md)
-- [A coroot bound forces a root-lattice vector to vanish](root-lattice-obstruction.md)
+- [A nonzero dominant minuscule weight lies outside the root lattice](root-lattice-obstruction.md)
 - [Minuscule weights, Weyl orbits and dominance minimality](orbit-criterion.md)
 
-## Characters, restriction and tensor products
+## Weight multiplicities, root vectors and tensor products
 
-- [Character of a minuscule representation](orbit-character.md)
-- [Restriction to root sl₂-subalgebras detects minuscule weights](root-sl2-test.md)
+- [Weights and multiplicities of a minuscule representation](orbit-character.md)
+- [Square-zero action of root vectors detects minuscule representations](root-sl2-test.md)
 - [Tensoring with a minuscule representation](tensor-rule.md)
 - [Adding boxes in distinct rows for an exterior-power tensor product](exterior-power-example.md)
 
 ## Cosets and simple types
 
-- [Minuscule representatives of the weight lattice modulo the root lattice](minuscule-cosets.md)
-- [Nonzero minuscule weights by simple Lie type](minuscule-types.md)
+- [Dominant minuscule representatives modulo the root lattice](minuscule-cosets.md)
+- [Nonzero dominant minuscule weights by simple Lie type](minuscule-types.md)
