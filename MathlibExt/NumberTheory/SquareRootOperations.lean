@@ -29,7 +29,7 @@ namespace Nat
 /-- **Nearest integer square root.** Round $\sqrt n$ up from $s=\lfloor\sqrt n\rfloor$ exactly
 when $n>s^2+s$. An integer radicand cannot give a half-integer square root.
 
-Source: L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 66–67, p. 78, nearest-integer notation in Problem 67; the integer cutoff is derived here. -/
+Source: posed as an exercise in L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 66–67, p. 78, nearest-integer notation in Problem 67; the integer cutoff is derived here. -/
 @[expose] public def nearestSqrt (n : ℕ) : ℕ :=
   if n ≤ n.sqrt ^ 2 + n.sqrt then n.sqrt else n.sqrt + 1
 
@@ -67,7 +67,7 @@ private lemma nearest_unique {n r : ℕ} (hu : n ≤ r ^ 2 + r) (hl : r ≠ 0 �
 or the nearest integer to $\sqrt n$, put $m*n=m+n+2r(m)r(n)$. Then $r(m*n)=r(m)+r(n)$
 and $*$ is associative.
 
-Source: L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 66–67, p. 78. The additive root identity and integer rounding formula are derived here. -/
+Source: posed as an exercise in L. Moser, [*An Introduction to the Theory of Numbers*](http://www.trillia.com/moser-number.html), The Trillia Group, 2011, Miscellaneous Problems 66–67, p. 78. The additive root identity and integer rounding formula are derived here. -/
 public theorem moser_root_operations :
     (∀ n : ℕ, (nearestSqrt n : ℤ) = round (Real.sqrt n)) ∧
     ∀ r ∈ ({Nat.sqrt, nearestSqrt} : Set (ℕ → ℕ)),
