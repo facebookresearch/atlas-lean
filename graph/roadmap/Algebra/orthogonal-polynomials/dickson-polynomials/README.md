@@ -1,0 +1,28 @@
+# Dickson polynomials
+
+A kind fixes the initial constant of a Dickson sequence; a ring element fixes the coefficient in its recurrence. At parameter one the first kind turns addition of an inverse pair into addition of their powers. Composition in this family multiplies indices. The Chebyshev rescaling formulas below use an inverse of two; the composition and prime-characteristic identities do not.
+
+## The family over a ring
+
+- [Dickson polynomials with a kind and a parameter](recurrence.md)
+- [Dickson polynomials commute with coefficient maps](coefficient-map.md)
+- [The second kind at parameter zero gives the monomials](zero-parameter.md)
+- [Evaluating a first-kind Dickson polynomial on an inverse pair](inverse-pair.md)
+
+## Normalization, composition and characteristic
+
+- [Rescaling the first-kind Chebyshev polynomial gives the first-kind Dickson polynomial](first-kind-rescaling.md)
+- [Rescaling the second-kind Chebyshev polynomial gives the second-kind Dickson polynomial](second-kind-rescaling.md)
+- [Composition multiplies the indices at parameter one](composition.md)
+- [The first-kind Dickson polynomial of prime index in matching characteristic](prime-characteristic.md)
+
+## Related articles
+
+- [Trace formula for the monic Chebyshev polynomials](../kassel-reutenauer-polynomials/chebyshev-c-eq-trace-pow.md)
+- [Coefficients of the Chebyshev polynomials of the second kind](../chebyshev-polynomials-of-the-second-kind/chebyshev-u-coeff-eq-binomial-sum.md)
+- [Ritt’s power and Chebyshev forms for coprime composition degrees](https://github.com/facebookresearch/atlas-lean/blob/357824f40639979666a10d1c360277dbd556c76d/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/second-theorem.md)
+
+## Sources
+
+- Diego Dominici, [*Orthogonality of the Dickson polynomials of the $(k+1)$-th kind*](https://arxiv.org/pdf/2011.10673v1), arXiv:2011.10673v1 (20 November 2020), §1, p. 2, (2) and (4).
+- Antonia W. Bluher, [*Permutation properties of Dickson and Chebyshev polynomials with connections to number theory*](https://arxiv.org/pdf/1707.06877v2), arXiv:1707.06877v2 (31 January 2018), §1, p. 1, and §9, p. 22, (44).
