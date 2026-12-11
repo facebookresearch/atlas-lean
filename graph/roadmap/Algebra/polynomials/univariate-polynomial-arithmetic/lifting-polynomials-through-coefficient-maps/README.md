@@ -20,4 +20,4 @@ A coefficient homomorphism keeps the variable fixed and may identify coefficient
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, §1, (1.3), p. 2, and Exercise (1.7), p. 4.
-- The Stacks Project, *Algebra*, [proof of the lemma on the dimension of affine space](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L27668-L27682), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, for the monic lift of a residue-field minimal polynomial.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [proof of Lemma 10.114.1 (Tag 00OP)](https://stacks.math.columbia.edu/tag/00OP), for choosing a monic lift, of unchanged degree, of a minimal polynomial over an intermediate residue field.
