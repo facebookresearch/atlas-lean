@@ -31,9 +31,10 @@ $g(a)=1$, its mean square is $1/|F|+\mathbb E[(g-K_a)^2]$. Thus the kernel is th
 minimum-energy interpolant, without any condition on the levels represented in $F$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.6, Exercise 5.15(a–c), pp. 135–136; §1.3, Parseval, pp. 24–25.
-This gives the interpolation kernel used before the probabilistic threshold approximation;
-it does not estimate the fraction of truth tables uniformly approximated. -/
+May 2021 edition, Exercise 5.15(a–c), pp. 135–136, defines the signed parity kernel and asks
+for its normalization and energy in a probabilistic approximation argument. Parseval is in
+§1.3, pp. 24–25. The minimum-energy characterization and its equality conditions are proved
+here. -/
 theorem parity_spike_kernel {n : ℕ} (F : Finset (Finset (Fin n))) (someF : F.Nonempty)
     (a : BoolCube n) :
     let K := fun x : BoolCube n => (∑ S ∈ F, cubeChi n S a*cubeChi n S x)/(F.card:ℝ)
