@@ -1,4 +1,4 @@
-# Oscillation of second-order equations at infinity
+# Oscillation of half-line differential equations
 
 A real solution can have zeros arbitrarily far out on the positive half-line. Sturm comparison relates those zeros to the inverse-square equation, whose coefficient $-1/4$ marks the transition in Kneser’s criterion.
 
