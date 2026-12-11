@@ -20,3 +20,4 @@ The proof uses detection of the zero rational polynomial by all integer substitu
 ## Sources
 
 - Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, the term algebra on p. 9 and Theorem 5 with proof on p. 10.
+- Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, Theorem 4 and the characterization after its proof, p. 17; §9, Theorem 8 and proof, p. 19. The thesis calls these rings numerical rings.
