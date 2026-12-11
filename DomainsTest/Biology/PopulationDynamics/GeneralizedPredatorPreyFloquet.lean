@@ -22,6 +22,28 @@ example : moduliField ![3, 5, 7, 11] ![2, 3, 4, 5] = ![-6, -100, -126, -176] := 
   funext i
   fin_cases i <;> norm_num [moduliField]
 
+-- With unit elasticities this boundary vector is a stationary solution of the moduli equations
+-- and has a predator gain–loss imbalance, but its prey predation scale vanishes.
+example :
+    let b : Fin 4 → ℝ := ![0, 0, 2, 1]
+    moduliField b 1 = 0 ∧ b 2 ≠ b 3 ∧ ¬ (∀ i, b i ≠ 0) := by
+  intro b
+  refine ⟨?_, by norm_num [b], fun h ↦ h 1 rfl⟩
+  funext i
+  fin_cases i <;> norm_num [b, moduliField]
+
+-- The obstruction can discard this candidate even if every imbalanced periodic solution
+-- passes through it: the required nonzero predation scale contradicts its value at time zero.
+example {T : ℝ} {e : ℝ → Fin 4 → ℝ}
+    (h : ∀ b : ℝ → Fin 4 → ℝ, Function.Periodic b T →
+      (∀ t, HasDerivAt b (moduliField (b t) (e t)) t) →
+      (∃ t, b t 0 ≠ b t 1 ∨ b t 2 ≠ b t 3) → b 0 = ![0, 0, 2, 1]) :
+    ¬ ∃ (r : Rates) (p : ℝ → ℝ × ℝ), r.IsOrbit p ∧ Function.Periodic p T ∧
+      (∃ t, p t ≠ p 0) ∧ ∀ t, r.Admissible (p t) ∧ r.Regular (p t) ∧ r.elasticity (p t) = e t := by
+  apply no_orbit_of_no_periodic_scales
+  rintro ⟨b, hper, hn, hd, hi⟩
+  exact hn 0 1 (congrFun (h b hper hd hi) 1)
+
 -- Normalizing the Lotka–Volterra field at (2,3) fixes the reference orbit at unit densities.
 example : (Rates.mk id (fun z ↦ z.1 * z.2) id).normalizedField (2, 3) (1, 1) = 0 := by
   funext i

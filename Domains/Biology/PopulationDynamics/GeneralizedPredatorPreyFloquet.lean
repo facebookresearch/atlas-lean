@@ -215,21 +215,30 @@ theorem scale_hasDerivAt {r : Rates} {p : ℝ → ℝ × ℝ} (hp : r.IsOrbit p)
 /-- No nonconstant `T`-periodic orbit can realize `e` with positive densities and nonzero,
 differentiable rates along it, under the following hypothesis.
 
-* The moduli equations for `e` have no `T`-periodic solution with a prey or predator gain–loss
-  imbalance at some time.
+* The moduli equations for `e` have no `T`-periodic solution whose four scales are nonzero at
+  every time and which has a prey or predator gain–loss imbalance at some time.
 
-Balanced constant scales solve the moduli equations for any elasticities but cannot yield a cycle.
+The four scale ratios on an admissible orbit never vanish. Balanced constant scales solve the
+moduli equations for any elasticities but cannot yield a cycle.
 
-Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; imbalance refinement derived here. -/
+Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; admissible-scale refinement derived here.
+-/
 theorem no_orbit_of_no_periodic_scales {T : ℝ} {e : ℝ → Fin 4 → ℝ}
-    (h : ¬ ∃ b : ℝ → Fin 4 → ℝ, Function.Periodic b T ∧
+    (h : ¬ ∃ b : ℝ → Fin 4 → ℝ, Function.Periodic b T ∧ (∀ t i, b t i ≠ 0) ∧
       (∀ t, HasDerivAt b (moduliField (b t) (e t)) t) ∧
       ∃ t, b t 0 ≠ b t 1 ∨ b t 2 ≠ b t 3) :
     ¬ ∃ (r : Rates) (p : ℝ → ℝ × ℝ), r.IsOrbit p ∧ Function.Periodic p T ∧
       (∃ t, p t ≠ p 0) ∧ ∀ t, r.Admissible (p t) ∧ r.Regular (p t) ∧ r.elasticity (p t) = e t := by
   rintro ⟨r, p, hp, hT, ⟨s, hs⟩, hr⟩
   apply h
-  refine ⟨fun t ↦ r.scale (p t), fun t ↦ congrArg r.scale (hT t), fun t ↦ ?_, ?_⟩
+  refine ⟨fun t ↦ r.scale (p t), fun t ↦ congrArg r.scale (hT t), ?_, fun t ↦ ?_, ?_⟩
+  · intro t i
+    have hA := (hr t).1
+    fin_cases i
+    · exact div_ne_zero hA.production_ne hA.prey_pos.ne'
+    · exact div_ne_zero hA.predation_ne hA.prey_pos.ne'
+    · exact div_ne_zero hA.predation_ne hA.predator_pos.ne'
+    · exact div_ne_zero hA.mortality_ne hA.predator_pos.ne'
   · rw [← (hr t).2.2]
     exact scale_hasDerivAt hp t (hr t).1 (hr t).2.1
   · by_contra! hall
@@ -399,7 +408,9 @@ theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
     rw [coeff_add hT x.1 y.1, x.2.2, y.2.2]
   have rb (j) : R (b j) (ℱ hT (b j)) := ⟨cb j, pb j, rfl⟩
   have re (j) : R (e j) (ℱ hT (e j)) := ⟨ce j, pe j, rfl⟩
-  have one : R 1 (Pi.single 0 1) := ⟨continuous_const, fun _ ↦ rfl, coeff_one hT⟩
+  let _ : Fact (0 < T - 0) := ⟨sub_pos.mpr hT⟩
+  have one : R 1 (Pi.single 0 1) :=
+    ⟨continuous_const, fun _ ↦ rfl, fourierCoeff_const (T := T - 0) (1 : ℂ)⟩
   have ra := subR (rb 0) (rb 1)
   have rc := subR (rb 2) (rb 3)
   fin_cases i
@@ -434,7 +445,9 @@ theorem alignment_formulas {T : ℝ} (hT : 0 < T) {b e : ℝ → ℝ} (hb : Cont
   have he' : Continuous (e - 1) := he.sub continuous_const
   have pe' : Function.Periodic (e - 1) T := fun t ↦ by simp [pe t]
   have h1 : ℱ hT (e - 1) = ℱ hT e - Pi.single 0 1 := by
-    rw [coeff_sub hT he (g := 1) continuous_const, coeff_one]
+    rw [coeff_sub hT he (g := 1) continuous_const]
+    let _ : Fact (0 < T - 0) := ⟨sub_pos.mpr hT⟩
+    exact congrArg (fun a : ℤ → ℂ ↦ ℱ hT e - a) (fourierCoeff_const (T := T - 0) (1 : ℂ))
   have hav : alignment hT b e = T⁻¹ * (∫ t in 0..T, b t * (e t - 1)) := by
     unfold alignment
     rw [← h1, ← coeff_mul hT hb he' pb pe', coeff_zero, Complex.ofReal_re]

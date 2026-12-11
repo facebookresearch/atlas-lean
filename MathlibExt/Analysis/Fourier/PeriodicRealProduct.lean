@@ -6,6 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The Hilbert-basis argument in `hasSum_product` is adapted from
+`MathlibExt/Analysis/Fourier/CircleProduct.lean`, which credits:
+
+arnovich/gimle-forseti, commit d5239d8f0ebbc12b11616a1e3ce0228203fd231f,
+`docs/spikes/353-scout-ks/round7/KSProjection/Product.lean`.
+Authors: arnovich.
+Copyright holder: arnovich.
+
+The source snapshot contains no separate copyright or license notice.
+The author contributes these adapted portions under the license in the
+LICENSE file in the root directory of this source tree.
+-/
+
 module
 
 public import Mathlib.Analysis.Fourier.AddCircle
@@ -190,17 +204,5 @@ theorem coeff_add {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
   simp only [fourierCoeffOn_eq_integral, Pi.add_apply, Complex.ofReal_add, smul_eq_mul,
     mul_add, intervalIntegral.integral_add (weighted_integrable hT hf n)
       (weighted_integrable hT hg n), smul_add]
-
-/-- The Fourier coefficients on `[0,T]` of the constant one signal form the unit impulse at zero.
-
-* `T > 0`.
-
-Sources: Kuehn and Gross, arXiv:1105.3662, Proposition 6.1 following (36). -/
-theorem coeff_one {T : ℝ} (hT : 0 < T) : ℱ hT (1 : ℝ → ℝ) = Pi.single 0 1 := by
-  let _ : Fact (0 < T) := ⟨hT⟩
-  funext k
-  rw [← coeff_lift hT]
-  change fourierCoeff (fun _ : AddCircle T ↦ ((1 : ℝ) : ℂ)) k = _
-  simpa only [Complex.ofReal_one] using congrFun (fourierCoeff_const (T := T) (1 : ℂ)) k
 
 end PeriodicRealFourier
