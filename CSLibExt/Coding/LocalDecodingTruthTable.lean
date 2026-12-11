@@ -33,9 +33,11 @@ variable {J I R : Type*}
 /-- **Query trace.** For a Boolean word $w$ on $J$ and an adaptive decision tree $T$, record the
 queried coordinates in order on the branch selected by $w$. Repeated queries are counted again.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474 (oracle simulation model). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §24.4, proof of Lemma 24.4.6, pp. 473–474. The simulation computes
+an answer at each queried coordinate; the ordered trace with repeated visits counted is defined
+here. -/
 def trace (w : J → Bool) : DecisionTree J → List J
   | .leaf _ => []
   | .node i yes no => i :: (if w i then trace w yes else trace w no)
@@ -53,9 +55,11 @@ def depth : DecisionTree J → ℕ
 cost at each coordinate, traverse $T$ using those computed bits. Return the output bit and the
 sum of the costs of the calls plus one step for each node and the final leaf visited.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474 (per-query simulation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §24.4, proof of Lemma 24.4.6, p. 474. It substitutes a computation
+for each oracle query; the node, leaf and supplied answer costs are part of this finite tree
+model. -/
 def simulate (A : J → Bool × ℕ) : DecisionTree J → Bool × ℕ
   | .leaf b => (b, 1)
   | .node i yes no =>
@@ -68,9 +72,11 @@ $A$, write $w$ for its answer table and $L$ for the query trace. The simulated b
 oracle evaluation on $w$. There are $|L|$ calls, at most the depth of $T$, and the total charge
 is $1+|L|+\sum_{i\in L}\operatorname{cost}(A(i))$, summing with multiplicity.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474 (finite trace and cost identity).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474. The source argues that local
+decoding remains polynomial-time after query substitution. The exact branch charge, counting
+repeated calls and visited nodes, is proved here.
 -/
 theorem simulate_spec (A : J → Bool × ℕ) (T : DecisionTree J) :
     let w := fun i ↦ (A i).1
@@ -102,10 +108,12 @@ the simulation succeeds on at least two thirds of the seeds and costs at most $1
 steps for every seed. The probability interpretation uses nonempty uniform seed and coordinate
 sets; the count inequalities themselves require no division.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474 (finite simulation and success;
-no complexity-class assertion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474. With a polylogarithmic local
+decoder and at most one tenth error in the encoded truth table, the source obtains success at
+least two thirds on each input. Here a finite seed count and the bound 1+q(K+1) are proved for
+the supplied cost model. -/
 theorem worst_input_recovery [Fintype J] [Fintype R] (E : (I → Bool) → J → Bool)
     (T : I → R → DecisionTree J) {q K : ℕ} (hq : ∀ i r, depth (T i r) ≤ q)
     (hlocal : ∀ f w, 10 * hammingDist w (E f) ≤ Fintype.card J → ∀ i,
