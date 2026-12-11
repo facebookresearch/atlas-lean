@@ -414,53 +414,11 @@ private theorem hSeqZ_backward_step (seedA : ℤ → ℤ) (p : ℕ) (hp : 1 ≤ 
     (t : ℤ) (ht : t < -(p : ℤ)) :
     hSeqZ seedA p t = hSeqZ seedA p (t + 2 * p) +
       hSeqZ seedA p (t + p + 1) - hSeqZ seedA p (t + 2 * p + 1) := by
-  have hs_le : ¬ (-(p : ℤ) ≤ t) := by omega
-  have hM_nonneg : (0 : ℤ) ≤ -(t + p) := by omega
-  have hM : ((((-(t + p)).toNat : ℕ)) : ℤ) = -(t + p) :=
-    Int.toNat_of_nonneg hM_nonneg
-  have hM_ge : 1 ≤ (-(t + p)).toNat := by omega
-  have hM1_cast : (↑((-(t + p)).toNat - 1) : ℤ) =
-      (↑((-(t + p)).toNat) : ℤ) - 1 := by omega
-  have hs_eq : hSeqZ seedA p t =
-      (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD (2 * p - 1) 0 +
-        (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD p 0 -
-        (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD (2 * p) 0 := by
-    unfold hSeqZ
-    simp only [hs_le, ↓reduceIte]
-    have hMEq : (-(t + p)).toNat =
-        ((-(t + p)).toNat - 1) + 1 := by omega
-    conv_lhs => rw [hMEq]
-    have hEq : hSeqBackward seedA p (((-(t + p)).toNat - 1) + 1) =
-        (((hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD (2 * p - 1) 0 +
-          (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD p 0 -
-          (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD (2 * p) 0) ::
-        hSeqBackward seedA p ((-(t + p)).toNat - 1)) := rfl
-    rw [hEq, List.getD_cons_zero]
-  have h1 : (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD (2 * p - 1) 0 =
-      hSeqZ seedA p (t + 2 * p) := by
-    have hcorr := backward_correct seedA p ((-(t + p)).toNat - 1)
-      (2 * p - 1) (by omega)
-    have heq : (((2 * p - 1 : ℕ)) : ℤ) - (((-(t + p)).toNat - 1 : ℕ) : ℤ) - p =
-        t + 2 * p := by omega
-    rw [heq] at hcorr
-    exact hcorr
-  have h2 : (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD p 0 =
-      hSeqZ seedA p (t + p + 1) := by
-    have hcorr := backward_correct seedA p ((-(t + p)).toNat - 1)
-      p (by omega)
-    have heq : ((p : ℕ) : ℤ) - (((-(t + p)).toNat - 1 : ℕ) : ℤ) - p =
-        t + p + 1 := by omega
-    rw [heq] at hcorr
-    exact hcorr
-  have h3 : (hSeqBackward seedA p ((-(t + p)).toNat - 1)).getD (2 * p) 0 =
-      hSeqZ seedA p (t + 2 * p + 1) := by
-    have hcorr := backward_correct seedA p ((-(t + p)).toNat - 1)
-      (2 * p) (by omega)
-    have heq : (((2 * p : ℕ)) : ℤ) - (((-(t + p)).toNat - 1 : ℕ) : ℤ) - p =
-        t + 2 * p + 1 := by omega
-    rw [heq] at hcorr
-    exact hcorr
-  rw [hs_eq, h1, h2, h3]
+  have h := hSeqZ_backward_rec seedA p hp (t + 2 * p + 1) (by omega)
+  rw [show t + 2 * p + 1 - 1 = t + 2 * p by ring,
+    show t + 2 * p + 1 - p = t + p + 1 by ring,
+    show t + 2 * p + 1 - 2 * p - 1 = t by ring] at h
+  omega
 
 /-- **Recurrence for $A_p$.** For $p \ge 1$ and every integer $t$,
 $A_p(t) = A_p(t-1) + A_p(t-p) - A_p(t-2p-1)$. -/
@@ -600,209 +558,70 @@ theorem seqBZ_of_mem_zero (p : ℕ) (z : ℤ)
   rw [hSeqZ_of_mem _ p z hz1 (by omega)]
   simp [hz2, hne]
 
+/-- **Backward step for $A_p$.** For $p \ge 1$ and an integer $t < -p$,
+$A_p(t) = A_p(t+2p) + A_p(t+p+1) - A_p(t+2p+1)$. -/
+private theorem seqAZ_backward_step (p : ℕ) (hp : 1 ≤ p) (t : ℤ) (ht : t < -(p : ℤ)) :
+    seqAZ p t = seqAZ p (t + 2 * p) + seqAZ p (t + p + 1) - seqAZ p (t + 2 * p + 1) :=
+  hSeqZ_backward_step _ p hp t ht
+
 private theorem seqAZ_zero_backward_one (p : ℕ) (hp : 2 ≤ p) (t : ℤ)
     (ht1 : 1 - 2 * p ≤ t) (ht2 : t ≤ -(p : ℤ) - 1) : seqAZ p t = 0 := by
-  have hlt : t < -(p : ℤ) := by omega
-  have hstep := hSeqZ_backward_step (fun w => if w ≤ 0 then (0 : ℤ) else 1)
-    p (by omega) t hlt
-  unfold seqAZ at hstep ⊢
-  rw [hstep]
-  have h1 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (t + 2 * p) = 1 := by
-    have hz1 : (1 : ℤ) ≤ t + 2 * p := by omega
-    have hz2 : t + 2 * p ≤ (p : ℤ) := by omega
-    have hzmem1 : -(p : ℤ) ≤ t + 2 * p := by omega
-    rw [hSeqZ_of_mem _ p _ hzmem1 (by omega)]
-    simp [show ¬ (t + 2 * p ≤ 0) by omega]
-  have h2 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (t + p + 1) = 0 := by
-    have hz1 : -(p : ℤ) ≤ t + p + 1 := by omega
-    have hz2 : t + p + 1 ≤ (0 : ℤ) := by omega
-    rw [hSeqZ_of_mem _ p _ hz1 (by omega)]
-    simp [hz2]
-  have h3 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (t + 2 * p + 1) = 1 := by
-    have hz1 : (1 : ℤ) ≤ t + 2 * p + 1 := by omega
-    have hz2 : t + 2 * p + 1 ≤ (p : ℤ) := by omega
-    have hzmem1 : -(p : ℤ) ≤ t + 2 * p + 1 := by omega
-    rw [hSeqZ_of_mem _ p _ hzmem1 (by omega)]
-    simp [show ¬ (t + 2 * p + 1 ≤ 0) by omega]
-  rw [h1, h2, h3]
-  rfl
+  rw [seqAZ_backward_step p (by omega) t (by omega),
+    seqAZ_of_mem_one p (t + 2 * p) (by omega) (by omega),
+    seqAZ_of_mem_zero p (t + p + 1) (by omega) (by omega),
+    seqAZ_of_mem_one p (t + 2 * p + 1) (by omega) (by omega)]
+  norm_num
 
 private theorem seqAZ_neg_two_p (p : ℕ) (hp : 2 ≤ p) :
     seqAZ p (-2 * (p : ℤ)) = -1 := by
-  have hlt : (-2 * (p : ℤ)) < -(p : ℤ) := by omega
-  have hstep := hSeqZ_backward_step (fun w => if w ≤ 0 then (0 : ℤ) else 1)
-    p (by omega) (-2 * p) hlt
-  unfold seqAZ at hstep ⊢
-  rw [hstep]
-  have h1 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (-2 * p + 2 * p) = 0 := by
-    have heq : (-2 * (p : ℤ) + 2 * p) = 0 := by ring
-    rw [heq]
-    have hz1 : -(p : ℤ) ≤ (0 : ℤ) := by omega
-    rw [hSeqZ_of_mem _ p _ hz1 (by omega)]
-    simp
-  have h2 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (-2 * p + p + 1) = 0 := by
-    have heq : (-2 * (p : ℤ) + p + 1) = -(p : ℤ) + 1 := by ring
-    rw [heq]
-    have hz1 : -(p : ℤ) ≤ -(p : ℤ) + 1 := by omega
-    have hz2 : -(p : ℤ) + 1 ≤ (0 : ℤ) := by omega
-    rw [hSeqZ_of_mem _ p _ hz1 (by omega)]
-    simp [hz2]
-  have h3 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (-2 * p + 2 * p + 1) = 1 := by
-    have heq : (-2 * (p : ℤ) + 2 * p + 1) = 1 := by ring
-    rw [heq]
-    have hz1 : -(p : ℤ) ≤ (1 : ℤ) := by omega
-    have hz2 : (1 : ℤ) ≤ (p : ℤ) := by omega
-    rw [hSeqZ_of_mem _ p _ hz1 hz2]
-    simp [show ¬ ((1 : ℤ) ≤ 0) by omega]
-  rw [h1, h2, h3]
-  rfl
+  rw [seqAZ_backward_step p (by omega) (-2 * p) (by omega),
+    seqAZ_of_mem_zero p (-2 * p + 2 * p) (by omega) (by omega),
+    seqAZ_of_mem_zero p (-2 * p + p + 1) (by omega) (by omega),
+    seqAZ_of_mem_one p (-2 * p + 2 * p + 1) (by omega) (by omega)]
+  norm_num
 
 private theorem seqAZ_zero_backward_two (p : ℕ) (hp : 2 ≤ p) (t : ℤ)
     (ht1 : -3 * p ≤ t) (ht2 : t ≤ -2 * (p : ℤ) - 1) : seqAZ p t = 0 := by
-  have hlt : t < -(p : ℤ) := by omega
-  have hstep := hSeqZ_backward_step (fun w => if w ≤ 0 then (0 : ℤ) else 1)
-    p (by omega) t hlt
-  unfold seqAZ at hstep ⊢
-  rw [hstep]
-  have h1 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (t + 2 * p) = 0 := by
-    have hz1 : -(p : ℤ) ≤ t + 2 * p := by omega
-    have hz2 : t + 2 * p ≤ (0 : ℤ) := by omega
-    rw [hSeqZ_of_mem _ p _ hz1 (by omega)]
-    simp [hz2]
-  have h3 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (t + 2 * p + 1) = 0 := by
-    have hz1 : -(p : ℤ) ≤ t + 2 * p + 1 := by omega
-    have hz2 : t + 2 * p + 1 ≤ (0 : ℤ) := by omega
-    rw [hSeqZ_of_mem _ p _ hz1 (by omega)]
-    simp [hz2]
-  have h2 : hSeqZ (fun w => if w ≤ 0 then (0 : ℤ) else 1) p (t + p + 1) = 0 := by
+  have h2 : seqAZ p (t + p + 1) = 0 := by
     by_cases heq : t + p + 1 = -(p : ℤ)
-    · rw [heq]
-      have hz1 : -(p : ℤ) ≤ -(p : ℤ) := le_rfl
-      rw [hSeqZ_of_mem _ p _ hz1 (by omega)]
-      simp [show (-(p : ℤ) ≤ 0) by omega]
-    · have hle : t + p + 1 ≤ -(p : ℤ) - 1 := by omega
-      have hge : (1 : ℤ) - 2 * p ≤ t + p + 1 := by omega
-      have h0 : seqAZ p (t + p + 1) = 0 :=
-        seqAZ_zero_backward_one p hp _ hge hle
-      unfold seqAZ at h0
-      exact h0
-  rw [h1, h2, h3]
-  rfl
+    · exact seqAZ_of_mem_zero p _ (by omega) (by omega)
+    · exact seqAZ_zero_backward_one p hp _ (by omega) (by omega)
+  rw [seqAZ_backward_step p (by omega) t (by omega),
+    seqAZ_of_mem_zero p (t + 2 * p) (by omega) (by omega), h2,
+    seqAZ_of_mem_zero p (t + 2 * p + 1) (by omega) (by omega)]
+  norm_num
+
+/-- **Backward step for $B_p$.** For $p \ge 1$ and an integer $t < -p$,
+$B_p(t) = B_p(t+2p) + B_p(t+p+1) - B_p(t+2p+1)$. -/
+private theorem seqBZ_backward_step (p : ℕ) (hp : 1 ≤ p) (t : ℤ) (ht : t < -(p : ℤ)) :
+    seqBZ p t = seqBZ p (t + 2 * p) + seqBZ p (t + p + 1) - seqBZ p (t + 2 * p + 1) :=
+  hSeqZ_backward_step _ p hp t ht
 
 private theorem seqBZ_zero_backward_one (p : ℕ) (hp : 2 ≤ p) (t : ℤ)
     (ht1 : 1 - 2 * p ≤ t) (ht2 : t ≤ -(p : ℤ) - 1) : seqBZ p t = 0 := by
-  have hlt : t < -(p : ℤ) := by omega
-  have hstep := hSeqZ_backward_step
-    (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-    p (by omega) t hlt
-  unfold seqBZ at hstep ⊢
-  rw [hstep]
-  have h1 : hSeqZ
-      (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-      p (t + 2 * p) = 1 := by
-    have hz1 : (1 : ℤ) ≤ t + 2 * p := by omega
-    have hz2 : t + 2 * p ≤ (p : ℤ) := by omega
-    have h0 : seqBZ p (t + 2 * p) = 1 := seqBZ_of_mem_one_mid p _ hz1 hz2
-    unfold seqBZ at h0
-    exact h0
-  have h2 : hSeqZ
-      (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-      p (t + p + 1) = 0 := by
-    have hz1 : -(p : ℤ) ≤ t + p + 1 := by omega
-    have hz2 : t + p + 1 ≤ (0 : ℤ) := by omega
-    have hne : t + p + 1 ≠ -(p : ℤ) + 1 := by omega
-    have h0 : seqBZ p (t + p + 1) = 0 := seqBZ_of_mem_zero p _ hz1 hz2 hne
-    unfold seqBZ at h0
-    exact h0
-  have h3 : hSeqZ
-      (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-      p (t + 2 * p + 1) = 1 := by
-    have hz1 : (1 : ℤ) ≤ t + 2 * p + 1 := by omega
-    have hz2 : t + 2 * p + 1 ≤ (p : ℤ) := by omega
-    have h0 : seqBZ p (t + 2 * p + 1) = 1 := seqBZ_of_mem_one_mid p _ hz1 hz2
-    unfold seqBZ at h0
-    exact h0
-  rw [h1, h2, h3]
-  rfl
+  rw [seqBZ_backward_step p (by omega) t (by omega),
+    seqBZ_of_mem_one_mid p (t + 2 * p) (by omega) (by omega),
+    seqBZ_of_mem_zero p (t + p + 1) (by omega) (by omega) (by omega),
+    seqBZ_of_mem_one_mid p (t + 2 * p + 1) (by omega) (by omega)]
+  norm_num
 
 private theorem seqBZ_zero_backward_two (p : ℕ) (hp : 2 ≤ p) (t : ℤ)
     (ht1 : 2 - 3 * p ≤ t) (ht2 : t ≤ -(p : ℤ) - 1) : seqBZ p t = 0 := by
   by_cases hge : (1 : ℤ) - 2 * p ≤ t
   · exact seqBZ_zero_backward_one p hp t hge ht2
-  · have hle : t ≤ -2 * (p : ℤ) := by omega
-    have hlt : t < -(p : ℤ) := by omega
-    have hstep := hSeqZ_backward_step
-      (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-      p (by omega) t hlt
-    unfold seqBZ at hstep ⊢
-    rw [hstep]
+  · rw [seqBZ_backward_step p (by omega) t (by omega)]
     by_cases heq0 : t = -2 * (p : ℤ)
-    · have h1 : hSeqZ
-          (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-          p (t + 2 * p) = 0 := by
-        have heq1 : t + 2 * p = (0 : ℤ) := by omega
-        rw [heq1]
-        have hz1 : -(p : ℤ) ≤ (0 : ℤ) := by omega
-        have hne : (0 : ℤ) ≠ -(p : ℤ) + 1 := by omega
-        have h0 : seqBZ p 0 = 0 := seqBZ_of_mem_zero p 0 hz1 le_rfl hne
-        unfold seqBZ at h0
-        exact h0
-      have h2 : hSeqZ
-          (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-          p (t + p + 1) = 1 := by
-        have heq2 : t + p + 1 = -(p : ℤ) + 1 := by omega
-        rw [heq2]
-        have h0 : seqBZ p (-(p : ℤ) + 1) = 1 := seqBZ_of_mem_special p (by omega)
-        unfold seqBZ at h0
-        exact h0
-      have h3 : hSeqZ
-          (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-          p (t + 2 * p + 1) = 1 := by
-        have heq3 : t + 2 * p + 1 = (1 : ℤ) := by omega
-        rw [heq3]
-        have h0 : seqBZ p 1 = 1 := seqBZ_of_mem_one_mid p 1 le_rfl (by omega)
-        unfold seqBZ at h0
-        exact h0
-      rw [h1, h2, h3]
-      rfl
-    · have hle2 : t ≤ -2 * (p : ℤ) - 1 := by omega
-      have h1 : hSeqZ
-          (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-          p (t + 2 * p) = 0 := by
-        have hz1 : -(p : ℤ) ≤ t + 2 * p := by omega
-        have hz2 : t + 2 * p ≤ (0 : ℤ) := by omega
-        have hne : t + 2 * p ≠ -(p : ℤ) + 1 := by omega
-        have h0 : seqBZ p (t + 2 * p) = 0 := seqBZ_of_mem_zero p _ hz1 hz2 hne
-        unfold seqBZ at h0
-        exact h0
-      have h3 : hSeqZ
-          (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-          p (t + 2 * p + 1) = 0 := by
-        have hz1 : -(p : ℤ) ≤ t + 2 * p + 1 := by omega
-        have hz2 : t + 2 * p + 1 ≤ (0 : ℤ) := by omega
-        have hne : t + 2 * p + 1 ≠ -(p : ℤ) + 1 := by omega
-        have h0 : seqBZ p (t + 2 * p + 1) = 0 := seqBZ_of_mem_zero p _ hz1 hz2 hne
-        unfold seqBZ at h0
-        exact h0
-      have h2 : hSeqZ
-          (fun w => if w ≤ 0 then (if w = -(p : ℤ) + 1 then (1 : ℤ) else 0) else 1)
-          p (t + p + 1) = 0 := by
+    · rw [seqBZ_of_mem_zero p (t + 2 * p) (by omega) (by omega) (by omega),
+        show t + p + 1 = -(p : ℤ) + 1 by omega, seqBZ_of_mem_special p (by omega),
+        seqBZ_of_mem_one_mid p (t + 2 * p + 1) (by omega) (by omega)]
+      norm_num
+    · have h2 : seqBZ p (t + p + 1) = 0 := by
         by_cases heq2 : t + p + 1 = -(p : ℤ)
-        · rw [heq2]
-          have hz1 : -(p : ℤ) ≤ -(p : ℤ) := le_rfl
-          have hne : (-(p : ℤ)) ≠ -(p : ℤ) + 1 := by omega
-          have h0 : seqBZ p (-(p : ℤ)) = 0 :=
-            seqBZ_of_mem_zero p _ hz1 (by omega) hne
-          unfold seqBZ at h0
-          exact h0
-        · have hle3 : t + p + 1 ≤ -(p : ℤ) - 1 := by omega
-          have hge3 : (1 : ℤ) - 2 * p ≤ t + p + 1 := by omega
-          have h0 : seqBZ p (t + p + 1) = 0 :=
-            seqBZ_zero_backward_one p hp _ hge3 hle3
-          unfold seqBZ at h0
-          exact h0
-      rw [h1, h2, h3]
-      rfl
+        · exact seqBZ_of_mem_zero p _ (by omega) (by omega) (by omega)
+        · exact seqBZ_zero_backward_one p hp _ (by omega) (by omega)
+      rw [seqBZ_of_mem_zero p (t + 2 * p) (by omega) (by omega) (by omega), h2,
+        seqBZ_of_mem_zero p (t + 2 * p + 1) (by omega) (by omega) (by omega)]
+      norm_num
 
 /-- **Entries of the companion matrix.** For a natural number $p$ and indices $i,j$ in
 $\{0,\ldots,2p\}$, the entry is $-1$ at $(2p,0)$, $1$ at $(0,0)$, $(p-1,0)$ and on the
