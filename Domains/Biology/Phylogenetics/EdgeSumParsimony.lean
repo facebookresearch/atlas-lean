@@ -16,6 +16,7 @@ public import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Fin.Rev
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Order
+import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 import Mathlib.Tactic.Linarith
 
 /-!
