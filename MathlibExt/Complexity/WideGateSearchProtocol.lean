@@ -31,9 +31,8 @@ and one on the second. Each message is a function only of public information and
 player's input. In particular the $d$ messages use $db$ bits, also when subcircuits are shared.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 8, Theorem 8.2 and the following fan-in observation, pp.
-98–99. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem wide_gate_search_protocol {G V : Type*} (k b d : ℕ) (hk : 0 < k) (size : k ≤ 2 ^ b)
     (root : G) (label : G → V) (isAnd : ℕ → G → Bool) (child : ℕ → G → Fin k → G) :
     let eval := fun (x : V → Bool) => Nat.rec (motive := fun _ => G → Bool)
