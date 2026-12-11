@@ -606,7 +606,7 @@ theorem exists_pairwiseLaw_fit (p : Pattern n → ℝ) (hp : ∀ s, 0 < p s) (hs
     congr 1; funext s
     simp [energy, pairwiseScore, dotProduct, Fintype.sum_sum_type, stats, f, mul_ite]
   rw [law] at hg
-  refine ⟨_, _, fun i => ?_, fun e => ?_⟩
+  refine ⟨fun i => g (.inl i), fun e => g (.inr e), fun i => ?_, fun e => ?_⟩
   · simpa only [f, stats, Sum.elim_inl, dotProduct, ite_mul, one_mul, zero_mul, sum_filter] using
       hg (.inl i)
   · simpa only [f, stats, Sum.elim_inr, Sum.elim_inl, dotProduct, ite_mul, one_mul, zero_mul,
@@ -640,7 +640,7 @@ theorem pairwise_parameters_eq {h u : Fin n → ℝ} {J W : CellPair n → ℝ}
     have noPair (e : CellPair n) :
         ¬(e.val.1 ∈ ({i} : Pattern n) ∧ e.val.2 ∈ ({i} : Pattern n)) := by
       simp only [mem_singleton]; intro ⟨h₁,h₂⟩; exact (ne_of_lt e.property) (h₁.trans h₂.symm)
-    simp only [pairwiseScore, sum_singleton, if_neg (noPair _), sum_const_zero, add_zero]
+    simp only [pairwiseScore, sum_singleton, ite_eq_right (noPair _), sum_const_zero, add_zero]
   have fields : h = u := funext fun i => by simpa only [one] using score {i}
   refine ⟨fields, funext fun e => ?_⟩
   have active (t : CellPair n) : (t.val.1 ∈ ({e.val.1, e.val.2} : Pattern n) ∧
