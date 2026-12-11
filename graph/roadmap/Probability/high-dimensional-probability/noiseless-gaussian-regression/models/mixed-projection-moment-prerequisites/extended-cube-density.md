@@ -6,11 +6,11 @@ $$
 D_*(\rho;G,y)=\liminf_{j\to\infty} D_{1/j}(\rho;G,y) \quad\text{in }[0,\infty].
 $$
 
-The reciprocal radii are indexed by natural numbers, with the irrelevant initial index $j=0$ totalized by $1/0=0$. This definition uses the extended values themselves, not their real projections. It is not the totalized real-limit candidate $D_0$; at a divergent sequence or an infinite limit the two conventions can give different values.
+Index the displayed sequence by positive integers $j=1,2,\ldots$. The lower limit uses the extended values themselves, not the real projections used in the real-limit-or-zero definition of $D_0$.
 
 ## Depends on
 
-- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Noiseless Gaussian row and label density models](../../gaussian-projection-density-model.md)
 
 ## Proof depends on
 

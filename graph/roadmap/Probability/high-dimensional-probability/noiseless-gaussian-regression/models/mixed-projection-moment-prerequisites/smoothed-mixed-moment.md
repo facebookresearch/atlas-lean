@@ -11,14 +11,14 @@ Both expectations are nonnegative integrals, with $X$ held fixed in the expectat
 
 ## Depends on
 
-- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
-- [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Noiseless Gaussian row and label density models](../../gaussian-projection-density-model.md)
+- [Nonnegative Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
 - [Two-scale inverse-distance integral on the sphere](two-scale-inverse-distance-integral.md)
-- [Ambient Gram and ellipsoid estimates](../ambient-gram-ellipsoid-and-memory-precision.md)
-- [Tonelli's theorem for interchanging nonnegative integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Ambient Gram and ellipsoid estimates](../../ambient-gram-ellipsoid-and-memory-precision.md)
+- [Tonelli's theorem for interchanging nonnegative integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Expansion
 

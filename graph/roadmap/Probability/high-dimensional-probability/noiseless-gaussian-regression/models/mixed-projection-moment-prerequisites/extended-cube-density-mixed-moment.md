@@ -12,13 +12,13 @@ Here $D_*$ is the extended lower limit of the reciprocal-radius cube averages, a
 ## Depends on
 
 - [Lower limit of the reciprocal-radius cube averages](extended-cube-density.md)
-- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
-- [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Noiseless Gaussian row and label density models](../../gaussian-projection-density-model.md)
+- [Nonnegative Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
 - [Mixed moment of cube-averaged projection densities](smoothed-mixed-moment.md)
-- [Fatou's lemma](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
+- [Fatou's lemma](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 
 ## Sources
 

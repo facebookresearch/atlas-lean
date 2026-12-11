@@ -32,12 +32,12 @@ The expectations are nonnegative integrals. The fresh block $Z$ is integrated ou
 
 ## Proof depends on
 
-- [Mixed moment of cube-averaged projection densities](mixed-projection-moment-prerequisites/smoothed-mixed-moment.md)
-- [Positive cube density at a typical projected target](mixed-projection-moment-prerequisites/positive-typical-cube-limit.md)
-- [Finiteness of the extended cube density at a fixed Gaussian target](mixed-projection-moment-prerequisites/finite-extended-cube-density.md)
-- [A finite cube-average limit equals the exact density candidate](mixed-projection-moment-prerequisites/exact-density-of-finite-cube-limit.md)
-- [Passing from reciprocal radii to all positive cube radii](mixed-projection-moment-prerequisites/reciprocal-to-positive-radii.md)
-- [Transferring a mixed moment to the exact cube density](mixed-projection-moment-prerequisites/exact-density-moment-transfer.md)
+- [Mixed moment of cube-averaged projection densities](models/mixed-projection-moment-prerequisites/smoothed-mixed-moment.md)
+- [Positive cube density at a typical projected target](models/mixed-projection-moment-prerequisites/positive-typical-cube-limit.md)
+- [Finiteness of the extended cube density at a fixed Gaussian target](models/mixed-projection-moment-prerequisites/finite-extended-cube-density.md)
+- [A finite cube-average limit equals the exact density candidate](models/mixed-projection-moment-prerequisites/exact-density-of-finite-cube-limit.md)
+- [Passing from reciprocal radii to all positive cube radii](models/mixed-projection-moment-prerequisites/reciprocal-to-positive-radii.md)
+- [Transferring a mixed moment to the exact cube density](models/mixed-projection-moment-prerequisites/exact-density-moment-transfer.md)
 
 ## Sources
 

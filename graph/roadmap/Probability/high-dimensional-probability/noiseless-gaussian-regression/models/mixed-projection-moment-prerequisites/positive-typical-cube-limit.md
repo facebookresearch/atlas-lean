@@ -7,11 +7,11 @@ D_{1/j}(\rho;G,Gs)\longrightarrow D_*(\rho;G,Gs),
 \qquad 0<D_*(\rho;G,Gs).
 $$
 
-Convergence and strict positivity are in the extended nonnegative reals. The assertion permits $D_*=\infty$, and makes no absolute-continuity or growth assumption on $\rho$. It is an assertion about $\rho$-typical signals, not about Lebesgue-almost-every label at a fixed matrix. Neither finite positive density nor convergence to the real-limit-or-zero candidate $D_0$ is asserted here.
+The index $j$ runs through the positive integers. Convergence and strict positivity are in the extended nonnegative reals. The assertion permits $D_*=\infty$, and makes no absolute-continuity or growth assumption on $\rho$. It is an assertion about $\rho$-typical signals, not about Lebesgue-almost-every label at a fixed matrix. Neither finite positive density nor convergence to the real-limit-or-zero candidate $D_0$ is asserted here.
 
 ## Depends on
 
-- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Noiseless Gaussian row and label density models](../../gaussian-projection-density-model.md)
 - [Lower limit of the reciprocal-radius cube averages](extended-cube-density.md)
 
 ## Proof depends on

@@ -10,13 +10,17 @@ for almost every $G$. This assertion is for every fixed $s$, without assuming $\
 
 ## Depends on
 
-- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Noiseless Gaussian row and label density models](../../gaussian-projection-density-model.md)
 - [Lower limit of the reciprocal-radius cube averages](extended-cube-density.md)
 
 ## Proof depends on
 
 - [Mixed moment of the extended cube density](extended-cube-density-mixed-moment.md)
-- [Tonelli's theorem for interchanging nonnegative integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Almost-everywhere statements under concatenation of finite product arrays](append-product-almost-everywhere.md)
+
+## Expansion
+
+Record joint measurability of the fixed-target extended cube average under concatenation. Record a.e. finiteness from a finite nonnegative integral for the outer integrand and for each applicable inner section. The power in the outer integral has positive exponent, so the inner integral must be finite on that a.e. set.
 
 ## Sources
 

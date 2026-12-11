@@ -11,13 +11,13 @@ The two reciprocals are computed in the reals, with inverse of zero set to zero,
 
 ## Depends on
 
-- [Unit sphere](../unit-sphere.md)
-- [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Unit sphere](../../unit-sphere.md)
+- [Nonnegative Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
-- [Unit sphere](../unit-sphere.md)
-- [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Unit sphere](../../unit-sphere.md)
+- [Nonnegative Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Expansion
 

@@ -17,14 +17,18 @@ The premise is about the evaluation at a fixed target $s$ and the law of the arr
 
 ## Depends on
 
-- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Noiseless Gaussian row and label density models](../../gaussian-projection-density-model.md)
 - [Lower limit of the reciprocal-radius cube averages](extended-cube-density.md)
-- [Nonnegative Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Nonnegative Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
 - [Mixed moment of the extended cube density](extended-cube-density-mixed-moment.md)
-- [Tonelli's theorem for interchanging nonnegative integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Almost-everywhere statements under concatenation of finite product arrays](append-product-almost-everywhere.md)
+
+## Expansion
+
+Record joint measurability of the exact and extended densities at the fixed target and a.e. congruence of the two successive nonnegative integrals. The input equality is a.e. under the combined row law; the needed section-wise equality is the one for the independent row blocks.
 
 ## Sources
 

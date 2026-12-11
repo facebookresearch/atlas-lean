@@ -18,7 +18,6 @@
 - [Sample lower bounds for angular accuracy at two memory scales](angular-precision-memory-sample-theorem.md)
 - [Averaged fresh information across a finite-memory Gaussian block](hybrid-averaged-block-information.md)
 - [Mixed Gaussian moments of smoothed and exact projection densities](mixed-projection-density-moments.md)
-- [Prerequisites for mixed projection-density moments](mixed-projection-moment-prerequisites/README.md)
 - [Spherical kernel-potential drift for actual Gaussian rows](one-block-spherical-kernel-drift.md)
 - [One-level replacement with an explicit message-entropy penalty](one-level-row-replacement.md)
 - [Gaussian and Haar projection moments, cap domination, and streaming costs](projection-moments-and-streaming-costs.md)
@@ -42,7 +41,7 @@
 - [Learner Specification](learner-specification.md)
 - [Seeded finite-state noiseless Gaussian learner](seeded-noiseless-gaussian-learner.md)
 
-- [Models for noiseless Gaussian regression](models/README.md)
+- [Models and analytic prerequisites for noiseless Gaussian regression](models/README.md)
 - [Coordinate](coordinate.md)
 - [Cell](cell.md)
 - [Root Cell](root-cell.md)

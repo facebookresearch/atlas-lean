@@ -1,6 +1,6 @@
 # Prerequisites for mixed projection-density moments
 
-The geometric bound and cube-density limit results underlying the [mixed projection-density moments](../mixed-projection-density-moments.md).
+The geometric bound and cube-density limit results underlying the [mixed projection-density moments](../../mixed-projection-density-moments.md).
 
 - [Lower limit of the reciprocal-radius cube averages](extended-cube-density.md)
 - [Two-scale inverse-distance integral on the sphere](two-scale-inverse-distance-integral.md)
@@ -11,3 +11,7 @@ The geometric bound and cube-density limit results underlying the [mixed project
 - [Finiteness of the extended cube density at a fixed Gaussian target](finite-extended-cube-density.md)
 - [A finite cube-average limit equals the exact density candidate](exact-density-of-finite-cube-limit.md)
 - [Transferring a mixed moment to the exact cube density](exact-density-moment-transfer.md)
+- [Lower scaling bound for the cube average](cube-average-scale-lower.md)
+- [Upper scaling bound for the cube average](cube-average-scale-upper.md)
+- [Concatenation pushes the product of two finite powers to the combined power](append-product-pushforward.md)
+- [Almost-everywhere statements under concatenation of finite product arrays](append-product-almost-everywhere.md)
