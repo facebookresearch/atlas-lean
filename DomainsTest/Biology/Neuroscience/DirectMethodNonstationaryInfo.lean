@@ -30,7 +30,7 @@ example : directInformation (wordFrequency (fun (_ : ℕ) (t : Bool) => t) 1) = 
   norm_num [divergenceToPool, timeMean, wordFrequency, tsum_fintype, Fintype.sum_bool]
   ring
 
--- With a single observation time, pooling cannot produce any information, even on an infinite alphabet.
+-- Pooling at a single observation time gives zero information, even on an infinite alphabet.
 example (x : ℕ → Unit → ℕ) (m : ℕ) : directInformation (wordFrequency x m) = 0 := by
   simp [directInformation, timeMean]
 
@@ -39,5 +39,5 @@ example (μ : Measure (Bool → Bool)) [IsProbabilityMeasure μ] :
     ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ),
       Tendsto (fun m => directInformation (wordFrequency x m)) atTop
         (𝓝 (timeMean (divergenceToPool fun t r => (μ.map (Function.eval t)).real {r}))) := by
-  filter_upwards [direct_information_limit μ (fun _ => summable_of_finite _)] with x hx
+  filter_upwards [direct_information_limit μ (fun _ => Summable.of_finite)] with x hx
   exact hx.2.1 ▸ hx.1
