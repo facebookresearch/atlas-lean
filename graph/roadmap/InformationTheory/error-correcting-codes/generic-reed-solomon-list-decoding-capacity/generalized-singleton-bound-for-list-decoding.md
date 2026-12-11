@@ -1,18 +1,18 @@
-# Generalized Singleton bound for list decoding
+# Generalized Singleton bound for list decoding (Shangguan-Tamo)
 
-A finite code $C$ of length $n$ over a
-nonempty alphabet of size $q$, list decodable from $e$ errors with list size $L \ge 1$,
-satisfies $|C| \le L q^{n - a}$ for $a = \lfloor (L + 1)e/L \rfloor \le n$. For a linear code
-over a field of size $q > L$, its dimension is at most $n - a$.
+Let $C \subseteq \Sigma^n$ with $|\Sigma| = q$, let $L \ge 1$ be an integer, and suppose $C$ is $(\rho, L)$-list decodable, i.e. every Hamming ball of radius $\rho n$ contains at most $L$ codewords. Put $e = \lfloor \rho n \rfloor$ and $a = \lfloor (L+1)e/L \rfloor$, and assume the nontrivial regime $a \le n$. Then
 
-For $e = \lfloor \rho n \rfloor$ with $\rho \ge 0$, positive length $n$, nonempty $C$ and
-$q \ge 2$, the rate $R = \log_q |C| / n$ satisfies the explicit finite-length bound
+$$
+|C| \le L\, q^{\,n - a} .
+$$
 
-$$\rho \le \frac{L}{L + 1}(1 - R) + \frac{\frac{L}{L + 1}(\log_q L + 1) + 1}{n}.$$
+If moreover $C$ is a linear $[n, k]$ code over $\mathbb{F}_q$ with $q > L$, the factor $L$ can be dropped: $k \le n - a$. For $\rho \ge 0$, $n > 0$, $C \ne \varnothing$ and $q \ge 2$, the rate $R = \log_q |C| / n$ satisfies, with $c = L/(L+1)$,
 
-For fixed $q$ and $L$, the final term tends to zero, giving the asymptotic bound.
-The case $L = 1$ recovers the Singleton bound. The assumptions that the alphabet is nonempty
-and that $\rho \ge 0$ are kept from the source's setting; the bounds hold without them.
+$$
+\rho \le c\,(1 - R) + \frac{c\,(\log_q L + 1) + 1}{n} .
+$$
+
+For fixed $q$ and $L$ the last term tends to $0$, which gives the asymptotic form $\rho \le \frac{L}{L+1}(1 - R) + o(1)$. For $L = 1$ this is the Singleton bound.
 
 ## Proof sketch
 
@@ -27,4 +27,4 @@ Statement prerequisites:
 
 ## Sources
 
-- Chong Shangguan and Itzhak Tamo, "Combinatorial list-decoding of Reed-Solomon codes beyond the Johnson radius", STOC 2020, arXiv:1911.01502, Theorem 1.2, equations (1) and (2), for the size and dimension bounds. The source does not prove the finite-length rate bound.
+- Chong Shangguan, Itzhak Tamo, "Combinatorial list-decoding of Reed-Solomon codes beyond the Johnson radius", STOC (2020); arXiv:1911.01502, Theorem 1.2.

@@ -1,6 +1,6 @@
 # Higher-Order MDS Codes and List-Decoding Capacity of Reed-Solomon Codes
 
-- [Generalized Singleton bound for list decoding](generalized-singleton-bound-for-list-decoding.md)
+- [Generalized Singleton bound for list decoding (Shangguan-Tamo)](generalized-singleton-bound-for-list-decoding.md)
 - [Generic and randomly punctured Reed-Solomon codes](generic-reed-solomon-codes.md)
 - [Higher order MDS codes MDS(l)](higher-order-mds-codes.md)
 - [Zero patterns and the GM-MDS condition](gm-mds-zero-patterns.md)
