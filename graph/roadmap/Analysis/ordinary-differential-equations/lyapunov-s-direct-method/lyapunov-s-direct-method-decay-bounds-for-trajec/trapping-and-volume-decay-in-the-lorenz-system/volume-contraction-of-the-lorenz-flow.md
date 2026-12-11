@@ -18,10 +18,12 @@ $$
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
 - [The derivative solves the variational equation](../../../dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md)
 - [Liouville's formula for the principal matrix solution](../../../linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
+- [Divergence is the trace of the Jacobian](../../../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/divergence-eq-trace-jacobian.md): identify the trace in Liouville’s determinant formula with the divergence of the vector field.
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiate the flow Jacobian integrated over the fixed bounded set $U$ in the proof of (8.28).
 
 ## Expansion
 
-Attach the volume derivative from Lemma 8.8 and the Lorenz divergence $-(1+\sigma+b)$ from (8.30), which give the scalar volume equation in §8.2, pp. 236–237.
+Attach the injectivity of the time map by uniqueness on trajectory segments, the local-in-time bound for differentiating its Jacobian integral on bounded $U$, and the specialization of (8.28) to the divergence (8.30) in Lemma 8.8 and its application, §8.2, pp. 236–237.
 
 ## Sources
 

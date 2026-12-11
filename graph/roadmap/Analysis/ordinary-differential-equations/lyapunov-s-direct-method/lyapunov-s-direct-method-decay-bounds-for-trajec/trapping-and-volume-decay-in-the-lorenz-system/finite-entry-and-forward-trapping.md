@@ -25,3 +25,4 @@ Attach the strict boundary crossing and finite-time descent argument using the u
 ## Related topics
 
 - [Forward invariance of compact sublevel sets and LaSalle's principle for differential equations](../../../forward-invariance-of-compact-sublevel-sets-and-lasalle-s-principle.md)
+- [Sublevel invariance](../maps-to-sublevel-of-lyapunov.md): preservation of an initially occupied closed sublevel under a globally nonpositive orbital derivative, not finite entry into this open ellipsoid.
