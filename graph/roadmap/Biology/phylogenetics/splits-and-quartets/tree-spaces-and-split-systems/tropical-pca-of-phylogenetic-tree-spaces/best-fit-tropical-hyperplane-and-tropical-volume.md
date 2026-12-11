@@ -1,24 +1,22 @@
 # Best-fit tropical hyperplane and tropical volume
 
-**Setting.** Work in the tropical projective torus $\mathbb{R}^e/\mathbb{R}\mathbf{1}$ with max-plus arithmetic ($a \oplus b = \max(a,b)$, $a \odot b = a + b$) and the tropical metric
+**Setting.** Work in the tropical projective torus $\mathbb{R}^e/\mathbb{R}\mathbf{1}$ with $e \ge 2$, written $e = n + 2$ for $n \in \mathbb{N}$, using arbitrary real representatives, max-plus arithmetic ($a \oplus b = \max(a,b)$, $a \odot b = a + b$) and the tropical metric
 
 $$d_{\mathrm{tr}}(u,v) = \max_{k,l}\big|u_k - v_k - u_l + v_l\big| = \max_i(u_i - v_i) - \min_i(u_i - v_i).$$
 
-Phylogenetic trees with $m$ leaves embed as tree metrics (or ultrametrics) in $\mathbb{R}^{\binom m2}/\mathbb{R}\mathbf{1}$, $e = \binom m2$; the space of ultrametrics is the tropicalization of the linear space of the complete graph, a tropical linear space, and both are natural ambient spaces for tropical statistics.
+Distance to a tropical hyperplane is $d_{\mathrm{tr}}(u,\mathcal H)=\inf_{x\in\mathcal H}d_{\mathrm{tr}}(u,x)$; these distances and hyperplane membership are independent of adding a constant to a representative.
 
-A **tropical hyperplane** is the set of $x$ at which $\max_i(x_i - v_i)$ is attained at least twice, for some $v \in \mathbb{R}^e$; it is the Stiefel tropical linear space of an $(e-1)\times e$ tropical matrix, i.e. the tropical linear space of the tropical Plücker vector $\omega \mapsto \mathrm{tdet}(A_\omega)$. For an $e\times e$ tropical matrix $A$, with $\mathrm{tdet}\,A = \max_{\sigma\in S_e}\sum_i a_{i\sigma(i)}$ attained at $\sigma_{\mathrm{opt}}$, the **tropical volume** is the gap between the best and second-best permutation,
+A **tropical hyperplane** is the set of $x$ at which $\max_i(x_i - v_i)$ is attained at least twice, for some $v \in \mathbb{R}^e$; it is the Stiefel tropical linear space of an $(e-1)\times e$ tropical matrix, i.e. the tropical linear space of the tropical Plücker vector $\omega \mapsto \mathrm{tdet}(A_\omega)$. For an $e\times e$ tropical matrix $A$, with $\mathrm{tdet}\,A = \max_{\sigma\in S_e}\sum_i a_{i\sigma(i)}$ attained at any chosen maximizing permutation $\sigma_{\mathrm{opt}}$, the **tropical volume** is the gap between the best and second-best permutation,
 
 $$\mathrm{tvol}\,A = \mathrm{tdet}\,A - \max_{\tau \ne \sigma_{\mathrm{opt}}}\sum_i a_{i\tau(i)} \ \ge 0.$$
 
-$A$ is tropically singular ($\mathrm{tvol}\,A = 0$) if and only if its $e$ rows lie on a common tropical hyperplane.
+A distinct permutation tied with $\sigma_{\mathrm{opt}}$ is included in the second maximum and gives tropical volume zero.
 
-**Theorem (best-fit hyperplane).** Let $D^{(1)},\dots,D^{(e)} \in \mathbb{R}^e/\mathbb{R}\mathbf{1}$ and let $A$ have rows $D^{(i)}$. Then
+**Theorem (best-fit hyperplane).** Let $D^{(1)},\dots,D^{(e)} \in \mathbb{R}^e/\mathbb{R}\mathbf{1}$, with $e \ge 2$, and let $A$ have arbitrary representatives of these points as its rows. Repeated points and ties are allowed. Then, for every choice of maximizing permutation $\sigma_{\mathrm{opt}}$,
 
 $$\min_{\mathcal{H}\ \text{tropical hyperplane}}\ \sum_{j=1}^e d_{\mathrm{tr}}\big(D^{(j)}, \mathcal{H}\big) = \mathrm{tvol}\,A,$$
 
-and a minimizing hyperplane can be chosen spanned by $e-1$ of the data points.
-
-**Tropical PCA.** Two analogues of $(s-1)$st principal components are proposed for data $d_1,\dots,d_n$: (i) the Stiefel tropical linear space of an $s\times e$ matrix minimizing $\sum_i d_{\mathrm{tr}}(d_i, L)$, the projection onto $L$ being computed by the Blue Rule $w_i = \max_\tau\min_{j\notin\tau}(u_j + p(\tau\cup\{i\}) - p(\tau\cup\{j\}))$, with the Red Rule giving the residual $u - w$; and (ii) the tropical polytope spanned by $s$ points $D^{(1)},\dots,D^{(s)}$ minimizing $\sum_i d_{\mathrm{tr}}(d_i, d_i')$, where $d_i' = \bigoplus_k \lambda^i_k \odot D^{(k)}$ with $\lambda^i_k = \min(d_i - D^{(k)})$ is the tropical projection onto the polytope. For $s = 3$ the polytope problem is equivalent to a mixed-integer linear program with binary variables recording which generator attains each coordinate of $d_i'$.
+and a minimizing hyperplane can be chosen Stiefel-spanned by $e-1$ of the data points. More precisely, there is a row $r$ such that the hyperplane with parameter $v_k=-\mathrm{tdet}(A_{\widehat r,\widehat k})$, where $A_{\widehat r,\widehat k}$ deletes row $r$ and column $k$, has summed distance $\mathrm{tvol}\,A$, and every tropical hyperplane has summed distance at least $\mathrm{tvol}\,A$.
 
 ## Sources
 
