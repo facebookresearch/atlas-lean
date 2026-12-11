@@ -113,7 +113,8 @@ example {K : Type*} [Fintype K] [Nonempty K] (V : K → Leaf → Leaf → ℝ) :
   have term (k : K) (p : Edge) : weight datum (W k) + W k p ≤ w p :=
     Finset.le_sup' (fun l => weight datum (W l) + W l p) (Finset.mem_univ k)
   have hw : w crossEdge ≤ max (w firstCherry) (w cherryEdge) := by
-    apply (Finset.sup'_le_iff ..).mpr
+    apply (Finset.sup'_le_iff Finset.univ_nonempty
+      (fun l => weight datum (W l) + W l crossEdge)).mpr
     intro k _
     rcases le_max_iff.mp (hW k) with h | h
     · apply le_trans _ (le_max_left ..)
