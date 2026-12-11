@@ -37,9 +37,10 @@ values equals the multiset obtained by taking the modulus of every root of its c
 polynomial, with algebraic multiplicity. This includes zero singular values in the domain-sized
 list and does not require the eigenvalues to be ordered.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §4, Exercise 4.2, p. 187
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=197), for the complex
-normal-operator case. -/
+Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §4, Exercise
+4.2, p. 187 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=197), for
+the complex normal-operator case. The characteristic-root multiset formulation, including the
+empty list in dimension zero, is derived here. -/
 theorem singularValues_eq_norm_roots_charpoly_of_isStarNormal {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] (T : End ℂ E) (hT : IsStarNormal T) :
     (Finset.univ : Finset (Fin (finrank ℂ E))).val.map
