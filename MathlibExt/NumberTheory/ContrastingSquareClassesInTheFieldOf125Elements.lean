@@ -64,7 +64,7 @@ At the residue of $T$ modulo $T^3+T+1$, the quadratic $T^2+3T+3$ is a nonsquare.
 The other quadratic $2T^2+1$ is a square, with root $3T^2+3T+2$.
 
 Source: K. Conrad, [*Quadratic reciprocity in odd characteristic*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/QRcharp.pdf),
-Examples 3.1 and 3.2, p. 6. -/
+Examples 3.1 and 3.2, p. 6 (the cardinality 125 is derived here). -/
 public theorem contrasting_square_classes_in_the_field_of_125_elements :
     let P : (ZMod 5)[X] := X^3+X+1; let t := AdjoinRoot.root P
     Irreducible P ∧ Nat.card (AdjoinRoot P)=125 ∧
