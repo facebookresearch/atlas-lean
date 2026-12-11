@@ -2,16 +2,12 @@
 
 A decoder compares candidate stimuli after observing a population response. A silent neuron can change the comparison: silence is more likely under a stimulus that predicts fewer spikes.
 
-Take two stimuli $A,B$ with positive prior probabilities $p_A,p_B$. Under the [independent Poisson encoding model](poisson-spike-count-encoding.md), write $a_i,b_i>0$ for channel $i$'s expected counts under the two stimuli in the same observation window. For observed counts $n_i$, the natural logarithm of the posterior odds is
+Take two stimuli $A,B$ with positive prior weights $p_A,p_B$. Under the [independent Poisson encoding model](poisson-spike-count-encoding.md), write $a_i,b_i>0$ for channel $i$'s expected counts under the two stimuli in the same observation window. For observed counts $n_i$, the natural logarithm of the posterior odds is
 
 $$
 \log\frac{P(A\mid n)}{P(B\mid n)}
 =\log\frac{p_A}{p_B}+\sum_i\left[n_i\log\frac{a_i}{b_i}-(a_i-b_i)\right].
 $$
-
-**Derivation.** Multiply the prior odds by the ratio of the two joint count probabilities. Each factorial cancels. Under equal misclassification costs a positive score selects $A$, a negative score selects $B$, and at zero either decision minimizes posterior error.
-
-**Example.** For equal priors, one channel with means $4$ and $1$ gives a score $n\log 4-3$. Zero spikes favor $B$, as do two spikes; three spikes favor $A$. Dropping the expected-count term would erase this threshold.
 
 ## Expansion
 
