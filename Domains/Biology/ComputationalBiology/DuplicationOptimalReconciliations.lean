@@ -35,9 +35,8 @@ $M^*$ (`mStar`) in the pointwise ancestor order.
   $f(u) \in \{f(u_1), f(u_2)\}$ or a common ancestor-or-self of $f(u_1)$ and $f(u_2)$ lies strictly
   below $f(u)$.
 * `isReconciliation_lca_and_le`: $M$ is a reconciliation below every reconciliation.
-* `isDup_of_ne_lca` and `eq_lca_and_disjoint_of_not_isDup`: for a reconciliation $f$, a vertex
-  with $f(u) \ne M(u)$ is a duplication, and a vertex that is not a duplication has $f(u) = M(u)$
-  and no leaf of `S` below the images of both of its children.
+* `eq_lca_and_disjoint_of_not_isDup`: for a reconciliation $f$, a vertex that is not a
+  duplication has $f(u) = M(u)$ and no leaf of `S` below the images of both of its children.
 * `dupIndicator_le_of_le`: if $f' \preceq f$ are reconciliations, every duplication under $f'$ is
   one under $f$, and the two have the same duplications exactly when
   $\mathrm{gd}(f') = \mathrm{gd}(f)$.
@@ -243,10 +242,10 @@ $a \le b$ when $b$ is $a$ or an ancestor of $a$ in `S`. Then:
 1. $M$ is a reconciliation (`IsReconciliation`);
 2. $M(u) \le f(u)$ for every reconciliation $f$ and every vertex $u$ of `G`.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Preliminaries, the
-definition of the LCA reconciliation and the remark after it, which state both items for a gene
-tree whose leaves are labelled by species; here the labels are any vertices of `S`, and the proof
-is derived here. -/
+Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the definition of the
+LCA reconciliation and the remark after it, which state both items for a gene tree whose leaves
+are labelled by species; here the labels are any vertices of `S`, and the proof is derived
+here. -/
 theorem isReconciliation_lca_and_le {M : G → S} (hM : IsLCAReconciliation TG TS lab M) :
     IsReconciliation TG TS lab M ∧
       ∀ f, IsReconciliation TG TS lab f → ∀ u, TS.Le (M u) (f u) :=
@@ -323,18 +322,7 @@ theorem isDup_iff {f : G → S} {u c₁ c₂ : G} (hc₁ : c₁ ∈ TG.children 
     · exact ⟨internal_of_mem TG hc₁, Or.inl ⟨c₂, hc₂, h⟩⟩
     · exact isDup_of_common hc₁ hc₂ hne h₁ h₂ hs hsne
 
-/-- **A vertex mapped strictly above its LCA image is a duplication.** Let `G` and `S` be rooted
-binary trees (a gene tree and a species tree), let $\mathrm{lab}$ label the leaves of `G` with
-vertices of `S`, let $f$ be a reconciliation (`IsReconciliation`: leaves go to their labels and
-$f(v) \le f(w)$ whenever $w$ is $v$ or an ancestor of $v$, where $a \le b$ means that $b$ is $a$
-or an ancestor of $a$ in `S`), and let $M$ be the LCA reconciliation (`IsLCAReconciliation`). If
-$f(u) \ne M(u)$ at a vertex $u$ of `G`, then $u$ is a duplication under $f$ (`IsDup`). Every
-reconciliation satisfies $M(u) \le f(u)$, so $f(u) \ne M(u)$ is the condition $f(u) > M(u)$.
-
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (iv), which
-states this for reconciliations of a gene tree whose leaves are labelled by species; here the
-labels are any vertices of `S`, and the proof is derived here. -/
-theorem isDup_of_ne_lca {M f : G → S} (hM : IsLCAReconciliation TG TS lab M)
+private theorem isDup_of_ne_lca {M f : G → S} (hM : IsLCAReconciliation TG TS lab M)
     (hf : IsReconciliation TG TS lab f) {u : G} (h : f u ≠ M u) : IsDup TG TS f u := by
   have hu : ¬ TG.IsLeaf u := fun hl => h ((hf.1 u hl).trans (hM.1 u hl).symm)
   obtain ⟨c₁, c₂, hne, hc₁, hc₂⟩ := two_children TG hu
@@ -353,10 +341,12 @@ reconciliation (`IsLCAReconciliation`). If a vertex $u$ of `G` is not a duplicat
 2. for any two distinct children $u_1, u_2$ of $u$, no leaf of `S` lies below or at both
    $f(u_1)$ and $f(u_2)$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (iii) and (iv),
-which state, for reconciliations of a gene tree whose leaves are labelled by species, that $u$ is a
-duplication when the leaf sets below $f(u_1)$ and $f(u_2)$ meet and when $f(u) > M(u)$; here the
-labels are any vertices of `S`, and the proof is derived here. -/
+By contraposition, item 1 says that a vertex $u$ with $f(u) \ne M(u)$ is a duplication under $f$.
+
+Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (iv) and (v),
+which state, for reconciliations of a gene tree whose leaves are labelled by species, that a vertex
+$u$ with $f(u) > M(u)$ is a duplication and that a vertex that is not a duplication satisfies both
+items; here the labels are any vertices of `S`, and the proof is derived here. -/
 theorem eq_lca_and_disjoint_of_not_isDup {M f : G → S} (hM : IsLCAReconciliation TG TS lab M)
     (hf : IsReconciliation TG TS lab f) {u : G} (h : ¬ IsDup TG TS f u) :
     f u = M u ∧ ∀ c₁ ∈ TG.children u, ∀ c₂ ∈ TG.children u, c₁ ≠ c₂ →
@@ -563,11 +553,14 @@ private theorem mStar_spec_parent {M : G → S} (hM : IsLCAReconciliation TG TS 
 
 /-- **The recursion of the maximal duplication-optimal reconciliation.** Let `G` and `S` be rooted
 binary trees (a gene tree and a species tree), let $\mathrm{lab}$ label the leaves of `G` with
-vertices of `S`, let $M$ be the LCA reconciliation (`IsLCAReconciliation`), and let $M^*$ be the
-map `mStar` built from $M$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in `S`, and
-$a < b$ when $a \le b$ and $a \ne b$. Then:
+vertices of `S`, and let $M$ be the LCA reconciliation (`IsLCAReconciliation`). Write $a \le b$
+when $b$ is $a$ or an ancestor of $a$ in `S`, and $a < b$ when $a \le b$ and $a \ne b$. The map
+$M^*$ (`mStar`) built from $M$ agrees with $M$ at every vertex that is not a duplication under $M$
+(`IsDup`), and sends a duplication $u$ of $M$ to the greatest vertex $s$ of `S` with $M(u) \le s$
+and $s < M(w)$ for every proper ancestor $w$ of $u$ in `G` that is not a duplication under $M$.
+Then:
 
-1. $M^*(u) = M(u)$ for every vertex $u$ of `G` that is not a duplication under $M$ (`IsDup`);
+1. $M^*(u) = M(u)$ for every vertex $u$ of `G` that is not a duplication under $M$;
 2. if the root of `G` is a duplication under $M$, then $M^*$ sends it to the root of `S`;
 3. if $u$ and its parent $p$ are duplications under $M$, then $M^*(u) = M^*(p)$;
 4. if $u$ is a duplication under $M$ and its parent $p$ is not, then $M^*(u)$ is the greatest
@@ -650,13 +643,16 @@ private theorem isDup_mStar_iff {M : G → S} (hM : IsLCAReconciliation TG TS la
 
 /-- **The maximal duplication-optimal reconciliation is a reconciliation with the duplications of
 the LCA reconciliation.** Let `G` and `S` be rooted binary trees (a gene tree and a species tree),
-let $\mathrm{lab}$ label the leaves of `G` with vertices of `S`, let $M$ be the LCA reconciliation
-(`IsLCAReconciliation`), and let $M^*$ be the map `mStar` built from $M$. Then:
+let $\mathrm{lab}$ label the leaves of `G` with vertices of `S`, and let $M$ be the LCA
+reconciliation (`IsLCAReconciliation`). Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in
+`S`, and $a < b$ when $a \le b$ and $a \ne b$. The map $M^*$ (`mStar`) built from $M$ agrees with
+$M$ at every vertex that is not a duplication under $M$ (`IsDup`), and sends a duplication $u$ of
+$M$ to the greatest vertex $s$ of `S` with $M(u) \le s$ and $s < M(w)$ for every proper ancestor
+$w$ of $u$ in `G` that is not a duplication under $M$. Then:
 
 1. $M^*$ is a reconciliation (`IsReconciliation`);
-2. $M(u) \le M^*(u)$ at every vertex $u$ of `G`, where $a \le b$ means that $b$ is $a$ or an
-   ancestor of $a$ in `S`;
-3. a vertex of `G` is a duplication under $M^*$ (`IsDup`) if and only if it is one under $M$;
+2. $M(u) \le M^*(u)$ at every vertex $u$ of `G`;
+3. a vertex of `G` is a duplication under $M^*$ if and only if it is one under $M$;
 4. $\mathrm{gd}(M^*) = \mathrm{gd}(M)$, where $\mathrm{gd}$ is the number of duplications (`gd`).
 
 Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of
@@ -674,14 +670,17 @@ theorem isReconciliation_mStar {M : G → S} (hM : IsLCAReconciliation TG TS lab
   unfold dupIndicator
   rw [if_congr (isDup_mStar_iff hM u) rfl rfl]
 
-/-- **Duplication-optimal reconciliations form the interval from the LCA reconciliation to
-`mStar`.** Let `G` and `S` be rooted binary trees (a gene tree and a species tree), let
-$\mathrm{lab}$ label the leaves of `G` with vertices of `S`, let $M$ be the LCA reconciliation
-(`IsLCAReconciliation`), and let $M^*$ be the map `mStar` built from $M$. Call a reconciliation
-$f$ (`IsReconciliation`) duplication-optimal when $\mathrm{gd}(f) \le \mathrm{gd}(g)$ for every
-reconciliation $g$, where $\mathrm{gd}$ is the number of duplications (`gd`), and write
-$f \preceq g$ when $f(u) \le g(u)$ at every vertex $u$ of `G`, where $a \le b$ means that $b$ is
-$a$ or an ancestor of $a$ in `S`. Then:
+/-- **The duplication-optimal reconciliations are those between the LCA reconciliation and the
+maximal one.** Let `G` and `S` be rooted binary trees (a gene tree and a species tree), let
+$\mathrm{lab}$ label the leaves of `G` with vertices of `S`, and let $M$ be the LCA reconciliation
+(`IsLCAReconciliation`). Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in `S`, and $a < b$
+when $a \le b$ and $a \ne b$. The map $M^*$ (`mStar`) built from $M$ agrees with $M$ at every
+vertex that is not a duplication under $M$ (`IsDup`), and sends a duplication $u$ of $M$ to the
+greatest vertex $s$ of `S` with $M(u) \le s$ and $s < M(w)$ for every proper ancestor $w$ of $u$
+in `G` that is not a duplication under $M$. Call a reconciliation $f$ (`IsReconciliation`)
+duplication-optimal when $\mathrm{gd}(f) \le \mathrm{gd}(g)$ for every reconciliation $g$, where
+$\mathrm{gd}$ is the number of duplications (`gd`), and write $f \preceq g$ when $f(u) \le g(u)$
+at every vertex $u$ of `G`. Then:
 
 1. a reconciliation $f$ is duplication-optimal if and only if $M \preceq f$ and $f \preceq M^*$;
 2. $M^*$ is a duplication-optimal reconciliation;
