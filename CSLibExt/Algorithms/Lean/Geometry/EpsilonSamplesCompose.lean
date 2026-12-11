@@ -13,8 +13,8 @@ public import CSLibExt.Algorithms.Lean.Geometry.EpsilonNets
 /-!
 # ε-samples compose
 
-An $\varepsilon$-sample of a finite set of points of a range space that has no repeated points is
-the ground set of a projected range space, whose ranges are the traces of the ranges on it. An
+If an $\varepsilon$-sample of a finite set of points of a range space has no repeated points, it
+is the ground set of a projected range space, whose ranges are the traces of the ranges on it. An
 $\varepsilon'$-sample of that projected space is an $(\varepsilon + \varepsilon')$-sample of the
 original set whenever $\varepsilon + \varepsilon' \le 1$.
 
@@ -75,7 +75,8 @@ are the $\varepsilon$-samples of the range space itself.
 Source: derived here, for Claim 7.3.9 of S. Har-Peled, *Geometric Approximation Algorithms*,
 revised online Chapter 7, *On Complexity, Sampling, ε-Nets and ε-Samples*, as posted by the
 author: Claim 7.3.9 (p. 107), which is stated there for a finite range space and samples of its
-whole ground set, with $\varepsilon$-samples as in Definition 7.3.1 (p. 101). -/
+whole ground set, with $\varepsilon$-samples as in Definition 7.3.1 (p. 101), which lets a sample
+be a multiset. -/
 theorem IsEpsilonSample.trans {S : Hypergraph α} {x C : Finset α} {C' : Multiset α}
     {ε ε' : ℝ} (hC : S.IsEpsilonSample x ε C.val)
     (hC' : (S.restrict (C : Set α)).IsEpsilonSample C ε' C') (hεε' : ε + ε' ≤ 1) :
