@@ -25,8 +25,10 @@ $a_n=\|r_n\|\sqrt P/(P+v)$. Every transmission then has energy $P$, the updated 
 orthogonal to $y_n$, and after $n$ uses its energy is $\|r_0\|^2(v/(P+v))^n$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §23.3.3, Figure 23.5 and the Elias scheme's residual variance, pp. 457–459.
-The source treats the Gaussian channel with expected power; only orthogonality is used here.
+of August 16, 2024, §23.3.3, pp. 457–459, gives Elias’ Gaussian feedback scheme (Fig. 23.5) and
+the residual variance in terms of capacity. The last fraction on p. 459 prints signal power in
+the numerator. This formalization derives the noise-power factor $v/(P+v)$ from the orthogonal
+projection update, without a Gaussian assumption.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem elias_feedback_mse {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (r z : ℕ → E) (P v : ℝ) (hp : 0 < P) (hv : 0 < v) (h0 : r 0 ≠ 0)
