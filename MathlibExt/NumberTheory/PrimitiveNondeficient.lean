@@ -166,6 +166,14 @@ private theorem correction_mem_Ioo (p a : ℕ) (hp : p.Prime) :
   · have h : (0 : ℚ) < (1 : ℚ) / (p : ℚ) ^ (a + 1) := one_div_pos.mpr hx0
     linarith
 
+/-- A product of `p / (p - 1)` over a finite set of primes is positive. -/
+private theorem prod_div_sub_one_pos (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
+    0 < ∏ p ∈ S, ((p : ℚ) / ((p : ℚ) - 1)) := by
+  apply Finset.prod_pos
+  intro p hp
+  have hp2 : (2 : ℚ) ≤ (p : ℚ) := by exact_mod_cast (hS p hp).two_le
+  apply div_pos (by linarith) (by linarith)
+
 /-- The supremum bound exceeds two for a non-deficient number. -/
 private theorem abundancySup_gt_two (n p₁ : ℕ) (hn : IsNondeficient n)
     (hp₁ : p₁ ∈ n.primeFactors) : 2 < abundancySup n := by
@@ -176,13 +184,8 @@ private theorem abundancySup_gt_two (n p₁ : ℕ) (hn : IsNondeficient n)
   have hHge : 2 ≤ abundancyIndex n := by
     rw [abundancyIndex, le_div_iff₀ hnQ]
     exact_mod_cast hsum
-  have hQpos : 0 < abundancySup n := by
-    simp only [abundancySup]
-    apply Finset.prod_pos
-    intro p hp
-    have hpp : p.Prime := (Nat.mem_primeFactors.mp hp).1
-    have hp2 : (2 : ℚ) ≤ (p : ℚ) := by exact_mod_cast hpp.two_le
-    apply div_pos (by linarith) (by linarith)
+  have hQpos : 0 < abundancySup n :=
+    prod_div_sub_one_pos n.primeFactors (fun p hp => Nat.prime_of_mem_primeFactors hp)
   have hP1 : ∏ p ∈ n.primeFactors, (1 - 1 / (p : ℚ) ^ (n.factorization p + 1)) < 1 := by
     have h := Finset.prod_lt_prod_of_nonempty₀ (s := n.primeFactors)
       (f := fun p : ℕ => 1 - 1 / (p : ℚ) ^ (n.factorization p + 1))
@@ -386,13 +389,9 @@ private theorem max_prime_lt_sqrt_of_excess_lt (n pK : ℕ)
     rw [← Finset.mul_prod_erase _ _ hpK, mul_comm]
   have hfrac_pos : (0 : ℚ) < (pK : ℚ) / ((pK : ℚ) - 1) :=
     div_pos hpKpos hsubpos
-  have hH'pos : (0 : ℚ) < ∏ p ∈ n.primeFactors.erase pK, ((p : ℚ) / ((p : ℚ) - 1)) := by
-    apply Finset.prod_pos
-    intro p hp
-    have hmem : p ∈ n.primeFactors := Finset.mem_of_mem_erase hp
-    have h2 : (2 : ℚ) ≤ (p : ℚ) :=
-      by exact_mod_cast (Nat.mem_primeFactors.mp hmem).1.two_le
-    apply div_pos (by linarith) (by linarith)
+  have hH'pos : (0 : ℚ) < ∏ p ∈ n.primeFactors.erase pK, ((p : ℚ) / ((p : ℚ) - 1)) :=
+    prod_div_sub_one_pos (n.primeFactors.erase pK)
+      (fun p hp => Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp))
   have h2 : (2 : ℚ) < (∏ p ∈ n.primeFactors.erase pK, ((p : ℚ) / ((p : ℚ) - 1)))
       * ((pK : ℚ) / ((pK : ℚ) - 1)) := by
     rw [← hHsplit]
@@ -717,13 +716,8 @@ private theorem exists_small_component (n p₁ pK : ℕ) (hno : Odd n)
   have hkpos : (0 : ℚ) < (k : ℚ) := by
     have h0 : 0 < k := by omega
     exact_mod_cast h0
-  have hQpos : (0 : ℚ) < abundancySup n := by
-    simp only [abundancySup]
-    apply Finset.prod_pos
-    intro p hp
-    have hpp : p.Prime := (Nat.mem_primeFactors.mp hp).1
-    have hp2 : (2 : ℚ) ≤ (p : ℚ) := by exact_mod_cast hpp.two_le
-    apply div_pos (by linarith) (by linarith)
+  have hQpos : (0 : ℚ) < abundancySup n :=
+    prod_div_sub_one_pos n.primeFactors (fun p hp => Nat.prime_of_mem_primeFactors hp)
   by_cases hkm : (1 : ℚ) ≤ (k : ℚ) * m
   · have hMk : (M : ℚ) ≤ (k : ℚ) := by
       by_contra hcon
