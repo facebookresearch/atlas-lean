@@ -65,13 +65,14 @@ theorem lamperti_binomial_series (μ C γ : ℝ) {z : ℝ} (hz : |z| < 1) :
   have h₁ : HasSum (fun n : ℕ => (if n = 1 then μ else 0) * z ^ n) (μ * z) := by
     simpa using (hasSum_single (f := fun n : ℕ => (if n = 1 then μ else 0) * z ^ n) 1
       (fun n hn => by simp [hn]))
-  convert (h₀.add h₁).add (hb.mul_left C) using 1
-  · ext n
-    simp [binomialSeries, FormalMultilinearSeries.ofScalars_apply_eq, Pi.add_apply,
-      neg_eq_neg_one_mul, mul_pow, smul_eq_mul]
+  have hb' : HasSum (fun n : ℕ => Ring.choose γ n * (-z) ^ n) ((1 - z) ^ γ) := by
+    simpa [binomialSeries, FormalMultilinearSeries.ofScalars_apply_eq, sub_eq_add_neg] using hb
+  convert (h₀.add h₁).add (hb'.mul_left C) using 1
+  · funext n
+    change _ = _ + _ + C * (Ring.choose γ n * (-z) ^ n)
+    rw [show -z = (-1) * z by ring, mul_pow]
     ring
-  · simp only [zero_add, ← sub_eq_add_neg]
-    ring
+  · ring
 
 /-- For a probability measure on offspring counts with Lamperti PGF ($1<\gamma<2$, $C>0$,
 $\mu-1<C<\mu/\gamma$), the squared offspring count is not integrable. In particular the
@@ -88,27 +89,31 @@ theorem HasLampertiPGF.not_integrable_sq {ν : Measure ℕ} [IsProbabilityMeasur
     | zero => simp
     | succ k ih =>
       rw [pow_succ, Nat.cast_succ]
-      nlinarith [mul_nonneg (sub_nonneg.mpr (pow_le_one₀ hz.1 hz.2 k)) (sub_nonneg.mpr hz.2)]
+      have hk : z ^ k ≤ 1 := pow_le_one₀ hz.1 hz.2
+      nlinarith [mul_nonneg (sub_nonneg.mpr hk) (sub_nonneg.mpr hz.2)]
   have main (z : ℝ) (hz : z ∈ Ioo (0 : ℝ) 1) :
       C * ((1 + z) ^ γ - 2) ≤ (M - μ) * (1 - z) ^ (2 - γ) := by
     have hz' : z ∈ Icc (0 : ℝ) 1 := ⟨hz.1.le, hz.2.le⟩
     have hw : 0 < 1 - z := sub_pos.mpr hz.2
-    have hz₂ : z ^ 2 ∈ Icc (0 : ℝ) 1 := ⟨sq_nonneg _, pow_le_one₀ hz'.1 hz'.2 _⟩
+    have hz₂ : z ^ 2 ∈ Icc (0 : ℝ) 1 := ⟨sq_nonneg _, pow_le_one₀ hz'.1 hz'.2⟩
     have hzI := integrable_pow_of_abs_le_one (μ := ν) measurable_id
-      (by rwa [abs_of_nonneg hz'.1] : |z| ≤ 1)
+      (by simpa [abs_of_nonneg hz'.1] using hz'.2 : |z| ≤ 1)
     have hzI₂ := integrable_pow_of_abs_le_one (μ := ν) measurable_id
-      (by rwa [abs_of_nonneg hz₂.1] : |z ^ 2| ≤ 1)
+      (by simpa [abs_of_nonneg hz₂.1] using hz₂.2 : |z ^ 2| ≤ 1)
     have he (k : ℕ) : (1 - z ^ k) ^ 2 = 1 - 2 * z ^ id k + (z ^ 2) ^ id k := by
-      simp only [id_eq, ← pow_mul, mul_comm 2 k, pow_mul z k 2]; ring
-    have hi := ((integrable_const (μ := ν) (1 : ℝ)).sub (hzI.const_mul 2)).add hzI₂
+      change _ = 1 - 2 * z ^ k + (z ^ 2) ^ k
+      rw [← pow_mul, Nat.mul_comm 2 k, pow_mul]
+      ring
+    have hsub : Integrable (fun k : ℕ => 1 - 2 * z ^ id k) ν :=
+      (integrable_const (μ := ν) (1 : ℝ)).sub (hzI.const_mul 2)
+    have hi := hsub.add hzI₂
     have hle := integral_mono hi (hM.mul_const ((1 - z) ^ 2)) (fun k => by
       change 1 - 2 * z ^ id k + (z ^ 2) ^ id k ≤ (k : ℝ) ^ 2 * (1 - z) ^ 2
       rw [← he, ← mul_pow]
-      exact pow_le_pow_left₀ (sub_nonneg.mpr (pow_le_one₀ hz'.1 hz'.2 k)) (bound z hz' k) 2)
+      exact pow_le_pow_left₀ (sub_nonneg.mpr (pow_le_one₀ hz'.1 hz'.2)) (bound z hz' k) 2)
     change (∫ k : ℕ, (1 - 2 * z ^ id k) + (z ^ 2) ^ id k ∂ν) ≤ _ at hle
-    rw [integral_add ((integrable_const _).sub (hzI.const_mul 2)) hzI₂,
-      integral_sub (integrable_const _) (hzI.const_mul 2), integral_const_mul, integral_const,
-      integral_mul_const] at hle
+    rw [integral_add hsub hzI₂, integral_sub (integrable_const (1 : ℝ)) (hzI.const_mul 2),
+      integral_const_mul, integral_const, integral_mul_const] at hle
     change _ - 2 * pgf id ν z + pgf id ν (z ^ 2) ≤ M * (1 - z) ^ 2 at hle
     rw [h.pgf_eq hz', h.pgf_eq hz₂] at hle
     simp only [measureReal_univ_eq_one, one_smul] at hle

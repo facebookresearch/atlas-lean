@@ -146,6 +146,16 @@ theorem extinction_supercritical_limit {ν : Measure ℕ} [IsProbabilityMeasure 
   field_simp [(exp_pos (d * b * t)).ne']
   ring
 
+/-- For offspring and extinction-time probability measures satisfying the unit-rate first-split
+law with Lamperti PGF $1-\mu(1-z)+C(1-z)^\gamma$, $1<\gamma<2$, $0<C$, and
+$\mu-1<C<\mu/\gamma$, if $\mu>1$ the atom at infinity is $((\mu-1)/C)^{1/(\gamma-1)}$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Proposition 2(c). -/
+theorem nonextinction_mass {ν : Measure ℕ} [IsProbabilityMeasure ν]
+    {H : Measure ℝ≥0∞} [IsProbabilityMeasure H] {μ C γ : ℝ} (hν : HasLampertiPGF ν μ C γ)
+    (hH : IsFirstSplitLaw ν H) (hμ : 1 < μ) : H.real {⊤} = ((μ - 1) / C) ^ (γ - 1)⁻¹ :=
+  tendsto_nhds_unique (survival_limit_mass_top H) (extinction_supercritical_limit hν hH hμ)
+
 /-- For any real $k,C$, the normalized inverse-square profile $p(x)=(1+kx)^{-2}$ satisfies
 $p''(0)/2=C$ exactly when $3k^2=C$.
 

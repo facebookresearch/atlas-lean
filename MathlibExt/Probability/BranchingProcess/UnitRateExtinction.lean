@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
+import Mathlib.MeasureTheory.Measure.Continuity
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -126,5 +127,31 @@ theorem IsFirstSplitLaw.survival_equation {ν : Measure ℕ} [IsProbabilityMeasu
   simp only [hsurv, sub_sub_cancel]
   convert hD.const_sub 1 using 1
   ring
+
+/-- For any finite measure on extended nonnegative extinction times, the probability mass above
+real time $t$ converges as $t\to\infty$ to the mass of $\{\infty\}$ (in real coordinates).
+
+Sources: Derived here by continuity of measure from above; Avan, Grosjean and Huillet,
+arXiv:1402.5389v1, §2.1, interpretation of the supercritical limit. -/
+theorem survival_limit_mass_top (H : Measure ℝ≥0∞) [IsFiniteMeasure H] :
+    Tendsto (fun t : ℝ => H.real (Ioi (.ofReal t))) atTop (𝓝 (H.real {⊤})) := by
+  let s := fun t : ℝ => Ioi (ENNReal.ofReal t)
+  have hs : Antitone s := fun _ _ hab => Ioi_subset_Ioi (ENNReal.ofReal_le_ofReal hab)
+  have hi : (⋂ t : ℝ, s t) = {⊤} := by
+    ext x
+    simp only [mem_iInter, mem_singleton_iff]
+    constructor
+    · intro h
+      by_contra hx
+      have h' := h x.toReal
+      change ENNReal.ofReal x.toReal < x at h'
+      rw [ENNReal.ofReal_toReal hx] at h'
+      exact lt_irrefl _ h'
+    · rintro rfl t
+      exact ENNReal.ofReal_lt_top
+  have ht := tendsto_measure_iInter_atTop (μ := H) (s := s)
+    (fun _ => measurableSet_Ioi.nullMeasurableSet) hs ⟨0, measure_ne_top _ _⟩
+  rw [hi] at ht
+  exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp ht
 
 end MathlibExt.Probability.BranchingTime
