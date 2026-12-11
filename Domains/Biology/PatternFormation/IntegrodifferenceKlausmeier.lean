@@ -121,7 +121,8 @@ theorem reaction_eq_zero_iff {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (u w : ℝ) :
   let q := √(A ^ 2 - 4 * B ^ 2)
   have roots (h : 2 * B ≤ A) : B * (u * u) + (-A) * u + B = 0 ↔
       u = (A + q) / (2 * B) ∨ u = (A - q) / (2 * B) := by
-    have hd : 0 ≤ A ^ 2 - 4 * B ^ 2 := by nlinarith [mul_nonneg (sub_nonneg.mpr h) (by linarith : 0 ≤ A + 2 * B)]
+    have hd : 0 ≤ A ^ 2 - 4 * B ^ 2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr h) (by linarith : 0 ≤ A + 2 * B)]
     have hs : discrim B (-A) B = q * q := by
       dsimp [q, discrim]
       nlinarith [Real.sq_sqrt hd]
@@ -140,7 +141,8 @@ theorem reaction_eq_zero_iff {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (u w : ℝ) :
       have hh : 2 * B ≤ A := by
         by_contra! hn
         dsimp [discrim] at hd
-        nlinarith [sq_nonneg (2 * B * u + -A), mul_pos (sub_pos.mpr hn) (by linarith : 0 < 2 * B + A)]
+        nlinarith [sq_nonneg (2 * B * u + -A),
+          mul_pos (sub_pos.mpr hn) (by linarith : 0 < 2 * B + A)]
       refine Or.inr ⟨hh, ?_⟩
       rcases (roots hh).mp he with h | h
       · left
@@ -182,13 +184,17 @@ private theorem taylor_bound {f : ℝ → ℝ} (hf : f.HasTemperateGrowth) (x : 
   rw [hpoly] at ht
   have hz : |x - s * z| ≤ |x| + |z| := calc
     _ ≤ |x| + |s * z| := abs_sub _ _
-    _ ≤ _ := by rw [abs_mul, abs_of_nonneg hs0]; gcongr; exact mul_le_of_le_one_left (abs_nonneg _) hs1
+    _ ≤ _ := by
+      rw [abs_mul, abs_of_nonneg hs0]
+      exact add_le_add le_rfl (mul_le_of_le_one_left (abs_nonneg z) hs1)
   have hxy : |y| ≤ |x| + |z| := abs_le.mpr ⟨
     (le_min (by linarith [neg_abs_le x, abs_nonneg z]) (abs_le.mp hz).1).trans hy.1.le,
     hy.2.le.trans (max_le (by linarith [le_abs_self x, abs_nonneg z]) (abs_le.mp hz).2)⟩
-  have hbase : 1 + |y| ≤ (1 + |x|) * (1 + |z|) := by nlinarith [mul_nonneg (abs_nonneg x) (abs_nonneg z)]
+  have hbase : 1 + |y| ≤ (1 + |x|) * (1 + |z|) := by
+    nlinarith [mul_nonneg (abs_nonneg x) (abs_nonneg z)]
   have hh : |iteratedDeriv 3 f y| ≤ C * ((1 + |x|) * (1 + |z|)) ^ k := calc
-    _ ≤ C * (1 + |y|) ^ k := by simpa only [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Real.norm_eq_abs] using hder 3 le_rfl y
+    _ ≤ C * (1 + |y|) ^ k := by
+      simpa only [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Real.norm_eq_abs] using hder 3 le_rfl y
     _ ≤ _ := by gcongr
   rw [ht]
   have harg : x - s * z - x = -(s * z) := by ring
@@ -221,24 +227,33 @@ private theorem avg_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (ae_of_all _ fun z => by rw [norm_pow, Real.norm_eq_abs]; gcongr; linarith)
   have h1 : Integrable (fun z : ℝ => z) μ := by simpa using hz 1
   let q := quadraticPart f x s
-  have hq : Integrable q μ := ((integrable_const (f x)).add (h1.const_mul _)).add ((hz 2).const_mul _)
+  have hl : Integrable (fun z : ℝ => (-s * deriv f x) * z) μ := h1.const_mul _
+  have hq₂ : Integrable (fun z : ℝ => (s ^ 2 * iteratedDeriv 2 f x / 2) * z ^ 2) μ :=
+    (hz 2).const_mul _
+  have hl₀ : Integrable (fun z : ℝ => f x + (-s * deriv f x) * z) μ :=
+    (integrable_const _).add hl
+  have hq : Integrable q μ := hl₀.add hq₂
   have hIq : ∫ z, q z ∂μ = approx μ s f x := by
     dsimp [q, quadraticPart, approx]
-    rw [integral_add ((integrable_const _).add (h1.const_mul _)) ((hz 2).const_mul _),
-      integral_add (integrable_const _) (h1.const_mul _), integral_const_mul, integral_const_mul]
-    simp
+    rw [integral_add hl₀ hq₂, integral_add (integrable_const _) hl]
+    simp [integral_const_mul]
   let e := fun z => f (x - s * z) - q z
   have hmeas : AEStronglyMeasurable e μ := by
     have hc := hf.1.continuous
     dsimp [e, q, quadraticPart]; fun_prop
   have hbound : ∀ᵐ z ∂μ, ‖e z‖ ≤ s ^ 3 * C * (1 + |z|) ^ k := ae_of_all _ (hb s hs)
   have he := ((hm k).const_mul (s ^ 3 * C)).mono' hmeas hbound
-  have hfi : Integrable (fun z => f (x - s * z)) μ := by simpa [e] using he.add hq
+  have hfi : Integrable (fun z => f (x - s * z)) μ := by
+    have hsum : Integrable (fun z => (f (x - s * z) - q z) + q z) μ := he.add hq
+    simpa only [sub_add_cancel] using hsum
   refine ⟨hfi, ?_⟩
   have h := norm_integral_le_of_norm_le ((hm k).const_mul (s ^ 3 * C)) hbound
   dsimp [e] at h
-  rw [integral_sub hfi hq, hIq, integral_const_mul, Real.norm_eq_abs] at h
+  rw [integral_sub hfi hq, hIq, integral_const_mul] at h
   simpa only [avg, mul_assoc] using h
+
+private theorem small_step : ∀ᶠ T : ℝ in 𝓝[>] 0, T < 1 :=
+  mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds zero_lt_one)
 
 private theorem avg_asymptotic (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hm : ∀ k : ℕ, Integrable (fun z : ℝ => (1 + |z|) ^ k) μ)
@@ -253,8 +268,7 @@ private theorem avg_asymptotic (μ : Measure ℝ) [IsProbabilityMeasure μ]
   rw [tendsto_zero_iff_norm_tendsto_zero]
   simp only [Real.norm_eq_abs]
   refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hlim
-  filter_upwards [self_mem_nhdsWithin, (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono
-    nhdsWithin_le_nhds] with T hT hT1
+  filter_upwards [self_mem_nhdsWithin, small_step] with T hT hT1
   have ht : 0 < T := hT
   have hs : √T ∈ Icc (0 : ℝ) 1 := ⟨Real.sqrt_nonneg _, by
     simpa using Real.sqrt_le_sqrt (le_of_lt (show T < 1 from hT1))⟩
@@ -303,8 +317,7 @@ private theorem component_limit (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (avg_asymptotic μ hm hf x) |>.add ((avg_tendsto μ hm hr x).sub_const (r x))
   simp only [sub_self, add_zero] at hh
   apply hh.congr'
-  filter_upwards [h₁, self_mem_nhdsWithin, (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono
-    nhdsWithin_le_nhds] with T hmean hT hsmall
+  filter_upwards [h₁, self_mem_nhdsWithin, small_step] with T hmean hT hsmall
   have ht : 0 < T := hT
   have hs : √T ∈ Icc (0 : ℝ) 1 := ⟨Real.sqrt_nonneg _, by
     simpa using Real.sqrt_le_sqrt (le_of_lt (show T < 1 from hsmall))⟩
@@ -331,7 +344,8 @@ remainder; finite moments separately at each step would not give that control.
 
 Sources:
 - L. Eigentler and J. A. Sherratt, DOI: 10.1007/s00285-020-01530-w, Proposition 1 and
-  equations (6), (7), (10)–(12); the fixed-profile, polynomial-growth formulation is derived here. -/
+  equations (6), (7), (10)–(12). The fixed-profile, polynomial-growth formulation is derived here.
+-/
 theorem residual_consistency (A B d : ℝ) (ν : ℝ → ℝ) (μ κ : Measure ℝ)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure κ]
     (hμ : ∀ k : ℕ, Integrable (fun z : ℝ => (1 + |z|) ^ k) μ)
