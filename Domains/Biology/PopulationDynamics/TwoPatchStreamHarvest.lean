@@ -792,7 +792,8 @@ private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
   obtain ⟨v, hv, hv'⟩ := exists_between h
   by_cases hs : 0 ≤ z i t - 1
   · have hu := upper 1 v (fun j => by simpa using (le_abs_self _).trans (hM j)) hv t ht i
-    rw [abs_of_nonneg hs] at hv'; simpa using (not_lt_of_ge (le_of_lt hv')) (by simpa using hu)
+    rw [abs_of_nonneg hs] at hv'
+    exact hv'.not_ge (by simpa using hu.le)
   · have hu := upper (-1) v (fun j => by simpa using (neg_le_abs _).trans (hM j)) hv t ht i
     rw [abs_of_neg (lt_of_not_ge hs)] at hv'
     exact hv'.not_ge (by simpa using hu.le)
@@ -825,6 +826,8 @@ theorem equilibrium_stability {θ : ℝ} (hθ : θ ∈ Icc 0 1)
   let X := (p.equilibrium θ).1
   let Y := (p.equilibrium θ).2
   obtain ⟨hX, hY, e₁, e₂⟩ := p.positive_equilibrium (p.ratio_spec (p.feasible hθ hp))
+  change 0 < X at hX
+  change 0 < Y at hY
   change X * (p.r₁ - θ * p.H - p.c * X) - p.m * X + p.d * Y = 0 at e₁
   change Y * (p.r₂ - (1 - θ) * p.H - p.c * Y) + p.m * X - p.d * Y = 0 at e₂
   let z (i : Bool) (t : ℝ) := if i then y t / Y else x t / X
@@ -834,11 +837,11 @@ theorem equilibrium_stability {θ : ℝ} (hθ : θ ∈ Icc 0 1)
       (-k i * z i t * (z i t - 1) + w i * (z (!i) t - z i t)) t := by
     cases i
     · apply ((hsol t ht).1.div_const X).congr_deriv
-      dsimp only [k, w, z, Bool.not_false, Bool.false_eq_true, if_false, if_true]
+      simp [k, w, z]
       linear_combination (norm := skip) (x t / X ^ 2) * e₁
       field_simp [hX.ne', hY.ne']; ring
     · apply ((hsol t ht).2.div_const Y).congr_deriv
-      dsimp only [k, w, z, Bool.not_true, Bool.false_eq_true, if_false, if_true]
+      simp [k, w, z]
       linear_combination (norm := skip) (y t / Y ^ 2) * e₂
       field_simp [hX.ne', hY.ne']; ring
   obtain ⟨a, ha, h⟩ := relative_decay (k := k) (w := w) (z := z)
