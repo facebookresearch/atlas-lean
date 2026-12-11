@@ -31,9 +31,9 @@ Let $(U_n)_{n\ge0}$ be nonempty subsets of a topological space $X$ and let $p\in
 Every sequence with $x_n\in U_n$ for all $n$ converges to $p$ if and only if, for
 each neighborhood $S$ of $p$, one has $U_n\subseteq S$ for all sufficiently large $n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.3, Exercise 7.3.8, p. 277,
-https://www.jirka.org/ra/. The exercise asks about decreasing open sets with singleton
-intersection; this criterion for arbitrary nonempty sets is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.3, Exercise 7.3.8, p. 277, https://www.jirka.org/ra/. The exercise asks about decreasing open
+sets with singleton intersection; this criterion for arbitrary nonempty sets is derived here. -/
 theorem tendsto_all_selections_iff_eventually_subset {X : Type*} [TopologicalSpace X]
     (U : ℕ → Set X) (hne : ∀ n, (U n).Nonempty) (p : X) :
     (∀ x : ℕ → X, (∀ n, x n ∈ U n) → Tendsto x atTop (𝓝 p)) ↔
@@ -60,9 +60,9 @@ There is a decreasing sequence of open subsets $U_n$ of the real line, $n\ge0$, 
 $\bigcap_n U_n=\{0\}$, and a real sequence with $x_n\in U_n$ for each $n$ that converges
 to $1$ and not to $0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.3, Exercise 7.3.8, p. 277,
-https://www.jirka.org/ra/. The real-line counterexample and its distinct limit are
-constructed here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.3, Exercise 7.3.8, p. 277, https://www.jirka.org/ra/. The real-line counterexample and its
+distinct limit are derived here. -/
 theorem exists_antitone_open_singleton_inter_selection :
     ∃ U : ℕ → Set ℝ, (∀ n, IsOpen (U n)) ∧ Antitone U ∧ (⋂ n, U n) = {0} ∧
       ∃ x : ℕ → ℝ, (∀ n, x n ∈ U n) ∧ Tendsto x atTop (𝓝 1) ∧ ¬ Tendsto x atTop (𝓝 0) := by
@@ -101,9 +101,9 @@ Let $(V_n)_{n\ge0}$ be an increasing sequence of open subsets of a topological s
 If $x_n\in V_{n+1}\setminus V_n$ for every $n$ and $x_n\to p$, then $p$ belongs to the
 boundary of $\bigcup_n V_n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.3, Exercise 7.3.11, p. 278,
-https://www.jirka.org/ra/. The exercise is for a metric space; the topological-space
-version is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.3, Exercise 7.3.11, p. 278, https://www.jirka.org/ra/. The exercise is for a metric space;
+the topological-space version is derived here. -/
 theorem mem_frontier_iUnion_of_tendsto_layers {X : Type*} [TopologicalSpace X]
     (V : ℕ → Set X) (hop : ∀ n, IsOpen (V n)) (hm : Monotone V) {x : ℕ → X}
     (hx : ∀ n, x n ∈ V (n + 1) \ V n) {p : X} (hp : Tendsto x atTop (𝓝 p)) :
