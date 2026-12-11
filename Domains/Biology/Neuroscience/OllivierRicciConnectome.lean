@@ -41,33 +41,38 @@ isolated regions are allowed. No upper bound on the weights is imposed.
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, “Ollivier–Ricci
 curvature”, after (9), <https://doi.org/10.1038/s41467-019-12915-x>. -/
 structure Weights (V : Type*) where
-  /-- Matrix of connection strengths between regions. -/
+  /-- Real matrix of connection strengths. Sources: Farooq et al., Methods, after (9),
+  <https://doi.org/10.1038/s41467-019-12915-x>. -/
   weight : Matrix V V ℝ
-  /-- Reversing a connection preserves its strength. -/
+  /-- Reversing a connection preserves its strength. Sources: Farooq et al., Methods, after (9),
+  <https://doi.org/10.1038/s41467-019-12915-x>. -/
   symmetric : weight.IsSymm
-  /-- Every connection strength is nonnegative. -/
+  /-- Every connection strength is nonnegative. Sources: Farooq et al., Methods, after (9),
+  <https://doi.org/10.1038/s41467-019-12915-x>. -/
   nonneg : ∀ x y, 0 ≤ weight x y
-  /-- There are no self-connections. -/
+  /-- There are no self-connections. Sources: Farooq et al., Methods, after (9),
+  <https://doi.org/10.1038/s41467-019-12915-x> (simple-graph convention). -/
   loopless : ∀ x, weight x x = 0
 
 namespace Weights
-
-variable {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
-
-local notation "G" => posWeightGraph C.weight
 
 /-- On a finite loopless connectome with symmetric nonnegative weights, adjacency in the
 positive-weight graph is equivalent to strictly positive connection strength.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; the positive-support characterization is derived here. -/
-theorem adj_iff_pos {x y : V} : G.Adj x y ↔ 0 < C.weight x y := by
+theorem adj_iff_pos {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    {x y : V} : (posWeightGraph C.weight).Adj x y ↔ 0 < C.weight x y := by
   rw [posWeightGraph, EndpointMapMultigraph.underlyingGraph_adj]
   constructor
   · rintro ⟨-, ⟨⟨u, v⟩, huv⟩, h⟩
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact huv
-    · simpa only [C.symmetric.apply v u] using huv
+    rcases h with ⟨hu, hv⟩ | ⟨hu, hv⟩
+    · subst x
+      subst y
+      exact huv
+    · subst x
+      subst y
+      exact (C.symmetric.apply v u) ▸ huv
   · intro h
     refine ⟨?_, ⟨(x, y), h⟩, Or.inl ⟨rfl, rfl⟩⟩
     rintro rfl
@@ -78,7 +83,8 @@ an endpoint of an edge is strictly positive.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; positivity is derived here. -/
-theorem strength_pos {x y : V} (h : G.Adj x y) : 0 < degree C.weight x :=
+theorem strength_pos {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    {x y : V} (h : (posWeightGraph C.weight).Adj x y) : 0 < degree C.weight x :=
   (C.adj_iff_pos.mp h).trans_le
     (Finset.single_le_sum (fun z _ => C.nonneg x z) (Finset.mem_univ y))
 
@@ -88,7 +94,8 @@ nonnegative, loopless connectome, the one-step neighbor law is the probability v
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
 <https://doi.org/10.1038/s41467-019-12915-x>. -/
-noncomputable def neighborLaw (x : V) (hx : 0 < degree C.weight x) :
+noncomputable def neighborLaw {V : Type*} [Fintype V] (C : Weights V)
+    (x : V) (hx : 0 < degree C.weight x) :
     {p : V → ℝ // IsDist p} :=
   ⟨fun y => C.weight x y / degree C.weight x,
     fun y => div_nonneg (C.nonneg x y) hx.le, by
@@ -102,7 +109,8 @@ where `pₓ(y) = wₓᵧ / ∑ z, wₓ𝓏`. It has nonnegative entries and tota
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
 <https://doi.org/10.1038/s41467-019-12915-x> (the non-lazy law). The mixture with a point
 mass is the weighted extension here of the α-lazy walk in arXiv:2403.04110v1, §2. -/
-noncomputable def stepLaw (α : unitInterval) (x : V) (hx : 0 < degree C.weight x) :
+noncomputable def stepLaw {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) (x : V) (hx : 0 < degree C.weight x) :
     {p : V → ℝ // IsDist p} := by
   let p := C.neighborLaw x hx
   refine ⟨fun y => (if y = x then (α : ℝ) else 0) + (1 - α) * p.val y, ?_, ?_⟩
@@ -112,13 +120,14 @@ noncomputable def stepLaw (α : unitInterval) (x : V) (hx : 0 < degree C.weight 
   · simp only [Finset.sum_add_distrib, ← Finset.mul_sum, p.property.2, mul_one]
     simp
 
-/-- At positive idleness or zero idleness, in a finite symmetric, nonnegative, loopless
-connectome the law at any positive-strength region sums to one, including at `α = 1`.
+/-- In a finite symmetric nonnegative loopless connectome, the step law at any
+positive-strength region sums to one for every idleness `0 ≤ α ≤ 1`.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
 <https://doi.org/10.1038/s41467-019-12915-x> (α = 0); normalization for `0 ≤ α ≤ 1`
 is derived here. -/
-theorem sum_stepLaw (α : unitInterval) (x : V) (hx : 0 < degree C.weight x) :
+theorem sum_stepLaw {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) (x : V) (hx : 0 < degree C.weight x) :
     ∑ y, (C.stepLaw α x hx).val y = 1 := (C.stepLaw α x hx).property.2
 
 /-- In a finite symmetric nonnegative loopless connectome, zero idleness at a region of
@@ -126,7 +135,8 @@ positive strength gives exactly the weight-proportional neighbor law.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; the specialization is derived here. -/
-@[simp] theorem stepLaw_zero (x : V) (hx : 0 < degree C.weight x) :
+@[simp] theorem stepLaw_zero {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (x : V) (hx : 0 < degree C.weight x) :
     C.stepLaw 0 x hx = C.neighborLaw x hx := by
   apply Subtype.ext
   funext y
@@ -141,11 +151,13 @@ on unreachable pairs and the value is not a metric between components.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3) and (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; `α = 0` is the walk in that paper. -/
-noncomputable def stepDistance (α : unitInterval) (x y : V)
+noncomputable def stepDistance {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) : ℝ :=
-  earthmover (fun u v => (G.dist u v : ℝ)) (C.stepLaw α x hx) (C.stepLaw α y hy)
+  earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) (C.stepLaw α x hx) (C.stepLaw α y hy)
 
-private theorem compact_plans (p q : {r : V → ℝ // IsDist r}) :
+private theorem compact_plans {V : Type*} [Fintype V]
+    (p q : {r : V → ℝ // IsDist r}) :
     IsCompact {π : V → V → ℝ | IsCoupling p.val q.val π} := by
   let rows : (V → V → ℝ) → V → ℝ := fun π u => ∑ v, π u v
   let cols : (V → V → ℝ) → V → ℝ := fun π v => ∑ u, π u v
@@ -153,8 +165,7 @@ private theorem compact_plans (p q : {r : V → ℝ // IsDist r}) :
       Set.Ici 0 ∩ ({π | rows π = p.val} ∩ {π | cols π = q.val}) := by
     ext π
     simp only [IsCoupling, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_Ici,
-      funext_iff, rows, cols]
-    rfl
+      funext_iff, rows, cols] <;> rfl
   apply (isCompact_Icc (a := (0 : V → V → ℝ)) (b := 1)).of_isClosed_subset
   · rw [he]
     exact isClosed_Ici.inter ((isClosed_eq (by dsimp [rows]; fun_prop) continuous_const).inter
@@ -173,13 +184,14 @@ the hop transport value. The hop cost is totalized to zero for unreachable pairs
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3),
 <https://doi.org/10.1038/s41467-019-12915-x>; attainment for the finite program is proved here. -/
-theorem exists_optimalPlan (α : unitInterval) (x y : V)
+theorem exists_optimalPlan {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     ∃ π, IsCoupling (C.stepLaw α x hx).val (C.stepLaw α y hy).val π ∧
-      transportCost (fun u v => (G.dist u v : ℝ)) π = C.stepDistance α x y hx hy := by
+      transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π = C.stepDistance α x y hx hy := by
   let p := C.stepLaw α x hx
   let q := C.stepLaw α y hy
-  let cost := transportCost (fun u v => (G.dist u v : ℝ))
+  let cost := transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ))
   have hc : Continuous cost := by dsimp [cost, transportCost]; fun_prop
   obtain ⟨π, hπ, hmin⟩ := (compact_plans p q).exists_isMinOn
     ⟨_, isCoupling_mul p.property q.property⟩ hc.continuousOn
@@ -191,7 +203,8 @@ convention for unreachable pairs.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3),
 <https://doi.org/10.1038/s41467-019-12915-x>; this bound is derived here. -/
-theorem stepDistance_nonneg (α : unitInterval) (x y : V)
+theorem stepDistance_nonneg {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     0 ≤ C.stepDistance α x y hx hy :=
   le_earthmover fun π hπ => Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun v _ =>
@@ -203,11 +216,12 @@ with the zero-cost convention for unreachable pairs.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3),
 <https://doi.org/10.1038/s41467-019-12915-x>; symmetry follows here by transposing a plan. -/
-theorem stepDistance_comm (α : unitInterval) (x y : V)
+theorem stepDistance_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) (x y : V)
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) :
     C.stepDistance α x y hx hy = C.stepDistance α y x hy hx := by
   suffices h : ∀ (p q : {r : V → ℝ // IsDist r}),
-      earthmover (fun u v => (G.dist u v : ℝ)) p q ≤ earthmover (fun u v => (G.dist u v : ℝ)) q p
+      earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) p q ≤ earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) q p
       from le_antisymm (h _ _) (h _ _)
   intro p q
   apply le_earthmover
@@ -226,32 +240,36 @@ distance. The edge ensures positive endpoint strengths and `d(x,y) = 1`.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x> (α = 0; idleness is an extension). -/
-noncomputable def edgeCurvature (α : unitInterval) {x y : V} (h : G.Adj x y) : ℝ :=
-  1 - C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) / G.dist x y
+noncomputable def edgeCurvature {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) : ℝ :=
+  1 - C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) / (posWeightGraph C.weight).dist x y
 
 /-- In a finite symmetric nonnegative loopless connectome, for every edge and `0 ≤ α ≤ 1`,
 reversing the edge leaves its Ollivier–Ricci curvature unchanged.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; edge symmetry is derived here. -/
-theorem edgeCurvature_comm (α : unitInterval) {x y : V} (h : G.Adj x y) :
+theorem edgeCurvature_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     C.edgeCurvature α h = C.edgeCurvature α h.symm := by
   unfold edgeCurvature
   rw [C.stepDistance_comm α x y, SimpleGraph.dist_comm (u := x) (v := y)]
 
-private theorem step_local (α : unitInterval) {x : V} (hx : 0 < degree C.weight x) {u : V}
-    (hu : (C.stepLaw α x hx).val u ≠ 0) : u = x ∨ G.Adj x u := by
+private theorem step_local {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x : V} (hx : 0 < degree C.weight x) {u : V}
+    (hu : (C.stepLaw α x hx).val u ≠ 0) : u = x ∨ (posWeightGraph C.weight).Adj x u := by
   by_contra! hn
   have hz := le_antisymm (le_of_not_gt (mt C.adj_iff_pos.mpr hn.2)) (C.nonneg x u)
   exact hu (by simp [stepLaw, neighborLaw, hn.1, hz])
 
-private theorem hops_le_three {u x y v : V} (h : G.Adj x y)
-    (hu : u = x ∨ G.Adj x u) (hv : v = y ∨ G.Adj y v) : G.dist u v ≤ 3 := by
-  have left : G.Reachable u x ∧ G.dist u x ≤ 1 := by
+private theorem hops_le_three {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    {u x y v : V} (h : (posWeightGraph C.weight).Adj x y)
+    (hu : u = x ∨ (posWeightGraph C.weight).Adj x u) (hv : v = y ∨ (posWeightGraph C.weight).Adj y v) : (posWeightGraph C.weight).dist u v ≤ 3 := by
+  have left : (posWeightGraph C.weight).Reachable u x ∧ (posWeightGraph C.weight).dist u x ≤ 1 := by
     rcases hu with rfl | ha
     · exact ⟨.refl _, by simp⟩
     · exact ⟨ha.symm.reachable, (SimpleGraph.dist_eq_one_iff_adj.mpr ha.symm).le⟩
-  have right : G.dist y v ≤ 1 := by
+  have right : (posWeightGraph C.weight).dist y v ≤ 1 := by
     rcases hv with rfl | ha
     · simp
     · exact (SimpleGraph.dist_eq_one_iff_adj.mpr ha).le
@@ -266,14 +284,15 @@ travels from `x` or a neighbor of `x` to `y` or a neighbor of `y` in at most thr
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3) and (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; this bound is derived here. -/
-theorem stepDistance_le_three (α : unitInterval) {x y : V} (h : G.Adj x y) :
+theorem stepDistance_le_three {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) ≤ 3 := by
   let p := C.stepLaw α x (C.strength_pos h)
   let q := C.stepLaw α y (C.strength_pos h.symm)
   let π := fun u v => p.val u * q.val v
   have hπ : IsCoupling p.val q.val π := isCoupling_mul p.property q.property
   refine (earthmover_le_transportCost hπ).trans ?_
-  calc transportCost (fun u v => (G.dist u v : ℝ)) π ≤ ∑ u, ∑ v, π u v * 3 := by
+  calc transportCost (fun u v => ((posWeightGraph C.weight).dist u v : ℝ)) π ≤ ∑ u, ∑ v, π u v * 3 := by
          refine Finset.sum_le_sum fun u _ => Finset.sum_le_sum fun v _ => ?_
          by_cases hu : p.val u = 0
          · simp [π, hu]
@@ -290,7 +309,8 @@ There is no nonnegativity hypothesis on curvature.
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; both bounds are derived here. -/
-theorem edgeCurvature_mem_Icc (α : unitInterval) {x y : V} (h : G.Adj x y) :
+theorem edgeCurvature_mem_Icc {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     C.edgeCurvature α h ∈ Set.Icc (-2 : ℝ) 1 := by
   simp only [edgeCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h, Nat.cast_one, div_one,
     Set.mem_Icc]
@@ -303,7 +323,8 @@ one (the distance between the endpoints).
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x>; the sign criterion is derived here. -/
-theorem edgeCurvature_nonneg_iff (α : unitInterval) {x y : V} (h : G.Adj x y) :
+theorem edgeCurvature_nonneg_iff {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     0 ≤ C.edgeCurvature α h ↔ C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) ≤ 1 := by
   simp [edgeCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h]
 
@@ -312,9 +333,10 @@ curvature is the sum of zero-idleness edge curvatures over its neighbors (zero a
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (10),
 <https://doi.org/10.1038/s41467-019-12915-x>. -/
-noncomputable def nodeCurvature (x : V) : ℝ := by
+noncomputable def nodeCurvature {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (x : V) : ℝ := by
   classical
-  exact ∑ y, if h : G.Adj x y then C.edgeCurvature 0 h else 0
+  exact ∑ y, if h : (posWeightGraph C.weight).Adj x y then C.edgeCurvature 0 h else 0
 
 /-- At a region `x` in a finite symmetric nonnegative loopless connectome, weighted scalar
 node curvature is the sum over neighbors `y` of `wₓᵧ / (∑ z, wₓ𝓏)` times the zero-idleness
@@ -322,9 +344,10 @@ edge curvature. Non-neighbors contribute zero, and the empty sum at an isolate i
 
 Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (11),
 <https://doi.org/10.1038/s41467-019-12915-x>; the empty-sum convention is explicit here. -/
-noncomputable def weightedNodeCurvature (x : V) : ℝ := by
+noncomputable def weightedNodeCurvature {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (x : V) : ℝ := by
   classical
-  exact ∑ y, if h : G.Adj x y then
+  exact ∑ y, if h : (posWeightGraph C.weight).Adj x y then
     (C.neighborLaw x (C.strength_pos h)).val y * C.edgeCurvature 0 h else 0
 
 end Weights

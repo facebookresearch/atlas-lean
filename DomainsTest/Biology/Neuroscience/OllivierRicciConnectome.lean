@@ -40,13 +40,13 @@ private theorem graph_eq : posWeightGraph network.weight = SimpleGraph.pathGraph
   rw [network.adj_iff_pos, SimpleGraph.pathGraph_adj]
   fin_cases u <;> fin_cases v <;> norm_num [network, weights]
 
-local notation "G" => posWeightGraph network.weight
+private abbrev graph := posWeightGraph network.weight
 
-private theorem middle : G.Adj 1 2 := network.adj_iff_pos.mpr (by norm_num [network, weights])
+private theorem middle : graph.Adj 1 2 := network.adj_iff_pos.mpr (by norm_num [network, weights])
 
-private theorem left : G.Adj 0 1 := network.adj_iff_pos.mpr (by norm_num [network, weights])
+private theorem left : graph.Adj 0 1 := network.adj_iff_pos.mpr (by norm_num [network, weights])
 
-private theorem right : G.Adj 2 3 := network.adj_iff_pos.mpr (by norm_num [network, weights])
+private theorem right : graph.Adj 2 3 := network.adj_iff_pos.mpr (by norm_num [network, weights])
 
 -- Unequal strengths give unequal probabilities; full idleness is a point mass.
 example : (network.neighborLaw 1 (network.strength_pos middle)).val 0 = 3 / 4 ∧
@@ -54,8 +54,8 @@ example : (network.neighborLaw 1 (network.strength_pos middle)).val 0 = 3 / 4 �
     (network.stepLaw 1 1 (network.strength_pos middle)).val 1 = 1 := by
   norm_num [Weights.neighborLaw, Weights.stepLaw, degree, network, weights, Fin.sum_univ_succ]
 
-private theorem coordinate_le_hops (u v : Fin 4) : |(u.val : ℝ) - v.val| ≤ G.dist u v := by
-  have hc : G.Connected := graph_eq ▸ SimpleGraph.connected_pathGraph_add_one 3
+private theorem coordinate_le_hops (u v : Fin 4) : |(u.val : ℝ) - v.val| ≤ graph.dist u v := by
+  have hc : graph.Connected := graph_eq ▸ SimpleGraph.connected_pathGraph_add_one 3
   obtain ⟨p, hp⟩ := hc.exists_walk_length_eq_dist u v
   rw [← hp]
   clear hp
@@ -76,7 +76,7 @@ private theorem middle_distance :
     network.stepDistance 0 1 2 (network.strength_pos middle) (network.strength_pos middle.symm) = 2 := by
   let p := network.stepLaw 0 1 (network.strength_pos middle)
   let q := network.stepLaw 0 2 (network.strength_pos middle.symm)
-  change earthmover (fun u v => (G.dist u v : ℝ)) p q = 2
+  change earthmover (fun u v => (graph.dist u v : ℝ)) p q = 2
   apply le_antisymm
   · let π : Matrix (Fin 4) (Fin 4) ℝ :=
       !![0, 1/4, 0, 1/2; 0, 0, 0, 0; 0, 0, 0, 1/4; 0, 0, 0, 0]
@@ -89,8 +89,8 @@ private theorem middle_distance :
       · intro j
         fin_cases j <;> norm_num [q, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
     refine (earthmover_le_transportCost hπ).trans ?_
-    have hd : G.dist 0 3 ≤ 3 := SimpleGraph.dist_le (.cons left (.cons middle (.cons right .nil)))
-    have hb : (G.dist 0 3 : ℝ) ≤ 3 := by exact_mod_cast hd
+    have hd : graph.dist 0 3 ≤ 3 := SimpleGraph.dist_le (.cons left (.cons middle (.cons right .nil)))
+    have hb : (graph.dist 0 3 : ℝ) ≤ 3 := by exact_mod_cast hd
     norm_num [transportCost, π, Fin.sum_univ_succ, SimpleGraph.dist_eq_one_iff_adj.mpr left,
       SimpleGraph.dist_eq_one_iff_adj.mpr right] <;> linarith
   · have h := bias_le_earthmover (S := p) (T := q) coordinate_le_hops
@@ -105,8 +105,8 @@ example : network.nodeCurvature 1 = network.edgeCurvature 0 left.symm + network.
     network.weightedNodeCurvature 1 = 3/4 * network.edgeCurvature 0 left.symm +
       1/4 * network.edgeCurvature 0 middle := by
   classical
-  have h11 : ¬ G.Adj 1 1 := G.loopless.irrefl _
-  have h13 : ¬ G.Adj 1 3 := by rw [network.adj_iff_pos]; norm_num [network, weights]
+  have h11 : ¬ graph.Adj 1 1 := graph.loopless.irrefl _
+  have h13 : ¬ graph.Adj 1 3 := by rw [network.adj_iff_pos]; norm_num [network, weights]
   norm_num [Weights.nodeCurvature, Weights.weightedNodeCurvature, Fin.sum_univ_succ, left.symm,
     middle, h11, h13, Weights.neighborLaw, degree, network, weights]
 
