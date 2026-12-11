@@ -38,7 +38,7 @@ private lemma cell_meas (n j : ℕ) : MeasurableSet (cell n j) :=
   measurableSet_Icc.preimage measurable_subtype_coe
 
 private lemma cell_mass_le (n j : ℕ) : volume.real (cell n j) ≤ 1 / (gridDen n : ℝ) := by
-  have hp : 0 < (gridDen n : ℝ) := by simp [gridDen]; positivity
+  have hp : 0 < (gridDen n : ℝ) := Nat.cast_pos.mpr (pow_pos (Nat.succ_pos n) 2)
   have hs : Subtype.val '' cell n j ⊆ Icc ((j : ℝ) / gridDen n) ((j + 1 : ℝ) / gridDen n) :=
     image_preimage_subset _ _
   rw [measureReal_def, unitInterval.volume_apply]
@@ -48,7 +48,7 @@ private lemma cell_mass_le (n j : ℕ) : volume.real (cell n j) ≤ 1 / (gridDen
 
 private lemma cell_cover (n : ℕ) (x : I) : ∃ j ≤ gridDen n, x ∈ cell n j := by
   let D := gridDen n
-  have hp : 0 < (D : ℝ) := by simp [D, gridDen]; positivity
+  have hp : 0 < (D : ℝ) := Nat.cast_pos.mpr (pow_pos (Nat.succ_pos n) 2)
   refine ⟨⌊(x : ℝ) * D⌋₊, Nat.floor_le_of_le ?_, ?_⟩
   · simpa using mul_le_mul_of_nonneg_right x.property.2 hp.le
   · constructor
