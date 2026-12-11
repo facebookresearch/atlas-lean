@@ -23,10 +23,10 @@ The expression in parentheses is the circle heat kernel at $x-z$, normalized for
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
-## Expansion
+## Proof depends on
 
-Attach the integration over translated periods and interchange of the nonnegative sum with the period integral used in Maheux, §2.1, p. 5, before (2.2).
+- [Integrals over a subgroup fundamental domain as sums over cosets](../../../../MeasureTheory/haar-measure/fundamental-domains/fundamental-domains-of-subgroups/set-lintegral-i-union-inv-smul-eq-and-se.md): use the translation group $2\pi\mathbb Z$, its trivial subgroup, and $[-\pi,\pi)$ as fundamental domain. For fixed $x$, unfold the nonnegative integrand $p_t(x-y)f(y)$; the translates of $f$ agree and changing the sign of the integer index does not change the sum. Endpoints have Lebesgue measure zero. Converting $dz$ to Haar probability $dz/(2\pi)$ accounts for the prefactor $2\pi$.
 
 ## Sources
 
-- Patrick Maheux, [*Notes on Heat Kernels on Infinite dimensional Torus*](https://www.idpoisson.fr/maheux/InfiniteTorusV2.pdf#page=4), version 1, February 16, 2008, §2.1: (2.1) and the following display, printed p. 4, give the line kernel and convolution; the periodization and integral decomposition for bounded nonnegative periodic data immediately before (2.2), and (2.2) itself, [p. 5](https://www.idpoisson.fr/maheux/InfiniteTorusV2.pdf#page=5), give the circle normalization and the positive-time heat evolution.
+- Patrick Maheux, [*Notes on Heat Kernels on Infinite dimensional Torus*](https://www.idpoisson.fr/maheux/InfiniteTorusV2.pdf#page=4), version 1, February 16, 2008, §2.1: (2.1) and the following display, printed p. 4, give the line kernel and convolution; the periodization and integral decomposition for bounded nonnegative periodic data immediately before (2.2), and (2.2) itself, [p. 5](https://www.idpoisson.fr/maheux/InfiniteTorusV2.pdf#page=5), give the circle normalization and the positive-time heat evolution. Maheux also gives the integer Fourier coefficients $e^{-tn^2}$ of this periodization at the end of p. 5.

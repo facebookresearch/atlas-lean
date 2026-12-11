@@ -13,9 +13,9 @@ $$
 - [Partial Fourier sums](../fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the characters of period $P$.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
-## Expansion
+## Proof depends on
 
-Attach the constant-coefficient ODE calculation with periodic endpoint conditions in Ivrii, Example 4.2.4, pp. 133–134.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): put $b=2\pi i n/P$. Along the real axis the two derivatives of $e^{bx}$ are $be^{bx}$ and $b^2e^{bx}$. Since $e^{bP}=1$, the value and first derivative agree at the endpoints, also for $n=0$.
 
 ## Sources
 
