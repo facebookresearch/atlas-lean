@@ -15,4 +15,4 @@ Let $f(z) = (az + b)/(cz + d)$ be a Möbius transformation, with $a, b, c, d \in
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Theorem 3.1.5 with its proof, §3.1, p. 40.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.1, Theorem 3.1.5, p. 40, for the image inclusion on the finite domain of a Möbius map. Its proof reduces to inversion and uses the planar circle-or-line criterion in equations (3.1)–(3.2); its verification is posed as an exercise in §3.6, Exercise 3.6.3, p. 53.
