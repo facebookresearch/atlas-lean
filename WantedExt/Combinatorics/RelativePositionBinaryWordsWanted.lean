@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Words.MonotoneRelativePosition
 public import MathlibExt.Combinatorics.Words.PeriodicRelativePosition
 public import MathlibExt.Combinatorics.Words.PisaEigenvector
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
+public import MathlibExt.Combinatorics.Words.LinearRelativePositions
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
@@ -263,34 +264,6 @@ public theorem_wanted pisa_frequency_tfae (j m : ℕ) (hj : 1 ≤ j) (hm : 1 ≤
       ∃ c : ℝ, ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
           (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec ![τ,
           1] = c • ![τ, 1]].TFAE
-
-/-- **Words with linear relative position function.** For integers $k, l, m \ge 0$ write
-$\sigma_{k,l,m}$ for the substitution $a \mapsto a^k b a^l$, $b \mapsto a^m$, and for a binary
-word $v$ let $r_v(n) = p_{b,v}(n) - p_{a,v}(n)$, where $p_{\alpha,v}(n)$ is the position (counted
-from $0$) of the $n$-th occurrence of the letter $\alpha$ in $v$.
-(a) For every $j \ge 1$, the word $v = (a^j b^j)^\omega$ has $r_v(n) = j$ for all $n \ge 1$.
-(b) For integers $0 \le j < k$, every fixed point $w$ of $\sigma_{k-j,j,1}$ that starts with $a$
-has $r_w(n) = kn - j$ for all $n \ge 1$.
-(c) For every $k \ge 1$, if $w$ is a fixed point of $\sigma_{1,k-1,1}$ that starts with $a$ and
-$D(w)$ is the word $w$ with its first $a$ and its first $b$ deleted, then $r_{D(w)}(n) = kn + 1$
-for all $n \ge 1$.
-
-The paper writes $k \ge 0$ in (c), but $\sigma_{1,k-1,1}$ needs $k \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 64
-(`jis-2025-25.1.5-thm-64`). -/
-public theorem_wanted linear_relativePosition_examples :
-    (∀ j, 1 ≤ j → ∀ n, 1 ≤ n →
-        relativePosition (fun i => decide (i % (2 * j) < j)) n = j) ∧
-      (∀ k j : ℕ, j + 1 ≤ k → ∀ w : ℕ → Bool,
-        IsSubstitutionImage (fun x : Bool => if x then List.replicate (k - j) true ++ [false] ++
-            List.replicate j true else List.replicate 1 true) w w → w 0 = true →
-        ∀ n, 1 ≤ n → relativePosition w n = k * n - j) ∧
-      ∀ k : ℕ, 1 ≤ k → ∀ w : ℕ → Bool,
-        IsSubstitutionImage (fun x : Bool => if x then List.replicate 1 true ++ [false] ++
-            List.replicate (k - 1) true else List.replicate 1 true) w w → w 0 = true →
-        ∀ n, 1 ≤ n → relativePosition (deletion w) n = k * n + 1
 
 open Filter Topology in
 /-- **Primitive substitutions with asymptotically linear relative position.** Let $\varrho$ be a
